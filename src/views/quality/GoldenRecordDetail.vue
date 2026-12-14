@@ -154,6 +154,18 @@ function recordedEntry(attribute, value) {
 	}
 }
 
+/**
+ * The register or schema an object belongs to: its `@self` metadata first,
+ * then the plain property; undefined when it names neither.
+ *
+ * @param {object|null} object The golden record
+ * @param {string} key 'register' or 'schema'
+ * @return {string|number|undefined} The register or schema
+ */
+function scopeOf(object, key) {
+	return object?.['@self']?.[key] ?? object?.[key]
+}
+
 export default {
 	name: 'GoldenRecordDetail',
 
@@ -254,14 +266,8 @@ export default {
 		 */
 		async handleConflictsResolved() {
 			this.showConflictResolution = false
-			const register =
-				this.object?.['@self']?.register
-				?? this.object?.register
-				?? qualityStore.selectedRegister
-			const schema =
-				this.object?.['@self']?.schema
-				?? this.object?.schema
-				?? qualityStore.selectedSchema
+			const register = scopeOf(this.object, 'register') ?? qualityStore.selectedRegister
+			const schema = scopeOf(this.object, 'schema') ?? qualityStore.selectedSchema
 			const id = this.object?.id
 			if (register && schema && id) {
 				await qualityStore.fetchGoldenRecord(register, schema, id)

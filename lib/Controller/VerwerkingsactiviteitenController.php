@@ -321,6 +321,11 @@ class VerwerkingsactiviteitenController extends Controller {
 			return $this->replies->unauthorized();
 		}
 
+		$formatRefusal = $this->formatRefusal(format: $this->params->castTrimmed(key: 'format'));
+		if ($formatRefusal !== null) {
+			return $formatRefusal;
+		}
+
 		$scope = $this->callerScope();
 		if ($scope === null) {
 			return new JSONResponse(data: ['count' => 0, 'activities' => []]);
@@ -336,6 +341,40 @@ class VerwerkingsactiviteitenController extends Controller {
 
 		return new JSONResponse(data: ['count' => count($payload), 'activities' => $payload]);
 	}//end accountability()
+
+	/**
+	 * The refusal for an export format this report does not serve, or null.
+	 *
+	 * The report is served as JSON (no `format`, or `format=json`). CSV and
+	 * PDF are formats of the Art. 30 export (OR-PA-7) that are not built
+	 * yet, answered 501 so a client never takes JSON for them; any other
+	 * format is unknown and answered 400 (OR-PA-7 'Range and format
+	 * validation').
+	 *
+	 * @param string|null $format The requested format, trimmed; null when absent.
+	 *
+	 * @return JSONResponse|null HTTP 400 or 501, or null for JSON.
+	 *
+	 * @spec openspec/specs/avg-verwerkingsregister/spec.md#requirement-the-register-must-support-org-level-art-30-export-and-a-per-subject-extract-scoped-and-pii-safe-or-pa-7
+	 */
+	private function formatRefusal(?string $format): ?JSONResponse {
+		$requested = strtolower((string)$format);
+		if ($requested === '' || $requested === 'json') {
+			return null;
+		}
+
+		if (in_array($requested, ['csv', 'pdf'], true) === true) {
+			return new JSONResponse(
+				data: ['error' => 'The '.$requested.' export of the processing register is not available yet; request format=json'],
+				statusCode: Http::STATUS_NOT_IMPLEMENTED
+			);
+		}
+
+		return new JSONResponse(
+			data: ['error' => 'Unknown export format "'.(string)$format.'"; supported: json'],
+			statusCode: Http::STATUS_BAD_REQUEST
+		);
+	}//end formatRefusal()
 
 	/**
 	 * The caller's tenant scope, or null when a non-admin has no organisation.

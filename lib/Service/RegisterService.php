@@ -28,6 +28,7 @@ namespace OCA\OpenRegister\Service;
 use Exception;
 use OCA\OpenRegister\Db\CatalogueScope;
 use OCA\OpenRegister\Db\Register;
+use OCA\OpenRegister\Db\RegisterListing;
 use OCA\OpenRegister\Kernel\Contracts\ListQuery;
 use OCA\OpenRegister\Service\Serializer\RegisterExpansion;
 use OCA\OpenRegister\Service\Serializer\RegisterListExtension;
@@ -190,13 +191,17 @@ class RegisterService implements RegisterServiceInterface {
 	 * @spec openspec/specs/register-service-extensions/spec.md
 	 */
 	public function searchRegisters(RegisterSearch $search, bool $_multitenancy = true): array {
-		return $this->storage->registerMapper->findAll(
-			limit: $search->query->limitOrNull(),
-			offset: $search->query->offset,
-			filters: $search->query->filters,
-			searchConditions: $search->searchConditions,
-			searchParams: $search->searchParams,
-			_multitenancy: $_multitenancy
+		return $this->storage->registerMapper->findListed(
+			listing: new RegisterListing(
+				query: new ListQuery(
+					limit: ($search->query->limitOrNull() ?? ListQuery::UNBOUNDED),
+					offset: ($search->query->offset ?? 0),
+					filters: $search->query->filters
+				),
+				searchConditions: $search->searchConditions,
+				searchParams: $search->searchParams,
+				multitenancy: $_multitenancy
+			)
 		);
 	}//end searchRegisters()
 

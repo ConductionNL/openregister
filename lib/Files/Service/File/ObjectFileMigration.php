@@ -610,7 +610,14 @@ class ObjectFileMigration {
 	 * @spec openspec/specs/file-actions/spec.md
 	 */
 	public function plan(): array {
-		$plan = ['homes' => 0, 'folders' => 0, 'files' => 0, 'storages' => [], 'encrypted' => $this->encryptionManager->isEnabled() === true, 'unreadable' => 0];
+		$plan = [
+			'homes'      => 0,
+			'folders'    => 0,
+			'files'      => 0,
+			'storages'   => [],
+			'encrypted'  => $this->encryptionManager->isEnabled() === true,
+			'unreadable' => 0,
+		];
 		$systemUid = $this->ownership->getUser()->getUID();
 
 		$this->userManager->callForSeenUsers(

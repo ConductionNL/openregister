@@ -240,16 +240,28 @@ export default {
 				return
 			}
 			try {
-				const response = await axios.get(
-					generateUrl('/apps/mail/api/messages/{id}', { id: messageId }),
-					{ timeout: 10000 },
-				)
+				const subject = await this.fetchSubject(messageId)
 				if (this.messageId === messageId) {
-					this.subject = response.data?.subject || ''
+					this.subject = subject
 				}
 			} catch {
 				// The title is left out; the rest of the panel does not need it.
 			}
+		},
+
+		/**
+		 * Ask the Mail app for a message's subject.
+		 *
+		 * @param {number|string} messageId The Mail message id
+		 * @return {Promise<string>} The subject, '' without one
+		 * @spec openspec/specs/mail-sidebar/spec.md
+		 */
+		async fetchSubject(messageId) {
+			const response = await axios.get(
+				generateUrl('/apps/mail/api/messages/{id}', { id: messageId }),
+				{ timeout: 10000 },
+			)
+			return response.data?.subject || ''
 		},
 
 		/**

@@ -233,7 +233,7 @@ class SearchIndexMaintenance implements SearchIndexMaintenanceInterface {
 	 */
 	private function schemaSlugsByTable(?int $registerId): array {
 		$tables = [];
-		foreach ($this->stores->registerMapper->findAll(_rbac: false, _multitenancy: false) as $register) {
+		foreach ($this->stores->registerMapper->findAll(_multitenancy: false) as $register) {
 			if ($this->isRegisterInScope(register: $register, registerId: $registerId) === true) {
 				$tables += $this->tablesOfRegister(register: $register);
 			}

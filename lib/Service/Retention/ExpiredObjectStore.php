@@ -28,7 +28,7 @@ use OCA\OpenRegister\Db\Register;
 use OCA\OpenRegister\Db\Schema;
 use OCA\OpenRegister\Kernel\Contracts\ObjectOperationsInterface;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectDeletion;
-use OCA\OpenRegister\Service\ObjectFilesInterface;
+use OCA\OpenRegister\Kernel\Contracts\Core\ObjectFilesInterface;
 use OCP\DB\QueryBuilder\IQueryBuilder;
 use Psr\Log\LoggerInterface;
 use Throwable;
@@ -69,7 +69,7 @@ class ExpiredObjectStore implements ExpiredObjectStoreInterface {
 	 */
 	public function optedInTables(): array {
 		$tables = [];
-		foreach ($this->sources->registers->findAll(_rbac: false, _multitenancy: false) as $register) {
+		foreach ($this->sources->registers->findAll(_multitenancy: false) as $register) {
 			if ($register instanceof Register === false) {
 				continue;
 			}

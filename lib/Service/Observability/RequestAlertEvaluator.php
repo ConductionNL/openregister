@@ -24,14 +24,9 @@ declare(strict_types=1);
 
 namespace OCA\OpenRegister\Service\Observability;
 
-use DateTime;
 use OCA\OpenRegister\Kernel\Contracts\AppIdentity;
 use OCP\AppFramework\Utility\ITimeFactory;
 use OCP\IAppConfig;
-use OCP\IGroupManager;
-use OCP\Notification\IManager as INotificationManager;
-use Psr\Log\LoggerInterface;
-use Throwable;
 
 /**
  * Compares the request totals with the snapshot of the previous run.
@@ -120,20 +115,16 @@ class RequestAlertEvaluator {
 	/**
 	 * Constructor.
 	 *
-	 * @param RequestMetricsStore  $store         The cumulative request rows.
-	 * @param IAppConfig           $appConfig     Holds the thresholds and the snapshot.
-	 * @param ITimeFactory         $time          The clock of the snapshot.
-	 * @param INotificationManager $notifications Sends the alerts.
-	 * @param IGroupManager        $groups        Finds the administrators.
-	 * @param LoggerInterface      $logger        Logs a crossed threshold.
+	 * @param RequestMetricsStore  $store     The cumulative request rows.
+	 * @param IAppConfig           $appConfig Holds the thresholds and the snapshot.
+	 * @param ITimeFactory         $time      The clock of the snapshot.
+	 * @param AdministratorAlerter $alerter   Logs a crossed threshold and alerts the administrators.
 	 */
 	public function __construct(
 		private readonly RequestMetricsStore $store,
 		private readonly IAppConfig $appConfig,
 		private readonly ITimeFactory $time,
-		private readonly INotificationManager $notifications,
-		private readonly IGroupManager $groups,
-		private readonly LoggerInterface $logger,
+		private readonly AdministratorAlerter $alerter,
 	) {
 	}//end __construct()
 
@@ -178,8 +169,8 @@ class RequestAlertEvaluator {
 		}
 
 		return [
-			'errorRateExceeded' => $this->judgeErrorRate(window: $window, minutes: $window['minutes'], wasExceeded: $previous['errorRateExceeded']),
-			'responseTimeExceeded' => $this->judgeResponseTime(window: $window, minutes: $window['minutes'], wasExceeded: $previous['responseTimeExceeded']),
+			'errorRateExceeded' => $this->judgeErrorRate(window: $window, wasExceeded: $previous['errorRateExceeded']),
+			'responseTimeExceeded' => $this->judgeResponseTime(window: $window, wasExceeded: $previous['responseTimeExceeded']),
 		];
 	}//end judge()
 
@@ -320,13 +311,13 @@ class RequestAlertEvaluator {
 	/**
 	 * Judge the error rate of a window, alerting when it starts exceeding.
 	 *
-	 * @param array{requests: int, errors: int, sumMs: int, buckets: array<string, int>} $window      The window.
-	 * @param int                                                            $minutes     Its length.
-	 * @param bool                                                           $wasExceeded The previous outcome.
+	 * @param array{minutes: int, requests: int, errors: int, sumMs: int, buckets: array<string, int>} $window      The window.
+	 * @param bool                                                                         $wasExceeded The previous outcome.
 	 *
 	 * @return bool Whether it exceeds.
 	 */
-	private function judgeErrorRate(array $window, int $minutes, bool $wasExceeded): bool {
+	private function judgeErrorRate(array $window, bool $wasExceeded): bool {
+		$minutes   = $window['minutes'];
 		$threshold = $this->threshold(key: self::ERROR_RATE_KEY);
 		if ($threshold === null) {
 			return false;
@@ -335,10 +326,12 @@ class RequestAlertEvaluator {
 		$rate     = (100 * $window['errors'] / $window['requests']);
 		$exceeded = ($rate > $threshold);
 		if ($exceeded === true && $wasExceeded === false) {
-			$this->raise(
-				warning: '[Observability] error rate '.round($rate, 1).'% over the last '.$minutes.' minutes is over the alert threshold of '.$threshold.'%',
-				subject: self::SUBJECT_ERROR_RATE,
-				parameters: ['ratePercent' => round($rate, 1), 'thresholdPercent' => $threshold, 'windowMinutes' => $minutes]
+			$this->alerter->raise(
+				alert: new RequestAlert(
+					subject: self::SUBJECT_ERROR_RATE,
+					parameters: ['ratePercent' => round($rate, 1), 'thresholdPercent' => $threshold, 'windowMinutes' => $minutes]
+				),
+				logLine: '[Observability] error rate '.round($rate, 1).'% over the last '.$minutes.' minutes is over the alert threshold of '.$threshold.'%'
 			);
 		}
 
@@ -348,13 +341,13 @@ class RequestAlertEvaluator {
 	/**
 	 * Judge the p95 response time of a window, alerting when it starts exceeding.
 	 *
-	 * @param array{requests: int, errors: int, sumMs: int, buckets: array<string, int>} $window      The window.
-	 * @param int                                                            $minutes     Its length.
-	 * @param bool                                                           $wasExceeded The previous outcome.
+	 * @param array{minutes: int, requests: int, errors: int, sumMs: int, buckets: array<string, int>} $window      The window.
+	 * @param bool                                                                         $wasExceeded The previous outcome.
 	 *
 	 * @return bool Whether it exceeds.
 	 */
-	private function judgeResponseTime(array $window, int $minutes, bool $wasExceeded): bool {
+	private function judgeResponseTime(array $window, bool $wasExceeded): bool {
+		$minutes   = $window['minutes'];
 		$threshold = $this->threshold(key: self::RESPONSE_TIME_KEY);
 		$p95       = self::percentileMs(buckets: $window['buckets']);
 		if ($threshold === null || $p95 === null) {
@@ -363,11 +356,13 @@ class RequestAlertEvaluator {
 
 		$exceeded = ($p95 > $threshold);
 		if ($exceeded === true && $wasExceeded === false) {
-			$this->raise(
-				warning: '[Observability] p95 response time '.round($p95).' ms over the last '.$minutes
-					.' minutes is over the alert threshold of '.$threshold.' ms',
-				subject: self::SUBJECT_RESPONSE_TIME,
-				parameters: ['p95Ms' => (int) round($p95), 'thresholdMs' => $threshold, 'windowMinutes' => $minutes]
+			$this->alerter->raise(
+				alert: new RequestAlert(
+					subject: self::SUBJECT_RESPONSE_TIME,
+					parameters: ['p95Ms' => (int) round($p95), 'thresholdMs' => $threshold, 'windowMinutes' => $minutes]
+				),
+				logLine: '[Observability] p95 response time '.round($p95).' ms over the last '.$minutes
+					.' minutes is over the alert threshold of '.$threshold.' ms'
 			);
 		}
 
@@ -535,60 +530,4 @@ class RequestAlertEvaluator {
 
 		return (int) $value;
 	}//end threshold()
-
-	/**
-	 * Send one alert to every administrator; a delivery failure is logged, never thrown.
-	 *
-	 * @param string               $subject    The notification subject.
-	 * @param array<string, mixed> $parameters Its parameters.
-	 *
-	 * @return void
-	 */
-	private function alert(string $subject, array $parameters): void {
-		try {
-			$admins = $this->groups->get('admin');
-			if ($admins === null) {
-				return;
-			}
-
-			foreach ($admins->getUsers() as $user) {
-				$this->notifyOne(userId: $user->getUID(), subject: $subject, parameters: $parameters);
-			}
-		} catch (Throwable $e) {
-			$this->logger->warning('[Observability] request alert could not be delivered: '.$e->getMessage());
-		}
-	}//end alert()
-
-	/**
-	 * Send one alert to one administrator.
-	 *
-	 * @param string               $userId     The administrator.
-	 * @param string               $subject    The notification subject.
-	 * @param array<string, mixed> $parameters Its parameters.
-	 *
-	 * @return void
-	 */
-	private function notifyOne(string $userId, string $subject, array $parameters): void {
-		$notification = $this->notifications->createNotification();
-		$notification->setApp(AppIdentity::APP_ID)
-			->setUser($userId)
-			->setDateTime(new DateTime('@'.$this->time->getTime()))
-			->setObject(self::NOTIFICATION_OBJECT, $subject)
-			->setSubject($subject, $parameters);
-		$this->notifications->notify($notification);
-	}//end notifyOne()
-
-	/**
-	 * Log a threshold that started being crossed and alert every administrator.
-	 *
-	 * @param string               $warning    The log line.
-	 * @param string               $subject    The notification subject.
-	 * @param array<string, mixed> $parameters Its parameters.
-	 *
-	 * @return void
-	 */
-	private function raise(string $warning, string $subject, array $parameters): void {
-		$this->logger->warning($warning);
-		$this->alert(subject: $subject, parameters: $parameters);
-	}//end raise()
 }//end class

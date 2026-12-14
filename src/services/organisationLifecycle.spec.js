@@ -60,3 +60,15 @@ describe('runLifecycleAction', () => {
 		expect(global.fetch).not.toHaveBeenCalled()
 	})
 })
+
+describe('runLifecycleAction failure message', () => {
+	it('falls back from the error to the message', async () => {
+		global.fetch = jest.fn(async () => ({ ok: false, status: 409, json: async () => ({ message: 'Still has members' }) }))
+		await expect(runLifecycleAction('u1', 'deprovision')).rejects.toThrow('Still has members')
+	})
+
+	it('prefers the error over the message', async () => {
+		global.fetch = jest.fn(async () => ({ ok: false, status: 409, json: async () => ({ error: 'E', message: 'M' }) }))
+		await expect(runLifecycleAction('u1', 'suspend')).rejects.toThrow(/^E$/)
+	})
+})

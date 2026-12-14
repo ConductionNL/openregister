@@ -1067,7 +1067,8 @@ class AuditTrailMapper extends QBMapper implements AuditTrailMapperInterface, Au
 		?string $action = null,
 		?array $cascadeContext = null,
 	): AuditTrail {
-		return $this->recordChange(change: new AuditedChange(old: $old, new: $new, action: $action, details: new AuditedChangeDetails(cascadeContext: $cascadeContext)));
+		$details = new AuditedChangeDetails(cascadeContext: $cascadeContext);
+		return $this->recordChange(change: new AuditedChange(old: $old, new: $new, action: $action, details: $details));
 	}//end createAuditTrail()
 
 	/**
@@ -1168,6 +1169,21 @@ class AuditTrailMapper extends QBMapper implements AuditTrailMapperInterface, Au
 			return;
 		}
 
+		if ($this->writeReadRows(rows: $rows) === false) {
+			return;
+		}
+
+		$this->shipToSink(entries: $rows);
+	}//end flushDeferredReads()
+
+	/**
+	 * Insert deferred read rows, in one transaction unless the caller already holds one.
+	 *
+	 * @param array<int, AuditTrail> $rows The deferred read rows.
+	 *
+	 * @return bool True when the rows were written; false when the write failed and was abandoned.
+	 */
+	private function writeReadRows(array $rows): bool {
 		$own = $this->beginReadTransaction(rows: count($rows));
 		try {
 			array_map($this->readRowWriter(), $rows);
@@ -1176,11 +1192,11 @@ class AuditTrailMapper extends QBMapper implements AuditTrailMapperInterface, Au
 			}
 		} catch (\Throwable $e) {
 			$this->abandonReadRows(own: $own, count: count($rows), error: $e);
-			return;
+			return false;
 		}
 
-		$this->shipToSink(entries: $rows);
-	}//end flushDeferredReads()
+		return true;
+	}//end writeReadRows()
 
 	/**
 	 * Insert one read row as one statement, without reading back its new id.
@@ -2713,26 +2729,7 @@ class AuditTrailMapper extends QBMapper implements AuditTrailMapperInterface, Au
 	 * @return string|null Annotation value (code or uuid), or null.
 	 */
 	private function readProcessingActivityFromSchema($schemaId): string|null {
-		if (self::isUnsetIdentifier(identifier: $schemaId) === true) {
-			return null;
-		}
-
-		try {
-			/*
-			 * @var SchemaMapperInterface $schemaMapper
-			 */
-
-			$schemaMapper = $this->container->get(SchemaMapperInterface::class);
-			$schema = $schemaMapper->find(
-				$schemaId,
-				_rbac: false,
-				_multitenancy: false
-			);
-		} catch (\Throwable $e) {
-			return null;
-		}
-
-		return self::processingActivityAnnotation(config: $schema->getConfiguration());
+		return $this->readProcessingActivityOf(mapperClass: SchemaMapperInterface::class, identifier: $schemaId);
 	}//end readProcessingActivityFromSchema()
 
 	/**
@@ -2745,27 +2742,55 @@ class AuditTrailMapper extends QBMapper implements AuditTrailMapperInterface, Au
 	 * @return string|null Annotation value (code or uuid), or null.
 	 */
 	private function readProcessingActivityFromRegister($registerId): string|null {
-		if (self::isUnsetIdentifier(identifier: $registerId) === true) {
+		return $this->readProcessingActivityOf(mapperClass: RegisterMapperInterface::class, identifier: $registerId);
+	}//end readProcessingActivityFromRegister()
+
+	/**
+	 * Read the `x-openregister-processing-activity` annotation from a schema's
+	 * or register's configuration column. Null when not set or the entity
+	 * cannot be loaded.
+	 *
+	 * @param class-string     $mapperClass SchemaMapperInterface or RegisterMapperInterface.
+	 * @param string|int|null  $identifier  Numeric id or uuid.
+	 *
+	 * @return string|null Annotation value (code or uuid), or null.
+	 */
+	private function readProcessingActivityOf(string $mapperClass, $identifier): string|null {
+		if (self::isUnsetIdentifier(identifier: $identifier) === true) {
 			return null;
 		}
 
 		try {
-			/*
-			 * @var RegisterMapperInterface $registerMapper
-			 */
-
-			$registerMapper = $this->container->get(RegisterMapperInterface::class);
-			$register = $registerMapper->find(
-				$registerId,
-				_rbac: false,
-				_multitenancy: false
-			);
+			$entity = $this->findUnscoped(mapperClass: $mapperClass, identifier: $identifier);
 		} catch (\Throwable $e) {
 			return null;
 		}
 
-		return self::processingActivityAnnotation(config: $register->getConfiguration());
-	}//end readProcessingActivityFromRegister()
+		return self::processingActivityAnnotation(config: $entity->getConfiguration());
+	}//end readProcessingActivityOf()
+
+	/**
+	 * Load a schema or register without RBAC or multitenancy filtering.
+	 *
+	 * @param class-string    $mapperClass SchemaMapperInterface or RegisterMapperInterface.
+	 * @param string|int      $identifier  Numeric id or uuid.
+	 *
+	 * @return Schema|Register The entity.
+	 *
+	 * @throws \Throwable When the mapper cannot be resolved or the entity is not found.
+	 */
+	private function findUnscoped(string $mapperClass, $identifier): Schema|Register {
+		/*
+		 * @var SchemaMapperInterface|RegisterMapperInterface $mapper
+		 */
+
+		$mapper = $this->container->get($mapperClass);
+		return $mapper->find(
+			$identifier,
+			_rbac: false,
+			_multitenancy: false
+		);
+	}//end findUnscoped()
 
 	/**
 	 * Whether a schema or register identifier is unset: null, empty, or the integer zero.
@@ -2822,10 +2847,7 @@ class AuditTrailMapper extends QBMapper implements AuditTrailMapperInterface, Au
 	 * @spec openspec/specs/content-versioning/spec.md
 	 */
 	public function findByObjectUntil(string $objectUuid, DateTime|int|string|null $until = null): array {
-		$qb = $this->trailOfObject(objectUuid: $objectUuid, column: '*');
-		$qb->orderBy('created', 'DESC')
-			->addOrderBy('id', 'DESC');
-
+		$qb = $this->newestFirstTrailOfObject(objectUuid: $objectUuid);
 		if ($until instanceof DateTime === true) {
 			$qb->andWhere(self::createdFrom(qb: $qb, from: $until));
 		}
@@ -2841,6 +2863,21 @@ class AuditTrailMapper extends QBMapper implements AuditTrailMapperInterface, Au
 
 		return $this->findEntities(query: $qb);
 	}//end findByObjectUntil()
+
+	/**
+	 * Every column of an object's trail, newest entry first.
+	 *
+	 * @param string $objectUuid The object's uuid.
+	 *
+	 * @return IQueryBuilder The ordered query.
+	 */
+	private function newestFirstTrailOfObject(string $objectUuid): IQueryBuilder {
+		$qb = $this->trailOfObject(objectUuid: $objectUuid, column: '*');
+		$qb->orderBy('created', 'DESC')
+			->addOrderBy('id', 'DESC');
+
+		return $qb;
+	}//end newestFirstTrailOfObject()
 
 	/**
 	 * The condition "created at or after" a moment.
@@ -3951,13 +3988,9 @@ class AuditTrailMapper extends QBMapper implements AuditTrailMapperInterface, Au
 			$qb->andWhere($qb->expr()->eq('organisation', $qb->createNamedParameter($organisationId)));
 		}
 
-		$result = $qb->executeQuery();
-		$rows = $result->fetchAll();
-		$result->closeCursor();
-
 		// Group by action type as processing activities.
 		$activities = [];
-		foreach ($rows as $row) {
+		foreach (self::allRows(qb: $qb) as $row) {
 			$activities = self::countActivityRow(activities: $activities, row: $row);
 		}
 
@@ -3975,12 +4008,7 @@ class AuditTrailMapper extends QBMapper implements AuditTrailMapperInterface, Au
 	private static function countActivityRow(array $activities, array $row): array {
 		$action = $row['action'] ?? 'unknown';
 		if (isset($activities[$action]) === false) {
-			$activities[$action] = [
-				'processingActivityId' => $action,
-				'entryCount' => 0,
-				'firstSeen' => $row['created'] ?? null,
-				'lastSeen' => $row['created'] ?? null,
-			];
+			$activities[$action] = self::newActivity(action: $action, created: ($row['created'] ?? null));
 		}
 
 		$activities[$action]['entryCount']++;
@@ -3990,6 +4018,23 @@ class AuditTrailMapper extends QBMapper implements AuditTrailMapperInterface, Au
 
 		return $activities;
 	}//end countActivityRow()
+
+	/**
+	 * A processing activity before its first row is counted.
+	 *
+	 * @param mixed $action  The action the activity groups.
+	 * @param mixed $created The first row's creation time, or null.
+	 *
+	 * @return array<string, mixed> The activity with an entry count of 0.
+	 */
+	private static function newActivity(mixed $action, mixed $created): array {
+		return [
+			'processingActivityId' => $action,
+			'entryCount' => 0,
+			'firstSeen' => $created,
+			'lastSeen' => $created,
+		];
+	}//end newActivity()
 
 	/**
 	 * Move an activity's first and last seen moments out to include one more row.
@@ -4146,12 +4191,7 @@ class AuditTrailMapper extends QBMapper implements AuditTrailMapperInterface, Au
 	 * @spec openspec/specs/verwerkingsregister-api/spec.md
 	 */
 	public function countByPurpose(?DateTime $from = null, ?DateTime $to = null): array {
-		$qb = $this->db->getQueryBuilder();
-		$qb->select('purpose')
-			->selectAlias($qb->createFunction('COUNT(*)'), 'entry_count')
-			->from($this->getTableName())
-			->groupBy('purpose');
-
+		$qb = $this->purposeCountQuery();
 		self::andCreatedFrom(qb: $qb, from: $from);
 		self::andCreatedUntil(qb: $qb, until: $to);
 
@@ -4165,6 +4205,21 @@ class AuditTrailMapper extends QBMapper implements AuditTrailMapperInterface, Au
 
 		return $counts;
 	}//end countByPurpose()
+
+	/**
+	 * The entry count per purpose, over the whole trail.
+	 *
+	 * @return IQueryBuilder The grouped count query.
+	 */
+	private function purposeCountQuery(): IQueryBuilder {
+		$qb = $this->db->getQueryBuilder();
+		$qb->select('purpose')
+			->selectAlias($qb->createFunction('COUNT(*)'), 'entry_count')
+			->from($this->getTableName())
+			->groupBy('purpose');
+
+		return $qb;
+	}//end purposeCountQuery()
 
 	/**
 	 * Bound `created` from below, only when a bound is given.
@@ -4295,19 +4350,29 @@ class AuditTrailMapper extends QBMapper implements AuditTrailMapperInterface, Au
 		$gap = new AuditTrail();
 		$gap->setUuid((string)Uuid::v4());
 		$gap->setAction(AuditSinkShipperInterface::ACTION_SINK_FAILED);
-		$gap->setResultSummary(
-			[
-				'error' => $error,
-				'firstUnshippedUuid' => $unshipped->getUuid(),
-				'firstUnshippedId' => $unshipped->getId(),
-			]
-		);
+		$gap->setResultSummary(self::sinkGapSummary(unshipped: $unshipped, error: $error));
 		$gap->setUser('system');
 		$gap->setUserName('System');
 		$gap->setCreated(new DateTime());
 
 		$this->insert(entity: self::withChangeList(auditTrail: $gap));
 	}//end recordSinkGap()
+
+	/**
+	 * The result summary of a sink-gap row: the error and the first entry that was not shipped.
+	 *
+	 * @param AuditTrail $unshipped The first entry the sink did not receive.
+	 * @param string     $error     The shipping error.
+	 *
+	 * @return array<string, mixed> The summary.
+	 */
+	private static function sinkGapSummary(AuditTrail $unshipped, string $error): array {
+		return [
+			'error' => $error,
+			'firstUnshippedUuid' => $unshipped->getUuid(),
+			'firstUnshippedId' => $unshipped->getId(),
+		];
+	}//end sinkGapSummary()
 
 	/**
 	 * The entry with an empty change list when it records no change.

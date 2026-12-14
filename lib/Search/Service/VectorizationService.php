@@ -25,7 +25,7 @@ namespace OCA\OpenRegister\Search\Service;
 
 use OCA\OpenRegister\Search\Service\Vectorization\SemanticSearchRequest;
 use Exception;
-use OCA\OpenRegister\Service\Vectorization\Strategies\VectorizationStrategyInterface;
+use OCA\OpenRegister\Kernel\Contracts\Core\VectorizationStrategyInterface;
 use OCA\OpenRegister\Search\Service\Vectorization\VectorizationRun;
 use OCA\OpenRegister\Search\Service\Vectorization\VectorizedEntity;
 use OCA\OpenRegister\Search\Service\Vectorization\VectorEmbeddingsInterface;

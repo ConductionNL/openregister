@@ -26,6 +26,7 @@ namespace OCA\OpenRegister\Kernel\Compat;
 
 use OCP\AppFramework\Bootstrap\IRegistrationContext;
 use OCP\IContainer;
+use Psr\Container\ContainerInterface;
 
 /**
  * Service aliases straight onto OpenRegister's app container.
@@ -38,6 +39,14 @@ use OCP\IContainer;
  * same container. Order is kept: OpenRegister registers no alias name twice and
  * no alias name that is also a queued service (checked on a live instance when
  * this was introduced); later queued registrations still win, as before.
+ *
+ * Each alias is registered as a shared service that answers its target, not
+ * through `registerAlias()`, which wraps the same closure in a Pimple factory.
+ * Every target is an OpenRegister service, and the app container holds every
+ * OpenRegister service shared (registered shared, or autowired and then kept),
+ * so the alias answers the very same instance either way; the factory only
+ * added work on each of the ~1500 registrations every Nextcloud request makes,
+ * and on every later lookup through the alias.
  *
  * Outside {@see \OCA\OpenRegister\AppInfo\Application::register()} (unit tests,
  * a registrar called on its own) no container is bound and the alias goes to the
@@ -76,7 +85,11 @@ final class DirectServiceAliases {
 	 */
 	public static function alias(IRegistrationContext $context, string $alias, string $target): void {
 		if (self::$container !== null) {
-			self::$container->registerAlias($alias, $target);
+			self::$container->registerService(
+				$alias,
+				static fn (ContainerInterface $container): mixed => $container->get($target),
+				true
+			);
 			return;
 		}
 

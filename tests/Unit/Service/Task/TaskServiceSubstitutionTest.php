@@ -38,6 +38,7 @@ use OCA\OpenRegister\Service\Task\TaskCommit;
 use OCA\OpenRegister\Service\Task\TaskIntake;
 use OCA\OpenRegister\Service\Task\TaskLifecycleServices;
 use OCA\OpenRegister\Service\Task\TaskPerformerResolver;
+use OCA\OpenRegister\Service\Task\TaskGuards;
 use OCA\OpenRegister\Service\Task\TaskService;
 use OCA\OpenRegister\Service\Task\TaskSubstitution;
 use OCA\OpenRegister\Service\Task\TaskTables;
@@ -141,7 +142,7 @@ class TaskServiceSubstitutionTest extends TestCase {
 				intake: new TaskIntake(builder: new TaskBuilder()),
 				resolver: $this->resolver
 			),
-			substitution: $this->substitution
+			guards: new TaskGuards(substitution: $this->substitution)
 		);
 	}//end service()
 

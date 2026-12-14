@@ -96,18 +96,28 @@ final class ObjectSearchResultFormatter implements ObjectSearchResultFormatterIn
 
 		[$thumbnailUrl, $icon, $rounded] = $this->resolveIcon(hit: $hit);
 
+		[$title, $subline] = $this->titleAndSubline(hit: $hit, term: $term);
+
+		return new SearchResultEntry($thumbnailUrl, $title, $subline, $objectUrl, $icon, $rounded);
+	}//end format()
+
+	/**
+	 * A hit's title and subline, from the schema's search result declaration, else its reference card, else the object.
+	 *
+	 * @param ObjectSearchHit $hit  The labelled hit.
+	 * @param string|null     $term The search term.
+	 *
+	 * @return array{0: string, 1: string}
+	 */
+	private function titleAndSubline(ObjectSearchHit $hit, ?string $term): array {
 		$declared = $this->declarations?->forSchema(schemaId: $hit->schemaId());
 		$card = $this->declarations?->cardFor(schemaId: $hit->schemaId());
 
-		return new SearchResultEntry(
-			$thumbnailUrl,
+		return [
 			($declared?->title(object: $hit->object()) ?? $card?->title(objectData: $hit->object()) ?? $this->titleOf(hit: $hit)),
 			$this->buildSubline(hit: $hit, term: $term, declared: $declared, card: $card),
-			$objectUrl,
-			$icon,
-			$rounded
-		);
-	}//end format()
+		];
+	}//end titleAndSubline()
 
 	/**
 	 * Where a file attached to this object opens: its owning app's file route, or null for the object's own link.
@@ -218,15 +228,19 @@ final class ObjectSearchResultFormatter implements ObjectSearchResultFormatterIn
 	 * @return string The title, "Unknown Object" when the hit carries none of them.
 	 */
 	private function titleOf(ObjectSearchHit $hit): string {
-		$result = $hit->object();
+		return ($this->localised(value: ($hit->object()['title'] ?? null)) ?? self::fallbackTitle(hit: $hit));
+	}//end titleOf()
+
+	/**
+	 * A hit's name, else its uuid, else a placeholder: for an object without a title.
+	 *
+	 * @param ObjectSearchHit $hit The hit.
+	 *
+	 * @return string
+	 */
+	private static function fallbackTitle(ObjectSearchHit $hit): string {
 		$name = $hit->selfData()['name'] ?? '';
 		$uuid = $hit->uuid();
-
-		$title = $this->localised(value: ($result['title'] ?? null));
-		if ($title !== null) {
-			return $title;
-		}
-
 		if (is_string($name) === true && $name !== '') {
 			return $name;
 		}
@@ -236,7 +250,7 @@ final class ObjectSearchResultFormatter implements ObjectSearchResultFormatterIn
 		}
 
 		return 'Unknown Object';
-	}//end titleOf()
+	}//end fallbackTitle()
 
 	/**
 	 * A title as the reader sees it: a plain string as is, a language map (or its
@@ -354,18 +368,8 @@ final class ObjectSearchResultFormatter implements ObjectSearchResultFormatterIn
 	 * @spec openspec/specs/deep-link-registry/spec.md
 	 */
 	private function resolveObjectUrl(ObjectSearchHit $hit): string {
-		// The object's own scalar properties come first, so a template can
-		// name one (`/apps/dossiq/cases/{case}`), and `@self` plus the
-		// resolved uuid, register and schema are merged over them: an own
-		// property named `uuid` or `owner` never hijacks the metadata.
 		$ids = $hit->ids();
-		$flatData = array_merge($this->ownLinkProperties(object: $hit->object()), $hit->selfData(), $ids);
-
-		$objectUrl = $this->deepLinkRegistry->resolveUrl(
-			registerId: $ids['register'],
-			schemaId: $ids['schema'],
-			objectData: $flatData
-		);
+		$objectUrl = $this->deepLink(hit: $hit);
 
 		// A placeholder the object could not fill (its `case` is absent or empty:
 		// ownLinkProperties() passes neither) would leave a literal `{case}` in
@@ -382,6 +386,29 @@ final class ObjectSearchResultFormatter implements ObjectSearchResultFormatterIn
 			['register' => $ids['register'], 'schema' => $ids['schema'], 'id' => $ids['uuid']]
 		);
 	}//end resolveObjectUrl()
+
+	/**
+	 * The app's deep link for a hit, or null when no app registered one.
+	 *
+	 * The object's own scalar properties come first, so a template can
+	 * name one (`/apps/dossiq/cases/{case}`), and `@self` plus the
+	 * resolved uuid, register and schema are merged over them: an own
+	 * property named `uuid` or `owner` never hijacks the metadata.
+	 *
+	 * @param ObjectSearchHit $hit The hit.
+	 *
+	 * @return string|null
+	 */
+	private function deepLink(ObjectSearchHit $hit): ?string {
+		$ids = $hit->ids();
+		$flatData = array_merge($this->ownLinkProperties(object: $hit->object()), $hit->selfData(), $ids);
+
+		return $this->deepLinkRegistry->resolveUrl(
+			registerId: $ids['register'],
+			schemaId: $ids['schema'],
+			objectData: $flatData
+		);
+	}//end deepLink()
 
 	/**
 	 * The object's own properties a deep-link template may name: declared
@@ -504,13 +531,36 @@ final class ObjectSearchResultFormatter implements ObjectSearchResultFormatterIn
 			return $subline . ' — ' . $declaredSubline;
 		}
 
-		$excerpt = (self::snippetText(hit: $hit) ?? $this->buildExcerpt(object: $hit->object(), term: (string)$term));
-		if ($excerpt !== '') {
-			$subline .= ' — ' . $excerpt;
+		return self::withExcerpt(subline: $subline, excerpt: $this->excerptOf(hit: $hit, term: $term));
+	}//end buildSubline()
+
+	/**
+	 * The hit's excerpt: the search backend's snippet, else one built around the term.
+	 *
+	 * @param ObjectSearchHit $hit  The hit.
+	 * @param string|null     $term The search term.
+	 *
+	 * @return string The excerpt, possibly empty.
+	 */
+	private function excerptOf(ObjectSearchHit $hit, ?string $term): string {
+		return (self::snippetText(hit: $hit) ?? $this->buildExcerpt(object: $hit->object(), term: (string)$term));
+	}//end excerptOf()
+
+	/**
+	 * The subline with the excerpt behind a dash, or alone when there is no excerpt.
+	 *
+	 * @param string $subline The owner, register and schema.
+	 * @param string $excerpt The excerpt, possibly empty.
+	 *
+	 * @return string
+	 */
+	private static function withExcerpt(string $subline, string $excerpt): string {
+		if ($excerpt === '') {
+			return $subline;
 		}
 
-		return $subline;
-	}//end buildSubline()
+		return $subline . ' — ' . $excerpt;
+	}//end withExcerpt()
 
 	/**
 	 * The card's summary as one line, `Label: value · Label: value`, or null when it shows none.
@@ -749,11 +799,25 @@ final class ObjectSearchResultFormatter implements ObjectSearchResultFormatterIn
 			return null;
 		}
 
-		$start = max(0, ($position - self::EXCERPT_CONTEXT));
-		$end = min(mb_strlen($value), ($position + mb_strlen($term) + self::EXCERPT_CONTEXT));
+		$range = [
+			max(0, ($position - self::EXCERPT_CONTEXT)),
+			min(mb_strlen($value), ($position + mb_strlen($term) + self::EXCERPT_CONTEXT)),
+		];
 
+		return self::ellipsised(value: $value, range: $range);
+	}//end excerptAround()
+
+	/**
+	 * The part of a value inside a range, with an ellipsis on each side the value goes on past.
+	 *
+	 * @param string             $value The value.
+	 * @param array{0: int, 1: int} $range The start and end, in characters.
+	 *
+	 * @return string
+	 */
+	private static function ellipsised(string $value, array $range): string {
+		[$start, $end] = $range;
 		$fragment = mb_substr($value, $start, ($end - $start));
-
 		if ($start > 0) {
 			$fragment = '…' . $fragment;
 		}
@@ -763,5 +827,5 @@ final class ObjectSearchResultFormatter implements ObjectSearchResultFormatterIn
 		}
 
 		return $fragment;
-	}//end excerptAround()
+	}//end ellipsised()
 }//end class

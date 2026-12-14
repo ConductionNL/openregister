@@ -26,6 +26,7 @@ namespace OCA\OpenRegister\Tests\Unit\Kernel;
 use OCA\OpenRegister\Files\Service\TextExtraction\TextExtractionStorage;
 use OCA\OpenRegister\Kernel\Contracts\Core\ImageBurnerInterface;
 use OCA\OpenRegister\Kernel\Contracts\Core\TextSignatureStoreInterface;
+use OCA\OpenRegister\Files\FilesRegistrar;
 use OCA\OpenRegister\Service\CoreServiceBindings;
 use OCA\OpenRegister\Service\File\ImageBurner;
 use OCA\OpenRegister\Service\File\OfficeMediaBurner;
@@ -41,7 +42,7 @@ use ReflectionNamedType;
 final class BurnerAndSignaturePortsTest extends TestCase {
 
 	public function testThePortsResolveToTheCoreClasses(): void {
-		$this->assertSame(ImageBurner::class, CoreServiceBindings::BINDINGS[ImageBurnerInterface::class]);
+		$this->assertSame(ImageBurner::class, FilesRegistrar::BINDINGS[ImageBurnerInterface::class]);
 		$this->assertTrue(is_subclass_of(ImageBurner::class, ImageBurnerInterface::class));
 		$this->assertSame(TextSignatureStore::class, CoreServiceBindings::BINDINGS[TextSignatureStoreInterface::class]);
 		$this->assertTrue(is_subclass_of(TextSignatureStore::class, TextSignatureStoreInterface::class));

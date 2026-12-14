@@ -71,23 +71,9 @@ class FlowRecipientAddresses {
 	public function resolveLiteral(string $entry, bool $acceptAddresses): array {
 		$out = ['uids' => [], 'addresses' => [], 'unknown' => []];
 
-		if ($this->recipientResolver->userExists(uid: $entry) === true) {
-			$out['uids'][] = $entry;
-			return $out;
-		}
-
-		if ($this->recipientResolver->groupExists(gid: $entry) === true) {
-			$out['uids'] = array_values(
-				$this->recipientResolver->resolveFromSource(
-					recipientsSpec: [
-						[
-							'kind' => 'groups',
-							'groups' => [$entry],
-						],
-					],
-					source: self::sourceOf(data: [])
-				)['uids']
-			);
+		$uids = $this->literalUids(entry: $entry);
+		if ($uids !== null) {
+			$out['uids'] = $uids;
 			return $out;
 		}
 
@@ -99,6 +85,30 @@ class FlowRecipientAddresses {
 		$out['unknown'][] = $entry;
 		return $out;
 	}//end resolveLiteral()
+
+	/**
+	 * The uids a literal entry names: the user itself, or a group's members; null when it is neither.
+	 *
+	 * @param string $entry The trimmed entry.
+	 *
+	 * @return array<int, string>|null
+	 */
+	private function literalUids(string $entry): ?array {
+		if ($this->recipientResolver->userExists(uid: $entry) === true) {
+			return [$entry];
+		}
+
+		if ($this->recipientResolver->groupExists(gid: $entry) === true) {
+			return array_values(
+				$this->recipientResolver->resolveFromSource(
+					recipientsSpec: [['kind' => 'groups', 'groups' => [$entry]]],
+					source: self::sourceOf(data: [])
+				)['uids']
+			);
+		}
+
+		return null;
+	}//end literalUids()
 
 	/**
 	 * Resolve one `{{ field }}` recipient entry against the item.
@@ -117,30 +127,37 @@ class FlowRecipientAddresses {
 	 */
 	public function resolveTemplate(string $field, RecipientLookup $lookup): array {
 		$value = $this->normaliseRoleValue(value: ($lookup->json[$field] ?? null));
-		$addresses = [];
+		$split = ['rest' => $value, 'addresses' => []];
 		if ($lookup->acceptAddresses === true) {
 			$split = $this->splitAddresses(value: $value);
-			$value = $split['rest'];
-			$addresses = $split['addresses'];
 		}
 
-		$resolved = $this->recipientResolver->resolveFromSource(
-			recipientsSpec: [
-				[
-					'kind' => 'relation',
-					'relation' => $field,
-				],
-			],
-			source: self::sourceOf(data: [$field => $value])
-		)['uids'];
-		$candidates = $this->recipientResolver->extractUidsFromRelation(value: $value);
+		$resolved = $this->relationUids(field: $field, value: $split['rest']);
+		$candidates = $this->recipientResolver->extractUidsFromRelation(value: $split['rest']);
 
 		return [
-			'uids' => array_values($resolved),
-			'addresses' => $addresses,
+			'uids' => $resolved,
+			'addresses' => $split['addresses'],
 			'unknown' => array_values(array_diff($candidates, $resolved)),
 		];
 	}//end resolveTemplate()
+
+	/**
+	 * The verified uids a role field's value names, through the subsystem's relation reader.
+	 *
+	 * @param string $field The field name.
+	 * @param mixed  $value The field's value, addresses taken out where they are candidates.
+	 *
+	 * @return array<int, string>
+	 */
+	private function relationUids(string $field, mixed $value): array {
+		return array_values(
+			$this->recipientResolver->resolveFromSource(
+				recipientsSpec: [['kind' => 'relation', 'relation' => $field]],
+				source: self::sourceOf(data: [$field => $value])
+			)['uids']
+		);
+	}//end relationUids()
 
 	/**
 	 * The step's `externalRecipients` mode, defaulting to closed.
@@ -206,25 +223,25 @@ class FlowRecipientAddresses {
 	 *
 	 * @return array{allowed: array<string, string>, refused: array<string, array{recipient: string, reason: string}>}
 	 *
+	 * Allowed addresses are keyed case-insensitively, so one person is mailed once per item
+	 * however many fields spell their address; the first spelling's name is kept.
+	 *
 	 * @spec openspec/specs/flow-send-email-external-recipients/spec.md#requirement-a-send-email-step-reaches-an-address-only-as-far-as-the-step-allows
 	 */
 	private static function screenUnder(array $addresses, ExternalRecipientPolicy $policy): array {
-		$allowed = [];
-		$refused = [];
+		$screened = ['allowed' => [], 'refused' => []];
 		foreach ($addresses as $candidate) {
 			$address = trim($candidate['address']);
-			$key = strtolower($address);
 			$reason = $policy->refusalFor(address: $address);
 			if ($reason !== '') {
-				$refused[$key . '|' . $reason] = ['recipient' => $address, 'reason' => $reason];
-			} else if (isset($allowed[$key]) === false) {
-				// Keyed case-insensitively, so one person is mailed once per item
-				// however many fields spell their address.
-				$allowed[$key] = $candidate['name'];
+				$screened['refused'][strtolower($address) . '|' . $reason] = ['recipient' => $address, 'reason' => $reason];
+				continue;
 			}
+
+			$screened['allowed'][strtolower($address)] ??= $candidate['name'];
 		}
 
-		return ['allowed' => $allowed, 'refused' => $refused];
+		return $screened;
 	}//end screenUnder()
 
 	/**
@@ -236,12 +253,7 @@ class FlowRecipientAddresses {
 	 */
 	private function addressesOnItem(mixed $value): array {
 		if (is_string($value) === true) {
-			$value = strtolower(trim($value));
-			if (str_contains($value, '@') === true) {
-				return [$value => true];
-			}
-
-			return [];
+			return self::addressIn(text: $value);
 		}
 
 		if (is_array($value) === false) {
@@ -255,6 +267,22 @@ class FlowRecipientAddresses {
 
 		return $found;
 	}//end addressesOnItem()
+
+	/**
+	 * A string on the item, normalised, when it could be an address.
+	 *
+	 * @param string $text The string.
+	 *
+	 * @return array<string, true> The normalised string when it holds an `@`, else nothing.
+	 */
+	private static function addressIn(string $text): array {
+		$value = strtolower(trim($text));
+		if (str_contains($value, '@') === true) {
+			return [$value => true];
+		}
+
+		return [];
+	}//end addressIn()
 
 	/**
 	 * Wrap a single role object in a list.
@@ -336,21 +364,32 @@ class FlowRecipientAddresses {
 		$rest = [];
 		$addresses = [];
 		foreach ($entries as $entry) {
-			if (is_string($entry) === true) {
-				$entry = trim($entry);
-			}
-
+			$entry = self::trimmedEntry(entry: $entry);
 			$address = $this->externalAddressOf(entry: $entry);
 			if ($address !== null) {
 				$addresses[] = $address;
-				continue;
+			} else {
+				$rest[] = $entry;
 			}
-
-			$rest[] = $entry;
 		}
 
 		return ['rest' => $rest, 'addresses' => $addresses];
 	}//end partitionEntries()
+
+	/**
+	 * A recipient entry with a string trimmed; anything else as it is.
+	 *
+	 * @param mixed $entry The entry.
+	 *
+	 * @return mixed
+	 */
+	private static function trimmedEntry(mixed $entry): mixed {
+		if (is_string($entry) === true) {
+			return trim($entry);
+		}
+
+		return $entry;
+	}//end trimmedEntry()
 
 	/**
 	 * The external address one entry names, or null when it is a user or nothing.
@@ -429,11 +468,7 @@ class FlowRecipientAddresses {
 		$uids = [];
 		$addresses = [];
 		$unknown = [];
-		if (is_string($recipients) === true) {
-			$recipients = [$recipients];
-		}
-
-		foreach ((array)$recipients as $entry) {
+		foreach (self::entryList(recipients: $recipients) as $entry) {
 			$resolved = $this->resolveEntry(entry: $entry, lookup: $lookup);
 			array_push($uids, ...($resolved['uids'] ?? []));
 			array_push($addresses, ...($resolved['addresses'] ?? []));
@@ -442,6 +477,21 @@ class FlowRecipientAddresses {
 
 		return ['uids' => array_values(array_unique($uids)), 'addresses' => $addresses, 'unknown' => array_values(array_unique($unknown))];
 	}//end resolveAll()
+
+	/**
+	 * The config value as a list of entries: one string becomes a list of one.
+	 *
+	 * @param mixed $recipients The config value.
+	 *
+	 * @return array<int|string, mixed>
+	 */
+	private static function entryList(mixed $recipients): array {
+		if (is_string($recipients) === true) {
+			return [$recipients];
+		}
+
+		return (array)$recipients;
+	}//end entryList()
 
 	/**
 	 * Resolve one recipient entry: a `{{ field }}` template or a literal.

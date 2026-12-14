@@ -36,6 +36,7 @@ declare(strict_types=1);
 namespace OCA\OpenRegister\Service\Sharing;
 
 use OCA\OpenRegister\Db\AccessLink;
+use OCA\OpenRegister\Kernel\Contracts\Core\AccessLinkSubjectInterface;
 
 /**
  * The object and file a link subject names.

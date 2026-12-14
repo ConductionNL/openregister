@@ -12,6 +12,8 @@
 
 import { isMessageView } from './mail-sidebar/mailUrl.js'
 
+import './services/axiosDefaults.js'
+
 /**
  * Load the sidebar app: Vue, the translation functions, the component, the
  * library translations and the integration registry bootstrap. This entry

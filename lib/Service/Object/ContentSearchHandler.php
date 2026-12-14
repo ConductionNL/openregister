@@ -470,20 +470,51 @@ class ContentSearchHandler {
 	 */
 	private static function hasPropertyFilters(array $probe): bool {
 		foreach ($probe as $key => $value) {
-			if (is_string($key) === false || $key === '' || $key[0] === '_') {
-				continue;
+			if (self::isPropertyFilter(key: $key, value: $value) === true) {
+				return true;
 			}
-
-			// `@self` without anything left after the scope keys is no filter.
-			if ($key === '@self' && (is_array($value) === false || $value === [])) {
-				continue;
-			}
-
-			return true;
 		}
 
 		return false;
 	}//end hasPropertyFilters()
+
+	/**
+	 * Whether one probe entry filters on a property.
+	 *
+	 * An underscore option, an empty or numeric key, and a `@self` with
+	 * nothing left after the scope keys are no filter.
+	 *
+	 * @param int|string $key   The probe key.
+	 * @param mixed      $value The probe value.
+	 *
+	 * @return bool True when the entry filters.
+	 *
+	 * @spec openspec/specs/search-index/spec.md
+	 */
+	private static function isPropertyFilter(int|string $key, mixed $value): bool {
+		if (self::isOptionKey(key: $key) === true) {
+			return false;
+		}
+
+		if ($key === '@self') {
+			return is_array($value) === true && $value !== [];
+		}
+
+		return true;
+	}//end isPropertyFilter()
+
+	/**
+	 * Whether a probe key is no property name: not a string, empty, or an underscore option.
+	 *
+	 * @param int|string $key The probe key.
+	 *
+	 * @return bool True for an option or unusable key.
+	 *
+	 * @spec openspec/specs/search-index/spec.md
+	 */
+	private static function isOptionKey(int|string $key): bool {
+		return is_string($key) === false || $key === '' || $key[0] === '_';
+	}//end isOptionKey()
 
 	/**
 	 * The probe template aimed at one table's owners.
@@ -652,16 +683,54 @@ class ContentSearchHandler {
 	 */
 	private function rememberMatchedFile(array $hit, ?ObjectEntity $owner): void {
 		$uuid = $owner?->getUuid();
-		if ($uuid === null || ($hit['entity_type'] ?? 'file') === 'object' || isset($this->matchedFileIds[$uuid]) === true) {
+		if ($this->isNewFileMatch(hit: $hit, uuid: $uuid) === false) {
 			return;
 		}
 
 		$this->matchedFileIds[$uuid] = (int)($hit['entity_id'] ?? 0);
-		$member = ($hit['metadata']['member'] ?? null);
-		if (is_string($member) === true && $member !== '') {
+		$member = self::archiveMember(hit: $hit);
+		if ($member !== null) {
 			$this->matchedMembers[$uuid] = $member;
 		}
 	}//end rememberMatchedFile()
+
+	/**
+	 * Whether a chunk hit is a file hit for an owner no file was remembered for yet.
+	 *
+	 * @param array       $hit  The chunk hit.
+	 * @param string|null $uuid The owner's uuid, null when the owner could not be resolved.
+	 *
+	 * @return bool True when the hit's file should be remembered.
+	 *
+	 * @psalm-assert-if-true string $uuid
+	 *
+	 * @spec openspec/changes/archive/2026-12-05-archive-members-are-searchable/specs/text-extraction/spec.md#requirement-each-member-is-extracted-and-searchable-on-its-own-req-ams-002
+	 */
+	private function isNewFileMatch(array $hit, ?string $uuid): bool {
+		if ($uuid === null || ($hit['entity_type'] ?? 'file') === 'object') {
+			return false;
+		}
+
+		return isset($this->matchedFileIds[$uuid]) === false;
+	}//end isNewFileMatch()
+
+	/**
+	 * The archive member path a chunk hit was found in, or null when it is no member.
+	 *
+	 * @param array $hit The chunk hit.
+	 *
+	 * @return string|null The member's path inside the archive.
+	 *
+	 * @spec openspec/changes/archive/2026-12-05-archive-members-are-searchable/specs/text-extraction/spec.md#requirement-each-member-is-extracted-and-searchable-on-its-own-req-ams-002
+	 */
+	private static function archiveMember(array $hit): ?string {
+		$member = ($hit['metadata']['member'] ?? null);
+		if (is_string($member) === false || $member === '') {
+			return null;
+		}
+
+		return $member;
+	}//end archiveMember()
 
 	/**
 	 * Name the file each chunk-only row was found through, as `@self.matchedFile`.
@@ -686,17 +755,8 @@ class ContentSearchHandler {
 				continue;
 			}
 
-			try {
-				$name = ($this->fileMapper->getFile(fileId: $fileId)['name'] ?? null);
-			} catch (\Throwable $e) {
-				$this->logger->debug(
-					message: '[ContentSearchHandler] Could not read the name of a matched file',
-					context: ['file' => __FILE__, 'line' => __LINE__, 'fileId' => $fileId, 'error' => $e->getMessage()]
-				);
-				$name = null;
-			}
-
-			if (is_string($name) === true && $name !== '') {
+			$name = $this->matchedFileName(fileId: $fileId);
+			if ($name !== null) {
 				$row->setMatchedFile($name);
 				$row->setMatchedFileId($fileId);
 				$row->setMatchedMember($this->matchedMembers[(string)$row->getUuid()] ?? null);
@@ -705,6 +765,33 @@ class ContentSearchHandler {
 
 		return $rows;
 	}//end withMatchedFiles()
+
+	/**
+	 * The name of a matched file, or null when it cannot be read or is empty.
+	 *
+	 * @param int $fileId The file id.
+	 *
+	 * @return string|null The file name.
+	 *
+	 * @spec openspec/changes/archive/2026-12-05-tables-bulk-jobs-and-file-search/design.md
+	 */
+	private function matchedFileName(int $fileId): ?string {
+		try {
+			$name = ($this->fileMapper->getFile(fileId: $fileId)['name'] ?? null);
+		} catch (\Throwable $e) {
+			$this->logger->debug(
+				message: '[ContentSearchHandler] Could not read the name of a matched file',
+				context: ['file' => __FILE__, 'line' => __LINE__, 'fileId' => $fileId, 'error' => $e->getMessage()]
+			);
+			return null;
+		}
+
+		if (is_string($name) === false || $name === '') {
+			return null;
+		}
+
+		return $name;
+	}//end matchedFileName()
 
 	/**
 	 * Resolve a single chunk hit to its owning {@see ObjectEntity}, per ZKN-CONTENT-002.

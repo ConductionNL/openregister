@@ -119,16 +119,27 @@ export default {
 			try {
 				const url = generateUrl('/apps/openregister/api/v1/{kind}/{id}/changes', { kind: this.kind, id: this.entityId })
 				const response = await axios.get(url, { params: { _page: page, _limit: 20 } })
-				const data = response?.data ?? {}
-				const results = Array.isArray(data.results) ? data.results : []
-				this.rows = page === 1 ? results : [...this.rows, ...results]
-				this.page = page
-				this.hasMore = data.hasMore === true
+				this.showPage(page, response?.data ?? {})
 			} catch {
 				this.error = t('openregister', 'Error loading audit trails')
 			} finally {
 				this.loading = false
 			}
+		},
+
+		/**
+		 * Show a loaded page: the first replaces the rows, a later one is appended.
+		 *
+		 * @param {number} page The page
+		 * @param {object} data The response body: `results` and `hasMore`
+		 * @return {void}
+		 * @spec openspec/changes/archive/2026-12-05-history-schema-and-settings-edits-audited/tasks.md#task-3-1
+		 */
+		showPage(page, data) {
+			const results = Array.isArray(data.results) ? data.results : []
+			this.rows = page === 1 ? results : [...this.rows, ...results]
+			this.page = page
+			this.hasMore = data.hasMore === true
 		},
 
 		/**

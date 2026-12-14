@@ -27,7 +27,7 @@ use OCA\OpenRegister\Controller\RecordTemplatesController;
 use OCA\OpenRegister\Controller\Support\RecordTemplatesControllerServices;
 use OCA\OpenRegister\Db\RecordTemplate;
 use OCA\OpenRegister\Exception\RecordTemplateRefused;
-use OCA\OpenRegister\Service\Rbac\ViewerReach;
+use OCA\OpenRegister\Kernel\Contracts\Core\ViewerReach;
 use OCA\OpenRegister\Kernel\Contracts\Core\ViewerReachInterface;
 use OCA\OpenRegister\Service\RecordTemplate\RecordTemplateService;
 use OCP\IRequest;
@@ -39,7 +39,7 @@ use RuntimeException;
 /**
  * @covers \OCA\OpenRegister\Controller\RecordTemplatesController
  * @uses \OCA\OpenRegister\Db\RecordTemplate
- * @uses \OCA\OpenRegister\Service\Rbac\ViewerReach
+ * @uses \OCA\OpenRegister\Kernel\Contracts\Core\ViewerReach
  * @uses \OCA\OpenRegister\Exception\RecordTemplateRefused
  * @uses \OCA\OpenRegister\Controller\Support\RecordTemplatesControllerServices
  * @uses \OCA\OpenRegister\Db\TypedFieldsJson

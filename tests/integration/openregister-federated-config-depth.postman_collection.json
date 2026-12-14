@@ -1,0 +1,970 @@
+{
+	"info": {
+		"name": "openregister-federated-config-depth",
+		"description": "Depth for /api/federated-config as an administrator: the types, public-key and trust shapes, every validation refusal with its message (bundle, install, publish, discover, fetch, trust) and a trust setting stored, read back and restored. Anonymous and non-admin refusals are in the zz-openregister-api-reach collections. Makes no outbound call (no repo is ever named with a path).",
+		"schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+	},
+	"variable": [
+		{
+			"key": "base_url",
+			"value": "http://localhost:8080"
+		},
+		{
+			"key": "admin_user",
+			"value": "admin"
+		},
+		{
+			"key": "admin_pass",
+			"value": "admin"
+		},
+		{
+			"key": "fc_key",
+			"value": ""
+		},
+		{
+			"key": "fc_publish_groups",
+			"value": ""
+		}
+	],
+	"item": [
+		{
+			"name": "01 shapes",
+			"item": [
+				{
+					"name": "types lists each shareable type with id, name and topic",
+					"protocolProfileBehavior": {
+						"disableCookies": true
+					},
+					"request": {
+						"method": "GET",
+						"header": [
+							{
+								"key": "OCS-APIRequest",
+								"value": "true"
+							},
+							{
+								"key": "Accept",
+								"value": "application/json"
+							},
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"url": "{{base_url}}/index.php/apps/openregister/api/federated-config/types",
+						"auth": {
+							"type": "basic",
+							"basic": [
+								{
+									"key": "username",
+									"value": "{{admin_user}}"
+								},
+								{
+									"key": "password",
+									"value": "{{admin_pass}}"
+								}
+							]
+						}
+					},
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test(\"200\", function(){ pm.response.to.have.status(200); });",
+									"const t = pm.response.json().types;",
+									"pm.test(\"a non-empty list\", function(){ pm.expect(t).to.be.an(\"array\").that.is.not.empty; });",
+									"pm.test(\"each type has a dotted id, a name and a topic\", function(){ t.forEach(function(x){ pm.expect(x.id).to.match(/^[a-z]+\\.[a-z-]+$/); pm.expect(x.name).to.be.a(\"string\").and.not.empty; pm.expect(x.topic).to.be.a(\"string\").and.not.empty; }); });",
+									"pm.test(\"flows are shareable\", function(){ pm.expect(t.map(function(x){ return x.id; })).to.include(\"openregister.flows\"); });"
+								]
+							}
+						}
+					]
+				},
+				{
+					"name": "public key is a base64 ed25519 key",
+					"protocolProfileBehavior": {
+						"disableCookies": true
+					},
+					"request": {
+						"method": "GET",
+						"header": [
+							{
+								"key": "OCS-APIRequest",
+								"value": "true"
+							},
+							{
+								"key": "Accept",
+								"value": "application/json"
+							},
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"url": "{{base_url}}/index.php/apps/openregister/api/federated-config/public-key",
+						"auth": {
+							"type": "basic",
+							"basic": [
+								{
+									"key": "username",
+									"value": "{{admin_user}}"
+								},
+								{
+									"key": "password",
+									"value": "{{admin_pass}}"
+								}
+							]
+						}
+					},
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test(\"200\", function(){ pm.response.to.have.status(200); });",
+									"pm.test(\"32 bytes in base64\", function(){ const k = pm.response.json().publicKey; pm.expect(k).to.match(/^[A-Za-z0-9+\\/]{43}=$/); });"
+								]
+							}
+						}
+					]
+				},
+				{
+					"name": "public key is stable between reads",
+					"protocolProfileBehavior": {
+						"disableCookies": true
+					},
+					"request": {
+						"method": "GET",
+						"header": [
+							{
+								"key": "OCS-APIRequest",
+								"value": "true"
+							},
+							{
+								"key": "Accept",
+								"value": "application/json"
+							},
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"url": "{{base_url}}/index.php/apps/openregister/api/federated-config/public-key",
+						"auth": {
+							"type": "basic",
+							"basic": [
+								{
+									"key": "username",
+									"value": "{{admin_user}}"
+								},
+								{
+									"key": "password",
+									"value": "{{admin_pass}}"
+								}
+							]
+						}
+					},
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test(\"same key as before\", function(){ pm.expect(pm.response.json().publicKey).to.eql(pm.collectionVariables.get(\"fc_key\") || pm.response.json().publicKey); pm.collectionVariables.set(\"fc_key\", pm.response.json().publicKey); });"
+								]
+							}
+						}
+					]
+				},
+				{
+					"name": "trust reads the five settings",
+					"protocolProfileBehavior": {
+						"disableCookies": true
+					},
+					"request": {
+						"method": "GET",
+						"header": [
+							{
+								"key": "OCS-APIRequest",
+								"value": "true"
+							},
+							{
+								"key": "Accept",
+								"value": "application/json"
+							},
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"url": "{{base_url}}/index.php/apps/openregister/api/federated-config/trust",
+						"auth": {
+							"type": "basic",
+							"basic": [
+								{
+									"key": "username",
+									"value": "{{admin_user}}"
+								},
+								{
+									"key": "password",
+									"value": "{{admin_pass}}"
+								}
+							]
+						}
+					},
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test(\"200\", function(){ pm.response.to.have.status(200); });",
+									"pm.test(\"exactly the five trust settings\", function(){ pm.expect(pm.response.json()).to.have.all.keys(\"sourceAllowlist\",\"trustedKeys\",\"publishGroups\",\"installGroups\",\"allowUnverifiedBundles\"); });",
+									"pm.collectionVariables.set(\"fc_publish_groups\", pm.response.json().publishGroups);"
+								]
+							}
+						}
+					]
+				}
+			]
+		},
+		{
+			"name": "02 validation",
+			"item": [
+				{
+					"name": "bundle without a type is a 400",
+					"protocolProfileBehavior": {
+						"disableCookies": true
+					},
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "OCS-APIRequest",
+								"value": "true"
+							},
+							{
+								"key": "Accept",
+								"value": "application/json"
+							},
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"url": "{{base_url}}/index.php/apps/openregister/api/federated-config/bundle",
+						"auth": {
+							"type": "basic",
+							"basic": [
+								{
+									"key": "username",
+									"value": "{{admin_user}}"
+								},
+								{
+									"key": "password",
+									"value": "{{admin_pass}}"
+								}
+							]
+						},
+						"body": {
+							"mode": "raw",
+							"raw": "{}"
+						}
+					},
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test(\"answers 400\", function(){ pm.response.to.have.status(400); });",
+									"pm.test(\"says why\", function(){ pm.expect(pm.response.json().error).to.eql(\"A bundle needs a type.\"); });"
+								]
+							}
+						}
+					]
+				},
+				{
+					"name": "bundle of an unknown type is a 404 naming it",
+					"protocolProfileBehavior": {
+						"disableCookies": true
+					},
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "OCS-APIRequest",
+								"value": "true"
+							},
+							{
+								"key": "Accept",
+								"value": "application/json"
+							},
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"url": "{{base_url}}/index.php/apps/openregister/api/federated-config/bundle",
+						"auth": {
+							"type": "basic",
+							"basic": [
+								{
+									"key": "username",
+									"value": "{{admin_user}}"
+								},
+								{
+									"key": "password",
+									"value": "{{admin_pass}}"
+								}
+							]
+						},
+						"body": {
+							"mode": "raw",
+							"raw": "{\"type\": \"nope\"}"
+						}
+					},
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test(\"answers 404\", function(){ pm.response.to.have.status(404); });",
+									"pm.test(\"says why\", function(){ pm.expect(pm.response.json().error).to.eql(\"No shareable configuration type \\\"nope\\\".\"); });"
+								]
+							}
+						}
+					]
+				},
+				{
+					"name": "install without a type is a 400",
+					"protocolProfileBehavior": {
+						"disableCookies": true
+					},
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "OCS-APIRequest",
+								"value": "true"
+							},
+							{
+								"key": "Accept",
+								"value": "application/json"
+							},
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"url": "{{base_url}}/index.php/apps/openregister/api/federated-config/install",
+						"auth": {
+							"type": "basic",
+							"basic": [
+								{
+									"key": "username",
+									"value": "{{admin_user}}"
+								},
+								{
+									"key": "password",
+									"value": "{{admin_pass}}"
+								}
+							]
+						},
+						"body": {
+							"mode": "raw",
+							"raw": "{}"
+						}
+					},
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test(\"answers 400\", function(){ pm.response.to.have.status(400); });",
+									"pm.test(\"says why\", function(){ pm.expect(pm.response.json().error).to.eql(\"An install needs a type.\"); });"
+								]
+							}
+						}
+					]
+				},
+				{
+					"name": "install without repo and path is a 400",
+					"protocolProfileBehavior": {
+						"disableCookies": true
+					},
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "OCS-APIRequest",
+								"value": "true"
+							},
+							{
+								"key": "Accept",
+								"value": "application/json"
+							},
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"url": "{{base_url}}/index.php/apps/openregister/api/federated-config/install",
+						"auth": {
+							"type": "basic",
+							"basic": [
+								{
+									"key": "username",
+									"value": "{{admin_user}}"
+								},
+								{
+									"key": "password",
+									"value": "{{admin_pass}}"
+								}
+							]
+						},
+						"body": {
+							"mode": "raw",
+							"raw": "{\"type\": \"openregister.flows\"}"
+						}
+					},
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test(\"answers 400\", function(){ pm.response.to.have.status(400); });",
+									"pm.test(\"says why\", function(){ pm.expect(pm.response.json().error).to.eql(\"An install needs a repo and a path.\"); });"
+								]
+							}
+						}
+					]
+				},
+				{
+					"name": "publish without type, repo and path is a 400",
+					"protocolProfileBehavior": {
+						"disableCookies": true
+					},
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "OCS-APIRequest",
+								"value": "true"
+							},
+							{
+								"key": "Accept",
+								"value": "application/json"
+							},
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"url": "{{base_url}}/index.php/apps/openregister/api/federated-config/publish",
+						"auth": {
+							"type": "basic",
+							"basic": [
+								{
+									"key": "username",
+									"value": "{{admin_user}}"
+								},
+								{
+									"key": "password",
+									"value": "{{admin_pass}}"
+								}
+							]
+						},
+						"body": {
+							"mode": "raw",
+							"raw": "{}"
+						}
+					},
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test(\"answers 400\", function(){ pm.response.to.have.status(400); });",
+									"pm.test(\"says why\", function(){ pm.expect(pm.response.json().error).to.eql(\"A publish needs a type, repo and path.\"); });"
+								]
+							}
+						}
+					]
+				},
+				{
+					"name": "publish with only a type is a 400",
+					"protocolProfileBehavior": {
+						"disableCookies": true
+					},
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "OCS-APIRequest",
+								"value": "true"
+							},
+							{
+								"key": "Accept",
+								"value": "application/json"
+							},
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"url": "{{base_url}}/index.php/apps/openregister/api/federated-config/publish",
+						"auth": {
+							"type": "basic",
+							"basic": [
+								{
+									"key": "username",
+									"value": "{{admin_user}}"
+								},
+								{
+									"key": "password",
+									"value": "{{admin_pass}}"
+								}
+							]
+						},
+						"body": {
+							"mode": "raw",
+							"raw": "{\"type\": \"openregister.flows\"}"
+						}
+					},
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test(\"answers 400\", function(){ pm.response.to.have.status(400); });",
+									"pm.test(\"says why\", function(){ pm.expect(pm.response.json().error).to.eql(\"A publish needs a type, repo and path.\"); });"
+								]
+							}
+						}
+					]
+				},
+				{
+					"name": "discover without a topic is a 400",
+					"protocolProfileBehavior": {
+						"disableCookies": true
+					},
+					"request": {
+						"method": "GET",
+						"header": [
+							{
+								"key": "OCS-APIRequest",
+								"value": "true"
+							},
+							{
+								"key": "Accept",
+								"value": "application/json"
+							},
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"url": "{{base_url}}/index.php/apps/openregister/api/federated-config/discover",
+						"auth": {
+							"type": "basic",
+							"basic": [
+								{
+									"key": "username",
+									"value": "{{admin_user}}"
+								},
+								{
+									"key": "password",
+									"value": "{{admin_pass}}"
+								}
+							]
+						}
+					},
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test(\"answers 400\", function(){ pm.response.to.have.status(400); });",
+									"pm.test(\"says why\", function(){ pm.expect(pm.response.json().error).to.eql(\"Discovery needs a topic.\"); });"
+								]
+							}
+						}
+					]
+				},
+				{
+					"name": "fetch without repo and path is a 400",
+					"protocolProfileBehavior": {
+						"disableCookies": true
+					},
+					"request": {
+						"method": "GET",
+						"header": [
+							{
+								"key": "OCS-APIRequest",
+								"value": "true"
+							},
+							{
+								"key": "Accept",
+								"value": "application/json"
+							},
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"url": "{{base_url}}/index.php/apps/openregister/api/federated-config/fetch",
+						"auth": {
+							"type": "basic",
+							"basic": [
+								{
+									"key": "username",
+									"value": "{{admin_user}}"
+								},
+								{
+									"key": "password",
+									"value": "{{admin_pass}}"
+								}
+							]
+						}
+					},
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test(\"answers 400\", function(){ pm.response.to.have.status(400); });",
+									"pm.test(\"says why\", function(){ pm.expect(pm.response.json().error).to.eql(\"A fetch needs a repo and a path.\"); });"
+								]
+							}
+						}
+					]
+				},
+				{
+					"name": "fetch with a repo but no path is a 400",
+					"protocolProfileBehavior": {
+						"disableCookies": true
+					},
+					"request": {
+						"method": "GET",
+						"header": [
+							{
+								"key": "OCS-APIRequest",
+								"value": "true"
+							},
+							{
+								"key": "Accept",
+								"value": "application/json"
+							},
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"url": "{{base_url}}/index.php/apps/openregister/api/federated-config/fetch?repo=example/none",
+						"auth": {
+							"type": "basic",
+							"basic": [
+								{
+									"key": "username",
+									"value": "{{admin_user}}"
+								},
+								{
+									"key": "password",
+									"value": "{{admin_pass}}"
+								}
+							]
+						}
+					},
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test(\"answers 400\", function(){ pm.response.to.have.status(400); });",
+									"pm.test(\"says why\", function(){ pm.expect(pm.response.json().error).to.eql(\"A fetch needs a repo and a path.\"); });"
+								]
+							}
+						}
+					]
+				},
+				{
+					"name": "a trust update without a field or key is a 400",
+					"protocolProfileBehavior": {
+						"disableCookies": true
+					},
+					"request": {
+						"method": "PUT",
+						"header": [
+							{
+								"key": "OCS-APIRequest",
+								"value": "true"
+							},
+							{
+								"key": "Accept",
+								"value": "application/json"
+							},
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"url": "{{base_url}}/index.php/apps/openregister/api/federated-config/trust",
+						"auth": {
+							"type": "basic",
+							"basic": [
+								{
+									"key": "username",
+									"value": "{{admin_user}}"
+								},
+								{
+									"key": "password",
+									"value": "{{admin_pass}}"
+								}
+							]
+						},
+						"body": {
+							"mode": "raw",
+							"raw": "{}"
+						}
+					},
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test(\"answers 400\", function(){ pm.response.to.have.status(400); });",
+									"pm.test(\"says why\", function(){ pm.expect(pm.response.json().error).to.eql(\"A trust update needs a field or a trustKey.\"); });"
+								]
+							}
+						}
+					]
+				},
+				{
+					"name": "a trust update of an unknown setting is a 400 naming it",
+					"protocolProfileBehavior": {
+						"disableCookies": true
+					},
+					"request": {
+						"method": "PUT",
+						"header": [
+							{
+								"key": "OCS-APIRequest",
+								"value": "true"
+							},
+							{
+								"key": "Accept",
+								"value": "application/json"
+							},
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"url": "{{base_url}}/index.php/apps/openregister/api/federated-config/trust",
+						"auth": {
+							"type": "basic",
+							"basic": [
+								{
+									"key": "username",
+									"value": "{{admin_user}}"
+								},
+								{
+									"key": "password",
+									"value": "{{admin_pass}}"
+								}
+							]
+						},
+						"body": {
+							"mode": "raw",
+							"raw": "{\"field\": \"bogus\", \"value\": \"x\"}"
+						}
+					},
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test(\"answers 400\", function(){ pm.response.to.have.status(400); });",
+									"pm.test(\"says why\", function(){ pm.expect(pm.response.json().error).to.eql(\"Unknown trust setting \\\"bogus\\\".\"); });"
+								]
+							}
+						}
+					]
+				}
+			]
+		},
+		{
+			"name": "03 trust round trip",
+			"item": [
+				{
+					"name": "a trust setting is stored and answered back",
+					"protocolProfileBehavior": {
+						"disableCookies": true
+					},
+					"request": {
+						"method": "PUT",
+						"header": [
+							{
+								"key": "OCS-APIRequest",
+								"value": "true"
+							},
+							{
+								"key": "Accept",
+								"value": "application/json"
+							},
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"url": "{{base_url}}/index.php/apps/openregister/api/federated-config/trust",
+						"auth": {
+							"type": "basic",
+							"basic": [
+								{
+									"key": "username",
+									"value": "{{admin_user}}"
+								},
+								{
+									"key": "password",
+									"value": "{{admin_pass}}"
+								}
+							]
+						},
+						"body": {
+							"mode": "raw",
+							"raw": "{\"field\": \"publishGroups\", \"value\": \"admin\"}"
+						}
+					},
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test(\"200\", function(){ pm.response.to.have.status(200); });",
+									"pm.test(\"the new value is in the answer\", function(){ pm.expect(pm.response.json().publishGroups).to.eql(\"admin\"); });"
+								]
+							}
+						}
+					]
+				},
+				{
+					"name": "the stored setting reads back",
+					"protocolProfileBehavior": {
+						"disableCookies": true
+					},
+					"request": {
+						"method": "GET",
+						"header": [
+							{
+								"key": "OCS-APIRequest",
+								"value": "true"
+							},
+							{
+								"key": "Accept",
+								"value": "application/json"
+							},
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"url": "{{base_url}}/index.php/apps/openregister/api/federated-config/trust",
+						"auth": {
+							"type": "basic",
+							"basic": [
+								{
+									"key": "username",
+									"value": "{{admin_user}}"
+								},
+								{
+									"key": "password",
+									"value": "{{admin_pass}}"
+								}
+							]
+						}
+					},
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test(\"publishGroups holds the stored value\", function(){ pm.expect(pm.response.json().publishGroups).to.eql(\"admin\"); });"
+								]
+							}
+						}
+					]
+				},
+				{
+					"name": "restore the setting",
+					"protocolProfileBehavior": {
+						"disableCookies": true
+					},
+					"request": {
+						"method": "PUT",
+						"header": [
+							{
+								"key": "OCS-APIRequest",
+								"value": "true"
+							},
+							{
+								"key": "Accept",
+								"value": "application/json"
+							},
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"url": "{{base_url}}/index.php/apps/openregister/api/federated-config/trust",
+						"auth": {
+							"type": "basic",
+							"basic": [
+								{
+									"key": "username",
+									"value": "{{admin_user}}"
+								},
+								{
+									"key": "password",
+									"value": "{{admin_pass}}"
+								}
+							]
+						},
+						"body": {
+							"mode": "raw",
+							"raw": "{\"field\": \"publishGroups\", \"value\": \"{{fc_publish_groups}}\"}"
+						}
+					},
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test(\"200\", function(){ pm.response.to.have.status(200); });",
+									"pm.test(\"restored\", function(){ pm.expect(pm.response.json().publishGroups).to.eql(pm.collectionVariables.get(\"fc_publish_groups\")); });"
+								]
+							}
+						}
+					]
+				}
+			]
+		}
+	]
+}

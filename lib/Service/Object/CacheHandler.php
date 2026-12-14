@@ -264,22 +264,41 @@ class CacheHandler implements CacheHandlerInterface, ObjectNameCacheInterface {
 	 * @spec openspec/specs/object-lifecycle/spec.md
 	 */
 	private function openDistributedCaches(): void {
-		if ($this->runtime->cacheFactory !== null) {
-			try {
-				$this->queryCache = $this->runtime->cacheFactory->createDistributed('openregister_query_results');
-				$this->nameDistributedCache = $this->runtime->cacheFactory->createDistributed('openregister_object_names');
-			} catch (\Exception $e) {
-				$this->runtime->logger->warning(
-					message: '[CacheHandler] Failed to initialize distributed caches',
-					context: [
-						'file' => __FILE__,
-						'line' => __LINE__,
-						'error' => $e->getMessage(),
-					]
-				);
-			}
+		if ($this->runtime->cacheFactory === null) {
+			return;
+		}
+
+		try {
+			$this->queryCache = $this->runtime->cacheFactory->createDistributed('openregister_query_results');
+			$this->nameDistributedCache = $this->runtime->cacheFactory->createDistributed('openregister_object_names');
+		} catch (\Exception $e) {
+			$this->logWarning(message: '[CacheHandler] Failed to initialize distributed caches', context: ['error' => $e->getMessage()]);
 		}
 	}//end openDistributedCaches()
+
+	/**
+	 * Log a warning with the file and line of this handler ahead of the given context.
+	 *
+	 * @param string               $message The message.
+	 * @param array<string, mixed> $context What it is about (identifier, error, ...).
+	 *
+	 * @return void
+	 */
+	private function logWarning(string $message, array $context): void {
+		$this->runtime->logger->warning(message: $message, context: ['file' => __FILE__, 'line' => __LINE__] + $context);
+	}//end logWarning()
+
+	/**
+	 * Log at debug with the file and line of this handler ahead of the given context.
+	 *
+	 * @param string               $message The message.
+	 * @param array<string, mixed> $context What it is about (identifier, error, ...).
+	 *
+	 * @return void
+	 */
+	private function logDebug(string $message, array $context): void {
+		$this->runtime->logger->debug(message: $message, context: ['file' => __FILE__, 'line' => __LINE__] + $context);
+	}//end logDebug()
 
 	/**
 	 * Count lookups of one cache for the metrics endpoint; counting never fails a lookup.
@@ -1406,14 +1425,9 @@ class CacheHandler implements CacheHandlerInterface, ObjectNameCacheInterface {
 		try {
 			$this->removeDistributedNameKeys(object: $object);
 		} catch (\Exception $e) {
-			$this->runtime->logger->warning(
+			$this->logWarning(
 				message: '[CacheHandler] Failed to remove object name from distributed cache',
-				context: [
-					'file' => __FILE__,
-					'line' => __LINE__,
-					'uuid' => $object->getUuid(),
-					'error' => $e->getMessage(),
-				]
+				context: ['uuid' => $object->getUuid(), 'error' => $e->getMessage()]
 			);
 		}
 	}//end forgetDistributedName()
@@ -1465,25 +1479,31 @@ class CacheHandler implements CacheHandlerInterface, ObjectNameCacheInterface {
 		// organisation at invalidation time may differ from the one in effect when the
 		// entry was written, so remove every scope's entry for this id/uuid by matching
 		// the raw-key suffix rather than a single scoped key.
-		$rawKeys = [(string)$object->getId()];
-		if (($object->getUuid() !== null) === true) {
-			$rawKeys[] = (string)$object->getUuid();
-		}
-
-		foreach ($rawKeys as $rawKey) {
+		foreach (self::rawCacheKeysOf(object: $object) as $rawKey) {
 			$this->forgetObjectCacheEntries(rawKey: $rawKey);
 		}
 
-		$this->runtime->logger->debug(
+		$this->logDebug(
 			message: '[CacheHandler] Individual object cleared from cache',
-			context: [
-				'file' => __FILE__,
-				'line' => __LINE__,
-				'objectId' => $object->getId(),
-				'objectUuid' => $object->getUuid(),
-			]
+			context: ['objectId' => $object->getId(), 'objectUuid' => $object->getUuid()]
 		);
 	}//end clearObjectFromCache()
+
+	/**
+	 * The unscoped object-cache keys of an object: its id, and its UUID when it has one.
+	 *
+	 * @param ObjectEntity $object The object.
+	 *
+	 * @return string[] The raw keys.
+	 */
+	private static function rawCacheKeysOf(ObjectEntity $object): array {
+		$rawKeys = [(string)$object->getId()];
+		if ($object->getUuid() !== null) {
+			$rawKeys[] = (string)$object->getUuid();
+		}
+
+		return $rawKeys;
+	}//end rawCacheKeysOf()
 
 	/**
 	 * Remove every tenant scope's object-cache entry for one raw id/uuid.
@@ -1724,14 +1744,9 @@ class CacheHandler implements CacheHandlerInterface, ObjectNameCacheInterface {
 		try {
 			$this->nameDistributedCache->set('name_' . $key, $entry->envelope(), self::MAX_CACHE_TTL);
 		} catch (\Exception $e) {
-			$this->runtime->logger->warning(
+			$this->logWarning(
 				message: '[CacheHandler] Failed to cache object name in distributed cache',
-				context: [
-					'file' => __FILE__,
-					'line' => __LINE__,
-					'identifier' => $key,
-					'error' => $e->getMessage(),
-				]
+				context: ['identifier' => $key, 'error' => $e->getMessage()]
 			);
 		}
 	}//end shareName()
@@ -1799,14 +1814,9 @@ class CacheHandler implements CacheHandlerInterface, ObjectNameCacheInterface {
 
 			return $this->objectSingleName(identifier: $identifier);
 		} catch (\Exception $e) {
-			$this->runtime->logger->debug(
+			$this->logDebug(
 				message: '[CacheHandler] Failed to load entity for name lookup',
-				context: [
-					'file' => __FILE__,
-					'line' => __LINE__,
-					'identifier' => (string)$identifier,
-					'error' => $e->getMessage(),
-				]
+				context: ['identifier' => (string)$identifier, 'error' => $e->getMessage()]
 			);
 		}//end try
 
@@ -1857,14 +1867,9 @@ class CacheHandler implements CacheHandlerInterface, ObjectNameCacheInterface {
 
 			return $this->takeDistributedName(key: $key, envelope: $envelope);
 		} catch (\Exception $e) {
-			$this->runtime->logger->warning(
+			$this->logWarning(
 				message: '[CacheHandler] Failed to get object name from distributed cache',
-				context: [
-					'file' => __FILE__,
-					'line' => __LINE__,
-					'identifier' => $key,
-					'error' => $e->getMessage(),
-				]
+				context: ['identifier' => $key, 'error' => $e->getMessage()]
 			);
 		}//end try
 
@@ -2289,18 +2294,30 @@ class CacheHandler implements CacheHandlerInterface, ObjectNameCacheInterface {
 			}
 
 			if ((string)$originalId !== $uuid) {
-				$this->setObjectName(
-					identifier: $originalId,
-					name: ($object->getName() ?? $uuid),
-					organisation: $object->getOrganisation(),
-					source: self::objectNameSource(register: $object->getRegister(), schema: $object->getSchema())
-				);
+				$this->cacheObjectNameUnder(identifier: $originalId, object: $object);
 				$run->missing = array_diff($run->missing, [$originalId]);
 			}
 
 			break;
 		}
 	}//end cacheUnderRequestedIdentifier()
+
+	/**
+	 * Cache the object's name (or UUID when it has none) under another identifier, with its organisation and source.
+	 *
+	 * @param string|int   $identifier The identifier the name was asked under.
+	 * @param ObjectEntity $object     The object it identifies.
+	 *
+	 * @return void
+	 */
+	private function cacheObjectNameUnder(string|int $identifier, ObjectEntity $object): void {
+		$this->setObjectName(
+			identifier: $identifier,
+			name: ($object->getName() ?? $object->getUuid()),
+			organisation: $object->getOrganisation(),
+			source: self::objectNameSource(register: $object->getRegister(), schema: $object->getSchema())
+		);
+	}//end cacheObjectNameUnder()
 
 	/**
 	 * Whether an identifier names an object: its uuid, database id, slug or uri.

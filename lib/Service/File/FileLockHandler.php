@@ -253,7 +253,10 @@ class FileLockHandler {
 	private function assertMayUnlock(string $lockedBy, bool $force): void {
 		// Allow unlock if: same user, admin with force, or no lock.
 		if ($force === false && $lockedBy !== $this->getCurrentUserId()) {
-			throw new FileActionRefusedException(message: 'Only the lock owner or an admin can unlock this file', httpStatus: FileActionRefusedException::FORBIDDEN);
+			throw new FileActionRefusedException(
+				message: 'Only the lock owner or an admin can unlock this file',
+				httpStatus: FileActionRefusedException::FORBIDDEN
+			);
 		}
 
 		if ($force === true && $this->isCurrentUserAdmin() === false) {

@@ -213,7 +213,38 @@ class VerwerkingsactiviteitMapper extends QBMapper implements Verwerkingsactivit
 		$this->requireText(value: $entity->getName(), refusal: 'Verwerkingsactiviteit MUST have a name (AVG Art 30 §1(a))');
 		$this->requireText(value: $entity->getPurpose(), refusal: 'Verwerkingsactiviteit MUST have a purpose (AVG Art 30 §1(b))');
 		$this->requireKnownVocabulary(entity: $entity);
+		$this->requireBasisDocuments(entity: $entity);
 	}//end validate()
+
+	/**
+	 * Refuse special-category processing without its Art 9 basis, and a
+	 * legitimate-interest basis without its assessment (OR-PA-1). Checked on
+	 * the entity as it will be stored, so an update that leaves these fields
+	 * out is held to what the activity already says.
+	 *
+	 * @param Verwerkingsactiviteit $entity Entity to validate.
+	 *
+	 * @return void
+	 *
+	 * @throws InvalidArgumentException When a required basis document is missing.
+	 *
+	 * @spec openspec/specs/avg-verwerkingsregister/spec.md#requirement-processing-activities-must-be-art-301-complete-lifecycle-governed-and-versioned-via-the-audit-trail-or-pa-1
+	 */
+	private function requireBasisDocuments(Verwerkingsactiviteit $entity): void {
+		if ($entity->getSpecialCategories() === true) {
+			$this->requireText(
+				value: $entity->getSpecialCategoriesBasis(),
+				refusal: 'specialCategoriesBasis is required when specialCategories is set (AVG Art 9(2))'
+			);
+		}
+
+		if ($entity->getLegalBasis() === 'legitimate_interest') {
+			$this->requireText(
+				value: $entity->getLegitimateInterestAssessment(),
+				refusal: 'legitimateInterestAssessment is required when legalBasis is legitimate_interest (AVG Art 6(1)(f))'
+			);
+		}
+	}//end requireBasisDocuments()
 
 	/**
 	 * Refuse a required text field that is unset or blank.

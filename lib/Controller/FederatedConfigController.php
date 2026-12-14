@@ -178,6 +178,17 @@ class FederatedConfigController extends Controller {
 			return new JSONResponse(['error' => 'A bundle needs a type.'], Http::STATUS_BAD_REQUEST);
 		}
 
+		return $this->bundleOf(type: $type);
+	}//end bundle()
+
+	/**
+	 * The bundle of one type over the requested selection.
+	 *
+	 * @param string $type The bundle type.
+	 *
+	 * @return JSONResponse The bundle, 404 for an unknown type, or 500.
+	 */
+	private function bundleOf(string $type): JSONResponse {
 		try {
 			$bundle = $this->service->bundle(typeId: $type, selection: (array)$this->request->getParam('selection', []));
 		} catch (UnexpectedValueException $e) {
@@ -187,7 +198,7 @@ class FederatedConfigController extends Controller {
 		}
 
 		return new JSONResponse($bundle);
-	}//end bundle()
+	}//end bundleOf()
 
 	/**
 	 * Install a bundle, subject to the organisation's source allowlist.
@@ -208,20 +219,47 @@ class FederatedConfigController extends Controller {
 	 */
 	public function install(): JSONResponse {
 		if ($this->access->canInstall(user: $this->userSession->getUser()) === false) {
-			$this->session->logger->warning(
-				'[FederatedConfig] Refused a bundle install: caller is not in the install groups',
-				['actor' => $this->actor(), 'type' => (string)$this->request->getParam('type', '')]
-			);
-			return new JSONResponse(['error' => 'You are not allowed to install shared configuration.'], Http::STATUS_FORBIDDEN);
+			return $this->refusedInstall();
 		}
 
 		$type = trim((string)$this->request->getParam('type', ''));
+		$repo = trim((string)$this->request->getParam('repo', ''));
+		$path = trim((string)$this->request->getParam('path', ''));
+		$invalid = $this->installInputError(type: $type, repo: $repo, path: $path);
+		if ($invalid !== null) {
+			return $invalid;
+		}
+
+		return $this->installFrom(type: $type, repo: $repo, path: $path);
+	}//end install()
+
+	/**
+	 * Log and refuse an install by a caller outside the install groups.
+	 *
+	 * @return JSONResponse 403.
+	 */
+	private function refusedInstall(): JSONResponse {
+		$this->session->logger->warning(
+			'[FederatedConfig] Refused a bundle install: caller is not in the install groups',
+			['actor' => $this->actor(), 'type' => (string)$this->request->getParam('type', '')]
+		);
+		return new JSONResponse(['error' => 'You are not allowed to install shared configuration.'], Http::STATUS_FORBIDDEN);
+	}//end refusedInstall()
+
+	/**
+	 * The 400 an install request earns, checked in order: a type, a repo and path, their shape.
+	 *
+	 * @param string $type The requested type.
+	 * @param string $repo The requested repo.
+	 * @param string $path The requested path.
+	 *
+	 * @return JSONResponse|null The 400, or null when the request is well-formed.
+	 */
+	private function installInputError(string $type, string $repo, string $path): ?JSONResponse {
 		if ($type === '') {
 			return new JSONResponse(['error' => 'An install needs a type.'], Http::STATUS_BAD_REQUEST);
 		}
 
-		$repo = trim((string)$this->request->getParam('repo', ''));
-		$path = trim((string)$this->request->getParam('path', ''));
 		if ($repo === '' || $path === '') {
 			return new JSONResponse(['error' => 'An install needs a repo and a path.'], Http::STATUS_BAD_REQUEST);
 		}
@@ -233,6 +271,19 @@ class FederatedConfigController extends Controller {
 			);
 		}
 
+		return null;
+	}//end installInputError()
+
+	/**
+	 * Fetch the bundle from the requested repo and path, then install it with that repo as its source.
+	 *
+	 * @param string $type The bundle type.
+	 * @param string $repo The owner/name repo.
+	 * @param string $path The bundle's path in it.
+	 *
+	 * @return JSONResponse The install result, or 404 when the bundle cannot be read.
+	 */
+	private function installFrom(string $type, string $repo, string $path): JSONResponse {
 		try {
 			$bundle = $this->service->fetchBundle(repo: $repo, path: $path, credentialId: $this->optionalStoredCredential());
 		} catch (Throwable $e) {
@@ -240,7 +291,7 @@ class FederatedConfigController extends Controller {
 		}
 
 		return $this->runInstall(type: $type, bundle: $bundle, source: $repo);
-	}//end install()
+	}//end installFrom()
 
 	/**
 	 * Whether a repo is exactly one `owner/name` pair, the string the allowlist judges.
@@ -350,19 +401,28 @@ class FederatedConfigController extends Controller {
 			return new JSONResponse(['error' => 'You are not allowed to publish configuration.'], Http::STATUS_FORBIDDEN);
 		}
 
-		$publish = new ConfigPublishRequest(
-			type: trim((string)$this->request->getParam('type', '')),
-			target: new ConfigPublishTarget(
-				repo: trim((string)$this->request->getParam('repo', '')),
-				path: trim((string)$this->request->getParam('path', ''))
-			)
-		);
+		$publish = $this->publishRequest();
 		if ($publish->isIncomplete() === true) {
 			return new JSONResponse(['error' => 'A publish needs a type, repo and path.'], Http::STATUS_BAD_REQUEST);
 		}
 
 		return $this->publishWithStoredCredential(user: $user, publish: $publish);
 	}//end publish()
+
+	/**
+	 * The type, repo and path of a publish, as the request gives them.
+	 *
+	 * @return ConfigPublishRequest
+	 */
+	private function publishRequest(): ConfigPublishRequest {
+		return new ConfigPublishRequest(
+			type: trim((string)$this->request->getParam('type', '')),
+			target: new ConfigPublishTarget(
+				repo: trim((string)$this->request->getParam('repo', '')),
+				path: trim((string)$this->request->getParam('path', ''))
+			)
+		);
+	}//end publishRequest()
 
 	/**
 	 * Publish with the store credential the user selected, or refuse when they chose none.
@@ -479,13 +539,39 @@ class FederatedConfigController extends Controller {
 		}
 
 		$before = $this->service->getTrustConfig();
-
-		$trustKey = trim((string)$this->request->getParam('trustKey', ''));
-		if ($trustKey !== '') {
-			$this->service->trustPublisherKey(publicKey: $trustKey);
-			return new JSONResponse($this->recordTrustChange(before: $before));
+		$error  = $this->applyTrustUpdate();
+		if ($error !== null) {
+			return $error;
 		}
 
+		return new JSONResponse($this->recordTrustChange(before: $before));
+	}//end setTrust()
+
+	/**
+	 * Write the requested trust change: a publisher key when `trustKey` is set, else one field.
+	 *
+	 * @return JSONResponse|null The 400 when the request names nothing or the value is refused, else null.
+	 */
+	private function applyTrustUpdate(): ?JSONResponse {
+		$trustKey = trim((string)$this->request->getParam('trustKey', ''));
+		if ($trustKey !== '') {
+			if (self::isPublisherKey(key: $trustKey) === false) {
+				return new JSONResponse(['error' => 'Invalid key'], Http::STATUS_BAD_REQUEST);
+			}
+
+			$this->service->trustPublisherKey(publicKey: $trustKey);
+			return null;
+		}
+
+		return $this->applyTrustField();
+	}//end applyTrustUpdate()
+
+	/**
+	 * Write the one trust field the request names.
+	 *
+	 * @return JSONResponse|null The 400 when no field is named or the value is refused, else null.
+	 */
+	private function applyTrustField(): ?JSONResponse {
 		$field = trim((string)$this->request->getParam('field', ''));
 		if ($field === '') {
 			return new JSONResponse(['error' => 'A trust update needs a field or a trustKey.'], Http::STATUS_BAD_REQUEST);
@@ -497,8 +583,24 @@ class FederatedConfigController extends Controller {
 			return new JSONResponse(['error' => $e->getMessage()], Http::STATUS_BAD_REQUEST);
 		}
 
-		return new JSONResponse($this->recordTrustChange(before: $before));
-	}//end setTrust()
+		return null;
+	}//end applyTrustField()
+
+	/**
+	 * Whether a value is a publisher key BundleSigner can verify with: base64 of an Ed25519 public key.
+	 *
+	 * A value that is not one can never match a bundle's key, yet a non-empty trusted-keys list
+	 * switches signature enforcement on, so a typo would refuse every bundle; and a comma would
+	 * store it as two keys. Neither is a trust decision anyone made, so it is refused up front.
+	 *
+	 * @param string $key The trimmed `trustKey` the caller sent.
+	 *
+	 * @return boolean Whether it is a base64 Ed25519 public key.
+	 */
+	private static function isPublisherKey(string $key): bool {
+		$raw = base64_decode($key, true);
+		return $raw !== false && strlen($raw) === SODIUM_CRYPTO_SIGN_PUBLICKEYBYTES && base64_encode($raw) === $key;
+	}//end isPublisherKey()
 
 	/**
 	 * Put a trust-configuration change in the log and on the audit trail.
@@ -514,6 +616,29 @@ class FederatedConfigController extends Controller {
 	 */
 	private function recordTrustChange(array $before): array {
 		$after   = $this->service->getTrustConfig();
+		$changes = self::trustChanges(before: $before, after: $after);
+		if ($changes === []) {
+			return $after;
+		}
+
+		$this->session->logger->info(
+			'[FederatedConfig] Trust configuration changed',
+			['actor' => $this->actor(), 'changes' => $changes]
+		);
+		$this->auditTrustChange(before: $before, after: $after);
+
+		return $after;
+	}//end recordTrustChange()
+
+	/**
+	 * The fields whose value differs between two trust configurations, with both values.
+	 *
+	 * @param array<string, string> $before The trust configuration before the write.
+	 * @param array<string, string> $after  The trust configuration after it.
+	 *
+	 * @return array<string, array{old: string|null, new: string|null}>
+	 */
+	private static function trustChanges(array $before, array $after): array {
 		$changes = [];
 		foreach (array_keys($before + $after) as $field) {
 			$old = ($before[$field] ?? null);
@@ -523,24 +648,25 @@ class FederatedConfigController extends Controller {
 			}
 		}
 
-		if ($changes === []) {
-			return $after;
-		}
+		return $changes;
+	}//end trustChanges()
 
-		$this->session->logger->info(
-			'[FederatedConfig] Trust configuration changed',
-			['actor' => $this->actor(), 'changes' => $changes]
-		);
-		// The value is stored by now: a missing audit row is logged, never
-		// turned into a reported failure of a change that happened.
+	/**
+	 * Put a trust change on the audit trail. The value is stored by now: a missing
+	 * audit row is logged, never turned into a reported failure of a change that happened.
+	 *
+	 * @param array<string, string> $before The trust configuration before the write.
+	 * @param array<string, string> $after  The trust configuration after it.
+	 *
+	 * @return void
+	 */
+	private function auditTrustChange(array $before, array $after): void {
 		try {
 			$this->auditTrail?->auditor->recordUpdate(app: self::AUDIT_APP, before: $before, after: $after);
 		} catch (Throwable $e) {
 			$this->session->logger->error('[FederatedConfig] Could not record a trust change on the audit trail: ' . $e->getMessage());
 		}
-
-		return $after;
-	}//end recordTrustChange()
+	}//end auditTrustChange()
 
 	/**
 	 * The signed-in user's id for a log line.

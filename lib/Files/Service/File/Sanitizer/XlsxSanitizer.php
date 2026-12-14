@@ -136,10 +136,34 @@ final class XlsxSanitizer implements MetadataMaskingSanitizerInterface {
 	 */
 	public function sanitizeMasked(string $sourcePath, string $destPath, MetadataMask $mask): SanitizationReport {
 		$package = $this->reader->read(path: $sourcePath);
-		$counts  = ['sheets' => 0, 'rows' => 0, 'columns' => 0, 'comments' => 0, 'revisions' => 0];
+		$counts  = ['sheets' => $this->removeHiddenSheets(package: $package)];
+		$sheets  = $this->sheetParts(package: $package);
+		$counts += $this->cleanSheets(package: $package, sheets: $sheets);
 
-		$counts['sheets'] = $this->removeHiddenSheets(package: $package);
-		$sheets           = $this->sheetParts(package: $package);
+		// The threaded comments' author list names people; the revision log
+		// keeps every edit with its author; the calculation chain lists the
+		// cells of removed sheets.
+		$counts['revisions'] = count($package->names(pattern: '#^xl/revisions/revisionLog\d*\.xml$#'));
+		$this->removeWorkbookParts(package: $package, types: ['person', 'revisionHeaders', 'usernames', 'calcChain']);
+		$counts['customXml'] = $this->common->removeCustomXml(package: $package);
+		$counts['metadata']  = $this->common->scrubMetadata(package: $package, mask: $mask);
+		$this->emptyUnreferencedStrings(package: $package, sheets: $sheets);
+
+		$package->write(path: $destPath);
+
+		return $this->report(counts: $counts, mask: $mask);
+	}//end sanitizeMasked()
+
+	/**
+	 * Remove each sheet's comments and clear its hidden rows and columns.
+	 *
+	 * @param OoxmlPackage       $package The package.
+	 * @param array<int, string> $sheets  The worksheet parts.
+	 *
+	 * @return array{comments: int, rows: int, columns: int} What was removed and cleared.
+	 */
+	private function cleanSheets(OoxmlPackage $package, array $sheets): array {
+		$counts = ['comments' => 0, 'rows' => 0, 'columns' => 0];
 		foreach ($sheets as $sheet) {
 			$counts['comments'] += $this->removeSheetComments(package: $package, sheet: $sheet);
 			[$rows, $columns]    = $this->clearHiddenCells(package: $package, sheet: $sheet);
@@ -147,20 +171,21 @@ final class XlsxSanitizer implements MetadataMaskingSanitizerInterface {
 			$counts['columns']  += $columns;
 		}
 
-		// The threaded comments' author list names people; the revision log
-		// keeps every edit with its author; the calculation chain lists the
-		// cells of removed sheets.
-		$counts['revisions'] = count($package->names(pattern: '#^xl/revisions/revisionLog\d*\.xml$#'));
-		$this->removeWorkbookParts(package: $package, types: ['person', 'revisionHeaders', 'usernames', 'calcChain']);
-		$customXml = $this->common->removeCustomXml(package: $package);
-		$metadata  = $this->common->scrubMetadata(package: $package, mask: $mask);
-		$this->emptyUnreferencedStrings(package: $package, sheets: $sheets);
+		return $counts;
+	}//end cleanSheets()
 
-		$package->write(path: $destPath);
-
+	/**
+	 * The report of one run from its counts.
+	 *
+	 * @param array<string, int> $counts Sheets, rows, columns, comments, revisions, customXml and metadata counts.
+	 * @param MetadataMask       $mask   The run's substitution map, for the fields it could not mask.
+	 *
+	 * @return SanitizationReport Per-category counts.
+	 */
+	private function report(array $counts, MetadataMask $mask): SanitizationReport {
 		return new SanitizationReport(
 			revisions: new SanitizationRevisionCounts(commentsRemoved: $counts['comments'], trackedChangesDropped: $counts['revisions']),
-			structure: new SanitizationStructureCounts(metadataFieldsScrubbed: $metadata, customXmlPartsDropped: $customXml),
+			structure: new SanitizationStructureCounts(metadataFieldsScrubbed: $counts['metadata'], customXmlPartsDropped: $counts['customXml']),
 			sentinelApplied: $this->sentinel,
 			hidden: new SanitizationHiddenCounts(
 				hiddenSheetsRemoved: $counts['sheets'],
@@ -169,7 +194,7 @@ final class XlsxSanitizer implements MetadataMaskingSanitizerInterface {
 			),
 			unmaskableFields: $mask->reported()
 		);
-	}//end sanitizeMasked()
+	}//end report()
 
 	/**
 	 * Remove every hidden and very hidden sheet, with the parts only it used.
@@ -192,6 +217,23 @@ final class XlsxSanitizer implements MetadataMaskingSanitizerInterface {
 			return 0;
 		}
 
+		$removed = $this->removeSheets(package: $package, hidden: $hidden);
+		$this->dropDefinedNames(workbook: $workbook, removed: $removed);
+		$this->resetActiveTab(workbook: $workbook);
+		$package->putDom(name: self::WORKBOOK, dom: $workbook);
+
+		return count($removed);
+	}//end removeHiddenSheets()
+
+	/**
+	 * Remove the given sheet elements, their relationships and the parts only they used.
+	 *
+	 * @param OoxmlPackage $package The package.
+	 * @param array        $hidden  The sheet elements to remove, by their index in the workbook.
+	 *
+	 * @return array<int, string> The removed sheets' names, by index.
+	 */
+	private function removeSheets(OoxmlPackage $package, array $hidden): array {
 		$targets = $this->relationshipTargets(package: $package, part: self::WORKBOOK);
 		$removed = [];
 		foreach ($hidden as $index => $sheet) {
@@ -202,12 +244,8 @@ final class XlsxSanitizer implements MetadataMaskingSanitizerInterface {
 			$this->removeTargetTree(package: $package, target: ($targets[$id] ?? null));
 		}
 
-		$this->dropDefinedNames(workbook: $workbook, removed: $removed);
-		$this->resetActiveTab(workbook: $workbook);
-		$package->putDom(name: self::WORKBOOK, dom: $workbook);
-
-		return count($removed);
-	}//end removeHiddenSheets()
+		return $removed;
+	}//end removeSheets()
 
 	/**
 	 * The workbook's hidden and very hidden sheet elements, by their index.
@@ -364,11 +402,7 @@ final class XlsxSanitizer implements MetadataMaskingSanitizerInterface {
 			return 0;
 		}
 
-		$count = 0;
-		foreach ($relationships as $relationship) {
-			$count += $this->commentsIn(package: $package, type: basename($relationship['type']), target: $relationship['target']);
-		}
-
+		$count = $this->commentCount(package: $package, relationships: $relationships);
 		$this->removeLegacyDrawings(package: $package, sheet: $sheet);
 		$package->removeRelationships(part: $sheet, ids: array_column($relationships, 'id'));
 		$this->removeUnreferencedParts(
@@ -378,6 +412,23 @@ final class XlsxSanitizer implements MetadataMaskingSanitizerInterface {
 
 		return $count;
 	}//end removeSheetComments()
+
+	/**
+	 * The comments the given comment relationships hold, summed.
+	 *
+	 * @param OoxmlPackage                                                   $package       The package.
+	 * @param list<array{id: string, type: string, target: string|null}> $relationships The sheet's comment relationships.
+	 *
+	 * @return int The number of comments.
+	 */
+	private function commentCount(OoxmlPackage $package, array $relationships): int {
+		$count = 0;
+		foreach ($relationships as $relationship) {
+			$count += $this->commentsIn(package: $package, type: basename($relationship['type']), target: $relationship['target']);
+		}
+
+		return $count;
+	}//end commentCount()
 
 	/**
 	 * A sheet's relationships to comments, threaded comments, their authors and the comment drawing.
@@ -576,24 +627,34 @@ final class XlsxSanitizer implements MetadataMaskingSanitizerInterface {
 	 * @return int The number of relationships removed.
 	 */
 	private function removeWorkbookParts(OoxmlPackage $package, array $types): int {
-		$ids   = [];
-		$parts = [];
-		foreach ($package->relationships(part: self::WORKBOOK) as $relationship) {
-			if (in_array(basename($relationship['type']), $types, true) === true) {
-				$ids[] = $relationship['id'];
-				if ($relationship['target'] !== null) {
-					$parts[] = $relationship['target'];
-				}
-			}
-		}
-
+		$matching = $this->workbookRelationshipsOf(package: $package, types: $types);
+		$ids      = array_column($matching, 'id');
 		$package->removeRelationships(part: self::WORKBOOK, ids: $ids);
-		foreach ($parts as $part) {
-			$package->removeTree(name: $part);
+		foreach (array_column($matching, 'target') as $part) {
+			if ($part !== null) {
+				$package->removeTree(name: $part);
+			}
 		}
 
 		return count($ids);
 	}//end removeWorkbookParts()
+
+	/**
+	 * The workbook's relationships of the given types, in their order.
+	 *
+	 * @param OoxmlPackage       $package The package.
+	 * @param array<int, string> $types   Relationship types, by their last path segment.
+	 *
+	 * @return list<array{id: string, type: string, target: string|null}>
+	 */
+	private function workbookRelationshipsOf(OoxmlPackage $package, array $types): array {
+		return array_values(
+			array_filter(
+				$package->relationships(part: self::WORKBOOK),
+				static fn (array $relationship): bool => in_array(basename($relationship['type']), $types, true)
+			)
+		);
+	}//end workbookRelationshipsOf()
 
 	/**
 	 * The workbook's relationship targets, by id.

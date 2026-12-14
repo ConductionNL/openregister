@@ -323,29 +323,29 @@ class BrpPersonProvider extends AbstractIntegrationProvider implements BrpPerson
 	 * @spec openspec/changes/integration-brp-audit-metadata/tasks.md
 	 */
 	public function lookupByBsn(string $bsn): array {
-		$bsn = trim($bsn);
-		if ($bsn === '') {
-			return ['results' => [], 'total' => 0, 'meta' => $this->emptyMeta()];
-		}
-
-		$seeded = $this->seededPerson(bsn: $bsn);
-		if ($seeded !== null) {
-			return ['results' => [$seeded], 'total' => 1, 'meta' => $this->shapeMeta(meta: ['status' => 200, 'durationMs' => 0])];
+		$bsn    = trim($bsn);
+		$answer = $this->answerWithoutCall(bsn: $bsn);
+		if ($answer !== null) {
+			return $answer;
 		}
 
 		try {
-			$envelope = $this->router->callWithMeta(
-				provider: $this,
-				request: $this->personenRequest(body: $this->buildQueryBody(bsn: $bsn))
-			);
-		} catch (ProviderUnavailableException $e) {
-			return $this->degraded(cause: $e->getCause());
+			$envelope = $this->router->callWithMeta(provider: $this, request: $this->personenRequest(body: $this->buildQueryBody(bsn: $bsn)));
 		} catch (Throwable $e) {
-			// Never include the BSN or the message body — only that a lookup failed.
-			$this->logger->warning('BrpPersonProvider::lookupByBsn failed (transport).');
-			return $this->degraded(cause: ProviderUnavailableException::CAUSE_UPSTREAM_SERVICE_DOWN);
+			return $this->degraded(cause: $this->failureCause(e: $e, method: 'lookupByBsn'));
 		}
 
+		return $this->personenAnswer(envelope: $envelope);
+	}//end lookupByBsn()
+
+	/**
+	 * The answer for a BSN lookup the source answered.
+	 *
+	 * @param array<string,mixed> $envelope The call's `{ body, meta }`.
+	 *
+	 * @return array<string,mixed> `{ results, total, meta }`.
+	 */
+	private function personenAnswer(array $envelope): array {
 		$personen = $this->extractPersonen(response: ($envelope['body'] ?? []));
 
 		return [
@@ -353,7 +353,45 @@ class BrpPersonProvider extends AbstractIntegrationProvider implements BrpPerson
 			'total' => count($personen),
 			'meta' => $this->shapeMeta(meta: ($envelope['meta'] ?? [])),
 		];
-	}//end lookupByBsn()
+	}//end personenAnswer()
+
+	/**
+	 * The answer for a BSN lookup that makes no call: empty for no BSN, the seeded person on the mock register.
+	 *
+	 * @param string $bsn The trimmed BSN.
+	 *
+	 * @return array<string,mixed>|null `{ results, total, meta }`, or null when the source must be asked.
+	 */
+	private function answerWithoutCall(string $bsn): ?array {
+		if ($bsn === '') {
+			return ['results' => [], 'total' => 0, 'meta' => $this->emptyMeta()];
+		}
+
+		$seeded = $this->seededPerson(bsn: $bsn);
+		if ($seeded === null) {
+			return null;
+		}
+
+		return ['results' => [$seeded], 'total' => 1, 'meta' => $this->shapeMeta(meta: ['status' => 200, 'durationMs' => 0])];
+	}//end answerWithoutCall()
+
+	/**
+	 * The degraded cause for a failed call; a transport failure is logged without a BSN or the message body.
+	 *
+	 * @param Throwable $e      What the call threw.
+	 * @param string    $method The public method that made the call.
+	 *
+	 * @return string One of the ProviderUnavailableException CAUSE_* values.
+	 */
+	private function failureCause(Throwable $e, string $method): string {
+		if ($e instanceof ProviderUnavailableException) {
+			return $e->getCause();
+		}
+
+		// Never include a BSN or the message body — only that a lookup failed.
+		$this->logger->warning('BrpPersonProvider::'.$method.' failed (transport).');
+		return ProviderUnavailableException::CAUSE_UPSTREAM_SERVICE_DOWN;
+	}//end failureCause()
 
 	/**
 	 * A resident's current partner and living children, minimised.
@@ -377,34 +415,46 @@ class BrpPersonProvider extends AbstractIntegrationProvider implements BrpPerson
 	 * @spec openspec/specs/integration-person-lookup/spec.md
 	 */
 	public function lookupFamily(string $bsn, array $relations, bool $sameAddressOnly): array {
-		$bsn = trim($bsn);
+		$bsn       = trim($bsn);
 		$relations = array_values(array_intersect(self::FAMILY_RELATIONS, $relations));
-		$refusal = $this->familyRefusal(bsn: $bsn, relations: $relations);
+		$refusal   = $this->familyRefusal(bsn: $bsn, relations: $relations);
 		if ($refusal !== null) {
 			return $refusal;
 		}
 
 		try {
-			$residentCall = $this->familyCall(bsns: [$bsn], fields: self::FAMILY_RESIDENT_FIELDS);
-			$resident = ($this->extractPersonen(response: ($residentCall['body'] ?? []))[0] ?? []);
-			$relationOf = $this->selectedRelatives(resident: $resident, relations: $relations);
-			$relativesCall = $this->relativesCall(relationOf: $relationOf);
-		} catch (ProviderUnavailableException $e) {
-			return $this->degraded(cause: $e->getCause());
+			$calls = $this->familyCalls(bsn: $bsn, relations: $relations);
 		} catch (Throwable $e) {
-			// Never include a BSN or the message body — only that a lookup failed.
-			$this->logger->warning('BrpPersonProvider::lookupFamily failed (transport).');
-			return $this->degraded(cause: ProviderUnavailableException::CAUSE_UPSTREAM_SERVICE_DOWN);
-		}//end try
+			return $this->degraded(cause: $this->failureCause(e: $e, method: 'lookupFamily'));
+		}
 
-		$results = $this->familyResults(
-			resident: new BrpResidentScope(bsn: $bsn, address: self::addressObjectOf(person: $resident), sameAddressOnly: $sameAddressOnly),
-			relatives: $this->extractPersonen(response: ($relativesCall['body'] ?? [])),
-			relationOf: $relationOf
-		);
-
-		return $this->familyAnswer(results: $results, residentCall: $residentCall, relativesCall: $relativesCall);
+		$scope = new BrpResidentScope(bsn: $bsn, address: $calls['address'], sameAddressOnly: $sameAddressOnly);
+		return $this->familyAnswer(results: $this->familyResults(resident: $scope, calls: $calls), calls: $calls);
 	}//end lookupFamily()
+
+	/**
+	 * The two calls of a family lookup: the resident, then the selected relatives.
+	 *
+	 * @param string            $bsn       The trimmed BSN.
+	 * @param array<int,string> $relations The known relations asked.
+	 *
+	 * @return array<string,mixed> `residentCall`, `relativesCall` (null when no relative was asked),
+	 *                             `relationOf` (BSN => relation), the resident's `address` object id and the `relatives`.
+	 */
+	private function familyCalls(string $bsn, array $relations): array {
+		$residentCall  = $this->familyCall(bsns: [$bsn], fields: self::FAMILY_RESIDENT_FIELDS);
+		$resident      = ($this->extractPersonen(response: ($residentCall['body'] ?? []))[0] ?? []);
+		$relationOf    = $this->selectedRelatives(resident: $resident, relations: $relations);
+		$relativesCall = $this->relativesCall(relationOf: $relationOf);
+
+		return [
+			'residentCall' => $residentCall,
+			'relativesCall' => $relativesCall,
+			'relationOf' => $relationOf,
+			'address' => self::addressObjectOf(person: $resident),
+			'relatives' => $this->extractPersonen(response: ($relativesCall['body'] ?? [])),
+		];
+	}//end familyCalls()
 
 	/**
 	 * The answer for a family lookup that makes no call: empty for no BSN or no
@@ -459,22 +509,21 @@ class BrpPersonProvider extends AbstractIntegrationProvider implements BrpPerson
 	/**
 	 * The family answer: the minimised relatives and the transport metadata of both calls.
 	 *
-	 * @param array<int,array<string,mixed>> $results       The minimised relatives.
-	 * @param array<string,mixed>            $residentCall  The resident call's envelope.
-	 * @param array<string,mixed>|null       $relativesCall The relatives call's envelope, if made.
+	 * @param array<int,array<string,mixed>> $results The minimised relatives.
+	 * @param array<string,mixed>            $calls   The calls (`familyCalls()`): `residentCall` and, if made, `relativesCall`.
 	 *
 	 * @return array<string,mixed> `{ results, total, meta, relativesMeta }`.
 	 */
-	private function familyAnswer(array $results, array $residentCall, ?array $relativesCall): array {
+	private function familyAnswer(array $results, array $calls): array {
 		$relativesMeta = null;
-		if ($relativesCall !== null) {
-			$relativesMeta = $this->shapeMeta(meta: ($relativesCall['meta'] ?? []));
+		if ($calls['relativesCall'] !== null) {
+			$relativesMeta = $this->shapeMeta(meta: ($calls['relativesCall']['meta'] ?? []));
 		}
 
 		return [
 			'results' => $results,
 			'total' => count($results),
-			'meta' => $this->shapeMeta(meta: ($residentCall['meta'] ?? [])),
+			'meta' => $this->shapeMeta(meta: ($calls['residentCall']['meta'] ?? [])),
 			'relativesMeta' => $relativesMeta,
 		];
 	}//end familyAnswer()
@@ -521,8 +570,7 @@ class BrpPersonProvider extends AbstractIntegrationProvider implements BrpPerson
 			return null;
 		}
 
-		$resident = ($this->extractPersonen(response: ($residentCall['body'] ?? []))[0] ?? []);
-		foreach (array_keys($this->relationByBsn(candidates: $this->currentRelatives(resident: $resident))) as $relativeBsn) {
+		foreach ($this->relativeBsnsOf(residentCall: $residentCall) as $relativeBsn) {
 			if (hash_equals($this->familyReference(residentBsn: $bsn, relativeBsn: (string)$relativeBsn, secret: $secret), $reference) === true) {
 				return (string)$relativeBsn;
 			}
@@ -530,6 +578,18 @@ class BrpPersonProvider extends AbstractIntegrationProvider implements BrpPerson
 
 		return null;
 	}//end relativeOfReference()
+
+	/**
+	 * The BSNs of the current relatives a resident call names, at most MAX_RELATIVES.
+	 *
+	 * @param array<string,mixed> $residentCall The resident call's `{ body, meta }`.
+	 *
+	 * @return array<int,int|string>
+	 */
+	private function relativeBsnsOf(array $residentCall): array {
+		$resident = ($this->extractPersonen(response: ($residentCall['body'] ?? []))[0] ?? []);
+		return array_keys($this->relationByBsn(candidates: $this->currentRelatives(resident: $resident)));
+	}//end relativeBsnsOf()
 
 	/**
 	 * One `RaadpleegMetBurgerservicenummer` call with its transport metadata.
@@ -550,16 +610,8 @@ class BrpPersonProvider extends AbstractIntegrationProvider implements BrpPerson
 			];
 		}
 
-		return $this->router->callWithMeta(
-			provider: $this,
-			request: $this->personenRequest(
-				body: [
-					'type' => 'RaadpleegMetBurgerservicenummer',
-					'burgerservicenummer' => array_values($bsns),
-					'fields' => $fields,
-				]
-			)
-		);
+		$body = ['type' => 'RaadpleegMetBurgerservicenummer', 'burgerservicenummer' => array_values($bsns), 'fields' => $fields];
+		return $this->router->callWithMeta(provider: $this, request: $this->personenRequest(body: $body));
 	}//end familyCall()
 
 	/**
@@ -655,34 +707,48 @@ class BrpPersonProvider extends AbstractIntegrationProvider implements BrpPerson
 	/**
 	 * The minimised answer rows for the relatives the second call returned.
 	 *
-	 * @param BrpResidentScope               $resident   The resident's BSN (keys the references), address
-	 *                                                    object id, and whether only relatives there count.
-	 * @param array<int,array<string,mixed>> $relatives  The relatives as the BRP answered.
-	 * @param array<string,string>           $relationOf BSN => relation, of the relatives asked.
+	 * @param BrpResidentScope    $resident The resident's BSN (keys the references), address
+	 *                                      object id, and whether only relatives there count.
+	 * @param array<string,mixed> $calls    The calls (`familyCalls()`): the `relatives` as the BRP
+	 *                                      answered and `relationOf`, BSN => relation of those asked.
 	 *
 	 * @return array<int,array{reference: string, name: string, relation: string, birthYear: int|null, sameAddress: bool}>
 	 */
-	private function familyResults(BrpResidentScope $resident, array $relatives, array $relationOf): array {
-		$secret = $this->instanceSecret();
+	private function familyResults(BrpResidentScope $resident, array $calls): array {
+		$secret  = $this->instanceSecret();
 		$results = [];
-		foreach (self::livingRelatives(relatives: $relatives, relationOf: $relationOf) as $relative) {
+		foreach (self::livingRelatives(relatives: $calls['relatives'], relationOf: $calls['relationOf']) as $relative) {
 			$relativeBsn = self::bsnOf(person: $relative);
 			$sameAddress = self::livesAt(person: $relative, address: $resident->address);
 			if ($resident->sameAddressOnly === true && $sameAddress === false) {
 				continue;
 			}
 
-			$results[] = [
-				'reference' => $this->familyReference(residentBsn: $resident->bsn, relativeBsn: $relativeBsn, secret: $secret),
-				'name' => self::displayName(person: $relative),
-				'relation' => $relationOf[$relativeBsn],
-				'birthYear' => self::birthYearOf(person: $relative),
-				'sameAddress' => $sameAddress,
-			];
+			$reference = $this->familyReference(residentBsn: $resident->bsn, relativeBsn: $relativeBsn, secret: $secret);
+			$facts     = ['reference' => $reference, 'relation' => $calls['relationOf'][$relativeBsn], 'sameAddress' => $sameAddress];
+			$results[] = self::familyRow(person: $relative, facts: $facts);
 		}//end foreach
 
 		return $results;
 	}//end familyResults()
+
+	/**
+	 * One minimised answer row: never a BSN, a full birth date or an address.
+	 *
+	 * @param array<string,mixed> $person The relative as the BRP answered.
+	 * @param array<string,mixed> $facts  The relative's `reference`, `relation` and `sameAddress`.
+	 *
+	 * @return array{reference: string, name: string, relation: string, birthYear: int|null, sameAddress: bool}
+	 */
+	private static function familyRow(array $person, array $facts): array {
+		return [
+			'reference' => $facts['reference'],
+			'name' => self::displayName(person: $person),
+			'relation' => $facts['relation'],
+			'birthYear' => self::birthYearOf(person: $person),
+			'sameAddress' => $facts['sameAddress'],
+		];
+	}//end familyRow()
 
 	/**
 	 * The relatives the second call returned that were asked for and are alive.
@@ -860,24 +926,27 @@ class BrpPersonProvider extends AbstractIntegrationProvider implements BrpPerson
 		}
 
 		try {
-			$configuration = $this->router->sourceConfiguration(provider: $this);
-			if (($configuration[self::RESIDENT_COUNT_SETTING] ?? null) !== true) {
+			if ($this->residentCountEnabled() === false) {
 				return ['unavailable' => true, 'cause' => self::CAUSE_RESIDENT_COUNT_NOT_ENABLED];
 			}
 
 			$envelope = $this->residentCountCall(addressObjectId: $addressObjectId);
-		} catch (ProviderUnavailableException $e) {
-			return ['unavailable' => true, 'cause' => $e->getCause()];
 		} catch (Throwable $e) {
-			$this->logger->warning('BrpPersonProvider::countResidentsAtAddressObject failed (transport).');
-			return ['unavailable' => true, 'cause' => ProviderUnavailableException::CAUSE_UPSTREAM_SERVICE_DOWN];
+			return ['unavailable' => true, 'cause' => $this->failureCause(e: $e, method: 'countResidentsAtAddressObject')];
 		}//end try
 
-		return [
-			'total' => count($this->extractPersonen(response: ($envelope['body'] ?? []))),
-			'meta' => $this->shapeMeta(meta: ($envelope['meta'] ?? [])),
-		];
+		return ['total' => count($this->extractPersonen(response: ($envelope['body'] ?? []))), 'meta' => $this->shapeMeta(meta: ($envelope['meta'] ?? []))];
 	}//end countResidentsAtAddressObject()
+
+	/**
+	 * Whether the source carries `configuration.residentCount: true`.
+	 *
+	 * @return bool
+	 */
+	private function residentCountEnabled(): bool {
+		$configuration = $this->router->sourceConfiguration(provider: $this);
+		return ($configuration[self::RESIDENT_COUNT_SETTING] ?? null) === true;
+	}//end residentCountEnabled()
 
 	/**
 	 * The `ZoekMetAdresseerbaarObjectIdentificatie` call asking only the BSN field, with the

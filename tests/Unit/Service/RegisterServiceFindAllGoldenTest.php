@@ -23,6 +23,7 @@ declare(strict_types=1);
 namespace OCA\OpenRegister\Tests\Unit\Service;
 
 use OCA\OpenRegister\Db\Register;
+use OCA\OpenRegister\Db\RegisterListing;
 use OCA\OpenRegister\Db\RegisterMapper;
 use OCA\OpenRegister\Db\SchemaMapper;
 use OCA\OpenRegister\Kernel\Contracts\ListQuery;
@@ -51,9 +52,9 @@ class RegisterServiceFindAllGoldenTest extends TestCase {
 	private RegisterMapper&MockObject $registerMapper;
 
 	/**
-	 * The arguments each mapper findAll() call received.
+	 * The listing each mapper findListed() call received.
 	 *
-	 * @var array<int, array<int, mixed>>
+	 * @var array<int, RegisterListing>
 	 */
 	private array $calls = [];
 
@@ -71,9 +72,9 @@ class RegisterServiceFindAllGoldenTest extends TestCase {
 	 */
 	protected function setUp(): void {
 		$this->registerMapper = $this->createMock(RegisterMapper::class);
-		$this->registerMapper->method('findAll')->willReturnCallback(
-			function (...$args): array {
-				$this->calls[] = $args;
+		$this->registerMapper->method('findListed')->willReturnCallback(
+			function (RegisterListing $listing): array {
+				$this->calls[] = $listing;
 				$register = new Register();
 				$register->setId(1);
 				$register->setTitle('One');
@@ -104,9 +105,9 @@ class RegisterServiceFindAllGoldenTest extends TestCase {
 
 		$this->assertSame(
 			[
-				[null, null, [], [], [], true, true],
-				[10, 5, ['title' => 'x'], ['a = :a'], ['a' => 1], true, false],
-				[null, null, [], [], [], true, true],
+				[ListQuery::UNBOUNDED, 0, [], [], [], true],
+				[10, 5, ['title' => 'x'], ['a = :a'], ['a' => 1], false],
+				[ListQuery::UNBOUNDED, 0, [], [], [], true],
 			],
 			$this->normalised()
 		);
@@ -121,33 +122,27 @@ class RegisterServiceFindAllGoldenTest extends TestCase {
 		$search = new RegisterSearch(query: new ListQuery(limit: 3, offset: 0, filters: ['slug' => 's']));
 		$out    = $this->service->searchRegistersSerialized(search: $search, _multitenancy: false);
 
-		$this->assertSame([[3, 0, ['slug' => 's'], [], [], true, false]], $this->normalised());
+		$this->assertSame([[3, 0, ['slug' => 's'], [], [], false]], $this->normalised());
 		$this->assertSame(1, $out[0]['id']);
 	}//end testSearchRegistersSerializedHandsTheMapperTheQuery()
 
 	/**
-	 * The recorded mapper calls with the mapper defaults filled in and null lists as empty lists.
+	 * The recorded listings as their page, column filters, search conditions,
+	 * search parameters and organisation filter.
 	 *
-	 * @return array<int, array<int, mixed>> One list of seven arguments per call.
+	 * @return array<int, array<int, mixed>> One list of six values per call.
 	 */
 	private function normalised(): array {
-		$names = ['limit', 'offset', 'filters', 'searchConditions', 'searchParams', '_rbac', '_multitenancy'];
-		$defaults = [null, null, [], [], [], true, true];
-		$out = [];
-		foreach ($this->calls as $args) {
-			$row = [];
-			foreach ($names as $index => $name) {
-				$value = ($args[$name] ?? $args[$index] ?? $defaults[$index]);
-				if ($index >= 2 && $index <= 4 && $value === null) {
-					$value = [];
-				}
-
-				$row[] = $value;
-			}
-
-			$out[] = $row;
-		}
-
-		return $out;
+		return array_map(
+			static fn (RegisterListing $listing): array => [
+				$listing->query->limit,
+				$listing->query->offset,
+				$listing->query->filters,
+				$listing->searchConditions,
+				$listing->searchParams,
+				$listing->multitenancy,
+			],
+			$this->calls
+		);
 	}//end normalised()
 }//end class

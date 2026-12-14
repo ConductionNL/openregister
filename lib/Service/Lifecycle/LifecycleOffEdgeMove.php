@@ -93,7 +93,26 @@ final class LifecycleOffEdgeMove implements LifecycleOffEdgeMoveInterface {
 			throw new LifecycleOffEdgeRefusedException(reason: 'a move off the transitions must name the app and the reason.');
 		}
 
-		$subject    = $this->subject->read(objectId: $objectId);
+		$subject = $this->subject->read(objectId: $objectId);
+		[$data, $current] = $this->movedData(subject: $subject, toState: $toState);
+
+		return $this->writeOffEdge(
+			object: $subject['object'],
+			move: ['app' => $app, 'reason' => $reason, 'from' => $current, 'to' => $toState, 'data' => $data]
+		);
+	}//end moveOffTheEdges()
+
+	/**
+	 * The object's data with the lifecycle field set to the target state, after the target is checked.
+	 *
+	 * @param array<string, mixed> $subject The object, its lifecycle annotation and its schema properties.
+	 * @param string               $toState The state asked for.
+	 *
+	 * @return array{0: array<string, mixed>, 1: string} The data to save and the state the object is in now.
+	 *
+	 * @throws LifecycleOffEdgeRefusedException When the target is unknown or the current state.
+	 */
+	private function movedData(array $subject, string $toState): array {
 		$object     = $subject['object'];
 		$annotation = $subject['annotation'];
 		$field      = (string)($annotation['field'] ?? 'status');
@@ -103,24 +122,55 @@ final class LifecycleOffEdgeMove implements LifecycleOffEdgeMoveInterface {
 		$this->checkTarget(toState: $toState, current: $current, known: $this->subject->knownStates(annotation: $annotation, object: $object));
 
 		$data[$field] = $toState;
-		$data         = $this->withStringTypesRestored(properties: $subject['properties'], data: $data, field: $field);
-		$uuid         = (string)$object->getUuid();
 
-		$this->platform->logger->info(
-			'[LifecycleOffEdgeMove] Object moved off its declared transitions on behalf of an app.',
-			['app' => 'openregister', 'onBehalfOfApp' => $app, 'uuid' => $uuid, 'from' => $current, 'to' => $toState, 'reason' => $reason]
-		);
+		return [$this->withStringTypesRestored(properties: $subject['properties'], data: $data, field: $field), $current];
+	}//end movedData()
 
-		$this->marks->enter(uuid: $uuid, app: $app, reason: $reason);
+	/**
+	 * Log the move and save it as the system, with the off-edge mark held during the write.
+	 *
+	 * @param ObjectEntity         $object The object.
+	 * @param array<string, mixed> $move   The app, reason, from and to states, and the data to save.
+	 *
+	 * @return ObjectEntity The saved object.
+	 */
+	private function writeOffEdge(ObjectEntity $object, array $move): ObjectEntity {
+		$uuid = (string)$object->getUuid();
+		$app  = $move['app'];
+		$this->logMove(uuid: $uuid, move: $move);
+
+		$this->marks->enter(uuid: $uuid, app: $app, reason: $move['reason']);
 		try {
 			return $this->dispatch->writeBoundary->runningAsSystem(
 				approval: new SystemApproval(app: $app, uuid: $uuid),
-				write: fn (): ObjectEntity => $this->save(object: $object, data: $data)
+				write: fn (): ObjectEntity => $this->save(object: $object, data: $move['data'])
 			);
 		} finally {
 			$this->marks->leave(uuid: $uuid);
 		}
-	}//end moveOffTheEdges()
+	}//end writeOffEdge()
+
+	/**
+	 * Log a move off the declared transitions, naming the app it was made for.
+	 *
+	 * @param string               $uuid The object's uuid.
+	 * @param array<string, mixed> $move The app, reason, from and to states.
+	 *
+	 * @return void
+	 */
+	private function logMove(string $uuid, array $move): void {
+		$this->platform->logger->info(
+			'[LifecycleOffEdgeMove] Object moved off its declared transitions on behalf of an app.',
+			[
+				'app' => 'openregister',
+				'onBehalfOfApp' => $move['app'],
+				'uuid' => $uuid,
+				'from' => $move['from'],
+				'to' => $move['to'],
+				'reason' => $move['reason'],
+			]
+		);
+	}//end logMove()
 
 	/**
 	 * Refuse an empty, current or unknown target state.

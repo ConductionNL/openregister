@@ -176,14 +176,25 @@ class RegisterCalendar implements ICalendar {
 	): array {
 		$wrapper = new VeventComponents();
 		if ($wrapper->wantsComponents(pattern: $pattern, searchProperties: $searchProperties, options: $options) === true) {
-			$this->everyResult ??= $this->searchOrEmpty(query: new CalendarSearchQuery(pattern: '', options: [], limit: null, offset: null));
-			return $wrapper->components(results: $this->everyResult, searchProperties: $searchProperties, pattern: $pattern);
+			return $wrapper->components(results: $this->everyResult(), searchProperties: $searchProperties, pattern: $pattern);
 		}
 
 		return $this->searchOrEmpty(
 			query: new CalendarSearchQuery(pattern: $pattern, options: $options, limit: $limit, offset: $offset)
 		);
 	}//end search()
+
+	/**
+	 * Every event of the calendar, searched once per instance and kept for the next component search.
+	 *
+	 * @return array Array of VEVENT-compatible arrays
+	 *
+	 * @spec openspec/specs/calendar-provider/spec.md#requirement-declared-object-dates-appear-as-platform-calendars-req-pcb-001
+	 */
+	private function everyResult(): array {
+		$this->everyResult ??= $this->searchOrEmpty(query: new CalendarSearchQuery(pattern: '', options: [], limit: null, offset: null));
+		return $this->everyResult;
+	}//end everyResult()
 
 	/**
 	 * Run a search, logging a failure and answering it with no events.
@@ -245,28 +256,69 @@ class RegisterCalendar implements ICalendar {
 	 */
 	private function registerEvents(Register $register, CalendarSearchQuery $query): array {
 		$events = [];
-		$filters = $this->buildTimerangeFilters(options: $query->options);
+		// Built outside the try: a bound that cannot be read fails the whole search, not this register.
+		$listing = $this->listingFor(query: $query);
 		try {
-			$objects = $this->sources->catalog->tables()->findAllInRegisterSchemaTable(
-				table: new RegisterSchema(register: $register, schema: $this->definition->schema),
-				listing: new ListQuery(limit: ($query->limit ?? ListQuery::UNBOUNDED), offset: $query->offset, filters: ($filters ?? []))
-			);
-
-			foreach ($objects as $object) {
+			foreach ($this->registerObjects(register: $register, listing: $listing) as $object) {
 				$event = $this->matchingEvent(object: $object, pattern: $query->pattern);
 				if ($event !== null) {
 					$events[] = $event;
 				}
 			}
 		} catch (\Exception $e) {
-			$this->sources->logger->warning(
-				'[RegisterCalendar] Failed to query register ' . $register->getId() . ': ' . $e->getMessage(),
-				['exception' => $e]
-			);
+			$this->logFailure(message: 'Failed to query register ' . $register->getId(), error: $e);
 		}//end try
 
 		return $events;
 	}//end registerEvents()
+
+	/**
+	 * The listing a search asks every register for: its time range and page.
+	 *
+	 * @param CalendarSearchQuery $query The search arguments (timerange, paging).
+	 *
+	 * @return ListQuery
+	 *
+	 * @spec openspec/specs/calendar-integration/spec.md
+	 */
+	private function listingFor(CalendarSearchQuery $query): ListQuery {
+		$filters = $this->buildTimerangeFilters(options: $query->options);
+		return new ListQuery(limit: ($query->limit ?? ListQuery::UNBOUNDED), offset: $query->offset, filters: ($filters ?? []));
+	}//end listingFor()
+
+	/**
+	 * The objects of one register in this calendar's schema, for the listing.
+	 *
+	 * @param Register  $register The register.
+	 * @param ListQuery $listing  The time range and page.
+	 *
+	 * @return iterable<ObjectEntity> The objects.
+	 *
+	 * @spec openspec/specs/calendar-integration/spec.md
+	 */
+	private function registerObjects(Register $register, ListQuery $listing): iterable {
+		return $this->sources->catalog->tables()->findAllInRegisterSchemaTable(
+			table: new RegisterSchema(register: $register, schema: $this->definition->schema),
+			listing: $listing
+		);
+	}//end registerObjects()
+
+	/**
+	 * Log a failed lookup as a warning; the search goes on without it.
+	 *
+	 * @param string     $message What failed.
+	 * @param \Exception $error   Why.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/calendar-integration/spec.md
+	 */
+	private function logFailure(string $message, \Exception $error): void {
+		$this->sources->logger->warning(
+			'[RegisterCalendar] ' . $message . ': ' . $error->getMessage(),
+			['exception' => $error]
+		);
+	}//end logFailure()
 
 	/**
 	 * Transform one object; its event when it has one and it matches the pattern, else null.
@@ -386,26 +438,36 @@ class RegisterCalendar implements ICalendar {
 	private function findRegistersForSchema(Schema $schema): array {
 		try {
 			$allRegisters = $this->sources->catalog->registers()->findAll();
-			$matchingRegisters = [];
-
-			foreach ($allRegisters as $register) {
-				$schemaIds = $register->getSchemas();
-				if (in_array($schema->getId(), $schemaIds, false) === true
-					|| in_array((string)$schema->getId(), $schemaIds, false) === true
-				) {
-					$matchingRegisters[] = $register;
-				}
-			}
-
-			return $matchingRegisters;
 		} catch (\Exception $e) {
-			$this->sources->logger->warning(
-				'[RegisterCalendar] Failed to find registers for schema ' . $schema->getId() . ': ' . $e->getMessage(),
-				['exception' => $e]
-			);
+			$this->logFailure(message: 'Failed to find registers for schema ' . $schema->getId(), error: $e);
 			return [];
-		}//end try
+		}
+
+		$matchingRegisters = [];
+		foreach ($allRegisters as $register) {
+			if (self::registerHoldsSchema(register: $register, schema: $schema) === true) {
+				$matchingRegisters[] = $register;
+			}
+		}
+
+		return $matchingRegisters;
 	}//end findRegistersForSchema()
+
+	/**
+	 * Whether a register lists the schema, by its id as an int or as a string.
+	 *
+	 * @param Register $register The register.
+	 * @param Schema   $schema   The schema.
+	 *
+	 * @return bool
+	 *
+	 * @spec openspec/specs/calendar-integration/spec.md
+	 */
+	private static function registerHoldsSchema(Register $register, Schema $schema): bool {
+		$schemaIds = $register->getSchemas();
+		return in_array($schema->getId(), $schemaIds, false) === true
+			|| in_array((string)$schema->getId(), $schemaIds, false) === true;
+	}//end registerHoldsSchema()
 
 	/**
 	 * Check if an event matches a text pattern

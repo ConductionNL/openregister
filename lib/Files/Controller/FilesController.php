@@ -438,18 +438,9 @@ class FilesController extends Controller {
 	 * @return ObjectEntity|null The object, or null when the read check finds none.
 	 *
 	 * @throws ObjectStateWriteException When a change meets a frozen or archived object.
-	 *
-	 * @SuppressWarnings(PHPMD.StaticAccess) WriteCause::asLookup() is the ambient audit-cause frame; there is no instance to inject.
 	 */
 	private function objectUnderReadCheck(FileAccessCheck $check): ?ObjectEntity {
-		$route = $check->route;
-		$object = WriteCause::asLookup(
-			fn () => $this->objectService->find(
-				id: $route->id,
-				options: new ObjectFindOptions(register: $route->register, schema: $route->schema),
-				_rbac: true
-			)
-		);
+		$object = $this->lookUpRouted(route: $check->route);
 		if ($object instanceof ObjectEntity === false) {
 			return null;
 		}
@@ -460,6 +451,25 @@ class FilesController extends Controller {
 
 		return $object;
 	}//end objectUnderReadCheck()
+
+	/**
+	 * Look the routed object up under the object read rule, as a lookup rather than a write.
+	 *
+	 * @param FileObjectRoute $route The register, schema and object id.
+	 *
+	 * @return mixed What the object service finds.
+	 *
+	 * @SuppressWarnings(PHPMD.StaticAccess) WriteCause::asLookup() is the ambient audit-cause frame; there is no instance to inject.
+	 */
+	private function lookUpRouted(FileObjectRoute $route): mixed {
+		return WriteCause::asLookup(
+			fn () => $this->objectService->find(
+				id: $route->id,
+				options: new ObjectFindOptions(register: $route->register, schema: $route->schema),
+				_rbac: true
+			)
+		);
+	}//end lookUpRouted()
 
 	/**
 	 * Refuse a restricted file, as if it were not there, to a caller the restriction does not admit.
@@ -1146,14 +1156,29 @@ class FilesController extends Controller {
 			$this->ensureObjectAccess(check: (new FileAccessCheck(route: $route))->forAnyone()->forReading()->onFile(fileId: $fileId));
 
 			return $this->streamInline(file: $this->shownFile(object: $object, fileId: $fileId), object: $object);
-		} catch (DoesNotExistException $e) {
-			return new JSONResponse(data: ['error' => $this->translate(text: 'Object not found')], statusCode: 404);
-		} catch (NotAuthorizedException | FileActionRefusal $e) {
-			return $this->actionFailed(e: $e);
 		} catch (Exception $e) {
-			return new JSONResponse(data: ['error' => $e->getMessage()], statusCode: 400);
+			return $this->showFailed(e: $e);
 		}
 	}//end show()
+
+	/**
+	 * The answer to a show that failed: 404 for a missing object, the refusal's own status, else 400.
+	 *
+	 * @param Exception $e What the show threw.
+	 *
+	 * @return JSONResponse The error answer.
+	 */
+	private function showFailed(Exception $e): JSONResponse {
+		if ($e instanceof DoesNotExistException) {
+			return $this->translatedError(text: 'Object not found', status: 404);
+		}
+
+		if ($e instanceof NotAuthorizedException || $e instanceof FileActionRefusal) {
+			return $this->actionFailed(e: $e);
+		}
+
+		return new JSONResponse(data: ['error' => $e->getMessage()], statusCode: 400);
+	}//end showFailed()
 
 	/**
 	 * The file a show answers with, once the caller may have it.
@@ -1374,24 +1399,36 @@ class FilesController extends Controller {
 	 */
 	private function addPostedFile(ObjectEntity $object): JSONResponse {
 		$data = $this->request->getParams();
-		$content = (string)($data['content'] ?? '');
-		$posted = new FileUpload(
-			fileName: $this->postedFileName(data: $data),
-			content: $content,
-			share: $this->parseBool(value: $data['share'] ?? false),
-			tags: $this->normalizeTags(tags: $data['tags'] ?? [])
-		);
+		$posted = $this->postedUpload(data: $data);
 
 		if (array_key_exists('source', $data) === true) {
 			return $this->addFetchedFile(object: $object, posted: $posted);
 		}
 
-		$verdict = $this->malwareCheck()->scanPosted(fileName: $posted->fileName, content: $content);
+		$verdict = $this->malwareCheck()->scanPosted(fileName: $posted->fileName, content: $posted->content);
 		$file = $this->fileService->addFile(target: new FileTarget(object: $object), upload: $posted);
 		$this->dispatchFileAdded(object: $object, file: $file);
 
 		return $this->scannedUpload(file: $file, verdict: $verdict);
 	}//end addPostedFile()
+
+	/**
+	 * The upload a request posts: its name, content, share flag and tags.
+	 *
+	 * @param array<string, mixed> $data The request parameters.
+	 *
+	 * @return FileUpload The posted upload.
+	 *
+	 * @throws FileActionRefusal With 400 when the name is missing, or not exactly one of content and source is sent.
+	 */
+	private function postedUpload(array $data): FileUpload {
+		return new FileUpload(
+			fileName: $this->postedFileName(data: $data),
+			content: (string)($data['content'] ?? ''),
+			share: $this->parseBool(value: $data['share'] ?? false),
+			tags: $this->normalizeTags(tags: $data['tags'] ?? [])
+		);
+	}//end postedUpload()
 
 	/**
 	 * Tell listeners a file was added to the object, after it is stored.
@@ -1442,23 +1479,39 @@ class FilesController extends Controller {
 	 */
 	private function addFetchedFile(ObjectEntity $object, FileUpload $posted): JSONResponse {
 		$url = $this->postedSourceUrl(data: $this->request->getParams());
-		if ($this->urlFileSource === null) {
-			throw new FileActionRefusal(message: 'Creating a file from a URL is not available', code: 400);
-		}
-
-		$fetched = $this->urlFileSource->fetch(url: $url, fileName: $posted->fileName);
+		$fetched = $this->urlSource()->fetch(url: $url, fileName: $posted->fileName);
 		$verdict = $this->malwareCheck()->scanBytes(fileName: $posted->fileName, bytes: $fetched->bytes);
 		$file = $this->fileService->addFile(
 			target: new FileTarget(object: $object),
 			upload: new FileUpload(fileName: $posted->fileName, content: $fetched->stream(), share: $posted->share, tags: $posted->tags)
 		);
-		$this->urlFileSource->remember(fileId: (int)$file->getId(), fetched: $fetched);
+		$this->urlSource()->remember(fileId: (int)$file->getId(), fetched: $fetched);
 		$this->dispatchFileAdded(object: $object, file: $file);
-		$this->guards->access->fileAuditHandler?->logFileAction(object: $object, fileId: (int)$file->getId(), action: 'file.fetched', data: $fetched->metadata());
+		$this->guards->access->fileAuditHandler?->logFileAction(
+			object: $object,
+			fileId: (int)$file->getId(),
+			action: 'file.fetched',
+			data: $fetched->metadata()
+		);
 
 		$formatted = $this->withProvenance(formatted: $this->fileService->formatFile($file), fetched: $fetched);
 		return new JSONResponse(data: $this->recordedCheck(file: $file, verdict: $verdict)->withVerdict(formatted: $formatted, verdict: $verdict));
 	}//end addFetchedFile()
+
+	/**
+	 * The URL file source, when this instance can fetch files from a URL.
+	 *
+	 * @return UrlFileSource The source.
+	 *
+	 * @throws FileActionRefusal With 400 when fetching is not available.
+	 */
+	private function urlSource(): UrlFileSource {
+		if ($this->urlFileSource === null) {
+			throw new FileActionRefusal(message: 'Creating a file from a URL is not available', code: 400);
+		}
+
+		return $this->urlFileSource;
+	}//end urlSource()
 
 	/**
 	 * A formatted file with the provenance of its fetch under `metadata`.
@@ -1957,7 +2010,7 @@ class FilesController extends Controller {
 	private function processUploadedFiles(ObjectEntity $object, array $uploadedFiles): array {
 		$stored = [];
 		$rejected = [];
-		$refusals = [];
+		$failures = [];
 
 		foreach ($uploadedFiles as $file) {
 			try {
@@ -1965,14 +2018,23 @@ class FilesController extends Controller {
 			} catch (\Throwable $e) {
 				// One bad file must not abort the batch: record it and continue.
 				$rejected[] = ['name' => (string)($file['name'] ?? 'unknown'), 'error' => $e->getMessage()];
-				if ($e instanceof MalwareScanRefusal) {
-					$refusals[] = $e;
-				}
+				$failures[] = $e;
 			}
 		}
 
-		return ['stored' => $stored, 'rejected' => $rejected, 'refusals' => $refusals];
+		return ['stored' => $stored, 'rejected' => $rejected, 'refusals' => self::malwareRefusals(failures: $failures)];
 	}//end processUploadedFiles()
+
+	/**
+	 * The malware scan refusals among the failures of a batch, in order.
+	 *
+	 * @param list<\Throwable> $failures What each rejected upload threw.
+	 *
+	 * @return list<MalwareScanRefusal> The refusals.
+	 */
+	private static function malwareRefusals(array $failures): array {
+		return array_values(array_filter($failures, static fn (\Throwable $e): bool => $e instanceof MalwareScanRefusal));
+	}//end malwareRefusals()
 
 	/**
 	 * Check one upload, read it and store it on the object.
@@ -1986,12 +2048,7 @@ class FilesController extends Controller {
 	 */
 	private function storeUpload(ObjectEntity $object, array $file): File {
 		$fileName = (string)($file['name'] ?? 'unknown');
-		$this->validateUploadedFile(file: $file);
-
-		$content = file_get_contents($file['tmp_name']);
-		if ($content === false) {
-			throw new Exception('Failed to read uploaded file content for: ' . $fileName);
-		}
+		$content = $this->uploadedContent(file: $file, fileName: $fileName);
 
 		$check = $this->malwareCheck();
 		$verdict = $check->scanPosted(fileName: $fileName, content: $content);
@@ -2004,6 +2061,27 @@ class FilesController extends Controller {
 
 		return $stored;
 	}//end storeUpload()
+
+	/**
+	 * Check one upload and read its bytes.
+	 *
+	 * @param array<string, mixed> $file     The normalized upload.
+	 * @param string               $fileName The upload's name, for the error.
+	 *
+	 * @return string The content.
+	 *
+	 * @throws Exception When the upload failed or cannot be read.
+	 */
+	private function uploadedContent(array $file, string $fileName): string {
+		$this->validateUploadedFile(file: $file);
+
+		$content = file_get_contents($file['tmp_name']);
+		if ($content === false) {
+			throw new Exception('Failed to read uploaded file content for: ' . $fileName);
+		}
+
+		return $content;
+	}//end uploadedContent()
 
 	/**
 	 * Validate uploaded file for errors and readability.
@@ -2085,21 +2163,43 @@ class FilesController extends Controller {
 			$verdict = $this->malwareCheck()->scanPosted(fileName: $fileName, content: $content);
 		}
 
-		$result = $this->fileService->overwriteFile(
-			overwrite: new FileOverwrite(
-				filePath: $fileId,
-				content: $content,
-				tags: $data['tags'] ?? [],
-				object: $this->objectService->getObject()
-			)
-		);
+		$result = $this->fileService->overwriteFile(overwrite: $this->postedOverwrite(fileId: $fileId, data: $data));
 
+		return $this->updatedAnswer(file: $result, verdict: $verdict);
+	}//end updateFromRequest()
+
+	/**
+	 * The overwrite a request posts for a file of the object in context.
+	 *
+	 * @param int                  $fileId The file id.
+	 * @param array<string, mixed> $data   The request parameters.
+	 *
+	 * @return FileOverwrite The overwrite.
+	 */
+	private function postedOverwrite(int $fileId, array $data): FileOverwrite {
+		return new FileOverwrite(
+			filePath: $fileId,
+			content: $data['content'] ?? null,
+			tags: $data['tags'] ?? [],
+			object: $this->objectService->getObject()
+		);
+	}//end postedOverwrite()
+
+	/**
+	 * The answer to an update: the file, with the scan verdict when new content was scanned.
+	 *
+	 * @param File       $file    The updated file.
+	 * @param array|null $verdict The scan verdict, or null for a metadata-only update.
+	 *
+	 * @return JSONResponse The updated file.
+	 */
+	private function updatedAnswer(File $file, ?array $verdict): JSONResponse {
 		if ($verdict !== null) {
-			return $this->scannedUpload(file: $result, verdict: $verdict);
+			return $this->scannedUpload(file: $file, verdict: $verdict);
 		}
 
-		return new JSONResponse(data: $this->fileService->formatFile($result));
-	}//end updateFromRequest()
+		return new JSONResponse(data: $this->fileService->formatFile($file));
+	}//end updatedAnswer()
 
 	/**
 	 * Delete a file from an object
@@ -2173,26 +2273,32 @@ class FilesController extends Controller {
 		// SECURITY (C1): gate anonymous callers on the file being published.
 		// Authenticated callers go on to the object rule for managed files.
 		if ($this->callerMayFetch(fileId: $fileId) === false) {
-			return new JSONResponse(
-				data: ['error' => $this->translate(text: 'File not available for anonymous access')],
-				statusCode: 403
-			);
+			return $this->translatedError(text: 'File not available for anonymous access', status: 403);
 		}
 
 		try {
 			return $this->streamById(fileId: $fileId);
 		} catch (PublishedFileChangedException $e) {
-			return new JSONResponse(
-				data: ['error' => $this->translate(text: 'This file changed after it was published and is not served')],
-				statusCode: 409
-			);
+			return $this->translatedError(text: 'This file changed after it was published and is not served', status: 409);
 		} catch (FileActionRefusal | NotFoundException $e) {
-			return new JSONResponse(data: ['error' => $this->translate(text: 'File not found')], statusCode: 404);
+			return $this->translatedError(text: 'File not found', status: 404);
 		} catch (Exception $e) {
 			// SEC-CTRL-7: do not leak internal exception detail on 500.
 			return $this->errorResponse(e: $e);
 		}
 	}//end downloadById()
+
+	/**
+	 * An error answer whose message is translated for the caller.
+	 *
+	 * @param string $text   The English message.
+	 * @param int    $status The HTTP status.
+	 *
+	 * @return JSONResponse The error answer.
+	 */
+	private function translatedError(string $text, int $status): JSONResponse {
+		return new JSONResponse(data: ['error' => $this->translate(text: $text)], statusCode: $status);
+	}//end translatedError()
 
 	/**
 	 * Whether a published file's bytes still match the digest sealed when it was published (REQ-PFD-002).
@@ -3112,9 +3218,7 @@ class FilesController extends Controller {
 	private function runPostedBatch(ObjectEntity $object): JSONResponse {
 		$data = $this->request->getParams();
 		$fileIds = $data['fileIds'] ?? [];
-		foreach ((array)$fileIds as $batchFileId) {
-			$this->refuseRestrictedFile(fileId: (int)$batchFileId);
-		}
+		$this->refuseRestrictedFiles(fileIds: (array)$fileIds);
 
 		$handler = $this->fileService->getBatchHandler();
 		$result = $handler->runBatch(
@@ -3122,13 +3226,36 @@ class FilesController extends Controller {
 			fileIds: $fileIds
 		);
 
-		$statusCode = 200;
+		return new JSONResponse(data: $result, statusCode: self::batchStatus(result: $result));
+	}//end runPostedBatch()
+
+	/**
+	 * Refuse the whole batch when any of its files is restricted for the caller.
+	 *
+	 * @param array $fileIds The batch's file ids.
+	 *
+	 * @return void
+	 */
+	private function refuseRestrictedFiles(array $fileIds): void {
+		foreach ($fileIds as $batchFileId) {
+			$this->refuseRestrictedFile(fileId: (int)$batchFileId);
+		}
+	}//end refuseRestrictedFiles()
+
+	/**
+	 * The status of a batch answer: 207 when some of it failed, else 200.
+	 *
+	 * @param array $result The batch result with its summary.
+	 *
+	 * @return int The HTTP status.
+	 */
+	private static function batchStatus(array $result): int {
 		if ($result['summary']['failed'] > 0) {
-			$statusCode = 207;
+			return 207;
 		}
 
-		return new JSONResponse(data: $result, statusCode: $statusCode);
-	}//end runPostedBatch()
+		return 200;
+	}//end batchStatus()
 
 	/**
 	 * Get file preview/thumbnail
@@ -3248,23 +3375,32 @@ class FilesController extends Controller {
 	 */
 	private function updatePostedMetadata(int $fileId): JSONResponse {
 		$data = $this->request->getParams();
-
-		$labels = null;
-		if (array_key_exists('labels', $data) === true) {
-			$labels = (array)$data['labels'];
-		}
-
 		$entity = $this->fileService->changeFileMetadata(
 			change: new FileMetadataChange(
 				fileId: $fileId,
 				description: $this->postedText(data: $data, key: 'description'),
 				category: $this->postedText(data: $data, key: 'category'),
-				labels: $labels
+				labels: self::postedLabels(data: $data)
 			)
 		);
 
 		return new JSONResponse(data: $entity->jsonSerialize());
 	}//end updatePostedMetadata()
+
+	/**
+	 * The labels a request posts, or null when it leaves them out.
+	 *
+	 * @param array<string, mixed> $data The request parameters.
+	 *
+	 * @return array|null The labels.
+	 */
+	private static function postedLabels(array $data): ?array {
+		if (array_key_exists('labels', $data) === false) {
+			return null;
+		}
+
+		return (array)$data['labels'];
+	}//end postedLabels()
 
 	/**
 	 * A text field of a request, or null when the request leaves it out.

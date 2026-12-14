@@ -110,41 +110,66 @@ class RequestMetricsStore {
 	 * @spec openspec/specs/production-observability/spec.md
 	 */
 	public function add(MetricLabels $labels, MetricTally $tally): void {
-		$metricType = $labels->metricType;
-		$entityType = substr($labels->entityType, 0, 32);
-		$entityId   = substr($labels->entityId, 0, 64);
-		$status     = substr($labels->status, 0, 20);
-		$now        = $this->time->getTime();
+		$row = [
+			'metric_type' => $labels->metricType,
+			'entity_type' => substr($labels->entityType, 0, 32),
+			'entity_id' => substr($labels->entityId, 0, 64),
+			'status' => substr($labels->status, 0, 20),
+			'created_at' => $this->time->getTime(),
+		];
 
-		$update = $this->db->getQueryBuilder();
-		$update->update(self::TABLE)
-			->set('sample_count', $update->createFunction('COALESCE(sample_count, 0) + '.$update->createNamedParameter($tally->count, IQueryBuilder::PARAM_INT)))
-			->set('sample_sum_ms', $update->createFunction('COALESCE(sample_sum_ms, 0) + '.$update->createNamedParameter($tally->sumMs, IQueryBuilder::PARAM_INT)))
-			->set('created_at', $update->createNamedParameter($now, IQueryBuilder::PARAM_INT))
-			->where($update->expr()->eq('metric_type', $update->createNamedParameter($metricType)))
-			->andWhere($update->expr()->eq('entity_type', $update->createNamedParameter($entityType)))
-			->andWhere($update->expr()->eq('entity_id', $update->createNamedParameter($entityId)))
-			->andWhere($update->expr()->eq('status', $update->createNamedParameter($status)));
-
-		if ((int) $update->executeStatement() > 0) {
+		if ($this->increment(row: $row, tally: $tally) === true) {
 			return;
 		}
 
-		$insert = $this->db->getQueryBuilder();
-		$insert->insert(self::TABLE)
-			->values(
-				[
-					'metric_type' => $insert->createNamedParameter($metricType),
-					'entity_type' => $insert->createNamedParameter($entityType),
-					'entity_id' => $insert->createNamedParameter($entityId),
-					'status' => $insert->createNamedParameter($status),
-					'sample_count' => $insert->createNamedParameter($tally->count, IQueryBuilder::PARAM_INT),
-					'sample_sum_ms' => $insert->createNamedParameter($tally->sumMs, IQueryBuilder::PARAM_INT),
-					'created_at' => $insert->createNamedParameter($now, IQueryBuilder::PARAM_INT),
-				]
-			);
-		$insert->executeStatement();
+		$this->insertRow(row: $row, tally: $tally);
 	}//end add()
+
+	/**
+	 * Add the observations to the existing row of a label set.
+	 *
+	 * @param array{metric_type: string, entity_type: string, entity_id: string, status: string, created_at: int} $row   The label set and flush time.
+	 * @param MetricTally                                                                                       $tally The observations.
+	 *
+	 * @return bool True when a row was updated; false when the label set has no row yet.
+	 */
+	private function increment(array $row, MetricTally $tally): bool {
+		$update = $this->db->getQueryBuilder();
+		$count  = $update->createNamedParameter($tally->count, IQueryBuilder::PARAM_INT);
+		$sumMs  = $update->createNamedParameter($tally->sumMs, IQueryBuilder::PARAM_INT);
+		$update->update(self::TABLE)
+			->set('sample_count', $update->createFunction('COALESCE(sample_count, 0) + '.$count))
+			->set('sample_sum_ms', $update->createFunction('COALESCE(sample_sum_ms, 0) + '.$sumMs))
+			->set('created_at', $update->createNamedParameter($row['created_at'], IQueryBuilder::PARAM_INT))
+			->where($update->expr()->eq('metric_type', $update->createNamedParameter($row['metric_type'])))
+			->andWhere($update->expr()->eq('entity_type', $update->createNamedParameter($row['entity_type'])))
+			->andWhere($update->expr()->eq('entity_id', $update->createNamedParameter($row['entity_id'])))
+			->andWhere($update->expr()->eq('status', $update->createNamedParameter($row['status'])));
+
+		return (int) $update->executeStatement() > 0;
+	}//end increment()
+
+	/**
+	 * Insert the first row of a label set.
+	 *
+	 * @param array{metric_type: string, entity_type: string, entity_id: string, status: string, created_at: int} $row   The label set and flush time.
+	 * @param MetricTally                                                                                       $tally The observations.
+	 *
+	 * @return void
+	 */
+	private function insertRow(array $row, MetricTally $tally): void {
+		$insert = $this->db->getQueryBuilder();
+		$values = [];
+		foreach (['metric_type', 'entity_type', 'entity_id', 'status'] as $column) {
+			$values[$column] = $insert->createNamedParameter($row[$column]);
+		}
+
+		$values['sample_count']  = $insert->createNamedParameter($tally->count, IQueryBuilder::PARAM_INT);
+		$values['sample_sum_ms'] = $insert->createNamedParameter($tally->sumMs, IQueryBuilder::PARAM_INT);
+		$values['created_at']    = $insert->createNamedParameter($row['created_at'], IQueryBuilder::PARAM_INT);
+		$insert->insert(self::TABLE)->values($values);
+		$insert->executeStatement();
+	}//end insertRow()
 
 	/**
 	 * The request totals: method, route, status, count and summed milliseconds.

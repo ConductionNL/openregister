@@ -36,7 +36,7 @@ use OCA\OpenRegister\Search\Service\GraphQL\GraphQLErrorFormatter;
 use OCA\OpenRegister\Search\Service\GraphQL\GraphQLService;
 use OCA\OpenRegister\Search\Service\GraphQL\QueryComplexityAnalyzer;
 use OCA\OpenRegister\Search\Service\GraphQL\SchemaGenerator;
-use OCA\OpenRegister\Service\GraphQL\GraphQLResolver;
+use OCA\OpenRegister\Kernel\Contracts\Core\GraphQLObjectResolverInterface;
 use OCA\OpenRegister\Service\Object\PermissionHandlerInterface;
 use OCA\OpenRegister\Service\PropertyRbacHandlerInterface;
 use OCP\IAppConfig;
@@ -154,7 +154,7 @@ class GraphQLServiceGoldenTest extends TestCase {
 			SchemaGenerator::class           => $generator,
 			QueryComplexityAnalyzer::class   => $analyzer,
 			GraphQLErrorFormatter::class     => $formatter,
-			GraphQLResolver::class           => $this->createMock(GraphQLResolver::class),
+			GraphQLObjectResolverInterface::class => $this->createMock(GraphQLObjectResolverInterface::class),
 			ObjectOperationsInterface::class => $this->createMock(ObjectOperationsInterface::class),
 			PermissionHandlerInterface::class         => $this->createMock(PermissionHandlerInterface::class),
 			PropertyRbacHandlerInterface::class => $this->createMock(PropertyRbacHandlerInterface::class),
@@ -275,7 +275,7 @@ class GraphQLServiceGoldenTest extends TestCase {
 	}//end testResolversReceiveTheContext()
 
 	public function testSchemaIsWiredToAFreshResolver(): void {
-		$resolver = $this->deps[GraphQLResolver::class];
+		$resolver = $this->deps[GraphQLObjectResolverInterface::class];
 		$resolver->expects($this->once())->method('reset');
 		$this->deps[SchemaGenerator::class]->expects($this->once())->method('setResolver')->with($resolver);
 

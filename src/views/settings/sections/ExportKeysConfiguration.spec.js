@@ -67,6 +67,17 @@ describe('ExportKeysConfiguration', () => {
 		expect(vm.keys).toEqual([{ id: 'k1', fingerprint: 'f', createdAt: 'd' }])
 	})
 
+	it('keeps no recovery string when the create answer carries none', async () => {
+		axios.post.mockResolvedValue({ data: { id: 'k2', fingerprint: 'fedcba9876543210' } })
+		axios.get.mockResolvedValue(listed)
+		const vm = section()
+
+		await vm.create()
+
+		expect(vm.recovery).toBeNull()
+		expect(axios.get).toHaveBeenCalledWith(LIST)
+	})
+
 	it('shows the recovery string once after a create', async () => {
 		axios.post.mockResolvedValue({ data: { id: 'k2', fingerprint: 'fedcba9876543210', recovery: 'RECOVERY' } })
 		axios.get.mockResolvedValue(listed)

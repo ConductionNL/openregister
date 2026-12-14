@@ -329,18 +329,18 @@ class MagicRbacHandlerGoldenTest extends TestCase {
 	}//end schema()
 
 	private function handler(?string $uid, array $groups, string $platform, string $mode): MagicRbacHandler {
-		$userSession = $this->createMock(IUserSession::class);
-		$groupManager = $this->createMock(IGroupManager::class);
+		$userSession = $this->createStub(IUserSession::class);
+		$groupManager = $this->createStub(IGroupManager::class);
 		$this->adminFollowsGroups(groupManager: $groupManager);
 		if ($uid !== null && $uid !== '@anonymous') {
-			$user = $this->createMock(IUser::class);
+			$user = $this->createStub(IUser::class);
 			$user->method('getUID')->willReturn($uid);
 			$userSession->method('getUser')->willReturn($user);
 			$groupManager->method('getUserGroupIds')->willReturn($groups);
 		}
 
 		$args = [
-			new MagicMapperIdentity($userSession, $groupManager, $this->createMock(IUserManager::class)),
+			new MagicMapperIdentity($userSession, $groupManager, $this->createStub(IUserManager::class)),
 			new MagicRbacSettings($this->appConfig()),
 			new MagicRbacSupport($this->matcher($uid, $groups), $this->container($uid, $platform), $this->logger()),
 		];
@@ -362,7 +362,7 @@ class MagicRbacHandlerGoldenTest extends TestCase {
 			'kees' => 'org-2',
 			default => null,
 		};
-		$matcher = $this->createMock(ConditionMatcher::class);
+		$matcher = $this->createStub(ConditionMatcher::class);
 		$matcher->method('resolveDynamicValue')->willReturnCallback(
 			static fn (mixed $value): mixed => match ($value) {
 				'$userId' => ($uid === '@anonymous' ? null : $uid),
@@ -380,7 +380,7 @@ class MagicRbacHandlerGoldenTest extends TestCase {
 	}//end matcher()
 
 	private function container(?string $uid, string $platform): ContainerInterface {
-		$db = $this->createMock(IDBConnection::class);
+		$db = $this->createStub(IDBConnection::class);
 		if ($platform === 'postgres') {
 			$db->method('getDatabasePlatform')->willReturn(new PostgreSQLPlatform());
 			$db->method('getDatabaseProvider')->willReturn(IDBConnection::PLATFORM_POSTGRES);
@@ -389,22 +389,22 @@ class MagicRbacHandlerGoldenTest extends TestCase {
 			$db->method('getDatabaseProvider')->willReturn(IDBConnection::PLATFORM_MYSQL);
 		}
 
-		$organisations = $this->createMock(OrganisationServiceInterface::class);
+		$organisations = $this->createStub(OrganisationServiceInterface::class);
 		$organisations->method('getSystemReaderGroups')->willReturn(['readers']);
 		$organisations->method('getSystemUserId')->willReturn('system');
 
-		$grants = $this->createMock(ObjectGrantResolver::class);
+		$grants = $this->createStub(ObjectGrantResolver::class);
 		$granted = ($uid === 'jan' ? ['uuid-1' => true, "uu'id-2" => true] : []);
 		$grants->method('grantedObjectUuidsFor')->willReturn($granted);
 		$grants->method('hasAnyGrant')->willReturn($granted !== []);
 
-		$permissions = $this->createMock(PermissionHandlerInterface::class);
+		$permissions = $this->createStub(PermissionHandlerInterface::class);
 		$permissions->method('resolveAuthorization')->willReturnCallback(
 			static fn (Schema $schema): ?array => $schema->getAuthorization()
 		);
 		$permissions->method('resolveInheritFromPublic')->willReturn($uid === 'kees');
 
-		$container = $this->createMock(ContainerInterface::class);
+		$container = $this->createStub(ContainerInterface::class);
 		$container->method('get')->willReturnCallback(
 			static fn (string $id): mixed => match ($id) {
 				PermissionHandlerInterface::class => $permissions,
@@ -418,7 +418,7 @@ class MagicRbacHandlerGoldenTest extends TestCase {
 	}//end container()
 
 	private function logger(): LoggerInterface {
-		$logger = $this->createMock(LoggerInterface::class);
+		$logger = $this->createStub(LoggerInterface::class);
 		foreach (['warning', 'debug', 'info', 'error'] as $level) {
 			$logger->method($level)->willReturnCallback(
 				function (string $message, array $context = []) use ($level): void {
@@ -432,7 +432,7 @@ class MagicRbacHandlerGoldenTest extends TestCase {
 	}//end logger()
 
 	private function appConfig(): IAppConfig {
-		$appConfig = $this->createMock(IAppConfig::class);
+		$appConfig = $this->createStub(IAppConfig::class);
 		$appConfig->method('getValueString')->willReturnCallback(
 			fn (string $app, string $key, string $default = ''): string => ($key === 'deny_enforcement' ? $this->denyMode : $default)
 		);

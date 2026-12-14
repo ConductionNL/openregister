@@ -198,21 +198,11 @@ class DocumentContentReader {
 	 */
 	private function elementLines(BlockReadRun $run, DOMElement $element): array {
 		if ($element->localName === 'p') {
-			$inline = $this->paragraph(paragraph: $element, relationships: $run->relationships);
-			array_push($run->images, ...$inline['images']);
-			$lines = [$inline['text']];
-			foreach ($inline['textBoxes'] as $textBox) {
-				array_push($lines, ...$this->nestedLines(run: $run, container: $textBox));
-			}
-
-			return $lines;
+			return $this->paragraphLines(run: $run, paragraph: $element);
 		}
 
 		if ($element->localName === 'tbl') {
-			$run->depth++;
-			$rows = $this->rowsOf(run: $run, table: $element);
-			$run->depth--;
-			return array_merge(...$rows);
+			return $this->nestedTableLines(run: $run, table: $element);
 		}
 
 		$content = $this->wrapperContent(element: $element);
@@ -222,6 +212,41 @@ class DocumentContentReader {
 
 		return $this->nestedLines(run: $run, container: $content);
 	}//end elementLines()
+
+	/**
+	 * The lines of a paragraph inside a cell: its text, then the lines of its text boxes; its pictures join the run.
+	 *
+	 * @param BlockReadRun $run       The read: relationships, its container's depth and pictures so far.
+	 * @param DOMElement   $paragraph The paragraph.
+	 *
+	 * @return list<string>
+	 */
+	private function paragraphLines(BlockReadRun $run, DOMElement $paragraph): array {
+		$inline = $this->paragraph(paragraph: $paragraph, relationships: $run->relationships);
+		array_push($run->images, ...$inline['images']);
+		$lines = [$inline['text']];
+		foreach ($inline['textBoxes'] as $textBox) {
+			array_push($lines, ...$this->nestedLines(run: $run, container: $textBox));
+		}
+
+		return $lines;
+	}//end paragraphLines()
+
+	/**
+	 * The lines of a table nested inside a cell, read one level deeper.
+	 *
+	 * @param BlockReadRun $run   The read: relationships, its container's depth and pictures so far.
+	 * @param DOMElement   $table The nested table.
+	 *
+	 * @return list<string>
+	 */
+	private function nestedTableLines(BlockReadRun $run, DOMElement $table): array {
+		$run->depth++;
+		$rows = $this->rowsOf(run: $run, table: $table);
+		$run->depth--;
+
+		return array_merge(...$rows);
+	}//end nestedTableLines()
 
 	/**
 	 * The lines of a container one level deeper than the run's depth.
@@ -254,12 +279,7 @@ class DocumentContentReader {
 				continue;
 			}
 
-			if ($child->localName === 'blip' || $child->localName === 'imagedata') {
-				$run->inline['images'][] = $this->image(run: $run, element: $child);
-				continue;
-			}
-
-			if ($this->collectText(element: $child, inline: $run->inline) === true) {
+			if ($this->collectLeaf(run: $run, element: $child) === true) {
 				continue;
 			}
 
@@ -270,6 +290,23 @@ class DocumentContentReader {
 	}//end collect()
 
 	/**
+	 * Take an element that is a picture, text, a space, a hyphen, or a text box.
+	 *
+	 * @param InlineReadRun $run     The read: relationships, content so far and the picture being read.
+	 * @param DOMElement    $element The element.
+	 *
+	 * @return bool True when the element was taken and must not be descended into.
+	 */
+	private function collectLeaf(InlineReadRun $run, DOMElement $element): bool {
+		if ($element->localName === 'blip' || $element->localName === 'imagedata') {
+			$run->inline['images'][] = $this->image(run: $run, element: $element);
+			return true;
+		}
+
+		return $this->collectText(element: $element, inline: $run->inline);
+	}//end collectLeaf()
+
+	/**
 	 * Take an element that is text, a space, a hyphen, or a text box.
 	 *
 	 * @param DOMElement $element The element.
@@ -278,29 +315,43 @@ class DocumentContentReader {
 	 * @return bool True when the element was taken and must not be descended into.
 	 */
 	private function collectText(DOMElement $element, array &$inline): bool {
-		$name = $element->localName;
-		if ($name === 't') {
-			$inline['text'] .= $element->textContent;
-			return true;
-		}
-
-		if (in_array($name, self::SPACES, true) === true) {
-			$inline['text'] .= ' ';
-			return true;
-		}
-
-		if ($name === 'noBreakHyphen') {
-			$inline['text'] .= '-';
-			return true;
-		}
-
-		if ($name === 'txbxContent') {
+		if ($element->localName === 'txbxContent') {
 			$inline['textBoxes'][] = $element;
 			return true;
 		}
 
-		return false;
+		$text = $this->literalText(element: $element);
+		if ($text === null) {
+			return false;
+		}
+
+		$inline['text'] .= $text;
+		return true;
 	}//end collectText()
+
+	/**
+	 * The text an element stands for: its own text, a space, or a hyphen; null for any other element.
+	 *
+	 * @param DOMElement $element The element.
+	 *
+	 * @return string|null
+	 */
+	private function literalText(DOMElement $element): ?string {
+		$name = $element->localName;
+		if ($name === 't') {
+			return $element->textContent;
+		}
+
+		if (in_array($name, self::SPACES, true) === true) {
+			return ' ';
+		}
+
+		if ($name === 'noBreakHyphen') {
+			return '-';
+		}
+
+		return null;
+	}//end literalText()
 
 	/**
 	 * The name and alt text in force below an element: a drawing's `wp:docPr`, then a picture's `cNvPr`, or a VML shape's `alt`.

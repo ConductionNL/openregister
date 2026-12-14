@@ -752,7 +752,7 @@ class PruneRetiredSchemasCommand extends Command {
 	private function registersReferencing(int $schemaId): array {
 		$matches = [];
 
-		foreach ($this->catalog->registers()->findAll(_rbac: false, _multitenancy: false) as $register) {
+		foreach ($this->catalog->registers()->findAll(_multitenancy: false) as $register) {
 			foreach ($register->getSchemas() as $ref) {
 				if ((int)$ref === $schemaId) {
 					$matches[] = $register;

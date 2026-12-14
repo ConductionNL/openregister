@@ -46,4 +46,22 @@ class DocumentReferenceMapTailTest extends TestCase {
 
 		$this->assertSame(['title' => 'Nota', 'bijlage' => 70], $rewritten);
 	}//end testAnAbsentPropertyIsNotAdded()
+
+	/**
+	 * Only positive ints and digit strings of one are ids; zero, negatives, signs and other shapes are not.
+	 *
+	 * @return void
+	 */
+	public function testOnlyPositiveIdsAreRead(): void {
+		$found = (new DocumentReferenceMap())->objectFileIds(
+			object: [
+				'mixed' => ['0', '007', 0, -3, '-3', '+4', 'abc', 1.5, true, ['id' => '21'], ['id' => 0], ['name' => 'x'], ''],
+				'zero' => '0',
+				'map' => ['a' => 5],
+			],
+			properties: ['mixed', 'zero', 'map']
+		);
+
+		$this->assertSame(['mixed' => [7, 21]], $found);
+	}//end testOnlyPositiveIdsAreRead()
 }//end class

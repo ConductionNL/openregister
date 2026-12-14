@@ -222,11 +222,7 @@ export default {
 			this.loading = true
 			this.error = false
 			try {
-				const base = '/apps/openregister/api/v1/flows/' + encodeURIComponent(this.id)
-				const [flow, progress] = await Promise.all([
-					axios.get(generateUrl(base)),
-					axios.get(generateUrl(base + '/progress')),
-				])
+				const [flow, progress] = await this.fetchFlowAndProgress()
 				this.flowName = (flow.data && flow.data.name) || this.id
 				this.report = { ...this.report, ...(progress.data || {}) }
 			} catch {
@@ -234,6 +230,19 @@ export default {
 			} finally {
 				this.loading = false
 			}
+		},
+
+		/**
+		 * Ask for the flow and its progress report at the same time.
+		 *
+		 * @return {Promise<Array>} The flow response and the progress response.
+		 */
+		fetchFlowAndProgress() {
+			const base = '/apps/openregister/api/v1/flows/' + encodeURIComponent(this.id)
+			return Promise.all([
+				axios.get(generateUrl(base)),
+				axios.get(generateUrl(base + '/progress')),
+			])
 		},
 
 		/**

@@ -69,6 +69,7 @@ use OCA\OpenRegister\Service\Retention\ExpiryDeclaration;
 use OCA\OpenRegister\Formats\UuidFormat;
 use OCA\OpenRegister\Service\DeclaredRow;
 use OCA\OpenRegister\Service\Object\SaveObject\CascadeRun;
+use OCA\OpenRegister\Service\Object\SaveObject\ObjectSaveGuards;
 use OCA\OpenRegister\Service\Object\SaveObject\SaveObjectValueHandlers;
 use OCA\OpenRegister\Service\Object\SaveObject\SaveObjectTenancy;
 use OCA\OpenRegister\Service\Object\SaveObject\SaveObjectRuntime;
@@ -1748,9 +1749,7 @@ class SaveObject implements SaveObjectInterface {
 			options: new ObjectSaveOptions(
 				target: new ObjectFindTarget(register: $register, schema: $schemaId),
 				policy: new SavePolicy(silent: true)
-			),
-			_rbac: true,
-			_multitenancy: true
+			)
 		);
 	}//end saveNestedObject()
 
@@ -2104,9 +2103,8 @@ class SaveObject implements SaveObjectInterface {
 	 *                                         duplicate override) and the actor (acting user, owner, unowned).
 	 *                                         Its `extend` list and the policy's `validation` choice are not
 	 *                                         read here: this handler neither renders nor skips validation.
-	 * @param bool              $_rbac         Whether to apply RBAC checks (default: true).
-	 * @param bool              $_multitenancy Whether to apply multitenancy filtering (default: true).
-	 * @param bool              $persist       Whether to persist the object to database (default: true).
+	 * @param ObjectSaveGuards  $guards        Whether RBAC and multitenancy apply and whether the object is
+	 *                                         persisted (default: all three, a normal write).
 	 *
 	 * @return ObjectEntity The saved object entity.
 	 *
@@ -2116,17 +2114,9 @@ class SaveObject implements SaveObjectInterface {
 	 * @throws DuplicateBlockedException When the schema declares `onCreate: "block"`, the candidate
 	 *         strongly matches a stored object, and the caller may not override.
 	 *
-	 * @SuppressWarnings(PHPMD.BooleanArgumentFlag) The named guard flags and the persist switch default to a normal write.
-	 *
 	 * @spec openspec/archive/retrofit-object-lifecycle-2026-04-28/tasks.md
 	 */
-	public function saveObject(
-		array $data,
-		ObjectSaveOptions $options,
-		bool $_rbac = true,
-		bool $_multitenancy = true,
-		bool $persist = true,
-	): ObjectEntity {
+	public function saveObject(array $data, ObjectSaveOptions $options, ObjectSaveGuards $guards = new ObjectSaveGuards()): ObjectEntity {
 		$schema = $options->target->schema;
 		if ($schema === null) {
 			throw new InvalidArgumentException('An object save names the schema it validates against');
@@ -2141,9 +2131,9 @@ class SaveObject implements SaveObjectInterface {
 		$call->data = $data;
 		$call->selfData = $selfData;
 		$call->uuid = $uuid;
-		$call->flags->rbac = $_rbac;
-		$call->flags->multitenancy = $_multitenancy;
-		$call->flags->persist = $persist;
+		$call->flags->rbac = $guards->rbac;
+		$call->flags->multitenancy = $guards->multitenancy;
+		$call->flags->persist = $guards->persist;
 		$call->flags->silent = $options->policy->silent;
 		$call->flags->currentUser = $options->actor->currentUser;
 		$call->flags->failIfExists = $options->policy->failIfExists;
@@ -5043,7 +5033,11 @@ class SaveObject implements SaveObjectInterface {
 	private function saveStreamedObject(StreamRun $run, array $data, ObjectFindTarget $target): ObjectEntity {
 		$this->previewing = $run->dryRun;
 		try {
-			return $this->saveObject(data: $data, options: new ObjectSaveOptions(target: $target), persist: $run->dryRun === false);
+			return $this->saveObject(
+				data: $data,
+				options: new ObjectSaveOptions(target: $target),
+				guards: new ObjectSaveGuards(persist: $run->dryRun === false)
+			);
 		} finally {
 			$this->previewing = false;
 		}

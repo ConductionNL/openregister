@@ -89,6 +89,22 @@ class PublishedDownloadGuard {
 			return self::reprDigest(sha256: $result['recorded']);
 		}
 
+		$this->logMismatch(record: $record, result: $result);
+		$this->flag(record: $record, current: $result['current']);
+		$this->auditMismatch(object: $object, mismatch: ['record' => $record, 'current' => $result['current']]);
+
+		throw new PublishedFileChangedException(fileId: (int)$record->getFileId());
+	}//end reprDigestFor()
+
+	/**
+	 * Log that a published file no longer matches its recorded digest.
+	 *
+	 * @param FileDigest           $record The open digest record.
+	 * @param array<string, mixed> $result The verify result: the recorded and the current digest.
+	 *
+	 * @return void
+	 */
+	private function logMismatch(FileDigest $record, array $result): void {
 		$this->logger->error(
 			message: '[PublishedDownloadGuard] A published file no longer matches its digest; the download was refused',
 			context: [
@@ -98,22 +114,30 @@ class PublishedDownloadGuard {
 				'current' => $result['current'],
 			]
 		);
+	}//end logMismatch()
 
-		$this->flag(record: $record, current: $result['current']);
-
-		if ($object !== null) {
-			try {
-				$this->service->recordMismatch(object: $object, record: $record, current: $result['current']);
-			} catch (Throwable $e) {
-				$this->logger->error(
-					message: '[PublishedDownloadGuard] The mismatch could not be written to the audit trail: ' . $e->getMessage(),
-					context: ['fileId' => $record->getFileId()]
-				);
-			}
+	/**
+	 * Write the mismatch to the object's audit trail when the object is known; a failed write is logged, not thrown.
+	 *
+	 * @param ObjectEntity|null                                $object   The object the file belongs to, if known.
+	 * @param array{record: FileDigest, current: string} $mismatch The digest record and the current digest.
+	 *
+	 * @return void
+	 */
+	private function auditMismatch(?ObjectEntity $object, array $mismatch): void {
+		if ($object === null) {
+			return;
 		}
 
-		throw new PublishedFileChangedException(fileId: (int)$record->getFileId());
-	}//end reprDigestFor()
+		try {
+			$this->service->recordMismatch(object: $object, record: $mismatch['record'], current: $mismatch['current']);
+		} catch (Throwable $e) {
+			$this->logger->error(
+				message: '[PublishedDownloadGuard] The mismatch could not be written to the audit trail: ' . $e->getMessage(),
+				context: ['fileId' => $mismatch['record']->getFileId()]
+			);
+		}
+	}//end auditMismatch()
 
 	/**
 	 * Mark the record for the operations console; a failure is logged, never in the way of the refusal.

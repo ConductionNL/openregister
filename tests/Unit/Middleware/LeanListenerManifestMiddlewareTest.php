@@ -126,7 +126,9 @@ class LeanListenerManifestMiddlewareTest extends TestCase {
 		$appManager = $this->createMock(IAppManager::class);
 		$appManager->expects($this->once())->method('getAppInstalledVersions')->with(true)->willReturn($versions);
 		$appManager->method('getEnabledApps')->willReturn(['openregister', 'dossiq']);
-		$appManager->method('getAppNamespace')->willReturnMap([['openregister', 'OCA\\OpenRegister'], ['dossiq', 'OCA\\Dossiq']]);
+		if (method_exists(IAppManager::class, 'getAppNamespace') === true) {
+			$appManager->method('getAppNamespace')->willReturnMap([['openregister', 'OCA\\OpenRegister'], ['dossiq', 'OCA\\Dossiq']]);
+		}
 
 		$written = [];
 		$cache   = $this->createMock(ICache::class);
@@ -181,7 +183,9 @@ class LeanListenerManifestMiddlewareTest extends TestCase {
 		$appManager = $this->createMock(IAppManager::class);
 		$appManager->method('getAppInstalledVersions')->willReturn($versions);
 		$appManager->expects($this->never())->method('getEnabledApps');
-		$appManager->expects($this->never())->method('getAppNamespace');
+		if (method_exists(IAppManager::class, 'getAppNamespace') === true) {
+			$appManager->expects($this->never())->method('getAppNamespace');
+		}
 
 		$planKey = LeanMinimalPlan::key(appVersions: $versions);
 		$held    = [

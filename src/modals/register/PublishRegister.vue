@@ -14,6 +14,21 @@ import { translate as t } from '@nextcloud/l10n'
 import PublishToGithub from '../github/PublishToGithub.vue'
 import { registerStore } from '../../store/store.js'
 
+/**
+ * The texts of the publish form's file path field.
+ *
+ * @return {object} Placeholder and hint
+ */
+function filePathCopy() {
+	return {
+		filePathPlaceholder: t('openregister', 'e.g., lib/settings/register.json'),
+		filePathHint: t(
+			'openregister',
+			'Path where the register OAS file will be saved in the repository',
+		),
+	}
+}
+
 export default {
 	name: 'PublishRegister',
 	components: {
@@ -44,17 +59,7 @@ export default {
 			return {
 				title: t('openregister', 'Publish register OAS to GitHub'),
 				entityHeading: t('openregister', 'Register'),
-
-				filePathPlaceholder: t(
-					'openregister',
-					'e.g., lib/settings/register.json',
-				),
-
-				filePathHint: t(
-					'openregister',
-					'Path where the register OAS file will be saved in the repository',
-				),
-
+				...filePathCopy(),
 				commitPlaceholder: t('openregister', 'Update register OAS: ...'),
 				commitPrefix: 'Update register OAS: ',
 				publishedMessage: 'Register OAS published successfully!',

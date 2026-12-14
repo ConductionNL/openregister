@@ -319,6 +319,20 @@ class EntityRelationMapper extends QBMapper implements EntityRelationMapperInter
 	 *                                          skip_anonymization (bool), anonymized (bool), anonymized_value (string|null)}`.
 	 */
 	public function findAnonymisedEntitiesWithBasesForFile(int $fileId): array {
+		return array_map(
+			fn (array $row): array => $this->normaliseAnonymisedRow(row: $row),
+			$this->fetchAllRows(qb: $this->anonymisedEntitiesQuery(fileId: $fileId))
+		);
+	}//end findAnonymisedEntitiesWithBasesForFile()
+
+	/**
+	 * The query for a file's anonymised relation rows with their entities, in position order.
+	 *
+	 * @param int $fileId Nextcloud file ID.
+	 *
+	 * @return IQueryBuilder
+	 */
+	private function anonymisedEntitiesQuery(int $fileId): IQueryBuilder {
 		$qb = $this->db->getQueryBuilder();
 		$qb->select(...self::ANONYMISED_ENTITY_COLUMNS)
 			->from($this->getTableName(), 'r')
@@ -331,11 +345,8 @@ class EntityRelationMapper extends QBMapper implements EntityRelationMapperInter
 			)
 			->orderBy('r.position_start', 'ASC');
 
-		return array_map(
-			fn (array $row): array => $this->normaliseAnonymisedRow(row: $row),
-			$this->fetchAllRows(qb: $qb)
-		);
-	}//end findAnonymisedEntitiesWithBasesForFile()
+		return $qb;
+	}//end anonymisedEntitiesQuery()
 
 	/**
 	 * Run a select and return all its rows, closing the cursor.
@@ -483,15 +494,23 @@ class EntityRelationMapper extends QBMapper implements EntityRelationMapperInter
 			$rows = array_merge($rows, $this->relationPositionRows(fileIds: $chunk));
 		}
 
-		return array_map(
-			static fn (array $row): array => [
-				'entity_id' => (int)($row['entity_id'] ?? 0),
-				'file_id' => (int)($row['file_id'] ?? 0),
-				'position_start' => (int)($row['position_start'] ?? 0),
-			],
-			$rows
-		);
+		return array_map(self::positionRecord(...), $rows);
 	}//end findEntityIdsByValueForFiles()
+
+	/**
+	 * One relation position row as integers.
+	 *
+	 * @param array<string, mixed> $row The row.
+	 *
+	 * @return array{entity_id: int, file_id: int, position_start: int}
+	 */
+	private static function positionRecord(array $row): array {
+		return [
+			'entity_id' => (int)($row['entity_id'] ?? 0),
+			'file_id' => (int)($row['file_id'] ?? 0),
+			'position_start' => (int)($row['position_start'] ?? 0),
+		];
+	}//end positionRecord()
 
 	/**
 	 * The `(entity_id, file_id, position_start)` rows of the relations on at most
@@ -544,12 +563,23 @@ class EntityRelationMapper extends QBMapper implements EntityRelationMapperInter
 			)
 			->setMaxResults(1);
 
+		return self::findsAnyRow(qb: $qb);
+	}//end existsForFileAtPosition()
+
+	/**
+	 * Whether a query finds at least one row.
+	 *
+	 * @param IQueryBuilder $qb The query.
+	 *
+	 * @return bool
+	 */
+	private static function findsAnyRow(IQueryBuilder $qb): bool {
 		$result = $qb->executeQuery();
 		$row = $result->fetch();
 		$result->closeCursor();
 
 		return ($row !== false);
-	}//end existsForFileAtPosition()
+	}//end findsAnyRow()
 
 	/**
 	 * The equality conditions on a mention's entity, chunk and span, in that order.
@@ -733,20 +763,33 @@ class EntityRelationMapper extends QBMapper implements EntityRelationMapperInter
 	): int {
 		$total = 0;
 		foreach ($placeholders as $entityId => $placeholder) {
-			$qb = $this->db->getQueryBuilder();
-			$qb->update($this->getTableName())
-				->set('anonymized', $qb->createNamedParameter(true, IQueryBuilder::PARAM_BOOL))
-				->set('anonymized_value', $qb->createNamedParameter((string)$placeholder))
-				->where($qb->expr()->eq('file_id', $qb->createNamedParameter($fileId, IQueryBuilder::PARAM_INT)))
-				->andWhere($qb->expr()->eq('entity_id', $qb->createNamedParameter((int)$entityId, IQueryBuilder::PARAM_INT)))
-				->andWhere(
-					$qb->expr()->eq('skip_anonymization', $qb->createNamedParameter(false, IQueryBuilder::PARAM_BOOL))
-				);
+			$qb = $this->anonymizeUpdate(fileId: $fileId, entityId: (int)$entityId);
+			$qb->set('anonymized_value', $qb->createNamedParameter((string)$placeholder));
 			$total += $qb->executeStatement();
 		}
 
 		return $total;
 	}//end markAsAnonymizedWithPlaceholders()
+
+	/**
+	 * The update that marks one entity's relation rows in a file anonymized, sparing rows marked skip.
+	 *
+	 * @param int $fileId   Nextcloud file ID.
+	 * @param int $entityId The entity whose rows are marked.
+	 *
+	 * @return IQueryBuilder The update, without the placeholder it stores.
+	 */
+	private function anonymizeUpdate(int $fileId, int $entityId): IQueryBuilder {
+		$qb = $this->db->getQueryBuilder();
+		$qb->update($this->getTableName())
+			->set('anonymized', $qb->createNamedParameter(true, IQueryBuilder::PARAM_BOOL))
+			->where($qb->expr()->eq('file_id', $qb->createNamedParameter($fileId, IQueryBuilder::PARAM_INT)))
+			->andWhere($qb->expr()->eq('entity_id', $qb->createNamedParameter($entityId, IQueryBuilder::PARAM_INT)))
+			->andWhere(
+				$qb->expr()->eq('skip_anonymization', $qb->createNamedParameter(false, IQueryBuilder::PARAM_BOOL))
+			);
+		return $qb;
+	}//end anonymizeUpdate()
 
 	/**
 	 * Find entity relations for the anonymise pass — skip-aware.
@@ -1028,6 +1071,20 @@ class EntityRelationMapper extends QBMapper implements EntityRelationMapperInter
 	 * @throws CustomValidationException When either shape is wrong.
 	 */
 	private static function assertSkipAndCapacityShape(array $fields): void {
+		self::assertSkipShape(fields: $fields);
+		self::assertCapacityShape(fields: $fields);
+	}//end assertSkipAndCapacityShape()
+
+	/**
+	 * Reject a `skipAnonymization` that is not a boolean.
+	 *
+	 * @param array $fields The supplied fields.
+	 *
+	 * @return void
+	 *
+	 * @throws CustomValidationException When the shape is wrong.
+	 */
+	private static function assertSkipShape(array $fields): void {
 		if (array_key_exists('skipAnonymization', $fields) === true
 			&& is_bool($fields['skipAnonymization']) === false
 		) {
@@ -1036,7 +1093,18 @@ class EntityRelationMapper extends QBMapper implements EntityRelationMapperInter
 				errors: ['field' => 'skipAnonymization', 'reason' => 'must_be_boolean']
 			);
 		}
+	}//end assertSkipShape()
 
+	/**
+	 * Reject a `capacity` outside the known capacities.
+	 *
+	 * @param array $fields The supplied fields.
+	 *
+	 * @return void
+	 *
+	 * @throws CustomValidationException When the capacity is unknown.
+	 */
+	private static function assertCapacityShape(array $fields): void {
 		if (array_key_exists('capacity', $fields) === true
 			&& in_array($fields['capacity'], CapacityPolicy::CAPACITIES, true) === false
 		) {
@@ -1045,7 +1113,7 @@ class EntityRelationMapper extends QBMapper implements EntityRelationMapperInter
 				errors: ['field' => 'capacity', 'reason' => 'unknown_capacity']
 			);
 		}
-	}//end assertSkipAndCapacityShape()
+	}//end assertCapacityShape()
 
 	/**
 	 * Reject a `decision` outside the three decisions, or one that contradicts `skipAnonymization`.
@@ -1070,6 +1138,19 @@ class EntityRelationMapper extends QBMapper implements EntityRelationMapperInter
 			);
 		}
 
+		self::assertDecisionMatchesSkip(fields: $fields);
+	}//end assertDecisionShape()
+
+	/**
+	 * Reject a known `decision` that contradicts a supplied `skipAnonymization`.
+	 *
+	 * @param array $fields The supplied fields, with a known decision.
+	 *
+	 * @return void
+	 *
+	 * @throws CustomValidationException When the decision contradicts the skip flag.
+	 */
+	private static function assertDecisionMatchesSkip(array $fields): void {
 		$skip = self::skipOf(decision: $fields['decision']);
 		if ($skip !== null && array_key_exists('skipAnonymization', $fields) === true && $fields['skipAnonymization'] !== $skip) {
 			throw new CustomValidationException(
@@ -1077,7 +1158,7 @@ class EntityRelationMapper extends QBMapper implements EntityRelationMapperInter
 				errors: ['field' => 'decision', 'reason' => 'contradicts_skip_anonymization']
 			);
 		}
-	}//end assertDecisionShape()
+	}//end assertDecisionMatchesSkip()
 
 	/**
 	 * The skip flag a decision stands for, null for `undecided`.
@@ -1147,7 +1228,20 @@ class EntityRelationMapper extends QBMapper implements EntityRelationMapperInter
 			);
 		}
 
-		foreach ($bases ?? [] as $element) {
+		self::assertBaseElementsAreStrings(bases: $bases ?? []);
+	}//end assertBasesShape()
+
+	/**
+	 * Reject bases with an element that is not a string.
+	 *
+	 * @param array $bases The supplied bases.
+	 *
+	 * @return void
+	 *
+	 * @throws CustomValidationException When an element is not a string.
+	 */
+	private static function assertBaseElementsAreStrings(array $bases): void {
+		foreach ($bases as $element) {
 			if (is_string($element) === false) {
 				throw new CustomValidationException(
 					message: 'Invalid bases shape: array elements must be strings',
@@ -1155,7 +1249,7 @@ class EntityRelationMapper extends QBMapper implements EntityRelationMapperInter
 				);
 			}
 		}
-	}//end assertBasesShape()
+	}//end assertBaseElementsAreStrings()
 
 	/**
 	 * Record a reviewer's confirmation of a person's capacity (REQ-DKP-002): the
@@ -1240,30 +1334,55 @@ class EntityRelationMapper extends QBMapper implements EntityRelationMapperInter
 	 * @return array<string, array{previous: mixed, new: mixed}> The changed fields.
 	 */
 	private static function applyBasesAndSkipChanges(EntityRelation $relation, array $fields): array {
-		$changedFields = [];
-
-		// Compare as multiset — same UUIDs in different order is a
-		// semantic no-op for redaction policy. Storage preserves
-		// operator-supplied order; only the diff check normalises.
-		if (array_key_exists('bases', $fields) === true
-			&& self::basesAreEqual(a: $relation->getBases(), b: $fields['bases']) === false
-		) {
-			$changedFields['bases'] = ['previous' => $relation->getBases(), 'new' => $fields['bases']];
-			$relation->setBases($fields['bases']);
-		}
-
-		if (array_key_exists('skipAnonymization', $fields) === true
-			&& $relation->getSkipAnonymization() !== $fields['skipAnonymization']
-		) {
-			$changedFields['skipAnonymization'] = [
-				'previous' => $relation->getSkipAnonymization(),
-				'new' => $fields['skipAnonymization'],
-			];
-			$relation->setSkipAnonymization($fields['skipAnonymization']);
-		}
-
-		return $changedFields;
+		return array_merge(
+			self::applyBasesChange(relation: $relation, fields: $fields),
+			self::applySkipChange(relation: $relation, fields: $fields)
+		);
 	}//end applyBasesAndSkipChanges()
+
+	/**
+	 * Apply supplied `bases` that differ from the stored ones, and list the change.
+	 *
+	 * Compare as multiset — same UUIDs in different order is a semantic no-op for
+	 * redaction policy. Storage preserves operator-supplied order; only the diff
+	 * check normalises.
+	 *
+	 * @param EntityRelation $relation The relation row, updated in place.
+	 * @param array          $fields   Validated decision-metadata fields.
+	 *
+	 * @return array<string, array{previous: mixed, new: mixed}> The change, or nothing.
+	 */
+	private static function applyBasesChange(EntityRelation $relation, array $fields): array {
+		if (array_key_exists('bases', $fields) === false
+			|| self::basesAreEqual(a: $relation->getBases(), b: $fields['bases']) === true
+		) {
+			return [];
+		}
+
+		$change = ['bases' => ['previous' => $relation->getBases(), 'new' => $fields['bases']]];
+		$relation->setBases($fields['bases']);
+		return $change;
+	}//end applyBasesChange()
+
+	/**
+	 * Apply a supplied `skipAnonymization` that differs from the stored one, and list the change.
+	 *
+	 * @param EntityRelation $relation The relation row, updated in place.
+	 * @param array          $fields   Validated decision-metadata fields.
+	 *
+	 * @return array<string, array{previous: mixed, new: mixed}> The change, or nothing.
+	 */
+	private static function applySkipChange(EntityRelation $relation, array $fields): array {
+		if (array_key_exists('skipAnonymization', $fields) === false
+			|| $relation->getSkipAnonymization() === $fields['skipAnonymization']
+		) {
+			return [];
+		}
+
+		$change = ['skipAnonymization' => ['previous' => $relation->getSkipAnonymization(), 'new' => $fields['skipAnonymization']]];
+		$relation->setSkipAnonymization($fields['skipAnonymization']);
+		return $change;
+	}//end applySkipChange()
 
 	/**
 	 * Multiset-equality on two `bases` values.
@@ -1321,16 +1440,26 @@ class EntityRelationMapper extends QBMapper implements EntityRelationMapperInter
 		// persist it on entity-relation decision audit entries.
 		$auditTrail->setUserName(null);
 		$auditTrail->setCreated(new DateTime());
-		$auditTrail->setChanged(
-			[
-				'subjectType' => 'openregister_entity_relations',
-				'subjectId' => (int)$relation->getId(),
-				'fields' => $change->changedFields,
-			]
-		);
+		$auditTrail->setChanged(self::decisionAuditChanged(relation: $relation, change: $change));
 
 		$this->auditTrailMapper->insert($auditTrail);
 	}//end emitDecisionMetadataAuditEntry()
+
+	/**
+	 * The `changed` payload of a decision audit entry: the subject (table and row id) and the per-field diff.
+	 *
+	 * @param EntityRelation         $relation The relation as stored now.
+	 * @param DecisionMetadataChange $change   The changed fields.
+	 *
+	 * @return array{subjectType: string, subjectId: int, fields: array}
+	 */
+	private static function decisionAuditChanged(EntityRelation $relation, DecisionMetadataChange $change): array {
+		return [
+			'subjectType' => 'openregister_entity_relations',
+			'subjectId' => (int)$relation->getId(),
+			'fields' => $change->changedFields,
+		];
+	}//end decisionAuditChanged()
 
 	/**
 	 * Link a relation to its current decision object.

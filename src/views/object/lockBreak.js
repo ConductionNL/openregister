@@ -14,13 +14,29 @@
  * @return {boolean} True when the release must go through the break route
  */
 export function breaksLock(lock, user) {
-	if (!lock || !user || user.isAdmin !== true) {
+	if (!lock || !isAdministrator(user)) {
 		return false
 	}
+	return lock.kind === 'run' || heldByAnother(lock, user)
+}
 
-	if (lock.kind === 'run') {
-		return true
-	}
+/**
+ * Whether the signed-in user is an administrator.
+ *
+ * @param {object|null} user The signed-in user, or null
+ * @return {boolean} True for an administrator
+ */
+function isAdministrator(user) {
+	return Boolean(user) && user.isAdmin === true
+}
 
+/**
+ * Whether a user lock names a holder other than the signed-in user.
+ *
+ * @param {object} lock The record's lock
+ * @param {object} user The signed-in user
+ * @return {boolean} True when someone else holds it
+ */
+function heldByAnother(lock, user) {
 	return typeof lock.user === 'string' && lock.user !== '' && lock.user !== user.uid
 }

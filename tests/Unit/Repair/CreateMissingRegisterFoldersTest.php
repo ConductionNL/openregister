@@ -51,7 +51,7 @@ class CreateMissingRegisterFoldersTest extends TestCase {
 		$mapper = $this->createMock(RegisterMapper::class);
 		$mapper->expects($this->once())
 			->method('findAll')
-			->with(null, null, [], [], [], false, false)
+			->with([], false)
 			->willReturn($registers);
 
 		$provisioner = $this->createMock(RegisterFolderProvisioner::class);

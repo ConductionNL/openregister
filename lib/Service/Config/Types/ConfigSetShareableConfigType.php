@@ -148,7 +148,8 @@ class ConfigSetShareableConfigType implements IShareableConfigType, ConfigSetSha
 	 *
 	 * @return array The import result.
 	 *
-	 * @throws \OCA\OpenRegister\Exception\NotAuthorizedException When the bundle would change a register or schema the caller may not manage, or seeds objects.
+	 * @throws \OCA\OpenRegister\Exception\NotAuthorizedException When the bundle would change a register or schema the caller
+	 *                                                              may not manage, or seeds objects.
 	 *
 	 * @spec openspec/changes/federated-config-sharing/specs/federated-config-sharing/spec.md
 	 * @spec openspec/changes/configset-install-tracks-a-configuration/specs/federated-config-sharing/spec.md

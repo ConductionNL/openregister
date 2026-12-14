@@ -233,27 +233,60 @@ class EntityRecognitionHandler implements TextEntityDetectorInterface {
 	];
 
 	/**
+	 * The organisation's detection threshold (REQ-ADI-007).
+	 *
+	 * @var RedactionSettingsInterface|null
+	 */
+	private readonly ?RedactionSettingsInterface $fileSettings;
+
+	/**
+	 * The jurisdiction pattern sets and their merge.
+	 *
+	 * @var JurisdictionPatternSets
+	 */
+	private readonly JurisdictionPatternSets $patternSets;
+
+	/**
+	 * The always and never-redact lists applied after every method (REQ-RPD-001).
+	 *
+	 * @var DetectionPolicyInterface|null
+	 */
+	private readonly ?DetectionPolicyInterface $policy;
+
+	/**
+	 * The register of officials a person's capacity is read from (REQ-DKP-001).
+	 *
+	 * @var OfficialsDirectory|null
+	 */
+	private readonly ?OfficialsDirectory $officials;
+
+	/**
+	 * The persons and place registers a person is matched against (REQ-DKP-003).
+	 *
+	 * @var PersonRegisterMatcher|null
+	 */
+	private readonly ?PersonRegisterMatcher $personRegisters;
+
+	/**
 	 * Constructor.
 	 *
 	 * @param EntityRecognitionStores   $stores       Chunk, entity and relation stores plus the DB connection.
 	 * @param EntityRecognitionBackends $backends     Settings, anonymisation backend and the lazy app container.
 	 * @param LoggerInterface           $logger       Logger.
-	 * @param RedactionSettingsInterface|null $fileSettings The organisation's detection threshold (REQ-ADI-007).
-	 * @param JurisdictionPatternSets   $patternSets The jurisdiction pattern sets and their merge.
-	 * @param OfficialsDirectory|null   $officials   The register of officials a person's capacity is read from (REQ-DKP-001).
-	 * @param PersonRegisterMatcher|null $personRegisters The persons and place registers a person is matched against (REQ-DKP-003).
-	 * @param DetectionPolicyInterface|null $policy      The always and never-redact lists applied after every method (REQ-RPD-001).
+	 * @param EntityRecognitionRules    $rules        The organisation's settings, the jurisdiction patterns,
+	 *                                                the redaction policy and the person registers.
 	 */
 	public function __construct(
 		private readonly EntityRecognitionStores $stores,
 		private readonly EntityRecognitionBackends $backends,
 		private readonly LoggerInterface $logger,
-		private readonly ?RedactionSettingsInterface $fileSettings=null,
-		private readonly JurisdictionPatternSets $patternSets=new JurisdictionPatternSets(),
-		private readonly ?OfficialsDirectory $officials=null,
-		private readonly ?PersonRegisterMatcher $personRegisters=null,
-		private readonly ?DetectionPolicyInterface $policy=null,
+		EntityRecognitionRules $rules=new EntityRecognitionRules(),
 	) {
+		$this->fileSettings    = $rules->fileSettings;
+		$this->patternSets     = $rules->patternSets;
+		$this->policy          = $rules->policy;
+		$this->officials       = $rules->people->officials;
+		$this->personRegisters = $rules->people->personRegisters;
 	}//end __construct()
 
 	/**
@@ -1551,10 +1584,10 @@ class EntityRecognitionHandler implements TextEntityDetectorInterface {
 			return [];
 		}
 
+		$transport    = $this->openAnonymiserTransport(fileSettings: $fileSettings);
 		$responseData = $this->sendOpenAnonymiserRequest(
-			requestBody: $requestBody,
-			transport: $this->openAnonymiserTransport(fileSettings: $fileSettings),
-			source: $query->source
+			call: self::openAnonymiserCall(requestBody: $requestBody, transport: $transport, source: $query->source),
+			transport: $transport
 		);
 
 		return $this->openAnonymiserEntities(responseData: $responseData, request: $request);
@@ -1785,16 +1818,15 @@ class EntityRecognitionHandler implements TextEntityDetectorInterface {
 	 * external endpoint when the ExApp is unreachable; external posts to the
 	 * operator-entered URL. A 4xx is thrown by either transport (or#4115).
 	 *
-	 * @param array                     $requestBody The analyze request body.
-	 * @param OpenAnonymiserTransport   $transport   Endpoint, transport choice and credentials.
-	 * @param TextDisclosureSource|null $source      The document the text belongs to.
+	 * @param AnalyzeCall             $call      The external call: request body, endpoint, auth headers and source.
+	 * @param OpenAnonymiserTransport $transport Endpoint, transport choice and credentials.
 	 *
 	 * @return array|null The response data, or null when OpenAnonymiser could not be reached.
 	 *
 	 * @throws AnalyzeRequestRejectedException When OpenAnonymiser refuses the request.
 	 */
-	private function sendOpenAnonymiserRequest(array $requestBody, OpenAnonymiserTransport $transport, ?TextDisclosureSource $source=null): ?array {
-		$responseData = $this->analyzeViaExApp(requestBody: $requestBody, transport: $transport);
+	private function sendOpenAnonymiserRequest(AnalyzeCall $call, OpenAnonymiserTransport $transport): ?array {
+		$responseData = $this->analyzeViaExApp(requestBody: $call->requestBody, transport: $transport);
 		if ($responseData !== null) {
 			return $responseData;
 		}
@@ -1804,7 +1836,7 @@ class EntityRecognitionHandler implements TextEntityDetectorInterface {
 			return null;
 		}
 
-		return $this->postAnalyzeRequest(call: self::openAnonymiserCall(requestBody: $requestBody, transport: $transport, source: $source));
+		return $this->postAnalyzeRequest(call: $call);
 	}//end sendOpenAnonymiserRequest()
 
 	/**

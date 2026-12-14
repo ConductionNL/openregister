@@ -201,7 +201,10 @@ class McpClientNode implements ICallFlowNode, IFlowNodeConfigKeys, IFlowNodeConf
 			$this->field(field: new NodeFormField(key: 'resultKey', label: $this->l10n->t('Result field'), type: 'text',
 				help: $this->l10n->t('The field on the item that receives the answer. Defaults to mcp.')
 			)),
-			$this->field(field: new NodeFormField(key: 'continueOnToolError', label: $this->l10n->t('Keep going when the tool reports an error'), type: 'boolean',
+			$this->field(field: new NodeFormField(
+				key: 'continueOnToolError',
+				label: $this->l10n->t('Keep going when the tool reports an error'),
+				type: 'boolean',
 				help: $this->l10n->t('When on, an error the tool reports is added to the item instead of failing it.')
 			)),
 		];

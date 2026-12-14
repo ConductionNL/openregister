@@ -145,4 +145,25 @@ class ShippedConfigurationGuardFallbackEdgesTest extends TestCase {
 			accepted: new PartReset(path: 'authorization', from: ['read' => ['beheer']], to: ['read' => ['public']])
 		);
 	}
+
+	public function testAGuardThatCannotRunAnswersInFullAndLogsWhy(): void {
+		$this->store->method('read')->willThrowException(new RuntimeException('baseline store down'));
+		$this->logger->expects($this->once())->method('error')->with(
+			'[ShippedConfigurationGuard] zaak: guard skipped, importing unguarded but keeping the instance authorization: baseline store down'
+		);
+		$incoming = ['title' => 'Zaak', 'properties' => ['naam' => ['type' => 'string']]];
+
+		$result = $this->guard()->guardUpgrade(
+			upgrade: new SchemaUpgrade(
+				slug: 'zaak',
+				live: ['title' => 'Zaak'],
+				incoming: new ShippedDefinition(definition: $incoming, app: 'dossiq', appVersion: '1.3.0')
+			)
+		);
+
+		$this->assertSame(
+			['definition' => $incoming, 'baseline' => null, 'guarded' => false, 'applied' => [], 'preserved' => [], 'conflicts' => []],
+			$result
+		);
+	}
 }

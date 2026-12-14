@@ -26,6 +26,7 @@ use OCA\OpenRegister\Middleware\Support\LeanGate;
 use OCA\OpenRegister\Middleware\Support\LeanListenerManifest;
 use OCA\OpenRegister\Middleware\Support\LeanMinimalPlan;
 use OCP\App\IAppManager;
+use OCP\AppFramework\App;
 use OCP\AppFramework\Controller;
 use OCP\AppFramework\Middleware;
 use OCP\EventDispatcher\IEventDispatcher;
@@ -134,9 +135,25 @@ class LeanListenerManifestMiddleware extends Middleware {
 		$appManager = $this->container->get(IAppManager::class);
 		$apps       = [];
 		foreach ($appManager->getEnabledApps() as $appId) {
-			$apps[substr($appManager->getAppNamespace($appId), strlen('OCA\\'))] = $appId;
+			$apps[substr(self::appNamespace(appManager: $appManager, appId: $appId), strlen('OCA\\'))] = $appId;
 		}
 
 		return $apps;
 	}//end namespaceApps()
+
+	/**
+	 * An app's namespace: IAppManager::getAppNamespace() from NC 34, App::buildAppNamespace() (which it wraps) before.
+	 *
+	 * @param IAppManager $appManager The app manager.
+	 * @param string      $appId      The app id.
+	 *
+	 * @return string The namespace, e.g. OCA\OpenRegister.
+	 */
+	private static function appNamespace(IAppManager $appManager, string $appId): string {
+		if (method_exists($appManager, 'getAppNamespace') === true) {
+			return $appManager->getAppNamespace($appId);
+		}
+
+		return App::buildAppNamespace($appId);
+	}//end appNamespace()
 }//end class

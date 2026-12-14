@@ -20,8 +20,6 @@ declare(strict_types=1);
 
 namespace OCA\OpenRegister\Kernel\Contracts\Core;
 
-use OCA\OpenRegister\Service\Rbac\ReachedView;
-use OCA\OpenRegister\Service\Rbac\ViewerReach;
 
 /**
  * What a caller outside Core asks about the reach of a view (core.md section 3.2).
@@ -134,4 +132,16 @@ interface ViewerReachInterface {
 	 * @spec openspec/specs/row-field-level-security/spec.md
 	 */
 	public function redactConfiguration(mixed $data): mixed;
+
+	/**
+	 * Whether a recipient, a `user:<uid>` or a group id, may read the view.
+	 *
+	 * @param array<string, mixed> $view      The view.
+	 * @param string               $recipient The recipient.
+	 *
+	 * @return bool
+	 *
+	 * @spec openspec/changes/functional-areas-depend-in-one-direction/specs/backend-modularity/spec.md#requirement-a-contract-is-called-and-implemented-by-the-right-ranks
+	 */
+	public function recipientReads(array $view, string $recipient): bool;
 }//end interface

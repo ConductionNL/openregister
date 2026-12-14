@@ -23,7 +23,7 @@ declare(strict_types=1);
 namespace OCA\OpenRegister\Tests\Unit\Listener;
 
 use OCA\OpenRegister\Listener\AggregationCacheInvalidationListener;
-use OCA\OpenRegister\Kernel\Contracts\AggregationCacheInterface;
+use OCA\OpenRegister\Kernel\Contracts\Search\AggregationCacheInterface;
 use PHPUnit\Framework\TestCase;
 use Psr\Container\ContainerInterface;
 use RuntimeException;

@@ -155,7 +155,7 @@ class ReconcileMagicTablesCommand extends Command {
 	 */
 	private function registersToReconcile(mixed $registerFilter): array {
 		$registers = [];
-		foreach ($this->registerMapper->findAll(_rbac: false, _multitenancy: false) as $register) {
+		foreach ($this->registerMapper->findAll(_multitenancy: false) as $register) {
 			if ($register instanceof Register === false) {
 				continue;
 			}

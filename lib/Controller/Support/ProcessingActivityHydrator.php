@@ -51,6 +51,8 @@ final class ProcessingActivityHydrator {
 		'organisationalMeasures' => 'setOrganisationalMeasures',
 		'organisationId' => 'setOrganisationId',
 		'status' => 'setStatus',
+		'specialCategoriesBasis' => 'setSpecialCategoriesBasis',
+		'legitimateInterestAssessment' => 'setLegitimateInterestAssessment',
 	];
 
 	/**
@@ -90,6 +92,10 @@ final class ProcessingActivityHydrator {
 			}
 		}
 
+		if (array_key_exists('specialCategories', $payload) === true) {
+			$entity->setSpecialCategories($this->flagValue(value: $payload['specialCategories']));
+		}
+
 		return $entity;
 	}//end hydrate()
 
@@ -109,6 +115,19 @@ final class ProcessingActivityHydrator {
 
 		return (string)$value;
 	}//end stringValue()
+
+	/**
+	 * A flag's value: true, 1, "1", "true" and "yes" are set, anything else is not.
+	 *
+	 * @param mixed $value The payload value.
+	 *
+	 * @return bool The flag.
+	 *
+	 * @spec openspec/specs/avg-verwerkingsregister/spec.md#requirement-processing-activities-must-be-art-301-complete-lifecycle-governed-and-versioned-via-the-audit-trail-or-pa-1
+	 */
+	private function flagValue(mixed $value): bool {
+		return filter_var($value, FILTER_VALIDATE_BOOLEAN) === true;
+	}//end flagValue()
 
 	/**
 	 * An array field's value: the array, or null for anything else.

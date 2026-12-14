@@ -103,15 +103,29 @@ final class FlowWebhookResponse {
 		}
 
 		foreach ($headers as $name => $value) {
-			if (is_string($name) === false || preg_match('/^[A-Za-z0-9-]+$/D', $name) !== 1 || is_scalar($value) === false) {
-				throw new InvalidArgumentException('A webhook response "headers" must be an object of header names to text values.');
-			}
-
-			if (in_array(strtolower($name), self::RESERVED_HEADERS, true) === true) {
-				throw new InvalidArgumentException(sprintf('A webhook response may not set the "%s" header.', $name));
-			}
+			self::checkHeader(name: $name, value: $value);
 		}
 	}//end checkHeaders()
+
+	/**
+	 * Refuses one header that is not a plain name with a text value, or that is reserved.
+	 *
+	 * @param mixed $name  The header name.
+	 * @param mixed $value The header value.
+	 *
+	 * @return void
+	 *
+	 * @throws InvalidArgumentException When the header is malformed or reserved.
+	 */
+	private static function checkHeader(mixed $name, mixed $value): void {
+		if (is_string($name) === false || preg_match('/^[A-Za-z0-9-]+$/D', $name) !== 1 || is_scalar($value) === false) {
+			throw new InvalidArgumentException('A webhook response "headers" must be an object of header names to text values.');
+		}
+
+		if (in_array(strtolower($name), self::RESERVED_HEADERS, true) === true) {
+			throw new InvalidArgumentException(sprintf('A webhook response may not set the "%s" header.', $name));
+		}
+	}//end checkHeader()
 
 	/**
 	 * Refuse a flow that declares a response but would be queued.
@@ -133,21 +147,45 @@ final class FlowWebhookResponse {
 		}
 
 		foreach (($flow->getNodes() ?? []) as $node) {
-			if (is_array($node) === false || ($node['type'] ?? null) !== TriggerWebhookNode::TYPE) {
-				continue;
-			}
-
-			if (self::declared(config: (array)($node['config'] ?? [])) !== null) {
-				throw new InvalidArgumentException(
-					sprintf(
-						'The webhook trigger "%s" declares a response, but the flow runs asynchronously, so the caller would '
-							. 'never receive it. Set the flow\'s execution mode to "sync", or remove the response.',
-						(string)($node['id'] ?? '')
-					)
-				);
+			if (self::isWebhookTrigger(node: $node) === true) {
+				self::refuseDeclaredResponse(node: $node);
 			}
 		}
 	}//end refuseOnAsync()
+
+	/**
+	 * Whether a flow node is a webhook trigger.
+	 *
+	 * @param mixed $node The node.
+	 *
+	 * @return bool True for a webhook trigger.
+	 *
+	 * @phpstan-assert-if-true array<string, mixed> $node
+	 */
+	private static function isWebhookTrigger(mixed $node): bool {
+		return is_array($node) === true && ($node['type'] ?? null) === TriggerWebhookNode::TYPE;
+	}//end isWebhookTrigger()
+
+	/**
+	 * Refuses a webhook trigger of an asynchronous flow that declares a response.
+	 *
+	 * @param array<string, mixed> $node The webhook trigger node.
+	 *
+	 * @return void
+	 *
+	 * @throws InvalidArgumentException When it declares a response.
+	 */
+	private static function refuseDeclaredResponse(array $node): void {
+		if (self::declared(config: (array)($node['config'] ?? [])) !== null) {
+			throw new InvalidArgumentException(
+				sprintf(
+					'The webhook trigger "%s" declares a response, but the flow runs asynchronously, so the caller would '
+						. 'never receive it. Set the flow\'s execution mode to "sync", or remove the response.',
+					(string)($node['id'] ?? '')
+				)
+			);
+		}
+	}//end refuseDeclaredResponse()
 
 	/**
 	 * The answer to the caller for a run that ended.

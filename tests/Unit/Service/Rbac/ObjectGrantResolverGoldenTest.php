@@ -183,6 +183,9 @@ final class ObjectGrantResolverGoldenTest extends TestCase {
 			}
 		);
 
+		// Typed array on NC 33+, untyped on NC 32 where an unconfigured double answers null.
+		$manager->method('getSharesBy')->willReturn([]);
+
 		$folders = $this->folders;
 		$objects = $this->createMock(MagicCrossTableReaderInterface::class);
 		$objects->method('findFolderIdsByUuids')->willReturnCallback(
@@ -513,6 +516,7 @@ final class ObjectGrantResolverGoldenTest extends TestCase {
 	public function testUnreadableStoredFoldersFailClosed(): void {
 		$byType  = [IShare::TYPE_USER => [$this->share(name: self::UUID_A, permissions: Constants::PERMISSION_ALL)]];
 		$manager = $this->createMock(IManager::class);
+		$manager->method('getSharesBy')->willReturn([]);
 		$manager->method('getSharedWith')->willReturnCallback(
 			static fn (string $userId, int $type): array => ($byType[$type] ?? [])
 		);

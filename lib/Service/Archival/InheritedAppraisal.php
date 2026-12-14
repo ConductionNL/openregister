@@ -111,32 +111,73 @@ class InheritedAppraisal {
 		$visited  = [(string) $object->getUuid() => true];
 		$frontier = [$object];
 		for ($depth = 1; $depth <= self::MAX_DEPTH && $frontier !== []; $depth++) {
-			$next = [];
-			foreach ($frontier as $node) {
-				foreach ($this->references(object: $node) as [$property, $reference]) {
-					if (isset($visited[$reference]) === true) {
-						continue;
-					}
-
-					$visited[$reference] = true;
-					$ancestor = $this->read(reference: $reference);
-					if ($ancestor === null) {
-						return self::REASON_UNRESOLVED_ANCESTOR.':'.$property.':'.$reference;
-					}
-
-					if (self::isKeptPermanently(object: $ancestor) === true) {
-						return self::REASON_PERMANENT_ANCESTOR.':'.(string) $ancestor->getUuid();
-					}
-
-					$next[] = $ancestor;
-				}
+			$frontier = $this->climbLevel(frontier: $frontier, visited: $visited);
+			if (is_string($frontier) === true) {
+				return $frontier;
 			}
-
-			$frontier = $next;
-		}//end for
+		}
 
 		return null;
 	}//end holdBack()
+
+	/**
+	 * Read one level of unvisited ancestors above the given nodes.
+	 *
+	 * @param list<ObjectEntity>  $frontier The nodes of this level.
+	 * @param array<string, true> $visited  The references already read; extended here.
+	 *
+	 * @return list<ObjectEntity>|string The next level's nodes, or the hold-back reason
+	 *                                   when an ancestor holds the object.
+	 *
+	 * @spec openspec/specs/archivering-vernietiging/spec.md
+	 */
+	private function climbLevel(array $frontier, array &$visited): array|string {
+		$next = [];
+		foreach ($frontier as $node) {
+			$ancestors = $this->climb(node: $node, visited: $visited);
+			if (is_string($ancestors) === true) {
+				return $ancestors;
+			}
+
+			$next = array_merge($next, $ancestors);
+		}
+
+		return $next;
+	}//end climbLevel()
+
+	/**
+	 * Read one node's unvisited ancestors, one level up.
+	 *
+	 * @param ObjectEntity        $node    The node whose references are followed.
+	 * @param array<string, true> $visited The references already read; extended here.
+	 *
+	 * @return list<ObjectEntity>|string The ancestors read, or the hold-back reason
+	 *                                   when one of them holds the object.
+	 *
+	 * @spec openspec/specs/archivering-vernietiging/spec.md
+	 */
+	private function climb(ObjectEntity $node, array &$visited): array|string {
+		$ancestors = [];
+		foreach ($this->references(object: $node) as [$property, $reference]) {
+			if (isset($visited[$reference]) === true) {
+				continue;
+			}
+
+			$visited[$reference] = true;
+			$ancestor = $this->read(reference: $reference);
+			if ($ancestor === null) {
+				return self::REASON_UNRESOLVED_ANCESTOR.':'.$property.':'.$reference;
+			}
+
+			if (self::isKeptPermanently(object: $ancestor) === true) {
+				return self::REASON_PERMANENT_ANCESTOR.':'.(string) $ancestor->getUuid();
+			}
+
+			$ancestors[] = $ancestor;
+		}
+
+		return $ancestors;
+	}//end climb()
 
 	/**
 	 * The properties a schema declares, from its configuration.
@@ -174,12 +215,7 @@ class InheritedAppraisal {
 		$data  = $object->getObject();
 		$pairs = [];
 		foreach (self::declaredProperties(configuration: $schema->getConfiguration()) as $property) {
-			$values = ($data[$property] ?? null);
-			if (is_array($values) === false || array_is_list($values) === false) {
-				$values = [$values];
-			}
-
-			foreach ($values as $value) {
+			foreach (self::valuesOf(data: $data, property: $property) as $value) {
 				$reference = self::referenceOf(value: $value);
 				if ($reference !== '') {
 					$pairs[] = [$property, $reference];
@@ -189,6 +225,23 @@ class InheritedAppraisal {
 
 		return $pairs;
 	}//end references()
+
+	/**
+	 * The values one property holds, as a list: a list stays a list, anything else is wrapped.
+	 *
+	 * @param array<string, mixed> $data     The object's data.
+	 * @param string               $property The property.
+	 *
+	 * @return list<mixed>
+	 */
+	private static function valuesOf(array $data, string $property): array {
+		$values = ($data[$property] ?? null);
+		if (is_array($values) === true && array_is_list($values) === true) {
+			return $values;
+		}
+
+		return [$values];
+	}//end valuesOf()
 
 	/**
 	 * The reference one value holds, or ''.

@@ -31,6 +31,8 @@ use OCA\OpenRegister\Db\ConfigurationMapper;
 use OCA\OpenRegister\Db\MagicMapper;
 use OCA\OpenRegister\Db\MappingMapper;
 use OCA\OpenRegister\Db\Register;
+use OCA\OpenRegister\Db\RegisterListing;
+use OCA\OpenRegister\Kernel\Contracts\ListQuery;
 use OCA\OpenRegister\Db\RegisterMapper;
 use OCA\OpenRegister\Db\Schema;
 use OCA\OpenRegister\Db\SchemaMapper;
@@ -209,12 +211,8 @@ class ImportHandlerApplicationTypeTest extends TestCase {
 		// No existing Register on first import — lookup by slug only.
 		$this->registerMapper
 			->expects($this->once())
-			->method('findAll')
-			->with(
-				$this->equalTo(1),
-				$this->equalTo(0),
-				$this->equalTo(['slug' => 'openbuild'])
-			)
+			->method('findListed')
+			->with(new RegisterListing(query: new ListQuery(limit: 1, offset: 0, filters: ['slug' => 'openbuild']), multitenancy: true))
 			->willReturn([]);
 
 		// Insert is the canonical path on a fresh import.
@@ -276,7 +274,7 @@ class ImportHandlerApplicationTypeTest extends TestCase {
 
 		$this->registerMapper
 			->expects($this->once())
-			->method('findAll')
+			->method('findListed')
 			->willReturn([$existingRegister]);
 
 		// Re-import path uses update, NEVER createFromArray.
@@ -332,7 +330,7 @@ class ImportHandlerApplicationTypeTest extends TestCase {
 		$schemas = [$this->makeSchema(101, 'application')];
 
 		// ZERO mapper calls when type is not 'application'.
-		$this->registerMapper->expects($this->never())->method('findAll');
+		$this->registerMapper->expects($this->never())->method('findListed');
 		$this->registerMapper->expects($this->never())->method('createFromArray');
 		$this->registerMapper->expects($this->never())->method('update');
 
@@ -371,7 +369,7 @@ class ImportHandlerApplicationTypeTest extends TestCase {
 		$declared = $this->makeRegister(28, 'publication', [101, 102]);
 		$schemas = [$this->makeSchema(101, 'catalog'), $this->makeSchema(102, 'listing')];
 
-		$this->registerMapper->expects($this->never())->method('findAll');
+		$this->registerMapper->expects($this->never())->method('findListed');
 		$this->registerMapper->expects($this->never())->method('createFromArray');
 		$this->registerMapper->expects($this->never())->method('update');
 		$this->configurationMapper->expects($this->never())->method('update');
@@ -404,7 +402,7 @@ class ImportHandlerApplicationTypeTest extends TestCase {
 		$schemas = [$this->makeSchema(101, 'application')];
 		$newRegister = $this->makeRegister(7, 'openbuild', [101]);
 
-		$this->registerMapper->expects($this->once())->method('findAll')->willReturn([]);
+		$this->registerMapper->expects($this->once())->method('findListed')->willReturn([]);
 		$this->registerMapper->expects($this->once())->method('createFromArray')->willReturn($newRegister);
 
 		$configuration = new Configuration();

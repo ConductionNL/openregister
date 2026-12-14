@@ -171,30 +171,66 @@ class WithholdRevealValuesFromRelations implements IRepairStep {
 	private static function revealValues(array $row, array $columns): array {
 		$values = [];
 		foreach ($columns as $column) {
-			$value = $row[$column] ?? null;
-			if (is_string($value) === true) {
-				$decoded = json_decode($value, true);
-				if (is_array($decoded) === true) {
-					$value = $decoded;
-				}
-			}
-
-			if (is_array($value) === true) {
-				array_walk_recursive($value, static function (mixed $leaf) use (&$values): void {
-					if (is_string($leaf) === true && $leaf !== '') {
-						$values[] = $leaf;
-					}
-				});
-				continue;
-			}
-
-			if (is_string($value) === true && $value !== '') {
-				$values[] = $value;
-			}
-		}//end foreach
+			$values = array_merge($values, self::stringsIn(value: self::decodedIfJson(value: ($row[$column] ?? null))));
+		}
 
 		return $values;
 	}//end revealValues()
+
+	/**
+	 * A column value, decoded when it is JSON text holding an array.
+	 *
+	 * @param mixed $value The column value.
+	 *
+	 * @return mixed The decoded array, or the value as it was.
+	 */
+	private static function decodedIfJson(mixed $value): mixed {
+		if (is_string($value) === true) {
+			$decoded = json_decode($value, true);
+			if (is_array($decoded) === true) {
+				return $decoded;
+			}
+		}
+
+		return $value;
+	}//end decodedIfJson()
+
+	/**
+	 * The non-empty strings a value holds: itself, or every nested leaf of an array.
+	 *
+	 * @param mixed $value The (decoded) column value.
+	 *
+	 * @return list<string>
+	 */
+	private static function stringsIn(mixed $value): array {
+		if (is_array($value) === true) {
+			return self::leafStrings(value: $value);
+		}
+
+		if (is_string($value) === true && $value !== '') {
+			return [$value];
+		}
+
+		return [];
+	}//end stringsIn()
+
+	/**
+	 * The non-empty string leaves of an array, nested ones included, in order.
+	 *
+	 * @param array $value The array.
+	 *
+	 * @return list<string>
+	 */
+	private static function leafStrings(array $value): array {
+		$values = [];
+		array_walk_recursive($value, static function (mixed $leaf) use (&$values): void {
+			if (is_string($leaf) === true && $leaf !== '') {
+				$values[] = $leaf;
+			}
+		});
+
+		return $values;
+	}//end leafStrings()
 
 	/**
 	 * A stored relations index as an array.
@@ -206,20 +242,15 @@ class WithholdRevealValuesFromRelations implements IRepairStep {
 	 * @spec openspec/specs/authorization-rbac/spec.md
 	 */
 	private static function decode(mixed $value): ?array {
-		if (is_array($value) === true) {
-			return $value;
+		if (is_string($value) === true && $value !== '') {
+			$value = json_decode($value, true);
 		}
 
-		if (is_string($value) === false || $value === '') {
+		if (is_array($value) === false) {
 			return null;
 		}
 
-		$decoded = json_decode($value, true);
-		if (is_array($decoded) === true) {
-			return $decoded;
-		}
-
-		return null;
+		return $value;
 	}//end decode()
 
 	/**

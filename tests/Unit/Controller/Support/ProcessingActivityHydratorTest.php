@@ -95,4 +95,21 @@ class ProcessingActivityHydratorTest extends TestCase {
 		$this->assertNull($entity->getPersonalDataCategories());
 		$this->assertNull($entity->getDpoContactDetails());
 	}
+
+	public function testTheArt9AndLegitimateInterestFieldsAreWritten(): void {
+		$entity = new Verwerkingsactiviteit();
+		(new ProcessingActivityHydrator())->hydrate($entity, [
+			'specialCategories' => 'true',
+			'specialCategoriesBasis' => 'Art 9(2)(h)',
+			'legitimateInterestAssessment' => 'Balancing test 2026',
+		]);
+
+		$this->assertTrue($entity->getSpecialCategories());
+		$this->assertSame('Art 9(2)(h)', $entity->getSpecialCategoriesBasis());
+		$this->assertSame('Balancing test 2026', $entity->getLegitimateInterestAssessment());
+
+		(new ProcessingActivityHydrator())->hydrate($entity, ['specialCategories' => 'no']);
+		$this->assertFalse($entity->getSpecialCategories());
+		$this->assertFalse((new Verwerkingsactiviteit())->getSpecialCategories(), 'a new activity processes no special categories');
+	}
 }

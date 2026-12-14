@@ -215,6 +215,17 @@ jobs:
       # the app, without the suite: a migration that only fails there (a
       # reserved column name, as in #4909) turns it red in about 3 minutes.
       database-install-matrix: '["mariadb"]'
+      # Four PHPUnit processes per leg instead of one. The unsharded legs died
+      # on the 2 GB memory limit a quarter to a third of the way through the
+      # suite (main runs 49060492963, 49196744018): with ~86k tests, PHPUnit
+      # holds ~1.1 GB just for the built TestCase objects (13-14 KB each,
+      # spread evenly, no single provider) before the first test has run, and
+      # coverage collection on every leg adds to what grows from there. A
+      # shard builds only its own files' tests, and only the coverage leg's
+      # shards collect coverage (merged again in the `PHPUnit shards` job).
+      # The per-test leaks found so far were fixed in the tests themselves
+      # (#15729 #15831 #15845); this removes the suite-size floor.
+      phpunit-shards: 4
       enable-newman: true
       # An LLM stub plus integriq and hermiq, which chat-streaming and the flow
       # engine collection need on a fresh instance. A script for the same eval

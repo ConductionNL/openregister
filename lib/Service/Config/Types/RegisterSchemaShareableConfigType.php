@@ -132,7 +132,8 @@ class RegisterSchemaShareableConfigType implements IShareableConfigType, Registe
 	 *
 	 * @return array The import result (`{registers, schemas, ...}`).
 	 *
-	 * @throws \OCA\OpenRegister\Exception\NotAuthorizedException When the bundle would change a register or schema the caller may not manage, or seeds objects.
+	 * @throws \OCA\OpenRegister\Exception\NotAuthorizedException When the bundle would change a register or schema the caller
+	 *                                                              may not manage, or seeds objects.
 	 *
 	 * @spec openspec/changes/federated-config-sharing/specs/federated-config-sharing/spec.md
 	 */

@@ -26,7 +26,7 @@ namespace OCA\OpenRegister\Service\Object\SaveObject;
 
 use OCA\OpenRegister\Service\File\DangerousFileExtensions;
 use OCA\OpenRegister\Service\File\ExecutableContentDetector;
-use OCA\OpenRegister\Service\ObjectFilesInterface;
+use OCA\OpenRegister\Kernel\Contracts\Core\ObjectFilesInterface;
 use Psr\Log\LoggerInterface;
 
 /**

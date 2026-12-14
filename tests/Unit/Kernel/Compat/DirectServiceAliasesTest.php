@@ -22,8 +22,10 @@ namespace OCA\OpenRegister\Tests\Unit\Kernel\Compat;
 
 use OCA\OpenRegister\Kernel\Compat\DirectServiceAliases;
 use OCP\AppFramework\Bootstrap\IRegistrationContext;
+use Closure;
 use OCP\IContainer;
 use PHPUnit\Framework\TestCase;
+use Psr\Container\ContainerInterface;
 
 /**
  * @covers \OCA\OpenRegister\Kernel\Compat\DirectServiceAliases
@@ -53,18 +55,34 @@ final class DirectServiceAliasesTest extends TestCase {
 	}//end testUnboundAliasGoesToTheContext()
 
 	/**
-	 * With a bound container the alias is registered on it, and the context's queue stays empty.
+	 * With a bound container the alias is a shared service on it that answers its target, and the context's queue stays empty.
 	 *
 	 * @return void
 	 */
 	public function testBoundAliasGoesToTheContainer(): void {
-		$container = $this->createMock(IContainer::class);
-		$container->expects($this->once())->method('registerAlias')->with('Some\\Contract', 'Some\\Service');
+		$registered = null;
+		$container  = $this->createMock(originalClassName: IContainer::class);
+		$container->expects($this->never())->method('registerAlias');
+		$container->expects($this->once())->method('registerService')->with(
+			'Some\\Contract',
+			$this->callback(callback: static function (Closure $closure) use (&$registered): bool {
+				$registered = $closure;
+				return true;
+			}),
+			true
+		);
 		$context = $this->createMock(IRegistrationContext::class);
 		$context->expects($this->never())->method('registerServiceAlias');
 
 		DirectServiceAliases::bind(container: $container);
 		DirectServiceAliases::alias(context: $context, alias: 'Some\\Contract', target: 'Some\\Service');
+
+		// The shared alias answers whatever the container holds under the target.
+		$service = new \stdClass();
+		$lookup  = $this->createMock(originalClassName: ContainerInterface::class);
+		$lookup->expects($this->once())->method('get')->with('Some\\Service')->willReturn($service);
+		$this->assertInstanceOf(expected: Closure::class, actual: $registered);
+		$this->assertSame(expected: $service, actual: $registered($lookup));
 	}//end testBoundAliasGoesToTheContainer()
 
 	/**
@@ -74,7 +92,7 @@ final class DirectServiceAliasesTest extends TestCase {
 	 */
 	public function testUnbindRestoresTheContext(): void {
 		$container = $this->createMock(IContainer::class);
-		$container->expects($this->never())->method('registerAlias');
+		$container->expects($this->never())->method('registerService');
 		$context = $this->createMock(IRegistrationContext::class);
 		$context->expects($this->once())->method('registerServiceAlias');
 

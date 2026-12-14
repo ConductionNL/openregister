@@ -61,6 +61,20 @@ export async function subscribe({ registerId = null, schemaId = null } = {}) {
 }
 
 /**
+ * Query string naming a (register, schema) tuple; a null id is left out.
+ *
+ * @param {?number} registerId Register id.
+ * @param {?number} schemaId Schema id.
+ * @return {URLSearchParams} The query.
+ */
+function tupleQuery(registerId, schemaId) {
+	const qs = new URLSearchParams()
+	if (registerId !== null) qs.set('registerId', String(registerId))
+	if (schemaId !== null) qs.set('schemaId', String(schemaId))
+	return qs
+}
+
+/**
  * Unsubscribe from a (register, schema) tuple.
  *
  * @param {object} params Unsubscribe target.
@@ -71,9 +85,7 @@ export async function subscribe({ registerId = null, schemaId = null } = {}) {
  * @spec openspec/specs/notificatie-engine/spec.md
  */
 export async function unsubscribe({ registerId = null, schemaId = null } = {}) {
-	const qs = new URLSearchParams()
-	if (registerId !== null) qs.set('registerId', String(registerId))
-	if (schemaId !== null) qs.set('schemaId', String(schemaId))
+	const qs = tupleQuery(registerId, schemaId)
 
 	const response = await fetch(`${BASE}?${qs.toString()}`, withRequestToken({
 		method: 'DELETE',

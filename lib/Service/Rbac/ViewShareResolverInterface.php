@@ -20,6 +20,8 @@ declare(strict_types=1);
 
 namespace OCA\OpenRegister\Service\Rbac;
 
+use OCA\OpenRegister\Kernel\Contracts\Core\ViewerReach;
+
 /**
  * The methods of ViewShareResolver that callers outside its component use.
  * Callers depend on this interface, not on the class.

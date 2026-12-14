@@ -79,6 +79,8 @@ class ErrorMessageTranslationMiddlewareTest extends TestCase {
 
 				$nl = [
 					'You may not change this object.' => 'Je mag dit object niet wijzigen.',
+					'The audit sink status requires the admin group' => 'De status van de auditbestemming vraagt de beheerdersgroep',
+					'A subject needs uuid, register and schema.' => 'Een subject heeft uuid, register en schema nodig.',
 					'You are not among the readers of this survey' => 'Je hoort niet bij de lezers van deze enquête',
 					'Objects must be in the same register' => 'Objecten moeten in hetzelfde register staan',
 					'Party "%s" cannot be its own parent' => 'Partij "%s" kan niet haar eigen ouder zijn',
@@ -95,9 +97,12 @@ class ErrorMessageTranslationMiddlewareTest extends TestCase {
 					'No schema declares this notification' => 'Geen enkel schema declareert deze melding',
 					'Object "%s" is not a party' => 'Object "%s" is geen partij',
 					'"%s" follows no bundle' => '"%s" volgt geen bundel',
+					'Parameter `%s` must be a string' => 'Parameter `%s` moet een tekst zijn',
+					'Parameter `%s` must be an array' => 'Parameter `%s` moet een lijst zijn',
 					'API version %s has been withdrawn. Use version %s.' => 'API-versie %s is ingetrokken. Gebruik versie %s.',
 					'No transition allows moving "%s" from "%s" to "%s".' => 'Geen overgang staat toe om "%s" van "%s" naar "%s" te zetten.',
 					'Object %s not found' => 'Object %s niet gevonden',
+					'dueAfter is not a valid instant' => 'dueAfter is geen geldig tijdstip',
 					'The plan on this object is anchored to register %s schema %s, not register %s schema %s.' => 'Het plan op dit object is verankerd aan register %s schema %s, niet aan register %s schema %s.',
 					'"%s" cannot be "%s" while "%s" is "%s". Allowed: %s.' => '"%s" kan niet "%s" zijn zolang "%s" "%s" is. Toegestaan: %s.',
 					'Required when %s' => 'Verplicht als %s',
@@ -106,6 +111,7 @@ class ErrorMessageTranslationMiddlewareTest extends TestCase {
 					'dueAfter is not a valid instant' => 'dueAfter is geen geldig tijdstip',
 					'You may not change these fields on this view: %s' => 'Je mag deze velden van deze weergave niet wijzigen: %s',
 					'Validation failed' => 'Validatie mislukt',
+					'Not logged in' => 'Niet ingelogd',
 					'User does not have permission to unlock this object' => 'Je hebt geen toestemming om dit object te ontgrendelen',
 					'Only a running job can be paused. This one is %s.' => 'Alleen een lopende taak kan worden gepauzeerd. Deze is %s.',
 					'File is locked by %s' => 'Bestand is vergrendeld door %s',
@@ -3141,6 +3147,47 @@ class ErrorMessageTranslationMiddlewareTest extends TestCase {
 	}//end testASeriesOrCursorConflictRefusalIsTranslated()
 
 	/**
+	 * The 401 a preference write answers a signed-out caller reads Dutch through the middleware (#1904).
+	 *
+	 * @return void
+	 */
+	public function testANotLoggedInRefusalIsTranslated(): void {
+		$out = $this->middleware()->afterController(null, 'x', new JSONResponse(['error' => 'Not logged in'], 401));
+		$this->assertSame('Niet ingelogd', $out->getData()['error']);
+	}//end testANotLoggedInRefusalIsTranslated()
+
+	/**
+	 * The missing-parameter, extract range, sign-in and preference key refusals (4xx) are keys in
+	 * every backend locale, translated everywhere but English (#1904).
+	 *
+	 * @return void
+	 */
+	public function testTheMissingParameterAndSignInRefusalsAreInEveryCatalogue(): void {
+		$keys  = [
+			'key is required',
+			'`subject` query parameter is required',
+			'subject is required',
+			'principal is required',
+			'subjectIdType and subjectIdValue are required',
+			'Requested period exceeds the maximum extract range',
+			'transferListUuid is required',
+			'Not logged in',
+			'Invalid key',
+		];
+		$files = glob(__DIR__ . '/../../../l10n/*.json');
+		$this->assertCount(37, $files);
+		foreach ($files as $file) {
+			$translations = json_decode((string)file_get_contents($file), true)['translations'];
+			foreach ($keys as $key) {
+				$this->assertArrayHasKey($key, $translations, basename($file));
+				if (basename($file) !== 'en.json') {
+					$this->assertNotSame($key, $translations[$key], basename($file) . ': ' . $key);
+				}
+			}
+		}
+	}//end testTheMissingParameterAndSignInRefusalsAreInEveryCatalogue()
+
+	/**
 	 * The series visibility/chartType and cursor-conflict refusals are templates and keys in every backend locale,
 	 * translated everywhere but English (#1904).
 	 *
@@ -3279,6 +3326,42 @@ class ErrorMessageTranslationMiddlewareTest extends TestCase {
 	}//end testAnArchivalOverviewRefusalIsTranslated()
 
 	/**
+	 * The 400 the task inbox answers for an unparseable due window reads Dutch (#1904).
+	 *
+	 * @return void
+	 */
+	public function testAnInboxDueWindowRefusalIsTranslated(): void {
+		$out = $this->middleware()->afterController(null, 'x', new JSONResponse(['error' => 'dueAfter is not a valid instant'], 400));
+		$this->assertSame('dueAfter is geen geldig tijdstip', $out->getData()['error']);
+	}//end testAnInboxDueWindowRefusalIsTranslated()
+
+	/**
+	 * The sharing deny-list and inbox due-window refusals (400) are keys in every backend locale,
+	 * translated everywhere but English, the parameter names and the JSON example kept (#1904).
+	 *
+	 * @return void
+	 */
+	public function testTheDenyListAndDueWindowRefusalsAreInEveryCatalogue(): void {
+		$keys  = [
+			'A deny list is required: {"deny": {"read": ["group"]}}' => '{"deny": {"read": ["group"]}}',
+			'dueAfter is not a valid instant'                        => 'dueAfter',
+			'dueBefore is not a valid instant'                       => 'dueBefore',
+		];
+		$files = glob(__DIR__ . '/../../../l10n/*.json');
+		$this->assertCount(37, $files);
+		foreach ($files as $file) {
+			$translations = json_decode((string)file_get_contents($file), true)['translations'];
+			foreach ($keys as $key => $kept) {
+				$this->assertArrayHasKey($key, $translations, basename($file));
+				$this->assertStringContainsString($kept, $translations[$key], basename($file) . ': ' . $key);
+				if (basename($file) !== 'en.json') {
+					$this->assertNotSame($key, $translations[$key], basename($file) . ': ' . $key);
+				}
+			}
+		}
+	}//end testTheDenyListAndDueWindowRefusalsAreInEveryCatalogue()
+
+	/**
 	 * The access-link, bulk, forms, DMN import and archival overview refusals (4xx) are keys in every
 	 * backend locale, translated everywhere but English (#1904).
 	 *
@@ -3347,6 +3430,127 @@ class ErrorMessageTranslationMiddlewareTest extends TestCase {
 			}
 		}
 	}//end testTheUrnExportAndUploadRefusalsAreInEveryCatalogue()
+
+	/**
+	 * The 400 an action parameter of the wrong type answers reads Dutch, the parameter name kept (#1904).
+	 *
+	 * @return void
+	 */
+	public function testAnActionParameterTypeRefusalIsTranslated(): void {
+		$out = $this->middleware()->afterController(null, 'x', new JSONResponse(['error' => 'Parameter `scope` must be a string'], 400));
+		$this->assertSame('Parameter `scope` moet een tekst zijn', $out->getData()['error']);
+	}//end testAnActionParameterTypeRefusalIsTranslated()
+
+	/**
+	 * The action parameter type refusals are templates and keys in every backend locale, translated
+	 * everywhere but English, the parameter name kept in backticks (#1904).
+	 *
+	 * @return void
+	 */
+	public function testTheActionParameterTypeRefusalsAreInEveryCatalogue(): void {
+		$keys  = [
+			'Parameter `%s` must be a string',
+			'Parameter `%s` must be an array',
+		];
+		$files = glob(__DIR__ . '/../../../l10n/*.json');
+		$this->assertCount(37, $files);
+		foreach ($files as $file) {
+			$translations = json_decode((string)file_get_contents($file), true)['translations'];
+			foreach ($keys as $key) {
+				$this->assertArrayHasKey($key, $translations, basename($file));
+				$this->assertStringContainsString('`%s`', $translations[$key], basename($file) . ': ' . $key);
+				if (basename($file) !== 'en.json') {
+					$this->assertNotSame($key, $translations[$key], basename($file) . ': ' . $key);
+				}
+			}
+		}
+
+		foreach ($keys as $key) {
+			$this->assertContains($key, ErrorMessageTranslationMiddleware::TEMPLATES, $key);
+		}
+	}//end testTheActionParameterTypeRefusalsAreInEveryCatalogue()
+
+	/**
+	 * The 403 AuditSinkController answers a non-admin reads Dutch through the middleware (#1904).
+	 *
+	 * @return void
+	 */
+	public function testAnAuditSinkRefusalIsTranslated(): void {
+		$out = $this->middleware()->afterController(null, 'x', new JSONResponse(['error' => 'The audit sink status requires the admin group'], 403));
+		$this->assertSame('De status van de auditbestemming vraagt de beheerdersgroep', $out->getData()['error']);
+	}//end testAnAuditSinkRefusalIsTranslated()
+
+	/**
+	 * The audit sink, instance set, disclosure contact, registry subscription, survivorship,
+	 * breaker and selectielijst refusals (4xx) are keys in every backend locale, translated
+	 * everywhere but English (#1904).
+	 *
+	 * @return void
+	 */
+	public function testTheAdminBreakerAndSelectielijstRefusalsAreInEveryCatalogue(): void {
+		$keys  = [
+			'The audit sink status requires the admin group',
+			'Only administrators may serialise or load an instance set',
+			'No responsible disclosure contact is administered on this instance.',
+			'No object is subscribed to this registry/identity.',
+			'An "attribute" is required.',
+			'No breaker with that key.',
+			'Not a selectielijst URL this server resolves',
+			'The selectielijst row could not be read',
+		];
+		$files = glob(__DIR__ . '/../../../l10n/*.json');
+		$this->assertCount(37, $files);
+		foreach ($files as $file) {
+			$translations = json_decode((string)file_get_contents($file), true)['translations'];
+			foreach ($keys as $key) {
+				$this->assertArrayHasKey($key, $translations, basename($file));
+				if (basename($file) !== 'en.json') {
+					$this->assertNotSame($key, $translations[$key], basename($file) . ': ' . $key);
+				}
+			}
+		}
+	}//end testTheAdminBreakerAndSelectielijstRefusalsAreInEveryCatalogue()
+
+	/**
+	 * The 400 FlowNodeRunController returns for an incomplete subject reads Dutch (#1904).
+	 *
+	 * @return void
+	 */
+	public function testAFlowNodeRunSubjectRefusalIsTranslated(): void {
+		$out = $this->middleware()->afterController(null, 'x', new JSONResponse(['error' => 'A subject needs uuid, register and schema.'], 400));
+		$this->assertSame('Een subject heeft uuid, register en schema nodig.', $out->getData()['error']);
+	}//end testAFlowNodeRunSubjectRefusalIsTranslated()
+
+	/**
+	 * The flow run, hardening, federated config, file relation, collection, audit settings and
+	 * action rights refusals (4xx) are keys in every backend locale, translated everywhere but English (#1904).
+	 *
+	 * @return void
+	 */
+	public function testTheFlowHardeningAndSettingsRefusalsAreInEveryCatalogue(): void {
+		$keys  = [
+			'The since parameter must be an ISO 8601 date or date-time.',
+			'The completed-runs read needs a subject: pass the subject object uuid as `subject`.',
+			'A subject needs uuid, register and schema.',
+			'Send floors as a map of control to number.',
+			'An install needs one owner/name repo and a path without empty, "." or ".." segments.',
+			'The query parameter fileId is required',
+			'A collectionId is required',
+			"Send the group id under 'group'; an empty string clears it.",
+			'"groups" must be an object of action to group ids.',
+		];
+		$files = glob(__DIR__ . '/../../../l10n/*.json');
+		$this->assertCount(37, $files);
+		foreach ($files as $file) {
+			$translations = json_decode((string)file_get_contents($file), true)['translations'];
+			foreach ($keys as $key) {
+				$this->assertArrayHasKey($key, $translations, basename($file));
+				if (basename($file) !== 'en.json') {
+					$this->assertNotSame($key, $translations[$key], basename($file) . ': ' . $key);
+				}
+			}
+		}
+	}//end testTheFlowHardeningAndSettingsRefusalsAreInEveryCatalogue()
 
 	/**
 	 * Each case definition node refusal, as CaseDefinitionNode builds it, reads in the Dutch catalogue's words with
@@ -3850,5 +4054,670 @@ class ErrorMessageTranslationMiddlewareTest extends TestCase {
 			}
 		}
 	}//end testTheObjectCreateConflictsAreTranslatedEverywhere()
+
+	/**
+	 * The archived, frozen (with and without a state) and preserved write refusals read in the Dutch catalogue's
+	 * words with the user, date and state in place, and every one is a key in every backend locale, translated
+	 * everywhere but English (#1904).
+	 *
+	 * @return void
+	 */
+	public function testTheObjectStateWriteRefusalsAreTranslatedEverywhere(): void {
+		$nl   = json_decode((string)file_get_contents(__DIR__ . '/../../../l10n/nl.json'), true)['translations'];
+		$l10n = $this->createMock(IL10N::class);
+		$l10n->method('t')->willReturnCallback(
+			static fn (string $text, array $parameters=[]): string => vsprintf(($nl[$text] ?? $text), $parameters)
+		);
+		$middleware = new ErrorMessageTranslationMiddleware(l10n: $l10n);
+		$full       = new \OCA\OpenRegister\Exception\ObjectStateMarker(marker: ['by' => 'alice', 'at' => '2026-12-01', 'state' => 'closed']);
+		$bare       = new \OCA\OpenRegister\Exception\ObjectStateMarker(marker: ['by' => 'alice', 'at' => '2026-12-01']);
+		$cases      = [
+			[\OCA\OpenRegister\Exception\ObjectStateMarker::ARCHIVED_TEMPLATE, ['alice', '2026-12-01'], $full->archivedMessage()],
+			[\OCA\OpenRegister\Exception\ObjectStateMarker::FROZEN_ON_STATE_TEMPLATE, ['alice', '2026-12-01', 'closed'], $full->frozenMessage()],
+			[\OCA\OpenRegister\Exception\ObjectStateMarker::FROZEN_TEMPLATE, ['alice', '2026-12-01'], $bare->frozenMessage()],
+		];
+		foreach ($cases as [$key, $values, $message]) {
+			$this->assertSame(vsprintf($key, $values), $message);
+			$out = $middleware->afterController(null, 'x', new JSONResponse(['error' => $message], 409));
+			$this->assertSame(vsprintf($nl[$key], $values), $out->getData()['error'], $key);
+			$this->assertNotSame($message, $out->getData()['error'], $key);
+		}
+
+		$preserved = $full->preservedMessage();
+		$out       = $middleware->afterController(null, 'x', new JSONResponse(['error' => $preserved], 409));
+		$this->assertSame($nl[$preserved], $out->getData()['error']);
+
+		$keys  = array_merge(array_column($cases, 0), [$preserved]);
+		$files = glob(__DIR__ . '/../../../l10n/*.json');
+		$this->assertCount(37, $files);
+		foreach ($files as $file) {
+			$translations = json_decode((string)file_get_contents($file), true)['translations'];
+			foreach ($keys as $key) {
+				$this->assertArrayHasKey($key, $translations, basename($file));
+				if (basename($file) !== 'en.json') {
+					$this->assertNotSame($key, $translations[$key], basename($file) . ': ' . $key);
+					$this->assertSame(substr_count($key, '%s'), substr_count($translations[$key], '%s'), basename($file) . ': ' . $key);
+				}
+			}
+		}
+	}//end testTheObjectStateWriteRefusalsAreTranslatedEverywhere()
+
+	/**
+	 * The 423 answer of a locked object reads in the Dutch catalogue's words with the holder in place, and the key
+	 * is translated in every backend locale but English (#1904).
+	 *
+	 * @return void
+	 */
+	public function testTheObjectLockedRefusalIsTranslatedEverywhere(): void {
+		$nl   = json_decode((string)file_get_contents(__DIR__ . '/../../../l10n/nl.json'), true)['translations'];
+		$l10n = $this->createMock(IL10N::class);
+		$l10n->method('t')->willReturnCallback(
+			static fn (string $text, array $parameters=[]): string => vsprintf(($nl[$text] ?? $text), $parameters)
+		);
+		$middleware = new ErrorMessageTranslationMiddleware(l10n: $l10n);
+		$key        = 'Object is locked by %s';
+		$out        = $middleware->afterController(null, 'x', new JSONResponse(['error' => sprintf($key, 'alice')], 423));
+		$this->assertSame(sprintf($nl[$key], 'alice'), $out->getData()['error']);
+		$this->assertNotSame(sprintf($key, 'alice'), $out->getData()['error']);
+
+		$files = glob(__DIR__ . '/../../../l10n/*.json');
+		$this->assertCount(37, $files);
+		foreach ($files as $file) {
+			$translations = json_decode((string)file_get_contents($file), true)['translations'];
+			$this->assertArrayHasKey($key, $translations, basename($file));
+			if (basename($file) !== 'en.json') {
+				$this->assertNotSame($key, $translations[$key], basename($file));
+				$this->assertSame(1, substr_count($translations[$key], '%s'), basename($file));
+			}
+		}
+	}//end testTheObjectLockedRefusalIsTranslatedEverywhere()
+
+	/**
+	 * The standards-import refusals (invalid GGM intermediate, unregistered dialect, unknown reference,
+	 * undetectable upload dialect) read in the Dutch catalogue's words with their values in place, and each
+	 * is translated in every backend locale but English (#1904).
+	 *
+	 * @return void
+	 */
+	public function testTheSchemaImportRefusalsAreTranslatedEverywhere(): void {
+		$nl   = json_decode((string)file_get_contents(__DIR__ . '/../../../l10n/nl.json'), true)['translations'];
+		$l10n = $this->createMock(IL10N::class);
+		$l10n->method('t')->willReturnCallback(
+			static fn (string $text, array $parameters=[]): string => vsprintf(($nl[$text] ?? $text), $parameters)
+		);
+		$middleware = new ErrorMessageTranslationMiddleware(l10n: $l10n);
+
+		$ggm = 'GGM source is not a valid normalised GGM intermediate (missing "objecttypen").';
+		$out = $middleware->afterController(null, 'x', new JSONResponse(['error' => $ggm], 422));
+		$this->assertSame($nl[$ggm], $out->getData()['error']);
+
+		$cases = [
+			['No importer registered for dialect "%s". Available: %s.', ['rdf', 'ggm, schema-org'], 404],
+			[\OCA\OpenRegister\Exception\SchemaImportException::UNKNOWN_REFERENCE_TEMPLATE, ['ggm', 'Zaak'], 404],
+			[\OCA\OpenRegister\Exception\SchemaImportException::UNDETECTABLE_DIALECT_TEMPLATE, ['ggm, schema-org'], 422],
+		];
+		foreach ($cases as [$template, $values, $status]) {
+			$sent = vsprintf($template, $values);
+			$out  = $middleware->afterController(null, 'x', new JSONResponse(['error' => $sent], $status));
+			$this->assertSame(vsprintf($nl[$template], $values), $out->getData()['error']);
+			$this->assertNotSame($sent, $out->getData()['error']);
+		}
+
+		$this->assertSame(
+			sprintf(\OCA\OpenRegister\Exception\SchemaImportException::UNKNOWN_REFERENCE_TEMPLATE, 'ggm', 'Zaak'),
+			\OCA\OpenRegister\Exception\SchemaImportException::unknownReference(reference: 'Zaak', dialect: 'ggm')->getMessage()
+		);
+		$this->assertSame(
+			sprintf(\OCA\OpenRegister\Exception\SchemaImportException::UNDETECTABLE_DIALECT_TEMPLATE, 'ggm, schema-org'),
+			\OCA\OpenRegister\Exception\SchemaImportException::undetectableDialect(supported: ['ggm', 'schema-org'])->getMessage()
+		);
+
+		$files = glob(__DIR__ . '/../../../l10n/*.json');
+		$this->assertCount(37, $files);
+		foreach ([$ggm, ...array_column($cases, 0)] as $key) {
+			foreach ($files as $file) {
+				$translations = json_decode((string)file_get_contents($file), true)['translations'];
+				$this->assertArrayHasKey($key, $translations, basename($file));
+				if (basename($file) !== 'en.json') {
+					$this->assertNotSame($key, $translations[$key], basename($file));
+					$this->assertSame(substr_count($key, '%s'), substr_count($translations[$key], '%s'), basename($file));
+				}
+			}
+		}
+	}//end testTheSchemaImportRefusalsAreTranslatedEverywhere()
+
+	/**
+	 * The schema change-notice 400s and the load-shedding settings 400s read in the Dutch catalogue's words with
+	 * their values in place, the sentences the code builds are the catalogued ones, and each is translated in
+	 * every backend locale but English (#1904).
+	 *
+	 * @return void
+	 */
+	public function testTheChangeNoticeAndLoadSheddingRefusalsAreTranslatedEverywhere(): void {
+		$nl   = json_decode((string)file_get_contents(__DIR__ . '/../../../l10n/nl.json'), true)['translations'];
+		$l10n = $this->createMock(IL10N::class);
+		$l10n->method('t')->willReturnCallback(
+			static fn (string $text, array $parameters=[]): string => vsprintf(($nl[$text] ?? $text), $parameters)
+		);
+		$middleware = new ErrorMessageTranslationMiddleware(l10n: $l10n);
+
+		$cases = [
+			['changeNotice must be a text.', []],
+			['changeNotice may be at most %s characters.', ['2000']],
+			['pressureEnabled must be true or false.', []],
+			['%s must be a whole number from %s to %s.', ['breakerFailurePercent', '1', '100']],
+		];
+		foreach ($cases as [$key, $values]) {
+			$sent = vsprintf($key, $values);
+			$out  = $middleware->afterController(null, 'x', new JSONResponse(['error' => $sent], 400));
+			$this->assertSame(vsprintf($nl[$key], $values), $out->getData()['error']);
+			$this->assertNotSame($sent, $out->getData()['error']);
+		}
+
+		try {
+			\OCA\OpenRegister\Service\Schema\SchemaChangeNote::of(note: str_repeat('x', 100000));
+			$this->fail('An over-long change notice is refused.');
+		} catch (\InvalidArgumentException $e) {
+			$this->assertMatchesRegularExpression('/^changeNotice may be at most \d+ characters\.$/', $e->getMessage());
+		}
+
+		$files = glob(__DIR__ . '/../../../l10n/*.json');
+		$this->assertCount(37, $files);
+		foreach (array_column($cases, 0) as $key) {
+			foreach ($files as $file) {
+				$translations = json_decode((string)file_get_contents($file), true)['translations'];
+				$this->assertArrayHasKey($key, $translations, basename($file));
+				if (basename($file) !== 'en.json') {
+					$this->assertNotSame($key, $translations[$key], basename($file));
+					$this->assertSame(substr_count($key, '%s'), substr_count($translations[$key], '%s'), basename($file));
+				}
+			}
+		}
+	}//end testTheChangeNoticeAndLoadSheddingRefusalsAreTranslatedEverywhere()
+
+	/**
+	 * The lifecycle transition refusals (404 without a schema or lifecycle, 422 for an undeclared or disallowed
+	 * transition) read in the Dutch catalogue's words with their values in place, and each is translated in every
+	 * backend locale but English (#1904).
+	 *
+	 * @return void
+	 */
+	public function testTheLifecycleTransitionRefusalsAreTranslatedEverywhere(): void {
+		$nl   = json_decode((string)file_get_contents(__DIR__ . '/../../../l10n/nl.json'), true)['translations'];
+		$l10n = $this->createMock(IL10N::class);
+		$l10n->method('t')->willReturnCallback(
+			static fn (string $text, array $parameters=[]): string => vsprintf(($nl[$text] ?? $text), $parameters)
+		);
+		$middleware = new ErrorMessageTranslationMiddleware(l10n: $l10n);
+
+		$cases = [
+			['Object schema could not be resolved.', [], 404],
+			['Schema "%s" does not declare x-openregister-lifecycle.', ['zaak'], 404],
+			['Transition "%s" is not declared on this schema.', ['close'], 422],
+			['Transition "%s" is not allowed from current state "%s".', ['close', 'draft'], 422],
+			['Transition "%s" is not allowed from the current state.', ['close'], 422],
+		];
+		foreach ($cases as [$key, $values, $status]) {
+			$sent = vsprintf($key, $values);
+			$out  = $middleware->afterController(null, 'x', new JSONResponse(['error' => $sent], $status));
+			$this->assertSame(vsprintf($nl[$key], $values), $out->getData()['error'], $key);
+			$this->assertNotSame($sent, $out->getData()['error'], $key);
+		}
+
+		$files = glob(__DIR__ . '/../../../l10n/*.json');
+		$this->assertCount(37, $files);
+		foreach (array_column($cases, 0) as $key) {
+			foreach ($files as $file) {
+				$translations = json_decode((string)file_get_contents($file), true)['translations'];
+				$this->assertArrayHasKey($key, $translations, basename($file));
+				if (basename($file) !== 'en.json') {
+					$this->assertNotSame($key, $translations[$key], basename($file));
+					$this->assertSame(substr_count($key, '%s'), substr_count($translations[$key], '%s'), basename($file));
+				}
+			}
+		}
+	}//end testTheLifecycleTransitionRefusalsAreTranslatedEverywhere()
+
+	/**
+	 * The time-capture 400s read in the Dutch catalogue's words with their values in place, the duration refusal
+	 * the code builds is the catalogued template, and each is translated in every backend locale but English (#1904).
+	 *
+	 * @return void
+	 */
+	public function testTheTimeCaptureRefusalsAreTranslatedEverywhere(): void {
+		$nl   = json_decode((string)file_get_contents(__DIR__ . '/../../../l10n/nl.json'), true)['translations'];
+		$l10n = $this->createMock(IL10N::class);
+		$l10n->method('t')->willReturnCallback(
+			static fn (string $text, array $parameters=[]): string => vsprintf(($nl[$text] ?? $text), $parameters)
+		);
+		$middleware = new ErrorMessageTranslationMiddleware(l10n: $l10n);
+
+		$cases = [
+			['start is required (an ISO 8601 date-time)', []],
+			['start must be an ISO 8601 date-time', []],
+			['durationMinutes must be a whole number from %s to %s', ['1', '1440']],
+		];
+		foreach ($cases as [$key, $values]) {
+			$sent = vsprintf($key, $values);
+			$out  = $middleware->afterController(null, 'x', new JSONResponse(['error' => $sent], 400));
+			$this->assertSame(vsprintf($nl[$key], $values), $out->getData()['error'], $key);
+			$this->assertNotSame($sent, $out->getData()['error'], $key);
+		}
+
+		try {
+			\OCA\OpenRegister\Service\CapturedTime::fromFields(fields: ['start' => '2026-11-29T10:00:00Z', 'durationMinutes' => 0], taskName: 'x');
+			$this->fail('A zero duration is refused.');
+		} catch (\Exception $e) {
+			$this->assertMatchesRegularExpression('/^durationMinutes must be a whole number from 1 to \d+$/', $e->getMessage());
+		}
+
+		$files = glob(__DIR__ . '/../../../l10n/*.json');
+		$this->assertCount(37, $files);
+		foreach (array_column($cases, 0) as $key) {
+			foreach ($files as $file) {
+				$translations = json_decode((string)file_get_contents($file), true)['translations'];
+				$this->assertArrayHasKey($key, $translations, basename($file));
+				if (basename($file) !== 'en.json') {
+					$this->assertNotSame($key, $translations[$key], basename($file));
+					$this->assertSame(substr_count($key, '%s'), substr_count($translations[$key], '%s'), basename($file));
+				}
+			}
+		}
+	}//end testTheTimeCaptureRefusalsAreTranslatedEverywhere()
+
+	/**
+	 * The transition engine's 403/400 refusals and the flow-progress window 400s read in the Dutch catalogue's
+	 * words with their values in place, the window refusal the code builds is the catalogued template, and each is
+	 * translated in every backend locale but English (#1904).
+	 *
+	 * @return void
+	 */
+	public function testTheTransitionAndProgressWindowRefusalsAreTranslatedEverywhere(): void {
+		$nl   = json_decode((string)file_get_contents(__DIR__ . '/../../../l10n/nl.json'), true)['translations'];
+		$l10n = $this->createMock(IL10N::class);
+		$l10n->method('t')->willReturnCallback(
+			static fn (string $text, array $parameters=[]): string => vsprintf(($nl[$text] ?? $text), $parameters)
+		);
+		$middleware = new ErrorMessageTranslationMiddleware(l10n: $l10n);
+
+		$cases = [
+			['You do not have permission to transition object "%s".', ['zaak-12'], 403],
+			['You do not have permission to read object "%s".', ['zaak-12'], 403],
+			['Transition "%s" does not accept input field(s): %s.', ['close', '"reason", "note"'], 400],
+			['Transition "%s" is missing required input field(s): %s.', ['close', '"outcome"'], 400],
+			['Parameter "from" is too early: a window spans at most %s days.', ['366'], 400],
+			['Parameter "%s" is not a date: %s', ['to', 'tomorrowish'], 400],
+			['Field "data" must be an object of input values.', [], 400],
+		];
+		foreach ($cases as [$key, $values, $status]) {
+			$sent = vsprintf($key, $values);
+			$out  = $middleware->afterController(null, 'x', new JSONResponse(['error' => $sent], $status));
+			$this->assertSame(vsprintf($nl[$key], $values), $out->getData()['error'], $key);
+			$this->assertNotSame($sent, $out->getData()['error'], $key);
+		}
+
+		$period = new \ReflectionClass(\OCA\OpenRegister\Service\Flow\FlowProgressPeriod::class);
+		$source = (string)file_get_contents((string)$period->getFileName());
+		$this->assertStringContainsString("'Parameter \"from\" is too early: a window spans at most %s days.'", $source);
+		$this->assertStringContainsString("'Parameter \"%s\" is not a date: %s'", $source);
+
+		$files = glob(__DIR__ . '/../../../l10n/*.json');
+		$this->assertCount(37, $files);
+		foreach (array_column($cases, 0) as $key) {
+			if (str_contains($key, '%s') === true) {
+				$this->assertContains($key, ErrorMessageTranslationMiddleware::TEMPLATES, $key);
+			}
+
+			foreach ($files as $file) {
+				$translations = json_decode((string)file_get_contents($file), true)['translations'];
+				$this->assertArrayHasKey($key, $translations, basename($file));
+				if (basename($file) !== 'en.json') {
+					$this->assertNotSame($key, $translations[$key], basename($file));
+					$this->assertSame(substr_count($key, '%s'), substr_count($translations[$key], '%s'), basename($file));
+				}
+			}
+		}
+	}//end testTheTransitionAndProgressWindowRefusalsAreTranslatedEverywhere()
+
+	/**
+	 * The flow share-list 400s and the decision-table 409s read in the Dutch catalogue's words with their values in
+	 * place, a share refusal the code builds is the catalogued template, and each is translated in every backend
+	 * locale but English (#1904).
+	 *
+	 * @return void
+	 */
+	public function testTheFlowShareAndDecisionTableRefusalsAreTranslatedEverywhere(): void {
+		$nl   = json_decode((string)file_get_contents(__DIR__ . '/../../../l10n/nl.json'), true)['translations'];
+		$l10n = $this->createMock(IL10N::class);
+		$l10n->method('t')->willReturnCallback(
+			static fn (string $text, array $parameters=[]): string => vsprintf(($nl[$text] ?? $text), $parameters)
+		);
+		$middleware = new ErrorMessageTranslationMiddleware(l10n: $l10n);
+
+		$cases = [
+			['sharedWith must be a list of entries.', [], 400],
+			['Share entry %s is not an object.', ['2'], 400],
+			['Share entry %s: id must be a non-empty name without commas.', ['0'], 400],
+			['Share entry %s: type must be "user" or "group".', ['1'], 400],
+			['Share entry %s: permission must be "read" or "run".', ['3'], 400],
+			['More than one decision table has the key "%s" (%s); the key must name exactly one.', ['tarief', 'a-1, b-2'], 409],
+			['A decision table with the key "%s" already exists; change the decision id or update that table.', ['tarief'], 409],
+		];
+		foreach ($cases as [$key, $values, $status]) {
+			$sent = vsprintf($key, $values);
+			$out  = $middleware->afterController(null, 'x', new JSONResponse(['error' => $sent], $status));
+			$this->assertSame(vsprintf($nl[$key], $values), $out->getData()['error'], $key);
+			$this->assertNotSame($sent, $out->getData()['error'], $key);
+		}
+
+		try {
+			\OCA\OpenRegister\Db\Flow\FlowShares::normalise(entries: [['type' => 'robot', 'id' => 'r2']]);
+			$this->fail('A share entry of an unknown type is refused.');
+		} catch (\InvalidArgumentException $e) {
+			$this->assertSame('Share entry 0: type must be "user" or "group".', $e->getMessage());
+		}
+
+		$files = glob(__DIR__ . '/../../../l10n/*.json');
+		$this->assertCount(37, $files);
+		foreach (array_column($cases, 0) as $key) {
+			if (str_contains($key, '%s') === true) {
+				$this->assertContains($key, ErrorMessageTranslationMiddleware::TEMPLATES, $key);
+			}
+
+			foreach ($files as $file) {
+				$translations = json_decode((string)file_get_contents($file), true)['translations'];
+				$this->assertArrayHasKey($key, $translations, basename($file));
+				if (basename($file) !== 'en.json') {
+					$this->assertNotSame($key, $translations[$key], basename($file));
+					$this->assertSame(substr_count($key, '%s'), substr_count($translations[$key], '%s'), basename($file));
+				}
+			}
+		}
+	}//end testTheFlowShareAndDecisionTableRefusalsAreTranslatedEverywhere()
+
+	/**
+	 * The service-account 422s, the identifier-scheme migration 400s and the text-search configuration 400 read in
+	 * the Dutch catalogue's words with their values in place, and each is translated in every backend locale but
+	 * English (#1904).
+	 *
+	 * @return void
+	 */
+	public function testTheServiceAccountIdentifierMigrationAndSearchConfigRefusalsAreTranslatedEverywhere(): void {
+		$nl   = json_decode((string)file_get_contents(__DIR__ . '/../../../l10n/nl.json'), true)['translations'];
+		$l10n = $this->createMock(IL10N::class);
+		$l10n->method('t')->willReturnCallback(
+			static fn (string $text, array $parameters=[]): string => vsprintf(($nl[$text] ?? $text), $parameters)
+		);
+		$middleware = new ErrorMessageTranslationMiddleware(l10n: $l10n);
+
+		$cases = [
+			['A service account needs a name.', [], 422],
+			['A service account needs an owner group.', [], 422],
+			['A service account needs a contact name.', [], 422],
+			['A service account needs a contact e-mail.', [], 422],
+			['A service account needs a purpose.', [], 422],
+			['A user "%s" already exists.', ['svc-koppeling'], 422],
+			['The user "%s" could not be created.', ['svc-koppeling'], 422],
+			['The owner group "%s" does not exist.', ['team-zaken'], 422],
+			['"%s" is not a generated identifier.', ['title'], 400],
+			['The previous format is not usable: %s', ['Unknown token {x}'], 400],
+			['Schema %s has no property "%s".', ['12', 'zaaknummer'], 400],
+			['Unknown text search configuration for %s. Known: %s.', ['search.textSearchConfig', 'dutch, simple'], 400],
+		];
+		foreach ($cases as [$key, $values, $status]) {
+			$sent = vsprintf($key, $values);
+			$out  = $middleware->afterController(null, 'x', new JSONResponse(['error' => $sent], $status));
+			$this->assertSame(vsprintf($nl[$key], $values), $out->getData()['error'], $key);
+			$this->assertNotSame($sent, $out->getData()['error'], $key);
+		}
+
+		$files = glob(__DIR__ . '/../../../l10n/*.json');
+		$this->assertCount(37, $files);
+		foreach (array_column($cases, 0) as $key) {
+			if (str_contains($key, '%s') === true) {
+				$this->assertContains($key, ErrorMessageTranslationMiddleware::TEMPLATES, $key);
+			}
+
+			foreach ($files as $file) {
+				$translations = json_decode((string)file_get_contents($file), true)['translations'];
+				$this->assertArrayHasKey($key, $translations, basename($file));
+				if (basename($file) !== 'en.json') {
+					$this->assertNotSame($key, $translations[$key], basename($file));
+					$this->assertSame(substr_count($key, '%s'), substr_count($translations[$key], '%s'), basename($file));
+				}
+			}
+		}
+	}//end testTheServiceAccountIdentifierMigrationAndSearchConfigRefusalsAreTranslatedEverywhere()
+
+	/**
+	 * The object deny-list 400s and the link-expiry 400 the sharing endpoint answers in `message` read in the Dutch
+	 * catalogue's words with their values in place, and each is translated in every backend locale but English (#1904).
+	 *
+	 * @return void
+	 */
+	public function testTheDenyListAndLinkExpiryRefusalsAreTranslatedEverywhere(): void {
+		$nl   = json_decode((string)file_get_contents(__DIR__ . '/../../../l10n/nl.json'), true)['translations'];
+		$l10n = $this->createMock(IL10N::class);
+		$l10n->method('t')->willReturnCallback(
+			static fn (string $text, array $parameters=[]): string => vsprintf(($nl[$text] ?? $text), $parameters)
+		);
+		$middleware = new ErrorMessageTranslationMiddleware(l10n: $l10n);
+
+		$cases = [
+			['A deny names a verb such as "read" for each list of principals', []],
+			['The deny of "%s" must be a list of principals', ['read']],
+			['The deny of "%s" names a principal that is not a name', ['update']],
+			['The deny of "%s" reaches the owner through "%s": a record keeps the person who manages it. Deny the groups or accounts to keep out instead.', ['read', 'behandelaars']],
+			['Could not read that expiry date', []],
+		];
+		foreach ($cases as [$key, $values]) {
+			$sent = vsprintf($key, $values);
+			$out  = $middleware->afterController(null, 'x', new JSONResponse(['message' => $sent], 400));
+			$this->assertSame(vsprintf($nl[$key], $values), $out->getData()['message'], $key);
+			$this->assertNotSame($sent, $out->getData()['message'], $key);
+		}
+
+		$files = glob(__DIR__ . '/../../../l10n/*.json');
+		$this->assertCount(37, $files);
+		foreach (array_column($cases, 0) as $key) {
+			if (str_contains($key, '%s') === true) {
+				$this->assertContains($key, ErrorMessageTranslationMiddleware::TEMPLATES, $key);
+			}
+
+			foreach ($files as $file) {
+				$translations = json_decode((string)file_get_contents($file), true)['translations'];
+				$this->assertArrayHasKey($key, $translations, basename($file));
+				if (basename($file) !== 'en.json') {
+					$this->assertNotSame($key, $translations[$key], basename($file));
+					$this->assertSame(substr_count($key, '%s'), substr_count($translations[$key], '%s'), basename($file));
+				}
+			}
+		}
+	}//end testTheDenyListAndLinkExpiryRefusalsAreTranslatedEverywhere()
+
+	/**
+	 * The share "what crosses" 400s the federation controller answers in `error` read in the Dutch catalogue's words
+	 * with the part list in place, and each is translated in every backend locale but English (#1904).
+	 *
+	 * @return void
+	 */
+	public function testTheShareCrossesRefusalsAreTranslatedEverywhere(): void {
+		$nl   = json_decode((string)file_get_contents(__DIR__ . '/../../../l10n/nl.json'), true)['translations'];
+		$l10n = $this->createMock(IL10N::class);
+		$l10n->method('t')->willReturnCallback(
+			static fn (string $text, array $parameters=[]): string => vsprintf(($nl[$text] ?? $text), $parameters)
+		);
+		$middleware = new ErrorMessageTranslationMiddleware(l10n: $l10n);
+
+		$cases = [
+			'What crosses must be a list of: %s',
+			'Unknown part of an object to share; known parts are: %s',
+		];
+		foreach ($cases as $key) {
+			$sent = vsprintf($key, ['data, files, timeline']);
+			$out  = $middleware->afterController(null, 'x', new JSONResponse(['error' => $sent], 400));
+			$this->assertSame(vsprintf($nl[$key], ['data, files, timeline']), $out->getData()['error'], $key);
+			$this->assertNotSame($sent, $out->getData()['error'], $key);
+			$this->assertContains($key, ErrorMessageTranslationMiddleware::TEMPLATES, $key);
+
+			foreach (glob(__DIR__ . '/../../../l10n/*.json') as $file) {
+				$translations = json_decode((string)file_get_contents($file), true)['translations'];
+				$this->assertArrayHasKey($key, $translations, basename($file));
+				if (basename($file) !== 'en.json') {
+					$this->assertNotSame($key, $translations[$key], basename($file));
+					$this->assertSame(1, substr_count($translations[$key], '%s'), basename($file));
+				}
+			}
+		}
+	}//end testTheShareCrossesRefusalsAreTranslatedEverywhere()
+
+	/**
+	 * The object graph transfer refusals the transfer controller answers in `message` (policy gaps, foreign objects,
+	 * unreadable objects, unknown target organisation, invalid policy) read in the Dutch catalogue's words with the
+	 * value in place, and each is translated in every backend locale but English (#1904).
+	 *
+	 * @return void
+	 */
+	public function testTheObjectGraphTransferRefusalsAreTranslatedEverywhere(): void {
+		$nl   = json_decode((string)file_get_contents(__DIR__ . '/../../../l10n/nl.json'), true)['translations'];
+		$l10n = $this->createMock(IL10N::class);
+		$l10n->method('t')->willReturnCallback(
+			static fn (string $text, array $parameters=[]): string => vsprintf(($nl[$text] ?? $text), $parameters)
+		);
+		$middleware = new ErrorMessageTranslationMiddleware(l10n: $l10n);
+
+		$cases = [
+			['Name a policy (move, copy or drop) for the schemas the transfer reaches: %s', 'contacts, notes', 400],
+			[
+				'These objects belong to another organisation than the one the transfer leaves and cannot be moved; copy or drop them: %s',
+				'5b0c3f1e-0000-4000-8000-000000000001',
+				400,
+			],
+			['The transfer reaches an object you may not read: %s', '5b0c3f1e-0000-4000-8000-000000000002', 403],
+			['Organisation not found: %s', '5b0c3f1e-0000-4000-8000-000000000003', 404],
+			['The policy for schema %s must be move, copy or drop', '42', 400],
+		];
+		foreach ($cases as [$key, $value, $status]) {
+			$sent = sprintf($key, $value);
+			$out  = $middleware->afterController(null, 'x', new JSONResponse(['message' => $sent], $status));
+			$this->assertSame(sprintf($nl[$key], $value), $out->getData()['message'], $key);
+			$this->assertNotSame($sent, $out->getData()['message'], $key);
+			$this->assertContains($key, ErrorMessageTranslationMiddleware::TEMPLATES, $key);
+
+			foreach (glob(__DIR__ . '/../../../l10n/*.json') as $file) {
+				$translations = json_decode((string)file_get_contents($file), true)['translations'];
+				$this->assertArrayHasKey($key, $translations, basename($file));
+				if (basename($file) !== 'en.json') {
+					$this->assertNotSame($key, $translations[$key], basename($file));
+					$this->assertSame(1, substr_count($translations[$key], '%s'), basename($file));
+				}
+			}
+		}
+	}//end testTheObjectGraphTransferRefusalsAreTranslatedEverywhere()
+
+	/**
+	 * The external-table write refusals that carry no SQLSTATE (composite id shape, generic constraint, unknown or
+	 * non-scalar property, missing composite key column), which ObjectSourceErrorMiddleware answers in `error`, read
+	 * in the Dutch catalogue's words with the column in place, and each is translated in every backend locale but
+	 * English (#1904).
+	 *
+	 * @return void
+	 */
+	public function testTheExternalTableShapeRefusalsAreTranslatedEverywhere(): void {
+		$nl   = json_decode((string)file_get_contents(__DIR__ . '/../../../l10n/nl.json'), true)['translations'];
+		$l10n = $this->createMock(IL10N::class);
+		$l10n->method('t')->willReturnCallback(
+			static fn (string $text, array $parameters=[]): string => vsprintf(($nl[$text] ?? $text), $parameters)
+		);
+		$middleware = new ErrorMessageTranslationMiddleware(l10n: $l10n);
+
+		$cases = [
+			["The object id does not match the table's composite key shape.", null, 400],
+			['A constraint on the external table was violated.', null, 422],
+			['Property "%s" is not a column of the external table.', 'postcode', 400],
+			['Property "%s" must be a scalar value.', 'postcode', 400],
+			['Composite-key inserts must supply every key column; "%s" is missing.', 'order_id', 400],
+		];
+		foreach ($cases as [$key, $value, $status]) {
+			$sent     = $key;
+			$expected = $nl[$key];
+			if ($value !== null) {
+				$sent     = sprintf($key, $value);
+				$expected = sprintf($nl[$key], $value);
+				$this->assertContains($key, ErrorMessageTranslationMiddleware::TEMPLATES, $key);
+			}
+
+			$out = $middleware->afterController(null, 'x', new JSONResponse(['error' => $sent], $status));
+			$this->assertSame($expected, $out->getData()['error'], $key);
+			$this->assertNotSame($sent, $out->getData()['error'], $key);
+
+			foreach (glob(__DIR__ . '/../../../l10n/*.json') as $file) {
+				$translations = json_decode((string)file_get_contents($file), true)['translations'];
+				$this->assertArrayHasKey($key, $translations, basename($file));
+				if (basename($file) !== 'en.json') {
+					$this->assertNotSame($key, $translations[$key], basename($file));
+					$this->assertSame(substr_count($key, '%s'), substr_count($translations[$key], '%s'), basename($file));
+				}
+			}
+		}
+	}//end testTheExternalTableShapeRefusalsAreTranslatedEverywhere()
+
+	/**
+	 * The 4xx sentences controllers write themselves (object key, audit category, code step right and items, schema
+	 * classification and import reference, inbox counts, content report status, URN lookup, translation
+	 * object, schema delete dispositions, flow subject schema and graph body, share grant check, read rate limit)
+	 * read in the Dutch catalogue's words with their values in place, and each is translated in every backend locale
+	 * but English (#1904).
+	 *
+	 * @return void
+	 */
+	public function testTheControllerWrittenRefusalsAreTranslatedEverywhere(): void {
+		$nl   = json_decode((string)file_get_contents(__DIR__ . '/../../../l10n/nl.json'), true)['translations'];
+		$l10n = $this->createMock(IL10N::class);
+		$l10n->method('t')->willReturnCallback(
+			static fn (string $text, array $parameters=[]): string => vsprintf(($nl[$text] ?? $text), $parameters)
+		);
+		$middleware = new ErrorMessageTranslationMiddleware(l10n: $l10n);
+
+		$cases = [
+			['The key needs a value for: %s.', ['kvkNumber, branch']],
+			['category must be "%s" or "%s"', ['domain', 'administrative']],
+			['Trying a code step needs the right %s.', ['flow.code']],
+			['items must be a list of at most %s objects.', ['50']],
+			['classification must be one of: %s.', ['public, internal']],
+			['A "reference" identifying the %s type/objecttype to import is required.', ['GGM']],
+			['counts must be a list of at most %s inbox queries', ['50']],
+			['status must be one of: %s', ['open, resolved']],
+			['URL is not an OpenRegister object reference', []],
+			['object not found', []],
+			['force and deleteObjects are mutually exclusive: force orphans the objects, deleteObjects removes them. Pick one.', []],
+			["The subject's schema could not be resolved.", []],
+			[
+				'Body does not describe a flow graph: it needs a non-empty "nodes" list whose entries carry an "id", '
+				. 'and a non-empty "edges" list whose entries carry "from"/"to".',
+				[],
+			],
+			['The grant could not be checked against your own rights', []],
+			['Rate limit exceeded', []],
+		];
+		foreach ($cases as [$key, $values]) {
+			$sent = vsprintf($key, $values);
+			$out  = $middleware->afterController(null, 'x', new JSONResponse(['error' => $sent], 400));
+			$this->assertSame(vsprintf($nl[$key], $values), $out->getData()['error'], $key);
+			$this->assertNotSame($sent, $out->getData()['error'], $key);
+			if ($values !== []) {
+				$this->assertContains($key, ErrorMessageTranslationMiddleware::TEMPLATES, $key);
+			}
+
+			foreach (glob(__DIR__ . '/../../../l10n/*.json') as $file) {
+				$translations = json_decode((string)file_get_contents($file), true)['translations'];
+				$this->assertArrayHasKey($key, $translations, basename($file));
+				if (basename($file) !== 'en.json') {
+					$this->assertNotSame($key, $translations[$key], basename($file));
+					$this->assertSame(substr_count($key, '%s'), substr_count($translations[$key], '%s'), basename($file));
+				}
+			}
+		}
+	}//end testTheControllerWrittenRefusalsAreTranslatedEverywhere()
 
 }//end class

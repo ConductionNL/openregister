@@ -31,6 +31,7 @@ use OCA\OpenRegister\Db\AuditTrailMapperInterface;
 use OCA\OpenRegister\Db\Organisation;
 use OCA\OpenRegister\Service\Audit\AuditEntryWriter;
 use OCA\OpenRegister\Service\GraphQL\AdminQueryAudit;
+use OCA\OpenRegister\Service\GraphQL\AdminQueryRequest;
 use OCA\OpenRegister\Service\OrganisationServiceInterface;
 use OCP\IUser;
 use OCP\IUserSession;
@@ -100,9 +101,7 @@ class AdminQueryAuditTest extends TestCase {
 
 		$this->audit()->record(
 			action: AdminQueryAudit::ACTION_RUN,
-			query: 'query Q($bsn: String) { people(bsn: $bsn) { id } }',
-			variables: ['bsn' => '123456789'],
-			operation: 'Q',
+			request: new AdminQueryRequest(query: 'query Q($bsn: String) { people(bsn: $bsn) { id } }', variables: ['bsn' => '123456789'], operation: 'Q'),
 			outcome: ['rows' => 3, 'truncated' => false, 'durationMs' => 12, 'outcome' => 'ok']
 		);
 
@@ -132,9 +131,7 @@ class AdminQueryAuditTest extends TestCase {
 
 		$this->audit()->record(
 			action: AdminQueryAudit::ACTION_EXPORT,
-			query: '{ things { id } }',
-			variables: [],
-			operation: null,
+			request: new AdminQueryRequest(query: '{ things { id } }', variables: [], operation: null),
 			outcome: ['rows' => 1, 'truncated' => false, 'durationMs' => 4, 'outcome' => 'ok', 'format' => 'csv']
 		);
 
@@ -151,9 +148,7 @@ class AdminQueryAuditTest extends TestCase {
 		$huge = str_repeat('a', 9000);
 		$this->audit()->record(
 			action: AdminQueryAudit::ACTION_RUN,
-			query: $huge,
-			variables: [],
-			operation: null,
+			request: new AdminQueryRequest(query: $huge, variables: [], operation: null),
 			outcome: ['rows' => 0, 'truncated' => false, 'durationMs' => 0, 'outcome' => 'ok']
 		);
 

@@ -58,6 +58,19 @@ use Psr\Log\LoggerInterface;
 class FileSettingsController extends Controller {
 
 	/**
+	 * The cURL options of a JSON GET with a ten-second timeout.
+	 *
+	 * @var array<int, mixed>
+	 */
+	private const JSON_GET_OPTIONS = [
+		CURLOPT_RETURNTRANSFER => true,
+		CURLOPT_HTTPHEADER => [
+			'Content-Type: application/json',
+		],
+		CURLOPT_TIMEOUT => 10,
+	];
+
+	/**
 	 * The file extraction statistics served when nothing could be measured, in response order.
 	 *
 	 * Extraction keeps no per-file queue state, so pendingFiles, failed and processing stay 0
@@ -201,25 +214,9 @@ class FileSettingsController extends Controller {
 	 */
 	public function updateFileSettings(): JSONResponse {
 		try {
-			$data = $this->request->getParams();
+			$data = self::withSelectedIds(data: $this->request->getParams());
 
-			// Extract IDs from objects sent by frontend.
-			if (($data['provider'] ?? null) !== null && is_array($data['provider']) === true) {
-				$data['provider'] = $data['provider']['id'] ?? null;
-			}
-
-			if (($data['chunkingStrategy'] ?? null) !== null && is_array($data['chunkingStrategy']) === true) {
-				$data['chunkingStrategy'] = $data['chunkingStrategy']['id'] ?? null;
-			}
-
-			$result = $this->settingsService->updateFileSettingsOnly($data);
-			return new JSONResponse(
-				data: [
-					'success' => true,
-					'message' => 'File settings updated successfully',
-					'data' => $result,
-				]
-			);
+			return self::updatedResponse(result: $this->settingsService->updateFileSettingsOnly($data));
 		} catch (ConfidenceThresholdOutOfRangeException | UnknownPatternSetException | UnknownMaskFormException
 			| UploadPartSizeOutOfRangeException | PersonRegisterPurposeMissingException $e
 		) {
@@ -229,6 +226,40 @@ class FileSettingsController extends Controller {
 			return $this->error(message: $e->getMessage());
 		}//end try
 	}//end updateFileSettings()
+
+	/**
+	 * The answer to a successful settings update.
+	 *
+	 * @param array $result The saved file settings.
+	 *
+	 * @return JSONResponse The answer.
+	 */
+	private static function updatedResponse(array $result): JSONResponse {
+		return new JSONResponse(
+			data: [
+				'success' => true,
+				'message' => 'File settings updated successfully',
+				'data' => $result,
+			]
+		);
+	}//end updatedResponse()
+
+	/**
+	 * The request data with `provider` and `chunkingStrategy` reduced to the id of the object the frontend sent.
+	 *
+	 * @param array<string, mixed> $data The request parameters.
+	 *
+	 * @return array<string, mixed> The data to save.
+	 */
+	private static function withSelectedIds(array $data): array {
+		foreach (['provider', 'chunkingStrategy'] as $key) {
+			if (($data[$key] ?? null) !== null && is_array($data[$key]) === true) {
+				$data[$key] = $data[$key]['id'] ?? null;
+			}
+		}
+
+		return $data;
+	}//end withSelectedIds()
 
 	/**
 	 * Test Dolphin API connection
@@ -253,20 +284,30 @@ class FileSettingsController extends Controller {
 				return $this->error(message: 'API endpoint and API key are required', status: 400);
 			}
 
-			$headers = [
-				'Authorization: Bearer ' . $apiKey,
-				'Content-Type: application/json',
-			];
-
-			$result = $this->performHealthCheck(
-				probe: new ServiceHealthProbe(serviceName: 'Dolphin', url: $apiEndpoint . '/health', headers: $headers)
-			);
+			$result = $this->performHealthCheck(probe: self::dolphinProbe(apiEndpoint: $apiEndpoint, apiKey: $apiKey));
 
 			return new JSONResponse(data: $result);
 		} catch (Exception $e) {
 			return $this->error(message: $e->getMessage());
 		}//end try
 	}//end testDolphinConnection()
+
+	/**
+	 * The health probe for a Dolphin endpoint, authenticated with its API key.
+	 *
+	 * @param string $apiEndpoint Dolphin API endpoint URL
+	 * @param string $apiKey      Dolphin API key
+	 *
+	 * @return ServiceHealthProbe The probe.
+	 */
+	private static function dolphinProbe(string $apiEndpoint, string $apiKey): ServiceHealthProbe {
+		$headers = [
+			'Authorization: Bearer ' . $apiKey,
+			'Content-Type: application/json',
+		];
+
+		return new ServiceHealthProbe(serviceName: 'Dolphin', url: $apiEndpoint . '/health', headers: $headers);
+	}//end dolphinProbe()
 
 	/**
 	 * Test Presidio API connection
@@ -290,21 +331,31 @@ class FileSettingsController extends Controller {
 				return $this->error(message: 'API endpoint is required', status: 400);
 			}
 
-			$result = $this->performHealthCheck(
-				probe: new ServiceHealthProbe(serviceName: 'Presidio', url: $apiEndpoint . '/health')
-			);
-
-			if ($result['success'] === true) {
-				// Try to get supported entities.
-				$capabilities = $this->fetchPresidioCapabilities(apiEndpoint: $apiEndpoint);
-				$result['capabilities'] = $capabilities;
-			}
-
-			return new JSONResponse(data: $result);
+			return new JSONResponse(data: $this->presidioHealth(apiEndpoint: $apiEndpoint));
 		} catch (Exception $e) {
 			return $this->error(message: $e->getMessage());
 		}//end try
 	}//end testPresidioConnection()
+
+	/**
+	 * Presidio's health check, with its supported entities when it is up.
+	 *
+	 * @param string $apiEndpoint Presidio API endpoint URL
+	 *
+	 * @return array The health check result, with `capabilities` on success.
+	 */
+	private function presidioHealth(string $apiEndpoint): array {
+		$result = $this->performHealthCheck(
+			probe: new ServiceHealthProbe(serviceName: 'Presidio', url: $apiEndpoint . '/health')
+		);
+
+		if ($result['success'] === true) {
+			// Try to get supported entities.
+			$result['capabilities'] = $this->fetchPresidioCapabilities(apiEndpoint: $apiEndpoint);
+		}
+
+		return $result;
+	}//end presidioHealth()
 
 	/**
 	 * Test OpenAnonymiser ExApp availability.
@@ -341,25 +392,27 @@ class FileSettingsController extends Controller {
 			$service = $this->container->get(AnonymisationBackendServiceInterface::class);
 			$probe = $service->testConnection(method: BackendMethodsInterface::METHOD_OPENANONYMISER);
 
-			if ($probe->reachable === true) {
-				return new JSONResponse(
-					data: [
-						'success' => true,
-						'message' => 'OpenAnonymiser ExApp detected via AppAPI',
-					]
-				);
-			}
-
-			return new JSONResponse(
-				data: [
-					'success' => false,
-					'error' => ($probe->error ?? 'OpenAnonymiser ExApp not available'),
-				]
-			);
+			return new JSONResponse(data: self::openAnonymiserResult(reachable: $probe->reachable, error: $probe->error));
 		} catch (Exception $e) {
 			return $this->error(message: $e->getMessage());
 		}//end try
 	}//end testOpenAnonymiserConnection()
+
+	/**
+	 * The connection-test answer for an OpenAnonymiser probe.
+	 *
+	 * @param bool        $reachable Whether the AppAPI probe reached the ExApp.
+	 * @param string|null $error     The probe's error, if any.
+	 *
+	 * @return array{success: bool, message?: string, error?: string} The answer.
+	 */
+	private static function openAnonymiserResult(bool $reachable, ?string $error): array {
+		if ($reachable === true) {
+			return ['success' => true, 'message' => 'OpenAnonymiser ExApp detected via AppAPI'];
+		}
+
+		return ['success' => false, 'error' => ($error ?? 'OpenAnonymiser ExApp not available')];
+	}//end openAnonymiserResult()
 
 	/**
 	 * Get file extraction statistics
@@ -557,31 +610,33 @@ class FileSettingsController extends Controller {
 	 *              the file-index HTTP surface is owned by retrofit-2026-05-25-bw2-ctrl-1/tasks.md#task-2.
 	 */
 	private function fetchPresidioCapabilities(string $apiEndpoint): array {
-		$capabilities = [];
-
-		$ch = curl_init($apiEndpoint . '/supportedentities');
-		curl_setopt_array(
-			$ch,
-			[
-				CURLOPT_RETURNTRANSFER => true,
-				CURLOPT_HTTPHEADER => [
-					'Content-Type: application/json',
-				],
-				CURLOPT_TIMEOUT => 10,
-			]
-		);
-		$entitiesResponse = curl_exec($ch);
-		// No curl_close(): deprecated since PHP 8.0 and a no-op — the
-		// CurlHandle object is freed when it goes out of scope.
-		if ($entitiesResponse !== false) {
-			$entities = json_decode($entitiesResponse, true);
-			if (is_array($entities) === true) {
-				$capabilities['supported_entities'] = $entities;
-			}
+		$entities = self::fetchJson(url: $apiEndpoint . '/supportedentities');
+		if (is_array($entities) === true) {
+			return ['supported_entities' => $entities];
 		}
 
-		return $capabilities;
+		return [];
 	}//end fetchPresidioCapabilities()
+
+	/**
+	 * GET a URL as JSON with a ten-second timeout.
+	 *
+	 * @param string $url The URL.
+	 *
+	 * @return mixed The decoded body, or null when the request failed or the body is not JSON.
+	 */
+	private static function fetchJson(string $url): mixed {
+		$ch = curl_init($url);
+		curl_setopt_array($ch, self::JSON_GET_OPTIONS);
+		$response = curl_exec($ch);
+		// No curl_close(): deprecated since PHP 8.0 and a no-op — the
+		// CurlHandle object is freed when it goes out of scope.
+		if (is_string($response) === false) {
+			return null;
+		}
+
+		return json_decode($response, true);
+	}//end fetchJson()
 
 	/**
 	 * A failed response: `success` false and the error.

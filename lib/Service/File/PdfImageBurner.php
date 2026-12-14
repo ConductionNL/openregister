@@ -94,7 +94,19 @@ class PdfImageBurner implements PdfPageImagesInterface {
 
 		$blanker->blank(doc: $pdf->doc, pages: $blanked);
 
-		$serialised = false;
+		return $this->serialised(pdf: $pdf);
+	}//end burn()
+
+	/**
+	 * The burned PDF's bytes, rebuilt.
+	 *
+	 * @param PdfImageDecoder $pdf The burned PDF.
+	 *
+	 * @throws ImageRegionNotBurnableException When it cannot be written.
+	 *
+	 * @return string The bytes.
+	 */
+	private function serialised(PdfImageDecoder $pdf): string {
 		try {
 			$serialised = $pdf->doc->to_pdf_file_s(rebuild: true);
 		} catch (Throwable) {
@@ -102,11 +114,11 @@ class PdfImageBurner implements PdfPageImagesInterface {
 		}
 
 		if (is_string($serialised) === false || $serialised === '') {
-			throw new ImageRegionNotBurnableException(fileName: $fileName, reason: 'the burned PDF could not be written.');
+			throw new ImageRegionNotBurnableException(fileName: $pdf->fileName, reason: 'the burned PDF could not be written.');
 		}
 
 		return $serialised;
-	}//end burn()
+	}//end serialised()
 
 	/**
 	 * The image of every page that holds exactly one decodable image, as PNG, by 1-based page.
@@ -132,13 +144,10 @@ class PdfImageBurner implements PdfPageImagesInterface {
 		$pageCount = $pdf->pageCount();
 		for ($page = 1; $page <= $pageCount; $page++) {
 			try {
-				[$raster] = $pdf->raster(image: $pdf->pageImage(page: $page));
+				$images[$page] = $this->png(image: $pdf->raster(image: $pdf->pageImage(page: $page))[0]);
 			} catch (PdfImageUnreadableException $e) {
 				$skipped[$page] = $e->reason;
-				continue;
 			}
-
-			$images[$page] = $this->png(image: $raster);
 		}
 
 		return ['images' => $images, 'skipped' => $skipped];
@@ -197,30 +206,55 @@ class PdfImageBurner implements PdfPageImagesInterface {
 	 * @return array<int, list<ImageRegion>> The regions per 1-based page, each with page null.
 	 */
 	private function regionsByPage(array $regions, PdfImageDecoder $pdf): array {
-		$pageCount = $pdf->pageCount();
 		$byPage = [];
 		foreach ($regions as $region) {
-			$page = ($region->page ?? 0);
-			if ($page < 1 || $page > $pageCount) {
-				throw new ImageRegionNotBurnableException(
-					fileName: $pdf->fileName,
-					reason: sprintf('the PDF has %d pages, so the region addresses none of them.', $pageCount),
-					region: $region
-				);
-			}
-
-			$byPage[$page][] = new ImageRegion(
-				page: null,
-				box: $region->box,
-				entityType: $region->entityType,
-				confidence: $region->confidence,
-				source: $region->source,
-				relationId: $region->relationId
-			);
+			$byPage[self::pageOf(region: $region, pdf: $pdf)][] = self::standalone(region: $region);
 		}
 
 		return $byPage;
 	}//end regionsByPage()
+
+	/**
+	 * The 1-based PDF page a region addresses.
+	 *
+	 * @param ImageRegion     $region The region.
+	 * @param PdfImageDecoder $pdf    The PDF, for its pages and the refusal.
+	 *
+	 * @throws ImageRegionNotBurnableException When the region names no page of the PDF.
+	 *
+	 * @return int The page.
+	 */
+	private static function pageOf(ImageRegion $region, PdfImageDecoder $pdf): int {
+		$pageCount = $pdf->pageCount();
+		$page      = ($region->page ?? 0);
+		if ($page < 1 || $page > $pageCount) {
+			throw new ImageRegionNotBurnableException(
+				fileName: $pdf->fileName,
+				reason: sprintf('the PDF has %d pages, so the region addresses none of them.', $pageCount),
+				region: $region
+			);
+		}
+
+		return $page;
+	}//end pageOf()
+
+	/**
+	 * The region without its page, as burned into the page's single image.
+	 *
+	 * @param ImageRegion $region The region.
+	 *
+	 * @return ImageRegion The same region with page null.
+	 */
+	private static function standalone(ImageRegion $region): ImageRegion {
+		return new ImageRegion(
+			page: null,
+			box: $region->box,
+			entityType: $region->entityType,
+			confidence: $region->confidence,
+			source: $region->source,
+			relationId: $region->relationId
+		);
+	}//end standalone()
 
 	/**
 	 * Burn the regions into an image XObject and answer its replacement.
@@ -269,14 +303,27 @@ class PdfImageBurner implements PdfPageImagesInterface {
 			'BitsPerComponent' => 8,
 			'Filter' => '/FlateDecode',
 		];
-		foreach (['Decode', 'SMask', 'Interpolate', 'Intent'] as $kept) {
-			if (isset($image[$kept]) === true) {
-				$fields[$kept] = $image[$kept];
+
+		return array_merge($fields, self::keptFields(image: $image));
+	}//end replacementFields()
+
+	/**
+	 * The original's decode, mask and rendering keys that a replacement keeps, where present.
+	 *
+	 * @param PDFObject $image The original image XObject.
+	 *
+	 * @return array<string, mixed> The kept fields.
+	 */
+	private static function keptFields(PDFObject $image): array {
+		$kept = [];
+		foreach (['Decode', 'SMask', 'Interpolate', 'Intent'] as $key) {
+			if (isset($image[$key]) === true) {
+				$kept[$key] = $image[$key];
 			}
 		}
 
-		return $fields;
-	}//end replacementFields()
+		return $kept;
+	}//end keptFields()
 
 	/**
 	 * The samples of a raster, row by row, in the image's own component count.
@@ -292,19 +339,29 @@ class PdfImageBurner implements PdfPageImagesInterface {
 		$height = imagesy($image);
 		for ($y = 0; $y < $height; $y++) {
 			for ($x = 0; $x < $width; $x++) {
-				$colour = imagecolorat($image, $x, $y);
-				$red = (($colour >> 16) & 0xFF);
-				if ($components === 1) {
-					$samples .= chr($red);
-					continue;
-				}
-
-				$samples .= chr($red) . chr((($colour >> 8) & 0xFF)) . chr(($colour & 0xFF));
+				$samples .= self::sample(colour: (int)imagecolorat($image, $x, $y), components: $components);
 			}
 		}
 
 		return $samples;
 	}//end samples()
+
+	/**
+	 * One pixel's sample: its red channel for grey, else red, green and blue.
+	 *
+	 * @param int $colour     The truecolour pixel.
+	 * @param int $components 1 or 3.
+	 *
+	 * @return string The sample bytes.
+	 */
+	private static function sample(int $colour, int $components): string {
+		$red = chr((($colour >> 16) & 0xFF));
+		if ($components === 1) {
+			return $red;
+		}
+
+		return $red . chr((($colour >> 8) & 0xFF)) . chr(($colour & 0xFF));
+	}//end sample()
 
 	/**
 	 * Decode ASCII85 (PDF's ASCII85Decode filter).
@@ -319,42 +376,119 @@ class PdfImageBurner implements PdfPageImagesInterface {
 	 * @spec openspec/specs/image-anonymisation/spec.md#requirement-a-born-digital-pdfs-embedded-images-reach-the-detectors-req-ais-005
 	 */
 	public static function ascii85(string $data): ?string {
-		// Whitespace out, then the optional `<~` at the start and everything from the first `~>` on.
-		$data = (string)preg_replace(['/\s+/', '/^<~/'], '', $data);
-		$data = explode('~>', $data, 2)[0];
-
-		$out   = '';
-		$group = [];
+		$data   = self::ascii85Body(data: $data);
+		$out    = '';
+		$group  = [];
 		$length = strlen($data);
 		for ($i = 0; $i < $length; $i++) {
-			if ($data[$i] === 'z' && $group === []) {
-				$out .= "\0\0\0\0";
-				continue;
-			}
-
-			$digit = (ord($data[$i]) - 33);
-			if ($digit < 0 || $digit > 84) {
+			$bytes = self::ascii85Step(char: $data[$i], group: $group);
+			if ($bytes === null) {
 				return null;
 			}
 
-			$group[] = $digit;
-			if (count($group) === 5) {
-				$out  .= self::ascii85Group(digits: $group, bytes: 4);
-				$group = [];
-			}
+			$out .= $bytes;
 		}
 
+		return self::ascii85Tail(out: $out, group: $group);
+	}//end ascii85()
+
+	/**
+	 * The ASCII85 data without whitespace, the optional `<~` and everything from the first `~>` on.
+	 *
+	 * @param string $data The encoded stream.
+	 *
+	 * @return string The digits.
+	 *
+	 * @spec openspec/specs/image-anonymisation/spec.md#requirement-a-born-digital-pdfs-embedded-images-reach-the-detectors-req-ais-005
+	 */
+	private static function ascii85Body(string $data): string {
+		$data = (string)preg_replace(['/\s+/', '/^<~/'], '', $data);
+
+		return explode('~>', $data, 2)[0];
+	}//end ascii85Body()
+
+	/**
+	 * Read one ASCII85 character into the open group.
+	 *
+	 * @param string    $char  The character.
+	 * @param list<int> $group The digits of the open group; a full group is decoded and emptied.
+	 *
+	 * @return string|null The bytes it completes (often none), or null when it is not ASCII85.
+	 *
+	 * @spec openspec/specs/image-anonymisation/spec.md#requirement-a-born-digital-pdfs-embedded-images-reach-the-detectors-req-ais-005
+	 */
+	private static function ascii85Step(string $char, array &$group): ?string {
+		if ($char === 'z' && $group === []) {
+			return "\0\0\0\0";
+		}
+
+		$digit = self::ascii85Digit(char: $char);
+		if ($digit === null) {
+			return null;
+		}
+
+		$group[] = $digit;
+		return self::ascii85Flush(group: $group);
+	}//end ascii85Step()
+
+	/**
+	 * The base-85 digit of one character, or null when it is not an ASCII85 digit.
+	 *
+	 * @param string $char The character.
+	 *
+	 * @return int|null The digit, 0 to 84.
+	 *
+	 * @spec openspec/specs/image-anonymisation/spec.md#requirement-a-born-digital-pdfs-embedded-images-reach-the-detectors-req-ais-005
+	 */
+	private static function ascii85Digit(string $char): ?int {
+		$digit = (ord($char) - 33);
+		if ($digit < 0 || $digit > 84) {
+			return null;
+		}
+
+		return $digit;
+	}//end ascii85Digit()
+
+	/**
+	 * Decode the open group once it holds five digits, and empty it.
+	 *
+	 * @param list<int> $group The digits of the open group.
+	 *
+	 * @return string The four bytes of a full group, or '' while it is still open.
+	 *
+	 * @spec openspec/specs/image-anonymisation/spec.md#requirement-a-born-digital-pdfs-embedded-images-reach-the-detectors-req-ais-005
+	 */
+	private static function ascii85Flush(array &$group): string {
+		if (count($group) < 5) {
+			return '';
+		}
+
+		$bytes = self::ascii85Group(digits: $group, bytes: 4);
+		$group = [];
+		return $bytes;
+	}//end ascii85Flush()
+
+	/**
+	 * The decoded bytes with a final partial group of n characters added as n - 1 bytes.
+	 *
+	 * @param string    $out   The bytes decoded so far.
+	 * @param list<int> $group The digits of the final partial group, if any.
+	 *
+	 * @return string|null The bytes, or null when the final group is a single character.
+	 *
+	 * @spec openspec/specs/image-anonymisation/spec.md#requirement-a-born-digital-pdfs-embedded-images-reach-the-detectors-req-ais-005
+	 */
+	private static function ascii85Tail(string $out, array $group): ?string {
 		if (count($group) === 1) {
 			return null;
 		}
 
-		if ($group !== []) {
-			$bytes = (count($group) - 1);
-			$out  .= self::ascii85Group(digits: array_pad($group, 5, 84), bytes: $bytes);
+		if ($group === []) {
+			return $out;
 		}
 
-		return $out;
-	}//end ascii85()
+		return $out . self::ascii85Group(digits: array_pad($group, 5, 84), bytes: (count($group) - 1));
+	}//end ascii85Tail()
 
 	/**
 	 * The first bytes of one five-digit ASCII85 group.

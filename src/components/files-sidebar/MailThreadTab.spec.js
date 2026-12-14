@@ -85,6 +85,16 @@ beforeEach(() => {
 })
 
 describe('MailThreadTab', () => {
+	it('reads a malformed answer as an empty thread without a position', async () => {
+		axios.get.mockResolvedValue({ data: { thread: 'nope', position: '3' } })
+		const wrapper = await mountTab(4)
+
+		expect(wrapper.vm.thread).toEqual([])
+		expect(wrapper.vm.position).toBeNull()
+		expect(wrapper.vm.loading).toBe(false)
+		expect(wrapper.vm.error).toBe(false)
+	})
+
 	it('asks the thread endpoint for the shown file', async () => {
 		axios.get.mockResolvedValue({ data: { thread: [], position: null } })
 		await mountTab(4)

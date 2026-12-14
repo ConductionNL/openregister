@@ -71,6 +71,7 @@ use OCA\OpenRegister\Service\Sharing\AccessLinkTerms;
 use OCA\OpenRegister\Service\Sharing\AccessLinkUse;
 use OCA\OpenRegister\Service\Sharing\LinkJourneyGuard;
 use OCA\OpenRegister\Service\Sharing\LinkMintRequest;
+use OCP\Files\File;
 use OCP\AppFramework\Controller;
 use OCP\AppFramework\Http;
 use OCP\AppFramework\Http\Response;
@@ -184,17 +185,28 @@ class AccessLinkController extends Controller {
 		AccessLinkControllerServices $services,
 	) {
 		parent::__construct(appName: AppIdentity::APP_ID, request: $request);
+		$this->assignDomain(services: $services);
+		$this->userSession = $services->platform->userSession;
+		$this->logger = $services->platform->logger;
+		$this->urls = $services->urls;
+		$this->rejections = self::rejectionCounter(platform: $services->platform);
+	}//end __construct()
+
+	/**
+	 * Take the link domain's collaborators from the services bundle.
+	 *
+	 * @param AccessLinkControllerServices $services The access link controller services.
+	 *
+	 * @return void
+	 */
+	private function assignDomain(AccessLinkControllerServices $services): void {
 		$this->links = $services->domain->links;
 		$this->reader = $services->domain->reader;
 		$this->mintGuard = $services->domain->mintGuard;
 		$this->acts = $services->domain->acts;
 		$this->subjectLinks = $services->domain->subjectLinks;
 		$this->journeys = $services->domain->journeys;
-		$this->userSession = $services->platform->userSession;
-		$this->logger = $services->platform->logger;
-		$this->urls = $services->urls;
-		$this->rejections = self::rejectionCounter(platform: $services->platform);
-	}//end __construct()
+	}//end assignDomain()
 
 	/**
 	 * The counter of rejected anchors and passwords on this surface.
@@ -244,12 +256,24 @@ class AccessLinkController extends Controller {
 
 		$this->links->recordUse(link: $link, use: $this->useOf(act: AccessLinkServiceInterface::ACT_READ, object: $object));
 
+		return new JSONResponse(array_merge(['link' => $link->publicDescriptor()], $this->withHolderFile(body: $body, anchor: $anchor)));
+	}//end open()
+
+	/**
+	 * The served body with its file descriptor, if any, as the holder can use it.
+	 *
+	 * @param array<string, mixed> $body   The body the reader served.
+	 * @param string               $anchor The anchor from the URL.
+	 *
+	 * @return array<string, mixed>
+	 */
+	private function withHolderFile(array $body, string $anchor): array {
 		if (isset($body['file']) === true && is_array($body['file']) === true) {
 			$body['file'] = $this->holderFile(file: $body['file'], anchor: $anchor);
 		}
 
-		return new JSONResponse(array_merge(['link' => $link->publicDescriptor()], $body));
-	}//end open()
+		return $body;
+	}//end withHolderFile()
 
 	/**
 	 * GET /api/public/links/{anchor}/download
@@ -277,24 +301,61 @@ class AccessLinkController extends Controller {
 			return $act;
 		}
 
-		$file = $this->reader->file(link: $act->link, object: $act->object);
-		if ($file === null) {
-			return $this->rejected();
-		}
-
-		try {
-			$stream = $file->fopen('rb');
-		} catch (Throwable $e) {
-			$this->logger->warning('[AccessLinkController] A linked file could not be opened: ' . $e->getMessage());
-			$stream = false;
-		}
-
-		if ($stream === false) {
+		$response = $this->attachmentOf(file: $this->reader->file(link: $act->link, object: $act->object));
+		if ($response === null) {
 			return $this->rejected();
 		}
 
 		$this->links->recordUse(link: $act->link, use: $this->useOf(act: AccessLinkServiceInterface::ACT_READ, object: $act->object));
 
+		return $response;
+	}//end download()
+
+	/**
+	 * The download response for the linked file, or null when there is no file or it cannot be opened.
+	 *
+	 * @param File|null $file The linked file.
+	 *
+	 * @return StreamResponse|null
+	 */
+	private function attachmentOf(?File $file): ?StreamResponse {
+		if ($file === null) {
+			return null;
+		}
+
+		$stream = $this->openStream(file: $file);
+		if ($stream === false) {
+			return null;
+		}
+
+		return self::attachment(stream: $stream, file: $file);
+	}//end attachmentOf()
+
+	/**
+	 * The linked file opened for reading, or false when it cannot be opened.
+	 *
+	 * @param File $file The linked file.
+	 *
+	 * @return resource|false
+	 */
+	private function openStream(File $file): mixed {
+		try {
+			return $file->fopen('rb');
+		} catch (Throwable $e) {
+			$this->logger->warning('[AccessLinkController] A linked file could not be opened: ' . $e->getMessage());
+			return false;
+		}
+	}//end openStream()
+
+	/**
+	 * The download response: the stream as an attachment, never sniffed or cached.
+	 *
+	 * @param resource $stream The opened file.
+	 * @param File     $file   The linked file.
+	 *
+	 * @return StreamResponse
+	 */
+	private static function attachment(mixed $stream, File $file): StreamResponse {
 		$mimeType = $file->getMimeType();
 		if ($mimeType === '') {
 			$mimeType = 'application/octet-stream';
@@ -307,7 +368,7 @@ class AccessLinkController extends Controller {
 		$response->addHeader('Cache-Control', 'private, no-store');
 
 		return $response;
-	}//end download()
+	}//end attachment()
 
 	/**
 	 * A file descriptor as its holder can use it: downloaded through the link, not the account routes.
@@ -646,19 +707,31 @@ class AccessLinkController extends Controller {
 			return new JSONResponse(['results' => []]);
 		}
 
-		$subjectType = $this->stringParam(name: 'subjectType');
-		$subjectId = $this->stringParam(name: 'subjectId');
-		if ($subjectType === null || $subjectId === null) {
-			return new JSONResponse(['results' => $this->links->listForUser(userId: $user->getUID())]);
-		}
-
-		$rows = $this->subjectLinks->listOn(subjectType: $subjectType, subjectId: $subjectId, userId: $user->getUID());
+		$rows = $this->listedFor(userId: $user->getUID());
 		if ($rows === null) {
 			return $this->notFound();
 		}
 
 		return new JSONResponse(['results' => $rows]);
 	}//end index()
+
+	/**
+	 * The links the caller minted, or, with `subjectType` and `subjectId`, every link on that
+	 * subject when the caller may publish it.
+	 *
+	 * @param string $userId The calling principal.
+	 *
+	 * @return array<int, mixed>|null The links, or null when the caller may not see the subject's links.
+	 */
+	private function listedFor(string $userId): ?array {
+		$subjectType = $this->stringParam(name: 'subjectType');
+		$subjectId = $this->stringParam(name: 'subjectId');
+		if ($subjectType === null || $subjectId === null) {
+			return $this->links->listForUser(userId: $userId);
+		}
+
+		return $this->subjectLinks->listOn(subjectType: $subjectType, subjectId: $subjectId, userId: $userId);
+	}//end listedFor()
 
 	/**
 	 * PUT /api/access-links/{id}
@@ -725,18 +798,28 @@ class AccessLinkController extends Controller {
 			return $this->notFound();
 		}
 
-		if ($this->links->revoke(id: $id, userId: $user->getUID()) === true
-			|| $this->subjectLinks->revokeOn(
-				id: $id,
-				subjectType: (string)$this->stringParam(name: 'subjectType'),
-				subjectId: (string)$this->stringParam(name: 'subjectId')
-			) === true
-		) {
+		if ($this->links->revoke(id: $id, userId: $user->getUID()) === true || $this->revokedOnSubject(id: $id) === true) {
 			return new JSONResponse([], Http::STATUS_OK);
 		}
 
 		return $this->notFound();
 	}//end revoke()
+
+	/**
+	 * Revoke a link on the subject the request names in `subjectType` and `subjectId`,
+	 * when the caller may publish that subject.
+	 *
+	 * @param int $id The link row id.
+	 *
+	 * @return bool Whether the link was revoked.
+	 */
+	private function revokedOnSubject(int $id): bool {
+		return $this->subjectLinks->revokeOn(
+			id: $id,
+			subjectType: (string)$this->stringParam(name: 'subjectType'),
+			subjectId: (string)$this->stringParam(name: 'subjectId')
+		);
+	}//end revokedOnSubject()
 
 	/**
 	 * Admit a holder to one act, or the refusal to send instead.

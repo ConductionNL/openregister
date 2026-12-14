@@ -79,6 +79,7 @@ use OCA\OpenRegister\Support\FilterParams;
 use OCA\OpenRegister\Support\NullFilter;
 use OCA\OpenRegister\Support\OrderParameter;
 use OCA\OpenRegister\Support\QueryLimit;
+use OCP\DB\IResult;
 use OCP\DB\QueryBuilder\ICompositeExpression;
 use OCP\DB\QueryBuilder\IParameter;
 use OCP\DB\QueryBuilder\IQueryBuilder;
@@ -716,20 +717,28 @@ class MagicSearchHandler {
 	 * @param array    $query The search query.
 	 * @param int|null $limit The normalised row limit, null for unlimited.
 	 *
-	 * @return mixed The offset as given, the page's offset, or null
+	 * A negative offset (`_offset=-1`, or `_page=0`) starts at the first row:
+	 * Doctrine refuses a negative OFFSET with an exception, which reached the
+	 * caller as an HTML 500 on every list that passes `_offset` through.
+	 *
+	 * @return int|null The offset, at least 0, or null when none was asked for
 	 *
 	 * @phpstan-param array<string, mixed> $query
 	 *
 	 * @psalm-param array<string, mixed> $query
 	 */
-	private function pageOffset(array $query, ?int $limit): mixed {
+	private function pageOffset(array $query, ?int $limit): ?int {
 		$offset = $query['_offset'] ?? null;
 		$page = $query['_page'] ?? null;
-		if ($page === null || $offset !== null || $limit === null) {
-			return $offset;
+		if ($offset !== null) {
+			return max(0, (int)$offset);
 		}
 
-		return ((int)$page - 1) * $limit;
+		if ($page === null || $limit === null) {
+			return null;
+		}
+
+		return max(0, ((int)$page - 1) * $limit);
 	}//end pageOffset()
 
 	/**
@@ -960,35 +969,60 @@ class MagicSearchHandler {
 		$named->select($named->createFunction($column . ' AS parent_uuid'))
 			->andWhere($named->expr()->isNotNull($named->createFunction($column)))
 			->groupBy($named->createFunction($column));
-		$result     = $named->executeQuery();
-		$referenced = [];
-		foreach ($result->fetchAll() as $row) {
-			$uuid = (string)$row['parent_uuid'];
-			if ($uuid !== '') {
-				$referenced[$uuid] = true;
-			}
-		}
-
-		$result->closeCursor();
+		$referenced = self::uuidSet(result: $named->executeQuery(), column: 'parent_uuid');
 		if ($referenced === []) {
 			return [];
 		}
 
-		$readable = [];
-		foreach (array_chunk(array_keys($referenced), 1000) as $chunk) {
-			$visible = $this->buildFilteredQuery(query: $query, table: $table);
-			$visible->select('t._uuid')
-				->andWhere($visible->expr()->in('t._uuid', $visible->createNamedParameter($chunk, IQueryBuilder::PARAM_STR_ARRAY)));
-			$rows = $visible->executeQuery();
-			foreach ($rows->fetchAll() as $row) {
-				$readable[(string)$row['_uuid']] = true;
-			}
-
-			$rows->closeCursor();
-		}
+		$readable = $this->readableAmong(
+			uuids: array_map('strval', array_keys($referenced)),
+			scoped: fn (): IQueryBuilder => $this->buildFilteredQuery(query: $query, table: $table)
+		);
 
 		return array_values(array_map('strval', array_keys(array_diff_key($referenced, $readable))));
 	}//end hiddenParentsOf()
+
+	/**
+	 * The non-empty uuids of one column of a result, as a set; the cursor is closed after.
+	 *
+	 * @param IResult $result The rows.
+	 * @param string  $column The column carrying the uuid.
+	 *
+	 * @return array<string, true> The uuids as keys.
+	 */
+	private static function uuidSet(IResult $result, string $column): array {
+		$uuids = [];
+		foreach ($result->fetchAll() as $row) {
+			$uuid = (string)$row[$column];
+			if ($uuid !== '') {
+				$uuids[$uuid] = true;
+			}
+		}
+
+		$result->closeCursor();
+
+		return $uuids;
+	}//end uuidSet()
+
+	/**
+	 * Which of the uuids the caller may read, asked in chunks of 1000 on the list's access path.
+	 *
+	 * @param array<int, string> $uuids  The uuids to look up.
+	 * @param \Closure():IQueryBuilder $scoped Builds the filtered query of the table, unselected.
+	 *
+	 * @return array<string, true> The readable uuids as keys.
+	 */
+	private function readableAmong(array $uuids, \Closure $scoped): array {
+		$readable = [];
+		foreach (array_chunk($uuids, 1000) as $chunk) {
+			$visible = $scoped();
+			$visible->select('t._uuid')
+				->andWhere($visible->expr()->in('t._uuid', $visible->createNamedParameter($chunk, IQueryBuilder::PARAM_STR_ARRAY)));
+			$readable += self::uuidSet(result: $visible->executeQuery(), column: '_uuid');
+		}
+
+		return $readable;
+	}//end readableAmong()
 
 	/**
 	 * Mark the objects of a root page whose parent is hidden from the caller.
@@ -1095,19 +1129,16 @@ class MagicSearchHandler {
 			return;
 		}
 
-		$uuids = array_values(array_filter(array_map(static fn (ObjectEntity $object): string => (string)$object->getUuid(), $objects)));
-		try {
-			$counts = $this->childCountsOf(
-				uuids: $uuids,
+		$counts = $this->childCountsOrNone(
+			count: fn (): array => $this->childCountsOf(
+				uuids: array_values(array_filter(array_map(static fn (ObjectEntity $object): string => (string)$object->getUuid(), $objects))),
 				parentColumn: $this->sanitizeColumnName(name: $parent),
 				query: array_intersect_key($query, array_flip(self::CHILD_COUNT_CONTEXT)),
 				table: new MagicReadTable(schema: $schema, registerId: $tableSearch->table->register->getId(), tableName: $tableSearch->tableName)
-			);
-		} catch (\Throwable $e) {
-			$this->logger->warning(
-				message: '[MagicSearchHandler] Child counts could not be read; the page is returned without them',
-				context: ['file' => __FILE__, 'line' => __LINE__, 'table' => $tableSearch->tableName, 'exception' => $e->getMessage()]
-			);
+			),
+			tableName: $tableSearch->tableName
+		);
+		if ($counts === null) {
 			return;
 		}
 
@@ -1115,6 +1146,26 @@ class MagicSearchHandler {
 			$object->setChildCount((int)($counts[(string)$object->getUuid()] ?? 0));
 		}
 	}//end applyChildCounts()
+
+	/**
+	 * Run the child count, or log why it could not be read and answer null.
+	 *
+	 * @param \Closure $count     Reads the counts per parent uuid.
+	 * @param string   $tableName The table read.
+	 *
+	 * @return array<string, int>|null The counts, or null when they could not be read.
+	 */
+	private function childCountsOrNone(\Closure $count, string $tableName): ?array {
+		try {
+			return $count();
+		} catch (\Throwable $e) {
+			$this->logger->warning(
+				message: '[MagicSearchHandler] Child counts could not be read; the page is returned without them',
+				context: ['file' => __FILE__, 'line' => __LINE__, 'table' => $tableName, 'exception' => $e->getMessage()]
+			);
+			return null;
+		}
+	}//end childCountsOrNone()
 
 	/**
 	 * The number of readable children per parent uuid, in one grouped query.
@@ -1433,10 +1484,7 @@ class MagicSearchHandler {
 	private function applyRelatedRowFilters(TableFilterRun $run): void {
 		$query      = $run->query;
 		$registerId = $run->table->registerId;
-		if (array_key_exists('_related', $query) === false
-			&& array_key_exists('_referenced', $query) === false
-			&& array_key_exists(ReferenceFilterParser::KEY, $query) === false
-		) {
+		if (self::asksForRelatedRows(query: $query) === false) {
 			return;
 		}
 
@@ -1447,22 +1495,57 @@ class MagicSearchHandler {
 			);
 		}
 
-		$register = new Register();
-		$register->setId($registerId);
-
 		$this->relatedRows->apply(
 			target: new RelatedRowFilterTarget(
 				qb: $run->qb,
-				register: $register,
-				organisationScopeFor: fn (Schema $related, ?int $relatedRegisterId): array => $this->organisationScopeForRelated(
-					query: $query,
-					related: new MagicReadTable(schema: $related, registerId: $relatedRegisterId)
-				)
+				register: self::registerWithId(registerId: $registerId),
+				organisationScopeFor: $this->relatedOrganisationScopes(query: $query)
 			),
 			query: $query,
 			schema: $run->table->schema
 		);
 	}//end applyRelatedRowFilters()
+
+	/**
+	 * Whether the query carries a related-row filter: `_related`, `_referenced` or `_ref`.
+	 *
+	 * @param array $query The request query.
+	 *
+	 * @return bool True when one of the keys is present.
+	 */
+	private static function asksForRelatedRows(array $query): bool {
+		return array_key_exists('_related', $query) === true
+			|| array_key_exists('_referenced', $query) === true
+			|| array_key_exists(ReferenceFilterParser::KEY, $query) === true;
+	}//end asksForRelatedRows()
+
+	/**
+	 * An unsaved register carrying only its id, as the related-row filters look schemas up by it.
+	 *
+	 * @param int $registerId The register id.
+	 *
+	 * @return Register The register.
+	 */
+	private static function registerWithId(int $registerId): Register {
+		$register = new Register();
+		$register->setId($registerId);
+
+		return $register;
+	}//end registerWithId()
+
+	/**
+	 * The organisation scope of a related schema's table, decided under this query's access posture.
+	 *
+	 * @param array $query The request query, for `_rbac` and `_multitenancy`.
+	 *
+	 * @return \Closure(Schema, ?int): array{mode: string, uuids: array<int, string>} The scope per related table.
+	 */
+	private function relatedOrganisationScopes(array $query): \Closure {
+		return fn (Schema $related, ?int $relatedRegisterId): array => $this->organisationScopeForRelated(
+			query: $query,
+			related: new MagicReadTable(schema: $related, registerId: $relatedRegisterId)
+		);
+	}//end relatedOrganisationScopes()
 
 	/**
 	 * The filtered query of a facet over a field of a referenced object, grouped per value.
@@ -1484,25 +1567,13 @@ class MagicSearchHandler {
 	 * @spec openspec/specs/zoeken-filteren/spec.md
 	 */
 	public function referenceFacetQuery(array $query, MagicReadTable $table, string $property, string $field): ?IQueryBuilder {
-		$registerId = ($table->registerId ?? $this->registerIdFromQuery(query: $query));
-		if ($registerId === null) {
-			throw new InvalidArgumentException(
-				'A facet through a reference needs to know which register to look the referenced schema up in.'
-			);
-		}
-
-		$qb       = $this->buildFilteredQuery(query: $query, table: $table);
-		$register = new Register();
-		$register->setId($registerId);
-
+		$registerId = $this->facetRegisterId(query: $query, table: $table);
+		$qb         = $this->buildFilteredQuery(query: $query, table: $table);
 		$expression = $this->relatedRows->joinReferenceForFacet(
 			target: new RelatedRowFilterTarget(
 				qb: $qb,
-				register: $register,
-				organisationScopeFor: fn (Schema $related, ?int $relatedRegisterId): array => $this->organisationScopeForRelated(
-					query: $query,
-					related: new MagicReadTable(schema: $related, registerId: $relatedRegisterId)
-				)
+				register: self::registerWithId(registerId: $registerId),
+				organisationScopeFor: $this->relatedOrganisationScopes(query: $query)
 			),
 			reference: new ReferencedField(schema: $table->schema, property: $property, field: $field)
 		);
@@ -1510,13 +1581,46 @@ class MagicSearchHandler {
 			return null;
 		}
 
+		return self::countedPerValue(qb: $qb, expression: $expression);
+	}//end referenceFacetQuery()
+
+	/**
+	 * The register a facet through a reference looks the referenced schema up in.
+	 *
+	 * @param array          $query The request query.
+	 * @param MagicReadTable $table The queried table.
+	 *
+	 * @return int The register id.
+	 *
+	 * @throws InvalidArgumentException When neither the table nor the query names a register.
+	 */
+	private function facetRegisterId(array $query, MagicReadTable $table): int {
+		$registerId = ($table->registerId ?? $this->registerIdFromQuery(query: $query));
+		if ($registerId === null) {
+			throw new InvalidArgumentException(
+				'A facet through a reference needs to know which register to look the referenced schema up in.'
+			);
+		}
+
+		return $registerId;
+	}//end facetRegisterId()
+
+	/**
+	 * Select each value of an expression with the number of distinct objects carrying it.
+	 *
+	 * @param IQueryBuilder $qb         The filtered, joined query.
+	 * @param string        $expression The SQL expression of the value.
+	 *
+	 * @return IQueryBuilder The grouped query (`facet_value`, `doc_count`).
+	 */
+	private static function countedPerValue(IQueryBuilder $qb, string $expression): IQueryBuilder {
 		$value = $qb->createFunction($expression);
 		$qb->selectAlias($value, 'facet_value')
 			->addSelect($qb->createFunction('COUNT(DISTINCT t._uuid) AS doc_count'))
 			->groupBy($value);
 
 		return $qb;
-	}//end referenceFacetQuery()
+	}//end countedPerValue()
 
 	/**
 	 * Refuse a query carrying `_related`, `_referenced`, `_ref` or `_element` where it cannot be honoured.
@@ -1569,21 +1673,13 @@ class MagicSearchHandler {
 	 * @spec openspec/specs/rbac-scopes/spec.md
 	 */
 	private function organisationScopeForRelated(array $query, MagicReadTable $related): array {
-		$registerId           = $related->registerId;
-		$related              = $related->schema;
-		$_rbac                = $this->flagFromQuery(value: ($query['_rbac'] ?? true));
-		$multitenancyExplicit = $this->isExplicitlyTrue(value: ($query['_multitenancy_explicit'] ?? false));
-		$resolved             = $this->resolveMultitenancyFlag(
-			_multitenancy: $this->flagFromQuery(value: ($query['_multitenancy'] ?? true)),
-			multitenancyExplicit: $multitenancyExplicit,
-			schema: $related
-		);
-
+		$schema  = $related->schema;
+		$posture = $this->relatedReadPosture(query: $query, schema: $schema);
 		$applies = $this->multitenancyApplies(
-			schema: $related,
-			_rbac: $_rbac,
-			_multitenancy: $resolved,
-			multitenancyExplicit: $multitenancyExplicit
+			schema: $schema,
+			_rbac: $posture->rbac,
+			_multitenancy: $posture->multitenancy,
+			multitenancyExplicit: $posture->multitenancyExplicit
 		);
 		if ($applies === false) {
 			return ['mode' => MagicOrganizationHandler::SCOPE_ALL, 'uuids' => []];
@@ -1591,17 +1687,38 @@ class MagicSearchHandler {
 
 		$scope = $this->organizationHandler->resolveOrganizationScope(
 			adminBypassEnabled: $this->organizationHandler->isAdminOverrideEnabled(),
-			registerId: $registerId,
-			schemaId: $related->getId()
+			registerId: $related->registerId,
+			schemaId: $schema->getId()
 		);
-
-		$posture = new ReadPosture(rbac: $_rbac, multitenancy: $resolved, multitenancyExplicit: $multitenancyExplicit);
-		if ($this->organisationlessRowsAdmitted(schema: $related, posture: $posture) === true) {
+		if ($this->organisationlessRowsAdmitted(schema: $schema, posture: $posture) === true) {
 			$scope = MagicOrganizationHandler::admitOrganisationless(scope: $scope);
 		}
 
 		return $scope;
 	}//end organisationScopeForRelated()
+
+	/**
+	 * The read posture a query asks for on a related schema: `_rbac`, and `_multitenancy` resolved for that schema.
+	 *
+	 * @param array<mixed> $query  The request query.
+	 * @param Schema       $schema The related schema.
+	 *
+	 * @return ReadPosture The posture.
+	 */
+	private function relatedReadPosture(array $query, Schema $schema): ReadPosture {
+		$multitenancyExplicit = $this->isExplicitlyTrue(value: ($query['_multitenancy_explicit'] ?? false));
+		$resolved             = $this->resolveMultitenancyFlag(
+			_multitenancy: $this->flagFromQuery(value: ($query['_multitenancy'] ?? true)),
+			multitenancyExplicit: $multitenancyExplicit,
+			schema: $schema
+		);
+
+		return new ReadPosture(
+			rbac: $this->flagFromQuery(value: ($query['_rbac'] ?? true)),
+			multitenancy: $resolved,
+			multitenancyExplicit: $multitenancyExplicit
+		);
+	}//end relatedReadPosture()
 
 	/**
 	 * Apply metadata, object-field and ID filters to the query.
@@ -4349,6 +4466,30 @@ class MagicSearchHandler {
 		$qb     = $run->qb;
 		$table  = $run->table;
 		$schema = $table->schema;
+		$this->applyOrganisationBoundaryWhenDue(run: $run, posture: $posture);
+
+		// Apply RBAC filtering if enabled; a read that skips it (an administrator's) still
+		// honours a classification scale that binds administrators.
+		$filter = (new RbacFilterCall(qb: $qb, schema: $schema))->onTable(tableName: $table->tableName);
+		if ($posture->rbac === true) {
+			$this->rbacHandler->applyRbacFilters(call: $filter);
+			return;
+		}
+
+		$this->rbacHandler->applyAdministratorClassification(call: $filter);
+	}//end applyAccessControlFilters()
+
+	/**
+	 * Restrict the read to the caller's organisations when the organisation boundary applies.
+	 *
+	 * @param TableFilterRun $run     The filter pass: query builder, request query and table.
+	 * @param ReadPosture    $posture The read posture.
+	 *
+	 * @return void
+	 */
+	private function applyOrganisationBoundaryWhenDue(TableFilterRun $run, ReadPosture $posture): void {
+		$table  = $run->table;
+		$schema = $table->schema;
 
 		// Whether the organisation boundary applies is decided in ONE place
 		// (multitenancyApplies), because the string-SQL path renders the same
@@ -4373,7 +4514,7 @@ class MagicSearchHandler {
 			// the widening reaches this table and nothing else the holder
 			// owns. A pair that cannot be resolved widens by nothing.
 			$this->applyOrganisationBoundary(
-				qb: $qb,
+				qb: $run->qb,
 				boundary: new OrganisationBoundary(
 					registerId: $table->registerId,
 					schemaId: $schema->getId(),
@@ -4382,17 +4523,7 @@ class MagicSearchHandler {
 				)
 			);
 		}
-
-		// Apply RBAC filtering if enabled; a read that skips it (an administrator's) still
-		// honours a classification scale that binds administrators.
-		$filter = (new RbacFilterCall(qb: $qb, schema: $schema))->onTable(tableName: $table->tableName);
-		if ($posture->rbac === true) {
-			$this->rbacHandler->applyRbacFilters(call: $filter);
-			return;
-		}
-
-		$this->rbacHandler->applyAdministratorClassification(call: $filter);
-	}//end applyAccessControlFilters()
+	}//end applyOrganisationBoundaryWhenDue()
 
 	/**
 	 * Check if fuzzy search should be enabled based on the _fuzzy parameter
@@ -5338,26 +5469,36 @@ class MagicSearchHandler {
 		}
 
 		if (count($values) === 1) {
-			// Single value: match both plain UUID and JSON format using text comparison.
-			// Plain format: column contains exactly "uuid".
-			// JSON format: column contains "value": "uuid" pattern.
-			$param = $qb->createNamedParameter($values[0]);
-			$jsonPattern = $qb->createNamedParameter('%"value": "' . $values[0] . '"%');
-			return "({$colCast} = {$param} OR {$colCast} LIKE {$jsonPattern})";
+			return self::objectValueMatch(qb: $qb, match: [$colCast, $values[0]]);
 		}
 
 		// Multiple values: check if value matches ANY of the values (OR logic).
 		$orConditions = $qb->expr()->orX();
 		foreach ($values as $v) {
-			$param = $qb->createNamedParameter($v);
-			$jsonPattern = $qb->createNamedParameter('%"value": "' . $v . '"%');
-			$orConditions->add(
-				"({$colCast} = {$param} OR {$colCast} LIKE {$jsonPattern})"
-			);
+			$orConditions->add(self::objectValueMatch(qb: $qb, match: [$colCast, $v]));
 		}
 
 		return $orConditions;
 	}//end jsonObjectCondition()
+
+	/**
+	 * Match one value as a plain uuid or inside a JSON object, by text comparison.
+	 *
+	 * Plain format: the column contains exactly "uuid". JSON format: the
+	 * column contains the `"value": "uuid"` pattern.
+	 *
+	 * @param IQueryBuilder       $qb    The query builder the parameters bind to.
+	 * @param array{string, mixed} $match The text-cast column and the value.
+	 *
+	 * @return string The condition.
+	 */
+	private static function objectValueMatch(IQueryBuilder $qb, array $match): string {
+		[$colCast, $value] = $match;
+		$param       = $qb->createNamedParameter($value);
+		$jsonPattern = $qb->createNamedParameter('%"value": "' . $value . '"%');
+
+		return "({$colCast} = {$param} OR {$colCast} LIKE {$jsonPattern})";
+	}//end objectValueMatch()
 
 	/**
 	 * Narrow a query to the objects one user has NOT seen since they last changed.
@@ -5760,27 +5901,59 @@ class MagicSearchHandler {
 	 */
 	private function applyRelationFieldFilter(IQueryBuilder $qb, RelationFieldMatch $match): void {
 		$field = $match->field;
-		$value = $match->value;
-		$valueParam = $qb->createNamedParameter($value);
-		$exactKey = $qb->createNamedParameter($field);
 		// Array-indexed relation keys are stored as `<field>.<n>` (e.g. `keywords.1`).
-		$prefixParam = $qb->createNamedParameter($field . '.%');
+		$operands = [
+			'column' => 't._relations',
+			'value' => (string)$qb->createNamedParameter($match->value),
+			'exact' => (string)$qb->createNamedParameter($field),
+			'prefix' => (string)$qb->createNamedParameter($field . '.%'),
+		];
+		$qb->andWhere(self::relationMatchSql(o: $operands, isPostgres: $this->isPostgresPlatform()));
+	}//end applyRelationFieldFilter()
 
-		if ($this->isPostgresPlatform() === true) {
-			$qb->andWhere(
-				"(
-                (jsonb_typeof(t._relations) = 'object' AND EXISTS (
-                    SELECT 1 FROM jsonb_each_text(t._relations) AS kv
-                    WHERE kv.value = {$valueParam}
-                      AND (kv.key = {$exactKey} OR kv.key LIKE {$prefixParam})
-                ))
-                OR
-                (jsonb_typeof(t._relations) = 'array' AND t._relations @> to_jsonb({$valueParam}::text))
-            )"
-			);
-			return;
+	/**
+	 * The condition matching a relation field: Postgres, or the MariaDB / MySQL fallback.
+	 *
+	 * @param array{column: string, value: string, exact: string, prefix: string} $o          The column and rendered operands.
+	 * @param bool                                                                $isPostgres Whether the platform is Postgres.
+	 *
+	 * @return string The condition.
+	 */
+	private static function relationMatchSql(array $o, bool $isPostgres): string {
+		if ($isPostgres === true) {
+			return self::relationMatchPostgres(o: $o);
 		}
 
+		return self::relationMatchMysql(o: $o);
+	}//end relationMatchSql()
+
+	/**
+	 * The Postgres relation-field condition: a matching key of an object, or a member of a legacy array.
+	 *
+	 * @param array{column: string, value: string, exact: string, prefix: string} $o The operands.
+	 *
+	 * @return string The condition.
+	 */
+	private static function relationMatchPostgres(array $o): string {
+		return "(
+                (jsonb_typeof({$o['column']}) = 'object' AND EXISTS (
+                    SELECT 1 FROM jsonb_each_text({$o['column']}) AS kv
+                    WHERE kv.value = {$o['value']}
+                      AND (kv.key = {$o['exact']} OR kv.key LIKE {$o['prefix']})
+                ))
+                OR
+                (jsonb_typeof({$o['column']}) = 'array' AND {$o['column']} @> to_jsonb({$o['value']}::text))
+            )";
+	}//end relationMatchPostgres()
+
+	/**
+	 * The MariaDB / MySQL relation-field condition (WOO-548).
+	 *
+	 * @param array{column: string, value: string, exact: string, prefix: string} $o The operands.
+	 *
+	 * @return string The condition.
+	 */
+	private static function relationMatchMysql(array $o): string {
 		// MariaDB / MySQL fallback (WOO-548).
 		//   1. Object with exact field key:  JSON_EXTRACT($.<field>) equals the value
 		//   2. Object with array-indexed key: JSON_SEARCH restricted to path $.<field>.%
@@ -5799,14 +5972,12 @@ class MagicSearchHandler {
 		// `JSON_SEARCH(JSON_KEYS(t._relations), 'one', {$prefixParam})`-based
 		// key-scan too (or, cleaner, the writer switches to the nested-object
 		// shape both branches already handle).
-		$qb->andWhere(
-			"(
-                JSON_UNQUOTE(JSON_EXTRACT(t._relations, CONCAT('$.', {$exactKey}))) = {$valueParam}
-                OR JSON_SEARCH(t._relations, 'one', {$valueParam}, NULL, CONCAT('$.', {$prefixParam})) IS NOT NULL
-                OR JSON_CONTAINS(t._relations, JSON_QUOTE({$valueParam}))
-            )"
-		);
-	}//end applyRelationFieldFilter()
+		return "(
+                JSON_UNQUOTE(JSON_EXTRACT({$o['column']}, CONCAT('$.', {$o['exact']}))) = {$o['value']}
+                OR JSON_SEARCH({$o['column']}, 'one', {$o['value']}, NULL, CONCAT('$.', {$o['prefix']})) IS NOT NULL
+                OR JSON_CONTAINS({$o['column']}, JSON_QUOTE({$o['value']}))
+            )";
+	}//end relationMatchMysql()
 
 	/**
 	 * Build raw-SQL conditions for dotted relation-field filters (UNION path).
@@ -5823,29 +5994,13 @@ class MagicSearchHandler {
 		$isPostgres = $this->isPostgresPlatform();
 		$conditions = [];
 		foreach ($this->extractRelationFieldFilters(query: $query) as $field => $value) {
-			$valueQuoted = $connection->quote($value);
-			$exactQuoted = $connection->quote($field);
-			$prefixQuoted = $connection->quote($field . '.%');
-
-			if ($isPostgres === true) {
-				$conditions[] = "(
-                (jsonb_typeof(_relations) = 'object' AND EXISTS (
-                    SELECT 1 FROM jsonb_each_text(_relations) AS kv
-                    WHERE kv.value = {$valueQuoted}
-                      AND (kv.key = {$exactQuoted} OR kv.key LIKE {$prefixQuoted})
-                ))
-                OR
-                (jsonb_typeof(_relations) = 'array' AND _relations @> to_jsonb({$valueQuoted}::text))
-            )";
-				continue;
-			}
-
-			// MariaDB / MySQL fallback — see applyRelationFieldFilter() (WOO-548).
-			$conditions[] = "(
-                JSON_UNQUOTE(JSON_EXTRACT(_relations, CONCAT('$.', {$exactQuoted}))) = {$valueQuoted}
-                OR JSON_SEARCH(_relations, 'one', {$valueQuoted}, NULL, CONCAT('$.', {$prefixQuoted})) IS NOT NULL
-                OR JSON_CONTAINS(_relations, JSON_QUOTE({$valueQuoted}))
-            )";
+			$operands     = [
+				'column' => '_relations',
+				'value' => (string)$connection->quote($value),
+				'exact' => (string)$connection->quote($field),
+				'prefix' => (string)$connection->quote($field . '.%'),
+			];
+			$conditions[] = self::relationMatchSql(o: $operands, isPostgres: $isPostgres);
 		}
 
 		return $conditions;
@@ -6469,8 +6624,8 @@ class MagicSearchHandler {
 	/**
 	 * The metadata column an order field names, or null when it names none.
 	 *
-	 * `@self.<field>` names `_<field>` (e.g. @self.created → _created,
-	 * @self.lastUserActivity → _last_user_activity); a sortable metadata
+	 * `@self.<field>` names `_<field>` (e.g. `@self.created` → _created,
+	 * `@self.lastUserActivity` → _last_user_activity); a sortable metadata
 	 * column may also be named directly (e.g. _created).
 	 *
 	 * @param string $field The field as requested.
@@ -6516,7 +6671,22 @@ class MagicSearchHandler {
 			return true;
 		}
 
-		$qb = $term->qb;
+		$this->applyColumnOrder(sort: $sort, term: $term);
+
+		return true;
+	}//end applyPropertyOrder()
+
+	/**
+	 * Order by the property's own column; a text property lower-cased, with its raw value breaking ties.
+	 *
+	 * @param SortRequest $sort The requested order and its schema.
+	 * @param FieldOrder  $term The field, which names a property of the schema, and its direction.
+	 *
+	 * @return void
+	 */
+	private function applyColumnOrder(SortRequest $sort, FieldOrder $term): void {
+		$propertyConfig = $sort->schema->getProperties()[$term->field];
+		$qb         = $term->qb;
 		$columnName = $this->sanitizeColumnName(name: $term->field);
 		$qb->addOrderBy(
 			$this->buildPropertySortExpression(
@@ -6530,9 +6700,7 @@ class MagicSearchHandler {
 		if ($this->isTextProperty(propertyConfig: $propertyConfig) === true) {
 			$qb->addOrderBy('t.'.$columnName, $term->direction);
 		}
-
-		return true;
-	}//end applyPropertyOrder()
+	}//end applyColumnOrder()
 
 	/**
 	 * Order by an enum's declared position, when the property asks for it.
@@ -7184,20 +7352,32 @@ class MagicSearchHandler {
 
 			return $objectEntity;
 		} catch (\Exception $e) {
-			$this->logger->error(
-				message: '[MagicSearchHandler] Failed to convert row to ObjectEntity',
-				context: [
-					'file' => __FILE__,
-					'line' => __LINE__,
-					'error' => $e->getMessage(),
-					'tableName' => $tableName,
-					'columns' => array_keys($row),
-				]
-			);
+			$this->logUnconvertedRow(e: $e, context: ['tableName' => $tableName, 'columns' => array_keys($row)]);
 
 			return null;
 		}//end try
 	}//end convertRowToObjectEntity()
+
+	/**
+	 * Log a row that could not be turned into an ObjectEntity.
+	 *
+	 * @param \Exception                                         $e       Why.
+	 * @param array{tableName: string, columns: array<int, mixed>} $context The table and the row's columns.
+	 *
+	 * @return void
+	 */
+	private function logUnconvertedRow(\Exception $e, array $context): void {
+		$this->logger->error(
+			message: '[MagicSearchHandler] Failed to convert row to ObjectEntity',
+			context: [
+				'file' => __FILE__,
+				'line' => __LINE__,
+				'error' => $e->getMessage(),
+				'tableName' => $context['tableName'],
+				'columns' => $context['columns'],
+			]
+		);
+	}//end logUnconvertedRow()
 
 	/**
 	 * Split a magic-table row into its metadata columns and its typed property values.

@@ -121,6 +121,7 @@ class ExampleSetRegistersBehaviourTest extends TestCase {
 			RegisterMapperInterface::class   => $this->mapper,
 			RegisterDescriptorService::class => $this->descriptors,
 			AuditTrailMapperInterface::class => $this->audit,
+			\OCA\OpenRegister\Kernel\Contracts\Core\AuditRecorderInterface::class => new \OCA\OpenRegister\Db\AuditRecording\AuditTrailRecorder($this->audit),
 			ObjectOperationsInterface::class => $this->objects,
 			AppImportJobRecorder::class      => $this->jobs,
 		];
@@ -246,7 +247,7 @@ class ExampleSetRegistersBehaviourTest extends TestCase {
 	 * @return void
 	 */
 	public function testWithoutTheAuditTrailNothingIsRemoved(): void {
-		$this->missing = [AuditTrailMapperInterface::class];
+		$this->missing = [\OCA\OpenRegister\Kernel\Contracts\Core\AuditRecorderInterface::class];
 		$this->objects->expects($this->never())->method('deleteObject');
 		$this->jobs->expects($this->never())->method('forget');
 

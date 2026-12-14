@@ -71,7 +71,7 @@ use OCA\OpenRegister\Support\NullFilter;
 use OCP\IDBConnection;
 use Psr\Log\LoggerInterface;
 use RuntimeException;
-use OCA\OpenRegister\Kernel\Contracts\AggregationCacheInterface;
+use OCA\OpenRegister\Kernel\Contracts\Search\AggregationCacheInterface;
 use OCA\OpenRegister\Search\Service\Aggregation\AggregationSlot;
 use OCA\OpenRegister\Search\Service\Aggregation\AggregationQuery;
 use OCA\OpenRegister\Service\Object\PermissionAsk;
@@ -3770,6 +3770,32 @@ class AggregationRunner implements AggregationRunnerInterface, AdhocAggregationI
 	 * @spec openspec/specs/aggregation-api/spec.md
 	 */
 	private function runNativeBucketQuery(NativeAggregationStatement $statement, array $dateBucket): array {
+		$query = $statement->query;
+		$stmt  = $this->prepareNativeBucketStatement(statement: $statement, dateBucket: $dateBucket);
+		$stmt->execute($this->nativeBucketBindings(query: $query, dateBucket: $dateBucket));
+
+		$groups = [];
+		while (($row = $stmt->fetch()) !== false) {
+			$groups[] = $this->nativeBucketRow(row: $row, statement: $statement);
+		}
+
+		if ($statement->cumulative === true && $query->isPostgres() === false) {
+			$groups = $this->addCumulativeColumn(groups: $groups);
+		}
+
+		return ['groups' => $groups];
+	}//end runNativeBucketQuery()
+
+	/**
+	 * The prepared date-bucket statement: one row per bucket inside the bucket range, with the
+	 * running total as a window column when the database computes it.
+	 *
+	 * @param NativeAggregationStatement $statement  The native statement parts.
+	 * @param array<string, mixed>       $dateBucket The dateBucket spec (field, gap, range).
+	 *
+	 * @return \OCP\DB\IPreparedStatement The prepared statement.
+	 */
+	private function prepareNativeBucketStatement(NativeAggregationStatement $statement, array $dateBucket): \OCP\DB\IPreparedStatement {
 		$query     = $statement->query;
 		$aggSql    = $statement->aggSql;
 		$bucketCol = $query->quoted(column: $this->sanitizeColumnName(name: (string) $dateBucket['field']));
@@ -3784,26 +3810,14 @@ class AggregationRunner implements AggregationRunnerInterface, AdhocAggregationI
 			gap: (string) $dateBucket['gap']
 		);
 		$boundedWhere = $query->whereSql().' AND '.$bucketCol.' >= ? AND '.$bucketCol.' < ?';
-		$stmt         = $this->db->prepare(
+		return $this->db->prepare(
 			"SELECT {$bucketExpr} AS bucket, {$aggSql} AS agg{$cumulativeSelect}
                          FROM {$query->table()}
                          WHERE {$boundedWhere}
                          GROUP BY bucket
                          ORDER BY bucket"
 		);
-		$stmt->execute($this->nativeBucketBindings(query: $query, dateBucket: $dateBucket));
-
-		$groups = [];
-		while (($row = $stmt->fetch()) !== false) {
-			$groups[] = $this->nativeBucketRow(row: $row, statement: $statement);
-		}
-
-		if ($statement->cumulative === true && $query->isPostgres() === false) {
-			$groups = $this->addCumulativeColumn(groups: $groups);
-		}
-
-		return ['groups' => $groups];
-	}//end runNativeBucketQuery()
+	}//end prepareNativeBucketStatement()
 
 	/**
 	 * The bindings of a time-bucketed series in placeholder order.
@@ -4053,26 +4067,9 @@ class AggregationRunner implements AggregationRunnerInterface, AdhocAggregationI
 	 * @SuppressWarnings(PHPMD.StaticAccess) AggregationQuery is a stateless helper over its arguments; there is nothing to inject.
 	 */
 	private function nativePerMetric(NativeAggregationRequest $request): ?array {
-		$spec = $request->spec;
 		$perMetric = [];
-		foreach ($spec['metrics'] as $entry) {
-			$single = $this->tryNativeWithSpec(
-				request: new NativeAggregationRequest(
-					register: $request->register,
-					schema: $request->schema,
-					spec: $this->entrySpec(
-						metric: $entry['metric'],
-						field: ($entry['field'] ?? null),
-						rest: [
-							'filter'     => $spec['filter'],
-							'groupBy'    => $spec['groupBy'],
-							'dateBucket' => null,
-							'rowRbac'    => $spec['rowRbac'],
-						]
-					)
-				)
-			);
-
+		foreach ($request->spec['metrics'] as $entry) {
+			$single = $this->nativeSingleMetric(request: $request, entry: $entry);
 			if ($single === null) {
 				return null;
 			}
@@ -4085,6 +4082,34 @@ class AggregationRunner implements AggregationRunnerInterface, AdhocAggregationI
 
 		return $perMetric;
 	}//end nativePerMetric()
+
+	/**
+	 * The native result of one metric entry of a multi-metric spec, without a date bucket.
+	 *
+	 * @param NativeAggregationRequest $request The multi-metric request.
+	 * @param array<string, mixed>     $entry   One metrics entry (metric, field).
+	 *
+	 * @return array<string, mixed>|null The native result, or null when the native path declines.
+	 */
+	private function nativeSingleMetric(NativeAggregationRequest $request, array $entry): ?array {
+		$spec = $request->spec;
+		return $this->tryNativeWithSpec(
+			request: new NativeAggregationRequest(
+				register: $request->register,
+				schema: $request->schema,
+				spec: $this->entrySpec(
+					metric: $entry['metric'],
+					field: ($entry['field'] ?? null),
+					rest: [
+						'filter'     => $spec['filter'],
+						'groupBy'    => $spec['groupBy'],
+						'dateBucket' => null,
+						'rowRbac'    => $spec['rowRbac'],
+					]
+				)
+			)
+		);
+	}//end nativeSingleMetric()
 
 	/**
 	 * The native spec for one metric/field pair of a multi-entry spec.

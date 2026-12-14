@@ -102,14 +102,25 @@ class OriginalRetentionJob extends TimedJob {
 
 		$this->writes->logger->info(
 			message: '[OriginalRetentionJob] Originals past their retention handled',
-			context: [
-				'deleted' => count($report['deleted']),
-				'held' => $report['held'],
-				'gone' => count($report['gone']),
-				'failed' => $report['failed'],
-			]
+			context: self::reportContext(report: $report)
 		);
 	}//end run()
+
+	/**
+	 * The run's log context: how many were deleted and gone, and which were held or failed.
+	 *
+	 * @param array{deleted: list<array>, held: list<array>, gone: list<array>, failed: list<array>} $report The run's outcomes.
+	 *
+	 * @return array<string, mixed>
+	 */
+	private static function reportContext(array $report): array {
+		return [
+			'deleted' => count($report['deleted']),
+			'held' => $report['held'],
+			'gone' => count($report['gone']),
+			'failed' => $report['failed'],
+		];
+	}//end reportContext()
 
 	/**
 	 * Delete, hold or skip one original.
@@ -189,6 +200,21 @@ class OriginalRetentionJob extends TimedJob {
 			return self::HELD_LEGAL_HOLD;
 		}
 
+		if (self::nominatedToKeep(object: $object) === true) {
+			return self::HELD_NOMINATION_KEEP;
+		}
+
+		return null;
+	}//end holdReason()
+
+	/**
+	 * Whether the object's retention or TMLO archive nomination says to keep it permanently.
+	 *
+	 * @param ObjectEntity $object The object.
+	 *
+	 * @return bool
+	 */
+	private static function nominatedToKeep(ObjectEntity $object): bool {
 		$nominations = [
 			(($object->getRetention() ?? [])['archiefnominatie'] ?? null),
 			(($object->getTmlo() ?? [])['archiefnominatie'] ?? null),
@@ -197,12 +223,12 @@ class OriginalRetentionJob extends TimedJob {
 			if (is_string($nomination) === true
 				&& in_array(strtolower($nomination), self::RETAIN_PERMANENTLY_ALIASES, true) === true
 			) {
-				return self::HELD_NOMINATION_KEEP;
+				return true;
 			}
 		}
 
-		return null;
-	}//end holdReason()
+		return false;
+	}//end nominatedToKeep()
 
 	/**
 	 * The original file, or null when it is gone.
@@ -239,13 +265,7 @@ class OriginalRetentionJob extends TimedJob {
 				object: $object,
 				fileId: $row->getOriginalFileId(),
 				action: self::AUDIT_ACTION,
-				data: [
-					'originalFileId' => $row->getOriginalFileId(),
-					'redactedCopyFileId' => $row->getCopyFileId(),
-					'rule' => 'anonymisation.' . RedactionSettingsInterface::ORIGINAL_RETENTION_KEY,
-					'retention' => $row->getRetention(),
-					'deleteAfter' => $row->getDeleteAfter()?->format(DATE_ATOM),
-				]
+				data: self::auditData(row: $row)
 			);
 		} catch (Throwable $error) {
 			$this->writes->logger->error(
@@ -254,6 +274,23 @@ class OriginalRetentionJob extends TimedJob {
 			);
 		}
 	}//end writeAudit()
+
+	/**
+	 * The audit data of a deletion: the original, the redacted copy, the rule and the retention.
+	 *
+	 * @param OriginalCustody $row The custody row.
+	 *
+	 * @return array<string, mixed>
+	 */
+	private static function auditData(OriginalCustody $row): array {
+		return [
+			'originalFileId' => $row->getOriginalFileId(),
+			'redactedCopyFileId' => $row->getCopyFileId(),
+			'rule' => 'anonymisation.' . RedactionSettingsInterface::ORIGINAL_RETENTION_KEY,
+			'retention' => $row->getRetention(),
+			'deleteAfter' => $row->getDeleteAfter()?->format(DATE_ATOM),
+		];
+	}//end auditData()
 
 	/**
 	 * Record what the job did with a row.

@@ -185,7 +185,7 @@ class BackfillTranslationSourceLanguageCommand extends Command {
 	 * @return array<int|string, string> Default language per register id.
 	 */
 	private function defaultLanguages(): array {
-		$registers = $this->registerMapper->findAll(_rbac: false, _multitenancy: false);
+		$registers = $this->registerMapper->findAll(_multitenancy: false);
 		$defaults = [];
 		foreach ($registers as $register) {
 			if (($register instanceof Register) === false) {

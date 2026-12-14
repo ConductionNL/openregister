@@ -50,6 +50,7 @@ use Psr\Log\LoggerInterface;
 use ReflectionMethod;
 use ReflectionProperty;
 use RuntimeException;
+use OCA\OpenRegister\Service\Object\SaveObject\ObjectSaveGuards;
 
 /**
  * The tails of SaveObject a plain save does not reach: the recorded duplicate
@@ -322,7 +323,7 @@ final class SaveObjectTailW12Test extends TestCase {
 		);
 		$this->services[CreateGuardInterface::class] = $policy;
 
-		$created = $this->saveObject()->saveObject(data: ['name' => 'New'], options: $this->options(), _rbac: false);
+		$created = $this->saveObject()->saveObject(data: ['name' => 'New'], options: $this->options(), guards: new ObjectSaveGuards(rbac: false));
 
 		$this->assertSame($created, $recorded[0]);
 		$this->assertSame(11, $created->getId());
@@ -335,7 +336,7 @@ final class SaveObjectTailW12Test extends TestCase {
 		$policy->expects($this->never())->method('recordOverride');
 		$this->services[CreateGuardInterface::class] = $policy;
 
-		$this->saveObject()->saveObject(data: ['name' => 'New'], options: $this->options(), _rbac: false, persist: false);
+		$this->saveObject()->saveObject(data: ['name' => 'New'], options: $this->options(), guards: new ObjectSaveGuards(rbac: false, persist: false));
 	}
 
 	public function testADryRunCreatePublishesCreatedWithoutWriting(): void {
@@ -343,7 +344,7 @@ final class SaveObjectTailW12Test extends TestCase {
 		$handler = $this->saveObject();
 		self::preview($handler);
 
-		$prepared = $handler->saveObject(data: ['name' => 'New'], options: $this->options(), _rbac: false, persist: false);
+		$prepared = $handler->saveObject(data: ['name' => 'New'], options: $this->options(), guards: new ObjectSaveGuards(rbac: false, persist: false));
 
 		$this->assertSame('created', self::outcome($handler));
 		$this->assertSame('New', $prepared->getObject()['name'] ?? null);
@@ -352,7 +353,7 @@ final class SaveObjectTailW12Test extends TestCase {
 	public function testANonPersistingCreateOutsideADryRunPublishesNoCreate(): void {
 		$handler = $this->saveObject();
 
-		$handler->saveObject(data: ['name' => 'New'], options: $this->options(), _rbac: false, persist: false);
+		$handler->saveObject(data: ['name' => 'New'], options: $this->options(), guards: new ObjectSaveGuards(rbac: false, persist: false));
 
 		$this->assertNotSame('created', self::outcome($handler));
 	}
@@ -364,7 +365,7 @@ final class SaveObjectTailW12Test extends TestCase {
 		$handler = $this->saveObject();
 		self::preview($handler);
 
-		$handler->saveObject(data: ['name' => 'Changed'], options: $this->options(uuid: self::UUID), _rbac: false, persist: false);
+		$handler->saveObject(data: ['name' => 'Changed'], options: $this->options(uuid: self::UUID), guards: new ObjectSaveGuards(rbac: false, persist: false));
 
 		$this->assertSame('updated', self::outcome($handler));
 	}
@@ -374,7 +375,7 @@ final class SaveObjectTailW12Test extends TestCase {
 		$this->unifiedObjectMapper->method('find')->willReturn($this->stored());
 		$handler = $this->saveObject();
 
-		$handler->saveObject(data: ['name' => 'Changed'], options: $this->options(uuid: self::UUID), _rbac: false, persist: false);
+		$handler->saveObject(data: ['name' => 'Changed'], options: $this->options(uuid: self::UUID), guards: new ObjectSaveGuards(rbac: false, persist: false));
 
 		$this->assertSame('unchanged', self::outcome($handler));
 	}
@@ -383,7 +384,7 @@ final class SaveObjectTailW12Test extends TestCase {
 		$cause = new Exception('bad reference');
 
 		try {
-			$this->saveObject(scanFailure: $cause)->saveObject(data: ['name' => 'New'], options: $this->options(), _rbac: false, persist: false);
+			$this->saveObject(scanFailure: $cause)->saveObject(data: ['name' => 'New'], options: $this->options(), guards: new ObjectSaveGuards(rbac: false, persist: false));
 			$this->fail('A relation scan failure must be rethrown.');
 		} catch (Exception $e) {
 			$this->assertSame('Object relations processing failed: bad reference. This indicates invalid relation data or schema configuration problems.', $e->getMessage());
@@ -397,7 +398,7 @@ final class SaveObjectTailW12Test extends TestCase {
 		$cause = new Exception('bad reference');
 
 		try {
-			$this->saveObject(scanFailure: $cause)->saveObject(data: ['name' => 'Changed'], options: $this->options(uuid: self::UUID), _rbac: false, persist: false);
+			$this->saveObject(scanFailure: $cause)->saveObject(data: ['name' => 'Changed'], options: $this->options(uuid: self::UUID), guards: new ObjectSaveGuards(rbac: false, persist: false));
 			$this->fail('A relation scan failure must be rethrown.');
 		} catch (Exception $e) {
 			$this->assertSame('Object relations processing failed: bad reference. This indicates invalid relation data or schema configuration problems.', $e->getMessage());

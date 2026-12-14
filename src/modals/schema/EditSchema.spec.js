@@ -424,3 +424,26 @@ describe('EditSchema', () => {
 		})
 	})
 })
+
+describe('EditSchema schemas to extend', () => {
+	afterEach(() => {
+		schemaStore.schemaItem = null
+		schemaStore.schemaList = []
+	})
+
+	it('offers every other schema, named and referenced by what it has', () => {
+		schemaStore.schemaItem = { id: 1, uuid: 'u1', slug: 'self' }
+		schemaStore.schemaList = [
+			{ id: 1, uuid: 'u1', slug: 'self', title: 'Self' },
+			{ id: 2, uuid: 'u2', slug: 'person', title: 'Person', description: 'A person', properties: { name: {} } },
+			{ uuid: 'u3', name: 'Case', summary: 'A case' },
+			{ id: 4 },
+		]
+		const options = EditSchema.computed.computedAvailableSchemas.call({})
+		expect(options).toEqual([
+			{ id: 2, title: 'Person', label: 'Person', description: 'A person', slug: 'person', properties: { name: {} }, reference: '#/components/schemas/person' },
+			{ id: 'u3', title: 'Case', label: 'Case', description: 'A case', slug: undefined, properties: {}, reference: '#/components/schemas/undefined' },
+			{ id: 4, title: 'Schema 4', label: 'Schema 4', description: '', slug: undefined, properties: {}, reference: '#/components/schemas/4' },
+		])
+	})
+})

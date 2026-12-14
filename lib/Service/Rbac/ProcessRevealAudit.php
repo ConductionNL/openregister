@@ -30,6 +30,8 @@ declare(strict_types=1);
 
 namespace OCA\OpenRegister\Service\Rbac;
 
+use OCA\OpenRegister\Kernel\Contracts\Core\RevealingProcess;
+
 /**
  * Wraps an internal run in a reveal count.
  *

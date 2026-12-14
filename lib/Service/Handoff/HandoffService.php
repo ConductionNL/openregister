@@ -245,14 +245,22 @@ class HandoffService implements HandoffServiceInterface {
 			];
 		}
 
-		return [
-			'state' => 'available',
-			'provider' => [
-				'schema' => ($provider->getSlug() ?? (string)$provider->getId()),
-				'title' => $provider->getTitle(),
-			],
-		];
+		return ['state' => 'available', 'provider' => $this->providerSummary(provider: $provider)];
 	}//end providerState()
+
+	/**
+	 * The provider schema as the availability list shows it: its slug (or id) and title.
+	 *
+	 * @param Schema $provider The provider schema.
+	 *
+	 * @return array{schema: string, title: string|null}
+	 */
+	private function providerSummary(Schema $provider): array {
+		return [
+			'schema' => ($provider->getSlug() ?? (string)$provider->getId()),
+			'title' => $provider->getTitle(),
+		];
+	}//end providerSummary()
 
 	/**
 	 * Execute a declared handoff on a source object (or park it, queue mode).
@@ -392,9 +400,7 @@ class HandoffService implements HandoffServiceInterface {
 	 */
 	private function run(HandoffRequest $request): array {
 		// 1-2. Load the source under the caller's RBAC (read) and read the declared entry.
-		$plan = $this->plan(request: $request);
-		$this->assertDeclaredForApp(plan: $plan);
-		$this->assertSourceWritable(plan: $plan);
+		$plan = $this->checkedPlan(request: $request);
 
 		// 3. Resolve the provider (complete-binding filter on the resolver result).
 		$provider = $this->resolveProvider(kindUri: $plan->kindUri(), consumingRegisterId: (int)$plan->source->getRegister());
@@ -526,6 +532,23 @@ class HandoffService implements HandoffServiceInterface {
 	}//end executedResult()
 
 	/**
+	 * The plan, once the entry is declared for the asking app and the source is writable.
+	 *
+	 * @param HandoffRequest $request The request.
+	 *
+	 * @return HandoffPlan The request with its source, source schema and declared entry.
+	 *
+	 * @throws HandoffException When the object does not exist, declares no such handoff or may not be handed off.
+	 */
+	private function checkedPlan(HandoffRequest $request): HandoffPlan {
+		$plan = $this->plan(request: $request);
+		$this->assertDeclaredForApp(plan: $plan);
+		$this->assertSourceWritable(plan: $plan);
+
+		return $plan;
+	}//end checkedPlan()
+
+	/**
 	 * Load the source and its schema and read the declared entry the request names.
 	 *
 	 * @param HandoffRequest $request The request.
@@ -541,18 +564,30 @@ class HandoffService implements HandoffServiceInterface {
 		// The declared entry — `handoff-not-declared` when absent.
 		$entry = $this->declaredHandoff(schema: $sourceSchema, handoffId: $request->handoffId);
 		if ($entry === null) {
-			throw new HandoffException(
-				errorCode: HandoffException::NOT_DECLARED,
-				message: sprintf(
-					'Schema "%s" declares no handoff with id "%s".',
-					(string)($sourceSchema->getSlug() ?? $sourceSchema->getId()),
-					$request->handoffId
-				)
-			);
+			throw $this->notDeclared(schema: $sourceSchema, handoffId: $request->handoffId);
 		}
 
 		return new HandoffPlan(request: $request, source: $source, sourceSchema: $sourceSchema, entry: $entry);
 	}//end plan()
+
+	/**
+	 * The `handoff-not-declared` refusal.
+	 *
+	 * @param Schema $schema    The source schema.
+	 * @param string $handoffId The requested handoff id.
+	 *
+	 * @return HandoffException
+	 */
+	private function notDeclared(Schema $schema, string $handoffId): HandoffException {
+		return new HandoffException(
+			errorCode: HandoffException::NOT_DECLARED,
+			message: sprintf(
+				'Schema "%s" declares no handoff with id "%s".',
+				(string)($schema->getSlug() ?? $schema->getId()),
+				$handoffId
+			)
+		);
+	}//end notDeclared()
 
 	/**
 	 * Evaluate the declared mapping and translate it onto the provider's properties.
@@ -861,14 +896,7 @@ class HandoffService implements HandoffServiceInterface {
 	 *   (Scenario: No provider installed, hide mode)
 	 */
 	private function degrade(HandoffPlan $plan): array {
-		$mode = (string)($plan->entry['whenUnavailable'] ?? 'hide');
-		if ($mode !== 'queue' || $plan->request->appId !== null) {
-			throw new HandoffException(
-				errorCode: HandoffException::PROVIDER_UNAVAILABLE,
-				message: sprintf('No installed schema implements "%s"; the source object keeps working standalone.', $plan->kindUri())
-			);
-		}
-
+		$this->assertMayQueue(plan: $plan);
 		$queueEntry = $this->ledger->queueMapper->insert(entity: $this->newQueueEntry(plan: $plan));
 		$this->auditQueued(plan: $plan, queueEntry: $queueEntry);
 
@@ -879,6 +907,25 @@ class HandoffService implements HandoffServiceInterface {
 		];
 
 	}//end degrade()
+
+	/**
+	 * Refuse with `provider-unavailable` unless the entry queues and no app asked.
+	 *
+	 * @param HandoffPlan $plan The handoff plan.
+	 *
+	 * @return void
+	 *
+	 * @throws HandoffException When the handoff may not be parked.
+	 */
+	private function assertMayQueue(HandoffPlan $plan): void {
+		$mode = (string)($plan->entry['whenUnavailable'] ?? 'hide');
+		if ($mode !== 'queue' || $plan->request->appId !== null) {
+			throw new HandoffException(
+				errorCode: HandoffException::PROVIDER_UNAVAILABLE,
+				message: sprintf('No installed schema implements "%s"; the source object keeps working standalone.', $plan->kindUri())
+			);
+		}
+	}//end assertMayQueue()
 
 	/**
 	 * A parked queue entry for a plan, requested by the current user under a fresh correlation id.
@@ -1219,7 +1266,8 @@ class HandoffService implements HandoffServiceInterface {
 			_multitenancy: false
 		);
 
-		$this->addRelation(row: $rawSource, relation: [$this->relationKey(run: $run, direction: 'handed-off-to') => (string)$run->target->object->getUuid()]);
+		$relationKey = $this->relationKey(run: $run, direction: 'handed-off-to');
+		$this->addRelation(row: $rawSource, relation: [$relationKey => (string)$run->target->object->getUuid()]);
 		$this->objects->objectMapper->update(entity: $rawSource, register: $sourceRegister, schema: $sourceSchema);
 	}//end linkSourceToTarget()
 
@@ -1234,7 +1282,8 @@ class HandoffService implements HandoffServiceInterface {
 		$target = $run->target;
 		$rawTarget = $this->rawTarget(target: $target);
 
-		$this->addRelation(row: $rawTarget, relation: [$this->relationKey(run: $run, direction: 'originated-from') => (string)$run->plan->source->getUuid()]);
+		$relationKey = $this->relationKey(run: $run, direction: 'originated-from');
+		$this->addRelation(row: $rawTarget, relation: [$relationKey => (string)$run->plan->source->getUuid()]);
 		$this->objects->objectMapper->update(entity: $rawTarget, register: $target->register, schema: $target->schema);
 	}//end linkTargetToSource()
 
@@ -1391,13 +1440,25 @@ class HandoffService implements HandoffServiceInterface {
 				)
 			);
 		} catch (\Throwable $e) {
-			$this->ledger->logger->warning(
-				message: '[HandoffService] Could not write dequeue audit row',
-				context: ['file' => __FILE__, 'line' => __LINE__, 'entry' => $entry->getId(), 'error' => $e->getMessage()]
-			);
+			$this->logDequeueAuditFailure(entry: $entry, error: $e);
 		}//end try
 
 	}//end auditDequeued()
+
+	/**
+	 * Log that the dequeue audit row could not be written.
+	 *
+	 * @param HandoffQueueEntry $entry The dequeued entry.
+	 * @param \Throwable        $error What the audit write threw.
+	 *
+	 * @return void
+	 */
+	private function logDequeueAuditFailure(HandoffQueueEntry $entry, \Throwable $error): void {
+		$this->ledger->logger->warning(
+			message: '[HandoffService] Could not write dequeue audit row',
+			context: ['file' => __FILE__, 'line' => __LINE__, 'entry' => $entry->getId(), 'error' => $error->getMessage()]
+		);
+	}//end logDequeueAuditFailure()
 
 	/**
 	 * The audit context of a drained entry.

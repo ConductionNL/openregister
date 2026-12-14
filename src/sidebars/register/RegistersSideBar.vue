@@ -199,6 +199,21 @@ function addCounts(breakdown, stats) {
 	}
 }
 
+/**
+ * The icon components the CnStatsBlock tiles show.
+ *
+ * @return {object} Icon components by name
+ */
+function statsIcons() {
+	return {
+		DatabaseOutline,
+		TableIcon,
+		PackageVariantClosed,
+		TextBoxOutline,
+		FileDocumentOutline,
+	}
+}
+
 export default {
 	name: 'RegistersSideBar',
 	components: {
@@ -225,11 +240,7 @@ export default {
 			ignoreNextPageWatch: false,
 			searchQuery: '',
 			// Icon components for CnStatsBlock
-			DatabaseOutline,
-			TableIcon,
-			PackageVariantClosed,
-			TextBoxOutline,
-			FileDocumentOutline,
+			...statsIcons(),
 		}
 	},
 

@@ -124,18 +124,24 @@ final class SchemaRowCache {
 			return null;
 		}
 
-		$row = $this->cache->get($key);
-		if (is_array($row) === false) {
-			return null;
-		}
+		return self::matching(row: $this->cache->get($key), key: $key);
+	}//end get()
 
-		// Only a row with the very id and stamp the probe saw answers it.
-		if (self::key(probe: $row) !== $key) {
+	/**
+	 * A cached value when it is the row with the very id and stamp the probe saw, else null.
+	 *
+	 * @param mixed  $row The cached value.
+	 * @param string $key The probe's cache key.
+	 *
+	 * @return array<string, mixed>|null The row, or null on a miss.
+	 */
+	private static function matching(mixed $row, string $key): ?array {
+		if (is_array($row) === false || self::key(probe: $row) !== $key) {
 			return null;
 		}
 
 		return $row;
-	}//end get()
+	}//end matching()
 
 	/**
 	 * Remember a stored row under its id and stamp.
@@ -174,22 +180,49 @@ final class SchemaRowCache {
 		}
 
 		try {
-			$stored = $this->cache->get($key);
-			if (is_string($stored) === false) {
-				return null;
-			}
-
-			$entity = unserialize($stored, ['allowed_classes' => [Schema::class, DateTime::class, DateTimeImmutable::class]]);
+			$entity = self::fromStored(stored: $this->cache->get($key));
 		} catch (Throwable) {
 			return null;
 		}
 
-		if ($entity instanceof Schema === false || (int)$entity->getId() !== (int)$probe['id']) {
+		return self::withId(entity: $entity, id: (int)$probe['id']);
+	}//end entity()
+
+	/**
+	 * The schema entity a cached value holds, or null when it holds none.
+	 *
+	 * @param mixed $stored The cached value: a serialized entity.
+	 *
+	 * @return Schema|null The entity.
+	 */
+	private static function fromStored(mixed $stored): ?Schema {
+		if (is_string($stored) === false) {
+			return null;
+		}
+
+		$entity = unserialize($stored, ['allowed_classes' => [Schema::class, DateTime::class, DateTimeImmutable::class]]);
+		if ($entity instanceof Schema === false) {
 			return null;
 		}
 
 		return $entity;
-	}//end entity()
+	}//end fromStored()
+
+	/**
+	 * The entity when it carries the probed id, else null.
+	 *
+	 * @param Schema|null $entity The cached entity.
+	 * @param int         $id     The probed id.
+	 *
+	 * @return Schema|null The entity.
+	 */
+	private static function withId(?Schema $entity, int $id): ?Schema {
+		if ($entity === null || (int)$entity->getId() !== $id) {
+			return null;
+		}
+
+		return $entity;
+	}//end withId()
 
 	/**
 	 * Remember the entity Schema::fromRow() made of a row, under the row's id and stamp.
@@ -306,6 +339,17 @@ final class SchemaRowCache {
 			return null;
 		}
 
+		return self::createLocal(cacheFactory: $cacheFactory);
+	}//end localCache()
+
+	/**
+	 * The host-local cache built by a factory, or null when the host has none or it fails.
+	 *
+	 * @param ICacheFactory $cacheFactory The factory.
+	 *
+	 * @return ICache|null
+	 */
+	private static function createLocal(ICacheFactory $cacheFactory): ?ICache {
 		try {
 			if ($cacheFactory->isLocalCacheAvailable() === false) {
 				return null;
@@ -316,5 +360,5 @@ final class SchemaRowCache {
 			// A cache that cannot be built only costs speed: read full rows as before.
 			return null;
 		}
-	}//end localCache()
+	}//end createLocal()
 }//end class

@@ -30,6 +30,7 @@ use OCA\OpenRegister\Mcp\Db\Agent;
 use OCA\OpenRegister\Mcp\Service\Mcp\McpToolCatalogueInterface;
 use OCA\OpenRegister\Service\Capability\ToolGrantResolver;
 use OCA\OpenRegister\Service\Mcp\McpAgentScope;
+use OCA\OpenRegister\Service\Mcp\McpAgentScopeServices;
 use OCA\OpenRegister\Service\Mcp\McpSessionCaller;
 use OCA\OpenRegister\Service\Mcp\ToolCall;
 use OCP\AppFramework\Db\DoesNotExistException;
@@ -112,7 +113,7 @@ class McpAgentScopeGoldenTest extends TestCase {
 			$this->audited[] = new ToolInvocation($toolId, $paramsDigest, $resultSummary);
 		});
 
-		$this->scope = new McpAgentScope($agentMapper, new ToolGrantResolver(), $tools, $cacheFactory, $this->recordingLogger(), $specialRights, $audit);
+		$this->scope = new McpAgentScope(new McpAgentScopeServices($agentMapper, new ToolGrantResolver(), $tools, $cacheFactory, $this->recordingLogger(), $audit), $specialRights);
 	}//end setUp()
 
 	private function recordingLogger(): NullLogger {
@@ -276,6 +277,30 @@ class McpAgentScopeGoldenTest extends TestCase {
 		$this->assertSame('openregister.objects.delete', $this->audited[0]->toolId);
 		$this->assertSame('not-granted', $this->audited[0]->resultSummary['refused']);
 	}//end testAToolOutsideTheGrantIsAuditedAsNotGranted()
+
+	public function testTheAuditSummaryOfARefusalKeepsItsKeysAndTheirOrder(): void {
+		$this->agent('a1', ['openregister.objects.search?register=in:zaken,hr']);
+		$this->scope->bind('s1', 'a1');
+
+		$this->refusal('s1', 'alice', 'openregister.objects.delete', ['id' => 'x']);
+		$this->refusal('s1', 'alice', 'openregister.objects.search', ['register' => 'fin']);
+
+		$this->assertCount(2, $this->audited);
+		$this->assertSame(
+			[
+				'isError' => true,
+				'errorClass' => InvalidArgumentException::class,
+				'message' => 'Tool openregister.objects.delete is not in the grant of agent Agent a1',
+				'agent' => 'a1',
+				'refused' => 'not-granted',
+			],
+			$this->audited[0]->resultSummary
+		);
+		$this->assertSame(
+			['isError', 'errorClass', 'message', 'agent', 'refused', 'argument', 'constraint'],
+			array_keys($this->audited[1]->resultSummary)
+		);
+	}//end testTheAuditSummaryOfARefusalKeepsItsKeysAndTheirOrder()
 
 	public function testABoundAgentThatTurnedPrivateRefusesEveryPath(): void {
 		$this->agent('p1', ['openregister.objects.search'], private: true);

@@ -106,6 +106,21 @@ class IdentifierSchemeMigrationService {
 			throw new IdentifierSchemeMigrationRunningException(sequence: $sequence, running: $running);
 		}
 
+		$run = $this->insertRunning(run: $this->newRun(request: $request, sequence: $sequence));
+		$this->jobList->add(IdentifierSchemeMigrationJob::class, ['run_id' => $run->getId()]);
+
+		return $run;
+	}//end start()
+
+	/**
+	 * A new running run for the request, its total counted, not yet stored.
+	 *
+	 * @param IdentifierSchemeMigrationRequest $request  The register, schema, property, previous format and who starts it.
+	 * @param string                           $sequence The sequence the property issues from.
+	 *
+	 * @return IdentifierSchemeRun The run.
+	 */
+	private function newRun(IdentifierSchemeMigrationRequest $request, string $sequence): IdentifierSchemeRun {
 		$run = new IdentifierSchemeRun();
 		$run->setSequence($sequence);
 		$run->setActiveSequence($sequence);
@@ -118,11 +133,8 @@ class IdentifierSchemeMigrationService {
 		$run->setStartedBy($request->startedBy);
 		$run->setStarted(new DateTime());
 
-		$run = $this->insertRunning(run: $run);
-		$this->jobList->add(IdentifierSchemeMigrationJob::class, ['run_id' => $run->getId()]);
-
 		return $run;
-	}//end start()
+	}//end newRun()
 
 	/**
 	 * One run, or null.
@@ -152,29 +164,53 @@ class IdentifierSchemeMigrationService {
 			return false;
 		}
 
-		$schema = $this->stores->schemas->find((int)$run->getSchemaId());
-		$pass = new IdentifierSchemePass(
-			run: $run,
-			schema: $schema,
-			current: $this->declarationOf(schema: $schema, property: (string)$run->getProperty()),
-			previous: $this->previousDeclaration(schema: $schema, property: (string)$run->getProperty(), previousFormat: (string)$run->getPreviousFormat())
-		);
-
+		$pass    = $this->passFor(run: $run);
 		$objects = $this->nextBatch(run: $run, batchSize: max(1, $batchSize));
 		if ($objects === []) {
 			$this->finish(run: $run, state: IdentifierSchemeRun::STATE_COMPLETED);
 			return false;
 		}
 
-		foreach ($objects as $object) {
-			$this->tally(run: $run, outcome: $this->rewriteOne(pass: $pass, object: $object));
-		}
-
-		$run->setProcessed($run->getProcessed() + count($objects));
-		$this->stores->runs->update($run);
+		$this->rewriteBatch(pass: $pass, objects: $objects);
 
 		return true;
 	}//end processBatch()
+
+	/**
+	 * The run with its schema and the property's current and previous declarations.
+	 *
+	 * @param IdentifierSchemeRun $run The running run.
+	 *
+	 * @return IdentifierSchemePass The pass.
+	 */
+	private function passFor(IdentifierSchemeRun $run): IdentifierSchemePass {
+		$schema   = $this->stores->schemas->find((int)$run->getSchemaId());
+		$property = (string)$run->getProperty();
+
+		return new IdentifierSchemePass(
+			run: $run,
+			schema: $schema,
+			current: $this->declarationOf(schema: $schema, property: $property),
+			previous: $this->previousDeclaration(schema: $schema, property: $property, previousFormat: (string)$run->getPreviousFormat())
+		);
+	}//end passFor()
+
+	/**
+	 * Rewrite one batch, tally each outcome and store the run's progress.
+	 *
+	 * @param IdentifierSchemePass $pass    The run and its two declarations.
+	 * @param list<ObjectEntity>   $objects The batch.
+	 *
+	 * @return void
+	 */
+	private function rewriteBatch(IdentifierSchemePass $pass, array $objects): void {
+		foreach ($objects as $object) {
+			$this->tally(run: $pass->run, outcome: $this->rewriteOne(pass: $pass, object: $object));
+		}
+
+		$pass->run->setProcessed($pass->run->getProcessed() + count($objects));
+		$this->stores->runs->update($pass->run);
+	}//end rewriteBatch()
 
 	/**
 	 * Stop a run as failed, freeing its sequence for another migration.
@@ -272,7 +308,7 @@ class IdentifierSchemeMigrationService {
 	private function propertyOf(Schema $schema, string $property): array {
 		$definition = ($schema->getProperties()[$property] ?? null);
 		if (is_array($definition) === false) {
-			throw new InvalidArgumentException(sprintf('Schema %d has no property "%s".', (int)$schema->getId(), $property));
+			throw new InvalidArgumentException(sprintf('Schema %s has no property "%s".', (string)$schema->getId(), $property));
 		}
 
 		return $definition;
@@ -380,31 +416,13 @@ class IdentifierSchemeMigrationService {
 	 * @return string `rewritten`, `skipped` or `failed`.
 	 */
 	private function rewriteOne(IdentifierSchemePass $pass, ObjectEntity $object): string {
-		$property = (string)$pass->run->getProperty();
-		$data = $object->getObject();
-		$old = (string)($data[$property] ?? '');
-		$parsed = null;
-		if ($old !== '') {
-			$parsed = $pass->previous->parse(value: $old);
-		}
-
-		if ($parsed === null) {
-			return 'skipped';
-		}
-
-		$moment = self::momentOf(object: $object, period: $parsed['period']);
-		$new = $pass->current->render(sequenceValue: $parsed['sequence'], moment: $moment);
-		if ($new === $old) {
+		$plan = self::planRewrite(pass: $pass, object: $object);
+		if ($plan === null) {
 			return 'skipped';
 		}
 
 		try {
-			$this->carryOver->foreignIds->record(objectUuid: (string)$object->getUuid(), issuer: $this->previousIssuer(), value: $old);
-			$this->save(pass: $pass, object: $object, data: array_replace($data, [$property => $new]));
-			$this->carryOver->sequences->advanceTo(
-				'gen:'.$pass->current->sequence().'|'.$pass->current->periodAt(moment: $moment),
-				reserved: $parsed['sequence']
-			);
+			$this->applyRewrite(pass: $pass, object: $object, plan: $plan);
 		} catch (Throwable $e) {
 			$pass->run->setLastError(sprintf('%s: %s', (string)$object->getUuid(), $e->getMessage()));
 			return 'failed';
@@ -412,6 +430,68 @@ class IdentifierSchemeMigrationService {
 
 		return 'rewritten';
 	}//end rewriteOne()
+
+	/**
+	 * What rewriting one object's identifier would write, or null when there is nothing to rewrite:
+	 * no value, a value the previous format does not parse, or one the current format renders the same.
+	 *
+	 * @param IdentifierSchemePass $pass   The run and its two declarations.
+	 * @param ObjectEntity         $object The object.
+	 *
+	 * @return array{old: string, new: string, moment: DateTimeImmutable, sequence: int}|null The plan.
+	 */
+	private static function planRewrite(IdentifierSchemePass $pass, ObjectEntity $object): ?array {
+		$old    = (string)($object->getObject()[(string)$pass->run->getProperty()] ?? '');
+		$parsed = self::parsedPrevious(pass: $pass, old: $old);
+		if ($parsed === null) {
+			return null;
+		}
+
+		$moment = self::momentOf(object: $object, period: $parsed['period']);
+		$new    = $pass->current->render(sequenceValue: $parsed['sequence'], moment: $moment);
+		if ($new === $old) {
+			return null;
+		}
+
+		return ['old' => $old, 'new' => $new, 'moment' => $moment, 'sequence' => $parsed['sequence']];
+	}//end planRewrite()
+
+	/**
+	 * The parts of an issued identifier in the previous format; null for no value or no match.
+	 *
+	 * @param IdentifierSchemePass $pass The run and its two declarations.
+	 * @param string               $old  The issued identifier.
+	 *
+	 * @return array{sequence: int, period: string}|null The parts.
+	 */
+	private static function parsedPrevious(IdentifierSchemePass $pass, string $old): ?array {
+		if ($old === '') {
+			return null;
+		}
+
+		return $pass->previous->parse(value: $old);
+	}//end parsedPrevious()
+
+	/**
+	 * Keep the old identifier as a foreign id, save the new one and move the sequence past it.
+	 *
+	 * @param IdentifierSchemePass                                                        $pass   The run and its two declarations.
+	 * @param ObjectEntity                                                                $object The object.
+	 * @param array{old: string, new: string, moment: DateTimeImmutable, sequence: int} $plan   What planRewrite() decided.
+	 *
+	 * @return void
+	 *
+	 * @throws Throwable When recording, saving or advancing fails.
+	 */
+	private function applyRewrite(IdentifierSchemePass $pass, ObjectEntity $object, array $plan): void {
+		$data = array_replace($object->getObject(), [(string)$pass->run->getProperty() => $plan['new']]);
+		$this->carryOver->foreignIds->record(objectUuid: (string)$object->getUuid(), issuer: $this->previousIssuer(), value: $plan['old']);
+		$this->save(pass: $pass, object: $object, data: $data);
+		$this->carryOver->sequences->advanceTo(
+			'gen:'.$pass->current->sequence().'|'.$pass->current->periodAt(moment: $plan['moment']),
+			reserved: $plan['sequence']
+		);
+	}//end applyRewrite()
 
 	/**
 	 * Save the rewritten object; the rewrite scope lets the frozen value change.

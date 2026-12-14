@@ -152,7 +152,7 @@ class NextcloudVaultCredentialStoreTest extends TestCase {
 	/**
 	 * A rewrite keyed by the owner lands in the OWNER's vault while someone else ('alice') is signed in.
 	 *
-	 * @spec openspec/changes/broker-rewrites-an-injectable-secret-in-place/specs/credential-broker/spec.md#scenario-a-personal-secret-rewritten-without-the-owners-session-lands-in-the-owners-vault
+	 * @spec openspec/specs/credential-broker/spec.md#scenario-a-personal-secret-rewritten-without-the-owners-session-lands-in-the-owners-vault
 	 */
 	public function testPutForOwnerWritesTheOwnersVault(): void {
 		$this->vault->expects($this->once())
@@ -165,7 +165,7 @@ class NextcloudVaultCredentialStoreTest extends TestCase {
 	/**
 	 * Without any session the owner-keyed write still lands in the owner's vault, and reads back there.
 	 *
-	 * @spec openspec/changes/broker-rewrites-an-injectable-secret-in-place/specs/credential-broker/spec.md#scenario-a-personal-secret-rewritten-without-the-owners-session-lands-in-the-owners-vault
+	 * @spec openspec/specs/credential-broker/spec.md#scenario-a-personal-secret-rewritten-without-the-owners-session-lands-in-the-owners-vault
 	 */
 	public function testPutForOwnerWorksWithoutASessionAndReadsBack(): void {
 		$session = $this->createMock(IUserSession::class);

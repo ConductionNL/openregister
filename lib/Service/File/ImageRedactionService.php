@@ -31,7 +31,6 @@ use OCA\OpenRegister\Db\GdprEntity;
 use OCA\OpenRegister\Db\GdprEntityMapperInterface;
 use OCA\OpenRegister\Files\Db\AnonymisationLog;
 use OCA\OpenRegister\Files\Db\AnonymisationLogMapper;
-use OCA\OpenRegister\Files\Db\Chunk;
 use OCA\OpenRegister\Files\Db\ChunkSourceReaderInterface;
 use OCA\OpenRegister\Files\Db\EntityRelationMapperInterface;
 use OCA\OpenRegister\Files\Service\TextExtraction\EntityCategory;
@@ -154,7 +153,8 @@ class ImageRedactionService {
 	 * The chunk a detection is stored on: the OCR chunk when it holds words, else, for a
 	 * born-digital PDF with page images, the file's anchor chunk; null when neither applies.
 	 *
-	 * @param array{chunkId: int|null, anchorChunkId: int|null, organisation: string|null, words: list<mixed>} $ocr      The file's OCR words, from ocrWordsOf().
+	 * @param array{chunkId: int|null, anchorChunkId: int|null, organisation: string|null, words: list<mixed>} $ocr      The file's OCR words,
+	 *                                                                                                         from ocrWordsOf().
 	 * @param string                                                                                         $mimeType The file's MIME type.
 	 * @param array{images?: array<int, string>, standalone?: string, reason?: string}                       $pages    The images, from pagesOf().
 	 *
@@ -920,7 +920,11 @@ class ImageRedactionService {
 				continue;
 			}
 
-			return $this->metadataChunkWords(chunk: $chunk);
+			return $this->metadataChunkWords(
+				chunkId: (int)$chunk->getId(),
+				organisation: $chunk->getOrganisation(),
+				positionReference: $chunk->getPositionReference()
+			);
 		}
 
 		return $this->anchorWithoutWords(anchor: $anchor);
@@ -945,21 +949,29 @@ class ImageRedactionService {
 	/**
 	 * The chunk id, organisation and OCR words of a file's metadata chunk.
 	 *
-	 * @param Chunk $chunk The metadata chunk (index -1).
+	 * Takes the chunk's values, not the chunk: lib/Service does not name the Files entity class (H15).
+	 *
+	 * @param int         $chunkId           The metadata chunk's id (index -1).
+	 * @param string|null $organisation      The chunk's organisation.
+	 * @param mixed       $positionReference The chunk's position reference, where the OCR words are kept.
 	 *
 	 * @return array{chunkId: int, anchorChunkId: int, organisation: string|null, words: list<array{text: string, page: int|null,
 	 *     box: array{x: float, y: float, w: float, h: float}}>} The chunk and words.
 	 */
-	private function metadataChunkWords(Chunk $chunk): array {
-		$words = ($chunk->getPositionReference()['ocrWords'] ?? null);
+	private function metadataChunkWords(int $chunkId, ?string $organisation, mixed $positionReference): array {
+		$words = null;
+		if (is_array($positionReference) === true) {
+			$words = ($positionReference['ocrWords'] ?? null);
+		}
+
 		if (is_array($words) === false) {
 			$words = [];
 		}
 
 		return [
-			'chunkId' => (int)$chunk->getId(),
-			'anchorChunkId' => (int)$chunk->getId(),
-			'organisation' => $chunk->getOrganisation(),
+			'chunkId' => $chunkId,
+			'anchorChunkId' => $chunkId,
+			'organisation' => $organisation,
 			'words' => OcrWords::normalise(words: $words),
 		];
 	}//end metadataChunkWords()

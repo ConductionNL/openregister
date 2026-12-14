@@ -102,7 +102,8 @@ final class ArchivalAnnotationValidator implements ArchivalAnnotationValidatorIn
 		'archival-not-object' => 'x-openregister-archival must be an object.',
 		'archival-retention-missing' => 'x-openregister-archival.retention is required and must be an object.',
 		'archival-retention-default-missing' => 'x-openregister-archival.retention.default is required (ISO-8601 duration, e.g. "P30D").',
-		'archival-retention-date-property-malformed' => 'x-openregister-archival.retention.dateProperty must name a property of the object (a non-empty string).',
+		'archival-retention-date-property-malformed' => 'x-openregister-archival.retention.dateProperty must name a property of the object '
+			.'(a non-empty string).',
 		'archival-retention-count-from-unknown' => 'x-openregister-archival.retention.countFrom must be one of: created, monthEnd, quarterEnd, yearEnd.',
 		'archival-rules-not-array' => 'x-openregister-archival.retention.rules must be an array of rule objects.',
 	];

@@ -195,12 +195,8 @@ export default {
 			this.busy = true
 			try {
 				const response = await request()
-				if (showsRecovery === true && response.data?.recovery) {
-					this.recovery = {
-						id: response.data.id,
-						fingerprint: response.data.fingerprint,
-						recovery: response.data.recovery,
-					}
+				if (showsRecovery === true) {
+					this.keepRecovery(response.data)
 				}
 			} catch {
 				showError(this.t('openregister', 'The export key action failed'))
@@ -208,6 +204,24 @@ export default {
 				this.busy = false
 			}
 			await this.load()
+		},
+
+		/**
+		 * Hold a new key's recovery string in component state, when the answer carries one.
+		 *
+		 * @spec openspec/specs/data-import-export/spec.md#requirement-export-keys-are-kept-in-the-credential-broker
+		 * @param {object|undefined} data The response body
+		 * @return {void}
+		 */
+		keepRecovery(data) {
+			if (!data?.recovery) {
+				return
+			}
+			this.recovery = {
+				id: data.id,
+				fingerprint: data.fingerprint,
+				recovery: data.recovery,
+			}
 		},
 
 		/**

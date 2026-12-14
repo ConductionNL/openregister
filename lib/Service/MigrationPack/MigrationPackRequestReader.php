@@ -168,15 +168,37 @@ class MigrationPackRequestReader implements MigrationPackRequestReaderInterface 
 	 */
 	public function expectedUpdatedAt(IRequest $request): ?DateTimeImmutable {
 		$params = $request->getParams();
-		if (is_array($params['definition'] ?? null) === false
-			|| array_key_exists('expectedUpdatedAt', $params) === false
-			|| $params['expectedUpdatedAt'] === null
-		) {
+		if (self::namesVersion(params: $params) === false) {
 			return null;
 		}
 
-		$expected = $params['expectedUpdatedAt'];
-		$parsed   = false;
+		return $this->parsedVersion(expected: $params['expectedUpdatedAt']);
+	}//end expectedUpdatedAt()
+
+	/**
+	 * Whether an update request names the version it was based on: an envelope with a non-null `expectedUpdatedAt`.
+	 *
+	 * @param array<mixed> $params The request parameters.
+	 *
+	 * @return bool
+	 */
+	private static function namesVersion(array $params): bool {
+		return is_array($params['definition'] ?? null) === true
+			&& array_key_exists('expectedUpdatedAt', $params) === true
+			&& $params['expectedUpdatedAt'] !== null;
+	}//end namesVersion()
+
+	/**
+	 * The named version as a date-time, in the format the API answers `updatedAt`.
+	 *
+	 * @param mixed $expected The `expectedUpdatedAt` as sent.
+	 *
+	 * @return DateTimeImmutable
+	 *
+	 * @throws MigrationPackRequestException When it is not such a date-time.
+	 */
+	private function parsedVersion(mixed $expected): DateTimeImmutable {
+		$parsed = false;
 		if (is_string($expected) === true) {
 			$parsed = DateTimeImmutable::createFromFormat(DATE_ATOM, $expected);
 		}
@@ -189,7 +211,7 @@ class MigrationPackRequestReader implements MigrationPackRequestReaderInterface 
 		}
 
 		return $parsed;
-	}//end expectedUpdatedAt()
+	}//end parsedVersion()
 
 	/**
 	 * Read the pack document from the uploaded `file` of an import request.
@@ -286,14 +308,23 @@ class MigrationPackRequestReader implements MigrationPackRequestReaderInterface 
 			);
 		}
 
-		foreach ($rows as $row) {
-			if (is_array($row) === false) {
-				throw $this->rowsAreNotAList();
-			}
+		if (self::allRowsAreObjects(rows: $rows) === false) {
+			throw $this->rowsAreNotAList();
 		}
 
 		return $rows;
 	}//end sampleRows()
+
+	/**
+	 * Whether every sample row is an object (an array).
+	 *
+	 * @param array<mixed> $rows The sample rows.
+	 *
+	 * @return bool
+	 */
+	private static function allRowsAreObjects(array $rows): bool {
+		return array_filter($rows, static fn (mixed $row): bool => is_array($row) === false) === [];
+	}//end allRowsAreObjects()
 
 	/**
 	 * The refusal for sample rows that are not a list of objects.

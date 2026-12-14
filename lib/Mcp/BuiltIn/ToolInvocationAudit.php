@@ -23,8 +23,8 @@ declare(strict_types=1);
 namespace OCA\OpenRegister\Mcp\BuiltIn;
 
 use OCA\OpenRegister\Kernel\Contracts\Core\AuditedObject;
+use OCA\OpenRegister\Kernel\Contracts\Core\ToolCallAuditInterface;
 use OCA\OpenRegister\Kernel\Contracts\Core\ToolInvocation;
-use OCA\OpenRegister\Db\AuditTrailMapperInterface;
 use Psr\Log\LoggerInterface;
 use Throwable;
 
@@ -41,12 +41,12 @@ final class ToolInvocationAudit {
 	/**
 	 * Constructor.
 	 *
-	 * @param AuditTrailMapperInterface $auditTrailMapper Immutable hash-chained audit-trail writer.
-	 * @param LoggerInterface           $logger           Logger for a failed audit write.
-	 * @param string                    $source           Short class name used in the log message.
+	 * @param ToolCallAuditInterface $auditTrailMapper Immutable hash-chained audit-trail writer.
+	 * @param LoggerInterface        $logger           Logger for a failed audit write.
+	 * @param string                 $source           Short class name used in the log message.
 	 */
 	public function __construct(
-		private readonly AuditTrailMapperInterface $auditTrailMapper,
+		private readonly ToolCallAuditInterface $auditTrailMapper,
 		private readonly LoggerInterface $logger,
 		private readonly string $source='ToolInvocationAudit',
 	) {

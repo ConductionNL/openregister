@@ -107,7 +107,7 @@ class PromotionPackageReader implements PromotionPackageReaderInterface {
 	 */
 	private function exported(string $organisationUuid): array {
 		$filters   = ['organisation' => $organisationUuid];
-		$registers = $this->registers->findAll(filters: $filters, _rbac: false, _multitenancy: false);
+		$registers = $this->registers->findAll(filters: $filters, _multitenancy: false);
 		if ($registers === []) {
 			return [];
 		}

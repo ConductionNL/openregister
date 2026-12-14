@@ -82,27 +82,50 @@ final class TriggerCalendarMoment {
 	 * @spec openspec/changes/flow-calendar-and-webhook-triggers/specs/flow-engine/spec.md
 	 */
 	public function moment(mixed $value, string $offset, ?WorkingCalendar $calendar): ?DateTimeImmutable {
-		$zone = new DateTimeZone('UTC');
-		if ($calendar !== null) {
-			$zone = new DateTimeZone($calendar->getTimezone());
-		}
-
-		$date = self::date(value: $value, zone: $zone);
+		$date = self::date(value: $value, zone: self::zoneOf(calendar: $calendar));
 		if ($date === null) {
 			return null;
 		}
 
 		[$sign, $interval] = self::duration(offset: $offset);
 		if ($calendar === null) {
-			if ($sign < 0) {
-				return $date->sub($interval);
-			}
-
-			return $date->add($interval);
+			return self::shiftedPlainly(date: $date, duration: [$sign, $interval]);
 		}
 
 		return $this->counted(date: $date, sign: $sign, interval: $interval, calendar: $calendar);
 	}//end moment()
+
+	/**
+	 * The zone dates are read in: the calendar's, else UTC.
+	 *
+	 * @param WorkingCalendar|null $calendar The working calendar, if any.
+	 *
+	 * @return DateTimeZone
+	 */
+	private static function zoneOf(?WorkingCalendar $calendar): DateTimeZone {
+		if ($calendar !== null) {
+			return new DateTimeZone($calendar->getTimezone());
+		}
+
+		return new DateTimeZone('UTC');
+	}//end zoneOf()
+
+	/**
+	 * A date moved by an offset in plain calendar time, without a working calendar.
+	 *
+	 * @param DateTimeImmutable                 $date     The date.
+	 * @param array{0: int, 1: DateInterval}    $duration The sign and the unsigned interval.
+	 *
+	 * @return DateTimeImmutable
+	 */
+	private static function shiftedPlainly(DateTimeImmutable $date, array $duration): DateTimeImmutable {
+		[$sign, $interval] = $duration;
+		if ($sign < 0) {
+			return $date->sub($interval);
+		}
+
+		return $date->add($interval);
+	}//end shiftedPlainly()
 
 	/**
 	 * The offset counted in the calendar's working time, then moved to an opening.
@@ -199,14 +222,20 @@ final class TriggerCalendarMoment {
 			return null;
 		}
 
-		$value = trim($value);
-		if (preg_match('/^\d{4}-\d{2}-\d{2}$/', $value) === 1) {
-			$date = DateTimeImmutable::createFromFormat('!Y-m-d', $value, $zone);
-			if ($date === false || $date->format('Y-m-d') !== $value) {
-				return null;
-			}
+		return self::textDate(value: trim($value), zone: $zone);
+	}//end date()
 
-			return $date;
+	/**
+	 * The date a trimmed text holds: a bare `Y-m-d` day read strictly, else any date-time text.
+	 *
+	 * @param string       $value The trimmed text.
+	 * @param DateTimeZone $zone  The zone a date without a time is read in.
+	 *
+	 * @return DateTimeImmutable|null The date.
+	 */
+	private static function textDate(string $value, DateTimeZone $zone): ?DateTimeImmutable {
+		if (preg_match('/^\d{4}-\d{2}-\d{2}$/', $value) === 1) {
+			return self::strictDay(value: $value, zone: $zone);
 		}
 
 		try {
@@ -214,7 +243,24 @@ final class TriggerCalendarMoment {
 		} catch (Exception) {
 			return null;
 		}
-	}//end date()
+	}//end textDate()
+
+	/**
+	 * A `Y-m-d` day read strictly at midnight in the zone; null for a day that does not exist (2026-02-30).
+	 *
+	 * @param string       $value The day.
+	 * @param DateTimeZone $zone  The zone.
+	 *
+	 * @return DateTimeImmutable|null The day.
+	 */
+	private static function strictDay(string $value, DateTimeZone $zone): ?DateTimeImmutable {
+		$date = DateTimeImmutable::createFromFormat('!Y-m-d', $value, $zone);
+		if ($date === false || $date->format('Y-m-d') !== $value) {
+			return null;
+		}
+
+		return $date;
+	}//end strictDay()
 
 	/**
 	 * The sign and the unsigned interval of an offset.

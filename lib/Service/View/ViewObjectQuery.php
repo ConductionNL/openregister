@@ -35,6 +35,8 @@ declare(strict_types=1);
 
 namespace OCA\OpenRegister\Service\View;
 
+use OCA\OpenRegister\Kernel\Contracts\Core\ViewObjectQueryInterface;
+
 /**
  * Translate a stored view query into an object search query.
  *

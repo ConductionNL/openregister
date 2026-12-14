@@ -691,7 +691,7 @@ class RegisterDescriptorService implements RegisterDescriptorServiceInterface {
 	 */
 	private function installedRegisterVersions(): array {
 		$versions = [];
-		foreach ($this->registerMapper->findAll(_rbac: false, _multitenancy: false) as $register) {
+		foreach ($this->registerMapper->findAll(_multitenancy: false) as $register) {
 			$slug = strtolower((string)$register->getSlug());
 			if ($slug === '') {
 				continue;

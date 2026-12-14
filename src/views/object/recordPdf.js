@@ -33,6 +33,17 @@ function filenameOf(disposition, id) {
 }
 
 /**
+ * The server's message for a refused export, else the HTTP status.
+ *
+ * @param {Response} response The refused response
+ * @return {Promise<string>} The message
+ */
+async function refusalMessage(response) {
+	const body = await response.json().catch(() => ({}))
+	return body.message || body.error || `HTTP ${response.status}`
+}
+
+/**
  * Fetch the PDF and save it.
  *
  * A refusal (no export right, no office server, a record out of reach) is
@@ -50,8 +61,7 @@ export async function downloadRecordPdf(address, fetchFn = globalThis.fetch, sav
 			headers: { requesttoken: globalThis.OC?.requestToken },
 		})
 		if (!response.ok) {
-			const body = await response.json().catch(() => ({}))
-			return { ok: false, message: body.message || body.error || `HTTP ${response.status}` }
+			return { ok: false, message: await refusalMessage(response) }
 		}
 
 		saveFn(await response.blob(), filenameOf(response.headers?.get?.('Content-Disposition'), address.id))

@@ -253,11 +253,23 @@ class CalDavVtodoObjectSourceProvider implements ObjectSourceProvider {
 	 * @spec openspec/changes/object-source-providers/tasks.md#task-5.1
 	 */
 	private function readTasks(array $query): array {
-		$status = $this->statusFilter(query: $query);
-		$limit  = (int)($query['limit'] ?? self::DEFAULT_LIMIT);
-		$offset = (int)($query['offset'] ?? 0);
+		$statuses = $this->statusList(query: $query);
+		$limit    = (int)($query['limit'] ?? self::DEFAULT_LIMIT);
+		$offset   = (int)($query['offset'] ?? 0);
 		try {
-			$result = $this->taskService->listUserTasks(status: $status, query: new ListQuery(limit: $limit, offset: $offset));
+			if (count($statuses) > 1) {
+				// A list of statuses cannot go to the single-status CalDAV read: read every
+				// task and keep the ones whose status is in the list, then cut the page.
+				$result = $this->taskService->listUserTasks(status: null, query: new ListQuery(limit: self::READ_CAP, offset: 0));
+				$lower  = array_map('strtolower', $statuses);
+				$kept   = array_filter(
+					$result['results'],
+					static fn (array $task): bool => in_array(strtolower((string)($task['status'] ?? '')), $lower, true)
+				);
+				return array_slice(array_values($kept), $offset, $limit);
+			}
+
+			$result = $this->taskService->listUserTasks(status: ($statuses[0] ?? null), query: new ListQuery(limit: $limit, offset: $offset));
 			return array_values($result['results']);
 		} catch (Throwable $e) {
 			$this->logger->warning('[ObjectSource:caldav-vtodo] could not read VTODOs: ' . $e->getMessage());
@@ -270,11 +282,34 @@ class CalDavVtodoObjectSourceProvider implements ObjectSourceProvider {
 	 *
 	 * @param array<string, mixed> $query The findAll() query.
 	 *
-	 * @return string|null The status, or null for every status.
+	 * @return mixed The status string, a list of them, or null for every status.
 	 */
-	private function statusFilter(array $query): ?string {
+	private function statusFilter(array $query): mixed {
 		return ($query['filters']['status'] ?? null);
 	}//end statusFilter()
+
+	/**
+	 * The statuses the query asks for, as sent: one for `status=x`, several for `status[]=x&status[]=y`.
+	 *
+	 * @param array<string, mixed> $query The findAll() query.
+	 *
+	 * @return string[] The statuses, empty for every status.
+	 */
+	private function statusList(array $query): array {
+		$wanted   = $this->statusFilter(query: $query);
+		$statuses = [];
+		if (is_array($wanted) === false) {
+			$wanted = [$wanted];
+		}
+
+		foreach ($wanted as $status) {
+			if (is_string($status) === true && trim($status) !== '') {
+				$statuses[] = trim($status);
+			}
+		}
+
+		return array_values(array_unique($statuses));
+	}//end statusList()
 
 	/**
 	 * Map a VTODO task array onto a non-persisted virtual ObjectEntity.

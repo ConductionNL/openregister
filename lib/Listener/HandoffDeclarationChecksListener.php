@@ -23,6 +23,7 @@ use Closure;
 use OCA\OpenRegister\Db\Schema;
 use OCA\OpenRegister\Db\SchemaMapper\HandoffDeclarationRefusals;
 use OCA\OpenRegister\Db\SchemaMapper\SchemaDeclarationOrder;
+use OCA\OpenRegister\Kernel\Contracts\Integrations\HandoffDeclarationChecksListenerInterface;
 use OCA\OpenRegister\Kernel\Contracts\Core\SchemaDeclarationChecksInterface;
 use OCP\EventDispatcher\Event;
 use OCP\EventDispatcher\IEventListener;
@@ -40,7 +41,7 @@ use OCP\EventDispatcher\IEventListener;
  *
  * @spec openspec/specs/semantic-object-handoff/spec.md
  */
-final class HandoffDeclarationChecksListener implements IEventListener {
+final class HandoffDeclarationChecksListener implements IEventListener, HandoffDeclarationChecksListenerInterface {
 
 	/**
 	 * Contribute the checks.

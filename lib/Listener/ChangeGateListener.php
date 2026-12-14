@@ -58,6 +58,7 @@ use OCA\OpenRegister\Listener\Support\ChangeGateCaller;
 use OCA\OpenRegister\Listener\Support\ChangeGateDecision;
 use OCA\OpenRegister\Listener\Support\ChangeGateRecords;
 use OCA\OpenRegister\Listener\Support\GatedWrite;
+use OCA\OpenRegister\Listener\Support\HeldChange;
 use OCA\OpenRegister\Service\Task\ChangeGateDeclaration;
 use OCP\AppFramework\Db\DoesNotExistException;
 use OCP\EventDispatcher\Event;
@@ -288,8 +289,9 @@ class ChangeGateListener implements IEventListener {
 				return;
 			}
 
-			if ($this->holds(gate: $gate, operation: $write->operation, changes: $changes) === true) {
-				$this->hold(write: $write, chainKey: $chainKey, changes: $changes);
+			$change = new HeldChange(write: $write, chainKey: (string)$chainKey, changes: $changes);
+			if ($this->holds(gate: $gate, change: $change) === true) {
+				$this->hold(change: $change);
 				return;
 			}
 		}
@@ -328,21 +330,20 @@ class ChangeGateListener implements IEventListener {
 	/**
 	 * Whether a gate holds this write: the operation is gated, a gated property changes, and the caller is not exempt.
 	 *
-	 * @param ChangeGateDeclaration $gate      The gate.
-	 * @param string                $operation `create` or `update`.
-	 * @param array<string, mixed>  $changes   The changed fields.
+	 * @param ChangeGateDeclaration $gate   The gate.
+	 * @param HeldChange            $change The write, its operation and the changed fields.
 	 *
 	 * @return bool True when the write is held.
 	 *
 	 * @spec openspec/changes/records-change-held-for-approval/specs/approval-workflow/spec.md#requirement-an-approval-chain-can-hold-a-change-until-it-is-approved
 	 */
-	private function holds(ChangeGateDeclaration $gate, string $operation, array $changes): bool {
-		if ($gate->gates(operation: $operation) === false) {
+	private function holds(ChangeGateDeclaration $gate, HeldChange $change): bool {
+		if ($gate->gates(operation: $change->write->operation) === false) {
 			return false;
 		}
 
 		$covered = array_filter(
-			array_keys($changes),
+			array_keys($change->changes),
 			static fn (string|int $property): bool => $gate->coversProperty(property: (string)$property)
 		);
 		if ($covered === []) {
@@ -356,20 +357,21 @@ class ChangeGateListener implements IEventListener {
 	/**
 	 * Store the write as a pending change and stop it, or refuse it while one is open.
 	 *
-	 * @param GatedWrite           $write    The pre-write event and the object as written and as stored.
-	 * @param string               $chainKey The chain whose gate holds the write.
-	 * @param array<string, mixed> $changes  The changed fields.
+	 * @param HeldChange $change The write, the chain whose gate holds it and the changed fields.
 	 *
 	 * @return void
 	 *
 	 * @spec openspec/changes/records-change-held-for-approval/specs/approval-workflow/spec.md#requirement-approval-applies-the-change-and-rejection-discards-it
 	 */
-	private function hold(GatedWrite $write, string $chainKey, array $changes): void {
-		$event = $write->event;
-		$base  = ($write->stored ?? self::reservedBase(written: $write->written));
-		$open  = $this->openPendingChange(objectUuid: (string)$base->getUuid(), chainKey: $chainKey);
+	private function hold(HeldChange $change): void {
+		$write    = $change->write;
+		$event    = $write->event;
+		$chainKey = $change->chainKey;
+		$changes  = $change->changes;
+		$base     = ($write->stored ?? self::reservedBase(written: $write->written));
+		$open     = $this->openPendingChange(objectUuid: (string)$base->getUuid(), chainKey: $chainKey);
 		if ($open !== null) {
-			self::refuseWhileOpen(event: $event, open: $open, chainKey: $chainKey);
+			self::refuseWhileOpen(change: $change, open: $open);
 			return;
 		}
 
@@ -401,22 +403,22 @@ class ChangeGateListener implements IEventListener {
 	/**
 	 * Refuse a gated write while a pending change of the same chain is still open on the record (409).
 	 *
-	 * @param ObjectCreatingEvent|ObjectUpdatingEvent $event    The pre-write event.
-	 * @param DraftVersion                            $open     The open pending change.
-	 * @param string                                  $chainKey The chain.
+	 * @param HeldChange   $change The held write and its chain.
+	 * @param DraftVersion $open   The open pending change.
 	 *
 	 * @return void
 	 *
 	 * @spec openspec/changes/records-change-held-for-approval/specs/approval-workflow/spec.md#requirement-approval-applies-the-change-and-rejection-discards-it
 	 */
-	private static function refuseWhileOpen(ObjectCreatingEvent|ObjectUpdatingEvent $event, DraftVersion $open, string $chainKey): void {
+	private static function refuseWhileOpen(HeldChange $change, DraftVersion $open): void {
+		$event = $change->write->event;
 		$event->setErrors(
 			[
 				'code' => self::CODE_OPEN,
 				'status' => 409,
 				'message' => sprintf('A change to this record is already waiting for approval (%s).', (string)$open->getDraftKey()),
 				'pendingChange' => (string)$open->getDraftKey(),
-				'chain' => $chainKey,
+				'chain' => $change->chainKey,
 			]
 		);
 		$event->stopPropagation();

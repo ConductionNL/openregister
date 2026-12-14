@@ -91,22 +91,44 @@ class MatrixRowWhere implements MatrixRowKeys {
 	 * @return array<string, mixed>|null The conditions, or null to drop the row.
 	 */
 	private function readableConditions(array $row): ?array {
+		if ($this->crossesUndeclared(row: $row) === true) {
+			return null;
+		}
+
 		$conditions = [];
 		foreach (($row['where'] ?? []) as $key => $value) {
-			$key = trim((string)$key);
 			$condition = $this->condition(value: $value);
-			if ($condition === null
-				|| ($this->declaresCrossing(row: $row) === false && $this->bindsToOrganisation(key: $key, value: $value) === true)
-			) {
+			if ($condition === null) {
 				return null;
 			}
 
-			$conditions[$key] = $condition;
+			$conditions[trim((string)$key)] = $condition;
 		}
 
 		ksort($conditions);
 		return $conditions;
 	}//end readableConditions()
+
+	/**
+	 * Whether a row binds a where key to the caller's organisation without declaring that it crosses organisations.
+	 *
+	 * @param array<string, mixed> $row The matrix row.
+	 *
+	 * @return bool True when it crosses undeclared.
+	 */
+	private function crossesUndeclared(array $row): bool {
+		if ($this->declaresCrossing(row: $row) === true) {
+			return false;
+		}
+
+		foreach (($row['where'] ?? []) as $key => $value) {
+			if ($this->bindsToOrganisation(key: trim((string)$key), value: $value) === true) {
+				return true;
+			}
+		}
+
+		return false;
+	}//end crossesUndeclared()
 
 	/**
 	 * Findings for the conditions of a row that read across organisations
@@ -189,20 +211,44 @@ class MatrixRowWhere implements MatrixRowKeys {
 			return null;
 		}
 
-		if (array_is_list($value) === false) {
-			$value = $this->listInsideIn(value: $value);
-		}
-
-		if ($value === null || $value === [] || array_is_list($value) === false) {
+		$list = $this->listOf(value: $value);
+		if (self::isScalarList(list: $list) === false) {
 			return null;
 		}
 
-		if (count(array_filter($value, 'is_scalar')) !== count($value)) {
-			return null;
-		}
-
-		return ['$in' => $value];
+		return ['$in' => $list];
 	}//end condition()
+
+	/**
+	 * A where value as a list: a list as it is, an object through its `$in`.
+	 *
+	 * @param array<int|string, mixed> $value The where value.
+	 *
+	 * @return array<int|string, mixed>|null The list, or null when there is none.
+	 */
+	private function listOf(array $value): ?array {
+		if (array_is_list($value) === true) {
+			return $value;
+		}
+
+		return $this->listInsideIn(value: $value);
+	}//end listOf()
+
+	/**
+	 * Whether a value is a non-empty list of scalars.
+	 *
+	 * @param array<int|string, mixed>|null $list The value.
+	 *
+	 * @return bool True for a non-empty list of scalars.
+	 *
+	 * @phpstan-assert-if-true list<scalar> $list
+	 */
+	private static function isScalarList(?array $list): bool {
+		return $list !== null
+			&& $list !== []
+			&& array_is_list($list) === true
+			&& count(array_filter($list, 'is_scalar')) === count($list);
+	}//end isScalarList()
 
 	/**
 	 * The list inside `{$in: list}`, or null for any other object.

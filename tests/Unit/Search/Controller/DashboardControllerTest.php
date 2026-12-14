@@ -261,6 +261,36 @@ class DashboardControllerTest extends TestCase {
 		$this->assertEquals('error', $data['status']);
 	}
 
+	public function testCalculateForAnUnknownRegisterAnswers404(): void {
+		$miss = new \Exception('Register not found: no row 99', 0, new \OCP\AppFramework\Db\DoesNotExistException('no row 99'));
+		$this->sizes->method('calculate')
+			->willThrowException(new \Exception('Size calculation failed: ' . $miss->getMessage(), 0, $miss));
+
+		$result = $this->controller->calculate(99);
+
+		$this->assertEquals(404, $result->getStatus());
+		$this->assertSame(['error' => 'Register not found'], $result->getData());
+	}
+
+	public function testCalculateForAnUnknownSchemaAnswers404(): void {
+		$miss = new \Exception('Schema not found or invalid: no row 98', 0, new \OCP\AppFramework\Db\DoesNotExistException('no row 98'));
+		$this->sizes->method('calculate')
+			->willThrowException(new \Exception('Size calculation failed: ' . $miss->getMessage(), 0, $miss));
+
+		$result = $this->controller->calculate(null, 98);
+
+		$this->assertEquals(404, $result->getStatus());
+		$this->assertSame(['error' => 'Schema not found'], $result->getData());
+	}
+
+	public function testCalculateForASchemaOfAnotherRegisterStaysAFailure(): void {
+		$refusal = new \Exception('Schema not found or invalid: Schema does not belong to the specified register', 0, new \Exception('Schema does not belong to the specified register'));
+		$this->sizes->method('calculate')
+			->willThrowException(new \Exception('Size calculation failed: ' . $refusal->getMessage(), 0, $refusal));
+
+		$this->assertEquals(500, $this->controller->calculate(1, 2)->getStatus());
+	}
+
 	public function testGetAuditTrailActionChartSuccess(): void {
 		$this->auditReads->method('getAuditTrailActionChartData')
 			->willReturn(['labels' => [], 'series' => []]);

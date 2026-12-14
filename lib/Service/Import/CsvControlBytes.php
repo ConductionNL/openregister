@@ -67,7 +67,11 @@ final class CsvControlBytes {
 
 		$copyPath = tempnam(sys_get_temp_dir(), 'or-csv-');
 		$source   = fopen($filePath, 'rb');
-		$copy     = ($copyPath === false) ? false : fopen($copyPath, 'wb');
+		$copy     = false;
+		if ($copyPath !== false) {
+			$copy = fopen($copyPath, 'wb');
+		}
+
 		if ($source === false || $copy === false) {
 			throw new RuntimeException('Could not prepare the CSV file for import');
 		}

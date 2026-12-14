@@ -223,14 +223,26 @@ final class ScheduledNotificationJob extends TimedJob {
 			$trigger = $this->scheduledTrigger(spec: $spec);
 			if ($trigger !== null) {
 				$fire = new ScheduledFire(schema: $schema, name: (string)$name, trigger: $trigger, nowDt: $nowDt);
-				if (is_array($spec['reminder'] ?? null) === true) {
-					$fire->reminder = $spec['reminder'];
-				}
-
-				$this->fireIfDue(fire: $fire);
+				$this->fireIfDue(fire: $this->withReminder(fire: $fire, spec: $spec));
 			}
 		}
 	}//end processSchema()
+
+	/**
+	 * The fire with the rule's `reminder` block attached when the rule declares one.
+	 *
+	 * @param ScheduledFire        $fire The fire of a scheduled rule.
+	 * @param array<string, mixed> $spec The rule as declared on the schema.
+	 *
+	 * @return ScheduledFire The same fire.
+	 */
+	private function withReminder(ScheduledFire $fire, array $spec): ScheduledFire {
+		if (is_array($spec['reminder'] ?? null) === true) {
+			$fire->reminder = $spec['reminder'];
+		}
+
+		return $fire;
+	}//end withReminder()
 
 	/**
 	 * The trigger of a rule when it is scheduled at an interval of a minute or more, else null.
@@ -245,16 +257,28 @@ final class ScheduledNotificationJob extends TimedJob {
 		}
 
 		$trigger = ($spec['trigger'] ?? null);
-		if (is_array($trigger) === false || (string)($trigger['type'] ?? '') !== 'scheduled') {
-			return null;
-		}
-
-		if ((int)($trigger['intervalSec'] ?? 0) < 60) {
+		if ($this->isScheduledEveryMinuteOrMore(trigger: $trigger) === false) {
 			return null;
 		}
 
 		return $trigger;
 	}//end scheduledTrigger()
+
+	/**
+	 * Whether a trigger is a `scheduled` one with an interval of a minute or more.
+	 *
+	 * @param mixed $trigger The trigger as declared on the rule.
+	 *
+	 * @return bool True when it is.
+	 *
+	 * @psalm-assert-if-true array<string, mixed> $trigger
+	 * @phpstan-assert-if-true array<string, mixed> $trigger
+	 */
+	private function isScheduledEveryMinuteOrMore(mixed $trigger): bool {
+		return is_array($trigger) === true
+			&& (string)($trigger['type'] ?? '') === 'scheduled'
+			&& (int)($trigger['intervalSec'] ?? 0) >= 60;
+	}//end isScheduledEveryMinuteOrMore()
 
 	/**
 	 * Fire a rule when its interval has elapsed, then record the fire time.
@@ -619,17 +643,26 @@ final class ScheduledNotificationJob extends TimedJob {
 	private function windowFilterFields(array $trigger): array {
 		$fields = [];
 		foreach ((array)($trigger['filter'] ?? []) as $field => $spec) {
-			if (is_string($field) === false || $field === '' || is_array($spec) === false) {
-				continue;
-			}
-
-			if (in_array((string)($spec['operator'] ?? ''), ScheduledFilterGrammar::DURATION_OPERATORS, true) === true) {
+			if ($this->isWindowFilter(field: $field, spec: $spec) === true) {
 				$fields[] = $field;
 			}
 		}
 
 		return $fields;
 	}//end windowFilterFields()
+
+	/**
+	 * Whether one filter entry names a field and uses a time-window operator.
+	 *
+	 * @param int|string $field The filter's key.
+	 * @param mixed      $spec  The filter's condition.
+	 *
+	 * @return bool True when it does.
+	 */
+	private function isWindowFilter(int|string $field, mixed $spec): bool {
+		return is_string($field) === true && $field !== '' && is_array($spec) === true
+			&& in_array((string)($spec['operator'] ?? ''), ScheduledFilterGrammar::DURATION_OPERATORS, true) === true;
+	}//end isWindowFilter()
 
 	/**
 	 * The fields, deduplicated and sorted.

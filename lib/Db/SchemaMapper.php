@@ -981,12 +981,24 @@ class SchemaMapper extends QBMapper implements SchemaMapperInterface {
 		$this->readTrace()->record(method: 'findBySlugInIds');
 
 		$schema = $this->firstStoredResolved(qb: $this->slugInIdsQuery(slug: $slug, ids: $ids));
+		return $this->rememberScoped(key: $key, schema: $schema);
+	}//end findBySlugInIds()
+
+	/**
+	 * Remember a scoped lookup's answer for this request when it found a schema.
+	 *
+	 * @param string      $key    The scoped lookup key.
+	 * @param Schema|null $schema The answer.
+	 *
+	 * @return Schema|null The answer, unchanged.
+	 */
+	private function rememberScoped(string $key, ?Schema $schema): ?Schema {
 		if ($schema !== null) {
 			$this->memo->scoped[$key] = $schema;
 		}
 
 		return $schema;
-	}//end findBySlugInIds()
+	}//end rememberScoped()
 
 	/**
 	 * The query for the first schema with a slug among a set of ids.
@@ -1249,8 +1261,7 @@ class SchemaMapper extends QBMapper implements SchemaMapperInterface {
 
 		$held = $this->heldByPrimaryKey(id: $id, ids: $ids);
 		if ($held !== null) {
-			$this->memo->scoped[$key] = $held;
-			return $held;
+			return $this->rememberScoped(key: $key, schema: $held);
 		}
 
 		return $this->readInIds(id: $id, ids: $ids);
@@ -1655,13 +1666,7 @@ class SchemaMapper extends QBMapper implements SchemaMapperInterface {
 	public function findMultiple(array $ids, bool $_rbac = true, bool $_multitenancy = true): array {
 		// One read for the numeric ids first; each find() below is then answered from the
 		// request's find cache, and refused, unknown or non-numeric ids keep their own lookup.
-		if ($_multitenancy === true) {
-			$this->preloadFiltered(ids: $ids);
-		}
-
-		if ($_multitenancy === false) {
-			$this->preloadUnfiltered(ids: $ids);
-		}
+		$this->preloadFor(ids: $ids, multitenancy: $_multitenancy);
 
 		$result = [];
 		foreach ($ids as $id) {
@@ -1673,6 +1678,25 @@ class SchemaMapper extends QBMapper implements SchemaMapperInterface {
 
 		return $result;
 	}//end findMultiple()
+
+	/**
+	 * Preload the numeric ids, filtered by organisation or not.
+	 *
+	 * @param array $ids          The ids about to be found.
+	 * @param bool  $multitenancy Whether the organisation filter applies.
+	 *
+	 * @return void
+	 *
+	 * @SuppressWarnings(PHPMD.BooleanArgumentFlag) The caller's multitenancy flag, passed on unchanged.
+	 */
+	private function preloadFor(array $ids, bool $multitenancy): void {
+		if ($multitenancy === true) {
+			$this->preloadFiltered(ids: $ids);
+			return;
+		}
+
+		$this->preloadUnfiltered(ids: $ids);
+	}//end preloadFor()
 
 	/**
 	 * One find() for findMultiple(): an id that cannot be loaded is logged and answered with null.
@@ -2145,20 +2169,16 @@ class SchemaMapper extends QBMapper implements SchemaMapperInterface {
 	private function listSchemas(ListQuery $query, SchemaSearchConditions $search, bool $multitenancy): array {
 		// Every row, unfiltered, is read once per request: the save path asks it per object.
 		$everyRow = self::asksEveryRow(query: $query, search: $search);
+		$remembered = null;
 		if ($everyRow === true) {
 			$remembered = $this->findCache->all(multitenancy: $multitenancy);
-			if ($remembered !== null) {
-				return array_values(array_filter($remembered, static fn ($entity): bool => $entity instanceof Schema));
-			}
 		}
 
-		$this->readTrace()->record(method: 'findAll');
-		$qb = $this->listedQuery(query: $query);
-		if ($search->isEmpty() === false) {
-			$qb->andWhere('(' . implode(' OR ', $search->conditions) . ')');
-			$this->bindSearchParams(qb: $qb, params: $search->params);
+		if ($remembered !== null) {
+			return array_values(array_filter($remembered, static fn ($entity): bool => $entity instanceof Schema));
 		}
 
+		$qb = $this->searchedListQuery(query: $query, search: $search);
 		$this->filterByOrganisation(qb: $qb, multitenancy: $multitenancy);
 
 		$schemas = $this->findEntities(query: $qb);
@@ -2168,6 +2188,25 @@ class SchemaMapper extends QBMapper implements SchemaMapperInterface {
 
 		return $schemas;
 	}//end listSchemas()
+
+	/**
+	 * The list query for a page of schemas, narrowed by the search conditions when there are any.
+	 *
+	 * @param ListQuery              $query  The page and filters.
+	 * @param SchemaSearchConditions $search The search conditions and their parameters.
+	 *
+	 * @return IQueryBuilder
+	 */
+	private function searchedListQuery(ListQuery $query, SchemaSearchConditions $search): IQueryBuilder {
+		$this->readTrace()->record(method: 'findAll');
+		$qb = $this->listedQuery(query: $query);
+		if ($search->isEmpty() === false) {
+			$qb->andWhere('(' . implode(' OR ', $search->conditions) . ')');
+			$this->bindSearchParams(qb: $qb, params: $search->params);
+		}
+
+		return $qb;
+	}//end searchedListQuery()
 
 	/**
 	 * Every schema whose configuration carries a top-level key, without hydrating the rest.
@@ -2499,6 +2538,24 @@ class SchemaMapper extends QBMapper implements SchemaMapperInterface {
 	 * @throws LogicException When a contributed check claims a slot already taken.
 	 */
 	private function runSlots(array $steps, Schema $schema): void {
+		$steps = $this->withContributedSteps(steps: $steps, schema: $schema);
+		ksort($steps);
+		foreach ($steps as $step) {
+			$step();
+		}
+	}//end runSlots()
+
+	/**
+	 * The section's own steps plus the contributed checks whose slot falls in that section.
+	 *
+	 * @param array<int, callable> $steps  The section's own steps, keyed by slot.
+	 * @param Schema               $schema The schema being saved.
+	 *
+	 * @return array<int, callable> The steps, keyed by slot, not yet in slot order.
+	 *
+	 * @throws LogicException When a contributed check claims a slot that is already taken.
+	 */
+	private function withContributedSteps(array $steps, Schema $schema): array {
 		$section   = SchemaDeclarationOrder::sectionOf(position: (int) array_key_first($steps));
 		$discarded = $this->discarded ?? new DiscardedAnnotations();
 		foreach ($this->contributedDeclarationChecks() as $check) {
@@ -2514,11 +2571,8 @@ class SchemaMapper extends QBMapper implements SchemaMapperInterface {
 			$steps[$slot] = static fn () => $check->check(schema: $schema, discarded: $discarded);
 		}
 
-		ksort($steps);
-		foreach ($steps as $step) {
-			$step();
-		}
-	}//end runSlots()
+		return $steps;
+	}//end withContributedSteps()
 
 	/**
 	 * The checks other areas contribute, collected once per mapper.
@@ -2534,17 +2588,29 @@ class SchemaMapper extends QBMapper implements SchemaMapperInterface {
 				storedSchema: fn (): ?Schema => $this->storedForChecks
 			);
 			$this->eventDispatcher->dispatchTyped($event);
-			foreach ($event->checks() as $check) {
-				if (SchemaDeclarationOrder::isSlot(position: $check->position()) === false) {
-					throw new LogicException('Schema declaration check in unknown slot '.$check->position());
-				}
-			}
-
+			self::assertKnownSlots(checks: $event->checks());
 			$this->declarationChecks = $event->checks();
 		}
 
 		return $this->declarationChecks;
 	}//end contributedDeclarationChecks()
+
+	/**
+	 * Refuse a contributed check whose slot lies outside every section.
+	 *
+	 * @param array<int, SchemaDeclarationCheckInterface> $checks The contributed checks.
+	 *
+	 * @return void
+	 *
+	 * @throws LogicException When a check names an unknown slot.
+	 */
+	private static function assertKnownSlots(array $checks): void {
+		foreach ($checks as $check) {
+			if (SchemaDeclarationOrder::isSlot(position: $check->position()) === false) {
+				throw new LogicException('Schema declaration check in unknown slot '.$check->position());
+			}
+		}
+	}//end assertKnownSlots()
 
 	/**
 	 * What objects of this schema do: actions, relations and their records.
@@ -2829,33 +2895,53 @@ class SchemaMapper extends QBMapper implements SchemaMapperInterface {
 		// A write can change what a composition `$ref` or a scoped lookup loads; read those again.
 		$this->forgetRequestLoads();
 
-		// Verify RBAC permission to update.
-		$this->verifyRbacPermission(action: 'update', entityType: 'schema');
-		// Verify user has access to this organisation.
-		$this->verifyOrganisationAccess(entity: $entity);
-		$this->assertScopedPropertiesAreGoverned(entity: $entity);
+		$this->guardUpdate(entity: $entity);
 
 		// Fetch old entity directly without organisation filter for event comparison.
 		$this->readTrace()->record(method: 'update');
 		$oldSchema = $this->storedRow(entity: $entity);
 
-		// The declaration checks may compare with the stored row (declared action
-		// steps are judged only where they changed).
-		$this->storedForChecks = $oldSchema;
-		try {
-			$prepared = $this->preparedOver(old: $oldSchema, schema: $entity);
-		} finally {
-			$this->storedForChecks = null;
-		}
-
-		$entity = parent::update(entity: $prepared);
-		$this->rowCache->forget(schemaId: (int)$entity->getId());
-		$this->listAnswers->forget();
-		$this->lookups()->bump();
+		$entity = parent::update(entity: $this->preparedAgainstStored(old: $oldSchema, schema: $entity));
+		$this->forgetStored(schemaId: (int)$entity->getId());
 		$this->announceUpdate(old: $oldSchema, new: $entity);
 
 		return $entity;
 	}//end update()
+
+	/**
+	 * Refuse an update the user may not make: RBAC, organisation access and governed scoped properties.
+	 *
+	 * @param Entity $entity The schema being updated.
+	 *
+	 * @return void
+	 */
+	private function guardUpdate(Entity $entity): void {
+		// Verify RBAC permission to update.
+		$this->verifyRbacPermission(action: 'update', entityType: 'schema');
+		// Verify user has access to this organisation.
+		$this->verifyOrganisationAccess(entity: $entity);
+		$this->assertScopedPropertiesAreGoverned(entity: $entity);
+	}//end guardUpdate()
+
+	/**
+	 * Prepare an updated schema while the declaration checks can see the stored row.
+	 *
+	 * The declaration checks may compare with the stored row (declared action
+	 * steps are judged only where they changed).
+	 *
+	 * @param Schema $old    The stored schema.
+	 * @param Schema $schema The schema being updated.
+	 *
+	 * @return Schema
+	 */
+	private function preparedAgainstStored(Schema $old, Entity $schema): Schema {
+		$this->storedForChecks = $old;
+		try {
+			return $this->preparedOver(old: $old, schema: $schema);
+		} finally {
+			$this->storedForChecks = null;
+		}
+	}//end preparedAgainstStored()
 
 	/**
 	 * The stored row of an entity, read without the organisation filter.
@@ -3107,7 +3193,7 @@ class SchemaMapper extends QBMapper implements SchemaMapperInterface {
 
 		// Proceed with deletion.
 		$result = parent::delete(entity: $entity);
-		$this->forgetDeleted(schemaId: (int)$entity->getId());
+		$this->forgetStored(schemaId: (int)$entity->getId());
 
 		// Dispatch deletion event.
 		$this->eventDispatcher->dispatchTyped(
@@ -3118,17 +3204,17 @@ class SchemaMapper extends QBMapper implements SchemaMapperInterface {
 	}//end delete()
 
 	/**
-	 * Drop a deleted schema from the row cache, the list answers and the cross-request lookups.
+	 * Drop an updated or deleted schema from the row cache, the list answers and the cross-request lookups.
 	 *
-	 * @param int $schemaId The deleted schema's id.
+	 * @param int $schemaId The schema's id.
 	 *
 	 * @return void
 	 */
-	private function forgetDeleted(int $schemaId): void {
+	private function forgetStored(int $schemaId): void {
 		$this->rowCache->forget(schemaId: $schemaId);
 		$this->listAnswers->forget();
 		$this->lookups()->bump();
-	}//end forgetDeleted()
+	}//end forgetStored()
 
 	/**
 	 * Refuse a delete that would leave objects without their schema.

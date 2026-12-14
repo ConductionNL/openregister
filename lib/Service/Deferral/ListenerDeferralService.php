@@ -251,18 +251,30 @@ class ListenerDeferralService implements ListenerDeferralInterface {
 				return;
 			}
 
-			$this->buffers[$jobClass]['entries'][] = $deferred->entry;
-			// The cause is read NOW, while the frame that caused the write is on
-			// the stack: the buffer is flushed at shutdown, after every frame of
-			// the request has been popped (REQ-RCN-002).
-			$this->buffers[$jobClass]['causes'][] = self::causeNow();
-
+			$this->buffer(jobClass: $jobClass, entry: $deferred->entry);
 			$this->hookShutdown();
 			$this->flushWhenFull(jobClass: $jobClass);
 		} catch (\Throwable $e) {
 			$this->logBufferFailure(jobClass: $jobClass, error: $e);
 		}//end try
 	}//end deferEntry()
+
+	/**
+	 * Append one entry and its cause to a job class's buffer.
+	 *
+	 * The cause is read NOW, while the frame that caused the write is on
+	 * the stack: the buffer is flushed at shutdown, after every frame of
+	 * the request has been popped (REQ-RCN-002).
+	 *
+	 * @param string               $jobClass FQCN of the job the entry is for.
+	 * @param array<string, mixed> $entry    The entry.
+	 *
+	 * @return void
+	 */
+	private function buffer(string $jobClass, array $entry): void {
+		$this->buffers[$jobClass]['entries'][] = $entry;
+		$this->buffers[$jobClass]['causes'][]  = self::causeNow();
+	}//end buffer()
 
 	/**
 	 * Log an entry that could not be buffered; deferring never throws into the listener.
@@ -532,33 +544,46 @@ class ListenerDeferralService implements ListenerDeferralInterface {
 		try {
 			$stub = $this->queue->aside->put(entry: $entry);
 		} catch (\Throwable $e) {
-			$this->queue->logger->error(
-				message: '[ListenerDeferralService] A deferred listener entry too large for a background job could not be stored aside',
-				context: [
-					'file' => __FILE__,
-					'line' => __LINE__,
-					'jobClass' => $budget->jobClass,
-					'uuid' => (string)($entry['uuid'] ?? ''),
-					'error' => $e->getMessage(),
-				]
-			);
+			$this->logAsideFailure(about: ['jobClass' => $budget->jobClass, 'uuid' => (string)($entry['uuid'] ?? '')], error: $e);
 			return null;
 		}
 
-		$this->queue->logger->info(
-			message: '[ListenerDeferralService] A deferred listener entry was too large for a background job; '
-				. 'it was stored aside and the job carries a reference',
-			context: [
-				'file' => __FILE__,
-				'line' => __LINE__,
-				'jobClass' => $budget->jobClass,
-				'uuid' => $stub['uuid'],
-				'length' => $this->jobArgumentLength(entry: $entry),
-			]
+		$this->logStoredAside(
+			about: ['jobClass' => $budget->jobClass, 'uuid' => $stub['uuid'], 'length' => $this->jobArgumentLength(entry: $entry)]
 		);
 
 		return ['entry' => $stub, 'length' => $this->jobArgumentLength(entry: $stub)];
 	}//end storedAside()
+
+	/**
+	 * Log that an entry too large for a job could not be stored aside.
+	 *
+	 * @param array<string, mixed> $about The job class and the entry's uuid.
+	 * @param \Throwable           $error What the store threw.
+	 *
+	 * @return void
+	 */
+	private function logAsideFailure(array $about, \Throwable $error): void {
+		$this->queue->logger->error(
+			message: '[ListenerDeferralService] A deferred listener entry too large for a background job could not be stored aside',
+			context: ['file' => __FILE__, 'line' => __LINE__, ...$about, 'error' => $error->getMessage()]
+		);
+	}//end logAsideFailure()
+
+	/**
+	 * Log that an entry too large for a job was stored aside.
+	 *
+	 * @param array<string, mixed> $about The job class, the stub's uuid and the entry's length.
+	 *
+	 * @return void
+	 */
+	private function logStoredAside(array $about): void {
+		$this->queue->logger->info(
+			message: '[ListenerDeferralService] A deferred listener entry was too large for a background job; '
+				. 'it was stored aside and the job carries a reference',
+			context: ['file' => __FILE__, 'line' => __LINE__, ...$about]
+		);
+	}//end logStoredAside()
 
 	/**
 	 * Log an entry that does not fit a background job's arguments even without its old data.
@@ -661,13 +686,7 @@ class ListenerDeferralService implements ListenerDeferralInterface {
 	 * @return void
 	 */
 	private function enqueue(string $jobClass, array $entries, ?CauseFrame $cause = null): void {
-		$context = new DeferredListenerContext(
-			userId: $this->capturedUserId,
-			orgUuid: $this->capturedOrgUuid,
-			entries: $entries,
-			cause: $cause
-		);
-
+		$context = $this->contextFor(entries: $entries, cause: $cause);
 		try {
 			$this->queue->jobList->add($jobClass, $context->toJobArguments());
 		} catch (\Throwable $e) {
@@ -677,6 +696,23 @@ class ListenerDeferralService implements ListenerDeferralInterface {
 			);
 		}
 	}//end enqueue()
+
+	/**
+	 * The job arguments' context: the captured actor, the chunk's entries and its cause.
+	 *
+	 * @param array<int, array<string, mixed>> $entries The chunk's entries.
+	 * @param CauseFrame|null                  $cause   The cause the job carries, null for a person's.
+	 *
+	 * @return DeferredListenerContext
+	 */
+	private function contextFor(array $entries, ?CauseFrame $cause): DeferredListenerContext {
+		return new DeferredListenerContext(
+			userId: $this->capturedUserId,
+			orgUuid: $this->capturedOrgUuid,
+			entries: $entries,
+			cause: $cause
+		);
+	}//end contextFor()
 
 	/**
 	 * The log context of one enqueue attempt: the job class and how many entries it carried.

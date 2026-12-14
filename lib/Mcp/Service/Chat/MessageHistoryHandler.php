@@ -91,7 +91,19 @@ class MessageHistoryHandler {
 		$this->logBuildingHistory(conversationId: $conversationId, messages: $messages);
 
 		$history = $this->llmMessages(messages: $messages);
+		$this->logHistoryBuilt(history: $history);
 
+		return $history;
+	}//end buildMessageHistory()
+
+	/**
+	 * Log that a conversation's history is built.
+	 *
+	 * @param LLPhantMessage[] $history The history.
+	 *
+	 * @return void
+	 */
+	private function logHistoryBuilt(array $history): void {
 		$this->logger->info(
 			message: '[MessageHistoryHandler] Message history built',
 			context: [
@@ -100,9 +112,7 @@ class MessageHistoryHandler {
 				'historyCount' => count($history),
 			]
 		);
-
-		return $history;
-	}//end buildMessageHistory()
+	}//end logHistoryBuilt()
 
 	/**
 	 * Log the start of building a conversation's history.
@@ -152,8 +162,27 @@ class MessageHistoryHandler {
 	 */
 	private function toLlmMessage(Message $message): ?LLPhantMessage {
 		$content = $message->getContent();
-		$role = $message->getRole();
+		$role    = $message->getRole();
+		$this->logAdding(role: $role, content: $content);
 
+		// Only add messages that have both role and content.
+		if (empty($role) === true || empty($content) === true) {
+			$this->logSkipped(role: $role, content: $content);
+			return null;
+		}
+
+		return $this->llmMessageFor(role: $role, content: $content);
+	}//end toLlmMessage()
+
+	/**
+	 * Log a stored message on its way into the history.
+	 *
+	 * @param string|null $role    The message role.
+	 * @param string|null $content The message content.
+	 *
+	 * @return void
+	 */
+	private function logAdding(?string $role, ?string $content): void {
 		$this->logger->debug(
 			message: '[MessageHistoryHandler] Adding message to history',
 			context: [
@@ -165,23 +194,27 @@ class MessageHistoryHandler {
 				'hasRole' => empty($role) === false,
 			]
 		);
+	}//end logAdding()
 
-		// Only add messages that have both role and content.
-		if (empty($role) === true || empty($content) === true) {
-			$this->logger->warning(
-				message: '[MessageHistoryHandler] Skipping message with missing role or content',
-				context: [
-					'file' => __FILE__,
-					'line' => __LINE__,
-					'hasRole' => empty($role) === false,
-					'hasContent' => empty($content) === false,
-				]
-			);
-			return null;
-		}
-
-		return $this->llmMessageFor(role: $role, content: $content);
-	}//end toLlmMessage()
+	/**
+	 * Log a stored message left out of the history for lack of a role or content.
+	 *
+	 * @param string|null $role    The message role.
+	 * @param string|null $content The message content.
+	 *
+	 * @return void
+	 */
+	private function logSkipped(?string $role, ?string $content): void {
+		$this->logger->warning(
+			message: '[MessageHistoryHandler] Skipping message with missing role or content',
+			context: [
+				'file' => __FILE__,
+				'line' => __LINE__,
+				'hasRole' => empty($role) === false,
+				'hasContent' => empty($content) === false,
+			]
+		);
+	}//end logSkipped()
 
 	/**
 	 * The LLPhant message for a role, or null (logged) for an unsupported role.
@@ -298,7 +331,20 @@ class MessageHistoryHandler {
 		}
 
 		$this->messageMapper->insert($message);
+		$this->logStored(message: $message, sources: $sources);
 
+		return $message;
+	}//end persistMessage()
+
+	/**
+	 * Log a stored message.
+	 *
+	 * @param Message    $message The stored message.
+	 * @param array|null $sources Its RAG sources, if any.
+	 *
+	 * @return void
+	 */
+	private function logStored(Message $message, ?array $sources): void {
 		$this->logger->debug(
 			message: '[MessageHistoryHandler] Message stored',
 			context: [
@@ -310,9 +356,7 @@ class MessageHistoryHandler {
 				'hasSources' => $this->hasEntries(value: $sources),
 			]
 		);
-
-		return $message;
-	}//end persistMessage()
+	}//end logStored()
 
 	/**
 	 * Whether an optional array is set and non-empty.

@@ -345,4 +345,28 @@ class CalDavVtodoObjectSourceProviderTest extends TestCase {
 
 		$this->assertCount(3, $provider->findAll($this->boundTable(), ['filters' => ['status' => 'NEEDS-ACTION']]));
 	}//end testStatusFilterIsLeftToTheCalDavRead()
+
+	/**
+	 * A list of statuses (`status[]=needs-action&status[]=in-process`) keeps the matching
+	 * tasks and drops a COMPLETED one, however the case on the wire.
+	 *
+	 * @return void
+	 */
+	public function testStatusListDropsTasksWithOtherStatuses(): void {
+		$tasks       = $this->actionItems();
+		$tasks[0]['status'] = 'needs-action';
+		$tasks[1]['status'] = 'in-process';
+		$tasks[2]['status'] = 'completed';
+		$taskService = $this->createMock(TaskService::class);
+		$taskService->expects($this->once())
+			->method('listUserTasks')
+			->with(null, $this->anything())
+			->willReturn(['results' => $tasks, 'total' => 3]);
+		$appManager = $this->createMock(IAppManager::class);
+		$provider   = new CalDavVtodoObjectSourceProvider(taskService: $taskService, app: new \OCA\OpenRegister\Service\ObjectSource\OptionalAppBridge(appManager: $appManager, container: $this->createMock(\Psr\Container\ContainerInterface::class), logger: new NullLogger()));
+
+		$found = $provider->findAll($this->boundTable(), ['filters' => ['status' => ['Needs-Action', 'in-process']]]);
+
+		$this->assertCount(2, $found);
+	}//end testStatusListDropsTasksWithOtherStatuses()
 }//end class

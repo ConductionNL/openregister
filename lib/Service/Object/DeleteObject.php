@@ -455,7 +455,12 @@ class DeleteObject {
 
 		// The cascade context is folded into the audit trail's initial INSERT by the mapper.
 		$this->auditTrailMapper->recordChange(
-			change: new AuditedChange(old: $objectEntity, new: null, action: $auditAction, details: new AuditedChangeDetails(cascadeContext: $cascadeContext, marks: $marks))
+			change: new AuditedChange(
+				old: $objectEntity,
+				new: null,
+				action: $auditAction,
+				details: new AuditedChangeDetails(cascadeContext: $cascadeContext, marks: $marks)
+			)
 		);
 	}//end auditSoftDelete()
 
@@ -715,18 +720,30 @@ class DeleteObject {
 			// A guard's refusal carries its own message and status for the caller.
 			throw $e;
 		} catch (Exception $e) {
-			$this->logger->warning(
-				message: '[DeleteObject] Delete failed',
-				context: [
-					'file' => __FILE__,
-					'line' => __LINE__,
-					'uuid' => $run->uuid,
-					'error' => $e->getMessage(),
-				]
-			);
+			$this->logDeleteFailed(uuid: $run->uuid, error: $e);
 			return false;
 		}//end try
 	}//end deleteOrReportFailure()
+
+	/**
+	 * Log a delete that failed for any reason other than a guard's refusal.
+	 *
+	 * @param string    $uuid  The object's uuid.
+	 * @param Exception $error Why it failed.
+	 *
+	 * @return void
+	 */
+	private function logDeleteFailed(string $uuid, Exception $error): void {
+		$this->logger->warning(
+			message: '[DeleteObject] Delete failed',
+			context: [
+				'file' => __FILE__,
+				'line' => __LINE__,
+				'uuid' => $uuid,
+				'error' => $error->getMessage(),
+			]
+		);
+	}//end logDeleteFailed()
 
 	/**
 	 * Resolve the lookup context for a deletion call.
@@ -762,16 +779,28 @@ class DeleteObject {
 			return $this->findInTable(request: $request, filters: [$_rbac, $_multitenancy]);
 		}
 
-		// Legacy path: cross-table scan via findAcrossAllSources — still in
-		// use by every unscoped caller. Soft-deprecated; preferred call site
-		// is the scoped branch above.
+		return $this->findAcrossSources(request: $request, filters: [$_rbac, $_multitenancy]);
+	}//end resolveDeletionContext()
+
+	/**
+	 * Legacy path: cross-table scan via findAcrossAllSources — still in use by
+	 * every unscoped caller. Soft-deprecated; the preferred call site is the
+	 * scoped lookup.
+	 *
+	 * @param DeletionRequest $request The request, naming the uuid.
+	 * @param array{bool, bool} $filters Whether to apply RBAC, and whether to apply multitenancy.
+	 *
+	 * @return array{object: ObjectEntity, register: Register|int|string, schema: Schema|int|string} The found context.
+	 */
+	private function findAcrossSources(DeletionRequest $request, array $filters): array {
+		[$rbac, $multitenancy] = $filters;
 		return $this->store->objectEntityMapper->findAcrossAllSources(
 			identifier: $request->uuid,
 			includeDeleted: true,
-			_rbac: $_rbac,
-			_multitenancy: $_multitenancy
+			_rbac: $rbac,
+			_multitenancy: $multitenancy
 		);
-	}//end resolveDeletionContext()
+	}//end findAcrossSources()
 
 	/**
 	 * Find the object in exactly the request's magic table, deleted rows included.
@@ -784,7 +813,7 @@ class DeleteObject {
 	 * @throws \OCP\AppFramework\Db\DoesNotExistException If the UUID is not present in that table.
 	 */
 	private function findInTable(DeletionRequest $request, array $filters): array {
-		/** @var RegisterSchema $table The caller checked that both are concrete entities. */
+		// A RegisterSchema, never null: the caller checked that both are concrete entities.
 		$table  = self::concreteTable(request: $request);
 		$object = $this->store->objectEntityMapper->find(
 			identifier: $request->uuid,
@@ -1013,18 +1042,7 @@ class DeleteObject {
 	 * @spec openspec/specs/object-lifecycle/spec.md
 	 */
 	private function applyIntegrityAndDeleteRoot(DeletionRun $run, DeletionAnalysis $analysis, bool $permanent): bool {
-		[$userId, $activeOrg] = $this->recording->attribution->actingUser();
-
-		$integrityResult = $this->checks->integrity->apply(
-			analysis: $analysis,
-			origin: new CascadeDeleteOrigin(
-				userId: $userId,
-				cascadeSource: $run->uuid,
-				triggerSchemaSlug: $run->triggerSlug(),
-				organisationId: $activeOrg,
-				evidenceUntil: $this->recording->attribution->recoveryWindowEnd(schema: $run->table()?->schema)
-			)
-		);
+		$integrityResult = $this->checks->integrity->apply(analysis: $analysis, origin: $this->cascadeOrigin(run: $run));
 
 		// A RETAINED RECORD STAYS LIVE EVEN WHEN ITS PARENT GOES, so it is not
 		// a cascade casualty and must not be counted as one.
@@ -1036,6 +1054,25 @@ class DeleteObject {
 			options: new RemovalOptions(cascadeContext: self::buildCascadeContext(run: $run, analysis: $analysis), permanent: $permanent, table: $run->table())
 		);
 	}//end applyIntegrityAndDeleteRoot()
+
+	/**
+	 * Who and what a cascade delete of this run is attributed to.
+	 *
+	 * @param DeletionRun $run The run.
+	 *
+	 * @return CascadeDeleteOrigin The origin: acting user and organisation, source, trigger schema and evidence window.
+	 */
+	private function cascadeOrigin(DeletionRun $run): CascadeDeleteOrigin {
+		[$userId, $activeOrg] = $this->recording->attribution->actingUser();
+
+		return new CascadeDeleteOrigin(
+			userId: $userId,
+			cascadeSource: $run->uuid,
+			triggerSchemaSlug: $run->triggerSlug(),
+			organisationId: $activeOrg,
+			evidenceUntil: $this->recording->attribution->recoveryWindowEnd(schema: $run->table()?->schema)
+		);
+	}//end cascadeOrigin()
 
 	/**
 	 * The objects a cascade touched: deleted (less the retained ones), nullified and defaulted.
@@ -1171,7 +1208,8 @@ class DeleteObject {
 		$children = [];
 		foreach ($table->schema->getProperties() as $propertyName => $property) {
 			if (self::isCascadeProperty(property: $property) === true) {
-				$children += $this->permittedChildrenOf(run: $run, owner: $table, property: new CascadeProperty(name: (string)$propertyName, definition: $property));
+				$cascade   = new CascadeProperty(name: (string)$propertyName, definition: $property);
+				$children += $this->permittedChildrenOf(run: $run, owner: $table, property: $cascade);
 			}
 		}
 
@@ -1401,15 +1439,27 @@ class DeleteObject {
 			);
 		} catch (\Exception $e) {
 			// Cache invalidation failures never abort a delete (parity with delete()).
-			$this->logger->warning(
-				message: '[DeleteObject] Cache invalidation failed after a soft delete',
-				context: [
-					'uuid' => $entity->getUuid(),
-					'exception' => $e->getMessage(),
-				]
-			);
+			$this->logCacheInvalidationFailed(entity: $entity, error: $e);
 		}//end try
 	}//end invalidateCacheForDeleted()
+
+	/**
+	 * Log a cache invalidation that failed after a soft delete.
+	 *
+	 * @param ObjectEntity $entity The soft-deleted object.
+	 * @param \Exception   $error  Why invalidation failed.
+	 *
+	 * @return void
+	 */
+	private function logCacheInvalidationFailed(ObjectEntity $entity, \Exception $error): void {
+		$this->logger->warning(
+			message: '[DeleteObject] Cache invalidation failed after a soft delete',
+			context: [
+				'uuid' => $entity->getUuid(),
+				'exception' => $error->getMessage(),
+			]
+		);
+	}//end logCacheInvalidationFailed()
 
 	/**
 	 * The value as an integer id when it is numeric, otherwise null.

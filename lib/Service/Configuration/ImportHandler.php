@@ -41,6 +41,7 @@ use OCA\OpenRegister\Kernel\Contracts\DeclaredGroupRightsInterface;
 use OCA\OpenRegister\Kernel\Contracts\DeclaredGroupsReconcileInterface;
 use OCA\OpenRegister\Kernel\Contracts\ListQuery;
 use OCA\OpenRegister\Db\MagicMapperInterface;
+use OCA\OpenRegister\Db\RegisterListing;
 use OCA\OpenRegister\Db\Mapping;
 use OCA\OpenRegister\Db\MappingMapperInterface;
 use OCA\OpenRegister\Db\ObjectEntity;
@@ -5341,12 +5342,8 @@ class ImportHandler {
 		// Use findAll with filters so we can scope to organisation explicitly
 		// without relying on session-derived multi-tenancy (the import path
 		// may run under a system context where the active org is null).
-		$existingRegisters = $this->registerMapper->findAll(
-			limit: 1,
-			offset: 0,
-			filters: ['slug' => $slug],
-			_rbac: false,
-			_multitenancy: true
+		$existingRegisters = $this->registerMapper->findListed(
+			listing: new RegisterListing(query: new ListQuery(limit: 1, offset: 0, filters: ['slug' => $slug]), multitenancy: true)
 		);
 		if (count($existingRegisters) > 0) {
 			return $existingRegisters[0];

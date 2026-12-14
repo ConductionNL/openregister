@@ -268,8 +268,10 @@ describe('scope pickers golden', () => {
 	const IMPORTS = {
 		noFile: [null, null],
 		invalidType: [file('a.exe'), null],
-		small: [file('a.json'), { responseData: { summary: { created: 1 } } }],
-		large: [file('a.json', 600 * 1024), { summary: { created: 2 } }],
+		// A real summary is keyed by sheet title and may carry the scalar
+		// importJobId, which sheetSummaries() leaves out of importResults.
+		small: [file('a.json'), { responseData: { summary: { Sheet1: { created: 1 }, importJobId: 'job-1' } } }],
+		large: [file('a.json', 600 * 1024), { summary: { Sheet1: { created: 2 } } }],
 		noSummary: [file('a.json'), {}],
 		fails: [file('a.json'), new Error('rejected')],
 		failsQuietly: [file('a.json'), new Error('')],

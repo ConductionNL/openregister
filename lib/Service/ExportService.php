@@ -61,7 +61,7 @@ use OCA\OpenRegister\Service\Object\CacheHandlerInterface;
 use OCP\IGroupManager;
 use OCP\IUser;
 use OCA\OpenRegister\Service\Rbac\ProcessRevealAuditInterface;
-use OCA\OpenRegister\Service\Rbac\RevealingProcess;
+use OCA\OpenRegister\Kernel\Contracts\Core\RevealingProcess;
 use PhpOffice\PhpSpreadsheet\Spreadsheet;
 use Symfony\Component\Uid\Uuid;
 use OCA\OpenRegister\Service\Export\SheetTitle;
@@ -1791,35 +1791,37 @@ class ExportService implements ObjectExporterInterface, TablePdfRendererInterfac
 	 * @return void
 	 */
 	private function collectUuids(mixed $value, array &$allUuids): void {
-		if (is_string($value) === true) {
-			// Try to decode as JSON array first.
-			$decoded = json_decode($value, true);
-			if (is_array($decoded) === true) {
-				foreach ($decoded as $item) {
-					if (is_string($item) === true && empty($item) === false) {
-						$allUuids[] = $item;
-					}
-				}
-
-				return;
-			}
-
-			// Single UUID string.
-			if (empty($value) === false) {
-				$allUuids[] = $value;
-			}
-
-			return;
-		}
-
-		if (is_array($value) === true) {
-			foreach ($value as $item) {
-				if (is_string($item) === true && empty($item) === false) {
-					$allUuids[] = $item;
-				}
+		foreach ($this->uuidCandidates(value: $value) as $item) {
+			if (is_string($item) === true && empty($item) === false) {
+				$allUuids[] = $item;
 			}
 		}
 	}//end collectUuids()
+
+	/**
+	 * The items of a cell that may be UUIDs: an array as it is, a JSON-encoded
+	 * array decoded, any other string as a one-item list, anything else none.
+	 *
+	 * @param mixed $value The cell value.
+	 *
+	 * @return array<array-key, mixed> The candidate items.
+	 */
+	private function uuidCandidates(mixed $value): array {
+		if (is_array($value) === true) {
+			return $value;
+		}
+
+		if (is_string($value) === false) {
+			return [];
+		}
+
+		$decoded = json_decode($value, true);
+		if (is_array($decoded) === true) {
+			return $decoded;
+		}
+
+		return [$value];
+	}//end uuidCandidates()
 
 	/**
 	 * Resolve UUIDs in a value to human-readable names

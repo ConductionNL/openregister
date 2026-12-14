@@ -101,18 +101,42 @@ final class ShareCrosses {
 			return self::DEFAULT;
 		}
 
+		self::assertKnownParts(requested: $requested);
+
+		return array_values(array_intersect(self::PARTS, $requested));
+	}//end declared()
+
+	/**
+	 * Refuses anything but a list of known parts.
+	 *
+	 * @param mixed $requested The requested parts.
+	 *
+	 * @return void
+	 *
+	 * @throws InvalidArgumentException When it is not a list of known parts.
+	 */
+	private static function assertKnownParts(mixed $requested): void {
 		if (is_array($requested) === false || array_is_list($requested) === false) {
 			throw new InvalidArgumentException('What crosses must be a list of: ' . implode(', ', self::PARTS));
 		}
 
 		foreach ($requested as $part) {
-			if (is_string($part) === false || in_array($part, self::PARTS, true) === false) {
+			if (self::isKnownPart(part: $part) === false) {
 				throw new InvalidArgumentException('Unknown part of an object to share; known parts are: ' . implode(', ', self::PARTS));
 			}
 		}
+	}//end assertKnownParts()
 
-		return array_values(array_intersect(self::PARTS, $requested));
-	}//end declared()
+	/**
+	 * Whether a requested part is one this knows.
+	 *
+	 * @param mixed $part The requested part.
+	 *
+	 * @return bool True for a known part.
+	 */
+	private static function isKnownPart(mixed $part): bool {
+		return is_string($part) === true && in_array($part, self::PARTS, true) === true;
+	}//end isKnownPart()
 
 	/**
 	 * The parts a stored share sends.
@@ -152,16 +176,40 @@ final class ShareCrosses {
 	public static function shape(array $rendered, array $crosses): array {
 		$self = $rendered['@self'] ?? null;
 		if (in_array(self::DATA, $crosses, true) === false) {
-			$rendered = [];
-			if ($self !== null) {
-				$rendered['@self'] = $self;
-			}
+			$rendered = self::metadataOnly(self: $self);
 		}
 
 		if (is_array($self) === false) {
 			return $rendered;
 		}
 
+		return self::withoutUndeclaredSelfKeys(rendered: $rendered, crosses: $crosses);
+	}//end shape()
+
+	/**
+	 * An object reduced to its `@self` metadata, when it has any.
+	 *
+	 * @param mixed $self The object's `@self`, or null.
+	 *
+	 * @return array<string, mixed> The object without its own properties.
+	 */
+	private static function metadataOnly(mixed $self): array {
+		if ($self === null) {
+			return [];
+		}
+
+		return ['@self' => $self];
+	}//end metadataOnly()
+
+	/**
+	 * Takes the `@self` keys of every undeclared part out of an object.
+	 *
+	 * @param array<string, mixed> $rendered The rendered object, with an array `@self`.
+	 * @param list<string>         $crosses  The declared parts.
+	 *
+	 * @return array<string, mixed> The object, narrowed.
+	 */
+	private static function withoutUndeclaredSelfKeys(array $rendered, array $crosses): array {
 		foreach (self::SELF_KEYS as $part => $keys) {
 			if (in_array($part, $crosses, true) === true) {
 				continue;
@@ -173,5 +221,5 @@ final class ShareCrosses {
 		}
 
 		return $rendered;
-	}//end shape()
+	}//end withoutUndeclaredSelfKeys()
 }//end class

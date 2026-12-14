@@ -392,7 +392,7 @@ class GroupRightsReconciler {
 		}
 
 		$owners = [];
-		foreach ($this->sources->registerMapper->findAll(_rbac: false, _multitenancy: false) as $register) {
+		foreach ($this->sources->registerMapper->findAll(_multitenancy: false) as $register) {
 			$slug = strtolower((string)$register->getSlug());
 			if ($register->getApplication() === $appId && in_array($slug, $slugs, true) === true) {
 				$owners[] = ['kind' => 'register', 'slug' => $slug, 'entity' => $register];

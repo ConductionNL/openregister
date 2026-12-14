@@ -22,10 +22,14 @@ declare(strict_types=1);
 
 namespace OCA\OpenRegister\Service;
 
+use OCA\OpenRegister\Kernel\Contracts\Core\AppConfigurationImportInterface;
+
 /**
  * Imports a configuration an app ships, from its data or from a file in the app.
+ *
+ * It extends the Kernel port through which a caller outside Core imports an app's data.
  */
-interface AppConfigurationImporterInterface {
+interface AppConfigurationImporterInterface extends AppConfigurationImportInterface {
 
 	/**
 	 * Import configuration from an app's JSON data.

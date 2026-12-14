@@ -75,7 +75,10 @@ async function seed(languages: string[]): Promise<Seeded> {
  */
 async function openEditDialog(page: Page, item: Seeded, labels = { actions: 'Actions', edit: 'Edit' }): Promise<Locator> {
 	await page.goto(`/index.php/apps/openregister/objects/${item.registerId}/${schemaId}/${item.uuid}`)
-	await page.getByRole('button', { name: labels.actions }).last().click()
+	// The record's own menu is the labelled one in the header; the list's icon-only menus render first.
+	const actions = page.getByRole('button', { name: labels.actions }).filter({ hasText: labels.actions })
+	await expect(actions).toBeVisible({ timeout: 30_000 })
+	await actions.click()
 	await page.getByRole('menuitem', { name: labels.edit }).click()
 	const dialog = page.getByRole('dialog', { name: new RegExp(item.title) })
 	await expect(dialog.locator('tr').filter({ has: page.locator('span[title="Property: titel"]') })).toContainText(item.title, { timeout: 30_000 })

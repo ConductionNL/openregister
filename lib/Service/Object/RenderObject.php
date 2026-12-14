@@ -1126,6 +1126,11 @@ class RenderObject implements RenderObjectInterface, ObjectRenderingInterface {
 	public const WATCHER_EXTENDS = ['@self.watching', '@self.watcherCount'];
 
 	/**
+	 * Extend keys answered by the linked-entity enricher (mail, contacts, notes, ...).
+	 */
+	private const LINKED_ENTITY_EXTENDS = ['_mail', '_contacts', '_notes', '_todos', '_calendar', '_talk', '_deck'];
+
+	/**
 	 * The `_extend` name that asks for the reader's `unread` marker.
 	 *
 	 * @var string
@@ -1999,12 +2004,7 @@ class RenderObject implements RenderObjectInterface, ObjectRenderingInterface {
 	 */
 	private function hydrateMetadataFromFileProperties(ObjectEntity $entity): ObjectEntity {
 		try {
-			$schema = $this->getSchema(id: $entity->getSchema());
-			$imageField = ($schema?->getConfiguration()['objectImageField'] ?? null);
-			if (empty($imageField) === false) {
-				$value = $this->getValueFromPath(data: $entity->getObject(), path: $imageField);
-				$entity->setImage(self::fileUrlOf(value: $value));
-			}
+			$this->applyObjectImage(entity: $entity);
 		} catch (\Exception $e) {
 			// Rendering goes on with the entity as it is.
 			$this->runtime->logger->warning(
@@ -2018,6 +2018,24 @@ class RenderObject implements RenderObjectInterface, ObjectRenderingInterface {
 
 		return $entity;
 	}//end hydrateMetadataFromFileProperties()
+
+	/**
+	 * Set the entity's image from the file property its schema names as `objectImageField`, if any.
+	 *
+	 * @param ObjectEntity $entity The entity.
+	 *
+	 * @return void
+	 */
+	private function applyObjectImage(ObjectEntity $entity): void {
+		$schema = $this->getSchema(id: $entity->getSchema());
+		$imageField = ($schema?->getConfiguration()['objectImageField'] ?? null);
+		if (empty($imageField) === true) {
+			return;
+		}
+
+		$value = $this->getValueFromPath(data: $entity->getObject(), path: $imageField);
+		$entity->setImage(self::fileUrlOf(value: $value));
+	}//end applyObjectImage()
 
 	/**
 	 * The URL of a file object, preferring its download URL.
@@ -2916,21 +2934,44 @@ class RenderObject implements RenderObjectInterface, ObjectRenderingInterface {
 				return false;
 			}
 
-			$owner = $object->getOwner();
-			if (is_string($owner) === false) {
-				$owner = null;
-			}
-
 			return $this->runtime->container->get(PermissionHandlerInterface::class)->hasPermission(
-				ask: (new PermissionAsk(schema: $schema, action: 'read'))
-					->askedBy(userId: null, objectOwner: $owner)
-					->about(object: $object, register: null)
+				ask: self::inverseReadAsk(schema: $schema, object: $object)
 			);
 		} catch (\Throwable $e) {
 			$this->logRenderFailure(failure: 'inverse read check failed for '.(string) $object->getUuid(), error: $e);
 			return false;
 		}
 	}//end mayReadInverse()
+
+	/**
+	 * The read permission ask for an inverse-related object, with its owner when that is a string.
+	 *
+	 * @param Schema       $schema The object's schema.
+	 * @param ObjectEntity $object The related object.
+	 *
+	 * @return PermissionAsk The ask.
+	 */
+	private static function inverseReadAsk(Schema $schema, ObjectEntity $object): PermissionAsk {
+		return (new PermissionAsk(schema: $schema, action: 'read'))
+			->askedBy(userId: null, objectOwner: self::stringOwnerOf(entity: $object))
+			->about(object: $object, register: null);
+	}//end inverseReadAsk()
+
+	/**
+	 * The entity's owner when it is a string, otherwise null.
+	 *
+	 * @param ObjectEntity $entity The entity.
+	 *
+	 * @return string|null The owner.
+	 */
+	private static function stringOwnerOf(ObjectEntity $entity): ?string {
+		$owner = $entity->getOwner();
+		if (is_string($owner) === false) {
+			return null;
+		}
+
+		return $owner;
+	}//end stringOwnerOf()
 
 	/**
 	 * Whether the extend list names one of the schema's inversed properties, or `all`.
@@ -3075,10 +3116,7 @@ class RenderObject implements RenderObjectInterface, ObjectRenderingInterface {
 			return;
 		}
 
-		$linkedExtend = array_intersect_key(
-			array_flip($extend),
-			array_flip(['_mail', '_contacts', '_notes', '_todos', '_calendar', '_talk', '_deck'])
-		);
+		$linkedExtend = array_intersect_key(array_flip($extend), array_flip(self::LINKED_ENTITY_EXTENDS));
 		if (empty($linkedExtend) === true) {
 			return;
 		}
@@ -3370,15 +3408,7 @@ class RenderObject implements RenderObjectInterface, ObjectRenderingInterface {
 	 * @SuppressWarnings(PHPMD.StaticAccess) VirtualCalculations is a stateless helper over its arguments; there is nothing to inject.
 	 */
 	private function applyRequestedCalculations(RenderRun $run): array {
-		$extend    = $run->context->selection->extend;
-		$extendArr = [$extend];
-		if (is_array($extend) === true) {
-			$extendArr = $extend;
-		} elseif ($extend === null) {
-			$extendArr = [];
-		}
-
-		if (in_array('calculations', $extendArr, true) === false) {
+		if (in_array('calculations', self::extendAsList(extend: $run->context->selection->extend), true) === false) {
 			return $run->data;
 		}
 
@@ -3392,6 +3422,25 @@ class RenderObject implements RenderObjectInterface, ObjectRenderingInterface {
 			)
 		);
 	}//end applyRequestedCalculations()
+
+	/**
+	 * The extend selection as a list: an array as is, null as none, any other value as its only entry.
+	 *
+	 * @param mixed $extend The extend selection.
+	 *
+	 * @return array The extend entries.
+	 */
+	private static function extendAsList(mixed $extend): array {
+		if (is_array($extend) === true) {
+			return $extend;
+		}
+
+		if ($extend === null) {
+			return [];
+		}
+
+		return [$extend];
+	}//end extendAsList()
 
 	/**
 	 * Apply the schema's lens, if a lens resolver is available.
@@ -3441,13 +3490,24 @@ class RenderObject implements RenderObjectInterface, ObjectRenderingInterface {
 		}
 
 		$this->applyUpdateRightMarker(run: $run);
+		$this->applyRecordAnnotations(run: $run);
+	}//end applyRenderMarkers()
+
+	/**
+	 * Attach the record annotations (retention, decision, retention clocks, external links, key), in that order.
+	 *
+	 * @param RenderRun $run The render: entity and schema.
+	 *
+	 * @return void
+	 */
+	private function applyRecordAnnotations(RenderRun $run): void {
 		$annotations = new RecordAnnotations(logger: $this->runtime->logger, archival: $this->runtime->extensions->archivalReading);
 		$annotations->attachRetention(entity: $run->entity, schema: $run->schema);
 		$annotations->attachDecision(entity: $run->entity);
 		$this->applyRetentionClocks(entity: $run->entity);
 		$annotations->attachExternalLinks(entity: $run->entity, schema: $run->schema);
 		$annotations->attachKey(entity: $run->entity, schema: $run->schema);
-	}//end applyRenderMarkers()
+	}//end applyRecordAnnotations()
 
 	/**
 	 * Set the object's RFC 8141 URN; a derivation failure never breaks rendering.
@@ -3628,13 +3688,7 @@ class RenderObject implements RenderObjectInterface, ObjectRenderingInterface {
 		} catch (\Throwable $e) {
 			// The hint is a courtesy on a read. Losing it must never cost the
 			// object, and the save path refuses the same write either way.
-			$this->runtime->logger->debug(
-				sprintf(
-					'[RenderObject] field rules could not be resolved for %s: %s',
-					(string)$run->entity->getUuid(),
-					$e->getMessage()
-				)
-			);
+			$this->logUnresolvedHint(what: 'field rules could not be resolved for '.(string)$run->entity->getUuid(), error: $e);
 			return;
 		}
 
@@ -3669,13 +3723,7 @@ class RenderObject implements RenderObjectInterface, ObjectRenderingInterface {
 		try {
 			$readOnly = $this->propertyRbacHandler->readOnlyProperties(schema: $run->schema, object: $stored);
 		} catch (\Throwable $e) {
-			$this->runtime->logger->debug(
-				sprintf(
-					'[RenderObject] read-only properties could not be resolved for %s: %s',
-					(string)$run->entity->getUuid(),
-					$e->getMessage()
-				)
-			);
+			$this->logUnresolvedHint(what: 'read-only properties could not be resolved for '.(string)$run->entity->getUuid(), error: $e);
 			return;
 		}
 
@@ -3685,6 +3733,18 @@ class RenderObject implements RenderObjectInterface, ObjectRenderingInterface {
 
 		$run->entity->setReadOnlyProperties($readOnly);
 	}//end attachReadOnlyProperties()
+
+	/**
+	 * Log, at debug, that a read hint could not be resolved for the rendered object.
+	 *
+	 * @param string     $what  What could not be resolved, for which object.
+	 * @param \Throwable $error Why it failed.
+	 *
+	 * @return void
+	 */
+	private function logUnresolvedHint(string $what, \Throwable $error): void {
+		$this->runtime->logger->debug(sprintf('[RenderObject] %s: %s', $what, $error->getMessage()));
+	}//end logUnresolvedHint()
 
 	/**
 	 * Attach `@self._clocks`: the AVG date and the Archiefwet date, each with
@@ -3882,24 +3942,36 @@ class RenderObject implements RenderObjectInterface, ObjectRenderingInterface {
 		}
 
 		try {
-			$readState = $this->runtime->container->get(ObjectUnreadMarkerInterface::class);
-
-			// Anonymous reads get no marker at all: there is no "you" to answer
-			// for, and a hard false would read as "you have seen this", which is
-			// a different claim.
-			if ($readState->callerUid() === null) {
-				return;
-			}
-
-			$this->primePageUnreadMarkers(readState: $readState);
-			$entity->setUnread($readState->isUnreadForCaller(objectUuid: $uuid));
+			$this->markUnreadForCaller(entity: $entity, uuid: $uuid);
 		} catch (\Throwable $e) {
 			// A read-state lookup must never take out object rendering.
 			$this->runtime->logger->debug(
 				sprintf('[RenderObject] read state markers skipped for %s: %s', $uuid, $e->getMessage())
 			);
-		}//end try
+		}
 	}//end applyReadStateMarkers()
+
+	/**
+	 * Set the unread marker of the entity for the calling user, priming the page's markers first.
+	 *
+	 * @param ObjectEntity $entity The entity being rendered.
+	 * @param string       $uuid   Its UUID (non-empty).
+	 *
+	 * @return void
+	 */
+	private function markUnreadForCaller(ObjectEntity $entity, string $uuid): void {
+		$readState = $this->runtime->container->get(ObjectUnreadMarkerInterface::class);
+
+		// Anonymous reads get no marker at all: there is no "you" to answer
+		// for, and a hard false would read as "you have seen this", which is
+		// a different claim.
+		if ($readState->callerUid() === null) {
+			return;
+		}
+
+		$this->primePageUnreadMarkers(readState: $readState);
+		$entity->setUnread($readState->isUnreadForCaller(objectUuid: $uuid));
+	}//end markUnreadForCaller()
 
 	/**
 	 * Ask the read state of the page being rendered in one go, once.
@@ -4001,10 +4073,7 @@ class RenderObject implements RenderObjectInterface, ObjectRenderingInterface {
 		}
 
 		$permissions = $this->runtime->container->get(PermissionHandlerInterface::class);
-		$owner       = $entity->getOwner();
-		if (is_string($owner) === false) {
-			$owner = null;
-		}
+		$owner       = self::stringOwnerOf(entity: $entity);
 
 		$can = $this->runtime->container->get(RunnableActionsInterface::class)->canRun(object: $entity, schema: $schema);
 		$can['update'] = $permissions->hasPermission(
@@ -4041,13 +4110,7 @@ class RenderObject implements RenderObjectInterface, ObjectRenderingInterface {
 		}
 
 		try {
-			if ($this->runtime->container->get(MagicAccessPredicateInterface::class)->callerOrganisationsHold(row: $entity) === true) {
-				return true;
-			}
-
-			$permissions = $this->runtime->container->get(PermissionHandlerInterface::class);
-			return $permissions instanceof PermissionCheckInterface
-				&& $permissions->updateCrossesOrganisations(schema: $schema, row: $entity) === true;
+			return $this->callerOrganisationsMayUpdate(entity: $entity, schema: $schema);
 		} catch (\Throwable $e) {
 			$this->runtime->logger->debug(
 				sprintf('[RenderObject] organisation check of the update right skipped for %s: %s', (string)$entity->getUuid(), $e->getMessage())
@@ -4055,6 +4118,24 @@ class RenderObject implements RenderObjectInterface, ObjectRenderingInterface {
 			return true;
 		}
 	}//end updateReachesOrganisation()
+
+	/**
+	 * Whether the caller's organisations hold the row, or the schema lets an update cross organisations.
+	 *
+	 * @param ObjectEntity $entity The rendered object.
+	 * @param Schema       $schema Its schema.
+	 *
+	 * @return bool True when the update reaches the row's organisation.
+	 */
+	private function callerOrganisationsMayUpdate(ObjectEntity $entity, Schema $schema): bool {
+		if ($this->runtime->container->get(MagicAccessPredicateInterface::class)->callerOrganisationsHold(row: $entity) === true) {
+			return true;
+		}
+
+		$permissions = $this->runtime->container->get(PermissionHandlerInterface::class);
+		return $permissions instanceof PermissionCheckInterface
+			&& $permissions->updateCrossesOrganisations(schema: $schema, row: $entity) === true;
+	}//end callerOrganisationsMayUpdate()
 
 	/**
 	 * The rights, less any an object's external source already denied.
@@ -5265,7 +5346,24 @@ class RenderObject implements RenderObjectInterface, ObjectRenderingInterface {
 			return $run->provider->find(source: $source, id: $identifier);
 		}
 
-		$key = implode(
+		$key = self::sourceRowKey(run: $run, identifier: $identifier);
+		if (array_key_exists($key, $this->memo()->sourceRows) === false) {
+			$this->memo()->sourceRows[$key] = $run->provider->find(source: $source, id: $identifier);
+		}
+
+		return $this->memo()->sourceRows[$key];
+	}//end findSourceRow()
+
+	/**
+	 * The page memo key of one source row: provider, register, target schema, source config and identifier.
+	 *
+	 * @param SourceRefRun $run        The source reference being resolved.
+	 * @param string       $identifier The row identifier.
+	 *
+	 * @return string The memo key.
+	 */
+	private static function sourceRowKey(SourceRefRun $run, string $identifier): string {
+		return implode(
 			'|',
 			[
 				spl_object_id($run->provider),
@@ -5275,12 +5373,7 @@ class RenderObject implements RenderObjectInterface, ObjectRenderingInterface {
 				$identifier,
 			]
 		);
-		if (array_key_exists($key, $this->memo()->sourceRows) === false) {
-			$this->memo()->sourceRows[$key] = $run->provider->find(source: $source, id: $identifier);
-		}
-
-		return $this->memo()->sourceRows[$key];
-	}//end findSourceRow()
+	}//end sourceRowKey()
 
 	/**
 	 * Collect all UUIDs from object data for properties that will be extended.

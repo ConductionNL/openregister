@@ -162,6 +162,7 @@ use OCA\OpenRegister\Service\DateTimeNormalizerInterface;
 use OCA\OpenRegister\Service\Object\DraftStatusPolicy;
 use OCA\OpenRegister\Service\Search\TextSearchConfiguration;
 use OCA\OpenRegister\Service\Object\ObjectEventGate;
+use OCA\OpenRegister\Service\Object\FacetCacheVersionInterface;
 use OCA\OpenRegister\Service\Object\SchemaTypeConverterInterface;
 use OCA\OpenRegister\Service\OrganisationContext;
 use OCA\OpenRegister\Service\Query\PropertyReadGuard;
@@ -7464,7 +7465,8 @@ class MagicMapper extends AbstractObjectMapper implements MagicMapperInterface, 
 	 * @param bool                               $_rbac         Apply the schema's read rules for the caller (false only for an admin or system caller).
 	 * @param bool                               $_multitenancy Apply the organisation boundary for the caller.
 	 *
-	 * @return array{total: int, since: array<string, int>, byDeleter: array<string, int>, oldest: \DateTimeImmutable|null} The total, the count since each moment by its key, the count per deleting user and the oldest deletion.
+	 * @return array{total: int, since: array<string, int>, byDeleter: array<string, int>, oldest: \DateTimeImmutable|null}
+	 *     The total, the count since each moment by its key, the count per deleting user and the oldest deletion.
 	 *
 	 * @spec openspec/specs/deletion-audit-trail/spec.md#requirement-trash-statistics-count-every-window-in-one-walk
 	 * @spec openspec/specs/deletion-audit-trail/spec.md#requirement-trash-statistics-name-the-top-deleters-and-the-oldest-deletion-from-the-same-walk
@@ -8914,6 +8916,8 @@ class MagicMapper extends AbstractObjectMapper implements MagicMapperInterface, 
 		foreach ($completed as $item) {
 			if ($suppress === false) {
 				(new ObjectEventGate(events: $this->eventDispatcher))->updated(new: $item['entity'], old: $item['old']);
+			} else {
+				$this->freshenFacetsAfterCommit(object: $item['entity']);
 			}
 
 			$result[] = $item['entity'];
@@ -11082,6 +11086,43 @@ class MagicMapper extends AbstractObjectMapper implements MagicMapperInterface, 
 	}//end readState()
 
 	/**
+	 * Record that a user saw an object, at $seenAt or now; an existing read state is refreshed.
+	 *
+	 * @param string        $userId     The user.
+	 * @param string        $objectUuid The object.
+	 * @param string|null   $register   The object's register, when known.
+	 * @param string|null   $schema     The object's schema, when known.
+	 * @param DateTime|null $seenAt     When it was seen, or null for now.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/changes/functional-areas-depend-in-one-direction/specs/backend-modularity/spec.md#requirement-a-contract-is-called-and-implemented-by-the-right-ranks
+	 */
+	public function markSeen(string $userId, string $objectUuid, ?string $register=null, ?string $schema=null, ?DateTime $seenAt=null): void {
+		$sighting = new ObjectReadState();
+		$sighting->setUserId($userId);
+		$sighting->setObjectUuid($objectUuid);
+		$sighting->setRegister($register);
+		$sighting->setSchema($schema);
+		$sighting->setLastSeenAt($seenAt);
+		$this->container->get(ObjectReadStateMapperInterface::class)->markSeen(sighting: $sighting);
+	}//end markSeen()
+
+	/**
+	 * Put an object back to unread for a user.
+	 *
+	 * @param string $userId     The user.
+	 * @param string $objectUuid The object.
+	 *
+	 * @return bool Whether a read state was removed.
+	 *
+	 * @spec openspec/changes/functional-areas-depend-in-one-direction/specs/backend-modularity/spec.md#requirement-a-contract-is-called-and-implemented-by-the-right-ranks
+	 */
+	public function markUnread(string $userId, string $objectUuid): bool {
+		return $this->container->get(ObjectReadStateMapperInterface::class)->markUnread(userId: $userId, objectUuid: $objectUuid);
+	}//end markUnread()
+
+	/**
 	 * Which of these UUIDs, all living in one register+schema table, may the caller read?
 	 *
 	 * The answer comes from the same access-control filter the single-object read
@@ -11358,6 +11399,7 @@ class MagicMapper extends AbstractObjectMapper implements MagicMapperInterface, 
 		$replaced = $this->replacedByLastInsert;
 		$this->replacedByLastInsert = null;
 		if ($this->suppressLifecycleEvents() === true) {
+			$this->freshenFacetsAfterCommit(object: $inserted);
 			return;
 		}
 
@@ -11371,8 +11413,57 @@ class MagicMapper extends AbstractObjectMapper implements MagicMapperInterface, 
 			|| $this->dispatchCreatedDeferred(entity: $inserted, table: $target) === false
 		) {
 			$gate->created(object: $inserted);
+			return;
 		}
+
+		$this->freshenFacetsAfterCommit(object: $inserted);
 	}//end announceInsert()
+
+	/**
+	 * Move the facet freshness counter now for a write whose event went to a job.
+	 *
+	 * FacetCacheInvalidationListener bumps the counter when the lifecycle event
+	 * is dispatched. With `defer_object_events` on, that dispatch waits for the
+	 * background job, so until cron runs it the facet response cached before the
+	 * write stays reachable, and a filter offers no option for the value just
+	 * written while the list beside it already shows the row. Freshness is not a
+	 * side effect the caller may wait for: it is bumped once the write commits,
+	 * in this request. The job's own dispatch bumps it again, which only costs
+	 * one extra recomputation.
+	 *
+	 * A write inside SystemOperationContext dispatches no lifecycle event at all
+	 * (suppressLifecycleEvents), so the listener never runs for it. Its facet
+	 * freshness is not a listener's side effect either: the counter is bumped
+	 * here too, or a seeded or repaired object stays out of the facet buckets
+	 * for up to an hour.
+	 *
+	 * @param ObjectEntity $object The object written.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/faceting-configuration/spec.md#requirement-an-object-write-must-invalidate-the-facet-response-derived-from-it
+	 *
+	 * @SuppressWarnings(PHPMD.StaticAccess) AfterCommitQueue is a request-wide frame stack every writer shares by design.
+	 */
+	private function freshenFacetsAfterCommit(ObjectEntity $object): void {
+		try {
+			$versions = $this->container->get(FacetCacheVersionInterface::class);
+		} catch (\Throwable $e) {
+			return;
+		}
+
+		if ($versions instanceof FacetCacheVersionInterface === false) {
+			return;
+		}
+
+		$register = $object->getRegister();
+		$schema   = $object->getSchema();
+		AfterCommitQueue::defer(
+			static function () use ($versions, $register, $schema): void {
+				$versions->bump(register: $register, schema: $schema);
+			}
+		);
+	}//end freshenFacetsAfterCommit()
 
 	/**
 	 * Hand the created-event off to a background job instead of dispatching it inline.
@@ -11602,7 +11693,11 @@ class MagicMapper extends AbstractObjectMapper implements MagicMapperInterface, 
 			) === false
 			) {
 				$inline();
+			} else {
+				$this->freshenFacetsAfterCommit(object: $updatedEntity);
 			}
+		} else {
+			$this->freshenFacetsAfterCommit(object: $updatedEntity);
 		}
 
 		return $updatedEntity;
@@ -11715,6 +11810,8 @@ class MagicMapper extends AbstractObjectMapper implements MagicMapperInterface, 
 		$inline = static fn () => $gate->deleted(object: $deletedEntity);
 		if ($this->deferredChangeEvents()->deleted(object: $deletedEntity, table: $table, inline: $inline) === false) {
 			$inline();
+		} else {
+			$this->freshenFacetsAfterCommit(object: $deletedEntity);
 		}
 
 		return $deletedEntity;

@@ -108,24 +108,37 @@ class NotificationClearingService implements NotificationClearingServiceInterfac
 	 * @spec openspec/specs/notificatie-engine/spec.md#requirement-a-notification-is-cleared-by-opening-what-it-was-about-req-ors-003
 	 */
 	private function dismissInApp(string $objectUuid, ?string $userId): void {
-		$uid = ($userId ?? $this->principals->userSession->getUser()?->getUID());
-		if ($this->bell === null || $objectUuid === '' || $uid === null || $uid === '') {
+		$uid = $this->reader(userId: $userId);
+		if ($this->bell === null || $objectUuid === '' || $uid === null) {
 			return;
 		}
 
+		$this->markBellProcessed(bell: $this->bell, uid: $uid, objectUuid: $objectUuid);
+
+	}//end dismissInApp()
+
+	/**
+	 * Marks the reader's in-app notification about an object processed, best-effort.
+	 *
+	 * @param INotificationManager $bell       The Nextcloud notification manager.
+	 * @param string               $uid        The reader.
+	 * @param string               $objectUuid The object that was opened.
+	 *
+	 * @return void
+	 */
+	private function markBellProcessed(INotificationManager $bell, string $uid, string $objectUuid): void {
 		try {
-			$notification = $this->bell->createNotification();
+			$notification = $bell->createNotification();
 			$notification->setApp('openregister')
 				->setUser($uid)
 				->setObject('object', $objectUuid);
-			$this->bell->markProcessed($notification);
+			$bell->markProcessed($notification);
 		} catch (\Throwable $e) {
 			$this->logger->warning(
 				sprintf('[NotificationClearingService] dismissing the in-app notice failed for %s: %s', $objectUuid, $e->getMessage())
 			);
 		}
-
-	}//end dismissInApp()
+	}//end markBellProcessed()
 
 	/**
 	 * Opening a sub-resource clears the notices about that sub-resource only.
@@ -255,8 +268,8 @@ class NotificationClearingService implements NotificationClearingServiceInterfac
 	 * @return integer How many notices were cleared.
 	 */
 	private function clear(NoticeSubject $subject, ?string $userId): int {
-		$uid = ($userId ?? $this->principals->userSession->getUser()?->getUID());
-		if ($subject->objectUuid === '' || $uid === null || $uid === '') {
+		$uid = $this->reader(userId: $userId);
+		if ($subject->objectUuid === '' || $uid === null) {
 			return 0;
 		}
 
@@ -274,6 +287,22 @@ class NotificationClearingService implements NotificationClearingServiceInterfac
 		}
 
 	}//end clear()
+
+	/**
+	 * The reader: the given uid, or the caller's.
+	 *
+	 * @param string|null $userId The reader, or null for the caller.
+	 *
+	 * @return string|null The uid, or null when there is no reader.
+	 */
+	private function reader(?string $userId): ?string {
+		$uid = ($userId ?? $this->principals->userSession->getUser()?->getUID());
+		if ($uid === null || $uid === '') {
+			return null;
+		}
+
+		return $uid;
+	}//end reader()
 
 	/**
 	 * One of the caller's own notices, or a refusal.

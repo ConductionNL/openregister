@@ -20,7 +20,7 @@
 
 namespace OCA\OpenRegister\Search\Controller;
 
-use OCA\OpenRegister\Service\Rbac\ReachedView;
+use OCA\OpenRegister\Kernel\Contracts\Core\ReachedView;
 use OCA\OpenRegister\Search\Controller\Support\ViewPatch;
 use OCA\OpenRegister\Search\Db\View;
 use InvalidArgumentException;
@@ -60,6 +60,23 @@ use OCA\OpenRegister\Search\Service\ViewEdit;
  * @spec openspec/specs/faceting-configuration/spec.md
  */
 class ViewsController extends Controller {
+	/**
+	 * The view properties a write may name; refuseForbiddenViewFields() judges only these.
+	 *
+	 * @var list<string>
+	 */
+	private const VIEW_FIELDS = [
+		'name',
+		'description',
+		'owner',
+		'isPublic',
+		'isDefault',
+		'query',
+		'presentation',
+		'alert',
+		'sharedWith',
+	];
+
 
 	/**
 	 * The view service for managing views
@@ -234,28 +251,12 @@ class ViewsController extends Controller {
 	 * @spec openspec/specs/saved-search-views/spec.md
 	 */
 	private function refuseForbiddenViewFields(ViewPatch $write, string $userId): ?JSONResponse {
-		$view = $write->view;
 		// Only keys that name a view property are judged, so a `_limit` or
 		// routing key on the body cannot refuse an update a member may make.
-		$fields = array_intersect_key(
-			$write->data,
-			array_flip(
-				[
-					'name',
-					'description',
-					'owner',
-					'isPublic',
-					'isDefault',
-					'query',
-					'presentation',
-					'alert',
-					'sharedWith',
-				]
-			)
-		);
+		$fields = array_intersect_key($write->data, array_flip(self::VIEW_FIELDS));
 
 		$refused = $this->viewers->refusedFields(
-			reached: new ReachedView(view: $view->jsonSerialize(), reach: $this->viewers->reachOf(userId: $userId)),
+			reached: new ReachedView(view: $write->view->jsonSerialize(), reach: $this->viewers->reachOf(userId: $userId)),
 			update: $fields
 		);
 
@@ -263,14 +264,24 @@ class ViewsController extends Controller {
 			return null;
 		}
 
-		return new JSONResponse(
-			data: [
-				'error' => 'You may not change these fields on this view: ' . implode(', ', $refused),
-				'fields' => $refused,
-			],
-			statusCode: 403
-		);
+		return $this->forbiddenFields(refused: $refused);
 	}//end refuseForbiddenViewFields()
+
+	/**
+	 * The 403 answer naming the view fields the caller may not change.
+	 *
+	 * @param list<string> $refused The refused field names.
+	 *
+	 * @return JSONResponse The 403 response.
+	 */
+	private function forbiddenFields(array $refused): JSONResponse {
+		$data = [
+			'error'  => 'You may not change these fields on this view: '.implode(', ', $refused),
+			'fields' => $refused,
+		];
+
+		return new JSONResponse(data: $data, statusCode: 403);
+	}//end forbiddenFields()
 
 	/**
 	 * Get all views for the current user
@@ -481,25 +492,34 @@ class ViewsController extends Controller {
 			reached: new ReachedView(view: ['owner' => $userId], reach: $this->viewers->reachOf(userId: $userId)),
 			data: $data
 		);
-		$view = $this->viewService->create(
-			edit: new ViewEdit(
-				definition: new ViewDefinition(
-					name: $data['name'],
-					description: $data['description'] ?? '',
-					query: $write->query(),
-					presentation: $write->presentation()
-				),
-				audience: new ViewAudience(
-					owner: $userId,
-					isPublic: $data['isPublic'] ?? false,
-					isDefault: $data['isDefault'] ?? false,
-					sharedWith: $write->shares()
-				),
-				alert: $this->alerts->declaredIn(body: $data)
-			)
-		);
+		$view = $this->viewService->create(edit: $this->fullEdit(write: $write, owner: $userId));
 		return new JSONResponse(data: ['view' => $view->jsonSerialize()], statusCode: 201);
 	}//end saveNew()
+
+	/**
+	 * The edit a create or full update writes: every field from the body, absent ones at their defaults.
+	 *
+	 * @param ViewPatch $write The request body.
+	 * @param string    $owner The view's owner.
+	 *
+	 * @return ViewEdit The edit to save.
+	 */
+	private function fullEdit(ViewPatch $write, string $owner): ViewEdit {
+		$definition = new ViewDefinition(
+			name: $write->data['name'],
+			description: $write->data['description'] ?? '',
+			query: $write->query(),
+			presentation: $write->presentation()
+		);
+		$audience   = new ViewAudience(
+			owner: $owner,
+			isPublic: $write->data['isPublic'] ?? false,
+			isDefault: $write->data['isDefault'] ?? false,
+			sharedWith: $write->shares()
+		);
+
+		return new ViewEdit(definition: $definition, audience: $audience, alert: $this->alerts->declaredIn(body: $write->data));
+	}//end fullEdit()
 
 	/**
 	 * Refuse a create or full update without a name, without a query, or with invalid shares.
@@ -586,24 +606,9 @@ class ViewsController extends Controller {
 	 * @return JSONResponse The updated view.
 	 */
 	private function saveUpdate(ViewPatch $update): JSONResponse {
-		$data = $update->data;
 		$view = $this->viewService->revise(
 			id: $update->id,
-			edit: new ViewEdit(
-				definition: new ViewDefinition(
-					name: $data['name'],
-					description: $data['description'] ?? '',
-					query: $update->query(),
-					presentation: $update->presentation()
-				),
-				audience: new ViewAudience(
-					owner: $update->view->getOwner(),
-					isPublic: $data['isPublic'] ?? false,
-					isDefault: $data['isDefault'] ?? false,
-					sharedWith: $update->shares()
-				),
-				alert: $this->alerts->declaredIn(body: $data)
-			)
+			edit: $this->fullEdit(write: $update, owner: $update->view->getOwner())
 		);
 		return new JSONResponse(data: ['view' => $view->jsonSerialize()]);
 	}//end saveUpdate()
@@ -696,14 +701,26 @@ class ViewsController extends Controller {
 		// additionally carries `@NoCSRFRequired`.
 		$refusal = $this->refuseForbiddenViewFields(write: $patch, userId: $userId);
 		if ($refusal === null) {
-			$this->viewers->assertMayNameRecipients(
-				reached: new ReachedView(view: $patch->view->jsonSerialize(), reach: $this->viewers->reachOf(userId: $userId)),
-				data: $patch->data
-			);
+			$this->assertMayNameRecipientsOf(write: $patch, userId: $userId);
 		}
 
 		return $refusal ?? $this->savePatch(patch: $patch);
 	}//end patchView()
+
+	/**
+	 * Throw when the caller may not name the recipients the body gives the stored view.
+	 *
+	 * @param ViewPatch $write  The stored view and the request body.
+	 * @param string    $userId The caller.
+	 *
+	 * @return void
+	 */
+	private function assertMayNameRecipientsOf(ViewPatch $write, string $userId): void {
+		$this->viewers->assertMayNameRecipients(
+			reached: new ReachedView(view: $write->view->jsonSerialize(), reach: $this->viewers->reachOf(userId: $userId)),
+			data: $write->data
+		);
+	}//end assertMayNameRecipientsOf()
 
 	/**
 	 * Save the patch, keeping the stored value of every field the request leaves out.
@@ -713,36 +730,60 @@ class ViewsController extends Controller {
 	 * @return JSONResponse The patched view, or the share refusal.
 	 */
 	private function savePatch(ViewPatch $patch): JSONResponse {
-		$view         = $patch->view;
-		$data         = $patch->data;
-		$query        = $patch->query() ?? ($view->getQuery() ?? []);
-		$presentation = $patch->presentation() ?? $view->getPresentation();
-		$shareRefusal = $this->refuseInvalidShares(data: $data);
+		// The query and presentation are read before the share check, as they always were.
+		$definition   = $this->patchedDefinition(patch: $patch);
+		$shareRefusal = $this->refuseInvalidShares(data: $patch->data);
 		if ($shareRefusal !== null) {
 			return $shareRefusal;
 		}
 
-		$updatedView = $this->viewService->revise(
-			id: $patch->id,
-			edit: new ViewEdit(
-				definition: new ViewDefinition(
-					name: $data['name'] ?? $view->getName() ?? '',
-					description: $data['description'] ?? $view->getDescription() ?? '',
-					query: $query,
-					presentation: $presentation
-				),
-				audience: new ViewAudience(
-					owner: $view->getOwner(),
-					isPublic: $data['isPublic'] ?? $view->getIsPublic(),
-					isDefault: $data['isDefault'] ?? $view->getIsDefault(),
-					sharedWith: $patch->shares()
-				),
-				favoredBy: $data['favoredBy'] ?? $view->getFavoredBy(),
-				alert: $this->alerts->declaredIn(body: $data)
-			)
-		);
+		$updatedView = $this->viewService->revise(id: $patch->id, edit: $this->patchedEdit(patch: $patch, definition: $definition));
 		return new JSONResponse(data: ['view' => $updatedView->jsonSerialize()]);
 	}//end savePatch()
+
+	/**
+	 * The edit a patch writes: the body's fields over the stored view's.
+	 *
+	 * @param ViewPatch      $patch      The route id, stored view and request body.
+	 * @param ViewDefinition $definition The patched definition (patchedDefinition()).
+	 *
+	 * @return ViewEdit The edit to save.
+	 */
+	private function patchedEdit(ViewPatch $patch, ViewDefinition $definition): ViewEdit {
+		$view = $patch->view;
+		$data = $patch->data;
+
+		return new ViewEdit(
+			definition: $definition,
+			audience: new ViewAudience(
+				owner: $view->getOwner(),
+				isPublic: $data['isPublic'] ?? $view->getIsPublic(),
+				isDefault: $data['isDefault'] ?? $view->getIsDefault(),
+				sharedWith: $patch->shares()
+			),
+			favoredBy: $data['favoredBy'] ?? $view->getFavoredBy(),
+			alert: $this->alerts->declaredIn(body: $data)
+		);
+	}//end patchedEdit()
+
+	/**
+	 * The definition a patch writes: name, description, query and presentation, stored ones where the body is silent.
+	 *
+	 * @param ViewPatch $patch The stored view and request body.
+	 *
+	 * @return ViewDefinition The definition to save.
+	 */
+	private function patchedDefinition(ViewPatch $patch): ViewDefinition {
+		$view = $patch->view;
+		$data = $patch->data;
+
+		return new ViewDefinition(
+			name: $data['name'] ?? $view->getName() ?? '',
+			description: $data['description'] ?? $view->getDescription() ?? '',
+			query: $patch->query() ?? ($view->getQuery() ?? []),
+			presentation: $patch->presentation() ?? $view->getPresentation()
+		);
+	}//end patchedDefinition()
 
 	/**
 	 * Delete a view
@@ -757,28 +798,32 @@ class ViewsController extends Controller {
 	 */
 	public function destroy(string $id): JSONResponse {
 		try {
-			$userId = $this->viewers->currentUid();
-
-			if (empty($userId) === true) {
-				return $this->unauthenticated();
-			}
-
-			// The service refuses everybody who neither owns the view nor administers the instance.
-			$reach = $this->viewers->reachOf(userId: $userId);
-			$this->viewService->delete(id: $id, reach: $reach);
-
-			return new JSONResponse(
-				data: [
-					'message' => 'View deleted successfully',
-				],
-				statusCode: 204
-			);
+			return $this->deleteView(id: $id);
 		} catch (DoesNotExistException $e) {
 			return $this->viewNotFound();
 		} catch (\Exception $e) {
 			return $this->failed(action: 'deleting view', error: 'Failed to delete view', e: $e, id: $id);
 		}//end try
 	}//end destroy()
+
+	/**
+	 * Delete a view for the session user.
+	 *
+	 * @param string $id The view ID.
+	 *
+	 * @return JSONResponse The 204 confirmation, or the 401.
+	 */
+	private function deleteView(string $id): JSONResponse {
+		$userId = $this->viewers->currentUid();
+		if (empty($userId) === true) {
+			return $this->unauthenticated();
+		}
+
+		// The service refuses everybody who neither owns the view nor administers the instance.
+		$this->viewService->delete(id: $id, reach: $this->viewers->reachOf(userId: $userId));
+
+		return new JSONResponse(data: ['message' => 'View deleted successfully'], statusCode: 204);
+	}//end deleteView()
 
 	/**
 	 * Get the kanban board (columns + paginated cards) for a kanban view
@@ -801,21 +846,7 @@ class ViewsController extends Controller {
 	 */
 	public function kanban(string $id): JSONResponse {
 		try {
-			$userId = $this->viewers->currentUid();
-
-			if (empty($userId) === true) {
-				return $this->unauthenticated();
-			}
-
-			$view = $this->sessionPresented(
-				view: $this->requireReachableView(id: $id, userId: $userId)
-			);
-			$board = $this->viewPresentation->getKanbanBoard(
-				view: $view,
-				requestParams: $this->request->getParams()
-			);
-
-			return new JSONResponse(data: $board);
+			return $this->kanbanBoard(id: $id);
 		} catch (DoesNotExistException $e) {
 			return $this->viewNotFound();
 		} catch (InvalidArgumentException $e) {
@@ -824,6 +855,24 @@ class ViewsController extends Controller {
 			return $this->failed(action: 'building kanban board', error: 'Failed to build kanban board', e: $e, id: $id);
 		}//end try
 	}//end kanban()
+
+	/**
+	 * The kanban board of a view the session user reaches.
+	 *
+	 * @param string $id The view ID (UUID or numeric ID).
+	 *
+	 * @return JSONResponse The board, or the 401.
+	 */
+	private function kanbanBoard(string $id): JSONResponse {
+		$userId = $this->viewers->currentUid();
+		if (empty($userId) === true) {
+			return $this->unauthenticated();
+		}
+
+		$view = $this->sessionPresented(view: $this->requireReachableView(id: $id, userId: $userId));
+
+		return new JSONResponse(data: $this->viewPresentation->getKanbanBoard(view: $view, requestParams: $this->request->getParams()));
+	}//end kanbanBoard()
 
 	/**
 	 * Get the objects for a calendar view within a visible date range

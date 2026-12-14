@@ -19,7 +19,7 @@ declare(strict_types=1);
 
 namespace OCA\OpenRegister\Service;
 
-use OCA\OpenRegister\Kernel\Contracts\Processes\LookupReadInterface;
+use OCA\OpenRegister\Kernel\Contracts\LookupReadInterface;
 
 /**
  * Lets Processes label a read as a lookup without naming WriteCause.

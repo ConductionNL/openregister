@@ -91,8 +91,8 @@ class RemoteGrantObjectReader {
 			return null;
 		}
 
-		$uuid = (new ShareGrantAttributes())->objectUuidOf(share: $share);
-		if ($uuid === null || $this->folders->admitted(candidates: [[$uuid, $share]]) === []) {
+		$uuid = $this->admittedUuid(share: $share);
+		if ($uuid === null) {
 			return null;
 		}
 
@@ -107,6 +107,22 @@ class RemoteGrantObjectReader {
 			'grantee'     => $share->getSharedWith(),
 		];
 	}//end read()
+
+	/**
+	 * The uuid of the object a share grants, when its folder admits it; else null.
+	 *
+	 * @param IShare $share The live remote share.
+	 *
+	 * @return string|null The object uuid, or null.
+	 */
+	private function admittedUuid(IShare $share): ?string {
+		$uuid = (new ShareGrantAttributes())->objectUuidOf(share: $share);
+		if ($uuid === null || $this->folders->admitted(candidates: [[$uuid, $share]]) === []) {
+			return null;
+		}
+
+		return $uuid;
+	}//end admittedUuid()
 
 	/**
 	 * The live remote share behind a token that carries read, or null.
@@ -127,23 +143,35 @@ class RemoteGrantObjectReader {
 			return null;
 		}
 
-		if (in_array($share->getShareType(), self::REMOTE_SHARE_TYPES, true) === false) {
-			// A link or mail share token is a bearer capability decided on its own
-			// entry point; it never opens an object here.
-			return null;
-		}
-
-		if (($share->getPermissions() & Constants::PERMISSION_READ) === 0) {
-			return null;
-		}
-
-		$expires = $share->getExpirationDate();
-		if ($expires !== null && $expires < new DateTime()) {
+		if ($this->isLiveRemoteRead(share: $share) === false) {
 			return null;
 		}
 
 		return $share;
 	}//end remoteShare()
+
+	/**
+	 * Whether a share is a remote (federated) share that carries read and has not expired.
+	 *
+	 * @param IShare $share The share behind the token.
+	 *
+	 * @return bool
+	 */
+	private function isLiveRemoteRead(IShare $share): bool {
+		if (in_array($share->getShareType(), self::REMOTE_SHARE_TYPES, true) === false) {
+			// A link or mail share token is a bearer capability decided on its own
+			// entry point; it never opens an object here.
+			return false;
+		}
+
+		if (($share->getPermissions() & Constants::PERMISSION_READ) === 0) {
+			return false;
+		}
+
+		$expires = $share->getExpirationDate();
+
+		return $expires === null || $expires >= new DateTime();
+	}//end isLiveRemoteRead()
 
 	/**
 	 * The object, or null when it is gone or deleted.

@@ -80,6 +80,30 @@ import { generateUrl } from '@nextcloud/router'
 import { NcButton, NcNoteCard } from '@nextcloud/vue'
 
 /**
+ * The line per database pressure state: its words, and whether it wants attention.
+ */
+const PRESSURE_LINES = {
+	off: { text: () => t('openregister', 'Shedding under database pressure is switched off.'), attention: false },
+	pressed: { text: () => t('openregister', 'The database is under pressure: heavy requests such as exports are refused for now.'), attention: true },
+	calm: { text: () => t('openregister', 'The database is not under pressure.'), attention: false },
+}
+
+/**
+ * Which pressure line applies: switched off wins over under pressure.
+ *
+ * @spec openspec/specs/load-shedding/spec.md
+ * @param {object} pressure The pressure the backend reported.
+ * @return {string} One of off, pressed, calm.
+ */
+function pressureState(pressure) {
+	if (pressure.enabled === false) {
+		return 'off'
+	}
+
+	return pressure.underPressure === true ? 'pressed' : 'calm'
+}
+
+/**
  * The breakers with state, the database pressure, and a reset per open breaker.
  *
  * @spec openspec/specs/load-shedding/spec.md
@@ -137,24 +161,9 @@ export default {
 		 * @return {{text: string, attention: boolean}} The line.
 		 */
 		pressureLine() {
-			if (this.pressure.enabled === false) {
-				return {
-					text: t('openregister', 'Shedding under database pressure is switched off.'),
-					attention: false,
-				}
-			}
+			const line = PRESSURE_LINES[pressureState(this.pressure)]
 
-			if (this.pressure.underPressure === true) {
-				return {
-					text: t('openregister', 'The database is under pressure: heavy requests such as exports are refused for now.'),
-					attention: true,
-				}
-			}
-
-			return {
-				text: t('openregister', 'The database is not under pressure.'),
-				attention: false,
-			}
+			return { text: line.text(), attention: line.attention }
 		},
 	},
 

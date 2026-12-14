@@ -36,7 +36,6 @@ use OCA\OpenRegister\Exception\InvalidTransitionInputException;
 use OCA\OpenRegister\Exception\LifecycleProviderException;
 use OCA\OpenRegister\Exception\LifecycleSubjectNotFoundException;
 use OCA\OpenRegister\Exception\NotAuthorizedException;
-use OCA\OpenRegister\Service\Object\PermissionHandlerInterface;
 use OCA\OpenRegister\Kernel\Contracts\ObjectOperationsInterface;
 use OCA\OpenRegister\Service\WriteCause;
 use OCP\AppFramework\Db\DoesNotExistException;
@@ -52,6 +51,7 @@ use OCA\OpenRegister\Kernel\Contracts\Value\ObjectSaveOptions;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindTarget;
 use OCA\OpenRegister\Kernel\Contracts\Value\SaveActor;
 use OCA\OpenRegister\Kernel\Contracts\Compliance\LifecycleTransitionInterface;
+use OCA\OpenRegister\Kernel\Contracts\Core\ObjectAccessInterface;
 use OCA\OpenRegister\Kernel\Contracts\LifecycleActionsInterface;
 use OCA\OpenRegister\Kernel\Contracts\StringTypedValuesRestorerInterface;
 
@@ -184,7 +184,7 @@ class TransitionEngine implements LifecycleTransitionInterface, LifecycleActions
 	 * @param TransitionSubjects                      $subjects          The object service and the schema catalog.
 	 * @param TransitionDispatch                      $dispatch          The event dispatcher, the write boundary and the action providers.
 	 * @param TransitionPlatform                      $platform          The caller's session, the app config and the logger.
-	 * @param PermissionHandlerInterface              $permissionHandler The access guard every transition passes.
+	 * @param ObjectAccessInterface                   $permissionHandler The access guard every transition passes.
 	 * @param StringTypedValuesRestorerInterface|null $stringTypes       Puts decoded string-typed values back as text before the save.
 	 *
 	 * @spec openspec/specs/object-lifecycle/spec.md
@@ -193,7 +193,7 @@ class TransitionEngine implements LifecycleTransitionInterface, LifecycleActions
 		TransitionSubjects $subjects,
 		TransitionDispatch $dispatch,
 		TransitionPlatform $platform,
-		private readonly PermissionHandlerInterface $permissionHandler,
+		private readonly ObjectAccessInterface $permissionHandler,
 		private readonly ?StringTypedValuesRestorerInterface $stringTypes=null,
 	) {
 		$this->objectService = $subjects->objectService;
@@ -406,8 +406,7 @@ class TransitionEngine implements LifecycleTransitionInterface, LifecycleActions
 			$allowed = $this->permissionHandler->hasPermission(
 				ask: (new PermissionAsk(schema: $schema, action: 'update'))
 					->askedBy(userId: $this->userSession->getUser()?->getUID(), objectOwner: $object->getOwner())
-					->about(object: $object, register: null),
-				_rbac: true
+					->about(object: $object, register: null)
 			);
 		}
 
@@ -1046,8 +1045,7 @@ class TransitionEngine implements LifecycleTransitionInterface, LifecycleActions
 		return $this->permissionHandler->hasPermission(
 			ask: (new PermissionAsk(schema: $schema, action: 'read'))
 				->askedBy(userId: $callerId, objectOwner: $object->getOwner())
-				->about(object: $object, register: null),
-			_rbac: true
+				->about(object: $object, register: null)
 		) !== false;
 	}//end mayReadActions()
 
@@ -1352,18 +1350,12 @@ class TransitionEngine implements LifecycleTransitionInterface, LifecycleActions
 	 *
 	 * @return list<array{published: array<string, mixed>, write: array<string, mixed>, form: array|null}>
 	 *
-	 * @SuppressWarnings(PHPMD.CyclomaticComplexity) FK read + sibling fetch + current-state
-	 * location + terminal/frozen/side-move branching are each irreducible steps of the derivation.
-	 * @SuppressWarnings(PHPMD.NPathComplexity)      FK read + sibling fetch + current-state
-	 * location + terminal/frozen/side-move branching are each irreducible steps of the derivation.
-	 *
 	 * @spec openspec/specs/object-lifecycle/spec.md
 	 * @spec openspec/specs/object-lifecycle/spec.md
 	 */
 	private function graphCandidates(ObjectEntity $object, array $graph, string $field): array {
-		$parentFromKey = (string)($graph['parentFrom'] ?? '');
 		$data = $object->getObject();
-		$parentValue = (string)($data[$parentFromKey] ?? '');
+		$parentValue = (string)($data[(string)($graph['parentFrom'] ?? '')] ?? '');
 
 		// No parent reference → nothing to scope the graph to.
 		if ($parentValue === '') {
@@ -1375,17 +1367,8 @@ class TransitionEngine implements LifecycleTransitionInterface, LifecycleActions
 			return [];
 		}
 
-		$finalField = (string)($graph['finalField'] ?? '');
-		$allowed = (string)($graph['allowedMoves'] ?? '');
-
 		$currentUuid = (string)($data[$field] ?? '');
-		$currentIndex = null;
-		foreach ($siblings as $i => $sibling) {
-			if ((string)$sibling->getUuid() === $currentUuid && $currentUuid !== '') {
-				$currentIndex = $i;
-				break;
-			}
-		}
+		$currentIndex = self::siblingIndex(siblings: $siblings, uuid: $currentUuid);
 
 		// Orphaned / unset current value → recover-to-start: offer the first
 		// sibling only (design decision, Ruben 2026-07-08).
@@ -1393,34 +1376,126 @@ class TransitionEngine implements LifecycleTransitionInterface, LifecycleActions
 			return [$this->graphMoveCandidate(graph: $graph, sibling: $siblings[0], field: $field)];
 		}
 
-		// Terminal lockout: a final state is a sink for forward/adjacent; a
-		// declared reopen is the one way out.
 		$currentData = $siblings[$currentIndex]->getObject() ?? [];
-		$currentFinal = (bool)($currentData[$finalField] ?? false);
-		if ($currentFinal === true && $allowed !== 'any') {
-			return $this->reopenCandidates(object: $object, graph: $graph, siblings: $siblings, field: $field);
+
+		return $this->candidatesAt(
+			object: $object,
+			at: [
+				'graph' => $graph,
+				'field' => $field,
+				'siblings' => $siblings,
+				'index' => $currentIndex,
+				'uuid' => $currentUuid,
+				'data' => $data,
+				'final' => (bool)($currentData[(string)($graph['finalField'] ?? '')] ?? false),
+				'allowed' => (string)($graph['allowedMoves'] ?? ''),
+			]
+		);
+	}//end graphCandidates()
+
+	/**
+	 * The index of the sibling with this uuid; null for an empty or unknown uuid.
+	 *
+	 * @param list<ObjectEntity> $siblings The ordered siblings.
+	 * @param string             $uuid     The current value of the lifecycle field.
+	 *
+	 * @return int|null The index.
+	 */
+	private static function siblingIndex(array $siblings, string $uuid): ?int {
+		if ($uuid === '') {
+			return null;
 		}
 
-		// A side move holding its field freezes the ordered graph.
-		if ($currentFinal === false && $this->graphMoves->frozen(graph: $graph, data: $data) === true) {
-			return $this->graphMoves->sideMoveCandidates(graph: $graph, data: $data, current: $currentUuid);
+		foreach ($siblings as $i => $sibling) {
+			if ((string)$sibling->getUuid() === $uuid) {
+				return $i;
+			}
 		}
 
-		$candidates = [];
-		foreach (self::graphTargets(siblings: $siblings, currentIndex: $currentIndex, allowed: $allowed) as $target) {
-			$candidates[] = $this->graphMoveCandidate(graph: $graph, sibling: $target, field: $field);
+		return null;
+	}//end siblingIndex()
+
+	/**
+	 * The candidates from a located current sibling: locked moves first, else the ordered moves plus the way out.
+	 *
+	 * @param ObjectEntity         $object The transitioning object.
+	 * @param array<string, mixed> $at     graph, field, siblings, index, uuid, data, final (bool) and allowed (policy).
+	 *
+	 * @return list<array{published: array<string, mixed>, write: array<string, mixed>, form: array|null}>
+	 *
+	 * @spec openspec/specs/object-lifecycle/spec.md
+	 */
+	private function candidatesAt(ObjectEntity $object, array $at): array {
+		$locked = $this->lockedCandidates(object: $object, at: $at);
+		if ($locked !== null) {
+			return $locked;
 		}
 
-		if ($candidates === [] && in_array($allowed, ['forward', 'adjacent', 'any'], true) === false) {
+		$ordered = [];
+		foreach (self::graphTargets(siblings: $at['siblings'], currentIndex: $at['index'], allowed: $at['allowed']) as $target) {
+			$ordered[] = $this->graphMoveCandidate(graph: $at['graph'], sibling: $target, field: $at['field']);
+		}
+
+		if ($ordered === [] && in_array($at['allowed'], ['forward', 'adjacent', 'any'], true) === false) {
 			return [];
 		}
 
-		if ($currentFinal === true) {
-			return array_merge($candidates, $this->reopenCandidates(object: $object, graph: $graph, siblings: $siblings, field: $field));
+		return array_merge($ordered, $this->exitCandidates(object: $object, at: $at));
+	}//end candidatesAt()
+
+	/**
+	 * The only moves a locked state offers, or null when the ordered graph applies.
+	 *
+	 * A terminal state (unless `allowedMoves` is `any`) offers only its reopen;
+	 * a side move holding its field freezes the ordered graph and offers only the side moves.
+	 *
+	 * @param ObjectEntity         $object The transitioning object.
+	 * @param array<string, mixed> $at     See candidatesAt().
+	 *
+	 * @return list<array<string, mixed>>|null The locked moves, or null.
+	 */
+	private function lockedCandidates(ObjectEntity $object, array $at): ?array {
+		// `any` keeps a terminal state on the ordered graph.
+		if ($at['final'] === true && $at['allowed'] === 'any') {
+			return null;
 		}
 
-		return array_merge($candidates, $this->graphMoves->sideMoveCandidates(graph: $graph, data: $data, current: $currentUuid));
-	}//end graphCandidates()
+		if ($at['final'] === true) {
+			return $this->reopenCandidates(object: $object, graph: $at['graph'], siblings: $at['siblings'], field: $at['field']);
+		}
+
+		if ($this->graphMoves->frozen(graph: $at['graph'], data: $at['data']) === true) {
+			return $this->graphMoves->sideMoveCandidates(graph: $at['graph'], data: $at['data'], current: $at['uuid']);
+		}
+
+		return null;
+	}//end lockedCandidates()
+
+	/**
+	 * The moves offered next to the ordered ones: a final state's reopen, else the side moves.
+	 *
+	 * @param ObjectEntity         $object The transitioning object.
+	 * @param array<string, mixed> $at     See candidatesAt().
+	 *
+	 * @return list<array<string, mixed>>
+	 */
+	private function exitCandidates(ObjectEntity $object, array $at): array {
+		if ($at['final'] === true) {
+			return $this->reopenCandidates(object: $object, graph: $at['graph'], siblings: $at['siblings'], field: $at['field']);
+		}
+
+		return $this->graphMoves->sideMoveCandidates(graph: $at['graph'], data: $at['data'], current: $at['uuid']);
+	}//end exitCandidates()
+
+	/**
+	 * Sibling offsets per `allowedMoves` policy (`any` is every other sibling).
+	 *
+	 * @var array<string, list<int>>
+	 */
+	private const GRAPH_TARGET_OFFSETS = [
+		'forward'  => [1],
+		'adjacent' => [-1, 1],
+	];
 
 	/**
 	 * The siblings `allowedMoves` permits from the current one; empty for an unknown policy.
@@ -1431,37 +1506,19 @@ class TransitionEngine implements LifecycleTransitionInterface, LifecycleActions
 	 *
 	 * @return list<ObjectEntity>
 	 *
-	 * @SuppressWarnings(PHPMD.CyclomaticComplexity) One branch per `allowedMoves` policy, each with its bounds checks.
-	 *
 	 * @spec openspec/specs/object-lifecycle/spec.md
 	 */
 	private static function graphTargets(array $siblings, int $currentIndex, string $allowed): array {
-		$targets = [];
-		switch ($allowed) {
-			case 'forward':
-				if (isset($siblings[($currentIndex + 1)]) === true) {
-					$targets[] = $siblings[($currentIndex + 1)];
-				}
-				break;
-			case 'adjacent':
-				if ($currentIndex > 0 && isset($siblings[($currentIndex - 1)]) === true) {
-					$targets[] = $siblings[($currentIndex - 1)];
-				}
+		if ($allowed === 'any') {
+			return array_values(array_filter($siblings, static fn (int $i): bool => $i !== $currentIndex, ARRAY_FILTER_USE_KEY));
+		}
 
-				if (isset($siblings[($currentIndex + 1)]) === true) {
-					$targets[] = $siblings[($currentIndex + 1)];
-				}
-				break;
-			case 'any':
-				foreach ($siblings as $i => $sibling) {
-					if ($i !== $currentIndex) {
-						$targets[] = $sibling;
-					}
-				}
-				break;
-			default:
-				return [];
-		}//end switch
+		$targets = [];
+		foreach ((self::GRAPH_TARGET_OFFSETS[$allowed] ?? []) as $offset) {
+			if (isset($siblings[($currentIndex + $offset)]) === true) {
+				$targets[] = $siblings[($currentIndex + $offset)];
+			}
+		}
 
 		return $targets;
 	}//end graphTargets()
@@ -1516,8 +1573,7 @@ class TransitionEngine implements LifecycleTransitionInterface, LifecycleActions
 		$allowed = $this->permissionHandler->hasPermission(
 			ask: (new PermissionAsk(schema: $schema, action: $reopen['requires']))
 				->askedBy(userId: $this->userSession->getUser()?->getUID(), objectOwner: $object->getOwner())
-				->about(object: $object, register: null),
-			_rbac: true
+				->about(object: $object, register: null)
 		);
 		if ($allowed === false) {
 			return [];

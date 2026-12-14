@@ -107,8 +107,23 @@ class FillCalendarTimeZones implements IRepairStep {
 			return;
 		}
 
-		$zone = $this->instanceZone(output: $output);
+		$zone   = $this->instanceZone(output: $output);
+		$filled = $this->fillAll(calendars: $calendars, zone: $zone);
 
+		$output->info(sprintf('%d of %d working calendars without a time zone now use %s.', $filled, count($calendars), $zone));
+	}//end run()
+
+	/**
+	 * Write the zone onto every calendar and count the ones that took it.
+	 *
+	 * @param list<ObjectEntity> $calendars The calendars without a zone.
+	 * @param string             $zone      The zone.
+	 *
+	 * @return int How many calendars were written.
+	 *
+	 * @spec openspec/specs/flow-business-timers/spec.md
+	 */
+	private function fillAll(array $calendars, string $zone): int {
 		$filled = 0;
 		foreach ($calendars as $calendar) {
 			if ($this->fill(calendar: $calendar, zone: $zone) === true) {
@@ -116,8 +131,8 @@ class FillCalendarTimeZones implements IRepairStep {
 			}
 		}
 
-		$output->info(sprintf('%d of %d working calendars without a time zone now use %s.', $filled, count($calendars), $zone));
-	}//end run()
+		return $filled;
+	}//end fillAll()
 
 	/**
 	 * The zone the calendars get: the instance's valid `default_timezone`, else UTC with a warning.
@@ -134,20 +149,33 @@ class FillCalendarTimeZones implements IRepairStep {
 			return $zone;
 		}
 
-		$advice = sprintf(
-			"working calendars without a time zone get %s; set each calendar's zone if that is not where it works.",
-			self::FALLBACK
-		);
-		$message = sprintf("The instance's default_timezone '%s' is not an IANA zone name, so ", $zone) . $advice;
-		if ($zone === '') {
-			$message = 'The instance sets no default_timezone, so ' . $advice;
-		}
-
+		$message = self::fallbackWarning(zone: $zone);
 		$output->warning($message);
 		$this->logger->warning('[FillCalendarTimeZones] ' . $message);
 
 		return self::FALLBACK;
 	}//end instanceZone()
+
+	/**
+	 * The warning that the instance's zone is missing or invalid and UTC is used.
+	 *
+	 * @param string $zone The instance's `default_timezone`, possibly empty.
+	 *
+	 * @return string The warning.
+	 *
+	 * @spec openspec/specs/flow-business-timers/spec.md
+	 */
+	private static function fallbackWarning(string $zone): string {
+		$advice = sprintf(
+			"working calendars without a time zone get %s; set each calendar's zone if that is not where it works.",
+			self::FALLBACK
+		);
+		if ($zone === '') {
+			return 'The instance sets no default_timezone, so ' . $advice;
+		}
+
+		return sprintf("The instance's default_timezone '%s' is not an IANA zone name, so ", $zone) . $advice;
+	}//end fallbackWarning()
 
 	/**
 	 * The stored calendars whose `timezone` is missing or blank.
@@ -167,20 +195,26 @@ class FillCalendarTimeZones implements IRepairStep {
 			return [];
 		}
 
-		$calendars = [];
-		foreach ($result as $entity) {
-			if ($entity instanceof ObjectEntity === false) {
-				continue;
-			}
+		return array_values(array_filter($result, fn (mixed $entity): bool => $this->lacksZone(entity: $entity)));
+	}//end calendarsWithoutZone()
 
-			$zone = ($entity->getObject()['timezone'] ?? null);
-			if ($zone === null || (is_string($zone) === true && trim($zone) === '')) {
-				$calendars[] = $entity;
-			}
+	/**
+	 * Whether a search result is a calendar whose `timezone` is missing or blank.
+	 *
+	 * @param mixed $entity One search result.
+	 *
+	 * @return bool True for a calendar without a zone.
+	 *
+	 * @spec openspec/specs/flow-business-timers/spec.md
+	 */
+	private function lacksZone(mixed $entity): bool {
+		if ($entity instanceof ObjectEntity === false) {
+			return false;
 		}
 
-		return $calendars;
-	}//end calendarsWithoutZone()
+		$zone = ($entity->getObject()['timezone'] ?? null);
+		return $zone === null || (is_string($zone) === true && trim($zone) === '');
+	}//end lacksZone()
 
 	/**
 	 * Write the zone onto one calendar; a calendar that cannot be written is logged and left as it was.
@@ -197,24 +231,67 @@ class FillCalendarTimeZones implements IRepairStep {
 		$data['timezone'] = $zone;
 
 		try {
-			$this->objects->saveObject(
-				object: $data,
-				options: new ObjectSaveOptions(
-					target: new ObjectFindTarget(register: FlowTimerDefinitionStore::REGISTER, schema: FlowTimerDefinitionStore::SCHEMA_CALENDAR),
-					uuid: $calendar->getUuid()
-				),
-				_rbac: false,
-				_multitenancy: false
-			);
+			$this->writeBack(calendar: $calendar, data: $data);
 		} catch (Throwable $failure) {
-			$this->logger->warning(
-				'[FillCalendarTimeZones] Working calendar not given a time zone: ' . $failure->getMessage(),
-				['calendar' => $calendar->getUuid(), 'slug' => ($data['slug'] ?? null)]
-			);
+			$this->warnUnfilled(calendar: $calendar, failure: $failure);
 
 			return false;
 		}
 
 		return true;
 	}//end fill()
+
+	/**
+	 * Save a calendar's changed data in place, outside RBAC and multitenancy.
+	 *
+	 * @param ObjectEntity         $calendar The calendar.
+	 * @param array<string, mixed> $data     Its data with the zone set.
+	 *
+	 * @return void
+	 *
+	 * @throws Throwable When the save fails.
+	 *
+	 * @spec openspec/specs/flow-business-timers/spec.md
+	 */
+	private function writeBack(ObjectEntity $calendar, array $data): void {
+		$this->objects->saveObject(
+			object: $data,
+			options: self::saveOptions(calendar: $calendar),
+			_rbac: false,
+			_multitenancy: false
+		);
+	}//end writeBack()
+
+	/**
+	 * The save options that write one calendar back in place.
+	 *
+	 * @param ObjectEntity $calendar The calendar.
+	 *
+	 * @return ObjectSaveOptions
+	 *
+	 * @spec openspec/specs/flow-business-timers/spec.md
+	 */
+	private static function saveOptions(ObjectEntity $calendar): ObjectSaveOptions {
+		return new ObjectSaveOptions(
+			target: new ObjectFindTarget(register: FlowTimerDefinitionStore::REGISTER, schema: FlowTimerDefinitionStore::SCHEMA_CALENDAR),
+			uuid: $calendar->getUuid()
+		);
+	}//end saveOptions()
+
+	/**
+	 * Log a calendar that could not be given its zone.
+	 *
+	 * @param ObjectEntity $calendar The calendar, left as it was.
+	 * @param Throwable    $failure  Why the save failed.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/flow-business-timers/spec.md
+	 */
+	private function warnUnfilled(ObjectEntity $calendar, Throwable $failure): void {
+		$this->logger->warning(
+			'[FillCalendarTimeZones] Working calendar not given a time zone: ' . $failure->getMessage(),
+			['calendar' => $calendar->getUuid(), 'slug' => ($calendar->getObject()['slug'] ?? null)]
+		);
+	}//end warnUnfilled()
 }//end class
