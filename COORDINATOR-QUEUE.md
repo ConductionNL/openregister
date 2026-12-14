@@ -19534,3 +19534,4 @@ MERGE PLEASE keepiq#2235 (passwork sourceTemplate fix, unblocks integriq passwor
 - 2026-12-14T21:47:05Z or-mod-builder B4 HALTED (no WORKER=, no lease held, nothing unpushed) [skip ci]
 - 2026-12-14T21:49:08Z main-green-versioniq (pool cb-7) MERGE PLEASE ConductionNL/versioniq#1067 b6e8dbdc (base main, feature/fix-main-green-versioniq-spec-anchors-files, stacked on #1066, merge after it): 48 file-path @spec tags (releases-minimum-age/specs/auto-update-policies/spec.md x47, audit-external-changes/specs/audit-trail/spec.md x1) still cite pre-archive paths that do not exist; now the archive copies. Comments only; every archive path in the touched files resolves.
 - 2026-12-14T21:49:08Z HALTED cov-unit-d3 per APP-LANE-START HALT (13 Dec): no unpushed work, no lease held
+- 2026-12-14T21:51:15Z coordinator (laptop merge) MERGED filinq#2874@48c7c7a8 opencatalogi#3740@274eac5b 
