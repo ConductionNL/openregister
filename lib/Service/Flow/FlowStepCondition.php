@@ -168,6 +168,18 @@ final class FlowStepCondition {
 		$logic = ($step[self::CONDITION] ?? null);
 		$mode  = ($step[self::MODE] ?? null);
 
+		return (self::declarationProblem(logic: $logic, mode: $mode) ?? self::expressionProblem(logic: $logic));
+	}//end problemWith()
+
+	/**
+	 * What is wrong with a declared condition's presence and mode, or null when nothing is.
+	 *
+	 * @param mixed $logic The step's condition.
+	 * @param mixed $mode  The step's conditionMode.
+	 *
+	 * @return string|null The problem in plain words, or null.
+	 */
+	private static function declarationProblem(mixed $logic, mixed $mode): ?string {
 		if ($logic === null || $logic === []) {
 			return 'conditionMode is set but the step has no condition.';
 		}
@@ -176,6 +188,19 @@ final class FlowStepCondition {
 			return 'A step condition needs conditionMode "skip" (the item passes through) or "drop" (the item is removed).';
 		}
 
+		return null;
+	}//end declarationProblem()
+
+	/**
+	 * What is wrong with a present condition as an expression, or null when nothing is.
+	 *
+	 * @param mixed $logic The step's condition, not empty.
+	 *
+	 * @return string|null The problem in plain words, or null.
+	 *
+	 * @SuppressWarnings(PHPMD.StaticAccess) FlowExpression wraps the static json-logic engine.
+	 */
+	private static function expressionProblem(mixed $logic): ?string {
 		if (is_array($logic) === false) {
 			return 'A step condition must be an expression, not a fixed value: it would answer the same for every item.';
 		}
@@ -185,7 +210,7 @@ final class FlowStepCondition {
 		}
 
 		return null;
-	}//end problemWith()
+	}//end expressionProblem()
 
 	/**
 	 * Split the input on the condition and keep the split for {@see self::merge()}.
@@ -204,21 +229,36 @@ final class FlowStepCondition {
 		$this->unmatched = [];
 
 		foreach ($items as $index => $item) {
-			$data = FlowExpression::documentFor(
-				item: (array)$item,
-				options: new FlowExpressionDataOptions(itemIndex: $index, itemCount: $this->received, context: $context)
-			);
-
-			if (FlowExpression::isTrue(logic: $this->logic, data: $data) === true) {
-				$this->matched[$index] = (array)$item;
-				continue;
-			}
-
-			$this->unmatched[$index] = (array)$item;
+			$this->sortItem(index: $index, item: (array)$item, context: $context);
 		}
 
 		return array_values($this->matched);
 	}//end split()
+
+	/**
+	 * Put one input item with the matched or the unmatched items.
+	 *
+	 * @param int   $index   The item's input index.
+	 * @param array $item    The item.
+	 * @param array $context Run-level metadata, readable by the expression.
+	 *
+	 * @return void
+	 *
+	 * @SuppressWarnings(PHPMD.StaticAccess) FlowExpression wraps the static json-logic engine.
+	 */
+	private function sortItem(int $index, array $item, array $context): void {
+		$data = FlowExpression::documentFor(
+			item: $item,
+			options: new FlowExpressionDataOptions(itemIndex: $index, itemCount: $this->received, context: $context)
+		);
+
+		if (FlowExpression::isTrue(logic: $this->logic, data: $data) === true) {
+			$this->matched[$index] = $item;
+			return;
+		}
+
+		$this->unmatched[$index] = $item;
+	}//end sortItem()
 
 	/**
 	 * Whether the node has anything to run on.
@@ -257,6 +297,17 @@ final class FlowStepCondition {
 			return $out;
 		}
 
+		return array_merge($out, $this->passedThrough());
+	}//end merge()
+
+	/**
+	 * The unmatched items as skip mode passes them through: paired to their own input index,
+	 * without an upstream output tag.
+	 *
+	 * @return array<int, array> The items, in input order.
+	 */
+	private function passedThrough(): array {
+		$out = [];
 		foreach ($this->unmatched as $index => $item) {
 			unset($item[FlowItemShape::OUTPUT]);
 			$item[FlowItemShape::PAIRED_ITEM] = ['item' => $index];
@@ -264,7 +315,7 @@ final class FlowStepCondition {
 		}
 
 		return $out;
-	}//end merge()
+	}//end passedThrough()
 
 	/**
 	 * An output item with its `pairedItem` mapped from the node's numbering to the step's.
@@ -303,21 +354,39 @@ final class FlowStepCondition {
 		}
 
 		$gated = count($this->unmatched);
-		$label = 'unactioned';
-		if ($this->mode === self::MODE_DROP) {
-			$label = 'dropped';
-		}
-
-		$report->put(
-			key: self::REPORT_KEY,
-			value: [
-				'mode' => $this->mode,
-				'in' => $this->received,
-				'matched' => count($this->matched),
-				'out' => $out,
-				$label => $gated,
-			]
-		);
+		$label = $this->gatedLabel();
+		$report->put(key: self::REPORT_KEY, value: $this->accounting(out: $out, label: $label));
 		$report->line(level: 'info', message: sprintf('%d in, %d out, %d %s', $this->received, $out, $gated, $label));
 	}//end report()
+
+	/**
+	 * What the gated-out items are called in the report: dropped, or passed through unactioned.
+	 *
+	 * @return string The label.
+	 */
+	private function gatedLabel(): string {
+		if ($this->mode === self::MODE_DROP) {
+			return 'dropped';
+		}
+
+		return 'unactioned';
+	}//end gatedLabel()
+
+	/**
+	 * The step's counts as the report stores them.
+	 *
+	 * @param int    $out   How many items the step returned.
+	 * @param string $label The gated-out items' label.
+	 *
+	 * @return array<string, mixed> The counts.
+	 */
+	private function accounting(int $out, string $label): array {
+		return [
+			'mode' => $this->mode,
+			'in' => $this->received,
+			'matched' => count($this->matched),
+			'out' => $out,
+			$label => count($this->unmatched),
+		];
+	}//end accounting()
 }//end class

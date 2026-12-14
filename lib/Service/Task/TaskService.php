@@ -99,6 +99,34 @@ class TaskService implements TaskServiceInterface, TaskManagerInterface {
 	private const SEQUENCE_FIELDS = ['sequenceUuid', 'sequencePosition', 'legacyStepId'];
 
 	/**
+	 * Refuses a self-decision on a sequence position; null enforces no sequence policy.
+	 *
+	 * @var TaskSequenceDecisionGuard|null
+	 */
+	private readonly ?TaskSequenceDecisionGuard $sequenceGuard;
+
+	/**
+	 * Refuses a CREATE on an unreadable subject; null uses a guard that refuses every named subject.
+	 *
+	 * @var TaskSubjectAccessGuard|null
+	 */
+	private readonly ?TaskSubjectAccessGuard $subjects;
+
+	/**
+	 * Refuses a delegation without mandate; null uses a guard without collaborators.
+	 *
+	 * @var TaskMandateGuard|null
+	 */
+	private readonly ?TaskMandateGuard $mandates;
+
+	/**
+	 * Routes a task of an absent assignee to a stand-in; null substitutes nobody.
+	 *
+	 * @var TaskSubstitution|null
+	 */
+	private readonly ?TaskSubstitution $substitution;
+
+	/**
 	 * Constructor.
 	 *
 	 * @param TaskAuthorizationService $authorization The per-verb, fail-closed
@@ -108,44 +136,21 @@ class TaskService implements TaskServiceInterface, TaskManagerInterface {
 	 *                                        the intake (builder, form reader,
 	 *                                        subject locator, editor) and the
 	 *                                        routing strategies.
-	 * @param TaskSequenceDecisionGuard|null $sequenceGuard Refuses a
-	 *                                                      self-decision on a
-	 *                                                      sequence position
-	 *                                                      BEFORE the performer
-	 *                                                      check, so the reason
-	 *                                                      is honest. Nullable
-	 *                                                      for hand-built test
-	 *                                                      services; absent, no
-	 *                                                      sequence policy is
-	 *                                                      enforced here.
-	 * @param TaskSubjectAccessGuard|null $subjects Refuses a CREATE whose
-	 *                                              subject object the caller
-	 *                                              may not read. Absence does
-	 *                                              NOT mean "skipped": the
-	 *                                              guard itself refuses every
-	 *                                              named subject when it has no
-	 *                                              object service to ask, so a
-	 *                                              missing collaborator denies
-	 *                                              rather than admits.
-	 * @param TaskMandateGuard|null $mandates Refuses a delegation to someone
-	 *                                        without the task's mandate.
-	 *                                        Absent, a guard without
-	 *                                        collaborators is used, which
-	 *                                        refuses every delegation that
-	 *                                        has something to check.
-	 * @param TaskSubstitution|null $substitution Routes a task assigned to an
-	 *                                            absent person to their
-	 *                                            stand-in. Absent, nobody is
-	 *                                            substituted.
+	 * @param TaskGuards|null $guards The optional guards (sequence decision,
+	 *                               subject access, mandate, substitution);
+	 *                               absent, each guard is absent, with the
+	 *                               meaning {@see TaskGuards} documents.
 	 */
 	public function __construct(
 		private readonly TaskAuthorizationService $authorization,
 		private readonly TaskLifecycleServices $services,
-		private readonly ?TaskSequenceDecisionGuard $sequenceGuard = null,
-		private readonly ?TaskSubjectAccessGuard $subjects = null,
-		private readonly ?TaskMandateGuard $mandates = null,
-		private readonly ?TaskSubstitution $substitution = null,
+		?TaskGuards $guards=null,
 	) {
+		$guards ??= new TaskGuards();
+		$this->sequenceGuard = $guards->sequenceGuard;
+		$this->subjects      = $guards->subjects;
+		$this->mandates      = $guards->mandates;
+		$this->substitution  = $guards->substitution;
 
 	}//end __construct()
 

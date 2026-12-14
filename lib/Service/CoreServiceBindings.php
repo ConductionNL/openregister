@@ -372,7 +372,7 @@ use OCA\OpenRegister\Service\Vocabulary\VocabularyDeclarationResolver;
 use OCA\OpenRegister\Service\Vocabulary\VocabularyDeclarationResolverInterface;
 use OCA\OpenRegister\Kernel\Contracts\CurrentTokenGrantInterface;
 use OCA\OpenRegister\Kernel\Contracts\PersonalTokenGrantBinderInterface;
-use OCA\OpenRegister\Kernel\Contracts\Processes\LookupReadInterface;
+use OCA\OpenRegister\Kernel\Contracts\LookupReadInterface;
 use OCA\OpenRegister\Service\Rbac\TokenGrantSource;
 use OCA\OpenRegister\Service\Rbac\PersonalTokenGrantBinder;
 use OCA\OpenRegister\Kernel\Contracts\Core\FilterPlaceholdersInterface;
@@ -684,11 +684,6 @@ final class CoreServiceBindings {
 			=> \OCA\OpenRegister\Db\ObjectIndexMapper::class,
 		\OCA\OpenRegister\Kernel\Contracts\SearchSchemaNarrowingInterface::class
 			=> \OCA\OpenRegister\Service\Search\SearchIndex\SearchIndexNarrowing::class,
-		\OCA\OpenRegister\Kernel\Contracts\PdfPageImagesInterface::class
-			=> \OCA\OpenRegister\Service\File\PdfImageBurner::class,
-		// The image burner the image redaction service and the office media burner (Files) burn regions with (Y58).
-		\OCA\OpenRegister\Kernel\Contracts\Core\ImageBurnerInterface::class
-			=> \OCA\OpenRegister\Service\File\ImageBurner::class,
 		\OCA\OpenRegister\Kernel\Contracts\Core\TextSignatureStoreInterface::class => \OCA\OpenRegister\Service\Quality\TextSignatureStore::class,
 		// The Core ports of core.md section 3.2 (X17): one Core class each, same shared instance as its existing aliases.
 		\OCA\OpenRegister\Kernel\Contracts\Core\ObjectWriterInterface::class => \OCA\OpenRegister\Service\Object\ObjectWrites::class,
@@ -696,6 +691,7 @@ final class CoreServiceBindings {
 		\OCA\OpenRegister\Kernel\Contracts\Core\ObjectDestructionInterface::class => \OCA\OpenRegister\Service\Deletion\DestructionServices::class,
 		\OCA\OpenRegister\Kernel\Contracts\Core\ObjectRenderingInterface::class => \OCA\OpenRegister\Service\Object\RenderObject::class,
 		\OCA\OpenRegister\Kernel\Contracts\Core\ListenerDeferralInterface::class => ListenerDeferralService::class,
+		\OCA\OpenRegister\Kernel\Contracts\Core\ProcessRevealAuditInterface::class => ProcessRevealAudit::class,
 		\OCA\OpenRegister\Kernel\Contracts\Core\ActorForwardedRunInterface::class => \OCA\OpenRegister\BackgroundJob\ForwardedJobRunner::class,
 		\OCA\OpenRegister\Kernel\Contracts\ObjectExtractionDeferralInterface::class => ObjectExtractionDeferral::class,
 		\OCA\OpenRegister\Kernel\Contracts\Core\ObjectAccessInterface::class => \OCA\OpenRegister\Service\Object\PermissionHandler::class,
@@ -710,6 +706,10 @@ final class CoreServiceBindings {
 		\OCA\OpenRegister\Kernel\Contracts\Core\ApiVersionsInterface::class => \OCA\OpenRegister\Service\ApiVersion\ApiVersions::class,
 		\OCA\OpenRegister\Kernel\Contracts\Core\ProblemDetailsInterface::class => ProblemDetailsBuilder::class,
 		\OCA\OpenRegister\Kernel\Contracts\Core\ViewAlertsInterface::class => \OCA\OpenRegister\Service\View\ViewAlertDeclarations::class,
+		\OCA\OpenRegister\Kernel\Contracts\Core\AppConfigurationImportInterface::class => AppConfigurationImporterInterface::class,
+		\OCA\OpenRegister\Kernel\Contracts\Core\DbalConnectionsInterface::class => DbalConnectionFactory::class,
+		\OCA\OpenRegister\Kernel\Contracts\Core\DatabaseIntrospectionInterface::class => DatabaseIntrospectionService::class,
+		\OCA\OpenRegister\Kernel\Contracts\Core\QueryPreviewInterface::class => \OCA\OpenRegister\Service\Dbal\QueryPreviewService::class,
 		\OCA\OpenRegister\Kernel\Contracts\Core\AdhocAggregationInterface::class => AggregationRunner::class,
 		\OCA\OpenRegister\Kernel\Contracts\Core\ConsentEnvelopeEvaluatorInterface::class
 			=> \OCA\OpenRegister\Service\Consent\ConsentEnvelopeEvaluator::class,

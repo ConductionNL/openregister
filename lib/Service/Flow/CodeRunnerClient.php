@@ -182,17 +182,13 @@ final class CodeRunnerClient implements CodeRunnerClientInterface {
 	 * @return IResponse|null The response, or null when AppAPI, the runner or the request is not there.
 	 */
 	private function request(string $route, string $method, array $params, array $options=[]): ?IResponse {
-		if ($this->appManager->isEnabledForUser(self::APP_API) === false
-			|| class_exists(self::PUBLIC_FUNCTIONS) === false
-		) {
+		if ($this->appApiPresent() === false) {
 			return null;
 		}
 
 		try {
-			$publicFunctions = $this->container->get(self::PUBLIC_FUNCTIONS);
-			// An ExApp lives in AppAPI's own table, not in Nextcloud's app list,
-			// so IAppManager never reports it enabled; ask AppAPI instead.
-			if ((bool)($publicFunctions->getExApp(self::APP_ID)['enabled'] ?? false) === false) {
+			$publicFunctions = $this->enabledRunner();
+			if ($publicFunctions === null) {
 				return null;
 			}
 
@@ -202,20 +198,61 @@ final class CodeRunnerClient implements CodeRunnerClientInterface {
 			return null;
 		}
 
-		if (($response instanceof IResponse) === false) {
-			// AppAPI answers an array only to signal an error.
-			$error = 'unknown';
-			if (is_array($response) === true) {
-				$error = (string)($response['error'] ?? 'unknown');
-			}
+		return $this->responseOrNull(route: $route, response: $response);
 
-			$this->logger->error('[CodeRunnerClient] ' . self::APP_ID . $route . ' error: ' . $error);
+	}//end request()
+
+	/**
+	 * Whether AppAPI is enabled and its public functions class is loadable.
+	 *
+	 * @return bool
+	 */
+	private function appApiPresent(): bool {
+		return $this->appManager->isEnabledForUser(self::APP_API) === true
+			&& class_exists(self::PUBLIC_FUNCTIONS) === true;
+
+	}//end appApiPresent()
+
+	/**
+	 * AppAPI's public functions when the runner ExApp is enabled, else null.
+	 *
+	 * An ExApp lives in AppAPI's own table, not in Nextcloud's app list,
+	 * so IAppManager never reports it enabled; ask AppAPI instead.
+	 *
+	 * @return mixed AppAPI's PublicFunctions, or null.
+	 */
+	private function enabledRunner(): mixed {
+		$publicFunctions = $this->container->get(self::PUBLIC_FUNCTIONS);
+		if ((bool)($publicFunctions->getExApp(self::APP_ID)['enabled'] ?? false) === false) {
 			return null;
 		}
 
-		return $response;
+		return $publicFunctions;
 
-	}//end request()
+	}//end enabledRunner()
+
+	/**
+	 * The response when AppAPI gave one; an array (AppAPI's error signal) is logged and gives null.
+	 *
+	 * @param string $route    The runner route, for the log line.
+	 * @param mixed  $response What AppAPI answered.
+	 *
+	 * @return IResponse|null
+	 */
+	private function responseOrNull(string $route, mixed $response): ?IResponse {
+		if (($response instanceof IResponse) === true) {
+			return $response;
+		}
+
+		$error = 'unknown';
+		if (is_array($response) === true) {
+			$error = (string)($response['error'] ?? 'unknown');
+		}
+
+		$this->logger->error('[CodeRunnerClient] ' . self::APP_ID . $route . ' error: ' . $error);
+		return null;
+
+	}//end responseOrNull()
 
 	/**
 	 * Read the runner's answer to `POST /run`.
@@ -263,7 +300,7 @@ final class CodeRunnerClient implements CodeRunnerClientInterface {
 	 * @psalm-assert list<array<mixed>> $items
 	 */
 	private static function checkItems(int $status, mixed $items, array $logs): void {
-		if ($status < 200 || $status >= 300 || is_array($items) === false || array_is_list($items) === false) {
+		if (self::isSuccessList(status: $status, items: $items) === false) {
 			throw CodeRunFailedException::withLogs(message: sprintf('The code runner answered HTTP %d without a list of items.', $status), logs: $logs);
 		}
 
@@ -273,4 +310,16 @@ final class CodeRunnerClient implements CodeRunnerClientInterface {
 			}
 		}
 	}//end checkItems()
+
+	/**
+	 * Whether the status is 2xx and the items are a list.
+	 *
+	 * @param int   $status The HTTP status.
+	 * @param mixed $items  The answer's `items`.
+	 *
+	 * @return bool
+	 */
+	private static function isSuccessList(int $status, mixed $items): bool {
+		return $status >= 200 && $status < 300 && is_array($items) === true && array_is_list($items) === true;
+	}//end isSuccessList()
 }//end class

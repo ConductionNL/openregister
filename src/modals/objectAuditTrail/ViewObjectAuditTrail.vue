@@ -126,6 +126,23 @@ import { NcButton, NcLoadingIcon } from '@nextcloud/vue'
 import OpenInApp from 'vue-material-design-icons/OpenInApp.vue'
 import CloseCancelButton from '../../components/shared/CloseCancelButton.vue'
 
+/**
+ * A change value that is set, for display: an object as indented JSON, a
+ * boolean as True or False, anything else as it is.
+ *
+ * @param {unknown} value The value
+ * @return {unknown} The displayed value
+ */
+function formatPresentValue(value) {
+	if (typeof value === 'object') {
+		return JSON.stringify(value, null, 2)
+	}
+	if (typeof value === 'boolean') {
+		return value ? 'True' : 'False'
+	}
+	return value
+}
+
 export default {
 	name: 'ViewObjectAuditTrail',
 	components: {
@@ -164,18 +181,17 @@ export default {
 		},
 
 		/**
-		 * @param {unknown} value
+		 * A change value for display: N/A when unset.
+		 *
+		 * @param {unknown} value The value
+		 * @return {unknown} The displayed value
 		 * @spec openspec/specs/audit-trail-immutable/spec.md#requirement-the-audit-trail-must-use-cryptographic-hash-chaining
 		 */
 		formatValue(value) {
 			if (value === null || value === undefined) {
-				return 'N/A' // Handle null or undefined
-			} else if (typeof value === 'object') {
-				return JSON.stringify(value, null, 2) // Format JSON objects
-			} else if (typeof value === 'boolean') {
-				return value ? 'True' : 'False' // Format booleans
+				return 'N/A'
 			}
-			return value // Return the value as is for other types
+			return formatPresentValue(value)
 		},
 
 		/**

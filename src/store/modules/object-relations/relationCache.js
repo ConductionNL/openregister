@@ -52,10 +52,7 @@ export async function loadRelations(store, request) {
 	startLoading(store, request)
 
 	try {
-		const response = await axios.get(request.url)
-		const list = relationList(response.data, request.arraysOnly)
-		store.byObject = { ...store.byObject, [k]: list }
-		return list
+		return await fetchIntoCache(store, request)
 	} catch (err) {
 		if (err.response?.status === 501) {
 			return markUnavailable(store, request)
@@ -66,6 +63,21 @@ export async function loadRelations(store, request) {
 	} finally {
 		store.loading = { ...store.loading, [k]: false }
 	}
+}
+
+/**
+ * Fetch an object's relations and store the list under its cache key.
+ *
+ * @param {object} store The relation store.
+ * @param {{url: string, key: string, arraysOnly?: boolean}} request
+ *     The endpoint, the cache key and whether a non-list answer becomes an empty list.
+ * @return {Promise<Array>} The cached list.
+ */
+async function fetchIntoCache(store, request) {
+	const response = await axios.get(request.url)
+	const list = relationList(response.data, request.arraysOnly)
+	store.byObject = { ...store.byObject, [request.key]: list }
+	return list
 }
 
 /**

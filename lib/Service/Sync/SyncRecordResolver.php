@@ -231,15 +231,29 @@ class SyncRecordResolver {
 
 		$choices = [];
 		foreach ($fields as $property => $side) {
-			if (in_array($side, ['local', 'harvested'], true) === false) {
-				throw new ResolutionRefused(status: 422, message: 'fields.'.$property.' must be local or harvested');
-			}
-
-			$choices[(string)$property] = $side;
+			$choices[(string)$property] = self::mergeSide(property: $property, side: $side);
 		}
 
 		return $choices;
 	}//end mergeFields()
+
+	/**
+	 * The side a merge takes one field from.
+	 *
+	 * @param int|string $property The field.
+	 * @param mixed      $side     `local` or `harvested`.
+	 *
+	 * @return string The side.
+	 *
+	 * @throws ResolutionRefused 422 when the side is neither.
+	 */
+	private static function mergeSide(int|string $property, mixed $side): string {
+		if (in_array($side, ['local', 'harvested'], true) === false) {
+			throw new ResolutionRefused(status: 422, message: 'fields.'.$property.' must be local or harvested');
+		}
+
+		return $side;
+	}//end mergeSide()
 
 	/**
 	 * Carry out the action and return the status the record settles in.
@@ -295,12 +309,7 @@ class SyncRecordResolver {
 	 * @throws ResolutionRefused 422 when the harvested item cannot be mapped.
 	 */
 	private function payloadOf(ConflictCase $conflict, ResolutionStep $step): array {
-		$result = $this->mappedOf(source: $conflict->source, record: $conflict->record);
-		if ($result['mappedData'] === null) {
-			throw new ResolutionRefused(status: 422, message: 'The harvested item cannot be mapped: '.($result['mappingError'] ?? ''));
-		}
-
-		$mapped = $result['mappedData'];
+		$mapped = $this->mappedOrRefused(conflict: $conflict);
 		if ($step->action !== self::ACTION_MERGE) {
 			return $mapped;
 		}
@@ -308,12 +317,8 @@ class SyncRecordResolver {
 		$payload = ($step->local?->getObject() ?? []);
 		unset($payload['@self'], $payload['id']);
 
-		$protected = HarvestSourceRules::protectedFieldsOf(source: $conflict->source);
-		foreach ($step->fields as $property => $side) {
-			if ($side !== 'harvested' || in_array($property, $protected, true) === true) {
-				continue;
-			}
-
+		$taken = self::harvestedTaken(fields: $step->fields, protected: HarvestSourceRules::protectedFieldsOf(source: $conflict->source));
+		foreach ($taken as $property) {
 			if (array_key_exists($property, $mapped) === true) {
 				$payload[$property] = $mapped[$property];
 				continue;
@@ -327,6 +332,45 @@ class SyncRecordResolver {
 		$externalId = (string)$conflict->record->getExternalId();
 		return array_replace($payload, HarvestSourceRules::guarded(source: $conflict->source, payload: [], externalId: $externalId));
 	}//end payloadOf()
+
+	/**
+	 * The harvested item mapped to an object, refused when it cannot be mapped.
+	 *
+	 * @param ConflictCase $conflict The conflicting record and its source.
+	 *
+	 * @return array<string, mixed> The mapped item.
+	 *
+	 * @throws ResolutionRefused 422 when the mapping fails.
+	 */
+	private function mappedOrRefused(ConflictCase $conflict): array {
+		$result = $this->mappedOf(source: $conflict->source, record: $conflict->record);
+		if ($result['mappedData'] === null) {
+			throw new ResolutionRefused(status: 422, message: 'The harvested item cannot be mapped: '.($result['mappingError'] ?? ''));
+		}
+
+		return $result['mappedData'];
+	}//end mappedOrRefused()
+
+	/**
+	 * The fields a merge takes from the harvested item: those set to `harvested`, never a protected one.
+	 *
+	 * @param array<string, string> $fields    The merge's choices, field => side.
+	 * @param array<int, string>    $protected The source's protected fields.
+	 *
+	 * @return array<int, string> The fields, in the order given.
+	 */
+	private static function harvestedTaken(array $fields, array $protected): array {
+		$taken = [];
+		foreach ($fields as $property => $side) {
+			if ($side !== 'harvested' || in_array($property, $protected, true) === true) {
+				continue;
+			}
+
+			$taken[] = $property;
+		}
+
+		return $taken;
+	}//end harvestedTaken()
 
 	/**
 	 * The record's local object, read without an audit entry; null when it has none or it is gone.

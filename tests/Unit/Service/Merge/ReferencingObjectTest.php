@@ -37,4 +37,17 @@ final class ReferencingObjectTest extends TestCase {
 		self::assertNull($object->schema);
 		self::assertSame(['a' => 1], $object->data);
 	}
+
+	public function testMoveOfCarriesTheObjectsIdentityAndTheFieldChange(): void {
+		$object = new ReferencingObject(uuid: 'u-1', register: '3', schema: '7', data: ['ref' => 'old']);
+
+		$move = $object->moveOf(path: 'ref', before: 'old', after: ['new']);
+
+		self::assertSame('u-1', $move->objectUuid);
+		self::assertSame('3', $move->register);
+		self::assertSame('7', $move->schema);
+		self::assertSame('ref', $move->path);
+		self::assertSame('old', $move->before);
+		self::assertSame(['new'], $move->after);
+	}
 }

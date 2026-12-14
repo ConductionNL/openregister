@@ -26,6 +26,8 @@ declare(strict_types=1);
 namespace OCA\OpenRegister\Listener;
 
 use OCA\OpenRegister\Db\RegisterMapperInterface;
+use OCA\OpenRegister\Db\RegisterListing;
+use OCA\OpenRegister\Kernel\Contracts\ListQuery;
 use OCA\OpenRegister\Service\EntryScripts;
 use OCP\App\IAppManager;
 use OCP\AppFramework\Http\Events\BeforeTemplateRenderedEvent;
@@ -164,7 +166,7 @@ class MailAppScriptListener implements IEventListener {
 	 */
 	private function userHasRegisterAccess(): bool {
 		try {
-			$registers = $this->registerMapper->findAll(1, 0);
+			$registers = $this->registerMapper->findListed(listing: new RegisterListing(query: new ListQuery(limit: 1, offset: 0)));
 			return count($registers) > 0;
 		} catch (\Exception $e) {
 			$this->logger->warning(

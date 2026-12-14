@@ -152,13 +152,8 @@ class GitHubIssuesController extends Controller {
 	#[NoAdminRequired]
 	#[NoCSRFRequired]
 	public function index(): JSONResponse {
-		$repo = (string)$this->request->getParam('repo', '');
-		$state = (string)$this->request->getParam('state', 'open');
-		$sort = (string)$this->request->getParam('sort', 'reactions-+1');
-		$perPage = (int)$this->request->getParam('per_page', 30);
 		$labelArray = $this->labelsParam(labels: (string)$this->request->getParam('labels', ''));
-
-		$listing = new GitHubIssueListing(repo: $repo, state: $state, sort: $sort, perPage: $perPage);
+		$listing    = $this->listingParam();
 		$guardError = $this->guards->runGuards(
 			$this->readGuardPipeline(listing: $listing, labels: $labelArray)
 		);
@@ -168,15 +163,52 @@ class GitHubIssuesController extends Controller {
 
 		$cacheKey = $this->buildReadCacheKey(listing: $listing, labels: $labelArray);
 
+		return $this->cachedListing(cacheKey: $cacheKey) ?? $this->listFromGitHub(listing: $listing, labels: $labelArray);
+	}//end index()
+
+	/**
+	 * The listing the read cache still holds, tagged as a hit, or null on a miss.
+	 *
+	 * @param string $cacheKey The read cache key.
+	 *
+	 * @return JSONResponse|null The cached response.
+	 */
+	private function cachedListing(string $cacheKey): ?JSONResponse {
 		$cached = $this->readCache->get($cacheKey);
 		if (is_array($cached) === true) {
-			$resp = new JSONResponse($cached);
-			$resp->addHeader('X-OpenRegister-GitHub-Cache', 'HIT');
-			return $resp;
+			return $this->cacheTagged(data: $cached, cache: 'HIT');
 		}
 
-		return $this->listFromGitHub(listing: $listing, labels: $labelArray);
-	}//end index()
+		return null;
+	}//end cachedListing()
+
+	/**
+	 * The listing the request asks for: repo, state, sort and page size.
+	 *
+	 * @return GitHubIssueListing The listing.
+	 */
+	private function listingParam(): GitHubIssueListing {
+		return new GitHubIssueListing(
+			repo: (string)$this->request->getParam('repo', ''),
+			state: (string)$this->request->getParam('state', 'open'),
+			sort: (string)$this->request->getParam('sort', 'reactions-+1'),
+			perPage: (int)$this->request->getParam('per_page', 30)
+		);
+	}//end listingParam()
+
+	/**
+	 * A JSON response that says whether the read cache answered it.
+	 *
+	 * @param array  $data  The body.
+	 * @param string $cache HIT or MISS.
+	 *
+	 * @return JSONResponse The response.
+	 */
+	private function cacheTagged(array $data, string $cache): JSONResponse {
+		$resp = new JSONResponse($data);
+		$resp->addHeader('X-OpenRegister-GitHub-Cache', $cache);
+		return $resp;
+	}//end cacheTagged()
 
 	/**
 	 * The labels filter: the comma-separated names, trimmed, or null for none.
@@ -210,29 +242,51 @@ class GitHubIssuesController extends Controller {
 			return $missRateLimit;
 		}
 
-		[$owner, $repoName] = explode('/', $listing->repo, 2);
-
 		try {
 			$result = $this->services->domain->githubHandler->listIssues(
-				selection: new GitHubIssueSelection(
-					owner: $owner,
-					repo: $repoName,
-					state: $listing->state,
-					sort: $listing->sort,
-					perPage: $listing->perPage,
-					labels: $labels
-				)
+				selection: $this->issueSelection(listing: $listing, labels: $labels)
 			);
 		} catch (Exception $e) {
 			return $this->mapHandlerException(exception: $e, isRead: true);
 		}
 
+		return $this->storedListing(cacheKey: $cacheKey, result: $result);
+	}//end listFromGitHub()
+
+	/**
+	 * Keep a fresh listing in the read cache and answer it, tagged as a miss.
+	 *
+	 * @param string $cacheKey The read cache key.
+	 * @param array  $result   The listing GitHub returned.
+	 *
+	 * @return JSONResponse The response.
+	 */
+	private function storedListing(string $cacheKey, array $result): JSONResponse {
 		$this->readCache->set($cacheKey, $result, self::READ_CACHE_TTL);
 
-		$resp = new JSONResponse($result);
-		$resp->addHeader('X-OpenRegister-GitHub-Cache', 'MISS');
-		return $resp;
-	}//end listFromGitHub()
+		return $this->cacheTagged(data: $result, cache: 'MISS');
+	}//end storedListing()
+
+	/**
+	 * The handler's selection for a listing: owner and repo split, labels added.
+	 *
+	 * @param GitHubIssueListing $listing The listing.
+	 * @param array|null         $labels  The labels to filter on, null for none.
+	 *
+	 * @return GitHubIssueSelection The selection.
+	 */
+	private function issueSelection(GitHubIssueListing $listing, array|null $labels): GitHubIssueSelection {
+		[$owner, $repoName] = explode('/', $listing->repo, 2);
+
+		return new GitHubIssueSelection(
+			owner: $owner,
+			repo: $repoName,
+			state: $listing->state,
+			sort: $listing->sort,
+			perPage: $listing->perPage,
+			labels: $labels
+		);
+	}//end issueSelection()
 
 	/**
 	 * Submit a GitHub issue on behalf of the authenticated user.
@@ -259,15 +313,8 @@ class GitHubIssuesController extends Controller {
 			return new JSONResponse(['error' => 'unauthenticated'], Http::STATUS_UNAUTHORIZED);
 		}
 
-		$uid = $user->getUID();
-
-		$draft = new GitHubIssueDraft(
-			repo: (string)$this->request->getParam('repo', ''),
-			title: (string)$this->request->getParam('title', ''),
-			body: (string)$this->request->getParam('body', ''),
-			specRef: $this->specRefParam()
-		);
-
+		$uid        = $user->getUID();
+		$draft      = $this->draftParam();
 		$guardError = $this->guards->runGuards(
 			$this->writeGuardPipeline(draft: $draft, uid: $uid)
 		);
@@ -277,6 +324,20 @@ class GitHubIssuesController extends Controller {
 
 		return $this->submitDraft(draft: $draft, uid: $uid);
 	}//end create()
+
+	/**
+	 * The issue the request submits: repo, title, body and spec reference.
+	 *
+	 * @return GitHubIssueDraft The draft.
+	 */
+	private function draftParam(): GitHubIssueDraft {
+		return new GitHubIssueDraft(
+			repo: (string)$this->request->getParam('repo', ''),
+			title: (string)$this->request->getParam('title', ''),
+			body: (string)$this->request->getParam('body', ''),
+			specRef: $this->specRefParam()
+		);
+	}//end draftParam()
 
 	/**
 	 * The spec reference a submission names, or null for none.
@@ -312,14 +373,24 @@ class GitHubIssuesController extends Controller {
 			return $this->mapHandlerException(exception: $e, isRead: false);
 		}
 
-		// Mark the rate-limit slot consumed (records the submission time so Retry-After can be computed).
+		$this->markSubmitted(uid: $uid);
+
+		return new JSONResponse($result, Http::STATUS_CREATED);
+	}//end submitDraft()
+
+	/**
+	 * Mark the user's submission rate-limit slot consumed; it records the time so Retry-After can be computed.
+	 *
+	 * @param string $uid The submitting user.
+	 *
+	 * @return void
+	 */
+	private function markSubmitted(string $uid): void {
 		$this->rateLimiter->markFixedWindow(
 			bucketKey: 'feature_submission:' . $uid,
 			windowSeconds: self::SUBMIT_RATE_LIMIT_TTL
 		);
-
-		return new JSONResponse($result, Http::STATUS_CREATED);
-	}//end submitDraft()
+	}//end markSubmitted()
 
 	/**
 	 * Build the ordered guard pipeline for the GET (read) path. Extracted from `index()` so the
@@ -467,13 +538,24 @@ class GitHubIssuesController extends Controller {
 			}
 		}
 
+		return $this->proxyError(exception: $exception);
+	}//end mapHandlerException()
+
+	/**
+	 * Log a GitHub failure that is neither a missing token nor a rate limit, and answer 502.
+	 *
+	 * @param Exception $exception The failure.
+	 *
+	 * @return JSONResponse The 502 response.
+	 */
+	private function proxyError(Exception $exception): JSONResponse {
 		$this->services->platform->session->logger->error(
 			message: '[GitHubIssuesController] GitHub proxy error',
 			context: ['file' => __FILE__, 'line' => __LINE__, 'error_class' => $exception::class]
 		);
 
 		return new JSONResponse(['error' => 'github_unavailable'], Http::STATUS_BAD_GATEWAY);
-	}//end mapHandlerException()
+	}//end proxyError()
 
 	/**
 	 * Translate the handler's PAT-missing signal into either a graceful 200 (GET — items: [] +
@@ -520,15 +602,12 @@ class GitHubIssuesController extends Controller {
 			return null;
 		}
 
-		$status = $response->getStatusCode();
 		$remaining = $response->getHeaderLine('X-RateLimit-Remaining');
-		$reset = $response->getHeaderLine('X-RateLimit-Reset');
-
-		if ($this->isGitHubRateLimit(status: $status, remaining: $remaining) === false) {
+		if ($this->isGitHubRateLimit(status: $response->getStatusCode(), remaining: $remaining) === false) {
 			return null;
 		}
 
-		return $this->rateLimitedResponse(reset: $reset);
+		return $this->rateLimitedResponse(reset: $response->getHeaderLine('X-RateLimit-Reset'));
 	}//end mapGitHubRateLimit()
 
 	/**

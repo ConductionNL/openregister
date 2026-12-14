@@ -902,7 +902,7 @@ final class MagicTableIndexer {
 		$run->isPostgres = stripos($this->db->getDatabasePlatform()::class, 'PostgreSQL') !== false;
 		$identity = new MagicTableIdentityIndex(db: $this->db, logger: $this->logger);
 		$names = array_merge(
-			$this->unasked(run: $run, schema: $schema, existing: $existing),
+			array_values(array_intersect($existing, $this->unasked(run: $run, schema: $schema))),
 			$identity->stale(tableName: $run->tableName, schema: $schema, existing: $existing)
 		);
 
@@ -1048,15 +1048,14 @@ final class MagicTableIndexer {
 	}//end lowerIndexFlag()
 
 	/**
-	 * The existing convention-named property indexes no property asks for.
+	 * The convention-named property index names no property asks for; the caller keeps those that exist.
 	 *
-	 * @param MagicTableIndexRun $run      The pass, on the table.
-	 * @param Schema             $schema   The schema.
-	 * @param array<int, string> $existing The index names on the table.
+	 * @param MagicTableIndexRun $run    The pass, on the table.
+	 * @param Schema             $schema The schema.
 	 *
-	 * @return array<int, string> The names to drop.
+	 * @return array<int, string> The names that may be dropped.
 	 */
-	private function unasked(MagicTableIndexRun $run, Schema $schema, array $existing): array {
+	private function unasked(MagicTableIndexRun $run, Schema $schema): array {
 		$candidates = [];
 		// `{table}_name_lower_idx` is a base index of every PostgreSQL table, so it is always kept.
 		$kept = ["{$run->tableName}_name_lower_idx"];
@@ -1069,12 +1068,7 @@ final class MagicTableIndexer {
 			}
 		}
 
-		return array_values(
-			array_filter(
-				$existing,
-				static fn (string $name): bool => in_array($name, $candidates, true) === true && in_array($name, $kept, true) === false
-			)
-		);
+		return array_values(array_diff($candidates, $kept));
 	}//end unasked()
 
 	/**

@@ -95,21 +95,12 @@ final readonly class ReindexSelection {
 	 * @spec openspec/specs/zoeken-filteren/spec.md#requirement-an-administrator-reindexes-a-selection-and-watches-it-run-req-sqf-007
 	 */
 	public static function fromRequest(array $params): self {
-		$hasIds = (($params['ids'] ?? null) !== null);
-		$hasScope = (($params['register'] ?? null) !== null || ($params['schema'] ?? null) !== null);
 		$hasFilters = (($params['filters'] ?? null) !== null && $params['filters'] !== []);
-
-		if ($hasIds === true && ($hasScope === true || $hasFilters === true)) {
-			throw new ReindexRefusedException(
-				message: 'Send exactly one selection: a register and schema (with or without filters), or a list of object ids, not both.'
-			);
+		if (($params['ids'] ?? null) !== null) {
+			return self::idSelectionFrom(params: $params, hasFilters: $hasFilters);
 		}
 
-		if ($hasIds === true) {
-			return new self(kind: self::KIND_IDS, ids: self::idsFrom(value: $params['ids']));
-		}
-
-		if ($hasScope === false) {
+		if (self::carriesScope(params: $params) === false) {
 			throw new ReindexRefusedException(
 				message: 'Send exactly one selection: a register and schema (with or without filters), or a list of object ids.'
 			);
@@ -117,6 +108,37 @@ final readonly class ReindexSelection {
 
 		return self::scopeFrom(params: $params, hasFilters: $hasFilters);
 	}//end fromRequest()
+
+	/**
+	 * The id selection, refused when the parameters also carry a register, a schema or filters.
+	 *
+	 * @param array<string, mixed> $params     The request parameters, with `ids`.
+	 * @param bool                 $hasFilters Whether the parameters carry filters.
+	 *
+	 * @return self The selection.
+	 *
+	 * @throws ReindexRefusedException When the selection is mixed or the ids are not a list of ids.
+	 */
+	private static function idSelectionFrom(array $params, bool $hasFilters): self {
+		if (self::carriesScope(params: $params) === true || $hasFilters === true) {
+			throw new ReindexRefusedException(
+				message: 'Send exactly one selection: a register and schema (with or without filters), or a list of object ids, not both.'
+			);
+		}
+
+		return new self(kind: self::KIND_IDS, ids: self::idsFrom(value: $params['ids']));
+	}//end idSelectionFrom()
+
+	/**
+	 * Whether the parameters name a register or a schema.
+	 *
+	 * @param array<string, mixed> $params The request parameters.
+	 *
+	 * @return bool True when either is given.
+	 */
+	private static function carriesScope(array $params): bool {
+		return ($params['register'] ?? null) !== null || ($params['schema'] ?? null) !== null;
+	}//end carriesScope()
 
 	/**
 	 * The register selection, with or without filters.
@@ -258,11 +280,7 @@ final readonly class ReindexSelection {
 
 		$ids = [];
 		foreach ($value as $id) {
-			if ((is_string($id) === false && is_int($id) === false) || trim((string)$id) === '') {
-				throw new ReindexRefusedException(message: 'Every id in the list is a non-empty object id.');
-			}
-
-			$ids[] = trim((string)$id);
+			$ids[] = self::idFrom(value: $id);
 		}
 
 		return array_values(array_unique($ids));
@@ -277,15 +295,50 @@ final readonly class ReindexSelection {
 	 * @return integer|null The id.
 	 */
 	private static function positiveIntFrom(mixed $value): ?int {
-		if (is_int($value) === true && $value > 0) {
-			return $value;
-		}
-
-		if (is_string($value) === true && ctype_digit($value) === true && (int)$value > 0) {
-			return (int)$value;
+		$id = self::intFrom(value: $value);
+		if ($id !== null && $id > 0) {
+			return $id;
 		}
 
 		return null;
 
 	}//end positiveIntFrom()
+
+	/**
+	 * One id of an id selection, trimmed.
+	 *
+	 * @param mixed $value One entry of the `ids` parameter.
+	 *
+	 * @return string The id.
+	 *
+	 * @throws ReindexRefusedException When the entry is not a non-empty string or integer.
+	 */
+	private static function idFrom(mixed $value): string {
+		if ((is_string($value) === false && is_int($value) === false) || trim((string)$value) === '') {
+			throw new ReindexRefusedException(message: 'Every id in the list is a non-empty object id.');
+		}
+
+		return trim((string)$value);
+
+	}//end idFrom()
+
+	/**
+	 * An integer, or a string of digits read as one; null for anything else.
+	 *
+	 * @param mixed $value The parameter.
+	 *
+	 * @return integer|null The integer.
+	 */
+	private static function intFrom(mixed $value): ?int {
+		if (is_int($value) === true) {
+			return $value;
+		}
+
+		if (is_string($value) === true && ctype_digit($value) === true) {
+			return (int)$value;
+		}
+
+		return null;
+
+	}//end intFrom()
 }//end class

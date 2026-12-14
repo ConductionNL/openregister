@@ -163,4 +163,15 @@ class RenameReferenceWarningsTest extends TestCase {
 		);
 		$this->assertSame([], RenameReferenceWarnings::pathsNaming(value: $document, name: ''));
 	}//end testATextNamesTheWordOnlyAsAWholeToken()
+
+	public function testABlankFromOrAMissingOpRenamesNothing(): void {
+		$this->assertSame(
+			[],
+			RenameReferenceWarnings::renamedNames(plan: [
+				['op' => 'rename', 'from' => '   ', 'to' => 'b'],
+				['op' => 'renameSchema'],
+				['from' => 'a', 'to' => 'b'],
+			])
+		);
+	}//end testABlankFromOrAMissingOpRenamesNothing()
 }//end class

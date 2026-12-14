@@ -163,7 +163,7 @@ class LoadSheddingSettings {
 		$number = filter_var($value, FILTER_VALIDATE_INT);
 		if (is_bool($value) === true || $number === false || $number < $field['min'] || $number > $field['max']) {
 			throw new InvalidArgumentException(
-				sprintf('%s must be a whole number from %d to %d.', $name, $field['min'], $field['max'])
+				sprintf('%s must be a whole number from %s to %s.', $name, (string)$field['min'], (string)$field['max'])
 			);
 		}
 
