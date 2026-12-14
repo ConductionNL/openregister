@@ -1,1 +1,1 @@
-2026-12-13T21:49:31Z cc-3 cov-pw-humaniq humaniq#1535 still open, ruleset 405 on merge; no new work
+2026-12-14T00:05:45Z cb-4 cov-pw-humaniq +1 scenario (leave-management detail workflow) humaniq#1539 MERGE PLEASE; stack: NC34 sqlite php -S, HUMANIQ_E2E_ALLOW_SHARED_INSTANCE=http://localhost:8080 needed; next: other UI-able leave-management/hours-leaf scenarios
