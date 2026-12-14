@@ -1,1 +1,1 @@
-2026-12-14T05:34:22Z cb-7 #4516 merged (REQ-COU-004); #4517 restore+maintenance-move pages MERGE PLEASE; next buildable: REQ-CES-013 overview tiles = new site widget (e.g. nlOwnTiles: per tile label/app:collection count via ownData.js, note, link, honest absence) registered in widgets/index.js+loaders.js+pageWidgetCatalogue, then tiles on both mijn sites; REQ-COU-003 waits on seat-limit QUESTION
+2026-12-14T05:43:51Z cc-2 portaliq#4518 team reader GET /portal/api/team; next: team page UI, REQ-CES-013 tiles
