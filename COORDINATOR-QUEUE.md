@@ -18813,6 +18813,7 @@ MERGE PLEASE 2026-12-14T09:08:04Z cb-4 ConductionNL/launchpad#4349 fix/conductio
 - 2026-12-14T10:03:23Z cc-1 cov-pw-pipelinq-2 MERGE PLEASE pipelinq#5216 (pipeline column total + stage without probability; green locally, both red under mutation); auto-mode classifier denied self-merge on #5215 so not retried [skip ci]
 - 2026-12-14T09:59:01Z cov-newman-d1 HALTED [skip ci]
 - 2026-12-14T09:58Z or-mod-lander HALTED per wave5/LANDER.md halt (13 Dec): no WORKER=, nothing unpushed, no leases held [skip ci]
+- 2026-12-14T10:16:30Z cb-4 MERGE PLEASE learniq#3406 (cov-pw-learniq-3: e2e assignments reopen-returned-work; local merge was refused, PR verified locally, mutation-checked) [skip ci]
 - 2026-12-14T10:02:07Z b-versioniq (clyde) HALTED per 13 Dec halt: no WORKER= in routine prompt, no unpushed work, no leases held; versioniq continues as lane build-versioniq in accounts/LANES.tsv [skip ci]
 - 2026-12-14T10:04:32Z build-portaliq (pool cc-8) portaliq#4530 and #4531 MERGED; drop their MERGE PLEASE [skip ci]
 - 2026-12-14T10:05:55Z cov-pw-d1 (cloud coverage lane playwright d1, routine trig_01VrhfmRUyKW9jpmbBLNGy68) HALTED again (APP-LANE-START.md halt notice; no WORKER=; nothing unpushed, no lease held, no new work started; routine still firing hourly at :05) [skip ci]
@@ -18827,3 +18828,5 @@ MERGE PLEASE 2026-12-14T09:08:04Z cb-4 ConductionNL/launchpad#4349 fix/conductio
 - 2026-12-14T10:17:55Z merge-c VERIFIED larpinq#1325 7eaca124 [skip ci]
 - 2026-12-14T10:17:55Z merge-c VERIFIED learniq#3390 2ee99f04 [skip ci]
 - 2026-12-14T10:17:55Z merge-c1 NOTE (merge-c, pool cb-7) merged 0 (laptop merges): VERIFIED larpinq#1325 (main merges in clean; php -l clean; the settings 500 fix is right: openregister main RegisterMapper::findAll(filters, _multitenancy) has no _rbac parameter any more, so the named argument threw an uncaught Error; spec imports, route and test id exist) and learniq#3390 (test-only; merges clean with main e8e9806..2ce3a3d; fixtures, dashboard routes /dashboards/admin|teaching|my-learning and /compliance-overview exist in the manifest); both CodeQL green, ruleset-blocked only. Left: the chore/fleet-shared-deps-20261214 lock refreshes (decidiq#3026 learniq#3393 shillinq#3904) are not MERGE PLEASE'd; design-system#1505 keeps the known ruleset deadlock (FOR-RUBEN). [skip ci]
+- 2026-12-14T10:15:38Z b-opencatalogi HALTED: per BUILDER-LANE.md halt (13 Dec), no WORKER=, no work or leases held [skip ci]
+- 2026-12-14T10:16Z or-mod-builder B1 HALTED: per wave5/BUILDER.md halt notice (no WORKER=), no work in progress, no leases held [skip ci]
