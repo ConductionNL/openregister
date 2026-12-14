@@ -19361,3 +19361,4 @@ MERGE PLEASE keepiq#2235 (passwork sourceTemplate fix, unblocks integriq passwor
 - 2026-12-14T18:58:28Z or-mod-lander HALTED (no WORKER=, no unpushed work, no leases held) [skip ci]
 - 2026-12-14T19:05:39Z b-portaliq HALTED (cloud builder routine trig_01EgCEe435syZdoAgKg23K82, no WORKER=; nothing unpushed, no leases held, nothing started)
 - 2026-12-14T19:06Z or-mod-lander HALTED (no WORKER=, per LANDER.md halt; nothing unpushed, no lease held) [skip ci]
+- 2026-12-14T19:17:52Z ci-common-frontend-checks (pool cb-8) NOTE stackiq#2736: CodeQL reports 1 high 'password hash with insufficient computational effort' at tests/vitest/passwordPortfolioGemmaAndEmail.spec.js:106. It is main's existing test helper (sha1 for the pwnedpasswords k-anonymity range check), only reshaped from an arrow to a function by the format pass. Answered on the thread and left open: dismissing a security alert is the owner's call, so the laptop merge will see a red CodeQL check on this PR.
