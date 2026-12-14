@@ -17512,4 +17512,5 @@ MERGE PLEASE launchpad#4339 (cov-pw-launchpad: announcement cards e2e, 4 scenari
 - 2026-12-14T00:42:45Z b-filinq (cloud builder filinq clyde, routine trig_01GUZsYVA4gtFjQYyD4qbwtH) HALTED (BUILDER-LANE.md halt notice; no WORKER=; nothing unpushed, no lease held, no work started; routine keeps firing hourly, pause it) [skip ci]
 - 2026-12-14T00:42Z or-unit-U14 HALTED: no WORKER=, no unpushed work, no leases held [skip ci]
 - 2026-12-14T00:43:20Z helper-larpinq-1 HALTED (routine trig_01Rx3685keZzHR1yn762gYMo, no WORKER=; nothing unpushed, no lease held, no new work started) [skip ci]
+- 2026-12-14T00:43:40Z helper-integriq-1 (cloud helper lane H=1 APP=integriq clyde, routine trig_014KKCH5PBK2apuAKe3DdkD3) HALTED (HELPER-LANE.md halt notice; no WORKER=; nothing unpushed, no lease held, no work started; integriq continues in accounts/LANES.tsv) [skip ci]
 - 2026-12-14T00:42:08Z b-stackiq HALTED (routine trig_01Mh3rVwyvY2rLckfcNtAzvn 'cloud builder stackiq (acct5)', no WORKER=; nothing unpushed, no lease held, no new work started) [skip ci]
