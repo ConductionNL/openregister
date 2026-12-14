@@ -53,13 +53,11 @@ ignored.
 - **WHEN** a consumer requests `GET /api/deleted?deletedSince=yesterday`
 - **THEN** the response is HTTP 400
 - **AND** the error names `deletedSince`
-- @e2e exclude {validation behaviour, covered by unit tests}
 
 #### Scenario: an unknown schema is refused
 
 - **WHEN** a consumer requests `GET /api/deleted?schema=does-not-exist`
 - **THEN** the response is HTTP 404
-- @e2e exclude {validation behaviour, covered by unit tests}
 
 ### Requirement: Destroyed objects are reported as tombstones (REQ-SYNC-003)
 
@@ -87,13 +85,11 @@ with HTTP 400.
 - **GIVEN** a destroyed object in an organisation the caller cannot read
 - **WHEN** the caller requests destroyed tombstones since before the destruction
 - **THEN** no tombstone for that object is returned
-- @e2e exclude {authorisation behaviour, covered by integration tests}
 
 #### Scenario: an unbounded destroyed scan is refused
 
 - **WHEN** a consumer requests `GET /api/deleted?_includeDestroyed=true` without `deletedSince`
 - **THEN** the response is HTTP 400 naming `deletedSince`
-- @e2e exclude {validation behaviour, covered by unit tests}
 
 ### Requirement: List responses carry a server-side sync watermark (REQ-SYNC-004)
 

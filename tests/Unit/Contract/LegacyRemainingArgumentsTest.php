@@ -39,9 +39,10 @@ use ReflectionMethod;
 class LegacyRemainingArgumentsTest extends TestCase {
 
 	/**
-	 * Main's leading parameters, then the release's names, per method.
+	 * Main's leading parameters, then the release's names, per method; a method that takes the
+	 * release's names through one `...$released` variadic names the constant listing them.
 	 *
-	 * @return array<string, array{0: class-string, 1: string, 2: list<string>, 3: list<string>}>
+	 * @return array<string, array{0: class-string, 1: string, 2: list<string>, 3: list<string>, 4?: string}>
 	 */
 	public static function publishedParameters(): array {
 		return [
@@ -51,6 +52,7 @@ class LegacyRemainingArgumentsTest extends TestCase {
 				'findAllFlows',
 				['selection', 'query'],
 				['app', 'applicationSlug', 'organisation', 'enabled', 'limit', 'offset'],
+				'FIND_ALL_FLOWS_RELEASED',
 			],
 			'FlowVersionService::publish'                 => [FlowVersionService::class, 'publish', ['flow', 'options'], ['publishedBy', 'bump']],
 			'TaskService::terminateAsMoot'                => [TaskService::class, 'terminateAsMoot', ['uuid', 'trigger'], ['reason', 'source']],
@@ -67,6 +69,7 @@ class LegacyRemainingArgumentsTest extends TestCase {
 				'__construct',
 				['subject', 'instruction', 'dispatch'],
 				['subjectUuid', 'subjectRegister', 'subjectSchema', 'agent', 'skill', 'prompt', 'resultField', 'requiresApproval', 'mode', 'flowName'],
+				'RELEASED_ARGUMENTS',
 			],
 		];
 	}//end publishedParameters()
@@ -78,12 +81,19 @@ class LegacyRemainingArgumentsTest extends TestCase {
 	 * @param string       $method  The method.
 	 * @param list<string> $leading The parameters, in order, the method starts with.
 	 * @param list<string> $named   The release's other parameter names.
+	 * @param string|null  $variadic The class constant listing the names a trailing `...$released` takes.
 	 *
 	 * @return void
 	 */
 	#[DataProvider('publishedParameters')]
-	public function testThePublishedParametersAreStillThere(string $class, string $method, array $leading, array $named): void {
-		$names = array_map(static fn (\ReflectionParameter $p): string => $p->getName(), (new ReflectionMethod($class, $method))->getParameters());
+	public function testThePublishedParametersAreStillThere(string $class, string $method, array $leading, array $named, ?string $variadic=null): void {
+		$parameters = (new ReflectionMethod($class, $method))->getParameters();
+		$names      = array_map(static fn (\ReflectionParameter $p): string => $p->getName(), $parameters);
+		if ($variadic !== null) {
+			$last = end($parameters);
+			$this->assertTrue($last->isVariadic() && $last->getName() === 'released', "{$class}::{$method}() must end in ...\$released.");
+			$names = [...$names, ...array_keys(constant($class . '::' . $variadic))];
+		}
 
 		$this->assertSame($leading, array_slice($names, 0, count($leading)), "{$class}::{$method}() must keep its leading parameters.");
 		foreach ($named as $name) {

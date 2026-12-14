@@ -121,6 +121,37 @@ describe('SearchIndex scope and title', () => {
 		expect(computedCall('pageTitle', { hasSelectedRegisters: true, hasSelectedSchemas: true })).toBe('Register / Schema')
 	})
 
+	it('starts with the board, calendar and map empty and closed', () => {
+		const data = SearchIndex.data.call({})
+		expect({
+			kanbanBoard: data.kanbanBoard,
+			kanbanLoading: data.kanbanLoading,
+			loadingColumns: data.loadingColumns,
+			calendarObjects: data.calendarObjects,
+			calendarLoading: data.calendarLoading,
+			mapOpen: data.mapOpen,
+			mapArea: data.mapArea,
+			mapAreaObjects: data.mapAreaObjects,
+			mapLoading: data.mapLoading,
+			mapError: data.mapError,
+			sessionPresentation: data.sessionPresentation,
+			isAddingNewObject: data.isAddingNewObject,
+		}).toEqual({
+			kanbanBoard: null,
+			kanbanLoading: false,
+			loadingColumns: [],
+			calendarObjects: [],
+			calendarLoading: false,
+			mapOpen: false,
+			mapArea: null,
+			mapAreaObjects: null,
+			mapLoading: false,
+			mapError: '',
+			sessionPresentation: null,
+			isAddingNewObject: false,
+		})
+	})
+
 	it('gives the selected ids as strings', () => {
 		mockObjectStore.selectedObjects = [1, 'b']
 		expect(computedCall('selectedIdsForPage', {})).toEqual(['1', 'b'])
@@ -176,6 +207,17 @@ describe('SearchIndex list handlers', () => {
 			[{ _page: 1, _limit: 50 }],
 		])
 		expect(mockObjectStore.refetchSearchCollection).toHaveBeenCalledTimes(4)
+	})
+
+	it('applies a column-header filter beside the filters already set, and clears it again', () => {
+		mockObjectStore.searchParams = { register: 1, schema: 2, filters: { wijk: ['centrum'] } }
+		methodCall('handleColumnFilter', {}, { key: 'status', values: ['open'] })
+		expect(mockObjectStore.updateSearchParams).toHaveBeenLastCalledWith({ filters: { wijk: ['centrum'], status: ['open'] } })
+
+		mockObjectStore.searchParams = { register: 1, schema: 2, filters: { wijk: ['centrum'], status: ['open'] } }
+		methodCall('handleColumnFilter', {}, { key: 'status', values: [] })
+		expect(mockObjectStore.updateSearchParams).toHaveBeenLastCalledWith({ filters: { wijk: ['centrum'] } })
+		expect(mockObjectStore.refetchSearchCollection).toHaveBeenCalledTimes(2)
 	})
 
 	it('applies a personal lens to the search from the first page', () => {

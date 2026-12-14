@@ -27,6 +27,7 @@ use OCA\OpenRegister\Kernel\Contracts\OrganisationObjectCountInterface;
 use OCA\OpenRegister\Db\Organisation;
 use OCA\OpenRegister\Db\OrganisationMapperInterface;
 use OCA\OpenRegister\Kernel\Contracts\DefaultOrganisationInterface;
+use OCA\OpenRegister\Kernel\Contracts\OrganisationInterface;
 use OCA\OpenRegister\Service\ExampleSet\ExampleSetInstance;
 use OCP\AppFramework\Db\DoesNotExistException;
 use OCP\IConfig;
@@ -49,9 +50,9 @@ class ExampleSetInstanceBehaviourTest extends TestCase {
 	/**
 	 * What the organisation service answers as the default organisation.
 	 *
-	 * @var Organisation|RuntimeException
+	 * @var OrganisationInterface|RuntimeException
 	 */
-	private Organisation|RuntimeException $default;
+	private OrganisationInterface|RuntimeException $default;
 
 	protected function setUp(): void {
 		$this->mapper  = $this->createMock(OrganisationMapperInterface::class);
@@ -59,7 +60,7 @@ class ExampleSetInstanceBehaviourTest extends TestCase {
 		$this->default = self::organisation('default-uuid', 'Default Organisation', 'default', ['admin']);
 	}//end setUp()
 
-	private function defaultOrganisation(): Organisation {
+	private function defaultOrganisation(): OrganisationInterface {
 		if ($this->default instanceof RuntimeException) {
 			throw $this->default;
 		}
@@ -114,6 +115,22 @@ class ExampleSetInstanceBehaviourTest extends TestCase {
 	 *
 	 * @return void
 	 */
+	/**
+	 * An organisation that became the default itself as it was created is not
+	 * written a second time for its members.
+	 *
+	 * @return void
+	 */
+	public function testANewOrganisationThatIsTheDefaultIsNotWrittenAgain(): void {
+		$this->insertsAsNew();
+		$this->default = self::organisation('new-uuid', 'Gemeente', 'gemeente', []);
+		$this->mapper->expects($this->never())->method('update');
+
+		$result = $this->instance()->ensure(self::declared(['members' => ['pieter']]), [], false);
+
+		$this->assertSame(['uuid' => 'new-uuid', 'created' => true, 'error' => ''], $result);
+	}
+
 	public function testMembersAlreadyInTheDefaultOrganisationWriteNothing(): void {
 		$this->insertsAsNew();
 		$this->default = self::organisation('default-uuid', 'Default Organisation', 'default', ['pieter']);
@@ -156,6 +173,26 @@ class ExampleSetInstanceBehaviourTest extends TestCase {
 
 		$this->assertSame(
 			['uuid' => 'new-uuid', 'created' => true, 'error' => 'its members could not join the default organisation: no default'],
+			$result
+		);
+	}
+
+	/**
+	 * A default organisation that is not an organisation entity cannot take members: reported, nothing written.
+	 *
+	 * @spec openspec/specs/example-sets/spec.md#requirement-a-cast-organisation-may-declare-its-quota-and-its-members
+	 *
+	 * @return void
+	 */
+	public function testADefaultThatIsNotAnOrganisationEntityIsReported(): void {
+		$this->insertsAsNew();
+		$this->default = $this->createMock(OrganisationInterface::class);
+		$this->mapper->expects($this->never())->method('update');
+
+		$result = $this->instance()->ensure(self::declared(['members' => ['pieter']]), [], false);
+
+		$this->assertSame(
+			['uuid' => 'new-uuid', 'created' => true, 'error' => 'its members could not join the default organisation: it is not an organisation entity'],
 			$result
 		);
 	}
@@ -260,7 +297,7 @@ class ExampleSetInstanceBehaviourTest extends TestCase {
 		$objects->method('countOrganisationObjects')->willReturn(0);
 		$container = $this->createMock(ContainerInterface::class);
 		$service   = $this->createMock(DefaultOrganisationInterface::class);
-		$service->method('ensureDefaultOrganisation')->willReturnCallback(fn (): Organisation => $this->defaultOrganisation());
+		$service->method('ensureDefaultOrganisation')->willReturnCallback(fn (): OrganisationInterface => $this->defaultOrganisation());
 		$container->method('get')->willReturnMap(
 			[
 				[DefaultOrganisationInterface::class, $service],

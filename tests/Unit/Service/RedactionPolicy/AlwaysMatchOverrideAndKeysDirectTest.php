@@ -51,9 +51,9 @@ class AlwaysMatchOverrideAndKeysDirectTest extends TestCase
     {
         return new PolicyIndex(
             [
-                new TermRule('u-3', TermRule::LIST_ALWAYS, 'bsn', [], [], null, 'bsn-altijd'),
-                new TermRule('u-1', TermRule::LIST_ALWAYS, 'naam', [], [], 'verzoek-9', 'naam-verzoek'),
-                new TermRule('u-2', TermRule::LIST_NEVER, 'naam', [], [], null, 'burgemeester'),
+                new TermRule(['uuid' => 'u-3', 'list' => TermRule::LIST_ALWAYS, 'entityType' => 'bsn', 'slug' => 'bsn-altijd']),
+                new TermRule(['uuid' => 'u-1', 'list' => TermRule::LIST_ALWAYS, 'entityType' => 'naam', 'requestRef' => 'verzoek-9', 'slug' => 'naam-verzoek']),
+                new TermRule(['uuid' => 'u-2', 'list' => TermRule::LIST_NEVER, 'entityType' => 'naam', 'slug' => 'burgemeester']),
             ]
         );
     }

@@ -105,6 +105,9 @@ class TranslationMapperGoldenTest extends TestCase {
 			'dominant source language without rows' => ['getDominantSourceLanguage', ['obj-1'], [], [[]]],
 			'dominant source language null column' => ['getDominantSourceLanguage', ['obj-1'], [], [[['source_language' => null, 'cnt' => 4]]]],
 			'dominant source language empty column' => ['getDominantSourceLanguage', ['obj-1'], [], [[['source_language' => '', 'cnt' => 4]]]],
+			'row statuses of many objects' => ['rowStatusesFor', [['obj-1', 'obj-2', 'obj-1'], 'en'], [], [[['object_uuid' => 'obj-1', 'property' => 'title', 'status' => 'approved'], ['object_uuid' => 'obj-1', 'property' => 'body', 'status' => null], ['object_uuid' => 'obj-2', 'property' => 'title', 'status' => 'draft']]]],
+			'row statuses without rows' => ['rowStatusesFor', [['obj-1'], 'de'], [], [[]]],
+			'row statuses of no objects' => ['rowStatusesFor', [[], 'en'], [], []],
 			'missing language without properties' => ['findObjectsMissingLanguage', [new LanguageCoverageCheck('en', [], ['a'])], [], []],
 			'missing language without candidates' => ['findObjectsMissingLanguage', [new LanguageCoverageCheck('en', ['title'], [])], [], []],
 			'missing language' => [

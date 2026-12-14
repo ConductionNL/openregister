@@ -37,7 +37,7 @@ use OCA\OpenRegister\Db\Schema;
 use OCA\OpenRegister\Db\SchemaMapperInterface;
 use OCA\OpenRegister\Db\Schema\VocabularyEntries;
 use OCA\OpenRegister\Kernel\Contracts\Core\ObjectAuditEntry;
-use OCA\OpenRegister\Service\PersonLinkEvents;
+use OCA\OpenRegister\Kernel\Contracts\Integrations\PersonLinkEventsInterface;
 use Throwable;
 
 /**
@@ -67,13 +67,13 @@ class PartyRoleService implements PartyRoleServiceInterface {
 	 * @param PartyRoleRecords $records The link rows, the link writer and the audit trail.
 	 * @param TrustedPartyReaderInterface $parties The party records.
 	 * @param SchemaMapperInterface $schemas The schemas, for the accepted kinds and roles.
-	 * @param PersonLinkEvents $events Announces what happened to a link.
+	 * @param PersonLinkEventsInterface $events Announces what happened to a link.
 	 */
 	public function __construct(
 		private readonly PartyRoleRecords $records,
 		private readonly TrustedPartyReaderInterface $parties,
 		private readonly SchemaMapperInterface $schemas,
-		private readonly PersonLinkEvents $events,
+		private readonly PersonLinkEventsInterface $events,
 	) {
 	}//end __construct()
 

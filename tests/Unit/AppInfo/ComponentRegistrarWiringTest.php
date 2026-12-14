@@ -112,6 +112,9 @@ use ReflectionClass;
  * @uses \OCA\OpenRegister\Service\CalendarEvent\CalendarLinkListenerRegistrar
  * @uses \OCA\OpenRegister\Service\ProcessesServiceRegistrar
  * @uses \OCA\OpenRegister\AppInfo\RegisteredRelease
+ * @uses \OCA\OpenRegister\Service\FilesServiceBindings
+ * @uses \OCA\OpenRegister\Service\Object\DeferredFileAccessRegistrar
+ * @uses \OCA\OpenRegister\Db\ServiceAliases
  */
 class ComponentRegistrarWiringTest extends TestCase
 {

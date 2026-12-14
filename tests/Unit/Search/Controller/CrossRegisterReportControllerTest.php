@@ -183,6 +183,23 @@ class CrossRegisterReportControllerTest extends TestCase {
 		$this->assertSame(Http::STATUS_OK, $this->controller()->aggregate()->getStatus());
 	}//end testASeriesWithoutARangeCoversTheLastTwelveBuckets()
 
+	public function testASeriesWithOnlyAFromKeepsTheGivenRange(): void {
+		$this->stubParams(['interval' => 'day', 'from' => ' 2026-03-01 ']);
+		$this->report->expects($this->once())->method('series')->willReturnCallback(
+			function (array $registerRefs, string $gap, array $range): array {
+				$this->assertSame([], $registerRefs);
+				$this->assertSame('day', $gap);
+				$this->assertSame(['from' => '2026-03-01', 'to' => ''], $range);
+				return ['labels' => [], 'series' => []];
+			}
+		);
+
+		$this->assertSame(
+			['labels' => [], 'series' => [], 'metric' => 'count', 'interval' => 'day'],
+			$this->controller()->aggregate()->getData()
+		);
+	}//end testASeriesWithOnlyAFromKeepsTheGivenRange()
+
 	public function testASeriesOfAnotherMetricOrAnUnknownIntervalIsRefused(): void {
 		$this->report->expects($this->never())->method('series');
 
@@ -195,6 +212,7 @@ class CrossRegisterReportControllerTest extends TestCase {
 
 		$this->assertSame(Http::STATUS_BAD_REQUEST, $sum->getStatus());
 		$this->assertSame(Http::STATUS_BAD_REQUEST, $fortnight->getStatus());
-		$this->assertStringContainsString('interval', $fortnight->getData()['error']);
+		$this->assertSame(['error' => 'a cross-register time series counts objects; use metric=count'], $sum->getData());
+		$this->assertSame(['error' => '`interval` must be one of: hour, day, week, month, quarter, year'], $fortnight->getData());
 	}//end testASeriesOfAnotherMetricOrAnUnknownIntervalIsRefused()
 }//end class

@@ -114,22 +114,8 @@ class LinkUpdateRun {
 		$declared = $this->declaredFields(journey: $journey);
 		$this->assertDeclared(declared: $declared, answers: $answers);
 
-		$changes = [];
-		foreach ($this->fieldProperties(journey: $journey) as $field => $property) {
-			if (array_key_exists($field, $answers) === true) {
-				$changes[$property] = $answers[$field];
-			}
-		}
-
-		$saved = $this->objects->saveObject(
-			object: array_merge($object->getObject(), $changes),
-			options: new ObjectSaveOptions(
-				target: new ObjectFindTarget(register: $object->getRegister(), schema: $object->getSchema()),
-				uuid: (string)$object->getUuid()
-			),
-			_rbac: false,
-			_multitenancy: false
-		);
+		$changes = $this->changesFor(journey: $journey, answers: $answers);
+		$saved   = $this->saveChanges(object: $object, changes: $changes);
 
 		return [
 			'journey' => $journey->id,
@@ -139,6 +125,45 @@ class LinkUpdateRun {
 			'saved' => $saved,
 		];
 	}//end submit()
+
+	/**
+	 * The property changes the answers make, through the field-to-property map.
+	 *
+	 * @param JourneyDefinition    $journey The journey.
+	 * @param array<string, mixed> $answers The answers, keyed by field name.
+	 *
+	 * @return array<string, mixed> The new values, keyed by property.
+	 */
+	private function changesFor(JourneyDefinition $journey, array $answers): array {
+		$changes = [];
+		foreach ($this->fieldProperties(journey: $journey) as $field => $property) {
+			if (array_key_exists($field, $answers) === true) {
+				$changes[$property] = $answers[$field];
+			}
+		}
+
+		return $changes;
+	}//end changesFor()
+
+	/**
+	 * Save the changes onto the object through the ordinary object save, as the system.
+	 *
+	 * @param ObjectEntity         $object  The link's subject object.
+	 * @param array<string, mixed> $changes The new values, keyed by property.
+	 *
+	 * @return ObjectEntity The saved object.
+	 */
+	private function saveChanges(ObjectEntity $object, array $changes): ObjectEntity {
+		return $this->objects->saveObject(
+			object: array_merge($object->getObject(), $changes),
+			options: new ObjectSaveOptions(
+				target: new ObjectFindTarget(register: $object->getRegister(), schema: $object->getSchema()),
+				uuid: (string)$object->getUuid()
+			),
+			_rbac: false,
+			_multitenancy: false
+		);
+	}//end saveChanges()
 
 	/**
 	 * The journey an admitted `edit` link may run on its object; the one 404 otherwise.
@@ -194,20 +219,35 @@ class LinkUpdateRun {
 			$properties[$field] = $field;
 		}
 
-		foreach ($journey->stepIds() as $stepId) {
-			foreach ($journey->writesOf(stepId: $stepId) as $write) {
-				foreach (array_filter((array)(($write['mapping'] ?? [])['fields'] ?? []), 'is_array') as $mapped) {
-					$name     = (string)($mapped['field'] ?? '');
-					$property = (string)($mapped['property'] ?? '');
-					if ($name !== '' && $property !== '' && isset($properties[$name]) === true) {
-						$properties[$name] = $property;
-					}
-				}
+		foreach ($this->fieldMappings(journey: $journey) as $mapped) {
+			$name     = (string)($mapped['field'] ?? '');
+			$property = (string)($mapped['property'] ?? '');
+			if ($name !== '' && $property !== '' && isset($properties[$name]) === true) {
+				$properties[$name] = $property;
 			}
 		}
 
 		return $properties;
 	}//end fieldProperties()
+
+	/**
+	 * Every field mapping of every write of every step, in step and write order.
+	 *
+	 * @param JourneyDefinition $journey The journey.
+	 *
+	 * @return list<array<mixed>> The mappings, each normally with a `field` and a `property`.
+	 */
+	private function fieldMappings(JourneyDefinition $journey): array {
+		$mappings = [];
+		foreach ($journey->stepIds() as $stepId) {
+			foreach ($journey->writesOf(stepId: $stepId) as $write) {
+				$fields   = array_filter((array)(($write['mapping'] ?? [])['fields'] ?? []), 'is_array');
+				$mappings = array_merge($mappings, array_values($fields));
+			}
+		}
+
+		return $mappings;
+	}//end fieldMappings()
 
 	/**
 	 * The object's values for the declared fields, read through the field-to-property map.
@@ -239,6 +279,25 @@ class LinkUpdateRun {
 	 * @throws FormSubmitRefusedException 422 with one finding per undeclared field.
 	 */
 	private function assertDeclared(array $declared, array $answers): void {
+		$findings = $this->undeclaredFindings(declared: $declared, answers: $answers);
+		if ($findings !== []) {
+			throw new FormSubmitRefusedException(
+				message: $this->l10n->t('Some answers are not part of this journey.'),
+				status: 422,
+				findings: $findings
+			);
+		}
+	}//end assertDeclared()
+
+	/**
+	 * One finding per answer for a field the journey does not declare.
+	 *
+	 * @param list<string>         $declared The declared fields.
+	 * @param array<string, mixed> $answers  The answers.
+	 *
+	 * @return list<array{field: string, code: string, message: string}> The findings.
+	 */
+	private function undeclaredFindings(array $declared, array $answers): array {
 		$findings = [];
 		foreach (array_keys($answers) as $field) {
 			if (in_array((string)$field, $declared, true) === false) {
@@ -250,12 +309,6 @@ class LinkUpdateRun {
 			}
 		}
 
-		if ($findings !== []) {
-			throw new FormSubmitRefusedException(
-				message: $this->l10n->t('Some answers are not part of this journey.'),
-				status: 422,
-				findings: $findings
-			);
-		}
-	}//end assertDeclared()
+		return $findings;
+	}//end undeclaredFindings()
 }//end class

@@ -28,6 +28,7 @@ use OCA\OpenRegister\Controller\Support\ControllerSession;
 use OCA\OpenRegister\Controller\Support\SourcesControllerServices;
 use OCA\OpenRegister\Controller\Support\SourcesDomain;
 use OCA\OpenRegister\Controller\Support\SourcesMappers;
+use OCA\OpenRegister\Kernel\Contracts\Core\QueryPreviewInterface;
 use OCA\OpenRegister\Controller\Support\SourcesPlatform;
 use OCA\OpenRegister\Db\Flow;
 use OCA\OpenRegister\Db\FlowMapperInterface;
@@ -118,6 +119,7 @@ class SourcesControllerHarvestFlowTest extends TestCase {
 					pipeline: $this->pipeline,
 					connectionFactory: $this->createMock(DbalConnectionFactoryInterface::class),
 					introspectionService: $this->createMock(DatabaseIntrospectionServiceInterface::class),
+					queryPreview: $this->createMock(QueryPreviewInterface::class),
 					sourceService: $this->service,
 					flows: new StoredFlowWriter(
 						mapper: $this->createMock(FlowMapperInterface::class),

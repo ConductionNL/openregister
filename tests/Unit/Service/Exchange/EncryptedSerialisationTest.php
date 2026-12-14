@@ -39,6 +39,7 @@ use OCA\OpenRegister\Service\FieldEncryptionHandler;
 use OCA\OpenRegister\Service\Import\InstanceAppConfigReader;
 use OCA\OpenRegister\Service\Import\InstanceSecretFilter;
 use OCA\OpenRegister\Service\Import\InstanceSetJobs;
+use OCA\OpenRegister\Service\Import\InstanceSetJobsServices;
 use OCA\OpenRegister\Service\Import\InstanceSetLoader;
 use OCA\OpenRegister\Service\Import\InstanceSetSerialiser;
 use OCA\OpenRegister\Tests\Unit\Service\Import\InMemoryRunRecords;
@@ -195,10 +196,12 @@ class EncryptedSerialisationTest extends TestCase {
 	private function jobs(InstanceSetLoader $loader): InstanceSetJobs {
 		return new InstanceSetJobs(
 			new InMemoryRunRecords(),
-			$this->createMock(IJobList::class),
-			$this->serialiser(),
-			$loader,
-			$this->encryption(organisation: 'org-1')
+			new InstanceSetJobsServices(
+				$this->createMock(IJobList::class),
+				$this->serialiser(),
+				$loader,
+				$this->encryption(organisation: 'org-1')
+			)
 		);
 	}
 

@@ -77,21 +77,17 @@ class InstanceSetEncryption {
 	 * @spec openspec/changes/archive/2026-12-05-exchange-encrypted-instance-export/design.md
 	 */
 	public function forJob(mixed $block, string $jobName, string $uid, ?EncryptedSetHeader $fileHeader=null): ?array {
-		if ($block === null || $block === '' || $block === []) {
+		if (in_array($block, [null, '', []], true) === true) {
 			return null;
 		}
 
 		$mode         = self::modeOf(block: $block);
-		$organisation = $this->organisation->activeOrganisationUuid();
-		if (empty($organisation) === true) {
-			throw new InvalidArgumentException(self::NO_ORGANISATION);
-		}
-
+		$organisation = $this->activeOrganisation();
 		if ($mode === 'key') {
 			return $this->keyEntry(block: $block, organisation: $organisation, fileHeader: $fileHeader);
 		}
 
-		$request = new JobKeyRequest(jobName: $jobName, uid: $uid, organisation: (string)$organisation);
+		$request = new JobKeyRequest(jobName: $jobName, uid: $uid, organisation: $organisation);
 
 		return $this->passphraseEntry(block: $block, entry: $request, fileHeader: $fileHeader);
 	}//end forJob()
@@ -112,23 +108,12 @@ class InstanceSetEncryption {
 	public function withKey(array $entry, ?EncryptedSetHeader $fileHeader, callable $work): mixed {
 		$organisation = (string)($entry['organisation'] ?? '');
 		if (($entry['mode'] ?? null) === 'key') {
-			$key    = $this->keys->use(keyId: (string)($entry['keyId'] ?? ''), organisation: $organisation);
-			$header = $fileHeader;
-			if ($header === null) {
-				$header = EncryptedSetHeader::forKey(key: $key);
-			}
+			$key = $this->keys->use(keyId: (string)($entry['keyId'] ?? ''), organisation: $organisation);
 
-			if ($header->usesKey() === false || $header->fields['keyFingerprint'] !== EncryptedSetHeader::fingerprint(key: $key)) {
-				throw new EncryptedSetException();
-			}
-
-			return $work($key, $header);
+			return $work($key, self::keyHeader(key: $key, fileHeader: $fileHeader));
 		}
 
-		$header = $fileHeader;
-		if ($header === null) {
-			$header = self::headerFromText(text: (string)($entry['header'] ?? ''));
-		}
+		$header = ($fileHeader ?? self::headerFromText(text: (string)($entry['header'] ?? '')));
 
 		return $this->jobKeys->withKey(
 			credentialId: (string)($entry['credential'] ?? ''),
@@ -136,6 +121,41 @@ class InstanceSetEncryption {
 			work: static fn (string $key): mixed => $work($key, $header)
 		);
 	}//end withKey()
+
+	/**
+	 * The caller's active organisation.
+	 *
+	 * @return string The organisation's uuid.
+	 *
+	 * @throws InvalidArgumentException When no organisation is active.
+	 */
+	private function activeOrganisation(): string {
+		$organisation = $this->organisation->activeOrganisationUuid();
+		if (empty($organisation) === true) {
+			throw new InvalidArgumentException(self::NO_ORGANISATION);
+		}
+
+		return (string)$organisation;
+	}//end activeOrganisation()
+
+	/**
+	 * The header an export key works with: the file's, or a new one for the key, and only when it names that key.
+	 *
+	 * @param string                  $key        The export key.
+	 * @param EncryptedSetHeader|null $fileHeader The header read from a file being loaded, or null when writing.
+	 *
+	 * @return EncryptedSetHeader The header.
+	 *
+	 * @throws EncryptedSetException When the header is not for this key.
+	 */
+	private static function keyHeader(string $key, ?EncryptedSetHeader $fileHeader): EncryptedSetHeader {
+		$header = ($fileHeader ?? EncryptedSetHeader::forKey(key: $key));
+		if ($header->usesKey() === false || $header->fields['keyFingerprint'] !== EncryptedSetHeader::fingerprint(key: $key)) {
+			throw new EncryptedSetException();
+		}
+
+		return $header;
+	}//end keyHeader()
 
 	/**
 	 * Write a set encrypted to a file, with the key the job's entry names.
@@ -149,18 +169,10 @@ class InstanceSetEncryption {
 	 * @spec openspec/changes/archive/2026-12-05-exchange-encrypted-instance-export/design.md
 	 */
 	public function writeSet(string $json, array $entry, string $path): void {
-		$plain = fopen('php://temp', 'w+b');
-		fwrite($plain, $json);
-		rewind($plain);
-		$file = fopen($path, 'wb');
+		$plain = self::plainStream(json: $json);
+		$file  = fopen($path, 'wb');
 		try {
-			$this->withKey(
-				entry: $entry,
-				fileHeader: null,
-				work: static function (string $key, EncryptedSetHeader $header) use ($plain, $file): void {
-					(new EncryptedSetWriter())->write(plain: $plain, encrypted: $file, key: $key, header: $header);
-				}
-			);
+			$this->withKey(entry: $entry, fileHeader: null, work: self::writeWork(plain: $plain, file: $file));
 		} catch (\Throwable $error) {
 			fclose($file);
 			unlink($path);
@@ -171,6 +183,35 @@ class InstanceSetEncryption {
 
 		fclose($file);
 	}//end writeSet()
+
+	/**
+	 * A rewound temporary stream holding the plain JSON.
+	 *
+	 * @param string $json The plain set.
+	 *
+	 * @return resource The stream.
+	 */
+	private static function plainStream(string $json) {
+		$plain = fopen('php://temp', 'w+b');
+		fwrite($plain, $json);
+		rewind($plain);
+
+		return $plain;
+	}//end plainStream()
+
+	/**
+	 * The work that encrypts the plain stream into the file under a key and header.
+	 *
+	 * @param resource $plain The plain stream.
+	 * @param resource $file  The encrypted file, open for writing.
+	 *
+	 * @return callable(string, EncryptedSetHeader): void
+	 */
+	private static function writeWork($plain, $file): callable {
+		return static function (string $key, EncryptedSetHeader $header) use ($plain, $file): void {
+			(new EncryptedSetWriter())->write(plain: $plain, encrypted: $file, key: $key, header: $header);
+		};
+	}//end writeWork()
 
 	/**
 	 * Read an encrypted set file as JSON text: verified to its final chunk first (D-4), then decrypted.
@@ -189,28 +230,55 @@ class InstanceSetEncryption {
 			entry: $entry,
 			fileHeader: $this->headerOf(path: $path),
 			work: static function (string $key) use ($path): string {
-				$reader = new EncryptedSetReader();
-				$file   = fopen($path, 'rb');
-				try {
-					$reader->verify(encrypted: $file, key: $key, header: $reader->header(encrypted: $file));
-				} finally {
-					fclose($file);
-				}
+				self::verifyFile(path: $path, key: $key);
 
-				$file  = fopen($path, 'rb');
-				$plain = fopen('php://temp', 'w+b');
-				try {
-					$reader->decrypt(encrypted: $file, plain: $plain, key: $key, header: $reader->header(encrypted: $file));
-					rewind($plain);
-
-					return (string)stream_get_contents($plain);
-				} finally {
-					fclose($file);
-					fclose($plain);
-				}
+				return self::decryptFile(path: $path, key: $key);
 			}
 		);
 	}//end readSet()
+
+	/**
+	 * Verify every chunk of an encrypted file before any of it is decrypted.
+	 *
+	 * @param string $path The encrypted file.
+	 * @param string $key  The set key.
+	 *
+	 * @return void
+	 *
+	 * @throws EncryptedSetException When the file does not verify under the key.
+	 */
+	private static function verifyFile(string $path, string $key): void {
+		$reader = new EncryptedSetReader();
+		$file   = fopen($path, 'rb');
+		try {
+			$reader->verify(encrypted: $file, key: $key, header: $reader->header(encrypted: $file));
+		} finally {
+			fclose($file);
+		}
+	}//end verifyFile()
+
+	/**
+	 * Decrypt an encrypted file into its plain JSON.
+	 *
+	 * @param string $path The encrypted file.
+	 * @param string $key  The set key.
+	 *
+	 * @return string The plain set.
+	 */
+	private static function decryptFile(string $path, string $key): string {
+		$reader = new EncryptedSetReader();
+		$file   = fopen($path, 'rb');
+		$plain  = fopen('php://temp', 'w+b');
+		try {
+			$reader->decrypt(encrypted: $file, plain: $plain, key: $key, header: $reader->header(encrypted: $file));
+			rewind($plain);
+
+			return (string)stream_get_contents($plain);
+		} finally {
+			fclose($file);
+			fclose($plain);
+		}
+	}//end decryptFile()
 
 	/**
 	 * Whether a file starts with the encrypted set's magic.
@@ -302,7 +370,7 @@ class InstanceSetEncryption {
 			throw new InvalidArgumentException('An encryption block with mode key names a keyId.');
 		}
 
-		if ($fileHeader !== null && $fileHeader->usesKey() === false) {
+		if ($fileHeader?->usesKey() === false) {
 			throw new InvalidArgumentException('This set was encrypted with a passphrase.');
 		}
 
@@ -319,20 +387,8 @@ class InstanceSetEncryption {
 	 * @return array<string, string> The entry.
 	 */
 	private function passphraseEntry(array $block, JobKeyRequest $entry, ?EncryptedSetHeader $fileHeader): array {
-		$passphrase = ($block['passphrase'] ?? null);
-		if (is_string($passphrase) === false) {
-			throw new InvalidArgumentException('An encryption block with mode passphrase names a passphrase.');
-		}
-
-		if ($fileHeader !== null && $fileHeader->usesKey() === true) {
-			throw new InvalidArgumentException('This set was encrypted with an export key.');
-		}
-
-		$header = $fileHeader;
-		if ($header === null) {
-			$header = $this->keys->passphraseHeader();
-		}
-
+		$passphrase = self::passphraseOf(block: $block, fileHeader: $fileHeader);
+		$header     = ($fileHeader ?? $this->keys->passphraseHeader());
 		$key        = $this->keys->passphraseKey(passphrase: $passphrase, header: $header);
 		$credential = $this->jobKeys->store(jobName: $entry->jobName, key: $key, organisation: $entry->organisation, owner: $entry->uid);
 		sodium_memzero($key);
@@ -344,6 +400,29 @@ class InstanceSetEncryption {
 			'header'       => base64_encode($header->bytes),
 		];
 	}//end passphraseEntry()
+
+	/**
+	 * The passphrase of a passphrase block, refused for a set encrypted with an export key.
+	 *
+	 * @param array<string, mixed>    $block      The encryption block.
+	 * @param EncryptedSetHeader|null $fileHeader The header of the set being read, null when writing.
+	 *
+	 * @return string The passphrase.
+	 *
+	 * @throws InvalidArgumentException When the block names no passphrase or the set uses a key.
+	 */
+	private static function passphraseOf(array $block, ?EncryptedSetHeader $fileHeader): string {
+		$passphrase = ($block['passphrase'] ?? null);
+		if (is_string($passphrase) === false) {
+			throw new InvalidArgumentException('An encryption block with mode passphrase names a passphrase.');
+		}
+
+		if ($fileHeader?->usesKey() === true) {
+			throw new InvalidArgumentException('This set was encrypted with an export key.');
+		}
+
+		return $passphrase;
+	}//end passphraseOf()
 
 	/**
 	 * A header back from the text a job carries.

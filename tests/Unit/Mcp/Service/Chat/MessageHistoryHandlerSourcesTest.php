@@ -22,6 +22,7 @@ use OCA\OpenRegister\Mcp\Service\Chat\ChatReply;
  * @covers \OCA\OpenRegister\Mcp\Service\Chat\MessageHistoryHandler
  * @uses \OCA\OpenRegister\Mcp\Service\Chat\ChatReply
  * @uses \OCA\OpenRegister\Notifications\Db\Message
+ * @uses \OCA\OpenRegister\Kernel\Contracts\ListQuery
  */
 class MessageHistoryHandlerSourcesTest extends TestCase
 {

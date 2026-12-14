@@ -41,6 +41,7 @@ use Psr\Log\NullLogger;
  * @uses   \OCA\OpenRegister\Db\ExportRun
  * @uses   \OCA\OpenRegister\Service\Export\ExportRunFile
  * @uses   \OCA\OpenRegister\Service\Export\ExportRunOrigin
+ * @uses   \OCA\OpenRegister\Service\Export\ExportRunViewer
  */
 class ExportRunRecorderDownloadGapsTest extends TestCase {
 

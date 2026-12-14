@@ -29,7 +29,6 @@ use OCA\OpenRegister\Db\ObjectEntity;
 use OCA\OpenRegister\Db\Register;
 use OCA\OpenRegister\Db\RegisterMapper;
 use OCA\OpenRegister\Db\Schema;
-use OCA\OpenRegister\Db\SchemaCatalog;
 use OCA\OpenRegister\Db\SchemaMapper;
 use OCA\OpenRegister\Kernel\Contracts\ListQuery;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectSaveOptions;
@@ -147,7 +146,7 @@ final class RecomputeFixture {
 		);
 
 		return [
-			new RematerialiseStorage(new SchemaCatalog($registers, $schemas, $magic), $objects),
+			new RematerialiseStorage($registers, $schemas, $magic, $objects),
 			new RematerialiseEvaluation(
 				$evaluator,
 				$test->getMockBuilder(ReferenceResolver::class)->disableOriginalConstructor()->getMock(),

@@ -569,7 +569,7 @@ export default {
 		 * @spec openspec/specs/flow-and-run-detail-pages/spec.md#requirement-a-run-has-its-own-page
 		 */
 		steps() {
-			return stepRows(this.run, this.ordered, this.names)
+			return stepRows(this.run, { ordered: this.ordered, names: this.names })
 		},
 
 		/**
@@ -652,7 +652,7 @@ export default {
 			if (!this.run) {
 				return null
 			}
-			const step = failedStep(this.run, this.ordered, this.names)
+			const step = failedStep(this.run, { ordered: this.ordered, names: this.names })
 			if (step) {
 				return { title: stoppedAtTitle(step), error: step.error }
 			}

@@ -58,8 +58,8 @@ final class RbacNestedPathSql {
 	 * @spec openspec/specs/row-field-level-security/spec.md
 	 */
 	public function condition(string $columnPrefix, string $key, mixed $value): string {
-		$path = NestedMatchPath::parse(key: $key);
-		if ($path === null || NestedMatchPath::supports(value: $value) === false) {
+		$path = self::supportedPath(key: $key, value: $value);
+		if ($path === null) {
 			return RbacMatchSql::IMPOSSIBLE;
 		}
 
@@ -169,13 +169,8 @@ final class RbacNestedPathSql {
 	 * @return string The predicate.
 	 */
 	private function contains(NestedMatchPath $path, string $column, mixed $operand): string {
-		$resolved = $this->matcher->resolveDynamicValue(value: $operand);
-		$candidates = [$resolved];
-		if (is_array($resolved) === true) {
-			$candidates = array_values(array_filter($resolved, static fn ($val): bool => $val !== null));
-		}
-
-		if ($resolved === null || $candidates === [] || array_filter($candidates, 'is_string') !== $candidates) {
+		$candidates = $this->containsCandidates(operand: $operand);
+		if ($candidates === null) {
 			return RbacMatchSql::IMPOSSIBLE;
 		}
 
@@ -188,6 +183,59 @@ final class RbacNestedPathSql {
 		$parts = array_map(fn (string $val): string => "JSON_CONTAINS({$json}, JSON_QUOTE(".$this->dialect->quote(value: $val).'))', $candidates);
 		return "COALESCE(JSON_TYPE({$json}) = 'ARRAY' AND ".RbacMatchSql::joined(terms: $parts, glue: ' OR ').', FALSE)';
 	}//end contains()
+
+	/**
+	 * The strings a `$contains` operand resolves to.
+	 *
+	 * @param mixed $operand The operand as written.
+	 *
+	 * @return list<string>|null The candidates, or null when it resolves to nothing usable.
+	 */
+	private function containsCandidates(mixed $operand): ?array {
+		$resolved = $this->matcher->resolveDynamicValue(value: $operand);
+		if ($resolved === null) {
+			return null;
+		}
+
+		$candidates = self::withoutNulls(resolved: $resolved);
+		if ($candidates === [] || array_filter($candidates, 'is_string') !== $candidates) {
+			return null;
+		}
+
+		return $candidates;
+	}//end containsCandidates()
+
+	/**
+	 * A resolved value as a list without nulls: a list stays a list, a scalar becomes one.
+	 *
+	 * @param mixed $resolved The resolved value, not null.
+	 *
+	 * @return list<mixed> The values.
+	 */
+	private static function withoutNulls(mixed $resolved): array {
+		if (is_array($resolved) === false) {
+			return [$resolved];
+		}
+
+		return array_values(array_filter($resolved, static fn ($val): bool => $val !== null));
+	}//end withoutNulls()
+
+	/**
+	 * The parsed path of a nested condition this can express.
+	 *
+	 * @param string $key   The nested `match` key.
+	 * @param mixed  $value The condition as written in the rule.
+	 *
+	 * @return NestedMatchPath|null The path, or null when the key or the value is not supported.
+	 */
+	private static function supportedPath(string $key, mixed $value): ?NestedMatchPath {
+		$path = NestedMatchPath::parse(key: $key);
+		if ($path === null || NestedMatchPath::supports(value: $value) === false) {
+			return null;
+		}
+
+		return $path;
+	}//end supportedPath()
 
 	/**
 	 * `$exists`: the path holds a value other than JSON null, or (false) it does not.

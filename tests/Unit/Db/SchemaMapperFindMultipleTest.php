@@ -46,6 +46,7 @@ use RuntimeException;
  * @uses   \OCA\OpenRegister\Db\SchemaMapper\SchemaMapperServices
  * @uses   \OCA\OpenRegister\Db\SchemaMapper\SchemaRowCache
  * @uses   \OCA\OpenRegister\Db\Tenancy\TenancyServices
+ * @uses   \OCA\OpenRegister\Db\Schema\ConfigurationCheck
  */
 final class SchemaMapperFindMultipleTest extends TestCase {
 

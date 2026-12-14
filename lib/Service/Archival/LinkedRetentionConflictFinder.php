@@ -172,20 +172,9 @@ class LinkedRetentionConflictFinder {
 	 * @spec openspec/changes/retention-linked-destruction-conflict/specs/archival-destruction-workflow/spec.md#requirement-a-destruction-list-names-the-linked-records-its-entries-clash-with
 	 */
 	private function withFullRecords(array $byEntry, array $onList): array {
-		$uuids = [];
-		foreach ($byEntry as $links) {
-			foreach (array_keys($links) as $uuid) {
-				$uuids[(string) $uuid] = true;
-			}
-		}
-
 		// A link on the list itself is dropped afterwards; it needs no read.
-		$uuids = array_diff_key($uuids, array_fill_keys($onList, true));
-
-		$full = [];
-		foreach ($this->loaded(uuids: array_keys($uuids)) as $record) {
-			$full[(string) $record->getUuid()] = $record;
-		}
+		$uuids = array_diff_key($this->linkUuids(byEntry: $byEntry), array_fill_keys($onList, true));
+		$full  = $this->byUuid(records: $this->loaded(uuids: array_keys($uuids)));
 
 		$result = [];
 		foreach ($byEntry as $target => $links) {
@@ -196,6 +185,40 @@ class LinkedRetentionConflictFinder {
 
 		return $result;
 	}//end withFullRecords()
+
+	/**
+	 * The uuids of every link, as keys.
+	 *
+	 * @param array<string, array<string, ObjectEntity>> $byEntry The links, by entry uuid and then by link uuid.
+	 *
+	 * @return array<string, bool>
+	 */
+	private function linkUuids(array $byEntry): array {
+		$uuids = [];
+		foreach ($byEntry as $links) {
+			foreach (array_keys($links) as $uuid) {
+				$uuids[(string) $uuid] = true;
+			}
+		}
+
+		return $uuids;
+	}//end linkUuids()
+
+	/**
+	 * Records keyed by their uuid.
+	 *
+	 * @param array<int, ObjectEntity> $records The records.
+	 *
+	 * @return array<string, ObjectEntity>
+	 */
+	private function byUuid(array $records): array {
+		$full = [];
+		foreach ($records as $record) {
+			$full[(string) $record->getUuid()] = $record;
+		}
+
+		return $full;
+	}//end byUuid()
 
 	/**
 	 * The records with the given uuids, in one batch.
@@ -287,17 +310,40 @@ class LinkedRetentionConflictFinder {
 			return self::DERIVES_DATE;
 		}
 
-		$linkedDate = ($retention['archiefactiedatum'] ?? null);
+		return $this->dateKind(linkedDate: ($retention['archiefactiedatum'] ?? null), entryDate: $entryDate);
+	}//end kindOf()
+
+	/**
+	 * Which conflict the archive dates make: the link's date is unknown, or later than the entry's.
+	 *
+	 * @param mixed $linkedDate The linked record's archive date.
+	 * @param mixed $entryDate  The entry's archive date.
+	 *
+	 * @return string|null The kind, or null when the dates are no conflict.
+	 */
+	private function dateKind(mixed $linkedDate, mixed $entryDate): ?string {
 		if (is_string($linkedDate) === false || $linkedDate === '') {
 			return self::DATE_UNKNOWN;
 		}
 
-		if (is_string($entryDate) === true && $entryDate !== '' && strtotime($linkedDate) > strtotime($entryDate)) {
+		if ($this->outlives(linkedDate: $linkedDate, entryDate: $entryDate) === true) {
 			return self::KEPT_LONGER;
 		}
 
 		return null;
-	}//end kindOf()
+	}//end dateKind()
+
+	/**
+	 * Whether the linked record's archive date lies after the entry's known one.
+	 *
+	 * @param string $linkedDate The linked record's archive date.
+	 * @param mixed  $entryDate  The entry's archive date.
+	 *
+	 * @return bool
+	 */
+	private function outlives(string $linkedDate, mixed $entryDate): bool {
+		return is_string($entryDate) === true && $entryDate !== '' && strtotime($linkedDate) > strtotime($entryDate);
+	}//end outlives()
 
 	/**
 	 * Whether a linked record's schema derives its date through a relation that points at the entry.
@@ -370,18 +416,34 @@ class LinkedRetentionConflictFinder {
 		$data  = $linked->getObject();
 		foreach ([$source->fieldName, ...$source->additionalFieldNames] as $field) {
 			foreach ((array) ($data[$field] ?? []) as $value) {
-				if (is_array($value) === true) {
-					$value = ($value['uuid'] ?? $value['id'] ?? null);
-				}
-
-				if (is_string($value) === true && $value !== '') {
-					$uuids[$value] = true;
+				$uuid = $this->referencedUuid(value: $value);
+				if ($uuid !== null) {
+					$uuids[$uuid] = true;
 				}
 			}
 		}
 
 		return array_keys($uuids);
 	}//end pointedAt()
+
+	/**
+	 * The uuid one field value references: the value itself, or the `uuid` or `id` of an object.
+	 *
+	 * @param mixed $value The field value.
+	 *
+	 * @return string|null The uuid, or null when the value names none.
+	 */
+	private function referencedUuid(mixed $value): ?string {
+		if (is_array($value) === true) {
+			$value = ($value['uuid'] ?? $value['id'] ?? null);
+		}
+
+		if (is_string($value) === true && $value !== '') {
+			return $value;
+		}
+
+		return null;
+	}//end referencedUuid()
 
 	/**
 	 * The uuids an object's relations column holds.

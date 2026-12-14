@@ -91,6 +91,18 @@ class AttachTargetFilter {
 		// the caller may not write to does not thereby grant it: the pin says
 		// which of the caller's targets this app cares about, and a pin that
 		// could add one would be a manifest handing out write access.
+		return $this->pinned(declared: $declared, offerable: $offerable);
+	}//end offerableSchemas()
+
+	/**
+	 * The offerable targets an app's declaration pins, in declaration order.
+	 *
+	 * @param array<int|string, mixed>             $declared  The schemas the app declares.
+	 * @param array<string, array<string, string>> $offerable The offerable targets, keyed by schema.
+	 *
+	 * @return list<array<string, string>> The pinned targets.
+	 */
+	private function pinned(array $declared, array $offerable): array {
 		$pinned = [];
 		foreach ($declared as $wanted) {
 			$wanted = trim((string)$wanted);
@@ -100,7 +112,7 @@ class AttachTargetFilter {
 		}
 
 		return $pinned;
-	}//end offerableSchemas()
+	}//end pinned()
 
 	/**
 	 * The candidates that may actually be offered, keyed by schema.
@@ -119,28 +131,49 @@ class AttachTargetFilter {
 		$offerable = [];
 
 		foreach ($candidates as $candidate) {
-			if (is_array($candidate) === false) {
-				continue;
+			$target = $this->offerableTarget(candidate: $candidate);
+			if ($target !== null) {
+				$offerable[$target['schema']] = $target;
 			}
-
-			if (($candidate['writable'] ?? false) !== true || ($candidate['hasFilesLeaf'] ?? false) !== true) {
-				continue;
-			}
-
-			$schema = trim((string)($candidate['schema'] ?? ''));
-			if ($schema === '') {
-				continue;
-			}
-
-			$offerable[$schema] = [
-				'schema' => $schema,
-				'register' => (string)($candidate['register'] ?? ''),
-				'label' => trim((string)($candidate['label'] ?? $schema)),
-			];
 		}
 
 		return $offerable;
 	}//end offerableBySchema()
+
+	/**
+	 * One candidate as an offerable target, when the caller may add files to it.
+	 *
+	 * @param mixed $candidate The candidate: schema, register, label, writable, hasFilesLeaf.
+	 *
+	 * @return array{schema: string, register: string, label: string}|null The target, or null when it is not offerable.
+	 */
+	private function offerableTarget(mixed $candidate): ?array {
+		if (is_array($candidate) === false || $this->holdsWritableFiles(candidate: $candidate) === false) {
+			return null;
+		}
+
+		$schema = trim((string)($candidate['schema'] ?? ''));
+		if ($schema === '') {
+			return null;
+		}
+
+		return [
+			'schema' => $schema,
+			'register' => (string)($candidate['register'] ?? ''),
+			'label' => trim((string)($candidate['label'] ?? $schema)),
+		];
+	}//end offerableTarget()
+
+	/**
+	 * Whether the caller may write to a candidate and its schema holds files.
+	 *
+	 * @param array<string, mixed> $candidate The candidate.
+	 *
+	 * @return bool True when both hold.
+	 */
+	private function holdsWritableFiles(array $candidate): bool {
+		return ($candidate['writable'] ?? false) === true && ($candidate['hasFilesLeaf'] ?? false) === true;
+	}//end holdsWritableFiles()
 
 	/**
 	 * Whether this caller may attach this file at all.

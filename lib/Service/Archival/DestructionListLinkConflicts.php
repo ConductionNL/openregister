@@ -91,13 +91,24 @@ class DestructionListLinkConflicts {
 			);
 		}
 
+		return self::allPartial(entries: $entries);
+	}//end forEntries()
+
+	/**
+	 * Every entry with no conflicts and marked partial, for when the check could not run.
+	 *
+	 * @param array<int, ObjectEntity> $entries The records on the list.
+	 *
+	 * @return array<string, array{conflicts: array<int, array<string, mixed>>, truncated: bool}>
+	 */
+	private static function allPartial(array $entries): array {
 		$partial = [];
 		foreach ($entries as $entry) {
 			$partial[(string) $entry->getUuid()] = ['conflicts' => [], 'truncated' => true];
 		}
 
 		return $partial;
-	}//end forEntries()
+	}//end allPartial()
 
 	/**
 	 * The schemas, in every register that holds them, whose records can point at an entry.
@@ -117,23 +128,51 @@ class DestructionListLinkConflicts {
 
 		$referencing = [];
 		foreach ($all as $schema) {
-			$fields = $this->fieldsPointingAt(schema: $schema, targets: $targets);
-			if ($fields === []) {
-				continue;
-			}
-
-			foreach ($this->registers->getAllRegisterIdsWithSchema((int) $schema->getId()) as $registerId) {
-				$referencing[] = new ReferencingSchema(
-					registerId: (int) $registerId,
-					schema: $schema,
-					fieldName: $fields[0],
-					additionalFieldNames: array_slice($fields, 1)
-				);
-			}
+			array_push($referencing, ...$this->referencingIn(schema: $schema, targets: $targets));
 		}
 
 		return $referencing;
 	}//end referencingSchemas()
+
+	/**
+	 * One schema as a referencing schema in every register that holds it; none when no property points at a target.
+	 *
+	 * @param Schema             $schema  The candidate referencing schema.
+	 * @param array<int, Schema> $targets The entries' schemas.
+	 *
+	 * @return array<int, ReferencingSchema>
+	 */
+	private function referencingIn(Schema $schema, array $targets): array {
+		$fields = $this->fieldsPointingAt(schema: $schema, targets: $targets);
+		if ($fields === []) {
+			return [];
+		}
+
+		$referencing = [];
+		foreach ($this->registers->getAllRegisterIdsWithSchema((int) $schema->getId()) as $registerId) {
+			$referencing[] = self::asReferencing(schema: $schema, fields: $fields, registerId: (int) $registerId);
+		}
+
+		return $referencing;
+	}//end referencingIn()
+
+	/**
+	 * The referencing schema in one register: its first pointing field, then the others.
+	 *
+	 * @param Schema             $schema     The referencing schema.
+	 * @param array<int, string> $fields     Its properties that point at an entry's schema, not empty.
+	 * @param int                $registerId A register that holds it.
+	 *
+	 * @return ReferencingSchema
+	 */
+	private static function asReferencing(Schema $schema, array $fields, int $registerId): ReferencingSchema {
+		return new ReferencingSchema(
+			registerId: $registerId,
+			schema: $schema,
+			fieldName: $fields[0],
+			additionalFieldNames: array_slice($fields, 1)
+		);
+	}//end asReferencing()
 
 	/**
 	 * The schemas of the entries, from the catalogue already loaded.
@@ -163,25 +202,52 @@ class DestructionListLinkConflicts {
 	private function fieldsPointingAt(Schema $schema, array $targets): array {
 		$fields = [];
 		foreach ($schema->getProperties() as $name => $property) {
-			if (is_array($property) === false) {
-				continue;
-			}
-
-			$ref = ($property['$ref'] ?? $property['items']['$ref'] ?? null);
-			if (is_string($ref) === false || trim($ref) === '') {
-				continue;
-			}
-
-			foreach ($targets as $target) {
-				if (self::refNames(ref: $ref, schema: $target) === true) {
-					$fields[] = (string) $name;
-					break;
-				}
+			$ref = self::refOf(property: $property);
+			if ($ref !== null && self::namesAny(ref: $ref, targets: $targets) === true) {
+				$fields[] = (string) $name;
 			}
 		}
 
 		return $fields;
 	}//end fieldsPointingAt()
+
+	/**
+	 * The `$ref` of a property or of its items, or null when it has none.
+	 *
+	 * @param mixed $property The property definition.
+	 *
+	 * @return string|null The reference.
+	 */
+	private static function refOf(mixed $property): ?string {
+		if (is_array($property) === false) {
+			return null;
+		}
+
+		$ref = ($property['$ref'] ?? $property['items']['$ref'] ?? null);
+		if (is_string($ref) === false || trim($ref) === '') {
+			return null;
+		}
+
+		return $ref;
+	}//end refOf()
+
+	/**
+	 * Whether a `$ref` names any of the schemas.
+	 *
+	 * @param string             $ref     The reference.
+	 * @param array<int, Schema> $targets The schemas.
+	 *
+	 * @return bool
+	 */
+	private static function namesAny(string $ref, array $targets): bool {
+		foreach ($targets as $target) {
+			if (self::refNames(ref: $ref, schema: $target) === true) {
+				return true;
+			}
+		}
+
+		return false;
+	}//end namesAny()
 
 	/**
 	 * Whether a `$ref` names this schema: by id, uuid or slug, as its last path segment.
@@ -192,8 +258,7 @@ class DestructionListLinkConflicts {
 	 * @return bool
 	 */
 	private static function refNames(string $ref, Schema $schema): bool {
-		$segments = explode('/', rtrim(explode('?', trim($ref), 2)[0], '/'));
-		$last     = (string) end($segments);
+		$last = self::lastSegment(ref: $ref);
 		if ($last === '') {
 			return false;
 		}
@@ -202,12 +267,32 @@ class DestructionListLinkConflicts {
 			return true;
 		}
 
-		$uuid = (string) $schema->getUuid();
-		if ($uuid !== '' && strcasecmp($last, $uuid) === 0) {
-			return true;
-		}
-
-		$slug = (string) $schema->getSlug();
-		return $slug !== '' && strcasecmp($last, $slug) === 0;
+		return self::sameIgnoringCase(segment: $last, value: (string) $schema->getUuid())
+			|| self::sameIgnoringCase(segment: $last, value: (string) $schema->getSlug());
 	}//end refNames()
+
+	/**
+	 * The last path segment of a reference, without its query string or a trailing slash.
+	 *
+	 * @param string $ref The reference.
+	 *
+	 * @return string The segment; empty when there is none.
+	 */
+	private static function lastSegment(string $ref): string {
+		$segments = explode('/', rtrim(explode('?', trim($ref), 2)[0], '/'));
+
+		return (string) end($segments);
+	}//end lastSegment()
+
+	/**
+	 * Whether a segment equals a non-empty identifier, ignoring case.
+	 *
+	 * @param string $segment The reference's last segment.
+	 * @param string $value   The uuid or slug; empty never matches.
+	 *
+	 * @return bool
+	 */
+	private static function sameIgnoringCase(string $segment, string $value): bool {
+		return $value !== '' && strcasecmp($segment, $value) === 0;
+	}//end sameIgnoringCase()
 }//end class

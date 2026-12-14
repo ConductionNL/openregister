@@ -8,6 +8,7 @@ use OCP\IGroupManager;
 use OCA\OpenRegister\Service\File\FileSession;
 use OCA\OpenRegister\Service\File\FileVersionsPlatform;
 use OCA\OpenRegister\Service\File\FileVersioningHandler;
+use OCA\OpenRegister\Tests\Support\FunctionShadow;
 use OCP\App\IAppManager;
 use OCP\Files\File;
 use OCP\Files\IRootFolder;
@@ -42,6 +43,36 @@ class FileVersioningHandlerTest extends TestCase {
 	/**
 	 * Test listing versions when files_versions is disabled.
 	 */
+	protected function tearDown(): void {
+		FunctionShadow::reset();
+		parent::tearDown();
+	}
+
+	public function testWithoutTheVersionsAppsManagerOnlyTheCurrentEntryIsListed(): void {
+		// files_versions enabled, but its IVersionManager is not loadable: the
+		// container is never asked, and the listing is the current file alone.
+		FunctionShadow::override('interface_exists', static fn (array $args, callable $real): bool => false);
+		FunctionShadow::override(
+			'class_exists',
+			static fn (array $args, callable $real): bool => $args[0] !== 'OCA\\Files_Versions\\Versions\\IVersionManager' && $real(...$args) === true
+		);
+		$this->appManager->method('isEnabledForUser')->willReturn(true);
+		$container = $this->createMock(ContainerInterface::class);
+		$container->expects($this->never())->method('get');
+		$handler = new FileVersioningHandler(
+			new FileVersionsPlatform($this->rootFolder, $this->appManager, $container),
+			new FileSession($this->userSession, $this->createMock(IGroupManager::class), $this->logger)
+		);
+
+		$file = $this->createMock(File::class);
+		$file->method('getMTime')->willReturn(1765000000);
+		$result = $handler->listVersions($file);
+
+		$this->assertArrayNotHasKey('warning', $result);
+		$this->assertCount(1, $result['versions']);
+		$this->assertTrue($result['versions'][0]['isCurrent']);
+	}
+
 	public function testListVersionsDisabled(): void {
 		$this->appManager->method('isEnabledForUser')->willReturn(false);
 

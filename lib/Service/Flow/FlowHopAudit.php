@@ -47,6 +47,9 @@ use OCA\OpenRegister\Db\FlowMapperInterface;
 use OCA\OpenRegister\Db\FlowRun;
 use OCA\OpenRegister\Db\FlowRunStep;
 use OCA\OpenRegister\Kernel\Contracts\Core\AuditEntry;
+use OCA\OpenRegister\Kernel\Contracts\Core\AuditFlowHop;
+use OCA\OpenRegister\Kernel\Contracts\Core\AuditActor;
+use OCA\OpenRegister\Kernel\Contracts\Core\AuditChange;
 use OCA\OpenRegister\Kernel\Contracts\Core\AuditEntryWriterInterface;
 use OCP\AppFramework\Db\DoesNotExistException;
 use OCP\IAppConfig;
@@ -176,14 +179,16 @@ class FlowHopAudit {
 	private function entryFor(FlowRun $run, FlowRunStep $step): AuditEntry {
 		return new AuditEntry(
 			uuid: Uuid::v4()->toRfc4122(),
-			action: AuditFlowAttributionInterface::ACTION_HOP,
-			user: ($run->getRunAs() ?? $run->getTriggeredBy() ?? 'system'),
-			userName: ($run->getRunAs() ?? $run->getTriggeredBy() ?? 'System'),
-			changed: $this->summary(run: $run, step: $step),
-			created: new DateTimeImmutable(),
-			flowRun: $run->getUuid(),
-			flowNode: $step->getNodeId(),
-			flowStep: $step->getSequence(),
+			change: new AuditChange(
+				action: AuditFlowAttributionInterface::ACTION_HOP,
+				changed: $this->summary(run: $run, step: $step),
+				created: new DateTimeImmutable(),
+			),
+			actor: new AuditActor(
+				user: ($run->getRunAs() ?? $run->getTriggeredBy() ?? 'system'),
+				userName: ($run->getRunAs() ?? $run->getTriggeredBy() ?? 'System'),
+			),
+			flowHop: new AuditFlowHop(run: $run->getUuid(), node: $step->getNodeId(), step: $step->getSequence()),
 		);
 	}//end entryFor()
 

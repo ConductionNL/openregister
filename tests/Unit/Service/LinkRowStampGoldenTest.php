@@ -200,7 +200,7 @@ class LinkRowStampGoldenTest extends TestCase {
 	 */
 	#[DataProvider('schemas')]
 	public function testLinkPollGolden(int $schemaId): void {
-		$row = ['id' => 5, 'title' => 'When?', 'type' => 'datePoll', 'expire' => 1767225600, 'owner' => 'bob', 'deleted' => 0];
+		$row = ['id' => 5, 'title' => 'When?', 'type' => 'datePoll', 'expire' => 1767225600, 'owner' => 'alice', 'deleted' => 0];
 		$service = new PollLinkService(
 			$this->mapper(PollLinkMapper::class, 'findByObjectAndPoll'),
 			$this->db($row),
@@ -321,6 +321,10 @@ class LinkRowStampGoldenTest extends TestCase {
 
 			public function getTitle(): string {
 				return 'Summer 2026';
+			}
+
+			public function getUserId(): string {
+				return 'alice';
 			}
 
 			public function getLastAddedPhoto(): int {

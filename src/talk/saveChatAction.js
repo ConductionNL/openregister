@@ -52,48 +52,166 @@ export function messageText(message) {
 export async function fetchConversationMessages(token) {
 	const url = generateOcsUrl('apps/spreed/api/v1/chat/{token}', { token })
 	const messages = []
-	let lastKnownMessageId = null
+	let cursor = null
 	let read = 0
-	while (read < MAX_MESSAGES) {
-		const params = { lookIntoFuture: 0, limit: PAGE_SIZE, setReadMarker: 0 }
-		if (lastKnownMessageId !== null) {
-			params.lastKnownMessageId = lastKnownMessageId
-		}
-		let page
-		try {
-			const { data } = await axios.get(url, { params })
-			page = data?.ocs?.data ?? []
-		} catch (e) {
-			// Talk answers 304 when there is nothing older: the read is complete.
-			if (e?.response?.status === 304) {
-				break
-			}
-			throw e
-		}
-		if (!Array.isArray(page) || page.length === 0) {
-			break
-		}
+	do {
+		const page = await fetchPage(url, cursor)
 		read += page.length
-		for (const message of page) {
-			if (typeof message?.systemMessage === 'string' && message.systemMessage !== '') {
-				continue
-			}
-			messages.push({
-				timestamp: Number(message?.timestamp ?? 0),
-				actorDisplayName: String(message?.actorDisplayName ?? ''),
-				message: messageText(message),
-			})
-		}
-		const ids = page.map((message) => Number(message?.id)).filter(Number.isFinite)
-		const oldest = Math.min(...ids)
-		if (page.length < PAGE_SIZE || !Number.isFinite(oldest) || oldest === lastKnownMessageId) {
-			break
-		}
-		lastKnownMessageId = oldest
-	}
+		messages.push(...transcriptEntries(page))
+		cursor = read < MAX_MESSAGES ? olderCursor(page, cursor) : null
+	} while (cursor !== null)
 	return messages
 		.slice(0, MAX_MESSAGES)
 		.sort((a, b) => a.timestamp - b.timestamp)
+}
+
+/**
+ * One page of messages older than `lastKnownMessageId` (the newest without
+ * one), without moving the reader's read marker.
+ *
+ * @param {string} url The chat endpoint
+ * @param {number|null} lastKnownMessageId The oldest message read so far
+ * @return {Promise<Array<object>>} The page; empty when Talk has nothing older
+ */
+async function fetchPage(url, lastKnownMessageId) {
+	const params = { lookIntoFuture: 0, limit: PAGE_SIZE, setReadMarker: 0 }
+	if (lastKnownMessageId !== null) {
+		params.lastKnownMessageId = lastKnownMessageId
+	}
+	try {
+		const { data } = await axios.get(url, { params })
+		return pageOf(data)
+	} catch (e) {
+		// Talk answers 304 when there is nothing older: the read is complete.
+		if (e?.response?.status === 304) {
+			return []
+		}
+		throw e
+	}
+}
+
+/**
+ * The messages in Talk's answer; anything but a list is none.
+ *
+ * @param {object} data Talk's answer
+ * @return {Array<object>}
+ */
+function pageOf(data) {
+	const page = data?.ocs?.data
+	return Array.isArray(page) ? page : []
+}
+
+/**
+ * The transcript entries of a page: what people wrote, system messages left out.
+ *
+ * @param {Array<object>} page Talk chat messages
+ * @return {Array<{timestamp: number, actorDisplayName: string, message: string}>}
+ */
+function transcriptEntries(page) {
+	return page
+		.filter((message) => !isSystemMessage(message))
+		.map((message) => ({
+			timestamp: Number(message?.timestamp ?? 0),
+			actorDisplayName: String(message?.actorDisplayName ?? ''),
+			message: messageText(message),
+		}))
+}
+
+/**
+ * Whether a Talk message is a system message (a join, a rename, a call).
+ *
+ * @param {object} message A Talk chat message
+ * @return {boolean}
+ */
+function isSystemMessage(message) {
+	return typeof message?.systemMessage === 'string' && message.systemMessage !== ''
+}
+
+/**
+ * The id to read older messages from, or null when this page was the last:
+ * a short page, a page without ids, or one that did not get any older.
+ *
+ * @param {Array<object>} page Talk chat messages
+ * @param {number|null} previous The id this page was read from
+ * @return {number|null}
+ */
+function olderCursor(page, previous) {
+	const oldest = Math.min(...page.map((message) => Number(message?.id)).filter(Number.isFinite))
+	if (page.length < PAGE_SIZE || !Number.isFinite(oldest) || oldest === previous) {
+		return null
+	}
+	return oldest
+}
+
+/**
+ * The picker, its dialog and the toasts, loaded on first use so Talk's page
+ * stays light for everyone who never runs the action. The dialog shell draws
+ * nextcloud-vue's own labels (Close, Cancel), so they are registered here too.
+ *
+ * @return {Promise<{spawnDialog: (dialog: object, props: object) => Promise<object|undefined>, AttachToObjectDialog: object, showError: (text: string) => void, showSuccess: (text: string) => void}>}
+ */
+async function loadPicker() {
+	const [{ spawnDialog }, { default: AttachToObjectDialog }, { showError, showSuccess }, { registerLibraryTranslations }] = await Promise.all([
+		import(/* webpackChunkName: "talk-actions-app" */ '@nextcloud/vue/functions/dialog'),
+		import(/* webpackChunkName: "talk-actions-app" */ '../dialogs/files/AttachToObjectDialog.vue'),
+		import(/* webpackChunkName: "talk-actions-app" */ '@nextcloud/dialogs'),
+		import(/* webpackChunkName: "talk-actions-app" */ '../services/libraryTranslations.js'),
+	])
+	registerLibraryTranslations()
+	return { spawnDialog, AttachToObjectDialog, showError, showSuccess }
+}
+
+/**
+ * The conversation's messages, or null after telling the caller why there are
+ * none to save.
+ *
+ * @param {string} token The conversation token
+ * @param {(text: string) => void} showError The error toast
+ * @return {Promise<Array<object>|null>}
+ */
+async function messagesToSave(token, showError) {
+	let messages
+	try {
+		messages = await fetchConversationMessages(token)
+	} catch {
+		showError(t('openregister', 'The conversation could not be read.'))
+		return null
+	}
+	if (messages.length === 0) {
+		showError(t('openregister', 'The conversation has no messages to save.'))
+		return null
+	}
+	return messages
+}
+
+/**
+ * Report what the picker did.
+ *
+ * @param {object|undefined} saved What the picker resolved with
+ * @param {{showError: (text: string) => void, showSuccess: (text: string) => void}} toasts The toasts
+ * @return {boolean|null} true when saved, false on a failure, null when closed without a pick
+ */
+function reportSaved(saved, { showError, showSuccess }) {
+	if (!saved) {
+		// Closed without picking: not a failure, nothing to report.
+		return null
+	}
+	if (!Array.isArray(saved.attached) || saved.attached.length === 0) {
+		showError(t('openregister', 'The file could not be added to the object.'))
+		return false
+	}
+	showSuccess(t('openregister', 'Added to {title}', { title: saved.object.title }))
+	return true
+}
+
+/**
+ * The conversation's name as Talk shows it.
+ *
+ * @param {{displayName?: string, name?: string}} metadata The conversation
+ * @return {string}
+ */
+function conversationName(metadata) {
+	return String(metadata.displayName || metadata.name || '')
 }
 
 /**
@@ -110,39 +228,14 @@ export async function saveChat({ metadata } = {}) {
 	if (typeof token !== 'string' || token === '') {
 		return null
 	}
-	// The picker, its dialog and the toasts load on first use, so Talk's
-	// page stays light for everyone who never runs the action.
-	const [{ spawnDialog }, { default: AttachToObjectDialog }, { showError, showSuccess }, { registerLibraryTranslations }] = await Promise.all([
-		import(/* webpackChunkName: "talk-actions-app" */ '@nextcloud/vue/functions/dialog'),
-		import(/* webpackChunkName: "talk-actions-app" */ '../dialogs/files/AttachToObjectDialog.vue'),
-		import(/* webpackChunkName: "talk-actions-app" */ '@nextcloud/dialogs'),
-		import(/* webpackChunkName: "talk-actions-app" */ '../services/libraryTranslations.js'),
-	])
-	// The dialog shell draws nextcloud-vue's own labels (Close, Cancel).
-	registerLibraryTranslations()
-	let messages
-	try {
-		messages = await fetchConversationMessages(token)
-	} catch {
-		showError(t('openregister', 'The conversation could not be read.'))
+	const picker = await loadPicker()
+	const messages = await messagesToSave(token, picker.showError)
+	if (messages === null) {
 		return false
 	}
-	if (messages.length === 0) {
-		showError(t('openregister', 'The conversation has no messages to save.'))
-		return false
-	}
-	const conversation = String(metadata?.displayName || metadata?.name || '')
-	const saved = await spawnDialog(AttachToObjectDialog, { chat: { conversation, messages } })
-	if (!saved) {
-		// Closed without picking: not a failure, nothing to report.
-		return null
-	}
-	if (!Array.isArray(saved.attached) || saved.attached.length === 0) {
-		showError(t('openregister', 'The file could not be added to the object.'))
-		return false
-	}
-	showSuccess(t('openregister', 'Added to {title}', { title: saved.object.title }))
-	return true
+	const conversation = conversationName(metadata)
+	const saved = await picker.spawnDialog(picker.AttachToObjectDialog, { chat: { conversation, messages } })
+	return reportSaved(saved, picker)
 }
 
 /**

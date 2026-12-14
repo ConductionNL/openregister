@@ -60,6 +60,13 @@ class ApiCallersControllerTest extends TestCase {
 	private ?string $stored = null;
 
 	/**
+	 * Whether the record read and the declaration write throw.
+	 *
+	 * @var bool
+	 */
+	private bool $storageFails = false;
+
+	/**
 	 * Build the controller.
 	 *
 	 * @param bool $isAdmin Whether the caller is an administrator.
@@ -70,12 +77,24 @@ class ApiCallersControllerTest extends TestCase {
 	 */
 	private function build(bool $isAdmin = true, array $params = [], array $rows = [], bool $adminCheckFails = false): array {
 		$mapper = $this->createMock(ApiCallRecordMapper::class);
-		$mapper->method('findInPeriod')->willReturn($rows);
+		$mapper->method('findInPeriod')->willReturnCallback(
+			function () use ($rows): array {
+				if ($this->storageFails === true) {
+					throw new \RuntimeException('database down');
+				}
+
+				return $rows;
+			}
+		);
 
 		$appConfig = $this->createMock(IAppConfig::class);
 		$appConfig->method('getValueString')->willReturn('');
 		$appConfig->method('setValueString')->willReturnCallback(
 			function (string $app, string $key, string $value): bool {
+				if ($this->storageFails === true) {
+					throw new \RuntimeException('config table down');
+				}
+
 				$this->stored = $value;
 
 				return true;
@@ -288,4 +307,31 @@ class ApiCallersControllerTest extends TestCase {
 		$this->assertSame(403, $controller->index()->getStatus());
 		$this->assertNull($this->stored);
 	}//end testAnAdministratorCheckThatFailsRefusesRatherThanAdmits()
+
+	public function testAnUnreadableRecordIsAServerErrorNamingTheRecord(): void {
+		$this->storageFails = true;
+		[$controller] = $this->build();
+
+		$response = $controller->index();
+
+		$this->assertSame(Http::STATUS_INTERNAL_SERVER_ERROR, $response->getStatus());
+		$this->assertSame(['error' => 'The caller record could not be read.'], $response->getData());
+	}//end testAnUnreadableRecordIsAServerErrorNamingTheRecord()
+
+	public function testADeclarationThatCannotBeStoredIsAServerError(): void {
+		$this->storageFails = true;
+		[$controller] = $this->build(params: ['versions' => [['id' => '1', 'status' => 'supported']]]);
+
+		$response = $controller->writeDeclaration();
+
+		$this->assertSame(Http::STATUS_INTERNAL_SERVER_ERROR, $response->getStatus());
+		$this->assertSame(['error' => 'The declaration could not be stored.'], $response->getData());
+		$this->assertNull($this->stored);
+	}//end testADeclarationThatCannotBeStoredIsAServerError()
+
+	public function testAMissingVersionsListNamesWhatToSend(): void {
+		[$controller] = $this->build();
+
+		$this->assertSame(['error' => 'Send a "versions" list of version declarations.'], $controller->writeDeclaration()->getData());
+	}//end testAMissingVersionsListNamesWhatToSend()
 }//end class

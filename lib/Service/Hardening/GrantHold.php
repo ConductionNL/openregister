@@ -109,49 +109,107 @@ class GrantHold implements GrantHoldInterface {
 			throw new InvalidArgumentException('A grant is held on a stored register or schema.');
 		}
 
-		$threshold = $this->threshold();
-		if ($threshold <= 0.0 || array_key_exists('authorization', $document) === false) {
+		$over = $this->overThreshold(target: $target, document: $document);
+		if ($over === null) {
 			return null;
 		}
 
-		$asked = $document['authorization'];
-		if (is_array($asked) === false) {
-			$asked = [];
-		}
+		$held = $this->identify(target: $target) + ['authorization' => self::askedOf(document: $document)] + $over + [
+			'requestedBy' => $requestedBy,
+			'requestedAt' => gmdate('Y-m-d\TH:i:s\Z'),
+		];
+		$this->record(target: $target, held: $held);
 
-		$actions = (new AddedGrants())->between(old: $target->getAuthorization(), new: $asked);
+		return $held;
+	}//end hold()
+
+	/**
+	 * The grants an edit adds and the share they reach, when that share is above the threshold.
+	 *
+	 * @param Register|Schema      $target   The register or schema being edited.
+	 * @param array<string, mixed> $document The incoming document.
+	 *
+	 * @return array{actions: mixed, share: float, threshold: float}|null Null when the edit may go on.
+	 */
+	private function overThreshold(Register|Schema $target, array $document): ?array {
+		$actions = $this->addedActions(target: $target, document: $document);
 		if ($actions === []) {
 			return null;
 		}
 
-		$kind  = $this->kindOf(target: $target);
-		$share = $this->shareOf(target: $target);
+		$threshold = $this->threshold();
+		$share     = $this->shareOf(target: $target);
 		if ($share <= $threshold) {
 			return null;
 		}
 
-		$held = [
-			'id'            => bin2hex(random_bytes(8)),
-			'kind'          => $kind,
-			'targetId'      => (int) $target->getId(),
-			'name'          => (string) ($target->getTitle() ?? $target->getSlug() ?? $target->getId()),
-			'authorization' => $asked,
-			'actions'       => $actions,
-			'share'         => round($share, 2),
-			'threshold'     => $threshold,
-			'requestedBy'   => $requestedBy,
-			'requestedAt'   => gmdate('Y-m-d\TH:i:s\Z'),
-		];
+		return ['actions' => $actions, 'share' => round($share, 2), 'threshold' => $threshold];
+	}//end overThreshold()
 
+	/**
+	 * The grants an edit adds; none while no threshold is set or the edit leaves the authorization alone.
+	 *
+	 * @param Register|Schema      $target   The register or schema being edited.
+	 * @param array<string, mixed> $document The incoming document.
+	 *
+	 * @return array<mixed> The added grants.
+	 */
+	private function addedActions(Register|Schema $target, array $document): array {
+		if ($this->threshold() <= 0.0 || array_key_exists('authorization', $document) === false) {
+			return [];
+		}
+
+		return (new AddedGrants())->between(old: $target->getAuthorization(), new: self::askedOf(document: $document));
+	}//end addedActions()
+
+	/**
+	 * The authorization a document asks for; anything but an array asks for none.
+	 *
+	 * @param array<string, mixed> $document The incoming document.
+	 *
+	 * @return array<mixed> The authorization asked for.
+	 */
+	private static function askedOf(array $document): array {
+		$asked = ($document['authorization'] ?? []);
+		if (is_array($asked) === false) {
+			return [];
+		}
+
+		return $asked;
+	}//end askedOf()
+
+	/**
+	 * The id, kind, target id and name a new held grant starts with.
+	 *
+	 * @param Register|Schema $target The register or schema being edited.
+	 *
+	 * @return array<string, mixed> The first fields of the held grant.
+	 */
+	private function identify(Register|Schema $target): array {
+		return [
+			'id'       => bin2hex(random_bytes(8)),
+			'kind'     => $this->kindOf(target: $target),
+			'targetId' => (int) $target->getId(),
+			'name'     => (string) ($target->getTitle() ?? $target->getSlug() ?? $target->getId()),
+		];
+	}//end identify()
+
+	/**
+	 * Add a held grant to the waiting list and record the attempt.
+	 *
+	 * @param Register|Schema      $target The register or schema being edited.
+	 * @param array<string, mixed> $held   The held grant.
+	 *
+	 * @return void
+	 */
+	private function record(Register|Schema $target, array $held): void {
 		$all = $this->all();
 		$all[$held['id']] = $held;
 		$this->store(held: $all);
 		$this->audit->accepted(
 			change: new HardeningFact(fact: 'grant.held', before: ($target->getAuthorization() ?? []), after: $held)
 		);
-
-		return $held;
-	}//end hold()
+	}//end record()
 
 	/**
 	 * Every grant waiting for a second administrator, by id.

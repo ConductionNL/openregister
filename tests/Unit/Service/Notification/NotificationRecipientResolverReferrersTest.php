@@ -51,6 +51,8 @@ use RuntimeException;
 #[UsesClass(ObjectReadRights::class)]
 #[UsesClass(PermissionAsk::class)]
 #[UsesClass(ReferringObjects::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Notifications\Service\Notification\RuleReachRecorder::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Service\Object\PermissionCheckOptions::class)]
 class NotificationRecipientResolverReferrersTest extends TestCase {
 
 	/**
