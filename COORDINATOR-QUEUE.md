@@ -18846,3 +18846,4 @@ MERGE PLEASE openregister#15897 (cc-6 2026-12-14T10:19:08Z: test double Hierarch
 - 2026-12-14T10:25:12Z cov-pw-openregister (pool cc-8) openregister#15896 MERGED; drop its MERGE PLEASE [skip ci]
 - 2026-12-14T10:25:48Z integriq-d1 (dany, routine trig_01Fkf3QmAPtghKuzPoGm9smw) HALTED (10:25Z run; halt notice still in APP-LANE-START.md; no WORKER=; nothing unpushed, no lease held by this routine; lane runs in the worker pool; this routine still firing hourly, pause it) [skip ci]
 - 2026-12-14T10:26Z or-mod-builder B2 HALTED: halt in effect, no WORKER=, no unpushed work, no leases held [skip ci]
+- 2026-12-14T10:30Z or-unit-U13 HALTED: no WORKER= in routine prompt; no unpushed work, no leases held [skip ci]
