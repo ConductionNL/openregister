@@ -868,3 +868,9 @@
 2026-12-14T02:52:52Z cx-6 start
 2026-12-14T02:53:58Z cx-5 start
 2026-12-14T02:55:24Z cx-8 end cov-pw-openregister-3 14 scenarios, #15821 #15826 #15828 merged
+2026-12-14T03:02:32Z cx-2 end cov-pw-learniq-2 learniq#3378 #3379 #3380 merged, 13 navigation scenarios
+2026-12-14T03:03:51Z cx-2 end coordinator 1 DECISION, health unchanged; run ends
+2026-12-14T03:03:30Z cx-1 end cov-newman-3 buildiq#2412-2428 merged (16 PRs), copilot manifest bug queued
+2026-12-14T03:05:18Z cx-1 end merge-b VERIFIED 5 PRs, none conflicting
+2026-12-14T03:05:16Z cx-2 end merge-a VERIFIED integriq#4828; run ends (merge-b, cov-pw-learniq-2, coordinator, merge-a)
+2026-12-14T03:05:58Z cx-1 end-of-run: 50-band lanes left need a fresh stack (~10 min left in this run), not started
