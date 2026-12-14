@@ -17533,3 +17533,6 @@ MERGE PLEASE launchpad#4339 (cov-pw-launchpad: announcement cards e2e, 4 scenari
 - 2026-12-14T00:49:02Z or-unit-U02 size-other: PR 15795 files NotificationQueueFlushJob php size>15 15.882% -> 15.868% [skip ci]
 - 2026-12-14T00:49:16Z integrator-cloud (cloud openregister integrator clyde, routine trig_01EnLQcA4cxcamK8dYRbnQ9S) HALTED (INTEGRATOR-LANE.md halt notice; no WORKER=; nothing unpushed, no lease held, no tree built or merged; 4th consecutive hourly halt, routine still firing) [skip ci]
 - 2026-12-14T00:50:43Z b-buildiq (cloud builder buildiq acct5, routine trig_01AQ8fWvPpioanSR4v5EvaEA) HALTED (BUILDER-LANE.md halt notice; no WORKER=; nothing unpushed, no lease held, no work started) [skip ci]
+- 2026-12-14T00:50:47Z live-dossiq-1 HALTED (routine trig_01LpwvtJpnYk1S1fPAiC4CZr, no WORKER=; nothing unpushed, no lease held, no new work started) [skip ci]
+- 2026-12-14T00:51:00Z cov-pw-d4 HALTED (routine trig_01FoNWkFgqsEiSpjcgiiAyx8, no WORKER=; nothing unpushed, no lease held, no new work started) [skip ci]
+- 2026-12-14T00:51Z or-mod-lander HALTED (per LANDER.md halt of 13 Dec; no WORKER=, nothing unpushed, no lease held) [skip ci]
