@@ -1,1 +1,1 @@
-2026-12-14T19:10:51Z cc-8 hermiq#2391 SearchOptions fix (PHPUnit fatal + ContextRetrieval prod bug); left: 4 unit failures (2 goldens, ReasoningOllamaChat), psalm/phpmd/phpstan, hydra
+2026-12-14T19:50:56Z cc-7 hermiq#2392 psalm+phpstan green MERGE PLEASE; phpmd ~105 next
