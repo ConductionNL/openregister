@@ -761,3 +761,17 @@
 2026-12-14T00:14:55Z cx-8 start
 2026-12-14T00:15:14Z cx-2 end integriq-n1 scope empty
 2026-12-14T00:15:28Z cx-3 end unit-lane-u01-size-service PR 15776
+2026-12-14T00:18:44Z cx-7 end unit-lane-u03-complexity PR 15777
+2026-12-14T00:28:51Z cx-5 end cov-pw-larpinq larpinq#1319 #1320 #1321 MERGE PLEASE, 6 scenarios
+2026-12-14T00:28:51Z cx-5 run end (~37 min): build-hermiq/build-keepiq waiting refreshed; cov-unit-openregister nothing measurable; env-conduction-shell-chrome-theme/env-thematiq-notifications waiting on design-system#1511/#1510; cov-pw-larpinq larpinq#1319 #1320 #1321 MERGE PLEASE (own merge refused by auto mode); no leases held
+2026-12-14T00:19:42Z cx-3 end unit-lane-u01-size-service PR 15778
+2026-12-14T00:19:50Z cx-7 end build-portaliq waiting (Q decisions, merges)
+2026-12-14T00:21:40Z cx-3 end unit-lane-u01-size-service PR 15779
+2026-12-14T00:23:42Z cx-3 end unit-lane-u01-size-service PR 15780
+2026-12-14T00:23:42Z cx-3 run end: merge-a (hermiq#2373 VERIFIED, rest mergeable); live-n1 waiting; U08 throttled (151); U01 10 PRs openregister#15765 #15767 #15770 #15772 #15773 #15775 #15776 #15778 #15779 #15780; no leases held
+2026-12-14T00:24:59Z cx-2 end unit-lane-u02-size-other PR openregister#15781
+2026-12-14T00:24:59Z cx-2 run end: U03 PRs openregister#15763 #15766 #15769; U02 PRs #15771 #15781; merge-b portaliq#4498 dossiq#9939 VERIFIED; merge-c learniq#3369 #3371 (CodeQL fixed) buildiq#2401 VERIFIED; merge-a hermiq#2374 VERIFIED; coordinator nothing to decide; dossiq-d1 dossiq#9940 MERGE PLEASE; perf-stackiq-n1, modularity-builder-b2, integriq-n1 still waiting; no leases held
+2026-12-14T00:25:45Z cx-1 start
+2026-12-14T00:29:09Z cx-4 end cov-pw-decidiq decidiq#3021 #3022 merged, +9 scenarios
+2026-12-14T00:30:17Z cx-6 end cov-pw-portaliq site-forms 16 scenarios in portaliq#4500 #4504 #4505 #4506, MERGE PLEASE (self-merge refused by auto mode)
+2026-12-14T00:30:08Z cx-7 end cov-newman-1 merged #15782, fix PR #15785
