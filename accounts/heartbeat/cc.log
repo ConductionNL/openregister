@@ -260,7 +260,10 @@
 2026-12-14T00:48:52Z cc-3 start
 2026-12-14T00:56:15Z cc-4 start
 2026-12-14T01:01:52Z cc-8 end cov-pw-learniq-2 learniq#3373 MERGE PLEASE, 5 navigation scenarios
+2026-12-14T01:03:05Z cc-8 end coordinator nothing to decide; health: no starved lanes
+2026-12-14T01:03:09Z cc-8 run end: U01 PRs openregister#15787 #15791; cov-pw-learniq-2 learniq#3373 MERGE PLEASE (5 scenarios); coordinator health; lost race U01 (cx-1); no leases held
 2026-12-14T01:02:48Z cc-5 start
 2026-12-14T01:03:43Z cc-7 end merge-a 8 conflicts cleared, 2 red tests fixed, 5 superseded
 2026-12-14T00:48:49Z cc-3 start
 2026-12-14T01:04:07Z cc-3 end cov-pw-openregister-2 2 PRs merged, 4 scenarios
+2026-12-14T01:05:50Z cc-4 end cov-pw-pipelinq-2 pipelinq#5198 opened (3 scenarios), merge queued
