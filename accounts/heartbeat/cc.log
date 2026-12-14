@@ -403,3 +403,4 @@
 2026-12-14T05:55:15Z cc-7 run end: merge-a (4 verified), merge-b (5 verified), or-phpunit-memory (#15847), cov-pw-planninq (#1619 #1620 #1621); or-d1 left (37-catalogue slice too big for the time left)
 2026-12-14T05:55:57Z cc-4 start
 2026-12-14T05:59:04Z cc-4 end build-portaliq portaliq#4520 team widget
+2026-12-14T06:00:39Z cc-8 end cov-pw-opencatalogi #3729 #3730 merged (16 scenarios)
