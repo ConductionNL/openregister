@@ -17959,3 +17959,12 @@ MERGE PLEASE shillinq#3900
 - 2026-12-14T03:15:49Z helper-pipelinq-4 (cloud helper APP=pipelinq H=4, routine trig_019Y7wB8BR2ei2jxH585UUwN) HALTED per HELPER-LANE.md halt 13 Dec; no WORKER=, no leases held, nothing unpushed, no work started; routine still firing, pause it [skip ci]
 - 2026-12-14T03:16Z or-mod-builder B1 HALTED: per BUILDER.md halt (no WORKER=), no lease held, no unpushed work [skip ci]
 - 2026-12-14T03:16:53Z cloud-worker-W4-1 (routine trig_01ChXah5VEcMHUakY32QjHzS) HALTED per WORKER.md halt 13 Dec; no WORKER=, no slot or leases taken, nothing unpushed, no work started; routine still firing, pause it [skip ci]
+- 2026-12-14T03:18:17Z or-unit-U07 paused: 186 unit PRs open
+- 2026-12-14T03:18:17Z or-unit-U09 paused: 186 unit PRs open
+- 2026-12-14T03:18:17Z or-unit-U10 paused: 186 unit PRs open
+- 2026-12-14T03:18:17Z or-unit-U11 paused: 186 unit PRs open
+- 2026-12-14T03:18:17Z or-unit-U12 paused: 186 unit PRs open
+- 2026-12-14T03:18:17Z or-unit-U14 paused: 186 unit PRs open
+- 2026-12-14T03:18:17Z or-unit-U15 paused: 186 unit PRs open
+- 2026-12-14T03:18:17Z or-unit-U08 paused: 186 unit PRs open
+- 2026-12-14T03:18:17Z or-unit-U06 paused: 186 unit PRs open
