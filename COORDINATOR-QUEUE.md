@@ -19067,3 +19067,4 @@ MERGE PLEASE keepiq#2235 (passwork sourceTemplate fix, unblocks integriq passwor
 - 2026-12-14T13:47Z or-mod-builder B4 HALTED: per wave5/BUILDER.md halt notice (no WORKER=); no work, no leases held [skip ci]
 - 2026-12-14T13:48:56Z cov-unit-d3 HALTED (APP-LANE-START halt 13 Dec; no WORKER=; nothing unpushed, no lease held, no work started; routine trig_0183JNrgiEGGuukA2GCiXSRJ still firing hourly, pause it) [skip ci]
 - 2026-12-14T13:50:23Z env-portal-pages-r3 (pool cc-8) MERGE PLEASE ConductionNL/portaliq#4551 (base main, feature/fix-portal-pages-r3-documents): conduction/PtDocuments 'Mis je een document?' side note beside shillinq salesInvoices (config + node test). Conflicts with #4548 on mijn-conduction.json portal.blockNotes: keep all entries in one array (#4548's PHP test now counts only clientRequests notes, a73b9e7). [skip ci]
+- 2026-12-14T13:52Z or-mod-builder B6 HALTED: per wave5/BUILDER.md halt, no work in progress, no leases held [skip ci]
