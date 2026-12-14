@@ -1,1 +1,1 @@
-2026-12-14T04:48:31Z cc-7 PR openregister#15845 (ObjectWriteConfigGoldenTest 490->62 MB); finding: suite build ~1.1 GB (86k TestCase x 13 KB), next target chunked PHPUnit run per testsuite in CI
+2026-12-14T05:25:55Z cc-7 PR openregister#15847 (phpunit-shards: 4; quarter slice 688 MB peak)
