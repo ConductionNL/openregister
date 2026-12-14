@@ -18934,3 +18934,4 @@ MERGE PLEASE thematiq#3396 (fix/conduction-new-pixel-r3, pixel r3: nav button/ro
 MERGE PLEASE keepiq#2235 (passwork sourceTemplate fix, unblocks integriq passwork-source 3.2) [skip ci]
 - 2026-12-14T11:45:52Z env-launchpad-env-trouble-widget (pool cb-8) design-system#1514 MERGED; all three env-trouble PRs landed (design-system#1514, launchpad#4354, workspace-demo#323) [skip ci]
 - 2026-12-14T11:47Z or-mod-builder B4 HALTED: per wave5/BUILDER.md halt notice; no unpushed work, no leases held [skip ci]
+- 2026-12-14T11:48:47Z cov-unit-d3 HALTED (APP-LANE-START halt 13 Dec; no WORKER=; nothing unpushed, no lease held, no work started; routine trig_0183JNrgiEGGuukA2GCiXSRJ still firing hourly, pause it) [skip ci]
