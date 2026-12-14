@@ -3940,4 +3940,34 @@ class ErrorMessageTranslationMiddlewareTest extends TestCase {
 		}
 	}//end testTheObjectStateWriteRefusalsAreTranslatedEverywhere()
 
+	/**
+	 * The 423 answer of a locked object reads in the Dutch catalogue's words with the holder in place, and the key
+	 * is translated in every backend locale but English (#1904).
+	 *
+	 * @return void
+	 */
+	public function testTheObjectLockedRefusalIsTranslatedEverywhere(): void {
+		$nl   = json_decode((string)file_get_contents(__DIR__ . '/../../../l10n/nl.json'), true)['translations'];
+		$l10n = $this->createMock(IL10N::class);
+		$l10n->method('t')->willReturnCallback(
+			static fn (string $text, array $parameters=[]): string => vsprintf(($nl[$text] ?? $text), $parameters)
+		);
+		$middleware = new ErrorMessageTranslationMiddleware(l10n: $l10n);
+		$key        = 'Object is locked by %s';
+		$out        = $middleware->afterController(null, 'x', new JSONResponse(['error' => sprintf($key, 'alice')], 423));
+		$this->assertSame(sprintf($nl[$key], 'alice'), $out->getData()['error']);
+		$this->assertNotSame(sprintf($key, 'alice'), $out->getData()['error']);
+
+		$files = glob(__DIR__ . '/../../../l10n/*.json');
+		$this->assertCount(37, $files);
+		foreach ($files as $file) {
+			$translations = json_decode((string)file_get_contents($file), true)['translations'];
+			$this->assertArrayHasKey($key, $translations, basename($file));
+			if (basename($file) !== 'en.json') {
+				$this->assertNotSame($key, $translations[$key], basename($file));
+				$this->assertSame(1, substr_count($translations[$key], '%s'), basename($file));
+			}
+		}
+	}//end testTheObjectLockedRefusalIsTranslatedEverywhere()
+
 }//end class

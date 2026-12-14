@@ -4137,6 +4137,7 @@
         "The selectielijst category \"%s\" matches no selectielijst row.": "Selectielijst-flokkurinn \"%s\" passar við enga röð í selectielijst.",
         "The selectielijst category in \"%s\" must be text.": "Selectielijst-flokkurinn í \"%s\" verður að vera texti.",
         "File is locked by %s": "Skránni er læst af %s",
+        "Object is locked by %s": "Hluturinn er læstur af %s",
         "Only a job that has stopped can be undone. This one is %s. Cancel it first, then undo what it managed to write.": "Aðeins er hægt að afturkalla stöðvað verk. Þetta er %s. Hættu fyrst við það og afturkallaðu svo það sem það náði að skrifa.",
         "The action %s is not reversible, so this job recorded nothing to go back to. Nothing was undone.": "Aðgerðin %s er ekki afturkræf, svo þetta verk skráði ekkert til að snúa aftur til. Ekkert var afturkallað.",
         "This job is already being undone by job %s. Read that one rather than starting a second reversal over the same objects.": "Verk %s er þegar að afturkalla þetta verk. Lestu það í stað þess að hefja aðra afturköllun yfir sömu hluti.",

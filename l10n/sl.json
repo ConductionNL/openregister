@@ -4143,6 +4143,7 @@
         "The selectielijst category \"%s\" matches no selectielijst row.": "Kategorija selectielijst \"%s\" se ne ujema z nobeno vrstico selectielijst.",
         "The selectielijst category in \"%s\" must be text.": "Kategorija selectielijst v \"%s\" mora biti besedilo.",
         "File is locked by %s": "Datoteko je zaklenil %s",
+        "Object is locked by %s": "Objekt je zaklenjen: %s",
         "Only a job that has stopped can be undone. This one is %s. Cancel it first, then undo what it managed to write.": "Razveljaviti je mogoče samo ustavljeno opravilo. To je %s. Najprej ga prekličite, nato razveljavite, kar je uspelo zapisati.",
         "The action %s is not reversible, so this job recorded nothing to go back to. Nothing was undone.": "Dejanje %s ni povratno, zato to opravilo ni zabeležilo ničesar, na kar bi se lahko vrnili. Nič ni bilo razveljavljeno.",
         "This job is already being undone by job %s. Read that one rather than starting a second reversal over the same objects.": "To opravilo že razveljavlja opravilo %s. Oglejte si tega, namesto da začnete drugo razveljavitev istih objektov.",

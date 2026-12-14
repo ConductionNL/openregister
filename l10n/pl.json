@@ -4143,6 +4143,7 @@
         "The selectielijst category \"%s\" matches no selectielijst row.": "Kategoria selectielijst \"%s\" nie pasuje do żadnego wiersza selectielijst.",
         "The selectielijst category in \"%s\" must be text.": "Kategoria selectielijst w \"%s\" musi być tekstem.",
         "File is locked by %s": "Plik jest zablokowany przez %s",
+        "Object is locked by %s": "Obiekt jest zablokowany przez %s",
         "Only a job that has stopped can be undone. This one is %s. Cancel it first, then undo what it managed to write.": "Cofnąć można tylko zatrzymane zadanie. To jest %s. Najpierw je anuluj, a potem cofnij to, co zdążyło zapisać.",
         "The action %s is not reversible, so this job recorded nothing to go back to. Nothing was undone.": "Akcja %s jest nieodwracalna, więc to zadanie nie zapisało niczego, do czego można wrócić. Niczego nie cofnięto.",
         "This job is already being undone by job %s. Read that one rather than starting a second reversal over the same objects.": "To zadanie jest już cofane przez zadanie %s. Sprawdź je zamiast rozpoczynać drugie cofanie tych samych obiektów.",

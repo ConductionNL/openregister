@@ -4137,6 +4137,7 @@
         "The selectielijst category \"%s\" matches no selectielijst row.": "La categoria de selectielijst \"%s\" no coincideix amb cap fila de la selectielijst.",
         "The selectielijst category in \"%s\" must be text.": "La categoria de selectielijst a \"%s\" ha de ser text.",
         "File is locked by %s": "El fitxer està bloquejat per %s",
+        "Object is locked by %s": "L'objecte està bloquejat per %s",
         "Only a job that has stopped can be undone. This one is %s. Cancel it first, then undo what it managed to write.": "Només es pot desfer una tasca aturada. Aquesta està %s. Cancel·leu-la primer i després desfeu el que ha arribat a escriure.",
         "The action %s is not reversible, so this job recorded nothing to go back to. Nothing was undone.": "L'acció %s no és reversible, per tant aquesta tasca no ha registrat res a què tornar. No s'ha desfet res.",
         "This job is already being undone by job %s. Read that one rather than starting a second reversal over the same objects.": "Aquesta tasca ja s'està desfent per la tasca %s. Consulteu aquella en lloc d'iniciar una segona reversió sobre els mateixos objectes.",

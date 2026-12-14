@@ -4137,6 +4137,7 @@
         "The selectielijst category \"%s\" matches no selectielijst row.": "Selectielijst-kategorien \"%s\" matcher ingen række i selectielijst.",
         "The selectielijst category in \"%s\" must be text.": "Selectielijst-kategorien i \"%s\" skal være tekst.",
         "File is locked by %s": "Filen er låst af %s",
+        "Object is locked by %s": "Objektet er låst af %s",
         "Only a job that has stopped can be undone. This one is %s. Cancel it first, then undo what it managed to write.": "Kun et stoppet job kan fortrydes. Dette er %s. Annullér det først, og fortryd derefter det, det nåede at skrive.",
         "The action %s is not reversible, so this job recorded nothing to go back to. Nothing was undone.": "Handlingen %s kan ikke vendes, så dette job registrerede intet at vende tilbage til. Intet blev fortrudt.",
         "This job is already being undone by job %s. Read that one rather than starting a second reversal over the same objects.": "Dette job fortrydes allerede af job %s. Læs det i stedet for at starte en ny tilbagerulning over de samme objekter.",

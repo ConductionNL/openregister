@@ -4143,6 +4143,7 @@
         "The selectielijst category \"%s\" matches no selectielijst row.": "Kategorie selectielijst \"%s\" neodpovídá žádnému řádku selectielijst.",
         "The selectielijst category in \"%s\" must be text.": "Kategorie selectielijst v \"%s\" musí být text.",
         "File is locked by %s": "Soubor je uzamčen uživatelem %s",
+        "Object is locked by %s": "Objekt je uzamčen uživatelem %s",
         "Only a job that has stopped can be undone. This one is %s. Cancel it first, then undo what it managed to write.": "Vrátit lze pouze zastavenou úlohu. Tato je %s. Nejprve ji zrušte a pak vraťte, co stihla zapsat.",
         "The action %s is not reversible, so this job recorded nothing to go back to. Nothing was undone.": "Akce %s není vratná, takže tato úloha nezaznamenala nic, k čemu se vrátit. Nic nebylo vráceno.",
         "This job is already being undone by job %s. Read that one rather than starting a second reversal over the same objects.": "Tuto úlohu již vrací úloha %s. Podívejte se na ni místo spouštění druhého vracení stejných objektů.",

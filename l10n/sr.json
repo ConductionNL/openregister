@@ -4140,6 +4140,7 @@
         "The selectielijst category \"%s\" matches no selectielijst row.": "Категорија selectielijst \"%s\" не одговара ниједном реду selectielijst.",
         "The selectielijst category in \"%s\" must be text.": "Категорија selectielijst у \"%s\" мора бити текст.",
         "File is locked by %s": "Датотеку је закључао %s",
+        "Object is locked by %s": "Објекат је закључан: %s",
         "Only a job that has stopped can be undone. This one is %s. Cancel it first, then undo what it managed to write.": "Поништити се може само заустављени посао. Овај је %s. Прво га откажите, а затим поништите оно што је стигао да запише.",
         "The action %s is not reversible, so this job recorded nothing to go back to. Nothing was undone.": "Радња %s није повратна, па овај посао није забележио ништа чему би се вратио. Ништа није поништено.",
         "This job is already being undone by job %s. Read that one rather than starting a second reversal over the same objects.": "Овај посао већ поништава посао %s. Погледајте њега уместо да покренете друго поништавање истих објеката.",
