@@ -811,3 +811,12 @@
 2026-12-14T01:14:50Z cx-7 end modularity-lander-r2 land.sh refused by auto mode, main green, waiting
 2026-12-14T01:15:50Z cx-3 end modularity-builder-b6 X94 PR 14744 main-merged, green
 2026-12-14T01:15:39Z cx-7 end unit-lane-u06-size-service paused 186 unit PRs open
+2026-12-14T01:18:29Z cx-3 end modularity-builder-b5 Y34 PR 14781 stuck, needs ports
+2026-12-14T01:19:49Z cx-7 end unit-lane-u13-interfacing fixed lander skip #15523, paused
+2026-12-14T01:19:57Z cx-3 end modularity-builder-b4 Y44 PR 14797 stuck, needs rebuild
+2026-12-14T01:21:07Z cx-7 end bench measured a67155a3 run 49177666297
+2026-12-14T01:21:58Z cx-7 end perf-dossiq-n1 bench result logged, 5xx gone, create@1 next
+2026-12-14T01:21:48Z cx-4 end cov-pw-launchpad launchpad#4340 #4341 +18 scenarios, MERGE PLEASE (self-merge refused by auto mode)
+2026-12-14T01:23:00Z cx-3 end modularity-builder-b3 Y47 14803 green, 14805 stuck
+2026-12-14T01:25:22Z cx-3 end modularity-builder-b6 Y49 PR 14811 green
+2026-12-14T01:26:02Z cx-1 start
