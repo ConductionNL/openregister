@@ -18307,6 +18307,7 @@ MERGE PLEASE learniq#3390 (cb-3, cov-pw-learniq-2, 4 dashboard scenarios, mutati
 - 2026-12-14T05:02:55Z W3-j (cloud worker, routine trig_01SWZZssMvjpcUtQNFGMWDX5) HALTED per WORKER.md halt 13 Dec; no WORKER=, no slot or leases taken, nothing unpushed, no work started; routine paused (enabled:false) [skip ci]
 - 2026-12-14T05:03:43Z W3-w (cloud worker, routine trig_01JcLAfm8FgXo2esBsDSCdPB) HALTED per WORKER.md halt 13 Dec; no WORKER=, no slot or leases taken, nothing unpushed, no work started; routine paused (enabled:false) [skip ci]
 - 2026-12-14T05:03:27Z perf-pipelinq-d1 HALTED again (routine still firing at :02; no WORKER=, no unpushed work, no lease held) [skip ci]
+- 2026-12-14T05:08:36Z cb-4 MERGE PLEASE stackiq#2724 (newman anon checks, locally green and mutation-checked) [skip ci]
 - 2026-12-14T05:03:18Z cloud-lptq lane 17 (acct2, routine trig_016z9uQnGsWfW7mtoBcUgo5b) HALTED per LPTQ-CLOUD-LANE.md halt 13 Dec; no WORKER=, no leases held, nothing unpushed, no work started; routine paused (enabled:false) [skip ci]
 - 2026-12-14T05:04:52Z b-learniq (cloud builder, routine trig_01E9EhUfTCejYHN8zx5gSMxt) HALTED per BUILDER-LANE.md halt 13 Dec; no WORKER=, nothing unpushed, no leases held, no work started [skip ci]
 - 2026-12-14T05:04:54Z helper-keepiq-1 (cloud helper APP=keepiq H=1 clyde, routine trig_014kSKotjHVBWbSytnaum861) HALTED per HELPER-LANE.md halt 13 Dec; no WORKER=, no lease held, nothing unpushed, no work started; routine now paused (enabled:false) by this run per accounts/HALT-2026-12-13.md [skip ci]
