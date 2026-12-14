@@ -1,1 +1,1 @@
-2026-12-14T16:42:06Z cb-6 Middleware slice measured with pcov (8 min; 595 tests OK); 8 risky tests fixed with @uses, merged feature/test-coverage; other slices still unmeasured (Controller, Db, Service/*)
+2026-12-14T18:32:20Z cb-3 openregister#15940 #15943 + Service PR merged to feature/test-coverage: risky tests Db 223->1, Controller 267->7, Service Object/Flow 276/140->13; 2 stale Verwerkingsactiviteit tests repaired

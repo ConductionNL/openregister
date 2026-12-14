@@ -28,3 +28,11 @@
 
 ##  cb-6 (pool)
 - Middleware slice: pcov needs `php -d pcov.enabled=1 -d pcov.directory=lib` (the ini default is off). Slice takes 8 min with coverage, 3 min without. Fixed 8 risky tests (AnonymousEnvelopeReadPathsTest 6 classes, ErrorMessageTranslationMiddlewareTest 7 classes) with @uses; merged into feature/test-coverage.
+
+## 2026-12-14T18:32:20Z cb-3 (pool)
+- Db slice (9664 tests): risky 223 -> 1; two stale tests repaired (Verwerkingsactiviteit gained specialCategories/specialCategoriesBasis/legitimateInterestAssessment: golden file + legitimate_interest loop) openregister#15940.
+- Controller slice (11680): failures 2 -> 0 (two golden files), risky 267 -> 7; HierarchyOnlyAccess completed (#15897 only reached main) openregister#15943.
+- Service/** : @uses/#[UsesClass] in 667 files; Object 276 -> 13, Flow 140 -> 13 re-measured, other Service dirs not re-run.
+- RULE: PHPUnit 10 ignores @uses/@covers annotations once any #[Covers...] attribute exists in the file; use #[UsesClass] there. A test is risky for whichever class first triggers ClassAliasMap loading, so single-file runs show 1 risky that full runs do not.
+- Sandbox only: Service/Case CmmnExportTest (CMMN11.xsd external entity) fails.
+- NEXT: re-run the remaining Service dirs (Archival, Audit, Config, Configuration, ...) plus tests/Unit/{Command,Event,Search,...} for leftover risky, then pick real 0% files from a union clover.
