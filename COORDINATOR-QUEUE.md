@@ -19216,3 +19216,4 @@ MERGE PLEASE keepiq#2235 (passwork sourceTemplate fix, unblocks integriq passwor
 - 2026-12-14T16:33:12Z perf-decidiq-d1 HALTED (halt notice; no WORKER=, no leases held, nothing unpushed)
 - 2026-12-14T16:36Z or-mod-builder B3 HALTED: per wave5/BUILDER.md halt notice (13 Dec), no WORKER= in routine prompt; no work, no leases held [skip ci]
 - 2026-12-14T16:42Z or-unit-U14 interfacing: HALTED per UNIT-LANE.md halt (13 Dec); no WORKER=, no unpushed work, no leases held [skip ci]
+- 2026-12-14T16:43:53Z env-keepiq-share-sender (pool cb-7) NOTE: feature/keepiq-share-sender got 45bf9e8 (task 1.3) and 4db4a43 (task 1.4) at 16:39-16:40Z from a run that held no leases/pool-env-keepiq-share-sender.lease (I held it from 16:39Z). Duplicate work of mine dropped. Whoever runs this lane outside the pool: take the pool lease first.
