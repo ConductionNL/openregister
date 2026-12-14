@@ -6,6 +6,34 @@ describe('Navigation Store', () => {
 		setActivePinia(createPinia())
 	})
 
+	it('starts with every sidebar open except the entities sidebar', () => {
+		const store = useNavigationStore()
+
+		expect(store.sidebarState).toEqual({
+			registers: true,
+			register: true,
+			organisations: true,
+			search: true,
+			deleted: true,
+			logs: true,
+			searchTrail: true,
+			auditTrail: true,
+			chat: true,
+			entities: false,
+		})
+	})
+
+	it('gives each store its own sidebar state', () => {
+		const first = useNavigationStore()
+		first.setSidebarState('chat', false)
+
+		setActivePinia(createPinia())
+		const second = useNavigationStore()
+
+		expect(first.sidebarState.chat).toBe(false)
+		expect(second.sidebarState.chat).toBe(true)
+	})
+
 	it('set current selected view correctly', () => {
 		const store = useNavigationStore()
 

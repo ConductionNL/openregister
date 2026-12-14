@@ -36,7 +36,6 @@ For each object the method MUST analyse the `getObject()` payload after removing
 - **AND** the discovered `phoneNumber` entry MUST record a `usage_percentage` of `75.0`
 
 #### Scenario: The `@self` metadata key is excluded from analysis
-@e2e exclude a server-side rule (computation, validation, authorisation or storage) with no screen of its own
 
 - **GIVEN** stored objects whose payloads include a `@self` key alongside business properties
 - **WHEN** the payloads are analysed
@@ -117,21 +116,20 @@ naming the property, and SHALL write nothing. Callers without a portal subject
 SHALL see no change.
 
 #### Scenario: an internal note stays off the portal
-@e2e exclude a server-side rule (computation, validation, authorisation or storage) with no screen of its own
+@e2e exclude the portal reads on behalf of a resident through portaliq; OpenRegister has no resident screen of its own
 
 - GIVEN a `case` schema whose `internalNote` has no `portal` key and whose `subject` has `portal: "read"`
 - WHEN the portal reads the resident's case on behalf of that resident
 - THEN the answer carries `subject` and no `internalNote`
 
 #### Scenario: the resident changes only what they may change
-@e2e exclude a server-side rule (computation, validation, authorisation or storage) with no screen of its own
+@e2e exclude the portal writes on behalf of a resident through portaliq; OpenRegister has no resident screen of its own
 
 - GIVEN a `case` schema whose `phone` has `portal: "edit"` and `subject` has `portal: "read"`
 - WHEN the portal saves a change to `subject` on behalf of the resident
 - THEN the write is refused naming `subject`, and the case is unchanged
 
 #### Scenario: a wrong value is refused at save
-@e2e exclude a server-side rule (computation, validation, authorisation or storage) with no screen of its own
 
 - GIVEN a schema author setting `portal: "write"` on a property
 - WHEN the schema is saved
