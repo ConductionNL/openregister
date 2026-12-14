@@ -251,3 +251,7 @@
 2026-12-14T00:24:21Z cc-8 start
 2026-12-14T00:27:44Z cc-7 end unit-lane-u03-complexity PR openregister#15783
 2026-12-14T00:29:14Z cc-1 end cov-pw-pipelinq-3 pipelinq#5197 open, 3 scenarios, merge queued
+2026-12-14T00:34:10Z cc-8 end unit-lane-u01-size-service PR openregister#15787 (3 files, 219 -> 0 lines >15)
+2026-12-14T00:35:10Z cc-1 start
+2026-12-14T00:42:07Z cc-2 start
+2026-12-14T00:41:59Z cc-8 end unit-lane-u01-size-service PR openregister#15791 (3 files, 203 -> 0 lines >15)
