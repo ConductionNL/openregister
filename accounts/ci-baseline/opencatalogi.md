@@ -9,3 +9,7 @@ Read main push run 49314455120 (fb217d55, after the guzzle merge). Red: eslint, 
   - also merges #3739 so the quality pipeline runs on the PR.
 - opencatalogi#3739 (MERGE PLEASE): quality job was skipped on every PR (COMMON §6).
 - Still open for the next run: Frontend Check (format) (shared cause 2, one prettier PR), Hydra Gates, Newman, PHPUnit legs, Playwright. Read them from #3738's CI once it runs (the composer route works in the sandbox: vendor installs in ~15 min with --prefer-source).
+
+## 2026-12-14T19:58:28Z cb-8
+- opencatalogi#3741 (MERGE PLEASE): PHPUnit, 21 of 23 (findAll _rbac drift, catalog version overwritten by the last fragment, object-files widget). Left in PHPUnit: WooCategoryRegistryTest::testAnOperatorCategoryEditIsAudited (CI audit 'new' values all null) and DownloadServiceTest::testTheRenderDirectoryIsCreatedWhenMissing (child process sees TMPDIR '/tmp'); both pass in the sandbox. Still open: format (shared cause 2), Hydra, Newman, Playwright.
+- Fleet hint: any app calling OpenRegister's RegisterMapper::findAll() with _rbac or limit/offset now fails with 'Unknown named parameter' (seen in larpinq and opencatalogi).

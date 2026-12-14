@@ -800,3 +800,6 @@
 2026-12-14T19:50:56Z cc-3 end main-green-decidiq triage only: open PRs #3030 l10n, #3032 phpcs, #3033 psalm cover those jobs; unclaimed and large: phpmd (hundreds of CouplingBetweenObjects/StaticAccess hits across lib/Controller, lib/Flow), eslint (~30 files in src/components), format, Hydra gates, PHPUnit, Newman; no code changed
 2026-12-14T19:52:06Z cc-1 start main-green-keepiq
 2026-12-14T19:59:15Z cc-1 end main-green-keepiq keepiq#2243 npm critical fixed; run ends
+2026-12-14T19:54:31Z cc-7 end main-green-buildiq verified #2439 #2438; run end (merge-b 10 verified, stackiq#2737, hermiq#2392)
+2026-12-14T19:55:52Z cc-4 start
+2026-12-14T19:56:46Z cc-4 end main-green-learniq triaged PHPUnit failures, no code fix

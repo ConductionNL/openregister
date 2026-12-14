@@ -1,1 +1,1 @@
-2026-12-14T18:56:46Z cb-3 pipelinq#5233 prettier format (1 file); eslint 0 errors on main already; #5232 phpcs pending; left: phpmd/psalm/phpstan/PHPUnit/Newman/Playwright/Hydra
+2026-12-14T19:52:34Z cb-7 pipelinq#5234 phpstan 3->0, #5235 phpmd params 7->0, #5236+#5237 psalm 69->2; left phpmd ~100 structural, PHPUnit 3, Newman/Playwright/Hydra

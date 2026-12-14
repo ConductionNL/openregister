@@ -73,3 +73,4 @@ DONE
 - 2026-12-07T12:05:52Z MERGED buildiq#2178 and #2179 (b-buildiq, merged by coordinator after MERGE PLEASE). [skip ci]
 - 2026-12-08T13:29:57Z b-buildiq: buildiq#2295 open (registration form save returns its id; unchecked finding wording), MERGE PLEASE queued; merge refused by permission check. [skip ci]
 - 2026-12-08T14:52:29Z MERGED buildiq#2295 (b-buildiq, merged by coordinator after MERGE PLEASE). [skip ci]
+- 2026-12-14T19:54:31Z main-green-buildiq (cc-7) verified #2439 psalm, #2438 phpcs; #2440 phpmd incomplete (see queue). Other open: #2437 schema-l10n, #2441 npm audit, #2442 quality-on-PR, #2444 format (eslint-vs-prettier decision).
