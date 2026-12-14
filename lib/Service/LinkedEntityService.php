@@ -463,20 +463,9 @@ class LinkedEntityService implements LinkedEntityServiceInterface {
 	 * @spec openspec/specs/mail-sidebar/spec.md
 	 */
 	private function readableObjects(Schema $schema, array $objects, LinkedEntityLookup $lookup): array {
-		$byRegister = [];
-		foreach ($objects as $object) {
-			$byRegister[(int)$object->getRegister()][] = $object;
-		}
-
 		$readable = [];
-		foreach ($byRegister as $registerId => $rows) {
-			$uuids = array_map(static fn (ObjectEntity $row): string => (string)$row->getUuid(), $rows);
-			$admitted = array_flip($this->magicMapper->filterReadableUuids(registerId: $registerId, schemaId: (int)$schema->getId(), uuids: $uuids));
-			foreach ($rows as $row) {
-				if (isset($admitted[(string)$row->getUuid()]) === true) {
-					$readable[] = $row;
-				}
-			}
+		foreach ($this->groupByRegister(objects: $objects) as $rows) {
+			array_push($readable, ...$this->readableRows(schema: $schema, rows: $rows));
 		}
 
 		$dropped = (count($objects) - count($readable));
@@ -489,6 +478,39 @@ class LinkedEntityService implements LinkedEntityServiceInterface {
 
 		return $readable;
 	}//end readableObjects()
+
+	/**
+	 * The rows grouped by their register id, in their original order.
+	 *
+	 * @param ObjectEntity[] $objects The rows
+	 *
+	 * @return array<int, ObjectEntity[]> Register id to its rows
+	 */
+	private function groupByRegister(array $objects): array {
+		$byRegister = [];
+		foreach ($objects as $object) {
+			$byRegister[(int)$object->getRegister()][] = $object;
+		}
+
+		return $byRegister;
+	}//end groupByRegister()
+
+	/**
+	 * The rows of one register the caller may read, in their original order.
+	 *
+	 * @param Schema         $schema The schema the rows belong to
+	 * @param ObjectEntity[] $rows   The rows, all of one register and at least one
+	 *
+	 * @return ObjectEntity[] The readable rows
+	 */
+	private function readableRows(Schema $schema, array $rows): array {
+		$registerId = (int)$rows[0]->getRegister();
+		$schemaId = (int)$schema->getId();
+		$uuids = array_map(static fn (ObjectEntity $row): string => (string)$row->getUuid(), $rows);
+		$admitted = array_flip($this->magicMapper->filterReadableUuids(registerId: $registerId, schemaId: $schemaId, uuids: $uuids));
+
+		return array_values(array_filter($rows, static fn (ObjectEntity $row): bool => isset($admitted[(string)$row->getUuid()]) === true));
+	}//end readableRows()
 
 	/**
 	 * A reverse-lookup result row for a linked object, with the owning app's detail
@@ -540,13 +562,23 @@ class LinkedEntityService implements LinkedEntityServiceInterface {
 			return null;
 		}
 
-		$value = ($object->getObject()[$field] ?? null);
+		return $this->nonEmptyString(value: ($object->getObject()[$field] ?? null));
+	}//end objectDescription()
+
+	/**
+	 * The value when it is a non-empty string, else null.
+	 *
+	 * @param mixed $value The value
+	 *
+	 * @return string|null The string, or null
+	 */
+	private function nonEmptyString(mixed $value): ?string {
 		if (is_string($value) === false || $value === '') {
 			return null;
 		}
 
 		return $value;
-	}//end objectDescription()
+	}//end nonEmptyString()
 
 	/**
 	 * The object's record number: its `identifier`, `number` or `reference` field,
@@ -571,14 +603,29 @@ class LinkedEntityService implements LinkedEntityServiceInterface {
 	private function firstPlainValue(ObjectEntity $object, array $fields): ?string {
 		$data = $object->getObject();
 		foreach ($fields as $field) {
-			$value = ($data[$field] ?? null);
-			if ((is_string($value) === true || is_int($value) === true) && (string)$value !== '') {
-				return (string)$value;
+			$value = $this->plainValue(value: ($data[$field] ?? null));
+			if ($value !== null) {
+				return $value;
 			}
 		}
 
 		return null;
 	}//end firstPlainValue()
+
+	/**
+	 * A string or integer as a non-empty string, else null.
+	 *
+	 * @param mixed $value The value
+	 *
+	 * @return string|null The plain value, or null
+	 */
+	private function plainValue(mixed $value): ?string {
+		if (is_string($value) === false && is_int($value) === false) {
+			return null;
+		}
+
+		return $this->nonEmptyString(value: (string)$value);
+	}//end plainValue()
 
 	/**
 	 * The owning app's detail route for an object, or null when none is registered.
