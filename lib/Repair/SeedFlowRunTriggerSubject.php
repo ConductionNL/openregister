@@ -52,6 +52,21 @@ use Throwable;
 class SeedFlowRunTriggerSubject implements IRepairStep {
 
 	/**
+	 * The `openregister_flow_runs` columns a page is read with; see everyRun().
+	 *
+	 * @var array<int, string>
+	 */
+	private const COLUMNS = [
+		'id',
+		'uuid',
+		'status',
+		'subjects',
+		'subject_uuid',
+		'subject_register',
+		'subject_schema',
+	];
+
+	/**
 	 * Constructor.
 	 *
 	 * Resolved lazily from the container, like the other flow repair steps:
@@ -200,6 +215,13 @@ class SeedFlowRunTriggerSubject implements IRepairStep {
 	 * table, not to raise the ceiling. A page is only referenced while
 	 * seedAll() iterates it, so it can be collected before the next page is read.
 	 *
+	 * 🔴 ONLY THE COLUMNS IN self::COLUMNS. A page of full rows decodes every
+	 * run's `log`, `context`, `items`, `marking` and `place_items`; with large
+	 * run logs one page of 500 is several gigabytes. The step reads the
+	 * `subject_*` columns and `subjects`, writes only `subjects` (an entity
+	 * update writes the changed fields alone), and keeps `status` because
+	 * `FlowRunMapper::update()` reads it to decide on the terminal event.
+	 *
 	 * @param FlowRunMapperInterface $runs The mapper.
 	 *
 	 * @return iterable<int, FlowRun> Every run, one page at a time.
@@ -215,7 +237,7 @@ class SeedFlowRunTriggerSubject implements IRepairStep {
 			// writing it once already produced a repair that threw, reported
 			// itself skipped, and let the upgrade go green having done nothing.
 			$batch = $runs->findAllRuns(
-				listing: new FlowRunListing(limit: $page, offset: $offset),
+				listing: new FlowRunListing(limit: $page, offset: $offset, columns: self::COLUMNS),
 				viewer: new FlowRunViewer(requesterUid: null, ownedFlowIds: [])
 			);
 			foreach ($batch as $run) {
