@@ -103,6 +103,8 @@ class BpmnSchemaValidatorPre84LoaderTest extends TestCase {
 	 */
 	public function testAnOpenProcessIsLeftOpen(): void {
 		$validator = new BpmnSchemaValidator();
+		// Under Nextcloud the process starts with its blocking loader: open it first.
+		libxml_set_external_entity_loader(null);
 		$this->assertTrue(self::loads(path: $validator->rootSchema()), 'precondition: no loader blocks');
 
 		$this->assertNull($validator->firstViolation(document: $this->validDocument()));
