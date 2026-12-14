@@ -1,1 +1,1 @@
-2026-12-14T19:51:37Z cc-1 portaliq#4565 (phpstan/psalm/phpmd green locally); stylelint, check:specs, PHPUnit, Newman unread
+2026-12-14T20:55:29Z cc-8 portaliq#4567 (golden) + #4568 (PHPUnit 3E/14F -> 0) MERGE PLEASE; stylelint and check:specs green on main; left Newman/Playwright/Hydra from CI (runs queued)

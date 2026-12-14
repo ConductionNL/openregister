@@ -817,3 +817,18 @@
 2026-12-14T20:41:29Z cc-8 end main-green-dossiq dossiq#9968 #9970 opened (phpmd+psalm ratchet under baseline)
 2026-12-14T20:41:54Z cc-2 start
 2026-12-14T20:43:25Z cc-2 end env-officeeu-polish-r1 partial item 4 pushed (80dfeb9); item 5 open
+2026-12-14T20:45:16Z cc-7 end merge-c VERIFIED 14 PRs; main merged into buildiq#2444 and shillinq#3928
+2026-12-14T20:45:57Z cc-7 end merge-a nothing new since 20:24Z
+2026-12-14T20:49:00Z cc-7 end main-green-decidiq PR #3034 MERGE PLEASE
+2026-12-14T20:46:52Z cc-8 end env-portal-header-lockup portaliq#4566 MERGE PLEASE (finished)
+2026-12-14T20:48:00Z cc-8 end env-portal-tickets-r3 scoped (PtRequest is a wizard; render needed), waiting
+2026-12-14T20:48:48Z cc-3 start
+2026-12-14T20:50:26Z cc-3 end cov-unit-openregister no tests added (no pcov, nothing unreferenced)
+2026-12-14T20:50:26Z cc-3 idle (remaining lanes need other repos out of scope or are waiting)
+2026-12-14T20:53:28Z cc-8 end main-green-portaliq portaliq#4567 + PHPUnit intake-draft cluster read (17 reds, lead in COMMON.md)
+2026-12-14T20:55:47Z cc-4 start
+2026-12-14T20:55:29Z cc-8 end main-green-portaliq #4567 #4568 MERGE PLEASE (PHPUnit green locally)
+2026-12-14T20:57:54Z cc-4 end main-green-humaniq humaniq#1556 MERGE PLEASE (Newman seed + networkidle); Hydra/Playwright reds noted
+2026-12-14T20:58:33Z cc-4 end main-green-larpinq triage notes only (Playwright/Newman/Hydra need stack or decisions)
+2026-12-14T20:59:00Z cc-8 end main-green-pipelinq pipelinq#5238
+2026-12-14T20:59:00Z cc-8 run end (4 lanes: main-green-dossiq, env-portal-header-lockup finished, env-portal-tickets-r3 scoped, main-green-portaliq, main-green-pipelinq)
