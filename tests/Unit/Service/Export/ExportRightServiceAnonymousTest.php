@@ -39,6 +39,7 @@ use RuntimeException;
 #[UsesClass(ExportRefusedException::class)]
 #[UsesClass(RuleRefusedException::class)]
 #[UsesClass(Schema::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Service\Object\PermissionCheckOptions::class)]
 final class ExportRightServiceAnonymousTest extends TestCase {
 
 	/**

@@ -37,12 +37,10 @@ use OCA\OpenRegister\Db\SchemaMapper;
 use OCA\OpenRegister\Service\Deletion\DeletionWindowService;
 use OCA\OpenRegister\Service\ExportService;
 use OCA\OpenRegister\Service\ImportService;
-use OCA\OpenRegister\Service\Hinge\InheritedGeoCollector;
 use OCA\OpenRegister\Service\ObjectService;
 use OCA\OpenRegister\Notifications\Service\PresenceService;
 use OCA\OpenRegister\Kernel\Contracts\Core\ObjectPresenceInterface;
 use OCA\OpenRegister\Notifications\Service\ObjectPresenceTracker;
-use OCA\OpenRegister\Service\Hinge\ReferencedByService;
 use OCP\EventDispatcher\IEventDispatcher;
 use OCA\OpenRegister\Tests\Unit\Support\FindCallShape;
 use OCP\App\IAppManager;
@@ -212,8 +210,8 @@ class ObjectsControllerAmbiguousSlugTest extends TestCase {
 			'uses' => $controller->uses('hello-world', 'zaken', 'persoon', $objectService),
 			'used' => $controller->used('hello-world', 'zaken', 'persoon', $objectService),
 			// Review finding r2routes-f5: the routes that used to answer 500 or 404.
-			'referencedBy' => $controller->referencedBy('hello-world', 'zaken', 'persoon', $objectService, $this->createMock(ReferencedByService::class)),
-			'geoFeatures' => $controller->geoFeatures('hello-world', 'zaken', 'persoon', $objectService, $this->createMock(InheritedGeoCollector::class)),
+			'referencedBy' => $controller->referencedBy('hello-world', 'zaken', 'persoon', $objectService),
+			'geoFeatures' => $controller->geoFeatures('hello-world', 'zaken', 'persoon', $objectService),
 			'move' => $controller->move('zaken', 'persoon', 'hello-world'),
 			'presenceBeat' => $controller->presenceBeat('zaken', 'persoon', 'hello-world'),
 			'presenceList' => $controller->presenceList('zaken', 'persoon', 'hello-world'),

@@ -22,7 +22,8 @@
  * @spec exclude Client-side loading and error state around API passthroughs.
  */
 export async function itemRequest(store, job) {
-	if (!job.soft) store.loading = true
+	const setLoading = loadingSetter(store, job)
+	setLoading(true)
 	try {
 		const pending = job.run()
 		if (job.clearsError) store.error = null
@@ -30,10 +31,39 @@ export async function itemRequest(store, job) {
 	} catch (error) {
 		job.log(error)
 		store.error = error.message
-		throw job.failure
-			? new Error(`${job.failure}: ${error.message}`, { cause: error })
-			: error
+		throw wrappedFailure(job.failure, error)
 	} finally {
-		if (!job.soft) store.loading = false
+		setLoading(false)
 	}
+}
+
+/**
+ * What raises or lowers the store's loading flag: nothing for a soft request.
+ *
+ * @param {object} store The store.
+ * @param {{soft?: boolean}} job The request.
+ * @return {function(boolean): void} The setter.
+ * @spec exclude Client-side loading and error state around API passthroughs.
+ */
+function loadingSetter(store, job) {
+	if (job.soft) {
+		return () => {}
+	}
+	return (loading) => {
+		store.loading = loading
+	}
+}
+
+/**
+ * The error a failed request rethrows: wrapped in the failure text when one is given.
+ *
+ * @param {string|undefined} failure The text a failure is wrapped in.
+ * @param {Error} error What went wrong.
+ * @return {Error} What to rethrow.
+ * @spec exclude Client-side loading and error state around API passthroughs.
+ */
+function wrappedFailure(failure, error) {
+	return failure
+		? new Error(`${failure}: ${error.message}`, { cause: error })
+		: error
 }

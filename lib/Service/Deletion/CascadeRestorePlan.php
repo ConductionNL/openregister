@@ -81,7 +81,7 @@ final class CascadeRestorePlan {
 		$schemas = [];
 		$forbidden = $this->ofClass(class: CascadeRestoreService::CLASS_FORBIDDEN);
 		foreach ($forbidden as $item) {
-			$key = ($item->schema ?? 'unknown');
+			$key = ($item->subject->schema ?? 'unknown');
 			$schemas[$key] = (($schemas[$key] ?? 0) + 1);
 		}
 

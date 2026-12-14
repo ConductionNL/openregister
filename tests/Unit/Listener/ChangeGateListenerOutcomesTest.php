@@ -45,6 +45,9 @@ use OCA\OpenRegister\Event\TaskSequenceRejectedEvent;
 use OCA\OpenRegister\Kernel\Contracts\ObjectOperationsInterface;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectSaveOptions;
 use OCA\OpenRegister\Listener\ChangeGateListener;
+use OCA\OpenRegister\Listener\Support\ChangeGateCaller;
+use OCA\OpenRegister\Listener\Support\ChangeGateDecision;
+use OCA\OpenRegister\Listener\Support\ChangeGateRecords;
 use OCA\OpenRegister\Service\Object\DraftFinder;
 use OCA\OpenRegister\Service\Object\DraftService;
 use OCA\OpenRegister\Service\Object\PermissionCheckInterface;
@@ -111,17 +114,17 @@ class ChangeGateListenerOutcomesTest extends TestCase {
 		$groups->method('getUserGroupIds')->willReturn(['clerks']);
 
 		return new ChangeGateListener(
-			$this->schemas,
-			new DraftFinder(
-				objects: $this->createMock(ObjectOperationsInterface::class),
-				versions: new DraftService($this->draftVersions, $this->createMock(PermissionCheckInterface::class)),
-				versionRows: $this->draftVersions
+			new ChangeGateRecords(
+				$this->schemas,
+				new DraftFinder(
+					objects: $this->createMock(ObjectOperationsInterface::class),
+					versions: new DraftService($this->draftVersions, $this->createMock(PermissionCheckInterface::class)),
+					versionRows: $this->draftVersions
+				)
 			),
-			$session,
-			$groups,
+			new ChangeGateCaller($session, $groups),
 			$this->logger,
-			null,
-			$objects
+			new ChangeGateDecision(objects: $objects)
 		);
 	}
 

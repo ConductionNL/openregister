@@ -91,6 +91,7 @@ class AccessReviewGateTest extends TestCase {
 		?callable $hasPermission = null,
 		?array $authorization = null,
 		array $objectLevel = [],
+		bool $schemaResolves = true,
 	): AccessReviewGate {
 		$schema = new Schema();
 		$schema->setId(7);
@@ -109,7 +110,7 @@ class AccessReviewGateTest extends TestCase {
 		$objectService->method('getPermissionHandler')->willReturn($handler);
 
 		$report = $this->createMock(ObjectAccessReport::class);
-		$report->method('schema')->willReturn($schema);
+		$report->method('schema')->willReturn($schemaResolves === true ? $schema : null);
 
 		$user = $this->createMock(IUser::class);
 		$user->method('getUID')->willReturn($userId);
@@ -194,6 +195,27 @@ class AccessReviewGateTest extends TestCase {
 	 *
 	 * @return void
 	 */
+	/**
+	 * A schema the report cannot resolve admits nobody through a written rule,
+	 * not even the assignee the rule would admit.
+	 *
+	 * @return void
+	 */
+	public function testAnUnresolvableSchemaAdmitsNobodyThroughAWrittenRule(): void {
+		$asked = [];
+		$gate = $this->gateFor(
+			userId: 'tvisser',
+			hasPermission: function () use (&$asked): bool {
+				$asked[] = 'hasPermission';
+				return true;
+			},
+			schemaResolves: false
+		);
+
+		$this->assertFalse($gate->mayReadGrants($this->record));
+		$this->assertSame([], $asked);
+	}//end testAnUnresolvableSchemaAdmitsNobodyThroughAWrittenRule()
+
 	public function testTheAssigneeIsAdmittedByTheReadGrantsRule(): void {
 		$asked = [];
 		$gate = $this->gateFor(

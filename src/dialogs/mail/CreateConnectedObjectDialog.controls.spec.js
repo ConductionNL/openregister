@@ -5,7 +5,7 @@
  * @spec exclude Unit test of client-side form control choice.
  */
 import axios from '@nextcloud/axios'
-import CreateConnectedObjectDialog, { dateOf, enumLabel, groupOptions, inSchemaOrder, isGroup, isoDateOf, isRelation, loadingOptions, relationOptions } from './CreateConnectedObjectDialog.vue'
+import CreateConnectedObjectDialog, { dateOf, enumLabel, groupOptions, inSchemaOrder, isGroup, isoDateOf, isRelation, loadingOptions, relationOptions, relationQuery } from './CreateConnectedObjectDialog.vue'
 
 jest.mock('@nextcloud/axios', () => ({ get: jest.fn() }))
 jest.mock('@nextcloud/router', () => ({
@@ -58,12 +58,92 @@ describe('CreateConnectedObjectDialog relations', () => {
 			{ id: 'old', name: 'Woo-verzoek (old)', supersededBy: WOO },
 			{ '@self': { id: 'b', name: 'Bezwaar' } },
 		]
-		expect(relationOptions(objects, { supersededBy: 'IS NULL' }, WOO)).toEqual([
+		expect(relationOptions(objects, { filter: { supersededBy: 'IS NULL' }, current: WOO })).toEqual([
 			{ value: WOO, label: 'Woo-verzoek' },
 			{ value: 'b', label: 'Bezwaar' },
 		])
-		expect(relationOptions([], {}, WOO)).toEqual([{ value: WOO, label: WOO }])
-		expect(relationOptions([], {}, '')).toEqual([])
+		expect(relationOptions([], { current: WOO })).toEqual([{ value: WOO, label: WOO }])
+		expect(relationOptions([], { current: '' })).toEqual([])
+	})
+
+	it('tests presence, values and missing fields, and labels by name, title or id', () => {
+		const objects = [
+			{ id: 'a', title: 'Titled', owner: 'x', archived: null },
+			{ uuid: 'u', owner: 'x', archived: '' },
+			{ id: 'c', owner: 'y', archived: 'yes' },
+			{ id: 'd', archived: 'yes' },
+			{ name: 'No id', archived: 'yes' },
+		]
+		expect(relationOptions(objects, { filter: { archived: 'IS NOT NULL', owner: 'x' } })).toEqual([{ value: 'd', label: 'd' }])
+		expect(relationOptions(objects, { filter: { archived: 'IS NOT NULL' } })).toEqual([
+			{ value: 'c', label: 'c' },
+			{ value: 'd', label: 'd' },
+		])
+		expect(relationOptions(objects, { filter: { owner: 'x', archived: 'IS NULL' } })).toEqual([
+			{ value: 'a', label: 'Titled' },
+			{ value: 'u', label: 'u' },
+		])
+		expect(relationOptions(objects, { filter: { owner: 'x', archived: 'IS NULL' }, current: 'c' })).toEqual([
+			{ value: 'a', label: 'Titled' },
+			{ value: 'u', label: 'u' },
+			{ value: 'c', label: 'c' },
+		])
+		expect(relationOptions(objects, { filter: null })).toHaveLength(4)
+		expect(relationOptions(objects)).toHaveLength(4)
+	})
+
+	it('queries the value tests of a filter and leaves the presence tests to the answer', () => {
+		expect(relationQuery({})).toEqual({ _limit: 100 })
+		expect(relationQuery({ a: 'IS NULL', b: 'IS NOT NULL', c: false, d: 'x' })).toEqual({ _limit: 100, c: false, d: 'x' })
+	})
+
+	it('keeps the current value as the only choice when the read fails, and reads nothing without a register', async () => {
+		axios.get.mockReset()
+		axios.get.mockRejectedValue(new Error('offline'))
+		const vm = {
+			schema: { properties: { caseType: { $ref: 'caseType', type: 'string' } } },
+			register: { id: 42 },
+			initialData: { caseType: WOO },
+			relations: {},
+		}
+		await CreateConnectedObjectDialog.methods.loadRelations.call(vm)
+		expect(axios.get).toHaveBeenCalledWith('/apps/openregister/api/v1/objects/42/caseType', { params: { _limit: 100 } })
+		expect(vm.relations).toEqual({ caseType: [{ value: WOO, label: WOO }] })
+
+		axios.get.mockClear()
+		await CreateConnectedObjectDialog.methods.loadRelations.call({ ...vm, register: null, relations: {} })
+		expect(axios.get).not.toHaveBeenCalled()
+	})
+
+	it('offers enum values first, then relations, and groups over both', () => {
+		const fields = CreateConnectedObjectDialog.computed.fields
+		const ctx = {
+			schema: {
+				properties: {
+					channel: { enum: ['email'], 'x-enum-labels': { email: 'Email' }, $ref: 'x', type: 'string', title: 'Channel' },
+					caseType: { $ref: 'caseType', type: 'string' },
+					team: { type: 'string', format: 'nc-group', enum: ['admin'] },
+					note: { type: 'string' },
+				},
+				required: ['note'],
+			},
+			initialData: { channel: 'email', caseType: WOO, team: 'admin', note: '' },
+			relations: {},
+			groups: [{ id: 'admin', label: 'Admins' }],
+			groupsLoaded: false,
+			translateLabel: (text) => `[${text}]`,
+			controlFor: CreateConnectedObjectDialog.methods.controlFor,
+			humanize: CreateConnectedObjectDialog.methods.humanize,
+		}
+		const byKey = (list) => Object.fromEntries(list.map((field) => [field.key, field]))
+		let result = byKey(fields.call(ctx))
+		expect(result.channel).toMatchObject({ label: '[Channel]', options: [{ value: 'email', label: '[Email]' }], required: false })
+		expect(result.caseType.options).toEqual([{ value: WOO, label: 'Loading…' }])
+		expect(result.note).toMatchObject({ label: 'Note', options: [], required: true })
+		expect(result.team.options).toEqual([{ value: 'admin', label: 'Loading…' }])
+		result = byKey(fields.call({ ...ctx, groupsLoaded: true, relations: { caseType: [{ value: WOO, label: 'Woo' }] } }))
+		expect(result.caseType.options).toEqual([{ value: WOO, label: 'Woo' }])
+		expect(result.team.options).toEqual([{ value: 'admin', label: 'Admins' }])
 	})
 
 	it('reads the choices from the register and the related schema', async () => {
@@ -105,13 +185,15 @@ describe('CreateConnectedObjectDialog dates', () => {
 describe('CreateConnectedObjectDialog enum labels', () => {
 	it('reads a label map, then a parallel list, else the value', () => {
 		const def = { enum: ['email', 'post', 'zgw-api'], 'x-enum-labels': { email: 'Email', post: 'Letter' } }
-		expect(enumLabel(def, 'email', 0)).toBe('Email')
-		expect(enumLabel(def, 'zgw-api', 2)).toBe('zgw-api')
-		expect(enumLabel({ enum: ['a', 'b'], enumNames: ['Alpha', ''] }, 'a', 0)).toBe('Alpha')
-		expect(enumLabel({ enum: ['a', 'b'], enumNames: ['Alpha', ''] }, 'b', 1)).toBe('b')
-		expect(enumLabel({ enum: ['a'], enumLabels: ['Alpha'] }, 'a', 0)).toBe('Alpha')
-		expect(enumLabel({ enum: ['a'], enumLabels: { a: 'Alpha' } }, 'a', 0)).toBe('Alpha')
-		expect(enumLabel({ enum: [3] }, 3, 0)).toBe('3')
+		expect(enumLabel(def, 0)).toBe('Email')
+		expect(enumLabel(def, 2)).toBe('zgw-api')
+		expect(enumLabel({ enum: ['a', 'b'], enumNames: ['Alpha', ''] }, 0)).toBe('Alpha')
+		expect(enumLabel({ enum: ['a', 'b'], enumNames: ['Alpha', ''] }, 1)).toBe('b')
+		expect(enumLabel({ enum: ['a'], enumLabels: ['Alpha'] }, 0)).toBe('Alpha')
+		expect(enumLabel({ enum: ['a'], enumLabels: { a: 'Alpha' } }, 0)).toBe('Alpha')
+		expect(enumLabel({ enum: [3] }, 0)).toBe('3')
+		expect(enumLabel({ enum: ['a', 'b'], 'x-enum-labels': { a: 'A' }, enumNames: 'no list', enumLabels: ['', 'Bee'] }, 1)).toBe('Bee')
+		expect(enumLabel({ enum: ['a'], 'x-enum-labels': ['not', 'a map'] }, 0)).toBe('a')
 	})
 
 	it('translates through the owning app first, then OpenRegister, else keeps the English', () => {

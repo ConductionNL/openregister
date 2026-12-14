@@ -26,6 +26,7 @@ declare(strict_types=1);
 namespace OCA\OpenRegister\Tests\Unit\Listener;
 
 use OCA\OpenRegister\Db\Register;
+use OCA\OpenRegister\Db\RegisterListing;
 use OCA\OpenRegister\Db\RegisterMapper;
 use OCA\OpenRegister\Listener\MailAppScriptListener;
 use OCP\App\IAppManager;
@@ -73,9 +74,9 @@ final class MailAppScriptListenerGoldenTest extends TestCase {
 			}
 		);
 		$registers = $this->createMock(RegisterMapper::class);
-		$registers->method('findAll')->willReturnCallback(
-			function (...$args): array {
-				$this->events[] = ['findAll', $args[0], $args[1]];
+		$registers->method('findListed')->willReturnCallback(
+			function (RegisterListing $listing): array {
+				$this->events[] = ['findListed', $listing->query->limit, $listing->query->offset];
 				return [new Register()];
 			}
 		);
@@ -105,7 +106,7 @@ final class MailAppScriptListenerGoldenTest extends TestCase {
 			[
 				['getUser'],
 				['isEnabledForUser', 'mail'],
-				['findAll', 1, 0],
+				['findListed', 1, 0],
 				['debug', 'Mail sidebar script injected for user {user}', ['user' => 'anna']],
 			],
 			$this->events

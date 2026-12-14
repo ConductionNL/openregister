@@ -16,7 +16,7 @@ Search over file contents that finds the most relevant chunks, not the newest: a
 - **AND** the returned `results` MUST only contain entries with `entity_type = 'file'`
 - @e2e exclude {no screen: no page calls /api/search/files/semantic; asserted by FileSearchControllerTest::testSemanticSearchPassesEntityTypeFilterKey and VectorSearchHandlerTest::testSemanticSearchKnnPathBuildsIndexBackedQuery}
 
-#### Scenario: Missing query parameter returns 400
+#### Scenario: Missing query parameter returns 400 on semantic search
 - **GIVEN** a request to `POST /api/search/files/semantic` with no `query` parameter
 - **WHEN** the controller handles the request
 - **THEN** the response MUST be a 400 JSON response `{success: false, message: 'Query parameter is required'}`
@@ -40,7 +40,7 @@ Search over file contents that finds the most relevant chunks, not the newest: a
 - **AND** the response `source_breakdown` MUST report it under `keyword_only` or `both`, never silently dropped
 - @e2e exclude {no screen: no page calls /api/search/files/hybrid; asserted by FileSearchControllerTest::testHybridSearchPassesRealKeywordResultsIntoFusion and VectorSearchHandlerTest::testHybridSearchSourceBreakdownCategorisesResults}
 
-#### Scenario: Missing query parameter returns 400
+#### Scenario: Missing query parameter returns 400 on hybrid search
 - **GIVEN** a request to `POST /api/search/files/hybrid` with no `query` parameter
 - **WHEN** the controller handles the request
 - **THEN** the response MUST be a 400 JSON response `{success: false, message: 'Query parameter is required'}`

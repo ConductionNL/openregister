@@ -1,0 +1,12 @@
+{
+	"set": "wilgenboom",
+	"title": "Basisschool De Wilgenboom",
+	"$comment": "The Wilgenboom example set: basisschool De Wilgenboom, the po school of learniq's example data (board set school-design/wilgenboom). Its people, groups, pupils and school year 2026-2027 come from learniq's po set (scripts/example-sets/po.py, loaded as learniq's po profile), which is loaded FIRST; this set adds what other apps hold about that school, each app in its own lib/Settings/example-sets/wilgenboom.json, such as portaliq's conversations between the school and the guardians that learniq's pupil page reads. So the cast is empty: the accounts already exist and are named by their account ids (po-ouder-009, po-leerkracht-09), never created or taken over by this set. Installed with `occ openregister:example-set:install wilgenboom` after the po set. De Wilgenboom is fictitious.",
+	"timezone": "Europe/Amsterdam",
+	"apps": [
+		"openregister",
+		"learniq",
+		"portaliq"
+	],
+	"cast": {}
+}

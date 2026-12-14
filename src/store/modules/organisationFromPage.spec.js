@@ -109,6 +109,12 @@ describe('organisation list from the page', () => {
 		expect(takeOrganisationListFromPage()).toBeNull()
 	})
 
+	it.each([[null], ['a string'], [[{ uuid: 'x' }]], [{ results: 'not a list' }]])('ignores a page copy of %p', (state) => {
+		resetOrganisationListFromPage()
+		pageCarries(state)
+		expect(takeOrganisationListFromPage()).toBeNull()
+	})
+
 	it('a loadState failure falls back to the request', async () => {
 		loadState.mockImplementation(() => {
 			throw new Error('no initial state')

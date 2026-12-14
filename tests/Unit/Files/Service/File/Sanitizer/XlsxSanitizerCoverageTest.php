@@ -182,6 +182,25 @@ class XlsxSanitizerCoverageTest extends TestCase {
 		$this->assertSame(3, $report['hiddenColumnsCleared']);
 	}
 
+	public function testANumberInACellDoesNotKeepTheSharedStringAtThatIndex(): void {
+		$rels = '<?xml version="1.0"?><Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships">'
+			. '<Relationship Id="rId1" Type="' . self::RELS . '/worksheet" Target="worksheets/sheet1.xml"/>'
+			. '<Relationship Id="rId2" Type="' . self::RELS . '/sharedStrings" Target="sharedStrings.xml"/></Relationships>';
+
+		[$out] = $this->sanitise(parts: [
+			'[Content_Types].xml' => self::CONTENT_TYPES,
+			'xl/workbook.xml' => '<?xml version="1.0"?><workbook ' . self::NS . '><sheets><sheet name="Een" sheetId="1" r:id="rId1"/></sheets></workbook>',
+			'xl/_rels/workbook.xml.rels' => $rels,
+			'xl/worksheets/sheet1.xml' => '<?xml version="1.0"?><worksheet ' . self::NS . '><sheetData><row r="1">'
+				. '<c r="A1" t="s"><v>0</v></c><c r="B1"><v>1</v></c><c r="C1" t="s"/></row></sheetData></worksheet>',
+			'xl/sharedStrings.xml' => '<?xml version="1.0"?><sst ' . self::NS . ' count="2" uniqueCount="2"><si><t>Openbare tekst</t></si><si><t>Jan Jansen</t></si></sst>',
+		]);
+
+		$this->assertStringContainsString('Openbare tekst', $out['xl/sharedStrings.xml'], 'a string a cell points to was emptied');
+		$this->assertStringNotContainsString('Jan Jansen', $out['xl/sharedStrings.xml'], 'the number 1 in a plain cell kept shared string 1');
+		$this->assertSame(2, substr_count($out['xl/sharedStrings.xml'], '<si'), 'the string indexes moved');
+	}
+
 	/**
 	 * Zip the parts, sanitise them, and read the output back.
 	 *

@@ -289,9 +289,9 @@ describe('flow detail golden', () => {
 		expect(
 			RUNS.map(([name, run]) => [
 				name,
-				failedStep(run, ORDERED, NAMES),
+				failedStep(run, { ordered: ORDERED, names: NAMES }),
 				failedStep(run),
-				stepRows(run, ORDERED, NAMES),
+				stepRows(run, { ordered: ORDERED, names: NAMES }),
 				stepRows(run),
 			]),
 		).toMatchSnapshot()

@@ -131,6 +131,7 @@ test.describe('Tables page bulk jobs', () => {
 		await api.dispose()
 	})
 
+	// @e2e bulk-action-jobs::set-a-field-on-forty-records
 	test('Change a field sets one value on every selected record as one previewed job', async ({ page }) => {
 		const jobPosts: unknown[] = []
 		const rowSaves: string[] = []
@@ -173,6 +174,10 @@ test.describe('Tables page bulk jobs', () => {
 
 		const panel = page.locator('[data-testid="cn-bulk-edit-job"]')
 		await expect(panel).toContainText('Nothing has been written yet', { timeout: 30_000 })
+		// The preview counts what would happen: the rows already at hoog are skipped, the rest change.
+		const alreadyHoog = ROWS.filter((row) => row.prioriteit === 'hoog').length
+		await expect(panel.locator('[data-testid="bulk-job-count-applied"]')).toHaveText(`${ROWS.length - alreadyHoog} changed`)
+		await expect(panel.locator('[data-testid="bulk-job-count-skipped"]')).toHaveText(`${alreadyHoog} skipped`)
 		expect(jobPosts).toHaveLength(1)
 		expect(jobPosts[0]).toMatchObject({
 			action: 'openregister:set-properties',
@@ -190,6 +195,15 @@ test.describe('Tables page bulk jobs', () => {
 			return ((await after.json()).results ?? []).map((o: { prioriteit?: string }) => o.prioriteit)
 		}, { timeout: 30_000 }).toEqual(ROWS.map(() => 'hoog'))
 		expect(rowSaves, 'one job, never a save per row').toHaveLength(0)
+
+		// The outcome lists the skipped records, each with the reason it was skipped.
+		await panel.locator('[data-testid="bulk-job-count-skipped"]').click()
+		const skippedRows = panel.locator('[data-testid="bulk-job-rows"] li')
+		await expect(skippedRows).toHaveCount(alreadyHoog, { timeout: 15_000 })
+		for (const reason of await skippedRows.locator('.cn-bulk-job__reason').allTextContents()) {
+			expect(reason.trim(), 'a skipped record says why').not.toBe('')
+			expect(reason.trim(), 'a skipped record says why').not.toBe('No reason recorded.')
+		}
 
 		// The outcome report: every selected record once, the two that already read hoog skipped.
 		const [download] = await Promise.all([

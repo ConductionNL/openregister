@@ -43,6 +43,7 @@ use PHPUnit\Framework\TestCase;
  * @uses \OCA\OpenRegister\Event\AbstractSchemaEvent
  * @uses \OCA\OpenRegister\Event\RegisterUpdatedEvent
  * @uses \OCA\OpenRegister\Event\SchemaUpdatedEvent
+ * @uses \OCA\OpenRegister\Service\Object\PermissionCheckOptions
  */
 final class AuthorizationCacheEvictionScopeTest extends TestCase {
 

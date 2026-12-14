@@ -135,7 +135,6 @@ SHALL never raise a fatal. The service method SHALL return
   an authenticated user
 - **THEN** the response is `200 { results, total, limit: 10, offset: 0 }` with
   normalised page rows matching the query
-- @e2e exclude Backend API endpoint resolved through OpenConnector; verified by PHPUnit + Newman, not a browser flow.
 
 #### Scenario: unconfigured source fails closed
 
@@ -143,11 +142,9 @@ SHALL never raise a fatal. The service method SHALL return
 - **WHEN** `GET /api/integrations/xwiki/search?q=anything` is called
 - **THEN** the response is `503 { error, details: { cause } }` with a cause of
   `openconnector-down` or `openconnector-source-missing`, and no fatal/500
-- @e2e exclude Backend degradation path; verified by PHPUnit + Newman, not a browser flow.
 
 #### Scenario: limit and offset are clamped
 
 - **GIVEN** the search endpoint
 - **WHEN** it is called with `limit=9999` and `offset=-5`
 - **THEN** the resolved `limit` is 100 and `offset` is 0 in the response envelope
-- @e2e exclude Backend input-clamping; verified by PHPUnit, not a browser flow.

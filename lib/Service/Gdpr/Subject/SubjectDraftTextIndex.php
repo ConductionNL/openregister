@@ -105,27 +105,11 @@ class SubjectDraftTextIndex {
 		}
 
 		$grouped = [];
-		foreach ($this->tables() as $table) {
-			foreach ($this->drafts(table: $table, scope: [$rbac, $multitenancy]) as $object) {
-				$key = self::groupKey(object: $object);
-				$values = self::matchedValues(data: (array)$object->getObject(), subject: $subject, wholeWord: $query->mode !== 'ilike');
-				if ($key === null || $values === []) {
-					continue;
-				}
-
-				$grouped[$key] = [
-					'object_id' => (int)($object->getId() ?? 0),
-					'object_uuid' => (string)($object->getUuid() ?? ''),
-					'gdprEntities' => array_map(
-						static fn (string $value): array => [
-							'type' => (string)($query->type ?? 'text'),
-							'value' => $value,
-							'category' => self::CATEGORY,
-							'detectedAt' => '',
-						],
-						$values
-					),
-				];
+		foreach ($this->allDrafts(scope: [$rbac, $multitenancy]) as $object) {
+			$key = self::groupKey(object: $object);
+			$row = self::rowOf(object: $object, query: $query);
+			if ($key !== null && $row !== null) {
+				$grouped[$key] = $row;
 			}
 		}
 
@@ -134,33 +118,75 @@ class SubjectDraftTextIndex {
 	}//end discover()
 
 	/**
+	 * One draft's matched values as its discovery row, or null when nothing in it matches.
+	 *
+	 * @param ObjectEntity $object The draft.
+	 * @param SubjectQuery $query  The subject, the match mode and the entity type.
+	 *
+	 * @return array{object_id: int, object_uuid: string, gdprEntities: list<array<string, string>>}|null The row.
+	 */
+	private static function rowOf(ObjectEntity $object, SubjectQuery $query): ?array {
+		$subject = mb_strtolower(trim($query->subjectId));
+		$values  = self::matchedValues(data: (array)$object->getObject(), subject: $subject, wholeWord: $query->mode !== 'ilike');
+		if ($values === []) {
+			return null;
+		}
+
+		return [
+			'object_id' => (int)($object->getId() ?? 0),
+			'object_uuid' => (string)($object->getUuid() ?? ''),
+			'gdprEntities' => self::entities(values: $values, type: (string)($query->type ?? 'text')),
+		];
+	}//end rowOf()
+
+	/**
+	 * The matched values as entity rows of the draft category.
+	 *
+	 * @param list<string> $values The matched values.
+	 * @param string       $type   The entity type.
+	 *
+	 * @return list<array<string, string>> The rows.
+	 */
+	private static function entities(array $values, string $type): array {
+		return array_map(
+			static fn (string $value): array => [
+				'type' => $type,
+				'value' => $value,
+				'category' => self::CATEGORY,
+				'detectedAt' => '',
+			],
+			$values
+		);
+	}//end entities()
+
+	/**
+	 * The drafts of every register and schema the caller may read, table by table.
+	 *
+	 * @param array{0: bool, 1: bool} $scope RBAC and tenant scoping.
+	 *
+	 * @return iterable<ObjectEntity>
+	 */
+	private function allDrafts(array $scope): iterable {
+		foreach ($this->tables() as $table) {
+			yield from $this->drafts(table: $table, scope: $scope);
+		}
+
+	}//end allDrafts()
+
+	/**
 	 * Every register and schema pair; none when they cannot be read.
 	 *
 	 * @return list<array{register: int, schema: int}>
 	 */
 	private function tables(): array {
-		try {
-			$schemas = $this->schemas->findAll(_rbac: false, _multitenancy: false);
-		} catch (\Throwable $e) {
-			$this->logger->warning(message: '[DSR] Schemas for the draft pass could not be read', context: ['error' => $e::class]);
-			return [];
-		}
-
 		$tables = [];
-		foreach ($schemas as $schema) {
+		foreach ($this->allSchemas() as $schema) {
 			$schemaId = (int)($schema->getId() ?? 0);
 			if ($schemaId <= 0) {
 				continue;
 			}
 
-			try {
-				$registerIds = $this->registers->getAllRegisterIdsWithSchema(schemaId: $schemaId);
-			} catch (\Throwable $e) {
-				$this->logger->warning(message: '[DSR] Registers of a schema could not be read', context: ['schema' => $schemaId, 'error' => $e::class]);
-				continue;
-			}
-
-			foreach ($registerIds as $registerId) {
+			foreach ($this->registerIdsOf(schemaId: $schemaId) as $registerId) {
 				$tables[] = ['register' => (int)$registerId, 'schema' => $schemaId];
 			}
 		}
@@ -168,6 +194,38 @@ class SubjectDraftTextIndex {
 		return $tables;
 
 	}//end tables()
+
+	/**
+	 * Every schema, unscoped; none when they cannot be read.
+	 *
+	 * @return array<int, mixed> The schemas.
+	 */
+	private function allSchemas(): array {
+		try {
+			return $this->schemas->findAll(_rbac: false, _multitenancy: false);
+		} catch (\Throwable $e) {
+			$this->logger->warning(message: '[DSR] Schemas for the draft pass could not be read', context: ['error' => $e::class]);
+			return [];
+		}
+
+	}//end allSchemas()
+
+	/**
+	 * The registers a schema lives in; none when they cannot be read.
+	 *
+	 * @param int $schemaId The schema id.
+	 *
+	 * @return int[] The register ids.
+	 */
+	private function registerIdsOf(int $schemaId): array {
+		try {
+			return $this->registers->getAllRegisterIdsWithSchema(schemaId: $schemaId);
+		} catch (\Throwable $e) {
+			$this->logger->warning(message: '[DSR] Registers of a schema could not be read', context: ['schema' => $schemaId, 'error' => $e::class]);
+			return [];
+		}
+
+	}//end registerIdsOf()
 
 	/**
 	 * The drafts in one register and schema the caller may read; none on failure.
@@ -178,8 +236,26 @@ class SubjectDraftTextIndex {
 	 * @return list<ObjectEntity>
 	 */
 	private function drafts(array $table, array $scope): array {
+		$found = $this->searchDrafts(table: $table, scope: $scope);
+		if (is_array($found) === false) {
+			return [];
+		}
+
+		return array_values(array_filter($found, static fn ($object): bool => $object instanceof ObjectEntity));
+
+	}//end drafts()
+
+	/**
+	 * The raw draft search of one register and schema; an empty list on failure.
+	 *
+	 * @param array{register: int, schema: int} $table The register and schema.
+	 * @param array{0: bool, 1: bool}           $scope RBAC and tenant scoping.
+	 *
+	 * @return mixed What the search answered.
+	 */
+	private function searchDrafts(array $table, array $scope): mixed {
 		try {
-			$found = $this->objects->searchObjects(
+			return $this->objects->searchObjects(
 				query: ['@self' => $table, '_limit' => self::DRAFT_LIMIT, '_drafts' => self::DRAFTS_ONLY],
 				rbac: $scope[0],
 				multitenancy: $scope[1]
@@ -193,13 +269,7 @@ class SubjectDraftTextIndex {
 			return [];
 		}
 
-		if (is_array($found) === false) {
-			return [];
-		}
-
-		return array_values(array_filter($found, static fn ($object): bool => $object instanceof ObjectEntity));
-
-	}//end drafts()
+	}//end searchDrafts()
 
 	/**
 	 * The text values of a payload that hold the subject, each once.

@@ -22,15 +22,8 @@ declare(strict_types=1);
 
 namespace OCA\OpenRegister\Controller\Support;
 
-use OCA\OpenRegister\Kernel\Contracts\Core\AuditEntryWriterInterface;
 use OCA\OpenRegister\Service\Authorization\AppPasswordIssuerInterface;
 use OCA\OpenRegister\Service\Authorization\MachineCredentialService;
-use OCA\OpenRegister\Service\Rbac\PermissionCatalogueInterface;
-use OCA\OpenRegister\Service\Rbac\PersonalTokenGrantStore;
-use OCA\OpenRegister\Service\Rbac\TokenGrantValidator;
-use OCP\IGroupManager;
-use OCP\IUserManager;
-use Psr\Log\LoggerInterface;
 
 /**
  * The collaborators of MachineCredentialsController, wired by DI autowiring.
@@ -41,26 +34,16 @@ final class MachineCredentialsServices {
 	/**
 	 * Bundle the services.
 	 *
-	 * @param MachineCredentialService     $accounts  Provisions and describes service accounts.
-	 * @param AppPasswordIssuerInterface   $passwords Issues and revokes the account's app password.
-	 * @param PersonalTokenGrantStore      $grants    Keeps the grant on the issued token.
-	 * @param TokenGrantValidator          $validator Refuses a grant that cannot be issued.
-	 * @param PermissionCatalogueInterface $catalogue The verbs this instance knows.
-	 * @param IGroupManager                $groups    Tells an administrator.
-	 * @param IUserManager                 $users     Disables a revoked account.
-	 * @param AuditEntryWriterInterface    $trail     Records the administrative act.
-	 * @param LoggerInterface              $logger    Logs an audit row that could not be written.
+	 * @param MachineCredentialService          $accounts  Provisions and describes service accounts.
+	 * @param AppPasswordIssuerInterface        $passwords Issues and revokes the account's app password.
+	 * @param MachineCredentialGrantServices    $grants    The grant store, validator and verb catalogue.
+	 * @param MachineCredentialPlatformServices $platform  Users, groups, audit trail and logger.
 	 */
 	public function __construct(
 		public readonly MachineCredentialService $accounts,
 		public readonly AppPasswordIssuerInterface $passwords,
-		public readonly PersonalTokenGrantStore $grants,
-		public readonly TokenGrantValidator $validator,
-		public readonly PermissionCatalogueInterface $catalogue,
-		public readonly IGroupManager $groups,
-		public readonly IUserManager $users,
-		public readonly AuditEntryWriterInterface $trail,
-		public readonly LoggerInterface $logger,
+		public readonly MachineCredentialGrantServices $grants,
+		public readonly MachineCredentialPlatformServices $platform,
 	) {
 	}//end __construct()
 }//end class

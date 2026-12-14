@@ -33,6 +33,7 @@ namespace OCA\OpenRegister\Controller;
 
 use OCA\OpenRegister\Db\ConfigurationBinding;
 use OCA\OpenRegister\Service\ConfigurationDeployment\ConfigurationBundleService;
+use OCA\OpenRegister\Service\ConfigurationDeployment\ConfigurationMatrixCopy;
 use OCA\OpenRegister\Service\ConfigurationDeployment\DeploymentRefusedException;
 use OCP\AppFramework\Controller;
 use OCP\AppFramework\Http;
@@ -112,6 +113,9 @@ class ConfigurationBundleController extends Controller {
 	 * @return JSONResponse The binding, or the refusal.
 	 *
 	 * @spec openspec/specs/configuration-deployment/spec.md
+	 *
+	 * @auth admin-only Nextcloud's default posture: this method carries no NoAdminRequired, PublicPage or
+	 *   AuthorizedAdminSetting attribute, so the security middleware refuses every non-administrator (403).
 	 */
 	public function bind(string $id): JSONResponse {
 		try {
@@ -143,6 +147,9 @@ class ConfigurationBundleController extends Controller {
 	 * @return JSONResponse Whether a binding was removed.
 	 *
 	 * @spec openspec/specs/configuration-deployment/spec.md
+	 *
+	 * @auth admin-only Nextcloud's default posture: this method carries no NoAdminRequired, PublicPage or
+	 *   AuthorizedAdminSetting attribute, so the security middleware refuses every non-administrator (403).
 	 */
 	public function unbind(string $id, string $subject): JSONResponse {
 		$removed = $this->bundles->unbind(subject: $subject);
@@ -172,15 +179,20 @@ class ConfigurationBundleController extends Controller {
 	 * @return JSONResponse What was drafted, or the refusal.
 	 *
 	 * @spec openspec/specs/configuration-deployment/spec.md
+	 *
+	 * @auth admin-only Nextcloud's default posture: this method carries no NoAdminRequired, PublicPage or
+	 *   AuthorizedAdminSetting attribute, so the security middleware refuses every non-administrator (403).
 	 */
 	public function copy(string $id): JSONResponse {
 		try {
 			$copied = $this->bundles->copyMatrix(
 				setUuid: $id,
-				prefix: (string)($this->request->getParam(key: 'prefix') ?? ''),
-				fromRef: (string)($this->request->getParam(key: 'from') ?? ''),
-				toRef: (string)($this->request->getParam(key: 'to') ?? ''),
-				layer: $this->optional(key: 'layer')
+				copy: new ConfigurationMatrixCopy(
+					prefix: (string)($this->request->getParam(key: 'prefix') ?? ''),
+					fromRef: (string)($this->request->getParam(key: 'from') ?? ''),
+					toRef: (string)($this->request->getParam(key: 'to') ?? ''),
+					layer: $this->optional(key: 'layer')
+				)
 			);
 		} catch (DeploymentRefusedException $exception) {
 			return new JSONResponse(

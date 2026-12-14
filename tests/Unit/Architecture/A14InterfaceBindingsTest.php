@@ -91,7 +91,7 @@ final class A14InterfaceBindingsTest extends TestCase {
 		],
 		IntegrationIdIndexInterface::class => [
 			'Repair/LogDanglingLinkedTypes.php',
-			'Service/Integration/PropertyReferenceTypeValidator.php',
+			// PropertyReferenceTypeValidator types against IntegrationCatalogueInterface since Y52 (#14819), pinned in Y52IntegrationsCorePortsTest.
 			'Service/LinkedEntityIntegrations.php',
 			'Service/LinkedEntityService.php',
 		],

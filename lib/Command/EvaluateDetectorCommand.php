@@ -22,6 +22,7 @@ declare(strict_types=1);
 namespace OCA\OpenRegister\Command;
 
 use InvalidArgumentException;
+use OCA\OpenRegister\Service\Anonymisation\DetectorEvaluation;
 use OCA\OpenRegister\Service\Anonymisation\DetectorEvaluationService;
 use OCA\OpenRegister\Service\Anonymisation\EvaluationCorpus;
 use Psr\Container\ContainerInterface;
@@ -80,21 +81,29 @@ class EvaluateDetectorCommand extends Command {
 			->setDescription(
 				description: 'Measure precision and recall of a detection backend over an annotated corpus '
 					. 'and store them with the detector version'
-			)
-			->addOption(
-				name: 'corpus',
-				shortcut: null,
-				mode: InputOption::VALUE_REQUIRED,
-				description: 'The corpus directory (holding corpus.json); defaults to the shipped nl-woo-synthetic corpus'
-			)
-			->addOption(
-				name: 'method',
-				shortcut: null,
-				mode: InputOption::VALUE_REQUIRED,
-				description: 'The backend to measure (regex, presidio, openanonymiser, llm, hybrid); defaults to the effective one'
-			)
-			->addOption(name: 'json', shortcut: null, mode: InputOption::VALUE_NONE, description: 'Print the result as JSON');
+			);
+		$this->addValueOption(
+			name: 'corpus',
+			description: 'The corpus directory (holding corpus.json); defaults to the shipped nl-woo-synthetic corpus'
+		);
+		$this->addValueOption(
+			name: 'method',
+			description: 'The backend to measure (regex, presidio, openanonymiser, llm, hybrid); defaults to the effective one'
+		);
+		$this->addOption(name: 'json', shortcut: null, mode: InputOption::VALUE_NONE, description: 'Print the result as JSON');
 	}//end configure()
+
+	/**
+	 * Add an option that takes a value.
+	 *
+	 * @param string $name        The option name.
+	 * @param string $description The option description.
+	 *
+	 * @return void
+	 */
+	private function addValueOption(string $name, string $description): void {
+		$this->addOption(name: $name, shortcut: null, mode: InputOption::VALUE_REQUIRED, description: $description);
+	}//end addValueOption()
 
 	/**
 	 * Run the evaluation and print the figures.
@@ -107,18 +116,8 @@ class EvaluateDetectorCommand extends Command {
 	 * @spec openspec/changes/anonymisation-discloses-itself/specs/anonymisation-disclosure/spec.md#requirement-precision-and-recall-are-measured-over-a-named-corpus-and-published-with-the-detector-version-req-adi-002
 	 */
 	protected function execute(InputInterface $input, OutputInterface $output): int {
-		$service = $this->container->get(DetectorEvaluationService::class);
-		$method  = (string) ($input->getOption('method') ?? '');
-		if ($method === '') {
-			$method = $service->effectiveMethod();
-		}
-
-		try {
-			$corpus     = EvaluationCorpus::fromDirectory(directory: $this->corpusDirectory(option: $input->getOption('corpus')));
-			$evaluation = $service->evaluate(corpus: $corpus, method: $method);
-		} catch (InvalidArgumentException $exception) {
-			$output->writeln('<error>' . $exception->getMessage() . '</error>');
-
+		$evaluation = $this->measure(input: $input, output: $output);
+		if ($evaluation === null) {
 			return 1;
 		}
 
@@ -128,7 +127,49 @@ class EvaluateDetectorCommand extends Command {
 			return 0;
 		}
 
-		$output->writeln(sprintf('%s over %s version %s, measured %s:', $method, $corpus->name, $corpus->version, $evaluation->measuredAt));
+		$this->printFigures(evaluation: $evaluation, output: $output);
+
+		return 0;
+	}//end execute()
+
+	/**
+	 * Run the evaluation, or print why the corpus or the backend is refused.
+	 *
+	 * @param InputInterface  $input  The input.
+	 * @param OutputInterface $output The output.
+	 *
+	 * @return DetectorEvaluation|null The figures, or null when refused.
+	 */
+	private function measure(InputInterface $input, OutputInterface $output): ?DetectorEvaluation {
+		$service = $this->container->get(DetectorEvaluationService::class);
+		$method  = (string) ($input->getOption('method') ?? '');
+		if ($method === '') {
+			$method = $service->effectiveMethod();
+		}
+
+		try {
+			$corpus = EvaluationCorpus::fromDirectory(directory: $this->corpusDirectory(option: $input->getOption('corpus')));
+
+			return $service->evaluate(corpus: $corpus, method: $method);
+		} catch (InvalidArgumentException $exception) {
+			$output->writeln('<error>' . $exception->getMessage() . '</error>');
+
+			return null;
+		}
+	}//end measure()
+
+	/**
+	 * Print the figures per entity type under a heading naming the method and corpus.
+	 *
+	 * @param DetectorEvaluation $evaluation The figures.
+	 * @param OutputInterface    $output     The output.
+	 *
+	 * @return void
+	 */
+	private function printFigures(DetectorEvaluation $evaluation, OutputInterface $output): void {
+		$output->writeln(
+			sprintf('%s over %s version %s, measured %s:', $evaluation->method, $evaluation->corpus, $evaluation->corpusVersion, $evaluation->measuredAt)
+		);
 		foreach ($evaluation->types as $type => $figures) {
 			$output->writeln(
 				sprintf(
@@ -140,9 +181,7 @@ class EvaluateDetectorCommand extends Command {
 				)
 			);
 		}
-
-		return 0;
-	}//end execute()
+	}//end printFigures()
 
 	/**
 	 * The corpus directory: the option, else the shipped corpus.

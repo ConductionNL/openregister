@@ -624,36 +624,41 @@ class MoveObject implements MoveObjectInterface {
 	 * @return void
 	 */
 	private function record(ObjectMove $move, bool $stranded): void {
-		$object  = $move->object;
-		$actorId = null;
-		if ($move->actor !== '') {
-			$actorId = $move->actor;
-		}
-
 		try {
-			$this->recording->auditTrail->writeObjectEvent(
-				entry: new ObjectAuditEntry(
-					object: $object,
-					action: self::ACTION,
-					context: [
-						'from' => $move->source->ids(),
-						'to' => $move->target->ids(),
-						'strandedSourceRow' => $stranded,
-					],
-					actorId: $actorId
-				)
-			);
+			$this->recording->auditTrail->writeObjectEvent(entry: self::auditEntry(move: $move, stranded: $stranded));
 		} catch (Throwable $e) {
 			// The move happened. Failing it now would leave the object moved
 			// and the caller told it was not, which is the one state nobody
 			// can act on.
 			$this->recording->logger->warning(
-				message: '[MoveObject] the move of ' . (string)$object->getUuid()
+				message: '[MoveObject] the move of ' . (string)$move->object->getUuid()
 					. ' could not be recorded: ' . $e->getMessage(),
 				context: ['file' => __FILE__, 'line' => __LINE__]
 			);
 		}
 	}//end record()
+
+	/**
+	 * The `moved` audit entry: both addresses, whether the old row survived, and who moved it.
+	 *
+	 * @param ObjectMove $move     The move; its actor is who moved it.
+	 * @param boolean    $stranded Whether the old row survived.
+	 *
+	 * @return ObjectAuditEntry The entry.
+	 */
+	private static function auditEntry(ObjectMove $move, bool $stranded): ObjectAuditEntry {
+		$actorId = null;
+		if ($move->actor !== '') {
+			$actorId = $move->actor;
+		}
+
+		return new ObjectAuditEntry(
+			object: $move->object,
+			action: self::ACTION,
+			context: ['from' => $move->source->ids(), 'to' => $move->target->ids(), 'strandedSourceRow' => $stranded],
+			actorId: $actorId
+		);
+	}//end auditEntry()
 
 	/**
 	 * A refusal shaped like every other answer.

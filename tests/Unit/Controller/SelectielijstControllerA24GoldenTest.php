@@ -134,7 +134,7 @@ class SelectielijstControllerA24GoldenTest extends TestCase {
 
 		$response = $this->controller->{$action}();
 
-		$this->assertSame([401, ['error' => 'Niet geauthenticeerd']], [$response->getStatus(), $response->getData()]);
+		$this->assertSame([401, ['error' => 'Not authenticated']], [$response->getStatus(), $response->getData()]);
 	}
 
 	/**
@@ -151,7 +151,7 @@ class SelectielijstControllerA24GoldenTest extends TestCase {
 		$response = $this->controller->{$action}();
 
 		$this->assertSame(
-			[403, ['error' => 'Onvoldoende rechten: archivaris rol is vereist']],
+			[403, ['error' => 'Insufficient rights: the archivist role is required']],
 			[$response->getStatus(), $response->getData()]
 		);
 	}

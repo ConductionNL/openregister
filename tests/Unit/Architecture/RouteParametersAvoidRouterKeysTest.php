@@ -22,6 +22,7 @@ declare(strict_types=1);
 
 namespace OCA\OpenRegister\Tests\Unit\Architecture;
 
+use OCA\OpenRegister\Middleware\Support\ApiPathAliases;
 use PHPUnit\Framework\TestCase;
 
 /**
@@ -42,6 +43,9 @@ class RouteParametersAvoidRouterKeysTest extends TestCase {
 	private function routes(): array {
 		$file = include dirname(__DIR__, 3) . '/appinfo/routes.php';
 		$this->assertIsArray($file, 'appinfo/routes.php must return an array');
+		// The `{action}` version prefix of a folded route is ApiPathAliases' own, dropped
+		// by the router on purpose; list each path as it is served.
+		$file = ApiPathAliases::expanded(routes: $file);
 
 		$routes = [];
 		foreach ($file as $section) {

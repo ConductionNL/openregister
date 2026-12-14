@@ -75,44 +75,88 @@ class IdentityBreachCounter {
 	public function warningFor(Schema $schema, ?array $priorConfig): ?array {
 		$evaluator = new UniqueConstraintEvaluator();
 		$identity  = $evaluator->identity(configuration: $schema->getConfiguration());
-		if ($identity === null) {
+		if ($identity === null || self::isUnchanged(evaluator: $evaluator, identity: $identity, priorConfig: $priorConfig) === true) {
 			return null;
 		}
 
-		$before = $evaluator->identity(configuration: $priorConfig);
-		if ($before !== null && $before['properties'] === $identity['properties']) {
-			return null;
-		}
-
-		$objects = $this->objectService->findAll(
-			config: ['filters' => ['schema' => $schema->getId()], 'limit' => self::SCAN_CAP],
-			_rbac: false,
-			_multitenancy: false
-		);
-
+		$objects  = $this->objectsOf(schema: $schema);
 		$breaches = self::breaches(evaluator: $evaluator, identity: $identity, objects: $objects);
 		if ($breaches === 0) {
 			return null;
 		}
 
-		$capped = count($objects) >= self::SCAN_CAP;
+		return self::warning(name: $identity['name'], breaches: $breaches, capped: count($objects) >= self::SCAN_CAP);
+	}//end warningFor()
+
+	/**
+	 * Whether the prior configuration declared an identity over the same properties.
+	 *
+	 * @param UniqueConstraintEvaluator                                      $evaluator   The evaluator.
+	 * @param array{name:string,properties:array<int,string>,action:string} $identity    The declared identity.
+	 * @param array|null                                                     $priorConfig The configuration before the update.
+	 *
+	 * @return bool True when the identity was already enforced.
+	 */
+	private static function isUnchanged(UniqueConstraintEvaluator $evaluator, array $identity, ?array $priorConfig): bool {
+		$before = $evaluator->identity(configuration: $priorConfig);
+		return $before !== null && $before['properties'] === $identity['properties'];
+	}//end isUnchanged()
+
+	/**
+	 * Up to SCAN_CAP objects of the schema, whoever may read them.
+	 *
+	 * @param Schema $schema The schema.
+	 *
+	 * @return array<int|string, mixed> The objects.
+	 */
+	private function objectsOf(Schema $schema): array {
+		return $this->objectService->findAll(
+			config: ['filters' => ['schema' => $schema->getId()], 'limit' => self::SCAN_CAP],
+			_rbac: false,
+			_multitenancy: false
+		);
+	}//end objectsOf()
+
+	/**
+	 * The warning for a number of breaches under one identity.
+	 *
+	 * @param string $name     The identity name.
+	 * @param int    $breaches The number of breaches.
+	 * @param bool   $capped   Whether the scan stopped at SCAN_CAP.
+	 *
+	 * @return array{identity: string, breaches: int, capped: bool, message: string} The warning.
+	 */
+	private static function warning(string $name, int $breaches, bool $capped): array {
+		return [
+			'identity' => $name,
+			'breaches' => $breaches,
+			'capped' => $capped,
+			'message' => self::message(name: $name, breaches: $breaches, capped: $capped),
+		];
+	}//end warning()
+
+	/**
+	 * The maintainer-facing message of a warning; a capped scan says "At least".
+	 *
+	 * @param string $name     The identity name.
+	 * @param int    $breaches The number of breaches.
+	 * @param bool   $capped   Whether the scan stopped at SCAN_CAP.
+	 *
+	 * @return string The message.
+	 */
+	private static function message(string $name, int $breaches, bool $capped): string {
 		$prefix = '';
 		if ($capped === true) {
 			$prefix = 'At least ';
 		}
 
-		return [
-			'identity' => $identity['name'],
-			'breaches' => $breaches,
-			'capped' => $capped,
-			'message' => sprintf(
-				'%s%d existing object(s) share a key under the identity "%s". A lookup by such a key answers 409 until the duplicates are made unique.',
-				$prefix,
-				$breaches,
-				$identity['name']
-			),
-		];
-	}//end warningFor()
+		return sprintf(
+			'%s%d existing object(s) share a key under the identity "%s". A lookup by such a key answers 409 until the duplicates are made unique.',
+			$prefix,
+			$breaches,
+			$name
+		);
+	}//end message()
 
 	/**
 	 * The objects beyond the first per key: two objects with one key are one breach.
@@ -134,11 +178,7 @@ class IdentityBreachCounter {
 				continue;
 			}
 
-			if (isset($seen[$key]) === true) {
-				$breaches++;
-				continue;
-			}
-
+			$breaches  += (int)isset($seen[$key]);
 			$seen[$key] = true;
 		}
 

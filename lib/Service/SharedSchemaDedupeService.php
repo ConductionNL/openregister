@@ -546,7 +546,7 @@ class SharedSchemaDedupeService implements SharedSchemaDedupeServiceInterface {
 	private function loadRegisters(): array {
 		$registers = [];
 		// No instanceof filter: findAll() is declared to return Register[].
-		foreach ($this->store->registerMapper->findAll(_rbac: false, _multitenancy: false) as $register) {
+		foreach ($this->store->registerMapper->findAll(_multitenancy: false) as $register) {
 			$registers[(int)$register->getId()] = $register;
 		}
 
