@@ -1,5 +1,17 @@
 {
     "translations": {
+        "A service account needs a name.": "Kont tas-servizz jeħtieġ isem.",
+        "A service account needs an owner group.": "Kont tas-servizz jeħtieġ grupp sid.",
+        "A service account needs a contact name.": "Kont tas-servizz jeħtieġ isem ta' kuntatt.",
+        "A service account needs a contact e-mail.": "Kont tas-servizz jeħtieġ indirizz elettroniku ta' kuntatt.",
+        "A service account needs a purpose.": "Kont tas-servizz jeħtieġ skop.",
+        "A user \"%s\" already exists.": "L-utent \"%s\" diġà jeżisti.",
+        "The user \"%s\" could not be created.": "L-utent \"%s\" ma setax jinħoloq.",
+        "The owner group \"%s\" does not exist.": "Il-grupp sid \"%s\" ma jeżistix.",
+        "\"%s\" is not a generated identifier.": "\"%s\" mhuwiex identifikatur iġġenerat.",
+        "The previous format is not usable: %s": "Il-format ta' qabel mhuwiex użabbli: %s",
+        "Schema %s has no property \"%s\".": "L-iskema %s m'għandhiex il-proprjetà \"%s\".",
+        "Unknown text search configuration for %s. Known: %s.": "Konfigurazzjoni tat-tfittxija tat-test mhux magħrufa għal %s. Magħrufa: %s.",
         "sharedWith must be a list of entries.": "sharedWith irid ikun lista ta' entrati.",
         "Share entry %s is not an object.": "L-entrata tal-qsim %s mhijiex oġġett.",
         "Share entry %s: id must be a non-empty name without commas.": "Entrata tal-qsim %s: id irid ikun isem mhux vojt mingħajr virgoli.",

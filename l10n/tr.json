@@ -1,5 +1,17 @@
 {
     "translations": {
+        "A service account needs a name.": "Bir hizmet hesabının adı olmalıdır.",
+        "A service account needs an owner group.": "Bir hizmet hesabının sahip grubu olmalıdır.",
+        "A service account needs a contact name.": "Bir hizmet hesabının iletişim kişisi adı olmalıdır.",
+        "A service account needs a contact e-mail.": "Bir hizmet hesabının iletişim e-postası olmalıdır.",
+        "A service account needs a purpose.": "Bir hizmet hesabının amacı olmalıdır.",
+        "A user \"%s\" already exists.": "\"%s\" kullanıcısı zaten var.",
+        "The user \"%s\" could not be created.": "\"%s\" kullanıcısı oluşturulamadı.",
+        "The owner group \"%s\" does not exist.": "\"%s\" sahip grubu mevcut değil.",
+        "\"%s\" is not a generated identifier.": "\"%s\" üretilmiş bir tanımlayıcı değil.",
+        "The previous format is not usable: %s": "Önceki biçim kullanılamıyor: %s",
+        "Schema %s has no property \"%s\".": "%s şemasının \"%s\" özelliği yok.",
+        "Unknown text search configuration for %s. Known: %s.": "%s için bilinmeyen metin arama yapılandırması. Bilinenler: %s.",
         "sharedWith must be a list of entries.": "sharedWith bir giriş listesi olmalıdır.",
         "Share entry %s is not an object.": "%s numaralı paylaşım girişi bir nesne değil.",
         "Share entry %s: id must be a non-empty name without commas.": "%s numaralı paylaşım girişi: id virgül içermeyen, boş olmayan bir ad olmalıdır.",

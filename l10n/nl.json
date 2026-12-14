@@ -1,5 +1,17 @@
 {
     "translations": {
+        "A service account needs a name.": "Een serviceaccount heeft een naam nodig.",
+        "A service account needs an owner group.": "Een serviceaccount heeft een eigenaarsgroep nodig.",
+        "A service account needs a contact name.": "Een serviceaccount heeft een contactnaam nodig.",
+        "A service account needs a contact e-mail.": "Een serviceaccount heeft een contact-e-mailadres nodig.",
+        "A service account needs a purpose.": "Een serviceaccount heeft een doel nodig.",
+        "A user \"%s\" already exists.": "Er bestaat al een gebruiker \"%s\".",
+        "The user \"%s\" could not be created.": "Gebruiker \"%s\" kon niet worden aangemaakt.",
+        "The owner group \"%s\" does not exist.": "Eigenaarsgroep \"%s\" bestaat niet.",
+        "\"%s\" is not a generated identifier.": "\"%s\" is geen gegenereerde identificatie.",
+        "The previous format is not usable: %s": "Het vorige formaat is niet bruikbaar: %s",
+        "Schema %s has no property \"%s\".": "Schema %s heeft geen eigenschap \"%s\".",
+        "Unknown text search configuration for %s. Known: %s.": "Onbekende tekstzoekconfiguratie voor %s. Bekend: %s.",
         "sharedWith must be a list of entries.": "sharedWith moet een lijst met regels zijn.",
         "Share entry %s is not an object.": "Deelregel %s is geen object.",
         "Share entry %s: id must be a non-empty name without commas.": "Deelregel %s: id moet een niet-lege naam zonder komma's zijn.",

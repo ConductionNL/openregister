@@ -1,5 +1,17 @@
 {
     "translations": {
+        "A service account needs a name.": "Un compte de service doit avoir un nom.",
+        "A service account needs an owner group.": "Un compte de service doit avoir un groupe propriétaire.",
+        "A service account needs a contact name.": "Un compte de service doit avoir un nom de contact.",
+        "A service account needs a contact e-mail.": "Un compte de service doit avoir une adresse e-mail de contact.",
+        "A service account needs a purpose.": "Un compte de service doit avoir une finalité.",
+        "A user \"%s\" already exists.": "L'utilisateur \"%s\" existe déjà.",
+        "The user \"%s\" could not be created.": "L'utilisateur \"%s\" n'a pas pu être créé.",
+        "The owner group \"%s\" does not exist.": "Le groupe propriétaire \"%s\" n'existe pas.",
+        "\"%s\" is not a generated identifier.": "\"%s\" n'est pas un identifiant généré.",
+        "The previous format is not usable: %s": "L'ancien format n'est pas utilisable : %s",
+        "Schema %s has no property \"%s\".": "Le schéma %s n'a pas de propriété \"%s\".",
+        "Unknown text search configuration for %s. Known: %s.": "Configuration de recherche textuelle inconnue pour %s. Connues : %s.",
         "sharedWith must be a list of entries.": "sharedWith doit être une liste d'entrées.",
         "Share entry %s is not an object.": "L'entrée de partage %s n'est pas un objet.",
         "Share entry %s: id must be a non-empty name without commas.": "Entrée de partage %s : id doit être un nom non vide sans virgules.",

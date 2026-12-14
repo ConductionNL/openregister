@@ -1,5 +1,17 @@
 {
     "translations": {
+        "A service account needs a name.": "Paslaugos paskyrai reikia pavadinimo.",
+        "A service account needs an owner group.": "Paslaugos paskyrai reikia savininkų grupės.",
+        "A service account needs a contact name.": "Paslaugos paskyrai reikia kontaktinio asmens vardo.",
+        "A service account needs a contact e-mail.": "Paslaugos paskyrai reikia kontaktinio el. pašto.",
+        "A service account needs a purpose.": "Paslaugos paskyrai reikia paskirties.",
+        "A user \"%s\" already exists.": "Naudotojas \"%s\" jau yra.",
+        "The user \"%s\" could not be created.": "Nepavyko sukurti naudotojo \"%s\".",
+        "The owner group \"%s\" does not exist.": "Savininkų grupės \"%s\" nėra.",
+        "\"%s\" is not a generated identifier.": "\"%s\" nėra generuojamas identifikatorius.",
+        "The previous format is not usable: %s": "Ankstesnis formatas netinkamas: %s",
+        "Schema %s has no property \"%s\".": "Schema %s neturi savybės \"%s\".",
+        "Unknown text search configuration for %s. Known: %s.": "Nežinoma teksto paieškos konfigūracija, skirta %s. Žinomos: %s.",
         "sharedWith must be a list of entries.": "sharedWith turi būti įrašų sąrašas.",
         "Share entry %s is not an object.": "Bendrinimo įrašas %s nėra objektas.",
         "Share entry %s: id must be a non-empty name without commas.": "Bendrinimo įrašas %s: id turi būti netuščias pavadinimas be kablelių.",

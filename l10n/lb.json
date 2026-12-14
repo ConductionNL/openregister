@@ -1,5 +1,17 @@
 {
     "translations": {
+        "A service account needs a name.": "E Servicekont brauch en Numm.",
+        "A service account needs an owner group.": "E Servicekont brauch eng Besëtzergrupp.",
+        "A service account needs a contact name.": "E Servicekont brauch e Kontaktnumm.",
+        "A service account needs a contact e-mail.": "E Servicekont brauch eng Kontakt-E-Mail.",
+        "A service account needs a purpose.": "E Servicekont brauch en Zweck.",
+        "A user \"%s\" already exists.": "De Benotzer \"%s\" gëtt et schonn.",
+        "The user \"%s\" could not be created.": "De Benotzer \"%s\" konnt net ugeluecht ginn.",
+        "The owner group \"%s\" does not exist.": "D'Besëtzergrupp \"%s\" gëtt et net.",
+        "\"%s\" is not a generated identifier.": "\"%s\" ass keen generéierten Identifiant.",
+        "The previous format is not usable: %s": "Dat viregt Format ass net benotzbar: %s",
+        "Schema %s has no property \"%s\".": "De Schema %s huet keng Eegenschaft \"%s\".",
+        "Unknown text search configuration for %s. Known: %s.": "Onbekannt Textsich-Konfiguratioun fir %s. Bekannt: %s.",
         "sharedWith must be a list of entries.": "sharedWith muss eng Lëscht vun Entréeë sinn.",
         "Share entry %s is not an object.": "D'Deelentrée %s ass keen Objet.",
         "Share entry %s: id must be a non-empty name without commas.": "Deelentrée %s: id muss en net eidelen Numm ouni Kommaen sinn.",

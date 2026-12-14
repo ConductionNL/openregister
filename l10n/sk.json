@@ -1,5 +1,17 @@
 {
     "translations": {
+        "A service account needs a name.": "Servisný účet potrebuje názov.",
+        "A service account needs an owner group.": "Servisný účet potrebuje vlastnícku skupinu.",
+        "A service account needs a contact name.": "Servisný účet potrebuje meno kontaktnej osoby.",
+        "A service account needs a contact e-mail.": "Servisný účet potrebuje kontaktný e-mail.",
+        "A service account needs a purpose.": "Servisný účet potrebuje účel.",
+        "A user \"%s\" already exists.": "Používateľ \"%s\" už existuje.",
+        "The user \"%s\" could not be created.": "Používateľa \"%s\" sa nepodarilo vytvoriť.",
+        "The owner group \"%s\" does not exist.": "Vlastnícka skupina \"%s\" neexistuje.",
+        "\"%s\" is not a generated identifier.": "\"%s\" nie je generovaný identifikátor.",
+        "The previous format is not usable: %s": "Predchádzajúci formát nie je použiteľný: %s",
+        "Schema %s has no property \"%s\".": "Schéma %s nemá vlastnosť \"%s\".",
+        "Unknown text search configuration for %s. Known: %s.": "Neznáma konfigurácia textového vyhľadávania pre %s. Známe: %s.",
         "sharedWith must be a list of entries.": "sharedWith musí byť zoznam položiek.",
         "Share entry %s is not an object.": "Položka zdieľania %s nie je objekt.",
         "Share entry %s: id must be a non-empty name without commas.": "Položka zdieľania %s: id musí byť neprázdny názov bez čiarok.",

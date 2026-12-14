@@ -308,7 +308,7 @@ class IdentifierSchemeMigrationService {
 	private function propertyOf(Schema $schema, string $property): array {
 		$definition = ($schema->getProperties()[$property] ?? null);
 		if (is_array($definition) === false) {
-			throw new InvalidArgumentException(sprintf('Schema %d has no property "%s".', (int)$schema->getId(), $property));
+			throw new InvalidArgumentException(sprintf('Schema %s has no property "%s".', (string)$schema->getId(), $property));
 		}
 
 		return $definition;

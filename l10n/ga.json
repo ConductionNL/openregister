@@ -1,5 +1,17 @@
 {
     "translations": {
+        "A service account needs a name.": "Teastaíonn ainm ó chuntas seirbhíse.",
+        "A service account needs an owner group.": "Teastaíonn grúpa úinéara ó chuntas seirbhíse.",
+        "A service account needs a contact name.": "Teastaíonn ainm teagmhála ó chuntas seirbhíse.",
+        "A service account needs a contact e-mail.": "Teastaíonn ríomhphost teagmhála ó chuntas seirbhíse.",
+        "A service account needs a purpose.": "Teastaíonn cuspóir ó chuntas seirbhíse.",
+        "A user \"%s\" already exists.": "Tá an t-úsáideoir \"%s\" ann cheana.",
+        "The user \"%s\" could not be created.": "Níorbh fhéidir an t-úsáideoir \"%s\" a chruthú.",
+        "The owner group \"%s\" does not exist.": "Níl an grúpa úinéara \"%s\" ann.",
+        "\"%s\" is not a generated identifier.": "Ní aitheantóir ginte é \"%s\".",
+        "The previous format is not usable: %s": "Níl an formáid roimhe seo inúsáidte: %s",
+        "Schema %s has no property \"%s\".": "Maidir le scéimre %s, níl an t-airí \"%s\" aige.",
+        "Unknown text search configuration for %s. Known: %s.": "Cumraíocht chuardaigh téacs anaithnid do %s. Ar eolas: %s.",
         "sharedWith must be a list of entries.": "Ní mór do sharedWith a bheith ina liosta iontrálacha.",
         "Share entry %s is not an object.": "Ní réad é an iontráil chomhroinnte %s.",
         "Share entry %s: id must be a non-empty name without commas.": "Iontráil chomhroinnte %s: ní mór do id a bheith ina ainm neamhfholamh gan camóga.",

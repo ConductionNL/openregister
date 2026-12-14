@@ -1,5 +1,17 @@
 {
     "translations": {
+        "A service account needs a name.": "Un compte de servei necessita un nom.",
+        "A service account needs an owner group.": "Un compte de servei necessita un grup propietari.",
+        "A service account needs a contact name.": "Un compte de servei necessita un nom de contacte.",
+        "A service account needs a contact e-mail.": "Un compte de servei necessita un correu electrònic de contacte.",
+        "A service account needs a purpose.": "Un compte de servei necessita una finalitat.",
+        "A user \"%s\" already exists.": "L'usuari \"%s\" ja existeix.",
+        "The user \"%s\" could not be created.": "No s'ha pogut crear l'usuari \"%s\".",
+        "The owner group \"%s\" does not exist.": "El grup propietari \"%s\" no existeix.",
+        "\"%s\" is not a generated identifier.": "\"%s\" no és un identificador generat.",
+        "The previous format is not usable: %s": "El format anterior no és utilitzable: %s",
+        "Schema %s has no property \"%s\".": "L'esquema %s no té la propietat \"%s\".",
+        "Unknown text search configuration for %s. Known: %s.": "Configuració de cerca de text desconeguda per a %s. Conegudes: %s.",
         "sharedWith must be a list of entries.": "sharedWith ha de ser una llista d'entrades.",
         "Share entry %s is not an object.": "L'entrada de compartició %s no és un objecte.",
         "Share entry %s: id must be a non-empty name without commas.": "Entrada de compartició %s: id ha de ser un nom no buit sense comes.",

@@ -1,5 +1,17 @@
 {
     "translations": {
+        "A service account needs a name.": "Сервисной учётной записи нужно имя.",
+        "A service account needs an owner group.": "Сервисной учётной записи нужна группа-владелец.",
+        "A service account needs a contact name.": "Сервисной учётной записи нужно имя контактного лица.",
+        "A service account needs a contact e-mail.": "Сервисной учётной записи нужен контактный e-mail.",
+        "A service account needs a purpose.": "Сервисной учётной записи нужна цель.",
+        "A user \"%s\" already exists.": "Пользователь \"%s\" уже существует.",
+        "The user \"%s\" could not be created.": "Не удалось создать пользователя \"%s\".",
+        "The owner group \"%s\" does not exist.": "Группа-владелец \"%s\" не существует.",
+        "\"%s\" is not a generated identifier.": "\"%s\" не является генерируемым идентификатором.",
+        "The previous format is not usable: %s": "Предыдущий формат непригоден: %s",
+        "Schema %s has no property \"%s\".": "У схемы %s нет свойства \"%s\".",
+        "Unknown text search configuration for %s. Known: %s.": "Неизвестная конфигурация текстового поиска для %s. Известные: %s.",
         "sharedWith must be a list of entries.": "sharedWith должен быть списком записей.",
         "Share entry %s is not an object.": "Запись общего доступа %s не является объектом.",
         "Share entry %s: id must be a non-empty name without commas.": "Запись общего доступа %s: id должен быть непустым именем без запятых.",

@@ -1,5 +1,17 @@
 {
     "translations": {
+        "A service account needs a name.": "En servicekonto skal have et navn.",
+        "A service account needs an owner group.": "En servicekonto skal have en ejergruppe.",
+        "A service account needs a contact name.": "En servicekonto skal have et kontaktnavn.",
+        "A service account needs a contact e-mail.": "En servicekonto skal have en kontakt-e-mail.",
+        "A service account needs a purpose.": "En servicekonto skal have et formål.",
+        "A user \"%s\" already exists.": "Brugeren \"%s\" findes allerede.",
+        "The user \"%s\" could not be created.": "Brugeren \"%s\" kunne ikke oprettes.",
+        "The owner group \"%s\" does not exist.": "Ejergruppen \"%s\" findes ikke.",
+        "\"%s\" is not a generated identifier.": "\"%s\" er ikke en genereret identifikator.",
+        "The previous format is not usable: %s": "Det tidligere format kan ikke bruges: %s",
+        "Schema %s has no property \"%s\".": "Skema %s har ingen egenskab \"%s\".",
+        "Unknown text search configuration for %s. Known: %s.": "Ukendt tekstsøgningskonfiguration for %s. Kendte: %s.",
         "sharedWith must be a list of entries.": "sharedWith skal være en liste over poster.",
         "Share entry %s is not an object.": "Delingspost %s er ikke et objekt.",
         "Share entry %s: id must be a non-empty name without commas.": "Delingspost %s: id skal være et ikke-tomt navn uden kommaer.",

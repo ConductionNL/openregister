@@ -1,5 +1,17 @@
 {
     "translations": {
+        "A service account needs a name.": "Þjónustureikningur þarf nafn.",
+        "A service account needs an owner group.": "Þjónustureikningur þarf eigandahóp.",
+        "A service account needs a contact name.": "Þjónustureikningur þarf nafn tengiliðar.",
+        "A service account needs a contact e-mail.": "Þjónustureikningur þarf netfang tengiliðar.",
+        "A service account needs a purpose.": "Þjónustureikningur þarf tilgang.",
+        "A user \"%s\" already exists.": "Notandinn \"%s\" er þegar til.",
+        "The user \"%s\" could not be created.": "Ekki tókst að búa til notandann \"%s\".",
+        "The owner group \"%s\" does not exist.": "Eigandahópurinn \"%s\" er ekki til.",
+        "\"%s\" is not a generated identifier.": "\"%s\" er ekki útbúið auðkenni.",
+        "The previous format is not usable: %s": "Fyrra sniðið er ekki nothæft: %s",
+        "Schema %s has no property \"%s\".": "Skema %s hefur engan eiginleika \"%s\".",
+        "Unknown text search configuration for %s. Known: %s.": "Óþekkt textaleitarstilling fyrir %s. Þekktar: %s.",
         "sharedWith must be a list of entries.": "sharedWith verður að vera listi af færslum.",
         "Share entry %s is not an object.": "Deilingarfærsla %s er ekki hlutur.",
         "Share entry %s: id must be a non-empty name without commas.": "Deilingarfærsla %s: id verður að vera nafn sem er ekki tómt og án kommu.",

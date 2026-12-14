@@ -1,5 +1,17 @@
 {
     "translations": {
+        "A service account needs a name.": "Pakalpojuma kontam vajag nosaukumu.",
+        "A service account needs an owner group.": "Pakalpojuma kontam vajag īpašnieku grupu.",
+        "A service account needs a contact name.": "Pakalpojuma kontam vajag kontaktpersonas vārdu.",
+        "A service account needs a contact e-mail.": "Pakalpojuma kontam vajag kontakta e-pastu.",
+        "A service account needs a purpose.": "Pakalpojuma kontam vajag mērķi.",
+        "A user \"%s\" already exists.": "Lietotājs \"%s\" jau pastāv.",
+        "The user \"%s\" could not be created.": "Lietotāju \"%s\" nevarēja izveidot.",
+        "The owner group \"%s\" does not exist.": "Īpašnieku grupa \"%s\" nepastāv.",
+        "\"%s\" is not a generated identifier.": "\"%s\" nav ģenerēts identifikators.",
+        "The previous format is not usable: %s": "Iepriekšējais formāts nav izmantojams: %s",
+        "Schema %s has no property \"%s\".": "Shēmai %s nav īpašības \"%s\".",
+        "Unknown text search configuration for %s. Known: %s.": "Nezināma teksta meklēšanas konfigurācija priekš %s. Zināmās: %s.",
         "sharedWith must be a list of entries.": "sharedWith jābūt ierakstu sarakstam.",
         "Share entry %s is not an object.": "Kopīgošanas ieraksts %s nav objekts.",
         "Share entry %s: id must be a non-empty name without commas.": "Kopīgošanas ieraksts %s: id jābūt netukšam nosaukumam bez komatiem.",

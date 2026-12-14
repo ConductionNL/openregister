@@ -1,5 +1,17 @@
 {
     "translations": {
+        "A service account needs a name.": "Një llogari shërbimi ka nevojë për emër.",
+        "A service account needs an owner group.": "Një llogari shërbimi ka nevojë për grup pronar.",
+        "A service account needs a contact name.": "Një llogari shërbimi ka nevojë për emër kontakti.",
+        "A service account needs a contact e-mail.": "Një llogari shërbimi ka nevojë për email kontakti.",
+        "A service account needs a purpose.": "Një llogari shërbimi ka nevojë për qëllim.",
+        "A user \"%s\" already exists.": "Përdoruesi \"%s\" ekziston tashmë.",
+        "The user \"%s\" could not be created.": "Përdoruesi \"%s\" nuk mund të krijohej.",
+        "The owner group \"%s\" does not exist.": "Grupi pronar \"%s\" nuk ekziston.",
+        "\"%s\" is not a generated identifier.": "\"%s\" nuk është identifikues i gjeneruar.",
+        "The previous format is not usable: %s": "Formati i mëparshëm nuk është i përdorshëm: %s",
+        "Schema %s has no property \"%s\".": "Skema %s nuk ka vetinë \"%s\".",
+        "Unknown text search configuration for %s. Known: %s.": "Konfigurim i panjohur i kërkimit të tekstit për %s. Të njohura: %s.",
         "sharedWith must be a list of entries.": "sharedWith duhet të jetë një listë hyrjesh.",
         "Share entry %s is not an object.": "Hyrja e ndarjes %s nuk është objekt.",
         "Share entry %s: id must be a non-empty name without commas.": "Hyrja e ndarjes %s: id duhet të jetë emër jo bosh pa presje.",

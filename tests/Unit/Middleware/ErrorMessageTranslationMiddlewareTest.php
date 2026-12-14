@@ -4435,4 +4435,58 @@ class ErrorMessageTranslationMiddlewareTest extends TestCase {
 		}
 	}//end testTheFlowShareAndDecisionTableRefusalsAreTranslatedEverywhere()
 
+	/**
+	 * The service-account 422s, the identifier-scheme migration 400s and the text-search configuration 400 read in
+	 * the Dutch catalogue's words with their values in place, and each is translated in every backend locale but
+	 * English (#1904).
+	 *
+	 * @return void
+	 */
+	public function testTheServiceAccountIdentifierMigrationAndSearchConfigRefusalsAreTranslatedEverywhere(): void {
+		$nl   = json_decode((string)file_get_contents(__DIR__ . '/../../../l10n/nl.json'), true)['translations'];
+		$l10n = $this->createMock(IL10N::class);
+		$l10n->method('t')->willReturnCallback(
+			static fn (string $text, array $parameters=[]): string => vsprintf(($nl[$text] ?? $text), $parameters)
+		);
+		$middleware = new ErrorMessageTranslationMiddleware(l10n: $l10n);
+
+		$cases = [
+			['A service account needs a name.', [], 422],
+			['A service account needs an owner group.', [], 422],
+			['A service account needs a contact name.', [], 422],
+			['A service account needs a contact e-mail.', [], 422],
+			['A service account needs a purpose.', [], 422],
+			['A user "%s" already exists.', ['svc-koppeling'], 422],
+			['The user "%s" could not be created.', ['svc-koppeling'], 422],
+			['The owner group "%s" does not exist.', ['team-zaken'], 422],
+			['"%s" is not a generated identifier.', ['title'], 400],
+			['The previous format is not usable: %s', ['Unknown token {x}'], 400],
+			['Schema %s has no property "%s".', ['12', 'zaaknummer'], 400],
+			['Unknown text search configuration for %s. Known: %s.', ['search.textSearchConfig', 'dutch, simple'], 400],
+		];
+		foreach ($cases as [$key, $values, $status]) {
+			$sent = vsprintf($key, $values);
+			$out  = $middleware->afterController(null, 'x', new JSONResponse(['error' => $sent], $status));
+			$this->assertSame(vsprintf($nl[$key], $values), $out->getData()['error'], $key);
+			$this->assertNotSame($sent, $out->getData()['error'], $key);
+		}
+
+		$files = glob(__DIR__ . '/../../../l10n/*.json');
+		$this->assertCount(37, $files);
+		foreach (array_column($cases, 0) as $key) {
+			if (str_contains($key, '%s') === true) {
+				$this->assertContains($key, ErrorMessageTranslationMiddleware::TEMPLATES, $key);
+			}
+
+			foreach ($files as $file) {
+				$translations = json_decode((string)file_get_contents($file), true)['translations'];
+				$this->assertArrayHasKey($key, $translations, basename($file));
+				if (basename($file) !== 'en.json') {
+					$this->assertNotSame($key, $translations[$key], basename($file));
+					$this->assertSame(substr_count($key, '%s'), substr_count($translations[$key], '%s'), basename($file));
+				}
+			}
+		}
+	}//end testTheServiceAccountIdentifierMigrationAndSearchConfigRefusalsAreTranslatedEverywhere()
+
 }//end class

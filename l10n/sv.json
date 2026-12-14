@@ -1,5 +1,17 @@
 {
     "translations": {
+        "A service account needs a name.": "Ett tjänstekonto behöver ett namn.",
+        "A service account needs an owner group.": "Ett tjänstekonto behöver en ägargrupp.",
+        "A service account needs a contact name.": "Ett tjänstekonto behöver ett kontaktnamn.",
+        "A service account needs a contact e-mail.": "Ett tjänstekonto behöver en kontakt-e-postadress.",
+        "A service account needs a purpose.": "Ett tjänstekonto behöver ett syfte.",
+        "A user \"%s\" already exists.": "Användaren \"%s\" finns redan.",
+        "The user \"%s\" could not be created.": "Användaren \"%s\" kunde inte skapas.",
+        "The owner group \"%s\" does not exist.": "Ägargruppen \"%s\" finns inte.",
+        "\"%s\" is not a generated identifier.": "\"%s\" är ingen genererad identifierare.",
+        "The previous format is not usable: %s": "Det tidigare formatet går inte att använda: %s",
+        "Schema %s has no property \"%s\".": "Schema %s har ingen egenskap \"%s\".",
+        "Unknown text search configuration for %s. Known: %s.": "Okänd textsökningskonfiguration för %s. Kända: %s.",
         "sharedWith must be a list of entries.": "sharedWith måste vara en lista med poster.",
         "Share entry %s is not an object.": "Delningspost %s är inte ett objekt.",
         "Share entry %s: id must be a non-empty name without commas.": "Delningspost %s: id måste vara ett namn som inte är tomt och utan kommatecken.",

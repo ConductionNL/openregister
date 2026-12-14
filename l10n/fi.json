@@ -1,5 +1,17 @@
 {
     "translations": {
+        "A service account needs a name.": "Palvelutili tarvitsee nimen.",
+        "A service account needs an owner group.": "Palvelutili tarvitsee omistajaryhmän.",
+        "A service account needs a contact name.": "Palvelutili tarvitsee yhteyshenkilön nimen.",
+        "A service account needs a contact e-mail.": "Palvelutili tarvitsee yhteyssähköpostin.",
+        "A service account needs a purpose.": "Palvelutili tarvitsee käyttötarkoituksen.",
+        "A user \"%s\" already exists.": "Käyttäjä \"%s\" on jo olemassa.",
+        "The user \"%s\" could not be created.": "Käyttäjää \"%s\" ei voitu luoda.",
+        "The owner group \"%s\" does not exist.": "Omistajaryhmää \"%s\" ei ole olemassa.",
+        "\"%s\" is not a generated identifier.": "\"%s\" ei ole generoitu tunniste.",
+        "The previous format is not usable: %s": "Aiempi muoto ei ole käyttökelpoinen: %s",
+        "Schema %s has no property \"%s\".": "Skeemalla %s ei ole ominaisuutta \"%s\".",
+        "Unknown text search configuration for %s. Known: %s.": "Tuntematon tekstihaun määritys kohteelle %s. Tunnetut: %s.",
         "sharedWith must be a list of entries.": "sharedWith-arvon on oltava luettelo merkinnöistä.",
         "Share entry %s is not an object.": "Jakomerkintä %s ei ole objekti.",
         "Share entry %s: id must be a non-empty name without commas.": "Jakomerkintä %s: id:n on oltava ei-tyhjä nimi ilman pilkkuja.",

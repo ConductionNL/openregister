@@ -1,5 +1,17 @@
 {
     "translations": {
+        "A service account needs a name.": "Сервисном налогу је потребно име.",
+        "A service account needs an owner group.": "Сервисном налогу је потребна група власника.",
+        "A service account needs a contact name.": "Сервисном налогу је потребно име контакт особе.",
+        "A service account needs a contact e-mail.": "Сервисном налогу је потребна контакт е-адреса.",
+        "A service account needs a purpose.": "Сервисном налогу је потребна сврха.",
+        "A user \"%s\" already exists.": "Корисник \"%s\" већ постоји.",
+        "The user \"%s\" could not be created.": "Корисник \"%s\" није могао бити направљен.",
+        "The owner group \"%s\" does not exist.": "Група власника \"%s\" не постоји.",
+        "\"%s\" is not a generated identifier.": "\"%s\" није генерисани идентификатор.",
+        "The previous format is not usable: %s": "Претходни формат није употребљив: %s",
+        "Schema %s has no property \"%s\".": "Шема %s нема својство \"%s\".",
+        "Unknown text search configuration for %s. Known: %s.": "Непозната конфигурација текстуалне претраге за %s. Познате: %s.",
         "sharedWith must be a list of entries.": "sharedWith мора бити листа уноса.",
         "Share entry %s is not an object.": "Унос дељења %s није објекат.",
         "Share entry %s: id must be a non-empty name without commas.": "Унос дељења %s: id мора бити непразно име без зареза.",
