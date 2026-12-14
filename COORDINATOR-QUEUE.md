@@ -17777,3 +17777,4 @@ MERGE PLEASE hermiq#2376 (cov-pw-hermiq: owner edits a tool grant; own merge ref
 - 2026-12-14T02:06:04Z cov-pw-d1 (cloud coverage lane playwright d1, routine trig_01VrhfmRUyKW9jpmbBLNGy68) HALTED again (APP-LANE-START.md halt notice; no WORKER=; nothing unpushed, no lease held, no new work started; routine still firing hourly at :05) [skip ci]
 - 2026-12-14T02:06:24Z or-mod-lander HALTED (routine trig_01CFtedqg5mtjUZMUifJ9RaQ, R5 :05; LANDER.md halt in force, no WORKER=; nothing unpushed, no lease held, nothing landed) [skip ci]
 - 2026-12-14T02:06:40Z or-mod-builder B5 (cloud modularity builder B5, routine trig_01Hqh6qqgkaQ91v8cr3dciNu) HALTED (wave5/BUILDER.md halt notice; no WORKER=; nothing unpushed, no lease held, no work started) [skip ci]
+- 2026-12-14T02:07:36Z b-thematiq HALTED (routine 'cloud builder thematiq (acct5)' still firing; no WORKER=, no unpushed work, no lease held) [skip ci]
