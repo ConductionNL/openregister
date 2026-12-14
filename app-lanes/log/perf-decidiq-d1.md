@@ -17,3 +17,5 @@
 - 2026-12-13T08:33:30Z perf-decidiq-d1 CHECK (no new PR): decidiq#2970 merged as 775422d; main ef3ccd2 since then adds only e2e tests, no route, AppInfo, middleware or listener changes. Every item in the perf slice is profiled and either fixed (#2970) or left on purpose (MeetingFolderListener, requested behaviour; register.d overlays, import-time only). DONE (perf slice; reopen if the benchmark's decidiq schema is named) [skip ci]
 - 2026-12-13T09:32:54Z perf-decidiq-d1 HALTED (no leases held, no unpushed work; perf slice DONE, #2970 merged) [skip ci]
 - 2026-12-13T13:13:51Z perf-decidiq-d1 (pool cx-5) lane closed in accounts/done (slice DONE since 08:33:30Z). [skip ci]
+- 2026-12-14T19:32:53Z perf-decidiq-d1 (dany, routine trig_01MNLwj2rWx2Ke8azpvk6pxK) HALTED (halt notice still in APP-LANE-START.md; no WORKER=; perf slice DONE, no unpushed work, no lease held)
+- 2026-12-14T20:32:51Z perf-decidiq-d1 (dany, routine trig_01MNLwj2rWx2Ke8azpvk6pxK) HALTED (halt notice still in APP-LANE-START.md; no WORKER=; perf slice DONE, no unpushed work, no lease held; routine left to its owner to pause)

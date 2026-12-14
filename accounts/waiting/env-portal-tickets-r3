@@ -1,1 +1,1 @@
-2026-12-14T14:44:12Z portaliq#4555 (main-green bundle, VERIFIED, carries #4541) and then #4548 #4550 to land; laptop merge stalled since 12:54Z (NEEDS RUBEN 14:16Z). Next pieces (PtTicket, PtRequest, filters) edit the same site JSON as the three unmerged PRs
+2026-12-14T20:48:00Z waits on a coordinator render of /tickets and its 'Nieuw ticket' form on main >= 7a62d84 (#4548/#4550/#4541 merged): is the form still raw, and should PtRequest's 3-step wizard be built as a generic stepped choice form? See lastrun.

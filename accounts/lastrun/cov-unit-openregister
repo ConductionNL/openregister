@@ -1,1 +1,1 @@
-2026-12-14T18:32:20Z cb-3 openregister#15940 #15943 + Service PR merged to feature/test-coverage: risky tests Db 223->1, Controller 267->7, Service Object/Flow 276/140->13; 2 stale Verwerkingsactiviteit tests repaired
+2026-12-14T20:50:26Z cc-3 cov-unit-openregister: stack ok (composer-cloud), no pcov, no unreferenced lib class left beyond interfaces/constants/migrations; no test written

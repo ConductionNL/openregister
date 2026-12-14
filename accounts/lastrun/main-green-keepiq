@@ -1,1 +1,1 @@
-2026-12-14T18:40:52Z cb-8 keepiq#2241 psalm/phpstan/phpcs -> 0, phpmd 6->3 MERGE PLEASE; left: phpmd complexity, npm security, SBOM, hydra, PHPUnit legs
+2026-12-14T19:59:15Z cc-1 keepiq#2243 cross-spawn critical (Security npm); phpstan/psalm/vitest already green on main (#2241); left: format, SBOM, Hydra, Newman, PHPUnit legs

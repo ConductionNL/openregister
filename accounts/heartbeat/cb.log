@@ -726,4 +726,55 @@
 2026-12-14T19:08:45Z cb-8 end ci-common-frontend-checks stackiq#2736 MERGE PLEASE (run ends: ~48 min)
 2026-12-14T18:58:11Z cb-7 end main-green-launchpad no change (composer install timed out); run ends after coordinator, merge-b, ci-common-frontend-checks, merge-a, merge-c
 2026-12-14T18:59:51Z cb-5 start
+2026-12-14T19:14:24Z cb-5 end main-green-buildiq buildiq#2445 exporter-e2e shadow bootstrap fix
 2026-12-14T19:06:53Z cb-6 start
+2026-12-14T19:32:39Z cb-6 end cov-pw-openregister-2 PR #15946 merged to feature/test-coverage, flow-tasks group-task unclaimed covered
+2026-12-14T19:14:04Z cb-7 start
+2026-12-14T19:14:52Z cb-7 end coordinator no new decisions; HEALTH written
+2026-12-14T19:37:54Z cb-7 end merge-a VERIFIED hermiq#2390 #2391 openregister#15927 #15903
+2026-12-14T19:20:52Z cb-8 start
+2026-12-14T19:31:50Z cb-1 start
+2026-12-14T20:11:33Z cb-1 end main-green-openregister psalm crash + phpmd runtime found, phpcs green
+2026-12-14T19:33:17Z cb-6 start-lane cov-pw-openregister-3
+2026-12-14T19:44:29Z cb-6 end cov-pw-openregister-3 PR #15947 merged to feature/test-coverage
+2026-12-14T19:38:48Z cb-2 start
+2026-12-14T19:41:07Z cb-7 end main-green-versioniq versioniq#1061 MERGE PLEASE
+2026-12-14T19:40:52Z cb-2 end main-green-learniq learniq#3420 phpmd 13 of 263 findings
+2026-12-14T19:52:34Z cb-7 end main-green-pipelinq #5234 #5235 #5236 #5237 MERGE PLEASE
+2026-12-14T19:41:23Z cb-8 end merge-c VERIFIED 19 PRs, deadlock buildiq#2443/#2445 broken
+2026-12-14T19:44:24Z cb-8 end main-green-dossiq dossiq#9967 debt-ratchet eslint part
+2026-12-14T19:46:06Z cb-3 start
+2026-12-14T19:47:25Z cb-3 end main-green-shillinq shillinq#3929 phpmd unused params
+2026-12-14T20:01:09Z cb-3 end main-green-hermiq hermiq goldens PR, phpunit green locally
+2026-12-14T19:53:01Z cb-4 start
+2026-12-14T19:53:02Z cb-7 released main-green-dossiq unworked (run at ~40 min; next item ZrcNestedController zaakUuid scoping is larger than the time left); run end: coordinator, merge-a, main-green-versioniq, main-green-pipelinq
+2026-12-14T20:18:56Z cb-4 end cov-pw-openregister 3 scenarios covered, #15949 #15951 merged
+2026-12-14T19:58:28Z cb-8 end main-green-opencatalogi opencatalogi#3741
+2026-12-14T19:59:03Z cb-8 end merge-a VERIFIED hermiq#2392 (run ends: merge-c, main-green-dossiq, main-green-opencatalogi, merge-a)
+2026-12-14T19:59:52Z cb-5 start
+2026-12-14T20:00:23Z cb-5 end main-green-openregister still waiting on unmerged PRs
+2026-12-14T20:00:29Z cb-5 idle (only openregister lanes reachable from this session; all waiting)
+2026-12-14T20:06:58Z cb-6 start
+2026-12-14T20:07:55Z cb-6 end main-green-hermiq hermiq#2394 pdfparser advisory fix
+2026-12-14T20:14:02Z cb-7 start
+2026-12-14T20:15:23Z cb-7 end coordinator unblocked env-example-sets-or-api, HEALTH updated
+2026-12-14T20:20:48Z cb-8 start
+2026-12-14T20:24:00Z cb-8 end merge-a VERIFIED hermiq#2393 #2394
+2026-12-14T20:32:23Z cb-7 end merge-b VERIFIED 7 PRs
+2026-12-14T20:29:31Z cb-8 end main-green-versioniq #1062-#1065 PHPUnit reds covered
+2026-12-14T20:31:51Z cb-1 start
+2026-12-14T20:43:13Z cb-1 end main-green-openregister blocked composer github auth; other free lanes need repos outside this session's scope
+2026-12-14T20:33:18Z cb-7 end ci-common-additional-apps finished (cache fix confirmed)
+2026-12-14T20:35:55Z cb-7 end main-green-stackiq #2738 MERGE PLEASE (PHPUnit fatal)
+2026-12-14T20:39:10Z cb-7 end main-green-planninq #1641 MERGE PLEASE
+2026-12-14T20:38:53Z cb-2 start
+2026-12-14T20:44:54Z cb-7 end env-create-menu-r1 finished (thematiq#3413)
+2026-12-14T20:41:22Z cb-2 end env-officeeu-polish-r1 items 1-3 PRs open, 4-5 open
+2026-12-14T20:39:29Z cb-8 end main-green-dossiq dossiq#9969
+2026-12-14T20:43:26Z cb-8 end env-launchpad-cloud-r1 part 1 launchpad#4371
+2026-12-14T20:47:35Z cb-7 end env-launchpad-cloud-r1 #4372 (5/g); run end
+2026-12-14T20:45:56Z cb-3 start
+2026-12-14T20:45:53Z cb-8 end or-fix-source-list-filters openregister#15952 (run end: merge-a, main-green-versioniq, main-green-dossiq, env-launchpad-cloud-r1 part 1, or-fix-source-list-filters)
+2026-12-14T20:47:01Z cb-3 end live-d1 no new work (recheck); other free lanes need out-of-scope repos or are waiting/partial
+2026-12-14T20:52:49Z cb-4 start
+2026-12-14T20:53:28Z cb-4 idle (picked env-thematiq-hex-close but design-system/thematiq not reachable; remaining free lanes need a composer/Nextcloud stack, no composer auth here per cb-1)

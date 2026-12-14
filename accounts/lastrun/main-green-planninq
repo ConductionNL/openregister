@@ -1,1 +1,1 @@
-2026-12-14T19:11:32Z cc-6 psalm+phpstan stub drift (GenericMetricsController accessGuard) planninq#1638 MERGE PLEASE; left: Security npm/composer, SBOM, hydra, PHPUnit, newman
+2026-12-14T20:39:10Z cb-7 planninq#1641 MERGE PLEASE (upload scanner for Newman/Playwright); psalm/phpstan = #1638, SBOM = #1639; left Hydra + [budget]
