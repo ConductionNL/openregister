@@ -27,7 +27,8 @@ namespace OCA\OpenRegister\Middleware\Support;
  * nothing but PHP.
  *
  * Served: `GET .../api/v2/objects/{register}/{schema}` (list and search), `GET .../{id}` (show) and
- * `POST .../api/v2/objects/{register}/{schema}` (create). Everything else is null, which means fall back.
+ * `POST .../api/v2/objects/{register}/{schema}` (create). The same two reads on the normal `.../api/v1/objects/`
+ * path, which LeanGate serves only while `lean_api_default` is on. Everything else is null, which means fall back.
  *
  * @spec openspec/architecture/adr-015-lean-api-entry-point.md
  */
@@ -36,7 +37,7 @@ final class LeanRouter {
 	/**
 	 * The lean URL space, optionally behind `/index.php`.
 	 */
-	private const PATTERN = '#^(?:/index\.php)?/apps/openregister/api/v2/objects/([^/]+)/([^/]+)(?:/([^/]+))?/?$#';
+	private const PATTERN = '#^(?:/index\.php)?/apps/openregister/api/(v[12])/objects/([^/]+)/([^/]+)(?:/([^/]+))?/?$#';
 
 	/**
 	 * Segments that name a literal sub-route of the normal stack, never an object id. LeanRouterTest checks
@@ -58,8 +59,13 @@ final class LeanRouter {
 			return null;
 		}
 
-		$params = ['register' => rawurldecode($parts[1]), 'schema' => rawurldecode($parts[2])];
-		$id     = rawurldecode($parts[3] ?? '');
+		// The normal v1 path is served only for reads, and only while lean_api_default is on (LeanGate).
+		if ($parts[1] === 'v1' && $method !== 'GET') {
+			return null;
+		}
+
+		$params = ['register' => rawurldecode($parts[2]), 'schema' => rawurldecode($parts[3])];
+		$id     = rawurldecode($parts[4] ?? '');
 		if ($id === '') {
 			return $this->collectionRoute(method: $method, params: $params);
 		}
@@ -99,4 +105,18 @@ final class LeanRouter {
 
 		return new LeanRoute(action: 'show', urlParams: $params);
 	}//end itemRoute()
+
+	/**
+	 * Whether a request URI is on the normal `/api/v1/objects/` path rather than the lean `/api/v2/` one.
+	 *
+	 * @param string $requestUri The request URI as the client sent it.
+	 *
+	 * @return bool True for the v1 (default) path.
+	 *
+	 * @spec openspec/architecture/adr-015-lean-api-entry-point.md
+	 */
+	public static function isDefaultPath(string $requestUri): bool {
+		$path = (string)parse_url($requestUri, PHP_URL_PATH);
+		return preg_match('#^(?:/index\.php)?/apps/openregister/api/v1/objects/#', $path) === 1;
+	}//end isDefaultPath()
 }//end class
