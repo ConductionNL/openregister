@@ -18871,3 +18871,4 @@ MERGE PLEASE thematiq#3396 (fix/conduction-new-pixel-r3, pixel r3: nav button/ro
 - 2026-12-14T10:51Z or-mod-builder B6 HALTED: no WORKER= in routine prompt; no unpushed work, no leases held [skip ci]
 
 2026-12-14T10:51:31Z MERGE PLEASE launchpad#4353 (env-pixel-fix-launchpad-r3 item 1, spec not run) and openregister#15905 (item 4, VTODO without STATUS reads completed, unit test passes). Items 2+3 still open.
+- 2026-12-14T10:54:31Z or-mod-builder X58 BUILD (pool cc-8): PRs #15906 (AnonymisationInterface, AnonymisationSettingsSourceInterface, ArchiveTransferConnectionsInterface + TransferConnections, SelectionListSeedingInterface; seams and final-states ports already on main), left: nothing [skip ci]
