@@ -18454,3 +18454,4 @@ MERGE PLEASE pipelinq#5209
 MERGE PLEASE portaliq#4520 (cc-4, supersedes #4518 #4519)
 - 2026-12-14T05:58:10Z cloud worker W3-v (routine trig_01LkPmkjY5que7snF1YKCYm1) HALTED per WORKER.md halt 13 Dec; no WORKER=, no slot or leases taken, nothing unpushed, no work started; routine now paused (enabled:false) by this run per accounts/HALT-2026-12-13.md [skip ci]
 - 2026-12-14T05:58:43Z or-mod-lander HALTED: per wave5/LANDER.md halt notice (no WORKER=); nothing landed, no unpushed work, no leases held [skip ci]
+- 2026-12-14T06:00:05Z or-unit-U01 size-service: PR 15855 files lib/Service/Archival/DestructionDryRun.php lines>15 63 -> 0, php size>15 15.764% -> 15.754% (pool cb-8) [skip ci]
