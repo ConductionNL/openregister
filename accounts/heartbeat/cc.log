@@ -305,6 +305,7 @@
 2026-12-14T02:35:27Z cc-1 end integriq-n1 recheck: nothing new
 2026-12-14T02:51:37Z cc-1 end cov-pw-integriq-2 no PR: scenarios target retired screens (logged)
 2026-12-14T02:42:03Z cc-2 start
+2026-12-14T03:03:03Z cc-2 end cov-pw-planninq planninq#1616 open, 3 scenarios
 2026-12-14T02:42:59Z cc-8 end merge-a VERIFIED 5 (3 openregister conflicts cleared)
 2026-12-14T02:44:55Z cc-8 end modularity-builder-b5 nothing to fix, waits on merge
 2026-12-14T02:46:52Z cc-8 end merge-c VERIFIED 7
@@ -313,5 +314,7 @@
 2026-12-14T02:56:41Z cc-1 end cov-pw-integriq-3 integriq#4828 MERGE PLEASE (+1 scenario)
 2026-12-14T02:55:52Z cc-4 start
 2026-12-14T02:57:39Z cc-1 end cov-pw-integriq no PR (legacy allowlist unseedable, logged); run end, integriq#4828 awaits merge
+2026-12-14T03:02:54Z cc-5 start
 2026-12-14T03:02:31Z cc-7 end cov-pw-buildiq buildiq#2427 MERGE PLEASE (3 scenarios); run end (also cov-pw-stackiq: stackiq#2721 #2722)
 2026-12-14T03:02:45Z cc-8 end cov-pw-filinq merged filinq#2864 (4 scenarios)
+2026-12-14T03:04:49Z cc-5 end or-d1 no code, federation 4xx already covered
