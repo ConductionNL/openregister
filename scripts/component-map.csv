@@ -5925,6 +5925,9 @@ Controller/Support/MachineCredentialGrantServices.php,,Controller,,,,,Core
 Controller/Support/MachineCredentialPlatformServices.php,,Controller,,,,,Core
 Service/Object/Permission/PermissionScopeServices.php,,Service,,,,,Core
 Service/Object/Permission/PermissionPartyServices.php,,Service,,,,,Core
+Kernel/Contracts/Core/DbalConnectionsInterface.php,,Kernel,,,,,Core
+Kernel/Contracts/Core/DatabaseIntrospectionInterface.php,,Kernel,,,,,Core
+Kernel/Contracts/Core/QueryPreviewInterface.php,,Kernel,,,,,Core
 Service/Deferral/DeferralOptions.php,,Service,,,,,Kernel
 Search/ObjectsProviderArms.php,,Search,,,,,Search
 Service/Config/FederatedConfigRuntime.php,,Service,,,,,Configuration
