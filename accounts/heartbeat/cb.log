@@ -764,3 +764,4 @@
 2026-12-14T20:29:31Z cb-8 end main-green-versioniq #1062-#1065 PHPUnit reds covered
 2026-12-14T20:31:51Z cb-1 start
 2026-12-14T20:33:18Z cb-7 end ci-common-additional-apps finished (cache fix confirmed)
+2026-12-14T20:35:55Z cb-7 end main-green-stackiq #2738 MERGE PLEASE (PHPUnit fatal)
