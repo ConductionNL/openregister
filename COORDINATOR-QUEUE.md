@@ -17710,3 +17710,4 @@ MERGE PLEASE launchpad#4339 (cov-pw-launchpad: announcement cards e2e, 4 scenari
 - 2026-12-14T01:42:27Z or-unit-U14 interfacing (routine trig_01PHDGrjkwKekcp9pseJbQUw) HALTED per UNIT-LANE.md HALT 13 Dec; no WORKER=, no leases held, no unpushed work, no new work started; pause the routine [skip ci]
 - 2026-12-14T01:42:59Z perf-thematiq-d1 HALTED [skip ci]
 - 2026-12-14T01:43:18Z or-mod-lander (cloud R3 :42 opus, routine trig_013nJdppCPxXuzWgBfJXgaN6) HALTED per wave5/LANDER.md HALT 13 Dec; no WORKER=, no lease held, nothing unpushed, nothing landed; pause the routine [skip ci]
+- 2026-12-14T01:43:35Z b-stackiq (cloud builder stackiq clyde, routine trig_01Xhtuyn3iPPJCG62CnHze4e) HALTED (BUILDER-LANE.md halt notice 13 Dec; no WORKER=; nothing unpushed, no lease held, no work started; stackiq continues per accounts/LANES.tsv build-stackiq; routine still firing, pause it) [skip ci]
