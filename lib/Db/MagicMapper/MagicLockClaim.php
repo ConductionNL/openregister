@@ -105,17 +105,38 @@ final class MagicLockClaim {
 		$raw    = $result->fetchOne();
 		$result->closeCursor();
 
+		return self::storedLock(raw: $raw);
+	}//end current()
+
+	/**
+	 * The lock a stored column value holds; null for no value, an empty value, or JSON that is not a non-empty array.
+	 *
+	 * @param mixed $raw The column value.
+	 *
+	 * @return array|null The lock.
+	 */
+	private static function storedLock(mixed $raw): ?array {
 		if (is_string($raw) === false || $raw === '') {
 			return null;
 		}
 
-		$lock = json_decode($raw, true);
-		if (is_array($lock) === false || $lock === []) {
+		return self::nonEmptyArray(value: json_decode($raw, true));
+	}//end storedLock()
+
+	/**
+	 * The value when it is a non-empty array, else null.
+	 *
+	 * @param mixed $value The decoded JSON.
+	 *
+	 * @return array|null
+	 */
+	private static function nonEmptyArray(mixed $value): ?array {
+		if (is_array($value) === false || $value === []) {
 			return null;
 		}
 
-		return $lock;
-	}//end current()
+		return $value;
+	}//end nonEmptyArray()
 
 	/**
 	 * The condition "the row still holds this lock", per platform.
@@ -131,15 +152,7 @@ final class MagicLockClaim {
 		// CAST(... AS JSON) branch runs there: a syntax error, so no lock is ever claimed.
 		$platform = $this->db->getDatabaseProvider(true);
 		if ($previous === null || $previous === []) {
-			// Unlocked: SQL NULL, or a JSON null or empty value.
-			return match ($platform) {
-				IDBConnection::PLATFORM_POSTGRES => "({$column} IS NULL OR {$column}::jsonb IN ('null'::jsonb, '[]'::jsonb, '{}'::jsonb))",
-				IDBConnection::PLATFORM_MYSQL => "({$column} IS NULL OR CAST({$column} AS JSON) IN "
-					."(CAST('null' AS JSON), CAST('[]' AS JSON), CAST('{}' AS JSON)))",
-				IDBConnection::PLATFORM_MARIADB => "({$column} IS NULL OR JSON_COMPACT({$column}) IN ('null', '[]', '{}'))",
-				IDBConnection::PLATFORM_SQLITE => "({$column} IS NULL OR json({$column}) IN ('null', '[]', '{}'))",
-				default => "({$column} IS NULL OR {$column} IN ('null', '[]', '{}'))",
-			};
+			return self::unlocked(platform: $platform);
 		}
 
 		$held = $qb->createNamedParameter(json_encode($previous), IQueryBuilder::PARAM_STR);
@@ -152,4 +165,24 @@ final class MagicLockClaim {
 			default => "{$column} = {$held}",
 		};
 	}//end unchanged()
+
+	/**
+	 * The condition "the row holds no lock": SQL NULL, or a JSON null or empty value, per platform.
+	 *
+	 * @param string $platform The database provider.
+	 *
+	 * @return string The SQL condition.
+	 */
+	private static function unlocked(string $platform): string {
+		$column = self::COLUMN;
+
+		return match ($platform) {
+			IDBConnection::PLATFORM_POSTGRES => "({$column} IS NULL OR {$column}::jsonb IN ('null'::jsonb, '[]'::jsonb, '{}'::jsonb))",
+			IDBConnection::PLATFORM_MYSQL => "({$column} IS NULL OR CAST({$column} AS JSON) IN "
+				."(CAST('null' AS JSON), CAST('[]' AS JSON), CAST('{}' AS JSON)))",
+			IDBConnection::PLATFORM_MARIADB => "({$column} IS NULL OR JSON_COMPACT({$column}) IN ('null', '[]', '{}'))",
+			IDBConnection::PLATFORM_SQLITE => "({$column} IS NULL OR json({$column}) IN ('null', '[]', '{}'))",
+			default => "({$column} IS NULL OR {$column} IN ('null', '[]', '{}'))",
+		};
+	}//end unlocked()
 }//end class
