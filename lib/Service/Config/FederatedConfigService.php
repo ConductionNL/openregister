@@ -440,9 +440,10 @@ class FederatedConfigService implements FederatedConfigServiceInterface {
 		$target = $request->destination->target;
 		$result = $this->brokerCall(
 			destination: $request->destination,
-			method: 'PUT',
-			path: sprintf('/repos/%s/contents/%s', $target->repo, ltrim($target->path, '/')),
-			body: $this->contentsBody(request: $request, bundle: $bundle)
+			call: GitHubApiCall::put(
+				path: sprintf('/repos/%s/contents/%s', $target->repo, ltrim($target->path, '/')),
+				body: $this->contentsBody(request: $request, bundle: $bundle)
+			)
 		);
 
 		$status = (int)($result['status'] ?? 0);
@@ -539,20 +540,18 @@ class FederatedConfigService implements FederatedConfigServiceInterface {
 	 * One GitHub call through the credential broker, as the destination's app and user.
 	 *
 	 * @param BrokeredPublishTarget $destination The broker credential and the identity to call as.
-	 * @param string                $method      The HTTP method.
-	 * @param string                $path        The GitHub API path.
-	 * @param string|null           $body        The request body, null for none.
+	 * @param GitHubApiCall         $call        The method, path and body of the request.
 	 *
 	 * @return array{status: int, headers: array<string, mixed>, body: string} The broker's answer.
 	 */
-	private function brokerCall(BrokeredPublishTarget $destination, string $method, string $path, ?string $body=null): array {
+	private function brokerCall(BrokeredPublishTarget $destination, GitHubApiCall $call): array {
 		return $this->transport->broker->request(
 			credentialId: $destination->credentialId,
 			appId: $destination->identity->appId,
-			method: $method,
-			path: $path,
+			method: $call->method,
+			path: $call->path,
 			headers: ['Accept' => 'application/vnd.github+json'],
-			body: $body,
+			body: $call->body,
 			actingUserId: $destination->identity->actingUserId
 		);
 	}//end brokerCall()
@@ -608,7 +607,7 @@ class FederatedConfigService implements FederatedConfigServiceInterface {
 	private function repoExists(BrokeredPublishTarget $destination): bool {
 		[$owner, $name] = $destination->ownerAndName();
 		try {
-			$existing = $this->brokerCall(destination: $destination, method: 'GET', path: sprintf('/repos/%s/%s', $owner, $name));
+			$existing = $this->brokerCall(destination: $destination, call: GitHubApiCall::get(path: sprintf('/repos/%s/%s', $owner, $name)));
 			return (int)($existing['status'] ?? 0) === 200;
 		} catch (Throwable $e) {
 			// Fall through to creation.
@@ -650,7 +649,7 @@ class FederatedConfigService implements FederatedConfigServiceInterface {
 	 */
 	private function tryCreateRepo(string $createPath, BrokeredPublishTarget $destination): bool {
 		try {
-			$created = $this->brokerCall(destination: $destination, method: 'POST', path: $createPath, body: $destination->createBody());
+			$created = $this->brokerCall(destination: $destination, call: GitHubApiCall::post(path: $createPath, body: $destination->createBody()));
 			$status = (int)($created['status'] ?? 0);
 			return $status >= 200 && $status < 300;
 		} catch (Throwable $e) {
@@ -703,9 +702,10 @@ class FederatedConfigService implements FederatedConfigServiceInterface {
 		$merged = self::mergedTopics(topics: $names, existing: $this->existingTopics(destination: $destination));
 		$this->brokerCall(
 			destination: $destination,
-			method: 'PUT',
-			path: sprintf('/repos/%s/topics', $destination->target->repo),
-			body: (string)json_encode(['names' => $merged])
+			call: GitHubApiCall::put(
+				path: sprintf('/repos/%s/topics', $destination->target->repo),
+				body: (string)json_encode(['names' => $merged])
+			)
 		);
 	}//end putTopics()
 
@@ -718,7 +718,7 @@ class FederatedConfigService implements FederatedConfigServiceInterface {
 	 */
 	private function existingTopics(BrokeredPublishTarget $destination): array {
 		try {
-			$answer = $this->brokerCall(destination: $destination, method: 'GET', path: sprintf('/repos/%s/topics', $destination->target->repo));
+			$answer = $this->brokerCall(destination: $destination, call: GitHubApiCall::get(path: sprintf('/repos/%s/topics', $destination->target->repo)));
 		} catch (Throwable $e) {
 			return [];
 		}
