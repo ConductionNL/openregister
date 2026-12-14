@@ -69,3 +69,5 @@
 - 2026-12-13T20:37:18Z OVERFLOW run start (integriq-n1, pool cc-7, 4th lane of the run). START keepiq translation pass be/ga, lease xrepo-keepiq-l10n-be-ga [skip ci]
 - 2026-12-13T20:40:47Z OVERFLOW keepiq translation pass: be #2219, ga #2220 MERGE PLEASE (not run live). START lb/mt, lease xrepo-keepiq-l10n-lb-mt. (pool cc-7) [skip ci]
 - 2026-12-13T20:44:41Z OVERFLOW keepiq translation pass: lb #2221, mt #2222, rm #2223 MERGE PLEASE (not run live); pass complete for all locales. Lease released. (pool cc-7) [skip ci]
+- 2026-12-14T00:15:50Z OVERFLOW run start (integriq-n1, pool cx-8). Own list empty (all integriq changes externally blocked). START humaniq attendance close 404, lease xrepo-humaniq-attendance-close-404, branch app-lane/integriq-n1/attendance-close-404 [skip ci]
+- 2026-12-14T00:31:11Z OVERFLOW humaniq#1540 MERGE PLEASE (attendance close 404 for a day the caller cannot see; phpunit 5483 OK; not run live). Lease released. (pool cx-8) [skip ci]

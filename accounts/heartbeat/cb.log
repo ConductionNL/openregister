@@ -130,6 +130,7 @@
 2026-12-13T23:32:44Z cb-1 end build-decidiq still waiting on tag
 2026-12-13T23:41:43Z cb-7 end perf-learniq-d1 learniq#3369 MERGE PLEASE
 2026-12-13T23:35:20Z cb-1 end build-portaliq portaliq#4498 apps block, MERGE PLEASE
+2026-12-13T23:38:33Z cb-1 end build-portaliq portaliq#4499 back-ups block, MERGE PLEASE
 2026-12-13T23:37:19Z cb-5 end cov-pw-openregister-3 merged openregister#15755, 1 scenario covered, 2 UI gaps logged
 2026-12-13T23:38:49Z cb-2 start
 2026-12-13T23:39:23Z cb-2 end cov-pw-pipelinq released without work (no stack built)
@@ -140,7 +141,19 @@
 2026-12-13T23:45:52Z cb-3 start
 2026-12-13T23:56:28Z cb-3 end cov-pw-shillinq-3 1 scenario covered, PR shillinq#3885
 2026-12-13T23:52:52Z cb-4 start
+2026-12-14T00:05:45Z cb-4 end cov-pw-humaniq +1 scenario humaniq#1539
 2026-12-13T23:57:27Z cb-7 end unit-lane-u02-size-other openregister#15768
 2026-12-13T23:59:16Z cb-8 end cov-pw-dossiq dossiq#9939 +2 case-types scenarios, MERGE PLEASE queued
 2026-12-13T23:59:50Z cb-5 start
 2026-12-14T00:40:29Z cb-5 end cov-pw-keepiq 1 of 2 tests green, branch pushed, ShareList bug fixed
+2026-12-14T00:06:54Z cb-6 start
+2026-12-14T00:08:24Z cb-6 end build-portaliq portaliq#4501 ClientTeamRules
+2026-12-14T00:08:48Z cb-6 start-lane build-portaliq (2nd)
+2026-12-14T00:09:24Z cb-6 end build-portaliq portaliq#4502 OrderApprovalRule
+2026-12-14T00:13:52Z cb-7 start
+2026-12-14T00:17:40Z cb-7 end merge-c shillinq#3875 fixed, 2 VERIFIED
+2026-12-14T00:21:06Z cb-8 start
+2026-12-14T00:28:37Z cb-8 end unit-lane-u03-complexity openregister#15784
+2026-12-14T00:31:51Z cb-1 start
+2026-12-14T00:34:53Z cb-8 end unit-lane-u03-complexity openregister#15788
+2026-12-14T00:39:03Z cb-2 start

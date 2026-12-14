@@ -1,1 +1,2 @@
 - 2026-12-13T16:52:40Z cov-pw-humaniq humaniq asset-management: took over cov-pw-n1 branch, rebased onto development, 5/5 asset specs green x4 (flake fixed), humaniq#1535 open, merge refused (protected ref)
+- 2026-12-14T00:05:45Z cb-4 humaniq playwright: tests/e2e/leave-approval-queue-and-detail.spec.ts, detail-page-walks-the-existing-workflow mutation-checked (Reject label renamed -> red); PR humaniq#1539 MERGE PLEASE. Queue test untagged (menu query not reachable by a mutant). humaniq#1535 still open. [skip ci]

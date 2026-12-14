@@ -1,1 +1,1 @@
-2026-12-13T22:01:31Z cc-8 +4 scenarios: integriq#4803 #4804 MERGE PLEASE (280->284); endpoint-job-editor-ui + app-shell sync/job run scenarios are unmounted UI (queue NOTE)
+2026-12-14T00:11:16Z cc-4 +5 sync-editor-ui scenarios (REQ-SYNCUI-001): integriq#4823 MERGE PLEASE (own merge refused); mutation-checked; existing sync-editor-bridge-types.spec fails 4/6 on current UI (stale selectors, noted); stack: set E2E_ALLOW_SHARED_INSTANCE=http://localhost:8080 and alias chromium-1255 -> /opt/pw-browsers chromium-1243
