@@ -2,7 +2,7 @@
     "openapi": "3.0.3",
     "info": {
         "title": "openregister",
-        "version": "2.2.0-dev.0",
+        "version": "2.2.0-beta.1",
         "description": "The OpenRegister API for the endpoints this document covers: the object file actions (upload, download, rename, copy, move, versions, locks, labels, previews and batches) and the GitHub issues proxy behind the features and roadmap menu. OpenRegister serves many more endpoints than are described here; the OpenAPI document of each register is generated at `/api/registers/{id}/oas`. Errors are RFC 9457 problem details (`application/problem+json`, schema `Problem`). Every path is served under `/api/v1/`, the version this document describes. The same paths without the version (`/api/...`) still answer and are listed here as deprecated; their responses carry a `Deprecation` header and a `Link` to the `/api/v1/` path. The old upload path `filesMultipart` still answers, with the same headers, but is not listed: use `files-multipart`.",
         "license": {
             "name": "EUPL-1.2",
