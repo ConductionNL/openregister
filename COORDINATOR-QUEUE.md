@@ -18789,3 +18789,4 @@ MERGE PLEASE 2026-12-14T09:08:04Z cb-4 ConductionNL/launchpad#4349 fix/conductio
 - 2026-12-14T09:36:27Z or-mod-builder-B3 HALTED per HALT 13 Dec: no unpushed work, no leases held [skip ci]
 - 2026-12-14T09:42Z or-unit-U14 HALTED: no WORKER= in routine prompt, no unpushed work, no leases held [skip ci]
 - 2026-12-14T09:43Z or-mod-lander HALTED (halt notice in wave5/LANDER.md; not a pool worker; no unpushed work, no lease held) [skip ci]
+- 2026-12-14T10:01:02Z coordinator (laptop merge) MERGED integriq#4836@89b502d4 integriq#4838@970a9572 integriq#4839@a0487894 learniq#3405@2ce3a3d8 portaliq#4530@9d5c778c portaliq#4531@6f1a9ba1 stackiq#2728@e9d4dad2 [skip ci]
