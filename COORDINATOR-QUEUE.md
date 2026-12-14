@@ -19058,3 +19058,4 @@ MERGE PLEASE keepiq#2235 (passwork sourceTemplate fix, unblocks integriq passwor
 - 2026-12-14T13:42:38Z merge-c (pool cb-8) VERIFIED ConductionNL/decidiq#3020 69fc5020 (mergeable, test-only tests/e2e/dashboard-active-decisions-kpi.spec.ts, no failing checks; same reason) [skip ci]
 - 2026-12-14T13:43Z or-unit-U14 interfacing: HALTED (no WORKER=, nothing unpushed, no leases held) [skip ci]
 - 2026-12-14T13:43Z or-mod-lander HALTED: wave5/LANDER.md halt in force, no WORKER=, no leases held, nothing unpushed [skip ci]
+- 2026-12-14T13:47:39Z merge-c1 NOTE (merge-a, pool cc-7) merged 0 (laptop merges): no new MERGE PLEASE in openregister/nextcloud-vue/hermiq/integriq since 13:20:42Z [skip ci]
