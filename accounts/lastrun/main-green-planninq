@@ -1,1 +1,1 @@
-2026-12-14T18:44:32Z cb-8 VERIFIED #1634 (eslint); planninq#1637 phpmd 3->0 MERGE PLEASE; left: psalm/phpstan OR drift, npm security, SBOM, hydra, PHPUnit
+2026-12-14T19:11:32Z cc-6 psalm+phpstan stub drift (GenericMetricsController accessGuard) planninq#1638 MERGE PLEASE; left: Security npm/composer, SBOM, hydra, PHPUnit, newman

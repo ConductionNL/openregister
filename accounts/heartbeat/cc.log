@@ -782,4 +782,9 @@
 2026-12-14T18:57:16Z cc-4 end main-green-dossiq analysed debt-ratchet, no PR
 2026-12-14T18:58:47Z cc-4 end main-green-shillinq checked frontend gates, no PR
 2026-12-14T19:03:02Z cc-5 start
+2026-12-14T19:14:52Z cc-5 end main-green-keepiq keepiq#2242 phpmd fix
 2026-12-14T19:03:45Z cc-8 end main-green-filinq 5 PRs (phpcs, phpunit risky, hydra 1/60/51/54); phpmd + gates 7/57/106 need a decision
+2026-12-14T19:09:57Z cc-6 start
+2026-12-14T19:11:32Z cc-6 end main-green-planninq planninq#1638 stub drift fix
+2026-12-14T19:10:51Z cc-8 end main-green-hermiq hermiq#2391 SearchOptions fix; 4 unit failures left
+2026-12-14T19:16:58Z cc-7 start
