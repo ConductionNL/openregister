@@ -1,1 +1,1 @@
-2026-12-14T00:01:37Z cc-1 pipelinq#5197 open (merge denied, queued): lead-management 19/44 priority rank sort + 41 overdue marker, mutation-checked; stack recipe: ci-seed.sh with PLAYWRIGHT_BASE_URL + PIPELINQ_E2E_ALLOW_SHARED_INSTANCE, PW browsers symlink 1243->1255 in /tmp/pwb; existing source-filter test red on sandbox (no source options)
+2026-12-14T01:52:34Z cc-2 pipelinq#5201 merged: prospects page, 4 prospect-discovery scenarios (mutation-checked); stack setup ~25 min, ended early
