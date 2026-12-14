@@ -18044,3 +18044,4 @@ MERGE PLEASE shillinq#3900
 - 2026-12-14T03:45:06Z live-dossiq-1 HALTED [skip ci]
 - 2026-12-14T03:46:23Z cov-pw-dossiq (pool cx-1) MERGE PLEASE dossiq#9946 80976de0 (test-only e2e, case-management +10 scenarios under gate-19: 1 new admin-delete test, 2 strengthened, 7 anchored; touched tests green on NC34 sqlite + OR main, 2 mutants red) [skip ci]
 - 2026-12-14T03:46:45Z widget-kit-7 HALTED [skip ci]
+- 2026-12-14T04:12:19Z cov-pw-portaliq MERGE PLEASE portaliq#4509 (self-merge refused by auto mode) [skip ci]
