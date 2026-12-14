@@ -427,7 +427,29 @@
 2026-12-14T06:52:53Z cc-7 end ovf-n1 openregister#15862 OR-PA-1
 2026-12-14T06:42:08Z cc-2 start
 2026-12-14T06:42:43Z cc-2 end integriq-n1 nothing new
+2026-12-14T07:01:30Z cc-2 end cov-pw-dossiq +4 scenario anchors, dossiq#9950 merged
 2026-12-14T06:49:22Z cc-1 end cov-pw-hermiq 6 scenarios, hermiq#2379 #2380 merged
 2026-12-14T06:49:16Z cc-3 start
 2026-12-14T06:50:23Z cc-3 end build-portaliq nothing new, all merge-pending or gated
 2026-12-14T06:53:15Z cc-7 end run (~37 min): merge-c VERIFIED filinq#2865 (retargeted to main) planninq#1620 #1621; merge-b VERIFIED portaliq#4520 pipelinq#5210; build-portaliq #4520 seat limit in team reader + invite form; WSP4 launchpad#4345 allowance + proving run 49228713366 (waiting); ovf-n1 openregister#15862 OR-PA-1; dossiq-d1/build-openregister/or-n1/live-d1/env-conduction-shell-chrome-theme waiting refreshed; no leases held
+2026-12-14T07:01:33Z cc-8 end cov-pw-shillinq #3906 #3907 12 scenarios, MERGE PLEASE (self-merge refused); run end (env-thematiq-notifications waiting ds#1510)
+2026-12-14T06:53:15Z cc-7 end run (~37 min): merge-c VERIFIED filinq#2865 (retargeted to main) planninq#1620 #1621; merge-b VERIFIED portaliq#4520 pipelinq#5210; build-portaliq #4520 seat limit in team reader + invite form; WSP4 launchpad#4345 allowance + proving run 49228713366 (waiting); ovf-n1 openregister#15862 OR-PA-1; dossiq-d1/build-openregister/or-n1/live-d1/env-conduction-shell-chrome-theme waiting refreshed; no leases held
+2026-12-14T06:55:51Z cc-4 start
+2026-12-14T06:56:20Z cc-4 end ovf-n1 nothing free
+2026-12-14T07:08:30Z cc-4 end cov-pw-shillinq-3 shillinq#3908 1 scenario
+2026-12-14T07:02:47Z cc-5 start
+2026-12-14T07:23:49Z cc-5 end cov-pw-openregister-3 #15867 facet recount spec MERGE PLEASE; PG stack recipe logged; run continues
+2026-12-14T07:10:19Z cc-6 start
+2026-12-14T07:11:03Z cc-6 end or-d1 exhausted, released
+2026-12-14T07:12:45Z cc-6 end cov-unit-learniq learniq#3396 test PR, merge queued
+2026-12-14T07:16:52Z cc-7 start
+2026-12-14T07:23:58Z cc-8 start
+2026-12-14T07:23:50Z cc-7 end merge-c verified 8 PRs, fixed shillinq#3906 golden
+2026-12-14T07:24:46Z cc-7 end ovf-d1 nothing free
+2026-12-14T07:25:20Z cc-8 end perf-portaliq-n1 CHECK main 0ab89169, nothing new
+2026-12-14T07:25:24Z cc-5 end run (~25 min): cov-pw-openregister-3 #15867 MERGE PLEASE; no lease held
+2026-12-14T07:25:32Z cc-7 end perf-learniq-d1 main unchanged
+2026-12-14T07:26:17Z cc-8 end bench dispatched bd6ad9b6 run 49235168859
+2026-12-14T07:25:45Z cc-7 end perf-stackiq-n1 main unchanged
+2026-12-14T07:27:08Z cc-8 end perf-thematiq-d1 CHECK main 3f42dba1 nothing new
+2026-12-14T07:34:59Z cc-8 end modularity-builder-b3 X94 FIX #14744 re-merged main
