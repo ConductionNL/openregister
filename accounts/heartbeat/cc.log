@@ -753,3 +753,4 @@
 2026-12-14T17:55:52Z cc-4 start
 2026-12-14T17:56:57Z cc-7 end ci-common-frontend-checks pipelinq#5230 dossiq#9964 opened
 2026-12-14T17:58:42Z cc-8 end main-green-thematiq #3410 stylelint; phpstan/psalm noted
+2026-12-14T18:00:21Z cc-8 end main-green-larpinq #1330 (PHPUnit golden); schema-l10n left

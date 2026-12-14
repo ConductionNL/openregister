@@ -1,1 +1,1 @@
-2026-12-14T16:48:24Z cb-2 no change: format already fixed (larpinq#1328); session has no GitHub API access to larpinq, rest of main-green list not examined
+2026-12-14T18:00:21Z cc-8 larpinq#1330 PHPUnit golden; open: schema-l10n 43 strings, Hydra, Newman (accounts/ci-baseline/larpinq.md)
