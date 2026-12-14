@@ -18142,3 +18142,4 @@ MERGE PLEASE shillinq#3900
 - 2026-12-14T04:19:53Z integrator-cloud (cloud openregister integrator acct2, routine trig_01T3QscRwZ5rUEzajmJw82tk) HALTED (INTEGRATOR-LANE.md halt notice; no WORKER=; nothing unpushed, no lease held, no tree built or merged; routine still firing, pause it) [skip ci]
 - 2026-12-14T04:20:07Z W3-aa (cloud worker, routine trig_018cBtgLfXacyKUqPfyMdRkm) HALTED per WORKER.md halt 13 Dec; no WORKER=, no slot or leases taken, nothing unpushed, no work started; routine still firing, pause it [skip ci]
 - 2026-12-14T04:20:21Z helper-pipelinq-3 (cloud helper lane H=3 pipelinq clyde, routine trig_011AU5PR74W1fjnZKuTcYDsv) HALTED again (HELPER-LANE.md halt notice 13 Dec; no WORKER=; nothing unpushed, no lease held, no work started; routine still firing hourly, pause it) [skip ci]
+- 2026-12-14T04:20:50Z dossiq-d1 HALTED (dany; APP-LANE-START HALT in force, no WORKER=; no unpushed work, no leases held, no new work started) [skip ci]
