@@ -630,9 +630,11 @@
 2026-12-14T15:46:08Z cb-3 start
 2026-12-14T15:46:35Z cb-8 end main-green-integriq integriq#4849 #4850
 2026-12-14T15:47:16Z cb-1 end env-wizard-example-sets-b keepiq PR 2239; 3 apps left
+2026-12-14T15:56:52Z cb-1 end env-wizard-example-sets-b keepiq#2239 integriq#4851; thematiq opencatalogi left
 2026-12-14T15:47:44Z cb-8 end ci-common-composer finished (keepiq+dossiq verified)
 2026-12-14T15:51:22Z cb-7 end env-demo-officeeu scaffold 84ff6c7; run end (coordinator decided .github#1060 #1061; merge-a integriq#4848 + VERIFIED #4844 #4845; merge-b portaliq #4544-#4551 mergeable; nextcloud-vue#3574 finished env-wizard-restart-ncvue)
 2026-12-14T15:51:10Z cb-8 end env-demo-shared-infra scaffold c99b638b pushed, demos not moved
 2026-12-14T15:53:02Z cb-4 start
 2026-12-14T15:52:58Z cb-8 end env-demo-shared-infra workspace-demo#324 (office moved, mail left)
 2026-12-14T15:54:58Z cb-4 end build-decidiq waiting on Code Quality run on decidiq main (queued), nothing to build
+2026-12-14T15:56:42Z cb-8 end env-demo-officeeu workspace-demo#325 finished
