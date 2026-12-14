@@ -4,18 +4,20 @@ import type { APIRequestContext, Page } from '@playwright/test'
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
  * SPDX-License-Identifier: EUPL-1.2
  *
- * FACETING CONFIGURATION — the facet counts a reader sees in the Tables page
- * sidebar describe everything the filters match, not the page on screen.
+ * FACETING CONFIGURATION — choosing a filter in the Tables page sidebar recounts
+ * the other facets over the objects that are left.
  *
- * @e2e faceting-configuration::facet-counts-reflect-full-dataset-not-current-page
- * @e2e faceting-configuration::changing-page-does-not-alter-facet-counts
+ * @e2e faceting-configuration::facet-counts-change-when-filters-change
  *
- * 45 meldingen (15 per status) fill three pages of 20, 20 and 5 rows. If the
- * facet query kept the page window (FacetHandler leaving `_limit` / `_page` in
- * the query) the counts on page 1 would add up to 20, and on page 3 to 5.
- * Every assertion reads what the browser shows: the options of the status
- * select and the table rows. The objects are created one after the other,
- * because SQLite answers a parallel burst of writes with 503.
+ * 18 meldingen (6 per status; per status 2 in wijk centrum and 4 in noord).
+ * Choosing status nieuw must leave the wijk filter offering centrum (2) and
+ * noord (4), not the collection-wide centrum (6) and noord (12). Red when
+ * MagicFacetHandler::getSimpleFacets ignores the applied status filter
+ * (checked by mutation). Every assertion reads what the browser shows: the
+ * options of the wijk select and the table footer. The objects are created
+ * one after the other, because SQLite answers a parallel burst of writes
+ * with 503; the facets themselves need PostgreSQL (SQLite has no
+ * information_schema, so the facet buckets come back empty).
  */
 import { expect, request as pwRequest, test } from '@playwright/test'
 import { resolveBaseUrl } from '../base-url.ts'
@@ -25,11 +27,10 @@ const ADMIN = process.env.ADMIN_USER || process.env.OR_USER || 'admin'
 const ADMIN_PASS = process.env.ADMIN_PASSWORD || process.env.OR_PASS || 'admin'
 const API = '/index.php/apps/openregister/api'
 const RUN = Array.from({ length: 8 }, () => 'abcdefghijklmnopqrstuvwxyz'[Math.floor(Math.random() * 26)]).join('')
-const REGISTER_TITLE = `Facetten paginas ${RUN}`
-const SCHEMA_TITLE = `Meldingen paginas ${RUN}`
+const REGISTER_TITLE = `Facetten herteld ${RUN}`
+const SCHEMA_TITLE = `Meldingen herteld ${RUN}`
 const STATUSES = ['nieuw', 'in_behandeling', 'afgehandeld']
-const PER_STATUS = 15
-const TOTAL = STATUSES.length * PER_STATUS
+const PER_STATUS = 6
 
 let api: APIRequestContext
 let registerId = ''
@@ -56,6 +57,7 @@ function select(page: Page, index: number) {
 }
 
 const STATUS = 2
+const WIJK = 3
 
 /** Pick one option in a sidebar select by typing its label. */
 async function pick(page: Page, index: number, label: string): Promise<void> {
@@ -85,11 +87,19 @@ async function openTable(page: Page): Promise<void> {
 	await expect(select(page, STATUS)).toBeVisible()
 }
 
-const EVERY_STATUS = STATUSES.map((status) => `${status} (${PER_STATUS})`)
+/** Wait for the list request that carries a filter, then for the table to settle. */
+async function choose(page: Page, index: number, optionText: RegExp, param: string): Promise<void> {
+	const listUrl = new RegExp(`/api/(v1/)?objects/${registerId}/${schemaId}\\b`)
+	const sent = page.waitForResponse((res) => listUrl.test(res.url()) && decodeURIComponent(res.url()).includes(param))
+	await select(page, index).click()
+	await page.getByRole('option').filter({ hasText: optionText }).click()
+	await sent
+	await page.keyboard.press('Escape')
+}
 
 test.describe.configure({ mode: 'serial' })
 
-test.describe('facet counts and paging on the Tables page', () => {
+test.describe('facet recount on the Tables page', () => {
 	test.use({ viewport: { width: 1600, height: 1000 } })
 	test.setTimeout(150_000)
 
@@ -107,10 +117,11 @@ test.describe('facet counts and paging on the Tables page', () => {
 		const schema = await api.post(`${API}/schemas`, {
 			data: {
 				title: SCHEMA_TITLE,
-				slug: `meldingen-paginas-${RUN}`,
+				slug: `meldingen-herteld-${RUN}`,
 				properties: {
 					title: { type: 'string' },
 					status: { type: 'string', facetable: true },
+					wijk: { type: 'string', facetable: true },
 				},
 			},
 		})
@@ -118,14 +129,14 @@ test.describe('facet counts and paging on the Tables page', () => {
 		schemaId = String((await schema.json()).id)
 
 		const register = await api.post(`${API}/registers`, {
-			data: { title: REGISTER_TITLE, slug: `facetten-paginas-${RUN}`, schemas: [Number(schemaId)] },
+			data: { title: REGISTER_TITLE, slug: `facetten-herteld-${RUN}`, schemas: [Number(schemaId)] },
 		})
 		expect(register.status(), await register.text()).toBe(201)
 		registerId = String((await register.json()).id)
 
 		for (const status of STATUSES) {
 			for (let i = 0; i < PER_STATUS; i++) {
-				const res = await api.post(`${API}/objects/${registerId}/${schemaId}`, { data: { title: `Melding ${status} ${i}`, status } })
+				const res = await api.post(`${API}/objects/${registerId}/${schemaId}`, { data: { title: `Melding ${status} ${i}`, status, wijk: i < 2 ? 'centrum' : 'noord' } })
 				expect(res.status(), await res.text()).toBe(201)
 				const body = await res.json()
 				created.push(String(body['@self']?.id ?? body.id))
@@ -142,27 +153,13 @@ test.describe('facet counts and paging on the Tables page', () => {
 		await api.dispose()
 	})
 
-	test('the first page shows 20 rows while the status counts add up to all 45', async ({ page }) => {
-		// @e2e faceting-configuration::facet-counts-reflect-full-dataset-not-current-page
+	test('choosing status nieuw recounts the wijk filter to the 6 meldingen left', async ({ page }) => {
+		// @e2e faceting-configuration::facet-counts-change-when-filters-change
 		await openTable(page)
-		await expect(page.getByText(`Showing 20 of ${TOTAL}`)).toBeVisible()
-		await expect(page.locator('table tbody tr')).toHaveCount(20)
+		expect(await optionsOf(page, WIJK)).toEqual(expect.arrayContaining(['centrum (6)', 'noord (12)']))
 
-		const labels = await optionsOf(page, STATUS)
-		expect(labels).toEqual(expect.arrayContaining(EVERY_STATUS))
-		const counts = labels.map((label) => Number(/\((\d+)\)$/.exec(label)?.[1] ?? 0))
-		expect(counts.reduce((sum, count) => sum + count, 0), 'the counts cover the 45 matching meldingen, not the 20 on the page').toBe(TOTAL)
-	})
-
-	test('turning to the last page leaves the status counts as they were', async ({ page }) => {
-		// @e2e faceting-configuration::changing-page-does-not-alter-facet-counts
-		await openTable(page)
-		const onPageOne = await optionsOf(page, STATUS)
-		expect(onPageOne).toEqual(expect.arrayContaining(EVERY_STATUS))
-
-		await page.getByRole('button', { name: '3', exact: true }).click()
-		await expect(page.getByText('Page 3 of 3')).toBeVisible()
-		await expect(page.locator('table tbody tr'), 'page 3 holds the last 5 meldingen').toHaveCount(5)
-		expect(await optionsOf(page, STATUS), 'the counts on page 3 are the counts on page 1').toEqual(onPageOne)
+		await choose(page, STATUS, /^\s*nieuw/, 'status')
+		await expect(page.getByText(`Showing ${PER_STATUS} of ${PER_STATUS}`)).toBeVisible()
+		await expect.poll(() => optionsOf(page, WIJK), 'the wijk counts cover only the 6 nieuw').toEqual(expect.arrayContaining(['centrum (2)', 'noord (4)']))
 	})
 })
