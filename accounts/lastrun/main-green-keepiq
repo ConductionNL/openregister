@@ -1,0 +1,1 @@
+2026-12-14T17:21:17Z cb-5 keepiq#2240 (PR-skip condition + test) MERGE PLEASE; same fix dossiq#9963 filinq#2873 decidiq#3031; shared cause 6 in COMMON.md, other apps unchecked; keepiq vitest otherwise green (7712)
