@@ -18921,3 +18921,4 @@ MERGE PLEASE thematiq#3396 (fix/conduction-new-pixel-r3, pixel r3: nav button/ro
 - 2026-12-14T11:30Z or-unit-U13 HALTED: no unpushed work, no leases held [skip ci]
 - 2026-12-14T11:32:29Z NOTE measure-redaction-residual-leak (pool cc-7) finished: report app-lanes/reports/measure-redaction-residual-leak.md, branch measure/redaction-residual-leak 373e1133 (no PR, per the lane). Not measured: presidio/openanonymiser/LLM (no endpoint in the sandbox) [skip ci]
 - 2026-12-14T11:32:59Z perf-decidiq-d1 HALTED (halt notice; no WORKER=, no leases held, nothing unpushed) [skip ci]
+- 2026-12-14T11:36Z or-mod-builder B3 HALTED: per wave5/BUILDER.md halt (no WORKER=), no work, no leases held [skip ci]
