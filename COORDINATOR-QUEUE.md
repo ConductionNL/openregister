@@ -18667,3 +18667,4 @@ MERGE PLEASE shillinq#3908 (cc-4, e2e test, 2026-12-14T07:08:30Z)
 MERGE PLEASE launchpad#4347
 - 2026-12-14T08:09:58Z b-dossiq HALTED: builder lane, no WORKER=, no unpushed work, no leases held, no work started [skip ci]
 - 2026-12-14T08:12:35Z MERGE PLEASE shillinq#3915 (cb-3, cov-newman-4: collection -21 VAT return checks/update/submit-rebase-drift refusals; green x2, mutations red; own merge refused by auto mode) [skip ci]
+- 2026-12-14T08:12Z or-unit-U11 HALTED: per wave7/UNIT-LANE.md halt (no WORKER=), no work, no leases [skip ci]
