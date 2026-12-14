@@ -1,1 +1,1 @@
-2026-12-14T10:12:04Z cb-2 PRs #3731-#3734 merged, 7 scenarios (dashboard widgets, harvesting tab, staging, federation anchors)
+2026-12-14T15:49:20Z cc-1 2 dashboard scenarios (lazy-load widgets) verified+mutation-checked, pushed to opencatalogi feature/test-coverage (33886d4); stack setup ~25min, /api/settings 500 on sqlite sandbox noted
