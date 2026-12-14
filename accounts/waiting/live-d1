@@ -1,1 +1,1 @@
-2026-12-14T01:55:32Z waiting on new CLOUD rows / issue batches (TASK-TRIAGE/RUBEN-DECISIONS/OVERFLOW/issues unchanged since 19:40Z; cx-5 re-check)
+2026-12-14T03:55:54Z scope unchanged since 13 Dec 19:40Z (TASK-TRIAGE, RUBEN-DECISIONS, OVERFLOW untouched since cx-5's 01:55Z check); waits on a new CLOUD row or decision for its apps
