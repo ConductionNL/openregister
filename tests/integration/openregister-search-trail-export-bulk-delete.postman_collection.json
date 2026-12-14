@@ -2,7 +2,7 @@
   "info": {
     "_postman_id": "5e7a1c42-5ea0-4c4e-9e7a-000000015778",
     "name": "OpenRegister API: search-trail export and bulk delete",
-    "description": "Depth for GET /api/search-trails/export (empty json and csv files, 403 non-admin, 401 anonymous) and DELETE /api/search-trails (400 without ids, list and comma-string ids, unknown and non-numeric ids counted as failed, the other trail untouched, 403 non-admin, 401 anonymous). Seeds its own register, schema, two searches and a non-admin user, and removes them.",
+    "description": "Depth for GET /api/search-trails/export (json and csv rows of the filtered trails, the metadata column, empty json and csv files, 403 non-admin, 401 anonymous) and DELETE /api/search-trails (400 without ids, list and comma-string ids, unknown and non-numeric ids counted as failed, the other trail untouched, 403 non-admin, 401 anonymous). Seeds its own register, schema, two searches and a non-admin user, and removes them.",
     "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
   },
   "auth": {
@@ -290,6 +290,117 @@
     {
       "name": "10 export",
       "item": [
+        {
+          "name": "export json: the seeded trail is a row with the base columns",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "OCS-APIRequest",
+                "value": "true"
+              },
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{base_url}}/index.php/apps/openregister/api/search-trails/export?format=json&_search=st{{run}}first"
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('status 200', () => pm.response.to.have.status(200));",
+                  "const rows = JSON.parse(pm.response.json().data.content);",
+                  "const row = rows.find(r => String(r.id) === pm.collectionVariables.get('trail_a'));",
+                  "pm.test('the seeded trail is exported', () => { pm.expect(row).to.be.an('object'); pm.expect(row.search_term).to.eql('st' + pm.collectionVariables.get('run') + 'first'); pm.expect(row.user_id).to.eql('admin'); });",
+                  "pm.test('only trails of the filter', () => pm.expect(rows.every(r => r.search_term.indexOf('st' + pm.collectionVariables.get('run') + 'first') === 0)).to.eql(true));",
+                  "pm.test('base columns only', () => pm.expect(Object.keys(row)).to.have.members(['id','search_term','request_uri','result_count','total_results','response_time','execution_type','user_id','user_agent','ip_address','session_id','created']));",
+                  "pm.test('created is an ISO 8601 date', () => pm.expect(row.created).to.match(/^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}:\\d{2}[+-]\\d{2}:\\d{2}$/));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "export json with metadata adds the search parameters",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "OCS-APIRequest",
+                "value": "true"
+              },
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{base_url}}/index.php/apps/openregister/api/search-trails/export?format=json&includeMetadata=true&_search=st{{run}}first"
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('status 200', () => pm.response.to.have.status(200));",
+                  "const rows = JSON.parse(pm.response.json().data.content);",
+                  "const row = rows.find(r => String(r.id) === pm.collectionVariables.get('trail_a'));",
+                  "pm.test('the trail is exported', () => pm.expect(row).to.be.an('object'));",
+                  "pm.test('search_parameters present', () => pm.expect(row).to.have.property('search_parameters'));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "export csv: a header row and the seeded trail",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "OCS-APIRequest",
+                "value": "true"
+              },
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{base_url}}/index.php/apps/openregister/api/search-trails/export?_search=st{{run}}first"
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('status 200', () => pm.response.to.have.status(200));",
+                  "const d = pm.response.json().data;",
+                  "pm.test('csv file', () => pm.expect(d.contentType).to.eql('text/csv'));",
+                  "const lines = d.content.trim().split('\\n');",
+                  "pm.test('header', () => pm.expect(lines[0]).to.eql('id,search_term,request_uri,result_count,total_results,response_time,execution_type,user_id,user_agent,ip_address,session_id,created'));",
+                  "pm.test('the trail row', () => pm.expect(lines.some(l => l.indexOf(pm.collectionVariables.get('trail_a') + ',st' + pm.collectionVariables.get('run') + 'first,') === 0)).to.eql(true));"
+                ]
+              }
+            }
+          ]
+        },
         {
           "name": "export json: a filter that matches nothing is an empty json file",
           "request": {
