@@ -108,3 +108,6 @@ Every lane, coordinator and the laptop share ONE GitHub API quota (5,000 calls a
 
 ## Public outside services (Ruben, 7 Dec 2026)
 Lanes may call public outside services anonymously (no login, no token, no key), for example Notubiz's public `/events` endpoints, PDOK, open data portals or public schema downloads. Read-only, at a modest request rate, only what a task needs, and log which service and how many calls. Never use credentials you were not given, never bypass a login, captcha or rate limit, and never send personal or customer data to a service. Anything that needs an account or a key stays EXTERNAL.
+
+## New units meet the five-star unit bounds (Ruben, 14 Dec 2026)
+every method or function you add has at most 15 code lines, McCabe complexity at most 5 and at most 2 parameters (constructors included); a method you change must not cross those bounds or get worse while above them. Split by responsibility, put parameters that belong together in a value object, keep extracted helpers at 2 parameters with shared state on a context object; never hide parameters in a bundle object. Gate 122 in the diff check enforces this once lane new-unit-bounds lands; follow it already now.

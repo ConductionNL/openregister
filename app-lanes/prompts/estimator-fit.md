@@ -19,6 +19,18 @@ The external scan of snapshot `c14c238` (12 Nov 2026) rated, and our raw estimat
 
 On main `2aedb5954ed` (14 Dec) our tool rates 43 of 44 five-star checks met (PHP units over 60 lines: 68 lines in total; over 30 lines: 0.6%), yet the calibrated indication is unit size 4.56, interfacing 4.30, coupling 4.46. With constant offsets, 5.0 would need raw 5.65 for unit size and 5.63 for coupling, above the 5.5 cap: the counting differs, not just the scale.
 
+## What the external scan's own unit lists show (start here)
+
+The scan's lists of longest units for `c14c238` name these as units:
+- **File-level code counts as one unit.** `appinfo/routes.php` was one unit of 1290 lines; `ObjectServiceInterface.php` (115) and `ObjectOperationsInterface.php` (69) were units with McCabe 1 and 0 parameters; template files such as `integrations-admin.php` (60) too.
+- **Vue:** a whole component counts as a unit (`FileConfiguration.vue` 261, `LlmConfiguration.vue` 125, McCabe 1), next to its methods (`MdmConflictResolutionModal.vue.save()` 55).
+- **JavaScript:** module-level code counts as a unit (`src/modals/settings/llmOptions.js` 230, `src/main.js` 102).
+- **Parameters** include constructor-promoted ones (`AggregationRunner.__construct` 14).
+- **Module coupling** is fan-in per file weighted by the file's lines; the top modules were `ObjectEntity.php` (630 lines, fan-in 60), `AbstractTool.php` (186, 59), `CasePlanTree.php` (149, 23), and small value objects with very high fan-in (`ObjectRef.php` 13 lines, fan-in 179).
+- **Scope:** besides tests and generated code, these were excluded: `.php-cs-fixer.dist.php`, `phpstan-bootstrap.php`, `phpmetrics-deps/`, `composer-setup.php`, `l10n/*.js`, `scripts/`, `docker/`, `/tools/`. Production volume was 450,885 lines (PHP 416,391, Vue 19,447, JS 12,461, TS 1,335, CSS 1,251); match that volume first, it is the cheapest check that the scope is right.
+
+Our estimator (lizard) only sees functions and methods, so all file-level code above is invisible to it. Model file-level code as a unit first; it is the most likely cause of the gap.
+
 ## What to do
 
 1. Check out `c14c238` in a worktree and reproduce the raw numbers above first (control: if you cannot reproduce them, stop and report why).
