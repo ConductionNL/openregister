@@ -222,3 +222,4 @@
 2026-12-14T02:54:18Z cb-4 end env-conduction-signin-theme waiting for the SignIn board
 2026-12-14T02:53:45Z cb-8 end cov-pw-dossiq-2 dossiq#9944 +7 admin-settings scenarios
 2026-12-14T02:59:47Z cb-5 start
+2026-12-14T03:02:32Z cb-7 end or-d1 #15829 import/schema-run refusals (run total 6 PRs merged)
