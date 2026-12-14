@@ -18592,3 +18592,4 @@ MERGE PLEASE shillinq#3908 (cc-4, e2e test, 2026-12-14T07:08:30Z)
 - 2026-12-14T07:30Z or-unit-U13 interfacing: HALTED per wave7/UNIT-LANE.md (no WORKER=), no unpushed work, no leases held [skip ci]
 - 2026-12-14T07:34:33Z or-mod-builder X61 FIX: PRs 14499 (merged main de9a81ac in, component-map conflict kept both sides; MERGEABLE again at 40781dcd, edges intra-Integrations, ratchet green), left: nothing [skip ci]
 - 2026-12-14T07:34:51Z or-mod-builder X94 FIX: PRs 14744 (main merged in again, test conflict resolved, no new edges; pool cc-8), left: nothing beyond landing #14744 [skip ci]
+- 2026-12-14T07:36Z or-mod-builder B3 HALTED: per wave5/BUILDER.md halt (13 Dec), no WORKER=; no leases held, no unpushed work [skip ci]
