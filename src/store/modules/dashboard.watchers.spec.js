@@ -193,6 +193,36 @@ describe('dashboard store — getters, date range and watchers', () => {
 		await settle()
 		expect(requestedUrls()).toEqual(['url:/apps/openregister/api/v1/dashboard'])
 	})
+	it('setupDashboardStoreWatchers reads no panels again for the schema they were just read for', async () => {
+		scope.run(() => setupDashboardStoreWatchers())
+		// A detail page opened by URL reads its charts for the route's schema
+		// before the schema store names it.
+		await store.fetchAllChartData({ schemaId: 12 })
+		expect(requestedUrls()).toEqual(['url:/apps/openregister/api/v1/dashboard/panels'])
+
+		axios.get.mockClear()
+		useSchemaStore().schemaItem = { id: 12 }
+		await settle()
+		expect(requestedUrls()).toEqual([])
+
+		// Another schema: the loaded charts are for the old one, so they are read again.
+		useSchemaStore().schemaItem = { id: 13 }
+		await settle()
+		expect(requestedUrls()).toEqual(['url:/apps/openregister/api/v1/dashboard/panels'])
+	})
+
+	it('setupDashboardStoreWatchers reads the panels again when a loaded group was read for another scope', async () => {
+		scope.run(() => setupDashboardStoreWatchers())
+		await store.fetchAllChartData({ schemaId: 12 })
+		// Statistics loaded outside a panels read have no recorded scope.
+		store.statisticsData.auditTrailStats = { key: 'old' }
+
+		axios.get.mockClear()
+		useSchemaStore().schemaItem = { id: 12 }
+		await settle()
+		expect(requestedUrls()).toEqual(['url:/apps/openregister/api/v1/dashboard/panels'])
+	})
+
 	it('setupDashboardStoreWatchers re-reads the scoped totals when a view loaded only the totals (Registers sidebar)', async () => {
 		axios.get.mockImplementation(async () => ({ data: { registers: [{ title: 'System Totals', count: 9 }] } }))
 		store.totals = [{ title: 'System Totals', count: 1 }]

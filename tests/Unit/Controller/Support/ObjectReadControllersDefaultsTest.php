@@ -51,6 +51,15 @@ use ReflectionProperty;
  * @covers \OCA\OpenRegister\Controller\Support\ObjectReadControllers
  * @uses   \OCA\OpenRegister\Controller\ObjectsController
  * @uses   \OCA\OpenRegister\Controller\Support\ObjectReadRequest
+ * @uses \OCA\OpenRegister\Controller\Support\ControllerSession
+ * @uses \OCA\OpenRegister\Controller\Support\GeoServices
+ * @uses \OCA\OpenRegister\Controller\Support\LinkedDataServices
+ * @uses \OCA\OpenRegister\Controller\Support\ObjectGovernanceServices
+ * @uses \OCA\OpenRegister\Controller\Support\ObjectStore
+ * @uses \OCA\OpenRegister\Controller\Support\ObjectTransfer
+ * @uses \OCA\OpenRegister\Controller\Support\ObjectsControllerServices
+ * @uses \OCA\OpenRegister\Controller\Support\ObjectsExtensions
+ * @uses \OCA\OpenRegister\Controller\Support\LazyObjectTransfer
  */
 class ObjectReadControllersDefaultsTest extends TestCase {
 

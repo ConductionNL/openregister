@@ -33,13 +33,13 @@ use OCA\OpenRegister\Notifications\Db\TimelineEntryMapper;
 use OCA\OpenRegister\Notifications\Service\ExampleSet\ExampleSetTimelineEntries;
 use OCA\OpenRegister\Notifications\Service\Timeline\TimelineKindService;
 use OCA\OpenRegister\Service\ExampleSet\ExampleSetRow;
-use OCA\OpenRegister\Service\Party\PartyService;
+use OCA\OpenRegister\Kernel\Contracts\Processes\TrustedObjectReadInterface;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Container\ContainerInterface;
 
 class ExampleSetTimelineEntriesWriteTest extends TestCase {
-	private PartyService&MockObject $parties;
+	private TrustedObjectReadInterface&MockObject $parties;
 
 	private TimelineEntryMapper&MockObject $mapper;
 
@@ -49,12 +49,12 @@ class ExampleSetTimelineEntriesWriteTest extends TestCase {
 
 	protected function setUp(): void {
 		parent::setUp();
-		$this->parties = $this->createMock(PartyService::class);
+		$this->parties = $this->createMock(TrustedObjectReadInterface::class);
 		$this->mapper = $this->createMock(TimelineEntryMapper::class);
 		$this->kinds = $this->createMock(TimelineKindService::class);
 		$container = $this->createMock(ContainerInterface::class);
 		$container->method('get')->willReturnCallback(fn (string $id): object => match ($id) {
-			PartyService::class => $this->parties,
+			TrustedObjectReadInterface::class => $this->parties,
 			TimelineEntryMapper::class => $this->mapper,
 			TimelineKindService::class => $this->kinds,
 		});

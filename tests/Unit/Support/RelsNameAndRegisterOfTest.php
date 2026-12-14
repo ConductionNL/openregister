@@ -22,6 +22,7 @@ use PHPUnit\Framework\TestCase;
 /**
  * @covers \OCA\OpenRegister\Files\Service\File\Sanitizer\OoxmlPartNames
  * @covers \OCA\OpenRegister\Service\Query\ReferenceFilterParser
+ * @uses \OCA\OpenRegister\Service\Query\ReferenceRegister
  */
 final class RelsNameAndRegisterOfTest extends TestCase {
 

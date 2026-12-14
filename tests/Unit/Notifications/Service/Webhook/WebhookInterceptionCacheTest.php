@@ -204,4 +204,38 @@ class WebhookInterceptionCacheTest extends TestCase {
 
 		$this->assertNull($cache->get(eventType: 'object.creating'));
 	}//end testUnavailableBackendInvalidateIsNoOp()
+	/**
+	 * The "any enabled webhook" answer is read once, kept apart from the event flags, and cleared by invalidate().
+	 *
+	 * @return void
+	 */
+	public function testAnyEnabledIsReadOnceAndClearedWithTheOtherFlags(): void {
+		$reads = 0;
+		$read  = function () use (&$reads): bool {
+			$reads++;
+			return false;
+		};
+
+		$this->assertFalse($this->cache->anyEnabled(read: $read));
+		$this->assertFalse($this->cache->anyEnabled(read: $read));
+		$this->assertSame(1, $reads, 'the second ask is answered from the cache');
+		$this->assertNull($this->cache->get(eventType: 'object.creating'), 'an event flag is not answered by it');
+
+		$this->cache->invalidate();
+		$this->assertTrue($this->cache->anyEnabled(read: static fn (): bool => true));
+		$this->assertSame(1, $reads);
+	}//end testAnyEnabledIsReadOnceAndClearedWithTheOtherFlags()
+
+	/**
+	 * Without a distributed cache nothing is answered and nothing is read.
+	 *
+	 * @return void
+	 */
+	public function testUnavailableBackendNeverAnswersAnyEnabled(): void {
+		$factory = $this->createMock(ICacheFactory::class);
+		$factory->method('isAvailable')->willReturn(false);
+		$cache = new WebhookInterceptionCache($factory);
+
+		$this->assertNull($cache->anyEnabled(read: fn (): bool => $this->fail('no read without a cache')));
+	}//end testUnavailableBackendNeverAnswersAnyEnabled()
 }//end class

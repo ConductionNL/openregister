@@ -1189,4 +1189,34 @@ class SourcesControllerTest extends TestCase {
 
 		$this->assertSame(400, $this->controller->queryPreview(5)->getStatus());
 	}
+	/**
+	 * A source the source rules refuse is a 422 naming the field.
+	 */
+	public function testCreateOfARefusedSourceIsUnprocessable(): void {
+		$this->request->method('getParams')->willReturn(['title' => 'Feed', 'type' => 'rss']);
+		$this->sourceMapper->method('createFromArray')->willThrowException(new \OCA\OpenRegister\Service\Sync\SourceRefused('location', 'The feed address is missing.'));
+
+		$result = $this->controller->create();
+
+		$this->assertSame(422, $result->getStatus());
+		$this->assertSame(['error' => 'The feed address is missing.', 'field' => 'location'], $result->getData());
+	}
+
+	/**
+	 * A database source the factory cannot connect to is a 503.
+	 *
+	 * @spec openspec/specs/dbal-virtual-registers/spec.md
+	 */
+	public function testQueryPreviewOfAnUnconnectableSourceIsUnavailable(): void {
+		$source = new Source();
+		$source->setType('database');
+		$source->setAuthConfig([]);
+		$this->sourceMapper->method('find')->willReturn($source);
+		$this->previewing('SELECT 1');
+
+		$result = $this->controller->queryPreview(5);
+
+		$this->assertSame(503, $result->getStatus());
+		$this->assertSame(['error' => 'Could not connect to the database source'], $result->getData());
+	}
 }

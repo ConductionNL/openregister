@@ -31,6 +31,7 @@ use OCA\OpenRegister\Db\EntityRelationMapper;
 use OCA\OpenRegister\Files\Db\AnonymisationLogMapper;
 use OCA\OpenRegister\Files\Service\File\DocumentProcessingHandler;
 use OCA\OpenRegister\Files\Service\File\DocumentProcessingPlatform;
+use OCA\OpenRegister\Files\Service\File\DocumentRedactionRecords;
 use OCA\OpenRegister\Files\Service\File\DocumentRedactionServices;
 use OCA\OpenRegister\Files\Service\File\DocumentReplacement;
 use OCA\OpenRegister\Files\Service\File\OfficeDocumentSanitizer;
@@ -77,7 +78,9 @@ class DocumentProcessingHandlerReplaceDocumentTest extends TestCase {
 			redaction: new DocumentRedactionServices(
 				entityRelationMapper: $this->createMock(EntityRelationMapper::class),
 				sanitizer: $this->createMock(OfficeDocumentSanitizer::class),
-				anonymisationLogs: $this->createMock(AnonymisationLogMapper::class)
+				records: new DocumentRedactionRecords(
+					anonymisationLogs: $this->createMock(AnonymisationLogMapper::class)
+				)
 			),
 			logger: $this->createMock(LoggerInterface::class)
 		);
@@ -242,4 +245,25 @@ class DocumentProcessingHandlerReplaceDocumentTest extends TestCase {
 
 		$this->assertNotContains(['path' => 'out', 'content' => 'X'], $this->written);
 	}//end testWordAndPdfNeverTakeTheTextRoute()
+	/**
+	 * An e-mail message never takes the raw-text path: refused, nothing written (openregister#2730).
+	 *
+	 * @return void
+	 */
+	public function testAnEmailMessageIsRefusedAndNothingIsWritten(): void {
+		$job = new DocumentReplacement(
+			node: $this->source('bericht.eml', "Content-Transfer-Encoding: base64\r\n\r\nSmFuIGRlIFZyaWVz"),
+			replacements: ['Jan de Vries' => '[PERSON: 1]'],
+			outputName: 'bericht_anonymized.eml'
+		);
+
+		try {
+			$this->handler()->replaceDocument(job: $job);
+			$this->fail('An e-mail message must be refused.');
+		} catch (\Exception $e) {
+			$this->assertStringContainsString('anonymizeEmlStructured', $e->getMessage());
+		}
+
+		$this->assertSame([], $this->written);
+	}//end testAnEmailMessageIsRefusedAndNothingIsWritten()
 }//end class

@@ -46,6 +46,7 @@ use RuntimeException;
  * @uses   \OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindOptions
  * @uses   \OCA\OpenRegister\Service\Object\PermissionAsk
  * @uses   \OCA\OpenRegister\Service\Object\ProvenanceRequest
+ * @uses \OCA\OpenRegister\Contract\ObjectFindOptions
  */
 final class MandateEvidenceProvenanceTest extends TestCase {
 
@@ -261,6 +262,26 @@ final class MandateEvidenceProvenanceTest extends TestCase {
 		$this->assertSame(['12'], $this->schemaLookups);
 		$this->assertNull($this->mandates()->evidence(verb: 'decide', uid: 'chris', objectUuid: self::SUBJECT, registerId: null, schemaId: null));
 	}//end testASubjectWithoutASchemaFallsBackToTheNamedOne()
+
+	/**
+	 * A loaded subject without a register is asked about in the named register; with one, its own register wins.
+	 *
+	 * @return void
+	 */
+	public function testASubjectWithoutARegisterIsAskedAboutInTheNamedOne(): void {
+		$bare = new ObjectEntity();
+		$bare->setUuid(self::SUBJECT);
+		$bare->setSchema('12');
+		$this->objects->method('find')->willReturnOnConsecutiveCalls($bare, self::subject());
+		$this->permissions->method('provenanceFor')->willReturn(['decide' => ['granted' => true, 'source' => 'schema', 'role' => 'x']]);
+
+		$this->mandates()->evidence(verb: 'decide', uid: 'chris', objectUuid: self::SUBJECT, registerId: 7, schemaId: null);
+		$this->mandates()->evidence(verb: 'decide', uid: 'chris', objectUuid: self::SUBJECT, registerId: 7, schemaId: null);
+
+		$this->assertSame('7', $this->asks[0]->register);
+		$this->assertSame($bare, $this->asks[0]->object);
+		$this->assertSame('4', $this->asks[1]->register);
+	}//end testASubjectWithoutARegisterIsAskedAboutInTheNamedOne()
 
 	/**
 	 * A subject that is named but cannot be loaded throws, so the caller refuses instead of guessing.

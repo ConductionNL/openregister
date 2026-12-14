@@ -19,10 +19,12 @@ reads and writes MUST flow through `ObjectService` under RBAC + multitenancy.
 - **WHEN** a case-management controller method is defined
 - **THEN** it MUST declare an explicit auth annotation (`@NoAdminRequired`, never `@PublicPage`)
 - **AND** it MUST have a matching entry in `appinfo/routes.php` targeting an existing method
+- @e2e exclude {no screen: controller attributes and route registration; asserted by DsarCaseControllerTest::testEveryMethodIsNoAdminRequiredAndNeverPublic, DsarCaseControllerTest::testRouteMethodReachability and DsarCaseControllerTest::testNoCsrfOnlyOnDownload}
 
 #### Scenario: Anonymous access is rejected
 - **WHEN** an unauthenticated caller invokes any case-management endpoint
 - **THEN** the request MUST be rejected before the case is read or written
+- @e2e exclude {no screen: an anonymous API call (Newman); asserted by DsarCaseControllerTest::testAnonymousRejected, DsarCaseControllerActionsTest::testCreateRefusesAnAnonymousCaller and DsarCaseControllerActionsTest::testDownloadRefusesAnAnonymousCaller}
 
 #### Scenario: Transition endpoint drives the declared lifecycle
 - **WHEN** a handler invokes the transition endpoint with a declared transition (e.g. `assign`, `collectEvidence`, `draftDenial`, `finaliseDenial`)
@@ -46,9 +48,11 @@ closed: if the officer-role determination is unavailable, access MUST be denied 
 #### Scenario: An officer overrides across cases
 - **WHEN** a caller holding the configured officer role invokes a case-management endpoint on a case not assigned to them
 - **THEN** the action MUST be permitted (subject to object RBAC)
+- @e2e exclude {no screen: the officer group is the dsar_officer_group app config, which no page sets; asserted by CaseAccessControlTest::testOfficerOverridesAcrossCases}
 
 #### Scenario: The access check fails closed
 - **WHEN** the officer-role determination cannot be resolved for a caller
 - **THEN** access MUST be denied rather than skipped
 
 @e2e A handler creates a case, transitions it, and attaches evidence on their own case (allowed); attempting the same on another handler's case is refused; an officer performs the action across cases; all endpoints reject an anonymous caller.
+- @e2e exclude {no screen: an unreadable officer-group config cannot be provoked from a page; asserted by CaseAccessControlTest::testFailsClosedWhenOfficerRoleUnresolved and CaseAccessControlFailClosedTest::testAnUnreadableOfficerGroupDeniesTheOverride}

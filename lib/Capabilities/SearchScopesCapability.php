@@ -26,7 +26,7 @@ declare(strict_types=1);
 
 namespace OCA\OpenRegister\Capabilities;
 
-use OCA\OpenRegister\Search\SearchScopeCatalog;
+use OCA\OpenRegister\Kernel\Contracts\Search\SearchScopesInterface;
 use OCA\OpenRegister\Service\Object\PermissionCheckInterface;
 use OCP\Capabilities\ICapability;
 use OCP\Capabilities\IInitialStateExcludedCapability;
@@ -94,7 +94,7 @@ class SearchScopesCapability implements ICapability, IInitialStateExcludedCapabi
 	/**
 	 * Constructor.
 	 *
-	 * @param SearchScopeCatalog       $scopes      The searchable schemas described the way a scope names them.
+	 * @param SearchScopesInterface    $scopes      The searchable schemas described the way a scope names them.
 	 * @param PermissionCheckInterface $permissions Whether the current user may read a schema.
 	 * @param IUserSession             $userSession The current user; nobody signed in is offered nothing.
 	 * @param LoggerInterface          $logger      Where a permission check that fails is reported.
@@ -102,7 +102,7 @@ class SearchScopesCapability implements ICapability, IInitialStateExcludedCapabi
 	 * @return void
 	 */
 	public function __construct(
-		private readonly SearchScopeCatalog $scopes,
+		private readonly SearchScopesInterface $scopes,
 		private readonly PermissionCheckInterface $permissions,
 		private readonly IUserSession $userSession,
 		private readonly LoggerInterface $logger,

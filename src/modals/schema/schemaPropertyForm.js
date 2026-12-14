@@ -192,6 +192,7 @@ function emptyPropertyDisplay() {
 		behavior: '',
 		required: false,
 		deprecated: false,
+		translatable: false,
 		visible: true,
 		hideOnCollection: false,
 		facetable: true,

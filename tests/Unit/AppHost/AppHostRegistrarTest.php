@@ -21,12 +21,11 @@ use OCA\OpenRegister\AppHost\AppContainerLocator;
 use OCA\OpenRegister\AppHost\AppHostRegistrar;
 use OCA\OpenRegister\AppHost\Scheduling\ScheduleManifestLoader;
 use OCA\OpenRegister\AppHost\Scheduling\ScheduleManifestLoaderInterface;
-use OCA\OpenRegister\AppHost\Scheduling\ScheduleRefusalReportInterface;
-use OCA\OpenRegister\AppHost\Scheduling\ScheduleRefusals;
 use OCA\OpenRegister\AppHost\Service\RegisterDocumentLoader;
 use OCA\OpenRegister\AppHost\Service\RegisterDocumentLoaderInterface;
 use OCA\OpenRegister\Kernel\Contracts\AppContainerFinderInterface;
 use OCA\OpenRegister\Kernel\Contracts\Core\TwigFunctionsInstallerInterface;
+use OCA\OpenRegister\Kernel\Contracts\Integrations\OnDiskSchedulesInterface;
 use OCA\OpenRegister\Twig\MappingTwigInstaller;
 use OCA\OpenRegister\Twig\MappingTwigInstallerInterface;
 use OCP\AppFramework\Bootstrap\IRegistrationContext;
@@ -54,7 +53,7 @@ class AppHostRegistrarTest extends TestCase {
 		$this->assertSame(
 			[
 				[ScheduleManifestLoaderInterface::class, ScheduleManifestLoader::class],
-				[ScheduleRefusalReportInterface::class, ScheduleRefusals::class],
+				[OnDiskSchedulesInterface::class, ScheduleManifestLoader::class],
 				[RegisterDocumentLoaderInterface::class, RegisterDocumentLoader::class],
 				[AppContainerFinderInterface::class, AppContainerLocator::class],
 				[MappingTwigInstallerInterface::class, MappingTwigInstaller::class],

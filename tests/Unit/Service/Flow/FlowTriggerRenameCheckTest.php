@@ -244,4 +244,33 @@ final class FlowTriggerRenameCheckTest extends TestCase {
 
 		$this->assertSame([0, 100], $offsets);
 	}//end testTheFlowsAreReadPageByPage()
+	public function testAFlowWhoseGraphCannotBeReadAndATriggerWithoutSchemaWarnNothing(): void {
+		$mapper = $this->createMock(FlowMapperInterface::class);
+		$mapper->method('findAllFlows')->willReturnCallback(
+			static function (): array {
+				$broken = new Flow();
+				$broken->setUuid('broken');
+				$open = new Flow();
+				$open->setUuid('open');
+
+				return [$broken, $open];
+			}
+		);
+		$published = $this->createMock(FlowPublishedGraphInterface::class);
+		$published->method('graphOf')->willReturnCallback(
+			static function (string $flowId): array {
+				if ($flowId === 'broken') {
+					throw new \RuntimeException('graph unreadable');
+				}
+
+				return ['nodes' => [self::trigger('no-schema', '', ['omschrijving'])]];
+			}
+		);
+		$logger = $this->createMock(LoggerInterface::class);
+		$logger->expects($this->never())->method('warning');
+
+		$check = new FlowTriggerRenameCheck($mapper, $published, $logger);
+
+		$this->assertSame([], $check->warningsFor($this->schema(), $this->renaming()));
+	}
 }//end class

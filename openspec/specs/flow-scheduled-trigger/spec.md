@@ -28,20 +28,24 @@ for schedules; the instance recorded zero runs with trigger `schedule` across
 - **GIVEN** an app whose flow resolver is also a scheduled-flow source
 - **AND** that app owns an enabled flow with trigger `schedule` and a valid cron
 - **WHEN** the schedule worker ticks and the flow is due
-- **THEN** a run is queued for it with trigger `schedule`, attributed to the
-  flow's owner
+- **THEN** a run is queued for it with trigger `schedule`
+- **AND** the scheduler hands down no acting identity: the schedule trigger
+  node's `runAs` names who the run acts as, never the flow's owner (ADR-099)
+- @e2e exclude {the schedule worker is a background job; CI cannot tick it from a browser and the run page shows nothing that tells a scheduled run's store apart. PHPUnit FlowScheduleServiceTest::testAFlowContributedByAnotherAppFires and ::testAScheduledRunIsNotAttributedToTheFlowsOwner}
 
 #### Scenario: A resolver that owns no scheduled flows is not asked
 
 - **GIVEN** a contributed resolver that does not implement the source interface
 - **WHEN** the scheduler enumerates
 - **THEN** it is skipped and contributes nothing
+- @e2e exclude {scheduler enumeration with no screen; every app's flows now live in OpenRegister's one flow table, read by FlowLocator::scheduledFlows(), so there is no per-app source left to skip. PHPUnit FlowLocatorTest::testScheduledFlowsCarryTheirCronAndOwner}
 
 #### Scenario: One broken source does not stop the schedule
 
 - **GIVEN** two sources, the first of which throws
 - **WHEN** the scheduler enumerates
 - **THEN** the failure is logged and the second source's flows are still returned
+- @e2e exclude {scheduler enumeration with no screen; PHPUnit FlowLocatorTest::testAStoreFailureYieldsNoFlowsRatherThanThrowing, FlowLocatorScheduleEdgeTest::testAStoreThatCannotListYieldsNoCandidates and FlowScheduleServiceTest::testAnUnattributedFlowDoesNotStopTheFlowsAfterIt}
 
 ### Requirement: The run/do-not-run decision stays in the scheduler (REQ-SCH-004)
 
@@ -68,6 +72,7 @@ either run.
 - **GIVEN** two sources reporting the same flow id
 - **WHEN** the scheduler enumerates
 - **THEN** exactly one candidate is produced, from the first source
+- @e2e exclude {scheduler enumeration with no screen; the flow table holds one row per flow uuid, so a flow is listed once. PHPUnit FlowLocatorTest::testScheduledFlowsCarryTheirCronAndOwner}
 
 #### Scenario: The no-overlap guarantee is unchanged
 
@@ -75,7 +80,6 @@ either run.
 - **WHEN** the schedule worker ticks
 - **THEN** no run is queued and its last-fire marker is not advanced
 
-@e2e exclude covered by FlowScheduleServiceTest, FlowResolverRegistryScheduleTest
 and OpenRegisterFlowResolverTest, plus a live verification on the dev instance
 (an `agentflow`-stored flow with a one-minute cron fired via `occ`, producing the
 first `trigger='schedule'` run the instance has ever held, while a disabled
@@ -98,6 +102,7 @@ readable flow store SHALL yield an empty answer rather than an error.
 - **WHEN** a caller reads the next runs at 10:00:30
 - **THEN** the flow's next run is 10:00
 - **AND** no run is queued and no last-fire marker changes
+- @e2e exclude {server-side read on the scheduler service with no browser surface; PHPUnit FlowScheduleServiceTest::testTheNextRunIsReadWithoutFiringOrRecording}
 
 #### Scenario: A flow never seen reads from now and stays unrecorded
 
@@ -105,6 +110,7 @@ readable flow store SHALL yield an empty answer rather than an error.
 - **WHEN** a caller reads the next runs at 10:00:30
 - **THEN** the flow's next run is 11:00
 - **AND** no baseline is recorded for it
+- @e2e exclude {server-side read with no browser surface; PHPUnit FlowScheduleServiceTest::testTheNextRunIsReadWithoutFiringOrRecording (the unseen flow reads 11:00 and the store is unchanged)}
 
 #### Scenario: A trigger timezone is honoured
 
@@ -139,7 +145,6 @@ and an invalid or missing cron SHALL NOT fire.
 - **THEN** no run is queued for it
 - **AND** a run is queued on the first tick after 06:00 on 2 December
 - **AND** an occurrence that falls between the save and the first tick still fires
-- @e2e tests/e2e/api-direct/flow-schedule.spec.ts
 
 #### Scenario: A non-schedule flow is not fired by the worker
 
@@ -160,7 +165,6 @@ disabled every trigger.)
 - **WHEN** flows for that event are listed
 - **THEN** the flow is returned
 
-@e2e exclude covered by tests/e2e/api-direct/flow-schedule.spec.ts (author a
 scheduled flow, tick the worker via occ, assert a schedule run) and
 FlowScheduleServiceTest; the resolver fix is live-verified (scheduled + event
 flows now match)

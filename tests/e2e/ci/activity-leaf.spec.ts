@@ -20,6 +20,8 @@ import type { APIRequestContext, Page } from '@playwright/test'
  *
  * Hermetic: it creates its own schema, register and object through the API
  * and removes them. Runs as the administrator from the shared storage state.
+ *
+ * @e2e integration-activity::tab-shows-blended-feed
  */
 import { expect, request as pwRequest, test } from '@playwright/test'
 import { resolveBaseUrl } from '../base-url.ts'

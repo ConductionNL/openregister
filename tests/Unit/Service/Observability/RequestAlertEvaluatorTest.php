@@ -15,7 +15,7 @@
  *
  * @link https://www.OpenRegister.nl
  *
- * @spec openspec/changes/production-observability/specs/production-observability/spec.md#requirement-alerting-threshold-configuration
+ * @spec openspec/specs/production-observability/spec.md#requirement-alerting-threshold-configuration
  */
 
 declare(strict_types=1);
@@ -25,6 +25,7 @@ namespace OCA\OpenRegister\Tests\Unit\Service\Observability;
 // phpcs:disable PEAR.Commenting.FunctionComment.Missing -- arrange/act/assert PHPUnit conventions.
 // phpcs:disable CustomSniffs.Functions.NamedParameters.RequireNamedParameters -- PHPUnit assertion helpers use positional args.
 
+use OCA\OpenRegister\Service\Observability\AdministratorAlerter;
 use OCA\OpenRegister\Service\Observability\RequestAlertEvaluator;
 use OCA\OpenRegister\Service\Observability\RequestMetricsStore;
 use OCP\AppFramework\Utility\ITimeFactory;
@@ -268,6 +269,16 @@ final class RequestAlertEvaluatorTest extends TestCase {
 		$this->assertSame(['minutes' => 5, 'requests' => 50, 'errors' => 4, 'averageMs' => 10], $this->evaluator()->lastWindow());
 	}//end testTheLastWindowIsSummarisedForTheDashboard()
 
+	public function testTheThresholdsAreReadForTheMonitoringTab(): void {
+		$this->config['error_rate_alert_percent']   = '5';
+		$this->config['response_time_p95_alert_ms'] = 'soon';
+		$this->assertSame(['errorRatePercent' => 5, 'responseTimeP95Ms' => null], $this->evaluator()->thresholds());
+
+		unset($this->config['error_rate_alert_percent']);
+		$this->config['response_time_p95_alert_ms'] = '1000';
+		$this->assertSame(['errorRatePercent' => null, 'responseTimeP95Ms' => 1000], $this->evaluator()->thresholds());
+	}//end testTheThresholdsAreReadForTheMonitoringTab()
+
 	public function testAWindowWithoutTimedRequestsHasNoAverage(): void {
 		$this->traffic(requests: 0, errors: 0);
 		$this->evaluator()->evaluate();
@@ -275,6 +286,28 @@ final class RequestAlertEvaluatorTest extends TestCase {
 
 		$this->assertSame(['minutes' => 1, 'requests' => 0, 'errors' => 0, 'averageMs' => null], $this->evaluator()->lastWindow());
 	}//end testAWindowWithoutTimedRequestsHasNoAverage()
+
+	public function testAnUnreadableSnapshotIsTreatedAsTheFirstRun(): void {
+		$this->config = ['error_rate_alert_percent' => '5', 'request_alert_snapshot' => 'not json'];
+		$this->traffic(requests: 100, errors: 50);
+		$this->assertNull($this->evaluator()->lastWindow());
+		$this->assertSame(['errorRateExceeded' => false, 'responseTimeExceeded' => false], $this->evaluator()->evaluate());
+		$this->assertSame([], $this->sent);
+
+		$this->config['request_alert_snapshot'] = (string) json_encode(
+			[
+				'at' => $this->now, 'requests' => 100, 'errors' => 50, 'sumMs' => 1000,
+				'buckets' => 'gone', 'errorRateExceeded' => 'yes', 'lastWindow' => ['averageMs' => '7'],
+			]
+		);
+		$this->assertSame(['minutes' => 0, 'requests' => 0, 'errors' => 0, 'averageMs' => null], $this->evaluator()->lastWindow());
+		$this->assertSame(['errorRateExceeded' => false, 'responseTimeExceeded' => false], $this->evaluator()->outcomes());
+		$this->now += 60;
+		$this->traffic(requests: 110, errors: 60);
+		$this->assertSame(['errorRateExceeded' => true, 'responseTimeExceeded' => false], $this->evaluator()->evaluate());
+		// The unreadable buckets counted as zero, so every timed request now is in the window.
+		$this->assertSame(['minutes' => 1, 'requests' => 10, 'errors' => 10, 'averageMs' => 1], $this->evaluator()->lastWindow());
+	}//end testAnUnreadableSnapshotIsTreatedAsTheFirstRun()
 
 	public function testPercentileMs(): void {
 		$this->assertNull(RequestAlertEvaluator::percentileMs(buckets: []));
@@ -359,9 +392,7 @@ final class RequestAlertEvaluatorTest extends TestCase {
 			store: $store,
 			appConfig: $appConfig,
 			time: $time,
-			notifications: $notifications,
-			groups: $groups,
-			logger: $this->logger
+			alerter: new AdministratorAlerter(notifications: $notifications, groups: $groups, time: $time, logger: $this->logger)
 		);
 	}//end evaluator()
 

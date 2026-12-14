@@ -39,6 +39,7 @@ use PHPUnit\Framework\TestCase;
  * @uses \OCA\OpenRegister\Db\LinkColumn
  * @uses \OCA\OpenRegister\Db\SelectByColumnTrait
  * @uses \OCA\OpenRegister\AppInfo\ClassAliasMap
+ * @uses \OCA\OpenRegister\Db\HydrationKey
  */
 class TaskSequenceAndSchemaChangelogMappersMigratedTest extends TestCase {
 

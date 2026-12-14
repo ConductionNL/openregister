@@ -133,6 +133,75 @@ export const CASE_LIFECYCLE_TRANSITIONS = Object.freeze([
 ])
 
 /**
+ * The case schema's lifecycle transitions as `{ action, from, to, guarded? }`,
+ * read from its `x-openregister-lifecycle` annotation (top level or under
+ * `configuration`), so a state an operator adds or renames in the register
+ * configuration shows its buttons without a code change. `guarded` names the
+ * field a server-side guard needs; it is kept from the built-in mirror for an
+ * action of the same name. Null when the schema declares no transitions.
+ *
+ * @param {object|null} schema A `GET /api/schemas/{id}` body.
+ * @return {Array<object>|null}
+ * @spec openspec/specs/dsar-case-lifecycle/spec.md#requirement-configurable-n-state-case-status-graph
+ */
+export function lifecycleTransitions(schema) {
+	const declared = declaredTransitions(schema)
+	if (!declared) {
+		return null
+	}
+	const transitions = Object.entries(declared)
+		.filter(([, tr]) => tr && typeof tr.to === 'string' && tr.to !== '')
+		.map(([action, tr]) => toLifecycleTransition(action, tr))
+	return transitions.length > 0 ? transitions : null
+}
+
+/**
+ * The `transitions` map of a schema's `x-openregister-lifecycle` annotation
+ * (top level or under `configuration`), or null when it is not a plain object.
+ *
+ * @param {object|null} schema A `GET /api/schemas/{id}` body.
+ * @return {object|null}
+ */
+function declaredTransitions(schema) {
+	const annotation = schema?.['x-openregister-lifecycle']
+		?? schema?.configuration?.['x-openregister-lifecycle']
+	const declared = annotation?.transitions
+	if (!declared || typeof declared !== 'object' || Array.isArray(declared)) {
+		return null
+	}
+	return declared
+}
+
+/**
+ * A transition's `from` as a list of state names: an array, a single string, or none.
+ *
+ * @param {Array|string|undefined} from The declared `from` value.
+ * @return {Array<string>}
+ */
+function transitionSources(from) {
+	if (Array.isArray(from)) {
+		return from.map(String)
+	}
+	return typeof from === 'string' ? [from] : []
+}
+
+/**
+ * One declared transition as `{ action, from, to, guarded? }`, keeping the
+ * guard of the built-in mirror for an action of the same name.
+ *
+ * @param {string} action The transition's action name.
+ * @param {object} tr     The declared transition.
+ * @return {object}
+ */
+function toLifecycleTransition(action, tr) {
+	const from = transitionSources(tr.from)
+	const mirrored = CASE_LIFECYCLE_TRANSITIONS.find((m) => m.action === action)
+	return mirrored?.guarded
+		? { action, from, to: tr.to, guarded: mirrored.guarded }
+		: { action, from, to: tr.to }
+}
+
+/**
  * Case status vocabulary (mirrors the `status` enum on the
  * `dataSubjectRequest` schema). Used to populate the status filter select.
  */
@@ -205,10 +274,43 @@ export function resolveTierLabel(pack, tier) {
 	if (!tier || tier === 'on-track') {
 		return humaniseKey(tier || 'on-track')
 	}
+	return packTierLabel(pack, tier) || humaniseKey(tier)
+}
+
+/**
+ * Index into a pack's `escalationTiers` per tier key.
+ */
+const PACK_TIER_INDEX = Object.freeze({ reminder: 0, escalation: 1, breached: 2 })
+
+/**
+ * The pack's wording for a mapped escalation tier, or undefined.
+ *
+ * @param {object|null} pack The active policy pack.
+ * @param {string}      tier The tier key.
+ * @return {string|undefined}
+ */
+function packTierLabel(pack, tier) {
+	if (!Object.hasOwn(PACK_TIER_INDEX, tier)) {
+		return undefined
+	}
 	const tiers = Array.isArray(pack?.escalationTiers) ? pack.escalationTiers : []
-	const index = { reminder: 0, escalation: 1, breached: 2 }[tier]
-	const packTier = index !== undefined ? tiers[index]?.tier : undefined
-	return packTier || humaniseKey(tier)
+	return tiers[PACK_TIER_INDEX[tier]]?.tier
+}
+
+/**
+ * The pack for a jurisdiction: the one whose `jurisdiction` matches, else the
+ * `default` pack, else the first, else null.
+ *
+ * @param {Array<object>} packs          The loaded policy packs.
+ * @param {string}        [jurisdiction] Optional per-case jurisdiction override.
+ * @return {object|null}
+ */
+export function selectPolicyPack(packs, jurisdiction) {
+	const wanted = jurisdiction || DEFAULT_JURISDICTION
+	return packs.find((p) => p.jurisdiction === wanted)
+		?? packs.find((p) => p.jurisdiction === DEFAULT_JURISDICTION)
+		?? packs[0]
+		?? null
 }
 
 /**
@@ -288,6 +390,7 @@ const FAILURES = {
 	downloadBundle: { fallback: 'Download failed', serverFirst: true },
 	verifyIdentity: { fallback: 'Identity verification failed', serverFirst: true },
 	escalateRegulator: { fallback: 'Regulator escalation failed', serverFirst: true },
+	extendDeadline: { fallback: 'Extending the deadline failed', serverFirst: true },
 	fetchActivePolicyPack: { fallback: 'Failed to fetch policy pack', serverFirst: true },
 }
 
@@ -341,6 +444,8 @@ export const useAvgStore = defineStore('avg', {
 		cases: [],
 		activeCase: null,
 		activePolicyPack: null,
+		// The case schema's declared transitions (null until read, or when unreadable).
+		caseLifecycle: null,
 		loading: false,
 		error: null,
 	}),
@@ -356,6 +461,13 @@ export const useAvgStore = defineStore('avg', {
 		getCases: (state) => state.cases,
 		getActiveCase: (state) => state.activeCase,
 		getActivePolicyPack: (state) => state.activePolicyPack,
+		/**
+		 * The case transitions to offer: the schema's declared graph once read,
+		 * else the built-in mirror.
+		 *
+		 * @param {object} state
+		 */
+		getCaseTransitions: (state) => state.caseLifecycle ?? CASE_LIFECYCLE_TRANSITIONS,
 		/**
 		 * @param {object} state
 		 */
@@ -598,6 +710,26 @@ export const useAvgStore = defineStore('avg', {
 		// -------------------------------------------------------------
 
 		/**
+		 * Read the case schema's lifecycle so the buttons follow the register
+		 * configuration. A failed read keeps the built-in mirror (the server's
+		 * transition endpoint stays authoritative either way).
+		 *
+		 * @return {Promise<Array<object>|null>}
+		 * @spec openspec/specs/dsar-case-lifecycle/spec.md#requirement-configurable-n-state-case-status-graph
+		 */
+		async fetchCaseLifecycle() {
+			try {
+				const response = await axios.get(
+					generateUrl(`/apps/openregister/api/schemas/${encodeURIComponent(CASE_SCHEMA_SLUG)}`),
+				)
+				this.caseLifecycle = lifecycleTransitions(response.data)
+			} catch {
+				this.caseLifecycle = null
+			}
+			return this.caseLifecycle
+		},
+
+		/**
 		 * List tracked DSAR cases (RBAC + tenant scoped server-side).
 		 *
 		 * @param {object} params Optional `status`, `handler`, `isOverdue` filters.
@@ -640,11 +772,15 @@ export const useAvgStore = defineStore('avg', {
 		 * @param {string} identifier The case uuid.
 		 * @param {object} patch      The partial fields to write.
 		 *
-		 * @spec exclude Thin API passthrough — PUT /api/objects/{caseRegister}/{caseSchema}/{id}; observable contract owned by dsar-case-engine.
+		 * PATCH, not PUT: a PUT replaces the whole object, so a one-field
+		 * write was refused as missing subjectId/type/receivedAt (400) and
+		 * neither Draft denial nor Save reference ever reached the server.
+		 *
+		 * @spec exclude Thin API passthrough — PATCH /api/objects/{caseRegister}/{caseSchema}/{id}; observable contract owned by dsar-case-engine.
 		 */
 		async updateCase(identifier, patch) {
 			return tracked.call(this, 'updateCase', async () => {
-				const response = await axios.put(
+				const response = await axios.patch(
 					`${OBJECTS_API_BASE}/${encodeURIComponent(CASE_REGISTER_SLUG)}/${encodeURIComponent(CASE_SCHEMA_SLUG)}/${encodeURIComponent(identifier)}`,
 					patch,
 				)
@@ -788,6 +924,26 @@ export const useAvgStore = defineStore('avg', {
 		},
 
 		/**
+		 * Extend a case's legal deadline once by two months (art-12(3)).
+		 * Returns { dueAt, extendedUntil, extensionReason }; a second
+		 * extension is refused by the server (409).
+		 *
+		 * @param {string} identifier The case uuid.
+		 * @param {string} reason Why the deadline is extended.
+		 *
+		 * @spec exclude Thin API passthrough — POST /api/gdpr/cases/{id}/extend; the rule lives in DataSubjectDeadline::extendCase.
+		 */
+		async extendDeadline(identifier, reason) {
+			return tracked.call(this, 'extendDeadline', async () => {
+				const response = await axios.post(
+					`${CASE_API_BASE}/${encodeURIComponent(identifier)}/extend`,
+					{ reason },
+				)
+				return response.data
+			})
+		},
+
+		/**
 		 * Trigger the pack-selected regulator-escalate seam (fail-closed).
 		 * Returns the result ({status, provider, reference, message}).
 		 *
@@ -823,12 +979,7 @@ export const useAvgStore = defineStore('avg', {
 					{ params: { _limit: 200 } },
 				)
 				const packs = response.data?.results ?? response.data ?? []
-				const wanted = jurisdiction || DEFAULT_JURISDICTION
-				this.activePolicyPack =
-					packs.find((p) => p.jurisdiction === wanted)
-					?? packs.find((p) => p.jurisdiction === DEFAULT_JURISDICTION)
-					?? packs[0]
-					?? null
+				this.activePolicyPack = selectPolicyPack(packs, jurisdiction)
 				return this.activePolicyPack
 			})
 		},

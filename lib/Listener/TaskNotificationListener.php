@@ -38,7 +38,7 @@ namespace OCA\OpenRegister\Listener;
 
 use OCA\OpenRegister\Db\Task;
 use OCA\OpenRegister\Event\TaskTransitionedEvent;
-use OCA\OpenRegister\Notifications\Service\Notification\TaskTransitionNotifierInterface;
+use OCA\OpenRegister\Kernel\Contracts\Notifications\NotificationRulesInterface;
 use OCA\OpenRegister\Notifications\Service\Notification\TransitionNotice;
 use OCP\EventDispatcher\Event;
 use OCP\EventDispatcher\IEventListener;
@@ -58,12 +58,12 @@ class TaskNotificationListener implements IEventListener {
 	/**
 	 * Constructor.
 	 *
-	 * @param TaskTransitionNotifierInterface $notifier      Delivery, through the task rule set.
+	 * @param NotificationRulesInterface      $notifier      Delivery, through the task rule set.
 	 * @param INotificationManager            $notifications Withdrawal only, never delivery.
 	 * @param LoggerInterface                 $logger        Failure reporting.
 	 */
 	public function __construct(
-		private readonly TaskTransitionNotifierInterface $notifier,
+		private readonly NotificationRulesInterface $notifier,
 		private readonly INotificationManager $notifications,
 		private readonly LoggerInterface $logger,
 	) {

@@ -155,7 +155,7 @@ class RevealFlusherTest extends TestCase {
 			]
 		);
 
-		$changed = $row->entry->changed;
+		$changed = $row->entry->change->changed;
 		$this->assertSame('bsn', $changed['property']);
 
 		$serialised = json_encode([$row->entry, $row->register, $row->schema]);
@@ -191,7 +191,7 @@ class RevealFlusherTest extends TestCase {
 			]
 		);
 
-		$changed = $row->entry->changed;
+		$changed = $row->entry->change->changed;
 		$this->assertSame('retention-sweep', $changed['process']);
 		$this->assertSame('run-7', $changed['run']);
 		$this->assertSame(120000, $changed['revealed']);
@@ -324,7 +324,7 @@ class RevealFlusherTest extends TestCase {
 			['user' => 'alice', 'object' => 'object-1', 'property' => 'bsn']
 		);
 
-		$this->assertSame('object-1', $row->entry->objectUuid);
+		$this->assertSame('object-1', $row->entry->change->objectUuid);
 		$this->assertNull($row->schema);
 		$this->assertNull($row->register);
 		$this->assertNotEmpty($row->entry->uuid);

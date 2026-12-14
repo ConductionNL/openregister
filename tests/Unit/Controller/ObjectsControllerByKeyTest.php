@@ -72,6 +72,14 @@ use Psr\Log\LoggerInterface;
  * @uses \OCA\OpenRegister\Service\WritePhase
  * @uses \OCA\OpenRegister\Service\WritePhaseProbe
  * @uses \OCA\OpenRegister\Exception\RegisterNotFoundException
+ * @uses \OCA\OpenRegister\Controller\Support\ObjectDeleteRoute
+ * @uses \OCA\OpenRegister\Controller\Support\ObjectTarget
+ * @uses \OCA\OpenRegister\Controller\Support\ObjectUpdate
+ * @uses \OCA\OpenRegister\Controller\Support\WriteCaller
+ * @uses \OCA\OpenRegister\Contract\ObjectDeletion
+ * @uses \OCA\OpenRegister\Contract\ObjectFindTarget
+ * @uses \OCA\OpenRegister\Service\Object\PermissionCheckOptions
+ * @uses \OCA\OpenRegister\Controller\Support\LazyObjectTransfer
  */
 class ObjectsControllerByKeyTest extends TestCase {
 	/**

@@ -48,6 +48,11 @@ class WriteRuleRefusedException extends ValidationException {
 	public const RULE_IMMUTABLE = 'immutable';
 
 	/**
+	 * The rule an `x-openregister-system-owned` property breaks when an API client writes it.
+	 */
+	public const RULE_SYSTEM_OWNED = 'systemOwned';
+
+	/**
 	 * Constructor.
 	 *
 	 * @param string                                                       $message    The refusal, as the API shows it.

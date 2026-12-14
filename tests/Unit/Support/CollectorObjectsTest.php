@@ -37,6 +37,9 @@ use PHPUnit\Framework\TestCase;
  * @covers \OCA\OpenRegister\Service\Lifecycle\LifecycleGraphCheck
  * @covers \OCA\OpenRegister\Service\Resolver\Exception\ResolverConfigKey
  * @uses \OCA\OpenRegister\Db\SyncRecord
+ * @uses \OCA\OpenRegister\Service\Query\RelatedRowField
+ * @uses \OCA\OpenRegister\Service\Query\RelatedRowInnerRow
+ * @uses \OCA\OpenRegister\Service\Query\RelatedRowSqlTarget
  */
 final class CollectorObjectsTest extends TestCase {
 

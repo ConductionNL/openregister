@@ -1040,13 +1040,6 @@ exports[`list page action menus golden organisations 1`] = `
 <x-ncactions>
 <slot-default>
 <x-ncactionbutton closeafterclick="">
-<slot-default> View</slot-default>
-<slot-icon>
-<x-eye size="20">
-</x-eye>
-</slot-icon>
-</x-ncactionbutton>
-<x-ncactionbutton closeafterclick="">
 <slot-default> t:Set as active</slot-default>
 <slot-icon>
 <x-check size="20">
@@ -1081,13 +1074,6 @@ exports[`list page action menus golden organisations 1`] = `
 <x-ncactions>
 <slot-default>
 <x-ncactionbutton closeafterclick="">
-<slot-default> View</slot-default>
-<slot-icon>
-<x-eye size="20">
-</x-eye>
-</slot-icon>
-</x-ncactionbutton>
-<x-ncactionbutton closeafterclick="">
 <slot-default> t:Set as active</slot-default>
 <slot-icon>
 <x-check size="20">
@@ -1114,20 +1100,6 @@ exports[`list page action menus golden organisations 1`] = `
 </h2>
 <x-ncactions>
 <slot-default>
-<x-ncactionbutton closeafterclick="">
-<slot-default> View</slot-default>
-<slot-icon>
-<x-eye size="20">
-</x-eye>
-</slot-icon>
-</x-ncactionbutton>
-<x-ncactionbutton closeafterclick="">
-<slot-default> Edit</slot-default>
-<slot-icon>
-<x-pencil size="20">
-</x-pencil>
-</slot-icon>
-</x-ncactionbutton>
 <x-ncactionbutton closeafterclick="">
 <slot-default> t:Add user</slot-default>
 <slot-icon>
@@ -1156,20 +1128,6 @@ exports[`list page action menus golden organisations 1`] = `
 <x-ncactions>
 <slot-default>
 <x-ncactionbutton closeafterclick="">
-<slot-default> View</slot-default>
-<slot-icon>
-<x-eye size="20">
-</x-eye>
-</slot-icon>
-</x-ncactionbutton>
-<x-ncactionbutton closeafterclick="">
-<slot-default> Edit</slot-default>
-<slot-icon>
-<x-pencil size="20">
-</x-pencil>
-</slot-icon>
-</x-ncactionbutton>
-<x-ncactionbutton closeafterclick="">
 <slot-default> t:Add user</slot-default>
 <slot-icon>
 <x-accountmultipleplus size="20">
@@ -1188,13 +1146,6 @@ exports[`list page action menus golden organisations 1`] = `
 </h2>
 <x-ncactions>
 <slot-default>
-<x-ncactionbutton closeafterclick="">
-<slot-default> View</slot-default>
-<slot-icon>
-<x-eye size="20">
-</x-eye>
-</slot-icon>
-</x-ncactionbutton>
 <x-ncactionbutton closeafterclick="">
 <slot-default> t:Set as active</slot-default>
 <slot-icon>
@@ -1251,13 +1202,6 @@ exports[`list page action menus golden organisations 1`] = `
 <x-ncactions>
 <slot-default>
 <x-ncactionbutton closeafterclick="">
-<slot-default> View</slot-default>
-<slot-icon>
-<x-eye size="20">
-</x-eye>
-</slot-icon>
-</x-ncactionbutton>
-<x-ncactionbutton closeafterclick="">
 <slot-default> t:Set as active</slot-default>
 <slot-icon>
 <x-check size="20">
@@ -1310,10 +1254,23 @@ exports[`list page action menus golden organisations 2`] = `
     ],
   ],
   [
-    "View",
+    "t:Set as active",
     [
-      "open",
-      "https://www.softwarecatalogus.nl/publicatie/1",
+      "organisationStore.setActiveOrganisationById",
+      "o1",
+    ],
+  ],
+  [
+    "t:Add user",
+    [
+      "navigationStore.setTransferData",
+      {
+        "organisationUuid": "o1",
+      },
+    ],
+    [
+      "navigationStore.setModal",
+      "joinOrganisation",
     ],
   ],
   [
@@ -1337,51 +1294,6 @@ exports[`list page action menus golden organisations 2`] = `
     ],
   ],
   [
-    "View",
-    [
-      "open",
-      "https://www.softwarecatalogus.nl/publicatie/1",
-    ],
-  ],
-  [
-    "t:Set as active",
-    [
-      "organisationStore.setActiveOrganisationById",
-      "o1",
-    ],
-  ],
-  [
-    "t:Add user",
-    [
-      "navigationStore.setTransferData",
-      {
-        "organisationUuid": "o1",
-      },
-    ],
-    [
-      "navigationStore.setModal",
-      "joinOrganisation",
-    ],
-  ],
-  [
-    "View",
-    [
-      "open",
-      "https://www.softwarecatalogus.nl/publicatie/2",
-    ],
-  ],
-  [
-    "Edit",
-    [
-      "organisationStore.setOrganisationItem",
-      2,
-    ],
-    [
-      "navigationStore.setModal",
-      "editOrganisation",
-    ],
-  ],
-  [
     "t:Add user",
     [
       "navigationStore.setTransferData",
@@ -1395,24 +1307,6 @@ exports[`list page action menus golden organisations 2`] = `
     ],
   ],
   [
-    "View",
-    [
-      "open",
-      "https://www.softwarecatalogus.nl/publicatie/2",
-    ],
-  ],
-  [
-    "Edit",
-    [
-      "organisationStore.setOrganisationItem",
-      2,
-    ],
-    [
-      "navigationStore.setModal",
-      "editOrganisation",
-    ],
-  ],
-  [
     "t:Add user",
     [
       "navigationStore.setTransferData",
@@ -1423,13 +1317,6 @@ exports[`list page action menus golden organisations 2`] = `
     [
       "navigationStore.setModal",
       "joinOrganisation",
-    ],
-  ],
-  [
-    "View",
-    [
-      "open",
-      "https://www.softwarecatalogus.nl/publicatie/3",
     ],
   ],
   [
@@ -1479,13 +1366,6 @@ exports[`list page action menus golden organisations 2`] = `
     [
       "navigationStore.setModal",
       "deleteOrganisation",
-    ],
-  ],
-  [
-    "View",
-    [
-      "open",
-      "https://www.softwarecatalogus.nl/publicatie/3",
     ],
   ],
   [
@@ -2358,6 +2238,7 @@ exports[`list page action menus golden sources 2`] = `
 
 exports[`list page index-page settings golden applications 1`] = `
 [
+  "documentationUrl",
   "title",
   "description",
   "showTitle",
@@ -2416,6 +2297,7 @@ exports[`list page index-page settings golden applications 2`] = `
     },
   ],
   "description": "t:Manage your applications and modules",
+  "documentationUrl": "",
   "objects": [],
   "pagination": {
     "limit": 20,
@@ -2442,6 +2324,7 @@ exports[`list page index-page settings golden applications 2`] = `
 
 exports[`list page index-page settings golden organisations 1`] = `
 [
+  "documentationUrl",
   "title",
   "description",
   "showTitle",
@@ -2475,29 +2358,16 @@ exports[`list page index-page settings golden organisations 2`] = `
       "sortable": true,
     },
     {
-      "key": "users",
-      "label": "t:Members",
-    },
-    {
-      "key": "owner",
-      "label": "t:Owner",
-    },
-    {
       "key": "status",
       "label": "t:Status",
     },
     {
-      "key": "created",
-      "label": "t:Created",
-      "sortable": true,
-    },
-    {
-      "key": "updated",
-      "label": "t:Updated",
-      "sortable": true,
+      "key": "quota",
+      "label": "t:Quota",
     },
   ],
   "description": "t:Manage your organisations and switch between them",
+  "documentationUrl": "",
   "emptyText": "t:Loading organisations...",
   "objects": [],
   "pagination": {
@@ -2525,6 +2395,7 @@ exports[`list page index-page settings golden organisations 2`] = `
 
 exports[`list page index-page settings golden registers 1`] = `
 [
+  "documentationUrl",
   "title",
   "description",
   "showTitle",
@@ -2577,6 +2448,7 @@ exports[`list page index-page settings golden registers 2`] = `
     },
   ],
   "description": "t:Manage your data registers and their configurations",
+  "documentationUrl": "",
   "objects": [],
   "pagination": {
     "limit": 20,
@@ -2650,6 +2522,7 @@ exports[`list page index-page settings golden registers 2`] = `
 
 exports[`list page index-page settings golden schemas 1`] = `
 [
+  "documentationUrl",
   "title",
   "description",
   "showTitle",
@@ -2722,6 +2595,7 @@ exports[`list page index-page settings golden schemas 2`] = `
     },
   ],
   "description": "t:Manage your data schemas and their properties",
+  "documentationUrl": "",
   "emptyText": "t:No schemas found",
   "objects": [],
   "pagination": {
@@ -2751,6 +2625,7 @@ exports[`list page index-page settings golden schemas 2`] = `
 
 exports[`list page index-page settings golden sources 1`] = `
 [
+  "documentationUrl",
   "title",
   "description",
   "showTitle",
@@ -2808,6 +2683,7 @@ exports[`list page index-page settings golden sources 2`] = `
     },
   ],
   "description": "t:Manage your data sources and their configurations",
+  "documentationUrl": "",
   "emptyText": "t:No sources found",
   "objects": [],
   "pagination": {

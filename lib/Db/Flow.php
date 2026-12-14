@@ -91,6 +91,8 @@ use OCP\AppFramework\Db\Entity;
  * @method void setEdges(?array $edges)
  * @method array|null getAnnotations()
  * @method void setAnnotations(?array $annotations)
+ * @method array|null getPins()
+ * @method void setPins(?array $pins)
  * @method array|null getLimits()
  * @method void setLimits(?array $limits)
  * @method integer|null getRetentionDays()
@@ -364,6 +366,20 @@ class Flow extends Entity implements JsonSerializable {
 	 * @var array|null
 	 */
 	protected ?array $annotations = null;
+
+	/**
+	 * The author's pinned step output on the draft, by step (node) id.
+	 *
+	 * Each entry is the item list a step stands for while the author works on
+	 * the steps after it, so an expensive or irreversible step does not run
+	 * again on every try. Pins are authoring data, not graph: they are not in
+	 * the definition a version names and never in the document a live run
+	 * walks ({@see \OCA\OpenRegister\Service\Flow\FlowLocator::resolveFlow()}).
+	 * Only a dry run reads them.
+	 *
+	 * @var array|null
+	 */
+	protected ?array $pins = null;
 
 	/**
 	 * Execution bounds (`maxNodes`, `maxIterations`).

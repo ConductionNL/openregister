@@ -679,7 +679,7 @@ class OrganisationObjectSourceProvider implements WritableObjectSourceProvider {
 			return $live;
 		}
 
-		$needle = strtolower($search);
+		$needle = mb_strtolower($search);
 
 		return array_filter(
 			$live,
@@ -708,7 +708,7 @@ class OrganisationObjectSourceProvider implements WritableObjectSourceProvider {
 	 */
 	private static function mentions(Organisation $organisation, string $needle): bool {
 		foreach ([$organisation->getName(), $organisation->getOin(), $organisation->getRsin(), $organisation->getKvk()] as $field) {
-			if ($field !== null && str_contains(strtolower((string)$field), $needle) === true) {
+			if ($field !== null && str_contains(mb_strtolower((string)$field), $needle) === true) {
 				return true;
 			}
 		}

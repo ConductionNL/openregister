@@ -142,6 +142,7 @@ Rules live on the schema under `configuration['x-openregister-notifications']`. 
 |----------------|-----------|
 | `created` | Object created. |
 | `updated` | Object updated. |
+| `deleted` | Object deleted, by a normal (soft) delete or a permanent one. Fires once per delete, at the moment of the delete, with the object as it was before it, so recipients and the subject are read from that. The dispatch context carries `soft`: true while the object can still be restored. A purge of an object that was soft-deleted earlier fires it again with `soft` false. |
 | `transition` | Object transitioned via the lifecycle state machine. Optional `trigger.action` filters to a specific action. |
 | `scheduled` | Periodic. Requires `trigger.intervalSec >= 60`. The 60s `ScheduledNotificationJob` iterates the schema, optionally narrowed by `trigger.filter` (flat equality, relative-date and inequality operators — see below), and dispatches **at most once per object per dedup fingerprint** until the watched fields change (see *Scheduled trigger filters & per-object dedup* below). |
 | `threshold` | Aggregation crossed a threshold. Requires `trigger.aggregation` (declared on the same schema), `trigger.op` ∈ `[gt, gte, lt, lte, eq, ne]`, and `trigger.value`. `AggregationThresholdListener` re-runs the aggregation on object-write events and dispatches once per below→above transition. |
@@ -521,4 +522,4 @@ browser closed there is only one source, so no suppression is needed.
 - [Event-Driven Architecture](event-driven-architecture.md) — all mutations dispatch events consumed by `WebhookEventListener`
 - [Workflow Automation](workflow-automation.md) — schema hooks also trigger on object events
 - [Real-Time Updates](realtime-updates.md) — SSE provides in-browser realtime (no polling)
-- [Access Control (RBAC)](access-control.md) — webhooks are organisation-scoped
+- [Access Control (RBAC)](../Features/access-control.md) — webhooks are organisation-scoped

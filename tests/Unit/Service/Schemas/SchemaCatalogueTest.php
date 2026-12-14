@@ -34,6 +34,7 @@ use PHPUnit\Framework\TestCase;
  * @uses   \OCA\OpenRegister\Db\Schema\TopLevelAnnotationFold
  * @uses   \OCA\OpenRegister\Db\Schema\AuthorizationRulesValidator
  * @uses   \OCA\OpenRegister\Db\Schema\DeclaredActions
+ * @uses \OCA\OpenRegister\Db\Schema\PropertySourceConfigShape
  */
 final class SchemaCatalogueTest extends TestCase {
 

@@ -193,6 +193,9 @@ class EdepotSettingsController extends Controller {
 	 * @return JSONResponse The update result.
 	 *
 	 * @spec openspec/specs/edepot-transfer/spec.md#requirement-the-system-must-support-configurable-e-depot-endpoint-settings
+	 *
+	 * @auth admin-only Nextcloud's default posture: this method carries no NoAdminRequired, PublicPage or
+	 *   AuthorizedAdminSetting attribute, so the security middleware refuses every non-administrator (403).
 	 */
 	public function updateEdepotSettings(): JSONResponse {
 		try {
@@ -339,6 +342,9 @@ class EdepotSettingsController extends Controller {
 	 * @return JSONResponse The connection test result.
 	 *
 	 * @spec openspec/specs/edepot-transfer/spec.md#requirement-the-system-must-support-configurable-e-depot-endpoint-settings
+	 *
+	 * @auth admin-only Nextcloud's default posture: this method carries no NoAdminRequired, PublicPage or
+	 *   AuthorizedAdminSetting attribute, so the security middleware refuses every non-administrator (403).
 	 */
 	public function testEdepotConnection(): JSONResponse {
 		try {

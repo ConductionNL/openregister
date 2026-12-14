@@ -341,6 +341,8 @@ test.describe('or-flow-object-write-node: the seed flows, drawn on the canvas', 
 		await admin.dispose()
 	})
 
+	// @e2e flow-object-write-node::upsert-inserts-when-nothing-matches
+	// @e2e flow-object-write-node::upsert-updates-when-a-match-exists
 	test('a composite-match upsert keeps one cache entry per source record', async ({ page }) => {
 		const flow = await drawFlow(page, [
 			{ event: 'An object is created', schema: `e2e source ${RUN}` },
@@ -400,6 +402,8 @@ test.describe('or-flow-object-write-node: the seed flows, drawn on the canvas', 
 		expect(rerun.outcome, `the second eviction did not complete: ${rerun.error}`).toBe('completed')
 	})
 
+	// @e2e flow-object-write-node::unmapped-fields-survive-an-update
+	// @e2e flow-object-write-node::a-single-pair-match-still-works
 	test('an update records a triage verdict and leaves the unnamed title alone', async ({ page }) => {
 		const flow = await drawFlow(page, [
 			{ event: 'An object is created', schema: `e2e verdict ${RUN}` },

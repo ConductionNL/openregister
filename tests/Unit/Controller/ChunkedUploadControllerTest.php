@@ -13,6 +13,7 @@ declare(strict_types=1);
 
 namespace OCA\OpenRegister\Tests\Unit\Controller;
 
+use OCA\OpenRegister\Files\Service\FileSettingRules;
 use DateTime;
 use DateTimeImmutable;
 use OCA\OpenRegister\Controller\ChunkedUploadController;
@@ -22,7 +23,9 @@ use OCA\OpenRegister\Db\SchemaMapperInterface;
 use OCA\OpenRegister\Db\UploadSession;
 use OCA\OpenRegister\Db\UploadSessionMapper;
 use OCA\OpenRegister\Exception\ObjectStateWriteException;
+use OCA\OpenRegister\Files\Controller\Support\ChunkedUploadAccessServices;
 use OCA\OpenRegister\Files\Controller\Support\ChunkedUploadControllerServices;
+use OCA\OpenRegister\Files\Controller\Support\ChunkedUploadIoServices;
 use OCA\OpenRegister\Files\Controller\Support\RawRequestBody;
 use OCA\OpenRegister\Files\Service\File\ObjectFileAccess;
 use OCA\OpenRegister\Kernel\Contracts\ObjectOperationsInterface;
@@ -31,7 +34,7 @@ use OCA\OpenRegister\Service\FileReaderInterface;
 use OCA\OpenRegister\Service\FileWriterInterface;
 use OCA\OpenRegister\Service\Object\FileWriteGuardInterface;
 use OCA\OpenRegister\Service\Object\PermissionAsk;
-use OCA\OpenRegister\Service\Object\PermissionHandlerInterface;
+use OCA\OpenRegister\Kernel\Contracts\Core\ObjectAccessInterface;
 use OCA\OpenRegister\Service\Settings\FileSettingsHandler;
 use OCP\AppFramework\Utility\ITimeFactory;
 use OCP\Files\AppData\IAppDataFactory;
@@ -45,7 +48,7 @@ use Psr\Log\NullLogger;
 
 /**
  * @covers \OCA\OpenRegister\Controller\ChunkedUploadController
- * @uses   \OCA\OpenRegister\Files\Controller\Support\ChunkedUploadControllerServices
+ * @covers \OCA\OpenRegister\Files\Controller\Support\ChunkedUploadControllerServices
  * @uses   \OCA\OpenRegister\Files\Controller\Support\FileActionRefusal
  * @uses   \OCA\OpenRegister\Files\Service\File\ObjectFileAccess
  * @uses   \OCA\OpenRegister\Files\Service\File\FileVerbCheck
@@ -62,6 +65,12 @@ use Psr\Log\NullLogger;
  * @uses \OCA\OpenRegister\Service\CauseFrame
  * @uses \OCA\OpenRegister\Service\Object\PermissionAsk
  * @uses \OCA\OpenRegister\Service\Object\PermissionCheckOptions
+ * @uses \OCA\OpenRegister\Service\File\ChunkedUploadOutput
+ * @uses \OCA\OpenRegister\Service\File\ChunkedUploadStorage
+ * @uses   \OCA\OpenRegister\Service\File\UploadCaller
+ * @uses   \OCA\OpenRegister\Service\File\UploadPart
+ * @covers \OCA\OpenRegister\Files\Controller\Support\ChunkedUploadAccessServices
+ * @covers \OCA\OpenRegister\Files\Controller\Support\ChunkedUploadIoServices
  */
 class ChunkedUploadControllerTest extends TestCase {
 
@@ -139,7 +148,7 @@ class ChunkedUploadControllerTest extends TestCase {
 		$objects->method('find')->willReturnCallback(fn () => ($this->mayRead === true ? $object : null));
 		$schemas = $this->createMock(SchemaMapperInterface::class);
 		$schemas->method('find')->willReturn(new Schema());
-		$permissions = $this->createMock(PermissionHandlerInterface::class);
+		$permissions = $this->createMock(ObjectAccessInterface::class);
 		$permissions->method('hasPermission')->willReturnCallback(
 			fn (PermissionAsk $ask): bool => ($ask->action === 'update' && $this->mayUpdate === true)
 		);
@@ -159,19 +168,21 @@ class ChunkedUploadControllerTest extends TestCase {
 			request: $request,
 			services: new ChunkedUploadControllerServices(
 				uploads: new ChunkedUploadService(
-					sessions: $this->sessions,
-					appDataFactory: $this->appData,
-					settings: new FileSettingsHandler(appConfig: $this->createMock(IAppConfig::class)),
-					files: $this->createMock(FileWriterInterface::class),
-					clock: $clock,
-					logger: new NullLogger(),
-					malwareCheck: new \OCA\OpenRegister\Tests\Unit\Service\File\PassingUploadMalwareCheck()
+					storage: new \OCA\OpenRegister\Service\File\ChunkedUploadStorage(
+						sessions: $this->sessions,
+						appDataFactory: $this->appData,
+						settings: new FileSettingsHandler(appConfig: $this->createMock(IAppConfig::class), rules: new FileSettingRules()),
+						clock: $clock
+					),
+					output: new \OCA\OpenRegister\Service\File\ChunkedUploadOutput(files: $this->createMock(FileWriterInterface::class), malwareCheck: new \OCA\OpenRegister\Tests\Unit\Service\File\PassingUploadMalwareCheck()),
+					logger: new NullLogger()
 				),
-				access: new ObjectFileAccess(objectService: $objects, permissionHandler: $permissions, schemaMapper: $schemas),
-				writeGuard: $this->writeGuard,
-				userSession: $session,
-				fileReader: $this->createMock(FileReaderInterface::class),
-				body: $body,
+				guards: new ChunkedUploadAccessServices(
+					access: new ObjectFileAccess(objectService: $objects, permissionHandler: $permissions, schemaMapper: $schemas),
+					writeGuard: $this->writeGuard,
+					userSession: $session
+				),
+				io: new ChunkedUploadIoServices(body: $body, fileReader: $this->createMock(FileReaderInterface::class)),
 				logger: new NullLogger()
 			)
 		);

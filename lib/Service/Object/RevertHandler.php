@@ -215,7 +215,7 @@ class RevertHandler implements RevertHandlerInterface {
 			update: new StoredObjectUpdate(
 				register: $context['register'],
 				schema: $context['schema'],
-				data: ($reverted->getObject() ?? []),
+				data: $reverted->getObject(),
 				existingObject: $stored
 			),
 			options: new ObjectUpdateOptions(
@@ -296,7 +296,7 @@ class RevertHandler implements RevertHandlerInterface {
 		}
 
 		$notSupplied = new NotSuppliedHandler();
-		$data = ($object->getObject() ?? []);
+		$data = $object->getObject();
 		$result = $this->stores->validateHandler->validateObject(
 			object: $notSupplied->stripForValidation(object: $data),
 			schema: $schema,

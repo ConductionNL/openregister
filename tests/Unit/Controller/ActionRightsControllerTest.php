@@ -263,4 +263,29 @@ final class ActionRightsControllerTest extends TestCase {
 
 		$this->assertSame(400, $this->controller(admin: true)->update()->getStatus());
 	}//end testAMalformedGroupsBodyAnswers400()
+
+	/**
+	 * A `nodeRights` that is not an object answers 400, restores the previous map and writes no groups.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/flow-engine/spec.md#requirement-a-flow-step-type-can-require-a-named-right
+	 */
+	public function testAScalarNodeMapAnswers400(): void {
+		$this->request->method('getParam')->willReturnCallback(
+			static fn (string $key, mixed $default = null): mixed => match ($key) {
+				'groups' => [],
+				'nodeRights' => 'flow.node.source-call',
+				default => $default,
+			}
+		);
+		$this->nodeRights->method('adminMap')->willReturn(['openregister.send-email' => null]);
+		$this->nodeRights->expects($this->once())->method('setAdminMap')->with(['openregister.send-email' => null]);
+		$this->catalogue->expects($this->never())->method('setGroups');
+
+		$response = $this->controller(admin: true)->update();
+
+		$this->assertSame(400, $response->getStatus());
+		$this->assertSame('"nodeRights" must be an object of node type to right.', $response->getData()['error']);
+	}//end testAScalarNodeMapAnswers400()
 }//end class

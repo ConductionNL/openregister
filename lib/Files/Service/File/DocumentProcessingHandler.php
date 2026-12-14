@@ -37,6 +37,7 @@ use OCA\OpenRegister\Service\Anonymisation\RedactionOutputMode;
 use OCA\OpenRegister\Service\Anonymisation\RedactionVerdictStore;
 use OCA\OpenRegister\Service\File\ImageRedactionService;
 use OCA\OpenRegister\Service\File\ImageRegionNotBurnableException;
+use OCA\OpenRegister\Files\Service\TextExtraction\EmlAttachment;
 use OCA\OpenRegister\Files\Service\TextExtraction\EntityRecognitionHandler;
 use OCA\OpenRegister\Files\Service\TextExtraction\PdfExtractor;
 use OCP\Files\File;
@@ -303,6 +304,12 @@ class DocumentProcessingHandler implements DocumentProcessingHandlerInterface {
 	 * @spec openspec/specs/file-actions/spec.md
 	 */
 	public function replaceDocument(DocumentReplacement $job): File {
+		// Raw-byte replacement never reaches an e-mail message's base64 or
+		// quoted-printable parts, so it would report success and leak them (openregister#2730).
+		if (self::isEmlNode(node: $job->node) === true) {
+			throw new Exception('An e-mail message is anonymised on its decoded content through anonymizeEmlStructured(), not by text replacement.');
+		}
+
 		$fileExtension = strtolower(pathinfo($job->node->getName(), PATHINFO_EXTENSION));
 		if (in_array($fileExtension, ['doc', 'docx'], true) === true) {
 			return $this->replaceWordsInWordDocument(job: $job);
@@ -393,44 +400,8 @@ class DocumentProcessingHandler implements DocumentProcessingHandlerInterface {
 		$fileId = $this->sourceFileId(node: $node);
 		$this->runProfile = $request->options->profile;
 
-		$replacements = $this->replacementsForRequest(request: $request, fileId: $fileId);
-		$anonymizedFileName = $this->anonymizedNameFor(node: $node);
-
-		// Office (DOCX / ODT) documents carry PII in non-text structures the
-		// walker cannot reach (comments, tracked changes, metadata, custom XML,
-		// person field codes, hyperlink URLs). Sanitise to a clean derivative
-		// BEFORE the entity walker pass. The original NC file is untouched.
-		// Entity anonymisation runs strict: residual entity text is still
-		// written and reported back, but a PDF output that cannot be re-read
-		// for that check is refused rather than written as '_anonymized'.
-		// Title, subject, keywords, description and text custom properties are
-		// masked with the same map as the body, not blanked (REQ-RRS-004).
-		$metadataMask   = new MetadataMask(substitutions: $replacements);
-		$anonymizedFile = $this->replaceDocument(
-			job: (new DocumentReplacement(
-				node: $this->requireFile(node: $node),
-				replacements: $replacements,
-				outputName: $anonymizedFileName
-			))->withPdfOptions(strict: true, preserveStructure: $request->options->preserveStructure)
-				->withMetadataMask(mask: $metadataMask)
-		);
-		$this->markStepRan(step: PipelineSteps::ANONYMISER);
-		if (($node instanceof File) === true
-			&& $this->redaction->sanitizer->isSanitizable($node->getMimeType()) === true
-		) {
-			$anonymizedFile = $this->anonymizeSanitizableDocument(
-				job: (new DocumentReplacement(node: $node, replacements: $replacements, outputName: $anonymizedFileName))
-					->withMetadataMask(mask: $metadataMask)
-			);
-		}
-
-		// The images inside a DOCX, ODT or PDF go through the image seam in the same
-		// call, so the output carries replaced text and burned images (REQ-AIS-004).
-		if (($node instanceof File) === true
-			&& $this->redaction->images?->burnsEmbeddedImages(mimeType: (string)$node->getMimeType()) === true
-		) {
-			$this->burnEmbeddedImages(source: $node, output: $anonymizedFile);
-		}
+		$replacements   = $this->replacementsForRequest(request: $request, fileId: $fileId);
+		$anonymizedFile = $this->writeAnonymizedCopy(request: $request, replacements: $replacements);
 
 		// THE VERDICT IS TAKEN ON THE BYTES ACTUALLY WRITTEN, AFTER EVERY
 		// OTHER STEP, so nothing a later step adds escapes it (REQ-RRS-001).
@@ -449,9 +420,7 @@ class DocumentProcessingHandler implements DocumentProcessingHandlerInterface {
 		// persistence lives exactly as long as the relation (overwritten on
 		// re-anonymise, gone on delete). Relations whose entity is absent from
 		// the map keep the legacy "[REDACTED]" marker.
-		if ($fileId > 0 && empty($replacements) === false) {
-			$this->markAnonymized(fileId: $fileId);
-		}
+		$this->markAnonymizedWhenReplaced(fileId: $fileId, replacements: $replacements);
 
 		// Persist a per-run anonymisation log row carrying the sanitisation
 		// report when a sanitisable Office document was processed. PDF /
@@ -462,6 +431,255 @@ class DocumentProcessingHandler implements DocumentProcessingHandlerInterface {
 
 		return $anonymizedFile;
 	}//end anonymize()
+
+	/**
+	 * Write the anonymised copy of a request's node: text replaced, an Office document sanitised,
+	 * embedded images burned. The original file is untouched.
+	 *
+	 * @param DocumentAnonymisationRequest $request      The node and the options.
+	 * @param array<string, string>        $replacements The substitution map.
+	 *
+	 * @return File The anonymised copy.
+	 *
+	 * @throws Exception If anonymisation fails.
+	 */
+	private function writeAnonymizedCopy(DocumentAnonymisationRequest $request, array $replacements): File {
+		// Office (DOCX / ODT) documents carry PII in non-text structures the
+		// walker cannot reach (comments, tracked changes, metadata, custom XML,
+		// person field codes, hyperlink URLs). Sanitise to a clean derivative
+		// BEFORE the entity walker pass. The original NC file is untouched.
+		// Entity anonymisation runs strict: residual entity text is still
+		// written and reported back, but a PDF output that cannot be re-read
+		// for that check is refused rather than written as '_anonymized'.
+		$job  = $this->anonymisationJob(request: $request, replacements: $replacements);
+		$file = $job->node;
+		$anonymizedFile = $this->replaceDocument(
+			job: $job->withPdfOptions(strict: true, preserveStructure: $request->options->preserveStructure)
+		);
+		$this->markStepRan(step: PipelineSteps::ANONYMISER);
+		if ($this->redaction->sanitizer->isSanitizable($file->getMimeType()) === true) {
+			$anonymizedFile = $this->anonymizeSanitizableDocument(job: $job);
+		}
+
+		// The images inside a DOCX, ODT or PDF go through the image seam in the same
+		// call, so the output carries replaced text and burned images (REQ-AIS-004).
+		if ($this->redaction->formats->images?->burnsEmbeddedImages(mimeType: (string)$file->getMimeType()) === true) {
+			$this->burnEmbeddedImages(source: $file, output: $anonymizedFile);
+		}
+
+		return $anonymizedFile;
+	}//end writeAnonymizedCopy()
+
+	/**
+	 * The replacement job of an anonymisation: the request's file, written as its `_anonymized` sibling.
+	 *
+	 * Title, subject, keywords, description and text custom properties are
+	 * masked with the same map as the body, not blanked (REQ-RRS-004).
+	 *
+	 * @param DocumentAnonymisationRequest $request      The node and the options.
+	 * @param array<string, string>        $replacements The substitution map.
+	 *
+	 * @return DocumentReplacement The job, without PDF options.
+	 *
+	 * @throws Exception When the node is not a file.
+	 */
+	private function anonymisationJob(DocumentAnonymisationRequest $request, array $replacements): DocumentReplacement {
+		$outputName = $this->anonymizedNameFor(node: $request->node);
+		$job        = new DocumentReplacement(node: $this->requireFile(node: $request->node), replacements: $replacements, outputName: $outputName);
+
+		return $job->withMetadataMask(mask: new MetadataMask(substitutions: $replacements));
+	}//end anonymisationJob()
+
+	/**
+	 * Anonymise an e-mail message (`message/rfc822`) into a redacted structure.
+	 *
+	 * The message is parsed and redacted on its DECODED content: the body
+	 * parts, the display headers and every attachment share one
+	 * value-to-placeholder map, built exactly as {@see anonymize()} builds it
+	 * (skipped relations, stored rows, document or dossier numbering). A Word
+	 * or PDF attachment is materialised beside the message, run through the
+	 * existing redactor and removed again; a format without a redactor is
+	 * flagged and its content dropped. OpenRegister writes no PDF: the
+	 * consumer assembles the result.
+	 *
+	 * @param DocumentAnonymisationRequest $request The message node, the detected entities and the options.
+	 *
+	 * @throws Exception When the node is not a file or no parser is available.
+	 *
+	 * @return AnonymisedEmlStructure The redacted message.
+	 *
+	 * @spec openspec/specs/eml-anonymisation/spec.md#requirement-the-redacted-result-must-be-exposed-as-an-anonymisedemlstructure-cross-app-contract
+	 */
+	public function anonymizeEmlStructured(DocumentAnonymisationRequest $request): AnonymisedEmlStructure {
+		$file = $this->requireFile(node: $request->node);
+		$parser = $this->requireEmlParser();
+
+		$this->resetRunState();
+		$fileId = $this->sourceFileId(node: $file);
+		$this->runProfile = $request->options->profile;
+		$replacements = $this->replacementsForRequest(request: $request, fileId: $fileId);
+
+		$result = $this->emlRedactor(message: $file, replacements: $replacements)->redact(structure: $parser->parse(file: $file));
+		$this->markStepRan(step: PipelineSteps::ANONYMISER);
+
+		$this->markAnonymizedWhenReplaced(fileId: $fileId, replacements: $replacements);
+
+		$this->persistAnonymisationLog(node: $file, replacements: count($replacements));
+
+		return $result;
+	}//end anonymizeEmlStructured()
+
+	/**
+	 * The e-mail parser.
+	 *
+	 * @return \OCA\OpenRegister\Files\Service\TextExtraction\EmlParser The parser.
+	 *
+	 * @throws Exception When no parser is available.
+	 */
+	private function requireEmlParser(): \OCA\OpenRegister\Files\Service\TextExtraction\EmlParser {
+		$parser = $this->redaction->formats->emlParser;
+		if ($parser === null) {
+			throw new Exception('E-mail anonymisation needs the e-mail parser, which is not available.');
+		}
+
+		return $parser;
+	}//end requireEmlParser()
+
+	/**
+	 * Mark the source file anonymised when the run replaced anything.
+	 *
+	 * @param int                   $fileId       The source file id; 0 when the node has none.
+	 * @param array<string, string> $replacements The substitution map the run applied.
+	 *
+	 * @return void
+	 */
+	private function markAnonymizedWhenReplaced(int $fileId, array $replacements): void {
+		if ($fileId > 0 && empty($replacements) === false) {
+			$this->markAnonymized(fileId: $fileId);
+		}
+	}//end markAnonymizedWhenReplaced()
+
+	/**
+	 * The redactor of one e-mail message: its parts and headers take the map, its
+	 * Word and PDF attachments go through the existing redactor.
+	 *
+	 * @param File                  $message      The message file the attachments are materialised beside.
+	 * @param array<string, string> $replacements The value-to-placeholder map.
+	 *
+	 * @return EmlRedactor The redactor.
+	 */
+	private function emlRedactor(File $message, array $replacements): EmlRedactor {
+		return new EmlRedactor(
+			replacements: $replacements,
+			documents: fn (EmlAttachment $attachment, int $index): ?string => $this->redactAttachmentBytes(
+				message: $message,
+				attachment: $attachment,
+				replacements: $replacements,
+				index: $index
+			),
+			logger: $this->logger
+		);
+	}//end emlRedactor()
+
+	/**
+	 * Run one Word or PDF attachment through the existing redactor and hand back its bytes.
+	 *
+	 * The decoded bytes are written beside the message under a unique name,
+	 * redacted to a second file, read and both files removed, whatever happens.
+	 *
+	 * @param File                  $message      The message the attachment came from.
+	 * @param EmlAttachment         $attachment   The attachment.
+	 * @param array<string, string> $replacements The message's map.
+	 * @param int                   $index        The attachment's position.
+	 *
+	 * @return string|null The redacted bytes, or null when there are none.
+	 *
+	 * @spec openspec/specs/eml-anonymisation/spec.md#requirement-each-attachment-must-be-redacted-by-the-matching-existing-per-format-redactor-on-its-decoded-bytes
+	 */
+	private function redactAttachmentBytes(File $message, EmlAttachment $attachment, array $replacements, int $index): ?string {
+		$extension = $this->attachmentExtension(attachment: $attachment);
+		$stem      = '.eml-attachment-' . $message->getId() . '-' . $index . '-' . bin2hex(random_bytes(4));
+		$folder = $message->getParent();
+		$source = null;
+		$output = null;
+		try {
+			$source = $folder->newFile($stem . '.' . $extension, $attachment->content);
+			$output = $this->replaceDocument(
+				job: (new DocumentReplacement(node: $source, replacements: $replacements, outputName: $stem . '_anonymized.' . $extension))
+					->withPdfOptions(strict: true, preserveStructure: null)
+			);
+			$content = $output->getContent();
+			if (is_string($content) === false) {
+				return null;
+			}
+
+			return $content;
+		} finally {
+			$this->removeTemporaryAttachmentFiles(files: [$output, $source], index: $index);
+		}
+	}//end redactAttachmentBytes()
+
+	/**
+	 * The extension an attachment is redacted under: its own, else docx for a Word type, else pdf.
+	 *
+	 * @param EmlAttachment $attachment The attachment.
+	 *
+	 * @return string The extension.
+	 */
+	private function attachmentExtension(EmlAttachment $attachment): string {
+		$extension = strtolower(pathinfo($attachment->filename, PATHINFO_EXTENSION));
+		if ($extension !== '') {
+			return $extension;
+		}
+
+		if (str_contains(strtolower($attachment->mimeType), 'word') === true) {
+			return 'docx';
+		}
+
+		return 'pdf';
+	}//end attachmentExtension()
+
+	/**
+	 * Remove the temporary files of one attachment, logging any that cannot be removed.
+	 *
+	 * @param array<int, File|null> $files The files; null where none was written.
+	 * @param int                   $index The attachment's position.
+	 *
+	 * @return void
+	 */
+	private function removeTemporaryAttachmentFiles(array $files, int $index): void {
+		foreach ($files as $temporary) {
+			try {
+				$temporary?->delete();
+			} catch (Throwable $e) {
+				$this->logger->warning(
+					message: '[DocumentProcessingHandler] A temporary attachment file could not be removed',
+					context: ['index' => $index, 'error' => $e::class]
+				);
+			}
+		}
+	}//end removeTemporaryAttachmentFiles()
+
+	/**
+	 * Whether a node is an e-mail message: its MIME type, else its `.eml` extension.
+	 *
+	 * @param Node $node The node.
+	 *
+	 * @return bool
+	 *
+	 * @spec openspec/specs/eml-anonymisation/spec.md#requirement-message-rfc822-inputs-must-not-be-redacted-via-the-raw-text-fallback
+	 */
+	public static function isEmlNode(Node $node): bool {
+		try {
+			if (strtolower((string)$node->getMimeType()) === 'message/rfc822') {
+				return true;
+			}
+		} catch (Throwable $e) {
+			// The extension decides then.
+		}
+
+		return strtolower(pathinfo($node->getName(), PATHINFO_EXTENSION)) === 'eml';
+	}//end isEmlNode()
 
 	/**
 	 * The value-to-placeholder map for an anonymisation request.
@@ -545,7 +763,7 @@ class DocumentProcessingHandler implements DocumentProcessingHandlerInterface {
 		// byte scan cannot read) make the copy leaking, whatever the scan said.
 		$result = $verifier->withResiduals(result: $result, residualCount: count($this->lastResidualEntities));
 		$this->lastVerification = RedactionVerdictStore::publicForm(verification: $result);
-		$this->redaction->verdicts?->record(fileId: (int)$output->getId(), verification: $result);
+		$this->redaction->records->verdicts?->record(fileId: (int)$output->getId(), verification: $result);
 	}//end verifyWrittenCopy()
 
 	/**
@@ -567,7 +785,7 @@ class DocumentProcessingHandler implements DocumentProcessingHandlerInterface {
 	 * @spec openspec/specs/image-anonymisation/spec.md#requirement-every-redaction-path-reaches-the-seam-req-ais-004
 	 */
 	private function anonymizeImage(File $file): File {
-		$images = $this->redaction->images;
+		$images = $this->redaction->formats->images;
 		if ($images === null) {
 			throw new Exception(
 				sprintf('%s is an image, and images can only be anonymised through the image redaction seam, which is not available.', $file->getName())
@@ -578,10 +796,29 @@ class DocumentProcessingHandler implements DocumentProcessingHandlerInterface {
 		$anonymized = $images->redactImage(file: $file, regions: $regions);
 		$this->markStepRan(step: PipelineSteps::IMAGE_BURNER);
 
+		$burned = $this->recordBurnedFindings(file: $file, regions: $regions);
+
+		// The burned copy is verified like a text-path copy, so the caller reads a verdict.
+		$this->verifyWrittenCopy(output: $anonymized, replacements: self::burnedValues(burned: $burned));
+		$this->persistAnonymisationLog(node: $file, replacements: count($regions));
+
+		return $anonymized;
+	}//end anonymizeImage()
+
+	/**
+	 * Mark the file anonymised and log the findings behind its burned regions.
+	 *
+	 * The burned findings are anonymised like replaced ones, so the redaction log lists them.
+	 *
+	 * @param File                                             $file    The image.
+	 * @param list<\OCA\OpenRegister\Service\File\ImageRegion> $regions The regions burned.
+	 *
+	 * @return array<int, array<string, mixed>> The burned rows, as {@see burnedRows()} gives them.
+	 */
+	private function recordBurnedFindings(File $file, array $regions): array {
 		$fileId = $this->sourceFileId(node: $file);
 		$burned = $this->burnedRows(fileId: $fileId, regions: $regions);
 		if ($fileId > 0 && $regions !== []) {
-			// The burned findings are anonymised like replaced ones, so the redaction log lists them.
 			foreach ($burned as $row) {
 				$this->lastPlaceholderMap[(string)$row['entity_id']] = '[' . $this->localizeEntityType(entityType: (string)$row['entity_type']) . ']';
 			}
@@ -589,17 +826,24 @@ class DocumentProcessingHandler implements DocumentProcessingHandlerInterface {
 			$this->markAnonymized(fileId: $fileId);
 		}
 
-		// The burned copy is verified like a text-path copy, so the caller reads a verdict.
+		return $burned;
+	}//end recordBurnedFindings()
+
+	/**
+	 * The burned values as a replacement map onto the empty string, for the residual-text check.
+	 *
+	 * @param array<int, array<string, mixed>> $burned The burned rows.
+	 *
+	 * @return array<string, string> Each burned value mapped to ''.
+	 */
+	private static function burnedValues(array $burned): array {
 		$values = [];
 		foreach ($burned as $row) {
 			$values[(string)$row['entity_value']] = '';
 		}
 
-		$this->verifyWrittenCopy(output: $anonymized, replacements: $values);
-		$this->persistAnonymisationLog(node: $file, replacements: count($regions));
-
-		return $anonymized;
-	}//end anonymizeImage()
+		return $values;
+	}//end burnedValues()
 
 	/**
 	 * The text findings behind the burned regions: their entity, type and value.
@@ -614,25 +858,55 @@ class DocumentProcessingHandler implements DocumentProcessingHandlerInterface {
 	 * @spec openspec/changes/archive/2026-12-05-redaction-release-safeguards/tasks.md#task-1.2
 	 */
 	private function burnedRows(int $fileId, array $regions): array {
-		$burned = [];
-		foreach ($regions as $region) {
-			$burned[(int)$region->relationId] = true;
+		$burned = $this->burnedRelationIds(regions: $regions);
+		if ($fileId <= 0 || $burned === []) {
+			return [];
 		}
 
 		$rows = [];
-		if ($fileId <= 0 || $burned === []) {
-			return $rows;
-		}
-
 		foreach ($this->redaction->entityRelationMapper->findEntitiesForFile($fileId) as $row) {
-			$value = (string)($row['entity_value'] ?? '');
-			if ($value !== '' && isset($burned[(int)($row['relation_id'] ?? 0)]) === true) {
-				$rows[] = ['entity_id' => (int)($row['entity_id'] ?? 0), 'entity_type' => (string)($row['entity_type'] ?? ''), 'entity_value' => $value];
+			$finding = $this->burnedFinding(row: $row, burned: $burned);
+			if ($finding !== null) {
+				$rows[] = $finding;
 			}
 		}
 
 		return $rows;
 	}//end burnedRows()
+
+	/**
+	 * The relation ids of the burned regions, as a set.
+	 *
+	 * @param list<\OCA\OpenRegister\Service\File\ImageRegion> $regions The burned regions.
+	 *
+	 * @return array<int, true> The relation ids, as keys.
+	 */
+	private function burnedRelationIds(array $regions): array {
+		$burned = [];
+		foreach ($regions as $region) {
+			$burned[(int)$region->relationId] = true;
+		}
+
+		return $burned;
+	}//end burnedRelationIds()
+
+	/**
+	 * One entity row as a burned finding, or null when it has no text value or
+	 * its relation was not burned.
+	 *
+	 * @param array<string, mixed> $row    The entity row of the file.
+	 * @param array<int, true>     $burned The burned relation ids.
+	 *
+	 * @return array{entity_id: int, entity_type: string, entity_value: string}|null The finding.
+	 */
+	private function burnedFinding(array $row, array $burned): ?array {
+		$value = (string)($row['entity_value'] ?? '');
+		if ($value === '' || isset($burned[(int)($row['relation_id'] ?? 0)]) === false) {
+			return null;
+		}
+
+		return ['entity_id' => (int)($row['entity_id'] ?? 0), 'entity_type' => (string)($row['entity_type'] ?? ''), 'entity_value' => $value];
+	}//end burnedFinding()
 
 	/**
 	 * Whether a file is redacted by burning its regions: a standalone image always,
@@ -650,7 +924,7 @@ class DocumentProcessingHandler implements DocumentProcessingHandlerInterface {
 			return $this->isScannedPdfWithRegions(file: $file);
 		}
 
-		$this->redaction->images?->locateTextFindings(file: $file);
+		$this->redaction->formats->images?->locateTextFindings(file: $file);
 
 		return true;
 	}//end takesTheImagePath()
@@ -670,7 +944,7 @@ class DocumentProcessingHandler implements DocumentProcessingHandlerInterface {
 	 * @spec openspec/specs/image-anonymisation/spec.md#requirement-every-redaction-path-reaches-the-seam-req-ais-004
 	 */
 	private function isScannedPdfWithRegions(File $file): bool {
-		$images = $this->redaction->images;
+		$images = $this->redaction->formats->images;
 		if ($images === null || (string)$file->getMimeType() !== 'application/pdf' || $this->hasTextLayer(file: $file) === true) {
 			return false;
 		}
@@ -717,7 +991,7 @@ class DocumentProcessingHandler implements DocumentProcessingHandlerInterface {
 	 * @spec openspec/specs/image-anonymisation/spec.md#requirement-a-scans-ocr-text-layer-places-its-findings-on-the-page-image-req-ais-006
 	 */
 	private function burnEmbeddedImages(File $source, File $output): void {
-		$images = $this->redaction->images;
+		$images = $this->redaction->formats->images;
 		if ($images === null) {
 			return;
 		}
@@ -849,38 +1123,73 @@ class DocumentProcessingHandler implements DocumentProcessingHandlerInterface {
 	 * is a stateless helper over its arguments; there is nothing to inject.
 	 */
 	private function placeholderFor(array $entity, PlaceholderLookup $lookup): string {
-		$entityType = ($entity['entityType'] ?? 'UNKNOWN');
-		$localizedType = $this->localizeEntityType(entityType: $entityType);
+		// A mask form set for the type replaces the placeholder (REQ-PIS-010);
+		// a mask that would show too much yields null and the placeholder stays.
+		return $this->maskedPlaceholder(entity: $entity, lookup: $lookup) ?? $this->numberedPlaceholder(entity: $entity, lookup: $lookup);
+	}//end placeholderFor()
+
+	/**
+	 * The masked value of an entity, its grounds after it, when a mask form is set for its type.
+	 *
+	 * @param array{text?: string, entityType?: string, key?: string} $entity The entity.
+	 * @param PlaceholderLookup                                       $lookup Entity rows, grounds and mask forms.
+	 *
+	 * @return string|null The masked value; null when no mask form applies or it would show too much.
+	 *
+	 * @SuppressWarnings(PHPMD.StaticAccess) MaskForm and PlaceholderText are stateless helpers over their arguments; there is nothing to inject.
+	 */
+	private function maskedPlaceholder(array $entity, PlaceholderLookup $lookup): ?string {
+		$text   = ($entity['text'] ?? '');
+		$masked = MaskForm::apply(value: trim((string) $text), form: $lookup->maskFormFor(entityType: (string) ($entity['entityType'] ?? 'UNKNOWN')));
+		if ($masked === null) {
+			return null;
+		}
+
+		$emitted = PlaceholderText::masked(masked: $masked, grounds: $lookup->groundsFor(text: $text));
+		$row     = $lookup->rowFor(text: $text);
+		if ($row !== null) {
+			$this->lastPlaceholderMap[(string)$row['id']] = $emitted;
+		}
+
+		return $emitted;
+	}//end maskedPlaceholder()
+
+	/**
+	 * The numbered placeholder of an entity, e.g. `[PERSOON: 3]`, its grounds after it.
+	 *
+	 * @param array{text?: string, entityType?: string, key?: string} $entity The entity.
+	 * @param PlaceholderLookup                                       $lookup Entity rows, numbering and grounds.
+	 *
+	 * @return string The placeholder.
+	 *
+	 * @SuppressWarnings(PHPMD.StaticAccess) PlaceholderText is a stateless helper over its arguments; there is nothing to inject.
+	 */
+	private function numberedPlaceholder(array $entity, PlaceholderLookup $lookup): string {
+		$localizedType = $this->localizeEntityType(entityType: ($entity['entityType'] ?? 'UNKNOWN'));
 		$text = ($entity['text'] ?? '');
 		$grounds = $lookup->groundsFor(text: $text);
 		$row = $lookup->rowFor(text: $text);
-
-		// A mask form set for the type replaces the placeholder (REQ-PIS-010);
-		// a mask that would show too much yields null and the placeholder stays.
-		$masked = MaskForm::apply(value: trim((string) $text), form: $lookup->maskFormFor(entityType: (string) $entityType));
-		if ($masked !== null) {
-			$emitted = PlaceholderText::masked(masked: $masked, grounds: $grounds);
-			if ($row !== null) {
-				$this->lastPlaceholderMap[(string)$row['id']] = $emitted;
-			}
-
-			return $emitted;
-		}
-
 		if ($row === null) {
-			$key = $entity['key'] ?? substr(\Symfony\Component\Uid\Uuid::v4()->toRfc4122(), 0, 8);
-			return PlaceholderText::placeholder(label: $localizedType, number: (string) $key, grounds: $grounds);
+			return PlaceholderText::placeholder(label: $localizedType, number: self::unnumberedKey(entity: $entity), grounds: $grounds);
 		}
 
-		$placeholder = PlaceholderText::placeholder(
-			label: $localizedType,
-			number: (string) $lookup->translator->translate(entityId: $row['id']),
-			grounds: $grounds
-		);
+		$number      = (string) $lookup->translator->translate(entityId: $row['id']);
+		$placeholder = PlaceholderText::placeholder(label: $localizedType, number: $number, grounds: $grounds);
 		$this->lastPlaceholderMap[(string)$row['id']] = $placeholder;
 
 		return $placeholder;
-	}//end placeholderFor()
+	}//end numberedPlaceholder()
+
+	/**
+	 * What stands in for the number of an entity without a stored row: its key, else a random short id.
+	 *
+	 * @param array{text?: string, entityType?: string, key?: string} $entity The entity.
+	 *
+	 * @return string The key.
+	 */
+	private static function unnumberedKey(array $entity): string {
+		return (string) ($entity['key'] ?? substr(\Symfony\Component\Uid\Uuid::v4()->toRfc4122(), 0, 8));
+	}//end unnumberedKey()
 
 	/**
 	 * The exception grounds of each detected value on a file, from the
@@ -1054,22 +1363,77 @@ class DocumentProcessingHandler implements DocumentProcessingHandlerInterface {
 	 * @return Folder|null The dossier folder, or null when unresolved.
 	 */
 	private function resolveFileFolder(Node $node, ?string $fileKey): ?Folder {
-		// Explicit, authoritative signal: the folder id.
-		if ($fileKey !== null && trim($fileKey) !== '' && ctype_digit(trim($fileKey)) === true) {
-			try {
-				$matches = $this->platform->rootFolder->getById((int)trim($fileKey));
-				foreach ($matches as $candidate) {
-					if ($candidate instanceof Folder) {
-						return $candidate;
-					}
-				}
-			} catch (Throwable $e) {
-				// Fall through to the parent-folder fallback below.
-				unset($e);
+		// Explicit, authoritative signal: the folder id; else the forgiving
+		// fallback: the file's parent folder IS the dossier.
+		return $this->folderByKey(fileKey: $fileKey) ?? $this->parentFolderOf(node: $node);
+	}//end resolveFileFolder()
+
+	/**
+	 * The folder an all-digit $fileKey names, or null when the key is not a
+	 * folder id, the lookup fails or no folder carries that id.
+	 *
+	 * @param string|null $fileKey Stable folder id, or null.
+	 *
+	 * @return Folder|null The folder, or null.
+	 */
+	private function folderByKey(?string $fileKey): ?Folder {
+		$folderId = $this->folderIdOf(fileKey: $fileKey);
+		if ($folderId === null) {
+			return null;
+		}
+
+		try {
+			return $this->firstFolder(nodes: $this->platform->rootFolder->getById($folderId));
+		} catch (Throwable $e) {
+			// The caller falls back to the parent folder.
+			unset($e);
+		}
+
+		return null;
+	}//end folderByKey()
+
+	/**
+	 * The folder id a $fileKey names: its trimmed digits, or null when it holds
+	 * anything else.
+	 *
+	 * @param string|null $fileKey Stable folder id, or null.
+	 *
+	 * @return int|null The folder id, or null.
+	 */
+	private function folderIdOf(?string $fileKey): ?int {
+		$key = trim((string)$fileKey);
+		if ($key === '' || ctype_digit($key) === false) {
+			return null;
+		}
+
+		return (int)$key;
+	}//end folderIdOf()
+
+	/**
+	 * The first folder among nodes.
+	 *
+	 * @param array<int, Node> $nodes The nodes a lookup returned.
+	 *
+	 * @return Folder|null The first folder, or null.
+	 */
+	private function firstFolder(array $nodes): ?Folder {
+		foreach ($nodes as $candidate) {
+			if ($candidate instanceof Folder) {
+				return $candidate;
 			}
 		}
 
-		// Forgiving fallback: the file's parent folder IS the dossier.
+		return null;
+	}//end firstFolder()
+
+	/**
+	 * The parent folder of a node, or null when it has none or cannot be read.
+	 *
+	 * @param Node $node The file being anonymised.
+	 *
+	 * @return Folder|null The parent folder, or null.
+	 */
+	private function parentFolderOf(Node $node): ?Folder {
 		try {
 			$parent = $node->getParent();
 			if ($parent instanceof Folder) {
@@ -1080,7 +1444,7 @@ class DocumentProcessingHandler implements DocumentProcessingHandlerInterface {
 		}
 
 		return null;
-	}//end resolveDossierFolder()
+	}//end parentFolderOf()
 
 	/**
 	 * Enumerate the descendant file ids of a dossier folder (recursive),
@@ -1095,18 +1459,7 @@ class DocumentProcessingHandler implements DocumentProcessingHandlerInterface {
 		$fileIds = [];
 		try {
 			foreach ($folder->getDirectoryListing() as $child) {
-				if ($child instanceof Folder) {
-					foreach ($this->collectDescendantFileIds(folder: $child) as $nestedId) {
-						$fileIds[] = $nestedId;
-					}
-
-					continue;
-				}
-
-				$childId = $child->getId();
-				if (is_int($childId) === true && $childId > 0) {
-					$fileIds[] = $childId;
-				}
+				$fileIds = array_merge($fileIds, $this->fileIdsUnder(node: $child));
 			}
 		} catch (Throwable $e) {
 			// Best-effort enumeration; partial/empty list degrades numbering
@@ -1116,6 +1469,27 @@ class DocumentProcessingHandler implements DocumentProcessingHandlerInterface {
 
 		return array_values(array_unique($fileIds));
 	}//end collectDescendantFileIds()
+
+	/**
+	 * The file ids a listing entry contributes: a sub-folder's descendants, a
+	 * file's own positive id, or nothing.
+	 *
+	 * @param Node $node The listing entry.
+	 *
+	 * @return array<int, int> The file ids.
+	 */
+	private function fileIdsUnder(Node $node): array {
+		if ($node instanceof Folder) {
+			return $this->collectDescendantFileIds(folder: $node);
+		}
+
+		$childId = $node->getId();
+		if (is_int($childId) === true && $childId > 0) {
+			return [$childId];
+		}
+
+		return [];
+	}//end fileIdsUnder()
 
 	/**
 	 * The mask forms of this run: the instance's own, with a profile's over them.
@@ -1130,7 +1504,7 @@ class DocumentProcessingHandler implements DocumentProcessingHandlerInterface {
 	 */
 	private function maskFormsFor(DocumentAnonymisationOptions $options): array {
 		return array_merge(
-			($this->redaction->fileSettings?->maskForms() ?? []),
+			($this->redaction->formats->fileSettings?->maskForms() ?? []),
 			MaskForm::fromProfile(maskForms: ($options->maskForms ?? []))
 		);
 	}//end maskFormsFor()
@@ -1176,20 +1550,55 @@ class DocumentProcessingHandler implements DocumentProcessingHandlerInterface {
 	 * @spec openspec/specs/office-document-sanitization/spec.md
 	 */
 	private function persistAnonymisationLog(Node $node, int $replacements): void {
-		if ($this->redaction->anonymisationLogs === null) {
+		if ($this->redaction->records->anonymisationLogs === null) {
 			return;
 		}
 
-		$fileId = $this->sourceFileId(node: $node);
+		$entity = $this->anonymisationLogEntry(node: $node, replacements: $replacements);
+
+		try {
+			$this->redaction->records->anonymisationLogs->insert(entity: $entity);
+		} catch (Throwable $e) {
+			$this->logger->warning(
+				'DocumentProcessingHandler: AnonymisationLog persistence failed',
+				['fileId' => $entity->getFileId(), 'error' => $e->getMessage()]
+			);
+		}
+	}//end persistAnonymisationLog()
+
+	/**
+	 * The log row of this run: the source, its engine, the substitution count and what ran.
+	 *
+	 * @param Node $node         The source file node; its id (0 when absent) keys the row.
+	 * @param int  $replacements The number of substitutions applied, or of regions burned.
+	 *
+	 * @return AnonymisationLog The unsaved row.
+	 */
+	private function anonymisationLogEntry(Node $node, int $replacements): AnonymisationLog {
 		$entity = new AnonymisationLog();
-		$entity->setFileId($fileId);
+		$entity->setFileId($this->sourceFileId(node: $node));
 
 		$mimeType = $this->logMimeType(node: $node);
 		$entity->setMimeType($mimeType);
 		$entity->setEngine($this->resolveEngineName(mimeType: $mimeType));
 		$entity->setStatus(AnonymisationLog::STATUS_SUCCESS);
 		$entity->setReplacements($replacements);
+		$this->setRunDiagnostics(entity: $entity, mimeType: $mimeType);
+		$this->setRunRecords(entity: $entity);
+		$entity->setCreated(new DateTime());
 
+		return $entity;
+	}//end anonymisationLogEntry()
+
+	/**
+	 * Set on a log row every step's outcome, the detector that ran and the sanitisation report.
+	 *
+	 * @param AnonymisationLog $entity   The row.
+	 * @param string           $mimeType The logged MIME type.
+	 *
+	 * @return void
+	 */
+	private function setRunDiagnostics(AnonymisationLog $entity, string $mimeType): void {
 		// Every content-altering step: ran, skipped with the reason, or not-applicable (REQ-ADI-006).
 		$steps = json_encode((new PipelineSteps())->outcomes(ran: $this->stepsRan, mimeType: $mimeType));
 		if (is_string($steps) === true) {
@@ -1208,20 +1617,7 @@ class DocumentProcessingHandler implements DocumentProcessingHandlerInterface {
 				$entity->setSanitization($encoded);
 			}
 		}
-
-		$this->setRunRecords(entity: $entity);
-
-		$entity->setCreated(new DateTime());
-
-		try {
-			$this->redaction->anonymisationLogs->insert(entity: $entity);
-		} catch (Throwable $e) {
-			$this->logger->warning(
-				'DocumentProcessingHandler: AnonymisationLog persistence failed',
-				['fileId' => $fileId, 'error' => $e->getMessage()]
-			);
-		}
-	}//end persistAnonymisationLog()
+	}//end setRunDiagnostics()
 
 	/**
 	 * The version record of the detection backend in effect, as JSON, with the
@@ -1236,12 +1632,12 @@ class DocumentProcessingHandler implements DocumentProcessingHandlerInterface {
 	 * @spec openspec/changes/anonymisation-discloses-itself/specs/anonymisation-disclosure/spec.md#requirement-every-detection-backend-reports-what-it-is-built-from-req-adi-001
 	 */
 	private function detectorRecord(): ?string {
-		if ($this->redaction->detectors === null) {
+		if ($this->redaction->records->detectors === null) {
 			return null;
 		}
 
 		try {
-			return $this->redaction->detectors->detectorRecord();
+			return $this->redaction->records->detectors->detectorRecord();
 		} catch (Throwable $e) {
 			$this->logger->warning(
 				'DocumentProcessingHandler: detector version record unavailable',
@@ -1430,19 +1826,7 @@ class DocumentProcessingHandler implements DocumentProcessingHandlerInterface {
 		// visible text. A spreadsheet's text is in its shared strings and, as
 		// inline strings, in its sheets; a presentation's is in its slides.
 		// Apply replacements to the text-bearing parts.
-		foreach (self::containerTextParts(zip: $zip) as $part) {
-			$xml = $zip->getFromName($part);
-			if ($xml === false) {
-				continue;
-			}
-
-			foreach ($job->replacements as $original => $replacement) {
-				$xml = str_ireplace((string)$original, $replacement, $xml);
-			}
-
-			$zip->addFromString($part, $xml);
-		}
-
+		self::replaceInContainerParts(zip: $zip, replacements: $job->replacements);
 		$zip->close();
 
 		$this->removeExistingOutput(job: $job);
@@ -1466,6 +1850,29 @@ class DocumentProcessingHandler implements DocumentProcessingHandlerInterface {
 
 		return $newFile;
 	}//end replaceWordsInOfficeContainer()
+
+	/**
+	 * Apply a substitution map, case-insensitively, to every text-bearing part of an open container.
+	 *
+	 * @param ZipArchive            $zip          The open container.
+	 * @param array<string, string> $replacements The substitution map.
+	 *
+	 * @return void
+	 */
+	private static function replaceInContainerParts(ZipArchive $zip, array $replacements): void {
+		foreach (self::containerTextParts(zip: $zip) as $part) {
+			$xml = $zip->getFromName($part);
+			if ($xml === false) {
+				continue;
+			}
+
+			foreach ($replacements as $original => $replacement) {
+				$xml = str_ireplace((string)$original, $replacement, $xml);
+			}
+
+			$zip->addFromString($part, $xml);
+		}
+	}//end replaceInContainerParts()
 
 	/**
 	 * Delete an existing file with the run's output name next to the source.
@@ -1503,31 +1910,7 @@ class DocumentProcessingHandler implements DocumentProcessingHandlerInterface {
 		}
 
 		try {
-			if ($job->sanitizedSourcePath() === null) {
-				$this->copyNodeTo(node: $job->node, target: $tempFile);
-			} elseif (copy($job->sanitizedSourcePath(), $tempFile) === false) {
-				throw new Exception('Failed to copy sanitised source for processing');
-			}
-
-			(new DocxTextReplacer())->replaceInFile(path: $tempFile, replacements: $job->replacements);
-
-			$this->removeExistingOutput(job: $job);
-
-			// Nextcloud closes the stream once the file is written.
-			$newFile = $job->node->getParent()->newFile(path: $job->outputName, content: fopen($tempFile, 'r'));
-
-			$this->logger->debug(
-				message: '[DocumentProcessingHandler] Words replaced in Word document',
-				context: [
-					'file' => __FILE__,
-					'line' => __LINE__,
-					'originalFile' => $job->node->getPath(),
-					'outputFile' => $newFile->getPath(),
-					'replacements' => count($job->replacements),
-				]
-			);
-
-			return $newFile;
+			return $this->replaceInWordCopy(job: $job, tempFile: $tempFile);
 		} catch (\Throwable $e) {
 			$this->logger->error(
 				message: '[DocumentProcessingHandler] Failed to replace words in Word document: ' . $e->getMessage(),
@@ -1545,6 +1928,44 @@ class DocumentProcessingHandler implements DocumentProcessingHandlerInterface {
 			}
 		}//end try
 	}//end replaceWordsInWordDocument()
+
+	/**
+	 * Fill a local copy with the run's source, replace its words and save it as the run's output.
+	 *
+	 * @param DocumentReplacement $job      The run.
+	 * @param string              $tempFile The local copy to work on.
+	 *
+	 * @return File The new file node with replaced content.
+	 *
+	 * @throws Exception If the source cannot be copied.
+	 */
+	private function replaceInWordCopy(DocumentReplacement $job, string $tempFile): File {
+		if ($job->sanitizedSourcePath() === null) {
+			$this->copyNodeTo(node: $job->node, target: $tempFile);
+		} elseif (copy($job->sanitizedSourcePath(), $tempFile) === false) {
+			throw new Exception('Failed to copy sanitised source for processing');
+		}
+
+		(new DocxTextReplacer())->replaceInFile(path: $tempFile, replacements: $job->replacements);
+
+		$this->removeExistingOutput(job: $job);
+
+		// Nextcloud closes the stream once the file is written.
+		$newFile = $job->node->getParent()->newFile(path: $job->outputName, content: fopen($tempFile, 'r'));
+
+		$this->logger->debug(
+			message: '[DocumentProcessingHandler] Words replaced in Word document',
+			context: [
+				'file' => __FILE__,
+				'line' => __LINE__,
+				'originalFile' => $job->node->getPath(),
+				'outputFile' => $newFile->getPath(),
+				'replacements' => count($job->replacements),
+			]
+		);
+
+		return $newFile;
+	}//end replaceInWordCopy()
 
 	/**
 	 * Copy a file node's bytes into a local file.
@@ -1643,12 +2064,45 @@ class DocumentProcessingHandler implements DocumentProcessingHandlerInterface {
 	 * @spec openspec/specs/tag-preserving-redaction/spec.md
 	 */
 	private function replaceWordsInPdfDocument(DocumentReplacement $job): File {
+		$replacer      = new PdfTextReplacer(logger: $this->logger);
+		$redactedBytes = $this->replacePdfText(job: $job, replacer: $replacer);
+
+		$replacedBytes = $this->sanitizePdfMetadata(replacer: $replacer, pdfBytes: $redactedBytes, mask: $job->metadataMask());
+		$this->markStepRan(step: PipelineSteps::PDF_METADATA_SANITISER);
+		$this->reportUnmaskablePdfFields(mask: $job->metadataMask());
+
+		$this->removeExistingOutput(job: $job);
+		$newFile = $job->node->getParent()->newFile(path: $job->outputName, content: $replacedBytes);
+
+		$this->logger->info(
+			message: '[DocumentProcessingHandler] PDF anonymised via SAPP',
+			context: [
+				'file' => __FILE__,
+				'line' => __LINE__,
+				'originalFile' => $job->node->getPath(),
+				'outputFile' => $newFile->getPath(),
+				'replacements' => count($job->replacements),
+			]
+		);
+
+		return $newFile;
+	}//end replaceWordsInPdfDocument()
+
+	/**
+	 * Replace the run's text in its PDF and record the structure measurement and the residual entities.
+	 *
+	 * @param DocumentReplacement $job      The run.
+	 * @param PdfTextReplacer     $replacer The replacer.
+	 *
+	 * @return string The PDF bytes with the text replaced.
+	 *
+	 * @throws PdfAnonymisationException On an encrypted PDF, a missing text layer or an unreadable strict output.
+	 */
+	private function replacePdfText(DocumentReplacement $job, PdfTextReplacer $replacer): string {
 		// File::getContent() returns the content string and throws on failure
 		// (NotPermitted/Locked) — it never returns false.
 		$content = $job->node->getContent();
 		$this->assertPdfTextLayer(content: $content);
-
-		$replacer = new PdfTextReplacer(logger: $this->logger);
 
 		// Run text replacement first; metadata sanitisation operates on
 		// the result so /Info / XMP changes survive the rebuild.
@@ -1680,26 +2134,8 @@ class DocumentProcessingHandler implements DocumentProcessingHandlerInterface {
 			);
 		}
 
-		$replacedBytes = $this->sanitizePdfMetadata(replacer: $replacer, pdfBytes: $redaction->bytes, mask: $job->metadataMask());
-		$this->markStepRan(step: PipelineSteps::PDF_METADATA_SANITISER);
-		$this->reportUnmaskablePdfFields(mask: $job->metadataMask());
-
-		$this->removeExistingOutput(job: $job);
-		$newFile = $job->node->getParent()->newFile(path: $job->outputName, content: $replacedBytes);
-
-		$this->logger->info(
-			message: '[DocumentProcessingHandler] PDF anonymised via SAPP',
-			context: [
-				'file' => __FILE__,
-				'line' => __LINE__,
-				'originalFile' => $job->node->getPath(),
-				'outputFile' => $newFile->getPath(),
-				'replacements' => count($job->replacements),
-			]
-		);
-
-		return $newFile;
-	}//end replaceWordsInPdfDocument()
+		return $redaction->bytes;
+	}//end replacePdfText()
 
 	/**
 	 * Refuse PDFs that cannot be anonymised by byte replacement.

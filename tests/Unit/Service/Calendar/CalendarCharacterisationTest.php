@@ -41,7 +41,7 @@ use OCA\OpenRegister\Db\FlowTimerMapper;
 use OCA\OpenRegister\Db\ObjectEntity;
 use OCA\OpenRegister\Db\Schema;
 use OCA\OpenRegister\Db\SchemaMapper;
-use OCA\OpenRegister\Search\Db\ViewMapper;
+use OCA\OpenRegister\Kernel\Contracts\Search\SavedViewsInterface;
 use OCA\OpenRegister\Service\Calendar\AppointmentAttendeeService;
 use OCA\OpenRegister\Service\Calendar\AttendeeResponse;
 use OCA\OpenRegister\Service\Calendar\DeadlineDateResolver;
@@ -663,7 +663,7 @@ class CalendarCharacterisationTest extends TestCase {
 			);
 
 		$service = new ObjectCalendarFeedService(
-			new ObjectCalendarFeedSources($this->objectsIn($objects), $schemas, $this->createMock(ViewMapper::class), $users),
+			new ObjectCalendarFeedSources($this->objectsIn($objects), $schemas, $this->createMock(SavedViewsInterface::class), $users),
 			new ObjectCalendarFeedRendering($zone, $this->builderIn($builder), new IcalendarWriter()),
 			$this->createMock(LoggerInterface::class)
 		);

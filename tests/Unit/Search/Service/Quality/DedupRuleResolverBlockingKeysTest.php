@@ -26,13 +26,17 @@ use OCA\OpenRegister\Db\Register;
 use OCA\OpenRegister\Db\Schema;
 use OCA\OpenRegister\Search\Service\Quality\DedupRuleResolver;
 use OCA\OpenRegister\Search\Service\Quality\DedupRun;
-use OCA\OpenRegister\Service\RegisterScopedSchemaResolverInterface;
+use OCA\OpenRegister\Kernel\Contracts\Core\SchemaLookupInterface;
 use PHPUnit\Framework\TestCase;
 
 /**
  * @covers \OCA\OpenRegister\Search\Service\Quality\DedupRuleResolver
  * @uses   \OCA\OpenRegister\Search\Service\Quality\DedupRun
  * @uses   \OCA\OpenRegister\Search\Service\Quality\DedupConfig
+ * @uses   \OCA\OpenRegister\Search\Service\Quality\ObjectTextSimilarity
+ * @uses   \OCA\OpenRegister\Db\Schema
+ * @uses   \OCA\OpenRegister\Db\Register
+ * @uses \OCA\OpenRegister\Search\Service\Quality\ObjectTextSimilarity
  */
 class DedupRuleResolverBlockingKeysTest extends TestCase {
 
@@ -41,7 +45,7 @@ class DedupRuleResolverBlockingKeysTest extends TestCase {
 		$schema->setConfiguration(
 			['x-openregister-dedup' => ['matchRules' => [['field' => 'title', 'method' => 'exact']], 'blockingKeys' => $blockingKeys]]
 		);
-		$resolver = $this->createMock(RegisterScopedSchemaResolverInterface::class);
+		$resolver = $this->createMock(SchemaLookupInterface::class);
 		$resolver->method('resolvePair')->willReturn(['register' => new Register(), 'schema' => $schema]);
 
 		$run = (new DedupRuleResolver($resolver))->resolve(new DedupRun('woo', 'besluit'));

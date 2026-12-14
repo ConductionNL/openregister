@@ -15,7 +15,7 @@
  *
  * @link https://www.OpenRegister.app
  *
- * @spec openspec/changes/local-changes-to-app-shipped-configuration/specs/schema-import/spec.md
+ * @spec openspec/specs/schema-import/spec.md
  */
 
 declare(strict_types=1);
@@ -25,7 +25,7 @@ namespace OCA\OpenRegister\Service\ShippedBaseline;
 /**
  * A position in a descriptor, as {@see DescriptorParts::flatten()} walks it.
  *
- * @spec openspec/changes/local-changes-to-app-shipped-configuration/specs/schema-import/spec.md
+ * @spec openspec/specs/schema-import/spec.md
  */
 final class DescriptorPath {
 

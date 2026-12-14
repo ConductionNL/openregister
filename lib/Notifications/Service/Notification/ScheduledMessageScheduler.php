@@ -26,9 +26,10 @@ use DateTimeImmutable;
 use DateTimeInterface;
 use DateTimeZone;
 use InvalidArgumentException;
-use OCA\OpenRegister\Db\AuditTrail\ObjectAuditEvent;
-use OCA\OpenRegister\Db\AuditTrailMapperInterface;
 use OCA\OpenRegister\Db\ObjectEntity;
+use OCA\OpenRegister\Kernel\Contracts\Core\ObjectAuditEntry;
+use OCA\OpenRegister\Kernel\Contracts\Core\ObjectAuditRecorderInterface;
+use OCA\OpenRegister\Kernel\Contracts\Notifications\ScheduledMessagesInterface;
 use OCA\OpenRegister\Notifications\Service\TimelineVisibilityService;
 use OCP\IUserSession;
 use Psr\Log\LoggerInterface;
@@ -46,7 +47,7 @@ use Throwable;
  *
  * @spec openspec/specs/integration-message-dispatch/spec.md#requirement-a-send-may-be-scheduled-and-bound-to-an-object
  */
-class ScheduledMessageScheduler {
+class ScheduledMessageScheduler implements ScheduledMessagesInterface {
 
 	/**
 	 * The audit action of a scheduling.
@@ -63,14 +64,14 @@ class ScheduledMessageScheduler {
 	 *
 	 * @param ScheduledMessageStoreInterface $store      The scheduled messages.
 	 * @param TimelineVisibilityService      $visibility Answers whether the caller holds `update` on an object.
-	 * @param AuditTrailMapperInterface      $auditTrail Writes on the bound object's audit trail.
+	 * @param ObjectAuditRecorderInterface   $auditTrail Writes on the bound object's audit trail.
 	 * @param IUserSession                   $session    The caller.
 	 * @param LoggerInterface                $logger     Logs an audit failure, which never fails the call.
 	 */
 	public function __construct(
 		private readonly ScheduledMessageStoreInterface $store,
 		private readonly TimelineVisibilityService $visibility,
-		private readonly AuditTrailMapperInterface $auditTrail,
+		private readonly ObjectAuditRecorderInterface $auditTrail,
 		private readonly IUserSession $session,
 		private readonly LoggerInterface $logger,
 	) {
@@ -91,7 +92,26 @@ class ScheduledMessageScheduler {
 	 */
 	public function schedule(array $message, ?ObjectEntity $object, DateTimeImmutable $now): array {
 		$sendAt = self::futureMoment(value: (string)($message['sendAt'] ?? ''), now: $now);
-		$row = [
+		$row = $this->rowFor(message: $message, object: $object);
+		$row['sendAt'] = $sendAt->format(DateTimeInterface::ATOM);
+		$id = $this->store->insert(message: $row);
+		$this->audit(object: $object, action: self::AUDIT_SCHEDULED, context: ['message' => $id, 'channel' => $row['channel'], 'sendAt' => $row['sendAt']]);
+
+		return ['id' => $id, 'state' => ScheduledMessagePolicy::PENDING, 'sendAt' => $row['sendAt'], 'channel' => $row['channel']];
+	}//end schedule()
+
+	/**
+	 * The row a scheduled message is stored as, before its send moment: what to send, on which object, by whom.
+	 *
+	 * @param array<string, mixed> $message The channel, source, path, body and headers.
+	 * @param ObjectEntity|null    $object  The object it is bound to, if any.
+	 *
+	 * @return array<string, mixed>
+	 *
+	 * @spec openspec/specs/integration-message-dispatch/spec.md#requirement-a-send-may-be-scheduled-and-bound-to-an-object
+	 */
+	private function rowFor(array $message, ?ObjectEntity $object): array {
+		return [
 			'channel' => (string)($message['channel'] ?? ''),
 			'source' => (string)($message['source'] ?? ''),
 			'path' => (string)($message['path'] ?? ''),
@@ -99,13 +119,8 @@ class ScheduledMessageScheduler {
 			'headers' => ($message['headers'] ?? []),
 			'objectUuid' => $object?->getUuid(),
 			'author' => $this->callerUid(),
-			'sendAt' => $sendAt->format(DateTimeInterface::ATOM),
 		];
-		$id = $this->store->insert(message: $row);
-		$this->audit(object: $object, action: self::AUDIT_SCHEDULED, context: ['message' => $id, 'channel' => $row['channel'], 'sendAt' => $row['sendAt']]);
-
-		return ['id' => $id, 'state' => ScheduledMessagePolicy::PENDING, 'sendAt' => $row['sendAt'], 'channel' => $row['channel']];
-	}//end schedule()
+	}//end rowFor()
 
 	/**
 	 * The messages bound to an object the caller may read.
@@ -120,20 +135,33 @@ class ScheduledMessageScheduler {
 	public function forObject(ObjectEntity $object, int $limit = 50): array {
 		$listed = [];
 		foreach ($this->store->forObject(objectUuid: (string)$object->getUuid(), limit: $limit) as $row) {
-			$listed[] = [
-				'id' => $row['id'],
-				'channel' => $row['channel'],
-				'state' => $row['state'],
-				'sendAt' => $row['sendAt'],
-				'author' => $row['author'],
-				'attempts' => $row['attempts'],
-				'messageId' => $row['messageId'],
-				'lastError' => $row['lastError'],
-			];
+			$listed[] = self::listedRow(row: $row);
 		}
 
 		return $listed;
 	}//end forObject()
+
+	/**
+	 * A stored message as the object's list shows it: its state and delivery, without its body.
+	 *
+	 * @param array<string, mixed> $row The stored row.
+	 *
+	 * @return array<string, mixed>
+	 *
+	 * @spec openspec/specs/integration-message-dispatch/spec.md#requirement-a-send-may-be-scheduled-and-bound-to-an-object
+	 */
+	private static function listedRow(array $row): array {
+		return [
+			'id' => $row['id'],
+			'channel' => $row['channel'],
+			'state' => $row['state'],
+			'sendAt' => $row['sendAt'],
+			'author' => $row['author'],
+			'attempts' => $row['attempts'],
+			'messageId' => $row['messageId'],
+			'lastError' => $row['lastError'],
+		];
+	}//end listedRow()
 
 	/**
 	 * Cancel a pending or claimed message bound to the object.
@@ -148,16 +176,7 @@ class ScheduledMessageScheduler {
 	 * @spec openspec/specs/integration-message-dispatch/spec.md#requirement-a-send-may-be-scheduled-and-bound-to-an-object
 	 */
 	public function cancel(ObjectEntity $object, string $id): array {
-		$row = $this->store->find(id: $id);
-		if ($row === null || ($row['objectUuid'] ?? '') !== (string)$object->getUuid()) {
-			throw new ScheduledMessageRefusal(message: 'No such scheduled message on this object', status: 404);
-		}
-
-		$caller = $this->callerUid();
-		$isAuthor = ($caller !== null && $caller === ($row['author'] ?? null));
-		if ($isAuthor === false && $this->visibility->mayManage(object: $object) === false) {
-			throw new ScheduledMessageRefusal(message: 'Only the author or a user who may update the object can cancel this message', status: 403);
-		}
+		$row = $this->cancellableRow(object: $object, id: $id);
 
 		$open = [ScheduledMessagePolicy::PENDING, ScheduledMessagePolicy::CLAIMED];
 		$cancelled = in_array($row['state'], $open, true) === true
@@ -174,6 +193,33 @@ class ScheduledMessageScheduler {
 
 		return ['id' => (string)$row['id'], 'state' => ScheduledMessagePolicy::CANCELLED];
 	}//end cancel()
+
+	/**
+	 * The message to cancel: it must be on this object, and the caller its author or someone who may update the object.
+	 *
+	 * @param ObjectEntity $object The object, already resolved under the caller's read access.
+	 * @param string       $id     The message.
+	 *
+	 * @return array<string, mixed> The stored row.
+	 *
+	 * @throws ScheduledMessageRefusal 404 when it is not on this object, 403 when the caller may not cancel it.
+	 *
+	 * @spec openspec/specs/integration-message-dispatch/spec.md#requirement-a-send-may-be-scheduled-and-bound-to-an-object
+	 */
+	private function cancellableRow(ObjectEntity $object, string $id): array {
+		$row = $this->store->find(id: $id);
+		if ($row === null || ($row['objectUuid'] ?? '') !== (string)$object->getUuid()) {
+			throw new ScheduledMessageRefusal(message: 'No such scheduled message on this object', status: 404);
+		}
+
+		$caller = $this->callerUid();
+		$isAuthor = ($caller !== null && $caller === ($row['author'] ?? null));
+		if ($isAuthor === false && $this->visibility->mayManage(object: $object) === false) {
+			throw new ScheduledMessageRefusal(message: 'Only the author or a user who may update the object can cancel this message', status: 403);
+		}
+
+		return $row;
+	}//end cancellableRow()
 
 	/**
 	 * The stored state of a message, re-read after a lost compare-and-set.
@@ -230,7 +276,7 @@ class ScheduledMessageScheduler {
 		}
 
 		try {
-			$this->auditTrail->recordObjectEvent(event: new ObjectAuditEvent(object: $object, action: $action, context: $context));
+			$this->auditTrail->writeObjectEvent(entry: new ObjectAuditEntry(object: $object, action: $action, context: $context));
 		} catch (Throwable $e) {
 			$this->logger->warning('[ScheduledMessageScheduler] audit entry failed', ['action' => $action, 'error' => $e->getMessage()]);
 		}

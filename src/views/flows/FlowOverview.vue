@@ -570,9 +570,12 @@ export default {
 
 		/**
 		 * @spec openspec/specs/flow-and-run-detail-pages/spec.md#requirement-the-overview-summarises-the-run-history-it-loaded
+		 * @spec openspec/specs/flow-storage/spec.md#requirement-a-flow-carries-its-last-run-req-fs-012
 		 */
 		lastRun() {
-			return this.runs[0] || null
+			// A queued or running run has no outcome yet, so it is not the last run (REQ-FS-012).
+			const finished = ['completed', 'stopped', 'failed', 'dead_letter']
+			return this.runs.find((run) => finished.includes(String(run?.status || ''))) || null
 		},
 
 		/**
@@ -714,7 +717,7 @@ export default {
 		 * @spec openspec/specs/flow-and-run-detail-pages/spec.md#requirement-the-overview-summarises-the-run-history-it-loaded
 		 */
 		stoppedAt(run) {
-			const step = failedStep(run, this.steps, this.names)
+			const step = failedStep(run, { ordered: this.steps, names: this.names })
 			if (step) {
 				return step.error ? `${step.label}: ${step.error}` : step.label
 			}

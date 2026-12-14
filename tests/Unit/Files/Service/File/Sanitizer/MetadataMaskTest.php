@@ -63,6 +63,7 @@ use ZipArchive;
  * @uses   \OCA\OpenRegister\Files\Service\File\SanitizationHiddenCounts
  * @uses   \OCA\OpenRegister\Files\Service\File\SanitizationRevisionCounts
  * @uses   \OCA\OpenRegister\Files\Service\File\SanitizationStructureCounts
+ * @uses   \OCA\OpenRegister\Files\Service\File\Sanitizer\OoxmlPartNames
  */
 class MetadataMaskTest extends TestCase {
 
@@ -178,9 +179,9 @@ class MetadataMaskTest extends TestCase {
 			->sanitize(doc: $doc, mask: new MetadataMask(substitutions: self::MAP));
 		$info = $this->pdfInfo(bytes: (string) $doc->to_pdf_file_s(rebuild: true));
 
-		$this->assertSame('[REDACTED]', $info['Author']);
-		$this->assertSame('[REDACTED]', $info['Creator']);
-		$this->assertNotSame('[REDACTED]', $info['Producer']);
+		$this->assertSame('DocuDesk Anonymisation', $info['Author']);
+		$this->assertSame('DocuDesk Anonymisation', $info['Creator']);
+		$this->assertNotSame('DocuDesk Anonymisation', $info['Producer']);
 	}//end testIdentityFieldsAreStillStrippedInAPdf()
 
 	/**
@@ -220,6 +221,28 @@ class MetadataMaskTest extends TestCase {
 		$this->assertArrayNotHasKey('Volgnummer', $info);
 		$this->assertSame([['field' => 'Volgnummer', 'reason' => 'not a text string']], $mask->unmaskable());
 	}//end testANonTextCustomPropertyIsRemovedAndNamedInAPdf()
+
+	/**
+	 * In a PDF the provenance fields are kept as they are even when they hold
+	 * a name, a text field the map does not touch is not counted, and the
+	 * count names only what changed.
+	 *
+	 * @return void
+	 */
+	public function testPdfProvenanceIsKeptAndAnUntouchedFieldIsNotCounted(): void {
+		$this->requireSapp();
+		$mask = new MetadataMask(substitutions: self::MAP);
+		$doc  = $this->pdfDoc(info: ['Trapped' => '(Jan Jansen)', 'Afdeling' => '(Burgerzaken)', 'Author' => '(Jan Jansen)']);
+
+		$summary = (new PdfMetadataSanitizer(logger: $this->createMock(LoggerInterface::class)))->sanitize(doc: $doc, mask: $mask);
+		$info    = $this->pdfInfo(bytes: (string) $doc->to_pdf_file_s(rebuild: true));
+
+		$this->assertSame(1, $summary['info_fields_stripped']);
+		$this->assertSame('Jan Jansen', $info['Trapped']);
+		$this->assertSame('Burgerzaken', $info['Afdeling']);
+		$this->assertSame('DocuDesk Anonymisation', $info['Author']);
+		$this->assertSame([], $mask->unmaskable());
+	}//end testPdfProvenanceIsKeptAndAnUntouchedFieldIsNotCounted()
 
 	/**
 	 * Without a mask the sanitisers behave as before: descriptive fields

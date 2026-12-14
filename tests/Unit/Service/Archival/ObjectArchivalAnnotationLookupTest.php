@@ -34,6 +34,11 @@ use Stringable;
  * @covers \OCA\OpenRegister\Service\Archival\ObjectArchivalAnnotation
  * @uses   \OCA\OpenRegister\Service\Archival\ArchivalSchemaLookup
  * @uses   \OCA\OpenRegister\Service\Archival\RetentionEvaluator
+ * @uses \OCA\OpenRegister\Db\ObjectEntity
+ * @uses \OCA\OpenRegister\Db\Schema
+ * @uses \OCA\OpenRegister\Service\Archival\AnnotatedRow
+ * @uses \OCA\OpenRegister\Service\Archival\ArchivalContainment
+ * @uses \OCA\OpenRegister\Service\Archival\ArchivalParties
  */
 class ObjectArchivalAnnotationLookupTest extends TestCase {
 

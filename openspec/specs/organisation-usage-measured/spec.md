@@ -18,12 +18,14 @@ measured it, and SHALL report null, never 0, for a figure it cannot measure.
 - **AND** `usage.storage` is the bytes in the folders of the organisation's live objects
 - **AND** `usage.requests` is this hour's request counter when the organisation has a request quota and APCu is enabled, else null
 - **AND** `usage.bandwidth` is null
+- @e2e exclude usage figures of GET /api/organisations/{uuid}, which no screen renders (the Organisations page and its edit dialog show quotas, not usage); PHPUnit OrganisationControllerTest::testShowReturnsMeasuredUsage, OrganisationUsageServiceTest::testUsersAndGroupsCountTheMembers, OrganisationUsageServiceTest::testStorageSumsTheFoldersOfTheOrganisationsObjects, OrganisationUsageServiceTest::testRequestsReadThisHoursCounter and OrganisationUsageServiceTest::testBandwidthIsNeverClaimed
 
 #### Scenario: A storage read fails
 
 - **GIVEN** the object tables cannot be read
 - **WHEN** usage is measured
 - **THEN** `usage.storage` is null
+- @e2e exclude an unreadable object table cannot be produced from a browser, and usage is not rendered on any screen; PHPUnit OrganisationUsageServiceTest::testStorageThatCannotBeReadIsNullNotZero
 
 #### Scenario: Lists do not claim usage
 

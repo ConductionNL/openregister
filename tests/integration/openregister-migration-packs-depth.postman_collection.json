@@ -1,0 +1,2291 @@
+{
+	"info": {
+		"name": "openregister-migration-packs-depth",
+		"description": "Depth for the 8 /api/migration-packs routes (cov-newman): body shape, validation errors, not-found, admin refusal, anonymous refusal, persistence read-back. Seeds its own pack and non-admin user; cleans up after itself.",
+		"schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+	},
+	"item": [
+		{
+			"name": "00 setup",
+			"item": [
+				{
+					"name": "create non-admin user",
+					"protocolProfileBehavior": {
+						"disableCookies": true
+					},
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "OCS-APIRequest",
+								"value": "true"
+							},
+							{
+								"key": "Accept",
+								"value": "application/json"
+							},
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"url": "{{base_url}}/ocs/v2.php/cloud/users?format=json",
+						"body": {
+							"mode": "raw",
+							"raw": "{\"userid\": \"{{mp_user}}\", \"password\": \"{{mp_pass}}\"}"
+						},
+						"auth": {
+							"type": "basic",
+							"basic": [
+								{
+									"key": "username",
+									"value": "{{admin_user}}"
+								},
+								{
+									"key": "password",
+									"value": "{{admin_pass}}"
+								}
+							]
+						}
+					},
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test(\"created or already there\", function(){ pm.expect([200,102]).to.include(pm.response.json().ocs.meta.statuscode); });"
+								]
+							}
+						}
+					]
+				},
+				{
+					"name": "clean a leftover depth pack",
+					"protocolProfileBehavior": {
+						"disableCookies": true
+					},
+					"request": {
+						"method": "GET",
+						"header": [
+							{
+								"key": "OCS-APIRequest",
+								"value": "true"
+							},
+							{
+								"key": "Accept",
+								"value": "application/json"
+							}
+						],
+						"url": "{{base_url}}/index.php/apps/openregister/api/migration-packs",
+						"auth": {
+							"type": "basic",
+							"basic": [
+								{
+									"key": "username",
+									"value": "{{admin_user}}"
+								},
+								{
+									"key": "password",
+									"value": "{{admin_pass}}"
+								}
+							]
+						}
+					},
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"var j = pm.response.json();",
+									"var old = j.results.filter(function(p){ return p.packSlug === \"depth-pack\"; });",
+									"pm.collectionVariables.set(\"leftover_id\", old.length ? String(old[0].id) : \"\");",
+									"var b = j.results.filter(function(p){ return p.builtin === true; });",
+									"pm.collectionVariables.set(\"builtin_id\", b.length ? String(b[0].id) : \"\");",
+									"pm.test(\"list ok\", function(){ pm.response.to.have.status(200); });"
+								]
+							}
+						}
+					]
+				},
+				{
+					"name": "delete a leftover depth pack",
+					"protocolProfileBehavior": {
+						"disableCookies": true
+					},
+					"request": {
+						"method": "DELETE",
+						"header": [
+							{
+								"key": "OCS-APIRequest",
+								"value": "true"
+							},
+							{
+								"key": "Accept",
+								"value": "application/json"
+							}
+						],
+						"url": "{{base_url}}/index.php/apps/openregister/api/migration-packs/{{leftover_id}}",
+						"auth": {
+							"type": "basic",
+							"basic": [
+								{
+									"key": "username",
+									"value": "{{admin_user}}"
+								},
+								{
+									"key": "password",
+									"value": "{{admin_pass}}"
+								}
+							]
+						}
+					},
+					"event": [
+						{
+							"listen": "prerequest",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"if (!pm.collectionVariables.get(\"leftover_id\")) { pm.collectionVariables.set(\"leftover_id\",\"999999999\"); }"
+								]
+							}
+						},
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test(\"204 or no leftover\", function(){ pm.expect([204,404]).to.include(pm.response.code); });"
+								]
+							}
+						}
+					]
+				}
+			]
+		},
+		{
+			"name": "01 list",
+			"item": [
+				{
+					"name": "list as admin: shape and total",
+					"protocolProfileBehavior": {
+						"disableCookies": true
+					},
+					"request": {
+						"method": "GET",
+						"header": [
+							{
+								"key": "OCS-APIRequest",
+								"value": "true"
+							},
+							{
+								"key": "Accept",
+								"value": "application/json"
+							}
+						],
+						"url": "{{base_url}}/index.php/apps/openregister/api/migration-packs",
+						"auth": {
+							"type": "basic",
+							"basic": [
+								{
+									"key": "username",
+									"value": "{{admin_user}}"
+								},
+								{
+									"key": "password",
+									"value": "{{admin_pass}}"
+								}
+							]
+						}
+					},
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test(\"status 200\", function(){ pm.response.to.have.status(200); });",
+									"var j = pm.response.json();",
+									"pm.test(\"results array and total match\", function(){ pm.expect(j.results).to.be.an(\"array\"); pm.expect(j.total).to.eql(j.results.length); });",
+									"pm.test(\"every row carries the pack fields\", function(){ j.results.forEach(function(p){ pm.expect(p).to.include.keys(\"id\",\"packSlug\",\"name\",\"sourceFormat\",\"version\",\"definition\",\"builtin\",\"createdAt\",\"updatedAt\"); pm.expect(p.sourceFormat).to.be.oneOf([\"csv\",\"json\",\"excel\"]); }); });"
+								]
+							}
+						}
+					]
+				},
+				{
+					"name": "list as non-admin is allowed and same shape",
+					"protocolProfileBehavior": {
+						"disableCookies": true
+					},
+					"request": {
+						"method": "GET",
+						"header": [
+							{
+								"key": "OCS-APIRequest",
+								"value": "true"
+							},
+							{
+								"key": "Accept",
+								"value": "application/json"
+							}
+						],
+						"url": "{{base_url}}/index.php/apps/openregister/api/migration-packs",
+						"auth": {
+							"type": "basic",
+							"basic": [
+								{
+									"key": "username",
+									"value": "{{mp_user}}"
+								},
+								{
+									"key": "password",
+									"value": "{{mp_pass}}"
+								}
+							]
+						}
+					},
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test(\"status 200\", function(){ pm.response.to.have.status(200); });",
+									"pm.test(\"shape\", function(){ var j = pm.response.json(); pm.expect(j.results).to.be.an(\"array\"); pm.expect(j.total).to.eql(j.results.length); });"
+								]
+							}
+						}
+					]
+				},
+				{
+					"name": "list anonymous is refused",
+					"protocolProfileBehavior": {
+						"disableCookies": true
+					},
+					"request": {
+						"method": "GET",
+						"header": [
+							{
+								"key": "OCS-APIRequest",
+								"value": "true"
+							},
+							{
+								"key": "Accept",
+								"value": "application/json"
+							}
+						],
+						"url": "{{base_url}}/index.php/apps/openregister/api/migration-packs",
+						"auth": {
+							"type": "noauth"
+						}
+					},
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test(\"status 401\", function(){ pm.response.to.have.status(401); });",
+									"pm.test(\"not logged in\", function(){ pm.expect(pm.response.json().message).to.eql(\"Current user is not logged in\"); });"
+								]
+							}
+						}
+					]
+				}
+			]
+		},
+		{
+			"name": "02 create",
+			"item": [
+				{
+					"name": "create with an empty body lists every missing field",
+					"protocolProfileBehavior": {
+						"disableCookies": true
+					},
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "OCS-APIRequest",
+								"value": "true"
+							},
+							{
+								"key": "Accept",
+								"value": "application/json"
+							},
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"url": "{{base_url}}/index.php/apps/openregister/api/migration-packs",
+						"body": {
+							"mode": "raw",
+							"raw": "{}"
+						},
+						"auth": {
+							"type": "basic",
+							"basic": [
+								{
+									"key": "username",
+									"value": "{{admin_user}}"
+								},
+								{
+									"key": "password",
+									"value": "{{admin_pass}}"
+								}
+							]
+						}
+					},
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test(\"status 422\", function(){ pm.response.to.have.status(422); });",
+									"var j = pm.response.json();",
+									"pm.test(\"error code invalid-pack\", function(){ pm.expect(j.error).to.eql(\"invalid-pack\"); pm.expect(j.status).to.eql(422); pm.expect(j.message).to.be.a(\"string\").and.not.empty; });",
+									"pm.test(\"six validation errors\", function(){ pm.expect(j.details.errors).to.be.an(\"array\").with.lengthOf(6); pm.expect(j.details.errors.join(\" \")).to.include(\"sourceFormat\").and.include(\"fieldMappings\").and.include(\"idStrategy\"); });"
+								]
+							}
+						}
+					]
+				},
+				{
+					"name": "create with a bad sourceFormat names the format",
+					"protocolProfileBehavior": {
+						"disableCookies": true
+					},
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "OCS-APIRequest",
+								"value": "true"
+							},
+							{
+								"key": "Accept",
+								"value": "application/json"
+							},
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"url": "{{base_url}}/index.php/apps/openregister/api/migration-packs",
+						"body": {
+							"mode": "raw",
+							"raw": "{\"id\": \"depth-pack\", \"name\": \"Depth pack\", \"sourceFormat\": \"xml\", \"version\": \"1.0.0\", \"idStrategy\": {\"type\": \"generate\"}, \"fieldMappings\": [{\"source\": \"/a\", \"target\": \"alpha\", \"required\": true, \"transform\": {\"type\": \"trim\"}}]}"
+						},
+						"auth": {
+							"type": "basic",
+							"basic": [
+								{
+									"key": "username",
+									"value": "{{admin_user}}"
+								},
+								{
+									"key": "password",
+									"value": "{{admin_pass}}"
+								}
+							]
+						}
+					},
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test(\"status 422\", function(){ pm.response.to.have.status(422); });",
+									"var j = pm.response.json();",
+									"pm.test(\"error code invalid-pack\", function(){ pm.expect(j.error).to.eql(\"invalid-pack\"); pm.expect(j.status).to.eql(422); pm.expect(j.message).to.be.a(\"string\").and.not.empty; });",
+									"pm.test(\"names the bad value\", function(){ pm.expect(j.details.errors.join(\" \")).to.include(\"sourceFormat\").and.include(\"xml\"); });"
+								]
+							}
+						}
+					]
+				},
+				{
+					"name": "create with a non-semver version is refused",
+					"protocolProfileBehavior": {
+						"disableCookies": true
+					},
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "OCS-APIRequest",
+								"value": "true"
+							},
+							{
+								"key": "Accept",
+								"value": "application/json"
+							},
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"url": "{{base_url}}/index.php/apps/openregister/api/migration-packs",
+						"body": {
+							"mode": "raw",
+							"raw": "{\"id\": \"depth-pack\", \"name\": \"Depth pack\", \"sourceFormat\": \"json\", \"version\": \"one\", \"idStrategy\": {\"type\": \"generate\"}, \"fieldMappings\": [{\"source\": \"/a\", \"target\": \"alpha\", \"required\": true, \"transform\": {\"type\": \"trim\"}}]}"
+						},
+						"auth": {
+							"type": "basic",
+							"basic": [
+								{
+									"key": "username",
+									"value": "{{admin_user}}"
+								},
+								{
+									"key": "password",
+									"value": "{{admin_pass}}"
+								}
+							]
+						}
+					},
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test(\"status 422\", function(){ pm.response.to.have.status(422); });",
+									"var j = pm.response.json();",
+									"pm.test(\"error code invalid-pack\", function(){ pm.expect(j.error).to.eql(\"invalid-pack\"); pm.expect(j.status).to.eql(422); pm.expect(j.message).to.be.a(\"string\").and.not.empty; });",
+									"pm.test(\"names version\", function(){ pm.expect(j.details.errors.join(\" \")).to.include(\"version\"); });"
+								]
+							}
+						}
+					]
+				},
+				{
+					"name": "create as non-admin is refused",
+					"protocolProfileBehavior": {
+						"disableCookies": true
+					},
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "OCS-APIRequest",
+								"value": "true"
+							},
+							{
+								"key": "Accept",
+								"value": "application/json"
+							},
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"url": "{{base_url}}/index.php/apps/openregister/api/migration-packs",
+						"body": {
+							"mode": "raw",
+							"raw": "{\"id\": \"depth-pack\", \"name\": \"Depth pack\", \"sourceFormat\": \"json\", \"version\": \"1.0.0\", \"idStrategy\": {\"type\": \"generate\"}, \"fieldMappings\": [{\"source\": \"/a\", \"target\": \"alpha\", \"required\": true, \"transform\": {\"type\": \"trim\"}}]}"
+						},
+						"auth": {
+							"type": "basic",
+							"basic": [
+								{
+									"key": "username",
+									"value": "{{mp_user}}"
+								},
+								{
+									"key": "password",
+									"value": "{{mp_pass}}"
+								}
+							]
+						}
+					},
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test(\"status 403\", function(){ pm.response.to.have.status(403); });",
+									"pm.test(\"admin refusal\", function(){ pm.expect(pm.response.json().message).to.eql(\"Logged in account must be an admin\"); });"
+								]
+							}
+						}
+					]
+				},
+				{
+					"name": "create anonymous is refused",
+					"protocolProfileBehavior": {
+						"disableCookies": true
+					},
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "OCS-APIRequest",
+								"value": "true"
+							},
+							{
+								"key": "Accept",
+								"value": "application/json"
+							},
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"url": "{{base_url}}/index.php/apps/openregister/api/migration-packs",
+						"body": {
+							"mode": "raw",
+							"raw": "{\"id\": \"depth-pack\", \"name\": \"Depth pack\", \"sourceFormat\": \"json\", \"version\": \"1.0.0\", \"idStrategy\": {\"type\": \"generate\"}, \"fieldMappings\": [{\"source\": \"/a\", \"target\": \"alpha\", \"required\": true, \"transform\": {\"type\": \"trim\"}}]}"
+						},
+						"auth": {
+							"type": "noauth"
+						}
+					},
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test(\"status 401\", function(){ pm.response.to.have.status(401); });"
+								]
+							}
+						}
+					]
+				},
+				{
+					"name": "create a pack",
+					"protocolProfileBehavior": {
+						"disableCookies": true
+					},
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "OCS-APIRequest",
+								"value": "true"
+							},
+							{
+								"key": "Accept",
+								"value": "application/json"
+							},
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"url": "{{base_url}}/index.php/apps/openregister/api/migration-packs",
+						"body": {
+							"mode": "raw",
+							"raw": "{\"id\": \"depth-pack\", \"name\": \"Depth pack\", \"sourceFormat\": \"json\", \"version\": \"1.0.0\", \"idStrategy\": {\"type\": \"generate\"}, \"fieldMappings\": [{\"source\": \"/a\", \"target\": \"alpha\", \"required\": true, \"transform\": {\"type\": \"trim\"}}]}"
+						},
+						"auth": {
+							"type": "basic",
+							"basic": [
+								{
+									"key": "username",
+									"value": "{{admin_user}}"
+								},
+								{
+									"key": "password",
+									"value": "{{admin_pass}}"
+								}
+							]
+						}
+					},
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test(\"status 201\", function(){ pm.response.to.have.status(201); });",
+									"var j = pm.response.json();",
+									"pm.collectionVariables.set(\"pack_id\", String(j.id));",
+									"pm.test(\"body shape\", function(){ pm.expect(j.packSlug).to.eql(\"depth-pack\"); pm.expect(j.name).to.eql(\"Depth pack\"); pm.expect(j.builtin).to.eql(false); pm.expect(j.owner).to.eql(\"admin\"); pm.expect(j.definition.fieldMappings).to.have.lengthOf(1); });"
+								]
+							}
+						}
+					]
+				},
+				{
+					"name": "create a second pack with the same id is refused",
+					"protocolProfileBehavior": {
+						"disableCookies": true
+					},
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "OCS-APIRequest",
+								"value": "true"
+							},
+							{
+								"key": "Accept",
+								"value": "application/json"
+							},
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"url": "{{base_url}}/index.php/apps/openregister/api/migration-packs",
+						"body": {
+							"mode": "raw",
+							"raw": "{\"id\": \"depth-pack\", \"name\": \"Depth pack\", \"sourceFormat\": \"json\", \"version\": \"1.0.0\", \"idStrategy\": {\"type\": \"generate\"}, \"fieldMappings\": [{\"source\": \"/a\", \"target\": \"alpha\", \"required\": true, \"transform\": {\"type\": \"trim\"}}]}"
+						},
+						"auth": {
+							"type": "basic",
+							"basic": [
+								{
+									"key": "username",
+									"value": "{{admin_user}}"
+								},
+								{
+									"key": "password",
+									"value": "{{admin_pass}}"
+								}
+							]
+						}
+					},
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test(\"status 422\", function(){ pm.response.to.have.status(422); });",
+									"var j = pm.response.json();",
+									"pm.test(\"error code pack-slug-exists\", function(){ pm.expect(j.error).to.eql(\"pack-slug-exists\"); pm.expect(j.status).to.eql(422); pm.expect(j.message).to.be.a(\"string\").and.not.empty; });"
+								]
+							}
+						}
+					]
+				}
+			]
+		},
+		{
+			"name": "03 show",
+			"item": [
+				{
+					"name": "show returns the stored pack",
+					"protocolProfileBehavior": {
+						"disableCookies": true
+					},
+					"request": {
+						"method": "GET",
+						"header": [
+							{
+								"key": "OCS-APIRequest",
+								"value": "true"
+							},
+							{
+								"key": "Accept",
+								"value": "application/json"
+							}
+						],
+						"url": "{{base_url}}/index.php/apps/openregister/api/migration-packs/{{pack_id}}",
+						"auth": {
+							"type": "basic",
+							"basic": [
+								{
+									"key": "username",
+									"value": "{{admin_user}}"
+								},
+								{
+									"key": "password",
+									"value": "{{admin_pass}}"
+								}
+							]
+						}
+					},
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test(\"status 200\", function(){ pm.response.to.have.status(200); });",
+									"pm.test(\"same pack\", function(){ var j = pm.response.json(); pm.expect(String(j.id)).to.eql(pm.collectionVariables.get(\"pack_id\")); pm.expect(j.definition.id).to.eql(\"depth-pack\"); pm.expect(j.version).to.eql(\"1.0.0\"); });"
+								]
+							}
+						}
+					]
+				},
+				{
+					"name": "show as non-admin is allowed",
+					"protocolProfileBehavior": {
+						"disableCookies": true
+					},
+					"request": {
+						"method": "GET",
+						"header": [
+							{
+								"key": "OCS-APIRequest",
+								"value": "true"
+							},
+							{
+								"key": "Accept",
+								"value": "application/json"
+							}
+						],
+						"url": "{{base_url}}/index.php/apps/openregister/api/migration-packs/{{pack_id}}",
+						"auth": {
+							"type": "basic",
+							"basic": [
+								{
+									"key": "username",
+									"value": "{{mp_user}}"
+								},
+								{
+									"key": "password",
+									"value": "{{mp_pass}}"
+								}
+							]
+						}
+					},
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test(\"status 200\", function(){ pm.response.to.have.status(200); });",
+									"pm.test(\"slug\", function(){ pm.expect(pm.response.json().packSlug).to.eql(\"depth-pack\"); });"
+								]
+							}
+						}
+					]
+				},
+				{
+					"name": "show an unknown id is a 404",
+					"protocolProfileBehavior": {
+						"disableCookies": true
+					},
+					"request": {
+						"method": "GET",
+						"header": [
+							{
+								"key": "OCS-APIRequest",
+								"value": "true"
+							},
+							{
+								"key": "Accept",
+								"value": "application/json"
+							}
+						],
+						"url": "{{base_url}}/index.php/apps/openregister/api/migration-packs/999999999",
+						"auth": {
+							"type": "basic",
+							"basic": [
+								{
+									"key": "username",
+									"value": "{{admin_user}}"
+								},
+								{
+									"key": "password",
+									"value": "{{admin_pass}}"
+								}
+							]
+						}
+					},
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test(\"status 404\", function(){ pm.response.to.have.status(404); });",
+									"var j = pm.response.json();",
+									"pm.test(\"error code pack-not-found\", function(){ pm.expect(j.error).to.eql(\"pack-not-found\"); pm.expect(j.status).to.eql(404); pm.expect(j.message).to.be.a(\"string\").and.not.empty; });"
+								]
+							}
+						}
+					]
+				},
+				{
+					"name": "show anonymous is refused",
+					"protocolProfileBehavior": {
+						"disableCookies": true
+					},
+					"request": {
+						"method": "GET",
+						"header": [
+							{
+								"key": "OCS-APIRequest",
+								"value": "true"
+							},
+							{
+								"key": "Accept",
+								"value": "application/json"
+							}
+						],
+						"url": "{{base_url}}/index.php/apps/openregister/api/migration-packs/{{pack_id}}",
+						"auth": {
+							"type": "noauth"
+						}
+					},
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test(\"status 401\", function(){ pm.response.to.have.status(401); });"
+								]
+							}
+						}
+					]
+				},
+				{
+					"name": "show with a non-numeric id does not route",
+					"protocolProfileBehavior": {
+						"disableCookies": true
+					},
+					"request": {
+						"method": "GET",
+						"header": [
+							{
+								"key": "OCS-APIRequest",
+								"value": "true"
+							},
+							{
+								"key": "Accept",
+								"value": "application/json"
+							}
+						],
+						"url": "{{base_url}}/index.php/apps/openregister/api/migration-packs/abc",
+						"auth": {
+							"type": "basic",
+							"basic": [
+								{
+									"key": "username",
+									"value": "{{admin_user}}"
+								},
+								{
+									"key": "password",
+									"value": "{{admin_pass}}"
+								}
+							]
+						}
+					},
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test(\"404 not routed\", function(){ pm.response.to.have.status(404); });"
+								]
+							}
+						}
+					]
+				}
+			]
+		},
+		{
+			"name": "04 update",
+			"item": [
+				{
+					"name": "update changes name and version",
+					"protocolProfileBehavior": {
+						"disableCookies": true
+					},
+					"request": {
+						"method": "PUT",
+						"header": [
+							{
+								"key": "OCS-APIRequest",
+								"value": "true"
+							},
+							{
+								"key": "Accept",
+								"value": "application/json"
+							},
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"url": "{{base_url}}/index.php/apps/openregister/api/migration-packs/{{pack_id}}",
+						"body": {
+							"mode": "raw",
+							"raw": "{\"id\": \"depth-pack\", \"name\": \"Depth pack 2\", \"sourceFormat\": \"json\", \"version\": \"1.0.1\", \"idStrategy\": {\"type\": \"generate\"}, \"fieldMappings\": [{\"source\": \"/a\", \"target\": \"alpha\", \"required\": true, \"transform\": {\"type\": \"trim\"}}]}"
+						},
+						"auth": {
+							"type": "basic",
+							"basic": [
+								{
+									"key": "username",
+									"value": "{{admin_user}}"
+								},
+								{
+									"key": "password",
+									"value": "{{admin_pass}}"
+								}
+							]
+						}
+					},
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test(\"status 200\", function(){ pm.response.to.have.status(200); });",
+									"var j = pm.response.json();",
+									"pm.collectionVariables.set(\"updated_at\", j.updatedAt);",
+									"pm.test(\"revised\", function(){ pm.expect(j.name).to.eql(\"Depth pack 2\"); pm.expect(j.version).to.eql(\"1.0.1\"); pm.expect(j.definition.name).to.eql(\"Depth pack 2\"); pm.expect(j.packSlug).to.eql(\"depth-pack\"); });"
+								]
+							}
+						}
+					]
+				},
+				{
+					"name": "update persists: show reads the new name",
+					"protocolProfileBehavior": {
+						"disableCookies": true
+					},
+					"request": {
+						"method": "GET",
+						"header": [
+							{
+								"key": "OCS-APIRequest",
+								"value": "true"
+							},
+							{
+								"key": "Accept",
+								"value": "application/json"
+							}
+						],
+						"url": "{{base_url}}/index.php/apps/openregister/api/migration-packs/{{pack_id}}",
+						"auth": {
+							"type": "basic",
+							"basic": [
+								{
+									"key": "username",
+									"value": "{{admin_user}}"
+								},
+								{
+									"key": "password",
+									"value": "{{admin_pass}}"
+								}
+							]
+						}
+					},
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test(\"status 200\", function(){ pm.response.to.have.status(200); });",
+									"pm.test(\"persisted\", function(){ pm.expect(pm.response.json().name).to.eql(\"Depth pack 2\"); });"
+								]
+							}
+						}
+					]
+				},
+				{
+					"name": "update an unknown id is a 404",
+					"protocolProfileBehavior": {
+						"disableCookies": true
+					},
+					"request": {
+						"method": "PUT",
+						"header": [
+							{
+								"key": "OCS-APIRequest",
+								"value": "true"
+							},
+							{
+								"key": "Accept",
+								"value": "application/json"
+							},
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"url": "{{base_url}}/index.php/apps/openregister/api/migration-packs/999999999",
+						"body": {
+							"mode": "raw",
+							"raw": "{\"id\": \"depth-pack\", \"name\": \"Depth pack\", \"sourceFormat\": \"json\", \"version\": \"1.0.0\", \"idStrategy\": {\"type\": \"generate\"}, \"fieldMappings\": [{\"source\": \"/a\", \"target\": \"alpha\", \"required\": true, \"transform\": {\"type\": \"trim\"}}]}"
+						},
+						"auth": {
+							"type": "basic",
+							"basic": [
+								{
+									"key": "username",
+									"value": "{{admin_user}}"
+								},
+								{
+									"key": "password",
+									"value": "{{admin_pass}}"
+								}
+							]
+						}
+					},
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test(\"status 404\", function(){ pm.response.to.have.status(404); });",
+									"var j = pm.response.json();",
+									"pm.test(\"error code pack-not-found\", function(){ pm.expect(j.error).to.eql(\"pack-not-found\"); pm.expect(j.status).to.eql(404); pm.expect(j.message).to.be.a(\"string\").and.not.empty; });"
+								]
+							}
+						}
+					]
+				},
+				{
+					"name": "update with an invalid definition is refused",
+					"protocolProfileBehavior": {
+						"disableCookies": true
+					},
+					"request": {
+						"method": "PUT",
+						"header": [
+							{
+								"key": "OCS-APIRequest",
+								"value": "true"
+							},
+							{
+								"key": "Accept",
+								"value": "application/json"
+							},
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"url": "{{base_url}}/index.php/apps/openregister/api/migration-packs/{{pack_id}}",
+						"body": {
+							"mode": "raw",
+							"raw": "{\"id\": \"depth-pack\"}"
+						},
+						"auth": {
+							"type": "basic",
+							"basic": [
+								{
+									"key": "username",
+									"value": "{{admin_user}}"
+								},
+								{
+									"key": "password",
+									"value": "{{admin_pass}}"
+								}
+							]
+						}
+					},
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test(\"status 422\", function(){ pm.response.to.have.status(422); });",
+									"var j = pm.response.json();",
+									"pm.test(\"error code invalid-pack\", function(){ pm.expect(j.error).to.eql(\"invalid-pack\"); pm.expect(j.status).to.eql(422); pm.expect(j.message).to.be.a(\"string\").and.not.empty; });"
+								]
+							}
+						}
+					]
+				},
+				{
+					"name": "update with a new id renames the slug of a user pack",
+					"protocolProfileBehavior": {
+						"disableCookies": true
+					},
+					"request": {
+						"method": "PUT",
+						"header": [
+							{
+								"key": "OCS-APIRequest",
+								"value": "true"
+							},
+							{
+								"key": "Accept",
+								"value": "application/json"
+							},
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"url": "{{base_url}}/index.php/apps/openregister/api/migration-packs/{{pack_id}}",
+						"body": {
+							"mode": "raw",
+							"raw": "{\"id\": \"renamed-pack\", \"name\": \"Depth pack 2\", \"sourceFormat\": \"json\", \"version\": \"1.0.1\", \"idStrategy\": {\"type\": \"generate\"}, \"fieldMappings\": [{\"source\": \"/a\", \"target\": \"alpha\", \"required\": true, \"transform\": {\"type\": \"trim\"}}]}"
+						},
+						"auth": {
+							"type": "basic",
+							"basic": [
+								{
+									"key": "username",
+									"value": "{{admin_user}}"
+								},
+								{
+									"key": "password",
+									"value": "{{admin_pass}}"
+								}
+							]
+						}
+					},
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test(\"status 200\", function(){ pm.response.to.have.status(200); });",
+									"pm.test(\"slug follows the definition id\", function(){ var j = pm.response.json(); pm.expect(j.packSlug).to.eql(\"renamed-pack\"); pm.expect(j.definition.id).to.eql(\"renamed-pack\"); });"
+								]
+							}
+						}
+					]
+				},
+				{
+					"name": "update renames it back",
+					"protocolProfileBehavior": {
+						"disableCookies": true
+					},
+					"request": {
+						"method": "PUT",
+						"header": [
+							{
+								"key": "OCS-APIRequest",
+								"value": "true"
+							},
+							{
+								"key": "Accept",
+								"value": "application/json"
+							},
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"url": "{{base_url}}/index.php/apps/openregister/api/migration-packs/{{pack_id}}",
+						"body": {
+							"mode": "raw",
+							"raw": "{\"id\": \"depth-pack\", \"name\": \"Depth pack 2\", \"sourceFormat\": \"json\", \"version\": \"1.0.1\", \"idStrategy\": {\"type\": \"generate\"}, \"fieldMappings\": [{\"source\": \"/a\", \"target\": \"alpha\", \"required\": true, \"transform\": {\"type\": \"trim\"}}]}"
+						},
+						"auth": {
+							"type": "basic",
+							"basic": [
+								{
+									"key": "username",
+									"value": "{{admin_user}}"
+								},
+								{
+									"key": "password",
+									"value": "{{admin_pass}}"
+								}
+							]
+						}
+					},
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test(\"status 200\", function(){ pm.response.to.have.status(200); });",
+									"pm.test(\"slug restored\", function(){ pm.expect(pm.response.json().packSlug).to.eql(\"depth-pack\"); });"
+								]
+							}
+						}
+					]
+				},
+				{
+					"name": "update as non-admin is refused",
+					"protocolProfileBehavior": {
+						"disableCookies": true
+					},
+					"request": {
+						"method": "PUT",
+						"header": [
+							{
+								"key": "OCS-APIRequest",
+								"value": "true"
+							},
+							{
+								"key": "Accept",
+								"value": "application/json"
+							},
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"url": "{{base_url}}/index.php/apps/openregister/api/migration-packs/{{pack_id}}",
+						"body": {
+							"mode": "raw",
+							"raw": "{\"id\": \"depth-pack\", \"name\": \"Depth pack 2\", \"sourceFormat\": \"json\", \"version\": \"1.0.1\", \"idStrategy\": {\"type\": \"generate\"}, \"fieldMappings\": [{\"source\": \"/a\", \"target\": \"alpha\", \"required\": true, \"transform\": {\"type\": \"trim\"}}]}"
+						},
+						"auth": {
+							"type": "basic",
+							"basic": [
+								{
+									"key": "username",
+									"value": "{{mp_user}}"
+								},
+								{
+									"key": "password",
+									"value": "{{mp_pass}}"
+								}
+							]
+						}
+					},
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test(\"status 403\", function(){ pm.response.to.have.status(403); });",
+									"pm.test(\"admin refusal\", function(){ pm.expect(pm.response.json().message).to.eql(\"Logged in account must be an admin\"); });"
+								]
+							}
+						}
+					]
+				},
+				{
+					"name": "update anonymous is refused",
+					"protocolProfileBehavior": {
+						"disableCookies": true
+					},
+					"request": {
+						"method": "PUT",
+						"header": [
+							{
+								"key": "OCS-APIRequest",
+								"value": "true"
+							},
+							{
+								"key": "Accept",
+								"value": "application/json"
+							},
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"url": "{{base_url}}/index.php/apps/openregister/api/migration-packs/{{pack_id}}",
+						"body": {
+							"mode": "raw",
+							"raw": "{\"id\": \"depth-pack\", \"name\": \"Depth pack 2\", \"sourceFormat\": \"json\", \"version\": \"1.0.1\", \"idStrategy\": {\"type\": \"generate\"}, \"fieldMappings\": [{\"source\": \"/a\", \"target\": \"alpha\", \"required\": true, \"transform\": {\"type\": \"trim\"}}]}"
+						},
+						"auth": {
+							"type": "noauth"
+						}
+					},
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test(\"status 401\", function(){ pm.response.to.have.status(401); });"
+								]
+							}
+						}
+					]
+				},
+				{
+					"name": "update the id of a built-in pack is refused",
+					"protocolProfileBehavior": {
+						"disableCookies": true
+					},
+					"request": {
+						"method": "PUT",
+						"header": [
+							{
+								"key": "OCS-APIRequest",
+								"value": "true"
+							},
+							{
+								"key": "Accept",
+								"value": "application/json"
+							},
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"url": "{{base_url}}/index.php/apps/openregister/api/migration-packs/{{builtin_id}}",
+						"body": {
+							"mode": "raw",
+							"raw": "{\"id\": \"depth-pack\", \"name\": \"Depth pack\", \"sourceFormat\": \"json\", \"version\": \"1.0.0\", \"idStrategy\": {\"type\": \"generate\"}, \"fieldMappings\": [{\"source\": \"/a\", \"target\": \"alpha\", \"required\": true, \"transform\": {\"type\": \"trim\"}}]}"
+						},
+						"auth": {
+							"type": "basic",
+							"basic": [
+								{
+									"key": "username",
+									"value": "{{admin_user}}"
+								},
+								{
+									"key": "password",
+									"value": "{{admin_pass}}"
+								}
+							]
+						}
+					},
+					"event": [
+						{
+							"listen": "prerequest",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"if (!pm.collectionVariables.get(\"builtin_id\")) { pm.collectionVariables.set(\"builtin_id\",\"999999999\"); }"
+								]
+							}
+						},
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test(\"status 422\", function(){ pm.response.to.have.status(422); });",
+									"var j = pm.response.json();",
+									"pm.test(\"error code builtin-slug-locked\", function(){ pm.expect(j.error).to.eql(\"builtin-slug-locked\"); pm.expect(j.status).to.eql(422); pm.expect(j.message).to.be.a(\"string\").and.not.empty; });"
+								]
+							}
+						}
+					]
+				}
+			]
+		},
+		{
+			"name": "05 export",
+			"item": [
+				{
+					"name": "export downloads the definition as a file",
+					"protocolProfileBehavior": {
+						"disableCookies": true
+					},
+					"request": {
+						"method": "GET",
+						"header": [
+							{
+								"key": "OCS-APIRequest",
+								"value": "true"
+							},
+							{
+								"key": "Accept",
+								"value": "application/json"
+							}
+						],
+						"url": "{{base_url}}/index.php/apps/openregister/api/migration-packs/{{pack_id}}/export",
+						"auth": {
+							"type": "basic",
+							"basic": [
+								{
+									"key": "username",
+									"value": "{{admin_user}}"
+								},
+								{
+									"key": "password",
+									"value": "{{admin_pass}}"
+								}
+							]
+						}
+					},
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test(\"status 200\", function(){ pm.response.to.have.status(200); });",
+									"pm.test(\"download headers\", function(){ pm.expect(pm.response.headers.get(\"Content-Disposition\")).to.include(\"depth-pack.json\"); pm.expect(pm.response.headers.get(\"Content-Type\")).to.include(\"application/json\"); });",
+									"pm.test(\"body is the definition\", function(){ var j = pm.response.json(); pm.expect(j.id).to.eql(\"depth-pack\"); pm.expect(j.version).to.eql(\"1.0.1\"); pm.expect(j.fieldMappings).to.be.an(\"array\"); pm.expect(j).to.not.have.property(\"builtin\"); });"
+								]
+							}
+						}
+					]
+				},
+				{
+					"name": "export as non-admin is allowed",
+					"protocolProfileBehavior": {
+						"disableCookies": true
+					},
+					"request": {
+						"method": "GET",
+						"header": [
+							{
+								"key": "OCS-APIRequest",
+								"value": "true"
+							},
+							{
+								"key": "Accept",
+								"value": "application/json"
+							}
+						],
+						"url": "{{base_url}}/index.php/apps/openregister/api/migration-packs/{{pack_id}}/export",
+						"auth": {
+							"type": "basic",
+							"basic": [
+								{
+									"key": "username",
+									"value": "{{mp_user}}"
+								},
+								{
+									"key": "password",
+									"value": "{{mp_pass}}"
+								}
+							]
+						}
+					},
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test(\"status 200\", function(){ pm.response.to.have.status(200); });"
+								]
+							}
+						}
+					]
+				},
+				{
+					"name": "export an unknown id is a 404",
+					"protocolProfileBehavior": {
+						"disableCookies": true
+					},
+					"request": {
+						"method": "GET",
+						"header": [
+							{
+								"key": "OCS-APIRequest",
+								"value": "true"
+							},
+							{
+								"key": "Accept",
+								"value": "application/json"
+							}
+						],
+						"url": "{{base_url}}/index.php/apps/openregister/api/migration-packs/999999999/export",
+						"auth": {
+							"type": "basic",
+							"basic": [
+								{
+									"key": "username",
+									"value": "{{admin_user}}"
+								},
+								{
+									"key": "password",
+									"value": "{{admin_pass}}"
+								}
+							]
+						}
+					},
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test(\"status 404\", function(){ pm.response.to.have.status(404); });",
+									"var j = pm.response.json();",
+									"pm.test(\"error code pack-not-found\", function(){ pm.expect(j.error).to.eql(\"pack-not-found\"); pm.expect(j.status).to.eql(404); pm.expect(j.message).to.be.a(\"string\").and.not.empty; });"
+								]
+							}
+						}
+					]
+				},
+				{
+					"name": "export anonymous is refused",
+					"protocolProfileBehavior": {
+						"disableCookies": true
+					},
+					"request": {
+						"method": "GET",
+						"header": [
+							{
+								"key": "OCS-APIRequest",
+								"value": "true"
+							},
+							{
+								"key": "Accept",
+								"value": "application/json"
+							}
+						],
+						"url": "{{base_url}}/index.php/apps/openregister/api/migration-packs/{{pack_id}}/export",
+						"auth": {
+							"type": "noauth"
+						}
+					},
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test(\"status 401\", function(){ pm.response.to.have.status(401); });"
+								]
+							}
+						}
+					]
+				}
+			]
+		},
+		{
+			"name": "06 preview",
+			"item": [
+				{
+					"name": "preview maps good rows and reports bad ones",
+					"protocolProfileBehavior": {
+						"disableCookies": true
+					},
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "OCS-APIRequest",
+								"value": "true"
+							},
+							{
+								"key": "Accept",
+								"value": "application/json"
+							},
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"url": "{{base_url}}/index.php/apps/openregister/api/migration-packs/preview",
+						"body": {
+							"mode": "raw",
+							"raw": "{\"definition\": {\"id\": \"depth-pack\", \"name\": \"Depth pack\", \"sourceFormat\": \"json\", \"version\": \"1.0.0\", \"idStrategy\": {\"type\": \"generate\"}, \"fieldMappings\": [{\"source\": \"/a\", \"target\": \"alpha\", \"required\": true, \"transform\": {\"type\": \"trim\"}}]}, \"rows\": [{\"a\": \" x \"}, {\"b\": 1}]}"
+						},
+						"auth": {
+							"type": "basic",
+							"basic": [
+								{
+									"key": "username",
+									"value": "{{admin_user}}"
+								},
+								{
+									"key": "password",
+									"value": "{{admin_pass}}"
+								}
+							]
+						}
+					},
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test(\"status 200\", function(){ pm.response.to.have.status(200); });",
+									"var j = pm.response.json();",
+									"pm.test(\"two rows\", function(){ pm.expect(j.rows).to.have.lengthOf(2); });",
+									"pm.test(\"row 1 mapped and trimmed\", function(){ pm.expect(j.rows[0].rowNumber).to.eql(1); pm.expect(j.rows[0].data.alpha).to.eql(\"x\"); pm.expect(j.rows[0].errors).to.eql([]); });",
+									"pm.test(\"row 2 reports the missing required source\", function(){ pm.expect(j.rows[1].rowNumber).to.eql(2); pm.expect(j.rows[1].errors[0].target).to.eql(\"alpha\"); pm.expect(j.rows[1].errors[0].message).to.include(\"missing or empty\"); });"
+								]
+							}
+						}
+					]
+				},
+				{
+					"name": "preview without a definition is a 400",
+					"protocolProfileBehavior": {
+						"disableCookies": true
+					},
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "OCS-APIRequest",
+								"value": "true"
+							},
+							{
+								"key": "Accept",
+								"value": "application/json"
+							},
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"url": "{{base_url}}/index.php/apps/openregister/api/migration-packs/preview",
+						"body": {
+							"mode": "raw",
+							"raw": "{}"
+						},
+						"auth": {
+							"type": "basic",
+							"basic": [
+								{
+									"key": "username",
+									"value": "{{admin_user}}"
+								},
+								{
+									"key": "password",
+									"value": "{{admin_pass}}"
+								}
+							]
+						}
+					},
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test(\"status 400\", function(){ pm.response.to.have.status(400); });",
+									"var j = pm.response.json();",
+									"pm.test(\"error code invalid-request\", function(){ pm.expect(j.error).to.eql(\"invalid-request\"); pm.expect(j.status).to.eql(400); pm.expect(j.message).to.be.a(\"string\").and.not.empty; });"
+								]
+							}
+						}
+					]
+				},
+				{
+					"name": "preview with an invalid definition is refused",
+					"protocolProfileBehavior": {
+						"disableCookies": true
+					},
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "OCS-APIRequest",
+								"value": "true"
+							},
+							{
+								"key": "Accept",
+								"value": "application/json"
+							},
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"url": "{{base_url}}/index.php/apps/openregister/api/migration-packs/preview",
+						"body": {
+							"mode": "raw",
+							"raw": "{\"definition\": {\"id\": \"x\"}, \"rows\": [{\"a\": 1}]}"
+						},
+						"auth": {
+							"type": "basic",
+							"basic": [
+								{
+									"key": "username",
+									"value": "{{admin_user}}"
+								},
+								{
+									"key": "password",
+									"value": "{{admin_pass}}"
+								}
+							]
+						}
+					},
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test(\"status 422\", function(){ pm.response.to.have.status(422); });",
+									"var j = pm.response.json();",
+									"pm.test(\"error code invalid-pack\", function(){ pm.expect(j.error).to.eql(\"invalid-pack\"); pm.expect(j.status).to.eql(422); pm.expect(j.message).to.be.a(\"string\").and.not.empty; });"
+								]
+							}
+						}
+					]
+				},
+				{
+					"name": "preview as non-admin is refused",
+					"protocolProfileBehavior": {
+						"disableCookies": true
+					},
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "OCS-APIRequest",
+								"value": "true"
+							},
+							{
+								"key": "Accept",
+								"value": "application/json"
+							},
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"url": "{{base_url}}/index.php/apps/openregister/api/migration-packs/preview",
+						"body": {
+							"mode": "raw",
+							"raw": "{}"
+						},
+						"auth": {
+							"type": "basic",
+							"basic": [
+								{
+									"key": "username",
+									"value": "{{mp_user}}"
+								},
+								{
+									"key": "password",
+									"value": "{{mp_pass}}"
+								}
+							]
+						}
+					},
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test(\"status 403\", function(){ pm.response.to.have.status(403); });",
+									"pm.test(\"admin refusal\", function(){ pm.expect(pm.response.json().message).to.eql(\"Logged in account must be an admin\"); });"
+								]
+							}
+						}
+					]
+				},
+				{
+					"name": "preview anonymous is refused",
+					"protocolProfileBehavior": {
+						"disableCookies": true
+					},
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "OCS-APIRequest",
+								"value": "true"
+							},
+							{
+								"key": "Accept",
+								"value": "application/json"
+							},
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"url": "{{base_url}}/index.php/apps/openregister/api/migration-packs/preview",
+						"body": {
+							"mode": "raw",
+							"raw": "{}"
+						},
+						"auth": {
+							"type": "noauth"
+						}
+					},
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test(\"status 401\", function(){ pm.response.to.have.status(401); });"
+								]
+							}
+						}
+					]
+				}
+			]
+		},
+		{
+			"name": "07 import",
+			"item": [
+				{
+					"name": "import without a file is a 400",
+					"protocolProfileBehavior": {
+						"disableCookies": true
+					},
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "OCS-APIRequest",
+								"value": "true"
+							},
+							{
+								"key": "Accept",
+								"value": "application/json"
+							}
+						],
+						"url": "{{base_url}}/index.php/apps/openregister/api/migration-packs/import",
+						"auth": {
+							"type": "basic",
+							"basic": [
+								{
+									"key": "username",
+									"value": "{{admin_user}}"
+								},
+								{
+									"key": "password",
+									"value": "{{admin_pass}}"
+								}
+							]
+						}
+					},
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test(\"status 400\", function(){ pm.response.to.have.status(400); });",
+									"var j = pm.response.json();",
+									"pm.test(\"error code invalid-request\", function(){ pm.expect(j.error).to.eql(\"invalid-request\"); pm.expect(j.status).to.eql(400); pm.expect(j.message).to.be.a(\"string\").and.not.empty; });",
+									"pm.test(\"says no file\", function(){ pm.expect(j.message).to.eql(\"No file uploaded\"); });"
+								]
+							}
+						}
+					]
+				},
+				{
+					"name": "import as non-admin is refused",
+					"protocolProfileBehavior": {
+						"disableCookies": true
+					},
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "OCS-APIRequest",
+								"value": "true"
+							},
+							{
+								"key": "Accept",
+								"value": "application/json"
+							}
+						],
+						"url": "{{base_url}}/index.php/apps/openregister/api/migration-packs/import",
+						"auth": {
+							"type": "basic",
+							"basic": [
+								{
+									"key": "username",
+									"value": "{{mp_user}}"
+								},
+								{
+									"key": "password",
+									"value": "{{mp_pass}}"
+								}
+							]
+						}
+					},
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test(\"status 403\", function(){ pm.response.to.have.status(403); });",
+									"pm.test(\"admin refusal\", function(){ pm.expect(pm.response.json().message).to.eql(\"Logged in account must be an admin\"); });"
+								]
+							}
+						}
+					]
+				},
+				{
+					"name": "import anonymous is refused",
+					"protocolProfileBehavior": {
+						"disableCookies": true
+					},
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "OCS-APIRequest",
+								"value": "true"
+							},
+							{
+								"key": "Accept",
+								"value": "application/json"
+							}
+						],
+						"url": "{{base_url}}/index.php/apps/openregister/api/migration-packs/import",
+						"auth": {
+							"type": "noauth"
+						}
+					},
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test(\"status 401\", function(){ pm.response.to.have.status(401); });"
+								]
+							}
+						}
+					]
+				}
+			]
+		},
+		{
+			"name": "08 delete",
+			"item": [
+				{
+					"name": "delete as non-admin is refused",
+					"protocolProfileBehavior": {
+						"disableCookies": true
+					},
+					"request": {
+						"method": "DELETE",
+						"header": [
+							{
+								"key": "OCS-APIRequest",
+								"value": "true"
+							},
+							{
+								"key": "Accept",
+								"value": "application/json"
+							}
+						],
+						"url": "{{base_url}}/index.php/apps/openregister/api/migration-packs/{{pack_id}}",
+						"auth": {
+							"type": "basic",
+							"basic": [
+								{
+									"key": "username",
+									"value": "{{mp_user}}"
+								},
+								{
+									"key": "password",
+									"value": "{{mp_pass}}"
+								}
+							]
+						}
+					},
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test(\"status 403\", function(){ pm.response.to.have.status(403); });",
+									"pm.test(\"admin refusal\", function(){ pm.expect(pm.response.json().message).to.eql(\"Logged in account must be an admin\"); });"
+								]
+							}
+						}
+					]
+				},
+				{
+					"name": "delete anonymous is refused",
+					"protocolProfileBehavior": {
+						"disableCookies": true
+					},
+					"request": {
+						"method": "DELETE",
+						"header": [
+							{
+								"key": "OCS-APIRequest",
+								"value": "true"
+							},
+							{
+								"key": "Accept",
+								"value": "application/json"
+							}
+						],
+						"url": "{{base_url}}/index.php/apps/openregister/api/migration-packs/{{pack_id}}",
+						"auth": {
+							"type": "noauth"
+						}
+					},
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test(\"status 401\", function(){ pm.response.to.have.status(401); });"
+								]
+							}
+						}
+					]
+				},
+				{
+					"name": "delete removes the pack",
+					"protocolProfileBehavior": {
+						"disableCookies": true
+					},
+					"request": {
+						"method": "DELETE",
+						"header": [
+							{
+								"key": "OCS-APIRequest",
+								"value": "true"
+							},
+							{
+								"key": "Accept",
+								"value": "application/json"
+							}
+						],
+						"url": "{{base_url}}/index.php/apps/openregister/api/migration-packs/{{pack_id}}",
+						"auth": {
+							"type": "basic",
+							"basic": [
+								{
+									"key": "username",
+									"value": "{{admin_user}}"
+								},
+								{
+									"key": "password",
+									"value": "{{admin_pass}}"
+								}
+							]
+						}
+					},
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test(\"status 204\", function(){ pm.response.to.have.status(204); });",
+									"pm.test(\"empty body\", function(){ pm.expect(pm.response.text()).to.eql(\"\"); });"
+								]
+							}
+						}
+					]
+				},
+				{
+					"name": "show after delete is a 404",
+					"protocolProfileBehavior": {
+						"disableCookies": true
+					},
+					"request": {
+						"method": "GET",
+						"header": [
+							{
+								"key": "OCS-APIRequest",
+								"value": "true"
+							},
+							{
+								"key": "Accept",
+								"value": "application/json"
+							}
+						],
+						"url": "{{base_url}}/index.php/apps/openregister/api/migration-packs/{{pack_id}}",
+						"auth": {
+							"type": "basic",
+							"basic": [
+								{
+									"key": "username",
+									"value": "{{admin_user}}"
+								},
+								{
+									"key": "password",
+									"value": "{{admin_pass}}"
+								}
+							]
+						}
+					},
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test(\"status 404\", function(){ pm.response.to.have.status(404); });",
+									"var j = pm.response.json();",
+									"pm.test(\"error code pack-not-found\", function(){ pm.expect(j.error).to.eql(\"pack-not-found\"); pm.expect(j.status).to.eql(404); pm.expect(j.message).to.be.a(\"string\").and.not.empty; });"
+								]
+							}
+						}
+					]
+				},
+				{
+					"name": "delete again is a 404",
+					"protocolProfileBehavior": {
+						"disableCookies": true
+					},
+					"request": {
+						"method": "DELETE",
+						"header": [
+							{
+								"key": "OCS-APIRequest",
+								"value": "true"
+							},
+							{
+								"key": "Accept",
+								"value": "application/json"
+							}
+						],
+						"url": "{{base_url}}/index.php/apps/openregister/api/migration-packs/{{pack_id}}",
+						"auth": {
+							"type": "basic",
+							"basic": [
+								{
+									"key": "username",
+									"value": "{{admin_user}}"
+								},
+								{
+									"key": "password",
+									"value": "{{admin_pass}}"
+								}
+							]
+						}
+					},
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test(\"status 404\", function(){ pm.response.to.have.status(404); });",
+									"var j = pm.response.json();",
+									"pm.test(\"error code pack-not-found\", function(){ pm.expect(j.error).to.eql(\"pack-not-found\"); pm.expect(j.status).to.eql(404); pm.expect(j.message).to.be.a(\"string\").and.not.empty; });"
+								]
+							}
+						}
+					]
+				},
+				{
+					"name": "export after delete is a 404",
+					"protocolProfileBehavior": {
+						"disableCookies": true
+					},
+					"request": {
+						"method": "GET",
+						"header": [
+							{
+								"key": "OCS-APIRequest",
+								"value": "true"
+							},
+							{
+								"key": "Accept",
+								"value": "application/json"
+							}
+						],
+						"url": "{{base_url}}/index.php/apps/openregister/api/migration-packs/{{pack_id}}/export",
+						"auth": {
+							"type": "basic",
+							"basic": [
+								{
+									"key": "username",
+									"value": "{{admin_user}}"
+								},
+								{
+									"key": "password",
+									"value": "{{admin_pass}}"
+								}
+							]
+						}
+					},
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test(\"status 404\", function(){ pm.response.to.have.status(404); });",
+									"var j = pm.response.json();",
+									"pm.test(\"error code pack-not-found\", function(){ pm.expect(j.error).to.eql(\"pack-not-found\"); pm.expect(j.status).to.eql(404); pm.expect(j.message).to.be.a(\"string\").and.not.empty; });"
+								]
+							}
+						}
+					]
+				},
+				{
+					"name": "delete an unknown id is a 404",
+					"protocolProfileBehavior": {
+						"disableCookies": true
+					},
+					"request": {
+						"method": "DELETE",
+						"header": [
+							{
+								"key": "OCS-APIRequest",
+								"value": "true"
+							},
+							{
+								"key": "Accept",
+								"value": "application/json"
+							}
+						],
+						"url": "{{base_url}}/index.php/apps/openregister/api/migration-packs/999999999",
+						"auth": {
+							"type": "basic",
+							"basic": [
+								{
+									"key": "username",
+									"value": "{{admin_user}}"
+								},
+								{
+									"key": "password",
+									"value": "{{admin_pass}}"
+								}
+							]
+						}
+					},
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test(\"status 404\", function(){ pm.response.to.have.status(404); });",
+									"var j = pm.response.json();",
+									"pm.test(\"error code pack-not-found\", function(){ pm.expect(j.error).to.eql(\"pack-not-found\"); pm.expect(j.status).to.eql(404); pm.expect(j.message).to.be.a(\"string\").and.not.empty; });"
+								]
+							}
+						}
+					]
+				}
+			]
+		}
+	],
+	"variable": [
+		{
+			"key": "base_url",
+			"value": "http://localhost:8080"
+		},
+		{
+			"key": "admin_user",
+			"value": "admin"
+		},
+		{
+			"key": "admin_pass",
+			"value": "admin"
+		},
+		{
+			"key": "mp_user",
+			"value": "mpdepth"
+		},
+		{
+			"key": "mp_pass",
+			"value": "Mpdepth-Pass-2026!x"
+		},
+		{
+			"key": "pack_id",
+			"value": ""
+		},
+		{
+			"key": "leftover_id",
+			"value": ""
+		},
+		{
+			"key": "builtin_id",
+			"value": ""
+		},
+		{
+			"key": "updated_at",
+			"value": ""
+		}
+	]
+}

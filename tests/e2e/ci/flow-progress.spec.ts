@@ -18,6 +18,8 @@
  * `php /path/to/occ`) or `NC_CONTAINER` (docker exec as www-data). Without
  * either it skips, and says so.
  *
+ * @e2e flow-progress-report::from-the-flow-to-the-overdue-tasks
+ *
  * HERMETIC BY CONSTRUCTION. The spec makes its own flow and deletes it,
  * which removes its runs; the tasks the runs made are closed by that delete.
  */
@@ -27,6 +29,7 @@ import { expect, request as pwRequest, test } from '@playwright/test'
 import { execSync } from 'child_process'
 import path from 'path'
 import { resolveBaseUrl } from '../base-url.ts'
+import { occPrefix } from '../occ-prefix.ts'
 
 const BASE = resolveBaseUrl()
 const ADMIN = process.env.ADMIN_USER || process.env.OR_USER || 'admin'
@@ -47,8 +50,7 @@ let flowId = ''
  * @return The output, or null
  */
 function occ(args: string): string | null {
-	const prefix = process.env.OR_OCC
-		?? (process.env.NC_CONTAINER ? `docker exec -u www-data ${process.env.NC_CONTAINER} php occ` : null)
+	const prefix = occPrefix()
 	if (prefix === null) {
 		return null
 	}
@@ -137,7 +139,8 @@ test.describe.serial('the progress of a workflow (tasks-progress-report 4.2)', (
 				description: 'Created by the flow-progress e2e spec.',
 				trigger: 'manual',
 				enabled: true,
-				nodes: [ask('check', '2026-01-01'), ask('decide', '+30 days')],
+				// The last step ends the flow on purpose: a dead end without `exit` is refused as not runnable.
+				nodes: [ask('check', '2026-01-01'), { ...ask('decide', '+30 days'), exit: true }],
 				edges: [{ id: 'e1', from: 'check', to: 'decide' }],
 			},
 		})
@@ -180,6 +183,7 @@ test.describe.serial('the progress of a workflow (tasks-progress-report 4.2)', (
 	test.describe('the page', () => {
 		test.use({ storageState: STORAGE_STATE, viewport: { width: 1440, height: 900 } })
 
+		// @e2e flow-progress-report::from-the-flow-to-the-overdue-tasks
 		test('shows the counts and links the overdue work to the inbox', async ({ page }) => {
 			await page.goto(`/index.php/apps/openregister/flows/${flowId}/progress`, { waitUntil: 'domcontentloaded' })
 			await expect(page.getByTestId('flow-progress-title')).toBeVisible({ timeout: 30_000 })

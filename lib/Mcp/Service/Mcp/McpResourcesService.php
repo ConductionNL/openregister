@@ -29,8 +29,8 @@ use Generator;
 use OCA\OpenRegister\Db\Register;
 use OCA\OpenRegister\Db\Schema;
 use OCA\OpenRegister\Db\SchemaCatalogInterface;
+use OCA\OpenRegister\Kernel\Contracts\Core\RevealInterface;
 use OCA\OpenRegister\Kernel\Contracts\RegisterSchemaRef;
-use OCA\OpenRegister\Service\Rbac\ExplicitRevealMasks;
 use InvalidArgumentException;
 use OCA\OpenRegister\Kernel\Contracts\ObjectOperationsInterface;
 use OCA\OpenRegister\Service\WriteCause;
@@ -98,14 +98,16 @@ class McpResourcesService {
 	/**
 	 * McpResourcesService constructor
 	 *
-	 * @param SchemaCatalogInterface $catalog The register and schema mappers
+	 * @param SchemaCatalogInterface    $catalog       The register and schema mappers
 	 * @param ObjectOperationsInterface $objectService Object service facade
-	 * @param LoggerInterface $logger Logger
+	 * @param LoggerInterface           $logger        Logger
+	 * @param RevealInterface           $reveal        Masks explicit-reveal values on a read
 	 */
 	public function __construct(
 		private readonly SchemaCatalogInterface $catalog,
 		private readonly ObjectOperationsInterface $objectService,
 		private readonly LoggerInterface $logger,
+		private readonly RevealInterface $reveal,
 	) {
 	}//end __construct()
 
@@ -414,7 +416,7 @@ class McpResourcesService {
 	 * @spec openspec/specs/object-interactions/spec.md#requirement-only-a-person-opening-an-object-counts-as-recently-opened
 	 *
 	 * @SuppressWarnings(PHPMD.StaticAccess) WriteCause::asLookup() is the ambient audit-cause frame; there is no instance to inject;
-	 * ExplicitRevealMasks::maskAll() is a pure function.
+	 * RevealInterface::maskAll() is a pure function, called on the injected port.
 	 */
 	private function readObjects(RegisterSchemaRef $table, ?string $objectId = null): array {
 		$this->objectService->setRegister($table->register);
@@ -425,12 +427,13 @@ class McpResourcesService {
 
 		if ($objectId !== null) {
 			$object = WriteCause::asLookup(fn () => $this->objectService->find($objectId));
-			return ExplicitRevealMasks::maskAll(schema: $schema, object: $object->jsonSerialize());
+			return $this->reveal::maskAll(schema: $schema, object: $object->jsonSerialize());
 		}
 
 		$result = $this->objectService->findAll();
+		$reveal = $this->reveal;
 		return array_map(
-			callback: static fn ($obj) => ExplicitRevealMasks::maskAll(schema: $schema, object: $obj->jsonSerialize()),
+			callback: static fn ($obj) => $reveal::maskAll(schema: $schema, object: $obj->jsonSerialize()),
 			array: $result
 		);
 	}//end readObjects()

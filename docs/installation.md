@@ -90,6 +90,8 @@ For custom installations or when the App Store is unavailable.
 
 For development, testing, or evaluation purposes.
 
+> **Demos and local development only.** The Docker Compose stacks, the container image `ghcr.io/conductionnl/openregister` and the Helm chart in `charts/openregister` are not a production install. Production installs use the official Nextcloud images or the hosting party's Nextcloud chart, with OpenRegister installed from the Nextcloud App Store as an app.
+
 #### Quick Start
 
 ```bash
@@ -449,11 +451,11 @@ sudo lsof -i :8080
 
 After installation:
 
-1. **Read the User Guide**: [User Documentation](./user-guide/getting-started.md)
-2. **Explore Features**: [Feature Documentation](./features/)
-3. **Set Up Access Control**: [Access Control Guide](./features/access-control.md)
-4. **Configure Multi-Tenancy**: [Multi-Tenancy Guide](./features/multi-tenancy.md)
-5. **API Documentation**: [API Reference](./api/)
+1. **Read the User Guide**: [User Documentation](./tutorials/user/01-first-launch.md)
+2. **Explore Features**: [Feature Documentation](./Features/index.md)
+3. **Set Up Access Control**: [Access Control Guide](./Features/access-control.md)
+4. **Configure Multi-Tenancy**: [Multi-Tenancy Guide](./Features/multi-tenancy.md)
+5. **API Documentation**: [API Reference](pathname:///api)
 
 ## Upgrading
 
@@ -474,6 +476,21 @@ Updates are automatic via the Nextcloud update mechanism:
 1. Navigate to **Settings** → **Apps**
 2. Look for OpenRegister updates
 3. Click **"Update"**
+
+The Update button and `occ app:update openregister` put the new files in place
+and run the update inside the PHP process that still runs the previous release.
+Where that release registered other services than the new one needs, the update
+stops before it migrates anything, with the message *"OpenRegister … cannot
+finish its update in this process … Run `occ upgrade` to finish the update"*
+(#11363). The app is then marked as needing an upgrade. Finish it from the
+command line:
+
+```bash
+php occ upgrade
+```
+
+`occ upgrade` runs the same update in a fresh process. Updating through
+VersionIQ 1.6.7 or newer does that by itself.
 
 ### From GitHub Release
 
@@ -604,6 +621,16 @@ Add to `config/config.php`:
   'port' => 6379,
 ],
 ```
+
+`memcache.local` is not optional for API traffic. Nextcloud caches the matched route table in the
+local memory cache only; without one, every request rebuilds OpenRegister's full route table
+(several hundred routes, each also answered under its versioned path) before the controller runs,
+which makes every API call noticeably slower. The official Nextcloud Docker image configures APCu
+already. When you serve Nextcloud from the PHP CLI (`php -S`, as some development and test stacks
+do), also start PHP with `-d apc.enable_cli=1`, or APCu stays off in that process.
+
+Run Nextcloud on PHP 8.4 where you can: from 8.4 Nextcloud's container builds the services a request
+injects lazily, so an API call no longer constructs OpenRegister's whole service graph up front.
 
 ## Support and Resources
 

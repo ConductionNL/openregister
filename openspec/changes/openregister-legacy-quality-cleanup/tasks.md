@@ -93,6 +93,40 @@ Work the categories in roughly volume-descending order so the baseline shrinks v
       MiddlewareWiring::register (length: registerRequestGuards, registerErrorMappers, registerApiSurface; the registerMiddleware calls
       diffed line for line, same order). Every finding in cache/or-complexity-outside-baseline-2026-12-06.txt is now gone; a fresh
       complexity scan of lib is the next step for 3.2.
+      Slice 10 (or-r1, 11 Dec): `composer phpmd` aborted at lib/Controller/Support/ because pdepend cannot parse the DNF
+      property type on ChatStreamTurn::$conversation, so nothing after it in lib/ was scanned. The property is ?Entity, the DNF
+      type stays in its docblock. MissingImport out of SchemaDerivedToolProvider, CredentialBrokerService, FlowStepCondition;
+      ElseExpression out of FlowWebhookController::seenDelivery (rememberedRunId) and WebhookMapper::updateStatistics.
+      Per file against main: FlowWebhookController 4 -> 3, ChatStreamTurn 4 (parse error) -> 0, WebhookMapper 1 -> 0,
+      SchemaDerivedToolProvider 5 -> 2, CredentialBrokerService 2 -> 0, FlowStepCondition 1 -> 0. Left: class-level coupling and
+      size findings. A whole-tree run takes more than 15 minutes in the cloud sandbox; measure per directory.
+      Slice 11 (or-r1, 11 Dec): scanned lib/Service/Flow, lib/Db, lib/Mcp, lib/Controller, lib/BackgroundJob, lib/Listener
+      against the baseline. OrganisationController::applyNestedQuotaUpdates CC 14 / NPath 336 (applyNestedQuotaSchema extracted)
+      and AuditTrailMapper::tombstoneWhere CountInLoopExpression (windowFull) are gone. Left outside the baseline there:
+      MagicBulkHandler::prepareObjectsForDynamicTable length 102 (fixed in slice 12: withRelations), FlowWebhookController constructor 10 parameters,
+      MagicObjectDeletionInterface::deleteAllIn boolean flag (interface signature), and class-level StaticAccess/coupling/size.
+      Slice 13 (or-r1, 11 Dec): lib/Service subdirectories scanned against the baseline (method-level findings only).
+      ObjectSearchResultFormatter::localised CC 12 / NPath 256 gone (decodedLanguageMap, fromLanguageMap). Left there:
+      AnonymiqRegionDetector::detect CC 12, ImageRedactionService::runDetector CC 11, PdfImageBurner::raster CC 11 and
+      ascii85 CC 11 / NPath 304 (fixed in slice 14: delimiters stripped in two expressions, output identical on 12 edge cases), and BooleanArgumentFlag on AuthorizationColumn, ObjectGrants::claim, createObjectFilesZip, createZip.
+      Slice 15 (or-r1, 11 Dec): the three method-level CyclomaticComplexity findings left in lib/Service/File are gone.
+      AnonymiqRegionDetector::detect CC 12 (detectorOf, regionsOf, aboutOf; refusals and their order unchanged),
+      ImageRedactionService::runDetector CC 11 (detectableImages, answerRegions), PdfImageBurner::raster CC 11 (no new
+      method, the class sits at TooManyMethods 25: the JPEG branches are one match, class complexity 97 -> 93). Per file
+      against main: AnonymiqRegionDetector 1 -> 0, ImageRedactionService 3 -> 2, PdfImageBurner 3 -> 2 (left: class-level
+      coupling/complexity and StaticAccess). 161 unit tests of the three classes green, phpcs and phpstan clean.
+      Slice 16 (or-r1, 11 Dec): ExcessiveParameterList on FlowWebhookController's constructor (10) is gone: the distributed
+      cache and the durable store a delivery id is remembered in travel as one FlowWebhookDeliveryStores (9 parameters;
+      component row beside FlowWebhookCallReaders). ErrorControlOperator on RegisteredRelease::record is gone (is_readable
+      before the read). AuthorizationColumn's isSqlite flag carries a reasoned suppression (value object, as FlowSelection).
+      Left on purpose: BooleanArgumentFlag on ObjectGrants::claim and the createObjectFilesZip/createZip contracts (interface
+      signatures in the modularity area).
+      Slice 17 (or-r1, 11 Dec): CyclomaticComplexity on ImportService::bundleSchemaSlugs (10) is gone: the schema entries
+      and the objects' `@self.schema` are read by schemaEntrySlugs/objectSchemaSlugs, one filter keeps the non-empty strings.
+      Same slugs in the same order on every shape tried; a numeric slug ('10') now comes back as the string the docblock
+      promises instead of the int an array key made of it (ImportServiceBundleSchemaSlugsTest). Per file against main 1 -> 0.
+      With slices 15-17 and #14817 the method-level findings outside the baseline in lib are gone except the Kernel/Contracts
+      ones (AuditEntry ctor, BooleanArgumentFlag on contracts), which sit in the modularity area. The rest is class-level.
       Slices 1-3 (or-x8 run 13, 6 Dec; #13116 #13123 #13126): TooManyFields. IdentifierSchemeRun, SyncRecord, FederatedShare,
       SchemaRun and Source carry a reasoned entity suppression (one property per column, as CaseItem), three baseline entries
       dropped; BulkSaveRun 16 -> 14 fields (BulkSaveTimings); SchemaMapper 16 -> 14 (SchemaRequestMemo). Left outside the
@@ -406,6 +440,24 @@ Work the categories in roughly volume-descending order so the baseline shrinks v
       AppWebhookEvents, AppDeclaredVerbs, ExampleSetBackgroundRun, ScriptManifestLoader, NotifyPushListener, WritePhaseProbe),
       named constructors that do I/O (VirtualRegisterSeed::findOrCreate, TaskSubjectLocationBackfill::load,
       EvaluationCorpus::fromDirectory), and third-party static APIs (Symfony Uuid, Opis, GraphQL, LLPhant, Sabre, Guzzle).
+      Then (or-builder-1, 8 Dec run 2; StaticAccess scan over lib on main e31c8a0a reports 87) 87 -> 82: five pure statics of
+      services with collaborators move to listed stateless classes, the old static delegating so every caller and test keeps
+      working: SchemaChangeNote::of (SchemaChangeNoticeService::note), ReferenceRegister::of (ReferenceFilterParser::registerOf),
+      WebhookAuthentication::of (TriggerWebhookNode::authenticationOf), AnonymisedCopyName (OriginalCustodyService's copy-name
+      trio) and PreferenceKey::matches (PersonalStateReader::isPreferenceKey); the old constants alias the new ones. Each new
+      class has a direct test that also pins the old entry point. Left as above, plus Entity::fromRow on QualityAuditFailure,
+      View and Watcher (Nextcloud's own named constructor) and FlowExpression (registers its operators once, static state).
+      Then (or-builder-1, 8 Dec run 2, full phpmd over lib on main b06b493b: 673 findings) the regressions merged
+      since: LongVariable 2 -> 0 (Schema's private configBeforeCheck / authUnchecked), MissingImport 1 -> 0 (RegisterMapper
+      imports RuntimeException), ElseExpression 1 -> 0 (SchemaMapper::findMultiple guards each preload), StaticAccess 83 -> 82
+      (DeletionMoment::of split out of DeletedFilter::deletedAt for the trash statistics walk, the old static delegating;
+      DeletionMomentTest pins both). Left in the small categories: BooleanArgumentFlag 6 (createZip/createObjectFilesZip
+      $publishedOnly and findAcrossAllSources $includeDeleted are interface signatures that fleet apps call),
+      CredentialSharesToGrantsCommand::execute and AnnotationNotifier::resolveOwnedLink complexity, TooManyFields 3.
+      Then (or-builder-1, 8 Dec run 2) those two: CyclomaticComplexity 2 -> 0 and NPathComplexity 1 -> 0.
+      CredentialSharesToGrantsCommand::execute hands its closing line to summaryLine() (10/256 -> 8/64);
+      AnnotationNotifier::resolveOwnedLink reads an empty link as `(string)$owned === ''` and an absolute one with one
+      `^https?://` match (11 -> 9; class complexity 61 -> 59); AnnotationNotifierLinkTest gains the absolute-link case.
 - [ ] 3.3 After each category: confirm violation count drops. No `phpmd.baseline.xml` exists — violations are live. Once count reaches 0: fix the `|| echo 'PHPMD not installed, skipping...'` fallback in `composer.json` phpmd script so failures actually fail CI. **Gated on 3.2 reaching zero.** Removing the `|| echo` fallback today would flip CI red on the 52 outstanding violations (per task 3.1 baseline). Tracked alongside 3.2.
       Open (or-02, 5 Dec): a multi-PR burn-down over the whole codebase, longer than one lane run; left for the debt lanes.
 

@@ -24,6 +24,7 @@ declare(strict_types=1);
 namespace OCA\OpenRegister\Tests\Unit\Service\ExampleSet;
 
 use OCA\OpenRegister\Db\AuditTrail\ActionLookupOptions;
+use OCA\OpenRegister\Kernel\Contracts\Notifications\ObjectFollowsInterface;
 use OCA\OpenRegister\Kernel\Contracts\DefaultOrganisationInterface;
 use OCA\OpenRegister\Search\Db\ViewMapperInterface;
 use OCA\OpenRegister\Service\File\FileUpload;
@@ -32,6 +33,7 @@ use DateTimeImmutable;
 use DateTimeZone;
 use OCA\OpenRegister\Db\Organisation;
 use OCA\OpenRegister\Db\OrganisationMapper;
+use OCA\OpenRegister\Kernel\Contracts\OrganisationObjectCountInterface;
 use OCA\OpenRegister\Db\OrganisationMapperInterface;
 use OCA\OpenRegister\Service\ExampleSet\ExampleSetAppConfig;
 use OCA\OpenRegister\Service\ExampleSet\ExampleSetCatalogue;
@@ -129,8 +131,6 @@ use OCP\Comments\IComment;
 use OCP\Comments\ICommentsManager;
 use OCP\Comments\NotFoundException as CommentNotFoundException;
 use OCA\OpenRegister\Notifications\Db\Watcher;
-use OCA\OpenRegister\Notifications\Db\WatcherMapper;
-use OCA\OpenRegister\Notifications\Db\WatcherMapperInterface;
 use OCA\OpenRegister\Service\ExampleSet\ExampleSetEngineKinds;
 use OCA\OpenRegister\Search\Db\View;
 use OCA\OpenRegister\Search\Db\ViewMapper;
@@ -230,6 +230,9 @@ abstract class ExampleSetTestCase extends TestCase {
 	 * @var bool
 	 */
 	protected bool $organisationDeleteFails = false;
+
+	/** @var array<string, int> Live objects outside any example set, by the uuid of the organisation they belong to. */
+	protected array $organisationObjects = [];
 
 	/** @var array<string, array<string, array{name: string, shared: bool, content: string}>> Files by object id, then file id. */
 	protected array $files = [];
@@ -371,30 +374,54 @@ abstract class ExampleSetTestCase extends TestCase {
 		$changes         = new ExampleSetChanges(store: $this->store, values: new ExampleSetValues());
 		$container       = $this->createMock(ContainerInterface::class);
 		$container->method('get')->willReturnCallback(fn (string $id): object => match ($id) {
-			FileService::class        => $this->fileService(),
+			\OCA\OpenRegister\Service\ObjectFilesInterface::class => $this->fileService(),
+			\OCA\OpenRegister\Kernel\Contracts\Core\StoredFileReaderInterface::class => $this->fileService(),
+			\OCA\OpenRegister\Kernel\Contracts\Core\StoredFileWriterInterface::class => $this->fileService(),
+			\OCA\OpenRegister\Kernel\Contracts\Core\FileAccountInterface::class => $this->fileService(),
 			OrganisationMapperInterface::class => $this->organisationMapper(),
+			OrganisationObjectCountInterface::class => $this->organisationObjectCounter(),
 			TaskServiceInterface::class        => $this->taskService(),
 			TaskMapper::class         => $this->taskMapper(),
 			\OCA\OpenRegister\Kernel\Contracts\TaskCalendarCopyRemoverInterface::class => $this->taskProjector(),
 			ViewService::class        => $this->viewService(),
 			ViewMapperInterface::class         => $this->viewMapper(),
-			WatcherMapperInterface::class      => $this->watcherMapper(),
+			\OCA\OpenRegister\Kernel\Contracts\Search\ViewSeedInterface::class => new \OCA\OpenRegister\Search\Service\ViewSeeding(service: $this->viewService(), mapper: $this->viewMapper()),
+			ObjectFollowsInterface::class      => $this->objectFollows(),
 			PartyRoleService::class   => $this->partyRoles(),
 			PartyService::class       => $this->partyService(),
+			\OCA\OpenRegister\Kernel\Contracts\Processes\TrustedObjectReadInterface::class => $this->partyService(),
 			ObjectOperationsInterface::class => $this->objectLayer(),
 			ContactLinkMapperInterface::class => $this->contactLinks(),
 			ICommentsManager::class   => $this->commentsManager(),
 			ObjectReadStateMapperInterface::class => $this->readStateMapper(),
+			\OCA\OpenRegister\Kernel\Contracts\Core\ObjectReaderInterface::class => $this->readStateReader(),
 			FlowMapper::class         => $this->flowMapper(),
 			FlowVersionService::class => $this->flowVersions(),
 			FlowService::class        => $this->flowService(),
 			FlowRunMapperInterface::class      => $this->flowRunMapper(),
 			TaskAuditMapperInterface::class => $this->taskAuditMapper(),
+			\OCA\OpenRegister\Kernel\Contracts\Processes\TaskSeedInterface::class => new \OCA\OpenRegister\Service\Task\TaskSeeds(
+				tasks: $this->taskService(),
+				mapper: $this->taskMapper(),
+				audit: $this->taskAuditMapper(),
+				calendar: $this->taskProjector(),
+				runs: new \OCA\OpenRegister\Service\Flow\FlowRunSeeds(runs: $this->flowRunMapper(), flows: $this->flowMapper())
+			),
+			\OCA\OpenRegister\Kernel\Contracts\Processes\CasePlanSeedInterface::class => new \OCA\OpenRegister\Service\Case\CasePlanSeeds(
+				plans: $this->casePlans(),
+				items: $this->caseItemMapper(),
+				objects: $this->partyService(),
+				tasks: $this->taskMapper()
+			),
+			\OCA\OpenRegister\Kernel\Contracts\Processes\FlowDefinitionsInterface::class => $this->flowDefinitions(),
+			\OCA\OpenRegister\Kernel\Contracts\Processes\FlowRunSeedInterface::class => new \OCA\OpenRegister\Service\Flow\FlowRunSeeds(runs: $this->flowRunMapper(), flows: $this->flowMapper()),
+			\OCA\OpenRegister\Kernel\Contracts\Processes\PartyLinkSeedInterface::class => new \OCA\OpenRegister\Service\Party\PartyLinkSeeds(roles: $this->partyRoles()),
 			ExampleSetDeckStore::class => $this->deckStore(),
 			ExampleSetCollectivesStore::class => $this->collectivesStore(),
 			ExampleSetTalkStore::class => $this->talkStore(),
 			TalkLinkMapperInterface::class => $this->talkLinkMapper(),
 			AuditTrailMapperInterface::class => $this->auditTrailMapper(),
+			\OCA\OpenRegister\Kernel\Contracts\Core\AuditRecorderInterface::class => new \OCA\OpenRegister\Db\AuditRecording\AuditTrailRecorder($this->auditTrailMapper()),
 			TimelineEntryMapper::class => $this->timelineEntryMapper(),
 			TimelineKindService::class => $this->timelineKindService(),
 			DeckLinkMapperInterface::class => $this->deckLinkMapper(),
@@ -402,10 +429,17 @@ abstract class ExampleSetTestCase extends TestCase {
 			CalDavBackend::class      => $this->caldav(),
 			\OCA\OpenRegister\Kernel\Contracts\VtodoCalendarCheckInterface::class => new \OCA\OpenRegister\Service\Task\VtodoCalendarLocator($this->caldav()),
 			CalendarLinkMapperInterface::class => $this->calendarLinkMapper(),
+			\OCA\OpenRegister\Kernel\Contracts\Integrations\ObjectLinkSeedsInterface::class => new \OCA\OpenRegister\Service\ObjectLinkSeeds(
+				emails: $this->emailLinkMapper(),
+				decks: $this->deckLinkMapper(),
+				talks: $this->talkLinkMapper(),
+				calendars: $this->calendarLinkMapper()
+			),
 			CasePlanService::class    => $this->casePlans(),
 			CaseItemMapperInterface::class => $this->caseItemMapper(),
 			IUserManager::class       => $this->createMock(IUserManager::class),
 			OrganisationServiceInterface::class => $this->organisationService(),
+			\OCA\OpenRegister\Kernel\Contracts\Core\TenancyInterface::class => $this->organisationService(),
 			DefaultOrganisationInterface::class => $this->organisationService(),
 			// Nextcloud 34+: ExampleSetFiles sets the account's storage up through it.
 			\OCP\Files\ISetupManager::class => $this->createMock(\OCP\Files\ISetupManager::class),
@@ -812,6 +846,31 @@ abstract class ExampleSetTestCase extends TestCase {
 		});
 
 		return $mapper;
+	}
+
+	/**
+	 * The Processes flow definitions over the flow mapper, versions and service fakes; a new flow lands in the
+	 * organisation the organisation service gives a new entity.
+	 *
+	 * @return \OCA\OpenRegister\Service\Flow\FlowDefinitions
+	 */
+	private function flowDefinitions(): \OCA\OpenRegister\Service\Flow\FlowDefinitions {
+		$active = $this->createMock(\OCA\OpenRegister\Kernel\Contracts\ActiveOrganisationReaderInterface::class);
+		$active->method('activeOrganisationUuid')->willReturnCallback(fn (): ?string => $this->organisationService()->getOrganisationForNewEntity());
+
+		return new \OCA\OpenRegister\Service\Flow\FlowDefinitions(
+			mapper: $this->flowMapper(),
+			flows: $this->flowService(),
+			versions: new \OCA\OpenRegister\Service\Flow\FlowDefinitionVersions(
+				service: $this->flowVersions(),
+				published: $this->createMock(\OCA\OpenRegister\Db\FlowVersionMapperInterface::class)
+			),
+			owners: new \OCA\OpenRegister\Service\Flow\FlowNewOwnership(
+				caller: $this->createMock(\OCA\OpenRegister\Service\Flow\FlowCaller::class),
+				active: $active,
+				defaults: $this->createMock(\OCA\OpenRegister\Kernel\Contracts\DefaultOrganisationInterface::class)
+			)
+		);
 	}
 
 	/**
@@ -1414,27 +1473,53 @@ abstract class ExampleSetTestCase extends TestCase {
 	}
 
 	/**
-	 * A watcher mapper over $follows, keyed `<user> <object uuid>`.
+	 * The Core object reader port's read states over $readStates, keyed `<user> <object uuid>`.
 	 *
-	 * @return WatcherMapper
+	 * @return \OCA\OpenRegister\Kernel\Contracts\Core\ObjectReaderInterface
 	 */
-	private function watcherMapper(): WatcherMapper {
-		$mapper = $this->createMock(WatcherMapper::class);
-		$mapper->method('subscribe')->willReturnCallback(
-			function (Watcher $watcher, ?bool $notify = null): Watcher {
-				$watcher->setNotify($notify ?? true);
-				$this->follows[$watcher->getUserId().' '.$watcher->getObjectUuid()] = $watcher;
-				return $watcher;
+	private function readStateReader(): \OCA\OpenRegister\Kernel\Contracts\Core\ObjectReaderInterface {
+		$reader = $this->createMock(\OCA\OpenRegister\Kernel\Contracts\Core\ObjectReaderInterface::class);
+		$reader->method('markSeen')->willReturnCallback(
+			function (string $userId, string $objectUuid, ?string $register = null, ?string $schema = null, ?\DateTime $seenAt = null): void {
+				$this->readStates[$userId.' '.$objectUuid] = ($seenAt ?? new \DateTime());
 			}
 		);
-		$mapper->method('findOne')->willReturnCallback(fn (string $userId, string $objectUuid): ?Watcher => ($this->follows[$userId.' '.$objectUuid] ?? null));
-		$mapper->method('unsubscribe')->willReturnCallback(function (string $userId, string $objectUuid): bool {
+		$reader->method('readState')->willReturnCallback(fn (string $userId, string $objectUuid): ?ObjectReadState => (isset($this->readStates[$userId.' '.$objectUuid]) === true ? new ObjectReadState() : null));
+		$reader->method('markUnread')->willReturnCallback(function (string $userId, string $objectUuid): bool {
+			$had = isset($this->readStates[$userId.' '.$objectUuid]);
+			unset($this->readStates[$userId.' '.$objectUuid]);
+			return $had;
+		});
+
+		return $reader;
+	}
+
+	/**
+	 * The follows port over $follows, keyed `<user> <object uuid>`, storing what the watcher mapper would.
+	 *
+	 * @return ObjectFollowsInterface
+	 */
+	private function objectFollows(): ObjectFollowsInterface {
+		$follows = $this->createMock(ObjectFollowsInterface::class);
+		$follows->method('restoreFollow')->willReturnCallback(
+			function (string $userId, array $follow): void {
+				$watcher = new Watcher();
+				$watcher->setUserId($userId);
+				$watcher->setObjectUuid((string) $follow['objectUuid']);
+				$watcher->setRegister($follow['register'] ?? null);
+				$watcher->setSchema($follow['schema'] ?? null);
+				$watcher->setNotify($follow['notify'] ?? true);
+				$this->follows[$userId.' '.$watcher->getObjectUuid()] = $watcher;
+			}
+		);
+		$follows->method('isFollowing')->willReturnCallback(fn (string $userId, string $objectUuid): bool => isset($this->follows[$userId.' '.$objectUuid]));
+		$follows->method('forgetFollow')->willReturnCallback(function (string $userId, string $objectUuid): bool {
 			$had = isset($this->follows[$userId.' '.$objectUuid]);
 			unset($this->follows[$userId.' '.$objectUuid]);
 			return $had;
 		});
 
-		return $mapper;
+		return $follows;
 	}
 
 	/**
@@ -1676,6 +1761,20 @@ abstract class ExampleSetTestCase extends TestCase {
 
 		return $service;
 	}
+
+	/**
+	 * The organisation object counter, counting an organisation's live objects from $organisationObjects.
+	 *
+	 * @return OrganisationObjectCountInterface
+	 */
+	private function organisationObjectCounter(): OrganisationObjectCountInterface {
+		$reader = $this->createMock(OrganisationObjectCountInterface::class);
+		$reader->method('countOrganisationObjects')->willReturnCallback(
+			fn (string $organisationUuid): int => ($this->organisationObjects[$organisationUuid] ?? 0)
+		);
+
+		return $reader;
+	}//end organisationObjectCounter()
 
 	/**
 	 * OpenRegister's organisation mapper over $organisations.

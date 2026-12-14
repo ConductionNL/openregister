@@ -4,7 +4,7 @@
  * OpenRegister AnnotationNotificationListener
  *
  * Subscribes to ObjectCreatedEvent / ObjectUpdatedEvent /
- * ObjectTransitionedEvent and asks the dispatcher to fire any matching
+ * ObjectTransitionedEvent / ObjectDeletedEvent and asks the dispatcher to fire any matching
  * notifications declared on the schema.
  *
  * Actor-forwarded deferral (openregister#408): rule evaluation and delivery
@@ -15,7 +15,9 @@
  * (schemas without `x-openregister-notifications` enqueue nothing) and the
  * full dispatch when the `listenerDeferral` kill switch is `inline`. Update
  * entries carry the pre-update data snapshot — the old state cannot be
- * re-fetched once the job runs; new data is re-read at run time.
+ * re-fetched once the job runs; new data is re-read at run time. A delete
+ * always dispatches inline: the object cannot be re-read once it is deleted,
+ * so the job would find nothing to fire for.
  *
  * SPDX-License-Identifier: EUPL-1.2
  * SPDX-FileCopyrightText: 2026 Conduction B.V.
@@ -42,19 +44,20 @@ use OCA\OpenRegister\Db\ObjectEntity;
 use OCA\OpenRegister\Db\Schema;
 use OCA\OpenRegister\Db\SchemaMapperInterface;
 use OCA\OpenRegister\Event\ObjectCreatedEvent;
+use OCA\OpenRegister\Event\ObjectDeletedEvent;
 use OCA\OpenRegister\Event\ObjectNoteAddedEvent;
 use OCA\OpenRegister\Event\ObjectTransitionedEvent;
 use OCA\OpenRegister\Event\ObjectUpdatedEvent;
 use OCA\OpenRegister\Service\Deferral\DeferredEntryObjectResolverInterface;
 use OCA\OpenRegister\Service\Deferral\ListenerDeferralInterface;
-use OCA\OpenRegister\Notifications\Service\Notification\NotificationRuleDispatcherInterface;
+use OCA\OpenRegister\Kernel\Contracts\Notifications\NotificationRulesInterface;
 use OCP\EventDispatcher\Event;
 use OCP\EventDispatcher\IEventListener;
 
 /**
  * Listener that fires schema-declared notifications on object events.
  *
- * @template-implements IEventListener<ObjectCreatedEvent|ObjectUpdatedEvent|ObjectTransitionedEvent|ObjectNoteAddedEvent>
+ * @template-implements IEventListener<ObjectCreatedEvent|ObjectUpdatedEvent|ObjectTransitionedEvent|ObjectNoteAddedEvent|ObjectDeletedEvent>
  *
  * @spec openspec/specs/event-driven-architecture/spec.md
  *
@@ -74,7 +77,7 @@ class AnnotationNotificationListener implements IEventListener {
 	/**
 	 * Wire the notification dispatcher and the deferral contract.
 	 *
-	 * @param NotificationRuleDispatcherInterface $dispatcher Dispatcher used to fire notifications.
+	 * @param NotificationRulesInterface          $dispatcher Dispatcher used to fire notifications.
 	 * @param SchemaMapperInterface $schemaMapper Schema lookup (request-cached) for the enqueue gate.
 	 * @param ListenerDeferralInterface $deferral Actor-forwarding deferral service.
 	 * @param DeferredEntryObjectResolverInterface|null $objects Finds the object a note was added to; without it `noteAdded` fires nothing.
@@ -82,7 +85,7 @@ class AnnotationNotificationListener implements IEventListener {
 	 * @return void
 	 */
 	public function __construct(
-		private readonly NotificationRuleDispatcherInterface $dispatcher,
+		private readonly NotificationRulesInterface $dispatcher,
 		private readonly SchemaMapperInterface $schemaMapper,
 		private readonly ListenerDeferralInterface $deferral,
 		private readonly ?DeferredEntryObjectResolverInterface $objects = null,
@@ -116,8 +119,36 @@ class AnnotationNotificationListener implements IEventListener {
 
 		if ($event instanceof ObjectNoteAddedEvent) {
 			$this->handleNoteAdded(event: $event);
+			return;
+		}
+
+		if ($event instanceof ObjectDeletedEvent) {
+			$this->handleDeleted(event: $event);
 		}
 	}//end handle()
+
+	/**
+	 * Dispatch the `deleted` trigger for a deleted object, always inline.
+	 *
+	 * The event carries the object as it was before the delete, which is what
+	 * a rule's recipients and subject are read from. A deferred job could not
+	 * find the object again, so this trigger is never deferred. `soft` tells a
+	 * template whether the object can still be restored.
+	 *
+	 * @param ObjectDeletedEvent $event The deleted event.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/notificatie-engine/spec.md
+	 */
+	private function handleDeleted(ObjectDeletedEvent $event): void {
+		$object = $event->getObject();
+		if ($this->schemaDeclaresNotifications(object: $object) === false) {
+			return;
+		}
+
+		$this->dispatcher->dispatch(object: $object, trigger: 'deleted', context: ['soft' => $event->isSoft()]);
+	}//end handleDeleted()
 
 	/**
 	 * Dispatch or defer the `noteAdded` trigger for the object a note was added to.
@@ -151,15 +182,29 @@ class AnnotationNotificationListener implements IEventListener {
 	/**
 	 * Dispatch or defer the `created` trigger for a created object.
 	 *
+	 * A deferred entry carries the data as the create left it: an update
+	 * queued before the job runs must not decide who hears of the create
+	 * (a task created unassigned and then assigned told the new assignee
+	 * "assigned on create", live 12 Dec 2026).
+	 *
 	 * @param ObjectCreatedEvent $event The created event.
 	 *
 	 * @return void
+	 *
+	 * @spec openspec/specs/notificatie-engine/spec.md#requirement-trigger-types-created-and-updated-must-be-supported
 	 */
 	private function handleCreated(ObjectCreatedEvent $event): void {
 		$object = $this->extractObject(event: $event);
-		if ($object !== null && $this->schemaDeclaresNotifications(object: $object) === true) {
-			$this->dispatchOrDefer(object: $object, trigger: new NotificationTrigger(name: 'created'));
+		if ($object === null || $this->schemaDeclaresNotifications(object: $object) === false) {
+			return;
 		}
+
+		if ($this->deferral->isDeferralEnabled() === false) {
+			$this->dispatcher->dispatch(object: $object, trigger: 'created', context: []);
+			return;
+		}
+
+		$this->deferEntry(object: $object, extra: ['trigger' => 'created', 'data' => $object->getObject()]);
 	}//end handleCreated()
 
 	/**
@@ -243,7 +288,7 @@ class AnnotationNotificationListener implements IEventListener {
 		return [
 			'trigger' => 'updated',
 			'oldData' => $oldData,
-			'changes' => UpdatedDataChanges::between(oldData: $oldData, newData: ($newObject->getObject() ?? [])),
+			'changes' => UpdatedDataChanges::between(oldData: $oldData, newData: $newObject->getObject()),
 		];
 	}//end updatedEntry()
 
@@ -259,7 +304,7 @@ class AnnotationNotificationListener implements IEventListener {
 			return null;
 		}
 
-		return ($object->getObject() ?? []);
+		return ($object->getObject());
 	}//end dataOf()
 
 	/**
@@ -279,7 +324,7 @@ class AnnotationNotificationListener implements IEventListener {
 	private function dispatchUpdatedInline(ObjectEntity $newObject, ?ObjectEntity $oldObject): void {
 		$change = [];
 		if ($oldObject !== null) {
-			$change = ['_newData' => ($newObject->getObject() ?? []), '_oldData' => ($oldObject->getObject() ?? [])];
+			$change = ['_newData' => ($newObject->getObject()), '_oldData' => ($oldObject->getObject())];
 		}
 
 		$this->dispatcher->dispatch(object: $newObject, trigger: 'updated', context: $change);

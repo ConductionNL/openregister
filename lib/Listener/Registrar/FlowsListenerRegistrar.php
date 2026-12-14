@@ -20,7 +20,6 @@ declare(strict_types=1);
 
 namespace OCA\OpenRegister\Listener\Registrar;
 
-use OCA\OpenRegister\ContextChat\ContextChatRegistrar;
 use OCA\OpenRegister\Event\BulkActionRegistrationEvent;
 use OCA\OpenRegister\Event\ObjectLockedEvent;
 use OCA\OpenRegister\Event\ObjectRevertedEvent;
@@ -29,7 +28,8 @@ use OCA\OpenRegister\Event\ObjectsMergedEvent;
 use OCA\OpenRegister\Event\TaskSequenceCompletedEvent;
 use OCA\OpenRegister\Event\TaskSequenceRejectedEvent;
 use OCA\OpenRegister\Event\ViewAlertCrossedEvent;
-use OCA\OpenRegister\Kernel\Contracts\AppEventWebhookListenerInterface;
+use OCA\OpenRegister\Kernel\Contracts\Integrations\LeafScriptListenerInterface;
+use OCA\OpenRegister\Kernel\Contracts\Integrations\WebhookDeliveryListenerInterface;
 use OCA\OpenRegister\Listener\ApprovalChainAdvanceListener;
 use OCA\OpenRegister\Listener\ChangeGateListener;
 use OCA\OpenRegister\Listener\BulkActionRegistrationListener;
@@ -42,7 +42,6 @@ use OCA\OpenRegister\Listener\FlowOversightRegistrationListener;
 use OCA\OpenRegister\Listener\FlowTriggerListener;
 use OCA\OpenRegister\Listener\FrozenNodeWriteListener;
 use OCA\OpenRegister\Listener\IntegrationGlobalScriptListener;
-use OCA\OpenRegister\Listener\LeafScriptListener;
 use OCA\OpenRegister\Listener\MailAppScriptListener;
 use OCA\OpenRegister\Listener\NativeFlowTriggerListener;
 use OCA\OpenRegister\Listener\OcmResourceTypeListener;
@@ -52,7 +51,6 @@ use OCA\OpenRegister\Listener\PushClientScriptListener;
 use OCA\OpenRegister\Listener\TablesTableDeletedListener;
 use OCA\OpenRegister\Listener\TalkAppScriptListener;
 use OCA\OpenRegister\Listener\ViewAlertCrossedListener;
-use OCA\OpenRegister\Listener\WebhookEventListener;
 use OCA\OpenRegister\Service\Flow\Principal\RegisterPrincipalResolversEvent;
 use OCP\AppFramework\Bootstrap\IRegistrationContext;
 use OCP\Comments\CommentsEntityEvent;
@@ -84,25 +82,7 @@ final class FlowsListenerRegistrar {
 		self::registerFileAndDiscoveryListeners(context: $context);
 		self::registerTriggerListeners(context: $context);
 		self::registerPageScriptListeners(context: $context);
-		self::bindAppEventWebhookListener(context: $context);
 	}//end register()
-
-	/**
-	 * Bind the Kernel webhook-delivery port to the webhook listener.
-	 *
-	 * AppWebhookEvents::declare() subscribes the port by its service name to
-	 * each app-declared event; this alias makes that resolve to
-	 * WebhookEventListener. It registers no listener, so the order is unchanged.
-	 *
-	 * @param IRegistrationContext $context The registration context.
-	 *
-	 * @return void
-	 *
-	 * @spec openspec/specs/app-declared-webhook-events/spec.md
-	 */
-	private static function bindAppEventWebhookListener(IRegistrationContext $context): void {
-		$context->registerServiceAlias(AppEventWebhookListenerInterface::class, WebhookEventListener::class);
-	}//end bindAppEventWebhookListener()
 
 	/**
 	 * Register the file, discovery and platform listeners.
@@ -160,10 +140,6 @@ final class FlowsListenerRegistrar {
 
 		// Advertise the `openregister` OCM resource type in /ocm-provider discovery.
 		$context->registerEventListener(\OCP\OCM\Events\ResourceTypeRegisterEvent::class, OcmResourceTypeListener::class);
-
-		// Register OpenRegister as a Context Chat (OCP\ContextChat) content
-		// provider; the ContextChat component names its own listener.
-		ContextChatRegistrar::registerListeners(context: $context);
 	}//end registerFileAndDiscoveryListeners()
 
 	/**
@@ -224,11 +200,9 @@ final class FlowsListenerRegistrar {
 		$context->registerEventListener(BulkActionRegistrationEvent::class, BulkActionRegistrationListener::class);
 
 		// Tables schema-lifecycle listener — retire the managed virtual schema of
-		// a deleted Tables table. Guarded by class_exists so boot never fatals on
-		// an instance without the (soft-dependency) Tables app installed.
-		if (class_exists('OCA\\Tables\\Event\\TableDeletedEvent') === true) {
-			$context->registerEventListener('OCA\\Tables\\Event\\TableDeletedEvent', TablesTableDeletedListener::class);
-		}
+		// a deleted Tables table. Registered by name: without the (soft-dependency)
+		// Tables app the event is never dispatched, and no request loads its class.
+		$context->registerEventListener('OCA\\Tables\\Event\\TableDeletedEvent', TablesTableDeletedListener::class);
 
 		// A completed task sequence advances the approval chain it belongs to.
 		$context->registerEventListener(TaskSequenceCompletedEvent::class, ApprovalChainAdvanceListener::class);
@@ -256,20 +230,19 @@ final class FlowsListenerRegistrar {
 	}//end registerAppIntegrationListeners()
 
 	/**
-	 * Webhook delivery on lock, unlock and revert.
+	 * Webhook delivery on lock, unlock and revert (Integrations, through its Kernel contract).
 	 *
 	 * @param IRegistrationContext $context The registration context
 	 *
 	 * @return void
 	 */
 	private static function registerObjectStateWebhookListeners(IRegistrationContext $context): void {
-		// WebhookEventListener for webhook delivery.
 		// OPS-2: register for EVERY event the listener's extractPayload() handles,
 		// not just create — otherwise update/delete/lock/revert/register/schema
 		// webhooks silently never deliver.
-		$context->registerEventListener(ObjectLockedEvent::class, WebhookEventListener::class);
-		$context->registerEventListener(ObjectUnlockedEvent::class, WebhookEventListener::class);
-		$context->registerEventListener(ObjectRevertedEvent::class, WebhookEventListener::class);
+		$context->registerEventListener(ObjectLockedEvent::class, WebhookDeliveryListenerInterface::class);
+		$context->registerEventListener(ObjectUnlockedEvent::class, WebhookDeliveryListenerInterface::class);
+		$context->registerEventListener(ObjectRevertedEvent::class, WebhookDeliveryListenerInterface::class);
 	}//end registerObjectStateWebhookListeners()
 
 	/**
@@ -315,7 +288,7 @@ final class FlowsListenerRegistrar {
 		//
 		// This enqueues each providing app's dedicated `leaves` entry, scoped
 		// to pages of apps that ship a register descriptor of their own.
-		$context->registerEventListener(\OCP\AppFramework\Http\Events\BeforeTemplateRenderedEvent::class, LeafScriptListener::class);
+		$context->registerEventListener(\OCP\AppFramework\Http\Events\BeforeTemplateRenderedEvent::class, LeafScriptListenerInterface::class);
 
 		// PushClientScriptListener loads the always-on, opt-in Web Push
 		// subscribe client on EVERY full-page render (openregister-web-push-engine).

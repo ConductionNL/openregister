@@ -93,6 +93,8 @@ class RegistryStepDispatcher implements FlowStepDispatcher {
 	 * @return array The output items.
 	 *
 	 * @spec openspec/specs/flow-nodes/spec.md
+	 * @spec openspec/specs/flow-engine/spec.md#requirement-a-run-records-what-each-node-received-returned-and-logged
+	 * @spec openspec/specs/flow-engine/spec.md#requirement-any-step-can-be-gated-per-item-by-a-condition
 	 */
 	private function dispatchStep(StepDispatch $call): array {
 		// Checkpoint on the way IN, so a run whose very first step is the long one
@@ -104,6 +106,35 @@ class RegistryStepDispatcher implements FlowStepDispatcher {
 			return $call->items;
 		}
 
+		// A step-level condition gates which items the node runs on; the
+		// step's log entry says how many it left out (integriq#1969).
+		$condition = FlowStepCondition::fromStep(step: $call->step);
+		if ($condition === null) {
+			return $this->runNode(call: $call);
+		}
+
+		$gated   = $condition->split(items: $call->items, context: $call->context);
+		$nodeOut = [];
+		if ($condition->runsNode() === true) {
+			$nodeOut = $this->runNode(call: new StepDispatch(step: $call->step, items: $gated, context: $call->context));
+		}
+
+		$out = $condition->merge(nodeOut: $nodeOut);
+		$condition->report(context: $call->context, out: count($out));
+
+		return $out;
+	}//end dispatchStep()
+
+	/**
+	 * Run the step's node on the call's items.
+	 *
+	 * @param StepDispatch $call The step, the items the node runs on and the run metadata.
+	 *
+	 * @return array The node's output items.
+	 *
+	 * @spec openspec/specs/flow-nodes/spec.md
+	 */
+	private function runNode(StepDispatch $call): array {
 		$node    = $this->registry->get(type: $call->type());
 		$context = $call->context;
 
@@ -124,6 +155,16 @@ class RegistryStepDispatcher implements FlowStepDispatcher {
 		// here: under `continue` one failing item no longer fails the step.
 		$context['stepOnError'] = ($call->step['onError'] ?? null);
 
+		// The step's id lives there too, so a node whose contract says "the
+		// error names the failing step" had to be told its own id through
+		// author-editable config. Hand it over here; null for a step with no
+		// id (a hand-built step in a test or the flow tester).
+		$context['stepId'] = null;
+		$stepId = trim((string)($call->step['id'] ?? ''));
+		if ($stepId !== '') {
+			$context['stepId'] = $stepId;
+		}
+
 		$startedAt = hrtime(true);
 		$out       = $this->executeScoped(node: $node, call: $call->withContext(context: $context));
 		$tookMs    = (int)round((hrtime(true) - $startedAt) / 1_000_000);
@@ -139,7 +180,7 @@ class RegistryStepDispatcher implements FlowStepDispatcher {
 		$this->assertWithinNodeBudget(call: $call, tookMs: $tookMs);
 
 		return $out;
-	}//end dispatchStep()
+	}//end runNode()
 
 	/**
 	 * The run guard that checkpoints this step.

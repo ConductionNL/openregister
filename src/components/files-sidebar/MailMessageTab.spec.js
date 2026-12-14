@@ -88,7 +88,10 @@ describe('MailMessageTab', () => {
 
 		expect(axios.post).toHaveBeenCalledWith('/index.php/apps/openregister/api/files/11/message/remote-content')
 		expect(wrapper.find('.note').exists()).toBe(false)
-		expect(wrapper.find('iframe').attributes('srcdoc')).toContain('img-src data: cid: https: http:')
+		// A srcdoc frame inherits the Files page's policy, so the allowed message loads from its own route.
+		const frame = wrapper.find('iframe')
+		expect(frame.attributes('src')).toBe('/index.php/apps/openregister/api/files/11/message/frame')
+		expect(frame.attributes('srcdoc')).toBeUndefined()
 	})
 
 	it('offers nothing to allow when nothing was held', async () => {

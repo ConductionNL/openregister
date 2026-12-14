@@ -22,7 +22,7 @@ use OCA\OpenRegister\Db\Register;
 use OCA\OpenRegister\Db\RegisterSchema;
 use OCA\OpenRegister\Db\Schema;
 use OCA\OpenRegister\Db\SchemaCatalogInterface;
-use OCA\OpenRegister\Service\RegisterScopedSchemaResolver;
+use OCA\OpenRegister\Kernel\Contracts\Core\SchemaLookupInterface;
 use OCP\IDBConnection;
 
 /**
@@ -34,19 +34,6 @@ use OCP\IDBConnection;
  * @SuppressWarnings(PHPMD.BooleanArgumentFlag)
  */
 class MigrationService implements MigrationServiceInterface {
-
-	/**
-	 * The shared register-scoped schema resolver.
-	 *
-	 * Built here rather than injected: it is a stateless collaborator over the
-	 * `RegisterMapper` + `SchemaMapper` the catalog already holds, so constructing
-	 * it directly keeps every existing unit test — all of which mock those two
-	 * mappers — exercising the REAL resolution path instead of a mock of the very
-	 * thing under test.
-	 *
-	 * @var RegisterScopedSchemaResolver
-	 */
-	private readonly RegisterScopedSchemaResolver $scopedSchemaResolver;
 
 	/**
 	 * Migration reports of the retired blob-storage migrations, by direction.
@@ -61,15 +48,14 @@ class MigrationService implements MigrationServiceInterface {
 	/**
 	 * Constructor.
 	 *
-	 * @param SchemaCatalogInterface $catalog The register, schema and magic-table mappers.
+	 * @param SchemaCatalogInterface $catalog              The register, schema and magic-table mappers.
+	 * @param SchemaLookupInterface  $scopedSchemaResolver The register-scoped schema resolver, a stateless
+	 *                                                     collaborator over the shared register and schema mappers.
 	 */
 	public function __construct(
 		private readonly SchemaCatalogInterface $catalog,
+		private readonly SchemaLookupInterface $scopedSchemaResolver,
 	) {
-		$this->scopedSchemaResolver = new RegisterScopedSchemaResolver(
-			registerMapper: $catalog->registers(),
-			schemaMapper: $catalog->schemas()
-		);
 	}//end __construct()
 
 	/**

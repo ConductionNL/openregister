@@ -68,6 +68,10 @@ use RuntimeException;
  * @uses \OCA\OpenRegister\Contract\SearchOptions
  * @uses \OCA\OpenRegister\Search\SearchProviderIdentities
  * @uses \OCA\OpenRegister\Search\SearchScopeTargets
+ * @uses \OCA\OpenRegister\Db\Register
+ * @uses \OCA\OpenRegister\Db\Register\RegisterSchemaIds
+ * @uses \OCA\OpenRegister\Db\Schema
+ * @covers \OCA\OpenRegister\Search\ObjectsProviderArms
  */
 final class ContentSearchFileHitsTest extends TestCase {
 
@@ -257,8 +261,7 @@ final class ContentSearchFileHitsTest extends TestCase {
 			new OneServiceContainer(ObjectOperationsInterface::class, $objectService),
 			$catalog,
 			new ObjectsProviderOutput($l10n, $formatter, $logger),
-			new SearchScopeCatalog(catalog: $catalog, logger: $logger),
-			$fileArm
+			new \OCA\OpenRegister\Search\ObjectsProviderArms(scopeCatalog: new SearchScopeCatalog(catalog: $catalog, logger: $logger), fileHits: $fileArm)
 		);
 	}//end provider()
 
@@ -334,6 +337,13 @@ final class ContentSearchFileHitsTest extends TestCase {
 		$this->assertSame(
 			['kind' => 'file', 'backend' => 'database', 'fileId' => '70', 'fileName' => 'aanslag-70.txt'],
 			self::sorted($entries[0]['attributes'], ['kind', 'backend', 'fileId', 'fileName'])
+		);
+		// The passage alone and its owner, so a client can put it on the owner's own row.
+		$this->assertStringContainsString('waterschapsheffing van dit jaar', $entries[0]['attributes']['excerpt']);
+		$this->assertStringNotContainsString('Aanslag zaak-1', $entries[0]['attributes']['excerpt']);
+		$this->assertSame(
+			['object' => 'zaak-1', 'register' => '1', 'schema' => '5'],
+			self::sorted($entries[0]['attributes'], ['object', 'register', 'schema'])
 		);
 
 		// The object arm no longer widens to file text: the file arm answers it, once.

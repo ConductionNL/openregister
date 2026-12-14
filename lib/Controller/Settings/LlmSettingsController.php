@@ -24,13 +24,13 @@ use Exception;
 use OCA\OpenRegister\Controller\Support\LlmSettingsControllerServices;
 use OCA\OpenRegister\Kernel\Contracts\AppIdentity;
 use OCA\OpenRegister\Kernel\Contracts\AppSettingsInterface;
-use OCA\OpenRegister\Search\Service\VectorizationServiceInterface;
+use OCA\OpenRegister\Kernel\Contracts\Search\EmbeddingAdministrationInterface;
 use OCA\OpenRegister\Service\Connection\ConnectionReporterInterface;
 use OCP\AppFramework\Controller;
 use OCP\AppFramework\Http\JSONResponse;
 use OCP\IRequest;
 use Psr\Container\ContainerInterface;
-use OCA\OpenRegister\Search\Service\Vectorization\EmbeddingProbe;
+use OCA\OpenRegister\Kernel\Contracts\Search\EmbeddingProbe;
 
 /**
  * Controller for LLM (Large Language Model) settings.
@@ -83,9 +83,9 @@ class LlmSettingsController extends Controller {
 	/**
 	 * Vectorization service.
 	 *
-	 * @var VectorizationServiceInterface
+	 * @var EmbeddingAdministrationInterface
 	 */
-	private readonly VectorizationServiceInterface $vectorizationService;
+	private readonly EmbeddingAdministrationInterface $vectorizationService;
 
 	/**
 	 * Reports the saved provider to integriq's connection registry.
@@ -137,6 +137,9 @@ class LlmSettingsController extends Controller {
 	 * @return JSONResponse JSON response with updated LLM settings
 	 *
 	 * @spec openspec/specs/chat-ai/spec.md
+	 *
+	 * @auth admin-only Nextcloud's default posture: this method carries no NoAdminRequired, PublicPage or
+	 *   AuthorizedAdminSetting attribute, so the security middleware refuses every non-administrator (403).
 	 */
 	public function updateLLMSettings(): JSONResponse {
 		try {
@@ -187,6 +190,9 @@ class LlmSettingsController extends Controller {
 	 *     array<never, never>>
 	 *
 	 * @spec openspec/specs/chat-ai/spec.md
+	 *
+	 * @auth admin-only Nextcloud's default posture: this method carries no NoAdminRequired, PublicPage or
+	 *   AuthorizedAdminSetting attribute, so the security middleware refuses every non-administrator (403).
 	 */
 	public function patchLLMSettings(): JSONResponse {
 		return $this->updateLLMSettings();
@@ -203,6 +209,9 @@ class LlmSettingsController extends Controller {
 	 * @return JSONResponse JSON response with embedding test result
 	 *
 	 * @spec openspec/specs/chat-ai/spec.md
+	 *
+	 * @auth admin-only Nextcloud's default posture: this method carries no NoAdminRequired, PublicPage or
+	 *   AuthorizedAdminSetting attribute, so the security middleware refuses every non-administrator (403).
 	 */
 	public function testEmbedding(): JSONResponse {
 		try {
@@ -238,6 +247,9 @@ class LlmSettingsController extends Controller {
 	 *     array<never, never>>
 	 *
 	 * @spec openspec/specs/chat-ai/spec.md
+	 *
+	 * @auth admin-only Nextcloud's default posture: this method carries no NoAdminRequired, PublicPage or
+	 *   AuthorizedAdminSetting attribute, so the security middleware refuses every non-administrator (403).
 	 */
 	public function testChat(): JSONResponse {
 		try {
@@ -534,6 +546,9 @@ class LlmSettingsController extends Controller {
 	 *     array<never, never>>
 	 *
 	 * @spec openspec/specs/chat-ai/spec.md
+	 *
+	 * @auth admin-only Nextcloud's default posture: this method carries no NoAdminRequired, PublicPage or
+	 *   AuthorizedAdminSetting attribute, so the security middleware refuses every non-administrator (403).
 	 */
 	public function clearAllEmbeddings(): JSONResponse {
 		try {

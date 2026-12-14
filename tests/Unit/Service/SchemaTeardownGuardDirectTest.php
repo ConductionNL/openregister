@@ -24,9 +24,10 @@ declare(strict_types=1);
 namespace OCA\OpenRegister\Tests\Unit\Service;
 
 use OCA\OpenRegister\Db\AuditTrail;
-use OCA\OpenRegister\Db\AuditTrail\ObjectAuditEvent;
-use OCA\OpenRegister\Db\AuditTrailMapperInterface;
-use OCA\OpenRegister\Db\MagicMapperInterface;
+use OCA\OpenRegister\Kernel\Contracts\Core\ObjectAuditEntry;
+use OCA\OpenRegister\Db\AuditTrailMapper;
+use OCA\OpenRegister\Db\MagicMapper;
+use OCA\OpenRegister\Service\WholeTableRows;
 use OCA\OpenRegister\Db\Schema;
 use OCA\OpenRegister\Exception\ValidationException;
 use OCA\OpenRegister\Service\SchemaDeletionService;
@@ -48,8 +49,8 @@ final class SchemaTeardownGuardDirectTest extends TestCase {
 	/** @var IDBConnection&MockObject */
 	private IDBConnection $db;
 
-	/** @var AuditTrailMapperInterface&MockObject */
-	private AuditTrailMapperInterface $audit;
+	/** @var AuditTrailMapper&MockObject */
+	private AuditTrailMapper $audit;
 
 	private SchemaTeardownGuard $guard;
 
@@ -75,12 +76,16 @@ final class SchemaTeardownGuardDirectTest extends TestCase {
 	protected function setUp(): void {
 		parent::setUp();
 		$this->db    = $this->createMock(IDBConnection::class);
-		$this->audit = $this->createMock(AuditTrailMapperInterface::class);
+		$this->audit = $this->createMock(AuditTrailMapper::class);
 
 		$this->db->method('tableExists')->willReturnCallback(fn (string $table): bool => array_key_exists($table, $this->tables));
 		$this->db->method('getQueryBuilder')->willReturnCallback(fn (): IQueryBuilder => $this->countingBuilder());
 
-		$this->guard = new SchemaTeardownGuard($this->createMock(MagicMapperInterface::class), $this->db, $this->audit);
+		$this->guard = new SchemaTeardownGuard(
+			rows: new WholeTableRows(reader: $mapper = $this->createMock(MagicMapper::class), tables: $mapper, access: new \OCA\OpenRegister\Tests\Unit\Service\Support\FileGuardOnlyAccess(), db: $this->db),
+			db: $this->db,
+			audit: $this->audit
+		);
 	}//end setUp()
 
 	/**
@@ -144,7 +149,7 @@ final class SchemaTeardownGuardDirectTest extends TestCase {
 	 * @return void
 	 */
 	public function testRecordForcedSkipsANothingKeptTeardown(): void {
-		$this->audit->expects($this->never())->method('recordObjectEvent');
+		$this->audit->expects($this->never())->method('writeObjectEvent');
 
 		$this->guard->recordForced(schema: $this->schema(archival: false), keptRows: 0);
 	}//end testRecordForcedSkipsANothingKeptTeardown()
@@ -156,10 +161,9 @@ final class SchemaTeardownGuardDirectTest extends TestCase {
 	 */
 	public function testRecordForcedWritesTheAuditLine(): void {
 		$events = [];
-		$this->audit->method('recordObjectEvent')->willReturnCallback(
-			function (ObjectAuditEvent $event) use (&$events): AuditTrail {
+		$this->audit->method('writeObjectEvent')->willReturnCallback(
+			function (ObjectAuditEntry $event) use (&$events): void {
 				$events[] = $event;
-				return new AuditTrail();
 			}
 		);
 
@@ -172,8 +176,8 @@ final class SchemaTeardownGuardDirectTest extends TestCase {
 		$this->assertSame(['schemaSlug' => 'zaak', 'keptRows' => 0, 'archivalSchema' => true], $events[1]->context);
 		$this->assertSame('schema-uuid', $events[0]->object->getUuid());
 		$this->assertSame('42', $events[0]->object->getSchema());
-		$this->assertSame('occ', $events[0]->options->actor->id);
-		$this->assertSame('occ', $events[0]->options->actor->name);
+		$this->assertSame('occ', $events[0]->actorId);
+		$this->assertSame('occ', $events[0]->actorName);
 	}//end testRecordForcedWritesTheAuditLine()
 
 	/**

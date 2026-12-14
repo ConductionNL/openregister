@@ -39,6 +39,7 @@ use OCA\OpenRegister\Service\Object\PermissionHandler;
 use OCP\EventDispatcher\IEventDispatcher;
 use OCP\IAppConfig;
 use OCP\IUserSession;
+use OCP\L10N\IFactory;
 use PHPUnit\Framework\TestCase;
 use Psr\Container\ContainerInterface;
 use Psr\Log\LoggerInterface;
@@ -73,10 +74,11 @@ class TransitionEngineEdgesTest extends TestCase {
 	 * @param array<int, ObjectEntity> $definitions What the definition read answers.
 	 * @param bool                     $resolver    Whether the engine gets an edge resolver.
 	 * @param array<string, mixed>     $annotation  The case schema's lifecycle block.
+	 * @param IFactory|null            $l10n        The reader's language source.
 	 *
 	 * @return TransitionEngine
 	 */
-	private function engine(array $definitions, bool $resolver=true, array $annotation=self::ANNOTATION): TransitionEngine {
+	private function engine(array $definitions, bool $resolver=true, array $annotation=self::ANNOTATION, ?IFactory $l10n=null): TransitionEngine {
 		$case = new ObjectEntity();
 		$case->setUuid(self::CASE);
 		$case->setSchema('case');
@@ -107,7 +109,7 @@ class TransitionEngineEdgesTest extends TestCase {
 		return new TransitionEngine(
 			new \OCA\OpenRegister\Service\Lifecycle\TransitionSubjects($objectService, new \OCA\OpenRegister\Db\SchemaCatalog($this->createMock(RegisterMapper::class), $schemaMapper, $this->createMock(\OCA\OpenRegister\Db\MagicMapperInterface::class))),
 			new \OCA\OpenRegister\Service\Lifecycle\TransitionDispatch($this->createMock(IEventDispatcher::class), new LifecycleWriteBoundary(new LifecycleActionContext()), $this->createMock(LifecycleActionProviderRegistry::class), $edges),
-			new \OCA\OpenRegister\Service\Lifecycle\TransitionPlatform($this->createMock(IUserSession::class), $appConfig, $this->createMock(LoggerInterface::class)),
+			new \OCA\OpenRegister\Service\Lifecycle\TransitionPlatform($this->createMock(IUserSession::class), $appConfig, $this->createMock(LoggerInterface::class), $l10n),
 			$permission
 		);
 	}
@@ -161,6 +163,27 @@ class TransitionEngineEdgesTest extends TestCase {
 			[[['field' => 'comment', 'required' => false]], [['field' => 'reason', 'required' => true]]],
 			array_column($actions, 'inputs')
 		);
+	}
+
+	/**
+	 * An edge whose label is a per-language map publishes the reader's text, never "Array".
+	 *
+	 * @return void
+	 */
+	public function testAPerLanguageEdgeLabelIsPublishedInTheReadersLanguage(): void {
+		$template = $this->template();
+		$data = $template->getObject();
+		$edges = json_decode($data['transitions'], true);
+		$edges[0]['label'] = ['en' => 'Start', 'nl' => 'In behandeling nemen'];
+		$edges[1]['label'] = ['en' => 'Reject'];
+		$data['transitions'] = json_encode($edges);
+		$template->setObject($data);
+		$l10n = $this->createMock(originalClassName: IFactory::class);
+		$l10n->method('findLanguage')->willReturn('nl');
+
+		$actions = $this->engine(definitions: [$template], l10n: $l10n)->availableActions(self::CASE);
+
+		$this->assertSame(expected: ['In behandeling nemen', 'Reject'], actual: array_column(array: $actions, column_key: 'label'));
 	}
 
 	/**

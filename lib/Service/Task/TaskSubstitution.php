@@ -27,6 +27,7 @@ use DateTimeImmutable;
 use DateTimeZone;
 use OCA\OpenRegister\Db\Task;
 use OCP\IConfig;
+use OCP\IUser;
 use OCP\IUserManager;
 use OCP\User\IAvailabilityCoordinator;
 use OCP\User\IOutOfOfficeData;
@@ -107,6 +108,42 @@ class TaskSubstitution {
 	 * @spec openspec/changes/archive/2026-12-05-tasks-delegation-and-substitution/specs/flow-tasks/spec.md#requirement-a-task-goes-to-the-stand-in-of-an-absent-assignee
 	 */
 	public function routeIfAbsent(Task $task): ?TaskAct {
+		$absence = $this->substitutableAbsence(task: $task);
+		if ($absence === null) {
+			return null;
+		}
+
+		$guard = ($this->mandates ?? new TaskMandateGuard());
+		$evidence = $guard->evidenceFor(task: $task, uid: $absence['replacement']);
+		if ($evidence === null) {
+			return self::refused(absence: $absence, verb: $guard->verbFor(task: $task));
+		}
+
+		$task->setOnBehalfOf($absence['absent']);
+		$task->setAssignee($absence['replacement']);
+		$task->setMandateEvidence(self::keptEvidence(evidence: $evidence));
+
+		return new TaskAct(
+			verb: self::ACTION_SUBSTITUTE,
+			actor: self::ACTOR_PREFIX . $absence['id'],
+			reason: sprintf(
+				"'%s' is absent %s to %s; '%s' stands in.",
+				$absence['absent'],
+				$absence['start'],
+				$absence['end'],
+				$absence['replacement']
+			)
+		);
+	}//end routeIfAbsent()
+
+	/**
+	 * The absence of a user task's assignee that names a usable stand-in, with the assignee as `absent`.
+	 *
+	 * @param Task $task The task.
+	 *
+	 * @return array{absent: string, id: string, start: string, end: string, replacement: string}|null The absence, or null.
+	 */
+	private function substitutableAbsence(Task $task): ?array {
 		if ((string)$task->getPerformerType() !== Task::PERFORMER_USER) {
 			return null;
 		}
@@ -117,41 +154,46 @@ class TaskSubstitution {
 			return null;
 		}
 
-		$standIn = $absence['replacement'];
-		$actor = self::ACTOR_PREFIX . $absence['id'];
-		$guard = ($this->mandates ?? new TaskMandateGuard());
-		$evidence = $guard->evidenceFor(task: $task, uid: $standIn);
-		if ($evidence === null) {
-			return new TaskAct(
-				verb: self::ACTION_REFUSED,
-				actor: $actor,
-				reason: sprintf(
-					"Stand-in '%s' does not hold the mandate '%s'; the task stays with '%s', absent %s to %s.",
-					$standIn,
-					$guard->verbFor(task: $task),
-					$absent,
-					$absence['start'],
-					$absence['end']
-				)
-			);
-		}
+		return ['absent' => $absent] + $absence;
+	}//end substitutableAbsence()
 
-		$task->setOnBehalfOf($absent);
-		$task->setAssignee($standIn);
-		// An empty answer means there was nothing to check: no evidence to keep.
-		$kept = null;
-		if ($evidence !== []) {
-			$kept = $evidence;
-		}
-
-		$task->setMandateEvidence($kept);
-
+	/**
+	 * The act recorded when the stand-in lacks the task's mandate: the task stays put.
+	 *
+	 * @param array{absent: string, id: string, start: string, end: string, replacement: string} $absence The absence.
+	 * @param string                                                                              $verb    The mandate the task needs.
+	 *
+	 * @return TaskAct The refusal.
+	 */
+	private static function refused(array $absence, string $verb): TaskAct {
 		return new TaskAct(
-			verb: self::ACTION_SUBSTITUTE,
-			actor: $actor,
-			reason: sprintf("'%s' is absent %s to %s; '%s' stands in.", $absent, $absence['start'], $absence['end'], $standIn)
+			verb: self::ACTION_REFUSED,
+			actor: self::ACTOR_PREFIX . $absence['id'],
+			reason: sprintf(
+				"Stand-in '%s' does not hold the mandate '%s'; the task stays with '%s', absent %s to %s.",
+				$absence['replacement'],
+				$verb,
+				$absence['absent'],
+				$absence['start'],
+				$absence['end']
+			)
 		);
-	}//end routeIfAbsent()
+	}//end refused()
+
+	/**
+	 * The mandate evidence to keep: an empty answer means there was nothing to check.
+	 *
+	 * @param array<mixed> $evidence The guard's evidence.
+	 *
+	 * @return array<mixed>|null The evidence, or null when empty.
+	 */
+	private static function keptEvidence(array $evidence): ?array {
+		if ($evidence === []) {
+			return null;
+		}
+
+		return $evidence;
+	}//end keptEvidence()
 
 	/**
 	 * Whether a person's absence is in effect now.
@@ -177,7 +219,7 @@ class TaskSubstitution {
 	 * @spec openspec/changes/archive/2026-12-05-tasks-delegation-and-substitution/specs/flow-tasks/spec.md#requirement-a-task-goes-to-the-stand-in-of-an-absent-assignee
 	 */
 	public function absenceOf(string $uid): ?array {
-		if ($uid === '' || $this->availability === null || $this->users === null) {
+		if ($uid === '') {
 			return null;
 		}
 
@@ -187,12 +229,7 @@ class TaskSubstitution {
 				return null;
 			}
 
-			return [
-				'id' => $data->getId(),
-				'start' => $this->dateOf(timestamp: $data->getStartDate(), uid: $uid),
-				'end' => $this->dateOf(timestamp: $data->getEndDate(), uid: $uid),
-				'replacement' => $this->usableStandIn(absent: $uid, replacement: $data->getReplacementUserId()),
-			];
+			return $this->describeAbsence(data: $data, uid: $uid);
 		} catch (Throwable $failure) {
 			// An absence that cannot be read is treated as no absence: the task
 			// stays with the person it was given to, which is what happened
@@ -214,11 +251,7 @@ class TaskSubstitution {
 	 * @return IOutOfOfficeData|null The absence.
 	 */
 	private function currentAbsence(string $uid): ?IOutOfOfficeData {
-		if ($this->availability?->isEnabled() !== true) {
-			return null;
-		}
-
-		$user = $this->users?->get($uid);
+		$user = $this->absenceUser(uid: $uid);
 		if ($user === null) {
 			return null;
 		}
@@ -232,26 +265,70 @@ class TaskSubstitution {
 	}//end currentAbsence()
 
 	/**
+	 * The user whose absence may be read: null when absences are off or unknown, or the user is unknown.
+	 *
+	 * @param string $uid The person.
+	 *
+	 * @return IUser|null The user.
+	 */
+	private function absenceUser(string $uid): ?IUser {
+		if ($this->availability === null || $this->users === null || $this->availability->isEnabled() !== true) {
+			return null;
+		}
+
+		return $this->users->get($uid);
+	}//end absenceUser()
+
+	/**
+	 * An absence's id, its period as ISO dates in the person's own timezone, and its usable stand-in.
+	 *
+	 * @param IOutOfOfficeData $data The absence.
+	 * @param string           $uid  The absent person.
+	 *
+	 * @return array{id: string, start: string, end: string, replacement: string|null} The absence.
+	 */
+	private function describeAbsence(IOutOfOfficeData $data, string $uid): array {
+		return [
+			'id' => $data->getId(),
+			'start' => $this->dateOf(timestamp: $data->getStartDate(), uid: $uid),
+			'end' => $this->dateOf(timestamp: $data->getEndDate(), uid: $uid),
+			'replacement' => $this->usableStandIn(absent: $uid, replacement: (string)$data->getReplacementUserId()),
+		];
+	}//end describeAbsence()
+
+	/**
 	 * The stand-in, when it is a different, enabled user.
 	 *
 	 * @param string      $absent      The absent person.
-	 * @param string|null $replacement The replacement the absence names.
+	 * @param string $replacement The replacement the absence names, empty for none.
 	 *
 	 * @return string|null The stand-in, or null.
 	 */
-	private function usableStandIn(string $absent, ?string $replacement): ?string {
-		$standIn = trim((string)$replacement);
+	private function usableStandIn(string $absent, string $replacement): ?string {
+		$standIn = trim($replacement);
 		if ($standIn === '' || $standIn === $absent) {
 			return null;
 		}
 
-		$user = $this->users?->get($standIn);
-		if ($user === null || $user->isEnabled() === false) {
+		if ($this->isEnabledUser(uid: $standIn) === false) {
 			return null;
 		}
 
 		return $standIn;
 	}//end usableStandIn()
+
+	/**
+	 * Whether a user exists and is enabled.
+	 *
+	 * @param string $uid The user.
+	 *
+	 * @return bool True for an enabled user.
+	 */
+	private function isEnabledUser(string $uid): bool {
+		$user = $this->users?->get($uid);
+
+		return $user !== null && $user->isEnabled() !== false;
+	}//end isEnabledUser()
 
 	/**
 	 * An absence boundary as an ISO date in the person's own timezone.

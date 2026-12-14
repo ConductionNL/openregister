@@ -53,8 +53,8 @@ use OCA\OpenRegister\Service\ConfigurationDeployment\DeploymentRecords;
 use OCA\OpenRegister\Service\ConfigurationDeployment\DeploymentService;
 use OCA\OpenRegister\Service\ConfigurationDeployment\DeploymentValues;
 use OCA\OpenRegister\Service\ConfigurationService;
-use OCA\OpenRegister\Service\FileService;
 use OCA\OpenRegister\Kernel\Contracts\SchemaConfigurationCheckInterface;
+use OCA\OpenRegister\Kernel\Contracts\Core\ObjectReaderInterface;
 use OCA\OpenRegister\Kernel\Contracts\ObjectOperationsInterface;
 use OCA\OpenRegister\Kernel\Contracts\SchemaEditHistoryInterface;
 use OCA\OpenRegister\Kernel\Contracts\Search\SearchBackendSettingsInterface;
@@ -65,6 +65,8 @@ use OCA\OpenRegister\Service\Settings\FileSettingsHandler;
 use OCA\OpenRegister\Service\Settings\LlmSettingsHandler;
 use OCA\OpenRegister\Service\Settings\ObjectRetentionHandler;
 use OCA\OpenRegister\Service\Settings\SearchBackendHandler;
+use OCA\OpenRegister\Service\Settings\SettingsOperationHandlers;
+use OCA\OpenRegister\Service\Settings\SettingsStoreHandlers;
 use OCA\OpenRegister\Service\Settings\ValidationOperationsHandler;
 use OCA\OpenRegister\Service\SettingsService;
 use OCA\OpenRegister\Service\ShippedBaseline\DescriptorParts;
@@ -81,6 +83,7 @@ use OCA\OpenRegister\Service\Translation\TranslationProviderResolver;
 use OCP\AppFramework\Bootstrap\IRegistrationContext;
 use Psr\Container\ContainerInterface;
 use Psr\Log\LoggerInterface;
+use OCA\OpenRegister\Kernel\Compat\DirectServiceAliases;
 
 /**
  * Registers the configuration, settings and configuration deployment services:
@@ -101,9 +104,9 @@ final class ConfigurationServiceRegistrar {
 	 * @var array<string, array{0: string, 1: string}>
 	 */
 	private const OPTIONAL_IMPORT_SERVICES = [
-		'setFileService' => [\OCA\OpenRegister\Service\FileService::class, 'FileService'],
+		'setFileService' => [\OCA\OpenRegister\Kernel\Contracts\Core\StoredFileWriterInterface::class, 'FileService'],
 		'setRegisterFolderProvisioner' => [
-			\OCA\OpenRegister\Files\Service\File\RegisterFolderProvisionerInterface::class,
+			\OCA\OpenRegister\Kernel\Contracts\Files\RegisterFolderProvisioningInterface::class,
 			'RegisterFolderProvisioner',
 		],
 		'setNoteService' => [\OCA\OpenRegister\Kernel\Contracts\NoteServiceInterface::class, 'NoteService'],
@@ -145,6 +148,12 @@ final class ConfigurationServiceRegistrar {
 		'setSlugHandler' => [
 			\OCA\OpenRegister\Service\Object\SaveObject\ObjectSlugHandler::class,
 			'ObjectSlugHandler',
+		],
+		// Imports `components.flows` through the flow engine's port; without it
+		// flows are not imported at all.
+		'setFlowTransfer' => [
+			\OCA\OpenRegister\Kernel\Contracts\ConfigurationFlowTransferInterface::class,
+			'ConfigurationFlowTransfer',
 		],
 	];
 
@@ -308,12 +317,13 @@ final class ConfigurationServiceRegistrar {
 		$importJobRecorder = self::resolveImportJobRecorder(run: $run);
 		$schemaInstaller   = self::resolveSchemaInstaller(run: $run);
 
-		return new ConfigurationImportHandler(
-			catalog: new SchemaCatalog(
-				schemas: $run->container->get(SchemaMapperInterface::class),
-				registers: $run->container->get(RegisterMapperInterface::class),
-				tables: $run->container->get(MagicMapperInterface::class)
-			),
+		$catalog = new SchemaCatalog(
+			schemas: $run->container->get(SchemaMapperInterface::class),
+			registers: $run->container->get(RegisterMapperInterface::class),
+			tables: $run->container->get(MagicMapperInterface::class)
+		);
+
+		$services = new ImportHandlerServices(
 			records: new ConfigurationImportRecords(
 				configurations: $run->container->get('OCA\OpenRegister\Db\ConfigurationMapper'),
 				mappings: $run->container->get(MappingMapper::class),
@@ -328,10 +338,12 @@ final class ConfigurationServiceRegistrar {
 				installer: $schemaInstaller,
 				configurationCheck: $run->container->get(SchemaConfigurationCheckInterface::class)
 			),
-			logger: $run->logger,
+			objectService: $run->container->get(ObjectOperationsInterface::class),
 			appDataPath: $run->appDataPath,
-			objectService: $run->container->get(ObjectOperationsInterface::class)
+			logger: $run->logger
 		);
+
+		return new ConfigurationImportHandler(catalog: $catalog, services: $services);
 	}//end newImportHandler()
 
 	/**
@@ -448,11 +460,14 @@ final class ConfigurationServiceRegistrar {
 	 */
 	private static function buildExportHandler(ContainerInterface $container): ConfigurationExportHandler {
 		$exportHandler = new ConfigurationExportHandler(
-			schemaMapper: $container->get(SchemaMapperInterface::class),
-			registerMapper: $container->get(RegisterMapperInterface::class),
-			objectEntityMapper: $container->get(MagicMapperInterface::class),
-			configurationMapper: $container->get('OCA\OpenRegister\Db\ConfigurationMapper'),
+			mappers: new ExportHandlerMappers(
+				schemas: $container->get(SchemaMapperInterface::class),
+				registers: $container->get(RegisterMapperInterface::class),
+				objects: $container->get(ObjectReaderInterface::class),
+				configurations: $container->get('OCA\OpenRegister\Db\ConfigurationMapper')
+			),
 			mappingMapper: $container->get(MappingMapper::class),
+			flowTransfer: $container->get(\OCA\OpenRegister\Kernel\Contracts\ConfigurationFlowTransferInterface::class),
 			logger: $container->get('Psr\Log\LoggerInterface'),
 			readableObjects: $container->get(ReadableExportObjects::class)
 		);
@@ -535,7 +550,7 @@ final class ConfigurationServiceRegistrar {
 		$context->registerService(TenantKeyService::class, self::buildTenantKeyService(...));
 
 		// The search settings API reads the search backend settings through Search's contract.
-		$context->registerServiceAlias(SearchBackendSettingsInterface::class, SearchBackendHandler::class);
+		DirectServiceAliases::alias(context: $context, alias: SearchBackendSettingsInterface::class, target: SearchBackendHandler::class);
 	}//end registerSettingsServices()
 
 	/**
@@ -571,14 +586,18 @@ final class ConfigurationServiceRegistrar {
 			logger: $container->get('Psr\Log\LoggerInterface'),
 			db: $container->get('OCP\IDBConnection'),
 			container: $container,
-			validOpsHandler: $container->get(ValidationOperationsHandler::class),
-			searchBackendHandler: $container->get(SearchBackendHandler::class),
-			llmSettingsHandler: $container->get(LlmSettingsHandler::class),
-			fileSettingsHandler: $container->get(FileSettingsHandler::class),
-			objRetentionHandler: $container->get(ObjectRetentionHandler::class),
-			cacheSettingsHandler: $container->get(CacheSettingsHandler::class),
-			cfgSettingsHandler: $container->get(ConfigurationSettingsHandler::class),
-			draftGate: $container->get(SettingsDraftGate::class)
+			stores: new SettingsStoreHandlers(
+				llm: $container->get(LlmSettingsHandler::class),
+				file: $container->get(FileSettingsHandler::class),
+				retention: $container->get(ObjectRetentionHandler::class),
+				configuration: $container->get(ConfigurationSettingsHandler::class)
+			),
+			operations: new SettingsOperationHandlers(
+				validation: $container->get(ValidationOperationsHandler::class),
+				searchBackend: $container->get(SearchBackendHandler::class),
+				cache: $container->get(CacheSettingsHandler::class),
+				draftGate: $container->get(SettingsDraftGate::class)
+			)
 		);
 	}//end buildSettingsService()
 

@@ -75,6 +75,9 @@ use ReflectionClass;
  * @uses   \OCA\OpenRegister\Service\ObjectSource\DbalStatement
  * @uses   \OCA\OpenRegister\Service\ObjectSource\DbalTarget
  * @uses   \OCA\OpenRegister\Service\ObjectSource\SourcedTable
+ * @uses \OCA\OpenRegister\Service\ObjectSource\DbalIdShape
+ * @uses \OCA\OpenRegister\Service\ObjectSource\DbalReadGuards
+ * @uses \OCA\OpenRegister\AppInfo\ClassAliasMap
  */
 class VirtualRegisterReadThroughTest extends TestCase {
 

@@ -15,7 +15,7 @@
  *
  * @link https://www.OpenRegister.nl
  *
- * @spec openspec/changes/production-observability/specs/production-observability/spec.md#requirement-alerting-threshold-configuration
+ * @spec openspec/specs/production-observability/spec.md#requirement-alerting-threshold-configuration
  */
 
 declare(strict_types=1);

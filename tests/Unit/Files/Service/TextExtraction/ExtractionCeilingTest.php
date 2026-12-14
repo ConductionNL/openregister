@@ -223,4 +223,14 @@ final class ExtractionCeilingTest extends TestCase {
 
 		$this->assertSame(ExtractionCeiling::DEFAULT_BYTES, $this->metadataChunk()['ceiling_bytes']);
 	}//end testUnreadableSettingsUseTheDefault()
+	/**
+	 * A setting stored as a digit string is read as that number.
+	 *
+	 * @return void
+	 */
+	public function testADigitStringSettingIsReadAsANumber(): void {
+		$this->assertSame(2048, ExtractionCeiling::fromSettings(fileSettings: ['textExtraction' => ['maxBytes' => '2048']])->maxBytes);
+		$this->assertSame(3 * 1048576, ExtractionCeiling::fromSettings(fileSettings: ['maxFileSizeMB' => '3'])->maxBytes);
+		$this->assertSame(ExtractionCeiling::DEFAULT_BYTES, ExtractionCeiling::fromSettings(fileSettings: ['maxFileSizeMB' => '0'])->maxBytes);
+	}//end testADigitStringSettingIsReadAsANumber()
 }//end class

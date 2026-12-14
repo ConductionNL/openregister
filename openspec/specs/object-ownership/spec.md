@@ -17,14 +17,12 @@ answer to its owner, its owning group, administrators and invited principals onl
 - **GIVEN** a record declaring the `private` scope, owned by `alice`
 - **WHEN** `alice` updates it
 - **THEN** the update succeeds
-- @e2e exclude {owner admit path, covered by unit tests on the one resolver every path calls}
 
 #### Scenario: a stranger cannot edit a private record
 
 - **GIVEN** a record declaring the `private` scope, owned by `alice`
 - **WHEN** `mallory`, who is neither owner nor administrator nor invited, updates it
 - **THEN** the update is refused
-- @e2e exclude {owner admit path, covered by unit tests on the one resolver every path calls}
 
 ### Requirement: Ownership is derived from the authenticated actor and is never claimable (REQ-OWN-002)
 
@@ -40,20 +38,17 @@ restore rather than a claim.
 - **WHEN** a signed-in caller creates a record with `@self.owner` set to another user
 - **THEN** the create is refused with HTTP 403
 - **AND** no record is stored
-- @e2e exclude {asserted through the real creation path in SaveObjectOwnerClaimRefusalTest}
 
 #### Scenario: an update naming somebody else as owner is refused
 
 - **WHEN** a signed-in caller updates a record with `@self.owner` set to a third user
 - **THEN** the update is refused with HTTP 403
-- @e2e exclude {asserted through the real update path in SaveObjectOwnerClaimRefusalTest}
 
 #### Scenario: echoing the stored owner back is accepted
 
 - **GIVEN** a read that emitted `@self.owner`
 - **WHEN** the caller sends the same body back unchanged
 - **THEN** the write proceeds and the owner is unchanged
-- @e2e exclude {round-trip regression, covered by unit tests on the real update path}
 
 #### Scenario: a background write still restores an owner
 
@@ -74,7 +69,6 @@ refused.
 - **GIVEN** a private record owned by `alice` whose owning group is `redactie`
 - **WHEN** `bob`, a member of `redactie`, updates it
 - **THEN** the update succeeds
-- @e2e exclude {group admit path, covered by unit tests on the resolver and its predicate}
 
 #### Scenario: the record stays in the colleague's list
 
@@ -87,7 +81,6 @@ refused.
 
 - **WHEN** an owner names an owning group no instance group answers to
 - **THEN** the request is refused with HTTP 400
-- @e2e exclude {validation path, covered by unit tests}
 
 ### Requirement: A second person takes ownership themselves, and the handover is recorded and announced (REQ-OWN-004)
 
@@ -119,7 +112,6 @@ owner SHALL be notified, naming who took the record.
 - **WHEN** the owner claims their own record
 - **THEN** the response reports no change
 - **AND** no audit entry and no notification are produced
-- @e2e exclude {idempotence, covered by unit tests}
 
 ### Requirement: An owner is reassigned across many records in one action, and each is logged (REQ-OWN-005)
 
@@ -139,7 +131,6 @@ stopping the rest.
 
 - **WHEN** one of the named records does not exist
 - **THEN** it is reported in `failed` and the others still change hands
-- @e2e exclude {partial-failure path, covered by unit tests}
 
 #### Scenario: an ordinary caller cannot give a record away
 
@@ -167,13 +158,11 @@ terminate on a cyclic relation graph.
 - **GIVEN** a record owned by `alice` with a child record owned by `dave`
 - **WHEN** the record is reassigned with the cascade asked for
 - **THEN** the child is untouched
-- @e2e exclude {blast-radius assertion, covered by unit tests}
 
 #### Scenario: the cascade is off unless asked for
 
 - **WHEN** a handover is requested without the cascade
 - **THEN** no child is read and none is moved
-- @e2e exclude {default behaviour, covered by unit tests}
 
 ### Requirement: A group can hold the special right to manage a record's grants without owning the record (REQ-OWN-007)
 
@@ -222,39 +211,47 @@ MUST carry no more than the schema's rules give the holder, asked without the
 record (read opens read; update opens update and create; delete opens delete;
 no read, no grant). The holder MUST NOT get a view of the record's folder to
 make it: the share is made in the name of the account that owns the folder.
+- @e2e exclude no screen: the special right serves a service account through the sharing API, and its holder is not admitted to the record, so no page of theirs shows it; asserted by GrantManageSpecialRightTest::testAHolderWritesListsAndRevokesAGrantOnARecordItDoesNotOwn and ::testAHolderIsAnsweredCreatedThroughTheController
 
 #### Scenario: A holder may grant what the schema's rules give it, on a private record it cannot read
 - **GIVEN** the same entry, and schema `private-note`'s rules give `records-service` read and update
 - **WHEN** a caller in group `records-service` adds a read-and-update grant for user `reviewer` on a private record it is not otherwise admitted to
 - **THEN** the grant is stored and the caller is given no share of the record's folder
+- @e2e exclude no screen: the special right serves a service account through the sharing API, and its holder is not admitted to the record, so no page of theirs shows it; asserted by GrantManageSpecialRightTest::testAHolderMayGrantWhatTheSchemasRulesGiveItOnAPrivateRecordItCannotRead and ::testTheRightOpensNeitherTheScopeNorALinkNorAnInvitation
 
 #### Scenario: A holder's grant cannot carry more than the schema's rules give it
 - **GIVEN** the same entry, and schema `private-note`'s rules give `records-service` no delete
 - **WHEN** a caller in group `records-service` adds a grant carrying delete
 - **THEN** the request is refused and nothing is written
+- @e2e exclude no screen: the special right serves a service account through the sharing API, and its holder is not admitted to the record, so no page of theirs shows it; asserted by GrantManageSpecialRightTest::testAHoldersGrantCannotCarryAVerbTheSchemasRulesDoNotGiveIt and ::testWithoutACeilingAHolderGrantIsRefused
 
 #### Scenario: The right does not reach a schema it does not name
 - **GIVEN** the same entry
 - **WHEN** the caller adds a grant on a record of schema `case`
 - **THEN** the request is refused
+- @e2e exclude no screen: the special right serves a service account through the sharing API, and its holder is not admitted to the record, so no page of theirs shows it; asserted by GrantManageSpecialRightTest::testTheRightDoesNotReachARecordOfASchemaItDoesNotName
 
 #### Scenario: A caller without the right is refused
 - **GIVEN** a caller who is not the owner, not in the owning group, not an administrator and in no group that holds `grant_manage`
 - **WHEN** the caller lists, adds or revokes a grant through the sharing API
 - **THEN** each answer is HTTP 403 and nothing is written
+- @e2e exclude no screen: the special right serves a service account through the sharing API, and its holder is not admitted to the record, so no page of theirs shows it; asserted by GrantManageSpecialRightTest::testANonHolderIsRefusedWithAForbiddenStatus and ::testARefusedGrantLeavesNoAuditRow
 
 #### Scenario: A grant and its revoke are on the trail
 - **GIVEN** the holder of the right adds a read grant for user `reviewer` and then revokes it
 - **THEN** a `grant_added` and a `grant_revoked` entry name the record, `reviewer` and `admittedAs: special-right`
+- @e2e exclude no screen: the special right serves a service account through the sharing API, and its holder is not admitted to the record, so no page of theirs shows it; asserted by GrantManageSpecialRightTest::testEveryGrantAndRevokeLeavesAnAuditRowNamingHowTheCallerWasAdmitted
 
 #### Scenario: A holder cannot let itself in
 - **WHEN** a holder adds a grant for its own account, or for a group it is in, or names a group it is in as the owning group
 - **THEN** the request is refused and nothing is written
+- @e2e exclude no screen: the special right serves a service account through the sharing API, and its holder is not admitted to the record, so no page of theirs shows it; asserted by GrantManageSpecialRightTest::testAHolderMayNotGrantToItself and ::testAHolderMayNotNameItsOwnGroupAsTheOwner, and GrantManageGuardGoldenTest::testLetsItselfInPinsEveryOutcome
 
 #### Scenario: A holder is not admitted to the record
 - **GIVEN** a holder with no grant on the record and no rule that admits it
 - **WHEN** the holder reads or changes the record
 - **THEN** the record's own rules decide, and the special right is not consulted
+- @e2e exclude no screen: the special right serves a service account through the sharing API, and its holder is not admitted to the record, so no page of theirs shows it; asserted by GrantManageSpecialRightTest::testAHolderIsNotAdmittedToTheRecordItself and ::testTheReadSideDoesNotKnowTheSpecialRight
 
 #### Scenario: An owner and an administrator are unaffected
 - **WHEN** the record's owner or an administrator manages its grants
@@ -275,10 +272,12 @@ kept per group: giving it again replaces the group's entry.
 - **GIVEN** a member of the organisation who is neither its owner nor an administrator
 - **WHEN** they send an authorization block that adds a group to `grant_manage`
 - **THEN** the answer is HTTP 403 and the stored list is unchanged
+- @e2e exclude no screen: the Special rights tab is read-only for a member (EditOrganisation canChangeSpecialRights), so the refused write can only be sent over the API; asserted by OrganisationGrantManageGuardTest::testAMemberMayNotChangeWhoHoldsTheRight and OrganisationSpecialRightsEditTest::testAMemberIsRefusedWith403
 
 #### Scenario: A member drops the key
 - **WHEN** the same member sends an authorization block without `grant_manage` while the stored list is not empty
 - **THEN** the answer is HTTP 403 and the stored list is unchanged
+- @e2e exclude no screen: the Special rights tab is read-only for a member (EditOrganisation canChangeSpecialRights), so the refused write can only be sent over the API; asserted by OrganisationGrantManageGuardTest::testAMemberMayNotChangeWhoHoldsTheRight and ::testARefusedChangeRecordsNothing
 
 #### Scenario: A change of the list is on the trail
 - **WHEN** an administrator or the owner changes the list under `grant_manage`

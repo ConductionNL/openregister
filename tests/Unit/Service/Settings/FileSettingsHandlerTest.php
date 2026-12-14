@@ -14,11 +14,16 @@ declare(strict_types=1);
 
 namespace OCA\OpenRegister\Tests\Unit\Service\Settings;
 
+use OCA\OpenRegister\Files\Service\FileSettingRules;
+use OCA\OpenRegister\Kernel\Contracts\Processes\ReviewPolicySettingsInterface;
+use OCA\OpenRegister\Service\Decision\ReviewPolicyResolver;
 use OCA\OpenRegister\Service\Settings\FileSettingsHandler;
 use OCP\IAppConfig;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
+use Psr\Container\ContainerInterface;
+use ReflectionClass;
 use RuntimeException;
 
 /**
@@ -42,7 +47,7 @@ class FileSettingsHandlerTest extends TestCase {
 		parent::setUp();
 
 		$this->appConfig = $this->createMock(IAppConfig::class);
-		$this->handler = new FileSettingsHandler($this->appConfig);
+		$this->handler = new FileSettingsHandler($this->appConfig, rules: new FileSettingRules());
 	}
 
 	/**
@@ -350,6 +355,23 @@ class FileSettingsHandlerTest extends TestCase {
 	}
 
 	/**
+	 * A handler built without the container cannot check a review default:
+	 * the save is refused and nothing is stored.
+	 *
+	 * @return void
+	 */
+	public function testAReviewDefaultWithoutTheReviewPolicyIsRefused(): void {
+		$this->appConfig->method('getValueString')->willReturnCallback(
+			static fn (string $app, string $key, string $default = ''): string => $default
+		);
+		$this->appConfig->expects($this->never())->method('setValueString');
+
+		$this->expectException(\RuntimeException::class);
+		$this->expectExceptionMessage('A review default cannot be checked without the review policy.');
+		$this->handler->updateFileSettingsOnly(['anonymisationReview' => ['ownership' => 'decider']]);
+	}
+
+	/**
 	 * The instance review default is kept, normalised, and an unsound one is refused.
 	 *
 	 * @return void
@@ -372,6 +394,13 @@ class FileSettingsHandlerTest extends TestCase {
 				return ($key === 'fileManagement' ? $stored : $default);
 			}
 		);
+
+		// The handler checks a review default through the Processes port, looked up when a default is saved.
+		// normalise() reads none of the resolver's collaborators, so the real resolver is built without them.
+		$reviewPolicy = (new ReflectionClass(ReviewPolicyResolver::class))->newInstanceWithoutConstructor();
+		$container = $this->createMock(ContainerInterface::class);
+		$container->method('get')->with(ReviewPolicySettingsInterface::class)->willReturn($reviewPolicy);
+		$this->handler = new FileSettingsHandler(appConfig: $this->appConfig, rules: new FileSettingRules(), container: $container);
 
 		$kept = ['ownership' => 'decider', 'supervisors' => ['woo-coordinator'], 'hideOthers' => false];
 		$result = $this->handler->updateFileSettingsOnly(['anonymisationReview' => ['ownership' => 'decider', 'supervisors' => ['woo-coordinator']]]);

@@ -62,6 +62,8 @@ use Psr\Log\LoggerInterface;
 #[UsesClass(\OCA\OpenRegister\Service\Configuration\SchemaImportSteps::class)]
 #[UsesClass(\OCA\OpenRegister\Service\Configuration\ShippedRegisterBaseline::class)]
 #[UsesClass(\OCA\OpenRegister\Service\Schemas\SchemaRefInRegister::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Contract\ObjectSelection::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Contract\SearchOptions::class)]
 class ImportHandlerSeedReferenceGoldenTest extends TestCase {
 
 	/**
@@ -309,15 +311,17 @@ class ImportHandlerSeedReferenceGoldenTest extends TestCase {
 				schemas: $schemaMapper,
 				tables: $this->createMock(MagicMapper::class)
 			),
-			records: new \OCA\OpenRegister\Service\Configuration\ConfigurationImportRecords(
-				configurations: $this->createMock(ConfigurationMapper::class),
-				mappings: $this->createMock(MappingMapper::class),
-				appConfig: $this->createMock(IAppConfig::class)
-			),
-			schemaSteps: new \OCA\OpenRegister\Service\Configuration\SchemaImportSteps(),
-			logger: $logger,
-			appDataPath: '/tmp',
-			objectService: $objectService
+			services: new \OCA\OpenRegister\Service\Configuration\ImportHandlerServices(
+				records: new \OCA\OpenRegister\Service\Configuration\ConfigurationImportRecords(
+					configurations: $this->createMock(ConfigurationMapper::class),
+					mappings: $this->createMock(MappingMapper::class),
+					appConfig: $this->createMock(IAppConfig::class)
+				),
+				schemaSteps: new \OCA\OpenRegister\Service\Configuration\SchemaImportSteps(),
+				objectService: $objectService,
+				appDataPath: '/tmp',
+				logger: $logger
+			)
 		);
 
 		$method = new \ReflectionMethod(ImportHandler::class, 'resolveSeedReferenceTokens');

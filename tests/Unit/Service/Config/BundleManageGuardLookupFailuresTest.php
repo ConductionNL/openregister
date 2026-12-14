@@ -1,0 +1,114 @@
+<?php
+
+/**
+ * BundleManageGuard: lookups that throw refuse, and a components list that is no list names nothing.
+ *
+ * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
+ * SPDX-License-Identifier: EUPL-1.2
+ *
+ * @category Test
+ * @package  OCA\OpenRegister\Tests\Unit\Service\Config
+ *
+ * @author    Conduction Development Team <info@conduction.nl>
+ * @copyright 2026 Conduction B.V.
+ * @license   EUPL-1.2 https://joinup.ec.europa.eu/collection/eupl/eupl-text-eupl-12
+ *
+ * @link https://www.OpenRegister.app
+ */
+
+declare(strict_types=1);
+
+// phpcs:disable CustomSniffs.Functions.NamedParameters.RequireNamedParameters -- PHPUnit assertion helpers use positional args.
+
+namespace OCA\OpenRegister\Tests\Unit\Service\Config;
+
+use OCA\OpenRegister\Db\Schema;
+use OCA\OpenRegister\Db\RegisterMapperInterface;
+use OCA\OpenRegister\Db\SchemaMapperInterface;
+use OCA\OpenRegister\Exception\NotAuthorizedException;
+use OCA\OpenRegister\Service\Config\BundleManageGuard;
+use OCP\IGroupManager;
+use OCP\IUser;
+use OCP\IUserSession;
+use PHPUnit\Framework\MockObject\MockObject;
+use PHPUnit\Framework\TestCase;
+use RuntimeException;
+
+/**
+ * @covers \OCA\OpenRegister\Service\Config\BundleManageGuard
+ * @uses   \OCA\OpenRegister\Kernel\Contracts\AdministratorCheck
+ * @uses   \OCA\OpenRegister\Db\Schema
+ * @uses   \OCA\OpenRegister\Exception\NotAuthorizedException
+ */
+class BundleManageGuardLookupFailuresTest extends TestCase {
+
+	private RegisterMapperInterface&MockObject $registers;
+
+	private SchemaMapperInterface&MockObject $schemas;
+
+	private IGroupManager&MockObject $groups;
+
+	private BundleManageGuard $guard;
+
+	/**
+	 * A signed-in non-administrator.
+	 *
+	 * @return void
+	 */
+	protected function setUp(): void {
+		$user = $this->createMock(IUser::class);
+		$user->method('getUID')->willReturn('alice');
+		$session = $this->createMock(IUserSession::class);
+		$session->method('getUser')->willReturn($user);
+
+		$this->registers = $this->createMock(RegisterMapperInterface::class);
+		$this->schemas   = $this->createMock(SchemaMapperInterface::class);
+		$this->groups    = $this->createMock(IGroupManager::class);
+		$this->groups->method('isAdmin')->willReturn(false);
+		$this->guard = new BundleManageGuard($this->registers, $this->schemas, $session, $this->groups);
+	}//end setUp()
+
+	/**
+	 * A schema lookup that throws refuses the bundle.
+	 *
+	 * @return void
+	 */
+	public function testAFailingSchemaLookupRefuses(): void {
+		$this->schemas->method('findAllByIdentifier')->willThrowException(new RuntimeException('db down'));
+
+		$this->expectException(NotAuthorizedException::class);
+		$this->expectExceptionMessage('This bundle would change a schema you may not manage');
+
+		$this->guard->assertAllowed(['components' => ['schemas' => ['publication' => []]]]);
+	}//end testAFailingSchemaLookupRefuses()
+
+	/**
+	 * A group lookup that throws admits nobody.
+	 *
+	 * @return void
+	 */
+	public function testAFailingGroupLookupRefuses(): void {
+		$schema = new Schema();
+		$schema->setAuthorization(['manage' => ['editors']]);
+		$this->schemas->method('findAllByIdentifier')->willReturn([$schema]);
+		$this->groups->method('getUserGroupIds')->willThrowException(new RuntimeException('ldap down'));
+
+		$this->expectException(NotAuthorizedException::class);
+		$this->expectExceptionMessage('This bundle would change a schema you may not manage');
+
+		$this->guard->assertAllowed(['components' => ['schemas' => ['publication' => []]]]);
+	}//end testAFailingGroupLookupRefuses()
+
+	/**
+	 * Components that are no list name nothing to check.
+	 *
+	 * @return void
+	 */
+	public function testComponentsThatAreNoListNameNothing(): void {
+		$this->registers->expects($this->never())->method('findAllByIdentifier');
+		$this->schemas->expects($this->never())->method('findAllByIdentifier');
+
+		$this->guard->assertAllowed(['components' => ['registers' => 'publicatie', 'schemas' => 7]]);
+		$this->addToAssertionCount(1);
+	}//end testComponentsThatAreNoListNameNothing()
+}//end class

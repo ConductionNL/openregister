@@ -11,7 +11,7 @@ namespace OCA\OpenRegister\Tests\Unit\Service;
 
 // phpcs:disable CustomSniffs.Functions.NamedParameters.RequireNamedParameters -- PHPUnit positional assertions.
 
-use OCA\OpenRegister\Service\Audit\AuditCategory;
+use OCA\OpenRegister\Kernel\Contracts\AuditCategory;
 use OCA\OpenRegister\Service\BulkJob\ReversibilityDeclarationException;
 use OCA\OpenRegister\Service\Calculation\CalculationDeclarationException;
 use OCA\OpenRegister\Service\Consent\ConsentDeclarationException;
@@ -27,7 +27,7 @@ use PHPUnit\Framework\TestCase;
  * @covers \OCA\OpenRegister\Service\Consent\ConsentDeclarationException
  * @covers \OCA\OpenRegister\Service\Decision\ReviewDeclarationException
  * @covers \OCA\OpenRegister\Service\Rules\DependentValueDeclarationException
- * @covers \OCA\OpenRegister\Service\Audit\AuditCategory
+ * @covers \OCA\OpenRegister\Kernel\Contracts\AuditCategory
  *
  * @spec openspec/changes/unit-test-coverage/specs/unit-test-coverage/spec.md
  */

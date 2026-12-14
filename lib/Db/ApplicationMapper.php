@@ -53,10 +53,7 @@ use OCP\IUserSession;
  *
  * @link https://OpenRegister.app
  *
- * @method Application insert(Entity $entity)
- * @method Application update(Entity $entity)
  * @method Application insertOrUpdate(Entity $entity)
- * @method Application delete(Entity $entity)
  * @method Application findEntity(IQueryBuilder $query)
  * @method list<Application> findEntities(IQueryBuilder $query)
  *

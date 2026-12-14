@@ -20,6 +20,7 @@ namespace OCA\OpenRegister\Notification;
 
 use OCP\IL10N;
 use OCP\IURLGenerator;
+use OCP\Notification\IAction;
 use OCP\Notification\INotification;
 
 /**
@@ -242,7 +243,7 @@ class AccessSubjectRenderer extends SubjectRenderer {
 
 		$url = $this->urlGenerator->linkToRouteAbsolute(routeName: 'files.view.index') . '?dir=' . rawurlencode('/' . trim($folder, '/'));
 		$open = $this->primaryAction(notification: $notification, label: $l->t('Open files'));
-		$notification->addParsedAction($open->setLink(link: $url, requestType: 'GET'));
+		$notification->addParsedAction($open->setLink(link: $url, requestType: IAction::TYPE_WEB));
 
 		return $notification;
 	}//end auditExportReady()

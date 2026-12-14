@@ -105,6 +105,18 @@ interface FlowServiceInterface {
 	public function updateShares(string $uuid, mixed $entries): Flow;
 
 	/**
+	 * Replace the author's pinned step output on the flow's draft.
+	 *
+	 * @param string $uuid The flow uuid.
+	 * @param mixed  $pins The new pin map, step id to item list; empty clears.
+	 *
+	 * @return Flow The stored flow.
+	 *
+	 * @spec openspec/specs/flow-pins/spec.md#requirement-an-author-keeps-pinned-step-output-on-the-draft-req-pin-003
+	 */
+	public function updatePins(string $uuid, mixed $pins): Flow;
+
+	/**
 	 * The flows shared with the caller, not their own.
 	 *
 	 * @param \OCA\OpenRegister\Kernel\Contracts\ListQuery $query The page.
@@ -172,6 +184,20 @@ interface FlowServiceInterface {
 	 * @return void
 	 */
 	public function deleteStored(Flow $flow): void;
+
+	/**
+	 * Refuse a flow document with a step whose node right the caller lacks.
+	 *
+	 * @param array<string, mixed>      $document The flow's `nodes` and `edges`.
+	 * @param array<string, mixed>|null $stored   The stored document it replaces, if any.
+	 *
+	 * @return void
+	 *
+	 * @throws FlowNodeRightRefused For the first step whose right the caller lacks.
+	 *
+	 * @spec openspec/specs/flow-engine/spec.md#requirement-a-flow-with-a-restricted-step-is-saved-only-by-someone-who-holds-its-right
+	 */
+	public function assertCallerMayAuthor(array $document, ?array $stored = null): void;
 
 	/**
 	 * Queue a manual run of a flow the caller owns.

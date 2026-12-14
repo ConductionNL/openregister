@@ -19,6 +19,7 @@
 namespace OCA\OpenRegister\Tests\Unit\Service;
 
 use OCA\OpenRegister\Service\ScriptManifestLoader;
+use OCA\OpenRegister\Tests\Support\FunctionShadow;
 use PHPUnit\Framework\TestCase;
 
 class ScriptManifestLoaderTest extends TestCase {
@@ -46,6 +47,7 @@ class ScriptManifestLoaderTest extends TestCase {
 	 * @return void
 	 */
 	protected function tearDown(): void {
+		FunctionShadow::reset();
 		foreach (['entrypoints', 'page-chunks'] as $name) {
 			$manifest = $this->jsDir . '/openregister-' . $name . '.json';
 			if (is_file($manifest) === true) {
@@ -140,6 +142,28 @@ class ScriptManifestLoaderTest extends TestCase {
 
 		$this->assertNull($result);
 	}//end testReturnsNullWhenManifestMalformed()
+
+	/**
+	 * Unreadable manifest: a manifest file that exists but cannot be read resolves to null.
+	 *
+	 * @return void
+	 */
+	public function testReturnsNullWhenManifestUnreadable(): void {
+		$this->writeManifest('{"main": ["openregister-main.js"]}');
+		$manifest = $this->jsDir . '/openregister-entrypoints.json';
+		FunctionShadow::override(
+			'file_get_contents',
+			static fn (array $args, callable $real): string|false => ($args[0] === $manifest) ? false : $real(...$args)
+		);
+
+		$result = ScriptManifestLoader::resolveEntryScripts(
+			appId: 'openregister',
+			entry: 'main',
+			jsDirectory: $this->jsDir
+		);
+
+		$this->assertNull($result);
+	}//end testReturnsNullWhenManifestUnreadable()
 
 	/**
 	 * Unknown entry: a valid manifest that does not list the requested entry

@@ -52,10 +52,10 @@ use OCA\OpenRegister\Db\ObjectEntity;
 use OCA\OpenRegister\Event\ObjectCreatedEvent;
 use OCA\OpenRegister\Event\ObjectDeletedEvent;
 use OCA\OpenRegister\Event\ObjectUpdatedEvent;
+use OCA\OpenRegister\Kernel\Contracts\Core\ObjectAccessInterface;
+use OCA\OpenRegister\Kernel\Contracts\Notifications\MessageChannelsInterface;
 use OCA\OpenRegister\Kernel\Contracts\Processes\ObjectWritePushInterface;
 use OCA\OpenRegister\Listener\Support\PushSlugResolver;
-use OCA\OpenRegister\Push\PushChannels;
-use OCA\OpenRegister\Service\Object\ObjectReadersInterface;
 use OCP\EventDispatcher\Event;
 use OCP\EventDispatcher\IEventListener;
 use OCA\OpenRegister\Listener\Support\NotifyPushPlatform;
@@ -122,7 +122,7 @@ class NotifyPushListener implements IEventListener, PresencePushInterface, Objec
 	 * Constructor.
 	 *
 	 * @param NotifyPushPlatform $platform Logger, container and app config.
-	 * @param ObjectReadersInterface $permissionHandler RBAC handler for reader-list resolution.
+	 * @param ObjectAccessInterface $permissionHandler RBAC handler for reader-list resolution.
 	 * @param PushSlugResolver $slugs Resolves register and schema slugs as the system.
 	 * @param CollectionHint $hint Sends the collection hints that name no reader groups.
 	 *
@@ -130,7 +130,7 @@ class NotifyPushListener implements IEventListener, PresencePushInterface, Objec
 	 */
 	public function __construct(
 		private readonly NotifyPushPlatform $platform,
-		private readonly ObjectReadersInterface $permissionHandler,
+		private readonly ObjectAccessInterface $permissionHandler,
 		private readonly PushSlugResolver $slugs,
 		private readonly CollectionHint $hint=new CollectionHint(),
 	) {
@@ -303,16 +303,16 @@ class NotifyPushListener implements IEventListener, PresencePushInterface, Objec
 				pushed: $this->hint->toOpenCollection(
 					queue: $run->queue,
 					open: $this->permissionHandler->readsAreOpen(object: $run->object),
-					channel: $this->hint->channelFor(prefix: PushChannels::OR_COLLECTION, payload: $run->payload),
+					channel: $this->hint->channelFor(prefix: MessageChannelsInterface::PUSH_COLLECTION, payload: $run->payload),
 					payload: $run->payload
 				)
 			);
 			return;
 		}
 
-		$pushed = $this->pushToUsers(run: $run, channel: PushChannels::OR_OBJECT . '-' . $run->payload['uuid']);
+		$pushed = $this->pushToUsers(run: $run, channel: MessageChannelsInterface::PUSH_OBJECT . '-' . $run->payload['uuid']);
 
-		$collectionChannel = $this->hint->channelFor(prefix: PushChannels::OR_COLLECTION, payload: $run->payload);
+		$collectionChannel = $this->hint->channelFor(prefix: MessageChannelsInterface::PUSH_COLLECTION, payload: $run->payload);
 		if ($collectionChannel !== null) {
 			$pushed = ($this->pushToUsers(run: $run, channel: $collectionChannel) || $pushed);
 		}
@@ -488,7 +488,7 @@ class NotifyPushListener implements IEventListener, PresencePushInterface, Objec
 	 * @spec openspec/specs/realtime-updates/spec.md
 	 */
 	public static function flushBatch(object $queue, CollectionHint $hint=new CollectionHint()): void {
-		$hint->flush(queue: $queue, prefix: PushChannels::OR_COLLECTION, entries: array_values(self::$batchedCollections));
+		$hint->flush(queue: $queue, prefix: MessageChannelsInterface::PUSH_COLLECTION, entries: array_values(self::$batchedCollections));
 
 		self::$batchedCollections = [];
 		self::$seen = [];
@@ -578,6 +578,6 @@ class NotifyPushListener implements IEventListener, PresencePushInterface, Objec
 		$run->payload = ['action' => 'presence', 'uuid' => $uuid, 'present' => array_values($present)];
 		$run->readers = $this->permissionHandler->getReadableByUsers(object: $object);
 
-		return $this->pushToUsers(run: $run, channel: PushChannels::OR_OBJECT . '-' . $uuid);
+		return $this->pushToUsers(run: $run, channel: MessageChannelsInterface::PUSH_OBJECT . '-' . $uuid);
 	}//end pushPresence()
 }//end class

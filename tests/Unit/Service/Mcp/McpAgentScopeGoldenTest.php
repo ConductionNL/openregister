@@ -23,6 +23,8 @@ declare(strict_types=1);
 namespace OCA\OpenRegister\Tests\Unit\Service\Mcp;
 
 use InvalidArgumentException;
+use OCA\OpenRegister\Kernel\Contracts\Core\ToolInvocation;
+use OCA\OpenRegister\Kernel\Contracts\Core\ToolCallAuditInterface;
 use OCA\OpenRegister\Kernel\Contracts\AgentMapperInterface;
 use OCA\OpenRegister\Mcp\Db\Agent;
 use OCA\OpenRegister\Mcp\Service\Mcp\McpToolCatalogueInterface;
@@ -33,7 +35,7 @@ use OCA\OpenRegister\Service\Mcp\ToolCall;
 use OCP\AppFramework\Db\DoesNotExistException;
 use OCP\ICache;
 use OCP\ICacheFactory;
-use OCA\OpenRegister\Service\Rbac\OrganisationSpecialRights;
+use OCA\OpenRegister\Kernel\Contracts\Core\ObjectGrantsInterface;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\NullLogger;
@@ -54,6 +56,25 @@ class McpAgentScopeGoldenTest extends TestCase {
 	private array $cached = [];
 
 	private McpAgentScope $scope;
+
+	/**
+	 * Audit rows the scope wrote.
+	 *
+	 * @var array<int, ToolInvocation>
+	 */
+	private array $audited = [];
+
+	/**
+	 * Whether writing an audit row fails.
+	 */
+	private bool $auditFails = false;
+
+	/**
+	 * Error messages the scope logged.
+	 *
+	 * @var array<int, string>
+	 */
+	private array $errors = [];
 
 	protected function setUp(): void {
 		parent::setUp();
@@ -80,11 +101,34 @@ class McpAgentScopeGoldenTest extends TestCase {
 		$tools = $this->createMock(McpToolCatalogueInterface::class);
 		$tools->method('listTools')->willReturn(['tools' => self::catalog()]);
 
-		$specialRights = $this->createMock(OrganisationSpecialRights::class);
+		$specialRights = $this->createMock(ObjectGrantsInterface::class);
 		$specialRights->method('mayUse')->willReturn(true);
 
-		$this->scope = new McpAgentScope($agentMapper, new ToolGrantResolver(), $tools, $cacheFactory, new NullLogger(), $specialRights);
+		$audit = $this->createMock(ToolCallAuditInterface::class);
+		$audit->method('recordToolCall')->willReturnCallback(function (string $toolId, string $paramsDigest, array $resultSummary): void {
+			if ($this->auditFails === true) {
+				throw new \RuntimeException('audit store is down');
+			}
+			$this->audited[] = new ToolInvocation($toolId, $paramsDigest, $resultSummary);
+		});
+
+		$this->scope = new McpAgentScope($agentMapper, new ToolGrantResolver(), $tools, $cacheFactory, $this->recordingLogger(), $specialRights, $audit);
 	}//end setUp()
+
+	private function recordingLogger(): NullLogger {
+		$errors = &$this->errors;
+		return new class ($errors) extends NullLogger {
+			/**
+			 * @param array<int, string> $errors
+			 */
+			public function __construct(private array &$errors) {
+			}
+
+			public function error(\Stringable|string $message, array $context = []): void {
+				$this->errors[] = $message . ' [' . ($context['tool'] ?? '') . '] ' . ($context['error'] ?? '');
+			}
+		};
+	}//end recordingLogger()
 
 	/**
 	 * @return array<int, array<string, mixed>>
@@ -201,7 +245,37 @@ class McpAgentScopeGoldenTest extends TestCase {
 		$this->scope->bind('s1', 'a1');
 
 		$this->assertSame($expected, $this->refusal('s1', 'alice', $name, $arguments));
+		$this->assertCount(($expected === null ? 0 : 1), $this->audited, 'one audit row per refusal, none for a call that may run');
 	}//end testToolCallOutcome()
+
+	public function testAnArgumentScopeRefusalNamesToolArgumentAndConstraintInTheAuditTrail(): void {
+		$this->agent('a1', ['openregister.objects.search?register=in:zaken,hr']);
+		$this->scope->bind('s1', 'a1');
+
+		$this->assertNotNull($this->refusal('s1', 'alice', 'openregister_objects_search', ['register' => 'fin', 'query' => 'Jansen']));
+
+		$this->assertCount(1, $this->audited);
+		$row = $this->audited[0];
+		$this->assertSame('openregister.objects.search', $row->toolId);
+		$this->assertSame(hash('sha256', '{"query":"Jansen","register":"fin"}'), $row->paramsDigest);
+		$this->assertTrue($row->resultSummary['isError']);
+		$this->assertSame('argument-scope', $row->resultSummary['refused']);
+		$this->assertSame('register', $row->resultSummary['argument']);
+		$this->assertSame('register in zaken, hr', $row->resultSummary['constraint']);
+		$this->assertSame('a1', $row->resultSummary['agent']);
+		$this->assertStringNotContainsString('Jansen', json_encode($row->resultSummary), 'argument values stay out of the row');
+	}//end testAnArgumentScopeRefusalNamesToolArgumentAndConstraintInTheAuditTrail()
+
+	public function testAToolOutsideTheGrantIsAuditedAsNotGranted(): void {
+		$this->agent('a1', ['openregister.objects.search']);
+		$this->scope->bind('s1', 'a1');
+
+		$this->assertNotNull($this->refusal('s1', 'alice', 'openregister.objects.delete', ['id' => 'x']));
+
+		$this->assertCount(1, $this->audited);
+		$this->assertSame('openregister.objects.delete', $this->audited[0]->toolId);
+		$this->assertSame('not-granted', $this->audited[0]->resultSummary['refused']);
+	}//end testAToolOutsideTheGrantIsAuditedAsNotGranted()
 
 	public function testABoundAgentThatTurnedPrivateRefusesEveryPath(): void {
 		$this->agent('p1', ['openregister.objects.search'], private: true);
@@ -220,4 +294,18 @@ class McpAgentScopeGoldenTest extends TestCase {
 		$this->assertSame('Agent off is not available to this user', $this->refusal('s1', 'alice', 'openregister.objects.search', []));
 		$this->assertSame('Unknown agent: gone', $this->refusal('s2', 'alice', 'openregister.objects.search', []));
 	}//end testABoundAgentThatIsGoneOrInactiveRefuses()
+
+	public function testARefusalStillRefusesWhenTheAuditTrailCannotBeWritten(): void {
+		$this->agent('a1', ['openregister.objects.search']);
+		$this->scope->bind('s1', 'a1');
+		$this->auditFails = true;
+
+		$this->assertNotNull($this->refusal('s1', 'alice', 'openregister.objects.delete', ['id' => 'x']));
+
+		$this->assertSame([], $this->audited);
+		$this->assertSame(
+			['[MCP] Failed to write the refused tool call to the audit trail [openregister.objects.delete] audit store is down'],
+			$this->errors
+		);
+	}//end testARefusalStillRefusesWhenTheAuditTrailCannotBeWritten()
 }//end class

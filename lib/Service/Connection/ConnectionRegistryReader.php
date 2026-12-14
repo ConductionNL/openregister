@@ -32,7 +32,7 @@ use JsonSerializable;
 use OCA\OpenRegister\Db\Register;
 use OCA\OpenRegister\Db\RegisterMapperInterface;
 use OCA\OpenRegister\Db\SchemaMapperInterface;
-use OCA\OpenRegister\Service\ObjectService;
+use OCA\OpenRegister\Kernel\Contracts\ObjectOperationsInterface;
 use OCP\AppFramework\Db\DoesNotExistException;
 
 /**
@@ -50,16 +50,16 @@ class ConnectionRegistryReader {
 	/**
 	 * Constructor.
 	 *
-	 * @param RegisterMapperInterface $registers The registers.
-	 * @param SchemaMapperInterface   $schemas   The schemas.
-	 * @param ObjectService           $objects   The object reads.
+	 * @param RegisterMapperInterface   $registers The registers.
+	 * @param SchemaMapperInterface     $schemas   The schemas.
+	 * @param ObjectOperationsInterface $objects   The object reads.
 	 *
 	 * @spec openspec/specs/scheduled-report-jobs/spec.md#requirement-a-scheduled-report-can-be-a-daily-connection-health-report
 	 */
 	public function __construct(
 		private readonly RegisterMapperInterface $registers,
 		private readonly SchemaMapperInterface $schemas,
-		private readonly ObjectService $objects,
+		private readonly ObjectOperationsInterface $objects,
 	) {
 	}//end __construct()
 
@@ -78,7 +78,7 @@ class ConnectionRegistryReader {
 	 */
 	public function rows(string $schemaSlug, int $limit, array $sort = []): array {
 		$register = $this->register();
-		$schema = $this->schemas->findBySlugInIds(slug: $schemaSlug, schemaIds: (array)($register->getSchemas() ?? []));
+		$schema = $this->schemas->findBySlugInIds(slug: $schemaSlug, schemaIds: (array)($register->getSchemas()));
 		if ($schema === null) {
 			return [];
 		}

@@ -49,6 +49,7 @@ use stdClass;
  * @uses \OCA\OpenRegister\Db\Schema\AnnotationVocabulary
  * @uses \OCA\OpenRegister\Service\Organisation\OrganisationAnnotation
  * @uses \OCA\OpenRegister\Service\SystemOperationContext
+ * @uses \OCA\OpenRegister\Service\AnonymousEvaluationContext
  */
 final class OrganisationFromPropertyFailClosedTest extends TestCase {
 

@@ -34,6 +34,7 @@ use OCA\OpenRegister\Event\ObjectUpdatedEvent;
  * @covers \OCA\OpenRegister\AppHost\Scheduling\CompiledScheduleFlow
  * @covers \OCA\OpenRegister\AppHost\Scheduling\ScheduleRelease
  * @covers \OCA\OpenRegister\AppHost\Scheduling\ScheduleAuditTrail
+ * @uses   \OCA\OpenRegister\Service\Audit\AuditEntryWriter
  * @covers \OCA\OpenRegister\AppHost\Scheduling\ScheduleRefusals
  * @covers \OCA\OpenRegister\Service\Flow\FlowTenantMembership
  * @covers \OCA\OpenRegister\Db\Flow
@@ -81,6 +82,9 @@ use OCA\OpenRegister\Event\ObjectUpdatedEvent;
  * @uses \OCA\OpenRegister\Contract\ObjectFindOptions
  * @uses \OCA\OpenRegister\Service\Flow\FlowCredentialIdentity
  * @uses \OCA\OpenRegister\Service\Flow\FlowWebhookResponse
+ * @uses \OCA\OpenRegister\Exception\DatabaseErrorChain
+ * @uses \OCA\OpenRegister\Db\MagicMapper\StatisticsScope
+ * @uses \OCA\OpenRegister\AppInfo\ClassAliasMap
  */
 class ManifestScheduleEndToEndTest extends ManifestScheduleHarness {
 	public function testACronScheduleInAPublishedManifestFiresAsAFlowRun(): void {

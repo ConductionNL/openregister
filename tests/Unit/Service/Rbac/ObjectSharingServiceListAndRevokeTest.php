@@ -25,7 +25,7 @@ namespace OCA\OpenRegister\Tests\Unit\Service\Rbac;
 use DateTime;
 use InvalidArgumentException;
 use OCA\OpenRegister\Db\ObjectEntity;
-use OCA\OpenRegister\Service\File\FolderManagementHandler;
+use OCA\OpenRegister\Kernel\Contracts\Core\ObjectFolderLookupInterface;
 use OCA\OpenRegister\Service\Rbac\GrantChangeAuditor;
 use OCA\OpenRegister\Service\Rbac\GrantManageGuard;
 use OCA\OpenRegister\Service\Rbac\GrantRequest;
@@ -36,6 +36,7 @@ use OCA\OpenRegister\Service\Rbac\ObjectGrantRecords;
 use OCA\OpenRegister\Service\Rbac\ObjectGrantResolver;
 use OCA\OpenRegister\Service\Rbac\ObjectScopeResolver;
 use OCA\OpenRegister\Service\Rbac\ObjectShareReader;
+use OCA\OpenRegister\Service\Rbac\ObjectShareGrantParts;
 use OCA\OpenRegister\Service\Rbac\ObjectShareSurface;
 use OCA\OpenRegister\Service\Rbac\ObjectSharingContext;
 use OCA\OpenRegister\Service\Rbac\ObjectSharingService;
@@ -65,6 +66,7 @@ use Stringable;
  * @uses \OCA\OpenRegister\Service\Rbac\ObjectGrantRecords
  * @uses \OCA\OpenRegister\Service\Rbac\ObjectScopeResolver
  * @uses \OCA\OpenRegister\Service\Rbac\ObjectShareSurface
+ * @uses \OCA\OpenRegister\Service\Rbac\ObjectShareGrantParts
  * @uses \OCA\OpenRegister\Service\Rbac\ObjectSharingContext
  * @uses \OCA\OpenRegister\Db\ObjectEntity
  */
@@ -77,7 +79,7 @@ final class ObjectSharingServiceListAndRevokeTest extends TestCase {
 	 */
 	private const UUID = '710d44a4-0000-4000-8000-000000000009';
 
-	private FolderManagementHandler&MockObject $folders;
+	private ObjectFolderLookupInterface&MockObject $folders;
 
 	private IManager&MockObject $shareManager;
 
@@ -106,7 +108,7 @@ final class ObjectSharingServiceListAndRevokeTest extends TestCase {
 	protected function setUp(): void {
 		parent::setUp();
 		$this->warnings = [];
-		$this->folders = $this->createMock(FolderManagementHandler::class);
+		$this->folders = $this->createMock(ObjectFolderLookupInterface::class);
 		$this->shareManager = $this->createMock(IManager::class);
 		$this->reader = $this->createMock(ObjectShareReader::class);
 		$this->resolver = $this->createMock(ObjectGrantResolver::class);
@@ -162,7 +164,7 @@ final class ObjectSharingServiceListAndRevokeTest extends TestCase {
 				folders: $this->folders,
 				shareManager: $this->shareManager,
 				sharerAccess: $this->createMock(SharerFolderAccess::class),
-				shareReader: $this->reader
+				grants: new ObjectShareGrantParts(shareReader: $this->reader)
 			),
 			records: new ObjectGrantRecords(
 				authorizationWriter: $this->createMock(ObjectAuthorizationWriter::class),

@@ -6,6 +6,7 @@ namespace OCA\OpenRegister\Tests\Unit\Service\File;
 
 use OCA\OpenRegister\Service\File\FileSession;
 use OCA\OpenRegister\Service\File\FileLockHandler;
+use OCA\OpenRegister\Tests\Unit\Service\File\Fixtures\NullCache;
 use OCP\ICache;
 use OCP\ICacheFactory;
 use OCP\IGroupManager;
@@ -118,6 +119,49 @@ class FileLockHandlerCachePersistenceTest extends TestCase {
 		// Same shared cache + a brand-new handler — must NOT see the lock.
 		$h2 = new FileLockHandler($factory, new FileSession($session, $groups, $logger));
 		$this->assertFalse($h2->isLocked(fileId: 42));
+	}
+
+	/**
+	 * Without a distributed cache Nextcloud hands out a NullCache; the locks
+	 * then go to the per-server local cache instead of vanishing (openregister#14261).
+	 */
+	public function testANullDistributedCacheFallsBackToTheLocalCache(): void {
+		$local = $this->makeInMemoryCache();
+		$factory = $this->createMock(ICacheFactory::class);
+		$factory->method('createDistributed')->willReturn(new NullCache());
+		$factory->method('createLocal')->willReturn($local);
+
+		$h1 = new FileLockHandler($factory, $this->fileSession());
+		$h1->lockFile(fileId: 42);
+
+		$h2 = new FileLockHandler($factory, $this->fileSession());
+		$this->assertTrue($h2->isLocked(fileId: 42));
+	}
+
+	/**
+	 * With no memory cache at all the lock still holds for the handler that took it.
+	 */
+	public function testWithOnlyNullCachesTheLockHoldsForTheRequest(): void {
+		$factory = $this->createMock(ICacheFactory::class);
+		$factory->method('createDistributed')->willReturn(new NullCache());
+		$factory->method('createLocal')->willReturn(new NullCache());
+
+		$handler = new FileLockHandler($factory, $this->fileSession());
+		$handler->lockFile(fileId: 42);
+
+		$this->assertTrue($handler->isLocked(fileId: 42));
+	}
+
+	/**
+	 * A file session acting as user-1.
+	 */
+	private function fileSession(): FileSession {
+		$session = $this->createMock(IUserSession::class);
+		$user = $this->createMock(IUser::class);
+		$user->method('getUID')->willReturn('user-1');
+		$session->method('getUser')->willReturn($user);
+
+		return new FileSession($session, $this->createMock(IGroupManager::class), $this->createMock(LoggerInterface::class));
 	}
 
 	/**

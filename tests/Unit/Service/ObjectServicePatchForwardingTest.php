@@ -1,7 +1,7 @@
 <?php
 
 /**
- * A patch hands the caller's flags and user to the save, and reads types without them.
+ * A patch hands the caller's flags to the lookup and the save, the user to the save, and reads types without them.
  *
  * The save is where a patch is authorised, so a flag lost on the way there changes
  * who may write. Every combination is pinned, because a test that only passes
@@ -47,6 +47,11 @@ use OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindTarget;
  * @uses \OCA\OpenRegister\Kernel\Contracts\Value\SaveActor
  * @uses \OCA\OpenRegister\Kernel\Contracts\Value\SavePolicy
  * @uses \OCA\OpenRegister\Service\Object\AccessFlags
+ * @uses \OCA\OpenRegister\Contract\ObjectFindTarget
+ * @uses \OCA\OpenRegister\Contract\ObjectPatch
+ * @uses \OCA\OpenRegister\Contract\ObjectSaveOptions
+ * @uses \OCA\OpenRegister\Contract\SaveActor
+ * @uses \OCA\OpenRegister\Contract\SavePolicy
  */
 class ObjectServicePatchForwardingTest extends TestCase {
 	/**
@@ -188,6 +193,23 @@ class ObjectServicePatchForwardingTest extends TestCase {
 		$this->assertSame($multitenancy, array_combine(self::SAVE_ARGUMENTS, $save)['_multitenancy']);
 		$this->assertSame($user, array_combine(self::SAVE_ARGUMENTS, $save)['currentUser']);
 	}//end testTheSaveReceivesTheCallersFlagsAndUser()
+
+	/**
+	 * The lookup runs under the caller's flags: a system patch (`_rbac: false`) must find
+	 * a row its acting user may not read, or it 404s before the save is asked.
+	 */
+	#[DataProvider('callers')]
+	public function testTheLookupReceivesTheCallersFlags(bool $rbac, bool $multitenancy, bool $named): void {
+		$user = null;
+		if ($named === true) {
+			$user = $this->createMock(IUser::class);
+		}
+
+		$lookup = $this->patch($rbac, $multitenancy, $user)['lookup'];
+
+		$this->assertSame($rbac, $this->argument(MagicMapper::class, 'find', $lookup, '_rbac'));
+		$this->assertSame($multitenancy, $this->argument(MagicMapper::class, 'find', $lookup, '_multitenancy'));
+	}//end testTheLookupReceivesTheCallersFlags()
 
 	public function testTheSaveIsAddressedAtTheObjectThatWasResolved(): void {
 		$this->identifier = 'a-slug';

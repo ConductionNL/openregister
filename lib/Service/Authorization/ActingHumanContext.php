@@ -54,32 +54,51 @@ class ActingHumanContext implements ActingHumanRecordInterface {
 	private ?string $actorVia = null;
 
 	/**
+	 * The uuid of the delegation grant the pair was verified against, when known.
+	 *
+	 * @var string|null
+	 */
+	private ?string $grant = null;
+
+	/**
 	 * Record a verified acting human.
 	 *
 	 * @param string $actingUser The user the caller acts for.
-	 * @param string $actorVia   The token or Consumer id the write came through.
+	 * @param string      $actorVia   The token or Consumer id the write came through.
+	 * @param string|null $grant      The uuid of the delegation grant relied on.
 	 *
 	 * @return void
 	 *
 	 * @spec openspec/specs/auth-system/spec.md#requirement-a-machine-write-names-its-acting-human-when-the-instance-or-schema-requires-it-req-sat-006
+	 * @spec openspec/specs/delegation-grants/spec.md#requirement-every-delegated-execution-must-be-auditable
 	 */
-	public function record(string $actingUser, string $actorVia): void {
+	public function record(string $actingUser, string $actorVia, ?string $grant=null): void {
 		$this->actingUser = $actingUser;
 		$this->actorVia   = $actorVia;
+		$this->grant      = $grant;
 	}//end record()
 
 	/**
 	 * The sealed form written onto an audit row, or null when nothing was verified.
 	 *
-	 * @return array{actingUser: string, actorVia: string}|null The pair.
+	 * The grant relied on is named as `delegationGrant` so the row alone answers
+	 * who allowed the write (delegation-grants: every delegated execution).
+	 *
+	 * @return array{actingUser: string, actorVia: string, delegationGrant?: string}|null The pair.
 	 *
 	 * @spec openspec/specs/auth-system/spec.md#requirement-a-machine-write-names-its-acting-human-when-the-instance-or-schema-requires-it-req-sat-006
+	 * @spec openspec/specs/delegation-grants/spec.md#requirement-every-delegated-execution-must-be-auditable
 	 */
 	public function toArray(): ?array {
 		if ($this->actingUser === null || $this->actorVia === null) {
 			return null;
 		}
 
-		return ['actingUser' => $this->actingUser, 'actorVia' => $this->actorVia];
+		$pair = ['actingUser' => $this->actingUser, 'actorVia' => $this->actorVia];
+		if ($this->grant !== null && $this->grant !== '') {
+			$pair['delegationGrant'] = $this->grant;
+		}
+
+		return $pair;
 	}//end toArray()
 }//end class

@@ -652,6 +652,7 @@ class ObjectsControllerTest extends TestCase {
 	}
 
 	public function testValidateReturns400WhenParamsMissing(): void {
+		$this->setupAdminUser();
 		$this->request->method('getParam')->willReturn(null);
 
 		$result = $this->controller->validate();
@@ -662,6 +663,7 @@ class ObjectsControllerTest extends TestCase {
 	}
 
 	public function testValidateReturnsSuccessResult(): void {
+		$this->setupAdminUser();
 		$this->request->method('getParam')
 			->willReturnMap([
 				['register', null, '1'],
@@ -687,6 +689,7 @@ class ObjectsControllerTest extends TestCase {
 	}
 
 	public function testValidateReturns500OnException(): void {
+		$this->setupAdminUser();
 		$this->request->method('getParam')
 			->willReturnMap([
 				['register', null, '1'],
@@ -1092,6 +1095,7 @@ class ObjectsControllerTest extends TestCase {
 	// --- validate() missing individual params ---
 
 	public function testValidateReturns400WhenSchemaMissing(): void {
+		$this->setupAdminUser();
 		$this->request->method('getParam')
 			->willReturnMap([
 				['register', null, '1'],
@@ -1106,6 +1110,7 @@ class ObjectsControllerTest extends TestCase {
 	}
 
 	public function testValidateReturns400WhenRegisterMissing(): void {
+		$this->setupAdminUser();
 		$this->request->method('getParam')
 			->willReturnMap([
 				['register', null, null],
@@ -2529,6 +2534,7 @@ class ObjectsControllerTest extends TestCase {
 	// =========================================================================
 
 	public function testValidateWithLimitAndOffset(): void {
+		$this->setupAdminUser();
 		$this->request->method('getParam')
 			->willReturnMap([
 				['register', null, '1'],
@@ -3582,6 +3588,7 @@ class ObjectsControllerTest extends TestCase {
 	// =========================================================================
 
 	public function testValidateReturnsResultWithErrors(): void {
+		$this->setupAdminUser();
 		$this->request->method('getParam')
 			->willReturnMap([
 				['register', null, '1'],
@@ -3852,6 +3859,7 @@ class ObjectsControllerTest extends TestCase {
 	// =========================================================================
 
 	public function testValidateReturnsPaginationDetailsWhenLimitAndOffset(): void {
+		$this->setupAdminUser();
 		$this->request->method('getParam')
 			->willReturnMap([
 				['register', null, '1'],
@@ -6082,10 +6090,10 @@ class ObjectsControllerTest extends TestCase {
 	}
 
 	// =========================================================================
-	// create() — generic exception returns 403 (catches \Exception)
+	// create() — a database failure is a failed save (500), never a 403
 	// =========================================================================
 
-	public function testCreateReturns403OnGenericExceptionIncludingDBException(): void {
+	public function testCreateReturns500OnADatabaseFailureWithoutState(): void {
 		$this->setupAdminUser();
 
 		$this->request->method('getParams')->willReturn([
@@ -6103,8 +6111,8 @@ class ObjectsControllerTest extends TestCase {
 
 		$result = $this->controller->create('1', '2', $this->objectService);
 
-		// DBException extends \Exception, caught by generic catch -> 403
-		$this->assertSame(403, $result->getStatus());
+		// A database error without a constraint SQLSTATE is a failed save, not a refusal.
+		$this->assertSame(500, $result->getStatus());
 		$data = $result->getData();
 		$this->assertArrayHasKey('error', $data);
 	}
@@ -6127,10 +6135,10 @@ class ObjectsControllerTest extends TestCase {
 	}
 
 	// =========================================================================
-	// update() — generic exception returns 403 with unlock attempt
+	// update() — a database failure answers 500 with unlock attempt
 	// =========================================================================
 
-	public function testUpdateReturns403OnGenericExceptionWithUnlock(): void {
+	public function testUpdateReturns500OnADatabaseFailureWithUnlock(): void {
 		$this->setupAdminUser();
 
 		$objectEntity = new \OCA\OpenRegister\Db\ObjectEntity();
@@ -6156,7 +6164,7 @@ class ObjectsControllerTest extends TestCase {
 
 		$result = $this->controller->update('uuid-123', '1', '2', $this->objectService);
 
-		$this->assertSame(403, $result->getStatus());
+		$this->assertSame(500, $result->getStatus());
 	}
 
 	// =========================================================================

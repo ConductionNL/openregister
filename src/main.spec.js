@@ -210,6 +210,21 @@ describe('main entry', () => {
 			await expect(load('flow-overview')).resolves.toMatchObject({ default: { name: 'FlowOverview' } })
 		})
 
+		it('turns a legacy hash link into the history path before the router reads it', async () => {
+			// openregister#2942: `#/schemas/5` from the hash-mode days fell through to the Dashboard.
+			window.history.pushState({}, '', '/index.php/apps/openregister/#/schemas/5')
+			await boot()
+			expect(window.location.pathname).toBe('/index.php/apps/openregister/schemas/5')
+			expect(window.location.hash).toBe('')
+		})
+
+		it('leaves a plain path and an in-page anchor alone', async () => {
+			window.history.pushState({}, '', '/index.php/apps/openregister/registers/5#section')
+			await boot()
+			expect(window.location.pathname).toBe('/index.php/apps/openregister/registers/5')
+			expect(window.location.hash).toBe('#section')
+		})
+
 		it('bases history on the app path found in the page URL', async () => {
 			window.history.pushState({}, '', '/index.php/apps/openregister/registers/5')
 			const { router } = await boot()
@@ -244,7 +259,7 @@ describe('main entry', () => {
 			window.OCA = { OpenRegister: { integrations: registry } }
 			global.OC = { appswebroots: { openconnector: '/apps/openconnector' } }
 			await boot()
-			expect(registry.register.mock.calls.map(([d]) => d.id)).toEqual(['xwiki', 'opencorporates'])
+			expect(registry.register.mock.calls.map(([d]) => d.id)).toEqual(['xwiki', 'opencorporates', 'brp-haalcentraal', 'message-dispatch'])
 			expect(registry.register).toHaveBeenCalledWith({
 				id: 'xwiki',
 				label: 'Articles',
@@ -264,7 +279,7 @@ describe('main entry', () => {
 			window.OCA = { OpenRegister: { integrations: registry } }
 			global.OC = { appswebroots: { openconnector: '/a', integriq: '/b' } }
 			await boot()
-			expect(registry.register).toHaveBeenCalledTimes(3)
+			expect(registry.register).toHaveBeenCalledTimes(5)
 			registry.register.mock.calls.forEach(([d]) => expect(d.requiredApp).toBe('integriq'))
 		})
 
@@ -294,10 +309,10 @@ describe('main entry', () => {
 		})
 
 		it('registers nothing when every descriptor is already present', async () => {
-			const registry = fakeRegistry(['xwiki', 'kvk', 'opencorporates'])
+			const registry = fakeRegistry(['xwiki', 'kvk', 'opencorporates', 'brp-haalcentraal', 'message-dispatch'])
 			window.OCA = { OpenRegister: { integrations: registry } }
 			await boot()
-			expect(registry.has).toHaveBeenCalledTimes(3)
+			expect(registry.has).toHaveBeenCalledTimes(5)
 			expect(registry.register).not.toHaveBeenCalled()
 		})
 

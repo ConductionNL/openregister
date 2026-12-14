@@ -373,6 +373,11 @@ class ObjectScopeResolver implements ObjectScopeResolverInterface {
 			return "({$column->name})::jsonb ->> '" . $key . "'";
 		}
 
+		// SQLite has no JSON_UNQUOTE; its JSON_EXTRACT already returns a string key as text.
+		if ($column->isSqlite === true) {
+			return "JSON_EXTRACT({$column->name}, '$." . $key . "')";
+		}
+
 		return "JSON_UNQUOTE(JSON_EXTRACT({$column->name}, '$." . $key . "'))";
 	}//end jsonKeySql()
 

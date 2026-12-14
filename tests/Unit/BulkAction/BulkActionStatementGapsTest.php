@@ -27,6 +27,8 @@ use OCA\OpenRegister\BulkAction\BulkObjectAccess;
 use OCA\OpenRegister\BulkAction\BulkStep;
 use OCA\OpenRegister\BulkAction\ExportSelectionAction;
 use OCA\OpenRegister\BulkAction\ExportWholeSetAction;
+use OCA\OpenRegister\BulkAction\WholeSetExportReads;
+use OCA\OpenRegister\BulkAction\WholeSetExportWrites;
 use OCA\OpenRegister\BulkAction\RunActionAction;
 use OCA\OpenRegister\Db\BulkJobMember;
 use OCA\OpenRegister\Db\ExportProfile;
@@ -161,12 +163,8 @@ final class BulkActionStatementGapsTest extends TestCase {
 		IRootFolder $rootFolder
 	): ExportWholeSetAction {
 		return new ExportWholeSetAction(
-			$profiles,
-			$writer,
-			$rights,
-			$this->createMock(ExportAuditRecorder::class),
-			$this->createMock(SchemaMapper::class),
-			$rootFolder
+			new WholeSetExportReads($profiles, $this->createMock(SchemaMapper::class), $rights),
+			new WholeSetExportWrites($writer, $this->createMock(ExportAuditRecorder::class), $rootFolder)
 		);
 	}//end wholeSet()
 

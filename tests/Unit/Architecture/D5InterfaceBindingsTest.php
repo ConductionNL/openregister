@@ -26,7 +26,6 @@ use OCA\OpenRegister\Service\ContractBindings;
 use OCA\OpenRegister\Service\Integration\IntegrationWiring;
 use OCA\OpenRegister\Service\CoreServiceBindings;
 use OCA\OpenRegister\Service\Flow\FlowWiring;
-use OCA\OpenRegister\Service\PlatformServiceRegistrar;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 use RecursiveDirectoryIterator;
@@ -73,11 +72,11 @@ final class D5InterfaceBindingsTest extends TestCase {
 		'OCA\OpenRegister\Service\TimeTrackerLinkService' => ['OCA\OpenRegister\Service\TimeTrackerLinkServiceInterface', IntegrationWiring::class],
 		'OCA\OpenRegister\Service\TranslationProjectionService' => [
 			'OCA\OpenRegister\Service\TranslationProjectionServiceInterface',
-			PlatformServiceRegistrar::class,
+			CoreServiceBindings::class,
 		],
 		'OCA\OpenRegister\Service\TranslationStatusService' => [
 			'OCA\OpenRegister\Service\TranslationStatusServiceInterface',
-			PlatformServiceRegistrar::class,
+			CoreServiceBindings::class,
 		],
 		'OCA\OpenRegister\Service\XwikiLinkService' => ['OCA\OpenRegister\Service\XwikiLinkServiceInterface', IntegrationWiring::class],
 	];

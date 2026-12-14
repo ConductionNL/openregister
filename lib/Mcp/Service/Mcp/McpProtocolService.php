@@ -185,9 +185,6 @@ class McpProtocolService {
 	/**
 	 * Validate an MCP session ID
 	 *
-	 * A valid session's expiry is pushed SESSION_TTL into the future, so a
-	 * session only expires after SESSION_TTL of inactivity.
-	 *
 	 * @param string $sessionId Session ID from Mcp-Session-Id header
 	 *
 	 * @return string|null User ID if valid, null if expired/invalid
@@ -205,7 +202,7 @@ class McpProtocolService {
 			return null;
 		}
 
-		// Sliding expiry: every valid request keeps an active session alive (#4478).
+		// Sliding expiry: a session in use stays alive, one left idle for SESSION_TTL ends (#4478).
 		$this->sessions()->set(key: $sessionId, value: $userId, ttl: self::SESSION_TTL);
 
 		return (string)$userId;

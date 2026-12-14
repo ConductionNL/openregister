@@ -57,6 +57,14 @@ use ReflectionMethod;
  * @uses \OCA\OpenRegister\Service\Configuration\SeedRelatedItems
  * @uses \OCA\OpenRegister\Service\Configuration\ShippedRegisterBaseline
  * @uses \OCA\OpenRegister\Service\Configuration\ShippedSchemaBaseline
+ * @uses \OCA\OpenRegister\Controller\Trait\ResolvesRegisterAndSchemaTrait
+ * @uses \OCA\OpenRegister\Db\Register
+ * @uses \OCA\OpenRegister\Db\Register\RegisterSchemaIds
+ * @uses \OCA\OpenRegister\Db\Schema
+ * @uses \OCA\OpenRegister\Db\SchemaCatalog
+ * @uses \OCA\OpenRegister\Exception\SchemaNotInRegisterException
+ * @uses \OCA\OpenRegister\Formats\UuidFormat
+ * @uses \OCA\OpenRegister\Kernel\Contracts\RegisterSchemaRef
  */
 class FormerSlugResolutionTest extends TestCase {
 	private static function renamed(): Schema {
@@ -191,15 +199,17 @@ class FormerSlugResolutionTest extends TestCase {
 	private function resolveForImport(SchemaMapper $schemas, string $slug): ?Schema {
 		$handler = new ImportHandler(
 			catalog: new SchemaCatalog(registers: $this->createMock(RegisterMapper::class), schemas: $schemas, tables: $this->createMock(MagicMapper::class)),
-			records: new ConfigurationImportRecords(
-				configurations: $this->createMock(ConfigurationMapper::class),
-				mappings: $this->createMock(MappingMapper::class),
-				appConfig: $this->createMock(IAppConfig::class)
-			),
-			schemaSteps: new SchemaImportSteps(),
-			logger: new NullLogger(),
-			appDataPath: '/tmp',
-			objectService: $this->createMock(ObjectService::class)
+			services: new \OCA\OpenRegister\Service\Configuration\ImportHandlerServices(
+				records: new ConfigurationImportRecords(
+					configurations: $this->createMock(ConfigurationMapper::class),
+					mappings: $this->createMock(MappingMapper::class),
+					appConfig: $this->createMock(IAppConfig::class)
+				),
+				schemaSteps: new SchemaImportSteps(),
+				objectService: $this->createMock(ObjectService::class),
+				appDataPath: '/tmp',
+				logger: new NullLogger()
+			)
 		);
 		$method = new ReflectionMethod(ImportHandler::class, 'resolveExistingSchemaForImport');
 

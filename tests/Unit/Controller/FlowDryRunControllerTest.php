@@ -115,6 +115,17 @@ class FlowDryRunControllerTest extends TestCase {
 		self::assertSame(Http::STATUS_BAD_REQUEST, $this->controller()->dryRun('f1')->getStatus());
 	}
 
+	public function testRefusesAPayloadThatIsAJsonArray(): void {
+		$this->signedIn(mayUpdate: true);
+		$this->bodyIs(['payload' => [1, 2]]);
+		$this->service->expects($this->never())->method(constraint: 'dryRunPayload');
+
+		$response = $this->controller()->dryRun(id: 'f1');
+
+		self::assertSame(expected: Http::STATUS_BAD_REQUEST, actual: $response->getStatus());
+		self::assertSame(expected: 'The payload must be a JSON object.', actual: $response->getData()['error']);
+	}
+
 	public function testChecksTheRightBeforeTryingAPayload(): void {
 		$this->signedIn(mayUpdate: false);
 		$this->bodyIs(['payload' => ['amount' => 5000]]);

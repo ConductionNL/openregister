@@ -25,7 +25,7 @@ namespace OCA\OpenRegister\Kernel\Contracts;
  * The object mapper (Core) asks; observability answers and binds its timer to
  * this contract in its own wiring. A metrics fault never fails the operation.
  *
- * @spec openspec/changes/production-observability/specs/production-observability/spec.md#requirement-database-connection-monitoring
+ * @spec openspec/specs/production-observability/spec.md#requirement-database-connection-monitoring
  */
 interface QueryTimerInterface {
 
@@ -38,7 +38,7 @@ interface QueryTimerInterface {
 	 *
 	 * @return mixed What the operation returned.
 	 *
-	 * @spec openspec/changes/production-observability/specs/production-observability/spec.md#requirement-database-connection-monitoring
+	 * @spec openspec/specs/production-observability/spec.md#requirement-database-connection-monitoring
 	 */
 	public function measure(string $operation, callable $run, ?callable $table=null): mixed;
 }//end interface

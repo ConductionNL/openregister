@@ -23,8 +23,10 @@
  * the objects it created; the contact card stays in the admin's address book
  * (each run uses its own name and picks its result by UID).
  */
+import type { APIRequestContext } from '@playwright/test'
+
 import { seedFirstVisitOverlaysSeen } from '@conduction/nextcloud-vue/testing/playwright'
-import { expect, test, type APIRequestContext } from '@playwright/test'
+import { expect, test } from '@playwright/test'
 import * as path from 'path'
 
 const STORAGE_STATE = path.resolve(__dirname, '..', '.auth', 'admin.json')

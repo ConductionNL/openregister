@@ -29,6 +29,10 @@ use InvalidArgumentException;
  * schema to the public and without the system scope, which stays reserved for
  * install and migration (ADR-099).
  *
+ * A scope admits `create` only, unless its opener names more verbs: the unattended
+ * handoff lane ({@see \OCA\OpenRegister\Service\Handoff\HandoffService::executeAsApp()})
+ * also admits `read` and `update`, so the declaring app can read and update the
+ * source it hands off. Every verb still needs a rule that names `app:<appId>`.
  * Like the other scopes it is a static PHP marker: nothing in a request can open,
  * close or change it. Nested contexts apply the innermost app, and the previous
  * one is in force again when the callable returns or throws.
@@ -48,9 +52,19 @@ final class AppPrincipalContext {
 	private const APP_ID_PATTERN = '/^[a-z][a-z0-9_]{0,63}$/D';
 
 	/**
-	 * The app ids, innermost last.
+	 * The verbs a scope admits when its opener names none.
+	 */
+	public const DEFAULT_VERBS = ['create'];
+
+	/**
+	 * The verbs a scope may admit at most.
+	 */
+	private const ALLOWED_VERBS = ['read', 'create', 'update'];
+
+	/**
+	 * The scopes, innermost last: the app id and the verbs it admits.
 	 *
-	 * @var string[]
+	 * @var array<int, array{app: string, verbs: string[]}>
 	 */
 	private static array $stack = [];
 
@@ -67,19 +81,25 @@ final class AppPrincipalContext {
 	 *
 	 * @param string   $appId     The Nextcloud app id.
 	 * @param callable $operation The operation to run.
+	 * @param string[] $verbs     The verbs the app's rules may admit (read, create, update); create when omitted.
 	 *
 	 * @return mixed Whatever the operation returns.
 	 *
-	 * @throws InvalidArgumentException When the app id is not a valid app id.
+	 * @throws InvalidArgumentException When the app id is not a valid app id, or a verb is not admissible.
 	 *
 	 * @spec openspec/specs/rbac-scopes/spec.md
 	 */
-	public static function run(string $appId, callable $operation) {
+	public static function run(string $appId, callable $operation, array $verbs=self::DEFAULT_VERBS) {
 		if (self::isValidAppId(appId: $appId) === false) {
 			throw new InvalidArgumentException(message: 'Cannot act as app "' . $appId . '": it is not a valid app id.');
 		}
 
-		self::$stack[] = $appId;
+		$unknown = array_diff($verbs, self::ALLOWED_VERBS);
+		if ($verbs === [] || $unknown !== []) {
+			throw new InvalidArgumentException(message: 'An app scope admits only read, create and update.');
+		}
+
+		self::$stack[] = ['app' => $appId, 'verbs' => array_values($verbs)];
 
 		try {
 			return $operation();
@@ -115,8 +135,25 @@ final class AppPrincipalContext {
 			return null;
 		}
 
-		return self::$stack[array_key_last(self::$stack)];
+		return self::$stack[array_key_last(self::$stack)]['app'];
 	}//end current()
+
+	/**
+	 * Whether the innermost scope admits a verb for the acting app.
+	 *
+	 * @param string $verb The action asked (read, create, update, delete).
+	 *
+	 * @return bool False outside a context.
+	 *
+	 * @spec openspec/specs/rbac-scopes/spec.md
+	 */
+	public static function admits(string $verb): bool {
+		if (self::$stack === []) {
+			return false;
+		}
+
+		return in_array($verb, self::$stack[array_key_last(self::$stack)]['verbs'], true);
+	}//end admits()
 
 
 	/**

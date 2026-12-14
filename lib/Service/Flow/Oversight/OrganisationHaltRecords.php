@@ -22,7 +22,7 @@ declare(strict_types=1);
 
 namespace OCA\OpenRegister\Service\Flow\Oversight;
 
-use OCA\OpenRegister\Db\AuditTrailMapperInterface;
+use OCA\OpenRegister\Kernel\Contracts\Core\AuditEntryWriterInterface;
 use OCP\IAppConfig;
 
 /**
@@ -35,11 +35,11 @@ final class OrganisationHaltRecords {
 	 * Bundle the stores.
 	 *
 	 * @param IAppConfig                $appConfig Where the active halts are kept.
-	 * @param AuditTrailMapperInterface $audit     Where their history goes.
+	 * @param AuditEntryWriterInterface $audit     Where their history goes.
 	 */
 	public function __construct(
 		public readonly IAppConfig $appConfig,
-		public readonly AuditTrailMapperInterface $audit,
+		public readonly AuditEntryWriterInterface $audit,
 	) {
 	}//end __construct()
 }//end class

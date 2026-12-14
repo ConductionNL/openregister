@@ -50,13 +50,15 @@ use Psr\Log\NullLogger;
  * @uses   \OCA\OpenRegister\Db\AuditTrail\ObjectAuditEvent
  * @uses   \OCA\OpenRegister\Db\AuditTrail\ObjectAuditEventOptions
  * @uses   \OCA\OpenRegister\Db\ObjectEntity
- * @uses   \OCA\OpenRegister\Service\Audit\AuditCategory
+ * @uses   \OCA\OpenRegister\Kernel\Contracts\AuditCategory
  * @uses   \OCA\OpenRegister\Service\Audit\AuditRowAttribution
  * @uses   \OCA\OpenRegister\Service\Audit\AuditTrailCollaborators
  * @uses   \OCA\OpenRegister\Service\Audit\OrganisationContextAttribution
  * @uses   \OCA\OpenRegister\Service\Audit\PurposeAttribution
  * @uses   \OCA\OpenRegister\Service\Audit\TokenAttribution
  * @uses   \OCA\OpenRegister\Service\OrganisationContext
+ * @uses \OCA\OpenRegister\Service\Audit\ActingAgentAttribution
+ * @uses \OCA\OpenRegister\Service\Audit\ActingAgentContext
  */
 final class AuditTrailMapperWiringTest extends TestCase {
 

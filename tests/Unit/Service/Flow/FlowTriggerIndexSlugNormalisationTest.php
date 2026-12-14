@@ -35,8 +35,7 @@ declare(strict_types=1);
 namespace OCA\OpenRegister\Tests\Unit\Service\Flow;
 
 use OCA\OpenRegister\Db\Flow\FlowTriggerSet;
-use OCA\OpenRegister\Db\SchemaCatalog;
-use OCA\OpenRegister\Db\MagicMapperInterface;
+use OCA\OpenRegister\Service\RegisterScopedSchemaResolver;
 use OCA\OpenRegister\Db\Flow;
 use OCA\OpenRegister\Db\FlowTriggerMapper;
 use OCA\OpenRegister\Db\Register;
@@ -61,8 +60,9 @@ use Psr\Log\NullLogger;
  * @uses \OCA\OpenRegister\Db\Schema
  * @uses \OCA\OpenRegister\Service\Flow\FlowTriggerDerivation
  * @uses \OCA\OpenRegister\Db\Flow\FlowTriggerSet
- * @uses \OCA\OpenRegister\Db\SchemaCatalog
+ * @uses \OCA\OpenRegister\Service\RegisterScopedSchemaResolver
  * @uses \OCA\OpenRegister\Service\Flow\FlowTriggerSources
+ * @uses \OCA\OpenRegister\Exception\RegisterNotFoundException
  */
 class FlowTriggerIndexSlugNormalisationTest extends TestCase {
 
@@ -121,7 +121,7 @@ class FlowTriggerIndexSlugNormalisationTest extends TestCase {
 
 		return new FlowTriggerIndex(
 			$mapper,
-			new FlowTriggerSources(new FlowTriggerDerivation(), new FlowTriggerSlugs(new SchemaCatalog($registers, $schemas, $this->createMock(MagicMapperInterface::class)), new NullLogger()), $published),
+			new FlowTriggerSources(new FlowTriggerDerivation(), new FlowTriggerSlugs(new RegisterScopedSchemaResolver($registers, $schemas), new NullLogger()), $published),
 			new NullLogger()
 		);
 	}

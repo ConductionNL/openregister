@@ -30,7 +30,7 @@ use PHPUnit\Framework\TestCase;
  *
  * @covers \OCA\OpenRegister\Migration\Version002006000Date20261126010000
  *
- * @spec openspec/changes/production-observability
+ * @spec openspec/specs/production-observability/spec.md
  */
 class Version002006000Date20261126010000Test extends TestCase {
 	use SchemaTableMockTrait;
@@ -40,7 +40,7 @@ class Version002006000Date20261126010000Test extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/production-observability
+	 * @spec openspec/specs/production-observability/spec.md
 	 */
 	public function testItRunsAfterTheMetricsTableIsCreated(): void {
 		$order = [
@@ -79,7 +79,7 @@ class Version002006000Date20261126010000Test extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/production-observability
+	 * @spec openspec/specs/production-observability/spec.md
 	 */
 	public function testAFreshTableGetsBothColumns(): void {
 		$table = $this->createTableMock();
@@ -105,7 +105,7 @@ class Version002006000Date20261126010000Test extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/production-observability
+	 * @spec openspec/specs/production-observability/spec.md
 	 */
 	public function testAnUpgradedTableIsLeftAlone(): void {
 		$table = $this->createTableMock();

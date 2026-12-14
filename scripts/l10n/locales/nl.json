@@ -136,7 +136,8 @@
 		"_object_::_objects_": "Plural key: 'object' / 'objecten'. Dutch 'object' (Van Dale), as recorded for 'Object'; the plural is Dutch. or-x12 7 Dec 2026.",
 		"_schema_::_schemas_": "Plural key: 'schema' / \"schema's\". Dutch 'schema' (Van Dale), as recorded for 'Schema'; the plural is Dutch. or-x12 7 Dec 2026.",
 		"_{count} object_::_{count} objects_": "Plural key: '{count} object' / '{count} objecten'. Dutch 'object' (Van Dale), as recorded for 'Object'. or-x12 7 Dec 2026.",
-		"_{count} schema_::_{count} schemas_": "Plural key: '{count} schema' / \"{count} schema's\". Dutch 'schema' (Van Dale), as recorded for 'Schema'. or-x12 7 Dec 2026."
+		"_{count} schema_::_{count} schemas_": "Plural key: '{count} schema' / \"{count} schema's\". Dutch 'schema' (Van Dale), as recorded for 'Schema'. or-x12 7 Dec 2026.",
+		"Monitoring": "Dutch uses the English loanword: 'monitoring' is the established Dutch term (Nextcloud core and the OrAdminMonitoring board use it)."
 	},
 	"corrections": {
 		"An error occurred while clearing audit trails": "HALF-ENGLISH: the value was word-substituted machine output, English with single words swapped for Dutch (e.g. \"Kon niet delete gesprek\", \"Loading weergaves...\"). Rewritten as Dutch in the je-form; or-x2 NOTE 5 Dec 2026.",

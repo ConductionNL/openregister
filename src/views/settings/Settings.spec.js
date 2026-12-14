@@ -37,6 +37,7 @@ jest.mock('./sections/FlowConfiguration.vue', () => ({ __esModule: true, default
 jest.mock('./sections/LlmConfiguration.vue', () => ({ __esModule: true, default: { name: 'LlmConfiguration', props: ['pushStatus'], render: () => null } }))
 jest.mock('./sections/LoadSheddingConfiguration.vue', () => ({ __esModule: true, default: { name: 'LoadSheddingConfiguration', props: ['pushStatus'], render: () => null } }))
 jest.mock('./sections/MachineCredentials.vue', () => ({ __esModule: true, default: { name: 'MachineCredentials', render: () => null } }))
+jest.mock('./sections/MonitoringOverview.vue', () => ({ __esModule: true, default: { name: 'MonitoringOverview', render: () => null } }))
 jest.mock('./sections/LogIntegrity.vue', () => ({ __esModule: true, default: { name: 'LogIntegrity', props: ['pushStatus'], render: () => null } }))
 jest.mock('./sections/MultitenancyConfiguration.vue', () => ({ __esModule: true, default: { name: 'MultitenancyConfiguration', props: ['pushStatus'], render: () => null } }))
 jest.mock('./sections/OrganisationConfiguration.vue', () => ({ __esModule: true, default: { name: 'OrganisationConfiguration', props: ['pushStatus'], render: () => null } }))
@@ -170,10 +171,10 @@ describe('Settings', () => {
 			return render({}).map((vnode) => vnode.type?.name).filter((name) => typeof name === 'string')
 		}
 
-		it('draws one underline strip of eight tabs, the open one in the fragment, mounted lazily', async () => {
+		it('draws one underline strip of nine tabs, the open one in the fragment, mounted lazily', async () => {
 			const shell = (await mountIt()).findComponent({ name: 'CnAdminSettingsShell' })
-			expect(shell.vm.$attrs.tabs.map((tab) => tab.id)).toEqual(['general', 'access', 'flows', 'retention', 'search', 'notifications', 'cache', 'integrations'])
-			expect(shell.vm.$attrs.tabs.map((tab) => tab.label)).toEqual(['General', 'Access', 'Flows and calendars', 'Retention and logs', 'Search and text', 'Notifications', 'Cache and load', 'Integrations'])
+			expect(shell.vm.$attrs.tabs.map((tab) => tab.id)).toEqual(['general', 'access', 'flows', 'retention', 'search', 'notifications', 'cache', 'integrations', 'monitoring'])
+			expect(shell.vm.$attrs.tabs.map((tab) => tab.label)).toEqual(['General', 'Access', 'Flows and calendars', 'Retention and logs', 'Search and text', 'Notifications', 'Cache and load', 'Integrations', 'Monitoring'])
 			expect(shell.vm.$attrs.tabsVariant).toBe('underline')
 			expect(shell.vm.$attrs.look).toBe('board')
 			expect(shell.vm.$attrs).toHaveProperty('tabInFragment')
@@ -191,6 +192,7 @@ describe('Settings', () => {
 			expect(sectionsIn(wrapper, 'tab-search')).toEqual(['SearchConfiguration', 'FileConfiguration', 'LlmConfiguration', 'TranslationConfiguration'])
 			expect(sectionsIn(wrapper, 'tab-notifications')).toEqual(['PushNotificationsConfiguration', 'NotificationRuleReach'])
 			expect(sectionsIn(wrapper, 'tab-cache')).toEqual(['CacheManagement', 'LoadSheddingConfiguration'])
+			expect(sectionsIn(wrapper, 'tab-monitoring')).toEqual(['MonitoringOverview'])
 			expect(sectionsIn(wrapper, 'tab-integrations')).toEqual(['DeclaredCredentialProviders', 'FederatedTrustConfiguration', 'ExportKeysConfiguration', 'IntegrationRegistry'])
 		})
 

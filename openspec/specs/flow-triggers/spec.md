@@ -18,12 +18,14 @@ A resolver that throws SHALL NOT stop the others from being asked.
 - **GIVEN** two resolvers, each owning a different flow
 - **WHEN** a flow id is resolved
 - **THEN** the owning resolver's document is returned, and an unknown id is null
+- @e2e exclude {which store answers a flow id is engine wiring with no screen; PHPUnit FlowLocatorTest::testResolveFlowReturnsTheDocument and ::testAMissingFlowResolvesToNull}
 
 #### Scenario: A throwing resolver does not block the rest
 
 - **GIVEN** a resolver that throws and one that answers
 - **WHEN** flows are listed for an event
 - **THEN** the answering resolver's flows are still returned
+- @e2e exclude {a store that throws while listing an event's flows needs an injected failure no browser can cause; PHPUnit FlowLocatorTest::testAStoreFailureYieldsNoFlowsRatherThanThrowing}
 
 ### Requirement: The worker executes a queued run (REQ-FT-002)
 
@@ -61,12 +63,14 @@ Flow ids SHALL be de-duplicated across resolvers.
 - **GIVEN** two flows wired to `object.created` on a register/schema
 - **WHEN** the event fires
 - **THEN** two runs are queued, none executed inline
+- @e2e exclude {runs queued and not executed inline is a background-queue property a browser cannot observe before the worker takes them; PHPUnit FlowTriggerServiceTest::testFiringQueuesARunForEveryWiredFlow}
 
 #### Scenario: A queue failure is swallowed
 
 - **GIVEN** queueing throws
 - **WHEN** the event fires
 - **THEN** no exception escapes and zero runs are reported
+- @e2e exclude {needs the job queue to throw, an injected failure no browser can cause; PHPUnit FlowTriggerServiceTest::testAQueueFailureIsSwallowed}
 
 ### Requirement: Object lifecycle is a native trigger (REQ-FT-004)
 
@@ -81,7 +85,6 @@ attributed to the acting user.
 - **THEN** one run is queued carrying the object's uuid, register and schema
 - **AND** the run is attributed to that user
 
-@e2e exclude trigger wiring is backend-only — covered by PHPUnit and a live
 queue-to-execute check
 
 ### Requirement: Other apps contribute triggers to the event catalog
@@ -103,15 +106,18 @@ SHALL NOT remove the triggers added before it.
 - **WHEN** the event catalog is read
 - **THEN** the entry is listed after OpenRegister's own triggers
 - **AND** `keepiq.share.granted` is a known trigger id
+- @e2e exclude {needs another app (keepiq) contributing a trigger through its listener, which OpenRegister's own e2e stack does not install; PHPUnit EventCatalogContributedTriggersTest::testAContributedTriggerIsListedAfterTheOwnEntriesAndKnown; the palette drawing the catalogue is flow-palette-node-forms.spec.ts}
 
 #### Scenario: A contribution cannot shadow a built-in trigger
 
 - **GIVEN** an app that adds `object.created` and `created`
 - **WHEN** the event catalog is read
 - **THEN** both are refused and logged, and `object.created` keeps its own label
+- @e2e exclude {needs a contributing app's listener that adds a built-in id; PHPUnit EventCatalogContributedTriggersTest::testABuiltInIdAnAliasAnEmptyFieldAndARepeatAreRefused}
 
 #### Scenario: A failing contributor does not empty the catalog
 
 - **GIVEN** one listener that adds a trigger and a second that throws
 - **WHEN** the event catalog is read
 - **THEN** the first listener's trigger is listed and the failure is logged
+- @e2e exclude {needs a contributing listener that throws, an injected failure no browser can cause; PHPUnit EventCatalogContributedTriggersTest::testAThrowingListenerKeepsWhatCameBeforeItAndIsLogged}

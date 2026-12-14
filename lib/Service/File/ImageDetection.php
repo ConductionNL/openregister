@@ -41,7 +41,8 @@ final class ImageDetection {
 	 *
 	 * @param bool                                                    $detected  Whether the file could be looked at.
 	 * @param list<ImageRegion>                                       $regions   The regions found.
-	 * @param array<string, array{status: string, reason: ?string}>   $detectors Per detector: ran, not-installed or failed, with the reason.
+	 * @param array<string, array{status: string, reason: ?string, classes?: list<string>}> $detectors Per detector: status and reason,
+	 *   and the classes it checked when it said.
 	 * @param string|null                                             $reason    Why the file was not detected.
 	 *
 	 * @spec openspec/specs/image-anonymisation/spec.md#requirement-region-detectors-plug-into-the-seam-and-an-absent-one-is-never-read-as-run-req-ais-002
@@ -109,6 +110,42 @@ final class ImageDetection {
 	}//end objectDetectionReason()
 
 	/**
+	 * The classes the detectors that ran checked, or null when one did not say.
+	 *
+	 * A class missing from this list was not looked for (anonymiq offers a class
+	 * only when its model reaches the recall floor), so the absence of its
+	 * regions says nothing. Null means unknown, never "everything".
+	 *
+	 * @return list<string>|null The checked classes, sorted.
+	 *
+	 * @spec openspec/specs/image-anonymisation/spec.md#requirement-region-detectors-plug-into-the-seam-and-an-absent-one-is-never-read-as-run-req-ais-002
+	 */
+	public function checkedClasses(): ?array {
+		$checked = [];
+		$ran = false;
+		foreach ($this->detectors as $state) {
+			if ($state['status'] !== self::DETECTOR_RAN) {
+				continue;
+			}
+
+			$ran = true;
+			if (isset($state['classes']) === false) {
+				return null;
+			}
+
+			$checked = array_merge($checked, $state['classes']);
+		}
+
+		if ($ran === false) {
+			return null;
+		}
+
+		$checked = array_values(array_unique($checked));
+		sort($checked);
+		return $checked;
+	}//end checkedClasses()
+
+	/**
 	 * The run as an array, for the run record and the API.
 	 *
 	 * @return array<string, mixed> The run.
@@ -123,6 +160,7 @@ final class ImageDetection {
 			'detectors' => $this->detectors,
 			'objectDetection' => $this->objectDetection(),
 			'objectDetectionReason' => $this->objectDetectionReason(),
+			'checkedClasses' => $this->checkedClasses(),
 		];
 	}//end toArray()
 }//end class

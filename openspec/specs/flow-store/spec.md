@@ -25,6 +25,5 @@ triggerRegister/triggerSchema), nodes and edges.
 - **WHEN** it is run through the flow engine
 - **THEN** it executes and returns its result
 
-@e2e exclude covered by tests/e2e/api-direct/flow-engine.spec.ts (creates a flow
 in the store via the API and runs it through /api/flow-runs/test); the repair
 step itself is live-verified on 8080

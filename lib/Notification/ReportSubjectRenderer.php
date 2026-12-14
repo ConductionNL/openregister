@@ -19,6 +19,7 @@
 namespace OCA\OpenRegister\Notification;
 
 use OCP\IL10N;
+use OCP\Notification\IAction;
 use OCP\Notification\INotification;
 
 /**
@@ -72,7 +73,7 @@ class ReportSubjectRenderer extends SubjectRenderer {
 			$folder = '/' . trim((string)($parameters['folder'] ?? 'Reports/'), '/');
 			$filesUrl = $this->urlGenerator->linkToRouteAbsolute(routeName: 'files.view.index') . '?dir=' . rawurlencode($folder);
 			$notification->addParsedAction(
-				$this->primaryAction(notification: $notification, label: $l->t('Open files'))->setLink(link: $filesUrl, requestType: 'GET')
+				$this->primaryAction(notification: $notification, label: $l->t('Open files'))->setLink(link: $filesUrl, requestType: IAction::TYPE_WEB)
 			);
 		}
 

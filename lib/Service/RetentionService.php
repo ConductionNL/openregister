@@ -183,8 +183,9 @@ class RetentionService implements RetentionServiceInterface {
 	}//end archivalRetention()
 
 	/**
-	 * The schema's category, unless this record names its own through the
-	 * property the schema declares for that (DECISIONS row 48).
+	 * The schema's category, unless an archivist assigned this record its own
+	 * (openregister#2030) or it names its own through the property the schema
+	 * declares for that (DECISIONS row 48).
 	 *
 	 * @param ObjectEntity $object        The record.
 	 * @param array        $archiveConfig The schema's archive block.
@@ -192,9 +193,10 @@ class RetentionService implements RetentionServiceInterface {
 	 * @return string|null
 	 */
 	private static function effectiveCategory(ObjectEntity $object, array $archiveConfig): ?string {
-		return (new ClassificationOverride())->effective(
+		return (new ClassificationOverride())->effectiveForRecord(
 			declaration: new CategoryDeclaration(archive: $archiveConfig),
-			data: ($object->getObject() ?? [])
+			data: $object->getObject(),
+			retention: $object->getRetention()
 		);
 	}//end effectiveCategory()
 
@@ -304,7 +306,7 @@ class RetentionService implements RetentionServiceInterface {
 	public function guardClassificationOverride(Schema $schema, array $data): void {
 		$override = new ClassificationOverride();
 		$override->guard(
-			property: $override->propertyOf(archive: ($schema->getArchive() ?? []), configuration: ($schema->getConfiguration() ?? [])),
+			property: $override->propertyOf(archive: $schema->getArchive(), configuration: ($schema->getConfiguration() ?? [])),
 			data: $data,
 			resolver: $this->rules->listResolver
 		);
@@ -341,10 +343,15 @@ class RetentionService implements RetentionServiceInterface {
 			return $object;
 		}
 
-		$data = ($object->getObject() ?? []);
+		$data = $object->getObject();
 		$this->guardClassificationOverride(schema: $update->schema, data: $data);
 
-		$declaration = new CategoryDeclaration(archive: ($update->schema->getArchive() ?? []), configuration: ($update->schema->getConfiguration() ?? []));
+		// An archivist's assignment wins over the property, so changing the property changes nothing.
+		if ((new ClassificationOverride())->assigned(retention: $object->getRetention()) !== null) {
+			return $object;
+		}
+
+		$declaration = new CategoryDeclaration(archive: $update->schema->getArchive(), configuration: ($update->schema->getConfiguration() ?? []));
 		return $this->rederiveCategory(update: $update, effective: (new ClassificationOverride())->effective(declaration: $declaration, data: $data));
 	}//end applyClassification()
 
@@ -356,7 +363,7 @@ class RetentionService implements RetentionServiceInterface {
 	 * @return string|null Null when the schema does not archive or declares no such property.
 	 */
 	private static function categoryProperty(RecordUpdate $update): ?string {
-		$archive  = ($update->schema->getArchive() ?? []);
+		$archive  = $update->schema->getArchive();
 		$property = (new ClassificationOverride())->propertyOf(archive: $archive, configuration: ($update->schema->getConfiguration() ?? []));
 		if (($archive['enabled'] ?? false) !== true) {
 			return null;
@@ -375,7 +382,7 @@ class RetentionService implements RetentionServiceInterface {
 	 */
 	private static function requestedCategoryUnchanged(RecordUpdate $update, string $property): bool {
 		$override = new ClassificationOverride();
-		$requested = $override->requested(property: $property, data: ($update->object->getObject() ?? []));
+		$requested = $override->requested(property: $property, data: $update->object->getObject());
 
 		return $requested === $override->requested(property: $property, data: $update->previousData);
 	}//end requestedCategoryUnchanged()
@@ -474,7 +481,7 @@ class RetentionService implements RetentionServiceInterface {
 			return $object;
 		}
 
-		if (($update->previousData[$property] ?? null) !== (($object->getObject() ?? [])[$property] ?? null)) {
+		if (($update->previousData[$property] ?? null) !== ($object->getObject()[$property] ?? null)) {
 			$this->followSourceDate(object: $object, schema: $update->schema);
 		}
 
@@ -1295,7 +1302,7 @@ class RetentionService implements RetentionServiceInterface {
 	 * @return bool
 	 */
 	private static function isWooPublished(ObjectEntity $object, array $retention): bool {
-		$objectData = $object->getObject() ?? [];
+		$objectData = $object->getObject();
 
 		return ($objectData['woo_gepubliceerd'] ?? false) === true
 			|| ($objectData['publicatiestatus'] ?? null) === 'gepubliceerd'

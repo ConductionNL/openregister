@@ -1,5 +1,5 @@
 <template>
-	<NcAppContent :showDetails="sidebarOpen" @update:showDetails="toggleSidebar">
+	<NcAppContent>
 		<div class="viewContainer">
 			<!-- Header -->
 			<FilterToggleHeader
@@ -120,16 +120,27 @@
 			:file="sharingFile"
 			@close="sharingFile = null" />
 
-		<!-- Search Sidebar -->
-		<template #details>
-			<FilesSidebar
-				v-model:search="searchQuery"
-				v-model:status="statusFilter"
-				v-model:riskLevel="riskLevelFilter"
-				@update:search="handleSearchUpdate"
-				@update:status="handleStatusUpdate"
-				@update:riskLevel="handleRiskLevelUpdate" />
-		</template>
+		<!--
+			Search sidebar. NcAppContent (@nextcloud/vue 9) draws only its
+			default and list slots, so a #details slot here was dropped and the
+			filters never showed. The sidebar goes to NcContent's own level
+			(#content-vue), where every right-rail sidebar of this app renders.
+		-->
+		<Teleport to="#content-vue">
+			<NcAppSidebar
+				v-if="sidebarOpen"
+				class="files-filter-sidebar"
+				:name="t('openregister', 'Files')"
+				@update:open="sidebarOpen = $event">
+				<FilesSidebar
+					v-model:search="searchQuery"
+					v-model:status="statusFilter"
+					v-model:riskLevel="riskLevelFilter"
+					@update:search="handleSearchUpdate"
+					@update:status="handleStatusUpdate"
+					@update:riskLevel="handleRiskLevelUpdate" />
+			</NcAppSidebar>
+		</Teleport>
 	</NcAppContent>
 </template>
 
@@ -138,7 +149,7 @@ import axios from '@nextcloud/axios'
 import { showError, showSuccess } from '@nextcloud/dialogs'
 import { n, t } from '@nextcloud/l10n'
 import { generateUrl } from '@nextcloud/router'
-import { NcAppContent, NcEmptyContent, NcLoadingIcon } from '@nextcloud/vue'
+import { NcAppContent, NcAppSidebar, NcEmptyContent, NcLoadingIcon } from '@nextcloud/vue'
 import { defineAsyncComponent } from 'vue'
 import AlertCircleOutline from 'vue-material-design-icons/AlertCircleOutline.vue'
 import FileDocumentOutline from 'vue-material-design-icons/FileDocumentOutline.vue'
@@ -155,6 +166,23 @@ import { refreshAction } from '../../services/menuActions.js'
 import { offsetPaging } from '../offsetPaging.js'
 
 /**
+ * The list's initial paging, filter and sort state: the newest extraction first.
+ *
+ * @return {object}
+ */
+function listQueryDefaults() {
+	return {
+		limit: 50,
+		offset: 0,
+		searchQuery: '',
+		statusFilter: null,
+		riskLevelFilter: null,
+		sortField: 'extractedAt',
+		sortOrder: 'DESC',
+	}
+}
+
+/**
  * Main view for managing and monitoring file text extraction status
  */
 export default {
@@ -165,6 +193,7 @@ export default {
 		OffsetPager,
 		FilterToggleHeader,
 		NcAppContent,
+		NcAppSidebar,
 		NcLoadingIcon,
 		NcEmptyContent,
 		FileDocumentOutline,
@@ -183,14 +212,8 @@ export default {
 			sharingFile: null,
 			loading: false,
 			totalFiles: 0,
-			limit: 50,
-			offset: 0,
 			sidebarOpen: false,
-			searchQuery: '',
-			statusFilter: null,
-			riskLevelFilter: null,
-			sortField: 'extractedAt',
-			sortOrder: 'DESC',
+			...listQueryDefaults(),
 		}
 	},
 
@@ -231,27 +254,56 @@ export default {
 		 * @return {Array<object>} The ActionMenu entries
 		 */
 		fileActions(file) {
-			return [
-				{
-					label: t('openregister', 'Retry'),
-					icon: Refresh,
-					run: () => this.retryExtraction(file.id),
-					hidden: file.extractionStatus !== 'failed',
-				},
-				{
-					label: t('openregister', 'View error'),
-					icon: AlertCircleOutline,
-					run: () => this.showError(file),
-					hidden: !file.extractionError,
-				},
-				{
-					// A file link names its object, so only a file an object carries can be shared.
-					label: t('openregister', 'Share by link'),
-					icon: LinkVariant,
-					run: () => { this.sharingFile = file },
-					hidden: !file.objectUuid,
-				},
-			]
+			return [this.retryEntry(file), this.viewErrorEntry(file), this.shareEntry(file)]
+		},
+
+		/**
+		 * The menu entry that retries a failed extraction.
+		 *
+		 * @spec exclude Client-side menu composition.
+		 * @param {object} file The file
+		 * @return {object} The ActionMenu entry
+		 */
+		retryEntry(file) {
+			return {
+				label: t('openregister', 'Retry'),
+				icon: Refresh,
+				run: () => this.retryExtraction(file.id),
+				hidden: file.extractionStatus !== 'failed',
+			}
+		},
+
+		/**
+		 * The menu entry that shows a file's extraction error.
+		 *
+		 * @spec exclude Client-side menu composition.
+		 * @param {object} file The file
+		 * @return {object} The ActionMenu entry
+		 */
+		viewErrorEntry(file) {
+			return {
+				label: t('openregister', 'View error'),
+				icon: AlertCircleOutline,
+				run: () => this.showError(file),
+				hidden: !file.extractionError,
+			}
+		},
+
+		/**
+		 * The menu entry that opens a file's access links. A file link names its
+		 * object, so only a file an object carries can be shared.
+		 *
+		 * @spec exclude Client-side menu composition.
+		 * @param {object} file The file
+		 * @return {object} The ActionMenu entry
+		 */
+		shareEntry(file) {
+			return {
+				label: t('openregister', 'Share by link'),
+				icon: LinkVariant,
+				run: () => { this.sharingFile = file },
+				hidden: !file.objectUuid,
+			}
 		},
 
 		t,

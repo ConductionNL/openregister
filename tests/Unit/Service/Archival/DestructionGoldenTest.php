@@ -41,7 +41,6 @@ use OCA\OpenRegister\Service\Archival\DestructionService;
 use OCA\OpenRegister\Service\Archival\ReviewOutcomeService;
 use OCA\OpenRegister\Service\Archival\ReviewerAnswer;
 use OCA\OpenRegister\Service\Edepot\TransferListService;
-use OCA\OpenRegister\Service\Object\SaveObjectInterface;
 use OCA\OpenRegister\Service\RetentionServiceInterface;
 use OCA\OpenRegister\Service\Settings\ObjectRetentionHandler;
 use OCP\AppFramework\Utility\ITimeFactory;
@@ -57,7 +56,10 @@ use OCA\OpenRegister\Db\SchemaCatalog;
 use OCA\OpenRegister\Service\Archival\ReviewerAssignment;
 use OCA\OpenRegister\Service\Archival\PendingReviewQuery;
 use DateTimeImmutable;
+use OCA\OpenRegister\Kernel\Contracts\Core\ObjectReaderInterface;
+use OCA\OpenRegister\Kernel\Contracts\Core\ObjectWriterInterface;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectSaveOptions;
+use PHPUnit\Framework\MockObject\MockObject;
 
 /**
  * Golden outcomes of the destruction workflow.
@@ -79,30 +81,41 @@ class DestructionGoldenTest extends TestCase {
 	private string $uid = 'approver-1';
 
 	/**
-	 * A mapper serving $this->objects and recording each update.
+	 * A reader serving $this->objects.
 	 *
-	 * @return MagicMapperInterface The mapper.
+	 * @return ObjectReaderInterface&MockObject The reader.
 	 */
-	private function mapper(): MagicMapperInterface {
-		$mapper = $this->createMock(MagicMapperInterface::class);
-		$mapper->method('find')->willReturnCallback(
-			function ($id): ObjectEntity {
-				if (isset($this->objects[(string)$id]) === false) {
-					throw new RuntimeException('no such object');
-				}
-
-				return $this->objects[(string)$id];
+	private function mapper(): ObjectReaderInterface&MockObject {
+		$mapper = $this->createMock(ObjectReaderInterface::class);
+		$find   = function ($id): ObjectEntity {
+			if (isset($this->objects[(string)$id]) === false) {
+				throw new RuntimeException('no such object');
 			}
-		);
-		$mapper->method('update')->willReturnCallback(
+
+			return $this->objects[(string)$id];
+		};
+		$mapper->method('findOne')->willReturnCallback($find);
+		$mapper->method('findUnscoped')->willReturnCallback($find);
+
+		return $mapper;
+	}//end mapper()
+
+	/**
+	 * A writer recording each update.
+	 *
+	 * @return ObjectWriterInterface&MockObject The writer.
+	 */
+	private function writer(): ObjectWriterInterface&MockObject {
+		$writer = $this->createMock(ObjectWriterInterface::class);
+		$writer->method('update')->willReturnCallback(
 			function (ObjectEntity $object): ObjectEntity {
 				$this->updates[] = ['uuid' => $object->getUuid(), 'retention' => $object->getRetention()];
 				return $object;
 			}
 		);
 
-		return $mapper;
-	}//end mapper()
+		return $writer;
+	}//end writer()
 
 	/**
 	 * An object with a retention block.
@@ -155,7 +168,7 @@ class DestructionGoldenTest extends TestCase {
 		);
 
 		return new DestructionService(
-			infrastructure: new DestructionInfrastructure(objectMapper: $this->mapper(), appConfig: $config, jobList: $jobs),
+			infrastructure: new DestructionInfrastructure(objectReader: $this->mapper(), objectWriter: $this->writer(), appConfig: $config, jobList: $jobs),
 			userSession: $session,
 			logger: $this->createMock(LoggerInterface::class),
 		);
@@ -413,13 +426,11 @@ class DestructionGoldenTest extends TestCase {
 
 		$saved = new ObjectEntity();
 		$saved->setUuid('new-list');
-		$save = $this->createMock(SaveObjectInterface::class);
-		$save->expects($this->once())->method('saveObject')
+		$save = $this->createMock(ObjectWriterInterface::class);
+		$save->expects($this->once())->method('saveUnscoped')
 			->with(
 				['objects' => [['uuid' => 'ok-1'], ['uuid' => 'ok-2']]],
-				$this->callback(static fn (ObjectSaveOptions $options): bool => $options->target->register === 7 && $options->target->schema === 9 && $options->uuid === null && $options->policy->silent === true),
-				false,
-				false
+				$this->callback(static fn (ObjectSaveOptions $options): bool => $options->target->register === 7 && $options->target->schema === 9 && $options->uuid === null && $options->policy->silent === true)
 			)
 			->willReturn($saved);
 
@@ -444,8 +455,8 @@ class DestructionGoldenTest extends TestCase {
 		$retention->method('getObjectsOnPendingDestructionLists')->willReturn([]);
 		$retention->method('destructionRefusalIn')->willReturn('not_due');
 		$retention->expects($this->never())->method('createDestructionList');
-		$save = $this->createMock(SaveObjectInterface::class);
-		$save->expects($this->never())->method('saveObject');
+		$save = $this->createMock(ObjectWriterInterface::class);
+		$save->expects($this->never())->method('saveUnscoped');
 
 		$this->assertSame(
 			['list' => null, 'refused' => [['uuid' => 'held', 'reason' => 'not_due']]],
@@ -456,8 +467,8 @@ class DestructionGoldenTest extends TestCase {
 	public function testCreatingAListRefusesWithoutConfigurationOrABuildableList(): void {
 		$retention = $this->createMock(RetentionServiceInterface::class);
 		$retention->expects($this->never())->method('destructionRefusalIn');
-		$save = $this->createMock(SaveObjectInterface::class);
-		$save->expects($this->never())->method('saveObject');
+		$save = $this->createMock(ObjectWriterInterface::class);
+		$save->expects($this->never())->method('saveUnscoped');
 
 		try {
 			$this->creator(retention: $retention, save: $save, settings: ['destructionListRegister' => 7])->createFor(['x']);
@@ -480,14 +491,14 @@ class DestructionGoldenTest extends TestCase {
 	 * A list creator over $this->objects.
 	 *
 	 * @param RetentionServiceInterface $retention The retention rule.
-	 * @param SaveObjectInterface       $save      The save path.
+	 * @param ObjectWriterInterface     $save      The save path.
 	 * @param array<string, mixed>      $settings  The archival settings.
 	 *
 	 * @return DestructionListCreator The creator.
 	 */
 	private function creator(
 		RetentionServiceInterface $retention,
-		SaveObjectInterface $save,
+		ObjectWriterInterface $save,
 		array $settings=['destructionListRegister' => 7, 'destructionListSchema' => 9],
 	): DestructionListCreator {
 		$handler = $this->createMock(ObjectRetentionHandler::class);
@@ -495,7 +506,7 @@ class DestructionGoldenTest extends TestCase {
 
 		return new DestructionListCreator(
 			retention: $retention,
-			writer: new DestructionListWriter(objectMapper: $this->mapper(), saveObject: $save),
+			writer: new DestructionListWriter(objectReader: $this->mapper(), objectWriter: $save),
 			settingsHandler: $handler,
 			logger: $this->createMock(LoggerInterface::class)
 		);
@@ -645,7 +656,8 @@ class DestructionGoldenTest extends TestCase {
 	 */
 	private function outcomes(?TransferListService $transfers = null): ReviewOutcomeService {
 		return new ReviewOutcomeService(
-			objectMapper: $this->mapper(),
+			objectReader: $this->mapper(),
+			objectWriter: $this->writer(),
 			transferListService: ($transfers ?? $this->createMock(TransferListService::class))
 		);
 	}//end outcomes()
@@ -725,12 +737,13 @@ class DestructionGoldenTest extends TestCase {
 		$object = new ObjectEntity();
 		$object->setUuid('w');
 		$object->setRetention([]);
-		$mapper = $this->createMock(MagicMapperInterface::class);
-		$mapper->method('find')->willReturn($object);
-		$mapper->method('update')->willThrowException(new RuntimeException('disk'));
+		$mapper = $this->createMock(ObjectReaderInterface::class);
+		$mapper->method('findUnscoped')->willReturn($object);
+		$writer = $this->createMock(ObjectWriterInterface::class);
+		$writer->method('update')->willThrowException(new RuntimeException('disk'));
 		$transfers = $this->createMock(TransferListService::class);
 		$transfers->method('createTransferList')->willReturn(['uuid' => 'tl']);
-		$service = new ReviewOutcomeService(objectMapper: $mapper, transferListService: $transfers);
+		$service = new ReviewOutcomeService(objectReader: $mapper, objectWriter: $writer, transferListService: $transfers);
 
 		$messages = [];
 		foreach (['retain', 'transfer'] as $answer) {
@@ -776,7 +789,7 @@ class DestructionGoldenTest extends TestCase {
 		$schemas->method('find')->willReturn(new Schema());
 
 		$repository = new DestructionListRepository(
-			mappers: new ArchivalRegisterMappers(new SchemaCatalog(registers: $registers, schemas: $schemas, tables: $mapper)),
+			mappers: new ArchivalRegisterMappers(new SchemaCatalog(registers: $registers, schemas: $schemas, tables: $this->createMock(MagicMapperInterface::class)), $mapper, $this->writer()),
 			settingsHandler: $handler,
 			logger: $this->createMock(LoggerInterface::class)
 		);

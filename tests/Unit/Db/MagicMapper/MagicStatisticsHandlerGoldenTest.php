@@ -215,6 +215,43 @@ class MagicStatisticsHandlerGoldenTest extends TestCase {
 	}//end testPairDiscoveryKeepsOnlyWellFormedTables()
 
 	/**
+	 * The tables of one schema are filtered in the catalog query; look-alikes are dropped.
+	 *
+	 * @return void
+	 */
+	public function testSchemaPairsAreFilteredInTheCatalogQuery(): void {
+		$this->assertSame(
+			[['registerId' => 1, 'schemaId' => 10], ['registerId' => 2, 'schemaId' => 10]],
+			$this->handler(platformClass: PostgreSQLPlatform::class)->getRegisterSchemaPairsForSchema(10)
+		);
+		$this->assertCount(1, $this->sql);
+		$this->assertStringContainsString("LIKE '*PREFIX*openregister_table_%\\_10'", $this->sql[0]);
+		$this->assertStringContainsString('current_schema()', $this->sql[0]);
+	}//end testSchemaPairsAreFilteredInTheCatalogQuery()
+
+	/**
+	 * A table list this request already read answers a schema without a second query.
+	 *
+	 * @return void
+	 */
+	public function testSchemaPairsReuseTheTableListOfThisRequest(): void {
+		$handler = $this->handler();
+		$handler->getAllRegisterSchemaPairs();
+
+		$this->assertSame([['registerId' => 3, 'schemaId' => 12]], $handler->getRegisterSchemaPairsForSchema(12));
+		$this->assertCount(1, $this->sql);
+	}//end testSchemaPairsReuseTheTableListOfThisRequest()
+
+	/**
+	 * A failing scoped catalog query yields no pairs.
+	 *
+	 * @return void
+	 */
+	public function testSchemaPairsCatalogueFailureYieldsNoPairs(): void {
+		$this->assertSame([], $this->handler(dbFails: true)->getRegisterSchemaPairsForSchema(10));
+	}//end testSchemaPairsCatalogueFailureYieldsNoPairs()
+
+	/**
 	 * PostgreSQL asks current_schema(), and the catalog is scanned once per request.
 	 *
 	 * @return void

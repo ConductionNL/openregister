@@ -112,4 +112,18 @@ test.describe('the lock holder is shown on the record', () => {
 		await expect(notice).toBeVisible({ timeout: 30_000 })
 		await expect(notice).toContainText(HOLDER)
 	})
+
+	// @e2e run-scoped-object-locking::a-callers-process-tag-survives
+	test('the process tag the holder locked with is read back and shown on the record page', async ({ page }) => {
+		const stored = await admin.get(`${API}/objects/${registerId}/${schemaId}/${uuid}`)
+		expect((await stored.json())['@self'].locked?.process, 'the lock payload lost its process tag').toBe('e2e-review')
+
+		await page.goto(`/index.php/apps/openregister/objects/${registerId}/${schemaId}/${uuid}`)
+
+		const notice = page.getByText(/locked by/i).first()
+		await expect(notice).toBeVisible({ timeout: 30_000 })
+		await expect(notice, 'the notice does not name the process the lock was taken for').toContainText(
+			`locked by ${HOLDER} for process e2e-review`,
+		)
+	})
 })

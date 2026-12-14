@@ -20,6 +20,7 @@ namespace OCA\OpenRegister\Db\Schema;
 
 use InvalidArgumentException;
 use OCA\OpenRegister\Db\Schema;
+use OCA\OpenRegister\Kernel\Contracts\Core\CalendarDateDeclarationCheckInterface;
 use OCA\OpenRegister\Exception\CalendarDateKindException;
 use OCA\OpenRegister\Exception\ObjectSourceQueryRefusedException;
 use OCA\OpenRegister\Service\Dbal\ReadOnlyQueryGuard;
@@ -71,10 +72,13 @@ final class ConfigurationValidator {
 	/**
 	 * Constructor.
 	 *
-	 * @param array|null $properties The schema's declared properties, which a write-only path must be rooted at.
+	 * @param array|null                                 $properties    The schema's declared properties, which a write-only path must be rooted at.
+	 * @param CalendarDateDeclarationCheckInterface|null $calendarDates The check of a calendar-provider block's declared dates.
+	 *
+	 * @spec openspec/changes/functional-areas-depend-in-one-direction/tasks.md
 	 */
-	public function __construct(?array $properties) {
-		$this->entries = new ConfigurationEntryRules(properties: $properties);
+	public function __construct(?array $properties, ?CalendarDateDeclarationCheckInterface $calendarDates = null) {
+		$this->entries = new ConfigurationEntryRules(properties: $properties, calendarDates: $calendarDates);
 		$this->vocabulary = new AnnotationVocabulary();
 	}//end __construct()
 
@@ -166,12 +170,12 @@ final class ConfigurationValidator {
 	 * @spec openspec/specs/dbal-virtual-registers/spec.md
 	 */
 	private function guardSourceQuery(mixed $source): void {
-		if (is_array($source) === false || ($source['provider'] ?? null) !== self::DATABASE_PROVIDER) {
+		if (self::isDatabaseSource(source: $source) === false) {
 			return;
 		}
 
-		$query = ($source['config']['query'] ?? null);
-		if (is_string($query) === false || trim($query) === '') {
+		$query = self::nonEmptyQuery(query: ($source['config']['query'] ?? null));
+		if ($query === null) {
 			return;
 		}
 
@@ -185,6 +189,35 @@ final class ConfigurationValidator {
 			);
 		}
 	}//end guardSourceQuery()
+
+	/**
+	 * Whether an object source reads from the database provider.
+	 *
+	 * @param mixed $source The declared object source.
+	 *
+	 * @return bool True for a database source.
+	 *
+	 * @psalm-assert-if-true array $source
+	 * @phpstan-assert-if-true array<string, mixed> $source
+	 */
+	private static function isDatabaseSource(mixed $source): bool {
+		return is_array($source) === true && ($source['provider'] ?? null) === self::DATABASE_PROVIDER;
+	}//end isDatabaseSource()
+
+	/**
+	 * A source query worth checking: a non-blank string.
+	 *
+	 * @param mixed $query The declared query.
+	 *
+	 * @return string|null The query, or null when there is none to check.
+	 */
+	private static function nonEmptyQuery(mixed $query): ?string {
+		if (is_string($query) === false || trim($query) === '') {
+			return null;
+		}
+
+		return $query;
+	}//end nonEmptyQuery()
 
 	/**
 	 * Drop a refused key, or fail the whole save when the key must not degrade.
@@ -229,6 +262,22 @@ final class ConfigurationValidator {
 			throw $refusal;
 		}
 
+		$kept = $this->keptOnRefusal(key: $key, value: $value);
+
+		$this->dropped[] = (string)$key;
+
+		return $kept;
+	}//end afterRefusal()
+
+	/**
+	 * What a refused entry still keeps, as a list of zero or one value.
+	 *
+	 * @param int|string $key   The configuration key.
+	 * @param mixed      $value The refused value.
+	 *
+	 * @return list<mixed> The value kept, or none.
+	 */
+	private function keptOnRefusal(int|string $key, mixed $value): array {
 		// An unreadable `draftLifetimeDays` is kept as `false` (drafts kept):
 		// dropping it would turn a typing error into "remove after 30 days".
 		$kept = [];
@@ -246,8 +295,6 @@ final class ConfigurationValidator {
 			}
 		}
 
-		$this->dropped[] = (string)$key;
-
 		return $kept;
-	}//end afterRefusal()
+	}//end keptOnRefusal()
 }//end class

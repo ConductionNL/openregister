@@ -56,7 +56,7 @@ final class FilePropertyConfigs {
 	 * @throws Exception If the property is not in the schema or is not configured for files.
 	 */
 	public function fileConfigOf(Schema $schema, string $propertyName): array {
-		$schemaProperties = $schema->getProperties() ?? [];
+		$schemaProperties = $schema->getProperties();
 		if (isset($schemaProperties[$propertyName]) === false) {
 			throw new Exception("Property '$propertyName' not found in schema configuration");
 		}

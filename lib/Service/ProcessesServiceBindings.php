@@ -25,14 +25,19 @@ namespace OCA\OpenRegister\Service;
 use OCA\OpenRegister\Kernel\Contracts\CalculationRecomputeInterface;
 use OCA\OpenRegister\Kernel\Contracts\IdempotentAnswerStoreInterface;
 use OCA\OpenRegister\Kernel\Contracts\ContactMatcherInterface;
+use OCA\OpenRegister\Kernel\Contracts\Core\RunningNumbersInterface;
 use OCA\OpenRegister\Kernel\Contracts\FlowTimerControlInterface;
+use OCA\OpenRegister\Kernel\Contracts\Core\CalendarDateDeclarationCheckInterface;
 use OCA\OpenRegister\Kernel\Contracts\ObjectCalendarTasksInterface;
 use OCA\OpenRegister\Kernel\Contracts\Processes\CasePlanSeedInterface;
 use OCA\OpenRegister\Kernel\Contracts\Processes\DeclaredStateWritesInterface;
 use OCA\OpenRegister\Kernel\Contracts\Processes\FlowDefinitionsInterface;
 use OCA\OpenRegister\Kernel\Contracts\Processes\FlowRunSeedInterface;
+use OCA\OpenRegister\Kernel\Contracts\Processes\OperationsRunsInterface;
 use OCA\OpenRegister\Kernel\Contracts\Processes\PartyLinkSeedInterface;
+use OCA\OpenRegister\Kernel\Contracts\Processes\ReviewPolicySettingsInterface;
 use OCA\OpenRegister\Kernel\Contracts\Processes\TaskSeedInterface;
+use OCA\OpenRegister\Kernel\Contracts\Processes\TrustedObjectReadInterface;
 use OCA\OpenRegister\Kernel\Contracts\TaskManagerInterface;
 use OCA\OpenRegister\Service\BulkJob\BulkJobReversal;
 use OCA\OpenRegister\Service\BulkJob\BulkJobReversalInterface;
@@ -63,6 +68,7 @@ use OCA\OpenRegister\Service\Calculation\TemporalCalculationSweepService;
 use OCA\OpenRegister\Service\Calculation\TemporalCalculationSweepServiceInterface;
 use OCA\OpenRegister\Service\Calendar\AppointmentAttendeeService;
 use OCA\OpenRegister\Service\Calendar\AppointmentAttendeeServiceInterface;
+use OCA\OpenRegister\Service\Calendar\CalendarDateDeclarationCheck;
 use OCA\OpenRegister\Service\Calendar\CalendarFeedTokenService;
 use OCA\OpenRegister\Service\Calendar\CalendarFeedTokenServiceInterface;
 use OCA\OpenRegister\Service\Case\CasePlanAuthorizationService;
@@ -86,6 +92,7 @@ use OCA\OpenRegister\Service\Decision\RelationDecisionService;
 use OCA\OpenRegister\Service\Decision\RelationDecisionServiceInterface;
 use OCA\OpenRegister\Service\Decision\ReviewAnnotationValidator;
 use OCA\OpenRegister\Service\Decision\ReviewAnnotationValidatorInterface;
+use OCA\OpenRegister\Service\Decision\ReviewPolicyResolver;
 use OCA\OpenRegister\Service\Dmn\DecisionTableValidator;
 use OCA\OpenRegister\Service\Dmn\DecisionTableValidatorInterface;
 use OCA\OpenRegister\Service\Flow\Bpmn\FlowBpmnInterchange;
@@ -362,6 +369,7 @@ final class ProcessesServiceBindings {
 		FlowDryRunServiceInterface::class                => FlowDryRunService::class,
 		FlowPublishedGraphInterface::class               => FlowPublishedGraph::class,
 		WorkingCalendarInterface::class                  => WorkingCalendar::class,
+		CalendarDateDeclarationCheckInterface::class     => CalendarDateDeclarationCheck::class,
 		AwaitSignalNodeInterface::class                  => AwaitSignalNode::class,
 		TaskMetricsProviderInterface::class              => TaskMetricsProvider::class,
 		FlowBpmnInterchangeInterface::class              => FlowBpmnInterchange::class,
@@ -445,6 +453,7 @@ final class ProcessesServiceBindings {
 		ObjectActionRunnerInterface::class               => ObjectActionRunner::class,
 		ObjectActionValidatorInterface::class            => ObjectActionValidator::class,
 		ObjectCalendarTasksInterface::class              => TaskService::class,
+		\OCA\OpenRegister\Kernel\Contracts\Core\UserTaskListInterface::class => TaskService::class,
 		ObjectReadNodeInterface::class                   => ObjectReadNode::class,
 		ObjectWriteNodeInterface::class                  => ObjectWriteNode::class,
 		OperatorCatalogueInterface::class                => OperatorCatalogue::class,
@@ -459,6 +468,7 @@ final class ProcessesServiceBindings {
 		RuleEnablementServiceInterface::class            => RuleEnablementService::class,
 		RuleInventoryServiceInterface::class             => RuleInventoryService::class,
 		RuleReplayServiceInterface::class                => RuleReplayService::class,
+		RunningNumbersInterface::class                   => RunningNumbers::class,
 		RuleRunRecorderInterface::class                  => RuleRunRecorder::class,
 		RuleTrialServiceInterface::class                 => RuleTrialService::class,
 		FlowTenantMembershipInterface::class             => FlowTenantMembership::class,
@@ -519,5 +529,8 @@ final class ProcessesServiceBindings {
 		FlowRunSeedInterface::class                      => FlowRunSeeds::class,
 		PartyLinkSeedInterface::class                    => PartyLinkSeeds::class,
 		DeclaredStateWritesInterface::class              => LifecycleActionContext::class,
+		OperationsRunsInterface::class                   => OperationsRuns::class,
+		ReviewPolicySettingsInterface::class             => ReviewPolicyResolver::class,
+		TrustedObjectReadInterface::class                => PartyService::class,
 	];
 }//end class

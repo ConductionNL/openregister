@@ -43,7 +43,6 @@ use OCA\OpenRegister\Service\Geo\AddressQuery;
 use OCA\OpenRegister\Service\Merge\MergeDecision;
 use OCA\OpenRegister\Service\Relation\GraphWalk;
 use OCA\OpenRegister\Service\Survivorship\ReverseFkQuery;
-use OCA\OpenRegister\Service\User\AccountPropertyChange;
 use PHPUnit\Framework\TestCase;
 
 class ScatteredRunCarriersTest extends TestCase
@@ -118,9 +117,6 @@ class ScatteredRunCarriersTest extends TestCase
 
     public function testThePlainCarriersKeepWhatTheyAreGiven(): void
     {
-        $change = new AccountPropertyChange('phone', '+31600000000');
-        self::assertSame(['phone', '+31600000000'], [$change->property, $change->value]);
-
         $fk = new ReverseFkQuery('m-1', 'contact', 'organisatie', 'crm');
         self::assertSame(['m-1', 'contact', 'organisatie', 'crm'], [$fk->masterUuid, $fk->sourceSchema, $fk->referenceField, $fk->sourceRegister]);
 

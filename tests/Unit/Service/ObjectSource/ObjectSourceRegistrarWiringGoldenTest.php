@@ -52,6 +52,9 @@ use ReflectionClass;
  * @uses \OCA\OpenRegister\Service\ObjectSource\OrganisationActingUser
  * @uses \OCA\OpenRegister\Service\ObjectSource\TablesProviderParts
  * @uses \OCA\OpenRegister\Service\ObjectSource\CommentNoteObjectSourceProvider
+ * @uses \OCA\OpenRegister\Service\ObjectSource\OrganisationPublication
+ * @uses \OCA\OpenRegister\Service\ObjectSource\DbalReadGuards
+ * @uses \OCA\OpenRegister\AppInfo\ClassAliasMap
  */
 class ObjectSourceRegistrarWiringGoldenTest extends TestCase {
 

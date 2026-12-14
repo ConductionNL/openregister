@@ -27,19 +27,9 @@ use OCA\OpenRegister\Kernel\Contracts\Core\ReadNoticeClearingInterface;
 /**
  * Every public method of NotificationClearingService. Callers depend on this interface, not on the class.
  *
- * The two read-driven clearings are declared by the Core port it extends, so the
- * object read-state API can ask for them without naming Notifications.
+ * All three clearings (the two read-driven ones and the archive of a deleted object's
+ * notices) are declared by the Core port it extends, so Core and the delete path can
+ * ask for them without naming Notifications.
  */
 interface NotificationClearingServiceInterface extends ReadNoticeClearingInterface {
-
-	/**
-	 * Archive every notice about an object that has been deleted.
-	 *
-	 * @param string $objectUuid The deleted object's uuid.
-	 *
-	 * @return integer How many notices were archived.
-	 *
-	 * @spec openspec/specs/notificatie-engine/spec.md#requirement-a-notification-is-cleared-by-opening-what-it-was-about-req-ors-003
-	 */
-	public function archiveOrphaned(string $objectUuid): int;
 }//end interface

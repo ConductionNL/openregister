@@ -20,7 +20,7 @@
  *
  * @link https://OpenRegister.app
  *
- * @spec openspec/changes/local-changes-to-app-shipped-configuration/specs/schema-import/spec.md
+ * @spec openspec/specs/schema-import/spec.md
  */
 
 declare(strict_types=1);
@@ -37,7 +37,7 @@ use OCA\OpenRegister\Kernel\Contracts\SchemaEditHistoryInterface;
 /**
  * A schema's edits on the trail, newest first.
  *
- * @spec openspec/changes/local-changes-to-app-shipped-configuration/specs/schema-import/spec.md
+ * @spec openspec/specs/schema-import/spec.md
  */
 final class SchemaEditHistory implements SchemaEditHistoryInterface {
 
@@ -66,7 +66,7 @@ final class SchemaEditHistory implements SchemaEditHistoryInterface {
 	 *
 	 * @return list<array{user: string, userName: string, at: string, cause: string, paths: list<string>}> The edits.
 	 *
-	 * @spec openspec/changes/local-changes-to-app-shipped-configuration/specs/schema-import/spec.md
+	 * @spec openspec/specs/schema-import/spec.md
 	 */
 	public function recentEdits(int $schemaId, int $limit): array {
 		$page = $this->trail->page(

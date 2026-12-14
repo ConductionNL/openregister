@@ -114,25 +114,28 @@ interface RegisterMapperInterface {
 	public function findMultipleOptimized(array $ids): array;
 
 	/**
-	 * Find all registers, files: with optional extension for statistics
+	 * Find all registers, optionally narrowed by column filters.
 	 *
-	 * @param int|null $limit The limit of the results
-	 * @param int|null $offset The offset of the results
-	 * @param array|null $filters The filters to apply
-	 * @param array|null $searchConditions Array of search conditions
-	 * @param array|null $searchParams Array of search parameters
-	 * @param bool $_rbac Whether to apply RBAC permission checks (default: true)
-	 * @param bool $_multitenancy Whether to apply multi-tenancy filtering (default: true)
+	 * @param array|null $filters       The column filters to apply.
+	 * @param bool       $_multitenancy Whether to apply multi-tenancy filtering (default: true).
 	 *
 	 * @return Register[]
 	 *
 	 * @psalm-return                                list<\OCA\OpenRegister\Db\Register>
-	 * @SuppressWarnings(PHPMD.BooleanArgumentFlag) Flags control security filtering behavior
+	 * @SuppressWarnings(PHPMD.BooleanArgumentFlag) The flag controls the organisation filter.
 	 */
-	public function findAll(
-		?int $limit = null, ?int $offset = null, ?array $filters = [], ?array $searchConditions = [], ?array $searchParams = [],
-		bool $_rbac = true, bool $_multitenancy = true
-	): array;
+	public function findAll(?array $filters=[], bool $_multitenancy=true): array;
+
+	/**
+	 * Find one page of registers, as a listing describes it.
+	 *
+	 * @param RegisterListing $listing The page, column filters, raw search conditions and organisation filter.
+	 *
+	 * @return Register[]
+	 *
+	 * @psalm-return list<\OCA\OpenRegister\Db\Register>
+	 */
+	public function findListed(RegisterListing $listing): array;
 
 	/**
 	 * Insert a new entity

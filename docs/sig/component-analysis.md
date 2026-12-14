@@ -15,7 +15,7 @@ Bij de beoordeling van onderhoudbaarheid tellen twee maten per component:
 - **Componentonafhankelijkheid**: het deel van de code dat geen andere component aanroept, de verborgen code.
 - **Componentverstrengeling**: hoeveel lijnen er tussen componenten lopen, en welk deel daarvan de structuur breekt. Een lijn breekt de structuur als er ook een lijn terug loopt, als hij een kring sluit, of als hij een pad herhaalt dat er al is. Het gewicht van die lijnen gedeeld door het totaal heet de schendingsgraad.
 
-Wat een component is, bepaalt dus de uitkomst. Wij hebben de mappen in de hoofdmap van de repository als componenten opgegeven: `lib/` is de backend, `src/` de frontend. [ADR-014](https://github.com/ConductionNL/openregister/blob/main/openspec/architecture/adr-014-sig-components-are-top-level-directories.md) legt die keuze vast. SIG keek in `lib/` en nam elke map daaronder als component.
+Wat een component is, bepaalt dus de uitkomst. Tot 11 december 2026 gaven we de mappen in de hoofdmap van de repository op als componenten: `lib/` was de backend, `src/` de frontend. SIG keek in `lib/` en `src/` en nam elke map daaronder als component (15 componenten, verstrengeling 1,4). Sinds 11 december zijn de componenten de tien functionele gebieden, met de frontend als eigen component. [ADR-014](https://github.com/ConductionNL/openregister/blob/main/openspec/architecture/adr-014-sig-components-are-top-level-directories.md) legt die keuze vast; de paragraaf [De indeling in sigrid.yaml](#de-indeling-in-sigridyaml) hieronder geeft de getallen.
 
 Ons eigen schattingsinstrument bootst de beoordelingsregels zo goed mogelijk na. Op main van 9 november geeft het:
 
@@ -27,6 +27,33 @@ Ons eigen schattingsinstrument bootst de beoordelingsregels zo goed mogelijk na.
 Met de backend als één component is er niets te meten: alle verwijzingen blijven binnen `lib/`. Met de mappen onder `lib/` zakken beide maten flink. SIG kwam op die tweede indeling tot een negatief oordeel over de verstrengeling.
 
 Beide uitkomsten zeggen weinig over de echte koppeling. De eerste kijkt er niet naar. De tweede meet iets anders dan componenten, zoals de volgende paragraaf laat zien.
+
+## De indeling in sigrid.yaml
+
+Sinds 11 december 2026 rekent de externe meting met dezelfde indeling als wij. Het `components:`-blok in `sigrid.yaml` deelt elk gemeten bestand in bij precies één component:
+
+- de tien functionele gebieden over `lib/` (`lib/Migration/` niet: die sluit de meting standaard uit);
+- `appinfo/*.php` en `templates/` bij Platform, naast `lib/AppInfo/`, `lib/Settings/` en `lib/Sections/`;
+- **Frontend**: `src/`, de drie handgeschreven scripts in `js/` en `css/`;
+- **CodeRunner**: de flow code runner in `exapps/`, een aparte Node-dienst.
+
+Er blijft niets over voor een Remainder. `tests/Unit/Architecture/ComponentDefinitionTest.php` faalt als een bestand bij geen of bij twee componenten valt, als een component zowel PHP als frontendcode bevat, of als het blok en de csv het oneens zijn.
+
+De frontend is één component. Hij heeft geen codeafhankelijkheid van de PHP-backend: hij praat via HTTP. `tools/sig/frontend_components.py` mat twee indelingen op 637 bestanden en 1.312 imports:
+
+| Indeling van de frontend | Verborgen code | Lijnen | Schendingsgraad | Kringen | Onafhankelijkheid | Verstrengeling |
+|---|---|---|---|---|---|---|
+| Eén component | 100% | 0 | 0 | geen | 5,5 | 5,5 |
+| Per functioneel gebied, op woorden in het pad | 43,1% | 36 | 0,216 | 13 paren | 1,05 | 2,06 |
+
+De frontend is net als de backend ingedeeld naar soort bestand (views, modals, store, services). Per gebied gesplitst ligt het grootste deel open, met kringen.
+
+De backend, met ons schattingsinstrument op main van 11 december (`dea6242ea18`):
+
+| Wat telt als component | Verborgen code | Onafhankelijkheid | Schendingsgraad | Verstrengeling | Totaal |
+|---|---|---|---|---|---|
+| Elke map onder `lib/` (wat SIG deed) | 82,8% | 1,93 | 0,0556 | 4,02 | 4,23 tot 4,34 |
+| De tien functionele gebieden (`sigrid.yaml`) | 91,8% | 3,01 | 0,0037, geen kringen | 5,40 | 4,57 tot 4,61 |
 
 ## De oorzaak: een map is in Nextcloud geen component
 
@@ -59,7 +86,7 @@ Dat is de indeling die we hieronder meten. De componenten zijn functionele gebie
 
 ## De meetmethode: componenten die over mappen heen lopen
 
-Een component is in deze methode een verzameling bestanden die bij één functie horen, in welke map ze ook staan. Het bestand `sigrid.components.yaml` legt tien gebieden vast als bestandspatronen:
+Een component is in deze methode een verzameling bestanden die bij één functie horen, in welke map ze ook staan. Het `components:`-blok van `sigrid.yaml` legt tien gebieden vast als bestandspatronen. `scripts/component-patterns.py` maakt het blok uit `scripts/component-map.csv` en schrijft een gelijke kopie naar `sigrid.components.yaml`, die de scripts op deze pagina lezen:
 
 | Gebied | Wat erin zit |
 |---|---|
@@ -208,7 +235,7 @@ SIG publiceert alleen de grenzen voor 4 sterren. Ons scoreprogramma schat de res
 
 | Wat telt als component | Onafhankelijkheid | Verstrengeling | Modulariteit | Totaal |
 |---|---|---|---|---|
-| A. `lib/` als geheel (onze opgave, ADR-014) | 5,5 | 5,5 | 5,35 | 5,12 |
+| A. `lib/` als geheel (onze opgave tot 11 december 2026) | 5,5 | 5,5 | 5,35 | 5,12 |
 | B. Elke map onder `lib/` | 2,15 | 4,02 | 3,74 | 4,37 tot 4,47 |
 | C. De tien functionele gebieden | 1,30 | 2,21 | 2,85 | 3,96 tot 4,20 |
 | D. Gebieden, met objectopslag en toegang als gedeeld fundament | 1,31 | 2,01 | 2,79 | 3,93 tot 4,19 |
@@ -386,4 +413,4 @@ Per commit staat de uitvoer van beide tools in een eigen map:
 - [ARCHITECTURE.md](https://github.com/ConductionNL/openregister/blob/main/ARCHITECTURE.md): de beschrijving van de componenten in de repository
 - [ADR-012](https://github.com/ConductionNL/openregister/blob/main/openspec/architecture/adr-012-functional-components-over-the-nextcloud-layout.md): de functionele gebieden
 - [ADR-013](https://github.com/ConductionNL/openregister/blob/main/openspec/architecture/adr-013-component-dependency-rules.md): de regels voor de lagen
-- [ADR-014](https://github.com/ConductionNL/openregister/blob/main/openspec/architecture/adr-014-sig-components-are-top-level-directories.md): de mappen in de hoofdmap als componenten
+- [ADR-014](https://github.com/ConductionNL/openregister/blob/main/openspec/architecture/adr-014-sig-components-are-top-level-directories.md): de componenten in `sigrid.yaml`, sinds 11 december 2026 de functionele gebieden

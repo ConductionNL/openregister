@@ -56,10 +56,10 @@ use OCA\OpenRegister\Kernel\Contracts\Core\CascadeRetentionCheckInterface;
  * is a property of the record rather than of its schema. It is read from
  * {@see \OCA\OpenRegister\Db\ObjectEntity::hasActiveLegalHold()}, the single
  * definition of "held", so the guard has no opinion of its own here either.
- * Note that {@see self::cascadeRefusal()} is handed a uuid rather than a
- * record, so it cannot ask the hold question; that gap is open on purpose and
- * tracked separately. There is deliberately NO cascade wording for this ground:
- * an entry nobody can reach reads as coverage that does not exist.
+ * {@see self::cascadeRefusal()} is handed a uuid rather than a record, so the
+ * cascade walk, which does hold the record, passes the hold's answer along
+ * (openregister#3975 finding 2): a held record reached through a parent's delete
+ * is kept, exactly as it is when an erasure reaches it directly.
  *
  * FAILS CLOSED. A record whose schema cannot be resolved is refused, because an
  * unresolvable schema is precisely the case where the annotation cannot be read
@@ -139,6 +139,11 @@ class ArchivalRetentionGuard implements CascadeRetentionCheckInterface {
 				'basis' => 'GDPR art. 17(3)(b) and the Archiefwet.',
 				'action' => 'Point this record at a live parent, or record why the reference may dangle.',
 			],
+			self::GROUND_LEGAL_HOLD => [
+				'message' => 'This record is under a legal hold. Its parent is gone, this record stays.',
+				'basis' => 'A hold placed by a records officer, usually for a case or an investigation.',
+				'action' => 'Point this record at a live parent, or clean it up once the hold is released.',
+			],
 			self::GROUND_UNRESOLVED => [
 				'message' => 'We could not read the retention rules for this record, so we left it alone.',
 				'basis' => 'Precaution, because a retention rule we cannot read may be a legal one.',
@@ -210,7 +215,11 @@ class ArchivalRetentionGuard implements CascadeRetentionCheckInterface {
 	 * it and the parent delete still proceeds, so a retained child never blocks
 	 * the delete that reached it.
 	 *
-	 * @param string $uuid UUID of the cascade target.
+	 * A record under a legal hold is answered by {@see self::heldCascadeRefusal()},
+	 * which the cascade calls instead of this method: the hold applies on an
+	 * ordinary schema that declares no archival annotation at all.
+	 *
+	 * @param string          $uuid             UUID of the cascade target.
 	 * @param string|int|null $schemaIdentifier Schema identifier carried on the cascade target.
 	 *
 	 * @return array<string, mixed>|null The retained report, or null when the cascade may proceed.
@@ -222,6 +231,23 @@ class ArchivalRetentionGuard implements CascadeRetentionCheckInterface {
 			candidate: new DeletionCandidate(uuid: $uuid, schema: $schemaIdentifier, register: null, operation: self::CONTEXT_CASCADE)
 		);
 	}//end cascadeRefusal()
+
+	/**
+	 * The report for a cascade target under an active legal hold: it stays, whatever its schema says.
+	 *
+	 * @param string          $uuid             UUID of the held cascade target.
+	 * @param string|int|null $schemaIdentifier Schema identifier carried on the cascade target.
+	 *
+	 * @return array<string, mixed> The retained report, on the legal-hold ground.
+	 *
+	 * @spec openspec/specs/archival-annotation-vocabulary/spec.md
+	 */
+	public function heldCascadeRefusal(string $uuid, string|int|null $schemaIdentifier): array {
+		return $this->report(
+			candidate: new DeletionCandidate(uuid: $uuid, schema: $schemaIdentifier, register: null, operation: self::CONTEXT_CASCADE),
+			ground: self::GROUND_LEGAL_HOLD
+		);
+	}//end heldCascadeRefusal()
 
 	/**
 	 * Build the refusal for one record, or null when it may be deleted.

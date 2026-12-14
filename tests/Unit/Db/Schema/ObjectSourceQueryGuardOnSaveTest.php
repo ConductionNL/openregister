@@ -36,6 +36,8 @@ use PHPUnit\Framework\TestCase;
  * @uses \OCA\OpenRegister\Db\Schema\ObjectSourceDeclaration
  * @uses \OCA\OpenRegister\Db\Schema\TopLevelAnnotationFold
  * @uses \OCA\OpenRegister\Service\Dbal\ReadOnlyQueryGuard
+ * @uses \OCA\OpenRegister\Db\Schema\ConfigurationCheck
+ * @uses \OCA\OpenRegister\Db\Schema\ConfigurationValueRules
  */
 final class ObjectSourceQueryGuardOnSaveTest extends TestCase {
 

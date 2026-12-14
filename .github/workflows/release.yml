@@ -1,19 +1,14 @@
 name: Release
 
 # ADR-122: a push to main publishes an unstable X.Y.0-dev.<ts> GitHub
-# prerelease. beta, rc and stable are released by hand with workflow_dispatch:
-# beta from main or stableX.Y, rc and stable from stableX.Y only.
+# prerelease. beta, rc and stable start when someone publishes a GitHub
+# release: beta on main or stableX.Y, rc and stable on stableX.Y only.
 
 on:
   push:
     branches: [main]
-  workflow_dispatch:
-    inputs:
-      release-type:
-        description: "beta (main or stableX.Y), rc or stable (stableX.Y only)"
-        required: true
-        type: choice
-        options: [beta, rc, stable]
+  release:
+    types: [published]
 
 permissions:
   contents: read
@@ -24,7 +19,7 @@ jobs:
     permissions:
       contents: write
       pull-requests: write
-    uses: ConductionNL/.github/.github/workflows/release.yml@main
+    uses: ConductionNL/.github/.github/workflows/release.yml@0fd3dd56ca363df0290d7923ce14ea61f53c4b01 # main 2026-12-11
     with:
       release-type: unstable
       branch-model: main
@@ -35,16 +30,23 @@ jobs:
       # .mailmap maps contributors to personal addresses; git needs it, an
       # installed app does not. ARCHITECTURE.md is contributor documentation.
       extra-rsync-excludes: "--exclude='/.mailmap' --exclude='/ARCHITECTURE.md'"
-    secrets: inherit
+    secrets:
+      FLEET_DISPATCH_TOKEN: ${{ secrets.FLEET_DISPATCH_TOKEN }}
+      NEXTCLOUD_SIGNING_KEY: ${{ secrets.NEXTCLOUD_SIGNING_KEY }}
+      NEXTCLOUD_SIGNING_CERT: ${{ secrets.NEXTCLOUD_SIGNING_CERT }}
+      NEXTCLOUD_APPSTORE_TOKEN: ${{ secrets.NEXTCLOUD_APPSTORE_TOKEN }}
 
   release:
-    if: github.event_name == 'workflow_dispatch'
+    if: github.event_name == 'release'
     permissions:
       contents: write
       pull-requests: write
-    uses: ConductionNL/.github/.github/workflows/release.yml@main
+    uses: ConductionNL/.github/.github/workflows/release.yml@0fd3dd56ca363df0290d7923ce14ea61f53c4b01 # main 2026-12-11
     with:
-      release-type: ${{ inputs.release-type }}
+      release-type: >-
+        ${{ contains(github.event.release.tag_name, '-beta.') && 'beta'
+        || contains(github.event.release.tag_name, '-rc.') && 'rc'
+        || 'stable' }}
       branch-model: main
       app-name: openregister
       verify-vendor-deps: true
@@ -53,7 +55,11 @@ jobs:
       # .mailmap maps contributors to personal addresses; git needs it, an
       # installed app does not. ARCHITECTURE.md is contributor documentation.
       extra-rsync-excludes: "--exclude='/.mailmap' --exclude='/ARCHITECTURE.md'"
-    secrets: inherit
+    secrets:
+      FLEET_DISPATCH_TOKEN: ${{ secrets.FLEET_DISPATCH_TOKEN }}
+      NEXTCLOUD_SIGNING_KEY: ${{ secrets.NEXTCLOUD_SIGNING_KEY }}
+      NEXTCLOUD_SIGNING_CERT: ${{ secrets.NEXTCLOUD_SIGNING_CERT }}
+      NEXTCLOUD_APPSTORE_TOKEN: ${{ secrets.NEXTCLOUD_APPSTORE_TOKEN }}
 
   # Signs build provenance for the package this run released and attaches it
   # to the release: <package>.sigstore.json (the full sigstore bundle) and

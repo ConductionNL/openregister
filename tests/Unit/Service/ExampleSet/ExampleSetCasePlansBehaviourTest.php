@@ -31,6 +31,8 @@ use OCA\OpenRegister\Db\CaseItemMapperInterface;
 use OCA\OpenRegister\Db\ObjectEntity;
 use OCA\OpenRegister\Db\Task;
 use OCA\OpenRegister\Db\TaskMapper;
+use OCA\OpenRegister\Kernel\Contracts\Processes\CasePlanSeedInterface;
+use OCA\OpenRegister\Service\Case\CasePlanSeeds;
 use OCA\OpenRegister\Service\Case\CasePlanService;
 use OCA\OpenRegister\Service\ExampleSet\ExampleSetCasePlans;
 use OCA\OpenRegister\Service\ExampleSet\ExampleSetRow;
@@ -47,6 +49,7 @@ use RuntimeException;
  * @uses \OCA\OpenRegister\Db\CaseItem
  * @uses \OCA\OpenRegister\Db\ObjectEntity
  * @uses \OCA\OpenRegister\Db\Task
+ * @uses \OCA\OpenRegister\Service\Case\CasePlanSeeds
  * @uses \OCA\OpenRegister\Kernel\Contracts\ListQuery
  * @uses \OCA\OpenRegister\Service\ExampleSet\ExampleSetFieldRules
  * @uses \OCA\OpenRegister\Service\ExampleSet\ExampleSetRow
@@ -72,10 +75,7 @@ class ExampleSetCasePlansBehaviourTest extends TestCase {
 
 	private function subject(): ExampleSetCasePlans {
 		$services  = [
-			PartyService::class            => $this->parties,
-			CasePlanService::class         => $this->plans,
-			CaseItemMapperInterface::class => $this->items,
-			TaskMapper::class              => $this->tasks,
+			CasePlanSeedInterface::class => new CasePlanSeeds(plans: $this->plans, items: $this->items, objects: $this->parties, tasks: $this->tasks),
 		];
 		$container = $this->createMock(ContainerInterface::class);
 		$container->method('get')->willReturnCallback(static fn (string $id): object => $services[$id]);

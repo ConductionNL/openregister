@@ -36,6 +36,7 @@ use OCA\OpenRegister\Files\Service\TextExtraction\DocumentContentReader;
 use OCA\OpenRegister\Files\Service\TextExtraction\DocumentExtractor;
 use OCA\OpenRegister\Files\Service\TextExtraction\DocumentStyleMap;
 use OCA\OpenRegister\Files\Service\TextExtraction\WordExtractor;
+use OCA\OpenRegister\Tests\Support\FunctionShadow;
 use OCP\Files\File;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\Attributes\RequiresPhpExtension;
@@ -87,6 +88,11 @@ class DocumentExtractorTest extends TestCase {
 		$this->wordExtractor = $this->createMock(WordExtractor::class);
 		$this->wordExtractor->method('extract')->willReturn('flat text from the word extractor');
 		$this->extractor = new DocumentExtractor(logger: $this->logger, wordExtractor: $this->wordExtractor);
+	}
+
+	protected function tearDown(): void {
+		FunctionShadow::reset();
+		parent::tearDown();
 	}
 
 	// ------------------------------------------------------------------
@@ -1254,6 +1260,23 @@ class DocumentExtractorTest extends TestCase {
 	}
 
 	/**
+	 * A table that arrives after the block cap is not read: no table block, and the
+	 * result says it was truncated.
+	 *
+	 * @return void
+	 */
+	public function testATablePastTheBlockCapIsNotRead(): void {
+		$body = str_repeat('<w:p><w:r><w:t>x</w:t></w:r></w:p>', DocumentBodyParser::MAX_BLOCKS)
+			. $this->table(rows: [[$this->p(text: 'Stof'), $this->p(text: 'Rol')]]);
+
+		$result = $this->extract($this->docx(body: $body));
+
+		$this->assertTrue($result['truncated']);
+		$this->assertSame([], array_values(array_filter($this->blocks($result), static fn (array $block): bool => $block['type'] === 'table')));
+		$this->assertCount(DocumentBodyParser::MAX_BLOCKS, $this->paragraphTexts($result));
+	}
+
+	/**
 	 * A document within the limits is not truncated.
 	 *
 	 * @return void
@@ -1324,5 +1347,34 @@ class DocumentExtractorTest extends TestCase {
 	#[DataProvider('formatProvider')]
 	public function testSupportedFormats(string $mimeType, string $fileName, bool $expected): void {
 		$this->assertSame($expected, $this->extractor->supports(mimeType: $mimeType, fileName: $fileName));
+	}
+
+	/**
+	 * Without the zip extension, extract() logs it and refuses with the
+	 * install hint, before reading the file.
+	 *
+	 * @return void
+	 */
+	public function testExtractRefusesWhenTheZipExtensionIsMissing(): void {
+		FunctionShadow::override(
+			'class_exists',
+			static fn (array $args, callable $real): bool => $args[0] === ZipArchive::class ? false : $real(...$args)
+		);
+
+		$file = $this->createMock(File::class);
+		$file->method('getId')->willReturn(303);
+		$file->expects($this->never())->method('getContent');
+
+		$this->logger->expects($this->once())
+			->method('warning')
+			->with(
+				'[DocumentExtractor] PHP zip extension not available',
+				$this->callback(static fn (array $context): bool => $context['fileId'] === 303)
+			);
+
+		$this->expectException(Exception::class);
+		$this->expectExceptionMessage('The PHP zip extension is not installed. Install php-zip to read documents.');
+
+		$this->extractor->extract(file: $file);
 	}
 }//end class

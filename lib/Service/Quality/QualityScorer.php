@@ -42,7 +42,7 @@ use Throwable;
  * - format:    1.0 when the field value matches a named format or regex
  *              `pattern`; an absent field scores 0.0. Named formats: email,
  *              url, date.
- * - freshness: exponential decay exp(-ageDays / halfLifeDays) of a date
+ * - freshness: half-life decay 2^(-ageDays / halfLifeDays) of a date
  *              field against now; absent / unparseable date scores 0.0.
  *
  * @spec openspec/changes/mdm-foundation/tasks.md#task-1
@@ -305,7 +305,7 @@ class QualityScorer implements QualityScorerInterface {
 	 * @param QualityScoreRun      $run  The object and the reference instant.
 	 * @param array<string, mixed> $rule Rule definition.
 	 *
-	 * @return float exp(-ageDays / halfLifeDays) clamped to [0, 1]; 0.0 when
+	 * @return float 2^(-ageDays / halfLifeDays) clamped to [0, 1]; 0.0 when
 	 *               the date is absent or unparseable.
 	 */
 	private function scoreFreshness(QualityScoreRun $run, array $rule): float {

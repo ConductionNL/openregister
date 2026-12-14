@@ -29,11 +29,11 @@ namespace OCA\OpenRegister\Service\Party;
 interface PartyIndicatorGuardInterface {
 
 	/**
-	 * Every object a party holds a role on, by uuid.
+	 * Every object a party holds a role on that the caller may read, by uuid.
 	 *
 	 * @param string $partyUuid The party.
 	 *
-	 * @return array<int, string> The object uuids, each once.
+	 * @return array<int, string> The readable object uuids, each once.
 	 *
 	 * @spec openspec/specs/party-model/spec.md#requirement-an-indicator-on-a-party-declares-its-effect-and-is-honoured-req-prm-003
 	 */

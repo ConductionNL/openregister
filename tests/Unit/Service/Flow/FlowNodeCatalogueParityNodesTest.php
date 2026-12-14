@@ -28,7 +28,8 @@ declare(strict_types=1);
 
 namespace OCA\OpenRegister\Tests\Unit\Service\Flow;
 
-use OCA\OpenRegister\Db\MappingMapperInterface;
+use OCA\OpenRegister\Kernel\Contracts\Integrations\MappingLookupInterface;
+use OCA\OpenRegister\Kernel\Contracts\Integrations\MappingRunnerInterface;
 use OCA\OpenRegister\Kernel\Contracts\ObjectOperationsInterface;
 use OCA\OpenRegister\Service\Flow\FlowNodeRegistry;
 use OCA\OpenRegister\Service\Flow\Nodes\AuditTrailNode;
@@ -36,7 +37,6 @@ use OCA\OpenRegister\Service\Flow\Nodes\ExtendInputNode;
 use OCA\OpenRegister\Service\Flow\Nodes\FlowNodePresentation;
 use OCA\OpenRegister\Service\Flow\Nodes\MapNode;
 use OCA\OpenRegister\Service\Flow\RegisterFlowNodesEvent;
-use OCA\OpenRegister\Service\MappingService;
 use OCP\EventDispatcher\Event;
 use OCP\EventDispatcher\IEventDispatcher;
 use OCP\IL10N;
@@ -72,7 +72,7 @@ class FlowNodeCatalogueParityNodesTest extends TestCase {
 		$urls->method('imagePath')->willReturnCallback(static fn (string $app, string $image): string => '/' . $app . '/img/' . $image);
 
 		$nodes = [
-			new MapNode($l10n, $urls, $this->createMock(MappingService::class), $this->createMock(MappingMapperInterface::class)),
+			new MapNode($l10n, $urls, $this->createMock(MappingRunnerInterface::class), $this->createMock(MappingLookupInterface::class)),
 			new AuditTrailNode(
 				objects: $this->createMock(ObjectOperationsInterface::class),
 				userManager: $this->createMock(IUserManager::class),
@@ -81,7 +81,8 @@ class FlowNodeCatalogueParityNodesTest extends TestCase {
 			new ExtendInputNode(
 				objects: $this->createMock(ObjectOperationsInterface::class),
 				userManager: $this->createMock(IUserManager::class),
-				presentation: new FlowNodePresentation(l10n: $l10n, urls: $urls)
+				presentation: new FlowNodePresentation(l10n: $l10n, urls: $urls),
+				lookups: new \OCA\OpenRegister\Service\WriteCauseLookup()
 			),
 		];
 

@@ -25,6 +25,7 @@ namespace OCA\OpenRegister\Tests\Unit\Service\TextExtraction;
 // phpcs:disable PEAR.Commenting.FunctionComment.Missing -- arrange/act/assert PHPUnit conventions.
 // phpcs:disable CustomSniffs.Functions.NamedParameters.RequireNamedParameters -- PHPUnit assertion helpers use positional args.
 
+use OCA\OpenRegister\Files\Service\FileSettingRules;
 use OCA\OpenRegister\Db\EntityRelation;
 use OCA\OpenRegister\Db\EntityRelationMapper;
 use OCA\OpenRegister\Db\GdprEntity;
@@ -33,6 +34,8 @@ use OCA\OpenRegister\Files\Db\Chunk;
 use OCA\OpenRegister\Files\Db\ChunkMapper;
 use OCA\OpenRegister\Files\Service\TextExtraction\ChunkEntityScan;
 use OCA\OpenRegister\Files\Service\TextExtraction\EntityRecognitionHandler;
+use OCA\OpenRegister\Files\Service\TextExtraction\EntityRecognitionRules;
+use OCA\OpenRegister\Files\Service\TextExtraction\EntityRecognitionPeople;
 use OCA\OpenRegister\Files\Service\TextExtraction\EntityRecognitionStores;
 use OCA\OpenRegister\Service\Anonymisation\AnonymisationBackendService;
 use OCA\OpenRegister\Service\Anonymisation\OfficialsDirectory;
@@ -73,7 +76,7 @@ class EntityRecognitionCapacityTest extends TestCase {
 				: $default
 		);
 
-		return new FileSettingsHandler($appConfig);
+		return new FileSettingsHandler($appConfig, rules: new FileSettingRules());
 	}//end fileSettings()
 
 	private function handler(?FileSettingsHandler $settings, ?OfficialsDirectory $officials, ?PersonRegisterMatcher $registers=null): EntityRecognitionHandler {
@@ -118,9 +121,10 @@ class EntityRecognitionCapacityTest extends TestCase {
 				anonymiser: $this->createMock(AnonymisationBackendService::class)
 			),
 			logger: $this->createMock(LoggerInterface::class),
-			fileSettings: $settings,
-			officials: $officials,
-			personRegisters: $registers
+			rules: new EntityRecognitionRules(
+				fileSettings: $settings,
+				people: new EntityRecognitionPeople(officials: $officials, personRegisters: $registers)
+			)
 		);
 	}//end handler()
 

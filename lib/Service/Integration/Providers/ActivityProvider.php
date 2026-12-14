@@ -31,7 +31,7 @@ namespace OCA\OpenRegister\Service\Integration\Providers;
 
 use OCA\OpenRegister\Kernel\Contracts\ObjectRef;
 use OCA\OpenRegister\Service\Integration\AbstractIntegrationProvider;
-use OCA\OpenRegister\Notifications\Service\TimelineVisibilityServiceInterface;
+use OCA\OpenRegister\Kernel\Contracts\Notifications\ObjectTimelineInterface;
 use OCP\App\IAppManager;
 use OCP\IDBConnection;
 use OCP\IL10N;
@@ -247,7 +247,7 @@ class ActivityProvider extends AbstractIntegrationProvider {
 			// An NC Activity row is always internal: it is written by
 			// core about what a handler did, never about what a citizen
 			// may read.
-			'visibility' => TimelineVisibilityServiceInterface::INTERNAL,
+			'visibility' => ObjectTimelineInterface::INTERNAL,
 			'data' => $row,
 		];
 	}//end leafRow()
@@ -269,7 +269,7 @@ class ActivityProvider extends AbstractIntegrationProvider {
 			return false;
 		}
 
-		return strtolower(trim($filters['visibility'])) === TimelineVisibilityServiceInterface::PUBLIC_ENTRY;
+		return strtolower(trim($filters['visibility'])) === ObjectTimelineInterface::PUBLIC_ENTRY;
 	}//end wantsPublicOnly()
 
 	/**

@@ -113,13 +113,6 @@ final class RoutePostureTest extends TestCase {
 	private const SESSION = 'the session, read by the method itself';
 
 	/**
-	 * The password, and the second factor when one is enabled.
-	 *
-	 * @var string
-	 */
-	private const CREDENTIALS = 'the password, and the second factor when one is enabled';
-
-	/**
 	 * The OAuth state issued when the connection was started.
 	 *
 	 * @var string
@@ -184,7 +177,6 @@ final class RoutePostureTest extends TestCase {
 		'Controller\\ObjectsController::create' => self::OBJECT_RULE,
 		'Controller\\ObjectsController::destroy' => self::OBJECT_RULE,
 		'Controller\\ObjectsController::destroyByKey' => self::OBJECT_RULE,
-		'Controller\\ObjectsController::geoSearch' => self::OBJECT_RULE,
 		'Controller\\ObjectsController::index' => self::OBJECT_RULE,
 		'Controller\\ObjectsController::objects' => self::OBJECT_RULE,
 		'Controller\\ObjectsController::patch' => self::OBJECT_RULE,
@@ -209,8 +201,6 @@ final class RoutePostureTest extends TestCase {
 		'Controller\\SurveyAnswerController::show' => self::TOKEN,
 		'Controller\\SurveyAnswerController::submit' => self::TOKEN,
 		'Controller\\TagsController::getAllTags' => self::SESSION,
-		'Controller\\UserController::login' => self::CREDENTIALS,
-		'Controller\\UserController::logout' => self::SESSION,
 		'Controller\\VocabularyController::listConcepts' => self::PUBLIC_DOCUMENT,
 		'Controller\\VocabularyController::propertyOptions' => self::PUBLIC_DOCUMENT,
 		'Controller\\VocabularyController::resolveByNotation' => self::PUBLIC_DOCUMENT,
@@ -236,17 +226,12 @@ final class RoutePostureTest extends TestCase {
 		'Files\\Controller\\FilesController::update' => self::OBJECT_RULE,
 		'Files\\Controller\\FilesController::updateLabels' => self::OBJECT_RULE,
 		'Files\\Controller\\FilesController::verifyDigest' => self::PUBLISHED_FILE,
+		'Mcp\\Controller\\McpServerController::protectedResource' => self::PUBLIC_DOCUMENT,
 		'Notifications\\Controller\\WebPushController::hexBadge' => self::PUBLIC_DOCUMENT,
 		'Notifications\\Controller\\WebPushController::hexIcon' => self::PUBLIC_DOCUMENT,
+		'Search\\Controller\\GeoController::geoSearch' => self::OBJECT_RULE,
 		'Search\\Controller\\GraphQLController::execute' => self::OBJECT_RULE,
 	];
-
-	/**
-	 * The one controller method allowed to put a user into the session.
-	 *
-	 * @var string
-	 */
-	private const SESSION_WRITER = 'lib/Controller/UserController.php';
 
 	/**
 	 * The app root.
@@ -263,7 +248,7 @@ final class RoutePostureTest extends TestCase {
 	 * @return list<array{name: string, url: string, verb: string}>
 	 */
 	private function routes(): array {
-		$declared = require $this->root() . '/appinfo/routes.php';
+		$declared = \OCA\OpenRegister\Middleware\Support\ApiPathAliases::expanded(routes: require $this->root() . '/appinfo/routes.php');
 		$routes   = [];
 		foreach (($declared['routes'] ?? []) as $route) {
 			$routes[] = ['name' => $route['name'], 'url' => $route['url'], 'verb' => ($route['verb'] ?? 'GET')];
@@ -492,13 +477,13 @@ final class RoutePostureTest extends TestCase {
 	}//end testThePostureReaderReadsMarkersTheWayNextcloudDoes()
 
 	/**
-	 * Only the login route puts a user into the session, so no other route can skip a second factor.
+	 * No route puts a user into the session, so no route can skip a second factor.
 	 *
 	 * @return void
 	 *
 	 * @spec openspec/specs/platform-provided-capabilities/spec.md#REQ-PPC-004
 	 */
-	public function testOnlyTheLoginRouteCreatesASession(): void {
+	public function testNoRouteCreatesASession(): void {
 		$writers  = [];
 		$iterator = new RecursiveIteratorIterator(new RecursiveDirectoryIterator($this->root() . '/lib'));
 		foreach ($iterator as $file) {
@@ -513,8 +498,8 @@ final class RoutePostureTest extends TestCase {
 			}
 		}
 
-		$this->assertSame([self::SESSION_WRITER], $writers);
-	}//end testOnlyTheLoginRouteCreatesASession()
+		$this->assertSame([], $writers);
+	}//end testNoRouteCreatesASession()
 }//end class
 
 /**

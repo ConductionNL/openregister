@@ -52,7 +52,7 @@ use Psr\Log\LoggerInterface;
  * @uses \OCA\OpenRegister\Controller\Support\RegisterDownloads
  * @uses \OCA\OpenRegister\Controller\Support\RegisterGitHubPublisher
  * @uses \OCA\OpenRegister\Controller\Support\RegisterAccessAudit
- * @uses \OCA\OpenRegister\Controller\Support\RegisterUpdate
+ * @uses \OCA\OpenRegister\Kernel\Contracts\RegisterUpdate
  * @uses \OCA\OpenRegister\Controller\Support\RegisterStatistics
  * @uses \OCA\OpenRegister\Controller\Support\RegistersControllerServices
  * @uses \OCA\OpenRegister\Controller\Support\RegisterMappers
@@ -78,6 +78,7 @@ use Psr\Log\LoggerInterface;
  * @uses \OCA\OpenRegister\Service\Configuration\RegisterBundleBinding
  * @uses \OCA\OpenRegister\Service\Configuration\RegisterBundles
  * @uses \OCA\OpenRegister\Service\MigrationPack\MigrationPackDefinitions
+ * @uses \OCA\OpenRegister\Db\Schema\PropertySourceConfigShape
  */
 class RegistersControllerIndexGoldenTest extends TestCase {
 	private const FIXTURE = __DIR__ . '/fixtures/registers-index-golden.json';

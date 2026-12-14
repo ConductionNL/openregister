@@ -35,6 +35,7 @@ declare(strict_types=1);
 
 namespace OCA\OpenRegister\Service\Aggregation;
 
+use OCA\OpenRegister\Kernel\Contracts\Core\AdhocAggregationInterface;
 use OCA\OpenRegister\Kernel\Contracts\ListQuery;
 use OCA\OpenRegister\Kernel\Contracts\RegisterSchemaRef;
 use DateTimeImmutable;
@@ -59,6 +60,9 @@ use OCA\OpenRegister\Service\Object\PermissionHandlerInterface;
 use OCA\OpenRegister\Service\Object\PreservedListing;
 use OCA\OpenRegister\Service\Object\PreservedListLens;
 use OCA\OpenRegister\Service\Object\TranslationHandler;
+use OCA\OpenRegister\Service\ObjectSource\DbalAggregationShape;
+use OCA\OpenRegister\Service\ObjectSource\DbalMetricRequest;
+use OCA\OpenRegister\Service\ObjectSource\DbalObjectRef;
 use OCA\OpenRegister\Service\ObjectSource\DbalObjectSourceProvider;
 use OCA\OpenRegister\Service\RegisterScopedSchemaResolver;
 use OCA\OpenRegister\Service\Schemas\SchemaRefInRegister;
@@ -67,7 +71,7 @@ use OCA\OpenRegister\Support\NullFilter;
 use OCP\IDBConnection;
 use Psr\Log\LoggerInterface;
 use RuntimeException;
-use OCA\OpenRegister\Search\Service\Aggregation\AggregationCacheInterface;
+use OCA\OpenRegister\Kernel\Contracts\AggregationCacheInterface;
 use OCA\OpenRegister\Search\Service\Aggregation\AggregationSlot;
 use OCA\OpenRegister\Search\Service\Aggregation\AggregationQuery;
 use OCA\OpenRegister\Service\Object\PermissionAsk;
@@ -99,7 +103,7 @@ use OCA\OpenRegister\Search\Service\Aggregation\CrossSchemaTarget;
  *
  * @spec openspec/specs/aggregation-api/spec.md
  */
-class AggregationRunner implements AggregationRunnerInterface {
+class AggregationRunner implements AggregationRunnerInterface, AdhocAggregationInterface {
 	use MagicColumnNameTrait;
 
 	/**
@@ -109,15 +113,6 @@ class AggregationRunner implements AggregationRunnerInterface {
 	 * @var string
 	 */
 	private const SCOPE_CROSS_ORGANISATION_BRANCH = 'cross-organisation-branch';
-
-	/**
-	 * Hard cap on the number of rows the PHP fallback path will hydrate
-	 * per request. The native Postgres path (tryNativeWithSpec) does
-	 * the work in SQL and is unaffected. Picked at 10 000 to keep peak
-	 * memory bounded against an authenticated-caller request flood that
-	 * varies the filter to bypass the AggregationCache.
-	 */
-	private const PHP_FALLBACK_ROW_CAP = 10000;
 
 	/**
 	 * Metrics a `join.select` entry may reduce the joined column with.
@@ -248,6 +243,13 @@ class AggregationRunner implements AggregationRunnerInterface {
 	private readonly ?DbalObjectSourceProvider $dbalSourceProvider;
 
 	/**
+	 * The most rows one PHP fallback read hydrates; the native SQL paths are not capped.
+	 *
+	 * @var integer
+	 */
+	private readonly int $fallbackRowCap;
+
+	/**
 	 * Constructor.
 	 *
 	 * @param AggregationSources      $sources      The schema catalogue, native SQL connection and DBAL provider.
@@ -276,6 +278,7 @@ class AggregationRunner implements AggregationRunnerInterface {
 		$this->languageService = $presentation->languageService;
 		$this->logger = $presentation->logger;
 		$this->dbalSourceProvider = $sources->dbalSourceProvider;
+		$this->fallbackRowCap = $sources->fallbackRowCap();
 		$this->magicMapper    = $catalog->tables();
 		$this->registerMapper = $catalog->registers();
 		$this->schemaMapper   = $catalog->schemas();
@@ -679,7 +682,7 @@ class AggregationRunner implements AggregationRunnerInterface {
 	}//end fallbackNamedResult()
 
 	/**
-	 * Read the run's rows, capped at PHP_FALLBACK_ROW_CAP, and post-filter them.
+	 * Read the run's rows, capped at the administered fallback row cap, and post-filter them.
 	 *
 	 * The cap bounds the per-request memory a caller can force by varying a
 	 * filter; a capped read marks the run `truncated`.
@@ -691,9 +694,9 @@ class AggregationRunner implements AggregationRunnerInterface {
 	private function fallbackNamedRows(NamedAggregationRun $run): array {
 		$objects = $this->magicMapper->findAllInRegisterSchemaTable(
 			table: new RegisterSchema(register: $run->register, schema: $run->schema),
-			listing: new ListQuery(limit: self::PHP_FALLBACK_ROW_CAP)
+			listing: new ListQuery(limit: $this->fallbackRowCap)
 		);
-		$run->truncated = count($objects) >= self::PHP_FALLBACK_ROW_CAP;
+		$run->truncated = count($objects) >= $this->fallbackRowCap;
 		$rows = [];
 		foreach ($objects as $entity) {
 			$rows[] = $entity->getObject();
@@ -825,33 +828,42 @@ class AggregationRunner implements AggregationRunnerInterface {
 			bypassRbac: $bypassRbac
 		);
 
-		// Not cached for an internal-system call: the cache key is scoped by the
-		// caller (uid + organisation), not by bypassRbac, so a figure over every
-		// row would be served to the same caller's narrower question, and a
-		// narrower cached figure to the system's.
-		$envelope = null;
-		if ($bypassRbac === false) {
-			$envelope = $this->cachedAdhocEnvelope(run: $run);
-		}
-
-		if ($envelope === null) {
-			$envelope = $this->computeAdhocEnvelope(run: $run);
-			if ($bypassRbac === false) {
-				$envelope = $this->storeAdhocEnvelope(run: $run, envelope: $envelope);
-			}
-		}
-
 		// The cache stores RAW group keys (the cache key is language-
 		// agnostic), so translatable keys must be projected on every
 		// read, including cache hits.
 		return $this->projectTranslatableGroupKeys(
-			envelope: $envelope,
+			envelope: $this->adhocEnvelope(run: $run),
 			grouping: new ResultGrouping(
 				table: new RegisterSchema(register: $register, schema: $schema),
 				groupBy: $query->groupBy
 			)
 		);
 	}//end runAdhoc()
+
+	/**
+	 * The raw envelope of an ad-hoc run: cached for a caller, computed afresh for the system.
+	 *
+	 * Not cached for an internal-system call: the cache key is scoped by the
+	 * caller (uid + organisation), not by bypassRbac, so a figure over every
+	 * row would be served to the same caller's narrower question, and a
+	 * narrower cached figure to the system's.
+	 *
+	 * @param AdhocAggregationRun $run The resolved ad-hoc run.
+	 *
+	 * @return array<string, mixed> The envelope, with raw group keys.
+	 */
+	private function adhocEnvelope(AdhocAggregationRun $run): array {
+		if ($run->bypassRbac === true) {
+			return $this->computeAdhocEnvelope(run: $run);
+		}
+
+		$envelope = $this->cachedAdhocEnvelope(run: $run);
+		if ($envelope !== null) {
+			return $envelope;
+		}
+
+		return $this->storeAdhocEnvelope(run: $run, envelope: $this->computeAdhocEnvelope(run: $run));
+	}//end adhocEnvelope()
 
 	/**
 	 * RBAC gate of runAdhoc() — identical predicate to run().
@@ -1100,7 +1112,7 @@ class AggregationRunner implements AggregationRunnerInterface {
 		}
 
 		// Multi-metric requests aren't supported by the DBAL provider's
-		// single-metric aggregate() signature. Fall through to the
+		// single-metric aggregateMetric() signature. Fall through to the
 		// magic-table native / PHP paths below, which do support it.
 		$query = $run->resolvedQuery;
 		if ($query->isMultiMetric() === true) {
@@ -1144,15 +1156,14 @@ class AggregationRunner implements AggregationRunnerInterface {
 	 */
 	private function dbalProviderAggregate(AdhocAggregationRun $run, array $config): ?array {
 		$query = $run->resolvedQuery;
-		return $this->dbalSourceProvider->aggregate(
-			register: $run->register,
-			schema: $run->schema,
-			metric: $query->metric,
-			field: $query->field,
-			filter: $query->filter,
-			groupBy: $query->groupBy,
-			dateBucket: $query->dateBucket,
-			config: $config
+		return $this->dbalSourceProvider->aggregateMetric(
+			ref: new DbalObjectRef(register: $run->register, schema: $run->schema, config: $config),
+			request: new DbalMetricRequest(
+				metric: $query->metric,
+				field: $query->field,
+				filter: $query->filter,
+				shape: new DbalAggregationShape(groupBy: $query->groupBy, dateBucket: $query->dateBucket)
+			)
 		);
 	}//end dbalProviderAggregate()
 
@@ -1418,7 +1429,7 @@ class AggregationRunner implements AggregationRunnerInterface {
 	private function adhocPhpRows(AdhocAggregationRun $run): array {
 		$objects = $this->magicMapper->findAllInRegisterSchemaTable(
 			table: new RegisterSchema(register: $run->register, schema: $run->schema),
-			listing: new ListQuery(limit: self::PHP_FALLBACK_ROW_CAP)
+			listing: new ListQuery(limit: $this->fallbackRowCap)
 		);
 
 		$rows = [];
@@ -1939,7 +1950,7 @@ class AggregationRunner implements AggregationRunnerInterface {
 		$joinedRows = [];
 		foreach ($this->magicMapper->findAllInRegisterSchemaTable(
 			table: new RegisterSchema(register: $joinedRegister, schema: $joinedSchema),
-			listing: new ListQuery(limit: self::PHP_FALLBACK_ROW_CAP)
+			listing: new ListQuery(limit: $this->fallbackRowCap)
 		) as $object) {
 			$joinedRows[] = $object->getObject();
 		}
@@ -2195,18 +2206,102 @@ class AggregationRunner implements AggregationRunnerInterface {
 	private function groupBuckets(array $rows, array $groupFields): array {
 		$buckets = [];
 		foreach ($rows as $row) {
-			$tuple = [];
-			foreach ($groupFields as $groupField) {
-				$tuple[$groupField] = ($row[$groupField] ?? null);
+			foreach ($this->groupTuples(row: $row, groupFields: $groupFields) as $tuple) {
+				$key = json_encode($tuple);
+				$buckets[$key] ??= ['tuple' => $tuple, 'rows' => []];
+				$buckets[$key]['rows'][] = $row;
 			}
-
-			$key = json_encode($tuple);
-			$buckets[$key] ??= ['tuple' => $tuple, 'rows' => []];
-			$buckets[$key]['rows'][] = $row;
 		}
 
 		return $buckets;
 	}//end groupBuckets()
+
+	/**
+	 * The group tuples one row falls in.
+	 *
+	 * A list value (an array-type property) puts the row in one group per
+	 * distinct element, so `items: [a, b]` counts once for `a` and once for
+	 * `b`; an empty list counts in the null group. Several list fields give
+	 * every combination.
+	 *
+	 * @param array<string, mixed> $row         The row.
+	 * @param array<int, string>   $groupFields The group fields.
+	 *
+	 * @return array<int, array<string, mixed>>
+	 *
+	 * @spec openspec/specs/aggregation-api/spec.md#requirement-grouping-on-an-array-property-counts-each-element
+	 */
+	private function groupTuples(array $row, array $groupFields): array {
+		$tuples = [[]];
+		foreach ($groupFields as $groupField) {
+			$next = [];
+			foreach (self::groupValuesOf(value: ($row[$groupField] ?? null)) as $value) {
+				foreach ($tuples as $tuple) {
+					$next[] = $tuple + [$groupField => $value];
+				}
+			}
+
+			$tuples = $next;
+		}
+
+		return $tuples;
+	}//end groupTuples()
+
+	/**
+	 * The group values of one field: each distinct element of a list, else the value itself.
+	 *
+	 * An element that is an object counts by its `uuid` or `id` when it has one.
+	 *
+	 * @param mixed $value The row's value.
+	 *
+	 * @return array<int, mixed>
+	 */
+	private static function groupValuesOf(mixed $value): array {
+		if (is_array($value) === false || array_is_list($value) === false) {
+			return [$value];
+		}
+
+		$values = self::distinctGroupElements(list: $value);
+		if ($values === []) {
+			return [null];
+		}
+
+		return $values;
+	}//end groupValuesOf()
+
+	/**
+	 * The distinct group values of a list, in first-seen order; an object element counts by its `uuid` or `id`.
+	 *
+	 * @param array<int, mixed> $list The list.
+	 *
+	 * @return array<int, mixed>
+	 */
+	private static function distinctGroupElements(array $list): array {
+		$values = [];
+		foreach ($list as $element) {
+			$element = self::groupElementOf(element: $element);
+			if (in_array($element, $values, true) === false) {
+				$values[] = $element;
+			}
+		}
+
+		return $values;
+	}//end distinctGroupElements()
+
+	/**
+	 * The group value of one list element: an object by its `uuid`, `id` or JSON, anything else as is.
+	 *
+	 * @param mixed $element The element.
+	 *
+	 * @return mixed
+	 */
+	private static function groupElementOf(mixed $element): mixed {
+		if (is_array($element) === false) {
+			return $element;
+		}
+
+		return ($element['uuid'] ?? $element['id'] ?? json_encode($element));
+	}//end groupElementOf()
 
 	/**
 	 * A group's key: the whole tuple as `keys` for several fields, else its one value as `key`.
@@ -2284,28 +2379,51 @@ class AggregationRunner implements AggregationRunnerInterface {
 	 * @return string|null The winning value as stored, or null when no value is a date.
 	 */
 	private function dateExtremum(array $rows, string $field, bool $wantMax): ?string {
+		$direction = self::direction(wantMax: $wantMax);
 		$best      = null;
-		$bestStamp = null;
-		foreach ($rows as $row) {
-			$value = ($row[$field] ?? null);
+		// Start beyond every date (-INF for the latest, INF for the earliest), so the first date wins.
+		$bestStamp = (-$direction * INF);
+		// A row without the column holds no date, so only the rows that have it are read.
+		foreach (array_column($rows, $field) as $value) {
 			$stamp = self::dateStamp(value: $value);
-			if ($stamp === null) {
-				continue;
-			}
-
-			$wins = ($bestStamp === null || ($wantMax === true && $stamp > $bestStamp) || ($wantMax === false && $stamp < $bestStamp));
-			if ($wins === true) {
+			if ($stamp !== null && ($stamp <=> $bestStamp) === $direction) {
 				$best      = $value;
 				$bestStamp = $stamp;
 			}
 		}
 
-		if ($best instanceof \DateTimeInterface) {
-			return $best->format(DATE_ATOM);
+		return self::storedDate(value: $best);
+	}//end dateExtremum()
+
+	/**
+	 * The comparison result a better value gives: 1 when the largest wins, -1 when the smallest wins.
+	 *
+	 * @param bool $wantMax True for the largest, false for the smallest.
+	 *
+	 * @return int 1 or -1.
+	 */
+	private static function direction(bool $wantMax): int {
+		if ($wantMax === true) {
+			return 1;
 		}
 
-		return $best;
-	}//end dateExtremum()
+		return -1;
+	}//end direction()
+
+	/**
+	 * A winning date value as answered: a DateTimeInterface as ISO-8601, a string as stored.
+	 *
+	 * @param mixed $value The winning value, or null.
+	 *
+	 * @return string|null
+	 */
+	private static function storedDate(mixed $value): ?string {
+		if ($value instanceof \DateTimeInterface) {
+			return $value->format(DATE_ATOM);
+		}
+
+		return $value;
+	}//end storedDate()
 
 	/**
 	 * A value's point in time in seconds (with fraction), when it is a date; null otherwise.
@@ -2322,7 +2440,7 @@ class AggregationRunner implements AggregationRunnerInterface {
 			return (float) $value->format('U.u');
 		}
 
-		if (is_string($value) === false || preg_match('/^\d{4}-\d{2}-\d{2}([T ][0-9:.]+(Z|[+-]\d{2}:?\d{2})?)?$/', trim($value)) !== 1) {
+		if (self::isIsoDateString(value: $value) === false) {
 			return null;
 		}
 
@@ -2334,6 +2452,17 @@ class AggregationRunner implements AggregationRunnerInterface {
 
 		return (float) $date->format('U.u');
 	}//end dateStamp()
+
+	/**
+	 * Whether a value is an ISO-8601 date or date-time string.
+	 *
+	 * @param mixed $value The column value.
+	 *
+	 * @return bool
+	 */
+	private static function isIsoDateString(mixed $value): bool {
+		return is_string($value) === true && preg_match('/^\d{4}-\d{2}-\d{2}([T ][0-9:.]+(Z|[+-]\d{2}:?\d{2})?)?$/', trim($value)) === 1;
+	}//end isIsoDateString()
 
 	/**
 	 * Reduce values with a binary reducer seeded by the first value; null when there are none.
@@ -2681,15 +2810,15 @@ class AggregationRunner implements AggregationRunnerInterface {
 	 * @spec openspec/specs/aggregation-api/spec.md#requirement-a-boolean-filter-counts-what-the-list-endpoint-counts
 	 */
 	private function scalarLooseEquals(mixed $a, mixed $b): bool {
-		if ((is_bool($a) === true || is_bool($b) === true) && is_scalar($a) === true && is_scalar($b) === true) {
+		if (is_scalar($a) === false || is_scalar($b) === false) {
+			return ($a === $b);
+		}
+
+		if (is_bool($a) === true || is_bool($b) === true) {
 			return self::asBoolean(value: $a) === self::asBoolean(value: $b);
 		}
 
-		if (is_scalar($a) === true && is_scalar($b) === true) {
-			return ((string)$a === (string)$b);
-		}
-
-		return ($a === $b);
+		return ((string)$a === (string)$b);
 	}//end scalarLooseEquals()
 
 	/**
@@ -2757,7 +2886,7 @@ class AggregationRunner implements AggregationRunnerInterface {
 	 */
 	private function tryNativeWithSpec(NativeAggregationRequest $request): ?array {
 		$spec = $request->spec;
-		if ($this->nativePathCannotExpress(metrics: $spec['metrics'], groupBy: $spec['groupBy']) === true) {
+		if ($this->nativePathDeclines(request: $request) === true) {
 			return null;
 		}
 
@@ -2767,6 +2896,20 @@ class AggregationRunner implements AggregationRunnerInterface {
 
 		return $this->tryNativeSingleMetric(request: $request);
 	}//end tryNativeWithSpec()
+
+	/**
+	 * Whether the native path declines a request: SQL cannot express its metrics or grouping, or it groups on a list property.
+	 *
+	 * @param NativeAggregationRequest $request The register, schema and aggregation asked.
+	 *
+	 * @return bool True to send the caller to the PHP path.
+	 */
+	private function nativePathDeclines(NativeAggregationRequest $request): bool {
+		$spec = $request->spec;
+
+		return $this->nativePathCannotExpress(metrics: $spec['metrics'], groupBy: $spec['groupBy']) === true
+			|| $this->groupsOnArrayProperty(groupBy: $spec['groupBy'], schema: $request->schema) === true;
+	}//end nativePathDeclines()
 
 	/**
 	 * Run one metric natively, or answer null to send the caller to the PHP path.
@@ -2891,11 +3034,36 @@ class AggregationRunner implements AggregationRunnerInterface {
 	}//end groupsOnJoinedField()
 
 	/**
+	 * Whether a group field is an array-type property.
+	 *
+	 * Its column holds the whole JSON array, so SQL `GROUP BY` would make one
+	 * group per distinct array instead of one per element. The PHP path
+	 * buckets each element (see groupBuckets()).
+	 *
+	 * @param array|null $groupBy The group spec
+	 * @param Schema     $schema  The schema
+	 *
+	 * @return bool
+	 *
+	 * @spec openspec/specs/aggregation-api/spec.md#requirement-grouping-on-an-array-property-counts-each-element
+	 */
+	private function groupsOnArrayProperty(?array $groupBy, Schema $schema): bool {
+		$properties = $schema->getProperties();
+		foreach ($this->resolveGroupFields(groupBy: $groupBy) as $groupField) {
+			if (($properties[$groupField]['type'] ?? null) === 'array') {
+				return true;
+			}
+		}
+
+		return false;
+	}//end groupsOnArrayProperty()
+
+	/**
 	 * Whether the platform runs this query shape natively.
 	 *
 	 * Postgres, MySQL and SQLite run every shape: the time bucket, the groups
 	 * and the ungrouped scalar. The scalar used to fall through to the PHP
-	 * path outside Postgres, which read up to PHP_FALLBACK_ROW_CAP whole
+	 * path outside Postgres, which read up to the fallback row cap of whole
 	 * objects per figure (a stat tile over 4,900 cases: ~900 ms) and
 	 * truncated beyond it, though nativeAggregateSql() has had a MySQL and
 	 * SQLite expression for every metric all along.
@@ -2952,7 +3120,7 @@ class AggregationRunner implements AggregationRunnerInterface {
 			return true;
 		}
 
-		$properties = ($schema->getProperties() ?? []);
+		$properties = $schema->getProperties();
 		return (($properties[$field]['type'] ?? null) !== 'string');
 	}//end nativeMetricFitsField()
 
@@ -3003,7 +3171,7 @@ class AggregationRunner implements AggregationRunnerInterface {
 	 * @return bool
 	 */
 	private static function filtersNoArrayProperty(array $filter, Schema $schema): bool {
-		$properties = ($schema->getProperties() ?? []);
+		$properties = $schema->getProperties();
 		foreach (array_keys($filter) as $filterField) {
 			if (($properties[(string) $filterField]['type'] ?? null) === 'array') {
 				return false;
@@ -3513,21 +3681,77 @@ class AggregationRunner implements AggregationRunnerInterface {
 	 * @spec openspec/specs/aggregation-api/spec.md
 	 */
 	private function runNativeQuery(NativeAggregationStatement $statement, array $spec): ?array {
+		// Inside a caller's transaction (an import saving objects) a failing
+		// statement aborts that whole transaction on PostgreSQL, catch or not:
+		// every later statement is refused with SQLSTATE 25P02. A savepoint
+		// keeps the failure to this query, so the PHP path can take over and
+		// the caller's transaction goes on. A schema whose table is not created
+		// yet (a fresh install importing its first objects) is the usual case.
+		$savepoint = $this->db->inTransaction();
+		if ($savepoint === true) {
+			$this->db->beginTransaction();
+		}
+
 		try {
-			if ($spec['dateBucket'] !== null) {
-				return $this->runNativeBucketQuery(statement: $statement, dateBucket: $spec['dateBucket']);
-			}
+			$result = $this->runNativeQueryForShape(statement: $statement, spec: $spec);
+			$this->commitSavepoint(open: $savepoint);
 
-			$groupFields = $this->resolveGroupFields(groupBy: $spec['groupBy']);
-			if (count($groupFields) > 0) {
-				return $this->runNativeGroupedQuery(statement: $statement, groupFields: $groupFields);
-			}
-
-			return $this->runNativeScalarQuery(statement: $statement);
+			return $result;
 		} catch (\Throwable $e) {
+			$this->rollBackSavepoint(open: $savepoint);
+
 			return null;
 		}
 	}//end runNativeQuery()
+
+	/**
+	 * Release the native query's savepoint, when one was opened.
+	 *
+	 * @param bool $open Whether the query opened a savepoint.
+	 *
+	 * @return void
+	 */
+	private function commitSavepoint(bool $open): void {
+		if ($open === true) {
+			$this->db->commit();
+		}
+	}//end commitSavepoint()
+
+	/**
+	 * Roll the native query's savepoint back, when one was opened, so the caller's transaction goes on.
+	 *
+	 * @param bool $open Whether the query opened a savepoint.
+	 *
+	 * @return void
+	 */
+	private function rollBackSavepoint(bool $open): void {
+		if ($open === true) {
+			$this->db->rollBack();
+		}
+	}//end rollBackSavepoint()
+
+	/**
+	 * Run the native statement for the query's shape: bucketed, grouped or scalar.
+	 *
+	 * @param NativeAggregationStatement $statement The built query, its aggregate expression and the running-total flag
+	 * @param array<string, mixed>       $spec      The native request's spec (its `dateBucket` and `groupBy`)
+	 *
+	 * @return array
+	 *
+	 * @spec openspec/specs/aggregation-api/spec.md
+	 */
+	private function runNativeQueryForShape(NativeAggregationStatement $statement, array $spec): array {
+		if ($spec['dateBucket'] !== null) {
+			return $this->runNativeBucketQuery(statement: $statement, dateBucket: $spec['dateBucket']);
+		}
+
+		$groupFields = $this->resolveGroupFields(groupBy: $spec['groupBy']);
+		if (count($groupFields) > 0) {
+			return $this->runNativeGroupedQuery(statement: $statement, groupFields: $groupFields);
+		}
+
+		return $this->runNativeScalarQuery(statement: $statement);
+	}//end runNativeQueryForShape()
 
 	/**
 	 * Run a time-bucketed series.
@@ -3546,6 +3770,32 @@ class AggregationRunner implements AggregationRunnerInterface {
 	 * @spec openspec/specs/aggregation-api/spec.md
 	 */
 	private function runNativeBucketQuery(NativeAggregationStatement $statement, array $dateBucket): array {
+		$query = $statement->query;
+		$stmt  = $this->prepareNativeBucketStatement(statement: $statement, dateBucket: $dateBucket);
+		$stmt->execute($this->nativeBucketBindings(query: $query, dateBucket: $dateBucket));
+
+		$groups = [];
+		while (($row = $stmt->fetch()) !== false) {
+			$groups[] = $this->nativeBucketRow(row: $row, statement: $statement);
+		}
+
+		if ($statement->cumulative === true && $query->isPostgres() === false) {
+			$groups = $this->addCumulativeColumn(groups: $groups);
+		}
+
+		return ['groups' => $groups];
+	}//end runNativeBucketQuery()
+
+	/**
+	 * The prepared date-bucket statement: one row per bucket inside the bucket range, with the
+	 * running total as a window column when the database computes it.
+	 *
+	 * @param NativeAggregationStatement $statement  The native statement parts.
+	 * @param array<string, mixed>       $dateBucket The dateBucket spec (field, gap, range).
+	 *
+	 * @return \OCP\DB\IPreparedStatement The prepared statement.
+	 */
+	private function prepareNativeBucketStatement(NativeAggregationStatement $statement, array $dateBucket): \OCP\DB\IPreparedStatement {
 		$query     = $statement->query;
 		$aggSql    = $statement->aggSql;
 		$bucketCol = $query->quoted(column: $this->sanitizeColumnName(name: (string) $dateBucket['field']));
@@ -3560,26 +3810,14 @@ class AggregationRunner implements AggregationRunnerInterface {
 			gap: (string) $dateBucket['gap']
 		);
 		$boundedWhere = $query->whereSql().' AND '.$bucketCol.' >= ? AND '.$bucketCol.' < ?';
-		$stmt         = $this->db->prepare(
+		return $this->db->prepare(
 			"SELECT {$bucketExpr} AS bucket, {$aggSql} AS agg{$cumulativeSelect}
                          FROM {$query->table()}
                          WHERE {$boundedWhere}
                          GROUP BY bucket
                          ORDER BY bucket"
 		);
-		$stmt->execute($this->nativeBucketBindings(query: $query, dateBucket: $dateBucket));
-
-		$groups = [];
-		while (($row = $stmt->fetch()) !== false) {
-			$groups[] = $this->nativeBucketRow(row: $row, statement: $statement);
-		}
-
-		if ($statement->cumulative === true && $query->isPostgres() === false) {
-			$groups = $this->addCumulativeColumn(groups: $groups);
-		}
-
-		return ['groups' => $groups];
-	}//end runNativeBucketQuery()
+	}//end prepareNativeBucketStatement()
 
 	/**
 	 * The bindings of a time-bucketed series in placeholder order.
@@ -3829,26 +4067,9 @@ class AggregationRunner implements AggregationRunnerInterface {
 	 * @SuppressWarnings(PHPMD.StaticAccess) AggregationQuery is a stateless helper over its arguments; there is nothing to inject.
 	 */
 	private function nativePerMetric(NativeAggregationRequest $request): ?array {
-		$spec = $request->spec;
 		$perMetric = [];
-		foreach ($spec['metrics'] as $entry) {
-			$single = $this->tryNativeWithSpec(
-				request: new NativeAggregationRequest(
-					register: $request->register,
-					schema: $request->schema,
-					spec: $this->entrySpec(
-						metric: $entry['metric'],
-						field: ($entry['field'] ?? null),
-						rest: [
-							'filter'     => $spec['filter'],
-							'groupBy'    => $spec['groupBy'],
-							'dateBucket' => null,
-							'rowRbac'    => $spec['rowRbac'],
-						]
-					)
-				)
-			);
-
+		foreach ($request->spec['metrics'] as $entry) {
+			$single = $this->nativeSingleMetric(request: $request, entry: $entry);
 			if ($single === null) {
 				return null;
 			}
@@ -3861,6 +4082,34 @@ class AggregationRunner implements AggregationRunnerInterface {
 
 		return $perMetric;
 	}//end nativePerMetric()
+
+	/**
+	 * The native result of one metric entry of a multi-metric spec, without a date bucket.
+	 *
+	 * @param NativeAggregationRequest $request The multi-metric request.
+	 * @param array<string, mixed>     $entry   One metrics entry (metric, field).
+	 *
+	 * @return array<string, mixed>|null The native result, or null when the native path declines.
+	 */
+	private function nativeSingleMetric(NativeAggregationRequest $request, array $entry): ?array {
+		$spec = $request->spec;
+		return $this->tryNativeWithSpec(
+			request: new NativeAggregationRequest(
+				register: $request->register,
+				schema: $request->schema,
+				spec: $this->entrySpec(
+					metric: $entry['metric'],
+					field: ($entry['field'] ?? null),
+					rest: [
+						'filter'     => $spec['filter'],
+						'groupBy'    => $spec['groupBy'],
+						'dateBucket' => null,
+						'rowRbac'    => $spec['rowRbac'],
+					]
+				)
+			)
+		);
+	}//end nativeSingleMetric()
 
 	/**
 	 * The native spec for one metric/field pair of a multi-entry spec.
@@ -4258,7 +4507,7 @@ class AggregationRunner implements AggregationRunnerInterface {
 	 * GROUPS — this is not an N+1-per-row lookup; 4 groups and 40,000
 	 * groups issue the same `1 + N` queries.
 	 * PHP fallback: the joined table is hydrated ONCE (capped at
-	 * {@see PHP_FALLBACK_ROW_CAP}) and all N select entries are computed
+	 * {@see AggregationSources::fallbackRowCap()}) and all N select entries are computed
 	 * from those rows, so the fallback is `1` extra table scan, not N. The
 	 * merge itself is O(parent groups + joined groups) via a hash lookup.
 	 * When the joined hydrate hits the cap the envelope's `join.truncated`
@@ -4417,7 +4666,7 @@ class AggregationRunner implements AggregationRunnerInterface {
 		// is too big for one that is always zero. Keys the joined schema does
 		// not declare are dropped and logged; the join then stays as wide as it
 		// was, which is the pre-existing behaviour rather than a new one.
-		$joinedProperties = array_keys(($joined->schema->getProperties() ?? []));
+		$joinedProperties = array_keys($joined->schema->getProperties());
 		$applicable = array_intersect_key($extraFilter, array_flip($joinedProperties));
 		$ignored = array_keys(array_diff_key($extraFilter, $applicable));
 		if ($ignored !== []) {
@@ -5010,9 +5259,9 @@ class AggregationRunner implements AggregationRunnerInterface {
 	private function fallbackJoinedValues(JoinedAggregation $joined): array {
 		$objects = $this->magicMapper->findAllInRegisterSchemaTable(
 			table: new RegisterSchema(register: $joined->register, schema: $joined->schema),
-			listing: new ListQuery(limit: self::PHP_FALLBACK_ROW_CAP)
+			listing: new ListQuery(limit: $this->fallbackRowCap)
 		);
-		$truncated = (count($objects) >= self::PHP_FALLBACK_ROW_CAP);
+		$truncated = (count($objects) >= $this->fallbackRowCap);
 
 		$rows = [];
 		foreach ($objects as $object) {
@@ -5021,6 +5270,25 @@ class AggregationRunner implements AggregationRunnerInterface {
 
 		$rows = $this->applyFilter(rows: $rows, filter: $joined->filter);
 
+		return [
+			'values' => $this->indexJoinedGroups(
+				perAlias: $this->fallbackPerAlias(joined: $joined, rows: $rows),
+				joinedFields: $joined->getJoinedFields()
+			),
+			'backend' => 'php-fallback',
+			'truncated' => $truncated,
+		];
+	}//end fallbackJoinedValues()
+
+	/**
+	 * Each select entry of a joined aggregation computed in PHP over the given rows, grouped by the joined fields.
+	 *
+	 * @param JoinedAggregation                $joined The joined aggregation.
+	 * @param array<int, array<string, mixed>> $rows   The filtered rows.
+	 *
+	 * @return array<string, mixed> The grouped figures, keyed by alias.
+	 */
+	private function fallbackPerAlias(JoinedAggregation $joined, array $rows): array {
 		$perAlias = [];
 		foreach ($joined->selectEntries as $entry) {
 			$perAlias[$entry['alias']] = $this->computeGrouped(
@@ -5033,15 +5301,8 @@ class AggregationRunner implements AggregationRunnerInterface {
 			);
 		}
 
-		return [
-			'values' => $this->indexJoinedGroups(
-				perAlias: $perAlias,
-				joinedFields: $joined->getJoinedFields()
-			),
-			'backend' => 'php-fallback',
-			'truncated' => $truncated,
-		];
-	}//end fallbackJoinedValues()
+		return $perAlias;
+	}//end fallbackPerAlias()
 
 	/**
 	 * Fold per-alias grouped rows into one `joinKey => alias => value` lookup.
@@ -5210,15 +5471,7 @@ class AggregationRunner implements AggregationRunnerInterface {
 		// $userId and $objectOwner are non-null. The corresponding
 		// `object: null` reinforces this: PermissionHandlerInterface treats the
 		// (null, null) pair as the list-level form.
-		$userId = $this->caller->userSession->getUser()?->getUID();
-		if ($run->bypassRbac === false && $this->mayAggregate(schema: $targetSchema, userId: $userId) === false) {
-			throw new RuntimeException(
-				sprintf(
-					'Forbidden: caller lacks read permission on cross-schema target "%s".',
-					$fromRef
-				)
-			);
-		}
+		$userId = $this->crossTargetReader(run: $run, targetSchema: $targetSchema);
 
 		// Find the register that owns the target schema: the run's own when it
 		// answered the slug, else the first register that lists it.
@@ -5241,6 +5494,30 @@ class AggregationRunner implements AggregationRunnerInterface {
 		$cross->userId = $userId;
 		return $cross;
 	}//end resolveCrossTarget()
+
+	/**
+	 * The calling user, once they may aggregate a cross-schema target (always, for an internal-system run).
+	 *
+	 * @param NamedAggregationRun $run          The parent run (its `from` key and bypass flag).
+	 * @param Schema              $targetSchema The cross-schema target.
+	 *
+	 * @return string|null The caller's uid, or null without a session user.
+	 *
+	 * @throws RuntimeException When the caller lacks read permission on the target.
+	 */
+	private function crossTargetReader(NamedAggregationRun $run, Schema $targetSchema): ?string {
+		$userId = $this->caller->userSession->getUser()?->getUID();
+		if ($run->bypassRbac === false && $this->mayAggregate(schema: $targetSchema, userId: $userId) === false) {
+			throw new RuntimeException(
+				sprintf(
+					'Forbidden: caller lacks read permission on cross-schema target "%s".',
+					(string)($run->spec['from'] ?? '')
+				)
+			);
+		}
+
+		return $userId;
+	}//end crossTargetReader()
 
 	/**
 	 * Resolve the `where` clause and derive the cache key from it.
@@ -5384,9 +5661,9 @@ class AggregationRunner implements AggregationRunnerInterface {
 	private function fallbackCrossRows(CrossSchemaAggregationRun $cross): array {
 		$objects = $this->magicMapper->findAllInRegisterSchemaTable(
 			table: new RegisterSchema(register: $cross->targetRegister, schema: $cross->targetSchema),
-			listing: new ListQuery(limit: self::PHP_FALLBACK_ROW_CAP)
+			listing: new ListQuery(limit: $this->fallbackRowCap)
 		);
-		$cross->truncated = count($objects) >= self::PHP_FALLBACK_ROW_CAP;
+		$cross->truncated = count($objects) >= $this->fallbackRowCap;
 
 		$rows = [];
 		foreach ($objects as $entity) {
@@ -5580,9 +5857,6 @@ class AggregationRunner implements AggregationRunnerInterface {
 	 */
 	private static function registerListsSchema(Register $register, int $schemaId): bool {
 		$schemaIds = $register->getSchemas();
-		if (is_array($schemaIds) === false) {
-			return false;
-		}
 
 		// Normalise both sides to int before strict comparison: the
 		// schema id is canonically an int and `register->getSchemas()`

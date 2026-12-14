@@ -231,6 +231,26 @@ describe('ConnectionReportDialog', () => {
 		})
 	})
 
+	it('treats a list answer without results as no report', async () => {
+		axios.get.mockResolvedValue({})
+		const wrapper = mount(ConnectionReportDialog)
+		await flushPromises()
+		expect(byTestId(wrapper, 'connection-report-status').text()).toBe('Disabled')
+	})
+
+	it('reads a report without a recipients list as no administrators and no addresses', async () => {
+		const wrapper = await mountWith([{ ...stored, recipients: null, scheduleHour: 99 }])
+		expect(
+			byTestId(wrapper, 'connection-report-all-admins').attributes(
+				'data-checked',
+			),
+		).toBe('false')
+		expect(byTestId(wrapper, 'connection-report-addresses').element.value).toBe('')
+		expect(
+			wrapper.findComponent({ name: 'NcSelect' }).props('modelValue'),
+		).toEqual({ id: 7, label: '07:00' })
+	})
+
 	it('switches the report off by deleting its schedule', async () => {
 		axios.delete.mockResolvedValue({ data: null })
 		const wrapper = await mountWith([stored])

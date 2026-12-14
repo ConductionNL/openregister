@@ -18,7 +18,7 @@
  *
  * @link https://OpenRegister.app
  *
- * @spec openspec/changes/local-changes-to-app-shipped-configuration/specs/schema-import/spec.md
+ * @spec openspec/specs/schema-import/spec.md
  */
 
 declare(strict_types=1);
@@ -76,7 +76,7 @@ final class LocalEditAttributionTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/local-changes-to-app-shipped-configuration/specs/schema-import/spec.md#scenario-an-administrator-sees-the-local-configuration-in-one-place
+	 * @spec openspec/specs/schema-import/spec.md#scenario-an-administrator-sees-the-local-configuration-in-one-place
 	 */
 	public function testEachLocalChangeNamesItsActorAndMoment(): void {
 		$rows = [
@@ -184,7 +184,7 @@ final class LocalEditAttributionTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/local-changes-to-app-shipped-configuration/specs/schema-import/spec.md#scenario-an-untouched-instance-reports-nothing
+	 * @spec openspec/specs/schema-import/spec.md#scenario-an-untouched-instance-reports-nothing
 	 */
 	public function testNothingDivergedReadsNoTrail(): void {
 		$history = $this->createMock(SchemaEditHistoryInterface::class);

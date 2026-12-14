@@ -270,5 +270,7 @@ class TaskMapperFilterPredicatesTest extends TestCase {
 		$this->assertSame([], TaskMapper::termWords(null));
 		$this->assertSame(['réünie', 'café'], TaskMapper::termWords("Réünie\tCAFÉ réünie"));
 		$this->assertCount(TaskMapper::MAX_TERM_WORDS, TaskMapper::termWords('a b c d e f g h i j'));
+		// A term that is not valid UTF-8 cannot be split into words, so it filters on none.
+		$this->assertSame([], TaskMapper::termWords("caf\xC3"));
 	}//end testTermWords()
 }//end class

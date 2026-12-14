@@ -13,16 +13,19 @@ OpenRegister SHALL generate, store, and expose a VAPID keypair used to sign all 
 
 - **WHEN** an administrator runs `occ openregister:web-push:generate-vapid`
 - **THEN** a VAPID public/private keypair is generated and stored in app config (`<VAPID_PUBLIC_KEY>` / `<VAPID_PRIVATE_KEY>`), and the command prints the public key for confirmation
+- @e2e exclude an occ command, not a browser flow; the e2e suite runs no occ (CI admission rule 1)
 
 #### Scenario: Public key exposed, private key withheld
 
 - **WHEN** the frontend requests the VAPID public key via the public-key endpoint
 - **THEN** the engine returns the stored public key and never the private key
+- @e2e exclude the endpoint body is an HTTP contract with no screen of its own; Playwright tests the UI only, the API check is Newman's job; the browser half (no private key reaches the admin page) is asserted in web-push-ui.spec.ts 'Admin views VAPID status'
 
 #### Scenario: No keypair configured
 
 - **WHEN** a `web-push` rule fires but no VAPID keypair has been generated
 - **THEN** the engine skips web-push delivery and logs a configuration warning rather than throwing
+- @e2e exclude server-side delivery skip and a log line, no screen; needs a web-push rule to fire on the server
 
 ### Requirement: Push subscription persistence
 
@@ -32,16 +35,19 @@ OpenRegister SHALL persist Web Push subscriptions as infrastructure DB state in 
 
 - **WHEN** an authenticated user POSTs a fresh push subscription (endpoint + p256dh + auth)
 - **THEN** the engine persists a row keyed to that user and browser, recording the user agent and creation timestamp
+- @e2e exclude an HTTP contract with no screen of its own; Playwright tests the UI only, the API check is Newman's job
 
 #### Scenario: Subscription is infra state, not an OR object
 
 - **WHEN** the migration runs
 - **THEN** it creates the `oc_openregister_push_subscriptions` DB table; no register, schema, or OR object is created for subscriptions
+- @e2e exclude a database table choice, invisible to a browser
 
 #### Scenario: Remove a subscription
 
 - **WHEN** an authenticated user DELETEs their push subscription for the current browser
 - **THEN** the matching row is removed and no further pushes are sent to that endpoint
+- @e2e exclude an HTTP contract with no screen of its own; Playwright tests the UI only, the API check is Newman's job
 
 ### Requirement: Encrypted VAPID-signed delivery
 
@@ -56,6 +62,7 @@ The `WebPushService` SHALL, given a recipient uid and a notification payload, lo
 
 - **WHEN** a push POST returns `404` or `410 Gone`
 - **THEN** the service deletes that subscription row and continues delivering to the remaining endpoints
+- @e2e exclude needs a push service answering 404/410 for an endpoint, which the e2e stack cannot provide
 
 ### Requirement: Background dispatch job
 
@@ -65,11 +72,13 @@ Web Push delivery SHALL run in a background job so the originating request is ne
 
 - **WHEN** a dialect notification with the `web-push` channel fires during an object save
 - **THEN** a background job is queued and the save request returns immediately; the encrypted push is sent by the job out of band
+- @e2e exclude the order of a background job against a response inside PHP, invisible to a browser
 
 #### Scenario: Job is actually registered
 
 - **WHEN** the app boots
 - **THEN** the dispatch job is registered through `IRegistrationContext::registerJob(...)` (or a correctly-wired `QueuedJob`) such that the scheduler runs it — verified by a test asserting the job class is reachable and runnable
+- @e2e exclude a background-job registration in the server, invisible to a browser
 
 ### Requirement: Duplicate suppression while a tab is open
 
@@ -93,11 +102,13 @@ OpenRegister SHALL expose REST endpoints, registered in `appinfo/routes.php` wit
 
 - **WHEN** the frontend GETs the vapid-public-key route
 - **THEN** the controller returns the configured public key with the correct auth posture declared
+- @e2e exclude an HTTP contract with no screen of its own; Playwright tests the UI only, the API check is Newman's job
 
 #### Scenario: A user cannot manage another user's subscription
 
 - **WHEN** an authenticated user POSTs or DELETEs a push subscription
 - **THEN** the controller binds the subscription to the current session user only and never accepts an arbitrary target uid (no IDOR)
+- @e2e exclude an authorisation rule on the subscription endpoints: an HTTP contract with no screen of its own; Playwright tests the UI only, the API check is Newman's job
 
 ### Requirement: Always-loaded subscribe client and Service Worker
 
@@ -117,6 +128,7 @@ OpenRegister SHALL register an always-loaded frontend script via `BeforeTemplate
 
 - **WHEN** the user clicks a declared action button on a background notification
 - **THEN** the Service Worker's `notificationclick` handler focuses an existing client or opens the deeplink resolved for that specific action
+- @e2e exclude needs an OS notification to click, which a headless browser does not draw
 
 ### Requirement: Hex icon raster endpoint
 
@@ -140,6 +152,7 @@ Chrome, Edge, and Firefox SHALL receive full Web Push including background deliv
 
 - **WHEN** a `web-push` rule targets a Safari recipient that is not an installed PWA (no active push subscription)
 - **THEN** background push is not attempted and the recipient receives the foreground `nc-notification` popup instead
+- @e2e exclude needs Safari on iOS without an installed PWA, a real device the e2e stack does not have
 
 ### Requirement: Admin and user settings
 
@@ -154,3 +167,4 @@ OpenRegister SHALL provide an admin settings panel showing VAPID status, the pub
 
 - **WHEN** a user enables the "Enable browser notifications" toggle
 - **THEN** the client requests push permission (gesture-driven), subscribes, and POSTs the subscription; disabling the toggle DELETEs it
+

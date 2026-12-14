@@ -12,6 +12,7 @@ import {
 <template>
 	<NcAppContent>
 		<CnDashboardPage
+			:documentationUrl="documentationUrl"
 			:title="t('openregister', 'Dashboard')"
 			:widgets="widgetDefs"
 			:layout="dashboardLayout"
@@ -34,7 +35,7 @@ import {
 			<!-- Objects KPI -->
 			<template #widget-count-objects>
 				<DashboardKpiCard
-					:loading="waiting"
+					:loading="waiting || totalsPending"
 					:label="t('openregister', 'Objects')"
 					:value="totalObjects"
 					:sub="objectsSub">
@@ -87,7 +88,7 @@ import {
 			<!-- Events KPI (range-driven) -->
 			<template #widget-count-events>
 				<DashboardKpiCard
-					:loading="waiting"
+					:loading="waiting || totalsPending"
 					:label="t('openregister', 'Events')"
 					:value="totalEventsInRange">
 					<template #icon>
@@ -221,6 +222,17 @@ export default {
 	// releases it (cancelling a pending debounced refetch) on unmount.
 	mixins: [liveCollectionLifecycle],
 
+	props: {
+		/**
+		 * Documentation link for the Actions menu, from the manifest page's
+		 * `config.documentationUrl` (CnPageRenderer forwards config as props).
+		 */
+		documentationUrl: {
+			type: String,
+			default: '',
+		},
+	},
+
 	data() {
 		return {
 			refreshing: false,
@@ -257,6 +269,19 @@ export default {
 		 */
 		waiting() {
 			return this.isLoading && !this.hasData
+		},
+
+		/**
+		 * Whether the System Totals are still being read for the first time.
+		 * The Objects and Events cards read them; until they arrive the cards
+		 * show a loading icon, also when the charts already answered, instead
+		 * of a 0 that reads as "no objects" (openregister#10010).
+		 *
+		 * @spec openspec/specs/built-in-dashboards/spec.md#requirement-the-app-opens-on-a-dashboard-of-registers-counts-and-activity-req-ads-002
+		 * @return {boolean}
+		 */
+		totalsPending() {
+			return dashboardStore.loading === true && !dashboardStore.getSystemTotals
 		},
 
 		isLoading() {
@@ -500,23 +525,8 @@ export default {
 	async mounted() {
 		this.syncLiveSubscription()
 		this.loadPersistedRange()
-		// The page and its sidebar show the System Totals, the Orphaned Items
-		// and the charts: a totals-only read, not every register's entry with
-		// its full schemas (megabytes on an install with hundreds of schemas).
-		dashboardStore.preloadRegisters()
-		dashboardStore.fetchAllPanels()
-		dashboardStore.fetchAllChartData()
-		registerStore.refreshRegisterList()
-		schemaStore.refreshSchemaList()
-		// Fetch the range-driven audit-trail chart for the active range so the
-		// Events KPI can sum it (no-op for "all time", which uses log totals).
-		dashboardStore.setDateRange(this.kpiRange.from, this.kpiRange.till)
-		try {
-			await this.loadSearchTrailData()
-		} catch (error) {
-			console.warn('Search trail data not available:', error)
-			this.setEmptySearchTrailData()
-		}
+		this.preloadDashboardData()
+		await this.loadInitialSearchTrailData()
 	},
 
 	/**
@@ -697,18 +707,66 @@ export default {
 		async refreshDashboard() {
 			this.refreshing = true
 			try {
-				await Promise.all([
-					this.refreshTotals(),
-					dashboardStore.fetchAllPanels(),
-				])
-				await dashboardStore.fetchAllChartData()
-				await registerStore.refreshRegisterList()
-				await schemaStore.refreshSchemaList()
-				await this.loadSearchTrailData()
+				await this.reloadDashboardData()
 			} catch (error) {
 				console.error('Error refreshing dashboard:', error)
 			} finally {
 				this.refreshing = false
+			}
+		},
+
+		/**
+		 * Read every source of the dashboard again, one after the other; the
+		 * first failure stops the rest and reaches the caller.
+		 *
+		 * @spec openspec/specs/built-in-dashboards/spec.md
+		 * @return {Promise<void>}
+		 */
+		async reloadDashboardData() {
+			await Promise.all([
+				this.refreshTotals(),
+				dashboardStore.fetchAllPanels(),
+			])
+			await dashboardStore.fetchAllChartData()
+			await registerStore.refreshRegisterList()
+			await schemaStore.refreshSchemaList()
+			await this.loadSearchTrailData()
+		},
+
+		/**
+		 * Start the page's first reads without waiting for them.
+		 *
+		 * The page and its sidebar show the System Totals, the Orphaned Items
+		 * and the charts: a totals-only read, not every register's entry with
+		 * its full schemas (megabytes on an install with hundreds of schemas).
+		 * The range-driven audit-trail chart is fetched for the active range so
+		 * the Events KPI can sum it (no-op for "all time", which uses log totals).
+		 *
+		 * @spec openspec/specs/built-in-dashboards/spec.md
+		 * @return {void}
+		 */
+		preloadDashboardData() {
+			dashboardStore.preloadRegisters()
+			dashboardStore.fetchAllPanels()
+			dashboardStore.fetchAllChartData()
+			registerStore.refreshRegisterList()
+			schemaStore.refreshSchemaList()
+			dashboardStore.setDateRange(this.kpiRange.from, this.kpiRange.till)
+		},
+
+		/**
+		 * Load the search-trail data on mount, falling back to the empty
+		 * defaults when it is not available.
+		 *
+		 * @spec openspec/specs/built-in-dashboards/spec.md
+		 * @return {Promise<void>}
+		 */
+		async loadInitialSearchTrailData() {
+			try {
+				await this.loadSearchTrailData()
+			} catch (error) {
+				console.warn('Search trail data not available:', error)
+				this.setEmptySearchTrailData()
 			}
 		},
 

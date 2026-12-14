@@ -29,6 +29,7 @@ Candidate C-reporting-8, `should`, one documented passer
 - **GIVEN** an administrator creating a survey about closed cases
 - **WHEN** they add a scale question, a choice question and a free text question
 - **THEN** the survey holds three questions in that order
+- @e2e exclude OpenRegister has no survey screen (REST under /api/surveys and /api/public/surveys, rendered by the consuming app); question order asserted by SurveyAnsweringTest::testTheFormListsTheQuestionsInOrderWithOnlyTheirPublicFields and SurveyRecordsTest::testQuestionsCarryTheirSlugElseTheirUuid; gap: no test composes the three kinds through a save
 
 #### Scenario: Editing a survey with answers raises its version
 
@@ -36,6 +37,7 @@ Candidate C-reporting-8, `should`, one documented passer
 - **WHEN** a question's text is changed
 - **THEN** the survey becomes version 2
 - **AND** the twelve answer sets still name version 1
+- @e2e exclude OpenRegister has no survey screen (REST under /api/surveys and /api/public/surveys, rendered by the consuming app); asserted by SurveyRulesTest::testEditingASurveyWithAnswersRaisesItsVersion and SurveyRecordsTest::testHasAnswersReadsOneAnswerSet
 
 ### Requirement: REQ-SURV-002 An invitation is answerable without an account
 
@@ -54,18 +56,21 @@ odoo). Decision D5.
 - **GIVEN** an invitation sent to a citizen's e-mail address
 - **WHEN** the citizen follows the link
 - **THEN** the survey renders and the answers are accepted, with no account created
+- @e2e exclude OpenRegister has no survey screen (REST under /api/surveys and /api/public/surveys, rendered by the consuming app); asserted by SurveyAnsweringTest::testASubmissionWritesTheAnswerSetThenMarksTheInvitationAnswered and SurveyInvitationsTest::testAnInvitationIsWrittenOnceWithTheLinkItsRespondentFollows
 
 #### Scenario: A used token is refused
 
 - **GIVEN** an answered invitation on a survey that does not allow reopening
 - **WHEN** the link is followed again
 - **THEN** the request is refused and says the survey was already answered
+- @e2e exclude OpenRegister has no survey screen (REST under /api/surveys and /api/public/surveys, rendered by the consuming app); asserted by SurveyRulesTest::testAnAnsweredInvitationIsRefusedUnlessReopeningIsAllowed and SurveyAnsweringTest::testAnUnanswerableInvitationIsRefusedWithItsReason
 
 #### Scenario: An expired token is refused
 
 - **GIVEN** an invitation whose expiry has passed
 - **WHEN** the link is followed
 - **THEN** the request is refused and says the invitation expired
+- @e2e exclude OpenRegister has no survey screen (REST under /api/surveys and /api/public/surveys, rendered by the consuming app); asserted by SurveyRulesTest::testAnExpiredInvitationIsRefused and SurveyRulesTest::testAnUnparseableExpiryIsTreatedAsExpired
 
 ### Requirement: REQ-SURV-003 The answers are an object linked to the subject
 
@@ -82,12 +87,14 @@ Candidates C-reporting-8 and C-reporting-31.
 - **GIVEN** an invitation about a closed case
 - **WHEN** the respondent submits
 - **THEN** an answer set exists, linked to that case, naming the survey version
+- @e2e exclude OpenRegister has no survey screen (REST under /api/surveys and /api/public/surveys, rendered by the consuming app); asserted by SurveyAnsweringTest::testASubmissionWritesTheAnswerSetThenMarksTheInvitationAnswered
 
 #### Scenario: A missing required answer is refused
 
 - **GIVEN** a survey with a required scale question
 - **WHEN** a submission omits it
 - **THEN** the submission is refused and names the question
+- @e2e exclude OpenRegister has no survey screen (REST under /api/surveys and /api/public/surveys, rendered by the consuming app); asserted by SurveyRulesTest::testAMissingRequiredAnswerIsRefusedByName, SurveyRefusalsGoldenTest::testEveryMissingRequiredQuestionIsNamedInOrder and SurveyAnsweringTest::testARefusedSubmissionIsIncompleteAndLeavesTheInvitationSent
 
 ### Requirement: REQ-SURV-004 An invitation is fired by a rule, with a delay and a fatigue limit
 
@@ -105,12 +112,14 @@ Candidate C-reporting-8, the automation half.
 - **GIVEN** a rule firing the survey action on case closure with a three day delay
 - **WHEN** a case closes
 - **THEN** an invitation is created three days later
+- @e2e exclude a three-day wall-clock delay in a flow run, which a browser test cannot wait for; asserted by SurveyInviteNodeTest::testADelaySuspendsTheRunBeforeAnyInvitation and SurveyInviteNodeTest::testTheResumeInvitesEachItemAndPutsTheOutcomeOnIt
 
 #### Scenario: An over-surveyed person is not asked again
 
 - **GIVEN** a fatigue rule of one survey per 90 days and a respondent surveyed last month
 - **WHEN** a rule would invite them again
 - **THEN** an invitation is recorded as `blocked` with the fatigue reason, and nothing is sent
+- @e2e exclude OpenRegister has no survey screen (REST under /api/surveys and /api/public/surveys, rendered by the consuming app); asserted by SurveyInvitationsTest::testAnOverSurveyedRespondentIsRecordedBlockedWithTheReasonAndNothingIsSent and SurveyRulesTest::testAnOverSurveyedPersonIsBlockedWithAReason
 
 ### Requirement: REQ-SURV-005 Who may read the answers, and whether they are named
 
@@ -129,12 +138,14 @@ Candidate C-reporting-8, the access half.
 - **GIVEN** an attributed survey with answers
 - **WHEN** an administrator tries to make it anonymous
 - **THEN** the change is refused
+- @e2e exclude OpenRegister has no survey screen (REST under /api/surveys and /api/public/surveys, rendered by the consuming app); asserted by SurveyRulesTest::testAnAttributedSurveyCannotBeMadeAnonymous
 
 #### Scenario: Two answers on an anonymous survey are withheld
 
 - **GIVEN** an anonymous survey with a minimum of five and two answers
 - **WHEN** a reader opens the results
 - **THEN** the count is shown, the answers are not, and the reason is given
+- @e2e exclude OpenRegister has no survey screen (REST under /api/surveys and /api/public/surveys, rendered by the consuming app); asserted by SurveyResultsTest::testAnAnonymousSurveyBelowItsMinimumWithholdsItsAnswers and SurveyRulesTest::testAnAnonymousSurveyBelowItsMinimumWithholdsAnswersAndSaysWhy
 
 ### Requirement: REQ-SURV-006 Answers export as rows
 
@@ -150,9 +161,11 @@ Candidate C-reporting-8, the export half.
 - **GIVEN** an attributed survey with forty answer sets
 - **WHEN** it is exported
 - **THEN** each row carries the respondent, the version and one column per question
+- @e2e exclude OpenRegister has no survey screen (REST under /api/surveys and /api/public/surveys, rendered by the consuming app); asserted by SurveyResultsTest::testAnAttributedExportCarriesTheRespondentAndOneColumnPerQuestion and SurveyExportRowsGoldenTest::testAnAttributedExportCarriesEveryColumnInDeclaredOrder
 
 #### Scenario: An anonymous export has no respondent column
 
 - **GIVEN** an anonymous survey above its minimum
 - **WHEN** it is exported
 - **THEN** the file has no respondent column, not an empty one
+- @e2e exclude OpenRegister has no survey screen (REST under /api/surveys and /api/public/surveys, rendered by the consuming app); asserted by SurveyResultsTest::testAnAnonymousExportHasNoRespondentColumn and SurveyExportRowsGoldenTest::testAnAnonymousExportCarriesNoRespondentKey

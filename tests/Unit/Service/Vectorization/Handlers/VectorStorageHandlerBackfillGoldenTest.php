@@ -31,6 +31,8 @@ use Psr\Log\LoggerInterface;
  * failing select, plus the batch limit and the log lines.
  *
  * @covers \OCA\OpenRegister\Search\Service\Vectorization\Handlers\VectorStorageHandler
+ * @uses   \OCA\OpenRegister\Search\Service\Vectorization\EmbeddingCodec
+ * @uses \OCA\OpenRegister\Search\Service\Vectorization\EmbeddingCodec
  */
 final class VectorStorageHandlerBackfillGoldenTest extends TestCase {
 

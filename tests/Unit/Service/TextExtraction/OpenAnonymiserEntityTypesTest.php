@@ -65,6 +65,7 @@ use OCA\OpenRegister\Service\Anonymisation\AnonymiserCall;
  * @uses   \OCA\OpenRegister\Files\Service\TextExtraction\EntityDetectionQuery
  * @uses   \OCA\OpenRegister\Files\Service\TextExtraction\EntityRecognitionStores
  * @uses   \OCA\OpenRegister\Files\Service\TextExtraction\OpenAnonymiserTransport
+ * @uses \OCA\OpenRegister\Files\Service\TextExtraction\EntityCategory
  */
 class OpenAnonymiserEntityTypesTest extends TestCase {
 

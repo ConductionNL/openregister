@@ -31,7 +31,6 @@ declare(strict_types=1);
 namespace OCA\OpenRegister\Tests\Unit\Service\Flow;
 
 use OCA\OpenRegister\Service\Flow\FlowAccess;
-use OCA\OpenRegister\Service\Rbac\CallerContext;
 use OCA\OpenRegister\Service\OpenRegisterActionAuthService;
 use OCP\IGroupManager;
 use OCP\IUser;
@@ -43,7 +42,6 @@ use PHPUnit\Framework\TestCase;
  * The flow endpoints' three authorisation answers.
  *
  * @covers \OCA\OpenRegister\Service\Flow\FlowAccess
- * @uses \OCA\OpenRegister\Service\Rbac\CallerContext
  */
 class FlowAccessTest extends TestCase {
 
@@ -88,7 +86,8 @@ class FlowAccessTest extends TestCase {
 		$this->actionAuth = $this->createMock(OpenRegisterActionAuthService::class);
 
 		$this->access = new FlowAccess(
-			caller: new CallerContext(userSession: $this->userSession, groupManager: $this->groupManager),
+			userSession: $this->userSession,
+			groupManager: $this->groupManager,
 			actionAuth: $this->actionAuth
 		);
 

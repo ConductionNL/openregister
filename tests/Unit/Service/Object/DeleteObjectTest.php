@@ -111,12 +111,18 @@ class DeleteObjectTest extends TestCase {
 		$this->organisationMapper = $this->createMock(OrganisationMapper::class);
 
 		$this->handler = new DeleteObject(
-			$this->objectMapper,
-			$this->cacheHandler,
-			new \OCA\OpenRegister\Service\Object\AuditRecording($this->auditTrailMapper, $this->logger),
-			$this->settingsService,
-			new \OCA\OpenRegister\Service\Object\DeletionIntegrity($this->integrityService, $this->createMock(\OCP\IDBConnection::class)),
-			new \OCA\OpenRegister\Service\Object\DeletionAttribution($this->userSession, $this->organisationMapper, $this->logger)
+			store: new \OCA\OpenRegister\Service\Object\DeletionStore(
+				objectEntityMapper: $this->objectMapper,
+				cacheHandler: $this->cacheHandler
+			),
+			recording: new \OCA\OpenRegister\Service\Object\DeletionRecording(
+				audit: new \OCA\OpenRegister\Service\Object\AuditRecording($this->auditTrailMapper, $this->logger),
+				settingsService: $this->settingsService,
+				attribution: new \OCA\OpenRegister\Service\Object\DeletionAttribution($this->userSession, $this->organisationMapper, $this->logger)
+			),
+			checks: new \OCA\OpenRegister\Service\Object\DeletionChecks(
+				integrity: new \OCA\OpenRegister\Service\Object\DeletionIntegrity($this->integrityService, $this->createMock(\OCP\IDBConnection::class))
+			)
 		);
 	}
 
@@ -133,13 +139,19 @@ class DeleteObjectTest extends TestCase {
 	 */
 	private function handlerWithFiles(\OCA\OpenRegister\Service\FileService $files): DeleteObject {
 		return new DeleteObject(
-			$this->objectMapper,
-			$this->cacheHandler,
-			new \OCA\OpenRegister\Service\Object\AuditRecording($this->auditTrailMapper, $this->logger),
-			$this->settingsService,
-			new \OCA\OpenRegister\Service\Object\DeletionIntegrity($this->integrityService, $this->createMock(\OCP\IDBConnection::class)),
-			new \OCA\OpenRegister\Service\Object\DeletionAttribution($this->userSession, $this->organisationMapper, $this->logger),
-			$files
+			store: new \OCA\OpenRegister\Service\Object\DeletionStore(
+				objectEntityMapper: $this->objectMapper,
+				cacheHandler: $this->cacheHandler,
+				fileService: $files
+			),
+			recording: new \OCA\OpenRegister\Service\Object\DeletionRecording(
+				audit: new \OCA\OpenRegister\Service\Object\AuditRecording($this->auditTrailMapper, $this->logger),
+				settingsService: $this->settingsService,
+				attribution: new \OCA\OpenRegister\Service\Object\DeletionAttribution($this->userSession, $this->organisationMapper, $this->logger)
+			),
+			checks: new \OCA\OpenRegister\Service\Object\DeletionChecks(
+				integrity: new \OCA\OpenRegister\Service\Object\DeletionIntegrity($this->integrityService, $this->createMock(\OCP\IDBConnection::class))
+			)
 		);
 	}
 
@@ -436,13 +448,21 @@ class DeleteObjectTest extends TestCase {
 		$object = $this->createObjectEntity('uuid-permanent-event', '2', '5');
 		$events = $this->createMock(IEventDispatcher::class);
 		$handler = new DeleteObject(
-			$this->objectMapper,
-			$this->cacheHandler,
-			new \OCA\OpenRegister\Service\Object\AuditRecording($this->auditTrailMapper, $this->logger),
-			$this->settingsService,
-			new \OCA\OpenRegister\Service\Object\DeletionIntegrity($this->integrityService, $this->createMock(\OCP\IDBConnection::class)),
-			new \OCA\OpenRegister\Service\Object\DeletionAttribution($this->userSession, $this->organisationMapper, $this->logger),
-			eventDispatcher: $events
+			store: new \OCA\OpenRegister\Service\Object\DeletionStore(
+				objectEntityMapper: $this->objectMapper,
+				cacheHandler: $this->cacheHandler
+			),
+			recording: new \OCA\OpenRegister\Service\Object\DeletionRecording(
+				audit: new \OCA\OpenRegister\Service\Object\AuditRecording($this->auditTrailMapper, $this->logger),
+				settingsService: $this->settingsService,
+				attribution: new \OCA\OpenRegister\Service\Object\DeletionAttribution($this->userSession, $this->organisationMapper, $this->logger)
+			),
+			checks: new \OCA\OpenRegister\Service\Object\DeletionChecks(
+				integrity: new \OCA\OpenRegister\Service\Object\DeletionIntegrity($this->integrityService, $this->createMock(\OCP\IDBConnection::class))
+			),
+			delegates: new \OCA\OpenRegister\Service\Object\DeletionDelegates(
+				eventDispatcher: $events
+			)
 		);
 
 		$order = [];
@@ -464,20 +484,34 @@ class DeleteObjectTest extends TestCase {
 	}
 
 	/**
-	 * A soft delete leaves the announcement to the mapper's update.
+	 * A soft delete is announced as a delete too, marked soft (#4299).
+	 *
+	 * @spec openspec/specs/object-events/spec.md
 	 */
-	public function testASoftDeleteDoesNotAnnounceADeletion(): void {
+	public function testASoftDeleteAnnouncesASoftDeletion(): void {
 		$object = $this->createObjectEntity('uuid-soft-event', '2', '5');
 		$events = $this->createMock(IEventDispatcher::class);
-		$events->expects($this->never())->method('dispatchTyped');
+		$events->expects($this->once())->method('dispatchTyped')->with($this->callback(
+			callback: static fn ($event): bool => $event instanceof \OCA\OpenRegister\Event\ObjectDeletedEvent
+				&& $event->isSoft() === true
+				&& $event->getObject()->getUuid() === 'uuid-soft-event'
+		));
 		$handler = new DeleteObject(
-			$this->objectMapper,
-			$this->cacheHandler,
-			new \OCA\OpenRegister\Service\Object\AuditRecording($this->auditTrailMapper, $this->logger),
-			$this->settingsService,
-			new \OCA\OpenRegister\Service\Object\DeletionIntegrity($this->integrityService, $this->createMock(\OCP\IDBConnection::class)),
-			new \OCA\OpenRegister\Service\Object\DeletionAttribution($this->userSession, $this->organisationMapper, $this->logger),
-			eventDispatcher: $events
+			store: new \OCA\OpenRegister\Service\Object\DeletionStore(
+				objectEntityMapper: $this->objectMapper,
+				cacheHandler: $this->cacheHandler
+			),
+			recording: new \OCA\OpenRegister\Service\Object\DeletionRecording(
+				audit: new \OCA\OpenRegister\Service\Object\AuditRecording($this->auditTrailMapper, $this->logger),
+				settingsService: $this->settingsService,
+				attribution: new \OCA\OpenRegister\Service\Object\DeletionAttribution($this->userSession, $this->organisationMapper, $this->logger)
+			),
+			checks: new \OCA\OpenRegister\Service\Object\DeletionChecks(
+				integrity: new \OCA\OpenRegister\Service\Object\DeletionIntegrity($this->integrityService, $this->createMock(\OCP\IDBConnection::class))
+			),
+			delegates: new \OCA\OpenRegister\Service\Object\DeletionDelegates(
+				eventDispatcher: $events
+			)
 		);
 		$this->objectMapper->method('update')->willReturn($object);
 		$this->withNoUser();
@@ -667,6 +701,60 @@ class DeleteObjectTest extends TestCase {
 			->with(AuditChangeCalls::matching([$object, null, 'delete']));
 
 		$this->handler->delete($object);
+	}
+
+	/**
+	 * A soft delete keeps the bound folder and its audit entry names it (#4299).
+	 */
+	public function testSoftDeleteAuditEntryNamesTheKeptFolder(): void {
+		$object = $this->createObjectEntity('uuid-6b');
+		$object->setFolder('4711');
+		$context = $this->makeContext($object);
+
+		$this->objectMapper->method('findAcrossAllSources')->willReturn($context);
+		$this->objectMapper->method('update')->willReturn($object);
+
+		$this->withNoUser();
+		$this->withAuditTrailsEnabled(true);
+
+		$marks = null;
+		$this->auditTrailMapper
+			->expects($this->once())
+			->method('recordChange')
+			->willReturnCallback(function (\OCA\OpenRegister\Db\AuditTrail\AuditedChange $change) use (&$marks) {
+				$marks = $change->details->marks;
+				return new \OCA\OpenRegister\Db\AuditTrail();
+			});
+
+		$this->handler->delete($object);
+
+		$this->assertSame(['keptFolder' => '4711'], $marks);
+	}
+
+	/**
+	 * A soft delete of an object without a folder adds no folder mark.
+	 */
+	public function testSoftDeleteWithoutFolderAddsNoMark(): void {
+		$object = $this->createObjectEntity('uuid-6c');
+		$context = $this->makeContext($object);
+
+		$this->objectMapper->method('findAcrossAllSources')->willReturn($context);
+		$this->objectMapper->method('update')->willReturn($object);
+
+		$this->withNoUser();
+		$this->withAuditTrailsEnabled(true);
+
+		$marks = null;
+		$this->auditTrailMapper
+			->method('recordChange')
+			->willReturnCallback(function (\OCA\OpenRegister\Db\AuditTrail\AuditedChange $change) use (&$marks) {
+				$marks = $change->details->marks;
+				return new \OCA\OpenRegister\Db\AuditTrail();
+			});
+
+		$this->handler->delete($object);
+
+		$this->assertSame([], $marks);
 	}
 
 	/**

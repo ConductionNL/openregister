@@ -205,6 +205,34 @@ class PropertyValidatorHandlerTest extends TestCase {
 	// validateProperty - boolean flags
 	// =========================================================================
 
+	public function testValidatePropertyRejectsAStringMaxLength(): void {
+		$this->expectException(Exception::class);
+		$this->expectExceptionMessage("'maxLength' at '' must be a non-negative integer");
+
+		$this->validator->validateProperty([
+			'type' => 'string',
+			'maxLength' => '1); DROP TABLE x; --',
+		]);
+	}
+
+	public function testValidatePropertyRejectsANegativeMinLength(): void {
+		$this->expectException(Exception::class);
+		$this->expectExceptionMessage("'minLength' at '' must be a non-negative integer");
+
+		$this->validator->validateProperty([
+			'type' => 'string',
+			'minLength' => -1,
+		]);
+	}
+
+	public function testValidatePropertyAcceptsIntegerLengthBounds(): void {
+		$this->assertTrue($this->validator->validateProperty([
+			'type' => 'string',
+			'minLength' => 0,
+			'maxLength' => 80,
+		]));
+	}
+
 	public function testValidatePropertyRejectsNonBooleanVisible(): void {
 		$this->expectException(Exception::class);
 		$this->expectExceptionMessage("'visible' at '' must be a boolean");

@@ -8,7 +8,7 @@
  * guard on finalising a denial.
  *
  * Hermetic: the case list, the case, the policy pack and the two writes the
- * detail makes here (PUT the case, POST a transition) are answered by
+ * detail makes here (PATCH the case, POST a transition) are answered by
  * `page.route()`; the stubbed case moves to the state the server would
  * return, and each test asserts the request bodies and what the detail shows
  * after. Nothing reaches the database. The older workflows/dsar-cases.spec.ts
@@ -47,7 +47,7 @@ function json(route: Route, body: unknown, status = 200) {
 	return route.fulfill({ status, contentType: 'application/json', body: JSON.stringify(body) })
 }
 
-/** Serve `kase` as the only case; transitions move it to `to`, a PUT merges. */
+/** Serve `kase` as the only case; transitions move it to `to`, a PATCH merges. */
 async function stubCase(page: Page, kase: CaseRow, moves: Record<string, string>): Promise<Seen[]> {
 	const seen: Seen[] = []
 	await page.route((url) => url.pathname.startsWith(`${API}/objects/data-subject-requests/`)
@@ -62,7 +62,7 @@ async function stubCase(page: Page, kase: CaseRow, moves: Record<string, string>
 		if (method === 'GET' && p === PACKS) return json(route, { results: [PACK] })
 		if (method === 'GET' && p === CASES) return json(route, { results: [kase], total: 1 })
 		if (method === 'GET' && p === `${CASES}/${kase.uuid}`) return json(route, kase)
-		if (method === 'PUT' && p === `${CASES}/${kase.uuid}`) {
+		if (method === 'PATCH' && p === `${CASES}/${kase.uuid}`) {
 			Object.assign(kase, body)
 			return json(route, kase)
 		}
@@ -189,7 +189,7 @@ test.describe('dsar-case-detail-actions — the case detail', () => {
 		await finalise.click()
 		await expect(detail.locator('.caseDetailHeader .badge')).toHaveText('Geweigerd')
 		expect(writes(seen)).toEqual([
-			{ method: 'PUT', path: '/objects/data-subject-requests/dataSubjectRequest/case-denial', body: { regulatorReference: 'AP-2026-0042' } },
+			{ method: 'PATCH', path: '/objects/data-subject-requests/dataSubjectRequest/case-denial', body: { regulatorReference: 'AP-2026-0042' } },
 			{ method: 'POST', path: '/gdpr/cases/case-denial/transition', body: { action: 'finaliseDenial' } },
 		])
 	})
@@ -332,7 +332,7 @@ test.describe('dsar-case-detail-actions — denial composer and redaction', () =
 		await submit.click()
 		await expect(dialog).toBeHidden()
 		expect(writes(seen)).toEqual([
-			{ method: 'PUT', path: '/objects/data-subject-requests/dataSubjectRequest/case-compose', body: { denialGround: 'rights-of-others' } },
+			{ method: 'PATCH', path: '/objects/data-subject-requests/dataSubjectRequest/case-compose', body: { denialGround: 'rights-of-others' } },
 			{ method: 'POST', path: '/gdpr/cases/case-compose/transition', body: { action: 'draftDenial' } },
 		])
 		await expect(fact(detail, 'Recorded ground')).toHaveText('Rechten van anderen')

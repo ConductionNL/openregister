@@ -35,12 +35,32 @@ namespace OCA\OpenRegister\Service\Flow\Nodes;
 use OCA\OpenRegister\Service\Flow\FlowNextHint;
 use OCA\OpenRegister\Service\Flow\IFlowNode;
 use OCA\OpenRegister\Service\Flow\IFlowNodeConfigForm;
+use OCP\IL10N;
+use OCP\IURLGenerator;
+use OCP\IUserManager;
 use UnexpectedValueException;
 
 /**
  * Starts the flow when someone runs it.
  */
 class TriggerManualNode extends TriggerNodeBase implements IFlowNode, TriggerManualNodeInterface, IFlowNodeConfigForm {
+	/**
+	 * Constructor.
+	 *
+	 * @param IL10N             $l10n        Translations.
+	 * @param IURLGenerator     $urls        Icon paths.
+	 * @param IUserManager|null $userManager Checks a `runAs` names an account; absent, only its shape is checked.
+	 *
+	 * @return void
+	 */
+	public function __construct(
+		IL10N $l10n,
+		IURLGenerator $urls,
+		private readonly ?IUserManager $userManager = null,
+	) {
+		parent::__construct(l10n: $l10n, urls: $urls);
+	}//end __construct()
+
 	/**
 	 * The node type.
 	 *
@@ -97,7 +117,7 @@ class TriggerManualNode extends TriggerNodeBase implements IFlowNode, TriggerMan
 	 * @spec openspec/changes/archive/2026-12-06-macro-flows-with-next-item/specs/flow-engine/spec.md#requirement-a-manual-trigger-declares-where-the-person-goes-next
 	 */
 	public function configKeys(): array {
-		return ['next'];
+		return ['next', 'runAs'];
 	}//end configKeys()
 
 	/**
@@ -121,6 +141,16 @@ class TriggerManualNode extends TriggerNodeBase implements IFlowNode, TriggerMan
 						. 'record in their list, "list" returns to the list. Empty means "stay".'
 				),
 			],
+			[
+				'key' => 'runAs',
+				'label' => $this->l10n->t('Run as user'),
+				'type' => 'text',
+				'help' => $this->l10n->t(
+					'Only for a flow a case starts without a person, like a stage task. '
+						. 'The account those runs act as. A person who runs the flow always acts as themselves.'
+				),
+				'required' => false,
+			],
 		];
 	}//end configForm()
 
@@ -142,6 +172,8 @@ class TriggerManualNode extends TriggerNodeBase implements IFlowNode, TriggerMan
 	 * @spec openspec/changes/archive/2026-12-06-macro-flows-with-next-item/specs/flow-engine/spec.md#requirement-a-manual-trigger-declares-where-the-person-goes-next
 	 */
 	public function validateConfig(array $config): void {
+		$this->validateRunAs(config: $config);
+
 		if (array_key_exists('next', $config) === false || $config['next'] === null || $config['next'] === '') {
 			return;
 		}
@@ -154,4 +186,35 @@ class TriggerManualNode extends TriggerNodeBase implements IFlowNode, TriggerMan
 			);
 		}
 	}//end validateConfig()
+
+	/**
+	 * Refuse a `runAs` that names no existing account; an absent one is fine.
+	 *
+	 * Saving also runs the delegation check every trigger node's `runAs` gets
+	 * (FlowTriggerValidator), and the identity is resolved again at every run.
+	 *
+	 * @param array $config The node configuration.
+	 *
+	 * @return void
+	 *
+	 * @throws UnexpectedValueException When `runAs` is not a string or names nobody.
+	 *
+	 * @spec openspec/specs/flow-cases/spec.md#requirement-in-process-callers-act-as-a-named-app
+	 */
+	private function validateRunAs(array $config): void {
+		$runAs = ($config['runAs'] ?? null);
+		if ($runAs === null || $runAs === '') {
+			return;
+		}
+
+		if (is_string($runAs) === false || trim($runAs) === '') {
+			throw new UnexpectedValueException($this->l10n->t('"runAs" must name a user account.'));
+		}
+
+		if ($this->userManager !== null && $this->userManager->get(trim($runAs)) === null) {
+			throw new UnexpectedValueException(
+				$this->l10n->t('"runAs" names "%s", which is not an existing user account.', [trim($runAs)])
+			);
+		}
+	}//end validateRunAs()
 }//end class

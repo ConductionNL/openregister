@@ -35,6 +35,9 @@ use OCA\OpenRegister\Kernel\Contracts\ObjectOperationsInterface;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectSaveOptions;
 use OCA\OpenRegister\Service\Lifecycle\LifecycleActionContext;
 use OCA\OpenRegister\Service\Lifecycle\LifecycleActionProviderRegistry;
+use OCA\OpenRegister\Kernel\Contracts\StringTypedValuesRestorerInterface;
+use OCA\OpenRegister\Service\Lifecycle\LifecycleEdgeList;
+use OCA\OpenRegister\Service\Lifecycle\LifecycleEdgeResolver;
 use OCA\OpenRegister\Service\Lifecycle\LifecycleOffEdgeMarks;
 use OCA\OpenRegister\Service\Lifecycle\LifecycleOffEdgeMove;
 use OCA\OpenRegister\Service\Lifecycle\LifecycleWriteBoundary;
@@ -162,6 +165,64 @@ class LifecycleOffEdgeMoveTest extends TestCase {
 		$this->assertNull($this->marks->markFor(self::UUID), 'the off-edge mark is released');
 		$this->assertNull($this->actions->systemAppFor(self::UUID), 'the system mark is released');
 	}//end testMovesToAKnownStateNoTransitionReachesSavingOnlyTheField()
+
+	public function testAnEdgeStateIsKnownAndStringTypedValuesAreRestoredExceptTheField(): void {
+		$object = new ObjectEntity();
+		$object->setUuid(self::UUID);
+		$object->setRegister('5');
+		$object->setSchema('7');
+		$object->setObject(['status' => 'a', 'code' => 12, 'template' => 'tpl-1']);
+		$this->objects->method('find')->willReturn($object);
+
+		$schema = new Schema();
+		$schema->setProperties(['status' => ['type' => 'string'], 'code' => ['type' => 'string']]);
+		$schema->setConfiguration([
+			'x-openregister-lifecycle' => [
+				'field' => 'status',
+				'initial' => 'a',
+				'edges' => ['schema' => 'tpl', 'pin' => 'template', 'list' => 'transitions'],
+			],
+		]);
+		$this->schemas->method('find')->willReturn($schema);
+
+		$template = new ObjectEntity();
+		$template->setUuid('tpl-1');
+		$template->setObject(['transitions' => [['id' => 'close', 'from' => 'a', 'to' => 'closed']]]);
+		$store = $this->createMock(ObjectOperationsInterface::class);
+		$store->expects($this->once())->method('findAll')->willReturn([$template]);
+		$container = $this->createMock(ContainerInterface::class);
+		$container->method('get')->willReturn($store);
+
+		$restorer = $this->createMock(StringTypedValuesRestorerInterface::class);
+		$restorer->expects($this->once())->method('restoreStringTypedValues')
+			->with(['status' => 'closed', 'code' => 12, 'template' => 'tpl-1', 'id' => self::UUID], ['code' => ['type' => 'string']])
+			->willReturn(['status' => 'closed', 'code' => '12', 'template' => 'tpl-1', 'id' => self::UUID]);
+
+		$saved = [];
+		$this->objects->expects($this->once())->method('saveObject')->willReturnCallback(
+			static function (array $data) use (&$saved): ObjectEntity {
+				$saved = $data;
+				return new ObjectEntity();
+			}
+		);
+
+		$move = new LifecycleOffEdgeMove(
+			subjects: new TransitionSubjects($this->objects, new SchemaCatalog($this->createMock(RegisterMapper::class), $this->schemas, $this->createMock(MagicMapperInterface::class))),
+			dispatch: new TransitionDispatch(
+				$this->createMock(IEventDispatcher::class),
+				new LifecycleWriteBoundary($this->actions),
+				$this->createMock(LifecycleActionProviderRegistry::class),
+				new LifecycleEdgeResolver(container: $container, list: new LifecycleEdgeList(), logger: $this->createMock(LoggerInterface::class))
+			),
+			platform: new TransitionPlatform($this->createMock(IUserSession::class), $this->createMock(IAppConfig::class), $this->createMock(LoggerInterface::class)),
+			marks: $this->marks,
+			stringTypes: $restorer
+		);
+
+		$move->moveOffTheEdges(objectId: self::UUID, toState: 'closed', app: 'dossiq', reason: 'close by hand');
+
+		$this->assertSame(['status' => 'closed', 'code' => '12', 'template' => 'tpl-1', 'id' => self::UUID], $saved);
+	}//end testAnEdgeStateIsKnownAndStringTypedValuesAreRestoredExceptTheField()
 
 	public function testTheInitialStateAndAStatesBlockAreKnown(): void {
 		$annotation           = self::lifecycle();

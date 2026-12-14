@@ -35,6 +35,12 @@ use PHPUnit\Framework\TestCase;
  *
  * @spec openspec/specs/row-field-level-security/spec.md
  * @spec openspec/changes/functional-areas-depend-in-one-direction/tasks.md
+ * @uses \OCA\OpenRegister\Db\Schema\ConfigurationCheck
+ * @uses \OCA\OpenRegister\Db\Schema\ConfigurationEntryRules
+ * @uses \OCA\OpenRegister\Db\Schema\ConfigurationValidator
+ * @uses \OCA\OpenRegister\Db\Schema\ConfigurationValueRules
+ * @uses \OCA\OpenRegister\Db\Schema\TopLevelAnnotationFold
+ * @uses \OCA\OpenRegister\Db\Schema\WriteOnlyPathsDeclaration
  */
 class SchemaHydrateConfigurationOrderTest extends TestCase {
 	private const CONFIGURATION = ['objectNameField' => 'title', 'x-openregister-writeonly-paths' => ['secret.key']];

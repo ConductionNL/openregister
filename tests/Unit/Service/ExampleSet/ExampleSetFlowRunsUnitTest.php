@@ -23,10 +23,12 @@ namespace OCA\OpenRegister\Tests\Unit\Service\ExampleSet;
 
 use DateTime;
 use OCA\OpenRegister\Db\Flow;
+use OCA\OpenRegister\Db\FlowMapperInterface;
 use OCA\OpenRegister\Db\FlowRun;
 use OCA\OpenRegister\Db\FlowRunMapperInterface;
+use OCA\OpenRegister\Kernel\Contracts\Processes\FlowRunSeedInterface;
 use OCA\OpenRegister\Service\ExampleSet\ExampleSetFlowRuns;
-use OCA\OpenRegister\Service\ExampleSet\ExampleSetRunSlot;
+use OCA\OpenRegister\Service\Flow\FlowRunSeeds;
 use OCA\OpenRegister\Service\ExampleSet\ExampleSetRunsWrite;
 use OCP\AppFramework\Db\Entity;
 use PHPUnit\Framework\TestCase;
@@ -36,7 +38,7 @@ use Psr\Container\ContainerInterface;
  * @covers \OCA\OpenRegister\Service\ExampleSet\ExampleSetFlowRuns
  * @uses \OCA\OpenRegister\Service\ExampleSet\ExampleSetFlowRunCheck
  * @uses \OCA\OpenRegister\Service\ExampleSet\ExampleSetRunsWrite
- * @uses \OCA\OpenRegister\Service\ExampleSet\ExampleSetRunSlot
+ * @uses \OCA\OpenRegister\Service\Flow\FlowRunSeeds
  * @uses \OCA\OpenRegister\Db\Flow
  * @uses \OCA\OpenRegister\Db\FlowRun
  */
@@ -56,13 +58,20 @@ class ExampleSetFlowRunsUnitTest extends TestCase {
 	private array $updated = [];
 
 	/**
-	 * Flow runs over a mapper that records inserts and updates and finds $found by uuid.
+	 * The flow the run seed port finds by uuid.
+	 *
+	 * @var Flow
+	 */
+	private Flow $flow;
+
+	/**
+	 * The Processes run seeds over a mapper that records inserts and updates and finds $found by uuid.
 	 *
 	 * @param FlowRun|null $found The run findByUuid hands back.
 	 *
-	 * @return ExampleSetFlowRuns
+	 * @return FlowRunSeeds
 	 */
-	private function runs(?FlowRun $found = null): ExampleSetFlowRuns {
+	private function seeds(?FlowRun $found = null): FlowRunSeeds {
 		$mapper = $this->createMock(FlowRunMapperInterface::class);
 		$mapper->method('insert')->willReturnCallback(function (Entity $entity): Entity {
 			$this->inserted[] = $entity;
@@ -74,10 +83,24 @@ class ExampleSetFlowRunsUnitTest extends TestCase {
 		});
 		if ($found !== null) {
 			$mapper->expects($this->once())->method('findByUuid')->with($found->getUuid())->willReturn($found);
+		} else {
+			$mapper->expects($this->never())->method('findByUuid');
 		}
 
+		$flows = $this->createMock(FlowMapperInterface::class);
+		$flows->method('findByUuid')->willReturnCallback(fn (string $uuid): Flow => $this->flow);
+
+		return new FlowRunSeeds(runs: $mapper, flows: $flows);
+	}
+
+	/**
+	 * Flow runs over a container that hands out the run seed port.
+	 *
+	 * @return ExampleSetFlowRuns
+	 */
+	private function runs(): ExampleSetFlowRuns {
 		$container = $this->createMock(ContainerInterface::class);
-		$container->method('get')->with(FlowRunMapperInterface::class)->willReturn($mapper);
+		$container->method('get')->with(FlowRunSeedInterface::class)->willReturn($this->seeds());
 
 		return new ExampleSetFlowRuns(container: $container);
 	}
@@ -99,24 +122,33 @@ class ExampleSetFlowRunsUnitTest extends TestCase {
 	}
 
 	/**
-	 * A write of $runs with sequential uuids.
+	 * A write of $runs on a stored flow with this trigger.
 	 *
 	 * @param array<int, array<string, mixed>> $runs    The runs.
 	 * @param string|null                      $trigger The flow's trigger.
 	 *
 	 * @return ExampleSetRunsWrite
 	 */
-	private static function write(array $runs, ?string $trigger = 'manual'): ExampleSetRunsWrite {
-		$n = 0;
-		return new ExampleSetRunsWrite(
-			flow: self::flow(trigger: $trigger),
-			version: 3,
-			runs: $runs,
-			newUuid: static function () use (&$n): string {
-				$n++;
-				return 'run-'.$n;
-			}
-		);
+	private function write(array $runs, ?string $trigger = 'manual'): ExampleSetRunsWrite {
+		$this->flow = self::flow(trigger: $trigger);
+
+		return new ExampleSetRunsWrite(flowUuid: 'flow-1', version: 3, runs: $runs);
+	}
+
+	/**
+	 * The value with every stored run's uuid renamed `run-<n>` in the order the runs were stored.
+	 *
+	 * @param mixed $value An entry or a context.
+	 *
+	 * @return mixed
+	 */
+	private function numbered(mixed $value): mixed {
+		$names = [];
+		foreach ($this->inserted as $n => $run) {
+			$names[(string) $run->getUuid()] = 'run-'.($n + 1);
+		}
+
+		return json_decode(strtr((string) json_encode($value), $names), true);
 	}
 
 	public function testRefusalNamesAShapeErrorAndTheFirstFaultyRun(): void {
@@ -184,7 +216,7 @@ class ExampleSetFlowRunsUnitTest extends TestCase {
 	}
 
 	public function testWriteStoresAFinishedRunAsDeclared(): void {
-		$entry = $this->runs()->write(write: self::write(runs: [[
+		$entry = $this->runs()->write(write: $this->write(runs: [[
 			'key'             => 'done',
 			'status'          => 'completed',
 			'subject'         => 'case-1',
@@ -197,10 +229,10 @@ class ExampleSetFlowRunsUnitTest extends TestCase {
 			'updated'         => '2024-01-02T11:00:00+00:00',
 		]]));
 
-		$this->assertSame(['runs' => ['done' => 'run-1']], $entry);
+		$this->assertSame(['runs' => ['done' => 'run-1']], $this->numbered(value: $entry));
 		$this->assertCount(1, $this->inserted);
 		$run = $this->inserted[0];
-		$this->assertSame('run-1', $run->getUuid());
+		$this->assertSame('run-1', $this->numbered(value: [$run->getUuid()])[0]);
 		$this->assertSame('flow-1', $run->getFlowId());
 		$this->assertSame(3, $run->getFlowVersion());
 		$this->assertSame('completed', $run->getStatus());
@@ -218,10 +250,10 @@ class ExampleSetFlowRunsUnitTest extends TestCase {
 	}
 
 	public function testWriteFallsBackToTheFlowTriggerThenManualAndDatesUpdatedAsCreated(): void {
-		$entry = $this->runs()->write(write: self::write(runs: [
+		$entry = $this->runs()->write(write: $this->write(runs: [
 			['status' => 'completed', 'subject' => 'a', 'created' => '2024-03-01T09:00:00+00:00'],
 		], trigger: 'webhook'));
-		$this->runs()->write(write: self::write(runs: [['status' => 'failed', 'subject' => 'b']], trigger: null));
+		$this->runs()->write(write: $this->write(runs: [['status' => 'failed', 'subject' => 'b']], trigger: null));
 
 		$this->assertSame([], $entry, 'a run without a key records nothing');
 		$this->assertSame('webhook', $this->inserted[0]->getTrigger());
@@ -233,12 +265,12 @@ class ExampleSetFlowRunsUnitTest extends TestCase {
 	}
 
 	public function testAWaitingRunIsParkedOnItsStep(): void {
-		$entry = $this->runs()->write(write: self::write(runs: [
+		$entry = $this->runs()->write(write: $this->write(runs: [
 			['key' => 'wacht', 'status' => 'suspended', 'node' => 'ask', 'subject' => 'case-1', 'triggeredBy' => 'esra'],
 			['key' => 'klaar', 'status' => 'completed', 'subject' => 'case-2'],
 		]));
 
-		$this->assertSame(['waitsOn' => ['run-1' => 'ask'], 'runs' => ['wacht' => 'run-1', 'klaar' => 'run-2']], $entry);
+		$this->assertSame(['waitsOn' => ['run-1' => 'ask'], 'runs' => ['wacht' => 'run-1', 'klaar' => 'run-2']], $this->numbered(value: $entry));
 		$run  = $this->inserted[0];
 		$item = ['json' => [], 'binary' => [], 'pairedItem' => ['item' => 0]];
 		$this->assertSame(['ask' => 1], $run->getMarking());
@@ -248,7 +280,7 @@ class ExampleSetFlowRunsUnitTest extends TestCase {
 		$this->assertNull($run->getResumeAt());
 		$this->assertSame(
 			['runUuid' => 'run-1', 'flowId' => 'flow-1', 'triggeredBy' => 'esra', 'runAs' => 'esra', 'resumeState' => ['ask' => []]],
-			$run->getContext()
+			$this->numbered(value: $run->getContext())
 		);
 		$this->assertNull($this->inserted[1]->getMarking());
 	}
@@ -260,7 +292,7 @@ class ExampleSetFlowRunsUnitTest extends TestCase {
 		$run->setContext(['keep' => 1, 'resumeState' => ['ask' => ['taskUuid' => 'old', 'extra' => 'kept'], 'other' => ['x' => 1]]]);
 
 		$before = new DateTime();
-		$this->runs(found: $run)->fill(slot: new ExampleSetRunSlot(runUuid: 'run-1', nodeId: 'ask', taskUuid: 'task-7'));
+		$this->seeds(found: $run)->holdTask(slot: ['run' => 'run-1', 'node' => 'ask', 'task' => 'task-7']);
 
 		$this->assertSame([$run], $this->updated);
 		$context = $run->getContext();
@@ -279,16 +311,14 @@ class ExampleSetFlowRunsUnitTest extends TestCase {
 		$run = new FlowRun();
 		$run->setUuid('run-2');
 
-		$this->runs(found: $run)->fill(slot: new ExampleSetRunSlot(runUuid: 'run-2', nodeId: 'ask', taskUuid: 'task-1'));
+		$this->seeds(found: $run)->holdTask(slot: ['run' => 'run-2', 'node' => 'ask', 'task' => 'task-1']);
 
 		$this->assertSame(['ask'], array_keys($run->getContext()['resumeState']));
 		$this->assertSame(['taskUuid', 'askedAt'], array_keys($run->getContext()['resumeState']['ask']));
 	}
 
 	public function testATaskThatNamesNoRunChangesNothing(): void {
-		$container = $this->createMock(ContainerInterface::class);
-		$container->expects($this->never())->method('get');
-
-		(new ExampleSetFlowRuns(container: $container))->fill(slot: new ExampleSetRunSlot(runUuid: '  ', nodeId: 'ask', taskUuid: 'task-1'));
+		$this->seeds()->holdTask(slot: ['run' => '  ', 'node' => 'ask', 'task' => 'task-1']);
+		$this->assertSame([], $this->updated);
 	}
 }

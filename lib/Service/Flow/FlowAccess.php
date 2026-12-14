@@ -40,8 +40,9 @@ declare(strict_types=1);
 namespace OCA\OpenRegister\Service\Flow;
 
 use OCA\OpenRegister\Kernel\Contracts\Core\ActionCheckInterface;
-use OCA\OpenRegister\Service\Rbac\CallerContext;
+use OCP\IGroupManager;
 use OCP\IUser;
+use OCP\IUserSession;
 
 /**
  * The flow endpoints' authorisation questions, in one place.
@@ -52,11 +53,13 @@ class FlowAccess implements FlowAccessInterface {
 	 *
 	 * The action-rights matrix is an access guard and stays a direct parameter.
 	 *
-	 * @param CallerContext        $caller     Resolves the calling user and whether they are an administrator.
-	 * @param ActionCheckInterface $actionAuth The flow action-rights matrix.
+	 * @param IUserSession         $userSession  The calling principal.
+	 * @param IGroupManager        $groupManager Administrator detection and the caller's groups.
+	 * @param ActionCheckInterface $actionAuth   The flow action-rights matrix.
 	 */
 	public function __construct(
-		private readonly CallerContext $caller,
+		private readonly IUserSession $userSession,
+		private readonly IGroupManager $groupManager,
 		private readonly ActionCheckInterface $actionAuth,
 	) {
 	}//end __construct()
@@ -74,7 +77,7 @@ class FlowAccess implements FlowAccessInterface {
 	 * @spec openspec/specs/flow-engine/spec.md#requirement-creating-editing-and-running-a-flow-are-named-rights
 	 */
 	public function currentUser(): ?IUser {
-		return $this->caller->userSession->getUser();
+		return $this->userSession->getUser();
 	}//end currentUser()
 
 	/**
@@ -108,7 +111,7 @@ class FlowAccess implements FlowAccessInterface {
 			return false;
 		}
 
-		return $this->caller->groupManager->isAdmin($user->getUID());
+		return $this->groupManager->isAdmin($user->getUID());
 	}//end callerIsAdmin()
 
 	/**
@@ -121,6 +124,6 @@ class FlowAccess implements FlowAccessInterface {
 	 * @spec openspec/changes/shared-credentials-and-flows/specs/flow-sharing/spec.md
 	 */
 	public function groupIdsOf(IUser $user): array {
-		return array_values(array_map('strval', $this->caller->groupManager->getUserGroupIds($user)));
+		return array_values(array_map('strval', $this->groupManager->getUserGroupIds($user)));
 	}//end groupIdsOf()
 }//end class

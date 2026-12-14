@@ -34,7 +34,7 @@ function fileName(format, headers = {}) {
 }
 
 describe('ExportRegister formats', () => {
-	it('offers CSV, TSV, JSON, XML and Excel, each by its own name', () => {
+	it('offers CSV, TSV, JSON, XML, PDF and Excel, each by its own name', () => {
 		const formats = ExportRegister.data.call({}).exportFormats
 
 		expect(formats).toEqual([
@@ -43,6 +43,7 @@ describe('ExportRegister formats', () => {
 			{ label: 'TSV', value: 'tsv' },
 			{ label: 'JSON', value: 'json' },
 			{ label: 'XML', value: 'xml' },
+			{ label: 'PDF', value: 'pdf' },
 		])
 	})
 

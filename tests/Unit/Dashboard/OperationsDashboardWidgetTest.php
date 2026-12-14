@@ -15,7 +15,7 @@
  *
  * @link https://www.OpenRegister.nl
  *
- * @spec openspec/changes/production-observability/specs/production-observability/spec.md#requirement-nextcloud-dashboard-integration
+ * @spec openspec/specs/production-observability/spec.md#requirement-nextcloud-dashboard-integration
  */
 
 declare(strict_types=1);
@@ -27,6 +27,8 @@ namespace OCA\OpenRegister\Tests\Unit\Dashboard;
 
 use OCA\OpenRegister\AppHost\Observability\MetricSample;
 use OCA\OpenRegister\Dashboard\OperationsDashboardWidget;
+use OCA\OpenRegister\Dashboard\OperationsFigures;
+use OCA\OpenRegister\Dashboard\OperationsViewer;
 use OCA\OpenRegister\Service\Observability\ObjectCountMetricsProvider;
 use OCA\OpenRegister\Service\Observability\RequestAlertEvaluator;
 use OCP\DB\IResult;
@@ -46,7 +48,11 @@ use RuntimeException;
 
 /**
  * @covers \OCA\OpenRegister\Dashboard\OperationsDashboardWidget
+ * @covers \OCA\OpenRegister\Dashboard\OperationsFigures
+ * @covers \OCA\OpenRegister\Dashboard\OperationsViewer
  * @uses \OCA\OpenRegister\AppHost\Observability\MetricSample
+ * @uses \OCA\OpenRegister\Dashboard\OperationsFigures
+ * @uses \OCA\OpenRegister\Dashboard\OperationsViewer
  */
 final class OperationsDashboardWidgetTest extends TestCase {
 
@@ -109,7 +115,7 @@ final class OperationsDashboardWidgetTest extends TestCase {
 				['700', 'Objects', 'https://nc/apps/openregister/'],
 				['3', 'Registers', 'https://nc/apps/openregister/'],
 				['12', 'Schemas', 'https://nc/apps/openregister/'],
-				['4', 'Server errors in the last 5 minutes', 'https://nc/settings/admin/openregister'],
+				['4', 'Server errors in the last 5 minutes', 'https://nc/settings/admin/openregister#monitoring'],
 				['85 ms', 'Average response time in the last 5 minutes', 'https://nc/apps/openregister/'],
 			],
 			array_map(static fn (WidgetItem $item): array => [$item->getTitle(), $item->getSubtitle(), $item->getLink()], $items)
@@ -202,12 +208,13 @@ final class OperationsDashboardWidgetTest extends TestCase {
 		return new OperationsDashboardWidget(
 			l10n: $l10n,
 			urls: $urls,
-			session: $session,
-			groups: $groups,
-			db: $this->db(),
-			objects: $objects,
-			windows: $windows,
-			logger: $this->logger ?? $this->createMock(LoggerInterface::class)
+			viewer: new OperationsViewer(session: $session, groups: $groups),
+			figures: new OperationsFigures(
+				db: $this->db(),
+				objects: $objects,
+				windows: $windows,
+				logger: $this->logger ?? $this->createMock(LoggerInterface::class)
+			)
 		);
 	}//end widget()
 

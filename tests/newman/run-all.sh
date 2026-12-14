@@ -157,6 +157,10 @@ DOMAIN_ORDER=(
     "semantic-object-handoff"
     "organisation-from-property"
     "webhook-lifecycle"
+    "webhook-depth"
+    "api-discovery-depth"
+    "api-user-surface-depth"
+    "flow-dry-run"
 )
 
 declare -A DOMAIN_COLLECTIONS=(
@@ -210,6 +214,10 @@ declare -A DOMAIN_COLLECTIONS=(
     [schema-import]="$REPO_ROOT/tests/integration/openregister-schema-import.postman_collection.json"
     [apphost-observability]="$REPO_ROOT/tests/integration/apphost-observability.postman_collection.json"
     [flow-engine]="$REPO_ROOT/tests/integration/openregister-flow-engine.postman_collection.json"
+    # POST /api/flows/{id}/dry-run with the real switch, send-email, set-fields and object-write steps
+    # (flow-engine: a flow can be tried against an object without effect). It runs no flow, so it goes
+    # through the generic path; hermetic.
+    [flow-dry-run]="$REPO_ROOT/tests/integration/openregister-flow-dry-run.postman_collection.json"
     # A task delegated under a mandate, and substituted for an absence set
     # through Nextcloud's own out-of-office API
     # (tasks-delegation-and-substitution 4.1).
@@ -361,6 +369,9 @@ declare -A DOMAIN_COLLECTIONS=(
     [organisation-from-property]="$REPO_ROOT/tests/newman/openregister-organisation-from-property.postman_collection.json"
     # Webhook lifecycle: CRUD, a logged test delivery (refused by the loopback guard), stats, delete.
     [webhook-lifecycle]="$REPO_ROOT/tests/integration/openregister-webhook-lifecycle.postman_collection.json"
+    [webhook-depth]="$REPO_ROOT/tests/integration/openregister-webhook-depth.postman_collection.json"
+    [api-discovery-depth]="$REPO_ROOT/tests/integration/openregister-api-discovery-depth.postman_collection.json"
+    [api-user-surface-depth]="$REPO_ROOT/tests/integration/openregister-api-user-surface-depth.postman_collection.json"
 )
 
 echo -e "${BLUE}━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━${NC}"

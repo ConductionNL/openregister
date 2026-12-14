@@ -32,6 +32,8 @@ use PHPUnit\Framework\TestCase;
  * @uses \OCA\OpenRegister\Service\Survey\SurveyRecords
  * @uses \OCA\OpenRegister\Service\Survey\SurveyRules
  * @uses \OCA\OpenRegister\Service\Survey\SurveyResultsWithheldException
+ * @uses \OCA\OpenRegister\Db\ObjectEntity
+ * @uses \OCA\OpenRegister\Service\Survey\SurveyPlace
  */
 class SurveyResultsTest extends TestCase {
 

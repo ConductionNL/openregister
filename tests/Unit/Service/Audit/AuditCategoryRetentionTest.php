@@ -33,7 +33,7 @@ use OCA\OpenRegister\Db\AuditTrail\AuditTrailMapperServices;
 use OCA\OpenRegister\Db\AuditTrailMapper;
 use OCA\OpenRegister\Kernel\Contracts\AdministrativeRetentionPeriod;
 use OCA\OpenRegister\Service\Audit\AdministrativeRetention;
-use OCA\OpenRegister\Service\Audit\AuditCategory;
+use OCA\OpenRegister\Kernel\Contracts\AuditCategory;
 use OCP\IAppConfig;
 use OCP\IDBConnection;
 use OCP\IRequest;
@@ -50,6 +50,7 @@ use Psr\Log\LoggerInterface;
 #[UsesClass(AuditTrailMapper::class)]
 #[UsesClass(AuditTrailMapperServices::class)]
 #[UsesClass(AuditCategory::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Kernel\Contracts\AdministrativeRetentionInterval::class)]
 final class AuditCategoryRetentionTest extends TestCase {
 
 	/** @var array<string, string> The stored settings. */

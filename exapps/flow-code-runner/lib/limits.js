@@ -37,13 +37,24 @@ export function limitsOf(asked, ceiling) {
 	const source = asked && typeof asked === 'object' ? asked : {}
 	const timeoutMs = whole(source.timeoutMs ?? DEFAULTS.timeoutMs, 'timeoutMs')
 	const memoryMb = whole(source.memoryMb ?? DEFAULTS.memoryMb, 'memoryMb')
-	if (timeoutMs > ceiling.timeoutMs) {
-		throw new RangeError(`timeoutMs ${timeoutMs} is above this runner's ceiling of ${ceiling.timeoutMs}`)
-	}
-	if (memoryMb > ceiling.memoryMb) {
-		throw new RangeError(`memoryMb ${memoryMb} is above this runner's ceiling of ${ceiling.memoryMb}`)
-	}
+	refuseAboveCeiling({ timeoutMs, memoryMb }, ceiling)
 	return { timeoutMs, memoryMb: Math.max(memoryMb, MIN_MEMORY_MB), egress: hostsOf(source.egress) }
+}
+
+/**
+ * Refuse the first limit above the runner's ceiling, the timeout before the memory.
+ *
+ * @param {{timeoutMs: number, memoryMb: number}} limits The limits asked
+ * @param {{timeoutMs: number, memoryMb: number}} ceiling The runner's ceiling
+ * @return {void}
+ * @throws {RangeError} When a limit is above the ceiling
+ */
+function refuseAboveCeiling(limits, ceiling) {
+	for (const name of ['timeoutMs', 'memoryMb']) {
+		if (limits[name] > ceiling[name]) {
+			throw new RangeError(`${name} ${limits[name]} is above this runner's ceiling of ${ceiling[name]}`)
+		}
+	}
 }
 
 /**

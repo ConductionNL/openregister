@@ -34,7 +34,6 @@ use OCA\OpenRegister\Service\Form\FixedValue;
 use OCA\OpenRegister\Service\Form\JourneyListItem;
 use OCA\OpenRegister\Service\Form\OwnedDraft;
 use OCA\OpenRegister\Service\Lifecycle\FinalStateReference;
-use OCA\OpenRegister\Service\LockoutStrike;
 use OCA\OpenRegister\Service\Object\AccessFlags;
 use OCA\OpenRegister\Service\Object\NotSuppliedEntry;
 use OCA\OpenRegister\Service\PollIdentity;
@@ -59,7 +58,6 @@ class ScalarCarriersDirectTest extends TestCase
             'AccessFlags'           => [AccessFlags::class, ['rbac' => true, 'multitenancy' => false]],
             'PremisIdentifier'      => [PremisIdentifier::class, ['type' => 'UUID', 'value' => 'u-1']],
             'ResolvedInputs'        => [ResolvedInputs::class, ['declared' => ['age'], 'coerced' => ['age' => 42]]],
-            'LockoutStrike'         => [LockoutStrike::class, ['attempts' => 3, 'key' => 'ip:10.0.0.1', 'event' => 'locked']],
             'PollIdentity'          => [PollIdentity::class, ['id' => 9, 'title' => 'Vergaderdatum', 'type' => 'datePoll']],
             'SemanticTypeQuery'     => [SemanticTypeQuery::class, ['uri' => 'https://schema.org/Person', 'consumingRegisterId' => null]],
             'DateSource'            => [DateSource::class, ['property' => null, 'label' => 'created']],

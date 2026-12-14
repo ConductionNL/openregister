@@ -70,6 +70,7 @@ final class TextDisclosureRecorderTest extends TestCase {
 	 */
 	private const NO_TEXT_SENT = [
 		'OCA\OpenRegister\Service\Anonymisation\AnonymisationBackendService::requestPresidioHealth' => 'a GET of /health, no body',
+		'OCA\OpenRegister\Files\Service\TextExtraction\EntityRecognitionHandler::getOpenAnonymiserJson' => 'a GET of /api/v1/entity-types, no body, no document text',
 	];
 
 	/**
@@ -312,16 +313,29 @@ final class TextDisclosureRecorderTest extends TestCase {
 			return [];
 		}
 
-		$lines = file($fileName);
-		$sites = [];
+		$lines  = file($fileName);
+		$sites  = [];
+		$bodies = [];
 		foreach ($reflection->getMethods() as $method) {
 			if ($method->getDeclaringClass()->getName() !== $class || $method->getStartLine() === false) {
 				continue;
 			}
 
 			$body = implode('', array_slice($lines, $method->getStartLine() - 1, $method->getEndLine() - $method->getStartLine() + 1));
+			$bodies[$method->getName()] = $body;
 			if (str_contains($body, 'newClient(') === true) {
 				$sites[$class . '::' . $method->getName()] = $body;
+			}
+		}
+
+		// A site may record through a helper of its own class (U02 split the
+		// body encoding and its record out of postAnalyzeRequest): the helper's
+		// body counts as part of the site.
+		foreach ($sites as $site => $body) {
+			foreach ($bodies as $name => $helper) {
+				if (str_contains($body, '$this->' . $name . '(') === true && str_contains($helper, 'recordDisclosure(') === true) {
+					$sites[$site] = $body . $helper;
+				}
 			}
 		}
 

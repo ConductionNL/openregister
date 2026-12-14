@@ -32,7 +32,7 @@ const PER_ROW_FORMATS = ['uuid', 'uri', 'url', 'email', 'file', 'binary', 'passw
  * @spec openspec/changes/archive/2026-12-05-tables-bulk-jobs-and-file-search/specs/bulk-action-jobs/spec.md
  */
 export function bulkEditFields(schema) {
-	const properties = schema && typeof schema.properties === 'object' && schema.properties !== null ? schema.properties : {}
+	const properties = schema && isObject(schema.properties) ? schema.properties : {}
 	const entries = Object.entries(properties)
 		.filter(([, property]) => isSettable(property))
 		.sort(([, a], [, b]) => orderOf(a) - orderOf(b))
@@ -46,20 +46,61 @@ export function bulkEditFields(schema) {
  * @return {boolean} True when the property is offered
  */
 function isSettable(property) {
-	if (!property || typeof property !== 'object') {
-		return false
-	}
-	if (property.readOnly === true || property.hideOnForm === true || property.immutable === true) {
-		return false
-	}
-	if (property.$ref || property.relation || property.inversedBy) {
-		return false
-	}
-	const type = Array.isArray(property.type) ? property.type.find((t) => t !== 'null') : property.type
-	if (!SETTABLE_TYPES.includes(type)) {
-		return false
-	}
-	return !(typeof property.format === 'string' && PER_ROW_FORMATS.includes(property.format))
+	return isObject(property)
+		&& isEditableOnForm(property)
+		&& !isRelation(property)
+		&& SETTABLE_TYPES.includes(valueType(property))
+		&& !isPerRowFormat(property)
+}
+
+/**
+ * Whether a value is a non-null object.
+ *
+ * @param {unknown} value Any value
+ * @return {boolean} True for an object or an array
+ */
+function isObject(value) {
+	return Boolean(value) && typeof value === 'object'
+}
+
+/**
+ * Whether the form lets a person write the property: not read-only, hidden or immutable.
+ *
+ * @param {object} property A JSON Schema property
+ * @return {boolean} True when the form offers it for writing
+ */
+function isEditableOnForm(property) {
+	return property.readOnly !== true && property.hideOnForm !== true && property.immutable !== true
+}
+
+/**
+ * Whether the property points at other records.
+ *
+ * @param {object} property A JSON Schema property
+ * @return {boolean} True for a $ref, a relation or an inverse relation
+ */
+function isRelation(property) {
+	return Boolean(property.$ref || property.relation || property.inversedBy)
+}
+
+/**
+ * The property's value type, the first non-null one of a type list.
+ *
+ * @param {object} property A JSON Schema property
+ * @return {string|undefined} The type
+ */
+function valueType(property) {
+	return Array.isArray(property.type) ? property.type.find((t) => t !== 'null') : property.type
+}
+
+/**
+ * Whether the property's format holds a per-row identity or a file.
+ *
+ * @param {object} property A JSON Schema property
+ * @return {boolean} True for a uuid, url, e-mail, file or password format
+ */
+function isPerRowFormat(property) {
+	return typeof property.format === 'string' && PER_ROW_FORMATS.includes(property.format)
 }
 
 /**
@@ -104,30 +145,68 @@ export function bulkEditConfig(schema, oneSchemaListed) {
  * @spec openspec/changes/archive/2026-12-05-tables-bulk-jobs-and-file-search/specs/bulk-action-jobs/spec.md
  */
 export function bulkListQuery(searchParams) {
-	if (!searchParams || searchParams.register === null || searchParams.register === undefined
-		|| searchParams.schema === null || searchParams.schema === undefined) {
+	if (!hasRegisterAndSchema(searchParams)) {
 		return null
 	}
 	const params = { ...searchParams }
-	const filters = params.filters
 	delete params.register
 	delete params.schema
 	delete params.filters
-	if (filters && typeof filters === 'object') {
-		for (const [field, values] of Object.entries(filters)) {
-			if ((Array.isArray(values) && values.length > 0) || (values && !Array.isArray(values))) {
-				params[field] = values
-			}
-		}
+	Object.assign(params, filledFilters(searchParams.filters))
+	return Object.fromEntries(Object.entries(params).filter(([, value]) => !isEmptyParam(value)))
+}
+
+/**
+ * Whether the search params name a register and a schema.
+ *
+ * @param {object|null} searchParams The page's search params
+ * @return {boolean} True when both are set
+ */
+function hasRegisterAndSchema(searchParams) {
+	return Boolean(searchParams) && !isUnset(searchParams.register) && !isUnset(searchParams.schema)
+}
+
+/**
+ * The filters that hold a value: a non-empty list or any other truthy value.
+ *
+ * @param {unknown} filters The page's filters, one entry per field
+ * @return {object} The filled filters, in their own order
+ */
+function filledFilters(filters) {
+	if (!isObject(filters)) {
+		return {}
 	}
-	const query = {}
-	for (const [key, value] of Object.entries(params)) {
-		if (value === null || value === undefined || value === '') {
-			continue
-		}
-		query[key] = value
-	}
-	return query
+	return Object.fromEntries(Object.entries(filters).filter(([, values]) => hasFilterValue(values)))
+}
+
+/**
+ * Whether one filter holds a value.
+ *
+ * @param {unknown} values The filter's value or values
+ * @return {boolean} True for a non-empty list or a truthy value
+ */
+function hasFilterValue(values) {
+	return Array.isArray(values) ? values.length > 0 : Boolean(values)
+}
+
+/**
+ * Whether a value is null or undefined.
+ *
+ * @param {unknown} value Any value
+ * @return {boolean} True when unset
+ */
+function isUnset(value) {
+	return value === null || value === undefined
+}
+
+/**
+ * Whether a search param is left out of the query: unset or the empty string.
+ *
+ * @param {unknown} value The param's value
+ * @return {boolean} True when it is dropped
+ */
+function isEmptyParam(value) {
+	return isUnset(value) || value === ''
 }
 
 /**
@@ -143,9 +222,19 @@ export function bulkJobsHref(router) {
 		return ''
 	}
 	try {
-		const resolved = router.resolve({ name: 'operationsConsole' })
-		return (resolved && resolved.matched && resolved.matched.length > 0 && resolved.href) || ''
+		return matchedHref(router.resolve({ name: 'operationsConsole' }))
 	} catch {
 		return ''
 	}
+}
+
+/**
+ * The address of a resolved route, or '' when it matched nothing.
+ *
+ * @param {object|null} resolved What the router resolved
+ * @return {string} The address
+ */
+function matchedHref(resolved) {
+	const matched = Boolean(resolved && resolved.matched && resolved.matched.length > 0)
+	return (matched && resolved.href) || ''
 }

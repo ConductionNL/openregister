@@ -22,8 +22,8 @@ declare(strict_types=1);
 
 namespace OCA\OpenRegister\Listener\Support;
 
+use OCA\OpenRegister\Kernel\Contracts\Core\ObjectAccessInterface;
 use OCA\OpenRegister\Listener\LifecycleEditReader;
-use OCA\OpenRegister\Service\Object\PermissionHandlerInterface;
 use OCP\IUserSession;
 
 /**
@@ -35,16 +35,16 @@ final class LifecycleTransitionAccess {
 	/**
 	 * Bundle the services.
 	 *
-	 * @param LifecycleEditReader        $edits             Reads the edit and the transition it amounts to.
-	 * @param IUserSession               $userSession       Current user session.
-	 * @param PermissionHandlerInterface $permissionHandler RBAC handler used to evaluate declarative per-transition authorization.
+	 * @param LifecycleEditReader   $edits             Reads the edit and the transition it amounts to.
+	 * @param IUserSession          $userSession       Current user session.
+	 * @param ObjectAccessInterface $permissionHandler Core's access port, evaluates declarative per-transition authorization.
 	 *
 	 * @spec openspec/specs/object-lifecycle/spec.md
 	 */
 	public function __construct(
 		public readonly LifecycleEditReader $edits,
 		public readonly IUserSession $userSession,
-		public readonly PermissionHandlerInterface $permissionHandler,
+		public readonly ObjectAccessInterface $permissionHandler,
 	) {
 	}//end __construct()
 }//end class

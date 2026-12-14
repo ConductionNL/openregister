@@ -15,7 +15,7 @@
  *
  * @link https://OpenRegister.app
  *
- * @spec openspec/changes/local-changes-to-app-shipped-configuration/specs/schema-import/spec.md
+ * @spec openspec/specs/schema-import/spec.md
  */
 
 declare(strict_types=1);
@@ -36,7 +36,7 @@ use OCP\IUserSession;
  * from what and to what. A conflict that is not pending cannot be accepted:
  * this is not a way to write arbitrary definitions.
  *
- * @spec openspec/changes/local-changes-to-app-shipped-configuration/specs/schema-import/spec.md#requirement-an-upgrade-never-silently-discards-a-local-change-req-lca-003
+ * @spec openspec/specs/schema-import/spec.md#requirement-an-upgrade-never-silently-discards-a-local-change-req-lca-003
  */
 class ShippedConflictService implements ShippedConflictServiceInterface {
 
@@ -63,7 +63,7 @@ class ShippedConflictService implements ShippedConflictServiceInterface {
 	 *
 	 * @return array<string, mixed> The pending conflicts and the release that reported them.
 	 *
-	 * @spec openspec/changes/local-changes-to-app-shipped-configuration/specs/schema-import/spec.md#requirement-an-upgrade-never-silently-discards-a-local-change-req-lca-003
+	 * @spec openspec/specs/schema-import/spec.md#requirement-an-upgrade-never-silently-discards-a-local-change-req-lca-003
 	 */
 	public function pending(string|int $schema): array {
 		$entity = $this->schemas->find(id: $schema, _rbac: false, _multitenancy: false);
@@ -87,7 +87,7 @@ class ShippedConflictService implements ShippedConflictServiceInterface {
 	 *
 	 * @return array<string, mixed> The outcome: applied, the reason when not, and from and to.
 	 *
-	 * @spec openspec/changes/local-changes-to-app-shipped-configuration/specs/schema-import/spec.md#requirement-an-upgrade-never-silently-discards-a-local-change-req-lca-003
+	 * @spec openspec/specs/schema-import/spec.md#requirement-an-upgrade-never-silently-discards-a-local-change-req-lca-003
 	 */
 	public function accept(string|int $schema, string $path): array {
 		$path = trim($path);

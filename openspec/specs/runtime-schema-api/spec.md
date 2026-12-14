@@ -106,18 +106,21 @@ deliberate `?force=true` request can orphan data.
 - **AND** the response body reports `deletedCount: N`, the deleted UUIDs, and
   `tableDropped: true`
 - **AND** no row, no magic table, and no schema record referencing the schema remains
+- @e2e exclude cascade delete has no screen of its own in OpenRegister (the Delete schema dialog refuses until the objects are gone and never offers deleteObjects); asserted by phpunit:SchemasDestroySafetyTest::testCascadeDeletesObjectsAndReportsWhatItRemoved and SchemaDeletionServiceTest::testCascadeDeletesObjectsDropsTableAndDeletesSchema
 
 #### Scenario: Cascade on a schema with zero objects
 - **WHEN** a client DELETEs `/api/schemas/{id}?deleteObjects=true` where 0 objects
   reference the schema
 - **THEN** the schema is removed and its empty magic table is dropped
 - **AND** the response reports `deletedCount: 0` and `tableDropped: true`
+- @e2e exclude cascade delete has no screen of its own in OpenRegister; asserted by phpunit:SchemaDeletionServiceTest::testCascadeOnSchemaWithZeroObjects
 
 #### Scenario: Cascade rolls back when object deletion fails
 - **WHEN** a cascade delete is in progress and any audit write or row deletion fails
 - **THEN** the whole transaction is rolled back
 - **AND** the schema and every one of its objects remain exactly as they were
 - **AND** the response is HTTP 500
+- @e2e exclude a forced audit or row failure inside the cascade transaction, no screen of its own in OpenRegister; asserted by phpunit:SchemaDeletionServiceTest::testPhaseOneFailureRollsEverythingBack
 
 #### Scenario: Cascade succeeds but the table drop fails
 - **GIVEN** the objects and the schema have been deleted and committed
@@ -125,10 +128,12 @@ deliberate `?force=true` request can orphan data.
 - **THEN** the response is still success, reporting `tableDropped: false`
 - **AND** the failure is logged at WARNING level
 - **AND** the leftover table is empty, and no rollback is attempted
+- @e2e exclude a forced DDL failure, no screen of its own in OpenRegister; asserted by phpunit:SchemaDeletionServiceTest::testPhaseTwoDropFailureStillReturnsSuccess and SchemasDestroySafetyTest::testCascadeReportsAFailedTableDrop
 
 #### Scenario: Both dispositions passed at once
 - **WHEN** a client DELETEs `/api/schemas/{id}?deleteObjects=true&force=true`
 - **THEN** the response is HTTP 400 and the schema remains persisted
+- @e2e exclude query flags on the API only, no screen of its own in OpenRegister; asserted by phpunit:SchemasDestroySafetyTest::testBothDispositionFlagsAreRefusedWith400
 
 #### Scenario: Delete a schema with objects and force=true
 - **WHEN** a client DELETEs `/api/schemas/{id}?force=true` where N > 0
@@ -150,11 +155,13 @@ deliberate `?force=true` request can orphan data.
 - **WHEN** `SchemaMapper::delete()` is invoked without the force parameter from any
   caller (including `SchemasToolProvider` and `SchemaTool`)
 - **THEN** a `ValidationException` is thrown and the schema is not deleted
+- @e2e exclude mapper-level guard for non-controller callers, no screen of its own in OpenRegister; asserted by phpunit:SchemaMapperDeleteGuardTest::testDeleteRefusesWhenMagicTableHoldsObjects
 
 #### Scenario: Cascade requires manage permission
 - **WHEN** a client DELETEs `/api/schemas/{id}?deleteObjects=true` and
   `checkSchemaManagePermission()` returns false
 - **THEN** the response is HTTP 403 and neither the schema nor any object is deleted
+- @e2e exclude cascade delete has no screen of its own in OpenRegister; asserted by phpunit:SchemasDestroySafetyTest::testCascadeWithoutManagePermissionIsRefusedWith403
 
 ### Requirement: Same CRUD guarantees apply to /api/registers
 
@@ -173,6 +180,7 @@ have objects, unless `?force=true` is passed.
   schema has objects
 - **THEN** the response is HTTP 409 with body
   `{ "error": "register-has-objects", "objectCount": N }`
+- @e2e exclude the Delete register dialog refuses earlier (while the register holds any schema), so the API 409 has no screen of its own in OpenRegister; asserted by phpunit:RegistersDestroySafetyTest::testDestroyWithoutForceReturns409WhenObjectsExist
 
 #### Scenario: PATCH register schemas[] field
 - **WHEN** a client PATCHes a register to add or remove a schema ID
@@ -196,18 +204,21 @@ SHALL document in its docblock that `@self.register` and
 - **THEN** the method resolves both slugs to numeric IDs and the
   resulting query is identical to
   `searchObjects(['@self.register' => 7, '@self.schema' => 42, 'status' => 'published'])`
+- @e2e exclude PHP service method, no screen of its own in OpenRegister; asserted by phpunit:ObjectServiceSearchBySlugTest::testSearchObjectsBySlugResolvesAndDelegates
 
 #### Scenario: Unknown register slug
 - **WHEN** a caller invokes `searchObjectsBySlug` with a register slug
   that no Register entity uses
 - **THEN** the method throws `DoesNotExistException` with a message
   identifying the unknown slug
+- @e2e exclude PHP service method, no screen of its own in OpenRegister; asserted by phpunit:ObjectServiceSearchBySlugTest::testSearchObjectsBySlugThrowsWhenRegisterSlugUnknown
 
 #### Scenario: Unknown schema slug
 - **WHEN** a caller invokes `searchObjectsBySlug` with a register slug
   that resolves and a schema slug that no Schema entity uses
 - **THEN** the method throws `DoesNotExistException` identifying the
   schema slug
+- @e2e exclude PHP service method, no screen of its own in OpenRegister; asserted by phpunit:ObjectServiceSearchBySlugTest::testSearchObjectsBySlugRefusesSchemaSlugOutsideTheRegister
 
 ### Requirement: importFromApp auto-creates Register from x-openregister.app
 
@@ -227,6 +238,7 @@ Register's `schemas[]` field if not already present.
   `info.title='OpenBuild'`, and 3 schemas
 - **THEN** a new Register row with slug=`openbuild`, title=`OpenBuild`,
   and `schemas` containing the 3 newly-created schema IDs is persisted
+- @e2e exclude ImportHandler::importFromApp runs on app install, no screen of its own in OpenRegister; asserted by phpunit:ImportHandlerApplicationTypeTest::testFirstImportCreatesRegisterWithSchemaIds
 
 #### Scenario: Re-import of the same application config
 - **WHEN** the same import runs a second time against the same
@@ -234,12 +246,14 @@ Register's `schemas[]` field if not already present.
 - **THEN** the existing Register row is found by `(slug=openbuild, org)`,
   its `schemas[]` is reconciled (no duplicates), and no second Register
   row is created
+- @e2e exclude ImportHandler::importFromApp runs on app install, no screen of its own in OpenRegister; asserted by phpunit:ImportHandlerApplicationTypeTest::testReimportIsIdempotentOnSlug
 
 #### Scenario: Import config without application type
 - **WHEN** `ImportHandler::importFromApp` runs against an OAS document
   with no `x-openregister.type` or `x-openregister.type=library`
 - **THEN** no Register row is auto-created; the existing pre-spec
   behaviour is preserved
+- @e2e exclude ImportHandler::importFromApp runs on app install, no screen of its own in OpenRegister; asserted by phpunit:ImportHandlerApplicationTypeTest::testLibraryTypedConfigDoesNotCreateRegister
 
 ### Requirement: REQ-SDRAFT-001 A schema edit can be held as a draft until it is published
 
@@ -250,14 +264,12 @@ A schema SHALL accept a draft of its definition that does not affect validation 
 - **GIVEN** a published schema and a draft that makes `email` required
 - **WHEN** a client saves a record without `email`
 - **THEN** the record is saved
-- @e2e exclude {asserted against the real versioning service and Opis in tests/Unit/Controller/SchemaDraftTest.php testADraftDoesNotRefuseLiveRecords}
 
 #### Scenario: publishing applies the draft
 
 - **GIVEN** the same draft
 - **WHEN** the administrator publishes it
 - **THEN** a record without `email` is refused, the schema version is bumped and the changelog has one entry for the change
-- @e2e exclude {asserted in tests/Unit/Controller/SchemaDraftTest.php testPublishingAppliesTheDraftOnceWithOneChangelogEntry}
 
 ### Requirement: A schema keeps its declared uniqueness constraints on save
 
@@ -269,7 +281,6 @@ A schema SHALL keep `configuration.uniqueConstraints` through every create, upda
 - **WHEN** the schema is read back
 - **THEN** its configuration carries that constraint unchanged
 - **AND** the uniqueness check reads `een-bezwaar` as a refuse constraint
-- @e2e exclude {asserted on the real entity and the real evaluator in tests/Unit/Db/SchemaUniqueConstraintsConfigTest.php; tests/e2e/ci/code-list-lifecycle.spec.ts drives the refusal live}
 
 #### Scenario: a record that shares its key can still be deleted
 
@@ -293,28 +304,24 @@ under) and `placeholder` (the empty input's example text).
 - **GIVEN** an app whose form declaration maps `hideOnCreate` to its own field
 - **WHEN** a schema carrying that declaration is imported
 - **THEN** the schema is saved and the declaration reports no errors
-- @e2e exclude {validator, covered by unit tests and the dossiq register import}
 
 #### Scenario: a declaration that maps the layout roles is accepted
 
 - **GIVEN** an app whose form declaration maps `sort`, `group` and `placeholder` to its own fields
 - **WHEN** a schema carrying that declaration is imported
 - **THEN** the schema is saved, the declaration reports no errors and none of the three is a forwarded key
-- @e2e exclude {validator, covered by unit tests and the dossiq register import}
 
 #### Scenario: a form role forwards no key
 
 - **GIVEN** a declaration mapping `hideOnCreate`
 - **WHEN** its forwarded keys are read and a form submission is turned into a property
 - **THEN** `hideOnCreate` is not among the forwarded keys and not on the property
-- @e2e exclude {pure function, covered by unit tests}
 
 #### Scenario: a role nobody defines is still refused
 
 - **GIVEN** a declaration mapping a role that is neither a vocabulary key, a source alias nor a form role
 - **WHEN** the declaration is validated
 - **THEN** it is refused naming the role
-- @e2e exclude {validator, covered by unit tests}
 
 ### Requirement: A closed-list modifier publishes its accepted values (REQ-PVP-005)
 
@@ -329,7 +336,6 @@ check its shipped schemas before an import refuses them. Today that is
 - **GIVEN** the published property vocabulary
 - **WHEN** the `inputControl` modifier row is read
 - **THEN** it carries `allowedValues`, every listed value saves, and `textarea` is not listed and is refused
-- @e2e exclude {published read, covered by unit tests and the dossiq vocabulary guard}
 
 ### Requirement: A property declares its meaning and its help text (REQ-CLH-003)
 
@@ -350,14 +356,12 @@ read SHALL return it in the negotiated language.
 - **GIVEN** a schema declaring the role `title` on two properties
 - **WHEN** the schema is saved
 - **THEN** the save fails with 422 naming both properties
-- @e2e exclude {validator, covered by unit tests}
 
 #### Scenario: help text is read in the caller's language
 
 - **GIVEN** a property with Dutch and English help text
 - **WHEN** the schema is read with `Accept-Language: nl`
 - **THEN** the Dutch help text is returned
-- @e2e exclude {negotiation, covered by unit tests}
 
 ### Requirement: Uniqueness over a named field combination (REQ-CLH-004)
 
@@ -398,7 +402,6 @@ reason, never attempted.
 - **GIVEN** a request to convert a file property to a number
 - **WHEN** the conversion is requested
 - **THEN** it is refused with a reason and the property is unchanged
-- @e2e exclude {validator, covered by unit tests}
 
 ### Requirement: The property vocabulary is published (REQ-PVP-001)
 
@@ -422,7 +425,6 @@ supported.
 - **GIVEN** a type accepted by the validator
 - **WHEN** the vocabulary is read
 - **THEN** that type is present
-- @e2e exclude {generated from one source, covered by a unit test that compares the two}
 
 ### Requirement: A declared property is validated against the vocabulary (REQ-PVP-002)
 
@@ -441,7 +443,6 @@ value. A property that validates today SHALL continue to validate.
 - **GIVEN** a property declaring a constraint key the vocabulary does not hold
 - **WHEN** the schema is saved
 - **THEN** the save fails with 422 naming the key
-- @e2e exclude {validator, covered by unit tests}
 
 ### Requirement: An app's property form declares what it forwards (REQ-PVP-003)
 
@@ -467,7 +468,6 @@ app's list and the vocabulary can be counted.
 - **GIVEN** an app declaring that its form forwards a key the vocabulary does not hold
 - **WHEN** the declaration is saved
 - **THEN** it is refused naming the key
-- @e2e exclude {validator, covered by unit tests}
 
 #### Scenario: a key an app owns stays out of the vocabulary until it is defined
 
@@ -476,7 +476,6 @@ app's list and the vocabulary can be counted.
 - **WHEN** a schema carrying it is saved
 - **THEN** the save succeeds and the annotation is not published as a
   vocabulary key
-- @e2e exclude {vendor-extension passthrough, covered by a unit test}
 
 ### Requirement: A repeating group is a declared property kind (REQ-RGC-001)
 
@@ -534,7 +533,6 @@ the save path validates records with.
 
 - **WHEN** an administrator downloads a schema from its detail page
 - **THEN** the file declares `$schema` draft 2020-12, and a record the API refuses for a missing required field also fails a standard JSON Schema validator run with that file
-- @e2e exclude {backend document shape, covered by a unit test in task 1.1}
 
 ### Requirement: A property may be declared at a scope narrower than the schema (REQ-FUC-001)
 
@@ -551,6 +549,7 @@ so it can be granted without granting the schema.
 - **GIVEN** a user holding the scoped-property action for their team
 - **WHEN** they add a property scoped to that team
 - **THEN** the property is saved and is visible on the team's records
+- @e2e exclude the schema property editor has no scope field, so declaring a scoped property has no screen of its own in OpenRegister; asserted by phpunit:SchemaSaveGovernsScopedPropertiesTest::testAMemberOfTheScopeSavesIt; gap: the property showing on the team's records not asserted
 
 #### Scenario: the field behaves like every other field
 
@@ -569,7 +568,6 @@ so it can be granted without granting the schema.
 - **GIVEN** a user outside the declared group
 - **WHEN** they try to add a scoped property
 - **THEN** the request is refused
-- @e2e exclude {authorization, covered by unit tests}
 
 ### Requirement: Scoped properties are bounded, reviewable and promotable (REQ-FUC-002)
 
@@ -585,13 +583,13 @@ stored.
 - **GIVEN** a scope at its administered ceiling
 - **WHEN** another scoped property is added
 - **THEN** it is refused naming the ceiling
+- @e2e exclude the schema property editor has no scope field, no screen of its own in OpenRegister; asserted by phpunit:SchemaSaveGovernsScopedPropertiesTest::testAFullScopeIsRefusedOnSave and ScopedPropertyGovernanceTest::testAScopeAtItsCeilingRefusesAndNamesIt
 
 #### Scenario: an abandoned field is visible as abandoned
 
 - **GIVEN** a scoped property with no values written for longer than the declared period
 - **WHEN** the report is read
 - **THEN** it is listed as unused
-- @e2e exclude {report, covered by unit tests}
 
 #### Scenario: promotion keeps what people typed
 
@@ -599,6 +597,7 @@ stored.
 - **WHEN** it is promoted to a schema property
 - **THEN** the forty values are still readable
 - **AND** the promotion is on the audit trail with its actor
+- @e2e exclude promotion of a scoped property has no screen of its own in OpenRegister; asserted by phpunit:ScopedPropertyGovernanceTest::testPromotionKeepsTheNameAndEverythingElse and ScopedPropertyGovernanceTest::testThePromotionRecordNamesItsActor; gap: the forty stored values staying readable not asserted
 
 ### Requirement: A reference property may narrow its choices with a query over the record (REQ-FUC-003)
 
@@ -615,6 +614,7 @@ the referenced schema declares.
 - **GIVEN** a case holding an organisation, and a `contactPerson` reference filtered on the contact's organisation matching it
 - **WHEN** the options are read for that case
 - **THEN** only contacts of that organisation are returned
+- @e2e exclude no OpenRegister screen reads the reference-options endpoint (the object form's pickers do not call it); asserted by phpunit:ReferenceOptionsReaderTest::testAResolvedOperandYieldsTheFilter and ReferenceOptionsReaderTest::testTheQueryCarriesTheFilterAndThePaging; gap: the filtered search on real rows not asserted
 
 #### Scenario: a client that ignores the filter is refused
 
@@ -627,7 +627,6 @@ the referenced schema declares.
 - **GIVEN** a filter naming a property neither schema declares
 - **WHEN** the schema is saved
 - **THEN** the save fails with HTTP 422 naming the property
-- @e2e exclude {annotation validator, covered by unit tests}
 
 ### Requirement: An unresolved filter offers nothing and names what it needs (REQ-FUC-004)
 
@@ -641,13 +640,13 @@ NOT return the unfiltered set.
 - **WHEN** the options are read
 - **THEN** no options are returned
 - **AND** the response names the organisation property as the one it needs
+- @e2e exclude no OpenRegister screen reads the reference-options endpoint (the object form's pickers do not call it); asserted by phpunit:ReferenceOptionsReaderTest::testAnUnresolvedOperandYieldsNoOptionsAndNamesIt
 
 #### Scenario: no options is not every option
 
 - **GIVEN** the same case
 - **WHEN** the options are read
 - **THEN** the full contact list is not returned
-- @e2e exclude {options read, covered by unit tests}
 
 ### Requirement: The schema bulk read reuses the hydrated entity of an unchanged row
 
@@ -670,7 +669,6 @@ same as before.
 - **GIVEN** a cached entity of a schema
 - **WHEN** the schema is updated through the mapper
 - **THEN** the next bulk read SHALL hydrate the new row
-- @e2e exclude {covered by SchemaRowCacheTest}
 
 ### Requirement: The parameterless schema list is served from a stamp-keyed cache
 
@@ -694,7 +692,6 @@ be compressed again by Nextcloud or the web server.
 - **GIVEN** a cached schema list
 - **WHEN** a schema is created, updated or deleted through the mapper
 - **THEN** the next parameterless read SHALL build the list again
-- @e2e exclude {covered by SchemaListAnswerCacheTest and SchemaMapperCompositionGoldenTest}
 
 ### Requirement: Schema-wide object deletion is available as a bulk operation
 
@@ -724,3 +721,4 @@ object of a register/schema pair **without** deleting the schema itself, exposed
 - **WHEN** a client POSTs to `/api/bulk/{register}/{schema}/delete-objects` for a
   schema with zero objects
 - **THEN** the response is success with `deleted_count: 0` and an empty `deleted_uuids`
+- @e2e exclude the Delete objects dialog offers no confirm on an empty schema, so the empty bulk call has no screen of its own in OpenRegister; asserted by phpunit:SchemaDeletionServiceTest::testBulkDeleteOnSchemaWithNoObjects

@@ -195,4 +195,12 @@ final class ExportRightServiceFilteredListTest extends TestCase {
 		self::assertNotNull($refusal);
 		self::assertSame('not-authenticated', $refusal->getRule());
 	}//end testAnAnonymousCallerIsStillRefusedWith401()
+
+	public function testARowGrantNamingNoPrincipalIsNotHeld(): void {
+		$refusal = $this->service(['read' => [['match' => ['status' => 'open']], ['group' => '', 'match' => ['status' => 'open']]]])
+			->refusalForFilteredList($this->schema());
+
+		self::assertNotNull($refusal);
+		self::assertSame('export-right-missing', $refusal->getRule());
+	}//end testARowGrantNamingNoPrincipalIsNotHeld()
 }//end class

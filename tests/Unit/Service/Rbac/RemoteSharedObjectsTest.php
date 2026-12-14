@@ -37,6 +37,7 @@ use RuntimeException;
 
 /**
  * @covers \OCA\OpenRegister\Service\Rbac\RemoteSharedObjects
+ * @uses \OCA\OpenRegister\Formats\UuidFormat
  */
 class RemoteSharedObjectsTest extends TestCase {
 

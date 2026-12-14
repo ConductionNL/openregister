@@ -14,6 +14,11 @@
  * same mask and ground through the same placeholder build, which
  * `PlaceholderGroundTest::testEveryOutputModePrintsTheGround` proves per mode.
  *
+ * The two tests run in series and together drive one scenario: the choice is
+ * made on the page, and the next anonymised document masks IBANs that way.
+ *
+ * @e2e entity-relation-grondslagen::a-mask-form-is-set-from-the-file-configuration-page
+ *
  * HERMETIC BY CONSTRUCTION. Detection uses the built-in regex method. The
  * spec uploads its own file, and afterAll deletes it and its copy and puts
  * the file settings back as they were read.

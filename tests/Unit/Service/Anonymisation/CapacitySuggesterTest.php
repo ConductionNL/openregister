@@ -113,4 +113,11 @@ class CapacitySuggesterTest extends TestCase {
 		$this->assertSame(['decision' => 'withhold', 'ground' => '5.1.2e'], CapacityPolicy::fromStored($policy)->ruleFor('unknown'));
 		$this->assertSame(['decision' => 'withhold', 'ground' => '5.1.2i'], CapacityPolicy::fromStored($policy)->ruleFor('public-office'));
 	}
+
+	public function testABlankNameNeverMatchesABlankOfficialsEntry(): void {
+		$this->assertSame(
+			['capacity' => 'unknown', 'capacitySource' => 'none', 'decision' => 'withhold', 'ground' => '5.1.2e'],
+			$this->suggest('   ', '', [['name' => '', 'capacity' => 'public-office']])
+		);
+	}
 }

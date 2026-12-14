@@ -78,35 +78,83 @@ final class GitHubRepoRead {
 	 * @spec openspec/changes/store-through-federated-config
 	 */
 	public static function of(string $repo, ?string $ref = null, ?string $credentialId = null, ?BrokerIdentity $identity = null): self {
+		[$owner, $name] = self::ownerAndName(repo: $repo);
+
+		return new self(
+			owner: $owner,
+			name: $name,
+			ref: self::safeRefOrNull(ref: $ref),
+			credentialId: self::trimmedOrNull(value: $credentialId),
+			identity: ($identity ?? BrokerIdentity::of())
+		);
+	}//end of()
+
+	/**
+	 * The owner and the name of a trimmed `owner/repo`, each a safe GitHub name.
+	 *
+	 * @param string $repo The `owner/repo`.
+	 *
+	 * @return array{0: string, 1: string}
+	 *
+	 * @throws RuntimeException When either half is not a safe GitHub name.
+	 */
+	private static function ownerAndName(string $repo): array {
 		[$owner, $name] = array_pad(explode('/', trim($repo), 2), 2, '');
 		if (self::isSafeName(segment: $owner) === false || self::isSafeName(segment: $name) === false) {
 			throw new RuntimeException('Reading a package needs a repository as owner/name.');
 		}
 
-		$ref = trim((string)$ref);
-		if ($ref !== '' && (preg_match(self::REF_PATTERN, $ref) !== 1 || str_contains($ref, '..') === true)) {
+		return [$owner, $name];
+	}//end ownerAndName()
+
+	/**
+	 * The trimmed ref, or null for the default branch when it is empty.
+	 *
+	 * @param string|null $ref The ref as given.
+	 *
+	 * @return string|null
+	 *
+	 * @throws RuntimeException When the ref is not a safe branch, tag or commit name.
+	 */
+	private static function safeRefOrNull(?string $ref): ?string {
+		$ref = self::trimmedOrNull(value: $ref);
+		if ($ref !== null) {
+			self::assertSafeRef(ref: $ref);
+		}
+
+		return $ref;
+	}//end safeRefOrNull()
+
+	/**
+	 * Refuse a ref that is not a plain branch, tag or commit name.
+	 *
+	 * @param string $ref The trimmed, non-empty ref.
+	 *
+	 * @return void
+	 *
+	 * @throws RuntimeException When the ref has an unsafe character or a `..`.
+	 */
+	private static function assertSafeRef(string $ref): void {
+		if (preg_match(self::REF_PATTERN, $ref) !== 1 || str_contains($ref, '..') === true) {
 			throw new RuntimeException('The ref is not a branch, tag or commit name.');
 		}
+	}//end assertSafeRef()
 
-		$credential = trim((string)$credentialId);
-		$refOrNull  = null;
-		if ($ref !== '') {
-			$refOrNull = $ref;
+	/**
+	 * A trimmed value, or null when nothing is left.
+	 *
+	 * @param string|null $value The value as given.
+	 *
+	 * @return string|null
+	 */
+	private static function trimmedOrNull(?string $value): ?string {
+		$value = trim((string)$value);
+		if ($value === '') {
+			return null;
 		}
 
-		$credentialOrNull = null;
-		if ($credential !== '') {
-			$credentialOrNull = $credential;
-		}
-
-		return new self(
-			owner: $owner,
-			name: $name,
-			ref: $refOrNull,
-			credentialId: $credentialOrNull,
-			identity: ($identity ?? BrokerIdentity::of())
-		);
-	}//end of()
+		return $value;
+	}//end trimmedOrNull()
 
 	/**
 	 * Whether one half of `owner/name` is a GitHub name and not a `.` or `..` path segment.

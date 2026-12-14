@@ -68,7 +68,7 @@ final class RelationIndexReferenceFinder implements ReferenceFinderInterface {
 				uuid: (string)$object->getUuid(),
 				register: self::idOrNull(value: $object->getRegister()),
 				schema: self::idOrNull(value: $object->getSchema()),
-				data: ($object->getObject() ?? [])
+				data: $object->getObject()
 			);
 		}
 

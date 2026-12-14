@@ -51,6 +51,7 @@ describe('MainMenu', () => {
 		jest.clearAllMocks()
 		organisationStore.activeOrganisation = null
 		getCurrentUser.mockReturnValue({ isAdmin: false })
+		loadState.mockImplementation((app, key, fallback) => fallback)
 	})
 
 	it('shows the active organisation name on the primary action', () => {
@@ -61,6 +62,10 @@ describe('MainMenu', () => {
 	it.each([null, { uuid: 'x' }])('falls back to No Organisation for %j', (org) => {
 		organisationStore.activeOrganisation = org
 		expect(mountMenu().wrapper.find('button.org').text()).toBe('[openregister] No organisation')
+	})
+
+	it('marks its nav as the one the app root blurs', () => {
+		expect(nav(mountMenu().wrapper).classes()).toContain('cn-app-root__nav')
 	})
 
 	it('navigates to the dashboard from the primary action', async () => {
@@ -83,6 +88,20 @@ describe('MainMenu', () => {
 		loadState.mockImplementation((app, key, fallback) => (key === 'features_roadmap_disabled' ? true : fallback))
 		try {
 			expect(nav(mountMenu().wrapper).props().manifest.runtime.app.featuresRoadmapEnabled).toBe(false)
+		} finally {
+			loadState.mockImplementation((app, key, fallback) => fallback)
+		}
+	})
+
+	it.each([
+		['the admin opted out', () => true, false],
+		['the page carries no flag', (app, key, fallback) => fallback, true],
+		['the initial state cannot be read', () => { throw new Error('no state') }, true],
+	])('carries the roadmap entry flag in runtime.app when %s', (_, state, enabled) => {
+		loadState.mockImplementation(state)
+		try {
+			const props = nav(mountMenu().wrapper).props()
+			expect(props.manifest.runtime.app).toEqual({ featuresRoadmapEnabled: enabled })
 		} finally {
 			loadState.mockImplementation((app, key, fallback) => fallback)
 		}

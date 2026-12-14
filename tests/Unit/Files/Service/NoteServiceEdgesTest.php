@@ -29,7 +29,7 @@ use OCA\OpenRegister\Files\Service\NoteAccounts;
 use OCA\OpenRegister\Files\Service\NoteService;
 use OCA\OpenRegister\Files\Service\NoteVersionService;
 use OCA\OpenRegister\Kernel\Contracts\Value\NoteDraft;
-use OCA\OpenRegister\Notifications\Service\TimelineVisibilityServiceInterface;
+use OCA\OpenRegister\Kernel\Contracts\Notifications\ObjectTimelineInterface;
 use OCP\Comments\IComment;
 use OCP\Comments\ICommentsManager;
 use OCP\Comments\NotFoundException as CommentsNotFoundException;
@@ -43,10 +43,12 @@ use PHPUnit\Framework\TestCase;
  * The NoteService paths the reply, lock and version tests do not walk.
  *
  * @covers \OCA\OpenRegister\Files\Service\NoteService
+ * @uses   \OCA\OpenRegister\Files\Service\NoteTimeline
  * @uses   \OCA\OpenRegister\Files\Service\NoteAccounts
  * @uses   \OCA\OpenRegister\Files\Service\NoteLockService
  * @uses   \OCA\OpenRegister\Kernel\Contracts\Value\NoteDraft
  * @uses   \OCA\OpenRegister\Kernel\Contracts\Value\NoteAuthor
+ * @uses \OCA\OpenRegister\Files\Service\NoteReplies
  */
 class NoteServiceEdgesTest extends TestCase {
 
@@ -89,15 +91,17 @@ class NoteServiceEdgesTest extends TestCase {
 		$session = $this->createMock(IUserSession::class);
 		$session->method('getUser')->willReturn($handler);
 
-		$visibility = $this->createMock(TimelineVisibilityServiceInterface::class);
+		$visibility = $this->createMock(ObjectTimelineInterface::class);
 		$visibility->method('normalise')->willReturnCallback(static fn (?string $value): string => ($value ?? 'internal'));
 		$visibility->method('filterRows')->willReturnArgument(0);
 
 		return new NoteService(
 			commentsManager: $this->manager,
 			accounts: new NoteAccounts(userSession: $session, userManager: $this->users),
-			visibility: $visibility,
-			versions: $this->createMock(NoteVersionService::class)
+			versions: $this->createMock(NoteVersionService::class),
+			timeline: new \OCA\OpenRegister\Files\Service\NoteTimeline(
+				visibility: $visibility
+			)
 		);
 	}//end service()
 

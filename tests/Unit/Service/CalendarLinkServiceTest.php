@@ -231,7 +231,7 @@ class CalendarLinkServiceTest extends TestCase {
 			"LOCATION:HQ\r\nATTENDEE;CN=\"Sanne de Vries\";ROLE=REQ-PARTICIPANT;PARTSTAT=NEEDS-ACTION:mailto:sanne@demo.example",
 			$this->buildVevent('ev-A', 'Toelichting')
 		);
-		$this->calDavBackend->method('getCalendarsForUser')->willReturn([]);
+		$this->calDavBackend->method('getCalendarsForUser')->willReturn([['id' => 7, 'uri' => 'personal']]);
 		$this->calDavBackend->method('getCalendarObject')->with(7, 'a.ics')->willReturn(['calendardata' => $ics]);
 
 		$events = $this->service->getLinkedEvents('obj-1');
@@ -253,13 +253,46 @@ class CalendarLinkServiceTest extends TestCase {
 		$link->setCalendarId(7);
 		$this->linkMapper->method('findByObjectUuid')->willReturn([$link]);
 		$this->calendarEventService->method('getEventsForObject')->willReturn([]);
-		$this->calDavBackend->method('getCalendarsForUser')->willReturn([]);
+		$this->calDavBackend->method('getCalendarsForUser')->willReturn([['id' => 7, 'uri' => 'personal']]);
 		$this->calDavBackend->method('getCalendarObject')->willReturn(null);
 
 		$events = $this->service->getLinkedEvents('obj-1');
 
 		$this->assertCount(1, $events);
 		$this->assertSame([], $events[0]['attendees']);
+	}
+
+	/**
+	 * The link table is shared by every user of the object, the calendars are
+	 * not: a row on a calendar the user cannot see is left out, a row without
+	 * a calendar id cannot be judged and stays (integration-calendar,
+	 * user-with-object-access-but-restricted-calendar-still-works).
+	 *
+	 * @return void
+	 */
+	public function testLinkedEventsOnACalendarTheUserCannotSeeAreLeftOut(): void {
+		$rows = [];
+		foreach ([['ev-own', 7], ['ev-shared', 9], ['ev-foreign', 4], ['ev-unknown', null]] as [$uid, $calendarId]) {
+			$link = new CalendarLink();
+			$link->setObjectUuid('obj-1');
+			$link->setEventUid($uid);
+			$link->setEventUri($uid . '.ics');
+			$link->setCalendarUri('personal');
+			$link->setCalendarId($calendarId);
+			$rows[] = $link;
+		}
+		$this->linkMapper->method('findByObjectUuid')->willReturn($rows);
+		$this->calendarEventService->method('getEventsForObject')->willReturn([]);
+		// Own calendar 7 and calendar 9 shared with the user; calendar 4 is someone else's.
+		$this->calDavBackend->method('getCalendarsForUser')->willReturn([
+			['id' => 7, 'uri' => 'personal'],
+			['id' => 9, 'uri' => 'team_shared_by_admin'],
+		]);
+		$this->calDavBackend->method('getCalendarObject')->willReturn(null);
+
+		$uids = array_column($this->service->getLinkedEvents('obj-1'), 'uid');
+
+		$this->assertSame(['ev-own', 'ev-shared', 'ev-unknown'], $uids);
 	}
 
 	public function testGetLinkedEventsUnionAndDedupe(): void {
@@ -348,5 +381,65 @@ class CalendarLinkServiceTest extends TestCase {
 		$this->assertSame('personal', $result[0]['uri']);
 		$this->assertSame('Personal', $result[0]['displayName']);
 		$this->assertSame('#ff0000', $result[0]['color']);
+	}
+	public function testAnAvailableCalendarWithoutNameOrColourIsNamedAfterItsUri(): void {
+		$this->calDavBackend->method('getCalendarsForUser')->with('principals/users/admin')->willReturn([
+			[
+				'id' => '9',
+				'uri' => 'plain',
+				'{urn:ietf:params:xml:ns:caldav}supported-calendar-component-set' => 'VEVENT',
+			],
+		]);
+
+		$this->assertSame(
+			[['id' => 9, 'uri' => 'plain', 'displayName' => 'plain', 'color' => null]],
+			$this->service->getAvailableCalendars()
+		);
+	}
+
+	public function testAvailableCalendarsNeedALoggedInUser(): void {
+		$session = $this->createMock(IUserSession::class);
+		$session->method('getUser')->willReturn(null);
+		$service = new CalendarLinkService(
+			$this->linkMapper,
+			$this->calendarEventService,
+			$this->calDavBackend,
+			new LinkSessionRuntime($session, $this->logger)
+		);
+
+		$this->expectExceptionMessage('No user logged in');
+		$service->getAvailableCalendars();
+	}
+
+	public function testUnlinkWithoutAMatchingLegacyEventStripsNothing(): void {
+		$this->linkMapper->method('findByObjectAndEvent')
+			->willThrowException(new DoesNotExistException('nope'));
+		$this->calendarEventService->method('getEventsForObject')->willReturn([
+			['id' => 'other.ics', 'uid' => 'ev-other', 'calendarId' => '5'],
+		]);
+		$this->calendarEventService->expects($this->never())->method('unlinkEvent');
+
+		$this->service->unlinkEvent('obj-1', 'ev-legacy');
+	}
+
+	public function testAFailingLegacyUnlinkIsLoggedNotThrown(): void {
+		$this->linkMapper->method('findByObjectAndEvent')
+			->willThrowException(new DoesNotExistException('nope'));
+		$this->calendarEventService->method('getEventsForObject')
+			->willThrowException(new \RuntimeException('caldav down'));
+		$this->logger->expects($this->once())->method('info')
+			->with('Legacy X-OR unlink fallback failed for event ev-legacy: caldav down');
+
+		$this->service->unlinkEvent('obj-1', 'ev-legacy');
+	}
+
+	public function testLinkingAnEventMissingFromTheCalendarIsRefused(): void {
+		$this->linkMapper->method('findLink')->willReturn(null);
+		$this->calDavBackend->method('getCalendarsForUser')->willReturn([['id' => 7, 'uri' => 'personal']]);
+		$this->calDavBackend->method('getCalendarObjects')->willReturn([]);
+		$this->linkMapper->expects($this->never())->method('insert');
+
+		$this->expectExceptionMessage('Calendar event ev-x not found on calendar personal');
+		$this->service->linkLocatedEvent(new LinkTarget('obj-1', 1), new CalendarEventKey(calendarUri: 'personal', eventUid: 'ev-x'));
 	}
 }

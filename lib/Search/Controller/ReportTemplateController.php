@@ -140,9 +140,6 @@ class ReportTemplateController extends Controller {
 		}
 
 		$data = $this->services->objectMapper->find($arg)->getObject();
-		if (is_array($data) === false) {
-			return [];
-		}
 
 		return $data;
 	}//end templateData()

@@ -47,7 +47,7 @@ use OCA\OpenRegister\Kernel\Contracts\ListQuery;
 use OCA\OpenRegister\Db\ObjectEntity;
 use OCA\OpenRegister\Db\Register;
 use OCA\OpenRegister\Db\Schema;
-use OCA\OpenRegister\Service\Object\ObjectReadAccess;
+use OCA\OpenRegister\Kernel\Contracts\Core\ObjectReadAccessInterface;
 use Throwable;
 use OCA\OpenRegister\Kernel\Contracts\ObjectRef;
 
@@ -82,13 +82,13 @@ class ObjectHistoryForReaders implements ObjectHistoryForReadersInterface {
 	/**
 	 * Constructor.
 	 *
-	 * @param ObjectReadAccess      $access       Decides readability exactly as the object GET does.
-	 * @param ObjectHistoryServices $services     Reads, redacts and resolves the register of the entries.
-	 * @param PurposeGuard          $purposeGuard The doelbinding guard the object GET runs.
-	 * @param ReadEventVisibility   $readEvents   Whether this reader may see who read the object.
+	 * @param ObjectReadAccessInterface $access       Decides readability exactly as the object GET does.
+	 * @param ObjectHistoryServices     $services     Reads, redacts and resolves the register of the entries.
+	 * @param PurposeGuard              $purposeGuard The doelbinding guard the object GET runs.
+	 * @param ReadEventVisibility       $readEvents   Whether this reader may see who read the object.
 	 */
 	public function __construct(
-		private readonly ObjectReadAccess $access,
+		private readonly ObjectReadAccessInterface $access,
 		private readonly ObjectHistoryServices $services,
 		private readonly PurposeGuard $purposeGuard,
 		private readonly ReadEventVisibility $readEvents,
@@ -259,6 +259,64 @@ class ObjectHistoryForReaders implements ObjectHistoryForReadersInterface {
 
 		return new ReadableObject(object: $object, schema: $schemaEntity);
 	}//end readerObject()
+
+	/**
+	 * Run the doelbinding guard for the register and schema a route names, for an administrator's read.
+	 *
+	 * @param string $register The register slug, uuid or id from the path.
+	 * @param string $schema   The schema slug, uuid or id from the path.
+	 *
+	 * @return void
+	 *
+	 * @throws PurposeRefusedException When the schema asks for a purpose and none usable was named.
+	 *
+	 * @spec openspec/specs/verwerkingsregister-api/spec.md
+	 */
+	public function enforcePurposeOnRoute(string $register, string $schema): void {
+		try {
+			$registerEntity = $this->services->registerMapper->find($register, _rbac: false, _multitenancy: false);
+		} catch (Throwable $e) {
+			return;
+		}
+
+		$schemaEntity = $this->schemaInRegister(register: $registerEntity, schema: $schema);
+		if ($schemaEntity === null) {
+			return;
+		}
+
+		$this->enforcePurpose(register: $registerEntity, schema: $schemaEntity);
+	}//end enforcePurposeOnRoute()
+
+	/**
+	 * The schema of the register that a path segment names by id, uuid or slug, or null.
+	 *
+	 * Looked up among the register's own schemas, so a slug another register also uses
+	 * never picks that register's schema.
+	 *
+	 * @param Register $register The register the route names.
+	 * @param string   $schema   The schema slug, uuid or id from the path.
+	 *
+	 * @return Schema|null The schema.
+	 */
+	private function schemaInRegister(Register $register, string $schema): ?Schema {
+		foreach ($register->getSchemas() as $schemaId) {
+			if (is_string($schemaId) === false && is_int($schemaId) === false) {
+				continue;
+			}
+
+			$candidate = $this->access->schemaById(schemaId: $schemaId);
+			if ($candidate === null) {
+				continue;
+			}
+
+			$names = [(string)$candidate->getId(), (string)$candidate->getUuid(), (string)$candidate->getSlug()];
+			if (in_array($schema, $names, true) === true) {
+				return $candidate;
+			}
+		}
+
+		return null;
+	}//end schemaInRegister()
 
 	/**
 	 * Run the doelbinding guard once per register and schema in this request.

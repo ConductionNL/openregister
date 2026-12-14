@@ -17,6 +17,8 @@ The system SHALL ship a `CalendarProvider` implementing `IntegrationProvider`. T
 - **WHEN** `IntegrationRegistry::getEnabled()` is called
 - **THEN** the result MUST include a provider with `id='calendar'`, `group='comms'`, `requiredApp='calendar'`, `storageStrategy='link-table'`
 
+`@e2e exclude registry contract (provider id, group, requiredApp, storageStrategy) read from IntegrationRegistry and GET /api/integrations, no screen shows these fields; asserted by CalendarProviderTest and LeafProvidersMetadataTest. The Meetings tab it enables is covered by integration-calendar-meetings.spec.ts`
+
 #### Scenario: Provider hidden when Calendar app is missing
 
 - **GIVEN** the NC Calendar app is not installed
@@ -113,6 +115,7 @@ The provider SHALL declare `requiresPermission(): null`. Access to the calendar 
 - **GIVEN** a user with no read permission on object `abc-123`
 - **WHEN** the user tries `GET /api/objects/{register}/{schema}/abc-123/calendar`
 - **THEN** the system MUST return HTTP 403 (object permission denied, before integration check)
+
 
 #### Scenario: User with object access but restricted calendar still works
 
@@ -237,7 +240,6 @@ The system SHALL provide `CalendarLinkMapper::findByEventUid(string $eventUid, ?
 - **THEN** it SHALL contain a `VALARM` with `TRIGGER:-PT30M`
 - **AND** the user's calendar clients SHALL raise the reminder through their native alarm handling
 
-`@e2e exclude VALARM authoring; asserted by PHPUnit on the serialized VEVENT — alarm firing is the calendar stack's, not ours`
 
 #### Scenario: No reminder requested, no alarm written
 
@@ -245,4 +247,3 @@ The system SHALL provide `CalendarLinkMapper::findByEventUid(string $eventUid, ?
 - **WHEN** the VEVENT is stored
 - **THEN** it SHALL contain no `VALARM` component
 
-`@e2e exclude VALARM authoring; asserted by PHPUnit on the serialized VEVENT`

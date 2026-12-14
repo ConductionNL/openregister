@@ -23,12 +23,14 @@ declare(strict_types=1);
 
 namespace OCA\OpenRegister\Tests\Unit\Service\File;
 
+use Exception;
 use OCA\OpenRegister\Db\MagicMapper\MagicObjectFinderInterface;
 use OCA\OpenRegister\Db\ObjectEntity;
 use OCA\OpenRegister\Files\Db\FileMapperInterface;
 use OCA\OpenRegister\Kernel\Contracts\Core\FileReadRestrictionInterface;
 use OCA\OpenRegister\Service\File\FilePublishingHandler;
 use OCA\OpenRegister\Service\FileHandlerSupportInterface;
+use OCA\OpenRegister\Tests\Support\FunctionShadow;
 use OCP\Files\File;
 use OCP\IServerContainer;
 use PHPUnit\Framework\TestCase;
@@ -55,6 +57,7 @@ class FilePublishingHandlerZipNameTest extends TestCase {
 	 * @return void
 	 */
 	protected function tearDown(): void {
+		FunctionShadow::reset();
 		foreach ($this->made as $path) {
 			if (is_file($path) === true) {
 				unlink($path);
@@ -121,4 +124,40 @@ class FilePublishingHandlerZipNameTest extends TestCase {
 		$this->assertSame(sys_get_temp_dir().DIRECTORY_SEPARATOR.$base, $result['path']);
 		$this->assertFileExists($result['path']);
 	}//end testANameWithDirectoryPartsStaysInTheTempDirectory()
+
+	/**
+	 * Without the zip extension no archive is made.
+	 *
+	 * @return void
+	 */
+	public function testWithoutTheZipExtensionNoArchiveIsMade(): void {
+		FunctionShadow::override(
+			'class_exists',
+			static fn (array $args, callable $real): bool => $args[0] === 'ZipArchive' ? false : $real(...$args)
+		);
+		$name = 'n17-nozip-'.bin2hex(random_bytes(4)).'.zip';
+
+		try {
+			$this->zip(zipName: $name);
+			$this->fail('Without ZipArchive no archive may be made.');
+		} catch (Exception $e) {
+			$this->assertSame('PHP ZipArchive extension is not available', $e->getMessage());
+			$this->assertFileDoesNotExist(sys_get_temp_dir().DIRECTORY_SEPARATOR.$name);
+		}
+	}//end testWithoutTheZipExtensionNoArchiveIsMade()
+
+	/**
+	 * An archive whose size cannot be read is not described.
+	 *
+	 * @return void
+	 */
+	public function testAnArchiveWhoseSizeCannotBeReadFails(): void {
+		FunctionShadow::override('filesize', static fn (array $args, callable $real): bool => false);
+		$name         = 'n17-nosize-'.bin2hex(random_bytes(4)).'.zip';
+		$this->made[] = sys_get_temp_dir().DIRECTORY_SEPARATOR.$name;
+
+		$this->expectException(Exception::class);
+		$this->expectExceptionMessage('Cannot determine ZIP file size');
+		$this->zip(zipName: $name);
+	}//end testAnArchiveWhoseSizeCannotBeReadFails()
 }//end class

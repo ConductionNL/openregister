@@ -28,7 +28,7 @@ declare(strict_types=1);
 
 namespace OCA\OpenRegister\Service\Flow;
 
-use OCA\OpenRegister\Db\OrganisationMapperInterface;
+use OCA\OpenRegister\Kernel\Contracts\Core\TenancyInterface;
 use Throwable;
 
 /**
@@ -40,10 +40,10 @@ class FlowTenantMembership implements FlowTenantMembershipInterface {
 	/**
 	 * Constructor.
 	 *
-	 * @param OrganisationMapperInterface $organisations Reads organisations.
+	 * @param TenancyInterface $tenancy Reads an organisation's members.
 	 */
 	public function __construct(
-		private readonly OrganisationMapperInterface $organisations,
+		private readonly TenancyInterface $tenancy,
 	) {
 	}//end __construct()
 
@@ -59,7 +59,7 @@ class FlowTenantMembership implements FlowTenantMembershipInterface {
 	 */
 	public function isMember(string $uid, string $organisation): bool {
 		try {
-			return $this->organisations->findByUuid($organisation)->hasUser($uid);
+			return $this->tenancy->isMemberOfOrganisation(organisationUuid: $organisation, userId: $uid);
 		} catch (Throwable $e) {
 			return false;
 		}

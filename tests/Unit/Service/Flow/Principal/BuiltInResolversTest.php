@@ -101,6 +101,10 @@ final class BuiltInResolversTest extends TestCase {
 			}
 		);
 
+		$manager->method('groupExists')->willReturnCallback(
+			static fn (string $gid): bool => array_key_exists($gid, $groups)
+		);
+
 		return new GroupPrincipalResolver($manager);
 	}//end groupResolver()
 
@@ -202,8 +206,7 @@ final class BuiltInResolversTest extends TestCase {
 	/**
 	 * A group that does not exist and an empty one are the same fact.
 	 *
-	 * From the caller's side both mean there is nobody to ask, and the caller
-	 * reports them the same way.
+	 * Both mean there is nobody to ask; exists() is what tells them apart.
 	 *
 	 * @return void
 	 */
@@ -214,6 +217,24 @@ final class BuiltInResolversTest extends TestCase {
 		$this->assertSame([], $resolver->resolve(id: 'never-existed'));
 		$this->assertSame([], $resolver->resolve(id: ''));
 	}//end testAMissingGroupAndAnEmptyGroupBothResolveToNobody()
+
+	/**
+	 * Existence is told apart from membership, for groups and users alike.
+	 *
+	 * @return void
+	 */
+	public function testExistsTellsAMissingPrincipalFromAnEmptyOne(): void {
+		$groups = $this->groupResolver(['empty' => []]);
+		$this->assertTrue($groups->exists(id: 'empty'));
+		$this->assertTrue($groups->exists(id: ' empty '));
+		$this->assertFalse($groups->exists(id: 'never-existed'));
+		$this->assertFalse($groups->exists(id: ''));
+
+		$users = $this->userResolver(['alice']);
+		$this->assertTrue($users->exists(id: 'alice'));
+		$this->assertFalse($users->exists(id: 'bob'));
+		$this->assertFalse($users->exists(id: ' '));
+	}//end testExistsTellsAMissingPrincipalFromAnEmptyOne()
 
 	/**
 	 * 🔑 THE BUILT-INS GO THROUGH THE SAME EVENT EVERY APP USES.

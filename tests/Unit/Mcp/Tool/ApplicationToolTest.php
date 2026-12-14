@@ -5,7 +5,7 @@ namespace OCA\OpenRegister\Tests\Unit\Mcp\Tool;
 use BadMethodCallException;
 use OCA\OpenRegister\Db\Application;
 use OCA\OpenRegister\Kernel\Contracts\ListQuery;
-use OCA\OpenRegister\Db\ApplicationMapperInterface;
+use OCA\OpenRegister\Kernel\Contracts\Integrations\ApplicationRecordsInterface;
 use OCA\OpenRegister\Mcp\Tool\ApplicationTool;
 use OCA\OpenRegister\Mcp\Tool\UpdateApplicationCommand;
 use OCA\OpenRegister\Mcp\Tool\CreateApplicationCommand;
@@ -20,13 +20,13 @@ use Psr\Log\LoggerInterface;
 class ApplicationToolTest extends TestCase {
 	private IUserSession&MockObject $userSession;
 	private LoggerInterface&MockObject $logger;
-	private ApplicationMapperInterface&MockObject $applicationMapper;
+	private ApplicationRecordsInterface&MockObject $applicationMapper;
 	private ApplicationTool $tool;
 
 	protected function setUp(): void {
 		$this->userSession = $this->createMock(IUserSession::class);
 		$this->logger = $this->createMock(LoggerInterface::class);
-		$this->applicationMapper = $this->createMock(ApplicationMapperInterface::class);
+		$this->applicationMapper = $this->createMock(ApplicationRecordsInterface::class);
 
 		$this->tool = new ApplicationTool(
 			new ToolCallTrail($this->userSession, $this->logger),

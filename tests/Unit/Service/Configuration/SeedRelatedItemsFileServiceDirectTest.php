@@ -35,6 +35,7 @@ use Psr\Log\NullLogger;
  * @uses   \OCA\OpenRegister\Service\Configuration\SeedRelatedTarget
  * @uses   \OCA\OpenRegister\Service\File\FileTarget
  * @uses   \OCA\OpenRegister\Service\File\FileUpload
+ * @uses \OCA\OpenRegister\Db\ObjectEntity
  */
 final class SeedRelatedItemsFileServiceDirectTest extends TestCase {
 

@@ -27,6 +27,7 @@ declare(strict_types=1);
 
 namespace OCA\OpenRegister\Controller;
 
+use OCA\OpenRegister\Controller\Support\CrossTableTargets;
 use OCA\OpenRegister\Controller\Support\RawRequestBody;
 use OCA\OpenRegister\Service\Rbac\TokenGrantSource;
 use OCA\OpenRegister\Service\Object\DraftService;
@@ -39,6 +40,7 @@ use OCA\OpenRegister\Controller\Support\ConflictTrail;
 use OCA\OpenRegister\Controller\Support\ControllerSession;
 use OCA\OpenRegister\Controller\Support\EmptyValueStripper;
 use OCA\OpenRegister\Controller\Support\SyncWatermark;
+use OCA\OpenRegister\Controller\Support\JsonLinesScan;
 use OCA\OpenRegister\Controller\Support\ListingSyncParams;
 use OCA\OpenRegister\Controller\Support\StreamedTextResponse;
 use OCA\OpenRegister\Controller\Support\ObjectCountScope;
@@ -114,6 +116,7 @@ use OCA\OpenRegister\Service\Hinge\ReferencedByServiceInterface;
 use OCA\OpenRegister\Service\Object\ListFacetCache;
 use OCA\OpenRegister\Service\Object\MoveAddress;
 use OCA\OpenRegister\Service\Object\ObjectKeyResolver;
+use OCA\OpenRegister\Service\Object\ObjectCopyLinks;
 use OCA\OpenRegister\Service\Object\ObjectMove;
 use OCA\OpenRegister\Service\Object\QueryHandlerInterface;
 use OCA\OpenRegister\Kernel\Contracts\RenderSelection;
@@ -124,13 +127,10 @@ use OCA\OpenRegister\Service\Object\UpsertOnKeyRequest;
 use OCA\OpenRegister\Service\ObjectSource\DbalObjectSourceException;
 use OCA\OpenRegister\Service\ObjectSource\DbalWriteException;
 use OCA\OpenRegister\Service\ObjectHandlerAccessInterface;
-use OCA\OpenRegister\Search\Service\Geo\GeoResponseCrsFactory;
-use OCA\OpenRegister\Search\Service\Geo\GeoResponseCrsInterface;
-use OCA\OpenRegister\Search\Service\Geo\FeatureShape;
-use OCA\OpenRegister\Search\Service\Geo\GetFeatureRequest;
 use OCA\OpenRegister\Service\Geo\GeocodeOptions;
 use OCA\OpenRegister\Service\Object\PaginationLinks;
 use OCA\OpenRegister\Kernel\Contracts\ObjectOperationsInterface;
+use OCA\OpenRegister\Kernel\Contracts\Core\ObjectListingInterface;
 use OCA\OpenRegister\Kernel\Contracts\ControllerMiddlewareReplayInterface;
 use OCA\OpenRegister\Kernel\Contracts\Core\CurrentFlowRunInterface;
 use OCA\OpenRegister\Service\Interaction\ReadStateServiceInterface;
@@ -156,6 +156,7 @@ use OCP\AppFramework\Http\Attribute\NoAdminRequired;
 use OCP\AppFramework\Http\Attribute\NoCSRFRequired;
 use OCP\AppFramework\Http\Attribute\UserRateLimit;
 use OCP\AppFramework\Http\JSONResponse;
+use OCP\AppFramework\Http\Response;
 use OCP\IGroupManager;
 use OCP\IRequest;
 use OCA\OpenRegister\Service\Resilience\Sheddable;
@@ -192,7 +193,7 @@ use RuntimeException;
  *
  * @spec openspec/specs/aggregation-api/spec.md
  */
-class ObjectsController extends Controller implements SchemaChangeReportingControllerInterface, PortalPropertyScopedControllerInterface {
+class ObjectsController extends Controller implements SchemaChangeReportingControllerInterface, PortalPropertyScopedControllerInterface, ObjectListingInterface {
 	use \OCA\OpenRegister\Controller\Trait\HandlesExceptionsTrait;
 	use ResolvesRegisterAndSchemaTrait;
 
@@ -219,6 +220,20 @@ class ObjectsController extends Controller implements SchemaChangeReportingContr
 	private const RAW_BODY_MAX_BYTES = 16777216;
 
 	/**
+	 * The `_extend` name that asks a single read for `@self.unreadCounts`, the per-tab badge counts.
+	 *
+	 * @var string
+	 */
+	public const UNREAD_COUNTS_EXTEND = '@self.unreadCounts';
+
+	/**
+	 * The `_extend` name that asks a single read for `@self.actions`, the actions the caller may take.
+	 *
+	 * @var string
+	 */
+	public const ACTIONS_EXTEND = '@self.actions';
+
+	/**
 	 * Reads the request body raw; replaced in tests.
 	 *
 	 * @var RawRequestBody|null
@@ -226,16 +241,9 @@ class ObjectsController extends Controller implements SchemaChangeReportingContr
 	private ?RawRequestBody $rawRequestBody = null;
 
 	/**
-	 * The keys of a geo-search body that say where to search, not what to list.
-	 *
-	 * @var array<int, string>
-	 */
-	private const GEO_SEARCH_BODY_KEYS = ['geometry', 'property'];
-
-	/**
 	 * Request parameters the listing of the current call must not read as filters.
 	 *
-	 * Set by geoSearch() around its listing, empty otherwise.
+	 * Set by renderScopedListing() around its listing (a geo-search withholds its body), empty otherwise.
 	 *
 	 * @var array<int, string>
 	 */
@@ -420,6 +428,13 @@ class ObjectsController extends Controller implements SchemaChangeReportingContr
 	 *
 	 * This helper method determines if the current logged-in user belongs to the 'admin' group,
 	 * which allows bypassing RBAC and multitenancy restrictions.
+	 *
+	 * The bypass is deliberate instance-administrator behaviour: on this controller's object
+	 * routes (listing, cross-table search, read, write) a Nextcloud administrator sees and edits
+	 * the objects of every organisation. The `multitenancy.saasMode` and
+	 * `multitenancy.adminOverride` settings do not narrow it; they govern the organisation
+	 * filter of callers that reach the mapper with multitenancy on. A request made with a
+	 * scoped token is never treated as an administrator.
 	 *
 	 * @return bool True if user is admin, false otherwise
 	 *
@@ -767,17 +782,16 @@ class ObjectsController extends Controller implements SchemaChangeReportingContr
 	/**
 	 * Perform cross-table search across multiple register+schema combinations.
 	 *
-	 * @param array $registers Array of register IDs/slugs.
-	 * @param array $schemas Array of schema IDs/slugs.
+	 * @param CrossTableTargets         $targets       The register and schema ids/slugs searched.
 	 * @param ObjectOperationsInterface $objectService Object service for resolution.
 	 *
 	 * @return JSONResponse Search results from multiple tables.
 	 *
 	 * @spec openspec/specs/object-interactions/spec.md#requirement-cross-table-searches-honour-the-recent-lens-like-one-schema
 	 */
-	private function crossTableSearch(array $registers, array $schemas, ObjectOperationsInterface $objectService): JSONResponse {
+	private function crossTableSearch(CrossTableTargets $targets, ObjectOperationsInterface $objectService): JSONResponse {
 		$magicMapper = $this->container->get(\OCA\OpenRegister\Db\MagicMapperInterface::class);
-		$pairs       = $this->crossTablePairs(registers: $registers, schemas: $schemas, magicMapper: $magicMapper);
+		$pairs       = $this->crossTablePairs(targets: $targets, magicMapper: $magicMapper);
 		if (empty($pairs) === true) {
 			return new JSONResponse(
 				data: ['message' => 'No valid magic-mapped register+schema combinations found', 'results' => [], 'total' => 0],
@@ -797,13 +811,9 @@ class ObjectsController extends Controller implements SchemaChangeReportingContr
 		//
 		// Refused when ANY pair is refused. A purpose-bound schema must not be
 		// launderable by listing it alongside one that is not.
-		foreach ($pairs as $pair) {
-			$refusal = $this->refuseUnboundPurpose(
-				resolved: ['registerEntity' => $pair['register'], 'schemaEntity' => $pair['schema']]
-			);
-			if ($refusal !== null) {
-				return $refusal;
-			}
+		$refusal = $this->crossTablePurposeRefusal(pairs: $pairs);
+		if ($refusal !== null) {
+			return $refusal;
 		}
 
 		$query   = $this->crossTableQuery(objectService: $objectService);
@@ -813,17 +823,14 @@ class ObjectsController extends Controller implements SchemaChangeReportingContr
 		// PERF-10: allow callers to skip the total when not needed. The total is
 		// every match across the tables, counted by the mapper on the search's
 		// own path, never the size of this page (a pager would show one page).
-		$total = null;
-		if (filter_var($this->request->getParams()['_count'] ?? true, FILTER_VALIDATE_BOOLEAN) === true) {
-			$total = $magicMapper->countAcrossMultipleTables(query: $query, registerSchemaPairs: $pairs);
-		}
+		$total = $this->crossTableTotal(magicMapper: $magicMapper, query: $query, pairs: $pairs);
 
 		$responseData = ['results' => $rows] + $this->crossTablePagination(query: $query, total: $total) + [
 			'@self' => [
 				'source'         => 'cross_table_magic_mapper',
 				'table_count'    => count($pairs),
-				'register_count' => count($registers),
-				'schema_count'   => count($schemas),
+				'register_count' => count($targets->registers),
+				'schema_count'   => count($targets->schemas),
 			],
 		];
 
@@ -835,6 +842,43 @@ class ObjectsController extends Controller implements SchemaChangeReportingContr
 
 		return new JSONResponse(data: $responseData);
 	}//end crossTableSearch()
+
+	/**
+	 * The first purpose refusal among the cross-table pairs, if any.
+	 *
+	 * @param array<int, array<string, mixed>> $pairs The register+schema pairs.
+	 *
+	 * @return JSONResponse|null The refusal, or null when every pair may be read.
+	 */
+	private function crossTablePurposeRefusal(array $pairs): ?JSONResponse {
+		foreach ($pairs as $pair) {
+			$refusal = $this->refuseUnboundPurpose(
+				resolved: ['registerEntity' => $pair['register'], 'schemaEntity' => $pair['schema']]
+			);
+			if ($refusal !== null) {
+				return $refusal;
+			}
+		}
+
+		return null;
+	}//end crossTablePurposeRefusal()
+
+	/**
+	 * The total across the tables, or null when the caller passed `_count=false` (PERF-10).
+	 *
+	 * @param mixed                            $magicMapper The magic mapper.
+	 * @param array<string, mixed>             $query       The search query.
+	 * @param array<int, array<string, mixed>> $pairs       The register+schema pairs.
+	 *
+	 * @return int|null
+	 */
+	private function crossTableTotal(mixed $magicMapper, array $query, array $pairs): ?int {
+		if (filter_var($this->request->getParams()['_count'] ?? true, FILTER_VALIDATE_BOOLEAN) === false) {
+			return null;
+		}
+
+		return $magicMapper->countAcrossMultipleTables(query: $query, registerSchemaPairs: $pairs);
+	}//end crossTableTotal()
 
 	/**
 	 * The magic-mapped register+schema pairs of a cross-table search.
@@ -849,17 +893,16 @@ class ObjectsController extends Controller implements SchemaChangeReportingContr
 	 * existing table the same way. Requiring the configuration refused every
 	 * cross-table search over a register created through the API with a 404.
 	 *
-	 * @param array                    $registers   Register IDs/slugs.
-	 * @param array                    $schemas     Schema IDs/slugs.
+	 * @param CrossTableTargets         $targets     The register and schema ids/slugs searched.
 	 * @param MagicMapperInterface|null $magicMapper The mapper, asked whether a pair's table exists.
 	 *
 	 * @return array<int, array{register: Register, schema: Schema}> The pairs.
 	 *
 	 * @spec openspec/specs/magic-table-reads/spec.md
 	 */
-	private function crossTablePairs(array $registers, array $schemas, ?MagicMapperInterface $magicMapper=null): array {
-		$registerEntities = $this->crossTableEntities(ids: $registers, kind: 'register');
-		$schemaEntities   = $this->crossTableEntities(ids: $schemas, kind: 'schema');
+	private function crossTablePairs(CrossTableTargets $targets, ?MagicMapperInterface $magicMapper=null): array {
+		$registerEntities = $this->crossTableEntities(ids: $targets->registers, kind: 'register');
+		$schemaEntities   = $this->crossTableEntities(ids: $targets->schemas, kind: 'schema');
 		$pairs            = [];
 		foreach ($registerEntities as $registerEntity) {
 			foreach ($this->crossTableSchemasOf(register: $registerEntity, schemaEntities: $schemaEntities) as $schemaEntity) {
@@ -919,7 +962,7 @@ class ObjectsController extends Controller implements SchemaChangeReportingContr
 		foreach ($schemaEntities as $ref => $schemaEntity) {
 			$ref = (string)$ref;
 			$own = null;
-			if (is_numeric($ref) === false && ($register->getSchemas() ?? []) !== []) {
+			if (is_numeric($ref) === false && $register->getSchemas() !== []) {
 				$own = $this->services->store->schemaMapper->findBySlugInIds(slug: $ref, schemaIds: $register->getSchemas());
 			}
 
@@ -1114,6 +1157,35 @@ class ObjectsController extends Controller implements SchemaChangeReportingContr
 
 		return null;
 	}//end refuseUnboundPurpose()
+
+	/**
+	 * Refuse a single-table read named by its route when its schema asks for a purpose and none is usable.
+	 *
+	 * The object-level read routes (relations, contracts, geo) answer object
+	 * data as show() does, so they carry the same doelbinding check (#3976).
+	 * A register or schema that does not resolve is left to the route, which
+	 * answers it as it did before.
+	 *
+	 * @param RegisterSchemaRef         $table         The route's register and schema.
+	 * @param ObjectOperationsInterface $objectService The request's object service.
+	 *
+	 * @return JSONResponse|null The refusal, or null when the read may proceed.
+	 *
+	 * @spec openspec/specs/verwerkingsregister-api/spec.md
+	 */
+	private function purposeRefusalForRoute(RegisterSchemaRef $table, ObjectOperationsInterface $objectService): ?JSONResponse {
+		if ($this->governance->purposeGuard === null) {
+			return null;
+		}
+
+		try {
+			$resolved = $this->resolveRegisterSchemaRef(ref: $table, objectService: $objectService);
+		} catch (RegisterNotFoundException|SchemaNotFoundException) {
+			return null;
+		}
+
+		return $this->refuseUnboundPurpose(resolved: $resolved);
+	}//end purposeRefusalForRoute()
 
 	/**
 	 * The answer to a read refused for want of a purpose.
@@ -1339,8 +1411,6 @@ class ObjectsController extends Controller implements SchemaChangeReportingContr
 	 * ListingSyncParams is a stateless helper over its arguments; there is nothing to inject. WritePhase is a stateless helper over its
 	 * arguments; there is nothing to inject.
 	 */
-	#[UserRateLimit(limit: 600, period: 60)]
-	#[AnonRateLimit(limit: 120, period: 60)]
 	public function index(
 		string $register,
 		string $schema,
@@ -1366,14 +1436,33 @@ class ObjectsController extends Controller implements SchemaChangeReportingContr
 		$targets = $this->crossTableTargets(params: $params, urlPath: $urlPath);
 		if ($targets !== null) {
 			return $watermark->stamp(response: $this->crossTableSearch(
-				registers: $targets['registers'],
-				schemas: $targets['schemas'],
+				targets: new CrossTableTargets(registers: $targets['registers'], schemas: $targets['schemas']),
 				objectService: $objectService
 			));
 		}
 
+		return $this->schemaIndex(urlPath: $urlPath, watermark: $watermark, objectService: $objectService);
+	}//end index()
+
+	/**
+	 * The listing of one register and schema: resolved, purpose-checked and scoped.
+	 *
+	 * @param array<string, string>     $urlPath       The register and schema of the route.
+	 * @param SyncWatermark             $watermark     Taken before the query (REQ-SYNC-004).
+	 * @param ObjectOperationsInterface $objectService The object service.
+	 *
+	 * @return JSONResponse|StreamedTextResponse The listing, or a 400/403/404 refusal.
+	 */
+	private function schemaIndex(
+		array $urlPath,
+		SyncWatermark $watermark,
+		ObjectOperationsInterface $objectService
+	): JSONResponse|StreamedTextResponse {
 		try {
-			$resolved = $this->resolveRegisterSchemaRef(ref: new RegisterSchemaRef(register: $register, schema: $schema), objectService: $objectService);
+			$resolved = $this->resolveRegisterSchemaRef(
+				ref: new RegisterSchemaRef(register: $urlPath['register'], schema: $urlPath['schema']),
+				objectService: $objectService
+			);
 		} catch (RegisterNotFoundException|SchemaNotFoundException $e) {
 			return new JSONResponse(data: ['message' => $e->getMessage()], statusCode: 404);
 		}
@@ -1393,6 +1482,27 @@ class ObjectsController extends Controller implements SchemaChangeReportingContr
 		} catch (\InvalidArgumentException $e) {
 			return new JSONResponse(data: ['error' => $e->getMessage()], statusCode: 400);
 		}
+
+		return $this->listingResponse(listing: $listing, watermark: $watermark, objectService: $objectService);
+	}//end schemaIndex()
+
+	/**
+	 * The answer to a scoped listing: JSON lines or a page, stamped, with its cursor and former-slug headers.
+	 *
+	 * @param array<string, mixed>      $listing       The listing scope from buildListingScope().
+	 * @param SyncWatermark             $watermark     Taken before the query (REQ-SYNC-004).
+	 * @param ObjectOperationsInterface $objectService The object service.
+	 *
+	 * @return JSONResponse|StreamedTextResponse
+	 *
+	 * @SuppressWarnings(PHPMD.StaticAccess) FormerSlugSignal and ListingSyncParams are stateless helpers over their arguments.
+	 */
+	private function listingResponse(
+		array $listing,
+		SyncWatermark $watermark,
+		ObjectOperationsInterface $objectService
+	): JSONResponse|StreamedTextResponse {
+		$params = $this->request->getParams();
 
 		// A field term (`behandelaar:me`) is resolved against this schema's
 		// property names while the query is built; an ambiguous or misplaced
@@ -1414,7 +1524,7 @@ class ObjectsController extends Controller implements SchemaChangeReportingContr
 
 		// A schema named by a slug it has since given up still answers, and says where to go.
 		return FormerSlugSignal::apply(response: $response, headers: $this->formerSlugHeaders);
-	}//end index()
+	}//end listingResponse()
 
 	/**
 	 * Refuse a search the index cannot answer truthfully.
@@ -1548,49 +1658,49 @@ class ObjectsController extends Controller implements SchemaChangeReportingContr
 	 * @SuppressWarnings(PHPMD.StaticAccess) ListingSyncParams is a stateless helper over its arguments; there is nothing to inject.
 	 */
 	private function jsonLinesListing(array $listing, ObjectOperationsInterface $objectService): StreamedTextResponse {
-		$cap = (int)($listing['params']['_limit'] ?? 0);
-		$base = array_diff_key($listing['params'], ['_order' => true, '_limit' => true, '_page' => true, '_offset' => true]);
-		unset($base['@self']['uuid']['gt']);
-		if (($base['@self']['uuid'] ?? null) === []) {
-			unset($base['@self']['uuid']);
-		}
+		$scan = JsonLinesScan::of(
+			listing: $listing,
+			start: (string)($this->request->getParam(ListingSyncParams::CURSOR) ?? '')
+		);
 
-		$start = (string)($this->request->getParam(ListingSyncParams::CURSOR) ?? '');
-		$pages = function () use ($listing, $objectService, $cap, $base, $start): \Generator {
-			$written = 0;
-			$cursor = $start;
-			do {
-				$size = 500;
-				if ($cap > 0) {
-					$size = min(500, ($cap - $written));
-				}
-
-				$page = $listing;
-				$page['params'] = $base;
-				$page['params']['_order'] = ['@self.uuid' => 'ASC'];
-				$page['params']['_limit'] = $size;
-				if ($cursor !== '') {
-					$page['params']['@self']['uuid']['gt'] = $cursor;
-				}
-
-				$response = $this->listingPage(listing: $page, objectService: $objectService);
-				$data = $response->getData();
-				if ($response->getStatus() !== 200 || is_array(($data['results'] ?? null)) === false) {
-					yield json_encode(['error' => ($data['error'] ?? $data['message'] ?? 'listing failed')])."\n";
-					return;
-				}
-
-				foreach ($data['results'] as $row) {
-					yield json_encode($row, (JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE))."\n";
-				}
-
-				$written += count($data['results']);
-				$cursor = (string)ListingSyncParams::nextCursor(results: $data['results'], limit: $size);
-			} while ($cursor !== '' && ($cap === 0 || $written < $cap));
-		};
-
-		return new StreamedTextResponse(chunks: $pages(), headers: ['Content-Type' => ListingSyncParams::JSONL_MEDIA_TYPE]);
+		return new StreamedTextResponse(
+			chunks: $this->jsonLines(scan: $scan, objectService: $objectService),
+			headers: ['Content-Type' => ListingSyncParams::JSONL_MEDIA_TYPE]
+		);
 	}//end jsonLinesListing()
+
+	/**
+	 * The lines of a JSON Lines listing, read one cursor page at a time.
+	 *
+	 * A page that does not answer 200 ends the stream with one `{"error": ...}` line.
+	 *
+	 * @param JsonLinesScan             $scan          The pages to read.
+	 * @param ObjectOperationsInterface $objectService The object service.
+	 *
+	 * @return \Generator<int, string> One line per object, newline-terminated
+	 *
+	 * @SuppressWarnings(PHPMD.StaticAccess) ListingSyncParams is a stateless helper over its arguments; there is nothing to inject.
+	 */
+	private function jsonLines(JsonLinesScan $scan, ObjectOperationsInterface $objectService): \Generator {
+		$written = 0;
+		$cursor = $scan->start;
+		do {
+			$size = $scan->pageSize(written: $written);
+			$response = $this->listingPage(listing: $scan->page(cursor: $cursor, size: $size), objectService: $objectService);
+			$data = $response->getData();
+			if ($response->getStatus() !== 200 || is_array(($data['results'] ?? null)) === false) {
+				yield json_encode(['error' => ($data['error'] ?? $data['message'] ?? 'listing failed')])."\n";
+				return;
+			}
+
+			foreach ($data['results'] as $row) {
+				yield json_encode($row, (JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE))."\n";
+			}
+
+			$written += count($data['results']);
+			$cursor = (string)ListingSyncParams::nextCursor(results: $data['results'], limit: $size);
+		} while ($scan->continues(cursor: $cursor, written: $written));
+	}//end jsonLines()
 
 	/**
 	 * Collect what both listing paths need to know about the request.
@@ -1692,7 +1802,7 @@ class ObjectsController extends Controller implements SchemaChangeReportingContr
 			query: $query
 		);
 		$serializedResults = $this->serializeMagicResults(results: $results, listing: $listing);
-		$page = $this->paginateMagicResults(listing: $listing);
+		$page = $this->paginateMagicResults(listing: $listing, rowsOnPage: count($results));
 		$page['results'] = $serializedResults;
 
 		$responseData = $this->buildMagicResponse(page: $page, listing: $listing);
@@ -1862,7 +1972,13 @@ class ObjectsController extends Controller implements SchemaChangeReportingContr
 	 * query and reports total null, for callers that do not need the grand
 	 * total (e.g. infinite scroll).
 	 *
-	 * @param array $listing The listing scope, with its search query and magic mapper.
+	 * A page with fewer rows than its limit is the last page, so its total is
+	 * its offset plus its rows and the COUNT(*) query is not run. An empty page
+	 * past the first proves nothing (the offset may lie beyond the end), so
+	 * that one is still counted.
+	 *
+	 * @param array $listing    The listing scope, with its search query and magic mapper.
+	 * @param int   $rowsOnPage The number of rows the page query returned.
 	 *
 	 * @psalm-param array<string, mixed> $listing
 	 *
@@ -1870,10 +1986,13 @@ class ObjectsController extends Controller implements SchemaChangeReportingContr
 	 *
 	 * @spec openspec/archive/retrofit-annotate-openregister-2026-04-23/tasks.md
 	 */
-	private function paginateMagicResults(array $listing): array {
+	private function paginateMagicResults(array $listing, int $rowsOnPage): array {
 		$query = $listing['query'];
 		$limit = (int)($query['_limit'] ?? 20);
-		$total = $this->countMagicTotal(listing: $listing);
+		$total = $this->totalFromShortPage(query: $query, limit: $limit, rowsOnPage: $rowsOnPage);
+		if ($total === null || $this->wantsListingTotal(params: $listing['params']) === false) {
+			$total = $this->countMagicTotal(listing: $listing);
+		}
 		if ($limit <= 0) {
 			return ['total' => $total, 'pages' => 1, 'page' => 1, 'limit' => $limit];
 		}
@@ -1885,6 +2004,39 @@ class ObjectsController extends Controller implements SchemaChangeReportingContr
 
 		return ['total' => $total, 'pages' => $pages, 'page' => $this->magicPage(query: $query, limit: $limit), 'limit' => $limit];
 	}//end paginateMagicResults()
+
+	/**
+	 * The total a short page proves: its offset plus its rows, or null when the page proves nothing.
+	 *
+	 * A full page may have more rows behind it, and an empty page past the
+	 * first may lie beyond the end, so both are counted by the caller.
+	 *
+	 * @param array $query      The search query.
+	 * @param int   $limit      The page size.
+	 * @param int   $rowsOnPage The number of rows the page query returned.
+	 *
+	 * @psalm-param array<string, mixed> $query
+	 *
+	 * @return int|null
+	 *
+	 * @spec openspec/specs/magic-table-reads/spec.md
+	 */
+	private function totalFromShortPage(array $query, int $limit, int $rowsOnPage): ?int {
+		if ($limit <= 0 || $rowsOnPage >= $limit) {
+			return null;
+		}
+
+		$offset = (int)($query['_offset'] ?? 0);
+		if (($query['_page'] ?? null) !== null && ($query['_offset'] ?? null) === null) {
+			$offset = (max(1, (int)$query['_page']) - 1) * $limit;
+		}
+
+		if ($rowsOnPage === 0 && $offset > 0) {
+			return null;
+		}
+
+		return $offset + $rowsOnPage;
+	}//end totalFromShortPage()
 
 	/**
 	 * The page of a magic-table query: the one asked for, or the one its offset falls on.
@@ -1944,7 +2096,7 @@ class ObjectsController extends Controller implements SchemaChangeReportingContr
 	 * @spec openspec/archive/retrofit-annotate-openregister-2026-04-23/tasks.md
 	 */
 	private function wantsListingTotal(array $params): bool {
-		$countDefault = (($params['_noTotal'] ?? false) !== true);
+		$countDefault = (filter_var($params['_noTotal'] ?? false, FILTER_VALIDATE_BOOLEAN) === false);
 
 		return filter_var($params['_count'] ?? $countDefault, FILTER_VALIDATE_BOOLEAN);
 	}//end wantsListingTotal()
@@ -2205,13 +2357,7 @@ class ObjectsController extends Controller implements SchemaChangeReportingContr
 			return new JSONResponse(data: ['error' => 'Not Found'], statusCode: 404);
 		}
 
-		$includeEmpty = filter_var(
-			value: $listing['params']['_empty'] ?? false,
-			filter: FILTER_VALIDATE_BOOLEAN
-		);
-		if ($includeEmpty === false && isset($result['results']) === true && is_array($result['results']) === true) {
-			$result['results'] = $this->stripEmptyFromResults(results: $result['results']);
-		}
+		$result = $this->withEmptyStrippedUnlessAsked(result: $result, params: $listing['params']);
 
 		// Spatial post-filter for ?geo.bbox= / ?geo.near=&geo.radius= / ?geo.property=.
 		$result = $this->applyGeoQueryFilters(params: $listing['params'], result: $result);
@@ -2230,6 +2376,26 @@ class ObjectsController extends Controller implements SchemaChangeReportingContr
 
 		return new JSONResponse(data: $result);
 	}//end indexFromObjectService()
+
+	/**
+	 * Strip empty values from the results unless the caller asked for them with `_empty`.
+	 *
+	 * @param array<string, mixed> $result The paginated result.
+	 * @param array<string, mixed> $params The listing parameters.
+	 *
+	 * @return array<string, mixed>
+	 */
+	private function withEmptyStrippedUnlessAsked(array $result, array $params): array {
+		$includeEmpty = filter_var(
+			value: $params['_empty'] ?? false,
+			filter: FILTER_VALIDATE_BOOLEAN
+		);
+		if ($includeEmpty === false && isset($result['results']) === true && is_array($result['results']) === true) {
+			$result['results'] = $this->stripEmptyFromResults(results: $result['results']);
+		}
+
+		return $result;
+	}//end withEmptyStrippedUnlessAsked()
 
 	/**
 	 * With `_drafts=true`, the keys of the drafts the caller may see on each row, in `@self.drafts`.
@@ -2260,8 +2426,7 @@ class ObjectsController extends Controller implements SchemaChangeReportingContr
 			return $result;
 		}
 
-		$result['results'] = DraftKeysOnList::annotate(
-			results: $result['results'],
+		$annotation = new DraftKeysOnList(
 			drafts: $this->container->get(DraftService::class),
 			schema: $schemaEntity,
 			caller: $this->userSession->getUser()?->getUID(),
@@ -2270,6 +2435,7 @@ class ObjectsController extends Controller implements SchemaChangeReportingContr
 				options: new ObjectFindOptions(register: $registerEntity, schema: $schemaEntity, render: false, audit: false)
 			)
 		);
+		$result['results'] = $annotation->annotate(results: $result['results']);
 
 		return $result;
 	}//end withDraftKeys()
@@ -2281,7 +2447,7 @@ class ObjectsController extends Controller implements SchemaChangeReportingContr
 	 * string the read's GET (`GET /api/objects/{register}/{schema}?{query}`)
 	 * would send. Each read is answered by index() as the same caller, with
 	 * its exceptions shaped by OpenRegister's middlewares and counted against
-	 * index()'s own rate limit; the reply is `{results: [{status, data,
+	 * index()'s own rate limit when it declares one; the reply is `{results: [{status, data,
 	 * headers}]}` in the order asked. A read carrying a parameter the request
 	 * is read for below the controller comes back as a 422 marked
 	 * `batchable: false`, for the client to send as its GET.
@@ -2296,6 +2462,9 @@ class ObjectsController extends Controller implements SchemaChangeReportingContr
 	 * @psalm-return JSONResponse<200|400, array<string, mixed>, array<never, never>>
 	 *
 	 * @spec openspec/changes/object-list-reads-in-one-request/specs/objects-crud/spec.md#requirement-several-object-list-reads-can-be-asked-in-one-request
+	 *
+	 * @no-admin-idor-exempt Guarded per read: ObjectReadBatch answers every read through index() as the same caller, so each one carries
+	 *   index()'s RBAC + multitenancy scoping, its middlewares and its rate limit; the batch adds no object access of its own.
 	 */
 	#[Sheddable]
 	public function reads(): JSONResponse {
@@ -2598,178 +2767,37 @@ class ObjectsController extends Controller implements SchemaChangeReportingContr
 	}//end paginatedCount()
 
 	/**
-	 * Geo-search endpoint — POST /api/objects/{register}/{schema}/geo-search.
+	 * The listing of a register and schema, with the named request parameters not read as filters.
 	 *
-	 * Body shape (per REQ-GEO-004):
-	 *   {
-	 *     "geometry": {
-	 *       "within":     <GeoJSON Polygon | MultiPolygon>,
-	 *       "intersects": <GeoJSON Polygon | MultiPolygon>
-	 *     },
-	 *     "property": "<optional geo property name>"
-	 *   }
+	 * The geo endpoints (Search GeoController) build their answers from these rows, so
+	 * they read exactly what the listing lets the caller read. The withheld parameters
+	 * apply to this call only.
 	 *
-	 * Either `within` or `intersects` (or both) MAY appear; both are
-	 * AND-composed. Underlying listing query honours the standard
-	 * filter / pagination params from the same request.
+	 * Not an endpoint: public only because it implements ObjectListingInterface, and
+	 * named render* so route-reachability (hydra gate-14) reads it as a helper.
 	 *
-	 * @param string $register Register slug or id.
-	 * @param string $schema Schema slug or id.
-	 * @param ObjectOperationsInterface $objectService Object service via DI.
+	 * @param string                    $register       Register slug or id.
+	 * @param string                    $schema         Schema slug or id.
+	 * @param ObjectOperationsInterface $objectService  The object service of the request.
+	 * @param list<string>              $withheldParams Request parameters that say where to search, not what to list.
 	 *
-	 * @return JSONResponse
+	 * @return Response The listing, as index() answers it.
 	 *
-	 * @NoAdminRequired
-	 * @PublicPage
-	 *
-	 * @spec openspec/archive/retrofit-annotate-openregister-2026-04-23/tasks.md
 	 * @spec openspec/specs/geo-metadata-kaart/spec.md#requirement-req-geomap-002-records-with-a-geometry-can-be-seen-and-searched-on-a-map
 	 */
-	#[UserRateLimit(limit: 300, period: 60)]
-	#[AnonRateLimit(limit: 60, period: 60)]
-	public function geoSearch(string $register, string $schema, ObjectOperationsInterface $objectService): JSONResponse {
-		if ($this->geo->spatialFilter === null) {
-			return new JSONResponse(data: ['error' => 'Geo filtering primitives not configured'], statusCode: 501);
-		}
-
+	public function renderScopedListing(
+		string $register,
+		string $schema,
+		ObjectOperationsInterface $objectService,
+		array $withheldParams=[]
+	): Response {
+		$this->withheldListParams = $withheldParams;
 		try {
-			$filters = $this->geo->spatialFilter->fromGeoSearchBody(body: $this->request->getParams());
-		} catch (\InvalidArgumentException $e) {
-			return new JSONResponse(data: ['error' => $e->getMessage()], statusCode: 422);
-		}
-
-		// Reuse the standard listing path, then post-filter. The body's own
-		// keys are not filters on the listing: a filter on a property the
-		// schema does not declare matches nothing, so `geometry` reaching the
-		// listing emptied every geo-search before the post-filter ran.
-		$this->withheldListParams = self::GEO_SEARCH_BODY_KEYS;
-		try {
-			$listing = $this->index(register: $register, schema: $schema, objectService: $objectService);
+			return $this->index(register: $register, schema: $schema, objectService: $objectService);
 		} finally {
 			$this->withheldListParams = [];
 		}
-
-		return $this->geoFilteredListing(listing: $listing, filters: $filters);
-	}//end geoSearch()
-
-	/**
-	 * Export a register/schema's objects as a GeoJSON FeatureCollection.
-	 *
-	 * Reuses the standard listing path (`index()`), so the result is
-	 * already scoped to the objects the caller may read — this endpoint
-	 * adds no new data access and therefore no IDOR surface (the listing
-	 * applies per-object RBAC). Objects without a geometry are omitted.
-	 *
-	 * Supports `?_fields=title,status` to restrict Feature properties
-	 * (geometry is always retained), `?geo.property=` to pick the geo
-	 * property, and the standard geo filter params (REQ-GEO-008).
-	 *
-	 * @param string $register Register slug or id.
-	 * @param string $schema Schema slug or id.
-	 * @param ObjectOperationsInterface $objectService Object service via DI.
-	 *
-	 * @return JSONResponse A GeoJSON FeatureCollection (application/geo+json).
-	 *
-	 * @NoAdminRequired
-	 * @NoCSRFRequired
-	 *
-	 * @no-admin-idor-exempt Read access is enforced by the delegated index()
-	 *   listing (per-object RBAC via scopedGeoRows()); this method only
-	 *   reshapes the already-scoped rows and accesses no object by id.
-	 *
-	 * @spec openspec/specs/geo-metadata-kaart/spec.md REQ-GEO-008
-	 *
-	 * @SuppressWarnings(PHPMD.StaticAccess) GeoResponseCrsFactory is a stateless helper over its arguments; there is nothing to inject.
-	 */
-	public function geoJson(string $register, string $schema, ObjectOperationsInterface $objectService): JSONResponse {
-		if ($this->geo->geoFeatureBuilder === null) {
-			return new JSONResponse(data: ['error' => 'Geo feature builder not configured'], statusCode: 501);
-		}
-
-		$crs = GeoResponseCrsFactory::fromAccept(accept: $this->request->getHeader('Accept-Crs'));
-		if ($crs->isServable() === false) {
-			return new JSONResponse(data: $crs->refusal(), statusCode: Http::STATUS_NOT_ACCEPTABLE);
-		}
-
-		$params = $this->request->getParams();
-		$rows = $this->scopedGeoRows(table: new RegisterSchemaRef(register: $register, schema: $schema), objectService: $objectService);
-
-		$collection = $this->geo->geoFeatureBuilder->buildFeatureCollection(
-			rows: $rows,
-			shape: new FeatureShape(geoProperty: $this->geoPropertyParam(params: $params), fields: $this->parseFieldsParam(params: $params), includeArea: true)
-		);
-
-		// Body is a valid GeoJSON FeatureCollection. The default
-		// application/json content type is kept (NC's Content-Type
-		// override requires the full container); the @self envelope is
-		// omitted so the body is consumable directly by GIS clients.
-		return $this->geoCollectionResponse(collection: $collection, crs: $crs);
-	}//end geoJson()
-
-	/**
-	 * A FeatureCollection in the requested CRS, naming that CRS when one was asked for.
-	 *
-	 * @param array<string, mixed>    $collection The collection, in WGS84.
-	 * @param GeoResponseCrsInterface $crs        The negotiated CRS.
-	 *
-	 * @return JSONResponse The response.
-	 *
-	 * @spec openspec/specs/geo-metadata-kaart/spec.md REQ-GEO-015
-	 */
-	private function geoCollectionResponse(array $collection, GeoResponseCrsInterface $crs): JSONResponse {
-		$response = new JSONResponse(data: $crs->applyTo(collection: $collection));
-		$contentCrs = $crs->contentCrs();
-		if ($contentCrs !== null) {
-			$response->addHeader('Content-Crs', $contentCrs);
-		}
-
-		return $response;
-	}//end geoCollectionResponse()
-
-	/**
-	 * WFS GetFeature-compatible endpoint (REQ-GEO-008).
-	 *
-	 * Returns a GeoJSON FeatureCollection compatible with WFS 2.0
-	 * `outputFormat=application/json`. Supports `count`/`maxFeatures`
-	 * caps. Reuses the RBAC-scoped listing path (no new IDOR surface).
-	 *
-	 * @param string $register Register slug or id.
-	 * @param string $schema Schema slug or id.
-	 * @param ObjectOperationsInterface $objectService Object service via DI.
-	 *
-	 * @return JSONResponse A WFS-compatible GeoJSON FeatureCollection.
-	 *
-	 * @NoAdminRequired
-	 * @NoCSRFRequired
-	 *
-	 * @no-admin-idor-exempt Read access is enforced by the delegated index()
-	 *   listing (per-object RBAC via scopedGeoRows()); this method only
-	 *   reshapes the already-scoped rows and accesses no object by id.
-	 *
-	 * @spec openspec/specs/geo-metadata-kaart/spec.md REQ-GEO-008
-	 *
-	 * @SuppressWarnings(PHPMD.StaticAccess) GeoResponseCrsFactory is a stateless helper over its arguments; there is nothing to inject.
-	 */
-	public function wfs(string $register, string $schema, ObjectOperationsInterface $objectService): JSONResponse {
-		if ($this->geo->geoFeatureBuilder === null) {
-			return new JSONResponse(data: ['error' => 'Geo feature builder not configured'], statusCode: 501);
-		}
-
-		$crs = GeoResponseCrsFactory::fromAccept(accept: $this->request->getHeader('Accept-Crs'));
-		if ($crs->isServable() === false) {
-			return new JSONResponse(data: $crs->refusal(), statusCode: Http::STATUS_NOT_ACCEPTABLE);
-		}
-
-		$params = $this->request->getParams();
-		$rows = $this->scopedGeoRows(table: new RegisterSchemaRef(register: $register, schema: $schema), objectService: $objectService);
-
-		$response = $this->geo->geoFeatureBuilder->buildWfsResponse(
-			rows: $rows,
-			request: new GetFeatureRequest(geoProperty: $this->geoPropertyParam(params: $params), maxFeatures: $this->wfsMaxFeatures(params: $params))
-		);
-
-		return $this->geoCollectionResponse(collection: $response, crs: $crs);
-	}//end wfs()
+	}//end renderScopedListing()
 
 	/**
 	 * Forward / reverse geocoding via PDOK Locatieserver (REQ-GEO-005).
@@ -2830,26 +2858,6 @@ class ObjectsController extends Controller implements SchemaChangeReportingContr
 	}//end reverseGeocodeResponse()
 
 	/**
-	 * A listing response with its rows run through geo filters.
-	 *
-	 * @param JSONResponse $listing The listing.
-	 * @param array        $filters The parsed filters.
-	 *
-	 * @return JSONResponse The filtered listing, or the listing when its results are not an array.
-	 *
-	 * @spec openspec/specs/geo-metadata-kaart/spec.md REQ-GEO-008
-	 */
-	private function geoFilteredListing(JSONResponse $listing, array $filters): JSONResponse {
-		$payload = (array)$listing->getData();
-		$payload['results'] = ($payload['results'] ?? []);
-		if (is_array($payload['results']) === false) {
-			return $listing;
-		}
-
-		return new JSONResponse(data: $this->withGeoFilteredRows(result: $payload, filters: $filters));
-	}//end geoFilteredListing()
-
-	/**
 	 * A result with its rows run through geo filters, its total following when it has one.
 	 *
 	 * @param array $result  The result, with an array of rows.
@@ -2867,88 +2875,6 @@ class ObjectsController extends Controller implements SchemaChangeReportingContr
 
 		return $result;
 	}//end withGeoFilteredRows()
-
-	/**
-	 * The `geo.property` request param.
-	 *
-	 * @param array $params The request params.
-	 *
-	 * @return string|null The property, or null when not given.
-	 *
-	 * @spec openspec/specs/geo-metadata-kaart/spec.md REQ-GEO-008
-	 */
-	private function geoPropertyParam(array $params): ?string {
-		if (isset($params['geo.property']) === false) {
-			return null;
-		}
-
-		return (string)$params['geo.property'];
-	}//end geoPropertyParam()
-
-	/**
-	 * The feature cap of a WFS request: `count`, or else `maxFeatures`.
-	 *
-	 * @param array $params The request params.
-	 *
-	 * @return int|null The cap, or null when none is given or it is not numeric.
-	 *
-	 * @spec openspec/specs/geo-metadata-kaart/spec.md REQ-GEO-008
-	 */
-	private function wfsMaxFeatures(array $params): ?int {
-		$rawMax = ($params['count'] ?? ($params['maxFeatures'] ?? null));
-		if (is_numeric($rawMax) === true) {
-			return (int)$rawMax;
-		}
-
-		return null;
-	}//end wfsMaxFeatures()
-
-	/**
-	 * Fetch the RBAC-scoped listing rows for a register/schema.
-	 *
-	 * Delegates to the standard `index()` listing — which enforces
-	 * per-object read access — then returns just the `results`. Geo
-	 * endpoints build on this so they can never widen access.
-	 *
-	 * @param RegisterSchemaRef         $table         Register and schema slugs or ids.
-	 * @param ObjectOperationsInterface $objectService Object service via DI.
-	 *
-	 * @return array The RBAC-scoped result rows.
-	 *
-	 * @spec openspec/specs/geo-metadata-kaart/spec.md REQ-GEO-008
-	 */
-	private function scopedGeoRows(RegisterSchemaRef $table, ObjectOperationsInterface $objectService): array {
-		$listing = $this->index(register: (string)$table->register, schema: (string)$table->schema, objectService: $objectService);
-		$payload = (array)$listing->getData();
-		$rows = ($payload['results'] ?? []);
-		if (is_array($rows) === true) {
-			return $rows;
-		}
-
-		return [];
-	}//end scopedGeoRows()
-
-	/**
-	 * Parse a `?_fields=a,b,c` allow-list into an array (null = all).
-	 *
-	 * @param array $params The request params.
-	 *
-	 * @return string[]|null
-	 *
-	 * @spec openspec/specs/geo-metadata-kaart/spec.md REQ-GEO-008
-	 */
-	private function parseFieldsParam(array $params): ?array {
-		$raw = ($params['_fields'] ?? null);
-		if ($raw === null || $raw === '') {
-			return null;
-		}
-
-		if (is_array($raw) === true) {
-			return array_values(array_map('strval', $raw));
-		}
-
-		return array_values(array_filter(array_map('trim', explode(',', (string)$raw)), fn ($v) => $v !== ''));
-	}//end parseFieldsParam()
 
 	/**
 	 * Apply geo query-param filters to a listing result.
@@ -3083,12 +3009,13 @@ class ObjectsController extends Controller implements SchemaChangeReportingContr
 	 *
 	 * @spec openspec/archive/retrofit-annotate-openregister-2026-04-23/tasks.md
 	 */
-	#[UserRateLimit(limit: 600, period: 60)]
-	#[AnonRateLimit(limit: 120, period: 60)]
 	public function objects(ObjectOperationsInterface $objectService): JSONResponse {
 		$scope = new ObjectsRouteScope(params: $this->request->getParams());
 		if ($scope->spansTables() === true) {
-			return $this->crossTableSearch(registers: $scope->registers, schemas: $scope->schemas, objectService: $objectService);
+			return $this->crossTableSearch(
+				targets: new CrossTableTargets(registers: $scope->registers, schemas: $scope->schemas),
+				objectService: $objectService
+			);
 		}
 
 		$answer = ['register' => null, 'schema' => null];
@@ -3288,9 +3215,11 @@ class ObjectsController extends Controller implements SchemaChangeReportingContr
 	 * @contract tests/e2e/ci/reference-options.spec.ts
 	 *
 	 * @spec openspec/specs/runtime-schema-api/spec.md
+	 *
+	 * @no-admin-idor-exempt Guarded downstream: the stored record is read with ObjectService::find (read RBAC + multitenancy, as a lookup)
+	 *   and the options come from ObjectService searches in the caller's scope, so the picker lists only what the caller may read.
 	 */
 	#[NoAdminRequired]
-	#[UserRateLimit(limit: 600, period: 60)]
 	public function referenceOptions(string $id, string $register, string $schema, ObjectOperationsInterface $objectService): JSONResponse {
 		$property = (string)($this->request->getParam('property') ?? '');
 		if (trim($property) === '') {
@@ -3404,8 +3333,6 @@ class ObjectsController extends Controller implements SchemaChangeReportingContr
 	 * @SuppressWarnings(PHPMD.StaticAccess) FormerSlugSignal is a stateless helper over its arguments; there is nothing to inject.
 	 * WritePhase is a stateless helper over its arguments; there is nothing to inject.
 	 */
-	#[UserRateLimit(limit: 600, period: 60)]
-	#[AnonRateLimit(limit: 120, period: 60)]
 	public function show(string $id, string $register, string $schema, ObjectHandlerAccessInterface $objectService): JSONResponse {
 		\OCA\OpenRegister\Service\WritePhase::stamp('ctrl.show.in');
 
@@ -3452,8 +3379,6 @@ class ObjectsController extends Controller implements SchemaChangeReportingContr
 	 *
 	 * @spec openspec/changes/archive/2026-12-05-modelling-composite-identity/specs/objects-crud/spec.md
 	 */
-	#[UserRateLimit(limit: 600, period: 60)]
-	#[AnonRateLimit(limit: 120, period: 60)]
 	public function showByKey(string $register, string $schema, ObjectHandlerAccessInterface $objectService, ObjectKeyResolver $keys): JSONResponse {
 		$id = $this->idByKey(path: [$register, $schema], objectService: $objectService, keys: $keys);
 		if ($id instanceof JSONResponse) {
@@ -3848,14 +3773,41 @@ class ObjectsController extends Controller implements SchemaChangeReportingContr
 			return null;
 		}
 
-		try {
-			$lookup = $this->container->get(\OCA\OpenRegister\Service\Object\MovedObjectLookupInterface::class);
-		} catch (\Throwable $e) {
-			// No lookup is no answer: the miss stays the miss it was.
+		$moved = $this->movedDestination(show: $show, read: $read);
+		if ($moved === null) {
 			return null;
 		}
 
-		if (($lookup instanceof \OCA\OpenRegister\Service\Object\MovedObjectLookupInterface) === false) {
+		$to       = $moved['to'];
+		$resolved = $moved['resolved'];
+		$refusal = $this->refuseUnboundPurpose(resolved: $resolved);
+		if ($refusal !== null) {
+			return $refusal;
+		}
+
+		$this->followingMove = true;
+		try {
+			$response = $this->shownObject(
+				show: new ObjectShow(id: $to['uuid'], path: [$to['register'], $to['schema']], resolved: $resolved, services: $show->services)
+			);
+		} finally {
+			$this->followingMove = false;
+		}
+
+		return $this->withMovedTo(response: $response, movedTo: $to);
+	}//end movedShow()
+
+	/**
+	 * Where an object that missed here moved to, with that address resolved.
+	 *
+	 * @param ObjectShow        $show The object asked for and its resolved scope.
+	 * @param ObjectReadOptions $read The caller's scope.
+	 *
+	 * @return array{to: array<string, mixed>, resolved: array<string, mixed>}|null Null when it did not move from here or the new address does not resolve.
+	 */
+	private function movedDestination(ObjectShow $show, ObjectReadOptions $read): ?array {
+		$lookup = $this->movedObjectLookup();
+		if ($lookup === null) {
 			return null;
 		}
 
@@ -3878,22 +3830,28 @@ class ObjectsController extends Controller implements SchemaChangeReportingContr
 			return null;
 		}
 
-		$refusal = $this->refuseUnboundPurpose(resolved: $resolved);
-		if ($refusal !== null) {
-			return $refusal;
-		}
+		return ['to' => $to, 'resolved' => $resolved];
+	}//end movedDestination()
 
-		$this->followingMove = true;
+	/**
+	 * The moved-object lookup, or null when none is available.
+	 *
+	 * @return \OCA\OpenRegister\Service\Object\MovedObjectLookupInterface|null
+	 */
+	private function movedObjectLookup(): ?\OCA\OpenRegister\Service\Object\MovedObjectLookupInterface {
 		try {
-			$response = $this->shownObject(
-				show: new ObjectShow(id: $to['uuid'], path: [$to['register'], $to['schema']], resolved: $resolved, services: $show->services)
-			);
-		} finally {
-			$this->followingMove = false;
+			$lookup = $this->container->get(\OCA\OpenRegister\Service\Object\MovedObjectLookupInterface::class);
+		} catch (\Throwable $e) {
+			// No lookup is no answer: the miss stays the miss it was.
+			return null;
 		}
 
-		return $this->withMovedTo(response: $response, movedTo: $to);
-	}//end movedShow()
+		if (($lookup instanceof \OCA\OpenRegister\Service\Object\MovedObjectLookupInterface) === false) {
+			return null;
+		}
+
+		return $lookup;
+	}//end movedObjectLookup()
 
 	/**
 	 * The object at its new address, when find() answered the old one with an object that lives elsewhere.
@@ -4093,10 +4051,12 @@ class ObjectsController extends Controller implements SchemaChangeReportingContr
 			return $rendered;
 		}
 
-		$rendered['@self'] = array_merge(
-			$this->withUnreadCounts(self: $rendered['@self'], object: $shown->entity),
-			$shown->resolvedExtras()
-		);
+		$self = $rendered['@self'];
+		if (in_array(self::UNREAD_COUNTS_EXTEND, $shown->extend, true) === true) {
+			$self = $this->withUnreadCounts(self: $self, object: $shown->entity);
+		}
+
+		$rendered['@self'] = array_merge($self, $shown->resolvedExtras());
 		if (in_array('_names', $shown->extend, true) === true) {
 			$rendered['@self']['names'] = $this->collectNamesForResponse(renderedData: $rendered, cacheHandler: $shown->show->services->names);
 		}
@@ -4200,7 +4160,9 @@ class ObjectsController extends Controller implements SchemaChangeReportingContr
 	 */
 	private function withPermittedActions(array $renderedData, ShownEntity $shown): array {
 		$schema = $shown->show->resolved['schemaEntity'];
-		if ($schema === null || isset($renderedData['@self']) === false) {
+		if ($schema === null || isset($renderedData['@self']) === false
+			|| in_array(self::ACTIONS_EXTEND, $shown->extend, true) === false
+		) {
 			return $renderedData;
 		}
 
@@ -4379,13 +4341,13 @@ class ObjectsController extends Controller implements SchemaChangeReportingContr
 	 */
 	private function interceptedBody(string $register, string $schema): array {
 		$object = $this->request->getParams();
-		if ($this->services->transfer->eventDispatcher === null) {
+		if ($this->services->transfer->get()->eventDispatcher === null) {
 			return $object;
 		}
 
 		try {
 			$event = new ObjectWriteRequestEvent(request: $this->request, eventType: 'object.creating');
-			$this->services->transfer->eventDispatcher->dispatchTyped($event);
+			$this->services->transfer->get()->eventDispatcher->dispatchTyped($event);
 			return $event->getBody();
 		} catch (\Throwable $e) {
 			// A listener failure must not break the API: log it and keep the original request.
@@ -4452,7 +4414,7 @@ class ObjectsController extends Controller implements SchemaChangeReportingContr
 			return [];
 		}
 
-		$declared = array_intersect(['register', 'schema'], array_keys($schema->getProperties() ?? []));
+		$declared = array_intersect(['register', 'schema'], array_keys($schema->getProperties()));
 		if ($declared === []) {
 			return [];
 		}
@@ -4578,7 +4540,7 @@ class ObjectsController extends Controller implements SchemaChangeReportingContr
 		$create->objectService->clearCreatedSubObjects();
 		$save = $create->saver(body: $this->withClientCauseAttempt(object: $create->object));
 
-		$upsert = $this->services->transfer->upsertOnKeyHandler;
+		$upsert = $this->services->transfer->get()->upsertOnKeyHandler;
 		if ($create->controls->upsertOn === '' || $upsert === null) {
 			return ['object' => $save(null), 'created' => true];
 		}
@@ -4744,7 +4706,7 @@ class ObjectsController extends Controller implements SchemaChangeReportingContr
 			);
 		}
 
-		if ($this->services->transfer->upsertOnKeyHandler === null
+		if ($this->services->transfer->get()->upsertOnKeyHandler === null
 			|| ($resolved['registerEntity'] instanceof Register) === false
 			|| ($resolved['schemaEntity'] instanceof Schema) === false
 		) {
@@ -5259,7 +5221,7 @@ class ObjectsController extends Controller implements SchemaChangeReportingContr
 	 */
 	private function mergedPatch(ObjectUpdate $patch, ObjectEntity $existing): ObjectUpdate {
 		$merged = $this->restoreStringTypedValues(
-			mergedData: array_merge(($existing->getObject() ?? []), $patch->object),
+			mergedData: array_merge($existing->getObject(), $patch->object),
 			patch: new StringTypedPatch(schema: $patch->target->resolved['schemaEntity'], suppliedKeys: array_keys($patch->object))
 		);
 
@@ -5711,6 +5673,11 @@ class ObjectsController extends Controller implements SchemaChangeReportingContr
 	 * @spec openspec/archive/retrofit-annotate-openregister-2026-04-23/tasks.md
 	 */
 	public function contracts(string $id, string $register, string $schema, ObjectOperationsInterface $objectService): JSONResponse {
+		$purposeRefusal = $this->purposeRefusalForRoute(table: new RegisterSchemaRef(register: $register, schema: $schema), objectService: $objectService);
+		if ($purposeRefusal !== null) {
+			return $purposeRefusal;
+		}
+
 		// REGISTER FIRST. `setSchema()` scopes its slug lookup to whatever
 		// register is currently set, and ObjectService is reused across many
 		// operations in one process, so naming the schema first resolves it
@@ -5837,6 +5804,11 @@ class ObjectsController extends Controller implements SchemaChangeReportingContr
 	 * @spec openspec/archive/retrofit-annotate-openregister-2026-04-23/tasks.md
 	 */
 	public function uses(string $id, string $register, string $schema, ObjectOperationsInterface $objectService): JSONResponse {
+		$purposeRefusal = $this->purposeRefusalForRoute(table: new RegisterSchemaRef(register: $register, schema: $schema), objectService: $objectService);
+		if ($purposeRefusal !== null) {
+			return $purposeRefusal;
+		}
+
 		// Set the register and schema context first.
 		$objectService->setRegister(register: $register);
 		$objectService->setSchema(schema: $schema);
@@ -5894,6 +5866,11 @@ class ObjectsController extends Controller implements SchemaChangeReportingContr
 	 * @spec openspec/archive/retrofit-annotate-openregister-2026-04-23/tasks.md
 	 */
 	public function used(string $id, string $register, string $schema, ObjectOperationsInterface $objectService): JSONResponse {
+		$purposeRefusal = $this->purposeRefusalForRoute(table: new RegisterSchemaRef(register: $register, schema: $schema), objectService: $objectService);
+		if ($purposeRefusal !== null) {
+			return $purposeRefusal;
+		}
+
 		// REGISTER FIRST. `setSchema()` scopes its slug lookup to whatever
 		// register is currently set, and ObjectService is reused across many
 		// operations in one process, so naming the schema first resolves it
@@ -6040,6 +6017,66 @@ class ObjectsController extends Controller implements SchemaChangeReportingContr
 
 		return self::unlockResponse(released: $released, id: $id);
 	}//end unlock()
+
+	/**
+	 * Break another holder's lock as an administrator, recorded as `lock.broken`.
+	 *
+	 * Plain `/unlock` stays for releasing one's own lock. This route is what an
+	 * administrator uses to free a lock held by another user or flow run: the
+	 * audit trail names the displaced holder and run.
+	 *
+	 * @param string $register The register slug or identifier
+	 * @param string $schema   The schema slug or identifier
+	 * @param string $id       The ID of the object whose lock is broken
+	 *
+	 * @return JSONResponse 200 when a lock was broken, 404 when there was none, 403 for a non-administrator
+	 *
+	 * @spec openspec/specs/run-scoped-object-locking/spec.md#requirement-an-administrator-may-break-a-lock-and-the-break-is-recorded
+	 *
+	 * @auth admin-only Nextcloud's default posture: this method carries no NoAdminRequired, PublicPage or
+	 *   AuthorizedAdminSetting attribute, so the security middleware refuses every non-administrator (403).
+	 */
+	public function breakLock(string $register, string $schema, string $id): JSONResponse {
+		if ($this->userSession->getUser() === null) {
+			return new JSONResponse(data: ['error' => 'Not authenticated'], statusCode: 401);
+		}
+
+		// A scoped token is a scoped caller, its administrator included.
+		if ($this->isCurrentUserAdmin() === false) {
+			return new JSONResponse(data: ['error' => 'Only an administrator may break a lock'], statusCode: 403);
+		}
+
+		try {
+			$this->objectService->setRegister(register: $register);
+			$this->objectService->setSchema(schema: $schema);
+			$broken = $this->objectService->breakObjectLock(identifier: $id);
+		} catch (\OCP\AppFramework\Db\DoesNotExistException $e) {
+			return new JSONResponse(data: ['error' => 'Object not found'], statusCode: 404);
+		} catch (MultipleObjectsReturnedException $e) {
+			return $this->ambiguousIdentifierResponse(id: $id);
+		} catch (\Exception $e) {
+			return self::breakFailureResponse(message: $e->getMessage());
+		}
+
+		return self::unlockResponse(released: $broken, id: $id);
+	}//end breakLock()
+
+	/**
+	 * The answer to a failed break: 403 when the caller may not break, else 500.
+	 *
+	 * @param string $message The failure message.
+	 *
+	 * @return JSONResponse
+	 *
+	 * @spec openspec/specs/run-scoped-object-locking/spec.md#requirement-an-administrator-may-break-a-lock-and-the-break-is-recorded
+	 */
+	private static function breakFailureResponse(string $message): JSONResponse {
+		if (str_contains($message, 'Only an administrator may break a lock') === true) {
+			return new JSONResponse(data: ['error' => $message], statusCode: 403);
+		}
+
+		return new JSONResponse(data: ['error' => $message], statusCode: 500);
+	}//end breakFailureResponse()
 
 	/**
 	 * The answer to a failed unlock: 403 for a permission error, else 500.
@@ -6236,11 +6273,7 @@ class ObjectsController extends Controller implements SchemaChangeReportingContr
 	 */
 	#[NoAdminRequired]
 	public function copy(string $register, string $schema, string $id, ObjectOperationsInterface $objectService): JSONResponse {
-		if ($this->userSession->getUser() === null) {
-			return new JSONResponse(data: ['error' => 'Not authenticated'], statusCode: 401);
-		}
-
-		$refusal = $this->copyRequestRefusal();
+		$refusal = $this->copyCallerRefusal();
 		if ($refusal !== null) {
 			return $refusal;
 		}
@@ -6261,16 +6294,7 @@ class ObjectsController extends Controller implements SchemaChangeReportingContr
 			return new JSONResponse(data: ['error' => 'You may not create objects in this schema.'], statusCode: 403);
 		}
 
-		$overrides = $this->request->getParam('overrides', []);
-		if (is_array($overrides) === false) {
-			$overrides = [];
-		}
-
-		$body = (new CopyPayload())->of(
-			source: $source->getObject(),
-			overrides: $overrides,
-			schema: $resolved['schemaEntity']
-		);
+		$body     = $this->copyBody(source: $source, schema: $resolved['schemaEntity']);
 		$controls = new ObjectCreateControls(request: $this->request, caller: $this->caller());
 		$create   = new ObjectCreate(object: $body, resolved: $resolved, objectService: $objectService, controls: $controls);
 		$include  = $this->copyInclude();
@@ -6280,6 +6304,40 @@ class ObjectsController extends Controller implements SchemaChangeReportingContr
 
 		return $this->copyWithLinks(copy: new CopyRun(source: $source, create: $create, include: $include));
 	}//end copy()
+
+	/**
+	 * Refuse a copy for an anonymous caller or a malformed request.
+	 *
+	 * @return JSONResponse|null 401 or the request's refusal; null when the copy may go on.
+	 */
+	private function copyCallerRefusal(): ?JSONResponse {
+		if ($this->userSession->getUser() === null) {
+			return new JSONResponse(data: ['error' => 'Not authenticated'], statusCode: 401);
+		}
+
+		return $this->copyRequestRefusal();
+	}//end copyCallerRefusal()
+
+	/**
+	 * The body of the copy: the source's data with the caller's overrides.
+	 *
+	 * @param ObjectEntity $source The object to copy.
+	 * @param Schema       $schema The schema entity of the copy.
+	 *
+	 * @return array<string, mixed>
+	 */
+	private function copyBody(ObjectEntity $source, Schema $schema): array {
+		$overrides = $this->request->getParam('overrides', []);
+		if (is_array($overrides) === false) {
+			$overrides = [];
+		}
+
+		return (new CopyPayload())->of(
+			source: $source->getObject(),
+			overrides: $overrides,
+			schema: $schema
+		);
+	}//end copyBody()
 
 	/**
 	 * Create the copy and its links in one transaction.
@@ -6307,19 +6365,13 @@ class ObjectsController extends Controller implements SchemaChangeReportingContr
 
 			$copied = $this->createdCopy(created: $created, create: $copy->create);
 			$links  = $this->container->get(\OCA\OpenRegister\Service\Object\CopyObject::class)->links(
-				source: $copy->source,
-				copy: $copied,
-				include: $copy->include,
-				objects: $copy->create->objectService
+				pair: new ObjectCopyLinks(source: $copy->source, copy: $copied, objects: $copy->create->objectService),
+				include: $copy->include
 			);
 			$db->commit();
 		} catch (\Throwable $e) {
 			$db->rollBack();
-			$this->logger->error(
-				message: '[ObjectsController] A copy with links failed and was rolled back',
-				context: ['file' => __FILE__, 'line' => __LINE__, 'exception' => $e->getMessage()]
-			);
-			return new JSONResponse(data: ['error' => 'The copy could not be made; nothing was written.'], statusCode: 500);
+			return $this->copyRolledBack(exception: $e);
 		}//end try
 
 		// Design D-2: files after the commit, each reported on its own; a
@@ -6333,6 +6385,21 @@ class ObjectsController extends Controller implements SchemaChangeReportingContr
 
 		return $this->copyAnswer(created: $created, links: $links);
 	}//end copyWithLinks()
+
+	/**
+	 * The answer to a copy whose transaction was rolled back.
+	 *
+	 * @param \Throwable $exception What failed.
+	 *
+	 * @return JSONResponse 500, nothing written.
+	 */
+	private function copyRolledBack(\Throwable $exception): JSONResponse {
+		$this->logger->error(
+			message: '[ObjectsController] A copy with links failed and was rolled back',
+			context: ['file' => __FILE__, 'line' => __LINE__, 'exception' => $exception->getMessage()]
+		);
+		return new JSONResponse(data: ['error' => 'The copy could not be made; nothing was written.'], statusCode: 500);
+	}//end copyRolledBack()
 
 	/**
 	 * The new object behind a create answer.
@@ -6512,7 +6579,7 @@ class ObjectsController extends Controller implements SchemaChangeReportingContr
 	private function schemaInRegister(string|int $schemaRef, ?Register $register): Schema {
 		$schemas = $this->services->store->schemaMapper;
 		if ($register !== null && is_string($schemaRef) === true && is_numeric($schemaRef) === false) {
-			$scoped = $schemas->findBySlugInIds(slug: $schemaRef, schemaIds: ($register->getSchemas() ?? []));
+			$scoped = $schemas->findBySlugInIds(slug: $schemaRef, schemaIds: $register->getSchemas());
 			if ($scoped !== null) {
 				return $scoped;
 			}
@@ -6738,21 +6805,24 @@ class ObjectsController extends Controller implements SchemaChangeReportingContr
 		$service = $this->container->get(ObjectPresenceInterface::class);
 		$left = $service->depart(userId: $caller, objectUuid: $id);
 
+		// The departure above is already done and keyed by the identifier as sent, so an
+		// ambiguous identifier only means there is no object to push to: the answer stays 200.
+		try {
+			$object = $this->presenceObject(ref: new ObjectRef(register: $register, schema: $schema, id: $id));
+		} catch (MultipleObjectsReturnedException $e) {
+			$object = null;
+		}
+
+		// Who else has an object open is only told to a caller who may read it.
+		if ($object === null) {
+			return new JSONResponse(data: ['present' => []]);
+		}
+
 		// A departure by somebody who was not there pushes nothing: there is no
 		// change to tell anybody about, and a page unmounting twice is ordinary.
 		if ($left === true) {
-			// The departure above is already done and keyed by the identifier as sent, so an
-			// ambiguous identifier only means there is no object to push to: the answer stays 200.
-			try {
-				$object = $this->presenceObject(ref: new ObjectRef(register: $register, schema: $schema, id: $id));
-			} catch (MultipleObjectsReturnedException $e) {
-				$object = null;
-			}
-
-			if ($object !== null) {
-				$this->container->get(\OCA\OpenRegister\Listener\PresencePushInterface::class)
-					->pushPresence(object: $object, present: $service->present(objectUuid: $id));
-			}
+			$this->container->get(\OCA\OpenRegister\Listener\PresencePushInterface::class)
+				->pushPresence(object: $object, present: $service->present(objectUuid: $id));
 		}
 
 		return new JSONResponse(data: ['present' => $service->present(objectUuid: $id, exceptUser: $caller)]);
@@ -6779,6 +6849,10 @@ class ObjectsController extends Controller implements SchemaChangeReportingContr
 	 * @psalm-suppress PossiblyUnusedMethod
 	 *
 	 * @spec openspec/specs/realtime-updates/spec.md#requirement-a-closing-tab-can-say-it-left
+	 *
+	 * @no-admin-idor-exempt Guarded in presenceDepart(), which this route only forwards to after the _method=DELETE check:
+	 *   it removes only the caller's own presence entry and names who else is present only when the caller can read
+	 *   the object (presenceObject, read RBAC).
 	 */
 	#[NoAdminRequired]
 	public function presenceDepartByBeacon(string $register, string $schema, string $id): JSONResponse {
@@ -6930,28 +7004,10 @@ class ObjectsController extends Controller implements SchemaChangeReportingContr
 		set_time_limit(0);
 
 		try {
-			// Get merge data from request body.
-			$requestParams = $this->request->getParams();
-
-			// Validate required parameters.
-			$refusal = self::mergeRefusal(params: $requestParams);
-			if ($refusal !== null) {
-				return new JSONResponse(data: ['error' => $refusal], statusCode: 400);
-			}
-
-			// The merge reads and writes both objects without RBAC, so the
-			// caller's own rights on them are checked before it runs.
-			$denied = $this->mergeAccessRefusal(
+			return $this->checkedMerge(
 				source: new ObjectRef(register: $register, schema: $schema, id: $id),
-				targetId: (string)$requestParams['target']
+				objectService: $objectService
 			);
-			if ($denied !== null) {
-				return $denied;
-			}
-
-			// Perform the merge operation with the new payload structure.
-			$mergeResult = $objectService->mergeObjects(sourceObjectId: $id, mergeData: $requestParams);
-			return new JSONResponse(data: $mergeResult);
 		} catch (DoesNotExistException $exception) {
 			return new JSONResponse(data: ['error' => 'Object not found'], statusCode: 404);
 		} catch (\InvalidArgumentException $exception) {
@@ -6965,6 +7021,36 @@ class ObjectsController extends Controller implements SchemaChangeReportingContr
 			);
 		}//end try
 	}//end merge()
+
+	/**
+	 * Run the merge once the request is valid and the caller may touch both objects.
+	 *
+	 * @param ObjectRef                 $source        The object to merge from.
+	 * @param ObjectOperationsInterface $objectService The object service, set to the source's register and schema.
+	 *
+	 * @return JSONResponse The merge result, or a 400/403/404 refusal.
+	 */
+	private function checkedMerge(ObjectRef $source, ObjectOperationsInterface $objectService): JSONResponse {
+		// Get merge data from request body.
+		$requestParams = $this->request->getParams();
+
+		// Validate required parameters.
+		$refusal = self::mergeRefusal(params: $requestParams);
+		if ($refusal !== null) {
+			return new JSONResponse(data: ['error' => $refusal], statusCode: 400);
+		}
+
+		// The merge reads and writes both objects without RBAC, so the
+		// caller's own rights on them are checked before it runs.
+		$denied = $this->mergeAccessRefusal(source: $source, targetId: (string)$requestParams['target']);
+		if ($denied !== null) {
+			return $denied;
+		}
+
+		// Perform the merge operation with the new payload structure.
+		$mergeResult = $objectService->mergeObjects(sourceObjectId: $source->id, mergeData: $requestParams);
+		return new JSONResponse(data: $mergeResult);
+	}//end checkedMerge()
 
 	/**
 	 * Why the caller may not merge these two objects, or null when they may.
@@ -7212,16 +7298,25 @@ class ObjectsController extends Controller implements SchemaChangeReportingContr
 	 *
 	 * This endpoint validates all objects in a specific schema, ensuring they conform
 	 * to the schema definition and updating metadata like name, description, etc.
+	 * It rewrites objects of every organisation in the table, so it is for
+	 * instance administrators only.
 	 *
 	 * @NoAdminRequired
 	 *
-	 * @return JSONResponse JSON response with validation results
+	 * @return JSONResponse JSON response with validation results, or 403 for a caller who is no administrator
 	 *
 	 * @psalm-return JSONResponse
 	 *
 	 * @spec openspec/archive/retrofit-annotate-openregister-2026-04-23/tasks.md
 	 */
 	public function validate(): JSONResponse {
+		if ($this->isCurrentUserAdmin() === false) {
+			return new JSONResponse(
+				data: ['success' => false, 'error' => 'Validating every object of a schema is for administrators.'],
+				statusCode: Http::STATUS_FORBIDDEN
+			);
+		}
+
 		try {
 			$window = new ValidationWindow(request: $this->request);
 			if ($window->isComplete() === false) {
@@ -7679,7 +7774,6 @@ class ObjectsController extends Controller implements SchemaChangeReportingContr
 	 * @param string $register The register slug or identifier.
 	 * @param string $schema The schema slug or identifier.
 	 * @param ObjectOperationsInterface $objectService The object service.
-	 * @param ReferencedByServiceInterface $referencedByService The reverse view.
 	 *
 	 * @NoAdminRequired
 	 *
@@ -7694,8 +7788,12 @@ class ObjectsController extends Controller implements SchemaChangeReportingContr
 		string $register,
 		string $schema,
 		ObjectOperationsInterface $objectService,
-		ReferencedByServiceInterface $referencedByService,
 	): JSONResponse {
+		$purposeRefusal = $this->purposeRefusalForRoute(table: new RegisterSchemaRef(register: $register, schema: $schema), objectService: $objectService);
+		if ($purposeRefusal !== null) {
+			return $purposeRefusal;
+		}
+
 		$rbac = ($this->isCurrentUserAdmin() === false);
 		$objectEntity = $this->readableObject(
 			ref: new ObjectRef(register: $register, schema: $schema, id: $id),
@@ -7710,7 +7808,7 @@ class ObjectsController extends Controller implements SchemaChangeReportingContr
 		unset($query['id'], $query['register'], $query['schema'], $query['_route']);
 
 		return new JSONResponse(
-			data: $referencedByService->getReferencingGroups(
+			data: $this->container->get(ReferencedByServiceInterface::class)->getReferencingGroups(
 				object: $objectEntity,
 				query: $query,
 				_rbac: $rbac
@@ -7730,7 +7828,6 @@ class ObjectsController extends Controller implements SchemaChangeReportingContr
 	 * @param string $register The register slug or identifier.
 	 * @param string $schema The schema slug or identifier.
 	 * @param ObjectOperationsInterface $objectService The object service.
-	 * @param InheritedGeoCollectorInterface $collector The feature collector.
 	 *
 	 * @NoAdminRequired
 	 *
@@ -7745,8 +7842,12 @@ class ObjectsController extends Controller implements SchemaChangeReportingContr
 		string $register,
 		string $schema,
 		ObjectOperationsInterface $objectService,
-		InheritedGeoCollectorInterface $collector,
 	): JSONResponse {
+		$purposeRefusal = $this->purposeRefusalForRoute(table: new RegisterSchemaRef(register: $register, schema: $schema), objectService: $objectService);
+		if ($purposeRefusal !== null) {
+			return $purposeRefusal;
+		}
+
 		$rbac = ($this->isCurrentUserAdmin() === false);
 		$objectEntity = $this->readableObject(
 			ref: new ObjectRef(register: $register, schema: $schema, id: $id),
@@ -7757,10 +7858,24 @@ class ObjectsController extends Controller implements SchemaChangeReportingContr
 			return $objectEntity;
 		}
 
-		$schemaEntity = null;
+		$schemaEntity = $this->geoSchemaOf(object: $objectEntity);
+
+		return new JSONResponse(
+			data: $this->container->get(InheritedGeoCollectorInterface::class)->collect(object: $objectEntity, schema: $schemaEntity, _rbac: $rbac)
+		);
+	}//end geoFeatures()
+
+	/**
+	 * The schema of an object for its geo features, or null when it cannot be read.
+	 *
+	 * @param ObjectEntity $object The object.
+	 *
+	 * @return Schema|null
+	 */
+	private function geoSchemaOf(ObjectEntity $object): ?Schema {
 		try {
-			$schemaEntity = $this->services->store->schemaMapper->find(
-				id: $objectEntity->getSchema(),
+			return $this->services->store->schemaMapper->find(
+				id: $object->getSchema(),
 				_rbac: false,
 				_multitenancy: false
 			);
@@ -7770,10 +7885,8 @@ class ObjectsController extends Controller implements SchemaChangeReportingContr
 			);
 		}
 
-		return new JSONResponse(
-			data: $collector->collect(object: $objectEntity, schema: $schemaEntity, _rbac: $rbac)
-		);
-	}//end geoFeatures()
+		return null;
+	}//end geoSchemaOf()
 
 	/**
 	 * The object on a route as this caller may read it, without files or rendering.

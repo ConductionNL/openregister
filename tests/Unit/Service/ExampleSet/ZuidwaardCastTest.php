@@ -162,6 +162,32 @@ class ZuidwaardCastTest extends ExampleSetTestCase {
 	}//end testEveryStaffMemberHasATeam()
 
 	/**
+	 * Each staff member's role is a job title of one or two words, as the boards draw it: the workplace top bar
+	 * shows the profile role under the name in about 150 px (design-system#1468); the long function stays the headline.
+	 *
+	 * @return void
+	 */
+	public function testEveryStaffRoleIsAShortJobTitle(): void {
+		$people = $this->plan()['cast']['people'];
+		$this->assertSame(['Directeur-eigenaar'], $people['marloes']['roles']);
+		$this->assertSame(['Adviseur'], $people['joost']['roles']);
+		$this->assertSame(['Planner'], $people['ilse']['roles']);
+		$this->assertSame(['Servicemonteur'], $people['youssef']['roles']);
+		$this->assertSame(['Administratie'], $people['femke']['roles']);
+		$this->assertSame(['Personeelszaken'], $people['ellen']['roles']);
+		foreach ($people as $key => $person) {
+			if (isset($person['uid']) === false || $person['role'] === 'customer') {
+				continue;
+			}
+
+			$this->assertCount(1, $person['roles'], $key);
+			$this->assertLessThanOrEqual(2, str_word_count($person['roles'][0], 0, '-'), $key);
+			$this->assertLessThanOrEqual(20, mb_strlen($person['roles'][0]), $key);
+			$this->assertNotSame('', $person['function'], $key);
+		}
+	}//end testEveryStaffRoleIsAShortJobTitle()
+
+	/**
 	 * Nothing is real: no BSN, no KVK number, every address on .example.
 	 *
 	 * @return void

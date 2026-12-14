@@ -26,7 +26,7 @@
  *
  * @link https://OpenRegister.app
  *
- * @spec openspec/changes/local-changes-to-app-shipped-configuration/specs/schema-import/spec.md
+ * @spec openspec/specs/schema-import/spec.md
  */
 
 declare(strict_types=1);
@@ -41,7 +41,7 @@ use Throwable;
 /**
  * The divergence of one app-shipped schema from its baseline.
  *
- * @spec openspec/changes/local-changes-to-app-shipped-configuration/specs/schema-import/spec.md
+ * @spec openspec/specs/schema-import/spec.md
  */
 class ShippedDivergenceReport implements ShippedDivergenceSourceInterface {
 
@@ -77,15 +77,53 @@ class ShippedDivergenceReport implements ShippedDivergenceSourceInterface {
 	 *     recordedAt: string|null, divergences: list<array<string, mixed>>}|null
 	 *     The report, or null for a subject that is not a schema.
 	 *
-	 * @spec openspec/changes/local-changes-to-app-shipped-configuration/specs/schema-import/spec.md
+	 * @spec openspec/specs/schema-import/spec.md
 	 */
 	public function forSubject(string $subject): ?array {
 		if (str_starts_with($subject, self::SCHEMA_PREFIX) === false) {
 			return null;
 		}
 
-		$slug = substr($subject, strlen(self::SCHEMA_PREFIX));
-		$report = [
+		$slug     = substr($subject, strlen(self::SCHEMA_PREFIX));
+		$baseline = $this->baselines->read(subject: $subject);
+		if ($this->comparator->hasBaseline(baseline: ($baseline['definition'] ?? null)) === false) {
+			return self::emptyReport(slug: $slug);
+		}
+
+		return $this->shippedReport(slug: $slug, baseline: $baseline);
+	}//end forSubject()
+
+	/**
+	 * The report of a schema its app shipped: the baseline's origin and, when the schema is still there, its divergences.
+	 *
+	 * @param string               $slug     The schema slug.
+	 * @param array<string, mixed> $baseline The stored baseline.
+	 *
+	 * @return array{schema: string, shipped: bool, found: bool, app: mixed, appVersion: mixed,
+	 *     recordedAt: mixed, divergences: list<array<string, mixed>>} The report.
+	 */
+	private function shippedReport(string $slug, array $baseline): array {
+		$report = array_merge(self::emptyReport(slug: $slug), self::shippedFields(baseline: $baseline));
+		$schema = $this->schema(slug: $slug);
+		if ($schema === null) {
+			return $report;
+		}
+
+		$report['found']       = true;
+		$report['divergences'] = $this->divergences(schema: $schema, definition: $baseline['definition']);
+		return $report;
+	}//end shippedReport()
+
+	/**
+	 * The report of a schema that was not shipped (or not found): every field at its default.
+	 *
+	 * @param string $slug The schema slug.
+	 *
+	 * @return array{schema: string, shipped: bool, found: bool, app: null, appVersion: null,
+	 *     recordedAt: null, divergences: array{}} The empty report.
+	 */
+	private static function emptyReport(string $slug): array {
+		return [
 			'schema' => $slug,
 			'shipped' => false,
 			'found' => false,
@@ -94,37 +132,43 @@ class ShippedDivergenceReport implements ShippedDivergenceSourceInterface {
 			'recordedAt' => null,
 			'divergences' => [],
 		];
+	}//end emptyReport()
 
-		$baseline = $this->baselines->read(subject: $subject);
-		if ($this->comparator->hasBaseline(baseline: ($baseline['definition'] ?? null)) === false) {
-			return $report;
-		}
+	/**
+	 * The report fields a stored baseline supplies.
+	 *
+	 * @param array<string, mixed> $baseline The stored baseline.
+	 *
+	 * @return array{shipped: true, app: mixed, appVersion: mixed, recordedAt: mixed} The fields.
+	 */
+	private static function shippedFields(array $baseline): array {
+		return [
+			'shipped' => true,
+			'app' => $baseline['app'],
+			'appVersion' => $baseline['appVersion'],
+			'recordedAt' => $baseline['recordedAt'],
+		];
+	}//end shippedFields()
 
-		$report['shipped'] = true;
-		$report['app'] = $baseline['app'];
-		$report['appVersion'] = $baseline['appVersion'];
-		$report['recordedAt'] = $baseline['recordedAt'];
-
-		$schema = $this->schema(slug: $slug);
-		if ($schema === null) {
-			return $report;
-		}
-
-		$definition = $baseline['definition'];
-		$report['found'] = true;
-		$report['divergences'] = $this->comparator->report(
+	/**
+	 * The parts of the live schema that differ from the baseline, attributed where possible.
+	 *
+	 * @param Schema               $schema     The live schema.
+	 * @param array<string, mixed> $definition The baseline definition.
+	 *
+	 * @return list<array<string, mixed>> The divergences.
+	 */
+	private function divergences(Schema $schema, array $definition): array {
+		$divergences = $this->comparator->report(
 			baseline: $definition,
 			live: array_intersect_key(LiveDescriptor::of(schema: $schema), $definition)
 		);
-		if ($this->attribution !== null && $schema->getId() !== null) {
-			$report['divergences'] = $this->attribution->attribute(
-				schemaId: (int)$schema->getId(),
-				divergences: $report['divergences']
-			);
+		if ($this->attribution === null || $schema->getId() === null) {
+			return $divergences;
 		}
 
-		return $report;
-	}//end forSubject()
+		return $this->attribution->attribute(schemaId: (int)$schema->getId(), divergences: $divergences);
+	}//end divergences()
 
 	/**
 	 * The live schema, or null when it is gone.

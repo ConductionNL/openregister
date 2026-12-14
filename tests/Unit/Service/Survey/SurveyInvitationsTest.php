@@ -46,10 +46,21 @@ use PHPUnit\Framework\TestCase;
  * SurveyInvitations against a frozen clock, a configurable fatigue limit and a recording write path.
  */
 #[CoversClass(SurveyInvitations::class)]
+#[CoversClass(\OCA\OpenRegister\Service\Survey\SurveyFatigueConfig::class)]
+#[CoversClass(\OCA\OpenRegister\Service\Survey\SurveyInvitationOutlets::class)]
 #[UsesClass(SurveyInvitationRequest::class)]
 #[UsesClass(SurveyRules::class)]
 #[UsesClass(FatigueLimit::class)]
 #[UsesClass(\OCA\OpenRegister\Service\Survey\SurveyRecords::class)]
+#[UsesClass(\OCA\OpenRegister\Contract\ObjectFindTarget::class)]
+#[UsesClass(\OCA\OpenRegister\Contract\ObjectSaveOptions::class)]
+#[UsesClass(\OCA\OpenRegister\Contract\SaveActor::class)]
+#[UsesClass(\OCA\OpenRegister\Contract\SavePolicy::class)]
+#[UsesClass(\OCA\OpenRegister\Db\ObjectEntity::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Register::class)]
+#[UsesClass(\OCA\OpenRegister\Db\RegisterSchema::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Schema::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Survey\SurveyPlace::class)]
 class SurveyInvitationsTest extends TestCase {
 
 	/**
@@ -133,10 +144,8 @@ class SurveyInvitationsTest extends TestCase {
 
 		$this->invitations = new SurveyInvitations(
 			records: $this->records,
-			rules: new SurveyRules(),
-			objects: $this->objects,
-			links: $this->links,
-			appConfig: $appConfig,
+			fatigue: new \OCA\OpenRegister\Service\Survey\SurveyFatigueConfig(rules: new SurveyRules(), appConfig: $appConfig),
+			outlets: new \OCA\OpenRegister\Service\Survey\SurveyInvitationOutlets(objects: $this->objects, links: $this->links),
 			clock: $clock
 		);
 	}//end setUp()
@@ -363,10 +372,8 @@ class SurveyInvitationsTest extends TestCase {
 
 		$invitations = new SurveyInvitations(
 			records: $records,
-			rules: new SurveyRules(),
-			objects: $this->objects,
-			links: $this->links,
-			appConfig: $this->createMock(IAppConfig::class),
+			fatigue: new \OCA\OpenRegister\Service\Survey\SurveyFatigueConfig(rules: new SurveyRules(), appConfig: $this->createMock(IAppConfig::class)),
+			outlets: new \OCA\OpenRegister\Service\Survey\SurveyInvitationOutlets(objects: $this->objects, links: $this->links),
 			clock: $clock
 		);
 

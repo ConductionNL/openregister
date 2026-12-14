@@ -109,13 +109,45 @@ export default {
 				const { type, id } = registeredObjectType(objectStore.objectItem)
 				const success = await objectStore.deleteObject(type, id)
 				this.showDeleteOutcome(success, type)
+				if (success) {
+					this.leaveDeletedObject(id)
+				}
 			} catch (error) {
-				this.success = false
-				this.error =
-					error.message || 'An error occurred while deleting the object'
+				this.showDeleteError(error)
 			} finally {
 				this.loading = false
 			}
+		},
+
+		/**
+		 * Show why the delete failed.
+		 *
+		 * @param {Error} error The failure.
+		 * @return {void}
+		 */
+		showDeleteError(error) {
+			this.success = false
+			this.error =
+				error.message || 'An error occurred while deleting the object'
+		},
+
+		/**
+		 * Leave the detail page of the object just deleted: its url now names
+		 * nothing, so a reload or a shared link would open a dead page
+		 * (openregister#774). Back to the objects list, replacing the history
+		 * entry so Back does not return to it.
+		 *
+		 * @param {string} id The deleted object's id
+		 * @return {void}
+		 * @spec openspec/specs/entity-management-modals/spec.md
+		 */
+		leaveDeletedObject(id) {
+			const route = this.$route
+			if (route?.name !== 'objectDetail' || String(route.params?.id) !== String(id)) {
+				return
+			}
+			objectStore.setObjectItem(null)
+			this.$router.replace({ path: '/objects' })
 		},
 
 		/**

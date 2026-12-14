@@ -9,12 +9,13 @@ use OCA\OpenRegister\Db\ObjectEntity;
 use OCA\OpenRegister\Db\Schema;
 use OCA\OpenRegister\Db\SchemaMapper;
 use OCA\OpenRegister\Event\ObjectCreatedEvent;
+use OCA\OpenRegister\Event\ObjectDeletedEvent;
 use OCA\OpenRegister\Event\ObjectTransitionedEvent;
 use OCA\OpenRegister\Event\ObjectUpdatedEvent;
 use OCA\OpenRegister\Kernel\Contracts\RegisterSchemaRef;
 use OCA\OpenRegister\Listener\AnnotationNotificationListener;
 use OCA\OpenRegister\Service\Deferral\ListenerDeferralService;
-use OCA\OpenRegister\Notifications\Service\Notification\AnnotationNotificationDispatcher;
+use OCA\OpenRegister\Kernel\Contracts\Notifications\NotificationRulesInterface;
 use OCA\OpenRegister\Service\Lifecycle\TransitionActor;
 use OCA\OpenRegister\Service\Lifecycle\TransitionMove;
 use PHPUnit\Framework\MockObject\MockObject;
@@ -27,13 +28,13 @@ use PHPUnit\Framework\TestCase;
  * `updated` entries; the kill switch restores the inline dispatch pair.
  */
 class AnnotationNotificationListenerTest extends TestCase {
-	private AnnotationNotificationDispatcher&MockObject $dispatcher;
+	private NotificationRulesInterface&MockObject $dispatcher;
 	private SchemaMapper&MockObject $schemaMapper;
 	private ListenerDeferralService&MockObject $deferral;
 
 	protected function setUp(): void {
 		parent::setUp();
-		$this->dispatcher = $this->createMock(AnnotationNotificationDispatcher::class);
+		$this->dispatcher = $this->createMock(NotificationRulesInterface::class);
 		$this->schemaMapper = $this->createMock(SchemaMapper::class);
 		$this->deferral = $this->createMock(ListenerDeferralService::class);
 	}
@@ -84,10 +85,12 @@ class AnnotationNotificationListenerTest extends TestCase {
 					$this->assertSame(AnnotationNotificationDispatchJob::class, $jobClass);
 					$this->assertSame('obj-1', $entry['uuid']);
 					$this->assertSame('created', $entry['trigger']);
+					// The data as the create left it, so a later update cannot change the recipients.
+					$this->assertSame(['id' => 'obj-1', 'assignee' => null], $entry['data']);
 				}
 			);
 
-		$this->makeListener()->handle(new ObjectCreatedEvent($this->fixtureObject()));
+		$this->makeListener()->handle(new ObjectCreatedEvent($this->fixtureObject(['assignee' => null])));
 	}
 
 	public function testUpdatedEventCapturesThePreUpdateSnapshot(): void {
@@ -182,5 +185,59 @@ class AnnotationNotificationListenerTest extends TestCase {
 			],
 			$dispatched
 		);
+	}
+
+	/**
+	 * A delete dispatches `deleted` inline, even with deferral on, with `soft` in the context (#4054).
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/notificatie-engine/spec.md
+	 */
+	public function testDeletedEventDispatchesInlineWithTheSoftFlag(): void {
+		$this->schemaMapper->method('find')->willReturn($this->schemaWithNotifications());
+		$this->deferral->method('isDeferralEnabled')->willReturn(true);
+		$object = $this->fixtureObject(data: ['title' => 'gone']);
+
+		$this->deferral->expects($this->never())->method('defer');
+		$this->dispatcher->expects($this->once())->method('dispatch')
+			->with($object, 'deleted', ['soft' => true]);
+
+		$this->makeListener()->handle((new ObjectDeletedEvent(object: $object))->asSoft());
+	}
+
+	/**
+	 * A permanent delete carries `soft` false.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/notificatie-engine/spec.md
+	 */
+	public function testAPermanentDeleteDispatchesNotSoft(): void {
+		$this->schemaMapper->method('find')->willReturn($this->schemaWithNotifications());
+		$this->deferral->method('isDeferralEnabled')->willReturn(false);
+		$object = $this->fixtureObject();
+
+		$this->dispatcher->expects($this->once())->method('dispatch')
+			->with($object, 'deleted', ['soft' => false]);
+
+		$this->makeListener()->handle(new ObjectDeletedEvent(object: $object));
+	}
+
+	/**
+	 * A schema without notification rules fires nothing on delete.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/notificatie-engine/spec.md
+	 */
+	public function testADeleteOnASchemaWithoutRulesFiresNothing(): void {
+		$plain = new Schema();
+		$plain->setId(2);
+		$this->schemaMapper->method('find')->willReturn($plain);
+
+		$this->dispatcher->expects($this->never())->method('dispatch');
+
+		$this->makeListener()->handle((new ObjectDeletedEvent(object: $this->fixtureObject()))->asSoft());
 	}
 }

@@ -75,7 +75,7 @@ final class InverseRelations {
 		);
 
 		if ($relations !== []) {
-			$write->schemaProperties = ($write->schema->getProperties() ?? []);
+			$write->schemaProperties = $write->schema->getProperties();
 			$this->writeAll(relations: $relations, write: $write);
 		}
 	}//end update()

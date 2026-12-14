@@ -23,18 +23,21 @@ declare(strict_types=1);
 namespace OCA\OpenRegister\Db;
 
 use OCA\OpenRegister\Kernel\Contracts\Core\AuditHistoryInterface;
+use OCA\OpenRegister\Kernel\Contracts\Core\AuditRowInsertInterface;
 use OCA\OpenRegister\Kernel\Contracts\Core\ObjectAuditRecorderInterface;
+use OCA\OpenRegister\Kernel\Contracts\Core\RetainedAuditRowInterface;
+use OCA\OpenRegister\Kernel\Contracts\Core\ToolCallAuditInterface;
 use OCA\OpenRegister\Kernel\Contracts\ListQuery;
 use OCA\OpenRegister\Kernel\Contracts\Value\DestructionQuery;
 use DateTime;
 use DateTimeImmutable;
-use OCA\OpenRegister\Db\AuditTrail\ExportOutcome;
+use OCA\OpenRegister\Kernel\Contracts\Core\ExportOutcome;
 use OCA\OpenRegister\Db\AuditTrail\HardeningChange;
 use OCA\OpenRegister\Db\AuditTrail\PurposeRefusal;
 use OCA\OpenRegister\Db\AuditTrail\RegisterAuditEvent;
 use OCA\OpenRegister\Db\AuditTrail\SharedMasterDataRefusal;
 use OCA\OpenRegister\Db\AuditTrail\SlugBackfill;
-use OCA\OpenRegister\Db\AuditTrail\ToolInvocation;
+use OCA\OpenRegister\Kernel\Contracts\Core\ToolInvocation;
 use OCA\OpenRegister\Db\AuditTrail\ActionScope;
 use OCA\OpenRegister\Db\AuditTrail\AuditedChange;
 use OCA\OpenRegister\Service\Object\IntegrityAuditEntry;
@@ -47,7 +50,49 @@ use OCP\AppFramework\Db\Entity;
  * through which Core reads the audit history ({@see AuditHistoryInterface}), so the mapper bound
  * to this interface answers both.
  */
-interface AuditTrailMapperInterface extends ObjectAuditRecorderInterface, AuditHistoryInterface {
+interface AuditTrailMapperInterface extends ObjectAuditRecorderInterface, AuditHistoryInterface, ToolCallAuditInterface, AuditRowInsertInterface, RetainedAuditRowInterface {
+
+	/**
+	 * The columns findTrail() filters and sorts on. A key outside this list is dropped.
+	 *
+	 * @var string[]
+	 */
+	public const QUERY_COLUMNS = [
+		'id',
+		'uuid',
+		'schema',
+		'register',
+		'object',
+		'object_uuid',
+		'action',
+		'changed',
+		'user',
+		'user_name',
+		'session',
+		'request',
+		'ip_address',
+		'version',
+		'created',
+		// Flow attribution. Absent from this allowlist a filter is
+		// not rejected — it is silently DROPPED by the `continue`
+		// in findTrail(), so `?flow_run=<uuid>` would return the whole
+		// unfiltered audit trail with a 200 and read as a run that
+		// had touched everything on the instance.
+		'flow_run',
+		'flow_node',
+		'flow_step',
+		// The cause and its run. Absent from this allowlist a
+		// filter is not rejected, it is silently DROPPED by the
+		// `continue` in findTrail() — so `?cause=import` would answer the
+		// WHOLE unfiltered trail with a 200 and read as a load
+		// that had touched everything on the instance.
+		'cause',
+		'cause_run',
+		// REQ-HSA-011: the list reads one category at a time. Absent from
+		// this allowlist the filter would be dropped and the administrative
+		// rows mixed into the record history.
+		'category',
+	];
 
 	/**
 	 * The most changes one slug backfill entry lists; the rest is in the log.
@@ -253,6 +298,28 @@ interface AuditTrailMapperInterface extends ObjectAuditRecorderInterface, AuditH
 	 * @spec openspec/specs/audit-trail-immutable/spec.md#requirement-a-read-entry-names-the-access-rule-that-let-the-reader-see-the-object
 	 */
 	public function recordRead(ObjectEntity $object, ?string $ruleDigest = null, ?string $ruleVersion = null): AuditTrail;
+
+	/**
+	 * Build the `read` row of one object now and write it when the request ends.
+	 *
+	 * @param ObjectEntity $object      The object read.
+	 * @param string|null  $ruleDigest  The SHA-256 of the granting rule's canonical JSON, or null.
+	 * @param string|null  $ruleVersion The schema version that rule belonged to, or null.
+	 *
+	 * @return AuditTrail The `read` entry, not yet written.
+	 *
+	 * @spec openspec/specs/audit-trail-immutable/spec.md#requirement-every-user-facing-read-of-an-object-is-logged-as-a-read
+	 */
+	public function deferRead(ObjectEntity $object, ?string $ruleDigest = null, ?string $ruleVersion = null): AuditTrail;
+
+	/**
+	 * Write the read rows deferRead() holds.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/audit-trail-immutable/spec.md#requirement-every-user-facing-read-of-an-object-is-logged-as-a-read
+	 */
+	public function flushDeferredReads(): void;
 
 	/**
 	 * Build (but do not persist) an audit trail entity for object changes.
@@ -649,17 +716,6 @@ interface AuditTrailMapperInterface extends ObjectAuditRecorderInterface, AuditH
 	public function tombstoneObjectTrail(string $objectUuid, ActionScope $scope): int;
 
 	/**
-	 * Clear all audit trail logs (not just expired ones)
-	 *
-	 * This method deletes all audit trail logs from the database
-	 *
-	 * @return bool True if any logs were deleted, false otherwise
-	 *
-	 * @throws \Exception If the deletion fails
-	 */
-	public function clearAllLogs(): bool;
-
-	/**
 	 * Set expiry dates for audit trails based on retention period in milliseconds
 	 *
 	 * Updates the expires column for audit trails based on their creation date plus the retention period.
@@ -781,15 +837,6 @@ interface AuditTrailMapperInterface extends ObjectAuditRecorderInterface, AuditH
 	 * @return array Matching audit trail entries grouped by schema
 	 */
 	public function findByIdentifier(string $identifier): array;
-
-	/**
-	 * One page of the entries one actor produced, with the unbounded total.
-	 *
-	 * @param AuditTrail\ActorTrailQuery $query The actor, the page and the optional action and date range.
-	 *
-	 * @return array{results: array<int, AuditTrail>, total: int}
-	 */
-	public function findActorTrail(AuditTrail\ActorTrailQuery $query): array;
 
 	/**
 	 * Create one immutable, hash-chained audit record for a write that was

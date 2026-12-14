@@ -25,7 +25,6 @@ namespace OCA\OpenRegister\Tests\Unit\Kernel;
 
 use OCA\OpenRegister\Kernel\Contracts\Core\DerivedTranslationsInterface;
 use OCA\OpenRegister\Kernel\Contracts\Core\SourceLanguagesInterface;
-use OCA\OpenRegister\Service\ContractBindings;
 use OCA\OpenRegister\Service\CoreServiceBindings;
 use OCA\OpenRegister\Service\Object\SaveObject\OutdatedTranslations;
 use OCA\OpenRegister\Service\Object\SaveObject\SaveObjectValueHandlers;
@@ -38,7 +37,7 @@ final class SaveTranslationPortsBindingTest extends TestCase {
 
 	public function testTheProjectionAnswersTheSourceLanguagePort(): void {
 		self::assertTrue(is_subclass_of(TranslationProjectionService::class, SourceLanguagesInterface::class));
-		self::assertSame(TranslationProjectionService::class, ContractBindings::BINDINGS[SourceLanguagesInterface::class] ?? null);
+		self::assertSame(TranslationProjectionService::class, CoreServiceBindings::BINDINGS[SourceLanguagesInterface::class] ?? null);
 	}
 
 	public function testTheStatusServiceAnswersTheDerivedTranslationsPort(): void {

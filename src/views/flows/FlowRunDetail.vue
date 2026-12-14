@@ -84,6 +84,12 @@
 								:label="versionLabel"
 								variant="info"
 								size="small" />
+							<CnStatusBadge
+								v-if="versionLabel && versionRetired"
+								data-testid="run-detail-version-retired"
+								:label="statusLabel(versionRetired)"
+								variant="warning"
+								size="small" />
 							<span class="runPage__muted">{{
 								formatDateTime(run.created)
 							}}</span>
@@ -127,6 +133,18 @@
 					</p>
 					<p v-if="failure.error" class="runPage__alertText">
 						{{ failure.error }}
+					</p>
+				</NcNoteCard>
+
+				<NcNoteCard
+					v-if="consentWait"
+					type="warning"
+					data-testid="run-detail-consent-wait">
+					<p class="runPage__alertTitle">
+						{{ consentWait.title }}
+					</p>
+					<p v-if="consentWait.error" class="runPage__alertText">
+						{{ consentWait.error }}
 					</p>
 				</NcNoteCard>
 
@@ -464,7 +482,7 @@ import {
 	shortUuid,
 	stepRows,
 } from './flowDetail.js'
-import { flowPageHelpers, flowVersionLabel } from './flowPageHelpers.js'
+import { flowPageHelpers, flowVersionLabel, flowVersionRetiredStatus } from './flowPageHelpers.js'
 import { flowPageMethods } from './flowPageMethods.js'
 
 /**
@@ -492,6 +510,10 @@ function stoppedAtTitle(step) {
  * @return {{title: string, error: string}|null} The alert, or null
  */
 function failedRunAlert(run) {
+	// A run parked for consent carries who it waits on as its error; it has not failed.
+	if (run.status === 'awaiting_consent') {
+		return null
+	}
 	if (!RUN_FAILED_STATUSES.includes(run.status) && !run.error) {
 		return null
 	}
@@ -547,7 +569,7 @@ export default {
 		 * @spec openspec/specs/flow-and-run-detail-pages/spec.md#requirement-a-run-has-its-own-page
 		 */
 		steps() {
-			return stepRows(this.run, this.ordered, this.names)
+			return stepRows(this.run, { ordered: this.ordered, names: this.names })
 		},
 
 		/**
@@ -610,6 +632,16 @@ export default {
 		},
 
 		/**
+		 * The status of the run's pinned version when it no longer backs new
+		 * runs (deprecated, or a draft's test run); "" when it is published.
+		 *
+		 * @spec openspec/specs/flow-definition-versioning/spec.md#requirement-the-editor-states-which-version-it-is-showing-and-why-it-is-read-only
+		 */
+		versionRetired() {
+			return flowVersionRetiredStatus(this.versions, this.run?.flowVersion)
+		},
+
+		/**
 		 * The failure alert: the step a failed run stopped at, or the run's
 		 * own error when its log names no failed step.
 		 *
@@ -620,11 +652,28 @@ export default {
 			if (!this.run) {
 				return null
 			}
-			const step = failedStep(this.run, this.ordered, this.names)
+			const step = failedStep(this.run, { ordered: this.ordered, names: this.names })
 			if (step) {
 				return { title: stoppedAtTitle(step), error: step.error }
 			}
 			return failedRunAlert(this.run)
+		},
+
+		/**
+		 * The waiting alert of a run parked for consent: who it waits on, read
+		 * from the run, never labelled as a failure.
+		 *
+		 * @spec openspec/specs/delegation-grants/spec.md#requirement-work-blocked-on-consent-must-park-in-a-distinct-state
+		 * @return {{title: string, error: string}|null} The alert, or null.
+		 */
+		consentWait() {
+			if (this.run?.status !== 'awaiting_consent') {
+				return null
+			}
+			return {
+				title: t('openregister', 'Waiting for consent'),
+				error: this.run.error || '',
+			}
 		},
 
 		/**

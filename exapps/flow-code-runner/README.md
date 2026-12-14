@@ -37,8 +37,17 @@ ExApp's `APP_SECRET`; anything else is a 401.
 
 ## Install
 
-Build and push the image (`make flow-code-runner` in `exapps/`), then
-register it with AppAPI on a deploy daemon:
+The image is built and pushed by the `Flow code runner image` workflow
+(`.github/workflows/flow-code-runner-image.yml`, started by hand in the release
+window). It tags `ghcr.io/conductionnl/flow-code-runner` with the version in
+`appinfo/info.xml` and prints the digest in the run's summary: pin the image by
+that digest. The current release is
+
+```text
+ghcr.io/conductionnl/flow-code-runner:1.0.0@sha256:c73680922452ace32caa1f4c1c717c68ef2a388c8c82a30539afc11daa6f4dc3
+```
+
+(release-window run 49087202116, 13 Dec 2026). Then register it with AppAPI on a deploy daemon:
 
 ```bash
 php occ app_api:app:register flow-code-runner <daemon> \

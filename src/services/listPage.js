@@ -223,7 +223,7 @@ const inFlight = new Map()
  * @param {string} key What is being read.
  * @param {function(): Promise<object>} read Starts the read.
  * @return {Promise<object>} The read.
- * @spec openspec/changes/object-page-shares-its-context-reads/tasks.md
+ * @spec openspec/changes/archive/2026-12-11-object-page-shares-its-context-reads/tasks.md
  */
 export function shareInFlight(key, read) {
 	if (inFlight.has(key)) {
@@ -243,7 +243,7 @@ export function shareInFlight(key, read) {
  *
  * @param {...string} keys The keys to look under, in order.
  * @return {Promise<object>|null} The read.
- * @spec openspec/changes/object-page-shares-its-context-reads/tasks.md
+ * @spec openspec/changes/archive/2026-12-11-object-page-shares-its-context-reads/tasks.md
  */
 export function readInFlight(...keys) {
 	const key = keys.find((candidate) => inFlight.has(candidate))

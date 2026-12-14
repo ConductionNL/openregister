@@ -42,6 +42,28 @@ use Symfony\Component\Console\Output\OutputInterface;
  */
 class DocumentStoreMoveCommand extends Command {
 	/**
+	 * The options: name => [mode, description].
+	 *
+	 * @var array<string, array{0: int, 1: string}>
+	 */
+	private const OPTIONS = [
+		'to'                       => [
+			InputOption::VALUE_REQUIRED,
+			'The target folder in the openregister account\'s home, on the new storage.',
+		],
+		'register'                 => [InputOption::VALUE_REQUIRED, 'Move only this register (its id).'],
+		'dry-run'                  => [InputOption::VALUE_NONE, 'Report what would be moved and what would stop it; change nothing.'],
+		'without-earlier-versions' => [
+			InputOption::VALUE_NONE,
+			'Move files with earlier versions to a target that keeps none, recording it per file.',
+		],
+		'purge-source'             => [
+			InputOption::VALUE_NONE,
+			'Delete the old tree, only when every file in it has a verified copy.',
+		],
+	];
+
+	/**
 	 * Constructor.
 	 *
 	 * @param DocumentStoreMove $move The move.
@@ -63,28 +85,10 @@ class DocumentStoreMoveCommand extends Command {
 	 */
 	protected function configure(): void {
 		$this->setName(name: 'openregister:document-store:move')
-			->setDescription(description: 'Move OpenRegister\'s documents to a folder on another storage, or purge the old one.')
-			->addOption(
-				name: 'to',
-				mode: InputOption::VALUE_REQUIRED,
-				description: 'The target folder in the openregister account\'s home, on the new storage.'
-			)
-			->addOption(name: 'register', mode: InputOption::VALUE_REQUIRED, description: 'Move only this register (its id).')
-			->addOption(
-				name: 'dry-run',
-				mode: InputOption::VALUE_NONE,
-				description: 'Report what would be moved and what would stop it; change nothing.'
-			)
-			->addOption(
-				name: 'without-earlier-versions',
-				mode: InputOption::VALUE_NONE,
-				description: 'Move files with earlier versions to a target that keeps none, recording it per file.'
-			)
-			->addOption(
-				name: 'purge-source',
-				mode: InputOption::VALUE_NONE,
-				description: 'Delete the old tree, only when every file in it has a verified copy.'
-			);
+			->setDescription(description: 'Move OpenRegister\'s documents to a folder on another storage, or purge the old one.');
+		foreach (self::OPTIONS as $name => [$mode, $description]) {
+			$this->addOption(name: $name, mode: $mode, description: $description);
+		}
 	}//end configure()
 
 	/**
@@ -107,6 +111,18 @@ class DocumentStoreMoveCommand extends Command {
 			return Command::FAILURE;
 		}
 
+		return $this->runMove(options: $options, output: $output);
+	}//end execute()
+
+	/**
+	 * Run the move and print every register's outcome and the root switch.
+	 *
+	 * @param DocumentStoreMoveOptions $options The run's options.
+	 * @param OutputInterface          $output  Console output.
+	 *
+	 * @return int Command::SUCCESS, or Command::FAILURE when anything was refused.
+	 */
+	private function runMove(DocumentStoreMoveOptions $options, OutputInterface $output): int {
 		try {
 			$result = $this->move->move(options: $options);
 		} catch (\Throwable $e) {
@@ -114,17 +130,30 @@ class DocumentStoreMoveCommand extends Command {
 			return Command::FAILURE;
 		}
 
+		if ($this->printReport(result: $result, options: $options, output: $output) === true) {
+			return Command::FAILURE;
+		}
+
+		return Command::SUCCESS;
+	}//end runMove()
+
+	/**
+	 * Print every register's outcome and, when it happened, the root switch.
+	 *
+	 * @param array{outcomes: list<DocumentMoveOutcome>, rootSwitched: bool} $result  The move's result.
+	 * @param DocumentStoreMoveOptions                                       $options The run's options.
+	 * @param OutputInterface                                                $output  Console output.
+	 *
+	 * @return bool Whether any register was refused.
+	 */
+	private function printReport(array $result, DocumentStoreMoveOptions $options, OutputInterface $output): bool {
 		$refused = $this->printOutcomes(outcomes: $result['outcomes'], output: $output);
 		if ($result['rootSwitched'] === true) {
 			$output->writeln(messages: sprintf('Every register is switched: the document store root is now "%s".', $options->targetPath()));
 		}
 
-		if ($refused === true) {
-			return Command::FAILURE;
-		}
-
-		return Command::SUCCESS;
-	}//end execute()
+		return $refused;
+	}//end printReport()
 
 	/**
 	 * The run's options from the input, or null after printing why they are refused.
@@ -135,25 +164,39 @@ class DocumentStoreMoveCommand extends Command {
 	 * @return DocumentStoreMoveOptions|null
 	 */
 	private function options(InputInterface $input, OutputInterface $output): ?DocumentStoreMoveOptions {
-		$target = (string)$input->getOption('to');
-		if ($target === '') {
-			$output->writeln(messages: '<error>Pass --to with the target folder, or --purge-source.</error>');
-			return null;
-		}
-
-		$register = $input->getOption('register');
-		if ($register !== null && self::registerId(value: $register) === null) {
-			$output->writeln(messages: '<error>--register takes a register id.</error>');
+		$refusal = self::optionsRefusal(input: $input);
+		if ($refusal !== null) {
+			$output->writeln(messages: sprintf('<error>%s</error>', $refusal));
 			return null;
 		}
 
 		return new DocumentStoreMoveOptions(
-			target: $target,
-			registerId: self::registerId(value: $register),
+			target: (string)$input->getOption('to'),
+			registerId: self::registerId(value: $input->getOption('register')),
 			dryRun: ($input->getOption('dry-run') === true),
 			withoutVersions: ($input->getOption('without-earlier-versions') === true),
 		);
 	}//end options()
+
+	/**
+	 * Why the input's options are refused, or null when they are usable.
+	 *
+	 * @param InputInterface $input Console input.
+	 *
+	 * @return string|null
+	 */
+	private static function optionsRefusal(InputInterface $input): ?string {
+		if ((string)$input->getOption('to') === '') {
+			return 'Pass --to with the target folder, or --purge-source.';
+		}
+
+		$register = $input->getOption('register');
+		if ($register !== null && self::registerId(value: $register) === null) {
+			return '--register takes a register id.';
+		}
+
+		return null;
+	}//end optionsRefusal()
 
 	/**
 	 * Print every register's outcome.
@@ -194,17 +237,25 @@ class DocumentStoreMoveCommand extends Command {
 			return Command::SUCCESS;
 		}
 
-		$output->writeln(messages: sprintf(
-			'<error>Nothing deleted: %d items in "%s" have no verified copy:</error>',
-			count($result['unmapped']),
-			$result['path']
-		));
-		foreach ($result['unmapped'] as $path) {
-			$output->writeln(messages: sprintf('  %s', $path));
-		}
-
+		self::printPurgeRefusal(path: $result['path'], unmapped: $result['unmapped'], output: $output);
 		return Command::FAILURE;
 	}//end purge()
+
+	/**
+	 * Print why the purge deleted nothing: the items without a verified copy.
+	 *
+	 * @param string          $path     The old tree.
+	 * @param list<string>    $unmapped The items without a verified copy.
+	 * @param OutputInterface $output   Console output.
+	 *
+	 * @return void
+	 */
+	private static function printPurgeRefusal(string $path, array $unmapped, OutputInterface $output): void {
+		$output->writeln(
+			messages: sprintf('<error>Nothing deleted: %d items in "%s" have no verified copy:</error>', count($unmapped), $path)
+		);
+		self::printList(prefix: '  ', lines: $unmapped, output: $output);
+	}//end printPurgeRefusal()
 
 	/**
 	 * Print one register's line, its refusals and its notes.
@@ -215,32 +266,48 @@ class DocumentStoreMoveCommand extends Command {
 	 * @return void
 	 */
 	private function printOutcome(DocumentMoveOutcome $outcome, OutputInterface $output): void {
+		$output->writeln(messages: self::outcomeLine(outcome: $outcome));
+		self::printList(prefix: '  refused: ', lines: $outcome->refusals, output: $output);
+		self::printList(prefix: '  note: ', lines: $outcome->notes, output: $output);
+	}//end printOutcome()
+
+	/**
+	 * One register's summary line.
+	 *
+	 * @param DocumentMoveOutcome $outcome The register's outcome.
+	 *
+	 * @return string
+	 */
+	private static function outcomeLine(DocumentMoveOutcome $outcome): string {
 		$state = $outcome->state;
 		if ($outcome->isRefused() === true) {
 			$state = DocumentMoveOutcome::REFUSED;
 		}
 
-		$output->writeln(
-			messages: sprintf(
-				'Register %d (%s): %s; %d folders, %d files, %d earlier versions, %d shares, %d objects.',
-				$outcome->registerId,
-				$outcome->name,
-				$state,
-				$outcome->folders,
-				$outcome->files,
-				$outcome->versions,
-				$outcome->shares,
-				$outcome->objects
-			)
+		$counts = [$outcome->folders, $outcome->files, $outcome->versions, $outcome->shares, $outcome->objects];
+		return sprintf(
+			'Register %d (%s): %s; %d folders, %d files, %d earlier versions, %d shares, %d objects.',
+			$outcome->registerId,
+			$outcome->name,
+			$state,
+			...$counts
 		);
-		foreach ($outcome->refusals as $reason) {
-			$output->writeln(messages: sprintf('  refused: %s', $reason));
-		}
+	}//end outcomeLine()
 
-		foreach ($outcome->notes as $note) {
-			$output->writeln(messages: sprintf('  note: %s', $note));
+	/**
+	 * Print each line with a prefix.
+	 *
+	 * @param string          $prefix The prefix.
+	 * @param list<string>    $lines  The lines.
+	 * @param OutputInterface $output Console output.
+	 *
+	 * @return void
+	 */
+	private static function printList(string $prefix, array $lines, OutputInterface $output): void {
+		foreach ($lines as $line) {
+			$output->writeln(messages: $prefix.$line);
 		}
-	}//end printOutcome()
+	}//end printList()
 
 	/**
 	 * The --register value as an id, or null.

@@ -208,22 +208,18 @@ class ObjectActionsController extends Controller {
 	 * @return JSONResponse `{actions: [...]}`.
 	 *
 	 * @no-admin-idor-exempt Takes no object id: it lists the schema's bulk actions.
-	 *   ObjectActionList::forSelection() keeps an entry only when ObjectActionGate::may()
-	 *   grants the caller its right at schema level with RBAC on; each object is
-	 *   checked again when the action runs on it. The schema itself is loaded without
-	 *   RBAC or multitenancy (MacroActionResolver::loadSchema()), so where neither the
-	 *   schema nor its register declares authorization (default-open unless default-closed
-	 *   is enforced) any signed-in user sees that schema's action declarations (key,
-	 *   label, description, inputs and the rest of ObjectActionList's shape), also for a
-	 *   schema of another organisation. No object data is returned.
+	 *   The schema is loaded within the caller's organisation and answers 404 unless the
+	 *   caller may read it at schema level with RBAC on (#4926). ObjectActionList::forSelection()
+	 *   then keeps an entry only when ObjectActionGate::may() grants the caller its right;
+	 *   each object is checked again when the action runs on it. No object data is returned.
 	 *
 	 * @spec openspec/changes/archive/2026-12-06-object-actions-declared-and-run/specs/object-actions/spec.md#requirement-selections-run-per-object-and-large-selections-become-a-bulk-job
 	 */
 	#[NoAdminRequired]
 	#[NoCSRFRequired]
 	public function selection(string $register, string $schema): JSONResponse {
-		$subjectSchema = $this->macros->loadSchema(schema: $schema);
-		if ($subjectSchema === null) {
+		$subjectSchema = $this->macros->loadSchemaInScope(schema: $schema);
+		if ($subjectSchema === null || $this->list->maySeeSelection(schema: $subjectSchema) === false) {
 			return new JSONResponse(['error' => 'No such schema'], Http::STATUS_NOT_FOUND);
 		}
 
@@ -241,6 +237,10 @@ class ObjectActionsController extends Controller {
 	 * @return JSONResponse The outcome, or 202 with the run for async and suspended runs.
 	 *
 	 * @spec openspec/changes/archive/2026-12-06-object-actions-declared-and-run/specs/object-actions/spec.md#requirement-running-an-action-validates-inputs-checks-the-right-and-the-precondition-then-executes-its-body
+	 *
+	 * @no-admin-idor-exempt Guarded downstream: subjectOf() finds the object through ObjectService (read RBAC + multitenancy), 'no such object'
+	 *   otherwise; ObjectActionRunner runs the action through the object's save path, so its guards, condition, transition
+	 *   authorization and the caller's update RBAC still apply.
 	 */
 	#[NoAdminRequired]
 	public function invoke(string $register, string $schema, string $id, string $key): JSONResponse {
@@ -261,6 +261,10 @@ class ObjectActionsController extends Controller {
 	 * @return JSONResponse The summary per object and `next`.
 	 *
 	 * @spec openspec/changes/archive/2026-12-06-object-actions-declared-and-run/specs/object-actions/spec.md#requirement-selections-run-per-object-and-large-selections-become-a-bulk-job
+	 *
+	 * @no-admin-idor-exempt Guarded per object: each selected id goes through subjectOf() (read RBAC + multitenancy) and ObjectActionRunner (save
+	 *   path: guards, transition authorization, update RBAC); a selection above the limit becomes a bulk job whose executor
+	 *   checks the update right on every object.
 	 */
 	#[NoAdminRequired]
 	public function invokeOnSelection(string $register, string $schema, string $key): JSONResponse {

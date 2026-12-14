@@ -20,6 +20,8 @@ declare(strict_types=1);
 
 namespace OCA\OpenRegister\Service\Integration;
 
+use OCA\OpenRegister\Kernel\Compat\DirectServiceAliases;
+use OCA\OpenRegister\Listener\IntegrationsListenerBindings;
 use OCP\AppFramework\Bootstrap\IRegistrationContext;
 
 /**
@@ -27,8 +29,9 @@ use OCP\AppFramework\Bootstrap\IRegistrationContext;
  * this class keeps the entry points its callers use.
  *
  * Registers the integration registry, the external integration router, the
- * built-in integration providers and the services around them, and adds the
- * providers and the leaf loader to the registry at boot.
+ * built-in integration providers and the services around them, the calendar
+ * provider and the proxy-aware outbound HTTP client, and adds the providers,
+ * the leaf loader and the cloud-federation provider at boot.
  *
  * Application::register() calls register() once; Application::boot() calls boot() once.
  */
@@ -45,6 +48,13 @@ final class IntegrationRegistrar {
 	 * @var array<class-string, class-string>
 	 */
 	public const BINDINGS = IntegrationWiring::BINDINGS;
+
+	/**
+	 * The listener contracts the ordered listener list registers, bound to their Integrations listener.
+	 *
+	 * @var array<class-string, class-string>
+	 */
+	public const LISTENER_BINDINGS = IntegrationsListenerBindings::BINDINGS;
 
 	/**
 	 * Register the IntegrationRegistry + ExternalIntegrationRouter
@@ -65,7 +75,28 @@ final class IntegrationRegistrar {
 	 */
 	public static function register(IRegistrationContext $context): void {
 		IntegrationWiring::register(context: $context);
+		IntegrationWiring::registerOutboundClient(context: $context);
+		foreach (self::LISTENER_BINDINGS as $contract => $listener) {
+			DirectServiceAliases::alias(context: $context, alias: $contract, target: $listener);
+		}
 	}//end register()
+
+	/**
+	 * Register OpenRegister's OCM cloud-federation provider with Nextcloud.
+	 *
+	 * Application::boot() calls it once, at the point it registered the
+	 * provider itself before. Guarded: without a federation stack OpenRegister
+	 * still runs and federation is simply not offered.
+	 *
+	 * @param mixed $server Server container (passed in from boot()).
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/federation/spec.md#requirement-an-object-is-shared-with-a-principal-at-another-instance-with-a-two-sided-lifecycle-req-pcf-001
+	 */
+	public static function bootFederation($server): void {
+		IntegrationWiring::bootFederation(server: $server);
+	}//end bootFederation()
 
 	/**
 	 * Install the loader that adds every built-in provider to the shared

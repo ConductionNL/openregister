@@ -25,7 +25,7 @@ namespace OCA\OpenRegister\Service\Configuration;
 
 use OCA\OpenRegister\Db\Configuration;
 use OCA\OpenRegister\Db\ConfigurationMapperInterface;
-use OCA\OpenRegister\Service\OrganisationServiceInterface;
+use OCA\OpenRegister\Kernel\Contracts\Core\TenancyInterface;
 use OCP\ISession;
 
 /**
@@ -59,14 +59,14 @@ class CacheHandler {
 	/**
 	 * CacheHandler constructor
 	 *
-	 * @param ISession $session Session for caching
+	 * @param ISession                     $session             Session for caching
 	 * @param ConfigurationMapperInterface $configurationMapper Mapper for configurations
-	 * @param OrganisationServiceInterface $organisationService Organisation service
+	 * @param TenancyInterface             $tenancy             The active organisation
 	 */
 	public function __construct(
 		private readonly ISession $session,
 		private readonly ConfigurationMapperInterface $configurationMapper,
-		private readonly OrganisationServiceInterface $organisationService,
+		private readonly TenancyInterface $tenancy,
 	) {
 	}//end __construct()
 
@@ -82,8 +82,8 @@ class CacheHandler {
 	 * @spec openspec/specs/faceting-configuration/spec.md#requirement-metadata-facets-via-self-namespace
 	 */
 	public function getConfigurationsForActiveOrganisation(): array {
-		// Step 1: Get active organisation from organisation service.
-		$activeOrg = $this->organisationService->getActiveOrganisation();
+		// Step 1: Get the active organisation.
+		$activeOrg = $this->tenancy->getActiveOrganisation();
 		if ($activeOrg === null) {
 			// No active organisation - return empty array.
 			return [];

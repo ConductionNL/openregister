@@ -33,6 +33,7 @@ namespace OCA\OpenRegister\Tests\Unit\AppHost\Repair;
 
 use OCA\OpenRegister\AppHost\Repair\GenericInitializeActions;
 use OCA\OpenRegister\AppHost\Service\GenericActionAuthService;
+use OCA\OpenRegister\Tests\Support\FunctionShadow;
 use OCP\App\IAppManager;
 use OCP\IAppConfig;
 use OCP\IGroupManager;
@@ -67,6 +68,7 @@ class GenericInitializeActionsTest extends TestCase {
 	 * @return void
 	 */
 	protected function tearDown(): void {
+		FunctionShadow::reset();
 		if ($this->appDir !== '' && is_dir($this->appDir) === true) {
 			@unlink($this->appDir . '/lib/actions.seed.json');
 			@rmdir($this->appDir . '/lib');
@@ -168,6 +170,31 @@ class GenericInitializeActionsTest extends TestCase {
 		);
 
 	}//end testAnEmptyMatrixIsSeededFromTheFile()
+
+	/**
+	 * A seed file that exists but cannot be read leaves the matrix as it is,
+	 * with a warning saying so.
+	 *
+	 * @return void
+	 */
+	public function testAnUnreadableSeedLeavesTheMatrixUnchanged(): void {
+		$actionAuth = $this->actionAuth();
+		$actionAuth->setMatrix(['item.publish' => ['@authenticated']]);
+		$dir = $this->seedDir(['item.publish' => ['@authenticated'], 'item.read' => ['@authenticated']]);
+		FunctionShadow::override(
+			'file_get_contents',
+			static fn (array $args, callable $real): mixed => str_ends_with((string)$args[0], '/actions.seed.json') ? false : $real(...$args)
+		);
+		$output = $this->createMock(IOutput::class);
+		$output->expects($this->once())->method('warning')
+			->with('Could not read actions.seed.json — matrix left unchanged (default-deny).');
+		$output->expects($this->never())->method('info');
+
+		$this->repair($actionAuth, $dir)->run($output);
+
+		$this->assertSame(['item.publish' => ['@authenticated']], $actionAuth->getMatrix());
+
+	}//end testAnUnreadableSeedLeavesTheMatrixUnchanged()
 
 	/**
 	 * THE DEFECT: an action added to the seed after the first run never arrived.

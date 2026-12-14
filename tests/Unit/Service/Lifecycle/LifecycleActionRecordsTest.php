@@ -58,6 +58,9 @@ use RuntimeException;
  * @uses   \OCA\OpenRegister\Event\AbstractObjectEntityEvent
  * @uses   \OCA\OpenRegister\Lifecycle\Action\SetFieldsAction
  * @uses   \OCA\OpenRegister\Lifecycle\LifecycleActionContext
+ * @uses \OCA\OpenRegister\Kernel\Compat\ImplementationForm
+ * @uses \OCA\OpenRegister\Lifecycle\LifecycleActionInvoker
+ * @uses \OCA\OpenRegister\Service\AutomationRecordDraft
  */
 final class LifecycleActionRecordsTest extends TestCase {
 

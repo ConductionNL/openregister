@@ -203,18 +203,21 @@ class TaskMetricsProviderTest extends TestCase {
 	}//end testTheProviderIsAnEngineMetricsProvider()
 
 	/**
-	 * The manifest's `provider` descriptor names the sample the provider
-	 * actually emits. The engine renders the PROVIDER's name, so a drift here
-	 * would publish a metric no dashboard is looking for while the manifest
-	 * kept advertising the old one.
+	 * The manifest's one `provider` descriptor publishes the overdue gauge. The
+	 * engine renders the PROVIDER's family names; the descriptor is named like
+	 * none of them, because a provider descriptor named like one family
+	 * receives that family alone and the other provider metrics disappear.
 	 *
 	 * @return void
 	 */
 	public function testTheManifestDescriptorNamesTheSampleTheProviderEmits(): void {
-		$descriptor = $this->declaredMetric(name: TaskMetricsProvider::METRIC_NAME);
+		// The provider entry is named like none of the provider's families, so it
+		// receives all of them, the overdue gauge included (REQ-AHO-GRP-001).
+		$descriptor = $this->declaredMetric(name: 'provider_families');
 
 		$this->assertSame('gauge', $descriptor['type'] ?? null);
 		$this->assertSame('provider', $descriptor['source']['kind'] ?? null);
+		$this->assertNotSame(TaskMetricsProvider::METRIC_NAME, $descriptor['name'] ?? null);
 	}//end testTheManifestDescriptorNamesTheSampleTheProviderEmits()
 
 	/**
@@ -243,7 +246,7 @@ class TaskMetricsProviderTest extends TestCase {
 
 		$names = array_map(static fn ($descriptor): string => $descriptor->name, $parsed->metrics);
 		$this->assertContains('tasks_total', $names);
-		$this->assertContains(TaskMetricsProvider::METRIC_NAME, $names);
+		$this->assertContains('provider_families', $names);
 		$this->assertSame([], $parsed->diagnostics, 'the observability block MUST parse without diagnostics');
 	}//end testBothTaskMetricsParseThroughTheEngineValidator()
 }//end class

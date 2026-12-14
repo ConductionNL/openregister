@@ -15,6 +15,10 @@
 				<span class="register-languages-editor__lang">
 					{{ lang.toUpperCase() }}
 					<span
+						v-if="nativeName(lang)"
+						class="register-languages-editor__native"
+						:lang="lang">{{ nativeName(lang) }}</span>
+					<span
 						v-if="idx === 0"
 						class="register-languages-editor__default"
 						>{{ defaultLabel }}</span
@@ -51,6 +55,35 @@
 		<p v-else class="register-languages-editor__empty">
 			{{ emptyLabel }}
 		</p>
+		<div
+			v-if="confirming"
+			role="alertdialog"
+			:aria-label="removeLabel"
+			class="register-languages-editor__confirm">
+			<p class="register-languages-editor__confirm-text">
+				<strong>{{ confirming.toUpperCase() }}</strong>:
+				{{
+					t(
+						'openregister',
+						'Removing a language does not delete existing translations. They will be hidden but preserved.',
+					)
+				}}
+			</p>
+			<div class="register-languages-editor__row-actions">
+				<button
+					type="button"
+					class="register-languages-editor__btn register-languages-editor__btn--danger"
+					@click="confirmRemove">
+					{{ t('openregister', 'Remove') }}
+				</button>
+				<button
+					type="button"
+					class="register-languages-editor__btn"
+					@click="cancelRemove">
+					{{ t('openregister', 'Cancel') }}
+				</button>
+			</div>
+		</div>
 
 		<form class="register-languages-editor__add" @submit.prevent="addCurrent">
 			<input
@@ -61,7 +94,17 @@
 				:disabled="disabled"
 				maxlength="35"
 				class="register-languages-editor__input"
+				:list="suggestionsId"
 				@keydown.enter.prevent="addCurrent" />
+			<datalist :id="suggestionsId" class="register-languages-editor__suggestions">
+				<option
+					v-for="option in suggestions"
+					:key="option.code"
+					:value="option.code"
+					:label="option.label">
+					{{ option.label }}
+				</option>
+			</datalist>
 			<button
 				type="submit"
 				class="register-languages-editor__btn"
@@ -76,7 +119,43 @@
 </template>
 
 <script>
+import { translate as t } from '@nextcloud/l10n'
+
 const BCP_47_RE = /^[A-Za-z]{2,3}(?:-[A-Za-z0-9]{2,8})*$/
+
+/**
+ * Every ISO 639-1 language code, offered as suggestions when a language is added.
+ */
+const ISO_639_1 = (
+	'aa ab ae af ak am an ar as av ay az ba be bg bi bm bn bo br bs ca ce ch co cr cs cu cv cy '
+	+ 'da de dv dz ee el en eo es et eu fa ff fi fj fo fr fy ga gd gl gn gu gv ha he hi ho hr ht '
+	+ 'hu hy hz ia id ie ig ii ik io is it iu ja jv ka kg ki kj kk kl km kn ko kr ks ku kv kw ky '
+	+ 'la lb lg li ln lo lt lu lv mg mh mi mk ml mn mr ms mt my na nb nd ne ng nl nn no nr nv ny '
+	+ 'oc oj om or os pa pi pl ps pt qu rm rn ro ru rw sa sc sd se sg si sk sl sm sn so sq sr ss '
+	+ 'st su sv sw ta te tg th ti tk tl tn to tr ts tt tw ty ug uk ur uz ve vi vo wa wo xh yi yo '
+	+ 'za zh zu'
+).split(' ')
+
+/**
+ * Next id for the suggestions list, unique per editor on the page.
+ */
+let suggestionsSeq = 0
+
+/**
+ * A language's name in that language itself ("Nederlands" for nl), as the
+ * browser knows it, or '' when the browser has no name for the tag.
+ *
+ * @param {string} tag The BCP 47 tag.
+ * @return {string} The native name.
+ */
+export function nativeLanguageName(tag) {
+	try {
+		const name = new Intl.DisplayNames([tag], { type: 'language' }).of(tag)
+		return name && name.toLowerCase() !== String(tag).toLowerCase() ? name : ''
+	} catch {
+		return ''
+	}
+}
 
 /**
  * Ordered list editor for `Register::languages`.
@@ -176,6 +255,9 @@ export default {
 		return {
 			draft: '',
 			error: null,
+			// The tag whose removal waits for the admin's confirmation.
+			confirming: null,
+			suggestionsId: `register-languages-editor-suggestions-${++suggestionsSeq}`,
 		}
 	},
 
@@ -197,9 +279,37 @@ export default {
 		normalizedDraft() {
 			return (this.draft || '').trim().toLowerCase()
 		},
+
+		/**
+		 * Every ISO 639-1 language not yet in the list, named in its own
+		 * language with its code: "Nederlands (nl)".
+		 *
+		 * @spec openspec/specs/register-i18n/spec.md#language-selector-shows-native-names
+		 * @return {Array<{code: string, label: string}>} The suggestions.
+		 */
+		suggestions() {
+			const taken = new Set((this.value || []).map((lang) => String(lang).toLowerCase()))
+			return ISO_639_1
+				.filter((code) => !taken.has(code))
+				.map((code) => {
+					const name = nativeLanguageName(code)
+					return { code, label: name ? `${name} (${code})` : code }
+				})
+		},
 	},
 
 	methods: {
+		t,
+
+		/**
+		 * @param {string} tag The BCP 47 tag.
+		 * @spec openspec/specs/register-i18n/spec.md#language-selector-shows-native-names
+		 * @return {string} The language's name in itself, or ''.
+		 */
+		nativeName(tag) {
+			return nativeLanguageName(tag)
+		},
+
 		/**
 		 * @param {string} candidate
 		 * @spec exclude client-side BCP-47/duplicate validation helper, UI plumbing
@@ -244,9 +354,38 @@ export default {
 		 */
 		remove(idx) {
 			if (this.disabled) return
-			const next = [...(this.value || [])]
-			next.splice(idx, 1)
-			this.$emit('input', next)
+			// The first language is the register default: removing it would
+			// silently promote another one, so the admin changes the default first.
+			if (idx === 0) {
+				this.confirming = null
+				this.error = t(
+					'openregister',
+					'The default language cannot be removed. Change the default language first.',
+				)
+				return
+			}
+			this.error = null
+			this.confirming = (this.value || [])[idx] ?? null
+		},
+
+		/**
+		 * Remove the language waiting for confirmation. Its translations stay in
+		 * the objects; only the register's list changes.
+		 *
+		 * @spec openspec/specs/register-i18n/spec.md#remove-a-language-from-a-register
+		 */
+		confirmRemove() {
+			const tag = this.confirming
+			this.confirming = null
+			if (this.disabled || tag === null) return
+			this.$emit('input', (this.value || []).filter((lang) => lang !== tag))
+		},
+
+		/**
+		 * @spec exclude closes the remove confirmation without a change, UI plumbing
+		 */
+		cancelRemove() {
+			this.confirming = null
 		},
 
 		/**
@@ -362,6 +501,25 @@ export default {
 
 .register-languages-editor__btn--danger {
 	color: var(--color-error, #c0392b);
+}
+
+.register-languages-editor__native {
+	font-weight: 400;
+	color: var(--color-text-maxcontrast, #555);
+}
+
+.register-languages-editor__confirm {
+	display: flex;
+	flex-direction: column;
+	gap: 6px;
+	padding: 8px 10px;
+	border: 1px solid var(--color-warning, #c28800);
+	border-radius: 4px;
+}
+
+.register-languages-editor__confirm-text {
+	font-size: 0.8rem;
+	margin: 0;
 }
 
 .register-languages-editor__error {

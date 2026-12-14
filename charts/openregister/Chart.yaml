@@ -1,10 +1,10 @@
 # Rendered from ConductionNL/.github templates/app-deploy.
 apiVersion: v2
 name: openregister
-description: Nextcloud with openregister and OpenRegister, on the official Nextcloud chart. For evaluation and test environments.
+description: Nextcloud with openregister and OpenRegister, on the official Nextcloud chart. For demos and local development only, not for production.
 type: application
 version: 0.1.0
-appVersion: "latest"
+appVersion: "2.2.0-dev.20261209143534"
 home: https://github.com/ConductionNL/openregister
 sources:
   - https://github.com/ConductionNL/openregister

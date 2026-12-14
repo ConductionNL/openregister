@@ -178,7 +178,7 @@ class DeferredEventSnapshots {
 			'id' => $id,
 			'uuid' => $object->getUuid(),
 			'self' => $self,
-			'object' => ($object->getObject() ?? []),
+			'object' => ($object->getObject()),
 		];
 	}//end payloadOf()
 

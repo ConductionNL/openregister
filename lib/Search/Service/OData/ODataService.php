@@ -40,11 +40,7 @@ use OCA\OpenRegister\Db\RegisterMapperInterface;
 use OCA\OpenRegister\Db\Schema;
 use OCA\OpenRegister\Db\SchemaMapperInterface;
 use OCA\OpenRegister\Exception\EncryptedFieldFilterException;
-use OCA\OpenRegister\Kernel\Contracts\ExplicitRevealMaskerInterface;
-use OCA\OpenRegister\Kernel\Contracts\PropertyReadRulesInterface;
-use OCA\OpenRegister\Kernel\Contracts\ReadPurposeCheckInterface;
 use OCA\OpenRegister\Kernel\Contracts\ReadPurposeRefusalReaderInterface;
-use OCA\OpenRegister\Kernel\Contracts\SchemaPermissionCheckInterface;
 use OCA\OpenRegister\Kernel\Contracts\ObjectOperationsInterface;
 use OCA\OpenRegister\Service\Schemas\SchemaRefInRegister;
 use Throwable;
@@ -77,13 +73,10 @@ class ODataService {
 	/**
 	 * Constructor.
 	 *
-	 * @param RegisterMapperInterface        $registers    Finds and lists registers, with the caller's rights.
-	 * @param SchemaMapperInterface          $schemas      Finds schemas, with the caller's rights.
-	 * @param ObjectOperationsInterface      $objects      Runs the search.
-	 * @param SchemaPermissionCheckInterface $permissions  The schema-level read check.
-	 * @param PropertyReadRulesInterface     $propertyRbac The property-level read rules.
-	 * @param ExplicitRevealMaskerInterface  $masks        Masks every explicit-reveal value (no grant over OData).
-	 * @param ReadPurposeCheckInterface|null $purposeGuard The doelbinding guard, null where absent.
+	 * @param RegisterMapperInterface   $registers Finds and lists registers, with the caller's rights.
+	 * @param SchemaMapperInterface     $schemas   Finds schemas, with the caller's rights.
+	 * @param ObjectOperationsInterface $objects   Runs the search.
+	 * @param ODataReadRules            $rules     The schema and property read rules, the mask and the purpose guard.
 	 *
 	 * @spec openspec/specs/rapportage-bi-export/spec.md#requirement-the-system-must-provide-an-odata-v4-endpoint-for-external-bi-tool-integration
 	 */
@@ -91,10 +84,7 @@ class ODataService {
 		private readonly RegisterMapperInterface $registers,
 		private readonly SchemaMapperInterface $schemas,
 		private readonly ObjectOperationsInterface $objects,
-		private readonly SchemaPermissionCheckInterface $permissions,
-		private readonly PropertyReadRulesInterface $propertyRbac,
-		private readonly ExplicitRevealMaskerInterface $masks,
-		private readonly ?ReadPurposeCheckInterface $purposeGuard = null,
+		private readonly ODataReadRules $rules,
 	) {
 	}//end __construct()
 
@@ -296,7 +286,7 @@ class ODataService {
 		$declared = [];
 		$xml = '<EntityType Name="'.$name.'" OpenType="true"><Key><PropertyRef Name="id"/></Key>'
 			.'<Property Name="id" Type="Edm.String" Nullable="false"/>';
-		foreach (($schema->getProperties() ?? []) as $property => $definition) {
+		foreach ($schema->getProperties() as $property => $definition) {
 			$type = null;
 			if (is_array($definition) === true) {
 				$type = self::edmType(definition: $definition);
@@ -312,7 +302,7 @@ class ODataService {
 
 		$metaTypes = ['created' => 'Edm.DateTimeOffset', 'updated' => 'Edm.DateTimeOffset', 'owner' => 'Edm.String', 'organisation' => 'Edm.String'];
 		foreach ($metaTypes as $meta => $type) {
-			if (in_array($meta, $declared, true) === false && array_key_exists($meta, ($schema->getProperties() ?? [])) === false) {
+			if (in_array($meta, $declared, true) === false && array_key_exists($meta, $schema->getProperties()) === false) {
 				$xml .= '<Property Name="'.$meta.'" Type="'.$type.'"/>';
 			}
 		}
@@ -351,10 +341,10 @@ class ODataService {
 	 * @return array<string, mixed>
 	 */
 	private function entity(Schema $schema, mixed $item, ODataQueryTranslator $translator, ?array $select): array {
-		$readable = fn (array $probe): array => $this->propertyRbac->filterReadableProperties($schema, $probe);
+		$readable = fn (array $probe): array => $this->rules->propertyRbac->filterReadableProperties($schema, $probe);
 		[$data, $meta] = $this->recordAndMeta(item: $item, readable: $readable);
 
-		$data = $this->masks->masked(schema: $schema, object: $data);
+		$data = $this->rules->masks->masked(schema: $schema, object: $data);
 
 		$entity = ['id' => (string)($meta['id'] ?? '')];
 		foreach ($data as $key => $value) {
@@ -409,7 +399,7 @@ class ODataService {
 	 */
 	private function recordAndMeta(mixed $item, callable $readable): array {
 		if ($item instanceof ObjectEntity === true) {
-			$data = $item->filterAsRecord(data: ($item->getObject() ?? []), filter: $readable);
+			$data = $item->filterAsRecord(data: $item->getObject(), filter: $readable);
 			$meta = [
 				'id' => $item->getUuid(),
 				'created' => $item->getCreated(),
@@ -461,15 +451,15 @@ class ODataService {
 			throw ODataRefusal::notFound();
 		}
 
-		if (in_array($schema->getId(), array_map('intval', ($register->getSchemas() ?? [])), true) === false
+		if (in_array($schema->getId(), array_map('intval', $register->getSchemas()), true) === false
 			|| $this->mayRead(schema: $schema) === false
 		) {
 			throw ODataRefusal::notFound();
 		}
 
-		if ($this->purposeGuard !== null) {
+		if ($this->rules->purposeGuard !== null) {
 			try {
-				$this->purposeGuard->enforce(register: $register, schema: $schema);
+				$this->rules->purposeGuard->enforce(register: $register, schema: $schema);
 			} catch (ReadPurposeRefusalReaderInterface $refusal) {
 				throw ODataRefusal::purpose(refusal: $refusal);
 			}
@@ -501,7 +491,7 @@ class ODataService {
 				}
 
 				if ($this->mayRead(schema: $schema) === false
-					|| ($this->purposeGuard !== null && $this->purposeGuard->allows(register: $register, schema: $schema) === false)
+					|| ($this->rules->purposeGuard !== null && $this->rules->purposeGuard->allows(register: $register, schema: $schema) === false)
 				) {
 					continue;
 				}
@@ -544,7 +534,7 @@ class ODataService {
 	 */
 	private function mayRead(Schema $schema): bool {
 		try {
-			$this->permissions->checkPermission($schema, 'read');
+			$this->rules->permissions->checkPermission($schema, 'read');
 		} catch (Throwable $e) {
 			return false;
 		}

@@ -25,10 +25,12 @@ declare(strict_types=1);
 namespace OCA\OpenRegister\Service\Mcp;
 
 use InvalidArgumentException;
+use OCA\OpenRegister\Mcp\BuiltIn\ToolInvocationDigest;
 use OCA\OpenRegister\Mcp\Db\Agent;
 use OCA\OpenRegister\Kernel\Contracts\AgentMapperInterface;
+use OCA\OpenRegister\Kernel\Contracts\Core\ObjectGrantsInterface;
+use OCA\OpenRegister\Kernel\Contracts\Core\ToolCallAuditInterface;
 use OCA\OpenRegister\Service\Capability\ToolGrantResolver;
-use OCA\OpenRegister\Service\Rbac\OrganisationSpecialRightsInterface;
 use OCP\ICache;
 use OCP\ICacheFactory;
 use Psr\Log\LoggerInterface;
@@ -50,6 +52,10 @@ use OCA\OpenRegister\Mcp\Service\Mcp\McpToolCatalogueInterface;
  * asked to be narrowed must not silently get the user's full rights instead.
  *
  * A session that declares no agent keeps the signed-in user's rights, as before.
+ *
+ * Every refusal is written to the audit trail as a tool invocation that did not
+ * run: the tool id, the argument digest, and for an argument-scoped refusal the
+ * argument and the constraint it missed.
  *
  * @spec openspec/specs/agent-tool-governance/spec.md#requirement-an-agent-is-held-to-its-tool-grant-on-every-path
  */
@@ -75,7 +81,8 @@ class McpAgentScope {
 	 * @param McpToolCatalogueInterface $toolsService The MCP tool catalogue
 	 * @param ICacheFactory $cacheFactory Cache factory
 	 * @param LoggerInterface $logger Logger
-	 * @param OrganisationSpecialRightsInterface $specialRights Reads agent_use from the agent's organisation
+	 * @param ObjectGrantsInterface $specialRights Reads agent_use from the agent's organisation (Core's grants port)
+	 * @param ToolCallAuditInterface $toolCallAudit Writes the refusal to the audit trail
 	 */
 	public function __construct(
 		private readonly AgentMapperInterface $agentMapper,
@@ -83,7 +90,8 @@ class McpAgentScope {
 		private readonly McpToolCatalogueInterface $toolsService,
 		ICacheFactory $cacheFactory,
 		private readonly LoggerInterface $logger,
-		private readonly OrganisationSpecialRightsInterface $specialRights,
+		private readonly ObjectGrantsInterface $specialRights,
+		private readonly ToolCallAuditInterface $toolCallAudit,
 	) {
 		$this->cache = $cacheFactory->createDistributed(prefix: 'openregister_mcp_agent');
 	}//end __construct()
@@ -166,7 +174,9 @@ class McpAgentScope {
 		$catalog  = $this->toolsService->listTools()['tools'];
 		$resolved = new ToolCall(name: $this->toolIdOf(catalog: $catalog, name: $call->name), arguments: $call->arguments);
 		if (in_array($resolved->name, $this->grantedIds(agent: $agent, catalog: $catalog), true) === false) {
-			throw $this->notGranted(agent: $agent, toolId: $resolved->name);
+			$refusal = $this->notGranted(agent: $agent, toolId: $resolved->name);
+			$this->recordRefusal(agent: $agent, call: $resolved, refusal: $refusal, detail: ['refused' => 'not-granted']);
+			throw $refusal;
 		}
 
 		$this->assertArguments(agent: $agent, call: $resolved);
@@ -229,11 +239,53 @@ class McpAgentScope {
 			return;
 		}
 
-		throw new InvalidArgumentException(
+		$constraint = $this->constraintText(violation: $violation);
+		$refusal    = new InvalidArgumentException(
 			message: 'Tool ' . $call->name . ' is granted to agent ' . (string) $agent->getName()
-				. ' only with argument ' . $this->constraintText(violation: $violation)
+				. ' only with argument ' . $constraint
 		);
+		$this->recordRefusal(
+			agent: $agent,
+			call: $call,
+			refusal: $refusal,
+			detail: ['refused' => 'argument-scope', 'argument' => $violation['argument'], 'constraint' => $constraint]
+		);
+
+		throw $refusal;
 	}//end assertArguments()
+
+	/**
+	 * Write a refused call to the audit trail; a failed write is logged, never thrown.
+	 *
+	 * The arguments are kept as a digest only, as for a call that ran.
+	 *
+	 * @param Agent                    $agent   The session agent
+	 * @param ToolCall                 $call    The call, named by its catalogue id
+	 * @param InvalidArgumentException $refusal The refusal about to be thrown
+	 * @param array<string, string>    $detail  Why it was refused (and the argument and constraint)
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/agent-tool-governance/spec.md#requirement-an-agent-is-held-to-its-tool-grant-on-every-path
+	 */
+	private function recordRefusal(Agent $agent, ToolCall $call, InvalidArgumentException $refusal, array $detail): void {
+		try {
+			$this->toolCallAudit->recordToolCall(
+				toolId: $call->name,
+				paramsDigest: ToolInvocationDigest::paramsDigest(arguments: $call->arguments),
+				resultSummary: array_merge(
+					ToolInvocationDigest::errorSummary(error: $refusal),
+					['agent' => (string) $agent->getUuid()],
+					$detail
+				)
+			);
+		} catch (Throwable $e) {
+			$this->logger->error(
+				message: '[MCP] Failed to write the refused tool call to the audit trail',
+				context: ['tool' => $call->name, 'error' => $e->getMessage()]
+			);
+		}
+	}//end recordRefusal()
 
 	/**
 	 * The constraint a violating argument missed, as the refusal names it.
@@ -296,7 +348,7 @@ class McpAgentScope {
 		// Acting as an agent is running it (decision 239). Read on every call,
 		// like the grant, so narrowing agent_use narrows open sessions too.
 		if ($this->specialRights->mayUse(
-			right: OrganisationSpecialRightsInterface::AGENT_USE,
+			right: ObjectGrantsInterface::AGENT_USE,
 			userId: $userId,
 			organisationUuid: $agent->getOrganisation()
 		) === false

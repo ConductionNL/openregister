@@ -202,6 +202,22 @@ class MagicMapperUnionRowProbeTest extends TestCase {
 	}//end testNoTableHoldingRowsLeavesNoPair()
 
 	/**
+	 * A search over tables none of which holds a row answers an empty page and a total of 0, without a union.
+	 *
+	 * @return void
+	 */
+	public function testASearchOverTablesWithoutRowsIsEmptyWithoutAUnion(): void {
+		$mapper = $this->makeMapper(holding: [], known: $this->allKnown());
+
+		$found = (new ReflectionMethod(MagicMapper::class, 'searchAcrossMultipleTablesWithUnion'))->invoke($mapper, ['_search' => 'zzz'], $this->pairs());
+
+		$this->assertSame([], $found);
+		$this->assertSame(0, (new \ReflectionProperty(MagicMapper::class, 'unionRowTotal'))->getValue($mapper));
+		$this->assertCount(1, $this->prepared, 'only the row probe ran');
+		$this->assertStringStartsWith('SELECT probe_index', $this->prepared[0]);
+	}//end testASearchOverTablesWithoutRowsIsEmptyWithoutAUnion()
+
+	/**
 	 * Keys that can make an arm builder refuse the query for one schema.
 	 *
 	 * @return array<string, array{0: array<string, mixed>}>
@@ -248,7 +264,7 @@ class MagicMapperUnionRowProbeTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/an-ordered-search-leaves-out-empty-tables/tasks.md#task-1.1
+	 * @spec openspec/changes/archive/2026-12-10-an-ordered-search-leaves-out-empty-tables/tasks.md#task-1.1
 	 */
 	#[DataProvider('shapingQueries')]
 	public function testAKeyThatOnlyOrdersOrShapesTheAnswerKeepsTheProbe(array $query): void {

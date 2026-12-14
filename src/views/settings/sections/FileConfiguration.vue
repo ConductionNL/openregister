@@ -955,12 +955,16 @@ const PATTERN_SET_LABELS = {
 }
 
 // The select fields of the file settings: the option list each picks from,
-// and the option it falls back to when the stored id is not in the list.
+// the option it falls back to when the stored id is not in the list, and
+// whether such an id is kept for the backend state to resolve. The recognition
+// method keeps it: a never-chosen `auto` (or a method no longer offered) is
+// resolved by resolveRecognitionMethod once the backend state is read, to the
+// detected ExApp when there is one. Falling back to Regex here hid that.
 const SELECT_SETTINGS = [
-	['extractionScope', 'extractionScopes', 3],
-	['textExtractor', 'textExtractors', 0],
-	['extractionMode', 'extractionModes', 0],
-	['entityRecognitionMethod', 'entityRecognitionMethods', 0],
+	['extractionScope', 'extractionScopes', 3, false],
+	['textExtractor', 'textExtractors', 0, false],
+	['extractionMode', 'extractionModes', 0, false],
+	['entityRecognitionMethod', 'entityRecognitionMethods', 0, true],
 ]
 
 // Bytes per MB: the ceiling is stored in bytes and shown in MB.
@@ -1018,8 +1022,18 @@ const PLAIN_SETTING_DEFAULTS = [
  * @return {object|undefined} The option, if the list has it.
  */
 function optionFor(options, value) {
-	const id = typeof value === 'string' ? value : value.id
+	const id = storedId(value)
 	return options.find((option) => option.id === id)
+}
+
+/**
+ * The id a stored select value carries: the value itself, or its `id`.
+ *
+ * @param {string|object} value The stored value.
+ * @return {string|undefined} The id.
+ */
+function storedId(value) {
+	return typeof value === 'string' ? value : value.id
 }
 
 /**
@@ -1030,11 +1044,16 @@ function optionFor(options, value) {
  * @return {void}
  */
 function applySelectedOptions(vm, settings) {
-	for (const [field, list, fallback] of SELECT_SETTINGS) {
-		if (settings[field]) {
-			vm.fileSettings[field] =
-				optionFor(vm[list], settings[field]) || vm[list][fallback]
+	for (const [field, list, fallback, keepUnknown] of SELECT_SETTINGS) {
+		const value = settings[field]
+		if (!value) {
+			continue
 		}
+		// An unlisted value shows as the fallback; where unknown ids are kept,
+		// still carrying the stored id until resolved.
+		const fallbackOption = vm[list][fallback]
+		vm.fileSettings[field] = optionFor(vm[list], value)
+			|| (keepUnknown ? { ...fallbackOption, id: storedId(value) } : fallbackOption)
 	}
 }
 
@@ -1064,11 +1083,22 @@ function applyPlainSettings(fileSettings, settings) {
  * @return {void}
  */
 function applyRequireReview(fileSettings, settings) {
-	if (settings.anonymisation && typeof settings.anonymisation === 'object') {
-		fileSettings.requireReview = settings.anonymisation.requireReview === true
-		const maskForms = settings.anonymisation.maskForms
-		fileSettings.maskForms = maskForms && typeof maskForms === 'object' && !Array.isArray(maskForms) ? maskForms : {}
+	const anonymisation = settings.anonymisation
+	if (isObject(anonymisation)) {
+		fileSettings.requireReview = anonymisation.requireReview === true
+		const maskForms = anonymisation.maskForms
+		fileSettings.maskForms = isObject(maskForms) && !Array.isArray(maskForms) ? maskForms : {}
 	}
+}
+
+/**
+ * Whether a value is a non-null object (arrays included).
+ *
+ * @param {unknown} value The value.
+ * @return {boolean}
+ */
+function isObject(value) {
+	return Boolean(value) && typeof value === 'object'
 }
 
 /**
@@ -1085,9 +1115,19 @@ function anonymisationFields(settings, sendMaskForms = false) {
 	if (typeof settings.requireReview === 'boolean') {
 		anonymisation.requireReview = settings.requireReview
 	}
-	if (sendMaskForms && settings.maskForms && typeof settings.maskForms === 'object') {
+	if (sendMaskForms && isObject(settings.maskForms)) {
 		anonymisation.maskForms = settings.maskForms
 	}
+	return anonymisationPatch(anonymisation)
+}
+
+/**
+ * The anonymisation part of a save: left out when there is nothing to send.
+ *
+ * @param {object} anonymisation The anonymisation fields to send
+ * @return {object} `{ anonymisation }`, or nothing
+ */
+function anonymisationPatch(anonymisation) {
 	return Object.keys(anonymisation).length > 0 ? { anonymisation } : {}
 }
 
@@ -1717,7 +1757,7 @@ export default {
 			try {
 				await this.settingsStore.saveFileSettings({
 					...this.fileSettingsPayload(),
-					anonymisation: { statements: statementsPayload(this.backendState, row.name, draft) },
+					anonymisation: { statements: statementsPayload(this.backendState, { name: row.name, statement: draft }) },
 				})
 				const { [row.name]: saved, ...rest } = this.statementDrafts
 				this.statementDrafts = rest

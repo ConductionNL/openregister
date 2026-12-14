@@ -86,21 +86,24 @@
 					<span v-if="link.hasPassword">{{
 						t('openregister', 'Password protected')
 					}}</span>
+					<span v-if="link.createdBy" class="object-access-links__creator">{{ t('openregister', 'Created by') }}: {{ link.createdBy }}</span>
+					<span class="object-access-links__uses">{{ t('openregister', 'Uses') }}: {{ link.useCount ?? 0 }}</span>
 				</div>
 				<div class="object-access-links__actions">
+					<!-- Another person's link comes without its address, and only its minter switches it. -->
 					<NcButton
-						v-if="stateOf(link) !== 'expired'"
+						v-if="isOwn(link) && stateOf(link) !== 'expired'"
 						@click="copy(link.pageUrl || link.url)">
 						{{ t('openregister', 'Copy link') }}
 					</NcButton>
 					<NcButton
-						v-if="stateOf(link) === 'active'"
+						v-if="isOwn(link) && stateOf(link) === 'active'"
 						:disabled="busy"
 						@click="toggle(link, true)">
 						{{ t('openregister', 'Disable') }}
 					</NcButton>
 					<NcButton
-						v-if="stateOf(link) === 'off'"
+						v-if="isOwn(link) && stateOf(link) === 'off'"
 						:disabled="busy"
 						@click="toggle(link, false)">
 						{{ t('openregister', 'Enable') }}
@@ -157,37 +160,44 @@ function blankLinkForm() {
 export const SUBJECT_TYPES = ['object', 'view', 'file']
 
 /**
+ * Per subject type, a function returning its intro and empty-list texts.
+ * Functions, so the texts are translated when asked for, not at import.
+ */
+const SUBJECT_TEXTS = {
+	object: () => ({
+		intro: t(
+			'openregister',
+			'A link gives someone without an account access to this object. It expires on the chosen date and every use is recorded.',
+		),
+		empty: t('openregister', 'No links to this object yet.'),
+	}),
+	view: () => ({
+		intro: t(
+			'openregister',
+			'A link gives someone without an account access to this view. It expires on the chosen date and every use is recorded.',
+		),
+		empty: t('openregister', 'No links to this view yet.'),
+	}),
+	file: () => ({
+		intro: t(
+			'openregister',
+			'A link gives someone without an account access to this file. It expires on the chosen date and every use is recorded.',
+		),
+		empty: t('openregister', 'No links to this file yet.'),
+	}),
+}
+
+/**
  * The intro and empty-list texts for one subject type.
  *
  * @param {string} subjectType `object`, `view` or `file`.
  * @return {{intro: string, empty: string}} The texts.
  */
 export function subjectTexts(subjectType) {
-	if (subjectType === 'view') {
-		return {
-			intro: t(
-				'openregister',
-				'A link gives someone without an account access to this view. It expires on the chosen date and every use is recorded.',
-			),
-			empty: t('openregister', 'No links to this view yet.'),
-		}
-	}
-	if (subjectType === 'file') {
-		return {
-			intro: t(
-				'openregister',
-				'A link gives someone without an account access to this file. It expires on the chosen date and every use is recorded.',
-			),
-			empty: t('openregister', 'No links to this file yet.'),
-		}
-	}
-	return {
-		intro: t(
-			'openregister',
-			'A link gives someone without an account access to this object. It expires on the chosen date and every use is recorded.',
-		),
-		empty: t('openregister', 'No links to this object yet.'),
-	}
+	const texts = Object.hasOwn(SUBJECT_TEXTS, subjectType)
+		? SUBJECT_TEXTS[subjectType]
+		: SUBJECT_TEXTS.object
+	return texts()
 }
 
 /**
@@ -245,7 +255,10 @@ export default {
 		 * @return {Array<object>} The caller's links to this subject.
 		 */
 		links() {
-			return linksForSubject(this.allLinks, this.subjectType, this.subjectId)
+			return linksForSubject(this.allLinks, {
+				subjectType: this.subjectType,
+				subjectId: this.subjectId,
+			})
 		},
 
 		/**
@@ -287,13 +300,34 @@ export default {
 		t,
 		n,
 		/**
+		 * The subject these links are on, as the listing and a revoke name it.
+		 *
+		 * @spec openspec/specs/public-access-links/spec.md#requirement-whoever-may-publish-a-subject-sees-and-revokes-every-link-on-it-req-abl-005
+		 * @return {{subjectType: string, subjectId: string}} The subject.
+		 */
+		subject() {
+			return { subjectType: this.subjectType, subjectId: String(this.subjectId) }
+		},
+
+		/**
+		 * Whether the caller minted the link: only then does it come with its address.
+		 *
+		 * @spec openspec/specs/public-access-links/spec.md#requirement-whoever-may-publish-a-subject-sees-and-revokes-every-link-on-it-req-abl-005
+		 * @param {object} link The link.
+		 * @return {boolean} True for the caller's own link.
+		 */
+		isOwn(link) {
+			return Boolean(link.url || link.pageUrl)
+		},
+
+		/**
 		 * @spec openspec/specs/public-access-links/spec.md
 		 * @return {Promise<void>}
 		 */
 		async load() {
 			this.loading = true
 			try {
-				this.allLinks = await listAccessLinks()
+				this.allLinks = await listAccessLinks(this.subject())
 			} catch {
 				this.error = t('openregister', 'That did not work. Try again later.')
 			} finally {
@@ -365,7 +399,7 @@ export default {
 		 */
 		async revoke(link) {
 			await this.changeLink(async () => {
-				await revokeAccessLink(link.id)
+				await revokeAccessLink(link.id, this.subject())
 				if (this.created && this.created.id === link.id) {
 					this.created = null
 				}

@@ -42,8 +42,9 @@ use Psr\Log\LoggerInterface;
  * @uses \OCA\OpenRegister\Service\PropertyAccessRequest
  * @uses \OCA\OpenRegister\Service\SchemaProperty
  * @uses \OCA\OpenRegister\Db\Schema
- * @uses \OCA\OpenRegister\Db\Schema\PropertyAuthorization
+ * @uses \OCA\OpenRegister\Kernel\Contracts\PropertyAuthorization
  * @uses \OCA\OpenRegister\Service\Rbac\WriteOnlyPathWalker
+ * @uses \OCA\OpenRegister\Kernel\Contracts\AdministratorCheck
  */
 final class PropertyRbacHandlerReadOnlyTest extends TestCase {
 

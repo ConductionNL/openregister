@@ -95,7 +95,7 @@ final class LifecycleEdgeList {
 		}
 
 		foreach ($declared as $key => $name) {
-			if (isset($names[$key]) === true && is_string($name) === true && $name !== '') {
+			if (isset($names[$key]) === true && self::isNonEmptyString(value: $name) === true) {
 				$names[$key] = $name;
 			}
 		}
@@ -142,20 +142,36 @@ final class LifecycleEdgeList {
 			return null;
 		}
 
-		$transition = ['from' => $from, 'to' => $to];
+		return array_merge(
+			['from' => $from, 'to' => $to],
+			$this->optionsOf(edge: $edge, keys: $keys, defaults: $defaults)
+		);
+	}//end transitionOf()
+
+	/**
+	 * The defaultable keys of an edge: its own value, else the `edges.defaults` value, else absent.
+	 *
+	 * @param array<string, mixed>  $edge     The edge.
+	 * @param array<string, string> $keys     Edge key to property name.
+	 * @param array<string, mixed>  $defaults Values for edge keys the edge does not set.
+	 *
+	 * @return array<string, mixed>
+	 */
+	private function optionsOf(array $edge, array $keys, array $defaults): array {
+		$options = [];
 		foreach (LifecycleEdgesOptionsCheck::DEFAULTABLE_KEYS as $key) {
 			if (isset($edge[$keys[$key]]) === true) {
-				$transition[$key] = $edge[$keys[$key]];
+				$options[$key] = $edge[$keys[$key]];
 				continue;
 			}
 
 			if (isset($defaults[$key]) === true) {
-				$transition[$key] = $defaults[$key];
+				$options[$key] = $defaults[$key];
 			}
 		}
 
-		return $transition;
-	}//end transitionOf()
+		return $options;
+	}//end optionsOf()
 
 	/**
 	 * Whether a value is a usable endpoint: a non-empty string, or for `from` a non-empty list of them.
@@ -170,18 +186,39 @@ final class LifecycleEdgeList {
 			return $value !== '';
 		}
 
-		if ($allowList === false || is_array($value) === false || $value === [] || array_is_list($value) === false) {
+		if ($allowList === false) {
 			return false;
 		}
 
-		foreach ($value as $state) {
-			if (is_string($state) === false || $state === '') {
-				return false;
-			}
+		return $this->isStateList(value: $value);
+	}//end isEndpoint()
+
+	/**
+	 * Whether a value is a non-empty list of non-empty state names.
+	 *
+	 * @param mixed $value The value.
+	 *
+	 * @return bool
+	 */
+	private function isStateList(mixed $value): bool {
+		if (is_array($value) === false || $value === [] || array_is_list($value) === false) {
+			return false;
 		}
 
-		return true;
-	}//end isEndpoint()
+		$named = array_filter($value, static fn (mixed $state): bool => self::isNonEmptyString(value: $state));
+		return count($named) === count($value);
+	}//end isStateList()
+
+	/**
+	 * Whether a value is a string other than ''.
+	 *
+	 * @param mixed $value The value.
+	 *
+	 * @return bool
+	 */
+	private static function isNonEmptyString(mixed $value): bool {
+		return is_string($value) === true && $value !== '';
+	}//end isNonEmptyString()
 
 	/**
 	 * The action name of an edge: its id, or `edge-<position>`.

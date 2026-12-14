@@ -154,6 +154,60 @@ final class BaserowBaseReaderTest extends TestCase {
 		$reader->read('grist', self::FIXTURE);
 	}
 
+	public function testADatabaseWithoutTablesIsRefusedNamingIt(): void {
+		$this->expectException(InvalidArgumentException::class);
+		$this->expectExceptionMessage('The Baserow database "Leeg" holds no tables.');
+
+		(new BaserowBaseReader())->read($this->fileWith('{"applications": [{"type": "database", "name": "Leeg", "tables": []}]}'));
+	}
+
+	public function testDecimalNumbersAndTimedDatesKeepTheirPrecision(): void {
+		$export = ['applications' => [[
+			'type' => 'database',
+			'name' => 'Metingen',
+			'tables' => [[
+				'id' => 1,
+				'name' => 'Meting',
+				'fields' => [
+					['id' => 10, 'type' => 'text', 'name' => 'Naam', 'primary' => true],
+					['id' => 11, 'type' => 'number', 'name' => 'Waarde', 'number_decimal_places' => 2],
+					['id' => 12, 'type' => 'date', 'name' => 'Gemeten', 'date_include_time' => true],
+					['id' => 13, 'type' => 'date', 'name' => 'Dag'],
+				],
+				'views' => [],
+				'rows' => [],
+			]],
+		]]];
+
+		$set   = (new BaserowBaseReader())->read($this->fileWith((string) json_encode($export)));
+		$types = [];
+		foreach ($set->table('Meting')->columns as $column) {
+			$types[$column->name] = $column->type;
+		}
+
+		$this->assertSame(BaseColumn::TYPE_NUMBER, $types['Waarde']);
+		$this->assertSame(BaseColumn::TYPE_DATETIME, $types['Gemeten']);
+		$this->assertSame(BaseColumn::TYPE_DATE, $types['Dag']);
+	}
+
+	public function testARowWithoutAnIdIsKeyedByItsPositionAndMalformedEntriesAreSkipped(): void {
+		$export = [[
+			'type' => 'database',
+			'name' => 'Losse',
+			'tables' => [[
+				'id' => 1,
+				'name' => 'Lijst',
+				'fields' => ['not a field', ['id' => 10, 'type' => 'text', 'name' => 'Naam', 'primary' => true], ['id' => 11, 'type' => 'formula', 'name' => 'Som']],
+				'rows' => ['not a row', ['field_10' => 'eerste'], ['id' => 7, 'field_10' => 'zevende']],
+			]],
+		]];
+
+		$table = (new BaserowBaseReader())->read($this->fileWith((string) json_encode($export)))->table('Lijst');
+
+		$this->assertSame(['Naam'], array_map(static fn (BaseColumn $column): string => $column->name, $table->columns));
+		$this->assertSame(['0' => ['Naam' => 'eerste'], '7' => ['Naam' => 'zevende']], $table->rows);
+	}
+
 	private function fileWith(string $contents): string {
 		$path = (string) tempnam(sys_get_temp_dir(), 'base');
 		file_put_contents($path, $contents);

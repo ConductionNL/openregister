@@ -23,6 +23,7 @@ namespace OCA\OpenRegister\Service\Task;
 use DateTimeImmutable;
 use DateTimeInterface;
 use OCA\OpenRegister\Contract\ObjectTaskReaderInterface;
+use OCA\OpenRegister\Contract\ObjectTaskFields;
 use OCA\OpenRegister\Contract\ObjectTaskRecord;
 use OCA\OpenRegister\Db\Task;
 use OCA\OpenRegister\Db\TaskMapper;
@@ -72,24 +73,37 @@ class ObjectTaskReader implements ObjectTaskReaderInterface {
 	 * @return ObjectTaskRecord
 	 */
 	private static function record(Task $task): ObjectTaskRecord {
-		return new ObjectTaskRecord(
-			uuid: (string) $task->getUuid(),
-			title: (string) $task->getTitle(),
-			workflowStepId: $task->getWorkflowStepId(),
-			state: (string) $task->getState(),
-			isTerminal: $task->getIsTerminal() === true,
-			outcome: $task->getOutcome(),
-			assignee: $task->getAssignee(),
-			decidedBy: $task->getCompletedBy(),
-			onBehalfOf: $task->getOnBehalfOf(),
-			mandate: $task->getMandate(),
-			decidedAt: self::moment(value: $task->getCompletedAt()),
-			createdAt: self::moment(value: $task->getCreated()),
-			kind: $task->getKind(),
-			dueAt: self::moment(value: $task->getDueAt()),
-			metadata: ($task->getMetadata() ?? [])
-		);
+		$fields = new ObjectTaskFields();
+		$fields->uuid           = (string) $task->getUuid();
+		$fields->title          = (string) $task->getTitle();
+		$fields->workflowStepId = $task->getWorkflowStepId();
+		$fields->state          = (string) $task->getState();
+		$fields->isTerminal     = $task->getIsTerminal() === true;
+		$fields->assignee       = $task->getAssignee();
+		$fields->createdAt      = self::moment(value: $task->getCreated());
+		$fields->kind           = $task->getKind();
+		$fields->dueAt          = self::moment(value: $task->getDueAt());
+		$fields->metadata       = ($task->getMetadata() ?? []);
+		self::decision(task: $task, fields: $fields);
+
+		return new ObjectTaskRecord(fields: $fields);
 	}//end record()
+
+	/**
+	 * Copy who finished a task, how and when, and on whose behalf, into its fields.
+	 *
+	 * @param Task             $task   The task.
+	 * @param ObjectTaskFields $fields The fields being filled.
+	 *
+	 * @return void
+	 */
+	private static function decision(Task $task, ObjectTaskFields $fields): void {
+		$fields->outcome    = $task->getOutcome();
+		$fields->decidedBy  = $task->getCompletedBy();
+		$fields->onBehalfOf = $task->getOnBehalfOf();
+		$fields->mandate    = $task->getMandate();
+		$fields->decidedAt  = self::moment(value: $task->getCompletedAt());
+	}//end decision()
 
 	/**
 	 * An immutable copy of a stored moment.

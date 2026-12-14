@@ -35,6 +35,12 @@ use RuntimeException;
 /**
  * @covers \OCA\OpenRegister\Service\Audit\AccessLinkUseRecorder
  * @uses \OCA\OpenRegister\Service\Sharing\AccessLinkUse
+ * @uses \OCA\OpenRegister\Db\AccessLink
+ * @uses \OCA\OpenRegister\Db\AuditTrail
+ * @uses \OCA\OpenRegister\Db\AuditTrail\NamedActor
+ * @uses \OCA\OpenRegister\Db\AuditTrail\ObjectAuditEvent
+ * @uses \OCA\OpenRegister\Db\AuditTrail\ObjectAuditEventOptions
+ * @uses \OCA\OpenRegister\Db\ObjectEntity
  */
 class AccessLinkUseRecorderTest extends TestCase {
 

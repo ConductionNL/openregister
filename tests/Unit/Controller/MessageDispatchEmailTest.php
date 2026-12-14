@@ -27,7 +27,7 @@ namespace OCA\OpenRegister\Tests\Unit\Controller;
 
 use InvalidArgumentException;
 use OCA\OpenRegister\Controller\MessageDispatchController;
-use OCA\OpenRegister\Notifications\Service\Notification\ScheduledMessageScheduler;
+use OCA\OpenRegister\Kernel\Contracts\Notifications\ScheduledMessagesInterface;
 use OCA\OpenRegister\Service\Integration\Providers\MessageDispatcherInterface;
 use OCA\OpenRegister\Service\Integration\Providers\OutboundMessage;
 use OCP\AppFramework\Http\JSONResponse;
@@ -51,11 +51,11 @@ class MessageDispatchEmailTest extends TestCase {
 
 	private MessageDispatcherInterface&MockObject $dispatcher;
 
-	private ScheduledMessageScheduler&MockObject $scheduler;
+	private ScheduledMessagesInterface&MockObject $scheduler;
 
 	protected function setUp(): void {
 		$this->dispatcher = $this->createMock(MessageDispatcherInterface::class);
-		$this->scheduler  = $this->createMock(ScheduledMessageScheduler::class);
+		$this->scheduler  = $this->createMock(ScheduledMessagesInterface::class);
 	}
 
 	private function send(array $params): JSONResponse {

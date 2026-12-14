@@ -61,6 +61,30 @@ class PartyProfileTest extends TestCase {
 	}//end testAnUnknownOrUnsafeNameLoadsNothing()
 
 	/**
+	 * A profile file that is not JSON, or has no properties object, is no profile.
+	 *
+	 * @return void
+	 */
+	public function testAMalformedProfileFileLoadsNothing(): void {
+		$directory = sys_get_temp_dir().'/or-party-profiles-'.bin2hex(random_bytes(4));
+		mkdir($directory);
+		file_put_contents($directory.'/broken.json', '{"properties": ');
+		file_put_contents($directory.'/listless.json', '{"properties": "name"}');
+		file_put_contents($directory.'/fine.json', '{"properties": {"name": {"type": "string"}}}');
+
+		try {
+			$profiles = new PartyProfiles(directory: $directory);
+			$this->assertNull($profiles->find(name: 'broken'));
+			$this->assertNull($profiles->find(name: 'listless'));
+			$this->assertSame(['name' => ['type' => 'string']], $profiles->find(name: 'fine')?->properties());
+		} finally {
+			array_map('unlink', glob($directory.'/*.json'));
+			rmdir($directory);
+		}
+
+	}//end testAMalformedProfileFileLoadsNothing()
+
+	/**
 	 * A schema that copies the profile's properties departs from it nowhere.
 	 *
 	 * @return void

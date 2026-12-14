@@ -40,7 +40,6 @@ The system SHALL provide a step node type `openregister.decision-table`. For eac
 - **THEN** the step MUST fail with the evaluator's typed error
 - **AND** the step MUST NOT evaluate the table as if the input were a
   wildcard
-- @e2e exclude failure-path semantics, covered by unit tests
 
 ### Requirement: The step is deterministic and never suspends
 
@@ -58,7 +57,6 @@ user task and belongs to that node type and its consumers.
 - **GIVEN** any valid decision-table step and any item its table accepts
 - **WHEN** the step fires twice over an identical item
 - **THEN** both firings MUST produce identical records
-- @e2e exclude determinism is a unit-level property, asserted by unit tests
 
 ### Requirement: The table travels inline and is pinned with the flow
 
@@ -91,7 +89,6 @@ The node's configuration validation SHALL refuse at save or import, naming the o
 - **WHEN** the flow is saved or imported
 - **THEN** the save MUST be refused with a message naming the rule and the
   column
-- @e2e exclude save-path refusal, covered by validator and node unit tests
 
 #### Scenario: An unimplemented hit policy is refused by name
 
@@ -99,7 +96,6 @@ The node's configuration validation SHALL refuse at save or import, naming the o
 - **WHEN** the flow is saved or imported
 - **THEN** the save MUST be refused with a message naming `OUTPUT ORDER`
   as not implemented
-- @e2e exclude save-path refusal, covered by unit tests
 
 #### Scenario: A mapping over an undeclared name is refused
 
@@ -108,7 +104,6 @@ The node's configuration validation SHALL refuse at save or import, naming the o
 - **WHEN** the flow is saved
 - **THEN** the save MUST be refused: configuration the step ignores looks
   like behaviour and is not
-- @e2e exclude save-path refusal, covered by unit tests
 
 ### Requirement: Hit policies are the shared evaluator's five, unchanged
 
@@ -132,7 +127,6 @@ declaration order breaking ties, and COLLECT returning one list per output.
 - **GIVEN** a UNIQUE table where two rules match an item
 - **WHEN** the step fires
 - **THEN** the step MUST fail with the evaluator's `hit_policy_violation`
-- @e2e exclude failure-path semantics, covered by unit tests
 
 ### Requirement: No-match takes the author's explicit default or fails loudly
 
@@ -150,7 +144,6 @@ a value for every declared output. It SHALL also be refused on a COLLECT table.
   `defaultOutputs`
 - **WHEN** the step fires
 - **THEN** the step MUST fail with `no_rule_matched`
-- @e2e exclude failure-path semantics, covered by unit tests
 
 #### Scenario: No match with a complete default row decides the default
 
@@ -159,7 +152,6 @@ a value for every declared output. It SHALL also be refused on a COLLECT table.
 - **THEN** the item MUST carry the default values
 - **AND** the evaluation record under `resultKey`, when configured, MUST
   say `defaulted: true` with no matched rule ids
-- @e2e exclude default-path semantics, covered by unit tests
 
 ### Requirement: The node describes its own form and writes an optional evaluation record
 
@@ -198,6 +190,7 @@ OpenRegister MUST ship a core register `decision-tables` with a schema `decision
 - **GIVEN** an instance upgraded to this version
 - **WHEN** the repair steps have run
 - **THEN** the register `decision-tables` with schema `decision-table` MUST exist
+- @e2e exclude a repair step run at upgrade has no screen; covered by ImportDecisionTableRegisterTest::testTheShippedDescriptorIsImported and RegisterImportStepsGoldenTest
 
 ### Requirement: A stored table the evaluator cannot run is refused at save (REQ-SDT-02)
 
@@ -207,21 +200,25 @@ Saving a `decision-table` object MUST be refused with error code `decision-table
 - **GIVEN** a table whose rule has fewer input entries than the table has inputs
 - **WHEN** it is saved
 - **THEN** the save MUST be refused naming the problem
+- @e2e exclude OpenRegister has no decision-table editor screen (src/ holds none; tables are saved over the objects API or DMN import), so the refusal is an API contract: covered by DecisionTableValidationListenerTest::testATableTheEngineCannotRunIsRefused
 
 #### Scenario: A duplicate key
 - **GIVEN** a stored table with key `parcel-carrier`
 - **WHEN** a second table with key `parcel-carrier` is saved
 - **THEN** the save MUST be refused naming the first table
+- @e2e exclude no decision-table editor screen exists (tables are saved over the objects API); covered by DecisionTableValidationListenerTest::testASecondTableUnderTheSameKeyIsRefused
 
 #### Scenario: A duplicate key in a bulk save
 - **GIVEN** a stored table with key `parcel-carrier`
 - **WHEN** a bulk save carries a second table with key `parcel-carrier`
 - **THEN** that row MUST be reported invalid at its position and not written
+- @e2e exclude a bulk save is an API call with no screen; covered by DecisionTableBulkGuardTest::testAKeyAnotherStoredTableCarriesRefusesTheRow and ::testSaveObjectsRefusesAClashingTableBeforeWriting
 
 #### Scenario: A key that cannot be checked
 - **GIVEN** a search for tables with the key that fails
 - **WHEN** a table is saved
 - **THEN** the save MUST be refused with `decision-table-invalid`, saying the key could not be checked
+- @e2e exclude a failing key search cannot be provoked from a browser; covered by DecisionTableValidationListenerTest::testAKeyThatCannotBeCheckedRefusesTheSave
 
 ### Requirement: A table is resolved by key or id (REQ-SDT-03)
 
@@ -230,6 +227,7 @@ Saving a `decision-table` object MUST be refused with error code `decision-table
 #### Scenario: Unknown reference
 - **WHEN** `find('nope')` is called and no table carries `nope`
 - **THEN** it MUST raise an error naming `nope`
+- @e2e exclude a PHP service call with no screen; covered by DecisionTableStoreTest::testAnUnknownReferenceIsRefusedNotAnsweredEmpty (the flow-side refusal is browser-tested by flow-decision-table-stored)
 
 ### Requirement: The flow step uses a stored table by reference (REQ-SDT-04)
 

@@ -43,6 +43,11 @@ use PHPUnit\Framework\TestCase;
 
 #[CoversClass(PromotionPackageReader::class)]
 #[UsesClass(PromotionComponent::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Db\Register::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Db\Register\RegisterJson::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Db\Register\RegisterSchemaIds::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Db\Schema::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Db\Schema\PropertySourceConfigShape::class)]
 final class PromotionPackageReaderTest extends TestCase {
 
 	private const ORG = 'org-source';
@@ -109,7 +114,7 @@ final class PromotionPackageReaderTest extends TestCase {
 	public function testRegistersAndSchemasComeFromTheExportWithTheirSourceUuidBySlug(): void {
 		$cases = $this->register('reg-cases', 'cases');
 		$this->registers->expects($this->once())->method('findAll')
-			->with(null, null, ['organisation' => self::ORG], [], [], false, false)
+			->with(['organisation' => self::ORG], false)
 			->willReturn([$cases]);
 		$this->schemas->expects($this->once())->method('findAll')
 			->with(null, null, ['organisation' => self::ORG], [], [], [], false, false)
@@ -134,6 +139,29 @@ final class PromotionPackageReaderTest extends TestCase {
 				// An exported schema with no row of this organisation keeps no source uuid.
 				['schema', null, ['slug' => 'note']],
 			],
+			array_map(static fn (PromotionComponent $c): array => [$c->type, $c->sourceUuid, $c->definition], $components)
+		);
+	}
+
+	public function testAnExportEntryThatIsNoDefinitionIsLeftOut(): void {
+		$cases = $this->register('reg-cases', 'cases');
+		$this->registers->method('findAll')->willReturn([$cases]);
+		$this->schemas->method('findAll')->willReturn([$this->schema('sch-case', 'case')]);
+		$this->landing->method('exportRegister')->willReturn(
+			[
+				'components' => [
+					'registers' => ['cases' => ['slug' => 'cases'], 'broken' => 'not-a-definition'],
+					'schemas' => ['case' => null],
+				],
+			]
+		);
+		$this->sources->method('findAll')->willReturn([]);
+		$this->integrations->method('rowsOf')->willReturn([]);
+
+		$components = $this->reader()->componentsOf(self::ORG);
+
+		$this->assertSame(
+			[['register', 'reg-cases', ['slug' => 'cases']]],
 			array_map(static fn (PromotionComponent $c): array => [$c->type, $c->sourceUuid, $c->definition], $components)
 		);
 	}

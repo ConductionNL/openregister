@@ -242,7 +242,7 @@ describe('the derivations', () => {
 	it('names the failed step and its place in the graph', () => {
 		const ordered = orderedNodes(FLOW.nodes, FLOW.edges)
 		const names = { 'openregister.object-read': 'Read objects' }
-		expect(failedStep(FAILED_RUN, ordered, names)).toEqual({
+		expect(failedStep(FAILED_RUN, { ordered, names })).toEqual({
 			nodeId: 'read',
 			position: 3,
 			label: 'Read objects',
@@ -256,7 +256,7 @@ describe('the derivations', () => {
 			{ transition: 'end', status: 'stopped', checkId: null },
 			{ transition: 'gate', status: 'stopped', checkId: 'budget' },
 		]
-		const rows = stepRows({ log }, orderedNodes(nodes, []))
+		const rows = stepRows({ log }, { ordered: orderedNodes(nodes, []) })
 		expect(rows.map((row) => row.status)).toEqual(['completed', 'stopped'])
 	})
 
@@ -268,7 +268,7 @@ describe('the derivations', () => {
 				{ transition: 'filter', status: 'suspended', reason: 'waiting' },
 			],
 		}
-		const rows = stepRows(run, orderedNodes(FLOW.nodes, FLOW.edges))
+		const rows = stepRows(run, { ordered: orderedNodes(FLOW.nodes, FLOW.edges) })
 		expect(rows.map((row) => [row.nodeId, row.times, row.reached])).toEqual([
 			['trigger', 1, true],
 			['filter', 2, true],
@@ -351,6 +351,23 @@ describe('the run page', () => {
 		expect(vm.failure).toEqual({
 			title: 'This run failed',
 			error: FAILED_RUN.error,
+		})
+	})
+
+	it('shows a run parked for consent as waiting, not as failed', async () => {
+		const parked = {
+			...FAILED_RUN,
+			status: 'awaiting_consent',
+			log: [],
+			error: 'Waiting for "m.jansen" to allow "admin" to act as them.',
+		}
+		serve(parked)
+		const vm = makeVm(FlowRunDetail, { uuid: 'run-1' })
+		await vm.load()
+		expect(vm.failure).toBeNull()
+		expect(vm.consentWait).toEqual({
+			title: 'Waiting for consent',
+			error: parked.error,
 		})
 	})
 
@@ -461,6 +478,18 @@ describe('the flow overview', () => {
 		expect(vm.versionLabel(1)).toBe('v1.0.0')
 		vm.setFilter('failed')
 		expect(vm.filteredRuns.map((run) => run.uuid)).toEqual(['run-1'])
+	})
+
+	it('a queued or running run is not yet the last run (REQ-FS-012)', () => {
+		const vm = makeVm(FlowOverview, { id: 'flow-1' })
+		vm.runs = [
+			{ uuid: 'run-q', status: 'queued' },
+			{ uuid: 'run-r', status: 'running' },
+			{ uuid: 'run-done', status: 'completed' },
+		]
+		expect(vm.lastRun.uuid).toBe('run-done')
+		vm.runs = [{ uuid: 'run-q', status: 'queued' }]
+		expect(vm.lastRun).toBeNull()
 	})
 
 	it('says there is no such flow', async () => {

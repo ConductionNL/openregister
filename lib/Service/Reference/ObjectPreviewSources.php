@@ -24,8 +24,8 @@ namespace OCA\OpenRegister\Service\Reference;
 
 use OCA\OpenRegister\Db\RegisterMapperInterface;
 use OCA\OpenRegister\Db\SchemaMapperInterface;
+use OCA\OpenRegister\Kernel\Contracts\Core\AppDeepLinksInterface;
 use OCA\OpenRegister\Kernel\Contracts\ObjectOperationsInterface;
-use OCA\OpenRegister\Service\DeepLinkRegistryService;
 use Psr\Container\ContainerInterface;
 
 /**
@@ -52,7 +52,7 @@ final class ObjectPreviewSources {
 	 * construction. Only a preview that fetches its object needs it.
 	 *
 	 * @param ContainerInterface      $container        Resolves the object service that fetches the referenced object.
-	 * @param DeepLinkRegistryService $deepLinkRegistry Resolves consuming-app URLs.
+	 * @param AppDeepLinksInterface   $deepLinkRegistry Resolves consuming-app URLs and icons (Integrations answers it).
 	 * @param SchemaMapperInterface   $schemaMapper     Resolves schema names and icons.
 	 * @param RegisterMapperInterface $registerMapper   Resolves register names.
 	 *
@@ -60,7 +60,7 @@ final class ObjectPreviewSources {
 	 */
 	public function __construct(
 		private readonly ContainerInterface $container,
-		public readonly DeepLinkRegistryService $deepLinkRegistry,
+		public readonly AppDeepLinksInterface $deepLinkRegistry,
 		public readonly SchemaMapperInterface $schemaMapper,
 		public readonly RegisterMapperInterface $registerMapper,
 	) {

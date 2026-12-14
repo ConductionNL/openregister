@@ -25,6 +25,7 @@ use PHPUnit\Framework\TestCase;
 
 /**
  * @covers \OCA\OpenRegister\Service\SchemaImport\SchemaOrgSnapshot
+ * @uses \OCA\OpenRegister\Exception\SchemaImportException
  */
 final class SchemaOrgSnapshotTest extends TestCase {
 

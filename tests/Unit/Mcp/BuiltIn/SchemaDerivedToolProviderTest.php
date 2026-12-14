@@ -24,9 +24,9 @@ namespace OCA\OpenRegister\Tests\Unit\Mcp\BuiltIn;
 
 use InvalidArgumentException;
 use OCA\OpenRegister\Db\AuditTrail;
-use OCA\OpenRegister\Db\AuditTrail\AuditedObject;
+use OCA\OpenRegister\Kernel\Contracts\Core\AuditedObject;
 use OCA\OpenRegister\Db\AuditTrailMapper;
-use OCA\OpenRegister\Db\AuditTrail\ToolInvocation;
+use OCA\OpenRegister\Kernel\Contracts\Core\ToolInvocation;
 use OCA\OpenRegister\Db\ObjectEntity;
 use OCA\OpenRegister\Tests\Support\RealObjectEntity;
 use OCA\OpenRegister\Db\Register;
@@ -836,7 +836,7 @@ class SchemaDerivedToolProviderTest extends TestCase {
 
 		$filters = $provider->getTools()[0]['inputSchema']['properties']['filters'];
 
-		// An empty map, serialised as a JSON object: strict MCP clients reject `[]` (#4479).
+		// #4479: an empty map serialises as {}, which clients accept; [] they reject.
 		$this->assertEquals(new \stdClass(), $filters['properties']);
 		$this->assertSame('{}', json_encode($filters['properties']));
 		$this->assertFalse($filters['additionalProperties']);

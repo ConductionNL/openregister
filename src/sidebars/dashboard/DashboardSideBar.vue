@@ -30,29 +30,31 @@ import {
 				<Magnify :size="20" />
 			</template>
 
-			<StatisticsScopeFilter
-				:registerLoading="registerLoading"
-				:schemaLoading="schemaLoading" />
+			<template v-if="bodyBuilt">
+				<StatisticsScopeFilter
+					:registerLoading="registerLoading"
+					:schemaLoading="schemaLoading" />
 
-			<!-- System Totals Section -->
-			<SidebarStatsSection
-				:title="t('openregister', 'Totals')"
-				:loading="dashboardStore.loading">
-				<div v-if="systemTotals" class="statsContainer">
-					<StatisticsTotalsTable
-						:stats="systemTotals.stats"
-						:leadingRows="registerCountRows" />
-				</div>
-			</SidebarStatsSection>
+				<!-- System Totals Section -->
+				<SidebarStatsSection
+					:title="t('openregister', 'Totals')"
+					:loading="dashboardStore.loading">
+					<div v-if="systemTotals" class="statsContainer">
+						<StatisticsTotalsTable
+							:stats="systemTotals.stats"
+							:leadingRows="registerCountRows" />
+					</div>
+				</SidebarStatsSection>
 
-			<!-- Orphaned Items Section -->
-			<SidebarStatsSection
-				:title="t('openregister', 'Orphaned items')"
-				:loading="dashboardStore.loading">
-				<div v-if="orphanedItems" class="statsContainer">
-					<StatisticsTotalsTable :stats="orphanedItems.stats" />
-				</div>
-			</SidebarStatsSection>
+				<!-- Orphaned Items Section -->
+				<SidebarStatsSection
+					:title="t('openregister', 'Orphaned items')"
+					:loading="dashboardStore.loading">
+					<div v-if="orphanedItems" class="statsContainer">
+						<StatisticsTotalsTable :stats="orphanedItems.stats" />
+					</div>
+				</SidebarStatsSection>
+			</template>
 		</NcAppSidebarTab>
 	</NcAppSidebar>
 </template>
@@ -65,6 +67,7 @@ import StatisticsScopeFilter from '../StatisticsScopeFilter.vue'
 import StatisticsTotalsTable from './StatisticsTotalsTable.vue'
 import { dashboardScope } from '../dashboardScope.js'
 import { scopeListLoader } from '../scopeListLoader.js'
+import { scopeCounts } from './scopeCounts.js'
 
 export default {
 	name: 'DashboardSideBar',
@@ -90,10 +93,25 @@ export default {
 			// Dashboard opens with the sidebar collapsed; the user can open it
 			// manually via the standard NC toggle (which writes back here).
 			isSidebarOpen: false,
+			/** Whether the sidebar has been open; its body is built from then on. */
+			opened: false,
 		}
 	},
 
 	computed: {
+		/**
+		 * Whether the Overview body (scope filter, totals, orphaned items) is
+		 * built: from the first time the sidebar opens. The sidebar starts
+		 * closed and NcAppSidebar only hides a closed sidebar, so the body was
+		 * built on every Dashboard load for a panel the reader had not opened.
+		 *
+		 * @spec openspec/specs/dashboard-sidebar-default-state/spec.md#requirement-user-can-open-the-dashboard-sidebar-manually
+		 * @return {boolean}
+		 */
+		bodyBuilt() {
+			return this.opened || this.isSidebarOpen
+		},
+
 		/**
 		 * Get system totals from dashboardStore
 		 *
@@ -121,30 +139,14 @@ export default {
 		 * @return {Array<object>} The rows
 		 */
 		registerCountRows() {
-			if (dashboardStore.registers.length > 0) {
-				return [
-					{
-						label: t('openregister', 'Registers'),
-						count: this.filteredRegisters.length,
-					},
-					{ label: t('openregister', 'Schemas'), count: this.totalSchemas },
-				]
-			}
-			// The Dashboard reads the totals only: count from the register and
-			// schema lists, in the scope the totals were read for.
-			const register = registerStore.registerItem
-			let schemas = schemaStore.schemaList?.length || 0
-			if (schemaStore.schemaItem) {
-				schemas = 1
-			} else if (register) {
-				schemas = register.schemas?.length || 0
-			}
+			// The Dashboard may read the totals only: then count from the
+			// register and schema lists.
+			const counts = dashboardStore.registers.length > 0
+				? { registers: this.filteredRegisters.length, schemas: this.totalSchemas }
+				: scopeCounts(registerStore, schemaStore)
 			return [
-				{
-					label: t('openregister', 'Registers'),
-					count: register ? 1 : (registerStore.registerList?.length || 0),
-				},
-				{ label: t('openregister', 'Schemas'), count: schemas },
+				{ label: t('openregister', 'Registers'), count: counts.registers },
+				{ label: t('openregister', 'Schemas'), count: counts.schemas },
 			]
 		},
 
@@ -171,6 +173,12 @@ export default {
 		// Watch for schema changes to initialize properties
 		// Use immediate: true equivalent in mounted
 		// This watcher will update properties when schema changes
+		isSidebarOpen(value) {
+			if (value) {
+				this.opened = true
+			}
+		},
+
 		'$root.schemaStore.schemaItem': {
 			handler: 'syncSchemaProperties',
 			deep: true,

@@ -247,7 +247,7 @@ class TransitionAction implements TransitionActionInterface {
 		}
 
 		$field   = (string)($lifecycle['field'] ?? ($lifecycle['property'] ?? ''));
-		$current = (string)(($object->getObject() ?? [])[$field] ?? '');
+		$current = (string)($object->getObject()[$field] ?? '');
 
 		return ['current' => $current, 'target' => (string)($lifecycle['transitions'][$action]['to'] ?? '')];
 	}//end lifecycleState()

@@ -19,6 +19,8 @@ namespace OCA\OpenRegister\Tests\Unit\Service\Flow\Nodes;
 use InvalidArgumentException;
 use OCA\OpenRegister\Service\Flow\FlowItems;
 use OCA\OpenRegister\Service\Flow\FlowNodeCall;
+use OCA\OpenRegister\Service\Flow\FlowNodeResumeState;
+use OCA\OpenRegister\Service\Flow\FlowResumeState;
 use OCA\OpenRegister\Service\Flow\FlowSuspension;
 use OCA\OpenRegister\Service\Flow\IFlowNodeTaxonomy;
 use OCA\OpenRegister\Service\Flow\Nodes\SurveyInviteNode;
@@ -38,6 +40,8 @@ use UnexpectedValueException;
 #[CoversClass(SurveyInviteNode::class)]
 #[UsesClass(SurveyInvitationRequest::class)]
 #[UsesClass(FlowNodeCall::class)]
+#[UsesClass(FlowNodeResumeState::class)]
+#[UsesClass(FlowResumeState::class)]
 #[UsesClass(\OCA\OpenRegister\Service\Flow\FlowSuspension::class)]
 #[UsesClass(\OCA\OpenRegister\Service\Flow\FlowValueRenderer::class)]
 #[UsesClass(\OCA\OpenRegister\Service\Flow\FlowValueTemplate::class)]
@@ -216,4 +220,99 @@ class SurveyInviteNodeTest extends TestCase {
 
 		$this->assertSame([], $this->node->execute(call: new FlowNodeCall(items: [], config: $this->config + ['delay' => '3 days'])));
 	}//end testNoItemsInvitesNobody()
+	/**
+	 * A delay in bare seconds suspends the run and notes when it waits until on the node's resume state.
+	 *
+	 * @return void
+	 */
+	public function testASecondsDelayIsNotedOnTheNodesResumeState(): void {
+		$this->invitations->expects($this->never())->method('invite');
+		$resume = new FlowNodeResumeState(parent: FlowResumeState::fromArray(stored: []), nodeId: 'invite');
+
+		try {
+			$this->node->execute(
+				call: new FlowNodeCall(
+					items: [['email' => 'jan@example.org']],
+					config: $this->config + ['delay' => '3600'],
+					context: [FlowNodeResumeState::CONTEXT_KEY => $resume]
+				)
+			);
+			$this->fail('The run was not suspended.');
+		} catch (FlowSuspension $suspended) {
+			$waitingUntil = (string) $resume->get('waitingUntil');
+			$this->assertStringContainsString('inviting to the survey at '.$waitingUntil, $suspended->getMessage());
+			$this->assertEqualsWithDelta(time() + 3600, strtotime($waitingUntil), 5);
+		}
+	}//end testASecondsDelayIsNotedOnTheNodesResumeState()
+
+	/**
+	 * A templated delay that does not read as a duration does not hold the invitation back.
+	 *
+	 * @return void
+	 */
+	public function testAnUnreadableTemplatedDelayInvitesAtOnce(): void {
+		$this->invitations->expects($this->once())->method('invite')->willReturn(
+			['invitation' => ['id' => 'inv-1', 'state' => 'sent'], 'blocked' => false, 'reason' => '', 'anchor' => null]
+		);
+
+		$out = $this->node->execute(
+			call: new FlowNodeCall(
+				items: [[FlowItems::JSON => ['email' => 'jan@example.org', 'wait' => 'whenever']]],
+				config: $this->config + ['delay' => '{{ wait }}']
+			)
+		);
+
+		$this->assertSame('sent', $out[0][FlowItems::JSON][SurveyInviteNode::OUTPUT_KEY]['state']);
+	}//end testAnUnreadableTemplatedDelayInvitesAtOnce()
+	/**
+	 * A configured subject wins over the record's id, and a configured expiry is used as given.
+	 *
+	 * @return void
+	 */
+	public function testAConfiguredSubjectAndExpiryAreUsed(): void {
+		$requests = [];
+		$this->invitations->method('invite')->willReturnCallback(
+			function (SurveyInvitationRequest $request) use (&$requests): array {
+				$requests[] = $request;
+				return ['invitation' => [], 'blocked' => false, 'reason' => '', 'anchor' => ''];
+			}
+		);
+
+		$out = $this->node->execute(
+			call: new FlowNodeCall(
+				items: [['id' => 'case-1', 'email' => 'jan@example.org']],
+				config: $this->config + ['subject' => 'case-{{ id }}-x', 'expiresIn' => '2 days']
+			)
+		);
+
+		$this->assertSame('case-case-1-x', $requests[0]->subjectObject);
+		$this->assertSame(date('Y-m-d', strtotime('+2 days')), substr($requests[0]->expiresAt, 0, 10));
+		$this->assertSame('', $requests[0]->minter, 'a run without an owner mints for nobody');
+		$this->assertSame(['id' => '', 'state' => '', 'blocked' => false, 'reason' => ''], $out[0][SurveyInviteNode::OUTPUT_KEY], 'an empty anchor gives no url');
+	}//end testAConfiguredSubjectAndExpiryAreUsed()
+
+	/**
+	 * Without an id or uuid the subject is the record's @self id; an expiry that does not read is sent empty.
+	 *
+	 * @return void
+	 */
+	public function testTheSubjectFallsBackToSelfAndAnUnreadableExpiryIsEmpty(): void {
+		$requests = [];
+		$this->invitations->method('invite')->willReturnCallback(
+			function (SurveyInvitationRequest $request) use (&$requests): array {
+				$requests[] = $request;
+				return ['invitation' => ['id' => 'inv-3', 'state' => 'sent'], 'blocked' => false, 'reason' => '', 'anchor' => null];
+			}
+		);
+
+		$this->node->execute(
+			call: new FlowNodeCall(
+				items: [['@self' => ['id' => 'case-self'], 'email' => 'jan@example.org', 'ttl' => 'never']],
+				config: $this->config + ['expiresIn' => '{{ ttl }}']
+			)
+		);
+
+		$this->assertSame('case-self', $requests[0]->subjectObject);
+		$this->assertSame('', $requests[0]->expiresAt);
+	}//end testTheSubjectFallsBackToSelfAndAnUnreadableExpiryIsEmpty()
 }//end class

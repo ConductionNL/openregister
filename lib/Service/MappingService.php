@@ -27,8 +27,10 @@ namespace OCA\OpenRegister\Service;
 
 use Adbar\Dot;
 use Exception;
+use InvalidArgumentException;
 use OCA\OpenRegister\Db\Mapping;
 use OCA\OpenRegister\Db\MappingMapperInterface;
+use OCA\OpenRegister\Kernel\Contracts\Integrations\MappingRunnerInterface;
 use OCA\OpenRegister\Twig\MappingTwigInstaller;
 use OCP\EventDispatcher\IEventDispatcher;
 use OCP\ICache;
@@ -57,7 +59,7 @@ use Twig\TemplateWrapper;
  * @SuppressWarnings(PHPMD.ExcessiveMethodLength)    Mapping execution requires comprehensive handling
  * @SuppressWarnings(PHPMD.BooleanArgumentFlag)      $list parameter clearly indicates list processing mode
  */
-class MappingService implements MappingServiceInterface {
+class MappingService implements MappingServiceInterface, MappingRunnerInterface {
 
 	/**
 	 * Casts that carry an argument: prefix as written => cast type.
@@ -266,6 +268,27 @@ class MappingService implements MappingServiceInterface {
 
 		return $this->unwrapRootValue(output: $output);
 	}//end executeMapping()
+
+	/**
+	 * Map (transform) one input array with a mapping a caller outside Integrations holds.
+	 *
+	 * @param object $mapping The mapping, as MappingLookupInterface returned it.
+	 * @param array  $input   The input.
+	 *
+	 * @return array The output.
+	 *
+	 * @throws InvalidArgumentException When the value is not a mapping.
+	 * @throws Exception When mapping fails.
+	 *
+	 * @spec openspec/specs/flow-mapping/spec.md
+	 */
+	public function runMapping(object $mapping, array $input): array {
+		if (($mapping instanceof Mapping) === false) {
+			throw new InvalidArgumentException('Not a mapping: ' . $mapping::class);
+		}
+
+		return $this->executeMapping(mapping: $mapping, input: $input);
+	}//end runMapping()
 
 	/**
 	 * The output a mapping starts from: empty, or for pass-through the input with dots in keys encoded.

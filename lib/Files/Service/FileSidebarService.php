@@ -227,16 +227,85 @@ class FileSidebarService {
 		}
 
 		$results = [];
-		foreach ($schemaIds as $schemaId) {
-			$schema = $this->findSchema(schemaId: $schemaId);
-			if ($schema !== null) {
-				$table = new FileSidebarTable(register: $register, schema: $schema);
-				array_push($results, ...$this->objectsInTable(table: $table, fileId: $fileId));
+		foreach ($this->findSchemas(schemaIds: $schemaIds) as $schema) {
+			// Only a schema with a file property can reference the file: the others are
+			// not read at all (each table cost a probe and a query over every column).
+			$fileColumns = self::fileColumns(schema: $schema);
+			if ($fileColumns === []) {
+				continue;
 			}
+
+			$table = new FileSidebarTable(register: $register, schema: $schema);
+			array_push($results, ...$this->objectsInTable(table: $table, fileId: $fileId, fileColumns: $fileColumns));
 		}
 
 		return $results;
 	}//end objectsInRegister()
+
+	/**
+	 * The register's schemas in one read, falling back to one read per id when that fails.
+	 *
+	 * @param array<int|string> $schemaIds The register's schema ids.
+	 *
+	 * @return list<Schema>
+	 */
+	private function findSchemas(array $schemaIds): array {
+		try {
+			return array_values($this->schemaMapper->findMultiple(array_map('intval', $schemaIds)));
+		} catch (\Exception $e) {
+			return array_values(
+				array_filter(array_map(fn (int|string $schemaId): ?Schema => $this->findSchema(schemaId: $schemaId), $schemaIds))
+			);
+		}
+	}//end findSchemas()
+
+	/**
+	 * The magic-table column names of a schema's file properties (`file`, or an array of `file`).
+	 *
+	 * @param Schema $schema The schema.
+	 *
+	 * @return list<string>
+	 */
+	private static function fileColumns(Schema $schema): array {
+		$columns = [];
+		foreach (($schema->getProperties() ?? []) as $name => $config) {
+			if (self::isFileProperty(config: $config) === true) {
+				$columns[] = self::columnName(name: (string)$name);
+				$columns[] = (string)$name;
+			}
+		}
+
+		return array_values(array_unique($columns));
+	}//end fileColumns()
+
+	/**
+	 * Whether a property holds a file or an array of files.
+	 *
+	 * @param mixed $config The property's configuration.
+	 *
+	 * @return bool
+	 */
+	private static function isFileProperty(mixed $config): bool {
+		if (is_array($config) === false) {
+			return false;
+		}
+
+		$type = ($config['type'] ?? '');
+		return $type === 'file' || ($type === 'array' && (($config['items']['type'] ?? '') === 'file'));
+	}//end isFileProperty()
+
+	/**
+	 * The magic mapper's column name for a property: camelCase to snake_case.
+	 *
+	 * @param string $name The property name.
+	 *
+	 * @return string The column name.
+	 */
+	private static function columnName(string $name): string {
+		$column = strtolower((string)preg_replace('/([a-z0-9])([A-Z])/', '$1_$2', $name));
+		$column = (string)preg_replace('/[^a-z0-9_]/', '_', $column);
+		return rtrim((string)preg_replace('/_+/', '_', $column), '_');
+	}//end columnName()
 
 	/**
 	 * The schema with the given id, or null when it cannot be found.
@@ -256,12 +325,13 @@ class FileSidebarService {
 	/**
 	 * The objects in one magic table that reference the file; none when the table does not exist.
 	 *
-	 * @param FileSidebarTable $table  The register/schema magic table.
-	 * @param int              $fileId The file ID to search for.
+	 * @param FileSidebarTable $table       The register/schema magic table.
+	 * @param int              $fileId      The file ID to search for.
+	 * @param list<string>     $fileColumns The column names of the schema's file properties.
 	 *
 	 * @return list<array<string, mixed>>
 	 */
-	private function objectsInTable(FileSidebarTable $table, int $fileId): array {
+	private function objectsInTable(FileSidebarTable $table, int $fileId, array $fileColumns): array {
 		$tableName = $table->tableName();
 
 		// Check if the table exists before querying.
@@ -271,7 +341,7 @@ class FileSidebarService {
 
 		return array_map(
 			fn (array $row): array => $this->objectEntry(row: $row, table: $table),
-			$this->searchTableForFileId(tableName: $tableName, fileId: $fileId)
+			$this->searchTableForFileId(tableName: $tableName, fileId: $fileId, fileColumns: $fileColumns)
 		);
 	}//end objectsInTable()
 
@@ -295,17 +365,18 @@ class FileSidebarService {
 	/**
 	 * Search a specific magic table for rows containing a file ID.
 	 *
-	 * File IDs are stored as integer values in object columns. We search
-	 * all non-system columns for the file ID value.
+	 * File IDs are stored as integer values in object columns. Only the
+	 * columns of the schema's file properties are searched.
 	 *
-	 * @param string $tableName The magic table name (without prefix).
-	 * @param int $fileId The file ID to search for.
+	 * @param string       $tableName   The magic table name (without prefix).
+	 * @param int          $fileId      The file ID to search for.
+	 * @param list<string> $fileColumns The column names of the schema's file properties.
 	 *
 	 * @return array<int, array<string, mixed>> Matching rows.
 	 */
-	private function searchTableForFileId(string $tableName, int $fileId): array {
+	private function searchTableForFileId(string $tableName, int $fileId, array $fileColumns): array {
 		try {
-			return $this->rowsReferencingFile(search: new FileReferenceSearch(tableName: $tableName, fileId: $fileId));
+			return $this->rowsReferencingFile(search: new FileReferenceSearch(tableName: $tableName, fileId: $fileId), fileColumns: $fileColumns);
 		} catch (\Exception $e) {
 			$this->logger->debug(
 				'[FileSidebarService] Error searching table ' . $tableName . ': ' . $e->getMessage()
@@ -317,12 +388,14 @@ class FileSidebarService {
 	/**
 	 * The rows whose data columns hold the file id; none when the table has no data columns.
 	 *
-	 * @param FileReferenceSearch $search The table and file id; receives the data columns.
+	 * @param FileReferenceSearch $search      The table and file id; receives the data columns.
+	 * @param list<string>        $fileColumns The column names of the schema's file properties.
 	 *
 	 * @return array<int, array<string, mixed>> Matching rows.
 	 */
-	private function rowsReferencingFile(FileReferenceSearch $search): array {
-		$search->columns = $this->searchableColumns(tableName: $search->tableName);
+	private function rowsReferencingFile(FileReferenceSearch $search, array $fileColumns): array {
+		// A file column the table does not have (yet) is left out, so the query cannot fail on it.
+		$search->columns = array_values(array_intersect($this->searchableColumns(tableName: $search->tableName), $fileColumns));
 		if (empty($search->columns) === true) {
 			return [];
 		}
@@ -399,16 +472,9 @@ class FileSidebarService {
 	 * @return string The extracted title.
 	 */
 	private function extractTitle(array $row): string {
-		// Common title-like column names to check first.
-		$preferredColumns = ['title', 'name', 'label', 'subject', 'description'];
-
-		foreach ($preferredColumns as $col) {
-			if (isset($row[$col]) === true
-				&& is_string($row[$col]) === true
-				&& $row[$col] !== ''
-			) {
-				return $row[$col];
-			}
+		$title = self::preferredTitle(row: $row);
+		if ($title !== null) {
+			return $title;
 		}
 
 		// Fall back to UUID.
@@ -418,6 +484,24 @@ class FileSidebarService {
 
 		return 'Object ' . (string)($row['id'] ?? 'unknown');
 	}//end extractTitle()
+
+	/**
+	 * The first non-empty title-like column of a row.
+	 *
+	 * @param array<string, mixed> $row The row.
+	 *
+	 * @return string|null The title, or null when no title-like column has one.
+	 */
+	private static function preferredTitle(array $row): ?string {
+		// Common title-like column names to check first.
+		foreach (['title', 'name', 'label', 'subject', 'description'] as $col) {
+			if (is_string($row[$col] ?? null) === true && $row[$col] !== '') {
+				return $row[$col];
+			}
+		}
+
+		return null;
+	}//end preferredTitle()
 
 	/**
 	 * Get extraction status and metadata for a file.
@@ -505,18 +589,34 @@ class FileSidebarService {
 	 */
 	private function archiveReport(array $chunks): ?array {
 		foreach ($chunks as $chunk) {
-			if (($chunk instanceof Chunk) === false || $chunk->getChunkIndex() !== -1) {
-				continue;
-			}
-
-			$reference = ($chunk->getPositionReference() ?? []);
-			if (is_array($reference['archive'] ?? null) === true) {
-				return $reference['archive'];
+			$report = self::archiveOf(chunk: $chunk);
+			if ($report !== null) {
+				return $report;
 			}
 		}
 
 		return null;
 	}//end archiveReport()
+
+	/**
+	 * The archive report an archive-summary chunk (index -1) carries, else null.
+	 *
+	 * @param mixed $chunk A chunk of the file.
+	 *
+	 * @return array|null The report.
+	 */
+	private static function archiveOf(mixed $chunk): ?array {
+		if (($chunk instanceof Chunk) === false || $chunk->getChunkIndex() !== -1) {
+			return null;
+		}
+
+		$reference = ($chunk->getPositionReference() ?? []);
+		if (is_array($reference['archive'] ?? null) === true) {
+			return $reference['archive'];
+		}
+
+		return null;
+	}//end archiveOf()
 
 	/**
 	 * When the file's chunks were last updated, as ISO 8601, or null.

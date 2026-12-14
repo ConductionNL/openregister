@@ -133,6 +133,8 @@ class UserSettingsController extends Controller {
 	 * @return JSONResponse JSON response containing result of token save operation
 	 *
 	 * @spec openspec/specs/auth-system/spec.md
+	 *
+	 * @no-admin-idor-exempt Session-scoped: forUser() acts on the session user's own settings only; no caller-supplied user or object id.
 	 */
 	public function setGitHubToken(): JSONResponse {
 		return $this->forUser(
@@ -177,6 +179,8 @@ class UserSettingsController extends Controller {
 	 * @return JSONResponse Success or error message
 	 *
 	 * @spec openspec/specs/auth-system/spec.md
+	 *
+	 * @no-admin-idor-exempt Session-scoped: forUser() clears the session user's own token only; no caller-supplied user or object id.
 	 */
 	public function removeGitHubToken(): JSONResponse {
 		return $this->forUser(

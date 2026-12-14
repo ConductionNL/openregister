@@ -1,5 +1,10 @@
 <template>
-	<CnAppNav :manifest="navManifest" :translate="translate" :isAdmin="isAdmin">
+	<!-- cn-app-root__nav: the navigation CnAppRoot's nav-only blur blurs (App.vue). -->
+	<CnAppNav
+		class="cn-app-root__nav"
+		:manifest="navManifest"
+		:translate="translate"
+		:isAdmin="isAdmin">
 		<!-- Primary action: the active-organisation switcher button. Rendered
 		     in CnAppNav's #primary-action slot because its label is live store
 		     state (organisationStore.activeOrganisation) — the manifest's

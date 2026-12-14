@@ -24,6 +24,7 @@ use RuntimeException;
 
 /**
  * @covers \OCA\OpenRegister\Service\Anonymisation\RedactionVerdictStore
+ * @uses \OCA\OpenRegister\Exception\RedactionNotPublishableException
  */
 final class RedactionAssertMayBePublishedTest extends TestCase {
 

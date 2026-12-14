@@ -144,7 +144,7 @@ class WorkingCalendarDeleteGuardListener implements IEventListener {
 	 * @return string|null The trimmed slug.
 	 */
 	private function calendarSlugOf(ObjectEntity $object): ?string {
-		if ($this->guard->isWorkingCalendar(object: $object) === false || is_array($object->getObject()) === false) {
+		if ($this->guard->isWorkingCalendar(object: $object) === false) {
 			return null;
 		}
 

@@ -160,7 +160,7 @@ class InheritedGeoCollector implements InheritedGeoCollectorInterface {
 			return [];
 		}
 
-		$data = ($object->getObject() ?? []);
+		$data = $object->getObject();
 		$references = [];
 		foreach ($sources as $source) {
 			$references[] = new InheritedReference(source: $source, value: ($data[$source['through']] ?? null));

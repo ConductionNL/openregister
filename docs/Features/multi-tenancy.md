@@ -17,7 +17,7 @@ Multi-tenancy enables organizations to:
 ### Organisation Management
 - **Organisation Creation**: Create and manage organisations with names, descriptions, and settings
 - **User Membership**: Manage which users belong to which organisations
-- **User Selection for Joining**: Optionally specify which user to add when joining an organisation (defaults to current user)
+- **User Selection for Joining**: Optionally specify which user to add when joining an organisation (defaults to current user). Adding a member, the caller included, takes a Nextcloud administrator or the organisation's owner; leaving is self-service
 - **Default Organisation**: Automatic fallback organisation for users without specific memberships
 - **Organisation Statistics**: Track usage, user counts, and system metrics
 
@@ -71,7 +71,7 @@ graph LR
 - `POST /api/organisations/{uuid}/set-active` - Set active organisation
 
 ### User-Organisation Relationships
-- `POST /api/organisations/{uuid}/join` - Join organisation (with optional user selection)
+- `POST /api/organisations/{uuid}/join` - Add a member (with optional user selection); Nextcloud administrator or organisation owner only
 - `POST /api/organisations/{uuid}/leave` - Leave organisation
 
 ### System Management
@@ -228,7 +228,7 @@ $newOrg = $organisationService->createFromArray([
 Multi-tenancy works seamlessly with the existing Role-Based Access Control system:
 - **Organisation-Scoped Permissions**: RBAC permissions apply within organisation context
 - **Cross-Organisation Prevention**: RBAC prevents access to other organisations' data
-- **Admin Override**: Admin users can access all organisations within their scope
+- **Admin Override**: Admin users can access all organisations within their scope. On the object routes (`/api/objects/...` listing, cross-table search, read and write) a Nextcloud administrator always sees every organisation's objects; `saasMode` and `adminOverride` do not narrow that. Requests made with a scoped token are never treated as an administrator
 
 ### Search and Faceting
 - **Organisation Filtering**: Search results automatically filtered by active organisation
@@ -297,6 +297,7 @@ Visibility applies **recursively** to entire ancestor chain (grandparents, great
 **Circular Reference Prevention**
 - Automatic validation prevents A → B → A cycles
 - Enforced at API level when setting parent via `OrganisationMapper->validateParentAssignment()`
+- Only a Nextcloud administrator or the owner of the new parent may attach it as a parent, since the child then reads the parent's data
 - Clear error messages guide administrators
 
 ### Technical Implementation

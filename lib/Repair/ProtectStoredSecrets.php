@@ -35,7 +35,7 @@ namespace OCA\OpenRegister\Repair;
 
 use DateTime;
 use OCA\OpenRegister\Db\Support\SecretAtRest;
-use OCA\OpenRegister\Service\Calendar\CalendarFeedTokenServiceInterface;
+use OCA\OpenRegister\Kernel\Contracts\Processes\ProcessSettingKeysInterface;
 use OCP\DB\QueryBuilder\IQueryBuilder;
 use OCP\IAppConfig;
 use OCP\IDBConnection;
@@ -192,8 +192,8 @@ class ProtectStoredSecrets implements IRepairStep {
 	private function defaultExpiry(): ?string {
 		$seconds = $this->config->getValueInt(
 			'openregister',
-			CalendarFeedTokenServiceInterface::DEFAULT_TTL_KEY,
-			CalendarFeedTokenServiceInterface::DEFAULT_TTL_SECONDS
+			ProcessSettingKeysInterface::FEED_TOKEN_TTL_KEY,
+			ProcessSettingKeysInterface::FEED_TOKEN_TTL_SECONDS
 		);
 		if ($seconds <= 0) {
 			return null;

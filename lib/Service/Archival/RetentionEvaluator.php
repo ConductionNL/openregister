@@ -55,6 +55,19 @@ use Psr\Log\NullLogger;
 final class RetentionEvaluator implements RetentionEvaluatorInterface {
 
 	/**
+	 * Where a retention term starts counting (`retention.countFrom`, #3552 item 3).
+	 *
+	 * `created` counts from the row's creation moment (the default, as before).
+	 * The period ends count from the first moment after the period the row was
+	 * created in: a Dutch selectielijst term runs from 1 January following the
+	 * year of afhandeling, which `yearEnd` expresses.
+	 *
+	 * @var list<string>
+	 */
+	public const COUNT_FROM = ['created', 'monthEnd', 'quarterEnd', 'yearEnd'];
+
+
+	/**
 	 * Condition DSL evaluator used to match rules against a row.
 	 *
 	 * @var RetentionConditionEvaluator
@@ -91,13 +104,15 @@ final class RetentionEvaluator implements RetentionEvaluatorInterface {
 	 * @return array{
 	 *     effectiveRetention: string,
 	 *     matchedRule: int|null,
-	 *     expiresAt: string,
+	 *     expiresAt: string|null,
 	 *     aggregationLevel?: string,
 	 *     useRestriction?: array{type: string, description?: string},
 	 *     temporalCoverage?: array{type: string, start: string, end?: string},
 	 *     parties?: list<array{role: string, name: string, id?: string}>
 	 * } Effective retention duration (ISO-8601), matched rule index (or null
-	 *   when fallback to default), absolute expiry as ATOM-formatted string,
+	 *   when fallback to default), absolute expiry as ATOM-formatted string
+	 *   (null when `retention.dateProperty` names a property the row leaves
+	 *   empty: not due),
 	 *   and the archival facts the schema declares, each present only when it
 	 *   is established for THIS row.
 	 *
@@ -132,7 +147,12 @@ final class RetentionEvaluator implements RetentionEvaluatorInterface {
 			$effectiveDur = $matched['retention'];
 		}
 
-		$expiresAt = $this->addDuration(createdAt: $createdAt, duration: $effectiveDur)->format(DateTimeInterface::ATOM);
+		$start     = $this->countStart(from: $createdAt, countFrom: ($retention['countFrom'] ?? 'created'));
+		$expiresAt = $this->addDuration(createdAt: $start, duration: $effectiveDur)->format(DateTimeInterface::ATOM);
+		if (array_key_exists('dateProperty', $retention) === true) {
+			$expiresAt = $this->declaredExpiry(property: $retention['dateProperty'], row: $row);
+		}
+
 		$evaluation = ['effectiveRetention' => $effectiveDur, 'matchedRule' => $matchedRule, 'expiresAt' => $expiresAt];
 
 		return array_merge($evaluation, $this->declaredFacts(annotation: $annotation, row: $row));
@@ -385,6 +405,63 @@ final class RetentionEvaluator implements RetentionEvaluatorInterface {
 
 		return $matches[1];
 	}//end rowDate()
+
+	/**
+	 * The destruction date an app computed and stored on the row, as ATOM, or null when there is none.
+	 *
+	 * With `retention.dateProperty` set, the app owns the date (dossiq derives
+	 * `archiveActionDate` from the case result and its brondatum, ZGW zrc-021)
+	 * and the platform adds no duration to `_created`. An empty or unparsable
+	 * value means NOT DUE: a row whose date is unknown is never swept (#3552).
+	 *
+	 * @param mixed                $property The configured property name.
+	 * @param array<string, mixed> $row      Row data keyed by field name.
+	 *
+	 * @return string|null The expiry, or null when the row carries no usable date.
+	 *
+	 * @spec openspec/specs/archival-annotation-vocabulary/spec.md#requirement-a-schema-may-name-the-property-its-destruction-date-comes-from
+	 */
+	private function declaredExpiry(mixed $property, array $row): ?string {
+		if ($this->isText(value: $property) === false) {
+			return null;
+		}
+
+		// A calendar date or timestamp only: a relative phrase ("now",
+		// "tomorrow") or blank text would parse as a moment that is due.
+		$value = ($row[trim((string)$property)] ?? null);
+		if (is_string($value) === false || preg_match('/^\s*\d{4}-\d{2}-\d{2}/', $value) !== 1) {
+			return null;
+		}
+
+		try {
+			return (new DateTimeImmutable((string)$value))->format(DateTimeInterface::ATOM);
+		} catch (Exception) {
+			return null;
+		}
+	}//end declaredExpiry()
+
+	/**
+	 * The moment a term starts counting: the row's creation, or the first moment after its month, quarter or year.
+	 *
+	 * @param DateTimeInterface $from      The row's creation moment.
+	 * @param mixed             $countFrom One of {@see self::COUNT_FROM}; anything else counts from creation.
+	 *
+	 * @return DateTimeInterface
+	 *
+	 * @spec openspec/specs/archival-annotation-vocabulary/spec.md#requirement-a-retention-term-can-count-from-the-end-of-a-period-req-arc-cf-001
+	 */
+	private function countStart(DateTimeInterface $from, mixed $countFrom): DateTimeInterface {
+		$at    = DateTimeImmutable::createFromInterface($from);
+		$year  = (int)$at->format('Y');
+		$month = (int)$at->format('n');
+
+		return match ($countFrom) {
+			'yearEnd' => $at->setDate($year + 1, 1, 1)->setTime(0, 0),
+			'quarterEnd' => $at->setDate($year, (intdiv($month - 1, 3) + 1) * 3 + 1, 1)->setTime(0, 0),
+			'monthEnd' => $at->setDate($year, $month + 1, 1)->setTime(0, 0),
+			default => $at,
+		};
+	}//end countStart()
 
 	/**
 	 * Add an ISO-8601 duration to a datetime, returning a new immutable instance.

@@ -32,7 +32,8 @@ use Exception;
 use OCA\OpenRegister\Db\EmailLink;
 use OCA\OpenRegister\Db\RfcMessageIdColumn;
 use OCA\OpenRegister\Db\EmailLinkMapperInterface;
-use OCA\OpenRegister\Db\MagicMapper\MagicRelationReaderInterface;
+use OCA\OpenRegister\Db\MagicMapper\LinkedEntityRef;
+use OCA\OpenRegister\Kernel\Contracts\Core\ObjectReaderInterface;
 use Psr\Log\LoggerInterface;
 use OCA\OpenRegister\Kernel\Contracts\ListQuery;
 
@@ -63,12 +64,12 @@ class EmailService implements EmailServiceInterface {
 	}//end __construct()
 
 	/**
-	 * The magic mapper in its one role here: cross-table `_mail` containment reads.
+	 * Core's object reader in its one role here: cross-table `_mail` containment reads.
 	 *
-	 * @return MagicRelationReaderInterface The relation reader.
+	 * @return ObjectReaderInterface The object reader.
 	 */
-	private function relations(): MagicRelationReaderInterface {
-		return $this->linkedSchemas->magicMapper;
+	private function relations(): ObjectReaderInterface {
+		return $this->linkedSchemas->objectReader;
 	}//end relations()
 
 	/**
@@ -279,10 +280,9 @@ class EmailService implements EmailServiceInterface {
 	 * @return array<int, array<string, string>> One row per linking object.
 	 */
 	private function objectsLinkingMessage(\OCA\OpenRegister\Db\Schema $schema, string $linkedId): array {
-		$entities = $this->relations()->findByLinkedEntity(
+		$entities = $this->relations()->findLinkedTo(
 			schema: $schema,
-			columnName: '_mail',
-			entityId: $linkedId
+			link: new LinkedEntityRef(columnName: '_mail', entityId: $linkedId)
 		);
 		$rows = [];
 		foreach ($entities as $entity) {

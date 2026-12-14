@@ -151,6 +151,19 @@ class NoteLockServiceTest extends TestCase {
 		}
 	}
 
+	public function testApplyWithoutACommentsManagerFindsNoNote(): void {
+		$user = $this->createMock(IUser::class);
+		$user->method('getUID')->willReturn('sanne');
+		$session = $this->createMock(IUserSession::class);
+		$session->method('getUser')->willReturn($user);
+		$service = new NoteLockService(accounts: new NoteAccounts(userSession: $session, userManager: $this->createMock(IUserManager::class)));
+
+		$this->expectException(Exception::class);
+		$this->expectExceptionCode(404);
+		$this->expectExceptionMessage('Note not found');
+		$service->apply(noteId: 5, mayManage: true);
+	}
+
 	public function testLockedByIsNullsWhenTheNoteIsNotLocked(): void {
 		$service = new NoteLockService();
 		$this->stored = ['verb' => 'comment', 'meta' => ['lock' => ['by' => 'stale', 'at' => 'x']]];

@@ -280,6 +280,11 @@ class SearchTrailTest extends TestCase {
 		$this->assertSame('Search: my search', (string)$this->searchTrail);
 	}
 
+	public function testToStringFallsBackToIdWhenNoUuidNorTerm(): void {
+		$this->searchTrail->setId(42);
+		$this->assertSame('SearchTrail #42', (string)$this->searchTrail);
+	}
+
 	public function testToStringFallsBackToFinalDefault(): void {
 		$this->assertSame('Search Trail', (string)$this->searchTrail);
 	}

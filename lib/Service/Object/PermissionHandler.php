@@ -30,6 +30,7 @@ declare(strict_types=1);
 
 namespace OCA\OpenRegister\Service\Object;
 
+use OCA\OpenRegister\Kernel\Contracts\Core\ObjectAccessInterface;
 use OCA\OpenRegister\Kernel\Contracts\AdministratorCheck;
 use OCA\OpenRegister\Service\Rbac\ReadRuleTenancy;
 use OCA\OpenRegister\Service\Rbac\AuthorizationRuleEvaluator;
@@ -58,6 +59,7 @@ use OCA\OpenRegister\Exception\AuthorizationUnresolvableException;
 use OCA\OpenRegister\Exception\NotAuthorizedException;
 use OCA\OpenRegister\Service\Authorization\AuthorizationBlock;
 use OCA\OpenRegister\Service\ConditionMatcher;
+use OCA\OpenRegister\Service\Confidentiality\ConfidentialityReadAsk;
 use OCA\OpenRegister\Service\Confidentiality\ConfidentialityReadGate;
 use OCA\OpenRegister\Service\Object\Permission\PermissionCallerServices;
 use OCA\OpenRegister\Service\Object\Permission\PermissionDataServices;
@@ -138,7 +140,7 @@ use Throwable;
  *
  * @spec openspec/specs/rbac-scopes/spec.md
  */
-class PermissionHandler implements PermissionHandlerInterface {
+class PermissionHandler implements PermissionHandlerInterface, ObjectAccessInterface {
 
 	/**
 	 * The verbs that change a stored object, refused on shipped configuration read from another organisation.
@@ -319,8 +321,8 @@ class PermissionHandler implements PermissionHandlerInterface {
 	 * is set to `true`, schemas without an `authorization` block AND without an
 	 * explicit `public: true` opt-in default-CLOSED for these actions for
 	 * authenticated principals (admin still bypasses; object-owner still
-	 * bypasses). Reads remain default-open since `@PublicPage` is the OR-wide
-	 * read model.
+	 * bypasses). Reads are not covered by this flag: they close through the
+	 * separate {@see CONFIG_ENFORCE_DEFAULT_CLOSED_READS} opt-in (#2432).
 	 *
 	 * The flag defaults to `false` for BC: the fleet ships ~15 leaf apps whose
 	 * `*_register.json` files do not yet declare authorization blocks. Flipping
@@ -352,6 +354,29 @@ class PermissionHandler implements PermissionHandlerInterface {
 	 * @var string
 	 */
 	public const CONFIG_ENFORCE_DEFAULT_CLOSED = 'enforce_default_closed';
+
+	/**
+	 * Read actions closed by the separate `enforce_default_closed_reads` opt-in.
+	 *
+	 * @var string[]
+	 */
+	private const DEFAULT_CLOSED_READ_ACTIONS = [
+		'read',
+		'list',
+	];
+
+	/**
+	 * `IAppConfig` key for the opt-in that closes reads on schemas without rules.
+	 *
+	 * `enforce_default_closed` closes writes only. Without this flag `read` and
+	 * `list` stay open to every signed-in caller of the organisation on a schema
+	 * with no authorization block. Set, such a schema reads to its owners and
+	 * administrators only. Default `false`, so no app changes until an operator
+	 * opts in (#2432, Ruben's decision 8 Dec 2026).
+	 *
+	 * @var string
+	 */
+	public const CONFIG_ENFORCE_DEFAULT_CLOSED_READS = 'enforce_default_closed_reads';
 
 	/**
 	 * PermissionHandler constructor.
@@ -418,7 +443,7 @@ class PermissionHandler implements PermissionHandlerInterface {
 	 * @return ObjectScopeResolverInterface The one definition of the scope vocabulary.
 	 */
 	private function objectScope(): ObjectScopeResolverInterface {
-		return ($this->rules->objectScopeResolver ?? new ObjectScopeResolver());
+		return ($this->rules->scopes->objectScopeResolver ?? new ObjectScopeResolver());
 	}//end objectScope()
 
 	/**
@@ -431,8 +456,8 @@ class PermissionHandler implements PermissionHandlerInterface {
 	 * @return ObjectGrantResolver|null The resolver, or null when unavailable.
 	 */
 	private function objectGrants(): ?ObjectGrantResolver {
-		if ($this->rules->objectGrantResolver !== null) {
-			return $this->rules->objectGrantResolver;
+		if ($this->rules->scopes->objectGrantResolver !== null) {
+			return $this->rules->scopes->objectGrantResolver;
 		}
 
 		try {
@@ -458,8 +483,8 @@ class PermissionHandler implements PermissionHandlerInterface {
 	 * @return PartyRoleSlotResolver|null The resolver, or null when unavailable.
 	 */
 	private function partyRoleSlots(): ?PartyRoleSlotResolver {
-		if ($this->rules->partyRoleSlots !== null) {
-			return $this->rules->partyRoleSlots;
+		if ($this->rules->parties->partyRoleSlots !== null) {
+			return $this->rules->parties->partyRoleSlots;
 		}
 
 		try {
@@ -685,7 +710,7 @@ class PermissionHandler implements PermissionHandlerInterface {
 			return $verdict;
 		}
 
-		return ($this->rules->writeElevation?->permits(ask: $ask) ?? false);
+		return ($this->rules->scopes->writeElevation?->permits(ask: $ask) ?? false);
 	}//end elevated()
 
 	/**
@@ -969,11 +994,7 @@ class PermissionHandler implements PermissionHandlerInterface {
 			return false;
 		}
 
-		if ($this->classificationRefuses(ask: $ask) === true
-			|| $this->confidentialityRefuses(ask: $ask) === true
-			|| $this->secondFactorRefusal(ask: $ask) !== null
-			|| $this->shippedConfigurationRefuses(ask: $ask) === true
-		) {
+		if ($this->postureRefuses(ask: $ask) === true) {
 			$this->lastRefusalFinal = true;
 			return false;
 		}
@@ -983,6 +1004,20 @@ class PermissionHandler implements PermissionHandlerInterface {
 
 		return $verdict;
 	}//end evaluatePermission()
+
+	/**
+	 * Whether a check that no grant can lift refuses: classification, confidentiality, second factor, shipped configuration.
+	 *
+	 * @param PermissionAsk $ask The question.
+	 *
+	 * @return bool True when one of them refuses; the refusal is final.
+	 */
+	private function postureRefuses(PermissionAsk $ask): bool {
+		return $this->classificationRefuses(ask: $ask) === true
+			|| $this->confidentialityRefuses(ask: $ask) === true
+			|| $this->secondFactorRefusal(ask: $ask) !== null
+			|| $this->shippedConfigurationRefuses(ask: $ask) === true;
+	}//end postureRefuses()
 
 	/**
 	 * Whether a write verb on a Default Organisation row the caller reads only as shipped configuration is refused.
@@ -1003,12 +1038,7 @@ class PermissionHandler implements PermissionHandlerInterface {
 	 * @spec openspec/specs/organisation-tenancy-scope/spec.md#requirement-req-ots-004-reads-admit-the-default-organisations-shipped-configuration
 	 */
 	private function shippedConfigurationRefuses(PermissionAsk $ask): bool {
-		if ($ask->object === null || in_array($ask->action, self::SHIPPED_CONFIGURATION_WRITE_VERBS, true) === false) {
-			return false;
-		}
-
-		$sessionUser = $this->caller->userSession->getUser()?->getUID();
-		if ($ask->userId !== null && $ask->userId !== $sessionUser) {
+		if (self::isObjectWrite(ask: $ask) === false || $this->asksAboutSessionCaller(ask: $ask) === false) {
 			return false;
 		}
 
@@ -1019,6 +1049,28 @@ class PermissionHandler implements PermissionHandlerInterface {
 		return $ask->action !== 'update'
 			|| $this->updateCrossesOrganisations(schema: $ask->schema, row: $ask->object) === false;
 	}//end shippedConfigurationRefuses()
+
+	/**
+	 * Whether the question is a write verb on a stored object, as the shipped-configuration guard reads it.
+	 *
+	 * @param PermissionAsk $ask The question.
+	 *
+	 * @return bool
+	 */
+	private static function isObjectWrite(PermissionAsk $ask): bool {
+		return $ask->object !== null && in_array($ask->action, self::SHIPPED_CONFIGURATION_WRITE_VERBS, true) === true;
+	}//end isObjectWrite()
+
+	/**
+	 * Whether the question is about the session caller: no user named, or the session's own.
+	 *
+	 * @param PermissionAsk $ask The question.
+	 *
+	 * @return bool
+	 */
+	private function asksAboutSessionCaller(PermissionAsk $ask): bool {
+		return $ask->userId === null || $ask->userId === $this->caller->userSession->getUser()?->getUID();
+	}//end asksAboutSessionCaller()
 
 	/**
 	 * Whether the schema's classification block refuses this caller this object.
@@ -1125,15 +1177,12 @@ class PermissionHandler implements PermissionHandlerInterface {
 		$userId = $this->callerId(userId: $ask->userId);
 		$gate   = new ConfidentialityReadGate(matcher: $this->rules->conditionMatcher, logger: $this->data->logger);
 
-		return $gate->refuses(
-			schema: $ask->schema,
-			action: $ask->action,
-			envelope: $ask->object->getMatchEnvelope(),
-			userId: $userId,
-			groups: $this->groupsOf(userId: $userId),
-			owner: ($ask->objectOwner ?? $ask->object->getOwner()),
-			administrator: AdministratorCheck::isAdministrator(groupManager: $this->caller->groupManager, user: $userId)
-		);
+		$read = (new ConfidentialityReadAsk(schema: $ask->schema, action: $ask->action))
+			->about(envelope: $ask->object->getMatchEnvelope(), owner: ($ask->objectOwner ?? $ask->object->getOwner()))
+			->askedBy(userId: $userId, groups: $this->groupsOf(userId: $userId))
+			->administrator(administrator: AdministratorCheck::isAdministrator(groupManager: $this->caller->groupManager, user: $userId));
+
+		return $gate->refuses(ask: $read);
 	}//end confidentialityRefuses()
 
 	/**
@@ -1389,11 +1438,12 @@ class PermissionHandler implements PermissionHandlerInterface {
 	/**
 	 * Whether the acting app's principal is granted a create on the schema.
 	 *
-	 * Asked only for a caller without a session, only for `create`, and only while
-	 * {@see AppPrincipalContext} names an app (opened by
-	 * ObjectService::runForOrganisationAsApp()). The rule must name the principal
+	 * Asked only for a caller without a session, only while {@see AppPrincipalContext}
+	 * names an app, and only for a verb that scope admits: `create` for
+	 * ObjectService::runForOrganisationAsApp(), also `read` and `update` for the
+	 * unattended handoff lane. The rule for that verb must name the principal
 	 * `app:<appId>` itself: `public` and `authenticated` are not asked here, and a
-	 * schema without a create rule grants the principal nothing.
+	 * schema without a rule for the verb grants the principal nothing.
 	 *
 	 * @param PermissionCheck $check The check
 	 *
@@ -1405,18 +1455,14 @@ class PermissionHandler implements PermissionHandlerInterface {
 	 */
 	private function appPrincipalGrantsCreate(PermissionCheck $check): bool {
 		$principal = AppPrincipalContext::principal();
-		if ($principal === null || $check->action !== 'create') {
+		if ($principal === null || AppPrincipalContext::admits(verb: $check->action) === false) {
 			return false;
 		}
 
 		// Only a rule that names the verb can name the principal. A schema without a
 		// block, or one that opts in with `public: true`, answers through the default
 		// verdict for any group, which would open it to every acting app.
-		$authorization = $check->authorization;
-		if (is_array($authorization) === false
-			|| empty($authorization['create']) === true
-			|| ($authorization['public'] ?? null) === true
-		) {
+		if (self::namesVerbWithoutPublic(authorization: $check->authorization, action: $check->action) === false) {
 			return false;
 		}
 
@@ -1429,7 +1475,7 @@ class PermissionHandler implements PermissionHandlerInterface {
 
 		if ($granted === true) {
 			$this->data->logger->info(
-				message: '[PermissionHandler] Create admitted for an app principal acting for an organisation',
+				message: '[PermissionHandler] An app principal acting for an organisation was admitted',
 				context: [
 					'file' => __FILE__,
 					'line' => __LINE__,
@@ -1442,6 +1488,20 @@ class PermissionHandler implements PermissionHandlerInterface {
 
 		return $granted;
 	}//end appPrincipalGrantsCreate()
+
+	/**
+	 * Whether the block has a rule naming the verb and does not open the schema with `public: true`.
+	 *
+	 * @param array|null $authorization The effective authorization block.
+	 * @param string     $action        The verb.
+	 *
+	 * @return bool
+	 */
+	private static function namesVerbWithoutPublic(?array $authorization, string $action): bool {
+		return is_array($authorization) === true
+			&& empty($authorization[$action]) === false
+			&& ($authorization['public'] ?? null) !== true;
+	}//end namesVerbWithoutPublic()
 
 	/**
 	 * Record an anonymous refusal on the object plane, once per schema and verb per request.
@@ -1505,7 +1565,7 @@ class PermissionHandler implements PermissionHandlerInterface {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/rbac-default-authenticated/specs/rbac-default-authenticated/spec.md#requirement-a-refusal-on-the-default-must-be-observable
+	 * @spec openspec/specs/rbac-default-authenticated/spec.md#requirement-a-refusal-on-the-default-must-be-observable
 	 */
 	private function recordDefaultRefusal(AuthorizationRuleEvaluator $evaluator, PermissionCheck $check): void {
 		$schemaId = (string) $check->schema->getId();
@@ -1665,36 +1725,7 @@ class PermissionHandler implements PermissionHandlerInterface {
 	 * @return bool
 	 */
 	private function grantedByRules(PermissionCheck $check): bool {
-		foreach (['authenticated', '', ...$check->userGroups] as $groupId) {
-			if ($this->groupGrants(check: $check, groupId: $groupId) === true) {
-				return true;
-			}
-		}
-
-		if ($this->resolveInheritFromPublic(schema: $check->schema) === true
-			&& $this->groupGrants(check: $check, groupId: 'public') === true
-		) {
-			return true;
-		}
-
-		// A grant to a slot (REQ-GSR-001): whoever occupies the named party
-		// role on the object now. Asked last, after every principal, so it only
-		// ever adds an answer where the rules above said no.
-		if ($this->slotGrants(check: $check) === true) {
-			return true;
-		}
-
-		// A grant from a current party relationship (REQ-GSR-002): the caller
-		// acts for a party related to the record's party, for the relationship's
-		// period only. Asked after the slot: it only ever adds an answer.
-		if ($this->relationshipGrants(check: $check) === true) {
-			return true;
-		}
-
-		// Emergency access taken with a reason (REQ-GSR-004): only the verbs the
-		// schema declares, only while the take holds, every use audited. Asked
-		// after the slot for the same reason: it only ever adds an answer.
-		if ($this->breakGlassGrants(check: $check) === true) {
+		if ($this->principalGrants(check: $check) === true || $this->contextualGrants(check: $check) === true) {
 			return true;
 		}
 
@@ -1703,6 +1734,48 @@ class PermissionHandler implements PermissionHandlerInterface {
 
 		return false;
 	}//end grantedByRules()
+
+	/**
+	 * Whether a grant to one of the caller's principals admits it: `authenticated`, the user override, its groups, then `public`.
+	 *
+	 * @param PermissionCheck $check The check
+	 *
+	 * @return bool
+	 */
+	private function principalGrants(PermissionCheck $check): bool {
+		foreach (['authenticated', '', ...$check->userGroups] as $groupId) {
+			if ($this->groupGrants(check: $check, groupId: $groupId) === true) {
+				return true;
+			}
+		}
+
+		return $this->resolveInheritFromPublic(schema: $check->schema) === true
+			&& $this->groupGrants(check: $check, groupId: 'public') === true;
+	}//end principalGrants()
+
+	/**
+	 * Whether a grant that follows the object rather than a principal admits the caller: a slot, a relationship, break-glass.
+	 *
+	 * Each is asked only after every principal said no, so each only ever adds an answer.
+	 *
+	 * @param PermissionCheck $check The check
+	 *
+	 * @return bool
+	 */
+	private function contextualGrants(PermissionCheck $check): bool {
+		// A grant to a slot (REQ-GSR-001): whoever occupies the named party
+		// role on the object now. Asked last, after every principal, so it only
+		// ever adds an answer where the rules above said no.
+		// A grant from a current party relationship (REQ-GSR-002): the caller
+		// acts for a party related to the record's party, for the relationship's
+		// period only. Asked after the slot: it only ever adds an answer.
+		// Emergency access taken with a reason (REQ-GSR-004): only the verbs the
+		// schema declares, only while the take holds, every use audited. Asked
+		// after the slot for the same reason: it only ever adds an answer.
+		return $this->slotGrants(check: $check) === true
+			|| $this->relationshipGrants(check: $check) === true
+			|| $this->breakGlassGrants(check: $check) === true;
+	}//end contextualGrants()
 
 	/**
 	 * Whether one group grants the action to the signed-in caller.
@@ -1720,6 +1793,31 @@ class PermissionHandler implements PermissionHandlerInterface {
 				->onObject(data: $check->objectData, organisation: $check->objectOrganisation)
 		);
 	}//end groupGrants()
+
+	/**
+	 * The rule question for the signed-in caller itself (the user-override sentinel group '') on the checked object.
+	 *
+	 * @param PermissionCheck $check The check
+	 *
+	 * @return GroupRuleRequest
+	 */
+	private function callerRuleRequest(PermissionCheck $check): GroupRuleRequest {
+		return (new GroupRuleRequest(authorization: $check->authorization, action: $check->action))
+			->forGroup(groupId: '', userGroup: null)
+			->forUser(userId: $check->userId, objectOwner: $check->objectOwner)
+			->onObject(data: $check->objectData, organisation: $check->objectOrganisation);
+	}//end callerRuleRequest()
+
+	/**
+	 * Whether the check names a signed-in caller.
+	 *
+	 * @param PermissionCheck $check The check
+	 *
+	 * @return bool
+	 */
+	private static function hasCaller(PermissionCheck $check): bool {
+		return $check->userId !== null && $check->userId !== '';
+	}//end hasCaller()
 
 	/**
 	 * Whether a grant to a party role (a slot) on the object admits the caller.
@@ -1744,14 +1842,11 @@ class PermissionHandler implements PermissionHandlerInterface {
 	 */
 	private function slotGrants(PermissionCheck $check): bool {
 		$entries = $this->objectSlotEntries(check: $check);
-		if ($entries === [] || $check->userId === null || $check->userId === '') {
+		if ($entries === [] || self::hasCaller(check: $check) === false) {
 			return false;
 		}
 
-		$request = (new GroupRuleRequest(authorization: $check->authorization, action: $check->action))
-			->forGroup(groupId: '', userGroup: null)
-			->forUser(userId: $check->userId, objectOwner: $check->objectOwner)
-			->onObject(data: $check->objectData, organisation: $check->objectOrganisation);
+		$request = $this->callerRuleRequest(check: $check);
 		if ($this->tokenCeilingRefuses(request: $request) === true) {
 			return false;
 		}
@@ -1761,6 +1856,19 @@ class PermissionHandler implements PermissionHandlerInterface {
 			return false;
 		}
 
+		return $this->anyEntryGrantsSlot(entries: $entries, request: $request, held: $held);
+	}//end slotGrants()
+
+	/**
+	 * Whether one of the object's slot grants names a role the caller holds and admits the question.
+	 *
+	 * @param array<int, mixed> $entries The object's slot grant entries for the verb.
+	 * @param GroupRuleRequest  $request The caller's question.
+	 * @param array<int, mixed> $held    The roles the caller occupies on the object.
+	 *
+	 * @return bool
+	 */
+	private function anyEntryGrantsSlot(array $entries, GroupRuleRequest $request, array $held): bool {
 		$reader = new GroupRuleEntries(conditionMatcher: $this->rules->conditionMatcher);
 		foreach ($entries as $entry) {
 			if ($reader->slotGrants(entry: $entry, request: $request, heldRoles: $held) === true) {
@@ -1769,7 +1877,7 @@ class PermissionHandler implements PermissionHandlerInterface {
 		}
 
 		return false;
-	}//end slotGrants()
+	}//end anyEntryGrantsSlot()
 
 	/**
 	 * Whether a break-glass grant the caller took on this object admits the action now.
@@ -1785,7 +1893,7 @@ class PermissionHandler implements PermissionHandlerInterface {
 	 * @spec openspec/changes/grants-that-follow-a-slot-a-relation-or-a-reason/specs/rbac-scopes/spec.md#requirement-emergency-self-granted-access-is-declared-bounded-and-announced-req-gsr-004
 	 */
 	private function breakGlassGrants(PermissionCheck $check): bool {
-		if ($check->object === null || $check->userId === null || $check->userId === '') {
+		if ($check->object === null || self::hasCaller(check: $check) === false) {
 			return false;
 		}
 
@@ -1794,10 +1902,7 @@ class PermissionHandler implements PermissionHandlerInterface {
 			return false;
 		}
 
-		$request = (new GroupRuleRequest(authorization: $check->authorization, action: $check->action))
-			->forGroup(groupId: '', userGroup: null)
-			->forUser(userId: $check->userId, objectOwner: $check->objectOwner)
-			->onObject(data: $check->objectData, organisation: $check->objectOrganisation);
+		$request = $this->callerRuleRequest(check: $check);
 		if ($this->tokenCeilingRefuses(request: $request) === true) {
 			return false;
 		}
@@ -1824,14 +1929,11 @@ class PermissionHandler implements PermissionHandlerInterface {
 	 * @spec openspec/changes/grants-that-follow-a-slot-a-relation-or-a-reason/specs/rbac-scopes/spec.md#requirement-a-party-relationship-may-grant-dated-access-to-the-other-partys-records-req-gsr-002
 	 */
 	private function relationshipGrants(PermissionCheck $check): bool {
-		if ($check->object === null || $check->userId === null || $check->userId === '') {
+		if ($check->object === null || self::hasCaller(check: $check) === false) {
 			return false;
 		}
 
-		$request = (new GroupRuleRequest(authorization: $check->authorization, action: $check->action))
-			->forGroup(groupId: '', userGroup: null)
-			->forUser(userId: $check->userId, objectOwner: $check->objectOwner)
-			->onObject(data: $check->objectData, organisation: $check->objectOrganisation);
+		$request = $this->callerRuleRequest(check: $check);
 		if ($this->tokenCeilingRefuses(request: $request) === true) {
 			return false;
 		}
@@ -1845,8 +1947,8 @@ class PermissionHandler implements PermissionHandlerInterface {
 	 * @return PartyRelationshipGrantResolver|null The resolver.
 	 */
 	private function relationshipGrantResolver(): ?PartyRelationshipGrantResolver {
-		if ($this->rules->relationshipGrants !== null) {
-			return $this->rules->relationshipGrants;
+		if ($this->rules->parties->relationshipGrants !== null) {
+			return $this->rules->parties->relationshipGrants;
 		}
 
 		try {
@@ -1868,8 +1970,8 @@ class PermissionHandler implements PermissionHandlerInterface {
 	 * @return BreakGlassService|null The service.
 	 */
 	private function breakGlass(): ?BreakGlassService {
-		if ($this->rules->breakGlass !== null) {
-			return $this->rules->breakGlass;
+		if ($this->rules->parties->breakGlass !== null) {
+			return $this->rules->parties->breakGlass;
 		}
 
 		try {
@@ -2010,17 +2112,12 @@ class PermissionHandler implements PermissionHandlerInterface {
 			return null;
 		}
 
-		$denial = $this->denialFor(question: $question, userId: $userId);
-		if ($denial === null || $mode->enforces() === true) {
-			return $denial;
-		}
-
-		// `staging`. The denial is real, and it is recorded, and it changes
-		// nothing. Returning null here rather than skipping the resolution above
-		// is the whole difference between a dry run and a disabled feature.
-		$mode->record(staged: new StagedDenial(denial: $denial, action: $question->action, userId: $this->callerId(userId: $userId), context: $context));
-
-		return null;
+		// `staging` records the denial and returns null (see stagedUnlessEnforced()).
+		return $this->stagedUnlessEnforced(
+			mode: $mode,
+			denial: $this->denialFor(question: $question, userId: $userId),
+			staging: ['action' => $question->action, 'userId' => $userId, 'context' => $context]
+		);
 	}//end enforcedDenialFor()
 
 	/**
@@ -2330,39 +2427,85 @@ class PermissionHandler implements PermissionHandlerInterface {
 	 * @spec openspec/specs/federation/spec.md#requirement-an-object-is-shared-with-a-principal-at-another-instance-with-a-two-sided-lifecycle-req-pcf-001
 	 */
 	public function remoteRecipientDenial(SchemaInterface $schema, ObjectEntityInterface $object, array $principals, string $action): ?array {
+		$unresolvable = [
+			'rule' => null,
+			'principal' => (string)($principals[0] ?? ''),
+			'action' => $action,
+			'conditional' => false,
+			'unresolvable' => true,
+		];
 		if ($schema instanceof Schema === false || $object instanceof ObjectEntity === false) {
-			return ['rule' => null, 'principal' => (string)($principals[0] ?? ''), 'action' => $action, 'conditional' => false, 'unresolvable' => true];
+			return $unresolvable;
 		}
 
 		try {
 			$authorization = $this->resolveAuthorization(schema: $schema, object: $object);
 		} catch (\Throwable $e) {
-			return ['rule' => null, 'principal' => (string)($principals[0] ?? ''), 'action' => $action, 'conditional' => false, 'unresolvable' => true];
+			return $unresolvable;
 		}
 
+		return $this->remoteDenial(
+			question: (new DenialQuestion(authorization: $authorization, action: $action))->about(principals: array_values($principals), object: $object),
+			staging: [
+				'userId' => (string)($principals[count($principals) - 1] ?? ''),
+				'context' => ['schemaId' => $schema->getId(), 'path' => 'federation'],
+			]
+		);
+	}//end remoteRecipientDenial()
+
+	/**
+	 * The denial of a remote recipient's question under the deny enforcement switch.
+	 *
+	 * @param DenialQuestion       $question The block, verb, principals and object.
+	 * @param array<string, mixed> $staging  The `userId` and `context` a staged denial is recorded with.
+	 *
+	 * @return array|null The denial, or null when none applies or it is only staged.
+	 *
+	 * @spec openspec/specs/federation/spec.md#requirement-an-object-is-shared-with-a-principal-at-another-instance-with-a-two-sided-lifecycle-req-pcf-001
+	 */
+	private function remoteDenial(DenialQuestion $question, array $staging): ?array {
 		$mode = $this->denyEnforcementMode();
-		if ($mode->resolves() === false || $this->denyResolver()->declaresAnyDeny(authorization: $authorization) === false) {
+		if ($mode->resolves() === false || $this->denyResolver()->declaresAnyDeny(authorization: $question->authorization) === false) {
 			return null;
 		}
 
-		$denial = $this->denialAnswer(
-			question: (new DenialQuestion(authorization: $authorization, action: $action))->about(principals: array_values($principals), object: $object)
+		return $this->stagedUnlessEnforced(
+			mode: $mode,
+			denial: $this->denialAnswer(question: $question),
+			staging: ['action' => $question->action] + $staging
 		);
+	}//end remoteDenial()
+
+	/**
+	 * The denial when the switch enforces; under `staging` it is recorded and null returned.
+	 *
+	 * @param DenyEnforcementMode  $mode    The deny enforcement switch.
+	 * @param array|null           $denial  The resolved denial, null for none.
+	 * @param array<string, mixed> $staging The `action`, `userId` (null: the session caller, read only when staging) and `context` to record.
+	 *
+	 * @return array|null The denial that decides it, or null.
+	 *
+	 * @spec openspec/specs/rbac-scopes/spec.md
+	 */
+	private function stagedUnlessEnforced(DenyEnforcementMode $mode, ?array $denial, array $staging): ?array {
 		if ($denial === null || $mode->enforces() === true) {
 			return $denial;
 		}
 
+		// `staging`. The denial is real, and it is recorded, and it changes
+		// nothing. Returning null here rather than skipping the resolution
+		// is the whole difference between a dry run and a disabled feature.
 		$mode->record(
 			staged: new StagedDenial(
 				denial: $denial,
-				action: $action,
-				userId: (string)($principals[count($principals) - 1] ?? ''),
-				context: ['schemaId' => $schema->getId(), 'path' => 'federation']
+				action: $staging['action'],
+				userId: $this->callerId(userId: $staging['userId']),
+				context: $staging['context']
 			)
 		);
 
 		return null;
-	}//end remoteRecipientDenial()
+	}//end stagedUnlessEnforced()
 
 	/**
 	 * The unconditional denial of the question, else the first conditional one that selects its object.
@@ -2413,14 +2556,27 @@ class PermissionHandler implements PermissionHandlerInterface {
 
 		$envelope = $object->getMatchEnvelope();
 		foreach ($conditional as $denial) {
-			$clause = ($denial['rule']['match'] ?? null);
-			if (is_array($clause) === true && $this->denialSelects(match: $clause, envelope: $envelope) === true) {
+			if ($this->conditionalDenialSelects(denial: $denial, envelope: $envelope) === true) {
 				return $denial;
 			}
 		}
 
 		return null;
 	}//end firstMatchingConditionalDenial()
+
+	/**
+	 * Whether a row-scoped denial carries a `match` clause that selects this row.
+	 *
+	 * @param array<string, mixed> $denial   The denial, its rule holding the clause.
+	 * @param array<string, mixed> $envelope The row's match envelope.
+	 *
+	 * @return bool
+	 */
+	private function conditionalDenialSelects(array $denial, array $envelope): bool {
+		$clause = ($denial['rule']['match'] ?? null);
+
+		return is_array($clause) === true && $this->denialSelects(match: $clause, envelope: $envelope) === true;
+	}//end conditionalDenialSelects()
 
 	/**
 	 * Whether a denial's clause selects the row: it matches, or it names metadata no record carries.
@@ -2690,6 +2846,58 @@ class PermissionHandler implements PermissionHandlerInterface {
 		$this->finalRefusals = [];
 		$this->baselineMemo = [];
 	}//end clearPermissionCache()
+
+	/**
+	 * A schema's declared department matrix with the rows its providing apps contribute.
+	 *
+	 * @param Schema               $schema The schema whose matrix this is.
+	 * @param array<string, mixed> $matrix The declared matrix.
+	 *
+	 * @return array<string, mixed> The matrix as the checks compile it.
+	 *
+	 * @spec openspec/changes/functional-areas-depend-in-one-direction/specs/backend-modularity/spec.md#requirement-a-contract-is-called-and-implemented-by-the-right-ranks
+	 */
+	#[\Override]
+	public function matrixWithAppRows(Schema $schema, array $matrix): array {
+		return $this->matrixRowsFromApps()->withAppRows(schema: $schema, matrix: $matrix);
+	}//end matrixWithAppRows()
+
+	/**
+	 * Whether a caller is admitted to an object without any rule, by the one shared scope resolver.
+	 *
+	 * @param string|null               $userId        The caller, or null when anonymous.
+	 * @param array<int, string>        $userGroups    The caller's group ids.
+	 * @param string|null               $objectOwner   The object's owner.
+	 * @param array<string, mixed>|null $authorization The object's authorization block.
+	 *
+	 * @return bool
+	 *
+	 * @spec openspec/changes/functional-areas-depend-in-one-direction/specs/backend-modularity/spec.md#requirement-a-contract-is-called-and-implemented-by-the-right-ranks
+	 */
+	#[\Override]
+	public function admitsUnconditionally(?string $userId, array $userGroups, ?string $objectOwner, ?array $authorization=null): bool {
+		return $this->objectScope()->admitsUnconditionally(
+			userId: $userId,
+			userGroups: $userGroups,
+			objectOwner: $objectOwner,
+			authorization: $authorization
+		);
+	}//end admitsUnconditionally()
+
+	/**
+	 * Refuse a file write on an archived or frozen object, through the one guard both file doors use.
+	 *
+	 * @param ObjectEntity $object The object that owns the files.
+	 *
+	 * @return void
+	 *
+	 * @throws \OCA\OpenRegister\Exception\ObjectStateWriteException When the object is archived or frozen.
+	 *
+	 * @spec openspec/changes/archive/2026-12-05-object-archive-state/specs/object-lifecycle/spec.md#requirement-file-writes-honour-the-frozen-and-archived-marker-req-oas-007
+	 */
+	public function assertFileWritable(ObjectEntity $object): void {
+		(new FileWriteGuard())->assertWritable(object: $object);
+	}//end assertFileWritable()
 
 	/**
 	 * Clear the per-request inheritFromPublic resolution cache.
@@ -3137,9 +3345,15 @@ class PermissionHandler implements PermissionHandlerInterface {
 			return false;
 		}
 
-		if ($request->publicOptIn() === true
-			|| in_array(needle: $request->action, haystack: self::DEFAULT_CLOSED_WRITE_ACTIONS, strict: true) === false
-		) {
+		if ($request->publicOptIn() === true) {
+			return true;
+		}
+
+		if (in_array(needle: $request->action, haystack: self::DEFAULT_CLOSED_READ_ACTIONS, strict: true) === true) {
+			return $this->isDefaultClosedReadsEnforced() === false;
+		}
+
+		if (in_array(needle: $request->action, haystack: self::DEFAULT_CLOSED_WRITE_ACTIONS, strict: true) === false) {
 			return true;
 		}
 
@@ -3218,6 +3432,25 @@ class PermissionHandler implements PermissionHandlerInterface {
 			return false;
 		}
 	}//end isDefaultClosedEnforced()
+
+	/**
+	 * Whether the `enforce_default_closed_reads` opt-in flag is active.
+	 *
+	 * @return bool True when set; false when unset or appconfig is unreachable.
+	 *
+	 * @spec openspec/specs/rbac-scopes/spec.md#requirement-an-operator-can-close-reads-on-schemas-without-rules
+	 */
+	private function isDefaultClosedReadsEnforced(): bool {
+		try {
+			return $this->caller->appConfig->getValueBool(
+				app: self::APP_ID,
+				key: self::CONFIG_ENFORCE_DEFAULT_CLOSED_READS,
+				default: false
+			);
+		} catch (\Throwable $e) {
+			return false;
+		}
+	}//end isDefaultClosedReadsEnforced()
 
 	/**
 	 * Tracks per-process which (action) keys we've already deprecation-warned for.
@@ -3361,7 +3594,12 @@ class PermissionHandler implements PermissionHandlerInterface {
 				return false;
 			}
 
-			return $this->resolveReadGroupIds(authorization: $this->resolveAuthorization(schema: $schema)) === null;
+			$authorization = $this->resolveAuthorization(schema: $schema);
+			if ($this->readsClosedByDefault(authorization: $authorization) === true) {
+				return false;
+			}
+
+			return $this->resolveReadGroupIds(authorization: $authorization) === null;
 		} catch (AuthorizationUnresolvableException $e) {
 			return false;
 		}
@@ -3420,7 +3658,13 @@ class PermissionHandler implements PermissionHandlerInterface {
 				return [];
 			}
 
-			return $this->resolveReadGroupIds(authorization: $this->resolveAuthorization(schema: $schema));
+			$authorization = $this->resolveAuthorization(schema: $schema);
+			if ($this->readsClosedByDefault(authorization: $authorization) === true) {
+				// No reader groups: only the owner, whom getReadableByUsers() adds.
+				return [];
+			}
+
+			return $this->resolveReadGroupIds(authorization: $authorization);
 		} catch (AuthorizationUnresolvableException $e) {
 			$this->data->logger->error(
 				message: '[PermissionHandler] Authorization unresolvable; no readable users resolved (fail-closed)',
@@ -3429,6 +3673,20 @@ class PermissionHandler implements PermissionHandlerInterface {
 			return null;
 		}
 	}//end readerGroupIds()
+
+	/**
+	 * Whether a schema without rules is closed to readers by `enforce_default_closed_reads`.
+	 *
+	 * @param array|null $authorization The resolved authorization block.
+	 *
+	 * @return bool True when the schema declares no rules and the flag is set.
+	 *
+	 * @spec openspec/specs/rbac-scopes/spec.md#requirement-an-operator-can-close-reads-on-schemas-without-rules
+	 */
+	private function readsClosedByDefault(?array $authorization): bool {
+		return NarrowedAuthorization::declaresNoRules(authorization: $authorization) === true
+			&& $this->isDefaultClosedReadsEnforced() === true;
+	}//end readsClosedByDefault()
 
 	/**
 	 * Whether the schema limits read to the record's owner: its read list names the owner
@@ -4911,4 +5169,20 @@ class PermissionHandler implements PermissionHandlerInterface {
 
 		return $map;
 	}//end resolveTransitionRoleGroups()
+
+	/**
+	 * The parent property of the hierarchy a schema declares; null without one.
+	 *
+	 * The same stateless reader access inheritance and the hierarchy search use
+	 * (AccessDeclarationValidators::hierarchyParentOf()).
+	 *
+	 * @param Schema $schema The schema.
+	 *
+	 * @return string|null The parent property, or null without a hierarchy.
+	 *
+	 * @spec openspec/changes/functional-areas-depend-in-one-direction/specs/backend-modularity/spec.md#requirement-a-contract-is-called-and-implemented-by-the-right-ranks
+	 */
+	public function hierarchyParentOf(Schema $schema): ?string {
+		return \OCA\OpenRegister\Service\Rbac\AccessDeclarationValidators::hierarchyParentOf(schema: $schema);
+	}//end hierarchyParentOf()
 }//end class

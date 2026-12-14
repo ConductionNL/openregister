@@ -24,9 +24,10 @@ declare(strict_types=1);
 
 namespace OCA\OpenRegister\Listener;
 
-use OCA\OpenRegister\Service\File\DocumentStore;
+use OCA\OpenRegister\Kernel\Contracts\Files\ManagedFilesInterface;
 use OCA\OpenRegister\BackgroundJob\ProcessesJobHandlesInterface;
 use OCA\OpenRegister\Kernel\Contracts\AppSettingsInterface;
+use OCA\OpenRegister\Kernel\Contracts\DocumentStoreRootInterface;
 use OCP\BackgroundJob\IJobList;
 use OCP\EventDispatcher\Event;
 use OCP\EventDispatcher\IEventListener;
@@ -101,7 +102,7 @@ class FileChangeListener implements IEventListener {
 	 * @param AppSettingsInterface $settingsService Settings service
 	 * @param IJobList $jobList Job list for queuing background jobs
 	 * @param LoggerInterface $logger Logger
-	 * @param DocumentStore|null $documentStore The document store root, for the managed-file check
+	 * @param ManagedFilesInterface|null $documentStore The managed document store, whose root marks a managed file
 	 *
 	 * @spec openspec/specs/event-driven-architecture/spec.md
 	 */
@@ -109,7 +110,7 @@ class FileChangeListener implements IEventListener {
 		private readonly AppSettingsInterface $settingsService,
 		private readonly IJobList $jobList,
 		private readonly LoggerInterface $logger,
-		private readonly ?DocumentStore $documentStore = null,
+		private readonly ?ManagedFilesInterface $documentStore = null,
 	) {
 	}//end __construct()
 
@@ -248,7 +249,7 @@ class FileChangeListener implements IEventListener {
 	 */
 	private function documentRoot(): string {
 		if ($this->documentStore === null) {
-			return DocumentStore::DEFAULT_ROOT;
+			return DocumentStoreRootInterface::DEFAULT_ROOT;
 		}
 
 		return $this->documentStore->root();

@@ -51,6 +51,7 @@ use OCA\OpenRegister\Service\ExampleSet\HeldTalkCall;
  * @uses \OCA\OpenRegister\Service\ExampleSet\ExampleSetTalkRoom
  * @uses \OCA\OpenRegister\Service\ExampleSet\HeldTalkCall
  * @uses \OCA\OpenRegister\Service\ExampleSet\ExampleSetEngineRows
+ * @uses \OCA\OpenRegister\Service\ObjectLinkSeeds
  */
 class ExampleSetTalkConversationsGoldenTest extends TestCase {
 	private const FIXTURE = __DIR__.'/fixtures/example-set-talk-conversations-golden.json';
@@ -105,7 +106,7 @@ class ExampleSetTalkConversationsGoldenTest extends TestCase {
 	private function subject(): ExampleSetTalkConversations {
 		$services  = [
 			ExampleSetTalkStore::class => $this->talkStore(),
-			TalkLinkMapperInterface::class => $this->linkMapper(),
+			\OCA\OpenRegister\Kernel\Contracts\Integrations\ObjectLinkSeedsInterface::class => new \OCA\OpenRegister\Service\ObjectLinkSeeds($this->createMock(\OCA\OpenRegister\Db\EmailLinkMapperInterface::class), $this->createMock(\OCA\OpenRegister\Db\DeckLinkMapperInterface::class), $this->linkMapper(), $this->createMock(\OCA\OpenRegister\Db\CalendarLinkMapperInterface::class)),
 			ObjectOperationsInterface::class        => $this->objectLayer(),
 		];
 		$container = $this->createMock(ContainerInterface::class);

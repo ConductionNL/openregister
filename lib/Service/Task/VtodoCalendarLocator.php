@@ -45,6 +45,11 @@ class VtodoCalendarLocator implements VtodoCalendarCheckInterface {
 	private const COMPONENT_SET = '{urn:ietf:params:xml:ns:caldav}supported-calendar-component-set';
 
 	/**
+	 * The uri of a task list made by {@see self::ensureForUser()}.
+	 */
+	private const NEW_LIST_URI = 'tasks';
+
+	/**
 	 * Constructor.
 	 *
 	 * @param CalDavBackend $calDavBackend The calendar store.
@@ -80,6 +85,51 @@ class VtodoCalendarLocator implements VtodoCalendarCheckInterface {
 
 		throw new NoVtodoCalendarException(userId: $uid);
 	}//end forUser()
+
+	/**
+	 * The user's first task list, made on the spot when there is none (#977).
+	 *
+	 * The new calendar takes tasks only, so it does not show up as an empty
+	 * event calendar in the Calendar app. Its uri is `tasks`, or `tasks-2`,
+	 * `tasks-3` ... when the user already has a calendar of that uri.
+	 *
+	 * @param string $uid  The calendar owner.
+	 * @param string $name The display name of a new list.
+	 *
+	 * @return array{id: int, uri: string, created: bool} The list, and whether it was made now.
+	 *
+	 * @spec openspec/specs/object-interactions/spec.md#requirement-calendar-selection-for-tasks
+	 */
+	public function ensureForUser(string $uid, string $name): array {
+		try {
+			return $this->forUser(uid: $uid) + ['created' => false];
+		} catch (NoVtodoCalendarException) {
+			// None yet: make one below.
+		}
+
+		$principal = 'principals/users/' . $uid;
+		$taken     = array_map(
+			static fn (array $calendar): string => (string)($calendar['uri'] ?? ''),
+			$this->calDavBackend->getCalendarsForUser($principal)
+		);
+		$uri    = self::NEW_LIST_URI;
+		$suffix = 2;
+		while (in_array($uri, $taken, true) === true) {
+			$uri = self::NEW_LIST_URI . '-' . $suffix++;
+		}
+
+		$this->calDavBackend->createCalendar(
+			$principal,
+			$uri,
+			[
+				'{DAV:}displayname' => $name,
+				// CalDavBackend's internal spelling of the component set, so no Sabre property object is needed.
+				'components' => 'VTODO',
+			]
+		);
+
+		return $this->forUser(uid: $uid) + ['created' => true];
+	}//end ensureForUser()
 
 	/**
 	 * Whether a supported-calendar-component-set value names VTODO.

@@ -40,6 +40,7 @@ use Psr\Log\LoggerInterface;
 #[UsesClass(ProbeResultCache::class)]
 #[UsesClass(\OCA\OpenRegister\Service\Anonymisation\DetectorVersionHistory::class)]
 #[UsesClass(\OCA\OpenRegister\Service\Anonymisation\DetectorVersionReader::class)]
+#[UsesClass(\OCA\OpenRegister\Files\Service\TextExtraction\PatternSet\PatternSetVersion::class)]
 final class AnonymisationExAppResolutionTest extends TestCase {
 
 	/**

@@ -259,3 +259,37 @@ describe('ObjectsTab details', () => {
 		expect(ctx.details).toEqual({})
 	})
 })
+
+describe('ObjectsTab.displayName', () => {
+	it.each([
+		['a plain name', { name: 'Case one' }, 'Case one'],
+		['the uuid without a name', { uuid: 'u1' }, 'u1'],
+		['nothing', {}, ''],
+		['the first text of a locale map', { name: '{"nl":"Zaak","en":"Case"}' }, 'Zaak'],
+		['a map without text as it is', { name: '{"nl":1}' }, '{"nl":1}'],
+		['an empty first text', { name: '{"nl":""}' }, ''],
+		['a name that only looks like JSON', { name: '{not json' }, '{not json'],
+	])('shows %s', (label, obj, shown) => {
+		expect(tab().displayName(obj)).toBe(shown)
+	})
+})
+
+describe('ObjectsTab details, edges', () => {
+	it('keeps the row when the answer is not an object', async () => {
+		axios.get.mockResolvedValueOnce({ data: '' })
+		const ctx = tab({ objects: [{ uuid: 'u1', register: 2, schemaId: 5 }] })
+		ctx.resolveNames = jest.fn()
+		await ctx.loadDetails()
+		expect(ctx.details).toEqual({})
+		expect(ctx.resolveNames).not.toHaveBeenCalled()
+	})
+
+	it('reads an item by its schema and id when it has no schemaId', async () => {
+		axios.get.mockResolvedValueOnce({ data: { title: 'T' } })
+		const ctx = tab({ objects: [{ uuid: 'u1', id: 9, register: 2, schema: 4 }] })
+		ctx.resolveNames = jest.fn()
+		await ctx.loadDetails()
+		expect(axios.get).toHaveBeenCalledWith('/apps/openregister/api/v1/objects/2/4/9', { params: { _extend: 'status' } })
+		expect(ctx.details).toEqual({ u1: { title: 'T' } })
+	})
+})

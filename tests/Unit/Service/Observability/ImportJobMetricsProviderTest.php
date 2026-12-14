@@ -15,7 +15,7 @@
  *
  * @link https://www.OpenRegister.nl
  *
- * @spec openspec/changes/production-observability/specs/production-observability/spec.md#requirement-performance-baseline-metrics
+ * @spec openspec/specs/production-observability/spec.md#requirement-performance-baseline-metrics
  */
 
 declare(strict_types=1);
@@ -123,6 +123,21 @@ final class ImportJobMetricsProviderTest extends TestCase {
 		$this->assertCount(2, $metrics);
 		$this->assertSame([], $metrics[0]->samples);
 	}//end testAnUnreadableTableWarnsAndPublishesNoSamples()
+
+	public function testAJobCreatedAfterNowHasAZeroDurationAndJobsKeepTheirOrder(): void {
+		$metrics = $this->provider(
+			rows: [
+				['uuid' => 'late', 'state' => 'committing', 'processed' => '5', 'applied' => null, 'failed' => '1', 'created' => '2026-11-17 07:00:00'],
+				['uuid' => 'early', 'state' => 'previewing', 'created' => '2026-11-17 05:59:00'],
+			]
+		)->metrics();
+
+		$this->assertSame(
+			[['labels' => ['job_id' => 'late', 'phase' => 'commit'], 'value' => 1], ['labels' => ['job_id' => 'early', 'phase' => 'preview'], 'value' => 0]],
+			$metrics[0]->samples
+		);
+		$this->assertSame([['labels' => ['job_id' => 'late'], 'value' => 0], ['labels' => ['job_id' => 'early'], 'value' => 60]], $metrics[1]->samples);
+	}//end testAJobCreatedAfterNowHasAZeroDurationAndJobsKeepTheirOrder()
 
 	/**
 	 * @param array<int, array<string, mixed>> $rows  The job rows the query answers.

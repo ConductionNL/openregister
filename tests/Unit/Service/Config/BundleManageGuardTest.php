@@ -34,6 +34,10 @@ use PHPUnit\Framework\TestCase;
 
 /**
  * @covers \OCA\OpenRegister\Service\Config\BundleManageGuard
+ * @uses \OCA\OpenRegister\Db\Register
+ * @uses \OCA\OpenRegister\Db\Schema
+ * @uses \OCA\OpenRegister\Kernel\Contracts\AdministratorCheck
+ * @uses \OCA\OpenRegister\Service\Rbac\SchemaManageGate
  */
 class BundleManageGuardTest extends TestCase {
 	private RegisterMapperInterface&MockObject $registers;
@@ -224,6 +228,11 @@ class BundleManageGuardTest extends TestCase {
 	public function testEmptySeedBucketsPass(): void {
 		
 		$this->guard->assertAllowed(['components' => ['objects' => []], 'objects' => [], 'x-openregister' => ['seedData' => ['objects' => []]]]);
+		$this->addToAssertionCount(1);
+	}
+
+	public function testASeedPathThatRunsIntoAScalarPasses(): void {
+		$this->guard->assertAllowed(['components' => 'none', 'x-openregister' => ['seedData' => 'none']]);
 		$this->addToAssertionCount(1);
 	}
 

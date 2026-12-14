@@ -22,6 +22,7 @@ namespace OCA\OpenRegister\Tests\Unit\Controller;
 use OCA\OpenRegister\Kernel\Contracts\Value\ChatMessageRequest;
 use OCA\OpenRegister\Controller\ChatStreamController;
 use OCA\OpenRegister\Kernel\Contracts\ListQuery;
+use OCA\OpenRegister\Kernel\Contracts\Value\NewConversation;
 use OCA\OpenRegister\Mcp\Db\Agent;
 use OCA\OpenRegister\Mcp\Db\AgentMapper;
 use OCA\OpenRegister\Mcp\Db\Conversation;
@@ -127,6 +128,7 @@ class GoldenChatStreamController extends ChatStreamController {
  * @uses \OCA\OpenRegister\Kernel\Contracts\ListQuery
  * @uses \OCA\OpenRegister\Mcp\Service\Chat\StreamYieldChannels
  * @uses \OCA\OpenRegister\Kernel\Contracts\Value\ChatMessageRequest
+ * @uses \OCA\OpenRegister\Kernel\Contracts\Value\NewConversation
  */
 class ChatStreamControllerStreamGoldenTest extends TestCase {
 	private const FIXTURE = __DIR__ . '/fixtures/chat-stream-golden.json';
@@ -301,9 +303,16 @@ class ChatStreamControllerStreamGoldenTest extends TestCase {
 				return $conversation;
 			}
 		);
-		$mapper->method('insert')->willReturnCallback(
-			function (Conversation $conversation): Conversation {
-				$this->calls[] = ['insert' => [$conversation->getUserId(), $conversation->getAgentId(), $conversation->getTitle()]];
+		// The controller starts a conversation through start(), which builds it
+		// from these fields and inserts it. Recorded under 'insert' so the golden
+		// stays byte-identical to the recording made before the port.
+		$mapper->method('start')->willReturnCallback(
+			function (NewConversation $new): Conversation {
+				$this->calls[] = ['insert' => [$new->userId, $new->agentId, $new->title]];
+				$conversation = new Conversation();
+				$conversation->setUserId($new->userId);
+				$conversation->setAgentId($new->agentId);
+				$conversation->setTitle($new->title);
 				$conversation->setId(12);
 				$conversation->setUuid('c-new');
 				return $conversation;

@@ -22,7 +22,7 @@
  *
  * @link https://www.OpenRegister.nl
  *
- * @spec openspec/changes/production-observability/specs/production-observability/spec.md#requirement-alerting-threshold-configuration
+ * @spec openspec/specs/production-observability/spec.md#requirement-alerting-threshold-configuration
  */
 
 declare(strict_types=1);
@@ -47,7 +47,7 @@ use Throwable;
  * is published as no sample for the growth and 0 for the threshold, with a
  * warning, so a broken query never raises an alert on its own.
  *
- * @spec openspec/changes/production-observability/specs/production-observability/spec.md#requirement-alerting-threshold-configuration
+ * @spec openspec/specs/production-observability/spec.md#requirement-alerting-threshold-configuration
  */
 class StorageGrowthMetricsProvider implements IMetricsProvider {
 
@@ -86,7 +86,7 @@ class StorageGrowthMetricsProvider implements IMetricsProvider {
 	 *
 	 * @return array<int, MetricSample>
 	 *
-	 * @spec openspec/changes/production-observability/specs/production-observability/spec.md#requirement-alerting-threshold-configuration
+	 * @spec openspec/specs/production-observability/spec.md#requirement-alerting-threshold-configuration
 	 */
 	public function metrics(): array {
 		$growth = $this->growthBytes();

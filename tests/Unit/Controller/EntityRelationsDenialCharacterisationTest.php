@@ -30,7 +30,6 @@ declare(strict_types=1);
 namespace OCA\OpenRegister\Tests\Unit\Controller;
 
 use OCA\OpenRegister\Controller\EntityRelationsController;
-use OCA\OpenRegister\Db\EmailLink;
 use OCA\OpenRegister\Db\EmailLinkMapper;
 use OCA\OpenRegister\Db\EntityRelation;
 use OCA\OpenRegister\Db\EntityRelationMapper;
@@ -42,6 +41,9 @@ use OCA\OpenRegister\Db\Schema;
 use OCA\OpenRegister\Db\SchemaMapper;
 use OCA\OpenRegister\Service\Decision\DecisionVisibility;
 use OCA\OpenRegister\Service\Decision\RelationDecisionService;
+use OCA\OpenRegister\Service\Decision\ReviewPolicyFileOwners;
+use OCA\OpenRegister\Service\File\ManagedFileOwnerLookup;
+use OCP\Files\Folder;
 use OCA\OpenRegister\Service\Object\PermissionHandler;
 use OCA\OpenRegister\Tests\Unit\Controller\Support\EntityRelationsControllerFactory;
 use OCA\OpenRegister\Tests\Unit\Service\Object\PermissionAskArgs;
@@ -143,11 +145,13 @@ class EntityRelationsDenialCharacterisationTest extends TestCase {
 	/**
 	 * Answer the PATCH of relation 42 as alice.
 	 *
-	 * @param EntityRelation $relation The relation the mapper returns.
+	 * @param EntityRelation              $relation   The relation the mapper returns.
+	 * @param IRootFolder|null            $rootFolder The root folder; a bare double when null.
+	 * @param ReviewPolicyFileOwners|null $fileOwners The file owner lookup, or none.
 	 *
 	 * @return array{0: int, 1: mixed} Status and body.
 	 */
-	private function patch(EntityRelation $relation): array {
+	private function patch(EntityRelation $relation, ?IRootFolder $rootFolder = null, ?ReviewPolicyFileOwners $fileOwners = null): array {
 		$this->relations->method('find')->willReturn($relation);
 		$user = $this->createMock(IUser::class);
 		$user->method('getUID')->willReturn('alice');
@@ -173,7 +177,7 @@ class EntityRelationsDenialCharacterisationTest extends TestCase {
 			$this->request,
 			$this->relations,
 			$session,
-			$this->createMock(IRootFolder::class),
+			($rootFolder ?? $this->createMock(IRootFolder::class)),
 			$this->permissions,
 			$this->magicMapper,
 			$this->schemaMapper,
@@ -182,7 +186,8 @@ class EntityRelationsDenialCharacterisationTest extends TestCase {
 			$logger,
 			$this->decisions,
 			$visibility,
-			$this->createMock(IGroupManager::class)
+			$this->createMock(IGroupManager::class),
+			$fileOwners
 		);
 		$response = $controller->update(42);
 
@@ -217,10 +222,7 @@ class EntityRelationsDenialCharacterisationTest extends TestCase {
 	 * @return EntityRelation
 	 */
 	private function emailRelation(): EntityRelation {
-		$link = new EmailLink();
-		$link->setObjectUuid('parent-uuid');
-		$link->setRegisterId(5);
-		$this->emailLinks->method('find')->with(7)->willReturn($link);
+		$this->emailLinks->method('parentOf')->with(7)->willReturn(['objectUuid' => 'parent-uuid', 'registerId' => 5]);
 		$relation = new EntityRelation();
 		$relation->setEmailId(7);
 
@@ -386,6 +388,57 @@ class EntityRelationsDenialCharacterisationTest extends TestCase {
 		$this->assertSame(
 			[['error', '[EntityRelationsController] PATCH failed: db down', ['relation_id' => 42, 'error' => 'db down']]],
 			$this->logged
+		);
+	}
+
+	/**
+	 * A root folder whose acting-user folder does not hold file 5.
+	 *
+	 * @return IRootFolder
+	 */
+	private function rootWithoutFile(): IRootFolder {
+		$userFolder = $this->createMock(Folder::class);
+		$userFolder->method('getById')->with(5)->willReturn([]);
+		$root = $this->createMock(IRootFolder::class);
+		$root->method('getUserFolder')->with('alice')->willReturn($userFolder);
+
+		return $root;
+	}
+
+	/**
+	 * A file outside the user's folder, without a file owner lookup, is denied without a lookup log.
+	 *
+	 * @return void
+	 */
+	public function testAFileOutsideTheUsersFolderWithoutAnOwnerLookupIsDenied(): void {
+		$relation = new EntityRelation();
+		$relation->setFileId(5);
+		$this->permissions->expects($this->never())->method('hasPermission');
+
+		$this->assertSame(403, $this->patch($relation, $this->rootWithoutFile())[0]);
+		$this->assertSame(
+			[['info', '[EntityRelationsController] PATCH denied — no write-access to relation subject', ['relation_id' => 42, 'actor' => 'alice']]],
+			$this->logged
+		);
+	}
+
+	/**
+	 * A file whose owning object cannot be looked up is denied, and the failure is logged with the file id.
+	 *
+	 * @return void
+	 */
+	public function testAFileWhoseOwnerLookupFailsIsDeniedAndLogged(): void {
+		$relation = new EntityRelation();
+		$relation->setFileId(5);
+		$ownerRoot = $this->createMock(IRootFolder::class);
+		$ownerRoot->method('getUserFolder')->willThrowException(new RuntimeException('no openregister home'));
+		$owners = new ReviewPolicyFileOwners($ownerRoot, $this->createMock(ManagedFileOwnerLookup::class));
+		$this->permissions->expects($this->never())->method('hasPermission');
+
+		$this->assertSame(403, $this->patch($relation, $this->rootWithoutFile(), $owners)[0]);
+		$this->assertSame(
+			['warning', '[EntityRelationsController] The file\'s object could not be found, denying', ['file_id' => 5, 'error' => 'no openregister home']],
+			$this->logged[0]
 		);
 	}
 }

@@ -101,6 +101,11 @@ describe('App', () => {
 		expect(root.props('translate')('Objects')).toBe('openregister:Objects')
 	})
 
+	it('asks the app root to blur only its navigation, as a shell without a #menu override does', () => {
+		const root = mountApp().findComponent({ name: 'CnAppRoot' })
+		expect(root.classes()).toContain('cn-app-root--nav-blur')
+	})
+
 	it('shows the object sidebar once a page activates the shared state', async () => {
 		const wrapper = mountApp()
 		expect(wrapper.findComponent({ name: 'CnObjectSidebar' }).exists()).toBe(false)

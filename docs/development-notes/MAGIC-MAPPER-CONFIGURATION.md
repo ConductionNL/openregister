@@ -264,7 +264,6 @@ Based on production usage:
 
 ## See Also
 
-- [Dual Storage Testing Guide](../tests/integration/README.md)
-- [Magic Mapper Implementation](../lib/Db/MagicMapper.php)
-- [Unified Object Mapper](../lib/Db/UnifiedObjectMapper.php)
+- [Dual Storage Testing Guide](https://github.com/ConductionNL/openregister/blob/main/tests/integration/README.md)
+- [Magic Mapper Implementation](https://github.com/ConductionNL/openregister/blob/main/lib/Db/MagicMapper.php)
 

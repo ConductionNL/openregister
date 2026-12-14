@@ -44,6 +44,7 @@ use OCA\OpenRegister\Tests\Unit\Service\Fixtures\DeckCardMapperDouble;
 use OCA\OpenRegister\Tests\Unit\Service\Fixtures\DeckCardServiceDouble;
 use OCA\OpenRegister\Tests\Unit\Service\Fixtures\DeckEntityDouble;
 use OCA\OpenRegister\Tests\Unit\Service\Fixtures\DeckListingServiceDouble;
+use OCA\OpenRegister\Tests\Support\FunctionShadow;
 
 /**
  * DeckCardServiceAppPresentTest.
@@ -156,6 +157,27 @@ class DeckCardServiceAppPresentTest extends TestCase {
 		$this->service->getCardsForObject('obj-1');
 
 		$this->assertSame([], $this->cardService->calls);
+	}
+
+	protected function tearDown(): void {
+		FunctionShadow::reset();
+		parent::tearDown();
+	}
+
+	public function testWithoutDecksClassesCardsKeepDefaultsAndNoBoardIsReadable(): void {
+		$this->linkMapper->method('findByObjectUuid')->willReturn([$this->link(9)]);
+		$this->linkMapper->expects($this->never())->method('findByBoardId');
+		$this->cardService->cards[9] = new DeckEntityDouble(['duedate' => new \DateTimeImmutable('2026-03-04T05:06:07+00:00')]);
+		FunctionShadow::override(
+			'class_exists',
+			static fn (array $args, callable $real): bool => str_starts_with((string) $args[0], 'OCA\\Deck\\') ? false : $real(...$args)
+		);
+
+		$row = $this->service->getCardsForObject('obj-1')['results'][0];
+
+		$this->assertNull($row['dueDate']);
+		$this->assertSame([], $this->cardService->calls);
+		$this->assertSame([], $this->service->getObjectsForBoard(5));
 	}
 
 	public function testGetCardsForObjectLogsAndUsesDefaultsWhenCardServiceUnresolvable(): void {

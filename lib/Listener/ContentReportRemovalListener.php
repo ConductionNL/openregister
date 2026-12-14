@@ -36,10 +36,10 @@ declare(strict_types=1);
 
 namespace OCA\OpenRegister\Listener;
 
-use OCA\OpenRegister\Db\AuditTrail\ObjectAuditEvent;
-use OCA\OpenRegister\Db\AuditTrailMapperInterface;
 use OCA\OpenRegister\Db\ObjectEntity;
 use OCA\OpenRegister\Event\ObjectDeletedEvent;
+use OCA\OpenRegister\Kernel\Contracts\Core\ObjectAuditEntry;
+use OCA\OpenRegister\Kernel\Contracts\Core\ObjectAuditRecorderInterface;
 use OCA\OpenRegister\Listener\Support\HandlesObjectDeletion;
 use OCA\OpenRegister\Service\Audit\ContentReportServiceInterface;
 use OCP\EventDispatcher\IEventListener;
@@ -60,12 +60,12 @@ class ContentReportRemovalListener implements IEventListener {
 	 * Wire collaborators.
 	 *
 	 * @param ContentReportServiceInterface $reports The reports and their copies.
-	 * @param AuditTrailMapperInterface $auditTrail Records the removal against the copy.
+	 * @param ObjectAuditRecorderInterface $auditTrail Records the removal against the copy.
 	 * @param LoggerInterface $logger PSR logger for warnings.
 	 */
 	public function __construct(
 		private readonly ContentReportServiceInterface $reports,
-		private readonly AuditTrailMapperInterface $auditTrail,
+		private readonly ObjectAuditRecorderInterface $auditTrail,
 		private readonly LoggerInterface $logger,
 	) {
 	}//end __construct()
@@ -94,8 +94,8 @@ class ContentReportRemovalListener implements IEventListener {
 		// The removal record names the copy, which is the half of the
 		// requirement the report row alone does not satisfy: somebody
 		// reading the TRAIL has to be able to get to the evidence too.
-		$this->auditTrail->recordObjectEvent(
-			event: new ObjectAuditEvent(
+		$this->auditTrail->writeObjectEvent(
+			entry: new ObjectAuditEntry(
 				object: $object,
 				action: ContentReportServiceInterface::ACTION_REMOVAL_NAMED,
 				context: [

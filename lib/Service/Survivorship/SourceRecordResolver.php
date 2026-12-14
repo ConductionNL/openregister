@@ -475,7 +475,7 @@ class SourceRecordResolver implements SourceRecordResolverInterface {
 				continue;
 			}
 
-			$data = ($object->getObject() ?? []);
+			$data = $object->getObject();
 			// Re-filter in PHP: only sources actually pointing at this master.
 			if ((string)($data[$query->referenceField] ?? '') !== $query->masterUuid) {
 				continue;

@@ -66,6 +66,7 @@ use OCA\OpenRegister\Kernel\Contracts\Value\ObjectDeletion;
  * @uses \OCA\OpenRegister\Contract\SaveActor
  * @uses \OCA\OpenRegister\Contract\SavePolicy
  * @uses \OCA\OpenRegister\Service\Federation\ShareCrosses
+ * @uses \OCA\OpenRegister\Contract\ObjectDeletion
  */
 class FederationControllerScopeTest extends TestCase {
 

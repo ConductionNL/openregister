@@ -29,7 +29,7 @@ namespace OCA\OpenRegister\Service\Calculation;
 use DateInterval;
 use DateTimeImmutable;
 use DateTimeInterface;
-use OCA\OpenRegister\Search\Service\Search\PlaceholderResolverInterface;
+use OCA\OpenRegister\Kernel\Contracts\Core\FilterPlaceholdersInterface;
 use Throwable;
 
 /**
@@ -379,18 +379,25 @@ class CalculationEvaluator implements CalculationEvaluatorInterface {
 			'result' => 'string',
 			'description' => 'The lowercase hexadecimal SHA-256 digest of its operand.',
 		],
+		'length' => [
+			'category' => 'string',
+			'arity' => '1',
+			'operands' => ['any'],
+			'result' => 'integer',
+			'description' => 'The number of characters of a text, or of items of a list; 0 when the operand is empty or missing.',
+		],
 	];
 
 	/**
 	 * Constructor.
 	 *
-	 * @param PlaceholderResolverInterface $placeholders Shared placeholder resolver for literal-string interpolation.
+	 * @param FilterPlaceholdersInterface $placeholders Shared placeholder resolver for literal-string interpolation (Core's port).
 	 * @param RateSchedule        $rates        The arithmetic behind graduated and bandRate.
 	 *
 	 * @return void
 	 */
 	public function __construct(
-		private readonly PlaceholderResolverInterface $placeholders,
+		private readonly FilterPlaceholdersInterface $placeholders,
 		private readonly RateSchedule $rates = new RateSchedule(),
 	) {
 	}//end __construct()
@@ -537,6 +544,7 @@ class CalculationEvaluator implements CalculationEvaluatorInterface {
 			'lit' => $this->placeholders->resolve($args),
 			'concat' => $this->concat(object: $object, args: $args),
 			'sha256' => $this->sha256Of(object: $object, args: $args),
+			'length' => $this->lengthOf(object: $object, args: $args),
 			'pick' => $this->pick(object: $object, args: $args),
 			default => throw new EvaluationException(sprintf('Unknown operator "%s".', $op)),
 		};//end match
@@ -1389,7 +1397,11 @@ class CalculationEvaluator implements CalculationEvaluatorInterface {
 	 *
 	 * Supported units: days, weeks (folded to days), months, years.
 	 *
-	 * @param mixed $amount The resolved amount (must be a non-negative-int-like value).
+	 * A negative amount shifts the date back ("30 days before the end date"):
+	 * ISO-8601 has no negative duration, so the interval is built from the
+	 * magnitude and inverted.
+	 *
+	 * @param mixed $amount The resolved amount (an int-like value; negative counts back).
 	 * @param string $unit One of days, weeks, months, years.
 	 *
 	 * @return DateInterval|null The interval, or null when the amount/unit is unusable.
@@ -1400,16 +1412,22 @@ class CalculationEvaluator implements CalculationEvaluatorInterface {
 		}
 
 		$n = (int)$amount;
+		$magnitude = abs($n);
 
-		return $this->intervalFromDuration(
+		$interval = $this->intervalFromDuration(
 			value: match ($unit) {
-				'days' => 'P' . $n . 'D',
-				'weeks' => 'P' . ($n * 7) . 'D',
-				'months' => 'P' . $n . 'M',
-				'years' => 'P' . $n . 'Y',
+				'days' => 'P' . $magnitude . 'D',
+				'weeks' => 'P' . ($magnitude * 7) . 'D',
+				'months' => 'P' . $magnitude . 'M',
+				'years' => 'P' . $magnitude . 'Y',
 				default => null,
 			}
 		);
+		if ($interval !== null && $n < 0) {
+			$interval->invert = 1;
+		}
+
+		return $interval;
 	}//end intervalFromAmountUnit()
 
 	/**
@@ -1928,6 +1946,36 @@ class CalculationEvaluator implements CalculationEvaluatorInterface {
 
 		return hash('sha256', (string)$value);
 	}//end sha256Of()
+
+	/**
+	 * Length([value]): the characters of a text (multibyte-safe), the items of
+	 * a list, or the characters of a number's or boolean's text form; 0 for a
+	 * missing or null operand, so `{"gt": [{"length": [...]}, n]}` reads a
+	 * missing text as empty.
+	 *
+	 * @param array<string, mixed> $object The object's stored data.
+	 * @param mixed                $args   `[value]` or the bare value.
+	 *
+	 * @return integer The length.
+	 *
+	 * @spec openspec/specs/computed-fields/spec.md#requirement-the-length-operator-counts-characters-or-items
+	 */
+	private function lengthOf(array $object, mixed $args): int {
+		$value = $this->evaluateNode(object: $object, expression: $this->firstOperand(args: $args));
+		if ($value === null) {
+			return 0;
+		}
+
+		if (is_array($value) === true) {
+			return count($value);
+		}
+
+		if (is_bool($value) === true) {
+			$value = json_encode($value);
+		}
+
+		return mb_strlen((string)$value);
+	}//end lengthOf()
 	/**
 	 * The properties an expression reads, derived from the expression itself.
 	 *

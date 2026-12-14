@@ -8,7 +8,7 @@ also undoes what its delete did to the others, as far as that is still true.
 
 ## Specs
 
-- [deletion-audit-trail](../../openspec/specs/deletion-audit-trail/spec.md) — change `records-restore-with-cascade`
+- [deletion-audit-trail](https://github.com/ConductionNL/openregister/blob/main/openspec/specs/deletion-audit-trail/spec.md) — change `records-restore-with-cascade`
 
 ## What the delete records
 

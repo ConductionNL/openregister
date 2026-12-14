@@ -284,4 +284,41 @@ class TaskSubstitutionTest extends TestCase {
 	public function testWithoutACoordinatorNobodyIsAbsent(): void {
 		$this->assertFalse((new TaskSubstitution())->isAbsent(uid: 'anna'));
 	}//end testWithoutACoordinatorNobodyIsAbsent()
+
+	/**
+	 * A uid nobody has is not absent, and no absence is asked for it.
+	 *
+	 * @return void
+	 */
+	public function testAnUnknownUserIsNotAbsent(): void {
+		$substitution = $this->substitution();
+		$this->availability->expects($this->never())->method('getCurrentOutOfOfficeData');
+
+		$this->assertFalse($substitution->isAbsent(uid: 'nobody'));
+		$this->assertNull($substitution->absenceOf(uid: 'nobody'));
+	}//end testAnUnknownUserIsNotAbsent()
+
+	/**
+	 * Without a user manager nobody is absent, and the coordinator is never asked.
+	 *
+	 * @return void
+	 */
+	public function testWithoutAUserManagerNobodyIsAbsent(): void {
+		$this->availability->expects($this->never())->method('isEnabled');
+		$substitution = new TaskSubstitution(availability: $this->availability);
+
+		$this->assertFalse($substitution->isAbsent(uid: 'anna'));
+	}//end testWithoutAUserManagerNobodyIsAbsent()
+
+	/**
+	 * An empty uid is never absent, and the coordinator is never asked.
+	 *
+	 * @return void
+	 */
+	public function testAnEmptyUidIsNotAbsent(): void {
+		$this->availability->expects($this->never())->method('isEnabled');
+		$substitution = new TaskSubstitution(availability: $this->availability, users: $this->users);
+
+		$this->assertNull($substitution->absenceOf(uid: ''));
+	}//end testAnEmptyUidIsNotAbsent()
 }//end class

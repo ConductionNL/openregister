@@ -91,8 +91,8 @@ class SchemaVersioningService {
 	 */
 	public function classify(Schema $existing, IncomingDefinition $incoming): SchemaChangeSet {
 		$old = [
-			'properties' => ($existing->getProperties() ?? []),
-			'required' => ($existing->getRequired() ?? []),
+			'properties' => ($existing->getProperties()),
+			'required' => ($existing->getRequired()),
 		];
 
 		return $this->diffService->diff($old, $incoming->definition, $incoming->renames);
@@ -161,6 +161,20 @@ class SchemaVersioningService {
 
 		return $this->persistChangelog(data: $this->withAcknowledgement(data: $data, record: $record));
 	}//end recordChange()
+
+	/**
+	 * The newest breaking change recorded on a schema since a moment, or null when there is none.
+	 *
+	 * @param int      $schemaId The schema id.
+	 * @param DateTime $since    The earliest moment that counts.
+	 *
+	 * @return SchemaChangelog|null
+	 *
+	 * @spec openspec/changes/schema-breaking-change-notice/specs/schema-migration/spec.md#requirement-clients-see-a-breaking-change-on-the-schemas-responses
+	 */
+	public function latestBreakingSince(int $schemaId, DateTime $since): ?SchemaChangelog {
+		return $this->changelogMapper->findLatestBreakingSince(schemaId: $schemaId, since: $since);
+	}//end latestBreakingSince()
 
 	/**
 	 * A breaking change's changelog fields with who acknowledged it, or warned about when nobody did.

@@ -22,7 +22,7 @@ declare(strict_types=1);
 
 namespace OCA\OpenRegister\Service\Rbac;
 
-use OCA\OpenRegister\Db\Schema\PropertyAuthorization;
+use OCA\OpenRegister\Kernel\Contracts\PropertyAuthorization;
 use OCA\OpenRegister\Service\PropertyAccessRequest;
 use OCA\OpenRegister\Service\SchemaProperty;
 use OCA\OpenRegister\Db\Schema;
@@ -198,7 +198,7 @@ class AggregateVisibility implements AggregateVisibilityInterface {
 			return false;
 		}
 
-		$definition = (($schema->getProperties() ?? [])[$property] ?? null);
+		$definition = ($schema->getProperties()[$property] ?? null);
 		if (ExplicitRevealRules::isExplicit(definition: $definition) === false) {
 			return false;
 		}

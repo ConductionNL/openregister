@@ -93,80 +93,82 @@ class CredentialSharesToGrantsCommand extends Command {
 	 * @return int The exit code.
 	 */
 	protected function execute(InputInterface $input, OutputInterface $output): int {
-		$apply = ((bool)$input->getOption('apply') === true);
-		$rollback = ((bool)$input->getOption('rollback') === true);
-
-		$refusal = $this->migration->refusal();
-		if ($refusal !== '') {
-			$output->writeln('<error>'.$refusal.'</error>');
+		$run = CredentialSharesRun::fromInput(input: $input);
+		$credentials = $this->readCredentials(run: $run, output: $output);
+		if ($credentials === null) {
 			return Command::FAILURE;
 		}
 
-		if ($apply === false) {
+		foreach ($credentials as $credential) {
+			$outcomes = $this->linesFor(credential: $credential, run: $run);
+			$output->writeln($run->record(uuid: (string)$credential->getUuid(), outcomes: $outcomes));
+		}
+
+		$output->writeln($run->summaryLine());
+		$this->logger->info('OpenRegister: credential shares to grants', $run->logContext());
+
+		return $run->exitCode();
+	}//end execute()
+
+	/**
+	 * The credentials to run over, or null when the run stops before it starts.
+	 *
+	 * A refusal stops the run before anything is read; a dry run says so first.
+	 *
+	 * @param CredentialSharesRun $run    The run.
+	 * @param OutputInterface     $output Console output.
+	 *
+	 * @return array<int, ObjectEntity>|null The credentials, or null when the run failed.
+	 */
+	private function readCredentials(CredentialSharesRun $run, OutputInterface $output): ?array {
+		if ($this->refused(output: $output) === true) {
+			return null;
+		}
+
+		if ($run->apply === false) {
 			$output->writeln('<comment>DRY RUN: nothing is written. Re-run with --apply to write.</comment>');
 		}
 
 		try {
-			$credentials = $this->migration->credentials();
+			return $this->migration->credentials();
 		} catch (Throwable $e) {
 			$output->writeln('<error>Could not read the credentials: '.$e->getMessage().'</error>');
-			return Command::FAILURE;
+			return null;
+		}
+	}//end readCredentials()
+
+	/**
+	 * Whether the migration refuses to run, saying why when it does.
+	 *
+	 * @param OutputInterface $output Console output.
+	 *
+	 * @return bool True when the run must stop.
+	 */
+	private function refused(OutputInterface $output): bool {
+		$refusal = $this->migration->refusal();
+		if ($refusal === '') {
+			return false;
 		}
 
-		$tally = ['credentials' => count($credentials), 'lines' => 0, 'failed' => 0];
-		foreach ($credentials as $credential) {
-			$lines = $this->linesFor(credential: $credential, apply: $apply, rollback: $rollback);
-			foreach ($lines as $line) {
-				$output->writeln(sprintf('%s %s: %s', (string)$credential->getUuid(), $line['principal'], $line['outcome']));
-				$tally['lines']++;
-				if (str_starts_with($line['outcome'], 'failed') === true) {
-					$tally['failed']++;
-				}
-			}
-		}
-
-		$prefix = 'DRY RUN: ';
-		if ($apply === true) {
-			$prefix = '';
-		}
-
-		$counted = 'share entries';
-		if ($rollback === true) {
-			$counted = 'migrated grants';
-		}
-
-		$output->writeln(
-			sprintf('%s%d credentials, %d %s, %d failed.', $prefix, $tally['credentials'], $tally['lines'], $counted, $tally['failed'])
-		);
-
-		$this->logger->info(
-			'OpenRegister: credential shares to grants',
-			$tally + ['apply' => $apply, 'rollback' => $rollback]
-		);
-
-		if ($tally['failed'] > 0) {
-			return Command::FAILURE;
-		}
-
-		return Command::SUCCESS;
-	}//end execute()
+		$output->writeln('<error>'.$refusal.'</error>');
+		return true;
+	}//end refused()
 
 	/**
 	 * The outcome lines for one credential, forward or back.
 	 *
-	 * @param ObjectEntity $credential The credential.
-	 * @param bool                              $apply      Whether to write.
-	 * @param bool                              $rollback   Whether to roll back.
+	 * @param ObjectEntity        $credential The credential.
+	 * @param CredentialSharesRun $run        The run: whether to write and whether to roll back.
 	 *
 	 * @return array<int, array{principal: string, outcome: string}> The lines.
 	 */
-	private function linesFor(ObjectEntity $credential, bool $apply, bool $rollback): array {
+	private function linesFor(ObjectEntity $credential, CredentialSharesRun $run): array {
 		try {
-			if ($rollback === true) {
-				return $this->migration->rollBack(credential: $credential, apply: $apply);
+			if ($run->rollback === true) {
+				return $this->migration->rollBack(credential: $credential, apply: $run->apply);
 			}
 
-			return $this->migration->migrate(credential: $credential, apply: $apply);
+			return $this->migration->migrate(credential: $credential, apply: $run->apply);
 		} catch (Throwable $e) {
 			return [['principal' => '*', 'outcome' => 'failed: '.$e->getMessage()]];
 		}

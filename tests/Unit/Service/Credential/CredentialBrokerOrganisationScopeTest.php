@@ -4,7 +4,7 @@
  * CredentialBrokerOrganisationScopeTest — the additive organisation guard branch (D3).
  *
  * Pins the strictly-additive change: an organisation credential is admitted only
- * for a REAL-session member of its organisation (via UserService/OrganisationService)
+ * for a REAL-session member of its organisation (via OrganisationService)
  * whose app is allowed, with the secret read from the SYSTEM vault owner; a
  * non-member is denied before any provider call; an organisation call without a
  * session is denied (no sessionless `actingUserId` fallback); and — the guard
@@ -58,6 +58,7 @@ use Psr\Log\LoggerInterface;
  * @uses \OCA\OpenRegister\Service\Credential\CredentialPrincipals
  * @uses \OCA\OpenRegister\Service\Credential\CredentialSources
  * @uses \OCA\OpenRegister\Service\Credential\OutsideCustody
+ * @uses \OCA\OpenRegister\Contract\ObjectFindOptions
  */
 class CredentialBrokerOrganisationScopeTest extends TestCase {
 	private const UUID = 'cred-org-1';

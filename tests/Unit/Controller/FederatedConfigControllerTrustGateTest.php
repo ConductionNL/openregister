@@ -56,6 +56,7 @@ use Psr\Log\LoggerInterface;
  * @uses \OCA\OpenRegister\Controller\Support\FederatedConfigControllerServices
  * @uses \OCA\OpenRegister\Service\Config\FederatedConfigTransport
  * @uses \OCA\OpenRegister\Service\Settings\SettingsAuditTrail
+ * @uses \OCA\OpenRegister\Service\Config\FederatedConfigRuntime
  */
 class FederatedConfigControllerTrustGateTest extends TestCase {
 
@@ -340,6 +341,27 @@ class FederatedConfigControllerTrustGateTest extends TestCase {
 	}//end testATrustChangeIsRecordedWithActorOldAndNewValue()
 
 	/**
+	 * An audit trail that cannot be written is logged, and the stored change still answers 200.
+	 *
+	 * @return void
+	 */
+	public function testAFailingAuditWriteIsLoggedNotReported(): void {
+		$before = ['sourceAllowlist' => '', 'trustedKeys' => 'old-key'];
+		$after  = ['sourceAllowlist' => '', 'trustedKeys' => 'old-key,a-public-key'];
+		$this->service->method('getTrustConfig')->willReturnOnConsecutiveCalls($before, $after);
+		$this->request->method('getParam')->willReturnCallback(
+			static fn (string $name, mixed $default = null): mixed => ($name === 'trustKey' ? 'a-public-key' : $default)
+		);
+		$this->auditor->method('recordUpdate')->willThrowException(new \RuntimeException('audit table gone'));
+		$this->logger->expects($this->once())->method('error')->with(
+			'[FederatedConfig] Could not record a trust change on the audit trail: audit table gone'
+		);
+
+		$this->assertSame(200, $this->controllerFor(isAdmin: true)->setTrust()->getStatus());
+
+	}//end testAFailingAuditWriteIsLoggedNotReported()
+
+	/**
 	 * A refused trust change is logged with who tried it, and nothing is audited as changed.
 	 *
 	 * @return void
@@ -394,8 +416,7 @@ class FederatedConfigControllerTrustGateTest extends TestCase {
 				$this->createMock(\OCP\Http\Client\IClientService::class)
 			),
 			$this->createMock(\OCA\OpenRegister\Service\Config\ShareableConfigTypeRegistry::class),
-			$appConfig,
-			$this->createMock(\Psr\Log\LoggerInterface::class)
+			new \OCA\OpenRegister\Service\Config\FederatedConfigRuntime($appConfig, $this->createMock(\Psr\Log\LoggerInterface::class))
 		);
 		$this->request->method('getParam')->willReturnCallback(
 			static fn (string $name, mixed $default = null): mixed => match ($name) {

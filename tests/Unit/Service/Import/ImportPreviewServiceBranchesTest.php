@@ -24,14 +24,13 @@ declare(strict_types=1);
 
 namespace OCA\OpenRegister\Tests\Unit\Service\Import;
 
+use OCA\OpenRegister\Kernel\Contracts\Core\ObjectWriterInterface;
 // phpcs:disable PEAR.Commenting.FunctionComment.Missing -- arrange/act/assert PHPUnit conventions.
 // phpcs:disable CustomSniffs.Functions.NamedParameters.RequireNamedParameters -- PHPUnit positional assertions.
 
 use InvalidArgumentException;
 use OCA\OpenRegister\Service\Import\ImportCommit;
 use OCA\OpenRegister\Kernel\Contracts\ListQuery;
-use OCA\OpenRegister\Db\MagicMapperInterface;
-use OCA\OpenRegister\Db\SchemaCatalog;
 use OCA\OpenRegister\Db\ImportPreview;
 use OCA\OpenRegister\Db\ImportPreviewMapper;
 use OCA\OpenRegister\Db\ImportPreviewRow;
@@ -54,7 +53,6 @@ use OCA\OpenRegister\Service\Import\SourceRowReader;
 use OCA\OpenRegister\Service\ImportService;
 use OCA\OpenRegister\Service\MigrationPack\MappingEngine;
 use OCA\OpenRegister\Service\MigrationPackService;
-use OCA\OpenRegister\Service\Object\ValidateObject;
 use OCA\OpenRegister\Service\ObjectService;
 use OCP\AppFramework\Db\DoesNotExistException;
 use OCP\IUser;
@@ -119,9 +117,9 @@ final class ImportPreviewServiceBranchesTest extends TestCase {
 	/**
 	 * The schema validation.
 	 *
-	 * @var ValidateObject&MockObject
+	 * @var ObjectWriterInterface&MockObject
 	 */
-	private ValidateObject $validateObject;
+	private ObjectWriterInterface $validateObject;
 
 	/**
 	 * The register lookup.
@@ -225,7 +223,7 @@ final class ImportPreviewServiceBranchesTest extends TestCase {
 		$this->schemaMapper->method('find')->willReturn($schema);
 
 		$this->importService = $this->createMock(ImportService::class);
-		$this->validateObject = $this->createMock(ValidateObject::class);
+		$this->validateObject = $this->createMock(ObjectWriterInterface::class);
 		$this->objectService = $this->createMock(ObjectService::class);
 		$this->matchResolver = $this->createMock(MatchResolver::class);
 		$this->mappingEngine = $this->createMock(MappingEngine::class);
@@ -235,7 +233,8 @@ final class ImportPreviewServiceBranchesTest extends TestCase {
 			new ImportPreviewStore($previewMapper, $rowMapper, new SourceRowReader(), new NullLogger()),
 			new ImportPreviewMatching($this->matchResolver, $this->mappingEngine, $this->packService, $this->importService),
 			new ImportPreviewTargets(
-				new SchemaCatalog($this->registerMapper, $this->schemaMapper, $this->createMock(MagicMapperInterface::class)),
+				$this->registerMapper,
+				$this->schemaMapper,
 				$this->validateObject,
 				$this->objectService
 			)
@@ -290,7 +289,7 @@ final class ImportPreviewServiceBranchesTest extends TestCase {
 	}
 
 	private function valid(): void {
-		$this->validateObject->method('validateObject')->willReturn(new ValidationResult(null));
+		$this->validateObject->method('validate')->willReturn(new ValidationResult(null));
 	}
 
 	private function pack(array $definition): void {
@@ -368,7 +367,8 @@ final class ImportPreviewServiceBranchesTest extends TestCase {
 			),
 			new ImportPreviewMatching($this->matchResolver, $this->mappingEngine, $this->packService, $this->importService),
 			new ImportPreviewTargets(
-				new SchemaCatalog($this->registerMapper, $throwing, $this->createMock(MagicMapperInterface::class)),
+				$this->registerMapper,
+				$throwing,
 				$this->validateObject,
 				$this->objectService
 			)
@@ -470,7 +470,7 @@ final class ImportPreviewServiceBranchesTest extends TestCase {
 		$this->transformAsIs();
 		$result = $this->createMock(ValidationResult::class);
 		$result->method('isValid')->willReturn(false);
-		$this->validateObject->method('validateObject')->willReturn($result);
+		$this->validateObject->method('validate')->willReturn($result);
 		$this->validateObject->method('generateErrorMessage')->willReturn('bsn must be 9 digits');
 		$this->matchResolver->expects($this->never())->method('matchesOf');
 
@@ -614,7 +614,8 @@ final class ImportPreviewServiceBranchesTest extends TestCase {
 			),
 			new ImportPreviewMatching($this->matchResolver, $this->mappingEngine, $this->packService, $this->importService),
 			new ImportPreviewTargets(
-				new SchemaCatalog($this->registerMapper, $this->schemaMapper, $this->createMock(MagicMapperInterface::class)),
+				$this->registerMapper,
+				$this->schemaMapper,
 				$this->validateObject,
 				$this->objectService
 			)

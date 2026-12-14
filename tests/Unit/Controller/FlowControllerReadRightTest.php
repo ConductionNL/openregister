@@ -30,7 +30,6 @@ use OCA\OpenRegister\Service\Flow\FlowNodeRegistry;
 use OCA\OpenRegister\Service\Flow\FlowService;
 use OCA\OpenRegister\Service\Flow\FlowVersionService;
 use OCA\OpenRegister\Service\OpenRegisterActionAuthService;
-use OCA\OpenRegister\Service\Rbac\CallerContext;
 use OCA\OpenRegister\Tests\Unit\Controller\Support\FlowControllerFactory;
 use OCP\AppFramework\Http\JSONResponse;
 use OCP\IGroupManager;
@@ -105,7 +104,8 @@ class FlowControllerReadRightTest extends TestCase {
 			$this->createMock(FlowNodePreflight::class),
 			$this->flows,
 			new FlowAccess(
-				caller: new CallerContext(userSession: $session, groupManager: $this->createMock(IGroupManager::class)),
+				userSession: $session,
+				groupManager: $this->createMock(IGroupManager::class),
 				actionAuth: $auth
 			),
 			$this->createMock(FlowVersionService::class)

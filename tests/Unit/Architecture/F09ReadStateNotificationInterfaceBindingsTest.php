@@ -23,8 +23,10 @@ declare(strict_types=1);
 
 namespace OCA\OpenRegister\Tests\Unit\Architecture;
 
+use OCA\OpenRegister\Kernel\Contracts\Core\ObjectUnreadMarkerInterface;
 use OCA\OpenRegister\Service\ContractBindings;
 use OCA\OpenRegister\Service\CoreServiceBindings;
+use OCA\OpenRegister\Service\Flow\FlowWiring;
 use OCA\OpenRegister\Service\NotificationsServiceBindings;
 use OCA\OpenRegister\Service\Interaction\ReadStateService;
 use OCA\OpenRegister\Service\Interaction\ReadStateServiceInterface;
@@ -199,4 +201,15 @@ final class F09ReadStateNotificationInterfaceBindingsTest extends TestCase {
 
 		return ltrim($token[1], '\\') === $class;
 	}//end tokenNames()
+
+	/**
+	 * Core binds the unread-marker render port to its own read state; Processes no longer binds it.
+	 *
+	 * @return void
+	 */
+	public function testCoreBindsTheUnreadMarkerPortToItsReadState(): void {
+		$this->assertSame(ReadStateService::class, CoreServiceBindings::BINDINGS[ObjectUnreadMarkerInterface::class] ?? null);
+		$this->assertArrayNotHasKey(ObjectUnreadMarkerInterface::class, FlowWiring::BINDINGS);
+		$this->assertContains(ObjectUnreadMarkerInterface::class, class_implements(ReadStateService::class));
+	}//end testCoreBindsTheUnreadMarkerPortToItsReadState()
 }//end class

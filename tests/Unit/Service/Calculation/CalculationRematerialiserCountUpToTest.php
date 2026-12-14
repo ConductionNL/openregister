@@ -30,6 +30,16 @@ use PHPUnit\Framework\TestCase;
  *
  * @covers \OCA\OpenRegister\Service\Calculation\CalculationRematerialiser::countUpTo
  * @uses \OCA\OpenRegister\Service\Calculation\RecomputeSelection
+ * @uses \OCA\OpenRegister\Command\Support\RematerialiseEvaluation
+ * @uses \OCA\OpenRegister\Command\Support\RematerialiseStorage
+ * @uses \OCA\OpenRegister\Db\MagicMapper\StatisticsScope
+ * @uses \OCA\OpenRegister\Db\ObjectEntity
+ * @uses \OCA\OpenRegister\Db\Register
+ * @uses \OCA\OpenRegister\Db\RegisterSchema
+ * @uses \OCA\OpenRegister\Db\Schema
+ * @uses \OCA\OpenRegister\Db\SchemaCatalog
+ * @uses \OCA\OpenRegister\Kernel\Contracts\ListQuery
+ * @uses \OCA\OpenRegister\Service\Calculation\CalculationRematerialiser
  */
 final class CalculationRematerialiserCountUpToTest extends TestCase {
 

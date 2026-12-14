@@ -76,6 +76,7 @@ use Psr\Log\NullLogger;
  * @uses \OCA\OpenRegister\Service\Case\CaseTransitionEffects
  * @uses \OCA\OpenRegister\Service\Flow\FlowExpressionDataOptions
  * @uses \OCA\OpenRegister\Service\Flow\EventCatalogService
+ * @uses \OCA\OpenRegister\Service\Flow\FlowExpressionOperators
  */
 class CasePlanCascadeTest extends TestCase {
 

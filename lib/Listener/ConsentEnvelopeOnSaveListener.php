@@ -35,8 +35,7 @@ use OCA\OpenRegister\Db\SchemaMapperInterface;
 use OCA\OpenRegister\Event\ObjectCreatingEvent;
 use OCA\OpenRegister\Event\ObjectUpdatingEvent;
 use OCA\OpenRegister\Listener\Support\ConsentSaveContext;
-use OCA\OpenRegister\Service\Consent\ConsentEnvelopeEvaluatorInterface;
-use OCA\OpenRegister\Service\Consent\ConsentEnvelopeEvaluators;
+use OCA\OpenRegister\Kernel\Contracts\Core\ConsentEnvelopeEvaluatorInterface;
 use OCA\OpenRegister\Service\Consent\ConsentEvidenceSource;
 use OCA\OpenRegister\Service\Consent\ConsentPropertyWrite;
 use OCP\EventDispatcher\Event;
@@ -68,35 +67,23 @@ class ConsentEnvelopeOnSaveListener implements IEventListener {
 	private const ANNOTATION_KEY = 'x-openregister-consent';
 
 	/**
-	 * Pure property-level evaluator (append-only check + evidence fill). No
-	 * Nextcloud dependency, so it needs no DI registration — this listener
-	 * owns the one instance it needs.
-	 *
-	 * @var ConsentEnvelopeEvaluatorInterface
-	 */
-	private readonly ConsentEnvelopeEvaluatorInterface $evaluator;
-
-	/**
 	 * Constructor.
 	 *
-	 * @param SchemaMapperInterface $schemas Resolves the schema an object belongs to.
-	 * @param IUserSession $userSession Current user session (acting identity).
-	 * @param IRequest $request Current request (IP + user agent).
-	 * @param LoggerInterface $logger The logger.
+	 * @param SchemaMapperInterface             $schemas     Resolves the schema an object belongs to.
+	 * @param IUserSession                      $userSession Current user session (acting identity).
+	 * @param IRequest                          $request     Current request (IP + user agent).
+	 * @param LoggerInterface                   $logger      The logger.
+	 * @param ConsentEnvelopeEvaluatorInterface $evaluator   Pure property-level evaluator (append-only check + evidence fill), Core's port.
 	 *
 	 * @return void
-	 *
-	 * @SuppressWarnings(PHPMD.StaticAccess) `ConsentEnvelopeEvaluators::evaluator()` builds the pure
-	 *                                       evaluator this listener owns, as `new` did before; the
-	 *                                       evaluator has no Nextcloud dependency to inject.
 	 */
 	public function __construct(
 		private readonly SchemaMapperInterface $schemas,
 		private readonly IUserSession $userSession,
 		private readonly IRequest $request,
 		private readonly LoggerInterface $logger,
+		private readonly ConsentEnvelopeEvaluatorInterface $evaluator,
 	) {
-		$this->evaluator = ConsentEnvelopeEvaluators::evaluator();
 	}//end __construct()
 
 	/**
@@ -182,7 +169,7 @@ class ConsentEnvelopeOnSaveListener implements IEventListener {
 	private function contextOf(ObjectCreatingEvent|ObjectUpdatingEvent $event, ObjectEntity $newObject): ?ConsentSaveContext {
 		$consentProperties = $this->consentPropertiesOf(object: $newObject);
 		$incomingData = $newObject->getObject();
-		if ($consentProperties === [] || is_array($incomingData) === false) {
+		if ($consentProperties === []) {
 			return null;
 		}
 
@@ -294,10 +281,7 @@ class ConsentEnvelopeOnSaveListener implements IEventListener {
 	 * @return array<string, array<string, mixed>>
 	 */
 	private function consentProperties(Schema $schema): array {
-		$properties = ($schema->getProperties() ?? []);
-		if (is_array($properties) === false) {
-			return [];
-		}
+		$properties = $schema->getProperties();
 
 		$found = [];
 		foreach ($properties as $name => $definition) {

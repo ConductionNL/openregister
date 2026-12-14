@@ -63,13 +63,10 @@ final class PlatformServiceBindings {
 		CallerPolicyInterface::class                 => CallerPolicy::class,
 		CallerRateLimiterInterface::class            => CallerRateLimiter::class,
 		ChatProxyHandlerInterface::class             => ChatProxyHandler::class,
-		LanguageServiceInterface::class              => LanguageService::class,
 		\OCA\OpenRegister\Kernel\Contracts\ControllerMiddlewareReplayInterface::class => \OCA\OpenRegister\Middleware\Support\MiddlewareReplay::class,
 		OutboundBreakerInterface::class              => OutboundBreaker::class,
 		\OCA\OpenRegister\Kernel\Contracts\DependencyBreakerInterface::class => \OCA\OpenRegister\Service\Resilience\DependencyBreaker::class,
 		\OCA\OpenRegister\Kernel\Contracts\DependencyConsoleInterface::class => \OCA\OpenRegister\Service\Resilience\DependencyConsole::class,
 		RouteCallersInterface::class                 => RouteCallers::class,
-		TranslationProjectionServiceInterface::class => TranslationProjectionService::class,
-		TranslationStatusServiceInterface::class     => TranslationStatusService::class,
 	];
 }//end class

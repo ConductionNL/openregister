@@ -26,6 +26,7 @@ import type { APIRequestContext, Page } from '@playwright/test'
 import { expect, request as pwRequest, test } from '@playwright/test'
 import { execSync } from 'child_process'
 import { resolveBaseUrl } from '../base-url.ts'
+import { occPrefix } from '../occ-prefix.ts'
 
 const BASE = resolveBaseUrl()
 const API = '/index.php/apps/openregister/api'
@@ -41,8 +42,7 @@ const MAIL_API = (process.env.MAIL_API_URL ?? '').replace(/\/+$/, '')
  * @return The output, or null
  */
 function occ(args: string): string | null {
-	const prefix = process.env.OR_OCC
-		?? (process.env.NC_CONTAINER ? `docker exec -u www-data ${process.env.NC_CONTAINER} php occ` : null)
+	const prefix = occPrefix()
 	if (prefix === null) {
 		return null
 	}

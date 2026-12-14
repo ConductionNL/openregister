@@ -27,7 +27,7 @@ use DateTime;
 use JsonSerializable;
 use OCA\OpenRegister\Db\AuditTrail\AuditTrailFieldTypes;
 use OCA\OpenRegister\Db\AuditTrail\AuditTrailSealedForm;
-use OCA\OpenRegister\Kernel\Contracts\Core\AuditRecordInterface;
+use OCA\OpenRegister\Kernel\Contracts\AuditRecordInterface;
 use OCP\AppFramework\Db\Entity;
 
 /**
@@ -57,7 +57,6 @@ use OCP\AppFramework\Db\Entity;
  * @method void setSchemaUuid(?string $schemaUuid)
  * @method string|null getAction()
  * @method void setAction(?string $action)
- * @method array|null getChanged()
  * @method void setChanged(?array $changed)
  * @method string|null getUser()
  * @method void setUser(?string $user)
@@ -544,7 +543,7 @@ class AuditTrail extends Entity implements JsonSerializable, AuditRecordInterfac
 
 	/**
 	 * Which history the row belongs to: `domain` or `administrative`
-	 * ({@see \OCA\OpenRegister\Service\Audit\AuditCategory}).
+	 * ({@see \OCA\OpenRegister\Kernel\Contracts\AuditCategory}).
 	 *
 	 * ⚠️ DELIBERATELY OUTSIDE the canonical JSON, like `purpose` and
 	 * `consumer`: it is derived from the sealed `action`, and adding it to

@@ -394,4 +394,56 @@ describe('EditSchema', () => {
 			expect(navigationStore.setDialog).toHaveBeenCalledWith(dialog)
 		})
 	})
+
+	describe('object count', () => {
+		afterEach(() => {
+			delete schemaStore.getSchemaStats
+		})
+
+		it('counts a schema opened without its stats from the stats endpoint', async () => {
+			schemaStore.getSchemaStats = jest.fn().mockResolvedValue({ objects: { total: 3 } })
+			Object.assign(schemaStore, { schemaItem: { id: 7, title: 'Melding' } })
+			const wrapper = await mountModal()
+			expect(schemaStore.getSchemaStats).toHaveBeenCalledWith(7)
+			expect(formProps(wrapper).objectCount).toBe(3)
+		})
+
+		it('keeps the count a listed schema already carries', async () => {
+			schemaStore.getSchemaStats = jest.fn().mockResolvedValue({ objects: { total: 0 } })
+			Object.assign(schemaStore, { schemaItem: { id: 7, stats: { objects: { total: 5 } } } })
+			const wrapper = await mountModal()
+			expect(formProps(wrapper).objectCount).toBe(5)
+		})
+
+		it('treats a schema whose count fails as empty and marks the failure', async () => {
+			schemaStore.getSchemaStats = jest.fn().mockRejectedValue(new Error('down'))
+			Object.assign(schemaStore, { schemaItem: { id: 7 } })
+			const wrapper = await mountModal()
+			expect(formProps(wrapper).objectCount).toBe(0)
+			expect(wrapper.vm.countFailed).toBe(true)
+		})
+	})
+})
+
+describe('EditSchema schemas to extend', () => {
+	afterEach(() => {
+		schemaStore.schemaItem = null
+		schemaStore.schemaList = []
+	})
+
+	it('offers every other schema, named and referenced by what it has', () => {
+		schemaStore.schemaItem = { id: 1, uuid: 'u1', slug: 'self' }
+		schemaStore.schemaList = [
+			{ id: 1, uuid: 'u1', slug: 'self', title: 'Self' },
+			{ id: 2, uuid: 'u2', slug: 'person', title: 'Person', description: 'A person', properties: { name: {} } },
+			{ uuid: 'u3', name: 'Case', summary: 'A case' },
+			{ id: 4 },
+		]
+		const options = EditSchema.computed.computedAvailableSchemas.call({})
+		expect(options).toEqual([
+			{ id: 2, title: 'Person', label: 'Person', description: 'A person', slug: 'person', properties: { name: {} }, reference: '#/components/schemas/person' },
+			{ id: 'u3', title: 'Case', label: 'Case', description: 'A case', slug: undefined, properties: {}, reference: '#/components/schemas/undefined' },
+			{ id: 4, title: 'Schema 4', label: 'Schema 4', description: '', slug: undefined, properties: {}, reference: '#/components/schemas/4' },
+		])
+	})
 })

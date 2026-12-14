@@ -16,12 +16,11 @@ use OCA\OpenRegister\Service\Lifecycle\AutoTransitionPass;
 use OCA\OpenRegister\Service\Lifecycle\LifecycleActionContext;
 use OCA\OpenRegister\Service\Portal\PortalPartyResolver;
 use OCA\OpenRegister\Db\TaskBlockerMapperInterface;
+use OCA\OpenRegister\Service\Task\TaskInboxRowFlags;
 use OCA\OpenRegister\Service\Task\TaskInboxService;
 use OCA\OpenRegister\Service\Task\TaskSubstitution;
 use OCA\OpenRegister\Service\Task\TaskVtodoWriteBackGate;
 use OCA\OpenRegister\Service\TaskService;
-use OCA\OpenRegister\Service\FlowLinkService;
-use OCA\OpenRegister\Service\Integration\BuiltinIntegrationServices;
 use OCA\OpenRegister\Tests\Unit\AppHost\RecordingRegistrationContext;
 use OCP\AppFramework\IAppContainer;
 use PHPUnit\Framework\TestCase;
@@ -31,8 +30,6 @@ use RuntimeException;
 
 /**
  * @covers \OCA\OpenRegister\Service\Flow\FlowWiring
- * @uses \OCA\OpenRegister\Service\FlowLinkPlatform
- * @uses \OCA\OpenRegister\Service\FlowLinkService
  * @uses \OCA\OpenRegister\Service\Lifecycle\AutoTransitionPass
  * @uses \OCA\OpenRegister\Service\Portal\PortalPartyResolver
  * @uses \OCA\OpenRegister\Service\TaskService
@@ -41,6 +38,8 @@ use RuntimeException;
  * @uses \OCA\OpenRegister\Service\Task\TaskListDirectory
  * @uses \OCA\OpenRegister\Service\Task\TaskTargetResolver
  * @uses \OCA\OpenRegister\Service\Task\VtodoCalendarLocator
+ * @uses \OCA\OpenRegister\Service\Task\TaskInboxRowFlags
+ * @uses \OCA\OpenRegister\Service\Task\TaskInboxSubjectSources
  */
 final class FlowWiringTaskServicesTest extends TestCase {
 
@@ -75,7 +74,7 @@ final class FlowWiringTaskServicesTest extends TestCase {
 			}
 		);
 
-		$names = [LifecycleActionContext::class, AutoTransitionPass::class, TaskInboxService::class, PortalPartyResolver::class, TaskService::class, FlowLinkService::class];
+		$names = [LifecycleActionContext::class, AutoTransitionPass::class, TaskInboxService::class, PortalPartyResolver::class, TaskService::class];
 		foreach ($names as $name) {
 			$this->assertInstanceOf($name, $context->factories[$name]($container), $name);
 		}
@@ -108,8 +107,9 @@ final class FlowWiringTaskServicesTest extends TestCase {
 		$inbox = $context->factories[TaskInboxService::class]($container);
 
 		$this->assertContains(TaskSubstitution::class, $asked);
-		$property = new \ReflectionProperty(TaskInboxService::class, 'substitution');
-		$this->assertInstanceOf(TaskSubstitution::class, $property->getValue($inbox));
+		$flags    = (new \ReflectionProperty(TaskInboxService::class, 'flags'))->getValue($inbox);
+		$this->assertInstanceOf(TaskInboxRowFlags::class, $flags);
+		$this->assertInstanceOf(TaskSubstitution::class, $flags->substitution);
 	}//end testTheTaskInboxIsBuiltWithTheSubstitutionService()
 
 	/**
@@ -137,8 +137,9 @@ final class FlowWiringTaskServicesTest extends TestCase {
 		);
 
 		$inbox    = $context->factories[TaskInboxService::class]($container);
-		$property = new \ReflectionProperty(TaskInboxService::class, 'blockers');
-		$this->assertInstanceOf(TaskBlockerMapperInterface::class, $property->getValue($inbox));
+		$flags    = (new \ReflectionProperty(TaskInboxService::class, 'flags'))->getValue($inbox);
+		$this->assertInstanceOf(TaskInboxRowFlags::class, $flags);
+		$this->assertInstanceOf(TaskBlockerMapperInterface::class, $flags->blockers);
 	}//end testTheTaskInboxIsBuiltWithTheBlockerMapper()
 
 	/**
@@ -174,51 +175,4 @@ final class FlowWiringTaskServicesTest extends TestCase {
 			$context->factories[TaskService::class]($container)
 		);
 	}//end testTaskServiceIsBuiltWithoutTheWriteBackGate()
-
-	/**
-	 * The flow link service is wired by the flow registrar only, not by the
-	 * integration provider table.
-	 *
-	 * @return void
-	 */
-	public function testTheFlowLinkServiceIsWiredHereOnly(): void {
-		$context = new RecordingRegistrationContext();
-		FlowWiring::register(context: $context);
-
-		$this->assertArrayHasKey(FlowLinkService::class, $context->factories);
-		$this->assertArrayNotHasKey(FlowLinkService::class, BuiltinIntegrationServices::FACTORIES);
-	}//end testTheFlowLinkServiceIsWiredHereOnly()
-
-	/**
-	 * The flow link service reads the same container entries, in the same
-	 * order, as its entry in the integration provider table did.
-	 *
-	 * @return void
-	 */
-	public function testTheFlowLinkServiceReadsItsEntriesInOrder(): void {
-		$context = new RecordingRegistrationContext();
-		FlowWiring::register(context: $context);
-
-		$reads     = [];
-		$container = $this->createMock(IAppContainer::class);
-		$container->method('get')->willReturnCallback(
-			function (string $id) use (&$reads) {
-				$reads[] = $id;
-				return $this->createMock($id);
-			}
-		);
-
-		$this->assertInstanceOf(FlowLinkService::class, $context->factories[FlowLinkService::class]($container));
-		$this->assertSame(
-			[
-				'OCA\OpenRegister\Db\FlowLinkMapperInterface',
-				'OCP\IDBConnection',
-				'OCP\App\IAppManager',
-				'OCP\IUserSession',
-				'OCP\IGroupManager',
-				'Psr\Log\LoggerInterface',
-			],
-			$reads
-		);
-	}//end testTheFlowLinkServiceReadsItsEntriesInOrder()
 }//end class

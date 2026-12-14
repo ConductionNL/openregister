@@ -199,9 +199,6 @@ class ObjectAccessReport implements ObjectAccessReportInterface {
 		}
 
 		$configuration = $register->getConfiguration();
-		if (is_array($configuration) === false) {
-			return null;
-		}
 
 		return ($configuration['roles'] ?? null);
 	}//end roleDefinitionsOf()

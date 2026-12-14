@@ -16,6 +16,7 @@ namespace OCA\OpenRegister\Tests\Unit\Files\Service\TextExtraction;
 
 use Exception;
 use OCA\OpenRegister\Files\Service\TextExtraction\PdfExtractor;
+use OCA\OpenRegister\Tests\Support\FunctionShadow;
 use OCP\Files\File;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
@@ -39,6 +40,11 @@ class PdfExtractorTest extends TestCase {
 	protected function setUp(): void {
 		$this->logger = $this->createMock(LoggerInterface::class);
 		$this->extractor = new PdfExtractor(logger: $this->logger);
+	}
+
+	protected function tearDown(): void {
+		FunctionShadow::reset();
+		parent::tearDown();
 	}
 
 	/**
@@ -139,5 +145,34 @@ class PdfExtractorTest extends TestCase {
 		$this->expectExceptionMessageMatches('/^(?!PDF extraction failed)/');
 
 		$this->extractor->extractText(pdfBytes: 'this is definitely not a pdf file');
+	}
+
+	/**
+	 * Without smalot/pdfparser installed, extract() logs the missing library
+	 * and refuses with the install hint, before reading the file.
+	 *
+	 * @return void
+	 */
+	public function testExtractRefusesWhenTheParserLibraryIsMissing(): void {
+		FunctionShadow::override(
+			'class_exists',
+			static fn (array $args, callable $real): bool => $args[0] === 'Smalot\PdfParser\Parser' ? false : $real(...$args)
+		);
+
+		$file = $this->createMock(File::class);
+		$file->method('getId')->willReturn(202);
+		$file->expects($this->never())->method('getContent');
+
+		$this->logger->expects($this->once())
+			->method('warning')
+			->with(
+				'[PdfExtractor] PDF parser library not available',
+				$this->callback(static fn (array $context): bool => $context['fileId'] === 202)
+			);
+
+		$this->expectException(Exception::class);
+		$this->expectExceptionMessage('PDF parser library (smalot/pdfparser) is not installed. Run: composer require smalot/pdfparser');
+
+		$this->extractor->extract(file: $file);
 	}
 }//end class

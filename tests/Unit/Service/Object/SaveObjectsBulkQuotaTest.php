@@ -65,7 +65,7 @@ class SaveObjectsBulkQuotaTest extends TestCase {
 		$this->quota = new BulkObjectQuota($this->quotas, new NullLogger());
 	}
 
-	private function handler(): SaveObjects {
+	private function handler(bool $admin = false): SaveObjects {
 		$user = $this->createMock(IUser::class);
 		$user->method('getUID')->willReturn('alice');
 		$session = $this->createMock(IUserSession::class);
@@ -94,9 +94,14 @@ class SaveObjectsBulkQuotaTest extends TestCase {
 			return $register;
 		});
 
+		$groups = $this->createMock(IGroupManager::class);
+		$groups->method('isAdmin')->willReturn($admin);
+		$organisations = $this->createMock(OrganisationService::class);
+		$organisations->method('getOrganisationForNewEntity')->willReturn('org-a');
+
 		return new SaveObjects(
 			stores: new BulkSaveStores(catalog: new SchemaCatalog(registers: $registers, schemas: $schemas, tables: $mapper), saveHandler: $this->createMock(SaveObject::class)),
-			session: new BulkSaveSession(userSession: $session, organisationService: $this->createMock(OrganisationService::class), groupManager: $this->createMock(IGroupManager::class)),
+			session: new BulkSaveSession(userSession: $session, organisationService: $organisations, groupManager: $groups),
 			reporting: new BulkSaveReporting(logger: new NullLogger()),
 			checks: new BulkRowChecks(permissionHandler: $permissions, rowRules: new BulkRowRules(quota: $this->quota))
 		);
@@ -165,5 +170,19 @@ class SaveObjectsBulkQuotaTest extends TestCase {
 		$passed = (new ReflectionMethod(SaveObjects::class, 'applyBulkQuota'))->invoke($this->handler(), self::bulkRun([]), $rows);
 
 		$this->assertSame($rows, $passed);
+	}
+
+	public function testABulkSaveWhoseEveryCreateIsPastTheCapSavesNothing(): void {
+		$this->quotas->method('count')->willReturn(1);
+
+		// An admin's @self organisation is kept, so the new row counts against org-a's cap.
+		$result = $this->handler(admin: true)->saveObjects([self::prepared(self::NEW)]);
+
+		$this->assertSame([], $result['saved']);
+		$this->assertCount(1, $result['invalid']);
+		$this->assertSame('object-quota-exceeded', $result['invalid'][0]['code']);
+		$this->assertSame(0, $result['performance']['totalProcessed']);
+		$this->assertSame(1, $result['performance']['totalRequested']);
+		$this->assertSame(0.0, $result['performance']['objectsPerSecond']);
 	}
 }

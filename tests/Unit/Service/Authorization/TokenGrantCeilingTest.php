@@ -33,6 +33,7 @@ use PHPUnit\Framework\TestCase;
  * @covers \OCA\OpenRegister\Service\Authorization\TokenGrantCeiling
  * @uses   \OCA\OpenRegister\Exception\GrantExceedsGranterException
  * @uses   \OCA\OpenRegister\Service\Authorization\GrantedRight
+ * @uses \OCA\OpenRegister\Db\Schema
  */
 class TokenGrantCeilingTest extends TestCase {
 

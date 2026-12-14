@@ -26,6 +26,7 @@ use OCA\OpenRegister\Service\DsarService;
 use OCA\OpenRegister\Service\Gdpr\Case\CaseObjectAccessor;
 use OCA\OpenRegister\Service\Gdpr\Case\CaseObjectAccessorInterface;
 use OCA\OpenRegister\Tests\Unit\Support\FindCallShape;
+use OCP\AppFramework\Db\DoesNotExistException;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectSaveOptions;
@@ -45,6 +46,12 @@ use OCA\OpenRegister\Kernel\Contracts\Value\ObjectDeletion;
  * @uses \OCA\OpenRegister\Kernel\Contracts\Value\SavePolicy
  * @uses \OCA\OpenRegister\Service\CauseFrame
  * @uses \OCA\OpenRegister\Kernel\Contracts\Value\ObjectDeletion
+ * @uses \OCA\OpenRegister\Contract\ObjectDeletion
+ * @uses \OCA\OpenRegister\Contract\ObjectFindOptions
+ * @uses \OCA\OpenRegister\Contract\ObjectFindTarget
+ * @uses \OCA\OpenRegister\Contract\ObjectSaveOptions
+ * @uses \OCA\OpenRegister\Contract\SaveActor
+ * @uses \OCA\OpenRegister\Contract\SavePolicy
  */
 final class CaseObjectAccessorTest extends TestCase {
 
@@ -112,6 +119,18 @@ final class CaseObjectAccessorTest extends TestCase {
 
 		$this->assertSame([$case], $this->accessor->findAllCaseEntities());
 	}//end testObjectEntityRowsAreTheCases()
+
+	/**
+	 * An id no table holds is an absent case (null), not an exception: the
+	 * DSAR routes answer 404 for it instead of a 500 page.
+	 *
+	 * @return void
+	 */
+	public function testAnUnknownCaseIdLoadsAsNull(): void {
+		$this->objects->method('find')->willThrowException(new DoesNotExistException('Object with identifier \'x\' not found in any magic table'));
+
+		$this->assertNull($this->accessor->load(caseUuid: '00000000-0000-4000-8000-000000000000'));
+	}//end testAnUnknownCaseIdLoadsAsNull()
 
 	/**
 	 * The retention sweep deletes through the scoped object layer with the sweep flag.

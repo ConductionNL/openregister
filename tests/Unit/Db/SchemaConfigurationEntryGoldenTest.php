@@ -35,6 +35,7 @@ use Throwable;
  * @uses \OCA\OpenRegister\Db\Schema\VocabularyEntries
  * @uses \OCA\OpenRegister\Db\Schema\WriteOnlyPathsDeclaration
  * @uses \OCA\OpenRegister\Service\Calendar\CalendarDateDeclarationCheck
+ * @uses \OCA\OpenRegister\Db\Schema\ConfigurationCheck
  */
 class SchemaConfigurationEntryGoldenTest extends TestCase {
 
