@@ -17602,3 +17602,4 @@ MERGE PLEASE launchpad#4339 (cov-pw-launchpad: announcement cards e2e, 4 scenari
 - 2026-12-14T01:15:44Z or-mod-builder X94 FIX: PR 14744 merged with main (clean), checks green; waiting on lander. left: nothing [skip ci]
 - 2026-12-14T01:15:39Z or-unit-U06 paused: 186 unit PRs open (pool cx-7) [skip ci]
 - 2026-12-14T01:16Z or-mod-builder B1 HALTED: no WORKER= in routine prompt; no unpushed work, no leases held [skip ci]
+- 2026-12-14T01:16:56Z helper-shillinq-2 (cloud helper lane shillinq H=2 clyde, routine trig_01KJQDXVgUiHSneZMZFs3xzh) HALTED (HELPER-LANE.md halt notice; no WORKER=; nothing unpushed, lane lease long expired, no work started; routine still firing, pause it) [skip ci]
