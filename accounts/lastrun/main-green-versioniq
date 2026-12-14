@@ -1,1 +1,1 @@
-2026-12-14T20:29:31Z cb-8 versioniq#1062 #1063 #1064 #1065 cover all PHPUnit reds (with #1061) MERGE PLEASE; left psalm (#1060), Playwright, Hydra
+2026-12-14T21:35:33Z cc-7 versioniq#1066 gate-46 91->0 MERGE PLEASE; left gate-122/maintainability floor, Playwright; psalm and PHPUnit in #1060-#1065
