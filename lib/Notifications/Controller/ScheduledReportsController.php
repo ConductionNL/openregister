@@ -214,18 +214,31 @@ class ScheduledReportsController extends Controller {
 
 		try {
 			$report = $this->service->create(data: $data, ownerUid: $userId);
-		} catch (InvalidArgumentException $e) {
-			return new JSONResponse(data: ['error' => $e->getMessage()], statusCode: 422);
 		} catch (\Throwable $e) {
-			$this->session->logger->error(
-				message: '[ScheduledReportsController] Error creating scheduled report: ' . $e->getMessage(),
-				context: ['file' => __FILE__, 'line' => __LINE__, 'trace' => $e->getTraceAsString()]
-			);
-			return new JSONResponse(data: ['error' => 'Failed to create scheduled report'], statusCode: 500);
+			return $this->createFailure(e: $e);
 		}
 
 		return new JSONResponse(data: $report->jsonSerialize(), statusCode: 201);
 	}//end create()
+
+	/**
+	 * The answer to a create that threw: 422 for invalid input, else a logged 500.
+	 *
+	 * @param \Throwable $e What the service threw.
+	 *
+	 * @return JSONResponse
+	 */
+	private function createFailure(\Throwable $e): JSONResponse {
+		if ($e instanceof InvalidArgumentException) {
+			return new JSONResponse(data: ['error' => $e->getMessage()], statusCode: 422);
+		}
+
+		$this->session->logger->error(
+			message: '[ScheduledReportsController] Error creating scheduled report: ' . $e->getMessage(),
+			context: ['file' => __FILE__, 'line' => __LINE__, 'trace' => $e->getTraceAsString()]
+		);
+		return new JSONResponse(data: ['error' => 'Failed to create scheduled report'], statusCode: 500);
+	}//end createFailure()
 
 	/**
 	 * Update an existing scheduled report. Owner or admin only.
@@ -250,24 +263,45 @@ class ScheduledReportsController extends Controller {
 		try {
 			$caller = new ReportCaller(uid: $userId, isAdmin: $this->isCurrentUserAdmin());
 			$report = $this->service->applyUpdate(update: new ScheduledReportUpdate(id: $id, data: $data, caller: $caller));
-		} catch (DoesNotExistException $e) {
-			return $this->reportNotFound();
-		} catch (ConnectionReportForbiddenException $e) {
-			return new JSONResponse(data: ['error' => $e->getMessage()], statusCode: 403);
-		} catch (\RuntimeException $e) {
-			return $this->reportNotFound();
-		} catch (InvalidArgumentException $e) {
-			return new JSONResponse(data: ['error' => $e->getMessage()], statusCode: 422);
 		} catch (\Throwable $e) {
-			$this->session->logger->error(
-				message: '[ScheduledReportsController] Error updating scheduled report: ' . $e->getMessage(),
-				context: ['file' => __FILE__, 'line' => __LINE__, 'id' => $id, 'trace' => $e->getTraceAsString()]
-			);
-			return new JSONResponse(data: ['error' => 'Failed to update scheduled report'], statusCode: 500);
+			return $this->updateFailure(e: $e, id: $id);
 		}
 
 		return new JSONResponse(data: $report->jsonSerialize());
 	}//end update()
+
+	/**
+	 * The answer to an update that threw, checked in this order: not found, forbidden (403),
+	 * any other runtime failure as not found, invalid input (422), else a logged 500.
+	 *
+	 * @param \Throwable $e  What the service threw.
+	 * @param int        $id The scheduled report id.
+	 *
+	 * @return JSONResponse
+	 */
+	private function updateFailure(\Throwable $e, int $id): JSONResponse {
+		if ($e instanceof DoesNotExistException) {
+			return $this->reportNotFound();
+		}
+
+		if ($e instanceof ConnectionReportForbiddenException) {
+			return new JSONResponse(data: ['error' => $e->getMessage()], statusCode: 403);
+		}
+
+		if ($e instanceof \RuntimeException) {
+			return $this->reportNotFound();
+		}
+
+		if ($e instanceof InvalidArgumentException) {
+			return new JSONResponse(data: ['error' => $e->getMessage()], statusCode: 422);
+		}
+
+		$this->session->logger->error(
+			message: '[ScheduledReportsController] Error updating scheduled report: ' . $e->getMessage(),
+			context: ['file' => __FILE__, 'line' => __LINE__, 'id' => $id, 'trace' => $e->getTraceAsString()]
+		);
+		return new JSONResponse(data: ['error' => 'Failed to update scheduled report'], statusCode: 500);
+	}//end updateFailure()
 
 	/**
 	 * Delete a scheduled report. Owner or admin only.
