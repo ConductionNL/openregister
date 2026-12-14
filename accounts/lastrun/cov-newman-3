@@ -1,1 +1,1 @@
-2026-12-14T07:52:15Z cc-7 versioniq#1052 MERGE PLEASE (default channel, 6 req); next: versioniq routes reachable offline
+2026-12-14T07:54:31Z cc-7 versioniq#1052 MERGE PLEASE (default channel + update checks, 10 req); next: other offline-reachable versioniq write routes
