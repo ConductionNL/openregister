@@ -6,11 +6,14 @@
  * "admin-gated DSAR HTTP surface"): a user outside the admin group is turned
  * away by every DSAR endpoint, the Access (Art 15) action needs a subject on
  * the page and at the API, and a rectification without an object or without
- * changes is refused before anything is written.
+ * changes is refused before anything is written. The detected-PII entity
+ * registry answers its statistics with entity and relation totals per type and
+ * per category.
  *
  * @e2e avg-verwerkingsregister::dsar-endpoints-are-admin-gated
  * @e2e avg-verwerkingsregister::inzage-requires-a-subject
  * @e2e avg-verwerkingsregister::rectification-validates-input
+ * @e2e avg-verwerkingsregister::entity-statistics
  */
 import type { APIRequestContext } from '@playwright/test'
 
@@ -116,5 +119,19 @@ test.describe('AVG data-subject rights surface', () => {
 		const body = await unknown.json()
 		expect(body.objectId).toBe(987654321)
 		expect(String(body.error)).not.toBe('')
+	})
+
+	test('the detected-PII entity registry reports its statistics', async ({ request }) => {
+		const res = await request.get(`${APP}/api/entities/stats`, { headers: { Accept: 'application/json' } })
+		expect(res.status(), 'the statistics answer').toBe(200)
+		const body = await res.json()
+		expect(body.success).toBe(true)
+		expect(Object.keys(body.data).sort()).toEqual(['byCategory', 'byType', 'totalEntities', 'totalRelations'])
+		expect(Number.isInteger(body.data.totalEntities), 'totalEntities is a count').toBe(true)
+		expect(Number.isInteger(body.data.totalRelations), 'totalRelations is a count').toBe(true)
+		// Every entity has one type and one category, so both breakdowns add up to the total.
+		const sum = (counts: Record<string, number> | number[]) => Object.values(counts).reduce((a, b) => a + Number(b), 0)
+		expect(sum(body.data.byType), 'the per-type counts add up').toBe(body.data.totalEntities)
+		expect(sum(body.data.byCategory), 'the per-category counts add up').toBe(body.data.totalEntities)
 	})
 })
