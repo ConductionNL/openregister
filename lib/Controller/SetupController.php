@@ -38,6 +38,7 @@ use OCP\IAppConfig;
 use OCP\IRequest;
 use Psr\Log\LoggerInterface;
 use OCA\OpenRegister\Service\DemoDataServiceInterface;
+use OCA\OpenRegister\Service\ExampleSet\ExampleSetAdminServiceInterface;
 
 /**
  * First-time setup wizard endpoints.
@@ -100,6 +101,13 @@ class SetupController extends Controller {
 	private readonly DemoDataServiceInterface $demoDataService;
 
 	/**
+	 * Lists and starts the story example sets (example-set-admin-http).
+	 *
+	 * @var ExampleSetAdminServiceInterface|null
+	 */
+	private readonly ?ExampleSetAdminServiceInterface $exampleSets;
+
+	/**
 	 * Constructor.
 	 *
 	 * @param IRequest                $request  The request.
@@ -115,6 +123,7 @@ class SetupController extends Controller {
 		$this->appConfig = $services->appConfig;
 		$this->logger = $services->logger;
 		$this->demoDataService = $services->demoDataService;
+		$this->exampleSets     = $services->exampleSets;
 	}//end __construct()
 
 	/**
@@ -141,6 +150,9 @@ class SetupController extends Controller {
 				// `optionsSource: datasets` and no options of its own, so a
 				// dataset missing from this list is a dataset nobody can pick.
 				'datasets'  => $this->demoDataService->listChoices(),
+				// The story example sets the enabled apps ship, loaded or not,
+				// with their last run, for the wizard's example-set step.
+				'exampleSets' => ($this->exampleSets?->sets() ?? []),
 				'steps'     => $this->steps(demoAnswered: ($demoDecided === true || $picked !== '')),
 			]
 		);
@@ -230,7 +242,8 @@ class SetupController extends Controller {
 	 *
 	 * Admin-only by Nextcloud's default for an un-attributed method.
 	 *
-	 * @param string $actionId One of `load-demo-data` | `install-demo-data` | `skip-demo-data` | `dismiss-setup`.
+	 * @param string $actionId One of `load-demo-data` | `install-demo-data` | `skip-demo-data` | `load-example-set` |
+	 *                         `skip-example-set` | `dismiss-setup`.
 	 *
 	 * @return JSONResponse `{ success, message }`.
 	 *
@@ -249,8 +262,12 @@ class SetupController extends Controller {
 			return $this->dismissSetup();
 		}
 
-		if ($actionId === 'skip-demo-data') {
+		if ($actionId === 'skip-demo-data' || $actionId === 'skip-example-set') {
 			return $this->skipDemoData();
+		}
+
+		if ($actionId === 'load-example-set') {
+			return $this->loadExampleSet();
 		}
 
 		return new JSONResponse(
@@ -259,6 +276,42 @@ class SetupController extends Controller {
 		);
 
 	}//end runAction()
+
+	/**
+	 * Queue an install of the story example set posted as `set`, with an optional `adopt` list.
+	 *
+	 * The install runs as a background job; the wizard polls
+	 * `GET /api/example-sets/{set}/run` for its result and the passwords of
+	 * new accounts, shown once. Queuing is the answer to the step, as loading
+	 * a dataset is.
+	 *
+	 * @return JSONResponse `{ success, message, run }`; 409 while a run of the set is queued or running.
+	 *
+	 * @spec openspec/changes/example-set-admin-http/specs/example-sets/spec.md#requirement-an-administrator-can-run-an-example-set-over-http
+	 */
+	private function loadExampleSet(): JSONResponse {
+		$set = $this->request->getParam('set');
+		if ($this->exampleSets === null || is_string($set) === false || $set === '') {
+			return $this->refusal(message: 'Name the example set to load.');
+		}
+
+		$adopt   = array_values(array_map('strval', array_filter((array) $this->request->getParam('adopt', []), 'is_scalar')));
+		$outcome = $this->exampleSets->start(action: 'install', set: $set, adopt: $adopt);
+		$status  = [
+			'queued'      => Http::STATUS_ACCEPTED,
+			'busy'        => Http::STATUS_CONFLICT,
+			'unknown-set' => Http::STATUS_NOT_FOUND,
+		];
+		if ($outcome['outcome'] === 'queued') {
+			$this->appConfig->setValueString(AppIdentity::APP_ID, self::DEMO_DECIDED_KEY, 'example-set');
+		}
+
+		return new JSONResponse(
+			data: ['success' => ($outcome['outcome'] === 'queued'), 'message' => $outcome['message'], 'run' => $outcome['run']],
+			statusCode: ($status[$outcome['outcome']] ?? Http::STATUS_BAD_REQUEST),
+		);
+
+	}//end loadExampleSet()
 
 	/**
 	 * Record that the wizard was closed or finished.

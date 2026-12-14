@@ -23,6 +23,7 @@ declare(strict_types=1);
 namespace OCA\OpenRegister\Controller\Support;
 
 use OCA\OpenRegister\Service\DemoDataServiceInterface;
+use OCA\OpenRegister\Service\ExampleSet\ExampleSetAdminServiceInterface;
 use OCP\IAppConfig;
 use Psr\Log\LoggerInterface;
 
@@ -38,11 +39,13 @@ final class SetupControllerServices {
 	 * @param IAppConfig               $appConfig       Records the demo-data decision.
 	 * @param LoggerInterface          $logger          Records a failed import.
 	 * @param DemoDataServiceInterface $demoDataService Imports the shipped demo dataset.
+	 * @param ExampleSetAdminServiceInterface|null $exampleSets Lists and starts the story example sets.
 	 */
 	public function __construct(
 		public readonly IAppConfig $appConfig,
 		public readonly LoggerInterface $logger,
 		public readonly DemoDataServiceInterface $demoDataService,
+		public readonly ?ExampleSetAdminServiceInterface $exampleSets=null,
 	) {
 	}//end __construct()
 }//end class

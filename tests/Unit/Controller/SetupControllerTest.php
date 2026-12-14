@@ -419,4 +419,67 @@ class SetupControllerTest extends TestCase {
 
 		$this->assertSame(200, $this->controller->runAction('dismiss-setup')->getStatus());
 	}
+
+	/**
+	 * A controller whose request answers the given params and which knows the example sets.
+	 *
+	 * @param array<string, mixed> $params
+	 */
+	private function withExampleSets(array $params, \OCA\OpenRegister\Service\ExampleSet\ExampleSetAdminServiceInterface $sets): SetupController {
+		$request = $this->createMock(IRequest::class);
+		$request->method('getParam')->willReturnCallback(static fn (string $key, mixed $default=null): mixed => ($params[$key] ?? $default));
+
+		return new SetupController($request, new SetupControllerServices($this->appConfig, $this->logger, $this->demoData, $sets));
+	}
+
+	public function testStatusListsTheExampleSets(): void {
+		$this->appConfig->method('getValueString')->willReturn('');
+		$this->demoData->method('listChoices')->willReturn([]);
+		$sets = $this->createMock(\OCA\OpenRegister\Service\ExampleSet\ExampleSetAdminServiceInterface::class);
+		$sets->method('sets')->willReturn([['id' => 'conduction', 'apps' => ['openregister'], 'loaded' => false, 'run' => null]]);
+
+		$data = $this->withExampleSets(params: [], sets: $sets)->status()->getData();
+
+		$this->assertSame('conduction', $data['exampleSets'][0]['id']);
+	}
+
+	public function testStatusWithoutTheExampleSetServiceListsNone(): void {
+		$this->appConfig->method('getValueString')->willReturn('');
+		$this->demoData->method('listChoices')->willReturn([]);
+
+		$this->assertSame([], $this->controller->status()->getData()['exampleSets']);
+	}
+
+	public function testLoadExampleSetQueuesAnInstallAndAnswersTheStep(): void {
+		$sets = $this->createMock(\OCA\OpenRegister\Service\ExampleSet\ExampleSetAdminServiceInterface::class);
+		$sets->expects($this->once())->method('start')->with('install', 'zuiddrecht', ['admin'])
+			->willReturn(['outcome' => 'queued', 'message' => 'queued', 'run' => ['state' => 'queued']]);
+		$this->appConfig->expects($this->once())->method('setValueString')->with('openregister', 'demo_data_decided', 'example-set');
+
+		$response = $this->withExampleSets(params: ['set' => 'zuiddrecht', 'adopt' => ['admin']], sets: $sets)->runAction('load-example-set');
+
+		$this->assertSame(202, $response->getStatus());
+		$this->assertTrue($response->getData()['success']);
+	}
+
+	public function testLoadExampleSetWhileARunHoldsTheSetIs409(): void {
+		$sets = $this->createMock(\OCA\OpenRegister\Service\ExampleSet\ExampleSetAdminServiceInterface::class);
+		$sets->method('start')->willReturn(['outcome' => 'busy', 'message' => 'busy', 'run' => ['state' => 'running']]);
+		$this->appConfig->expects($this->never())->method('setValueString');
+
+		$this->assertSame(409, $this->withExampleSets(params: ['set' => 'conduction'], sets: $sets)->runAction('load-example-set')->getStatus());
+	}
+
+	public function testLoadExampleSetWithoutASetIsRefused(): void {
+		$sets = $this->createMock(\OCA\OpenRegister\Service\ExampleSet\ExampleSetAdminServiceInterface::class);
+		$sets->expects($this->never())->method('start');
+
+		$this->assertSame(400, $this->withExampleSets(params: [], sets: $sets)->runAction('load-example-set')->getStatus());
+	}
+
+	public function testSkipExampleSetAnswersTheStep(): void {
+		$this->appConfig->expects($this->exactly(2))->method('setValueString');
+
+		$this->assertSame(200, $this->controller->runAction('skip-example-set')->getStatus());
+	}
 }
