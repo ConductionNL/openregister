@@ -2097,26 +2097,56 @@ class AnnotationNotificationDispatcher implements NotificationRuleDispatcherInte
 	private function postWebhook(array $hook, RuleFiring $firing): ?string {
 		$url = $this->webhookUrl(hook: $hook, firing: $firing);
 		if ($url === '' || filter_var($url, FILTER_VALIDATE_URL) === false) {
-			$reason = 'webhook url missing or malformed';
-			if ($this->webhookUrlField(hook: $hook) !== '') {
-				$reason = sprintf('webhook url field %s missing or malformed on the object', $this->webhookUrlField(hook: $hook));
-				$this->logger->info(
-					sprintf('[AnnotationNotificationDispatcher] rule %s: %s, nothing sent', $firing->ruleId, $reason)
-				);
-			}
+			return $this->malformedWebhookUrl(hook: $hook, firing: $firing);
+		}
 
-			return $reason;
+		if (self::isHttpUrl(url: $url) === false) {
+			return 'webhook url refused: only http and https are allowed';
 		}
 
 		$hook['url'] = $url;
 
-		$scheme = strtolower((string)parse_url($url, PHP_URL_SCHEME));
-		if ($scheme !== 'http' && $scheme !== 'https') {
-			return 'webhook url refused: only http and https are allowed';
-		}
-
 		return $this->sendWebhook(hook: $hook, options: $this->webhookOptions(hook: $hook, firing: $firing));
 	}//end postWebhook()
+
+	/**
+	 * Why a missing or malformed webhook URL is refused; a URL the rule takes
+	 * from the object names that property and is logged, since the object, not
+	 * the rule, is at fault.
+	 *
+	 * @param array<string, mixed> $hook   The rule's `webhook` block.
+	 * @param RuleFiring           $firing The rule and the object that fired.
+	 *
+	 * @return string The reason nothing was sent.
+	 *
+	 * @spec openspec/specs/notificatie-engine/spec.md#requirement-a-webhook-rule-may-take-its-url-from-the-object-req-nrg-020
+	 */
+	private function malformedWebhookUrl(array $hook, RuleFiring $firing): string {
+		$field = $this->webhookUrlField(hook: $hook);
+		if ($field === '') {
+			return 'webhook url missing or malformed';
+		}
+
+		$reason = sprintf('webhook url field %s missing or malformed on the object', $field);
+		$this->logger->info(
+			sprintf('[AnnotationNotificationDispatcher] rule %s: %s, nothing sent', $firing->ruleId, $reason)
+		);
+
+		return $reason;
+	}//end malformedWebhookUrl()
+
+	/**
+	 * Whether a URL uses http or https, in any letter case.
+	 *
+	 * @param string $url The URL.
+	 *
+	 * @return bool True for http and https.
+	 */
+	private static function isHttpUrl(string $url): bool {
+		$scheme = strtolower((string)parse_url($url, PHP_URL_SCHEME));
+
+		return in_array($scheme, ['http', 'https'], true);
+	}//end isHttpUrl()
 
 	/**
 	 * The URL a webhook call goes to: the object's `webhook.urlField` property
@@ -2364,21 +2394,38 @@ class AnnotationNotificationDispatcher implements NotificationRuleDispatcherInte
 		}
 
 		try {
-			$forced = $this->audience->config->getSystemValue('force_language', false);
-			if (is_string($forced) === true && $forced !== '') {
-				return $this->bareLanguage(raw: $forced);
-			}
-
-			$raw = $this->audience->config->getUserValue($uid, 'core', 'lang', '');
-			if ($raw === '') {
-				$raw = $this->audience->config->getSystemValueString('default_language', '');
-			}
+			$raw = self::storedLanguage(config: $this->audience->config, uid: $uid);
 		} catch (\Throwable $e) {
 			return null;
 		}
 
 		return $this->bareLanguage(raw: $raw);
 	}//end resolveUserLocale()
+
+	/**
+	 * The raw language a user is spoken to in: the instance's forced language,
+	 * else the user's own `core.lang`, else the instance's `default_language`.
+	 *
+	 * @param IConfig $config The user and system config.
+	 * @param string  $uid    Nextcloud user identifier.
+	 *
+	 * @return string The stored value, or '' when nothing is set.
+	 *
+	 * @spec openspec/specs/notificatie-engine/spec.md
+	 */
+	private static function storedLanguage(IConfig $config, string $uid): string {
+		$forced = $config->getSystemValue('force_language', false);
+		if (is_string($forced) === true && $forced !== '') {
+			return $forced;
+		}
+
+		$raw = $config->getUserValue($uid, 'core', 'lang', '');
+		if ($raw !== '') {
+			return $raw;
+		}
+
+		return $config->getSystemValueString('default_language', '');
+	}//end storedLanguage()
 
 	/**
 	 * The bare language of a stored `core.lang` value.
@@ -2887,14 +2934,15 @@ class AnnotationNotificationDispatcher implements NotificationRuleDispatcherInte
 	 *                                 metadata, or the lookup failed.
 	 */
 	private function subscribedUids(ObjectEntity $object): ?array {
-		$registerId = $object->getRegister();
-		$schemaId = $object->getSchema();
-		if ($this->gates->subscriptionMapper === null || is_numeric($registerId) === false || is_numeric($schemaId) === false) {
+		if ($this->gates->subscriptionMapper === null || self::hasNumericScope(object: $object) === false) {
 			return null;
 		}
 
 		try {
-			return $this->gates->subscriptionMapper->findSubscribedUids(registerId: (int)$registerId, schemaId: (int)$schemaId);
+			return $this->gates->subscriptionMapper->findSubscribedUids(
+				registerId: (int)$object->getRegister(),
+				schemaId: (int)$object->getSchema()
+			);
 		} catch (\Throwable $e) {
 			// A query failure MUST NOT block dispatch — log and pass
 			// every recipient through.
@@ -2903,6 +2951,17 @@ class AnnotationNotificationDispatcher implements NotificationRuleDispatcherInte
 		}
 
 	}//end subscribedUids()
+
+	/**
+	 * Whether the object names its register and schema by numeric id, the scope a subscription is kept under.
+	 *
+	 * @param ObjectEntity $object The object the event fired on.
+	 *
+	 * @return bool True when both are numeric.
+	 */
+	private static function hasNumericScope(ObjectEntity $object): bool {
+		return is_numeric($object->getRegister()) === true && is_numeric($object->getSchema()) === true;
+	}//end hasNumericScope()
 
 	/**
 	 * Log a subscription lookup that failed; dispatch goes on unfiltered.

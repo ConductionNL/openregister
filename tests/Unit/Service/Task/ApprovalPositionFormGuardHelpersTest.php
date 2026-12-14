@@ -26,6 +26,7 @@ use RuntimeException;
  * @uses   \OCA\OpenRegister\Service\Task\TaskForm
  * @uses   \OCA\OpenRegister\Service\Task\TaskFormFields
  * @uses   \OCA\OpenRegister\Db\Schema
+ * @uses \OCA\OpenRegister\Service\Schemas\ApprovalChainDeclarations
  */
 final class ApprovalPositionFormGuardHelpersTest extends TestCase {
 
