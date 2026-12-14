@@ -21,7 +21,7 @@
  *
  * @link https://conduction.nl
  *
- * @spec openspec/changes/broker-rewrites-an-injectable-secret-in-place/specs/credential-broker/spec.md#requirement-an-allowed-app-rewrites-an-inject-only-secret-in-place
+ * @spec openspec/specs/credential-broker/spec.md#requirement-an-allowed-app-rewrites-an-inject-only-secret-in-place
  */
 
 declare(strict_types=1);
@@ -43,7 +43,7 @@ interface OwnerVaultSecretWriter {
 	 *
 	 * @throws CredentialAccessDeniedException When the owner is blank.
 	 *
-	 * @spec openspec/changes/broker-rewrites-an-injectable-secret-in-place/specs/credential-broker/spec.md#scenario-a-personal-secret-rewritten-without-the-owners-session-lands-in-the-owners-vault
+	 * @spec openspec/specs/credential-broker/spec.md#scenario-a-personal-secret-rewritten-without-the-owners-session-lands-in-the-owners-vault
 	 */
 	public function putForOwner(string $uuid, #[\SensitiveParameter] string $secret, string $ownerUid): void;
 }//end interface

@@ -11,5 +11,7 @@
 
 ## 2. Close out
 
-- [ ] 2.1 Tell integriq: tick passwork-source task 1.1 with a link to the merged PR.
-- [ ] 2.2 Archive the change. Verify: `openspec validate broker-rewrites-an-injectable-secret-in-place --strict`.
+- [x] 2.1 Tell integriq: tick passwork-source task 1.1 with a link to the merged PR.
+  - Done: a hand-off line on the state branch queue names https://github.com/ConductionNL/openregister/pull/15609 for the integriq lane, which ticks passwork-source task 1.1 in integriq.
+- [x] 2.2 Archive the change. Verify: `openspec validate broker-rewrites-an-injectable-secret-in-place --strict`.
+  - Done: the ADDED requirement is synced into openspec/specs/credential-broker/spec.md and @spec references point at the archive.

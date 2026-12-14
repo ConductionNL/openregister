@@ -317,12 +317,13 @@ final class ConfigurationServiceRegistrar {
 		$importJobRecorder = self::resolveImportJobRecorder(run: $run);
 		$schemaInstaller   = self::resolveSchemaInstaller(run: $run);
 
-		return new ConfigurationImportHandler(
-			catalog: new SchemaCatalog(
-				schemas: $run->container->get(SchemaMapperInterface::class),
-				registers: $run->container->get(RegisterMapperInterface::class),
-				tables: $run->container->get(MagicMapperInterface::class)
-			),
+		$catalog = new SchemaCatalog(
+			schemas: $run->container->get(SchemaMapperInterface::class),
+			registers: $run->container->get(RegisterMapperInterface::class),
+			tables: $run->container->get(MagicMapperInterface::class)
+		);
+
+		$services = new ImportHandlerServices(
 			records: new ConfigurationImportRecords(
 				configurations: $run->container->get('OCA\OpenRegister\Db\ConfigurationMapper'),
 				mappings: $run->container->get(MappingMapper::class),
@@ -337,10 +338,12 @@ final class ConfigurationServiceRegistrar {
 				installer: $schemaInstaller,
 				configurationCheck: $run->container->get(SchemaConfigurationCheckInterface::class)
 			),
-			logger: $run->logger,
+			objectService: $run->container->get(ObjectOperationsInterface::class),
 			appDataPath: $run->appDataPath,
-			objectService: $run->container->get(ObjectOperationsInterface::class)
+			logger: $run->logger
 		);
+
+		return new ConfigurationImportHandler(catalog: $catalog, services: $services);
 	}//end newImportHandler()
 
 	/**
