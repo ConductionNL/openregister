@@ -60,30 +60,40 @@ final class IdentifierFilterLift {
 	public function lift(array $query, ?array $properties): array {
 		$declared = ($properties ?? []);
 		foreach (self::IDENTIFIER_KEYS as $key) {
-			if (array_key_exists($key, $query) === false || isset($declared[$key]) === true) {
-				continue;
+			if (array_key_exists($key, $query) === true && isset($declared[$key]) === false) {
+				$query = self::liftKey(query: $query, key: $key);
 			}
-
-			$value = $query[$key];
-			unset($query[$key]);
-			if (self::isIdentifierValue(value: $value) === false) {
-				continue;
-			}
-
-			$self = $query['@self'] ?? [];
-			if (is_array($self) === false) {
-				$self = [];
-			}
-
-			if (array_key_exists('uuid', $self) === false) {
-				$self['uuid'] = $value;
-			}
-
-			$query['@self'] = $self;
-		}//end foreach
+		}
 
 		return $query;
 	}//end lift()
+
+	/**
+	 * The query with one present, undeclared identifier key removed and, when its
+	 * value names identifiers, moved into `@self.uuid` (unless that is set already).
+	 *
+	 * @param array<string, mixed> $query The search query.
+	 * @param string               $key   The identifier key to lift.
+	 *
+	 * @return array<string, mixed> The query.
+	 */
+	private static function liftKey(array $query, string $key): array {
+		$value = $query[$key];
+		unset($query[$key]);
+		if (self::isIdentifierValue(value: $value) === false) {
+			return $query;
+		}
+
+		$self = $query['@self'] ?? [];
+		if (is_array($self) === false) {
+			$self = [];
+		}
+
+		// An explicit `@self.uuid` wins: the union only adds the key when it is absent.
+		$query['@self'] = $self + ['uuid' => $value];
+
+		return $query;
+	}//end liftKey()
 
 	/**
 	 * Whether a filter value can name identifiers: a non-empty string, or a
@@ -102,12 +112,23 @@ final class IdentifierFilterLift {
 			return false;
 		}
 
-		foreach ($value as $item) {
+		return self::allNonEmptyStrings(values: $value);
+	}//end isIdentifierValue()
+
+	/**
+	 * Whether every value is a non-empty string.
+	 *
+	 * @param array<int, mixed> $values The values.
+	 *
+	 * @return bool
+	 */
+	private static function allNonEmptyStrings(array $values): bool {
+		foreach ($values as $item) {
 			if (is_string($item) === false || $item === '') {
 				return false;
 			}
 		}
 
 		return true;
-	}//end isIdentifierValue()
+	}//end allNonEmptyStrings()
 }//end class
