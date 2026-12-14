@@ -1,0 +1,1 @@
+2026-12-14T15:12:10Z cc-6 audit: buildiq, hermiq, larpinq main already ship SetupController with load-demo-data/skip-demo-data actions (larpinq has no example-sets dir); decidiq is the model. versioniq has no SetupController and no example data at all, so per the prompt no data is invented and no wizard step is added; noted only

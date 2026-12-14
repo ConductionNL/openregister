@@ -678,3 +678,5 @@
 2026-12-14T15:03:21Z cc-5 idle
 2026-12-14T15:10:02Z cc-6 start
 2026-12-14T15:10:35Z cc-6 end main-green-thematiq no-op, PR 3405 awaiting merge
+2026-12-14T15:11:40Z cc-6 end env-wizard-example-sets-c finished (already implemented on main in all five apps)
+2026-12-14T15:12:10Z cc-6 end env-wizard-example-sets-d finished (already implemented; versioniq has no demo data)
