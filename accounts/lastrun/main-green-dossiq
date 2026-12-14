@@ -1,0 +1,1 @@
+2026-12-14T17:07:25Z cb-5 dossiq#9962 schema-l10n (31 strings, en+nl) MERGE PLEASE; still red: debt-ratchet (+2 eslint disables, +5 phpmd, +3 phpunit skips, +3 psalm), format 1673 files, eslint, phpcs/psalm/phpmd/phpstan, hydra, phpunit, playwright
