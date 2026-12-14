@@ -405,7 +405,7 @@ class MergeService implements ObjectMergerInterface {
 		if ($plan->exceedsCap === true) {
 			throw new RuntimeException(
 				sprintf(
-					'"%s" is referenced from more than %d places. Merge it with a bulk job instead.',
+					'"%s" is referenced from more than %s places. Merge it with a bulk job instead.',
 					$run->instruction->from,
 					$plan->cap
 				)

@@ -275,6 +275,12 @@ class ErrorMessageTranslationMiddleware extends Middleware {
 		'Case-plan evaluation of object %s did not settle within %s passes (MAX_CASCADE_DEPTH); '
 			.'the plan was rolled back to its state before evaluation.',
 		'_cursor pages by UUID and cannot be combined with %s',
+		'"%s" is referenced from more than %s places. Merge it with a bulk job instead.',
+		'This merge touches properties you may not read: %s.',
+		'A decision must name "from" or "into"; these did not: %s.',
+		'The decision map names properties this merge does not offer: %s.',
+		'The decision map omits properties this merge offers: %s.',
+		'Object "%s" was not found.',
 		...self::LOCATED_TEMPLATES,
 	];
 

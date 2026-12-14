@@ -3483,4 +3483,50 @@ class ErrorMessageTranslationMiddlewareTest extends TestCase {
 		}
 	}//end testAVerbDeniedForAnUnresolvableRoleIsTranslatedEverywhere()
 
+	/**
+	 * The merge refusals (self-merge, already merged, inactive survivor, unknown or expired operation, reference cap,
+	 * unreadable properties, decision map mismatches, missing object) read in the Dutch catalogue's words with their
+	 * values in place, and every one is a key in every backend locale, translated everywhere but English (#1904).
+	 *
+	 * @return void
+	 */
+	public function testTheMergeRefusalsAreTranslatedEverywhere(): void {
+		$nl   = json_decode((string)file_get_contents(__DIR__ . '/../../../l10n/nl.json'), true)['translations'];
+		$l10n = $this->createMock(IL10N::class);
+		$l10n->method('t')->willReturnCallback(
+			static fn (string $text, array $parameters=[]): string => vsprintf(($nl[$text] ?? $text), $parameters)
+		);
+		$middleware = new ErrorMessageTranslationMiddleware(l10n: $l10n);
+		$cases      = [
+			['Cannot merge an object into itself.', [], 404],
+			['Source object has already been merged into another object.', [], 404],
+			['Target object is not active and cannot receive a merge.', [], 404],
+			['Merge operation not found.', [], 404],
+			['Reversal window has expired.', [], 404],
+			['Merge operation has no restorable snapshot.', [], 404],
+			['"%s" is referenced from more than %s places. Merge it with a bulk job instead.', ['a1b2c3d4-uuid', '500'], 404],
+			['This merge touches properties you may not read: %s.', ['bsn, iban'], 403],
+			['A decision must name "from" or "into"; these did not: %s.', ['email, phone'], 422],
+			['The decision map names properties this merge does not offer: %s.', ['nickname'], 422],
+			['The decision map omits properties this merge offers: %s.', ['address, email'], 422],
+			['Object "%s" was not found.', ['a1b2c3d4-uuid'], 404],
+		];
+		foreach ($cases as [$key, $values, $status]) {
+			$out = $middleware->afterController(null, 'x', new JSONResponse(['error' => vsprintf($key, $values)], $status));
+			$this->assertSame(vsprintf($nl[$key], $values), $out->getData()['error'], $key);
+		}
+
+		$files = glob(__DIR__ . '/../../../l10n/*.json');
+		$this->assertCount(37, $files);
+		foreach ($files as $file) {
+			$translations = json_decode((string)file_get_contents($file), true)['translations'];
+			foreach (array_column($cases, 0) as $key) {
+				$this->assertArrayHasKey($key, $translations, basename($file));
+				if (basename($file) !== 'en.json') {
+					$this->assertNotSame($key, $translations[$key], basename($file) . ': ' . $key);
+				}
+			}
+		}
+	}//end testTheMergeRefusalsAreTranslatedEverywhere()
+
 }//end class
