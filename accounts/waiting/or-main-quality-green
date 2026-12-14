@@ -1,1 +1,1 @@
-2026-12-14T11:39:52Z cb-8 waits on Code Quality for openregister#15908 (297de40f, phpcs 105->0, stylelint 2->0 locally); then MERGE PLEASE, then merge main into #15844
+2026-12-14T12:04:27Z cb-8 waits on #15844 quality run at 29de1900 (main merged in after #15908)
