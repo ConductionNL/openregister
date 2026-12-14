@@ -704,3 +704,4 @@
 2026-12-14T15:55:30Z cc-7 end run: merge-c x2 (VERIFIED thematiq#3408 #3407 larpinq#1328 design-system#1518 filinq#2823, CodeQL fix on larpinq#1328, parked opencatalogi#3710), nextcloud-vue#3573, pipelinq#5228, dossiq#9960, portaliq#4557; launchpad left for the next worker
 2026-12-14T15:55:57Z cc-4 start
 2026-12-14T15:56:42Z cc-4 end build-learniq nothing buildable (blocked)
+2026-12-14T15:57:01Z cc-4 end build-portaliq nothing buildable (blocked)
