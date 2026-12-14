@@ -509,3 +509,5 @@
 2026-12-14T08:57:59Z cc-1 end cov-pw-buildiq 6 scenarios, buildiq#2430 #2431 merged
 2026-12-14T08:59:28Z cc-8 run end: integriq#4834, portaliq#4524, workspace-demo#321, portaliq#4525 (all MERGE PLEASE)
 2026-12-14T09:03:08Z cc-5 start
+2026-12-14T09:06:18Z cc-5 end env-pixel-fix-demo-r2 workspace-demo#322 MERGE PLEASE, lane finished
+2026-12-14T09:07:13Z cc-5 start lane cov-pw-learniq-2
