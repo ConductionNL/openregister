@@ -18867,10 +18867,7 @@ MERGE PLEASE openregister#15897 (cc-6 2026-12-14T10:19:08Z: test double Hierarch
 MERGE PLEASE thematiq#3396 (env-pixel-fix-thematiq-r3, partial: sidebar button + nav rows; sign-in copy/focus/notifications unverified, no render possible in cloud; cb-2)
 - 2026-12-14T10:47Z or-mod-builder B4 HALTED: no WORKER= in routine prompt; no work, no leases held [skip ci]
 - 2026-12-14T10:49:03Z cov-unit-d3 HALTED (APP-LANE-START halt 13 Dec; no WORKER=; nothing unpushed, no lease held, no work started; routine trig_0183JNrgiEGGuukA2GCiXSRJ still firing hourly, pause it) [skip ci]
-<<<<<<< HEAD
 MERGE PLEASE thematiq#3396 (fix/conduction-new-pixel-r3, pixel r3: nav button/rows, sign-in copy, focus radius, empty-state hexes; vitest green, not rendered: no Docker) [cc-3 2026-12-14T10:53:27Z]
-=======
 - 2026-12-14T10:51Z or-mod-builder B6 HALTED: no WORKER= in routine prompt; no unpushed work, no leases held [skip ci]
 
 2026-12-14T10:51:31Z MERGE PLEASE launchpad#4353 (env-pixel-fix-launchpad-r3 item 1, spec not run) and openregister#15905 (item 4, VTODO without STATUS reads completed, unit test passes). Items 2+3 still open.
->>>>>>> 170e2d6bfb0d1d94fc83d1335e992ae50bec269c
