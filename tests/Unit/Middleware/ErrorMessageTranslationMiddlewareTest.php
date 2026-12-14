@@ -3893,4 +3893,51 @@ class ErrorMessageTranslationMiddlewareTest extends TestCase {
 		}
 	}//end testTheObjectCreateConflictsAreTranslatedEverywhere()
 
+	/**
+	 * The archived, frozen (with and without a state) and preserved write refusals read in the Dutch catalogue's
+	 * words with the user, date and state in place, and every one is a key in every backend locale, translated
+	 * everywhere but English (#1904).
+	 *
+	 * @return void
+	 */
+	public function testTheObjectStateWriteRefusalsAreTranslatedEverywhere(): void {
+		$nl   = json_decode((string)file_get_contents(__DIR__ . '/../../../l10n/nl.json'), true)['translations'];
+		$l10n = $this->createMock(IL10N::class);
+		$l10n->method('t')->willReturnCallback(
+			static fn (string $text, array $parameters=[]): string => vsprintf(($nl[$text] ?? $text), $parameters)
+		);
+		$middleware = new ErrorMessageTranslationMiddleware(l10n: $l10n);
+		$full       = new \OCA\OpenRegister\Exception\ObjectStateMarker(marker: ['by' => 'alice', 'at' => '2026-12-01', 'state' => 'closed']);
+		$bare       = new \OCA\OpenRegister\Exception\ObjectStateMarker(marker: ['by' => 'alice', 'at' => '2026-12-01']);
+		$cases      = [
+			[\OCA\OpenRegister\Exception\ObjectStateMarker::ARCHIVED_TEMPLATE, ['alice', '2026-12-01'], $full->archivedMessage()],
+			[\OCA\OpenRegister\Exception\ObjectStateMarker::FROZEN_ON_STATE_TEMPLATE, ['alice', '2026-12-01', 'closed'], $full->frozenMessage()],
+			[\OCA\OpenRegister\Exception\ObjectStateMarker::FROZEN_TEMPLATE, ['alice', '2026-12-01'], $bare->frozenMessage()],
+		];
+		foreach ($cases as [$key, $values, $message]) {
+			$this->assertSame(vsprintf($key, $values), $message);
+			$out = $middleware->afterController(null, 'x', new JSONResponse(['error' => $message], 409));
+			$this->assertSame(vsprintf($nl[$key], $values), $out->getData()['error'], $key);
+			$this->assertNotSame($message, $out->getData()['error'], $key);
+		}
+
+		$preserved = $full->preservedMessage();
+		$out       = $middleware->afterController(null, 'x', new JSONResponse(['error' => $preserved], 409));
+		$this->assertSame($nl[$preserved], $out->getData()['error']);
+
+		$keys  = array_merge(array_column($cases, 0), [$preserved]);
+		$files = glob(__DIR__ . '/../../../l10n/*.json');
+		$this->assertCount(37, $files);
+		foreach ($files as $file) {
+			$translations = json_decode((string)file_get_contents($file), true)['translations'];
+			foreach ($keys as $key) {
+				$this->assertArrayHasKey($key, $translations, basename($file));
+				if (basename($file) !== 'en.json') {
+					$this->assertNotSame($key, $translations[$key], basename($file) . ': ' . $key);
+					$this->assertSame(substr_count($key, '%s'), substr_count($translations[$key], '%s'), basename($file) . ': ' . $key);
+				}
+			}
+		}
+	}//end testTheObjectStateWriteRefusalsAreTranslatedEverywhere()
+
 }//end class

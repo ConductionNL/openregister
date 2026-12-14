@@ -301,6 +301,9 @@ class ErrorMessageTranslationMiddleware extends Middleware {
 		'An object with identifier "%s" already exists.',
 		"This object matches %s existing object(s) on the schema's duplicate rules and cannot be created.",
 		'The identifier "%s" is held by a deleted object. Restore it, or destroy it from the trash to free the identifier; a claim that must be taken again is deleted with permanent: true.',
+		\OCA\OpenRegister\Exception\ObjectStateMarker::ARCHIVED_TEMPLATE,
+		\OCA\OpenRegister\Exception\ObjectStateMarker::FROZEN_ON_STATE_TEMPLATE,
+		\OCA\OpenRegister\Exception\ObjectStateMarker::FROZEN_TEMPLATE,
 		...self::LOCATED_TEMPLATES,
 	];
 
