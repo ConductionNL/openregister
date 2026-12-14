@@ -18939,3 +18939,4 @@ MERGE PLEASE keepiq#2235 (passwork sourceTemplate fix, unblocks integriq passwor
 - 2026-12-14T11:48:47Z cov-unit-d3 HALTED (APP-LANE-START halt 13 Dec; no WORKER=; nothing unpushed, no lease held, no work started; routine trig_0183JNrgiEGGuukA2GCiXSRJ still firing hourly, pause it) [skip ci]
 - 2026-12-14T11:50:54Z env-provisioning-specs (pool cb-8) FINISHED: stackiq#2729 (A+D) and keepiq#2236 (B) MERGE PLEASE above; openwoo-app-config#22 0d6a79f1 (C, machine-api-and-deposit, specs only) waits for Robert's review, never merged by an agent. Open questions: Keycloak realm for stackiq-provisioner; first-login password change on every tenant image [skip ci]
 - 2026-12-14T11:51Z or-mod-builder B6 HALTED: no WORKER= in routine prompt; no work, no leases [skip ci]
+- 2026-12-14T11:54:43Z or-unit-U15 HALTED: no WORKER= in routine prompt; no unpushed work, no leases held [skip ci]
