@@ -356,7 +356,11 @@ class AggregationController extends Controller {
 		$field = $this->request->getParam('field');
 		$metrics = [];
 		foreach ($names as $name) {
-			$entryField = ($name === AggregationQuery::METRIC_COUNT) ? null : $field;
+			$entryField = $field;
+			if ($name === AggregationQuery::METRIC_COUNT) {
+				$entryField = null;
+			}
+
 			$metrics[] = $this->metricEntry(entry: ['metric' => $name, 'field' => $entryField]);
 		}
 
@@ -1573,7 +1577,11 @@ class AggregationController extends Controller {
 	 */
 	private function periodBound(string $name, string $bound): ?string {
 		$nested = $this->request->getParam($name);
-		$value  = is_array($nested) === true ? ($nested[$bound] ?? null) : null;
+		$value  = null;
+		if (is_array($nested) === true) {
+			$value = ($nested[$bound] ?? null);
+		}
+
 		$value ??= $this->request->getParam($name . '_' . $bound);
 		if (is_string($value) === false || trim($value) === '') {
 			return null;

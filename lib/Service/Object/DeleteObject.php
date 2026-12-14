@@ -455,7 +455,12 @@ class DeleteObject {
 
 		// The cascade context is folded into the audit trail's initial INSERT by the mapper.
 		$this->auditTrailMapper->recordChange(
-			change: new AuditedChange(old: $objectEntity, new: null, action: $auditAction, details: new AuditedChangeDetails(cascadeContext: $cascadeContext, marks: $marks))
+			change: new AuditedChange(
+				old: $objectEntity,
+				new: null,
+				action: $auditAction,
+				details: new AuditedChangeDetails(cascadeContext: $cascadeContext, marks: $marks)
+			)
 		);
 	}//end auditSoftDelete()
 
@@ -808,7 +813,7 @@ class DeleteObject {
 	 * @throws \OCP\AppFramework\Db\DoesNotExistException If the UUID is not present in that table.
 	 */
 	private function findInTable(DeletionRequest $request, array $filters): array {
-		/** @var RegisterSchema $table The caller checked that both are concrete entities. */
+		// A RegisterSchema, never null: the caller checked that both are concrete entities.
 		$table  = self::concreteTable(request: $request);
 		$object = $this->store->objectEntityMapper->find(
 			identifier: $request->uuid,
@@ -1203,7 +1208,8 @@ class DeleteObject {
 		$children = [];
 		foreach ($table->schema->getProperties() as $propertyName => $property) {
 			if (self::isCascadeProperty(property: $property) === true) {
-				$children += $this->permittedChildrenOf(run: $run, owner: $table, property: new CascadeProperty(name: (string)$propertyName, definition: $property));
+				$cascade   = new CascadeProperty(name: (string)$propertyName, definition: $property);
+				$children += $this->permittedChildrenOf(run: $run, owner: $table, property: $cascade);
 			}
 		}
 

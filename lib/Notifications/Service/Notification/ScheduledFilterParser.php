@@ -427,7 +427,12 @@ final class ScheduledFilterParser {
 			(string) $spec['operator'],
 			var_export($operand, true)
 		);
-		return [$position->failure(code: 'notification-scheduled-bad-filter-duration', finding: ['suffix' => '.value', 'value' => $operand, 'diagnosis' => $diagnosis])];
+		return [
+			$position->failure(
+				code: 'notification-scheduled-bad-filter-duration',
+				finding: ['suffix' => '.value', 'value' => $operand, 'diagnosis' => $diagnosis]
+			),
+		];
 
 	}//end validateDurationOperand()
 
@@ -453,7 +458,12 @@ final class ScheduledFilterParser {
 			(string) $spec['operator'],
 			var_export($operand, true)
 		);
-		return [$position->failure(code: 'notification-scheduled-bad-filter-instant', finding: ['suffix' => '.value', 'value' => $operand, 'diagnosis' => $diagnosis])];
+		return [
+			$position->failure(
+				code: 'notification-scheduled-bad-filter-instant',
+				finding: ['suffix' => '.value', 'value' => $operand, 'diagnosis' => $diagnosis]
+			),
+		];
 
 	}//end validateInstantOperand()
 
@@ -502,7 +512,10 @@ final class ScheduledFilterParser {
 
 		if (is_array($spec) === false || array_is_list($spec) === false) {
 			return $this->reject(
-				error: $position->failure(code: 'notification-scheduled-bad-combinator', finding: ['value' => $spec, 'diagnosis' => ' must be a list of clauses.'])
+				error: $position->failure(
+					code: 'notification-scheduled-bad-combinator',
+					finding: ['value' => $spec, 'diagnosis' => ' must be a list of clauses.']
+				)
 			);
 		}
 

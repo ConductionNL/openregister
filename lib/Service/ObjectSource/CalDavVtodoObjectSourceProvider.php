@@ -298,7 +298,11 @@ class CalDavVtodoObjectSourceProvider implements ObjectSourceProvider {
 	private function statusList(array $query): array {
 		$wanted   = $this->statusFilter(query: $query);
 		$statuses = [];
-		foreach ((is_array($wanted) === true ? $wanted : [$wanted]) as $status) {
+		if (is_array($wanted) === false) {
+			$wanted = [$wanted];
+		}
+
+		foreach ($wanted as $status) {
 			if (is_string($status) === true && trim($status) !== '') {
 				$statuses[] = trim($status);
 			}

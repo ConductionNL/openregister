@@ -1,7 +1,8 @@
 <?php
 
 /**
- * The optional grant collaborators of an object's share surface: the share reader, the share-time writer, the holder ceiling and the grant acceptance.
+ * The optional grant collaborators of an object's share surface: the share reader,
+ * the share-time writer, the holder ceiling and the grant acceptance.
  *
  * SPDX-License-Identifier: EUPL-1.2
  * SPDX-FileCopyrightText: 2026 Conduction B.V.

@@ -44,7 +44,8 @@ class SchemaImportException extends RuntimeException {
 	/**
 	 * The 422 refusal of an upload whose dialect cannot be detected (a TEMPLATE of ErrorMessageTranslationMiddleware).
 	 */
-	public const UNDETECTABLE_DIALECT_TEMPLATE = 'Could not determine the schema dialect of the uploaded document. Pass an explicit "dialect" parameter. Supported dialects: %s.';
+	public const UNDETECTABLE_DIALECT_TEMPLATE = 'Could not determine the schema dialect of the uploaded document.'
+		.' Pass an explicit "dialect" parameter. Supported dialects: %s.';
 
 	/**
 	 * Constructor.

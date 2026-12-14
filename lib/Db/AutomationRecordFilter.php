@@ -54,41 +54,57 @@ final class AutomationRecordFilter {
 
 	/**
 	 * The kind, or '' for both.
+	 *
+	 * @var string
 	 */
 	public readonly string $kind;
 
 	/**
 	 * The key prefix, or '' for any key.
+	 *
+	 * @var string
 	 */
 	public readonly string $keyPrefix;
 
 	/**
 	 * The schema id, or ''.
+	 *
+	 * @var string
 	 */
 	public readonly string $schema;
 
 	/**
 	 * The object uuid, or ''.
+	 *
+	 * @var string
 	 */
 	public readonly string $object;
 
 	/**
 	 * The earliest moment (inclusive).
+	 *
+	 * @var DateTime|null
 	 */
 	public readonly ?DateTime $since;
 
 	/**
 	 * The latest moment (inclusive).
+	 *
+	 * @var DateTime|null
 	 */
 	public readonly ?DateTime $until;
 
 	/**
 	 * The page size.
+	 *
+	 * @var int
 	 */
 	public readonly int $limit;
 
 	/**
 	 * The page start.
+	 *
+	 * @var int
 	 */
 	public readonly int $offset;
 

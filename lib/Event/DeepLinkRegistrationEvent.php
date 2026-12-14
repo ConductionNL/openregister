@@ -94,6 +94,6 @@ class DeepLinkRegistrationEvent extends Event {
 			return;
 		}
 
-		$this->registry->add(registration: new DeepLinkRegistration($appId, ...$fields));
+		$this->registry->add(registration: new DeepLinkRegistration(...[$appId, ...$fields]));
 	}//end register()
 }//end class
