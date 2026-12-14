@@ -828,3 +828,6 @@
 2026-12-14T22:29:39Z cb-7 end main-green-opencatalogi #3743 MERGE PLEASE
 2026-12-14T22:32:02Z cb-1 start
 2026-12-14T22:41:15Z cb-1 end main-green-openregister blocked (composer install timeout/no auth); repo-scope limits pool to openregister lanes
+2026-12-14T22:34:04Z cb-7 end main-green-versioniq #1068 #1069
+2026-12-14T22:38:50Z cb-2 start
+2026-12-14T22:39:09Z cb-8 end main-green-integriq #4853 #4854, #4847 merged up

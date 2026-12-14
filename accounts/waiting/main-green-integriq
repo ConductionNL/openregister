@@ -1,1 +1,1 @@
-2026-12-14T20:10:40Z waiting on integriq#4847 (phpcs, blocked on checks) and main push run 49358681158 (queued)
+2026-12-14T22:39:09Z waiting on integriq#4847 (main merged in, 38308ab) #4853 (composer audit) #4854 (phpmd 79->75) and the psl QUESTION; left: phpmd 47 StaticAccess + complexity, PHPUnit, Playwright, Newman, Hydra
