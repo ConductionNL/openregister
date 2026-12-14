@@ -18100,3 +18100,4 @@ MERGE PLEASE shillinq#3900
 - 2026-12-14T04:12Z or-unit-U11 complexity: HALTED per UNIT-LANE.md halt notice; no unpushed work, no leases held [skip ci]
 - 2026-12-14T04:13Z or-mod-lander HALTED (no WORKER=, nothing unpushed, no lease held) [skip ci]
 - 2026-12-14T04:14:09Z h-portaliq-2 (cloud helper APP=portaliq H=2, clyde, routine trig_01EhWk8yRByLbnbpcm2KAR6C) HALTED per HELPER-LANE.md halt 13 Dec; no WORKER=, no leases held, nothing unpushed, no work started; routine still firing, pause it [skip ci]
+- 2026-12-14T04:14:46Z cloud-lptq-1 (cloud LPTQ lane 1 acct2, routine trig_015kqELzhYeJfYt2s1P8cjnh) HALTED per LPTQ-CLOUD-LANE.md halt 13 Dec; no WORKER=, no leases held, nothing unpushed, no work started; routine still firing, pause it [skip ci]
