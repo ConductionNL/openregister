@@ -4145,4 +4145,53 @@ class ErrorMessageTranslationMiddlewareTest extends TestCase {
 		}
 	}//end testTheSchemaImportRefusalsAreTranslatedEverywhere()
 
+	/**
+	 * The schema change-notice 400s and the load-shedding settings 400s read in the Dutch catalogue's words with
+	 * their values in place, the sentences the code builds are the catalogued ones, and each is translated in
+	 * every backend locale but English (#1904).
+	 *
+	 * @return void
+	 */
+	public function testTheChangeNoticeAndLoadSheddingRefusalsAreTranslatedEverywhere(): void {
+		$nl   = json_decode((string)file_get_contents(__DIR__ . '/../../../l10n/nl.json'), true)['translations'];
+		$l10n = $this->createMock(IL10N::class);
+		$l10n->method('t')->willReturnCallback(
+			static fn (string $text, array $parameters=[]): string => vsprintf(($nl[$text] ?? $text), $parameters)
+		);
+		$middleware = new ErrorMessageTranslationMiddleware(l10n: $l10n);
+
+		$cases = [
+			['changeNotice must be a text.', []],
+			['changeNotice may be at most %s characters.', ['2000']],
+			['pressureEnabled must be true or false.', []],
+			['%s must be a whole number from %s to %s.', ['breakerFailurePercent', '1', '100']],
+		];
+		foreach ($cases as [$key, $values]) {
+			$sent = vsprintf($key, $values);
+			$out  = $middleware->afterController(null, 'x', new JSONResponse(['error' => $sent], 400));
+			$this->assertSame(vsprintf($nl[$key], $values), $out->getData()['error']);
+			$this->assertNotSame($sent, $out->getData()['error']);
+		}
+
+		try {
+			\OCA\OpenRegister\Service\Schema\SchemaChangeNote::of(note: str_repeat('x', 100000));
+			$this->fail('An over-long change notice is refused.');
+		} catch (\InvalidArgumentException $e) {
+			$this->assertMatchesRegularExpression('/^changeNotice may be at most \d+ characters\.$/', $e->getMessage());
+		}
+
+		$files = glob(__DIR__ . '/../../../l10n/*.json');
+		$this->assertCount(37, $files);
+		foreach (array_column($cases, 0) as $key) {
+			foreach ($files as $file) {
+				$translations = json_decode((string)file_get_contents($file), true)['translations'];
+				$this->assertArrayHasKey($key, $translations, basename($file));
+				if (basename($file) !== 'en.json') {
+					$this->assertNotSame($key, $translations[$key], basename($file));
+					$this->assertSame(substr_count($key, '%s'), substr_count($translations[$key], '%s'), basename($file));
+				}
+			}
+		}
+	}//end testTheChangeNoticeAndLoadSheddingRefusalsAreTranslatedEverywhere()
+
 }//end class
