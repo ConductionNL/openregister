@@ -1,1 +1,1 @@
-2026-12-14T10:19:08Z cc-6 fixed phpunit-fatal test double (openregister#15897); no coverage tests yet
+2026-12-14T10:32:59Z cc-6 measured union coverage, data doubtful (see log); only openregister#15897
