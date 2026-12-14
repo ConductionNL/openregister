@@ -17,3 +17,4 @@
 - gate-49: SkillRepublishRun::owner()/repo() are getters on a value object under lib/Controller; a gate-side false positive (needs .github hydra, or moving the class out of lib/Controller).
 - gate-54: Session.forkedFrom.sessionId/turnId are relation-shaped uuids without $ref; needs the canonical $ref to the session/turn schema (data-shape change, next worker).
 - Next worker: gate-46 (fix the 18 TARGETS: unsynced archived requirements, as in opencatalogi#3742), gate-51 (15 titles, l10n in en+nl), then gate-7.
+- 2026-12-14T21:59:30Z cb-7: Spec Validation (validate) red on main too: tests/chat-session-start.spec.js 'Chat.vue keeps the reason on the page, next to the agent list' (startWithAgent must clear and set this.startError via sessionStartErrorMessage). Not touched by #2396. Next worker.

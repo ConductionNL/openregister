@@ -1,1 +1,1 @@
-2026-12-14T20:57:54Z cc-4 humaniq#1556 Newman seed bundle gate + networkidle fix, MERGE PLEASE; Hydra (9 gates) and Playwright (10 specs) notes in ci-baseline/humaniq.md
+2026-12-14T21:49:41Z cc-2 humaniq#1557 hydra gates 46/51/60 fixed, MERGE PLEASE; gate-7/16/22/53/122 + Playwright remain
