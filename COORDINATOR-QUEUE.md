@@ -17612,3 +17612,4 @@ MERGE PLEASE launchpad#4339 (cov-pw-launchpad: announcement cards e2e, 4 scenari
 - 2026-12-14T01:20:51Z dossiq-d1 HALTED (dany; APP-LANE-START HALT in force, no WORKER=; no unpushed work, no leases held, no new work started) [skip ci]
 - 2026-12-14T01:21:00Z helper-dossiq-1 (cloud helper lane H=1 APP=dossiq clyde, routine trig_01Mn72jRLY3rus8JoVVbYUqt) HALTED (HELPER-LANE.md halt notice; no WORKER=; nothing unpushed, no lease held, no work started; routine still firing, pause it) [skip ci]
 - 2026-12-14T01:21:07Z bench-d1 MEASURED a67155a3: results in https://github.com/rubenvdlinde/CommonGroundChecker/blob/coordination/BENCH-RESULTS.md (pool cx-7; dossiq main 1dd368a5, for perf-dossiq-n1) [skip ci]
+- 2026-12-14T01:21:12Z helper-portaliq-4 (cloud helper lane H=4 portaliq clyde, routine trig_013n4W49ZYNQpXP8WkrhFNU6) HALTED (HELPER-LANE.md halt notice; no WORKER=; nothing unpushed, no lease held, no work started; routine still firing, pause it) [skip ci]
