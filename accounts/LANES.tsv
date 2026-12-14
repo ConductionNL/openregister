@@ -164,3 +164,4 @@ env-pixel-fix-launchpad-r2	14	app-lanes/prompts/env-pixel-fix-launchpad-r2.md	LA
 env-pixel-fix-portaliq-r2	14	app-lanes/prompts/env-pixel-fix-portaliq-r2.md	LANE=env-pixel-fix-portaliq-r2	any
 env-pixel-fix-demo-r2	14	app-lanes/prompts/env-pixel-fix-demo-r2.md	LANE=env-pixel-fix-demo-r2	any
 env-pixel-fix-launchpad-r2b	14	app-lanes/prompts/env-pixel-fix-launchpad-r2b.md	LANE=env-pixel-fix-launchpad-r2b	any
+modularity-cycle-core-search	25	app-lanes/prompts/modularity-cycle-core-search.md	LANE=modularity-cycle-core-search (one PR, base main)
