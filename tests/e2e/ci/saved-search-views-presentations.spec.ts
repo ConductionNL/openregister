@@ -266,6 +266,39 @@ test.describe('saved views shown as a board or a calendar', () => {
 		}
 	})
 
+	test('a calendar over a date field the schema no longer has is refused and the modal stays open with the message under the date picker', async ({ page }) => {
+		// @e2e saved-search-views::a-refused-field-stays-on-screen
+		const name = `Datum ${RUN}`
+		const id = await seedView(name, null)
+		await openView(page, name)
+		await page.getByTestId('view-presentation-switch-open').click()
+		const dialog = page.getByRole('dialog', { name: 'Presentation' })
+		await dialog.getByText('Calendar', { exact: true }).click()
+		await dialog.getByTestId('cn-view-presentation-date').click()
+		await page.getByRole('option', { name: 'Due date' }).click()
+
+		// The schema loses `dueDate` after the picker offered it.
+		const { dueDate, ...withoutDueDate } = PROPERTIES
+		expect(dueDate.format).toBe('date')
+		const stripped = await api.put(`${API}/schemas/${schemaId}`, {
+			data: { title: SCHEMA_TITLE, properties: withoutDueDate, 'x-openregister-lifecycle': LIFECYCLE, acknowledgeBreaking: true },
+		})
+		expect(stripped.ok(), await stripped.text()).toBeTruthy()
+		try {
+			const refused = page.waitForResponse((res) => res.request().method() === 'PUT' && res.url().includes(`/api/v1/views/${id}`))
+			await page.getByTestId('view-presentation-apply').click()
+			expect((await refused).status()).toBeGreaterThanOrEqual(400)
+			await expect(dialog.getByTestId('cn-view-presentation-error-calendar.dateField')).toBeVisible()
+			await expect(dialog).toBeVisible()
+			expect((await storedView(id)).presentation?.viewType ?? 'table', 'nothing was stored').toBe('table')
+		} finally {
+			const restored = await api.put(`${API}/schemas/${schemaId}`, {
+				data: { title: SCHEMA_TITLE, properties: PROPERTIES, 'x-openregister-lifecycle': LIFECYCLE },
+			})
+			expect(restored.ok(), await restored.text()).toBeTruthy()
+		}
+	})
+
 	test('a board grouped by an enum renders one column per value, in enum order, through the shared board', async ({ page }) => {
 		const name = `Bord ${RUN}`
 		await seedView(name, { viewType: 'kanban', kanban: { groupByField: 'status', cardFields: ['title'] } })
