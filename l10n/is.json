@@ -1,5 +1,12 @@
 {
     "translations": {
+        "You do not have permission to transition object \"%s\".": "Þú hefur ekki heimild til að framkvæma umskipti á hlutnum \"%s\".",
+        "You do not have permission to read object \"%s\".": "Þú hefur ekki heimild til að lesa hlutinn \"%s\".",
+        "Transition \"%s\" does not accept input field(s): %s.": "Umskiptin \"%s\" taka ekki við innsláttarreitunum: %s.",
+        "Transition \"%s\" is missing required input field(s): %s.": "Í umskiptin \"%s\" vantar áskilda innsláttarreiti: %s.",
+        "Parameter \"from\" is too early: a window spans at most %s days.": "Færibreytan \"from\" er of snemma: gluggi nær yfir í mesta lagi %s daga.",
+        "Parameter \"%s\" is not a date: %s": "Færibreytan \"%s\" er ekki dagsetning: %s",
+        "Field \"data\" must be an object of input values.": "Reiturinn \"data\" verður að vera hlutur með innsláttargildum.",
         "\"%s\" cannot be \"%s\" while \"%s\" is \"%s\". Allowed: %s.": "\"%s\" getur ekki verið \"%s\" á meðan \"%s\" er \"%s\". Leyfilegt: %s.",
         "Required when %s": "Áskilið þegar %s",
         "Unknown verb: %s": "Óþekkt réttindaaðgerð: %s",

@@ -1,5 +1,12 @@
 {
     "translations": {
+        "You do not have permission to transition object \"%s\".": "У Вас няма дазволу выконваць пераход для аб'екта \"%s\".",
+        "You do not have permission to read object \"%s\".": "У Вас няма дазволу чытаць аб'ект \"%s\".",
+        "Transition \"%s\" does not accept input field(s): %s.": "Пераход \"%s\" не прымае палі ўводу: %s.",
+        "Transition \"%s\" is missing required input field(s): %s.": "У пераходзе \"%s\" адсутнічаюць абавязковыя палі ўводу: %s.",
+        "Parameter \"from\" is too early: a window spans at most %s days.": "Параметр \"from\" занадта ранні: акно ахоплівае не больш за %s дзён.",
+        "Parameter \"%s\" is not a date: %s": "Параметр \"%s\" не з'яўляецца датай: %s",
+        "Field \"data\" must be an object of input values.": "Поле \"data\" павінна быць аб'ектам са значэннямі ўводу.",
         "\"%s\" cannot be \"%s\" while \"%s\" is \"%s\". Allowed: %s.": "\"%s\" не можа быць \"%s\", пакуль \"%s\" роўна \"%s\". Дазволена: %s.",
         "Required when %s": "Абавязкова, калі %s",
         "Unknown verb: %s": "Невядомае дзеянне правоў: %s",

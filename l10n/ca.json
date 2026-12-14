@@ -1,5 +1,12 @@
 {
     "translations": {
+        "You do not have permission to transition object \"%s\".": "No teniu permís per fer la transició de l'objecte \"%s\".",
+        "You do not have permission to read object \"%s\".": "No teniu permís per llegir l'objecte \"%s\".",
+        "Transition \"%s\" does not accept input field(s): %s.": "La transició \"%s\" no accepta els camps d'entrada: %s.",
+        "Transition \"%s\" is missing required input field(s): %s.": "A la transició \"%s\" li falten camps d'entrada obligatoris: %s.",
+        "Parameter \"from\" is too early: a window spans at most %s days.": "El paràmetre \"from\" és massa aviat: una finestra abasta com a màxim %s dies.",
+        "Parameter \"%s\" is not a date: %s": "El paràmetre \"%s\" no és una data: %s",
+        "Field \"data\" must be an object of input values.": "El camp \"data\" ha de ser un objecte amb valors d'entrada.",
         "\"%s\" cannot be \"%s\" while \"%s\" is \"%s\". Allowed: %s.": "\"%s\" no pot ser \"%s\" mentre \"%s\" sigui \"%s\". Permès: %s.",
         "Required when %s": "Obligatori quan %s",
         "Unknown verb: %s": "Acció de permís desconeguda: %s",

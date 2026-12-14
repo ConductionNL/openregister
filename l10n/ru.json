@@ -1,5 +1,12 @@
 {
     "translations": {
+        "You do not have permission to transition object \"%s\".": "У вас нет разрешения выполнять переход для объекта \"%s\".",
+        "You do not have permission to read object \"%s\".": "У вас нет разрешения читать объект \"%s\".",
+        "Transition \"%s\" does not accept input field(s): %s.": "Переход \"%s\" не принимает поля ввода: %s.",
+        "Transition \"%s\" is missing required input field(s): %s.": "В переходе \"%s\" отсутствуют обязательные поля ввода: %s.",
+        "Parameter \"from\" is too early: a window spans at most %s days.": "Параметр \"from\" слишком ранний: окно охватывает не более %s дн.",
+        "Parameter \"%s\" is not a date: %s": "Параметр \"%s\" не является датой: %s",
+        "Field \"data\" must be an object of input values.": "Поле \"data\" должно быть объектом со значениями ввода.",
         "\"%s\" cannot be \"%s\" while \"%s\" is \"%s\". Allowed: %s.": "\"%s\" не может быть \"%s\", пока \"%s\" равно \"%s\". Допустимо: %s.",
         "Required when %s": "Обязательно, если %s",
         "Unknown verb: %s": "Неизвестное действие с правами: %s",

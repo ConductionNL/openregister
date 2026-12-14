@@ -1,5 +1,12 @@
 {
     "translations": {
+        "You do not have permission to transition object \"%s\".": "Nincs jogosultsága átmenetet végrehajtani a(z) \"%s\" objektumon.",
+        "You do not have permission to read object \"%s\".": "Nincs jogosultsága olvasni a(z) \"%s\" objektumot.",
+        "Transition \"%s\" does not accept input field(s): %s.": "A(z) \"%s\" átmenet nem fogadja el ezeket a beviteli mezőket: %s.",
+        "Transition \"%s\" is missing required input field(s): %s.": "A(z) \"%s\" átmenetből hiányoznak kötelező beviteli mezők: %s.",
+        "Parameter \"from\" is too early: a window spans at most %s days.": "A \"from\" paraméter túl korai: egy időablak legfeljebb %s napot ölel fel.",
+        "Parameter \"%s\" is not a date: %s": "A(z) \"%s\" paraméter nem dátum: %s",
+        "Field \"data\" must be an object of input values.": "A \"data\" mezőnek beviteli értékeket tartalmazó objektumnak kell lennie.",
         "\"%s\" cannot be \"%s\" while \"%s\" is \"%s\". Allowed: %s.": "\"%s\" nem lehet \"%s\", amíg \"%s\" értéke \"%s\". Engedélyezett: %s.",
         "Required when %s": "Kötelező, ha %s",
         "Unknown verb: %s": "Ismeretlen jogosultsági művelet: %s",

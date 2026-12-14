@@ -1,5 +1,12 @@
 {
     "translations": {
+        "You do not have permission to transition object \"%s\".": "Je hebt geen toestemming om een overgang uit te voeren op object \"%s\".",
+        "You do not have permission to read object \"%s\".": "Je hebt geen toestemming om object \"%s\" te lezen.",
+        "Transition \"%s\" does not accept input field(s): %s.": "Overgang \"%s\" accepteert deze invoervelden niet: %s.",
+        "Transition \"%s\" is missing required input field(s): %s.": "Bij overgang \"%s\" ontbreken verplichte invoervelden: %s.",
+        "Parameter \"from\" is too early: a window spans at most %s days.": "Parameter \"from\" ligt te vroeg: een periode beslaat hoogstens %s dagen.",
+        "Parameter \"%s\" is not a date: %s": "Parameter \"%s\" is geen datum: %s",
+        "Field \"data\" must be an object of input values.": "Veld \"data\" moet een object met invoerwaarden zijn.",
         "\"%s\" cannot be \"%s\" while \"%s\" is \"%s\". Allowed: %s.": "\"%s\" kan niet \"%s\" zijn zolang \"%s\" \"%s\" is. Toegestaan: %s.",
         "Required when %s": "Verplicht als %s",
         "Unknown verb: %s": "Onbekende rechtenactie: %s",

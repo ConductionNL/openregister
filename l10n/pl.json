@@ -1,5 +1,12 @@
 {
     "translations": {
+        "You do not have permission to transition object \"%s\".": "Nie masz uprawnień do wykonania przejścia obiektu \"%s\".",
+        "You do not have permission to read object \"%s\".": "Nie masz uprawnień do odczytu obiektu \"%s\".",
+        "Transition \"%s\" does not accept input field(s): %s.": "Przejście \"%s\" nie przyjmuje pól wejściowych: %s.",
+        "Transition \"%s\" is missing required input field(s): %s.": "W przejściu \"%s\" brakuje wymaganych pól wejściowych: %s.",
+        "Parameter \"from\" is too early: a window spans at most %s days.": "Parametr \"from\" jest zbyt wczesny: okno obejmuje najwyżej %s dni.",
+        "Parameter \"%s\" is not a date: %s": "Parametr \"%s\" nie jest datą: %s",
+        "Field \"data\" must be an object of input values.": "Pole \"data\" musi być obiektem z wartościami wejściowymi.",
         "\"%s\" cannot be \"%s\" while \"%s\" is \"%s\". Allowed: %s.": "\"%s\" nie może mieć wartości \"%s\", gdy \"%s\" ma wartość \"%s\". Dozwolone: %s.",
         "Required when %s": "Wymagane, gdy %s",
         "Unknown verb: %s": "Nieznane działanie uprawnień: %s",

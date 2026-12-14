@@ -1,5 +1,12 @@
 {
     "translations": {
+        "You do not have permission to transition object \"%s\".": "Nuk keni leje të kryeni një kalim për objektin \"%s\".",
+        "You do not have permission to read object \"%s\".": "Nuk keni leje ta lexoni objektin \"%s\".",
+        "Transition \"%s\" does not accept input field(s): %s.": "Kalimi \"%s\" nuk pranon fushat e hyrjes: %s.",
+        "Transition \"%s\" is missing required input field(s): %s.": "Kalimit \"%s\" i mungojnë fusha të detyrueshme hyrjeje: %s.",
+        "Parameter \"from\" is too early: a window spans at most %s days.": "Parametri \"from\" është shumë herët: një dritare përfshin më së shumti %s ditë.",
+        "Parameter \"%s\" is not a date: %s": "Parametri \"%s\" nuk është datë: %s",
+        "Field \"data\" must be an object of input values.": "Fusha \"data\" duhet të jetë objekt me vlera hyrjeje.",
         "\"%s\" cannot be \"%s\" while \"%s\" is \"%s\". Allowed: %s.": "\"%s\" nuk mund të jetë \"%s\" ndërsa \"%s\" është \"%s\". Lejohet: %s.",
         "Required when %s": "E detyrueshme kur %s",
         "Unknown verb: %s": "Veprim të drejtash i panjohur: %s",

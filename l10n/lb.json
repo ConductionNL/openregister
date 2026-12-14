@@ -1,5 +1,12 @@
 {
     "translations": {
+        "You do not have permission to transition object \"%s\".": "Dir hutt net d'Erlaabnis, fir den Objet \"%s\" en Iwwergank auszeféieren.",
+        "You do not have permission to read object \"%s\".": "Dir hutt net d'Erlaabnis, den Objet \"%s\" ze liesen.",
+        "Transition \"%s\" does not accept input field(s): %s.": "Den Iwwergank \"%s\" akzeptéiert dës Agabefelder net: %s.",
+        "Transition \"%s\" is missing required input field(s): %s.": "Dem Iwwergank \"%s\" feelen obligatoresch Agabefelder: %s.",
+        "Parameter \"from\" is too early: a window spans at most %s days.": "De Parameter \"from\" ass ze fréi: eng Zäitfënster ëmfaasst héchstens %s Deeg.",
+        "Parameter \"%s\" is not a date: %s": "De Parameter \"%s\" ass keen Datum: %s",
+        "Field \"data\" must be an object of input values.": "D'Feld \"data\" muss en Objet mat Agabewäerter sinn.",
         "\"%s\" cannot be \"%s\" while \"%s\" is \"%s\". Allowed: %s.": "\"%s\" kann net \"%s\" sinn, soulaang \"%s\" \"%s\" ass. Erlaabt: %s.",
         "Required when %s": "Obligatoresch, wann %s",
         "Unknown verb: %s": "Onbekannt Rechtaktioun: %s",

@@ -1,5 +1,12 @@
 {
     "translations": {
+        "You do not have permission to transition object \"%s\".": "Nemáte oprávnenie vykonať prechod objektu \"%s\".",
+        "You do not have permission to read object \"%s\".": "Nemáte oprávnenie čítať objekt \"%s\".",
+        "Transition \"%s\" does not accept input field(s): %s.": "Prechod \"%s\" neprijíma vstupné polia: %s.",
+        "Transition \"%s\" is missing required input field(s): %s.": "Prechodu \"%s\" chýbajú povinné vstupné polia: %s.",
+        "Parameter \"from\" is too early: a window spans at most %s days.": "Parameter \"from\" je príliš skoro: okno zahŕňa najviac %s dní.",
+        "Parameter \"%s\" is not a date: %s": "Parameter \"%s\" nie je dátum: %s",
+        "Field \"data\" must be an object of input values.": "Pole \"data\" musí byť objekt so vstupnými hodnotami.",
         "\"%s\" cannot be \"%s\" while \"%s\" is \"%s\". Allowed: %s.": "\"%s\" nemôže byť \"%s\", kým je \"%s\" \"%s\". Povolené: %s.",
         "Required when %s": "Povinné, keď %s",
         "Unknown verb: %s": "Neznáma akcia oprávnení: %s",

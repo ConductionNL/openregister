@@ -1,5 +1,12 @@
 {
     "translations": {
+        "You do not have permission to transition object \"%s\".": "Vus n'avais betg il dretg d'exequir ina transiziun per l'object \"%s\".",
+        "You do not have permission to read object \"%s\".": "Vus n'avais betg il dretg da leger l'object \"%s\".",
+        "Transition \"%s\" does not accept input field(s): %s.": "La transiziun \"%s\" n'accepta betg ils champs d'endataziun: %s.",
+        "Transition \"%s\" is missing required input field(s): %s.": "A la transiziun \"%s\" mancan champs d'endataziun obligatorics: %s.",
+        "Parameter \"from\" is too early: a window spans at most %s days.": "Il parameter \"from\" è memia baud: ina fanestra cumpiglia maximalmain %s dis.",
+        "Parameter \"%s\" is not a date: %s": "Il parameter \"%s\" n'è betg ina data: %s",
+        "Field \"data\" must be an object of input values.": "Il champ \"data\" sto esser in object cun valurs d'endataziun.",
         "\"%s\" cannot be \"%s\" while \"%s\" is \"%s\". Allowed: %s.": "\"%s\" na po betg esser \"%s\", uschè ditg che \"%s\" è \"%s\". Permess: %s.",
         "Required when %s": "Obligatoric cura che %s",
         "Unknown verb: %s": "Acziun da dretg nunenconuschenta: %s",

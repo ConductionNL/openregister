@@ -1,5 +1,12 @@
 {
     "translations": {
+        "You do not have permission to transition object \"%s\".": "Nu aveți permisiunea de a efectua o tranziție pentru obiectul \"%s\".",
+        "You do not have permission to read object \"%s\".": "Nu aveți permisiunea de a citi obiectul \"%s\".",
+        "Transition \"%s\" does not accept input field(s): %s.": "Tranziția \"%s\" nu acceptă câmpurile de intrare: %s.",
+        "Transition \"%s\" is missing required input field(s): %s.": "Tranziției \"%s\" îi lipsesc câmpuri de intrare obligatorii: %s.",
+        "Parameter \"from\" is too early: a window spans at most %s days.": "Parametrul \"from\" este prea devreme: o fereastră cuprinde cel mult %s zile.",
+        "Parameter \"%s\" is not a date: %s": "Parametrul \"%s\" nu este o dată: %s",
+        "Field \"data\" must be an object of input values.": "Câmpul \"data\" trebuie să fie un obiect cu valori de intrare.",
         "\"%s\" cannot be \"%s\" while \"%s\" is \"%s\". Allowed: %s.": "\"%s\" nu poate fi \"%s\" cât timp \"%s\" este \"%s\". Permis: %s.",
         "Required when %s": "Obligatoriu când %s",
         "Unknown verb: %s": "Acțiune de permisiune necunoscută: %s",

@@ -1,5 +1,12 @@
 {
     "translations": {
+        "You do not have permission to transition object \"%s\".": "У вас немає дозволу виконувати перехід для об'єкта \"%s\".",
+        "You do not have permission to read object \"%s\".": "У вас немає дозволу читати об'єкт \"%s\".",
+        "Transition \"%s\" does not accept input field(s): %s.": "Перехід \"%s\" не приймає поля введення: %s.",
+        "Transition \"%s\" is missing required input field(s): %s.": "У переході \"%s\" бракує обов'язкових полів введення: %s.",
+        "Parameter \"from\" is too early: a window spans at most %s days.": "Параметр \"from\" занадто ранній: вікно охоплює не більше %s дн.",
+        "Parameter \"%s\" is not a date: %s": "Параметр \"%s\" не є датою: %s",
+        "Field \"data\" must be an object of input values.": "Поле \"data\" має бути об'єктом зі значеннями введення.",
         "\"%s\" cannot be \"%s\" while \"%s\" is \"%s\". Allowed: %s.": "\"%s\" не може бути \"%s\", доки \"%s\" дорівнює \"%s\". Дозволено: %s.",
         "Required when %s": "Обов’язково, якщо %s",
         "Unknown verb: %s": "Невідома дія з правами: %s",

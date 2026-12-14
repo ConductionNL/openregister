@@ -1,5 +1,12 @@
 {
     "translations": {
+        "You do not have permission to transition object \"%s\".": "You do not have permission to transition object \"%s\".",
+        "You do not have permission to read object \"%s\".": "You do not have permission to read object \"%s\".",
+        "Transition \"%s\" does not accept input field(s): %s.": "Transition \"%s\" does not accept input field(s): %s.",
+        "Transition \"%s\" is missing required input field(s): %s.": "Transition \"%s\" is missing required input field(s): %s.",
+        "Parameter \"from\" is too early: a window spans at most %s days.": "Parameter \"from\" is too early: a window spans at most %s days.",
+        "Parameter \"%s\" is not a date: %s": "Parameter \"%s\" is not a date: %s",
+        "Field \"data\" must be an object of input values.": "Field \"data\" must be an object of input values.",
         "\"%s\" cannot be \"%s\" while \"%s\" is \"%s\". Allowed: %s.": "\"%s\" cannot be \"%s\" while \"%s\" is \"%s\". Allowed: %s.",
         "Required when %s": "Required when %s",
         "Unknown verb: %s": "Unknown verb: %s",

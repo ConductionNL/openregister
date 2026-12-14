@@ -1,5 +1,12 @@
 {
     "translations": {
+        "You do not have permission to transition object \"%s\".": "Tev nav atļaujas veikt objekta \"%s\" pāreju.",
+        "You do not have permission to read object \"%s\".": "Tev nav atļaujas lasīt objektu \"%s\".",
+        "Transition \"%s\" does not accept input field(s): %s.": "Pāreja \"%s\" nepieņem ievades laukus: %s.",
+        "Transition \"%s\" is missing required input field(s): %s.": "Pārejai \"%s\" trūkst obligāto ievades lauku: %s.",
+        "Parameter \"from\" is too early: a window spans at most %s days.": "Parametrs \"from\" ir pārāk agrs: logs aptver ne vairāk kā %s dienas.",
+        "Parameter \"%s\" is not a date: %s": "Parametrs \"%s\" nav datums: %s",
+        "Field \"data\" must be an object of input values.": "Laukam \"data\" jābūt objektam ar ievades vērtībām.",
         "\"%s\" cannot be \"%s\" while \"%s\" is \"%s\". Allowed: %s.": "\"%s\" nevar būt \"%s\", kamēr \"%s\" ir \"%s\". Atļauts: %s.",
         "Required when %s": "Obligāts, ja %s",
         "Unknown verb: %s": "Nezināma tiesību darbība: %s",

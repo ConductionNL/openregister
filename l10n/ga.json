@@ -1,5 +1,12 @@
 {
     "translations": {
+        "You do not have permission to transition object \"%s\".": "Níl cead agat aistriú a dhéanamh ar an réad \"%s\".",
+        "You do not have permission to read object \"%s\".": "Níl cead agat an réad \"%s\" a léamh.",
+        "Transition \"%s\" does not accept input field(s): %s.": "Ní ghlacann an t-aistriú \"%s\" leis na réimsí ionchuir: %s.",
+        "Transition \"%s\" is missing required input field(s): %s.": "Tá réimsí ionchuir riachtanacha in easnamh ar an aistriú \"%s\": %s.",
+        "Parameter \"from\" is too early: a window spans at most %s days.": "Tá an paraiméadar \"from\" ró-luath: cuimsíonn fuinneog %s lá ar a mhéad.",
+        "Parameter \"%s\" is not a date: %s": "Ní dáta é an paraiméadar \"%s\": %s",
+        "Field \"data\" must be an object of input values.": "Ní mór don réimse \"data\" a bheith ina réad de luachanna ionchuir.",
         "\"%s\" cannot be \"%s\" while \"%s\" is \"%s\". Allowed: %s.": "Ní féidir le \"%s\" a bheith \"%s\" fad is atá \"%s\" \"%s\". Ceadaithe: %s.",
         "Required when %s": "Riachtanach nuair %s",
         "Unknown verb: %s": "Gníomh ceada anaithnid: %s",

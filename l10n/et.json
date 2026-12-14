@@ -1,5 +1,12 @@
 {
     "translations": {
+        "You do not have permission to transition object \"%s\".": "Sul pole õigust objekti \"%s\" üleminekut teha.",
+        "You do not have permission to read object \"%s\".": "Sul pole õigust objekti \"%s\" lugeda.",
+        "Transition \"%s\" does not accept input field(s): %s.": "Üleminek \"%s\" ei võta vastu sisendvälju: %s.",
+        "Transition \"%s\" is missing required input field(s): %s.": "Üleminekul \"%s\" puuduvad kohustuslikud sisendväljad: %s.",
+        "Parameter \"from\" is too early: a window spans at most %s days.": "Parameeter \"from\" on liiga vara: aken hõlmab kõige rohkem %s päeva.",
+        "Parameter \"%s\" is not a date: %s": "Parameeter \"%s\" ei ole kuupäev: %s",
+        "Field \"data\" must be an object of input values.": "Väli \"data\" peab olema sisendväärtustega objekt.",
         "\"%s\" cannot be \"%s\" while \"%s\" is \"%s\". Allowed: %s.": "\"%s\" ei saa olla \"%s\", kui \"%s\" on \"%s\". Lubatud: %s.",
         "Required when %s": "Kohustuslik, kui %s",
         "Unknown verb: %s": "Tundmatu õiguste toiming: %s",
