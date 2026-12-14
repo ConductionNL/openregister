@@ -809,3 +809,4 @@
 2026-12-14T21:48:07Z cb-7 run end: coordinator, merge-b (7 VERIFIED), filinq#2880 #2881, opencatalogi#3742, hermiq#2396
 2026-12-14T21:46:01Z cb-3 start
 2026-12-14T21:46:15Z cb-3 idle (free lanes all target repos outside this session's openregister scope; openregister lane waiting on composer auth)
+2026-12-14T21:51:47Z cb-2 end main-green-larpinq no code change, remaining reds need decisions (see ci-baseline/larpinq.md)
