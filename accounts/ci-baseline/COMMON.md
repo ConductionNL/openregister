@@ -21,9 +21,14 @@ Jobs red in all 7 read apps: Security (composer), Hydra Gates, Frontend Check (f
 ## 1. Security (composer) and Hydra gate-4 composer-audit: guzzle advisories (SHARED, fix in each app's lock)
 - Evidence: `composer failed (exit 1)` after `composer audit` lists `Package: guzzlehttp/guzzle`, PKSA advisories published 2026-12-01 (affected >=7.3.0,<7.17.1) and 2026-12-07 (<7.17.4). Every app locks guzzle 7.17.0. portaliq and decidiq also lock pdepend/pdepend 3.0.0 (low advisory on =3.0.0).
 - Root cause: new upstream advisories; nothing in the apps changed.
-- Fix: lock-only `composer update guzzlehttp/guzzle --with-all-dependencies` -> guzzle 7.18.0, psr7 2.13.7 (+ pdepend 3.1.0 where locked); `composer audit --locked` clean. Branch feature/fix-guzzle-advisories, MERGE PLEASE each:
-  dossiq#9959 larpinq#1327 pipelinq#5223 keepiq#2238 portaliq#4556 decidiq#3028.
-- Open: the other 13 apps (same command). integriq locks guzzle 8.6.5 (dependabot integriq#4806 -> 8.7.0); its composer failure is still to be read.
+- Fix: lock-only `composer update guzzlehttp/guzzle --with-all-dependencies` -> guzzle 7.18.0, psr7 2.13.7 (+ pdepend 3.1.0 where 3.0.0 was locked); `composer audit --locked` clean unless noted. Branch feature/fix-guzzle-advisories in each app, MERGE PLEASE, no [skip ci] (cb-7, 14 Dec 14:38-14:43Z):
+  dossiq#9959 larpinq#1327 pipelinq#5223 keepiq#2238 portaliq#4556 (+pdepend) decidiq#3028 (+pdepend) openregister#15917 hermiq#2385 launchpad#4365 thematiq#3407 learniq#3412 shillinq#3924 (+pdepend) opencatalogi#3736 (was 7.15.2) filinq#2871 buildiq#2436 planninq#1629.
+- Not affected: humaniq (already on 7.18.0), stackiq and versioniq (no guzzle in the lock).
+- Advisories left after the bump. These are per-app; each needs its own upgrade decision and goes to main-green-<app>:
+  - openregister: openai-php/client 0.19.2 (advisory up to 0.21.0; 0.22.0 exists).
+  - hermiq: openai-php/client 0.19.2; smalot/pdfparser (advisories up to 2.14.0).
+  - integriq (guzzle 8.6.5, not affected): azjezz/psl (<6.4.0), masterminds/html5 (<=2.11.0), pdepend/pdepend 3.0.0.
+- After these merge: dispatch code-quality.yml on main once per app and record Security (composer) here.
 
 ## 2. Frontend Check (format): unformatted code under the format check (SHARED trigger, per-app fix)
 - Evidence: `Code style issues found in N files`: dossiq 1673, pipelinq 1297, portaliq 335, larpinq 147, integriq 134, decidiq 95.
