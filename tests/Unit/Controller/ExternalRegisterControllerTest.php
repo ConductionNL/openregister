@@ -34,6 +34,7 @@ use PHPUnit\Framework\TestCase;
 /**
  * @covers \OCA\OpenRegister\Controller\ExternalRegisterController
  * @uses   \OCA\OpenRegister\Service\Integration\ExternalRecordRef
+ * @uses \OCA\OpenRegister\AppInfo\ClassAliasMap
  */
 final class ExternalRegisterControllerTest extends TestCase {
 

@@ -47,6 +47,7 @@ use Psr\Log\LoggerInterface;
  *
  * @spec openspec/changes/instance-hardening-controls/specs/instance-hardening/spec.md#requirement-content-does-not-leave-to-an-unverified-address-or-fetch-remote-references-unasked-req-ihc-004
  */
+#[UsesClass(\OCA\OpenRegister\AppInfo\ClassAliasMap::class)]
 #[CoversClass(InboundMessageController::class)]
 #[UsesClass(InboundMessageView::class)]
 #[UsesClass(RemoteContentConsent::class)]

@@ -33,6 +33,7 @@ use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 
 use PHPUnit\Framework\Attributes\UsesClass;
+#[UsesClass(\OCA\OpenRegister\AppInfo\ClassAliasMap::class)]
 #[CoversClass(SurvivorshipController::class)]
 #[UsesClass(\OCA\OpenRegister\Controller\Support\SurvivorshipControllerServices::class)]
 #[UsesClass(\OCA\OpenRegister\Db\ObjectEntity::class)]

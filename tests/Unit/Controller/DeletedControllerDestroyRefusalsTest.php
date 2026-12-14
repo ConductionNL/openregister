@@ -73,6 +73,7 @@ use PHPUnit\Framework\TestCase;
  * @uses \OCA\OpenRegister\Db\Schema\ConfigurationValidator
  * @uses \OCA\OpenRegister\Service\Deletion\DeletionWindowQuery
  * @uses \OCA\OpenRegister\Service\Deletion\RecordDestructionCommand
+ * @uses \OCA\OpenRegister\AppInfo\ClassAliasMap
  */
 class DeletedControllerDestroyRefusalsTest extends TestCase {
 

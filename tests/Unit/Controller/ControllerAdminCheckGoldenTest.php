@@ -34,6 +34,7 @@ use ReflectionClass;
  * @covers \OCA\OpenRegister\Controller\OrganisationController
  * @covers \OCA\OpenRegister\Files\Controller\FileTextController
  * @uses \OCA\OpenRegister\Controller\Support\ControllerSession
+ * @uses \OCA\OpenRegister\AppInfo\ClassAliasMap
  */
 class ControllerAdminCheckGoldenTest extends TestCase {
 	private const FIXTURE = __DIR__ . '/fixtures/controller-admin-check-golden.json';

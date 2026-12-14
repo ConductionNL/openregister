@@ -46,6 +46,7 @@ use ReflectionMethod;
 /**
  * The verify endpoint for a citizen, a colleague and a stranger.
  */
+#[UsesClass(\OCA\OpenRegister\AppInfo\ClassAliasMap::class)]
 #[CoversClass(FilesController::class)]
 #[UsesClass(\OCA\OpenRegister\Db\ObjectEntity::class)]
 #[UsesClass(\OCA\OpenRegister\Files\Controller\Support\FileEditing::class)]

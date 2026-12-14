@@ -45,6 +45,7 @@ use RuntimeException;
  * @uses \OCA\OpenRegister\Db\TypedFieldsJson
  * @uses \OCA\OpenRegister\Service\RecordTemplate\TemplateChange
  * @uses \OCA\OpenRegister\Service\RecordTemplate\TemplateListOptions
+ * @uses \OCA\OpenRegister\AppInfo\ClassAliasMap
  */
 class RecordTemplatesControllerTest extends TestCase {
 

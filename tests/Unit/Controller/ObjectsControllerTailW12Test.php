@@ -126,6 +126,7 @@ use RuntimeException;
  * @uses \OCA\OpenRegister\Support\FilterParams
  * @uses \OCA\OpenRegister\Support\UnknownFilterKeys
  * @uses \OCA\OpenRegister\Controller\Support\LazyObjectTransfer
+ * @uses \OCA\OpenRegister\Controller\Support\CrossTableTargets
  */
 class ObjectsControllerTailW12Test extends TestCase {
 	private IRequest&MockObject $request;

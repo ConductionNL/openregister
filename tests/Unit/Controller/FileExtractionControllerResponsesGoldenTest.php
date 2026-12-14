@@ -52,6 +52,7 @@ use PHPUnit\Framework\TestCase;
  * @uses \OCA\OpenRegister\Files\Controller\Support\PolicyContextParam
  * @uses \OCA\OpenRegister\Files\Db\Chunk
  * @uses \OCA\OpenRegister\Files\Db\FileSourceOrder
+ * @uses \OCA\OpenRegister\AppInfo\ClassAliasMap
  */
 final class FileExtractionControllerResponsesGoldenTest extends TestCase {
 

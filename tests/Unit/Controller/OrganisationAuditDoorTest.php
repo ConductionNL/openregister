@@ -76,6 +76,7 @@ use Psr\Log\NullLogger;
  * @uses \OCA\OpenRegister\Service\Registers\EntityEventPublisher
  * @uses \OCA\OpenRegister\Service\WriteCause
  * @uses \OCA\OpenRegister\Service\Rbac\SpecialRightChange
+ * @uses \OCA\OpenRegister\AppInfo\ClassAliasMap
  */
 final class OrganisationAuditDoorTest extends TestCase {
 

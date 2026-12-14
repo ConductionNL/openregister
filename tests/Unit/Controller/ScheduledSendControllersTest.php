@@ -49,6 +49,7 @@ use RuntimeException;
  * @uses   \OCA\OpenRegister\Kernel\Contracts\Value\SaveActor
  * @uses   \OCA\OpenRegister\Kernel\Contracts\Value\SavePolicy
  * @uses   \OCA\OpenRegister\Service\Integration\Providers\OutboundMessage
+ * @uses \OCA\OpenRegister\AppInfo\ClassAliasMap
  */
 class ScheduledSendControllersTest extends TestCase {
 

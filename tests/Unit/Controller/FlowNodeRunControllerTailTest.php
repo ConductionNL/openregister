@@ -44,6 +44,7 @@ use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 
+#[UsesClass(\OCA\OpenRegister\Controller\Support\FlowNodeCall::class)]
 #[CoversClass(FlowNodeRunController::class)]
 #[UsesClass(PermissionAsk::class)]
 #[UsesClass(\OCA\OpenRegister\Controller\Support\DsarCasePlatform::class)]

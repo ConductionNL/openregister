@@ -60,6 +60,7 @@ use PHPUnit\Framework\TestCase;
  * @uses \OCA\OpenRegister\Service\Relation\AffectedSets
  * @uses \OCA\OpenRegister\Service\Relation\GraphExportOptions
  * @uses \OCA\OpenRegister\Controller\Support\ObjectRelationsReachability
+ * @uses \OCA\OpenRegister\AppInfo\ClassAliasMap
  */
 class ObjectRelationsControllerAffectedTest extends TestCase {
 
