@@ -285,7 +285,15 @@ class VersionsControllerTest extends TestCase {
 		$saved->setUuid('melding-1');
 		$saved->setObject(['titel' => 'Kapotte lamp', 'status' => 'gesloten']);
 		$this->promoter->expects($this->once())->method('promote')
-			->with($draft, $this->object, $this->isInstanceOf(Schema::class), 'medewerker-1', true)
+			->with(
+				$draft,
+				$this->callback(
+					fn (DraftAccess $access): bool => $access->object === $this->object
+						&& $access->schema instanceof Schema
+						&& $access->caller === 'medewerker-1'
+				),
+				true
+			)
 			->willReturn($saved);
 
 		$response = $controller->promote('r', 's', 'melding-1', 'update-1');

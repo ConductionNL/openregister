@@ -94,8 +94,10 @@ class NoteServiceWriteContractTest extends TestCase {
 		$this->service = new NoteService(
 			commentsManager: $this->comments,
 			accounts: new NoteAccounts(userSession: $this->session, userManager: $this->createMock(IUserManager::class)),
-			visibility: $visibility,
-			versions: $this->versions
+			versions: $this->versions,
+			timeline: new \OCA\OpenRegister\Files\Service\NoteTimeline(
+				visibility: $visibility
+			)
 		);
 	}//end setUp()
 

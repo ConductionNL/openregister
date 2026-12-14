@@ -126,6 +126,18 @@ class PropertyReadGuardFilterValueTest extends TestCase {
 	}//end testWhatTheValueCannotDecideIsRefusedUnasked()
 
 	/**
+	 * A read rule written as one string, not a list, has no conditional rule: refused unasked.
+	 *
+	 * @return void
+	 */
+	public function testAReadRuleThatIsNotAListIsRefusedUnasked(): void {
+		$single = new Schema();
+		$single->setProperties(['ownerUid' => ['type' => 'string', 'authorization' => ['read' => 'gamemasters']]]);
+
+		$this->assertFalse($this->guard(asked: 0)->mayFilterOnValue(schema: $single, property: 'ownerUid', value: 'anna'));
+	}//end testAReadRuleThatIsNotAListIsRefusedUnasked()
+
+	/**
 	 * Fails closed without a container or with a handler that throws.
 	 *
 	 * @return void

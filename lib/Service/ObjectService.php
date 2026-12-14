@@ -153,6 +153,7 @@ use OCA\OpenRegister\Service\SharedMasterDataService;
 use OCP\AppFramework\IAppContainer;
 use OCP\DB\QueryBuilder\IQueryBuilder;
 use OCA\OpenRegister\Service\Object\SearchTrailRecorder;
+use Opis\JsonSchema\ValidationResult;
 use Psr\Log\LoggerInterface;
 use Symfony\Component\Uid\Uuid;
 use OCA\OpenRegister\Service\Object\BulkCacheInvalidator;
@@ -1428,27 +1429,34 @@ class ObjectService implements ObjectOperationsInterface, ObjectServiceInterface
     public function setObject(ObjectEntity | string | int $object): static
     {
         if (is_string($object) === true || is_int($object) === true) {
-            // Look up the object by ID or UUID.
-            // Use MagicMapper when register and schema context are available
-            // (routes to magic tables for better performance).
-            // Fall back to MagicMapper without register/schema context.
-            $hasContext = $this->currentRegister !== null && $this->currentSchema !== null;
-            if ($hasContext === true) {
-                $object = $this->objectMapper->find(
-                    identifier: $object,
-                    register: $this->currentRegister,
-                    schema: $this->currentSchema
-                );
-            }
-
-            if ($hasContext === false) {
-                $object = $this->objectMapper->find($object);
-            }
+            $object = $this->findInCurrentContext(identifier: $object);
         }
 
         $this->currentObject = $object;
         return $this;
     }//end setObject()
+
+    /**
+     * Look up an object by ID or UUID: in the register and schema context when
+     * both are set (routes to magic tables for better performance), else
+     * without that context.
+     *
+     * @param string|int $identifier The object's ID or UUID.
+     *
+     * @return ObjectEntity The object.
+     */
+    private function findInCurrentContext(string|int $identifier): ObjectEntity
+    {
+        if ($this->currentRegister !== null && $this->currentSchema !== null) {
+            return $this->objectMapper->find(
+                identifier: $identifier,
+                register: $this->currentRegister,
+                schema: $this->currentSchema
+            );
+        }
+
+        return $this->objectMapper->find($identifier);
+    }//end findInCurrentContext()
 
     /**
      * Whether a sample record would be accepted, without saving it.
@@ -1543,13 +1551,29 @@ class ObjectService implements ObjectOperationsInterface, ObjectServiceInterface
             $errors = SampleValidationErrors::fromCustom(exception: $refused);
         }
 
-        if ($this->currentSchema !== null) {
-            $checks = $this->container->get(ObjectSaveChecks::class);
-            $errors = array_merge($errors, $checks->violations(object: $data, schema: $this->currentSchema, existing: $existing));
-        }
+        $errors = array_merge($errors, $this->sampleSchemaViolations(data: $data, existing: $existing));
 
         return new ObjectValidationVerdict(errors: $errors);
     }//end sampleVerdict()
+
+    /**
+     * The save checks' violations of a sample against the current schema; none
+     * without a schema.
+     *
+     * @param array             $data     The prepared sample.
+     * @param ObjectEntity|null $existing The stored object, or null for a create.
+     *
+     * @return array The violations.
+     */
+    private function sampleSchemaViolations(array $data, ?ObjectEntity $existing): array
+    {
+        if ($this->currentSchema === null) {
+            return [];
+        }
+
+        $checks = $this->container->get(ObjectSaveChecks::class);
+        return $checks->violations(object: $data, schema: $this->currentSchema, existing: $existing);
+    }//end sampleSchemaViolations()
 
     /**
      * Get the current object context.
@@ -2439,13 +2463,7 @@ class ObjectService implements ObjectOperationsInterface, ObjectServiceInterface
     private function logsSubject(string $uuid, array $filters): ObjectEntity
     {
         try {
-            $register = $this->currentRegister;
-            $schema   = $this->currentSchema;
-            if (is_scalar($filters['register'] ?? null) === true && is_scalar($filters['schema'] ?? null) === true) {
-                $register = $this->registerMapper->find(id: (string) $filters['register'], _rbac: false, _multitenancy: false);
-                $schema   = $this->schemaMapper->find(id: (string) $filters['schema'], _rbac: false, _multitenancy: false);
-            }
-
+            [$register, $schema] = $this->logsContext(filters: $filters);
             if ($register !== null && $schema !== null) {
                 return $this->objectMapper->find(identifier: $uuid, register: $register, schema: $schema);
             }
@@ -2455,6 +2473,28 @@ class ObjectService implements ObjectOperationsInterface, ObjectServiceInterface
 
         return $this->objectMapper->find($uuid);
     }//end logsSubject()
+
+    /**
+     * The register and schema the logs filters name, both looked up without
+     * access checks; the current ones when the filters do not name both.
+     *
+     * @param array $filters The logs filters.
+     *
+     * @throws OcpDoesNotExistException When a named register or schema does not exist.
+     *
+     * @return array{0: Register|null, 1: Schema|null} The register and the schema.
+     */
+    private function logsContext(array $filters): array
+    {
+        if (is_scalar($filters['register'] ?? null) === false || is_scalar($filters['schema'] ?? null) === false) {
+            return [$this->currentRegister, $this->currentSchema];
+        }
+
+        return [
+            $this->registerMapper->find(id: (string) $filters['register'], _rbac: false, _multitenancy: false),
+            $this->schemaMapper->find(id: (string) $filters['schema'], _rbac: false, _multitenancy: false),
+        ];
+    }//end logsContext()
 
     /**
      * Saves an object from an array or ObjectEntity.
@@ -2856,30 +2896,41 @@ class ObjectService implements ObjectOperationsInterface, ObjectServiceInterface
      */
     private function guardWriteTarget(?string $uuid, bool $failIfExists): bool
     {
-        $viewWrite = 'update';
         if ($uuid === null) {
-            $viewWrite = 'create';
-        }
-
-        $this->rejectIfViewBacked(operation: $viewWrite);
-        if ($uuid === null) {
+            $this->rejectIfViewBacked(operation: 'create');
             return $failIfExists;
         }
 
+        $this->rejectIfViewBacked(operation: 'update');
         $this->rejectIfTransferred(uuid: $uuid, access: new AccessFlags(rbac: true, multitenancy: true));
-        if ($this->currentSchema === null || $this->currentSchema->isAppendOnly() === false) {
+        $appendOnly = $this->appendOnlySchema();
+        if ($appendOnly === null) {
             return $failIfExists;
         }
 
         if ($this->appendOnlyTargetExists(uuid: $uuid) === true) {
             throw new AppendOnlyException(
-                schemaIdentifier: ($this->currentSchema->getSlug() ?? (string) $this->currentSchema->getId()),
+                schemaIdentifier: ($appendOnly->getSlug() ?? (string) $appendOnly->getId()),
                 operation: 'update'
             );
         }
 
         return true;
     }//end guardWriteTarget()
+
+    /**
+     * The current schema when it is append-only, else null.
+     *
+     * @return Schema|null The append-only schema.
+     */
+    private function appendOnlySchema(): ?Schema
+    {
+        if ($this->currentSchema === null || $this->currentSchema->isAppendOnly() === false) {
+            return null;
+        }
+
+        return $this->currentSchema;
+    }//end appendOnlySchema()
 
     /**
      * Apply defaults and run every check that comes before the write.
@@ -3055,33 +3106,53 @@ class ObjectService implements ObjectOperationsInterface, ObjectServiceInterface
      */
     private function persistObject(array $object, array $options): ObjectEntity
     {
-        $policy = new SavePolicy(
-            silent: $options['silent'],
-            validation: $options['_validation'],
-            failIfExists: $options['failIfExists'],
-            dedupOverride: $options['_dedupOverride']
-        );
-        $actor  = new SaveActor(
-            currentUser: $options['currentUser'],
-            owner: $options['_owner'],
-            unowned: $options['_unowned'],
-            organisation: ($options['_organisation'] ?? null)
-        );
-        $target = new ObjectFindTarget(register: $this->currentRegister, schema: $this->currentSchema);
-
         return $this->saveHandler->saveObject(
             data: $object,
             options: new ObjectSaveOptions(
-                target: $target,
+                target: new ObjectFindTarget(register: $this->currentRegister, schema: $this->currentSchema),
                 uuid: $options['uuid'],
                 uploadedFiles: $options['uploadedFiles'],
-                policy: $policy,
-                actor: $actor
+                policy: self::savePolicyOf(options: $options),
+                actor: self::saveActorOf(options: $options)
             ),
             _rbac: $options['_rbac'],
             _multitenancy: $options['_multitenancy']
         );
     }//end persistObject()
+
+    /**
+     * The save policy carried in a resolved save-options array.
+     *
+     * @param array<string, mixed> $options The resolved save options.
+     *
+     * @return SavePolicy The policy.
+     */
+    private static function savePolicyOf(array $options): SavePolicy
+    {
+        return new SavePolicy(
+            silent: $options['silent'],
+            validation: $options['_validation'],
+            failIfExists: $options['failIfExists'],
+            dedupOverride: $options['_dedupOverride']
+        );
+    }//end savePolicyOf()
+
+    /**
+     * The acting user, owner and organisation carried in a resolved save-options array.
+     *
+     * @param array<string, mixed> $options The resolved save options.
+     *
+     * @return SaveActor The actor.
+     */
+    private static function saveActorOf(array $options): SaveActor
+    {
+        return new SaveActor(
+            currentUser: $options['currentUser'],
+            owner: $options['_owner'],
+            unowned: $options['_unowned'],
+            organisation: ($options['_organisation'] ?? null)
+        );
+    }//end saveActorOf()
 
     /**
      * The cache invalidator of this service.
@@ -3207,26 +3278,33 @@ class ObjectService implements ObjectOperationsInterface, ObjectServiceInterface
         // Handle ObjectEntity input - extract UUID and convert to array.
         if ($object instanceof ObjectEntity === true) {
             // If no UUID was passed, use the UUID from the existing object.
-            if ($uuid === null) {
-                $uuid = $object->getUuid();
-            }
-
+            $uuid ??= $object->getUuid();
             $object = $object->getObject();
         }
 
-        // Check if an ID is provided in the object data.
-        if ($uuid === null) {
-            $providedId = $object['@self']['id'] ?? $object['id'] ?? null;
-            if ($providedId !== null) {
-                $providedIdTrimmed = trim($providedId);
-                if (empty($providedIdTrimmed) === false) {
-                    $uuid = $providedId;
-                }
-            }
-        }
+        // Else an ID provided in the object data.
+        $uuid ??= $this->providedObjectId(object: $object);
 
         return [$object, $uuid];
     }//end extractUuidAndNormalizeObject()
+
+    /**
+     * The id the object data provides (`@self.id`, else `id`), untrimmed; null
+     * when it provides none or only whitespace.
+     *
+     * @param array $object The object data.
+     *
+     * @return string|null The provided id.
+     */
+    private function providedObjectId(array $object): ?string
+    {
+        $providedId = $object['@self']['id'] ?? $object['id'] ?? null;
+        if ($providedId === null || empty(trim($providedId)) === true) {
+            return null;
+        }
+
+        return $providedId;
+    }//end providedObjectId()
 
     /**
      * Check permissions for save operation (CREATE or UPDATE).
@@ -3447,16 +3525,28 @@ class ObjectService implements ObjectOperationsInterface, ObjectServiceInterface
      */
     private function refuseACrossingUpdate(ObjectEntity $stored, SaveAccessRequest $request): void
     {
-        if ($request->rbac === false || $request->multitenancy === false
-            || trim((string) $stored->getOrganisation()) === ''
-            || $this->objectMapper->callerOrganisationsHold(row: $stored) === true
-            || $this->permissionHandler->updateCrossesOrganisations(schema: $this->currentSchema, row: $stored) === true
-        ) {
+        if ($request->rbac === false || $request->multitenancy === false || $this->updateStaysInReach(stored: $stored) === true) {
             return;
         }
 
         throw new NotAuthorizedException(message: 'You may not change this object.');
     }//end refuseACrossingUpdate()
+
+    /**
+     * Whether an update of a stored row stays within the caller's organisations:
+     * the row has none, the caller's organisations hold it, or the update
+     * crosses none.
+     *
+     * @param ObjectEntity $stored The stored row.
+     *
+     * @return bool True when the update may go ahead.
+     */
+    private function updateStaysInReach(ObjectEntity $stored): bool
+    {
+        return trim((string) $stored->getOrganisation()) === ''
+            || $this->objectMapper->callerOrganisationsHold(row: $stored) === true
+            || $this->permissionHandler->updateCrossesOrganisations(schema: $this->currentSchema, row: $stored) === true;
+    }//end updateStaysInReach()
 
     /**
      * Ask the permissions of a write to a uuid the caller does not see: new, or stored and hidden.
@@ -3711,20 +3801,12 @@ class ObjectService implements ObjectOperationsInterface, ObjectServiceInterface
      */
     private function validateObjectIfRequired(array $object, ?string $uuid=null): void
     {
-        // BUG-OBJ-4: guard against a null schema reaching the
-        // ->getHardValidation() dereference (raw TypeError 500). Callers
-        // should already have thrown the structured ValidationException in
-        // saveObject(); this is a belt-and-suspenders 400 for any other path.
-        if ($this->currentSchema === null) {
-            throw new ValidationException(
-                message: 'Schema could not be resolved for this object; provide a valid register/schema.'
-            );
-        }
+        $schema = $this->schemaToValidateAgainst();
 
         $draftPolicy = new DraftStatusPolicy();
         $isDraft     = $draftPolicy->isDraftWrite(object: $object, existing: $this->existingForDraftCheck(object: $object, uuid: $uuid));
 
-        if ($this->currentSchema->getHardValidation() !== true && $isDraft === false) {
+        if ($schema->getHardValidation() !== true && $isDraft === false) {
             return;
         }
 
@@ -3734,20 +3816,57 @@ class ObjectService implements ObjectOperationsInterface, ObjectServiceInterface
         // on the body that gets stored, which is how it reads back.
         $notSupplied = $this->notSupplied()->declared(object: $object);
         if ($isDraft === true) {
-            $notSupplied = array_merge($draftPolicy->requiredExcusals(schema: $this->currentSchema), $notSupplied);
+            $notSupplied = array_merge($draftPolicy->requiredExcusals(schema: $schema), $notSupplied);
         }
 
         $result = $this->validateHandler->validateObject(
             object: $this->notSupplied()->stripForValidation(object: $object),
-            schema: $this->currentSchema,
+            schema: $schema,
             notSupplied: $notSupplied
         );
 
+        $this->refuseAnInvalidResult(result: $result);
+    }//end validateObjectIfRequired()
+
+    /**
+     * The current schema, which validation needs.
+     *
+     * BUG-OBJ-4: guard against a null schema reaching the
+     * ->getHardValidation() dereference (raw TypeError 500). Callers
+     * should already have thrown the structured ValidationException in
+     * saveObject(); this is a belt-and-suspenders 400 for any other path.
+     *
+     * @throws ValidationException When no schema was resolved.
+     *
+     * @return Schema The schema.
+     */
+    private function schemaToValidateAgainst(): Schema
+    {
+        if ($this->currentSchema === null) {
+            throw new ValidationException(
+                message: 'Schema could not be resolved for this object; provide a valid register/schema.'
+            );
+        }
+
+        return $this->currentSchema;
+    }//end schemaToValidateAgainst()
+
+    /**
+     * Throw the validator's own message and errors when the result is invalid.
+     *
+     * @param ValidationResult $result The validation result.
+     *
+     * @throws ValidationException When the result is invalid.
+     *
+     * @return void
+     */
+    private function refuseAnInvalidResult(ValidationResult $result): void
+    {
         if ($result->isValid() === false) {
             $meaningfulMessage = $this->validateHandler->generateErrorMessage(result: $result);
             throw new ValidationException(message: $meaningfulMessage, errors: $result->error());
         }
-    }//end validateObjectIfRequired()
+    }//end refuseAnInvalidResult()
 
     /**
      * The stored object, for deciding whether an update keeps a draft; null when the payload says.
@@ -3766,6 +3885,19 @@ class ObjectService implements ObjectOperationsInterface, ObjectServiceInterface
             return null;
         }
 
+        return $this->storedInContextOrNull(uuid: $uuid);
+    }//end existingForDraftCheck()
+
+    /**
+     * The stored object in the current register and schema, looked up without
+     * access checks; null when the lookup fails.
+     *
+     * @param string $uuid The object's UUID.
+     *
+     * @return ObjectEntity|null The stored object.
+     */
+    private function storedInContextOrNull(string $uuid): ?ObjectEntity
+    {
         try {
             return $this->objectMapper->find(
                 $uuid,
@@ -3777,7 +3909,7 @@ class ObjectService implements ObjectOperationsInterface, ObjectServiceInterface
         } catch (\Throwable) {
             return null;
         }
-    }//end existingForDraftCheck()
+    }//end storedInContextOrNull()
 
     /**
      * Put stored explicit-reveal values back where an update sends their mask.
@@ -3793,30 +3925,38 @@ class ObjectService implements ObjectOperationsInterface, ObjectServiceInterface
      */
     private function restoreMaskedReveals(array $object, ?string $uuid): array
     {
-        if ($uuid === null || $this->currentSchema === null || ExplicitRevealRules::explicitProperties(schema: $this->currentSchema) === []) {
+        $schema = $this->explicitRevealSchema();
+        if ($uuid === null || $schema === null) {
             return $object;
         }
 
-        try {
-            $existing = $this->objectMapper->find(
-                $uuid,
-                register: $this->currentRegister,
-                schema: $this->currentSchema,
-                _rbac: false,
-                _multitenancy: false
-            );
-        } catch (\Throwable) {
+        $existing = $this->storedInContextOrNull(uuid: $uuid);
+        if ($existing === null) {
             return $object;
         }
 
         $write = new MaskedWrite(
-            schema: $this->currentSchema,
+            schema: $schema,
             incoming: $object,
             stored: $existing->getObject()
         );
 
         return ExplicitRevealRules::restoreMasked(write: $write);
     }//end restoreMaskedReveals()
+
+    /**
+     * The current schema when it has explicit-reveal properties, else null.
+     *
+     * @return Schema|null The schema.
+     */
+    private function explicitRevealSchema(): ?Schema
+    {
+        if ($this->currentSchema === null || ExplicitRevealRules::explicitProperties(schema: $this->currentSchema) === []) {
+            return null;
+        }
+
+        return $this->currentSchema;
+    }//end explicitRevealSchema()
 
     /**
      * The repeating-group validator, constructed on first use.
@@ -4862,18 +5002,33 @@ class ObjectService implements ObjectOperationsInterface, ObjectServiceInterface
             return;
         }
 
-        if ((int) $this->currentSchema->getId() !== (int) $schemaId) {
-            $schemaCache = [];
-            $this->currentSchema = $this->loadRowSchema(schemaId: $schemaId, schemaCache: $schemaCache);
-            if ($this->currentSchema === null) {
-                throw new RuntimeException('The schema of the object to delete could not be resolved.');
-            }
-        }
-
+        $this->switchToRowSchema(schemaId: $schemaId);
         if ($this->deleteAnswersToOrganisation(rbac: $request->rbac, multitenancy: $request->multitenancy) === true) {
             $this->rejectSharedMasterDataDelete(registerId: $this->rowRegisterId(row: $row), schemaId: (int) $schemaId);
         }
     }//end scopeUnscopedDeleteToRow()
+
+    /**
+     * Make the row's schema the current one when it is another.
+     *
+     * @param string|int $schemaId The row's numeric schema id.
+     *
+     * @throws RuntimeException When the row's schema cannot be resolved.
+     *
+     * @return void
+     */
+    private function switchToRowSchema(string|int $schemaId): void
+    {
+        if ((int) $this->currentSchema->getId() === (int) $schemaId) {
+            return;
+        }
+
+        $schemaCache = [];
+        $this->currentSchema = $this->loadRowSchema(schemaId: $schemaId, schemaCache: $schemaCache);
+        if ($this->currentSchema === null) {
+            throw new RuntimeException('The schema of the object to delete could not be resolved.');
+        }
+    }//end switchToRowSchema()
 
     /**
      * The register a row says it lives in.
@@ -5083,15 +5238,31 @@ class ObjectService implements ObjectOperationsInterface, ObjectServiceInterface
     private function refuseDeletingSomebodyElsesDraft(ObjectDeleteRequest $request, ?ObjectEntity $object): void
     {
         $deleter = ($request->currentUser ?? $this->caller->userSession->getUser());
-        if ($request->rbac === true && $object !== null && $this->currentSchema !== null
-            && (new DraftCallerRule())->keptFromCaller(
-                subject: new DraftSubject(object: $object, schema: $this->currentSchema),
-                caller: $this->draftCaller(user: $deleter)
-            ) === true
-        ) {
+        if ($request->rbac === true && $object !== null && $this->draftKeptFrom(object: $object, user: $deleter) === true) {
             throw new OcpDoesNotExistException('Object not found');
         }
     }//end refuseDeletingSomebodyElsesDraft()
+
+    /**
+     * Whether the draft rule keeps an object of the current schema from a user;
+     * never without a schema.
+     *
+     * @param ObjectEntity $object The object.
+     * @param IUser|null   $user   The user, or null for none.
+     *
+     * @return bool True when the object is kept from the user.
+     */
+    private function draftKeptFrom(ObjectEntity $object, ?IUser $user): bool
+    {
+        if ($this->currentSchema === null) {
+            return false;
+        }
+
+        return (new DraftCallerRule())->keptFromCaller(
+            subject: new DraftSubject(object: $object, schema: $this->currentSchema),
+            caller: $this->draftCaller(user: $user)
+        ) === true;
+    }//end draftKeptFrom()
 
     /**
      * Hand a delete on an object-source schema to the delete handler's provider dispatch.
@@ -7146,6 +7317,77 @@ class ObjectService implements ObjectOperationsInterface, ObjectServiceInterface
      */
     public function migrate(ObjectMigration $migration): array
     {
+        $source    = $this->authoriseMigration(migration: $migration);
+        $permitted = $this->migratableObjectIds(table: $source, objectIds: $migration->objectIds);
+        $report    = $this->removal->migrationHandler->migrateObjects(
+            migration: self::narrowedMigration(migration: $migration, objectIds: $permitted)
+        );
+
+        return $this->reportUnmigratedAsNotFound(
+            report: $report,
+            objectIds: array_values(array_diff(array_map('strval', $migration->objectIds), $permitted))
+        );
+    }//end migrate()
+
+    /**
+     * The same migration, moving only the given objects.
+     *
+     * @param ObjectMigration   $migration The requested migration.
+     * @param array<int,string> $objectIds The objects that may move.
+     *
+     * @return ObjectMigration The narrowed migration.
+     */
+    private static function narrowedMigration(ObjectMigration $migration, array $objectIds): ObjectMigration
+    {
+        return new ObjectMigration(
+            source: $migration->source,
+            target: $migration->target,
+            objectIds: $objectIds,
+            mapping: $migration->mapping
+        );
+    }//end narrowedMigration()
+
+    /**
+     * Resolve a migration's source table and refuse it unless the caller may move objects there.
+     *
+     * The caller needs create permission on the target schema, and neither end may be
+     * shared master data the caller's organisation only consumes: a move removes rows
+     * from the source and writes rows into the target.
+     *
+     * @param ObjectMigration $migration The migration.
+     *
+     * @return RegisterSchema The source register and schema.
+     *
+     * @throws OcpDoesNotExistException If register or schema not found.
+     * @throws NotAuthorizedException If the caller may not create objects in the target schema.
+     * @throws SharedMasterDataWriteException If the caller's organisation only consumes the source or target.
+     */
+    private function authoriseMigration(ObjectMigration $migration): RegisterSchema
+    {
+        [$source, $targetSchema] = $this->migrationEnds(migration: $migration);
+
+        $this->permissionHandler->checkPermission(schema: $targetSchema, action: 'create');
+
+        $this->rejectSharedMasterDataDelete(registerId: $source->register->getId(), schemaId: $source->schema->getId());
+        $this->rejectSharedMasterDataDelete(
+            registerId: $this->migrationTargetRegisterId(migration: $migration),
+            schemaId: $targetSchema->getId()
+        );
+
+        return $source;
+    }//end authoriseMigration()
+
+    /**
+     * A migration's source table and target schema.
+     *
+     * @param ObjectMigration $migration The migration.
+     *
+     * @return array{0: RegisterSchema, 1: Schema} The source and the target schema.
+     *
+     * @throws OcpDoesNotExistException If either does not resolve.
+     */
+    private function migrationEnds(ObjectMigration $migration): array
+    {
         $source       = $this->migrationSource(ref: $migration->source);
         $targetSchema = $this->utilityHandler->normalizeEntity(
             entity: $migration->target->schema,
@@ -7156,30 +7398,8 @@ class ObjectService implements ObjectOperationsInterface, ObjectServiceInterface
             throw new OcpDoesNotExistException('One or more registers/schemas not found');
         }
 
-        $this->permissionHandler->checkPermission(schema: $targetSchema, action: 'create');
-
-        // A move removes rows from the source and writes rows into the target.
-        $this->rejectSharedMasterDataDelete(registerId: $source->register->getId(), schemaId: $source->schema->getId());
-        $this->rejectSharedMasterDataDelete(
-            registerId: $this->migrationTargetRegisterId(migration: $migration),
-            schemaId: $targetSchema->getId()
-        );
-
-        $permitted = $this->migratableObjectIds(table: $source, objectIds: $migration->objectIds);
-        $report    = $this->removal->migrationHandler->migrateObjects(
-            migration: new ObjectMigration(
-                source: $migration->source,
-                target: $migration->target,
-                objectIds: $permitted,
-                mapping: $migration->mapping
-            )
-        );
-
-        return $this->reportUnmigratedAsNotFound(
-            report: $report,
-            objectIds: array_values(array_diff(array_map('strval', $migration->objectIds), $permitted))
-        );
-    }//end migrate()
+        return [$source, $targetSchema];
+    }//end migrationEnds()
 
     /**
      * The id of a migration's target register; null when it does not resolve.
@@ -8641,6 +8861,20 @@ class ObjectService implements ObjectOperationsInterface, ObjectServiceInterface
             return $ref;
         }
 
+        return $this->mapperScopeEntityId(kind: $kind, ref: $ref);
+    }//end mapperScopeId()
+
+    /**
+     * The id of the register or schema a non-numeric reference names; null
+     * when it names none or several.
+     *
+     * @param string $kind 'register' or 'schema'.
+     * @param string $ref  The slug or other reference.
+     *
+     * @return int|null The id, or null.
+     */
+    private function mapperScopeEntityId(string $kind, string $ref): ?int
+    {
         try {
             $entity = match ($kind) {
                 'register' => $this->registerMapper->find(id: $ref, _rbac: false, _multitenancy: false),
@@ -8654,5 +8888,5 @@ class ObjectService implements ObjectOperationsInterface, ObjectServiceInterface
             );
             return null;
         }
-    }//end mapperScopeId()
+    }//end mapperScopeEntityId()
 }//end class

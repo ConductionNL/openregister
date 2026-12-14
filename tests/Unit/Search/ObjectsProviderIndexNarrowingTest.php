@@ -117,10 +117,11 @@ class ObjectsProviderIndexNarrowingTest extends TestCase {
 			new OneServiceContainer(ObjectOperationsInterface::class, $objectService),
 			$catalog,
 			new ObjectsProviderOutput($l10n, $this->createMock(ObjectSearchResultFormatterInterface::class), $logger),
-			new SearchScopeCatalog(catalog: $catalog, logger: $logger),
-			$fileArm,
-			null,
-			new SearchIndexNarrowing($store, $state, $logger)
+			new \OCA\OpenRegister\Search\ObjectsProviderArms(
+				scopeCatalog: new SearchScopeCatalog(catalog: $catalog, logger: $logger),
+				fileHits: $fileArm,
+				indexNarrowing: new SearchIndexNarrowing($store, $state, $logger)
+			)
 		);
 	}
 

@@ -158,16 +158,20 @@ function markerFor(row, geoProperty) {
 		return null
 	}
 	const point = representativePoint(locateGeometry(row, geoProperty))
-	if (point === null) {
-		return null
-	}
-	return {
-		id: rowId(row),
-		title: rowTitle(row),
-		lon: point[0],
-		lat: point[1],
-		properties: row,
-	}
+	return point === null ? null : rowMarker(row, point)
+}
+
+/**
+ * The marker of an object row placed at a point.
+ *
+ * @param {object}        row   The object row.
+ * @param {Array<number>} point The `[lon, lat]` point.
+ * @return {object} The marker.
+ *
+ * @spec openspec/specs/geo-metadata-kaart/spec.md REQ-GEO-003
+ */
+function rowMarker(row, point) {
+	return { id: rowId(row), title: rowTitle(row), lon: point[0], lat: point[1], properties: row }
 }
 
 /**
@@ -194,13 +198,36 @@ function rowId(row) {
  * @spec openspec/specs/geo-metadata-kaart/spec.md REQ-GEO-003
  */
 function rowTitle(row) {
-	const self = row['@self']
-	const metaName = self && typeof self === 'object' ? self.name : undefined
-	const id = rowId(row)
-	if (typeof metaName === 'string' && metaName !== '' && metaName !== String(id) && metaName !== String(self.uuid ?? '')) {
-		return metaName
+	return metadataName(row) ?? String(row.title ?? row.name ?? row.id ?? '')
+}
+
+/**
+ * The metadata name of an object row (`@self.name`), or null when it is empty
+ * or only repeats the row's id or uuid.
+ *
+ * @param {object} row The object row.
+ * @return {string|null} The name.
+ *
+ * @spec openspec/specs/geo-metadata-kaart/spec.md REQ-GEO-003
+ */
+function metadataName(row) {
+	const self = rowSelf(row)
+	const name = self.name
+	if (typeof name !== 'string' || name === '') {
+		return null
 	}
-	return String(row.title ?? row.name ?? row.id ?? '')
+	return [String(rowId(row)), String(self.uuid ?? '')].includes(name) ? null : name
+}
+
+/**
+ * The `@self` metadata of an object row, or an empty object when it has none.
+ *
+ * @param {object} row The object row.
+ * @return {object} The metadata.
+ */
+function rowSelf(row) {
+	const self = row['@self']
+	return self && typeof self === 'object' ? self : {}
 }
 
 /**
@@ -213,17 +240,23 @@ export function markerBounds(markers) {
 	if (!Array.isArray(markers) || markers.length === 0) {
 		return null
 	}
-	let west = Infinity
-	let south = Infinity
-	let east = -Infinity
-	let north = -Infinity
-	for (const marker of markers) {
-		west = Math.min(west, marker.lon)
-		east = Math.max(east, marker.lon)
-		south = Math.min(south, marker.lat)
-		north = Math.max(north, marker.lat)
+	return markers.reduce(extendBounds, { west: Infinity, south: Infinity, east: -Infinity, north: -Infinity })
+}
+
+/**
+ * A bounding box grown to contain one more marker.
+ *
+ * @param {object} box    `{ west, south, east, north }`.
+ * @param {object} marker A marker with `lon` and `lat`.
+ * @return {object} The grown box.
+ */
+function extendBounds(box, marker) {
+	return {
+		west: Math.min(box.west, marker.lon),
+		south: Math.min(box.south, marker.lat),
+		east: Math.max(box.east, marker.lon),
+		north: Math.max(box.north, marker.lat),
 	}
-	return { west, south, east, north }
 }
 
 /**
@@ -379,6 +412,9 @@ export function tileUrl(layer) {
 	return layer.url
 }
 
+/** The geometry types a drawn area may have. */
+const AREA_TYPES = ['Polygon', 'MultiPolygon']
+
 /**
  * The polygon a Leaflet draw layer describes, as a GeoJSON geometry.
  *
@@ -387,10 +423,20 @@ export function tileUrl(layer) {
  * @spec openspec/specs/geo-metadata-kaart/spec.md#requirement-req-geomap-002-records-with-a-geometry-can-be-seen-and-searched-on-a-map
  */
 export function drawnArea(layer) {
-	const feature = layer && typeof layer.toGeoJSON === 'function' ? layer.toGeoJSON() : null
-	const geometry = feature && feature.type === 'Feature' ? feature.geometry : feature
-	if (!geometry || (geometry.type !== 'Polygon' && geometry.type !== 'MultiPolygon')) {
+	const geometry = drawnGeometry(layer)
+	if (!geometry || !AREA_TYPES.includes(geometry.type)) {
 		return null
 	}
 	return { type: geometry.type, coordinates: geometry.coordinates }
+}
+
+/**
+ * The GeoJSON geometry of a Leaflet draw layer, unwrapped from its Feature.
+ *
+ * @param {object} layer A drawn Leaflet layer (with `toGeoJSON()`).
+ * @return {object|null} The geometry, or null when the layer has none.
+ */
+function drawnGeometry(layer) {
+	const feature = layer && typeof layer.toGeoJSON === 'function' ? layer.toGeoJSON() : null
+	return feature && feature.type === 'Feature' ? feature.geometry : feature
 }

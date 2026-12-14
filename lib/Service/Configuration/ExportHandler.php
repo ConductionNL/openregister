@@ -27,6 +27,7 @@ namespace OCA\OpenRegister\Service\Configuration;
 
 use Exception;
 use OCA\OpenRegister\Db\Configuration;
+use OCA\OpenRegister\Kernel\Contracts\ConfigurationFlowTransferInterface;
 use OCA\OpenRegister\Kernel\Contracts\ListQuery;
 use OCA\OpenRegister\Db\Mapping;
 use OCA\OpenRegister\Db\MappingMapper;
@@ -73,6 +74,7 @@ class ExportHandler {
 		'registers' => [],
 		'schemas' => [],
 	] + ConfigurationComponentSections::CONNECTOR_SECTIONS + [
+		'flows' => [],
 		'workflows' => [],
 		'objects' => [],
 	];
@@ -82,12 +84,14 @@ class ExportHandler {
 	 *
 	 * @param ExportHandlerMappers       $mappers         The schema, register, object and configuration stores.
 	 * @param MappingMapper              $mappingMapper   The mapping mapper.
+	 * @param ConfigurationFlowTransferInterface $flowTransfer Exports a configuration's flows.
 	 * @param LoggerInterface            $logger          The logger interface.
 	 * @param ReadableExportObjects|null $readableObjects Projects exported objects to what the caller may read.
 	 */
 	public function __construct(
 		private readonly ExportHandlerMappers $mappers,
 		private readonly MappingMapper $mappingMapper,
+		private readonly ConfigurationFlowTransferInterface $flowTransfer,
 		private readonly LoggerInterface $logger,
 		private readonly ?ReadableExportObjects $readableObjects = null,
 	) {
@@ -128,6 +132,7 @@ class ExportHandler {
 
 		$this->addRegisters(run: $run, input: $input);
 		$this->addMappings(run: $run);
+		$this->addFlows(run: $run);
 
 		// Declare the RBAC groups this configuration depends on, in the OAS-native
 		// slot. Without this the export is LOSSY: OasService emits the same scope
@@ -236,6 +241,25 @@ class ExportHandler {
 			$run->openApiSpec['components']['mappings'][$slug] = $mapping;
 		}
 	}//end addMappings()
+
+	/**
+	 * Add the configuration's flows to the export, keyed by uuid.
+	 *
+	 * @param ConfigurationExportRun $run The export run.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/data-import-export/spec.md
+	 */
+	private function addFlows(ConfigurationExportRun $run): void {
+		if ($run->configuration === null) {
+			return;
+		}
+
+		foreach ($this->flowTransfer->exportFlows(flowUuids: $run->configuration->getFlows() ?? []) as $uuid => $flow) {
+			$run->openApiSpec['components']['flows'][$uuid] = $flow;
+		}
+	}//end addFlows()
 
 	/**
 	 * A configuration's register entry as an entity: an id is looked up, anything else is used as it is.

@@ -39,8 +39,10 @@ use OCA\OpenRegister\Controller\Support\PersonalTokenGrantsServices;
 use OCA\OpenRegister\Db\ObjectEntity;
 use OCA\OpenRegister\Kernel\Contracts\ObjectRef;
 use OCA\OpenRegister\Service\Rbac\PersonalTokenActor;
+use OCA\OpenRegister\Service\Rbac\PersonalTokenRef;
 use OCA\OpenRegister\Service\Rbac\TokenGrant;
 use OCA\OpenRegister\Service\Rbac\TokenGrantIssue;
+use OCA\OpenRegister\Service\Rbac\TokenGrantWrite;
 use OCP\AppFramework\Controller;
 use OCA\OpenRegister\Service\Authorization\TokenGrantCeiling;
 use OCP\AppFramework\Http;
@@ -125,12 +127,8 @@ class PersonalTokenGrantsController extends Controller {
 		}
 
 		$record = $this->services->store->write(
-			uid: (string) $uid,
-			tokenId: $tokenId,
-			grant: $grant,
-			actor: (string) $uid,
-			now: $now,
-			label: self::labelOf(label: $this->request->getParam('label'))
+			token: new PersonalTokenRef(uid: (string) $uid, tokenId: $tokenId),
+			issue: new TokenGrantWrite(grant: $grant, actor: (string) $uid, now: $now, label: self::labelOf(label: $this->request->getParam('label')))
 		);
 
 		return new JSONResponse(data: self::describe(tokenId: $tokenId, record: $record));

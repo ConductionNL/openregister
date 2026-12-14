@@ -133,18 +133,33 @@ final class CmmnExport {
 			$this->writeItem(doc: $doc, parent: $stage, element: 'planItem', item: $child);
 		}
 
-		if ($discretionary !== []) {
-			$table = $this->element(doc: $doc, name: 'planningTable', parent: $stage);
-			$table->setAttribute('id', $stage->getAttribute('id') . '-planning');
-			foreach ($discretionary as $child) {
-				$this->writeItem(doc: $doc, parent: $table, element: 'discretionaryItem', item: $child);
-			}
-		}
+		$this->writePlanningTable(doc: $doc, stage: $stage, discretionary: $discretionary);
 
 		foreach ($children as $child) {
 			$this->writeDefinition(doc: $doc, parent: $stage, item: $child, items: $items);
 		}
 	}//end writeStage()
+
+	/**
+	 * The stage's planning table with its discretionary items; none when there are none.
+	 *
+	 * @param DOMDocument                      $doc           The document.
+	 * @param DOMElement                       $stage         The stage (or the case plan model).
+	 * @param array<int, array<string, mixed>> $discretionary The stage's discretionary child items.
+	 *
+	 * @return void
+	 */
+	private function writePlanningTable(DOMDocument $doc, DOMElement $stage, array $discretionary): void {
+		if ($discretionary === []) {
+			return;
+		}
+
+		$table = $this->element(doc: $doc, name: 'planningTable', parent: $stage);
+		$table->setAttribute('id', $stage->getAttribute('id') . '-planning');
+		foreach ($discretionary as $child) {
+			$this->writeItem(doc: $doc, parent: $table, element: 'discretionaryItem', item: $child);
+		}
+	}//end writePlanningTable()
 
 	/**
 	 * A plan item or discretionary item that refers to its definition.
@@ -165,20 +180,59 @@ final class CmmnExport {
 
 		$this->writeCriteria(doc: $doc, node: $node, item: $item);
 
-		$repeats  = isset($item['repetition']) === true && $item['repetition'] !== [];
-		$required = (($item['required'] ?? true) === true && ($item['discretionary'] ?? false) !== true);
-		if ($repeats === true || $required === true) {
-			$control = $this->element(doc: $doc, name: 'itemControl', parent: $node);
-			$control->setAttribute('id', 'control-' . $ref);
-			if ($repeats === true) {
-				$this->element(doc: $doc, name: 'repetitionRule', parent: $control)->setAttribute('id', 'repeat-' . $ref);
-			}
-
-			if ($required === true) {
-				$this->element(doc: $doc, name: 'requiredRule', parent: $control)->setAttribute('id', 'required-' . $ref);
-			}
-		}
+		$this->writeItemControl(doc: $doc, node: $node, item: $item);
 	}//end writeItem()
+
+	/**
+	 * The item's control: a repetition rule when it repeats, a required rule when it is required,
+	 * no control when neither.
+	 *
+	 * @param DOMDocument          $doc  The document.
+	 * @param DOMElement           $node The plan or discretionary item.
+	 * @param array<string, mixed> $item The plan item.
+	 *
+	 * @return void
+	 */
+	private function writeItemControl(DOMDocument $doc, DOMElement $node, array $item): void {
+		$repeats  = self::repeats(item: $item);
+		$required = self::isRequired(item: $item);
+		if ($repeats === false && $required === false) {
+			return;
+		}
+
+		$ref     = self::reference(item: $item);
+		$control = $this->element(doc: $doc, name: 'itemControl', parent: $node);
+		$control->setAttribute('id', 'control-' . $ref);
+		if ($repeats === true) {
+			$this->element(doc: $doc, name: 'repetitionRule', parent: $control)->setAttribute('id', 'repeat-' . $ref);
+		}
+
+		if ($required === true) {
+			$this->element(doc: $doc, name: 'requiredRule', parent: $control)->setAttribute('id', 'required-' . $ref);
+		}
+	}//end writeItemControl()
+
+	/**
+	 * Whether the item has a non-empty repetition.
+	 *
+	 * @param array<string, mixed> $item The plan item.
+	 *
+	 * @return bool True when it repeats.
+	 */
+	private static function repeats(array $item): bool {
+		return isset($item['repetition']) === true && $item['repetition'] !== [];
+	}//end repeats()
+
+	/**
+	 * Whether the item is required: required unless it says otherwise, and never when discretionary.
+	 *
+	 * @param array<string, mixed> $item The plan item.
+	 *
+	 * @return bool True when required.
+	 */
+	private static function isRequired(array $item): bool {
+		return ($item['required'] ?? true) === true && ($item['discretionary'] ?? false) !== true;
+	}//end isRequired()
 
 	/**
 	 * The item's entry and exit criteria, as our own JSON in `extensionElements`.
@@ -246,8 +300,7 @@ final class CmmnExport {
 				continue;
 			}
 
-			$itsParent = $item['parentItemId'] ?? null;
-			if (($parent === null && $itsParent === null) || ($parent !== null && $itsParent !== null && (string)$itsParent === (string)$parent)) {
+			if (self::isChildOf(item: $item, parent: $parent) === true) {
 				$children[] = $item;
 			}
 		}
@@ -256,6 +309,23 @@ final class CmmnExport {
 
 		return $children;
 	}//end childrenOf()
+
+	/**
+	 * Whether an item sits under a parent: both top level, or the same id as text.
+	 *
+	 * @param array<string, mixed> $item   The plan item.
+	 * @param mixed                $parent The parent's id, null for the top level.
+	 *
+	 * @return bool True when the item is the parent's child.
+	 */
+	private static function isChildOf(array $item, mixed $parent): bool {
+		$itsParent = $item['parentItemId'] ?? null;
+		if ($parent === null || $itsParent === null) {
+			return $parent === null && $itsParent === null;
+		}
+
+		return (string)$itsParent === (string)$parent;
+	}//end isChildOf()
 
 	/**
 	 * A unique, valid id part for an item: its key and its row id.

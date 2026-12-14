@@ -246,11 +246,25 @@ class ObjectOwnershipService implements ObjectOwnershipServiceInterface {
 
 		foreach ($this->childCandidates(uuid: $node[0]) as $candidate) {
 			$child = $this->wholeChild(child: $candidate);
-			if ($child !== null && $child->getUuid() !== null && $child->getOwner() === $owner) {
+			if (self::isOwnedChild(child: $child, owner: $owner) === true) {
 				yield $child;
 			}
 		}
 	}//end sameOwnerChildren()
+
+	/**
+	 * Whether a child was read, carries a uuid and has the given owner.
+	 *
+	 * @param ObjectEntity|null $child The child, or null when it could not be read.
+	 * @param string|null       $owner The owner.
+	 *
+	 * @return bool
+	 *
+	 * @phpstan-assert-if-true ObjectEntity $child
+	 */
+	private static function isOwnedChild(?ObjectEntity $child, ?string $owner): bool {
+		return $child !== null && $child->getUuid() !== null && $child->getOwner() === $owner;
+	}//end isOwnedChild()
 
 	/**
 	 * Require that the caller holds a verb on one child of a cascade.
@@ -263,23 +277,41 @@ class ObjectOwnershipService implements ObjectOwnershipServiceInterface {
 	 * @return void
 	 */
 	private function requireRightOnChild(ObjectEntity $child, string $action): void {
-		$schema = $this->childSchema(child: $child);
-		if ($action === 'assign') {
-			if ($schema === null || $this->mayAssign(schema: $schema, object: $child) === false) {
-				throw new NotAuthorizedException(
-					message: 'Only somebody who may assign every related record can assign this record with its related records'
-				);
-			}
-
+		if ($this->holdsRightOnChild(child: $child, action: $action) === true) {
 			return;
 		}
 
-		if ($schema === null || $this->mayEdit(schema: $schema, object: $child) === false) {
+		if ($action === 'assign') {
 			throw new NotAuthorizedException(
-				message: 'Only somebody who may edit every related record can take ownership of this record with its related records'
+				message: 'Only somebody who may assign every related record can assign this record with its related records'
 			);
 		}
+
+		throw new NotAuthorizedException(
+			message: 'Only somebody who may edit every related record can take ownership of this record with its related records'
+		);
 	}//end requireRightOnChild()
+
+	/**
+	 * Whether the caller holds the verb on a child: `assign` for an assignment, edit otherwise; never when its schema cannot be read.
+	 *
+	 * @param ObjectEntity $child  The child.
+	 * @param string       $action `update` for a claim, `assign` for an assignment.
+	 *
+	 * @return bool
+	 */
+	private function holdsRightOnChild(ObjectEntity $child, string $action): bool {
+		$schema = $this->childSchema(child: $child);
+		if ($schema === null) {
+			return false;
+		}
+
+		if ($action === 'assign') {
+			return $this->mayAssign(schema: $schema, object: $child);
+		}
+
+		return $this->mayEdit(schema: $schema, object: $child);
+	}//end holdsRightOnChild()
 
 	/**
 	 * The child's schema, or null when it cannot be read.
@@ -840,12 +872,7 @@ class ObjectOwnershipService implements ObjectOwnershipServiceInterface {
 		$cascade = new OwnershipCascade(parent: $parent, handover: $handover);
 		$outcomes = [];
 		foreach ($this->childCandidates(uuid: $uuid) as $candidate) {
-			$child = $this->wholeChild(child: $candidate);
-			if ($child === null || $handover->carries(child: $child, previousOwner: $previousOwner) === false) {
-				continue;
-			}
-
-			$outcome = $this->carryToChild(child: $child, cascade: $cascade);
+			$outcome = $this->carryToCandidate(candidate: $candidate, cascade: $cascade);
 			if ($outcome !== null) {
 				$outcomes[] = $outcome;
 			}
@@ -853,6 +880,23 @@ class ObjectOwnershipService implements ObjectOwnershipServiceInterface {
 
 		return $outcomes;
 	}//end cascadeToChildren()
+
+	/**
+	 * Carry a handover to one candidate child; null when it is not carried or that failed (logged).
+	 *
+	 * @param ObjectEntity     $candidate The candidate from the relation lookup.
+	 * @param OwnershipCascade $cascade   The parent and the transfer run.
+	 *
+	 * @return array|null The child's outcome.
+	 */
+	private function carryToCandidate(ObjectEntity $candidate, OwnershipCascade $cascade): ?array {
+		$child = $this->wholeChild(child: $candidate);
+		if ($child === null || $cascade->handover->carries(child: $child, previousOwner: $cascade->parent->previousOwner) === false) {
+			return null;
+		}
+
+		return $this->carryToChild(child: $child, cascade: $cascade);
+	}//end carryToCandidate()
 
 	/**
 	 * Whether a parent can seed a cascade: it has a uuid and had an owner.
@@ -911,13 +955,24 @@ class ObjectOwnershipService implements ObjectOwnershipServiceInterface {
 			return null;
 		}
 
+		return self::wholeObjectOf(found: $found);
+	}//end wholeChild()
+
+	/**
+	 * The whole object a cross-source lookup found, or null when it found none or only a partial row.
+	 *
+	 * @param array<string, mixed> $found The lookup's answer.
+	 *
+	 * @return ObjectEntity|null
+	 */
+	private static function wholeObjectOf(array $found): ?ObjectEntity {
 		$object = ($found['object'] ?? null);
 		if (($object instanceof ObjectEntity) === false || ($object instanceof PartialObjectEntity) === true) {
 			return null;
 		}
 
 		return $object;
-	}//end wholeChild()
+	}//end wholeObjectOf()
 
 	/**
 	 * Carry a handover to one child, or null when that failed (logged).
@@ -1182,6 +1237,22 @@ class ObjectOwnershipService implements ObjectOwnershipServiceInterface {
 			return;
 		}
 
+		$this->requireAssignOnRecord(record: $record);
+		if ($cascade === true) {
+			$this->requireRightOnFamily(record: $record, action: 'assign');
+		}
+	}//end requireAssignRight()
+
+	/**
+	 * Require that a caller who is neither the system nor an administrator holds `assign` on the record itself.
+	 *
+	 * @param OwnedRecord $record The record being assigned.
+	 *
+	 * @throws NotAuthorizedException When nobody declared `assign` there, or the rules refuse it to the caller.
+	 *
+	 * @return void
+	 */
+	private function requireAssignOnRecord(OwnedRecord $record): void {
 		// Where nobody declared `assign`, the refusal is the one callers have
 		// always had: the right is still an administrator's.
 		if ($this->callerUid() === null || $this->assignDeclared(schema: $record->schema, object: $record->object) === false) {
@@ -1195,11 +1266,7 @@ class ObjectOwnershipService implements ObjectOwnershipServiceInterface {
 				message: 'Only an administrator, or somebody holding assign on this record, may assign it to somebody else'
 			);
 		}
-
-		if ($cascade === true) {
-			$this->requireRightOnFamily(record: $record, action: 'assign');
-		}
-	}//end requireAssignRight()
+	}//end requireAssignOnRecord()
 
 	/**
 	 * Whether the rules admit the caller to `assign` on a record.

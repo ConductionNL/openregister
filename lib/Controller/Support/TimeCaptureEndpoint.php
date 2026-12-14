@@ -28,6 +28,7 @@ use OCA\OpenRegister\Kernel\Contracts\ObjectRef;
 use OCA\OpenRegister\Service\CapturedTime;
 use OCA\OpenRegister\Service\Integration\IdempotencyConflictException;
 use OCA\OpenRegister\Service\Integration\IntegrationCreateIdempotency;
+use OCA\OpenRegister\Service\Integration\IntegrationCreateRequest;
 use OCA\OpenRegister\Service\LinkTarget;
 use OCA\OpenRegister\Service\TimeEntryCaptureService;
 use OCP\AppFramework\Http\JSONResponse;
@@ -90,10 +91,12 @@ final class TimeCaptureEndpoint {
 
 		try {
 			$result = $this->idempotency->run(
-				key: $this->idempotencyKey(),
-				integrationId: self::INTEGRATION_ID,
-				object: new ObjectRef(register: $register, schema: $schema, id: (string)$object->getUuid()),
-				payload: self::payloadOf(time: $time),
+				request: new IntegrationCreateRequest(
+					key: $this->idempotencyKey(),
+					integrationId: self::INTEGRATION_ID,
+					object: new ObjectRef(register: $register, schema: $schema, id: (string)$object->getUuid()),
+					payload: self::payloadOf(time: $time)
+				),
 				create: fn (): array => $capture->capture(target: $target, time: $time)->jsonSerialize()
 			);
 		} catch (IdempotencyConflictException $e) {

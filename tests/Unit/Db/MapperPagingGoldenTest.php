@@ -77,6 +77,8 @@ use ReflectionNamedType;
  * @uses \OCA\OpenRegister\Db\Tenancy\TenancyIdentityTrait
  * @uses \OCA\OpenRegister\Db\Support\SecretAtRest
  * @uses \OCA\OpenRegister\Db\Webhook
+ * @uses \OCA\OpenRegister\Db\Support\OpenedSecretMemo
+ * @uses \OCA\OpenRegister\AppInfo\ClassAliasMap
  */
 class MapperPagingGoldenTest extends TestCase {
 	use RecordingQueryBuilderTrait;

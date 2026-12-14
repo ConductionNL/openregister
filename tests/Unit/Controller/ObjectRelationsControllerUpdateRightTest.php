@@ -145,7 +145,7 @@ class ObjectRelationsControllerUpdateRightTest extends TestCase {
 		$this->relations->expects($this->never())->method('addExternalLink');
 
 		$this->assertSame(
-			expected: [403, ['error' => 'You may not change this object']],
+			expected: [403, ['error' => 'You may not change this object.']],
 			actual: $this->outcome(response: $controller->addLink(register: 'r', schema: 's', id: 'a'))
 		);
 		$this->assertCount(expectedCount: 1, haystack: $this->asked);
@@ -174,7 +174,7 @@ class ObjectRelationsControllerUpdateRightTest extends TestCase {
 		$this->relations->expects($this->never())->method('withdrawProseReferences');
 
 		$this->assertSame(
-			expected: [403, ['error' => 'You may not change this object']],
+			expected: [403, ['error' => 'You may not change this object.']],
 			actual: $this->outcome(response: $controller->removeReferences(register: 'r', schema: 's', id: 'a', anchor: 'p1'))
 		);
 	}//end testAReaderCannotWithdrawReferences()

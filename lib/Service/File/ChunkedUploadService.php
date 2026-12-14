@@ -107,36 +107,7 @@ class ChunkedUploadService {
 	 * @spec openspec/changes/archive/2026-12-05-large-file-handling/tasks.md#task-2-1
 	 */
 	public function open(UploadCaller $caller, array $declared): array {
-		$name   = trim((string) ($declared['name'] ?? ''));
-		$size   = ($declared['size'] ?? null);
-		$sha256 = strtolower((string) ($declared['sha256'] ?? ''));
-		if ($name === '' || str_contains($name, '/') === true) {
-			throw new FileActionRefusal(message: 'A file name without a slash is required', code: 400);
-		}
-
-		if (is_string($size) === true && ctype_digit($size) === true) {
-			$size = (int) $size;
-		}
-
-		if (is_int($size) === false || $size < 1) {
-			throw new FileActionRefusal(message: 'size must be a positive whole number of bytes', code: 400);
-		}
-
-		if (preg_match('/^[0-9a-f]{64}$/D', $sha256) !== 1) {
-			throw new FileActionRefusal(message: 'sha256 must be the 64 hex digit SHA-256 of the file', code: 400);
-		}
-
-		$session = new UploadSession();
-		$session->setUploadId(Uuid::v4()->toRfc4122());
-		$session->setUserId($caller->userId);
-		$session->setObjectUuid((string) ($caller->object->getUuid() ?? $caller->object->getId()));
-		$session->setName($name);
-		$session->setSize($size);
-		$session->setSha256($sha256);
-		$session->setPartSize($this->storage->settings->uploadSettings()['partSizeBytes']);
-		$session->setReceived('[]');
-		$session->setCreated($this->now());
-		$session->setExpiresAt($this->expiry());
+		$session = $this->newSession(caller: $caller, declaration: $this->declaration(declared: $declared));
 		$this->storage->sessions->insert($session);
 
 		return $this->plan(session: $session);
@@ -185,18 +156,7 @@ class ChunkedUploadService {
 	 * @spec openspec/changes/archive/2026-12-05-large-file-handling/tasks.md#task-2-1
 	 */
 	public function storePart(UploadSession $session, UploadPart $part): array {
-		if ($part->n < 1 || $part->n > $session->partCount()) {
-			throw new FileActionRefusal(message: sprintf('Part %d is not in this upload; it has parts 1 to %d', $part->n, $session->partCount()), code: 400);
-		}
-
-		$expected = $session->partLength(n: $part->n);
-		if (strlen($part->bytes) !== $expected) {
-			throw new FileActionRefusal(
-				message: sprintf('Part %d must be %d bytes, received %d', $part->n, $expected, strlen($part->bytes)),
-				code: 400
-			);
-		}
-
+		$this->assertPartFits(session: $session, part: $part);
 		$this->partsFolder(session: $session, create: true)->newFile(self::partName(n: $part->n), $part->bytes);
 		$session->markReceived(n: $part->n);
 		$session->setExpiresAt($this->expiry());
@@ -245,38 +205,15 @@ class ChunkedUploadService {
 	 * @spec openspec/changes/archive/2026-12-05-large-file-handling/tasks.md#task-3-1
 	 */
 	public function complete(UploadSession $session, ObjectEntity $object): File {
-		$missing = $session->missingParts();
-		if ($missing !== []) {
-			throw new FileActionRefusal(message: 'The upload is not complete; missing parts: ' . implode(', ', $missing), code: 409);
-		}
-
+		$this->assertAllPartsReceived(session: $session);
 		$assembled = $this->assemble(session: $session);
 		try {
-			if ($assembled['size'] !== $session->getSize()) {
-				throw new FileActionRefusal(
-					message: sprintf('Size mismatch: declared %d bytes, assembled %d', $session->getSize(), $assembled['size']),
-					code: 409
-				);
-			}
-
-			if (hash_equals($session->getSha256(), $assembled['sha256']) === false) {
-				throw new FileActionRefusal(message: 'Checksum mismatch: the assembled bytes do not have the declared SHA-256', code: 409);
-			}
-
+			$this->assertAssembledAsDeclared(session: $session, assembled: $assembled);
 			rewind($assembled['stream']);
-			// REQ-UMS-001: the assembled file is scanned before it is written; a refusal keeps the parts.
-			$check = ($this->output->malwareCheck ?? throw new UploadScanUnavailable());
-			$verdict = $check->scanPosted(fileName: $session->getName(), content: $assembled['stream']);
-			$file = $this->output->files->addFile(
-				target: new FileTarget(object: $object),
-				upload: new FileUpload(fileName: $session->getName(), content: $assembled['stream'], share: false)
-			);
-			$check->record(fileId: (int)$file->getId(), verdict: $verdict);
+			$file = $this->writeScanned(session: $session, target: new FileTarget(object: $object), stream: $assembled['stream']);
 		} finally {
 			// Nextcloud's file write closes the stream it was handed; close it only when it is still open.
-			if (is_resource($assembled['stream']) === true) {
-				fclose($assembled['stream']);
-			}
+			self::closeIfOpen(stream: $assembled['stream']);
 		}
 
 		$this->discard(session: $session);
@@ -342,32 +279,223 @@ class ChunkedUploadService {
 	private function assemble(UploadSession $session): array {
 		$folder = $this->partsFolder(session: $session, create: false);
 		$stream = fopen('php://temp/maxmemory:' . (8 * self::COPY_BUFFER), 'w+b');
-		$hash   = hash_init('sha256');
 		$size   = 0;
 		for ($n = 1; $n <= $session->partCount(); $n++) {
-			try {
-				$part = $folder?->getFile(self::partName(n: $n))->read();
-			} catch (NotFoundException) {
-				$part = null;
-			}
-
+			$part = self::openPart(folder: $folder, n: $n);
 			if (is_resource($part) === false) {
 				fclose($stream);
 				throw new FileActionRefusal(message: sprintf('The upload is not complete; missing parts: %d', $n), code: 409);
 			}
 
-			while (feof($part) === false) {
-				$chunk = (string) fread($part, self::COPY_BUFFER);
-				hash_update($hash, $chunk);
-				$size += strlen($chunk);
-				fwrite($stream, $chunk);
-			}
-
+			$size += (int) stream_copy_to_stream($part, $stream);
 			fclose($part);
 		}
 
-		return ['stream' => $stream, 'size' => $size, 'sha256' => hash_final($hash)];
+		return ['stream' => $stream, 'size' => $size, 'sha256' => self::sha256Of(stream: $stream)];
 	}//end assemble()
+
+	/**
+	 * Part n's bytes as a read stream.
+	 *
+	 * @param ISimpleFolder|null $folder The session's parts folder, null when absent.
+	 * @param int                $n      The part number.
+	 *
+	 * @return mixed The stream; anything else when the part cannot be read.
+	 */
+	private static function openPart(?ISimpleFolder $folder, int $n): mixed {
+		try {
+			return $folder?->getFile(self::partName(n: $n))->read();
+		} catch (NotFoundException) {
+			return null;
+		}
+	}//end openPart()
+
+	/**
+	 * The SHA-256 of a stream's whole content; the stream is left at its end.
+	 *
+	 * @param resource $stream The stream.
+	 *
+	 * @return string The hex digest.
+	 */
+	private static function sha256Of($stream): string {
+		rewind($stream);
+		$hash = hash_init('sha256');
+		while (feof($stream) === false) {
+			hash_update($hash, (string) fread($stream, self::COPY_BUFFER));
+		}
+
+		return hash_final($hash);
+	}//end sha256Of()
+
+	/**
+	 * Close a stream unless something already closed it.
+	 *
+	 * @param mixed $stream The stream.
+	 *
+	 * @return void
+	 */
+	private static function closeIfOpen(mixed $stream): void {
+		if (is_resource($stream) === true) {
+			fclose($stream);
+		}
+	}//end closeIfOpen()
+
+	/**
+	 * Refuse completion while a part is missing.
+	 *
+	 * @param UploadSession $session The session.
+	 *
+	 * @return void
+	 *
+	 * @throws FileActionRefusal With 409 naming the missing parts.
+	 */
+	private function assertAllPartsReceived(UploadSession $session): void {
+		$missing = $session->missingParts();
+		if ($missing !== []) {
+			throw new FileActionRefusal(message: 'The upload is not complete; missing parts: ' . implode(', ', $missing), code: 409);
+		}
+	}//end assertAllPartsReceived()
+
+	/**
+	 * Refuse assembled bytes whose size or SHA-256 differs from the declared ones.
+	 *
+	 * @param UploadSession                    $session   The session with the declared size and SHA-256.
+	 * @param array{size: int, sha256: string} $assembled The assembled size and SHA-256.
+	 *
+	 * @return void
+	 *
+	 * @throws FileActionRefusal With 409 naming the mismatch.
+	 */
+	private function assertAssembledAsDeclared(UploadSession $session, array $assembled): void {
+		if ($assembled['size'] !== $session->getSize()) {
+			throw new FileActionRefusal(
+				message: sprintf('Size mismatch: declared %d bytes, assembled %d', $session->getSize(), $assembled['size']),
+				code: 409
+			);
+		}
+
+		if (hash_equals($session->getSha256(), $assembled['sha256']) === false) {
+			throw new FileActionRefusal(message: 'Checksum mismatch: the assembled bytes do not have the declared SHA-256', code: 409);
+		}
+	}//end assertAssembledAsDeclared()
+
+	/**
+	 * Scan the assembled bytes, create the file on the object and record the scan.
+	 *
+	 * REQ-UMS-001: the assembled file is scanned before it is written; a refusal keeps the parts.
+	 *
+	 * @param UploadSession $session The session with the file name.
+	 * @param FileTarget    $target  The object the file is created on.
+	 * @param resource      $stream  The assembled bytes, rewound.
+	 *
+	 * @return File The created file.
+	 *
+	 * @throws UploadScanUnavailable When no malware check is wired.
+	 */
+	private function writeScanned(UploadSession $session, FileTarget $target, $stream): File {
+		$check = ($this->output->malwareCheck ?? throw new UploadScanUnavailable());
+		$verdict = $check->scanPosted(fileName: $session->getName(), content: $stream);
+		$file = $this->output->files->addFile(
+			target: $target,
+			upload: new FileUpload(fileName: $session->getName(), content: $stream, share: false)
+		);
+		$check->record(fileId: (int)$file->getId(), verdict: $verdict);
+
+		return $file;
+	}//end writeScanned()
+
+	/**
+	 * Refuse a part outside the plan or whose length differs from its range.
+	 *
+	 * @param UploadSession $session The session.
+	 * @param UploadPart    $part    The part.
+	 *
+	 * @return void
+	 *
+	 * @throws FileActionRefusal With 400 naming the fault.
+	 */
+	private function assertPartFits(UploadSession $session, UploadPart $part): void {
+		if ($part->n < 1 || $part->n > $session->partCount()) {
+			throw new FileActionRefusal(message: sprintf('Part %d is not in this upload; it has parts 1 to %d', $part->n, $session->partCount()), code: 400);
+		}
+
+		$expected = $session->partLength(n: $part->n);
+		if (strlen($part->bytes) !== $expected) {
+			throw new FileActionRefusal(
+				message: sprintf('Part %d must be %d bytes, received %d', $part->n, $expected, strlen($part->bytes)),
+				code: 400
+			);
+		}
+	}//end assertPartFits()
+
+	/**
+	 * The declared name, size and SHA-256, checked.
+	 *
+	 * @param array $declared The request body: name, size, sha256.
+	 *
+	 * @return array{name: string, size: int, sha256: string}
+	 *
+	 * @throws FileActionRefusal With 400 for a missing name, a size that is not positive or a SHA-256 that is not 64 hex digits.
+	 */
+	private function declaration(array $declared): array {
+		$name   = trim((string) ($declared['name'] ?? ''));
+		if ($name === '' || str_contains($name, '/') === true) {
+			throw new FileActionRefusal(message: 'A file name without a slash is required', code: 400);
+		}
+
+		$size   = self::declaredSize(size: ($declared['size'] ?? null));
+		$sha256 = strtolower((string) ($declared['sha256'] ?? ''));
+		if (preg_match('/^[0-9a-f]{64}$/D', $sha256) !== 1) {
+			throw new FileActionRefusal(message: 'sha256 must be the 64 hex digit SHA-256 of the file', code: 400);
+		}
+
+		return ['name' => $name, 'size' => $size, 'sha256' => $sha256];
+	}//end declaration()
+
+	/**
+	 * The declared size as a positive whole number of bytes; a string of digits counts.
+	 *
+	 * @param mixed $size The declared size.
+	 *
+	 * @return int
+	 *
+	 * @throws FileActionRefusal With 400 when it is not a positive whole number.
+	 */
+	private static function declaredSize(mixed $size): int {
+		if (is_string($size) === true && ctype_digit($size) === true) {
+			$size = (int) $size;
+		}
+
+		if (is_int($size) === false || $size < 1) {
+			throw new FileActionRefusal(message: 'size must be a positive whole number of bytes', code: 400);
+		}
+
+		return $size;
+	}//end declaredSize()
+
+	/**
+	 * A new session for a checked declaration, not yet stored.
+	 *
+	 * @param UploadCaller                                    $caller      The user opening it and the object the file is for.
+	 * @param array{name: string, size: int, sha256: string} $declaration The checked declaration.
+	 *
+	 * @return UploadSession
+	 */
+	private function newSession(UploadCaller $caller, array $declaration): UploadSession {
+		$session = new UploadSession();
+		$session->setUploadId(Uuid::v4()->toRfc4122());
+		$session->setUserId($caller->userId);
+		$session->setObjectUuid((string) ($caller->object->getUuid() ?? $caller->object->getId()));
+		$session->setName($declaration['name']);
+		$session->setSize($declaration['size']);
+		$session->setSha256($declaration['sha256']);
+		$session->setPartSize($this->storage->settings->uploadSettings()['partSizeBytes']);
+		$session->setReceived('[]');
+		$session->setCreated($this->now());
+		$session->setExpiresAt($this->expiry());
+
+		return $session;
+	}//end newSession()
 
 	/**
 	 * Delete the session's parts and its row.

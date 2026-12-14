@@ -196,6 +196,20 @@ class ChangeGateListenerDecisionTest extends TestCase {
 		$this->assertSame(7, $this->provisioned[0]['anchor']->registerId);
 	}
 
+	public function testARecordWhoseRegisterIsNoIdAnchorsItsSequenceWithoutARegister(): void {
+		$this->installer->method('compile')->willReturn(['templateId' => 't', 'positions' => [['role' => 'r']]]);
+		$new = $this->supplier(['iban' => 'NL02NEW']);
+		$new->setRegister('leveranciers');
+		$old = $this->supplier(['iban' => 'NL01OLD']);
+		$old->setRegister('leveranciers');
+		$event = new ObjectUpdatingEvent(newObject: $new, oldObject: $old);
+
+		$this->listener()->handle($event);
+
+		$this->assertCount(1, $this->provisioned);
+		$this->assertNull($this->provisioned[0]['anchor']->registerId);
+	}
+
 	public function testAHeldCreateAnchorsTheSequenceOnTheReservedUuid(): void {
 		$this->installer->method('compile')->willReturn(['templateId' => 't', 'positions' => [['role' => 'r']]]);
 		$this->schemas = $this->createMock(SchemaMapperInterface::class);

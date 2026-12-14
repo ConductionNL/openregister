@@ -58,6 +58,7 @@ use PHPUnit\Framework\TestCase;
  * @uses \OCA\OpenRegister\Contract\ObjectFindOptions
  * @uses \OCA\OpenRegister\Service\Form\JourneyRunLookup
  * @uses \OCA\OpenRegister\Service\Form\JourneyStepInput
+ * @uses \OCA\OpenRegister\Service\Form\JourneyRepeatItem
  */
 class JourneyRunServiceTest extends TestCase {
 
@@ -293,6 +294,24 @@ class JourneyRunServiceTest extends TestCase {
 		$this->assertSame('out-of-step', $refusal->getFindings()[0]['code']);
 		$this->assertCount(1, $refusal->getFindings());
 	}//end testAnAnswerForALaterStepsFieldIsRefused()
+
+	/**
+	 * Every out-of-step field gets its own finding, in the order answered, naming the field and the step.
+	 *
+	 * @return void
+	 */
+	public function testEachOutOfStepFieldIsItsOwnFindingInAnswerOrder(): void {
+		$refusal = $this->refusal(
+			fn () => $this->service(body: $this->registration())->save(
+				input: new JourneyStepInput(journeyId: 'journey-1', stepId: 'about', answers: ['zip' => '1234', 'kind' => 'company', 'email' => 'a@acme.nl']),
+				submitter: new FormSubmitter()
+			)
+		);
+
+		$this->assertSame(422, $refusal->getStatus());
+		$this->assertSame(['zip', 'email'], array_column($refusal->getFindings(), 'field'));
+		$this->assertSame('The field email is not asked for at step about.', $refusal->getFindings()[1]['message']);
+	}//end testEachOutOfStepFieldIsItsOwnFindingInAnswerOrder()
 
 	/**
 	 * Saving part-way saves a draft of the first destination and activates nothing.

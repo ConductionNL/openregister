@@ -41,6 +41,7 @@ use PHPUnit\Framework\TestCase;
 #[CoversClass(InstanceSetEncryption::class)]
 #[UsesClass(EncryptedSetHeader::class)]
 #[UsesClass(JobKeyRequest::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Service\Exchange\EncryptedSetException::class)]
 final class InstanceSetEncryptionPathsTest extends TestCase {
 
 	/**

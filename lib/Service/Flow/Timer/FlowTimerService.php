@@ -161,19 +161,27 @@ class FlowTimerService implements FlowTimerControlInterface {
 		}
 
 		$timer = $this->factory()->build(config: $config, act: $act);
-		$calendar = WorkingCalendarScope::ofTimer(timer: $timer)->calendarFrom(calendars: $this->arithmetic->calendars);
-
-		// Arm-time validation is AUTHORITATIVE: resolve the ladder and check
-		// every preBreach rung on the timeline before anything is written.
-		$this->deadlines()->recompute(scope: new FlowTimerScope(timer: $timer, calendar: $calendar), firedKeys: []);
-		$rungs = $this->arithmetic->ladder->resolveLadder(timer: $timer)['rungs'];
-		$this->arithmetic->ladder->validateAgainstTimeline(
-			timeline: new RungTimeline(rungs: $rungs, fireAt: $timer->getFireAt(), firedKeys: [], calendar: $calendar),
-			anchorAt: $timer->getAnchorAt()
-		);
+		$this->validateArmed(scope: $this->scope(timer: $timer));
 
 		return $this->transactional(mutation: fn (): FlowTimer => $this->insertArmed(timer: $timer, act: $act));
 	}//end arm()
+
+	/**
+	 * Arm-time validation is AUTHORITATIVE: derive the deadline, resolve the ladder and
+	 * check every preBreach rung on the timeline before anything is written.
+	 *
+	 * @param FlowTimerScope $scope The unsaved timer and its calendar.
+	 *
+	 * @return void
+	 */
+	private function validateArmed(FlowTimerScope $scope): void {
+		$this->deadlines()->recompute(scope: $scope, firedKeys: []);
+		$rungs = $this->arithmetic->ladder->resolveLadder(timer: $scope->timer)['rungs'];
+		$this->arithmetic->ladder->validateAgainstTimeline(
+			timeline: new RungTimeline(rungs: $rungs, fireAt: $scope->timer->getFireAt(), firedKeys: [], calendar: $scope->calendar),
+			anchorAt: $scope->timer->getAnchorAt()
+		);
+	}//end validateArmed()
 
 	/**
 	 * Insert a validated timer, record that it was armed and project it.
@@ -217,32 +225,52 @@ class FlowTimerService implements FlowTimerControlInterface {
 	 * @spec openspec/specs/flow-business-timers/spec.md#requirement-a-suspended-deadline-holds-elapsed-time-not-a-moment
 	 */
 	public function suspend(TimerSuspension $suspension, FlowTimerAct $act): FlowTimer {
-		$timer = $this->suspendableTimer(suspension: $suspension);
-		$calendar = WorkingCalendarScope::ofTimer(timer: $timer)->calendarFrom(calendars: $this->arithmetic->calendars);
-		$priorFireAt = $timer->getFireAt();
-		$consumed = $this->arithmetic->calculator->measure(
-			span: new CalendarSpan(from: $timer->getRunningSince(), to: $act->now, calendar: $calendar),
-			unit: (string)$timer->getBudgetUnit()
-		);
+		$scope = $this->scope(timer: $this->suspendableTimer(suspension: $suspension));
+		$entry = $this->suspensionEntry(suspension: $suspension, act: $act)->withFireMoments(prior: $scope->timer->getFireAt(), next: null);
+		$this->addConsumed(scope: $scope, now: $act->now);
+		$scope->timer->setSuspendedSince($this->mutable(value: $act->now));
+		$this->markSuspended(timer: $scope->timer, reason: $suspension->reason);
 
 		return $this->transactional(
-			mutation: function () use ($timer, $calendar, $consumed, $suspension, $act, $priorFireAt): FlowTimer {
-				$timer->setConsumedValue((float)$timer->getConsumedValue() + max(0.0, $consumed));
-				$timer->setRunningSince(null);
-				$timer->setSuspendedSince($this->mutable(value: $act->now));
-				$timer->setSuspendReason($suspension->reason);
-				$timer->setState(FlowTimer::STATE_SUSPENDED);
-				$this->recomputeFromLedger(timer: $timer, calendar: $calendar);
-				$persisted = $this->storage->timers->update($timer);
-
-				$entry = $this->suspensionEntry(suspension: $suspension, act: $act);
-				$this->record(timer: $persisted, entry: $entry->withFireMoments(prior: $priorFireAt, next: null));
+			mutation: function () use ($scope, $entry, $suspension): FlowTimer {
+				$persisted = $this->persistRecomputed(scope: $scope);
+				$this->record(timer: $persisted, entry: $entry);
 				$this->projection()->project(timer: $persisted, suspendedUntil: $suspension->until);
 
 				return $persisted;
 			}
 		);
 	}//end suspend()
+
+	/**
+	 * Add the time a running timer consumed since it last started to its consumed value.
+	 *
+	 * @param FlowTimerScope    $scope The running timer, mutated in place, and its calendar.
+	 * @param DateTimeImmutable $now   The clock.
+	 *
+	 * @return void
+	 */
+	private function addConsumed(FlowTimerScope $scope, DateTimeImmutable $now): void {
+		$consumed = $this->arithmetic->calculator->measure(
+			span: new CalendarSpan(from: $scope->timer->getRunningSince(), to: $now, calendar: $scope->calendar),
+			unit: (string)$scope->timer->getBudgetUnit()
+		);
+		$scope->timer->setConsumedValue((float)$scope->timer->getConsumedValue() + max(0.0, $consumed));
+	}//end addConsumed()
+
+	/**
+	 * Stop a timer's running segment and mark it suspended for a reason.
+	 *
+	 * @param FlowTimer $timer  The timer, mutated in place.
+	 * @param string    $reason Why it is suspended.
+	 *
+	 * @return void
+	 */
+	private function markSuspended(FlowTimer $timer, string $reason): void {
+		$timer->setRunningSince(null);
+		$timer->setSuspendReason($reason);
+		$timer->setState(FlowTimer::STATE_SUSPENDED);
+	}//end markSuspended()
 
 	/**
 	 * The armed timer a suspension names.
@@ -309,39 +337,60 @@ class FlowTimerService implements FlowTimerControlInterface {
 	 * @spec openspec/specs/flow-business-timers/spec.md#requirement-a-suspended-deadline-holds-elapsed-time-not-a-moment
 	 */
 	public function resume(TimerDecision $decision, FlowTimerAct $act): FlowTimer {
-		$now = $act->now;
-		$timer = $this->storage->timers->findByUuid(uuid: $decision->uuid);
-		if ($timer->getState() !== FlowTimer::STATE_SUSPENDED) {
-			throw new FlowTimerStateException(
-				message: sprintf("Timer '%s' cannot be resumed: its state is '%s', not 'suspended'.", $decision->uuid, (string)$timer->getState())
-			);
-		}
-
-		$calendar = WorkingCalendarScope::ofTimer(timer: $timer)->calendarFrom(calendars: $this->arithmetic->calendars);
+		$scope = $this->scope(timer: $this->resumableTimer(uuid: $decision->uuid));
+		$entry = new FlowTimerLedgerEntry(type: FlowTimerEvent::TYPE_RESUMED, actor: $act->actor, reason: (string)$decision->reason, moment: $act->now);
 
 		return $this->transactional(
-			mutation: function () use ($timer, $calendar, $decision, $act, $now): FlowTimer {
-				$suspendedSince = $timer->getSuspendedSince();
-				if ($suspendedSince !== null) {
-					$timer->setSuspendedTotalSeconds(
-						(int)$timer->getSuspendedTotalSeconds() + max(0, ($now->getTimestamp() - $suspendedSince->getTimestamp()))
-					);
-				}
+			mutation: function () use ($scope, $entry, $act): FlowTimer {
+				$this->markResumed(timer: $scope->timer, now: $act->now);
+				$persisted = $this->persistRecomputed(scope: $scope);
 
-				$timer->setRunningSince($this->mutable(value: $now));
-				$timer->setSuspendedSince(null);
-				$timer->setSuspendReason(null);
-				$timer->setState(FlowTimer::STATE_ARMED);
-				$this->recomputeFromLedger(timer: $timer, calendar: $calendar);
-				$persisted = $this->storage->timers->update($timer);
-				$entry = new FlowTimerLedgerEntry(type: FlowTimerEvent::TYPE_RESUMED, actor: $act->actor, reason: (string)$decision->reason, moment: $now);
-				$this->record(timer: $persisted, entry: $entry->withFireMoments(prior: null, next: $persisted->getFireAt()));
-				$this->projection()->project(timer: $persisted);
-
-				return $persisted;
+				return $this->recordAndProject(timer: $persisted, entry: $entry->withFireMoments(prior: null, next: $persisted->getFireAt()));
 			}
 		);
 	}//end resume()
+
+	/**
+	 * The timer a resume acts on, which must be suspended.
+	 *
+	 * @param string $uuid The timer's UUID.
+	 *
+	 * @return FlowTimer
+	 *
+	 * @throws FlowTimerStateException When the timer is not suspended.
+	 */
+	private function resumableTimer(string $uuid): FlowTimer {
+		$timer = $this->storage->timers->findByUuid(uuid: $uuid);
+		if ($timer->getState() !== FlowTimer::STATE_SUSPENDED) {
+			throw new FlowTimerStateException(
+				message: sprintf("Timer '%s' cannot be resumed: its state is '%s', not 'suspended'.", $uuid, (string)$timer->getState())
+			);
+		}
+
+		return $timer;
+	}//end resumableTimer()
+
+	/**
+	 * Bank the suspended span and arm the timer again, running from now.
+	 *
+	 * @param FlowTimer         $timer The suspended timer.
+	 * @param DateTimeInterface $now   The resume moment.
+	 *
+	 * @return void
+	 */
+	private function markResumed(FlowTimer $timer, DateTimeInterface $now): void {
+		$suspendedSince = $timer->getSuspendedSince();
+		if ($suspendedSince !== null) {
+			$timer->setSuspendedTotalSeconds(
+				(int)$timer->getSuspendedTotalSeconds() + max(0, ($now->getTimestamp() - $suspendedSince->getTimestamp()))
+			);
+		}
+
+		$timer->setRunningSince($this->mutable(value: $now));
+		$timer->setSuspendedSince(null);
+		$timer->setSuspendReason(null);
+		$timer->setState(FlowTimer::STATE_ARMED);
+	}//end markResumed()
 
 	/**
 	 * Extend a timer (verdaging) through the STANDARD path, bounded by `extension_max`.
@@ -439,36 +488,44 @@ class FlowTimerService implements FlowTimerControlInterface {
 	 */
 	private function reanchor(TimerDecision $decision, FlowTimerAct $act, ?TimerCalendarSwitch $switch=null): FlowTimer {
 		$prior = $this->supersedableTimer(decision: $decision);
-		$calendar = WorkingCalendarScope::ofTimer(timer: $prior)->calendarFrom(calendars: $this->arithmetic->calendars);
-		$successor = $this->factory()->successor(
-			scope: new FlowTimerScope(timer: $prior, calendar: $calendar),
-			act: $act
-		);
-		$successorCalendar = $calendar;
-		if ($switch !== null) {
-			// The anchor did NOT move, the calendar under it did: the successor
-			// keeps the anchor and the running segment, and is measured on the
-			// calendar its new record type names (identity-survives-a-move 1.2).
-			$successor->setAnchorAt($prior->getAnchorAt());
-			$successor->setRunningSince($prior->getRunningSince());
-			$successorCalendar = $this->switchCalendar(timer: $successor, switch: $switch);
-		}
-
+		$priorScope = $this->scope(timer: $prior);
+		$successor = $this->factory()->successor(scope: $priorScope, act: $act);
+		$next = new FlowTimerScope(timer: $successor, calendar: $this->successorCalendar(successor: $successor, prior: $priorScope, switch: $switch));
 		$priorFired = $this->storage->fires->findByTimer(timerUuid: $decision->uuid);
+		$succession = new TimerSuccession(prior: $prior, priorFireAt: $prior->getFireAt(), priorFired: $priorFired, act: $act);
+		$entry = $this->supersededEntry(decision: $decision, act: $act)->withFireMoments(prior: $succession->priorFireAt, next: $successor->getFireAt());
 
 		return $this->transactional(
-			mutation: function () use ($prior, $successor, $priorFired, $calendar, $successorCalendar, $decision, $act): FlowTimer {
-				$succession = new TimerSuccession(prior: $prior, priorFireAt: $prior->getFireAt(), priorFired: $priorFired, act: $act);
-				$entry = $this->supersededEntry(decision: $decision, act: $act);
-				$this->closeSuperseded(
-					scope: new FlowTimerScope(timer: $prior, calendar: $calendar),
-					entry: $entry->withFireMoments(prior: $succession->priorFireAt, next: $successor->getFireAt())
-				);
+			mutation: function () use ($priorScope, $entry, $next, $succession): FlowTimer {
+				$this->closeSuperseded(scope: $priorScope, entry: $entry);
 
-				return $this->armSuccessor(scope: new FlowTimerScope(timer: $successor, calendar: $successorCalendar), succession: $succession);
+				return $this->armSuccessor(scope: $next, succession: $succession);
 			}
 		);
 	}//end reanchor()
+
+	/**
+	 * The calendar a successor is measured on: its predecessor's, or the one a switch names.
+	 *
+	 * @param FlowTimer                $successor The unsaved successor, mutated in place on a switch.
+	 * @param FlowTimerScope           $prior     The superseded timer and its calendar.
+	 * @param TimerCalendarSwitch|null $switch    The calendar the successor moves to, if any.
+	 *
+	 * @return WorkingCalendar The successor's calendar.
+	 */
+	private function successorCalendar(FlowTimer $successor, FlowTimerScope $prior, ?TimerCalendarSwitch $switch): WorkingCalendar {
+		if ($switch === null) {
+			return $prior->calendar;
+		}
+
+		// The anchor did NOT move, the calendar under it did: the successor
+		// keeps the anchor and the running segment, and is measured on the
+		// calendar its new record type names (identity-survives-a-move 1.2).
+		$successor->setAnchorAt($prior->timer->getAnchorAt());
+		$successor->setRunningSince($prior->timer->getRunningSince());
+
+		return $this->switchCalendar(timer: $successor, switch: $switch);
+	}//end successorCalendar()
 
 	/**
 	 * Insert a successor, inherit a fire row for every rung still in the past under its
@@ -621,27 +678,38 @@ class FlowTimerService implements FlowTimerControlInterface {
 		$count = 0;
 		foreach ($open as $timer) {
 			$switch = TimerCalendarSwitch::forTimer(timer: $timer, calendarSlug: $slug, recordType: $recordType);
-			if ($switch === null) {
-				continue;
-			}
-
-			if ($timer->getState() === FlowTimer::STATE_SUSPENDED) {
-				$switch->applyTo(timer: $timer);
-				$this->storage->timers->update($timer);
+			if ($switch !== null) {
+				$this->recalendar(timer: $timer, switch: $switch, change: $change);
 				$count++;
-				continue;
 			}
-
-			$this->reanchor(
-				decision: new TimerDecision(uuid: (string)$timer->getUuid(), reason: $change->reason),
-				act: new FlowTimerAct(actor: $change->actor, now: $this->instant(now: $change->now), when: ($timer->getAnchorAt() ?? $timer->getRunningSince())),
-				switch: $switch
-			);
-			$count++;
 		}
 
 		return $count;
 	}//end recalendarForSubject()
+
+	/**
+	 * Move one open timer onto the calendar a switch names: a suspended timer only
+	 * changes calendar, a running one is re-anchored onto a successor.
+	 *
+	 * @param FlowTimer           $timer  The open timer.
+	 * @param TimerCalendarSwitch $switch The calendar it moves to.
+	 * @param TimerChange         $change Why, the actor and the clock.
+	 *
+	 * @return void
+	 */
+	private function recalendar(FlowTimer $timer, TimerCalendarSwitch $switch, TimerChange $change): void {
+		if ($timer->getState() === FlowTimer::STATE_SUSPENDED) {
+			$switch->applyTo(timer: $timer);
+			$this->storage->timers->update($timer);
+			return;
+		}
+
+		$this->reanchor(
+			decision: new TimerDecision(uuid: (string)$timer->getUuid(), reason: $change->reason),
+			act: new FlowTimerAct(actor: $change->actor, now: $this->instant(now: $change->now), when: ($timer->getAnchorAt() ?? $timer->getRunningSince())),
+			switch: $switch
+		);
+	}//end recalendar()
 
 	/**
 	 * Cancel every OPEN timer a run terminality reaches: the run as subject,
@@ -724,14 +792,27 @@ class FlowTimerService implements FlowTimerControlInterface {
 			// defend.
 			'unrolledAt' => $timer->getUnrolledAt()?->format('c'),
 			'rolledBy' => $timer->getRolledBy(),
-			// The instants stay UTC; beside them the date as the organisation
-			// reads it, in the calendar's zone and naming it (calendar-time-zone
-			// 2.3), so a handler is not left converting a statutory deadline.
-			'timeZone' => $scope->calendar->getTimezone(),
-			'fireAtLocal' => $this->localDate(moment: $timer->getFireAt(), zone: $scope->calendar->getTimezone()),
-			'unrolledAtLocal' => $this->localDate(moment: $timer->getUnrolledAt(), zone: $scope->calendar->getTimezone()),
-		];
+		] + $this->localMoments(scope: $scope);
 	}//end describe()
+
+	/**
+	 * The instants stay UTC; beside them the date as the organisation reads it, in
+	 * the calendar's zone and naming it (calendar-time-zone 2.3), so a handler is not
+	 * left converting a statutory deadline.
+	 *
+	 * @param FlowTimerScope $scope The timer and its calendar.
+	 *
+	 * @return array{timeZone: string, fireAtLocal: string|null, unrolledAtLocal: string|null}
+	 */
+	private function localMoments(FlowTimerScope $scope): array {
+		$zone = $scope->calendar->getTimezone();
+
+		return [
+			'timeZone' => $zone,
+			'fireAtLocal' => $this->localDate(moment: $scope->timer->getFireAt(), zone: $zone),
+			'unrolledAtLocal' => $this->localDate(moment: $scope->timer->getUnrolledAt(), zone: $zone),
+		];
+	}//end localMoments()
 
 	/**
 	 * An instant as a local date in a zone, naming the zone: `2027-06-30 23:59 Europe/Amsterdam`.
@@ -806,10 +887,7 @@ class FlowTimerService implements FlowTimerControlInterface {
 			return false;
 		}
 
-		$timer->setState(FlowTimer::STATE_FIRED);
-		$timer->setFiredAt($this->mutable(value: $now));
-		$timer->setBreached(true);
-		$timer->setNextRungAt(null);
+		$this->markFired(timer: $timer, now: $now);
 		$this->storage->timers->update($timer);
 
 		$entry = $this->expiryEntry(timer: $timer, now: $now);
@@ -821,6 +899,21 @@ class FlowTimerService implements FlowTimerControlInterface {
 
 		return true;
 	}//end fireExpiry()
+
+	/**
+	 * Mark a claimed timer fired and breached; no rung follows a fired timer.
+	 *
+	 * @param FlowTimer         $timer The timer, mutated in place.
+	 * @param DateTimeInterface $now   The fire moment.
+	 *
+	 * @return void
+	 */
+	private function markFired(FlowTimer $timer, DateTimeInterface $now): void {
+		$timer->setState(FlowTimer::STATE_FIRED);
+		$timer->setFiredAt($this->mutable(value: $now));
+		$timer->setBreached(true);
+		$timer->setNextRungAt(null);
+	}//end markFired()
 
 	/**
 	 * The ledger entry an expiry records: `breached` for a statutory term, `fired` otherwise.
@@ -883,37 +976,70 @@ class FlowTimerService implements FlowTimerControlInterface {
 			return 0;
 		}
 
-		$calendar = WorkingCalendarScope::ofTimer(timer: $timer)->calendarFrom(calendars: $this->arithmetic->calendars);
+		$scope = $this->scope(timer: $timer);
 		$ladder = $this->arithmetic->ladder->resolveLadder(timer: $timer);
-		$firedKeys = $this->firedKeys(timerUuid: (string)$timer->getUuid());
-		$subject = $this->projection()->subjectTask(timer: $timer);
-		$fired = 0;
+		$timeline = $this->ledgerTimeline(scope: $scope, rungs: $ladder['rungs']);
+		$audience = new EscalationAudience(subject: $this->projection()->subjectTask(timer: $timer), roleBindings: $ladder['roleBindings']);
+		$due = $this->arithmetic->ladder->dueRungs(timeline: $timeline, now: $now);
+		$fired = $this->fireDue(pass: new RungPass(timer: $timer, audience: $audience, now: $now), due: $due);
 
-		$due = $this->arithmetic->ladder->dueRungs(
-			timeline: new RungTimeline(rungs: $ladder['rungs'], fireAt: $timer->getFireAt(), firedKeys: $firedKeys, calendar: $calendar),
-			now: $now
-		);
-		foreach ($due as $entry) {
-			$rung = $entry['rung'];
-			$audience = new EscalationAudience(subject: $subject, roleBindings: $ladder['roleBindings']);
-			$recipients = $this->arithmetic->ladder->resolveRecipients(rung: $rung, audience: $audience);
-
-			$row = $this->rungFire(timer: $timer, rung: $rung);
-			$row->setFiredAt($this->mutable(value: $now));
-			$firedKeys[] = (string)$rung['key'];
-
-			$notice = $this->rungNotice(rung: $rung, recipients: $recipients);
-			$event = new FlowTimerFiredEvent(timer: $timer, firing: $this->rungFiring(rung: $rung), notice: $notice);
-			if ($this->raiseClaimed(fire: $row, event: $event) === true) {
-				$fired++;
-			}
-		}//end foreach
-
-		$this->deadlines()->recompute(scope: new FlowTimerScope(timer: $timer, calendar: $calendar), firedKeys: $firedKeys);
+		$firedKeys = array_merge($timeline->firedKeys, array_map(static fn (array $entry): string => (string)$entry['rung']['key'], $due));
+		$this->deadlines()->recompute(scope: $scope, firedKeys: $firedKeys);
 		$this->storage->timers->update($timer);
 
 		return $fired;
 	}//end fireRungs()
+
+	/**
+	 * A timer's rungs placed against its fire moment, minus the rungs already in its ledger.
+	 *
+	 * @param FlowTimerScope                   $scope The armed timer and its calendar.
+	 * @param array<int, array<string, mixed>> $rungs The resolved rungs.
+	 *
+	 * @return RungTimeline The timeline.
+	 */
+	private function ledgerTimeline(FlowTimerScope $scope, array $rungs): RungTimeline {
+		$firedKeys = $this->firedKeys(timerUuid: (string)$scope->timer->getUuid());
+
+		return new RungTimeline(rungs: $rungs, fireAt: $scope->timer->getFireAt(), firedKeys: $firedKeys, calendar: $scope->calendar);
+	}//end ledgerTimeline()
+
+	/**
+	 * Claim and raise every due rung of one pass; a rung another pass already owns is skipped.
+	 *
+	 * @param RungPass                         $pass The timer, its audience and the clock.
+	 * @param array<int, array<string, mixed>> $due  The due entries, each with its `rung`.
+	 *
+	 * @return int How many rungs THIS pass raised.
+	 */
+	private function fireDue(RungPass $pass, array $due): int {
+		$fired = 0;
+		foreach ($due as $entry) {
+			$event = $this->rungEvent(rung: $entry['rung'], pass: $pass);
+			$row = $this->rungFire(timer: $pass->timer, rung: $entry['rung']);
+			$row->setFiredAt($this->mutable(value: $pass->now));
+			if ($this->raiseClaimed(fire: $row, event: $event) === true) {
+				$fired++;
+			}
+		}
+
+		return $fired;
+	}//end fireDue()
+
+	/**
+	 * The fired event a due rung raises, noticing the recipients its audience resolves to.
+	 *
+	 * @param array<string, mixed> $rung The resolved rung.
+	 * @param RungPass             $pass The timer, the subject task and the ladder's role bindings.
+	 *
+	 * @return FlowTimerFiredEvent
+	 */
+	private function rungEvent(array $rung, RungPass $pass): FlowTimerFiredEvent {
+		$recipients = $this->arithmetic->ladder->resolveRecipients(rung: $rung, audience: $pass->audience);
+		$notice     = $this->rungNotice(rung: $rung, recipients: $recipients);
+
+		return new FlowTimerFiredEvent(timer: $pass->timer, firing: $this->rungFiring(rung: $rung), notice: $notice);
+	}//end rungEvent()
 
 	/**
 	 * Claim a rung by inserting its fire row and, only when this call owns it, raise its transition.
@@ -1007,16 +1133,32 @@ class FlowTimerService implements FlowTimerControlInterface {
 			);
 		}
 
-		if ($timer->getFireAt() !== null && $timer->getFireAt() <= $now) {
-			throw new FlowTimerStateException(
-				message: sprintf(
-					"Timer '%s' cannot be extended: its fire moment %s has passed. A term that has run out cannot be lengthened retroactively.",
-					(string)$timer->getUuid(),
-					$timer->getFireAt()->format('c')
-				)
-			);
-		}
+		$this->assertNotRunOut(timer: $timer, now: $now);
 	}//end assertExtendable()
+
+	/**
+	 * Refuse an extension on an open timer whose fire moment has passed.
+	 *
+	 * @param FlowTimer         $timer The open timer.
+	 * @param DateTimeImmutable $now   The clock.
+	 *
+	 * @return void
+	 *
+	 * @throws FlowTimerStateException When its fire moment has passed.
+	 */
+	private function assertNotRunOut(FlowTimer $timer, DateTimeImmutable $now): void {
+		if ($timer->getFireAt() === null || $timer->getFireAt() > $now) {
+			return;
+		}
+
+		throw new FlowTimerStateException(
+			message: sprintf(
+				"Timer '%s' cannot be extended: its fire moment %s has passed. A term that has run out cannot be lengthened retroactively.",
+				(string)$timer->getUuid(),
+				$timer->getFireAt()->format('c')
+			)
+		);
+	}//end assertNotRunOut()
 
 	/**
 	 * The shared body of extend() and extendWithOverride().
@@ -1029,29 +1171,53 @@ class FlowTimerService implements FlowTimerControlInterface {
 	 * @throws FlowTimerValidationException When the rationale is empty or the amount is not positive.
 	 */
 	private function applyExtension(FlowTimer $timer, TimerExtensionGrant $grant): FlowTimer {
-		$extension = $grant->extension;
-		$act = $grant->act;
-		$extension->assertValid();
-
-		$calendar = WorkingCalendarScope::ofTimer(timer: $timer)->calendarFrom(calendars: $this->arithmetic->calendars);
-		$added = $this->addedBudget(extension: $extension, scope: new FlowTimerScope(timer: $timer, calendar: $calendar));
+		$grant->extension->assertValid();
+		$scope = $this->scope(timer: $timer);
+		$added = $this->addedBudget(extension: $grant->extension, scope: $scope);
+		$entry = $this->extensionEntry(grant: $grant, added: $added);
 
 		return $this->transactional(
-			mutation: function () use ($timer, $calendar, $added, $extension, $act): FlowTimer {
-				$priorFireAt = $timer->getFireAt();
-				$timer->setBudgetValue((float)$timer->getBudgetValue() + $added);
-				$timer->setExtensionCount((int)$timer->getExtensionCount() + 1);
-				$this->recomputeFromLedger(timer: $timer, calendar: $calendar);
-				$persisted = $this->storage->timers->update($timer);
-				$entry = new FlowTimerLedgerEntry(type: FlowTimerEvent::TYPE_EXTENDED, actor: $act->actor, reason: $extension->reason(), moment: $act->now);
-				$entry = $entry->withFireMoments(prior: $priorFireAt, next: $persisted->getFireAt());
-				$this->record(timer: $persisted, entry: $entry->withBasis(basis: $extension->basis, impact: $added));
-				$this->projection()->project(timer: $persisted);
+			mutation: function () use ($scope, $added, $entry): FlowTimer {
+				$priorFireAt = $scope->timer->getFireAt();
+				$this->addBudget(timer: $scope->timer, added: $added);
+				$persisted = $this->persistRecomputed(scope: $scope);
 
-				return $persisted;
+				return $this->recordAndProject(timer: $persisted, entry: $entry->withFireMoments(prior: $priorFireAt, next: $persisted->getFireAt()));
 			}
 		);
 	}//end applyExtension()
+
+	/**
+	 * The ledger entry an extension records, with its basis and the budget it added.
+	 *
+	 * @param TimerExtensionGrant $grant The extension and the act granting it.
+	 * @param float               $added The budget added, in the timer's unit.
+	 *
+	 * @return FlowTimerLedgerEntry The extended entry, without fire moments.
+	 */
+	private function extensionEntry(TimerExtensionGrant $grant, float $added): FlowTimerLedgerEntry {
+		$entry = new FlowTimerLedgerEntry(
+			type: FlowTimerEvent::TYPE_EXTENDED,
+			actor: $grant->act->actor,
+			reason: $grant->extension->reason(),
+			moment: $grant->act->now
+		);
+
+		return $entry->withBasis(basis: $grant->extension->basis, impact: $added);
+	}//end extensionEntry()
+
+	/**
+	 * Add budget to a timer and count the extension.
+	 *
+	 * @param FlowTimer $timer The timer, mutated in place.
+	 * @param float     $added The budget to add, in the timer's unit.
+	 *
+	 * @return void
+	 */
+	private function addBudget(FlowTimer $timer, float $added): void {
+		$timer->setBudgetValue((float)$timer->getBudgetValue() + $added);
+		$timer->setExtensionCount((int)$timer->getExtensionCount() + 1);
+	}//end addBudget()
 
 	/**
 	 * An extension's amount converted into the timer's budget unit on its calendar.
@@ -1127,21 +1293,34 @@ class FlowTimerService implements FlowTimerControlInterface {
 	private function inheritFires(FlowTimer $successor, array $fires): array {
 		$inherited = [];
 		foreach ($fires as $fire) {
-			$row = new FlowTimerFire();
-			$row->setTimerUuid((string)$successor->getUuid());
-			$row->setRungKey((string)$fire->getRungKey());
-			$row->setFiredAt($fire->getFiredAt());
-			$row->setTransitionAction($fire->getTransitionAction());
-			$row->setRecipientRoles($fire->getRecipientRoles());
-			$row->setPriority($fire->getPriority());
-			$row->setInherited(true);
-			if ($this->storage->fires->claim(fire: $row) !== null) {
+			if ($this->storage->fires->claim(fire: $this->inheritedFire(successor: $successor, fire: $fire)) !== null) {
 				$inherited[] = (string)$fire->getRungKey();
 			}
 		}
 
 		return $inherited;
 	}//end inheritFires()
+
+	/**
+	 * A predecessor's fire row copied onto its successor, marked inherited.
+	 *
+	 * @param FlowTimer     $successor The persisted successor.
+	 * @param FlowTimerFire $fire      The predecessor's row.
+	 *
+	 * @return FlowTimerFire The unsaved inherited row.
+	 */
+	private function inheritedFire(FlowTimer $successor, FlowTimerFire $fire): FlowTimerFire {
+		$row = new FlowTimerFire();
+		$row->setTimerUuid((string)$successor->getUuid());
+		$row->setRungKey((string)$fire->getRungKey());
+		$row->setFiredAt($fire->getFiredAt());
+		$row->setTransitionAction($fire->getTransitionAction());
+		$row->setRecipientRoles($fire->getRecipientRoles());
+		$row->setPriority($fire->getPriority());
+		$row->setInherited(true);
+
+		return $row;
+	}//end inheritedFire()
 
 	/**
 	 * Cancel a set of open timers with a reason; never deletes.
@@ -1154,20 +1333,10 @@ class FlowTimerService implements FlowTimerControlInterface {
 	private function cancelAll(array $timers, FlowTimerLedgerEntry $cancellation): int {
 		$cancelled = 0;
 		foreach ($timers as $timer) {
-			if ($timer->isOpen() === false) {
-				continue;
+			if ($timer->isOpen() === true) {
+				$this->cancelOne(timer: $timer, cancellation: $cancellation);
+				$cancelled++;
 			}
-
-			$priorFireAt = $timer->getFireAt();
-			$timer->setState(FlowTimer::STATE_CANCELLED);
-			$timer->setCancelledAt($this->mutable(value: $cancellation->moment));
-			$timer->setCancelReason($cancellation->reason);
-			$timer->setRunningSince(null);
-			$timer->setFireAt(null);
-			$timer->setNextRungAt(null);
-			$this->storage->timers->update($timer);
-			$this->record(timer: $timer, entry: $cancellation->withFireMoments(prior: $priorFireAt, next: null));
-			$cancelled++;
 		}
 
 		if ($cancelled > 0 && isset($timer) === true) {
@@ -1176,6 +1345,26 @@ class FlowTimerService implements FlowTimerControlInterface {
 
 		return $cancelled;
 	}//end cancelAll()
+
+	/**
+	 * Cancel one open timer: no fire moment, no running segment, persisted and recorded.
+	 *
+	 * @param FlowTimer            $timer        The open timer, mutated in place.
+	 * @param FlowTimerLedgerEntry $cancellation The cancelled entry, without fire moments.
+	 *
+	 * @return void
+	 */
+	private function cancelOne(FlowTimer $timer, FlowTimerLedgerEntry $cancellation): void {
+		$priorFireAt = $timer->getFireAt();
+		$timer->setState(FlowTimer::STATE_CANCELLED);
+		$timer->setCancelledAt($this->mutable(value: $cancellation->moment));
+		$timer->setCancelReason($cancellation->reason);
+		$timer->setRunningSince(null);
+		$timer->setFireAt(null);
+		$timer->setNextRungAt(null);
+		$this->storage->timers->update($timer);
+		$this->record(timer: $timer, entry: $cancellation->withFireMoments(prior: $priorFireAt, next: null));
+	}//end cancelOne()
 
 	/**
 	 * Apply a fired expiry timer's outcome to a task subject.
@@ -1198,27 +1387,39 @@ class FlowTimerService implements FlowTimerControlInterface {
 		}
 
 		$outcome = $this->projection()->subjectTask(timer: $timer)?->getOnTimeout();
-		$basis = 'task-declared onTimeout';
 		if ($timer->isEnforcing() === true) {
 			$outcome = (string)$timer->getOnExpiry();
-			$basis = (string)$timer->getLegalEffect();
 		}
 
 		if ($outcome === null || $outcome === '') {
 			return;
 		}
 
-		$this->applyTaskOutcome(
-			timer: $timer,
-			outcome: new TimerOutcome(
-				outcome: $outcome,
-				trigger: new TaskTrigger(
-					source: 'flow-timer:' . (string)$timer->getUuid(),
-					reason: sprintf("Expiry timer '%s' (%s) reached its deadline.", (string)$timer->getUuid(), $basis)
-				)
+		$this->applyTaskOutcome(timer: $timer, outcome: $this->expiryOutcome(timer: $timer, outcome: $outcome));
+	}//end applyOutcome()
+
+	/**
+	 * The outcome an expired timer applies to its task, with the trigger naming its basis.
+	 *
+	 * @param FlowTimer $timer   The fired timer.
+	 * @param string    $outcome The outcome to apply.
+	 *
+	 * @return TimerOutcome The outcome and its trigger.
+	 */
+	private function expiryOutcome(FlowTimer $timer, string $outcome): TimerOutcome {
+		$basis = 'task-declared onTimeout';
+		if ($timer->isEnforcing() === true) {
+			$basis = (string)$timer->getLegalEffect();
+		}
+
+		return new TimerOutcome(
+			outcome: $outcome,
+			trigger: new TaskTrigger(
+				source: 'flow-timer:' . (string)$timer->getUuid(),
+				reason: sprintf("Expiry timer '%s' (%s) reached its deadline.", (string)$timer->getUuid(), $basis)
 			)
 		);
-	}//end applyOutcome()
+	}//end expiryOutcome()
 
 	/**
 	 * Apply an expiry outcome to the timer's task subject; a task that closed concurrently
@@ -1257,6 +1458,34 @@ class FlowTimerService implements FlowTimerControlInterface {
 	}//end recomputeFromLedger()
 
 	/**
+	 * Derive a timer's deadline against its ledger and persist it.
+	 *
+	 * @param FlowTimerScope $scope The timer and its calendar.
+	 *
+	 * @return FlowTimer The persisted timer.
+	 */
+	private function persistRecomputed(FlowTimerScope $scope): FlowTimer {
+		$this->recomputeFromLedger(timer: $scope->timer, calendar: $scope->calendar);
+
+		return $this->storage->timers->update($scope->timer);
+	}//end persistRecomputed()
+
+	/**
+	 * Record a ledger entry for a persisted timer and project it.
+	 *
+	 * @param FlowTimer            $timer The persisted timer.
+	 * @param FlowTimerLedgerEntry $entry The entry, with its fire moments.
+	 *
+	 * @return FlowTimer The same timer.
+	 */
+	private function recordAndProject(FlowTimer $timer, FlowTimerLedgerEntry $entry): FlowTimer {
+		$this->record(timer: $timer, entry: $entry);
+		$this->projection()->project(timer: $timer);
+
+		return $timer;
+	}//end recordAndProject()
+
+	/**
 	 * Rung keys already in a timer's ledger.
 	 *
 	 * @param string $timerUuid The timer uuid.
@@ -1290,15 +1519,26 @@ class FlowTimerService implements FlowTimerControlInterface {
 		$event->setNewFireAt($entry->newFireAt());
 		$event->setDaysImpact($entry->impact());
 		$event->setBasis((new FlowTimerValues())->stringOrNull(value: $entry->basis()));
-		// The ledger carries the explanation, not just the timer. A timer holds
-		// one deadline; an auditor reading why a term ended on Tuesday a year
-		// later is reading the ledger.
-		$event->setUnrolledAt($timer->getUnrolledAt());
-		$event->setRolledBy($timer->getRolledBy());
-		$event->setTimeZone($this->ledgerZone(timer: $timer));
+		$this->explain(event: $event, timer: $timer);
 		$event->setCreated($this->mutable(value: $entry->moment));
 		$this->storage->events->insert($event);
 	}//end record()
+
+	/**
+	 * The ledger carries the explanation, not just the timer. A timer holds one
+	 * deadline; an auditor reading why a term ended on Tuesday a year later is
+	 * reading the ledger.
+	 *
+	 * @param FlowTimerEvent $event The history row, mutated in place.
+	 * @param FlowTimer      $timer The timer.
+	 *
+	 * @return void
+	 */
+	private function explain(FlowTimerEvent $event, FlowTimer $timer): void {
+		$event->setUnrolledAt($timer->getUnrolledAt());
+		$event->setRolledBy($timer->getRolledBy());
+		$event->setTimeZone($this->ledgerZone(timer: $timer));
+	}//end explain()
 
 	/**
 	 * The zone of the calendar a timer counts in, for its ledger row, or null

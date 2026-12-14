@@ -174,6 +174,7 @@ class OwnedWebhookValidatorTest extends TestCase {
 		return [
 			'empty events' => [['events' => []] + $good, 'events'],
 			'no events' => [['events' => null] + $good, 'events'],
+			'a non-string event' => [['events' => [ObjectCreatedEvent::class, 5]] + $good, 'events'],
 			'an instance event' => [['events' => [ObjectCreatedEvent::class, SchemaCreatedEvent::class]] + $good, 'events'],
 			'no filters' => [['filters' => null] + $good, 'filters.register'],
 			'no register' => [['filters' => ['schema' => 'task']] + $good, 'filters.register'],

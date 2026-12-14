@@ -148,6 +148,23 @@ class ObjectGraphTransfer {
 		$this->checkTarget(source: $source, target: $request->target);
 		$this->checkPolicies(policies: $request->policies);
 
+		$rows = $this->planRows(request: $request, source: $source);
+		$plan = ['root' => (string)$request->root->getUuid(), 'source' => $source, 'target' => $request->target, 'objects' => $rows];
+
+		return array_merge($plan, ['digest' => self::digest(plan: $plan)]);
+	}//end preview()
+
+	/**
+	 * The plan's rows: the root, moved, then every reached object under its schema's policy.
+	 *
+	 * @param GraphTransferRequest $request The request.
+	 * @param string               $source  The organisation the transfer leaves.
+	 *
+	 * @return list<array<string, string>>
+	 *
+	 * @throws ObjectGraphTransferRefusal When a reached schema has no policy or a moved object belongs elsewhere.
+	 */
+	private function planRows(GraphTransferRequest $request, string $source): array {
 		$rows = [self::row(object: $request->root, policy: self::POLICY_MOVE)];
 		$missing = [];
 		$foreign = [];
@@ -165,6 +182,22 @@ class ObjectGraphTransfer {
 			$rows[] = self::row(object: $object, policy: $request->policies[$schema]);
 		}
 
+		self::refuseGaps(missing: $missing, foreign: $foreign);
+
+		return $rows;
+	}//end planRows()
+
+	/**
+	 * Refuse a plan that reaches a schema without a policy or moves an object of another organisation.
+	 *
+	 * @param array<string, string> $missing The reached schema ids that have no policy.
+	 * @param list<string>          $foreign The uuids of moved objects that belong to another organisation.
+	 *
+	 * @return void
+	 *
+	 * @throws ObjectGraphTransferRefusal When either list is not empty.
+	 */
+	private static function refuseGaps(array $missing, array $foreign): void {
 		if ($missing !== []) {
 			throw new ObjectGraphTransferRefusal(
 				'Name a policy (move, copy or drop) for the schemas the transfer reaches: '.implode(', ', array_values($missing)),
@@ -179,11 +212,7 @@ class ObjectGraphTransfer {
 				400
 			);
 		}
-
-		$plan = ['root' => (string)$request->root->getUuid(), 'source' => $source, 'target' => $request->target, 'objects' => $rows];
-
-		return array_merge($plan, ['digest' => self::digest(plan: $plan)]);
-	}//end preview()
+	}//end refuseGaps()
 
 	/**
 	 * Run the approved plan: copy, then move, in one transaction, audited in both organisations.
@@ -269,15 +298,7 @@ class ObjectGraphTransfer {
 	private function reached(ObjectEntity $root, int $depth): array {
 		$depth = max(1, min(self::MAX_DEPTH, $depth));
 		$graph = $this->ports->graphs->graph(rootUuid: (string)$root->getUuid(), options: new GraphExportOptions(depth: $depth));
-		if (($graph['truncated'] ?? false) === true) {
-			throw new ObjectGraphTransferRefusal('The relation walk stopped before it reached every object; a transfer of part of the graph is refused', 400);
-		}
-
-		foreach ((array)($graph['nodes'] ?? []) as $node) {
-			if (is_array($node) === true && ($node['resolved'] ?? false) !== true && ($node['external'] ?? false) !== true) {
-				throw new ObjectGraphTransferRefusal('The transfer reaches an object you may not read: '.(string)($node['uuid'] ?? ''), 403);
-			}
-		}
+		self::checkWalk(graph: $graph);
 
 		$set = AffectedSets::deriver()->derive(graph: $graph, query: new AffectedSetQuery());
 		$objects = [];
@@ -291,6 +312,27 @@ class ObjectGraphTransfer {
 
 		return $objects;
 	}//end reached()
+
+	/**
+	 * Refuse a walk that stopped early or reached an object the caller may not read.
+	 *
+	 * @param array<string, mixed> $graph The relation graph.
+	 *
+	 * @return void
+	 *
+	 * @throws ObjectGraphTransferRefusal When the walk is incomplete or unreadable.
+	 */
+	private static function checkWalk(array $graph): void {
+		if (($graph['truncated'] ?? false) === true) {
+			throw new ObjectGraphTransferRefusal('The relation walk stopped before it reached every object; a transfer of part of the graph is refused', 400);
+		}
+
+		foreach ((array)($graph['nodes'] ?? []) as $node) {
+			if (is_array($node) === true && ($node['resolved'] ?? false) !== true && ($node['external'] ?? false) !== true) {
+				throw new ObjectGraphTransferRefusal('The transfer reaches an object you may not read: '.(string)($node['uuid'] ?? ''), 403);
+			}
+		}
+	}//end checkWalk()
 
 	/**
 	 * One object, read by the caller.

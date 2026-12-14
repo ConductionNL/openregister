@@ -116,13 +116,10 @@ final class GitHubAppInstallationTokens {
 	public function tokenFor(string $document, string $credentialId): string {
 		$config   = $this->parse(document: $document, credentialId: $credentialId);
 		$cacheKey = 'gh-app-' . hash('sha256', $credentialId . "\0" . $document);
-		$cached   = $this->cache()->get($cacheKey);
 		$now      = $this->timeFactory->getTime();
-		if (is_array($cached) === true
-			&& is_string($cached['token'] ?? null) === true
-			&& (int)($cached['expires'] ?? 0) - self::REUSE_MARGIN > $now
-		) {
-			return $cached['token'];
+		$cached   = $this->cachedToken(cacheKey: $cacheKey, now: $now);
+		if ($cached !== null) {
+			return $cached;
 		}
 
 		[$token, $expires] = $this->mint(config: $config, credentialId: $credentialId, now: $now);
@@ -133,6 +130,27 @@ final class GitHubAppInstallationTokens {
 
 		return $token;
 	}//end tokenFor()
+
+	/**
+	 * A cached token that still has more than the reuse margin left, or null.
+	 *
+	 * @param string $cacheKey The cache key of the credential and document.
+	 * @param int    $now      The current time.
+	 *
+	 * @return string|null The token.
+	 */
+	private function cachedToken(string $cacheKey, int $now): ?string {
+		$cached = $this->cache()->get($cacheKey);
+		if (is_array($cached) === false || is_string($cached['token'] ?? null) === false) {
+			return null;
+		}
+
+		if ((int)($cached['expires'] ?? 0) - self::REUSE_MARGIN > $now) {
+			return $cached['token'];
+		}
+
+		return null;
+	}//end cachedToken()
 
 	/**
 	 * Validate the stored document; refuse anything that would mint an un-narrowed token.
@@ -285,28 +303,10 @@ final class GitHubAppInstallationTokens {
 		$url = self::API . '/app/installations/' . $config['installationId'] . '/access_tokens';
 
 		try {
-			$response = $this->clientService->newClient()->post(
-				$url,
-				[
-					'headers' => [
-						'Accept'               => 'application/vnd.github+json',
-						'Authorization'        => 'Bearer ' . $jwt,
-						'X-GitHub-Api-Version' => '2022-11-28',
-					],
-					'json'    => [
-						'repositories' => $config['repositories'],
-						'permissions'  => $config['permissions'],
-					],
-					'timeout' => 20,
-				]
-			);
+			$response = $this->clientService->newClient()->post($url, $this->mintOptions(config: $config, jwt: $jwt));
 			$decoded  = json_decode((string)$response->getBody(), true);
 		} catch (Throwable $throwable) {
-			$this->logger->warning(
-				'[GitHubAppInstallationTokens] mint refused by GitHub',
-				['credential' => $credentialId, 'error' => get_class($throwable)]
-			);
-			throw new CredentialUpstreamException(message: 'GitHub did not issue an installation token.');
+			$this->upstreamRefused(throwable: $throwable, credentialId: $credentialId);
 		}
 
 		[$token, $expires] = $this->tokenFrom(decoded: $decoded, credentialId: $credentialId);
@@ -316,6 +316,47 @@ final class GitHubAppInstallationTokens {
 
 		return [$token, $expires];
 	}//end mint()
+
+	/**
+	 * The request options of the mint call: the JWT and the narrowing.
+	 *
+	 * @param array<string, mixed> $config The parsed document (see parse()).
+	 * @param string               $jwt    The signed App JWT.
+	 *
+	 * @return array<string, mixed> The options.
+	 */
+	private function mintOptions(array $config, string $jwt): array {
+		return [
+			'headers' => [
+				'Accept'               => 'application/vnd.github+json',
+				'Authorization'        => 'Bearer ' . $jwt,
+				'X-GitHub-Api-Version' => '2022-11-28',
+			],
+			'json'    => [
+				'repositories' => $config['repositories'],
+				'permissions'  => $config['permissions'],
+			],
+			'timeout' => 20,
+		];
+	}//end mintOptions()
+
+	/**
+	 * Log that the mint call failed (the exception class only) and raise an upstream error.
+	 *
+	 * @param Throwable $throwable    What the call threw.
+	 * @param string    $credentialId The credential uuid (log context).
+	 *
+	 * @return never
+	 *
+	 * @throws CredentialUpstreamException Always.
+	 */
+	private function upstreamRefused(Throwable $throwable, string $credentialId): never {
+		$this->logger->warning(
+			'[GitHubAppInstallationTokens] mint refused by GitHub',
+			['credential' => $credentialId, 'error' => get_class($throwable)]
+		);
+		throw new CredentialUpstreamException(message: 'GitHub did not issue an installation token.');
+	}//end upstreamRefused()
 
 	/**
 	 * The token and its expiry from GitHub's answer.
@@ -353,19 +394,8 @@ final class GitHubAppInstallationTokens {
 	 * @throws CredentialAccessDeniedException When the private key cannot sign.
 	 */
 	private function appJwt(array $config, string $credentialId, int $now): string {
-		$header  = $this->base64Url(value: (string)json_encode(['alg' => 'RS256', 'typ' => 'JWT']));
-		$payload = $this->base64Url(
-			value: (string)json_encode(
-				[
-					'iat' => $now - self::JWT_SKEW,
-					'exp' => $now + self::JWT_TTL,
-					'iss' => $config['appId'],
-				]
-			)
-		);
-		$input   = $header . '.' . $payload;
-
-		$key = openssl_pkey_get_private($config['privateKey']);
+		$input = $this->signingInput(appId: (string)$config['appId'], now: $now);
+		$key   = openssl_pkey_get_private($config['privateKey']);
 		if ($key === false) {
 			$this->refuse(reason: 'privateKey cannot be read', credentialId: $credentialId);
 		}
@@ -377,6 +407,25 @@ final class GitHubAppInstallationTokens {
 
 		return $input . '.' . $this->base64Url(value: $signature);
 	}//end appJwt()
+
+	/**
+	 * The JWT's encoded header and claims (`iss` = app id, nine-minute lifetime), the part that is signed.
+	 *
+	 * @param string $appId The App id.
+	 * @param int    $now   The current time.
+	 *
+	 * @return string The header and payload, dot-joined.
+	 */
+	private function signingInput(string $appId, int $now): string {
+		$header = ['alg' => 'RS256', 'typ' => 'JWT'];
+		$claims = [
+			'iat' => $now - self::JWT_SKEW,
+			'exp' => $now + self::JWT_TTL,
+			'iss' => $appId,
+		];
+
+		return $this->base64Url(value: (string)json_encode($header)) . '.' . $this->base64Url(value: (string)json_encode($claims));
+	}//end signingInput()
 
 	/**
 	 * Base64url without padding.
