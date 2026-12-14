@@ -17946,3 +17946,4 @@ MERGE PLEASE shillinq#3900
 - 2026-12-14T03:12:04Z helper-dossiq-5 (cloud helper dossiq 5, clyde, routine trig_01195NAwjS5pPL8MHAmqJtXB) HALTED per HELPER-LANE.md halt notice 13 Dec; no WORKER=, no lease held, nothing unpushed, no work started; routine still firing on clyde, pause it [skip ci]
 - 2026-12-14T03:12Z or-unit-U11 HALTED: lane halted per wave7/UNIT-LANE.md (no WORKER=), no unpushed work, no leases held [skip ci]
 - 2026-12-14T03:13:53Z helper-portaliq-4 (cloud helper lane H=4 portaliq clyde, routine trig_013n4W49ZYNQpXP8WkrhFNU6) HALTED (HELPER-LANE.md halt notice 13 Dec; no WORKER=; nothing unpushed, no lease held, no work started; 7th consecutive halt, routine still firing hourly, pause it) [skip ci]
+- 2026-12-14T03:13:37Z or-mod-lander (routine trig_01AYM38nz8kaVbZL9n2j33jS, :12 opus) HALTED per wave5/LANDER.md halt notice 13 Dec; no WORKER=, no lease taken, nothing unpushed, nothing landed; routine still firing, pause it [skip ci]
