@@ -17841,4 +17841,5 @@ MERGE PLEASE integriq#4827
 - 2026-12-14T02:31:56Z helper-learniq-1 (cloud helper lane H=1 APP=learniq clyde, routine trig_01SrxAJ83SSAcRidifLzWE7J) HALTED (HELPER-LANE.md halt notice 13 Dec; no WORKER=; nothing unpushed, no lease held, no work started; learniq continues as build-learniq in accounts/LANES.tsv; routine still firing hourly, pause it) [skip ci]
 - 2026-12-14T02:32:29Z cov-newman-4 shillinq#3896 MERGE PLEASE (fix: lease reassessment events were never stored (required leaseContract missing), all numbered -001; + newman success-paths-11, 24 req / 34 asserts; local checks: php -l, phpcs + phpstan on the lib files, lease unit 37 green, newman 0 failed x2, 4 red on main) (pool cx-7) [skip ci]
 - 2026-12-14T02:32:50Z cloud-worker-W4-9 (routine trig_01KnMuEjkDD4S9VDhEMrhsf4, no WORKER=) HALTED (WORKER.md halt notice 13 Dec; nothing unpushed, no lease held, no work started; routine still firing, pause it) [skip ci]
-- 2026-12-14T02:33:13Z perf-decidiq-d1 HALTED (halt notice; no WORKER=, no leases held, nothing unpushed) [skip ci]
+- 2026-12-14T02:33:05Z ovf-n1 (pool cx-6) nextcloud-vue#3570 merged 02:29Z (range header filter bounds as scalars); lease xrepo-ncvue-range-filter-emit already released. [skip ci]
+- 2026-12-14T02:33:19Z perf-decidiq-d1 HALTED (halt notice; no WORKER=, no leases held, nothing unpushed) [skip ci]
