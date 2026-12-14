@@ -8,12 +8,15 @@
  * the page and at the API, and a rectification without an object or without
  * changes is refused before anything is written. The detected-PII entity
  * registry answers its statistics with entity and relation totals per type and
- * per category.
+ * per category. The same non-admin user can neither manage processing
+ * activities nor inquire the processing log, and the register and its
+ * accountability report show them none of an administrator's activities.
  *
  * @e2e avg-verwerkingsregister::dsar-endpoints-are-admin-gated
  * @e2e avg-verwerkingsregister::inzage-requires-a-subject
  * @e2e avg-verwerkingsregister::rectification-validates-input
  * @e2e avg-verwerkingsregister::entity-statistics
+ * @e2e avg-verwerkingsregister::non-privileged-user-is-denied
  */
 import type { APIRequestContext } from '@playwright/test'
 
@@ -133,5 +136,40 @@ test.describe('AVG data-subject rights surface', () => {
 		const sum = (counts: Record<string, number> | number[]) => Object.values(counts).reduce((a, b) => a + Number(b), 0)
 		expect(sum(body.data.byType), 'the per-type counts add up').toBe(body.data.totalEntities)
 		expect(sum(body.data.byCategory), 'the per-category counts add up').toBe(body.data.totalEntities)
+	})
+
+	test('a user outside the admin group gets no register, log or export data', async ({ request }) => {
+		const created = await request.post(`${AVG}/processing-activities`, {
+			headers: JSON_HEADERS,
+			data: { name: `Afgeschermde verwerking ${RUN}`, code: `DENY-${RUN}`.slice(0, 40), purpose: 'Toezicht', legalBasis: 'public_task', retentionPeriod: 'P1Y', status: 'concept' },
+		})
+		expect(created.status(), 'the administrator records an activity').toBeLessThan(300)
+		const activity = await created.json()
+		try {
+			const writes: Array<[string, ReturnType<APIRequestContext['get']>]> = [
+				['create', outsider.post(`${AVG}/processing-activities`, { headers: JSON_HEADERS, data: { name: 'x', purpose: 'x', legalBasis: 'consent', retentionPeriod: 'P1Y' } })],
+				['update', outsider.put(`${AVG}/processing-activities/${activity.uuid}`, { headers: JSON_HEADERS, data: { name: 'overgenomen' } })],
+				['delete', outsider.delete(`${AVG}/processing-activities/${activity.uuid}`)],
+				['log inquiry', outsider.get(`${AVG}/verwerkingen`)],
+				['log inquiry per subject', outsider.get(`${AVG}/verwerkingen/betrokkene?idType=bsn&idValue=999990019`)],
+			]
+			for (const [name, call] of writes) {
+				const res = await call
+				expect(res.status(), `${name} refuses a non-admin`).toBe(403)
+				// The refusal echoes the request URL, so look for the activity's content.
+				expect(await res.text(), `${name} discloses nothing`).not.toContain(`Afgeschermde verwerking ${RUN}`)
+			}
+
+			for (const url of [`${AVG}/processing-activities`, `${AVG}/processing-activities/${activity.uuid}`, `${AVG}/accountability`]) {
+				const res = await outsider.get(url)
+				expect(await res.text(), `${url} shows the outsider nothing of the administrator's activity`).not.toContain(`Afgeschermde verwerking ${RUN}`)
+			}
+
+			const kept = await request.get(`${AVG}/processing-activities/${activity.uuid}`)
+			expect(kept.status(), 'the activity is untouched').toBe(200)
+			expect((await kept.json()).name).toBe(`Afgeschermde verwerking ${RUN}`)
+		} finally {
+			await request.delete(`${AVG}/processing-activities/${activity.uuid}`)
+		}
 	})
 })
