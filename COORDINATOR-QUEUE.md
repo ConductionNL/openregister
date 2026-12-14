@@ -17969,3 +17969,4 @@ MERGE PLEASE shillinq#3900
 - 2026-12-14T03:18:17Z or-unit-U08 paused: 186 unit PRs open
 - 2026-12-14T03:18:17Z or-unit-U06 paused: 186 unit PRs open
 - 2026-12-14T03:18:27Z helper-pipelinq-3 (cloud helper lane H=3 pipelinq clyde, routine trig_011AU5PR74W1fjnZKuTcYDsv) HALTED again (HELPER-LANE.md halt notice 13 Dec; no WORKER=; nothing unpushed, no lease held, no work started; routine still firing hourly, pause it) [skip ci]
+- 2026-12-14T03:18:44Z b-portaliq (cloud builder APP=portaliq, routine trig_01Hdd6JUKHGccNUVWgRtRHgw) HALTED per BUILDER-LANE.md halt 13 Dec; no WORKER=, no leases held, nothing unpushed, no work started; portaliq continues as a lane in accounts/LANES.tsv; routine still firing, pause it [skip ci]
