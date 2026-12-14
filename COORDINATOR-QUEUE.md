@@ -18099,3 +18099,4 @@ MERGE PLEASE shillinq#3900
 - 2026-12-14T04:12:25Z cloud-or-reviewer-0+4 (cloud openregister reviewer lanes K=0,K=4 acct5, routine trig_01DAzTbxG4LjXAupVHg5KvWa) HALTED per OR-REVIEW-LANE.md halt 13 Dec; no WORKER=, no leases held, nothing unpushed, no review started; routine still firing hourly, pause it [skip ci]
 - 2026-12-14T04:12Z or-unit-U11 complexity: HALTED per UNIT-LANE.md halt notice; no unpushed work, no leases held [skip ci]
 - 2026-12-14T04:13Z or-mod-lander HALTED (no WORKER=, nothing unpushed, no lease held) [skip ci]
+- 2026-12-14T04:24:28Z cloud-lptq lane 5 (acct2, routine trig_01M5psPseRtPYbfiECrfCw4i) HALTED per LPTQ-CLOUD-LANE.md halt 13 Dec; no WORKER=, no lease held (cloud-lptq-lp-done/tq-states leases are expired, other sessions), nothing unpushed, no work started; routine still firing hourly, pause it [skip ci]
