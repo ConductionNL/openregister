@@ -4,4 +4,5 @@
 - [x] 2. ExampleSetRunJob: performs a queued run inside ExampleSetBackgroundRun, with no signed-in user.
 - [x] 3. ExampleSetController and routes, admin only, 409 on a second run; unit tests for every changed method.
 - [ ] 4. The occ install, remove and list commands call the same service.
-- [ ] 5. OpenRegister's own setup wizard offers its example sets (conduction, zuiddrecht, zuidwaard, kvk, frankendesk, voorbeeldzaken) through the ADR-042 contract, like decidiq.
+- [x] 5a. SetupController reports `exampleSets` in the status and runs `load-example-set` (posted `set`, optional `adopt`) and `skip-example-set`.
+- [ ] 5b. src/manifest.json gains the example-set step once @conduction/nextcloud-vue ships the generic example-set step type (lane env-wizard-restart-ncvue); an optional step the wizard cannot render would reopen it on every page.
