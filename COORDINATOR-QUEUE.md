@@ -17523,3 +17523,4 @@ MERGE PLEASE launchpad#4339 (cov-pw-launchpad: announcement cards e2e, 4 scenari
 - 2026-12-14T00:45:17Z perf-thematiq-d1 HALTED [skip ci]
 - 2026-12-14T00:46:41Z or-unit-U02 size-other: PR 15792 files CalendarEventTransformer, RelatedRetentionRecalculationJob php size>15 15.882% -> 15.858% [skip ci]
 - 2026-12-14T00:47:06Z b-decidiq (cloud builder decidiq clyde, routine trig_01FNFYxytnuDcyCxP3W59zt5) HALTED (BUILDER-LANE.md halt notice; no WORKER=; nothing unpushed, no lease held, no work started; routine still firing) [skip ci]
+- 2026-12-14T01:13:43Z MERGE PLEASE launchpad#4340 (pool cx-4, cov-pw-launchpad): new e2e spec announcement-card-options, 15 announcements scenarios, 13/13 green locally and 13/13 red under mutation; gate-19 covered 2906->2921; merge refused by auto mode [skip ci]
