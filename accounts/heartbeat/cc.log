@@ -578,3 +578,13 @@
 2026-12-14T11:10:36Z cc-6 end ovf-n1 nothing free
 2026-12-14T11:16:51Z cc-7 start
 2026-12-14T11:19:39Z cc-7 end merge-b VERIFIED launchpad#4353 portaliq#4532
+2026-12-14T11:21:24Z cc-7 end merge-a VERIFIED openregister#15905 #15897
+2026-12-14T11:22:34Z cc-7 end WSP4 waiting on main Code Quality 49274213502
+2026-12-14T11:22:55Z cc-7 end or-n1 unchanged, waiting
+2026-12-14T11:24:04Z cc-8 start
+2026-12-14T11:28:07Z cc-8 end env-portal-overview-r3 partial: portaliq fix/portal-overview-r3 @8e6db1f5 (no PR yet): je-voice texts on both client portals, openspec change portal-declared-overview (valid), figures.js + declaredOverviewOf with node tests (9 pass); next: tasks 2.1 PortalOverview PHP projector, 2.3 MijnHome render, 3.2 FiguresBlock.vue, 4, 5 site config + demo render
+2026-12-14T11:29:29Z cc-7 end env-portal-chrome-r3 part 1 portaliq#4533 MERGE PLEASE; header widgets next
+2026-12-14T11:30:35Z cc-7 end integriq-d1 3.2 unblocked (merges landed), needs a full-run stack; no code
+2026-12-14T11:32:29Z cc-7 end measure-redaction-residual-leak finished, report pushed
+2026-12-14T11:35:08Z cc-1 start
+2026-12-14T11:37:35Z cc-7 end measure-agent-budget-concurrency finished

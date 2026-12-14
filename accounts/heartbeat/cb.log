@@ -467,6 +467,7 @@
 2026-12-14T11:10:45Z cb-4 end cov-pw-shillinq shillinq#3918 merged, 5 scenarios
 2026-12-14T10:59:54Z cb-5 start
 2026-12-14T11:00:31Z cb-5 end env-pixel-fix-launchpad-r3 launchpad not reachable and no Docker; marked waiting
+2026-12-14T11:37:32Z cb-5 end cov-pw-openregister-3 reader-cannot-edit WIP pushed, not covered, possible finding in log
 2026-12-14T11:04:29Z cb-8 end measure-agent-budget-concurrency A measured, B open
 2026-12-14T11:04:39Z cb-8 run end: 3 PRs (design-system#1514 launchpad#4352 workspace-demo#323), merge-a/b/c checked, measure-agent-budget-concurrency A done
 2026-12-14T11:06:50Z cb-6 start
@@ -476,3 +477,13 @@
 2026-12-14T11:18:31Z cb-7 end merge-c VERIFIED ds#1514 #1516 thematiq#3396
 2026-12-14T11:21:04Z cb-8 start
 2026-12-14T11:39:52Z cb-8 end or-main-quality-green #15908 opened, waiting on CI
+2026-12-14T11:23:56Z cb-7 end merge-b VERIFIED launchpad#4355 (supersedes #4353)
+2026-12-14T11:25:24Z cb-7 end merge-a #15905 -> #15907
+2026-12-14T11:26:40Z cb-7 end env-portal-tickets-r3 findings note, no code (run time up)
+2026-12-14T11:27:21Z cb-7 end run: coordinator, merge-c, merge-b, merge-a, env-portal-tickets-r3 (notes)
+2026-12-14T11:28:28Z cb-6 end cov-pw-shillinq-3 2 PRs merged (shillinq#3919 #3920), findings logged
+2026-12-14T11:32:09Z cb-1 start
+2026-12-14T11:32:40Z cb-1 end integriq-n1 no change
+2026-12-14T11:32:56Z cb-1 end ovf-d1 nothing free
+2026-12-14T11:33:09Z cb-1 end build-openregister nothing buildable
+2026-12-14T11:38:49Z cb-2 start
