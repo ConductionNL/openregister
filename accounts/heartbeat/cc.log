@@ -303,5 +303,15 @@
 2026-12-14T02:36:38Z cc-6 end cov-pw-keepiq keepiq#2227 3 tests, MERGE PLEASE
 2026-12-14T02:34:57Z cc-1 start
 2026-12-14T02:35:27Z cc-1 end integriq-n1 recheck: nothing new
+2026-12-14T02:51:37Z cc-1 end cov-pw-integriq-2 no PR: scenarios target retired screens (logged)
 2026-12-14T02:42:03Z cc-2 start
 2026-12-14T03:03:03Z cc-2 end cov-pw-planninq planninq#1616 open, 3 scenarios
+2026-12-14T02:42:59Z cc-8 end merge-a VERIFIED 5 (3 openregister conflicts cleared)
+2026-12-14T02:44:55Z cc-8 end modularity-builder-b5 nothing to fix, waits on merge
+2026-12-14T02:46:52Z cc-8 end merge-c VERIFIED 7
+2026-12-14T02:48:14Z cc-7 end cov-pw-stackiq stackiq#2721 #2722 MERGE PLEASE (10 scenarios, 1 bug fix)
+2026-12-14T02:48:53Z cc-3 start
+2026-12-14T02:56:41Z cc-1 end cov-pw-integriq-3 integriq#4828 MERGE PLEASE (+1 scenario)
+2026-12-14T02:55:52Z cc-4 start
+2026-12-14T02:57:39Z cc-1 end cov-pw-integriq no PR (legacy allowlist unseedable, logged); run end, integriq#4828 awaits merge
+2026-12-14T03:02:31Z cc-7 end cov-pw-buildiq buildiq#2427 MERGE PLEASE (3 scenarios); run end (also cov-pw-stackiq: stackiq#2721 #2722)

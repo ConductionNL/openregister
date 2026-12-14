@@ -1,1 +1,1 @@
-2026-12-14T01:00:18Z cb-3 4 Traces-UI scenarios covered (execution-trace: timeline+expand, dry-run-first replay with cancellable force confirm, not-found, entry-point filter), integriq#4824 open, merge refused by auto mode, queued MERGE PLEASE; execution_trace is archival so seed rows cannot be deleted (expire via cron); sandbox needs PLAYWRIGHT_BROWSERS_PATH symlinks 1243->1255 and port 8095 (8080 is guarded as shared)
+2026-12-14T02:51:37Z cc-1 no PR: sync/mapping/job/run-modal specs describe screens not mounted (Flows replaced them), see app-lanes/log/cov-pw-integriq-2.md
