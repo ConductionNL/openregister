@@ -9,3 +9,4 @@
 - 2026-12-14T04:56:47Z build-portaliq portaliq#4510 (cc-8): main merged in (conflicts with #4513 nlOwnDomain in the widget registries, kept both), token fallbacks fixed; mergeable, MERGE PLEASE stands
 - 2026-12-14T05:00:49Z START client-organisation-users wiring (cb-5; continuing branch app-lane/build-portaliq/client-organisation-users, PR portaliq#4501)
 - 2026-12-14T05:10:53Z build-portaliq client-organisation-users (cb-5): ClientTeamService::changeRole (gate, last-admin guard, write, audit) and PortalAccountService::setClientRole pushed on app-lane/build-portaliq/client-organisation-users (154b507); php -l only, PHPUnit not run (composer install timed out). Branch merged main in; NOT yet a PR update. Left: team list reader, controller+routes, invitation, team page, own card, env users
+- 2026-12-14T05:01:53Z MERGED client-environment-status-usage portaliq#4510 (nlOwnUsage, REQ-CES-006). Left for task 2: restore ticket, own-area page placing the blocks

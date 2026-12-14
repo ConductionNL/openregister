@@ -1,1 +1,1 @@
-2026-12-14T02:57:39Z cc-1 no PR: legacy-allowlist scenario cannot be seeded (OR schema rejects the string), see app-lanes/log/cov-pw-integriq.md
+2026-12-14T05:09:58Z cc-1 6 scenarios on integriq#4830, mutation-checked
