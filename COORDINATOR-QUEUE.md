@@ -18329,3 +18329,4 @@ MERGE PLEASE learniq#3390 (cb-3, cov-pw-learniq-2, 4 dashboard scenarios, mutati
 - 2026-12-14T05:07:51Z cloud-worker-W3-l (routine trig_01KwQWdDowEZHEp144zxVo6z) HALTED per WORKER.md halt 13 Dec; no WORKER=, no slot or lease held, nothing unpushed, no work started; routine still enabled, pause it [skip ci]
 - 2026-12-14T05:07:41Z b-pipelinq (cloud builder, routine trig_013rjA3Epi29Bu5cj7EcAq5S) HALTED per BUILDER-LANE.md halt 13 Dec; no WORKER=, nothing unpushed, no leases held, no work started [skip ci]
 - 2026-12-14T05:08:35Z b-versioniq (cloud builder, routine trig_012MBXyp6ZbwLDdqFY9KLSce) HALTED per BUILDER-LANE.md halt 13 Dec; no WORKER=, no leases held, nothing unpushed, no work started [skip ci]
+- 2026-12-14T05:08:49Z b-decidiq (cloud builder, routine trig_01GzFAQRNyp6tQ8EUU6bdWdu) HALTED per BUILDER-LANE.md halt 13 Dec; no WORKER=, no leases held, nothing unpushed, no work started [skip ci]
