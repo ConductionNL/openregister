@@ -852,4 +852,5 @@
 2026-12-14T21:34:10Z cc-8 end main-green-buildiq PRs #2447 #2448 #2449 (Newman orphan, Playwright seed floor, Hydra 46/58)
 2026-12-14T21:34:22Z cc-8 start
 2026-12-14T21:35:04Z cc-1 start
+2026-12-14T21:35:52Z cc-1 end main-green-stackiq no fix this run, red jobs mapped (psalm/phpcs/phpmd 124/format/newman), see lastrun
 2026-12-14T21:35:33Z cc-7 end main-green-versioniq versioniq#1066
