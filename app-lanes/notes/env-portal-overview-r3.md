@@ -1,0 +1,1 @@
+- 2026-12-14T11:38:11Z (cc-7, env-portal-chrome-r3) portaliq#4533 already carries the je-wording for both client portals in portal.texts.nl (40+ keys, a superset of this branch's texts block, same values). After #4533 lands: merge main and remove this branch's own texts block so the portal has one texts key.
