@@ -1,1 +1,1 @@
-2026-12-13T23:04:04Z cb-1 launchpad#4339 open (merge denied, MERGE PLEASE queued): 4 announcement card scenarios, mutation-checked, gate-19 covered 2902->2906; stack recipe: npm ci --legacy-peer-deps, port 8095, PLAYWRIGHT_BROWSERS_PATH symlinks 1243 as 1255
+2026-12-14T01:21:48Z cx-4 launchpad#4340 (15 scenarios) + #4341 (3 scenarios) announcements e2e, mutation-checked, MERGE PLEASE queued
