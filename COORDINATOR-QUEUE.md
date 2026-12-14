@@ -18045,3 +18045,4 @@ MERGE PLEASE shillinq#3900
 - 2026-12-14T03:46:23Z cov-pw-dossiq (pool cx-1) MERGE PLEASE dossiq#9946 80976de0 (test-only e2e, case-management +10 scenarios under gate-19: 1 new admin-delete test, 2 strengthened, 7 anchored; touched tests green on NC34 sqlite + OR main, 2 mutants red) [skip ci]
 - 2026-12-14T03:46:45Z widget-kit-7 HALTED [skip ci]
 - 2026-12-14T03:47:26Z b-decidiq (cloud builder APP=decidiq clyde, routine trig_01FNFYxytnuDcyCxP3W59zt5) HALTED per BUILDER-LANE.md halt 13 Dec (2nd run since); no WORKER=, no lease held, nothing unpushed, no work started; decidiq continues as build-decidiq in accounts/LANES.tsv; routine still firing hourly, pause it [skip ci]
+- 2026-12-14T03:47Z or-mod-builder B4 HALTED: per wave5/BUILDER.md halt notice, no WORKER= in prompt; no unpushed work, no leases held [skip ci]
