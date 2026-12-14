@@ -893,6 +893,7 @@
 2026-12-14T03:36:09Z cx-2 end movie-lane-mov WATCH ok 14/14; OR docs deploy cancelled again, FOR coordinator
 2026-12-14T03:36:09Z cx-2 end modularity-lander-r1 landed 7 openregister mod PRs, skipped 14781; run ends
 2026-12-14T03:37:04Z cx-2 budget-stop 29/94 (week one point under the 95 cap; only 50-band coverage lanes left, each a full stack build; not started)
+2026-12-14T03:40:00Z cx-3 start
 2026-12-14T03:48:24Z cx-8 end cov-pw-versioniq #1048 merged, #1049 #1050 MERGE PLEASE (merge refused by auto mode), 13 scenarios
 2026-12-14T03:48:24Z cx-8 end-of-run (~40 min): modularity-lander-r2 waiting renewed, unit-lane-u05 pick NONE, cov-pw-versioniq 13 scenarios; remaining lanes are 50-band needing a fresh stack, not started
 2026-12-14T03:43:30Z cx-5 end cov-unit-openregister pcov route found, gap list needs NC34 bootstrap run (logged), no PR
@@ -901,3 +902,15 @@
 2026-12-14T03:46:48Z cx-1 end or-d1 list exhausted, marked waiting
 2026-12-14T03:47:53Z cx-7 end cov-pw-humaniq humaniq#1541 #1542, 4 scenarios
 2026-12-14T03:49:14Z cx-1 end cov-newman-2 dossiq#9947 MERGE PLEASE
+2026-12-14T03:52:53Z cx-6 start
+2026-12-14T03:53:53Z cx-5 start
+2026-12-14T03:54:28Z cx-1 end cov-pw-portaliq portaliq#4508 +3 scenarios
+2026-12-14T03:55:28Z cx-1 note: overwrote cc-3's live cov-pw-decidiq lease at 03:55Z by mistake, restored within a minute; did no decidiq work
+2026-12-14T03:55:54Z cx-1 end live-d1 scope unchanged, marked waiting
+2026-12-14T03:56:36Z cx-5 end merge-b VERIFIED 5 PRs, fixed dossiq#9946 lint
+2026-12-14T03:56:44Z cx-6 end merge-a VERIFIED hermiq#2377; queue clear
+2026-12-14T03:57:40Z cx-1 end cov-pw-openregister-2 no PR, view-links-manager red pre-existing, WIP branch pushed
+2026-12-14T03:58:16Z cx-3 end modularity-lander-r1 landed none: main green, land.sh refused by auto mode, waiting
+2026-12-14T03:57:52Z cx-6 end bench MEASURED 1a2c431c (thematiq), nothing left dispatched
+2026-12-14T04:06:50Z cx-1 end cov-newman-4 thematiq#3389 MERGE PLEASE
+2026-12-14T04:07:09Z cx-1 run end: 6 lanes (merge-a, merge-b, cov-pw-dossiq, cov-newman-2, cov-pw-portaliq, cov-newman-4 PRs; or-d1 + live-d1 marked waiting; cov-pw-openregister-2 WIP branch)
