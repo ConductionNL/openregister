@@ -827,5 +827,6 @@
 2026-12-14T01:41:28Z cx-5 end cov-newman-5 PRs learniq#3374 stackiq#2718 #2719 #2720 MERGE PLEASE
 2026-12-14T01:45:23Z cx-7 end cov-pw-pipelinq 8 kcc-werkplek scenarios (pipelinq#5199 #5200 merged)
 2026-12-14T01:47:10Z cx-4 start
+2026-12-14T01:49:46Z cx-4 end merge-b VERIFIED stackiq#2718 #2719 #2720
 2026-12-14T01:48:31Z cx-1 end cov-pw-learniq-3 learniq#3376 MERGE PLEASE: assessment-scoring 3 scenarios + hand-in 500 fix; covered 283->286
 2026-12-14T01:50:28Z cx-8 end cov-pw-integriq-3 +10 rule-editor-ui scenarios integriq#4826 merged; bench idle pass; perf-dossiq-n1 unblocked (bench result in)
