@@ -62,3 +62,4 @@
 - 2026-12-07T18:19:53Z MERGED openregister#13982 record-form-editors (merged by coordinator): gate-19 +3; fixes silent refused save and boolean-as-date live on main
 - 2026-12-07T18:19:57Z RUN START (renewed lease cov-playwright-openregister). MERGED openregister#13970 #13971 #13982 (queued last run; merge calls work this run). gate-19 now ~334 on main
 - 2026-12-07T18:26:38Z START openregister search-trail-recording branch app-lane/cov-pw-1/search-trail-recording (baseline gate-19 covered 334 of 10957)
+- 2026-12-14T04:19:05Z HALTED per 13 Dec halt notice; released stale lease cov-playwright-openregister. Open from earlier: START search-trail-recording (branch app-lane/cov-pw-1/search-trail-recording) has no merge line; continues as a lane in accounts/LANES.tsv.
