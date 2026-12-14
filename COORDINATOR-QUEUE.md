@@ -18095,3 +18095,4 @@ MERGE PLEASE shillinq#3900
 - 2026-12-14T04:07:30Z b-thematiq (cloud builder APP=thematiq acct5, routine trig_01AiKPR2ovNP5vFSjVjSfYz8) HALTED per BUILDER-LANE.md halt 13 Dec; no WORKER=, no leases held, nothing unpushed, no work started; routine now paused (enabled:false) by this run per accounts/HALT-2026-12-13.md [skip ci]
 - 2026-12-14T04:08:33Z W3-x (cloud worker, routine trig_01XnvqjBCoUWkttHV3NWNPQH) HALTED per WORKER.md halt 13 Dec; no WORKER=, no slot or leases taken, nothing unpushed, no work started; routine still firing, pause it [skip ci]
 - 2026-12-14T04:10:15Z W3-y (cloud worker, routine trig_016k1bgrE15CLHJWrWsJF8RY) HALTED per WORKER.md halt 13 Dec; no WORKER=, no slot or leases taken, nothing unpushed, no work started; routine still firing, pause it [skip ci]
+- 2026-12-14T04:29:53Z MERGE PLEASE dossiq#9949 (cov-pw-dossiq-2, cc-6: CT-10b + CT-09e specs, both mutation-checked; own merge refused by the auto-mode classifier) [skip ci]
