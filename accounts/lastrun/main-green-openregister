@@ -1,1 +1,1 @@
-2026-12-14T20:11:55Z cb-1 psalm 7.16.0 crashes in taint stage (and OOMs at 2G), phpmd runs 20+ min, phpcs green; notes in ci-baseline/openregister.md; CI still queued
+2026-12-14T20:43:13Z cb-1 blocked: no composer auth in container, no local repro; psalm/phpmd notes above stand
