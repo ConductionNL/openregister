@@ -684,3 +684,4 @@
 2026-12-14T17:35:44Z cb-1 end main-green-stackiq PR stackiq#2733 opened
 2026-12-14T17:38:48Z cb-2 start
 2026-12-14T17:39:59Z cb-2 end main-green-hermiq hermiq#2387 check:specs spec fix; format/static analysis open
+2026-12-14T17:40:37Z cb-6 end cov-pw-openregister-3 openregister#15931 #15932 #15933 merged to feature/test-coverage, 6 scenarios
