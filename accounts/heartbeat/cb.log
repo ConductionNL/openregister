@@ -584,3 +584,4 @@
 2026-12-14T14:32:02Z cb-1 start
 2026-12-14T14:38:47Z cb-2 start
 2026-12-14T14:39:13Z cb-2 end or-d1 no free item, waiting
+2026-12-14T15:06:58Z cb-2 end cov-pw-pipelinq-2 11 scenarios, pipelinq#5224-5227 merged to feature/test-coverage
