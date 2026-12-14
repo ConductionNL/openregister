@@ -1,1 +1,1 @@
-2026-12-14T22:49:27Z cc-1 pipelinq#5240 (phpmd: 8 of 97 structural findings: else x4, count-in-loop x2, import, unused-method FP) MERGE PLEASE; left ~89 phpmd structural (CouplingBetweenObjects 29, StaticAccess 25, TooManyMethods 8, ExcessiveClassComplexity 7...) need refactor or baseline decision, plus Newman/Playwright/Hydra
+2026-12-14T23:18:11Z cb-6 pipelinq#5241 fake engine actor param MERGE PLEASE (PHPUnit fatal)

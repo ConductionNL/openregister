@@ -1,1 +1,1 @@
-2026-12-14T22:48:09Z cc-7 filinq#2883 Newman live/ collections excluded (55 of 66 non-budget failures) MERGE PLEASE; left Newman 11 functional (portal-signing, reach-read, file-flows, signing-audit), Playwright unread, phpmd/gate-57/106 design calls
+2026-12-14T23:16:59Z cb-6 filinq#2884 pdf non-PDF 400 before qpdf check MERGE PLEASE; left reach-read /final 404, portal-signing 429 (runner throttle), budgets
