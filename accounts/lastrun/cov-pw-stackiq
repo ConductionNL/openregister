@@ -1,1 +1,1 @@
-2026-12-14T08:18:38Z cc-6 no PR; fe-organizations supplier filter untestable (no type facet), gate-19 306 covered/447 uncovered
+2026-12-14T13:34:57Z cb-5 stackiq: +12 scenarios anchored, repaired 2 entry-wizard specs, gate-19 40.6->41.4, merged to feature/test-coverage
