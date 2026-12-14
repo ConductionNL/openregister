@@ -18804,3 +18804,4 @@ MERGE PLEASE 2026-12-14T09:08:04Z cb-4 ConductionNL/launchpad#4349 fix/conductio
 - 2026-12-14T09:54Z or-unit-U15 frontend: HALTED (no WORKER=, nothing unpushed, no leases) [skip ci]
 - 2026-12-14T09:59:01Z cov-newman-d1 HALTED [skip ci]
 - 2026-12-14T09:58Z or-mod-lander HALTED per wave5/LANDER.md halt (13 Dec): no WORKER=, nothing unpushed, no leases held [skip ci]
+- 2026-12-14T10:02:07Z b-versioniq (clyde) HALTED per 13 Dec halt: no WORKER= in routine prompt, no unpushed work, no leases held; versioniq continues as lane build-versioniq in accounts/LANES.tsv [skip ci]
