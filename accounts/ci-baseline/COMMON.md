@@ -1,4 +1,3 @@
-<<<<<<< HEAD
 # Shared causes of the red main baseline (14 Dec 2026)
 
 Every fleet app's full code-quality run on main (dispatched 14 Dec ~11:25Z) is red. These four causes are shared across apps and each has its own lane (priority 4). main-green-<app> lanes: skip failures that match one of these and fix only what is specific to your app.
@@ -7,11 +6,10 @@ Every fleet app's full code-quality run on main (dispatched 14 Dec ~11:25Z) is r
 |---|---|---|---|
 | composer install fails 3 times in CI | Security (composer), and every job that needs vendor/ (PHP Quality, PHPUnit) | ci-common-composer | open |
 | hydra-gates package does not check out at the pinned ref ("hydra-gates-ref ... does not contain") | Hydra Gates | ci-common-hydra-gates | open |
-| Newman: a required additional app fails to enable (environment failure) | Integration Tests (Newman), and E2E where it needs the same apps | ci-common-additional-apps | open |
+| Newman: [budget]-only failures because the Newman job runs Nextcloud without a memory cache (first read as "an additional app fails to enable": that text is the step script echoed, the apps enable fine) | Integration Tests (Newman) | ci-common-additional-apps | fix in review: .github#1061 |
 | frontend-checks input names npm scripts that package.json lacks | Frontend Check (<script>) | ci-common-frontend-checks | open |
 
 Each lane: append its root cause, fix (PR) and the re-run result under its own heading below, then set Status to fixed.
-=======
 # Shared causes of the red full code-quality runs on main (lane ci-baseline-common)
 
 Source: the workflow_dispatch code-quality.yml run on main of 14 Dec (~10:53Z). Read so far (cb-7, 14 Dec 14:40Z): dossiq 49269715696, larpinq 49269829793, pipelinq 49269722661, keepiq 49269787286, portaliq 49269750873, decidiq 49269779865, integriq 49269737006. Not read yet: openregister, opencatalogi, hermiq, launchpad, filinq, shillinq, buildiq, humaniq, stackiq, learniq, thematiq, planninq, versioniq.
@@ -51,4 +49,10 @@ Jobs red in all 7 read apps: Security (composer), Hydra Gates, Frontend Check (f
 - keepiq: Frontend Tests (unit), Security (npm), SBOM, phpcs/psalm/phpmd/phpstan.
 - portaliq: stylelint, check:specs (bundle portaliq#4555), check:schema-l10n, PHP quality.
 - pipelinq, decidiq, integriq: eslint and PHP quality; decidiq check:schema-l10n.
->>>>>>> 7b2bbfc78be6814689cb656fa2bf2e1b310a9ab5
+
+## additional-apps
+- 2026-12-14T14:46:57Z cb-8. Read the Newman jobs of the 14 Dec dispatched main runs: dossiq 49269715696 (job 151617228581), keepiq 49269787286 (151615150559), pipelinq 49269722661 (151616177192). In all three, every additional app enables. The "Failed to enable required additional app" lines are the step's `run:` source, which GitHub echoes. Each job fails with `Only [budget] assertions failed ... newman-budget-blocking is on`, so this is the same failure as cause 3 above.
+- Root cause: the Newman job's Setup PHP loads no `apcu` and nothing sets `memcache.local`, so `php -S` serves Nextcloud with no memory cache. Routes, app info and config are rebuilt on every request. pipelinq: 876 of 1491 requests over 100 ms, and core `GET /ocs/v2.php/cloud/user` took 321 ms. The Playwright job already has apcu, the OPcache sizes and a "Configure the Nextcloud cache backend" step; Newman never got them.
+- Fix: ConductionNL/.github#1061 (feature/fix-newman-cache-backend). Newman Setup PHP gets apcu and the Playwright OPcache ini values, plus a "Configure the Nextcloud cache backend" step (fails without APCu; memcache.local = APCu). Budgets and newman-budget-blocking are unchanged. The workflow self-checks (run-steps-resolvable, sibling read-only token, quality-report gates every leg, seed fails loudly) pass.
+- Next, after Ruben merges .github#1061: dispatch code-quality.yml on main for pipelinq and keepiq, compare the "perf-budget: N request(s) ... M over budget" line, record the result here and set Status to fixed. Requests still over budget with a cache are per-app findings that belong to main-green-<app>.
+- Cause 3 above ("Newman budget assertions block") is this same cause.

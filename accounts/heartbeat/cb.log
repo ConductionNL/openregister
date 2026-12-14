@@ -591,3 +591,4 @@
 2026-12-14T14:44:26Z cb-8 end merge-b VERIFIED 4 guzzle lock PRs
 2026-12-14T14:43:55Z cb-7 end ci-baseline-common guzzle advisories: 16 PRs
 2026-12-14T14:44:42Z cb-8 start
+2026-12-14T14:46:57Z cb-8 end ci-common-additional-apps root cause + fix .github#1061, waiting on merge
