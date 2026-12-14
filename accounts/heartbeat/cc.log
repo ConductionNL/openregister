@@ -829,3 +829,4 @@
 2026-12-14T20:55:47Z cc-4 start
 2026-12-14T20:55:29Z cc-8 end main-green-portaliq #4567 #4568 MERGE PLEASE (PHPUnit green locally)
 2026-12-14T20:57:54Z cc-4 end main-green-humaniq humaniq#1556 MERGE PLEASE (Newman seed + networkidle); Hydra/Playwright reds noted
+2026-12-14T20:58:33Z cc-4 end main-green-larpinq triage notes only (Playwright/Newman/Hydra need stack or decisions)

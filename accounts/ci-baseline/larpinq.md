@@ -17,3 +17,9 @@ Read main push run 49326566176 (aea93ad6, after the format merge #1328). Green n
 - Hydra gate-22 manifest-validation (1) and gate-53 effective-manifest-crossref (2): "vendored schema behind" (app-manifest-v2 2.171.0 vs nextcloud-vue 2.249.0). Shared cause in the hydra-gates package (workflow hydra-gates-schema-sync), not larpinq code; likely the same on other apps.
 - Newman: only [budget] assertions failed (COMMON §3), no functional failure.
 - check:schema-l10n: still the 43 strings x 35 locales item above.
+
+## 2026-12-14 cc-4 (reads main run 49358994631, ed58abe4; no code change this run)
+Red jobs: Hydra Gates, check:schema-l10n, Newman, Playwright (Quality Report aggregates). Open PRs are only dependabot and #1323.
+- Newman: a single failure, `[budget] POST /ocs/v2.php/cloud/users answers within 1200 ms` (setup call, core, has an exception entry until 2027-03-01 yet still failed that run). No larpinq route involved; shared Newman-speed cause.
+- Playwright: 22 failed / 371 passed. Same shape as humaniq: app-chrome settings foldout (also red on humaniq), 6x performance budget (Dashboard, Characters, Players, Events, Items, Skills at 7-12 s), and ~15 functional specs (care-erasure, email-participants, help-desk thread, character-player-picker, store bundle, character-approval, crud-persistence character/skill, event-messages, plots-and-writing, registration-payments, rulebook, setting-management, xp-batch-award, world-maps; two fail in 0 ms at setup). Needs a local stack to tell slow-runner flakes from real defects; not diagnosed.
+- Hydra / schema-l10n: unchanged from the notes above (decisions and 35-locale translation work).

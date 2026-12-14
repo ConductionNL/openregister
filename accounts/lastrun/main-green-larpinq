@@ -1,1 +1,1 @@
-2026-12-14T18:50:25Z cc-1 larpinq#1330 merged (PHPUnit); remaining: gate-7 (8 methods, decision), gate-22/53 vendored schema (shared), Newman budget (shared), schema-l10n; notes in ci-baseline/larpinq.md
+2026-12-14T20:58:33Z cc-4 read run 49358994631: Playwright 22 red, Newman 1 budget, Hydra/schema-l10n unchanged; notes in ci-baseline/larpinq.md, no code change
