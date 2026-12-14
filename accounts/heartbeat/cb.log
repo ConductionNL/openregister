@@ -728,6 +728,10 @@
 2026-12-14T18:59:51Z cb-5 start
 2026-12-14T19:14:24Z cb-5 end main-green-buildiq buildiq#2445 exporter-e2e shadow bootstrap fix
 2026-12-14T19:06:53Z cb-6 start
+2026-12-14T19:32:39Z cb-6 end cov-pw-openregister-2 PR #15946 merged to feature/test-coverage, flow-tasks group-task unclaimed covered
 2026-12-14T19:14:04Z cb-7 start
 2026-12-14T19:14:52Z cb-7 end coordinator no new decisions; HEALTH written
 2026-12-14T19:37:54Z cb-7 end merge-a VERIFIED hermiq#2390 #2391 openregister#15927 #15903
+2026-12-14T19:20:52Z cb-8 start
+2026-12-14T19:31:50Z cb-1 start
+2026-12-14T19:33:17Z cb-6 start-lane cov-pw-openregister-3

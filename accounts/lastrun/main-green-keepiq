@@ -1,1 +1,1 @@
-2026-12-14T18:40:52Z cb-8 keepiq#2241 psalm/phpstan/phpcs -> 0, phpmd 6->3 MERGE PLEASE; left: phpmd complexity, npm security, SBOM, hydra, PHPUnit legs
+2026-12-14T19:14:52Z cc-5 keepiq#2242 phpmd complexity fix, MERGE PLEASE; left: npm security, SBOM, hydra, PHPUnit legs, format
