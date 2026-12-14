@@ -3595,4 +3595,54 @@ class ErrorMessageTranslationMiddlewareTest extends TestCase {
 		$this->assertSame($nl['Merge operation not found.'], $sentence->getData()['error']);
 	}//end testAMachineCodeInErrorIsNotTranslated()
 
+	/**
+	 * The configuration deployment refusals (draft sets, deployments, seeds, bundle bindings, four-eyes approval)
+	 * answer `{"error": <code>, "message": <sentence>}`: the sentence reads in the Dutch catalogue's words with its
+	 * values in place while the code stays as written, and every sentence is a key in every backend locale,
+	 * translated everywhere but English (#1904).
+	 *
+	 * @return void
+	 */
+	public function testTheConfigurationDeploymentRefusalsAreTranslatedEverywhere(): void {
+		$nl   = json_decode((string)file_get_contents(__DIR__ . '/../../../l10n/nl.json'), true)['translations'];
+		$l10n = $this->createMock(IL10N::class);
+		$l10n->method('t')->willReturnCallback(
+			static fn (string $text, array $parameters=[]): string => vsprintf(($nl[$text] ?? $text), $parameters)
+		);
+		$middleware = new ErrorMessageTranslationMiddleware(l10n: $l10n);
+		$cases      = [
+			['a draft set needs a name', [], 'invalid', 422],
+			['no draft set "%s"', ['5f0c2a8e-uuid'], 'unknown', 404],
+			['draft set "%s" holds no pending value to approve', ['Spring release'], 'empty', 409],
+			['this instance requires an approver other than the author, and "%s" wrote this set', ['alice'], 'four-eyes', 403],
+			['a deployed set cannot be discarded; roll its deployment back instead', [], 'state', 409],
+			['No installed app offers the seed "%s".', ['decidiq'], 'unknown', 404],
+			['deployment "%s" changed no value, so there is nothing to restore', ['Spring release'], 'empty', 409],
+			['no deployment "%s"', ['5f0c2a8e-uuid'], 'unknown', 404],
+			['draft set "%s" would change nothing', ['Spring release'], 'empty', 409],
+			['a binding needs a bundle and a subject', [], 'invalid', 422],
+			['"%s" already follows the bundle "%s"; unbind it before binding it to "%s"', ['zaken', 'base', 'extra'], 'state', 409],
+			['this instance requires an approval before a set can be deployed', [], 'four-eyes', 403],
+			['this instance requires an approver other than the author, and "%s" is both', ['alice'], 'four-eyes', 403],
+		];
+		foreach ($cases as [$key, $values, $code, $status]) {
+			$body = ['error' => $code, 'message' => vsprintf($key, $values), 'refusals' => [], 'applied' => 0];
+			$out  = $middleware->afterController(null, 'x', new JSONResponse($body, $status));
+			$this->assertSame(vsprintf($nl[$key], $values), $out->getData()['message'], $key);
+			$this->assertSame($code, $out->getData()['error'], $key);
+		}
+
+		$files = glob(__DIR__ . '/../../../l10n/*.json');
+		$this->assertCount(37, $files);
+		foreach ($files as $file) {
+			$translations = json_decode((string)file_get_contents($file), true)['translations'];
+			foreach (array_column($cases, 0) as $key) {
+				$this->assertArrayHasKey($key, $translations, basename($file));
+				if (basename($file) !== 'en.json') {
+					$this->assertNotSame($key, $translations[$key], basename($file) . ': ' . $key);
+				}
+			}
+		}
+	}//end testTheConfigurationDeploymentRefusalsAreTranslatedEverywhere()
+
 }//end class
