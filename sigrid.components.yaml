@@ -2453,6 +2453,7 @@ components:
       - ".*/lib/Service/Configuration/ImportDuplicates[.]php"
       - ".*/lib/Service/Configuration/ImportHandler[.]php"
       - ".*/lib/Service/Configuration/ImportHandlerBuildRun[.]php"
+      - ".*/lib/Service/Configuration/ImportHandlerServices[.]php"
       - ".*/lib/Service/Configuration/ImportLogTag[.]php"
       - ".*/lib/Service/Configuration/ImportReferenceMap[.]php"
       - ".*/lib/Service/Configuration/ImportRun[.]php"
