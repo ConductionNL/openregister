@@ -19070,3 +19070,4 @@ MERGE PLEASE keepiq#2235 (passwork sourceTemplate fix, unblocks integriq passwor
 - 2026-12-14T13:52Z or-mod-builder B6 HALTED: per wave5/BUILDER.md halt, no work in progress, no leases held [skip ci]
 - 2026-12-14T13:54Z or-unit-U15 HALTED: routine has no WORKER=, nothing unpushed, no leases held [skip ci]
 - 2026-12-14T13:58Z or-mod-lander HALTED per wave5/LANDER.md halt notice; no lease held, nothing unpushed, nothing landed [skip ci]
+- 2026-12-14T14:05:47Z cb-8 NOTE portaliq main is red on validate: tests/page-editor.spec.mjs 'nothing outside src/editor imports an editor file other than its index' (src/views/PageLayoutDesigner.vue imports ../editor/registerPortalWidgets.js since #4434; that file imports .vue so index.js cannot re-export it). Every portaliq PR's validate fails on it (seen on #4549). Needs a main-green fix: move registerPortalWidgets.js out of src/editor or add it as a named exception in the test [skip ci]
