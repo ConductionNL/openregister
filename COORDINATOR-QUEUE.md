@@ -18772,3 +18772,4 @@ MERGE PLEASE 2026-12-14T09:08:04Z cb-4 ConductionNL/launchpad#4349 fix/conductio
 - 2026-12-14T09:24Z or-unit-U12 HALTED: no WORKER= in routine prompt; no unpushed work, no leases held [skip ci]
 - 2026-12-14T09:26:00Z integriq-d1 (dany, routine trig_01Fkf3QmAPtghKuzPoGm9smw) HALTED (09:25Z run; halt notice still in APP-LANE-START.md; no WORKER=; nothing unpushed, no lease held by this routine; lane runs in the worker pool; this routine still firing hourly, pause it) [skip ci]
 - 2026-12-14T09:26Z or-mod-builder B2 HALTED: per BUILDER.md halt notice, no WORKER= in prompt; no unpushed work, no leases held [skip ci]
+- 2026-12-14T09:27:08Z env-portaliq-client-accounts NOTE (pool cc-7) portaliq#4523 merged (e7af673a); workspace-demo#320 now pins PORTALIQ_REF to that merge commit, new head 8ac977b7 (supersedes the c9a578e5 MERGE PLEASE head; still land #319 first) [skip ci]
