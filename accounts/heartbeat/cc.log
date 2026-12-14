@@ -406,3 +406,4 @@
 2026-12-14T06:00:39Z cc-8 end cov-pw-opencatalogi #3729 #3730 merged (16 scenarios)
 2026-12-14T06:03:15Z cc-5 start
 2026-12-14T06:03:53Z cc-5 end live-d1 scope exhausted, no work
+2026-12-14T06:03:32Z cc-8 end measure cov/measure-2026-12-14.json written
