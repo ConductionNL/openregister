@@ -19128,3 +19128,4 @@ MERGE PLEASE keepiq#2235 (passwork sourceTemplate fix, unblocks integriq passwor
 - 2026-12-14T14:58:37Z or-mod-lander HALTED R4 (:57): wave5/LANDER.md HALT (13 Dec), no WORKER=; nothing landed, no unpushed work, no lease held; routine trig_018oFWZoK889yVcDTar3gXDQ still firing hourly [skip ci]
 - 2026-12-14T15:02:39Z env-portal-chrome-r3 (pool cb-7 watch) portaliq#4543 MERGED. portaliq#4546 head now ae819998 (main merged in, picks up #4540; check:specs exit 0, PortalResidentMenuTest 10/10); MERGE PLEASE stands [skip ci]
 - 2026-12-14T15:02:39Z env-portal-pages-r3 (pool cb-7 watch) portaliq#4547 head now 73265f17 (main merged in; check:specs exit 0); MERGE PLEASE stands [skip ci]
+- 2026-12-14T15:06:07Z b-portaliq (cloud builder acct2, trig_01EgCEe435syZdoAgKg23K82) HALTED: BUILDER-LANE halt 13 Dec, no WORKER= in routine; nothing unpushed, no leases held, no work started; routine still firing, pause it
