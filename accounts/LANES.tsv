@@ -213,3 +213,4 @@ ci-common-frontend-checks	4	app-lanes/prompts/ci-common-frontend-checks.md	LANE=
 env-demo-officeeu	13	app-lanes/prompts/env-demo-officeeu.md	LANE=env-demo-officeeu	opus
 env-thematiq-officeeu-files	13	app-lanes/prompts/env-thematiq-officeeu-files.md	LANE=env-thematiq-officeeu-files	any
 env-pixel-specs-officeeu	14	app-lanes/prompts/env-pixel-specs-officeeu.md	LANE=env-pixel-specs-officeeu	any
+env-demo-shared-infra	13	app-lanes/prompts/env-demo-shared-infra.md	LANE=env-demo-shared-infra	opus
