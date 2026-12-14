@@ -1,1 +1,1 @@
-2026-12-14T15:54:56Z cc-7 pipelinq#5228, dossiq#9960, portaliq#4557 done. Open: launchpad (demo seeds + shipped templates)
+2026-12-14T15:55:30Z cc-7 pipelinq#5228, dossiq#9960, portaliq#4557 done (ExampleSetLoaderInterface/ExampleSetLoader; portaliq adds site:<id> example sites). Open: launchpad: its DemoSeedService seeds (occ launchpad:demo:load, create users, passwords) + shipped templates as choices in SetupController/DemoDataService.listChoices; seeds that create users must never be preselected and show passwords once
