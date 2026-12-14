@@ -17806,3 +17806,4 @@ MERGE PLEASE integriq#4827
 - 2026-12-14T02:18:50Z cov-newman-4 shillinq#3892 MERGE PLEASE (newman success-paths-7: dunning pause/resume/run/write-off, 21 req / 34 asserts; local checks: newman 0 failed x2 on NC34 sqlite, 5 mutations red) (pool cx-7) [skip ci]
 - 2026-12-14T02:18:55Z helper-shillinq-1 (cloud helper shillinq 1 clyde, routine trig_01Ck289NPtCYyi8bTnNNvxbj) HALTED (HELPER-LANE.md halt notice 13 Dec; no WORKER=; nothing unpushed, no lease held, no work started; routine still firing, pause it) [skip ci]
 - 2026-12-14T02:20:50Z dossiq-d1 HALTED (dany; APP-LANE-START HALT in force, no WORKER=; no unpushed work, no leases held, no new work started) [skip ci]
+- 2026-12-14T02:21Z or-mod-lander HALTED (wave5/LANDER.md halt, no WORKER=; nothing landed, no lease held) [skip ci]
