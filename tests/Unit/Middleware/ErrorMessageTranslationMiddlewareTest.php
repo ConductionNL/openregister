@@ -28,6 +28,21 @@ use RuntimeException;
 class ErrorMessageTranslationMiddlewareTest extends TestCase {
 
 	/**
+	 * The refusals CaseDefinitionNode throws (#1904).
+	 *
+	 * @var list<string>
+	 */
+	private const CASE_DEFINITION_NODE_KEYS = [
+		"%s ('%s') has type '%s'; expected one of %s.",
+		"'%s' is a milestone and cannot be discretionary: a milestone is never enabled.",
+		"'%s' is a %s and cannot contain children; only a stage nests.",
+		"'%s' is a %s and cannot bind a flow; only a stage or a process task is realised by a run.",
+		"'%s' is a process task and names no flow; a process task without a flow would be work nobody does.",
+		"'%s'.children must be a list.",
+		"'%s' binds a flow and cannot also contain children.",
+	];
+
+	/**
 	 * The middleware over a Dutch catalogue of one key.
 	 *
 	 * @param bool $broken Whether the translator throws.
@@ -3273,5 +3288,52 @@ class ErrorMessageTranslationMiddlewareTest extends TestCase {
 			}
 		}
 	}//end testTheUrnExportAndUploadRefusalsAreInEveryCatalogue()
+
+	/**
+	 * Each case definition node refusal, as CaseDefinitionNode builds it, reads in the Dutch catalogue's words with
+	 * its values in place: no earlier template claims it (#1904).
+	 *
+	 * @return void
+	 */
+	public function testTheCaseDefinitionNodeRefusalsRoundTripThroughTheDutchCatalogue(): void {
+		$nl   = json_decode((string)file_get_contents(__DIR__ . '/../../../l10n/nl.json'), true)['translations'];
+		$l10n = $this->createMock(IL10N::class);
+		$l10n->method('t')->willReturnCallback(
+			static fn (string $text, array $parameters=[]): string => vsprintf(($nl[$text] ?? $text), $parameters)
+		);
+		$middleware = new ErrorMessageTranslationMiddleware(l10n: $l10n);
+		$cases      = [
+			"%s ('%s') has type '%s'; expected one of %s."                                                       => ['items[2]', 'intake', 'chore', 'stage, humanTask, processTask, milestone'],
+			"'%s' is a milestone and cannot be discretionary: a milestone is never enabled."                      => ['decided'],
+			"'%s' is a %s and cannot contain children; only a stage nests."                                       => ['review', 'humanTask'],
+			"'%s' is a %s and cannot bind a flow; only a stage or a process task is realised by a run."           => ['review', 'humanTask'],
+			"'%s' is a process task and names no flow; a process task without a flow would be work nobody does." => ['archive'],
+			"'%s'.children must be a list."                                                                       => ['intake'],
+			"'%s' binds a flow and cannot also contain children."                                                 => ['intake'],
+		];
+		foreach ($cases as $key => $values) {
+			$out = $middleware->afterController(null, 'x', new JSONResponse(['error' => vsprintf($key, $values)], 400));
+			$this->assertSame(vsprintf($nl[$key], $values), $out->getData()['error'], $key);
+		}
+	}//end testTheCaseDefinitionNodeRefusalsRoundTripThroughTheDutchCatalogue()
+
+	/**
+	 * The case definition node refusals are keys in every backend locale, translated everywhere but English (#1904).
+	 *
+	 * @return void
+	 */
+	public function testTheCaseDefinitionNodeRefusalsAreInEveryCatalogue(): void {
+		$files = glob(__DIR__ . '/../../../l10n/*.json');
+		$this->assertCount(37, $files);
+		foreach ($files as $file) {
+			$translations = json_decode((string)file_get_contents($file), true)['translations'];
+			foreach (self::CASE_DEFINITION_NODE_KEYS as $key) {
+				$this->assertArrayHasKey($key, $translations, basename($file));
+				if (basename($file) !== 'en.json') {
+					$this->assertNotSame($key, $translations[$key], basename($file) . ': ' . $key);
+				}
+			}
+		}
+	}//end testTheCaseDefinitionNodeRefusalsAreInEveryCatalogue()
 
 }//end class
