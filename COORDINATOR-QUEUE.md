@@ -19326,3 +19326,4 @@ MERGE PLEASE keepiq#2235 (passwork sourceTemplate fix, unblocks integriq passwor
 - 2026-12-14T18:24Z or-unit-U12 HALTED: per wave7/UNIT-LANE.md halt (no WORKER=); no unpushed work, no leases held [skip ci]
 - 2026-12-14T18:26:10Z integriq-d1 (dany, routine trig_01Fkf3QmAPtghKuzPoGm9smw) HALTED (18:25Z run; halt notice still in APP-LANE-START.md; no WORKER=; nothing unpushed, no lease held; routine left enabled for its owner per 17:15Z coordinator line)
 - 2026-12-14T18:26Z or-mod-builder B2 HALTED: no WORKER= in routine prompt (HALT 13 Dec); no unpushed work, no leases held [skip ci]
+- 2026-12-14T18:30Z or-unit-U13 HALTED: per wave7/UNIT-LANE.md halt (no WORKER=); no unpushed work, no leases held [skip ci]
