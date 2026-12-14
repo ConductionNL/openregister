@@ -135,7 +135,7 @@ final class CapturedTime {
 	private static function minutesOf(mixed $value): int {
 		$minutes = filter_var($value, FILTER_VALIDATE_INT);
 		if ($minutes === false || $minutes < 1 || $minutes > self::MAX_MINUTES) {
-			throw new Exception('durationMinutes must be a whole number from 1 to ' . self::MAX_MINUTES, 400);
+			throw new Exception(sprintf('durationMinutes must be a whole number from %s to %s', '1', (string)self::MAX_MINUTES), 400);
 		}
 
 		return $minutes;

@@ -112,19 +112,28 @@ class SurveyAnswering {
 			return null;
 		}
 
-		try {
-			$slug = $this->records->schemaSlugOf(object: $invitation);
-		} catch (Throwable $unreadable) {
-			unset($unreadable);
-			return null;
-		}
-
-		if ($slug !== SurveyRecords::INVITATION) {
+		if ($this->isInvitation(object: $invitation) === false) {
 			return null;
 		}
 
 		return new SurveyAnswerVisit(link: $link, invitation: $invitation);
 	}//end open()
+
+	/**
+	 * Whether an object is a survey invitation; an object whose schema cannot be read is not.
+	 *
+	 * @param ObjectEntity $object The link's subject.
+	 *
+	 * @return bool
+	 */
+	private function isInvitation(ObjectEntity $object): bool {
+		try {
+			return $this->records->schemaSlugOf(object: $object) === SurveyRecords::INVITATION;
+		} catch (Throwable $unreadable) {
+			unset($unreadable);
+			return false;
+		}
+	}//end isInvitation()
 
 	/**
 	 * The survey and its questions, in order, as the respondent sees them.
@@ -139,14 +148,9 @@ class SurveyAnswering {
 	 */
 	public function form(SurveyAnswerVisit $visit): array {
 		$survey = $this->answerableSurvey(visit: $visit);
-		$questions = $this->records->questions(within: $visit->invitation, surveyUuid: (string)$survey['id']);
-		usort(
-			$questions,
-			static fn (array $left, array $right): int => ((int)($left['order'] ?? 0) <=> (int)($right['order'] ?? 0))
-		);
 
 		$shown = [];
-		foreach ($questions as $question) {
+		foreach ($this->orderedQuestions(visit: $visit, surveyUuid: (string)$survey['id']) as $question) {
 			$shown[] = array_merge(['id' => $question['id']], self::only(data: $question, fields: self::QUESTION_FIELDS));
 		}
 
@@ -155,6 +159,24 @@ class SurveyAnswering {
 			'questions' => $shown,
 		];
 	}//end form()
+
+	/**
+	 * The survey's questions, in their order.
+	 *
+	 * @param SurveyAnswerVisit $visit      The followed invitation.
+	 * @param string            $surveyUuid The survey.
+	 *
+	 * @return array<int, array<string, mixed>> The questions.
+	 */
+	private function orderedQuestions(SurveyAnswerVisit $visit, string $surveyUuid): array {
+		$questions = $this->records->questions(within: $visit->invitation, surveyUuid: $surveyUuid);
+		usort(
+			$questions,
+			static fn (array $left, array $right): int => ((int)($left['order'] ?? 0) <=> (int)($right['order'] ?? 0))
+		);
+
+		return $questions;
+	}//end orderedQuestions()
 
 	/**
 	 * Accept the answers: write the answer set, then mark the invitation answered.
@@ -170,26 +192,29 @@ class SurveyAnswering {
 	 */
 	public function answer(SurveyAnswerVisit $visit, array $answers): array {
 		$survey = $this->answerableSurvey(visit: $visit);
-		$invitation = (array)$visit->invitation->getObject();
 		$now = $this->clock->now()->format(DateTimeInterface::ATOM);
 
-		try {
-			$answerSet = $this->write(
-				table: $this->tableOf(within: $visit->invitation, slug: SurveyRecords::ANSWER_SET),
-				data: [
-					'survey' => (string)$survey['id'],
-					'surveyVersion' => (int)($survey['version'] ?? 1),
-					'subjectObject' => ($invitation['subjectObject'] ?? null),
-					'respondent' => ($invitation['respondent'] ?? null),
-					'answers' => self::answersOf(answers: $answers),
-					'submittedAt' => $now,
-				],
-				uuid: null
-			);
-		} catch (HookStoppedException $refused) {
-			throw new SurveyAnswerRefusedException(message: $refused->getMessage(), status: SurveyAnswerRefusedException::INCOMPLETE);
-		}
+		$answerSet = $this->writeAnswerSet(
+			visit: $visit,
+			data: self::surveyRef(survey: $survey) + self::subjectOf(invitation: (array)$visit->invitation->getObject())
+				+ ['answers' => self::answersOf(answers: $answers), 'submittedAt' => $now]
+		);
 
+		$this->markAnswered(visit: $visit, now: $now);
+
+		return $answerSet;
+	}//end answer()
+
+	/**
+	 * Mark the invitation answered, at this moment.
+	 *
+	 * @param SurveyAnswerVisit $visit The followed invitation.
+	 * @param string            $now   The moment the answers were submitted, as ATOM.
+	 *
+	 * @return void
+	 */
+	private function markAnswered(SurveyAnswerVisit $visit, string $now): void {
+		$invitation = (array)$visit->invitation->getObject();
 		$invitation['state'] = SurveyRules::ANSWERED;
 		$invitation['answeredAt'] = $now;
 		$this->write(
@@ -197,9 +222,57 @@ class SurveyAnswering {
 			data: $invitation,
 			uuid: (string)$visit->invitation->getUuid()
 		);
+	}//end markAnswered()
 
-		return $answerSet;
-	}//end answer()
+	/**
+	 * Write a new answer set next to the invitation; a save hook's refusal refuses the answers.
+	 *
+	 * @param SurveyAnswerVisit    $visit The followed invitation.
+	 * @param array<string, mixed> $data  The answer set.
+	 *
+	 * @return array<string, mixed> The written answer set, with its id.
+	 *
+	 * @throws SurveyAnswerRefusedException When a save hook stopped the write.
+	 */
+	private function writeAnswerSet(SurveyAnswerVisit $visit, array $data): array {
+		try {
+			return $this->write(
+				table: $this->tableOf(within: $visit->invitation, slug: SurveyRecords::ANSWER_SET),
+				data: $data,
+				uuid: null
+			);
+		} catch (HookStoppedException $refused) {
+			throw new SurveyAnswerRefusedException(message: $refused->getMessage(), status: SurveyAnswerRefusedException::INCOMPLETE);
+		}
+	}//end writeAnswerSet()
+
+	/**
+	 * The answer set's reference to the survey and the version answered.
+	 *
+	 * @param array<string, mixed> $survey The survey.
+	 *
+	 * @return array{survey: string, surveyVersion: int}
+	 */
+	private static function surveyRef(array $survey): array {
+		return [
+			'survey' => (string)$survey['id'],
+			'surveyVersion' => (int)($survey['version'] ?? 1),
+		];
+	}//end surveyRef()
+
+	/**
+	 * The answer set's subject and respondent, as the invitation names them.
+	 *
+	 * @param array<string, mixed> $invitation The invitation's data.
+	 *
+	 * @return array{subjectObject: mixed, respondent: mixed}
+	 */
+	private static function subjectOf(array $invitation): array {
+		return [
+			'subjectObject' => ($invitation['subjectObject'] ?? null),
+			'respondent' => ($invitation['respondent'] ?? null),
+		];
+	}//end subjectOf()
 
 	/**
 	 * Record one use of the link on the invitation's audit trail.
@@ -232,14 +305,7 @@ class SurveyAnswering {
 	 * @throws SurveyAnswerRefusedException When it may not.
 	 */
 	private function answerableSurvey(SurveyAnswerVisit $visit): array {
-		$invitation = (array)$visit->invitation->getObject();
-		try {
-			$survey = $this->records->survey(within: $visit->invitation, surveyUuid: (string)($invitation['survey'] ?? ''));
-		} catch (Throwable $missing) {
-			unset($missing);
-			$survey = null;
-		}
-
+		$survey = $this->findSurvey(visit: $visit);
 		if ($survey === null) {
 			throw new SurveyAnswerRefusedException(
 				message: 'The survey this invitation asks about no longer exists.',
@@ -247,15 +313,46 @@ class SurveyAnswering {
 			);
 		}
 
+		$this->assertInvitationOpen(invitation: (array)$visit->invitation->getObject(), survey: $survey);
+
+		return $survey;
+	}//end answerableSurvey()
+
+	/**
+	 * The survey the invitation asks about, or null when it is gone or cannot be read.
+	 *
+	 * @param SurveyAnswerVisit $visit The followed invitation.
+	 *
+	 * @return array<string, mixed>|null The survey.
+	 */
+	private function findSurvey(SurveyAnswerVisit $visit): ?array {
+		$invitation = (array)$visit->invitation->getObject();
+		try {
+			return $this->records->survey(within: $visit->invitation, surveyUuid: (string)($invitation['survey'] ?? ''));
+		} catch (Throwable $missing) {
+			unset($missing);
+			return null;
+		}
+	}//end findSurvey()
+
+	/**
+	 * Refuse an invitation SurveyRules says may no longer be answered.
+	 *
+	 * @param array<string, mixed> $invitation The invitation's data.
+	 * @param array<string, mixed> $survey     The survey.
+	 *
+	 * @return void
+	 *
+	 * @throws SurveyAnswerRefusedException When it may not.
+	 */
+	private function assertInvitationOpen(array $invitation, array $survey): void {
 		$refusal = $this->rules->refuseInvitation(
 			visit: new InvitationVisit(invitation: $invitation, survey: $survey, now: $this->clock->now())
 		);
 		if ($refusal !== null) {
 			throw new SurveyAnswerRefusedException(message: $refusal, status: SurveyAnswerRefusedException::GONE);
 		}
-
-		return $survey;
-	}//end answerableSurvey()
+	}//end assertInvitationOpen()
 
 	/**
 	 * The table of a sibling schema in the invitation's register.

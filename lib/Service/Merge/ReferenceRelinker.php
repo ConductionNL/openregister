@@ -78,10 +78,7 @@ class ReferenceRelinker {
 			foreach ($this->movesIn(object: $object, loserUuid: $loserUuid, survivorUuid: $survivorUuid) as $move) {
 				$moves[] = $move;
 				if (count($moves) >= $this->cap) {
-					$this->logger->warning(
-						'[ReferenceRelinker] "' . $loserUuid . '" is referenced from more than the ' . $this->cap
-						. '-move cap; the merge is refused rather than relinking in part'
-					);
+					$this->warnCapped(loserUuid: $loserUuid);
 					return new ReferenceRelinkPlan(moves: $moves, cap: $this->cap, exceedsCap: true);
 				}
 			}
@@ -89,6 +86,20 @@ class ReferenceRelinker {
 
 		return new ReferenceRelinkPlan(moves: $moves, cap: $this->cap);
 	}//end plan()
+
+	/**
+	 * Log that a loser has more references than one merge may move.
+	 *
+	 * @param string $loserUuid The record that goes away.
+	 *
+	 * @return void
+	 */
+	private function warnCapped(string $loserUuid): void {
+		$this->logger->warning(
+			'[ReferenceRelinker] "' . $loserUuid . '" is referenced from more than the ' . $this->cap
+			. '-move cap; the merge is refused rather than relinking in part'
+		);
+	}//end warnCapped()
 
 	/**
 	 * Apply a plan as the actor; the moves written and the moves the actor could not make.
@@ -110,15 +121,27 @@ class ReferenceRelinker {
 				continue;
 			}
 
-			$this->logger->info(
-				'[ReferenceRelinker] "' . $actor . '" may not update "' . $move->objectUuid . '"; left "' . $move->path
-				.'" pointing at the losing record'
-			);
+			$this->logSkipped(move: $move, actor: $actor);
 			$skipped[] = ['object' => $move->objectUuid, 'path' => $move->path];
 		}
 
 		return ['applied' => $applied, 'skipped' => $skipped];
 	}//end apply()
+
+	/**
+	 * Log a move the actor may not make, left pointing at the loser.
+	 *
+	 * @param ReferenceMove $move  The move that was not written.
+	 * @param string        $actor The merging user.
+	 *
+	 * @return void
+	 */
+	private function logSkipped(ReferenceMove $move, string $actor): void {
+		$this->logger->info(
+			'[ReferenceRelinker] "' . $actor . '" may not update "' . $move->objectUuid . '"; left "' . $move->path
+			.'" pointing at the losing record'
+		);
+	}//end logSkipped()
 
 	/**
 	 * The field moves one object carries.
@@ -133,18 +156,9 @@ class ReferenceRelinker {
 		$moves = [];
 		foreach ($object->data as $key => $value) {
 			$after = $this->rewrite(value: $value, loserUuid: $loserUuid, survivorUuid: $survivorUuid);
-			if ($after === $value) {
-				continue;
+			if ($after !== $value) {
+				$moves[] = $object->moveOf(path: (string)$key, before: $value, after: $after);
 			}
-
-			$moves[] = new ReferenceMove(
-				objectUuid: $object->uuid,
-				register: $object->register,
-				schema: $object->schema,
-				path: (string)$key,
-				before: $value,
-				after: $after
-			);
 		}
 
 		return $moves;
@@ -176,13 +190,26 @@ class ReferenceRelinker {
 			return $this->rewriteList(list: $value, loserUuid: $loserUuid, survivorUuid: $survivorUuid);
 		}
 
+		return $this->rewriteMap(map: $value, loserUuid: $loserUuid, survivorUuid: $survivorUuid);
+	}//end rewrite()
+
+	/**
+	 * A map rewritten member by member, keeping its keys.
+	 *
+	 * @param array<string|int, mixed> $map          The map.
+	 * @param string                   $loserUuid    The record that goes away.
+	 * @param string                   $survivorUuid The record that stays.
+	 *
+	 * @return array<string|int, mixed>
+	 */
+	private function rewriteMap(array $map, string $loserUuid, string $survivorUuid): array {
 		$rewritten = [];
-		foreach ($value as $key => $member) {
+		foreach ($map as $key => $member) {
 			$rewritten[$key] = $this->rewrite(value: $member, loserUuid: $loserUuid, survivorUuid: $survivorUuid);
 		}
 
 		return $rewritten;
-	}//end rewrite()
+	}//end rewriteMap()
 
 	/**
 	 * A list rewritten, without a duplicate the rewrite creates.
@@ -194,31 +221,46 @@ class ReferenceRelinker {
 	 * @return array<int, mixed>
 	 */
 	private function rewriteList(array $list, string $loserUuid, string $survivorUuid): array {
-		$rewritten  = [];
-		$introduced = [];
+		$seen = ['kept' => [], 'introduced' => []];
 		foreach ($list as $member) {
 			$next    = $this->rewrite(value: $member, loserUuid: $loserUuid, survivorUuid: $survivorUuid);
 			$changed = ($next !== $member);
-			// Drop an element that duplicates one already kept when the rewrite
-			// caused the duplicate: this element was rewritten, or an earlier
-			// one was rewritten into it. Either order of loser and survivor then
-			// leaves the survivor listed once, and a duplicate the list already
-			// held before the merge is not the merge's to remove.
-			if (in_array($next, $rewritten, true) === true
-				&& ($changed === true || in_array($next, $introduced, true) === true)
-			) {
+			if ($this->isMergeDuplicate(next: $next, changed: $changed, seen: $seen) === true) {
 				continue;
 			}
 
 			if ($changed === true) {
-				$introduced[] = $next;
+				$seen['introduced'][] = $next;
 			}
 
-			$rewritten[] = $next;
-		}//end foreach
+			$seen['kept'][] = $next;
+		}
 
-		return $rewritten;
+		return $seen['kept'];
 	}//end rewriteList()
+
+	/**
+	 * Whether a rewritten list element is a duplicate the merge itself caused.
+	 *
+	 * Drop an element that duplicates one already kept when the rewrite caused
+	 * the duplicate: this element was rewritten, or an earlier one was rewritten
+	 * into it. Either order of loser and survivor then leaves the survivor listed
+	 * once, and a duplicate the list already held before the merge is not the
+	 * merge's to remove.
+	 *
+	 * @param mixed                                                         $next    The element after the rewrite.
+	 * @param bool                                                          $changed Whether the rewrite changed it.
+	 * @param array{kept: array<int, mixed>, introduced: array<int, mixed>} $seen    The kept elements and those the rewrite produced.
+	 *
+	 * @return bool True when the element is to be dropped.
+	 */
+	private function isMergeDuplicate(mixed $next, bool $changed, array $seen): bool {
+		if (in_array($next, $seen['kept'], true) === false) {
+			return false;
+		}
+
+		return $changed === true || in_array($next, $seen['introduced'], true) === true;
+	}//end isMergeDuplicate()
 
 	/**
 	 * A scalar rewritten: the survivor uuid, keeping any URI prefix of the loser's.

@@ -201,20 +201,32 @@ class PdfPayloadStripper {
 		}
 
 		$changed = $this->dropJavaScriptTree(pass: $pass, names: $names);
-		$kept    = [];
-		if (isset($names['EmbeddedFiles']) === true) {
-			[$kept, $removed] = $this->partitionEmbeddedFiles(pass: $pass, node: $names['EmbeddedFiles']);
-			$pass->count(kind: 'embeddedFilesRemoved', by: $removed);
-			$this->replaceEmbeddedFiles(names: $names, kept: $kept);
-			$changed = true;
-		}
-
+		$kept    = $this->stripEmbeddedFiles(pass: $pass, names: $names);
 		if ($namesObject !== null) {
 			$pass->doc->add_object(pdf_object: $namesObject);
 		}
 
-		return [$kept, $changed];
+		return [($kept ?? []), ($changed === true || $kept !== null)];
 	}//end stripNames()
+
+	/**
+	 * Keep only the archival embedded files of a Names dictionary, counting the rest.
+	 *
+	 * @param PdfStripPass $pass  The pass.
+	 * @param mixed        $names The Names dictionary, changed in place.
+	 *
+	 * @return array<int, array<string, mixed>>|null The kept attachments, or null when it has no EmbeddedFiles.
+	 */
+	private function stripEmbeddedFiles(PdfStripPass $pass, mixed $names): ?array {
+		if (isset($names['EmbeddedFiles']) === false) {
+			return null;
+		}
+
+		[$kept, $removed] = $this->partitionEmbeddedFiles(pass: $pass, node: $names['EmbeddedFiles']);
+		$pass->count(kind: 'embeddedFilesRemoved', by: $removed);
+		$this->replaceEmbeddedFiles(names: $names, kept: $kept);
+		return $kept;
+	}//end stripEmbeddedFiles()
 
 	/**
 	 * Remove the JavaScript name tree, counting its scripts (at least one).
@@ -282,8 +294,26 @@ class PdfPayloadStripper {
 	 * @return void
 	 */
 	private function stripAnnotations(PdfStripPass $pass, mixed $value): void {
+		$widgets = $this->keptWidgets(pass: $pass, annots: $value['Annots']);
+		if ($widgets === []) {
+			unset($value['Annots']);
+			return;
+		}
+
+		$value['Annots'] = new PDFValueList(array_map(static fn (int $oid): string => $oid . ' 0 R', $widgets));
+	}//end stripAnnotations()
+
+	/**
+	 * Disarm the form field widgets among a page's annotations and count the others as removed.
+	 *
+	 * @param PdfStripPass $pass   The pass.
+	 * @param mixed        $annots The page's /Annots value.
+	 *
+	 * @return array<int, int> The object ids of the widgets kept.
+	 */
+	private function keptWidgets(PdfStripPass $pass, mixed $annots): array {
 		$widgets = [];
-		foreach ($this->references(value: $value['Annots']) as $oid) {
+		foreach ($this->references(value: $annots) as $oid) {
 			$annotation = $pass->doc->get_object($oid);
 			if ($annotation instanceof PDFObject && $this->isWidget(annotation: $annotation) === true) {
 				$this->disarmWidget(pass: $pass, widget: $annotation);
@@ -294,13 +324,8 @@ class PdfPayloadStripper {
 			$pass->count(kind: 'annotationsRemoved');
 		}
 
-		if ($widgets === []) {
-			unset($value['Annots']);
-			return;
-		}
-
-		$value['Annots'] = new PDFValueList(array_map(static fn (int $oid): string => $oid . ' 0 R', $widgets));
-	}//end stripAnnotations()
+		return $widgets;
+	}//end keptWidgets()
 
 	/**
 	 * Whether an annotation object is a form field widget.
@@ -395,10 +420,7 @@ class PdfPayloadStripper {
 		$specOid      = $this->references(value: $spec)[0] ?? null;
 		[$fileSpec]   = $this->dictionary(doc: $pass->doc, value: $spec);
 		$relationship = (string) $this->name(value: $fileSpec['AFRelationship'] ?? null);
-		if (in_array($relationship, self::PRESERVED_RELATIONSHIPS, true) === false
-			|| $specOid === null
-			|| in_array($specOid, $pass->associated, true) === false
-		) {
+		if (in_array($relationship, self::PRESERVED_RELATIONSHIPS, true) === false || self::isAssociated(pass: $pass, specOid: $specOid) === false) {
 			return null;
 		}
 
@@ -409,6 +431,18 @@ class PdfPayloadStripper {
 			'relationship' => $relationship,
 		];
 	}//end archivalAttachment()
+
+	/**
+	 * Whether a file spec is one the catalog /AF lists.
+	 *
+	 * @param PdfStripPass $pass    The pass, which carries the object ids the catalog /AF lists.
+	 * @param int|null     $specOid The file spec's object id, null when it is inline.
+	 *
+	 * @return bool
+	 */
+	private static function isAssociated(PdfStripPass $pass, ?int $specOid): bool {
+		return $specOid !== null && in_array($specOid, $pass->associated, true) === true;
+	}//end isAssociated()
 
 	/**
 	 * The flat [key, value] pairs of a name tree, following /Kids.
@@ -493,6 +527,18 @@ class PdfPayloadStripper {
 			return [null, null];
 		}
 
+		return self::indirectDictionary(doc: $doc, oid: $oid);
+	}//end dictionary()
+
+	/**
+	 * The dictionary an indirect object holds, and the object.
+	 *
+	 * @param PDFDoc $doc The document.
+	 * @param int    $oid The object id.
+	 *
+	 * @return array{0: mixed, 1: PDFObject|null} The dictionary (null when none) and the object (null when missing).
+	 */
+	private static function indirectDictionary(PDFDoc $doc, int $oid): array {
 		$object = $doc->get_object($oid);
 		if (($object instanceof PDFObject) === false) {
 			return [null, null];
@@ -504,8 +550,7 @@ class PdfPayloadStripper {
 		}
 
 		return [$inner, $object];
-
-	}//end dictionary()
+	}//end indirectDictionary()
 
 	/**
 	 * The object ids a value references directly.

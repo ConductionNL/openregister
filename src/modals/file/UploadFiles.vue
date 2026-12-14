@@ -699,17 +699,42 @@ export default {
 					this.objectId,
 					this.uploadForm(file),
 				)
-				// The store answers a refused upload (a malware finding, say) with null and keeps the reason in filesError.
-				if (responseJson === null) {
-					file.status = 'failed'
-					return [false, objectStore.filesError]
-				}
-				file.status = 'uploaded'
-				return [true, responseJson]
+				return this.uploadOutcome(file, responseJson)
 			} catch (error) {
-				file.status = 'failed'
-				return [false, error]
+				return this.uploadFailed(file, error)
 			}
+		},
+
+		/**
+		 * The outcome of one upload the store answered, tracked on the file.
+		 *
+		 * The store answers a refused upload (a malware finding, say) with null
+		 * and keeps the reason in filesError.
+		 *
+		 * @param {File} file The file
+		 * @param {object|null} responseJson The store's answer
+		 * @return {Array} [true, response] or [false, error]
+		 * @spec exclude Uploads one attachment via objectStore; modal orchestration plumbing.
+		 */
+		uploadOutcome(file, responseJson) {
+			if (responseJson === null) {
+				return this.uploadFailed(file, objectStore.filesError)
+			}
+			file.status = 'uploaded'
+			return [true, responseJson]
+		},
+
+		/**
+		 * Mark one file failed.
+		 *
+		 * @param {File} file The file
+		 * @param {Error|object} error Why it failed
+		 * @return {Array} [false, error]
+		 * @spec exclude Uploads one attachment via objectStore; modal orchestration plumbing.
+		 */
+		uploadFailed(file, error) {
+			file.status = 'failed'
+			return [false, error]
 		},
 
 		/**

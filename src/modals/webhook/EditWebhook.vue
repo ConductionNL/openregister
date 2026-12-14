@@ -466,6 +466,21 @@ export const OWNED_WEBHOOK_EVENTS = [
 ]
 
 /**
+ * Whether an owned webhook names its scope: at least one event, a register and
+ * at least one schema.
+ *
+ * @param {object|null} webhookItem The webhook being edited
+ * @return {boolean} True when the scope is complete
+ */
+export function ownedScopeComplete(webhookItem) {
+	const filters = webhookItem?.filters || {}
+	const schemas = Array.isArray(filters.schema) ? filters.schema : []
+	return (webhookItem?.events || []).length > 0
+		&& Boolean(filters.register)
+		&& schemas.length > 0
+}
+
+/**
  * The id of a register or schema, whether given as an id or as the entity.
  *
  * @param {string|number|object} item The id or the entity
@@ -541,13 +556,7 @@ export default {
 			if (!this.ownerView) {
 				return basics
 			}
-
-			const filters = this.webhookItem?.filters || {}
-			const schemas = Array.isArray(filters.schema) ? filters.schema : []
-			return basics
-				&& (this.webhookItem?.events || []).length > 0
-				&& Boolean(filters.register)
-				&& schemas.length > 0
+			return basics && ownedScopeComplete(this.webhookItem)
 		},
 
 		/**

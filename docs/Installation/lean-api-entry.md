@@ -71,6 +71,27 @@ php occ config:app:set openregister lean_api_enabled --value=1
 php occ config:app:set openregister lean_api_create --value=1
 ```
 
+### Optional: make the lean entry the default for API reads
+
+Off by default. With it, clients that call the normal `/api/v1/objects/{register}/{schema}` and
+`/api/v1/objects/{register}/{schema}/{id}` reads take the lean path without changing their URLs. Two parts:
+
+1. A second web-server rule that sends **GET** requests on `/apps/openregister/api/v1/objects/` (and the
+   `/index.php/apps/...` spelling) to `lean.php`, exactly like the v2 rule above but limited to GET
+   (Apache: `RewriteCond %{REQUEST_METHOD} =GET` before the `RewriteRule`; nginx: a `location` with
+   `if ($request_method = GET)` or a separate `location` block). Writes on v1 never go to the lean path.
+2. The switch, on top of `lean_api_enabled`:
+
+```bash
+php occ config:app:set openregister lean_api_default --value=1
+# and back:
+php occ config:app:set openregister lean_api_default --value=0
+```
+
+While the switch is off, a v1 read that the rule sends to `lean.php` is answered by the full stack in the same
+process, with `X-OpenRegister-Lean-Reason: lean_api_default off`. The same fallbacks as for v2 apply
+(no consumer JWT, listener plan, upgrade pending, ...).
+
 ## 3. Optional: boot without the rest of Nextcloud and without a session
 
 With the switch above, a lean request still runs Nextcloud's full `OC::init()` (every app's registration,

@@ -70,20 +70,10 @@ class SearchIndexNarrowing implements SearchSchemaNarrowingInterface {
 			return $schemaIds;
 		}
 
-		$covered = array_diff_key(array_flip($this->state->coveredSchemas()), array_flip($this->state->cutSchemas()));
-		$askable = array_values(array_filter($schemaIds, static fn (int $id): bool => isset($covered[$id])));
-		if ($askable === []) {
-			return $schemaIds;
-		}
-
-		try {
-			$candidates = array_flip($this->store->candidateSchemas(schemaIds: $askable, term: $term));
-		} catch (\Throwable $e) {
-			$this->logger->error(
-				'[SearchIndex] The index query failed; unified search opens every searchable schema: {error}',
-				['error' => $e->getMessage(), 'exception' => $e]
-			);
-
+		$covered    = array_diff_key(array_flip($this->state->coveredSchemas()), array_flip($this->state->cutSchemas()));
+		$askable    = array_values(array_filter($schemaIds, static fn (int $id): bool => isset($covered[$id])));
+		$candidates = $this->candidatesAmong(askable: $askable, term: $term);
+		if ($candidates === null) {
 			return $schemaIds;
 		}
 
@@ -96,6 +86,33 @@ class SearchIndexNarrowing implements SearchSchemaNarrowingInterface {
 	}//end narrow()
 
 	/**
+	 * The covered schemas the index says can hold a hit, as a lookup; null when the index cannot narrow.
+	 *
+	 * Null when none of the schemas is covered, or when the index query fails.
+	 *
+	 * @param array<int, int> $askable The searchable schemas the index covers in full.
+	 * @param string          $term    The trimmed search term.
+	 *
+	 * @return array<int, int>|null
+	 */
+	private function candidatesAmong(array $askable, string $term): ?array {
+		if ($askable === []) {
+			return null;
+		}
+
+		try {
+			return array_flip($this->store->candidateSchemas(schemaIds: $askable, term: $term));
+		} catch (\Throwable $e) {
+			$this->logger->error(
+				'[SearchIndex] The index query failed; unified search opens every searchable schema: {error}',
+				['error' => $e->getMessage(), 'exception' => $e]
+			);
+
+			return null;
+		}
+	}//end candidatesAmong()
+
+	/**
 	 * Whether the index may narrow this search: a term and schemas are given, the index is on and
 	 * supported, and the term is one the index text can answer as written.
 	 *
@@ -105,7 +122,7 @@ class SearchIndexNarrowing implements SearchSchemaNarrowingInterface {
 	 * @return bool
 	 */
 	private function mayNarrow(array $schemaIds, string $term): bool {
-		if ($term === '' || $schemaIds === [] || $this->state->enabled() === false || $this->store->supported() === false) {
+		if ($term === '' || $schemaIds === [] || $this->indexReady() === false) {
 			return false;
 		}
 
@@ -116,6 +133,15 @@ class SearchIndexNarrowing implements SearchSchemaNarrowingInterface {
 
 		return $this->expandsTerm(term: $term) === false;
 	}//end mayNarrow()
+
+	/**
+	 * Whether the index is switched on and the database supports it.
+	 *
+	 * @return bool
+	 */
+	private function indexReady(): bool {
+		return $this->state->enabled() === true && $this->store->supported() === true;
+	}//end indexReady()
 
 	/**
 	 * Whether object search rewrites the term with synonyms, which the index text does not hold.

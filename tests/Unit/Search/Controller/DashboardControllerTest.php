@@ -32,10 +32,21 @@ class DashboardControllerTest extends TestCase {
 	private IUserSession&MockObject $userSession;
 	private IGroupManager&MockObject $groupManager;
 
+	/**
+	 * The query parameters the mocked request carries, as HTTP sends them (strings).
+	 *
+	 * @var array<string, mixed>
+	 */
+	private array $params = [];
+
 	protected function setUp(): void {
 		parent::setUp();
 
 		$this->request = $this->createMock(IRequest::class);
+		// Like IRequest::getParam(): the carried value, else the default.
+		$this->request->method('getParam')->willReturnCallback(
+			fn (string $name, mixed $default = null): mixed => array_key_exists($name, $this->params) ? $this->params[$name] : $default
+		);
 		$this->dashboardService = $this->createMock(DashboardService::class);
 		$this->sizes = $this->createMock(DashboardSizes::class);
 		$this->auditReads = $this->createMock(DashboardAuditReads::class);
@@ -324,10 +335,35 @@ class DashboardControllerTest extends TestCase {
 		$this->auditReads->expects($this->once())->method('getMostActiveObjects')
 			->with(new ActivityWindow($scope, 5, 96))->willReturn([]);
 
-		$this->controller->getAuditTrailActionChart('2026-01-01', '2026-01-31', 1, 2);
-		$this->controller->getAuditTrailStatistics(1, 2, 48);
-		$this->controller->getAuditTrailActionDistribution(1, 2, 72);
-		$this->controller->getMostActiveObjects(1, 2, 5, 96);
+		$this->params = ['from' => '2026-01-01', 'till' => '2026-01-31', 'registerId' => '1', 'schemaId' => '2'];
+		$this->controller->getAuditTrailActionChart();
+		$this->params = ['registerId' => '1', 'schemaId' => '2', 'hours' => '48'];
+		$this->controller->getAuditTrailStatistics();
+		$this->params = ['registerId' => '1', 'schemaId' => '2', 'hours' => '72'];
+		$this->controller->getAuditTrailActionDistribution();
+		$this->params = ['registerId' => '1', 'schemaId' => '2', 'limit' => '5', 'hours' => '96'];
+		$this->controller->getMostActiveObjects();
+	}
+
+	/**
+	 * Without query parameters the reads cover every register and schema, the
+	 * statistics look back 24 hours and the most-active list holds 10 objects.
+	 */
+	public function testAuditReadsDefaultWithoutQueryParameters(): void {
+		$scope = new DashboardScope();
+		$this->auditReads->expects($this->once())->method('getAuditTrailActionChartData')
+			->with(new DashboardPeriod($scope, null, null))->willReturn([]);
+		$this->auditReads->expects($this->once())->method('getAuditTrailStatistics')
+			->with($scope, 24)->willReturn([]);
+		$this->auditReads->expects($this->once())->method('getAuditTrailActionDistribution')
+			->with($scope, 24)->willReturn([]);
+		$this->auditReads->expects($this->once())->method('getMostActiveObjects')
+			->with(new ActivityWindow($scope, 10, 24))->willReturn([]);
+
+		$this->controller->getAuditTrailActionChart();
+		$this->controller->getAuditTrailStatistics();
+		$this->controller->getAuditTrailActionDistribution();
+		$this->controller->getMostActiveObjects();
 	}
 
 	public function testGetMostActiveObjectsSuccess(): void {
@@ -372,7 +408,10 @@ class DashboardControllerTest extends TestCase {
 		$this->auditReads->expects($this->once())->method('getMostActiveObjects')
 			->with(new ActivityWindow($scope, 5, 48))->willReturn(['objects' => []]);
 
-		$result = $this->controller->getPanels('2026-01-01', '2026-01-31', 1, 2, 48, 5);
+		$this->params = [
+			'from' => '2026-01-01', 'till' => '2026-01-31', 'registerId' => '1', 'schemaId' => '2', 'hours' => '48', 'limit' => '5',
+		];
+		$result       = $this->controller->getPanels();
 
 		$this->assertSame(200, $result->getStatus());
 		$this->assertSame(
@@ -417,10 +456,11 @@ class DashboardControllerTest extends TestCase {
 		$this->dashboardService->method('getObjectsBySchemaChartData')->willReturn(['labels' => [], 'series' => []]);
 		$this->auditReads->expects($this->never())->method('getMostActiveObjects');
 
-		$data = $this->controller->getPanels(
-			registerId: 2,
-			panels: ' auditTrailActions,objectsByRegister ,objectsBySchema,objectsBySize,noSuchPanel'
-		)->getData();
+		$this->params = [
+			'registerId' => '2',
+			'panels' => ' auditTrailActions,objectsByRegister ,objectsBySchema,objectsBySize,noSuchPanel',
+		];
+		$data         = $this->controller->getPanels()->getData();
 
 		$this->assertSame(['auditTrailActions', 'objectsByRegister', 'objectsBySchema', 'objectsBySize'], array_keys($data));
 		$this->assertSame(200, $data['objectsByRegister']['status']);
@@ -432,7 +472,8 @@ class DashboardControllerTest extends TestCase {
 	 * @spec openspec/specs/built-in-dashboards/spec.md
 	 */
 	public function testGetPanelsWithAnEmptyListAnswersEveryPanel(): void {
-		$this->assertCount(7, $this->controller->getPanels(panels: ' , ')->getData());
+		$this->params = ['panels' => ' , '];
+		$this->assertCount(7, $this->controller->getPanels()->getData());
 	}
 
 	/**
@@ -441,7 +482,8 @@ class DashboardControllerTest extends TestCase {
 	 * @spec openspec/specs/built-in-dashboards/spec.md
 	 */
 	public function testGetPanelsKeepsABadDateToTheAuditChart(): void {
-		$data = $this->controller->getPanels('not a date')->getData();
+		$this->params = ['from' => 'not a date'];
+		$data         = $this->controller->getPanels()->getData();
 
 		$this->assertSame(500, $data['auditTrailActions']['status']);
 		$this->assertSame(200, $data['objectsBySize']['status']);

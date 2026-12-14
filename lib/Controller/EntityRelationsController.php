@@ -497,22 +497,32 @@ class EntityRelationsController extends Controller {
 			return false;
 		}
 
-		try {
-			$object = $this->fileOwners->objectOwningFile(fileId: $fileId);
-		} catch (\Throwable $error) {
-			$this->logger->warning(
-				message: '[EntityRelationsController] The file\'s object could not be found, denying',
-				context: ['file_id' => $fileId, 'error' => $error->getMessage()]
-			);
-			return false;
-		}
-
+		$object = $this->owningObject(fileId: $fileId);
 		if ($object === null) {
 			return false;
 		}
 
 		return $this->mayUpdate(object: $object, schemaId: null, userId: $userId, subjectId: $fileId);
 	}//end canUpdateFileObject()
+
+	/**
+	 * The object owning a file, or null when there is none or it cannot be found (logged).
+	 *
+	 * @param int $fileId The file.
+	 *
+	 * @return ObjectEntity|null
+	 */
+	private function owningObject(int $fileId): ?ObjectEntity {
+		try {
+			return $this->fileOwners?->objectOwningFile(fileId: $fileId);
+		} catch (\Throwable $error) {
+			$this->logger->warning(
+				message: '[EntityRelationsController] The file\'s object could not be found, denying',
+				context: ['file_id' => $fileId, 'error' => $error->getMessage()]
+			);
+			return null;
+		}
+	}//end owningObject()
 
 	/**
 	 * Whether the user holds `update` on the object, under its schema's rules.
@@ -526,12 +536,9 @@ class EntityRelationsController extends Controller {
 	 */
 	private function mayUpdate(ObjectEntity $object, ?string $schemaId, string $userId, ?int $subjectId): bool {
 		$resolvedSchemaId = ($schemaId ?? (string)$object->getSchema());
-		$resolvedSchema = $this->loadSchemaOrDeny(
+		$resolvedSchema   = $this->loadSchemaOrDeny(
 			schemaId: $resolvedSchemaId,
-			warning: new AuthDenialWarning(
-				message: '[EntityRelationsController] Object-bound auth check could not load schema, denying',
-				context: ['object_id' => $subjectId, 'schema_id' => $resolvedSchemaId]
-			)
+			warning: self::schemaDenial(schemaId: $resolvedSchemaId, subjectId: $subjectId)
 		);
 		if ($resolvedSchema === null) {
 			return false;
@@ -541,6 +548,21 @@ class EntityRelationsController extends Controller {
 			ask: $this->updateAsk(schema: $resolvedSchema, object: $object)->askedBy(userId: $userId, objectOwner: $object->getOwner())
 		);
 	}//end mayUpdate()
+
+	/**
+	 * The denial logged when an object-bound check cannot load the schema.
+	 *
+	 * @param string   $schemaId  The schema that could not be loaded.
+	 * @param int|null $subjectId The relation's object or file id.
+	 *
+	 * @return AuthDenialWarning
+	 */
+	private static function schemaDenial(string $schemaId, ?int $subjectId): AuthDenialWarning {
+		return new AuthDenialWarning(
+			message: '[EntityRelationsController] Object-bound auth check could not load schema, denying',
+			context: ['object_id' => $subjectId, 'schema_id' => $schemaId]
+		);
+	}//end schemaDenial()
 
 	/**
 	 * The `update` ask about one object; the caller adds who asks.
@@ -562,22 +584,37 @@ class EntityRelationsController extends Controller {
 	 * @return ObjectEntity|null The object, or null (logged) when any lookup fails.
 	 */
 	private function resolveRelationObject(EntityRelation $relation): ObjectEntity|null {
-		$registerId = $relation->getRegisterId();
-		$schemaId = $relation->getSchemaId();
 		try {
 			return $this->magicMapper->find(
 				identifier: $relation->getObjectId(),
-				register: $this->findRegister(registerId: $registerId),
-				schema: $this->findSchema(schemaId: $schemaId)
+				register: $this->findRegister(registerId: $relation->getRegisterId()),
+				schema: $this->findSchema(schemaId: $relation->getSchemaId())
 			);
 		} catch (\Throwable $e) {
-			$this->warnDenial(
-				message: '[EntityRelationsController] Object-bound auth check could not resolve object, denying',
-				context: ['object_id' => $relation->getObjectId(), 'register_id' => $registerId, 'schema_id' => $schemaId, 'error' => $e->getMessage()]
-			);
+			$this->warnUnresolved(relation: $relation, error: $e);
 			return null;
 		}
 	}//end resolveRelationObject()
+
+	/**
+	 * Log that a relation's object could not be resolved, so the check denies.
+	 *
+	 * @param EntityRelation $relation The relation.
+	 * @param \Throwable     $error    Why the lookup failed.
+	 *
+	 * @return void
+	 */
+	private function warnUnresolved(EntityRelation $relation, \Throwable $error): void {
+		$this->warnDenial(
+			message: '[EntityRelationsController] Object-bound auth check could not resolve object, denying',
+			context: [
+				'object_id'   => $relation->getObjectId(),
+				'register_id' => $relation->getRegisterId(),
+				'schema_id'   => $relation->getSchemaId(),
+				'error'       => $error->getMessage(),
+			]
+		);
+	}//end warnUnresolved()
 
 	/**
 	 * The register of an id, or null when there is no id.

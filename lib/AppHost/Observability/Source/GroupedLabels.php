@@ -56,16 +56,8 @@ final class GroupedLabels {
 		}
 
 		foreach ($samples as $index => $sample) {
-			$labels = [];
-			foreach ($sample['labels'] as $field => $value) {
-				if ($value === '' && isset($defaults[$field]) === true) {
-					$value = $defaults[$field];
-				}
-
-				$labels[($map[$field] ?? $field)] = $value;
-			}
-
-			$samples[$index]['labels'] = $labels;
+			$labels = self::defaulted(labels: $sample['labels'], defaults: $defaults);
+			$samples[$index]['labels'] = self::renamed(labels: $labels, map: $map);
 		}
 
 		return $samples;
@@ -82,28 +74,94 @@ final class GroupedLabels {
 	 * @spec openspec/specs/apphost-observability/spec.md#requirement-grouped-metrics-keep-their-label-names-and-their-zero-series-req-aho-grp-001
 	 */
 	public static function withZeroes(array $samples, array $source): array {
-		$declared = $source['zeroLabels'] ?? null;
-		if (is_array($declared) === false || $declared === []) {
-			return $samples;
+		$present = self::presentKeys(samples: $samples);
+		foreach (self::declaredSets(source: $source) as $labels) {
+			$key = self::key(labels: $labels);
+			if (isset($present[$key]) === true) {
+				continue;
+			}
+
+			$samples[]     = ['labels' => $labels, 'value' => 0];
+			$present[$key] = true;
 		}
 
+		return $samples;
+	}//end withZeroes()
+
+	/**
+	 * Labels with an empty value given the default name for its field.
+	 *
+	 * @param array<string, string> $labels   The labels, keyed by group-by field.
+	 * @param array<string, string> $defaults Field => name for an empty value.
+	 *
+	 * @return array<string, string>
+	 */
+	private static function defaulted(array $labels, array $defaults): array {
+		foreach ($labels as $field => $value) {
+			if ($value === '') {
+				$labels[$field] = ($defaults[$field] ?? $value);
+			}
+		}
+
+		return $labels;
+	}//end defaulted()
+
+	/**
+	 * Labels with each field published under its mapped name, in the same order.
+	 *
+	 * @param array<string, string> $labels The labels, keyed by group-by field.
+	 * @param array<string, string> $map    Field => published label name.
+	 *
+	 * @return array<string, string>
+	 */
+	private static function renamed(array $labels, array $map): array {
+		$renamed = [];
+		foreach ($labels as $field => $value) {
+			$renamed[($map[$field] ?? $field)] = $value;
+		}
+
+		return $renamed;
+	}//end renamed()
+
+	/**
+	 * The keys of the label sets the samples already carry.
+	 *
+	 * @param array<int, array{labels: array<string, string>, value: float|int}> $samples The samples.
+	 *
+	 * @return array<string, true>
+	 */
+	private static function presentKeys(array $samples): array {
 		$present = [];
 		foreach ($samples as $sample) {
 			$present[self::key(labels: $sample['labels'])] = true;
 		}
 
-		foreach ($declared as $set) {
-			$labels = self::stringMap(value: $set);
-			if ($labels === [] || isset($present[self::key(labels: $labels)]) === true) {
-				continue;
-			}
+		return $present;
+	}//end presentKeys()
 
-			$samples[] = ['labels' => $labels, 'value' => 0];
-			$present[self::key(labels: $labels)] = true;
+	/**
+	 * The non-empty label sets the source block declares under `zeroLabels`.
+	 *
+	 * @param array<string, mixed> $source The descriptor's source block.
+	 *
+	 * @return array<int, array<string, string>>
+	 */
+	private static function declaredSets(array $source): array {
+		$declared = ($source['zeroLabels'] ?? null);
+		if (is_array($declared) === false) {
+			return [];
 		}
 
-		return $samples;
-	}//end withZeroes()
+		$sets = [];
+		foreach ($declared as $set) {
+			$labels = self::stringMap(value: $set);
+			if ($labels !== []) {
+				$sets[] = $labels;
+			}
+		}
+
+		return $sets;
+	}//end declaredSets()
 
 	/**
 	 * An order-independent key for a label set.

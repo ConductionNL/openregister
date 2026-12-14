@@ -947,6 +947,53 @@ async function postPropertyUpdates(propertyUpdates) {
 }
 
 /**
+ * The analysis steps that gather the data: read the objects and what they hold.
+ *
+ * @return {Array<string>} The translated steps
+ */
+function dataGatheringSteps() {
+	return [
+		t('openregister', 'Retrieve all objects for this schema'),
+		t('openregister', 'Extract properties from each object'),
+		t('openregister', 'Detect data types and patterns'),
+	]
+}
+
+/**
+ * The analysis steps that review the properties: those missing from the schema
+ * and those it already has.
+ *
+ * @return {Array<string>} The translated steps
+ */
+function propertyReviewSteps() {
+	return [
+		t('openregister', 'Identify properties not in the schema'),
+		t(
+			'openregister',
+			'Analyze existing properties for improvement opportunities',
+		),
+	]
+}
+
+/**
+ * The analysis steps that turn the review into recommendations.
+ *
+ * @return {Array<string>} The translated steps
+ */
+function recommendationSteps() {
+	return [
+		t(
+			'openregister',
+			'Compare current schema with real object data',
+		),
+		t(
+			'openregister',
+			'Generate recommendations and confidence scores',
+		),
+	]
+}
+
+/**
  * The state of an analysis: its run, its results and the chosen properties.
  *
  * @return {object} The initial analysis state
@@ -1091,22 +1138,9 @@ export default {
 		 */
 		analysisSteps() {
 			return [
-				this.t('openregister', 'Retrieve all objects for this schema'),
-				this.t('openregister', 'Extract properties from each object'),
-				this.t('openregister', 'Detect data types and patterns'),
-				this.t('openregister', 'Identify properties not in the schema'),
-				this.t(
-					'openregister',
-					'Analyze existing properties for improvement opportunities',
-				),
-				this.t(
-					'openregister',
-					'Compare current schema with real object data',
-				),
-				this.t(
-					'openregister',
-					'Generate recommendations and confidence scores',
-				),
+				...dataGatheringSteps(),
+				...propertyReviewSteps(),
+				...recommendationSteps(),
 			]
 		},
 

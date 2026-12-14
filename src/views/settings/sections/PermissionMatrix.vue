@@ -311,6 +311,18 @@ function hasDirectAction(schema, action) {
 	return Boolean(schemaAuth && Object.keys(schemaAuth).length > 0 && schemaAuth[action])
 }
 
+/**
+ * The list a store refresh answered, else the list the store holds, else none.
+ *
+ * @param {object|undefined} result The refresh result, carrying `data`.
+ * @param {Array|undefined} stored The store's list.
+ * @return {Array} The list.
+ * @spec exclude settings-matrix data fetch plumbing; loads registers and schemas (auth-system contract)
+ */
+function listFrom(result, stored) {
+	return result?.data || stored || []
+}
+
 export default {
 	name: 'PermissionMatrix',
 
@@ -375,12 +387,10 @@ export default {
 			this.loading = true
 			try {
 				const registerResult = await this.registerStore.refreshRegisterList()
-				this.registers =
-					registerResult?.data || this.registerStore.registerList || []
+				this.registers = listFrom(registerResult, this.registerStore.registerList)
 
 				const schemaResult = await this.schemaStore.refreshSchemaList()
-				this.schemas =
-					schemaResult?.data || this.schemaStore.schemaList || []
+				this.schemas = listFrom(schemaResult, this.schemaStore.schemaList)
 			} catch (error) {
 				console.error('Failed to load permission matrix data:', error)
 			} finally {
