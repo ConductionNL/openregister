@@ -18,6 +18,7 @@ use OCA\OpenRegister\Service\CoreServiceBindings;
 use OCA\OpenRegister\Service\Federation\ShareCreatorCheck;
 use OCA\OpenRegister\Service\Federation\ShareGrantor;
 use OCA\OpenRegister\Service\Federation\ShareLifetime;
+use OCA\OpenRegister\Service\Federation\FederationShareRules;
 use OCA\OpenRegister\Service\FederationShareService;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
@@ -65,16 +66,31 @@ class FederationSharePortsTest extends TestCase {
 	 * @return void
 	 */
 	public function testTheFederationServiceTakesThePorts(): void {
+		$types = self::constructorTypes(class: FederationShareService::class);
+		$rules = self::constructorTypes(class: FederationShareRules::class);
+
+		self::assertSame(FederationShareGrantorInterface::class, $types['grantor']);
+		self::assertSame(FederationShareRules::class, $types['rules']);
+		self::assertSame(FederationShareCreatorCheckInterface::class, $rules['creatorCheck']);
+		self::assertSame(FederationShareLifetimeInterface::class, $rules['lifetime']);
+	}//end testTheFederationServiceTakesThePorts()
+
+	/**
+	 * The named type of each constructor parameter of a class, by parameter name.
+	 *
+	 * @param class-string $class The class.
+	 *
+	 * @return array<string, string> The types.
+	 */
+	private static function constructorTypes(string $class): array {
 		$types = [];
-		foreach ((new ReflectionMethod(FederationShareService::class, '__construct'))->getParameters() as $parameter) {
+		foreach ((new ReflectionMethod($class, '__construct'))->getParameters() as $parameter) {
 			$type = $parameter->getType();
 			if ($type instanceof ReflectionNamedType) {
 				$types[$parameter->getName()] = $type->getName();
 			}
 		}
 
-		self::assertSame(FederationShareGrantorInterface::class, $types['grantor']);
-		self::assertSame(FederationShareCreatorCheckInterface::class, $types['creatorCheck']);
-		self::assertSame(FederationShareLifetimeInterface::class, $types['lifetime']);
-	}//end testTheFederationServiceTakesThePorts()
+		return $types;
+	}//end constructorTypes()
 }//end class

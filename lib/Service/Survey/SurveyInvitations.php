@@ -29,12 +29,9 @@ use Exception;
 use InvalidArgumentException;
 use OCA\OpenRegister\Db\ObjectEntity;
 use OCA\OpenRegister\Db\RegisterSchema;
-use OCA\OpenRegister\Kernel\Contracts\ObjectAccessLinksInterface;
-use OCA\OpenRegister\Kernel\Contracts\ObjectOperationsInterface;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindTarget;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectSaveOptions;
 use OCP\AppFramework\Utility\ITimeFactory;
-use OCP\IAppConfig;
 use Symfony\Component\Uid\Uuid;
 use Throwable;
 
@@ -82,19 +79,15 @@ class SurveyInvitations {
 	/**
 	 * Constructor.
 	 *
-	 * @param SurveyRecords              $records   Reads the survey and the respondent's invitations.
-	 * @param SurveyRules                $rules     The fatigue rule.
-	 * @param ObjectOperationsInterface  $objects   Writes the invitation.
-	 * @param ObjectAccessLinksInterface $links     Mints the answering link.
-	 * @param IAppConfig                 $appConfig Holds the fatigue limit.
-	 * @param ITimeFactory               $clock     The moment of sending.
+	 * @param SurveyRecords           $records The survey and the respondent's invitations.
+	 * @param SurveyFatigueConfig     $fatigue The fatigue rule and the app config holding its limit.
+	 * @param SurveyInvitationOutlets $outlets Writes the invitation and mints the answering link.
+	 * @param ITimeFactory            $clock   The moment of sending.
 	 */
 	public function __construct(
 		private readonly SurveyRecords $records,
-		private readonly SurveyRules $rules,
-		private readonly ObjectOperationsInterface $objects,
-		private readonly ObjectAccessLinksInterface $links,
-		private readonly IAppConfig $appConfig,
+		private readonly SurveyFatigueConfig $fatigue,
+		private readonly SurveyInvitationOutlets $outlets,
 		private readonly ITimeFactory $clock,
 	) {
 	}//end __construct()
@@ -213,7 +206,7 @@ class SurveyInvitations {
 	 * @return array{uuid: string, anchor: string} The link's uuid and the anchor to hand out.
 	 */
 	private function mintLink(string $minter, string $uuid, DateTimeImmutable $expiry): array {
-		return $this->links->mintObjectLink(
+		return $this->outlets->links->mintObjectLink(
 			minter: $minter,
 			objectUuid: $uuid,
 			expiresAt: $expiry->add(new DateInterval('P'.self::LINK_GRACE_DAYS.'D'))->format(DateTimeInterface::ATOM),
@@ -229,10 +222,10 @@ class SurveyInvitations {
 	 * @spec openspec/specs/survey-object/spec.md#requirement-req-surv-004-an-invitation-is-fired-by-a-rule-with-a-delay-and-a-fatigue-limit
 	 */
 	public function fatigueLimit(): FatigueLimit {
-		$period = $this->appConfig->getValueInt('openregister', self::FATIGUE_PERIOD_KEY, self::DEFAULT_FATIGUE_PERIOD_DAYS);
+		$period = $this->fatigue->appConfig->getValueInt('openregister', self::FATIGUE_PERIOD_KEY, self::DEFAULT_FATIGUE_PERIOD_DAYS);
 
 		return new FatigueLimit(
-			maximum: max(0, $this->appConfig->getValueInt('openregister', self::FATIGUE_MAXIMUM_KEY, 0)),
+			maximum: max(0, $this->fatigue->appConfig->getValueInt('openregister', self::FATIGUE_MAXIMUM_KEY, 0)),
 			periodDays: max(1, $period)
 		);
 	}//end fatigueLimit()
@@ -283,7 +276,7 @@ class SurveyInvitations {
 			return null;
 		}
 
-		return $this->rules->refuseForFatigue(
+		return $this->fatigue->rules->refuseForFatigue(
 			recentInvitations: $this->recentInvitations(
 				within: $within,
 				respondent: $respondent,
@@ -344,7 +337,7 @@ class SurveyInvitations {
 	 * @return array<string, mixed> The written invitation, with its id.
 	 */
 	private function write(RegisterSchema $table, array $data, ?string $uuid): array {
-		$saved = $this->objects->saveObject(
+		$saved = $this->outlets->objects->saveObject(
 			object: $data,
 			options: new ObjectSaveOptions(
 				target: new ObjectFindTarget(

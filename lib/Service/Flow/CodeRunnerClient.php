@@ -17,7 +17,7 @@
  *
  * @link https://OpenRegister.app
  *
- * @spec openspec/changes/flow-code-step-in-a-sidecar/specs/flow-engine/spec.md#requirement-a-code-step-runs-authored-javascript-outside-nextcloud
+ * @spec openspec/changes/archive/2026-12-13-flow-code-step-in-a-sidecar/specs/flow-engine/spec.md#requirement-a-code-step-runs-authored-javascript-outside-nextcloud
  */
 
 declare(strict_types=1);
@@ -44,7 +44,7 @@ use Throwable;
  * NO AUTHORED CODE RUNS HERE. This class sends the source to a separate
  * container and reads back items; there is no evaluation path in PHP.
  *
- * @spec openspec/changes/flow-code-step-in-a-sidecar/specs/flow-engine/spec.md#requirement-a-code-step-runs-authored-javascript-outside-nextcloud
+ * @spec openspec/changes/archive/2026-12-13-flow-code-step-in-a-sidecar/specs/flow-engine/spec.md#requirement-a-code-step-runs-authored-javascript-outside-nextcloud
  */
 final class CodeRunnerClient implements CodeRunnerClientInterface {
 
@@ -108,7 +108,7 @@ final class CodeRunnerClient implements CodeRunnerClientInterface {
 	 *
 	 * @return bool Whether code steps can run.
 	 *
-	 * @spec openspec/changes/flow-code-step-in-a-sidecar/specs/flow-engine/spec.md#requirement-without-the-runner-the-code-step-is-hidden-and-refused
+	 * @spec openspec/changes/archive/2026-12-13-flow-code-step-in-a-sidecar/specs/flow-engine/spec.md#requirement-without-the-runner-the-code-step-is-hidden-and-refused
 	 */
 	public function isAvailable(): bool {
 		$cached = $this->cache?->get(self::HEALTH_KEY);
@@ -137,7 +137,7 @@ final class CodeRunnerClient implements CodeRunnerClientInterface {
 	 *
 	 * @throws CodeRunFailedException When the runner is absent, refuses, or the code fails.
 	 *
-	 * @spec openspec/changes/flow-code-step-in-a-sidecar/specs/flow-engine/spec.md#requirement-a-code-step-runs-authored-javascript-outside-nextcloud
+	 * @spec openspec/changes/archive/2026-12-13-flow-code-step-in-a-sidecar/specs/flow-engine/spec.md#requirement-a-code-step-runs-authored-javascript-outside-nextcloud
 	 */
 	public function run(CodeRun $run): CodeRunAnswer {
 		// AppAPI cuts a request at 3 s unless told otherwise; the runner itself

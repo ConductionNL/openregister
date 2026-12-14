@@ -26,6 +26,7 @@ use OCA\OpenRegister\Db\Schema;
 use OCA\OpenRegister\Db\SchemaMapperInterface;
 use OCA\OpenRegister\Kernel\Contracts\PartyRelationshipRecordsInterface;
 use OCA\OpenRegister\Service\Rbac\PartyRelationshipGrantResolver;
+use OCA\OpenRegister\Service\Rbac\PartyRelationshipSources;
 use OCA\OpenRegister\Service\Rbac\PartyRoleSlotResolver;
 use OCA\OpenRegister\Service\Rbac\PersonalTokenGrantStore;
 use OCP\AppFramework\Utility\ITimeFactory;
@@ -39,9 +40,11 @@ class RelationshipGrantGuardsDirectTest extends TestCase
     private function resolver(SchemaMapperInterface&MockObject $schemas, ?LoggerInterface $logger = null): PartyRelationshipGrantResolver
     {
         return new PartyRelationshipGrantResolver(
-            $schemas,
-            $this->createMock(PartyRelationshipRecordsInterface::class),
-            $this->createMock(PartyRoleSlotResolver::class),
+            new PartyRelationshipSources(
+                $schemas,
+                $this->createMock(PartyRelationshipRecordsInterface::class),
+                $this->createMock(PartyRoleSlotResolver::class)
+            ),
             $this->createMock(ITimeFactory::class),
             $logger ?? $this->createMock(LoggerInterface::class)
         );

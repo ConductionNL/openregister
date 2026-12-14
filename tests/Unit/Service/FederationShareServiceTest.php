@@ -109,10 +109,8 @@ class FederationShareServiceTest extends TestCase {
 		$this->service = new FederationShareService(
 			$this->shareMapper,
 			$this->grantor,
-			$this->secureRandom,
-			$this->logger,
-			$this->createMock(\OCA\OpenRegister\Kernel\Contracts\Core\FederationShareCreatorCheckInterface::class),
-			(new \OCA\OpenRegister\Tests\Unit\Service\Federation\Support\FixedClock($this))->lifetime()
+			new \OCA\OpenRegister\Service\Federation\FederationShareRules(creatorCheck: $this->createMock(\OCA\OpenRegister\Kernel\Contracts\Core\FederationShareCreatorCheckInterface::class), lifetime: (new \OCA\OpenRegister\Tests\Unit\Service\Federation\Support\FixedClock($this))->lifetime()),
+			new \OCA\OpenRegister\Service\Federation\FederationShareRuntime(secureRandom: $this->secureRandom, logger: $this->logger)
 		);
 	}//end setUp()
 
@@ -494,7 +492,7 @@ class FederationShareServiceTest extends TestCase {
 				return new FederatedShare();
 			}
 		);
-		$service = new FederationShareService($this->shareMapper, $grantor, $this->secureRandom, $this->createMock(LoggerInterface::class), $this->createMock(\OCA\OpenRegister\Kernel\Contracts\Core\FederationShareCreatorCheckInterface::class), (new \OCA\OpenRegister\Tests\Unit\Service\Federation\Support\FixedClock($this))->lifetime());
+		$service = new FederationShareService($this->shareMapper, $grantor, new \OCA\OpenRegister\Service\Federation\FederationShareRules(creatorCheck: $this->createMock(\OCA\OpenRegister\Kernel\Contracts\Core\FederationShareCreatorCheckInterface::class), lifetime: (new \OCA\OpenRegister\Tests\Unit\Service\Federation\Support\FixedClock($this))->lifetime()), new \OCA\OpenRegister\Service\Federation\FederationShareRuntime(secureRandom: $this->secureRandom, logger: $this->createMock(LoggerInterface::class)));
 
 		$service->createOutgoingShare(['scope' => 'schema', 'schema' => 'zaak', 'permissions' => 'read']);
 

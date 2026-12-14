@@ -79,30 +79,35 @@ class ForeignIdentifierRegistry {
 	 * @spec openspec/changes/generated-identifier/specs/computed-fields/spec.md#requirement-an-object-carries-foreign-identifiers-that-name-their-issuer-req-gid-005
 	 */
 	public function record(string $objectUuid, string $issuer, string $value): ForeignIdentifier {
-		$objectUuid = trim($objectUuid);
-		$issuer     = self::checked(text: $issuer, what: 'issuer', max: self::MAX_ISSUER_LENGTH);
-		$value      = self::checked(text: $value, what: 'value', max: self::MAX_VALUE_LENGTH);
-		if ($objectUuid === '') {
-			throw new InvalidArgumentException('A foreign identifier needs the object it identifies.');
-		}
-
-		$existing = $this->mapper->findByIssuerAndValue(issuer: $issuer, value: $value);
-		if ($existing !== null) {
-			if ($existing->getObjectUuid() === $objectUuid) {
-				return $existing;
-			}
-
-			throw new ForeignIdentifierConflictException(
-				sprintf('Issuer "%s" already uses value "%s" for another object.', $issuer, $value)
-			);
-		}
-
 		$identifier = new ForeignIdentifier();
-		$identifier->setObjectUuid($objectUuid);
-		$identifier->setIssuer($issuer);
-		$identifier->setValue($value);
-		$identifier->setCreated(new DateTime());
+		$identifier->setIssuer(self::checked(text: $issuer, what: 'issuer', max: self::MAX_ISSUER_LENGTH));
+		$identifier->setValue(self::checked(text: $value, what: 'value', max: self::MAX_VALUE_LENGTH));
+		$identifier->setObjectUuid(self::checkedObject(objectUuid: $objectUuid));
 
+		$existing = $this->holderOf(identifier: $identifier);
+		if ($existing === null) {
+			$identifier->setCreated(new DateTime());
+			return $this->insert(identifier: $identifier);
+		}
+
+		if ($existing->getObjectUuid() === $identifier->getObjectUuid()) {
+			return $existing;
+		}
+
+		throw self::conflict(identifier: $identifier);
+	}//end record()
+
+	/**
+	 * Store a new identifier, answering a concurrent writer of the same one as if it had been there first.
+	 *
+	 * @param ForeignIdentifier $identifier The identifier to store.
+	 *
+	 * @return ForeignIdentifier The stored identifier, or the concurrent writer's row for the same object.
+	 *
+	 * @throws ForeignIdentifierConflictException When a concurrent writer recorded it for another object.
+	 * @throws DbException When the store fails for another reason.
+	 */
+	private function insert(ForeignIdentifier $identifier): ForeignIdentifier {
 		try {
 			return $this->mapper->insert(entity: $identifier);
 		} catch (DbException $e) {
@@ -112,17 +117,61 @@ class ForeignIdentifierRegistry {
 
 			// A concurrent writer recorded it between the read and the insert;
 			// the unique index decided, so answer as if it had been there first.
-			$winner = $this->mapper->findByIssuerAndValue(issuer: $issuer, value: $value);
-			if ($winner !== null && $winner->getObjectUuid() === $objectUuid) {
+			$winner = $this->holderOf(identifier: $identifier);
+			if ($winner !== null && $winner->getObjectUuid() === $identifier->getObjectUuid()) {
 				return $winner;
 			}
 
-			throw new ForeignIdentifierConflictException(
-				sprintf('Issuer "%s" already uses value "%s" for another object.', $issuer, $value),
-				previous: $e
-			);
+			throw self::conflict(identifier: $identifier, previous: $e);
 		}
-	}//end record()
+	}//end insert()
+
+	/**
+	 * The stored row with the same issuer and value, or null.
+	 *
+	 * @param ForeignIdentifier $identifier The identifier looked for.
+	 *
+	 * @return ForeignIdentifier|null The stored row.
+	 */
+	private function holderOf(ForeignIdentifier $identifier): ?ForeignIdentifier {
+		return $this->mapper->findByIssuerAndValue(
+			issuer: (string)$identifier->getIssuer(),
+			value: (string)$identifier->getValue()
+		);
+	}//end holderOf()
+
+	/**
+	 * The refusal for an issuer's value that already identifies another object.
+	 *
+	 * @param ForeignIdentifier $identifier The identifier that could not be recorded.
+	 * @param DbException|null  $previous   The store failure that revealed it, if any.
+	 *
+	 * @return ForeignIdentifierConflictException The refusal.
+	 */
+	private static function conflict(ForeignIdentifier $identifier, ?DbException $previous=null): ForeignIdentifierConflictException {
+		return new ForeignIdentifierConflictException(
+			sprintf('Issuer "%s" already uses value "%s" for another object.', $identifier->getIssuer(), $identifier->getValue()),
+			previous: $previous
+		);
+	}//end conflict()
+
+	/**
+	 * The trimmed UUID of the object an identifier identifies.
+	 *
+	 * @param string $objectUuid The object.
+	 *
+	 * @return string The trimmed UUID.
+	 *
+	 * @throws InvalidArgumentException When it is empty.
+	 */
+	private static function checkedObject(string $objectUuid): string {
+		$objectUuid = trim($objectUuid);
+		if ($objectUuid === '') {
+			throw new InvalidArgumentException('A foreign identifier needs the object it identifies.');
+		}
+
+		return $objectUuid;
+	}//end checkedObject()
 
 	/**
 	 * The object an issuer's value identifies, or null.

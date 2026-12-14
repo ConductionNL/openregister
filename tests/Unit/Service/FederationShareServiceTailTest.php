@@ -39,6 +39,8 @@ use Psr\Log\LoggerInterface;
 #[CoversClass(FederationShareService::class)]
 #[UsesClass(ListQuery::class)]
 #[UsesClass(ShareLifetime::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Federation\FederationShareRules::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Federation\FederationShareRuntime::class)]
 class FederationShareServiceTailTest extends TestCase {
 
 	/**
@@ -61,10 +63,8 @@ class FederationShareServiceTailTest extends TestCase {
 		$service = new FederationShareService(
 			$mapper,
 			$this->createMock(FederationShareGrantorInterface::class),
-			$this->createMock(ISecureRandom::class),
-			$this->createMock(LoggerInterface::class),
-			$this->createMock(FederationShareCreatorCheckInterface::class),
-			(new FixedClock($this))->lifetime()
+			new \OCA\OpenRegister\Service\Federation\FederationShareRules(creatorCheck: $this->createMock(FederationShareCreatorCheckInterface::class), lifetime: (new FixedClock($this))->lifetime()),
+			new \OCA\OpenRegister\Service\Federation\FederationShareRuntime(secureRandom: $this->createMock(ISecureRandom::class), logger: $this->createMock(LoggerInterface::class))
 		);
 
 		self::assertSame([], $service->listShares(direction: $direction));

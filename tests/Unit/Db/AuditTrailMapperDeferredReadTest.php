@@ -114,6 +114,25 @@ class AuditTrailMapperDeferredReadTest extends TestCase {
 	}//end testTheRowsAreWrittenAtTheFlush()
 
 	/**
+	 * A single read row is one INSERT of its own, with every column insert() writes.
+	 *
+	 * @return void
+	 */
+	public function testASingleRowIsWrittenOnItsOwn(): void {
+		$this->mapper->deferRead(object: self::object(7));
+		$this->mapper->flushDeferredReads();
+
+		$this->assertSame(['11111111-1111-4111-8111-000000000007'], $this->readRows());
+		$this->assertFalse($this->database->idbConnection()->inTransaction());
+
+		$qb = $this->database->idbConnection()->getQueryBuilder();
+		$qb->select('category', 'object')->from('openregister_audit_trails');
+		$row = $qb->executeQuery()->fetch();
+		$this->assertNotEmpty($row['category']);
+		$this->assertSame(7, (int)$row['object']);
+	}//end testASingleRowIsWrittenOnItsOwn()
+
+	/**
 	 * A long-running process writes its rows once the buffer is full.
 	 *
 	 * @return void

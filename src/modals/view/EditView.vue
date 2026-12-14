@@ -416,10 +416,7 @@ export default {
 				return
 			}
 
-			this.loading = true
-			this.error = null
-			this.presentationErrors = {}
-
+			this.startSaving()
 			try {
 				await this.persistView()
 			} catch (error) {
@@ -427,6 +424,17 @@ export default {
 			} finally {
 				this.loading = false
 			}
+		},
+
+		/**
+		 * Mark a save as in flight and clear what the last one reported.
+		 *
+		 * @return {void}
+		 */
+		startSaving() {
+			this.loading = true
+			this.error = null
+			this.presentationErrors = {}
 		},
 
 		/**
@@ -541,20 +549,32 @@ function emptySharing() {
 }
 
 /**
+ * The form fields of a view, in form order, each with what it falls back to
+ * when the view leaves it empty. A fallback builds a fresh value every time.
+ *
+ * @type {Array<[string, function(object): (string|boolean|object)]>}
+ */
+const VIEW_FORM_FIELDS = [
+	['name', () => ''],
+	['description', () => ''],
+	['isPublic', () => false],
+	['isDefault', () => false],
+	['query', (view) => view.configuration || {}],
+	['presentation', () => ({ viewType: 'table' })],
+]
+
+/**
  * The form of a stored view; its query falls back to its configuration.
  *
  * @param {object} view The view
  * @return {object} The form
  */
 function viewFormData(view) {
-	return {
-		name: view.name || '',
-		description: view.description || '',
-		isPublic: view.isPublic || false,
-		isDefault: view.isDefault || false,
-		query: view.query || view.configuration || {},
-		presentation: view.presentation || { viewType: 'table' },
+	const form = {}
+	for (const [field, fallback] of VIEW_FORM_FIELDS) {
+		form[field] = view[field] || fallback(view)
 	}
+	return form
 }
 
 /**
