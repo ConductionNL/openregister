@@ -1,1 +1,1 @@
-2026-12-14T06:20:29Z #15831 merged 06:20Z; next: read the next openregister main Code Quality run once (dispatch one if none runs on main), then ObjectWriteConfigGoldenTest 494 MB
+2026-12-14T06:39:43Z #15847 merged 06:27Z; dispatched main Code Quality run 49227143874 (a4398eed); next worker reads its PHPUnit shard legs ONCE (cc-7)
