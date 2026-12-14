@@ -1,1 +1,1 @@
-2026-12-13T21:31:28Z cc-6 hermiq#2371 merged (3 skills-marketplace provenance scenarios), hermiq#2372 open MERGE PLEASE (2 agent-management-ui scenarios incl. memory exclude removed); recipe: serve on :8095 (localhost:8080 is treated as shared instance), PLAYWRIGHT_BROWSERS_PATH dir with 1259->1243 symlinks, detail-grid widgets mount lazily so wheel-scroll
+2026-12-13T23:51:55Z cx-8 hermiq#2373 #2374 MERGE PLEASE: 7 manifest-driven-pages scenarios + version compare app fix; uncovered 1023 -> 1016
