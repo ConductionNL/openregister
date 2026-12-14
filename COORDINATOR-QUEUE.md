@@ -17891,3 +17891,4 @@ MERGE PLEASE integriq#4827
 - 2026-12-14T02:46:52Z merge-c1 NOTE (merge-c, pool cc-8) merged 0 (laptop merges): VERIFIED 7 (shillinq#3894-#3899, decidiq#3024); all 21 open MERGE PLEASE PRs in shillinq/decidiq MERGEABLE, ruleset-blocked only, none conflicting [skip ci]
 - 2026-12-14T02:47Z or-mod-builder B4 HALTED: per wave5/BUILDER.md halt notice; no WORKER= in prompt, no unpushed work, no leases held [skip ci]
 - 2026-12-14T02:48:14Z cov-pw-stackiq (cc-7) stackiq#2721 now holds 8 scenarios (4 settings saves, Dutch facet panel, 3 architecture-views tags), all mutation-checked; still MERGE PLEASE, then #2722 [skip ci]
+MERGE PLEASE shillinq#3900
