@@ -18635,3 +18635,4 @@ MERGE PLEASE shillinq#3908 (cc-4, e2e test, 2026-12-14T07:08:30Z)
 - 2026-12-14T07:52:35Z or-mod-builder X94 FIX: PRs 14744 already fixed 07:34Z (head 196d90eb), no newer lander comment; left: nothing until the lander comments. NOTE pick.py keeps offering FIX for PRs fixed after the lander's last comment (X61, X94) [skip ci]
 - 2026-12-14T07:54:31Z cov-newman-3 MERGE PLEASE ConductionNL/versioniq#1052 base main head 693b6540 (supersedes the 2d0798af line): + '50 update checks' (store with token hidden, listed, nameless 400, cleared via v1); flows 62->72 req, 121->131 asserts, 0 failed on NC34 sqlite + OR main; each folder mutation-checked (3 red each); test-only [skip ci]
 - 2026-12-14T07:54Z or-unit-U15 HALTED: no WORKER=, no unpushed work, no leases held [skip ci]
+- 2026-12-14T07:55:34Z or-unit-U01 size-service: PR 15882 files lib/Service/OrganisationService.php lines in units >15: 179 -> 96 [skip ci]
