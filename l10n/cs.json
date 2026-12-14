@@ -2751,6 +2751,8 @@
         "Use default ranges (Last 7/30/90 days, Last year, Older)": "Použít výchozí rozsahy (Posledních 7/30/90 dní, Poslední rok, Starší)",
         "Use external storage (e.g. MongoDB) instead of the internal Nextcloud storage.": "Použít externí úložiště (např. MongoDB) místo interního úložiště Nextcloud.",
         "Use filters to narrow down audit trail entries by register, schema, action type, user, date range, or object ID.": "Pomocí filtrů zúžíte položky auditní stopy podle registru, schématu, typu akce, uživatele, rozsahu dat nebo ID objektu.",
+        "Parameter `%s` must be a string": "Parametr `%s` musí být řetězec",
+        "Parameter `%s` must be an array": "Parametr `%s` musí být pole",
         "Use filters to narrow down deleted items by register, schema, deletion date, or user who deleted them.": "Pomocí filtrů zúžíte smazané položky podle registru, schématu, data smazání nebo uživatele, který je smazal.",
         "A deny list is required: {\"deny\": {\"read\": [\"group\"]}}": "Je vyžadován seznam zákazů: {\"deny\": {\"read\": [\"group\"]}}",
         "dueAfter is not a valid instant": "dueAfter není platný časový okamžik",

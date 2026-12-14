@@ -97,6 +97,8 @@ class ErrorMessageTranslationMiddlewareTest extends TestCase {
 					'No schema declares this notification' => 'Geen enkel schema declareert deze melding',
 					'Object "%s" is not a party' => 'Object "%s" is geen partij',
 					'"%s" follows no bundle' => '"%s" volgt geen bundel',
+					'Parameter `%s` must be a string' => 'Parameter `%s` moet een tekst zijn',
+					'Parameter `%s` must be an array' => 'Parameter `%s` moet een lijst zijn',
 					'API version %s has been withdrawn. Use version %s.' => 'API-versie %s is ingetrokken. Gebruik versie %s.',
 					'No transition allows moving "%s" from "%s" to "%s".' => 'Geen overgang staat toe om "%s" van "%s" naar "%s" te zetten.',
 					'Object %s not found' => 'Object %s niet gevonden',
@@ -3428,6 +3430,45 @@ class ErrorMessageTranslationMiddlewareTest extends TestCase {
 			}
 		}
 	}//end testTheUrnExportAndUploadRefusalsAreInEveryCatalogue()
+
+	/**
+	 * The 400 an action parameter of the wrong type answers reads Dutch, the parameter name kept (#1904).
+	 *
+	 * @return void
+	 */
+	public function testAnActionParameterTypeRefusalIsTranslated(): void {
+		$out = $this->middleware()->afterController(null, 'x', new JSONResponse(['error' => 'Parameter `scope` must be a string'], 400));
+		$this->assertSame('Parameter `scope` moet een tekst zijn', $out->getData()['error']);
+	}//end testAnActionParameterTypeRefusalIsTranslated()
+
+	/**
+	 * The action parameter type refusals are templates and keys in every backend locale, translated
+	 * everywhere but English, the parameter name kept in backticks (#1904).
+	 *
+	 * @return void
+	 */
+	public function testTheActionParameterTypeRefusalsAreInEveryCatalogue(): void {
+		$keys  = [
+			'Parameter `%s` must be a string',
+			'Parameter `%s` must be an array',
+		];
+		$files = glob(__DIR__ . '/../../../l10n/*.json');
+		$this->assertCount(37, $files);
+		foreach ($files as $file) {
+			$translations = json_decode((string)file_get_contents($file), true)['translations'];
+			foreach ($keys as $key) {
+				$this->assertArrayHasKey($key, $translations, basename($file));
+				$this->assertStringContainsString('`%s`', $translations[$key], basename($file) . ': ' . $key);
+				if (basename($file) !== 'en.json') {
+					$this->assertNotSame($key, $translations[$key], basename($file) . ': ' . $key);
+				}
+			}
+		}
+
+		foreach ($keys as $key) {
+			$this->assertContains($key, ErrorMessageTranslationMiddleware::TEMPLATES, $key);
+		}
+	}//end testTheActionParameterTypeRefusalsAreInEveryCatalogue()
 
 	/**
 	 * The 403 AuditSinkController answers a non-admin reads Dutch through the middleware (#1904).
