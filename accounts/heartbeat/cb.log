@@ -385,3 +385,11 @@
 2026-12-14T08:12:35Z cb-3 end cov-newman-4 7 PRs shillinq#3909-#3915 (2 fixes, 6 collections), all MERGE PLEASE
 2026-12-14T08:14:02Z cb-7 start
 2026-12-14T08:15:04Z cb-7 end coordinator decided WSP4 NEEDS RUBEN; nothing else queued
+2026-12-14T08:19:07Z cb-7 end merge-b VERIFIED 3, rest unchanged
+2026-12-14T08:20:23Z cb-7 end merge-a VERIFIED openregister#15867
+2026-12-14T08:20:57Z cb-8 start
+2026-12-14T08:24:34Z cb-7 end WSP4 ncv#3571 opened, lp#4345 600/700, waiting
+2026-12-14T08:27:54Z cb-7 end or-n1 openregister#15889 opened
+2026-12-14T08:28:27Z cb-7 end live-d1 no work (scope exhausted)
+2026-12-14T08:29:21Z cb-7 end build-openregister archived wilgenboom-example-set (#15890)
+2026-12-14T08:30:11Z cb-7 end bench MEASURED bd6ad9b6
