@@ -261,3 +261,4 @@
 2026-12-14T01:01:52Z cc-8 end cov-pw-learniq-2 learniq#3373 MERGE PLEASE, 5 navigation scenarios
 2026-12-14T01:03:05Z cc-8 end coordinator nothing to decide; health: no starved lanes
 2026-12-14T01:03:09Z cc-8 run end: U01 PRs openregister#15787 #15791; cov-pw-learniq-2 learniq#3373 MERGE PLEASE (5 scenarios); coordinator health; lost race U01 (cx-1); no leases held
+2026-12-14T01:02:48Z cc-5 start
