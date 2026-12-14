@@ -558,3 +558,9 @@
 2026-12-14T13:38:59Z cb-2 start
 2026-12-14T13:39:15Z cb-8 end env-portal-overview-r3 portaliq#4537 greeting band, MERGE PLEASE
 2026-12-14T13:49:48Z cb-2 end cov-pw-keepiq 1 scenario pushed to keepiq feature/test-coverage (ovf-d1, build-keepiq rechecked: still waiting)
+2026-12-14T13:41:00Z cb-7 end env-keepiq-share-sender openspec change pushed (c0d23805)
+2026-12-14T13:41:00Z cb-8 end env-portal-pages-r3 portaliq#4549 PtOrder
+2026-12-14T13:46:05Z cb-3 start
+2026-12-14T13:47:32Z cb-8 end merge-c VERIFIED decidiq#3019 #3020 #2952
+2026-12-14T13:48:22Z cb-8 end env-portal-pages-r3 PtUsers blocked on data source
+2026-12-14T13:49:19Z cb-8 end env-keepiq-share-recipient status recorded (no code: too little run left)

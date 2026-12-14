@@ -1,1 +1,1 @@
-2026-12-14T12:52:48Z cb-8 portaliq#4535 +2c334f1 projector keeps tabs/behindButton; next: search/filters, columns, side column, PtTicket, PtRequest
+2026-12-14T13:48:44Z cc-8 portaliq#4548 (side column notes + note button opens the behind-button form) and #4550 (search field, on #4541); next: filters/priority/handler need a pipelinq client projection, Deze maand figures, PtTicket, PtRequest
