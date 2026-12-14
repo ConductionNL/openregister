@@ -1266,7 +1266,8 @@ class HandoffService implements HandoffServiceInterface {
 			_multitenancy: false
 		);
 
-		$this->addRelation(row: $rawSource, relation: [$this->relationKey(run: $run, direction: 'handed-off-to') => (string)$run->target->object->getUuid()]);
+		$relationKey = $this->relationKey(run: $run, direction: 'handed-off-to');
+		$this->addRelation(row: $rawSource, relation: [$relationKey => (string)$run->target->object->getUuid()]);
 		$this->objects->objectMapper->update(entity: $rawSource, register: $sourceRegister, schema: $sourceSchema);
 	}//end linkSourceToTarget()
 
@@ -1281,7 +1282,8 @@ class HandoffService implements HandoffServiceInterface {
 		$target = $run->target;
 		$rawTarget = $this->rawTarget(target: $target);
 
-		$this->addRelation(row: $rawTarget, relation: [$this->relationKey(run: $run, direction: 'originated-from') => (string)$run->plan->source->getUuid()]);
+		$relationKey = $this->relationKey(run: $run, direction: 'originated-from');
+		$this->addRelation(row: $rawTarget, relation: [$relationKey => (string)$run->plan->source->getUuid()]);
 		$this->objects->objectMapper->update(entity: $rawTarget, register: $target->register, schema: $target->schema);
 	}//end linkTargetToSource()
 

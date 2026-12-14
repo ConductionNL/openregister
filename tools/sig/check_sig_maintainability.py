@@ -155,8 +155,20 @@ LANG_OF_EXT = {
 }
 
 # Ratchet bounds: a changed unit is a finding ABOVE these.
-RATCHET = {"nloc": 60, "ccn": 10, "params": 4}
-RATCHET_LABEL = {"nloc": "NLOC > 60", "ccn": "McCabe > 10", "params": "5 or more parameters"}
+# The five-star unit bounds every new or changed unit is held to (Ruben, 14 Dec 2026): at most 15 code
+# lines, McCabe at most 5, at most 2 parameters (constructors included). A value is a finding ABOVE its
+# bound. HYDRA_GATE_SIG_MAX_NLOC / HYDRA_GATE_SIG_MAX_CCN / HYDRA_GATE_SIG_MAX_PARAMS override them
+# (ConductionNL/.github gate 122 also takes --max-nloc / --max-ccn / --max-params).
+RATCHET = {"nloc": 15, "ccn": 5, "params": 2}
+RATCHET_ENV = {"nloc": "HYDRA_GATE_SIG_MAX_NLOC", "ccn": "HYDRA_GATE_SIG_MAX_CCN", "params": "HYDRA_GATE_SIG_MAX_PARAMS"}
+
+
+def ratchet_bounds():
+    """The ratchet bounds for this run and their finding labels: environment, else RATCHET."""
+    bounds = {key: int(os.environ.get(RATCHET_ENV[key]) or default) for key, default in RATCHET.items()}
+    labels = {"nloc": f"NLOC > {bounds['nloc']}", "ccn": f"McCabe > {bounds['ccn']}",
+              "params": f"{bounds['params'] + 1} or more parameters"}
+    return bounds, labels
 DUP_MIN_LINES = 6
 VUE_PIECES_ASSUMPTION = ("Vue duplication treats template, script and style as separate pieces, so no 6-line "
                          "window crosses a block boundary. This is our assumption until a real Sigrid scan confirms it.")
@@ -1483,11 +1495,12 @@ def base_units_of(app, mb, old, lang, reader):
 
 def unit_findings(rel, u, before, touched, new_findings, inherited):
     """Sort each ratchet bound `u` exceeds into new (made worse by this change) or inherited."""
-    for key, bound in RATCHET.items():
+    bounds, labels = ratchet_bounds()
+    for key, bound in bounds.items():
         if u[key] <= bound:
             continue
         f = {"file": rel, "line": u["start"], "unit": u["name"], "metric": key,
-             "value": u[key], "rule": RATCHET_LABEL[key],
+             "value": u[key], "rule": labels[key],
              "before": before[key] if before else None}
         if not touched:
             inherited.append(f)

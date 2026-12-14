@@ -69,8 +69,10 @@ class WorkSubjectRenderer extends SubjectRenderer {
 		$this->withAppIcon(notification: $notification);
 
 		if (($parameters['configurationId'] ?? null) !== null) {
-			$url = $this->urlGenerator->linkToRouteAbsolute(routeName: 'openregister.dashboard.page') . '#/configurations/' . $parameters['configurationId'];
-			$notification->addParsedAction($this->primaryAction(notification: $notification, label: $l->t('View'))->setLink(link: $url, requestType: IAction::TYPE_WEB));
+			$url = $this->urlGenerator->linkToRouteAbsolute(routeName: 'openregister.dashboard.page')
+				.'#/configurations/'.$parameters['configurationId'];
+			$action = $this->primaryAction(notification: $notification, label: $l->t('View'));
+			$notification->addParsedAction($action->setLink(link: $url, requestType: IAction::TYPE_WEB));
 		}
 
 		return $notification;

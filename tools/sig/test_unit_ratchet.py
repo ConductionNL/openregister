@@ -208,3 +208,67 @@ class MeasureTest(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+def _php_method(name, lines=3, params=1):
+    ps = ", ".join(f"$p{i}" for i in range(params))
+    body = "".join(f"        $v{i} = {i} + strlen('{name}');\n" for i in range(lines))
+    return f"    public function {name}({ps}): int\n    {{\n{body}        return 0;\n    }}\n"
+
+
+def _php_class(name, methods):
+    return f"<?php\nnamespace OCA\\Fixture;\n\nclass {name}\n{{\n" + "".join(methods) + "}\n"
+
+
+class NewUnitsTest(unittest.TestCase):
+    """--new-units on a scratch git repository with the pinned lizard: the five-star bounds for new units."""
+
+    def setUp(self):
+        if ratchet.tool.load_lizard()[0] is None:
+            self.skipTest("lizard is not available")
+        for key in ratchet.tool.RATCHET_ENV.values():
+            os.environ.pop(key, None)
+        self.dir = tempfile.TemporaryDirectory()
+        self.app = self.dir.name
+        os.makedirs(os.path.join(self.app, "lib"))
+        self.write("lib/Legacy.php", _php_class("Legacy", [_php_method("big", lines=20)]))
+        self.git("init", "-q", ".")
+        self.git("config", "user.email", "fixture@example.invalid")
+        self.git("config", "user.name", "Fixture")
+        self.commit("base")
+        self.git("branch", "-M", "base")
+        self.git("checkout", "-q", "-b", "change")
+
+    def tearDown(self):
+        self.dir.cleanup()
+
+    def git(self, *args):
+        subprocess.run(["git", "-C", self.app, *args], check=True, capture_output=True)
+
+    def write(self, rel, text):
+        with open(os.path.join(self.app, rel), "w", encoding="utf-8") as fh:
+            fh.write(text)
+
+    def commit(self, message):
+        self.git("add", "-A")
+        self.git("commit", "-q", "-m", message)
+
+    def test_a_new_unit_over_a_bound_is_a_finding_and_an_old_one_not_made_worse_is_inherited(self):
+        self.write("lib/Fresh.php", _php_class("Fresh", [_php_method("wide", params=3), _php_method("fine", params=2)]))
+        with open(os.path.join(self.app, "lib/Legacy.php"), encoding="utf-8") as fh:
+            text = fh.read()
+        self.write("lib/Legacy.php", text.replace("$v3 = 3 +", "$v3 = 4 +", 1))
+        self.commit("change")
+        found, inherited, error = ratchet.new_unit_findings(self.app, "base")
+        self.assertIsNone(error)
+        self.assertEqual([(f["unit"], f["rule"]) for f in found], [("Fresh::wide", "3 or more parameters")])
+        self.assertEqual([f["unit"] for f in inherited], ["Legacy::big"])
+        self.assertEqual(ratchet.main(["--app", self.app, "--new-units", "--base-ref", "base"]), 1)
+
+    def test_small_new_units_pass(self):
+        self.write("lib/Fresh.php", _php_class("Fresh", [_php_method("fine", lines=5, params=2)]))
+        self.commit("change")
+        self.assertEqual(ratchet.main(["--app", self.app, "--new-units", "--base-ref", "base"]), 0)
+
+    def test_an_unknown_base_is_an_error_not_a_pass(self):
+        self.assertEqual(ratchet.main(["--app", self.app, "--new-units", "--base-ref", "nope"]), 2)

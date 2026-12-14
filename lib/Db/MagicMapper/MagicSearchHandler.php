@@ -1008,14 +1008,13 @@ class MagicSearchHandler {
 	 * Which of the uuids the caller may read, asked in chunks of 1000 on the list's access path.
 	 *
 	 * @param array<int, string> $uuids  The uuids to look up.
-	 * @param \Closure           $scoped Builds the filtered query of the table, unselected.
+	 * @param \Closure():IQueryBuilder $scoped Builds the filtered query of the table, unselected.
 	 *
 	 * @return array<string, true> The readable uuids as keys.
 	 */
 	private function readableAmong(array $uuids, \Closure $scoped): array {
 		$readable = [];
 		foreach (array_chunk($uuids, 1000) as $chunk) {
-			/** @var IQueryBuilder $visible */
 			$visible = $scoped();
 			$visible->select('t._uuid')
 				->andWhere($visible->expr()->in('t._uuid', $visible->createNamedParameter($chunk, IQueryBuilder::PARAM_STR_ARRAY)));
@@ -6625,8 +6624,8 @@ class MagicSearchHandler {
 	/**
 	 * The metadata column an order field names, or null when it names none.
 	 *
-	 * `@self.<field>` names `_<field>` (e.g. @self.created → _created,
-	 * @self.lastUserActivity → _last_user_activity); a sortable metadata
+	 * `@self.<field>` names `_<field>` (e.g. `@self.created` → _created,
+	 * `@self.lastUserActivity` → _last_user_activity); a sortable metadata
 	 * column may also be named directly (e.g. _created).
 	 *
 	 * @param string $field The field as requested.

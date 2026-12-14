@@ -1960,11 +1960,18 @@ class MergeService implements ObjectMergerInterface {
 		$choices = [];
 		foreach ($this->offerableProperties(pair: $pair) as $property) {
 			$fromResolver       = array_key_exists($property, $goldenRecord);
+			$proposed     = ($intoData[$property] ?? null);
+			$proposedFrom = 'into';
+			if ($fromResolver === true) {
+				$proposed     = $goldenRecord[$property];
+				$proposedFrom = 'resolver';
+			}
+
 			$choices[$property] = [
 				'from' => ($fromData[$property] ?? null),
 				'into' => ($intoData[$property] ?? null),
-				'proposed' => ($fromResolver === true ? $goldenRecord[$property] : ($intoData[$property] ?? null)),
-				'proposedFrom' => ($fromResolver === true ? 'resolver' : 'into'),
+				'proposed' => $proposed,
+				'proposedFrom' => $proposedFrom,
 			];
 		}
 

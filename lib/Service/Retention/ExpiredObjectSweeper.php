@@ -39,6 +39,11 @@ use Throwable;
  * disposition, openregister#2743), skips objects under an
  * active legal hold, writes one audit entry per object and one log line per
  * schema. A dry run counts what a run would do and changes nothing.
+ *
+ * @psalm-type SweepReport = array{register: string, schema: string, deleted: int, anonymised: int,
+ *     archived: int, kept: int, held: int, failed: int, left: int}
+ * @phpstan-type SweepReport array{register: string, schema: string, deleted: int, anonymised: int,
+ *     archived: int, kept: int, held: int, failed: int, left: int}
  */
 class ExpiredObjectSweeper {
 
@@ -145,7 +150,7 @@ class ExpiredObjectSweeper {
 	/**
 	 * Write the one log line a schema's run leaves.
 	 *
-	 * @param array{register: string, schema: string, deleted: int, anonymised: int, archived: int, kept: int, held: int, failed: int, left: int} $report The schema's report.
+	 * @param SweepReport $report The schema's report.
 	 *
 	 * @return void
 	 */

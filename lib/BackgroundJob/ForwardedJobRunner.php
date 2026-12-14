@@ -83,7 +83,7 @@ final class ForwardedJobRunner extends ActorForwardedJob implements ActorForward
 		$this->work   = $work;
 		$this->job    = $job;
 		try {
-			$this->run($argument);
+			$this->run(argument: $argument);
 		} finally {
 			$this->work = $previousWork;
 			$this->job  = $previousJob;
