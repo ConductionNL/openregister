@@ -16,3 +16,4 @@ Next: fix the select-list defect in the app (then 3 modal scenarios become writa
 
 ## 2026-12-14T04:51:08Z cb-1 (pool) integriq#4831 open, MERGE PLEASE queued
 Three presence-only tests made real: synchronization-engine contracts-sub-page-mounts and logs-sub-page-mounts, rule-pipeline rule-detail-page-renders-for-an-existing-rule (now opens an existing rule, asserts its name). 3/3 green x2; rule detail and logs red under manifest mutants, contracts heading not manifest-driven. With integriq#4829 (source-management, 2 tests) all presence-only integriq tests of gate-19 are fixed except openconnector-frontend-vue-rewrite create-source-form (no-assertion). [skip ci]
+- 2026-12-14T09:17:45Z cb-6 integriq#4837 app-shell-and-logs-ui an-unfilterable-log-page-lists-everything: green, red under queryParam mutant. Stack ~25 min with composer ignore-platform for soap; use port 8095, WORKERS=1, ~/pwb symlinks 1243->1255. [skip ci]
