@@ -163,6 +163,7 @@ Command/RegisterFilesShareCommand.php,119,Command,Service,Service/Command/Regist
 Command/RotateFieldEncryptionKeyCommand.php,,Command,,,,,Core
 Controller/Support/ApplicationsControllerServices.php,,Controller,,,,,Configuration
 Controller/Support/ConnectionReporting.php,,Controller,,,,,Configuration
+Controller/Support/CrossTableTargets.php,,Controller,,,,,Core
 BulkAction/ExportSelectionAction.php,120,BulkAction,Configuration,Configuration/BulkAction/ExportSelectionAction.php,0,,Configuration
 BulkAction/ExportWholeSetAction.php,158,BulkAction,Configuration,Configuration/BulkAction/ExportWholeSetAction.php,0,173,Configuration
 BulkAction/RestorePriorValuesAction.php,163,BulkAction,Flows,Flows/BulkAction/RestorePriorValuesAction.php,0,,Processes
