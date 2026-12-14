@@ -158,3 +158,4 @@ build-versioniq	20	app-lanes/prompts/build-lane.md	LANE=build-versioniq REPO=ver
 or-phpunit-memory	10	app-lanes/prompts/or-phpunit-memory.md	LANE=or-phpunit-memory	opus
 WSP4	10	app-lanes/prompts/WSP4.md	LANE=WSP4	opus
 modularity-cycle-core-processes	25	app-lanes/prompts/modularity-cycle-core-processes.md	LANE=modularity-cycle-core-processes (one PR, base main)
+or-phpunit-failures	10	app-lanes/prompts/or-phpunit-failures.md	LANE=or-phpunit-failures	opus

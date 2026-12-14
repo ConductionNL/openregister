@@ -1,1 +1,1 @@
-2026-12-14T06:21:59Z cb-5 sonnet or-d1: #1904 ObjectStateMarker (#15856) + object locked 423 (#15857) MERGED
+2026-12-14T06:51:08Z cb-8 or-d1: #1904 slices openregister#15859 #15861 MERGED (SchemaImport, changeNotice, load-shedding); InvalidArgumentException 400 chains 2 levels deep fully covered
