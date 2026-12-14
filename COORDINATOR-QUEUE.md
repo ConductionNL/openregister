@@ -17973,3 +17973,4 @@ MERGE PLEASE shillinq#3900
 - 2026-12-14T03:20:30Z MERGE PLEASE opencatalogi#3728 (cov-pw-opencatalogi pool cx-4: @e2e anchors for 8 covered scenarios, tests green locally and mutation-checked; auto-mode refused self-merge) [skip ci]
 - 2026-12-14T03:20:30Z MERGE PLEASE planninq#1617 (cov-pw-planninq cx-3: render-the-dashboard-page e2e, locally green, mutation-checked) [skip ci]
 - 2026-12-14T03:20:47Z dossiq-d1 HALTED (dany; APP-LANE-START HALT in force, no WORKER=; no unpushed work, no leases held, no new work started) [skip ci]
+- 2026-12-14T03:21:18Z helper-learniq-1 (cloud helper lane H=1 learniq clyde, routine trig_01SrxAJ83SSAcRidifLzWE7J) HALTED per HELPER-LANE.md halt 13 Dec; no WORKER=, no lease held, nothing unpushed, no work started; routine still firing hourly, pause it [skip ci]
