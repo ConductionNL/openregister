@@ -91,3 +91,7 @@ Main 3375147: full code-quality run 49339217594 still queued (runner backlog), s
   - root/portaliq/lib/Controller/SessionController.php:438:38: Inline IF statements are not allowed
 - Not read yet: phpstan, psalm, phpmd, PHPUnit, vitest.
 - 2026-12-14T17:53:40Z cb-7: the 21 phpcs errors above are fixed in portaliq#4562 (2d4bafbb). Left for the next run: check:schema-l10n 120 uncovered; phpstan/psalm/phpmd/PHPUnit/vitest not read.
+
+## 2026-12-14T18:51:02Z cc-3 (main-green-portaliq)
+- check:schema-l10n 120 uncovered -> 0: en identity + nl translation in l10n/source, l10n:build; portaliq#4564 (MERGE PLEASE). check:l10n-js and check:backend-l10n pass.
+- Still unread: phpstan, psalm, phpmd, PHPUnit, vitest, Hydra gates (portaliq-specific). Latest main runs 49360190898/49360131505 were cancelled.

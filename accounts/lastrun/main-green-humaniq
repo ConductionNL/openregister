@@ -1,1 +1,1 @@
-2026-12-14T17:22:13Z cc-6 humaniq PRs #1549 eslint, #1550 npm audit, #1551 phpmd (CI is the check, no local PHP stack); open: psalm, Features Extract, Hydra, SBOM, Newman, Playwright
+2026-12-14T18:48:59Z cc-1 humaniq PRs #1549-1551 merged; psalm + Features Extract failures fixed in PR #1555 (psalm clean locally); other jobs of run 49358432817 still running/unread (Newman, Playwright, Hydra, SBOM)

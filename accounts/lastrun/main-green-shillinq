@@ -1,1 +1,1 @@
-2026-12-14T18:34:05Z cb-8 shillinq#3927 (e2e eslint 2->0) MERGE PLEASE; #3925 open; psalm/phpstan/phpmd remain
+2026-12-14T18:58:47Z cc-4 shillinq: frontend gates green locally; PHP analysers (psalm/phpstan/phpmd) + format still to do; no PR; lane open
