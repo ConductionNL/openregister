@@ -313,6 +313,7 @@
 2026-12-14T02:48:53Z cc-3 start
 2026-12-14T02:56:41Z cc-1 end cov-pw-integriq-3 integriq#4828 MERGE PLEASE (+1 scenario)
 2026-12-14T02:55:52Z cc-4 start
+2026-12-14T03:07:24Z cc-4 end cov-newman-5 openregister#15830 non-string id 500 fix, integriq fuzz done
 2026-12-14T02:57:39Z cc-1 end cov-pw-integriq no PR (legacy allowlist unseedable, logged); run end, integriq#4828 awaits merge
 2026-12-14T03:02:54Z cc-5 start
 2026-12-14T03:02:31Z cc-7 end cov-pw-buildiq buildiq#2427 MERGE PLEASE (3 scenarios); run end (also cov-pw-stackiq: stackiq#2721 #2722)
@@ -320,3 +321,16 @@
 2026-12-14T03:04:49Z cc-5 end or-d1 no code, federation 4xx already covered
 2026-12-14T03:05:42Z cc-8 end run (or-d1 leased at 45 min, released untouched: next #1904 slice too large for the time left); lanes: merge-a VERIFIED 5 + 3 conflicts cleared, modularity-builder-b5 waiting, merge-c VERIFIED 7, cov-pw-filinq filinq#2864 merged
 2026-12-14T03:07:39Z cc-3 end cov-pw-shillinq-2 1 scenario, shillinq#3900 merge queued
+2026-12-14T03:10:07Z cc-6 start
+2026-12-14T03:25:59Z cc-6 end cov-pw-learniq-3 learniq#3386 +3 scenarios, merge refused
+2026-12-14T03:17:02Z cc-7 start
+2026-12-14T03:18:17Z cc-7 end unit-lane-u07-size-service paused: 186 unit PRs open
+2026-12-14T03:18:17Z cc-7 end unit-lane-u09-size-other paused: 186 unit PRs open
+2026-12-14T03:18:17Z cc-7 end unit-lane-u10-complexity paused: 186 unit PRs open
+2026-12-14T03:18:17Z cc-7 end unit-lane-u11-complexity paused: 186 unit PRs open
+2026-12-14T03:18:17Z cc-7 end unit-lane-u12-interfacing paused: 186 unit PRs open
+2026-12-14T03:18:17Z cc-7 end unit-lane-u14-interfacing paused: 186 unit PRs open
+2026-12-14T03:18:17Z cc-7 end unit-lane-u15-frontend paused: 186 unit PRs open
+2026-12-14T03:18:17Z cc-7 end unit-lane-u08-size-other paused: 186 unit PRs open
+2026-12-14T03:18:17Z cc-7 end unit-lane-u06-size-service paused: 186 unit PRs open
+2026-12-14T03:23:48Z cc-8 start
