@@ -1,1 +1,1 @@
-2026-12-14T23:00:56Z cb-5 shillinq#3933 gate-57 sendViaOpenconnector caller, MERGE PLEASE; emitApprovalApproved/Rejected listener still open
+2026-12-14T23:40:46Z cb-7 analysed gate-57 approved/rejected emitters: wire via OR TaskSequenceCompleted/RejectedEvent listener (plan in queue), no PR
