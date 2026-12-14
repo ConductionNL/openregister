@@ -18763,3 +18763,4 @@ MERGE PLEASE 2026-12-14T09:08:04Z cb-4 ConductionNL/launchpad#4349 fix/conductio
 - 2026-12-14T09:19:25Z merge-b VERIFIED portaliq#4524 20404fe5 (pool cb-7: base main, merges current main cleanly; php -l clean; phpunit AccountProvisionTest 5/5 and NextcloudAccountProvisioner 12/12) [skip ci]
 - 2026-12-14T09:19:25Z merge-b VERIFIED portaliq#4525 15950053 (pool cb-7: base main, merges current main cleanly; node tests site-chrome 15/15 and header-utility-bar 6/6 after npm ci; both site JSON files parse) [skip ci]
 - 2026-12-14T09:19:25Z merge-b NOTE (pool cb-7) merged 0 (laptop merges): VERIFIED dossiq#9951 #9952 #9953, launchpad#4348, portaliq#4524 #4525. keepiq#2179 and #2183 are closed (withdrawn/superseded), launchpad#4331 was merged 13 Dec. Order note: portaliq#4524 before workspace-demo#321. [skip ci]
+- 2026-12-14T09:21:02Z dossiq-d1 HALTED (dany; APP-LANE-START HALT in force, no WORKER=; no unpushed work, no leases held, no new work started) [skip ci]
