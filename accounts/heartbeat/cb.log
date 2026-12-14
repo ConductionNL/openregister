@@ -689,3 +689,4 @@
 2026-12-14T17:42:26Z cb-8 end main-green-learniq learniq#3415 phpcs+phpstan (both 0 locally), #3416 psalm 1310->46 (stubs via extraFiles, 749 #[Override] checked vs OR+ocp32, phpunit 9112 OK), MERGE PLEASE; left: psalm 46 InvalidOperand + TaintedSSRF ExamplePortalDeclarations:76, phpmd (~260), format 266 files, PHPUnit/Newman/Playwright/Hydra unread
 2026-12-14T17:45:08Z cb-7 end merge-b verified 4
 2026-12-14T17:46:00Z cb-7 end merge-a verified hermiq#2387
+2026-12-14T17:45:57Z cb-3 start
