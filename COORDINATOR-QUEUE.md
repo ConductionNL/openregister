@@ -19085,3 +19085,4 @@ MERGE PLEASE keepiq#2235 (passwork sourceTemplate fix, unblocks integriq passwor
 - 2026-12-14T14:16Z or-mod-builder B1 HALTED: per wave5/BUILDER.md halt, no WORKER= in prompt; no unpushed work, no leases held [skip ci]
 - 2026-12-14T14:21:12Z dossiq-d1 HALTED (dany; APP-LANE-START HALT in force, no WORKER=; no unpushed work, no leases held, no new work started) [skip ci]
 - 2026-12-14T14:24:37Z or-main-quality-green (pool cb-7) FINISHED: openregister#15908 and #15844 merged; main 3a281f58 has the same tree as #15844's head 29de1900 (compare: 0 files differ), whose Code Quality run 49281968614 has phpcs and stylelint green. Main's own Code Quality run 49284973043 is still pending in the runner queue (0 jobs after 2 h). [skip ci]
+- 2026-12-14T14:25Z or-unit-U12 interfacing: HALTED per UNIT-LANE.md halt notice (no WORKER=); no work, no leases held [skip ci]
