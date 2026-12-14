@@ -1,1 +1,1 @@
-2026-12-14T00:18:26Z only externally gated tasks remain in dossiq openspec/changes (no change to the 14 open changes since cb-7's recheck) (cc-7)
+2026-12-14T02:25:40Z only externally gated tasks remain; dossiq main b9a2d7e9 added e2e tests only, openspec/changes unchanged (cx-4 recheck)
