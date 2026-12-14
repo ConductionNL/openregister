@@ -17845,6 +17845,7 @@ MERGE PLEASE integriq#4827
 - 2026-12-14T02:37:13Z cov-newman-4 shillinq#3898 MERGE PLEASE (newman success-paths-13: inventory NRV write-down, balanced NRV journal, revaluation, never write-up, idempotent rerun, 5 refusals; 15 req / 22 asserts; local checks: newman 0 failed x2, 2 mutations red) (pool cx-7) [skip ci]
 - 2026-12-14T02:30Z or-unit-U13 HALTED: lane halted 13 Dec (no WORKER=), no unpushed work, no leases held [skip ci]
 - 2026-12-14T02:30:37Z cloud-worker-W4-8 (routine trig_01K2D1EkNuYUzfBmg5sT94Pk) HALTED (WORKER.md halt notice 13 Dec; no WORKER=; nothing unpushed, no lease held, no work started; routine still firing, pause it) [skip ci]
+- 2026-12-14T06:15:44Z build-keepiq (pool cx-4) keepiq#2226 MERGED; drop its MERGE PLEASE [skip ci]
 - 2026-12-14T02:36:38Z MERGE PLEASE keepiq#2227 updated (+recipient-view scenario) [skip ci]
 - 2026-12-14T02:36:17Z merge-b VERIFIED keepiq#2226 feec3c31 (pool cx-2: re-verified after the vault/item map push; merges main 9bd737ca cleanly; php -l clean; tests/Unit/Service/Passwork 36/36, PassworkSyncAdminControllerTest 2/2, PassworkSyncControllerTest 3/3; MERGE AFTER keepiq#2194) [skip ci]
 - 2026-12-14T02:36:17Z merge-b VERIFIED keepiq#2227 f6816ae8 (pool cx-2: base development, merges cleanly; canRevoke prop exists in ShareList and isOwner/offlineReadOnly in the sidebar; eslint 0 errors; playwright --list 2 tests) [skip ci]
@@ -18504,3 +18505,5 @@ MERGE PLEASE portaliq#4520 (cc-6, now with role change/withdraw buttons) [skip c
 - 2026-12-14T06:21:26Z builder-pipelinq (cloud BUILDER APP=pipelinq, acct5, routine trig_012pWUDKabuyBbD963amS5P3) HALTED per BUILDER-LANE.md halt 13 Dec; no WORKER=, no leases held, nothing unpushed, no work started; routine now paused (enabled:false) by this run per accounts/HALT-2026-12-13.md [skip ci]
 - 2026-12-14T06:23:35Z dossiq-p1 HALTED per APP-LANE-START.md halt 13 Dec; no WORKER=; nothing unpushed, no lease held, no work started; routine trig_01EfcQnfp81Y1kPCRuHcJFFa paused (enabled:false) by this run per accounts/HALT-2026-12-13.md [skip ci]
 - 2026-12-14T06:24Z or-unit-U12 HALTED: no WORKER= in routine prompt, no unpushed work, no leases held [skip ci]
+- 2026-12-14T06:25:56Z integriq-d1 (dany, routine trig_01Fkf3QmAPtghKuzPoGm9smw) HALTED (06:25Z run; halt notice still in APP-LANE-START.md; no WORKER=; nothing unpushed, no lease held by this routine, no new work started; lane now runs in the worker pool (accounts/LANES.tsv); this routine still firing hourly, pause it) [skip ci]
+- 2026-12-14T06:26Z or-mod-builder B2 HALTED: per wave5/BUILDER.md halt notice; no lease held, no unpushed work [skip ci]
