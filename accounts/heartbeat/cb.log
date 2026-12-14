@@ -141,6 +141,11 @@
 2026-12-13T23:45:52Z cb-3 start
 2026-12-13T23:56:28Z cb-3 end cov-pw-shillinq-3 1 scenario covered, PR shillinq#3885
 2026-12-13T23:52:52Z cb-4 start
+2026-12-14T00:05:45Z cb-4 end cov-pw-humaniq +1 scenario humaniq#1539
 2026-12-13T23:57:27Z cb-7 end unit-lane-u02-size-other openregister#15768
 2026-12-13T23:59:16Z cb-8 end cov-pw-dossiq dossiq#9939 +2 case-types scenarios, MERGE PLEASE queued
 2026-12-13T23:59:50Z cb-5 start
+2026-12-14T00:06:54Z cb-6 start
+2026-12-14T00:08:24Z cb-6 end build-portaliq portaliq#4501 ClientTeamRules
+2026-12-14T00:08:48Z cb-6 start-lane build-portaliq (2nd)
+2026-12-14T00:09:24Z cb-6 end build-portaliq portaliq#4502 OrderApprovalRule
