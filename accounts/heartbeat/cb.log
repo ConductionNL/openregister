@@ -420,3 +420,4 @@
 2026-12-14T09:14:59Z cb-7 end coordinator no queue items; HEALTH on 8 unpicked cov lanes
 2026-12-14T09:16:43Z cb-7 end merge-c VERIFIED filinq#2868 workspace-demo#319 #321
 2026-12-14T09:19:25Z cb-7 end merge-b VERIFIED 6 PRs (dossiq x3, launchpad#4348, portaliq#4524 #4525)
+2026-12-14T09:19:49Z cb-7 restored cc-7's live merge-a lease (overwritten by mistake at 09:19Z; cb-7 did no merge-a work)
