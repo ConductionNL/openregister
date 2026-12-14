@@ -57,3 +57,4 @@
 - 2026-12-13T22:28:51Z HALTED cov-unit-d2 per APP-LANE-START.md HALT (13 Dec): no leases held, nothing unpushed, no new work started [skip ci]
 - 2026-12-14T00:28:54Z HALTED cov-unit-d2 per APP-LANE-START.md HALT (13 Dec): no leases held, nothing unpushed, no new work started [skip ci]
 - 2026-12-14T02:29:00Z HALTED cov-unit-d2 per APP-LANE-START.md HALT (13 Dec): no leases held, nothing unpushed, no new work started [skip ci]
+- 2026-12-14T04:29:12Z HALTED cov-unit-d2 per APP-LANE-START.md HALT (13 Dec): no leases held, nothing unpushed, no new work started; routine paused (enabled:false) [skip ci]
