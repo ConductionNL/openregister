@@ -1,1 +1,1 @@
-2026-12-14T10:03:25Z cc-8 openregister#15896 5 objects-crud scenarios (field editors, in-place edit), mutation-checked, MERGE PLEASE
+2026-12-14T12:39:39Z cb-6 PR openregister#15910 merged to feature/test-coverage: reader-cannot-edit + translatable-field inputs covered (2 scenarios); found real dblclick not reaching reader cell
