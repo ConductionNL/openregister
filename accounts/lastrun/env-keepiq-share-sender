@@ -1,1 +1,1 @@
-2026-12-14T14:47:23Z cb-7 task 1.1 done @2d2a37b; NEXT 1.2 (needs audit read + recipient events, see queue line)
+2026-12-14T16:43:53Z cb-7 no change: 1.3 (resend/remind/read-out, 45bf9e8) and 1.4 (reminder job, 4db4a43) were pushed to feature/keepiq-share-sender at 16:39-16:40Z by a writer without a pool lease; my parallel read-out commit was a duplicate and is not pushed. NEXT: 2.1 ShareLinkDialog, 2.2 Delen tab
