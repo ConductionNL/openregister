@@ -50,6 +50,7 @@ use Throwable;
  * @covers \OCA\OpenRegister\Files\Service\File\TaggingHandler
  * @uses \OCA\OpenRegister\Files\Service\File\TagCaller
  * @uses \OCA\OpenRegister\Files\Service\File\TagColour
+ * @uses \OCA\OpenRegister\AppInfo\ClassAliasMap
  */
 class TaggingHandlerGoldenTest extends TestCase {
 

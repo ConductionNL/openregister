@@ -28,6 +28,7 @@ use PHPUnit\Framework\TestCase;
 
 /**
  * @covers \OCA\OpenRegister\Service\Rbac\GrantRowSet
+ * @uses \OCA\OpenRegister\AppInfo\ClassAliasMap
  */
 class GrantRowSetTest extends TestCase {
 

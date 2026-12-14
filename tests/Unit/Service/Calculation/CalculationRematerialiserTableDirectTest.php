@@ -54,6 +54,7 @@ use PHPUnit\Framework\TestCase;
  * @uses \OCA\OpenRegister\Db\Schema
  * @uses \OCA\OpenRegister\Db\MagicMapper\StatisticsScope
  * @uses \OCA\OpenRegister\Kernel\Contracts\ListQuery
+ * @uses \OCA\OpenRegister\AppInfo\ClassAliasMap
  */
 final class CalculationRematerialiserTableDirectTest extends TestCase {
 

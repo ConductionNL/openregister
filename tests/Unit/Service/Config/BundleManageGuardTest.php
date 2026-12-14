@@ -38,6 +38,7 @@ use PHPUnit\Framework\TestCase;
  * @uses \OCA\OpenRegister\Db\Schema
  * @uses \OCA\OpenRegister\Kernel\Contracts\AdministratorCheck
  * @uses \OCA\OpenRegister\Service\Rbac\SchemaManageGate
+ * @uses \OCA\OpenRegister\AppInfo\ClassAliasMap
  */
 class BundleManageGuardTest extends TestCase {
 	private RegisterMapperInterface&MockObject $registers;

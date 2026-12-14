@@ -121,6 +121,7 @@ use ReflectionClass;
  * @uses \OCA\OpenRegister\Service\Rbac\ExplicitRevealRules
  * @uses \OCA\OpenRegister\Contract\BulkBatchDefaults
  * @uses \OCA\OpenRegister\Contract\BulkSaveOptions
+ * @uses \OCA\OpenRegister\AppInfo\ClassAliasMap
  */
 class BulkWriteEventsTest extends TestCase {
 

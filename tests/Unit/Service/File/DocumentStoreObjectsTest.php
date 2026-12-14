@@ -34,6 +34,7 @@ use PHPUnit\Framework\TestCase;
 /**
  * One register, one schema with a file property, three objects.
  */
+#[UsesClass(\OCA\OpenRegister\AppInfo\ClassAliasMap::class)]
 #[CoversClass(DocumentStoreObjects::class)]
 #[UsesClass(DocumentReferenceMap::class)]
 #[UsesClass(RegisterSchema::class)]

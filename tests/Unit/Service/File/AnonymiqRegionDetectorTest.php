@@ -38,6 +38,7 @@ use RuntimeException;
  * @covers \OCA\OpenRegister\Service\File\AnonymiqRegionDetector
  * @uses   \OCA\OpenRegister\Service\File\ImageRegion
  * @uses   \OCA\OpenRegister\Service\File\OcrWords
+ * @uses \OCA\OpenRegister\AppInfo\ClassAliasMap
  */
 final class AnonymiqRegionDetectorTest extends TestCase {
 

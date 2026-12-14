@@ -29,6 +29,7 @@ use PHPUnit\Framework\TestCase;
 
 /**
  * @covers \OCA\OpenRegister\Service\Capability\ToolReachResolver
+ * @uses \OCA\OpenRegister\AppInfo\ClassAliasMap
  */
 class ToolReachResolverTest extends TestCase {
 

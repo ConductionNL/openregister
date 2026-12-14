@@ -39,6 +39,7 @@ use Symfony\Component\Workflow\Workflow;
  * @uses \OCA\OpenRegister\Service\Flow\FlowWalkPass
  * @uses \OCA\OpenRegister\Service\Flow\FlowSuspension
  * @uses   \OCA\OpenRegister\Exception\FlowStepRefusedException
+ * @uses \OCA\OpenRegister\AppInfo\ClassAliasMap
  */
 final class FlowWalkHopEntriesTest extends TestCase {
 

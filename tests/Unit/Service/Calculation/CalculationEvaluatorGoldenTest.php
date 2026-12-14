@@ -51,6 +51,7 @@ use Throwable;
  * @uses \OCA\OpenRegister\Service\Calculation\BandPosition
  * @uses \OCA\OpenRegister\Service\Calculation\RateOperands
  * @uses \OCA\OpenRegister\Service\SequenceScope
+ * @uses \OCA\OpenRegister\AppInfo\ClassAliasMap
  */
 class CalculationEvaluatorGoldenTest extends TestCase {
 

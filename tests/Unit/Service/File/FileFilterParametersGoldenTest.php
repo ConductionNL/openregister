@@ -21,6 +21,7 @@ use PHPUnit\Framework\TestCase;
  * @covers \OCA\OpenRegister\Service\File\FileListFilter
  *
  * @spec openspec/specs/file-actions/spec.md
+ * @uses \OCA\OpenRegister\AppInfo\ClassAliasMap
  */
 class FileFilterParametersGoldenTest extends TestCase {
 	private const FIXTURE = __DIR__ . '/fixtures/file-filter-parameters-golden.json';

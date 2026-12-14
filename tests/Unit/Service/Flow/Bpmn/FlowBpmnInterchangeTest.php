@@ -45,6 +45,7 @@ use PHPUnit\Framework\TestCase;
  * @uses   \OCA\OpenRegister\Service\Flow\Bpmn\FlowBpmnExporter
  * @uses   \OCA\OpenRegister\Service\Flow\Bpmn\FlowBpmnImporter
  * @uses \OCA\OpenRegister\Service\Flow\Bpmn\BpmnReading
+ * @uses \OCA\OpenRegister\AppInfo\ClassAliasMap
  */
 class FlowBpmnInterchangeTest extends TestCase {
 

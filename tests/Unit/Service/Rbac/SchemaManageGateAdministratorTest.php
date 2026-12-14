@@ -29,6 +29,7 @@ use PHPUnit\Framework\TestCase;
 
 /**
  * @covers \OCA\OpenRegister\Service\Rbac\SchemaManageGate
+ * @uses \OCA\OpenRegister\AppInfo\ClassAliasMap
  */
 class SchemaManageGateAdministratorTest extends TestCase {
 

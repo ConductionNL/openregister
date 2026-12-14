@@ -42,6 +42,7 @@ use ZipArchive;
  * @covers \OCA\OpenRegister\Service\File\ArchiveWalk
  * @covers \OCA\OpenRegister\Service\File\ArchiveBounds
  * @uses \OCA\OpenRegister\Service\File\ArchiveLevel
+ * @uses \OCA\OpenRegister\AppInfo\ClassAliasMap
  */
 class ArchiveMemberEnumeratorTest extends TestCase {
 

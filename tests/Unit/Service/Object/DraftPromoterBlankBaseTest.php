@@ -44,6 +44,7 @@ use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 
+#[UsesClass(\OCA\OpenRegister\AppInfo\ClassAliasMap::class)]
 #[CoversClass(DraftPromoter::class)]
 #[UsesClass(PermissionAsk::class)]
 #[UsesClass(DraftService::class)]

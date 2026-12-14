@@ -37,6 +37,7 @@ use Psr\Log\AbstractLogger;
 /**
  * @covers \OCA\OpenRegister\Service\Configuration\FetchHandler
  * @uses \OCA\OpenRegister\Db\Configuration
+ * @uses \OCA\OpenRegister\AppInfo\ClassAliasMap
  */
 class FetchHandlerGoldenTest extends TestCase {
 	/**

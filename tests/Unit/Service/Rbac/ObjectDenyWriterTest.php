@@ -61,6 +61,7 @@ use Psr\Log\NullLogger;
  * @spec openspec/specs/rbac-scopes/spec.md#requirement-a-rule-may-deny-a-verb-and-a-deny-is-not-overridden-req-ppd-002
  * @uses \OCA\OpenRegister\Service\Rbac\DenyEntryMatcher
  * @uses \OCA\OpenRegister\Service\Rbac\DenyCollision
+ * @uses \OCA\OpenRegister\AppInfo\ClassAliasMap
  */
 final class ObjectDenyWriterTest extends TestCase {
 

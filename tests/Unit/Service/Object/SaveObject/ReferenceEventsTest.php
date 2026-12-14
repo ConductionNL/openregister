@@ -31,6 +31,7 @@ use Psr\Log\LoggerInterface;
  *
  * @covers \OCA\OpenRegister\Service\Object\SaveObject\ReferenceEvents
  * @uses \OCA\OpenRegister\Event\AbstractReferenceValidationEvent
+ * @uses \OCA\OpenRegister\AppInfo\ClassAliasMap
  */
 class ReferenceEventsTest extends TestCase {
 

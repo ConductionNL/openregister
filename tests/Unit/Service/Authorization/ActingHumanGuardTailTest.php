@@ -53,6 +53,7 @@ use Psr\Log\LoggerInterface;
  * @uses \OCA\OpenRegister\Service\SystemOperationContext
  * @uses \OCA\OpenRegister\Service\Authorization\ActingHumanCallerServices
  * @uses \OCA\OpenRegister\Service\Authorization\ActingHumanDelegationServices
+ * @uses \OCA\OpenRegister\AppInfo\ClassAliasMap
  */
 final class ActingHumanGuardTailTest extends TestCase {
 

@@ -40,6 +40,7 @@ use PHPUnit\Framework\TestCase;
  * @uses \OCA\OpenRegister\Db\SchemaCatalog
  * @uses \OCA\OpenRegister\Kernel\Contracts\ListQuery
  * @uses \OCA\OpenRegister\Service\Calculation\CalculationRematerialiser
+ * @uses \OCA\OpenRegister\AppInfo\ClassAliasMap
  */
 final class CalculationRematerialiserCountUpToTest extends TestCase {
 

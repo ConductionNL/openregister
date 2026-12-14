@@ -31,6 +31,7 @@ use RuntimeException;
  *
  * @spec openspec/specs/rapportage-bi-export/spec.md#requirement-the-system-must-support-audit-report-generation
  */
+#[UsesClass(\OCA\OpenRegister\AppInfo\ClassAliasMap::class)]
 #[CoversClass(AuditReport::class)]
 #[UsesClass(\OCA\OpenRegister\Service\Object\ObjectNamesByUuid::class)]
 #[UsesClass(AuditTrail::class)]

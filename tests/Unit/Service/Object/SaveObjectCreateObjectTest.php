@@ -181,6 +181,8 @@ use OCA\OpenRegister\Service\Object\SaveObject\ObjectSaveGuards;
  * @uses \OCA\OpenRegister\Support\RouteUrlTemplate
  * @uses \OCA\OpenRegister\Service\Object\SaveObject\ObjectCreation
  * @uses   \OCA\OpenRegister\Db\AuditTrail\AuditedChangeDetails
+ * @uses \OCA\OpenRegister\AppInfo\ClassAliasMap
+ * @uses \OCA\OpenRegister\Service\Object\SaveObject\ObjectSaveGuards
  */
 final class SaveObjectCreateObjectTest extends TestCase {
 

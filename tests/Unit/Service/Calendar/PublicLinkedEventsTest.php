@@ -31,6 +31,7 @@ use PHPUnit\Framework\TestCase;
  *
  * @covers \OCA\OpenRegister\Service\Calendar\PublicLinkedEvents
  * @uses   \OCA\OpenRegister\Db\CalendarLink
+ * @uses \OCA\OpenRegister\AppInfo\ClassAliasMap
  */
 class PublicLinkedEventsTest extends TestCase {
 

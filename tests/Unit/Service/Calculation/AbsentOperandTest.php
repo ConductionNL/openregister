@@ -26,6 +26,7 @@ use PHPUnit\Framework\TestCase;
  * @covers \OCA\OpenRegister\Service\Calculation\AbsentOperand
  *
  * @spec openspec/specs/flow-engine/spec.md#requirement-a-rule-evaluation-records-the-operand-that-decided-it-req-reo-002
+ * @uses \OCA\OpenRegister\AppInfo\ClassAliasMap
  */
 final class AbsentOperandTest extends TestCase {
 

@@ -19,6 +19,7 @@ use PHPUnit\Framework\TestCase;
 
 /**
  * @covers \OCA\OpenRegister\Service\Authorization\DeclaredGroupRights
+ * @uses \OCA\OpenRegister\AppInfo\ClassAliasMap
  */
 final class DeclaredGroupRightsRuleKeyTest extends TestCase {
 

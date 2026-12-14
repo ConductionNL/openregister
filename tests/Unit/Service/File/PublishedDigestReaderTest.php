@@ -44,6 +44,7 @@ use RuntimeException;
 /**
  * Unit tests for {@see PublishedDigestReader}.
  */
+#[UsesClass(\OCA\OpenRegister\AppInfo\ClassAliasMap::class)]
 #[CoversClass(PublishedDigestReader::class)]
 #[UsesClass(\OCA\OpenRegister\Service\File\PublishedDigestService::class)]
 #[UsesClass(\OCA\OpenRegister\Service\File\PublishedDigestTrail::class)]

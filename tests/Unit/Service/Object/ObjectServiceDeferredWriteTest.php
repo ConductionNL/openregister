@@ -45,6 +45,7 @@ use ReflectionNamedType;
  * @uses \OCA\OpenRegister\Service\RegisterScopedSchemaResolver
  * @uses \OCA\OpenRegister\Service\SearchPeriod
  * @uses \OCA\OpenRegister\Service\Object\ObjectUpdateOptions
+ * @uses \OCA\OpenRegister\AppInfo\ClassAliasMap
  */
 class ObjectServiceDeferredWriteTest extends TestCase {
 

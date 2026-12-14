@@ -42,6 +42,7 @@ use stdClass;
 /**
  * The draft and object-write carriers hold exactly what they were built with.
  */
+#[UsesClass(\OCA\OpenRegister\AppInfo\ClassAliasMap::class)]
 #[CoversClass(CorrectionAuditing::class)]
 #[CoversClass(DiscardDraftRequest::class)]
 #[CoversClass(DraftPromotion::class)]

@@ -58,6 +58,7 @@ use RuntimeException;
  * @uses   \OCA\OpenRegister\Kernel\Contracts\ListQuery
  * @uses   \OCA\OpenRegister\Service\Flow\Timer\SlaCalculator
  * @uses   \OCA\OpenRegister\Service\Flow\FlowCalendarPlacement
+ * @uses \OCA\OpenRegister\AppInfo\ClassAliasMap
  */
 class FlowCalendarIndexGuardsTest extends TestCase {
 

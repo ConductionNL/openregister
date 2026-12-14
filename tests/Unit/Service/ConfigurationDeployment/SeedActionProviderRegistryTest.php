@@ -39,6 +39,7 @@ use RuntimeException;
  *
  * @covers \OCA\OpenRegister\Service\ConfigurationDeployment\SeedActionProviderRegistry
  * @uses   \OCA\OpenRegister\Service\ConfigurationDeployment\RegisterSeedActionProvidersEvent
+ * @uses \OCA\OpenRegister\AppInfo\ClassAliasMap
  */
 final class SeedActionProviderRegistryTest extends TestCase {
 

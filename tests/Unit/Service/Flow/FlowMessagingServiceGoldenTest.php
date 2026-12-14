@@ -94,6 +94,7 @@ use OCA\OpenRegister\Notifications\Service\Notification\OptOutQuestion;
  * @uses   \OCA\OpenRegister\Kernel\Contracts\MailObjectBinding
  * @uses \OCA\OpenRegister\Notifications\Service\Notification\MessageAudience
  * @uses \OCA\OpenRegister\Notifications\Service\Notification\MessageChannels
+ * @uses \OCA\OpenRegister\AppInfo\ClassAliasMap
  */
 class FlowMessagingServiceGoldenTest extends TestCase {
 

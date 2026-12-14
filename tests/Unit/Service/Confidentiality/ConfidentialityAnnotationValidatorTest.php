@@ -16,6 +16,7 @@ use PHPUnit\Framework\TestCase;
  * A confidentiality block is checked against the schema's own properties.
  *
  * @covers \OCA\OpenRegister\Service\Confidentiality\ConfidentialityAnnotationValidator
+ * @uses \OCA\OpenRegister\AppInfo\ClassAliasMap
  */
 final class ConfidentialityAnnotationValidatorTest extends TestCase {
 

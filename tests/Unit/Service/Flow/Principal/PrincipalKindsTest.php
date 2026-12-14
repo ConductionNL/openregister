@@ -28,6 +28,7 @@ use PHPUnit\Framework\TestCase;
 /**
  * @covers \OCA\OpenRegister\Service\Flow\Principal\PrincipalKinds
  * @uses   \OCA\OpenRegister\Service\Flow\Principal\PrincipalReference
+ * @uses \OCA\OpenRegister\AppInfo\ClassAliasMap
  */
 final class PrincipalKindsTest extends TestCase {
 

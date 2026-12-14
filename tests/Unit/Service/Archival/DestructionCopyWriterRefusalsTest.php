@@ -32,6 +32,7 @@ use RuntimeException;
 /**
  * @covers \OCA\OpenRegister\Service\Archival\DestructionCopyWriter
  * @uses   \OCA\OpenRegister\Service\Archival\DestructionCopyTarget
+ * @uses \OCA\OpenRegister\AppInfo\ClassAliasMap
  */
 class DestructionCopyWriterRefusalsTest extends TestCase {
 

@@ -60,6 +60,8 @@ use UnexpectedValueException;
  * @uses \OCA\OpenRegister\Service\WriteCause
  * @uses   \OCA\OpenRegister\Db\ObjectEntity
  * @uses \OCA\OpenRegister\Service\WriteCauseLookup
+ * @uses \OCA\OpenRegister\AppInfo\ClassAliasMap
+ * @uses \OCA\OpenRegister\Service\Flow\Nodes\ExtendReferenceScope
  */
 class ExtendInputNodeTest extends TestCase {
 

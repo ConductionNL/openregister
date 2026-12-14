@@ -24,6 +24,7 @@ use PHPUnit\Framework\TestCase;
  * @uses \OCA\OpenRegister\Formats\ImageUrlValue
  * @uses \OCA\OpenRegister\Formats\Iso8601DateTimeFormat
  * @uses \OCA\OpenRegister\Exception\CustomValidationException
+ * @uses \OCA\OpenRegister\AppInfo\ClassAliasMap
  */
 class ExtendedFieldCheckRangeImageTest extends TestCase {
 

@@ -39,6 +39,7 @@ use Stringable;
  * @uses \OCA\OpenRegister\Service\Archival\AnnotatedRow
  * @uses \OCA\OpenRegister\Service\Archival\ArchivalContainment
  * @uses \OCA\OpenRegister\Service\Archival\ArchivalParties
+ * @uses \OCA\OpenRegister\AppInfo\ClassAliasMap
  */
 class ObjectArchivalAnnotationLookupTest extends TestCase {
 

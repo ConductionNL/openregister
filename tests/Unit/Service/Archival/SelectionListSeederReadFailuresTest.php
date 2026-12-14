@@ -53,6 +53,7 @@ use Stringable;
  * @uses \OCA\OpenRegister\Contract\SaveActor
  * @uses \OCA\OpenRegister\Contract\SavePolicy
  * @uses \OCA\OpenRegister\Service\Object\ObjectUpdateOptions
+ * @uses \OCA\OpenRegister\AppInfo\ClassAliasMap
  */
 class SelectionListSeederReadFailuresTest extends TestCase {
 

@@ -44,6 +44,7 @@ use RuntimeException;
  * @uses \OCA\OpenRegister\Search\Service\Aggregation\ThresholdTrigger
  * @uses \OCA\OpenRegister\Service\Aggregation\NamedAggregationOptions
  * @uses \OCA\OpenRegister\Service\Aggregation\NamedAggregationRef
+ * @uses \OCA\OpenRegister\AppInfo\ClassAliasMap
  */
 final class ThresholdEvaluationGoldenTest extends TestCase {
 

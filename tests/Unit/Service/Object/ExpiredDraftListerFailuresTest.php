@@ -51,6 +51,7 @@ use RuntimeException;
  * @uses   \OCA\OpenRegister\Db\StoredEntity
  * @uses \OCA\OpenRegister\Contract\ObjectSelection
  * @uses \OCA\OpenRegister\Contract\SearchOptions
+ * @uses \OCA\OpenRegister\AppInfo\ClassAliasMap
  */
 class ExpiredDraftListerFailuresTest extends TestCase {
 
