@@ -3567,4 +3567,32 @@ class ErrorMessageTranslationMiddlewareTest extends TestCase {
 		}
 	}//end testTheAdoptionAndDelegationConsentRefusalsAreTranslatedEverywhere()
 
+	/**
+	 * A machine code in `error` stays as written even when the catalogue holds the same word, while the sentence
+	 * next to it is translated: a configuration deployment 404 answers `unknown`, not the Dutch `onbekend` (#1904).
+	 *
+	 * @return void
+	 */
+	public function testAMachineCodeInErrorIsNotTranslated(): void {
+		$nl   = json_decode((string)file_get_contents(__DIR__ . '/../../../l10n/nl.json'), true)['translations'];
+		$l10n = $this->createMock(IL10N::class);
+		$l10n->method('t')->willReturnCallback(
+			static fn (string $text, array $parameters=[]): string => vsprintf(($nl[$text] ?? $text), $parameters)
+		);
+		$middleware = new ErrorMessageTranslationMiddleware(l10n: $l10n);
+		$this->assertNotSame('unknown', $nl['unknown']);
+
+		$out = $middleware->afterController(
+			null,
+			'x',
+			new JSONResponse(['error' => 'unknown', 'message' => 'Merge operation not found.', 'errors' => [['error' => 'pending']]], 404)
+		);
+		$this->assertSame('unknown', $out->getData()['error']);
+		$this->assertSame($nl['Merge operation not found.'], $out->getData()['message']);
+		$this->assertSame('pending', $out->getData()['errors'][0]['error']);
+
+		$sentence = $middleware->afterController(null, 'x', new JSONResponse(['error' => 'Merge operation not found.'], 404));
+		$this->assertSame($nl['Merge operation not found.'], $sentence->getData()['error']);
+	}//end testAMachineCodeInErrorIsNotTranslated()
+
 }//end class
