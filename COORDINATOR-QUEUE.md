@@ -17972,3 +17972,4 @@ MERGE PLEASE shillinq#3900
 - 2026-12-14T03:18:44Z b-portaliq (cloud builder APP=portaliq, routine trig_01Hdd6JUKHGccNUVWgRtRHgw) HALTED per BUILDER-LANE.md halt 13 Dec; no WORKER=, no leases held, nothing unpushed, no work started; portaliq continues as a lane in accounts/LANES.tsv; routine still firing, pause it [skip ci]
 - 2026-12-14T03:20:30Z MERGE PLEASE opencatalogi#3728 (cov-pw-opencatalogi pool cx-4: @e2e anchors for 8 covered scenarios, tests green locally and mutation-checked; auto-mode refused self-merge) [skip ci]
 - 2026-12-14T03:20:30Z MERGE PLEASE planninq#1617 (cov-pw-planninq cx-3: render-the-dashboard-page e2e, locally green, mutation-checked) [skip ci]
+- 2026-12-14T03:20:47Z dossiq-d1 HALTED (dany; APP-LANE-START HALT in force, no WORKER=; no unpushed work, no leases held, no new work started) [skip ci]
