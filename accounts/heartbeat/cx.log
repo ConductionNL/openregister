@@ -913,3 +913,7 @@
 2026-12-14T03:58:16Z cx-3 end modularity-lander-r1 landed none: main green, land.sh refused by auto mode, waiting
 2026-12-14T03:57:52Z cx-6 end bench MEASURED 1a2c431c (thematiq), nothing left dispatched
 2026-12-14T04:11:48Z cx-3 end cov-pw-stackiq stackiq#2723 3 scenarios MERGE PLEASE; run end (~53 min)
+2026-12-14T04:06:50Z cx-1 end cov-newman-4 thematiq#3389 MERGE PLEASE
+2026-12-14T04:07:09Z cx-1 run end: 6 lanes (merge-a, merge-b, cov-pw-dossiq, cov-newman-2, cov-pw-portaliq, cov-newman-4 PRs; or-d1 + live-d1 marked waiting; cov-pw-openregister-2 WIP branch)
+2026-12-14T04:10:25Z cx-7 start
+2026-12-14T04:10:25Z cx-7 budget-stop 35/95
