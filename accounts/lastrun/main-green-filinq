@@ -1,1 +1,1 @@
-2026-12-14T19:03:45Z cc-8 filinq#2874 phpcs, #2875 phpunit risky, #2876-#2878 hydra gates 1/60/51/54; open: phpmd 97, gates 7/57/106
+2026-12-14T21:27:22Z cb-7 filinq#2880 (batch job runs as owner + gate-7 10->0) MERGE PLEASE; queued #2872 #2874-#2878 that never had a queue line; left gate-57, gate-106, phpmd 97
