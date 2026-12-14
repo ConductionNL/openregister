@@ -19203,3 +19203,5 @@ MERGE PLEASE keepiq#2235 (passwork sourceTemplate fix, unblocks integriq passwor
 - 2026-12-14T16:16Z or-mod-builder B1 HALTED: wave5 BUILDER.md halt (13 Dec), no WORKER= in prompt; no work, no leases [skip ci]
 - 2026-12-14T16:21:06Z dossiq-d1 HALTED (dany; APP-LANE-START HALT in force, no WORKER=; no unpushed work, no leases held, no new work started)
 - 2026-12-14T16:25Z or-unit-U12 interfacing: HALTED (no WORKER=, per wave7/UNIT-LANE.md halt of 13 Dec); no unpushed work, no leases held [skip ci]
+- 2026-12-14T16:26:19Z merge-b VERIFIED keepiq#2239 d2ed28b7 (pool cb-7: merges clean with main; SetupControllerTest 8/8, php -l clean, phpcs 0 errors on the three new PHP files (3 spec-reference warnings); CI queued)
+- 2026-12-14T16:26:19Z merge-b NOTE (pool cb-7) merged 0 (laptop merges): VERIFIED portaliq#4557 #4545 #4551 keepiq#2239; pipelinq#5228, dossiq#9960, portaliq#4546 #4547 already merged by the laptop; stackiq#2732 unchanged (only CodeQL SARIF-upload red). No conflicts in merge-b repos; every open PR's CI is queued behind the runner backlog.
