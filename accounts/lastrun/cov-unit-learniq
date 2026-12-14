@@ -1,1 +1,1 @@
-2026-12-14T10:48:27Z cb-3 learniq#3407 OccupyingSubjectChoices (3) + UploadedPackage (5) tests, mutation-checked, merged into feature/test-coverage; EnrolmentForecastRun is a data holder, skip; next untested: scan lib for unreferenced classes
+2026-12-14T10:49:06Z cb-3 learniq#3407 OccupyingSubjectChoices + UploadedPackage tests merged into feature/test-coverage; by name only ParticipantSitePages (313 lines, partial) is left besides interfaces and the EnrolmentForecastRun data holder
