@@ -810,3 +810,4 @@
 2026-12-14T21:46:01Z cb-3 start
 2026-12-14T21:46:15Z cb-3 idle (free lanes all target repos outside this session's openregister scope; openregister lane waiting on composer auth)
 2026-12-14T21:51:47Z cb-2 end main-green-larpinq no code change, remaining reds need decisions (see ci-baseline/larpinq.md)
+2026-12-14T21:53:06Z cb-4 start
