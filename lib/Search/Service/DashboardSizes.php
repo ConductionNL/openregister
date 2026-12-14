@@ -268,7 +268,7 @@ class DashboardSizes {
 			);
 		} catch (Exception $e) {
 			$this->logError(message: 'Size calculation failed: ' . $e->getMessage());
-			throw new Exception('Size calculation failed: ' . $e->getMessage());
+			throw new Exception('Size calculation failed: ' . $e->getMessage(), 0, $e);
 		}
 	}//end calculate()
 
