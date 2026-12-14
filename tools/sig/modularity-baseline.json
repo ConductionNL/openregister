@@ -1306,10 +1306,10 @@
  "exposed_loc": {
   "Compliance": 2000,
   "Configuration": 541,
-  "Core": 20225,
+  "Core": 20135,
   "Files": 286,
   "Integrations": 2211,
-  "Kernel": 13198,
+  "Kernel": 13288,
   "Notifications": 1215,
   "Platform": 0,
   "Processes": 691,
@@ -1355,8 +1355,10 @@
   "lib/Controller/Support/ControllerSession.php",
   "lib/Controller/Support/LinkedSourceActions.php",
   "lib/Controller/Support/LinkedSourceResponses.php",
+  "lib/Controller/Support/ObjectLinkRoute.php",
   "lib/Controller/Support/RawRequestBody.php",
   "lib/Controller/Support/RegisterAccessAudit.php",
+  "lib/Controller/Support/RequestListPage.php",
   "lib/Controller/Support/TasksPlatform.php",
   "lib/Controller/Trait/AnswersResourceWrites.php",
   "lib/Controller/Trait/HandlesExceptionsTrait.php",
@@ -1930,6 +1932,7 @@
   "lib/Service/Object/DraftAddress.php",
   "lib/Service/Object/DraftOwner.php",
   "lib/Service/Object/FileWriteGuardInterface.php",
+  "lib/Service/Object/GroupRuleRequest.php",
   "lib/Service/Object/OwnDraftSearch.php",
   "lib/Service/Object/PermissionAsk.php",
   "lib/Service/Object/PermissionCheck.php",
@@ -1940,6 +1943,7 @@
   "lib/Service/Rbac/AppDeclaredVerbs.php",
   "lib/Service/Rbac/GrantRequest.php",
   "lib/Service/Rbac/GrantTerms.php",
+  "lib/Service/Rbac/TokenGrantIssue.php",
   "lib/Service/RegisterServiceInterface.php",
   "lib/Service/Registers/RegisterCacheHandlerInterface.php",
   "lib/Service/Resilience/Sheddable.php",
@@ -1987,7 +1991,7 @@
   "lib/Support/RouteUrlTemplate.php",
   "lib/Support/UnknownFilterKeys.php"
  ],
- "kernel_loc": 15305,
+ "kernel_loc": 15395,
  "total_loc": 570729,
  "violation_degree": 0.0032
 }

@@ -548,7 +548,7 @@ Controller/Support/ObjectExport.php,,Controller,,,,,Configuration
 Controller/Support/ObjectGovernanceServices.php,16,Controller,Service,Service/Controller/Support/ObjectGovernanceServices.php,0,,Core
 Controller/Support/ObjectIntegrationRoute.php,,Controller,,,,,Integrations
 Controller/Support/ObjectIntegrationsAccess.php,,Controller,,,,,Integrations
-Controller/Support/ObjectLinkRoute.php,11,Controller,Integrations,Integrations/Controller/Support/ObjectLinkRoute.php,0,,Core
+Controller/Support/ObjectLinkRoute.php,11,Controller,Integrations,Integrations/Controller/Support/ObjectLinkRoute.php,0,,Kernel
 Controller/Support/ObjectOwnershipControllerServices.php,16,Controller,Access,Access/Controller/Support/ObjectOwnershipControllerServices.php,0,,Core
 Controller/Support/ObjectRelationsControllerServices.php,11,Controller,Service,Service/Controller/Support/ObjectRelationsControllerServices.php,0,,Core
 Controller/Support/ObjectRelationsGraph.php,16,Controller,Service,Service/Controller/Support/ObjectRelationsGraph.php,0,,Core
@@ -5986,3 +5986,6 @@ Service/Object/PermissionCheckOptions.php,,Service,,,,,Kernel
 Service/Schema/IncomingDefinition.php,,Service,,,,,Kernel
 Service/Schema/SchemaChangeRecord.php,,Service,,,,,Kernel
 Db/Schema/VocabularyEntries.php,,Db,,,,,Kernel
+Controller/Support/RequestListPage.php,,Controller,,,,,Kernel
+Service/Object/GroupRuleRequest.php,,Service,,,,,Kernel
+Service/Rbac/TokenGrantIssue.php,,Service,,,,,Kernel

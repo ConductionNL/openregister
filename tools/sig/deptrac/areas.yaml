@@ -27,9 +27,13 @@ deptrac:
             - type: directory
               value: 'lib/Controller/Support/LinkedSourceResponses[.]php$'
             - type: directory
+              value: 'lib/Controller/Support/ObjectLinkRoute[.]php$'
+            - type: directory
               value: 'lib/Controller/Support/RawRequestBody[.]php$'
             - type: directory
               value: 'lib/Controller/Support/RegisterAccessAudit[.]php$'
+            - type: directory
+              value: 'lib/Controller/Support/RequestListPage[.]php$'
             - type: directory
               value: 'lib/Controller/Support/TasksPlatform[.]php$'
             - type: directory
@@ -223,6 +227,8 @@ deptrac:
             - type: directory
               value: 'lib/Service/Object/FileWriteGuardInterface[.]php$'
             - type: directory
+              value: 'lib/Service/Object/GroupRuleRequest[.]php$'
+            - type: directory
               value: 'lib/Service/Object/OwnDraftSearch[.]php$'
             - type: directory
               value: 'lib/Service/Object/PermissionAsk[.]php$'
@@ -240,6 +246,8 @@ deptrac:
               value: 'lib/Service/Rbac/GrantRequest[.]php$'
             - type: directory
               value: 'lib/Service/Rbac/GrantTerms[.]php$'
+            - type: directory
+              value: 'lib/Service/Rbac/TokenGrantIssue[.]php$'
             - type: directory
               value: 'lib/Service/Registers/RegisterCacheHandlerInterface[.]php$'
             - type: directory
@@ -448,8 +456,6 @@ deptrac:
         - type: directory
           value: 'lib/Controller/Support/ObjectGrantsControllerServices[.]php$'
         - type: directory
-          value: 'lib/Controller/Support/ObjectLinkRoute[.]php$'
-        - type: directory
           value: 'lib/Controller/Support/ObjectOwnershipControllerServices[.]php$'
         - type: directory
           value: 'lib/Controller/Support/ObjectPermissionsControllerServices[.]php$'
@@ -605,8 +611,6 @@ deptrac:
           value: 'lib/Controller/Support/RelationUrlStamper[.]php$'
         - type: directory
           value: 'lib/Controller/Support/RenderedObjectUuids[.]php$'
-        - type: directory
-          value: 'lib/Controller/Support/RequestListPage[.]php$'
         - type: directory
           value: 'lib/Controller/Support/ResultWindow[.]php$'
         - type: directory
@@ -1851,8 +1855,6 @@ deptrac:
           value: 'lib/Service/Object/GetObjectSources[.]php$'
         - type: directory
           value: 'lib/Service/Object/GroupRuleEntries[.]php$'
-        - type: directory
-          value: 'lib/Service/Object/GroupRuleRequest[.]php$'
         - type: directory
           value: 'lib/Service/Object/InheritFromPublicSetting[.]php$'
         - type: directory
@@ -3257,8 +3259,6 @@ deptrac:
           value: 'lib/Service/Rbac/StoredRuleBlocks[.]php$'
         - type: directory
           value: 'lib/Service/Rbac/TokenGrant[.]php$'
-        - type: directory
-          value: 'lib/Service/Rbac/TokenGrantIssue[.]php$'
         - type: directory
           value: 'lib/Service/Rbac/TokenGrantNarrower[.]php$'
         - type: directory
