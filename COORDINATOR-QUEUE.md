@@ -17457,3 +17457,4 @@ MERGE PLEASE launchpad#4339 (cov-pw-launchpad: announcement cards e2e, 4 scenari
 - 2026-12-14T00:34:22Z or-unit-U02 size-other: PR 15786 files PublishedDigestVerifyJob, EndpointLogMapper, ObjectMetricSource php size>15 15.882% -> 15.838% [skip ci]
 - 2026-12-14T00:34:47Z or-unit-U03 complexity: PR 15788 files PlatformShareRoutingListener, LastAdministratorGuard, AttachTargetFilter McCabe>5 lines 105 -> 0 [skip ci]
 - 2026-12-14T00:34:58Z cov-pw-d3 (cloud coverage lane, routine trig_01JVsj4bpwQHYLMncHrewEr6) HALTED (APP-LANE-START.md halt notice; no WORKER=; nothing unpushed, no lease held, no work started; routine still firing) [skip ci]
+- 2026-12-14T00:43:03Z MERGE PLEASE ConductionNL/shillinq#3886 (cov-newman-4, pool cc-1; base main; squash title 'test(newman): success paths for export, template and DBA mode routes (#3886) [skip ci]')
