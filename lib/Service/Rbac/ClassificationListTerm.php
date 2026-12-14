@@ -75,8 +75,8 @@ final class ClassificationListTerm {
 			return null;
 		}
 
-		$scale = ClassificationScale::fromBlock(block: $block);
-		if ($scale->property() === '' || count($scale->levels()) < 2) {
+		$scale = self::usableScale(block: $block);
+		if ($scale === null) {
 			return null;
 		}
 
@@ -87,6 +87,22 @@ final class ClassificationListTerm {
 
 		return [$scale->property() => ['$in' => $admitted]];
 	}//end matchBlock()
+
+	/**
+	 * The scale a classification block declares, when it names a property and at least two levels.
+	 *
+	 * @param array<mixed> $block The schema's classification block.
+	 *
+	 * @return ClassificationScale|null The scale; null when it narrows nothing.
+	 */
+	private static function usableScale(array $block): ?ClassificationScale {
+		$scale = ClassificationScale::fromBlock(block: $block);
+		if ($scale->property() === '' || count($scale->levels()) < 2) {
+			return null;
+		}
+
+		return $scale;
+	}//end usableScale()
 
 	/**
 	 * Whether the schema's classification binds administrators to their group clearance.
@@ -120,23 +136,9 @@ final class ClassificationListTerm {
 	 */
 	private function admittedLabels(ClassificationScale $scale, ClassificationLimits $limits, ClassificationCaller $caller): ?array {
 		$levels = $scale->levels();
-		$admitted = $levels;
-		if ($caller->action === 'read') {
-			$clearance = $this->clearances->resolve(scale: $scale, principal: $caller->userId, groups: $caller->groups);
-			if ($caller->isAdministrator() === true) {
-				$clearance = $this->clearances->forAdministrator(scale: $scale, groups: $caller->groups, principal: $caller->userId);
-			}
-
-			$admitted = $scale->admittedLabels(clearance: $clearance);
-		}
-
+		$admitted = $this->clearedLabels(scale: $scale, caller: $caller);
 		if ($caller->userId === null) {
-			$admitted = array_values(
-				array_filter(
-					$admitted,
-					static fn (string $label): bool => $limits->ceilingRefusing(scope: ClassificationReadGate::PUBLIC_SCOPE, label: $label) === null
-				)
-			);
+			$admitted = self::publicLabels(labels: $admitted, limits: $limits);
 		}
 
 		if ($admitted === $levels) {
@@ -145,4 +147,42 @@ final class ClassificationListTerm {
 
 		return $admitted;
 	}//end admittedLabels()
+
+	/**
+	 * The labels the caller's clearance admits: every label for an action other than read.
+	 *
+	 * @param ClassificationScale  $scale  The declared levels.
+	 * @param ClassificationCaller $caller Who lists.
+	 *
+	 * @return array<int, string>
+	 */
+	private function clearedLabels(ClassificationScale $scale, ClassificationCaller $caller): array {
+		if ($caller->action !== 'read') {
+			return $scale->levels();
+		}
+
+		$clearance = $this->clearances->resolve(scale: $scale, principal: $caller->userId, groups: $caller->groups);
+		if ($caller->isAdministrator() === true) {
+			$clearance = $this->clearances->forAdministrator(scale: $scale, groups: $caller->groups, principal: $caller->userId);
+		}
+
+		return $scale->admittedLabels(clearance: $clearance);
+	}//end clearedLabels()
+
+	/**
+	 * The labels no ceiling refuses to the public scope.
+	 *
+	 * @param array<int, string>   $labels The labels admitted so far.
+	 * @param ClassificationLimits $limits The declared ceilings.
+	 *
+	 * @return array<int, string>
+	 */
+	private static function publicLabels(array $labels, ClassificationLimits $limits): array {
+		return array_values(
+			array_filter(
+				$labels,
+				static fn (string $label): bool => $limits->ceilingRefusing(scope: ClassificationReadGate::PUBLIC_SCOPE, label: $label) === null
+			)
+		);
+	}//end publicLabels()
 }//end class
