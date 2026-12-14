@@ -1,5 +1,12 @@
 {
     "translations": {
+        "sharedWith must be a list of entries.": "sharedWith tem de ser uma lista de entradas.",
+        "Share entry %s is not an object.": "A entrada de partilha %s não é um objeto.",
+        "Share entry %s: id must be a non-empty name without commas.": "Entrada de partilha %s: id tem de ser um nome não vazio sem vírgulas.",
+        "Share entry %s: type must be \"user\" or \"group\".": "Entrada de partilha %s: type tem de ser \"user\" ou \"group\".",
+        "Share entry %s: permission must be \"read\" or \"run\".": "Entrada de partilha %s: permission tem de ser \"read\" ou \"run\".",
+        "More than one decision table has the key \"%s\" (%s); the key must name exactly one.": "Mais do que uma tabela de decisão tem a chave \"%s\" (%s); a chave tem de identificar exatamente uma.",
+        "A decision table with the key \"%s\" already exists; change the decision id or update that table.": "Já existe uma tabela de decisão com a chave \"%s\"; altere o id da decisão ou atualize essa tabela.",
         "You do not have permission to transition object \"%s\".": "Não tem permissão para executar uma transição no objeto \"%s\".",
         "You do not have permission to read object \"%s\".": "Não tem permissão para ler o objeto \"%s\".",
         "Transition \"%s\" does not accept input field(s): %s.": "A transição \"%s\" não aceita os campos de entrada: %s.",

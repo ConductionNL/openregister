@@ -131,14 +131,14 @@ final class FlowShares {
 	 */
 	private static function entry(mixed $entry, int $index): array {
 		if (is_array($entry) === false) {
-			throw new InvalidArgumentException(sprintf('Share entry %d is not an object.', $index));
+			throw new InvalidArgumentException(sprintf('Share entry %s is not an object.', $index));
 		}
 
 		$type = self::entryType(entry: $entry, index: $index);
 
 		$id = ($entry['id'] ?? null);
 		if (self::isPrincipalName(value: $id) === false) {
-			throw new InvalidArgumentException(sprintf('Share entry %d: id must be a non-empty name without commas.', $index));
+			throw new InvalidArgumentException(sprintf('Share entry %s: id must be a non-empty name without commas.', $index));
 		}
 
 		$permission = self::entryPermission(entry: $entry, index: $index);
@@ -159,7 +159,7 @@ final class FlowShares {
 	private static function entryType(array $entry, int $index): string {
 		$type = ($entry['type'] ?? null);
 		if ($type !== self::TYPE_USER && $type !== self::TYPE_GROUP) {
-			throw new InvalidArgumentException(sprintf('Share entry %d: type must be "user" or "group".', $index));
+			throw new InvalidArgumentException(sprintf('Share entry %s: type must be "user" or "group".', $index));
 		}
 
 		return $type;
@@ -178,7 +178,7 @@ final class FlowShares {
 	private static function entryPermission(array $entry, int $index): string {
 		$permission = ($entry['permission'] ?? self::PERMISSION_READ);
 		if ($permission !== self::PERMISSION_READ && $permission !== self::PERMISSION_RUN) {
-			throw new InvalidArgumentException(sprintf('Share entry %d: permission must be "read" or "run".', $index));
+			throw new InvalidArgumentException(sprintf('Share entry %s: permission must be "read" or "run".', $index));
 		}
 
 		return $permission;

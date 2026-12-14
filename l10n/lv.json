@@ -1,5 +1,12 @@
 {
     "translations": {
+        "sharedWith must be a list of entries.": "sharedWith jābūt ierakstu sarakstam.",
+        "Share entry %s is not an object.": "Kopīgošanas ieraksts %s nav objekts.",
+        "Share entry %s: id must be a non-empty name without commas.": "Kopīgošanas ieraksts %s: id jābūt netukšam nosaukumam bez komatiem.",
+        "Share entry %s: type must be \"user\" or \"group\".": "Kopīgošanas ieraksts %s: type jābūt \"user\" vai \"group\".",
+        "Share entry %s: permission must be \"read\" or \"run\".": "Kopīgošanas ieraksts %s: permission jābūt \"read\" vai \"run\".",
+        "More than one decision table has the key \"%s\" (%s); the key must name exactly one.": "Atslēga \"%s\" ir vairāk nekā vienai lēmumu tabulai (%s); atslēgai jānorāda tieši viena.",
+        "A decision table with the key \"%s\" already exists; change the decision id or update that table.": "Lēmumu tabula ar atslēgu \"%s\" jau pastāv; maini lēmuma id vai atjaunini to tabulu.",
         "You do not have permission to transition object \"%s\".": "Tev nav atļaujas veikt objekta \"%s\" pāreju.",
         "You do not have permission to read object \"%s\".": "Tev nav atļaujas lasīt objektu \"%s\".",
         "Transition \"%s\" does not accept input field(s): %s.": "Pāreja \"%s\" nepieņem ievades laukus: %s.",
