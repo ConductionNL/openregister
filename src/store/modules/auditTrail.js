@@ -228,13 +228,7 @@ export const useAuditTrailStore = defineStore('auditTrail', {
 		 */
 		sharedListRequest() {
 			const { limit, page } = this.auditTrailPagination
-			const key = JSON.stringify([
-				this.listFilters(),
-				this.auditTrailSearch,
-				this.auditTrailSort,
-				limit,
-				page,
-			])
+			const key = this.listRequestKey()
 			if (requestInFlight?.key === key) {
 				return requestInFlight.promise
 			}
@@ -244,6 +238,24 @@ export const useAuditTrailStore = defineStore('auditTrail', {
 			})
 			requestInFlight = request
 			return request.promise
+		},
+
+		/**
+		 * The identity of a list request: its filters, search, sort and page.
+		 *
+		 * @return {string} The key two equal requests share
+		 *
+		 * @spec openspec/specs/audit-trail-immutable/spec.md#requirement-the-audit-trail-must-use-cryptographic-hash-chaining
+		 */
+		listRequestKey() {
+			const { limit, page } = this.auditTrailPagination
+			return JSON.stringify([
+				this.listFilters(),
+				this.auditTrailSearch,
+				this.auditTrailSort,
+				limit,
+				page,
+			])
 		},
 
 		/**

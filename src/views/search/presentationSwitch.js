@@ -9,6 +9,9 @@
  * @copyright 2026 Conduction B.V.
  */
 
+/** Whether each `@self.access` level the server answers may edit the view. */
+const EDIT_BY_ACCESS = Object.freeze({ owner: true, write: true, read: false })
+
 /**
  * Whether the current user may edit the view. The server answers this as
  * `@self.access` (owner, write or read); an older answer without it falls
@@ -24,11 +27,8 @@ export function mayEditView(view, uid) {
 		return false
 	}
 	const access = view['@self']?.access
-	if (access === 'owner' || access === 'write') {
-		return true
-	}
-	if (access === 'read') {
-		return false
+	if (Object.hasOwn(EDIT_BY_ACCESS, access)) {
+		return EDIT_BY_ACCESS[access]
 	}
 	return !!uid && view.owner === uid
 }

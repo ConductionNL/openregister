@@ -25,10 +25,10 @@ declare(strict_types=1);
 namespace OCA\OpenRegister\Service\Mcp;
 
 use InvalidArgumentException;
+use OCA\OpenRegister\Kernel\Contracts\Core\ObjectGrantsInterface;
 use OCA\OpenRegister\Mcp\BuiltIn\ToolInvocationDigest;
 use OCA\OpenRegister\Mcp\Db\Agent;
 use OCA\OpenRegister\Service\Capability\ToolGrantResolver;
-use OCA\OpenRegister\Service\Rbac\OrganisationSpecialRightsInterface;
 use OCP\ICache;
 use Throwable;
 
@@ -72,11 +72,11 @@ class McpAgentScope {
 	 * Constructor
 	 *
 	 * @param McpAgentScopeServices              $services      The agent lookup, grant grammar, tool catalogue, cache, logger and audit trail
-	 * @param OrganisationSpecialRightsInterface $specialRights Reads agent_use from the agent's organisation
+	 * @param ObjectGrantsInterface              $specialRights Reads agent_use from the agent's organisation (Core's grants port)
 	 */
 	public function __construct(
 		private readonly McpAgentScopeServices $services,
-		private readonly OrganisationSpecialRightsInterface $specialRights,
+		private readonly ObjectGrantsInterface $specialRights,
 	) {
 		$this->cache = $services->cacheFactory->createDistributed(prefix: 'openregister_mcp_agent');
 	}//end __construct()
@@ -351,7 +351,7 @@ class McpAgentScope {
 		// Acting as an agent is running it (decision 239). Read on every call,
 		// like the grant, so narrowing agent_use narrows open sessions too.
 		if ($this->specialRights->mayUse(
-			right: OrganisationSpecialRightsInterface::AGENT_USE,
+			right: ObjectGrantsInterface::AGENT_USE,
 			userId: $userId,
 			organisationUuid: $agent->getOrganisation()
 		) === false

@@ -172,6 +172,41 @@ class CalDavVtodoObjectSourceProviderTest extends TestCase {
 	}//end testFindByIdAndMissing()
 
 	/**
+	 * Property filters on the projected data hold (decidiq action items:
+	 * ?assignee=... and ?taskStatus=open used to return every task); the
+	 * page is cut after filtering.
+	 *
+	 * @return void
+	 */
+	public function testFindAllAppliesPropertyFilters(): void {
+		$register = new Register();
+		$register->setId(3);
+		$schema = new Schema();
+		$schema->setId(9);
+
+		$task = static fn (string $uid, string $assignee, string $taskStatus): array => [
+			'id' => $uid . '.ics',
+			'uid' => $uid,
+			'summary' => 'Task ' . $uid,
+			'status' => 'needs-action',
+			'registerId' => 3,
+			'schemaId' => 9,
+			'fields' => ['assignee' => $assignee, 'taskStatus' => $taskStatus],
+		];
+		$provider = $this->provider([$task('a', 'anna', 'open'), $task('b', 'bob', 'open'), $task('c', 'anna', 'done'), $task('d', 'anna', 'open')]);
+		$table = new SourcedTable(new RegisterSchema($register, $schema));
+
+		$uids = static fn (array $objects): array => array_map(static fn ($o): string => (string)$o->getUuid(), $objects);
+
+		$this->assertSame(['a', 'd'], $uids($provider->findAll($table, ['filters' => ['assignee' => 'anna', 'taskStatus' => 'open']])));
+		$this->assertSame(['b'], $uids($provider->findAll($table, ['filters' => ['assignee' => 'bob']])));
+		$this->assertSame([], $uids($provider->findAll($table, ['filters' => ['assignee' => 'nobody']])));
+		$this->assertSame(['d'], $uids($provider->findAll($table, ['filters' => ['assignee' => 'anna', 'taskStatus' => 'open'], 'limit' => 1, 'offset' => 1])));
+		// The status filter is the CalDAV read's own; it is not matched again.
+		$this->assertCount(4, $provider->findAll($table, ['filters' => ['status' => 'open']]));
+	}//end testFindAllAppliesPropertyFilters()
+
+	/**
 	 * Non-core schema fields round-tripped via X-OPENREGISTER-DATA (task['fields'])
 	 * are merged into the projected object data.
 	 *

@@ -39,6 +39,7 @@ use OCA\OpenRegister\Db\Organisation;
 use OCA\OpenRegister\Db\OrganisationMapper;
 use OCA\OpenRegister\Db\RegisterMapper;
 use OCA\OpenRegister\Db\SchemaMapper;
+use OCA\OpenRegister\Kernel\Contracts\Core\ObjectGrantsInterface;
 use OCA\OpenRegister\Service\Rbac\OrganisationSpecialRights;
 use OCP\AppFramework\Db\DoesNotExistException;
 use OCP\ICache;
@@ -247,6 +248,11 @@ class McpAgentLimitsTest extends TestCase {
 			$logger,
 			$groupManager
 		);
+		// McpAgentScope asks Core's grants port; it delegates mayUse to the real special rights.
+		$grants = $this->createMock(ObjectGrantsInterface::class);
+		$grants->method('mayUse')->willReturnCallback(
+			static fn (string $right, string $userId, ?string $organisationUuid): bool => $specialRights->mayUse(right: $right, userId: $userId, organisationUuid: $organisationUuid)
+		);
 		$this->controller = McpServerControllerFactory::create(
 			$request,
 			new McpProtocolService($cacheFactory, $random, $logger),
@@ -254,7 +260,7 @@ class McpAgentLimitsTest extends TestCase {
 			$this->createMock(McpResourcesService::class),
 			$logger,
 			$this->aliceSession(),
-			new McpAgentScope(new McpAgentScopeServices($agentMapper, new ToolGrantResolver(), $tools, $cacheFactory, $logger, $this->createMock(\OCA\OpenRegister\Kernel\Contracts\Core\ToolCallAuditInterface::class)), $specialRights),
+			new McpAgentScope(new McpAgentScopeServices($agentMapper, new ToolGrantResolver(), $tools, $cacheFactory, $logger, $this->createMock(\OCA\OpenRegister\Kernel\Contracts\Core\ToolCallAuditInterface::class)), $grants),
 		);
 	}
 

@@ -182,19 +182,32 @@ class TextExtractionService implements TextExtractionServiceInterface {
 			context: ['file' => __FILE__, 'line' => __LINE__, 'fileId' => $fileId]
 		);
 
-		$ncFile          = $this->requireNcFile(fileId: $fileId);
-		$sourceTimestamp = (int)($ncFile['mtime'] ?? time());
-		$stamp = new SourceStamp(sourceType: 'file', sourceId: $fileId, timestamp: $sourceTimestamp);
+		$ncFile = $this->requireNcFile(fileId: $fileId);
+		$stamp  = new SourceStamp(sourceType: 'file', sourceId: $fileId, timestamp: (int)($ncFile['mtime'] ?? time()));
 		if ($this->isFileUpToDate(stamp: $stamp, forceReExtract: $options->forceReExtract) === true
 			|| $this->skippedAboveCeiling(fileId: $fileId, ncFile: $ncFile) === true
 		) {
 			return;
 		}
 
-		// An archive is indexed member by member (REQ-AMS-002), or reported
-		// when its type is not opened (REQ-AMS-003).
 		$source = new ExtractionSource(sourceType: 'file', sourceId: $fileId, sourceMeta: $ncFile, method: 'llphant');
-		if ($this->readers->archives?->handles(mimeType: (string)($ncFile['mimetype'] ?? '')) === true) {
+		$this->indexOpenedFile(source: $source, sourceTimestamp: $stamp->timestamp, options: $options);
+	}//end extractFile()
+
+	/**
+	 * Index a file that is due for extraction: an archive member by member, any other file as one text.
+	 *
+	 * An archive is indexed member by member (REQ-AMS-002), or reported when its
+	 * type is not opened (REQ-AMS-003).
+	 *
+	 * @param ExtractionSource      $source          The file and its row.
+	 * @param int                   $sourceTimestamp The file's mtime.
+	 * @param FileExtractionOptions $options         Which entity types to detect and the policy context.
+	 *
+	 * @return void
+	 */
+	private function indexOpenedFile(ExtractionSource $source, int $sourceTimestamp, FileExtractionOptions $options): void {
+		if ($this->readers->archives?->handles(mimeType: (string)($source->sourceMeta['mimetype'] ?? '')) === true) {
 			$this->indexArchive(source: $source, sourceTimestamp: $sourceTimestamp, options: $options);
 			return;
 		}
@@ -205,7 +218,7 @@ class TextExtractionService implements TextExtractionServiceInterface {
 			entityTypes: $options->entityTypes,
 			policyContext: $options->policyContext
 		);
-	}//end extractFile()
+	}//end indexOpenedFile()
 
 	/**
 	 * The Nextcloud file row of a file id.
@@ -302,20 +315,7 @@ class TextExtractionService implements TextExtractionServiceInterface {
 	 * @spec openspec/specs/file-actions/spec.md#requirement-text-extraction-has-a-stated-ceiling-and-a-file-above-it-stays-findable-req-lfh-001
 	 */
 	private function persistSkippedFile(int $fileId, array $ncFile, ExtractionCeiling $ceiling): void {
-		$payload = [
-			'source_type' => 'file',
-			'source_id' => $fileId,
-			'length' => 0,
-			'method' => 'llphant',
-			'owner' => $ncFile['owner'] ?? null,
-			'organisation' => $ncFile['organisation'] ?? null,
-			'extraction_status' => ExtractionCeiling::SKIPPED_TOO_LARGE,
-			'ceiling_bytes' => $ceiling->maxBytes,
-			'metadata' => [
-				'file_path' => $ncFile['path'] ?? null, 'file_name' => $ncFile['name'] ?? null,
-				'mime_type' => $ncFile['mimetype'] ?? null, 'file_size' => $ncFile['size'] ?? null,
-			],
-		];
+		$payload = ['source_type' => 'file', 'source_id' => $fileId] + $this->skippedFileFields(ncFile: $ncFile, ceiling: $ceiling);
 		$this->persistChunksForSource(text: new SourceText(payload: $payload, sourceTimestamp: (int)($ncFile['mtime'] ?? time())), chunks: []);
 
 		$this->analysis->logger->info(
@@ -323,6 +323,26 @@ class TextExtractionService implements TextExtractionServiceInterface {
 			context: ['file' => __FILE__, 'line' => __LINE__, 'fileId' => $fileId, 'size' => $ncFile['size'] ?? null, 'ceiling' => $ceiling->maxBytes]
 		);
 	}//end persistSkippedFile()
+
+	/**
+	 * The payload fields of a file kept closed by the ceiling, after its source type and id.
+	 *
+	 * @param array<string, mixed> $ncFile  The file row.
+	 * @param ExtractionCeiling    $ceiling The ceiling that kept it closed.
+	 *
+	 * @return array<string, mixed>
+	 */
+	private function skippedFileFields(array $ncFile, ExtractionCeiling $ceiling): array {
+		return [
+			'length' => 0,
+			'method' => 'llphant',
+			'owner' => $ncFile['owner'] ?? null,
+			'organisation' => $ncFile['organisation'] ?? null,
+			'extraction_status' => ExtractionCeiling::SKIPPED_TOO_LARGE,
+			'ceiling_bytes' => $ceiling->maxBytes,
+			'metadata' => self::fileMetadata(sourceMeta: $ncFile),
+		];
+	}//end skippedFileFields()
 
 	/**
 	 * Index text a caller already extracted as the content of a file.
@@ -516,24 +536,10 @@ class TextExtractionService implements TextExtractionServiceInterface {
 	private function extractFileEntities(int $fileId, ?array $entityTypes, array $policyContext=[]): bool {
 		// Extract entities from chunks.
 		try {
-			// Get entity recognition settings.
-			$fileSettings = $this->analysis->settingsService->getFileSettingsOnly();
-			if ($this->entityRecognitionEnabled(fileSettings: $fileSettings, fileId: $fileId) === false) {
-				return false;
-			}
-
-			// No confidence_threshold: the handler reads the organisation's setting at request time.
-			$entityOptions = ['method' => $fileSettings['entityRecognitionMethod'] ?? 'hybrid'];
-			if ($entityTypes !== null) {
-				$entityOptions['entity_types'] = array_values($entityTypes);
-			}
-
-			// The policy context reaches recognition, where `requestRef` scopes request rules (REQ-RPD-002).
-			if ($policyContext !== []) {
-				$entityOptions['policyContext'] = $policyContext;
-			}
-
-			$this->recogniseFileEntities(fileId: $fileId, entityOptions: $entityOptions);
+			return $this->recogniseWhenEnabled(
+				fileId: $fileId,
+				request: new FileExtractionOptions(entityTypes: $entityTypes, policyContext: $policyContext)
+			);
 		} catch (Exception $e) {
 			$this->analysis->logger->error(
 				message: '[TextExtractionService] Entity extraction failed',
@@ -543,6 +549,48 @@ class TextExtractionService implements TextExtractionServiceInterface {
 
 		return true;
 	}//end extractFileEntities()
+
+	/**
+	 * Run entity recognition over a file's stored chunks when the file settings enable it.
+	 *
+	 * @param int                   $fileId  The file id.
+	 * @param FileExtractionOptions $request The entity types to detect and the policy context.
+	 *
+	 * @return bool False when entity recognition is disabled.
+	 */
+	private function recogniseWhenEnabled(int $fileId, FileExtractionOptions $request): bool {
+		$fileSettings = $this->analysis->settingsService->getFileSettingsOnly();
+		if ($this->entityRecognitionEnabled(fileSettings: $fileSettings, fileId: $fileId) === false) {
+			return false;
+		}
+
+		$entityOptions = $this->recognitionOptions(fileSettings: $fileSettings, request: $request);
+		$this->recogniseFileEntities(fileId: $fileId, entityOptions: $entityOptions);
+		return true;
+	}//end recogniseWhenEnabled()
+
+	/**
+	 * The options entity recognition runs a file's chunks with.
+	 *
+	 * @param array<string, mixed>  $fileSettings The file settings.
+	 * @param FileExtractionOptions $request      The entity types to detect and the policy context.
+	 *
+	 * @return array<string, mixed>
+	 */
+	private function recognitionOptions(array $fileSettings, FileExtractionOptions $request): array {
+		// No confidence_threshold: the handler reads the organisation's setting at request time.
+		$entityOptions = ['method' => $fileSettings['entityRecognitionMethod'] ?? 'hybrid'];
+		if ($request->entityTypes !== null) {
+			$entityOptions['entity_types'] = array_values($request->entityTypes);
+		}
+
+		// The policy context reaches recognition, where `requestRef` scopes request rules (REQ-RPD-002).
+		if ($request->policyContext !== []) {
+			$entityOptions['policyContext'] = $request->policyContext;
+		}
+
+		return $entityOptions;
+	}//end recognitionOptions()
 
 	/**
 	 * Whether the file settings enable entity recognition; logs the skip when they do not.
@@ -659,29 +707,38 @@ class TextExtractionService implements TextExtractionServiceInterface {
 	 * @spec openspec/changes/archive/2026-11-29-search-file-text-and-vector-facade/tasks.md#task-1.1
 	 */
 	public function readExtractedText(int $fileId): ?array {
-		$text   = null;
-		$count  = 0;
-		$latest = null;
-		foreach ($this->chunkMapper->findBySource(sourceType: 'file', sourceId: $fileId) as $chunk) {
-			if ($this->isContentChunk(chunk: $chunk) === false) {
-				continue;
-			}
-
-			$text = $this->joinChunk(text: $text, content: (string)$chunk->getTextContent());
-			$count++;
-			$latest = self::later(a: $latest, b: $this->writtenAt(chunk: $chunk));
-		}
-
-		if ($text === null) {
+		$chunks = $this->contentChunksOf(fileId: $fileId);
+		if ($chunks === []) {
 			return null;
 		}
 
-		return [
-			'text'        => $text,
-			'chunkCount'  => $count,
-			'extractedAt' => $latest?->format(DATE_ATOM),
-		];
+		$text   = null;
+		$latest = null;
+		foreach ($chunks as $chunk) {
+			$text   = $this->joinChunk(text: $text, content: (string)$chunk->getTextContent());
+			$latest = self::later(a: $latest, b: $this->writtenAt(chunk: $chunk));
+		}
+
+		return ['text' => $text, 'chunkCount' => count($chunks), 'extractedAt' => $latest?->format(DATE_ATOM)];
 	}//end readExtractedText()
+
+	/**
+	 * A file's content chunks (its metadata chunk is not text), in stored order.
+	 *
+	 * @param int $fileId Nextcloud file ID.
+	 *
+	 * @return array<int, Chunk>
+	 */
+	private function contentChunksOf(int $fileId): array {
+		$chunks = [];
+		foreach ($this->chunkMapper->findBySource(sourceType: 'file', sourceId: $fileId) as $chunk) {
+			if ($this->isContentChunk(chunk: $chunk) === true) {
+				$chunks[] = $chunk;
+			}
+		}
+
+		return $chunks;
+	}//end contentChunksOf()
 
 	/**
 	 * The later of two optional moments; null only when both are null.
@@ -818,14 +875,8 @@ class TextExtractionService implements TextExtractionServiceInterface {
 			context: ['file' => __FILE__, 'line' => __LINE__, 'objectId' => $objectId]
 		);
 
-		$object = $this->findObjectToExtract(objectId: $objectId);
-		if ($object === null) {
-			return;
-		}
-
-		$sourceTimestamp = $object->getUpdated()?->getTimestamp() ?? time();
-		$stamp           = new SourceStamp(sourceType: 'object', sourceId: $objectId, timestamp: $sourceTimestamp);
-		if ($this->isObjectUpToDate(stamp: $stamp, forceReExtract: $forceReExtract) === true) {
+		$stamp = $this->dueObjectStamp(objectId: $objectId, forceReExtract: $forceReExtract);
+		if ($stamp === null) {
 			return;
 		}
 
@@ -833,8 +884,33 @@ class TextExtractionService implements TextExtractionServiceInterface {
 		$sourceMeta = $objectHandler->getSourceMetadata($objectId);
 		$extractedData = $objectHandler->extractText(sourceId: $objectId, sourceMeta: $sourceMeta);
 		$payload = $this->objectPayload(objectId: $objectId, extractedData: $extractedData);
-		$this->indexObjectPayload(text: new SourceText(payload: $payload, sourceTimestamp: $sourceTimestamp));
+		$this->indexObjectPayload(text: new SourceText(payload: $payload, sourceTimestamp: $stamp->timestamp));
 	}//end extractObject()
+
+	/**
+	 * The object's stamp when it is due for extraction; null when it no longer exists or is up to date.
+	 *
+	 * @param int  $objectId       Object ID.
+	 * @param bool $forceReExtract Whether re-extraction is forced.
+	 *
+	 * @return SourceStamp|null
+	 *
+	 * @SuppressWarnings(PHPMD.BooleanArgumentFlag) The caller's force flag, passed on unchanged.
+	 */
+	private function dueObjectStamp(int $objectId, bool $forceReExtract): ?SourceStamp {
+		$object = $this->findObjectToExtract(objectId: $objectId);
+		if ($object === null) {
+			return null;
+		}
+
+		$sourceTimestamp = $object->getUpdated()?->getTimestamp() ?? time();
+		$stamp           = new SourceStamp(sourceType: 'object', sourceId: $objectId, timestamp: $sourceTimestamp);
+		if ($this->isObjectUpToDate(stamp: $stamp, forceReExtract: $forceReExtract) === true) {
+			return null;
+		}
+
+		return $stamp;
+	}//end dueObjectStamp()
 
 	/**
 	 * Whether the object's chunks are up to date, so extraction is skipped; never when forced.
@@ -960,14 +1036,7 @@ class TextExtractionService implements TextExtractionServiceInterface {
 				sourceId: $objectId,
 				options: ['method' => 'hybrid']
 			);
-
-			$this->analysis->logger->debug(
-				message: '[TextExtractionService] Entity extraction complete',
-				context: [
-					'file' => __FILE__, 'line' => __LINE__, 'objectId' => $objectId, 'entities_found' => $entityResult['entities_found'],
-					'relations_created' => $entityResult['relations_created'],
-				]
-			);
+			$this->logObjectEntities(objectId: $objectId, entityResult: $entityResult);
 		} catch (Exception $e) {
 			$this->analysis->logger->error(
 				message: '[TextExtractionService] Entity extraction failed',
@@ -975,6 +1044,24 @@ class TextExtractionService implements TextExtractionServiceInterface {
 			);
 		}
 	}//end extractObjectEntities()
+
+	/**
+	 * Log what entity recognition found in an object's chunks.
+	 *
+	 * @param int                  $objectId     Object ID.
+	 * @param array<string, mixed> $entityResult The recognition result.
+	 *
+	 * @return void
+	 */
+	private function logObjectEntities(int $objectId, array $entityResult): void {
+		$this->analysis->logger->debug(
+			message: '[TextExtractionService] Entity extraction complete',
+			context: [
+				'file' => __FILE__, 'line' => __LINE__, 'objectId' => $objectId, 'entities_found' => $entityResult['entities_found'],
+				'relations_created' => $entityResult['relations_created'],
+			]
+		);
+	}//end logObjectEntities()
 
 	/**
 	 * Determine whether the latest chunks already reflect the current source state.
@@ -1045,29 +1132,67 @@ class TextExtractionService implements TextExtractionServiceInterface {
 	 * @throws Exception When the sanitised text is empty.
 	 */
 	private function payloadFromText(ExtractionSource $source, string $rawText): array {
-		$sourceMeta = $source->sourceMeta;
+		$cleanText = $this->requireSanitizedText(rawText: $rawText);
+
+		return [
+			'source_type' => $source->sourceType,
+			'source_id' => $source->sourceId,
+			...self::textFields(cleanText: $cleanText),
+			'method' => $source->method,
+			'owner' => $source->sourceMeta['owner'] ?? null,
+			'organisation' => $source->sourceMeta['organisation'] ?? null,
+			...$this->languageFields(text: $cleanText),
+			'metadata' => self::fileMetadata(sourceMeta: $source->sourceMeta),
+		];
+	}//end payloadFromText()
+
+	/**
+	 * The sanitised text; an empty one is refused.
+	 *
+	 * @param string $rawText The text, before sanitising.
+	 *
+	 * @return string
+	 *
+	 * @throws Exception When the sanitised text is empty.
+	 */
+	private function requireSanitizedText(string $rawText): string {
 		$cleanText = $this->sanitizeText(text: $rawText);
 		if ($cleanText === '') {
 			throw new Exception('Text extraction resulted in an empty payload.');
 		}
 
+		return $cleanText;
+	}//end requireSanitizedText()
+
+	/**
+	 * The text, its length and its checksum, as payload fields.
+	 *
+	 * @param string $cleanText The sanitised text.
+	 *
+	 * @return array{text: string, length: int, checksum: string}
+	 */
+	private static function textFields(string $cleanText): array {
 		return [
-			'source_type' => $source->sourceType,
-			'source_id' => $source->sourceId,
 			'text' => $cleanText,
 			'length' => strlen($cleanText),
-			'checksum' => hash('sha256', $cleanText),
 			// Stable checksum to detect text mutations.
-			'method' => $source->method,
-			'owner' => $sourceMeta['owner'] ?? null,
-			'organisation' => $sourceMeta['organisation'] ?? null,
-			...$this->languageFields(text: $cleanText),
-			'metadata' => [
-				'file_path' => $sourceMeta['path'] ?? null, 'file_name' => $sourceMeta['name'] ?? null,
-				'mime_type' => $sourceMeta['mimetype'] ?? null, 'file_size' => $sourceMeta['size'] ?? null,
-			],
+			'checksum' => hash('sha256', $cleanText),
 		];
-	}//end payloadFromText()
+	}//end textFields()
+
+	/**
+	 * The file metadata a payload carries: path, name, mime type and size.
+	 *
+	 * @param array<string, mixed> $sourceMeta The file row.
+	 *
+	 * @return array{file_path: mixed, file_name: mixed, mime_type: mixed, file_size: mixed}
+	 */
+	private static function fileMetadata(array $sourceMeta): array {
+		return [
+			'file_path' => $sourceMeta['path'] ?? null, 'file_name' => $sourceMeta['name'] ?? null,
+			'mime_type' => $sourceMeta['mimetype'] ?? null, 'file_size' => $sourceMeta['size'] ?? null,
+		];
+	}//end fileMetadata()
 
 	/**
 	 * Lightweight language metadata of a text, to enrich chunk storage.
@@ -1201,8 +1326,7 @@ class TextExtractionService implements TextExtractionServiceInterface {
 			// Remove all existing chunks for this source to avoid stale data.
 			// Their entity relations follow the replacements (ChunkRelationCarryOver),
 			// so a re-extract neither strands them nor adds a second set.
-			$previous = $this->chunkMapper->findBySource(sourceType: $source->sourceType, sourceId: $source->sourceId);
-			$this->chunkMapper->deleteBySource(sourceType: $source->sourceType, sourceId: $source->sourceId);
+			$previous = $this->takeChunksOf(source: $source);
 
 			$current   = $this->insertChunks(source: $source, chunks: $chunks);
 			$current[] = $this->persistMetadataChunk(source: $source, payload: $text->payload);
@@ -1215,11 +1339,34 @@ class TextExtractionService implements TextExtractionServiceInterface {
 			throw $throwable;
 		}//end try
 
-		// The signature belongs to the text just replaced: it goes with the chunks.
+		$this->forgetSignatureOf(source: $source);
+	}//end persistChunksForSource()
+
+	/**
+	 * Delete a source's chunks, returning them.
+	 *
+	 * @param ChunkSource $source The source.
+	 *
+	 * @return array<int, Chunk> The chunks that were stored.
+	 */
+	private function takeChunksOf(ChunkSource $source): array {
+		$previous = $this->chunkMapper->findBySource(sourceType: $source->sourceType, sourceId: $source->sourceId);
+		$this->chunkMapper->deleteBySource(sourceType: $source->sourceType, sourceId: $source->sourceId);
+		return $previous;
+	}//end takeChunksOf()
+
+	/**
+	 * Forget a file's text signature: it belongs to the text just replaced, so it goes with the chunks.
+	 *
+	 * @param ChunkSource $source The source.
+	 *
+	 * @return void
+	 */
+	private function forgetSignatureOf(ChunkSource $source): void {
 		if ($source->sourceType === 'file') {
 			$this->sources->storage->signatures?->forget(fileId: $source->sourceId);
 		}
-	}//end persistChunksForSource()
+	}//end forgetSignatureOf()
 
 	/**
 	 * Insert a source's text chunks.
@@ -1253,11 +1400,7 @@ class TextExtractionService implements TextExtractionServiceInterface {
 		$chunk->setUuid(Uuid::v4()->toRfc4122());
 		$chunk->setSourceType($source->sourceType);
 		$chunk->setSourceId($source->sourceId);
-		$chunk->setChunkIndex((int)($chunkData['chunk_index'] ?? 0));
-		$chunk->setTextContent((string)$chunkData['text_content']);
-		$chunk->setStartOffset((int)($chunkData['start_offset'] ?? 0));
-		$chunk->setEndOffset((int)($chunkData['end_offset'] ?? strlen($chunkData['text_content'])));
-		$chunk->setPositionReference($chunkData['position_reference'] ?? null);
+		self::applyChunkPosition(chunk: $chunk, chunkData: $chunkData);
 		self::applyChunkAnalysis(chunk: $chunk, chunkData: $chunkData);
 		$chunk->setOwner($source->owner);
 		$chunk->setOrganisation($source->organisation);
@@ -1269,6 +1412,22 @@ class TextExtractionService implements TextExtractionServiceInterface {
 
 		return $chunk;
 	}//end hydrateChunkEntity()
+
+	/**
+	 * Set a new chunk's index, text and where in its source the text sits.
+	 *
+	 * @param Chunk               $chunk     The chunk being hydrated.
+	 * @param array<string,mixed> $chunkData Chunk payload.
+	 *
+	 * @return void
+	 */
+	private static function applyChunkPosition(Chunk $chunk, array $chunkData): void {
+		$chunk->setChunkIndex((int)($chunkData['chunk_index'] ?? 0));
+		$chunk->setTextContent((string)$chunkData['text_content']);
+		$chunk->setStartOffset((int)($chunkData['start_offset'] ?? 0));
+		$chunk->setEndOffset((int)($chunkData['end_offset'] ?? strlen($chunkData['text_content'])));
+		$chunk->setPositionReference($chunkData['position_reference'] ?? null);
+	}//end applyChunkPosition()
 
 	/**
 	 * Set a new chunk's language signals, its not-yet-indexed state, embedding provider and overlap.
@@ -1713,6 +1872,18 @@ class TextExtractionService implements TextExtractionServiceInterface {
 			}
 		}
 
+		$this->logPendingWalkDone(walk: $walk);
+		return $walk->result(maxWindows: self::MAX_PENDING_WINDOWS);
+	}//end extractPendingFiles()
+
+	/**
+	 * Log how a walk over pending files ended.
+	 *
+	 * @param PendingExtractionWalk $walk The finished walk.
+	 *
+	 * @return void
+	 */
+	private function logPendingWalkDone(PendingExtractionWalk $walk): void {
 		$this->analysis->logger->debug(
 			message: '[TextExtractionService] Extraction complete',
 			context: [
@@ -1720,9 +1891,7 @@ class TextExtractionService implements TextExtractionServiceInterface {
 				'foundPending' => $walk->lastWindowSize,
 			]
 		);
-
-		return $walk->result(maxWindows: self::MAX_PENDING_WINDOWS);
-	}//end extractPendingFiles()
+	}//end logPendingWalkDone()
 
 	/**
 	 * Fetch the next window of pending files and extract them within the walk's budget.
@@ -1814,12 +1983,24 @@ class TextExtractionService implements TextExtractionServiceInterface {
 		} catch (Exception $e) {
 			$walk->failed++;
 			$walk->failedInWindow++;
-			$this->analysis->logger->error(
-				message: '[TextExtractionService] Failed to extract file',
-				context: ['file' => __FILE__, 'line' => __LINE__, 'fileId' => $ncFile['fileid'] ?? 'unknown', 'error' => $e->getMessage()]
-			);
+			$this->logPendingFileFailure(ncFile: $ncFile, error: $e);
 		}//end try
 	}//end extractPendingFile()
+
+	/**
+	 * Log a pending file whose extraction failed.
+	 *
+	 * @param array     $ncFile The file row.
+	 * @param Exception $error  The failure.
+	 *
+	 * @return void
+	 */
+	private function logPendingFileFailure(array $ncFile, Exception $error): void {
+		$this->analysis->logger->error(
+			message: '[TextExtractionService] Failed to extract file',
+			context: ['file' => __FILE__, 'line' => __LINE__, 'fileId' => $ncFile['fileid'] ?? 'unknown', 'error' => $error->getMessage()]
+		);
+	}//end logPendingFileFailure()
 
 	/**
 	 * Retry file extractions by forcing re-extraction
@@ -2224,25 +2405,32 @@ class TextExtractionService implements TextExtractionServiceInterface {
 	 * @psalm-return array<int<0, max>, array{text: string, start_offset: int<0, max>, end_offset: int<0, max>}>
 	 */
 	private function chunkFixedSize(string $text, ChunkSizing $sizing): array {
-		$chunkSize = $sizing->size;
-		$chunkOverlap = $sizing->overlap;
-		if (strlen($text) <= $chunkSize) {
+		if (strlen($text) <= $sizing->size) {
 			return $this->wholeTextChunk(text: $text);
 		}
 
+		return $this->fixedWindows(text: $text, sizing: $sizing);
+	}//end chunkFixedSize()
+
+	/**
+	 * The overlapping fixed-size windows of a text longer than one chunk.
+	 *
+	 * @param string      $text   Text to chunk, longer than the chunk size.
+	 * @param ChunkSizing $sizing Target chunk size and overlap size
+	 *
+	 * @return array<int, array{text: string, start_offset: int, end_offset: int}>
+	 */
+	private function fixedWindows(string $text, ChunkSizing $sizing): array {
 		$chunks = [];
 		$offset = 0;
-
 		while ($offset < strlen($text)) {
-			$chunk = $this->fixedWindow(text: substr($text, $offset, ($chunkSize + 1)), chunkSize: $chunkSize);
-			if (strlen(trim($chunk)) >= self::MIN_CHUNK_SIZE) {
-				$chunks[] = $this->trimmedChunk(chunk: $chunk, offset: $offset);
-			}
+			$chunk = $this->fixedWindow(text: substr($text, $offset, ($sizing->size + 1)), chunkSize: $sizing->size);
+			array_push($chunks, ...$this->keptWindow(chunk: $chunk, offset: $offset));
 
 			// If chunk cannot advance past overlap (e.g. final sliver of text),
 			// stop: the remainder is already captured above or too small to emit.
-			// Prevents an infinite loop on a tail no longer than $chunkOverlap.
-			$advance = (strlen($chunk) - $chunkOverlap);
+			// Prevents an infinite loop on a tail no longer than the overlap.
+			$advance = (strlen($chunk) - $sizing->overlap);
 			if ($advance < 1) {
 				break;
 			}
@@ -2251,7 +2439,23 @@ class TextExtractionService implements TextExtractionServiceInterface {
 		}//end while
 
 		return $chunks;
-	}//end chunkFixedSize()
+	}//end fixedWindows()
+
+	/**
+	 * A window as a trimmed chunk, or nothing when it is too small to emit.
+	 *
+	 * @param string $chunk  The window's text.
+	 * @param int    $offset Where the window starts in the text.
+	 *
+	 * @return array<int, array{text: string, start_offset: int, end_offset: int}> Zero or one chunk.
+	 */
+	private function keptWindow(string $chunk, int $offset): array {
+		if (strlen(trim($chunk)) < self::MIN_CHUNK_SIZE) {
+			return [];
+		}
+
+		return [$this->trimmedChunk(chunk: $chunk, offset: $offset)];
+	}//end keptWindow()
 
 	/**
 	 * The one chunk of a text that fits a chunk.

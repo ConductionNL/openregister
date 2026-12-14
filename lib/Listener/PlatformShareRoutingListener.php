@@ -169,11 +169,23 @@ final class PlatformShareRoutingListener implements IEventListener {
 			return;
 		}
 
-		$refusal = $this->refusal(object: $object, permissions: (int)$share->getPermissions());
+		$this->refuseWhenRefused(event: $event, object: $object);
+	}//end handle()
+
+	/**
+	 * Refuses the share when the object's sharing rules refuse it.
+	 *
+	 * @param BeforeShareCreatedEvent $event  The share about to be created.
+	 * @param ObjectEntity            $object The object the shared folder belongs to.
+	 *
+	 * @return void
+	 */
+	private function refuseWhenRefused(BeforeShareCreatedEvent $event, ObjectEntity $object): void {
+		$refusal = $this->refusal(object: $object, permissions: (int)$event->getShare()->getPermissions());
 		if ($refusal !== null) {
 			$this->refuse(event: $event, reason: $refusal);
 		}
-	}//end handle()
+	}//end refuseWhenRefused()
 
 	/**
 	 * Refuse the share. Core only throws the error when propagation is stopped
@@ -249,14 +261,25 @@ final class PlatformShareRoutingListener implements IEventListener {
 			return null;
 		}
 
-		foreach ($this->objects->findStoredAcrossAllMagicTables(uuids: [(string)$node->getName()]) as $object) {
-			if ((string)$object->getFolder() === (string)$node->getId()) {
+		return $this->objectOwning(folder: $node);
+	}//end objectOf()
+
+	/**
+	 * The stored object whose folder this is, named after the object's uuid.
+	 *
+	 * @param Folder $folder The shared folder.
+	 *
+	 * @return ObjectEntity|null The object, or null when none owns the folder.
+	 */
+	private function objectOwning(Folder $folder): ?ObjectEntity {
+		foreach ($this->objects->findStoredAcrossAllMagicTables(uuids: [(string)$folder->getName()]) as $object) {
+			if ((string)$object->getFolder() === (string)$folder->getId()) {
 				return $object;
 			}
 		}
 
 		return null;
-	}//end objectOf()
+	}//end objectOwning()
 
 	/**
 	 * The object's schema, or null when it cannot be loaded.
