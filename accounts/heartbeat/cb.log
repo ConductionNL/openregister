@@ -523,4 +523,15 @@
 2026-12-14T12:38:11Z cb-8 end env-pixel-fix-launchpad-r3 launchpad#4357 MERGE PLEASE
 2026-12-14T12:40:14Z cb-8 end merge-b VERIFIED 3
 2026-12-14T12:39:03Z cb-2 start
+2026-12-14T12:45:40Z cb-2 end main-green-integriq integriq#4841 MERGE PLEASE; php quality + hydra gates remain
 2026-12-14T12:43:44Z cb-8 end env-portal-tickets-r3 portaliq#4535 +tabs
+2026-12-14T12:44:50Z cb-8 end merge-c VERIFIED thematiq#3401
+2026-12-14T12:45:39Z cb-8 end merge-a nothing open
+2026-12-14T12:46:12Z cb-8 end live-d1 no new work
+2026-12-14T12:46:12Z cb-8 end dossiq-d1 no new work
+2026-12-14T12:46:05Z cb-3 start
+2026-12-14T12:49:57Z cb-8 end env-portal-overview-r3 portaliq#4537
+2026-12-14T12:46:53Z cb-3 end build-decidiq still waiting (external CQ run)
+2026-12-14T12:47:07Z cb-3 end build-learniq/build-portaliq nothing buildable (blocked)
+2026-12-14T12:52:48Z cb-8 end env-portal-tickets-r3 portaliq#4535 projector fix
+2026-12-14T12:53:15Z cb-4 start
