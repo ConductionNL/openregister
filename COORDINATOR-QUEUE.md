@@ -17600,3 +17600,4 @@ MERGE PLEASE launchpad#4339 (cov-pw-launchpad: announcement cards e2e, 4 scenari
 - 2026-12-14T01:15:11Z helper-pipelinq-3 (cloud helper lane pipelinq H=3, routine trig_011AU5PR74W1fjnZKuTcYDsv) HALTED (HELPER-LANE.md halt notice; no WORKER=; nothing unpushed, no lease held, no new work started) [skip ci]
 - 2026-12-14T01:15:21Z helper-pipelinq-1 (cloud helper lane H=1 pipelinq clyde, routine trig_01Xbr7Mc8bQemU6EN9EYmGzr) HALTED again (HELPER-LANE.md halt notice; no WORKER=; nothing unpushed, no lease held, no work started; routine still firing hourly, pause it) [skip ci]
 - 2026-12-14T01:15:44Z or-mod-builder X94 FIX: PR 14744 merged with main (clean), checks green; waiting on lander. left: nothing [skip ci]
+- 2026-12-14T01:15:39Z or-unit-U06 paused: 186 unit PRs open (pool cx-7) [skip ci]
