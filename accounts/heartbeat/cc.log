@@ -511,6 +511,7 @@
 2026-12-14T09:03:08Z cc-5 start
 2026-12-14T09:06:18Z cc-5 end env-pixel-fix-demo-r2 workspace-demo#322 MERGE PLEASE, lane finished
 2026-12-14T09:07:13Z cc-5 start lane cov-pw-learniq-2
+2026-12-14T09:21:04Z cc-5 end cov-pw-learniq-2 learniq#3405 MERGE PLEASE (1 scenario, stack cost most of run)
 2026-12-14T09:09:53Z cc-6 start
 2026-12-14T09:11:28Z cc-6 end integriq-n1 no change (#2114 already on main)
 2026-12-14T09:11:46Z cc-6 idle (build-portaliq Q-gated/merge-pending, integriq-d1 needs full stack and just released, rest cov lanes need stack)
