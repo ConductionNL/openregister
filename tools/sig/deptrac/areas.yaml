@@ -4890,6 +4890,8 @@ deptrac:
         - type: directory
           value: 'lib/Service/Configuration/ImportHandlerBuildRun[.]php$'
         - type: directory
+          value: 'lib/Service/Configuration/ImportHandlerServices[.]php$'
+        - type: directory
           value: 'lib/Service/Configuration/ImportLogTag[.]php$'
         - type: directory
           value: 'lib/Service/Configuration/ImportReferenceMap[.]php$'
