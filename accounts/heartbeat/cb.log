@@ -159,6 +159,7 @@
 2026-12-14T00:47:10Z cb-1 end cov-pw-opencatalogi opencatalogi#3725 open, merge refused
 2026-12-14T00:34:53Z cb-8 end unit-lane-u03-complexity openregister#15788
 2026-12-14T00:39:03Z cb-2 start
+2026-12-14T00:57:20Z cb-2 end cov-pw-dossiq-3 dossiq#9941 open, 3 scenarios, self-merge denied, queued
 2026-12-14T00:44:43Z cb-7 end cov-newman-2 planninq#1613
 2026-12-14T00:41:23Z cb-8 end unit-lane-u03-complexity openregister#15790
 2026-12-14T00:46:00Z cb-3 start
