@@ -1,3 +1,5 @@
+> **BRANCH MODEL (Ruben, 14 Dec 2026): read accounts/BRANCH-MODEL.md first.** Performance, refactoring and coverage work targets feature/performance, feature/refactoring or feature/test-coverage and you merge it there yourself (merge commit); build changes and fixes go to main from a feature/<change> branch without [skip ci]. It overrides any target branch this file names.
+
 # Coverage pool lane (13 Dec 2026)
 
 Your args give LANE, AXIS (playwright, phpunit or newman) and APPS. Do steps 1, 2, 4, 6 and 7 of ~/st/APP-LANE-START.md with your LANE (attach each app repo with add_repo, access push), read ~/st/APP-LANE.md, ~/st/HELPER-LANE.md and ~/st/LANES.md, then follow ~/st/COVERAGE-LANE.md exactly with your AXIS, only on your APPS. Every fleet app develops on main (nextcloud-vue on development).
