@@ -126,3 +126,6 @@ Status: in progress (1 of the affected apps has a PR).
 - check:schema-l10n is green on current dossiq main (5932 strings, 0 uncovered); no work needed.
 - check:debt-ratchet is red on current main: eslint.inlineDisables 9 (baseline 7), phpmd.suppressWarnings 35 (30), phpunit.skips 9 (6), psalm.inlineSuppressions 252 (249). eslint suppressedViolations fell 136 to 131, so baseline file can also be lowered. Fix = remove the 14 hidden findings in code (node scripts/debt-ratchet.js --list), not raise the baseline without a reviewer. Not done by cc-4 (needs code changes across ~14 sites plus psalm/phpstan/phpmd stack).
 - Latest completed non-cancelled main run is still the 14 Dec 10:53Z dispatch; later pushes were cancelled by newer pushes, so a fresh dispatch is needed to see what is still red (psalm, phpstan, phpmd, hydra, newman, phpunit, e2e).
+
+## main-green-shillinq note (cc-4, 2026-12-14T18:58:47Z)
+- Frontend gates green locally on current shillinq main: eslint 0 errors (75 warnings), check:schema-l10n at baseline (12005 uncovered = baseline), check:l10n-js and check:backend-l10n pass. What remains is PHP-side (psalm, phpstan, phpmd) plus format, which needs the composer stack; not started by cc-4.
