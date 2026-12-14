@@ -307,3 +307,4 @@
 2026-12-14T02:42:59Z cc-8 end merge-a VERIFIED 5 (3 openregister conflicts cleared)
 2026-12-14T02:44:55Z cc-8 end modularity-builder-b5 nothing to fix, waits on merge
 2026-12-14T02:46:52Z cc-8 end merge-c VERIFIED 7
+2026-12-14T02:48:14Z cc-7 end cov-pw-stackiq stackiq#2721 #2722 MERGE PLEASE (10 scenarios, 1 bug fix)
