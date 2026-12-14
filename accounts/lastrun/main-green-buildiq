@@ -1,1 +1,1 @@
-2026-12-14T19:14:24Z cb-5 buildiq#2445 fixes exporter-e2e (4 tests: tests/bootstrap.php never loaded FunctionShadow shadows; verified locally 103 tests green). Still open: format (#2444 needs eslint-vs-prettier decision), CodeQL, SBOM, Hydra, Newman, PHPUnit legs; other PRs #2437-#2443 by others
+2026-12-14T19:54:31Z cc-7 verified buildiq#2439 psalm #2438 phpcs; #2440 phpmd incomplete

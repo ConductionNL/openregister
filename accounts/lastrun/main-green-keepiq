@@ -1,1 +1,1 @@
-2026-12-14T19:14:52Z cc-5 keepiq#2242 phpmd complexity fix, MERGE PLEASE; left: npm security, SBOM, hydra, PHPUnit legs, format
+2026-12-14T19:59:15Z cc-1 keepiq#2243 cross-spawn critical (Security npm); phpstan/psalm/vitest already green on main (#2241); left: format, SBOM, Hydra, Newman, PHPUnit legs

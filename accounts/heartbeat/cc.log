@@ -790,6 +790,19 @@
 2026-12-14T19:16:58Z cc-7 start
 2026-12-14T19:24:00Z cc-8 start
 2026-12-14T19:34:59Z cc-1 start
+2026-12-14T19:51:37Z cc-1 end main-green-portaliq portaliq#4565 static analysis fixed; run ends (budget fine, tool access to other fleet repos limited)
 2026-12-14T19:38:59Z cc-7 end merge-b verified 10 PRs, keepiq#2242 phpcs fix
 2026-12-14T19:41:57Z cc-2 start
 2026-12-14T20:09:54Z cc-2 end cov-newman-1 2 newman collections merged (#15948 #15950)
+2026-12-14T19:47:02Z cc-7 end main-green-stackiq stackiq#2737 psalm 793->4
+2026-12-14T19:48:54Z cc-3 start
+2026-12-14T19:50:19Z cc-3 end main-green-planninq planninq#1639 npm audit fix (critical cross-spawn) MERGE PLEASE; eslint+phpmd already fixed on main; left: Hydra, PHPUnit, newman
+2026-12-14T19:50:56Z cc-7 end main-green-hermiq hermiq#2392 psalm+phpstan
+2026-12-14T19:50:56Z cc-3 end main-green-decidiq triage only: open PRs #3030 l10n, #3032 phpcs, #3033 psalm cover those jobs; unclaimed and large: phpmd (hundreds of CouplingBetweenObjects/StaticAccess hits across lib/Controller, lib/Flow), eslint (~30 files in src/components), format, Hydra gates, PHPUnit, Newman; no code changed
+2026-12-14T19:52:06Z cc-1 start main-green-keepiq
+2026-12-14T19:59:15Z cc-1 end main-green-keepiq keepiq#2243 npm critical fixed; run ends
+2026-12-14T19:54:31Z cc-7 end main-green-buildiq verified #2439 #2438; run end (merge-b 10 verified, stackiq#2737, hermiq#2392)
+2026-12-14T19:55:52Z cc-4 start
+2026-12-14T19:56:46Z cc-4 end main-green-learniq triaged PHPUnit failures, no code fix
+2026-12-14T20:02:56Z cc-5 start
+2026-12-14T20:03:30Z cc-8 end ci-common-frontend-checks opencatalogi#3740 filinq#2879 launchpad#4370 (MERGE PLEASE); format green on decidiq+larpinq main

@@ -4,3 +4,10 @@
 - PHPUnit legs (all 8 red): a fatal at about 29%: OpenRegister's searchObjectsPaginated() now takes SearchOptions instead of deleted/ids/uses/views. It's also a production bug: ContextRetrievalHandler::searchKeywordOnly passed views: (Unknown named parameter). Fixed in hermiq#2391 (lib call, test stubs + SearchOptions/ObjectSelection stubs, vector test mock, golden test unpacks SearchOptions so the fixture is unchanged). MERGE PLEASE.
 - Still failing after #2391 (stub-mode unit suite, all pre-existing): SessionMessagesGoldenTest (case 5), AnalyticsComputeGoldenTest (case 0), ReasoningOllamaChatTest x2 (think flag null). Next worker: start there.
 - Other red jobs not touched this run: psalm, phpmd, phpstan, Security (composer), eslint/stylelint (#2386), check:specs (#2387), format (#2390), Hydra, Newman, Playwright.
+
+## 2026-12-14T20:01:09Z cb-3
+- PHPUnit stub suite: full run green locally (7762 tests) with #2391 plus the new PR feature/fix-main-green-hermiq-unit-goldens (SearchOptions default object in the golden passed() helpers; MERGE PLEASE, stacked on #2391). The ReasoningOllamaChatTest failures were not real: the vendor patches (patches/llphant-*.patch) must be applied; CI applies them.
+- Still open: psalm, phpmd, phpstan, Security (composer), Hydra, Newman, Playwright (see 19:10Z entry).
+
+##  cb-6
+- Security (composer): hermiq#2394 bumps smalot/pdfparser to 2.15.0 (clears both high advisories); MERGE PLEASE. Left: openai-php/client low advisory is blocked because theodo-group/llphant 1.10.12 requires ^0.19.2 (needs an llphant bump or an audit ignore decision). Still open: phpmd (~105), Hydra, Newman, Playwright.
