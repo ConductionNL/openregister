@@ -177,7 +177,6 @@
         "A required (not-null) column on the external table was not provided.": "Obavezni stupac (not-null) vanjske tablice nije naveden.",
         "A check constraint on the external table was violated.": "Narušeno je ograničenje provjere vanjske tablice.",
         "A value did not match the external column type.": "Vrijednost nije odgovarala tipu vanjskog stupca.",
-        "The external database rejected the write.": "Vanjska baza podataka odbila je upis.",
         "The source file changed since it was previewed, so the preview no longer describes it. Preview the new file and commit that.": "Izvorna datoteka promijenila se od pregleda, pa je pregled više ne opisuje. Pregledajte novu datoteku i potvrdite nju.",
         "This import is in state \"%s\". Only a completed preview can be committed.": "Ovaj uvoz je u stanju „%s”. Potvrditi se može samo dovršen pregled.",
         "Only migration runs can be rolled back.": "Vratiti se mogu samo pokretanja migracije.",

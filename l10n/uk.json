@@ -177,7 +177,6 @@
         "A required (not-null) column on the external table was not provided.": "Обов'язковий стовпець (not-null) зовнішньої таблиці не було вказано.",
         "A check constraint on the external table was violated.": "Порушено обмеження перевірки зовнішньої таблиці.",
         "A value did not match the external column type.": "Значення не відповідало типу зовнішнього стовпця.",
-        "The external database rejected the write.": "Зовнішня база даних відхилила запис.",
         "The source file changed since it was previewed, so the preview no longer describes it. Preview the new file and commit that.": "Вихідний файл змінився після попереднього перегляду, тож перегляд його більше не описує. Перегляньте новий файл і зафіксуйте його.",
         "This import is in state \"%s\". Only a completed preview can be committed.": "Цей імпорт перебуває у стані «%s». Зафіксувати можна лише завершений попередній перегляд.",
         "Only migration runs can be rolled back.": "Відкотити можна лише запуски міграції.",

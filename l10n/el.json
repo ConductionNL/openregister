@@ -177,7 +177,6 @@
         "A required (not-null) column on the external table was not provided.": "Δεν δόθηκε μια υποχρεωτική στήλη (not-null) του εξωτερικού πίνακα.",
         "A check constraint on the external table was violated.": "Παραβιάστηκε ένας περιορισμός ελέγχου του εξωτερικού πίνακα.",
         "A value did not match the external column type.": "Μια τιμή δεν ταίριαζε με τον τύπο της εξωτερικής στήλης.",
-        "The external database rejected the write.": "Η εξωτερική βάση δεδομένων απέρριψε την εγγραφή.",
         "The source file changed since it was previewed, so the preview no longer describes it. Preview the new file and commit that.": "Το αρχείο προέλευσης άλλαξε μετά την προεπισκόπηση, οπότε η προεπισκόπηση δεν το περιγράφει πλέον. Κάντε προεπισκόπηση του νέου αρχείου και οριστικοποιήστε αυτό.",
         "This import is in state \"%s\". Only a completed preview can be committed.": "Αυτή η εισαγωγή είναι σε κατάσταση «%s». Μόνο μια ολοκληρωμένη προεπισκόπηση μπορεί να οριστικοποιηθεί.",
         "Only migration runs can be rolled back.": "Μόνο εκτελέσεις μετάβασης μπορούν να αναιρεθούν.",

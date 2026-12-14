@@ -177,7 +177,6 @@
         "A required (not-null) column on the external table was not provided.": "Kolonna obbligatorja (not-null) tat-tabella esterna ma ngħatatx.",
         "A check constraint on the external table was violated.": "Ġie miksur limitu ta' verifika tat-tabella esterna.",
         "A value did not match the external column type.": "Valur ma kienx jaqbel mat-tip tal-kolonna esterna.",
-        "The external database rejected the write.": "Id-database esterna rrifjutat il-kitba.",
         "The source file changed since it was previewed, so the preview no longer describes it. Preview the new file and commit that.": "Il-fajl sors inbidel minn meta ġie ppreviżwalizzat, għalhekk il-previżjoni ma għadhiex tiddeskrivih. Ippreviżwalizza l-fajl il-ġdid u kkonferma dak.",
         "This import is in state \"%s\". Only a completed preview can be committed.": "Din l-importazzjoni qiegħda fl-istat \"%s\". Previżjoni lesta biss tista' tiġi kkonfermata.",
         "Only migration runs can be rolled back.": "Tħaddimiet ta' migrazzjoni biss jistgħu jiġu riversjati.",

@@ -177,7 +177,6 @@
         "A required (not-null) column on the external table was not provided.": "Povinný sloupec (not-null) externí tabulky nebyl zadán.",
         "A check constraint on the external table was violated.": "Bylo porušeno kontrolní omezení externí tabulky.",
         "A value did not match the external column type.": "Hodnota neodpovídala typu externího sloupce.",
-        "The external database rejected the write.": "Externí databáze zápis odmítla.",
         "The source file changed since it was previewed, so the preview no longer describes it. Preview the new file and commit that.": "Zdrojový soubor se od náhledu změnil, takže jej náhled už nepopisuje. Zobrazte náhled nového souboru a potvrďte ten.",
         "This import is in state \"%s\". Only a completed preview can be committed.": "Tento import je ve stavu „%s“. Potvrdit lze pouze dokončený náhled.",
         "Only migration runs can be rolled back.": "Vrátit zpět lze pouze běhy migrace.",

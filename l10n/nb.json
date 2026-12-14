@@ -177,7 +177,6 @@
         "A required (not-null) column on the external table was not provided.": "En obligatorisk (not-null) kolonne i den eksterne tabellen ble ikke oppgitt.",
         "A check constraint on the external table was violated.": "En kontrollbegrensning på den eksterne tabellen ble brutt.",
         "A value did not match the external column type.": "En verdi samsvarte ikke med typen til den eksterne kolonnen.",
-        "The external database rejected the write.": "Den eksterne databasen avviste skrivingen.",
         "The source file changed since it was previewed, so the preview no longer describes it. Preview the new file and commit that.": "Kildefilen er endret siden forhåndsvisningen, så forhåndsvisningen beskriver den ikke lenger. Forhåndsvis den nye filen og bekreft den.",
         "This import is in state \"%s\". Only a completed preview can be committed.": "Denne importen er i tilstanden «%s». Bare en fullført forhåndsvisning kan bekreftes.",
         "Only migration runs can be rolled back.": "Bare migreringskjøringer kan rulles tilbake.",

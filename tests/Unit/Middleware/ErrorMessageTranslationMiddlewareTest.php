@@ -3728,8 +3728,8 @@ class ErrorMessageTranslationMiddlewareTest extends TestCase {
 	}//end testTheImportCommitAndSchemaRunRefusalsAreTranslatedEverywhere()
 
 	/**
-	 * The external-table write refusals of a DBAL-backed register (unique, foreign-key, not-null, check, column type,
-	 * rejected write) read in the Dutch catalogue's words, and every one is a key in every backend locale, translated
+	 * The external-table write refusals of a DBAL-backed register (unique, foreign-key, not-null, check, column type;
+	 * the 502 rejected write is not a client error and stays English) read in the Dutch catalogue's words, and every one is a key in every backend locale, translated
 	 * everywhere but English (#1904).
 	 *
 	 * @return void
@@ -3747,7 +3747,6 @@ class ErrorMessageTranslationMiddlewareTest extends TestCase {
 			['23502', 422],
 			['23514', 422],
 			['22001', 422],
-			['08006', 502],
 		];
 		$keys       = [];
 		foreach ($cases as [$sqlState, $status]) {

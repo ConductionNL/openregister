@@ -177,7 +177,6 @@
         "A required (not-null) column on the external table was not provided.": "A required (not-null) column on the external table was not provided.",
         "A check constraint on the external table was violated.": "A check constraint on the external table was violated.",
         "A value did not match the external column type.": "A value did not match the external column type.",
-        "The external database rejected the write.": "The external database rejected the write.",
         "The source file changed since it was previewed, so the preview no longer describes it. Preview the new file and commit that.": "The source file changed since it was previewed, so the preview no longer describes it. Preview the new file and commit that.",
         "This import is in state \"%s\". Only a completed preview can be committed.": "This import is in state \"%s\". Only a completed preview can be committed.",
         "Only migration runs can be rolled back.": "Only migration runs can be rolled back.",

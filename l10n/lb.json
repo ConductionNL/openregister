@@ -177,7 +177,6 @@
         "A required (not-null) column on the external table was not provided.": "Eng obligatoresch (not-null) Kolonn vun der externer Tabell gouf net uginn.",
         "A check constraint on the external table was violated.": "Eng Kontrollbeschränkung vun der externer Tabell gouf verletzt.",
         "A value did not match the external column type.": "E Wäert huet net mam Typ vun der externer Kolonn iwwereneestëmmt.",
-        "The external database rejected the write.": "Déi extern Datebank huet d'Schreiwen ofgelehnt.",
         "The source file changed since it was previewed, so the preview no longer describes it. Preview the new file and commit that.": "D'Quelldatei huet sech zënter der Virschau geännert, also beschreift d'Virschau se net méi. Maacht eng Virschau vun der neier Datei a validéiert déi.",
         "This import is in state \"%s\". Only a completed preview can be committed.": "Dësen Import ass am Zoustand „%s“. Nëmmen eng ofgeschloss Virschau ka validéiert ginn.",
         "Only migration runs can be rolled back.": "Nëmme Migratiounsleef kënnen zréckgeholl ginn.",

@@ -177,7 +177,6 @@
         "A required (not-null) column on the external table was not provided.": "Një kolonë e detyrueshme (not-null) e tabelës së jashtme nuk u dha.",
         "A check constraint on the external table was violated.": "U shkel një kufizim kontrolli i tabelës së jashtme.",
         "A value did not match the external column type.": "Një vlerë nuk përputhej me llojin e kolonës së jashtme.",
-        "The external database rejected the write.": "Baza e të dhënave e jashtme e refuzoi shkrimin.",
         "The source file changed since it was previewed, so the preview no longer describes it. Preview the new file and commit that.": "Skedari burim ka ndryshuar që nga parapamja, prandaj parapamja nuk e përshkruan më. Bëni parapamjen e skedarit të ri dhe konfirmoni atë.",
         "This import is in state \"%s\". Only a completed preview can be committed.": "Ky import është në gjendjen \"%s\". Vetëm një parapamje e përfunduar mund të konfirmohet.",
         "Only migration runs can be rolled back.": "Vetëm ekzekutimet e migrimit mund të kthehen mbrapsht.",

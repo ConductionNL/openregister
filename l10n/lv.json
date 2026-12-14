@@ -177,7 +177,6 @@
         "A required (not-null) column on the external table was not provided.": "Ārējās tabulas obligātā (not-null) kolonna netika norādīta.",
         "A check constraint on the external table was violated.": "Ārējās tabulas pārbaudes ierobežojums tika pārkāpts.",
         "A value did not match the external column type.": "Vērtība neatbilda ārējās kolonnas tipam.",
-        "The external database rejected the write.": "Ārējā datubāze noraidīja ierakstīšanu.",
         "The source file changed since it was previewed, so the preview no longer describes it. Preview the new file and commit that.": "Avota fails ir mainījies kopš priekšskatījuma, tāpēc priekšskatījums to vairs neapraksta. Priekšskati jauno failu un apstiprini to.",
         "This import is in state \"%s\". Only a completed preview can be committed.": "Šis imports ir stāvoklī “%s”. Apstiprināt var tikai pabeigtu priekšskatījumu.",
         "Only migration runs can be rolled back.": "Atgriezt var tikai migrācijas izpildes.",

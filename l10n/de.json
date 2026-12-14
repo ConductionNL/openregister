@@ -177,7 +177,6 @@
         "A required (not-null) column on the external table was not provided.": "Eine Pflichtspalte (not-null) der externen Tabelle wurde nicht angegeben.",
         "A check constraint on the external table was violated.": "Eine Prüfbedingung der externen Tabelle wurde verletzt.",
         "A value did not match the external column type.": "Ein Wert passte nicht zum Typ der externen Spalte.",
-        "The external database rejected the write.": "Die externe Datenbank hat den Schreibvorgang abgelehnt.",
         "The source file changed since it was previewed, so the preview no longer describes it. Preview the new file and commit that.": "Die Quelldatei hat sich seit der Vorschau geändert, die Vorschau beschreibt sie also nicht mehr. Erstelle eine Vorschau der neuen Datei und schreibe diese fest.",
         "This import is in state \"%s\". Only a completed preview can be committed.": "Dieser Import ist im Zustand „%s“. Nur eine abgeschlossene Vorschau kann festgeschrieben werden.",
         "Only migration runs can be rolled back.": "Nur Migrationsläufe können zurückgenommen werden.",
