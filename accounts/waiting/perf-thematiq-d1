@@ -1,1 +1,1 @@
-2026-12-14T01:24:51Z waits on bench: does the runner send OCS-APIRequest (412 CSRF otherwise), and a memcache-on run of thematiq's generic GETs (NOTE cb-8 2026-12-14T01:24:51Z)
+2026-12-14T01:32:56Z waits on a new fleet bench run of thematiq at 100 users (local re-measure on main: no thematiq-specific memory cost left; runner already uses APCu+Redis and the OCS header)
