@@ -809,3 +809,5 @@
 2026-12-14T01:13:24Z cx-3 end modularity-builder-b3 X86 PRs 14652/14683 main-merged, green
 2026-12-14T01:14:56Z cx-8 start
 2026-12-14T01:14:50Z cx-7 end modularity-lander-r2 land.sh refused by auto mode, main green, waiting
+2026-12-14T01:15:50Z cx-3 end modularity-builder-b6 X94 PR 14744 main-merged, green
+2026-12-14T01:15:39Z cx-7 end unit-lane-u06-size-service paused 186 unit PRs open
