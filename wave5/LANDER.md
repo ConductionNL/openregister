@@ -1,3 +1,5 @@
+> **BRANCH MODEL (Ruben, 14 Dec 2026):** this restructuring work targets `feature/refactoring` in ConductionNL/openregister, never main: cut your branch from origin/feature/refactoring, open the PR into feature/refactoring and merge it there yourself with a merge commit after your checks (ConductionNL/openregister sig-pipeline/state accounts/BRANCH-MODEL.md). The coordinator promotes feature/refactoring to main daily. No [skip ci]. This overrides any "PR to main" below.
+
 > **HALT (Ruben, 13 Dec 2026).** All lanes stop for the move to one coordinator account plus a worker pool (ConductionNL/openregister branch sig-pipeline/state, accounts/ROSTER.md). Unless your routine prompt says `WORKER=` (a pool worker, accounts/WORKER.md on sig-pipeline/state, which then works this lane): push any unpushed work to its own branch, release your leases, log one HALTED line, and end.
 
 # The wave 5 lander (hourly cloud routine, from 10 Dec 2026)
