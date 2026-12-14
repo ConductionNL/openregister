@@ -77,6 +77,7 @@ use RuntimeException;
  * @uses \OCA\OpenRegister\Service\Schemas\UniqueConstraintEvaluator
  * @uses \OCA\OpenRegister\Service\WritePhaseProbe
  * @uses \OCA\OpenRegister\Db\MagicMapper\MagicCatalogueCache
+ * @uses \OCA\OpenRegister\AppInfo\ClassAliasMap
  */
 class MagicMapperRemainingBranchesTest extends TestCase {
 

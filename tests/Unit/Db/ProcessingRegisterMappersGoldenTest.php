@@ -40,6 +40,7 @@ use PHPUnit\Framework\TestCase;
  * @uses \OCA\OpenRegister\Db\NewRowStamps
  * @uses \OCA\OpenRegister\Db\ProcessingPurpose
  * @uses \OCA\OpenRegister\Db\Verwerkingsactiviteit
+ * @uses \OCA\OpenRegister\AppInfo\ClassAliasMap
  */
 final class ProcessingRegisterMappersGoldenTest extends TestCase {
 	use RecordsQueries;
@@ -287,6 +288,10 @@ final class ProcessingRegisterMappersGoldenTest extends TestCase {
 		foreach (Verwerkingsactiviteit::LEGAL_BASIS_VOCABULARY as $basis) {
 			$activity = $this->validActivity();
 			$activity->setLegalBasis($basis);
+			if ($basis === 'legitimate_interest') {
+				$activity->setLegitimateInterestAssessment('Balancing test on file');
+			}
+
 			$this->assertSame($basis, $this->activities->insert($activity)->getLegalBasis());
 		}
 	}//end testKnownStatusIsAccepted()

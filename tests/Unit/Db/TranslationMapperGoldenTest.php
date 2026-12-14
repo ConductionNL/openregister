@@ -41,6 +41,7 @@ use PHPUnit\Framework\TestCase;
  * @uses \OCA\OpenRegister\Db\Translation\LanguageCoverageCheck
  *
  * @spec openspec/changes/i18n-source-of-truth/tasks.md#phase-3
+ * @uses \OCA\OpenRegister\AppInfo\ClassAliasMap
  */
 class TranslationMapperGoldenTest extends TestCase {
 	use SqlLogQueryBuilderTrait;

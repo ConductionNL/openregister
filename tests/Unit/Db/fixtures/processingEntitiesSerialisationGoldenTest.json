@@ -87,6 +87,9 @@
             "dpoContactDetails": "json",
             "organisationId": "string",
             "status": "string",
+            "specialCategories": "boolean",
+            "specialCategoriesBasis": "string",
+            "legitimateInterestAssessment": "string",
             "created": "datetime",
             "updated": "datetime"
         },
@@ -109,6 +112,9 @@
             "dpoContactDetails": null,
             "organisationId": null,
             "status": "concept",
+            "specialCategories": false,
+            "specialCategoriesBasis": null,
+            "legitimateInterestAssessment": null,
             "created": null,
             "updated": null
         },
@@ -143,8 +149,11 @@
             },
             "organisationId": "s16",
             "status": "s17",
-            "created": "2026-01-18T08:04:05+00:00",
-            "updated": "2026-02-19T09:04:05+01:00"
+            "specialCategories": true,
+            "specialCategoriesBasis": "s19",
+            "legitimateInterestAssessment": "s20",
+            "created": "2026-04-11T01:04:05+00:00",
+            "updated": "2026-05-12T02:04:05+01:00"
         }
     },
     "OCA\\OpenRegister\\Db\\ProcessingPurpose": {

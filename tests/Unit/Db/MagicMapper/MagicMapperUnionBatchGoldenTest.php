@@ -157,6 +157,7 @@ use Psr\Log\LoggerInterface;
  * @uses \OCA\OpenRegister\Service\Search\TextSearchSql
  * @uses \OCA\OpenRegister\Db\MagicMapper\MagicCatalogueCache
  * @covers \OCA\OpenRegister\Db\MagicMapper\MagicUnionBatch
+ * @uses \OCA\OpenRegister\AppInfo\ClassAliasMap
  */
 class MagicMapperUnionBatchGoldenTest extends TestCase {
 

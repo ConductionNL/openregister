@@ -32,6 +32,7 @@ use PHPUnit\Framework\TestCase;
  * @covers \OCA\OpenRegister\Db\FlowRunMapper
  * @uses \OCA\OpenRegister\Db\FlowRun
  * @uses \OCA\OpenRegister\Db\FlowRunSubjectScope
+ * @uses \OCA\OpenRegister\AppInfo\ClassAliasMap
  */
 final class FlowRunMapperActiveStatusGoldenTest extends TestCase {
 	use RecordsQueries;

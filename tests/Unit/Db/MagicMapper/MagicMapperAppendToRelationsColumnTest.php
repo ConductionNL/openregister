@@ -32,6 +32,7 @@ use ReflectionMethod;
  *
  * @covers \OCA\OpenRegister\Db\MagicMapper
  * @uses   \OCA\OpenRegister\Db\MagicMapper\MagicRelationsTable
+ * @uses \OCA\OpenRegister\AppInfo\ClassAliasMap
  */
 final class MagicMapperAppendToRelationsColumnTest extends TestCase {
 

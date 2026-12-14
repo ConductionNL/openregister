@@ -39,6 +39,7 @@ use PHPUnit\Framework\TestCase;
  * @uses \OCA\OpenRegister\Db\ConfigurationValue
  * @uses \OCA\OpenRegister\Db\PortalTaskDelivery
  * @uses \OCA\OpenRegister\Db\Task
+ * @uses \OCA\OpenRegister\AppInfo\ClassAliasMap
  */
 final class MapperStepsTwoGoldenTest extends TestCase {
 	use RecordsQueries;

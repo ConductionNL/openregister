@@ -59,6 +59,7 @@ use Psr\Log\LoggerInterface;
  * @uses \OCA\OpenRegister\Db\SchemaMapper\AdvisoryAnnotationRule
  * @uses \OCA\OpenRegister\Listener\SchemaDeclarationChecksListener
  * @uses \OCA\OpenRegister\Search\Listener\AggregationDeclarationCheckListener
+ * @uses \OCA\OpenRegister\AppInfo\ClassAliasMap
  */
 final class AdvisoryAnnotationChecksTest extends TestCase {
 	/**

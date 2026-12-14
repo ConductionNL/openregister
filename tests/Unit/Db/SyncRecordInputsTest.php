@@ -25,6 +25,7 @@ use PHPUnit\Framework\TestCase;
  * @covers \OCA\OpenRegister\Db\SyncExecution
  * @covers \OCA\OpenRegister\Db\SyncFailure
  * @uses \OCA\OpenRegister\Db\Source
+ * @uses \OCA\OpenRegister\AppInfo\ClassAliasMap
  */
 final class SyncRecordInputsTest extends TestCase {
 

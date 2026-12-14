@@ -71,6 +71,7 @@ use Psr\Log\LoggerInterface;
  * @uses \OCA\OpenRegister\Service\SystemOperationContext
  * @uses \OCA\OpenRegister\Service\TenancyCollaborators
  * @uses \OCA\OpenRegister\Kernel\Contracts\AdministratorCheck
+ * @uses \OCA\OpenRegister\AppInfo\ClassAliasMap
  */
 class MagicOrganizationHandlerGoldenTest extends TestCase {
 	use AdminFollowsGroups;

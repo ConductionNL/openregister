@@ -40,6 +40,7 @@ use RuntimeException;
  * @uses   \OCA\OpenRegister\Service\Flow\FlowRunContext
  * @uses   \OCA\OpenRegister\Service\Flow\FlowRunFrame
  * @uses   \OCA\OpenRegister\Service\Lifecycle\LifecycleActionContext
+ * @uses \OCA\OpenRegister\AppInfo\ClassAliasMap
  */
 final class AuditProcessContextTest extends TestCase {
 

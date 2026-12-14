@@ -46,6 +46,7 @@ use RuntimeException;
  * @uses \OCA\OpenRegister\Service\Rbac\RbacChecks
  * @uses \OCA\OpenRegister\Service\Rbac\ViewShareResolver
  * @uses \OCA\OpenRegister\Kernel\Contracts\Core\ViewerReach
+ * @uses \OCA\OpenRegister\AppInfo\ClassAliasMap
  */
 final class ViewMapperListQueriesGoldenTest extends TestCase {
 	use RecordsQueries;
