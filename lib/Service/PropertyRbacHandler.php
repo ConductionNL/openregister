@@ -204,20 +204,29 @@ class PropertyRbacHandler implements PropertyRbacHandlerInterface, PropertyAcces
 			return [];
 		}
 
-		$readOnly = [];
-		foreach (array_keys((new PropertyAuthorization())->all(properties: $schema->getProperties())) as $name) {
-			$name = (string) $name;
-			$property = new SchemaProperty(schema: $schema, name: $name);
-			$request = new PropertyAccessRequest(object: $object);
-			if ($this->canReadProperty(property: $property, request: $request) === true
-				&& $this->canUpdateProperty(property: $property, request: $request) === false
-			) {
-				$readOnly[] = $name;
-			}
-		}
+		$request = new PropertyAccessRequest(object: $object);
+		$names   = array_map('strval', array_keys((new PropertyAuthorization())->all(properties: $schema->getProperties())));
 
-		return $readOnly;
+		return array_values(
+			array_filter(
+				$names,
+				fn (string $name): bool => $this->isReadOnly(property: new SchemaProperty(schema: $schema, name: $name), request: $request)
+			)
+		);
 	}//end readOnlyProperties()
+
+	/**
+	 * Whether the caller may read a property but not update it.
+	 *
+	 * @param SchemaProperty        $property The schema and property name.
+	 * @param PropertyAccessRequest $request  The object the access is for.
+	 *
+	 * @return bool True when readable and not updatable.
+	 */
+	private function isReadOnly(SchemaProperty $property, PropertyAccessRequest $request): bool {
+		return $this->canReadProperty(property: $property, request: $request) === true
+			&& $this->canUpdateProperty(property: $property, request: $request) === false;
+	}//end isReadOnly()
 
 	/**
 	 * Filter an object to only include readable properties
@@ -262,6 +271,18 @@ class PropertyRbacHandler implements PropertyRbacHandlerInterface, PropertyAcces
 			return $object;
 		}
 
+		return $this->filterProtectedProperties(schema: $schema, object: $object);
+	}//end filterReadableProperties()
+
+	/**
+	 * Drop every property with a read rule the caller does not pass.
+	 *
+	 * @param Schema               $schema The schema.
+	 * @param array<string, mixed> $object The object being returned.
+	 *
+	 * @return array<string, mixed> The object without the unreadable properties.
+	 */
+	private function filterProtectedProperties(Schema $schema, array $object): array {
 		// Returns associative array: propertyName => authorizationConfig.
 		foreach ((new PropertyAuthorization())->all(properties: $schema->getProperties()) as $propertyName => $authorization) {
 			// Only filter if the property exists in the object.
@@ -272,7 +293,7 @@ class PropertyRbacHandler implements PropertyRbacHandlerInterface, PropertyAcces
 		}
 
 		return $object;
-	}//end filterReadableProperties()
+	}//end filterProtectedProperties()
 
 	/**
 	 * Count, for an internal run in progress, the audited values an administrator's read passes unfiltered.
@@ -310,18 +331,11 @@ class PropertyRbacHandler implements PropertyRbacHandlerInterface, PropertyAcces
 	 * @return array<string, mixed> The object, without the property when it is unreadable.
 	 */
 	private function keepIfReadable(ProtectedPropertyRead $read): array {
-		$object = $read->object;
-		$property = $read->property;
 		if ($this->canReadProperty(
-			property: new SchemaProperty(schema: $read->schema, name: $property),
-			request: new PropertyAccessRequest(object: $object)
+			property: new SchemaProperty(schema: $read->schema, name: $read->property),
+			request: new PropertyAccessRequest(object: $read->object)
 		) === false) {
-			unset($object[$property]);
-			$this->logger->debug(
-				message: '[PropertyRbacHandler] Filtered unreadable property',
-				context: ['file' => __FILE__, 'line' => __LINE__, 'property' => $property]
-			);
-			return $object;
+			return $this->withoutUnreadable(object: $read->object, property: $read->property);
 		}
 
 		// 🔴 THE REVEAL IS RECORDED HERE, WHERE THE VALUE SURVIVES THE
@@ -335,8 +349,26 @@ class PropertyRbacHandler implements PropertyRbacHandlerInterface, PropertyAcces
 		// implementation that recorded before the check would get backwards.
 		$this->recordReveal(read: $read);
 
-		return $object;
+		return $read->object;
 	}//end keepIfReadable()
+
+	/**
+	 * The object without a property the caller may not read, logged at debug level.
+	 *
+	 * @param array<string, mixed> $object   The object being returned.
+	 * @param string               $property The unreadable property.
+	 *
+	 * @return array<string, mixed> The object without that property.
+	 */
+	private function withoutUnreadable(array $object, string $property): array {
+		unset($object[$property]);
+		$this->logger->debug(
+			message: '[PropertyRbacHandler] Filtered unreadable property',
+			context: ['file' => __FILE__, 'line' => __LINE__, 'property' => $property]
+		);
+
+		return $object;
+	}//end withoutUnreadable()
 
 	/**
 	 * Record a reveal, when the property asked for one.
@@ -359,11 +391,7 @@ class PropertyRbacHandler implements PropertyRbacHandlerInterface, PropertyAcces
 		}
 
 		try {
-			$userId = (string)$this->caller->userSession->getUser()?->getUID();
-			$objectUuid = $this->objectUuid(object: $read->object);
-			$this->reveals?->recordReveal(
-				reveal: new PropertyReveal(userId: $userId, objectUuid: $objectUuid, property: $read->property, schemaId: $read->schema->getId())
-			);
+			$this->writeReveal(read: $read);
 		} catch (\Throwable $e) {
 			$this->logger->warning(
 				message: '[PropertyRbacHandler] Could not record a reveal; the read is unaffected',
@@ -371,6 +399,21 @@ class PropertyRbacHandler implements PropertyRbacHandlerInterface, PropertyAcces
 			);
 		}
 	}//end recordReveal()
+
+	/**
+	 * Write one reveal row for the signed-in user.
+	 *
+	 * @param ProtectedPropertyRead $read The property read that kept its value.
+	 *
+	 * @return void
+	 */
+	private function writeReveal(ProtectedPropertyRead $read): void {
+		$userId     = (string)$this->caller->userSession->getUser()?->getUID();
+		$objectUuid = $this->objectUuid(object: $read->object);
+		$this->reveals?->recordReveal(
+			reveal: new PropertyReveal(userId: $userId, objectUuid: $objectUuid, property: $read->property, schemaId: $read->schema->getId())
+		);
+	}//end writeReveal()
 
 	/**
 	 * Whether a surviving property's reveal is to be recorded.
