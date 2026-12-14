@@ -253,7 +253,11 @@
 2026-12-14T00:29:14Z cc-1 end cov-pw-pipelinq-3 pipelinq#5197 open, 3 scenarios, merge queued
 2026-12-14T00:34:10Z cc-8 end unit-lane-u01-size-service PR openregister#15787 (3 files, 219 -> 0 lines >15)
 2026-12-14T00:35:10Z cc-1 start
+2026-12-14T00:43:03Z cc-1 end cov-newman-4 shillinq#3886 open, 6 routes, merge queued
 2026-12-14T00:42:07Z cc-2 start
 2026-12-14T00:41:59Z cc-8 end unit-lane-u01-size-service PR openregister#15791 (3 files, 203 -> 0 lines >15)
 2026-12-14T00:48:52Z cc-3 start
-2026-12-14T01:03:51Z cc-3 end cov-pw-openregister-2 2 PRs merged, 4 scenarios
+2026-12-14T00:56:15Z cc-4 start
+2026-12-14T01:01:52Z cc-8 end cov-pw-learniq-2 learniq#3373 MERGE PLEASE, 5 navigation scenarios
+2026-12-14T01:02:48Z cc-5 start
+2026-12-14T01:03:43Z cc-7 end merge-a 8 conflicts cleared, 2 red tests fixed, 5 superseded
