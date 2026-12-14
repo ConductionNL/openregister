@@ -1,17 +1,15 @@
-<<<<<<< HEAD
 # Shared causes of the red main baseline (14 Dec 2026)
 
 Every fleet app's full code-quality run on main (dispatched 14 Dec ~11:25Z) is red. These four causes are shared across apps and each has its own lane (priority 4). main-green-<app> lanes: skip failures that match one of these and fix only what is specific to your app.
 
 | Cause | Jobs | Lane | Status |
 |---|---|---|---|
-| composer install fails 3 times in CI | Security (composer), and every job that needs vendor/ (PHP Quality, PHPUnit) | ci-common-composer | open |
-| hydra-gates package does not check out at the pinned ref ("hydra-gates-ref ... does not contain") | Hydra Gates | ci-common-hydra-gates | open |
-| Newman: a required additional app fails to enable (environment failure) | Integration Tests (Newman), and E2E where it needs the same apps | ci-common-additional-apps | open |
-| frontend-checks input names npm scripts that package.json lacks | Frontend Check (<script>) | ci-common-frontend-checks | open |
+| composer audit fails on guzzle 7.17.0 advisories (not an install failure) | Security (composer), Hydra gate-4 composer-audit | ci-common-composer | 16 PRs open, waits on merge + dispatch |
+| hydra-gates package does not check out at the pinned ref ("hydra-gates-ref ... does not contain"); cb-7 14:48Z: this text is only the echoed step script, the gates ran (see the hydra-gates note below) | Hydra Gates | ci-common-hydra-gates | no separate shared cause: package checks out and runs; only shared red gate is gate-4 = composer row (cb-8, see ## hydra-gates) |
+| Newman: [budget]-only failures because the Newman job runs Nextcloud without a memory cache (first read as "an additional app fails to enable": that text is the step script echoed, the apps enable fine) | Integration Tests (Newman) | ci-common-additional-apps | fix in review: .github#1061 |
+| frontend-checks input names npm scripts that package.json lacks; cb-7 14:48Z: this text is only the echoed step script, `format` ran and found unformatted files (see the frontend-checks note below) | Frontend Check (<script>) | ci-common-frontend-checks | open |
 
 Each lane: append its root cause, fix (PR) and the re-run result under its own heading below, then set Status to fixed.
-=======
 # Shared causes of the red full code-quality runs on main (lane ci-baseline-common)
 
 Source: the workflow_dispatch code-quality.yml run on main of 14 Dec (~10:53Z). Read so far (cb-7, 14 Dec 14:40Z): dossiq 49269715696, larpinq 49269829793, pipelinq 49269722661, keepiq 49269787286, portaliq 49269750873, decidiq 49269779865, integriq 49269737006. Not read yet: openregister, opencatalogi, hermiq, launchpad, filinq, shillinq, buildiq, humaniq, stackiq, learniq, thematiq, planninq, versioniq.
@@ -35,9 +33,11 @@ Jobs red in all 7 read apps: Security (composer), Hydra Gates, Frontend Check (f
 - Root cause: `format` (`prettier --check`) is in every caller's frontend-checks list, but the repos were never formatted with @nextcloud/prettier-config. Counts differ, so this is a per-app formatting commit, not a workflow bug.
 - Fix: per app, `npx prettier --write` over the same glob as its `format` script, one commit, no rule changes. Not done yet.
 
-## 3. Integration Tests (Newman): budget assertions block (SHARED, cause still to be read)
-- Evidence (dossiq, keepiq): `Only [budget] assertions failed: requests over the ADR-124 budget ... No functional failure. newman-budget-blocking is on, so this fails the job.`
-- Next: read which requests exceed the budget in each app and whether `newman-budget-blocking` defaults on in the reusable workflow; a sandbox-runner timing problem would be a shared cause.
+## 3. Integration Tests (Newman): request budget on a dispatch run (SHARED mechanism, decision needed)
+- Evidence (dossiq, keepiq): `Only [budget] assertions failed ... No functional failure. newman-budget-blocking is on, so this fails the job.`
+- Mechanism: ConductionNL/.github quality.yml sets PERF_API_BUDGET_MS to the real ADR-124 target on `schedule` and `workflow_dispatch` runs, and to three times that on PR and push runs (quality.yml lines ~6342 and ~7796, on purpose: "the real target on the nightly sweep"). The 14 Dec baseline was a workflow_dispatch, so it measured against the strict target. PR and push runs on main use the CI multiple. So this is not a workflow bug; the dispatch baseline is the strictest possible run.
+- Shared part: `check_perf_budget.py inject` budgets EVERY request in a collection, including Nextcloud core setup calls the collections make before testing the app: `POST /ocs/v2.php/cloud/users`, `POST /ocs/v2.php/cloud/groups`, `POST /ocs/v2.php/cloud/users/<u>/groups`, `POST /index.php/apps/settings/settings/authorizedgroups/saveSettings`, `GET /ocs/v2.php/core/getapppassword`. Apps work around this with dated per-app exceptions (dossiq, keepiq), and some setup calls still fail. These are not the app's requests.
+- Proposed fix (QUESTION to the coordinator, 14 Dec): budget only the app's own requests, i.e. paths under `/apps/<app-name>/` and `/apps/openregister/api/objects/<register>/`, and list core setup calls in the time table as "setup, not budgeted". This is a change to the gate's scope, so it is not done without a decision. The app routes over budget (dossiq goals/case writes, keepiq admin reads) stay real perf findings for perf/main-green lanes.
 
 ## 4. PHPUnit (all legs): exit 2 (cause still to be read)
 - dossiq: `Tests: 1500, Errors: 5, Failures: 1`, with TypeErrors such as `OCP\AppFramework\App::getContainer(): Return value must be of type OCP\AppFramework\IAppContainer, DIContainer returned`. That one comes from server code, so it may be shared across apps on newer NC refs; the rest are dossiq's own null-userId cases.
@@ -51,4 +51,30 @@ Jobs red in all 7 read apps: Security (composer), Hydra Gates, Frontend Check (f
 - keepiq: Frontend Tests (unit), Security (npm), SBOM, phpcs/psalm/phpmd/phpstan.
 - portaliq: stylelint, check:specs (bundle portaliq#4555), check:schema-l10n, PHP quality.
 - pipelinq, decidiq, integriq: eslint and PHP quality; decidiq check:schema-l10n.
->>>>>>> 7b2bbfc78be6814689cb656fa2bf2e1b310a9ab5
+
+## additional-apps
+- 2026-12-14T14:46:57Z cb-8. Read the Newman jobs of the 14 Dec dispatched main runs: dossiq 49269715696 (job 151617228581), keepiq 49269787286 (151615150559), pipelinq 49269722661 (151616177192). In all three, every additional app enables. The "Failed to enable required additional app" lines are the step's `run:` source, which GitHub echoes. Each job fails with `Only [budget] assertions failed ... newman-budget-blocking is on`, so this is the same failure as cause 3 above.
+- Root cause: the Newman job's Setup PHP loads no `apcu` and nothing sets `memcache.local`, so `php -S` serves Nextcloud with no memory cache. Routes, app info and config are rebuilt on every request. pipelinq: 876 of 1491 requests over 100 ms, and core `GET /ocs/v2.php/cloud/user` took 321 ms. The Playwright job already has apcu, the OPcache sizes and a "Configure the Nextcloud cache backend" step; Newman never got them.
+- Fix: ConductionNL/.github#1061 (feature/fix-newman-cache-backend). Newman Setup PHP gets apcu and the Playwright OPcache ini values, plus a "Configure the Nextcloud cache backend" step (fails without APCu; memcache.local = APCu). Budgets and newman-budget-blocking are unchanged. The workflow self-checks (run-steps-resolvable, sibling read-only token, quality-report gates every leg, seed fails loudly) pass.
+- Next, after Ruben merges .github#1061: dispatch code-quality.yml on main for pipelinq and keepiq, compare the "perf-budget: N request(s) ... M over budget" line, record the result here and set Status to fixed. Requests still over budget with a cache are per-app findings that belong to main-green-<app>.
+- Cause 3 above ("Newman budget assertions block") is this same cause.
+- Relation to cause 3's dispatch-multiplier finding: both hold. Dispatch runs use the strict 100 ms target, and a core GET at 321 ms fails even PR runs' 3x target. A memory cache is a precondition for any budget to mean something, so .github#1061 is needed whichever way the cause-3 scope question is decided.
+
+## composer
+Status: fix open (16 app PRs), waits on merge, then a dispatch on two apps.
+- The 'composer install fails 3 times' reading was wrong: `composer install did not succeed in 3 attempts` and `Dependency install FAILED for sibling app` occur only inside the printed step scripts (the `[36;1m` lines of the log), never as an emitted error. In dossiq and keepiq the PHP Quality jobs ran `composer install` fine and failed on their own findings (phpcs errors, psalm TaintedTimingComparison in keepiq, psalm exit 255 in dossiq).
+- Root cause of the red Security (composer) job: `composer audit` fails on guzzlehttp/guzzle 7.17.0 (and 7.15.2 in opencatalogi). Two PKSA advisories were published on 1 and 7 Dec. Fix and PRs: section 1 above (16 apps, lock-only, `composer audit --locked` clean).
+- Not covered by the guzzle fix: openregister and hermiq (openai-php/client), hermiq (smalot/pdfparser), integriq (azjezz/psl, masterminds/html5, pdepend). These go to main-green-<app>.
+- Result: not yet; after the PRs land, dispatch code-quality.yml on main for dossiq and keepiq and record Security (composer) here.
+- cb-8 (14:48Z, same lane in parallel, same conclusion; also read pipelinq 49269722661, hermiq 49269808673, openregister 49269708579): composer install completes in all of them. pipelinq's PHPUnit (stable35) installs and then dies on a fatal in its test double `FakeRefundTransitionEngine::transition()`, which no longer matches OpenRegister's interface. That is per-app work (main-green-pipelinq). merge-b VERIFIED dossiq#9959 pipelinq#5223 keepiq#2238 portaliq#4556 at 14:44Z.
+
+## Note for ci-common-hydra-gates and ci-common-frontend-checks (cb-7, 14 Dec 14:48Z)
+In the 7 runs read (dossiq, larpinq, pipelinq, keepiq, portaliq, decidiq, integriq), the texts the table names ('hydra-gates-ref ... does not contain', 'the hydra-gates checkout ... has no', 'npm script ... does not exist in package.json') appear ONLY inside the printed step scripts (the log lines that start with the `[36;1m` colour code). None of them is an emitted error. The emitted errors are:
+- Hydra Gates: `N Hydra gate(s) failed` with named `[gate-N] ... FAIL` lines, so the package checked out and ran. keepiq has 8 (gate-4 composer-audit = the guzzle cause; gates 13, 16, 25, 26, 40, 82 and the code-metrics gate are keepiq's own findings); dossiq has 25. The run also warns that `hydra-gates-ref='main'` cannot apply coverage enforcement. What is shared is gate-4, fixed by the guzzle PRs; the rest is per-app work for main-green-<app>, unless a gate fails identically in every app.
+- Frontend Check (format): `prettier --check` exits 1 with `Code style issues found in N files` (dossiq 1673, pipelinq 1297, portaliq 335, larpinq 147, integriq 134, decidiq 95). The script exists. The shared trigger is that the repos were never formatted with @nextcloud/prettier-config. The fix is one `prettier --write` commit per app over its `format` glob, with no config change.
+
+## hydra-gates
+- 2026-12-14T14:50:57Z cb-8. Read the Hydra Gates job of the 14 Dec dispatched main runs of dossiq, keepiq, pipelinq, hermiq, integriq and portaliq (openregister's was cancelled). In every one the package checks out at the pinned ref and runs: `[hydra-gates] SCOPE-MODE: full`, then named `[gate-N] ...: FAIL` lines. The "hydra-gates-ref ... does not contain" text is the step's echoed script (cb-7's note above).
+- Why every run is red: on `workflow_dispatch` the job says `SCOPE: full-repo. workflow_dispatch has no diff base, so every gate is run against the entire tree rather than refused`. Ratchet gates (gate-122 "this change adds or makes worse", gate-16 "changed method(s) missing @spec", gate-25/26 "new ...") therefore report the app's whole existing debt, not a regression. This is by design: the dispatch run is the strictest audit, as with the Newman budget in cause 3. Changing it would weaken the check, so .github is not changed.
+- Failing gates per app: dossiq 25, pipelinq 24, portaliq 14, hermiq 11, integriq 9, keepiq 8 (91 in total). The only gate red in all six is gate-4 composer-audit, which is the guzzle cause (composer row and section 1, fixed by the 16 lock PRs). Next most common: gate-46 spec-anchor-existence and gate-122 in 5 of 6; gate-7, 16, 26, 49, 51, 58, 60, 101 and 119 in 4 of 6. These are per-app findings for main-green-<app>; each app's list is in its Hydra Gates job log.
+- Lane result: there is no hydra-gates-specific shared cause to fix. The shared part (gate-4) is verified by ci-common-composer's dispatch once the guzzle PRs land. Lane finished.
