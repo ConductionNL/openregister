@@ -21,6 +21,7 @@ import pinia from './pinia.js'
 import registry from './registry.js'
 import { registerLibraryTranslations } from './services/libraryTranslations.js'
 
+import './services/axiosDefaults.js'
 // The library's stylesheet is not imported here: the build copies it to
 // css/nextcloud-vue.css and templates/index.php links it, so the browser keeps
 // it parsed between loads instead of this bundle inserting ~1.4 MB of CSS text
