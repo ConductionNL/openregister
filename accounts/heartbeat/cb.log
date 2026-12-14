@@ -407,3 +407,5 @@
 2026-12-14T09:06:52Z cb-6 start
 2026-12-14T09:07:07Z cb-8 end cov-pw-dossiq-3 dossiq#9953 +2 scenarios (MERGE PLEASE)
 2026-12-14T09:07:07Z cb-8 end run; lanes: cov-pw-filinq (filinq#2868 +8, APP RED /DocuDesk queued), cov-pw-dossiq-3 (dossiq#9953 +2); both self-merges refused by auto mode -> MERGE PLEASE
+2026-12-14T09:07:29Z cb-6 end ovf-n1 nothing free (quote items already merged)
+2026-12-14T09:08:04Z cb-4 end env-pixel-fix-launchpad-r2 PR launchpad#4349 opened
