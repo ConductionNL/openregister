@@ -756,3 +756,4 @@
 2026-12-14T18:00:21Z cc-8 end main-green-larpinq #1330 (PHPUnit golden); schema-l10n left
 2026-12-14T18:01:43Z cc-8 end main-green-larpinq schema-l10n not pushed (36-locale parity); run ends
 2026-12-14T18:02:57Z cc-5 start
+2026-12-14T18:04:03Z cc-4 end cov-pw-openregister-3 3 scenarios in #15937 #15939 merged to feature/test-coverage
