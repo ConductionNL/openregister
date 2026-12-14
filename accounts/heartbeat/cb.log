@@ -257,3 +257,4 @@
 2026-12-14T04:29:40Z cb-8 end ovf-n1 openregister#15843 (scopePickers golden) + shillinq#3902 (REQ-REK-005 c) MERGE PLEASE
 2026-12-14T04:32:00Z cb-8 end ovf-n1 (2nd) shillinq#3903 MERGE PLEASE
 2026-12-14T04:31:55Z cb-1 start
+2026-12-14T04:45:21Z cb-1 end cov-pw-integriq-3 integriq#4829 open (2 presence-only tests made real), MERGE PLEASE
