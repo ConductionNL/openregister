@@ -100,3 +100,5 @@
 - 2026-12-13T19:52:38Z OVERFLOW (ovf-n1, pool cb-8) live-n1 19:25:23Z FREE keepiq translation pass: 19 locale PRs keepiq#2188-#2210 (es it pt sv da nb pl cs ro ca ru uk fi tr hu sk hr bg el sl), MERGE PLEASE; 13 locales left FREE (queue NOTE). Lease released. [skip ci]
 2026-12-14T01:32:44Z run start (ovf-n1, pool cb-1). START shillinq VAT step 4: ARInvoice issue requires tag, lease xrepo-shillinq-vat-wire [skip ci]
 - 2026-12-14T01:44:30Z ovf-n1 (pool cb-1) shillinq#3888 MERGED: VatPreconditionGuard wired into ARInvoice.issue via RuleComplianceGuard (REQ-VAT-002), 2 tests, Lifecycle suite 1509 green. VAT rate matrix chain complete. Lease released. [skip ci]
+- 2026-12-14T02:03:31Z ovf-n1 (pool cx-6) nextcloud-vue#3570 MERGE PLEASE: range header filter bounds serialised as scalars (buildQueryString). Lease released. [skip ci]
+- 2026-12-14T02:07:32Z ovf-n1 (pool cb-6) nothing free (OR fix rows done or waiting on reporters; prompt items done). No PR. [skip ci]
