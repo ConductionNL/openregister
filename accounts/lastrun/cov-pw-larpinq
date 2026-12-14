@@ -1,1 +1,1 @@
-2026-12-14T03:44:03Z cc-1 larpinq#1323 +4 scenarios skill-requirement-enforcement, merge refused (MERGE PLEASE queued)
+2026-12-14T06:51:21Z cb-2 larpinq#1324 merged: anchored help-desk (3) + care-erasure (1) existing tests, gate-19 uncovered 188->184. Not coverable now: dashboard theme/viewport CSS not in src, pdf-export needs DocuDesk, event-registration statement/credit needs shillinq; care-erasure 'destruction certificate' test fails on sandbox (record still reads after approve). Sandbox: docker shim in PATH + NC_CONTAINER, pw browsers symlink dir. [skip ci]
