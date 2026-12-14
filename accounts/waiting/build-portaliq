@@ -1,1 +1,1 @@
-2026-12-14T06:50:23Z cc-3 checked: team invite form, invite route and seat-limit config already on #4520/#4519 branches; nothing left that is not merge-pending or blocked (own card after Q4, sign-in link after Q2, env users after Q1)
+2026-12-14T09:36:38Z cc-8 waits on portaliq#4530 (archive footer-bar) and #4531 (nlOwnTiles) merges; rest Q-gated or needs contributed collections / live render
