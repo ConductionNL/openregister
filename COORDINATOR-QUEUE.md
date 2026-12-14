@@ -18784,3 +18784,4 @@ MERGE PLEASE 2026-12-14T09:08:04Z cb-4 ConductionNL/launchpad#4349 fix/conductio
 - 2026-12-14T09:29:56Z build-portaliq (pool cc-8) MERGE PLEASE portaliq#4530 f5541149 (base main; docs only: openspec archive of conduction-portal-footer-bar, all 6 tasks ticked, requirement merged into specs/site-chrome, validate --strict passes; squash title 'docs(openspec): archive conduction-portal-footer-bar (#4530) [skip ci]') [skip ci]
 - 2026-12-14T09:30Z or-unit-U13 HALTED: no WORKER= in routine prompt; no unpushed work, no leases held [skip ci]
 - 2026-12-14T09:33:02Z perf-decidiq-d1 HALTED (halt notice; no WORKER=, no leases held, nothing unpushed) [skip ci]
+- 2026-12-14T09:56:59Z cc-1 cov-pw-pipelinq-2 MERGE PLEASE pipelinq#5215 (entity-notes basics: 5 scenarios, green locally, delete test red under mutation); merge denied by auto-mode classifier [skip ci]
