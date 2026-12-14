@@ -530,6 +530,11 @@
 2026-12-14T12:46:12Z cb-8 end live-d1 no new work
 2026-12-14T12:46:12Z cb-8 end dossiq-d1 no new work
 2026-12-14T12:46:05Z cb-3 start
+2026-12-14T12:49:57Z cb-8 end env-portal-overview-r3 portaliq#4537
 2026-12-14T12:46:53Z cb-3 end build-decidiq still waiting (external CQ run)
 2026-12-14T12:47:07Z cb-3 end build-learniq/build-portaliq nothing buildable (blocked)
 2026-12-14T12:58:31Z cb-3 end cov-pw-pipelinq-3 pipelinq#5217 merged, 1 scenario
+2026-12-14T12:52:48Z cb-8 end env-portal-tickets-r3 portaliq#4535 projector fix
+2026-12-14T12:54:25Z cb-8 end env-portal-pages-r3 portaliq#4538
+2026-12-14T12:53:15Z cb-4 start
+2026-12-14T12:57:24Z cb-8 end run: launchpad#4357, portaliq#4535(+tabs,+projector) #4537 #4538 #4539 #4540, VERIFIED portaliq#4535 #4536 launchpad#4357 thematiq#3401
