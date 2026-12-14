@@ -129,6 +129,7 @@ test.describe('register language list', () => {
 
 	/**
 	 * @e2e register-i18n::add-a-language-to-a-register
+	 * @e2e register-i18n::add-a-language-to-an-existing-register
 	 */
 	test('adding de stores nl, en, de and leaves the objects alone', async ({ page }) => {
 		const id = await seedRegister(['nl', 'en'], [Number(schemas[0])])
@@ -147,6 +148,24 @@ test.describe('register language list', () => {
 		const after = await (await api.get(`${API}/objects/${id}/${schemas[0]}/${before['@self'].id}`)).json()
 		expect(after['@self'].updated).toBe(before['@self'].updated)
 		expect(after.title).toBe(`Bankje ${RUN}`)
+	})
+
+	/**
+	 * @e2e register-i18n::validate-language-codes
+	 */
+	test('a language code that is not BCP 47 is refused and never stored', async ({ page }) => {
+		const id = await seedRegister(['nl', 'en'])
+
+		const dialog = await openEdit(page, id)
+		const tag = dialog.getByRole('combobox', { name: 'BCP 47 tag (e.g. nl, en, ar-SA)' })
+		await tag.fill('invalid!!')
+		await tag.press('Enter')
+		await dialog.getByRole('button', { name: 'Add', exact: true }).click({ force: true }).catch(() => {})
+		await expect(dialog.locator('.register-languages-editor__error')).toHaveText('Not a valid BCP 47 tag (e.g. nl, en, ar-SA).')
+		expect(await rows(dialog)).toEqual(['NL', 'EN'])
+
+		await dialog.getByRole('button', { name: 'Save' }).click()
+		await expect.poll(() => languagesOf(id), { timeout: 30_000 }).toEqual(['nl', 'en'])
 	})
 
 	/**
