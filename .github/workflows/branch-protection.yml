@@ -8,6 +8,6 @@ permissions: {}
 
 jobs:
   branch-protection:
-    uses: ConductionNL/.github/.github/workflows/branch-protection.yml@99340c318acfb51e8d3ec31a2eb1ce571fbac9cf # main 2026-12-11
+    uses: ConductionNL/.github/.github/workflows/branch-protection.yml@f4529abf839d51410c88514c83402c46629529da # main 2026-12-14
     with:
       branch-model: main
