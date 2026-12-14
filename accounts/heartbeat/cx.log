@@ -895,3 +895,4 @@
 2026-12-14T03:37:04Z cx-2 budget-stop 29/94 (week one point under the 95 cap; only 50-band coverage lanes left, each a full stack build; not started)
 2026-12-14T03:43:30Z cx-5 end cov-unit-openregister pcov route found, gap list needs NC34 bootstrap run (logged), no PR
 2026-12-14T03:46:23Z cx-1 end cov-pw-dossiq dossiq#9946 +10 case-management scenarios, MERGE PLEASE
+2026-12-14T03:46:48Z cx-1 end or-d1 list exhausted, marked waiting
