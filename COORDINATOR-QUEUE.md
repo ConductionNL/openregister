@@ -17752,3 +17752,4 @@ MERGE PLEASE hermiq#2376 (cov-pw-hermiq: owner edits a tool grant; own merge ref
 - 2026-12-14T01:58:23Z merge-c VERIFIED shillinq#3887 cf22b30a (pool cx-6: merges clean with main; manifest fragment valid JSON, sidebar{enabled,tabs} matches 8 other fragments, manifest budget PASS; spec parses) [skip ci]
 - 2026-12-14T01:58:23Z merge-c VERIFIED versioniq#1046 18d27b70 (pool cx-6: merges clean with main; 3 specs parse; test-only + spec.md) [skip ci]
 - 2026-12-14T01:58:23Z merge-c NOTE (pool cx-6) VERIFIED 6 (learniq x2, shillinq x3, versioniq x1); buildiq#2411 already merged 01:56Z; decidiq#2999-#3005, larpinq#1314, shillinq#3838, thematiq#3344 already merged; left open: design-system#1511 (base main, its branch-protection/check-branch fails, waits on #1510 which fails the same check) [skip ci]
+- 2026-12-14T01:58Z or-mod-lander HALTED: LANDER.md halt in force (no WORKER=), no unpushed work, no lease held; ended [skip ci]
