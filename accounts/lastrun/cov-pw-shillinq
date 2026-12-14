@@ -1,1 +1,1 @@
-2026-12-14T03:26:09Z cx-6 expense-capture-core 4 scenarios + 3 fixes in shillinq#3901 (MERGE PLEASE queued); gate-19 328->332
+2026-12-14T07:01:33Z cc-8 shillinq#3906 (10 budget-grid-view scenarios + parent-code fix) and #3907 (2 retention scenarios), MERGE PLEASE queued; gate-19 332->344

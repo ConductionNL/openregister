@@ -1,1 +1,1 @@
-2026-12-14T05:07:39Z cc-5 learniq#3389 #3391 #3392 MERGED: PublicItemDetail, PublicProgrammeIndex, ExampleSetLoader (16 cases, mutation-checked); next untested: ContractBindings (lib/Service, 504 lines), ParticipantSitePages partial
+2026-12-14T06:55:50Z cb-4 learniq#3395 ContractBindings test (3 cases, mutation-checked), MERGE PLEASE queued; next untested: ParticipantSitePages
