@@ -1,1 +1,1 @@
-2026-12-14T04:30:44Z cx-5 keepiq#2228 (bug fix + 8 scenarios) #2230 (2 scenarios), MERGE PLEASE; next in secrets: owner-deletes, types, TOTP
+2026-12-14T09:01:33Z cb-2 keepiq#2234 (5 secrets scenarios: owner-deletes, owner-updates, search-by-name, no-match, invalid-totp-seed; all mutation-checked, MERGE PLEASE). Open: search-by-url UI list stays unfiltered for a url query though API filters (possible app bug); next in secrets: revoked-suite, flagged warning, custom/global types, move-folder, TOTP code, placeholders. Stack as cx-5 note; chromium symlink 1234->1243 needed

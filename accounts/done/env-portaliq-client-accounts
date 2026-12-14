@@ -1,0 +1,2 @@
+2026-12-14T08:52:18Z cc-8 finished: portaliq#4524 + workspace-demo#321 (operator-provisioned verified client accounts); live check is change task 4
+2026-12-14T08:50:52Z finished by cc-7: portaliq#4523 (occ portaliq:account:provision, verified address only on the operator's word) and workspace-demo#320 (seed provisions the three clients, PORTALIQ_REF bumped); both MERGE PLEASE

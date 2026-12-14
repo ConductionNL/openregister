@@ -1,1 +1,1 @@
-2026-12-14T04:10:50Z cb-8 learniq#3387 (13 grading) + #3388 (5 certification + revoke-date fix), gate-19 301->319 with both, MERGE PLEASE
+2026-12-14T08:41:27Z cb-6 stack up in ~10 min; branch learniq app-lane/cov-pw-learniq/attendance-flag-resolve (2 scenarios, close refused / close after MAS route) NOT verified: header Actions menu lists no lifecycle transitions on the sandbox stack, the existing attendance-flag-handling MAS-route test fails the same way here (sandbox suspect). Next: find why transitions are missing, then run; #3387/#3388 are merged.
