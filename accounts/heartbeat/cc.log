@@ -430,3 +430,4 @@
 2026-12-14T06:49:22Z cc-1 end cov-pw-hermiq 6 scenarios, hermiq#2379 #2380 merged
 2026-12-14T06:49:16Z cc-3 start
 2026-12-14T06:50:23Z cc-3 end build-portaliq nothing new, all merge-pending or gated
+2026-12-14T07:01:33Z cc-8 end cov-pw-shillinq #3906 #3907 12 scenarios, MERGE PLEASE (self-merge refused); run end (env-thematiq-notifications waiting ds#1510)
