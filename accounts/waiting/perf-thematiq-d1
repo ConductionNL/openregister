@@ -1,1 +1,1 @@
-2026-12-14T01:32:56Z waits on a new fleet bench run of thematiq at 100 users (local re-measure on main: no thematiq-specific memory cost left; runner already uses APCu+Redis and the OCS header)
+2026-12-14T03:37:04Z waits on bench run 49193234414 (thematiq 1a2c431c, still in progress per bench lane 01:56Z) at 100 users
