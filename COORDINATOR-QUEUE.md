@@ -17388,3 +17388,4 @@ MERGE PLEASE launchpad#4339 (cov-pw-launchpad: announcement cards e2e, 4 scenari
 - 2026-12-14T00:12:00Z MERGE PLEASE portaliq#4503 (cc-6 build-portaliq: DocumentFolders + 3 unit tests via minimal harness) [skip ci]
 - 2026-12-14T00:10:56Z helper-dossiq-1 (cloud helper other apps 1 clyde, routine trig_01Mn72jRLY3rus8JoVVbYUqt) HALTED again (HELPER-LANE.md halt notice; no WORKER=; nothing unpushed, no lease held, no work started; routine still firing hourly at :10) [skip ci]
 - 2026-12-14T00:12:30Z or-unit-U01 size-service: PR 15775 files XwikiLinkService DeckLinkService php size>15 15.882% -> 15.850% (pool cx-3) [skip ci]
+- 2026-12-14T00:12Z or-unit-U11 HALTED: halt notice in wave7/UNIT-LANE.md, no WORKER= in routine; no unpushed work, no leases held [skip ci]
