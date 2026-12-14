@@ -260,3 +260,4 @@
 2026-12-14T04:38:43Z cb-2 start
 2026-12-14T04:39:13Z cb-2 end integriq-n1 nothing free, waiting
 2026-12-14T04:39:43Z cb-2 end ovf-n1 nothing free, waiting
+2026-12-14T05:04:36Z cb-2 end cov-pw-launchpad launchpad#4344 3 scenarios, merge refused by classifier
