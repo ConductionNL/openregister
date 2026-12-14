@@ -88,7 +88,7 @@ final class MovedObjectLookup implements MovedObjectLookupInterface {
 		}
 
 		$current = ['register' => (string)$object->getRegister(), 'schema' => (string)$object->getSchema()];
-		if ($current['register'] === (string)$register && $current['schema'] === (string)$schema) {
+		if (self::placeOf(register: $current['register'], schema: $current['schema']) === self::placeOf(register: $register, schema: $schema)) {
 			// It lives here; the miss was something else, and is not ours to answer.
 			return null;
 		}
@@ -145,18 +145,60 @@ final class MovedObjectLookup implements MovedObjectLookupInterface {
 			objectUuid: $uuid,
 			options: new ActionLookupOptions(actions: [MoveObject::ACTION], limit: self::MOVES_READ)
 		);
+		$here = self::placeOf(register: $register, schema: $schema);
 		foreach ($entries as $entry) {
 			$created = $entry->getCreated();
-			if (($created instanceof \DateTimeInterface) === false || $created < $since) {
+			if (self::isSince(created: $created, since: $since) === false) {
 				continue;
 			}
 
-			$from = ($entry->getChanged()['from'] ?? null);
-			if (is_array($from) === true && (string)($from['register'] ?? '') === $register && (string)($from['schema'] ?? '') === $schema) {
+			if (self::movedFromPlace(changed: $entry->getChanged()) === $here) {
 				return $created->format(DATE_ATOM);
 			}
 		}
 
 		return null;
 	}//end movedAwayAt()
+
+	/**
+	 * A register and schema as one comparable key.
+	 *
+	 * @param int|string $register The register.
+	 * @param int|string $schema   The schema.
+	 *
+	 * @return string The key.
+	 */
+	private static function placeOf(int|string $register, int|string $schema): string {
+		return json_encode([(string)$register, (string)$schema], JSON_THROW_ON_ERROR);
+	}//end placeOf()
+
+	/**
+	 * Whether an audit entry was created at or after a moment.
+	 *
+	 * @param mixed              $created The entry's creation time.
+	 * @param \DateTimeInterface $since   The moment.
+	 *
+	 * @return bool True for a time at or after the moment.
+	 *
+	 * @phpstan-assert-if-true \DateTimeInterface $created
+	 */
+	private static function isSince(mixed $created, \DateTimeInterface $since): bool {
+		return ($created instanceof \DateTimeInterface) === true && $created >= $since;
+	}//end isSince()
+
+	/**
+	 * The place a move entry moved the object from.
+	 *
+	 * @param array<string, mixed> $changed The entry's changes.
+	 *
+	 * @return string The place key, or '' when the entry names none.
+	 */
+	private static function movedFromPlace(array $changed): string {
+		$from = ($changed['from'] ?? null);
+		if (is_array($from) === false) {
+			return '';
+		}
+
+		return self::placeOf(register: (string)($from['register'] ?? ''), schema: (string)($from['schema'] ?? ''));
+	}//end movedFromPlace()
 }//end class
