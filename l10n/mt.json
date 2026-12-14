@@ -1,5 +1,7 @@
 {
     "translations": {
+        "What crosses must be a list of: %s": "Dak li jinqasam irid ikun lista ta': %s",
+        "Unknown part of an object to share; known parts are: %s": "Parti mhux magħrufa ta' oġġett li jinqasam; il-partijiet magħrufa huma: %s",
         "A deny names a verb such as \"read\" for each list of principals": "Projbizzjoni ssemmi azzjoni bħal \"read\" għal kull lista ta' prinċipali",
         "The deny of \"%s\" reaches the owner through \"%s\": a record keeps the person who manages it. Deny the groups or accounts to keep out instead.": "Il-projbizzjoni ta' \"%s\" tilħaq lis-sid permezz ta' \"%s\": rekord iżomm il-persuna li timmaniġġjah. Ipprojbixxi minflok il-gruppi jew il-kontijiet li jridu jinżammu barra.",
         "Could not read that expiry date": "Dik id-data ta' skadenza ma setgħetx tinqara",

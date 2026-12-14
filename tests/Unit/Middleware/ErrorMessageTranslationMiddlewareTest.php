@@ -4535,4 +4535,40 @@ class ErrorMessageTranslationMiddlewareTest extends TestCase {
 		}
 	}//end testTheDenyListAndLinkExpiryRefusalsAreTranslatedEverywhere()
 
+	/**
+	 * The share "what crosses" 400s the federation controller answers in `error` read in the Dutch catalogue's words
+	 * with the part list in place, and each is translated in every backend locale but English (#1904).
+	 *
+	 * @return void
+	 */
+	public function testTheShareCrossesRefusalsAreTranslatedEverywhere(): void {
+		$nl   = json_decode((string)file_get_contents(__DIR__ . '/../../../l10n/nl.json'), true)['translations'];
+		$l10n = $this->createMock(IL10N::class);
+		$l10n->method('t')->willReturnCallback(
+			static fn (string $text, array $parameters=[]): string => vsprintf(($nl[$text] ?? $text), $parameters)
+		);
+		$middleware = new ErrorMessageTranslationMiddleware(l10n: $l10n);
+
+		$cases = [
+			'What crosses must be a list of: %s',
+			'Unknown part of an object to share; known parts are: %s',
+		];
+		foreach ($cases as $key) {
+			$sent = vsprintf($key, ['data, files, timeline']);
+			$out  = $middleware->afterController(null, 'x', new JSONResponse(['error' => $sent], 400));
+			$this->assertSame(vsprintf($nl[$key], ['data, files, timeline']), $out->getData()['error'], $key);
+			$this->assertNotSame($sent, $out->getData()['error'], $key);
+			$this->assertContains($key, ErrorMessageTranslationMiddleware::TEMPLATES, $key);
+
+			foreach (glob(__DIR__ . '/../../../l10n/*.json') as $file) {
+				$translations = json_decode((string)file_get_contents($file), true)['translations'];
+				$this->assertArrayHasKey($key, $translations, basename($file));
+				if (basename($file) !== 'en.json') {
+					$this->assertNotSame($key, $translations[$key], basename($file));
+					$this->assertSame(1, substr_count($translations[$key], '%s'), basename($file));
+				}
+			}
+		}
+	}//end testTheShareCrossesRefusalsAreTranslatedEverywhere()
+
 }//end class

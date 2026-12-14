@@ -1,5 +1,7 @@
 {
     "translations": {
+        "What crosses must be a list of: %s": "Wat iwwerdroe gëtt, muss eng Lëscht vun: %s sinn",
+        "Unknown part of an object to share; known parts are: %s": "Onbekannten Deel vun engem Objet zum Deelen; bekannt Deeler sinn: %s",
         "A deny names a verb such as \"read\" for each list of principals": "Eng Spär nennt fir all Lëscht vu Prinzipaler eng Aktioun wéi \"read\"",
         "The deny of \"%s\" reaches the owner through \"%s\": a record keeps the person who manages it. Deny the groups or accounts to keep out instead.": "D'Spär fir \"%s\" trëfft de Besëtzer iwwer \"%s\": e Rekord behält déi Persoun, déi en geréiert. Spär amplaz d'Gruppen oder Konten, déi dobaussen bleiwe sollen.",
         "Could not read that expiry date": "Dësen Oflafdatum konnt net gelies ginn",

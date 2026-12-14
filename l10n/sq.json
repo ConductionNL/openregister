@@ -1,5 +1,7 @@
 {
     "translations": {
+        "What crosses must be a list of: %s": "Ajo që kalon duhet të jetë një listë me: %s",
+        "Unknown part of an object to share; known parts are: %s": "Pjesë e panjohur e një objekti për t'u ndarë; pjesët e njohura janë: %s",
         "A deny names a verb such as \"read\" for each list of principals": "Një ndalim emërton një veprim si \"read\" për çdo listë subjektesh",
         "The deny of \"%s\" reaches the owner through \"%s\": a record keeps the person who manages it. Deny the groups or accounts to keep out instead.": "Ndalimi i \"%s\" arrin te pronari përmes \"%s\": një regjistrim ruan personin që e administron. Ndaloni në vend të kësaj grupet ose llogaritë që duhen mbajtur jashtë.",
         "Could not read that expiry date": "Ajo datë skadimi nuk mund të lexohej",

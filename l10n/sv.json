@@ -1,5 +1,7 @@
 {
     "translations": {
+        "What crosses must be a list of: %s": "Det som överförs måste vara en lista över: %s",
+        "Unknown part of an object to share; known parts are: %s": "Okänd del av ett objekt att dela; kända delar är: %s",
         "A deny names a verb such as \"read\" for each list of principals": "Ett nekande anger en åtgärd som \"read\" för varje lista med principaler",
         "The deny of \"%s\" reaches the owner through \"%s\": a record keeps the person who manages it. Deny the groups or accounts to keep out instead.": "Nekandet för \"%s\" når ägaren via \"%s\": en post behåller personen som förvaltar den. Neka i stället de grupper eller konton som ska hållas ute.",
         "Could not read that expiry date": "Utgångsdatumet kunde inte läsas",

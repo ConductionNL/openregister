@@ -1,5 +1,7 @@
 {
     "translations": {
+        "What crosses must be a list of: %s": "Það sem fylgir með verður að vera listi yfir: %s",
+        "Unknown part of an object to share; known parts are: %s": "Óþekktur hluti hlutar til deilingar; þekktir hlutar eru: %s",
         "A deny names a verb such as \"read\" for each list of principals": "Bann nefnir aðgerð á borð við \"read\" fyrir hvern lista af aðilum",
         "The deny of \"%s\" reaches the owner through \"%s\": a record keeps the person who manages it. Deny the groups or accounts to keep out instead.": "Bannið á \"%s\" nær til eigandans í gegnum \"%s\": færsla heldur í manneskjuna sem stjórnar henni. Bannaðu í staðinn hópana eða reikningana sem á að halda úti.",
         "Could not read that expiry date": "Ekki tókst að lesa þessa lokadagsetningu",

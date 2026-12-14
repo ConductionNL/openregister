@@ -1,5 +1,7 @@
 {
     "translations": {
+        "What crosses must be a list of: %s": "Kar se prenaša, mora biti seznam od: %s",
+        "Unknown part of an object to share; known parts are: %s": "Neznan del predmeta za deljenje; znani deli so: %s",
         "A deny names a verb such as \"read\" for each list of principals": "Prepoved za vsak seznam subjektov navede dejanje, kot je \"read\"",
         "The deny of \"%s\" reaches the owner through \"%s\": a record keeps the person who manages it. Deny the groups or accounts to keep out instead.": "Prepoved za \"%s\" seže do lastnika prek \"%s\": zapis obdrži osebo, ki ga upravlja. Namesto tega prepovejte skupine ali račune, ki naj ostanejo zunaj.",
         "Could not read that expiry date": "Tega datuma poteka ni bilo mogoče prebrati",

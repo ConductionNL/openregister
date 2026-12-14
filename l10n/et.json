@@ -1,5 +1,7 @@
 {
     "translations": {
+        "What crosses must be a list of: %s": "Edastatav peab olema loend järgmistest: %s",
+        "Unknown part of an object to share; known parts are: %s": "Jagatava objekti tundmatu osa; tuntud osad on: %s",
         "A deny names a verb such as \"read\" for each list of principals": "Keeld nimetab iga subjektide loendi jaoks toimingu, näiteks \"read\"",
         "The deny of \"%s\" reaches the owner through \"%s\": a record keeps the person who manages it. Deny the groups or accounts to keep out instead.": "Keeld \"%s\" ulatub omanikuni läbi \"%s\": kirje jätab alles inimese, kes seda haldab. Keela selle asemel grupid või kontod, mis peavad välja jääma.",
         "Could not read that expiry date": "Seda aegumiskuupäeva ei õnnestunud lugeda",

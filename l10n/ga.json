@@ -1,5 +1,7 @@
 {
     "translations": {
+        "What crosses must be a list of: %s": "Caithfidh liosta de na rudaí seo a leanas a bheith sa rud a thrasnaíonn: %s",
+        "Unknown part of an object to share; known parts are: %s": "Cuid anaithnid de réad le roinnt; is iad na codanna aitheanta: %s",
         "A deny names a verb such as \"read\" for each list of principals": "Ainmníonn diúltú gníomh ar nós \"read\" do gach liosta príomhaithe",
         "The deny of \"%s\" reaches the owner through \"%s\": a record keeps the person who manages it. Deny the groups or accounts to keep out instead.": "Sroicheann an diúltú ar \"%s\" an t-úinéir trí \"%s\": coinníonn taifead an duine a bhainistíonn é. Diúltaigh do na grúpaí nó na cuntais atá le coinneáil amach ina ionad.",
         "Could not read that expiry date": "Níorbh fhéidir an dáta éaga sin a léamh",

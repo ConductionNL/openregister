@@ -1,5 +1,7 @@
 {
     "translations": {
+        "What crosses must be a list of: %s": "What crosses must be a list of: %s",
+        "Unknown part of an object to share; known parts are: %s": "Unknown part of an object to share; known parts are: %s",
         "A deny names a verb such as \"read\" for each list of principals": "A deny names a verb such as \"read\" for each list of principals",
         "The deny of \"%s\" reaches the owner through \"%s\": a record keeps the person who manages it. Deny the groups or accounts to keep out instead.": "The deny of \"%s\" reaches the owner through \"%s\": a record keeps the person who manages it. Deny the groups or accounts to keep out instead.",
         "Could not read that expiry date": "Could not read that expiry date",

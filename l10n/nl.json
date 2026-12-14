@@ -1,5 +1,7 @@
 {
     "translations": {
+        "What crosses must be a list of: %s": "Wat wordt meegegeven moet een lijst zijn van: %s",
+        "Unknown part of an object to share; known parts are: %s": "Onbekend onderdeel van een object om te delen; bekende onderdelen zijn: %s",
         "A deny names a verb such as \"read\" for each list of principals": "Een weigering noemt per lijst met principals een handeling zoals \"read\"",
         "The deny of \"%s\" reaches the owner through \"%s\": a record keeps the person who manages it. Deny the groups or accounts to keep out instead.": "De weigering van \"%s\" raakt de eigenaar via \"%s\": een record behoudt de persoon die het beheert. Weiger in plaats daarvan de groepen of accounts die buiten moeten blijven.",
         "Could not read that expiry date": "Die vervaldatum kon niet worden gelezen",

@@ -1,5 +1,7 @@
 {
     "translations": {
+        "What crosses must be a list of: %s": "Aktarılan şey şunların bir listesi olmalıdır: %s",
+        "Unknown part of an object to share; known parts are: %s": "Paylaşılacak nesnenin bilinmeyen bir parçası; bilinen parçalar: %s",
         "A deny names a verb such as \"read\" for each list of principals": "Bir engelleme, her özne listesi için \"read\" gibi bir eylem belirtir",
         "The deny of \"%s\" reaches the owner through \"%s\": a record keeps the person who manages it. Deny the groups or accounts to keep out instead.": "\"%s\" engellemesi \"%s\" üzerinden sahibe ulaşıyor: bir kayıt onu yöneten kişiyi tutar. Bunun yerine dışarıda tutulacak grupları veya hesapları engelleyin.",
         "Could not read that expiry date": "Bu son kullanma tarihi okunamadı",

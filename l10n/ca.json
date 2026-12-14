@@ -1,5 +1,7 @@
 {
     "translations": {
+        "What crosses must be a list of: %s": "El que es transmet ha de ser una llista de: %s",
+        "Unknown part of an object to share; known parts are: %s": "Part desconeguda d'un objecte per compartir; les parts conegudes són: %s",
         "A deny names a verb such as \"read\" for each list of principals": "Una denegació indica una acció com ara \"read\" per a cada llista de principals",
         "The deny of \"%s\" reaches the owner through \"%s\": a record keeps the person who manages it. Deny the groups or accounts to keep out instead.": "La denegació de \"%s\" arriba al propietari a través de \"%s\": un registre conserva la persona que el gestiona. Denegueu en canvi els grups o comptes que voleu deixar fora.",
         "Could not read that expiry date": "No s'ha pogut llegir aquesta data de caducitat",
