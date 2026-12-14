@@ -1,1 +1,1 @@
-2026-12-14T04:25:36Z passwork 3.1 waits on integriq#4798 merge; keepiq#2194 then #2226 to merge (all three open, ruleset-blocked; integriq/keepiq rulesets refuse the admin merge, FOR-RUBEN 13 Dec 20:02Z); rest live/external (cb-7 recheck)
+2026-12-14T04:28:54Z keepiq#2229 (4.1) to merge after #2226; passwork 3.1 waits on integriq#4798; 4.2 waits on 1.2 boards; rest live/external (cc-7)
