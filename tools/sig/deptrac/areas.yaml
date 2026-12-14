@@ -27,9 +27,13 @@ deptrac:
             - type: directory
               value: 'lib/Controller/Support/LinkedSourceResponses[.]php$'
             - type: directory
+              value: 'lib/Controller/Support/ObjectLinkRoute[.]php$'
+            - type: directory
               value: 'lib/Controller/Support/RawRequestBody[.]php$'
             - type: directory
               value: 'lib/Controller/Support/RegisterAccessAudit[.]php$'
+            - type: directory
+              value: 'lib/Controller/Support/RequestListPage[.]php$'
             - type: directory
               value: 'lib/Controller/Support/TasksPlatform[.]php$'
             - type: directory
@@ -88,6 +92,8 @@ deptrac:
               value: 'lib/Db/Schema/SchemaPropertyDocument[.]php$'
             - type: directory
               value: 'lib/Db/Schema/TopLevelAnnotationFold[.]php$'
+            - type: directory
+              value: 'lib/Db/Schema/VocabularyEntries[.]php$'
             - type: directory
               value: 'lib/Db/SchemaMapper/AdvisoryAnnotationRule[.]php$'
             - type: directory
@@ -155,6 +161,8 @@ deptrac:
             - type: directory
               value: 'lib/Service/Authorization/AddedGrants[.]php$'
             - type: directory
+              value: 'lib/Service/Configuration/AppSettingsAccess[.]php$'
+            - type: directory
               value: 'lib/Service/Decision/ReviewPolicyFileOwners[.]php$'
             - type: directory
               value: 'lib/Service/Deferral/DeferralOptions[.]php$'
@@ -219,6 +227,8 @@ deptrac:
             - type: directory
               value: 'lib/Service/Object/FileWriteGuardInterface[.]php$'
             - type: directory
+              value: 'lib/Service/Object/GroupRuleRequest[.]php$'
+            - type: directory
               value: 'lib/Service/Object/OwnDraftSearch[.]php$'
             - type: directory
               value: 'lib/Service/Object/PermissionAsk[.]php$'
@@ -237,6 +247,8 @@ deptrac:
             - type: directory
               value: 'lib/Service/Rbac/GrantTerms[.]php$'
             - type: directory
+              value: 'lib/Service/Rbac/TokenGrantIssue[.]php$'
+            - type: directory
               value: 'lib/Service/Registers/RegisterCacheHandlerInterface[.]php$'
             - type: directory
               value: 'lib/Service/Resilience/Sheddable[.]php$'
@@ -246,6 +258,12 @@ deptrac:
               value: 'lib/Service/Retention/ExpiredObjectStoreInterface[.]php$'
             - type: directory
               value: 'lib/Service/Retention/ExpiryDeclaration[.]php$'
+            - type: directory
+              value: 'lib/Service/Schema/IncomingDefinition[.]php$'
+            - type: directory
+              value: 'lib/Service/Schema/SchemaChangeRecord[.]php$'
+            - type: directory
+              value: 'lib/Service/Schema/SchemaChangeSet[.]php$'
             - type: directory
               value: 'lib/Service/Schemas/ExtendingFormDeclarationInterface[.]php$'
             - type: directory
@@ -261,7 +279,7 @@ deptrac:
             - type: directory
               value: 'lib/Service/Search/TextSearchConfiguration[.]php$'
             - type: directory
-              value: 'lib/Service/Security/OutboundAddressGuard[.]php$'
+              value: 'lib/Service/Security/[^/]*$'
             - type: directory
               value: 'lib/Service/Sharing/ShareGrantee[.]php$'
             - type: directory
@@ -438,8 +456,6 @@ deptrac:
         - type: directory
           value: 'lib/Controller/Support/ObjectGrantsControllerServices[.]php$'
         - type: directory
-          value: 'lib/Controller/Support/ObjectLinkRoute[.]php$'
-        - type: directory
           value: 'lib/Controller/Support/ObjectOwnershipControllerServices[.]php$'
         - type: directory
           value: 'lib/Controller/Support/ObjectPermissionsControllerServices[.]php$'
@@ -595,8 +611,6 @@ deptrac:
           value: 'lib/Controller/Support/RelationUrlStamper[.]php$'
         - type: directory
           value: 'lib/Controller/Support/RenderedObjectUuids[.]php$'
-        - type: directory
-          value: 'lib/Controller/Support/RequestListPage[.]php$'
         - type: directory
           value: 'lib/Controller/Support/ResultWindow[.]php$'
         - type: directory
@@ -1138,8 +1152,6 @@ deptrac:
         - type: directory
           value: 'lib/Db/Schema/SchemaGrantEvaluator[.]php$'
         - type: directory
-          value: 'lib/Db/Schema/VocabularyEntries[.]php$'
-        - type: directory
           value: 'lib/Db/Schema/WriteOnlyPathsDeclaration[.]php$'
         - type: directory
           value: 'lib/Db/SchemaMapper/AccessDeclarationChecks[.]php$'
@@ -1397,8 +1409,6 @@ deptrac:
           value: 'lib/Service/Calculation/CalculationPayload[.]php$'
         - type: directory
           value: 'lib/Service/Confidentiality/[^/]*$'
-        - type: directory
-          value: 'lib/Service/Configuration/AppSettingsAccess[.]php$'
         - type: directory
           value: 'lib/Service/Consent/[^/]*$'
         - type: directory
@@ -1845,8 +1855,6 @@ deptrac:
           value: 'lib/Service/Object/GetObjectSources[.]php$'
         - type: directory
           value: 'lib/Service/Object/GroupRuleEntries[.]php$'
-        - type: directory
-          value: 'lib/Service/Object/GroupRuleRequest[.]php$'
         - type: directory
           value: 'lib/Service/Object/InheritFromPublicSetting[.]php$'
         - type: directory
@@ -3252,8 +3260,6 @@ deptrac:
         - type: directory
           value: 'lib/Service/Rbac/TokenGrant[.]php$'
         - type: directory
-          value: 'lib/Service/Rbac/TokenGrantIssue[.]php$'
-        - type: directory
           value: 'lib/Service/Rbac/TokenGrantNarrower[.]php$'
         - type: directory
           value: 'lib/Service/Rbac/TokenGrantPreview[.]php$'
@@ -3320,7 +3326,79 @@ deptrac:
         - type: directory
           value: 'lib/Service/Rules/DependentValueDeclarationException[.]php$'
         - type: directory
-          value: 'lib/Service/Schema/[^/]*$'
+          value: 'lib/Service/Schema/CastTarget[.]php$'
+        - type: directory
+          value: 'lib/Service/Schema/MigrationPlanResult[.]php$'
+        - type: directory
+          value: 'lib/Service/Schema/MigrationRequest[.]php$'
+        - type: directory
+          value: 'lib/Service/Schema/MigrationValueCaster[.]php$'
+        - type: directory
+          value: 'lib/Service/Schema/PropertyConversionService[.]php$'
+        - type: directory
+          value: 'lib/Service/Schema/PropertyConversionServiceInterface[.]php$'
+        - type: directory
+          value: 'lib/Service/Schema/PropertyDefinitionPair[.]php$'
+        - type: directory
+          value: 'lib/Service/Schema/PropertyRenameDeclarations[.]php$'
+        - type: directory
+          value: 'lib/Service/Schema/RenameReferenceWarnings[.]php$'
+        - type: directory
+          value: 'lib/Service/Schema/RevalidationRequest[.]php$'
+        - type: directory
+          value: 'lib/Service/Schema/SchemaBatchMigratorInterface[.]php$'
+        - type: directory
+          value: 'lib/Service/Schema/SchemaChangeNote[.]php$'
+        - type: directory
+          value: 'lib/Service/Schema/SchemaChangeNoticeMessage[.]php$'
+        - type: directory
+          value: 'lib/Service/Schema/SchemaChangeNoticeService[.]php$'
+        - type: directory
+          value: 'lib/Service/Schema/SchemaDiffRun[.]php$'
+        - type: directory
+          value: 'lib/Service/Schema/SchemaDiffService[.]php$'
+        - type: directory
+          value: 'lib/Service/Schema/SchemaEntryRollbackRun[.]php$'
+        - type: directory
+          value: 'lib/Service/Schema/SchemaEvolution[.]php$'
+        - type: directory
+          value: 'lib/Service/Schema/SchemaMigrationPlanner[.]php$'
+        - type: directory
+          value: 'lib/Service/Schema/SchemaMigrationService[.]php$'
+        - type: directory
+          value: 'lib/Service/Schema/SchemaMigrationServiceInterface[.]php$'
+        - type: directory
+          value: 'lib/Service/Schema/SchemaNoticeAudience[.]php$'
+        - type: directory
+          value: 'lib/Service/Schema/SchemaNoticeDelivery[.]php$'
+        - type: directory
+          value: 'lib/Service/Schema/SchemaNoticeLookup[.]php$'
+        - type: directory
+          value: 'lib/Service/Schema/SchemaObjectMigrationRun[.]php$'
+        - type: directory
+          value: 'lib/Service/Schema/SchemaObjectReader[.]php$'
+        - type: directory
+          value: 'lib/Service/Schema/SchemaObjectReaderInterface[.]php$'
+        - type: directory
+          value: 'lib/Service/Schema/SchemaObjectWrite[.]php$'
+        - type: directory
+          value: 'lib/Service/Schema/SchemaPopulationRuns[.]php$'
+        - type: directory
+          value: 'lib/Service/Schema/SchemaRevalidationService[.]php$'
+        - type: directory
+          value: 'lib/Service/Schema/SchemaRevalidatorInterface[.]php$'
+        - type: directory
+          value: 'lib/Service/Schema/SchemaRollbackTally[.]php$'
+        - type: directory
+          value: 'lib/Service/Schema/SchemaRunBatch[.]php$'
+        - type: directory
+          value: 'lib/Service/Schema/SchemaRunPopulation[.]php$'
+        - type: directory
+          value: 'lib/Service/Schema/SchemaSlugRename[.]php$'
+        - type: directory
+          value: 'lib/Service/Schema/SchemaSlugRenamePlan[.]php$'
+        - type: directory
+          value: 'lib/Service/Schema/SchemaVersioningService[.]php$'
         - type: directory
           value: 'lib/Service/SchemaImport/[^/]*$'
         - type: directory
@@ -3493,8 +3571,6 @@ deptrac:
           value: 'lib/Service/Search/TokenizeRun[.]php$'
         - type: directory
           value: 'lib/Service/Search/SearchIndex/[^/]*$'
-        - type: directory
-          value: 'lib/Service/Security/SafeFetchUrl[.]php$'
         - type: directory
           value: 'lib/Service/Serializer/[^/]*$'
         - type: directory

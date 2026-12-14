@@ -796,6 +796,29 @@ class SchemaDerivedToolProviderTest extends TestCase {
 	}//end testSearchWithoutARegisterAnchorsTheSchemaOnly()
 
 	/**
+	 * A schema without properties derives a `create` tool whose input schema
+	 * still serialises `properties` as a JSON object (#4479).
+	 */
+	public function testACreateToolForASchemaWithoutPropertiesSerialisesAnObject(): void {
+		$schema = $this->mockSchema(
+			id: 1,
+			slug: 'empty',
+			mcpBlock: [
+				'enabled' => true,
+				'tools' => ['create' => []],
+			],
+			properties: [],
+			required: []
+		);
+		$provider = $this->provider([['schema' => $schema, 'register' => null]]);
+
+		$json = json_encode($provider->getTools()[0]['inputSchema']);
+
+		$this->assertStringContainsString('"properties":{}', $json);
+		$this->assertStringNotContainsString('"properties":[]', $json);
+	}
+
+	/**
 	 * A `filters` declaration that is not a list (a bare property name)
 	 * declares no filter: the input schema offers none, rather than
 	 * guessing that the string meant one property.

@@ -31,6 +31,7 @@ namespace OCA\OpenRegister\Service\Notification;
 use OCA\OpenRegister\Db\ObjectEntity;
 use OCA\OpenRegister\Db\Schema;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindOptions;
+use OCA\OpenRegister\Kernel\Contracts\Core\SchemaReferenceResolverInterface;
 use Psr\Log\LoggerInterface;
 use OCA\OpenRegister\Kernel\Contracts\Notifications\MailOptOutInterface;
 use OCA\OpenRegister\Notifications\Service\Notification\OptOutQuestion;
@@ -54,13 +55,6 @@ use OCA\OpenRegister\Notifications\Service\Notification\MailContent;
  * @spec openspec/specs/external-recipient-opt-out/spec.md#requirement-an-email-recipient-reads-its-address-through-a-reference-req-ero-007
  */
 class ReferencedAddressNotifier implements ReferencedAddressNotifierInterface {
-
-	/**
-	 * The lookup scope of a `$ref` comparison: identities only, no RBAC, no tenancy.
-	 *
-	 * @var array<string, bool>
-	 */
-	private const SYSTEM_SCOPE = ['_rbac' => false, '_multitenancy' => false];
 
 	/**
 	 * The path names no value, or an empty one.
@@ -429,7 +423,7 @@ class ReferencedAddressNotifier implements ReferencedAddressNotifierInterface {
 	private function isOfDeclaredSchema(ReferenceProperty $property, ObjectEntity $related): bool {
 		// System-side: the comparison is metadata, and a writer who cannot read the target schema (an anonymous
 		// form submit, a background job) must not silently turn the rule into one that sends nothing.
-		$expected = $this->lookups->refs->resolveSchemaReference(reference: $property->ref, scope: self::SYSTEM_SCOPE);
+		$expected = $this->lookups->refs->resolveSchemaReference(reference: $property->ref, scope: SchemaReferenceResolverInterface::SYSTEM_SCOPE);
 		$actual = (string)($related->getSchema() ?? '');
 		if ($expected === null || $actual === '' || $expected !== $actual) {
 			$this->logger->debug(
