@@ -18684,3 +18684,4 @@ MERGE PLEASE launchpad#4347
 - 2026-12-14T08:24Z or-unit-U12 interfacing: HALTED (wave7 halt, no WORKER=; nothing unpushed, no leases held) [skip ci]
 - 2026-12-14T08:25:20Z TAKEN (or-n1, pool cb-7) cb-8 04:53:22Z FREE openregister AVG export 'format' validation (400 for an unsupported format, spec 'Range and format validation'). Lease xrepo-openregister-avg-export-format. [skip ci]
 - 2026-12-14T08:26:04Z integriq-d1 (dany, routine trig_01Fkf3QmAPtghKuzPoGm9smw) HALTED (08:25Z run; halt notice still in APP-LANE-START.md; no WORKER=; nothing unpushed, no lease held by this routine (overflow-integriq-passwork-session is the pool's, left alone); lane runs in the worker pool; this routine still firing hourly, pause it) [skip ci]
+- 2026-12-14T08:26Z or-mod-builder B2 HALTED: no WORKER= in routine prompt; no leases held, no unpushed work [skip ci]
