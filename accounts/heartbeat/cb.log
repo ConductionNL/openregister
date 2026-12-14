@@ -145,13 +145,20 @@
 2026-12-13T23:57:27Z cb-7 end unit-lane-u02-size-other openregister#15768
 2026-12-13T23:59:16Z cb-8 end cov-pw-dossiq dossiq#9939 +2 case-types scenarios, MERGE PLEASE queued
 2026-12-13T23:59:50Z cb-5 start
+2026-12-14T00:40:29Z cb-5 end cov-pw-keepiq 1 of 2 tests green, branch pushed, ShareList bug fixed
 2026-12-14T00:06:54Z cb-6 start
 2026-12-14T00:08:24Z cb-6 end build-portaliq portaliq#4501 ClientTeamRules
 2026-12-14T00:08:48Z cb-6 start-lane build-portaliq (2nd)
 2026-12-14T00:09:24Z cb-6 end build-portaliq portaliq#4502 OrderApprovalRule
 2026-12-14T00:13:52Z cb-7 start
 2026-12-14T00:17:40Z cb-7 end merge-c shillinq#3875 fixed, 2 VERIFIED
+2026-12-14T00:40:59Z cb-7 end cov-pw-thematiq thematiq#3386 (5 scenarios)
 2026-12-14T00:21:06Z cb-8 start
 2026-12-14T00:28:37Z cb-8 end unit-lane-u03-complexity openregister#15784
 2026-12-14T00:31:51Z cb-1 start
+2026-12-14T00:47:10Z cb-1 end cov-pw-opencatalogi opencatalogi#3725 open, merge refused
 2026-12-14T00:34:53Z cb-8 end unit-lane-u03-complexity openregister#15788
+2026-12-14T00:39:03Z cb-2 start
+2026-12-14T00:44:43Z cb-7 end cov-newman-2 planninq#1613
+2026-12-14T00:41:23Z cb-8 end unit-lane-u03-complexity openregister#15790
+2026-12-14T00:46:00Z cb-3 start
