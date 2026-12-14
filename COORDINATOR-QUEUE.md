@@ -19192,3 +19192,4 @@ MERGE PLEASE keepiq#2235 (passwork sourceTemplate fix, unblocks integriq passwor
 - 2026-12-14T16:05:41Z b-portaliq (cloud builder acct2) HALTED: per BUILDER-LANE.md halt (13 Dec), no WORKER= in prompt; no leases held, no unpushed work
 - 2026-12-14T16:06:54Z or-mod-lander HALTED: per wave5/LANDER.md halt (13 Dec), no WORKER=, no unpushed work, no leases held [skip ci]
 - 2026-12-14T16:08:32Z b-dossiq (cloud builder dossiq acct2) HALTED: no WORKER= in routine prompt; no leases held, no unpushed work
+- 2026-12-14T16:12Z or-unit-U11 complexity: HALTED per UNIT-LANE.md (no WORKER=), no work, no leases [skip ci]
