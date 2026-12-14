@@ -1,1 +1,1 @@
-2026-12-14T10:46:50Z cb-8 partial: hermiq branch measure/agent-budget-concurrency e3df2f8 has the stack recipe, traced code paths and the stub plug-in point (ollama driver, keyless url); no numbers yet
+2026-12-14T11:04:29Z cb-8 A measured (delegated spend recorded 0 at N=1..8, actual Nx150 vs ceiling 150), report app-lanes/reports/measure-agent-budget-concurrency.md; B and fail-open still open, harness on hermiq measure/agent-budget-concurrency c483b5ce

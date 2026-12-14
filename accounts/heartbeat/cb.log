@@ -466,3 +466,4 @@
 2026-12-14T10:53:47Z cb-4 end or-d1 nothing free after #1904 finished
 2026-12-14T10:59:54Z cb-5 start
 2026-12-14T11:00:31Z cb-5 end env-pixel-fix-launchpad-r3 launchpad not reachable and no Docker; marked waiting
+2026-12-14T11:04:29Z cb-8 end measure-agent-budget-concurrency A measured, B open
