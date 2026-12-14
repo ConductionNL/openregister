@@ -63,6 +63,38 @@ class WooComplianceReport {
 	];
 
 	/**
+	 * The category table's column headings.
+	 *
+	 * @var array<int, string>
+	 */
+	private const CATEGORY_COLUMNS = [
+		'Informatiecategorie',
+		'Totaal',
+		'Op tijd',
+		'Te laat',
+		'Nog niet gepubliceerd',
+		'Waarvan termijn verstreken',
+		'Zonder termijn gepubliceerd',
+		'Tijdig (%)',
+	];
+
+	/**
+	 * The figure of each category-table column, in column order.
+	 *
+	 * @var array<int, string>
+	 */
+	private const CATEGORY_ROW_FIELDS = [
+		'category',
+		'total',
+		'onTime',
+		'late',
+		'notPublished',
+		'overdue',
+		'publishedWithoutDeadline',
+		'compliance',
+	];
+
+	/**
 	 * The TOOI vocabulary of Woo information categories.
 	 */
 	private const CATEGORY_VOCABULARY = __DIR__.'/../../../Resources/Vocabulary/tooi-informatiecategorieen.jsonld';
@@ -132,12 +164,28 @@ class WooComplianceReport {
 	 * @spec openspec/specs/rapportage-bi-export/spec.md#requirement-the-system-must-support-woo-transparency-reporting
 	 */
 	public function annualContent(WooReportRequest $request): ReportContent {
-		$year = $request->year;
-		$byYear = $this->documentsByYear(request: $request);
-		$current = self::figures(documents: ($byYear['years'][$year] ?? []), allCategories: true);
+		$byYear  = $this->documentsByYear(request: $request);
+		$widgets = self::annualWidgets(year: $request->year, byYear: $byYear);
+
+		return new ReportContent(
+			dashboard: self::annualDashboardHeader(request: $request, byYear: $byYear) + ['widgets' => array_column($widgets, 'widget')],
+			resolvedWidgets: $widgets
+		);
+	}//end annualContent()
+
+	/**
+	 * The four widgets of the annual report: categories, timeliness, the year-on-year trend and the documents.
+	 *
+	 * @param int                  $year   The report year.
+	 * @param array<string, mixed> $byYear The judged documents per year, with register and schema.
+	 *
+	 * @return array<int, array<string, mixed>> The resolved widgets.
+	 */
+	private static function annualWidgets(int $year, array $byYear): array {
+		$current  = self::figures(documents: ($byYear['years'][$year] ?? []), allCategories: true);
 		$previous = self::figures(documents: ($byYear['years'][($year - 1)] ?? []), allCategories: true);
 
-		$widgets = [
+		return [
 			self::widget(title: 'Documenten per informatiecategorie', subtitle: (string)$year, data: ['table' => self::categoryTable(figures: $current)]),
 			self::widget(title: 'Tijdigheid', subtitle: (string)$year, data: ['groups' => self::timelinessGroups(totals: $current['totals'])]),
 			self::widget(
@@ -147,18 +195,24 @@ class WooComplianceReport {
 			),
 			self::widget(title: 'Documenten', subtitle: (string)$year, data: ['table' => self::documentTable(documents: ($byYear['years'][$year] ?? []))]),
 		];
+	}//end annualWidgets()
 
-		return new ReportContent(
-			dashboard: [
-				'titel' => 'Woo-jaarrapportage '.$year,
-				'beschrijving' => sprintf('Register %s, schema %s', $byYear['register'], $byYear['schema']),
-				'category' => '',
-				'generated' => $request->today->format(DATE_ATOM),
-				'widgets' => array_column($widgets, 'widget'),
-			],
-			resolvedWidgets: $widgets
-		);
-	}//end annualContent()
+	/**
+	 * The annual dashboard's title, description, category and generation time (its widgets follow).
+	 *
+	 * @param WooReportRequest     $request The report request.
+	 * @param array<string, mixed> $byYear  The judged documents per year, with register and schema.
+	 *
+	 * @return array<string, string> The dashboard header.
+	 */
+	private static function annualDashboardHeader(WooReportRequest $request, array $byYear): array {
+		return [
+			'titel' => 'Woo-jaarrapportage '.$request->year,
+			'beschrijving' => sprintf('Register %s, schema %s', $byYear['register'], $byYear['schema']),
+			'category' => '',
+			'generated' => $request->today->format(DATE_ATOM),
+		];
+	}//end annualDashboardHeader()
 
 	/**
 	 * The publication package: every document of the year that has a publication date.
@@ -171,7 +225,28 @@ class WooComplianceReport {
 	 * @spec openspec/specs/rapportage-bi-export/spec.md#requirement-the-system-must-support-woo-transparency-reporting
 	 */
 	public function publicationPackage(WooReportRequest $request, callable $reference): array {
-		$set = $this->documents(request: $request);
+		$set     = $this->documents(request: $request);
+		$records = self::publicationRecords(set: $set, reference: $reference);
+
+		return [
+			'register' => $set['register'],
+			'schema' => $set['schema'],
+			'year' => $request->year,
+			'generated' => $request->today->format(DATE_ATOM),
+			'count' => count($records),
+			'documents' => $records,
+		];
+	}//end publicationPackage()
+
+	/**
+	 * One publication record per published document of a set, each with its document reference.
+	 *
+	 * @param array<string, mixed> $set       The judged documents with their register and schema.
+	 * @param callable             $reference Builds a document reference from register, schema and identifier.
+	 *
+	 * @return array<int, array<string, mixed>> The records.
+	 */
+	private static function publicationRecords(array $set, callable $reference): array {
 		$records = [];
 		foreach ($set['documents'] as $document) {
 			if ($document['publicationDate'] === null) {
@@ -184,15 +259,8 @@ class WooComplianceReport {
 			);
 		}
 
-		return [
-			'register' => $set['register'],
-			'schema' => $set['schema'],
-			'year' => $request->year,
-			'generated' => $request->today->format(DATE_ATOM),
-			'count' => count($records),
-			'documents' => $records,
-		];
-	}//end publicationPackage()
+		return $records;
+	}//end publicationRecords()
 
 	/**
 	 * One record of the publication package: the document with its DiWoo metadata.
@@ -245,28 +313,54 @@ class WooComplianceReport {
 	 * @spec openspec/specs/rapportage-bi-export/spec.md#requirement-the-system-must-support-woo-transparency-reporting
 	 */
 	public static function judge(array $row, WooReportFields $fields, DateTimeImmutable $today): array {
-		$deadline = self::day(value: ReportRowFields::valueOf(row: $row, field: $fields->deadline));
-		$published = self::day(value: ReportRowFields::valueOf(row: $row, field: $fields->published));
-		$created = self::day(value: ReportRowFields::valueOf(row: $row, field: '@self.created'));
-		$todayDay = $today->format('Y-m-d');
-
-		$status = 'notPublished';
-		if ($published !== null && $published <= $todayDay) {
-			$status = self::publishedStatus(published: $published, deadline: $deadline);
-		} else if ($deadline !== null && $deadline < $todayDay) {
-			$status = 'overdue';
-		}
+		$dates = self::judgedDates(row: $row, fields: $fields);
 
 		return [
 			'identifier' => self::identifier(row: $row),
 			'title' => self::title(row: $row, field: $fields->title),
 			'categories' => self::categories(value: ReportRowFields::valueOf(row: $row, field: $fields->category)),
-			'deadline' => $deadline,
-			'publicationDate' => $published,
-			'status' => $status,
-			'year' => self::yearOf(reference: ($deadline ?? $published ?? $created)),
+			'deadline' => $dates['deadline'],
+			'publicationDate' => $dates['published'],
+			'status' => self::statusOn(dates: $dates, today: $today->format('Y-m-d')),
+			'year' => self::yearOf(reference: ($dates['deadline'] ?? $dates['published'] ?? $dates['created'])),
 		];
 	}//end judge()
+
+	/**
+	 * A row's deadline, publication date and creation date, each as a Y-m-d day or null.
+	 *
+	 * @param array<string, mixed> $row    The object row.
+	 * @param WooReportFields      $fields Where the deadline and publication date live.
+	 *
+	 * @return array{deadline: ?string, published: ?string, created: ?string} The days.
+	 */
+	private static function judgedDates(array $row, WooReportFields $fields): array {
+		return [
+			'deadline' => self::day(value: ReportRowFields::valueOf(row: $row, field: $fields->deadline)),
+			'published' => self::day(value: ReportRowFields::valueOf(row: $row, field: $fields->published)),
+			'created' => self::day(value: ReportRowFields::valueOf(row: $row, field: '@self.created')),
+		];
+	}//end judgedDates()
+
+	/**
+	 * A document's status on a day: published (on time, late or without deadline), overdue, or not published.
+	 *
+	 * @param array{deadline: ?string, published: ?string, created: ?string} $dates The document's days.
+	 * @param string                                                         $today Today, Y-m-d.
+	 *
+	 * @return string One of STATUSES.
+	 */
+	private static function statusOn(array $dates, string $today): string {
+		if ($dates['published'] !== null && $dates['published'] <= $today) {
+			return self::publishedStatus(published: $dates['published'], deadline: $dates['deadline']);
+		}
+
+		if ($dates['deadline'] !== null && $dates['deadline'] < $today) {
+			return 'overdue';
+		}
+
+		return 'notPublished';
+	}//end statusOn()
 
 	/**
 	 * The status of a document published by today: on time or late against its deadline, if it has one.
@@ -426,31 +520,10 @@ class WooComplianceReport {
 	private static function categoryTable(array $figures): array {
 		$rows = [];
 		foreach (array_merge($figures['categories'], [$figures['totals']]) as $row) {
-			$rows[] = [
-				$row['category'],
-				$row['total'],
-				$row['onTime'],
-				$row['late'],
-				$row['notPublished'],
-				$row['overdue'],
-				$row['publishedWithoutDeadline'],
-				$row['compliance'],
-			];
+			$rows[] = array_map(static fn (string $field): mixed => $row[$field], self::CATEGORY_ROW_FIELDS);
 		}
 
-		return [
-			'columns' => [
-				'Informatiecategorie',
-				'Totaal',
-				'Op tijd',
-				'Te laat',
-				'Nog niet gepubliceerd',
-				'Waarvan termijn verstreken',
-				'Zonder termijn gepubliceerd',
-				'Tijdig (%)',
-			],
-			'rows' => $rows,
-		];
+		return ['columns' => self::CATEGORY_COLUMNS, 'rows' => $rows];
 	}//end categoryTable()
 
 	/**
@@ -482,29 +555,49 @@ class WooComplianceReport {
 	 * @return array{columns: list<string>, rows: list<list<mixed>>}
 	 */
 	private static function trendTable(array $current, array $previous, int $year): array {
-		$before = [];
-		foreach (array_merge($previous['categories'], [$previous['totals']]) as $row) {
-			$before[$row['category']] = $row;
-		}
-
-		$rows = [];
+		$before = self::rowsByCategory(figures: $previous);
+		$rows   = [];
 		foreach (array_merge($current['categories'], [$current['totals']]) as $row) {
 			$was = ($before[$row['category']] ?? self::withCompliance(row: self::emptyRow(category: $row['category'], uri: null)));
 			$rows[] = [$row['category'], $was['total'], $row['total'], ($row['total'] - $was['total']), $was['compliance'], $row['compliance']];
 		}
 
-		return [
-			'columns' => [
-				'Informatiecategorie',
-				'Totaal '.($year - 1),
-				'Totaal '.$year,
-				'Verschil',
-				'Tijdig '.($year - 1).' (%)',
-				'Tijdig '.$year.' (%)',
-			],
-			'rows' => $rows,
-		];
+		return ['columns' => self::trendColumns(year: $year), 'rows' => $rows];
 	}//end trendTable()
+
+	/**
+	 * The category rows and the totals row of a year's figures, keyed by category.
+	 *
+	 * @param array<string, mixed> $figures The year's figures.
+	 *
+	 * @return array<string, array<string, mixed>> The rows by category.
+	 */
+	private static function rowsByCategory(array $figures): array {
+		$rows = [];
+		foreach (array_merge($figures['categories'], [$figures['totals']]) as $row) {
+			$rows[$row['category']] = $row;
+		}
+
+		return $rows;
+	}//end rowsByCategory()
+
+	/**
+	 * The trend table's column headings for a year and the one before.
+	 *
+	 * @param int $year The report year.
+	 *
+	 * @return array<int, string> The headings.
+	 */
+	private static function trendColumns(int $year): array {
+		return [
+			'Informatiecategorie',
+			'Totaal '.($year - 1),
+			'Totaal '.$year,
+			'Verschil',
+			'Tijdig '.($year - 1).' (%)',
+			'Tijdig '.$year.' (%)',
+		];
+	}//end trendColumns()
 
 	/**
 	 * The documents of the year, one row each.
