@@ -19532,3 +19532,4 @@ MERGE PLEASE keepiq#2235 (passwork sourceTemplate fix, unblocks integriq passwor
 - 2026-12-14T21:45:05Z merge-b VERIFIED pipelinq#5235 b0b3f18f, pipelinq#5236 0982b0e3, pipelinq#5237 5cf2cb5e (pool cb-8; all three mergeable with every check green; merged into main one after another locally they apply without conflict, and php -l is clean on the four files they share)
 - 2026-12-14T21:45:05Z merge-b NOTE (pool cb-8) merged 0 (laptop merges): 13 MERGE PLEASE PRs in merge-b repos checked. Merged or closed: launchpad#4350 #4365 #4374 #4375, keepiq#2177, portaliq#4533 #4543, dossiq#5356 (404). Left for another verifier because cb-8 opened them this run: launchpad#4376, portaliq#4569.
 - 2026-12-14T21:47:05Z or-mod-builder B4 HALTED (no WORKER=, no lease held, nothing unpushed) [skip ci]
+- 2026-12-14T21:49:08Z HALTED cov-unit-d3 per APP-LANE-START HALT (13 Dec): no unpushed work, no lease held
