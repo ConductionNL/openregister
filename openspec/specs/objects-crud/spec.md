@@ -768,8 +768,9 @@ paging links and refusals are its GET's. Its exception and its response SHALL
 pass through OpenRegister's middlewares in the order Nextcloud's dispatcher
 uses, so a refusal is the same problem document (its `instance` the read's
 path) and a redacted read stays redacted. Each read SHALL count against the
-user rate limit of its GET; a read over it SHALL answer 429 while the others
-still answer. A read that fails SHALL answer its own status; a read that
+user rate limit of its GET when its GET declares one; a read over it SHALL
+answer 429 while the others still answer. The plain object reads declare no
+OpenRegister rate limit (13 Dec 2026), so a batch of them counts nothing. A read that fails SHALL answer its own status; a read that
 throws unanswered SHALL answer 500 without the exception's message.
 
 #### Scenario: a read of an unknown schema

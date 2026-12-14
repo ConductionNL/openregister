@@ -36,6 +36,7 @@ use DateTime;
 use Exception;
 use OCA\OpenRegister\Db\Configuration;
 use OCA\OpenRegister\Db\ConfigurationMapperInterface;
+use OCA\OpenRegister\Kernel\Contracts\ConfigurationFlowTransferInterface;
 use OCA\OpenRegister\Kernel\Contracts\DeclaredGroupRightsInterface;
 use OCA\OpenRegister\Kernel\Contracts\DeclaredGroupsReconcileInterface;
 use OCA\OpenRegister\Kernel\Contracts\ListQuery;
@@ -111,6 +112,7 @@ class ImportHandler {
 		'endpoints' => [],
 		'sources' => [],
 		'mappings' => [],
+		'flows' => [],
 		'jobs' => [],
 		'synchronizations' => [],
 		'rules' => [],
@@ -122,6 +124,7 @@ class ImportHandler {
 			'schemas' => 0,
 			'objects' => 0,
 			'mappings' => 0,
+			'flows' => 0,
 			'seedObjects' => 0,
 		],
 		// The entities left alone because they are already present at the same
@@ -362,6 +365,15 @@ class ImportHandler {
 	private ?SelectionListSeeder $selectionListSeeder = null;
 
 	/**
+	 * Carries `components.flows` in. Null skips flow import entirely — an
+	 * instance that cannot build it imports every other component exactly as
+	 * before Flow export/import existed.
+	 *
+	 * @var ConfigurationFlowTransferInterface|null
+	 */
+	private ?ConfigurationFlowTransferInterface $flowTransfer = null;
+
+	/**
 	 * Writes the processing activities a configuration declares as drafts; optional, set by the factory.
 	 *
 	 * @var ProcessingCatalogueSeederInterface|null
@@ -463,21 +475,13 @@ class ImportHandler {
 	/**
 	 * Constructor for ImportHandler.
 	 *
-	 * @param SchemaCatalogInterface $catalog The register, schema and magic-table mappers.
-	 * @param ConfigurationImportRecords $records The configuration rows, mappings, version keys and import jobs.
-	 * @param SchemaImportSteps $schemaSteps The optional shape check, shipped guard and install of a schema.
-	 * @param LoggerInterface $logger The logger interface.
-	 * @param string $appDataPath The app data path.
-	 * @param ObjectOperationsInterface $objectService The object service.
+	 * @param SchemaCatalogInterface $catalog  The register, schema and magic-table mappers.
+	 * @param ImportHandlerServices  $services The records, schema steps, object service, data path and logger.
 	 */
-	public function __construct(
-		SchemaCatalogInterface $catalog,
-		ConfigurationImportRecords $records,
-		SchemaImportSteps $schemaSteps,
-		LoggerInterface $logger,
-		string $appDataPath,
-		ObjectOperationsInterface $objectService,
-	) {
+	public function __construct(SchemaCatalogInterface $catalog, ImportHandlerServices $services) {
+		$logger      = $services->logger;
+		$records     = $services->records;
+		$schemaSteps = $services->schemaSteps;
 		$this->schemaMapper = $catalog->schemas();
 		$this->registerMapper = $catalog->registers();
 		$this->objectEntityMapper = $catalog->tables();
@@ -488,8 +492,8 @@ class ImportHandler {
 		$this->schemaInstaller = $schemaSteps->installer;
 		$this->configurationCheck = $schemaSteps->configurationCheck;
 		$this->logger = $logger;
-		$this->appDataPath = $appDataPath;
-		$this->objectService = $objectService;
+		$this->appDataPath = $services->appDataPath;
+		$this->objectService = $services->objectService;
 		$this->shippedContent = new ShippedSeedContent();
 		$this->administratorOwned = new AdministratorOwnedFields();
 		$this->relatedItems = new SeedRelatedItems(logger: $logger);
@@ -695,6 +699,21 @@ class ImportHandler {
 	public function setSelectionListSeeder(?SelectionListSeeder $selectionListSeeder): void {
 		$this->selectionListSeeder = $selectionListSeeder;
 	}//end setSelectionListSeeder()
+
+	/**
+	 * Inject the flow engine's import side.
+	 *
+	 * Optional: when null, `components.flows` is not imported.
+	 *
+	 * @param ConfigurationFlowTransferInterface|null $flowTransfer Imports one flow entry.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/data-import-export/spec.md
+	 */
+	public function setFlowTransfer(?ConfigurationFlowTransferInterface $flowTransfer): void {
+		$this->flowTransfer = $flowTransfer;
+	}//end setFlowTransfer()
 
 	/**
 	 * Set the processing catalogue seeder.
@@ -3403,6 +3422,87 @@ class ImportHandler {
 	}//end importMappingComponent()
 
 	/**
+	 * Import the flows of a configuration.
+	 *
+	 * Runs from {@see finishImport()}, deliberately AFTER OpenConnector's own
+	 * import: a flow's nodes reference synchronization/source/mapping/rule
+	 * SLUGS, which only resolve once OpenConnector has created them.
+	 *
+	 * @param ImportRun $run The import.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/data-import-export/spec.md
+	 */
+	private function importFlowComponents(ImportRun $run): void {
+		if ($this->flowTransfer === null) {
+			return;
+		}
+
+		if (($run->data['components']['flows'] ?? null) === null || is_array($run->data['components']['flows']) === false) {
+			return;
+		}
+
+		$this->logger->debug(
+			message: '[ImportHandler] Starting flow import',
+			context: [
+				'file' => __FILE__,
+				'line' => __LINE__,
+				'totalFlows' => count($run->data['components']['flows']),
+			]
+		);
+
+		foreach ($run->data['components']['flows'] as $key => $flowData) {
+			if (isset($flowData['uuid']) === false && is_string($key) === true) {
+				$flowData['uuid'] = $key;
+			}
+
+			$this->importFlowComponent(run: $run, component: new ImportComponent(key: $key, data: $flowData));
+		}
+
+		$this->logger->debug(
+			message: '[ImportHandler] Flow import completed',
+			context: ['file' => __FILE__, 'line' => __LINE__, 'importedCount' => count($run->result['flows'] ?? [])]
+		);
+	}//end importFlowComponents()
+
+	/**
+	 * Import one flow, logging and skipping it when it fails.
+	 *
+	 * @param ImportRun       $run       The import.
+	 * @param ImportComponent $component The flow component.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/data-import-export/spec.md
+	 */
+	private function importFlowComponent(ImportRun $run, ImportComponent $component): void {
+		try {
+			$flow = $this->flowTransfer?->importFlow(
+				data: $component->data,
+				owner: $run->owner,
+				organisation: $run->configuration->getOrganisation(),
+				force: $run->force
+			);
+
+			if ($flow !== null) {
+				$run->result['flows'][] = $flow;
+			}
+
+			$this->logger->debug(
+				message: '[ImportHandler] Flow imported successfully',
+				context: ['file' => __FILE__, 'line' => __LINE__, 'flowUuid' => $component->data['uuid'] ?? $component->key]
+			);
+		} catch (Exception $e) {
+			$run->result['skipped']['flows']++;
+			$this->logger->error(
+				message: '[ImportHandler] Failed to import flow',
+				context: ['file' => __FILE__, 'line' => __LINE__, 'flowKey' => $component->key, 'error' => $e->getMessage()]
+			);
+		}
+	}//end importFlowComponent()
+
+	/**
 	 * Write the selectielijst categories the app ships (`components.selectionLists`).
 	 *
 	 * They become selectielijst register rows, so the app's schemas'
@@ -3631,6 +3731,10 @@ class ImportHandler {
 		$this->seedVersions()->flush();
 		$this->seedHashes()->flush();
 		$this->importConnectorConfiguration(run: $run);
+		// Deliberately AFTER OpenConnector: a flow's nodes reference
+		// synchronization/source/mapping/rule slugs that only resolve once
+		// OpenConnector's own import has created them.
+		$this->importFlowComponents(run: $run);
 		$this->storeImportedVersion(run: $run);
 		$this->importSeedDataContained(run: $run);
 	}//end finishImport()
@@ -4673,10 +4777,7 @@ class ImportHandler {
 	 * configuration. It creates or finds a Configuration entity, performs the
 	 * import via importFromJson, and updates the Configuration tracking.
 	 *
-	 * @param string $appId The application ID.
-	 * @param array $data The configuration data.
-	 * @param string $version The configuration version.
-	 * @param bool $force Force import regardless of version.
+	 * @param AppImport $import The app id, its configuration data, the version and the force flag.
 	 *
 	 * @return array The import results.
 	 *
@@ -4694,17 +4795,16 @@ class ImportHandler {
 	 *     rules: array
 	 * }
 	 *
-	 * @SuppressWarnings(PHPMD.BooleanArgumentFlag) Force flag to override version checks
-	 *
 	 * @spec openspec/specs/data-import-export/spec.md
 	 */
-	public function importFromApp(string $appId, array $data, string $version, bool $force = false): array {
+	public function importApp(AppImport $import): array {
+		$appId = $import->appId;
 		try {
 			$import = new AppImport(
 				appId: $appId,
-				data: (new ArrayStructure())->toArrays(data: $data),
-				version: $version,
-				force: $force
+				data: (new ArrayStructure())->toArrays(data: $import->data),
+				version: $import->version,
+				force: $import->force
 			);
 
 			// The steps before and after importFromJson() hold the configuration too.
@@ -4716,7 +4816,7 @@ class ImportHandler {
 			);
 			throw new Exception("Failed to import configuration for app {$appId}: " . $e->getMessage());
 		}//end try
-	}//end importFromApp()
+	}//end importApp()
 
 	/**
 	 * Import an app's configuration into its Configuration entity and finish the import.
@@ -5646,26 +5746,6 @@ class ImportHandler {
 	}//end ensureApplicationMagicTables()
 
 	/**
-	 * Import configuration from a file path; see {@see importFile()}.
-	 *
-	 * @param string $appId The application ID.
-	 * @param string $filePath The path to the configuration file (relative to Nextcloud root).
-	 * @param string $version The configuration version.
-	 * @param bool $force Force import regardless of version.
-	 *
-	 * @return array The import results.
-	 *
-	 * @throws Exception If file reading or import fails.
-	 *
-	 * @SuppressWarnings(PHPMD.BooleanArgumentFlag)  Force flag to override version checks
-	 *
-	 * @spec openspec/specs/faceting-configuration/spec.md#requirement-non-aggregated-facet-isolation
-	 */
-	public function importFromFilePath(string $appId, string $filePath, string $version, bool $force = false): array {
-		return $this->importFile(import: new ConfigurationFileImport(appId: $appId, filePath: $filePath, version: $version, force: $force));
-	}//end importFromFilePath()
-
-	/**
 	 * Import configuration from a file path.
 	 *
 	 * This method reads a JSON configuration file from the filesystem,
@@ -5699,11 +5779,8 @@ class ImportHandler {
 			$data = (new LocalConfigurationFile(appDataPath: $this->appDataPath))->read(filePath: $import->filePath);
 
 			// Call importFromApp with the parsed data.
-			return $this->importFromApp(
-				appId: $import->appId,
-				data: $data,
-				version: $import->version,
-				force: $import->force
+			return $this->importApp(
+				import: new AppImport(appId: $import->appId, data: $data, version: $import->version, force: $import->force)
 			);
 		} catch (Exception $e) {
 			$this->logger->error(

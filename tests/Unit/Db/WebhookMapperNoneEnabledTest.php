@@ -132,6 +132,39 @@ final class WebhookMapperNoneEnabledTest extends TestCase {
 	}//end testAnEnabledWebhookSomewhereKeepsTheOrganisationRead()
 
 	/**
+	 * A missing table reads as "maybe": the shared flag is not set to none, and nothing is answered.
+	 *
+	 * @return void
+	 */
+	public function testAMissingTableNeverSetsTheSharedFlagToNone(): void {
+		$qb = $this->createMock(\OCP\DB\QueryBuilder\IQueryBuilder::class);
+		foreach (['select', 'from', 'setMaxResults'] as $fluent) {
+			$qb->method($fluent)->willReturnSelf();
+		}
+
+		$qb->method('executeQuery')->willThrowException(new \RuntimeException('no such table'));
+		$db = $this->createMock(\OCP\IDBConnection::class);
+		$db->method('getQueryBuilder')->willReturn($qb);
+
+		$cache = $this->createMock(WebhookInterceptionCacheInterface::class);
+		$cache->method('anyEnabled')->willReturnCallback(
+			function (callable $read): ?bool {
+				$this->anyEnabled ??= $read();
+				return $this->anyEnabled;
+			}
+		);
+		$mapper = new WebhookMapper(
+			$db,
+			new TenancyServices($this->createMock(OrganisationMapper::class), $this->createMock(IUserSession::class), $this->createMock(IGroupManager::class)),
+			$this->createMock(IAppConfig::class),
+			$cache,
+		);
+
+		$this->assertSame([], $mapper->findEnabled());
+		$this->assertTrue($this->anyEnabled, 'a table that cannot be read is not known to hold no webhook');
+	}//end testAMissingTableNeverSetsTheSharedFlagToNone()
+
+	/**
 	 * Disabling an owner's webhooks clears the shared flags along with what the mapper held.
 	 *
 	 * @return void

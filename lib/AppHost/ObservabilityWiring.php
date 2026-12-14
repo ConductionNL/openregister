@@ -43,6 +43,7 @@ use OCA\OpenRegister\Service\Observability\OpenRegisterHealthChecks;
 use OCA\OpenRegister\Service\Observability\OpenRegisterMetricsProvider;
 use OCP\AppFramework\Bootstrap\IRegistrationContext;
 use Psr\Container\ContainerInterface;
+use OCA\OpenRegister\Kernel\Compat\DirectServiceAliases;
 
 /**
  * The wiring behind ObservabilityRegistrar.
@@ -105,7 +106,7 @@ final class ObservabilityWiring {
 		);
 
 		// The object mapper (Core) times its queries through the Kernel contract.
-		$context->registerServiceAlias(QueryTimerInterface::class, DatabaseQueryTimer::class);
+		DirectServiceAliases::alias(context: $context, alias: QueryTimerInterface::class, target: DatabaseQueryTimer::class);
 		$context->registerService(MetricsEngine::class, self::metricsEngine(...));
 
 		self::registerControllers(context: $context, appId: $appId);
