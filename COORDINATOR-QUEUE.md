@@ -18659,3 +18659,4 @@ MERGE PLEASE shillinq#3908 (cc-4, e2e test, 2026-12-14T07:08:30Z)
 - 2026-12-14T08:06:14Z b-portaliq HALTED: no WORKER=, no unpushed work, no leases held [skip ci]
 - 2026-12-14T08:06:31Z b-opencatalogi HALTED: no WORKER=, no unpushed work, no leases held (routine trig_017qM4N1pRB2YrmeVtGCE5EX still firing hourly, pause it) [skip ci]
 - 2026-12-14T08:06:35Z or-unit-U01 size-service: PR 15885 files lib/Service/FileService.php (shareLink 43 -> 15 lines) php size share >15 down (pool cc-8) [skip ci]
+- 2026-12-14T08:06Z or-mod-lander HALTED (wave5/LANDER.md halt, no WORKER=; nothing landed, no lease taken) [skip ci]
