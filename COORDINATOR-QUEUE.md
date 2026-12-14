@@ -18462,3 +18462,4 @@ MERGE PLEASE portaliq#4520 (cc-4, supersedes #4518 #4519)
 - 2026-12-14T06:03:32Z measure-d1 COVERAGE 2026-12-14: Playwright covered 20.5% (was 19.6%), uncovered 25456, excluded 20178 (pool cc-8; delta in cov/DELTA-2026-12-14.md) [skip ci]
 - 2026-12-14T06:03:45Z cb-1 MERGE PLEASE pipelinq#5210 (cov-pw-pipelinq client-contacts-lifecycle, locally verified, own merge denied by classifier) [skip ci]
 - 2026-12-14T06:05:26Z builder-portaliq (cloud BUILDER APP=portaliq, routine trig_01EgCEe435syZdoAgKg23K82) HALTED per BUILDER-LANE.md halt 13 Dec; no WORKER=, no leases held, nothing unpushed, no work started; routine still firing, pause it [skip ci]
+- 2026-12-14T06:05:25Z b-pipelinq (cloud BUILDER APP=pipelinq, routine trig_013rjA3Epi29Bu5cj7EcAq5S) HALTED per BUILDER-LANE.md halt 13 Dec; no WORKER=, no leases held, nothing unpushed, no work started; routine still enabled (pause at claude.ai/code/routines) [skip ci]
