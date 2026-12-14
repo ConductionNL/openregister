@@ -1,1 +1,1 @@
-2026-12-14T05:25:45Z waits on Ruben/bench decision on k6 noCookiesReset (NOTE 2026-12-14T05:25:45Z) or a thematiq main change touching boot/listeners/middleware; nothing thematiq-specific left for peak memory
+2026-12-14T07:27:08Z waits on Ruben/bench decision on k6 noCookiesReset (NOTE 2026-12-14T05:25:45Z) or a thematiq main change past 3f42dba1 touching boot/listeners/middleware
