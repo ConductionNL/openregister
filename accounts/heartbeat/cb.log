@@ -720,3 +720,4 @@
 2026-12-14T18:48:03Z cb-7 end merge-c VERIFIED shillinq#3927 planninq#1637; run ends (coordinator, merge-b, ci-common-frontend-checks, merge-a, merge-c)
 2026-12-14T18:51:37Z cb-2 end main-green-versioniq PR#1060 psalm 532->467, features-json already green
 2026-12-14T18:53:02Z cb-4 start
+2026-12-14T19:12:47Z cb-4 end main-green-decidiq decidiq#3033 psalm override+baseline
