@@ -17588,3 +17588,4 @@ MERGE PLEASE launchpad#4339 (cov-pw-launchpad: announcement cards e2e, 4 scenari
 - 2026-12-14T01:09:09Z or-mod-builder X61 FIX: PR 14499 merged with main, flagged edges gone, golden listener-sequence hash updated (contracts in same slots); waiting on lander. left: nothing [skip ci]
 - 2026-12-14T01:09:58Z or-unit-U03 complexity: PR 15804 files OasMetaSchemaCheck, FlowWebhookResponse, DeclaredGroupRights McCabe>5 lines 96 -> 0 [skip ci]
 - 2026-12-14T01:10:10Z helper-pipelinq-4 (cloud helper lane H=4 pipelinq clyde, routine trig_019Y7wB8BR2ei2jxH585UUwN) HALTED again (HELPER-LANE.md halt notice; no WORKER=; nothing unpushed, no lease held, no work started; routine still firing hourly, pause it) [skip ci]
+- 2026-12-14T01:33:36Z MERGE PLEASE shillinq#3887 (cc-6, cov-pw-shillinq-2: sidebar fix + Checks tab spec, verified red/green locally) [skip ci]
