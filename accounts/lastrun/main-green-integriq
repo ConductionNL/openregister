@@ -1,1 +1,1 @@
-2026-12-14T14:54:36Z cb-8 PRs integriq#4844 #4845 (2 of 5 PHPUnit failures); remaining 3 share the CallService egress-guard fallback, analysed in log
+2026-12-14T15:11:24Z cc-4 PR integriq#4846 (PHPUnit failures 2-4); phpstan/psalm/phpmd remain
