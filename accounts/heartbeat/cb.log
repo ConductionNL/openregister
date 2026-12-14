@@ -508,6 +508,7 @@
 2026-12-14T12:01:53Z cb-5 end cov-pw-openregister-2 no test added, register-i18n findings logged
 2026-12-14T12:04:27Z cb-8 or-main-quality-green: #15908 merged, #15844 re-run started
 2026-12-14T12:06:56Z cb-6 start
+2026-12-14T12:39:39Z cb-6 end cov-pw-openregister 2 objects-crud scenarios covered, #15910 merged
 2026-12-14T12:14:03Z cb-7 start
 2026-12-14T12:15:03Z cb-7 end coordinator decisions+health lines
 2026-12-14T12:17:42Z cb-7 end merge-b 5 VERIFIED
