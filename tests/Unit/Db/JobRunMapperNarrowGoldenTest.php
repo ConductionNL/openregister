@@ -222,7 +222,10 @@ final class JobRunMapperNarrowGoldenTest extends TestCase {
 				$result = $this->createMock(IResult::class);
 				$result->method('fetch')->willReturnOnConsecutiveCalls(...array_merge($rows, [false]));
 				$result->method('fetchAll')->willReturn($rows);
-				$result->method('fetchAssociative')->willReturnOnConsecutiveCalls(...array_merge($rows, [false]));
+				if (method_exists(IResult::class, 'fetchAssociative') === true) {
+					$result->method('fetchAssociative')->willReturnOnConsecutiveCalls(...array_merge($rows, [false]));
+				}
+
 				return $result;
 			}
 		);

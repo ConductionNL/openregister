@@ -179,18 +179,24 @@ trait RecordsQueries {
 				return ($row === null ? false : reset($row));
 			}
 		);
-		$result->method('fetchAssociative')->willReturnCallback(
-			static function () use (&$rows) {
-				return (array_shift($rows) ?? false);
-			}
-		);
-		$result->method('fetchFirstColumn')->willReturnCallback(
-			static function () use (&$rows): array {
-				$all = array_map(static fn (array $row) => reset($row), $rows);
-				$rows = [];
-				return $all;
-			}
-		);
+		if (method_exists(IResult::class, 'fetchAssociative') === true) {
+			$result->method('fetchAssociative')->willReturnCallback(
+				static function () use (&$rows) {
+					return (array_shift($rows) ?? false);
+				}
+			);
+		}
+
+		if (method_exists(IResult::class, 'fetchFirstColumn') === true) {
+			$result->method('fetchFirstColumn')->willReturnCallback(
+				static function () use (&$rows): array {
+					$all = array_map(static fn (array $row) => reset($row), $rows);
+					$rows = [];
+					return $all;
+				}
+			);
+		}
+
 		$result->method('closeCursor')->willReturn(true);
 
 		return $result;

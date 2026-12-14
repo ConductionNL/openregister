@@ -52,6 +52,9 @@ final class VerwerkingsactiviteitFieldTypes {
 		'dpoContactDetails' => 'json',
 		'organisationId' => 'string',
 		'status' => 'string',
+		'specialCategories' => 'boolean',
+		'specialCategoriesBasis' => 'string',
+		'legitimateInterestAssessment' => 'string',
 		'created' => 'datetime',
 		'updated' => 'datetime',
 	];
