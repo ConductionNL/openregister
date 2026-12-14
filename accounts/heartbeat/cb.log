@@ -748,6 +748,7 @@
 2026-12-14T20:01:09Z cb-3 end main-green-hermiq hermiq goldens PR, phpunit green locally
 2026-12-14T19:53:01Z cb-4 start
 2026-12-14T19:53:02Z cb-7 released main-green-dossiq unworked (run at ~40 min; next item ZrcNestedController zaakUuid scoping is larger than the time left); run end: coordinator, merge-a, main-green-versioniq, main-green-pipelinq
+2026-12-14T20:18:56Z cb-4 end cov-pw-openregister 3 scenarios covered, #15949 #15951 merged
 2026-12-14T19:58:28Z cb-8 end main-green-opencatalogi opencatalogi#3741
 2026-12-14T19:59:03Z cb-8 end merge-a VERIFIED hermiq#2392 (run ends: merge-c, main-green-dossiq, main-green-opencatalogi, merge-a)
 2026-12-14T19:59:52Z cb-5 start
@@ -755,3 +756,6 @@
 2026-12-14T20:00:29Z cb-5 idle (only openregister lanes reachable from this session; all waiting)
 2026-12-14T20:06:58Z cb-6 start
 2026-12-14T20:07:55Z cb-6 end main-green-hermiq hermiq#2394 pdfparser advisory fix
+2026-12-14T20:14:02Z cb-7 start
+2026-12-14T20:15:23Z cb-7 end coordinator unblocked env-example-sets-or-api, HEALTH updated
+2026-12-14T20:20:48Z cb-8 start
