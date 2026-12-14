@@ -81,11 +81,7 @@ class RelatedRetentionRecalculationJob extends QueuedJob {
 	 * @spec openspec/specs/retention-management/spec.md#requirement-the-destruction-date-follows-its-source-date-under-every-method
 	 */
 	protected function run($argument): void {
-		$uuid = '';
-		if (is_array($argument) === true) {
-			$uuid = trim((string)($argument['uuid'] ?? ''));
-		}
-
+		$uuid = self::uuidOf(argument: $argument);
 		if ($uuid === '') {
 			$this->logger->warning('[RelatedRetentionRecalculationJob] queued without a uuid; nothing to do');
 			return;
@@ -99,6 +95,21 @@ class RelatedRetentionRecalculationJob extends QueuedJob {
 			);
 		}
 	}//end run()
+
+	/**
+	 * The trimmed `uuid` of the job argument, or '' when there is none.
+	 *
+	 * @param mixed $argument The job argument.
+	 *
+	 * @return string The uuid.
+	 */
+	private static function uuidOf(mixed $argument): string {
+		if (is_array($argument) === false) {
+			return '';
+		}
+
+		return trim((string)($argument['uuid'] ?? ''));
+	}//end uuidOf()
 
 	/**
 	 * Recalculate and store every dependant of a source record.
@@ -133,28 +144,66 @@ class RelatedRetentionRecalculationJob extends QueuedJob {
 
 		$changed = 0;
 		foreach ($this->rules->index->dependantsOf(source: $sourceSchema) as $dependant) {
-			$schema = $dependant['schema'];
-			foreach ($this->lookup->registerMapper->getAllRegisterIdsWithSchema((int)$schema->getId()) as $registerId) {
-				$register = $this->lookup->registerMapper->find(id: $registerId, _rbac: false, _multitenancy: false);
-				$rows = $this->lookup->objectMapper->findByRelationBatchInSchema(
-					uuids: [$uuid],
-					schemaId: (int)$schema->getId(),
-					registerId: (int)$registerId,
-					fieldName: $dependant['relation'],
-					additionalFieldNames: [$dependant['relation']]
-				);
-
-				foreach (array_chunk($rows, self::BATCH) as $batch) {
-					$changed += $this->recalculateBatch(
-						batch: $batch,
-						place: new RetentionDependantPlace(sourceUuid: $uuid, relation: $dependant['relation'], register: $register, schema: $schema)
-					);
-				}
-			}//end foreach
-		}//end foreach
+			$changed += $this->recalculateDependant(uuid: $uuid, dependant: $dependant);
+		}
 
 		return $changed;
 	}//end recalculateAsSystem()
+
+	/**
+	 * Recalculate one dependant schema's objects that point at the source, in every register holding it.
+	 *
+	 * @param string               $uuid      The source object's uuid.
+	 * @param array<string, mixed> $dependant The dependant schema and its relation.
+	 *
+	 * @return int How many objects changed.
+	 */
+	private function recalculateDependant(string $uuid, array $dependant): int {
+		$schema  = $dependant['schema'];
+		$changed = 0;
+		foreach ($this->lookup->registerMapper->getAllRegisterIdsWithSchema((int)$schema->getId()) as $registerId) {
+			$register = $this->lookup->registerMapper->find(id: $registerId, _rbac: false, _multitenancy: false);
+			$place    = new RetentionDependantPlace(sourceUuid: $uuid, relation: $dependant['relation'], register: $register, schema: $schema);
+			$changed += $this->recalculateRows(rows: $this->dependantRows(place: $place, registerId: $registerId), place: $place);
+		}
+
+		return $changed;
+	}//end recalculateDependant()
+
+	/**
+	 * The objects of a place's schema in one register whose relation points at the source.
+	 *
+	 * @param RetentionDependantPlace $place      The source, relation and schema.
+	 * @param int|string              $registerId The register to look in.
+	 *
+	 * @return array<int, ObjectEntity> The dependant objects.
+	 */
+	private function dependantRows(RetentionDependantPlace $place, int|string $registerId): array {
+		return $this->lookup->objectMapper->findByRelationBatchInSchema(
+			uuids: [$place->sourceUuid],
+			schemaId: (int)$place->schema->getId(),
+			registerId: (int)$registerId,
+			fieldName: $place->relation,
+			additionalFieldNames: [$place->relation]
+		);
+	}//end dependantRows()
+
+	/**
+	 * Recalculate the rows found for one place, in batches.
+	 *
+	 * @param array<int, ObjectEntity> $rows  The dependant objects.
+	 * @param RetentionDependantPlace  $place Where they were found.
+	 *
+	 * @return int How many objects changed.
+	 */
+	private function recalculateRows(array $rows, RetentionDependantPlace $place): int {
+		$changed = 0;
+		foreach (array_chunk($rows, self::BATCH) as $batch) {
+			$changed += $this->recalculateBatch(batch: $batch, place: $place);
+		}
+
+		return $changed;
+	}//end recalculateRows()
 
 	/**
 	 * Recalculate one batch of candidate dependants.
