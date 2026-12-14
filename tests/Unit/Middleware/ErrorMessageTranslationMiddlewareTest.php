@@ -79,6 +79,7 @@ class ErrorMessageTranslationMiddlewareTest extends TestCase {
 
 				$nl = [
 					'You may not change this object.' => 'Je mag dit object niet wijzigen.',
+					'A subject needs uuid, register and schema.' => 'Een subject heeft uuid, register en schema nodig.',
 					'You are not among the readers of this survey' => 'Je hoort niet bij de lezers van deze enquête',
 					'Objects must be in the same register' => 'Objecten moeten in hetzelfde register staan',
 					'Party "%s" cannot be its own parent' => 'Partij "%s" kan niet haar eigen ouder zijn',
@@ -3347,6 +3348,47 @@ class ErrorMessageTranslationMiddlewareTest extends TestCase {
 			}
 		}
 	}//end testTheUrnExportAndUploadRefusalsAreInEveryCatalogue()
+
+	/**
+	 * The 400 FlowNodeRunController returns for an incomplete subject reads Dutch (#1904).
+	 *
+	 * @return void
+	 */
+	public function testAFlowNodeRunSubjectRefusalIsTranslated(): void {
+		$out = $this->middleware()->afterController(null, 'x', new JSONResponse(['error' => 'A subject needs uuid, register and schema.'], 400));
+		$this->assertSame('Een subject heeft uuid, register en schema nodig.', $out->getData()['error']);
+	}//end testAFlowNodeRunSubjectRefusalIsTranslated()
+
+	/**
+	 * The flow run, hardening, federated config, file relation, collection, audit settings and
+	 * action rights refusals (4xx) are keys in every backend locale, translated everywhere but English (#1904).
+	 *
+	 * @return void
+	 */
+	public function testTheFlowHardeningAndSettingsRefusalsAreInEveryCatalogue(): void {
+		$keys  = [
+			'The since parameter must be an ISO 8601 date or date-time.',
+			'The completed-runs read needs a subject: pass the subject object uuid as `subject`.',
+			'A subject needs uuid, register and schema.',
+			'Send floors as a map of control to number.',
+			'An install needs one owner/name repo and a path without empty, "." or ".." segments.',
+			'The query parameter fileId is required',
+			'A collectionId is required',
+			"Send the group id under 'group'; an empty string clears it.",
+			'"groups" must be an object of action to group ids.',
+		];
+		$files = glob(__DIR__ . '/../../../l10n/*.json');
+		$this->assertCount(37, $files);
+		foreach ($files as $file) {
+			$translations = json_decode((string)file_get_contents($file), true)['translations'];
+			foreach ($keys as $key) {
+				$this->assertArrayHasKey($key, $translations, basename($file));
+				if (basename($file) !== 'en.json') {
+					$this->assertNotSame($key, $translations[$key], basename($file) . ': ' . $key);
+				}
+			}
+		}
+	}//end testTheFlowHardeningAndSettingsRefusalsAreInEveryCatalogue()
 
 	/**
 	 * Each case definition node refusal, as CaseDefinitionNode builds it, reads in the Dutch catalogue's words with
