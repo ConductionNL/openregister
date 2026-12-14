@@ -857,4 +857,12 @@
 2026-12-14T21:41:58Z cc-2 start
 2026-12-14T21:49:41Z cc-2 end main-green-humaniq humaniq#1557 hydra gates 46/51/60
 2026-12-14T21:48:44Z cc-3 start
+2026-12-14T22:01:47Z cc-3 end main-green-pipelinq pipelinq#5239 (Berichtenbox psalm suppression, MenuStructureTest, openapi quote routes; PHPUnit 11539 green locally) MERGE PLEASE; with #5233-5238 left: phpmd structural, Newman/Playwright/Hydra
 2026-12-14T21:50:03Z cc-8 end main-green-shillinq PR shillinq#3931 (Hydra 14/46/102)
+2026-12-14T21:55:54Z cc-4 start
+2026-12-14T21:56:43Z cc-4 end main-green-keepiq no new code, waiting on CI of #2242-#2244
+2026-12-14T22:04:14Z cc-5 start
+2026-12-14T22:06:01Z cc-5 end main-green-learniq learniq main-red triage: format/phpcs/phpstan/psalm/phpmd already have PRs 3415-3423 (no duplicate made); open: PHPUnit (tests vs other apps' APIs: RegisterFlowNodesEvent ctor, integriq event private answer(), unknown named params, ObjectEntity::hydrate null), Hydra Gates, Newman, Playwright
+2026-12-14T22:09:47Z cc-6 start
+2026-12-14T22:10:35Z cc-6 end main-green-buildiq all red jobs covered by open PRs, waiting on merges
+2026-12-14T22:16:57Z cc-7 start

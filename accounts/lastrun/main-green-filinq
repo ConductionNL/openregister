@@ -1,1 +1,1 @@
-2026-12-14T21:27:22Z cb-7 filinq#2880 (batch job runs as owner + gate-7 10->0) MERGE PLEASE; queued #2872 #2874-#2878 that never had a queue line; left gate-57, gate-106, phpmd 97; also filinq#2881 (BatchDocumentJob as owner)
+2026-12-14T22:09:50Z cb-6 filinq#2882 gate-57: MCP seam made visible (4->2 findings, repro with gate script); left WooProfileService saveProfileFor/removeProfileFor (no caller, needs wire-or-delete decision), gate-106 slugs document/documentType (rename needs decision), phpmd 97

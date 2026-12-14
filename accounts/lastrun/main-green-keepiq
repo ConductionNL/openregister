@@ -1,1 +1,1 @@
-2026-12-14T21:17:48Z cc-6 keepiq#2244 format fix (54 files + 3 eslint errors), MERGE PLEASE; frontend unit tests already green on main; left: phpmd #2242, static #2243, PHPUnit legs, Newman, SBOM, Security npm, Hydra
+2026-12-14T21:56:43Z cc-4 no new code: keepiq#2242 #2243 #2244 open with CI still queued; left: PHPUnit legs, Newman, SBOM, Hydra gates once those merge
