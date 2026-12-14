@@ -1,5 +1,10 @@
 {
     "translations": {
+        "Name a policy (move, copy or drop) for the schemas the transfer reaches: %s": "Nimeä käytäntö (move, copy tai drop) skeemoille, joihin siirto ulottuu: %s",
+        "These objects belong to another organisation than the one the transfer leaves and cannot be moved; copy or drop them: %s": "Nämä objektit kuuluvat eri organisaatiolle kuin se, josta siirto lähtee, eikä niitä voi siirtää; kopioi tai jätä ne pois: %s",
+        "The transfer reaches an object you may not read: %s": "Siirto ulottuu objektiin, jota et saa lukea: %s",
+        "Organisation not found: %s": "Organisaatiota ei löytynyt: %s",
+        "The policy for schema %s must be move, copy or drop": "Skeeman %s käytännön on oltava move, copy tai drop",
         "What crosses must be a list of: %s": "Siirrettävän on oltava luettelo seuraavista: %s",
         "Unknown part of an object to share; known parts are: %s": "Jaettavan objektin tuntematon osa; tunnetut osat ovat: %s",
         "A deny names a verb such as \"read\" for each list of principals": "Esto nimeää jokaiselle toimijaluettelolle toiminnon, kuten \"read\"",

@@ -1,5 +1,10 @@
 {
     "translations": {
+        "Name a policy (move, copy or drop) for the schemas the transfer reaches: %s": "Noem een beleid (move, copy of drop) voor de schema's die de overdracht bereikt: %s",
+        "These objects belong to another organisation than the one the transfer leaves and cannot be moved; copy or drop them: %s": "Deze objecten horen bij een andere organisatie dan die de overdracht verlaat en kunnen niet worden verplaatst; kopieer ze of laat ze vallen: %s",
+        "The transfer reaches an object you may not read: %s": "De overdracht bereikt een object dat u niet mag lezen: %s",
+        "Organisation not found: %s": "Organisatie niet gevonden: %s",
+        "The policy for schema %s must be move, copy or drop": "Het beleid voor schema %s moet move, copy of drop zijn",
         "What crosses must be a list of: %s": "Wat wordt meegegeven moet een lijst zijn van: %s",
         "Unknown part of an object to share; known parts are: %s": "Onbekend onderdeel van een object om te delen; bekende onderdelen zijn: %s",
         "A deny names a verb such as \"read\" for each list of principals": "Een weigering noemt per lijst met principals een handeling zoals \"read\"",

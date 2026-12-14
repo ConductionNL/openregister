@@ -1,5 +1,10 @@
 {
     "translations": {
+        "Name a policy (move, copy or drop) for the schemas the transfer reaches: %s": "Uveďte zásadu (move, copy alebo drop) pre schémy, kam prenos siaha: %s",
+        "These objects belong to another organisation than the one the transfer leaves and cannot be moved; copy or drop them: %s": "Tieto objekty patria inej organizácii než tej, ktorú prenos opúšťa, a nemožno ich presunúť; skopírujte ich alebo ich vynechajte: %s",
+        "The transfer reaches an object you may not read: %s": "Prenos siaha k objektu, ktorý nesmiete čítať: %s",
+        "Organisation not found: %s": "Organizácia sa nenašla: %s",
+        "The policy for schema %s must be move, copy or drop": "Zásada pre schému %s musí byť move, copy alebo drop",
         "What crosses must be a list of: %s": "To, čo sa prenáša, musí byť zoznam z: %s",
         "Unknown part of an object to share; known parts are: %s": "Neznáma časť objektu na zdieľanie; známe časti sú: %s",
         "A deny names a verb such as \"read\" for each list of principals": "Zákaz uvádza pre každý zoznam subjektov akciu, napríklad \"read\"",

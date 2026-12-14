@@ -1,5 +1,10 @@
 {
     "translations": {
+        "Name a policy (move, copy or drop) for the schemas the transfer reaches: %s": "Inditgai ina politica (move, copy u drop) per ils schemas che il transferiment cuntanscha: %s",
+        "These objects belong to another organisation than the one the transfer leaves and cannot be moved; copy or drop them: %s": "Quests objects tutgan ad in'autra organisaziun che quella che il transferiment banduna e na pon betg vegnir spustads; copiai u laschai els davent: %s",
+        "The transfer reaches an object you may not read: %s": "Il transferiment cuntanscha in object che Vus na dastgais betg leger: %s",
+        "Organisation not found: %s": "Organisaziun betg chattada: %s",
+        "The policy for schema %s must be move, copy or drop": "La politica per il schema %s sto esser move, copy u drop",
         "What crosses must be a list of: %s": "Quai che vegn trasmess sto esser ina glista da: %s",
         "Unknown part of an object to share; known parts are: %s": "Part nunenconuschenta d'in object da cundivider; las parts enconuschentas èn: %s",
         "A deny names a verb such as \"read\" for each list of principals": "In scumond numna per mintga glista da principals ina acziun sco \"read\"",
