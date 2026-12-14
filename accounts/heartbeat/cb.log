@@ -328,4 +328,15 @@
 2026-12-14T06:38:44Z cb-7 start perf-stackiq-n1 + perf-learniq-d1
 2026-12-14T06:39:12Z cb-7 end perf-stackiq-n1 + perf-learniq-d1 CHECK nothing new
 2026-12-14T06:39:11Z cb-2 start
+2026-12-14T06:51:21Z cb-2 end cov-pw-larpinq larpinq#1324 merged, uncovered 188->184
 2026-12-14T06:39:43Z cb-7 start cov-newman-1
+2026-12-14T06:42:15Z cb-7 end cov-newman-1 openregister#15858 MERGE PLEASE
+2026-12-14T06:44:31Z cb-7 end cov-newman-1 +openregister#15860 MERGE PLEASE
+2026-12-14T06:44:51Z cb-7 start merge-b
+2026-12-14T06:46:10Z cb-3 start
+2026-12-14T06:46:00Z cb-7 end merge-b refreshed+VERIFIED portaliq#4520
+2026-12-14T06:49:22Z cb-7 end merge-a (extra) re-refreshed openregister#15608 after #15604 landed
+2026-12-14T06:47:36Z cb-3 end build-portaliq team page placed on #4520
+2026-12-14T06:47:48Z cb-3 end-run only build-portaliq (just run) and 50-band cov lanes free; stopped after one lane
+2026-12-14T06:49:36Z cb-7 start modularity-cycle-core-processes
+2026-12-14T06:51:08Z cb-8 end or-d1 #15859 #15861 merged
