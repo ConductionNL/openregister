@@ -3410,4 +3410,41 @@ class ErrorMessageTranslationMiddlewareTest extends TestCase {
 		}
 	}//end testTheCasePlanValidationRefusalsAreInEveryCatalogue()
 
+	/**
+	 * The ensured-history and system-caller refusals round-trip through the Dutch catalogue with their values in
+	 * place, and are keys in every backend locale, translated everywhere but English (#1904).
+	 *
+	 * @return void
+	 */
+	public function testTheCaseHistoryAndAppIdRefusalsAreTranslatedEverywhere(): void {
+		$nl   = json_decode((string)file_get_contents(__DIR__ . '/../../../l10n/nl.json'), true)['translations'];
+		$l10n = $this->createMock(IL10N::class);
+		$l10n->method('t')->willReturnCallback(
+			static fn (string $text, array $parameters=[]): string => vsprintf(($nl[$text] ?? $text), $parameters)
+		);
+		$middleware = new ErrorMessageTranslationMiddleware(l10n: $l10n);
+		$cases      = [
+			["%s names item '%s', which the definition does not declare.", ["history[0]", "review"]],
+			["%s has from-state '%s' and to-state '%s'; both must be plan-item states.", ["history[1]", "active", "exploded"]],
+			["%s has an unreadable moment; `at` must be an ISO 8601 date-time.", ["history[2]"]],
+			["'%s' is not an app id; a system caller names its app in lower case letters, digits and `_`.", ["My-App"]],
+		];
+		foreach ($cases as [$key, $values]) {
+			$out = $middleware->afterController(null, 'x', new JSONResponse(['error' => vsprintf($key, $values)], 400));
+			$this->assertSame(vsprintf($nl[$key], $values), $out->getData()['error'], $key);
+		}
+
+		$files = glob(__DIR__ . '/../../../l10n/*.json');
+		$this->assertCount(37, $files);
+		foreach ($files as $file) {
+			$translations = json_decode((string)file_get_contents($file), true)['translations'];
+			foreach (array_column($cases, 0) as $key) {
+				$this->assertArrayHasKey($key, $translations, basename($file));
+				if (basename($file) !== 'en.json') {
+					$this->assertNotSame($key, $translations[$key], basename($file) . ': ' . $key);
+				}
+			}
+		}
+	}//end testTheCaseHistoryAndAppIdRefusalsAreTranslatedEverywhere()
+
 }//end class

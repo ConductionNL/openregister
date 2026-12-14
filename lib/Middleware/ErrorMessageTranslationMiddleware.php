@@ -266,6 +266,10 @@ class ErrorMessageTranslationMiddleware extends Middleware {
 		"%s has an on-part without an event.",
 		"%s names plan-item event '%s' without naming the item.",
 		"%s names event '%s', which is not in the event catalog.",
+		"%s names item '%s', which the definition does not declare.",
+		"%s has from-state '%s' and to-state '%s'; both must be plan-item states.",
+		"%s has an unreadable moment; `at` must be an ISO 8601 date-time.",
+		"'%s' is not an app id; a system caller names its app in lower case letters, digits and `_`.",
 		'Case-plan evaluation of object %s did not settle within %s passes (MAX_CASCADE_DEPTH); '
 			.'the plan was rolled back to its state before evaluation.',
 		'_cursor pages by UUID and cannot be combined with %s',
