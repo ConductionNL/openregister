@@ -865,3 +865,4 @@
 2026-12-14T23:45:56Z cb-3 start
 2026-12-14T23:46:47Z cb-7 end main-green-thematiq thematiq#3423
 2026-12-14T23:47:27Z cb-7 end merge-c thematiq#3422 not verified
+2026-12-14T23:48:04Z cb-8 end main-green-filinq filinq#2885 Playwright flow-operations password-confirm (8 tests) MERGE PLEASE; left Playwright 4 UI + suite timeout, Newman reach-read /final 404, phpmd design call
