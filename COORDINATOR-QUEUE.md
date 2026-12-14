@@ -18340,6 +18340,7 @@ MERGE PLEASE learniq#3390 (cb-3, cov-pw-learniq-2, 4 dashboard scenarios, mutati
 - 2026-12-14T05:20:47Z cloud-lptq-lane3 (acct2, routine trig_01CgwJUZDKdDQVTn6mpsiJxk) HALTED per LPTQ-CLOUD-LANE.md halt 13 Dec; no WORKER=, no leases held, nothing unpushed, no work started; routine now paused (enabled:false) by this run [skip ci]
 - 2026-12-14T05:10:23Z b-hermiq (cloud builder APP=hermiq acct2, routine trig_01RZTTeiK5G9L7YAPo9BADTJ) HALTED per BUILDER-LANE.md halt 13 Dec; no WORKER=, no leases held, nothing unpushed, no work started; routine now paused (enabled:false) by this run per accounts/HALT-2026-12-13.md [skip ci]
 - 2026-12-14T05:10:20Z MERGE PLEASE integriq#4830 (cov-pw-integriq, sync-editor-ui +5, logs scoping +1; own merge refused 405) [skip ci]
+MERGE PLEASE pipelinq#5209
 - 2026-12-14T05:11:18Z W3-b (cloud worker W3-b :02, routine trig_012hA7of1cEXbeHVapvfV26G) HALTED per WORKER.md halt 13 Dec; no WORKER=, no slot or leases taken, nothing unpushed, no work started; routine paused (enabled:false) [skip ci]
 - 2026-12-14T05:12:17Z cov-newman-1 HALTED (routine trig_017Zuyo5JTv5MerKACpTRRDW, APP-LANE-START.md halt notice; no WORKER=, nothing unpushed, no leases held; routine now paused (enabled:false) by this run per accounts/HALT-2026-12-13.md) [skip ci]
 - 2026-12-14T05:12Z or-unit-U11 complexity: HALTED per wave7/UNIT-LANE.md halt notice (no WORKER=); no work, no leases [skip ci]
