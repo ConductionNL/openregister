@@ -73,6 +73,7 @@ class StatementServiceReadTest extends TestCase {
 		$this->assertNull($this->service('{"version":"1","body":""}')->published());
 		$this->assertNull($this->service('not json')->published());
 		$this->assertNull($this->service('   ')->published());
+		$this->assertNull($this->service('"1"')->published());
 	}
 
 	public function testACompleteStatementIsReturnedWithItsDefaults(): void {
@@ -98,6 +99,8 @@ class StatementServiceReadTest extends TestCase {
 		$this->assertNull($this->service('', new RuntimeException('preferences down'))->acceptanceOf(userId: 'medewerker'));
 		$this->assertNull($this->service('', '{"acceptedAt":"2026-11-01T10:00:00+00:00"}')->acceptanceOf(userId: 'medewerker'));
 		$this->assertNull($this->service('', 'garbage')->acceptanceOf(userId: 'medewerker'));
+		$this->assertNull($this->service('', '')->acceptanceOf(userId: 'medewerker'));
+		$this->assertNull($this->service('', '"2"')->acceptanceOf(userId: 'medewerker'));
 	}
 
 	public function testAnAcceptanceIsReadWithItsMoment(): void {

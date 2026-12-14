@@ -43,6 +43,9 @@ describe('organisationRights', () => {
 		expect(narrowedEntryLabel({ group: 'g', register: 'records' })).toBe('g, only in register records')
 		expect(narrowedEntryLabel({ group: 'g', schemas: ['memo'] })).toBe('g, only for memo')
 		expect(narrowedEntryLabel({ group: 'g', schemas: [] })).toBe('g')
+		expect(narrowedEntryLabel({ group: 'g', register: '', schemas: ['memo'] })).toBe('g, only for memo')
+		expect(narrowedEntryLabel({ register: 'records' })).toBe(', only in register records')
+		expect(narrowedEntryLabel(null)).toBe('')
 	})
 })
 

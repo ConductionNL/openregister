@@ -574,6 +574,30 @@ const INITIAL_STATE = {
 }
 
 /**
+ * Sort order of two views by whether they are favourites: favourites first,
+ * 0 when both or neither are.
+ *
+ * @param {boolean} aFavorited Whether the first view is a favourite
+ * @param {boolean} bFavorited Whether the second view is a favourite
+ * @return {number} -1, 1 or 0
+ */
+function favouritesFirst(aFavorited, bFavorited) {
+	if (Boolean(aFavorited) === Boolean(bFavorited)) return 0
+	return aFavorited ? -1 : 1
+}
+
+/**
+ * Sort order of two views by name.
+ *
+ * @param {object} a The first view
+ * @param {object} b The second view
+ * @return {number} The comparison
+ */
+function byViewName(a, b) {
+	return (a.name || '').localeCompare(b.name || '')
+}
+
+/**
  * An NcSelect options bag for a multi-select that returns only the IDs.
  *
  * @param {Array<object>} options The options, each with a value and a title
@@ -921,16 +945,7 @@ export default {
 			}
 
 			// Sort: favorited views first, then by name
-			return views.sort((a, b) => {
-				const aFavorited = this.isFavorited(a)
-				const bFavorited = this.isFavorited(b)
-
-				if (aFavorited && !bFavorited) return -1
-				if (!aFavorited && bFavorited) return 1
-
-				// Both favorited or both not favorited - sort by name
-				return (a.name || '').localeCompare(b.name || '')
-			})
+			return views.sort((a, b) => favouritesFirst(this.isFavorited(a), this.isFavorited(b)) || byViewName(a, b))
 		},
 
 		/**

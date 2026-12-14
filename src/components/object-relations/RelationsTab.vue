@@ -173,6 +173,28 @@ function entryTexts(raw, type) {
 }
 
 /**
+ * The buckets of a typed envelope in display order: each type with the
+ * envelope keys it may arrive under, first filled key wins.
+ */
+const TYPED_BUCKETS = [
+	['email', ['emails']],
+	['event', ['events']],
+	['contact', ['contacts']],
+	['deck', ['deck', 'deckCards']],
+]
+
+/**
+ * The first filled bucket among `keys` of the envelope, else an empty list.
+ *
+ * @param {object|null} data The envelope
+ * @param {Array<string>} keys The keys the bucket may arrive under
+ * @return {Iterable<object>} The bucket
+ */
+function bucketOf(data, keys) {
+	return keys.map((key) => data?.[key]).find(Boolean) || []
+}
+
+/**
  * The items of a typed envelope, each marked with its type, in bucket order:
  * emails, events, contacts, then deck cards.
  *
@@ -180,19 +202,7 @@ function entryTexts(raw, type) {
  * @return {Array<object>} The items
  */
 function typedItems(data) {
-	const buckets = {
-		email: data?.emails || [],
-		event: data?.events || [],
-		contact: data?.contacts || [],
-		deck: data?.deck || data?.deckCards || [],
-	}
-	const items = []
-	for (const [type, bucket] of Object.entries(buckets)) {
-		for (const item of bucket) {
-			items.push({ ...item, type })
-		}
-	}
-	return items
+	return TYPED_BUCKETS.flatMap(([type, keys]) => [...bucketOf(data, keys)].map((item) => ({ ...item, type })))
 }
 
 /**

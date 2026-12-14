@@ -162,7 +162,7 @@ class SearchQueryHandler {
 	 */
 	private function schemaOrNull(mixed $reference, int|string|array|null $register = null): ?Schema {
 		try {
-			if ((is_int($reference) === true || is_string($reference) === true) && is_array($register) === false) {
+			if (self::resolvesInRegister(reference: $reference, register: $register) === true) {
 				// A slug resolves among the searched register's own schemas
 				// first, so a same-slug schema of another register never
 				// decides how this search's parameters are parsed.
@@ -175,6 +175,18 @@ class SearchQueryHandler {
 			return null;
 		}
 	}//end schemaOrNull()
+
+	/**
+	 * Whether a schema reference resolves among one searched register's schemas: an id or slug, and one register.
+	 *
+	 * @param mixed                 $reference The schema reference.
+	 * @param int|string|array|null $register  The searched register.
+	 *
+	 * @return bool True when it resolves in the register.
+	 */
+	private static function resolvesInRegister(mixed $reference, int|string|array|null $register): bool {
+		return (is_int($reference) === true || is_string($reference) === true) && is_array($register) === false;
+	}//end resolvesInRegister()
 
 	/**
 	 * Whether the target schema declares a property literally named `filter`.
@@ -265,8 +277,8 @@ class SearchQueryHandler {
 	 * @spec openspec/specs/zoeken-filteren/spec.md
 	 */
 	private function withFieldTerms(array $params, int|string|array|null $schema, int|string|array|null $register): array {
-		$search = ($params['_search'] ?? null);
-		if (is_string($search) === false || str_contains($search, ':') === false || is_array($schema) === true || $schema === null) {
+		$search = self::fieldSearch(search: ($params['_search'] ?? null));
+		if ($search === null || self::searchesOneSchema(schema: $schema) === false) {
 			return $params;
 		}
 
@@ -284,13 +296,51 @@ class SearchQueryHandler {
 			$params[$property] = $this->fieldTermValue(value: $value);
 		}
 
+		return self::withRemainingSearch(params: $params, remaining: $split->remaining);
+	}//end withFieldTerms()
+
+	/**
+	 * A free-text search that names a field: a string holding a colon.
+	 *
+	 * @param mixed $search The `_search` parameter.
+	 *
+	 * @return string|null The search, or null when it names no field.
+	 */
+	private static function fieldSearch(mixed $search): ?string {
+		if (is_string($search) === false || str_contains($search, ':') === false) {
+			return null;
+		}
+
+		return $search;
+	}//end fieldSearch()
+
+	/**
+	 * Whether a search targets exactly one schema.
+	 *
+	 * @param int|string|array|null $schema The schema searched.
+	 *
+	 * @return bool True for one schema id or slug.
+	 */
+	private static function searchesOneSchema(int|string|array|null $schema): bool {
+		return $schema !== null && is_array($schema) === false;
+	}//end searchesOneSchema()
+
+	/**
+	 * The parameters with `_search` set to what the field terms left, or without it when nothing is left.
+	 *
+	 * @param array<string, mixed> $params    The parameters.
+	 * @param string               $remaining The free text left.
+	 *
+	 * @return array<string, mixed> The parameters.
+	 */
+	private static function withRemainingSearch(array $params, string $remaining): array {
 		unset($params['_search']);
-		if ($split->remaining !== '') {
-			$params['_search'] = $split->remaining;
+		if ($remaining !== '') {
+			$params['_search'] = $remaining;
 		}
 
 		return $params;
-	}//end withFieldTerms()
+	}//end withRemainingSearch()
 
 	/**
 	 * The language field names are read in: `_lang`, else the language the

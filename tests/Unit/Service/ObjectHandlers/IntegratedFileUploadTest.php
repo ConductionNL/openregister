@@ -45,6 +45,7 @@ use OCA\OpenRegister\Service\Object\PermissionHandler;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectSaveOptions;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindTarget;
 use OCA\OpenRegister\Kernel\Contracts\Value\SavePolicy;
+use OCA\OpenRegister\Service\Object\SaveObject\ObjectSaveGuards;
 
 /**
  * Testable Schema subclass that allows overriding methods that depend on external services.
@@ -314,8 +315,7 @@ class IntegratedFileUploadTest extends TestCase {
 		$result = $this->saveObject->saveObject(
 			data: $objectData,
 			options: new ObjectSaveOptions(target: new ObjectFindTarget(register: $this->mockRegister, schema: $this->mockSchema), uploadedFiles: $uploadedFiles, policy: new SavePolicy(silent: true, validation: false)),
-			_rbac: false,
-			_multitenancy: false
+			guards: new ObjectSaveGuards(rbac: false, multitenancy: false)
 		);
 
 		// Assert: Object was created with file data.
@@ -363,8 +363,7 @@ class IntegratedFileUploadTest extends TestCase {
 		$result = $this->saveObject->saveObject(
 			data: $objectData,
 			options: new ObjectSaveOptions(target: new ObjectFindTarget(register: $this->mockRegister, schema: $this->mockSchema), policy: new SavePolicy(silent: true, validation: false)),
-			_rbac: false,
-			_multitenancy: false
+			guards: new ObjectSaveGuards(rbac: false, multitenancy: false)
 		);
 
 		// Assert: Object was created.
@@ -407,8 +406,7 @@ class IntegratedFileUploadTest extends TestCase {
 		$result = $this->saveObject->saveObject(
 			data: $objectData,
 			options: new ObjectSaveOptions(target: new ObjectFindTarget(register: $this->mockRegister, schema: $this->mockSchema), policy: new SavePolicy(silent: true, validation: false)),
-			_rbac: false,
-			_multitenancy: false
+			guards: new ObjectSaveGuards(rbac: false, multitenancy: false)
 		);
 
 		// Assert: Object was created.
@@ -483,8 +481,7 @@ class IntegratedFileUploadTest extends TestCase {
 		$result = $this->saveObject->saveObject(
 			data: $objectData,
 			options: new ObjectSaveOptions(target: new ObjectFindTarget(register: $this->mockRegister, schema: $this->mockSchema), uploadedFiles: $uploadedFiles, policy: new SavePolicy(silent: true, validation: false)),
-			_rbac: false,
-			_multitenancy: false
+			guards: new ObjectSaveGuards(rbac: false, multitenancy: false)
 		);
 
 		// Assert: Object was created.
@@ -545,8 +542,7 @@ class IntegratedFileUploadTest extends TestCase {
 		$result = $this->saveObject->saveObject(
 			data: $objectData,
 			options: new ObjectSaveOptions(target: new ObjectFindTarget(register: $this->mockRegister, schema: $this->mockSchema), policy: new SavePolicy(silent: true, validation: false)),
-			_rbac: false,
-			_multitenancy: false
+			guards: new ObjectSaveGuards(rbac: false, multitenancy: false)
 		);
 
 		// Assert: Object was created.
@@ -600,8 +596,7 @@ class IntegratedFileUploadTest extends TestCase {
 		$result = $this->saveObject->saveObject(
 			data: $objectData,
 			options: new ObjectSaveOptions(target: new ObjectFindTarget(register: $this->mockRegister, schema: $this->mockSchema), uploadedFiles: $uploadedFiles, policy: new SavePolicy(silent: true, validation: false)),
-			_rbac: false,
-			_multitenancy: false
+			guards: new ObjectSaveGuards(rbac: false, multitenancy: false)
 		);
 
 		// Assert: Object created despite upload error.
@@ -664,8 +659,7 @@ class IntegratedFileUploadTest extends TestCase {
 		$result = $this->saveObject->saveObject(
 			data: $objectData,
 			options: new ObjectSaveOptions(target: new ObjectFindTarget(register: $this->mockRegister, schema: $this->mockSchema), uploadedFiles: $uploadedFiles, policy: new SavePolicy(silent: true, validation: false)),
-			_rbac: false,
-			_multitenancy: false
+			guards: new ObjectSaveGuards(rbac: false, multitenancy: false)
 		);
 
 		// Assert: File was uploaded successfully.
@@ -729,8 +723,7 @@ class IntegratedFileUploadTest extends TestCase {
 		$result = $this->saveObject->saveObject(
 			data: [],
 			options: new ObjectSaveOptions(target: new ObjectFindTarget(register: $this->mockRegister, schema: $this->mockSchema), uploadedFiles: $uploadedFiles, policy: new SavePolicy(silent: true, validation: false)),
-			_rbac: false,
-			_multitenancy: false
+			guards: new ObjectSaveGuards(rbac: false, multitenancy: false)
 		);
 
 		$uploadTime = (microtime(true) - $startTime) * 1000; // Convert to milliseconds
@@ -776,8 +769,7 @@ class IntegratedFileUploadTest extends TestCase {
 		$result = $this->saveObject->saveObject(
 			data: ['pdf' => $dataUri],
 			options: new ObjectSaveOptions(target: new ObjectFindTarget(register: $this->mockRegister, schema: $this->mockSchema), policy: new SavePolicy(silent: true, validation: false)),
-			_rbac: false,
-			_multitenancy: false
+			guards: new ObjectSaveGuards(rbac: false, multitenancy: false)
 		);
 
 		// Assert: PDF uploaded successfully.

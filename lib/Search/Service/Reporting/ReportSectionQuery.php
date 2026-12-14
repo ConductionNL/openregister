@@ -73,18 +73,31 @@ class ReportSectionQuery {
 			return $this->metricData(source: $source, section: $section, filter: $filter);
 		}
 
+		return ['groups' => $this->aggregateGroups(source: $source, section: $section, filter: $filter)];
+	}//end data()
+
+	/**
+	 * A total or grouped section: one total row, or a row per group with the listed rows kept.
+	 *
+	 * @param ReportSectionSource  $source  Where the section counts.
+	 * @param array<string, mixed> $section The section.
+	 * @param array<string, mixed> $filter  The source filter, narrowed to the period.
+	 *
+	 * @return array<int, array<string, mixed>> The groups.
+	 */
+	private function aggregateGroups(ReportSectionSource $source, array $section, array $filter): array {
 		$metric = (string)($section['metric'] ?? AggregationQuery::METRIC_COUNT);
 		$field = $this->metricField(section: $section, metric: $metric);
-		if ($type === 'total') {
+		if ((string)($section['type'] ?? 'grouped') === 'total') {
 			$result = $this->run(source: $source, query: $this->query(metric: $metric, field: $field, filter: $filter, layout: null));
-			return ['groups' => [['key' => (string)($section['title'] ?? 'Total'), 'value' => $this->scalar(result: $result)]]];
+			return [['key' => (string)($section['title'] ?? 'Total'), 'value' => $this->scalar(result: $result)]];
 		}
 
 		$layout = new AggregationLayout(groupBy: ['field' => (string)$section['groupBy']]);
 		$groups = ($this->run(source: $source, query: $this->query(metric: $metric, field: $field, filter: $filter, layout: $layout))['groups'] ?? []);
 
-		return ['groups' => (new ReportSectionRows())->withListedRows(groups: $groups, rows: ($section['rows'] ?? []))];
-	}//end data()
+		return (new ReportSectionRows())->withListedRows(groups: $groups, rows: ($section['rows'] ?? []));
+	}//end aggregateGroups()
 
 	/**
 	 * A calculated metric: the expression's value over the period, rounded, with its level.
@@ -101,8 +114,29 @@ class ReportSectionQuery {
 	 * @spec openspec/specs/rapportage-bi-export/spec.md#requirement-the-system-must-support-custom-calculated-metrics
 	 */
 	private function metricData(ReportSectionSource $source, array $section, array $filter): array {
+		$value = $this->metricValue(source: $source, section: $section, filter: $filter);
+		$decimals = max(0, min(6, (int)($section['decimals'] ?? 1)));
+		if ($value !== null) {
+			$value = round($value, $decimals);
+		}
+
+		$metric = self::metricBlock(section: $section, value: $value, decimals: $decimals);
+
+		return ['groups' => [['key' => (string)($section['title'] ?? $section['key'] ?? 'Metric'), 'value' => $value]], 'metric' => $metric];
+	}//end metricData()
+
+	/**
+	 * The unrounded value of a calculated metric's expression.
+	 *
+	 * @param ReportSectionSource  $source  Where the section counts.
+	 * @param array<string, mixed> $section The section, for its expression.
+	 * @param array<string, mixed> $filter  The source filter, narrowed to the period.
+	 *
+	 * @return float|null The value, or null when the expression has none.
+	 */
+	private function metricValue(ReportSectionSource $source, array $section, array $filter): ?float {
 		$expression = new ReportMetricExpression(expression: (string)($section['expression'] ?? ''));
-		$value = $expression->evaluate(
+		return $expression->evaluate(
 			aggregate: function (string $metric, ?string $field, array $extra, array $dates) use ($source, $filter): int|float|null {
 				if ($metric === ReportMetricExpression::DATEDIFF) {
 					return $this->dateDifference(source: $source, filter: $filter, dates: $dates);
@@ -113,23 +147,27 @@ class ReportSectionQuery {
 				);
 			}
 		);
+	}//end metricValue()
 
-		$decimals = max(0, min(6, (int)($section['decimals'] ?? 1)));
-		if ($value !== null) {
-			$value = round($value, $decimals);
-		}
-
+	/**
+	 * The metric block of a calculated metric: value, decimals, unit, level and thresholds.
+	 *
+	 * @param array<string, mixed> $section  The section, for its unit and thresholds.
+	 * @param int|float|null       $value    The rounded value.
+	 * @param int                  $decimals The decimals it was rounded to.
+	 *
+	 * @return array<string, mixed> The block.
+	 */
+	private static function metricBlock(array $section, int|float|null $value, int $decimals): array {
 		$thresholds = ReportMetricLevel::thresholds(thresholds: ($section['thresholds'] ?? []));
-		$metric = [
+		return [
 			'value' => $value,
 			'decimals' => $decimals,
 			'unit' => (string)($section['unit'] ?? ''),
 			'level' => ReportMetricLevel::levelOf(value: $value, thresholds: $thresholds),
 			'thresholds' => $thresholds,
 		];
-
-		return ['groups' => [['key' => (string)($section['title'] ?? $section['key'] ?? 'Metric'), 'value' => $value]], 'metric' => $metric];
-	}//end metricData()
+	}//end metricBlock()
 
 	/**
 	 * The DATEDIFF of a calculated metric, with the caller's rights.
@@ -167,19 +205,7 @@ class ReportSectionQuery {
 	private function seriesGroups(ReportSectionSource $source, array $section, ReportPeriod $period): array {
 		$gap = strtolower((string)($section['interval'] ?? 'month'));
 		$range = ['from' => $period->from, 'to' => $period->exclusiveEnd()];
-		$query = $this->services->validator->validate(
-			input: [
-				'field' => $source->dateField,
-				'interval' => $gap,
-				'from' => $range['from'],
-				'to' => $range['to'],
-				'metric' => AggregationQuery::METRIC_COUNT,
-				'metricField' => null,
-				'filter' => $source->filter,
-				'cumulative' => false,
-			],
-			schema: $this->services->runner->findSchema(schemaRef: $source->schema, registerRef: $source->register)
-		);
+		$query = $this->seriesQuery(source: $source, gap: $gap, range: $range);
 		$groups = AggregateReportPeriods::fillGaps(
 			groups: ($this->run(source: $source, query: $query)['groups'] ?? []),
 			gap: $gap,
@@ -192,6 +218,31 @@ class ReportSectionQuery {
 
 		return $groups;
 	}//end seriesGroups()
+
+	/**
+	 * The validated count-per-interval query of a series section.
+	 *
+	 * @param ReportSectionSource               $source Where the section counts.
+	 * @param string                            $gap    The interval.
+	 * @param array{from: mixed, to: mixed}     $range  The period, its end exclusive.
+	 *
+	 * @return AggregationQuery The query.
+	 */
+	private function seriesQuery(ReportSectionSource $source, string $gap, array $range): AggregationQuery {
+		return $this->services->validator->validate(
+			input: [
+				'field' => $source->dateField,
+				'interval' => $gap,
+				'from' => $range['from'],
+				'to' => $range['to'],
+				'metric' => AggregationQuery::METRIC_COUNT,
+				'metricField' => null,
+				'filter' => $source->filter,
+				'cumulative' => false,
+			],
+			schema: $this->services->runner->findSchema(schemaRef: $source->schema, registerRef: $source->register)
+		);
+	}//end seriesQuery()
 
 	/**
 	 * The validated query of a total or grouped section.

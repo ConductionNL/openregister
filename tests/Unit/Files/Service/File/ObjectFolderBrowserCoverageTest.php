@@ -110,4 +110,39 @@ class ObjectFolderBrowserCoverageTest extends TestCase {
 
 		(new ObjectFolderBrowser(fileService: $this->fileService))->delete(object: new ObjectEntity(), nodeId: 5);
 	}//end testAnObjectWithoutAFolderIsNotFound()
+	/**
+	 * A path with an empty, `.`, `..`, backslash or NUL segment is refused as a bad path before any lookup.
+	 *
+	 * @return void
+	 */
+	public function testAPathThatIsNotPlainNamesIsRefused(): void {
+		$this->fileService->method('getObjectFolder')->willReturn($this->root);
+		$this->root->expects($this->never())->method('get');
+		$browser = new ObjectFolderBrowser(fileService: $this->fileService);
+
+		foreach (['a//b', 'a/./b', 'a/../b', 'a\\b', "a\0b"] as $path) {
+			try {
+				$browser->listFolder(object: new ObjectEntity(), path: $path);
+				self::fail('Accepted ' . json_encode($path));
+			} catch (\InvalidArgumentException $e) {
+				self::assertSame(ObjectFolderBrowser::BAD_PATH, $e->getCode(), json_encode($path));
+			}
+		}
+	}//end testAPathThatIsNotPlainNamesIsRefused()
+
+	/**
+	 * A node whose path is not below the object folder is not found, even when the id resolves.
+	 *
+	 * @return void
+	 */
+	public function testANodeOutsideTheObjectFolderIsNotFound(): void {
+		$outside = $this->createMock(File::class);
+		$outside->method('getPath')->willReturn('/openregister/files/obj-10/besluit.pdf');
+		$this->root->method('getFirstNodeById')->with(5)->willReturn($outside);
+		$this->fileService->method('getObjectFolder')->willReturn($this->root);
+		$this->fileService->expects($this->never())->method('deleteFile');
+
+		$this->expectException(NotFoundException::class);
+		(new ObjectFolderBrowser(fileService: $this->fileService))->delete(object: new ObjectEntity(), nodeId: 5);
+	}//end testANodeOutsideTheObjectFolderIsNotFound()
 }//end class

@@ -27,7 +27,7 @@ use OCA\OpenRegister\Files\Db\EntityRelationMapperInterface;
 use OCA\OpenRegister\Files\Service\File\DocumentRedactionFormats;
 use OCA\OpenRegister\Files\Service\File\DocumentRedactionServices;
 use OCA\OpenRegister\Files\Service\File\OfficeDocumentSanitizer;
-use OCA\OpenRegister\Files\Service\TextExtraction\EntityRecognitionHandler;
+use OCA\OpenRegister\Files\Service\TextExtraction\EntityRecognitionRules;
 use OCA\OpenRegister\Kernel\Contracts\Files\RedactionSettingsInterface;
 use OCA\OpenRegister\Kernel\Contracts\CapacityPolicy;
 use OCA\OpenRegister\Service\ContractBindings;
@@ -52,11 +52,11 @@ final class RedactionSettingsPortTest extends TestCase {
 
 	public function testTheFilesClassesTypeAgainstThePort(): void {
 		$this->assertSame(RedactionSettingsInterface::class, $this->parameterType(class: DocumentRedactionFormats::class, name: 'fileSettings'));
-		$this->assertSame(RedactionSettingsInterface::class, $this->parameterType(class: EntityRecognitionHandler::class, name: 'fileSettings'));
+		$this->assertSame(RedactionSettingsInterface::class, $this->parameterType(class: EntityRecognitionRules::class, name: 'fileSettings'));
 	}
 
 	public function testThePortsAreOptionalAsBefore(): void {
-		foreach ([DocumentRedactionFormats::class, EntityRecognitionHandler::class] as $class) {
+		foreach ([DocumentRedactionFormats::class, EntityRecognitionRules::class] as $class) {
 			foreach ((new ReflectionClass($class))->getConstructor()?->getParameters() ?? [] as $parameter) {
 				if ($parameter->getName() === 'fileSettings') {
 					$this->assertTrue($parameter->allowsNull());

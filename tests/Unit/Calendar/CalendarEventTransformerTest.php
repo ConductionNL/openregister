@@ -158,6 +158,24 @@ class CalendarEventTransformerTest extends TestCase {
 		$this->assertSame('Kerkstraat 42', $result['objects'][0]['LOCATION'][0]);
 	}
 
+	public function testAnEmptyLocationValueAddsNoLocation(): void {
+		$object = $this->createObjectEntity([
+			'startdatum' => '2026-03-25',
+			'naam' => 'Test',
+			'locatie' => '',
+		]);
+		$config = [
+			'enabled' => true,
+			'dtstart' => 'startdatum',
+			'titleTemplate' => '{naam}',
+			'locationField' => 'locatie',
+		];
+
+		$result = $this->transformer->transform($object, new CalendarDefinition($this->schema, $config));
+
+		$this->assertArrayNotHasKey('LOCATION', $result['objects'][0]);
+	}
+
 	public function testStatusMappingWithConfiguredMapping(): void {
 		$object = $this->createObjectEntity([
 			'startdatum' => '2026-03-25',

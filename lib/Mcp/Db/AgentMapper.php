@@ -105,26 +105,7 @@ class AgentMapper extends QBMapper implements AgentMapperInterface {
 	 * @throws \Exception If user doesn't have read permission
 	 */
 	public function find(int $id): Agent {
-		// Verify RBAC permission to read.
-		$this->verifyRbacPermission(
-			action: 'read',
-			entityType: 'agent'
-		);
-
-		$qb = $this->db->getQueryBuilder();
-
-		$qb->select('*')
-			->from($this->tableName)
-			->where($qb->expr()->eq('id', $qb->createNamedParameter($id, IQueryBuilder::PARAM_INT)));
-
-		// Apply organisation filter, allowing NULL organisation for legacy/global agents.
-		$this->applyOrganisationFilter(
-			qb: $qb,
-			columnName: 'organisation',
-			allowNullOrg: true
-		);
-
-		return $this->findEntity(query: $qb);
+		return $this->findOneBy(column: 'id', value: $id);
 	}//end find()
 
 	/**
@@ -139,27 +120,42 @@ class AgentMapper extends QBMapper implements AgentMapperInterface {
 	 * @throws \Exception If user doesn't have read permission
 	 */
 	public function findByUuid(string $uuid): Agent {
-		// Verify RBAC permission to read.
-		$this->verifyRbacPermission(
-			action: 'read',
-			entityType: 'agent'
-		);
+		return $this->findOneBy(column: 'uuid', value: $uuid);
+	}//end findByUuid()
+
+	/**
+	 * Find the one agent whose column holds the value, inside the active organisation.
+	 *
+	 * Checks the read permission first. NULL organisation stays allowed for
+	 * legacy and global agents. An int value binds as an integer, anything
+	 * else as a string.
+	 *
+	 * @param string     $column The column to match.
+	 * @param int|string $value  The value to match.
+	 *
+	 * @return Agent The agent entity
+	 *
+	 * @throws DoesNotExistException
+	 * @throws MultipleObjectsReturnedException
+	 * @throws \Exception If user doesn't have read permission
+	 */
+	private function findOneBy(string $column, int|string $value): Agent {
+		$this->verifyRbacPermission(action: 'read', entityType: 'agent');
+
+		$type = IQueryBuilder::PARAM_STR;
+		if (is_int($value) === true) {
+			$type = IQueryBuilder::PARAM_INT;
+		}
 
 		$qb = $this->db->getQueryBuilder();
-
 		$qb->select('*')
 			->from($this->tableName)
-			->where($qb->expr()->eq('uuid', $qb->createNamedParameter($uuid, IQueryBuilder::PARAM_STR)));
+			->where($qb->expr()->eq($column, $qb->createNamedParameter($value, $type)));
 
-		// Apply organisation filter, allowing NULL organisation for legacy/global agents.
-		$this->applyOrganisationFilter(
-			qb: $qb,
-			columnName: 'organisation',
-			allowNullOrg: true
-		);
+		$this->applyOrganisationFilter(qb: $qb, columnName: 'organisation', allowNullOrg: true);
 
 		return $this->findEntity(query: $qb);
-	}//end findByUuid()
+	}//end findOneBy()
 
 	/**
 	 * Find agents accessible by a user in an organisation
@@ -408,21 +404,7 @@ class AgentMapper extends QBMapper implements AgentMapperInterface {
 		 */
 
 		if ($entity instanceof Agent) {
-			// Ensure UUID is set.
-			$uuid = $entity->getUuid();
-			if ($uuid === null || $uuid === '' || trim($uuid) === '') {
-				$newUuid = \Symfony\Component\Uid\Uuid::v4()->toRfc4122();
-				$entity->setUuid($newUuid);
-			}
-
-			// Set timestamps if not already set.
-			if ($entity->getCreated() === null) {
-				$entity->setCreated(new DateTime());
-			}
-
-			if ($entity->getUpdated() === null) {
-				$entity->setUpdated(new DateTime());
-			}
+			$this->stampNewAgent(agent: $entity);
 		}
 
 		// Auto-set organisation from active session.
@@ -435,6 +417,28 @@ class AgentMapper extends QBMapper implements AgentMapperInterface {
 
 		return $entity;
 	}//end insert()
+
+	/**
+	 * Give a new agent a UUID and its created and updated times, where they are not set yet.
+	 *
+	 * @param Agent $agent The agent about to be inserted.
+	 *
+	 * @return void
+	 */
+	private function stampNewAgent(Agent $agent): void {
+		$uuid = $agent->getUuid();
+		if ($uuid === null || trim($uuid) === '') {
+			$agent->setUuid(\Symfony\Component\Uid\Uuid::v4()->toRfc4122());
+		}
+
+		if ($agent->getCreated() === null) {
+			$agent->setCreated(new DateTime());
+		}
+
+		if ($agent->getUpdated() === null) {
+			$agent->setUpdated(new DateTime());
+		}
+	}//end stampNewAgent()
 
 	/**
 	 * Update an existing agent
@@ -553,19 +557,31 @@ class AgentMapper extends QBMapper implements AgentMapperInterface {
 				continue;
 			}
 
-			if ($field === 'active') {
-				$qb->andWhere($qb->expr()->eq($field, $qb->createNamedParameter((bool)$value, IQueryBuilder::PARAM_BOOL)));
-				continue;
-			}
-
 			if (is_array($value) === true) {
 				$qb->andWhere($qb->expr()->in($field, $qb->createNamedParameter($value, IQueryBuilder::PARAM_STR_ARRAY)));
 				continue;
 			}
 
-			$qb->andWhere($qb->expr()->eq($field, $qb->createNamedParameter($value, IQueryBuilder::PARAM_STR)));
+			[$bound, $type] = $this->agentFilterBinding(field: $field, value: $value);
+			$qb->andWhere($qb->expr()->eq($field, $qb->createNamedParameter($bound, $type)));
 		}
 	}//end applyAgentFilters()
+
+	/**
+	 * How one scalar agent filter binds: `active` as a boolean, anything else as a string.
+	 *
+	 * @param int|string $field The column name.
+	 * @param mixed      $value The filter value.
+	 *
+	 * @return array{0: mixed, 1: int|string} The value to bind and its parameter type.
+	 */
+	private function agentFilterBinding(int|string $field, mixed $value): array {
+		if ($field === 'active') {
+			return [(bool)$value, IQueryBuilder::PARAM_BOOL];
+		}
+
+		return [$value, IQueryBuilder::PARAM_STR];
+	}//end agentFilterBinding()
 
 	/**
 	 * Normalise a caller-supplied sort direction to 'ASC' or 'DESC'.

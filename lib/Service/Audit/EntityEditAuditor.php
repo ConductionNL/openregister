@@ -121,16 +121,27 @@ final class EntityEditAuditor {
 
 		$changed = ['slug' => $this->identity(entity: $new)['slug'], 'fields' => $fields];
 		if ($new instanceof OrganisationInterface === false) {
-			$changed = [
-				'slug' => $new->getSlug(),
-				'versionBefore' => $old->getVersion(),
-				'versionAfter' => $new->getVersion(),
-				'fields' => $fields,
-			];
+			$changed = self::versions(old: $old, new: $new) + ['fields' => $fields];
 		}
 
 		return $this->write(row: $this->row(entity: $new, verb: 'updated', changed: $changed));
 	}//end recordUpdated()
+
+	/**
+	 * A versioned entity's slug and its version before and after the edit.
+	 *
+	 * @param Schema|Register $old The entity before.
+	 * @param Schema|Register $new The entity after.
+	 *
+	 * @return array{slug: mixed, versionBefore: mixed, versionAfter: mixed}
+	 */
+	private static function versions(Schema|Register $old, Schema|Register $new): array {
+		return [
+			'slug' => $new->getSlug(),
+			'versionBefore' => $old->getVersion(),
+			'versionAfter' => $new->getVersion(),
+		];
+	}//end versions()
 
 	/**
 	 * Record a deleted schema or register, its definition kept only as a hash.
@@ -169,23 +180,32 @@ final class EntityEditAuditor {
 				continue;
 			}
 
-			$before = ($old[$key] ?? null);
-			$after  = ($new[$key] ?? null);
-			if ($key === 'properties') {
-				$fields = array_merge($fields, $this->propertyChanges(old: $before, new: $after));
-				continue;
-			}
-
-			if (in_array($key, self::KEYED, true) === true && $this->isMap(value: $before) === true && $this->isMap(value: $after) === true) {
-				$fields = array_merge($fields, $this->keyedChanges(prefix: $key, old: (array)$before, new: (array)$after));
-				continue;
-			}
-
-			$fields = array_merge($fields, $this->change(path: (string)$key, old: $before, new: $after));
-		}//end foreach
+			$fields = array_merge($fields, $this->fieldChanges(key: $key, before: ($old[$key] ?? null), after: ($new[$key] ?? null)));
+		}
 
 		return $fields;
 	}//end diff()
+
+	/**
+	 * The changes to one top-level field: per property, per key of a keyed map, or the field as one value.
+	 *
+	 * @param string|int $key    The field.
+	 * @param mixed      $before Its value before.
+	 * @param mixed      $after  Its value after.
+	 *
+	 * @return list<array<string, mixed>>
+	 */
+	private function fieldChanges(string|int $key, mixed $before, mixed $after): array {
+		if ($key === 'properties') {
+			return $this->propertyChanges(old: $before, new: $after);
+		}
+
+		if (in_array($key, self::KEYED, true) === true && $this->isMap(value: $before) === true && $this->isMap(value: $after) === true) {
+			return $this->keyedChanges(prefix: (string)$key, old: (array)$before, new: (array)$after);
+		}
+
+		return $this->change(path: (string)$key, old: $before, new: $after);
+	}//end fieldChanges()
 
 	/**
 	 * Per property and per keyword changes; a new or removed property is one entry.
@@ -200,19 +220,31 @@ final class EntityEditAuditor {
 		$new     = (array)($new ?? []);
 		$changes = [];
 		foreach ($this->keysOf(old: $old, new: $new) as $name) {
-			$path = 'properties.' . $name;
-			if (array_key_exists($name, $old) === false || array_key_exists($name, $new) === false
-				|| $this->isMap(value: $old[$name]) === false || $this->isMap(value: $new[$name]) === false
-			) {
-				$changes = array_merge($changes, $this->change(path: $path, old: ($old[$name] ?? null), new: ($new[$name] ?? null)));
-				continue;
-			}
-
-			$changes = array_merge($changes, $this->keyedChanges(prefix: $path, old: $old[$name], new: $new[$name]));
+			$changes = array_merge(
+				$changes,
+				$this->oneProperty(path: 'properties.' . $name, before: ($old[$name] ?? null), after: ($new[$name] ?? null))
+			);
 		}
 
 		return $changes;
 	}//end propertyChanges()
+
+	/**
+	 * One property's changes: per keyword when it is a map on both sides, else the property as one value (added, removed or replaced).
+	 *
+	 * @param string $path   The property's path.
+	 * @param mixed  $before The property before, null when absent.
+	 * @param mixed  $after  The property after, null when absent.
+	 *
+	 * @return list<array<string, mixed>>
+	 */
+	private function oneProperty(string $path, mixed $before, mixed $after): array {
+		if ($this->isMap(value: $before) === true && $this->isMap(value: $after) === true) {
+			return $this->keyedChanges(prefix: $path, old: $before, new: $after);
+		}
+
+		return $this->change(path: $path, old: $before, new: $after);
+	}//end oneProperty()
 
 	/**
 	 * Per key changes under a prefix.
@@ -440,38 +472,62 @@ final class EntityEditAuditor {
 	 * @return AuditTrail
 	 */
 	private function row(Schema|Register|OrganisationInterface $entity, string $verb, array $changed): AuditTrail {
-		$user  = $this->userSession->getUser();
 		$cause = WriteCause::current();
 
 		$row = new AuditTrail();
 		$row->setUuid(Uuid::v4()->toRfc4122());
 		// REQ-HSA-011: configuration history, read apart from record history.
 		$row->setCategory(AuditCategory::ADMINISTRATIVE);
-		$row->setUser($user?->getUID() ?? 'system');
-		$row->setUserName($user?->getDisplayName() ?? 'System');
+		$this->setActor(row: $row);
 		$row->setOrganisationId($this->organisationOf(entity: $entity));
 		$row->setChanged($changed);
 		$row->setCause($cause['cause']);
 		$row->setCauseRun($cause['run']);
 		$row->setCreated(new DateTime());
+		self::nameEntity(row: $row, entity: $entity, verb: $verb);
+
+		return $row;
+	}//end row()
+
+	/**
+	 * Set who made the edit: the signed-in user, or the system.
+	 *
+	 * @param AuditTrail $row The row.
+	 *
+	 * @return void
+	 */
+	private function setActor(AuditTrail $row): void {
+		$user = $this->userSession->getUser();
+		$row->setUser($user?->getUID() ?? 'system');
+		$row->setUserName($user?->getDisplayName() ?? 'System');
+	}//end setActor()
+
+	/**
+	 * Set the row's action, and the schema or register it names, by the kind of entity edited.
+	 *
+	 * @param AuditTrail                             $row    The row.
+	 * @param Schema|Register|OrganisationInterface $entity The entity edited.
+	 * @param string                                 $verb   created, updated or deleted.
+	 *
+	 * @return void
+	 */
+	private static function nameEntity(AuditTrail $row, Schema|Register|OrganisationInterface $entity, string $verb): void {
 		if ($entity instanceof Schema) {
 			$row->setAction('schema.' . $verb);
 			$row->setSchema($entity->getId());
 			$row->setSchemaUuid($entity->getUuid());
-			return $row;
+			return;
 		}
 
 		if ($entity instanceof OrganisationInterface) {
 			$row->setAction('organisation.' . $verb);
-			return $row;
+			return;
 		}
 
 		$row->setAction('register.' . $verb);
 		$row->setRegister($entity->getId());
 		$row->setRegisterUuid($entity->getUuid());
-
-		return $row;
-	}//end row()
+	}//end nameEntity()
 
 	/**
 	 * The organisation a row belongs to: the entity's own, or the organisation itself.

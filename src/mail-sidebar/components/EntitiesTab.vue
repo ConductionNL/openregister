@@ -83,6 +83,91 @@ const ICONS = {
 
 const PHONE_RE = /(?:(?:\+|00)\d{1,3}[\s-]?)?(?:\(0\)|0)?(?:[\s-]?\d){8,12}\d/g
 
+/**
+ * Whether a participant has a display name of its own.
+ *
+ * @param {object|null} p The participant
+ * @return {boolean} True when its label is not just its address
+ */
+function hasOwnLabel(p) {
+	return Boolean(p?.label) && p.label !== p.email
+}
+
+/**
+ * Add the senders that have a display name, first: the board lists who wrote
+ * before what they wrote.
+ *
+ * @param {object} envelope The message envelope
+ * @param {Function} add Adds one entity
+ * @return {void}
+ */
+function addSenders(envelope, add) {
+	for (const p of envelope.from || []) {
+		if (hasOwnLabel(p)) add('PERSON', p.label, 'sender')
+	}
+}
+
+/**
+ * Add every participant's address and display name.
+ *
+ * @param {object} envelope The message envelope
+ * @param {Function} add Adds one entity
+ * @return {void}
+ */
+function addParticipants(envelope, add) {
+	const participants = [
+		...(envelope.from || []),
+		...(envelope.to || []),
+		...(envelope.cc || []),
+	]
+	for (const p of participants) {
+		if (p?.email) add('EMAIL', p.email)
+		if (hasOwnLabel(p)) add('PERSON', p.label)
+	}
+}
+
+/**
+ * The message body as plain text, HTML stripped when needed.
+ *
+ * @param {object} envelope The message envelope
+ * @return {string} The text
+ */
+function plainBody(envelope) {
+	const body = envelope.body || ''
+	if (!envelope.hasHtmlBody) {
+		return body
+	}
+	return new DOMParser().parseFromString(body, 'text/html').body.textContent || ''
+}
+
+const ANY_MATCH = () => true
+const AS_FOUND = (m) => m
+
+/**
+ * What the body text is searched for, in this order. A phone number needs at
+ * least 9 digits, to weed out times and short numbers.
+ */
+const BODY_KINDS = [
+	{ type: 'ADDRESS', re: ADDRESS_RE, keep: ANY_MATCH, clean: AS_FOUND },
+	{ type: 'EMAIL', re: EMAIL_RE, keep: ANY_MATCH, clean: AS_FOUND },
+	{ type: 'IBAN', re: IBAN_RE, keep: ANY_MATCH, clean: (m) => m.replace(/\s+/g, '') },
+	{ type: 'URL', re: URL_RE, keep: ANY_MATCH, clean: AS_FOUND },
+	{ type: 'PHONE', re: PHONE_RE, keep: (m) => m.replace(/\D/g, '').length >= 9, clean: (m) => m.trim() },
+]
+
+/**
+ * Add what the body text names, kind by kind.
+ *
+ * @param {string} body The plain text
+ * @param {Function} add Adds one entity
+ * @return {void}
+ */
+function addBodyEntities(body, add) {
+	for (const kind of BODY_KINDS) {
+		(body.match(kind.re) || []).filter(kind.keep).forEach((m) => add(kind.type, kind.clean(m)))
+	}
+}
+
 export default {
 	name: 'EntitiesTab',
 	components: { AccountOutline, BankOutline, EmailOutline, LinkVariant, MapMarkerOutline, PhoneOutline, Pound },
@@ -182,39 +267,9 @@ export default {
 				out.push(role ? { id: key, type, value: clean, role } : { id: key, type, value: clean })
 			}
 
-			// The sender first: the board lists who wrote before what they wrote.
-			for (const p of envelope.from || []) {
-				if (p?.label && p.label !== p.email) add('PERSON', p.label, 'sender')
-			}
-
-			// Envelope participants — people (display names) and their addresses.
-			const participants = [
-				...(envelope.from || []),
-				...(envelope.to || []),
-				...(envelope.cc || []),
-			]
-			for (const p of participants) {
-				if (p?.email) add('EMAIL', p.email)
-				if (p?.label && p.label !== p.email) add('PERSON', p.label)
-			}
-
-			// Body — plain text (strip HTML when needed).
-			let body = envelope.body || ''
-			if (envelope.hasHtmlBody) {
-				body =
-					new DOMParser().parseFromString(body, 'text/html').body
-						.textContent || ''
-			}
-			for (const m of body.match(ADDRESS_RE) || []) add('ADDRESS', m)
-			for (const m of body.match(EMAIL_RE) || []) add('EMAIL', m)
-			for (const m of body.match(IBAN_RE) || [])
-				add('IBAN', m.replace(/\s+/g, ''))
-			for (const m of body.match(URL_RE) || []) add('URL', m)
-			for (const m of body.match(PHONE_RE) || []) {
-				// Require at least 9 digits to weed out times / short numbers.
-				if (m.replace(/\D/g, '').length >= 9) add('PHONE', m.trim())
-			}
-
+			addSenders(envelope, add)
+			addParticipants(envelope, add)
+			addBodyEntities(plainBody(envelope), add)
 			return out
 		},
 	},

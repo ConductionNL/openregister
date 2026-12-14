@@ -30,7 +30,7 @@ use OCA\OpenRegister\Db\SchemaMapperInterface;
 use OCA\OpenRegister\Event\ObjectTransitionedEvent;
 use OCA\OpenRegister\Search\Listener\AggregationThresholdListener;
 use OCA\OpenRegister\Search\Service\Aggregation\ThresholdEvaluationService;
-use OCA\OpenRegister\Service\Deferral\ListenerDeferralInterface;
+use OCA\OpenRegister\Kernel\Contracts\Core\ListenerDeferralInterface;
 use OCP\EventDispatcher\Event;
 use PHPUnit\Framework\TestCase;
 
@@ -71,7 +71,7 @@ final class AggregationThresholdListenerEventsTest extends TestCase {
 		);
 		$deferral = $this->createMock(ListenerDeferralInterface::class);
 		$deferral->method('isDeferralEnabled')->willReturn(false);
-		$deferral->expects($this->never())->method('defer');
+		$deferral->expects($this->never())->method('deferEntry');
 
 		return new AggregationThresholdListener(schemaMapper: $schemas, evaluator: $evaluator, deferral: $deferral);
 	}//end inlineListener()

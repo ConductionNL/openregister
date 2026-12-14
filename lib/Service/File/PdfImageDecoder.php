@@ -104,16 +104,7 @@ final class PdfImageDecoder {
 	 * @spec openspec/specs/image-anonymisation/spec.md#requirement-decided-regions-are-burned-into-the-pixels-req-ais-003
 	 */
 	public function pageImage(int $page): PDFObject {
-		$images = [];
-		$xobjects = $this->dictionary(value: ($this->resources(page: $this->doc->get_page($page - 1))['XObject'] ?? null));
-		foreach ((array)($xobjects?->get_keys() ?? []) as $key) {
-			$oid = $this->reference(value: $xobjects[$key]);
-			$object = $this->objectOf(oid: $oid);
-			if (($object instanceof PDFObject) === true && $this->name(value: $object['Subtype']) === 'Image') {
-				$images[$oid] = $object;
-			}
-		}
-
+		$images = $this->imagesOn(page: $page);
 		if (count($images) !== 1) {
 			throw new PdfImageUnreadableException(
 				reason: sprintf('page %d holds %d images, so the region\'s box addresses no single image.', $page, count($images))
@@ -122,6 +113,27 @@ final class PdfImageDecoder {
 
 		return array_values($images)[0];
 	}//end pageImage()
+
+	/**
+	 * The image XObjects a page's resources name, each object once.
+	 *
+	 * @param int $page The 1-based page number.
+	 *
+	 * @return array<int|string, PDFObject> The images, by object id.
+	 */
+	private function imagesOn(int $page): array {
+		$images   = [];
+		$xobjects = $this->dictionary(value: ($this->resources(page: $this->doc->get_page($page - 1))['XObject'] ?? null));
+		foreach ((array)($xobjects?->get_keys() ?? []) as $key) {
+			$oid    = $this->reference(value: $xobjects[$key]);
+			$object = $this->objectOf(oid: $oid);
+			if (($object instanceof PDFObject) === true && $this->name(value: $object['Subtype']) === 'Image') {
+				$images[$oid] = $object;
+			}
+		}
+
+		return $images;
+	}//end imagesOn()
 
 	/**
 	 * Empty the XMP metadata stream an image carries, so its old metadata does not survive the rebuild.
@@ -197,12 +209,8 @@ final class PdfImageDecoder {
 			throw new PdfImageUnreadableException(reason: 'the image is a stencil mask.');
 		}
 
-		$space = $this->colourSpace(value: (string)($image['ColorSpace'] ?? ''));
-		$components = (self::COMPONENTS[$this->name(value: $space) ?? ''] ?? null);
-		if (preg_match('/^\[\s*\/ICCBased\b/', $space) === 1) {
-			$components = $this->iccComponents(space: $space);
-		}
-
+		$space      = $this->colourSpace(value: (string)($image['ColorSpace'] ?? ''));
+		$components = $this->componentsOf(space: $space);
 		$bits = (int)(string)($image['BitsPerComponent'] ?? '8');
 		if (in_array($components, [1, 3], true) === false || $bits !== 8) {
 			throw new PdfImageUnreadableException(
@@ -212,6 +220,21 @@ final class PdfImageDecoder {
 
 		return $components;
 	}//end components()
+
+	/**
+	 * The component count of a colour space: a device space's own, or what an ICC profile declares.
+	 *
+	 * @param string $space The colour space.
+	 *
+	 * @return int|null The count, or null when unknown.
+	 */
+	private function componentsOf(string $space): ?int {
+		if (preg_match('/^\[\s*\/ICCBased\b/', $space) === 1) {
+			return $this->iccComponents(space: $space);
+		}
+
+		return (self::COMPONENTS[$this->name(value: $space) ?? ''] ?? null);
+	}//end componentsOf()
 
 	/**
 	 * The component count an ICC-based colour space's profile stream declares.
@@ -244,13 +267,28 @@ final class PdfImageDecoder {
 	 * @return GdImage The raster.
 	 */
 	private function decode(PDFObject $image, array $size): GdImage {
-		[$width, $height, $components] = $size;
 		$filters = self::filters(image: $image);
-		$jpeg = self::jpegBytes(image: $image, filters: $filters);
+		$jpeg    = self::jpegBytes(image: $image, filters: $filters);
 		if ($jpeg !== null) {
 			return self::jpegRaster(bytes: $jpeg, size: $size);
 		}
 
+		return self::pixelRaster(samples: self::rawSamples(image: $image, filters: $filters, size: $size), size: $size);
+	}//end decode()
+
+	/**
+	 * The raw samples of an unencoded or Flate image, exactly as many as its size declares.
+	 *
+	 * @param PDFObject                     $image   The image XObject.
+	 * @param list<string>                  $filters Its filter names.
+	 * @param array{0: int, 1: int, 2: int} $size    Width, height and colour components.
+	 *
+	 * @throws PdfImageUnreadableException When the encoding is another, or the samples do not fit the size.
+	 *
+	 * @return string The samples.
+	 */
+	private static function rawSamples(PDFObject $image, array $filters, array $size): string {
+		[$width, $height, $components] = $size;
 		$samples = false;
 		if (in_array($filters, [[], ['FlateDecode']], true) === true) {
 			$samples = $image->get_stream(false);
@@ -262,8 +300,8 @@ final class PdfImageDecoder {
 			);
 		}
 
-		return self::pixelRaster(samples: $samples, size: $size);
-	}//end decode()
+		return $samples;
+	}//end rawSamples()
 
 	/**
 	 * The JPEG bytes of an image, bare or wrapped in ASCII85 (reportlab's default output).
@@ -324,21 +362,34 @@ final class PdfImageDecoder {
 		$offset = 0;
 		for ($y = 0; $y < $height; $y++) {
 			for ($x = 0; $x < $width; $x++) {
-				$red = ord($samples[$offset]);
-				$green = $red;
-				$blue = $red;
-				if ($components === 3) {
-					$green = ord($samples[($offset + 1)]);
-					$blue = ord($samples[($offset + 2)]);
-				}
-
-				imagesetpixel($raster, $x, $y, (($red << 16) | ($green << 8) | $blue));
+				imagesetpixel($raster, $x, $y, self::colourAt(samples: $samples, offset: $offset, components: $components));
 				$offset += $components;
 			}
 		}
 
 		return $raster;
 	}//end pixelRaster()
+
+	/**
+	 * The truecolour value of the pixel whose samples start at an offset: grey repeated, or red, green, blue.
+	 *
+	 * @param string $samples    The samples.
+	 * @param int    $offset     Where the pixel's first sample is.
+	 * @param int    $components 1 (grey) or 3 (RGB).
+	 *
+	 * @return int The colour, 0xRRGGBB.
+	 */
+	private static function colourAt(string $samples, int $offset, int $components): int {
+		$red   = ord($samples[$offset]);
+		$green = $red;
+		$blue  = $red;
+		if ($components === 3) {
+			$green = ord($samples[($offset + 1)]);
+			$blue  = ord($samples[($offset + 2)]);
+		}
+
+		return (($red << 16) | ($green << 8) | $blue);
+	}//end colourAt()
 
 	/**
 	 * The filter names of an image's stream, in order.

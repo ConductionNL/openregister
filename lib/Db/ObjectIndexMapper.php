@@ -227,7 +227,7 @@ class ObjectIndexMapper implements ObjectIndexInvalidatorInterface {
 		foreach ($rows as $row) {
 			$uuid = self::rowUuid(row: $row);
 			if ($uuid !== null) {
-				$this->upsert(ids: $ids, uuid: $uuid, row: $row);
+				$this->upsert(entry: new ObjectIndexEntry(ids: $ids, uuid: $uuid, values: self::indexValues(row: $row)));
 			}
 		}
 	}//end upsertRows()
@@ -538,8 +538,9 @@ class ObjectIndexMapper implements ObjectIndexInvalidatorInterface {
 			$columns = [['uuid']];
 		}
 
+		$probe = new ObjectIndexProbe(identifier: $identifier, includeDeleted: $includeDeleted, registerIdScope: $registerIdScope);
 		foreach ($columns as $set) {
-			$tables = $this->locateIn(identifier: $identifier, columns: $set, includeDeleted: $includeDeleted, registerIdScope: $registerIdScope);
+			$tables = $this->locateIn(probe: $probe, columns: $set);
 			if ($tables !== []) {
 				return $tables;
 			}
@@ -583,19 +584,17 @@ class ObjectIndexMapper implements ObjectIndexInvalidatorInterface {
 	/**
 	 * The magic tables whose index rows match the identifier in one of the columns.
 	 *
-	 * @param string   $identifier      The identifier.
-	 * @param string[] $columns         The index columns to compare.
-	 * @param bool     $includeDeleted  Whether a soft-deleted row counts.
-	 * @param int|null $registerIdScope The register to stay inside.
+	 * @param ObjectIndexProbe $probe   The identifier, whether a soft-deleted row counts and the register to stay inside.
+	 * @param string[]         $columns The index columns to compare.
 	 *
 	 * @return string[] Unprefixed magic table names.
 	 */
-	private function locateIn(string $identifier, array $columns, bool $includeDeleted, ?int $registerIdScope): array {
+	private function locateIn(ObjectIndexProbe $probe, array $columns): array {
 		$qb = $this->db->getQueryBuilder();
-		$match = array_map(fn (string $column) => $qb->expr()->eq($column, $qb->createNamedParameter($identifier)), $columns);
+		$match = array_map(fn (string $column) => $qb->expr()->eq($column, $qb->createNamedParameter($probe->identifier)), $columns);
 		$qb->select('register_id', 'schema_id')->from(self::TABLE)->where($qb->expr()->orX(...$match));
-		self::andWhereLive(qb: $qb, includeDeleted: $includeDeleted);
-		self::andWhereRegister(qb: $qb, registerIdScope: $registerIdScope);
+		self::andWhereLive(qb: $qb, includeDeleted: $probe->includeDeleted);
+		self::andWhereRegister(qb: $qb, registerIdScope: $probe->registerIdScope);
 		$qb->orderBy('register_id')->addOrderBy('schema_id')->setMaxResults(50);
 
 		$tables = [];
@@ -662,16 +661,13 @@ class ObjectIndexMapper implements ObjectIndexInvalidatorInterface {
 	/**
 	 * Update the row's index entry, or insert it when there is none.
 	 *
-	 * @param array{0: int, 1: int} $ids  The register and schema ids.
-	 * @param string                $uuid The row's uuid.
-	 * @param array<string, mixed>  $row  The row as written.
+	 * @param ObjectIndexEntry $entry The table's ids, the row's uuid and the index columns.
 	 *
 	 * @return void
 	 */
-	private function upsert(array $ids, string $uuid, array $row): void {
-		$values = self::indexValues(row: $row);
-		if ($this->updateRow(ids: $ids, uuid: $uuid, values: $values) <= 0) {
-			$this->insertRow(ids: $ids, uuid: $uuid, values: $values);
+	private function upsert(ObjectIndexEntry $entry): void {
+		if ($this->updateRow(entry: $entry) <= 0) {
+			$this->insertRow(entry: $entry);
 		}
 	}//end upsert()
 
@@ -693,20 +689,18 @@ class ObjectIndexMapper implements ObjectIndexInvalidatorInterface {
 	/**
 	 * Update the row's index entry.
 	 *
-	 * @param array{0: int, 1: int} $ids    The register and schema ids.
-	 * @param string                $uuid   The row's uuid.
-	 * @param array<string, mixed>  $values The index columns to set.
+	 * @param ObjectIndexEntry $entry The table's ids, the row's uuid and the index columns to set.
 	 *
 	 * @return int The number of index rows updated.
 	 */
-	private function updateRow(array $ids, string $uuid, array $values): int {
+	private function updateRow(ObjectIndexEntry $entry): int {
 		$update = $this->db->getQueryBuilder();
 		$update->update(self::TABLE);
-		foreach ($values as $column => $value) {
+		foreach ($entry->values as $column => $value) {
 			$update->set($column, $update->createNamedParameter($value));
 		}
 
-		$this->whereRows(qb: $update, ids: $ids, uuids: [$uuid]);
+		$this->whereRows(qb: $update, ids: $entry->ids, uuids: [$entry->uuid]);
 
 		return (int)$update->executeStatement();
 	}//end updateRow()
@@ -714,19 +708,17 @@ class ObjectIndexMapper implements ObjectIndexInvalidatorInterface {
 	/**
 	 * Insert the row's index entry.
 	 *
-	 * @param array{0: int, 1: int} $ids    The register and schema ids.
-	 * @param string                $uuid   The row's uuid.
-	 * @param array<string, mixed>  $values The index columns to set.
+	 * @param ObjectIndexEntry $entry The table's ids, the row's uuid and the index columns to set.
 	 *
 	 * @return void
 	 */
-	private function insertRow(array $ids, string $uuid, array $values): void {
+	private function insertRow(ObjectIndexEntry $entry): void {
 		$insert = $this->db->getQueryBuilder();
 		$insert->insert(self::TABLE)
-			->setValue('uuid', $insert->createNamedParameter($uuid))
-			->setValue('register_id', $insert->createNamedParameter($ids[0], IQueryBuilder::PARAM_INT))
-			->setValue('schema_id', $insert->createNamedParameter($ids[1], IQueryBuilder::PARAM_INT));
-		foreach ($values as $column => $value) {
+			->setValue('uuid', $insert->createNamedParameter($entry->uuid))
+			->setValue('register_id', $insert->createNamedParameter($entry->ids[0], IQueryBuilder::PARAM_INT))
+			->setValue('schema_id', $insert->createNamedParameter($entry->ids[1], IQueryBuilder::PARAM_INT));
+		foreach ($entry->values as $column => $value) {
 			$insert->setValue($column, $insert->createNamedParameter($value));
 		}
 

@@ -247,4 +247,26 @@ describe('RedactionDialog', () => {
 		expect(avgStore.applyRedaction).toHaveBeenCalledWith('case-1', { field: 'email', after: '[weggelakt]', ground: 'art-10-2e' })
 		expect(ctx.emitted).toEqual([['redacted']])
 	})
+
+	it('reports the store error first, then the thrown message, then a fixed text', () => {
+		const ctx = context(RedactionDialog, { caseId: 'case-1' })
+
+		avgStore.getError = 'Store says no'
+		expect(ctx.failureMessage(new Error('thrown'))).toBe('Store says no')
+		delete avgStore.getError
+		expect(ctx.failureMessage(new Error('thrown'))).toBe('thrown')
+		expect(ctx.failureMessage({})).toBe('Redaction failed')
+	})
+
+	it('keeps the form open with the failure message when applying fails', async () => {
+		avgStore.applyRedaction = jest.fn().mockRejectedValue(new Error('HTTP 500'))
+		const ctx = context(RedactionDialog, { caseId: 'case-1' })
+		ctx.form.field = 'email'
+		ctx.form.ground = 'art-10-2e'
+
+		await ctx.onSubmit()
+		expect(ctx.error).toBe('HTTP 500')
+		expect(ctx.saving).toBe(false)
+		expect(ctx.emitted).toEqual([])
+	})
 })

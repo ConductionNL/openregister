@@ -34,9 +34,11 @@ use OCA\OpenRegister\Db\ConfigurationMapperInterface;
 use OCA\OpenRegister\Db\ObjectEntity;
 use OCA\OpenRegister\Db\Register;
 use OCA\OpenRegister\Db\Schema;
+use OCA\OpenRegister\Service\Configuration\AppImport;
 use OCA\OpenRegister\Service\Configuration\AppImportJobRecorder;
 use OCA\OpenRegister\Service\Configuration\CacheHandler;
 use OCA\OpenRegister\Service\Configuration\ConfigurationGitHosts;
+use OCA\OpenRegister\Service\Configuration\ConfigurationFileImport;
 use OCA\OpenRegister\Service\Configuration\ConfigurationServicePlatform;
 use OCA\OpenRegister\Service\Configuration\ConfigurationTransferHandlers;
 use OCA\OpenRegister\Service\Configuration\ExportHandler;
@@ -477,7 +479,9 @@ class ConfigurationService implements ConfigurationServiceInterface {
 	 * @spec openspec/changes/retrofit-2026-05-24-b-svc-report-import-link/tasks.md#task-6
 	 */
 	public function importFromFilePath(string $appId, string $filePath, string $version, bool $force = false): array {
-		return $this->getImportHandler()->importFromFilePath(appId: $appId, filePath: $filePath, version: $version, force: $force);
+		return $this->getImportHandler()->importFile(
+			import: new ConfigurationFileImport(appId: $appId, filePath: $filePath, version: $version, force: $force)
+		);
 	}//end importFromFilePath()
 
 	/**
@@ -524,7 +528,9 @@ class ConfigurationService implements ConfigurationServiceInterface {
 		// the CLI cron path instead of denying them as anonymous every boot.
 		// NOSEMGREP: php.lang.security.exec-use.exec-use -- SystemOperationContext is a scope flag, no process is started.
 		return SystemOperationContext::run(
-			fn (): array => $this->getImportHandler()->importFromApp(appId: $appId, data: $data, version: $version, force: $force)
+			fn (): array => $this->getImportHandler()->importApp(
+				import: new AppImport(appId: $appId, data: $data, version: $version, force: $force)
+			)
 		);
 	}//end importFromApp()
 

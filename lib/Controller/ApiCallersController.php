@@ -187,11 +187,7 @@ class ApiCallersController extends Controller {
 			$rows = $this->records->findInPeriod(period: $period);
 		} catch (Throwable $e) {
 			$this->logger->error('OpenRegister: could not read the API caller record.', ['exception' => $e]);
-
-			return new JSONResponse(
-				data: ['error' => 'The caller record could not be read.'],
-				statusCode: Http::STATUS_INTERNAL_SERVER_ERROR,
-			);
+			return self::failure(message: 'The caller record could not be read.', status: Http::STATUS_INTERNAL_SERVER_ERROR);
 		}
 
 		return $this->callerRecord(period: $period, rows: $rows);
@@ -263,19 +259,38 @@ class ApiCallersController extends Controller {
 			return $refusal;
 		}
 
-		return new JSONResponse(
-			data: [
-				'versions' => array_values(array_map(
-					static fn (JsonSerializable $version): array => $version->jsonSerialize(),
-					$this->catalogue->all()
-				)),
-				'currentVersion' => $this->catalogue->current()->identifier(),
-				'rejections' => $this->catalogue->rejections(),
-				'administered' => ($this->storedDeclaration() !== ''),
-			]
-		);
+		return new JSONResponse(data: $this->declarationView());
 
 	}//end readDeclaration()
+
+	/**
+	 * The declaration as the read answers it: the versions, the current one, the refusals, and whether it is administered.
+	 *
+	 * @return array<string, mixed>
+	 */
+	private function declarationView(): array {
+		return [
+			'versions' => array_values(array_map(
+				static fn (JsonSerializable $version): array => $version->jsonSerialize(),
+				$this->catalogue->all()
+			)),
+			'currentVersion' => $this->catalogue->current()->identifier(),
+			'rejections' => $this->catalogue->rejections(),
+			'administered' => ($this->storedDeclaration() !== ''),
+		];
+	}//end declarationView()
+
+	/**
+	 * An error answer: one message under `error`, with its status.
+	 *
+	 * @param string $message What went wrong.
+	 * @param int    $status  The HTTP status.
+	 *
+	 * @return JSONResponse
+	 */
+	private static function failure(string $message, int $status): JSONResponse {
+		return new JSONResponse(data: ['error' => $message], statusCode: $status);
+	}//end failure()
 
 	/**
 	 * Replace the version declaration.
@@ -305,10 +320,7 @@ class ApiCallersController extends Controller {
 
 		$declared = $this->request->getParam('versions');
 		if (is_array($declared) === false) {
-			return new JSONResponse(
-				data: ['error' => 'Send a "versions" list of version declarations.'],
-				statusCode: Http::STATUS_BAD_REQUEST,
-			);
+			return self::failure(message: 'Send a "versions" list of version declarations.', status: Http::STATUS_BAD_REQUEST);
 		}
 
 		$refusal = $this->declarationRefusal(declared: $declared);
@@ -358,11 +370,7 @@ class ApiCallersController extends Controller {
 			);
 		} catch (Throwable $e) {
 			$this->logger->error('OpenRegister: could not store the API version declaration.', ['exception' => $e]);
-
-			return new JSONResponse(
-				data: ['error' => 'The declaration could not be stored.'],
-				statusCode: Http::STATUS_INTERNAL_SERVER_ERROR,
-			);
+			return self::failure(message: 'The declaration could not be stored.', status: Http::STATUS_INTERNAL_SERVER_ERROR);
 		}
 
 		return new JSONResponse(data: ['versions' => array_values($declared), 'stored' => true]);

@@ -51,7 +51,7 @@ use OCA\OpenRegister\Service\Flow\IFlowNodeConfigKeys;
 use OCA\OpenRegister\Service\Flow\IFlowNodeTaxonomy;
 use OCA\OpenRegister\Kernel\Contracts\Integrations\ObjectHandoffInterface;
 use OCA\OpenRegister\Kernel\Contracts\ObjectOperationsInterface;
-use OCA\OpenRegister\Kernel\Contracts\Processes\LookupReadInterface;
+use OCA\OpenRegister\Kernel\Contracts\LookupReadInterface;
 use OCP\IL10N;
 use OCP\IURLGenerator;
 use RuntimeException;

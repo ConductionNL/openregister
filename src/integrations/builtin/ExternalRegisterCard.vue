@@ -162,13 +162,25 @@ export default {
 
 			this.loading = true
 			try {
-				const response = await axios.get(generateUrl(url))
-				this.apply(response.data || {})
-			} catch (e) {
-				// A 404 is a schema the caller may not read, or none: the same answer.
-				this.apply({ state: e?.response?.status === 404 ? 'refused' : 'unreachable' })
+				this.apply(await this.fetchAnswer(url))
 			} finally {
 				this.loading = false
+			}
+		},
+
+		/**
+		 * Ask the leaf endpoint; a failed request answers with its state.
+		 *
+		 * @param {string} url The endpoint path of this record.
+		 * @return {Promise<object>} The answer, `{state}` alone when the request failed.
+		 */
+		async fetchAnswer(url) {
+			try {
+				const response = await axios.get(generateUrl(url))
+				return response.data || {}
+			} catch (e) {
+				// A 404 is a schema the caller may not read, or none: the same answer.
+				return { state: e?.response?.status === 404 ? 'refused' : 'unreachable' }
 			}
 		},
 

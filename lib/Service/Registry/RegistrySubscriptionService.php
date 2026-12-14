@@ -81,17 +81,28 @@ class RegistrySubscriptionService implements RegistrySubscriptionLifecycleInterf
 			return null;
 		}
 
-		$owned = $annotation['owned'] ?? [];
-		if (is_array($owned) === false) {
-			$owned = [];
-		}
-
 		return [
 			'registry' => (string)($annotation['registry'] ?? ''),
 			'identity' => (string)($annotation['identity'] ?? ''),
-			'owned' => array_values(array_map('strval', $owned)),
+			'owned' => self::ownedOf(annotation: $annotation),
 		];
 	}//end annotationFor()
+
+	/**
+	 * The property names an annotation says the registry owns, as strings; none when `owned` is not a list.
+	 *
+	 * @param array<string, mixed> $annotation The `x-openregister-registry` annotation.
+	 *
+	 * @return array<int, string> The owned property names.
+	 */
+	private static function ownedOf(array $annotation): array {
+		$owned = $annotation['owned'] ?? [];
+		if (is_array($owned) === false) {
+			return [];
+		}
+
+		return array_values(array_map('strval', $owned));
+	}//end ownedOf()
 
 	/**
 	 * Request a subscription on an object. Caller MUST have already checked
@@ -284,28 +295,47 @@ class RegistrySubscriptionService implements RegistrySubscriptionLifecycleInterf
 		}
 
 		if ($update->subscriptionState === RegistrySubscription::STATE_FAILED) {
-			$row->setState(RegistrySubscription::STATE_FAILED);
-			$reason = $update->error;
-			if ($reason === '') {
-				$reason = 'The connector could not subscribe.';
-			}
-
-			$row->setRefusalReason($reason);
-			$row->setUpdatedAt(new DateTime());
-			$this->subscriptionMapper->save(subscription: $row);
-
+			$this->settle(row: $row, state: RegistrySubscription::STATE_FAILED, reason: self::failureReason(update: $update));
 			return false;
 		}
 
 		if (count($update->properties) === 0) {
-			$row->setState(RegistrySubscription::STATE_ACTIVE);
-			$row->setRefusalReason(null);
-			$row->setUpdatedAt(new DateTime());
-			$this->subscriptionMapper->save(subscription: $row);
+			$this->settle(row: $row, state: RegistrySubscription::STATE_ACTIVE, reason: null);
 		}
 
 		return true;
 	}//end settleRequested()
+
+	/**
+	 * Store a requested row's new state and refusal reason.
+	 *
+	 * @param RegistrySubscription $row    The requested subscription.
+	 * @param string               $state  Its new state.
+	 * @param string|null          $reason Why it failed, or null.
+	 *
+	 * @return void
+	 */
+	private function settle(RegistrySubscription $row, string $state, ?string $reason): void {
+		$row->setState($state);
+		$row->setRefusalReason($reason);
+		$row->setUpdatedAt(new DateTime());
+		$this->subscriptionMapper->save(subscription: $row);
+	}//end settle()
+
+	/**
+	 * Why the connector could not subscribe: its own error, or a plain default.
+	 *
+	 * @param InboundUpdate $update The connector's update.
+	 *
+	 * @return string The reason.
+	 */
+	private static function failureReason(InboundUpdate $update): string {
+		if ($update->error === '') {
+			return 'The connector could not subscribe.';
+		}
+
+		return $update->error;
+	}//end failureReason()
 
 	/**
 	 * Apply the update to one subscribed object, or record why it was not.
@@ -322,9 +352,7 @@ class RegistrySubscriptionService implements RegistrySubscriptionLifecycleInterf
 	 * @spec openspec/changes/registry-subscriptions/specs/registry-subscriptions/spec.md#requirement-an-inbound-registry-update-writes-owned-properties-only
 	 */
 	private function applyToRow(InboundUpdateRun $run, RegistrySubscription $row): void {
-		$guardResult = $this->inbound->updateTargetGuard->evaluate(row: $row, properties: $run->update->properties);
-		if ($guardResult['allowed'] === false) {
-			$run->reject(objectUuid: (string)$row->getObjectUuid(), properties: $guardResult['rejected']);
+		if ($this->refusedByGuard(run: $run, row: $row) === true) {
 			return;
 		}
 
@@ -351,6 +379,24 @@ class RegistrySubscriptionService implements RegistrySubscriptionLifecycleInterf
 	}//end applyToRow()
 
 	/**
+	 * Whether the update-target guard refuses the update for this object; a refusal is recorded on the run.
+	 *
+	 * @param InboundUpdateRun     $run The run in progress.
+	 * @param RegistrySubscription $row The subscription the update matched.
+	 *
+	 * @return bool True when refused.
+	 */
+	private function refusedByGuard(InboundUpdateRun $run, RegistrySubscription $row): bool {
+		$guardResult = $this->inbound->updateTargetGuard->evaluate(row: $row, properties: $run->update->properties);
+		if ($guardResult['allowed'] === false) {
+			$run->reject(objectUuid: (string)$row->getObjectUuid(), properties: $guardResult['rejected']);
+			return true;
+		}
+
+		return false;
+	}//end refusedByGuard()
+
+	/**
 	 * Patch the subscribed object with the offered properties.
 	 *
 	 * @param InboundUpdateRun     $run The run in progress.
@@ -369,13 +415,7 @@ class RegistrySubscriptionService implements RegistrySubscriptionLifecycleInterf
 			// BSN, the KvK number) and every field the registry does not
 			// own, on every update. patchObject() merges onto the stored
 			// object and leaves the rest alone.
-			return $this->inbound->objectService->patchObject(
-				patch: new ObjectPatch(
-					objectId: (string)$row->getObjectUuid(),
-					data: $run->update->properties,
-					target: new ObjectFindTarget(register: $row->getRegister(), schema: $row->getSchema())
-				)
-			);
+			return $this->inbound->objectService->patchObject(patch: self::patchFor(run: $run, row: $row));
 		} catch (Throwable $e) {
 			$this->logger->error(
 				'[OpenRegister.RegistrySubscriptionService] Inbound update failed to save for object '
@@ -385,6 +425,22 @@ class RegistrySubscriptionService implements RegistrySubscriptionLifecycleInterf
 			return null;
 		}
 	}//end patchRow()
+
+	/**
+	 * The patch of the subscribed object with the offered properties.
+	 *
+	 * @param InboundUpdateRun     $run The run in progress.
+	 * @param RegistrySubscription $row The subscription whose object is patched.
+	 *
+	 * @return ObjectPatch The patch.
+	 */
+	private static function patchFor(InboundUpdateRun $run, RegistrySubscription $row): ObjectPatch {
+		return new ObjectPatch(
+			objectId: (string)$row->getObjectUuid(),
+			data: $run->update->properties,
+			target: new ObjectFindTarget(register: $row->getRegister(), schema: $row->getSchema())
+		);
+	}//end patchFor()
 
 	/**
 	 * Stamp the subscription as freshly updated by this event and count it applied.

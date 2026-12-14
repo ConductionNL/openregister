@@ -294,29 +294,48 @@ class XwikiLinkService implements XwikiLinkServiceInterface {
 	 * @throws Exception When OpenConnector is unavailable (503) or the create fails (503/500).
 	 */
 	private function createRemotePage(LinkTarget $target, XwikiPageDraft $draft): array {
+		$info = $this->normaliseRemoteRow(row: $this->createdRow(target: $target, draft: $draft));
+		$info['title'] = $this->orDefault(value: $info['title'], default: $draft->title);
+		$info['space'] = $this->orDefault(value: $info['space'], default: $draft->space);
+
+		return $info;
+	}//end createRemotePage()
+
+	/**
+	 * The row the provider returns for a newly created remote page.
+	 *
+	 * @param LinkTarget     $target The register, schema and object the page is made for.
+	 * @param XwikiPageDraft $draft  The page's space and title.
+	 *
+	 * @return array<string, mixed> The provider's row.
+	 *
+	 * @throws Exception When the source is unconfigured or down (503), or the create failed (500).
+	 */
+	private function createdRow(LinkTarget $target, XwikiPageDraft $draft): array {
 		$provider = $this->requireProvider();
 		try {
 			// The OpenConnector source resolves `{ space, title }` to a new
 			// remote xWiki page and returns the normalised row.
 			$page = ['space' => $draft->space, 'title' => $draft->title];
-			$row  = (new IntegrationProviderInvoker())->create(
-				$provider,
-				new ObjectRef(register: (string)$target->registerId, schema: (string)$target->schemaId(), id: $target->objectUuid),
-				$page
-			);
+			return (new IntegrationProviderInvoker())->create($provider, self::refOf(target: $target), $page);
 		} catch (ProviderUnavailableException $e) {
 			throw $this->toServiceException(exception: $e);
 		} catch (Throwable $e) {
 			$this->runtime->logger()->warning('XwikiLinkService::createAndLinkPage failed: ' . $e->getMessage());
 			throw new Exception('Failed to create xWiki page', 500);
 		}
+	}//end createdRow()
 
-		$info = $this->normaliseRemoteRow(row: $row);
-		$info['title'] = $this->orDefault(value: $info['title'], default: $draft->title);
-		$info['space'] = $this->orDefault(value: $info['space'], default: $draft->space);
-
-		return $info;
-	}//end createRemotePage()
+	/**
+	 * The provider's reference to the object a link target names.
+	 *
+	 * @param LinkTarget $target The register, schema and object.
+	 *
+	 * @return ObjectRef The reference.
+	 */
+	private static function refOf(LinkTarget $target): ObjectRef {
+		return new ObjectRef(register: (string)$target->registerId, schema: (string)$target->schemaId(), id: $target->objectUuid);
+	}//end refOf()
 
 	/**
 	 * The value, or the default when the value is the empty string.
@@ -518,6 +537,19 @@ class XwikiLinkService implements XwikiLinkServiceInterface {
 			return $cached;
 		}
 
+		return $this->freshSearch(page: $page, cache: $cache, cacheKey: $cacheKey);
+	}//end searchPages()
+
+	/**
+	 * Search the source; a full answer is cached, a degraded one is not.
+	 *
+	 * @param ListQuery   $page     The clamped search.
+	 * @param ICache|null $cache    The search cache, when there is one.
+	 * @param string      $cacheKey The search's cache key.
+	 *
+	 * @return array<string,mixed> `{ results, total, limit, offset }`, or the unconfigured-source descriptor.
+	 */
+	private function freshSearch(ListQuery $page, ?ICache $cache, string $cacheKey): array {
 		// Object-independent browse/search: empty OR context.
 		$outcome = $this->browse(filters: $this->searchFilters(page: $page), caller: 'searchPages');
 		if ($outcome['cause'] !== null) {
@@ -528,7 +560,7 @@ class XwikiLinkService implements XwikiLinkServiceInterface {
 		$cache?->set($cacheKey, $result, self::SEARCH_CACHE_TTL);
 
 		return $result;
-	}//end searchPages()
+	}//end freshSearch()
 
 	/**
 	 * The distributed cache for page search answers, or null when there is none.
@@ -607,17 +639,9 @@ class XwikiLinkService implements XwikiLinkServiceInterface {
 	private function resolveRemotePage(string $pageReference, LinkTarget $target): array {
 		$provider = $this->requireProvider();
 		try {
-			$row = (new IntegrationProviderInvoker())->get(
-				$provider,
-				new ObjectRef(register: (string)$target->registerId, schema: (string)$target->schemaId(), id: $target->objectUuid),
-				$pageReference
-			);
+			$row = (new IntegrationProviderInvoker())->get($provider, self::refOf(target: $target), $pageReference);
 		} catch (ProviderUnavailableException $e) {
-			if ($e->isUpstreamNotFound() === true) {
-				throw new Exception('xWiki page not found', 404);
-			}
-
-			throw $this->toServiceException(exception: $e);
+			throw $this->notFoundOrUnavailable(exception: $e);
 		} catch (Throwable $e) {
 			// Non-classified failure — keep the user-supplied reference and
 			// empty metadata so the link still persists.
@@ -627,6 +651,21 @@ class XwikiLinkService implements XwikiLinkServiceInterface {
 
 		return $this->normaliseRemoteRow(row: $row);
 	}//end resolveRemotePage()
+
+	/**
+	 * The service exception for a provider failure while resolving a page: not found (404), or unavailable.
+	 *
+	 * @param ProviderUnavailableException $exception The provider failure.
+	 *
+	 * @return Exception The exception to throw.
+	 */
+	private function notFoundOrUnavailable(ProviderUnavailableException $exception): Exception {
+		if ($exception->isUpstreamNotFound() === true) {
+			return new Exception('xWiki page not found', 404);
+		}
+
+		return $this->toServiceException(exception: $exception);
+	}//end notFoundOrUnavailable()
 
 	/**
 	 * Normalise a provider row into the info shape used by hydrateLink +
@@ -719,19 +758,27 @@ class XwikiLinkService implements XwikiLinkServiceInterface {
 			return null;
 		}
 
-		$register = (string)(int)$link->getRegisterId();
-		$schema   = (string)(int)($link->getSchemaId() ?? 0);
 		try {
-			return (new IntegrationProviderInvoker())->get(
-				$provider,
-				new ObjectRef(register: $register, schema: $schema, id: (string)$link->getObjectUuid()),
-				(string)$link->getPageReference()
-			);
+			return (new IntegrationProviderInvoker())->get($provider, self::linkRef(link: $link), (string)$link->getPageReference());
 		} catch (Throwable $e) {
 			$this->runtime->logger()->debug('XwikiLinkService::refreshLink fetch failed: ' . $e->getMessage());
 			return null;
 		}
 	}//end fetchLinkedRow()
+
+	/**
+	 * The provider's reference to the object a link row hangs on.
+	 *
+	 * @param XwikiLink $link The link row.
+	 *
+	 * @return ObjectRef The reference.
+	 */
+	private static function linkRef(XwikiLink $link): ObjectRef {
+		$register = (string)(int)$link->getRegisterId();
+		$schema   = (string)(int)($link->getSchemaId() ?? 0);
+
+		return new ObjectRef(register: $register, schema: $schema, id: (string)$link->getObjectUuid());
+	}//end linkRef()
 
 	/**
 	 * Copy the non-empty title, space and url of normalised page info onto a link.

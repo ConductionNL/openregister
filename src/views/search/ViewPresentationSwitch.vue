@@ -145,18 +145,29 @@ export default {
 		async apply() {
 			this.busy = true
 			try {
-				const result = await switchPresentation({
-					view: this.view,
-					presentation: this.draft,
-					uid: getCurrentUser()?.uid ?? null,
-					updateView: (id, data) => viewsStore.updateView(id, data),
-				})
+				const result = await switchPresentation(this.switchRequest())
 				this.$emit('session', result.session)
 				this.dialog = null
 			} catch (error) {
 				this.errors = presentationErrorsFrom(saveFailureMessage(error))
 			} finally {
 				this.busy = false
+			}
+		},
+
+		/**
+		 * What {@link switchPresentation} needs: the view, the drafted presentation,
+		 * the current user and how to save the view.
+		 *
+		 * @spec openspec/changes/archive/2026-12-05-saved-view-presentation-picker/tasks.md#2.3
+		 * @return {object} The request.
+		 */
+		switchRequest() {
+			return {
+				view: this.view,
+				presentation: this.draft,
+				uid: getCurrentUser()?.uid ?? null,
+				updateView: (id, data) => viewsStore.updateView(id, data),
 			}
 		},
 

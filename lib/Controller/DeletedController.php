@@ -499,15 +499,8 @@ class DeletedController extends Controller {
 	 * @spec openspec/specs/incremental-sync/spec.md#requirement-destroyed-objects-are-reported-as-tombstones-req-sync-003
 	 */
 	private function destroyedListing(DeletedFilter $filter, bool $scoped, int $deletedTotal, array $params): array {
-		$actor = null;
-		if ($scoped === true) {
-			$actor = (string)$this->services->access->userSession->getUser()?->getUID();
-		}
-
-		$tombstones = new DestroyedTombstones(
-			auditTrailMapper: $this->services->store->auditTrailMapper,
-			authorizer: $this->services->access->authorizer
-		);
+		$actor = $this->scopedActor(scoped: $scoped);
+		$tombstones = $this->destroyedTombstones();
 
 		$query = $tombstones->queryFor(filter: $filter, actor: $actor);
 		if ($query === null) {
@@ -521,6 +514,33 @@ class DeletedController extends Controller {
 			offset: (int)($params['offset'] ?? 0)
 		);
 	}//end destroyedListing()
+
+	/**
+	 * The actor a read-scoped tombstone listing is limited to, or null for an administrator.
+	 *
+	 * @param bool $scoped Whether the caller is read-scoped (not an administrator).
+	 *
+	 * @return string|null The caller's uid ('' without a user) when scoped, null otherwise.
+	 */
+	private function scopedActor(bool $scoped): ?string {
+		if ($scoped === false) {
+			return null;
+		}
+
+		return (string)$this->services->access->userSession->getUser()?->getUID();
+	}//end scopedActor()
+
+	/**
+	 * The tombstone reader over the audit trail, read-scoped by the deleted-object authorizer.
+	 *
+	 * @return DestroyedTombstones The reader.
+	 */
+	private function destroyedTombstones(): DestroyedTombstones {
+		return new DestroyedTombstones(
+			auditTrailMapper: $this->services->store->auditTrailMapper,
+			authorizer: $this->services->access->authorizer
+		);
+	}//end destroyedTombstones()
 
 	/**
 	 * The `register`, `schema` and `deletedSince` filters of the deleted list, or the refusal.
@@ -538,10 +558,7 @@ class DeletedController extends Controller {
 	private function deletedFilter(bool $scoped): DeletedFilter|JSONResponse {
 		$since = $this->deletedSince();
 		if ($since === false) {
-			return new JSONResponse(
-				data: ['error' => 'deletedSince must be an ISO 8601 date-time, such as 2026-10-05T00:00:00+00:00', 'parameter' => 'deletedSince'],
-				statusCode: 400
-			);
+			return self::badDeletedSince();
 		}
 
 		$registerId = $this->filterId(parameter: 'register', scoped: $scoped);
@@ -556,6 +573,18 @@ class DeletedController extends Controller {
 
 		return new DeletedFilter(registerId: $registerId, schemaId: $schemaId, deletedSince: $since);
 	}//end deletedFilter()
+
+	/**
+	 * The 400 refusal of a `deletedSince` that is not an ISO 8601 date-time.
+	 *
+	 * @return JSONResponse The refusal naming the parameter.
+	 */
+	private static function badDeletedSince(): JSONResponse {
+		return new JSONResponse(
+			data: ['error' => 'deletedSince must be an ISO 8601 date-time, such as 2026-10-05T00:00:00+00:00', 'parameter' => 'deletedSince'],
+			statusCode: 400
+		);
+	}//end badDeletedSince()
 
 	/**
 	 * The `deletedSince` moment: null when absent, false when it is not ISO 8601.
@@ -842,9 +871,7 @@ class DeletedController extends Controller {
 			return $refusal;
 		}
 
-		$window = $this->services->store->deletion->window->windowOf(
-			query: new DeletionWindowQuery(object: $object, schema: $this->services->access->authorizer->resolveSchema(object: $object))
-		);
+		$window = $this->windowOfObject(object: $object);
 
 		$result = $this->runRestore(object: $object);
 		if ($result instanceof JSONResponse) {
@@ -859,6 +886,19 @@ class DeletedController extends Controller {
 
 		return new JSONResponse(data: self::restoredData(window: $window, result: $result));
 	}//end restoreFound()
+
+	/**
+	 * The recovery window of a stored row, under its own schema.
+	 *
+	 * @param ObjectEntity $object The stored row.
+	 *
+	 * @return DeletionWindowInterface|null The window, or null when none applies.
+	 */
+	private function windowOfObject(ObjectEntity $object): ?DeletionWindowInterface {
+		return $this->services->store->deletion->window->windowOf(
+			query: new DeletionWindowQuery(object: $object, schema: $this->services->access->authorizer->resolveSchema(object: $object))
+		);
+	}//end windowOfObject()
 
 	/**
 	 * Why this object may not be restored by the caller, or null when it may:
@@ -1020,12 +1060,23 @@ class DeletedController extends Controller {
 		} catch (DoesNotExistException $e) {
 			return new JSONResponse(data: ['error' => 'Object not found'], statusCode: 404);
 		} catch (\Exception $e) {
-			return new JSONResponse(
-				data: ['error' => 'Failed to preview the restore: ' . $e->getMessage()],
-				statusCode: 500
-			);
+			return self::previewFailed(e: $e);
 		}//end try
 	}//end restorePreview()
+
+	/**
+	 * The 500 answer of a restore preview that failed unexpectedly.
+	 *
+	 * @param \Exception $e The failure.
+	 *
+	 * @return JSONResponse The error naming the failure.
+	 */
+	private static function previewFailed(\Exception $e): JSONResponse {
+		return new JSONResponse(
+			data: ['error' => 'Failed to preview the restore: ' . $e->getMessage()],
+			statusCode: 500
+		);
+	}//end previewFailed()
 
 	/**
 	 * The restore preview of one stored row, or why the caller may not restore it.
@@ -1071,24 +1122,8 @@ class DeletedController extends Controller {
 	 * @spec openspec/specs/deletion-audit-trail/spec.md
 	 */
 	private function recordRestore(ObjectEntity $object, mixed $window, array $extra=[]): void {
-		$user = $this->services->access->userSession->getUser();
-		$actor = 'system';
-		$actorName = 'System';
-		if ($user !== null) {
-			$actor = $user->getUID();
-			$actorName = $user->getDisplayName();
-		}
-
-		$context = [
-			'restoredBy' => $actor,
-			'restoredAt' => (new DateTime())->format(DateTime::ATOM),
-			'objectUuid' => (string)$object->getUuid(),
-		];
-		if ($window !== null) {
-			$context['restoredWithin'] = $window->toArray();
-		}
-
-		$context += $extra;
+		$actor = $this->restoringActor();
+		$context = ['restoredBy' => $actor->id] + self::restoreContext(object: $object, window: $window) + $extra;
 
 		try {
 			$this->services->store->auditTrailMapper->recordObjectEvent(
@@ -1096,13 +1131,47 @@ class DeletedController extends Controller {
 					object: $object,
 					action: 'object.restored',
 					context: $context,
-					options: new ObjectAuditEventOptions(actor: new NamedActor(id: $actor, name: $actorName))
+					options: new ObjectAuditEventOptions(actor: $actor)
 				)
 			);
 		} catch (\Throwable $e) {
 			// Swallowed on purpose, see the docblock.
 		}
 	}//end recordRestore()
+
+	/**
+	 * The actor a restore is recorded under: the signed-in user, or the system.
+	 *
+	 * @return NamedActor The actor's uid and display name.
+	 */
+	private function restoringActor(): NamedActor {
+		$user = $this->services->access->userSession->getUser();
+		if ($user === null) {
+			return new NamedActor(id: 'system', name: 'System');
+		}
+
+		return new NamedActor(id: $user->getUID(), name: $user->getDisplayName());
+	}//end restoringActor()
+
+	/**
+	 * The context of a restore record after its actor: when, which object and inside which window.
+	 *
+	 * @param ObjectEntity                 $object The object restored.
+	 * @param DeletionWindowInterface|null $window The window it was restored inside.
+	 *
+	 * @return array<string, mixed> The record context, `restoredWithin` only with a window.
+	 */
+	private static function restoreContext(ObjectEntity $object, mixed $window): array {
+		$context = [
+			'restoredAt' => (new DateTime())->format(DateTime::ATOM),
+			'objectUuid' => (string)$object->getUuid(),
+		];
+		if ($window !== null) {
+			$context['restoredWithin'] = $window->toArray();
+		}
+
+		return $context;
+	}//end restoreContext()
 
 	/**
 	 * Restore multiple deleted objects
@@ -1244,13 +1313,7 @@ class DeletedController extends Controller {
 			return $refusal;
 		}
 
-		$schema = $this->services->access->authorizer->resolveSchema(object: $object);
-		$purge = new PurgeRequest(
-			object: $object,
-			schema: $schema,
-			window: $this->services->store->deletion->window->windowOf(query: new DeletionWindowQuery(object: $object, schema: $schema)),
-			force: filter_var($this->request->getParam('force', false), FILTER_VALIDATE_BOOLEAN)
-		);
+		$purge = $this->purgeRequestFor(object: $object);
 
 		// The right, both retention clocks and the open recovery window each
 		// refuse in turn, naming the rule that refused.
@@ -1261,6 +1324,24 @@ class DeletedController extends Controller {
 
 		return $this->performDestruction(purge: $purge);
 	}//end destroyFound()
+
+	/**
+	 * The purge of one stored row: its schema, its recovery window and the caller's `force` waiver.
+	 *
+	 * @param ObjectEntity $object The full stored row.
+	 *
+	 * @return PurgeRequest The purge to judge and perform.
+	 */
+	private function purgeRequestFor(ObjectEntity $object): PurgeRequest {
+		$schema = $this->services->access->authorizer->resolveSchema(object: $object);
+
+		return new PurgeRequest(
+			object: $object,
+			schema: $schema,
+			window: $this->services->store->deletion->window->windowOf(query: new DeletionWindowQuery(object: $object, schema: $schema)),
+			force: filter_var($this->request->getParam('force', false), FILTER_VALIDATE_BOOLEAN)
+		);
+	}//end purgeRequestFor()
 
 	/**
 	 * The stored row of an object, deleted or not, with every column.
@@ -1300,16 +1381,25 @@ class DeletedController extends Controller {
 		}
 
 		if ($object->isSoftDeleted() === false) {
-			return new JSONResponse(
-				data: [
-					'error' => 'Object is not deleted',
-				],
-				statusCode: 400
-			);
+			return self::notDeletedRefusal();
 		}
 
 		return null;
 	}//end refuseUndestroyable()
+
+	/**
+	 * The 400 refusal of a purge of an object that is not in the trash.
+	 *
+	 * @return JSONResponse The refusal.
+	 */
+	private static function notDeletedRefusal(): JSONResponse {
+		return new JSONResponse(
+			data: [
+				'error' => 'Object is not deleted',
+			],
+			statusCode: 400
+		);
+	}//end notDeletedRefusal()
 
 	/**
 	 * Refuse a destruction that the right, the clocks or the window forbid.
@@ -1340,21 +1430,32 @@ class DeletedController extends Controller {
 		}
 
 		if ($purge->windowRefuses() === true) {
-			return new JSONResponse(
-				data: [
-					'error' => 'DESTRUCTION_REFUSED',
-					'rule' => 'recovery-window-open',
-					'message' => 'This object can still be restored until '
-						. $purge->window->destroyableFrom()->format('Y-m-d') . '. Destroying it before then '
-						. 'requires the window to be waived explicitly.',
-					'deletionWindow' => $purge->window->toArray(),
-				],
-				statusCode: 409
-			);
+			return self::windowOpenRefusal(purge: $purge);
 		}
 
 		return null;
 	}//end refuseDestruction()
+
+	/**
+	 * The 409 refusal of a destruction inside the open recovery window, naming how long is left.
+	 *
+	 * @param PurgeRequest $purge The purge whose window refuses.
+	 *
+	 * @return JSONResponse The refusal with the window.
+	 */
+	private static function windowOpenRefusal(PurgeRequest $purge): JSONResponse {
+		return new JSONResponse(
+			data: [
+				'error' => 'DESTRUCTION_REFUSED',
+				'rule' => 'recovery-window-open',
+				'message' => 'This object can still be restored until '
+					. $purge->window->destroyableFrom()->format('Y-m-d') . '. Destroying it before then '
+					. 'requires the window to be waived explicitly.',
+				'deletionWindow' => $purge->window->toArray(),
+			],
+			statusCode: 409
+		);
+	}//end windowOpenRefusal()
 
 	/**
 	 * Preview the scope, record the destruction, then carry it out.
@@ -1370,20 +1471,8 @@ class DeletedController extends Controller {
 	 * @spec openspec/specs/deletion-audit-trail/spec.md
 	 */
 	private function performDestruction(PurgeRequest $purge): JSONResponse {
-		$object = $purge->object;
 		try {
-			$scopeReport = $this->services->store->deletion->destruction->scope->destroy(object: $object, schema: $purge->schema);
-			$record = $this->services->store->deletion->destruction->recorder->recordDestruction(
-				command: new RecordDestructionCommand(
-					object: $object,
-					scope: $scopeReport,
-					rule: 'destroy-right-granted',
-					context: [
-						'deletionWindow' => $purge->window?->toArray(),
-						'windowWaived' => ($purge->force === true),
-					]
-				)
-			);
+			$record = $this->scopeAndRecordDestruction(purge: $purge);
 		} catch (DestructionRefusedException $e) {
 			return $this->destructionRefused(refusal: $e);
 		}
@@ -1391,7 +1480,7 @@ class DeletedController extends Controller {
 		// Permanently delete the object. The record above is already
 		// written, so a crash here leaves an over-recorded destruction
 		// rather than an unrecorded one.
-		$this->services->store->objectEntityMapper->delete($object);
+		$this->services->store->objectEntityMapper->delete($purge->object);
 
 		return new JSONResponse(
 			data: [
@@ -1401,6 +1490,32 @@ class DeletedController extends Controller {
 			]
 		);
 	}//end performDestruction()
+
+	/**
+	 * Destroy the declared scope of a purge and write its destruction record.
+	 *
+	 * @param PurgeRequest $purge The object, its schema, its recovery window and the caller's waiver.
+	 *
+	 * @return array<string, mixed> The destruction record.
+	 *
+	 * @throws DestructionRefusedException When the scope cannot be honoured or the record not written.
+	 */
+	private function scopeAndRecordDestruction(PurgeRequest $purge): array {
+		$destruction = $this->services->store->deletion->destruction;
+		$scopeReport = $destruction->scope->destroy(object: $purge->object, schema: $purge->schema);
+
+		return $destruction->recorder->recordDestruction(
+			command: new RecordDestructionCommand(
+				object: $purge->object,
+				scope: $scopeReport,
+				rule: 'destroy-right-granted',
+				context: [
+					'deletionWindow' => $purge->window?->toArray(),
+					'windowWaived' => ($purge->force === true),
+				]
+			)
+		);
+	}//end scopeAndRecordDestruction()
 
 	/**
 	 * Preview what a destruction would take with the object.
@@ -1427,23 +1542,8 @@ class DeletedController extends Controller {
 
 		try {
 			$object = $this->services->store->objectEntityMapper->find(identifier: $id, register: null, schema: null, includeDeleted: true);
-			$schema = $this->services->access->authorizer->resolveSchema(object: $object);
 
-			$refusal = $this->services->store->deletion->destroyRight->refusalFor(object: $object, schema: $schema);
-			if ($refusal !== null) {
-				return $this->destructionRefused(refusal: $refusal);
-			}
-
-			$window = $this->services->store->deletion->window->windowOf(query: new DeletionWindowQuery(object: $object, schema: $schema));
-
-			return new JSONResponse(
-				data: [
-					'objectUuid' => (string)$object->getUuid(),
-					'preview' => $this->services->store->deletion->destruction->scope->preview(object: $object, schema: $schema),
-					'deletionWindow' => $window?->toArray(),
-					'clocks' => $this->services->store->deletion->clock->clocksFor(object: $object),
-				]
-			);
+			return $this->destructionPreviewOf(object: $object);
 		} catch (DoesNotExistException $e) {
 			// The lookup is read-scoped: an unreadable object is absent, not a server error.
 			return new JSONResponse(data: ['error' => 'Object not found'], statusCode: 404);
@@ -1451,6 +1551,46 @@ class DeletedController extends Controller {
 			return $this->handleApiException(e: $e, context: 'Failed to preview the destruction');
 		}//end try
 	}//end destructionPreview()
+
+	/**
+	 * The destruction preview of one stored row, or the refusal of the destroy right.
+	 *
+	 * @param ObjectEntity $object The stored row.
+	 *
+	 * @return JSONResponse The preview, the window and both clocks, or the refusal.
+	 */
+	private function destructionPreviewOf(ObjectEntity $object): JSONResponse {
+		$schema = $this->services->access->authorizer->resolveSchema(object: $object);
+
+		$refusal = $this->services->store->deletion->destroyRight->refusalFor(object: $object, schema: $schema);
+		if ($refusal !== null) {
+			return $this->destructionRefused(refusal: $refusal);
+		}
+
+		return $this->destructionPreviewResponse(object: $object, schema: $schema);
+	}//end destructionPreviewOf()
+
+	/**
+	 * The destruction preview of a row the caller may destroy: the scope, the window and both clocks.
+	 *
+	 * @param ObjectEntity $object The stored row.
+	 * @param mixed        $schema Its schema, as the authorizer resolved it.
+	 *
+	 * @return JSONResponse The preview.
+	 */
+	private function destructionPreviewResponse(ObjectEntity $object, mixed $schema): JSONResponse {
+		$deletion = $this->services->store->deletion;
+		$window = $deletion->window->windowOf(query: new DeletionWindowQuery(object: $object, schema: $schema));
+
+		return new JSONResponse(
+			data: [
+				'objectUuid' => (string)$object->getUuid(),
+				'preview' => $deletion->destruction->scope->preview(object: $object, schema: $schema),
+				'deletionWindow' => $window?->toArray(),
+				'clocks' => $deletion->clock->clocksFor(object: $object),
+			]
+		);
+	}//end destructionPreviewResponse()
 
 	/**
 	 * Read the destruction records of an object, including one whose object is
