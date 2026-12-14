@@ -17827,3 +17827,4 @@ MERGE PLEASE integriq#4827
 - 2026-12-14T02:26Z or-mod-builder B2 HALTED: per wave5/BUILDER.md halt (no WORKER=), no unpushed work, no leases held [skip ci]
 - 2026-12-14T02:27:42Z b-dossiq (cloud builder other apps clyde, routine trig_013x93djGX6QEXZsmYz8rHHq) HALTED (BUILDER-LANE.md halt notice 13 Dec; no WORKER=; nothing unpushed, no lease held, no work started; dossiq continues per accounts/LANES.tsv; routine still firing, pause it) [skip ci]
 - 2026-12-14T02:27:51Z b-portaliq (cloud builder APP=portaliq, routine trig_012RtEGewrirewkdXK3S4XZH) HALTED (BUILDER-LANE.md halt notice 13 Dec; no WORKER=; nothing unpushed, no lease held, no work started; portaliq continues as build-portaliq in accounts/LANES.tsv; routine still firing, pause it) [skip ci]
+- 2026-12-14T02:28Z or-mod-lander HALTED (per LANDER.md halt of 13 Dec; no WORKER=, no unpushed work, no lease held) [skip ci]
