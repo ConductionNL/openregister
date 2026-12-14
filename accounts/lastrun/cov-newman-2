@@ -1,1 +1,1 @@
-2026-12-14T07:48:30Z cc-7 planninq#1623 MERGE PLEASE: portfolio flow + timetable upsert/publish, 12 scenarios, 8 planninq routes still without a 2xx call
+2026-12-14T11:58:12Z cb-2 planninq#1627 merged into feature/test-coverage: 6 refusal checks in api-flows now assert problem+json bodies (mutation-checked); keepiq collections green (155+ assertions, serviceworker 404 expectations differ only because the bundle is built), planninq.postman_collection has 6 sandbox-only reds (sqlite JSON_CONTAINS, no files service)

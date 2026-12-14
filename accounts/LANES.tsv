@@ -179,3 +179,7 @@ env-portal-overview-r3	12	app-lanes/prompts/env-portal-overview-r3.md	LANE=env-p
 env-portal-tickets-r3	12	app-lanes/prompts/env-portal-tickets-r3.md	LANE=env-portal-tickets-r3	opus
 env-portal-pages-r3	13	app-lanes/prompts/env-portal-pages-r3.md	LANE=env-portal-pages-r3	opus
 or-main-quality-green	10	app-lanes/prompts/or-main-quality-green.md	LANE=or-main-quality-green	opus
+branch-triage-or	25	app-lanes/prompts/branch-triage.md	LANE=branch-triage-or REPOS=openregister	any
+branch-triage-rest	25	app-lanes/prompts/branch-triage.md	LANE=branch-triage-rest REPOS=dossiq,launchpad,pipelinq,learniq,thematiq,portaliq,opencatalogi,hermiq,decidiq,shillinq,integriq,filinq,stackiq,planninq,versioniq	any
+estimator-fit	25	app-lanes/prompts/estimator-fit.md	LANE=estimator-fit	opus
+new-unit-bounds	25	app-lanes/prompts/new-unit-bounds.md	LANE=new-unit-bounds	opus

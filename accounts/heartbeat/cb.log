@@ -487,6 +487,7 @@
 2026-12-14T11:32:56Z cb-1 end ovf-d1 nothing free
 2026-12-14T11:33:09Z cb-1 end build-openregister nothing buildable
 2026-12-14T11:38:49Z cb-2 start
+2026-12-14T11:58:12Z cb-2 end cov-newman-2 planninq#1627 merged
 2026-12-14T11:43:32Z cb-8 end merge-c merged 0, nothing new
 2026-12-14T11:44:11Z cb-8 end WSP4 waiting on launchpad run 49274213502 (pending)
 2026-12-14T11:44:34Z cb-8 end or-d1 nothing free
@@ -499,3 +500,13 @@
 2026-12-14T11:52:56Z cb-4 start
 2026-12-14T11:53:26Z cb-4 end integriq-d1 no code: integriq repo not attached, lane blocked
 2026-12-14T11:55:47Z cb-8 end WSP4 proof moved to run 49279267860 (pending)
+2026-12-14T12:03:25Z cb-8 end env-keepiq-share-recipient 1.1+1.2 @4da1a445; run ends
+2026-12-14T12:02:58Z cb-1 end cov-pw-humaniq humaniq#1544-1547 merged
+2026-12-14T11:58:40Z cb-2 start cov-newman-3
+2026-12-14T12:01:17Z cb-2 end cov-newman-3 no change (pipelinq CRM seed needs pg)
+2026-12-14T11:59:58Z cb-5 start
+2026-12-14T12:01:53Z cb-5 end cov-pw-openregister-2 no test added, register-i18n findings logged
+2026-12-14T12:04:27Z cb-8 or-main-quality-green: #15908 merged, #15844 re-run started
+2026-12-14T12:06:56Z cb-6 start
+2026-12-14T12:14:03Z cb-7 start
+2026-12-14T12:15:03Z cb-7 end coordinator decisions+health lines
