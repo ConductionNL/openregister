@@ -39,12 +39,23 @@ use PHPUnit\Framework\TestCase;
 class BpmnSchemaValidatorPre84LoaderTest extends TestCase {
 
 	/**
+	 * The entity loader in force before the test, put back afterwards.
+	 *
+	 * @var callable|null
+	 */
+	private $previousEntityLoader = null;
+
+	/**
 	 * Answer that the loader cannot be read back, as PHP before 8.4 does.
 	 *
 	 * @return void
 	 */
 	protected function setUp(): void {
 		parent::setUp();
+		if (\function_exists('libxml_get_external_entity_loader') === true) {
+			$this->previousEntityLoader = \libxml_get_external_entity_loader();
+		}
+
 		FunctionShadow::override(
 			'function_exists',
 			static fn (array $args, callable $real): bool => $args[0] === 'libxml_get_external_entity_loader' ? false : (bool)$real(...$args)
@@ -58,7 +69,8 @@ class BpmnSchemaValidatorPre84LoaderTest extends TestCase {
 	 */
 	protected function tearDown(): void {
 		FunctionShadow::reset();
-		libxml_set_external_entity_loader(null);
+		// Put back what was in force (Nextcloud's blocking loader on the CI legs), not null.
+		libxml_set_external_entity_loader($this->previousEntityLoader);
 		parent::tearDown();
 	}//end tearDown()
 
@@ -102,6 +114,8 @@ class BpmnSchemaValidatorPre84LoaderTest extends TestCase {
 	 * @return void
 	 */
 	public function testAnOpenProcessIsLeftOpen(): void {
+		// An open process: no loader. Under a booted Nextcloud one is already installed.
+		libxml_set_external_entity_loader(null);
 		$validator = new BpmnSchemaValidator();
 		$this->assertTrue(self::loads(path: $validator->rootSchema()), 'precondition: no loader blocks');
 
