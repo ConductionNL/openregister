@@ -1,1 +1,1 @@
-2026-12-14T05:25:55Z cc-7 PR openregister#15847 (phpunit-shards: 4; quarter slice 688 MB peak)
+2026-12-14T05:46:26Z cb-8 #15851 closed as duplicate of cc-7 #15847 (phpunit-shards: 4); measured all 4 shards locally under 2G (peaks 1.20/0.68/0.69/0.93 GB, 86,323 tests run to the end)
