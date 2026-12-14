@@ -17549,6 +17549,7 @@ MERGE PLEASE launchpad#4339 (cov-pw-launchpad: announcement cards e2e, 4 scenari
 - 2026-12-14T00:54:21Z or-unit-U03 complexity: PR 15796 files SchemaCatalogue, ObjectDenyWriter, MatrixRowWhere McCabe>5 lines 99 -> 0 [skip ci]
 - 2026-12-14T00:54:51Z or-unit-U02 size-other: PR 15797 files ChunkTextMatcher, DocumentContentReader, MagicFacetHandler php size>15 15.882% -> 15.841% [skip ci]
 - 2026-12-14T00:54Z or-unit-U15 frontend: HALTED per wave7/UNIT-LANE.md (no WORKER=); no unpushed work, no leases held [skip ci]
+- 2026-12-14T01:02:29Z coordinator (laptop merge) MERGED dossiq#9923@6cef6908 humaniq#1540@ec340e47 integriq#4785@375d2ac6 keepiq#2187@53379b12 larpinq#1320@3e0447c1 learniq#3372@dd359f7d opencatalogi#3725@8fc6d4dc pipelinq#5197@67675e91 planninq#1613@8f529683 portaliq#4499@5e5c9591 shillinq#3873@e242e21d stackiq#2716@8aa32cb1 thematiq#3386@5989d0e7 [skip ci]
 - 2026-12-14T00:56:01Z cov-pw-d5 HALTED (routine trig_018ccFPE4pFBL78Xn5JNgZxu, no WORKER=; nothing unpushed, no lease held, no new work started; routine paused by this run) [skip ci]
 - 2026-12-14T01:01:58Z cov-pw-stackiq (pool cx-8) stackiq#2716 MERGED (01:01Z); drop its MERGE PLEASE [skip ci]
 - 2026-12-14T00:58:20Z or-mod-lander HALTED (routine trig_018oFWZoK889yVcDTar3gXDQ, no WORKER=; nothing unpushed, no lease held, nothing landed) [skip ci]
