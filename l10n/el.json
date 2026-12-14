@@ -1,5 +1,12 @@
 {
     "translations": {
+        "You do not have permission to transition object \"%s\".": "Δεν έχετε άδεια να εκτελέσετε μετάβαση στο αντικείμενο \"%s\".",
+        "You do not have permission to read object \"%s\".": "Δεν έχετε άδεια να διαβάσετε το αντικείμενο \"%s\".",
+        "Transition \"%s\" does not accept input field(s): %s.": "Η μετάβαση \"%s\" δεν δέχεται τα πεδία εισόδου: %s.",
+        "Transition \"%s\" is missing required input field(s): %s.": "Στη μετάβαση \"%s\" λείπουν υποχρεωτικά πεδία εισόδου: %s.",
+        "Parameter \"from\" is too early: a window spans at most %s days.": "Η παράμετρος \"from\" είναι πολύ νωρίς: ένα παράθυρο καλύπτει το πολύ %s ημέρες.",
+        "Parameter \"%s\" is not a date: %s": "Η παράμετρος \"%s\" δεν είναι ημερομηνία: %s",
+        "Field \"data\" must be an object of input values.": "Το πεδίο \"data\" πρέπει να είναι αντικείμενο με τιμές εισόδου.",
         "\"%s\" cannot be \"%s\" while \"%s\" is \"%s\". Allowed: %s.": "Το \"%s\" δεν μπορεί να είναι \"%s\" όσο το \"%s\" είναι \"%s\". Επιτρέπονται: %s.",
         "Required when %s": "Υποχρεωτικό όταν %s",
         "Unknown verb: %s": "Άγνωστη ενέργεια δικαιωμάτων: %s",

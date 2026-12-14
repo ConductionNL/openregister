@@ -1,5 +1,12 @@
 {
     "translations": {
+        "You do not have permission to transition object \"%s\".": "Du har ikke tillatelse til å utføre en overgang på objektet \"%s\".",
+        "You do not have permission to read object \"%s\".": "Du har ikke tillatelse til å lese objektet \"%s\".",
+        "Transition \"%s\" does not accept input field(s): %s.": "Overgangen \"%s\" godtar ikke inndatafeltene: %s.",
+        "Transition \"%s\" is missing required input field(s): %s.": "Overgangen \"%s\" mangler obligatoriske inndatafelt: %s.",
+        "Parameter \"from\" is too early: a window spans at most %s days.": "Parameteren \"from\" er for tidlig: et vindu spenner over høyst %s dager.",
+        "Parameter \"%s\" is not a date: %s": "Parameteren \"%s\" er ikke en dato: %s",
+        "Field \"data\" must be an object of input values.": "Feltet \"data\" må være et objekt med inndataverdier.",
         "\"%s\" cannot be \"%s\" while \"%s\" is \"%s\". Allowed: %s.": "\"%s\" kan ikke være \"%s\" mens \"%s\" er \"%s\". Tillatt: %s.",
         "Required when %s": "Påkrevd når %s",
         "Unknown verb: %s": "Ukjent rettighetshandling: %s",

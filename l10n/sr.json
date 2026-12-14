@@ -1,5 +1,12 @@
 {
     "translations": {
+        "You do not have permission to transition object \"%s\".": "Немате дозволу да извршите прелаз објекта \"%s\".",
+        "You do not have permission to read object \"%s\".": "Немате дозволу да читате објекат \"%s\".",
+        "Transition \"%s\" does not accept input field(s): %s.": "Прелаз \"%s\" не прихвата поља за унос: %s.",
+        "Transition \"%s\" is missing required input field(s): %s.": "Прелазу \"%s\" недостају обавезна поља за унос: %s.",
+        "Parameter \"from\" is too early: a window spans at most %s days.": "Параметар \"from\" је прерано: прозор обухвата највише %s дана.",
+        "Parameter \"%s\" is not a date: %s": "Параметар \"%s\" није датум: %s",
+        "Field \"data\" must be an object of input values.": "Поље \"data\" мора бити објекат са вредностима уноса.",
         "\"%s\" cannot be \"%s\" while \"%s\" is \"%s\". Allowed: %s.": "\"%s\" не може бити \"%s\" док је \"%s\" \"%s\". Дозвољено: %s.",
         "Required when %s": "Обавезно када %s",
         "Unknown verb: %s": "Непозната радња права: %s",

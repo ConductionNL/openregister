@@ -1,5 +1,12 @@
 {
     "translations": {
+        "You do not have permission to transition object \"%s\".": "Нямате разрешение да извършите преход на обект \"%s\".",
+        "You do not have permission to read object \"%s\".": "Нямате разрешение да четете обект \"%s\".",
+        "Transition \"%s\" does not accept input field(s): %s.": "Преходът \"%s\" не приема полета за въвеждане: %s.",
+        "Transition \"%s\" is missing required input field(s): %s.": "На прехода \"%s\" липсват задължителни полета за въвеждане: %s.",
+        "Parameter \"from\" is too early: a window spans at most %s days.": "Параметърът \"from\" е твърде ранен: прозорецът обхваща най-много %s дни.",
+        "Parameter \"%s\" is not a date: %s": "Параметърът \"%s\" не е дата: %s",
+        "Field \"data\" must be an object of input values.": "Полето \"data\" трябва да е обект със стойности за въвеждане.",
         "\"%s\" cannot be \"%s\" while \"%s\" is \"%s\". Allowed: %s.": "\"%s\" не може да бъде \"%s\", докато \"%s\" е \"%s\". Разрешени: %s.",
         "Required when %s": "Задължително, когато %s",
         "Unknown verb: %s": "Неизвестно действие за права: %s",

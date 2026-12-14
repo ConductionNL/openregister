@@ -1,5 +1,12 @@
 {
     "translations": {
+        "You do not have permission to transition object \"%s\".": "M'għandekx permess tagħmel tranżizzjoni fuq l-oġġett \"%s\".",
+        "You do not have permission to read object \"%s\".": "M'għandekx permess taqra l-oġġett \"%s\".",
+        "Transition \"%s\" does not accept input field(s): %s.": "It-tranżizzjoni \"%s\" ma taċċettax il-kampijiet tal-input: %s.",
+        "Transition \"%s\" is missing required input field(s): %s.": "It-tranżizzjoni \"%s\" m'għandhiex kampijiet tal-input obbligatorji: %s.",
+        "Parameter \"from\" is too early: a window spans at most %s days.": "Il-parametru \"from\" huwa kmieni wisq: tieqa tkopri l-iktar %s jiem.",
+        "Parameter \"%s\" is not a date: %s": "Il-parametru \"%s\" mhuwiex data: %s",
+        "Field \"data\" must be an object of input values.": "Il-kamp \"data\" irid ikun oġġett b'valuri tal-input.",
         "\"%s\" cannot be \"%s\" while \"%s\" is \"%s\". Allowed: %s.": "\"%s\" ma jistax ikun \"%s\" sakemm \"%s\" ikun \"%s\". Permess: %s.",
         "Required when %s": "Meħtieġ meta %s",
         "Unknown verb: %s": "Azzjoni ta' permess mhux magħrufa: %s",
