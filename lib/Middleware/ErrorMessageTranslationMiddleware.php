@@ -500,6 +500,10 @@ class ErrorMessageTranslationMiddleware extends Middleware {
 	 */
 	private function translatedSentence(int|string $key, string $sentence): string {
 		if (in_array($key, self::MESSAGE_MEMBERS, true) === true) {
+			if (self::isMachineCode(member: (string)$key, value: $sentence) === true) {
+				return $sentence;
+			}
+
 			return $this->translated(message: $sentence);
 		}
 
@@ -515,13 +519,29 @@ class ErrorMessageTranslationMiddleware extends Middleware {
 	 */
 	private function translatedFinding(array $finding): array {
 		foreach (self::MESSAGE_MEMBERS as $member) {
-			if (is_string($finding[$member] ?? null) === true) {
+			if (is_string($finding[$member] ?? null) === true && self::isMachineCode(member: $member, value: $finding[$member]) === false) {
 				$finding[$member] = $this->translated(message: $finding[$member]);
 			}
 		}
 
 		return $finding;
 	}//end translatedFinding()
+
+	/**
+	 * Whether an `error` member carries a machine code (`unknown`, `four-eyes`, `not-locked`) rather than a sentence.
+	 *
+	 * A code is what a client branches on, so it stays as written even when the catalogue happens to hold the same
+	 * word: DeploymentRefusedException answers `{"error": "unknown", "message": "..."}`, and translating the code
+	 * turned a Dutch caller's 404 into `{"error": "onbekend"}` (#1904).
+	 *
+	 * @param string $member The message member.
+	 * @param string $value  Its value.
+	 *
+	 * @return bool True for an all-lower-case code in `error`.
+	 */
+	private static function isMachineCode(string $member, string $value): bool {
+		return $member === 'error' && preg_match('/^[a-z0-9]+(?:[_-][a-z0-9]+)*$/', $value) === 1;
+	}//end isMachineCode()
 
 	/**
 	 * The summary a guard joins from its findings ("property: message." each, space-separated), or null.
