@@ -18889,3 +18889,4 @@ MERGE PLEASE thematiq#3396 (fix/conduction-new-pixel-r3, pixel r3: nav button/ro
 - 2026-12-14T11:06:29Z b-opencatalogi HALTED: no WORKER= in routine prompt; no unpushed work, no leases held; routine trig_017qM4N1pRB2YrmeVtGCE5EX (cloud builder opencatalogi acct2) still firing, pause it [skip ci]
 - 2026-12-14T11:06:37Z b-portaliq builder (acct2) HALTED: no WORKER= in routine prompt; no unpushed work, no leases held; routine trig_01EgCEe435syZdoAgKg23K82 still firing, pause it [skip ci]
 - 2026-12-14T11:07:03Z or-mod-lander HALTED: halt in effect, no WORKER=; no unpushed work, no lease held [skip ci]
+- 2026-12-14T11:08:00Z b-dossiq HALTED: no WORKER= in routine prompt (trig_01WGXDA9zU5eKP2GLSTzDWG2, cloud builder dossiq acct2, still firing hourly, pause it); no unpushed work, no leases held [skip ci]
