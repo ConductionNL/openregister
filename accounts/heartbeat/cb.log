@@ -577,3 +577,4 @@
 2026-12-14T14:16:16Z cb-7 end coordinator portaliq deadlock decided, laptop-merge stall flagged
 2026-12-14T14:22:24Z cb-7 end merge-b+main-green-portaliq bundle PR portaliq#4555
 2026-12-14T14:21:18Z cb-8 start
+2026-12-14T14:24:13Z cb-6 end cov-pw-pipelinq 7 product-catalog scenarios merged (#5219-#5222)
