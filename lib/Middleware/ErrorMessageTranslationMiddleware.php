@@ -293,6 +293,8 @@ class ErrorMessageTranslationMiddleware extends Middleware {
 		'draft set "%s" would change nothing',
 		'"%s" already follows the bundle "%s"; unbind it before binding it to "%s"',
 		'this instance requires an approver other than the author, and "%s" is both',
+		'Schema not found: %s',
+		"Invalid linked entity type '%s'. Valid types: %s",
 		...self::LOCATED_TEMPLATES,
 	];
 

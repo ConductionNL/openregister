@@ -3645,4 +3645,44 @@ class ErrorMessageTranslationMiddlewareTest extends TestCase {
 		}
 	}//end testTheConfigurationDeploymentRefusalsAreTranslatedEverywhere()
 
+	/**
+	 * The linked-entity 400s (unknown type, schema not found, no schema to check the write right against) read in the
+	 * Dutch catalogue's words with their values in place, a schema id keeps the more specific "with ID" sentence,
+	 * and every sentence is a key in every backend locale, translated everywhere but English (#1904).
+	 *
+	 * @return void
+	 */
+	public function testTheLinkedEntityRefusalsAreTranslatedEverywhere(): void {
+		$nl   = json_decode((string)file_get_contents(__DIR__ . '/../../../l10n/nl.json'), true)['translations'];
+		$l10n = $this->createMock(IL10N::class);
+		$l10n->method('t')->willReturnCallback(
+			static fn (string $text, array $parameters=[]): string => vsprintf(($nl[$text] ?? $text), $parameters)
+		);
+		$middleware = new ErrorMessageTranslationMiddleware(l10n: $l10n);
+		$cases      = [
+			['Cannot resolve schema for linked-entity write permission check.', []],
+			['Schema not found: %s', ['s-404']],
+			["Invalid linked entity type '%s'. Valid types: %s", ['bogus', 'calendar, contacts, mail']],
+		];
+		foreach ($cases as [$key, $values]) {
+			$out = $middleware->afterController(null, 'x', new JSONResponse(['error' => vsprintf($key, $values)], 400));
+			$this->assertSame(vsprintf($nl[$key], $values), $out->getData()['error'], $key);
+		}
+
+		$withId = $middleware->afterController(null, 'x', new JSONResponse(['error' => 'Schema not found with ID: 7'], 404));
+		$this->assertSame(sprintf($nl['Schema not found with ID: %s'], '7'), $withId->getData()['error']);
+
+		$files = glob(__DIR__ . '/../../../l10n/*.json');
+		$this->assertCount(37, $files);
+		foreach ($files as $file) {
+			$translations = json_decode((string)file_get_contents($file), true)['translations'];
+			foreach (array_column($cases, 0) as $key) {
+				$this->assertArrayHasKey($key, $translations, basename($file));
+				if (basename($file) !== 'en.json') {
+					$this->assertNotSame($key, $translations[$key], basename($file) . ': ' . $key);
+				}
+			}
+		}
+	}//end testTheLinkedEntityRefusalsAreTranslatedEverywhere()
+
 }//end class
