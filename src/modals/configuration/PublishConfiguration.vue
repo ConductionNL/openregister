@@ -33,20 +33,7 @@ export default {
 		 */
 		copy() {
 			return {
-				title: t('openregister', 'Publish configuration to GitHub'),
-				entityHeading: t('openregister', 'Configuration'),
-
-				filePathPlaceholder: t(
-					'openregister',
-					'e.g., lib/settings/config.json',
-				),
-
-				filePathHint: t(
-					'openregister',
-					'Path where the configuration file will be saved in the repository',
-				),
-
-				commitPlaceholder: t('openregister', 'Update configuration: ...'),
+				...this.formTexts(),
 				commitPrefix: 'Update configuration: ',
 				publishedMessage: 'Configuration published successfully!',
 				failureMessage: 'Failed to publish configuration',
@@ -55,6 +42,23 @@ export default {
 	},
 
 	methods: {
+		/**
+		 * @spec exclude UI display helper — the translated headings, placeholders and hint of the publish form.
+		 */
+		formTexts() {
+			return {
+				title: t('openregister', 'Publish configuration to GitHub'),
+				entityHeading: t('openregister', 'Configuration'),
+				filePathPlaceholder: t('openregister', 'e.g., lib/settings/config.json'),
+				filePathHint: t(
+					'openregister',
+					'Path where the configuration file will be saved in the repository',
+				),
+
+				commitPlaceholder: t('openregister', 'Update configuration: ...'),
+			}
+		},
+
 		/**
 		 * @spec exclude Modal action plumbing — refreshes the configuration list after a publish.
 		 */

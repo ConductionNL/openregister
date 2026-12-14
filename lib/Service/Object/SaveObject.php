@@ -69,6 +69,7 @@ use OCA\OpenRegister\Service\Retention\ExpiryDeclaration;
 use OCA\OpenRegister\Formats\UuidFormat;
 use OCA\OpenRegister\Service\DeclaredRow;
 use OCA\OpenRegister\Service\Object\SaveObject\CascadeRun;
+use OCA\OpenRegister\Service\Object\SaveObject\ObjectSaveGuards;
 use OCA\OpenRegister\Service\Object\SaveObject\SaveObjectValueHandlers;
 use OCA\OpenRegister\Service\Object\SaveObject\SaveObjectTenancy;
 use OCA\OpenRegister\Service\Object\SaveObject\SaveObjectRuntime;
@@ -1748,9 +1749,7 @@ class SaveObject implements SaveObjectInterface {
 			options: new ObjectSaveOptions(
 				target: new ObjectFindTarget(register: $register, schema: $schemaId),
 				policy: new SavePolicy(silent: true)
-			),
-			_rbac: true,
-			_multitenancy: true
+			)
 		);
 	}//end saveNestedObject()
 
@@ -2104,9 +2103,8 @@ class SaveObject implements SaveObjectInterface {
 	 *                                         duplicate override) and the actor (acting user, owner, unowned).
 	 *                                         Its `extend` list and the policy's `validation` choice are not
 	 *                                         read here: this handler neither renders nor skips validation.
-	 * @param bool              $_rbac         Whether to apply RBAC checks (default: true).
-	 * @param bool              $_multitenancy Whether to apply multitenancy filtering (default: true).
-	 * @param bool              $persist       Whether to persist the object to database (default: true).
+	 * @param ObjectSaveGuards  $guards        Whether RBAC and multitenancy apply and whether the object is
+	 *                                         persisted (default: all three, a normal write).
 	 *
 	 * @return ObjectEntity The saved object entity.
 	 *
@@ -2116,17 +2114,9 @@ class SaveObject implements SaveObjectInterface {
 	 * @throws DuplicateBlockedException When the schema declares `onCreate: "block"`, the candidate
 	 *         strongly matches a stored object, and the caller may not override.
 	 *
-	 * @SuppressWarnings(PHPMD.BooleanArgumentFlag) The named guard flags and the persist switch default to a normal write.
-	 *
 	 * @spec openspec/archive/retrofit-object-lifecycle-2026-04-28/tasks.md
 	 */
-	public function saveObject(
-		array $data,
-		ObjectSaveOptions $options,
-		bool $_rbac = true,
-		bool $_multitenancy = true,
-		bool $persist = true,
-	): ObjectEntity {
+	public function saveObject(array $data, ObjectSaveOptions $options, ObjectSaveGuards $guards = new ObjectSaveGuards()): ObjectEntity {
 		$schema = $options->target->schema;
 		if ($schema === null) {
 			throw new InvalidArgumentException('An object save names the schema it validates against');
@@ -2141,9 +2131,9 @@ class SaveObject implements SaveObjectInterface {
 		$call->data = $data;
 		$call->selfData = $selfData;
 		$call->uuid = $uuid;
-		$call->flags->rbac = $_rbac;
-		$call->flags->multitenancy = $_multitenancy;
-		$call->flags->persist = $persist;
+		$call->flags->rbac = $guards->rbac;
+		$call->flags->multitenancy = $guards->multitenancy;
+		$call->flags->persist = $guards->persist;
 		$call->flags->silent = $options->policy->silent;
 		$call->flags->currentUser = $options->actor->currentUser;
 		$call->flags->failIfExists = $options->policy->failIfExists;
@@ -2558,13 +2548,9 @@ class SaveObject implements SaveObjectInterface {
 		// (x-openregister-object-source) is read-only unless its provider opts
 		// in to write-through (dbal-virtual-registers-crud), which re-verifies
 		// its backing source's writable flag live and fails closed.
-		$objectSource = $call->schema->getObjectSource();
-		if ($this->previewing === true && $objectSource !== null) {
-			throw new Exception('A dry run cannot preview a write to a schema served from an external source.');
-		}
-
-		if ($call->flags->persist === true && $objectSource !== null) {
-			return $this->delegateObjectSourceWrite(call: $call, objectSource: $objectSource);
+		$delegated = $this->objectSourceWrite(call: $call);
+		if ($delegated !== null) {
+			return $delegated;
 		}
 
 		$this->normalizeCallTranslations(call: $call);
@@ -2578,6 +2564,35 @@ class SaveObject implements SaveObjectInterface {
 
 		return $this->createNewForSave(call: $call);
 	}//end saveResolvedObject()
+
+	/**
+	 * Hand a persisting write on a schema served from an external source to that source.
+	 *
+	 * A dry run cannot preview such a write, so it is refused. Without persist the
+	 * save goes on locally, as before.
+	 *
+	 * @param ObjectSaveCall $call The save call.
+	 *
+	 * @return ObjectEntity|null The entity the source wrote, or null when the save goes on locally.
+	 *
+	 * @throws Exception When a dry run would write to an external source.
+	 */
+	private function objectSourceWrite(ObjectSaveCall $call): ?ObjectEntity {
+		$objectSource = $call->schema->getObjectSource();
+		if ($objectSource === null) {
+			return null;
+		}
+
+		if ($this->previewing === true) {
+			throw new Exception('A dry run cannot preview a write to a schema served from an external source.');
+		}
+
+		if ($call->flags->persist === true) {
+			return $this->delegateObjectSourceWrite(call: $call, objectSource: $objectSource);
+		}
+
+		return null;
+	}//end objectSourceWrite()
 
 	/**
 	 * Refuse a persisting, multitenant write to a register or schema this organisation only consumes.
@@ -2663,11 +2678,7 @@ class SaveObject implements SaveObjectInterface {
 	 * @spec openspec/changes/i18n-api-language-negotiation/tasks.md#phase-2
 	 */
 	private function storedDataForTranslationTarget(ObjectSaveCall $call): array {
-		if ($call->uuid === null || $call->schema === null) {
-			return [];
-		}
-
-		if ($this->values->translationHandler->getTranslatableProperties(schema: $call->schema) === []) {
+		if ($this->hasTranslatableTarget(call: $call) === false) {
 			return [];
 		}
 
@@ -2683,6 +2694,21 @@ class SaveObject implements SaveObjectInterface {
 
 		return $existing->getObject();
 	}//end storedDataForTranslationTarget()
+
+	/**
+	 * Whether the call names an object of a schema with translatable properties.
+	 *
+	 * @param ObjectSaveCall $call The save call.
+	 *
+	 * @return bool True when there is a stored target whose translations can be lost.
+	 */
+	private function hasTranslatableTarget(ObjectSaveCall $call): bool {
+		if ($call->uuid === null || $call->schema === null) {
+			return false;
+		}
+
+		return $this->values->translationHandler->getTranslatableProperties(schema: $call->schema) !== [];
+	}//end hasTranslatableTarget()
 
 	/**
 	 * Refuse properties the caller may not write, when RBAC applies and the schema guards properties.
@@ -4035,12 +4061,12 @@ class SaveObject implements SaveObjectInterface {
 	 * @spec openspec/specs/federation-scope-enforcement/spec.md
 	 */
 	private function applyNewObjectOrganisation(ObjectEntity $objectEntity, ?string $trusted): void {
-		if ($trusted !== null && $trusted !== '') {
+		if ((string) $trusted !== '') {
 			$objectEntity->setOrganisation($trusted);
 			return;
 		}
 
-		if ($objectEntity->getOrganisation() === null || $objectEntity->getOrganisation() === '') {
+		if ((string) $objectEntity->getOrganisation() === '') {
 			$objectEntity->setOrganisation($this->tenancy->organisationService->getOrganisationForNewEntity());
 		}
 	}//end applyNewObjectOrganisation()
@@ -5007,7 +5033,7 @@ class SaveObject implements SaveObjectInterface {
 	private function saveStreamedObject(StreamRun $run, array $data, ObjectFindTarget $target): ObjectEntity {
 		$this->previewing = $run->dryRun;
 		try {
-			return $this->saveObject(data: $data, options: new ObjectSaveOptions(target: $target), persist: $run->dryRun === false);
+			return $this->saveObject(data: $data, options: new ObjectSaveOptions(target: $target), guards: new ObjectSaveGuards(persist: $run->dryRun === false));
 		} finally {
 			$this->previewing = false;
 		}
@@ -5141,18 +5167,9 @@ class SaveObject implements SaveObjectInterface {
 	 */
 	private function prepareCascadeData(CascadeRun $run, Schema $schema): array {
 		$objectEntity = $run->parent;
-		$data = $run->data;
 		// Sanitize empty strings after validation but before cascading operations.
 		// This prevents empty values from causing issues in downstream processing.
-		try {
-			$data = $this->emptyValues()->sanitize(data: $data, schema: $schema);
-		} catch (Exception $e) {
-			// CRITICAL FIX: Sanitization failures indicate serious data problems - don't suppress!
-			$part1 = 'Object data sanitization failed: ' . $e->getMessage();
-			$part2 = '. This indicates invalid or corrupted object data that cannot be processed safely.';
-			$errorMessage = $part1 . $part2;
-			throw new Exception($errorMessage, 0, $e);
-		}
+		$data = $this->sanitizedForCascade(data: $run->data, schema: $schema);
 
 		// An image is stored in its object form, whichever form it was sent in.
 		$data = (new ImageObjectForm())->apply(data: $data, properties: $schema->getProperties());
@@ -5186,14 +5203,7 @@ class SaveObject implements SaveObjectInterface {
 			context: DefaultValueContext::ofSave(objectEntity: $objectEntity, data: $data)
 		);
 
-		// Evaluate computed fields with evaluateOn: 'save'.
-		// This computes values from Twig expressions and stores them in the object data.
-		if ($this->properties->computedFieldHandler->hasComputedProperties($schema) === true) {
-			$data = $this->properties->computedFieldHandler->evaluateComputedFields(
-				data: $data,
-				pass: new ComputedPass(schema: $schema, evaluateOn: 'save')
-			);
-		}
+		$data = $this->computedOnSave(data: $data, schema: $schema);
 
 		// Encrypt properties flagged `x-openregister-encrypted: true` (field-level-
 		// object-encryption). This is the LAST step before the entity is persisted —
@@ -5209,6 +5219,48 @@ class SaveObject implements SaveObjectInterface {
 
 		return $data;
 	}//end prepareCascadeData()
+
+	/**
+	 * The object data with empty values sanitized, before any cascading.
+	 *
+	 * @param array  $data   The object data.
+	 * @param Schema $schema The schema of the object.
+	 *
+	 * @return array The sanitized data.
+	 *
+	 * @throws Exception When sanitization fails: that means invalid data, never suppressed.
+	 */
+	private function sanitizedForCascade(array $data, Schema $schema): array {
+		try {
+			return $this->emptyValues()->sanitize(data: $data, schema: $schema);
+		} catch (Exception $e) {
+			// CRITICAL FIX: Sanitization failures indicate serious data problems - don't suppress!
+			$part1 = 'Object data sanitization failed: ' . $e->getMessage();
+			$part2 = '. This indicates invalid or corrupted object data that cannot be processed safely.';
+			throw new Exception($part1 . $part2, 0, $e);
+		}
+	}//end sanitizedForCascade()
+
+	/**
+	 * The object data with its computed fields of evaluateOn 'save' evaluated.
+	 *
+	 * Computes values from Twig expressions and stores them in the object data.
+	 *
+	 * @param array  $data   The object data.
+	 * @param Schema $schema The schema of the object.
+	 *
+	 * @return array The data with its computed fields.
+	 */
+	private function computedOnSave(array $data, Schema $schema): array {
+		if ($this->properties->computedFieldHandler->hasComputedProperties($schema) === false) {
+			return $data;
+		}
+
+		return $this->properties->computedFieldHandler->evaluateComputedFields(
+			data: $data,
+			pass: new ComputedPass(schema: $schema, evaluateOn: 'save')
+		);
+	}//end computedOnSave()
 
 	/**
 	 * Pre-populate the name cache with the parent object's name before cascading.

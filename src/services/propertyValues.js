@@ -8,6 +8,7 @@
  */
 
 import { dateToString } from './dateUtils.js'
+import { isGeoProperty } from './geo/mapData.js'
 
 /**
  * Look a key up in a table of own properties only.
@@ -38,6 +39,11 @@ const DEFAULT_VALUES = {
  * @spec exclude client-side helper for the record modal's property table
  */
 export function defaultValueFor(property) {
+	// A geometry not drawn yet is no geometry: `{}` is not valid GeoJSON and
+	// the server refuses it on save (geo-metadata-kaart, REQ-GEOMAP-001).
+	if (isGeoProperty(property)) {
+		return null
+	}
 	const make = lookup(DEFAULT_VALUES, property.type, () => '')
 	return make(property)
 }

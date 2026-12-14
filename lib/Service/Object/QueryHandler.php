@@ -251,15 +251,11 @@ class QueryHandler implements QueryHandlerInterface {
 
 		// Code acting for an organisation counts inside it, whatever the flag says.
 		$_multitenancy = OrganisationContext::multitenancy(requested: $_multitenancy);
-		$activeOrgUuid = null;
-		if ($_multitenancy === true) {
-			$activeOrgUuid = $this->performanceHandler->getActiveOrganisationForContext();
-		}
 
 		// Count uses the unified mapper's countSearchObjects for proper magic mapper routing.
 		return $this->objectMapper->countSearchObjects(
 			query: $query,
-			_activeOrgUuid: $activeOrgUuid,
+			_activeOrgUuid: $this->activeOrganisation(multitenancy: $_multitenancy),
 			_rbac: $_rbac,
 			_multitenancy: $_multitenancy,
 			ids: $selection->ids,
@@ -464,30 +460,11 @@ class QueryHandler implements QueryHandlerInterface {
 
 		// Same seam as searchObjects(): a register or schema reference that
 		// names nothing is refused here, never answered with an empty page.
-		$query = $this->normaliseReferences(query: $query);
-		$run   = new SearchPageRun(query: $query, metrics: self::newMetrics());
+		$query      = $this->normaliseReferences(query: $query);
+		$run        = new SearchPageRun(query: $query, metrics: self::newMetrics());
+		$run->scope = ['rbac' => $_rbac, 'multitenancy' => $_multitenancy, 'ids' => $selection->ids, 'uses' => $selection->uses];
 
-		$paging           = new SearchPaging();
-		$reports          = new SearchResponseReports();
-		$window           = $paging->window(query: $query);
-		$historyPredicate = HistoryPredicate::parse(query: $query);
-		$expansion        = $this->expandSearchTerm(query: $query);
-		$queries          = self::withExpandedTerm(queries: $paging->queries(query: $query, window: $window), expansion: $expansion);
-
-		$run->scope      = ['rbac' => $_rbac, 'multitenancy' => $_multitenancy, 'ids' => $selection->ids, 'uses' => $selection->uses] + $window;
-		$run->countQuery = $queries['count'];
-		$run->termGroups = self::chunkTermGroups(expansion: $expansion);
-
-		$this->narrowByHistory(run: $run, predicate: $historyPredicate);
-
-		$searchResult = $this->searchedPage(run: $run, searchQuery: $queries['search']);
-
-		$paginatedResults = $paging->response(searchResult: $searchResult, window: $window);
-		$paginatedResults['@self'] += $reports->historyReport(historyPredicate: $historyPredicate);
-		$paginatedResults['@self'] += $reports->searchReports(query: $query, expansion: $expansion);
-		$paginatedResults['@self'] += $reports->requestedRegistersAndSchemas(query: $query, searchResult: $searchResult);
-		$paginatedResults['@self'] += $reports->ignoredFilterReport(ignoredFilters: $searchResult['ignoredFilters'] ?? []);
-		$paginatedResults           = $this->withFacets(run: $run, response: $paginatedResults);
+		$paginatedResults = $this->paginatedPage(run: $run);
 
 		// Always add performance metrics to @self for debugging.
 		$run->metrics['total'] = round((microtime(true) - $startTime) * 1000, 2);
@@ -495,6 +472,52 @@ class QueryHandler implements QueryHandlerInterface {
 
 		return $paginatedResults;
 	}//end searchObjectsPaginatedDatabase()
+
+	/**
+	 * One page of a search: planned, narrowed by history, searched, reported on and faceted.
+	 *
+	 * @param SearchPageRun $run The search: its query and its base scope.
+	 *
+	 * @return array<string, mixed> The paginated response, without the total time.
+	 */
+	private function paginatedPage(SearchPageRun $run): array {
+		$paging = new SearchPaging();
+		$window = $paging->window(query: $run->query);
+		$plan   = $this->plannedSearch(run: $run, window: $window);
+
+		$this->narrowByHistory(run: $run, predicate: $plan['history']);
+
+		$searchResult = $this->searchedPage(run: $run, searchQuery: $plan['search']);
+
+		$reports  = new SearchResponseReports();
+		$response = $paging->response(searchResult: $searchResult, window: $window);
+		$response['@self'] += $reports->historyReport(historyPredicate: $plan['history']);
+		$response['@self'] += $reports->searchReports(query: $run->query, expansion: $plan['expansion']);
+		$response['@self'] += $reports->requestedRegistersAndSchemas(query: $run->query, searchResult: $searchResult);
+		$response['@self'] += $reports->ignoredFilterReport(ignoredFilters: $searchResult['ignoredFilters'] ?? []);
+
+		return $this->withFacets(run: $run, response: $response);
+	}//end paginatedPage()
+
+	/**
+	 * Plan a page: the history predicate, the expanded term, and the count and search queries; the run gets its window and term groups.
+	 *
+	 * @param SearchPageRun        $run    The search.
+	 * @param array<string, mixed> $window The page window.
+	 *
+	 * @return array{history: HistoryPredicate, expansion: ?\OCA\OpenRegister\Service\Search\DictionaryExpansion, search: array<string, mixed>} The plan.
+	 */
+	private function plannedSearch(SearchPageRun $run, array $window): array {
+		$historyPredicate = HistoryPredicate::parse(query: $run->query);
+		$expansion        = $this->expandSearchTerm(query: $run->query);
+		$queries          = self::withExpandedTerm(queries: (new SearchPaging())->queries(query: $run->query, window: $window), expansion: $expansion);
+
+		$run->scope     += $window;
+		$run->countQuery = $queries['count'];
+		$run->termGroups = self::chunkTermGroups(expansion: $expansion);
+
+		return ['history' => $historyPredicate, 'expansion' => $expansion, 'search' => $queries['search']];
+	}//end plannedSearch()
 
 	/**
 	 * The term groups the chunk arm searches: the expanded term's, so it searches
@@ -786,22 +809,33 @@ class QueryHandler implements QueryHandlerInterface {
 	 * @return mixed The rendered rows
 	 */
 	private function renderRows(SearchPageRun $run, array $results): mixed {
-		$query       = $run->query;
-		$scope       = $run->scope;
 		$renderStart = microtime(true);
-		$results     = $this->renderHandler->renderEntities(
+		$results     = $this->renderedEntities(run: $run, results: $results);
+		$run->metrics['render'] = round((microtime(true) - $renderStart) * 1000, 2);
+
+		return $results;
+	}//end renderRows()
+
+	/**
+	 * The rows through renderEntities(), with the search's extend, filter, fields, unset and scope.
+	 *
+	 * @param SearchPageRun $run     The search: its query and scope
+	 * @param array         $results The rows
+	 *
+	 * @return mixed The rendered rows
+	 */
+	private function renderedEntities(SearchPageRun $run, array $results): mixed {
+		$query = $run->query;
+		return $this->renderHandler->renderEntities(
 			entities: $results,
 			_extend: self::rowExtend(query: $query),
 			_filter: $query['_filter'] ?? null,
 			_fields: $query['_fields'] ?? null,
 			_unset: $query['_unset'] ?? null,
-			_rbac: $scope['rbac'],
-			_multitenancy: $scope['multitenancy']
+			_rbac: $run->scope['rbac'],
+			_multitenancy: $run->scope['multitenancy']
 		);
-		$run->metrics['render'] = round((microtime(true) - $renderStart) * 1000, 2);
-
-		return $results;
-	}//end renderRows()
+	}//end renderedEntities()
 
 	/**
 	 * The `_extend` list for the rows, without the schema and register the response carries itself.
