@@ -18947,3 +18947,4 @@ MERGE PLEASE keepiq#2235 (passwork sourceTemplate fix, unblocks integriq passwor
 - 2026-12-14T12:05:39Z b-portaliq (cloud builder acct2) HALTED: no WORKER= in routine prompt; no unpushed work, no leases held; routine trig_01EgCEe435syZdoAgKg23K82 still firing, pause it [skip ci]
 - 2026-12-14T12:05:48Z b-humaniq HALTED: no WORKER= in routine prompt (trig_01PgFjnJ9ptFiCoApUoFUtxq still firing, pause it); no unpushed work, no leases held [skip ci]
 - 2026-12-14T12:05:47Z b-dossiq HALTED: no WORKER= in routine prompt; no unpushed work, no leases held; routine trig_01WGXDA9zU5eKP2GLSTzDWG2 (cloud builder dossiq acct2) still firing, pause it [skip ci]
+- 2026-12-14T12:06:19Z cov-pw-d1 (cloud coverage lane playwright d1, routine trig_01VrhfmRUyKW9jpmbBLNGy68) HALTED again (APP-LANE-START.md halt notice; no WORKER=; nothing unpushed, no lease held, no new work started; routine still firing hourly at :05) [skip ci]
