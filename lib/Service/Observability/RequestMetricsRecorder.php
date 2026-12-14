@@ -195,35 +195,67 @@ class RequestMetricsRecorder implements RequestMetricsInterface {
 	 * @spec openspec/specs/production-observability/spec.md
 	 */
 	public function flush(): int {
-		$taken = $this->apcu->entries(prefix: self::PREFIX);
-		foreach ($taken as $key => $value) {
-			$this->apcu->subtract(key: $key, amount: $value);
-		}
-
+		$taken   = $this->takeAll();
 		$written = 0;
 		foreach ([...self::rowsOf(taken: $taken), ...self::queryRowsOf(taken: $taken)] as $row) {
-			try {
-				$this->store->add(
-					labels: new MetricLabels(
-						metricType: $row['metricType'],
-						entityType: $row['entityType'],
-						entityId: $row['entityId'],
-						status: $row['status']
-					),
-					tally: new MetricTally(count: $row['count'], sumMs: $row['sumMs'])
-				);
+			if ($this->write(row: $row) === true) {
 				$written++;
-			} catch (Throwable $e) {
-				foreach ($row['keys'] as $key => $value) {
-					$this->apcu->increment(key: $key, amount: $value);
-				}
-
-				$this->logger->warning('[Observability] request metrics flush failed, kept for the next flush: '.$e->getMessage());
 			}
 		}
 
 		return $written;
 	}//end flush()
+
+	/**
+	 * Take every counter out of APCu: read them, then subtract what was read.
+	 *
+	 * @return array<string, int> The counters taken.
+	 */
+	private function takeAll(): array {
+		$taken = $this->apcu->entries(prefix: self::PREFIX);
+		foreach ($taken as $key => $value) {
+			$this->apcu->subtract(key: $key, amount: $value);
+		}
+
+		return $taken;
+	}//end takeAll()
+
+	/**
+	 * Write one row to the store; on failure its counters go back into APCu for the next flush.
+	 *
+	 * @param array<string, mixed> $row A row of the row() shape, with its keys.
+	 *
+	 * @return bool Whether it was written.
+	 */
+	private function write(array $row): bool {
+		try {
+			$this->store->add(labels: self::labelsOf(row: $row), tally: new MetricTally(count: $row['count'], sumMs: $row['sumMs']));
+			return true;
+		} catch (Throwable $e) {
+			foreach ($row['keys'] as $key => $value) {
+				$this->apcu->increment(key: $key, amount: $value);
+			}
+
+			$this->logger->warning('[Observability] request metrics flush failed, kept for the next flush: '.$e->getMessage());
+			return false;
+		}
+	}//end write()
+
+	/**
+	 * The store labels of a row.
+	 *
+	 * @param array<string, mixed> $row A row of the row() shape.
+	 *
+	 * @return MetricLabels The labels.
+	 */
+	private static function labelsOf(array $row): MetricLabels {
+		return new MetricLabels(
+			metricType: $row['metricType'],
+			entityType: $row['entityType'],
+			entityId: $row['entityId'],
+			status: $row['status']
+		);
+	}//end labelsOf()
 
 	/**
 	 * The bucket of a duration: the smallest bound it does not exceed, `inf` above the largest.
@@ -265,16 +297,28 @@ class RequestMetricsRecorder implements RequestMetricsInterface {
 
 			$shape = self::countShape(counter: $counter);
 			if ($shape !== null) {
-				$rows[$counter->id()] = [
-					...self::row(metricType: $shape[0], entityType: $shape[1], entityId: $shape[2], status: $shape[3]),
-					'count' => $value,
-					'keys' => [$key => $value],
-				];
+				$rows[$counter->id()] = self::countRow(counter: $counter, shape: $shape);
 			}
-		}//end foreach
+		}
 
 		return $rows;
 	}//end rowsOf()
+
+	/**
+	 * The store row of a plain count counter.
+	 *
+	 * @param MetricCounter                                     $counter The counter.
+	 * @param array{0: string, 1: string, 2: string, 3: string} $shape   Metric type, entity type, entity id and status.
+	 *
+	 * @return array<string, mixed> A row of the row() shape, with its key.
+	 */
+	private static function countRow(MetricCounter $counter, array $shape): array {
+		return [
+			...self::row(metricType: $shape[0], entityType: $shape[1], entityId: $shape[2], status: $shape[3]),
+			'count' => $counter->value,
+			'keys' => [$counter->key => $counter->value],
+		];
+	}//end countRow()
 
 	/**
 	 * Fold one request counter (kind r: the count, kind t: the duration sum) into the store rows.
@@ -348,28 +392,40 @@ class RequestMetricsRecorder implements RequestMetricsInterface {
 	 * @return void
 	 */
 	private static function addQueryRow(array &$rows, MetricCounter $counter): void {
-		$kind  = $counter->kind;
-		$parts = $counter->parts;
-		$field = ['q' => 'count', 'qt' => 'sumMs'][$kind] ?? null;
-		if ($field !== null && count($parts) === 1) {
-			$id = 'q|'.$parts[0];
-			$rows[$id] ??= self::row(metricType: RequestMetricsStore::METRIC_DB_QUERY, entityType: $parts[0], entityId: '', status: '');
-			$rows[$id][$field] += $counter->value;
-			$rows[$id]['keys'][$counter->key] = $counter->value;
+		if (self::foldQueryTally(rows: $rows, counter: $counter) === true) {
 			return;
 		}
 
-		$shape = ['qb' => [RequestMetricsStore::METRIC_DB_BUCKET, 2], 'qs' => [RequestMetricsStore::METRIC_DB_SLOW, 1]][$kind] ?? null;
+		$parts = $counter->parts;
+		$shape = ['qb' => [RequestMetricsStore::METRIC_DB_BUCKET, 2], 'qs' => [RequestMetricsStore::METRIC_DB_SLOW, 1]][$counter->kind] ?? null;
 		if ($shape === null || count($parts) !== $shape[1]) {
 			return;
 		}
 
-		$rows[$counter->id()] = [
-			...self::row(metricType: $shape[0], entityType: $parts[0], entityId: '', status: ($parts[1] ?? '')),
-			'count' => $counter->value,
-			'keys' => [$counter->key => $counter->value],
-		];
+		$rows[$counter->id()] = self::countRow(counter: $counter, shape: [$shape[0], $parts[0], '', ($parts[1] ?? '')]);
 	}//end addQueryRow()
+
+	/**
+	 * Fold a query count (q) or duration sum (qt) counter into its table's row.
+	 *
+	 * @param array<string, array<string, mixed>> $rows    The rows so far, by id.
+	 * @param MetricCounter                       $counter The counter.
+	 *
+	 * @return bool Whether the counter was a query count or sum of one table.
+	 */
+	private static function foldQueryTally(array &$rows, MetricCounter $counter): bool {
+		$parts = $counter->parts;
+		$field = ['q' => 'count', 'qt' => 'sumMs'][$counter->kind] ?? null;
+		if ($field === null || count($parts) !== 1) {
+			return false;
+		}
+
+		$id = 'q|'.$parts[0];
+		$rows[$id] ??= self::row(metricType: RequestMetricsStore::METRIC_DB_QUERY, entityType: $parts[0], entityId: '', status: '');
+		$rows[$id][$field] += $counter->value;
+		$rows[$id]['keys'][$counter->key] = $counter->value;
+		return true;
+	}//end foldQueryTally()
 
 	/**
 	 * An empty store row.
