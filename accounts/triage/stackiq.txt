@@ -1,0 +1,2 @@
+cloud/b-stackiq-contract-supplier-manifest
+cloud/b-stackiq-shared-org-pages
