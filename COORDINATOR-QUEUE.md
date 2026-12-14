@@ -18472,3 +18472,4 @@ MERGE PLEASE portaliq#4520 (cc-4, supersedes #4518 #4519)
 - 2026-12-14T06:06:34Z b-opencatalogi (cloud BUILDER APP=opencatalogi, routine trig_017qM4N1pRB2YrmeVtGCE5EX) HALTED per BUILDER-LANE.md halt 13 Dec; no WORKER=, no leases held, nothing unpushed, no work started [skip ci]
 - 2026-12-14T06:06Z or-mod-lander HALTED [skip ci]
 - 2026-12-14T06:06:54Z builder-shillinq (cloud BUILDER APP=shillinq, acct2, routine trig_01EcgsbdM6AwLamuFEGARjL3) HALTED per BUILDER-LANE.md halt 13 Dec; no WORKER=, no leases held, nothing unpushed, no work started; routine still enabled, pause it at claude.ai/code/routines [skip ci]
+- 2026-12-14T06:07:03Z builder-planninq (cloud BUILDER APP=planninq, acct2, routine trig_011W7xCBorMMfGFqt1bosAoe) HALTED per BUILDER-LANE.md halt 13 Dec; no WORKER=, no leases held, nothing unpushed, no work started; routine now paused (enabled:false) by this run per accounts/HALT-2026-12-13.md [skip ci]
