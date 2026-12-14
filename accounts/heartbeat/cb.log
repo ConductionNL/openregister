@@ -577,3 +577,4 @@
 2026-12-14T14:16:16Z cb-7 end coordinator portaliq deadlock decided, laptop-merge stall flagged
 2026-12-14T14:22:24Z cb-7 end merge-b+main-green-portaliq bundle PR portaliq#4555
 2026-12-14T14:21:18Z cb-8 start
+2026-12-14T14:24:37Z cb-7 end or-main-quality-green finished (phpcs+stylelint green on main's tree)
