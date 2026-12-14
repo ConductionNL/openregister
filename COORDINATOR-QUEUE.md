@@ -18550,3 +18550,4 @@ MERGE PLEASE portaliq#4520 (cc-6, now with role change/withdraw buttons) [skip c
 - 2026-12-14T07:05:51Z env-thematiq-notifications MERGE PLEASE ConductionNL/thematiq#3393 base main; diff check: vitest touched, lint, stylelint, audit:token-sets:check; goldens not run (composer not installed, no golden input changed) [skip ci]
 - 2026-12-14T07:05:18Z b-humaniq HALTED: per BUILDER-LANE.md halt (13 Dec), no WORKER=, no unpushed work, no leases held [skip ci]
 - 2026-12-14T07:05:31Z b-portaliq HALTED per BUILDER-LANE.md halt (13 Dec); no WORKER=, no unpushed work, no leases held [skip ci]
+- 2026-12-14T07:06:00Z cov-pw-d1 (cloud coverage lane playwright d1, routine trig_01VrhfmRUyKW9jpmbBLNGy68) HALTED again (APP-LANE-START.md halt notice; no WORKER=; nothing unpushed, no lease held, no new work started; routine still firing hourly at :05) [skip ci]
