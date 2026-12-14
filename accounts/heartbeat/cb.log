@@ -189,3 +189,4 @@
 2026-12-14T01:33:25Z cb-7 end merge-c 12 VERIFIED, 0 conflicting
 2026-12-14T01:34:37Z cb-8 end build-learniq still waiting (no tag)
 2026-12-14T01:34:37Z cb-8 end build-decidiq still waiting (no tag)
+2026-12-14T01:38:13Z cb-7 end cov-pw-shillinq no tests (specs unbuilt, NOTE queued)
