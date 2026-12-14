@@ -17855,3 +17855,4 @@ MERGE PLEASE integriq#4827
 - 2026-12-14T02:36:04Z cov-pw-decidiq decidiq#3024 MERGE PLEASE (e2e: simple dashboard attention card, commitments View all, proposal views; 4 dashboard REQ-SLD scenarios; local checks: 8/8 with --repeat-each 2 on a private NC34 stack, each test red under its own menu-layout.simple.json mutant, eslint clean; self-merge refused by auto mode) (pool cx-5) [skip ci]
 - 2026-12-14T02:36:17Z b-opencatalogi (cloud builder opencatalogi clyde, routine trig_01CNxwbatbzFt5j6cxJgqz5n) HALTED (BUILDER-LANE.md halt notice 13 Dec; no WORKER=; nothing unpushed, no lease held, no work started; opencatalogi continues as build-opencatalogi in accounts/LANES.tsv; routine still firing, pause it) [skip ci]
 - 2026-12-14T02:36Z or-mod-builder B3 HALTED: no WORKER= in prompt; no unpushed work, no leases held [skip ci]
+- 2026-12-14T02:36Z or-mod-lander HALTED (wave5/LANDER.md halt, no WORKER=; nothing landed, no lease held) [skip ci]
