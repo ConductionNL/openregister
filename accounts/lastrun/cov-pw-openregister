@@ -1,1 +1,1 @@
-2026-12-14T12:39:39Z cb-6 PR openregister#15910 merged to feature/test-coverage: reader-cannot-edit + translatable-field inputs covered (2 scenarios); found real dblclick not reaching reader cell
+2026-12-14T15:05:00Z cb-3 PR openregister#15919 merged to feature/test-coverage: flow-tasks pool/claim/overdue (3 scenarios)

@@ -663,3 +663,14 @@
 2026-12-14T14:35:14Z cc-1 start
 2026-12-14T14:36:37Z cc-1 end or-d1 #5144 already fixed on main, nothing to change
 2026-12-14T14:36:51Z cc-1 idle (main-green waits on COMMON.md, or-d1 batch 1 already fixed, MOV gated, branch-triage blocked on 403; coverage stack not started this run)
+2026-12-14T14:41:56Z cc-2 start
+2026-12-14T14:42:31Z cc-2 end cov-pw-larpinq released without work (remaining scenarios judged uncoverable by prior runs); movie-lane-mov not due, branch-triage lanes blocked on ref deletion
+2026-12-14T14:43:23Z cc-7 end merge-c VERIFIED 2 dependabot PRs, 8 left open with comments, 3 majors parked
+2026-12-14T14:44:12Z cc-7 end env-portal-tickets-r3 waiting on portaliq#4555/#4548/#4550 merge
+2026-12-14T14:53:11Z cc-7 end env-keepiq-share-recipient keepiq @ebe7c87 done page + steps + phone layout (no PR yet)
+2026-12-14T14:53:18Z cc-7 run end: no further free lane worth starting at 38 min (portal lanes wait on portaliq#4555)
+2026-12-14T14:48:49Z cc-3 start
+2026-12-14T14:55:50Z cc-4 start
+2026-12-14T14:58:36Z cc-8 end WSP4 proof run 49285436103 red (Workspace +646/600, fc +1091/700); decision queued
+2026-12-14T15:02:56Z cc-5 start
+2026-12-14T15:03:21Z cc-5 idle

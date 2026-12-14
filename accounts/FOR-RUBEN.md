@@ -13,3 +13,4 @@
 - 2026-12-14T07:38:01Z WSP4: the 400 ms Workspace allowance (launchpad#4345) is not enough: total +496 ms over the floor this run, and first useful content 842 vs 382 ms fails a limit a page exception cannot widen. Choose a higher total allowance (~600) and whether nextcloud-vue lets an exception carry its own first-content allowance. Details: log/WSP4.md on kvk-demo/state.
 - 2026-12-14T08:15:04Z coordinator decided the WSP4 07:38:01Z item itself (Workspace total allowance 600 ms per your 'smallest round value that passes' rule, plus an optional per-page first-content allowance in nextcloud-vue via MERGE PLEASE). Overrule in COORDINATOR-QUEUE.md if you want otherwise.
 - 2026-12-14T14:16:16Z laptop merge stopped after 12:54:19Z (no merges for 80 min, clean VERIFIED PRs waiting, e.g. decidiq#3019 #3020 #2952). Restart it on the laptop (gm profile).
+- 2026-12-14T14:54:17Z RESOLVED: the laptop merge stall above ended by itself at 14:44Z; nothing to do.

@@ -1,1 +1,0 @@
-2026-12-14T12:45:40Z waiting on integriq#4841 merge (eslint+prettier fix); still red after it: phpstan/psalm (openregister classes unknown), phpcs, phpmd, composer advisory feed, hydra gates 4,10,22,46,53,101,119

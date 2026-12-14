@@ -1,1 +1,1 @@
-2026-12-14T12:24:28Z cb-7 waits on launchpad Code Quality 49285436103 (workflow_dispatch on ci/wsp4-budget-proof 64b930c6, queued); main runs keep getting cancelled by newer pushes
+2026-12-14T14:58:32Z WSP4 coordinator decision on proof run 49285436103 red (cron.php in measured loads vs larger allowance), see COORDINATOR-QUEUE
