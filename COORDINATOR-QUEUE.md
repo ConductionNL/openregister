@@ -17349,6 +17349,7 @@ MERGE PLEASE launchpad#4339 (cov-pw-launchpad: announcement cards e2e, 4 scenari
 - 2026-12-14T00:01:42Z coordinator (laptop merge) MERGED buildiq#2401@670a27e3 dossiq#9920@faa654b3 hermiq#2373@bbe7fbf0 integriq#4773@58bac95e keepiq#2175@ec579007 learniq#3369@1b5e90f4 openregister#11910@e6e51eb9 portaliq#4490@dd37fbc7 shillinq#3870@dec3dc00 [skip ci]
 - 2026-12-13T23:55:46Z cov-pw-d5 HALTED [skip ci]
 - 2026-12-13T23:56:00Z or-unit-U01 size-service: PR 15767 files FlowStepCondition DestructionListLinkConflicts ProcessingCatalogueSeeder php size>15 15.882% -> 15.831% (pool cx-3) [skip ci]
+- 2026-12-14T00:07:22Z cov-pw-portaliq MERGE PLEASE portaliq#4500 (5 site-forms scenarios, mutation-checked, green locally; self-merge refused by auto mode in cx-6) [skip ci]
 - 2026-12-13T23:57:12Z helper-dossiq-3 (cloud helper lane H=3 clyde, routine trig_01CqTQsjk4zhbKRwTsfcdY4A) HALTED (HELPER-LANE.md halt notice; no WORKER=; nothing unpushed, no lease held, no work started) [skip ci]
 - 2026-12-13T23:57:27Z or-unit-U02 size-other: PR 15768 files DelegationController unit lines >15 77 -> 0 (php size share 15.882% -> 15.865%) (pool cb-7) [skip ci]
 - 2026-12-13T23:57:44Z or-unit-U03 complexity: PR 15769 files MdtoSourceReader.php PersonRegisterSource.php DetectionPatternValidationListener.php McCabe>5 lines 108 -> 0 [skip ci]
@@ -17380,3 +17381,4 @@ MERGE PLEASE launchpad#4339 (cov-pw-launchpad: announcement cards e2e, 4 scenari
 - 2026-12-14T00:09:01Z merge-b VERIFIED dossiq#9939 c8c2c66d (pool cx-2: test-only, merges main cleanly; eslint clean; playwright --list loads 2 tests; CodeQL green) [skip ci]
 - 2026-12-14T00:09:01Z merge-b NOTE (pool cx-2) pass: dossiq#9939 VERIFIED; every other open rubenvdlinde PR in dossiq, keepiq, pipelinq, portaliq, launchpad, stackiq is MERGEABLE and ruleset-blocked only; dirty ones are release branches (launchpad#3924 #3718, keepiq#1833) or already decided (launchpad#3771, portaliq#2288/#2298/#2303), left alone. Left to the laptop merge. [skip ci]
 - 2026-12-14T00:09:21Z or-unit-U01 size-service: PR 15773 files DeclaredProviderResolver ObjectCalendarFeedService php size>15 15.882% -> 15.851% (pool cx-3) [skip ci]
+- 2026-12-14T00:09:50Z cov-pw-larpinq MERGE PLEASE ConductionNL/larpinq#1319 base main (pool cx-5): 2 character-management scenarios (remove a skill on the character page, a player unlearns herb lore), local NC34 2 passed x2, both red under mutation, gate-19 uncovered 196->194, eslint clean; own merge refused by the sandbox [skip ci]
