@@ -813,3 +813,4 @@
 2026-12-14T01:15:39Z cx-7 end unit-lane-u06-size-service paused 186 unit PRs open
 2026-12-14T01:18:29Z cx-3 end modularity-builder-b5 Y34 PR 14781 stuck, needs ports
 2026-12-14T01:19:49Z cx-7 end unit-lane-u13-interfacing fixed lander skip #15523, paused
+2026-12-14T01:19:57Z cx-3 end modularity-builder-b4 Y44 PR 14797 stuck, needs rebuild
