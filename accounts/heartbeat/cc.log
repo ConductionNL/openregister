@@ -721,3 +721,4 @@
 2026-12-14T16:35:05Z cc-1 start
 2026-12-14T16:35:53Z cc-1 end branch-triage-rest waiting: sandbox scoped to openregister only, other repos 403
 2026-12-14T16:42:03Z cc-2 start
+2026-12-14T16:53:18Z cc-2 end main-green-openregister eslint fix PR 15925, rest documented
