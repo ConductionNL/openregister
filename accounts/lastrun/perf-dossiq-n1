@@ -1,1 +1,1 @@
-2026-12-14T01:53:20Z cx-4 code read of create path; nothing cheap left without a live stack, no PR
+2026-12-14T02:02:35Z cx-5 live profile: SLA negligible; ~90 dossiq listeners resolved per create, NEXT move schema-guarded listeners to ObjectEventSubscription; no PR
