@@ -1,1 +1,1 @@
-2026-12-13T23:54:56Z cc-2 stack recipe works (NC34 sqlite + ci-seed, chromium-1255 symlinks, SHILLINQ_E2E_ALLOW_SHARED_INSTANCE); PR shillinq#3884 (vat draft spec + index-spec empty-list fix, mutation-red) open, merge denied by auto-mode classifier; 46 vat-btw-filing scenarios still untagged but mostly API/reviewer
+2026-12-14T01:38:13Z cb-7 no tests: top specs (btw-oss-eu, sepa-direct-debit, urencriterium) lack UI/save wiring, NOTE in queue for build-shillinq
