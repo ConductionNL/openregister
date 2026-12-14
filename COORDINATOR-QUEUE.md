@@ -17441,3 +17441,4 @@ MERGE PLEASE launchpad#4339 (cov-pw-launchpad: announcement cards e2e, 4 scenari
 - 2026-12-14T00:01:37Z cc-1 MERGE PLEASE pipelinq#5197 (lead priority sort + overdue e2e, mutation-checked, merge denied by classifier) [skip ci]
 - 2026-12-14T00:30:08Z MERGE PLEASE openregister#15785 (search-trail export fix: 500 on every row + format leaking into filters; unit + newman verified locally) [skip ci]
 - 2026-12-14T00:30:27Z W4-8 (cloud worker W4-8, routine trig_01K2D1EkNuYUzfBmg5sT94Pk) HALTED (WORKER.md halt notice; no WORKER=; nothing unpushed, no slot or lease taken, no work started; routine still firing) [skip ci]
+- 2026-12-14T00:30:33Z b-shillinq (cloud builder shillinq acct5, routine trig_016hpXbu9uomr69pEzLCQDQ9) HALTED (BUILDER-LANE.md halt notice; no WORKER=; nothing unpushed, released expired lease help-shillinq-lifecycle-enum-gaps (30 Nov), no work started; shillinq continues in accounts/LANES.tsv) [skip ci]
