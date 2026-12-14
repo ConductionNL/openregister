@@ -719,3 +719,5 @@
 2026-12-14T18:46:31Z cb-7 end merge-a nothing new; OR verified PRs blocked by red checks
 2026-12-14T18:48:03Z cb-7 end merge-c VERIFIED shillinq#3927 planninq#1637; run ends (coordinator, merge-b, ci-common-frontend-checks, merge-a, merge-c)
 2026-12-14T18:56:46Z cb-3 end main-green-pipelinq pipelinq#5233 format fix
+2026-12-14T18:51:37Z cb-2 end main-green-versioniq PR#1060 psalm 532->467, features-json already green
+2026-12-14T18:53:02Z cb-4 start
