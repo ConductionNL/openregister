@@ -66,6 +66,7 @@ use RuntimeException;
  * @uses \OCA\OpenRegister\Service\Object\RefusedWrite
  * @uses \OCA\OpenRegister\Db\Schema
  * @uses \OCA\OpenRegister\Controller\Support\LazyObjectTransfer
+ * @uses \OCA\OpenRegister\AppInfo\ClassAliasMap
  */
 class ObjectsControllerVersionConflictGoldenTest extends TestCase {
 	private const FIXTURE = __DIR__ . '/fixtures/objects-version-conflict-golden.json';

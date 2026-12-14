@@ -43,6 +43,7 @@ use Psr\Log\LoggerInterface;
 /**
  * A caseworker and an anonymous caller on the token management endpoints.
  */
+#[UsesClass(\OCA\OpenRegister\AppInfo\ClassAliasMap::class)]
 #[CoversClass(CalendarFeedController::class)]
 #[UsesClass(CalendarFeedControllerServices::class)]
 #[UsesClass(CalendarFeedDomain::class)]

@@ -49,6 +49,19 @@ use RuntimeException;
  * @covers \OCA\OpenRegister\Controller\ArchivalClassificationController
  * @covers \OCA\OpenRegister\Service\Archival\RecordCategoryWrite
  * @covers \OCA\OpenRegister\Service\Archival\RecordCategoryAnswer
+ * @uses \OCA\OpenRegister\AppInfo\ClassAliasMap
+ * @uses \OCA\OpenRegister\Controller\Support\ControllerSession
+ * @uses \OCA\OpenRegister\Db\AuditTrail
+ * @uses \OCA\OpenRegister\Db\AuditTrail\NamedActor
+ * @uses \OCA\OpenRegister\Db\AuditTrail\ObjectAuditEvent
+ * @uses \OCA\OpenRegister\Db\AuditTrail\ObjectAuditEventOptions
+ * @uses \OCA\OpenRegister\Db\MagicMapper\StatisticsScope
+ * @uses \OCA\OpenRegister\Db\ObjectEntity
+ * @uses \OCA\OpenRegister\Db\Schema
+ * @uses \OCA\OpenRegister\Exception\ValidationException
+ * @uses \OCA\OpenRegister\Kernel\Contracts\ListQuery
+ * @uses \OCA\OpenRegister\Service\Archival\ClassificationOverride
+ * @uses \OCA\OpenRegister\Service\RecordUpdate
  */
 class ArchivalClassificationControllerTest extends TestCase {
 

@@ -41,6 +41,7 @@ use ReflectionMethod;
  *
  * @spec openspec/specs/oas-validation/spec.md
  */
+#[UsesClass(\OCA\OpenRegister\AppInfo\ClassAliasMap::class)]
 #[CoversClass(OasController::class)]
 #[CoversClass(NlGovConformanceService::class)]
 #[UsesClass(OasControllerServices::class)]

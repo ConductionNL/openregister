@@ -67,6 +67,7 @@ use Psr\Log\LoggerInterface;
  * @uses \OCA\OpenRegister\Service\Schemas\PropertyTitles
  * @uses \OCA\OpenRegister\Service\Schemas\ReferenceFilterOperandGuard
  * @uses \OCA\OpenRegister\Db\Schema\PropertySourceConfigShape
+ * @uses \OCA\OpenRegister\AppInfo\ClassAliasMap
  */
 class SchemasControllerAmbiguousSlugLogTest extends TestCase {
 

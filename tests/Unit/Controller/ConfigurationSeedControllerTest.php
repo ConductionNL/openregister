@@ -42,6 +42,7 @@ use PHPUnit\Framework\TestCase;
  * @uses \OCA\OpenRegister\Service\ConfigurationDeployment\DeploymentRefusedException
  *
  * @spec openspec/specs/settings-management/spec.md
+ * @uses \OCA\OpenRegister\AppInfo\ClassAliasMap
  */
 class ConfigurationSeedControllerTest extends TestCase {
 

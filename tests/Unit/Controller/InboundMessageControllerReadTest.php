@@ -44,6 +44,7 @@ use Psr\Log\LoggerInterface;
  * @uses   \OCA\OpenRegister\Files\Service\TextExtraction\EmlBody
  * @uses   \OCA\OpenRegister\Files\Service\TextExtraction\EmlHeaderParser
  * @uses   \OCA\OpenRegister\Files\Service\TextExtraction\EmlStructure
+ * @uses \OCA\OpenRegister\AppInfo\ClassAliasMap
  */
 class InboundMessageControllerReadTest extends TestCase {
 

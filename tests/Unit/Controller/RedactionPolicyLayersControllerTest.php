@@ -36,6 +36,7 @@ use RuntimeException;
  *
  * @covers \OCA\OpenRegister\Controller\RedactionPolicyLayersController
  * @uses   \OCA\OpenRegister\Service\RedactionPolicy\PolicyLayers
+ * @uses \OCA\OpenRegister\AppInfo\ClassAliasMap
  */
 class RedactionPolicyLayersControllerTest extends TestCase {
 

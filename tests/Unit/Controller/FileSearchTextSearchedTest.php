@@ -49,6 +49,7 @@ use RuntimeException;
  * @uses   \OCA\OpenRegister\Files\Service\File\FileReadScopeTree
  * @uses   \OCA\OpenRegister\Kernel\Contracts\KeywordChunkSearch
  * @uses   \OCA\OpenRegister\Search\Service\Vectorization\HybridSearchRequest
+ * @uses \OCA\OpenRegister\AppInfo\ClassAliasMap
  */
 class FileSearchTextSearchedTest extends TestCase {
 

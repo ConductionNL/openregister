@@ -37,6 +37,7 @@ use PHPUnit\Framework\TestCase;
  * @covers \OCA\OpenRegister\Controller\Support\TranslationSearchOptions
  * @uses \OCA\OpenRegister\Controller\Support\TranslationFilter
  * @uses \OCA\OpenRegister\Kernel\Contracts\ListQuery
+ * @uses \OCA\OpenRegister\AppInfo\ClassAliasMap
  */
 class TranslationSearchRequestTest extends TestCase {
 	public function testFilterFieldsAreReadAndCastToString(): void {

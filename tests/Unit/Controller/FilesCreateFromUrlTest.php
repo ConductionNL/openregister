@@ -98,6 +98,7 @@ use Psr\Log\LoggerInterface;
  * @uses   \OCA\OpenRegister\Kernel\Contracts\Value\SaveActor
  * @uses   \OCA\OpenRegister\Kernel\Contracts\Value\SavePolicy
  * @uses \OCA\OpenRegister\Event\AbstractObjectFileEvent
+ * @uses \OCA\OpenRegister\AppInfo\ClassAliasMap
  */
 class FilesCreateFromUrlTest extends TestCase {
 

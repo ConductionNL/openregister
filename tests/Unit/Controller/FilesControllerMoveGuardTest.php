@@ -47,6 +47,7 @@ use ReflectionMethod;
 /**
  * Drives the controller with the register's move flag set.
  */
+#[UsesClass(\OCA\OpenRegister\AppInfo\ClassAliasMap::class)]
 #[CoversClass(DocumentStoreMoveGuard::class)]
 #[CoversClass(DocumentStoreMoving::class)]
 #[UsesClass(\OCA\OpenRegister\Db\ObjectEntity::class)]
