@@ -95,6 +95,8 @@ class ErrorMessageTranslationMiddlewareTest extends TestCase {
 					'No schema declares this notification' => 'Geen enkel schema declareert deze melding',
 					'Object "%s" is not a party' => 'Object "%s" is geen partij',
 					'"%s" follows no bundle' => '"%s" volgt geen bundel',
+					'Parameter `%s` must be a string' => 'Parameter `%s` moet een tekst zijn',
+					'Parameter `%s` must be an array' => 'Parameter `%s` moet een lijst zijn',
 					'API version %s has been withdrawn. Use version %s.' => 'API-versie %s is ingetrokken. Gebruik versie %s.',
 					'No transition allows moving "%s" from "%s" to "%s".' => 'Geen overgang staat toe om "%s" van "%s" naar "%s" te zetten.',
 					'Object %s not found' => 'Object %s niet gevonden',
