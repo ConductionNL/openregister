@@ -213,6 +213,14 @@
 2026-12-14T02:25:04Z cb-8 end merge-c VERIFIED 8, 0 conflicting
 2026-12-14T02:26:05Z cb-8 end build-dossiq finished: only externally gated tasks left
 2026-12-14T02:31:58Z cb-1 start
+2026-12-14T02:46:42Z cb-1 end cov-pw-dossiq-3 dossiq#9945 2 scenarios, merge queued
 2026-12-14T02:39:01Z cb-2 start
 2026-12-14T02:45:58Z cb-3 start
+<<<<<<< HEAD
 2026-12-14T02:59:43Z cb-3 end cov-pw-launchpad launchpad#4342 2 scenarios, MERGE PLEASE queued
+=======
+2026-12-14T02:52:22Z cb-7 end or-d1 5 #1904 slices merged (#15820 #15823 #15824 #15825 #15827)
+2026-12-14T02:53:07Z cb-4 start
+2026-12-14T02:54:18Z cb-4 end env-conduction-signin-theme waiting for the SignIn board
+2026-12-14T02:53:45Z cb-8 end cov-pw-dossiq-2 dossiq#9944 +7 admin-settings scenarios
+>>>>>>> 12ca1ffbcdcfb57cb0b6b9bee10aab94eec0102c
