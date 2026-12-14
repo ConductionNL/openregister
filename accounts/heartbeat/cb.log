@@ -363,9 +363,7 @@
 2026-12-14T07:50:23Z cb-1 end cov-pw-versioniq #1051 MERGE PLEASE, 2 scenarios + dialog fix (merge refused by auto mode)
 2026-12-14T07:42:00Z cb-7 end or-phpunit-failures +#15875 #15877 #15878 (7 PRs total)
 2026-12-14T07:38:53Z cb-2 start
-<<<<<<< HEAD
 2026-12-14T07:53:59Z cb-2 end cov-pw-thematiq thematiq#3395 open, merge refused, queued
-=======
 2026-12-14T07:39:59Z cb-8 end or-phpunit-failures #15874 MERGE PLEASE (rest of run 49227143874); dupes #15872 #15873 closed for cb-7's #15868 #15869
 2026-12-14T07:40:45Z cb-8 end bench idle (run 49235168859 in progress)
 2026-12-14T07:50:01Z cb-7 end merge-a VERIFIED openregister#15874
@@ -378,4 +376,3 @@
 2026-12-14T07:51:39Z cb-8 end modularity-builder-b1 FIX X61 nothing new
 2026-12-14T07:53:00Z cb-4 start
 2026-12-14T07:52:35Z cb-8 end modularity-builder-b5 FIX X94 nothing new
->>>>>>> e97ee8584b55ad2e8c542741e847b75001db97cc
