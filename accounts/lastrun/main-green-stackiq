@@ -1,1 +1,1 @@
-2026-12-14T17:35:44Z cb-1 stackiq#2733 (format, phpcs line, features.json) MERGE PLEASE; still red: psalm, phpmd, Hydra, PHPUnit legs, Newman, Playwright
+2026-12-14T19:47:02Z cc-7 stackiq#2737 psalm 793->4 MERGE PLEASE; phpmd 124 findings next
