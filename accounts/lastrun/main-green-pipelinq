@@ -1,1 +1,1 @@
-2026-12-14T18:17:24Z cc-5 pipelinq#5232 fixes phpcs (4 errors, 56 @spec warnings remain); phpmd/psalm/phpstan/format/PHPUnit still open
+2026-12-14T18:56:46Z cb-3 pipelinq#5233 prettier format (1 file); eslint 0 errors on main already; #5232 phpcs pending; left: phpmd/psalm/phpstan/PHPUnit/Newman/Playwright/Hydra
