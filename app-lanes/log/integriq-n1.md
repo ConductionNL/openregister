@@ -73,3 +73,4 @@
 - 2026-12-14T00:31:11Z OVERFLOW humaniq#1540 MERGE PLEASE (attendance close 404 for a day the caller cannot see; phpunit 5483 OK; not run live). Lease released. (pool cx-8) [skip ci]
 - 2026-12-14T00:57:09Z humaniq#1540 MERGED. (pool cx-8) [skip ci]
 - 2026-12-14T04:28:02Z integriq#4796 MERGED (pool cx-6 watch); drop its MERGE PLEASE. [skip ci]
+- 2026-12-14T08:50:19Z cc-3 integriq-n1 own list rechecked: batches 1-3 already on main (PageWindow clamp, requireAction lastContact, EgressGuard in CallService, SOAP loader, no PKCS7_NOVERIFY); #2718-#2720 closed unmerged; no change. [skip ci]
