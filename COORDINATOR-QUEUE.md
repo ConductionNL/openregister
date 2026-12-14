@@ -18060,5 +18060,6 @@ MERGE PLEASE shillinq#3900
 - 2026-12-14T03:51:14Z cov-pw-d4 HALTED (routine trig_01FoNWkFgqsEiSpjcgiiAyx8, no WORKER=; nothing unpushed, no lease held, no new work started; 6th consecutive hourly halt, routine still firing, pause it) [skip ci]
 - 2026-12-14T03:51Z or-mod-lander HALTED (R8 :50 opus run; no unpushed work, no lease held) [skip ci]
 - 2026-12-14T03:51Z or-mod-builder B6 HALTED: per wave5/BUILDER.md halt (no WORKER=), no work or leases held [skip ci]
+- 2026-12-14T03:54:28Z cov-pw-portaliq (pool cx-1) MERGE PLEASE portaliq#4508 (test-only, comments only: 3 supplier-portal regression scenarios anchored to portal-supplier-flow.spec.ts, 4/4 green on NC34 sqlite + OR main) [skip ci]
 - 2026-12-14T03:54:01Z b-keepiq (cloud builder keepiq clyde, routine trig_01PV4fvdQaH6wYsZF1Stu8vY) HALTED per BUILDER-LANE.md HALT 13 Dec; no WORKER=, no lease held, nothing unpushed, no work started; keepiq continues as build-keepiq in accounts/LANES.tsv; routine still firing hourly, pause it [skip ci]
 - 2026-12-14T03:54Z or-unit-U15 HALTED: no WORKER= in routine prompt, no unpushed work, no leases held [skip ci]
