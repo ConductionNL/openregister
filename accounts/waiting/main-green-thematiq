@@ -1,1 +1,1 @@
-2026-12-14T15:10:35Z thematiq#3405 open, awaiting coordinator merge and main run 49309481799
+2026-12-14T17:58:42Z waits on thematiq#3409 (quality on PRs) so #3405/#3410 get a quality run; next: phpstan require-dev, psalm taint (see accounts/ci-baseline/thematiq.md)

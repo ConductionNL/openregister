@@ -751,4 +751,8 @@
 2026-12-14T17:52:29Z cc-2 end cov-pw-openregister-2 1 scenario merged (#15935)
 2026-12-14T17:54:39Z cc-8 end merge-c verified 5, quality-on-PR sweep 15 apps, codeql pin fix 5 apps
 2026-12-14T17:55:52Z cc-4 start
-2026-12-14T18:03:48Z cc-4 end cov-pw-openregister-3 3 scenarios in #15937 #15939 merged to feature/test-coverage
+2026-12-14T17:56:57Z cc-7 end ci-common-frontend-checks pipelinq#5230 dossiq#9964 opened
+2026-12-14T17:58:42Z cc-8 end main-green-thematiq #3410 stylelint; phpstan/psalm noted
+2026-12-14T18:00:21Z cc-8 end main-green-larpinq #1330 (PHPUnit golden); schema-l10n left
+2026-12-14T18:01:43Z cc-8 end main-green-larpinq schema-l10n not pushed (36-locale parity); run ends
+2026-12-14T18:02:57Z cc-5 start

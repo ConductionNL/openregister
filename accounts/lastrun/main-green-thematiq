@@ -1,1 +1,1 @@
-2026-12-14T15:10:35Z cc-6 PR 3405 still open, waiting for merge
+2026-12-14T17:58:42Z cc-8 thematiq#3410 stylelint; #3409 quality-on-PR; phpstan missing from require-dev, psalm taint noted in ci-baseline/thematiq.md
