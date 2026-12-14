@@ -458,10 +458,28 @@
 2026-12-14T07:38:56Z cc-7 end merge-a verified 4
 2026-12-14T07:41:10Z cc-8 end unit-lane-u04-interfacing PR 15876
 2026-12-14T07:42:15Z cc-2 start
+2026-12-14T07:52:18Z cc-2 end cov-pw-decidiq 1 scenario covered on branch claude/cov-pw-decidiq-amendments-list (no PR)
 2026-12-14T07:45:52Z cc-8 end unit-lane-u02-size-other PR 15879
 2026-12-14T07:46:51Z cc-8 end merge-b nothing new
 2026-12-14T07:47:59Z cc-8 end merge-c VERIFIED planninq#1623
 2026-12-14T07:48:22Z cc-8 end unit-lane-u13-interfacing paused (throttle)
 2026-12-14T07:48:30Z cc-7 end cov-newman-2 planninq#1623 (12 scenarios)
 2026-12-14T07:48:59Z cc-3 start
+2026-12-14T08:04:53Z cc-3 end cov-newman-1 #15884 merged
 2026-12-14T07:52:15Z cc-7 end cov-newman-3 versioniq#1052
+2026-12-14T07:54:31Z cc-7 run end: verified 12 PRs (merge-c 8, merge-a 4), fixed shillinq#3906 golden and openregister#14499 conflict, PRs planninq#1623 versioniq#1052
+2026-12-14T07:55:52Z cc-4 start
+2026-12-14T07:56:01Z cc-8 end modularity-builder-b6 Y49 FIX #14811
+2026-12-14T07:58:06Z cc-8 end modularity-builder-b1 X75 complete on main (no PR)
+2026-12-14T07:58:35Z cc-8 end dossiq-n1 scope empty
+2026-12-14T07:59:19Z cc-8 end unit-lane-u06..u10 paused (throttle, 105 open)
+2026-12-14T07:59:33Z cc-8 end unit-lane-u11/u12/u14/u15 paused (throttle)
+2026-12-14T08:01:25Z cc-8 end unit-lane-u05-frontend no PR (stale baseline picks)
+2026-12-14T08:03:15Z cc-5 start
+2026-12-14T08:14:03Z cc-5 end cov-pw-openregister-2 5 scenarios, #15887 #15888 merged
+2026-12-14T08:04:14Z cc-8 end unit-lane-u03-complexity PR 15883
+2026-12-14T08:06:35Z cc-8 end unit-lane-u01-size-service PR 15885
+2026-12-14T08:07:46Z cc-8 end unit-lane-u02-size-other PR 15886
+2026-12-14T08:07:46Z cc-8 run end: PRs openregister#15876 #15879 #15883 #15885 #15886; FIX #14744 #14811; bench dispatched bd6ad9b6; VERIFIED planninq#1623
+2026-12-14T08:08:50Z cc-1 end cov-pw-pipelinq-3 pipelinq#5212 #5213 11 scenarios, merge queued
+2026-12-14T08:10:03Z cc-6 start
