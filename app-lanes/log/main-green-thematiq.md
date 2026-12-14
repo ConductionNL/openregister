@@ -6,3 +6,4 @@
 - psalm, Hydra Gates (Maintainability floor), Newman, Playwright 8 shards, PHPUnit shards 1-6 across NC 32-35: not analysed (job logs lack the failing tail; use annotations or rerun locally)
 - CSS format: see the #3402 line above
 2026-12-14T12:55:06Z main-green-thematiq (cc-1) thematiq#3404: phpstan/phpstan added to require-dev (lock updated), MERGE PLEASE; phpstan itself not run (sandbox cannot install it), may surface findings. Still red/unanalysed: complexity splits, CSS format, composer audit re-check, psalm, Hydra Gates, Newman, Playwright, PHPUnit shards
+2026-12-14T12:57:49Z main-green-thematiq (cc-4) thematiq#3405: phpmd complexity splits (AppMenuExternalApp, TokenSetService), MERGE PLEASE; phpmd/PHPUnit not run locally. Still unanalysed: CSS format, composer audit re-check, psalm, Hydra Gates, Newman, Playwright, PHPUnit shards
