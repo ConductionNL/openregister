@@ -539,3 +539,12 @@
 2026-12-14T12:53:15Z cb-4 start
 2026-12-14T12:57:24Z cb-8 end run: launchpad#4357, portaliq#4535(+tabs,+projector) #4537 #4538 #4539 #4540, VERIFIED portaliq#4535 #4536 launchpad#4357 thematiq#3401
 2026-12-14T13:00:00Z cb-5 start
+2026-12-14T13:07:05Z cb-4 end cov-newman-4 PR shillinq#3922 cbcr collection
+2026-12-14T13:07:14Z cb-6 start
+2026-12-14T13:20:16Z cb-6 end cov-pw-learniq learniq#3409 merged (3 scenarios)
+2026-12-14T13:14:20Z cb-7 start
+2026-12-14T13:15:18Z cb-7 end coordinator decided portaliq design call, main-green-portaliq lane, health
+2026-12-14T13:17:10Z cb-7 end merge-b VERIFIED portaliq#4536-#4541
+2026-12-14T13:20:42Z cb-7 end merge-a nothing new
+2026-12-14T13:24:16Z cb-6 end cov-pw-learniq-2 learniq#3410 merged (2 scenarios)
+2026-12-14T13:21:12Z cb-8 start
