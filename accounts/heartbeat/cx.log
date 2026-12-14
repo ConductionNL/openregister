@@ -793,4 +793,5 @@
 2026-12-14T00:52:53Z cx-6 start
 2026-12-14T00:54:01Z cx-5 start
 2026-12-14T00:54:57Z cx-1 end unit-lane-u02-size-other PR openregister#15797
+2026-12-14T00:55:15Z cx-2 end cov-newman-3 buildiq#2402-#2410 merged, 9 newman PRs
 2026-12-14T00:55:13Z cx-1 end modularity-lander-r1 waiting (merges left to the laptop)
