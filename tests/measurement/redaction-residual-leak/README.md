@@ -12,6 +12,6 @@ Not part of any test suite. This measures whether the redaction pipeline catches
 
 Status (14 Dec 2026, step 2a only):
 - pattern layer: 7/7 person e-mail addresses detected, and 1/4 organisation domains (the one inside an e-mail address)
-- pattern layer: 0 of the 50 other occurrences (full names, initials, sentence starts, surnames, possessives, line-break splits, organisation names and abbreviations)
+- pattern layer: 0 of the 49 other occurrences (full names, initials, sentence starts, surnames, possessives, line-break splits, organisation names and abbreviations)
 
 Still to do (step 2b): redaction plus `RedactionIrreversibilityVerifier` through the server container, presidio/openanonymiser/LLM if an endpoint is available, and the per-letter verifier verdict.
