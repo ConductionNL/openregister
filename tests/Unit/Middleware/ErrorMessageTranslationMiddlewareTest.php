@@ -4325,4 +4325,114 @@ class ErrorMessageTranslationMiddlewareTest extends TestCase {
 		}
 	}//end testTheTimeCaptureRefusalsAreTranslatedEverywhere()
 
+	/**
+	 * The transition engine's 403/400 refusals and the flow-progress window 400s read in the Dutch catalogue's
+	 * words with their values in place, the window refusal the code builds is the catalogued template, and each is
+	 * translated in every backend locale but English (#1904).
+	 *
+	 * @return void
+	 */
+	public function testTheTransitionAndProgressWindowRefusalsAreTranslatedEverywhere(): void {
+		$nl   = json_decode((string)file_get_contents(__DIR__ . '/../../../l10n/nl.json'), true)['translations'];
+		$l10n = $this->createMock(IL10N::class);
+		$l10n->method('t')->willReturnCallback(
+			static fn (string $text, array $parameters=[]): string => vsprintf(($nl[$text] ?? $text), $parameters)
+		);
+		$middleware = new ErrorMessageTranslationMiddleware(l10n: $l10n);
+
+		$cases = [
+			['You do not have permission to transition object "%s".', ['zaak-12'], 403],
+			['You do not have permission to read object "%s".', ['zaak-12'], 403],
+			['Transition "%s" does not accept input field(s): %s.', ['close', '"reason", "note"'], 400],
+			['Transition "%s" is missing required input field(s): %s.', ['close', '"outcome"'], 400],
+			['Parameter "from" is too early: a window spans at most %s days.', ['366'], 400],
+			['Parameter "%s" is not a date: %s', ['to', 'tomorrowish'], 400],
+			['Field "data" must be an object of input values.', [], 400],
+		];
+		foreach ($cases as [$key, $values, $status]) {
+			$sent = vsprintf($key, $values);
+			$out  = $middleware->afterController(null, 'x', new JSONResponse(['error' => $sent], $status));
+			$this->assertSame(vsprintf($nl[$key], $values), $out->getData()['error'], $key);
+			$this->assertNotSame($sent, $out->getData()['error'], $key);
+		}
+
+		$period = new \ReflectionClass(\OCA\OpenRegister\Service\Flow\FlowProgressPeriod::class);
+		$source = (string)file_get_contents((string)$period->getFileName());
+		$this->assertStringContainsString("'Parameter \"from\" is too early: a window spans at most %s days.'", $source);
+		$this->assertStringContainsString("'Parameter \"%s\" is not a date: %s'", $source);
+
+		$files = glob(__DIR__ . '/../../../l10n/*.json');
+		$this->assertCount(37, $files);
+		foreach (array_column($cases, 0) as $key) {
+			if (str_contains($key, '%s') === true) {
+				$this->assertContains($key, ErrorMessageTranslationMiddleware::TEMPLATES, $key);
+			}
+
+			foreach ($files as $file) {
+				$translations = json_decode((string)file_get_contents($file), true)['translations'];
+				$this->assertArrayHasKey($key, $translations, basename($file));
+				if (basename($file) !== 'en.json') {
+					$this->assertNotSame($key, $translations[$key], basename($file));
+					$this->assertSame(substr_count($key, '%s'), substr_count($translations[$key], '%s'), basename($file));
+				}
+			}
+		}
+	}//end testTheTransitionAndProgressWindowRefusalsAreTranslatedEverywhere()
+
+	/**
+	 * The flow share-list 400s and the decision-table 409s read in the Dutch catalogue's words with their values in
+	 * place, a share refusal the code builds is the catalogued template, and each is translated in every backend
+	 * locale but English (#1904).
+	 *
+	 * @return void
+	 */
+	public function testTheFlowShareAndDecisionTableRefusalsAreTranslatedEverywhere(): void {
+		$nl   = json_decode((string)file_get_contents(__DIR__ . '/../../../l10n/nl.json'), true)['translations'];
+		$l10n = $this->createMock(IL10N::class);
+		$l10n->method('t')->willReturnCallback(
+			static fn (string $text, array $parameters=[]): string => vsprintf(($nl[$text] ?? $text), $parameters)
+		);
+		$middleware = new ErrorMessageTranslationMiddleware(l10n: $l10n);
+
+		$cases = [
+			['sharedWith must be a list of entries.', [], 400],
+			['Share entry %s is not an object.', ['2'], 400],
+			['Share entry %s: id must be a non-empty name without commas.', ['0'], 400],
+			['Share entry %s: type must be "user" or "group".', ['1'], 400],
+			['Share entry %s: permission must be "read" or "run".', ['3'], 400],
+			['More than one decision table has the key "%s" (%s); the key must name exactly one.', ['tarief', 'a-1, b-2'], 409],
+			['A decision table with the key "%s" already exists; change the decision id or update that table.', ['tarief'], 409],
+		];
+		foreach ($cases as [$key, $values, $status]) {
+			$sent = vsprintf($key, $values);
+			$out  = $middleware->afterController(null, 'x', new JSONResponse(['error' => $sent], $status));
+			$this->assertSame(vsprintf($nl[$key], $values), $out->getData()['error'], $key);
+			$this->assertNotSame($sent, $out->getData()['error'], $key);
+		}
+
+		try {
+			\OCA\OpenRegister\Db\Flow\FlowShares::normalise(entries: [['type' => 'robot', 'id' => 'r2']]);
+			$this->fail('A share entry of an unknown type is refused.');
+		} catch (\InvalidArgumentException $e) {
+			$this->assertSame('Share entry 0: type must be "user" or "group".', $e->getMessage());
+		}
+
+		$files = glob(__DIR__ . '/../../../l10n/*.json');
+		$this->assertCount(37, $files);
+		foreach (array_column($cases, 0) as $key) {
+			if (str_contains($key, '%s') === true) {
+				$this->assertContains($key, ErrorMessageTranslationMiddleware::TEMPLATES, $key);
+			}
+
+			foreach ($files as $file) {
+				$translations = json_decode((string)file_get_contents($file), true)['translations'];
+				$this->assertArrayHasKey($key, $translations, basename($file));
+				if (basename($file) !== 'en.json') {
+					$this->assertNotSame($key, $translations[$key], basename($file));
+					$this->assertSame(substr_count($key, '%s'), substr_count($translations[$key], '%s'), basename($file));
+				}
+			}
+		}
+	}//end testTheFlowShareAndDecisionTableRefusalsAreTranslatedEverywhere()
+
 }//end class

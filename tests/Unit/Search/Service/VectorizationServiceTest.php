@@ -6,7 +6,7 @@ namespace OCA\OpenRegister\Tests\Unit\Search\Service;
 
 use Exception;
 use OCA\OpenRegister\Search\Service\Vectorization\SemanticSearchRequest;
-use OCA\OpenRegister\Service\Vectorization\Strategies\VectorizationStrategyInterface;
+use OCA\OpenRegister\Kernel\Contracts\Core\VectorizationStrategyInterface;
 use OCA\OpenRegister\Search\Service\Vectorization\VectorEmbeddings;
 use OCA\OpenRegister\Search\Service\VectorizationService;
 use PHPUnit\Framework\MockObject\MockObject;

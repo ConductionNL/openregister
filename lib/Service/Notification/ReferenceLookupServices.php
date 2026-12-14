@@ -24,7 +24,7 @@ namespace OCA\OpenRegister\Service\Notification;
 
 use OCA\OpenRegister\Db\SchemaMapperInterface;
 use OCA\OpenRegister\Kernel\Contracts\ObjectOperationsInterface;
-use OCA\OpenRegister\Service\Object\SaveObject\RelationCascadeHandler;
+use OCA\OpenRegister\Kernel\Contracts\Core\SchemaReferenceResolverInterface;
 
 /**
  * The object layer, the schemas and the `$ref` resolver a reference path is walked with.
@@ -35,16 +35,16 @@ final class ReferenceLookupServices {
 	/**
 	 * Bundle the services.
 	 *
-	 * @param ObjectOperationsInterface $objects The object layer, for the referenced object.
-	 * @param SchemaMapperInterface     $schemas The schemas, for the properties of a referenced object.
-	 * @param RelationCascadeHandler    $refs    Resolves a property's `$ref` to a schema id.
+	 * @param ObjectOperationsInterface        $objects The object layer, for the referenced object.
+	 * @param SchemaMapperInterface            $schemas The schemas, for the properties of a referenced object.
+	 * @param SchemaReferenceResolverInterface $refs    Resolves a property's `$ref` to a schema id.
 	 *
 	 * @spec openspec/specs/external-recipient-opt-out/spec.md#requirement-an-email-recipient-reads-its-address-through-a-reference-req-ero-007
 	 */
 	public function __construct(
 		public readonly ObjectOperationsInterface $objects,
 		public readonly SchemaMapperInterface $schemas,
-		public readonly RelationCascadeHandler $refs,
+		public readonly SchemaReferenceResolverInterface $refs,
 	) {
 	}//end __construct()
 }//end class

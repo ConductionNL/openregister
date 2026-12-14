@@ -357,7 +357,7 @@ use OCA\OpenRegister\Service\Vectorization\Strategies\FileVectorizationStrategyI
 use OCA\OpenRegister\Service\Vectorization\Strategies\ObjectVectorizationStrategy;
 use OCA\OpenRegister\Service\Vectorization\Strategies\ObjectVectorizationStrategyInterface;
 use OCA\OpenRegister\Service\View\ViewObjectQuery;
-use OCA\OpenRegister\Service\View\ViewObjectQueryInterface;
+use OCA\OpenRegister\Kernel\Contracts\Core\ViewObjectQueryInterface;
 use OCA\OpenRegister\Service\Vocabulary\CodedOptionsBuilder;
 use OCA\OpenRegister\Service\Vocabulary\CodedOptionsBuilderInterface;
 use OCA\OpenRegister\Service\Vocabulary\CodedValueGuard;
@@ -594,6 +594,7 @@ final class CoreServiceBindings {
 		ObjectGrantsReportInterface::class => ObjectGrantsReport::class,
 		ObjectOwnershipServiceInterface::class => ObjectOwnershipService::class,
 		ObjectScopeResolverInterface::class => ObjectScopeResolver::class,
+		\OCA\OpenRegister\Kernel\Contracts\Core\SchemaReferenceResolverInterface::class => \OCA\OpenRegister\Service\Object\SaveObject\RelationCascadeHandler::class,
 		ObjectSharingServiceInterface::class => ObjectSharingService::class,
 		OrganisationSpecialRightsInterface::class => OrganisationSpecialRights::class,
 		PermissionCatalogueInterface::class => PermissionCatalogue::class,
