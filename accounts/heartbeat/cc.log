@@ -663,3 +663,5 @@
 2026-12-14T14:35:14Z cc-1 start
 2026-12-14T14:36:37Z cc-1 end or-d1 #5144 already fixed on main, nothing to change
 2026-12-14T14:36:51Z cc-1 idle (main-green waits on COMMON.md, or-d1 batch 1 already fixed, MOV gated, branch-triage blocked on 403; coverage stack not started this run)
+2026-12-14T14:41:56Z cc-2 start
+2026-12-14T14:42:31Z cc-2 end cov-pw-larpinq released without work (remaining scenarios judged uncoverable by prior runs); movie-lane-mov not due, branch-triage lanes blocked on ref deletion

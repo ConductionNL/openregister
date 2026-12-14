@@ -1,1 +1,1 @@
-2026-12-14T09:53:50Z cb-1 5 scenarios (vat-btw-filing lifecycle), shillinq#3917, merge refused by classifier
+2026-12-14T14:41:29Z cb-1 shillinq#3923 +1 scenario (sepa a-file-that-fails-the-xsd-is-not-stored), mutation-checked red, merged into feature/test-coverage. Most remaining shillinq specs (oss, dunning, sepa, portal) are backend; UI scenarios are few. Stack ~6 min: pwb symlink 1243->1255, port 8095.
