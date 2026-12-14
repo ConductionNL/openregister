@@ -1,3 +1,5 @@
+> **NO [skip ci] (Ruben, 14 Dec 2026):** never add [skip ci] to a commit, merge, PR title or queue line; workflows only run for main/stable*, so feature branches and the state branch start no runners. This overrides any [skip ci] instruction below.
+
 # Lane main-green-<app> (Ruben, 14 Dec 2026: main fully green first)
 
 Your args give LANE and REPO. Main's full code-quality run on REPO is red; promotions of the feature branches stay blocked until it is fully green. Make it green.
