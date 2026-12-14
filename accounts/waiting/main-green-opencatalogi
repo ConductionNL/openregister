@@ -1,1 +1,1 @@
-2026-12-14T17:42:50Z waits on CI of opencatalogi#3738 (+#3739) and coordinator merge; then read PHPUnit/Hydra/Newman from it
+2026-12-14T22:29:39Z waits on merge of opencatalogi#3741 #3742 #3743 and the next main code-quality run; then re-read Newman and Playwright
