@@ -624,6 +624,19 @@
 2026-12-14T12:59:28Z cc-2 end cov-newman-2 dossiq#9956 merged into feature/test-coverage
 2026-12-14T12:49:03Z cc-3 start
 2026-12-14T12:49:37Z cc-3 end movie-lane-mov not due
+2026-12-14T13:08:16Z cc-3 end cov-newman-6 launchpad settings-depth merged
 2026-12-14T12:55:06Z cc-1 end main-green-thematiq thematiq#3404 phpstan dev dep, MERGE PLEASE (3 PRs total)
 2026-12-14T12:56:02Z cc-4 start
 2026-12-14T12:57:49Z cc-4 end main-green-thematiq thematiq#3405 phpmd splits
+2026-12-14T13:03:16Z cc-5 start
+2026-12-14T13:10:15Z cc-6 start
+2026-12-14T13:27:09Z cc-6 end cov-pw-integriq-3 found clear-credential defect, test on integriq branch, no merge
+2026-12-14T13:16:52Z cc-7 start
+2026-12-14T13:20:32Z cc-7 end merge-c VERIFIED 7 learniq dependabot PRs, no MERGE PLEASE pending
+2026-12-14T13:28:25Z cc-7 end env-portal-chrome-r3 portaliq#4544 bell + account menu, MERGE PLEASE
+2026-12-14T13:23:59Z cc-8 start
+2026-12-14T13:25:16Z cc-5 end cov-pw-openregister-3 17 zoeken-filteren scenarios, PRs 15912-15916 merged
+2026-12-14T13:29:04Z cc-7 end or-phpunit-failures waiting on queued main code-quality runs
+2026-12-14T13:33:35Z cc-7 end env-portal-pages-r3 portaliq#4545 MERGE PLEASE
+2026-12-14T13:34:08Z cc-7 end integriq-n1 no change
+2026-12-14T13:34:25Z cc-7 end ovf-d1 nothing free
