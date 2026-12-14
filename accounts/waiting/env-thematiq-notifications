@@ -1,1 +1,2 @@
-2026-12-14T02:02:25Z design-system#1510 still open, not on main (cc-8 recheck)
+2026-12-14T04:23:56Z waiting for design-system#1510 (fails only check-branch: caller lacks branch-model main; fix in FOR-RUBEN 2026-12-14T04:23:56Z, cb-7)
+2026-12-14T04:23:35Z design-system#1510 merge (still open: refs/pull/1510/merge live, not in main's last 300 commits)
