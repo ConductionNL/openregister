@@ -761,3 +761,5 @@
 2026-12-14T20:20:48Z cb-8 start
 2026-12-14T20:24:00Z cb-8 end merge-a VERIFIED hermiq#2393 #2394
 2026-12-14T20:32:23Z cb-7 end merge-b VERIFIED 7 PRs
+2026-12-14T20:29:31Z cb-8 end main-green-versioniq #1062-#1065 PHPUnit reds covered
+2026-12-14T20:31:51Z cb-1 start
