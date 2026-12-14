@@ -84,6 +84,7 @@ class ExampleSetAdminService implements ExampleSetAdminServiceInterface {
 	 *
 	 * @spec openspec/changes/example-set-admin-http/specs/example-sets/spec.md#requirement-an-administrator-can-run-an-example-set-over-http
 	 */
+	#[\Override]
 	public function sets(): array {
 		$sets = [];
 		foreach ($this->catalogue->sets() as $set => $apps) {
@@ -114,7 +115,10 @@ class ExampleSetAdminService implements ExampleSetAdminServiceInterface {
 	 * @return array{outcome: string, message: string, run: array<string, mixed>|null}
 	 *
 	 * @spec openspec/changes/example-set-admin-http/specs/example-sets/spec.md#requirement-one-run-of-a-set-at-a-time-over-http
+	 *
+	 * @SuppressWarnings(PHPMD.BooleanArgumentFlag) refresh is the occ --refresh option of an install, carried into the run record.
 	 */
+	#[\Override]
 	public function start(string $action, string $set, array $adopt=[], bool $refresh=false): array {
 		if (in_array($action, self::ACTIONS, true) === false) {
 			return ['outcome' => 'unknown-action', 'message' => 'No example-set run is called "'.$action.'".', 'run' => null];
@@ -178,6 +182,7 @@ class ExampleSetAdminService implements ExampleSetAdminServiceInterface {
 	 *
 	 * @spec openspec/changes/example-set-admin-http/specs/example-sets/spec.md#requirement-new-passwords-are-shown-once
 	 */
+	#[\Override]
 	public function status(string $set): ?array {
 		$run = $this->readRun(set: $set);
 		if ($run === null) {
@@ -203,6 +208,7 @@ class ExampleSetAdminService implements ExampleSetAdminServiceInterface {
 	 *
 	 * @spec openspec/changes/example-set-admin-http/specs/example-sets/spec.md#requirement-an-administrator-can-run-an-example-set-over-http
 	 */
+	#[\Override]
 	public function runQueued(string $set): void {
 		$run = $this->readRun(set: $set);
 		if ($run === null || ($run['state'] ?? '') !== 'queued') {

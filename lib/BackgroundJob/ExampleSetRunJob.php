@@ -74,6 +74,7 @@ class ExampleSetRunJob extends QueuedJob {
 	 *
 	 * @spec openspec/changes/example-set-admin-http/specs/example-sets/spec.md#requirement-an-administrator-can-run-an-example-set-over-http
 	 */
+	#[\Override]
 	protected function run(mixed $argument): void {
 		if (is_array($argument) === false || is_string($argument['set'] ?? null) === false) {
 			$this->logger->warning('[ExampleSetRunJob] A run without a set was skipped');
