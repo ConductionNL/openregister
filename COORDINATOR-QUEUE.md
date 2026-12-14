@@ -18663,3 +18663,4 @@ MERGE PLEASE shillinq#3908 (cc-4, e2e test, 2026-12-14T07:08:30Z)
 - 2026-12-14T08:07:46Z or-unit-U02 size-other: PR 15886 files lib/Controller/AuditTrailController.php (pageFilters 17 -> 13; file lines>15 138 -> 121) (pool cc-8) [skip ci]
 - 2026-12-14T08:08:50Z cc-1 cov-pw-pipelinq-3: pipelinq#5212 and #5213 open, 11 e2e scenarios, mutation-checked, MERGE PLEASE queued; finding: Log contact dialog saves no occurredAt so the entry is missing from the client Activity timeline [skip ci]
 - 2026-12-14T08:09:30Z b-pipelinq HALTED: no WORKER=, no unpushed work, no leases held [skip ci]
+MERGE PLEASE launchpad#4347
