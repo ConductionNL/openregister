@@ -1,1 +1,1 @@
-2026-12-13T23:56:21Z cx-5 cov-unit-openregister: newest gaps file (03167105, 655 lines/253 files) rechecked: HexIconService 55 lines are Imagick-only (no imagick here), LeanBoot 156 is real NC boot, ValidationOperationsHandler 109-119 dead (getObjectService returns null), SchemaChangelogMapper gaps already have edge tests on main; no pcov, nothing measurable added
+2026-12-14T01:39:22Z cb-2 cov-unit-openregister: not started; two prior passes (cb-4, cx-5) found nothing measurable without pcov, no new gaps file since; released for another worker
