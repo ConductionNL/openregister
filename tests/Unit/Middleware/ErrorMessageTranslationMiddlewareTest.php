@@ -52,6 +52,8 @@ class ErrorMessageTranslationMiddlewareTest extends TestCase {
 					'Object with id %s not found' => 'Object met id %s niet gevonden',
 					'No such flow: %s' => 'Deze flow bestaat niet: %s',
 					'No schema %s' => 'Geen schema %s',
+					"Verb '%s' denied: no acting identity." => "Handeling '%s' geweigerd: geen handelende identiteit.",
+					"The case cannot finish while required item '%s' is '%s'." => "De zaak kan niet worden afgerond zolang verplicht item '%s' '%s' is.",
 					'No schema declares this notification' => 'Geen enkel schema declareert deze melding',
 					'Object "%s" is not a party' => 'Object "%s" is geen partij',
 					'"%s" follows no bundle' => '"%s" volgt geen bundel',
@@ -767,6 +769,49 @@ class ErrorMessageTranslationMiddlewareTest extends TestCase {
 			}
 		}
 	}//end testTheTrashRedactionAndAnonymisationRefusalsAreInEveryCatalogue()
+
+	/**
+	 * A case plan's 403 and 400 refusals read Dutch, each template keeping its values (#1904).
+	 *
+	 * @return void
+	 */
+	public function testACasePlanRefusalIsTranslated(): void {
+		$out = $this->middleware()->afterController(null, 'x', new JSONResponse(['error' => "Verb 'complete' denied: no acting identity."], 403));
+		$this->assertSame("Handeling 'complete' geweigerd: geen handelende identiteit.", $out->getData()['error']);
+
+		$out = $this->middleware()->afterController(null, 'x', new JSONResponse(['error' => "The case cannot finish while required item 'intake' is 'active'."], 400));
+		$this->assertSame("De zaak kan niet worden afgerond zolang verplicht item 'intake' 'active' is.", $out->getData()['error']);
+	}//end testACasePlanRefusalIsTranslated()
+
+	/**
+	 * The case plan access, key, result, finish and concurrency refusals are keys in every backend locale,
+	 * translated everywhere but English (#1904).
+	 *
+	 * @return void
+	 */
+	public function testTheCasePlanRefusalsAreInEveryCatalogue(): void {
+		$keys  = [
+			"Verb '%s' denied: no acting identity.",
+			"Verb '%s' denied: the caller holds none of the item's authorizations.",
+			"Verb '%s' denied: no authorization is declared for this item or its plan, so only an administrator may perform it.",
+			"Verb 'list-items' denied: listing plan items across cases is an administrator's read.",
+			"Item key '%s' already exists in this plan.",
+			"Result '%s' is not in the case's allowed set [%s].",
+			"The case cannot finish while required item '%s' is '%s'.",
+			"Plan item '%s' was moved concurrently out of '%s'; this transition was not applied.",
+		];
+		$files = glob(__DIR__ . '/../../../l10n/*.json');
+		$this->assertCount(37, $files);
+		foreach ($files as $file) {
+			$translations = json_decode((string)file_get_contents($file), true)['translations'];
+			foreach ($keys as $key) {
+				$this->assertArrayHasKey($key, $translations, basename($file));
+				if (basename($file) !== 'en.json') {
+					$this->assertNotSame($key, $translations[$key], basename($file) . ': ' . $key);
+				}
+			}
+		}
+	}//end testTheCasePlanRefusalsAreInEveryCatalogue()
 
 	/**
 	 * The sync record, MCP, API token, rate-limit and malware scan
