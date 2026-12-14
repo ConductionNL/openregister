@@ -643,6 +643,7 @@
 2026-12-14T16:00:01Z cb-5 start
 2026-12-14T16:01:10Z cb-5 end env-wizard-example-sets-b thematiq+opencatalogi already match the contract, no PR needed
 2026-12-14T16:06:56Z cb-6 start
+2026-12-14T16:42:06Z cb-6 end cov-unit-openregister Middleware risky tests fixed (8), merged feature/test-coverage
 2026-12-14T16:14:16Z cb-7 start
 2026-12-14T16:15:40Z cb-7 end coordinator branch-triage deletes parked for Ruben, HEALTH changed set
 2026-12-14T16:21:05Z cb-8 start

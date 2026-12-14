@@ -25,3 +25,6 @@
 
 ## 2026-12-14T14:18:16Z cb-5
 - declared uncovered-but-run classes in 41 test files (86 UsesClass; risky 70+ -> 3 in AppHost) + earlier 2 slices, merged feature/test-coverage; unmeasured slices: Controller, Db, Middleware, Service/*; Files slice has 12 pre-existing errors, Repair slice has DBAL getDatabasePlatform errors, Event 1 failure (sandbox/vendor). Install pcov with apt-get install -y php8.3-pcov; run slices with --coverage-text and grep "risky".
+
+##  cb-6 (pool)
+- Middleware slice: pcov needs `php -d pcov.enabled=1 -d pcov.directory=lib` (the ini default is off). Slice takes 8 min with coverage, 3 min without. Fixed 8 risky tests (AnonymousEnvelopeReadPathsTest 6 classes, ErrorMessageTranslationMiddlewareTest 7 classes) with @uses; merged into feature/test-coverage.
