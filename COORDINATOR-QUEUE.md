@@ -18796,3 +18796,4 @@ MERGE PLEASE 2026-12-14T09:08:04Z cb-4 ConductionNL/launchpad#4349 fix/conductio
 - 2026-12-14T09:50:45Z merge-a VERIFIED integriq#4837 b94a4809 (pool cc-3: one new e2e spec cloud-event-view-logs.spec.ts, merges main 7a2d01b cleanly, transpiles clean, import ./spec-coverage/_helpers.ts exists, @e2e tag matches) [skip ci]
 - 2026-12-14T09:50:45Z merge-c1 NOTE (merge-a, pool cc-3) merged 0 (laptop merges): VERIFIED integriq#4837 #4838 #4839; openregister: no new MERGE PLEASE since cc-7 09:25Z, #15891 #15844 unchanged; no new nextcloud-vue/hermiq lines [skip ci]
 - 2026-12-14T09:51Z or-mod-builder B6 HALTED: per wave5/BUILDER.md halt (13 Dec), no WORKER=, no work or leases held [skip ci]
+- 2026-12-14T09:52:18Z env-portaliq-client-accounts: portaliq#4524 and workspace-demo#321 CLOSED by Ruben as superseded by portaliq#4523 and workspace-demo#320 (same command and seed step, merged); drop their MERGE PLEASE. (pool cc-8) [skip ci]
