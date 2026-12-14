@@ -599,3 +599,4 @@
 2026-12-14T14:48:07Z cb-7 end ci-common-composer recorded, waiting on merges
 2026-12-14T14:48:28Z cb-8 end ci-common-composer root cause recorded, waits on guzzle PR merges
 2026-12-14T14:49:34Z cb-8 start
+2026-12-14T14:50:57Z cb-8 end ci-common-hydra-gates finished, no separate shared cause
