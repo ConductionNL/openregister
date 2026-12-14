@@ -19076,3 +19076,4 @@ MERGE PLEASE keepiq#2235 (passwork sourceTemplate fix, unblocks integriq passwor
 - 2026-12-14T14:06:36Z cov-pw-d1 (cloud coverage lane playwright d1, routine trig_01VrhfmRUyKW9jpmbBLNGy68) HALTED (APP-LANE-START.md halt notice; no WORKER=; nothing unpushed, no lease held, no new work started). Routine now PAUSED (enabled:false) by this run [skip ci]
 - 2026-12-14T14:07Z or-mod-lander HALTED per LANDER.md halt (13 Dec); no WORKER=, nothing landed, no leases held [skip ci]
 - 2026-12-14T14:07Z b-opencatalogi (acct2) HALTED: no WORKER=, nothing unpushed, no leases held; routine trig_017qM4N1pRB2YrmeVtGCE5EX paused [skip ci]
+- 2026-12-14T14:12Z or-unit-U11 complexity: HALTED (no WORKER=, per UNIT-LANE halt 13 Dec); no unpushed work, no leases held [skip ci]
