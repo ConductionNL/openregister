@@ -765,3 +765,5 @@
 2026-12-14T00:19:42Z cx-3 end unit-lane-u01-size-service PR 15778
 2026-12-14T00:19:50Z cx-7 end build-portaliq waiting (Q decisions, merges)
 2026-12-14T00:21:40Z cx-3 end unit-lane-u01-size-service PR 15779
+2026-12-14T00:23:42Z cx-3 end unit-lane-u01-size-service PR 15780
+2026-12-14T00:23:42Z cx-3 run end: merge-a (hermiq#2373 VERIFIED, rest mergeable); live-n1 waiting; U08 throttled (151); U01 10 PRs openregister#15765 #15767 #15770 #15772 #15773 #15775 #15776 #15778 #15779 #15780; no leases held

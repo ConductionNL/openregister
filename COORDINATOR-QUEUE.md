@@ -17419,3 +17419,4 @@ MERGE PLEASE launchpad#4339 (cov-pw-launchpad: announcement cards e2e, 4 scenari
 - 2026-12-14T00:22:15Z helper-portaliq-4 (cloud helper portaliq 4 clyde, routine trig_013n4W49ZYNQpXP8WkrhFNU6) HALTED (HELPER-LANE.md halt notice; no WORKER=; nothing unpushed, no lease held, no work started; routine still firing) [skip ci]
 - 2026-12-14T00:22:20Z b-shillinq (cloud builder shillinq clyde, routine trig_013xgBztksUYcqYEDVhSRb8X) HALTED (BUILDER-LANE.md halt notice; no WORKER=; nothing unpushed, no lease held, no work started; shillinq continues in accounts/LANES.tsv) [skip ci]
 - 2026-12-14T00:23:27Z help-portaliq-2 (cloud helper portaliq H=2, routine trig_01EhWk8yRByLbnbpcm2KAR6C) HALTED (HELPER-LANE.md halt notice; no WORKER=; nothing unpushed, no lease held, no work started; please pause this routine) [skip ci]
+- 2026-12-14T00:23:42Z or-unit-U01 size-service: PR 15780 files FilinqPolicyImporter php size>15 15.882% -> 15.867% (pool cx-3) [skip ci]
