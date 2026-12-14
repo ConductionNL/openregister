@@ -46,6 +46,7 @@ use Psr\Log\LoggerInterface;
 use Throwable;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectSaveOptions;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindTarget;
+use OCA\OpenRegister\Service\Object\SaveObject\ObjectSaveGuards;
 
 /**
  * @covers \OCA\OpenRegister\Service\Object\SaveObject
@@ -188,13 +189,13 @@ class SaveObjectSharedMasterDataContextTest extends TestCase {
 		$this->expectException(SharedMasterDataWriteException::class);
 		OrganisationContext::run(
 			'org-consumer',
-			fn () => $handler->saveObject(data: ['name' => 'x'], options: new ObjectSaveOptions(target: new ObjectFindTarget(register: $this->register(), schema: $this->schema())), _multitenancy: false)
+			fn () => $handler->saveObject(data: ['name' => 'x'], options: new ObjectSaveOptions(target: new ObjectFindTarget(register: $this->register(), schema: $this->schema())), guards: new ObjectSaveGuards(multitenancy: false))
 		);
 	}//end testASaveInsideAContextIsGuardedWithMultitenancyOff()
 
 	public function testASaveOutsideAContextWithMultitenancyOffIsNotGuarded(): void {
 		try {
-			$this->handler()->saveObject(data: ['name' => 'x'], options: new ObjectSaveOptions(target: new ObjectFindTarget(register: $this->register(), schema: $this->schema())), _multitenancy: false);
+			$this->handler()->saveObject(data: ['name' => 'x'], options: new ObjectSaveOptions(target: new ObjectFindTarget(register: $this->register(), schema: $this->schema())), guards: new ObjectSaveGuards(multitenancy: false));
 		} catch (SharedMasterDataWriteException $e) {
 			self::fail('the guard must not run when the caller turned multitenancy off outside a context');
 		} catch (Throwable $e) {

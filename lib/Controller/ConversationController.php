@@ -129,9 +129,9 @@ class ConversationController extends Controller implements ChatFamilyControllerI
 	 *
 	 * @param IRequest $request Request object
 	 * @param ConversationControllerServices $services The conversation controller services.
-	 * @param string $userId User ID
+	 * @param string|null $userId User ID; null for an anonymous request, which the security middleware refuses with a 401 before any action runs
 	 */
-	public function __construct(IRequest $request, ConversationControllerServices $services, string $userId) {
+	public function __construct(IRequest $request, ConversationControllerServices $services, ?string $userId) {
 		parent::__construct(appName: AppIdentity::APP_ID, request: $request);
 		$this->conversationMapper = $services->mappers->conversationMapper;
 		$this->messageMapper = $services->mappers->messageMapper;
@@ -140,7 +140,7 @@ class ConversationController extends Controller implements ChatFamilyControllerI
 		$this->organisationService = $services->domain->organisationService;
 		$this->chatService = $services->domain->chatService;
 		$this->logger = $services->platform->logger;
-		$this->userId = $userId;
+		$this->userId = (string)$userId;
 	}//end __construct()
 
 	/**

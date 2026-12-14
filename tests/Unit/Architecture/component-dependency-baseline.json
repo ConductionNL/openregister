@@ -5,7 +5,7 @@
   "or a file naming OCA\\OpenRegister\\AppInfo\\ that is not listed here. Entries that no longer occur are",
   "allowed; a cleanup PR regenerates the file to shrink it. Never add an entry to get a green build."
  ],
- "generated_on": "89a24267b0c1",
+ "generated_on": "a1ffc72875d1",
  "components": "sigrid.components.yaml",
  "scope_excludes": [
   ".*/[.]cache/.*",
@@ -368,7 +368,6 @@
   "lib/Controller/SourcesController.php -> lib/Controller/Support/ControllerSession.php",
   "lib/Controller/SourcesController.php -> lib/Service/Dbal/DbalConnectionException.php",
   "lib/Controller/SourcesController.php -> lib/Service/Dbal/QueryPreviewException.php",
-  "lib/Controller/SourcesController.php -> lib/Service/Dbal/QueryPreviewService.php",
   "lib/Controller/Support/AgentsControllerServices.php -> lib/Mcp/Service/ToolRegistryInterface.php",
   "lib/Controller/Support/AnonymisationBackendControllerServices.php -> lib/Controller/Support/SessionPrincipal.php",
   "lib/Controller/Support/ApiCallersControllerServices.php -> lib/Controller/Support/ControllerSession.php",
@@ -419,9 +418,6 @@
   "lib/Controller/Support/SearchTrailControllerServices.php -> lib/Controller/Support/SessionPrincipal.php",
   "lib/Controller/Support/SelectielijstControllerServices.php -> lib/Controller/Support/ControllerSession.php",
   "lib/Controller/Support/SourcesControllerServices.php -> lib/Controller/Support/ControllerSession.php",
-  "lib/Controller/Support/SourcesDomain.php -> lib/Service/Dbal/DatabaseIntrospectionServiceInterface.php",
-  "lib/Controller/Support/SourcesDomain.php -> lib/Service/Dbal/DbalConnectionFactoryInterface.php",
-  "lib/Controller/Support/SourcesDomain.php -> lib/Service/Dbal/QueryPreviewService.php",
   "lib/Controller/Support/VerwerkingsactiviteitenControllerServices.php -> lib/Controller/Support/ControllerSession.php",
   "lib/Controller/TalkLinksController.php -> lib/Controller/Support/ObjectLinkRoute.php",
   "lib/Controller/TasksController.php -> lib/Controller/Support/ObjectLinkRoute.php",

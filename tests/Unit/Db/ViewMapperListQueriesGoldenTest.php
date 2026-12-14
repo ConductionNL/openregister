@@ -25,7 +25,7 @@ use OCA\OpenRegister\Db\Tenancy\TenancyServices;
 use OCA\OpenRegister\Search\Db\View;
 use OCA\OpenRegister\Search\Db\ViewMapper;
 use OCA\OpenRegister\Search\Db\ViewMapperAccess;
-use OCA\OpenRegister\Service\Rbac\ViewerReach;
+use OCA\OpenRegister\Kernel\Contracts\Core\ViewerReach;
 use OCP\DB\QueryBuilder\IQueryBuilder;
 use OCP\EventDispatcher\IEventDispatcher;
 use OCP\IAppConfig;
@@ -45,7 +45,7 @@ use RuntimeException;
  * @uses \OCA\OpenRegister\Search\Db\ViewMapperAccess
  * @uses \OCA\OpenRegister\Service\Rbac\RbacChecks
  * @uses \OCA\OpenRegister\Service\Rbac\ViewShareResolver
- * @uses \OCA\OpenRegister\Service\Rbac\ViewerReach
+ * @uses \OCA\OpenRegister\Kernel\Contracts\Core\ViewerReach
  */
 final class ViewMapperListQueriesGoldenTest extends TestCase {
 	use RecordsQueries;

@@ -94,7 +94,7 @@ class FilesRegistrarTest extends TestCase
             $expected[] = ['alias' => $contract, 'target' => $service];
         }
 
-        $this->assertCount(50, $expected);
+        $this->assertCount(51, $expected);
         $this->assertSame(ObjectFileAccess::class, FilesRegistrar::BINDINGS[ObjectFileRightsInterface::class]);
         // The image burners count to Files, so Files binds the Kernel page-images port (X94).
         $this->assertSame(PdfImageBurner::class, FilesRegistrar::BINDINGS[PdfPageImagesInterface::class]);

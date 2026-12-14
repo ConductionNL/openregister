@@ -74,6 +74,19 @@ class ShippedConfigurationGuard {
 	public const ACTION_DECIDED = 'configuration.conflict.decided';
 
 	/**
+	 * The guard's answer, after the definition, when the guard could not run: unguarded and recording nothing.
+	 *
+	 * @var array{baseline: null, guarded: false, applied: array{}, preserved: array{}, conflicts: array{}}
+	 */
+	private const UNGUARDED_ANSWER = [
+		'baseline' => null,
+		'guarded' => false,
+		'applied' => [],
+		'preserved' => [],
+		'conflicts' => [],
+	];
+
+	/**
 	 * The divergence answer for a schema with no shipped baseline recorded.
 	 *
 	 * @var array{baseline: false, app: '', appVersion: '', recordedAt: '', divergences: array{}}
@@ -185,13 +198,7 @@ class ShippedConfigurationGuard {
 		$baseline = (new GuardedAnnotations())->seededBaseline(baseline: $baseline, live: $upgrade->live);
 		$revisions = new DescriptorRevisions(baseline: $baseline, live: $upgrade->live, incoming: $upgrade->incoming->definition);
 		$result = $this->merge->mergeRevisions(revisions: $revisions, decisions: $run->options->decisions);
-		$this->recordReplaced(upgrade: $upgrade, roots: $result['replacedLocal']);
-		$this->recordAppliedAuthorization(run: $run, result: $result);
-		$this->recordBaseline(run: $run, definition: $result['baseline']);
-		$this->logKeptLocal(slug: $upgrade->slug, conflicts: $result['conflicts']);
-		foreach ($run->options->decisions as $path) {
-			$this->recordDecision(upgrade: $upgrade, decision: new UpstreamDecision(path: (string)$path));
-		}
+		$this->recordMergeOutcome(run: $run, result: $result);
 
 		return [
 			'definition' => $result['merged'],
@@ -202,6 +209,25 @@ class ShippedConfigurationGuard {
 			'conflicts' => $result['conflicts'],
 		];
 	}//end guardedRelease()
+
+	/**
+	 * Put a merge on the trail: the replaced local parts, the applied authorization, the new baseline, what was kept and every decision.
+	 *
+	 * @param SchemaUpgradeRun     $run    The upgrade in progress.
+	 * @param array<string, mixed> $result The merge result.
+	 *
+	 * @return void
+	 */
+	private function recordMergeOutcome(SchemaUpgradeRun $run, array $result): void {
+		$upgrade = $run->upgrade;
+		$this->recordReplaced(upgrade: $upgrade, roots: $result['replacedLocal']);
+		$this->recordAppliedAuthorization(run: $run, result: $result);
+		$this->recordBaseline(run: $run, definition: $result['baseline']);
+		$this->logKeptLocal(slug: $upgrade->slug, conflicts: $result['conflicts']);
+		foreach ($run->options->decisions as $path) {
+			$this->recordDecision(upgrade: $upgrade, decision: new UpstreamDecision(path: (string)$path));
+		}
+	}//end recordMergeOutcome()
 
 	/**
 	 * The answer when the guard could not run: the shipped definition with the instance's own authorization kept.
@@ -220,14 +246,8 @@ class ShippedConfigurationGuard {
 			)
 		);
 
-		return [
-			'definition' => $this->keepingLiveAuthorization(live: $upgrade->live, incoming: $upgrade->incoming->definition),
-			'baseline' => null,
-			'guarded' => false,
-			'applied' => [],
-			'preserved' => [],
-			'conflicts' => [],
-		];
+		$definition = $this->keepingLiveAuthorization(live: $upgrade->live, incoming: $upgrade->incoming->definition);
+		return (['definition' => $definition] + self::UNGUARDED_ANSWER);
 	}//end unguardedRelease()
 
 	/**
@@ -465,12 +485,24 @@ class ShippedConfigurationGuard {
 			'app' => $baseline['app'],
 			'appVersion' => $baseline['appVersion'],
 			'recordedAt' => $baseline['recordedAt'],
-			'divergences' => $this->comparator->report(
-				baseline: (new GuardedAnnotations())->seededBaseline(baseline: $baseline['definition'], live: $live),
-				live: $live
-			),
+			'divergences' => $this->divergencesFrom(shipped: $baseline['definition'], live: $live),
 		];
 	}//end divergenceFor()
+
+	/**
+	 * The divergences of a live definition from the shipped one, seeded with the guarded annotations.
+	 *
+	 * @param array<string, mixed> $shipped The recorded shipped definition.
+	 * @param array<string, mixed> $live    The live definition.
+	 *
+	 * @return array<int|string, mixed> The divergences.
+	 */
+	private function divergencesFrom(array $shipped, array $live): array {
+		return $this->comparator->report(
+			baseline: (new GuardedAnnotations())->seededBaseline(baseline: $shipped, live: $live),
+			live: $live
+		);
+	}//end divergencesFrom()
 
 	/**
 	 * What resetting one part to the shipped baseline would change.
@@ -499,13 +531,26 @@ class ShippedConfigurationGuard {
 		}
 
 		$parts = new DescriptorParts();
-		$flat = [
-			'shipped' => $parts->flatten(descriptor: (new GuardedAnnotations())->seededBaseline(baseline: $baseline['definition'], live: $request->live)),
-			'live' => $parts->flatten(descriptor: $request->live),
-		];
+		$flat  = self::flatShippedAndLive(parts: $parts, shipped: $baseline['definition'], live: $request->live);
 
 		return ($this->resetRefusal(request: $request, flat: $flat) ?? $this->resetPreview(path: $request->path, flat: $flat, parts: $parts));
 	}//end previewPartReset()
+
+	/**
+	 * The shipped definition (seeded with the guarded annotations) and the live one, each flattened into parts.
+	 *
+	 * @param DescriptorParts      $parts   The flattener.
+	 * @param array<string, mixed> $shipped The recorded shipped definition.
+	 * @param array<string, mixed> $live    The live definition.
+	 *
+	 * @return array{shipped: array<string, mixed>, live: array<string, mixed>} The flattened parts.
+	 */
+	private static function flatShippedAndLive(DescriptorParts $parts, array $shipped, array $live): array {
+		return [
+			'shipped' => $parts->flatten(descriptor: (new GuardedAnnotations())->seededBaseline(baseline: $shipped, live: $live)),
+			'live' => $parts->flatten(descriptor: $live),
+		];
+	}//end flatShippedAndLive()
 
 	/**
 	 * Why one part cannot be reset, or null when it can.
@@ -521,33 +566,56 @@ class ShippedConfigurationGuard {
 	 * @spec openspec/specs/schema-import/spec.md
 	 */
 	private function resetRefusal(ResetRequest $request, array $flat): ?array {
-		$path = $request->path;
-		$live = $request->live;
-		$hasShipped = array_key_exists($path, $flat['shipped']);
-		$hasLive = array_key_exists($path, $flat['live']);
-
-		if ($hasShipped === false && $hasLive === false) {
-			return [
-				'applicable' => false,
-				'reason' => sprintf('"%s" is in neither the shipped baseline nor the live definition', $path),
-				'from' => null,
-				'to' => null,
-				'definition' => $live,
-			];
-		}
-
-		if ($hasShipped === true && $hasLive === true && (new DescriptorParts())->same(a: $flat['shipped'][$path], b: $flat['live'][$path]) === true) {
-			return [
-				'applicable' => false,
-				'reason' => sprintf('"%s" already matches what was shipped', $path),
-				'from' => $flat['live'][$path],
-				'to' => $flat['shipped'][$path],
-				'definition' => $live,
-			];
-		}
-
-		return null;
+		return (self::unknownPartRefusal(request: $request, flat: $flat) ?? self::unchangedPartRefusal(request: $request, flat: $flat));
 	}//end resetRefusal()
+
+	/**
+	 * The refusal when the part is in neither the shipped baseline nor the live definition, or null.
+	 *
+	 * @param ResetRequest                            $request The part to reset and the live definition.
+	 * @param array<string, array<string|int, mixed>> $flat    The flattened shipped and live parts.
+	 *
+	 * @return array{applicable: bool, reason: string, from: mixed, to: mixed, definition: array<string, mixed>}|null The refusal, or null.
+	 */
+	private static function unknownPartRefusal(ResetRequest $request, array $flat): ?array {
+		$path = $request->path;
+		if (array_key_exists($path, $flat['shipped']) === true || array_key_exists($path, $flat['live']) === true) {
+			return null;
+		}
+
+		return [
+			'applicable' => false,
+			'reason' => sprintf('"%s" is in neither the shipped baseline nor the live definition', $path),
+			'from' => null,
+			'to' => null,
+			'definition' => $request->live,
+		];
+	}//end unknownPartRefusal()
+
+	/**
+	 * The refusal when the live part already matches what was shipped, or null.
+	 *
+	 * @param ResetRequest                            $request The part to reset and the live definition.
+	 * @param array<string, array<string|int, mixed>> $flat    The flattened shipped and live parts.
+	 *
+	 * @return array{applicable: bool, reason: string, from: mixed, to: mixed, definition: array<string, mixed>}|null The refusal, or null.
+	 */
+	private static function unchangedPartRefusal(ResetRequest $request, array $flat): ?array {
+		$path = $request->path;
+		if (array_key_exists($path, $flat['shipped']) === false || array_key_exists($path, $flat['live']) === false
+			|| (new DescriptorParts())->same(a: $flat['shipped'][$path], b: $flat['live'][$path]) === false
+		) {
+			return null;
+		}
+
+		return [
+			'applicable' => false,
+			'reason' => sprintf('"%s" already matches what was shipped', $path),
+			'from' => $flat['live'][$path],
+			'to' => $flat['shipped'][$path],
+			'definition' => $request->live,
+		];
+	}//end unchangedPartRefusal()
 
 	/**
 	 * What resetting one part would change it from, and to.
@@ -561,38 +629,36 @@ class ShippedConfigurationGuard {
 	 * @spec openspec/specs/schema-import/spec.md
 	 */
 	private function resetPreview(string $path, array $flat, DescriptorParts $parts): array {
-		$hasShipped = array_key_exists($path, $flat['shipped']);
-		$hasLive = array_key_exists($path, $flat['live']);
-
-		$next = $flat['live'];
-		if ($hasShipped === true) {
-			$next[$path] = $flat['shipped'][$path];
-		}
-
-		if ($hasShipped === false) {
-			// The part was added locally and was never shipped, so going back
-			// to the baseline means removing it.
-			unset($next[$path]);
-		}
-
-		$from = null;
-		if ($hasLive === true) {
-			$from = $flat['live'][$path];
-		}
-
-		$to = null;
-		if ($hasShipped === true) {
-			$to = $flat['shipped'][$path];
-		}
-
+		// A part that is absent reads as null, exactly as a part present with a null value.
 		return [
 			'applicable' => true,
 			'reason' => '',
-			'from' => $from,
-			'to' => $to,
-			'definition' => $parts->unflatten(parts: $next),
+			'from' => ($flat['live'][$path] ?? null),
+			'to' => ($flat['shipped'][$path] ?? null),
+			'definition' => $parts->unflatten(parts: self::partsAfterReset(path: $path, flat: $flat)),
 		];
 	}//end resetPreview()
+
+	/**
+	 * The live parts with one part put back to what was shipped.
+	 *
+	 * @param string                                  $path The part to reset.
+	 * @param array<string, array<string|int, mixed>> $flat The flattened shipped and live parts.
+	 *
+	 * @return array<string|int, mixed> The parts after the reset.
+	 */
+	private static function partsAfterReset(string $path, array $flat): array {
+		$next = $flat['live'];
+		if (array_key_exists($path, $flat['shipped']) === false) {
+			// The part was added locally and was never shipped, so going back
+			// to the baseline means removing it.
+			unset($next[$path]);
+			return $next;
+		}
+
+		$next[$path] = $flat['shipped'][$path];
+		return $next;
+	}//end partsAfterReset()
 
 	/**
 	 * Reset one part to the shipped baseline, as a recorded act.
@@ -755,28 +821,33 @@ class ShippedConfigurationGuard {
 	 */
 	private function record(string $action, array $changed): void {
 		try {
-			$user = $this->session->getUser();
-
-			$row = new AuditTrail();
-			$row->setUuid(Uuid::v4()->toRfc4122());
-			$row->setAction($action);
-			$actorId = 'system';
-			$actorName = 'System';
-			if ($user !== null) {
-				$actorId = $user->getUID();
-				$actorName = $user->getDisplayName();
-			}
-
-			$row->setUser($actorId);
-			$row->setUserName($actorName);
-			$row->setChanged($changed);
-			$row->setCreated(new DateTime());
-
-			$this->audit->insertAuditTrails(entries: [$row]);
+			$this->audit->insertAuditTrails(entries: [$this->auditRow(action: $action, changed: $changed)]);
 		} catch (Throwable $e) {
 			$this->logger->error(
 				'[ShippedConfigurationGuard] the act happened but was not recorded: ' . $e->getMessage()
 			);
 		}
 	}//end record()
+
+	/**
+	 * One audit row for an act, by the signed-in user or else the system.
+	 *
+	 * @param string               $action  The audit action.
+	 * @param array<string, mixed> $changed What the act changed.
+	 *
+	 * @return AuditTrail The row, not yet stored.
+	 */
+	private function auditRow(string $action, array $changed): AuditTrail {
+		$user = $this->session->getUser();
+
+		$row = new AuditTrail();
+		$row->setUuid(Uuid::v4()->toRfc4122());
+		$row->setAction($action);
+		$row->setUser($user?->getUID() ?? 'system');
+		$row->setUserName($user?->getDisplayName() ?? 'System');
+		$row->setChanged($changed);
+		$row->setCreated(new DateTime());
+
+		return $row;
+	}//end auditRow()
 }//end class
