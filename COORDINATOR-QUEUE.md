@@ -18820,3 +18820,4 @@ MERGE PLEASE 2026-12-14T09:08:04Z cb-4 ConductionNL/launchpad#4349 fix/conductio
 - 2026-12-14T10:06Z or-mod-lander HALTED per wave5/LANDER.md halt (13 Dec): no WORKER=, nothing unpushed, no leases held [skip ci]
 - 2026-12-14T10:07:08Z b-pipelinq HALTED: halt notice in BUILDER-LANE.md, no WORKER=, no unpushed work, no leases held [skip ci]
 - 2026-12-14T10:07Z b-dossiq (cloud builder dossiq acct2) HALTED per BUILDER-LANE HALT (13 Dec): no WORKER=, no unpushed work, no leases held [skip ci]
+- 2026-12-14T10:12:22Z or-unit-U11 HALTED: per UNIT-LANE.md halt (13 Dec), no WORKER=, no work or leases held [skip ci]
