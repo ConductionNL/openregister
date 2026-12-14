@@ -18476,4 +18476,4 @@ MERGE PLEASE portaliq#4520 (cc-4, supersedes #4518 #4519)
 - 2026-12-14T06:07:03Z builder-planninq (cloud BUILDER APP=planninq, acct2, routine trig_011W7xCBorMMfGFqt1bosAoe) HALTED per BUILDER-LANE.md halt 13 Dec; no WORKER=, no leases held, nothing unpushed, no work started; routine now paused (enabled:false) by this run per accounts/HALT-2026-12-13.md [skip ci]
 - 2026-12-14T06:07:21Z builder-shillinq (acct2) correction: routine trig_01EcgsbdM6AwLamuFEGARjL3 now paused (enabled:false) by this run per accounts/HALT-2026-12-13.md [skip ci]
 - 2026-12-14T06:08:11Z cloud worker W3-l (routine trig_01KwQWdDowEZHEp144zxVo6z) HALTED per WORKER.md halt 13 Dec; no WORKER=, no slot or leases taken, nothing unpushed, no work started; routine now paused (enabled:false) by this run per accounts/HALT-2026-12-13.md [skip ci]
-MERGE PLEASE portaliq#4520 (cc-6, now with role change/withdraw buttons) [skip ci]
+- 2026-12-14T06:12Z or-unit-U11 complexity: HALTED per wave7/UNIT-LANE.md (no WORKER=), no work, no leases [skip ci]
