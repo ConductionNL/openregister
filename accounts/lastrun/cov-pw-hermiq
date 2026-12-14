@@ -1,1 +1,1 @@
-2026-12-14T10:13:04Z cc-3 hermiq#2381 second-assistant-refused spec + typed app slug fix; NEXT: model/provider policy scenarios, run history/timeline; stack setup ~10 min (see queue note)
+2026-12-14T14:01:40Z cb-3 hermiq skills-marketplace: 3 scenarios covered (PRs #2383 #2384 merged to feature/test-coverage); stack setup works (needs PLAYWRIGHT_BROWSERS_PATH symlink 1259->1243, E2E_ALLOW_SHARED_INSTANCE=origin); NEXT: remaining skills-marketplace UI scenarios need curator/bundle fixtures
