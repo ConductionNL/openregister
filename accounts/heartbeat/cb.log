@@ -566,3 +566,12 @@
 2026-12-14T13:49:19Z cb-8 end env-keepiq-share-recipient status recorded (no code: too little run left)
 2026-12-14T13:52:02Z cb-8 end env-keepiq-share-recipient gone page @b437db0
 2026-12-14T13:53:04Z cb-4 start
+2026-12-14T14:06:59Z cb-4 end cov-pw-launchpad 5 scenarios merged (launchpad#4363, #4364)
+2026-12-14T14:01:40Z cb-3 end cov-pw-hermiq hermiq skills-marketplace: 3 scenarios covered (PRs #2383 #2384 merged to feature/test-coverage); stack setup works (needs PLAYWRIGHT_BROWSERS_PATH symlink 1259->1243, E2E_ALLOW_SHARED_INSTANCE=origin); NEXT: remaining skills-marketplace UI scenarios need curator/bundle fixtures
+2026-12-14T13:59:58Z cb-5 start
+2026-12-14T14:00:35Z cb-5 end live-n1 no actionable CLOUD rows; waiting
+2026-12-14T14:06:58Z cb-6 start
+2026-12-14T14:11:47Z cb-5 end cov-unit-openregister CoversClass(CmmnPlanWriter) added to 2 CMMN tests, merged to feature/test-coverage @af3532f4
+2026-12-14T14:18:16Z cb-5 end cov-unit-openregister declared uncovered-but-run classes in 41 test files (86 UsesClass; risky 70+ -> 3 in AppHost) + earlier 2 slices, merged feature/test-coverage; unmeasured slices: Controller, Db, Middleware, Service/*; Files slice has 12 pre-existing errors, Repair slice has DBAL getDatabasePlatform errors, Event 1 failure (sandbox/vendor)
+2026-12-14T14:14:06Z cb-7 start
+2026-12-14T14:16:16Z cb-7 end coordinator portaliq deadlock decided, laptop-merge stall flagged

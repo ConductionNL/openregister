@@ -1,1 +1,1 @@
-2026-12-14T09:42:17Z cc-7 integriq#4839 MERGE PLEASE (+2 app-shell-and-logs-ui scenarios, mutation-checked); rest of that spec has no UI path
+2026-12-14T14:03:40Z cc-5 no stack built; reviewed log, remaining scenarios unreachable in UI (no mounted manifest page); marked waiting, no PR
