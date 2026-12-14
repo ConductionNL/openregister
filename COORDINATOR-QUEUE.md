@@ -18535,3 +18535,4 @@ MERGE PLEASE portaliq#4520 (cc-6, now with role change/withdraw buttons) [skip c
 - 2026-12-14T06:47:58Z or-mod-builder B4 HALTED per wave5/BUILDER.md halt (13 Dec); no WORKER=, no unpushed work, no leases held [skip ci]
 - 2026-12-14T06:49:04Z HALTED cov-unit-d3 per APP-LANE-START HALT (13 Dec): no unpushed work, no lease held [skip ci]
 - 2026-12-14T06:51Z or-mod-builder B6 HALTED: per wave5/BUILDER.md halt notice (no WORKER=), no work held, no leases [skip ci]
+- 2026-12-14T06:52:55Z cov-pw-shillinq MERGE PLEASE ConductionNL/shillinq#3906 base main: 10 budget-grid-view e2e scenarios (each red under its own mutant, repeat-each=2 green) + BudgetGridReader resolves parentLedgerGroupId by code (child groups rendered as roots); diff check: playwright spec 9/9, eslint, phpcs, BudgetGridReaderTest; gate-19 shillinq 332->342 [skip ci]
