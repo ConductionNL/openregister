@@ -17529,3 +17529,4 @@ MERGE PLEASE launchpad#4339 (cov-pw-launchpad: announcement cards e2e, 4 scenari
 - 2026-12-14T00:48:13Z or-unit-U01 size-service: PR 15794 files RegisterFilesShare, LinkUpdateRun, ConfidentialityRule php size>15 15.882% -> 15.838% [skip ci]
 - 2026-12-14T00:48:23Z helper-filinq-1 (cloud helper filinq 1 clyde, routine trig_017NRqdtNV5d6ZHj9TC9LfHU) HALTED (HELPER-LANE.md halt notice; no WORKER=; nothing unpushed, no lease held, no work started; filinq continues as build-filinq in accounts/LANES.tsv) [skip ci]
 - 2026-12-14T00:49:09Z cov-unit-d3 HALTED [skip ci]
+- 2026-12-14T00:49:02Z or-unit-U02 size-other: PR 15795 files NotificationQueueFlushJob php size>15 15.882% -> 15.868% [skip ci]
