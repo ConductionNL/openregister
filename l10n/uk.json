@@ -2751,6 +2751,8 @@
         "Use default ranges (Last 7/30/90 days, Last year, Older)": "Використовувати діапазони за замовчуванням (последние 7/30/90 днів, останній рік, старее)",
         "Use external storage (e.g. MongoDB) instead of the internal Nextcloud storage.": "Використовувати зовнішнє сховище (наприклад, MongoDB) вместо внутреннего сховища Nextcloud.",
         "Use filters to narrow down audit trail entries by register, schema, action type, user, date range, or object ID.": "Використовуйте фільтри, щоб звузити записи журналу аудиту за реєстром, схемою, типом дії, користувачем, діапазоном дат або ID об'єкта.",
+        "Parameter `%s` must be a string": "Параметр `%s` має бути рядком",
+        "Parameter `%s` must be an array": "Параметр `%s` має бути масивом",
         "Use filters to narrow down deleted items by register, schema, deletion date, or user who deleted them.": "Використовуйте фільтри, щоб звузити видалені елементи за реєстром, схемою, датою видалення або користувачем, який їх видалив.",
         "A deny list is required: {\"deny\": {\"read\": [\"group\"]}}": "Потрібен список заборон: {\"deny\": {\"read\": [\"group\"]}}",
         "dueAfter is not a valid instant": "dueAfter не є дійсним моментом часу",

@@ -2751,6 +2751,8 @@
         "Use default ranges (Last 7/30/90 days, Last year, Older)": "Utiliser les plages par défaut (7/30/90 derniers jours, l'année dernière, plus ancien)",
         "Use external storage (e.g. MongoDB) instead of the internal Nextcloud storage.": "Utiliser un stockage externe (p. ex. MongoDB) au lieu du stockage interne de Nextcloud.",
         "Use filters to narrow down audit trail entries by register, schema, action type, user, date range, or object ID.": "Utilisez les filtres pour affiner les entrées du journal d'audit par registre, schéma, type d'action, utilisateur, plage de dates ou identifiant d'objet.",
+        "Parameter `%s` must be a string": "Le paramètre `%s` doit être une chaîne",
+        "Parameter `%s` must be an array": "Le paramètre `%s` doit être un tableau",
         "Use filters to narrow down deleted items by register, schema, deletion date, or user who deleted them.": "Utilisez les filtres pour affiner les éléments supprimés par registre, schéma, date de suppression ou utilisateur les ayant supprimés.",
         "A deny list is required: {\"deny\": {\"read\": [\"group\"]}}": "Une liste de refus est requise : {\"deny\": {\"read\": [\"group\"]}}",
         "dueAfter is not a valid instant": "dueAfter n'est pas un instant valide",
