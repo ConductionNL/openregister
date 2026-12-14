@@ -531,7 +531,7 @@ class ImportPreviewService implements ImportPreviewServiceInterface {
 	private function assertCommittable(ImportPreview $preview, ?string $sourceHash): void {
 		if ($preview->isCommittable() === false) {
 			throw new ImportPreviewRefusedException(
-				'This import is in state "'.(string)$preview->getState().'". Only a completed preview can be committed.'
+				sprintf('This import is in state "%s". Only a completed preview can be committed.', (string)$preview->getState())
 			);
 		}
 

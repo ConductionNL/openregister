@@ -65,6 +65,7 @@ class ErrorMessageTranslationMiddleware extends Middleware {
 	public const TEMPLATES = [
 		'Schema "%s" does not offer emergency access',
 		'Party "%s" cannot be its own parent',
+		'A draft key is lower-case letters and digits joined by single hyphens, at most %s characters.',
 		'Object "%s" is not a party: its schema declares no party model',
 		'The conversation with UUID %s does not exist',
 		'The agent with UUID %s does not exist',
@@ -196,6 +197,9 @@ class ErrorMessageTranslationMiddleware extends Middleware {
 		'Only a paused job can be resumed. This one is %s.',
 		'Only a job that has stopped can be retried. This one is %s.',
 		'This instance allows at most %s objects in one bulk job, and this selection holds %s. Narrow the selection, or ask an administrator to raise the ceiling.',
+		'This instance stores at most %s bytes of undo data per bulk job, and this one would store more. '
+			.'Narrow the selection, write fewer properties, or ask an administrator to raise the ceiling.',
+		'The action %s can be undone for %s seconds after it runs, and that window closed on %s.',
 		'The action %s cannot be committed without a written reason. Nothing was modified.',
 		'The action %s refuses a selection spanning more than one schema version. This selection holds %s.',
 		'This selection holds more than %s objects, the most one reindex may take. Rebuild the whole index instead.',
@@ -226,7 +230,80 @@ class ErrorMessageTranslationMiddleware extends Middleware {
 		'Unknown trigger event "%s". The engine fires: %s.',
 		'Invalid chartType — expected one of: %s',
 		'Invalid visibility — expected one of: %s',
+		"'%s' is not a feed scope: use %s.",
+		"Verb '%s' denied: no acting identity.",
+		"Verb '%s' denied: role '%s' cannot be resolved because no group backend is available.",
+		"Verb '%s' denied: role '%s' does not resolve to any group.",
+		"Verb '%s' denied: the caller holds none of the item's authorizations.",
+		"Verb '%s' denied: no authorization is declared for this item or its plan, so only an administrator may perform it.",
+		"Item key '%s' already exists in this plan.",
+		"Result '%s' is not in the case's allowed set [%s].",
+		"The case cannot finish while required item '%s' is '%s'.",
+		"Plan item '%s' was moved concurrently out of '%s'; this transition was not applied.",
+		"'%s' is not a plan-item state.",
+		"No stage '%s' exists in this plan.",
+		"'%s' is not a stage; an ad-hoc item is attached to a stage or to the plan root.",
+		"Plan item '%s' is not enableable: it must be discretionary, available, under an active parent, with its entry criteria satisfied.",
+		"Stage '%s' is not active; an ad-hoc item is attached to a live stage.",
+		"'%s' exists as a %s on this object; it cannot be ensured as a %s.",
+		"'%s' (%s) cannot carry state '%s'; its lifecycle reaches %s.",
+		"The plan on this object is anchored to register %s schema %s, not register %s schema %s.",
+		"'%s' is not a date: %s",
+		"%s ('%s') has type '%s'; expected one of %s.",
+		"'%s' is a milestone and cannot be discretionary: a milestone is never enabled.",
+		"'%s' is a %s and cannot contain children; only a stage nests.",
+		"'%s' is a %s and cannot bind a flow; only a stage or a process task is realised by a run.",
+		"'%s' is a process task and names no flow; a process task without a flow would be work nobody does.",
+		"'%s'.children must be a list.",
+		"'%s' binds a flow and cannot also contain children.",
+		"%s must be an object.",
+		"%s needs a `key` of letters, digits, `_`, `.` or `-` (max 128).",
+		"%s repeats item key '%s'; keys are unique within a plan.",
+		"'%s'.repetition must be {\"max\": N} with N >= 1.",
+		"%s must be a list of group ids, `user:<uid>` or `role:<name>` entries.",
+		"%s criteria must be a list of sentries.",
+		"%s has an if-part that is not a valid expression.",
+		"%s must be an object with an on-part and/or an if-part.",
+		"%s has neither an on-part nor an if-part.",
+		"%s has an on-part without an event.",
+		"%s names plan-item event '%s' without naming the item.",
+		"%s names event '%s', which is not in the event catalog.",
+		"%s names item '%s', which the definition does not declare.",
+		"%s has from-state '%s' and to-state '%s'; both must be plan-item states.",
+		"%s has an unreadable moment; `at` must be an ISO 8601 date-time.",
+		"'%s' is not an app id; a system caller names its app in lower case letters, digits and `_`.",
+		'Case-plan evaluation of object %s did not settle within %s passes (MAX_CASCADE_DEPTH); '
+			.'the plan was rolled back to its state before evaluation.',
 		'_cursor pages by UUID and cannot be combined with %s',
+		'"%s" is referenced from more than %s places. Merge it with a bulk job instead.',
+		'This merge touches properties you may not read: %s.',
+		'A decision must name "from" or "into"; these did not: %s.',
+		'The decision map names properties this merge does not offer: %s.',
+		'The decision map omits properties this merge offers: %s.',
+		'Object "%s" was not found.',
+		'This flow already belongs to "%s". Adoption is not a takeover.',
+		'Only "%s" or an administrator may answer a request to act as them; "%s" may not.',
+		'Only "%s" or an administrator may withdraw a grant over them.',
+		'no draft set "%s"',
+		'draft set "%s" holds no pending value to approve',
+		'this instance requires an approver other than the author, and "%s" wrote this set',
+		'No installed app offers the seed "%s".',
+		'deployment "%s" changed no value, so there is nothing to restore',
+		'no deployment "%s"',
+		'draft set "%s" would change nothing',
+		'"%s" already follows the bundle "%s"; unbind it before binding it to "%s"',
+		'this instance requires an approver other than the author, and "%s" is both',
+		'Schema not found: %s',
+		"Invalid linked entity type '%s'. Valid types: %s",
+		'This import is in state "%s". Only a completed preview can be committed.',
+		'Run #%s has already been rolled back.',
+		'An active run (#%s) already exists for schema %s.',
+		'An object with identifier "%s" already exists.',
+		"This object matches %s existing object(s) on the schema's duplicate rules and cannot be created.",
+		'The identifier "%s" is held by a deleted object. Restore it, or destroy it from the trash to free the identifier; a claim that must be taken again is deleted with permanent: true.',
+		\OCA\OpenRegister\Exception\ObjectStateMarker::ARCHIVED_TEMPLATE,
+		\OCA\OpenRegister\Exception\ObjectStateMarker::FROZEN_ON_STATE_TEMPLATE,
+		\OCA\OpenRegister\Exception\ObjectStateMarker::FROZEN_TEMPLATE,
 		...self::LOCATED_TEMPLATES,
 	];
 
@@ -443,6 +520,10 @@ class ErrorMessageTranslationMiddleware extends Middleware {
 	 */
 	private function translatedSentence(int|string $key, string $sentence): string {
 		if (in_array($key, self::MESSAGE_MEMBERS, true) === true) {
+			if (self::isMachineCode(member: (string)$key, value: $sentence) === true) {
+				return $sentence;
+			}
+
 			return $this->translated(message: $sentence);
 		}
 
@@ -458,13 +539,29 @@ class ErrorMessageTranslationMiddleware extends Middleware {
 	 */
 	private function translatedFinding(array $finding): array {
 		foreach (self::MESSAGE_MEMBERS as $member) {
-			if (is_string($finding[$member] ?? null) === true) {
+			if (is_string($finding[$member] ?? null) === true && self::isMachineCode(member: $member, value: $finding[$member]) === false) {
 				$finding[$member] = $this->translated(message: $finding[$member]);
 			}
 		}
 
 		return $finding;
 	}//end translatedFinding()
+
+	/**
+	 * Whether an `error` member carries a machine code (`unknown`, `four-eyes`, `not-locked`) rather than a sentence.
+	 *
+	 * A code is what a client branches on, so it stays as written even when the catalogue happens to hold the same
+	 * word: DeploymentRefusedException answers `{"error": "unknown", "message": "..."}`, and translating the code
+	 * turned a Dutch caller's 404 into `{"error": "onbekend"}` (#1904).
+	 *
+	 * @param string $member The message member.
+	 * @param string $value  Its value.
+	 *
+	 * @return bool True for an all-lower-case code in `error`.
+	 */
+	private static function isMachineCode(string $member, string $value): bool {
+		return $member === 'error' && preg_match('/^[a-z0-9]+(?:[_-][a-z0-9]+)*$/', $value) === 1;
+	}//end isMachineCode()
 
 	/**
 	 * The summary a guard joins from its findings ("property: message." each, space-separated), or null.

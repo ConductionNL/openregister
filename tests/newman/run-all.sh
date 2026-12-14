@@ -157,6 +157,9 @@ DOMAIN_ORDER=(
     "semantic-object-handoff"
     "organisation-from-property"
     "webhook-lifecycle"
+    "webhook-depth"
+    "api-discovery-depth"
+    "api-user-surface-depth"
     "flow-dry-run"
 )
 
@@ -366,6 +369,9 @@ declare -A DOMAIN_COLLECTIONS=(
     [organisation-from-property]="$REPO_ROOT/tests/newman/openregister-organisation-from-property.postman_collection.json"
     # Webhook lifecycle: CRUD, a logged test delivery (refused by the loopback guard), stats, delete.
     [webhook-lifecycle]="$REPO_ROOT/tests/integration/openregister-webhook-lifecycle.postman_collection.json"
+    [webhook-depth]="$REPO_ROOT/tests/integration/openregister-webhook-depth.postman_collection.json"
+    [api-discovery-depth]="$REPO_ROOT/tests/integration/openregister-api-discovery-depth.postman_collection.json"
+    [api-user-surface-depth]="$REPO_ROOT/tests/integration/openregister-api-user-surface-depth.postman_collection.json"
 )
 
 echo -e "${BLUE}━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━${NC}"
