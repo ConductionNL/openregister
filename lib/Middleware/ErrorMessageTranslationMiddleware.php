@@ -243,6 +243,10 @@ class ErrorMessageTranslationMiddleware extends Middleware {
 		"'%s' is not a stage; an ad-hoc item is attached to a stage or to the plan root.",
 		"Plan item '%s' is not enableable: it must be discretionary, available, under an active parent, with its entry criteria satisfied.",
 		"Stage '%s' is not active; an ad-hoc item is attached to a live stage.",
+		"'%s' exists as a %s on this object; it cannot be ensured as a %s.",
+		"'%s' (%s) cannot carry state '%s'; its lifecycle reaches %s.",
+		"The plan on this object is anchored to register %s schema %s, not register %s schema %s.",
+		"'%s' is not a date: %s",
 		'Case-plan evaluation of object %s did not settle within %s passes (MAX_CASCADE_DEPTH); '
 			.'the plan was rolled back to its state before evaluation.',
 		'_cursor pages by UUID and cannot be combined with %s',

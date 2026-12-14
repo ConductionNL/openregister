@@ -63,6 +63,7 @@ class ErrorMessageTranslationMiddlewareTest extends TestCase {
 					'API version %s has been withdrawn. Use version %s.' => 'API-versie %s is ingetrokken. Gebruik versie %s.',
 					'No transition allows moving "%s" from "%s" to "%s".' => 'Geen overgang staat toe om "%s" van "%s" naar "%s" te zetten.',
 					'Object %s not found' => 'Object %s niet gevonden',
+					'The plan on this object is anchored to register %s schema %s, not register %s schema %s.' => 'Het plan op dit object is verankerd aan register %s schema %s, niet aan register %s schema %s.',
 					'"%s" cannot be "%s" while "%s" is "%s". Allowed: %s.' => '"%s" kan niet "%s" zijn zolang "%s" "%s" is. Toegestaan: %s.',
 					'Required when %s' => 'Verplicht als %s',
 					'Unknown link kind: %s.' => 'Onbekende soort koppeling: %s.',
@@ -987,6 +988,42 @@ class ErrorMessageTranslationMiddlewareTest extends TestCase {
 			}
 		}
 	}//end testACasePlanCascadeBoundRefusalIsTranslated()
+
+	/**
+	 * A case plan ensure refusal reads Dutch, keeping all four ids (#1904).
+	 *
+	 * @return void
+	 */
+	public function testACasePlanAnchorRefusalIsTranslated(): void {
+		$out = $this->middleware()->afterController(null, 'x', new JSONResponse(['error' => 'The plan on this object is anchored to register 1 schema 2, not register 3 schema 4.'], 400));
+		$this->assertSame('Het plan op dit object is verankerd aan register 1 schema 2, niet aan register 3 schema 4.', $out->getData()['error']);
+	}//end testACasePlanAnchorRefusalIsTranslated()
+
+	/**
+	 * The case plan ensure and date refusals are keys in every backend locale, translated everywhere but English
+	 * (#1904).
+	 *
+	 * @return void
+	 */
+	public function testTheCasePlanEnsureRefusalsAreInEveryCatalogue(): void {
+		$keys  = [
+			"'%s' exists as a %s on this object; it cannot be ensured as a %s.",
+			"'%s' (%s) cannot carry state '%s'; its lifecycle reaches %s.",
+			"The plan on this object is anchored to register %s schema %s, not register %s schema %s.",
+			"'%s' is not a date: %s",
+		];
+		$files = glob(__DIR__ . '/../../../l10n/*.json');
+		$this->assertCount(37, $files);
+		foreach ($files as $file) {
+			$translations = json_decode((string)file_get_contents($file), true)['translations'];
+			foreach ($keys as $key) {
+				$this->assertArrayHasKey($key, $translations, basename($file));
+				if (basename($file) !== 'en.json') {
+					$this->assertNotSame($key, $translations[$key], basename($file) . ': ' . $key);
+				}
+			}
+		}
+	}//end testTheCasePlanEnsureRefusalsAreInEveryCatalogue()
 
 	/**
 	 * The schema, register and organisation management refusals (create, upload, delete,
