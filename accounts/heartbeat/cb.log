@@ -385,3 +385,5 @@
 2026-12-14T08:12:35Z cb-3 end cov-newman-4 7 PRs shillinq#3909-#3915 (2 fixes, 6 collections), all MERGE PLEASE
 2026-12-14T08:14:02Z cb-7 start
 2026-12-14T08:15:04Z cb-7 end coordinator decided WSP4 NEEDS RUBEN; nothing else queued
+2026-12-14T08:19:07Z cb-7 end merge-b VERIFIED 3, rest unchanged
+2026-12-14T08:20:23Z cb-7 end merge-a VERIFIED openregister#15867
