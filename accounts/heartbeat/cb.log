@@ -636,3 +636,4 @@
 2026-12-14T15:53:02Z cb-4 start
 2026-12-14T15:52:58Z cb-8 end env-demo-shared-infra workspace-demo#324 (office moved, mail left)
 2026-12-14T15:54:58Z cb-4 end build-decidiq waiting on Code Quality run on decidiq main (queued), nothing to build
+2026-12-14T15:56:42Z cb-8 end env-demo-officeeu workspace-demo#325 finished
