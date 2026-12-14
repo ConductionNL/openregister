@@ -17457,6 +17457,4 @@ MERGE PLEASE launchpad#4339 (cov-pw-launchpad: announcement cards e2e, 4 scenari
 - 2026-12-14T00:34:22Z or-unit-U02 size-other: PR 15786 files PublishedDigestVerifyJob, EndpointLogMapper, ObjectMetricSource php size>15 15.882% -> 15.838% [skip ci]
 - 2026-12-14T00:34:47Z or-unit-U03 complexity: PR 15788 files PlatformShareRoutingListener, LastAdministratorGuard, AttachTargetFilter McCabe>5 lines 105 -> 0 [skip ci]
 - 2026-12-14T00:34:58Z cov-pw-d3 (cloud coverage lane, routine trig_01JVsj4bpwQHYLMncHrewEr6) HALTED (APP-LANE-START.md halt notice; no WORKER=; nothing unpushed, no lease held, no work started; routine still firing) [skip ci]
-- 2026-12-14T00:35:49Z merge-a SUPERSEDED integriq#4783: with main merged in its diff against main is empty; close it [skip ci]
-- 2026-12-14T00:35:49Z merge-a VERIFIED integriq#4785 d21594e5 (main merged in; #4789 carries the envelope fix, PR keeps a receiver test, StUF tests 231 green) [skip ci]
-- 2026-12-14T00:35:49Z merge-a SUPERSEDED integriq#4786: main (#4789) answers edcLk01 without zaak with Fo03, so the PR's no-relation test contradicted main and is dropped; branch c04e2cb5 now equals main; close it [skip ci]
+- 2026-12-14T00:35:47Z helper-dossiq-2 (cloud helper other apps 2 clyde, routine trig_01C2X96H8wsYnieG1XXD4eTk) HALTED (HELPER-LANE.md halt notice; no WORKER=; nothing unpushed, no lease held, no work started; routine still firing hourly) [skip ci]
