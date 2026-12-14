@@ -171,3 +171,4 @@ measure-agent-budget-concurrency	12	app-lanes/prompts/measure-agent-budget-concu
 env-pixel-fix-launchpad-r3	12	app-lanes/prompts/env-pixel-fix-launchpad-r3.md	LANE=env-pixel-fix-launchpad-r3	any
 env-pixel-fix-thematiq-r3	12	app-lanes/prompts/env-pixel-fix-thematiq-r3.md	LANE=env-pixel-fix-thematiq-r3	any
 env-provisioning-specs	20	app-lanes/prompts/env-provisioning-specs.md	LANE=env-provisioning-specs	opus
+env-kvk-fix	10	app-lanes/prompts/env-kvk-fix.md	LANE=env-kvk-fix	any
