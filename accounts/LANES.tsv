@@ -187,3 +187,4 @@ routes-attribute-routing	25	app-lanes/prompts/routes-attribute-routing.md	LANE=r
 thin-kernel-interfaces	25	app-lanes/prompts/thin-kernel-interfaces.md	LANE=thin-kernel-interfaces	opus
 main-green-integriq	5	app-lanes/prompts/main-green.md	LANE=main-green-integriq REPO=integriq	any
 main-green-thematiq	5	app-lanes/prompts/main-green.md	LANE=main-green-thematiq REPO=thematiq	any
+main-green-portaliq	5	app-lanes/prompts/main-green.md	LANE=main-green-portaliq REPO=portaliq	any
