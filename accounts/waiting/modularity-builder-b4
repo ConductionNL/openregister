@@ -1,1 +1,1 @@
-2026-12-14T00:41:10Z pick.py offers only FIX X49; X49 #14414/#14419/#14424/#14426 and X94 #14744 mergeable, ruleset-blocked, no new lander comment; waits on merge (checked by cx-7)
+2026-12-14T02:45:09Z same builder pick as b5: FIX X49/X52/X61, all their PRs re-fixed 01:02-01:09Z and MERGEABLE, ruleset-blocked; waits on the laptop merge (cc-8 recheck for b5)
