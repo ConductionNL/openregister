@@ -1,1 +1,1 @@
-2026-12-14T02:12:01Z waits on Code Quality run 49196744018 (dispatched by cx-7 on main a3848dee, includes #15729 merged 02:00Z; push events no longer start Code Quality on main): read it once when finished
+2026-12-14T03:15:41Z waits on merge of openregister#15831 (MERGE PLEASE queued); unmerged next work: ObjectWriteConfigGoldenTest 494 MB, cross-suite growth, E burst near 28,600
