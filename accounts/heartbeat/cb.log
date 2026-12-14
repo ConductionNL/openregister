@@ -258,3 +258,12 @@
 2026-12-14T04:32:00Z cb-8 end ovf-n1 (2nd) shillinq#3903 MERGE PLEASE
 2026-12-14T04:31:55Z cb-1 start
 2026-12-14T04:53:22Z cb-8 end cov-pw-openregister-3 openregister#15846 8 scenarios MERGE PLEASE
+2026-12-14T04:45:21Z cb-1 end cov-pw-integriq-3 integriq#4829 open (2 presence-only tests made real), MERGE PLEASE
+2026-12-14T04:38:43Z cb-2 start
+2026-12-14T04:39:13Z cb-2 end integriq-n1 nothing free, waiting
+2026-12-14T04:39:43Z cb-2 end ovf-n1 nothing free, waiting
+2026-12-14T04:46:15Z cb-1 start
+2026-12-14T04:46:08Z cb-3 start
+2026-12-14T04:46:51Z cb-1 lost lease race on cov-pw-integriq (cc-1 holds)
+2026-12-14T04:51:08Z cb-1 end cov-pw-integriq-2 integriq#4831 open (3 thin tests made real), MERGE PLEASE
+2026-12-14T04:52:45Z cb-4 start
