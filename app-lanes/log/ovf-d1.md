@@ -127,3 +127,4 @@
 - 2026-12-14T02:27:53Z integriq#4788 MERGED; drop its MERGE PLEASE (pool cc-8). [skip ci]
 - 2026-12-14T03:07:39Z OVERFLOW (ovf-d1, pool cb-6): nothing free (batches worked/leased, decisions done, pw-local-4 items done). No PR. Lease released. [skip ci]
 - 2026-12-14T05:21:37Z OVERFLOW (ovf-d1, pool cb-8): nothing free (batches worked/leased, decisions done, pw-local-4 items done). No PR. Lease released. [skip ci]
+- 2026-12-14T07:24:46Z OVERFLOW (ovf-d1, pool cc-7): nothing free (issues/ and decisions unchanged since cb-8 05:21Z). No PR. Lease released. [skip ci]
