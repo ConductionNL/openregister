@@ -537,6 +537,25 @@ class AuditTrailController extends Controller {
 	 */
 	private function pageFilters(): array {
 		$params = $this->request->getParams();
+		$filters = self::withActionPrefix(filters: self::requestedFilters(params: $params));
+
+		// A known category the request names narrows the page and its export to it.
+		$category = ($params['category'] ?? null);
+		if (is_string($category) === true && AuditCategory::isCategory(value: $category) === true) {
+			$filters['category'] = $category;
+		}
+
+		return array_filter($filters, static fn ($value): bool => $value !== null && $value !== '');
+	}//end pageFilters()
+
+	/**
+	 * The page filters as the request names them, null where it names none.
+	 *
+	 * @param array<string, mixed> $params The request parameters.
+	 *
+	 * @return array<string, mixed> The filters.
+	 */
+	private static function requestedFilters(array $params): array {
 		$filters = [
 			'actor' => ($params['actor'] ?? $params['user'] ?? null),
 			// The audit page sends its period as dateFrom/dateTo.
@@ -547,16 +566,8 @@ class AuditTrailController extends Controller {
 			$filters[$key] = ($params[$key] ?? null);
 		}
 
-		$filters = self::withActionPrefix(filters: $filters);
-
-		// A known category the request names narrows the page and its export to it.
-		$category = ($params['category'] ?? null);
-		if (is_string($category) === true && AuditCategory::isCategory(value: $category) === true) {
-			$filters['category'] = $category;
-		}
-
-		return array_filter($filters, static fn ($value): bool => $value !== null && $value !== '');
-	}//end pageFilters()
+		return $filters;
+	}//end requestedFilters()
 
 	/**
 	 * The list reads `action=settings.*` as a prefix; the page query reads it as actionPrefix.
@@ -669,10 +680,7 @@ class AuditTrailController extends Controller {
 		// REQ-HSA-011: one category at a time, record history unless asked.
 		$category = $this->requestedCategory();
 		if ($category === null) {
-			return new JSONResponse(
-				data: ['error' => 'category must be "' . AuditCategory::DOMAIN . '" or "' . AuditCategory::ADMINISTRATIVE . '"'],
-				statusCode: Http::STATUS_BAD_REQUEST
-			);
+			return self::unknownCategory();
 		}
 
 		// The audit page asks by cursor: keyset paging over the six filters,
@@ -684,6 +692,30 @@ class AuditTrailController extends Controller {
 
 		return $this->offsetPage(category: $category);
 	}//end index()
+
+	/**
+	 * The 400 for a category that is neither domain nor administrative.
+	 *
+	 * @return JSONResponse The refusal.
+	 */
+	private static function unknownCategory(): JSONResponse {
+		return new JSONResponse(
+			data: ['error' => 'category must be "' . AuditCategory::DOMAIN . '" or "' . AuditCategory::ADMINISTRATIVE . '"'],
+			statusCode: Http::STATUS_BAD_REQUEST
+		);
+	}//end unknownCategory()
+
+	/**
+	 * The 401 for a request without a session user.
+	 *
+	 * @return JSONResponse The refusal.
+	 */
+	private static function authenticationRequired(): JSONResponse {
+		return new JSONResponse(
+			data: ['error' => 'Authentication required'],
+			statusCode: 401
+		);
+	}//end authenticationRequired()
 
 	/**
 	 * The instance-wide list paged by offset, with the total the page belongs to.
@@ -769,10 +801,7 @@ class AuditTrailController extends Controller {
 	public function readable(): JSONResponse {
 		$user = $this->userSession->getUser();
 		if ($user === null) {
-			return new JSONResponse(
-				data: ['error' => 'Authentication required'],
-				statusCode: 401
-			);
+			return self::authenticationRequired();
 		}
 
 		return new JSONResponse(data: $this->readablePage(userId: $user->getUID()));
@@ -1008,10 +1037,7 @@ class AuditTrailController extends Controller {
 	private function trailOfObject(AuditObjectRef $object): JSONResponse {
 		$user = $this->userSession->getUser();
 		if ($user === null) {
-			return new JSONResponse(
-				data: ['error' => 'Authentication required'],
-				statusCode: 401
-			);
+			return self::authenticationRequired();
 		}
 
 		if ($this->groupManager->isAdmin($user->getUID()) === false) {
@@ -1020,10 +1046,9 @@ class AuditTrailController extends Controller {
 
 		// DOELBINDING (#3976): an administrator's read of the history answers the object's
 		// data as the object GET does, so it needs the purpose the object GET needs.
-		try {
-			$this->historyForReaders->enforcePurposeOnRoute(register: $object->register, schema: $object->schema);
-		} catch (PurposeRefusedException $refusal) {
-			return new JSONResponse(data: $refusal->toResponseBody(), statusCode: $refusal->getStatusCode());
+		$refusal = $this->purposeRefusal(register: $object->register, schema: $object->schema);
+		if ($refusal !== null) {
+			return $refusal;
 		}
 
 		return $this->adminObjectLogs(object: $object, params: $this->extractRequestParameters());
@@ -1161,26 +1186,41 @@ class AuditTrailController extends Controller {
 	 * @spec openspec/specs/audit-trail-immutable/spec.md#requirement-the-history-of-one-object-is-readable-by-whoever-may-read-that-object
 	 */
 	public function objectLogs(string $id, string $register, string $schema, ObjectOperationsInterface $objectService): JSONResponse {
+		$ref = new ObjectRef(register: $register, schema: $schema, id: $id);
 		if ($this->inAdminGroup() === false) {
-			return $this->logsForReader(ref: new ObjectRef(register: $register, schema: $schema, id: $id));
+			return $this->logsForReader(ref: $ref);
 		}
 
-		// DOELBINDING (#3976), as on the audit-trails route.
-		$refusal = $this->purposeRefusal(register: $register, schema: $schema);
+		$refusal = $this->adminLogsRefusal(ref: $ref, objectService: $objectService);
 		if ($refusal !== null) {
 			return $refusal;
 		}
 
-		$object = $this->historyObjectAt(
-			ref: new ObjectRef(register: $register, schema: $schema, id: $id),
-			objectService: $objectService
-		);
+		return $this->logsPage(id: $id, objectService: $objectService);
+	}//end objectLogs()
+
+	/**
+	 * Why an administrator may not read this object's logs: the purpose (DOELBINDING #3976,
+	 * as on the audit-trails route) or the object's lookup; null when the page may be read.
+	 *
+	 * @param ObjectRef                 $ref           The object.
+	 * @param ObjectOperationsInterface $objectService The object service.
+	 *
+	 * @return JSONResponse|null The refusal, or null.
+	 */
+	private function adminLogsRefusal(ObjectRef $ref, ObjectOperationsInterface $objectService): ?JSONResponse {
+		$refusal = $this->purposeRefusal(register: (string)$ref->register, schema: (string)$ref->schema);
+		if ($refusal !== null) {
+			return $refusal;
+		}
+
+		$object = $this->historyObjectAt(ref: $ref, objectService: $objectService);
 		if ($object instanceof JSONResponse) {
 			return $object;
 		}
 
-		return $this->logsPage(id: $id, objectService: $objectService);
-	}//end objectLogs()
+		return null;
+	}//end adminLogsRefusal()
 
 	/**
 	 * The object of a register/schema-scoped history route, or the error response.
@@ -1871,12 +1911,23 @@ class AuditTrailController extends Controller {
 			);
 		}
 
+		return $this->subjectTrailResponse(identifier: $identifier);
+	}//end subjectAuditTrail()
+
+	/**
+	 * The masked trail of one subject, or the API error when the lookup fails.
+	 *
+	 * @param string $identifier The subject identifier (BSN, KvK, e-mail, ...).
+	 *
+	 * @return JSONResponse The trail or the error.
+	 */
+	private function subjectTrailResponse(string $identifier): JSONResponse {
 		try {
 			return new JSONResponse(data: $this->maskedSubjectTrail(identifier: $identifier));
 		} catch (\Exception $e) {
 			return $this->handleApiException(e: $e, context: 'Subject audit-trail lookup failed');
 		}
-	}//end subjectAuditTrail()
+	}//end subjectTrailResponse()
 
 	/**
 	 * A subject's audit trail, each schema's rows masked.
