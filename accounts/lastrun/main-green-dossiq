@@ -1,1 +1,1 @@
-2026-12-14T20:39:29Z cb-8 dossiq#9969 ZrcNested zaak scoping (phpmd at baseline) MERGE PLEASE; left: index scoping, phpunit.skips, psalm suppressions
+2026-12-14T20:41:29Z cc-8 dossiq#9968 (ZrcNested zaak scope, phpmd 29/30) + dossiq#9970 (psalm 249/249) MERGE PLEASE; left phpunit.skips 9/6 (design call) + eslint #9967
