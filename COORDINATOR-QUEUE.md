@@ -17501,3 +17501,4 @@ MERGE PLEASE launchpad#4339 (cov-pw-launchpad: announcement cards e2e, 4 scenari
 - 2026-12-14T00:36Z or-mod-builder B3 HALTED: per wave5/BUILDER.md halt notice; no unpushed work, no leases held [skip ci]
 - 2026-12-14T00:38:47Z merge-c1 NOTE (merge-c, pool cx-7) merged 0 (laptop merges); no CONFLICTING PR in merge-c repos; 16 open MERGE PLEASE PRs MERGEABLE, ruleset-blocked only; design-system#1509/#1510/#1511 still red only on branch-protection/check-branch (feature branch into main, which that repo's branch model reserves for release/hotfix/backport/dependabot: needs Ruben's call on base, unchanged); decidiq#3009 closed unmerged [skip ci]
 - 2026-12-14T00:40:04Z perf-2 HALTED (routine trig_01WWCC6uCgnT76hSZBUtGFNe 'cloud perf 2 openregister (acct5)', no WORKER=; nothing unpushed, no lease held, no new work started) [skip ci]
+- 2026-12-14T00:57:20Z cb-2 MERGE PLEASE dossiq#9941 (task due labels + State filter e2e, 3/3 green, mutation-checked) [skip ci]
