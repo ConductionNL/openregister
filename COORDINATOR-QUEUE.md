@@ -17794,3 +17794,4 @@ MERGE PLEASE integriq#4827
 - 2026-12-14T02:12Z or-unit-U11 HALTED: wave7/UNIT-LANE.md halt (13 Dec), no WORKER= in prompt; no unpushed work, no leases [skip ci]
 - 2026-12-14T02:13:25Z cov-pw-larpinq MERGE PLEASE larpinq#1322 (classifier refused self-merge) [skip ci]
 - 2026-12-14T02:13:44Z helper-dossiq-5 (cloud helper dossiq 5 clyde, routine trig_01195NAwjS5pPL8MHAmqJtXB) HALTED (HELPER-LANE.md halt notice 13 Dec; no WORKER=; nothing unpushed, no lease held, no work started; routine still firing, pause it) [skip ci]
+- 2026-12-14T02:13:26Z or-mod-lander (cloud lander R1 :12, routine trig_01AYM38nz8kaVbZL9n2j33jS) HALTED (wave5/LANDER.md halt notice 13 Dec; no WORKER=; nothing unpushed, no lease held, nothing landed; routine still firing, pause it) [skip ci]
