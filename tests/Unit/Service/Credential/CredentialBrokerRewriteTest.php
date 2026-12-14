@@ -37,7 +37,7 @@ use Psr\Log\NullLogger;
  * @covers \OCA\OpenRegister\Service\Credential\CredentialBrokerService
  * @covers \OCA\OpenRegister\Service\Credential\InjectableSecretWriter
  *
- * @spec openspec/changes/broker-rewrites-an-injectable-secret-in-place/specs/credential-broker/spec.md#requirement-an-allowed-app-rewrites-an-inject-only-secret-in-place
+ * @spec openspec/specs/credential-broker/spec.md#requirement-an-allowed-app-rewrites-an-inject-only-secret-in-place
  */
 class CredentialBrokerRewriteTest extends TestCase {
 
@@ -141,7 +141,7 @@ class CredentialBrokerRewriteTest extends TestCase {
 	}
 
 	/**
-	 * @spec openspec/changes/broker-rewrites-an-injectable-secret-in-place/specs/credential-broker/spec.md#scenario-a-rewritten-secret-is-read-back-under-the-same-id
+	 * @spec openspec/specs/credential-broker/spec.md#scenario-a-rewritten-secret-is-read-back-under-the-same-id
 	 */
 	public function testARewrittenSecretIsReadBackUnderTheSameId(): void {
 		$this->vault = ['alice|cred-1' => 'old-pair'];
@@ -154,7 +154,7 @@ class CredentialBrokerRewriteTest extends TestCase {
 	}
 
 	/**
-	 * @spec openspec/changes/broker-rewrites-an-injectable-secret-in-place/specs/credential-broker/spec.md#scenario-a-personal-secret-rewritten-without-the-owners-session-lands-in-the-owners-vault
+	 * @spec openspec/specs/credential-broker/spec.md#scenario-a-personal-secret-rewritten-without-the-owners-session-lands-in-the-owners-vault
 	 */
 	public function testWithoutASessionTheOwnersVaultIsWritten(): void {
 		$this->vault = ['alice|cred-1' => 'old-pair'];
@@ -166,7 +166,7 @@ class CredentialBrokerRewriteTest extends TestCase {
 	}
 
 	/**
-	 * @spec openspec/changes/broker-rewrites-an-injectable-secret-in-place/specs/credential-broker/spec.md#scenario-an-app-not-on-the-allowed-list-cannot-rewrite
+	 * @spec openspec/specs/credential-broker/spec.md#scenario-an-app-not-on-the-allowed-list-cannot-rewrite
 	 */
 	public function testAnAppNotOnTheAllowedListCannotRewrite(): void {
 		$this->vault = ['alice|cred-1' => 'old-pair'];
@@ -183,7 +183,7 @@ class CredentialBrokerRewriteTest extends TestCase {
 	/**
 	 * A proxy credential and a token set are not rewritten this way.
 	 *
-	 * @spec openspec/changes/broker-rewrites-an-injectable-secret-in-place/specs/credential-broker/spec.md#scenario-a-token-set-is-not-rewritten-this-way
+	 * @spec openspec/specs/credential-broker/spec.md#scenario-a-token-set-is-not-rewritten-this-way
 	 */
 	public function testOnlyAPlainInjectOnlySecretIsRewritten(): void {
 		$this->vault = ['alice|cred-1' => 'old'];
@@ -216,7 +216,7 @@ class CredentialBrokerRewriteTest extends TestCase {
 	}
 
 	/**
-	 * @spec openspec/changes/broker-rewrites-an-injectable-secret-in-place/specs/credential-broker/spec.md#scenario-a-concurrent-rewrite-loses-the-lock-and-re-reads
+	 * @spec openspec/specs/credential-broker/spec.md#scenario-a-concurrent-rewrite-loses-the-lock-and-re-reads
 	 */
 	public function testAConcurrentRewriteLosesTheLock(): void {
 		$lock = $this->createMock(CredentialLock::class);
