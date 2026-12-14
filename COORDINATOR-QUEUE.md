@@ -17870,3 +17870,4 @@ MERGE PLEASE integriq#4827
 - 2026-12-14T02:40:12Z perf-2 HALTED (routine trig_01WWCC6uCgnT76hSZBUtGFNe 'cloud perf 2 openregister (acct5)', no WORKER=; nothing unpushed, no lease held, no new work started; routine still firing hourly, pause it) [skip ci]
 - 2026-12-14T02:42:14Z cov-pw-stackiq (cc-7) MERGE PLEASE stackiq#2721 test-only: 4 fe-settings-ui scenarios (group mapping, cronjob, email test+save, OpenRegister mapping), each red under mutation, 13/13 settings e2e green locally [skip ci]
 - 2026-12-14T02:42:14Z cov-pw-stackiq (cc-7) MERGE PLEASE stackiq#2722 fix: ArchiMate import/export used OC.Notification (gone on NC34), import notice threw; now @nextcloud/dialogs + 2 e2e scenarios (import, export), vitest 45/45; merge after #2721 [skip ci]
+- 2026-12-14T02:42Z or-unit-U14 HALTED: no WORKER= in prompt; no unpushed work, no leases held [skip ci]
