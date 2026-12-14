@@ -83,7 +83,7 @@ Administrators MUST be able to promote configuration (schemas, mappings, sources
 The database migration MUST add an `environment` column to the organisations table, with `production` as the value for existing organisations.
 
 #### Scenario: Migration adds environment column
-@e2e exclude a server-side rule (computation, validation, authorisation or storage) with no screen of its own
+@e2e exclude a database migration with no screen of its own
 - **WHEN** the database migration runs
 - **THEN** the `openregister_organisations` table MUST have column `environment` added (varchar(20), default 'production')
 - **AND** all existing organisations MUST have `environment` set to `production`

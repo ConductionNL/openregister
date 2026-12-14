@@ -235,4 +235,114 @@ class CalDavVtodoObjectSourceProviderTest extends TestCase {
 		$this->assertSame('Wethouder Duurzaamheid', $data['assignee']);
 		$this->assertSame('open', $data['taskStatus']);
 	}//end testNonCoreFieldsRoundTrip()
+
+	/**
+	 * Action items as decidiq projects them: three linked to the bound schema, with
+	 * assignee/taskStatus round-tripped via X-OPENREGISTER-DATA.
+	 *
+	 * @return array<int, array<string, mixed>> The task arrays.
+	 */
+	private function actionItems(): array {
+		$items = [];
+		foreach ([['a', 'Alice', 'open'], ['b', 'Bob', 'open'], ['c', 'Alice', 'done']] as [$key, $assignee, $taskStatus]) {
+			$items[] = [
+				'id' => 'uri-'.$key.'.ics',
+				'uid' => 'uid-'.$key,
+				'summary' => 'Item '.$key,
+				'status' => 'needs-action',
+				'registerId' => 3,
+				'schemaId' => 9,
+				'fields' => ['assignee' => $assignee, 'taskStatus' => $taskStatus],
+			];
+		}
+
+		return $items;
+	}//end actionItems()
+
+	/**
+	 * The bound register 3 / schema 9.
+	 *
+	 * @param array<string, mixed> $config The object-source config.
+	 *
+	 * @return SourcedTable The sourced table.
+	 */
+	private function boundTable(array $config = []): SourcedTable {
+		$register = new Register();
+		$register->setId(3);
+		$schema = new Schema();
+		$schema->setId(9);
+
+		return new SourcedTable(new RegisterSchema($register, $schema), $config);
+	}//end boundTable()
+
+	/**
+	 * The uuids of a list of virtual objects.
+	 *
+	 * @param array $objects The objects.
+	 *
+	 * @return array<int, string> Their uuids.
+	 */
+	private static function uuids(array $objects): array {
+		return array_map(static fn ($object): string => (string) $object->getUuid(), $objects);
+	}//end uuids()
+
+	/**
+	 * A property filter narrows the list: ?assignee=nobody returns nothing,
+	 * ?taskStatus=open only the open items, and both together their intersection.
+	 *
+	 * @return void
+	 */
+	public function testPropertyFiltersNarrowTheList(): void {
+		$provider = $this->provider($this->actionItems());
+
+		$this->assertSame([], $provider->findAll($this->boundTable(), ['filters' => ['assignee' => 'nobody']]));
+		$this->assertSame(['uid-a', 'uid-b'], self::uuids($provider->findAll($this->boundTable(), ['filters' => ['taskStatus' => 'open']])));
+		$this->assertSame(['uid-a'], self::uuids($provider->findAll($this->boundTable(), ['filters' => ['taskStatus' => 'open', 'assignee' => 'Alice']])));
+		$this->assertSame(['uid-a', 'uid-c'], self::uuids($provider->findAll($this->boundTable(), ['filters' => ['assignee' => ['Alice', 'Carol']]])));
+	}//end testPropertyFiltersNarrowTheList()
+
+	/**
+	 * count() counts the filtered list, so a KPI over ?taskStatus=open does not
+	 * count every task in the user's calendars.
+	 *
+	 * @return void
+	 */
+	public function testCountHonoursPropertyFilters(): void {
+		$provider = $this->provider($this->actionItems());
+
+		$this->assertSame(3, $provider->count($this->boundTable(), []));
+		$this->assertSame(2, $provider->count($this->boundTable(), ['filters' => ['taskStatus' => 'open'], 'limit' => 1]));
+		$this->assertSame(0, $provider->count($this->boundTable(), ['filters' => ['assignee' => 'nobody']]));
+	}//end testCountHonoursPropertyFilters()
+
+	/**
+	 * The page is cut after filtering, and search and sort apply too.
+	 *
+	 * @return void
+	 */
+	public function testFilteredListIsPagedAfterFilteringAndSearchAndSortApply(): void {
+		$provider = $this->provider($this->actionItems());
+
+		$this->assertSame(['uid-c'], self::uuids($provider->findAll($this->boundTable(), ['filters' => ['assignee' => 'Alice'], 'limit' => 1, 'offset' => 1])));
+		$this->assertSame(['uid-b'], self::uuids($provider->findAll($this->boundTable(), ['_search' => 'item b'])));
+		$this->assertSame(['uid-c', 'uid-b', 'uid-a'], self::uuids($provider->findAll($this->boundTable(), ['sort' => ['title' => 'desc']])));
+	}//end testFilteredListIsPagedAfterFilteringAndSearchAndSortApply()
+
+	/**
+	 * A status filter alone still goes to the CalDAV read (case-insensitive there)
+	 * and is not applied a second time, case-sensitively, in PHP.
+	 *
+	 * @return void
+	 */
+	public function testStatusFilterIsLeftToTheCalDavRead(): void {
+		$taskService = $this->createMock(TaskService::class);
+		$taskService->expects($this->once())
+			->method('listUserTasks')
+			->with('NEEDS-ACTION', $this->anything())
+			->willReturn(['results' => $this->actionItems(), 'total' => 3]);
+		$appManager = $this->createMock(IAppManager::class);
+		$provider   = new CalDavVtodoObjectSourceProvider(taskService: $taskService, app: new \OCA\OpenRegister\Service\ObjectSource\OptionalAppBridge(appManager: $appManager, container: $this->createMock(\Psr\Container\ContainerInterface::class), logger: new NullLogger()));
+
+		$this->assertCount(3, $provider->findAll($this->boundTable(), ['filters' => ['status' => 'NEEDS-ACTION']]));
+	}//end testStatusFilterIsLeftToTheCalDavRead()
 }//end class

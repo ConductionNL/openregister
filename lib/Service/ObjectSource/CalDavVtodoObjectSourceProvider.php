@@ -56,19 +56,19 @@ class CalDavVtodoObjectSourceProvider implements ObjectSourceProvider {
 	private const ENABLING_APPS = ['dav', 'tasks', 'calendar'];
 
 	/**
-	 * Page size when the query names none.
+	 * The page size when the query names none.
 	 *
 	 * @var int
 	 */
-	private const DEFAULT_PAGE_SIZE = 200;
+	private const DEFAULT_LIMIT = 200;
 
 	/**
-	 * How many tasks a filtered or sorted list reads before narrowing in PHP
-	 * (the same ceiling as a single-task lookup).
+	 * How many tasks a filtered, searched or sorted read looks through: the
+	 * filter runs in PHP, so it reads past the page before narrowing.
 	 *
 	 * @var int
 	 */
-	private const NARROWED_READ_LIMIT = 1000;
+	private const READ_CAP = 1000;
 
 	/**
 	 * The core object fields: field => [VTODO key, default when absent].
@@ -150,7 +150,7 @@ class CalDavVtodoObjectSourceProvider implements ObjectSourceProvider {
 	 * @return ObjectEntity|null The task, or null when absent or out of scope.
 	 */
 	private function findTask(VtodoSelection $selection, string $id): ?ObjectEntity {
-		foreach ($this->readTasks(query: ['limit' => 1000]) as $task) {
+		foreach ($this->readTasks(query: ['limit' => self::READ_CAP]) as $task) {
 			if ($selection->scope->admits(task: $task) === true && $this->hasId(task: $task, id: $id) === true) {
 				return $this->toObjectEntity(binding: $selection->binding, task: $task);
 			}
@@ -165,7 +165,8 @@ class CalDavVtodoObjectSourceProvider implements ObjectSourceProvider {
 	 * @param SourcedTable $source The register, the sourced schema and its object-source `config` block.
 	 * @param array<string, mixed> $query Query (filters/limit/offset).
 	 *
-	 * @return ObjectEntity[] The matching virtual objects.
+	 * @return ObjectEntity[] The matching virtual objects. Property filters, search, ids and sort are
+	 *                        applied in PHP over the user's tasks (TablesObjectQuery), then the page is cut.
 	 *
 	 * @spec openspec/changes/object-source-providers/tasks.md#task-5.1
 	 */
@@ -184,36 +185,43 @@ class CalDavVtodoObjectSourceProvider implements ObjectSourceProvider {
 	 * @return ObjectEntity[] The matching tasks.
 	 */
 	private function listTasks(VtodoSelection $selection, array $query): array {
-		// The status filter goes to the CalDAV read itself; every other
-		// property filter, the ids, the search and the sort are applied
-		// here, over the whole readable set, before the page is cut.
-		$narrowing = new TablesObjectQuery(query: $this->withoutStatusFilter(query: $query));
-		$readQuery = $query;
-		if ($narrowing->isNarrowing() === true) {
-			$readQuery = ['filters' => ['status' => $this->statusFilter(query: $query)], 'limit' => self::NARROWED_READ_LIMIT];
+		$objectQuery = new TablesObjectQuery(query: $this->withoutStatusFilter(query: $query));
+		if ($objectQuery->isNarrowing() === true) {
+			$read    = ['limit' => self::READ_CAP, 'offset' => 0, 'filters' => ['status' => $this->statusFilter(query: $query)]];
+			$matches = $objectQuery->matching(objects: $this->scopedTasks(selection: $selection, query: $read));
+
+			return $objectQuery->page(objects: $matches, defaultLimit: self::DEFAULT_LIMIT);
 		}
 
+		return $this->scopedTasks(selection: $selection, query: $query);
+	}//end listTasks()
+
+	/**
+	 * The in-scope tasks of one read, as virtual objects.
+	 *
+	 * @param VtodoSelection       $selection The binding and the scope that admits tasks.
+	 * @param array<string, mixed> $query     Query: `limit`, `offset`, `filters.status`.
+	 *
+	 * @return ObjectEntity[] The tasks the scope admits.
+	 */
+	private function scopedTasks(VtodoSelection $selection, array $query): array {
 		$objects = [];
-		foreach ($this->readTasks(query: $readQuery) as $task) {
+		foreach ($this->readTasks(query: $query) as $task) {
 			if ($selection->scope->admits(task: $task) === true) {
 				$objects[] = $this->toObjectEntity(binding: $selection->binding, task: $task);
 			}
 		}
 
-		if ($narrowing->isNarrowing() === false) {
-			return $objects;
-		}
-
-		return $narrowing->page(objects: $narrowing->matching(objects: $objects), defaultLimit: self::DEFAULT_PAGE_SIZE);
-	}//end listTasks()
+		return $objects;
+	}//end scopedTasks()
 
 	/**
 	 * The query without its status filter, which the CalDAV read already applies
-	 * (in its own vocabulary, so it is not matched again against the data).
+	 * (case-insensitively, as VTODO STATUS is upper case on the wire).
 	 *
 	 * @param array<string, mixed> $query The findAll() query.
 	 *
-	 * @return array<string, mixed> The query for the in-PHP narrowing.
+	 * @return array<string, mixed> The query the in-PHP filter applies.
 	 */
 	private function withoutStatusFilter(array $query): array {
 		if (is_array($query['filters'] ?? null) === true) {
@@ -246,7 +254,7 @@ class CalDavVtodoObjectSourceProvider implements ObjectSourceProvider {
 	 */
 	private function readTasks(array $query): array {
 		$status = $this->statusFilter(query: $query);
-		$limit  = (int)($query['limit'] ?? self::DEFAULT_PAGE_SIZE);
+		$limit  = (int)($query['limit'] ?? self::DEFAULT_LIMIT);
 		$offset = (int)($query['offset'] ?? 0);
 		try {
 			$result = $this->taskService->listUserTasks(status: $status, query: new ListQuery(limit: $limit, offset: $offset));

@@ -57,7 +57,7 @@ When scoped to a specific register, the `info` section of the specification is u
 - **AND** schemas from other registers are absent from `components.schemas`
 
 #### Scenario: Register with empty description gets a generated description
-@e2e exclude a server-side rule (computation, validation, authorisation or storage) with no screen of its own
+@e2e exclude the content of the generated OpenAPI document served by the OAS endpoint; no page shows `info.description`, so a browser test could only fetch the JSON
 
 - **GIVEN** a register with no description set
 - **WHEN** the OAS for that register is generated
