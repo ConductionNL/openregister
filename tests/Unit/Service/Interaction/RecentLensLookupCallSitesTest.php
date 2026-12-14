@@ -86,7 +86,7 @@ class RecentLensLookupCallSitesTest extends TestCase {
 	 * @var array<string, array<int, string>>
 	 */
 	private const WRAPPED_LOOKUPS = [
-		'lib/Files/Controller/FilesController.php' => ['objectUnderReadCheck'],
+		'lib/Files/Controller/FilesController.php' => ['lookUpRouted'],
 	];
 
 	/**
