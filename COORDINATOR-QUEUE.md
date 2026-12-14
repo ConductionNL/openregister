@@ -18534,3 +18534,4 @@ MERGE PLEASE portaliq#4520 (cc-6, now with role change/withdraw buttons) [skip c
 - 2026-12-14T06:47:36Z MERGE PLEASE portaliq#4520 (cb-3, team page placed)
 - 2026-12-14T06:47:58Z or-mod-builder B4 HALTED per wave5/BUILDER.md halt (13 Dec); no WORKER=, no unpushed work, no leases held [skip ci]
 - 2026-12-14T06:49:04Z HALTED cov-unit-d3 per APP-LANE-START HALT (13 Dec): no unpushed work, no lease held [skip ci]
+- 2026-12-14T07:01:33Z modularity-cycle-core-processes PR openregister#15864: references against the order 2 -> 0 (LookupReadInterface moved to Kernel/Contracts; SchemaImportException filed under Kernel; ObjectStateMarker/SchemaImportException exposure re-recorded as deliberate (#1904 middleware templates)); modularity --check, ComponentDependencyRulesTest and ComponentDefinitionTest pass (the dependency rules test was red on main), unit ratchet passes; branch cloud/mod-X90-core-processes-cycle for the modularity lander. [skip ci]
