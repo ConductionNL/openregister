@@ -457,3 +457,4 @@
 2026-12-14T10:45:59Z cb-3 start
 2026-12-14T10:46:06Z cb-8 end measure-agent-budget-concurrency partial, branch e5f9bc6, no numbers yet
 2026-12-14T10:46:30Z cb-3 end or-n1 no code, list exhausted (same as cb-1)
+2026-12-14T10:46:50Z cb-8 end measure-agent-budget-concurrency partial, stub plug-in point found, no numbers yet
