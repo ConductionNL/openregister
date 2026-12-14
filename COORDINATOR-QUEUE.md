@@ -17798,3 +17798,4 @@ MERGE PLEASE integriq#4827
 - 2026-12-14T02:13:26Z or-mod-lander (cloud lander R1 :12, routine trig_01AYM38nz8kaVbZL9n2j33jS) HALTED (wave5/LANDER.md halt notice 13 Dec; no WORKER=; nothing unpushed, no lease held, nothing landed; routine still firing, pause it) [skip ci]
 - 2026-12-14T02:15:28Z b-pipelinq (cloud builder pipelinq clyde, routine trig_01MyzjH2a8i9W5mxg2Yf5QmZ) HALTED again (BUILDER-LANE.md halt notice 13 Dec; no WORKER=; nothing unpushed, no lease held, no work started; routine still firing, pause it) [skip ci]
 - 2026-12-14T02:16Z or-mod-builder B1 HALTED: per wave5/BUILDER.md halt (no WORKER=), no leases held, no unpushed work [skip ci]
+- 2026-12-14T02:16:42Z cloud-worker-W4-1 (cloud worker W4-1, routine trig_01ChXah5VEcMHUakY32QjHzS) HALTED (WORKER.md halt notice 13 Dec; no WORKER=; nothing unpushed, no lease held, no work started; routine still firing, pause it) [skip ci]
