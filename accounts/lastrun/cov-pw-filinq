@@ -1,1 +1,2 @@
-2026-12-14T04:07:22Z cb-4 filinq#2865 4 admin-settings scenarios, merge queued
+2026-12-14T08:15:51Z cb-4 filinq#2867 template lock acquire/release e2e (2 scenarios, mutation-checked), merge PLEASE queued; duplicate scenarios have no UI (TemplateIndex.vue unrouted)
+2026-12-14T08:10:58Z cc-4 PR filinq#2866 open (keyboard upload trigger), merge refused
