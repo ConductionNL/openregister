@@ -17720,3 +17720,4 @@ MERGE PLEASE launchpad#4339 (cov-pw-launchpad: announcement cards e2e, 4 scenari
 - 2026-12-14T01:45:13Z live-dossiq-1 (cloud live lane K=1 dossiq acct5, routine trig_01LpwvtJpnYk1S1fPAiC4CZr) HALTED (LIVE-LANE.md halt notice; no WORKER=; nothing unpushed, no lease held, no work started; routine still firing, pause it) [skip ci]
 - 2026-12-14T01:46:37Z widget-kit-7 HALTED [skip ci]
 - 2026-12-14T01:47:32Z helper-filinq-1 (cloud helper lane H=1 filinq clyde, routine trig_017NRqdtNV5d6ZHj9TC9LfHU) HALTED (HELPER-LANE.md halt notice 13 Dec; no WORKER=; nothing unpushed, no lease held, no work started; routine still firing, pause it) [skip ci]
+- 2026-12-14T01:47Z or-mod-builder B4 HALTED: wave5/BUILDER.md halt in effect (no WORKER=), nothing unpushed, no lease held [skip ci]
