@@ -1,1 +1,1 @@
-2026-12-13T21:54:26Z cb-4 name-reference scan done, remainder is migrations/interfaces; needs pcov
+2026-12-13T23:56:21Z cx-5 cov-unit-openregister: newest gaps file (03167105, 655 lines/253 files) rechecked: HexIconService 55 lines are Imagick-only (no imagick here), LeanBoot 156 is real NC boot, ValidationOperationsHandler 109-119 dead (getObjectService returns null), SchemaChangelogMapper gaps already have edge tests on main; no pcov, nothing measurable added

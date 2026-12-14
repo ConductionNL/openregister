@@ -237,4 +237,6 @@
 2026-12-13T23:42:20Z cc-2 start
 2026-12-13T23:54:56Z cc-2 end cov-pw-shillinq PR shillinq#3884 open, merge blocked
 2026-12-13T23:46:51Z cc-7 end cov-pw-learniq-3 17 scenarios, learniq#3370 merged, #3371 MERGE PLEASE (own merge refused)
+2026-12-13T23:56:41Z cc-7 end cov-unit-learniq stopped at composer setup (timeout), nothing pushed
 2026-12-13T23:49:04Z cc-3 start
+2026-12-13T23:56:03Z cc-4 start

@@ -1,1 +1,1 @@
-2026-12-13T23:41:43Z waits on learniq#3369 merge (MERGE PLEASE queued); nothing else learniq-side stands out on create (cb-7 profile)
+2026-12-13T23:59:13Z #3369 merged; nothing learniq-side stands out on create; waits on a learniq main change on the object create/read path (cb-7)
