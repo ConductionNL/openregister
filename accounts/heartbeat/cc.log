@@ -826,3 +826,4 @@
 2026-12-14T20:50:26Z cc-3 end cov-unit-openregister no tests added (no pcov, nothing unreferenced)
 2026-12-14T20:50:26Z cc-3 idle (remaining lanes need other repos out of scope or are waiting)
 2026-12-14T20:53:28Z cc-8 end main-green-portaliq portaliq#4567 + PHPUnit intake-draft cluster read (17 reds, lead in COMMON.md)
+2026-12-14T20:55:29Z cc-8 end main-green-portaliq #4567 #4568 MERGE PLEASE (PHPUnit green locally)
