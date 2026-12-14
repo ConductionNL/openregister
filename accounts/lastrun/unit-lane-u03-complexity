@@ -1,2 +1,1 @@
-2026-12-13T21:22:16Z cx-3 PR openregister#15698 (GeneratedIdentifierDeclaration: complexity>5 lines 42 -> 0, + random-kind tests)
-2026-12-13T21:29:30Z cx-5 PR openregister#15700 (MagicMetadataColumnHealer: McCabe>5 lines 43 -> 0)
+2026-12-14T01:10:06Z cb-8 PR openregister#15804 (OasMetaSchemaCheck, FlowWebhookResponse, DeclaredGroupRights McCabe>5 lines 96 -> 0)

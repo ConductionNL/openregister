@@ -1,1 +1,1 @@
-2026-12-13T20:51:04Z merges of cloud/mod-U* PRs not possible from pool sessions (merge-c 20:07Z: auto mode refuses PR merges; only the laptop merges, last cov/pw at 20:46Z); rechecked by cx-3
+2026-12-14T03:16:51Z land.sh refused by auto mode in pool sessions (3 runs); ~190 open cloud/mod-[XYU] PRs queued; needs a session where landing is allowed (FOR-RUBEN 13 Dec)

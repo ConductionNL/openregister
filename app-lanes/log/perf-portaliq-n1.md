@@ -37,3 +37,5 @@
 - 2026-12-13T15:47:23Z perf-portaliq-n1 RECHECK (pool cx-4): portaliq main still 475b3b3d. No PR. Marked waiting on a portaliq main change. [skip ci]
 - 2026-12-13T17:56:20Z perf-portaliq-n1 CHECK run (pool cc-8): portaliq main 475b3b3d -> 480f92a3, one commit, nothing under lib/ or appinfo/; nothing new on the objects API path. No PR. [skip ci]
 - 2026-12-13T19:57:43Z perf-portaliq-n1 CHECK run (pool cx-5): portaliq main 480f92a3 -> 1ff18955 (#4480): lib/ changes are docblock/comment lines only (spec references), plus site frontend; nothing new on the objects API path. No PR. [skip ci]
+- 2026-12-13T22:06:41Z cx-1: #4481 (9c4c34d) put StaffNavigation + isStaff() in boot() for every signed-in request; moved to LoadAdditionalEntriesEvent listener, PR portaliq#4490 (removes that work from requests that do not render the menu; not timed)
+- 2026-12-14T02:15:36Z perf-portaliq-n1 CHECK run (pool cx-8): portaliq#4490 MERGED (dd37fbc7). main dd37fbc7 -> b8a4bb94 (#4498-#4501): lib/ adds only ClientTeamRules (pure rules service, not wired into any listener, middleware or boot) and two widget labels; nothing new on the objects API path. No PR. [skip ci]

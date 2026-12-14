@@ -1,1 +1,1 @@
-2026-12-13T20:47:40Z cb-3 checked: last pass (cc-4 19:01Z) left only interfaces/DTOs/trait unreferenced and no pcov here for line targeting; no change made, stack not built
+2026-12-13T23:05:54Z cb-3 finished, pipelinq phpunit at ceiling

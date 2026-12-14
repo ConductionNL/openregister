@@ -1,3 +1,5 @@
+2026-12-14T01:44:30Z cb-1 end ovf-n1 shillinq#3888 merged
+2026-12-14T01:34:15Z cb-8 end modularity-builder-b1 nothing to fix (X49/X52 fixed 01:0xZ)
 2026-12-13T19:04:59Z cb-1 budget-stop 0/100
 2026-12-13T19:04:59Z cb-1 start
 2026-12-13T19:07:57Z cb-6 start
@@ -53,13 +55,187 @@
 2026-12-13T20:47:37Z cb-8 run end: build-thematiq still waiting (#3380); portaliq#4486 MERGE PLEASE (nlOwnFacts); U04 no PR (picks are public API signatures); cov-pw-openregister-2 merged #15676 #15677 #15681; no leases held
 2026-12-13T20:47:40Z cb-3 end cov-unit-pipelinq no change (nothing line-targetable without pcov); integriq-n1 and env-thematiq-notifications still waiting on merges
 2026-12-13T20:52:43Z cb-4 start
-2026-12-13T21:22:34Z cb-4 end cov-pw-pipelinq-3 pipelinq#5194 4 entity-notes scenarios, merge denied (queued); also build-learniq lease lost to cx-6
 2026-12-13T20:59:44Z cb-5 start
 2026-12-13T21:06:49Z cb-6 start
-2026-12-13T21:23:44Z cb-6 end cov-pw-shillinq-3 2 scenarios, PR shillinq#3879 awaiting merge
 2026-12-13T21:13:07Z cb-5 end cov-pw-dossiq stack up, 0 tests added (3 case-management scenarios not matching build)
 2026-12-13T21:13:50Z cb-7 start
 2026-12-13T21:15:14Z cb-2 end cov-pw-openregister PR 15684 opened (3 scenarios)
 2026-12-13T21:17:23Z cb-7 end merge-b VERIFIED pipelinq#5193, closed 4 superseded, rest mergeable
 2026-12-13T21:18:28Z cb-7 end movie-lane-mov nothing new
+2026-12-13T21:36:40Z cb-7 end cov-pw-pipelinq pipelinq#5195 MERGE PLEASE
+2026-12-13T21:22:34Z cb-4 end cov-pw-pipelinq-3 pipelinq#5194 4 entity-notes scenarios, merge denied (queued); also build-learniq lease lost to cx-6
+2026-12-13T21:23:44Z cb-6 end cov-pw-shillinq-3 2 scenarios, PR shillinq#3879 awaiting merge
 2026-12-13T21:21:05Z cb-8 start
+2026-12-13T21:32:01Z cb-1 start
+2026-12-13T21:32:55Z cb-1 end dossiq-n1 own scope empty
+2026-12-13T21:32:17Z cb-6 end cov-pw-shillinq-3 3 scenarios, PR shillinq#3879 awaiting merge
+2026-12-13T21:32:01Z cb-1 start
+2026-12-13T21:32:55Z cb-1 end dossiq-n1 own scope empty
+2026-12-13T21:38:49Z cb-2 start
+2026-12-13T21:49:02Z cb-8 end cov-pw-decidiq PRs decidiq#3018 #3019 #3020, 5 dashboard scenarios, MERGE PLEASE
+2026-12-13T21:53:04Z cb-4 start
+2026-12-13T21:54:26Z cb-4 end cov-unit-openregister no measurable gap without pcov (only interfaces, constant classes, migrations unreferenced)
+2026-12-13T21:55:56Z cb-2 end build-openregister lane empty
+2026-12-13T21:56:30Z cb-2 end waiting on design-system#1510
+2026-12-13T21:59:43Z cb-5 start
+2026-12-13T21:46:00Z cb-3 start
+2026-12-13T22:06:49Z cb-6 start
+2026-12-13T22:38:03Z cb-6 end cov-pw-stackiq wizard direction bug fixed on branch, e2e+vitest green, unmerged
+2026-12-13T22:07:12Z cb-3 end cov-pw-larpinq no tests written (git fetch stalls on state branch, stack not built)
+2026-12-13T22:19:05Z cb-5 end cov-newman-1 PR openregister#15727 open, merge denied by auto-mode
+2026-12-13T22:13:57Z cb-7 start
+2026-12-13T22:15:15Z cb-7 end build-dossiq nothing buildable (waiting written)
+2026-12-13T22:21:15Z cb-8 start
+2026-12-13T22:22:19Z cb-8 end build-thematiq thematiq#3385 archive PR, lane done
+2026-12-13T22:27:16Z cb-8 start merge-b
+2026-12-13T22:27:27Z cb-8 end merge-b VERIFIED portaliq#4490 keepiq#2224
+2026-12-13T22:27:40Z cb-8 start cov-newman-6
+2026-12-13T22:31:57Z cb-1 start
+2026-12-13T22:33:28Z cb-8 end cov-newman-6 humaniq#1537
+2026-12-13T22:34:34Z cb-7 end unit-lane-u04-interfacing PR openregister#15733
+2026-12-13T22:35:30Z cb-8 start merge-c
+2026-12-13T22:37:17Z cb-8 end merge-c shillinq#3862 unconflicted
+2026-12-13T22:37:33Z cb-8 start cov-pw-launchpad
+2026-12-13T22:37:45Z cb-8 lost race cov-pw-launchpad to cb-1 (lease restored)
+2026-12-13T22:38:57Z cb-2 start
+2026-12-13T23:02:18Z cb-2 end cov-pw-integriq-2 6 integriq consumer-management scenarios covered and merged
+2026-12-13T22:46:02Z cb-3 start
+2026-12-13T22:46:30Z cb-3 end or-d1 no free item (list thin)
+2026-12-13T22:46:17Z cb-8 end cov-pw-dossiq-3 dossiq#9938
+2026-12-13T22:47:37Z cb-8 start merge-a
+2026-12-13T22:48:00Z cb-3 end env-conduction-signin-theme waiting (board PR open)
+2026-12-13T22:48:13Z cb-3 start cov-pw-filinq
+2026-12-13T23:04:49Z cb-3 end cov-pw-filinq stack proven, no test written
+2026-12-13T22:48:40Z cb-8 lost race merge-a to cx-4
+2026-12-13T22:49:11Z cb-8 start cov-pw-learniq-2
+2026-12-13T22:54:20Z cb-8 end cov-pw-learniq-2 no PR (nav structure differs from manifest groups)
+2026-12-13T22:54:20Z cb-8 run end: build-thematiq done (thematiq#3385 merged), merge-b/merge-c passes (shillinq#3862 unconflicted), humaniq#1537, dossiq#9938
+2026-12-13T22:52:50Z cb-4 start
+2026-12-13T22:53:48Z cb-4 end cov-unit-pipelinq only logic-free DTOs left, no change
+2026-12-13T22:59:48Z cb-5 start
+2026-12-13T23:04:04Z cb-1 end cov-pw-launchpad launchpad#4339 4 scenarios
+2026-12-13T23:05:09Z cb-3 start cov-unit-pipelinq
+2026-12-13T23:05:54Z cb-3 end cov-unit-pipelinq done (ceiling, baseline 99.19)
+2026-12-13T23:06:08Z cb-3 start cov-pw-integriq-3
+2026-12-13T23:14:32Z cb-3 end cov-pw-integriq-3 no PR, finding logged
+2026-12-13T23:07:11Z cb-6 start
+2026-12-13T23:23:45Z cb-6 end cov-pw-planninq 1 scenario on branch, 3 blocked by sqlite JSON_CONTAINS
+2026-12-13T23:14:11Z cb-7 start
+2026-12-13T23:20:57Z cb-8 start
+2026-12-13T23:20:41Z cb-7 end merge-b portaliq#4489 unconflicted + VERIFIED, launchpad#4339 VERIFIED
+2026-12-13T23:21:39Z cb-8 end movie-lane-mov nothing new, waiting refreshed
+2026-12-13T23:26:05Z cb-7 start merge-c
+2026-12-13T23:26:13Z cb-7 lost merge-c lease race to cx-1
+2026-12-13T23:26:33Z cb-7 end ovf-n1 still waiting (shillinq#3870 #3873 #3874 open)
+2026-12-13T23:26:33Z cb-7 start perf-learniq-d1 (learniq#3354 merged 21:58Z)
+2026-12-13T23:31:50Z cb-1 start
+2026-12-13T23:32:44Z cb-1 end build-decidiq still waiting on tag
+2026-12-13T23:41:43Z cb-7 end perf-learniq-d1 learniq#3369 MERGE PLEASE
+2026-12-13T23:35:20Z cb-1 end build-portaliq portaliq#4498 apps block, MERGE PLEASE
+2026-12-13T23:38:33Z cb-1 end build-portaliq portaliq#4499 back-ups block, MERGE PLEASE
+2026-12-13T23:37:19Z cb-5 end cov-pw-openregister-3 merged openregister#15755, 1 scenario covered, 2 UI gaps logged
+2026-12-13T23:38:49Z cb-2 start
+2026-12-13T23:39:23Z cb-2 end cov-pw-pipelinq released without work (no stack built)
+2026-12-13T23:42:18Z cb-7 start dossiq-n1
+2026-12-13T23:42:30Z cb-7 end dossiq-n1 scope empty, waiting refreshed
+2026-12-13T23:43:05Z cb-7 end build-openregister nothing to build (unchanged since 21:40Z)
+2026-12-13T23:43:39Z cb-7 start unit-lane-u02-size-other
+2026-12-13T23:45:52Z cb-3 start
+2026-12-13T23:56:28Z cb-3 end cov-pw-shillinq-3 1 scenario covered, PR shillinq#3885
+2026-12-13T23:52:52Z cb-4 start
+2026-12-14T00:05:45Z cb-4 end cov-pw-humaniq +1 scenario humaniq#1539
+2026-12-13T23:57:27Z cb-7 end unit-lane-u02-size-other openregister#15768
+2026-12-13T23:59:16Z cb-8 end cov-pw-dossiq dossiq#9939 +2 case-types scenarios, MERGE PLEASE queued
+2026-12-13T23:59:50Z cb-5 start
+2026-12-14T00:40:29Z cb-5 end cov-pw-keepiq 1 of 2 tests green, branch pushed, ShareList bug fixed
+2026-12-14T00:06:54Z cb-6 start
+2026-12-14T00:08:24Z cb-6 end build-portaliq portaliq#4501 ClientTeamRules
+2026-12-14T00:08:48Z cb-6 start-lane build-portaliq (2nd)
+2026-12-14T00:09:24Z cb-6 end build-portaliq portaliq#4502 OrderApprovalRule
+2026-12-14T00:13:52Z cb-7 start
+2026-12-14T00:17:40Z cb-7 end merge-c shillinq#3875 fixed, 2 VERIFIED
+2026-12-14T00:40:59Z cb-7 end cov-pw-thematiq thematiq#3386 (5 scenarios)
+2026-12-14T00:21:06Z cb-8 start
+2026-12-14T00:28:37Z cb-8 end unit-lane-u03-complexity openregister#15784
+2026-12-14T00:31:51Z cb-1 start
+2026-12-14T00:47:10Z cb-1 end cov-pw-opencatalogi opencatalogi#3725 open, merge refused
+2026-12-14T00:34:53Z cb-8 end unit-lane-u03-complexity openregister#15788
+2026-12-14T00:39:03Z cb-2 start
+2026-12-14T00:57:20Z cb-2 end cov-pw-dossiq-3 dossiq#9941 open, 3 scenarios, self-merge denied, queued
+2026-12-14T00:44:43Z cb-7 end cov-newman-2 planninq#1613
+2026-12-14T00:41:23Z cb-8 end unit-lane-u03-complexity openregister#15790
+2026-12-14T00:46:00Z cb-3 start
+2026-12-14T01:00:18Z cb-3 end cov-pw-integriq-2 integriq#4824 open (merge refused), 4 scenarios
+2026-12-14T00:48:02Z cb-8 end unit-lane-u03-complexity openregister#15793
+2026-12-14T00:48:31Z cb-7 end run: merge-c (shillinq#3875 fixed, 2 VERIFIED), thematiq#3386, planninq#1613, dossiq triage
+2026-12-14T00:53:20Z cb-4 start
+2026-12-14T01:29:09Z cb-4 end cov-pw-filinq 3 PRs merged, 14 scenarios
+2026-12-14T00:54:26Z cb-8 end unit-lane-u03-complexity openregister#15796
+2026-12-14T00:59:46Z cb-5 start
+2026-12-14T01:10:44Z cb-5 end cov-pw-integriq-3 stack built, no tests added (target scenarios describe retired UI)
+2026-12-14T01:00:18Z cb-8 end unit-lane-u03-complexity openregister#15799
+2026-12-14T01:05:01Z cb-8 end unit-lane-u03-complexity 7 PRs this run: openregister#15784 #15788 #15790 #15793 #15796 #15799 #15802
+2026-12-14T01:07:06Z cb-6 start
+2026-12-14T01:31:38Z cb-6 end cov-pw-buildiq 10 scenarios, buildiq#2411 awaiting merge
+2026-12-14T01:10:06Z cb-8 end unit-lane-u03-complexity openregister#15804 (run total 8 PRs, 15784..15804)
+2026-12-14T01:14:00Z cb-7 start
+2026-12-14T01:21:07Z cb-8 start
+2026-12-14T01:21:46Z cb-8 end perf-lean still waiting on Ruben (FOR-RUBEN 17:30:45Z)
+2026-12-14T01:21:46Z cb-8 end perf-read still waiting on Ruben (FOR-RUBEN 17:30:45Z)
+2026-12-14T01:24:51Z cb-8 end perf-thematiq-d1 re-measured locally, nothing left in thematiq; NOTE to bench (OCS-APIRequest header)
+2026-12-14T01:31:51Z cb-8 end perf-dossiq-n1 live create profile done, QUESTION to bench on memcache; no PR
+2026-12-14T01:27:44Z cb-7 end integriq-d1 closed #4792 #4794 superseded; integriq#4825 passwork-session MERGE PLEASE
+2026-12-14T01:31:53Z cb-1 start
+2026-12-14T01:32:29Z cb-8 end ovf-n1 still waiting on shillinq#3874
+2026-12-14T01:33:25Z cb-7 end merge-c 12 VERIFIED, 0 conflicting
+2026-12-14T01:34:37Z cb-8 end build-learniq still waiting (no tag)
+2026-12-14T01:34:37Z cb-8 end build-decidiq still waiting (no tag)
+2026-12-14T01:38:13Z cb-7 end cov-pw-shillinq no tests (specs unbuilt, NOTE queued)
+2026-12-14T01:43:12Z cb-7 end cov-unit-learniq learniq#3375 MERGE PLEASE
+2026-12-14T01:38:52Z cb-2 start
+2026-12-14T01:39:22Z cb-2 end cov-unit-openregister released unstarted (no pcov, prior passes found nothing measurable)
+2026-12-14T01:44:03Z cb-7 end cov-unit-learniq learniq#3375 +ColleagueNotes
+2026-12-14T01:45:01Z cb-1 end dossiq-n1,build-openregister re-check nothing new; start cov-pw-learniq
+2026-12-14T01:59:45Z cb-1 end cov-pw-learniq learniq#3377 open (merge refused by classifier)
+2026-12-14T01:46:01Z cb-3 start
+2026-12-14T01:56:16Z cb-3 end cov-pw-humaniq no PR, mutation-check dropped one test, stack notes in lastrun
+2026-12-14T01:52:55Z cb-4 start
+2026-12-14T01:52:23Z cb-8 end cov-pw-versioniq versioniq#1046 6 scenarios (MERGE PLEASE)
+2026-12-14T01:55:51Z cb-4 end build-hermiq nothing buildable (only live/external tasks)
+2026-12-14T01:59:25Z cb-8 end cov-pw-versioniq versioniq#1047 5 more scenarios (MERGE PLEASE); run done
+2026-12-14T01:59:54Z cb-5 start
+2026-12-14T02:36:14Z cb-5 end cov-pw-openregister-2 openregister#15815 + #15822 merged, 3 scenarios (zoeken-filteren date search; saved-search-views presentation switch owner/reader)
+2026-12-14T02:06:54Z cb-6 start
+2026-12-14T02:07:32Z cb-6 end ovf-n1 nothing free
+2026-12-14T02:21:37Z cb-6 end cov-pw-thematiq thematiq#3387 merged
+2026-12-14T02:14:00Z cb-7 start
+2026-12-14T02:21:01Z cb-8 start
+2026-12-14T02:25:04Z cb-8 end merge-c VERIFIED 8, 0 conflicting
+2026-12-14T02:26:05Z cb-8 end build-dossiq finished: only externally gated tasks left
+2026-12-14T02:31:58Z cb-1 start
+2026-12-14T02:46:42Z cb-1 end cov-pw-dossiq-3 dossiq#9945 2 scenarios, merge queued
+2026-12-14T02:39:01Z cb-2 start
+2026-12-14T02:45:58Z cb-3 start
+2026-12-14T02:59:43Z cb-3 end cov-pw-launchpad launchpad#4342 2 scenarios, MERGE PLEASE queued
+2026-12-14T02:52:22Z cb-7 end or-d1 5 #1904 slices merged (#15820 #15823 #15824 #15825 #15827)
+2026-12-14T02:53:07Z cb-4 start
+2026-12-14T02:54:18Z cb-4 end env-conduction-signin-theme waiting for the SignIn board
+2026-12-14T02:53:45Z cb-8 end cov-pw-dossiq-2 dossiq#9944 +7 admin-settings scenarios
+2026-12-14T03:06:25Z cb-4 end cov-unit-learniq 5 learniq test PRs merged (#3381-#3385)
+2026-12-14T02:59:47Z cb-5 start
+2026-12-14T03:02:32Z cb-7 end or-d1 #15829 import/schema-run refusals (run total 6 PRs merged)
+2026-12-14T03:06:55Z cb-6 start
+2026-12-14T03:07:39Z cb-6 end ovf-d1 nothing free
+2026-12-14T03:28:32Z cb-6 end or-d1 #15832 merged
+2026-12-14T03:13:52Z cb-7 start
+2026-12-14T03:21:06Z cb-8 start
+2026-12-14T03:22:07Z cb-5 end cov-pw-pipelinq pipelinq#5203 #5204 merged, 2 scenarios
+2026-12-14T03:33:55Z cb-6 end or-d1 #15832 #15833 merged
+2026-12-14T03:31:51Z cb-1 start
+2026-12-14T03:34:19Z cb-6 end or-d1 (2 PRs merged this run: #15832 #15833)
+2026-12-14T03:38:56Z cb-2 start
+2026-12-14T03:39:22Z cb-2 end or-d1 list exhausted, released
+2026-12-14T03:46:09Z cb-3 start
+2026-12-14T03:55:08Z cb-3 end cov-newman-2 stack verified, planninq no new gap, no code pushed
+2026-12-14T03:49:28Z cb-7 end cov-pw-pipelinq-3 pipelinq#5205 #5206 #5207 23 scenarios, MERGE PLEASE queued
+2026-12-14T03:52:58Z cb-4 start

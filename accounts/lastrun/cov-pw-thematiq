@@ -1,1 +1,1 @@
-2026-12-13T17:13:09Z cc-4 thematiq#3379 open (6 frankendesk-token-set navigation scenarios, merge refused 405); many frankendesk-token-set scenarios still untagged
+2026-12-14T03:53:55Z cc-2 thematiq#3388 MERGED: dark-mode active-row wash scenario + header/nav dark test, wash mutation-checked; shell-card scenario still open. Stack tip: PLAYWRIGHT_BROWSERS_PATH dir with chromium*-1255 symlinks to /opt/pw-browsers/*-1243

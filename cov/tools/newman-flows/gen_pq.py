@@ -1,242 +1,393 @@
-"""portaliq-api-flows: seeded success paths (cov-newman-1, 7 Dec 2026). Usage: python3 gen_pq.py <portaliq repo>"""
+#!/usr/bin/env python3
+"""planninq-api-flows: seeded success paths for planninq's own board and task actions (cov-newman-2, 13 Dec 2026).
+python3 gen_pq.py <planninq checkout>  -> writes tests/integration/planninq-api-flows.postman_collection.json"""
 import json, sys, uuid
-from flowlib import req, t, status, ADMIN, USER, REFUSED_ADMIN, REFUSED_ANON
+APP = '{{base_url}}/index.php/apps/planninq'
+OR = '{{base_url}}/index.php/apps/openregister/api/objects/planninq'
 
-repo = sys.argv[1]
-read = json.load(open(f'{repo}/tests/integration/portaliq-api-read.postman_collection.json'))
-setup = read['item'][0]
-teardown = read['item'][-1]
-assert setup['name'] == '00 setup' and teardown['name'] == '99 teardown'
+def auth(who):
+    if who is None:
+        return {'type': 'noauth'}
+    u, p = {'admin': ('{{admin_user}}', '{{admin_token}}'), 'user': ('{{reach_user}}', '{{user_token}}'),
+            'adminpw': ('{{admin_user}}', '{{admin_password}}'), 'userpw': ('{{reach_user}}', '{{reach_password}}')}[who]
+    return {'type': 'basic', 'basic': [{'key': 'username', 'value': u, 'type': 'string'}, {'key': 'password', 'value': p, 'type': 'string'}]}
 
-A = '/index.php/apps/portaliq'
-OR = '/index.php/apps/openregister/api/objects'
-JSON = t('answers JSON', "pm.response.to.be.json;")
-NOT_FOUND = status(404) + t('says not_found', "pm.expect(pm.response.json().error).to.eql('not_found');")
-TARGET = {'schoolRef': 'newman-flow-school'}
+def url(raw):
+    base, _, q = raw.partition('?')
+    path = base.replace('{{base_url}}/', '').split('/')
+    u = {'raw': raw, 'host': ['{{base_url}}'], 'path': path}
+    if q:
+        u['query'] = [{'key': k, 'value': v} for k, _, v in (p.partition('=') for p in q.split('&'))]
+    return u
 
+def req(name, method, raw, tests, body=None, who='admin', pre=None):
+    headers = [{'key': 'OCS-APIRequest', 'value': 'true'}, {'key': 'Accept', 'value': 'application/json'}]
+    r = {'method': method, 'header': headers, 'url': url(raw), 'auth': auth(who)}
+    if body is not None:
+        headers.append({'key': 'Content-Type', 'value': 'application/json'})
+        r['body'] = {'mode': 'raw', 'raw': body if isinstance(body, str) else json.dumps(body)}
+    ev = [{'listen': 'test', 'script': {'type': 'text/javascript', 'exec': tests.strip('\n').split('\n')}}]
+    if pre:
+        ev.insert(0, {'listen': 'prerequest', 'script': {'type': 'text/javascript', 'exec': pre.strip('\n').split('\n')}})
+    return {'name': name, 'protocolProfileBehavior': {'disableCookies': True}, 'event': ev, 'request': r}
 
-def keep(var, expr):
-    return f"pm.collectionVariables.set('{var}', {expr});"
+def status(*codes):
+    if len(codes) == 1:
+        return f'pm.test("answers {codes[0]}", function () {{\n    pm.response.to.have.status({codes[0]});\n}});\n'
+    return f'pm.test("answers {" or ".join(map(str, codes))}", function () {{\n    pm.expect(pm.response.code).to.be.oneOf({list(codes)});\n}});\n'
 
+def refused(reason, code):
+    return status(code) + f'''pm.test("refused with {reason}", function () {{
+    const b = pm.response.json();
+    pm.expect(b.code).to.equal("{reason}");
+    pm.expect(b.error).to.be.a("string").and.not.empty;
+}});
+'''
 
-# ---------- 10 article lifecycle ----------
-art = []
-art.append(req('create an article (title, body, tags) -> 201 draft', 'POST', A + '/api/articles',
-    status(201) + JSON + t('the article is a draft written by the caller',
-        "const a = pm.response.json().article;",
-        "pm.expect(a.id).to.be.a('string').and.not.empty;",
-        "pm.expect(a.title).to.eql(pm.collectionVariables.get('article_title'));",
-        "pm.expect(a.status).to.eql('draft');",
-        "pm.expect(a.author).to.eql(pm.collectionVariables.get('admin_user'));",
-        "pm.expect(a.tags).to.eql(['newman']);",
-        "pm.expect(a.slug).to.be.a('string').and.not.empty;",
-        keep('article_id', 'a.id'),
-        keep('article_register', 'a[\'@self\'].register'),
-        keep('article_schema', 'a[\'@self\'].schema')),
-    body='{"title": "{{article_title}}", "body": "Eerste versie van het artikel.", "tags": ["newman"]}',
-    pre="pm.collectionVariables.set('article_title', 'Newman artikel ' + Date.now());"))
-art.append(req('create an article without a title -> 400 title_required', 'POST', A + '/api/articles',
-    status(400) + t('names the missing field', "const b = pm.response.json();", "pm.expect(b.error).to.eql('title_required');", "pm.expect(b.field).to.eql('title');"),
-    body={'body': 'Geen titel'}))
-art.append(req('create an article as non-admin -> 403', 'POST', A + '/api/articles', REFUSED_ADMIN, who=USER,
-    body={'title': 'Niet toegestaan', 'body': 'x'}))
-art.append(req('read the article back', 'GET', A + '/api/articles/{{article_id}}',
-    status(200) + t('returns the stored draft',
-        "const a = pm.response.json().article;",
-        "pm.expect(a.id).to.eql(pm.collectionVariables.get('article_id'));",
-        "pm.expect(a.body).to.eql('Eerste versie van het artikel.');",
-        "pm.expect(a.status).to.eql('draft');",
-        "pm.expect(a.publishedAt).to.eql(null);")))
-art.append(req('the article list holds the new article', 'GET', A + '/api/articles?limit=100',
-    status(200) + t('lists it', "const ids = pm.response.json().data.map(a => a.id);", "pm.expect(ids).to.include(pm.collectionVariables.get('article_id'));")))
-art.append(req('the real article as non-admin -> 403', 'GET', A + '/api/articles/{{article_id}}', REFUSED_ADMIN, who=USER))
-art.append(req('the real article anonymously -> refused', 'GET', A + '/api/articles/{{article_id}}',
-    REFUSED_ANON + t('no article data', "pm.expect(pm.response.text()).to.not.include(pm.collectionVariables.get('article_id'));"), who=None))
-art.append(req('update title and summary', 'PATCH', A + '/api/articles/{{article_id}}',
-    status(200) + t('the change is in the answer', "const a = pm.response.json().article;",
-        "pm.expect(a.title).to.eql(pm.collectionVariables.get('article_title') + ' bijgewerkt');",
-        "pm.expect(a.summary).to.eql('Korte samenvatting');",
-        "pm.expect(a.body).to.eql('Eerste versie van het artikel.');"),
-    body='{"title": "{{article_title}} bijgewerkt", "summary": "Korte samenvatting"}'))
-art.append(req('read back after the update', 'GET', A + '/api/articles/{{article_id}}',
-    status(200) + t('the stored article carries the update', "const a = pm.response.json().article;",
-        "pm.expect(a.title).to.eql(pm.collectionVariables.get('article_title') + ' bijgewerkt');",
-        "pm.expect(a.summary).to.eql('Korte samenvatting');",
-        "pm.expect(a.tags).to.eql(['newman']);")))
-art.append(req('update with an empty title -> 400', 'PATCH', A + '/api/articles/{{article_id}}',
-    status(400) + t('says title_required', "pm.expect(pm.response.json().error).to.eql('title_required');"), body={'title': ''}))
-art.append(req('the real article updated by a non-admin -> 403', 'PATCH', A + '/api/articles/{{article_id}}', REFUSED_ADMIN, who=USER,
-    body={'title': 'Overgenomen'}))
-art.append(req('the title did not change after the refusals', 'GET', A + '/api/articles/{{article_id}}',
-    status(200) + t('title still the admin update', "pm.expect(pm.response.json().article.title).to.eql(pm.collectionVariables.get('article_title') + ' bijgewerkt');")))
-art.append(req('usages of a new article -> empty list', 'GET', A + '/api/articles/{{article_id}}/usages',
-    status(200) + t('no usages yet', "pm.expect(pm.response.json().data).to.eql([]);")))
-art.append(req('an unknown transition -> 400', 'POST', A + '/api/articles/{{article_id}}/transition',
-    status(400) + t('says unknown_transition', "pm.expect(pm.response.json().error).to.eql('unknown_transition');"), body={'transition': 'nonsense'}))
-art.append(req('publish the real article as non-admin -> 403', 'POST', A + '/api/articles/{{article_id}}/publish', REFUSED_ADMIN, who=USER))
-art.append(req('publish the article', 'POST', A + '/api/articles/{{article_id}}/publish',
-    status(200) + t('published with a date', "const a = pm.response.json().article;",
-        "pm.expect(a.status).to.eql('published');", "pm.expect(a.publishedAt).to.be.a('string').and.not.empty;",
-        keep('article_published_at', 'a.publishedAt'))))
-art.append(req('read back: published', 'GET', A + '/api/articles/{{article_id}}',
-    status(200) + t('stored as published', "const a = pm.response.json().article;",
-        "pm.expect(a.status).to.eql('published');", "pm.expect(a.publishedAt).to.eql(pm.collectionVariables.get('article_published_at'));")))
-art.append(req('publish it again -> 400 transition_not_allowed', 'POST', A + '/api/articles/{{article_id}}/publish',
-    status(400) + t('says transition_not_allowed', "pm.expect(pm.response.json().error).to.eql('transition_not_allowed');")))
-art.append(req('archive the article', 'POST', A + '/api/articles/{{article_id}}/archive',
-    status(200) + t('archived, publication date kept', "const a = pm.response.json().article;",
-        "pm.expect(a.status).to.eql('archived');", "pm.expect(a.publishedAt).to.eql(pm.collectionVariables.get('article_published_at'));")))
-art.append(req('publish from archived via transition -> 400', 'POST', A + '/api/articles/{{article_id}}/transition',
-    status(400) + t('says transition_not_allowed', "pm.expect(pm.response.json().error).to.eql('transition_not_allowed');"), body={'transition': 'publish'}))
-art.append(req('read back: archived', 'GET', A + '/api/articles/{{article_id}}',
-    status(200) + t('stored as archived', "pm.expect(pm.response.json().article.status).to.eql('archived');")))
-art.append(req('cleanup: delete the article object', 'DELETE', OR + '/{{article_register}}/{{article_schema}}/{{article_id}}', status(200, 204)))
-art.append(req('the deleted article -> 404', 'GET', A + '/api/articles/{{article_id}}', NOT_FOUND))
-art.append(req('publish the deleted article -> 404', 'POST', A + '/api/articles/{{article_id}}/publish', NOT_FOUND))
+def save(var, path='id'):
+    return f'pm.collectionVariables.set("{var}", pm.response.json().{path});\n'
 
-# ---------- 11 news item + newsletter ----------
-news = []
-news.append(req('create a news item for a school -> draft', 'POST', A + '/api/news',
-    status(200) + JSON + t('a draft by the caller with the target', "const n = pm.response.json();",
-        "pm.expect(n.id).to.be.a('string').and.not.empty;",
-        "pm.expect(n.status).to.eql('draft');",
-        "pm.expect(n.authorRef).to.eql(pm.collectionVariables.get('admin_user'));",
-        "pm.expect(n.target).to.eql({schoolRef: 'newman-flow-school'});",
-        "pm.expect(n.readReceipts).to.eql([]);",
-        keep('news_id', 'n.id'), keep('news_register', "n['@self'].register"), keep('news_schema', "n['@self'].schema")),
-    body={'title': 'Newman nieuws', 'body': 'Eerste bericht', 'target': TARGET}))
-news.append(req('create a news item without a target -> 400', 'POST', A + '/api/news',
-    status(400) + t('says invalid_target', "pm.expect(pm.response.json().error).to.eql('invalid_target');"),
-    body={'title': 'Zonder doelgroep', 'body': 'x', 'target': {}}))
-news.append(req('create a news item as non-admin -> 403', 'POST', A + '/api/news', REFUSED_ADMIN, who=USER,
-    body={'title': 'x', 'body': 'y', 'target': TARGET}))
-news.append(req('update the news item', 'PUT', A + '/api/news/{{news_id}}',
-    status(200) + t('the change is in the answer, still a draft', "const n = pm.response.json();",
-        "pm.expect(n.title).to.eql('Newman nieuws bijgewerkt');", "pm.expect(n.body).to.eql('Tweede versie');",
-        "pm.expect(n.status).to.eql('draft');"),
-    body={'title': 'Newman nieuws bijgewerkt', 'body': 'Tweede versie', 'target': TARGET}))
-news.append(req('update with an empty title -> 400', 'PUT', A + '/api/news/{{news_id}}',
-    status(400) + t('says invalid_target', "pm.expect(pm.response.json().error).to.eql('invalid_target');"),
-    body={'title': '', 'body': 'x', 'target': TARGET}))
-news.append(req('the real news item updated by a non-admin -> 403', 'PUT', A + '/api/news/{{news_id}}', REFUSED_ADMIN, who=USER,
-    body={'title': 'Overgenomen', 'body': 'x', 'target': TARGET}))
-news.append(req('read the stored news item (OpenRegister)', 'GET', OR + '/{{news_register}}/{{news_schema}}/{{news_id}}',
-    status(200) + t('stored with the admin update only', "const n = pm.response.json();",
-        "pm.expect(n.title).to.eql('Newman nieuws bijgewerkt');", "pm.expect(n.body).to.eql('Tweede versie');",
-        "pm.expect(n.status).to.eql('draft');")))
-news.append(req('publish the real news item as non-admin -> 403', 'PUT', A + '/api/news/{{news_id}}/publish', REFUSED_ADMIN, who=USER))
-news.append(req('publish the news item', 'PUT', A + '/api/news/{{news_id}}/publish',
-    status(200) + t('published with a date', "const n = pm.response.json();",
-        "pm.expect(n.status).to.eql('published');", "pm.expect(n.publishedAt).to.be.a('string').and.not.empty;")))
-news.append(req('read back: published', 'GET', OR + '/{{news_register}}/{{news_schema}}/{{news_id}}',
-    status(200) + t('stored as published', "const n = pm.response.json();", "pm.expect(n.status).to.eql('published');",
-        "pm.expect(n.publishedAt).to.be.a('string').and.not.empty;")))
-news.append(req('unpublish the news item', 'PUT', A + '/api/news/{{news_id}}/unpublish',
-    status(200) + t('back to draft without a date', "const n = pm.response.json();",
-        "pm.expect(n.status).to.eql('draft');", "pm.expect(n.publishedAt).to.eql(null);")))
-news.append(req('create a newsletter with the news item', 'POST', A + '/api/newsletters',
-    status(200) + t('not sent, holds the item', "const l = pm.response.json();",
-        "pm.expect(l.id).to.be.a('string').and.not.empty;",
-        "pm.expect(l.itemRefs).to.eql([pm.collectionVariables.get('news_id')]);",
-        "pm.expect(l.sentAt).to.eql(null);", "pm.expect(l.archived).to.eql(false);",
-        keep('newsletter_id', 'l.id'), keep('newsletter_schema', "l['@self'].schema")),
-    body='{"title": "Newman nieuwsbrief", "itemRefs": ["{{news_id}}"], "target": {"schoolRef": "newman-flow-school"}}'))
-news.append(req('create a newsletter without items -> 400', 'POST', A + '/api/newsletters',
-    status(400) + t('says invalid_request', "pm.expect(pm.response.json().error).to.eql('invalid_request');"),
-    body={'title': 'Leeg', 'itemRefs': [], 'target': TARGET}))
-news.append(req('preflight: no recipients for the made-up school', 'GET', A + '/api/newsletters/{{newsletter_id}}/preflight',
-    status(200) + t('recipientCount is 0', "pm.expect(pm.response.json().recipientCount).to.eql(0);")))
-news.append(req('preflight of the real newsletter as non-admin -> 403', 'GET', A + '/api/newsletters/{{newsletter_id}}/preflight', REFUSED_ADMIN, who=USER))
-news.append(req('send to an empty audience -> 422 empty-audience', 'POST', A + '/api/newsletters/{{newsletter_id}}/send',
-    status(422) + t('says empty-audience', "pm.expect(pm.response.json().error).to.eql('empty-audience');")))
-news.append(req('the refused send left the newsletter unsent', 'GET', OR + '/{{news_register}}/{{newsletter_schema}}/{{newsletter_id}}',
-    status(200) + t('sentAt still empty', "pm.expect(pm.response.json().sentAt == null).to.be.true;")))
-news.append(req('send the real newsletter as non-admin -> 403', 'POST', A + '/api/newsletters/{{newsletter_id}}/send', REFUSED_ADMIN, who=USER))
-news.append(req('cleanup: delete the newsletter', 'DELETE', OR + '/{{news_register}}/{{newsletter_schema}}/{{newsletter_id}}', status(200, 204)))
-news.append(req('preflight of the deleted newsletter -> 404', 'GET', A + '/api/newsletters/{{newsletter_id}}/preflight', NOT_FOUND))
-news.append(req('cleanup: delete the news item', 'DELETE', OR + '/{{news_register}}/{{news_schema}}/{{news_id}}', status(200, 204)))
-news.append(req('publish the deleted news item -> 404', 'PUT', A + '/api/news/{{news_id}}/publish', NOT_FOUND))
+setup = [
+    req('create the non-admin test user', 'POST', '{{base_url}}/ocs/v2.php/cloud/users?format=json', '''
+pm.test("the non-admin user exists (created now or by an earlier run)", function () {
+    pm.expect(pm.response.code).to.be.oneOf([200, 400]);
+    pm.expect([100, 200, 102]).to.include(pm.response.json().ocs.meta.statuscode);
+});''', body='{"userid": "{{reach_user}}", "password": "{{reach_password}}"}', who='adminpw'),
+    req('app password for the admin', 'GET', '{{base_url}}/ocs/v2.php/core/getapppassword?format=json', '''
+pm.test("an app password is issued for the admin", function () {
+    pm.response.to.have.status(200);
+    const pw = pm.response.json().ocs.data.apppassword;
+    pm.expect(pw).to.be.a("string").and.not.empty;
+    pm.collectionVariables.set("admin_token", pw);
+});''', who='adminpw'),
+    req('app password for the non-admin user', 'GET', '{{base_url}}/ocs/v2.php/core/getapppassword?format=json', '''
+pm.test("an app password is issued for the non-admin user", function () {
+    pm.response.to.have.status(200);
+    const pw = pm.response.json().ocs.data.apppassword;
+    pm.expect(pw).to.be.a("string").and.not.empty;
+    pm.collectionVariables.set("user_token", pw);
+});''', who='userpw'),
+    req('create a project through planninq', 'POST', APP + '/api/projects', '''
+pm.test("the project is created with the caller as owner", function () {
+    pm.expect(pm.response.code).to.be.oneOf([200, 201]);
+    const b = pm.response.json();
+    pm.expect(b.id).to.be.a("string").and.not.empty;
+    pm.expect(b.key).to.equal(pm.collectionVariables.get("fl_key"));
+    pm.collectionVariables.set("fl_project", b.id);
+});''', body='{"title": "Newman flows", "key": "{{fl_key}}"}', pre='''
+const abc = "ABCDEFGHIJKLMNOPQRSTUVWXYZ";
+let key = "NF";
+for (let i = 0; i < 4; i++) { key += abc[Math.floor(Math.random() * abc.length)]; }
+pm.collectionVariables.set("fl_key", key);'''),
+]
+for var, title, order, typ in (('fl_col_a', 'Newman lane A', 90, 'active'), ('fl_col_b', 'Newman lane B', 91, 'active')):
+    setup.append(req(f'create column {title}', 'POST', OR + '/column', status(201) + save(var),
+                     body={'title': title, 'project': '{{fl_project}}', 'order': order, 'type': typ, 'status': 'in_progress' if var == 'fl_col_a' else 'blocked'}))
+for var, title, col, extra in (('fl_task_1', 'Newman card one', 'fl_col_a', {}), ('fl_task_2', 'Newman card two', 'fl_col_a', {}),
+                               ('fl_parent', 'Newman parent', 'fl_col_a', {'checklist': [{'id': 'newman-step', 'text': 'step', 'done': True}]})):
+    setup.append(req(f'create task {title}', 'POST', OR + '/task', status(201) + save(var),
+                     body=dict({'title': title, 'status': 'open', 'project': '{{fl_project}}', 'column': '{{%s}}' % col, 'columnOrder': 1000}, **extra)))
+setup.append(req('create a subtask of Newman parent', 'POST', OR + '/task', status(201) + save('fl_child'),
+                 body={'title': 'Newman child', 'status': 'open', 'project': '{{fl_project}}', 'parent': '{{fl_parent}}'}))
 
-# ---------- 12 event ----------
-ev = []
-ev.append(req('create an event with RSVP -> draft', 'POST', A + '/api/events',
-    status(200) + t('a draft by the caller', "const e = pm.response.json();",
-        "pm.expect(e.id).to.be.a('string').and.not.empty;", "pm.expect(e.status).to.eql('draft');",
-        "pm.expect(e.title).to.eql(pm.collectionVariables.get('event_title'));",
-        "pm.expect(e.rsvpEnabled).to.eql(true);", "pm.expect(e.authorRef).to.eql(pm.collectionVariables.get('admin_user'));",
-        keep('event_id', 'e.id'), keep('event_register', "e['@self'].register"), keep('event_schema', "e['@self'].schema")),
-    body='{"title": "{{event_title}}", "start": "2027-01-15T19:00:00+00:00", "target": {"schoolRef": "newman-flow-school"}, "rsvpEnabled": true}',
-    pre="pm.collectionVariables.set('event_title', 'Newman ouderavond ' + Date.now());"))
-ev.append(req('create an event without a start -> 400', 'POST', A + '/api/events',
-    status(400) + t('says invalid_target', "pm.expect(pm.response.json().error).to.eql('invalid_target');"),
-    body={'title': 'Zonder start', 'start': '', 'target': TARGET}))
-ev.append(req('create an event as non-admin -> 403', 'POST', A + '/api/events', REFUSED_ADMIN, who=USER,
-    body={'title': 'x', 'start': '2027-01-15T19:00:00+00:00', 'target': TARGET}))
-ev.append(req('the event list holds the draft', 'GET', A + '/api/events',
-    status(200) + t('listed as draft', "const e = pm.response.json().events.find(x => x.id === pm.collectionVariables.get('event_id'));",
-        "pm.expect(e, 'event in list').to.be.an('object');", "pm.expect(e.status).to.eql('draft');",
-        "pm.expect(e.start).to.eql('2027-01-15T19:00:00+00:00');")))
-ev.append(req('publish the real event as non-admin -> 403', 'PUT', A + '/api/events/{{event_id}}/publish', REFUSED_ADMIN, who=USER))
-ev.append(req('publish the event', 'PUT', A + '/api/events/{{event_id}}/publish',
-    status(200) + t('published', "pm.expect(pm.response.json().status).to.eql('published');")))
-ev.append(req('the event list shows it published', 'GET', A + '/api/events',
-    status(200) + t('listed as published', "const e = pm.response.json().events.find(x => x.id === pm.collectionVariables.get('event_id'));",
-        "pm.expect(e, 'event in list').to.be.an('object');", "pm.expect(e.status).to.eql('published');")))
-ev.append(req('the event list as non-admin -> 403', 'GET', A + '/api/events', REFUSED_ADMIN, who=USER))
-ev.append(req('cleanup: delete the event', 'DELETE', OR + '/{{event_register}}/{{event_schema}}/{{event_id}}', status(200, 204)))
-ev.append(req('the deleted event is gone from the list', 'GET', A + '/api/events',
-    status(200) + t('not listed', "pm.expect(pm.response.json().events.map(x => x.id)).to.not.include(pm.collectionVariables.get('event_id'));")))
-ev.append(req('publish the deleted event -> 404', 'PUT', A + '/api/events/{{event_id}}/publish', NOT_FOUND))
+order = [
+    req('POST tasks/order moves a card to another column', 'POST', APP + '/api/projects/{{fl_project}}/tasks/order', status(200) + '''
+pm.test("the saved card is answered", function () {
+    const b = pm.response.json();
+    pm.expect(b).to.be.an("array").with.lengthOf(1);
+});''', body={'patches': [{'id': '{{fl_task_1}}', 'column': '{{fl_col_b}}', 'columnOrder': 5000, 'status': 'blocked'}]}),
+    req('the moved card is stored in its new column', 'GET', OR + '/task/{{fl_task_1}}', status(200) + '''
+pm.test("column, order and status are stored", function () {
+    const b = pm.response.json();
+    pm.expect(b.column).to.equal(pm.collectionVariables.get("fl_col_b"));
+    pm.expect(b.columnOrder).to.equal(5000);
+    pm.expect(b.status).to.equal("blocked");
+    pm.expect(b.title).to.equal("Newman card one");
+});'''),
+    req('POST tasks/order refuses a card of no task of this project', 'POST', APP + '/api/projects/{{fl_project}}/tasks/order',
+        refused('planninq-invalid-order', 400), body={'patches': [{'id': '{{missing_id}}', 'column': '{{fl_col_b}}'}]}),
+    req('POST tasks/order refuses a move into a column of no lane of this project', 'POST', APP + '/api/projects/{{fl_project}}/tasks/order',
+        refused('planninq-invalid-order', 400), body={'patches': [{'id': '{{fl_task_2}}', 'column': '{{missing_id}}'}]}),
+    req('POST tasks/order refuses a patch without card fields', 'POST', APP + '/api/projects/{{fl_project}}/tasks/order',
+        refused('planninq-invalid-order', 400), body={'patches': [{'id': '{{fl_task_2}}', 'title': 'renamed'}]}),
+    req('the refused card did not move', 'GET', OR + '/task/{{fl_task_2}}', status(200) + '''
+pm.test("still in lane A with its title", function () {
+    const b = pm.response.json();
+    pm.expect(b.column).to.equal(pm.collectionVariables.get("fl_col_a"));
+    pm.expect(b.title).to.equal("Newman card two");
+});'''),
+    req('POST tasks/order (non-member) is refused', 'POST', APP + '/api/projects/{{fl_project}}/tasks/order', status(403, 404) + '''
+pm.test("an error body", function () {
+    pm.expect(pm.response.json().error).to.be.a("string").and.not.empty;
+});''', body={'patches': [{'id': '{{fl_task_2}}', 'column': '{{fl_col_b}}'}]}, who='user'),
+    req('POST tasks/order (anonymous) is refused', 'POST', APP + '/api/projects/{{fl_project}}/tasks/order', status(401),
+        body={'patches': []}, who=None),
+    req('POST columns/order puts lane B before lane A', 'POST', APP + '/api/projects/{{fl_project}}/columns/order', status(200) + '''
+pm.test("the answered order starts with B then A", function () {
+    const b = pm.response.json();
+    pm.expect(b).to.be.an("array");
+    pm.expect(b[0]).to.eql({id: pm.collectionVariables.get("fl_col_b"), order: 0});
+    pm.expect(b[1]).to.eql({id: pm.collectionVariables.get("fl_col_a"), order: 1});
+});''', body={'columns': ['{{fl_col_b}}', '{{fl_col_a}}']}),
+    req('lane A is stored at position 1', 'GET', OR + '/column/{{fl_col_a}}', status(200) + '''
+pm.test("order stored", function () {
+    pm.expect(pm.response.json().order).to.equal(1);
+});'''),
+    req('POST columns/order refuses a column of another project', 'POST', APP + '/api/projects/{{fl_project}}/columns/order',
+        refused('planninq-invalid-order', 400), body={'columns': ['{{missing_id}}']}),
+    req('POST columns/order (non-member) is refused', 'POST', APP + '/api/projects/{{fl_project}}/columns/order', status(403, 404) + '''
+pm.test("an error body", function () {
+    pm.expect(pm.response.json().error).to.be.a("string").and.not.empty;
+});''', body={'columns': ['{{fl_col_a}}']}, who='user'),
+]
 
-# ---------- 13 preferences (per user) ----------
-pref = []
-P = A + '/api/preferences/newman-flow'
-pref.append(req('start clean: the other user has no value', 'PUT', P, status(200) + t('cleared', "pm.expect(pm.response.json().value).to.eql(null);"), who=USER, body={'value': ''}))
-pref.append(req('admin stores a preference', 'PUT', P, status(200) + t('echoes the value', "pm.expect(pm.response.json().value).to.eql('admin-waarde');"), body={'value': 'admin-waarde'}))
-pref.append(req('admin reads it back', 'GET', P, status(200) + t('stored', "pm.expect(pm.response.json().value).to.eql('admin-waarde');")))
-pref.append(req('another user does not see it', 'GET', P, status(200) + t('null for the other user', "pm.expect(pm.response.json().value).to.eql(null);"), who=USER))
-pref.append(req('the other user stores their own value', 'PUT', P, status(200) + t('echoes the value', "pm.expect(pm.response.json().value).to.eql('user-waarde');"), who=USER, body={'value': 'user-waarde'}))
-pref.append(req('the admin value is untouched', 'GET', P, status(200) + t('still the admin value', "pm.expect(pm.response.json().value).to.eql('admin-waarde');")))
-pref.append(req('a key with only invalid characters -> 400', 'GET', A + '/api/preferences/%21%21', status(400) + t('says Invalid key', "pm.expect(pm.response.json().message).to.eql('Invalid key');")))
-pref.append(req('anonymous read -> 401', 'GET', P, status(401) + t('no value', "pm.expect(pm.response.json()).to.not.have.property('value');"), who=None))
-pref.append(req('anonymous write -> 401', 'PUT', P, status(401), who=None, body={'value': 'anoniem'}))
-pref.append(req('admin clears with an empty value', 'PUT', P, status(200) + t('null after clearing', "pm.expect(pm.response.json().value).to.eql(null);"), body={'value': ''}))
-pref.append(req('admin reads null after clearing', 'GET', P, status(200) + t('cleared', "pm.expect(pm.response.json().value).to.eql(null);")))
-pref.append(req('the other user clears theirs', 'PUT', P, status(200) + t('null after clearing', "pm.expect(pm.response.json().value).to.eql(null);"), who=USER, body={'value': ''}))
-pref.append(req('the other user reads null', 'GET', P, status(200) + t('cleared', "pm.expect(pm.response.json().value).to.eql(null);"), who=USER))
+tasks = [
+    req('POST tasks/{id}/duplicate copies the task with its subtasks', 'POST', APP + '/api/tasks/{{fl_parent}}/duplicate', status(201) + '''
+pm.test("a reopened copy in the same project", function () {
+    const b = pm.response.json();
+    pm.expect(b.id).to.be.a("string").and.not.equal(pm.collectionVariables.get("fl_parent"));
+    pm.expect(b.title).to.equal("Copy of Newman parent");
+    pm.expect(b.status).to.equal("open");
+    pm.expect(b.project).to.equal(pm.collectionVariables.get("fl_project"));
+    pm.collectionVariables.set("fl_copy", b.id);
+});'''),
+    req('the copy has its own copy of the subtask', 'GET', OR + '/task?parent={{fl_copy}}', status(200) + '''
+pm.test("one subtask, a copy, not the original", function () {
+    const rows = pm.response.json().results;
+    pm.expect(rows).to.have.lengthOf(1);
+    pm.expect(rows[0].title).to.equal("Newman child");
+    pm.expect(rows[0].id).to.not.equal(pm.collectionVariables.get("fl_child"));
+});'''),
+    req('POST tasks/{id}/duplicate of an unknown task is 404', 'POST', APP + '/api/tasks/{{missing_id}}/duplicate', status(404) + '''
+pm.test("an error body", function () {
+    pm.expect(pm.response.json().error).to.be.a("string").and.not.empty;
+});'''),
+    req('POST tasks/{id}/duplicate (non-member) is refused', 'POST', APP + '/api/tasks/{{fl_parent}}/duplicate', status(403, 404) + '''
+pm.test("an error body", function () {
+    pm.expect(pm.response.json().error).to.be.a("string").and.not.empty;
+});''', who='user'),
+    req('DELETE tasks/{id} refuses an unknown subtask choice', 'DELETE', APP + '/api/tasks/{{fl_parent}}?subtasks=both', refused('planninq-invalid-choice', 400)),
+    req('DELETE tasks/{id} (non-member) is refused', 'DELETE', APP + '/api/tasks/{{fl_parent}}?subtasks=detach', status(403, 404) + '''
+pm.test("an error body", function () {
+    pm.expect(pm.response.json().error).to.be.a("string").and.not.empty;
+});''', who='user'),
+    req('DELETE tasks/{id}?subtasks=detach deletes the parent only', 'DELETE', APP + '/api/tasks/{{fl_parent}}?subtasks=detach', status(200) + '''
+pm.test("one task deleted", function () {
+    pm.expect(pm.response.json()).to.eql({deleted: 1});
+});'''),
+    req('the kept subtask has no parent any more', 'GET', OR + '/task/{{fl_child}}', status(200) + '''
+pm.test("detached", function () {
+    pm.expect(pm.response.json().parent == null).to.equal(true);
+});'''),
+    req('the deleted parent is gone', 'GET', OR + '/task/{{fl_parent}}', status(404) + '''
+pm.test("an error body", function () {
+    const b = pm.response.json();
+    pm.expect(b.error || b.message).to.be.a("string").and.not.empty;
+});'''),
+    req('DELETE tasks/{id} deletes the copy with its subtask', 'DELETE', APP + '/api/tasks/{{fl_copy}}', status(200) + '''
+pm.test("two tasks deleted (the default choice deletes subtasks)", function () {
+    pm.expect(pm.response.json()).to.eql({deleted: 2});
+});'''),
+    req('the copy has no subtasks left', 'GET', OR + '/task?parent={{fl_copy}}', status(200) + '''
+pm.test("none", function () {
+    pm.expect(pm.response.json().results).to.have.lengthOf(0);
+});'''),
+]
 
-# ---------- 14 staff quiet hours (per user) ----------
-qh = []
-Q = A + '/api/staff/quiet-hours'
-qh.append(req('the default window', 'GET', Q, status(200) + t('22:00-07:00', "pm.expect(pm.response.json()).to.eql({start: '22:00', end: '07:00'});"), who=USER))
-qh.append(req('set an own window -> 204', 'POST', Q, status(204), who=USER, body={'start': '21:30', 'end': '06:45'}))
-qh.append(req('read back the own window', 'GET', Q, status(200) + t('21:30-06:45', "pm.expect(pm.response.json()).to.eql({start: '21:30', end: '06:45'});"), who=USER))
-qh.append(req('another user keeps the default', 'GET', Q, status(200) + t('22:00-07:00', "pm.expect(pm.response.json()).to.eql({start: '22:00', end: '07:00'});")))
-qh.append(req('an impossible time -> 400', 'POST', Q, status(400) + t('says invalid_request', "pm.expect(pm.response.json().error).to.eql('invalid_request');"), who=USER, body={'start': '25:00', 'end': '06:45'}))
-qh.append(req('the refused change left the window', 'GET', Q, status(200) + t('still 21:30-06:45', "pm.expect(pm.response.json()).to.eql({start: '21:30', end: '06:45'});"), who=USER))
-qh.append(req('anonymous change -> 401', 'POST', Q, status(401), who=None, body={'start': '20:00', 'end': '06:00'}))
-qh.append(req('restore the default window', 'POST', Q, status(204), who=USER, body={'start': '22:00', 'end': '07:00'}))
-qh.append(req('read back the default', 'GET', Q, status(200) + t('22:00-07:00', "pm.expect(pm.response.json()).to.eql({start: '22:00', end: '07:00'});"), who=USER))
+remove = [
+    req('POST columns/{id}/remove refuses a target outside the project', 'POST', APP + '/api/columns/{{fl_col_b}}/remove',
+        refused('planninq-invalid-target', 400), body={'target': '{{missing_id}}'}),
+    req('POST columns/{id}/remove (non-member) is refused', 'POST', APP + '/api/columns/{{fl_col_b}}/remove', status(403, 404) + '''
+pm.test("an error body", function () {
+    pm.expect(pm.response.json().error).to.be.a("string").and.not.empty;
+});''', body={'target': '{{fl_col_a}}'}, who='user'),
+    req('POST columns/{id}/remove moves its cards to the target lane', 'POST', APP + '/api/columns/{{fl_col_b}}/remove', status(200) + '''
+pm.test("one card moved", function () {
+    pm.expect(pm.response.json()).to.eql({moved: 1});
+});''', body={'target': '{{fl_col_a}}'}),
+    req('the moved card sits in lane A with lane A\'s status', 'GET', OR + '/task/{{fl_task_1}}', status(200) + '''
+pm.test("column and status follow the target lane", function () {
+    const b = pm.response.json();
+    pm.expect(b.column).to.equal(pm.collectionVariables.get("fl_col_a"));
+    pm.expect(b.status).to.equal("in_progress");
+    pm.expect(b.columnOrder).to.be.above(1000);
+});'''),
+    req('the removed lane is gone', 'GET', OR + '/column/{{fl_col_b}}', status(404) + '''
+pm.test("an error body", function () {
+    const b = pm.response.json();
+    pm.expect(b.error || b.message).to.be.a("string").and.not.empty;
+});'''),
+    req('POST columns/{id}/remove of the removed lane is 404', 'POST', APP + '/api/columns/{{fl_col_b}}/remove', status(404) + '''
+pm.test("an error body", function () {
+    pm.expect(pm.response.json().error).to.be.a("string").and.not.empty;
+});''', body={'target': '{{fl_col_a}}'}),
+]
 
-col = {
-    'info': {
-        '_postman_id': str(uuid.uuid5(uuid.NAMESPACE_URL, 'portaliq-api-flows')),
-        'name': 'Portaliq API: seeded success paths',
-        'description': "Seeded flows over portaliq's admin API: each folder creates its own objects, reads them back after every write, asserts the business refusals (400/422) and the non-admin and anonymous refusals on the real objects, and deletes what it made so the collection reruns on the same instance. 10 article lifecycle (create, update, publish, archive, transitions), 11 news item + newsletter (create, update, publish, unpublish, preflight, refused send), 12 event (create, publish, list), 13 preferences and 14 staff quiet hours (stored per user, isolated, restored). 00 setup and 99 teardown are the same as portaliq-api-read's. Needs no demo data.",
-        'schema': 'https://schema.getpostman.com/json/collection/v2.1.0/collection.json'},
-    'variable': read['variable'] + [{'key': k, 'value': ''} for k in (
-        'article_title', 'article_id', 'article_register', 'article_schema', 'article_published_at',
-        'news_id', 'news_register', 'news_schema', 'newsletter_id', 'newsletter_schema',
-        'event_title', 'event_id', 'event_register', 'event_schema')],
-    'item': [setup,
-             {'name': '10 seeded: article lifecycle', 'item': art},
-             {'name': '11 seeded: news item and newsletter', 'item': news},
-             {'name': '12 seeded: event', 'item': ev},
-             {'name': '13 seeded: preferences per user', 'item': pref},
-             {'name': '14 seeded: staff quiet hours per user', 'item': qh},
-             teardown],
+copyleave = [
+    req('count the tasks of the project', 'GET', OR + '/task?project={{fl_project}}&_limit=100', status(200) + """
+pm.test("the seeded tasks are there", function () {
+    const n = pm.response.json().results.length;
+    pm.expect(n).to.be.at.least(3);
+    pm.collectionVariables.set("fl_task_count", n);
+});"""),
+    req('POST projects/{id}/copy copies the project with its tasks', 'POST', APP + '/api/projects/{{fl_project}}/copy', status(201) + """
+pm.test("a new project with the asked title, owned by the caller", function () {
+    const b = pm.response.json();
+    pm.expect(b.id).to.be.a("string").and.not.equal(pm.collectionVariables.get("fl_project"));
+    pm.expect(b.title).to.equal("Newman flows copy");
+    pm.expect(b.owner).to.equal(pm.collectionVariables.get("admin_user") || pm.variables.get("admin_user"));
+    pm.collectionVariables.set("fl_copy_project", b.id);
+});""", body={'title': 'Newman flows copy', 'parts': {'tasks': True, 'columns': True}}),
+    req('the copied project holds a copy of every task', 'GET', OR + '/task?project={{fl_copy_project}}&_limit=100', status(200) + """
+pm.test("as many tasks as the source, none of them the source's", function () {
+    const rows = pm.response.json().results;
+    pm.expect(rows.length).to.equal(Number(pm.collectionVariables.get("fl_task_count")));
+    const ids = rows.map(r => r.id);
+    pm.expect(ids).to.not.include(pm.collectionVariables.get("fl_task_2"));
+    pm.expect(rows.map(r => r.title)).to.include("Newman card two");
+});"""),
+    req('POST projects/{id}/copy without tasks copies no task', 'POST', APP + '/api/projects/{{fl_project}}/copy', status(201) + """
+pm.test("a new project", function () {
+    pm.collectionVariables.set("fl_bare_project", pm.response.json().id);
+});""", body={'title': 'Newman flows bare copy', 'parts': {'tasks': False}}),
+    req('the bare copy has no tasks', 'GET', OR + '/task?project={{fl_bare_project}}&_limit=100', status(200) + """
+pm.test("none", function () {
+    pm.expect(pm.response.json().results).to.have.lengthOf(0);
+});"""),
+    req('POST projects/{id}/copy without a title is 400', 'POST', APP + '/api/projects/{{fl_project}}/copy', status(400) + """
+pm.test("says why", function () {
+    pm.expect(pm.response.json().error).to.equal("A copy needs a title.");
+});""", body={'title': ''}),
+    req('POST projects/{id}/copy of an unknown project is 404', 'POST', APP + '/api/projects/{{missing_id}}/copy', status(404) + """
+pm.test("says why", function () {
+    pm.expect(pm.response.json().error).to.equal("Project not found.");
+});""", body={'title': 'x'}),
+    req('POST projects/{id}/copy (non-member) answers like a missing project', 'POST', APP + '/api/projects/{{fl_project}}/copy', status(404) + """
+pm.test("says why", function () {
+    pm.expect(pm.response.json().error).to.equal("Project not found.");
+});""", body={'title': 'x'}, who='user'),
+    # projects/{id}/leave is left out: on the sqlite sandbox OpenRegister's RBAC lookup for a non-admin
+    # caller needs JSON_CONTAINS and answers 500 (13 Dec 2026); add it on a PostgreSQL stack.
+]
+
+planning = [
+    req('create phase Newman first', 'POST', OR + '/projectPhase', status(201) + save('fl_phase_1'),
+        body={'title': 'Newman first', 'project': '{{fl_project}}', 'order': 900}),
+    req('create phase Newman second', 'POST', OR + '/projectPhase', status(201) + save('fl_phase_2'),
+        body={'title': 'Newman second', 'project': '{{fl_project}}', 'order': 901}),
+    req('POST phases/move moves the second phase up', 'POST', APP + '/api/projects/{{fl_project}}/phases/move', status(200) + """
+pm.test("the answered order has the second phase before the first", function () {
+    const ids = pm.response.json().map(p => p.id);
+    const one = ids.indexOf(pm.collectionVariables.get("fl_phase_1"));
+    const two = ids.indexOf(pm.collectionVariables.get("fl_phase_2"));
+    pm.expect(two).to.be.at.least(0);
+    pm.expect(two).to.equal(one - 1);
+    pm.collectionVariables.set("fl_phase_2_pos", two);
+});""", body={'phase': '{{fl_phase_2}}', 'step': -1}),
+    req('the moved phase is stored at its new position', 'GET', OR + '/projectPhase/{{fl_phase_2}}', status(200) + """
+pm.test("order stored", function () {
+    pm.expect(pm.response.json().order).to.equal(Number(pm.collectionVariables.get("fl_phase_2_pos")));
+});"""),
+    req('POST phases/move refuses a step other than one', 'POST', APP + '/api/projects/{{fl_project}}/phases/move',
+        refused('planninq-invalid-choice', 400), body={'phase': '{{fl_phase_1}}', 'step': 2}),
+    req('POST phases/move refuses a phase of no project phase', 'POST', APP + '/api/projects/{{fl_project}}/phases/move',
+        refused('planninq-invalid-choice', 400), body={'phase': '{{missing_id}}', 'step': 1}),
+    req('POST phases/move (non-member) is refused', 'POST', APP + '/api/projects/{{fl_project}}/phases/move', status(403, 404) + """
+pm.test("an error body", function () {
+    pm.expect(pm.response.json().error).to.be.a("string").and.not.empty;
+});""", body={'phase': '{{fl_phase_1}}', 'step': 1}, who='user'),
+    req('POST schedule dates a task', 'POST', APP + '/api/projects/{{fl_project}}/schedule', status(200) + """
+pm.test("one written, none failed", function () {
+    pm.expect(pm.response.json()).to.eql({written: 1, failed: null});
+});""", body={'moves': [{'id': '{{fl_task_1}}', 'startDate': '2027-01-04', 'dueDate': '2027-01-08'}]}),
+    req('the scheduled task carries its dates', 'GET', OR + '/task/{{fl_task_1}}', status(200) + """
+pm.test("dates stored", function () {
+    const b = pm.response.json();
+    pm.expect(String(b.startDate).substring(0, 10)).to.equal("2027-01-04");
+    pm.expect(String(b.dueDate).substring(0, 10)).to.equal("2027-01-08");
+});"""),
+    req('POST schedule refuses a start after the due date', 'POST', APP + '/api/projects/{{fl_project}}/schedule',
+        refused('planninq-invalid-schedule', 400), body={'moves': [{'id': '{{fl_task_2}}', 'startDate': '2027-02-10', 'dueDate': '2027-02-01'}]}),
+    req('POST schedule refuses a task of another project', 'POST', APP + '/api/projects/{{fl_project}}/schedule',
+        refused('planninq-invalid-schedule', 400), body={'moves': [{'id': '{{missing_id}}', 'startDate': '2027-02-01', 'dueDate': '2027-02-02'}]}),
+    req('card one blocks card two', 'POST', APP + '/api/dependencies', status(201) + """
+pm.test("edge created", function () {
+    const j = pm.response.json();
+    pm.collectionVariables.set("fl_edge", j.id || (j["@self"] && j["@self"].id));
+});""", body={'blocker': '{{fl_task_1}}', 'blocked': '{{fl_task_2}}'}),
+    req('POST schedule refuses to start a blocked task before its blocker is due', 'POST', APP + '/api/projects/{{fl_project}}/schedule',
+        refused('planninq-schedule-conflict', 409), body={'moves': [{'id': '{{fl_task_2}}', 'startDate': '2027-01-06', 'dueDate': '2027-01-12'}]}),
+    req('the refused task kept its dates', 'GET', OR + '/task/{{fl_task_2}}', status(200) + """
+pm.test("no start date written", function () {
+    pm.expect(String(pm.response.json().startDate || "").substring(0, 10)).to.not.equal("2027-01-06");
+});"""),
+    req('POST schedule after the blocker is due is written', 'POST', APP + '/api/projects/{{fl_project}}/schedule', status(200) + """
+pm.test("one written", function () {
+    pm.expect(pm.response.json()).to.eql({written: 1, failed: null});
+});""", body={'moves': [{'id': '{{fl_task_2}}', 'startDate': '2027-01-11', 'dueDate': '2027-01-15'}]}),
+    req('POST schedule (non-member) is refused', 'POST', APP + '/api/projects/{{fl_project}}/schedule', status(403, 404) + """
+pm.test("an error body", function () {
+    pm.expect(pm.response.json().error).to.be.a("string").and.not.empty;
+});""", body={'moves': []}, who='user'),
+    req('remove the dependency', 'DELETE', APP + '/api/dependencies/{{fl_edge}}', status(200, 204)),
+]
+
+logentry = [
+    req('create a decision log entry', 'POST', OR + '/projectLogEntry', status(201) + save('fl_entry'),
+        body={'title': 'Newman decision', 'project': '{{fl_project}}', 'type': 'decision', 'date': '2027-01-04', 'status': 'open'}),
+    req('POST log-entries/{id}/actions adds an action task to the entry', 'POST', APP + '/api/log-entries/{{fl_entry}}/actions', status(201) + """
+pm.test("the task is an action of the entry's project, linked on the entry", function () {
+    const b = pm.response.json();
+    pm.expect(b.task.id).to.be.a("string").and.not.empty;
+    pm.expect(b.task.title).to.equal("Newman follow-up");
+    pm.expect(b.task.issueType).to.equal("action");
+    pm.expect(b.task.project).to.equal(pm.collectionVariables.get("fl_project"));
+    pm.expect(b.entry.actions).to.include(b.task.id);
+    pm.collectionVariables.set("fl_action", b.task.id);
+});""", body={'task': {'title': 'Newman follow-up', 'status': 'open', 'project': '{{missing_id}}', 'issueType': 'bug'}}),
+    req('the entry stores the action link', 'GET', OR + '/projectLogEntry/{{fl_entry}}', status(200) + """
+pm.test("linked", function () {
+    pm.expect(pm.response.json().actions).to.include(pm.collectionVariables.get("fl_action"));
+});"""),
+    req('POST log-entries/{id}/actions on an unknown entry is 404', 'POST', APP + '/api/log-entries/{{missing_id}}/actions', status(404) + """
+pm.test("an error body", function () {
+    pm.expect(pm.response.json().error).to.be.a("string").and.not.empty;
+});""", body={'task': {'title': 'x', 'status': 'open'}}),
+    req('POST log-entries/{id}/actions (non-member) is refused', 'POST', APP + '/api/log-entries/{{fl_entry}}/actions', status(403, 404) + """
+pm.test("an error body", function () {
+    pm.expect(pm.response.json().error).to.be.a("string").and.not.empty;
+});""", body={'task': {'title': 'x', 'status': 'open'}}, who='user'),
+    req('the refused call added no action', 'GET', OR + '/projectLogEntry/{{fl_entry}}', status(200) + """
+pm.test("still one action", function () {
+    pm.expect(pm.response.json().actions).to.have.lengthOf(1);
+});"""),
+    req('delete the log entry', 'DELETE', OR + '/projectLogEntry/{{fl_entry}}', status(200, 204)),
+]
+
+teardown = [
+    req('delete the copied project', 'DELETE', APP + '/api/projects/{{fl_copy_project}}', status(200, 204)),
+    req('delete the bare copy', 'DELETE', APP + '/api/projects/{{fl_bare_project}}', status(200, 204)),
+    req('delete the project with its tasks', 'DELETE', APP + '/api/projects/{{fl_project}}', status(200, 204)),
+    req('the deleted project is gone', 'GET', OR + '/project/{{fl_project}}', status(404)),
+    req('revoke the app password of {{admin_user}}', 'DELETE', '{{base_url}}/ocs/v2.php/core/apppassword?format=json', status(200)),
+    req('revoke the app password of {{reach_user}}', 'DELETE', '{{base_url}}/ocs/v2.php/core/apppassword?format=json', status(200), who='user'),
+]
+
+coll = {
+    'info': {'_postman_id': str(uuid.uuid5(uuid.NAMESPACE_URL, 'planninq-api-flows')), 'name': 'Planninq API: seeded success paths',
+             'description': "Creates its own project, two lanes and four tasks, then drives planninq's own board and task actions to a stored result and reads each back: card order across lanes (tasks/order), lane order (columns/order), task copy with its subtasks (tasks/{id}/duplicate), task delete with the subtask choice (DELETE tasks/{id}), lane removal with its cards moved (columns/{id}/remove), project copy with and without its tasks (projects/{id}/copy), phase order (phases/move) and task dates with the blocking check (schedule), an action task added to a log entry (log-entries/{id}/actions). Each action also asserts its refusals: invalid input 400 with the reason code, unknown id 404, a non-member and an anonymous caller refused. Deletes the project again in teardown.",
+             'schema': 'https://schema.getpostman.com/json/collection/v2.1.0/collection.json'},
+    'item': [{'name': '00 setup', 'item': setup}, {'name': '10 board order', 'item': order},
+             {'name': '20 task copy and delete', 'item': tasks}, {'name': '30 lane removal', 'item': remove},
+             {'name': '40 project copy', 'item': copyleave},
+             {'name': '50 phases and schedule', 'item': planning},
+             {'name': '60 log entry actions', 'item': logentry},
+             {'name': '99 teardown', 'item': teardown}],
+    'variable': [{'key': k, 'value': v} for k, v in (('base_url', 'http://localhost:8080'), ('admin_user', 'admin'), ('admin_password', 'admin'),
+                 ('reach_user', 'newman-reach-user'), ('reach_password', 'Newman-Reach-User-2026!'), ('missing_id', '00000000-0000-4000-8000-000000000000'),
+                 ('admin_token', ''), ('user_token', ''), ('fl_key', ''), ('fl_project', ''), ('fl_col_a', ''), ('fl_col_b', ''), ('fl_task_1', ''),
+                 ('fl_task_2', ''), ('fl_parent', ''), ('fl_child', ''), ('fl_copy', ''), ('fl_task_count', ''), ('fl_copy_project', ''), ('fl_bare_project', ''), ('fl_phase_1', ''), ('fl_phase_2', ''), ('fl_phase_2_pos', ''), ('fl_edge', ''), ('fl_entry', ''), ('fl_action', ''))],
 }
-out = f'{repo}/tests/integration/portaliq-api-flows.postman_collection.json'
-json.dump(col, open(out, 'w'), indent='\t', ensure_ascii=False)
-open(out, 'a').write('\n')
-print(out, sum(len(f['item']) for f in col['item']))
+out = sys.argv[1] + '/tests/integration/planninq-api-flows.postman_collection.json'
+open(out, 'w').write(json.dumps(coll, indent='\t', ensure_ascii=False) + '\n')
+print(out, sum(len(f['item']) for f in coll['item']), 'requests')

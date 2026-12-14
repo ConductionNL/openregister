@@ -1,0 +1,1 @@
+- 2026-12-13T21:54:49Z (pool cx-2) checked after opencatalogi#3722 merged: open changes dcat-sparql-endpoint (on hold, decision 28 Nov option c: OpenRegister main still has no query endpoint, no permissive PHP SPARQL engine), officer-flow-accessibility 1.3 (CI run cite) + 4.3 (person), publications-work-with-tilburg-woo-ui 1.1 (person). Nothing buildable; lane finished.

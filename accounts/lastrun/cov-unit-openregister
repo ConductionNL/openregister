@@ -1,1 +1,1 @@
-2026-12-13T19:44:50Z cb-2 phpunit env verified (645 FieldType tests green); only Migration files unreferenced, no pcov to measure
+2026-12-14T03:43:30Z cx-5 measured with pcov (route found: apt php8.3-pcov); bare local bootstrap skews gaps (DBAL stubs), next run measures inside NC34 copy; no PR

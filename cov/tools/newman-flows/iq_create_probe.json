@@ -1,0 +1,824 @@
+[
+ {
+  "name": "oAuthToken#token",
+  "url": "/api/oauth/token",
+  "code": 400,
+  "json": {
+   "type": "about:blank",
+   "title": "Bad Request",
+   "status": 400,
+   "detail": "unsupported_grant_type",
+   "error": "unsupported_grant_type",
+   "error_description": "Only client_credentials is supported."
+  }
+ },
+ {
+  "name": "dSO#receiveRequest",
+  "url": "/api/dso/stam/verzoeken",
+  "code": 503,
+  "json": {
+   "type": "about:blank",
+   "title": "Service Unavailable",
+   "status": 503,
+   "detail": "Verzoek kon niet worden opgeslagen, probeer het later opnieuw",
+   "error": "dso_connection_not_configured",
+   "message": "Verzoek kon niet worden opgeslagen, probeer het later opnieuw"
+  }
+ },
+ {
+  "name": "peppol#inbound",
+  "url": "/api/peppol/inbound",
+  "code": 503,
+  "json": {
+   "type": "about:blank",
+   "title": "Service Unavailable",
+   "status": 503,
+   "detail": "The delivery could not be stored. Try again later.",
+   "error": "peppol_connection_not_configured",
+   "message": "The delivery could not be stored. Try again later."
+  }
+ },
+ {
+  "name": "mailIntake#import",
+  "url": "/api/mail-intake/import",
+  "code": 404,
+  "json": {
+   "type": "about:blank",
+   "title": "Not Found",
+   "status": 404,
+   "detail": "No mailbox source with that id.",
+   "error": "No mailbox source with that id."
+  }
+ },
+ {
+  "name": "officeIntake#send",
+  "url": "/api/office-intake/document",
+  "code": 400,
+  "json": {
+   "type": "about:blank",
+   "title": "Bad Request",
+   "status": 400,
+   "detail": "Attach the document as \"file\".",
+   "error": "Attach the document as \"file\"."
+  }
+ },
+ {
+  "name": "intakeChannels#testRule",
+  "url": "/api/intake/routing-rules/test",
+  "code": 400,
+  "json": {
+   "type": "about:blank",
+   "title": "Bad Request",
+   "status": 400,
+   "detail": "No intake channel adapter answers to \"\".",
+   "error": "No intake channel adapter answers to \"\"."
+  }
+ },
+ {
+  "name": "intakeChannels#saveRule",
+  "url": "/api/intake/routing-rules",
+  "code": 400,
+  "json": {
+   "type": "about:blank",
+   "title": "Bad Request",
+   "status": 400,
+   "detail": "No intake channel adapter answers to \"\".",
+   "error": "No intake channel adapter answers to \"\"."
+  }
+ },
+ {
+  "name": "outboundRecipients#preview",
+  "url": "/api/outbound/recipients/preview",
+  "code": 200,
+  "json": {
+   "standing": [],
+   "added": [],
+   "suppressed": [],
+   "resolved": []
+  }
+ },
+ {
+  "name": "verdict#inbound",
+  "url": "/api/verdicts/inbound",
+  "code": 503,
+  "json": {
+   "type": "about:blank",
+   "title": "Service Unavailable",
+   "status": 503,
+   "detail": "The delivery could not be stored. Try again later.",
+   "error": "intakeverdicts_connection_not_configured",
+   "message": "The delivery could not be stored. Try again later."
+  }
+ },
+ {
+  "name": "scim#createUser",
+  "url": "/api/scim/v2/Users",
+  "code": 401,
+  "json": {
+   "schemas": [
+    "urn:ietf:params:scim:api:messages:2.0:Error"
+   ],
+   "status": "401",
+   "detail": "Unauthorized"
+  }
+ },
+ {
+  "name": "payments#create",
+  "url": "/api/payments",
+  "code": 400,
+  "json": {
+   "type": "about:blank",
+   "title": "Bad Request",
+   "status": 400,
+   "detail": "Invalid payment amount: `amount.value` and `amount.currency` are required.",
+   "error": "invalid_request",
+   "message": "Invalid payment amount: `amount.value` and `amount.currency` are required."
+  }
+ },
+ {
+  "name": "payments#webhook",
+  "url": "/api/payments/webhook",
+  "code": 401,
+  "json": {
+   "type": "about:blank",
+   "title": "Unauthorized",
+   "status": 401,
+   "detail": "invalid signature",
+   "error": "invalid signature"
+  }
+ },
+ {
+  "name": "payments#check",
+  "url": "/api/payments/providers/check",
+  "code": 400,
+  "json": {
+   "type": "about:blank",
+   "title": "Bad Request",
+   "status": 400,
+   "detail": "A configuration object is required",
+   "error": "invalid_request",
+   "message": "A configuration object is required"
+  }
+ },
+ {
+  "name": "notifyNl#send",
+  "url": "/api/notifynl/messages",
+  "code": 400,
+  "json": {
+   "type": "about:blank",
+   "title": "Bad Request",
+   "status": 400,
+   "detail": "The \"to\" field is required",
+   "error": "missing_recipient",
+   "message": "The \"to\" field is required"
+  }
+ },
+ {
+  "name": "notifyNl#inbound",
+  "url": "/api/notifynl/inbound",
+  "code": 503,
+  "json": {
+   "type": "about:blank",
+   "title": "Service Unavailable",
+   "status": 503,
+   "detail": "The delivery could not be stored. Try again later.",
+   "error": "notifynl_connection_not_configured",
+   "message": "The delivery could not be stored. Try again later."
+  }
+ },
+ {
+  "name": "notifyNl#sendEmail",
+  "url": "/api/notifynl/emails",
+  "code": 400,
+  "json": {
+   "type": "about:blank",
+   "title": "Bad Request",
+   "status": 400,
+   "detail": "\"\" is not an e-mail address.",
+   "error": "invalid-address",
+   "message": "\"\" is not an e-mail address."
+  }
+ },
+ {
+  "name": "kiss#createCustomerContact",
+  "url": "/api/kiss/klantcontacten",
+  "code": 400,
+  "json": {
+   "type": "about:blank",
+   "title": "Bad Request",
+   "status": 400,
+   "detail": "The \"onderwerp\" and \"channel\" fields are required",
+   "error": "missing_fields",
+   "message": "The \"onderwerp\" and \"channel\" fields are required"
+  }
+ },
+ {
+  "name": "iwmoIjw#createMessage",
+  "url": "/api/iwmo-ijw/berichten",
+  "code": 400,
+  "json": {
+   "type": "about:blank",
+   "title": "Bad Request",
+   "status": 400,
+   "detail": "The \"kind\" and \"domain\" fields are required",
+   "error": "missing_fields",
+   "message": "The \"kind\" and \"domain\" fields are required"
+  }
+ },
+ {
+  "name": "iwmoIjw#inbound",
+  "url": "/api/iwmo-ijw/retour",
+  "code": 503,
+  "json": {
+   "type": "about:blank",
+   "title": "Service Unavailable",
+   "status": 503,
+   "detail": "The delivery could not be stored. Try again later.",
+   "error": "iwmoijw_connection_not_configured",
+   "message": "The delivery could not be stored. Try again later."
+  }
+ },
+ {
+  "name": "rod#berichten",
+  "url": "/api/rod/berichten",
+  "code": 400,
+  "json": {
+   "type": "about:blank",
+   "title": "Bad Request",
+   "status": 400,
+   "detail": "The \"berichtsoort\" and \"kenmerk\" fields are required",
+   "error": "missing_fields",
+   "message": "The \"berichtsoort\" and \"kenmerk\" fields are required"
+  }
+ },
+ {
+  "name": "rod#retour",
+  "url": "/api/rod/retour",
+  "code": 503,
+  "json": {
+   "type": "about:blank",
+   "title": "Service Unavailable",
+   "status": 503,
+   "detail": "The delivery could not be stored. Try again later.",
+   "error": "rod_connection_not_configured",
+   "message": "The delivery could not be stored. Try again later."
+  }
+ },
+ {
+  "name": "verzuimloket#berichten",
+  "url": "/api/verzuimloket/berichten",
+  "code": 400,
+  "json": {
+   "type": "about:blank",
+   "title": "Bad Request",
+   "status": 400,
+   "detail": "The \"meldingType\" and \"kenmerk\" fields are required",
+   "error": "missing_fields",
+   "message": "The \"meldingType\" and \"kenmerk\" fields are required"
+  }
+ },
+ {
+  "name": "verzuimloket#retour",
+  "url": "/api/verzuimloket/retour",
+  "code": 503,
+  "json": {
+   "type": "about:blank",
+   "title": "Service Unavailable",
+   "status": 503,
+   "detail": "The delivery could not be stored. Try again later.",
+   "error": "verzuimloket_connection_not_configured",
+   "message": "The delivery could not be stored. Try again later."
+  }
+ },
+ {
+  "name": "oso#export",
+  "url": "/api/oso/export",
+  "code": 400,
+  "json": {
+   "type": "about:blank",
+   "title": "Bad Request",
+   "status": 400,
+   "detail": "The \"kenmerk\" field is required",
+   "error": "missing_fields",
+   "message": "The \"kenmerk\" field is required"
+  }
+ },
+ {
+  "name": "oso#import",
+  "url": "/api/oso/import",
+  "code": 503,
+  "json": {
+   "type": "about:blank",
+   "title": "Service Unavailable",
+   "status": 503,
+   "detail": "The delivery could not be stored. Try again later.",
+   "error": "oso_connection_not_configured",
+   "message": "The delivery could not be stored. Try again later."
+  }
+ },
+ {
+  "name": "oso#retour",
+  "url": "/api/oso/retour",
+  "code": 503,
+  "json": {
+   "type": "about:blank",
+   "title": "Service Unavailable",
+   "status": 503,
+   "detail": "The delivery could not be stored. Try again later.",
+   "error": "oso_connection_not_configured",
+   "message": "The delivery could not be stored. Try again later."
+  }
+ },
+ {
+  "name": "uwlrEduV#uwlr",
+  "url": "/api/uwlr-eduv/uwlr",
+  "code": 400,
+  "json": {
+   "type": "about:blank",
+   "title": "Bad Request",
+   "status": 400,
+   "detail": "The \"kenmerk\" field is required",
+   "error": "missing_fields",
+   "message": "The \"kenmerk\" field is required"
+  }
+ },
+ {
+  "name": "uwlrEduV#eduV",
+  "url": "/api/uwlr-eduv/edu-v",
+  "code": 400,
+  "json": {
+   "type": "about:blank",
+   "title": "Bad Request",
+   "status": 400,
+   "detail": "The \"kenmerk\" field is required",
+   "error": "missing_fields",
+   "message": "The \"kenmerk\" field is required"
+  }
+ },
+ {
+  "name": "uwlrEduV#basispoort",
+  "url": "/api/uwlr-eduv/basispoort",
+  "code": 400,
+  "json": {
+   "type": "about:blank",
+   "title": "Bad Request",
+   "status": 400,
+   "detail": "The \"kenmerk\" field is required",
+   "error": "missing_fields",
+   "message": "The \"kenmerk\" field is required"
+  }
+ },
+ {
+  "name": "uwlrEduV#entreeContent",
+  "url": "/api/uwlr-eduv/entree-content",
+  "code": 400,
+  "json": {
+   "type": "about:blank",
+   "title": "Bad Request",
+   "status": 400,
+   "detail": "The \"kenmerk\" field is required",
+   "error": "missing_fields",
+   "message": "The \"kenmerk\" field is required"
+  }
+ },
+ {
+  "name": "uwlrEduV#retour",
+  "url": "/api/uwlr-eduv/retour",
+  "code": 503,
+  "json": {
+   "type": "about:blank",
+   "title": "Service Unavailable",
+   "status": 503,
+   "detail": "The delivery could not be stored. Try again later.",
+   "error": "uwlreduv_connection_not_configured",
+   "message": "The delivery could not be stored. Try again later."
+  }
+ },
+ {
+  "name": "stufZkn#inbound",
+  "url": "/api/stuf-zkn/inbound",
+  "code": 503,
+  "json": {
+   "type": "about:blank",
+   "title": "Service Unavailable",
+   "status": 503,
+   "detail": "The delivery could not be stored. Try again later.",
+   "error": "stufzkn_connection_not_configured",
+   "message": "The delivery could not be stored. Try again later."
+  }
+ },
+ {
+  "name": "stufZkn#outbound",
+  "url": "/api/stuf-zkn/kennisgevingen",
+  "code": 400,
+  "json": {
+   "type": "about:blank",
+   "title": "Bad Request",
+   "status": 400,
+   "detail": "The \"zaak\" and \"verwerkingssoort\" fields are required",
+   "error": "missing_fields",
+   "message": "The \"zaak\" and \"verwerkingssoort\" fields are required"
+  }
+ },
+ {
+  "name": "stufZdsConfirmation#receive",
+  "url": "/api/stuf-zkn/confirmations",
+  "code": 400,
+  "json": null
+ },
+ {
+  "name": "fsc#call",
+  "url": "/api/fsc/call",
+  "code": 400,
+  "json": {
+   "type": "about:blank",
+   "title": "Bad Request",
+   "status": 400,
+   "detail": "The \"organisation\" and \"service\" fields are required",
+   "error": "missing_fields",
+   "message": "The \"organisation\" and \"service\" fields are required"
+  }
+ },
+ {
+  "name": "zgwVersionTranslate#translate",
+  "url": "/api/zgw-translate",
+  "code": 400,
+  "json": {
+   "type": "about:blank",
+   "title": "Bad Request",
+   "status": 400,
+   "detail": "The \"resource\" and \"payload\" fields are required",
+   "error": "missing_fields",
+   "message": "The \"resource\" and \"payload\" fields are required"
+  }
+ },
+ {
+  "name": "openFormulieren#inbound",
+  "url": "/api/open-formulieren/submissions",
+  "code": 503,
+  "json": {
+   "type": "about:blank",
+   "title": "Service Unavailable",
+   "status": 503,
+   "detail": "The submission could not be stored. Try again later.",
+   "error": "openformulieren_connection_not_configured",
+   "message": "The submission could not be stored. Try again later."
+  }
+ },
+ {
+  "name": "lti#token",
+  "url": "/api/lti/token",
+  "code": 400,
+  "json": {
+   "error": "Invalid token request",
+   "details": []
+  }
+ },
+ {
+  "name": "ltiPlatform#authorize",
+  "url": "/api/lti/platform/authorize",
+  "code": 400,
+  "json": null
+ },
+ {
+  "name": "eudiWallet#token",
+  "url": "/api/eudi/token",
+  "code": 400,
+  "json": {
+   "error": "unsupported_grant_type",
+   "error_description": "Only the pre-authorized_code grant is supported"
+  }
+ },
+ {
+  "name": "eudiWallet#credential",
+  "url": "/api/eudi/credential",
+  "code": 401,
+  "json": {
+   "error": "invalid_token",
+   "error_description": "Missing Bearer access token"
+  }
+ },
+ {
+  "name": "eudiWallet#createOffer",
+  "url": "/api/eudi/credential-offers",
+  "code": 401,
+  "json": {
+   "type": "about:blank",
+   "title": "Unauthorized",
+   "status": 401,
+   "detail": "Missing bearer token",
+   "error": "invalid_token",
+   "message": "Missing bearer token"
+  }
+ },
+ {
+  "name": "psd2#connect",
+  "url": "/api/psd2/connect",
+  "code": 400,
+  "json": {
+   "type": "about:blank",
+   "title": "Bad Request",
+   "status": 400,
+   "detail": "Connect a bank account: sourceSlug, institutionId and redirectUrl are required.",
+   "error": "missing_parameters",
+   "message": "Connect a bank account: sourceSlug, institutionId and redirectUrl are required."
+  }
+ },
+ {
+  "name": "notificatiesSubscriber#create",
+  "url": "/api/notificaties/abonnementen",
+  "code": 400,
+  "json": {
+   "type": "about:blank",
+   "title": "Bad Request",
+   "status": 400,
+   "detail": "Property 'sourceId' should match format 'uuid' but '' does not. Please provide a value in the correct format.",
+   "error": "Property 'sourceId' should match format 'uuid' but '' does not. Please provide a value in the correct format."
+  }
+ },
+ {
+  "name": "idpBroker#exchange",
+  "url": "/api/idp/envelope/exchange",
+  "code": 401,
+  "json": {
+   "type": "about:blank",
+   "title": "Unauthorized",
+   "status": 401,
+   "detail": "unauthorized",
+   "error": "unauthorized"
+  }
+ },
+ {
+  "name": "jobs#schedulePreview",
+  "url": "/api/jobs/schedule-preview",
+  "code": 400,
+  "json": {
+   "type": "about:blank",
+   "title": "Bad Request",
+   "status": 400,
+   "detail": "A calendar schedule is required.",
+   "error": "A calendar schedule is required."
+  }
+ },
+ {
+  "name": "mappings#test",
+  "url": "/api/mappings/test",
+  "code": 400,
+  "json": {
+   "type": "about:blank",
+   "title": "Bad Request",
+   "status": 400,
+   "detail": "Both `inputObject` and `mapping` are required",
+   "error": "Bad request",
+   "message": "Both `inputObject` and `mapping` are required"
+  }
+ },
+ {
+  "name": "mappings#saveObject",
+  "url": "/api/mappings/objects",
+  "code": 400,
+  "json": {
+   "type": "about:blank",
+   "title": "Bad Request",
+   "status": 400,
+   "detail": "Missing required `object` field",
+   "error": "Missing required `object` field"
+  }
+ },
+ {
+  "name": "events#subscribe",
+  "url": "/api/events/subscriptions",
+  "code": 400,
+  "json": {
+   "type": "about:blank",
+   "title": "Bad Request",
+   "status": 400,
+   "detail": "Property 'root' expects object but got empty ({}). For non-required object properties, set this to null to clear the field. For required object properties, provide a valid object with the necessary properties.",
+   "error": "Property 'root' expects object but got empty ({}). For non-required object properties, set this to null to clear the field. For required object properties, provide a valid object with the necessary properties."
+  }
+ },
+ {
+  "name": "portal#createApplication",
+  "url": "/api/portal/applications",
+  "code": 403,
+  "json": {
+   "type": "about:blank",
+   "title": "Forbidden",
+   "status": 403,
+   "detail": "The developer portal is open to members of the developer group only.",
+   "error": "The developer portal is open to members of the developer group only."
+  }
+ },
+ {
+  "name": "openApiImport#preview",
+  "url": "/api/openapi/import/preview",
+  "code": 400,
+  "json": {
+   "type": "about:blank",
+   "title": "Bad Request",
+   "status": 400,
+   "detail": "Give the document, or the URL to fetch it from.",
+   "error": "invalid_document",
+   "message": "Give the document, or the URL to fetch it from."
+  }
+ },
+ {
+  "name": "openApiImport#import",
+  "url": "/api/openapi/import",
+  "code": 400,
+  "json": {
+   "type": "about:blank",
+   "title": "Bad Request",
+   "status": 400,
+   "detail": "Give the document, or the URL to fetch it from.",
+   "error": "invalid_import",
+   "message": "Give the document, or the URL to fetch it from."
+  }
+ },
+ {
+  "name": "sharePointSetup#intake",
+  "url": "/api/sharepoint/publication-intake",
+  "code": 400,
+  "json": {
+   "type": "about:blank",
+   "title": "Bad Request",
+   "status": 400,
+   "detail": "Choose credentialId, siteId, driveId, catalog, register, schema before saving.",
+   "error": "invalid_setup",
+   "message": "Choose credentialId, siteId, driveId, catalog, register, schema before saving."
+  }
+ },
+ {
+  "name": "ownership#validatePolicy",
+  "url": "/api/ownership/validate-policy",
+  "code": 200,
+  "json": {
+   "valid": true,
+   "policy": "delete"
+  }
+ },
+ {
+  "name": "migrationSources#preview",
+  "url": "/api/migration-sources/preview",
+  "code": 400,
+  "json": null
+ },
+ {
+  "name": "migrationSources#validateMapping",
+  "url": "/api/migration-sources/column-mapping/validate",
+  "code": 400,
+  "json": {
+   "type": "about:blank",
+   "title": "Bad Request",
+   "status": 400,
+   "valid": false,
+   "errors": [
+    "A column mapping with no columns cannot read a file."
+   ]
+  }
+ },
+ {
+  "name": "gatewayAuthorize#authorize",
+  "url": "/api/gateway/authorize",
+  "code": 401,
+  "json": {
+   "type": "about:blank",
+   "title": "Unauthorized",
+   "status": 401,
+   "allowed": false,
+   "reason": "server_not_authorized"
+  }
+ },
+ {
+  "name": "gateways#testBinding",
+  "url": "/api/gateways/registry-binding/test",
+  "code": 200,
+  "json": {
+   "ok": true,
+   "message": "The binding resolves to OpenRegister on this instance.",
+   "binding": {
+    "kind": "openregister",
+    "name": "OpenRegister",
+    "baseUrl": ""
+   }
+  }
+ },
+ {
+  "name": "connections#probe",
+  "url": "/api/connections/probe",
+  "code": 400,
+  "json": {
+   "type": "about:blank",
+   "title": "Bad Request",
+   "status": 400,
+   "detail": "Name the app whose connections to check.",
+   "error": "Name the app whose connections to check."
+  }
+ },
+ {
+  "name": "configuration#previewImport",
+  "url": "/api/configurations/import/preview",
+  "code": 400,
+  "json": {
+   "type": "about:blank",
+   "title": "Bad Request",
+   "status": 400,
+   "detail": "Request must carry a JSON configuration document under \"document\"",
+   "error": "Request must carry a JSON configuration document under \"document\""
+  }
+ },
+ {
+  "name": "configuration#import",
+  "url": "/api/configurations/import",
+  "code": 400,
+  "json": {
+   "type": "about:blank",
+   "title": "Bad Request",
+   "status": 400,
+   "detail": "Import requires explicit confirmation \u2014 preview first, then send confirmed: true",
+   "error": "Import requires explicit confirmation \u2014 preview first, then send confirmed: true"
+  }
+ },
+ {
+  "name": "environment#create",
+  "url": "/api/environments",
+  "code": 400,
+  "json": {
+   "type": "about:blank",
+   "title": "Bad Request",
+   "status": 400,
+   "detail": "Environment requires a sourceRef pointing at an existing Source object.",
+   "error": "Environment requires a sourceRef pointing at an existing Source object."
+  }
+ },
+ {
+  "name": "promotion#preview",
+  "url": "/api/promotions/preview",
+  "code": 400,
+  "json": {
+   "type": "about:blank",
+   "title": "Bad Request",
+   "status": 400,
+   "detail": "Request must carry \"configurationId\" and \"targetEnvironmentSlug\"",
+   "error": "Request must carry \"configurationId\" and \"targetEnvironmentSlug\""
+  }
+ },
+ {
+  "name": "promotion#confirm",
+  "url": "/api/promotions",
+  "code": 400,
+  "json": {
+   "type": "about:blank",
+   "title": "Bad Request",
+   "status": 400,
+   "detail": "Promotion requires explicit confirmation \u2014 preview first, then send confirmed: true",
+   "error": "Promotion requires explicit confirmation \u2014 preview first, then send confirmed: true"
+  }
+ },
+ {
+  "name": "objectenApi#search",
+  "url": "/api/v2/objects/search",
+  "code": 401,
+  "json": {
+   "type": "about:blank",
+   "title": "Refused",
+   "status": 401,
+   "detail": "This API is reached with an \"Authorization: Token <key>\" header."
+  }
+ },
+ {
+  "name": "objectenApi#createObject",
+  "url": "/api/v2/objects",
+  "code": 401,
+  "json": {
+   "type": "about:blank",
+   "title": "Refused",
+   "status": 401,
+   "detail": "This API is reached with an \"Authorization: Token <key>\" header."
+  }
+ },
+ {
+  "name": "expressionSource#add",
+  "url": "/api/admin/expression-sources/env",
+  "code": 422,
+  "json": {
+   "type": "about:blank",
+   "title": "Unprocessable Content",
+   "status": 422,
+   "detail": "An empty entry is refused: an empty allowlist entry reads as \"everything\", which is the opposite of a list.",
+   "error": "An empty entry is refused: an empty allowlist entry reads as \"everything\", which is the opposite of a list."
+  }
+ },
+ {
+  "name": "mappingLookup#add",
+  "url": "/api/admin/mapping-lookups",
+  "code": 422,
+  "json": {
+   "type": "about:blank",
+   "title": "Unprocessable Content",
+   "status": 422,
+   "detail": "\"\" is refused: name one schema as register/schema, without a wildcard.",
+   "error": "\"\" is refused: name one schema as register/schema, without a wildcard."
+  }
+ }
+]

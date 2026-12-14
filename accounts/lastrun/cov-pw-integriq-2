@@ -1,1 +1,1 @@
-2026-12-13T20:22:41Z cc-6 1 scenario covered (rule-pipeline detail), integriq#4800 open, merge refused; Rules index/Add Rule scenarios describe a page the app no longer has (spec needs updating); stack setup ~6 min, needs PLAYWRIGHT_BROWSERS_PATH symlink 1243->1255 and INTEGRIQ_E2E_ALLOW_SHARED_INSTANCE=http://localhost:8080
+2026-12-14T02:51:37Z cc-1 no PR: sync/mapping/job/run-modal specs describe screens not mounted (Flows replaced them), see app-lanes/log/cov-pw-integriq-2.md

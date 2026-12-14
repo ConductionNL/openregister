@@ -155,3 +155,4 @@ build-launchpad	20	app-lanes/prompts/build-lane.md	LANE=build-launchpad REPO=lau
 build-larpinq	20	app-lanes/prompts/build-lane.md	LANE=build-larpinq REPO=larpinq	any
 build-planninq	20	app-lanes/prompts/build-lane.md	LANE=build-planninq REPO=planninq	any
 build-versioniq	20	app-lanes/prompts/build-lane.md	LANE=build-versioniq REPO=versioniq	any
+or-phpunit-memory	10	app-lanes/prompts/or-phpunit-memory.md	LANE=or-phpunit-memory	opus

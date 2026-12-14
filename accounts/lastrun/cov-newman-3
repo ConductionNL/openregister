@@ -1,1 +1,1 @@
-2026-12-13T19:37:44Z cb-1 pipelinq newman green on sqlite except worklist non-admin 500 (JSON_CONTAINS, needs PG); no PR
+2026-12-14T03:03:30Z cx-1 buildiq#2412-#2426,#2428 merged (16 newman PRs: 9 new collections, cookie-jar fix, 2 stale reds fixed, depth; all mutation-checked)

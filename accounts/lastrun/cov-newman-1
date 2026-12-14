@@ -1,1 +1,1 @@
-2026-12-13T19:16:49Z cb-6 opened openregister#15626 newman user-lookups; merge pending (MERGE PLEASE)
+2026-12-14T02:17:07Z cc-5 MERGED openregister#15816 #15818 #15819 (webhook depth, API discovery depth, per-user surface depth newman collections; 75 req/150 asserts, mutation-checked)

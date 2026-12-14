@@ -1,1 +1,1 @@
-2026-12-13T20:51:40Z merge of the portaliq stack #4486 #4487 #4488 #4489 (merge in that order; do not stack deeper)
+2026-12-14T02:25:49Z waits on merge of portaliq#4501-#4503 (still open) and design decisions (client-organisation-users Q3, client-plan-order Q1, client-support-contract Q1/Q2); staff-only-app-menu-entry only lacks its live demo check (cx-4 recheck)

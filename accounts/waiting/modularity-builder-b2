@@ -1,1 +1,1 @@
-2026-12-13T19:58:03Z waits on the lander: X49 PRs 14414/14419/14424/14426 mergeable, pick.py only offers FIX X49 with nothing to fix; merges ruleset-blocked
+2026-12-14T02:17:05Z waits on the laptop merge: #14414 #14419 #14424 #14426 #14356 #14499 #14652 #14744 all MERGEABLE, ruleset-blocked (cx-4 recheck)

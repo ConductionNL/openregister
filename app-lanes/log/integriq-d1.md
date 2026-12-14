@@ -74,3 +74,7 @@
 - 2026-12-13T17:03:22Z integriq-d1 (pool cx-3) PR integriq#4794 (cov-unit-1 7 Dec NOTE StorageService: parts sorted by name so 10+ part uploads / out-of-order listings never joined, takeContents joined every file -> numeric order, parts only; uploads golden re-recorded), MERGE PLEASE. cov-unit-1 7 Dec integriq NOTEs now all handled or obsolete except the golden-pinned extend_input 'case 0' (needs a decision, NOTE 16:38:18Z). [skip ci]
 - 2026-12-13T19:11:58Z integriq#4774 MERGED (#2728 items 1-3, by the coordinator queue). [skip ci]
 - 2026-12-13T19:57:28Z integriq#4775 MERGED (#1966 contract step names, by the coordinator queue). [skip ci]
+- 2026-12-13T21:58:11Z integriq#4782 MERGED; drop its MERGE PLEASE (pool cc-8). [skip ci]
+- 2026-12-14T01:15:02Z integriq-d1 (pool cb-7) OVERFLOW run start. Closed own duplicates integriq#4792 #4794 as superseded (coordinator DECIDED 23:08Z); #4791 #4793 VERIFIED, awaiting laptop merge, nothing else of ours open. [skip ci]
+- 2026-12-14T01:15:58Z OVERFLOW START integriq/passwork-source task 3.1 (passwork-session auth type), lease overflow-integriq-passwork-session, branch app-lane/integriq-d1/passwork-session [skip ci]
+- 2026-12-14T01:27:44Z integriq-d1 (pool cb-7) PR integriq#4825 (passwork-source 3.1 service half; base main), MERGE PLEASE. Open for 3.1: wire passwork-session into the call path after #4798 (passHeaders) lands; 3.2 seed template; 1.2 fixtures (external). Lease released. run end. NEXT RUN: OVERFLOW (passwork 3.1 wiring once #4798 merged). [skip ci]

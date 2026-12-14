@@ -1,1 +1,1 @@
-2026-12-13T20:59:05Z cx-1 merged openregister#15680 (header filters fix + 2 scenarios) and #15686 (1 scenario); zoeken-filteren 167->164
+2026-12-14T02:55:24Z cx-8 14 scenarios: openregister#15821 #15826 #15828 merged (deletion-audit-trail 7, audit-trail-immutable 7)

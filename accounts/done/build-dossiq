@@ -1,0 +1,1 @@
+2026-12-14T02:26:05Z cb-8 finished: every open change in dossiq openspec/changes (14, main b9a2d7e9) has only externally gated tasks (one-release-later removals, upstream Mail RFC 8058 header, Q-dossiq-L6-4, frankendesk lane FD pins, nextcloud-vue/openregister surfaces of lane L1, integriq transports). Delete this file when a new buildable change lands.
