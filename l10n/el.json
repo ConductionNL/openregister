@@ -1,5 +1,10 @@
 {
     "translations": {
+        "The object id does not match the table's composite key shape.": "Το αναγνωριστικό του αντικειμένου δεν ταιριάζει με τη μορφή του σύνθετου κλειδιού του πίνακα.",
+        "A constraint on the external table was violated.": "Παραβιάστηκε ένας περιορισμός του εξωτερικού πίνακα.",
+        "Property \"%s\" is not a column of the external table.": "Η ιδιότητα \"%s\" δεν είναι στήλη του εξωτερικού πίνακα.",
+        "Property \"%s\" must be a scalar value.": "Η ιδιότητα \"%s\" πρέπει να είναι βαθμωτή τιμή.",
+        "Composite-key inserts must supply every key column; \"%s\" is missing.": "Οι εισαγωγές με σύνθετο κλειδί πρέπει να περιέχουν κάθε στήλη του κλειδιού· λείπει η \"%s\".",
         "Name a policy (move, copy or drop) for the schemas the transfer reaches: %s": "Ορίστε μια πολιτική (move, copy ή drop) για τα σχήματα στα οποία φτάνει η μεταφορά: %s",
         "These objects belong to another organisation than the one the transfer leaves and cannot be moved; copy or drop them: %s": "Αυτά τα αντικείμενα ανήκουν σε άλλον οργανισμό από αυτόν που αφήνει η μεταφορά και δεν μπορούν να μετακινηθούν· αντιγράψτε τα ή παραλείψτε τα: %s",
         "The transfer reaches an object you may not read: %s": "Η μεταφορά φτάνει σε αντικείμενο που δεν επιτρέπεται να διαβάσετε: %s",

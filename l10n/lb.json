@@ -1,5 +1,10 @@
 {
     "translations": {
+        "The object id does not match the table's composite key shape.": "D'ID vum Objet passt net op d'Form vum zesummegesate Schlëssel vun der Tabell.",
+        "A constraint on the external table was violated.": "Eng Beschränkung vun der externer Tabell gouf verletzt.",
+        "Property \"%s\" is not a column of the external table.": "D'Eegenschaft \"%s\" ass keng Kolonn vun der externer Tabell.",
+        "Property \"%s\" must be a scalar value.": "D'Eegenschaft \"%s\" muss e skalare Wäert sinn.",
+        "Composite-key inserts must supply every key column; \"%s\" is missing.": "Insertiounen mat zesummegesate Schlëssel mussen all Schlësselkolonn uginn; \"%s\" feelt.",
         "Name a policy (move, copy or drop) for the schemas the transfer reaches: %s": "Gitt eng Politik (move, copy oder drop) fir d'Schemaen un, déi den Transfert erreecht: %s",
         "These objects belong to another organisation than the one the transfer leaves and cannot be moved; copy or drop them: %s": "Dës Objeten gehéieren zu enger anerer Organisatioun wéi där, déi den Transfert verléisst, a kënnen net verréckelt ginn; kopéiert se oder loosst se ewech: %s",
         "The transfer reaches an object you may not read: %s": "Den Transfert erreecht en Objet, deen Dir net liese dierft: %s",

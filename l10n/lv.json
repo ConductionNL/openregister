@@ -1,5 +1,10 @@
 {
     "translations": {
+        "The object id does not match the table's composite key shape.": "Objekta ID neatbilst tabulas saliktās atslēgas formai.",
+        "A constraint on the external table was violated.": "Ārējās tabulas ierobežojums tika pārkāpts.",
+        "Property \"%s\" is not a column of the external table.": "Rekvizīts \"%s\" nav ārējās tabulas kolonna.",
+        "Property \"%s\" must be a scalar value.": "Rekvizīta \"%s\" vērtībai jābūt skalāram.",
+        "Composite-key inserts must supply every key column; \"%s\" is missing.": "Ievietojumos ar salikto atslēgu jānorāda katra atslēgas kolonna; trūkst \"%s\".",
         "Name a policy (move, copy or drop) for the schemas the transfer reaches: %s": "Norādiet politiku (move, copy vai drop) shēmām, līdz kurām sniedzas pārsūtīšana: %s",
         "These objects belong to another organisation than the one the transfer leaves and cannot be moved; copy or drop them: %s": "Šie objekti pieder citai organizācijai, nevis tai, no kuras notiek pārsūtīšana, un tos nevar pārvietot; kopējiet vai izlaidiet tos: %s",
         "The transfer reaches an object you may not read: %s": "Pārsūtīšana sasniedz objektu, kuru jums nav atļauts lasīt: %s",

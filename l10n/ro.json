@@ -1,5 +1,10 @@
 {
     "translations": {
+        "The object id does not match the table's composite key shape.": "Id-ul obiectului nu corespunde formei cheii compuse a tabelului.",
+        "A constraint on the external table was violated.": "O constrângere a tabelului extern a fost încălcată.",
+        "Property \"%s\" is not a column of the external table.": "Proprietatea \"%s\" nu este o coloană a tabelului extern.",
+        "Property \"%s\" must be a scalar value.": "Proprietatea \"%s\" trebuie să fie o valoare scalară.",
+        "Composite-key inserts must supply every key column; \"%s\" is missing.": "Inserările cu cheie compusă trebuie să furnizeze fiecare coloană a cheii; lipsește \"%s\".",
         "Name a policy (move, copy or drop) for the schemas the transfer reaches: %s": "Indicați o politică (move, copy sau drop) pentru schemele la care ajunge transferul: %s",
         "These objects belong to another organisation than the one the transfer leaves and cannot be moved; copy or drop them: %s": "Aceste obiecte aparțin altei organizații decât cea pe care o părăsește transferul și nu pot fi mutate; copiați-le sau renunțați la ele: %s",
         "The transfer reaches an object you may not read: %s": "Transferul ajunge la un obiect pe care nu aveți voie să îl citiți: %s",

@@ -1,5 +1,10 @@
 {
     "translations": {
+        "The object id does not match the table's composite key shape.": "Objektets ID passer ikke til formen på tabellens sammensatte nøkkel.",
+        "A constraint on the external table was violated.": "En begrensning på den eksterne tabellen ble brutt.",
+        "Property \"%s\" is not a column of the external table.": "Egenskapen \"%s\" er ikke en kolonne i den eksterne tabellen.",
+        "Property \"%s\" must be a scalar value.": "Egenskapen \"%s\" må være en skalarverdi.",
+        "Composite-key inserts must supply every key column; \"%s\" is missing.": "Innsettinger med sammensatt nøkkel må oppgi alle nøkkelkolonner; \"%s\" mangler.",
         "Name a policy (move, copy or drop) for the schemas the transfer reaches: %s": "Angi en policy (move, copy eller drop) for skjemaene overføringen når: %s",
         "These objects belong to another organisation than the one the transfer leaves and cannot be moved; copy or drop them: %s": "Disse objektene tilhører en annen organisasjon enn den overføringen forlater, og kan ikke flyttes; kopier dem eller utelat dem: %s",
         "The transfer reaches an object you may not read: %s": "Overføringen når et objekt du ikke har lov til å lese: %s",

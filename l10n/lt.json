@@ -1,5 +1,10 @@
 {
     "translations": {
+        "The object id does not match the table's composite key shape.": "Objekto ID neatitinka lentelės sudėtinio rakto formos.",
+        "A constraint on the external table was violated.": "Pažeistas išorinės lentelės apribojimas.",
+        "Property \"%s\" is not a column of the external table.": "Savybė \"%s\" nėra išorinės lentelės stulpelis.",
+        "Property \"%s\" must be a scalar value.": "Savybės \"%s\" reikšmė turi būti skaliarinė.",
+        "Composite-key inserts must supply every key column; \"%s\" is missing.": "Įterpiant su sudėtiniu raktu būtina pateikti kiekvieną rakto stulpelį; trūksta \"%s\".",
         "Name a policy (move, copy or drop) for the schemas the transfer reaches: %s": "Nurodykite politiką (move, copy arba drop) schemoms, kurias pasiekia perkėlimas: %s",
         "These objects belong to another organisation than the one the transfer leaves and cannot be moved; copy or drop them: %s": "Šie objektai priklauso kitai organizacijai nei ta, iš kurios vykdomas perkėlimas, todėl jų perkelti negalima; nukopijuokite arba praleiskite juos: %s",
         "The transfer reaches an object you may not read: %s": "Perkėlimas pasiekia objektą, kurio jums neleidžiama skaityti: %s",

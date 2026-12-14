@@ -1,5 +1,10 @@
 {
     "translations": {
+        "The object id does not match the table's composite key shape.": "L'id da l'object na correspunda betg a la furma da la clav cumponida da la tabella.",
+        "A constraint on the external table was violated.": "Ina restricziun da la tabella externa è vegnida violada.",
+        "Property \"%s\" is not a column of the external table.": "La caracteristica \"%s\" n'è betg ina colonna da la tabella externa.",
+        "Property \"%s\" must be a scalar value.": "La caracteristica \"%s\" sto esser ina valur scalara.",
+        "Composite-key inserts must supply every key column; \"%s\" is missing.": "Inserziuns cun clav cumponida ston inditgar mintga colonna da la clav; \"%s\" manca.",
         "Name a policy (move, copy or drop) for the schemas the transfer reaches: %s": "Inditgai ina politica (move, copy u drop) per ils schemas che il transferiment cuntanscha: %s",
         "These objects belong to another organisation than the one the transfer leaves and cannot be moved; copy or drop them: %s": "Quests objects tutgan ad in'autra organisaziun che quella che il transferiment banduna e na pon betg vegnir spustads; copiai u laschai els davent: %s",
         "The transfer reaches an object you may not read: %s": "Il transferiment cuntanscha in object che Vus na dastgais betg leger: %s",

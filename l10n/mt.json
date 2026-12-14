@@ -1,5 +1,10 @@
 {
     "translations": {
+        "The object id does not match the table's composite key shape.": "L-id tal-oġġett ma jaqbilx mal-forma taċ-ċavetta komposta tat-tabella.",
+        "A constraint on the external table was violated.": "Ġie miksur limitu tat-tabella esterna.",
+        "Property \"%s\" is not a column of the external table.": "Il-proprjetà \"%s\" mhijiex kolonna tat-tabella esterna.",
+        "Property \"%s\" must be a scalar value.": "Il-proprjetà \"%s\" trid tkun valur skalari.",
+        "Composite-key inserts must supply every key column; \"%s\" is missing.": "Inserzjonijiet b'ċavetta komposta jridu jagħtu kull kolonna taċ-ċavetta; \"%s\" nieqsa.",
         "Name a policy (move, copy or drop) for the schemas the transfer reaches: %s": "Semmi politika (move, copy jew drop) għall-iskemi li jilħaq it-trasferiment: %s",
         "These objects belong to another organisation than the one the transfer leaves and cannot be moved; copy or drop them: %s": "Dawn l-oġġetti jappartjenu lil organizzazzjoni oħra minn dik li jħalli t-trasferiment u ma jistgħux jiġu mċaqilqa; ikkopjahom jew warrabhom: %s",
         "The transfer reaches an object you may not read: %s": "It-trasferiment jilħaq oġġett li m'għandekx permess taqra: %s",

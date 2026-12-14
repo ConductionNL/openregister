@@ -1,5 +1,10 @@
 {
     "translations": {
+        "The object id does not match the table's composite key shape.": "Ідэнтыфікатар аб'екта не адпавядае форме састаўнога ключа табліцы.",
+        "A constraint on the external table was violated.": "Парушана абмежаванне знешняй табліцы.",
+        "Property \"%s\" is not a column of the external table.": "Уласцівасць \"%s\" не з'яўляецца слупком знешняй табліцы.",
+        "Property \"%s\" must be a scalar value.": "Уласцівасць \"%s\" павінна мець скалярнае значэнне.",
+        "Composite-key inserts must supply every key column; \"%s\" is missing.": "Устаўка са састаўным ключом павінна ўтрымліваць кожны слупок ключа; \"%s\" адсутнічае.",
         "Name a policy (move, copy or drop) for the schemas the transfer reaches: %s": "Укажыце палітыку (move, copy або drop) для схем, да якіх даходзіць перанос: %s",
         "These objects belong to another organisation than the one the transfer leaves and cannot be moved; copy or drop them: %s": "Гэтыя аб'екты належаць іншай арганізацыі, чым тая, з якой адбываецца перанос, і не могуць быць перанесены; скапіруйце або адкіньце іх: %s",
         "The transfer reaches an object you may not read: %s": "Перанос даходзіць да аб'екта, які вам нельга чытаць: %s",

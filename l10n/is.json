@@ -1,5 +1,10 @@
 {
     "translations": {
+        "The object id does not match the table's composite key shape.": "Auðkenni hlutarins passar ekki við lögun samsetta lykils töflunnar.",
+        "A constraint on the external table was violated.": "Brotið var gegn skilyrði ytri töflunnar.",
+        "Property \"%s\" is not a column of the external table.": "Eigindin \"%s\" er ekki dálkur í ytri töflunni.",
+        "Property \"%s\" must be a scalar value.": "Eigindin \"%s\" verður að vera einfalt gildi.",
+        "Composite-key inserts must supply every key column; \"%s\" is missing.": "Innsetningar með samsettum lykli verða að tilgreina alla lykildálka; \"%s\" vantar.",
         "Name a policy (move, copy or drop) for the schemas the transfer reaches: %s": "Tilgreindu stefnu (move, copy eða drop) fyrir skemun sem flutningurinn nær til: %s",
         "These objects belong to another organisation than the one the transfer leaves and cannot be moved; copy or drop them: %s": "Þessir hlutir tilheyra öðrum samtökum en þeim sem flutningurinn fer frá og ekki er hægt að færa þá; afritaðu þá eða slepptu þeim: %s",
         "The transfer reaches an object you may not read: %s": "Flutningurinn nær til hlutar sem þú mátt ekki lesa: %s",

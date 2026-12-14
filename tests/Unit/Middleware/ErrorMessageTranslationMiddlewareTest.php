@@ -4615,4 +4615,51 @@ class ErrorMessageTranslationMiddlewareTest extends TestCase {
 		}
 	}//end testTheObjectGraphTransferRefusalsAreTranslatedEverywhere()
 
+	/**
+	 * The external-table write refusals that carry no SQLSTATE (composite id shape, generic constraint, unknown or
+	 * non-scalar property, missing composite key column), which ObjectSourceErrorMiddleware answers in `error`, read
+	 * in the Dutch catalogue's words with the column in place, and each is translated in every backend locale but
+	 * English (#1904).
+	 *
+	 * @return void
+	 */
+	public function testTheExternalTableShapeRefusalsAreTranslatedEverywhere(): void {
+		$nl   = json_decode((string)file_get_contents(__DIR__ . '/../../../l10n/nl.json'), true)['translations'];
+		$l10n = $this->createMock(IL10N::class);
+		$l10n->method('t')->willReturnCallback(
+			static fn (string $text, array $parameters=[]): string => vsprintf(($nl[$text] ?? $text), $parameters)
+		);
+		$middleware = new ErrorMessageTranslationMiddleware(l10n: $l10n);
+
+		$cases = [
+			["The object id does not match the table's composite key shape.", null, 400],
+			['A constraint on the external table was violated.', null, 422],
+			['Property "%s" is not a column of the external table.', 'postcode', 400],
+			['Property "%s" must be a scalar value.', 'postcode', 400],
+			['Composite-key inserts must supply every key column; "%s" is missing.', 'order_id', 400],
+		];
+		foreach ($cases as [$key, $value, $status]) {
+			$sent     = $key;
+			$expected = $nl[$key];
+			if ($value !== null) {
+				$sent     = sprintf($key, $value);
+				$expected = sprintf($nl[$key], $value);
+				$this->assertContains($key, ErrorMessageTranslationMiddleware::TEMPLATES, $key);
+			}
+
+			$out = $middleware->afterController(null, 'x', new JSONResponse(['error' => $sent], $status));
+			$this->assertSame($expected, $out->getData()['error'], $key);
+			$this->assertNotSame($sent, $out->getData()['error'], $key);
+
+			foreach (glob(__DIR__ . '/../../../l10n/*.json') as $file) {
+				$translations = json_decode((string)file_get_contents($file), true)['translations'];
+				$this->assertArrayHasKey($key, $translations, basename($file));
+				if (basename($file) !== 'en.json') {
+					$this->assertNotSame($key, $translations[$key], basename($file));
+					$this->assertSame(substr_count($key, '%s'), substr_count($translations[$key], '%s'), basename($file));
+				}
+			}
+		}
+	}//end testTheExternalTableShapeRefusalsAreTranslatedEverywhere()
+
 }//end class

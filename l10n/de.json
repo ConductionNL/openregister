@@ -1,5 +1,10 @@
 {
     "translations": {
+        "The object id does not match the table's composite key shape.": "Die Objekt-ID passt nicht zur Form des zusammengesetzten Schlüssels der Tabelle.",
+        "A constraint on the external table was violated.": "Eine Bedingung der externen Tabelle wurde verletzt.",
+        "Property \"%s\" is not a column of the external table.": "Die Eigenschaft \"%s\" ist keine Spalte der externen Tabelle.",
+        "Property \"%s\" must be a scalar value.": "Die Eigenschaft \"%s\" muss ein skalarer Wert sein.",
+        "Composite-key inserts must supply every key column; \"%s\" is missing.": "Einfügungen mit zusammengesetztem Schlüssel müssen jede Schlüsselspalte angeben; \"%s\" fehlt.",
         "Name a policy (move, copy or drop) for the schemas the transfer reaches: %s": "Nennen Sie eine Richtlinie (move, copy oder drop) für die Schemas, die die Übertragung erreicht: %s",
         "These objects belong to another organisation than the one the transfer leaves and cannot be moved; copy or drop them: %s": "Diese Objekte gehören zu einer anderen Organisation als der, die die Übertragung verlässt, und können nicht verschoben werden; kopieren oder verwerfen Sie sie: %s",
         "The transfer reaches an object you may not read: %s": "Die Übertragung erreicht ein Objekt, das Sie nicht lesen dürfen: %s",

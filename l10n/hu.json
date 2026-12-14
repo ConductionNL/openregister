@@ -1,5 +1,10 @@
 {
     "translations": {
+        "The object id does not match the table's composite key shape.": "Az objektum azonosítója nem illeszkedik a tábla összetett kulcsának alakjához.",
+        "A constraint on the external table was violated.": "A külső tábla egyik megkötése sérült.",
+        "Property \"%s\" is not a column of the external table.": "A(z) \"%s\" tulajdonság nem oszlopa a külső táblának.",
+        "Property \"%s\" must be a scalar value.": "A(z) \"%s\" tulajdonság értékének skalárnak kell lennie.",
+        "Composite-key inserts must supply every key column; \"%s\" is missing.": "Az összetett kulcsú beszúrásnak minden kulcsoszlopot meg kell adnia; \"%s\" hiányzik.",
         "Name a policy (move, copy or drop) for the schemas the transfer reaches: %s": "Adjon meg szabályt (move, copy vagy drop) azokhoz a sémákhoz, amelyeket az átvitel elér: %s",
         "These objects belong to another organisation than the one the transfer leaves and cannot be moved; copy or drop them: %s": "Ezek az objektumok más szervezethez tartoznak, mint amelyet az átvitel elhagy, ezért nem helyezhetők át; másolja vagy hagyja ki őket: %s",
         "The transfer reaches an object you may not read: %s": "Az átvitel olyan objektumot ér el, amelyet nem olvashat: %s",

@@ -1,5 +1,10 @@
 {
     "translations": {
+        "The object id does not match the table's composite key shape.": "Nesne kimliği, tablonun bileşik anahtar biçimiyle eşleşmiyor.",
+        "A constraint on the external table was violated.": "Harici tablonun bir kısıtı ihlal edildi.",
+        "Property \"%s\" is not a column of the external table.": "\"%s\" özelliği harici tablonun bir sütunu değil.",
+        "Property \"%s\" must be a scalar value.": "\"%s\" özelliği skaler bir değer olmalıdır.",
+        "Composite-key inserts must supply every key column; \"%s\" is missing.": "Bileşik anahtarlı eklemeler her anahtar sütununu vermelidir; \"%s\" eksik.",
         "Name a policy (move, copy or drop) for the schemas the transfer reaches: %s": "Aktarımın ulaştığı şemalar için bir ilke (move, copy veya drop) belirtin: %s",
         "These objects belong to another organisation than the one the transfer leaves and cannot be moved; copy or drop them: %s": "Bu nesneler, aktarımın ayrıldığı kuruluştan farklı bir kuruluşa ait olduğundan taşınamaz; bunları kopyalayın veya bırakın: %s",
         "The transfer reaches an object you may not read: %s": "Aktarım, okuma izniniz olmayan bir nesneye ulaşıyor: %s",

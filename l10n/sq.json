@@ -1,5 +1,10 @@
 {
     "translations": {
+        "The object id does not match the table's composite key shape.": "Id-ja e objektit nuk përputhet me formën e çelësit të përbërë të tabelës.",
+        "A constraint on the external table was violated.": "U shkel një kufizim i tabelës së jashtme.",
+        "Property \"%s\" is not a column of the external table.": "Vetia \"%s\" nuk është kolonë e tabelës së jashtme.",
+        "Property \"%s\" must be a scalar value.": "Vetia \"%s\" duhet të jetë vlerë skalare.",
+        "Composite-key inserts must supply every key column; \"%s\" is missing.": "Futjet me çelës të përbërë duhet të japin çdo kolonë të çelësit; mungon \"%s\".",
         "Name a policy (move, copy or drop) for the schemas the transfer reaches: %s": "Emërtoni një politikë (move, copy ose drop) për skemat ku arrin transferimi: %s",
         "These objects belong to another organisation than the one the transfer leaves and cannot be moved; copy or drop them: %s": "Këto objekte i përkasin një organizate tjetër nga ajo që lë transferimi dhe nuk mund të zhvendosen; kopjojini ose hiqini: %s",
         "The transfer reaches an object you may not read: %s": "Transferimi arrin te një objekt që nuk keni leje ta lexoni: %s",

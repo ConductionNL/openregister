@@ -1,5 +1,10 @@
 {
     "translations": {
+        "The object id does not match the table's composite key shape.": "Ідентифікатор об'єкта не відповідає формі складеного ключа таблиці.",
+        "A constraint on the external table was violated.": "Порушено обмеження зовнішньої таблиці.",
+        "Property \"%s\" is not a column of the external table.": "Властивість \"%s\" не є стовпцем зовнішньої таблиці.",
+        "Property \"%s\" must be a scalar value.": "Властивість \"%s\" повинна мати скалярне значення.",
+        "Composite-key inserts must supply every key column; \"%s\" is missing.": "Вставки зі складеним ключем повинні містити кожен стовпець ключа; бракує \"%s\".",
         "Name a policy (move, copy or drop) for the schemas the transfer reaches: %s": "Укажіть політику (move, copy або drop) для схем, до яких доходить перенесення: %s",
         "These objects belong to another organisation than the one the transfer leaves and cannot be moved; copy or drop them: %s": "Ці об'єкти належать іншій організації, ніж та, з якої виконується перенесення, і їх не можна перемістити; скопіюйте або відкиньте їх: %s",
         "The transfer reaches an object you may not read: %s": "Перенесення доходить до об'єкта, який вам не дозволено читати: %s",
