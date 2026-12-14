@@ -629,4 +629,20 @@ final class BulkJobsControllerTest extends TestCase {
 
 		$this->assertSame(401, $this->controller()->download(5)->getStatus());
 	}
+
+	public function testTheOutcomeFileReadsAFullPageAgainAndQuotesEveryCell(): void {
+		$this->signIn('coordinator');
+		$this->jobMapper->method('find')->willReturn($this->job());
+		$full = array_fill(0, 500, $this->member('zaak-1', BulkJobMember::OUTCOME_APPLIED, 'a "quoted" reason'));
+		$this->service->expects($this->exactly(2))->method('members')
+			->willReturnOnConsecutiveCalls($full, []);
+
+		$response = $this->controller()->download(5);
+		$lines = explode("\n", $response->render());
+
+		$this->assertStringContainsString('bulk-job-job-uuid.csv', $response->getHeaders()['Content-Disposition']);
+		$this->assertCount(502, $lines);
+		$this->assertSame('', $lines[501]);
+		$this->assertSame('"zaak-1","applied","a ""quoted"" reason","","no"', $lines[1]);
+	}
 }

@@ -25,6 +25,7 @@ use RuntimeException;
  * @uses   \OCA\OpenRegister\Db\ObjectEntity
  * @uses   \OCA\OpenRegister\Contract\RegisterSchemaSlugs
  * @uses   \OCA\OpenRegister\Service\Sharing\SharePrincipalDeriver
+ * @uses   \OCA\OpenRegister\Service\Sharing\CredentialGrantPass
  */
 final class CredentialShareGrantMigrationEdgeTest extends TestCase {
 

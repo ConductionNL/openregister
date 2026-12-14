@@ -151,7 +151,7 @@ final class FormLinkServiceLinkWritesTest extends TestCase {
 			static fn (string $col, mixed $param): string => $col . '=' . (string)$param
 		);
 		$qb = $this->createMock(IQueryBuilder::class);
-		foreach (['select', 'where', 'orderBy'] as $fluent) {
+		foreach (['select', 'where', 'andWhere', 'setMaxResults', 'orderBy'] as $fluent) {
 			$qb->method($fluent)->willReturnSelf();
 		}
 
@@ -197,6 +197,15 @@ final class FormLinkServiceLinkWritesTest extends TestCase {
 	}//end rows()
 
 	/**
+	 * The ownership read's answer: the caller owns the form.
+	 *
+	 * @return IResult
+	 */
+	private function owned(): IResult {
+		return $this->rows([['id' => 5]]);
+	}//end owned()
+
+	/**
 	 * A stored link row.
 	 *
 	 * @param integer      $formId       The form id.
@@ -220,7 +229,7 @@ final class FormLinkServiceLinkWritesTest extends TestCase {
 		$this->login('alice');
 		$this->appManager->method('isInstalled')->with('forms')->willReturn(true);
 		$expires = time() + 86400;
-		$this->queries([$this->rows([['id' => 5, 'hash' => 'h5', 'title' => 'Intake', 'expires' => $expires, 'state' => 0]])]);
+		$this->queries([$this->owned(), $this->rows([['id' => 5, 'hash' => 'h5', 'title' => 'Intake', 'expires' => $expires, 'state' => 0]])]);
 		$this->mapper->expects($this->once())->method('findFormLink')->with('obj-1', 5)->willReturn(null);
 
 		$scope = (new FormLinkScope('obj-1', 3))->inSchema(9);
@@ -237,8 +246,8 @@ final class FormLinkServiceLinkWritesTest extends TestCase {
 		$this->assertSame('open', $link->getStatus());
 		$this->assertSame($expires, $link->getExpiresAt()->getTimestamp());
 		$this->assertInstanceOf(DateTime::class, $link->getLinkedAt());
-		$this->assertSame(['forms_v2_forms'], $this->tables);
-		$this->assertSame([5], $this->params);
+		$this->assertSame(['forms_v2_forms', 'forms_v2_forms'], $this->tables);
+		$this->assertSame([5, 'alice', 5], $this->params);
 	}//end testLinkFormToSnapshotsTheFormRow()
 
 	/**
@@ -249,7 +258,7 @@ final class FormLinkServiceLinkWritesTest extends TestCase {
 	public function testLinkFormToWithoutExpiryKeepsExpiresAtNull(): void {
 		$this->login();
 		$this->appManager->method('isInstalled')->willReturn(true);
-		$this->queries([$this->rows([['id' => 5, 'state' => 2]])]);
+		$this->queries([$this->owned(), $this->rows([['id' => 5, 'state' => 2]])]);
 		$this->mapper->method('findFormLink')->willReturn(null);
 
 		$link = $this->service->linkFormTo(new FormLinkScope('obj-1', 3), 5);
@@ -262,24 +271,42 @@ final class FormLinkServiceLinkWritesTest extends TestCase {
 	}//end testLinkFormToWithoutExpiryKeepsExpiresAtNull()
 
 	/**
-	 * A form id that NC Forms does not know is linked without metadata.
+	 * A form id the caller does not own (or NC Forms does not know) is refused as not found.
 	 *
 	 * @return void
 	 */
-	public function testLinkFormToUnknownFormInsertsBareRow(): void {
-		$this->login();
+	public function testLinkFormToAFormTheCallerDoesNotOwnIsRefused(): void {
+		$this->login('mallory');
 		$this->appManager->method('isInstalled')->willReturn(true);
 		$this->queries([$this->rows([])]);
 		$this->mapper->method('findFormLink')->willReturn(null);
+		$this->mapper->expects($this->never())->method('insert');
 
-		$link = $this->service->linkFormTo(new FormLinkScope('obj-1', 3), 42);
+		try {
+			$this->service->linkFormTo(new FormLinkScope('obj-1', 3), 42);
+			$this->fail('A form the caller does not own must be refused.');
+		} catch (Exception $e) {
+			$this->assertSame([404, 'Form not found'], [$e->getCode(), $e->getMessage()]);
+		}
 
-		$this->assertSame(42, $link->getFormId());
-		$this->assertNull($link->getFormHash());
-		$this->assertNull($link->getTitle());
-		$this->assertNull($link->getStatus());
-		$this->assertNull($link->getExpiresAt());
-	}//end testLinkFormToUnknownFormInsertsBareRow()
+		$this->assertSame([42, 'mallory'], $this->params);
+	}//end testLinkFormToAFormTheCallerDoesNotOwnIsRefused()
+
+	/**
+	 * A failing ownership read refuses the link (fail closed).
+	 *
+	 * @return void
+	 */
+	public function testLinkFormToAFailingOwnershipReadRefuses(): void {
+		$this->login();
+		$this->appManager->method('isInstalled')->willReturn(true);
+		$this->queries([new RuntimeException('table missing')]);
+		$this->mapper->method('findFormLink')->willReturn(null);
+		$this->mapper->expects($this->never())->method('insert');
+
+		$this->expectException(RuntimeException::class);
+		$this->service->linkFormTo(new FormLinkScope('obj-1', 3), 7);
+	}//end testLinkFormToAFailingOwnershipReadRefuses()
 
 	/**
 	 * A failing metadata query is logged at debug level and the row is still inserted.
@@ -289,7 +316,7 @@ final class FormLinkServiceLinkWritesTest extends TestCase {
 	public function testLinkFormToSurvivesAFailingSnapshot(): void {
 		$this->login();
 		$this->appManager->method('isInstalled')->willReturn(true);
-		$this->queries([new RuntimeException('table missing')]);
+		$this->queries([$this->owned(), new RuntimeException('table missing')]);
 		$this->mapper->method('findFormLink')->willReturn(null);
 		$this->logger->expects($this->once())->method('debug')
 			->with('Form metadata snapshot failed: table missing');
@@ -326,7 +353,7 @@ final class FormLinkServiceLinkWritesTest extends TestCase {
 	public function testLinkSubmissionToInsertsASubmissionRow(): void {
 		$this->login('bob');
 		$this->appManager->method('isInstalled')->willReturn(true);
-		$this->queries([$this->rows([['id' => 5, 'hash' => 'h5', 'title' => 'Intake', 'expires' => 1, 'state' => 0]])]);
+		$this->queries([$this->owned(), $this->rows([['id' => 5, 'hash' => 'h5', 'title' => 'Intake', 'expires' => 1, 'state' => 0]])]);
 		$ref = new FormSubmissionRef(5, 11);
 		$this->mapper->expects($this->once())->method('findSubmissionLink')
 			->with('obj-1', $ref)->willReturn(null);

@@ -372,6 +372,12 @@ class FlowRunControllerTest extends TestCase {
 
 		// One shape: a widget renders live and finished runs as one list.
 		$this->assertSame(array_keys($liveRow), array_keys($doneRow));
+		$this->assertSame(
+			['uuid', 'flowId', 'flowName', 'status', 'trigger', 'startedBy', 'subject', 'step', 'resumeAt', 'created', 'updated'],
+			array_keys($liveRow)
+		);
+		$this->assertNull($liveRow['resumeAt']);
+		$this->assertNull($liveRow['updated']);
 
 		// And never the heavy fields: kilobytes per row a list never renders,
 		// and items can hold the subject's own record data.

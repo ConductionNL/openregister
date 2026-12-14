@@ -120,8 +120,30 @@ import { navigationStore, objectStore, schemaStore } from '../../store/store.js'
  * @return {string|number|null}
  */
 function recordScope(record, key) {
-	const value = record?.['@self']?.[key] ?? record?.[key] ?? null
+	const self = record?.['@self'] ?? {}
+	return scopeId(self[key] ?? record?.[key] ?? null)
+}
+
+/**
+ * The id of a scope value: the value itself, or the `id` of an object.
+ *
+ * @param {string|number|object|null} value A register or schema id, or an object carrying one.
+ * @return {string|number|null}
+ */
+function scopeId(value) {
 	return value && typeof value === 'object' ? (value.id ?? null) : value
+}
+
+/**
+ * The register or schema id of a record as the API takes it: a string, empty
+ * when the record names none.
+ *
+ * @param {object} record The record.
+ * @param {string} key `register` or `schema`.
+ * @return {string}
+ */
+function scopeParam(record, key) {
+	return String(recordScope(record, key) ?? '')
 }
 
 /**
@@ -237,20 +259,33 @@ export default {
 			this.saving = true
 			this.error = ''
 			try {
-				await saveRecordTemplate({
-					name: this.name.trim(),
-					description: this.description.trim(),
-					register: String(recordScope(record, 'register') ?? ''),
-					schema: String(recordScope(record, 'schema') ?? ''),
-					values: templateValues(record, this.choices.filter((choice) => choice.keep).map((choice) => choice.field)),
-					...templateSharing(this.visibility, this.group),
-				})
+				await saveRecordTemplate(this.templatePayload(record))
 				this.saved = true
 				this.closeTimeout = setTimeout(this.closeDialog, 2000)
 			} catch (e) {
 				this.error = e?.message || translate('openregister', 'The template could not be saved.')
 			} finally {
 				this.saving = false
+			}
+		},
+
+		/**
+		 * The request body of the template: the form, the record's register
+		 * and schema, and the values of the ticked fields.
+		 *
+		 * @spec openspec/specs/record-templates/spec.md#scenario-a-caseworker-saves-a-melding-as-a-template
+		 * @param {object} record The record the template is saved from.
+		 * @return {object}
+		 */
+		templatePayload(record) {
+			const fields = this.choices.filter((choice) => choice.keep).map((choice) => choice.field)
+			return {
+				name: this.name.trim(),
+				description: this.description.trim(),
+				register: scopeParam(record, 'register'),
+				schema: scopeParam(record, 'schema'),
+				values: templateValues(record, fields),
+				...templateSharing(this.visibility, this.group),
 			}
 		},
 

@@ -82,7 +82,7 @@ use ReflectionMethod;
  * @uses   \OCA\OpenRegister\Service\Object\GroupRuleEntries
  * @uses   \OCA\OpenRegister\Service\Object\GroupRuleRequest
  * @uses   \OCA\OpenRegister\Db\SchemaCatalog
- * @uses   \OCA\OpenRegister\Db\Schema\PropertyAuthorization
+ * @uses   \OCA\OpenRegister\Kernel\Contracts\PropertyAuthorization
  * @uses   \OCA\OpenRegister\Kernel\Contracts\Value\BulkBatchDefaults
  * @uses   \OCA\OpenRegister\Kernel\Contracts\Value\BulkSaveOptions
  * @uses   \OCA\OpenRegister\Service\ConditionUserResolvers
@@ -100,6 +100,8 @@ use ReflectionMethod;
  * @uses   \OCA\OpenRegister\Service\Object\Permission\PermissionDerivedGrantServices
  * @uses   \OCA\OpenRegister\Service\Object\Permission\PermissionGrantServices
  * @uses   \OCA\OpenRegister\Service\Object\Permission\PermissionRuleServices
+ * @uses   \OCA\OpenRegister\Service\Object\Permission\PermissionScopeServices
+ * @uses   \OCA\OpenRegister\Service\Object\Permission\PermissionPartyServices
  * @uses   \OCA\OpenRegister\Service\Object\SafeguardBatchRun
  * @uses   \OCA\OpenRegister\Service\Object\SafeguardRejection
  * @uses   \OCA\OpenRegister\Service\Rbac\MaskedWrite
@@ -121,7 +123,7 @@ use ReflectionMethod;
  * @uses   \OCA\OpenRegister\Service\Object\SaveObjects\IdentifiedRow
  * @uses   \OCA\OpenRegister\Service\Object\SaveObjects\PersistedChunk
  * @uses \OCA\OpenRegister\Db\SchemaCatalog
- * @uses \OCA\OpenRegister\Db\Schema\PropertyAuthorization
+ * @uses \OCA\OpenRegister\Kernel\Contracts\PropertyAuthorization
  * @uses \OCA\OpenRegister\Kernel\Contracts\Value\BulkBatchDefaults
  * @uses \OCA\OpenRegister\Kernel\Contracts\Value\BulkSaveOptions
  * @uses \OCA\OpenRegister\Service\ConditionUserResolvers
@@ -139,6 +141,8 @@ use ReflectionMethod;
  * @uses \OCA\OpenRegister\Service\Object\Permission\PermissionDerivedGrantServices
  * @uses \OCA\OpenRegister\Service\Object\Permission\PermissionGrantServices
  * @uses \OCA\OpenRegister\Service\Object\Permission\PermissionRuleServices
+ * @uses \OCA\OpenRegister\Service\Object\Permission\PermissionScopeServices
+ * @uses \OCA\OpenRegister\Service\Object\Permission\PermissionPartyServices
  * @uses \OCA\OpenRegister\Service\Object\SafeguardBatchRun
  * @uses \OCA\OpenRegister\Service\Object\SafeguardRejection
  * @uses \OCA\OpenRegister\Service\Rbac\MaskedWrite

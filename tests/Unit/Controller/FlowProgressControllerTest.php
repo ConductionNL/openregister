@@ -25,10 +25,10 @@ declare(strict_types=1);
 
 namespace OCA\OpenRegister\Tests\Unit\Controller;
 
-use DateTime;
 use OCA\OpenRegister\Controller\FlowProgressController;
 use OCA\OpenRegister\Db\Flow;
 use OCA\OpenRegister\Service\Flow\FlowAccessInterface;
+use OCA\OpenRegister\Service\Flow\FlowProgressPeriod;
 use OCA\OpenRegister\Service\Flow\FlowProgressService;
 use OCA\OpenRegister\Service\Flow\FlowServiceInterface;
 use OCA\OpenRegister\Service\Task\TaskTemporalProjection;
@@ -104,8 +104,10 @@ class FlowProgressControllerTest extends TestCase {
 		$this->progress->expects($this->once())->method('forFlow')
 			->with(
 				$flow,
-				$this->callback(static fn (DateTime $from): bool => $from->format('Y-m-d H:i:s') === '2026-08-01 00:00:00'),
-				$this->callback(static fn (DateTime $to): bool => $to->format('Y-m-d H:i:s') === '2026-08-31 23:59:59')
+				$this->callback(
+					static fn (FlowProgressPeriod $period): bool => $period->from->format('Y-m-d H:i:s') === '2026-08-01 00:00:00'
+						&& $period->to->format('Y-m-d H:i:s') === '2026-08-31 23:59:59'
+				)
 			)
 			->willReturn(['flow' => 'flow-1', 'steps' => []]);
 		$this->params = ['from' => '2026-08-01', 'to' => '2026-08-31'];
@@ -171,7 +173,7 @@ class FlowProgressControllerTest extends TestCase {
 		$this->flows->expects($this->once())->method('findAll')->with(null, null, null, 50, 50)->willReturn($flows);
 		$this->flows->method('count')->willReturn(60);
 		$this->progress->expects($this->once())->method('forFlows')
-			->with($flows, $this->isInstanceOf(DateTime::class), $this->isInstanceOf(DateTime::class))
+			->with($flows, $this->isInstanceOf(FlowProgressPeriod::class))
 			->willReturn(array_fill(0, 50, ['flow' => 'x']));
 		$this->params = ['_limit' => '500', '_page' => '2'];
 

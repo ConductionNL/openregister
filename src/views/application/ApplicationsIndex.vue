@@ -145,6 +145,18 @@ import {
 	rowOpeners,
 } from '../indexPageOptions.js'
 
+/**
+ * One column of the applications table.
+ *
+ * @param {string} key The row property the column shows
+ * @param {string} label The translated column heading
+ * @param {boolean} sortable Whether the column sorts
+ * @return {object} The column definition
+ */
+function column(key, label, sortable = false) {
+	return sortable ? { key, label, sortable } : { key, label }
+}
+
 export default {
 	name: 'ApplicationsIndex',
 	components: {
@@ -184,20 +196,13 @@ export default {
 		 */
 		tableColumns() {
 			return [
-				{ key: 'name', label: t('openregister', 'Name'), sortable: true },
-				{ key: 'version', label: t('openregister', 'Version') },
-				{ key: 'active', label: t('openregister', 'Status') },
-				{
-					key: 'configurations',
-					label: t('openregister', 'Configurations'),
-				},
-				{ key: 'registers', label: t('openregister', 'Registers') },
-				{ key: 'schemas', label: t('openregister', 'Schemas') },
-				{
-					key: 'created',
-					label: t('openregister', 'Created'),
-					sortable: true,
-				},
+				column('name', t('openregister', 'Name'), true),
+				column('version', t('openregister', 'Version')),
+				column('active', t('openregister', 'Status')),
+				column('configurations', t('openregister', 'Configurations')),
+				column('registers', t('openregister', 'Registers')),
+				column('schemas', t('openregister', 'Schemas')),
+				column('created', t('openregister', 'Created'), true),
 			]
 		},
 

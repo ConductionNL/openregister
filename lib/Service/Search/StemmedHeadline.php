@@ -81,8 +81,8 @@ class StemmedHeadline {
 	 * @spec openspec/specs/zoeken-filteren/spec.md#requirement-a-result-shows-the-passage-that-matched-only-from-what-the-reader-may-see-req-sdl-002
 	 */
 	public function marked(string $text, string $search): ?string {
-		$configuration = $this->config->active();
-		if ($configuration === null || $configuration === 'simple' || trim($text) === '' || trim($search) === '') {
+		$configuration = $this->stemmingConfiguration(text: $text, search: $search);
+		if ($configuration === null) {
 			return null;
 		}
 
@@ -101,12 +101,44 @@ class StemmedHeadline {
 			return null;
 		}
 
-		if (is_string($marked) === false || str_contains($marked, self::START) === false) {
+		return self::withMatch(answer: $marked);
+	}//end marked()
+
+	/**
+	 * The saved configuration when it stems and there is a text and a search to mark; null otherwise.
+	 *
+	 * @param string $text   The text to mark.
+	 * @param string $search The search term.
+	 *
+	 * @return string|null The configuration, or null.
+	 */
+	private function stemmingConfiguration(string $text, string $search): ?string {
+		$configuration = $this->config->active();
+		if (in_array($configuration, [null, 'simple'], true) === true) {
 			return null;
 		}
 
-		return $marked;
-	}//end marked()
+		if (trim($text) === '' || trim($search) === '') {
+			return null;
+		}
+
+		return $configuration;
+	}//end stemmingConfiguration()
+
+	/**
+	 * The ts_headline answer when it marks at least one match; null otherwise.
+	 *
+	 * @param mixed $answer The fetched value.
+	 *
+	 * @return string|null The marked text, or null.
+	 */
+	private static function withMatch(mixed $answer): ?string {
+		if (is_string($answer) === false || str_contains($answer, self::START) === false) {
+			return null;
+		}
+
+		return $answer;
+	}//end withMatch()
 
 	/**
 	 * The escaped window, at most $maxLength characters, around the first stemmed match; null without one.
@@ -121,12 +153,12 @@ class StemmedHeadline {
 	 */
 	public function passage(string $text, string $search, int $maxLength): ?string {
 		$marked = $this->marked(text: $text, search: $search);
-		$first  = false;
-		if ($marked !== null) {
-			$first = mb_strpos($marked, self::START);
+		if ($marked === null) {
+			return null;
 		}
 
-		if ($marked === null || $first === false) {
+		$first = mb_strpos($marked, self::START);
+		if ($first === false) {
 			return null;
 		}
 
@@ -136,20 +168,27 @@ class StemmedHeadline {
 		}
 
 		// Room for an ellipsis on both sides keeps the quoted text within the bound.
-		$size   = ($maxLength - 2);
-		$start  = max(0, min($first - intdiv($size, 3), $length - $size));
-		$prefix = '';
-		if ($start > 0) {
-			$prefix = '…';
-		}
+		$size  = ($maxLength - 2);
+		$start = max(0, min($first - intdiv($size, 3), $length - $size));
+		$cut   = self::escapeMarked(marked: self::balanced(window: mb_substr($marked, $start, $size)));
 
-		$suffix = '';
-		if ($start + $size < $length) {
-			$suffix = '…';
-		}
-
-		return $prefix . self::escapeMarked(marked: self::balanced(window: mb_substr($marked, $start, $size))) . $suffix;
+		return self::ellipsisIf(cut: $start > 0) . $cut . self::ellipsisIf(cut: $start + $size < $length);
 	}//end passage()
+
+	/**
+	 * An ellipsis where the window cut the text, nothing where it did not.
+	 *
+	 * @param bool $cut Whether text was cut off on this side.
+	 *
+	 * @return string The ellipsis, or ''.
+	 */
+	private static function ellipsisIf(bool $cut): string {
+		if ($cut === true) {
+			return '…';
+		}
+
+		return '';
+	}//end ellipsisIf()
 
 	/**
 	 * A window whose cut ends keep every mark closed: an orphan stop gets its start, an open start its stop.

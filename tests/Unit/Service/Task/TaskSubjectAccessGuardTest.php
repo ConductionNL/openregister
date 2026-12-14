@@ -39,6 +39,7 @@ use OCA\OpenRegister\Service\Task\TaskCommit;
 use OCA\OpenRegister\Service\Task\TaskIntake;
 use OCA\OpenRegister\Service\Task\TaskLifecycleServices;
 use OCA\OpenRegister\Service\Task\TaskPerformerResolver;
+use OCA\OpenRegister\Service\Task\TaskGuards;
 use OCA\OpenRegister\Service\Task\TaskService;
 use OCA\OpenRegister\Service\Task\TaskSubjectAccessGuard;
 use OCA\OpenRegister\Service\Task\TaskTables;
@@ -186,7 +187,7 @@ class TaskSubjectAccessGuardTest extends TestCase {
 				),
 				resolver: $this->createMock(TaskPerformerResolver::class)
 			),
-			subjects: $guard
+			guards: new TaskGuards(subjects: $guard)
 		);
 	}//end service()
 

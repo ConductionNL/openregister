@@ -79,6 +79,23 @@ describe('RecordsTreeView', () => {
 		expect(ctx.nodes.map((node) => node.label)).toEqual(['Gemeente'])
 	})
 
+	it('appends a later page of roots and knows a full page may have more', async () => {
+		const page = (prefix, count) => Array.from({ length: count }, (_, i) => ({ '@self': { id: `${prefix}${i}`, childCount: 0 }, name: `${prefix}${i}` }))
+		answer((params) => (params._page === 1 ? page('a', 50) : page('b', 2)))
+		const ctx = context()
+
+		await ctx.loadRoots(1)
+		expect(ctx.hasMoreRoots).toBe(true)
+		expect(ctx.loadingRoots).toBe(false)
+
+		await ctx.loadRoots(2)
+		expect(ctx.nodes).toHaveLength(52)
+		expect(ctx.nodes[50].label).toBe('b0')
+		expect(ctx.rootPage).toBe(2)
+		expect(ctx.hasMoreRoots).toBe(false)
+		expect(ctx.loadingMore).toBe(false)
+	})
+
 	it('loads a branch when it opens, and not again when it opens a second time', async () => {
 		answer((params) => (params._roots ? ROOTS : CHILDREN))
 		const ctx = context()

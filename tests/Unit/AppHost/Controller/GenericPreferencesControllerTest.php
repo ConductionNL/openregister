@@ -120,4 +120,16 @@ class GenericPreferencesControllerTest extends TestCase {
 
 		$this->controller($config)->getPreference('My_Key!');
 	}//end testMixedKeyIsSanitisedIntoSafeCharset()
+
+	public function testALongKeyStaysWithinNextcloudsSixtyFourCharacterLimit(): void {
+		// 'pref_' + a 64-character key made Nextcloud throw "key is too long (64)", a 500 page.
+		$config = $this->createMock(IConfig::class);
+		$config->expects($this->once())
+			->method('getUserValue')
+			->with('alice', 'myapp', 'pref_' . str_repeat('a', 59), '')
+			->willReturn('');
+
+		$response = $this->controller($config)->getPreference(str_repeat('a', 74));
+		$this->assertSame(Http::STATUS_OK, $response->getStatus());
+	}//end testALongKeyStaysWithinNextcloudsSixtyFourCharacterLimit()
 }//end class

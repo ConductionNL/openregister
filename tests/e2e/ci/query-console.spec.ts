@@ -6,9 +6,9 @@ import type { APIRequestContext } from '@playwright/test'
  *
  * THE ADMINISTRATOR'S QUERY CONSOLE, END TO END.
  *
- * @e2e admin-query-console::an-administrator-runs-a-read-only-query
+ * @e2e admin-query-console::an-administrator-counts-open-cases-per-month
+ * @e2e admin-query-console::an-administrator-downloads-the-monthly-counts
  * @e2e admin-query-console::a-mutation-is-refused-before-it-runs
- * @e2e admin-query-console::a-non-administrator-is-refused
  *
  * operate-admin-query-console task 4.2: an administrator runs a `groupBy`
  * query on the Operations page, downloads the buckets as CSV, and finds the
@@ -96,6 +96,14 @@ test.describe('the query console', () => {
 		}
 	})
 
+	/** How many objects this run's schema holds. */
+	async function objectCount(): Promise<number> {
+		const res = await admin.get(`${API}/objects/${registerId}/${schemaId}?_limit=100`)
+		expect(res.ok(), await res.text()).toBe(true)
+		const body = await res.json()
+		return Number(body.total ?? body.results?.length ?? 0)
+	}
+
 	test.afterAll(async () => {
 		for (const uuid of created) {
 			await admin.delete(`${API}/objects/${registerId}/${schemaId}/${uuid}`)
@@ -110,6 +118,8 @@ test.describe('the query console', () => {
 		await admin.dispose()
 	})
 
+	// @e2e admin-query-console::an-administrator-counts-open-cases-per-month
+	// @e2e admin-query-console::an-administrator-downloads-the-monthly-counts
 	test('an administrator runs a groupBy query, downloads the buckets and both are audited', async ({ page }, testInfo) => {
 		const runsBefore = await auditCount(admin, 'query.run')
 		const exportsBefore = await auditCount(admin, 'query.export')
@@ -128,6 +138,9 @@ test.describe('the query console', () => {
 		await expect(table.locator('thead th')).toHaveText(['key', 'value'])
 		await expect(table.locator('tbody tr')).toHaveCount(2)
 		await expect(table.locator('tbody tr', { hasText: 'open' })).toContainText('2')
+		await expect(table.locator('tbody tr', { hasText: 'closed' })).toContainText('1')
+		// The section names the number of rows and how long the run took.
+		await expect(consoleSection.locator('.queryConsoleFacts')).toHaveText(/^\s*Rows: \d+\. Duration: \d+ ms\.\s*$/)
 
 		const downloadPromise = page.waitForEvent('download')
 		await consoleSection.getByRole('button', { name: 'Download CSV' }).click()
@@ -144,10 +157,30 @@ test.describe('the query console', () => {
 		await expect.poll(() => auditCount(admin, 'query.export')).toBeGreaterThan(exportsBefore)
 	})
 
-	test('a mutation is refused before it runs', async () => {
-		const res = await admin.post(`${API}/operations/query`, { data: { query: 'mutation { deleteObject(id: "x") }' } })
-		expect(res.status()).toBe(400)
-		expect((await res.json()).error).toBe('READ_ONLY')
+	// @e2e admin-query-console::a-mutation-is-refused-before-it-runs
+	test('a mutation is refused before it runs', async ({ page }) => {
+		const countBefore = await objectCount()
+
+		await page.goto('/index.php/apps/openregister/operations')
+		const consoleSection = page.locator('section.queryConsole')
+		await expect(consoleSection).toBeVisible({ timeout: 30_000 })
+
+		const editor = consoleSection.locator('[data-test="query-editor"] .cm-content')
+		await editor.click()
+		await page.keyboard.insertText(`mutation { delete${SLUG}(id: "${created[0]}") { id } }`)
+
+		const responsePromise = page.waitForResponse((r) => /\/api\/(v1\/)?operations\/query\/?(\?|$)/.test(r.url()) && r.request().method() === 'POST')
+		await consoleSection.getByRole('button', { name: 'Run query' }).click()
+		const response = await responsePromise
+		expect(response.status()).toBe(400)
+		expect((await response.json()).error).toBe('READ_ONLY')
+
+		// The section says why, shows no result, and nothing was deleted.
+		await expect(consoleSection.getByText(/^The query could not run: /)).toBeVisible()
+		await expect(consoleSection.locator('table.queryConsoleTable')).toHaveCount(0)
+		expect(await objectCount()).toBe(countBefore)
+		const still = await admin.get(`${API}/objects/${registerId}/${schemaId}/${created[0]}`)
+		expect(still.status()).toBe(200)
 	})
 
 	test('a non-administrator is refused on the run route', async () => {

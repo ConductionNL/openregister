@@ -101,6 +101,19 @@ class MaskFormTest extends TestCase {
 		MaskForm::normalise(maskForms: 'last');
 	}//end testNormaliseRefusesWhatCannotBeApplied()
 
+	public function testAFormWithoutItsCountOrNameMasksNothing(): void {
+		$this->assertNull(MaskForm::apply('NL91ABNA0417164300', ['form' => 'last']));
+		$this->assertNull(MaskForm::apply('NL91ABNA0417164300', ['n' => 4]));
+		$this->assertNull(MaskForm::apply('', ['form' => 'last', 'n' => 4]));
+		$this->assertSame('**************4300', MaskForm::apply('NL91ABNA0417164300', ['form' => 'last', 'n' => '4']));
+	}//end testAFormWithoutItsCountOrNameMasksNothing()
+
+	public function testNormaliseRefusesAFirstOrLastEntryWithoutACount(): void {
+		$this->expectException(UnknownMaskFormException::class);
+		$this->expectExceptionMessage('anonymisation.maskForms.IBAN needs a whole number n of at least 1.');
+		MaskForm::normalise(maskForms: ['IBAN' => ['form' => 'last']]);
+	}//end testNormaliseRefusesAFirstOrLastEntryWithoutACount()
+
 	public function testFromProfileReadsTheProfileShorthand(): void {
 		$this->assertSame(
 			[

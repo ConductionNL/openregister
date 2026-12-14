@@ -133,35 +133,19 @@ class PersonalTokenGrantStore {
 	/**
 	 * Store a token's grant, recording a renewal when the end date changes.
 	 *
-	 * @param string            $uid     The token's owner.
-	 * @param string            $tokenId The token id.
-	 * @param array             $grant   The validated grant.
-	 * @param string            $actor   Who issues or renews it.
-	 * @param DateTimeInterface $now     The moment of the act.
-	 * @param string|null       $label   The token's name as its owner knows it, or null to keep the stored one.
+	 * @param PersonalTokenRef $token The token, by owner and id.
+	 * @param TokenGrantWrite  $issue The validated grant, who issues or renews it, when, and the token's name
+	 *                                (null keeps the stored one).
 	 *
 	 * @return array<string, mixed> The stored record.
 	 *
 	 * @spec openspec/specs/auth-system/spec.md#requirement-a-token-carries-a-required-end-date-and-is-warned-before-it-lapses-req-sat-003
 	 */
-	public function write(string $uid, string $tokenId, array $grant, string $actor, DateTimeInterface $now, ?string $label = null): array {
-		$at       = $now->format(DateTimeInterface::ATOM);
-		$previous = $this->read(uid: $uid, tokenId: $tokenId);
-		$record   = ['grant' => $grant, 'issuedBy' => $actor, 'issuedAt' => $at, 'renewals' => []];
+	public function write(PersonalTokenRef $token, TokenGrantWrite $issue): array {
+		$previous = $this->read(uid: $token->uid, tokenId: $token->tokenId);
+		$record   = self::issuedRecord(issue: $issue, previous: $previous);
 
-		if ($previous !== null && is_array($previous['grant']) === true) {
-			$record['issuedBy'] = (string) ($previous['issuedBy'] ?? $actor);
-			$record['issuedAt'] = (string) ($previous['issuedAt'] ?? $at);
-			$record['renewals'] = self::renewalsOf(record: $previous);
-
-			$oldEnd = ($previous['grant']['expiresAt'] ?? null);
-			$newEnd = ($grant['expiresAt'] ?? null);
-			if ($oldEnd !== $newEnd) {
-				$record['renewals'][] = ['by' => $actor, 'at' => $at, 'from' => $oldEnd, 'expiresAt' => $newEnd];
-				$record['renewals']   = array_slice($record['renewals'], -self::MAX_RENEWALS);
-			}
-		}
-
+		$label = $issue->label;
 		if ($label === null && is_string(($previous['label'] ?? null)) === true) {
 			$label = $previous['label'];
 		}
@@ -170,11 +154,41 @@ class PersonalTokenGrantStore {
 			$record['label'] = $label;
 		}
 
-		$this->config->setUserValue($uid, AppIdentity::APP_ID, self::key(tokenId: $tokenId), (string) json_encode($record));
-		$this->index(uid: $uid, tokenId: $tokenId, present: true);
+		$this->config->setUserValue($token->uid, AppIdentity::APP_ID, self::key(tokenId: $token->tokenId), (string) json_encode($record));
+		$this->index(token: $token, present: true);
 
 		return $record;
 	}//end write()
+
+	/**
+	 * The record of an issue: a fresh one, or the readable previous one carried on with
+	 * its first issuer and moment, and a renewal added when the end date changes.
+	 *
+	 * @param TokenGrantWrite           $issue    The issue.
+	 * @param array<string, mixed>|null $previous The stored record, or null when there is none.
+	 *
+	 * @return array<string, mixed> The record, without its label.
+	 */
+	private static function issuedRecord(TokenGrantWrite $issue, ?array $previous): array {
+		$at     = $issue->now->format(DateTimeInterface::ATOM);
+		$record = ['grant' => $issue->grant, 'issuedBy' => $issue->actor, 'issuedAt' => $at, 'renewals' => []];
+		if ($previous === null || is_array($previous['grant']) === false) {
+			return $record;
+		}
+
+		$record['issuedBy'] = (string) ($previous['issuedBy'] ?? $issue->actor);
+		$record['issuedAt'] = (string) ($previous['issuedAt'] ?? $at);
+		$record['renewals'] = self::renewalsOf(record: $previous);
+
+		$oldEnd = ($previous['grant']['expiresAt'] ?? null);
+		$newEnd = ($issue->grant['expiresAt'] ?? null);
+		if ($oldEnd !== $newEnd) {
+			$record['renewals'][] = ['by' => $issue->actor, 'at' => $at, 'from' => $oldEnd, 'expiresAt' => $newEnd];
+			$record['renewals']   = array_slice($record['renewals'], -self::MAX_RENEWALS);
+		}
+
+		return $record;
+	}//end issuedRecord()
 
 	/**
 	 * Remove a token's grant, which gives the token its owner's full rights again.
@@ -188,7 +202,7 @@ class PersonalTokenGrantStore {
 	 */
 	public function remove(string $uid, string $tokenId): void {
 		$this->config->deleteUserValue($uid, AppIdentity::APP_ID, self::key(tokenId: $tokenId));
-		$this->index(uid: $uid, tokenId: $tokenId, present: false);
+		$this->index(token: new PersonalTokenRef(uid: $uid, tokenId: $tokenId), present: false);
 	}//end remove()
 
 	/**
@@ -217,21 +231,20 @@ class PersonalTokenGrantStore {
 	/**
 	 * Add a token to, or drop it from, the index.
 	 *
-	 * @param string $uid     The token's owner.
-	 * @param string $tokenId The token id.
-	 * @param bool   $present Whether the token now carries a grant.
+	 * @param PersonalTokenRef $token   The token.
+	 * @param bool             $present Whether the token now carries a grant.
 	 *
 	 * @return void
 	 */
-	private function index(string $uid, string $tokenId, bool $present): void {
+	private function index(PersonalTokenRef $token, bool $present): void {
 		$tokens = array_values(
 			array_filter(
 				$this->all(),
-				static fn (array $entry): bool => ($entry['uid'] !== $uid || $entry['tokenId'] !== $tokenId)
+				static fn (array $entry): bool => ($entry['uid'] !== $token->uid || $entry['tokenId'] !== $token->tokenId)
 			)
 		);
 		if ($present === true) {
-			$tokens[] = ['uid' => $uid, 'tokenId' => $tokenId];
+			$tokens[] = ['uid' => $token->uid, 'tokenId' => $token->tokenId];
 		}
 
 		$this->config->setAppValue(AppIdentity::APP_ID, self::INDEX_KEY, (string) json_encode($tokens));

@@ -12,6 +12,8 @@ namespace OCA\OpenRegister\Tests\Unit\Service;
 use Exception;
 use OCA\OpenRegister\Db\Organisation;
 use OCA\OpenRegister\Db\OrganisationMapper;
+use OCA\OpenRegister\Service\Organisation\OrganisationPlatformServices;
+use OCA\OpenRegister\Service\Organisation\OrganisationUserServices;
 use OCA\OpenRegister\Service\OrganisationService;
 use OCP\AppFramework\Db\DoesNotExistException;
 use OCP\IAppConfig;
@@ -57,13 +59,17 @@ class OrganisationServiceMembershipTest extends TestCase {
 
 		$this->service = new OrganisationService(
 			organisationMapper: $this->mapper,
-			userSession: $userSession,
-			session: $this->session,
-			config: $this->config,
-			appConfig: $this->createMock(IAppConfig::class),
-			groupManager: $this->createMock(IGroupManager::class),
-			userManager: $this->users,
-			logger: $this->createMock(LoggerInterface::class)
+			users: new OrganisationUserServices(
+				userSession: $userSession,
+				session: $this->session,
+				groupManager: $this->createMock(IGroupManager::class),
+				userManager: $this->users
+			),
+			platform: new OrganisationPlatformServices(
+				config: $this->config,
+				appConfig: $this->createMock(IAppConfig::class),
+				logger: $this->createMock(LoggerInterface::class)
+			)
 		);
 	}//end setUp()
 

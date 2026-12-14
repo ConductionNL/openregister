@@ -15,7 +15,6 @@ of the validator, not divergent per-site copies.
 
 - **WHEN** the codebase is scanned for the inline UUID regex literal
 - **THEN** it appears only inside `lib/Formats/UuidFormat.php`
-- @e2e exclude a rule about where code lives (a scan of lib/), not behaviour a browser can see; PHPUnit UuidFormatPatternsGoldenTest::testAPatternAndItsMethodAcceptAndRejectTheSameStrings pins every pattern moved to UuidFormat, and keptPatterns() names each that stays inline with the string that proves why
 
 #### Scenario: Variant behaviour is preserved
 
@@ -49,5 +48,4 @@ prohibited.
 
 - **WHEN** a controller parses an optional date request parameter
 - **THEN** it delegates to `DateTimeNormalizer`, not `new DateTime($value)`
-- @e2e exclude a rule about which class a controller calls, not an outcome on screen; PHPUnit DateTimeNormalizerTest::testIso8601WithOffsetReturnsImmutable and DateTimeNormalizerTest::testEmptyStringReturnsNull
 

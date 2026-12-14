@@ -87,6 +87,18 @@ final class BaseImportPassTest extends TestCase {
 	}
 
 	/**
+	 * A table without rows yields no rows and is not counted as pending, even with a link the first pass defers.
+	 *
+	 * @return void
+	 */
+	public function testEmptyTableWithDeferredLinkIsNotPending(): void {
+		$pass = $this->pass([]);
+
+		$this->assertSame([], $pass->rowsOf('leeg', false));
+		$this->assertSame([], $pass->pendingLinks());
+	}
+
+	/**
 	 * A link to its own table stays deferred on the first pass even when rows of that table are known.
 	 *
 	 * @return void
@@ -178,8 +190,10 @@ final class BaseImportPassTest extends TestCase {
 			[10 => ['Bedrag' => 50, 'Klant' => [1], 'Vorige' => [11]]]
 		);
 
+		$leeg = new BaseTable('leeg', [new BaseColumn('Order', BaseColumn::TYPE_LINK, '2024')], []);
+
 		return new BaseImportPass(
-			new BaseSet('crm', 'airtable', [$klanten, $contacten, $orders]),
+			new BaseSet('crm', 'airtable', [$klanten, $contacten, $orders, $leeg]),
 			['schemas' => $schemas],
 			6,
 			[],

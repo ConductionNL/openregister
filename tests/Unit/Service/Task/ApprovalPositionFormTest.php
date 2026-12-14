@@ -48,6 +48,7 @@ use OCA\OpenRegister\Service\Task\TaskPerformerResolver;
 use OCA\OpenRegister\Service\Task\TaskSequenceDecisionGuard;
 use OCA\OpenRegister\Service\Task\TaskSequenceService;
 use OCA\OpenRegister\Service\Task\TaskSequenceServices;
+use OCA\OpenRegister\Service\Task\TaskGuards;
 use OCA\OpenRegister\Service\Task\TaskService;
 use OCA\OpenRegister\Service\Task\TaskTables;
 use OCP\App\IAppManager;
@@ -185,7 +186,7 @@ final class ApprovalPositionFormTest extends TestCase {
 				intake: new TaskIntake(builder: new TaskBuilder(), forms: $this->reader()),
 				resolver: $this->createMock(TaskPerformerResolver::class)
 			),
-			sequenceGuard: new TaskSequenceDecisionGuard(sequences: $this->createMock(TaskSequenceMapper::class))
+			guards: new TaskGuards(sequenceGuard: new TaskSequenceDecisionGuard(sequences: $this->createMock(TaskSequenceMapper::class)))
 		);
 
 		$sequenceRows = $this->createMock(TaskSequenceMapper::class);

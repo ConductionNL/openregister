@@ -114,20 +114,47 @@ class RenameReferenceWarnings {
 	public static function renamedNames(array $plan): array {
 		$names = [];
 		foreach ($plan as $step) {
-			if (is_array($step) === false || in_array(($step['op'] ?? null), ['rename', SchemaSlugRename::OP], true) === false) {
+			$from = self::renamedFrom(step: $step);
+			if ($from === null) {
 				continue;
 			}
 
-			$from = $step['from'] ?? null;
-			if (is_string($from) === false || trim($from) === '') {
-				continue;
-			}
-
-			$names[$step['op'] . "\0" . trim($from)] = ['op' => (string)$step['op'], 'name' => trim($from)];
+			$names[$step['op'] . "\0" . $from] = ['op' => (string)$step['op'], 'name' => $from];
 		}
 
 		return array_values($names);
 	}//end renamedNames()
+
+	/**
+	 * The trimmed old name of a `rename` or `renameSchema` step.
+	 *
+	 * @param mixed $step One step of the transform chain.
+	 *
+	 * @return string|null The name; null for another op, or a step without a usable `from`.
+	 */
+	private static function renamedFrom(mixed $step): ?string {
+		if (self::isRenameStep(step: $step) === false) {
+			return null;
+		}
+
+		$from = ($step['from'] ?? null);
+		if (is_string($from) === false || trim($from) === '') {
+			return null;
+		}
+
+		return trim($from);
+	}//end renamedFrom()
+
+	/**
+	 * Whether a step renames a property or a schema slug.
+	 *
+	 * @param mixed $step One step of the transform chain.
+	 *
+	 * @return bool True for a `rename` or `renameSchema` step.
+	 */
+	private static function isRenameStep(mixed $step): bool {
+		return is_array($step) === true && in_array(($step['op'] ?? null), ['rename', SchemaSlugRename::OP], true) === true;
+	}//end isRenameStep()
 
 	/**
 	 * The dotted paths in a document where it names the word.

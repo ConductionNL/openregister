@@ -154,23 +154,42 @@ export default {
 				const { response } = await organisationStore.deleteOrganisation({
 					...organisationStore.organisationItem,
 				})
-
-				this.success = response.ok
-
-				if (response.ok) {
-					// Navigate back to organisations list
-					this.$router.push('/organisation')
-					this.closeModalTimeout = setTimeout(this.closeDialog, 2000)
-				}
+				this.showDeleteResult(response)
 			} catch (error) {
-				console.error('Error deleting organisation:', error)
-				this.success = false
-				this.error =
-					error.message
-					|| t('openregister', 'An error occurred while deleting the organisation')
+				this.showDeleteFailure(error)
 			} finally {
 				this.loading = false
 			}
+		},
+
+		/**
+		 * Record the outcome of the delete; on success go back to the
+		 * organisations list and close the dialog after a moment.
+		 *
+		 * @param {Response} response The delete answer
+		 * @return {void}
+		 */
+		showDeleteResult(response) {
+			this.success = response.ok
+			if (!response.ok) {
+				return
+			}
+			this.$router.push('/organisation')
+			this.closeModalTimeout = setTimeout(this.closeDialog, 2000)
+		},
+
+		/**
+		 * Log a failed delete and show why.
+		 *
+		 * @param {Error} error What went wrong
+		 * @return {void}
+		 */
+		showDeleteFailure(error) {
+			console.error('Error deleting organisation:', error)
+			this.success = false
+			this.error =
+				error.message
+				|| t('openregister', 'An error occurred while deleting the organisation')
 		},
 	},
 }

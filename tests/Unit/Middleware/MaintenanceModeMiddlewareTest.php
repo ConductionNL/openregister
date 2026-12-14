@@ -121,7 +121,7 @@ final class MaintenanceModeMiddlewareTest extends TestCase {
 	 * @return void
 	 */
 	public function testEveryOperationsRouteStaysReachable(): void {
-		$routes = require __DIR__.'/../../../appinfo/routes.php';
+		$routes = \OCA\OpenRegister\Middleware\Support\ApiPathAliases::expanded(routes: require __DIR__.'/../../../appinfo/routes.php');
 
 		$controllers = [];
 		$closed      = [];

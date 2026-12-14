@@ -398,6 +398,8 @@ class DelegationControllerTest extends TestCase {
 	public function testAnUnknownGrantIsNotFound(): void {
 		$this->assertSame(Http::STATUS_NOT_FOUND, $this->controller()->answer('nope')->getStatus());
 		$this->assertSame(Http::STATUS_NOT_FOUND, $this->controller()->revoke('nope')->getStatus());
+		$this->assertSame(['error' => 'No such delegation request.'], $this->controller()->answer('nope')->getData());
+		$this->assertSame(['error' => 'No such delegation.'], $this->controller()->revoke('nope')->getData());
 	}
 
 	/**

@@ -8,6 +8,8 @@ name: Modularity
 # is new. A change that lowers a number records it in tools/sig/modularity-baseline.json.
 # deptrac reads the same order with a PHP parser as the second reading; its violating class
 # pairs are recorded in tools/sig/deptrac/areas.baseline.json and may only shrink.
+# tools/sig/unit_ratchet.py holds the unit properties (size, complexity, interfacing) the same
+# way: the share of unit lines above each bound may not rise (tools/sig/unit-baseline.json).
 
 on:
   push:
@@ -37,6 +39,9 @@ jobs:
 
       - name: The ratchet
         run: python3 tools/sig/modularity_check.py --check
+
+      - name: The unit ratchet (unit size, complexity and interfacing may not get worse)
+        run: python3 tools/sig/unit_ratchet.py --check
 
       - name: Set up PHP for deptrac
         uses: shivammathur/setup-php@eb7c497e18156a6bbabfef1d3a82760b9eda3962 # 2.40.0

@@ -187,7 +187,7 @@ class CountedRegisterImport {
 	private function snapshot(array $slugs): array {
 		$registers = [];
 		$schemaIds = [];
-		foreach ($this->catalog->registers()->findAll(_rbac: false, _multitenancy: false) as $register) {
+		foreach ($this->catalog->registers()->findAll(_multitenancy: false) as $register) {
 			$slug = strtolower((string)$register->getSlug());
 			if (in_array($slug, $slugs, true) === false) {
 				continue;

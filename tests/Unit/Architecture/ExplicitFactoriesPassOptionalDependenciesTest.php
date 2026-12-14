@@ -51,8 +51,6 @@ class ExplicitFactoriesPassOptionalDependenciesTest extends TestCase
     private const LEFT_OUT = [
         // Per-run state, picked up from the run context at dispatch time (FlowWiring).
         'OCA\\OpenRegister\\Service\\Flow\\RegistryStepDispatcher::$guard' => 'per-run state',
-        // Built by the constructor from the same comments manager and accounts.
-        'OCA\\OpenRegister\\Files\\Service\\NoteService::$lock'              => 'built by the constructor',
     ];
 
     public function testEveryOptionalDependencyIsPassedOrLeftOutOnPurpose(): void

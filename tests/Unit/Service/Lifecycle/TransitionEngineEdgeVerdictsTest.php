@@ -24,6 +24,7 @@ use OCA\OpenRegister\Db\SchemaCatalog;
 use OCA\OpenRegister\Db\SchemaMapper;
 use OCA\OpenRegister\Service\Lifecycle\LifecycleActionContext;
 use OCA\OpenRegister\Service\Lifecycle\LifecycleActionProviderRegistry;
+use OCA\OpenRegister\Service\Lifecycle\LifecycleEdgeQuestion;
 use OCA\OpenRegister\Service\Lifecycle\LifecycleEdgeVerdicts;
 use OCA\OpenRegister\Service\Lifecycle\LifecycleWriteBoundary;
 use OCA\OpenRegister\Service\Lifecycle\TransitionDispatch;
@@ -114,10 +115,13 @@ final class TransitionEngineEdgeVerdictsTest extends TestCase {
 	public function testEdgesModeListsTheMovesThroughTheVerdictsWithTheirDeclaredInputs(): void {
 		$verdicts = $this->createMock(LifecycleEdgeVerdicts::class);
 		$verdicts->expects($this->once())->method('mark')->willReturnCallback(
-			static function (array $available, array $object, string $userId, array $declared): array {
-				self::assertSame('open', $object['status']);
-				self::assertSame('behandelaar', $userId);
-				self::assertSame(['close' => ['result', 'note'], 'pause' => [], 'reopen' => [], 'broken' => []], $declared);
+			static function (array $available, LifecycleEdgeQuestion $question): array {
+				self::assertSame('open', $question->object['status']);
+				self::assertSame('behandelaar', $question->userId);
+				self::assertSame(['result', 'note'], $question->forAction(action: 'close')->declaredInputs());
+				foreach (['pause', 'reopen', 'broken'] as $action) {
+					self::assertSame([], $question->forAction(action: $action)->declaredInputs());
+				}
 				$available[0]['blocked'] = true;
 
 				return $available;

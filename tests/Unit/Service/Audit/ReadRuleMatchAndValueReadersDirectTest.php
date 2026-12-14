@@ -26,6 +26,7 @@ use OCA\OpenRegister\Db\ObjectEntity;
 use OCA\OpenRegister\Db\Schema;
 use OCA\OpenRegister\Db\SchemaMapperInterface;
 use OCA\OpenRegister\Service\Audit\ReadRuleCaller;
+use OCA\OpenRegister\Service\Audit\ReadRuleCallers;
 use OCA\OpenRegister\Service\Audit\ReadRuleResolver;
 use OCA\OpenRegister\Service\Audit\RuleDigest;
 use OCA\OpenRegister\Service\ConditionMatcher;
@@ -51,8 +52,7 @@ class ReadRuleMatchAndValueReadersDirectTest extends TestCase
     {
         return new ReadRuleResolver(
             $this->createMock(SchemaMapperInterface::class),
-            $this->createMock(IUserSession::class),
-            $this->createMock(IGroupManager::class),
+            new ReadRuleCallers($this->createMock(IUserSession::class), $this->createMock(IGroupManager::class)),
             $this->createMock(ConditionMatcher::class),
             new NullLogger()
         );

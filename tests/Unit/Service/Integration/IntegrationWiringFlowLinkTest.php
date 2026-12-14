@@ -28,6 +28,10 @@ use PHPUnit\Framework\TestCase;
  * @covers \OCA\OpenRegister\Service\Integration\IntegrationWiring
  * @uses \OCA\OpenRegister\Service\FlowLinkPlatform
  * @uses \OCA\OpenRegister\Service\FlowLinkService
+ * @uses \OCA\OpenRegister\Controller\IntegrationControllersWiring
+ * @uses \OCA\OpenRegister\Service\Flow\FlowWiring
+ * @uses \OCA\OpenRegister\Controller\IntegrationControllersRegistrar
+ * @uses \OCA\OpenRegister\Service\CalendarEvent\CalendarLinkListenerRegistrar
  */
 final class IntegrationWiringFlowLinkTest extends TestCase {
 

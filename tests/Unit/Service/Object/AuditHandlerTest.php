@@ -136,4 +136,24 @@ class AuditHandlerTest extends TestCase {
 			$this->assertSame($failure, $e);
 		}
 	}//end testMapperFailureIsLoggedAndRethrown()
+
+	/**
+	 * A read is logged before it runs, with its filters, and after it, with the entry count.
+	 *
+	 * @return void
+	 */
+	public function testASuccessfulReadIsLoggedBeforeAndAfter(): void {
+		$mapper = $this->createMock(AuditTrailMapperInterface::class);
+		$mapper->method('findTrail')->willReturn(['a', 'b']);
+		$logger = $this->createMock(LoggerInterface::class);
+		$logger->expects($this->once())->method('debug')
+			->with('[AuditHandler] Getting logs for object', $this->callback(static fn (array $c): bool => $c['uuid'] === 'u-4' && $c['filters'] === ['user' => 'bob']));
+		$logger->expects($this->once())->method('info')
+			->with('[AuditHandler] Logs retrieved successfully', $this->callback(static fn (array $c): bool => $c['uuid'] === 'u-4' && $c['log_count'] === 2));
+		$logger->expects($this->never())->method('error');
+
+		$handler = new AuditHandler(auditTrailMapper: $mapper, logger: $logger);
+
+		$this->assertSame(['a', 'b'], $handler->getLogs(uuid: 'u-4', filters: ['user' => 'bob']));
+	}//end testASuccessfulReadIsLoggedBeforeAndAfter()
 }//end class

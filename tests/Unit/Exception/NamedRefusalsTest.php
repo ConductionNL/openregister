@@ -32,6 +32,7 @@ use OCA\OpenRegister\Exception\TaskFormRefusedException;
 use OCA\OpenRegister\Exception\TaskMandateRefusedException;
 use OCA\OpenRegister\Service\Archival\LinkConflictsNotAcknowledgedException;
 use OCA\OpenRegister\Service\Deletion\CascadeRestoreItem;
+use OCA\OpenRegister\Service\Deletion\CascadeRestoreSubject;
 use OCA\OpenRegister\Service\Deletion\CascadeRestorePlan;
 use OCA\OpenRegister\Service\Deletion\CascadeRestoreRefusedException;
 use OCA\OpenRegister\Service\Deletion\CascadeRestoreService;
@@ -57,10 +58,10 @@ final class NamedRefusalsTest extends TestCase {
 			'root-uuid',
 			true,
 			[
-				new CascadeRestoreItem('a', CascadeRestoreService::CLASS_FORBIDDEN, 'no update right', 'zaak'),
-				new CascadeRestoreItem('b', CascadeRestoreService::CLASS_FORBIDDEN, 'no update right', 'document'),
-				new CascadeRestoreItem('c', CascadeRestoreService::CLASS_FORBIDDEN, 'no update right', 'zaak'),
-				new CascadeRestoreItem('d', 'changed', 'changed since', 'zaak'),
+				new CascadeRestoreItem(CascadeRestoreService::CLASS_FORBIDDEN, 'no update right', new CascadeRestoreSubject('a', 'zaak')),
+				new CascadeRestoreItem(CascadeRestoreService::CLASS_FORBIDDEN, 'no update right', new CascadeRestoreSubject('b', 'document')),
+				new CascadeRestoreItem(CascadeRestoreService::CLASS_FORBIDDEN, 'no update right', new CascadeRestoreSubject('c', 'zaak')),
+				new CascadeRestoreItem('changed', 'changed since', new CascadeRestoreSubject('d', 'zaak')),
 			]
 		);
 

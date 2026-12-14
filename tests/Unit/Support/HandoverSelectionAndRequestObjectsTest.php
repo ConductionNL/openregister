@@ -20,6 +20,8 @@ namespace OCA\OpenRegister\Tests\Unit\Support;
 // phpcs:disable PEAR.Commenting.FunctionComment.Missing -- PHPUnit arrange/act/assert conventions.
 // phpcs:disable CustomSniffs.Functions.NamedParameters.RequireNamedParameters -- PHPUnit positional assertions.
 
+use OCA\OpenRegister\Contract\ObjectDeletion;
+use OCA\OpenRegister\Contract\ObjectFindTarget;
 use OCA\OpenRegister\Db\MagicMapper\MagicObjectLookup;
 use OCA\OpenRegister\Db\Register;
 use OCA\OpenRegister\Db\Schema;
@@ -27,6 +29,7 @@ use OCA\OpenRegister\Files\Service\TextExtraction\EntityDetectionQuery;
 use OCA\OpenRegister\Kernel\Contracts\RenderSelection;
 use OCA\OpenRegister\Notifications\Db\ScheduledReport;
 use OCA\OpenRegister\Service\Merge\ReferenceMove;
+use OCA\OpenRegister\Service\Object\AccessFlags;
 use OCA\OpenRegister\Service\Object\ObjectDeleteRequest;
 use OCA\OpenRegister\Service\Object\RenderContext;
 use OCA\OpenRegister\Service\Object\RenderPath;
@@ -49,6 +52,9 @@ use PHPUnit\Framework\TestCase;
  * @covers \OCA\OpenRegister\Files\Service\TextExtraction\EntityDetectionQuery
  * @covers \OCA\OpenRegister\Service\ScheduledReportRun
  * @uses \OCA\OpenRegister\Db\Register
+ * @uses \OCA\OpenRegister\Contract\ObjectDeletion
+ * @uses \OCA\OpenRegister\Contract\ObjectFindTarget
+ * @uses \OCA\OpenRegister\Service\Object\AccessFlags
  * @uses \OCA\OpenRegister\Db\Schema
  * @uses \OCA\OpenRegister\Kernel\Contracts\RenderSelection
  * @uses \OCA\OpenRegister\Notifications\Db\ScheduledReport
@@ -100,9 +106,34 @@ final class HandoverSelectionAndRequestObjectsTest extends TestCase {
 		$user = $this->createStub(IUser::class);
 		$user->method('getUID')->willReturn('anna');
 
-		$this->assertSame('anna', (new ObjectDeleteRequest('u-1', true, true, false, $user, false))->actingUserId());
-		$this->assertNull((new ObjectDeleteRequest('u-1', true, true, false, null, false))->actingUserId());
+		$access = new AccessFlags(rbac: true, multitenancy: true);
+		$this->assertSame('anna', (new ObjectDeleteRequest(new ObjectDeletion(uuid: 'u-1', currentUser: $user), $access))->actingUserId());
+		$this->assertNull((new ObjectDeleteRequest(new ObjectDeletion(uuid: 'u-1'), $access))->actingUserId());
 	}//end testObjectDeleteRequestActingUserId()
+
+	public function testObjectDeleteRequestReadsTheDeletionAndTheFlags(): void {
+		$user  = $this->createStub(IUser::class);
+		$reach = static fn (string $uuid): bool => $uuid === 'u-1';
+
+		$request = new ObjectDeleteRequest(
+			new ObjectDeletion(uuid: 'u-1', target: new ObjectFindTarget(register: 'r', schema: 's'), currentUser: $user, reach: $reach),
+			new AccessFlags(rbac: false, multitenancy: true),
+			retentionSweep: true
+		);
+
+		$this->assertSame('u-1', $request->uuid);
+		$this->assertFalse($request->rbac);
+		$this->assertTrue($request->multitenancy);
+		$this->assertTrue($request->retentionSweep);
+		$this->assertSame($user, $request->currentUser);
+		$this->assertTrue($request->scoped);
+		$this->assertSame($reach, $request->reach);
+
+		$unscoped = new ObjectDeleteRequest(new ObjectDeletion(uuid: 'u-2', target: new ObjectFindTarget(register: 'r')), new AccessFlags(rbac: true, multitenancy: false));
+		$this->assertFalse($unscoped->scoped);
+		$this->assertFalse($unscoped->retentionSweep);
+		$this->assertNull($unscoped->reach);
+	}//end testObjectDeleteRequestReadsTheDeletionAndTheFlags()
 
 	public function testRenderContextWithExtendKeepsTheRest(): void {
 		$preloads = new RenderPreloads(registers: [], schemas: null, objects: null);
