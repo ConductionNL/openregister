@@ -1,1 +1,1 @@
-2026-12-14T06:22:44Z waiting: 18 open changes on main 1aaf5305, every unticked task is live/external/gate-run, repo creation (api-client-libraries), the modularity lanes' refactor (functional-areas), unit lanes (unit-test-coverage) or the multi-PR PHPMD debt burn-down (legacy-quality-cleanup 3.2); re-check on new changes (cc-7)
+2026-12-14T08:29:21Z waiting: 19 open changes, none buildable in the cloud (per-record-category-write 1.3 live only; rest as 06:22Z); re-check on new changes (cb-7)
