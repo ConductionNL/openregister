@@ -1,1 +1,1 @@
-2026-12-14T05:26:22Z cb-7 portaliq#4516 now also has the role-change endpoint (MERGE PLEASE 49396e78); next: client-organisation-users invitation wiring
+2026-12-14T05:28:49Z cb-7 portaliq#4516 (9e15c938) REQ-COU-004 role change + withdraw server-side done; next: REQ-COU-003 invitation with seat check
