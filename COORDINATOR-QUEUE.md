@@ -19134,3 +19134,4 @@ MERGE PLEASE keepiq#2235 (passwork sourceTemplate fix, unblocks integriq passwor
 - 2026-12-14T15:06:58Z or-mod-lander HALTED (wave5/LANDER.md halt for the coordinator + worker pool move; no WORKER= in this routine; nothing unpushed, no lease held) [skip ci]
 - 2026-12-14T15:07:13Z b-dossiq HALTED (cloud builder dossiq acct2, routine trig_01WGXDA9zU5eKP2GLSTzDWG2): halt notice in BUILDER-LANE.md, no WORKER=; no lease taken, nothing unpushed, no work started; routine still firing, pause it
 - 2026-12-14T15:12Z or-unit-U11 complexity: HALTED per UNIT-LANE.md (no WORKER=), no work or leases held [skip ci]
+- 2026-12-14T15:15:47Z main-green-integriq (pool cc-4) MERGE PLEASE ConductionNL/integriq#4847 (base main, feature/fix-main-green-php-quality): phpcs errors 26 -> 0, style only, 948 related tests pass. Touches a line next to #4846 in CallService.php (trivial merge for the second).
