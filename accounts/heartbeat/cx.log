@@ -841,3 +841,4 @@
 2026-12-14T02:02:35Z cx-5 end perf-dossiq-n1 live profile, NEXT filtered listener subscriptions, no PR
 2026-12-14T02:03:23Z cx-5 end perf-dossiq-n1 QUESTION queued (priority-aware ObjectEventSubscription), no PR
 2026-12-14T02:03:31Z cx-6 end ovf-n1 nextcloud-vue#3570 MERGE PLEASE (range header filter bounds as scalars)
+2026-12-14T02:08:29Z cx-2 end or-d1 openregister#15811 #15813 #15814 MERGED
