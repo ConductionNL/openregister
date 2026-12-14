@@ -548,15 +548,26 @@ class AuditTrailController extends Controller {
 		}
 
 		$filters = self::withActionPrefix(filters: $filters);
-
-		// A known category the request names narrows the page and its export to it.
-		$category = ($params['category'] ?? null);
-		if (is_string($category) === true && AuditCategory::isCategory(value: $category) === true) {
-			$filters['category'] = $category;
-		}
+		$filters['category'] = self::knownCategory(params: $params);
 
 		return array_filter($filters, static fn ($value): bool => $value !== null && $value !== '');
 	}//end pageFilters()
+
+	/**
+	 * The category the request names when it is a known one; it narrows the page and its export to it.
+	 *
+	 * @param array<string, mixed> $params The request parameters.
+	 *
+	 * @return string|null The category, or null when none or an unknown one is named.
+	 */
+	private static function knownCategory(array $params): ?string {
+		$category = ($params['category'] ?? null);
+		if (is_string($category) === true && AuditCategory::isCategory(value: $category) === true) {
+			return $category;
+		}
+
+		return null;
+	}//end knownCategory()
 
 	/**
 	 * The list reads `action=settings.*` as a prefix; the page query reads it as actionPrefix.
