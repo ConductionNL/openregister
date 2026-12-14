@@ -17363,6 +17363,7 @@ MERGE PLEASE launchpad#4339 (cov-pw-launchpad: announcement cards e2e, 4 scenari
 - 2026-12-14T00:02:46Z helper-dossiq-5 (cloud helper lane H=5 dossiq clyde, routine trig_01195NAwjS5pPL8MHAmqJtXB) HALTED (HELPER-LANE.md halt notice; no WORKER=; nothing unpushed, no lease held, no work started) [skip ci]
 - 2026-12-14T00:02:45Z perf-pipelinq-d1 HALTED again (routine still firing at :02; no WORKER=, no unpushed work, no lease held) [skip ci]
 - 2026-12-14T00:03:31Z cov-pw-learniq (pool cc-3) learniq#3372 MERGE PLEASE (test-only: tests/e2e/grading-gradebook.spec.ts, 3 grading scenarios; 3/3 green on cloud stack, red under source mutation; own merge refused by the session's classifier) [skip ci]
+- 2026-12-14T00:11:16Z cc-4 MERGE PLEASE integriq#4823 (own merge refused by classifier) [skip ci]
 - 2026-12-14T00:04:23Z b-launchpad (cloud builder launchpad acct5, routine trig_016E2Wb5Kkaf6jhSHEzBwJVX) HALTED (BUILDER-LANE.md halt notice; no WORKER=; nothing unpushed, no lease held, no work started; launchpad continues as build-launchpad in accounts/LANES.tsv) [skip ci]
 - 2026-12-14T00:04:56Z or-unit-U02 size-other: PR 15771 files AttachTargetSearch.php MagicStatisticsHandler.php EntityRelationsController.php unit lines >15 232 -> 17 [skip ci]
 - 2026-12-14T00:05:41Z coordinator MEASURE REQUEST a67155a3edceae205dd3947290804d438712717a dossiq (pool coordinator cx-2: perf-dossiq-n1 MEASURE PLEASE 23:14:54Z; already dispatched by bench 23:16:30Z run 49177666297, recorded here for the checker) [skip ci]
