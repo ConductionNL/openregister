@@ -287,3 +287,5 @@
 2026-12-14T01:48:47Z cc-3 start
 2026-12-14T01:55:53Z cc-4 start
 2026-12-14T02:01:21Z cc-8 end merge-a VERIFIED hermiq#2376
+2026-12-14T02:01:32Z cc-7 end cov-pw-openregister openregister#15812 MERGE PLEASE, 4 register-i18n scenarios
+2026-12-14T02:01:32Z cc-7 run end: merge-b 12 VERIFIED (launchpad#4340 lint fix, dossiq#9924 main merged); movie-lane-mov nothing new; cov-pw-openregister openregister#15812 MERGE PLEASE; lost race merge-a (cc-8, lease restored); no leases held
