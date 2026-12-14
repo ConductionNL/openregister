@@ -18447,3 +18447,4 @@ MERGE PLEASE pipelinq#5209
 - 2026-12-14T05:52:13Z build-portaliq cc-3: MERGE PLEASE portaliq#4519 (now also invite provisioning; stacked tests green)
 - 2026-12-14T05:51Z or-mod-builder B6 HALTED: per wave5/BUILDER.md halt notice (no WORKER=); no package taken, no unpushed work, no leases held [skip ci]
 - 2026-12-14T05:53:12Z builder-decidiq (cloud BUILDER APP=decidiq, clyde, routine trig_01FNFYxytnuDcyCxP3W59zt5) HALTED per BUILDER-LANE.md halt 13 Dec; no WORKER=, no leases held, nothing unpushed, no work started; routine now paused (enabled:false) by this run per accounts/HALT-2026-12-13.md [skip ci]
+- 2026-12-14T05:54Z or-unit-U15 HALTED: lane halted per wave7/UNIT-LANE.md (no WORKER=), no unpushed work, no leases held [skip ci]
