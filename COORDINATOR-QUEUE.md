@@ -18650,3 +18650,4 @@ MERGE PLEASE shillinq#3908 (cc-4, e2e test, 2026-12-14T07:08:30Z)
 - 2026-12-14T07:59:33Z or-unit-U12 paused: 105 unit PRs open (pool cc-8) [skip ci]
 - 2026-12-14T07:59:33Z or-unit-U14 paused: 105 unit PRs open (pool cc-8) [skip ci]
 - 2026-12-14T07:59:33Z or-unit-U15 paused: 105 unit PRs open (pool cc-8) [skip ci]
+- 2026-12-14T08:01:25Z or-unit-U05 frontend: no PR (pool cc-8). The picker's 6 frontend files (relationCache.js, MachineCredentials.vue, RecordsTreeView.vue, DependenciesSection.vue, ApplicationsIndex.vue, RegistersSideBar.vue) are stale tools/sig/unit-baseline.json rows: their sha changed and each now has no unit above 15 lines or McCabe 5 (relationCache.js fixed by #15617). The frontend axis waits on the lander re-recording the baseline [skip ci]
