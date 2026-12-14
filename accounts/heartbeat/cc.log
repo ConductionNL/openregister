@@ -506,3 +506,4 @@
 2026-12-14T08:56:30Z cc-4 cov-pw-integriq-2 skipped: log shows remaining integriq UI specs blocked (manifest drift/app defects); took cov-pw-portaliq instead
 2026-12-14T08:59:16Z cc-8 end env-pixel-fix-portaliq-r2 portaliq#4525
 2026-12-14T08:57:59Z cc-1 end cov-pw-buildiq 6 scenarios, buildiq#2430 #2431 merged
+2026-12-14T08:59:28Z cc-8 run end: integriq#4834, portaliq#4524, workspace-demo#321, portaliq#4525 (all MERGE PLEASE)
