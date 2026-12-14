@@ -1,0 +1,1 @@
+2026-12-14T23:45:59Z cb-8 finished: thematiq#3420 merged; launchpad dialogs all render through CnDialog/NcDialog and are covered. Visual render of the hex close left to the coordinator (cloud workers have no Docker).
