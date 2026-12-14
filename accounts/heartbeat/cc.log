@@ -856,3 +856,4 @@
 2026-12-14T21:35:33Z cc-7 end main-green-versioniq versioniq#1066
 2026-12-14T21:41:58Z cc-2 start
 2026-12-14T21:48:44Z cc-3 start
+2026-12-14T22:01:47Z cc-3 end main-green-pipelinq pipelinq#5239 (Berichtenbox psalm suppression, MenuStructureTest, openapi quote routes; PHPUnit 11539 green locally) MERGE PLEASE; with #5233-5238 left: phpmd structural, Newman/Playwright/Hydra

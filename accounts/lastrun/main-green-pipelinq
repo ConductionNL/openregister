@@ -1,1 +1,1 @@
-2026-12-14T20:59:00Z cc-8 pipelinq#5238 (psalm QuoteDocumentData) MERGE PLEASE; left Berichtenbox UnusedReturnValue, phpmd structural, PHPUnit 3, Newman/Playwright/Hydra
+2026-12-14T22:01:47Z cc-3 pipelinq#5239 (Berichtenbox psalm suppression, MenuStructureTest, openapi quote routes; PHPUnit 11539 green locally) MERGE PLEASE; with #5233-5238 left: phpmd structural, Newman/Playwright/Hydra
