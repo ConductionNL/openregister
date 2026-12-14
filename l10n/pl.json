@@ -1,5 +1,10 @@
 {
     "translations": {
+        "Name a policy (move, copy or drop) for the schemas the transfer reaches: %s": "Podaj zasadę (move, copy lub drop) dla schematów, do których sięga przeniesienie: %s",
+        "These objects belong to another organisation than the one the transfer leaves and cannot be moved; copy or drop them: %s": "Te obiekty należą do innej organizacji niż ta, którą opuszcza przeniesienie, i nie można ich przenieść; skopiuj je lub pomiń: %s",
+        "The transfer reaches an object you may not read: %s": "Przeniesienie sięga obiektu, którego nie możesz odczytać: %s",
+        "Organisation not found: %s": "Nie znaleziono organizacji: %s",
+        "The policy for schema %s must be move, copy or drop": "Zasada dla schematu %s musi mieć wartość move, copy lub drop",
         "What crosses must be a list of: %s": "To, co jest przekazywane, musi być listą z: %s",
         "Unknown part of an object to share; known parts are: %s": "Nieznana część obiektu do udostępnienia; znane części to: %s",
         "A deny names a verb such as \"read\" for each list of principals": "Odmowa wskazuje czynność, np. \"read\", dla każdej listy podmiotów",

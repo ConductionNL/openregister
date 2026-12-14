@@ -1,5 +1,10 @@
 {
     "translations": {
+        "Name a policy (move, copy or drop) for the schemas the transfer reaches: %s": "Tilgreindu stefnu (move, copy eða drop) fyrir skemun sem flutningurinn nær til: %s",
+        "These objects belong to another organisation than the one the transfer leaves and cannot be moved; copy or drop them: %s": "Þessir hlutir tilheyra öðrum samtökum en þeim sem flutningurinn fer frá og ekki er hægt að færa þá; afritaðu þá eða slepptu þeim: %s",
+        "The transfer reaches an object you may not read: %s": "Flutningurinn nær til hlutar sem þú mátt ekki lesa: %s",
+        "Organisation not found: %s": "Samtök fundust ekki: %s",
+        "The policy for schema %s must be move, copy or drop": "Stefnan fyrir skema %s verður að vera move, copy eða drop",
         "What crosses must be a list of: %s": "Það sem fylgir með verður að vera listi yfir: %s",
         "Unknown part of an object to share; known parts are: %s": "Óþekktur hluti hlutar til deilingar; þekktir hlutar eru: %s",
         "A deny names a verb such as \"read\" for each list of principals": "Bann nefnir aðgerð á borð við \"read\" fyrir hvern lista af aðilum",

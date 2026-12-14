@@ -1,5 +1,10 @@
 {
     "translations": {
+        "Name a policy (move, copy or drop) for the schemas the transfer reaches: %s": "Ainmnigh beartas (move, copy nó drop) do na scéimeanna a shroicheann an t-aistriú: %s",
+        "These objects belong to another organisation than the one the transfer leaves and cannot be moved; copy or drop them: %s": "Is le heagraíocht eile seachas an ceann a fhágann an t-aistriú na réada seo agus ní féidir iad a bhogadh; cóipeáil nó fág ar lár iad: %s",
+        "The transfer reaches an object you may not read: %s": "Sroicheann an t-aistriú réad nach bhfuil cead agat a léamh: %s",
+        "Organisation not found: %s": "Níor aimsíodh an eagraíocht: %s",
+        "The policy for schema %s must be move, copy or drop": "Ní mór don bheartas don scéim %s a bheith move, copy nó drop",
         "What crosses must be a list of: %s": "Caithfidh liosta de na rudaí seo a leanas a bheith sa rud a thrasnaíonn: %s",
         "Unknown part of an object to share; known parts are: %s": "Cuid anaithnid de réad le roinnt; is iad na codanna aitheanta: %s",
         "A deny names a verb such as \"read\" for each list of principals": "Ainmníonn diúltú gníomh ar nós \"read\" do gach liosta príomhaithe",

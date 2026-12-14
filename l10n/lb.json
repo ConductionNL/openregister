@@ -1,5 +1,10 @@
 {
     "translations": {
+        "Name a policy (move, copy or drop) for the schemas the transfer reaches: %s": "Gitt eng Politik (move, copy oder drop) fir d'Schemaen un, déi den Transfert erreecht: %s",
+        "These objects belong to another organisation than the one the transfer leaves and cannot be moved; copy or drop them: %s": "Dës Objeten gehéieren zu enger anerer Organisatioun wéi där, déi den Transfert verléisst, a kënnen net verréckelt ginn; kopéiert se oder loosst se ewech: %s",
+        "The transfer reaches an object you may not read: %s": "Den Transfert erreecht en Objet, deen Dir net liese dierft: %s",
+        "Organisation not found: %s": "Organisatioun net fonnt: %s",
+        "The policy for schema %s must be move, copy or drop": "D'Politik fir de Schema %s muss move, copy oder drop sinn",
         "What crosses must be a list of: %s": "Wat iwwerdroe gëtt, muss eng Lëscht vun: %s sinn",
         "Unknown part of an object to share; known parts are: %s": "Onbekannten Deel vun engem Objet zum Deelen; bekannt Deeler sinn: %s",
         "A deny names a verb such as \"read\" for each list of principals": "Eng Spär nennt fir all Lëscht vu Prinzipaler eng Aktioun wéi \"read\"",

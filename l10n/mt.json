@@ -1,5 +1,10 @@
 {
     "translations": {
+        "Name a policy (move, copy or drop) for the schemas the transfer reaches: %s": "Semmi politika (move, copy jew drop) għall-iskemi li jilħaq it-trasferiment: %s",
+        "These objects belong to another organisation than the one the transfer leaves and cannot be moved; copy or drop them: %s": "Dawn l-oġġetti jappartjenu lil organizzazzjoni oħra minn dik li jħalli t-trasferiment u ma jistgħux jiġu mċaqilqa; ikkopjahom jew warrabhom: %s",
+        "The transfer reaches an object you may not read: %s": "It-trasferiment jilħaq oġġett li m'għandekx permess taqra: %s",
+        "Organisation not found: %s": "L-organizzazzjoni ma nstabitx: %s",
+        "The policy for schema %s must be move, copy or drop": "Il-politika għall-iskema %s trid tkun move, copy jew drop",
         "What crosses must be a list of: %s": "Dak li jinqasam irid ikun lista ta': %s",
         "Unknown part of an object to share; known parts are: %s": "Parti mhux magħrufa ta' oġġett li jinqasam; il-partijiet magħrufa huma: %s",
         "A deny names a verb such as \"read\" for each list of principals": "Projbizzjoni ssemmi azzjoni bħal \"read\" għal kull lista ta' prinċipali",

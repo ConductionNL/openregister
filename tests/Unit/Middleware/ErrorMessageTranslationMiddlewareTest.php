@@ -4571,4 +4571,48 @@ class ErrorMessageTranslationMiddlewareTest extends TestCase {
 		}
 	}//end testTheShareCrossesRefusalsAreTranslatedEverywhere()
 
+	/**
+	 * The object graph transfer refusals the transfer controller answers in `message` (policy gaps, foreign objects,
+	 * unreadable objects, unknown target organisation, invalid policy) read in the Dutch catalogue's words with the
+	 * value in place, and each is translated in every backend locale but English (#1904).
+	 *
+	 * @return void
+	 */
+	public function testTheObjectGraphTransferRefusalsAreTranslatedEverywhere(): void {
+		$nl   = json_decode((string)file_get_contents(__DIR__ . '/../../../l10n/nl.json'), true)['translations'];
+		$l10n = $this->createMock(IL10N::class);
+		$l10n->method('t')->willReturnCallback(
+			static fn (string $text, array $parameters=[]): string => vsprintf(($nl[$text] ?? $text), $parameters)
+		);
+		$middleware = new ErrorMessageTranslationMiddleware(l10n: $l10n);
+
+		$cases = [
+			['Name a policy (move, copy or drop) for the schemas the transfer reaches: %s', 'contacts, notes', 400],
+			[
+				'These objects belong to another organisation than the one the transfer leaves and cannot be moved; copy or drop them: %s',
+				'5b0c3f1e-0000-4000-8000-000000000001',
+				400,
+			],
+			['The transfer reaches an object you may not read: %s', '5b0c3f1e-0000-4000-8000-000000000002', 403],
+			['Organisation not found: %s', '5b0c3f1e-0000-4000-8000-000000000003', 404],
+			['The policy for schema %s must be move, copy or drop', '42', 400],
+		];
+		foreach ($cases as [$key, $value, $status]) {
+			$sent = sprintf($key, $value);
+			$out  = $middleware->afterController(null, 'x', new JSONResponse(['message' => $sent], $status));
+			$this->assertSame(sprintf($nl[$key], $value), $out->getData()['message'], $key);
+			$this->assertNotSame($sent, $out->getData()['message'], $key);
+			$this->assertContains($key, ErrorMessageTranslationMiddleware::TEMPLATES, $key);
+
+			foreach (glob(__DIR__ . '/../../../l10n/*.json') as $file) {
+				$translations = json_decode((string)file_get_contents($file), true)['translations'];
+				$this->assertArrayHasKey($key, $translations, basename($file));
+				if (basename($file) !== 'en.json') {
+					$this->assertNotSame($key, $translations[$key], basename($file));
+					$this->assertSame(1, substr_count($translations[$key], '%s'), basename($file));
+				}
+			}
+		}
+	}//end testTheObjectGraphTransferRefusalsAreTranslatedEverywhere()
+
 }//end class

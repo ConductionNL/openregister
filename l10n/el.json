@@ -1,5 +1,10 @@
 {
     "translations": {
+        "Name a policy (move, copy or drop) for the schemas the transfer reaches: %s": "Ορίστε μια πολιτική (move, copy ή drop) για τα σχήματα στα οποία φτάνει η μεταφορά: %s",
+        "These objects belong to another organisation than the one the transfer leaves and cannot be moved; copy or drop them: %s": "Αυτά τα αντικείμενα ανήκουν σε άλλον οργανισμό από αυτόν που αφήνει η μεταφορά και δεν μπορούν να μετακινηθούν· αντιγράψτε τα ή παραλείψτε τα: %s",
+        "The transfer reaches an object you may not read: %s": "Η μεταφορά φτάνει σε αντικείμενο που δεν επιτρέπεται να διαβάσετε: %s",
+        "Organisation not found: %s": "Ο οργανισμός δεν βρέθηκε: %s",
+        "The policy for schema %s must be move, copy or drop": "Η πολιτική για το σχήμα %s πρέπει να είναι move, copy ή drop",
         "What crosses must be a list of: %s": "Αυτό που διαβιβάζεται πρέπει να είναι λίστα από: %s",
         "Unknown part of an object to share; known parts are: %s": "Άγνωστο μέρος αντικειμένου προς κοινή χρήση· τα γνωστά μέρη είναι: %s",
         "A deny names a verb such as \"read\" for each list of principals": "Μια απαγόρευση ορίζει μια ενέργεια όπως \"read\" για κάθε λίστα υποκειμένων",

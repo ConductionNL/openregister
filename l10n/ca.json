@@ -1,5 +1,10 @@
 {
     "translations": {
+        "Name a policy (move, copy or drop) for the schemas the transfer reaches: %s": "Indiqueu una política (move, copy o drop) per als esquemes als quals arriba la transferència: %s",
+        "These objects belong to another organisation than the one the transfer leaves and cannot be moved; copy or drop them: %s": "Aquests objectes pertanyen a una organització diferent de la que deixa la transferència i no es poden moure; copieu-los o descarteu-los: %s",
+        "The transfer reaches an object you may not read: %s": "La transferència arriba a un objecte que no podeu llegir: %s",
+        "Organisation not found: %s": "No s'ha trobat l'organització: %s",
+        "The policy for schema %s must be move, copy or drop": "La política de l'esquema %s ha de ser move, copy o drop",
         "What crosses must be a list of: %s": "El que es transmet ha de ser una llista de: %s",
         "Unknown part of an object to share; known parts are: %s": "Part desconeguda d'un objecte per compartir; les parts conegudes són: %s",
         "A deny names a verb such as \"read\" for each list of principals": "Una denegació indica una acció com ara \"read\" per a cada llista de principals",

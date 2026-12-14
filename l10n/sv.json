@@ -1,5 +1,10 @@
 {
     "translations": {
+        "Name a policy (move, copy or drop) for the schemas the transfer reaches: %s": "Ange en policy (move, copy eller drop) för de scheman som överföringen når: %s",
+        "These objects belong to another organisation than the one the transfer leaves and cannot be moved; copy or drop them: %s": "Dessa objekt tillhör en annan organisation än den som överföringen lämnar och kan inte flyttas; kopiera dem eller utelämna dem: %s",
+        "The transfer reaches an object you may not read: %s": "Överföringen når ett objekt som du inte får läsa: %s",
+        "Organisation not found: %s": "Organisationen hittades inte: %s",
+        "The policy for schema %s must be move, copy or drop": "Policyn för schema %s måste vara move, copy eller drop",
         "What crosses must be a list of: %s": "Det som överförs måste vara en lista över: %s",
         "Unknown part of an object to share; known parts are: %s": "Okänd del av ett objekt att dela; kända delar är: %s",
         "A deny names a verb such as \"read\" for each list of principals": "Ett nekande anger en åtgärd som \"read\" för varje lista med principaler",

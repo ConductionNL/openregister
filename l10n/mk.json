@@ -1,5 +1,10 @@
 {
     "translations": {
+        "Name a policy (move, copy or drop) for the schemas the transfer reaches: %s": "Наведете политика (move, copy или drop) за шемите до кои стигнува преносот: %s",
+        "These objects belong to another organisation than the one the transfer leaves and cannot be moved; copy or drop them: %s": "Овие објекти припаѓаат на друга организација од онаа што ја напушта преносот и не можат да се преместат; копирајте ги или изоставете ги: %s",
+        "The transfer reaches an object you may not read: %s": "Преносот стигнува до објект што немате дозвола да го читате: %s",
+        "Organisation not found: %s": "Организацијата не е пронајдена: %s",
+        "The policy for schema %s must be move, copy or drop": "Политиката за шемата %s мора да биде move, copy или drop",
         "What crosses must be a list of: %s": "Она што се пренесува мора да биде список од: %s",
         "Unknown part of an object to share; known parts are: %s": "Непознат дел од објект за споделување; познатите делови се: %s",
         "A deny names a verb such as \"read\" for each list of principals": "Забраната именува дејство како \"read\" за секоја листа субјекти",
