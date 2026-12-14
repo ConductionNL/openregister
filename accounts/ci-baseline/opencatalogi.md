@@ -13,3 +13,7 @@ Read main push run 49314455120 (fb217d55, after the guzzle merge). Red: eslint, 
 ## 2026-12-14T19:58:28Z cb-8
 - opencatalogi#3741 (MERGE PLEASE): PHPUnit, 21 of 23 (findAll _rbac drift, catalog version overwritten by the last fragment, object-files widget). Left in PHPUnit: WooCategoryRegistryTest::testAnOperatorCategoryEditIsAudited (CI audit 'new' values all null) and DownloadServiceTest::testTheRenderDirectoryIsCreatedWhenMissing (child process sees TMPDIR '/tmp'); both pass in the sandbox. Still open: format (shared cause 2), Hydra, Newman, Playwright.
 - Fleet hint: any app calling OpenRegister's RegisterMapper::findAll() with _rbac or limit/offset now fails with 'Unknown named parameter' (seen in larpinq and opencatalogi).
+
+## 2026-12-14T21:38:38Z cb-7
+- opencatalogi#3742 (MERGE PLEASE): Hydra gates 46, 58, 83 (run 49359419455). CI's Hydra delta base is origin/development (161fcb33, stale), so gate-83 judges 104 files; reproduce with `hydra-gates --app-dir . --base origin/development`.
+- Still open: PHPUnit's 2 CI-only reds (see 19:58Z), format (shared cause 2, #3740 verified), Newman, Playwright.
