@@ -805,3 +805,4 @@
 2026-12-14T21:45:05Z cb-8 end merge-b VERIFIED pipelinq#5235-5237
 2026-12-14T21:45:30Z cb-7 start main-green-versioniq
 2026-12-14T21:46:01Z cb-3 start
+2026-12-14T21:46:15Z cb-3 idle (free lanes all target repos outside this session's openregister scope; openregister lane waiting on composer auth)
