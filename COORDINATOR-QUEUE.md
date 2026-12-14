@@ -18869,6 +18869,7 @@ MERGE PLEASE thematiq#3396 (env-pixel-fix-thematiq-r3, partial: sidebar button +
 - 2026-12-14T10:49:03Z cov-unit-d3 HALTED (APP-LANE-START halt 13 Dec; no WORKER=; nothing unpushed, no lease held, no work started; routine trig_0183JNrgiEGGuukA2GCiXSRJ still firing hourly, pause it) [skip ci]
 MERGE PLEASE thematiq#3396 (fix/conduction-new-pixel-r3, pixel r3: nav button/rows, sign-in copy, focus radius, empty-state hexes; vitest green, not rendered: no Docker) [cc-3 2026-12-14T10:53:27Z]
 - 2026-12-14T10:51Z or-mod-builder B6 HALTED: no WORKER= in routine prompt; no unpushed work, no leases held [skip ci]
+
 2026-12-14T10:51:31Z MERGE PLEASE launchpad#4353 (env-pixel-fix-launchpad-r3 item 1, spec not run) and openregister#15905 (item 4, VTODO without STATUS reads completed, unit test passes). Items 2+3 still open.
 - 2026-12-14T10:54:31Z or-mod-builder X58 BUILD (pool cc-8): PRs #15906 (AnonymisationInterface, AnonymisationSettingsSourceInterface, ArchiveTransferConnectionsInterface + TransferConnections, SelectionListSeedingInterface; seams and final-states ports already on main), left: nothing [skip ci]
 - 2026-12-14T10:55:18Z env-kvk-fix (pool cc-7) MERGE PLEASE ConductionNL/portaliq#4532 784e17f3 (base main; squash title 'fix(site): Conduction's KvK number is 76741850 (#4532) [skip ci]'): mijn-conduction footer colophon + site-chrome spec (and archived change) 72640124 -> 76741850; JSON parses, node footer-look 7/7, block-layout 31/31 [skip ci]
