@@ -293,3 +293,6 @@
 2026-12-14T05:39:11Z cb-2 start
 2026-12-14T05:40:43Z cb-2 end integriq-d1 waiting on #4825 (#4798, or#15609 merged)
 2026-12-14T05:47:19Z cb-7 end cov-newman-1 6 PRs (#15848-#15854)
+2026-12-14T05:46:26Z cb-8 end or-phpunit-memory duplicate of #15847, closed #15851; shards measured under 2G
+2026-12-14T05:46:11Z cb-3 start
+2026-12-14T05:47:08Z cb-8 end merge-a VERIFIED openregister#15847
