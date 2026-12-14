@@ -11,12 +11,15 @@
  * per category. The same non-admin user can neither manage processing
  * activities nor inquire the processing log, and the register and its
  * accountability report show them none of an administrator's activities.
+ * Without a session or with a bogus bearer token the processing-log
+ * endpoints answer 401 and disclose nothing.
  *
  * @e2e avg-verwerkingsregister::dsar-endpoints-are-admin-gated
  * @e2e avg-verwerkingsregister::inzage-requires-a-subject
  * @e2e avg-verwerkingsregister::rectification-validates-input
  * @e2e avg-verwerkingsregister::entity-statistics
  * @e2e avg-verwerkingsregister::non-privileged-user-is-denied
+ * @e2e avg-verwerkingsregister::unauthenticated-access-is-rejected
  */
 import type { APIRequestContext } from '@playwright/test'
 
@@ -170,6 +173,34 @@ test.describe('AVG data-subject rights surface', () => {
 			expect((await kept.json()).name).toBe(`Afgeschermde verwerking ${RUN}`)
 		} finally {
 			await request.delete(`${AVG}/processing-activities/${activity.uuid}`)
+		}
+	})
+
+	test('the processing-log endpoints answer 401 without valid credentials', async ({ baseURL }) => {
+		// The config's extraHTTPHeaders carry the admin's Basic auth into every
+		// context the runner creates; blank it so this one has no credentials.
+		const anonymous = await playwrightRequest.newContext({
+			baseURL,
+			storageState: { cookies: [], origins: [] },
+			extraHTTPHeaders: { 'OCS-APIRequest': 'true', Authorization: '' },
+		})
+		try {
+			const urls = [`${AVG}/verwerkingen`, `${AVG}/verwerkingen/betrokkene?subjectIdType=bsn&subjectIdValue=999990019`]
+			const credentials: Array<[string, Record<string, string>]> = [
+				['no credentials', { Authorization: '' }],
+				['a bogus bearer token', { Authorization: 'Bearer not-a-real-token' }],
+			]
+			for (const url of urls) {
+				for (const [label, headers] of credentials) {
+					const res = await anonymous.get(url, { headers })
+					expect(res.status(), `${url} with ${label}`).toBe(401)
+					const body = await res.json().catch(() => ({}))
+					expect(body.results, `${url} with ${label} lists no entries`).toBeUndefined()
+					expect(body.reads, `${url} with ${label} extracts nothing`).toBeUndefined()
+				}
+			}
+		} finally {
+			await anonymous.dispose()
 		}
 	})
 })
