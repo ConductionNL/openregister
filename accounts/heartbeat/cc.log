@@ -511,8 +511,13 @@
 2026-12-14T09:03:08Z cc-5 start
 2026-12-14T09:06:18Z cc-5 end env-pixel-fix-demo-r2 workspace-demo#322 MERGE PLEASE, lane finished
 2026-12-14T09:07:13Z cc-5 start lane cov-pw-learniq-2
+2026-12-14T09:21:04Z cc-5 end cov-pw-learniq-2 learniq#3405 MERGE PLEASE (1 scenario, stack cost most of run)
 2026-12-14T09:09:53Z cc-6 start
 2026-12-14T09:11:28Z cc-6 end integriq-n1 no change (#2114 already on main)
 2026-12-14T09:11:46Z cc-6 idle (build-portaliq Q-gated/merge-pending, integriq-d1 needs full stack and just released, rest cov lanes need stack)
 2026-12-14T09:17:01Z cc-7 start
 2026-12-14T09:25:31Z cc-7 end merge-a VERIFIED integriq#4834 #4835 #4836 openregister#15891
+2026-12-14T09:23:28Z cc-4 end cov-pw-portaliq 7 portaliq inbox scenarios, portaliq#4526-4529 merged
+2026-12-14T09:23:51Z cc-8 start
+2026-12-14T09:24:28Z cc-8 end or-phpunit-failures run 49253091937 queued, waiting
+2026-12-14T09:24:50Z cc-8 end ovf-d1 nothing free
