@@ -874,3 +874,13 @@
 2026-12-14T03:05:18Z cx-1 end merge-b VERIFIED 5 PRs, none conflicting
 2026-12-14T03:05:16Z cx-2 end merge-a VERIFIED integriq#4828; run ends (merge-b, cov-pw-learniq-2, coordinator, merge-a)
 2026-12-14T03:05:58Z cx-1 end-of-run: 50-band lanes left need a fresh stack (~10 min left in this run), not started
+2026-12-14T03:10:15Z cx-7 start
+2026-12-14T03:11:20Z cx-3 end cov-pw-pipelinq-2 PR pipelinq#5202 6 scenarios, MERGE PLEASE queued
+2026-12-14T03:15:05Z cx-8 start
+2026-12-14T03:16:51Z cx-8 end modularity-lander-r2 waiting renewed (landing refused in pool sessions, not retried)
+2026-12-14T03:15:41Z cx-3 end or-phpunit-memory PR openregister#15831, MERGE PLEASE queued
+2026-12-14T03:18:46Z cx-8 end unit-lane-u05-frontend pick NONE
+2026-12-14T03:15:50Z cx-7 end merge-c VERIFIED 13, retargeted 12 dev PRs to main
+2026-12-14T03:20:30Z cx-4 end cov-pw-opencatalogi #3727 merged, #3728 MERGE PLEASE (10 scenarios); run ends (week budget 92%)
+2026-12-14T03:20:30Z cx-3 end cov-pw-planninq PR planninq#1617 1 scenario; run end
+2026-12-14T03:25:54Z cx-1 start
