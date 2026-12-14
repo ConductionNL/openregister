@@ -39,6 +39,7 @@ use OCA\OpenRegister\Exception\NoTabularResultException;
 use OCA\OpenRegister\Exception\ReadOnlyQueryException;
 use OCA\OpenRegister\Kernel\Contracts\BoundedQueryRunInterface;
 use OCA\OpenRegister\Service\GraphQL\AdminQueryAudit;
+use OCA\OpenRegister\Service\GraphQL\AdminQueryRequest;
 use OCA\OpenRegister\Service\GraphQL\AdminQueryExport;
 use OCA\OpenRegister\Kernel\Contracts\AdminQueryRunnerInterface;
 use OCP\AppFramework\Controller;
@@ -311,9 +312,7 @@ class OperationsQueryController extends Controller {
 	private function auditRun(array $request, array $outcome): void {
 		$this->audit->record(
 			action: AdminQueryAudit::ACTION_RUN,
-			query: $request['query'],
-			variables: $request['variables'],
-			operation: $request['operation'],
+			request: AdminQueryRequest::fromArray(request: $request),
 			outcome: $outcome
 		);
 	}//end auditRun()
@@ -329,9 +328,7 @@ class OperationsQueryController extends Controller {
 	private function auditExport(array $request, array $outcome): void {
 		$this->audit->record(
 			action: AdminQueryAudit::ACTION_EXPORT,
-			query: $request['query'],
-			variables: $request['variables'],
-			operation: $request['operation'],
+			request: AdminQueryRequest::fromArray(request: $request),
 			outcome: $outcome
 		);
 	}//end auditExport()

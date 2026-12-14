@@ -166,7 +166,7 @@ class ScriptListenersInjectTest extends TestCase {
 		$apps = $this->createMock(IAppManager::class);
 		$apps->method('isEnabledForUser')->with('mail', $user)->willReturn(true);
 		$registers = $this->createMock(RegisterMapper::class);
-		$registers->method('findAll')->willReturn([new Register()]);
+		$registers->method('findListed')->willReturn([new Register()]);
 		$logger = $this->createMock(LoggerInterface::class);
 		$logger->expects($this->once())->method('debug')
 			->with('Mail sidebar script injected for user {user}', ['user' => 'mail-user']);

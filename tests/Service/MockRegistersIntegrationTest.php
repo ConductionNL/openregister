@@ -281,14 +281,7 @@ class MockRegistersIntegrationTest extends TestCase {
 		$mock = $this->makeRegisterDirect(type: 'mock');
 
 		try {
-			$mocks = $this->registerMapper->findAll(
-				limit: null,
-				offset: null,
-				filters: ['type' => 'mock'],
-				searchConditions: [],
-				searchParams: [],
-				_multitenancy: false,
-			);
+			$mocks = $this->registerMapper->findAll(filters: ['type' => 'mock'], _multitenancy: false);
 
 			$this->assertNotEmpty($mocks, '?filters[type]=mock MUST return at least the just-inserted register');
 			foreach ($mocks as $register) {
@@ -308,14 +301,7 @@ class MockRegistersIntegrationTest extends TestCase {
 		$mock = $this->makeRegisterDirect(type: 'mock');
 
 		try {
-			$mocks = $this->registerMapper->findAll(
-				limit: null,
-				offset: null,
-				filters: ['type' => 'mock'],
-				searchConditions: [],
-				searchParams: [],
-				_multitenancy: false,
-			);
+			$mocks = $this->registerMapper->findAll(filters: ['type' => 'mock'], _multitenancy: false);
 
 			$mockSlugs = array_map(static fn (Register $r): string => (string)$r->getSlug(), $mocks);
 			$this->assertNotContains(

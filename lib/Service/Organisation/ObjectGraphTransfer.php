@@ -165,27 +165,75 @@ class ObjectGraphTransfer {
 	 * @throws ObjectGraphTransferRefusal When a reached schema has no policy or a moved object belongs elsewhere.
 	 */
 	private function planRows(GraphTransferRequest $request, string $source): array {
+		$reached = $this->reached(root: $request->root, depth: $request->depth);
+		self::refuseGaps(
+			missing: self::unpolicedSchemas(objects: $reached, policies: $request->policies),
+			foreign: self::foreignUuids(objects: self::movedOf(objects: $reached, policies: $request->policies), source: $source)
+		);
+
 		$rows = [self::row(object: $request->root, policy: self::POLICY_MOVE)];
-		$missing = [];
-		$foreign = [];
-		foreach ($this->reached(root: $request->root, depth: $request->depth) as $object) {
-			$schema = (string)$object->getSchema();
-			if (array_key_exists($schema, $request->policies) === false) {
-				$missing[$schema] = $schema;
-				continue;
-			}
-
-			if ($request->policies[$schema] === self::POLICY_MOVE && (string)$object->getOrganisation() !== $source) {
-				$foreign[] = (string)$object->getUuid();
-			}
-
-			$rows[] = self::row(object: $object, policy: $request->policies[$schema]);
+		foreach ($reached as $object) {
+			$rows[] = self::row(object: $object, policy: $request->policies[(string)$object->getSchema()]);
 		}
-
-		self::refuseGaps(missing: $missing, foreign: $foreign);
 
 		return $rows;
 	}//end planRows()
+
+	/**
+	 * The schema ids of the reached objects that have no policy.
+	 *
+	 * @param list<ObjectEntity>    $objects  The reached objects.
+	 * @param array<string, string> $policies The policy per schema id.
+	 *
+	 * @return array<string, string> The schema ids, keyed by themselves.
+	 */
+	private static function unpolicedSchemas(array $objects, array $policies): array {
+		$missing = [];
+		foreach ($objects as $object) {
+			$schema = (string)$object->getSchema();
+			if (array_key_exists($schema, $policies) === false) {
+				$missing[$schema] = $schema;
+			}
+		}
+
+		return $missing;
+	}//end unpolicedSchemas()
+
+	/**
+	 * The reached objects whose schema's policy is move.
+	 *
+	 * @param list<ObjectEntity>    $objects  The reached objects.
+	 * @param array<string, string> $policies The policy per schema id.
+	 *
+	 * @return list<ObjectEntity>
+	 */
+	private static function movedOf(array $objects, array $policies): array {
+		return array_values(
+			array_filter(
+				$objects,
+				static fn (ObjectEntity $object): bool => ($policies[(string)$object->getSchema()] ?? null) === self::POLICY_MOVE
+			)
+		);
+	}//end movedOf()
+
+	/**
+	 * The uuids of the objects that belong to another organisation than the source.
+	 *
+	 * @param list<ObjectEntity> $objects The objects to be moved.
+	 * @param string             $source  The organisation the transfer leaves.
+	 *
+	 * @return list<string>
+	 */
+	private static function foreignUuids(array $objects, string $source): array {
+		$foreign = [];
+		foreach ($objects as $object) {
+			if ((string)$object->getOrganisation() !== $source) {
+				$foreign[] = (string)$object->getUuid();
+			}
+		}
+
+		return $foreign;
+	}//end foreignUuids()
 
 	/**
 	 * Refuse a plan that reaches a schema without a policy or moves an object of another organisation.
@@ -228,14 +276,7 @@ class ObjectGraphTransfer {
 	 * @spec openspec/changes/several-legal-entities-in-one-instance/specs/saas-multi-tenant/spec.md#requirement-an-object-graph-moves-between-organisations-under-a-per-type-policy-req-sle-002
 	 */
 	public function transfer(GraphTransferRequest $request, string $approval): array {
-		if ($approval === '') {
-			throw new ObjectGraphTransferRefusal('A transfer runs only on an approved preview: send the preview\'s digest as approval', 409);
-		}
-
-		$plan = $this->preview(request: $request);
-		if (hash_equals($plan['digest'], $approval) === false) {
-			throw new ObjectGraphTransferRefusal('The graph or the policies changed since the approved preview: preview again and approve the new plan', 409);
-		}
+		$plan = $this->approvedPlan(request: $request, approval: $approval);
 
 		$done = ['correlation' => Uuid::v4()->toRfc4122(), 'moved' => [], 'copied' => [], 'dropped' => []];
 		$this->journal->db->beginTransaction();
@@ -250,6 +291,29 @@ class ObjectGraphTransfer {
 
 		return $done;
 	}//end transfer()
+
+	/**
+	 * The plan for the request, when it is the one the caller approved.
+	 *
+	 * @param GraphTransferRequest $request  The request.
+	 * @param string               $approval The digest of the preview the caller approved.
+	 *
+	 * @return array<string, mixed> The plan.
+	 *
+	 * @throws ObjectGraphTransferRefusal When there is no approval or the plan is not the approved one.
+	 */
+	private function approvedPlan(GraphTransferRequest $request, string $approval): array {
+		if ($approval === '') {
+			throw new ObjectGraphTransferRefusal('A transfer runs only on an approved preview: send the preview\'s digest as approval', 409);
+		}
+
+		$plan = $this->preview(request: $request);
+		if (hash_equals($plan['digest'], $approval) === false) {
+			throw new ObjectGraphTransferRefusal('The graph or the policies changed since the approved preview: preview again and approve the new plan', 409);
+		}
+
+		return $plan;
+	}//end approvedPlan()
 
 	/**
 	 * Write the plan's copies first (they read the originals), then its moves.
@@ -268,22 +332,51 @@ class ObjectGraphTransfer {
 			}
 		}
 
-		foreach ($plan['objects'] as $row) {
-			if ($row['policy'] === self::POLICY_COPY) {
-				$copy = $this->copy(object: $entities[$row['uuid']], target: $plan['target']);
-				$done['copied'][] = ['from' => $row['uuid'], 'to' => (string)$copy->getUuid()];
-			}
-		}
-
-		foreach ($plan['objects'] as $row) {
-			if ($row['policy'] === self::POLICY_MOVE) {
-				$this->move(object: $entities[$row['uuid']], target: $plan['target']);
-				$done['moved'][] = $row['uuid'];
-			}
-		}
+		$done['copied'] = array_merge($done['copied'], $this->copyAll(plan: $plan, entities: $entities));
+		$done['moved']  = array_merge($done['moved'], $this->moveAll(plan: $plan, entities: $entities));
 
 		return $done;
 	}//end apply()
+
+	/**
+	 * Copy every object the plan copies into the target organisation.
+	 *
+	 * @param array<string, mixed>        $plan     The plan.
+	 * @param array<string, ObjectEntity> $entities The plan's objects by uuid, read by the caller.
+	 *
+	 * @return list<array{from: string, to: string}>
+	 */
+	private function copyAll(array $plan, array $entities): array {
+		$copied = [];
+		foreach ($plan['objects'] as $row) {
+			if ($row['policy'] === self::POLICY_COPY) {
+				$copy = $this->copy(object: $entities[$row['uuid']], target: $plan['target']);
+				$copied[] = ['from' => $row['uuid'], 'to' => (string)$copy->getUuid()];
+			}
+		}
+
+		return $copied;
+	}//end copyAll()
+
+	/**
+	 * Move every object the plan moves into the target organisation.
+	 *
+	 * @param array<string, mixed>        $plan     The plan.
+	 * @param array<string, ObjectEntity> $entities The plan's objects by uuid, read by the caller.
+	 *
+	 * @return list<string> The moved uuids.
+	 */
+	private function moveAll(array $plan, array $entities): array {
+		$moved = [];
+		foreach ($plan['objects'] as $row) {
+			if ($row['policy'] === self::POLICY_MOVE) {
+				$this->move(object: $entities[$row['uuid']], target: $plan['target']);
+				$moved[] = $row['uuid'];
+			}
+		}
+
+		return $moved;
+	}//end moveAll()
 
 	/**
 	 * The objects the relations reach from the root, read by the caller; the root itself is not among them.
@@ -344,23 +437,33 @@ class ObjectGraphTransfer {
 	 * @throws ObjectGraphTransferRefusal When the caller may not read it.
 	 */
 	private function read(array $ref): ObjectEntity {
-		try {
-			$object = $this->ports->objects->find(
-				id: $ref['uuid'],
-				options: new ObjectFindOptions(register: $ref['register'], schema: $ref['schema'], render: false, audit: false),
-				_rbac: true,
-				_multitenancy: false
-			);
-		} catch (Throwable $e) {
-			$object = null;
-		}
-
+		$object = $this->findReadable(ref: $ref);
 		if ($object === null) {
 			throw new ObjectGraphTransferRefusal('The transfer reaches an object you may not read: '.$ref['uuid'], 403);
 		}
 
 		return $object;
 	}//end read()
+
+	/**
+	 * One object as the caller may read it, or null when it is gone or the caller may not.
+	 *
+	 * @param array{uuid: string, register: string, schema: string} $ref The object, its register id and its schema id.
+	 *
+	 * @return ObjectEntity|null
+	 */
+	private function findReadable(array $ref): ?ObjectEntity {
+		try {
+			return $this->ports->objects->find(
+				id: $ref['uuid'],
+				options: new ObjectFindOptions(register: $ref['register'], schema: $ref['schema'], render: false, audit: false),
+				_rbac: true,
+				_multitenancy: false
+			);
+		} catch (Throwable $e) {
+			return null;
+		}
+	}//end findReadable()
 
 	/**
 	 * Move one object: the same object, saved under the target organisation.
@@ -417,14 +520,7 @@ class ObjectGraphTransfer {
 	 */
 	private function record(array $plan, array $done): void {
 		$user = $this->journal->userSession->getUser();
-		$changed = [
-			'correlation' => $done['correlation'],
-			'from' => $plan['source'],
-			'to' => $plan['target'],
-			'moved' => $done['moved'],
-			'copied' => $done['copied'],
-			'dropped' => $done['dropped'],
-		];
+		$changed = self::auditChanged(plan: $plan, done: $done);
 		$entries = [];
 		foreach ([self::ACTION_OUT => $plan['source'], self::ACTION_IN => $plan['target']] as $action => $organisation) {
 			$entries[] = new AuditEntry(
@@ -436,6 +532,25 @@ class ObjectGraphTransfer {
 
 		$this->journal->audit->writeAuditEntries(entries: $entries);
 	}//end record()
+
+	/**
+	 * What the audit entries of a transfer record as changed.
+	 *
+	 * @param array<string, mixed> $plan The plan.
+	 * @param array<string, mixed> $done What was done.
+	 *
+	 * @return array<string, mixed>
+	 */
+	private static function auditChanged(array $plan, array $done): array {
+		return [
+			'correlation' => $done['correlation'],
+			'from' => $plan['source'],
+			'to' => $plan['target'],
+			'moved' => $done['moved'],
+			'copied' => $done['copied'],
+			'dropped' => $done['dropped'],
+		];
+	}//end auditChanged()
 
 	/**
 	 * Refuse a target that does not exist or is the organisation the root is already in.

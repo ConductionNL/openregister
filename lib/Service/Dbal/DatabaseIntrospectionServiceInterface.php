@@ -22,6 +22,7 @@ declare(strict_types=1);
 
 namespace OCA\OpenRegister\Service\Dbal;
 
+use OCA\OpenRegister\Kernel\Contracts\Core\DatabaseIntrospectionInterface;
 use OCA\OpenRegister\Kernel\Contracts\SourceInterface;
 use OCA\OpenRegister\Service\Schema\SchemaDiffService;
 
@@ -31,7 +32,7 @@ use OCA\OpenRegister\Service\Schema\SchemaDiffService;
  * Declares only what callers outside the component use; the rest of the
  * class stays its own.
  */
-interface DatabaseIntrospectionServiceInterface {
+interface DatabaseIntrospectionServiceInterface extends DatabaseIntrospectionInterface {
 
 	/**
 	 * Introspect a source and persist the register + schemas idempotently.

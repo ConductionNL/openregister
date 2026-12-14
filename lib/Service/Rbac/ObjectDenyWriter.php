@@ -152,11 +152,22 @@ final class ObjectDenyWriter {
 		}
 
 		foreach ($principals as $principal) {
-			if (is_string($principal) === false || trim($principal) === '') {
+			if (self::isPrincipalName(principal: $principal) === false) {
 				throw new InvalidArgumentException('The deny of "' . $verb . '" names a principal that is not a name');
 			}
 		}
 	}//end assertPrincipals()
+
+	/**
+	 * Whether a deny entry is a principal name: a non-blank string.
+	 *
+	 * @param mixed $principal The entry.
+	 *
+	 * @return bool True for a name.
+	 */
+	private static function isPrincipalName(mixed $principal): bool {
+		return is_string($principal) === true && trim($principal) !== '';
+	}//end isPrincipalName()
 
 	/**
 	 * Refuse a list that names a principal the object's owner holds.
@@ -174,13 +185,38 @@ final class ObjectDenyWriter {
 			return;
 		}
 
+		$principals = $this->ownerPrincipals(owner: $owner);
+		$this->refuseNaming(list: $list, principals: $principals);
+	}//end refuseDenyingTheOwner()
+
+	/**
+	 * The principals the owner is reached through: the account and its groups.
+	 *
+	 * @param string $owner The owner's uid.
+	 *
+	 * @return array<int, string> The principals.
+	 */
+	private function ownerPrincipals(string $owner): array {
 		$user   = $this->users->get($owner);
 		$groups = [];
 		if ($user !== null) {
 			$groups = $this->context->groupManager->getUserGroupIds($user);
 		}
 
-		$principals = $this->denies->principalsFor(userId: $owner, userGroups: $groups);
+		return $this->denies->principalsFor(userId: $owner, userGroups: $groups);
+	}//end ownerPrincipals()
+
+	/**
+	 * Refuses a deny list that names any of the owner's principals.
+	 *
+	 * @param array<string, list<mixed>> $list       The deny list, per verb.
+	 * @param array<int, string>         $principals The owner's principals.
+	 *
+	 * @return void
+	 *
+	 * @throws InvalidArgumentException When an entry reaches the owner.
+	 */
+	private function refuseNaming(array $list, array $principals): void {
 		foreach ($list as $verb => $entries) {
 			foreach ($entries as $entry) {
 				$named = $this->denies->entryNames(entry: $entry, principals: $principals);
@@ -192,7 +228,7 @@ final class ObjectDenyWriter {
 				}
 			}
 		}
-	}//end refuseDenyingTheOwner()
+	}//end refuseNaming()
 
 	/**
 	 * The deny list a block holds, as a list.

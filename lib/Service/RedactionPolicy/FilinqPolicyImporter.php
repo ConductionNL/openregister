@@ -131,8 +131,19 @@ class FilinqPolicyImporter {
 		}
 
 		$result['filinq'] = true;
-		$existing         = $this->rulesBySource();
 
+		return $this->importCandidates(result: $result);
+	}//end importAsSystem()
+
+	/**
+	 * Write every candidate's rule, counting each outcome and listing what could not become a rule.
+	 *
+	 * @param array{filinq: bool, created: int, updated: int, unchanged: int, skipped: array<int, string>} $result The counts so far.
+	 *
+	 * @return array{filinq: bool, created: int, updated: int, unchanged: int, skipped: array<int, string>} The result.
+	 */
+	private function importCandidates(array $result): array {
+		$existing = $this->rulesBySource();
 		foreach ($this->candidates() as [$row, $list]) {
 			$rule = self::ruleFor(row: $row, list: $list);
 			if ($rule === null) {
@@ -145,7 +156,7 @@ class FilinqPolicyImporter {
 		}
 
 		return $result;
-	}//end importAsSystem()
+	}//end importCandidates()
 
 	/**
 	 * The filinq objects to import, each with the list it goes to: every prohibition, and the entity-scoped consents.
@@ -210,30 +221,56 @@ class FilinqPolicyImporter {
 	private function objects(string $register, string $schema): array {
 		$objects = [];
 		$offset  = 0;
+		$filters = ['register' => $register, 'schema' => $schema];
 		do {
-			$page = $this->objectService->findAll(
-				config: [
-					'filters' => ['register' => $register, 'schema' => $schema],
-					'limit'   => self::PAGE,
-					'offset'  => $offset,
-				],
-				_rbac: false,
-				_multitenancy: false
-			);
-			foreach ($page as $object) {
-				if ($object instanceof ObjectEntity) {
-					$objects[] = $object->jsonSerialize();
-				} else if (is_array($object) === true) {
-					$objects[] = $object;
-				}
-			}
-
+			$page = $this->pageAt(filters: $filters, offset: $offset);
+			array_push($objects, ...self::asArrays(page: $page));
 			$offset  += self::PAGE;
 			$fullPage = count($page) === self::PAGE;
 		} while ($fullPage === true);
 
 		return $objects;
 	}//end objects()
+
+	/**
+	 * One page of objects, unscoped.
+	 *
+	 * @param array{register: string, schema: string} $filters The register and schema slugs.
+	 * @param int                                     $offset  Where the page starts.
+	 *
+	 * @return array<int, mixed> The page.
+	 */
+	private function pageAt(array $filters, int $offset): array {
+		return $this->objectService->findAll(
+			config: [
+				'filters' => $filters,
+				'limit'   => self::PAGE,
+				'offset'  => $offset,
+			],
+			_rbac: false,
+			_multitenancy: false
+		);
+	}//end pageAt()
+
+	/**
+	 * A page's objects as arrays with their `@self`; anything else is dropped.
+	 *
+	 * @param array<int, mixed> $page The page.
+	 *
+	 * @return array<int, array<string, mixed>> The objects.
+	 */
+	private static function asArrays(array $page): array {
+		$objects = [];
+		foreach ($page as $object) {
+			if ($object instanceof ObjectEntity) {
+				$objects[] = $object->jsonSerialize();
+			} else if (is_array($object) === true) {
+				$objects[] = $object;
+			}
+		}
+
+		return $objects;
+	}//end asArrays()
 
 	/**
 	 * Create the rule, update it when it changed, or leave it.
@@ -306,30 +343,52 @@ class FilinqPolicyImporter {
 	 * @spec openspec/changes/archive/2026-12-05-redaction-policy-as-data/specs/redaction-policy/spec.md#requirement-filinqs-lists-are-imported-into-the-engine-req-rpd-007
 	 */
 	public static function ruleFor(array $row, string $list): ?array {
-		$fields     = self::listFields(list: $list);
-		$matchRules = self::matchRules(rules: ($row['matchRules'] ?? null), name: ($row[$fields['name']] ?? null));
-		$source     = self::uuidOf(row: $row);
-		if ($matchRules === [] || $source === '') {
+		$head   = self::ruleHead(row: $row, list: $list);
+		$source = self::uuidOf(row: $row);
+		if ($head['matchRules'] === [] || $source === '') {
 			return null;
 		}
 
-		$rule = [
+		$rule = $head + self::ruleValidity(row: $row) + ['scope' => 'organisation', 'layer' => 'local', 'source' => $source];
+
+		return array_filter($rule, static fn (mixed $value): bool => $value !== null);
+	}//end ruleFor()
+
+	/**
+	 * What a filinq object's rule is: its list, entity type, match rules, reason and legal authority.
+	 *
+	 * @param array<string, mixed> $row  The filinq object.
+	 * @param string               $list 'always' for a prohibition, 'never' for a standing consent.
+	 *
+	 * @return array<string, mixed> The fields, match rules possibly empty.
+	 */
+	private static function ruleHead(array $row, string $list): array {
+		$fields = self::listFields(list: $list);
+
+		return [
 			'list'       => $list,
 			'entityType' => self::stringOrNull(value: ($row['entityType'] ?? null)),
-			'matchRules' => $matchRules,
+			'matchRules' => self::matchRules(rules: ($row['matchRules'] ?? null), name: ($row[$fields['name']] ?? null)),
 			'reason'     => self::stringOrNull(value: ($row[$fields['reason']] ?? null)),
 			'legalAuthority' => self::stringOrNull(value: ($row[$fields['authority']] ?? null)),
+		];
+	}//end ruleHead()
+
+	/**
+	 * When a filinq object's rule holds: its bases, its validity window and whether it is active.
+	 *
+	 * @param array<string, mixed> $row The filinq object.
+	 *
+	 * @return array<string, mixed> The fields.
+	 */
+	private static function ruleValidity(array $row): array {
+		return [
 			'bases'      => self::bases(bases: ($row['bases'] ?? null)),
 			'validFrom'  => self::stringOrNull(value: ($row['validFrom'] ?? null)),
 			'validUntil' => self::stringOrNull(value: ($row['validUntil'] ?? null)),
 			'active'     => (($row['active'] ?? true) !== false),
-			'scope'      => 'organisation',
-			'layer'      => 'local',
-			'source'     => $source,
 		];
-
-		return array_filter($rule, static fn (mixed $value): bool => $value !== null);
-	}//end ruleFor()
+	}//end ruleValidity()
 
 	/**
 	 * The filinq fields a list reads its name, authority and reason from; any list but `always` reads a consent's.

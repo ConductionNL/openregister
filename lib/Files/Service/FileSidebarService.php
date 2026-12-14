@@ -284,7 +284,7 @@ class FileSidebarService {
 		$columns = [];
 		foreach (($schema->getProperties() ?? []) as $name => $config) {
 			if (self::isFileProperty(config: $config) === true) {
-				$columns[] = self::columnName(property: (string)$name);
+				$columns[] = self::columnName(name: (string)$name);
 				$columns[] = (string)$name;
 			}
 		}
@@ -293,9 +293,9 @@ class FileSidebarService {
 	}//end fileColumns()
 
 	/**
-	 * Whether a property config is a file property: `file`, or an array of `file`.
+	 * Whether a property holds a file or an array of files.
 	 *
-	 * @param mixed $config The property config.
+	 * @param mixed $config The property's configuration.
 	 *
 	 * @return bool
 	 */
@@ -311,12 +311,12 @@ class FileSidebarService {
 	/**
 	 * The magic mapper's column name for a property: camelCase to snake_case.
 	 *
-	 * @param string $property The property name.
+	 * @param string $name The property name.
 	 *
-	 * @return string
+	 * @return string The column name.
 	 */
-	private static function columnName(string $property): string {
-		$column = strtolower((string)preg_replace('/([a-z0-9])([A-Z])/', '$1_$2', $property));
+	private static function columnName(string $name): string {
+		$column = strtolower((string)preg_replace('/([a-z0-9])([A-Z])/', '$1_$2', $name));
 		$column = (string)preg_replace('/[^a-z0-9_]/', '_', $column);
 		return rtrim((string)preg_replace('/_+/', '_', $column), '_');
 	}//end columnName()
@@ -502,16 +502,9 @@ class FileSidebarService {
 	 * @return string The extracted title.
 	 */
 	private function extractTitle(array $row): string {
-		// Common title-like column names to check first.
-		$preferredColumns = ['title', 'name', 'label', 'subject', 'description'];
-
-		foreach ($preferredColumns as $col) {
-			if (isset($row[$col]) === true
-				&& is_string($row[$col]) === true
-				&& $row[$col] !== ''
-			) {
-				return $row[$col];
-			}
+		$title = self::preferredTitle(row: $row);
+		if ($title !== null) {
+			return $title;
 		}
 
 		// Fall back to UUID.
@@ -521,6 +514,24 @@ class FileSidebarService {
 
 		return 'Object ' . (string)($row['id'] ?? 'unknown');
 	}//end extractTitle()
+
+	/**
+	 * The first non-empty title-like column of a row.
+	 *
+	 * @param array<string, mixed> $row The row.
+	 *
+	 * @return string|null The title, or null when no title-like column has one.
+	 */
+	private static function preferredTitle(array $row): ?string {
+		// Common title-like column names to check first.
+		foreach (['title', 'name', 'label', 'subject', 'description'] as $col) {
+			if (is_string($row[$col] ?? null) === true && $row[$col] !== '') {
+				return $row[$col];
+			}
+		}
+
+		return null;
+	}//end preferredTitle()
 
 	/**
 	 * Get extraction status and metadata for a file.
@@ -647,18 +658,34 @@ class FileSidebarService {
 	 */
 	private function archiveReport(array $chunks): ?array {
 		foreach ($chunks as $chunk) {
-			if (($chunk instanceof Chunk) === false || $chunk->getChunkIndex() !== -1) {
-				continue;
-			}
-
-			$reference = ($chunk->getPositionReference() ?? []);
-			if (is_array($reference['archive'] ?? null) === true) {
-				return $reference['archive'];
+			$report = self::archiveOf(chunk: $chunk);
+			if ($report !== null) {
+				return $report;
 			}
 		}
 
 		return null;
 	}//end archiveReport()
+
+	/**
+	 * The archive report an archive-summary chunk (index -1) carries, else null.
+	 *
+	 * @param mixed $chunk A chunk of the file.
+	 *
+	 * @return array|null The report.
+	 */
+	private static function archiveOf(mixed $chunk): ?array {
+		if (($chunk instanceof Chunk) === false || $chunk->getChunkIndex() !== -1) {
+			return null;
+		}
+
+		$reference = ($chunk->getPositionReference() ?? []);
+		if (is_array($reference['archive'] ?? null) === true) {
+			return $reference['archive'];
+		}
+
+		return null;
+	}//end archiveOf()
 
 	/**
 	 * When the file's chunks were last updated, as ISO 8601, or null.

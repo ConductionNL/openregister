@@ -47,3 +47,15 @@ describe('previewSelection', () => {
 		expect(changeText(3)).toBe('3')
 	})
 })
+
+describe('rowKey edges', () => {
+	it('needs a non-empty slug, and a register and schema for an object', () => {
+		expect(rowKey('schemas', null)).toBeNull()
+		expect(rowKey('schemas', { slug: '' })).toBeNull()
+		expect(rowKey('schemas', { slug: 7 })).toBeNull()
+		expect(rowKey('schemas', { slug: 'zaaktype' })).toBe('zaaktype')
+		expect(rowKey('objects', { slug: 'x', register: 'r' })).toBeNull()
+		expect(rowKey('objects', { slug: 'x', schema: 's' })).toBeNull()
+		expect(rowKey('objects', { slug: 'x', register: 'r', schema: 's' })).toBe('r:s:x')
+	})
+})
