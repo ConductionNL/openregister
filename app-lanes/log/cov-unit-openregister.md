@@ -22,3 +22,6 @@
 
 ## 2026-12-14T14:11:36Z cb-5 (pool)
 - added CoversClass(CmmnPlanWriter) to 2 CMMN tests (were risky under pcov), merged into feature/test-coverage @af3532f4; pcov was off in sandbox (apt install php8.3-pcov works); more slices not measured. Next: run per-dir slices with pcov (apt-get install -y php8.3-pcov first), look for tests flagged risky (executed code not listed as covered) and for files at 0%.
+
+## 2026-12-14T14:18:16Z cb-5
+- declared uncovered-but-run classes in 41 test files (86 UsesClass; risky 70+ -> 3 in AppHost) + earlier 2 slices, merged feature/test-coverage; unmeasured slices: Controller, Db, Middleware, Service/*; Files slice has 12 pre-existing errors, Repair slice has DBAL getDatabasePlatform errors, Event 1 failure (sandbox/vendor). Install pcov with apt-get install -y php8.3-pcov; run slices with --coverage-text and grep "risky".

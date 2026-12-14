@@ -572,3 +572,4 @@
 2026-12-14T14:00:35Z cb-5 end live-n1 no actionable CLOUD rows; waiting
 2026-12-14T14:06:58Z cb-6 start
 2026-12-14T14:11:47Z cb-5 end cov-unit-openregister CoversClass(CmmnPlanWriter) added to 2 CMMN tests, merged to feature/test-coverage @af3532f4
+2026-12-14T14:18:16Z cb-5 end cov-unit-openregister declared uncovered-but-run classes in 41 test files (86 UsesClass; risky 70+ -> 3 in AppHost) + earlier 2 slices, merged feature/test-coverage; unmeasured slices: Controller, Db, Middleware, Service/*; Files slice has 12 pre-existing errors, Repair slice has DBAL getDatabasePlatform errors, Event 1 failure (sandbox/vendor)
