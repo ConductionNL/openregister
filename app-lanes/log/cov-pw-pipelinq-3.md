@@ -1,0 +1,1 @@
+- 2026-12-14T01:52:34Z cc-2 prospect-discovery: pipelinq#5201 merged, 4 scenarios (widget-with-prospects, no-results, no-icp, refresh) via mocked /api/prospects; next: prospect-discovery rest, admin-settings, pipeline
