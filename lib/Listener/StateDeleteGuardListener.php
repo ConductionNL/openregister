@@ -29,6 +29,7 @@ declare(strict_types=1);
 
 namespace OCA\OpenRegister\Listener;
 
+use OCA\OpenRegister\Db\ObjectEntity;
 use OCA\OpenRegister\Db\Schema;
 use OCA\OpenRegister\Event\ObjectDeletingEvent;
 use OCA\OpenRegister\Listener\Support\ConflictVeto;
@@ -98,19 +99,8 @@ class StateDeleteGuardListener implements IEventListener {
 		}
 
 		$object = $event->getObject();
-		$schemaId = (string)$object->getSchema();
-		if ($schemaId === '') {
-			return;
-		}
-
-		try {
-			$schema = $this->lookup->catalog->schemas()->find(id: $schemaId);
-		} catch (Throwable $e) {
-			// No schema, no declaration: the other delete guards still run.
-			$this->lookup->logger->debug(
-				message: '[StateDeleteGuardListener] No schema for ' . (string)$object->getUuid() . ': ' . $e->getMessage(),
-				context: ['file' => __FILE__, 'line' => __LINE__]
-			);
+		$schema = $this->schemaOf(object: $object);
+		if ($schema === null) {
 			return;
 		}
 
@@ -127,6 +117,31 @@ class StateDeleteGuardListener implements IEventListener {
 	}//end handle()
 
 	/**
+	 * The object's schema, or null when it names none or the schema does not load.
+	 *
+	 * @param ObjectEntity $object The object being deleted.
+	 *
+	 * @return Schema|null The schema.
+	 */
+	private function schemaOf(ObjectEntity $object): ?Schema {
+		$schemaId = (string)$object->getSchema();
+		if ($schemaId === '') {
+			return null;
+		}
+
+		try {
+			return $this->lookup->catalog->schemas()->find(id: $schemaId);
+		} catch (Throwable $e) {
+			// No schema, no declaration: the other delete guards still run.
+			$this->lookup->logger->debug(
+				message: '[StateDeleteGuardListener] No schema for ' . (string)$object->getUuid() . ': ' . $e->getMessage(),
+				context: ['file' => __FILE__, 'line' => __LINE__]
+			);
+			return null;
+		}
+	}//end schemaOf()
+
+	/**
 	 * The state and message when the object's current state refuses delete, else null.
 	 *
 	 * A block switched off with `enabled: false` declares nothing, as for the
@@ -140,23 +155,69 @@ class StateDeleteGuardListener implements IEventListener {
 	 * @spec openspec/specs/object-lifecycle/spec.md#requirement-a-lifecycle-state-may-refuse-delete
 	 */
 	public static function refusingBlock(Schema $schema, array $data): ?array {
-		$lifecycle = (($schema->getConfiguration() ?? [])['x-openregister-lifecycle'] ?? null);
-		if (is_array($lifecycle) === false || is_array($lifecycle['states'] ?? null) === false) {
+		$lifecycle = self::lifecycleOf(schema: $schema);
+		if ($lifecycle === null) {
 			return null;
 		}
 
-		$state = ($data[(string)($lifecycle['field'] ?? '')] ?? null);
-		if (is_string($state) === false || $state === '') {
+		$state = self::stateOf(lifecycle: $lifecycle, data: $data);
+		if ($state === null) {
 			return null;
 		}
 
 		$block = ($lifecycle['states'][$state] ?? null);
-		if (is_array($block) === false || ($block['enabled'] ?? true) === false || ($block[self::REFUSES_DELETE] ?? false) !== true) {
+		if (self::refusesDelete(block: $block) === false) {
 			return null;
 		}
 
 		return ['state' => $state, 'message' => self::messageOf(block: $block, state: $state)];
 	}//end refusingBlock()
+
+	/**
+	 * The object's current lifecycle state, when it has a non-empty one.
+	 *
+	 * @param array<string, mixed> $lifecycle The schema's lifecycle declaration.
+	 * @param array<string, mixed> $data      The object's data.
+	 *
+	 * @return string|null The state.
+	 */
+	private static function stateOf(array $lifecycle, array $data): ?string {
+		$state = ($data[(string)($lifecycle['field'] ?? '')] ?? null);
+		if (is_string($state) === false || $state === '') {
+			return null;
+		}
+
+		return $state;
+	}//end stateOf()
+
+	/**
+	 * The schema's lifecycle declaration, when it has one with states.
+	 *
+	 * @param Schema $schema The object's schema.
+	 *
+	 * @return array<string, mixed>|null The `x-openregister-lifecycle` block.
+	 */
+	private static function lifecycleOf(Schema $schema): ?array {
+		$lifecycle = (($schema->getConfiguration() ?? [])['x-openregister-lifecycle'] ?? null);
+		if (is_array($lifecycle) === false || is_array($lifecycle['states'] ?? null) === false) {
+			return null;
+		}
+
+		return $lifecycle;
+	}//end lifecycleOf()
+
+	/**
+	 * Whether a state's block is switched on and declares `refusesDelete: true`.
+	 *
+	 * @param mixed $block The state's block.
+	 *
+	 * @return bool
+	 *
+	 * @phpstan-assert-if-true array<string, mixed> $block
+	 */
+	private static function refusesDelete(mixed $block): bool {
+		return is_array($block) === true && ($block['enabled'] ?? true) !== false && ($block[self::REFUSES_DELETE] ?? false) === true;
+	}//end refusesDelete()
 
 	/**
 	 * The block's own refusal message, else the default naming the state.
