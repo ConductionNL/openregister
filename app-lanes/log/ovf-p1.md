@@ -25,3 +25,4 @@
 - 2026-12-07T16:52:55Z OVERFLOW run end: openregister#13966 open (MERGE PLEASE). Lease released. Sandbox tips: the cached vendor's nextcloud/ocp has no autoload (register OCP\\/NCU\\ psr-4 in a wrapper bootstrap) and preload PhpParser\\Lexer before tests/bootstrap-unit.php, or a test defining T_PUBLIC_SET as a string kills coverage; 4 shards of tests/Unit run in ~20 min.
 - 2026-12-07T17:12:55Z PR OVERFLOW openregister#13967: legacy-quality-cleanup 4.2/4.3, phpstan-baseline.neon 4 -> 0, file deleted; full phpstan exit 0. Merge refused -> MERGE PLEASE queued.
 - 2026-12-07T17:12:55Z OVERFLOW run end: openregister#13967 open (MERGE PLEASE). Lease released. Merges still refused for this lane's session.
+- 2026-12-14T04:50:26Z HALTED (13 Dec halt); routine paused; no leases, nothing unpushed.

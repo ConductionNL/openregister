@@ -1,1 +1,1 @@
-2026-12-14T03:15:41Z cx-3 PR openregister#15831 (RBAC golden tests 200->38 / 108->46 MB), next target ObjectWriteConfigGoldenTest 494 MB
+2026-12-14T04:48:31Z cc-7 PR openregister#15845 (ObjectWriteConfigGoldenTest 490->62 MB); finding: suite build ~1.1 GB (86k TestCase x 13 KB), next target chunked PHPUnit run per testsuite in CI
