@@ -1,1 +1,1 @@
-2026-12-14T05:14:51Z waits on the laptop merge/landing of the modularity PRs (#14414 #14419 #14424 #14426 #14356 #14499 #14652 #14744 #14797 #14805 all still open; land.sh refused by auto mode in pool sessions); coordinator cb-7 recheck
+2026-12-14T07:35:59Z waits on landing of the remaining modularity PRs (#14499 #14744 #14797 #14805 open; #14414 #14419 #14424 #14426 #14356 #14652 merged) and on the unit/modularity lanes resuming for the Y34/Y44/Y47 ports rebuilds (coordinator 01:59Z); cc-7 recheck
