@@ -35,6 +35,7 @@ namespace OCA\OpenRegister\Command;
 
 use OCA\OpenRegister\Kernel\Contracts\ExampleSetInstallInput;
 use OCA\OpenRegister\Kernel\Contracts\ExampleSetInstallerInterface;
+use OCA\OpenRegister\Service\ExampleSet\ExampleSetAdminServiceInterface;
 use OCA\OpenRegister\Service\ExampleSet\ExampleSetCatalogueInterface;
 use OCA\OpenRegister\Service\ExampleSet\ExampleSetException;
 use OCA\OpenRegister\Service\ExampleSet\ExampleSetDailyMarksInterface;
@@ -114,6 +115,7 @@ class ExampleSetInstallCommand extends Command {
 	 * @param ExampleSetCatalogueInterface $catalogue Gathers the set.
 	 * @param ExampleSetInstallerInterface $installer Checks, writes and proves.
 	 * @param ExampleSetDailyMarksInterface|null $daily Marks a set for the daily refresh.
+	 * @param ExampleSetAdminServiceInterface|null $admin Runs started over HTTP; a set with one queued or running is refused here.
 	 *
 	 * @return void
 	 */
@@ -121,6 +123,7 @@ class ExampleSetInstallCommand extends Command {
 		private readonly ExampleSetCatalogueInterface $catalogue,
 		private readonly ExampleSetInstallerInterface $installer,
 		private readonly ?ExampleSetDailyMarksInterface $daily=null,
+		private readonly ?ExampleSetAdminServiceInterface $admin=null,
 	) {
 		parent::__construct();
 	}//end __construct()
@@ -156,6 +159,12 @@ class ExampleSetInstallCommand extends Command {
 			$plan = $this->catalogue->gather(set: trim((string) $input->getArgument('set')));
 		} catch (ExampleSetException $e) {
 			$output->writeln('<error>'.$e->getMessage().'</error>');
+			return self::FAILURE;
+		}
+
+		$busy = ExampleSetAdminBusy::message(admin: $this->admin, set: (string) $plan['set']);
+		if ($busy !== null) {
+			$output->writeln('<error>'.$busy.'</error>');
 			return self::FAILURE;
 		}
 
