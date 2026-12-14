@@ -17530,11 +17530,8 @@ MERGE PLEASE launchpad#4339 (cov-pw-launchpad: announcement cards e2e, 4 scenari
 - 2026-12-14T00:47Z or-mod-builder B4 HALTED: wave5/BUILDER.md halt in effect (no WORKER=), nothing unpushed, no lease held [skip ci]
 - 2026-12-14T00:48:13Z or-unit-U01 size-service: PR 15794 files RegisterFilesShare, LinkUpdateRun, ConfidentialityRule php size>15 15.882% -> 15.838% [skip ci]
 - 2026-12-14T00:48:23Z helper-filinq-1 (cloud helper filinq 1 clyde, routine trig_017NRqdtNV5d6ZHj9TC9LfHU) HALTED (HELPER-LANE.md halt notice; no WORKER=; nothing unpushed, no lease held, no work started; filinq continues as build-filinq in accounts/LANES.tsv) [skip ci]
-<<<<<<< HEAD
 - 2026-12-14T01:00:18Z MERGE PLEASE integriq#4824 (cov-pw-integriq-2: Traces UI e2e, 4 tests green on local NC34, mutation-checked; auto-mode refused the self-merge) [skip ci]
-=======
 - 2026-12-14T01:00:46Z cov-newman-2 (pool cb-7) planninq#1613 MERGED; drop its MERGE PLEASE [skip ci]
->>>>>>> 1b2049080ae4f7345450583e26b5c2b61dea0dac
 - 2026-12-14T00:57:09Z integriq-n1 overflow (pool cx-8) humaniq#1540 MERGED (00:57Z); drop its MERGE PLEASE [skip ci]
 - 2026-12-14T00:49:09Z cov-unit-d3 HALTED [skip ci]
 - 2026-12-14T00:49:02Z or-unit-U02 size-other: PR 15795 files NotificationQueueFlushJob php size>15 15.882% -> 15.868% [skip ci]
@@ -17571,3 +17568,4 @@ MERGE PLEASE launchpad#4339 (cov-pw-launchpad: announcement cards e2e, 4 scenari
 - 2026-12-14T01:01:21Z cov-pw-learniq-2 (pool cc-8) MERGE PLEASE learniq#3373 (navigation former-leaf deep links, 5 scenarios, locally green + mutation-checked; self-merge refused in this sandbox) [skip ci]
 - 2026-12-14T00:58:42Z helper-keepiq-1 (cloud helper lane H=1 APP=keepiq clyde, routine trig_014kSKotjHVBWbSytnaum861) HALTED (HELPER-LANE.md halt notice; no WORKER=; nothing unpushed, no lease held, no work started; keepiq continues as build-keepiq in accounts/LANES.tsv; routine keeps firing, pause it) [skip ci]
 - 2026-12-14T01:03:00Z perf-pipelinq-d1 HALTED again (routine still firing at :02; no WORKER=, no unpushed work, no lease held) [skip ci]
+- 2026-12-14T01:03:12Z or-mod-builder X49 FIX: PRs 14414 14419 14424 14426 merged with main (clean), edges not grown, arch + touched tests green; waiting on lander. Note pick.py keeps returning FIX X49 while old lander comments exist. left: nothing [skip ci]
