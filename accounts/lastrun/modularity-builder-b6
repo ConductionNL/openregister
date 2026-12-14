@@ -1,1 +1,1 @@
-2026-12-14T07:56:01Z cc-8 Y49 FIX #14811 re-merged main (X61 already fixed 07:34Z; Y44 needs a rebuild)
+2026-12-14T08:31:08Z cb-7 pick: FIX Y44 = full rebuild as Kernel/Contracts/Core ports (11 files); not started: landing still refused in pool sessions with ~180 cloud/mod PRs queued, so a new PR set would only add to that queue
