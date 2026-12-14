@@ -487,6 +487,7 @@
 2026-12-14T11:32:56Z cb-1 end ovf-d1 nothing free
 2026-12-14T11:33:09Z cb-1 end build-openregister nothing buildable
 2026-12-14T11:38:49Z cb-2 start
+2026-12-14T11:58:12Z cb-2 end cov-newman-2 planninq#1627 merged
 2026-12-14T11:43:32Z cb-8 end merge-c merged 0, nothing new
 2026-12-14T11:44:11Z cb-8 end WSP4 waiting on launchpad run 49274213502 (pending)
 2026-12-14T11:44:34Z cb-8 end or-d1 nothing free
