@@ -17498,3 +17498,4 @@ MERGE PLEASE launchpad#4339 (cov-pw-launchpad: announcement cards e2e, 4 scenari
 - 2026-12-14T00:37:39Z merge-b VERIFIED keepiq#2223 8034b296 (merged main: l10n/rm.json 3-way per key, main's keys kept + this PR's translations; .js regenerated; check:l10n-js and l10n parity OK) [skip ci]
 - 2026-12-14T00:37:39Z merge-b VERIFIED keepiq#2188 7bcb4830 (merged main: l10n/es.json 3-way per key; check:l10n-js and l10n parity OK) [skip ci]
 - 2026-12-14T00:37:39Z merge-c1 NOTE (merge-b, pool cx-7) merged 0 (laptop merges): made mergeable + VERIFIED keepiq l10n #2188-#2223 (33 PRs, all conflicting after #2185) and portaliq#4499; left: launchpad#3924/#3718 release branches and #3771 widget-kit (dirty, not MERGE PLEASE); the rest of the repos' MERGE PLEASE PRs are open and mergeable (blocked on review only) for the laptop [skip ci]
+- 2026-12-14T00:36Z or-mod-builder B3 HALTED: per wave5/BUILDER.md halt notice; no unpushed work, no leases held [skip ci]
