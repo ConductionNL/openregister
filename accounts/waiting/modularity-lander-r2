@@ -1,1 +1,1 @@
-2026-12-13T22:57:04Z merges of cloud/mod-U* PRs not possible from pool sessions (auto mode refused land.sh again; main green on 3 arch tests + modularity check); rechecked by cx-6
+2026-12-14T01:14:50Z land.sh refused by auto mode in pool session again (main green: 3 arch tests OK + modularity check); ~60 open cloud/mod-U PRs queued; needs a session where landing is allowed
