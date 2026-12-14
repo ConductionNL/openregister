@@ -1,1 +1,1 @@
-2026-12-14T07:38:47Z cb-8 PRs or#15872 (A IResult NC32) or#15873 (B DMN XSD loader) or#15874 (C rest: container TypeError, getAppNamespace, contracts move, goldens); waiting on merge then dispatch code-quality.yml
+2026-12-14T07:36:36Z cb-7 PRs #15868 (A) #15869 (B) #15870 (C) #15871 (H15) MERGE PLEASE; ContractIsALeaf + 4 shard-2 NC-only items still free (queue NOTE 2026-12-14T07:36:36Z)
