@@ -1,2 +1,1 @@
-2026-12-14T01:10:44Z cb-5 no scenarios added; stack notes + stale-scenario finding
-2026-12-14T01:10:44Z cb-5 stack built (NC34 sqlite on :8095, or+integriq, seed ok; suite refuses :8080 as shared dev, and pinned playwright needs chromium_headless_shell-1255 symlinked to /opt/pw-browsers/chromium). No scenarios added: synchronization-engine list/add-modal and flow-orchestration editor scenarios describe a retired UI (Synchronizations route now lands on the dashboard; /flows/:id is the shared canvas) so need spec cleanup (drop/rewrite) before tests; next pick specs whose UI still exists (consumer-management, source-management, execution-trace)
+2026-12-14T01:49:12Z cx-8 +10 rule-editor-ui scenarios, integriq#4826 merged, gate-19 286->296

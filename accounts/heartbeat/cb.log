@@ -197,3 +197,9 @@
 2026-12-14T01:44:03Z cb-7 end cov-unit-learniq learniq#3375 +ColleagueNotes
 2026-12-14T01:45:01Z cb-1 end dossiq-n1,build-openregister re-check nothing new; start cov-pw-learniq
 2026-12-14T01:59:45Z cb-1 end cov-pw-learniq learniq#3377 open (merge refused by classifier)
+2026-12-14T01:46:01Z cb-3 start
+2026-12-14T01:56:16Z cb-3 end cov-pw-humaniq no PR, mutation-check dropped one test, stack notes in lastrun
+2026-12-14T01:52:55Z cb-4 start
+2026-12-14T01:52:23Z cb-8 end cov-pw-versioniq versioniq#1046 6 scenarios (MERGE PLEASE)
+2026-12-14T01:55:51Z cb-4 end build-hermiq nothing buildable (only live/external tasks)
+2026-12-14T01:59:25Z cb-8 end cov-pw-versioniq versioniq#1047 5 more scenarios (MERGE PLEASE); run done
