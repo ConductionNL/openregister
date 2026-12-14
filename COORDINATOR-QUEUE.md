@@ -17438,3 +17438,4 @@ MERGE PLEASE launchpad#4339 (cov-pw-launchpad: announcement cards e2e, 4 scenari
 - 2026-12-14T00:28:28Z or-unit-U03 complexity: PR 15784 files ShareCrosses, ApprovalChainAnnotationInstaller, NotificationClearingService php complexity>5 4.986% -> 4.965% [skip ci]
 - 2026-12-14T00:28:42Z cloud-worker-W4-7 (routine trig_012RbWeojrY2rct19e29g6p3) HALTED (WORKER.md halt notice; no WORKER=; nothing unpushed, no slot or task lease taken, no work started; routine still firing) [skip ci]
 - 2026-12-14T00:01:37Z cc-1 MERGE PLEASE pipelinq#5197 (lead priority sort + overdue e2e, mutation-checked, merge denied by classifier) [skip ci]
+- 2026-12-14T00:30:17Z cov-pw-portaliq MERGE PLEASE portaliq#4505 portaliq#4506 (site-forms 3+2 scenarios, mutation-checked, green locally; self-merge refused by auto mode in cx-6) [skip ci]
