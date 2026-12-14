@@ -1,1 +1,1 @@
-2026-12-14T17:56:57Z cc-7 pipelinq#5230 and dossiq#9964 format PRs open (MERGE PLEASE), portaliq#4559 MERGE PLEASE added; next buildiq (728 files), then the other unread apps; decidiq/larpinq confirmation runs still queued
+2026-12-14T18:45:21Z cb-7 buildiq#2444 format PR open (MERGE PLEASE); portaliq#4559 spec fixes pushed; next: the other unread apps (openregister, opencatalogi, hermiq, launchpad, filinq, shillinq, humaniq, stackiq, learniq, thematiq, planninq, versioniq): run npm run format on main first
