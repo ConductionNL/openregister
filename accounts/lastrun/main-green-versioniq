@@ -1,1 +1,1 @@
-2026-12-14T19:41:07Z cb-7 versioniq#1061 OpenMetrics stable32 skip (3 of 44 PHPUnit errors); left: OC::$server/configDir/OC_App::$allApps test internals, 6 failures, psalm (#1060), Playwright, Hydra
+2026-12-14T20:29:31Z cb-8 versioniq#1062 #1063 #1064 #1065 cover all PHPUnit reds (with #1061) MERGE PLEASE; left psalm (#1060), Playwright, Hydra
