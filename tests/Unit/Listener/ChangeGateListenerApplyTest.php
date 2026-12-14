@@ -77,6 +77,10 @@ use Psr\Log\LoggerInterface;
  * @uses \OCA\OpenRegister\Listener\Support\ChangeGateRecords
  * @uses \OCA\OpenRegister\Listener\Support\GatedWrite
  */
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Contract\BulkBatchDefaults::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Contract\BulkSaveOptions::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Contract\ObjectSelection::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Contract\SearchOptions::class)]
 class ChangeGateListenerApplyTest extends TestCase {
 
 	/** @var DraftVersionMapper&MockObject */

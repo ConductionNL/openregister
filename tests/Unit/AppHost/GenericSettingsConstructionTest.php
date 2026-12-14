@@ -44,6 +44,7 @@ use ReflectionProperty;
  * @covers \OCA\OpenRegister\AppHost\Repair\CredentialOnboarding
  * @uses \OCA\OpenRegister\Service\Credential\BrokerTokenBinding
  */
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\AppInfo\ClassAliasMap::class)]
 class GenericSettingsConstructionTest extends TestCase
 {
 

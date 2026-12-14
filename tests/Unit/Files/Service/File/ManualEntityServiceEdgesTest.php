@@ -76,6 +76,7 @@ use RuntimeException;
  * @uses \OCA\OpenRegister\Service\Decision\ReviewPolicyFileOwners
  * @uses \OCA\OpenRegister\Exception\ChunkMatcherException
  */
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Files\Service\File\ManualEntityContext::class)]
 class ManualEntityServiceEdgesTest extends TestCase {
 
 	/**
