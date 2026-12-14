@@ -17,3 +17,7 @@ Source: main push run 49313201778 (806e74bb, 14 Dec 14:47Z). Shared causes (guzz
 - #2874 #2875 #2876 #2877 #2878 (and cb-5's #2872) never had a MERGE PLEASE queue line; written now.
 - gate-7 no-admin-idor: filinq#2880. Nine of the 10 were guarded in the service (OpenRegister RBAC/multitenancy defaults, signAll's signer check) and are now tagged exempt with the reason. The tenth, generateBatch, had a real hole in its queued path (job without a session user), fixed in the same PR.
 - Still open: gate-57 orphaned-write-capability (methods reached by attribute discovery: a gate-side limit, needs a .github hydra change, not app code), gate-106 cross-app-schema-slug (renaming 'document'/'documentType' is a data migration: park), phpmd 97 (design call, same as integriq).
+
+## 2026-12-14T22:48:09Z cc-7
+- Newman (run 49313201778, job 151793137407): 38 functional + 21 request errors + 125 budget. 55 of the non-budget ones are the two live/ collections run with empty vars (http:///...): filinq#2883 adds '@newman exclude <reason>' to both. Left: portal-signing-actions 4, filinq-api-reach-read 4 ('401 is a JSON error, not the SPA HTML fallback', 'body is a JSON object with its fields'), filinq-api-file-flows 2 ('says not a PDF', GET /api/documents/{fileId}/final 200), signing-audit-immutability 1; 110 requests over 300 ms (signing/request + DAV PUT/PROPFIND among them).
+- Playwright job 151793137339 not read yet.

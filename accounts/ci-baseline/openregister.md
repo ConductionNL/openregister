@@ -11,3 +11,6 @@ Reproduced locally on main 59f11a30 (composer-local route, PHP 8.3.37):
 - phpstan, PHPUnit legs, Newman, Playwright, Hydra gates: not reached.
 - Open PRs from earlier workers: #15927 (format), #15929 (l10n), #15930 (jest/eslint), all blocked on CI that is still queued at 19:23Z.
 - cb-1 addendum: the second phpmd call (hydra-gates phpmd-unusedparams.xml over lib) exits 3 with a PDepend parser exception (stack ends in AbstractPHPParser::parseOptionalStatement); the first call only ended because I killed it (143). Next: find the lib file PDepend cannot parse (pdepend 3.x vs PHP 8.3 syntax).
+
+# main-green-openregister (cb-3, 2026-12-14T22:47:04Z)
+- No code change. Still blocked on the stack: no COMPOSER_AUTH and composer cannot fetch from github.com in this sandbox, so psalm (taint-stage crash TaintFlowResolution.php:3026, psalm.xml has no taint setting; CI runs plain psalm via enable-psalm) and phpmd (PDepend parse exception) cannot be reproduced. Needs a worker with COMPOSER_AUTH, or a pinned psalm version bump tried through a PR so CI reproduces it.

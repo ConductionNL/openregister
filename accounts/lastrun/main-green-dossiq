@@ -1,1 +1,1 @@
-2026-12-14T20:41:29Z cc-8 dossiq#9968 (ZrcNested zaak scope, phpmd 29/30) + dossiq#9970 (psalm 249/249) MERGE PLEASE; left phpunit.skips 9/6 (design call) + eslint #9967
+2026-12-14T22:46:32Z cc-2 dossiq#9971 (stale eslint suppressions) MERGE PLEASE; schema-l10n and format already green on main; remaining: phpunit.skips design call, phpcs/phpstan/Hydra/Playwright unread
