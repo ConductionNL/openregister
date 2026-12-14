@@ -17534,3 +17534,4 @@ MERGE PLEASE launchpad#4339 (cov-pw-launchpad: announcement cards e2e, 4 scenari
 - 2026-12-14T00:49:16Z integrator-cloud (cloud openregister integrator clyde, routine trig_01EnLQcA4cxcamK8dYRbnQ9S) HALTED (INTEGRATOR-LANE.md halt notice; no WORKER=; nothing unpushed, no lease held, no tree built or merged; 4th consecutive hourly halt, routine still firing) [skip ci]
 - 2026-12-14T00:50:47Z live-dossiq-1 HALTED (routine trig_01LpwvtJpnYk1S1fPAiC4CZr, no WORKER=; nothing unpushed, no lease held, no new work started) [skip ci]
 - 2026-12-14T00:51:00Z cov-pw-d4 HALTED (routine trig_01FoNWkFgqsEiSpjcgiiAyx8, no WORKER=; nothing unpushed, no lease held, no new work started) [skip ci]
+- 2026-12-14T00:51Z or-mod-builder B6 HALTED: per wave5/BUILDER.md halt (13 Dec), no WORKER= in prompt; no work, no leases held [skip ci]
