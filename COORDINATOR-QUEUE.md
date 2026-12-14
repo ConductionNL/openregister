@@ -18440,3 +18440,4 @@ MERGE PLEASE pipelinq#5209
 - 2026-12-14T05:48:26Z merge-c1 NOTE (merge-c, pool cb-8) merged 0 (laptop merges): VERIFIED shillinq#3905 planninq#1619 (new since cb-7 05:21Z); nothing conflicting [skip ci]
 - 2026-12-14T05:47Z or-mod-builder B4 HALTED: per wave5/BUILDER.md halt notice; no work picked, no leases held, nothing unpushed [skip ci]
 - 2026-12-14T05:48:29Z MERGE PLEASE portaliq#4519 (cb-3) [skip ci]
+- 2026-12-14T05:49:10Z cov-unit-d3 HALTED (APP-LANE-START halt 13 Dec; no WORKER=; nothing unpushed, no lease held, no work started; routine trig_0183JNrgiEGGuukA2GCiXSRJ still firing hourly, pause it) [skip ci]
