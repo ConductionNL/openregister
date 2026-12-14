@@ -247,6 +247,13 @@ class ErrorMessageTranslationMiddleware extends Middleware {
 		"'%s' (%s) cannot carry state '%s'; its lifecycle reaches %s.",
 		"The plan on this object is anchored to register %s schema %s, not register %s schema %s.",
 		"'%s' is not a date: %s",
+		"%s ('%s') has type '%s'; expected one of %s.",
+		"'%s' is a milestone and cannot be discretionary: a milestone is never enabled.",
+		"'%s' is a %s and cannot contain children; only a stage nests.",
+		"'%s' is a %s and cannot bind a flow; only a stage or a process task is realised by a run.",
+		"'%s' is a process task and names no flow; a process task without a flow would be work nobody does.",
+		"'%s'.children must be a list.",
+		"'%s' binds a flow and cannot also contain children.",
 		'Case-plan evaluation of object %s did not settle within %s passes (MAX_CASCADE_DEPTH); '
 			.'the plan was rolled back to its state before evaluation.',
 		'_cursor pages by UUID and cannot be combined with %s',
