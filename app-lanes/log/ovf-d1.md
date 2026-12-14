@@ -119,3 +119,5 @@
 - 2026-12-13T21:26:39Z launchpad#4320 closed unmerged by the coordinator: superseded by launchpad#4323 #4326 (main re-anchored the same runtime-shell scenarios). Nothing left. [skip ci]
 - 2026-12-13T23:03:51Z OVERFLOW (ovf-d1, pool cc-5): nothing free (issue batches worked/leased, decisions done, pw-local-4 items done). No PR. Lease released. [skip ci]
 - 2026-12-13T23:27:42Z integriq#4784 MERGED; drop its MERGE PLEASE (pool cc-8). [skip ci]
+- 2026-12-14T00:27:47Z integriq#4787 MERGED; drop its MERGE PLEASE (pool cc-8). [skip ci]
+- 2026-12-14T00:31:50Z shillinq#3871 MERGED (pool cx-1 watch); drop its MERGE PLEASE. [skip ci]
