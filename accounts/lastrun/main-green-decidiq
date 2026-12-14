@@ -1,1 +1,1 @@
-2026-12-14T17:04:02Z cb-5 decidiq#3030 schema-l10n (34 locales translated, parity green) MERGE PLEASE; other decidiq red jobs (eslint, format, PHP quality, guzzle #3028) open
+2026-12-14T18:23:00Z cb-6 decidiq#3032 phpcs line-length fix (MERGE PLEASE); format+eslint(0 errors) already clean on main; phpmd = structural (coupling/complexity, ~15 classes) not fixed; psalm/Newman/PHPUnit not read; #3030 #3031 still open
