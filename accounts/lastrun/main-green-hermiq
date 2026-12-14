@@ -1,1 +1,2 @@
 2026-12-14T20:01:09Z cb-3 hermiq unit goldens PR (stacked on #2391), full phpunit green locally
+2026-12-14T19:50:56Z cc-7 hermiq#2392 psalm+phpstan green MERGE PLEASE; phpmd ~105 next
