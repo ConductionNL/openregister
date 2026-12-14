@@ -18000,3 +18000,4 @@ MERGE PLEASE shillinq#3900
 - 2026-12-14T03:29:06Z cloud-worker-W4-7 (routine trig_012RbWeojrY2rct19e29g6p3) HALTED per WORKER.md halt 13 Dec; no WORKER=, no slot or leases taken, nothing unpushed, no work started; routine still firing, pause it [skip ci]
 - 2026-12-14T03:30Z or-unit-U13 interfacing: HALTED (wave7 halt; not a pool worker; no unpushed work, no leases held) [skip ci]
 - 2026-12-14T03:30:09Z helper-opencatalogi-1 (routine trig_01SmzXxTKaxPxGmE7SZkKgcM) HALTED per HELPER-LANE.md halt 13 Dec; no WORKER=, no lease held (all opencatalogi leases expired, other holders), nothing unpushed, no work started; routine paused by this run [skip ci]
+- 2026-12-14T03:30:59Z cloud-worker-W4-8 (routine trig_01K2D1EkNuYUzfBmg5sT94Pk) HALTED per WORKER.md halt 13 Dec; no WORKER=, no slot or lease claimed, nothing unpushed, no work started; routine still firing, pause it [skip ci]
