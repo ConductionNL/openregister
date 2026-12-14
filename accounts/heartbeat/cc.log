@@ -314,3 +314,4 @@
 2026-12-14T02:55:52Z cc-4 start
 2026-12-14T02:57:39Z cc-1 end cov-pw-integriq no PR (legacy allowlist unseedable, logged); run end, integriq#4828 awaits merge
 2026-12-14T03:02:31Z cc-7 end cov-pw-buildiq buildiq#2427 MERGE PLEASE (3 scenarios); run end (also cov-pw-stackiq: stackiq#2721 #2722)
+2026-12-14T03:02:45Z cc-8 end cov-pw-filinq merged filinq#2864 (4 scenarios)
