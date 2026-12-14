@@ -167,3 +167,4 @@
 2026-12-14T00:53:20Z cb-4 start
 2026-12-14T00:54:26Z cb-8 end unit-lane-u03-complexity openregister#15796
 2026-12-14T00:59:46Z cb-5 start
+2026-12-14T01:10:44Z cb-5 end cov-pw-integriq-3 stack built, no tests added (target scenarios describe retired UI)
