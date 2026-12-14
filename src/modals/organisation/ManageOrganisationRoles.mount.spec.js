@@ -11,9 +11,14 @@ import axios from '@nextcloud/axios'
 import { flushPromises, mount } from '@vue/test-utils'
 import ManageOrganisationRoles from './ManageOrganisationRoles.vue'
 
-jest.mock('@nextcloud/axios', () => ({ __esModule: true, default: { get: jest.fn() } }))
+jest.mock('@nextcloud/axios', () => ({
+	__esModule: true,
+	default: { get: jest.fn() },
+}))
 jest.mock('@nextcloud/l10n', () => ({ translate: (app, text) => `t:${text}` }))
-jest.mock('@nextcloud/router', () => ({ generateUrl: (path) => `/index.php${path}` }))
+jest.mock('@nextcloud/router', () => ({
+	generateUrl: (path) => `/index.php${path}`,
+}))
 jest.mock('@nextcloud/vue', () => mockLibrary())
 // The dialog mixes <script setup> with <script>; under vue3-jest the template
 // reads the library components through the `vue` module.
@@ -25,16 +30,24 @@ jest.mock('vue', () => ({
 	NcNoteCard: mockLibrary().NcNoteCard,
 	NcSelect: mockLibrary().NcSelect,
 }))
-jest.mock('vue-material-design-icons/AccountGroup.vue', () => mockModule('AccountGroup'))
+jest.mock('vue-material-design-icons/AccountGroup.vue', () =>
+	mockModule('AccountGroup'),
+)
 jest.mock('vue-material-design-icons/Close.vue', () => mockModule('Close'))
-jest.mock('vue-material-design-icons/ContentSaveOutline.vue', () => mockModule('ContentSaveOutline'))
-jest.mock('../../components/shared/CloseCancelButton.vue', () => mockModule('CloseCancelButton'))
+jest.mock('vue-material-design-icons/ContentSaveOutline.vue', () =>
+	mockModule('ContentSaveOutline'),
+)
+jest.mock('../../components/shared/CloseCancelButton.vue', () =>
+	mockModule('CloseCancelButton'),
+)
 jest.mock('../../store/store.js', () => ({
 	navigationStore: { setModal: jest.fn(), setDialog: jest.fn() },
 	organisationStore: { organisationItem: null, saveOrganisation: jest.fn() },
 }))
 
-const { navigationStore, organisationStore } = jest.requireMock('../../store/store.js')
+const { navigationStore, organisationStore } = jest.requireMock(
+	'../../store/store.js',
+)
 
 /**
  * Library stand-ins: every named export is a stub of that name.
@@ -80,15 +93,23 @@ function mockStub(name) {
 		render() {
 			const attrs = Object.fromEntries(
 				Object.entries(this.$attrs)
-					.filter(([key, value]) => !/^on[A-Z]/.test(key) && typeof value !== 'function')
-					.map(([key, value]) => [key, typeof value === 'object' ? JSON.stringify(value) : value]),
+					.filter(
+						([key, value]) =>
+							!/^on[A-Z]/.test(key) && typeof value !== 'function',
+					)
+					.map(([key, value]) => [
+						key,
+						typeof value === 'object' ? JSON.stringify(value) : value,
+					]),
 			)
 			// A scoped `option` slot renders once per option, as the select does.
 			const slots = Object.entries(this.$slots).map(([slot, fn]) =>
 				render(
 					'section',
 					{ 'data-slot': slot },
-					slot === 'option' ? (this.$attrs.options || []).flatMap((option) => fn(option)) : fn(),
+					slot === 'option'
+						? (this.$attrs.options || []).flatMap((option) => fn(option))
+						: fn(),
 				),
 			)
 			return render(`x-${name}`, attrs, slots)
@@ -111,7 +132,8 @@ async function open() {
 
 const select = (wrapper) => wrapper.findComponent({ name: 'NcSelect' })
 const notes = (wrapper) => wrapper.findAllComponents({ name: 'NcNoteCard' })
-const chips = (wrapper) => wrapper.findAll('.role-chip .role-name').map((chip) => chip.text())
+const chips = (wrapper) =>
+	wrapper.findAll('.role-chip .role-name').map((chip) => chip.text())
 
 /**
  * The Save Roles button.
@@ -133,7 +155,9 @@ beforeEach(() => {
 		name: 'Gemeente',
 		roles: [{ id: 'admin', name: 'admin', userCount: 0 }],
 	}
-	axios.get.mockResolvedValue({ data: { ocs: { data: { groups: ['admin', 'editors', 'viewers'] } } } })
+	axios.get.mockResolvedValue({
+		data: { ocs: { data: { groups: ['admin', 'editors', 'viewers'] } } },
+	})
 	organisationStore.saveOrganisation.mockResolvedValue()
 })
 
@@ -145,24 +169,38 @@ afterEach(() => {
 describe('ManageOrganisationRoles mounted', () => {
 	it('loads the Nextcloud groups and offers those not yet selected', async () => {
 		const wrapper = await open()
-		expect(axios.get).toHaveBeenCalledWith('/index.php/ocs/v1.php/cloud/groups?format=json', {
-			headers: { 'OCS-APIRequest': 'true', Accept: 'application/json' },
-		})
+		expect(axios.get).toHaveBeenCalledWith(
+			'/index.php/ocs/v1.php/cloud/groups?format=json',
+			{
+				headers: { 'OCS-APIRequest': 'true', Accept: 'application/json' },
+			},
+		)
 		expect(wrapper.get('.organisation-info h3').text()).toBe('Gemeente')
 		expect(chips(wrapper)).toEqual(['admin'])
-		expect(wrapper.get('.selected-roles-section h4').text()).toBe('t:Selected groups (1)')
+		expect(wrapper.get('.selected-roles-section h4').text()).toBe(
+			't:Selected groups (1)',
+		)
 		expect(select(wrapper).vm.$attrs.options).toEqual([
 			{ id: 'editors', name: 'editors', userCount: 0, label: 'editors' },
 			{ id: 'viewers', name: 'viewers', userCount: 0, label: 'viewers' },
 		])
 		expect(select(wrapper).vm.$attrs.loading).toBe(false)
-		expect(wrapper.findAll('.group-name').map((name) => name.text())).toEqual(['editors', 'viewers'])
-		expect(wrapper.findAll('.group-meta').map((meta) => meta.text())).toEqual(['0 t:members', '0 t:members'])
+		expect(wrapper.findAll('.group-name').map((name) => name.text())).toEqual([
+			'editors',
+			'viewers',
+		])
+		expect(wrapper.findAll('.group-meta').map((meta) => meta.text())).toEqual([
+			'0 t:members',
+			'0 t:members',
+		])
 		expect(saveButton(wrapper).vm.$attrs.disabled).toBe(true)
 	})
 
 	it('starts empty for an organisation that is not saved yet', async () => {
-		organisationStore.organisationItem = { name: 'Draft', roles: [{ id: 'admin' }] }
+		organisationStore.organisationItem = {
+			name: 'Draft',
+			roles: [{ id: 'admin' }],
+		}
 		const wrapper = await open()
 		expect(wrapper.get('.organisation-info h3').text()).toBe('')
 		expect(wrapper.find('.selected-roles-section').exists()).toBe(false)
@@ -170,7 +208,11 @@ describe('ManageOrganisationRoles mounted', () => {
 	})
 
 	it('treats organisation roles that are not a list as none', async () => {
-		organisationStore.organisationItem = { uuid: 'org-1', name: 'Gemeente', roles: 'admin' }
+		organisationStore.organisationItem = {
+			uuid: 'org-1',
+			name: 'Gemeente',
+			roles: 'admin',
+		}
 		const wrapper = await open()
 		expect(wrapper.find('.selected-roles-section').exists()).toBe(false)
 	})
@@ -185,8 +227,13 @@ describe('ManageOrganisationRoles mounted', () => {
 	it('shows an error when the groups cannot be loaded', async () => {
 		axios.get.mockRejectedValue(new Error('forbidden'))
 		const wrapper = await open()
-		expect(console.error).toHaveBeenCalledWith('Error loading Nextcloud groups:', expect.any(Error))
-		expect(notes(wrapper).map((note) => note.text())).toEqual(['t:Failed to load Nextcloud groups'])
+		expect(console.error).toHaveBeenCalledWith(
+			'Error loading Nextcloud groups:',
+			expect.any(Error),
+		)
+		expect(notes(wrapper).map((note) => note.text())).toEqual([
+			't:Failed to load Nextcloud groups',
+		])
 		expect(select(wrapper).vm.$attrs.loading).toBe(false)
 	})
 
@@ -196,7 +243,9 @@ describe('ManageOrganisationRoles mounted', () => {
 		await select(wrapper).vm.$emit('update:modelValue', editors)
 		expect(chips(wrapper)).toEqual(['admin', 'editors'])
 		expect(wrapper.vm.roleToAdd).toBeNull()
-		expect(select(wrapper).vm.$attrs.options.map((option) => option.id)).toEqual(['viewers'])
+		expect(select(wrapper).vm.$attrs.options.map((option) => option.id)).toEqual(
+			['viewers'],
+		)
 		expect(saveButton(wrapper).vm.$attrs.disabled).toBe(false)
 
 		await select(wrapper).vm.$emit('update:modelValue', editors)
@@ -216,7 +265,10 @@ describe('ManageOrganisationRoles mounted', () => {
 	it('saves the selected groups, reports success and closes after two seconds', async () => {
 		jest.useFakeTimers()
 		const wrapper = await open()
-		await select(wrapper).vm.$emit('update:modelValue', select(wrapper).vm.$attrs.options[1])
+		await select(wrapper).vm.$emit(
+			'update:modelValue',
+			select(wrapper).vm.$attrs.options[1],
+		)
 		saveButton(wrapper).vm.$emit('click')
 		await flushPromises()
 
@@ -228,7 +280,9 @@ describe('ManageOrganisationRoles mounted', () => {
 				{ id: 'viewers', name: 'viewers', userCount: 0 },
 			],
 		})
-		expect(notes(wrapper).map((note) => note.text())).toEqual(['t:Roles updated successfully'])
+		expect(notes(wrapper).map((note) => note.text())).toEqual([
+			't:Roles updated successfully',
+		])
 		expect(wrapper.find('.roles-manager').exists()).toBe(false)
 		expect(saveButton(wrapper)).toBeUndefined()
 
@@ -245,7 +299,10 @@ describe('ManageOrganisationRoles mounted', () => {
 	])('shows why a save failed %#', async (failure, message) => {
 		organisationStore.saveOrganisation.mockRejectedValue(failure)
 		const wrapper = await open()
-		await wrapper.get('.role-chip').findComponent({ name: 'NcButton' }).vm.$emit('click')
+		await wrapper
+			.get('.role-chip')
+			.findComponent({ name: 'NcButton' })
+			.vm.$emit('click')
 		saveButton(wrapper).vm.$emit('click')
 		await flushPromises()
 		expect(console.error).toHaveBeenCalledWith('Error saving roles:', failure)

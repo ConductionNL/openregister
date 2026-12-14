@@ -16,7 +16,11 @@ import RadioFilterSidebar from './shared/RadioFilterSidebar.vue'
 import { radioFilterSidebarHost } from './shared/radioFilterSidebarHost.js'
 
 /** The option id of each enabled-status filter value. */
-const ENABLED_OPTION_IDS = new Map([[null, 'all'], [true, 'enabled'], [false, 'disabled']])
+const ENABLED_OPTION_IDS = new Map([
+	[null, 'all'],
+	[true, 'enabled'],
+	[false, 'disabled'],
+])
 
 /**
  * One option of the enabled-status filter.

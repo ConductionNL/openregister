@@ -19,40 +19,139 @@ jest.mock('@nextcloud/l10n', () => ({
 }))
 jest.mock('@nextcloud/vue', () => mockLibrary())
 jest.mock('@conduction/nextcloud-vue', () => mockLibrary())
-jest.mock('vue3-apexcharts', () => ({ __esModule: true, default: { render: () => null } }))
+jest.mock('vue3-apexcharts', () => ({
+	__esModule: true,
+	default: { render: () => null },
+}))
 jest.mock('@nextcloud/axios', () => ({ __esModule: true, default: {} }))
-jest.mock('@nextcloud/dialogs', () => ({ showError: jest.fn(), showSuccess: jest.fn() }))
-jest.mock('vue-material-design-icons/Api.vue', () => ({ __esModule: true, default: { render: () => null } }))
-jest.mock('vue-material-design-icons/Calculator.vue', () => ({ __esModule: true, default: { render: () => null } }))
-jest.mock('vue-material-design-icons/Cancel.vue', () => ({ __esModule: true, default: { render: () => null } }))
-jest.mock('vue-material-design-icons/ChartBar.vue', () => ({ __esModule: true, default: { render: () => null } }))
-jest.mock('vue-material-design-icons/CheckCircle.vue', () => ({ __esModule: true, default: { render: () => null } }))
-jest.mock('vue-material-design-icons/ChevronDown.vue', () => ({ __esModule: true, default: { render: () => null } }))
-jest.mock('vue-material-design-icons/ChevronUp.vue', () => ({ __esModule: true, default: { render: () => null } }))
-jest.mock('vue-material-design-icons/CloudUploadOutline.vue', () => ({ __esModule: true, default: { render: () => null } }))
-jest.mock('vue-material-design-icons/CogOutline.vue', () => ({ __esModule: true, default: { render: () => null } }))
-jest.mock('vue-material-design-icons/Database.vue', () => ({ __esModule: true, default: { render: () => null } }))
-jest.mock('vue-material-design-icons/DatabaseOutline.vue', () => ({ __esModule: true, default: { render: () => null } }))
-jest.mock('vue-material-design-icons/DeleteOutline.vue', () => ({ __esModule: true, default: { render: () => null } }))
-jest.mock('vue-material-design-icons/DotsHorizontal.vue', () => ({ __esModule: true, default: { render: () => null } }))
-jest.mock('vue-material-design-icons/Download.vue', () => ({ __esModule: true, default: { render: () => null } }))
-jest.mock('vue-material-design-icons/Export.vue', () => ({ __esModule: true, default: { render: () => null } }))
-jest.mock('vue-material-design-icons/Eye.vue', () => ({ __esModule: true, default: { render: () => null } }))
-jest.mock('vue-material-design-icons/FileCodeOutline.vue', () => ({ __esModule: true, default: { render: () => null } }))
-jest.mock('vue-material-design-icons/FileDocumentOutline.vue', () => ({ __esModule: true, default: { render: () => null } }))
-jest.mock('vue-material-design-icons/FileTreeOutline.vue', () => ({ __esModule: true, default: { render: () => null } }))
-jest.mock('vue-material-design-icons/FolderOutline.vue', () => ({ __esModule: true, default: { render: () => null } }))
-jest.mock('vue-material-design-icons/InformationOutline.vue', () => ({ __esModule: true, default: { render: () => null } }))
-jest.mock('vue-material-design-icons/PackageVariantClosed.vue', () => ({ __esModule: true, default: { render: () => null } }))
-jest.mock('vue-material-design-icons/Pencil.vue', () => ({ __esModule: true, default: { render: () => null } }))
-jest.mock('vue-material-design-icons/Refresh.vue', () => ({ __esModule: true, default: { render: () => null } }))
-jest.mock('vue-material-design-icons/PostOutline.vue', () => ({ __esModule: true, default: { render: () => null } }))
-jest.mock('vue-material-design-icons/Sync.vue', () => ({ __esModule: true, default: { render: () => null } }))
-jest.mock('vue-material-design-icons/Table.vue', () => ({ __esModule: true, default: { render: () => null } }))
-jest.mock('vue-material-design-icons/TableEye.vue', () => ({ __esModule: true, default: { render: () => null } }))
-jest.mock('vue-material-design-icons/TextBoxOutline.vue', () => ({ __esModule: true, default: { render: () => null } }))
-jest.mock('vue-material-design-icons/TrashCanOutline.vue', () => ({ __esModule: true, default: { render: () => null } }))
-jest.mock('vue-material-design-icons/Upload.vue', () => ({ __esModule: true, default: { render: () => null } }))
+jest.mock('@nextcloud/dialogs', () => ({
+	showError: jest.fn(),
+	showSuccess: jest.fn(),
+}))
+jest.mock('vue-material-design-icons/Api.vue', () => ({
+	__esModule: true,
+	default: { render: () => null },
+}))
+jest.mock('vue-material-design-icons/Calculator.vue', () => ({
+	__esModule: true,
+	default: { render: () => null },
+}))
+jest.mock('vue-material-design-icons/Cancel.vue', () => ({
+	__esModule: true,
+	default: { render: () => null },
+}))
+jest.mock('vue-material-design-icons/ChartBar.vue', () => ({
+	__esModule: true,
+	default: { render: () => null },
+}))
+jest.mock('vue-material-design-icons/CheckCircle.vue', () => ({
+	__esModule: true,
+	default: { render: () => null },
+}))
+jest.mock('vue-material-design-icons/ChevronDown.vue', () => ({
+	__esModule: true,
+	default: { render: () => null },
+}))
+jest.mock('vue-material-design-icons/ChevronUp.vue', () => ({
+	__esModule: true,
+	default: { render: () => null },
+}))
+jest.mock('vue-material-design-icons/CloudUploadOutline.vue', () => ({
+	__esModule: true,
+	default: { render: () => null },
+}))
+jest.mock('vue-material-design-icons/CogOutline.vue', () => ({
+	__esModule: true,
+	default: { render: () => null },
+}))
+jest.mock('vue-material-design-icons/Database.vue', () => ({
+	__esModule: true,
+	default: { render: () => null },
+}))
+jest.mock('vue-material-design-icons/DatabaseOutline.vue', () => ({
+	__esModule: true,
+	default: { render: () => null },
+}))
+jest.mock('vue-material-design-icons/DeleteOutline.vue', () => ({
+	__esModule: true,
+	default: { render: () => null },
+}))
+jest.mock('vue-material-design-icons/DotsHorizontal.vue', () => ({
+	__esModule: true,
+	default: { render: () => null },
+}))
+jest.mock('vue-material-design-icons/Download.vue', () => ({
+	__esModule: true,
+	default: { render: () => null },
+}))
+jest.mock('vue-material-design-icons/Export.vue', () => ({
+	__esModule: true,
+	default: { render: () => null },
+}))
+jest.mock('vue-material-design-icons/Eye.vue', () => ({
+	__esModule: true,
+	default: { render: () => null },
+}))
+jest.mock('vue-material-design-icons/FileCodeOutline.vue', () => ({
+	__esModule: true,
+	default: { render: () => null },
+}))
+jest.mock('vue-material-design-icons/FileDocumentOutline.vue', () => ({
+	__esModule: true,
+	default: { render: () => null },
+}))
+jest.mock('vue-material-design-icons/FileTreeOutline.vue', () => ({
+	__esModule: true,
+	default: { render: () => null },
+}))
+jest.mock('vue-material-design-icons/FolderOutline.vue', () => ({
+	__esModule: true,
+	default: { render: () => null },
+}))
+jest.mock('vue-material-design-icons/InformationOutline.vue', () => ({
+	__esModule: true,
+	default: { render: () => null },
+}))
+jest.mock('vue-material-design-icons/PackageVariantClosed.vue', () => ({
+	__esModule: true,
+	default: { render: () => null },
+}))
+jest.mock('vue-material-design-icons/Pencil.vue', () => ({
+	__esModule: true,
+	default: { render: () => null },
+}))
+jest.mock('vue-material-design-icons/Refresh.vue', () => ({
+	__esModule: true,
+	default: { render: () => null },
+}))
+jest.mock('vue-material-design-icons/PostOutline.vue', () => ({
+	__esModule: true,
+	default: { render: () => null },
+}))
+jest.mock('vue-material-design-icons/Sync.vue', () => ({
+	__esModule: true,
+	default: { render: () => null },
+}))
+jest.mock('vue-material-design-icons/Table.vue', () => ({
+	__esModule: true,
+	default: { render: () => null },
+}))
+jest.mock('vue-material-design-icons/TableEye.vue', () => ({
+	__esModule: true,
+	default: { render: () => null },
+}))
+jest.mock('vue-material-design-icons/TextBoxOutline.vue', () => ({
+	__esModule: true,
+	default: { render: () => null },
+}))
+jest.mock('vue-material-design-icons/TrashCanOutline.vue', () => ({
+	__esModule: true,
+	default: { render: () => null },
+}))
+jest.mock('vue-material-design-icons/Upload.vue', () => ({
+	__esModule: true,
+	default: { render: () => null },
+}))
 jest.mock('../../store/store.js', () => ({
 	configurationStore: {},
 	dashboardStore: {},
@@ -136,7 +235,7 @@ function mockStub(name) {
 /**
  * Anything at all: the parts of a page that the form does not read.
  */
-const anything = new Proxy(function() {}, {
+const anything = new Proxy(function () {}, {
 	get(target, key) {
 		if (key === Symbol.toPrimitive) return () => ''
 		if (key === Symbol.iterator) return [][Symbol.iterator].bind([])
@@ -172,12 +271,19 @@ function resetStores(log, failSave) {
 	stores.registerStore.refreshRegisterList = call('refreshRegisterList')
 	stores.registerStore.registerList = []
 	stores.registerStore.getRegisterItem = REGISTER
-	stores.schemaStore.schemaList = [{ id: 7, title: 'S7' }, { id: 8, title: 'S8' }]
+	stores.schemaStore.schemaList = [
+		{ id: 7, title: 'S7' },
+		{ id: 8, title: 'S8' },
+	]
 	stores.schemaStore.refreshSchemaList = call('refreshSchemaList')
 	// The pages resolve the active register from this list by id, uuid or slug.
-	stores.dashboardStore.registers = [{ ...REGISTER, stats: { objects: { total: 0, size: 0 } } }]
+	stores.dashboardStore.registers = [
+		{ ...REGISTER, stats: { objects: { total: 0, size: 0 } } },
+	]
 	stores.dashboardStore.fetchRegisters = call('fetchRegisters')
-	stores.configurationStore.refreshConfigurationList = call('refreshConfigurations')
+	stores.configurationStore.refreshConfigurationList = call(
+		'refreshConfigurations',
+	)
 }
 
 /**
@@ -253,7 +359,11 @@ async function run(site, failSave = false) {
 	const wrapper = mount(hosted(site.page, site.keepMounted), {
 		props: site.props,
 		global: {
-			mocks: { $route: { params: {}, query: {} }, $router: { push: jest.fn() }, t: (a, s) => `t:${s}` },
+			mocks: {
+				$route: { params: {}, query: {} },
+				$router: { push: jest.fn() },
+				t: (a, s) => `t:${s}`,
+			},
 			config: { compilerOptions: {} },
 			stubs: { teleport: true },
 		},
@@ -320,7 +430,10 @@ describe.each(Object.keys(SITES))('register form at %s', (name) => {
 		const fields = dialog.findAllComponents({ name: 'NcTextField' })
 		fields[1].vm.$emit('update:modelValue', 'slug2')
 		dialog.findComponent({ name: 'NcSelect' }).vm.$emit('update:modelValue', [1])
-		expect(globalThis.fieldUpdates).toEqual([['slug', 'slug2'], ['schemas', [1]]])
+		expect(globalThis.fieldUpdates).toEqual([
+			['slug', 'slug2'],
+			['schemas', [1]],
+		])
 		if (name === 'index') return
 		dialog.vm.$emit('close')
 		await flushPromises()

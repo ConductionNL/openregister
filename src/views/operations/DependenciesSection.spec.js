@@ -9,13 +9,35 @@
  */
 import DependenciesSection from './DependenciesSection.vue'
 
-jest.mock('@conduction/nextcloud-vue', () => ({ __esModule: true, CnDataTable: { name: 'CnDataTable', render: () => null } }))
-jest.mock('@nextcloud/axios', () => ({ __esModule: true, default: { get: jest.fn(), post: jest.fn() } }))
-jest.mock('@nextcloud/router', () => ({ __esModule: true, generateUrl: (url) => '/index.php' + url }))
-jest.mock('@nextcloud/l10n', () => ({ __esModule: true, t: (_app, text) => text, translate: (_app, text) => text }))
+jest.mock('@conduction/nextcloud-vue', () => ({
+	__esModule: true,
+	CnDataTable: { name: 'CnDataTable', render: () => null },
+}))
+jest.mock('@nextcloud/axios', () => ({
+	__esModule: true,
+	default: { get: jest.fn(), post: jest.fn() },
+}))
+jest.mock('@nextcloud/router', () => ({
+	__esModule: true,
+	generateUrl: (url) => '/index.php' + url,
+}))
+jest.mock('@nextcloud/l10n', () => ({
+	__esModule: true,
+	t: (_app, text) => text,
+	translate: (_app, text) => text,
+}))
 jest.mock(
 	'@nextcloud/vue',
-	() => new Proxy({ __esModule: true }, { get: (target, prop) => (prop in target ? target[prop] : { name: String(prop), render: () => null }) }),
+	() =>
+		new Proxy(
+			{ __esModule: true },
+			{
+				get: (target, prop) =>
+					prop in target
+						? target[prop]
+						: { name: String(prop), render: () => null },
+			},
+		),
 )
 
 /**
@@ -30,7 +52,10 @@ function lineFor(pressure) {
 
 describe('DependenciesSection pressure line', () => {
 	it('says shedding is off, even under pressure', () => {
-		expect(lineFor({ enabled: false, underPressure: true })).toEqual({ text: 'Shedding under database pressure is switched off.', attention: false })
+		expect(lineFor({ enabled: false, underPressure: true })).toEqual({
+			text: 'Shedding under database pressure is switched off.',
+			attention: false,
+		})
 	})
 
 	it('wants attention under pressure', () => {
@@ -41,7 +66,13 @@ describe('DependenciesSection pressure line', () => {
 	})
 
 	it('is calm otherwise', () => {
-		expect(lineFor({ enabled: true, underPressure: false })).toEqual({ text: 'The database is not under pressure.', attention: false })
-		expect(lineFor({})).toEqual({ text: 'The database is not under pressure.', attention: false })
+		expect(lineFor({ enabled: true, underPressure: false })).toEqual({
+			text: 'The database is not under pressure.',
+			attention: false,
+		})
+		expect(lineFor({})).toEqual({
+			text: 'The database is not under pressure.',
+			attention: false,
+		})
 	})
 })

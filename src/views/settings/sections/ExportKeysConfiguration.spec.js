@@ -39,7 +39,18 @@ function section(state = {}) {
 	return vm
 }
 
-const listed = { data: { results: [{ id: 'k1', fingerprint: '0123456789abcdef', createdAt: '2026-01-01T10:00:00+00:00' }], organisation: 'org-a' } }
+const listed = {
+	data: {
+		results: [
+			{
+				id: 'k1',
+				fingerprint: '0123456789abcdef',
+				createdAt: '2026-01-01T10:00:00+00:00',
+			},
+		],
+		organisation: 'org-a',
+	},
+}
 
 beforeEach(() => {
 	jest.clearAllMocks()
@@ -54,12 +65,24 @@ describe('ExportKeysConfiguration', () => {
 		await vm.load()
 
 		expect(axios.get).toHaveBeenCalledWith(LIST)
-		expect(vm.keys).toEqual([{ id: 'k1', fingerprint: '0123456789abcdef', createdAt: '2026-01-01T10:00:00+00:00' }])
+		expect(vm.keys).toEqual([
+			{
+				id: 'k1',
+				fingerprint: '0123456789abcdef',
+				createdAt: '2026-01-01T10:00:00+00:00',
+			},
+		])
 		expect(vm.loading).toBe(false)
 	})
 
 	it('keeps nothing but id, fingerprint and date from a listed row', async () => {
-		axios.get.mockResolvedValue({ data: { results: [{ id: 'k1', fingerprint: 'f', createdAt: 'd', recovery: 'LEAK' }] } })
+		axios.get.mockResolvedValue({
+			data: {
+				results: [
+					{ id: 'k1', fingerprint: 'f', createdAt: 'd', recovery: 'LEAK' },
+				],
+			},
+		})
 		const vm = section()
 
 		await vm.load()
@@ -68,7 +91,9 @@ describe('ExportKeysConfiguration', () => {
 	})
 
 	it('keeps no recovery string when the create answer carries none', async () => {
-		axios.post.mockResolvedValue({ data: { id: 'k2', fingerprint: 'fedcba9876543210' } })
+		axios.post.mockResolvedValue({
+			data: { id: 'k2', fingerprint: 'fedcba9876543210' },
+		})
 		axios.get.mockResolvedValue(listed)
 		const vm = section()
 
@@ -79,20 +104,32 @@ describe('ExportKeysConfiguration', () => {
 	})
 
 	it('shows the recovery string once after a create', async () => {
-		axios.post.mockResolvedValue({ data: { id: 'k2', fingerprint: 'fedcba9876543210', recovery: 'RECOVERY' } })
+		axios.post.mockResolvedValue({
+			data: {
+				id: 'k2',
+				fingerprint: 'fedcba9876543210',
+				recovery: 'RECOVERY',
+			},
+		})
 		axios.get.mockResolvedValue(listed)
 		const vm = section()
 
 		await vm.create()
 
 		expect(axios.post).toHaveBeenCalledWith(LIST)
-		expect(vm.recovery).toEqual({ id: 'k2', fingerprint: 'fedcba9876543210', recovery: 'RECOVERY' })
+		expect(vm.recovery).toEqual({
+			id: 'k2',
+			fingerprint: 'fedcba9876543210',
+			recovery: 'RECOVERY',
+		})
 		expect(axios.get).toHaveBeenCalledWith(LIST)
 		expect(vm.busy).toBe(false)
 	})
 
 	it('never shows the recovery string again: dismissed, then a reload', async () => {
-		axios.post.mockResolvedValue({ data: { id: 'k2', fingerprint: 'f', recovery: 'RECOVERY' } })
+		axios.post.mockResolvedValue({
+			data: { id: 'k2', fingerprint: 'f', recovery: 'RECOVERY' },
+		})
 		axios.get.mockResolvedValue(listed)
 		const vm = section()
 		await vm.create()
@@ -113,8 +150,10 @@ describe('ExportKeysConfiguration', () => {
 		expect(vm.recovery).toBeNull()
 	})
 
-	it('rotates through the key\'s rotate route and shows the new recovery string', async () => {
-		axios.post.mockResolvedValue({ data: { id: 'k2', fingerprint: 'f2', recovery: 'NEW', previousId: 'k1' } })
+	it("rotates through the key's rotate route and shows the new recovery string", async () => {
+		axios.post.mockResolvedValue({
+			data: { id: 'k2', fingerprint: 'f2', recovery: 'NEW', previousId: 'k1' },
+		})
 		axios.get.mockResolvedValue(listed)
 		const vm = section()
 

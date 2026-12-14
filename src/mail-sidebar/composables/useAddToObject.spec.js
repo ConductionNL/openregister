@@ -21,7 +21,8 @@ jest.mock('./useAttachmentDrag.js', () => ({
 function attachment() {
 	const el = document.createElement('div')
 	el.className = 'attachment'
-	el.innerHTML = '<div class="mail-attached--content"></div><div class="action-item"></div>'
+	el.innerHTML =
+		'<div class="mail-attached--content"></div><div class="action-item"></div>'
 	return el
 }
 

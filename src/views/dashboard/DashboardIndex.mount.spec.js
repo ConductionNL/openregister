@@ -11,7 +11,12 @@
  */
 import { flushPromises, mount } from '@vue/test-utils'
 import DashboardIndex from './DashboardIndex.vue'
-import { dashboardStore, registerStore, schemaStore, searchTrailStore } from '../../store/store.js'
+import {
+	dashboardStore,
+	registerStore,
+	schemaStore,
+	searchTrailStore,
+} from '../../store/store.js'
 
 jest.mock('@nextcloud/l10n', () => ({
 	translate: (app, text) => text,
@@ -33,7 +38,10 @@ jest.mock('@conduction/nextcloud-vue', () => mockLibrary())
 // The page mixes <script setup> and an options block; its compiled template
 // reads the library components through 'vue'.
 jest.mock('vue', () => ({ ...jest.requireActual('vue'), ...mockLibrary() }))
-jest.mock('vue3-apexcharts', () => ({ __esModule: true, default: mockStub('Apexchart') }))
+jest.mock('vue3-apexcharts', () => ({
+	__esModule: true,
+	default: mockStub('Apexchart'),
+}))
 
 /**
  * A stand-in component that renders its attributes and every slot.
@@ -49,7 +57,11 @@ function mockStub(name, tag = 'div') {
 		inheritAttrs: false,
 		render() {
 			const slots = Object.values(this.$slots).map((s) => s())
-			return h(tag, { ...this.$attrs, class: [`stub-${name}`, this.$attrs.class] }, slots)
+			return h(
+				tag,
+				{ ...this.$attrs, class: [`stub-${name}`, this.$attrs.class] },
+				slots,
+			)
 		},
 	}
 }
@@ -79,31 +91,57 @@ function mockLibrary() {
  * @return {void}
  */
 function stores(data = {}) {
-	Object.assign(dashboardStore, {
-		loading: false,
-		getSystemTotals: { stats: { objects: { total: 42 }, logs: { total: 7 } } },
-		chartData: {},
-		registers: [],
-		preloadRegisters: jest.fn().mockResolvedValue(),
-		fetchAllPanels: jest.fn().mockResolvedValue(),
-		fetchTotals: jest.fn().mockResolvedValue(),
-		fetchAllChartData: jest.fn().mockResolvedValue(),
-		fetchRegisters: jest.fn().mockResolvedValue(),
-		fetchAllStatistics: jest.fn().mockResolvedValue(),
-		setDateRange: jest.fn(),
-	}, data.dashboard)
-	Object.assign(registerStore, { registerList: [], registerItem: null, refreshRegisterList: jest.fn().mockResolvedValue() }, data.register)
-	Object.assign(schemaStore, { schemaList: [], schemaItem: null, refreshSchemaList: jest.fn().mockResolvedValue() }, data.schema)
-	Object.assign(searchTrailStore, {
-		statistics: {},
-		statisticsLoading: false,
-		popularTerms: [],
-		fetchStatistics: jest.fn().mockResolvedValue(),
-		fetchPopularTerms: jest.fn().mockResolvedValue(),
-		setStatistics: jest.fn(),
-		setPopularTerms: jest.fn(),
-		setActivity: jest.fn(),
-	}, data.searchTrail)
+	Object.assign(
+		dashboardStore,
+		{
+			loading: false,
+			getSystemTotals: {
+				stats: { objects: { total: 42 }, logs: { total: 7 } },
+			},
+			chartData: {},
+			registers: [],
+			preloadRegisters: jest.fn().mockResolvedValue(),
+			fetchAllPanels: jest.fn().mockResolvedValue(),
+			fetchTotals: jest.fn().mockResolvedValue(),
+			fetchAllChartData: jest.fn().mockResolvedValue(),
+			fetchRegisters: jest.fn().mockResolvedValue(),
+			fetchAllStatistics: jest.fn().mockResolvedValue(),
+			setDateRange: jest.fn(),
+		},
+		data.dashboard,
+	)
+	Object.assign(
+		registerStore,
+		{
+			registerList: [],
+			registerItem: null,
+			refreshRegisterList: jest.fn().mockResolvedValue(),
+		},
+		data.register,
+	)
+	Object.assign(
+		schemaStore,
+		{
+			schemaList: [],
+			schemaItem: null,
+			refreshSchemaList: jest.fn().mockResolvedValue(),
+		},
+		data.schema,
+	)
+	Object.assign(
+		searchTrailStore,
+		{
+			statistics: {},
+			statisticsLoading: false,
+			popularTerms: [],
+			fetchStatistics: jest.fn().mockResolvedValue(),
+			fetchPopularTerms: jest.fn().mockResolvedValue(),
+			setStatistics: jest.fn(),
+			setPopularTerms: jest.fn(),
+			setActivity: jest.fn(),
+		},
+		data.searchTrail,
+	)
 }
 
 /**
@@ -112,7 +150,9 @@ function stores(data = {}) {
  * @return {Promise<object>} The wrapper.
  */
 async function mountPage() {
-	const wrapper = mount(DashboardIndex, { global: { mocks: { $router: { push: jest.fn() } } } })
+	const wrapper = mount(DashboardIndex, {
+		global: { mocks: { $router: { push: jest.fn() } } },
+	})
 	await flushPromises()
 	return wrapper
 }
@@ -138,11 +178,20 @@ describe('DashboardIndex — mounted with its own setup', () => {
 	})
 
 	it('fills the KPI cards from the stores and says when the widgets are empty', async () => {
-		stores({ register: { registerList: [{ id: 1 }, { id: 2 }] }, schema: { schemaList: [{ id: 3 }] } })
+		stores({
+			register: { registerList: [{ id: 1 }, { id: 2 }] },
+			schema: { schemaList: [{ id: 3 }] },
+		})
 
 		const text = (await mountPage()).text()
 
-		for (const label of ['Objects', 'Registers', 'Schemas', 'Searches', 'Events']) {
+		for (const label of [
+			'Objects',
+			'Registers',
+			'Schemas',
+			'Searches',
+			'Events',
+		]) {
 			expect(text).toContain(label)
 		}
 		expect(text).toContain('42')
@@ -154,13 +203,18 @@ describe('DashboardIndex — mounted with its own setup', () => {
 
 	it('keeps the Objects and Events cards loading until the totals arrive, also when the charts answered first', async () => {
 		stores({
-			dashboard: { loading: true, getSystemTotals: undefined, chartData: { objectsByRegister: { labels: ['Alpha'], series: [5] } } },
+			dashboard: {
+				loading: true,
+				getSystemTotals: undefined,
+				chartData: { objectsByRegister: { labels: ['Alpha'], series: [5] } },
+			},
 			register: { registerList: [{ id: 11, title: 'Alpha' }] },
 		})
 
 		const wrapper = await mountPage()
 		const cards = wrapper.findAllComponents({ name: 'DashboardKpiCard' })
-		const loadingOf = (label) => cards.find((card) => card.props('label') === label).props('loading')
+		const loadingOf = (label) =>
+			cards.find((card) => card.props('label') === label).props('loading')
 
 		expect(loadingOf('Objects')).toBe(true)
 		expect(loadingOf('Events')).toBe(true)
@@ -169,7 +223,12 @@ describe('DashboardIndex — mounted with its own setup', () => {
 
 	it('shows the tables and the chart once there is data', async () => {
 		stores({
-			dashboard: { chartData: { objectsByRegister: { labels: ['Alpha'], series: [5] }, objectsBySchema: { labels: ['One'], series: [2] } } },
+			dashboard: {
+				chartData: {
+					objectsByRegister: { labels: ['Alpha'], series: [5] },
+					objectsBySchema: { labels: ['One'], series: [2] },
+				},
+			},
 			register: { registerList: [{ id: 11, title: 'Alpha' }] },
 			schema: { schemaList: [{ id: 21, title: 'One' }] },
 			searchTrail: { popularTerms: [{ term: 'water', count: 5 }] },

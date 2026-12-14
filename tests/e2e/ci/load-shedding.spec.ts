@@ -44,11 +44,23 @@ const API = '/index.php/apps/openregister/api'
 const CASEWORKER = `e2e-shed-${RUN}`
 const CASEWORKER_PASS = 'E2e-Shed-Pass-2026'
 // Nothing listens on port 1, so every connection is refused.
-const DEAD = { driver: 'pdo_mysql', host: '127.0.0.1', port: 1, dbname: `kadaster_${RUN}`, user: `reader_${RUN}` }
+const DEAD = {
+	driver: 'pdo_mysql',
+	host: '127.0.0.1',
+	port: 1,
+	dbname: `kadaster_${RUN}`,
+	user: `reader_${RUN}`,
+}
 
 /** An API context for one account, or an anonymous one. */
-async function contextFor(user?: string, password?: string): Promise<APIRequestContext> {
-	const headers: Record<string, string> = { 'OCS-APIRequest': 'true', Accept: 'application/json' }
+async function contextFor(
+	user?: string,
+	password?: string,
+): Promise<APIRequestContext> {
+	const headers: Record<string, string> = {
+		'OCS-APIRequest': 'true',
+		Accept: 'application/json',
+	}
 	if (user !== undefined && password !== undefined) {
 		headers.Authorization = `Basic ${Buffer.from(`${user}:${password}`).toString('base64')}`
 	}
@@ -71,7 +83,9 @@ test.describe('operate-load-shedding: an outside database that stopped answering
 	async function breaker(): Promise<Record<string, any> | undefined> {
 		const res = await admin.get(`${API}/operations/dependencies`)
 		expect(res.status(), await res.text()).toBe(200)
-		return ((await res.json()).dependencies as Array<Record<string, any>>).find((entry) => entry.key === key)
+		return ((await res.json()).dependencies as Array<Record<string, any>>).find(
+			(entry) => entry.key === key,
+		)
 	}
 
 	test.beforeAll(async () => {
@@ -79,16 +93,30 @@ test.describe('operate-load-shedding: an outside database that stopped answering
 		caseworker = await contextFor(CASEWORKER, CASEWORKER_PASS)
 		anonymous = await contextFor()
 
-		const user = await admin.post('/ocs/v1.php/cloud/users?format=json', { data: { userid: CASEWORKER, password: CASEWORKER_PASS } })
+		const user = await admin.post('/ocs/v1.php/cloud/users?format=json', {
+			data: { userid: CASEWORKER, password: CASEWORKER_PASS },
+		})
 		expect(user.status(), await user.text()).toBe(200)
 		userCreated = true
 
-		const source = await admin.post(`${API}/sources`, { data: { title: `E2E dead database ${RUN}`, type: 'database', authConfig: DEAD } })
+		const source = await admin.post(`${API}/sources`, {
+			data: {
+				title: `E2E dead database ${RUN}`,
+				type: 'database',
+				authConfig: DEAD,
+			},
+		})
 		expect(source.status(), await source.text()).toBeLessThanOrEqual(201)
 		sourceId = (await source.json()).id
 		key = `source:${sourceId}`
 
-		const register = await admin.post(`${API}/registers`, { data: { slug: `e2e-kadaster-${RUN}`, title: `E2E kadaster ${RUN}`, source: String(sourceId) } })
+		const register = await admin.post(`${API}/registers`, {
+			data: {
+				slug: `e2e-kadaster-${RUN}`,
+				title: `E2E kadaster ${RUN}`,
+				source: String(sourceId),
+			},
+		})
 		expect(register.status(), await register.text()).toBeLessThanOrEqual(201)
 		registerId = (await register.json()).id
 
@@ -102,7 +130,11 @@ test.describe('operate-load-shedding: an outside database that stopped answering
 					'x-openregister-object-source': {
 						provider: 'dbal-source',
 						readOnly: true,
-						config: { sourceId: String(sourceId), table: 'percelen', idColumn: 'id' },
+						config: {
+							sourceId: String(sourceId),
+							table: 'percelen',
+							idColumn: 'id',
+						},
 					},
 				},
 			},
@@ -111,14 +143,20 @@ test.describe('operate-load-shedding: an outside database that stopped answering
 		schemaId = (await schema.json()).id
 
 		const linked = await admin.put(`${API}/registers/${registerId}`, {
-			data: { slug: `e2e-kadaster-${RUN}`, title: `E2E kadaster ${RUN}`, schemas: [schemaId] },
+			data: {
+				slug: `e2e-kadaster-${RUN}`,
+				title: `E2E kadaster ${RUN}`,
+				schemas: [schemaId],
+			},
 		})
 		expect(linked.status(), await linked.text()).toBe(200)
 	})
 
 	test.afterAll(async () => {
 		if (key) {
-			await admin.post(`${API}/operations/dependencies/${encodeURIComponent(key)}/reset`)
+			await admin.post(
+				`${API}/operations/dependencies/${encodeURIComponent(key)}/reset`,
+			)
 		}
 		if (schemaId) {
 			await admin.delete(`${API}/schemas/${schemaId}`)
@@ -140,13 +178,19 @@ test.describe('operate-load-shedding: an outside database that stopped answering
 	// @e2e load-shedding::an-unreachable-outside-database-answers-at-once
 	test('the list is refused at once with Retry-After once the breaker is open, without a connection attempt', async () => {
 		const state = await admin.get(`${API}/operations/dependencies`)
-		expect((await state.json()).shared, 'breaker state is not shared: configure a distributed memcache (Redis) on this instance').toBe(true)
+		expect(
+			(await state.json()).shared,
+			'breaker state is not shared: configure a distributed memcache (Redis) on this instance',
+		).toBe(true)
 
 		const list = `${API}/objects/${registerId}/${schemaId}`
 		let status = 0
 		for (let read = 0; read < 15 && status !== 503; read++) {
 			status = (await admin.get(list)).status()
-			expect([502, 503], 'a dead outside database answers 502 or 503, never 500').toContain(status)
+			expect(
+				[502, 503],
+				'a dead outside database answers 502 or 503, never 500',
+			).toContain(status)
 		}
 		expect(status, 'the breaker opened within 15 reads').toBe(503)
 		expect((await breaker())?.state).toBe('open')
@@ -158,9 +202,15 @@ test.describe('operate-load-shedding: an outside database that stopped answering
 
 		expect(refused.status()).toBe(503)
 		expect(took, 'an open breaker answers within a second').toBeLessThan(1000)
-		expect(Number(refused.headers()['retry-after']), 'Retry-After in seconds').toBeGreaterThan(0)
+		expect(
+			Number(refused.headers()['retry-after']),
+			'Retry-After in seconds',
+		).toBeGreaterThan(0)
 		expect((await refused.json()).dependency).toBe('source')
-		expect((await breaker())?.calls, 'no connection was attempted while open').toBe(callsBefore)
+		expect(
+			(await breaker())?.calls,
+			'no connection was attempted while open',
+		).toBe(callsBefore)
 	})
 
 	// @e2e load-shedding::a-record-on-a-dead-source-is-not-reported-as-missing
@@ -184,32 +234,49 @@ test.describe('operate-load-shedding: an outside database that stopped answering
 
 	// @e2e load-shedding::a-caseworker-cannot-reset-a-breaker
 	test('a caseworker who is not an administrator may not reset the breaker', async () => {
-		const res = await caseworker.post(`${API}/operations/dependencies/${encodeURIComponent(key)}/reset`)
+		const res = await caseworker.post(
+			`${API}/operations/dependencies/${encodeURIComponent(key)}/reset`,
+		)
 		expect(res.status()).toBe(403)
-		expect((await breaker())?.state, 'the refused reset left the breaker open').toBe('open')
+		expect(
+			(await breaker())?.state,
+			'the refused reset left the breaker open',
+		).toBe('open')
 	})
 
 	// @e2e load-shedding::an-administrator-resets-a-breaker-after-a-fix
 	test.describe('the administrator', () => {
 		test.use({ storageState: STORAGE_STATE })
 
-		test('resets the breaker from the operations console, and the reset is audited', async ({ page }) => {
+		test('resets the breaker from the operations console, and the reset is audited', async ({
+			page,
+		}) => {
 			const resets = async (): Promise<Array<Record<string, any>>> => {
-				const audit = await admin.get(`${API}/audit-trails?action=dependency.reset&_limit=500`)
+				const audit = await admin.get(
+					`${API}/audit-trails?action=dependency.reset&_limit=500`,
+				)
 				expect(audit.status(), await audit.text()).toBe(200)
-				return ((await audit.json()).results as Array<Record<string, any>>).filter((entry) => entry.action === 'dependency.reset')
+				return (
+					(await audit.json()).results as Array<Record<string, any>>
+				).filter((entry) => entry.action === 'dependency.reset')
 			}
 			const before = new Set((await resets()).map((entry) => entry.uuid))
 
 			await page.goto(`${BASE}/index.php/apps/openregister/operations`)
-			await expect(page.getByRole('heading', { name: 'Dependencies' })).toBeVisible({ timeout: 30000 })
+			await expect(
+				page.getByRole('heading', { name: 'Dependencies' }),
+			).toBeVisible({ timeout: 30000 })
 
 			const row = page.getByRole('row').filter({ hasText: key })
 			await expect(row).toBeVisible()
 			await expect(row).toContainText('Refusing calls')
 			await row.getByRole('button', { name: 'Reset' }).click()
 
-			await expect.poll(async () => (await breaker())?.state ?? 'closed', { timeout: 10000 }).toBe('closed')
+			await expect
+				.poll(async () => (await breaker())?.state ?? 'closed', {
+					timeout: 10000,
+				})
+				.toBe('closed')
 
 			const added = (await resets()).filter((entry) => !before.has(entry.uuid))
 			expect(added.length, 'the reset wrote one dependency.reset row').toBe(1)

@@ -25,7 +25,8 @@ jest.mock('@nextcloud/vue', () => ({
 
 jest.mock('@nextcloud/l10n', () => ({
 	translate: (app, text) => text,
-	translatePlural: (app, one, many, count) => (count === 1 ? one : many).replace('%n', String(count)),
+	translatePlural: (app, one, many, count) =>
+		(count === 1 ? one : many).replace('%n', String(count)),
 }))
 
 jest.mock('../../store/modules/translations.js', () => ({
@@ -139,7 +140,11 @@ describe('BulkTranslateDialog', () => {
 
 	describe('translatedCount and outcome', () => {
 		it('counts the translated fields, drafts included', () => {
-			expect(callComputed('translatedCount', { result: { translated: { title: 'Hi', body: 'Text' } } })).toBe(2)
+			expect(
+				callComputed('translatedCount', {
+					result: { translated: { title: 'Hi', body: 'Text' } },
+				}),
+			).toBe(2)
 			expect(callComputed('translatedCount', { result: null })).toBe(0)
 		})
 
@@ -154,26 +159,45 @@ describe('BulkTranslateDialog', () => {
 				},
 			})
 
-			expect(outcome.drafted).toEqual([{ property: 'title', terms: 'omgevingsvergunning, bestemmingsplan' }])
-			expect(outcome.skipped).toEqual([{ property: 'summary', reason: 'no-source-value' }])
+			expect(outcome.drafted).toEqual([
+				{ property: 'title', terms: 'omgevingsvergunning, bestemmingsplan' },
+			])
+			expect(outcome.skipped).toEqual([
+				{ property: 'summary', reason: 'no-source-value' },
+			])
 		})
 
 		it('has nothing to list before a run', () => {
-			expect(callComputed('outcome', { result: null })).toEqual({ drafted: [], skipped: [] })
+			expect(callComputed('outcome', { result: null })).toEqual({
+				drafted: [],
+				skipped: [],
+			})
 		})
 	})
 
 	describe('reasonText', () => {
 		it('words the reasons the service gives', () => {
-			expect(callMethod('reasonText', {}, 'no-source-value')).toBe('No text in the source language.')
-			expect(callMethod('reasonText', {}, 'target-slot-already-filled')).toBe('Already has a text in the target language.')
-			expect(callMethod('reasonText', {}, 'encrypted-at-rest')).toBe('Stored encrypted, so it is not sent for translation.')
-			expect(callMethod('reasonText', {}, 'provider-error: timeout')).toBe('The translation service gave no translation.')
-			expect(callMethod('reasonText', {}, 'provider-returned-empty')).toBe('The translation service gave no translation.')
+			expect(callMethod('reasonText', {}, 'no-source-value')).toBe(
+				'No text in the source language.',
+			)
+			expect(callMethod('reasonText', {}, 'target-slot-already-filled')).toBe(
+				'Already has a text in the target language.',
+			)
+			expect(callMethod('reasonText', {}, 'encrypted-at-rest')).toBe(
+				'Stored encrypted, so it is not sent for translation.',
+			)
+			expect(callMethod('reasonText', {}, 'provider-error: timeout')).toBe(
+				'The translation service gave no translation.',
+			)
+			expect(callMethod('reasonText', {}, 'provider-returned-empty')).toBe(
+				'The translation service gave no translation.',
+			)
 		})
 
 		it('shows an unknown reason as the server gave it', () => {
-			expect(callMethod('reasonText', {}, 'no-translatable-properties')).toBe('no-translatable-properties')
+			expect(callMethod('reasonText', {}, 'no-translatable-properties')).toBe(
+				'no-translatable-properties',
+			)
 		})
 	})
 

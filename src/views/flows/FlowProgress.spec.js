@@ -1,7 +1,12 @@
 import axios from '@nextcloud/axios'
 import { flushPromises, mount } from '@vue/test-utils'
 import FlowProgress from './FlowProgress.vue'
-import { inboxRoute, longDuration, runStatusRows, stepDuration } from './flowProgress.js'
+import {
+	inboxRoute,
+	longDuration,
+	runStatusRows,
+	stepDuration,
+} from './flowProgress.js'
 
 /**
  * The workflow progress page: its load, a rendered step row whose counts link
@@ -12,8 +17,14 @@ import { inboxRoute, longDuration, runStatusRows, stepDuration } from './flowPro
  * @copyright 2026 Conduction B.V.
  */
 
-jest.mock('@nextcloud/axios', () => ({ __esModule: true, default: { get: jest.fn() } }))
-jest.mock('@nextcloud/router', () => ({ __esModule: true, generateUrl: (path) => `/gen${path}` }))
+jest.mock('@nextcloud/axios', () => ({
+	__esModule: true,
+	default: { get: jest.fn() },
+}))
+jest.mock('@nextcloud/router', () => ({
+	__esModule: true,
+	generateUrl: (path) => `/gen${path}`,
+}))
 jest.mock('@nextcloud/l10n', () => ({
 	__esModule: true,
 	t: (app, text) => `t:${text}`,
@@ -23,17 +34,24 @@ jest.mock('@nextcloud/l10n', () => ({
 	getCanonicalLocale: () => 'en-GB',
 	getLanguage: () => 'en',
 }))
-jest.mock('@nextcloud/vue', () => jest.requireActual('../../../tests/unit/support/ncGolden.js').ncLibrary())
+jest.mock('@nextcloud/vue', () =>
+	jest.requireActual('../../../tests/unit/support/ncGolden.js').ncLibrary(),
+)
 jest.mock('@conduction/nextcloud-vue', () => {
 	const { h } = jest.requireActual('vue')
 	return {
 		__esModule: true,
-		CnDataTable: jest.requireActual('../../../tests/unit/support/tableGolden.js').CnDataTableStub,
+		CnDataTable: jest.requireActual('../../../tests/unit/support/tableGolden.js')
+			.CnDataTableStub,
 		CnStatusBadge: {
 			name: 'CnStatusBadge',
 			props: ['label', 'variant'],
 			render() {
-				return h('span', { class: 'badge' }, `[${this.variant}] ${this.label}`)
+				return h(
+					'span',
+					{ class: 'badge' },
+					`[${this.variant}] ${this.label}`,
+				)
 			},
 		},
 	}
@@ -47,7 +65,12 @@ jest.mock('@conduction/nextcloud-vue', () => {
  * @return {string} The text
  */
 function unit(name, value) {
-	return new Intl.NumberFormat('en-GB', { style: 'unit', unit: name, unitDisplay: 'short', maximumFractionDigits: 1 }).format(value)
+	return new Intl.NumberFormat('en-GB', {
+		style: 'unit',
+		unit: name,
+		unitDisplay: 'short',
+		maximumFractionDigits: 1,
+	}).format(value)
 }
 
 const REPORT = {
@@ -67,9 +90,12 @@ const REPORT = {
 			executions: 0,
 			failed: 0,
 			averageDurationMs: null,
-			tasksHref: '/api/flow-tasks?scope=all&flow=flow-1&node=legal-review&overdue=true&isTerminal=false',
-			openTasksHref: '/api/flow-tasks?scope=all&flow=flow-1&node=legal-review&isTerminal=false',
-			doneTasksHref: '/api/flow-tasks?scope=all&flow=flow-1&node=legal-review&isTerminal=true',
+			tasksHref:
+				'/api/flow-tasks?scope=all&flow=flow-1&node=legal-review&overdue=true&isTerminal=false',
+			openTasksHref:
+				'/api/flow-tasks?scope=all&flow=flow-1&node=legal-review&isTerminal=false',
+			doneTasksHref:
+				'/api/flow-tasks?scope=all&flow=flow-1&node=legal-review&isTerminal=true',
 		},
 	],
 }
@@ -81,11 +107,20 @@ const REPORT = {
  * @return {Promise<object>} The wrapper
  */
 async function mounted(answers) {
-	axios.get.mockImplementation((url) => (url in answers ? Promise.resolve({ data: answers[url] }) : Promise.reject(new Error('404'))))
+	axios.get.mockImplementation((url) =>
+		url in answers
+			? Promise.resolve({ data: answers[url] })
+			: Promise.reject(new Error('404')),
+	)
 	const wrapper = mount(FlowProgress, {
 		props: { id: 'flow-1' },
 		global: {
-			stubs: { 'router-link': { props: ['to'], template: '<a :data-to="JSON.stringify(to)"><slot /></a>' } },
+			stubs: {
+				'router-link': {
+					props: ['to'],
+					template: '<a :data-to="JSON.stringify(to)"><slot /></a>',
+				},
+			},
 		},
 	})
 	await flushPromises()
@@ -101,36 +136,63 @@ describe('FlowProgress', () => {
 			'/gen/apps/openregister/api/v1/flows/flow-1/progress': REPORT,
 		})
 
-		expect(wrapper.find('[data-testid="flow-progress-title"]').text()).toBe('t:Workflow progress')
+		expect(wrapper.find('[data-testid="flow-progress-title"]').text()).toBe(
+			't:Workflow progress',
+		)
 		expect(wrapper.text()).toContain('Permit')
 		expect(wrapper.text()).toContain('Legal review')
 
-		const overdue = wrapper.find('[data-testid="flow-progress-overdue-legal-review"]')
+		const overdue = wrapper.find(
+			'[data-testid="flow-progress-overdue-legal-review"]',
+		)
 		expect(overdue.text()).toBe('1')
 		expect(JSON.parse(overdue.attributes('data-to'))).toEqual({
 			path: '/flow-tasks',
-			query: { scope: 'all', flow: 'flow-1', node: 'legal-review', overdue: 'true', isTerminal: 'false' },
+			query: {
+				scope: 'all',
+				flow: 'flow-1',
+				node: 'legal-review',
+				overdue: 'true',
+				isTerminal: 'false',
+			},
 		})
-		expect(JSON.parse(wrapper.find('[data-testid="flow-progress-open-legal-review"]').attributes('data-to')).query.overdue).toBeUndefined()
+		expect(
+			JSON.parse(
+				wrapper
+					.find('[data-testid="flow-progress-open-legal-review"]')
+					.attributes('data-to'),
+			).query.overdue,
+		).toBeUndefined()
 
 		const badges = wrapper.findAll('.badge').map((badge) => badge.text())
 		expect(badges).toHaveLength(2)
 		expect(badges[0]).toContain('t:Completed: 1')
 		expect(badges[1]).toContain('t:Waiting: 2')
-		expect(wrapper.find('[data-testid="flow-progress-duration"]').text()).toContain(unit('hour', 2))
+		expect(
+			wrapper.find('[data-testid="flow-progress-duration"]').text(),
+		).toContain(unit('hour', 2))
 	})
 
 	it('shows the error note when the progress cannot be read', async () => {
-		const wrapper = await mounted({ '/gen/apps/openregister/api/v1/flows/flow-1': { name: 'Permit' } })
+		const wrapper = await mounted({
+			'/gen/apps/openregister/api/v1/flows/flow-1': { name: 'Permit' },
+		})
 
-		expect(wrapper.find('[data-testid="flow-progress-error"]').exists()).toBe(true)
-		expect(wrapper.find('[data-testid="flow-progress-title"]').exists()).toBe(false)
+		expect(wrapper.find('[data-testid="flow-progress-error"]').exists()).toBe(
+			true,
+		)
+		expect(wrapper.find('[data-testid="flow-progress-title"]').exists()).toBe(
+			false,
+		)
 	})
 
 	it('reads the flow and its progress, in that order of URLs', async () => {
 		await mounted({
 			'/gen/apps/openregister/api/v1/flows/flow-1': { name: 'Permit' },
-			'/gen/apps/openregister/api/v1/flows/flow-1/progress': { ...REPORT, steps: [] },
+			'/gen/apps/openregister/api/v1/flows/flow-1/progress': {
+				...REPORT,
+				steps: [],
+			},
 		})
 
 		expect(axios.get.mock.calls.map(([url]) => url)).toEqual([
@@ -150,13 +212,31 @@ describe('flowProgress helpers', () => {
 	})
 
 	it('times a person in hours and days and a machine in milliseconds', () => {
-		expect(stepDuration({ kind: 'human', averageTaskSeconds: 3600, averageDurationMs: 5 })).toBe(unit('hour', 1))
-		expect(stepDuration({ kind: 'automatic', averageTaskSeconds: 3600, averageDurationMs: 250 })).toBe('250 ms')
+		expect(
+			stepDuration({
+				kind: 'human',
+				averageTaskSeconds: 3600,
+				averageDurationMs: 5,
+			}),
+		).toBe(unit('hour', 1))
+		expect(
+			stepDuration({
+				kind: 'automatic',
+				averageTaskSeconds: 3600,
+				averageDurationMs: 250,
+			}),
+		).toBe('250 ms')
 		expect(stepDuration({ kind: 'automatic', averageDurationMs: null })).toBe('')
 	})
 
 	it('orders and labels the runs by status', () => {
-		expect(runStatusRows({ suspended: 2, completed: '1' }).map((row) => [row.status, row.label, row.count])).toEqual([
+		expect(
+			runStatusRows({ suspended: 2, completed: '1' }).map((row) => [
+				row.status,
+				row.label,
+				row.count,
+			]),
+		).toEqual([
 			['completed', 't:Completed', 1],
 			['suspended', 't:Waiting', 2],
 		])
@@ -164,7 +244,10 @@ describe('flowProgress helpers', () => {
 	})
 
 	it('turns an API task link into the inbox route, keeping its filters', () => {
-		expect(inboxRoute('/api/flow-tasks?scope=all&flow=f%201&node=n')).toEqual({ path: '/flow-tasks', query: { scope: 'all', flow: 'f 1', node: 'n' } })
+		expect(inboxRoute('/api/flow-tasks?scope=all&flow=f%201&node=n')).toEqual({
+			path: '/flow-tasks',
+			query: { scope: 'all', flow: 'f 1', node: 'n' },
+		})
 		expect(inboxRoute('')).toEqual({ path: '/flow-tasks', query: {} })
 	})
 })

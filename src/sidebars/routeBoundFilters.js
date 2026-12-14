@@ -65,11 +65,11 @@ function routeWatchers(path) {
 			deep: true,
 		},
 
-		'registerStore.registerItem': function() {
+		'registerStore.registerItem': function () {
 			this.applyFilters()
 		},
 
-		'schemaStore.schemaItem': function() {
+		'schemaStore.schemaItem': function () {
 			this.applyFilters()
 		},
 	}

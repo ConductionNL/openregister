@@ -528,9 +528,7 @@ export default {
 				await searchTrailStore.refreshSearchTrailList()
 			} catch (error) {
 				console.error('Error loading search trails:', error)
-				showError(
-					this.t('openregister', 'Error loading search trails'),
-				)
+				showError(this.t('openregister', 'Error loading search trails'))
 			}
 		},
 

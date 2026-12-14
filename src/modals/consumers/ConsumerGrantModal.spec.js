@@ -56,8 +56,18 @@ const consumer = {
 		publicKey: 'k',
 		grant,
 		grantRenewals: [
-			{ by: 'admin', at: '2026-10-01T00:00:00+00:00', from: '2026-11-01T00:00:00+00:00', expiresAt: '2026-12-01T00:00:00+00:00' },
-			{ by: 'root', at: '2026-11-01T00:00:00+00:00', from: '2026-12-01T00:00:00+00:00', expiresAt: '2027-03-01T23:59:59+00:00' },
+			{
+				by: 'admin',
+				at: '2026-10-01T00:00:00+00:00',
+				from: '2026-11-01T00:00:00+00:00',
+				expiresAt: '2026-12-01T00:00:00+00:00',
+			},
+			{
+				by: 'root',
+				at: '2026-11-01T00:00:00+00:00',
+				from: '2026-12-01T00:00:00+00:00',
+				expiresAt: '2027-03-01T23:59:59+00:00',
+			},
 		],
 	},
 }
@@ -79,13 +89,22 @@ describe('ConsumerGrantModal', () => {
 	it('saves the grant and keeps the rest of the configuration', async () => {
 		axios.patch.mockResolvedValue({ data: {} })
 		const wrapper = mount(ConsumerGrantModal, { props: { consumer } })
-		const changed = { verbs: ['read', 'update'], expiresAt: '2027-06-01T23:59:59+00:00' }
+		const changed = {
+			verbs: ['read', 'update'],
+			expiresAt: '2027-06-01T23:59:59+00:00',
+		}
 		wrapper.findComponent({ name: 'TokenGrantEditor' }).vm.$emit('save', changed)
 		await flushPromises()
 
-		expect(axios.patch).toHaveBeenCalledWith('/index.php/apps/openregister/api/v1/consumers/5', {
-			authorizationConfiguration: { ...consumer.authorizationConfiguration, grant: changed },
-		})
+		expect(axios.patch).toHaveBeenCalledWith(
+			'/index.php/apps/openregister/api/v1/consumers/5',
+			{
+				authorizationConfiguration: {
+					...consumer.authorizationConfiguration,
+					grant: changed,
+				},
+			},
+		)
 		expect(wrapper.emitted('saved')).toEqual([['Grant saved']])
 	})
 
@@ -95,22 +114,38 @@ describe('ConsumerGrantModal', () => {
 		wrapper.findComponent({ name: 'TokenGrantEditor' }).vm.$emit('remove')
 		await flushPromises()
 
-		expect(axios.patch).toHaveBeenCalledWith('/index.php/apps/openregister/api/v1/consumers/5', {
-			authorizationConfiguration: { publicKey: 'k', grantRenewals: consumer.authorizationConfiguration.grantRenewals },
-		})
+		expect(axios.patch).toHaveBeenCalledWith(
+			'/index.php/apps/openregister/api/v1/consumers/5',
+			{
+				authorizationConfiguration: {
+					publicKey: 'k',
+					grantRenewals: consumer.authorizationConfiguration.grantRenewals,
+				},
+			},
+		)
 		expect(wrapper.emitted('saved')).toEqual([['Grant removed']])
 	})
 
 	it('starts empty for a consumer without a grant or a configuration', () => {
-		const wrapper = mount(ConsumerGrantModal, { props: { consumer: { id: 6, name: 'New', authorizationConfiguration: [] } } })
+		const wrapper = mount(ConsumerGrantModal, {
+			props: {
+				consumer: { id: 6, name: 'New', authorizationConfiguration: [] },
+			},
+		})
 
-		expect(wrapper.findComponent({ name: 'TokenGrantEditor' }).props('grant')).toBeNull()
-		expect(wrapper.findComponent({ name: 'TokenGrantEditor' }).props('removable')).toBe(false)
+		expect(
+			wrapper.findComponent({ name: 'TokenGrantEditor' }).props('grant'),
+		).toBeNull()
+		expect(
+			wrapper.findComponent({ name: 'TokenGrantEditor' }).props('removable'),
+		).toBe(false)
 		expect(wrapper.find('[data-renewal]').exists()).toBe(false)
 	})
 
 	it('shows the server reason when the grant is refused', async () => {
-		axios.patch.mockRejectedValue({ response: { data: { error: 'manage cannot be granted to a token' } } })
+		axios.patch.mockRejectedValue({
+			response: { data: { error: 'manage cannot be granted to a token' } },
+		})
 		const wrapper = mount(ConsumerGrantModal, { props: { consumer } })
 		wrapper.findComponent({ name: 'TokenGrantEditor' }).vm.$emit('save', grant)
 		await flushPromises()

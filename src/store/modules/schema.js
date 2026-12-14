@@ -11,7 +11,14 @@ import axios from '@nextcloud/axios'
 import { generateUrl } from '@nextcloud/router'
 import { defineStore } from 'pinia'
 import { Schema } from '../../entities/index.js'
-import { getJson, objectAnswer, okJson, readInFlight, sendJson, shareInFlight } from '../../services/listPage.js'
+import {
+	getJson,
+	objectAnswer,
+	okJson,
+	readInFlight,
+	sendJson,
+	shareInFlight,
+} from '../../services/listPage.js'
 import { withRequestToken } from '../../services/requestToken.js'
 import { listStateActions, listStateFields } from './listState.js'
 
@@ -207,7 +214,10 @@ function assertDownloadable(schema) {
  * @return {Promise<Response>} The successful response
  */
 async function fetchSchemaDownload(schema) {
-	const response = await fetch(`${SCHEMAS_URL}/${schema.id}/download`, jsonRequest('GET'))
+	const response = await fetch(
+		`${SCHEMAS_URL}/${schema.id}/download`,
+		jsonRequest('GET'),
+	)
 
 	if (!response.ok) {
 		console.error(response)
@@ -413,21 +423,24 @@ export const useSchemaStore = defineStore('schema', {
 		getSchema(id, options = { setItem: false }) {
 			// Shared while in flight (per setItem, so a read that sets the
 			// active item is never answered by one that does not).
-			return shareInFlight(`schema:${id}:${Boolean(options.setItem)}`, async () => {
-				const endpoint = `/index.php/apps/openregister/api/v1/schemas/${id}`
-				try {
-					const data = await getJson(endpoint)
-					// Convert properties array to object if needed (backend sometimes returns array when empty)
-					if (data && Array.isArray(data.properties)) {
-						data.properties = {}
+			return shareInFlight(
+				`schema:${id}:${Boolean(options.setItem)}`,
+				async () => {
+					const endpoint = `/index.php/apps/openregister/api/v1/schemas/${id}`
+					try {
+						const data = await getJson(endpoint)
+						// Convert properties array to object if needed (backend sometimes returns array when empty)
+						if (data && Array.isArray(data.properties)) {
+							data.properties = {}
+						}
+						options.setItem && this.setSchemaItem(data)
+						return data
+					} catch (err) {
+						console.error(err)
+						throw err
 					}
-					options.setItem && this.setSchemaItem(data)
-					return data
-				} catch (err) {
-					console.error(err)
-					throw err
-				}
-			})
+				},
+			)
 		},
 		/**
 		 * The getSchema() read of this schema that is in flight, or null.
@@ -603,7 +616,10 @@ export const useSchemaStore = defineStore('schema', {
 		 * @spec exclude API passthrough to GET /api/schemas/{id}/explore
 		 */
 		async exploreSchemaProperties(schemaId) {
-			const response = await fetch(`${SCHEMAS_URL}/${schemaId}/explore`, jsonRequest('GET'))
+			const response = await fetch(
+				`${SCHEMAS_URL}/${schemaId}/explore`,
+				jsonRequest('GET'),
+			)
 
 			return bodyOrError(response)
 		},
@@ -617,9 +633,14 @@ export const useSchemaStore = defineStore('schema', {
 		 * @spec exclude API passthrough to POST /api/schemas/{id}/update-from-exploration
 		 */
 		async updateSchemaFromExploration(schemaId, propertyUpdates) {
-			const response = await fetch(`${SCHEMAS_URL}/${schemaId}/update-from-exploration`, withRequestToken(
-				jsonRequest('POST', { body: JSON.stringify({ properties: propertyUpdates }) }),
-			))
+			const response = await fetch(
+				`${SCHEMAS_URL}/${schemaId}/update-from-exploration`,
+				withRequestToken(
+					jsonRequest('POST', {
+						body: JSON.stringify({ properties: propertyUpdates }),
+					}),
+				),
+			)
 
 			const data = await bodyOrError(response)
 

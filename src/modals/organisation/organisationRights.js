@@ -60,7 +60,8 @@ export const SPECIAL_RIGHTS = [
 		right: 'grant_manage',
 		inputLabel: 'Selected Special Rights Grant Manage',
 		allowsEveryone: false,
-		description: () => t('openregister', 'Manage the grants on records the group does not own'),
+		description: () =>
+			t('openregister', 'Manage the grants on records the group does not own'),
 	},
 ]
 
@@ -152,10 +153,17 @@ export function narrowedEntryLabel(entry) {
 	const schemas = narrowedSchemas(entry)
 
 	if (register !== null && schemas !== null) {
-		return t('openregister', '{group}, only for {schemas} in register {register}', { group, schemas, register })
+		return t(
+			'openregister',
+			'{group}, only for {schemas} in register {register}',
+			{ group, schemas, register },
+		)
 	}
 	if (register !== null) {
-		return t('openregister', '{group}, only in register {register}', { group, register })
+		return t('openregister', '{group}, only in register {register}', {
+			group,
+			register,
+		})
 	}
 	if (schemas !== null) {
 		return t('openregister', '{group}, only for {schemas}', { group, schemas })

@@ -27,7 +27,17 @@ jest.mock('@nextcloud/vue', () => {
 		props: { disabled: Boolean, variant: String, type: String },
 		emits: ['click'],
 		render() {
-			return h('button', { class: 'nc-button', type: this.type || 'button', 'data-variant': this.variant, disabled: this.disabled, onClick: () => this.$emit('click') }, this.$slots.default?.())
+			return h(
+				'button',
+				{
+					class: 'nc-button',
+					type: this.type || 'button',
+					'data-variant': this.variant,
+					disabled: this.disabled,
+					onClick: () => this.$emit('click'),
+				},
+				this.$slots.default?.(),
+			)
 		},
 	}
 	return { __esModule: true, NcButton: button }
@@ -41,7 +51,10 @@ jest.mock('../../../modals/account/TokenGrantModal.vue', () => {
 			props: { granted: Object },
 			emits: ['close', 'saved'],
 			render() {
-				return h('div', { class: 'grant-modal', 'data-token': this.granted ? this.granted.tokenId : '' })
+				return h('div', {
+					class: 'grant-modal',
+					'data-token': this.granted ? this.granted.tokenId : '',
+				})
 			},
 		},
 	}
@@ -69,7 +82,14 @@ describe('TokensSection', () => {
 
 	describe('scoped app passwords', () => {
 		const granted = [
-			{ tokenId: '42', label: 'Supplier sync', grant: { verbs: ['read', 'update'], expiresAt: '2027-03-01T23:59:59+00:00' } },
+			{
+				tokenId: '42',
+				label: 'Supplier sync',
+				grant: {
+					verbs: ['read', 'update'],
+					expiresAt: '2027-03-01T23:59:59+00:00',
+				},
+			},
 			{ tokenId: '7', label: null, grant: { verbs: ['read'] } },
 		]
 
@@ -79,7 +99,11 @@ describe('TokensSection', () => {
 		 * @return {Promise<object>} The wrapper.
 		 */
 		async function mountGranted() {
-			axios.get.mockImplementation((url) => Promise.resolve({ data: url === GRANTS ? { results: granted } : {} }))
+			axios.get.mockImplementation((url) =>
+				Promise.resolve({
+					data: url === GRANTS ? { results: granted } : {},
+				}),
+			)
 			const wrapper = mount(TokensSection)
 			await flushPromises()
 			return wrapper
@@ -90,15 +114,25 @@ describe('TokensSection', () => {
 			const rows = wrapper.findAll('.tokens-section__granted')
 			expect(rows).toHaveLength(2)
 			expect(rows[0].find('strong').text()).toBe('Supplier sync')
-			expect(rows[0].find('.tokens-section__preview').text()).toBe('read, update')
-			expect(rows[0].find('.tokens-section__expires').text()).toContain(new Date('2027-03-01T23:59:59+00:00').toLocaleDateString())
+			expect(rows[0].find('.tokens-section__preview').text()).toBe(
+				'read, update',
+			)
+			expect(rows[0].find('.tokens-section__expires').text()).toContain(
+				new Date('2027-03-01T23:59:59+00:00').toLocaleDateString(),
+			)
 			expect(rows[1].find('strong').text()).toBe('App password 7')
 			expect(rows[1].find('.tokens-section__expires').exists()).toBe(false)
-			expect(wrapper.text()).not.toContain('No app password carries a grant yet.')
+			expect(wrapper.text()).not.toContain(
+				'No app password carries a grant yet.',
+			)
 		})
 
 		it('shows the empty notice when the list cannot be read', async () => {
-			axios.get.mockImplementation((url) => (url === GRANTS ? Promise.reject(new Error('down')) : Promise.resolve({ data: {} })))
+			axios.get.mockImplementation((url) =>
+				url === GRANTS
+					? Promise.reject(new Error('down'))
+					: Promise.resolve({ data: {} }),
+			)
 			const wrapper = mount(TokensSection)
 			await flushPromises()
 			expect(wrapper.text()).toContain('No app password carries a grant yet.')
@@ -120,11 +154,15 @@ describe('TokensSection', () => {
 		it('closes the editor after a save, says so and reloads the list', async () => {
 			const wrapper = await mountGranted()
 			await wrapper.find('[data-action="scope"]').trigger('click')
-			wrapper.findComponent({ name: 'TokenGrantModal' }).vm.$emit('saved', 'Grant saved')
+			wrapper
+				.findComponent({ name: 'TokenGrantModal' })
+				.vm.$emit('saved', 'Grant saved')
 			await flushPromises()
 			expect(wrapper.find('.grant-modal').exists()).toBe(false)
 			expect(wrapper.text()).toContain('Grant saved')
-			expect(axios.get.mock.calls.filter(([url]) => url === GRANTS)).toHaveLength(2)
+			expect(
+				axios.get.mock.calls.filter(([url]) => url === GRANTS),
+			).toHaveLength(2)
 		})
 	})
 })

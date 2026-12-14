@@ -24,8 +24,14 @@ const ADMIN = process.env.OR_USER || 'admin'
 const ADMIN_PASS = process.env.OR_PASS || 'admin'
 
 /** The JSON body of a response, failing the test with its text when it is not 2xx. */
-async function ok(response: Awaited<ReturnType<APIRequestContext['get']>>, what: string): Promise<any> {
-	expect(response.ok(), `${what}: ${response.status()} ${await response.text()}`).toBe(true)
+async function ok(
+	response: Awaited<ReturnType<APIRequestContext['get']>>,
+	what: string,
+): Promise<any> {
+	expect(
+		response.ok(),
+		`${what}: ${response.status()} ${await response.text()}`,
+	).toBe(true)
 	return response.json()
 }
 
@@ -34,7 +40,10 @@ test.describe('team resources', () => {
 
 	let admin: APIRequestContext
 	let teamId = ''
-	const created: { registers: number[], schemas: number[] } = { registers: [], schemas: [] }
+	const created: { registers: number[]; schemas: number[] } = {
+		registers: [],
+		schemas: [],
+	}
 
 	test.beforeAll(async () => {
 		admin = await pwRequest.newContext({
@@ -46,7 +55,12 @@ test.describe('team resources', () => {
 			},
 		})
 
-		const team = await ok(await admin.post('/ocs/v2.php/apps/circles/circles', { data: { name: `Team Vergunningen ${RUN}` } }), 'create the team')
+		const team = await ok(
+			await admin.post('/ocs/v2.php/apps/circles/circles', {
+				data: { name: `Team Vergunningen ${RUN}` },
+			}),
+			'create the team',
+		)
 		teamId = team.ocs.data.id
 	})
 
@@ -65,45 +79,82 @@ test.describe('team resources', () => {
 
 	test('a team page lists its cases and leaves an opted-out schema off', async () => {
 		const properties = { title: { type: 'string' }, team: { type: 'string' } }
-		const caseSchema = await ok(await admin.post(`${API}/schemas`, {
-			data: {
-				title: 'Zaak',
-				slug: `zaak-team-${RUN}`,
-				properties,
-				configuration: { 'x-openregister-team-resources': { teamProperty: 'team' } },
-			},
-		}), 'create the opted-in schema')
-		const noteSchema = await ok(await admin.post(`${API}/schemas`, {
-			data: { title: 'Notitie', slug: `notitie-team-${RUN}`, properties },
-		}), 'create the opted-out schema')
+		const caseSchema = await ok(
+			await admin.post(`${API}/schemas`, {
+				data: {
+					title: 'Zaak',
+					slug: `zaak-team-${RUN}`,
+					properties,
+					configuration: {
+						'x-openregister-team-resources': { teamProperty: 'team' },
+					},
+				},
+			}),
+			'create the opted-in schema',
+		)
+		const noteSchema = await ok(
+			await admin.post(`${API}/schemas`, {
+				data: { title: 'Notitie', slug: `notitie-team-${RUN}`, properties },
+			}),
+			'create the opted-out schema',
+		)
 		created.schemas.push(caseSchema.id, noteSchema.id)
 
-		const register = await ok(await admin.post(`${API}/registers`, {
-			data: { title: `Team ${RUN}`, slug: `team-${RUN}`, schemas: [caseSchema.id, noteSchema.id] },
-		}), 'create the register')
+		const register = await ok(
+			await admin.post(`${API}/registers`, {
+				data: {
+					title: `Team ${RUN}`,
+					slug: `team-${RUN}`,
+					schemas: [caseSchema.id, noteSchema.id],
+				},
+			}),
+			'create the register',
+		)
 		created.registers.push(register.id)
 
-		const theCase = await ok(await admin.post(`${API}/objects/${register.id}/${caseSchema.id}`, {
-			data: { title: 'Dakkapel Lindelaan 4', team: teamId },
-		}), 'create the case')
-		const otherCase = await ok(await admin.post(`${API}/objects/${register.id}/${caseSchema.id}`, {
-			data: { title: 'Schutting Beukenhof 2', team: 'another-team' },
-		}), 'create another team\'s case')
-		const note = await ok(await admin.post(`${API}/objects/${register.id}/${noteSchema.id}`, {
-			data: { title: 'Interne notitie', team: teamId },
-		}), 'create the note')
+		const theCase = await ok(
+			await admin.post(`${API}/objects/${register.id}/${caseSchema.id}`, {
+				data: { title: 'Dakkapel Lindelaan 4', team: teamId },
+			}),
+			'create the case',
+		)
+		const otherCase = await ok(
+			await admin.post(`${API}/objects/${register.id}/${caseSchema.id}`, {
+				data: { title: 'Schutting Beukenhof 2', team: 'another-team' },
+			}),
+			"create another team's case",
+		)
+		const note = await ok(
+			await admin.post(`${API}/objects/${register.id}/${noteSchema.id}`, {
+				data: { title: 'Interne notitie', team: teamId },
+			}),
+			'create the note',
+		)
 
-		const page = await ok(await admin.get(`/ocs/v2.php/teams/${teamId}/resources`), 'read the team page')
-		const ours = (page.ocs.data.resources as Array<{ id: string, label: string, url: string, provider: { id: string } }>)
-			.filter((resource) => resource.provider.id === 'openregister')
+		const page = await ok(
+			await admin.get(`/ocs/v2.php/teams/${teamId}/resources`),
+			'read the team page',
+		)
+		const ours = (
+			page.ocs.data.resources as Array<{
+				id: string
+				label: string
+				url: string
+				provider: { id: string }
+			}>
+		).filter((resource) => resource.provider.id === 'openregister')
 		const ids = ours.map((resource) => resource.id)
 
-		expect(ids, 'the team\'s case is on its page').toContain(theCase.id)
+		expect(ids, "the team's case is on its page").toContain(theCase.id)
 		expect(ids, 'a case of another team is not').not.toContain(otherCase.id)
-		expect(ids, 'a schema that did not opt in stays off the page').not.toContain(note.id)
+		expect(ids, 'a schema that did not opt in stays off the page').not.toContain(
+			note.id,
+		)
 
 		const listed = ours.find((resource) => resource.id === theCase.id)
 		expect(listed?.label).toBe('Dakkapel Lindelaan 4')
-		expect(listed?.url).toContain(`/apps/openregister/objects/${register.id}/${caseSchema.id}/${theCase.id}`)
+		expect(listed?.url).toContain(
+			`/apps/openregister/objects/${register.id}/${caseSchema.id}/${theCase.id}`,
+		)
 	})
 })

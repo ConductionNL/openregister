@@ -39,7 +39,10 @@ function context(component, selected) {
 	// A dialog's options may come from its mixins as well as its own.
 	const options = [...(component.mixins || []), component]
 	const data = options.find((option) => option.data).data
-	const methods = Object.assign({}, ...options.map((option) => option.methods || {}))
+	const methods = Object.assign(
+		{},
+		...options.map((option) => option.methods || {}),
+	)
 	const ctx = {
 		...data.call({}),
 		selectedObjects: selected,
@@ -138,8 +141,9 @@ describe('bulk dialogs actions golden', () => {
 			const ctx = context(component, [])
 			let calls = 0
 			ctx.initializeSelection = () => calls++
-			const watcher = [...(component.mixins || []), component]
-				.find((option) => option.watch).watch['navigationStore.dialog']
+			const watcher = [...(component.mixins || []), component].find(
+				(option) => option.watch,
+			).watch['navigationStore.dialog']
 			watcher.call(ctx, dialog, 'other')
 			watcher.call(ctx, dialog, dialog)
 			watcher.call(ctx, 'other', dialog)

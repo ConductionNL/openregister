@@ -38,7 +38,7 @@ const REG_SLUG = `${RUN_ID}-dialog-shell`
  * @param box A bounding box.
  * @return The y of its middle.
  */
-function middle(box: { y: number, height: number }): number {
+function middle(box: { y: number; height: number }): number {
 	return box.y + box.height / 2
 }
 
@@ -50,7 +50,11 @@ function middle(box: { y: number, height: number }): number {
  * @param dialog The open dialog.
  * @param name The expected title.
  */
-async function expectShellHeader(page: Page, dialog: Locator, name: string): Promise<void> {
+async function expectShellHeader(
+	page: Page,
+	dialog: Locator,
+	name: string,
+): Promise<void> {
 	const title = dialog.getByTestId('cn-dialog-title')
 	await expect(title).toHaveText(name)
 	const close = dialog.locator('.cn-dialog-header__close')
@@ -71,7 +75,11 @@ async function expectShellHeader(page: Page, dialog: Locator, name: string): Pro
  * @param cancel The Cancel button.
  * @param primary The primary button.
  */
-async function expectFooterOrder(page: Page, cancel: Locator, primary: Locator): Promise<void> {
+async function expectFooterOrder(
+	page: Page,
+	cancel: Locator,
+	primary: Locator,
+): Promise<void> {
 	const cancelBox = await cancel.boundingBox()
 	const primaryBox = await primary.boundingBox()
 	const dialogBox = await page.locator('.modal-container').last().boundingBox()
@@ -80,7 +88,9 @@ async function expectFooterOrder(page: Page, cancel: Locator, primary: Locator):
 	expect(dialogBox).not.toBeNull()
 	expect(cancelBox!.x + cancelBox!.width).toBeLessThanOrEqual(primaryBox!.x + 1)
 	expect(Math.abs(middle(cancelBox!) - middle(primaryBox!))).toBeLessThan(2)
-	expect(dialogBox!.x + dialogBox!.width - (primaryBox!.x + primaryBox!.width)).toBeLessThan(48)
+	expect(
+		dialogBox!.x + dialogBox!.width - (primaryBox!.x + primaryBox!.width),
+	).toBeLessThan(48)
 }
 
 test.describe('dialog shell (nextcloud-vue dialog-shell 4.3)', () => {
@@ -94,7 +104,11 @@ test.describe('dialog shell (nextcloud-vue dialog-shell 4.3)', () => {
 		for (let attempt = 0; attempt < 3; attempt++) {
 			response = await request.post(`${API}/registers`, {
 				headers: { 'OCS-APIRequest': 'true' },
-				data: { title: REG_TITLE, slug: REG_SLUG, description: 'dialog-shell e2e' },
+				data: {
+					title: REG_TITLE,
+					slug: REG_SLUG,
+					description: 'dialog-shell e2e',
+				},
 			})
 			if (response.ok()) {
 				break
@@ -107,24 +121,33 @@ test.describe('dialog shell (nextcloud-vue dialog-shell 4.3)', () => {
 
 	test.afterAll(async ({ request }) => {
 		if (registerId !== null) {
-			await request.delete(`${API}/registers/${registerId}`, { headers: { 'OCS-APIRequest': 'true' } })
+			await request.delete(`${API}/registers/${registerId}`, {
+				headers: { 'OCS-APIRequest': 'true' },
+			})
 		}
 	})
 
 	test.beforeEach(async ({ page }) => {
 		await page.goto(REGISTERS_ROUTE, { waitUntil: 'domcontentloaded' })
-		await expect(page.locator('[data-testid="cn-index-page"]')).toBeVisible({ timeout: 30_000 })
+		await expect(page.locator('[data-testid="cn-index-page"]')).toBeVisible({
+			timeout: 30_000,
+		})
 	})
 
-	test('Add register is the shell: header, title name, Cancel then Create', async ({ page }) => {
+	test('Add register is the shell: header, title name, Cancel then Create', async ({
+		page,
+	}) => {
 		await page.locator('[data-testid="cn-cta-primary"]').click()
 		const dialog = page.getByRole('dialog')
 		await expect(dialog).toBeVisible()
-		const title = (await dialog.getByTestId('cn-dialog-title').textContent())?.trim() ?? ''
+		const title =
+			(await dialog.getByTestId('cn-dialog-title').textContent())?.trim() ?? ''
 		expect(title).toMatch(/register/i)
 		await expectShellHeader(page, dialog, title)
 
-		const cancel = dialog.locator('.dialog__actions').getByRole('button', { name: 'Cancel', exact: true })
+		const cancel = dialog
+			.locator('.dialog__actions')
+			.getByRole('button', { name: 'Cancel', exact: true })
 		const primary = dialog.locator('.dialog__actions button').last()
 		await expect(cancel).toBeVisible()
 		await expect(primary).toHaveText('Create')
@@ -134,11 +157,16 @@ test.describe('dialog shell (nextcloud-vue dialog-shell 4.3)', () => {
 		await expect(dialog).toHaveCount(0)
 	})
 
-	test('Delete register opens on Cancel with the error fill and cancels without deleting', async ({ page, request }) => {
+	test('Delete register opens on Cancel with the error fill and cancels without deleting', async ({
+		page,
+		request,
+	}) => {
 		const cell = await listRowByText(page, REG_TITLE)
 		// The register's own Actions menu is the first one after its title, in
 		// the card view (the default) as in the table view.
-		await cell.locator('xpath=following::button[normalize-space()="Actions"][1]').click()
+		await cell
+			.locator('xpath=following::button[normalize-space()="Actions"][1]')
+			.click()
 		await page.getByRole('menuitem', { name: 'Delete' }).click()
 
 		const dialog = page.getByRole('dialog')
@@ -155,7 +183,9 @@ test.describe('dialog shell (nextcloud-vue dialog-shell 4.3)', () => {
 
 		await cancel.click()
 		await expect(dialog).toHaveCount(0)
-		const still = await request.get(`${API}/registers/${registerId}`, { headers: { Accept: 'application/json' } })
+		const still = await request.get(`${API}/registers/${registerId}`, {
+			headers: { Accept: 'application/json' },
+		})
 		expect(still.ok(), 'the cancelled delete left the register').toBeTruthy()
 	})
 })

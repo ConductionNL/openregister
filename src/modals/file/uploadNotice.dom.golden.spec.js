@@ -16,21 +16,40 @@ jest.mock('../../store/store.js', () => ({
 	objectStore: { objectItem: { '@self': { folder: 12 } } },
 }))
 jest.mock('./../../composables/UseFileSelection.js', () => {
-	const selection = { files: { value: [] }, openFileUpload: jest.fn(), reset: jest.fn(), setTags: jest.fn() }
+	const selection = {
+		files: { value: [] },
+		openFileUpload: jest.fn(),
+		reset: jest.fn(),
+		setTags: jest.fn(),
+	}
 	return { useFileSelection: () => selection }
 })
-jest.mock('vue-material-design-icons/AlphaXCircle.vue', () => mockModule('AlphaXCircle'))
-jest.mock('vue-material-design-icons/CheckCircle.vue', () => mockModule('CheckCircle'))
-jest.mock('vue-material-design-icons/ContentSaveOutline.vue', () => mockModule('ContentSaveOutline'))
-jest.mock('vue-material-design-icons/Exclamation.vue', () => mockModule('Exclamation'))
-jest.mock('vue-material-design-icons/FolderOutline.vue', () => mockModule('FolderOutline'))
+jest.mock('vue-material-design-icons/AlphaXCircle.vue', () =>
+	mockModule('AlphaXCircle'),
+)
+jest.mock('vue-material-design-icons/CheckCircle.vue', () =>
+	mockModule('CheckCircle'),
+)
+jest.mock('vue-material-design-icons/ContentSaveOutline.vue', () =>
+	mockModule('ContentSaveOutline'),
+)
+jest.mock('vue-material-design-icons/Exclamation.vue', () =>
+	mockModule('Exclamation'),
+)
+jest.mock('vue-material-design-icons/FolderOutline.vue', () =>
+	mockModule('FolderOutline'),
+)
 jest.mock('vue-material-design-icons/Minus.vue', () => mockModule('Minus'))
 jest.mock('vue-material-design-icons/Plus.vue', () => mockModule('Plus'))
 jest.mock('vue-material-design-icons/Refresh.vue', () => mockModule('Refresh'))
 jest.mock('vue-material-design-icons/TagEdit.vue', () => mockModule('TagEdit'))
-jest.mock('vue-material-design-icons/TrayArrowDown.vue', () => mockModule('TrayArrowDown'))
+jest.mock('vue-material-design-icons/TrayArrowDown.vue', () =>
+	mockModule('TrayArrowDown'),
+)
 
-const { openFileUpload } = jest.requireMock('./../../composables/UseFileSelection.js').useFileSelection()
+const { openFileUpload } = jest
+	.requireMock('./../../composables/UseFileSelection.js')
+	.useFileSelection()
 
 /**
  * Library stand-ins: every named export is a stub of that name.
@@ -77,7 +96,10 @@ function mockStub(name) {
 			const attrs = Object.fromEntries(
 				Object.entries(this.$attrs)
 					.filter(([key]) => !/^on[A-Z]/.test(key))
-					.map(([key, value]) => [key, typeof value === 'object' ? JSON.stringify(value) : value]),
+					.map(([key, value]) => [
+						key,
+						typeof value === 'object' ? JSON.stringify(value) : value,
+					]),
 			)
 			return render(
 				`x-${name}`,
@@ -152,10 +174,26 @@ describe('upload drop panel', () => {
 		['with labels', LABELLED, false],
 		['after success with labels', { ...LABELLED, success: true }, false],
 		['after success without labels', { success: true }, false],
-		['after an error with labels', { ...LABELLED, success: false, error: 'Broken' }, false],
-		['after an error without labels', { success: false, error: 'Broken' }, false],
-		['after a failure without a message', { ...LABELLED, success: false }, false],
-		['after success with an error left', { ...LABELLED, success: true, error: 'Broken' }, false],
+		[
+			'after an error with labels',
+			{ ...LABELLED, success: false, error: 'Broken' },
+			false,
+		],
+		[
+			'after an error without labels',
+			{ success: false, error: 'Broken' },
+			false,
+		],
+		[
+			'after a failure without a message',
+			{ ...LABELLED, success: false },
+			false,
+		],
+		[
+			'after success with an error left',
+			{ ...LABELLED, success: true, error: 'Broken' },
+			false,
+		],
 		['with a file too big', LABELLED, true],
 	])('shows its notes %s', async (name, state, tooBig) => {
 		expect(panel(await modal(state, tooBig))).toMatchSnapshot()
@@ -163,8 +201,10 @@ describe('upload drop panel', () => {
 
 	it('opens the file picker from the add button', async () => {
 		const wrapper = await modal(LABELLED)
-			openFileUpload.mockClear()
-		const buttons = wrapper.find('.tabPanelFileUpload').findAllComponents({ name: 'NcButton' })
+		openFileUpload.mockClear()
+		const buttons = wrapper
+			.find('.tabPanelFileUpload')
+			.findAllComponents({ name: 'NcButton' })
 		buttons[buttons.length - 1].vm.$attrs.onClick()
 		expect(openFileUpload).toHaveBeenCalledTimes(1)
 	})

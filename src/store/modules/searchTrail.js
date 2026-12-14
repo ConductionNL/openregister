@@ -401,7 +401,10 @@ export const useSearchTrailStore = defineStore('searchTrail', {
 		async fetchSidebarPanels(period = 'daily') {
 			const answers = await storeRequest(this, {
 				url: `${apiUrl}/search-trails/panels?interval=${period}`,
-				request: { method: 'GET', failure: 'Failed to fetch search trail statistics' },
+				request: {
+					method: 'GET',
+					failure: 'Failed to fetch search trail statistics',
+				},
 				// Not logged here: the sidebar then loads every panel through its
 				// own read, and those log what fails.
 				log: () => {},

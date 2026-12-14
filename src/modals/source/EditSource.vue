@@ -187,7 +187,13 @@ import BusyButton from '../../components/shared/BusyButton.vue'
 import CloseCancelButton from '../../components/shared/CloseCancelButton.vue'
 import DatabaseTablePicker from './DatabaseTablePicker.vue'
 import { freshState } from '../../services/initialState.js'
-import { authConfigOf, closedForm, connectionOf, newTypeOptions, optionOf } from './sourceForm.js'
+import {
+	authConfigOf,
+	closedForm,
+	connectionOf,
+	newTypeOptions,
+	optionOf,
+} from './sourceForm.js'
 
 /**
  * The state every instance of this component starts from.
@@ -345,9 +351,12 @@ export default {
 		 */
 		async loadTypes() {
 			try {
-				const response = await fetch(generateUrl('/apps/openregister/api/v1/sources/types'), {
-					headers: { requesttoken: window.OC?.requestToken || '' },
-				})
+				const response = await fetch(
+					generateUrl('/apps/openregister/api/v1/sources/types'),
+					{
+						headers: { requesttoken: window.OC?.requestToken || '' },
+					},
+				)
 				if (!response?.ok) return
 				const body = await response.json()
 				this.addTypes(body?.results || [])
@@ -440,7 +449,9 @@ export default {
 		 */
 		showSaveFailure(error) {
 			this.success = false
-			this.error = error.message || t('openregister', 'An error occurred while saving the source')
+			this.error =
+				error.message
+				|| t('openregister', 'An error occurred while saving the source')
 		},
 
 		/**

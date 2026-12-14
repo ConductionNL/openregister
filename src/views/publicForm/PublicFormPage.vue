@@ -57,7 +57,9 @@ export default {
 		 * @return {string} The URL
 		 */
 		submitEndpoint() {
-			return generateUrl('/apps/openregister/api/v1/forms/{formId}/submit', { formId: this.form?.id ?? '' })
+			return generateUrl('/apps/openregister/api/v1/forms/{formId}/submit', {
+				formId: this.form?.id ?? '',
+			})
 		},
 	},
 

@@ -20,9 +20,13 @@
 		<ul v-else class="entityChanges__list">
 			<li v-for="row in rows" :key="row.uuid" class="entityChanges__row">
 				<div class="entityChanges__head">
-					<strong class="entityChanges__who">{{ row.userName || row.user }}</strong>
+					<strong class="entityChanges__who">{{
+						row.userName || row.user
+					}}</strong>
 					<span class="entityChanges__when">{{ when(row.created) }}</span>
-					<span v-if="row.cause" class="entityChanges__cause">{{ row.cause }}</span>
+					<span v-if="row.cause" class="entityChanges__cause">{{
+						row.cause
+					}}</span>
 					<span class="entityChanges__action">{{ verb(row.action) }}</span>
 				</div>
 				<table v-if="fields(row).length > 0" class="entityChanges__fields">
@@ -117,8 +121,13 @@ export default {
 			this.loading = true
 			this.error = null
 			try {
-				const url = generateUrl('/apps/openregister/api/v1/{kind}/{id}/changes', { kind: this.kind, id: this.entityId })
-				const response = await axios.get(url, { params: { _page: page, _limit: 20 } })
+				const url = generateUrl(
+					'/apps/openregister/api/v1/{kind}/{id}/changes',
+					{ kind: this.kind, id: this.entityId },
+				)
+				const response = await axios.get(url, {
+					params: { _page: page, _limit: 20 },
+				})
 				this.showPage(page, response?.data ?? {})
 			} catch {
 				this.error = t('openregister', 'Error loading audit trails')
@@ -187,12 +196,16 @@ export default {
 		 * @return {string}
 		 */
 		verb(action) {
-			const verb = String(action ?? '').split('.').pop()
-			return {
-				created: t('openregister', 'Created'),
-				updated: t('openregister', 'Updated'),
-				deleted: t('openregister', 'Deleted'),
-			}[verb] ?? verb
+			const verb = String(action ?? '')
+				.split('.')
+				.pop()
+			return (
+				{
+					created: t('openregister', 'Created'),
+					updated: t('openregister', 'Updated'),
+					deleted: t('openregister', 'Deleted'),
+				}[verb] ?? verb
+			)
 		},
 	},
 }

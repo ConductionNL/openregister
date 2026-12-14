@@ -11,7 +11,8 @@ const fs = require('fs')
 const os = require('os')
 const path = require('path')
 const PageChunksManifest = require('./page-chunks-manifest.js')
-const { registryImports, manifestRoutes, filesByRequest, pageChunks } = PageChunksManifest
+const { registryImports, manifestRoutes, filesByRequest, pageChunks } =
+	PageChunksManifest
 
 const REGISTRY = '/app/src/registry.js'
 
@@ -26,7 +27,9 @@ const REGISTRY = '/app/src/registry.js'
 function group(request, files, module = { resource: REGISTRY }) {
 	return {
 		origins: [{ module, request }],
-		chunks: files.map((file) => ({ files: new Set([file, file.replace(/\.js$/, '.css')]) })),
+		chunks: files.map((file) => ({
+			files: new Set([file, file.replace(/\.js$/, '.css')]),
+		})),
 	}
 }
 
@@ -48,9 +51,13 @@ describe('page chunks manifest', () => {
 		})
 	})
 
-	it('reads OpenRegister\'s own registry completely', () => {
-		const source = fs.readFileSync(path.join(__dirname, '..', 'src', 'registry.js'), 'utf8')
-		const lazy = (source.match(/\w+:\s*page\(\s*\(\)\s*=>\s*import\(/g) || []).length
+	it("reads OpenRegister's own registry completely", () => {
+		const source = fs.readFileSync(
+			path.join(__dirname, '..', 'src', 'registry.js'),
+			'utf8',
+		)
+		const lazy = (source.match(/\w+:\s*page\(\s*\(\)\s*=>\s*import\(/g) || [])
+			.length
 
 		expect(lazy).toBeGreaterThan(0)
 		expect(Object.keys(registryImports(source))).toHaveLength(lazy)
@@ -58,21 +65,34 @@ describe('page chunks manifest', () => {
 
 	it('takes the routed pages that name a component, across fragments', () => {
 		const routes = manifestRoutes([
-			{ pages: [{ id: 'a', route: '/a', component: 'A' }, { id: 'flows', route: '/flows', type: 'index' }] },
+			{
+				pages: [
+					{ id: 'a', route: '/a', component: 'A' },
+					{ id: 'flows', route: '/flows', type: 'index' },
+				],
+			},
 			{ pages: [{ id: 'b', route: '/b/:id', component: 'B' }] },
 			{ menu: [] },
 		])
 
-		expect(routes).toEqual([{ route: '/a', component: 'A' }, { route: '/b/:id', component: 'B' }])
+		expect(routes).toEqual([
+			{ route: '/a', component: 'A' },
+			{ route: '/b/:id', component: 'B' },
+		])
 	})
 
 	it('collects the JS files of the groups the registry opens', () => {
-		const files = filesByRequest([
-			group('./views/A.vue', ['a.js', 'shared.js']),
-			group('./views/B.vue', ['b.js'], { rootModule: { resource: REGISTRY } }),
-			group('./elsewhere.vue', ['x.js'], { resource: '/app/src/main.js' }),
-			{ origins: [{ module: null, request: './y.vue' }], chunks: [] },
-		], REGISTRY)
+		const files = filesByRequest(
+			[
+				group('./views/A.vue', ['a.js', 'shared.js']),
+				group('./views/B.vue', ['b.js'], {
+					rootModule: { resource: REGISTRY },
+				}),
+				group('./elsewhere.vue', ['x.js'], { resource: '/app/src/main.js' }),
+				{ origins: [{ module: null, request: './y.vue' }], chunks: [] },
+			],
+			REGISTRY,
+		)
 
 		expect(Array.from(files.entries())).toEqual([
 			['./views/A.vue', ['a.js', 'shared.js']],
@@ -89,7 +109,11 @@ describe('page chunks manifest', () => {
 				{ route: '/d', component: 'D' },
 			],
 			imports: { A: './A.vue', B: './B.vue', D: './D.vue' },
-			files: new Map([['./A.vue', ['a.js', 'vendor.js']], ['./B.vue', ['b.js']], ['./D.vue', ['vendor.js']]]),
+			files: new Map([
+				['./A.vue', ['a.js', 'vendor.js']],
+				['./B.vue', ['b.js']],
+				['./D.vue', ['vendor.js']],
+			]),
 			entryFiles: ['vendor.js', 'main.js'],
 		})
 
@@ -98,9 +122,15 @@ describe('page chunks manifest', () => {
 
 	it('leaves out a route whose view is heavier than the cap', () => {
 		const manifest = pageChunks({
-			routes: [{ route: '/light', component: 'L' }, { route: '/heavy', component: 'H' }],
+			routes: [
+				{ route: '/light', component: 'L' },
+				{ route: '/heavy', component: 'H' },
+			],
 			imports: { L: './L.vue', H: './H.vue' },
-			files: new Map([['./L.vue', ['l.js']], ['./H.vue', ['h1.js', 'h2.js']]]),
+			files: new Map([
+				['./L.vue', ['l.js']],
+				['./H.vue', ['h1.js', 'h2.js']],
+			]),
 			entryFiles: [],
 			sizeOf: (file) => ({ 'l.js': 500, 'h1.js': 600, 'h2.js': 600 })[file],
 			maxBytes: 1000,
@@ -114,26 +144,53 @@ describe('page chunks manifest', () => {
 		try {
 			const registry = path.join(dir, 'registry.js')
 			const manifestFile = path.join(dir, 'manifest.json')
-			fs.writeFileSync(registry, "export default { A: page(() => import('./A.vue')), B: page(() => import('./B.vue')) }")
-			fs.writeFileSync(manifestFile, JSON.stringify({ pages: [{ route: '/a', component: 'A' }, { route: '/b', component: 'B' }] }))
+			fs.writeFileSync(
+				registry,
+				"export default { A: page(() => import('./A.vue')), B: page(() => import('./B.vue')) }",
+			)
+			fs.writeFileSync(
+				manifestFile,
+				JSON.stringify({
+					pages: [
+						{ route: '/a', component: 'A' },
+						{ route: '/b', component: 'B' },
+					],
+				}),
+			)
 			let afterEmit
 			const compiler = {
 				options: { output: { path: dir } },
-				hooks: { afterEmit: { tap: (name, fn) => { afterEmit = fn } } },
+				hooks: {
+					afterEmit: {
+						tap: (name, fn) => {
+							afterEmit = fn
+						},
+					},
+				},
 			}
-			new PageChunksManifest({ registry, manifests: [manifestFile], entry: 'main', filename: 'chunks.json', maxBytes: 100 }).apply(compiler)
+			new PageChunksManifest({
+				registry,
+				manifests: [manifestFile],
+				entry: 'main',
+				filename: 'chunks.json',
+				maxBytes: 100,
+			}).apply(compiler)
 
 			fs.writeFileSync(path.join(dir, 'a.js'), 'x'.repeat(10))
 			fs.writeFileSync(path.join(dir, 'b.js'), 'x'.repeat(1000))
 			afterEmit({
-				entrypoints: new Map([['main', { getFiles: () => ['main.js?v=1'] }]]),
+				entrypoints: new Map([
+					['main', { getFiles: () => ['main.js?v=1'] }],
+				]),
 				chunkGroups: [
 					group('./A.vue', ['a.js', 'main.js'], { resource: registry }),
 					group('./B.vue', ['b.js'], { resource: registry }),
 				],
 			})
 
-			expect(JSON.parse(fs.readFileSync(path.join(dir, 'chunks.json'), 'utf8'))).toEqual({ '/a': ['a.js'] })
+			expect(
+				JSON.parse(fs.readFileSync(path.join(dir, 'chunks.json'), 'utf8')),
+			).toEqual({ '/a': ['a.js'] })
 		} finally {
 			fs.rmSync(dir, { recursive: true, force: true })
 		}
@@ -145,9 +202,20 @@ describe('page chunks manifest', () => {
 			let afterEmit
 			const compiler = {
 				options: { output: { path: dir } },
-				hooks: { afterEmit: { tap: (name, fn) => { afterEmit = fn } } },
+				hooks: {
+					afterEmit: {
+						tap: (name, fn) => {
+							afterEmit = fn
+						},
+					},
+				},
 			}
-			new PageChunksManifest({ registry: REGISTRY, manifests: [], entry: 'main', filename: 'chunks.json' }).apply(compiler)
+			new PageChunksManifest({
+				registry: REGISTRY,
+				manifests: [],
+				entry: 'main',
+				filename: 'chunks.json',
+			}).apply(compiler)
 
 			afterEmit({ entrypoints: new Map(), chunkGroups: [] })
 

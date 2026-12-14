@@ -51,15 +51,25 @@ async function clearDialogs(page: Page): Promise<void> {
 
 /** Open the record and its Integrations tab; resolve once the widget's tab strip is drawn. */
 async function openIntegrations(page: Page): Promise<void> {
-	await page.goto(`/index.php/apps/openregister/objects/${registerSlug}/${schemaSlug}/${uuid}`, { waitUntil: 'domcontentloaded' })
+	await page.goto(
+		`/index.php/apps/openregister/objects/${registerSlug}/${schemaSlug}/${uuid}`,
+		{ waitUntil: 'domcontentloaded' },
+	)
 	const integrations = page.getByRole('tab', { name: 'Integrations', exact: true })
-	await expect(integrations, 'no Integrations tab on the object detail page').toBeVisible({ timeout: 30_000 })
+	await expect(
+		integrations,
+		'no Integrations tab on the object detail page',
+	).toBeVisible({ timeout: 30_000 })
 	await expect(async () => {
 		await clearDialogs(page)
 		await integrations.click()
-		await expect(integrations).toHaveAttribute('aria-selected', 'true', { timeout: 2_000 })
+		await expect(integrations).toHaveAttribute('aria-selected', 'true', {
+			timeout: 2_000,
+		})
 		// Calendar and Deck stay enabled, so the strip is drawn either way.
-		await expect(page.locator('[data-testid^="cn-integration-widget-tab-"]').first()).toBeVisible({ timeout: 5_000 })
+		await expect(
+			page.locator('[data-testid^="cn-integration-widget-tab-"]').first(),
+		).toBeVisible({ timeout: 5_000 })
 	}).toPass({ timeout: 40_000 })
 }
 
@@ -67,13 +77,19 @@ async function openIntegrations(page: Page): Promise<void> {
 async function registryIds(): Promise<string[]> {
 	const response = await api.get(`${API}/integrations`)
 	expect(response.ok(), `integration registry: ${response.status()}`).toBeTruthy()
-	const rows: Array<{ id?: string, enabled?: boolean }> = (await response.json()).integrations ?? []
+	const rows: Array<{ id?: string; enabled?: boolean }> =
+		(await response.json()).integrations ?? []
 	return rows.filter((row) => row.enabled === true).map((row) => String(row.id))
 }
 
 async function setContacts(enabled: boolean): Promise<void> {
-	const response = enabled ? await api.post(`${APPS}/contacts`) : await api.delete(`${APPS}/contacts`)
-	expect(response.ok(), `${enabled ? 'enable' : 'disable'} contacts: ${response.status()}`).toBeTruthy()
+	const response = enabled
+		? await api.post(`${APPS}/contacts`)
+		: await api.delete(`${APPS}/contacts`)
+	expect(
+		response.ok(),
+		`${enabled ? 'enable' : 'disable'} contacts: ${response.status()}`,
+	).toBeTruthy()
 }
 
 test.describe.configure({ mode: 'serial' })
@@ -92,11 +108,20 @@ test.describe('the Contacts leaf follows the Contacts app', () => {
 		})
 
 		const apps = await api.get(`${APPS}?filter=enabled&format=json`)
-		const enabled: string[] = apps.ok() ? (await apps.json()).ocs?.data?.apps ?? [] : []
-		expect(enabled, 'the Contacts app must be enabled (tests/e2e/ci/seed.sh)').toContain('contacts')
+		const enabled: string[] = apps.ok()
+			? ((await apps.json()).ocs?.data?.apps ?? [])
+			: []
+		expect(
+			enabled,
+			'the Contacts app must be enabled (tests/e2e/ci/seed.sh)',
+		).toContain('contacts')
 
 		const schema = await api.post(`${API}/schemas`, {
-			data: { title: `Melder ${RUN}`, slug: `melder-contactsapp-${RUN}`, properties: { titel: { type: 'string' } } },
+			data: {
+				title: `Melder ${RUN}`,
+				slug: `melder-contactsapp-${RUN}`,
+				properties: { titel: { type: 'string' } },
+			},
 		})
 		expect(schema.ok(), `schema create: ${schema.status()}`).toBeTruthy()
 		const schemaBody = await schema.json()
@@ -104,14 +129,21 @@ test.describe('the Contacts leaf follows the Contacts app', () => {
 		schemaSlug = schemaBody.slug
 
 		const register = await api.post(`${API}/registers`, {
-			data: { title: `Contacts app ${RUN}`, slug: `contactsapp-${RUN}`, schemas: [Number(schemaId)] },
+			data: {
+				title: `Contacts app ${RUN}`,
+				slug: `contactsapp-${RUN}`,
+				schemas: [Number(schemaId)],
+			},
 		})
 		expect(register.ok(), `register create: ${register.status()}`).toBeTruthy()
 		const registerBody = await register.json()
 		registerId = String(registerBody.id)
 		registerSlug = registerBody.slug
 
-		const object = await api.post(`${API}/objects/${registerSlug}/${schemaSlug}`, { data: { titel: 'Lantaarnpaal kapot' } })
+		const object = await api.post(
+			`${API}/objects/${registerSlug}/${schemaSlug}`,
+			{ data: { titel: 'Lantaarnpaal kapot' } },
+		)
 		expect(object.ok(), `object create: ${object.status()}`).toBeTruthy()
 		const body = await object.json()
 		uuid = body.id ?? body['@self']?.id
@@ -120,7 +152,9 @@ test.describe('the Contacts leaf follows the Contacts app', () => {
 	test.afterAll(async () => {
 		await api.post(`${APPS}/contacts`).catch(() => {})
 		if (uuid) {
-			await api.delete(`${API}/objects/${registerSlug}/${schemaSlug}/${uuid}`).catch(() => {})
+			await api
+				.delete(`${API}/objects/${registerSlug}/${schemaSlug}/${uuid}`)
+				.catch(() => {})
 		}
 		if (registerId) {
 			await api.delete(`${API}/registers/${registerId}`).catch(() => {})
@@ -134,13 +168,19 @@ test.describe('the Contacts leaf follows the Contacts app', () => {
 	/**
 	 * @e2e integration-contacts::present-when-contacts-installed
 	 */
-	test('with Contacts enabled the record shows the Contacts leaf and the registry reports contacts enabled', async ({ page }) => {
+	test('with Contacts enabled the record shows the Contacts leaf and the registry reports contacts enabled', async ({
+		page,
+	}) => {
 		expect(await registryIds()).toContain('contacts')
 		await openIntegrations(page)
 		await page.getByTestId('cn-integration-widget-tab-contacts').click()
 		const panel = page.locator('.cn-integration-widget__panel')
-		await expect(panel.locator('.cn-contacts-tab')).toBeVisible({ timeout: 15_000 })
-		await expect(panel.getByRole('button', { name: 'Link contact' })).toBeVisible()
+		await expect(panel.locator('.cn-contacts-tab')).toBeVisible({
+			timeout: 15_000,
+		})
+		await expect(
+			panel.getByRole('button', { name: 'Link contact' }),
+		).toBeVisible()
 		await expect(panel.getByText(/not available/)).toHaveCount(0)
 	})
 
@@ -148,7 +188,9 @@ test.describe('the Contacts leaf follows the Contacts app', () => {
 	 * Not a scenario of its own: the control for the one above (the leaf is
 	 * there because Contacts is, not regardless of it).
 	 */
-	test('with Contacts disabled the registry reports contacts off and the tab shows it is not available', async ({ page }) => {
+	test('with Contacts disabled the registry reports contacts off and the tab shows it is not available', async ({
+		page,
+	}) => {
 		await setContacts(false)
 		try {
 			expect(await registryIds()).not.toContain('contacts')
@@ -157,9 +199,13 @@ test.describe('the Contacts leaf follows the Contacts app', () => {
 			await openIntegrations(page)
 			await page.getByTestId('cn-integration-widget-tab-contacts').click()
 			const panel = page.locator('.cn-integration-widget__panel')
-			await expect(panel.getByText(/not available/).first()).toBeVisible({ timeout: 15_000 })
+			await expect(panel.getByText(/not available/).first()).toBeVisible({
+				timeout: 15_000,
+			})
 			await expect(panel.locator('.cn-contacts-tab')).toHaveCount(0)
-			await expect(panel.getByRole('button', { name: 'Link contact' })).toHaveCount(0)
+			await expect(
+				panel.getByRole('button', { name: 'Link contact' }),
+			).toHaveCount(0)
 		} finally {
 			await setContacts(true)
 		}
@@ -167,6 +213,8 @@ test.describe('the Contacts leaf follows the Contacts app', () => {
 		expect(await registryIds()).toContain('contacts')
 		await openIntegrations(page)
 		await page.getByTestId('cn-integration-widget-tab-contacts').click()
-		await expect(page.locator('.cn-integration-widget__panel .cn-contacts-tab')).toBeVisible({ timeout: 15_000 })
+		await expect(
+			page.locator('.cn-integration-widget__panel .cn-contacts-tab'),
+		).toBeVisible({ timeout: 15_000 })
 	})
 })

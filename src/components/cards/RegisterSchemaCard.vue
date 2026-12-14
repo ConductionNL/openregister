@@ -35,9 +35,7 @@ import {
 				<!-- The header menu mounts with the row menus, once the card is
 					pointed at or focused: until then a button drawn like the
 					menu's own primary trigger stands in. -->
-				<div
-					v-if="!rowActionsReady"
-					class="headerActionsStandIn">
+				<div v-if="!rowActionsReady" class="headerActionsStandIn">
 					<NcButton
 						variant="primary"
 						aria-haspopup="menu"
@@ -229,21 +227,29 @@ import {
 										schema.stats.objects.total
 											- schema.stats.objects.deleted || 0
 									}}
-									<span class="deletedCount">({{
-										t('openregister', 'Deleted: {count}', {
-											count: schema.stats?.objects?.deleted || 0,
-										})
-									}})</span>
+									<span class="deletedCount"
+										>({{
+											t('openregister', 'Deleted: {count}', {
+												count:
+													schema.stats?.objects?.deleted
+													|| 0,
+											})
+										}})</span
+									>
 								</span>
 								<span v-else>
 									{{ schema.stats?.objects?.total || 0 }}
 								</span>
 							</td>
-							<td class="tableColumnActions" :data-schema-row="schema.id">
+							<td
+								class="tableColumnActions"
+								:data-schema-row="schema.id">
 								<!-- The row menus mount once the card is pointed at or
 									focused: until then a plain trigger stands in, so the
 									list renders without one action menu per schema row. -->
-								<span v-if="!rowActionsReady" class="rowActionsTriggerBox">
+								<span
+									v-if="!rowActionsReady"
+									class="rowActionsTriggerBox">
 									<button
 										type="button"
 										class="rowActionsTrigger"
@@ -482,11 +488,7 @@ import {
 <script>
 import axios from '@nextcloud/axios'
 import { showError, showSuccess } from '@nextcloud/dialogs'
-import {
-	NcActionButton,
-	NcActions,
-	NcButton,
-} from '@nextcloud/vue'
+import { NcActionButton, NcActions, NcButton } from '@nextcloud/vue'
 import ApiIcon from 'vue-material-design-icons/Api.vue'
 import CheckCircle from 'vue-material-design-icons/CheckCircle.vue'
 import ChevronDown from 'vue-material-design-icons/ChevronDown.vue'
@@ -537,7 +539,12 @@ function apiUrl(path) {
  * @return {string} The message
  */
 function errorText(error) {
-	return error.response?.data?.message || error.response?.data?.error || error.message || t('openregister', 'Unknown error')
+	return (
+		error.response?.data?.message
+		|| error.response?.data?.error
+		|| error.message
+		|| t('openregister', 'Unknown error')
+	)
 }
 
 /**
@@ -1247,8 +1254,16 @@ export default {
 			}
 			const title = this.managingConfiguration?.title || ''
 			return this.type === 'register'
-				? t('openregister', 'Cannot edit: This register is managed by external configuration {title}', { title })
-				: t('openregister', 'Cannot edit: This schema is managed by external configuration {title}', { title })
+				? t(
+						'openregister',
+						'Cannot edit: This register is managed by external configuration {title}',
+						{ title },
+					)
+				: t(
+						'openregister',
+						'Cannot edit: This schema is managed by external configuration {title}',
+						{ title },
+					)
 		},
 
 		/**
@@ -1347,7 +1362,9 @@ export default {
 		async openRowActions(schemaId) {
 			this.rowActionsReady = true
 			await this.$nextTick()
-			const trigger = this.schemaRowCell(String(schemaId))?.querySelector('button')
+			const trigger = this.schemaRowCell(String(schemaId))?.querySelector(
+				'button',
+			)
 			trigger?.click()
 			trigger?.focus()
 		},
@@ -1728,7 +1745,10 @@ function allObjectsDeletionPrompt(counts) {
 	margin: 0 !important;
 	padding: 1px 0 0;
 	border: none;
-	border-radius: var(--border-radius-element, calc(var(--default-clickable-area) / 2));
+	border-radius: var(
+		--border-radius-element,
+		calc(var(--default-clickable-area) / 2)
+	);
 	background-color: transparent;
 	color: var(--color-main-text);
 	cursor: pointer;

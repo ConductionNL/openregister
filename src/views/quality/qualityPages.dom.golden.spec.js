@@ -153,7 +153,11 @@ function mockTable() {
 	return {
 		name: 'CnDataTable',
 		inheritAttrs: false,
-		props: { columns: Array, rows: Array, rowKey: { type: String, default: 'id' } },
+		props: {
+			columns: Array,
+			rows: Array,
+			rowKey: { type: String, default: 'id' },
+		},
 		render() {
 			const head = this.columns.map((col) => render('x-th', col.label))
 			const body = this.rows.map((row) =>
@@ -164,13 +168,18 @@ function mockTable() {
 						const slot = this.$slots[`column-${col.key}`]
 						return render(
 							'x-td',
-							slot ? slot({ row, value: row[col.key] }) : mockCell(row[col.key]),
+							slot
+								? slot({ row, value: row[col.key] })
+								: mockCell(row[col.key]),
 						)
 					}),
 				),
 			)
 			const attrs = { ...this.$attrs, rowKey: this.rowKey }
-			return render('x-CnDataTable', attrs, [render('x-thead', head), render('x-tbody', body)])
+			return render('x-CnDataTable', attrs, [
+				render('x-thead', head),
+				render('x-tbody', body),
+			])
 		},
 	}
 }

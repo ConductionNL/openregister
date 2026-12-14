@@ -49,14 +49,19 @@ test.describe('a secret held in an outside vault, used through the broker proxy'
 
 	/** Put a value at the test's path in the vault's KV v2 mount. */
 	async function putInVault(value: string): Promise<void> {
-		const res = await bao.post(`/v1/secret/data/${PATH}`, { data: { data: { password: value } } })
+		const res = await bao.post(`/v1/secret/data/${PATH}`, {
+			data: { data: { password: value } },
+		})
 		expect(res.ok(), `vault write failed: ${await res.text()}`).toBeTruthy()
 	}
 
 	/** Create a credential as the admin and remember it for cleanup. */
 	async function createCredential(body: Record<string, unknown>): Promise<string> {
 		const res = await admin.post(`${API}/credentials`, { data: body })
-		expect(res.status(), `credential create failed: ${await res.text()}`).toBeLessThan(300)
+		expect(
+			res.status(),
+			`credential create failed: ${await res.text()}`,
+		).toBeLessThan(300)
 		const id = String((await res.json()).id)
 		made.push(id)
 		return id
@@ -78,7 +83,10 @@ test.describe('a secret held in an outside vault, used through the broker proxy'
 				Accept: 'application/json',
 			},
 		})
-		bao = await pwRequest.newContext({ baseURL: BAO_ADDR, extraHTTPHeaders: { 'X-Vault-Token': BAO_TOKEN } })
+		bao = await pwRequest.newContext({
+			baseURL: BAO_ADDR,
+			extraHTTPHeaders: { 'X-Vault-Token': BAO_TOKEN },
+		})
 		const health = await bao.get('/v1/sys/health').catch(() => null)
 		if (health === null || health.ok() === false) {
 			rigMissing = `no OpenBao at ${BAO_ADDR}; run tests/e2e/ci/outside-vault-rig.sh`
@@ -123,13 +131,17 @@ test.describe('a secret held in an outside vault, used through the broker proxy'
 		await putInVault(`vault-value-${RUN}-2`)
 		const second = await callThroughProxy(outside, APP)
 		expect(second.status(), await second.text()).toBe(200)
-		expect(JSON.parse((await second.json()).body).authorization).toBe(`Bearer vault-value-${RUN}-2`)
+		expect(JSON.parse((await second.json()).body).authorization).toBe(
+			`Bearer vault-value-${RUN}-2`,
+		)
 
 		const listed = await admin.get(`${API}/credentials`)
 		expect(listed.status()).toBe(200)
 		const listing = await listed.text()
 		expect(listing).not.toContain(`vault-value-${RUN}`)
-		const row = (JSON.parse(listing).results ?? JSON.parse(listing)).find((c: { id: string }) => c.id === outside)
+		const row = (JSON.parse(listing).results ?? JSON.parse(listing)).find(
+			(c: { id: string }) => c.id === outside,
+		)
 		expect(row?.custody).toBe('outside')
 		expect(row?.vaultRef?.path).toBe(PATH)
 		expect(row?.lastReadAt, 'a read the vault answered is stamped').toBeTruthy()

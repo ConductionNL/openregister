@@ -12,8 +12,15 @@ import OperationsConsoleIndex from './OperationsConsoleIndex.vue'
 
 jest.mock('vue-codemirror6', () => ({ name: 'CodeMirror', render: () => null }))
 jest.mock('@codemirror/lang-json', () => ({ json: () => ({}) }))
-jest.mock('@nextcloud/axios', () => ({ __esModule: true, default: { get: jest.fn(), post: jest.fn(), delete: jest.fn() } }))
-jest.mock('@nextcloud/l10n', () => ({ __esModule: true, t: (app, text) => `t:${text}`, n: (app, one, many) => many }))
+jest.mock('@nextcloud/axios', () => ({
+	__esModule: true,
+	default: { get: jest.fn(), post: jest.fn(), delete: jest.fn() },
+}))
+jest.mock('@nextcloud/l10n', () => ({
+	__esModule: true,
+	t: (app, text) => `t:${text}`,
+	n: (app, one, many) => many,
+}))
 jest.mock('@nextcloud/router', () => ({ generateUrl: (path) => `/gen${path}` }))
 jest.mock('@nextcloud/vue', () => ({}))
 jest.mock('vue-material-design-icons/CogOutline.vue', () => ({}))
@@ -29,7 +36,9 @@ function consoleContext() {
 		ctx[name] = method.bind(ctx)
 	}
 	ctx.load = jest.fn(async () => ctx.seen.push(['load', ctx.acting, ctx.error]))
-	ctx.loadRuns = jest.fn(async () => ctx.seen.push(['loadRuns', ctx.acting, ctx.error]))
+	ctx.loadRuns = jest.fn(async () =>
+		ctx.seen.push(['loadRuns', ctx.acting, ctx.error]),
+	)
 	return ctx
 }
 
@@ -50,14 +59,18 @@ describe('OperationsConsoleIndex actions', () => {
 		axios.post.mockResolvedValue({})
 		const ctx = consoleContext()
 		await ctx.act({ id: 7 }, 'retry')
-		expect(axios.post).toHaveBeenCalledWith('/gen/apps/openregister/api/v1/bulk-jobs/7/retry')
+		expect(axios.post).toHaveBeenCalledWith(
+			'/gen/apps/openregister/api/v1/bulk-jobs/7/retry',
+		)
 		expect(ctx.seen).toEqual([['load', 7, '']])
 		expect(ctx.acting).toBeNull()
 	})
 
 	it('shows a job refusal from the error field, else the fallback sentence', async () => {
 		const ctx = consoleContext()
-		axios.post.mockRejectedValueOnce(refusal({ error: 'Not yours', message: 'ignored' }))
+		axios.post.mockRejectedValueOnce(
+			refusal({ error: 'Not yours', message: 'ignored' }),
+		)
 		await ctx.act({ id: 7 }, 'pause')
 		expect(ctx.error).toBe('Not yours')
 
@@ -72,10 +85,15 @@ describe('OperationsConsoleIndex actions', () => {
 		const ctx = consoleContext()
 		axios.post.mockResolvedValueOnce({})
 		await ctx.runNow('cache-clear-and-warm')
-		expect(axios.post).toHaveBeenCalledWith('/gen/apps/openregister/api/v1/operations/run-now', { job: 'cache-clear-and-warm' })
+		expect(axios.post).toHaveBeenCalledWith(
+			'/gen/apps/openregister/api/v1/operations/run-now',
+			{ job: 'cache-clear-and-warm' },
+		)
 		expect(ctx.seen).toEqual([['loadRuns', 'cache-clear-and-warm', '']])
 
-		axios.post.mockRejectedValueOnce(refusal({ error: 'ignored', message: 'Already running' }))
+		axios.post.mockRejectedValueOnce(
+			refusal({ error: 'ignored', message: 'Already running' }),
+		)
 		await ctx.runNow('cache-clear-and-warm')
 		expect(ctx.error).toBe('Already running')
 	})
@@ -83,12 +101,23 @@ describe('OperationsConsoleIndex actions', () => {
 	it('enters and leaves maintenance, keeping the server state', async () => {
 		const ctx = consoleContext()
 		ctx.maintenance.message = ''
-		axios.post.mockResolvedValueOnce({ data: { holds: true, message: 'm', actor: 'admin' } })
+		axios.post.mockResolvedValueOnce({
+			data: { holds: true, message: 'm', actor: 'admin' },
+		})
 		await ctx.enterMaintenance()
-		expect(axios.post).toHaveBeenCalledWith('/gen/apps/openregister/api/v1/operations/maintenance', { message: undefined })
-		expect(ctx.maintenance).toEqual({ holds: true, message: 'm', actor: 'admin' })
+		expect(axios.post).toHaveBeenCalledWith(
+			'/gen/apps/openregister/api/v1/operations/maintenance',
+			{ message: undefined },
+		)
+		expect(ctx.maintenance).toEqual({
+			holds: true,
+			message: 'm',
+			actor: 'admin',
+		})
 
-		axios.delete.mockResolvedValueOnce({ data: { holds: false, message: '', actor: null } })
+		axios.delete.mockResolvedValueOnce({
+			data: { holds: false, message: '', actor: null },
+		})
 		await ctx.leaveMaintenance()
 		expect(ctx.maintenance.holds).toBe(false)
 

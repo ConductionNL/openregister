@@ -255,7 +255,8 @@ export default {
 		 * @return {Array}
 		 */
 		filteredRegisters() {
-			const fromDashboard = dashboardScope.computed.filteredRegisters.call(this)
+			const fromDashboard =
+				dashboardScope.computed.filteredRegisters.call(this)
 			if (fromDashboard.length > 0) {
 				return fromDashboard
 			}
@@ -285,8 +286,6 @@ export default {
 		orphanedItems() {
 			return dashboardStore.getOrphanedItems
 		},
-
-
 	},
 
 	/**
@@ -303,8 +302,6 @@ export default {
 	},
 
 	methods: {
-
-
 		/**
 		 * Push the selected date range into the dashboard store for stats scoping.
 		 *

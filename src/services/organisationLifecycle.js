@@ -59,8 +59,17 @@ export async function runLifecycleAction(uuid, action) {
 	if (!['suspend', 'activate', 'deprovision'].includes(action)) {
 		throw new Error(`Unknown lifecycle action: ${action}`)
 	}
-	const url = generateUrl('/apps/openregister/api/organisations/{uuid}/{action}', { uuid, action })
-	const response = await fetch(url, withRequestToken({ method: 'PUT', headers: { 'Content-Type': 'application/json' } }))
+	const url = generateUrl('/apps/openregister/api/organisations/{uuid}/{action}', {
+		uuid,
+		action,
+	})
+	const response = await fetch(
+		url,
+		withRequestToken({
+			method: 'PUT',
+			headers: { 'Content-Type': 'application/json' },
+		}),
+	)
 	const data = await response.json().catch(() => ({}))
 	if (!response.ok) {
 		throw new Error(failureMessage(data, response.status))

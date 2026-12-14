@@ -9,7 +9,10 @@ import { showError, showSuccess } from '@nextcloud/dialogs'
  * @copyright 2026 Conduction B.V.
  */
 import SearchSideBar from './SearchSideBar.vue'
-jest.mock('@nextcloud/dialogs', () => ({ showError: jest.fn(), showSuccess: jest.fn() }))
+jest.mock('@nextcloud/dialogs', () => ({
+	showError: jest.fn(),
+	showSuccess: jest.fn(),
+}))
 // OC.Notification is gone on Nextcloud 34: toasts come from @nextcloud/dialogs.
 beforeEach(() => {
 	showError.mockClear()
@@ -72,7 +75,9 @@ function sidebar(state = {}) {
 		if (!(name in state)) vm[name] = fn.bind(vm)
 	}
 	vm.t = (app, text, vars) => (vars ? text.replace('{error}', vars.error) : text)
-	Object.defineProperty(vm, 'canSearch', { get: () => computed.canSearch.call(vm) })
+	Object.defineProperty(vm, 'canSearch', {
+		get: () => computed.canSearch.call(vm),
+	})
 	return vm
 }
 
@@ -120,7 +125,9 @@ describe('SearchSideBar applying a view', () => {
 	it('reads the older configuration key and does not search without a scope', () => {
 		const performSearchWithFacets = jest.fn()
 		const vm = sidebar({ performSearchWithFacets })
-		vm.applyViewConfiguration({ configuration: { registers: 'not a list', searchTerms: ['b'] } })
+		vm.applyViewConfiguration({
+			configuration: { registers: 'not a list', searchTerms: ['b'] },
+		})
 		expect(vm.selectedRegisters).toEqual([])
 		expect(vm.searchTerms).toEqual(['b'])
 		expect(performSearchWithFacets).not.toHaveBeenCalled()
@@ -134,7 +141,13 @@ describe('SearchSideBar applying a view', () => {
 	})
 
 	it('describes the current state as a view configuration', () => {
-		const vm = sidebar({ selectedRegisters: [1], selectedSchemas: [2], searchTerms: ['q'], facetFilters: { f: [1] }, enabledFacets: { f: true } })
+		const vm = sidebar({
+			selectedRegisters: [1],
+			selectedSchemas: [2],
+			searchTerms: ['q'],
+			facetFilters: { f: [1] },
+			enabledFacets: { f: true },
+		})
 		expect(vm.viewConfiguration()).toEqual({
 			registers: [1],
 			schemas: [2],
@@ -148,7 +161,13 @@ describe('SearchSideBar applying a view', () => {
 describe('SearchSideBar saving a view', () => {
 	it('creates the view with the trimmed name, reloads and resets the form', async () => {
 		viewsStore.createView.mockResolvedValue({ id: 9, name: 'Mine' })
-		const vm = sidebar({ viewName: '  Mine ', viewDescription: 'd', viewIsPublic: true, showSaveForm: true, selectedRegisters: [1] })
+		const vm = sidebar({
+			viewName: '  Mine ',
+			viewDescription: 'd',
+			viewIsPublic: true,
+			showSaveForm: true,
+			selectedRegisters: [1],
+		})
 		await vm.saveView()
 		expect(viewsStore.createView).toHaveBeenCalledWith({
 			name: 'Mine',
@@ -175,19 +194,42 @@ describe('SearchSideBar saving a view', () => {
 	})
 
 	it('cancels the save form', () => {
-		const vm = sidebar({ viewName: 'x', viewDescription: 'y', showSaveForm: true, viewNameTouched: true })
+		const vm = sidebar({
+			viewName: 'x',
+			viewDescription: 'y',
+			showSaveForm: true,
+			viewNameTouched: true,
+		})
 		vm.cancelSaveView()
-		expect(vm).toMatchObject({ viewName: '', viewDescription: '', showSaveForm: false, viewNameTouched: false })
+		expect(vm).toMatchObject({
+			viewName: '',
+			viewDescription: '',
+			showSaveForm: false,
+			viewNameTouched: false,
+		})
 	})
 })
 
 describe('SearchSideBar updating the active view', () => {
 	it('updates the active view by id with the current configuration', async () => {
-		viewsStore.activeView = { id: 4, name: 'Old', description: 'keep', isPublic: true, isDefault: false }
+		viewsStore.activeView = {
+			id: 4,
+			name: 'Old',
+			description: 'keep',
+			isPublic: true,
+			isDefault: false,
+		}
 		viewsStore.updateView.mockResolvedValue({ id: 4, name: 'New' })
 		const vm = sidebar({ activeViewName: ' New ' })
 		await vm.updateActiveView()
-		expect(viewsStore.updateView).toHaveBeenCalledWith(4, expect.objectContaining({ name: 'New', description: 'keep', isPublic: true }))
+		expect(viewsStore.updateView).toHaveBeenCalledWith(
+			4,
+			expect.objectContaining({
+				name: 'New',
+				description: 'keep',
+				isPublic: true,
+			}),
+		)
 		expect(vm.activeViewName).toBe('New')
 		expect(showSuccess).toHaveBeenCalledWith('View updated successfully!')
 	})
@@ -254,7 +296,11 @@ describe('SearchSideBar loading and deleting views', () => {
 
 	it('clears the active view after deleting it, and keeps it after deleting another', async () => {
 		viewsStore.activeView = { id: 2, uuid: 'u-2' }
-		const vm = sidebar({ viewToDelete: { id: 5, uuid: 'u-5' }, showDeleteDialog: true, activeViewName: 'Two' })
+		const vm = sidebar({
+			viewToDelete: { id: 5, uuid: 'u-5' },
+			showDeleteDialog: true,
+			activeViewName: 'Two',
+		})
 		await vm.handleDeleteClose()
 		expect(vm.showDeleteDialog).toBe(false)
 		expect(vm.viewToDelete).toBeNull()
@@ -292,7 +338,9 @@ describe('SearchSideBar favourites', () => {
 	it('removes the current user from the favourites', async () => {
 		global.fetch.mockResolvedValue({ ok: true })
 		await sidebar().toggleFavorite({ uuid: 'u', favoredBy: ['ann', 'bob'] })
-		expect(JSON.parse(global.fetch.mock.calls[0][1].body)).toEqual({ favoredBy: ['bob'] })
+		expect(JSON.parse(global.fetch.mock.calls[0][1].body)).toEqual({
+			favoredBy: ['bob'],
+		})
 		expect(showSuccess).toHaveBeenCalledWith('Removed from favorites')
 	})
 
@@ -300,12 +348,16 @@ describe('SearchSideBar favourites', () => {
 		global.OC.getCurrentUser = () => null
 		await sidebar().toggleFavorite({ id: 1 })
 		expect(global.fetch).not.toHaveBeenCalled()
-		expect(showError).toHaveBeenCalledWith('You must be logged in to favorite views')
+		expect(showError).toHaveBeenCalledWith(
+			'You must be logged in to favorite views',
+		)
 
 		global.OC.getCurrentUser = () => ({ uid: 'ann' })
 		global.fetch.mockResolvedValue({ ok: false })
 		await sidebar().toggleFavorite({ id: 1 })
-		expect(showError).toHaveBeenLastCalledWith('Failed to update favorite status')
+		expect(showError).toHaveBeenLastCalledWith(
+			'Failed to update favorite status',
+		)
 		expect(viewsStore.fetchViews).not.toHaveBeenCalled()
 	})
 })
@@ -320,9 +372,15 @@ describe('SearchSideBar facet filters', () => {
 	})
 
 	it('writes the non-empty filters as plain values with the joined terms', () => {
-		const vm = sidebar({ searchTerms: ['x', 'y'], facetFilters: { a: [{ value: 'v1' }, 'raw'], empty: [], none: null } })
+		const vm = sidebar({
+			searchTerms: ['x', 'y'],
+			facetFilters: { a: [{ value: 'v1' }, 'raw'], empty: [], none: null },
+		})
 		vm.applyFiltersToObjectStore()
-		expect(objectStore.updateSearchParams).toHaveBeenCalledWith({ _search: 'x y', filters: { a: ['v1', 'raw'] } })
+		expect(objectStore.updateSearchParams).toHaveBeenCalledWith({
+			_search: 'x y',
+			filters: { a: ['v1', 'raw'] },
+		})
 	})
 
 	it('marks the store loading while the filtered search runs, also when it fails', async () => {
@@ -350,7 +408,13 @@ describe('SearchSideBar view list order', () => {
 		]
 		global.OC.getCurrentUser = () => ({ uid: 'ann' })
 		const vm = sidebar({ viewSearchQuery: '' })
-		expect(computed.filteredViews.call(vm).map((v) => v.name)).toEqual(['delta', 'gamma', undefined, 'alpha', 'beta'])
+		expect(computed.filteredViews.call(vm).map((v) => v.name)).toEqual([
+			'delta',
+			'gamma',
+			undefined,
+			'alpha',
+			'beta',
+		])
 
 		viewsStore.getAllViews = viewsStore.getAllViews.filter((view) => view.name)
 		vm.viewSearchQuery = 'FIND'
@@ -358,4 +422,3 @@ describe('SearchSideBar view list order', () => {
 		delete viewsStore.getAllViews
 	})
 })
-

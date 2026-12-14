@@ -122,7 +122,9 @@ type TObjectSearchOutcome = {
  * @param state - The object search outcome refs
  * @return The refs a caller watches
  */
-function searchOutcome(state: ReturnType<typeof objectSearchState>): TObjectSearchOutcome {
+function searchOutcome(
+	state: ReturnType<typeof objectSearchState>,
+): TObjectSearchOutcome {
 	return {
 		success: state.searchObjectsSuccess,
 		loading: state.searchObjectsLoading,

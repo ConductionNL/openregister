@@ -21,9 +21,13 @@ jest.mock('@nextcloud/vue', () => {
 					render('button', {
 						class: 'action-item__menutoggle',
 						'aria-label': 'Actions',
-						onClick: () => { this.opened = true },
+						onClick: () => {
+							this.opened = true
+						},
 					}),
-					this.opened ? render('ul', { class: 'menu' }, this.$slots.default?.()) : null,
+					this.opened
+						? render('ul', { class: 'menu' }, this.$slots.default?.())
+						: null,
 				])
 			},
 		},
@@ -31,7 +35,11 @@ jest.mock('@nextcloud/vue', () => {
 			name: 'NcActionButton',
 			emits: ['click'],
 			render() {
-				return render('li', { class: 'entry', onClick: () => this.$emit('click') }, this.$slots.default?.())
+				return render(
+					'li',
+					{ class: 'entry', onClick: () => this.$emit('click') },
+					this.$slots.default?.(),
+				)
 			},
 		},
 	}
@@ -51,9 +59,13 @@ const actions = [
 function mountMenu(props = {}) {
 	const host = document.createElement('div')
 	document.body.appendChild(host)
-	return mount({
-		render: () => h('td', { class: 'cell' }, [h(ActionMenu, { actions, ...props })]),
-	}, { attachTo: host })
+	return mount(
+		{
+			render: () =>
+				h('td', { class: 'cell' }, [h(ActionMenu, { actions, ...props })]),
+		},
+		{ attachTo: host },
+	)
 }
 
 const flush = () => new Promise((resolve) => setTimeout(resolve, 0))
@@ -98,7 +110,10 @@ describe('ActionMenu on demand', () => {
 		await wrapper.find('button.actionMenuStandIn').trigger('click')
 		await flush()
 		await flush()
-		expect(wrapper.findAll('li.entry').map((entry) => entry.text())).toEqual(['View details', 'Delete'])
+		expect(wrapper.findAll('li.entry').map((entry) => entry.text())).toEqual([
+			'View details',
+			'Delete',
+		])
 		expect(document.activeElement?.className).toBe('action-item__menutoggle')
 		wrapper.unmount()
 	})

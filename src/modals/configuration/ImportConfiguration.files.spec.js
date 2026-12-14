@@ -81,25 +81,56 @@ beforeEach(() => {
 
 describe('fetchBranches', () => {
 	it('lists the GitHub branches and opens the default one', async () => {
-		configurationStore.getBranches.mockResolvedValue([{ name: 'dev' }, { name: 'trunk', default: true }])
-		configurationStore.getConfigurationFiles.mockResolvedValue([{ path: 'a.json' }])
-		const ctx = modal({ repoSource: 'GitHub', repoOwner: 'acme', repoName: 'conf' })
+		configurationStore.getBranches.mockResolvedValue([
+			{ name: 'dev' },
+			{ name: 'trunk', default: true },
+		])
+		configurationStore.getConfigurationFiles.mockResolvedValue([
+			{ path: 'a.json' },
+		])
+		const ctx = modal({
+			repoSource: 'GitHub',
+			repoOwner: 'acme',
+			repoName: 'conf',
+		})
 		await ctx.fetchBranches()
-		expect(configurationStore.getBranches).toHaveBeenCalledWith('github', { owner: 'acme', repo: 'conf' })
-		expect(ctx.branches).toEqual([{ id: 'dev', label: 'dev' }, { id: 'trunk', label: 'trunk' }])
+		expect(configurationStore.getBranches).toHaveBeenCalledWith('github', {
+			owner: 'acme',
+			repo: 'conf',
+		})
+		expect(ctx.branches).toEqual([
+			{ id: 'dev', label: 'dev' },
+			{ id: 'trunk', label: 'trunk' },
+		])
 		expect(ctx.selectedBranch).toEqual({ id: 'trunk', label: 'trunk' })
-		expect(configurationStore.getConfigurationFiles).toHaveBeenCalledWith('github', { owner: 'acme', repo: 'conf', branch: 'trunk' })
+		expect(configurationStore.getConfigurationFiles).toHaveBeenCalledWith(
+			'github',
+			{ owner: 'acme', repo: 'conf', branch: 'trunk' },
+		)
 		expect(ctx.configFiles).toEqual([{ path: 'a.json' }])
 		expect(ctx.loading).toBe(false)
 	})
 
 	it('takes main or master as the default on GitLab, asking by ref', async () => {
-		configurationStore.getBranches.mockResolvedValue([{ name: 'x' }, { name: 'master' }])
+		configurationStore.getBranches.mockResolvedValue([
+			{ name: 'x' },
+			{ name: 'master' },
+		])
 		configurationStore.getConfigurationFiles.mockResolvedValue([])
-		const ctx = modal({ repoSource: 'GitLab', repoNamespace: 'grp', repoName: 'conf' })
+		const ctx = modal({
+			repoSource: 'GitLab',
+			repoNamespace: 'grp',
+			repoName: 'conf',
+		})
 		await ctx.fetchBranches()
-		expect(configurationStore.getBranches).toHaveBeenCalledWith('gitlab', { namespace: 'grp', project: 'conf' })
-		expect(configurationStore.getConfigurationFiles).toHaveBeenCalledWith('gitlab', { namespace: 'grp', project: 'conf', ref: 'master' })
+		expect(configurationStore.getBranches).toHaveBeenCalledWith('gitlab', {
+			namespace: 'grp',
+			project: 'conf',
+		})
+		expect(configurationStore.getConfigurationFiles).toHaveBeenCalledWith(
+			'gitlab',
+			{ namespace: 'grp', project: 'conf', ref: 'master' },
+		)
 	})
 
 	it('selects nothing without a default branch', async () => {
@@ -130,8 +161,15 @@ describe('fetchConfigurationFiles', () => {
 	})
 
 	it('forgets the chosen file and reports a failure', async () => {
-		configurationStore.getConfigurationFiles.mockRejectedValueOnce(new Error('rate limited'))
-		const ctx = modal({ repoSource: 'GitHub', selectedBranch: { id: 'main' }, selectedFile: { path: 'old.json' }, configFiles: [{}] })
+		configurationStore.getConfigurationFiles.mockRejectedValueOnce(
+			new Error('rate limited'),
+		)
+		const ctx = modal({
+			repoSource: 'GitHub',
+			selectedBranch: { id: 'main' },
+			selectedFile: { path: 'old.json' },
+			configFiles: [{}],
+		})
 		await ctx.fetchConfigurationFiles()
 		expect(ctx.error).toBe('rate limited')
 		expect(ctx.configFiles).toEqual([])
@@ -154,7 +192,9 @@ describe('importFromTab', () => {
 			syncEnabled: true,
 			syncInterval: '12',
 		})
-		await expect(ctx.importFromTab()).resolves.toBe('Configuration imported from GitHub!')
+		await expect(ctx.importFromTab()).resolves.toBe(
+			'Configuration imported from GitHub!',
+		)
 		expect(configurationStore.importFromGitHub).toHaveBeenCalledWith({
 			owner: 'acme',
 			repo: 'conf',
@@ -177,7 +217,9 @@ describe('importFromTab', () => {
 			syncEnabled: false,
 			syncInterval: '24',
 		})
-		await expect(ctx.importFromTab()).resolves.toBe('Configuration imported from GitLab!')
+		await expect(ctx.importFromTab()).resolves.toBe(
+			'Configuration imported from GitLab!',
+		)
 		expect(configurationStore.importFromGitLab).toHaveBeenCalledWith({
 			namespace: 'grp',
 			project: 'conf',
@@ -197,8 +239,15 @@ describe('importFromTab', () => {
 	})
 
 	it('imports a valid URL with the sync settings', async () => {
-		const ctx = modal({ activeTab: 2, importUrl: 'https://example.org/c.json', syncEnabled: true, syncInterval: '6' })
-		await expect(ctx.importFromTab()).resolves.toBe('Configuration imported from URL!')
+		const ctx = modal({
+			activeTab: 2,
+			importUrl: 'https://example.org/c.json',
+			syncEnabled: true,
+			syncInterval: '6',
+		})
+		await expect(ctx.importFromTab()).resolves.toBe(
+			'Configuration imported from URL!',
+		)
 		expect(configurationStore.importFromUrl).toHaveBeenCalledWith({
 			url: 'https://example.org/c.json',
 			syncEnabled: true,
@@ -210,13 +259,17 @@ describe('importFromTab', () => {
 		axios.post.mockResolvedValue({ data: { ok: true } })
 		const upload = new Blob(['{}'], { type: 'application/json' })
 		const ctx = modal({ activeTab: 3, selectedUploadFile: upload })
-		await expect(ctx.importFromTab()).resolves.toBe('Configuration imported from file!')
+		await expect(ctx.importFromTab()).resolves.toBe(
+			'Configuration imported from file!',
+		)
 		const [url, form, options] = axios.post.mock.calls[0]
 		expect(url).toBe('/apps/openregister/api/v1/configurations/import')
 		expect(form.get('force')).toBe('true')
 		expect(form.get('appId')).toBe('uploaded-config')
 		expect(form.get('file')).toBeInstanceOf(Blob)
-		expect(options).toEqual({ headers: { 'Content-Type': 'multipart/form-data' } })
+		expect(options).toEqual({
+			headers: { 'Content-Type': 'multipart/form-data' },
+		})
 	})
 
 	it('throws the error an upload answers with', async () => {
@@ -278,7 +331,11 @@ describe('uploaded file', () => {
 
 	it('clears the file, its error and the input', () => {
 		const input = { value: 'C:/fakepath/config.json' }
-		const ctx = modal({ selectedUploadFile: file('config.json'), fileError: 'x', $refs: { fileInput: input } })
+		const ctx = modal({
+			selectedUploadFile: file('config.json'),
+			fileError: 'x',
+			$refs: { fileInput: input },
+		})
 		ctx.clearFileSelection()
 		expect(ctx.selectedUploadFile).toBeNull()
 		expect(ctx.fileError).toBeNull()

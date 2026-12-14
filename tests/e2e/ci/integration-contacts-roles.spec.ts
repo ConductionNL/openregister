@@ -65,9 +65,16 @@ test.describe('contacts on a record', () => {
 			},
 		})
 
-		const apps = await api.get('/ocs/v2.php/cloud/apps?filter=enabled&format=json')
-		const enabled: string[] = apps.ok() ? (await apps.json()).ocs?.data?.apps ?? [] : []
-		expect(enabled, 'the Contacts app must be enabled (tests/e2e/ci/seed.sh)').toContain('contacts')
+		const apps = await api.get(
+			'/ocs/v2.php/cloud/apps?filter=enabled&format=json',
+		)
+		const enabled: string[] = apps.ok()
+			? ((await apps.json()).ocs?.data?.apps ?? [])
+			: []
+		expect(
+			enabled,
+			'the Contacts app must be enabled (tests/e2e/ci/seed.sh)',
+		).toContain('contacts')
 
 		const schema = await api.post(`${API}/schemas`, {
 			data: {
@@ -87,29 +94,48 @@ test.describe('contacts on a record', () => {
 				},
 			},
 		})
-		expect(schema.ok(), `schema create: ${schema.status()} ${await schema.text()}`).toBeTruthy()
+		expect(
+			schema.ok(),
+			`schema create: ${schema.status()} ${await schema.text()}`,
+		).toBeTruthy()
 		const schemaBody = await schema.json()
 		schemaId = String(schemaBody.id)
 		schemaSlug = schemaBody.slug
 
 		const register = await api.post(`${API}/registers`, {
-			data: { title: `Aanvragen ${RUN}`, slug: `aanvragen-${RUN}`, schemas: [Number(schemaId)] },
+			data: {
+				title: `Aanvragen ${RUN}`,
+				slug: `aanvragen-${RUN}`,
+				schemas: [Number(schemaId)],
+			},
 		})
 		expect(register.ok(), `register create: ${register.status()}`).toBeTruthy()
 		const registerBody = await register.json()
 		registerId = String(registerBody.id)
 		registerSlug = registerBody.slug
 
-		const object = await api.post(`${API}/objects/${registerSlug}/${schemaSlug}`, { data: { titel: 'Dakkapel' } })
+		const object = await api.post(
+			`${API}/objects/${registerSlug}/${schemaSlug}`,
+			{ data: { titel: 'Dakkapel' } },
+		)
 		expect(object.ok(), `object create: ${object.status()}`).toBeTruthy()
 		const objectBody = await object.json()
 		objectUuid = objectBody.id ?? objectBody['@self']?.id
 
 		for (const person of PEOPLE) {
-			const linked = await api.post(`${API}/objects/${registerSlug}/${schemaSlug}/${objectUuid}/contacts/new`, {
-				data: { displayName: person.name, email: `${person.name.split(' ')[0].toLowerCase()}-${RUN}@example.org`, role: person.role },
-			})
-			expect(linked.status(), `contact create: ${await linked.text()}`).toBe(201)
+			const linked = await api.post(
+				`${API}/objects/${registerSlug}/${schemaSlug}/${objectUuid}/contacts/new`,
+				{
+					data: {
+						displayName: person.name,
+						email: `${person.name.split(' ')[0].toLowerCase()}-${RUN}@example.org`,
+						role: person.role,
+					},
+				},
+			)
+			expect(linked.status(), `contact create: ${await linked.text()}`).toBe(
+				201,
+			)
 			const body = await linked.json()
 			if (body.addressbookId && body.contactUri) {
 				vcards.push(`${body.addressbookId}|${body.contactUri}`)
@@ -118,8 +144,17 @@ test.describe('contacts on a record', () => {
 	})
 
 	test.afterAll(async () => {
-		const books = await api.fetch(`/remote.php/dav/addressbooks/users/${ADMIN}/`, { method: 'PROPFIND', headers: { Depth: '1' } }).catch(() => null)
-		const bookHrefs = books ? [...(await books.text()).matchAll(/<d:href>([^<]+)<\/d:href>/g)].map((m) => m[1]) : []
+		const books = await api
+			.fetch(`/remote.php/dav/addressbooks/users/${ADMIN}/`, {
+				method: 'PROPFIND',
+				headers: { Depth: '1' },
+			})
+			.catch(() => null)
+		const bookHrefs = books
+			? [...(await books.text()).matchAll(/<d:href>([^<]+)<\/d:href>/g)].map(
+					(m) => m[1],
+				)
+			: []
 		for (const entry of vcards) {
 			const uri = entry.split('|')[1]
 			for (const href of bookHrefs) {
@@ -127,7 +162,9 @@ test.describe('contacts on a record', () => {
 			}
 		}
 		if (objectUuid) {
-			await api.delete(`${API}/objects/${registerSlug}/${schemaSlug}/${objectUuid}`).catch(() => {})
+			await api
+				.delete(`${API}/objects/${registerSlug}/${schemaSlug}/${objectUuid}`)
+				.catch(() => {})
 		}
 		if (registerId) {
 			await api.delete(`${API}/registers/${registerId}`).catch(() => {})
@@ -139,29 +176,51 @@ test.describe('contacts on a record', () => {
 	})
 
 	test('the Contacts tab groups the linked people by role', async ({ page }) => {
-		await page.goto(`/index.php/apps/openregister/objects/${registerSlug}/${schemaSlug}/${objectUuid}`, { waitUntil: 'domcontentloaded' })
-		const integrations = page.getByRole('tab', { name: 'Integrations', exact: true })
-		await expect(integrations, 'no Integrations tab on the object detail page').toBeVisible({ timeout: 30_000 })
+		await page.goto(
+			`/index.php/apps/openregister/objects/${registerSlug}/${schemaSlug}/${objectUuid}`,
+			{ waitUntil: 'domcontentloaded' },
+		)
+		const integrations = page.getByRole('tab', {
+			name: 'Integrations',
+			exact: true,
+		})
+		await expect(
+			integrations,
+			'no Integrations tab on the object detail page',
+		).toBeVisible({ timeout: 30_000 })
 		await expect(async () => {
 			await clearDialogs(page)
 			await integrations.click()
-			await expect(integrations).toHaveAttribute('aria-selected', 'true', { timeout: 2_000 })
-			await expect(page.getByTestId('cn-integration-widget-tab-contacts')).toBeVisible({ timeout: 5_000 })
+			await expect(integrations).toHaveAttribute('aria-selected', 'true', {
+				timeout: 2_000,
+			})
+			await expect(
+				page.getByTestId('cn-integration-widget-tab-contacts'),
+			).toBeVisible({ timeout: 5_000 })
 		}).toPass({ timeout: 40_000 })
 
 		await page.getByTestId('cn-integration-widget-tab-contacts').click()
 		const groups = page.locator('.cn-contacts-tab__group')
 		await expect(groups).toHaveCount(3, { timeout: 20_000 })
 
-		const section = (title: string) => page.locator('.cn-contacts-tab__group', {
-			has: page.locator('.cn-contacts-tab__group-title', { hasText: new RegExp(`^\\s*${title}\\b`) }),
-		})
-		const expected: Array<[string, string]> = [['Applicants', PEOPLE[0].name], ['Handlers', PEOPLE[1].name], ['Other', PEOPLE[2].name]]
+		const section = (title: string) =>
+			page.locator('.cn-contacts-tab__group', {
+				has: page.locator('.cn-contacts-tab__group-title', {
+					hasText: new RegExp(`^\\s*${title}\\b`),
+				}),
+			})
+		const expected: Array<[string, string]> = [
+			['Applicants', PEOPLE[0].name],
+			['Handlers', PEOPLE[1].name],
+			['Other', PEOPLE[2].name],
+		]
 		for (const [title, name] of expected) {
 			const group = section(title)
 			await expect(group, `no "${title}" section`).toHaveCount(1)
 			await expect(group).toContainText(name)
-			for (const other of PEOPLE.map((p) => p.name).filter((n) => n !== name)) {
+			for (const other of PEOPLE.map((p) => p.name).filter(
+				(n) => n !== name,
+			)) {
 				await expect(group).not.toContainText(other)
 			}
 		}

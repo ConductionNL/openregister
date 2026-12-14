@@ -131,7 +131,11 @@ export const useAuditTrailStore = defineStore('auditTrail', {
 		 * @spec openspec/changes/archive/2026-12-05-settings-change-audit/tasks.md
 		 */
 		setAuditTrailCategory(category) {
-			this.auditTrailCategory = ['administrative', 'settings'].includes(category) ? category : 'domain'
+			this.auditTrailCategory = ['administrative', 'settings'].includes(
+				category,
+			)
+				? category
+				: 'domain'
 		},
 
 		/**
@@ -145,7 +149,11 @@ export const useAuditTrailStore = defineStore('auditTrail', {
 		listFilters() {
 			if (this.auditTrailCategory === 'settings') {
 				// Settings changes are administrative rows whose action is settings.*.
-				return { ...this.auditTrailFilters, category: 'administrative', action: 'settings.*' }
+				return {
+					...this.auditTrailFilters,
+					category: 'administrative',
+					action: 'settings.*',
+				}
 			}
 			if (this.auditTrailCategory !== 'administrative') {
 				return this.auditTrailFilters

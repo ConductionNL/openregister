@@ -93,7 +93,11 @@ async function apiAs(user: string, password: string): Promise<APIRequestContext>
  * @param as Who creates it.
  * @param data The decision.
  */
-async function decision(as: APIRequestContext, data: Record<string, unknown>, schema = schemaId): Promise<void> {
+async function decision(
+	as: APIRequestContext,
+	data: Record<string, unknown>,
+	schema = schemaId,
+): Promise<void> {
 	const answer = await as.post(`${API}/objects/${registerId}/${schema}`, { data })
 	expect(answer.status(), await answer.text()).toBeLessThan(300)
 	ids[String(data.titel)] = String((await answer.json())['@self'].id)
@@ -107,7 +111,11 @@ async function decision(as: APIRequestContext, data: Record<string, unknown>, sc
  * @param user The user.
  * @param password The password.
  */
-async function signedIn(browser: Browser, user: string, password: string): Promise<Page> {
+async function signedIn(
+	browser: Browser,
+	user: string,
+	password: string,
+): Promise<Page> {
 	const context = await browser.newContext({
 		baseURL: BASE,
 		viewport: { width: 1600, height: 1000 },
@@ -120,7 +128,10 @@ async function signedIn(browser: Browser, user: string, password: string): Promi
 	await context.addInitScript(() => {
 		const read = Storage.prototype.getItem
 		Storage.prototype.getItem = function (key: string) {
-			if (typeof key === 'string' && key.startsWith('cn-support-dialog-shown:')) {
+			if (
+				typeof key === 'string'
+				&& key.startsWith('cn-support-dialog-shown:')
+			) {
 				return '1'
 			}
 			return read.call(this, key)
@@ -139,8 +150,15 @@ async function signedIn(browser: Browser, user: string, password: string): Promi
  * @param page The page.
  * @param title The decision whose link is opened.
  */
-async function openDecision(page: Page, title: string, schema = SCHEMA): Promise<void> {
-	await page.goto(`/index.php/apps/openregister/objects/${REGISTER}/${schema}/${ids[title]}`, { waitUntil: 'domcontentloaded' })
+async function openDecision(
+	page: Page,
+	title: string,
+	schema = SCHEMA,
+): Promise<void> {
+	await page.goto(
+		`/index.php/apps/openregister/objects/${REGISTER}/${schema}/${ids[title]}`,
+		{ waitUntil: 'domcontentloaded' },
+	)
 }
 
 /**
@@ -150,24 +168,48 @@ async function openDecision(page: Page, title: string, schema = SCHEMA): Promise
  * @param expected How many rows to wait for.
  */
 async function listedTitles(page: Page, expected: number): Promise<string[]> {
-	const list = page.locator('.app-content-list, [class*="app-content-list"]').first()
-	const byId = Object.fromEntries(Object.entries(ids).map(([title, id]) => [id, title]))
-	await expect.poll(async () => {
-		const text = await list.innerText().catch(() => '')
-		return Object.keys(byId).filter((id) => text.includes(id)).length
-	}, { timeout: 60_000 }).toBe(expected)
+	const list = page
+		.locator('.app-content-list, [class*="app-content-list"]')
+		.first()
+	const byId = Object.fromEntries(
+		Object.entries(ids).map(([title, id]) => [id, title]),
+	)
+	await expect
+		.poll(
+			async () => {
+				const text = await list.innerText().catch(() => '')
+				return Object.keys(byId).filter((id) => text.includes(id)).length
+			},
+			{ timeout: 60_000 },
+		)
+		.toBe(expected)
 	const text = await list.innerText()
-	return Object.keys(byId).filter((id) => text.includes(id)).map((id) => byId[id]).sort()
+	return Object.keys(byId)
+		.filter((id) => text.includes(id))
+		.map((id) => byId[id])
+		.sort()
 }
 
 test.beforeAll(async () => {
 	admin = await apiAs(ADMIN, ADMIN_PASS)
-	expect((await admin.post('/ocs/v2.php/cloud/groups', { form: { groupid: RAAD } })).ok()).toBeTruthy()
+	expect(
+		(
+			await admin.post('/ocs/v2.php/cloud/groups', { form: { groupid: RAAD } })
+		).ok(),
+	).toBeTruthy()
 	for (const user of [PIETER, JAN]) {
-		const added = await admin.post('/ocs/v2.php/cloud/users', { form: { userid: user, password: PASSWORD } })
+		const added = await admin.post('/ocs/v2.php/cloud/users', {
+			form: { userid: user, password: PASSWORD },
+		})
 		expect(added.ok(), await added.text()).toBeTruthy()
 	}
-	expect((await admin.post(`/ocs/v2.php/cloud/users/${JAN}/groups`, { form: { groupid: RAAD } })).ok()).toBeTruthy()
+	expect(
+		(
+			await admin.post(`/ocs/v2.php/cloud/users/${JAN}/groups`, {
+				form: { groupid: RAAD },
+			})
+		).ok(),
+	).toBeTruthy()
 
 	const schema = await admin.post(`${API}/schemas`, {
 		data: {
@@ -190,37 +232,82 @@ test.beforeAll(async () => {
 	})
 	expect(schema.status(), await schema.text()).toBeLessThan(300)
 	schemaId = Number((await schema.json()).id)
-	const tiered = { titel: { type: 'string' }, confidentialityTier: { type: 'string' } }
+	const tiered = {
+		titel: { type: 'string' },
+		confidentialityTier: { type: 'string' },
+	}
 	for (const [slug, block] of [
-		[BROKEN, { tiers: ['public', 'confidential'], tierProperty: 'confidentialityTier', clearance: { geheim: RAAD } }],
+		[
+			BROKEN,
+			{
+				tiers: ['public', 'confidential'],
+				tierProperty: 'confidentialityTier',
+				clearance: { geheim: RAAD },
+			},
+		],
 		[PLAIN, null],
 	] as Array<[string, Record<string, unknown> | null]>) {
 		const other = await admin.post(`${API}/schemas`, {
-			data: { title: slug, slug, properties: tiered, ...(block ? { 'x-openregister-confidentiality': block } : {}) },
+			data: {
+				title: slug,
+				slug,
+				properties: tiered,
+				...(block ? { 'x-openregister-confidentiality': block } : {}),
+			},
 		})
 		expect(other.status(), await other.text()).toBeLessThan(300)
 		schemaIds[slug] = Number((await other.json()).id)
 	}
 	const register = await admin.post(`${API}/registers`, {
-		data: { title: `e2e raad ${RUN}`, slug: REGISTER, schemas: [schemaId, schemaIds[BROKEN], schemaIds[PLAIN]] },
+		data: {
+			title: `e2e raad ${RUN}`,
+			slug: REGISTER,
+			schemas: [schemaId, schemaIds[BROKEN], schemaIds[PLAIN]],
+		},
 	})
 	expect(register.status(), await register.text()).toBeLessThan(300)
 	registerId = Number((await register.json()).id)
 
 	const past = new Date(Date.now() - 30 * 86_400_000).toISOString()
 	const future = new Date(Date.now() + 365 * 86_400_000).toISOString()
-	await decision(admin, { titel: 'besluit-1', confidentialityTier: 'confidential', confidentialityGround: 'Gemeentewet art. 25 (geheimhouding)' })
-	await decision(admin, { titel: 'besluit-2', confidentialityTier: 'confidential', confidentialityReleaseUntil: past })
-	await decision(admin, { titel: 'besluit-3', confidentialityTier: 'confidential', confidentialityReleaseUntil: future })
+	await decision(admin, {
+		titel: 'besluit-1',
+		confidentialityTier: 'confidential',
+		confidentialityGround: 'Gemeentewet art. 25 (geheimhouding)',
+	})
+	await decision(admin, {
+		titel: 'besluit-2',
+		confidentialityTier: 'confidential',
+		confidentialityReleaseUntil: past,
+	})
+	await decision(admin, {
+		titel: 'besluit-3',
+		confidentialityTier: 'confidential',
+		confidentialityReleaseUntil: future,
+	})
 	await decision(admin, { titel: 'besluit-4' })
 	await decision(admin, { titel: 'besluit-5', confidentialityTier: 'internal' })
-	await decision(admin, { titel: 'besluit-6', confidentialityTier: 'staatsgeheim' })
+	await decision(admin, {
+		titel: 'besluit-6',
+		confidentialityTier: 'staatsgeheim',
+	})
 	const pieter = await apiAs(PIETER, PASSWORD)
-	await decision(pieter, { titel: 'besluit-7', confidentialityTier: 'confidential' })
+	await decision(pieter, {
+		titel: 'besluit-7',
+		confidentialityTier: 'confidential',
+	})
 	await pieter.dispose()
-	await decision(admin, { titel: 'kapot-met', confidentialityTier: 'confidential' }, schemaIds[BROKEN])
+	await decision(
+		admin,
+		{ titel: 'kapot-met', confidentialityTier: 'confidential' },
+		schemaIds[BROKEN],
+	)
 	await decision(admin, { titel: 'kapot-zonder' }, schemaIds[BROKEN])
-	await decision(admin, { titel: 'open-met', confidentialityTier: 'confidential' }, schemaIds[PLAIN])
+	await decision(
+		admin,
+		{ titel: 'open-met', confidentialityTier: 'confidential' },
+		schemaIds[PLAIN],
+	)
 	await decision(admin, { titel: 'open-zonder' }, schemaIds[PLAIN])
 })
 
@@ -240,15 +327,28 @@ test.afterAll(async () => {
 	await admin.dispose()
 })
 
-test('a user without clearance lists only the released, public, internal, unknown-tier and own decisions', async ({ browser }) => {
+test('a user without clearance lists only the released, public, internal, unknown-tier and own decisions', async ({
+	browser,
+}) => {
 	const page = await signedIn(browser, PIETER, PASSWORD)
 	await openDecision(page, 'besluit-4')
-	await expect(page.locator('#content').getByText('"besluit-4"')).toBeVisible({ timeout: 60_000 })
+	await expect(page.locator('#content').getByText('"besluit-4"')).toBeVisible({
+		timeout: 60_000,
+	})
 
-	expect(await listedTitles(page, 5)).toEqual(['besluit-2', 'besluit-4', 'besluit-5', 'besluit-6', 'besluit-7'])
+	expect(await listedTitles(page, 5)).toEqual([
+		'besluit-2',
+		'besluit-4',
+		'besluit-5',
+		'besluit-6',
+		'besluit-7',
+	])
 
 	// The list's count is taken in the query: five, not seven.
-	const listed = await page.request.get(`${API}/objects/${registerId}/${schemaId}?_limit=2`, { headers: { 'OCS-APIRequest': 'true' } })
+	const listed = await page.request.get(
+		`${API}/objects/${registerId}/${schemaId}?_limit=2`,
+		{ headers: { 'OCS-APIRequest': 'true' } },
+	)
 	expect(listed.ok(), await listed.text()).toBeTruthy()
 	const body = await listed.json()
 	expect(body.total).toBe(5)
@@ -256,60 +356,96 @@ test('a user without clearance lists only the released, public, internal, unknow
 
 	// Opening a confidential, unreleased decision by its link shows nothing of it.
 	for (const hidden of ['besluit-1', 'besluit-3']) {
-		const answered = page.waitForResponse((response) => {
-			const path = new URL(response.url()).pathname
-			return path.includes('/api/') && path.endsWith(`/${ids[hidden]}`)
-		}, { timeout: 60_000 })
+		const answered = page.waitForResponse(
+			(response) => {
+				const path = new URL(response.url()).pathname
+				return path.includes('/api/') && path.endsWith(`/${ids[hidden]}`)
+			},
+			{ timeout: 60_000 },
+		)
 		await openDecision(page, hidden)
 		expect((await answered).status()).toBe(404)
-		await expect(page.getByText('No object selected')).toBeVisible({ timeout: 60_000 })
+		await expect(page.getByText('No object selected')).toBeVisible({
+			timeout: 60_000,
+		})
 		await expect(page.locator('#content')).not.toContainText(`"${hidden}"`)
-		await expect(page.locator('#content')).not.toContainText('Gemeentewet art. 25')
+		await expect(page.locator('#content')).not.toContainText(
+			'Gemeentewet art. 25',
+		)
 	}
 
 	// The released one opens.
 	await openDecision(page, 'besluit-2')
-	await expect(page.locator('#content').getByText('"besluit-2"')).toBeVisible({ timeout: 60_000 })
+	await expect(page.locator('#content').getByText('"besluit-2"')).toBeVisible({
+		timeout: 60_000,
+	})
 	await page.context().close()
 })
 
-test('a user in the clearance group lists every decision and reads the legal ground as typed', async ({ browser }) => {
+test('a user in the clearance group lists every decision and reads the legal ground as typed', async ({
+	browser,
+}) => {
 	const page = await signedIn(browser, JAN, PASSWORD)
 	await openDecision(page, 'besluit-1')
 	const detail = page.locator('#content')
 	await expect(detail.getByText('"besluit-1"')).toBeVisible({ timeout: 60_000 })
-	await expect(detail.getByText('"Gemeentewet art. 25 (geheimhouding)"')).toBeVisible()
+	await expect(
+		detail.getByText('"Gemeentewet art. 25 (geheimhouding)"'),
+	).toBeVisible()
 
-	expect(await listedTitles(page, 7)).toEqual(['besluit-1', 'besluit-2', 'besluit-3', 'besluit-4', 'besluit-5', 'besluit-6', 'besluit-7'])
+	expect(await listedTitles(page, 7)).toEqual([
+		'besluit-1',
+		'besluit-2',
+		'besluit-3',
+		'besluit-4',
+		'besluit-5',
+		'besluit-6',
+		'besluit-7',
+	])
 	await page.context().close()
 })
 
-test('the administrator lists every decision regardless of clearance', async ({ browser }) => {
+test('the administrator lists every decision regardless of clearance', async ({
+	browser,
+}) => {
 	const page = await signedIn(browser, ADMIN, ADMIN_PASS)
 	await openDecision(page, 'besluit-3')
-	await expect(page.locator('#content').getByText('"besluit-3"')).toBeVisible({ timeout: 60_000 })
+	await expect(page.locator('#content').getByText('"besluit-3"')).toBeVisible({
+		timeout: 60_000,
+	})
 	expect(await listedTitles(page, 7)).toHaveLength(7)
 	await page.context().close()
 })
 
-test('an invalid block hides every tiered record, and a schema without a block is untouched', async ({ browser }) => {
+test('an invalid block hides every tiered record, and a schema without a block is untouched', async ({
+	browser,
+}) => {
 	const page = await signedIn(browser, PIETER, PASSWORD)
 
 	// The invalid block fails closed: the tiered record is gone, the untiered one stays.
 	await openDecision(page, 'kapot-zonder', BROKEN)
-	await expect(page.locator('#content').getByText('"kapot-zonder"')).toBeVisible({ timeout: 60_000 })
+	await expect(page.locator('#content').getByText('"kapot-zonder"')).toBeVisible({
+		timeout: 60_000,
+	})
 	expect(await listedTitles(page, 1)).toEqual(['kapot-zonder'])
-	const answered = page.waitForResponse((response) => {
-		const path = new URL(response.url()).pathname
-		return path.includes('/api/') && path.endsWith(`/${ids['kapot-met']}`)
-	}, { timeout: 60_000 })
+	const answered = page.waitForResponse(
+		(response) => {
+			const path = new URL(response.url()).pathname
+			return path.includes('/api/') && path.endsWith(`/${ids['kapot-met']}`)
+		},
+		{ timeout: 60_000 },
+	)
 	await openDecision(page, 'kapot-met', BROKEN)
 	expect((await answered).status()).toBe(404)
-	await expect(page.getByText('No object selected')).toBeVisible({ timeout: 60_000 })
+	await expect(page.getByText('No object selected')).toBeVisible({
+		timeout: 60_000,
+	})
 
 	// Without a block a tier value means nothing: both records are listed and open.
 	await openDecision(page, 'open-met', PLAIN)
-	await expect(page.locator('#content').getByText('"open-met"')).toBeVisible({ timeout: 60_000 })
+	await expect(page.locator('#content').getByText('"open-met"')).toBeVisible({
+		timeout: 60_000,
+	})
 	expect(await listedTitles(page, 2)).toEqual(['open-met', 'open-zonder'])
 	await page.context().close()
 })

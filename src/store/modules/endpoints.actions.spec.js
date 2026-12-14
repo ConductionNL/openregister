@@ -66,13 +66,17 @@ describe('endpoint store — list, delete and test actions', () => {
 	})
 
 	it('updateEndpoint refuses an item without an id before any request', () => {
-		expect(() => store.updateEndpoint({ name: 'x' })).toThrow('Endpoint ID is required for update')
+		expect(() => store.updateEndpoint({ name: 'x' })).toThrow(
+			'Endpoint ID is required for update',
+		)
 		expect(global.fetch).not.toHaveBeenCalled()
 	})
 
 	describe('deleteEndpoint', () => {
 		it('refuses an item without an id before any request', () => {
-			expect(() => store.deleteEndpoint({})).toThrow('Endpoint ID is required for deletion')
+			expect(() => store.deleteEndpoint({})).toThrow(
+				'Endpoint ID is required for deletion',
+			)
 			expect(global.fetch).not.toHaveBeenCalled()
 		})
 
@@ -83,7 +87,10 @@ describe('endpoint store — list, delete and test actions', () => {
 				.mockResolvedValueOnce(answer(true, { results: [] }))
 			await store.deleteEndpoint({ id: 4 })
 			await flush()
-			expect(global.fetch).toHaveBeenNthCalledWith(1, `${API}/4`, { method: 'DELETE', headers: { requesttoken: 'test-request-token' } })
+			expect(global.fetch).toHaveBeenNthCalledWith(1, `${API}/4`, {
+				method: 'DELETE',
+				headers: { requesttoken: 'test-request-token' },
+			})
 			expect(global.fetch).toHaveBeenNthCalledWith(2, API, { method: 'GET' })
 			expect(store.endpointItem).toBeNull()
 			expect(store.endpointList).toEqual([])
@@ -99,8 +106,13 @@ describe('endpoint store — list, delete and test actions', () => {
 		it('rejects and logs when the server refuses, leaving the active item', async () => {
 			store.setEndpointItem({ id: 4 })
 			global.fetch.mockResolvedValue(answer(false))
-			await expect(store.deleteEndpoint({ id: 4 })).rejects.toThrow('Failed to delete endpoint')
-			expect(errorSpy).toHaveBeenCalledWith('Error deleting endpoint:', expect.any(Error))
+			await expect(store.deleteEndpoint({ id: 4 })).rejects.toThrow(
+				'Failed to delete endpoint',
+			)
+			expect(errorSpy).toHaveBeenCalledWith(
+				'Error deleting endpoint:',
+				expect.any(Error),
+			)
 			expect(store.endpointItem).toEqual({ id: 4 })
 			expect(global.fetch).toHaveBeenCalledTimes(1)
 		})
@@ -108,16 +120,24 @@ describe('endpoint store — list, delete and test actions', () => {
 
 	describe('testEndpoint', () => {
 		it('refuses an item without an id before any request', () => {
-			expect(() => store.testEndpoint({})).toThrow('Endpoint ID is required for testing')
+			expect(() => store.testEndpoint({})).toThrow(
+				'Endpoint ID is required for testing',
+			)
 			expect(global.fetch).not.toHaveBeenCalled()
 		})
 
 		it('POSTs the test data wrapped in { data } and returns the answer', async () => {
 			global.fetch.mockResolvedValue(answer(true, { status: 200, body: 'ok' }))
-			await expect(store.testEndpoint({ id: 3 }, { q: 1 })).resolves.toEqual({ status: 200, body: 'ok' })
+			await expect(store.testEndpoint({ id: 3 }, { q: 1 })).resolves.toEqual({
+				status: 200,
+				body: 'ok',
+			})
 			expect(global.fetch).toHaveBeenCalledWith(`${API}/3/test`, {
 				method: 'POST',
-				headers: { 'Content-Type': 'application/json', requesttoken: 'test-request-token' },
+				headers: {
+					'Content-Type': 'application/json',
+					requesttoken: 'test-request-token',
+				},
 				body: JSON.stringify({ data: { q: 1 } }),
 			})
 		})
@@ -132,10 +152,16 @@ describe('endpoint store — list, delete and test actions', () => {
 			[{ error: 'bad mapping', message: 'm' }, 'bad mapping'],
 			[{ message: 'timeout' }, 'timeout'],
 			[{}, 'Failed to test endpoint'],
-		])('rejects a failed test with the server reason %j', async (body, reason) => {
-			global.fetch.mockResolvedValue(answer(false, body))
-			await expect(store.testEndpoint({ id: 3 })).rejects.toThrow(reason)
-			expect(errorSpy).toHaveBeenCalledWith('Error testing endpoint:', expect.any(Error))
-		})
+		])(
+			'rejects a failed test with the server reason %j',
+			async (body, reason) => {
+				global.fetch.mockResolvedValue(answer(false, body))
+				await expect(store.testEndpoint({ id: 3 })).rejects.toThrow(reason)
+				expect(errorSpy).toHaveBeenCalledWith(
+					'Error testing endpoint:',
+					expect.any(Error),
+				)
+			},
+		)
 	})
 })

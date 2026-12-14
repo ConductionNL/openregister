@@ -68,8 +68,18 @@ afterEach(() => jest.restoreAllMocks())
 
 describe('ImportConfiguration form (golden)', () => {
 	it.each([
-		['both tokens', () => Promise.resolve({ data: { github_token: '***', gitlab_token: 'x' } })],
-		['empty tokens', () => Promise.resolve({ data: { github_token: '', gitlab_token: null } })],
+		[
+			'both tokens',
+			() =>
+				Promise.resolve({
+					data: { github_token: '***', gitlab_token: 'x' },
+				}),
+		],
+		[
+			'empty tokens',
+			() =>
+				Promise.resolve({ data: { github_token: '', gitlab_token: null } }),
+		],
 		['no tokens', () => Promise.resolve({ data: {} })],
 		['a failed check', () => Promise.reject(new Error('down'))],
 	])('checks the tokens with %s', async (name, answer) => {
@@ -102,9 +112,19 @@ describe('ImportConfiguration form (golden)', () => {
 		['reports a failure without a message', () => Promise.reject({})],
 	])('searches and %s', async (name, answer) => {
 		configurationStore.discoverConfigurations.mockImplementation(answer)
-		const ctx = context({ searchSource: 'github', searchQuery: 'q', searchResults: ['old'], error: 'old', searchError: 'old' })
+		const ctx = context({
+			searchSource: 'github',
+			searchQuery: 'q',
+			searchResults: ['old'],
+			error: 'old',
+			searchError: 'old',
+		})
 		const pending = ctx.searchConfigurations()
-		const during = { loading: ctx.searchLoading, results: ctx.searchResults, hasSearched: ctx.hasSearched }
+		const during = {
+			loading: ctx.searchLoading,
+			results: ctx.searchResults,
+			hasSearched: ctx.hasSearched,
+		}
 		await pending
 		expect({
 			calls: configurationStore.discoverConfigurations.mock.calls,
@@ -118,7 +138,10 @@ describe('ImportConfiguration form (golden)', () => {
 
 	it.each([
 		['imports the file', () => Promise.resolve({ data: { ok: true } })],
-		['refuses an error answer', () => Promise.resolve({ data: { error: 'Invalid file' } })],
+		[
+			'refuses an error answer',
+			() => Promise.resolve({ data: { error: 'Invalid file' } }),
+		],
 	])('uploads a file and %s', async (name, answer) => {
 		axios.post.mockImplementation(answer)
 		const file = new File(['{}'], 'c.json', { type: 'application/json' })
@@ -132,7 +155,10 @@ describe('ImportConfiguration form (golden)', () => {
 		const [url, form, options] = axios.post.mock.calls[0]
 		expect({
 			url,
-			fields: [...form.entries()].map(([key, value]) => [key, typeof value === 'string' ? value : value.name]),
+			fields: [...form.entries()].map(([key, value]) => [
+				key,
+				typeof value === 'string' ? value : value.name,
+			]),
 			options,
 			outcome,
 		}).toMatchSnapshot()

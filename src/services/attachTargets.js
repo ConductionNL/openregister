@@ -29,7 +29,9 @@ export function declaredAttachTargets(manifest) {
 	if (!Array.isArray(declared)) {
 		return null
 	}
-	const slugs = [...new Set(declared.map(attachTargetSlug).filter((slug) => slug !== ''))]
+	const slugs = [
+		...new Set(declared.map(attachTargetSlug).filter((slug) => slug !== '')),
+	]
 	return slugs.length > 0 ? slugs : null
 }
 
@@ -58,7 +60,9 @@ export async function loadDeclaredAttachTargets(app) {
 		return null
 	}
 	try {
-		const { data } = await axios.get(generateUrl('/apps/openregister/api/v1/manifest/{app}', { app }))
+		const { data } = await axios.get(
+			generateUrl('/apps/openregister/api/v1/manifest/{app}', { app }),
+		)
 		return declaredAttachTargets(data)
 	} catch {
 		return null

@@ -205,7 +205,10 @@ test.describe('computed-values-authored', () => {
 		})
 
 		// "Add property" is an item of the schema's Actions menu.
-		await page.getByRole('button', { name: 'Actions', exact: true }).first().click()
+		await page
+			.getByRole('button', { name: 'Actions', exact: true })
+			.first()
+			.click()
 		await page.locator('[data-testid="add-schema-property"]').first().click()
 
 		const toggle = page.locator('[data-testid="property-calculation-toggle"]')

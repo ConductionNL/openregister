@@ -31,11 +31,14 @@ test.use(fs.existsSync(STORAGE_STATE) ? { storageState: STORAGE_STATE } : {})
 const APP = '/index.php/apps/openregister'
 
 /** Every search term the page asks the files list for, with the moment it asked. */
-function recordSearches(page: Page): Array<{ term: string, at: number }> {
-	const asked: Array<{ term: string, at: number }> = []
+function recordSearches(page: Page): Array<{ term: string; at: number }> {
+	const asked: Array<{ term: string; at: number }> = []
 	page.on('request', (req) => {
 		const url = new URL(req.url())
-		if (req.method() === 'GET' && /\/apps\/openregister\/api\/v1\/files$/.test(url.pathname)) {
+		if (
+			req.method() === 'GET'
+			&& /\/apps\/openregister\/api\/v1\/files$/.test(url.pathname)
+		) {
 			const term = url.searchParams.get('search')
 			if (term) {
 				asked.push({ term, at: Date.now() })
@@ -60,7 +63,9 @@ async function searchField(page: Page) {
 }
 
 test.describe('the files search waits for the typing to stop', () => {
-	test('one keystroke asks the list once, not before half a second', async ({ page }) => {
+	test('one keystroke asks the list once, not before half a second', async ({
+		page,
+	}) => {
 		const asked = recordSearches(page)
 		const field = await searchField(page)
 
@@ -76,7 +81,9 @@ test.describe('the files search waits for the typing to stop', () => {
 		expect(asked).toHaveLength(1)
 	})
 
-	test('a quickly typed word asks the list once, with the whole word', async ({ page }) => {
+	test('a quickly typed word asks the list once, with the whole word', async ({
+		page,
+	}) => {
 		const asked = recordSearches(page)
 		const field = await searchField(page)
 
@@ -92,11 +99,19 @@ const RUN = makeRunId()
 const created: number[] = []
 
 /** Create a disabled webhook that points nowhere real; returns its name. */
-async function seedWebhook(request: APIRequestContext, suffix: string): Promise<string> {
+async function seedWebhook(
+	request: APIRequestContext,
+	suffix: string,
+): Promise<string> {
 	const name = `${RUN}-${suffix}`
 	const resp = await request.post(`${APP}/api/webhooks`, {
 		headers: { 'Content-Type': 'application/json', Accept: 'application/json' },
-		data: { name, url: `https://hooks.invalid/${suffix}`, events: ['object.created'], enabled: false },
+		data: {
+			name,
+			url: `https://hooks.invalid/${suffix}`,
+			events: ['object.created'],
+			enabled: false,
+		},
 	})
 	expect(resp.status(), `seed webhook ${name}`).toBeLessThan(300)
 	created.push((await resp.json()).id)

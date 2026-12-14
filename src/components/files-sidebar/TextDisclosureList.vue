@@ -8,12 +8,24 @@
 			<NcLoadingIcon :size="20" />
 		</p>
 
-		<p v-else-if="failed" class="text-disclosures__note text-disclosures__note--error">
-			{{ t('openregister', 'Could not load where the text of this file was sent') }}
+		<p
+			v-else-if="failed"
+			class="text-disclosures__note text-disclosures__note--error">
+			{{
+				t(
+					'openregister',
+					'Could not load where the text of this file was sent',
+				)
+			}}
 		</p>
 
 		<p v-else-if="disclosures.length === 0" class="text-disclosures__note">
-			{{ t('openregister', 'The text of this file was not sent outside this server.') }}
+			{{
+				t(
+					'openregister',
+					'The text of this file was not sent outside this server.',
+				)
+			}}
 		</p>
 
 		<ul v-else class="text-disclosures__list">
@@ -21,11 +33,17 @@
 				v-for="(disclosure, index) in disclosures"
 				:key="index"
 				class="text-disclosures__item">
-				<span class="text-disclosures__service">{{ disclosure.service }}</span>
+				<span class="text-disclosures__service">{{
+					disclosure.service
+				}}</span>
 				<span class="text-disclosures__host">{{ disclosure.host }}</span>
 				<span class="text-disclosures__meta">
-					<time :datetime="disclosure.at">{{ formatMoment(disclosure.at) }}</time>
-					<span class="text-disclosures__bytes">{{ formatSize(disclosure.bytes) }}</span>
+					<time :datetime="disclosure.at">{{
+						formatMoment(disclosure.at)
+					}}</time>
+					<span class="text-disclosures__bytes">{{
+						formatSize(disclosure.bytes)
+					}}</span>
 				</span>
 			</li>
 		</ul>

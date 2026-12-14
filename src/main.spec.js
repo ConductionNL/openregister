@@ -49,26 +49,50 @@ jest.mock('vue-router', () => ({
 	createWebHistory: jest.fn((base) => ({ base })),
 }))
 jest.mock('./App.vue', () => ({ __esModule: true, default: { name: 'App' } }))
-jest.mock('./customComponents.js', () => ({ __esModule: true, default: { AddIntegration: 'x' } }))
+jest.mock('./customComponents.js', () => ({
+	__esModule: true,
+	default: { AddIntegration: 'x' },
+}))
 jest.mock('./icons.js', () => ({ __esModule: true, default: { Database: 'icon' } }))
-jest.mock('./integrations/bootstrap.js', () => ({ __esModule: true, ensureIntegrationRegistry: jest.fn() }))
+jest.mock('./integrations/bootstrap.js', () => ({
+	__esModule: true,
+	ensureIntegrationRegistry: jest.fn(),
+}))
 jest.mock('./manifest.json', () => ({ pages: [], menu: [], version: 'base' }))
 jest.mock('./menu-layout.json', () => ({ relocations: [] }))
 jest.mock('./pinia.js', () => ({ __esModule: true, default: { pinia: true } }))
-jest.mock('./registry.js', () => ({ __esModule: true, default: { Dashboard: { kind: 'page' } } }))
-jest.mock('./services/libraryTranslations.js', () => ({ __esModule: true, registerLibraryTranslations: jest.fn() }))
-jest.mock('./views/task/FlowTaskDetail.vue', () => ({ __esModule: true, default: { name: 'FlowTaskDetail' } }))
-jest.mock('./views/flows/FlowRunDetail.vue', () => ({ __esModule: true, default: { name: 'FlowRunDetail' } }))
-jest.mock('./views/flows/FlowOverview.vue', () => ({ __esModule: true, default: { name: 'FlowOverview' } }))
+jest.mock('./registry.js', () => ({
+	__esModule: true,
+	default: { Dashboard: { kind: 'page' } },
+}))
+jest.mock('./services/libraryTranslations.js', () => ({
+	__esModule: true,
+	registerLibraryTranslations: jest.fn(),
+}))
+jest.mock('./views/task/FlowTaskDetail.vue', () => ({
+	__esModule: true,
+	default: { name: 'FlowTaskDetail' },
+}))
+jest.mock('./views/flows/FlowRunDetail.vue', () => ({
+	__esModule: true,
+	default: { name: 'FlowRunDetail' },
+}))
+jest.mock('./views/flows/FlowOverview.vue', () => ({
+	__esModule: true,
+	default: { name: 'FlowOverview' },
+}))
 
 // `require.context` is a webpack build-time API; jest's per-module `require`
 // has no own `context`, so the lookup falls through to the Function.prototype
 // of the realm that built it (jest's outer realm, not the test sandbox).
 const RUNTIME_FUNCTION_PROTO = Object.getPrototypeOf(require)
 const FRAGMENTS = { './b.json': { pages: ['b'] }, './a.json': { pages: ['a'] } }
-const fragmentCtx = Object.assign(jest.fn((key) => FRAGMENTS[key]), {
-	keys: () => Object.keys(FRAGMENTS),
-})
+const fragmentCtx = Object.assign(
+	jest.fn((key) => FRAGMENTS[key]),
+	{
+		keys: () => Object.keys(FRAGMENTS),
+	},
+)
 const requireContext = jest.fn(() => fragmentCtx)
 
 /**
@@ -114,7 +138,11 @@ describe('main entry', () => {
 	let errorSpy
 
 	beforeAll(() => {
-		Object.defineProperty(RUNTIME_FUNCTION_PROTO, 'context', { value: requireContext, configurable: true, writable: true })
+		Object.defineProperty(RUNTIME_FUNCTION_PROTO, 'context', {
+			value: requireContext,
+			configurable: true,
+			writable: true,
+		})
 	})
 
 	afterAll(() => {
@@ -142,15 +170,23 @@ describe('main entry', () => {
 			expect(bootstrap.ensureIntegrationRegistry).toHaveBeenCalledTimes(1)
 			expect(lib.registerIcons).toHaveBeenCalledWith({ Database: 'icon' })
 			expect(lib.registerBuiltinDashboardWidgets).toHaveBeenCalledTimes(1)
-			expect(l10n.registerLibraryTranslations.mock.invocationCallOrder[0])
-				.toBeLessThan(bootstrap.ensureIntegrationRegistry.mock.invocationCallOrder[0])
-			expect(app.mount.mock.invocationCallOrder[0])
-				.toBeGreaterThan(lib.registerBuiltinDashboardWidgets.mock.invocationCallOrder[0])
+			expect(
+				l10n.registerLibraryTranslations.mock.invocationCallOrder[0],
+			).toBeLessThan(
+				bootstrap.ensureIntegrationRegistry.mock.invocationCallOrder[0],
+			)
+			expect(app.mount.mock.invocationCallOrder[0]).toBeGreaterThan(
+				lib.registerBuiltinDashboardWidgets.mock.invocationCallOrder[0],
+			)
 		})
 
 		it('merges the manifest fragments in sorted key order with the menu layout', async () => {
 			const { lib } = await boot()
-			expect(requireContext).toHaveBeenCalledWith('./manifest.d/', false, /\.json$/)
+			expect(requireContext).toHaveBeenCalledWith(
+				'./manifest.d/',
+				false,
+				/\.json$/,
+			)
 			expect(lib.buildManifest).toHaveBeenCalledWith(
 				{ pages: [], menu: [], version: 'base' },
 				[{ pages: ['a'] }, { pages: ['b'] }],
@@ -164,7 +200,10 @@ describe('main entry', () => {
 				methods: { t: expect.any(Function), n: expect.any(Function) },
 			})
 			expect(app.use).toHaveBeenNthCalledWith(1, { pinia: true })
-			expect(app.use).toHaveBeenNthCalledWith(2, router.createRouter.mock.results[0].value)
+			expect(app.use).toHaveBeenNthCalledWith(
+				2,
+				router.createRouter.mock.results[0].value,
+			)
 			expect(app.mount).toHaveBeenCalledWith('#openregister')
 		})
 
@@ -172,7 +211,9 @@ describe('main entry', () => {
 			const { vue, lib } = await boot()
 			const rendered = vue.createApp.mock.calls[0][0].render()
 			expect(rendered.component).toEqual({ name: 'App' })
-			expect(rendered.props.manifest).toBe(lib.buildManifest.mock.results[0].value)
+			expect(rendered.props.manifest).toBe(
+				lib.buildManifest.mock.results[0].value,
+			)
 			expect(rendered.props.registry).toEqual({
 				Dashboard: { kind: 'page' },
 				AddIntegration: { kind: 'handler', handler: 'x' },
@@ -187,57 +228,113 @@ describe('main entry', () => {
 		it('maps every manifest page to the page renderer, with props only on parameterised routes', async () => {
 			const { routerOpts } = await boot()
 			const [dashboard, detail] = routerOpts.routes
-			expect(dashboard).toEqual({ name: 'dashboard', path: '/', component: { name: 'CnPageRenderer' }, props: false })
-			expect(detail).toEqual({ name: 'register-detail', path: '/registers/:id', component: { name: 'CnPageRenderer' }, props: true })
+			expect(dashboard).toEqual({
+				name: 'dashboard',
+				path: '/',
+				component: { name: 'CnPageRenderer' },
+				props: false,
+			})
+			expect(detail).toEqual({
+				name: 'register-detail',
+				path: '/registers/:id',
+				component: { name: 'CnPageRenderer' },
+				props: true,
+			})
 		})
 
 		it('adds the catch-all redirect and the three native-entity deep links', async () => {
 			const { routerOpts } = await boot()
-			const byPath = Object.fromEntries(routerOpts.routes.map((r) => [r.path, r]))
-			expect(byPath['/:pathMatch(.*)*']).toEqual({ path: '/:pathMatch(.*)*', redirect: '/' })
-			expect(byPath['/flow-tasks/:uuid']).toMatchObject({ name: 'flow-task-detail', props: true })
-			expect(byPath['/flow-runs/:uuid']).toMatchObject({ name: 'flow-run-detail', props: true })
-			expect(byPath['/flows/:id/overview']).toMatchObject({ name: 'flow-overview', props: true })
-			expect(byPath['/flows/:id/progress']).toMatchObject({ name: 'flow-progress', props: true })
+			const byPath = Object.fromEntries(
+				routerOpts.routes.map((r) => [r.path, r]),
+			)
+			expect(byPath['/:pathMatch(.*)*']).toEqual({
+				path: '/:pathMatch(.*)*',
+				redirect: '/',
+			})
+			expect(byPath['/flow-tasks/:uuid']).toMatchObject({
+				name: 'flow-task-detail',
+				props: true,
+			})
+			expect(byPath['/flow-runs/:uuid']).toMatchObject({
+				name: 'flow-run-detail',
+				props: true,
+			})
+			expect(byPath['/flows/:id/overview']).toMatchObject({
+				name: 'flow-overview',
+				props: true,
+			})
+			expect(byPath['/flows/:id/progress']).toMatchObject({
+				name: 'flow-progress',
+				props: true,
+			})
 			expect(routerOpts.routes).toHaveLength(7)
 		})
 
 		it('lazily loads each deep-link view', async () => {
 			const { routerOpts } = await boot()
-			const load = (name) => routerOpts.routes.find((r) => r.name === name).component()
-			await expect(load('flow-task-detail')).resolves.toMatchObject({ default: { name: 'FlowTaskDetail' } })
-			await expect(load('flow-run-detail')).resolves.toMatchObject({ default: { name: 'FlowRunDetail' } })
-			await expect(load('flow-overview')).resolves.toMatchObject({ default: { name: 'FlowOverview' } })
+			const load = (name) =>
+				routerOpts.routes.find((r) => r.name === name).component()
+			await expect(load('flow-task-detail')).resolves.toMatchObject({
+				default: { name: 'FlowTaskDetail' },
+			})
+			await expect(load('flow-run-detail')).resolves.toMatchObject({
+				default: { name: 'FlowRunDetail' },
+			})
+			await expect(load('flow-overview')).resolves.toMatchObject({
+				default: { name: 'FlowOverview' },
+			})
 		})
 
 		it('turns a legacy hash link into the history path before the router reads it', async () => {
 			// openregister#2942: `#/schemas/5` from the hash-mode days fell through to the Dashboard.
-			window.history.pushState({}, '', '/index.php/apps/openregister/#/schemas/5')
+			window.history.pushState(
+				{},
+				'',
+				'/index.php/apps/openregister/#/schemas/5',
+			)
 			await boot()
-			expect(window.location.pathname).toBe('/index.php/apps/openregister/schemas/5')
+			expect(window.location.pathname).toBe(
+				'/index.php/apps/openregister/schemas/5',
+			)
 			expect(window.location.hash).toBe('')
 		})
 
 		it('leaves a plain path and an in-page anchor alone', async () => {
-			window.history.pushState({}, '', '/index.php/apps/openregister/registers/5#section')
+			window.history.pushState(
+				{},
+				'',
+				'/index.php/apps/openregister/registers/5#section',
+			)
 			await boot()
-			expect(window.location.pathname).toBe('/index.php/apps/openregister/registers/5')
+			expect(window.location.pathname).toBe(
+				'/index.php/apps/openregister/registers/5',
+			)
 			expect(window.location.hash).toBe('#section')
 		})
 
 		it('bases history on the app path found in the page URL', async () => {
-			window.history.pushState({}, '', '/index.php/apps/openregister/registers/5')
+			window.history.pushState(
+				{},
+				'',
+				'/index.php/apps/openregister/registers/5',
+			)
 			const { router } = await boot()
-			expect(router.createWebHistory).toHaveBeenCalledWith('/index.php/apps/openregister')
+			expect(router.createWebHistory).toHaveBeenCalledWith(
+				'/index.php/apps/openregister',
+			)
 		})
 
 		it('falls back to generateUrl when the page URL has no app path', async () => {
 			window.history.pushState({}, '', '/somewhere/else')
 			const { router } = await boot()
-			expect(router.createWebHistory).toHaveBeenCalledWith('/index.php/apps/openregister')
+			expect(router.createWebHistory).toHaveBeenCalledWith(
+				'/index.php/apps/openregister',
+			)
 			window.history.pushState({}, '', '/custom/apps/openregister')
 			const again = await boot()
-			expect(again.router.createWebHistory).toHaveBeenCalledWith('/custom/apps/openregister')
+			expect(again.router.createWebHistory).toHaveBeenCalledWith(
+				'/custom/apps/openregister',
+			)
 		})
 	})
 
@@ -259,7 +356,12 @@ describe('main entry', () => {
 			window.OCA = { OpenRegister: { integrations: registry } }
 			global.OC = { appswebroots: { openconnector: '/apps/openconnector' } }
 			await boot()
-			expect(registry.register.mock.calls.map(([d]) => d.id)).toEqual(['xwiki', 'opencorporates', 'brp-haalcentraal', 'message-dispatch'])
+			expect(registry.register.mock.calls.map(([d]) => d.id)).toEqual([
+				'xwiki',
+				'opencorporates',
+				'brp-haalcentraal',
+				'message-dispatch',
+			])
 			expect(registry.register).toHaveBeenCalledWith({
 				id: 'xwiki',
 				label: 'Articles',
@@ -280,7 +382,9 @@ describe('main entry', () => {
 			global.OC = { appswebroots: { openconnector: '/a', integriq: '/b' } }
 			await boot()
 			expect(registry.register).toHaveBeenCalledTimes(5)
-			registry.register.mock.calls.forEach(([d]) => expect(d.requiredApp).toBe('integriq'))
+			registry.register.mock.calls.forEach(([d]) =>
+				expect(d.requiredApp).toBe('integriq'),
+			)
 		})
 
 		it('defaults to integriq when no connector app is installed or OC is absent', async () => {
@@ -302,14 +406,27 @@ describe('main entry', () => {
 			window.OCA = { OpenRegister: { integrations: registry } }
 			const broken = new Error('no webroots')
 			global.OC = {}
-			Object.defineProperty(global.OC, 'appswebroots', { get: () => { throw broken } })
+			Object.defineProperty(global.OC, 'appswebroots', {
+				get: () => {
+					throw broken
+				},
+			})
 			await boot()
-			expect(warnSpy).toHaveBeenCalledWith('[main] could not resolve the connector app id', broken)
+			expect(warnSpy).toHaveBeenCalledWith(
+				'[main] could not resolve the connector app id',
+				broken,
+			)
 			expect(registry.register.mock.calls[0][0].requiredApp).toBe('integriq')
 		})
 
 		it('registers nothing when every descriptor is already present', async () => {
-			const registry = fakeRegistry(['xwiki', 'kvk', 'opencorporates', 'brp-haalcentraal', 'message-dispatch'])
+			const registry = fakeRegistry([
+				'xwiki',
+				'kvk',
+				'opencorporates',
+				'brp-haalcentraal',
+				'message-dispatch',
+			])
 			window.OCA = { OpenRegister: { integrations: registry } }
 			await boot()
 			expect(registry.has).toHaveBeenCalledTimes(5)
@@ -319,19 +436,32 @@ describe('main entry', () => {
 		it('logs, without breaking the boot, when registering a descriptor fails', async () => {
 			const registry = fakeRegistry()
 			const failure = new Error('duplicate id')
-			registry.register.mockImplementation(() => { throw failure })
+			registry.register.mockImplementation(() => {
+				throw failure
+			})
 			window.OCA = { OpenRegister: { integrations: registry } }
 			const { app } = await boot()
-			expect(errorSpy).toHaveBeenCalledWith('[main] failed to register generic integration descriptors', failure)
+			expect(errorSpy).toHaveBeenCalledWith(
+				'[main] failed to register generic integration descriptors',
+				failure,
+			)
 			expect(app.mount).toHaveBeenCalledWith('#openregister')
 		})
 
 		it('logs, without breaking the boot, when reading the registry throws', async () => {
 			const failure = new Error('hostile OCA')
 			window.OCA = {}
-			Object.defineProperty(window.OCA, 'OpenRegister', { get: () => { throw failure }, configurable: true })
+			Object.defineProperty(window.OCA, 'OpenRegister', {
+				get: () => {
+					throw failure
+				},
+				configurable: true,
+			})
 			const { app } = await boot()
-			expect(errorSpy).toHaveBeenCalledWith('[main] integration registry guard failed', failure)
+			expect(errorSpy).toHaveBeenCalledWith(
+				'[main] integration registry guard failed',
+				failure,
+			)
 			expect(app.mount).toHaveBeenCalledWith('#openregister')
 		})
 	})

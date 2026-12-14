@@ -47,7 +47,10 @@ const PROPERTIES = {
 }
 
 /** Build an API context authenticated as one user. */
-async function contextFor(user: string, password: string): Promise<APIRequestContext> {
+async function contextFor(
+	user: string,
+	password: string,
+): Promise<APIRequestContext> {
 	return pwRequest.newContext({
 		baseURL: BASE,
 		extraHTTPHeaders: {
@@ -61,7 +64,14 @@ async function contextFor(user: string, password: string): Promise<APIRequestCon
 /** An object body with the fields that move on every read taken out. */
 function stable(body: Record<string, any>): Record<string, any> {
 	const self = { ...(body['@self'] ?? {}) }
-	for (const volatile of ['key', 'unread', 'watching', 'watcherCount', 'favourite', 'access']) {
+	for (const volatile of [
+		'key',
+		'unread',
+		'watching',
+		'watcherCount',
+		'favourite',
+		'access',
+	]) {
 		delete self[volatile]
 	}
 
@@ -86,7 +96,10 @@ test.describe('a case fetched by its composite key', () => {
 		outsider = await contextFor(OUTSIDER, OUTSIDER_PASS)
 
 		const seeded = await outsider.get(`${API}/registers`)
-		expect(seeded.status(), `seeded account '${OUTSIDER}' cannot authenticate`).toBeLessThan(400)
+		expect(
+			seeded.status(),
+			`seeded account '${OUTSIDER}' cannot authenticate`,
+		).toBeLessThan(400)
 
 		const reg = await admin.post(`${API}/registers`, {
 			data: { title: `e2e by key register ${RUN}`, description: 'e2e' },
@@ -97,7 +110,9 @@ test.describe('a case fetched by its composite key', () => {
 
 	test.afterAll(async () => {
 		if (caseUuid !== '') {
-			await admin.delete(`${API}/objects/${registerId}/${schemaId}/${caseUuid}`)
+			await admin.delete(
+				`${API}/objects/${registerId}/${schemaId}/${caseUuid}`,
+			)
 			await admin.delete(`${API}/deleted/${caseUuid}?force=true`)
 		}
 		for (const id of [schemaId, ...refusedSchemas]) {
@@ -120,7 +135,12 @@ test.describe('a case fetched by its composite key', () => {
 				properties: PROPERTIES,
 				configuration: {
 					uniqueConstraints: [
-						{ name: 'rapportsleutel', properties: ['zaaknummer'], action: 'report', identity: true },
+						{
+							name: 'rapportsleutel',
+							properties: ['zaaknummer'],
+							action: 'report',
+							identity: true,
+						},
 					],
 				},
 			},
@@ -138,7 +158,12 @@ test.describe('a case fetched by its composite key', () => {
 				title: `e2e by key zaak ${RUN}`,
 				description: 'e2e',
 				properties: PROPERTIES,
-				authorization: { read: ['admin'], create: ['admin'], update: ['admin'], delete: ['admin'] },
+				authorization: {
+					read: ['admin'],
+					create: ['admin'],
+					update: ['admin'],
+					delete: ['admin'],
+				},
 				configuration: {
 					uniqueConstraints: [
 						{
@@ -155,22 +180,42 @@ test.describe('a case fetched by its composite key', () => {
 		schemaId = String((await sch.json()).id)
 
 		const attach = await admin.put(`${API}/registers/${registerId}`, {
-			data: { title: `e2e by key register ${RUN}`, schemas: [Number(schemaId)] },
+			data: {
+				title: `e2e by key register ${RUN}`,
+				schemas: [Number(schemaId)],
+			},
 		})
-		expect(attach.ok(), `register update failed: ${await attach.text()}`).toBeTruthy()
+		expect(
+			attach.ok(),
+			`register update failed: ${await attach.text()}`,
+		).toBeTruthy()
 
 		const read = await admin.get(`${API}/schemas/${schemaId}`)
 		expect(read.ok()).toBeTruthy()
 		expect((await read.json()).configuration.uniqueConstraints).toEqual([
-			expect.objectContaining({ name: 'zaaksleutel', action: 'refuse', identity: true }),
+			expect.objectContaining({
+				name: 'zaaksleutel',
+				action: 'refuse',
+				identity: true,
+			}),
 		])
 	})
 
 	test('the case answers at its key as it does at its uuid', async () => {
-		const created = await admin.post(`${API}/objects/${registerId}/${schemaId}`, {
-			data: { gemeentecode: '0363', zaaknummer: 'Z-2026-0042', omschrijving: 'Bouwvergunning' },
-		})
-		expect(created.ok(), `object create failed: ${await created.text()}`).toBeTruthy()
+		const created = await admin.post(
+			`${API}/objects/${registerId}/${schemaId}`,
+			{
+				data: {
+					gemeentecode: '0363',
+					zaaknummer: 'Z-2026-0042',
+					omschrijving: 'Bouwvergunning',
+				},
+			},
+		)
+		expect(
+			created.ok(),
+			`object create failed: ${await created.text()}`,
+		).toBeTruthy()
 		caseUuid = String((await created.json())['@self'].id)
 
 		const keyed = await admin.get(byKey('0363', 'Z-2026-0042'))
@@ -179,9 +224,13 @@ test.describe('a case fetched by its composite key', () => {
 		expect(body['@self'].id).toBe(caseUuid)
 		expect(body['@self'].key).toBe('0363:Z-2026-0042')
 
-		const shown = await admin.get(`${API}/objects/${registerId}/${schemaId}/${caseUuid}`)
+		const shown = await admin.get(
+			`${API}/objects/${registerId}/${schemaId}/${caseUuid}`,
+		)
 		expect(shown.status()).toBe(200)
-		expect(stable(body), 'the same body objects#show returns').toEqual(stable(await shown.json()))
+		expect(stable(body), 'the same body objects#show returns').toEqual(
+			stable(await shown.json()),
+		)
 
 		const missing = await admin.get(byKey('0363', 'Z-0000-0000'))
 		expect(missing.status()).toBe(404)
@@ -194,13 +243,18 @@ test.describe('a case fetched by its composite key', () => {
 	})
 
 	test('the case cannot be renumbered by an edit', async () => {
-		const patched = await admin.patch(`${API}/objects/${registerId}/${schemaId}/${caseUuid}`, {
-			data: { zaaknummer: 'Z-2026-0043' },
-		})
+		const patched = await admin.patch(
+			`${API}/objects/${registerId}/${schemaId}/${caseUuid}`,
+			{
+				data: { zaaknummer: 'Z-2026-0043' },
+			},
+		)
 		expect(patched.status(), await patched.text()).toBe(422)
 		expect(await patched.text()).toContain('zaaknummer')
 
-		const after = await admin.get(`${API}/objects/${registerId}/${schemaId}/${caseUuid}`)
+		const after = await admin.get(
+			`${API}/objects/${registerId}/${schemaId}/${caseUuid}`,
+		)
 		expect((await after.json()).zaaknummer).toBe('Z-2026-0042')
 	})
 })

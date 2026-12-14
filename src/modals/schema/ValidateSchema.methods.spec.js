@@ -10,7 +10,10 @@
  */
 import ValidateSchema from './ValidateSchema.vue'
 
-jest.mock('@nextcloud/l10n', () => ({ translate: (app, s) => s, translatePlural: (app, s) => s }))
+jest.mock('@nextcloud/l10n', () => ({
+	translate: (app, s) => s,
+	translatePlural: (app, s) => s,
+}))
 jest.mock('@nextcloud/auth', () => ({ getRequestToken: () => 'token-1' }))
 jest.mock('@nextcloud/vue', () => ({}))
 jest.mock('vue-material-design-icons/AlertCircle.vue', () => ({}))
@@ -33,7 +36,8 @@ const { navigationStore } = jest.requireMock('../../store/store.js')
  */
 function dialog() {
 	const vm = { ...ValidateSchema.mixins[0].data(), ...ValidateSchema.data() }
-	for (const [name, fn] of Object.entries(ValidateSchema.methods)) vm[name] = fn.bind(vm)
+	for (const [name, fn] of Object.entries(ValidateSchema.methods))
+		vm[name] = fn.bind(vm)
 	return vm
 }
 
@@ -47,7 +51,12 @@ const RESULTS = {
 		{ id: 2, uuid: 'u2', name: 'B', errors: [{ path: 'stale' }] },
 	],
 	invalid_objects: [
-		{ id: 3, uuid: 'u3', name: 'C', errors: [{ path: '/email', message: 'bad', keyword: 'format' }] },
+		{
+			id: 3,
+			uuid: 'u3',
+			name: 'C',
+			errors: [{ path: '/email', message: 'bad', keyword: 'format' }],
+		},
 	],
 }
 
@@ -86,7 +95,10 @@ describe('ValidateSchema.filteredResults', () => {
 
 	it('drops invalid entries that carry no errors when filtering on invalid', () => {
 		const vm = dialog()
-		vm.validationResults = { valid_objects: [], invalid_objects: [{ id: 4 }, { id: 5, errors: [] }] }
+		vm.validationResults = {
+			valid_objects: [],
+			invalid_objects: [{ id: 4 }, { id: 5, errors: [] }],
+		}
 		vm.showOnlyInvalid = true
 		expect(filtered(vm)).toEqual([])
 	})
@@ -101,7 +113,13 @@ describe('ValidateSchema.startValidation', () => {
 		await pending
 		expect(global.fetch).toHaveBeenCalledWith(
 			'/index.php/apps/openregister/api/v1/bulk/schema/42/validate',
-			{ method: 'POST', headers: { 'Content-Type': 'application/json', requesttoken: 'token-1' } },
+			{
+				method: 'POST',
+				headers: {
+					'Content-Type': 'application/json',
+					requesttoken: 'token-1',
+				},
+			},
 		)
 		expect(vm.validationResults).toBe(RESULTS)
 		expect(vm.error).toBe(false)
@@ -118,7 +136,10 @@ describe('ValidateSchema.startValidation', () => {
 	})
 
 	it('shows the error the answer reports', async () => {
-		global.fetch.mockResolvedValueOnce({ ok: true, json: async () => ({ error: 'Schema not found' }) })
+		global.fetch.mockResolvedValueOnce({
+			ok: true,
+			json: async () => ({ error: 'Schema not found' }),
+		})
 		const vm = dialog()
 		await vm.startValidation()
 		expect(vm.error).toBe('Schema not found')

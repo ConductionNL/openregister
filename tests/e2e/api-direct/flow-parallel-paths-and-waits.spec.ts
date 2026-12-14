@@ -70,8 +70,16 @@ function runWorkerJobId(): string | null {
 	}
 }
 
-function setFields(id: string, set: Record<string, unknown>): Record<string, unknown> {
-	return { id, type: 'openregister.set-fields', config: { set }, position: { x: 0, y: 0 } }
+function setFields(
+	id: string,
+	set: Record<string, unknown>,
+): Record<string, unknown> {
+	return {
+		id,
+		type: 'openregister.set-fields',
+		config: { set },
+		position: { x: 0, y: 0 },
+	}
 }
 
 async function readRun(request: APIRequestContext, uuid: string) {
@@ -81,7 +89,9 @@ async function readRun(request: APIRequestContext, uuid: string) {
 }
 
 /** The node ids the run's log names as having run. */
-function ranNodes(run: { log?: Array<{ transition?: string, status?: string }> }): string[] {
+function ranNodes(run: {
+	log?: Array<{ transition?: string; status?: string }>
+}): string[] {
 	return (run.log ?? [])
 		.filter((entry) => entry.status !== 'suspended')
 		.map((entry) => String(entry.transition))
@@ -97,23 +107,41 @@ test.describe('flow-designer-parallel-paths-and-waits: a drawn split, join and w
 		}
 	})
 
-	test('the run passes both paths and the join, then waits; the signal finishes it', async ({ request }) => {
+	test('the run passes both paths and the join, then waits; the signal finishes it', async ({
+		request,
+	}) => {
 		const created = await request.post(`${API}/flows`, {
 			headers: JSON_HEADERS,
 			data: {
 				name: `${RUN_ID} split join wait`,
-				description: 'Created by the flow-parallel-paths-and-waits e2e suite.',
+				description:
+					'Created by the flow-parallel-paths-and-waits e2e suite.',
 				trigger: 'manual',
 				enabled: true,
 				nodes: [
-					{ id: 'split', type: 'openregister.merge', config: {}, position: { x: 0, y: 0 } },
+					{
+						id: 'split',
+						type: 'openregister.merge',
+						config: {},
+						position: { x: 0, y: 0 },
+					},
 					setFields('budget', { budgetChecked: true }),
 					setFields('permit', { permitChecked: true }),
-					{ id: 'decide', type: 'openregister.merge', config: { mode: 'mergeByKey', key: 'name' }, join: true, position: { x: 0, y: 0 } },
+					{
+						id: 'decide',
+						type: 'openregister.merge',
+						config: { mode: 'mergeByKey', key: 'name' },
+						join: true,
+						position: { x: 0, y: 0 },
+					},
 					{
 						id: 'wait',
 						type: 'openregister.await-signal',
-						config: { question: 'Go ahead?', signalKey: 'goAhead', correlationKey },
+						config: {
+							question: 'Go ahead?',
+							signalKey: 'goAhead',
+							correlationKey,
+						},
 						position: { x: 0, y: 0 },
 					},
 					setFields('done', { finished: true }),
@@ -140,23 +168,38 @@ test.describe('flow-designer-parallel-paths-and-waits: a drawn split, join and w
 
 		expect(run.status, 'the wait holds the run').toBe('suspended')
 		const before = ranNodes(await readRun(request, run.uuid))
-		expect(before, 'both paths ran before the wait').toEqual(expect.arrayContaining(['budget', 'permit', 'decide']))
-		expect(before.filter((node) => node === 'decide'), 'the join ran once, after both paths').toHaveLength(1)
-		expect(before.indexOf('decide')).toBeGreaterThan(Math.max(before.indexOf('budget'), before.indexOf('permit')))
+		expect(before, 'both paths ran before the wait').toEqual(
+			expect.arrayContaining(['budget', 'permit', 'decide']),
+		)
+		expect(
+			before.filter((node) => node === 'decide'),
+			'the join ran once, after both paths',
+		).toHaveLength(1)
+		expect(before.indexOf('decide')).toBeGreaterThan(
+			Math.max(before.indexOf('budget'), before.indexOf('permit')),
+		)
 		expect(before, 'nothing after the wait ran').not.toContain('done')
 
 		const job = runWorkerJobId()
-		test.skip(job === null, 'FlowRunWorker not reachable via occ; a signal parks the run for the worker')
+		test.skip(
+			job === null,
+			'FlowRunWorker not reachable via occ; a signal parks the run for the worker',
+		)
 
-		const signalled = await request.post(`${API}/flow-run-signals/${correlationKey}`, {
-			headers: JSON_HEADERS,
-			data: { decision: 'approved', by: 'e2e' },
-		})
+		const signalled = await request.post(
+			`${API}/flow-run-signals/${correlationKey}`,
+			{
+				headers: JSON_HEADERS,
+				data: { decision: 'approved', by: 'e2e' },
+			},
+		)
 		expect(signalled.status(), await signalled.text()).toBe(200)
 		occ(`background-job:execute ${job} --force-execute`)
 
 		const after = await readRun(request, run.uuid)
-		expect(after.status, 'the signal let the run reach its end').toBe('completed')
+		expect(after.status, 'the signal let the run reach its end').toBe(
+			'completed',
+		)
 		expect(ranNodes(after)).toContain('done')
 		const item = (after.items ?? [])[0]?.json ?? {}
 		expect(item.budgetChecked, 'the budget path reached the end').toBe(true)

@@ -59,7 +59,11 @@ async function addStep(page: Page, name: string): Promise<Locator> {
 	await press(
 		picker
 			.locator('[data-testid="flow-step-picker-item"]')
-			.filter({ has: page.locator('.cn-step-picker__name', { hasText: new RegExp(`^${name}$`) }) })
+			.filter({
+				has: page.locator('.cn-step-picker__name', {
+					hasText: new RegExp(`^${name}$`),
+				}),
+			})
 			.first(),
 	)
 	await expect(picker).toBeHidden()
@@ -67,7 +71,11 @@ async function addStep(page: Page, name: string): Promise<Locator> {
 	// editor's starting zoom; fit the flow so every node can be clicked.
 	await page.getByRole('button', { name: 'Fit the whole flow in view' }).click()
 	// Anchored: a loose `hasText: 'End'` also matches "Send an email".
-	const node = page.locator('.cn-flow-node', { hasText: new RegExp(`^\\s*${name.slice(0, 18)}`) }).first()
+	const node = page
+		.locator('.cn-flow-node', {
+			hasText: new RegExp(`^\\s*${name.slice(0, 18)}`),
+		})
+		.first()
 	await expect(node, `the ${name} step did not reach the canvas`).toBeVisible()
 
 	return node
@@ -97,7 +105,10 @@ async function editNode(page: Page, node: Locator, title: string): Promise<Locat
  * @param value The value.
  */
 async function fill(dialog: Locator, label: string, value: string): Promise<void> {
-	const field = dialog.getByRole('textbox', { name: label }).or(dialog.getByRole('combobox', { name: label })).first()
+	const field = dialog
+		.getByRole('textbox', { name: label })
+		.or(dialog.getByRole('combobox', { name: label }))
+		.first()
 	await field.fill(value)
 	if ((await field.getAttribute('role')) === 'combobox') {
 		await field.press('Enter')
@@ -113,18 +124,27 @@ async function newFlow(page: Page): Promise<Locator> {
 	await page.addInitScript(() => {
 		const read = Storage.prototype.getItem
 		Storage.prototype.getItem = function (key: string) {
-			if (typeof key === 'string' && key.startsWith('cn-support-dialog-shown:')) {
+			if (
+				typeof key === 'string'
+				&& key.startsWith('cn-support-dialog-shown:')
+			) {
 				return '1'
 			}
 			return read.call(this, key)
 		}
 	})
-	await page.goto('/index.php/apps/openregister/flows', { waitUntil: 'domcontentloaded' })
+	await page.goto('/index.php/apps/openregister/flows', {
+		waitUntil: 'domcontentloaded',
+	})
 	const create = page.getByTestId('cn-cta-primary').filter({ hasText: 'New flow' })
 	await expect(create).toBeVisible({ timeout: 30_000 })
 	await create.click()
-	const save = page.getByRole('toolbar', { name: 'Flow editor' }).getByRole('button', { name: 'Save', exact: true })
-	await expect(save, 'the editor never initialised').toBeEnabled({ timeout: 30_000 })
+	const save = page
+		.getByRole('toolbar', { name: 'Flow editor' })
+		.getByRole('button', { name: 'Save', exact: true })
+	await expect(save, 'the editor never initialised').toBeEnabled({
+		timeout: 30_000,
+	})
 
 	return save
 }
@@ -137,7 +157,11 @@ async function newFlow(page: Page): Promise<Locator> {
  * @param trigger The trigger node.
  * @param save The Save button.
  */
-async function saveWith(page: Page, trigger: Locator, save: Locator): Promise<Record<string, unknown>> {
+async function saveWith(
+	page: Page,
+	trigger: Locator,
+	save: Locator,
+): Promise<Record<string, unknown>> {
 	const end = await addStep(page, 'End')
 	const manual = page.locator('.cn-flow-node', { hasText: 'When someone ru' })
 	await page.getByRole('button', { name: 'Fit the whole flow in view' }).click()
@@ -149,12 +173,19 @@ async function saveWith(page: Page, trigger: Locator, save: Locator): Promise<Re
 	await expect(page.locator('.vue-flow__edge')).toHaveCount(1)
 
 	const created = page.waitForResponse(
-		(response) => ['POST', 'PUT'].includes(response.request().method()) && /\/apps\/openregister\/api\/(v1\/)?flows(\/[^/]+)?$/.test(new URL(response.url()).pathname),
+		(response) =>
+			['POST', 'PUT'].includes(response.request().method())
+			&& /\/apps\/openregister\/api\/(v1\/)?flows(\/[^/]+)?$/.test(
+				new URL(response.url()).pathname,
+			),
 		{ timeout: 15_000 },
 	)
 	await press(save)
 	const answer = await created
-	expect([200, 201], `the flow was not saved: ${(await answer.text()).slice(0, 300)}`).toContain(answer.status())
+	expect(
+		[200, 201],
+		`the flow was not saved: ${(await answer.text()).slice(0, 300)}`,
+	).toContain(answer.status())
 
 	return await answer.json()
 }
@@ -170,12 +201,30 @@ test.describe('the calendar and webhook triggers in the palette', () => {
 		admin = await pwRequest.newContext({
 			baseURL: BASE,
 			storageState: { cookies: [], origins: [] },
-			extraHTTPHeaders: { 'OCS-APIRequest': 'true', Authorization: `Basic ${Buffer.from(`${ADMIN}:${ADMIN_PASS}`).toString('base64')}` },
+			extraHTTPHeaders: {
+				'OCS-APIRequest': 'true',
+				Authorization: `Basic ${Buffer.from(`${ADMIN}:${ADMIN_PASS}`).toString('base64')}`,
+			},
 		})
-		const schema = await admin.post(`${API}/schemas`, { data: { title: `Contract ${RUN}`, slug: SCHEMA, properties: { title: { type: 'string' }, einddatum: { type: 'string', format: 'date' } } } })
+		const schema = await admin.post(`${API}/schemas`, {
+			data: {
+				title: `Contract ${RUN}`,
+				slug: SCHEMA,
+				properties: {
+					title: { type: 'string' },
+					einddatum: { type: 'string', format: 'date' },
+				},
+			},
+		})
 		expect(schema.ok(), 'the schema is created').toBeTruthy()
 		schemaId = String((await schema.json()).id)
-		const register = await admin.post(`${API}/registers`, { data: { title: `Contracten ${RUN}`, slug: REGISTER, schemas: [Number(schemaId)] } })
+		const register = await admin.post(`${API}/registers`, {
+			data: {
+				title: `Contracten ${RUN}`,
+				slug: REGISTER,
+				schemas: [Number(schemaId)],
+			},
+		})
 		expect(register.ok(), 'the register is created').toBeTruthy()
 		registerId = String((await register.json()).id)
 	})
@@ -189,7 +238,9 @@ test.describe('the calendar and webhook triggers in the palette', () => {
 		await admin.dispose()
 	})
 
-	test('a webhook trigger saves and shows its address and key once', async ({ page }) => {
+	test('a webhook trigger saves and shows its address and key once', async ({
+		page,
+	}) => {
 		const save = await newFlow(page)
 		const trigger = await addStep(page, 'When another system calls')
 		const form = await editNode(page, trigger, 'When another system calls')
@@ -199,7 +250,12 @@ test.describe('the calendar and webhook triggers in the palette', () => {
 
 		const answer = await saveWith(page, trigger, save)
 		flows.push(String(answer.id ?? ''))
-		const issued = Object.values((answer.webhookSecrets ?? {}) as Record<string, { address: string, secret: string }>)
+		const issued = Object.values(
+			(answer.webhookSecrets ?? {}) as Record<
+				string,
+				{ address: string; secret: string }
+			>,
+		)
 		expect(issued, 'the save answer carries the new key').toHaveLength(1)
 
 		// The save left the step selected; Escape lets a fresh click open its menu again.
@@ -211,58 +267,99 @@ test.describe('the calendar and webhook triggers in the palette', () => {
 		await press(panel.getByRole('button', { name: 'Done' }))
 
 		const stored = await (await admin.get(`${API}/flows/${answer.id}`)).json()
-		expect(JSON.stringify(stored), 'no later read carries the key').not.toContain(issued[0].secret)
+		expect(
+			JSON.stringify(stored),
+			'no later read carries the key',
+		).not.toContain(issued[0].secret)
 
 		// Published and switched on, a call signed with the key is accepted.
 		const flowUuid = String(stored.uuid ?? answer.uuid ?? answer.id)
 		const publish = async () => {
 			// The editor saves a flow switched off; switch it on as its owner would.
-			const current = await (await admin.get(`${API}/flows/${flowUuid}`)).json()
-			const enabled = await admin.put(`${API}/flows/${flowUuid}`, { data: { ...current, enabled: true } })
+			const current = await (
+				await admin.get(`${API}/flows/${flowUuid}`)
+			).json()
+			const enabled = await admin.put(`${API}/flows/${flowUuid}`, {
+				data: { ...current, enabled: true },
+			})
 			expect(enabled.status(), await enabled.text()).toBeLessThan(300)
 			// A draft is published; a flow already published answers not-a-draft.
 			const published = await admin.post(`${API}/flows/${flowUuid}/publish`)
 			const text = await published.text()
-			expect(published.status() < 300 || text.includes('not-a-draft'), text).toBeTruthy()
+			expect(
+				published.status() < 300 || text.includes('not-a-draft'),
+				text,
+			).toBeTruthy()
 		}
 		await publish()
 		const BODY = JSON.stringify({ ping: RUN })
-		const anonymous = await pwRequest.newContext({ baseURL: BASE, storageState: { cookies: [], origins: [] } })
-		const call = (secret: string) => anonymous.post(issued[0].address, {
-			headers: { 'Content-Type': 'application/json', 'X-OpenRegister-Signature': 'sha256=' + createHmac('sha256', secret).update(BODY).digest('hex') },
-			data: BODY,
+		const anonymous = await pwRequest.newContext({
+			baseURL: BASE,
+			storageState: { cookies: [], origins: [] },
 		})
+		const call = (secret: string) =>
+			anonymous.post(issued[0].address, {
+				headers: {
+					'Content-Type': 'application/json',
+					'X-OpenRegister-Signature':
+						'sha256='
+						+ createHmac('sha256', secret).update(BODY).digest('hex'),
+				},
+				data: BODY,
+			})
 		const before = await call(issued[0].secret)
-		expect(before.status(), `the signed call was refused: ${(await before.text()).slice(0, 200)}`).toBeLessThan(300)
+		expect(
+			before.status(),
+			`the signed call was refused: ${(await before.text()).slice(0, 200)}`,
+		).toBeLessThan(300)
 
 		// The author rotates the key from the trigger's panel and saves.
 		await page.keyboard.press('Escape')
 		const again = await editNode(page, trigger, 'When another system calls')
-		const rotate = again.getByRole('switch', { name: 'Rotate the signing secret on save' })
+		const rotate = again.getByRole('switch', {
+			name: 'Rotate the signing secret on save',
+		})
 		await rotate.dispatchEvent('click')
 		await expect(rotate).toBeChecked()
 		await press(again.getByRole('button', { name: 'Done' }))
 		await expect(again).toBeHidden()
 		const resaved = page.waitForResponse(
-			(response) => ['POST', 'PUT'].includes(response.request().method()) && /\/apps\/openregister\/api\/(v1\/)?flows(\/[^/]+)?$/.test(new URL(response.url()).pathname),
+			(response) =>
+				['POST', 'PUT'].includes(response.request().method())
+				&& /\/apps\/openregister\/api\/(v1\/)?flows(\/[^/]+)?$/.test(
+					new URL(response.url()).pathname,
+				),
 			{ timeout: 15_000 },
 		)
 		await press(save)
 		const rotatedAnswer = await (await resaved).json()
-		const rotated = Object.values((rotatedAnswer.webhookSecrets ?? {}) as Record<string, { address: string, secret: string }>)
+		const rotated = Object.values(
+			(rotatedAnswer.webhookSecrets ?? {}) as Record<
+				string,
+				{ address: string; secret: string }
+			>,
+		)
 		expect(rotated, 'the save answer carries the rotated key').toHaveLength(1)
 		expect(rotated[0].secret).not.toBe(issued[0].secret)
 		await page.keyboard.press('Escape')
 		const shown = await editNode(page, trigger, 'When another system calls')
-		await expect(shown.getByTestId('flow-node-webhook-secret')).toContainText(rotated[0].secret)
+		await expect(shown.getByTestId('flow-node-webhook-secret')).toContainText(
+			rotated[0].secret,
+		)
 		await press(shown.getByRole('button', { name: 'Done' }))
 
 		// A call signed with the old key is refused; the new key is accepted.
 		await publish()
 		const old = await call(issued[0].secret)
-		expect(old.status(), 'a call signed with the rotated-out key was accepted').toBeGreaterThanOrEqual(400)
+		expect(
+			old.status(),
+			'a call signed with the rotated-out key was accepted',
+		).toBeGreaterThanOrEqual(400)
 		const fresh = await call(rotated[0].secret)
-		expect(fresh.status(), `the new key was refused: ${(await fresh.text()).slice(0, 200)}`).toBeLessThan(300)
+		expect(
+			fresh.status(),
+			`the new key was refused: ${(await fresh.text()).slice(0, 200)}`,
+		).toBeLessThan(300)
 		await anonymous.dispose()
 	})
 
@@ -281,8 +378,17 @@ test.describe('the calendar and webhook triggers in the palette', () => {
 		const answer = await saveWith(page, trigger, save)
 		flows.push(String(answer.id ?? ''))
 		const stored = await (await admin.get(`${API}/flows/${answer.id}`)).json()
-		const node = (stored.nodes ?? []).find((n: Record<string, unknown>) => n.type === 'openregister.trigger-calendar')
+		const node = (stored.nodes ?? []).find(
+			(n: Record<string, unknown>) =>
+				n.type === 'openregister.trigger-calendar',
+		)
 		expect(node, 'the saved flow has the calendar trigger').toBeTruthy()
-		expect(node.config).toMatchObject({ register: REGISTER, schema: SCHEMA, dateProperty: 'einddatum', offset: '-P30D', runAs: ADMIN })
+		expect(node.config).toMatchObject({
+			register: REGISTER,
+			schema: SCHEMA,
+			dateProperty: 'einddatum',
+			offset: '-P30D',
+			runAs: ADMIN,
+		})
 	})
 })

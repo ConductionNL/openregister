@@ -12,7 +12,10 @@
   SPDX-FileCopyrightText: 2026 Conduction B.V.
 -->
 <template>
-	<CnDialog :name="t('openregister', 'Limits of {name}', { name: agent.name })" size="normal" @closing="$emit('close')">
+	<CnDialog
+		:name="t('openregister', 'Limits of {name}', { name: agent.name })"
+		size="normal"
+		@closing="$emit('close')">
 		<div class="agent-limits">
 			<NcSelect
 				v-model="selectedTools"
@@ -114,9 +117,7 @@ function patchAgent(id, limits) {
  * @return {string} The message
  */
 function saveFailedText(e) {
-	return (
-		e?.response?.data?.error || t('openregister', 'Could not save the limits')
-	)
+	return e?.response?.data?.error || t('openregister', 'Could not save the limits')
 }
 
 export default {

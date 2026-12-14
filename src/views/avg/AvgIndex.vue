@@ -687,7 +687,9 @@
 									<dt>
 										{{ t('openregister', 'Extension reason') }}
 									</dt>
-									<dd>{{ selectedCase.extensionReason || '—' }}</dd>
+									<dd>
+										{{ selectedCase.extensionReason || '—' }}
+									</dd>
 								</div>
 							</dl>
 							<p v-if="selectedCase.extendedUntil" class="caseHint">
@@ -706,13 +708,18 @@
 									" />
 								<NcButton
 									variant="secondary"
-									:disabled="loading || !extensionReasonDraft.trim()"
+									:disabled="
+										loading || !extensionReasonDraft.trim()
+									"
 									@click="runExtendDeadline">
 									<template #icon>
 										<ClockOutline :size="20" />
 									</template>
 									{{
-										t('openregister', 'Extend deadline by two months')
+										t(
+											'openregister',
+											'Extend deadline by two months',
+										)
 									}}
 								</NcButton>
 							</div>
@@ -1137,7 +1144,10 @@ function caseQuery(filters) {
  * @return {void}
  */
 function ensureCaseLifecycle() {
-	if (!avgStore.caseLifecycle && typeof avgStore.fetchCaseLifecycle === 'function') {
+	if (
+		!avgStore.caseLifecycle
+		&& typeof avgStore.fetchCaseLifecycle === 'function'
+	) {
 		avgStore.fetchCaseLifecycle()
 	}
 }
@@ -1260,7 +1270,11 @@ export default {
 		 */
 		tabs() {
 			const labels = tabLabels()
-			return Object.entries(TAB_ICONS).map(([id, icon]) => ({ id, label: labels[id], icon }))
+			return Object.entries(TAB_ICONS).map(([id, icon]) => ({
+				id,
+				label: labels[id],
+				icon,
+			}))
 		},
 
 		/**
@@ -1376,7 +1390,9 @@ export default {
 		 * @return {Array<object>}
 		 */
 		filteredCases() {
-			return this.cases.filter((c) => CASE_FILTERS.every((keeps) => keeps(c, this.caseFilters)))
+			return this.cases.filter((c) =>
+				CASE_FILTERS.every((keeps) => keeps(c, this.caseFilters)),
+			)
 		},
 
 		/**
@@ -1421,10 +1437,9 @@ export default {
 		availableTransitions() {
 			const status = this.selectedCase?.status
 			if (!status) return []
-			const transitions = avgStore.getCaseTransitions ?? CASE_LIFECYCLE_TRANSITIONS
-			return transitions.filter((tr) =>
-				tr.from.includes(status),
-			)
+			const transitions =
+				avgStore.getCaseTransitions ?? CASE_LIFECYCLE_TRANSITIONS
+			return transitions.filter((tr) => tr.from.includes(status))
 		},
 
 		/**
@@ -2058,7 +2073,10 @@ export default {
 		 * @return {Promise<void>}
 		 */
 		async runVerifyIdentity() {
-			await runSeam(this, { field: 'identityResult', seam: (id) => avgStore.verifyIdentity(id) })
+			await runSeam(this, {
+				field: 'identityResult',
+				seam: (id) => avgStore.verifyIdentity(id),
+			})
 		},
 
 		/**
@@ -2068,7 +2086,10 @@ export default {
 		 * @return {Promise<void>}
 		 */
 		async runEscalate() {
-			await runSeam(this, { field: 'escalateResult', seam: (id) => avgStore.escalateRegulator(id) })
+			await runSeam(this, {
+				field: 'escalateResult',
+				seam: (id) => avgStore.escalateRegulator(id),
+			})
 		},
 	},
 }

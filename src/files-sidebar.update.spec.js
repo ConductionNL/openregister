@@ -8,7 +8,9 @@
  */
 import { nextTick } from 'vue'
 
-jest.mock('@nextcloud/files', () => ({ registerSidebarTab: jest.fn() }), { virtual: true })
+jest.mock('@nextcloud/files', () => ({ registerSidebarTab: jest.fn() }), {
+	virtual: true,
+})
 jest.mock('@nextcloud/l10n', () => ({
 	translate: (app, text) => text,
 	translatePlural: jest.fn(),

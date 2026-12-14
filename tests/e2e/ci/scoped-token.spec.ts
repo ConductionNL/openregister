@@ -33,7 +33,10 @@ const RUN = Math.random().toString(36).slice(2, 10)
 const API = '/index.php/apps/openregister/api'
 
 /** An API context with basic auth for one user and password. */
-async function contextFor(user: string, password: string): Promise<APIRequestContext> {
+async function contextFor(
+	user: string,
+	password: string,
+): Promise<APIRequestContext> {
 	return pwRequest.newContext({
 		baseURL: BASE,
 		extraHTTPHeaders: {
@@ -58,18 +61,22 @@ test.describe('a scoped app password reaches only what its grant names', () => {
 	let tokenId = ''
 	let registerId = ''
 	let registerSlug = ''
-	const schema: Record<'in' | 'out', { id: string, slug: string }> = {
+	const schema: Record<'in' | 'out', { id: string; slug: string }> = {
 		in: { id: '', slug: '' },
 		out: { id: '', slug: '' },
 	}
 	const created: Array<[string, string]> = []
 
-	async function createSchema(title: string): Promise<{ id: string, slug: string }> {
+	async function createSchema(
+		title: string,
+	): Promise<{ id: string; slug: string }> {
 		const res = await admin.post(`${API}/schemas`, {
 			data: {
 				title: `${title} ${RUN}`,
 				description: 'e2e',
-				properties: { key: { type: 'string', title: 'Key', maxLength: 255 } },
+				properties: {
+					key: { type: 'string', title: 'Key', maxLength: 255 },
+				},
 			},
 		})
 		expect(res.ok(), `schema create failed: ${await res.text()}`).toBeTruthy()
@@ -79,7 +86,9 @@ test.describe('a scoped app password reaches only what its grant names', () => {
 	}
 
 	async function createObject(schemaId: string, key: string): Promise<string> {
-		const res = await admin.post(`${API}/objects/${registerId}/${schemaId}`, { data: { key } })
+		const res = await admin.post(`${API}/objects/${registerId}/${schemaId}`, {
+			data: { key },
+		})
 		expect(res.ok(), `object create failed: ${await res.text()}`).toBeTruthy()
 		const body = await res.json()
 		const uuid = String(body['@self']?.id ?? body.id ?? body.uuid)
@@ -134,7 +143,9 @@ test.describe('a scoped app password reaches only what its grant names', () => {
 	})
 
 	test('the owner issues a grant on the token from an interactive sign-in', async () => {
-		const resolved = await admin.post(`${API}/tokens/grants/resolve`, { data: { password: appPassword } })
+		const resolved = await admin.post(`${API}/tokens/grants/resolve`, {
+			data: { password: appPassword },
+		})
 		expect(resolved.status(), await resolved.text()).toBe(200)
 		const body = await resolved.json()
 		tokenId = String(body.tokenId)
@@ -194,24 +205,39 @@ test.describe('a scoped app password reaches only what its grant names', () => {
 	})
 
 	test('the token writes in the granted schema', async () => {
-		const res = await scoped.post(`${API}/objects/${registerId}/${schema.in.id}`, {
-			data: { key: `written-${RUN}` },
-		})
+		const res = await scoped.post(
+			`${API}/objects/${registerId}/${schema.in.id}`,
+			{
+				data: { key: `written-${RUN}` },
+			},
+		)
 		expect(res.status(), await res.text()).toBeLessThan(300)
 		const body = await res.json()
-		created.push([schema.in.id, String(body['@self']?.id ?? body.id ?? body.uuid)])
+		created.push([
+			schema.in.id,
+			String(body['@self']?.id ?? body.id ?? body.uuid),
+		])
 	})
 
 	test('the token cannot write outside its grant, nor a verb it lacks', async () => {
-		const outside = await scoped.post(`${API}/objects/${registerId}/${schema.out.id}`, {
-			data: { key: `refused-${RUN}` },
-		})
+		const outside = await scoped.post(
+			`${API}/objects/${registerId}/${schema.out.id}`,
+			{
+				data: { key: `refused-${RUN}` },
+			},
+		)
 		expect(outside.status(), await outside.text()).toBeGreaterThanOrEqual(400)
 
-		const [, uuid] = created.find(([id]) => id === schema.in.id) as [string, string]
-		const update = await scoped.put(`${API}/objects/${registerId}/${schema.in.id}/${uuid}`, {
-			data: { key: `changed-${RUN}` },
-		})
+		const [, uuid] = created.find(([id]) => id === schema.in.id) as [
+			string,
+			string,
+		]
+		const update = await scoped.put(
+			`${API}/objects/${registerId}/${schema.in.id}/${uuid}`,
+			{
+				data: { key: `changed-${RUN}` },
+			},
+		)
 		expect(update.status(), await update.text()).toBeGreaterThanOrEqual(400)
 	})
 

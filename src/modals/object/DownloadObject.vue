@@ -9,8 +9,8 @@ import { navigationStore, objectStore } from '../../store/store.js'
 		:name="
 			objectName(objectStore.objectItem)
 				? t('openregister', 'Download {name}', {
-					name: objectName(objectStore.objectItem),
-				})
+						name: objectName(objectStore.objectItem),
+					})
 				: t('openregister', 'Download object')
 		"
 		size="normal"

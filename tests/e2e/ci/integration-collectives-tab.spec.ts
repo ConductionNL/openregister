@@ -53,18 +53,32 @@ async function clearDialogs(page: Page): Promise<void> {
 
 /** Open the record, its Integrations tab and the Collectives tab in it; return the panel. */
 async function openKnowledge(page: Page): Promise<Locator> {
-	await page.goto(`/index.php/apps/openregister/objects/${registerSlug}/${schemaSlug}/${uuid}`, { waitUntil: 'domcontentloaded' })
+	await page.goto(
+		`/index.php/apps/openregister/objects/${registerSlug}/${schemaSlug}/${uuid}`,
+		{ waitUntil: 'domcontentloaded' },
+	)
 	const integrations = page.getByRole('tab', { name: 'Integrations', exact: true })
-	await expect(integrations, 'no Integrations tab on the object detail page').toBeVisible({ timeout: 30_000 })
+	await expect(
+		integrations,
+		'no Integrations tab on the object detail page',
+	).toBeVisible({ timeout: 30_000 })
 	await expect(async () => {
 		await clearDialogs(page)
 		await integrations.click()
-		await expect(integrations).toHaveAttribute('aria-selected', 'true', { timeout: 2_000 })
-		await page.getByTestId('cn-integration-widget-tab-collectives').click({ timeout: 5_000 })
-		await expect(page.locator('.cn-integration-widget__panel .cn-collectives-tab')).toBeVisible({ timeout: 5_000 })
+		await expect(integrations).toHaveAttribute('aria-selected', 'true', {
+			timeout: 2_000,
+		})
+		await page
+			.getByTestId('cn-integration-widget-tab-collectives')
+			.click({ timeout: 5_000 })
+		await expect(
+			page.locator('.cn-integration-widget__panel .cn-collectives-tab'),
+		).toBeVisible({ timeout: 5_000 })
 	}).toPass({ timeout: 40_000 })
 	const panel = page.locator('.cn-integration-widget__panel .cn-collectives-tab')
-	await expect(panel.locator('.icon-loading, .loading-icon')).toHaveCount(0, { timeout: 15_000 })
+	await expect(panel.locator('.icon-loading, .loading-icon')).toHaveCount(0, {
+		timeout: 15_000,
+	})
 	return panel
 }
 
@@ -74,18 +88,30 @@ function rows(panel: Locator): Locator {
 }
 
 /** The pages of the test collective, as NC Collectives lists them. */
-async function pagesInCollectives(): Promise<Array<{ id: number, title: string }>> {
-	const response = await api.get(`${COLLECTIVES}/${collectiveId}/pages?format=json`)
+async function pagesInCollectives(): Promise<Array<{ id: number; title: string }>> {
+	const response = await api.get(
+		`${COLLECTIVES}/${collectiveId}/pages?format=json`,
+	)
 	expect(response.ok(), `Collectives pages: ${response.status()}`).toBeTruthy()
-	return ((await response.json()).ocs.data.pages ?? []).map((p: { id: number, title: string }) => ({ id: Number(p.id), title: String(p.title) }))
+	return ((await response.json()).ocs.data.pages ?? []).map(
+		(p: { id: number; title: string }) => ({
+			id: Number(p.id),
+			title: String(p.title),
+		}),
+	)
 }
 
 /** The page ids the record has linked, read from OpenRegister. */
 async function linkedPageIds(): Promise<number[]> {
-	const response = await api.get(`${API}/objects/${registerSlug}/${schemaSlug}/${uuid}/collectives`)
+	const response = await api.get(
+		`${API}/objects/${registerSlug}/${schemaSlug}/${uuid}/collectives`,
+	)
 	expect(response.ok(), `collectives links: ${response.status()}`).toBeTruthy()
 	const body = await response.json()
-	return (body.results ?? []).map((row: { pageId?: unknown, data?: { pageId?: unknown } }) => Number(row.pageId ?? row.data?.pageId))
+	return (body.results ?? []).map(
+		(row: { pageId?: unknown; data?: { pageId?: unknown } }) =>
+			Number(row.pageId ?? row.data?.pageId),
+	)
 }
 
 test.describe.configure({ mode: 'serial' })
@@ -103,21 +129,39 @@ test.describe('linking an existing Knowledge page to a record', () => {
 			},
 		})
 
-		const apps = await api.get('/ocs/v2.php/cloud/apps?filter=enabled&format=json')
-		const enabled: string[] = apps.ok() ? (await apps.json()).ocs?.data?.apps ?? [] : []
-		expect(enabled, 'the Collectives app must be enabled').toContain('collectives')
+		const apps = await api.get(
+			'/ocs/v2.php/cloud/apps?filter=enabled&format=json',
+		)
+		const enabled: string[] = apps.ok()
+			? ((await apps.json()).ocs?.data?.apps ?? [])
+			: []
+		expect(enabled, 'the Collectives app must be enabled').toContain(
+			'collectives',
+		)
 
 		// A collective with one page, written in NC Collectives the way the app does it.
-		const collective = await api.post(`${COLLECTIVES}?format=json`, { data: { name: COLLECTIVE } })
-		expect(collective.ok(), `collective create: ${collective.status()}`).toBeTruthy()
+		const collective = await api.post(`${COLLECTIVES}?format=json`, {
+			data: { name: COLLECTIVE },
+		})
+		expect(
+			collective.ok(),
+			`collective create: ${collective.status()}`,
+		).toBeTruthy()
 		collectiveId = Number((await collective.json()).ocs.data.collective.id)
 		const landing = (await pagesInCollectives())[0]
-		const page = await api.post(`${COLLECTIVES}/${collectiveId}/pages/${landing.id}?format=json`, { data: { title: PAGE } })
+		const page = await api.post(
+			`${COLLECTIVES}/${collectiveId}/pages/${landing.id}?format=json`,
+			{ data: { title: PAGE } },
+		)
 		expect(page.ok(), `page create: ${page.status()}`).toBeTruthy()
 		pageId = Number((await page.json()).ocs.data.page.id)
 
 		const schema = await api.post(`${API}/schemas`, {
-			data: { title: `Brug ${RUN}`, slug: `brug-collectives-${RUN}`, properties: { titel: { type: 'string' } } },
+			data: {
+				title: `Brug ${RUN}`,
+				slug: `brug-collectives-${RUN}`,
+				properties: { titel: { type: 'string' } },
+			},
 		})
 		expect(schema.ok(), `schema create: ${schema.status()}`).toBeTruthy()
 		const schemaBody = await schema.json()
@@ -125,14 +169,21 @@ test.describe('linking an existing Knowledge page to a record', () => {
 		schemaSlug = schemaBody.slug
 
 		const register = await api.post(`${API}/registers`, {
-			data: { title: `Collectives ${RUN}`, slug: `collectives-${RUN}`, schemas: [Number(schemaId)] },
+			data: {
+				title: `Collectives ${RUN}`,
+				slug: `collectives-${RUN}`,
+				schemas: [Number(schemaId)],
+			},
 		})
 		expect(register.ok(), `register create: ${register.status()}`).toBeTruthy()
 		const registerBody = await register.json()
 		registerId = String(registerBody.id)
 		registerSlug = registerBody.slug
 
-		const object = await api.post(`${API}/objects/${registerSlug}/${schemaSlug}`, { data: { titel: 'Brug Westervaart' } })
+		const object = await api.post(
+			`${API}/objects/${registerSlug}/${schemaSlug}`,
+			{ data: { titel: 'Brug Westervaart' } },
+		)
 		expect(object.ok(), `object create: ${object.status()}`).toBeTruthy()
 		const body = await object.json()
 		uuid = body.id ?? body['@self']?.id
@@ -141,10 +192,14 @@ test.describe('linking an existing Knowledge page to a record', () => {
 	test.afterAll(async () => {
 		if (collectiveId) {
 			await api.delete(`${COLLECTIVES}/${collectiveId}`).catch(() => {})
-			await api.delete(`${COLLECTIVES}/trash/${collectiveId}?circle=1`).catch(() => {})
+			await api
+				.delete(`${COLLECTIVES}/trash/${collectiveId}?circle=1`)
+				.catch(() => {})
 		}
 		if (uuid) {
-			await api.delete(`${API}/objects/${registerSlug}/${schemaSlug}/${uuid}`).catch(() => {})
+			await api
+				.delete(`${API}/objects/${registerSlug}/${schemaSlug}/${uuid}`)
+				.catch(() => {})
 		}
 		if (registerId) {
 			await api.delete(`${API}/registers/${registerId}`).catch(() => {})
@@ -158,7 +213,9 @@ test.describe('linking an existing Knowledge page to a record', () => {
 	/**
 	 * @e2e integration-collectives::linking-existing-pages-is-supported
 	 */
-	test('a page from Collectives is linked through the picker without a page being made', async ({ page }) => {
+	test('a page from Collectives is linked through the picker without a page being made', async ({
+		page,
+	}) => {
 		const before = await pagesInCollectives()
 		expect(before.map((p) => p.title)).toContain(PAGE)
 
@@ -169,7 +226,9 @@ test.describe('linking an existing Knowledge page to a record', () => {
 		await panel.getByRole('button', { name: 'Link existing page' }).click()
 		const dialog = page.getByRole('dialog', { name: 'Link an existing page' })
 		await expect(dialog).toBeVisible()
-		const choice = dialog.locator('.cn-collective-page-picker__row').filter({ hasText: PAGE })
+		const choice = dialog
+			.locator('.cn-collective-page-picker__row')
+			.filter({ hasText: PAGE })
 		await expect(choice).toBeVisible({ timeout: 15_000 })
 		await expect(choice).toContainText(COLLECTIVE)
 		await choice.locator('.cn-collective-page-picker__row-button').click()
@@ -179,9 +238,16 @@ test.describe('linking an existing Knowledge page to a record', () => {
 		// The tab lists the page under its collective and opens it in Collectives.
 		const row = rows(panel).filter({ hasText: PAGE })
 		await expect(row).toHaveCount(1, { timeout: 15_000 })
-		await expect(panel.locator('.cn-collectives-tab__group-header')).toHaveText(COLLECTIVE)
-		await expect(row.locator('.cn-collectives-tab__subname')).toContainText(COLLECTIVE)
-		await expect(row.locator('a').first()).toHaveAttribute('href', `/index.php/apps/collectives/?fileId=${pageId}`)
+		await expect(panel.locator('.cn-collectives-tab__group-header')).toHaveText(
+			COLLECTIVE,
+		)
+		await expect(row.locator('.cn-collectives-tab__subname')).toContainText(
+			COLLECTIVE,
+		)
+		await expect(row.locator('a').first()).toHaveAttribute(
+			'href',
+			`/index.php/apps/collectives/?fileId=${pageId}`,
+		)
 		await expect(panel).not.toContainText('No Knowledge pages linked yet')
 
 		// Linked, not made: Collectives holds exactly the pages it held before.
@@ -191,7 +257,9 @@ test.describe('linking an existing Knowledge page to a record', () => {
 
 		// The link survives a reload.
 		panel = await openKnowledge(page)
-		await expect(rows(panel).filter({ hasText: PAGE })).toHaveCount(1, { timeout: 15_000 })
+		await expect(rows(panel).filter({ hasText: PAGE })).toHaveCount(1, {
+			timeout: 15_000,
+		})
 
 		// Unlinking removes the row; the page stays in Collectives.
 		const linked = rows(panel).filter({ hasText: PAGE })

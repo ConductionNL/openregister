@@ -26,7 +26,10 @@
 					:options="embeddingProviderOptions"
 					:title="t('openregister', 'Embedding provider')"
 					:description="
-						t('openregister', 'For vector embeddings and semantic search')
+						t(
+							'openregister',
+							'For vector embeddings and semantic search',
+						)
 					"
 					:inputLabel="t('openregister', 'Embedding provider')"
 					@update:modelValue="handleEmbeddingProviderChange" />
@@ -37,7 +40,10 @@
 					:options="chatProviderOptions"
 					:title="t('openregister', 'Chat provider (RAG)')"
 					:description="
-						t('openregister', 'For chat and retrieval-augmented generation')
+						t(
+							'openregister',
+							'For chat and retrieval-augmented generation',
+						)
 					"
 					:inputLabel="t('openregister', 'Chat provider')" />
 			</div>
@@ -63,7 +69,14 @@
 					:inputLabel="t('openregister', 'Embedding model')"
 					:options="openaiModelOptions"
 					:placeholder="t('openregister', 'Select model')">
-					<template #detail="{ dimensions, cost }">{{ t('openregister', 'Dimensions: {count}', { count: dimensions }) }} • {{ cost }}</template>
+					<template #detail="{ dimensions, cost }"
+						>{{
+							t('openregister', 'Dimensions: {count}', {
+								count: dimensions,
+							})
+						}}
+						• {{ cost }}</template
+					>
 				</LlmModelSelect>
 
 				<div class="form-group">
@@ -91,9 +104,7 @@
 				class="config-section">
 				<h3>{{ t('openregister', 'Ollama embedding configuration') }}</h3>
 
-				<LlmOllamaUrlField
-					id="ollama-url"
-					v-model="ollamaConfig.url" />
+				<LlmOllamaUrlField id="ollama-url" v-model="ollamaConfig.url" />
 
 				<LlmOllamaModelSelect
 					id="ollama-model"
@@ -126,7 +137,14 @@
 					:inputLabel="t('openregister', 'Embedding model')"
 					:options="fireworksEmbeddingModelOptions"
 					:placeholder="t('openregister', 'Select model')">
-					<template #detail="{ dimensions, cost }">{{ t('openregister', 'Dimensions: {count}', { count: dimensions }) }} • {{ cost }}</template>
+					<template #detail="{ dimensions, cost }"
+						>{{
+							t('openregister', 'Dimensions: {count}', {
+								count: dimensions,
+							})
+						}}
+						• {{ cost }}</template
+					>
 				</LlmModelSelect>
 
 				<div class="form-group">
@@ -170,7 +188,17 @@
 					:inputLabel="t('openregister', 'Chat model')"
 					:options="openaiChatModelOptions"
 					:placeholder="t('openregister', 'Select chat model')">
-					<template #detail="{ contextWindow, cost }">{{ t('openregister', 'Tokens: {count}', { count: contextWindow }) }} • {{ t('openregister', '{cost} per million tokens', { cost }) }}</template>
+					<template #detail="{ contextWindow, cost }"
+						>{{
+							t('openregister', 'Tokens: {count}', {
+								count: contextWindow,
+							})
+						}}
+						•
+						{{
+							t('openregister', '{cost} per million tokens', { cost })
+						}}</template
+					>
 				</LlmModelSelect>
 			</div>
 
@@ -195,7 +223,14 @@
 					:inputLabel="t('openregister', 'Chat model')"
 					:options="fireworksChatModelOptions"
 					:placeholder="t('openregister', 'Select chat model')">
-					<template #detail="{ contextWindow, cost }">{{ t('openregister', 'Tokens: {count}', { count: contextWindow }) }} • {{ cost }}</template>
+					<template #detail="{ contextWindow, cost }"
+						>{{
+							t('openregister', 'Tokens: {count}', {
+								count: contextWindow,
+							})
+						}}
+						• {{ cost }}</template
+					>
 				</LlmModelSelect>
 			</div>
 
@@ -262,7 +297,8 @@
 								</div>
 								<small>{{ description }}</small>
 								<small v-if="!available" class="warning-text"
-									>⚠️ {{ t('openregister', 'Not available') }}</small
+									>⚠️
+									{{ t('openregister', 'Not available') }}</small
 								>
 							</div>
 						</template>
@@ -356,14 +392,16 @@
 					v-if="embeddingTestResult"
 					class="test-result-inline"
 					:class="embeddingTestResult.success ? 'success' : 'error'">
-					{{ embeddingTestResult.success ? '✅' : '❌' }} {{ t('openregister', 'Embedding test') }}:
+					{{ embeddingTestResult.success ? '✅' : '❌' }}
+					{{ t('openregister', 'Embedding test') }}:
 					{{ embeddingTestResult.message }}
 				</div>
 				<div
 					v-if="chatTestResult"
 					class="test-result-inline"
 					:class="chatTestResult.success ? 'success' : 'error'">
-					{{ chatTestResult.success ? '✅' : '❌' }} {{ t('openregister', 'Chat test') }}:
+					{{ chatTestResult.success ? '✅' : '❌' }}
+					{{ t('openregister', 'Chat test') }}:
 					{{ chatTestResult.message }}
 				</div>
 			</div>
@@ -534,7 +572,10 @@ export default {
 		fireworksKeyLink() {
 			return {
 				placeholder: 'fw_...',
-				hint: this.t('openregister', 'Your Fireworks AI API key. Get one at'),
+				hint: this.t(
+					'openregister',
+					'Your Fireworks AI API key. Get one at',
+				),
 				href: 'https://fireworks.ai',
 				linkText: 'fireworks.ai',
 			}

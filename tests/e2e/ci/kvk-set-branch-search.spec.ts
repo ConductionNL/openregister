@@ -38,12 +38,20 @@ function occ(args: string): string | null {
 	if (prefix === null) {
 		return null
 	}
-	return execSync(`${prefix} ${args}`, { encoding: 'utf8', maxBuffer: 32 * 1024 * 1024 })
+	return execSync(`${prefix} ${args}`, {
+		encoding: 'utf8',
+		maxBuffer: 32 * 1024 * 1024,
+	})
 }
 
 /** The branches the mock KVK register holds for one branch number. */
-async function branchesNumbered(api: APIRequestContext, number: string): Promise<Array<Record<string, any>>> {
-	const resp = await api.get(`${API}/objects/kvk/vestiging?vestigingsnummer=${number}`)
+async function branchesNumbered(
+	api: APIRequestContext,
+	number: string,
+): Promise<Array<Record<string, any>>> {
+	const resp = await api.get(
+		`${API}/objects/kvk/vestiging?vestigingsnummer=${number}`,
+	)
 	if (resp.status() !== 200) {
 		return []
 	}
@@ -82,7 +90,10 @@ test.describe('the kvk example set on the Tables page', () => {
 				Accept: 'application/json',
 			},
 		})
-		if ((await branchesNumbered(api, BRANCH)).length === 0 && occ('openregister:example-set:install kvk') !== null) {
+		if (
+			(await branchesNumbered(api, BRANCH)).length === 0
+			&& occ('openregister:example-set:install kvk') !== null
+		) {
 			installedHere = true
 		}
 		const branch = (await branchesNumbered(api, BRANCH))[0]
@@ -97,12 +108,22 @@ test.describe('the kvk example set on the Tables page', () => {
 		await api?.dispose()
 	})
 
-	test('searching the KVK branches for 990000733101 shows Groenwerk at Veenbloemweg 5, 3812ZX Amersfoort', async ({ page }) => {
-		test.skip(registerId === '', 'the kvk example set is not installed and occ is not reachable to install it (set OR_OCC or NC_CONTAINER)')
+	test('searching the KVK branches for 990000733101 shows Groenwerk at Veenbloemweg 5, 3812ZX Amersfoort', async ({
+		page,
+	}) => {
+		test.skip(
+			registerId === '',
+			'the kvk example set is not installed and occ is not reachable to install it (set OR_OCC or NC_CONTAINER)',
+		)
 
-		await page.goto(`/index.php/apps/openregister/tables?register=${registerId}&schema=${schemaId}`, { waitUntil: 'domcontentloaded' })
+		await page.goto(
+			`/index.php/apps/openregister/tables?register=${registerId}&schema=${schemaId}`,
+			{ waitUntil: 'domcontentloaded' },
+		)
 		await clearDialogs(page)
-		await expect(page.getByText('KVK (Kamer van Koophandel) / Vestiging')).toBeVisible({ timeout: 30_000 })
+		await expect(
+			page.getByText('KVK (Kamer van Koophandel) / Vestiging'),
+		).toBeVisible({ timeout: 30_000 })
 		const rows = page.locator('table tbody tr')
 		// The set holds ten branches: the unsearched list shows more than the one asked for.
 		await expect.poll(() => rows.count(), { timeout: 30_000 }).toBeGreaterThan(1)
@@ -113,7 +134,9 @@ test.describe('the kvk example set on the Tables page', () => {
 		const row = rows.first()
 		await expect(row).toContainText(BRANCH)
 		await expect(row).toContainText('Groenwerk Van Dijk B.V.')
-		const visiting = row.locator('td').filter({ hasText: '"type":"bezoekadres"' })
+		const visiting = row
+			.locator('td')
+			.filter({ hasText: '"type":"bezoekadres"' })
 		await expect(visiting).toHaveCount(1)
 		await expect(visiting).toContainText('"straatnaam":"Veenbloemweg"')
 		await expect(visiting).toContainText('"huisnummer":5')

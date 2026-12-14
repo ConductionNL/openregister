@@ -42,21 +42,42 @@ test.describe('a suggested capacity', () => {
 			},
 		})
 		const settings = await (await admin.get(`${API}/settings/files`)).json()
-		previous = { entityRecognitionEnabled: settings.entityRecognitionEnabled, entityRecognitionMethod: settings.entityRecognitionMethod }
-		await admin.patch(`${API}/settings/files`, { data: { entityRecognitionEnabled: true, entityRecognitionMethod: 'regex' } })
-
-		const put = await admin.put(`/remote.php/dav/files/${ADMIN}/${FILE}`, { data: `Het besluit is genomen door burgemeester ${PERSON} op 3 december.` })
-		expect([201, 204]).toContain(put.status())
-		const propfind = await admin.fetch(`/remote.php/dav/files/${ADMIN}/${FILE}`, {
-			method: 'PROPFIND',
-			headers: { Depth: '0', 'Content-Type': 'application/xml' },
-			data: '<?xml version="1.0"?><d:propfind xmlns:d="DAV:" xmlns:oc="http://owncloud.org/ns"><d:prop><oc:fileid/></d:prop></d:propfind>',
+		previous = {
+			entityRecognitionEnabled: settings.entityRecognitionEnabled,
+			entityRecognitionMethod: settings.entityRecognitionMethod,
+		}
+		await admin.patch(`${API}/settings/files`, {
+			data: {
+				entityRecognitionEnabled: true,
+				entityRecognitionMethod: 'regex',
+			},
 		})
+
+		const put = await admin.put(`/remote.php/dav/files/${ADMIN}/${FILE}`, {
+			data: `Het besluit is genomen door burgemeester ${PERSON} op 3 december.`,
+		})
+		expect([201, 204]).toContain(put.status())
+		const propfind = await admin.fetch(
+			`/remote.php/dav/files/${ADMIN}/${FILE}`,
+			{
+				method: 'PROPFIND',
+				headers: { Depth: '0', 'Content-Type': 'application/xml' },
+				data: '<?xml version="1.0"?><d:propfind xmlns:d="DAV:" xmlns:oc="http://owncloud.org/ns"><d:prop><oc:fileid/></d:prop></d:propfind>',
+			},
+		)
 		const fileId = Number((await propfind.text()).match(/<oc:fileid>(\d+)/)?.[1])
 		expect(fileId).toBeGreaterThan(0)
 
-		expect((await admin.post(`${API}/files/${fileId}/extract`, { data: { forceReExtract: true } })).ok()).toBe(true)
-		const marked = await admin.post(`${API}/files/${fileId}/manual-entities`, { data: { value: PERSON, type: 'PERSON' } })
+		expect(
+			(
+				await admin.post(`${API}/files/${fileId}/extract`, {
+					data: { forceReExtract: true },
+				})
+			).ok(),
+		).toBe(true)
+		const marked = await admin.post(`${API}/files/${fileId}/manual-entities`, {
+			data: { value: PERSON, type: 'PERSON' },
+		})
 		expect(marked.ok(), await marked.text()).toBe(true)
 		entityId = (await marked.json()).entity.id
 	})
@@ -67,31 +88,52 @@ test.describe('a suggested capacity', () => {
 		await admin.dispose()
 	})
 
-	test('is shown with a confirm control and the confirmation is recorded', async ({ page }) => {
-		const before = (await (await admin.get(`${API}/entities/${entityId}`)).json()).relations[0]
+	test('is shown with a confirm control and the confirmation is recorded', async ({
+		page,
+	}) => {
+		const before = (
+			await (await admin.get(`${API}/entities/${entityId}`)).json()
+		).relations[0]
 		expect(before.capacity).toBe('public-office')
 		expect(before.capacitySource).toBe('role-words')
 		expect(before.capacityConfirmedBy).toBeNull()
 
 		await page.addInitScript(() => {
-			window.localStorage.setItem('cn-walkthrough-seen:openregister', '999.0.0')
+			window.localStorage.setItem(
+				'cn-walkthrough-seen:openregister',
+				'999.0.0',
+			)
 			for (let v = 0; v <= 20; v++) {
-				window.localStorage.setItem(`cn-setup-wizard-dismissed:openregister:${v}`, '1')
+				window.localStorage.setItem(
+					`cn-setup-wizard-dismissed:openregister:${v}`,
+					'1',
+				)
 			}
 		})
 		await page.goto(`/index.php/apps/openregister/entities/${entityId}`)
 		const confirm = page.getByTestId('relation-confirm-capacity')
 		await expect(confirm).toBeVisible({ timeout: 30_000 })
-		const patched = page.waitForResponse((res) => /\/entity-relations\/\d+/.test(res.url()) && res.request().method() === 'PATCH')
+		const patched = page.waitForResponse(
+			(res) =>
+				/\/entity-relations\/\d+/.test(res.url())
+				&& res.request().method() === 'PATCH',
+		)
 		await confirm.click()
 		expect((await patched).ok()).toBe(true)
 
-		const after = (await (await admin.get(`${API}/entities/${entityId}`)).json()).relations[0]
+		const after = (await (await admin.get(`${API}/entities/${entityId}`)).json())
+			.relations[0]
 		expect(after.capacity).toBe('public-office')
 		expect(after.capacityConfirmedBy).toBe(ADMIN)
 		expect(after.capacityConfirmedAt).not.toBeNull()
 		expect(after.capacityApplied).toBe('public-office')
-		expect(after.redactionDecision, 'the capacity policy decides a public office: release').toBe('release')
-		expect(after.skipAnonymization, 'a released occurrence is not anonymised').toBe(true)
+		expect(
+			after.redactionDecision,
+			'the capacity policy decides a public office: release',
+		).toBe('release')
+		expect(
+			after.skipAnonymization,
+			'a released occurrence is not anonymised',
+		).toBe(true)
 	})
 })

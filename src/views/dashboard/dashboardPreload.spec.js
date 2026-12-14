@@ -11,7 +11,10 @@ jest.mock('@conduction/nextcloud-vue', () => ({
 	loadLazyComponent: jest.fn(() => Promise.resolve(null)),
 }))
 
-jest.mock('./DashboardIndex.vue', () => ({ __esModule: true, default: { name: 'DashboardIndex' } }))
+jest.mock('./DashboardIndex.vue', () => ({
+	__esModule: true,
+	default: { name: 'DashboardIndex' },
+}))
 
 const tasksRenderer = { name: 'LazyCnTasksWidget' }
 
@@ -19,7 +22,9 @@ describe('dashboard widget preload', () => {
 	beforeEach(() => {
 		getWidgetTypeEntry.mockReset()
 		loadLazyComponent.mockClear()
-		getWidgetTypeEntry.mockImplementation((type) => (type === 'tasks' ? { renderer: tasksRenderer } : null))
+		getWidgetTypeEntry.mockImplementation((type) =>
+			type === 'tasks' ? { renderer: tasksRenderer } : null,
+		)
 	})
 
 	it('starts the renderer of every library widget the Dashboard shows, once per type', () => {
@@ -36,13 +41,22 @@ describe('dashboard widget preload', () => {
 	})
 
 	it('skips types the registry does not know, entries without a renderer and malformed widgets', () => {
-		getWidgetTypeEntry.mockImplementation((type) => (type === 'bare' ? {} : null))
+		getWidgetTypeEntry.mockImplementation((type) =>
+			type === 'bare' ? {} : null,
+		)
 
-		expect(preloadDashboardWidgets([null, {}, { type: 'unknown' }, { type: 'bare' }])).toEqual([])
+		expect(
+			preloadDashboardWidgets([
+				null,
+				{},
+				{ type: 'unknown' },
+				{ type: 'bare' },
+			]),
+		).toEqual([])
 		expect(loadLazyComponent).not.toHaveBeenCalled()
 	})
 
-	it('defaults to the Dashboard\'s own widgets: the tasks inbox is its one library widget', () => {
+	it("defaults to the Dashboard's own widgets: the tasks inbox is its one library widget", () => {
 		expect(preloadDashboardWidgets()).toEqual(['tasks'])
 		expect(loadLazyComponent).toHaveBeenCalledWith(tasksRenderer)
 	})

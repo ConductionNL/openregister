@@ -26,34 +26,62 @@
 					:edges="edges"
 					:fitMaxZoom="1"
 					@nodesChange="onNodesChange"
-					@nodeSelect="(event) => openSchema(event && event.node && event.node.id)"
+					@nodeSelect="
+						(event) => openSchema(event && event.node && event.node.id)
+					"
 					@nodeActivate="openSchema"
-					@edgeSelect="(event) => openEdge(event && event.edge && event.edge.id)"
+					@edgeSelect="
+						(event) => openEdge(event && event.edge && event.edge.id)
+					"
 					@edgeLabelClick="openEdge">
 					<template #node="{ node }">
-						<div class="register-model-diagram__node"
+						<div
+							class="register-model-diagram__node"
 							:class="{
-								'register-model-diagram__node--external': node.data.external,
-								'register-model-diagram__node--dangling': node.data.kind === 'dangling',
+								'register-model-diagram__node--external':
+									node.data.external,
+								'register-model-diagram__node--dangling':
+									node.data.kind === 'dangling',
 							}">
-							<strong class="register-model-diagram__title">{{ nodeTitle(node) }}</strong>
-							<span v-if="node.data.external && node.data.readable" class="register-model-diagram__note">
+							<strong class="register-model-diagram__title">{{
+								nodeTitle(node)
+							}}</strong>
+							<span
+								v-if="node.data.external && node.data.readable"
+								class="register-model-diagram__note">
 								{{ t('openregister', 'In another register') }}
 							</span>
-							<ul v-if="node.data.properties.length" class="register-model-diagram__properties">
-								<li v-for="property in node.data.properties" :key="property.name">
-									{{ property.name }}<span v-if="property.type" class="register-model-diagram__type">: {{ property.type }}</span>
+							<ul
+								v-if="node.data.properties.length"
+								class="register-model-diagram__properties">
+								<li
+									v-for="property in node.data.properties"
+									:key="property.name">
+									{{ property.name
+									}}<span
+										v-if="property.type"
+										class="register-model-diagram__type"
+										>: {{ property.type }}</span
+									>
 								</li>
 							</ul>
 						</div>
 					</template>
 					<template #edge-label="{ edge }">
-						<span class="register-model-diagram__edge-label">{{ edgeLabel(edge) }}</span>
+						<span class="register-model-diagram__edge-label">{{
+							edgeLabel(edge)
+						}}</span>
 					</template>
 				</CnGraphCanvas>
 			</div>
-			<table class="register-model-diagram__table" data-testid="register-model-table">
-				<caption>{{ t('openregister', 'Links between schemas') }}</caption>
+			<table
+				class="register-model-diagram__table"
+				data-testid="register-model-table">
+				<caption>
+					{{
+						t('openregister', 'Links between schemas')
+					}}
+				</caption>
 				<thead>
 					<tr>
 						<th scope="col">
@@ -70,19 +98,47 @@
 				<tbody>
 					<tr v-if="rows.length === 0">
 						<td colspan="3">
-							{{ t('openregister', 'This register has no links between its schemas') }}
+							{{
+								t(
+									'openregister',
+									'This register has no links between its schemas',
+								)
+							}}
 						</td>
 					</tr>
 					<tr v-for="row in rows" :key="row.id">
 						<td>
-							<a :href="schemaHref(row.fromId)" @click.prevent="openSchema(row.fromId)">{{ row.fromTitle }}</a>
+							<a
+								:href="schemaHref(row.fromId)"
+								@click.prevent="openSchema(row.fromId)"
+								>{{ row.fromTitle }}</a
+							>
 						</td>
-						<td>{{ row.property }} ({{ row.marker }})<span v-if="row.inverse"> ↔ {{ row.inverse }}</span></td>
 						<td>
-							<a v-if="row.toId" :href="schemaHref(row.toId)" @click.prevent="openSchema(row.toId)">{{ row.toTitle }}</a>
-							<span v-else-if="row.toState === 'dangling'">{{ t('openregister', 'Broken link') }}: {{ row.target }}</span>
-							<span v-else>{{ t('openregister', 'A schema you cannot open') }}</span>
-							<span v-if="row.toState === 'external'"> ({{ t('openregister', 'In another register') }})</span>
+							{{ row.property }} ({{ row.marker }})<span
+								v-if="row.inverse">
+								↔ {{ row.inverse }}</span
+							>
+						</td>
+						<td>
+							<a
+								v-if="row.toId"
+								:href="schemaHref(row.toId)"
+								@click.prevent="openSchema(row.toId)"
+								>{{ row.toTitle }}</a
+							>
+							<span v-else-if="row.toState === 'dangling'"
+								>{{ t('openregister', 'Broken link') }}:
+								{{ row.target }}</span
+							>
+							<span v-else>{{
+								t('openregister', 'A schema you cannot open')
+							}}</span>
+							<span v-if="row.toState === 'external'">
+								({{
+									t('openregister', 'In another register')
+								}})</span
+							>
 						</td>
 					</tr>
 				</tbody>
@@ -198,7 +254,10 @@ export default {
 				this.error = true
 			}
 
-			this.positions = layout.status === 'fulfilled' ? parsePositions(layout.value.data?.value) : {}
+			this.positions =
+				layout.status === 'fulfilled'
+					? parsePositions(layout.value.data?.value)
+					: {}
 			this.loading = false
 		},
 
@@ -211,8 +270,14 @@ export default {
 		fetchModelAndLayout() {
 			const id = encodeURIComponent(String(this.registerId))
 			return Promise.allSettled([
-				axios.get(generateUrl(`/apps/openregister/api/v1/registers/${id}/model`)),
-				axios.get(generateUrl(`/apps/openregister/api/v1/preferences/${modelLayoutKey(this.registerId)}`)),
+				axios.get(
+					generateUrl(`/apps/openregister/api/v1/registers/${id}/model`),
+				),
+				axios.get(
+					generateUrl(
+						`/apps/openregister/api/v1/preferences/${modelLayoutKey(this.registerId)}`,
+					),
+				),
 			])
 		},
 
@@ -232,7 +297,9 @@ export default {
 
 			try {
 				await axios.put(
-					generateUrl(`/apps/openregister/api/v1/preferences/${modelLayoutKey(this.registerId)}`),
+					generateUrl(
+						`/apps/openregister/api/v1/preferences/${modelLayoutKey(this.registerId)}`,
+					),
 					{ value: JSON.stringify(positions) },
 				)
 			} catch (error) {
@@ -277,7 +344,9 @@ export default {
 		 * @return {string} The href.
 		 */
 		schemaHref(id) {
-			return this.$router ? this.$router.resolve(`/schemas/${id}`).href : `#/schemas/${id}`
+			return this.$router
+				? this.$router.resolve(`/schemas/${id}`).href
+				: `#/schemas/${id}`
 		},
 
 		/**
@@ -289,7 +358,11 @@ export default {
 		 */
 		openSchema(id) {
 			const node = this.nodes.find((candidate) => candidate.id === String(id))
-			if (!node || node.data.kind !== 'schema' || node.data.readable === false) {
+			if (
+				!node
+				|| node.data.kind !== 'schema'
+				|| node.data.readable === false
+			) {
 				return
 			}
 			this.$router.push(`/schemas/${node.id}`)
@@ -320,7 +393,9 @@ export default {
 				hidden: t('openregister', 'A schema you cannot open'),
 				dangling: t('openregister', 'Broken link'),
 			})
-			const url = URL.createObjectURL(new Blob([svg], { type: 'image/svg+xml' }))
+			const url = URL.createObjectURL(
+				new Blob([svg], { type: 'image/svg+xml' }),
+			)
 			const link = document.createElement('a')
 			link.href = url
 			link.download = `register-${String(this.registerId)}-model.svg`

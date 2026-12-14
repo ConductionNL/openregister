@@ -482,7 +482,11 @@ import {
 	shortUuid,
 	stepRows,
 } from './flowDetail.js'
-import { flowPageHelpers, flowVersionLabel, flowVersionRetiredStatus } from './flowPageHelpers.js'
+import {
+	flowPageHelpers,
+	flowVersionLabel,
+	flowVersionRetiredStatus,
+} from './flowPageHelpers.js'
 import { flowPageMethods } from './flowPageMethods.js'
 
 /**
@@ -652,7 +656,10 @@ export default {
 			if (!this.run) {
 				return null
 			}
-			const step = failedStep(this.run, { ordered: this.ordered, names: this.names })
+			const step = failedStep(this.run, {
+				ordered: this.ordered,
+				names: this.names,
+			})
 			if (step) {
 				return { title: stoppedAtTitle(step), error: step.error }
 			}
@@ -802,7 +809,9 @@ export default {
 			return Promise.all([
 				...this.fetchFlowPanels(flowId),
 				this.quietGet('/apps/openregister/api/v1/flow/node-catalog'),
-				this.quietGet(`/apps/openregister/api/v1/flow-runs/${this.uuid}/objects`),
+				this.quietGet(
+					`/apps/openregister/api/v1/flow-runs/${this.uuid}/objects`,
+				),
 				this.quietGet('/apps/openregister/api/v1/flow-tasks', {
 					runUuid: this.uuid,
 					scope: 'all',

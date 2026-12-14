@@ -58,7 +58,11 @@ import {
 	NcTextArea,
 	NcTextField,
 } from '@nextcloud/vue'
-import { createDraft, parseChanges, updateDraft } from '../../components/object-drafts/draftsApi.js'
+import {
+	createDraft,
+	parseChanges,
+	updateDraft,
+} from '../../components/object-drafts/draftsApi.js'
 
 /**
  * DraftEditModal — create a draft of an object, or add changes to one.
@@ -161,7 +165,11 @@ export default {
 			if (this.draft) {
 				return updateDraft(this.target, this.draft.key, changes)
 			}
-			return createDraft(this.target, { key: this.key.trim(), name: this.name.trim(), changes })
+			return createDraft(this.target, {
+				key: this.key.trim(),
+				name: this.name.trim(),
+				changes,
+			})
 		},
 	},
 }

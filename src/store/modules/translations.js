@@ -200,10 +200,13 @@ export const useTranslationsStore = defineStore('translations', {
 			return whileTranslating(this, {
 				failure: 'Failed to bulk translate',
 				tag: '[translations.bulkTranslate]',
-				run: async () => (await axios.post(
-					`${API_BASE}/object/${encodeURIComponent(uuid)}/bulk-translate`,
-					{ from, to, properties },
-				)).data,
+				run: async () =>
+					(
+						await axios.post(
+							`${API_BASE}/object/${encodeURIComponent(uuid)}/bulk-translate`,
+							{ from, to, properties },
+						)
+					).data,
 			})
 		},
 
@@ -222,7 +225,8 @@ export const useTranslationsStore = defineStore('translations', {
 			return whileTranslating(this, {
 				failure: 'Failed to search translations',
 				tag: '[translations.search]',
-				run: async () => (await axios.get(`${API_BASE}/search`, { params })).data,
+				run: async () =>
+					(await axios.get(`${API_BASE}/search`, { params })).data,
 			})
 		},
 	},

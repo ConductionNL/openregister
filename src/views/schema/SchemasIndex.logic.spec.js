@@ -21,7 +21,10 @@ jest.mock('../../components/shared/ManagedBadge.vue', () => ({}))
 jest.mock('../../components/cards/RegisterSchemaCard.vue', () => ({}))
 jest.mock('../IndexRowDescription.vue', () => ({}))
 jest.mock('../../store/store.js', () => ({
-	configurationStore: { configurationList: [], refreshConfigurationList: jest.fn() },
+	configurationStore: {
+		configurationList: [],
+		refreshConfigurationList: jest.fn(),
+	},
 	navigationStore: { setModal: jest.fn(), setDialog: jest.fn() },
 	schemaStore: {
 		schemaList: [],
@@ -34,7 +37,13 @@ jest.mock('../../store/store.js', () => ({
 
 const { configurationStore, schemaStore } = jest.requireMock('../../store/store.js')
 
-const COMPUTED = ['orderedSchemas', 'paginatedSchemas', 'paginationData', 'emptyContentName', 'tableColumns']
+const COMPUTED = [
+	'orderedSchemas',
+	'paginatedSchemas',
+	'paginationData',
+	'emptyContentName',
+	'tableColumns',
+]
 
 /**
  * A plain page instance with its data, live computed values and bound methods.
@@ -82,13 +91,21 @@ afterEach(() => {
 
 describe('SchemasIndex ordering and filtering', () => {
 	it('lists the highest id first until a header is sorted', () => {
-		schemaStore.schemaList = [{ id: 2, title: 'b' }, { id: 7, title: 'a' }, { id: 4, title: 'c' }]
+		schemaStore.schemaList = [
+			{ id: 2, title: 'b' },
+			{ id: 7, title: 'a' },
+			{ id: 4, title: 'c' },
+		]
 
 		expect(ids(page().orderedSchemas)).toEqual([7, 4, 2])
 	})
 
 	it('sorts by the clicked header and returns to the first page', () => {
-		schemaStore.schemaList = [{ id: 2, title: 'b' }, { id: 7, title: 'a' }, { id: 4, title: 'c' }]
+		schemaStore.schemaList = [
+			{ id: 2, title: 'b' },
+			{ id: 7, title: 'a' },
+			{ id: 4, title: 'c' },
+		]
 		schemaStore.pagination = { page: 3, limit: 10 }
 		const vm = page()
 
@@ -114,7 +131,10 @@ describe('SchemasIndex ordering and filtering', () => {
 	})
 
 	it('filters on any other field by its own value', () => {
-		schemaStore.schemaList = [{ id: 1, title: 'Person' }, { id: 2, title: 'Address' }]
+		schemaStore.schemaList = [
+			{ id: 1, title: 'Person' },
+			{ id: 2, title: 'Address' },
+		]
 		const vm = page({ activeFilters: { title: ['Address'] } })
 
 		expect(ids(vm.orderedSchemas)).toEqual([2])
@@ -123,9 +143,16 @@ describe('SchemasIndex ordering and filtering', () => {
 
 describe('SchemasIndex paging', () => {
 	it('defaults to page 1 of 20 and counts the pages', () => {
-		schemaStore.schemaList = Array.from({ length: 45 }, (_, i) => ({ id: i + 1 }))
+		schemaStore.schemaList = Array.from({ length: 45 }, (_, i) => ({
+			id: i + 1,
+		}))
 
-		expect(page().paginationData).toEqual({ page: 1, pages: 3, total: 45, limit: 20 })
+		expect(page().paginationData).toEqual({
+			page: 1,
+			pages: 3,
+			total: 45,
+			limit: 20,
+		})
 	})
 
 	it('slices the ordered list to the current page', () => {
@@ -142,7 +169,10 @@ describe('SchemasIndex paging', () => {
 		vm.onPageChanged(4)
 		vm.onPageSizeChanged(10)
 
-		expect(schemaStore.setPagination.mock.calls).toEqual([[4, 50], [1, 10]])
+		expect(schemaStore.setPagination.mock.calls).toEqual([
+			[4, 50],
+			[1, 10],
+		])
 	})
 })
 
@@ -154,7 +184,9 @@ describe('SchemasIndex empty state and columns', () => {
 	it('says nothing matches when the filters hide every schema', () => {
 		schemaStore.schemaList = [{ id: 1, title: 'Person' }]
 
-		expect(page({ activeFilters: { title: ['Other'] } }).emptyContentName).toBe('No matches')
+		expect(page({ activeFilters: { title: ['Other'] } }).emptyContentName).toBe(
+			'No matches',
+		)
 	})
 
 	it('falls back to the loading label while schemas are shown', () => {
@@ -176,16 +208,22 @@ describe('SchemasIndex empty state and columns', () => {
 
 describe('SchemasIndex row state', () => {
 	it('marks an externally managed schema as managed', () => {
-		configurationStore.configurationList = [{ id: 1, sourceType: 'github', schemas: [{ id: 5 }] }]
+		configurationStore.configurationList = [
+			{ id: 1, sourceType: 'github', schemas: [{ id: 5 }] },
+		]
 		const vm = page()
 
-		expect(vm.getRowClass({ id: 5, stats: { objects: { total: 3 } } })).toBe('viewTableRow--managed')
+		expect(vm.getRowClass({ id: 5, stats: { objects: { total: 3 } } })).toBe(
+			'viewTableRow--managed',
+		)
 		expect(vm.isManagedByExternalConfig({ id: 5 })).toBe(true)
 		expect(vm.isManagedByLocalConfig({ id: 5 })).toBe(false)
 	})
 
 	it('marks a locally managed schema as local', () => {
-		configurationStore.configurationList = [{ id: 1, sourceType: 'manual', schemas: [{ id: 5 }] }]
+		configurationStore.configurationList = [
+			{ id: 1, sourceType: 'manual', schemas: [{ id: 5 }] },
+		]
 		const vm = page()
 
 		expect(vm.getRowClass({ id: 5 })).toBe('viewTableRow--local')
@@ -195,22 +233,32 @@ describe('SchemasIndex row state', () => {
 	it('marks an unmanaged schema in use only while it has objects', () => {
 		const vm = page()
 
-		expect(vm.getRowClass({ id: 5, stats: { objects: { total: 1 } } })).toBe('viewTableRow--in-use')
+		expect(vm.getRowClass({ id: 5, stats: { objects: { total: 1 } } })).toBe(
+			'viewTableRow--in-use',
+		)
 		expect(vm.getRowClass({ id: 5, stats: { objects: { total: 0 } } })).toBe('')
 		expect(vm.hasObjects({ id: 5 })).toBe(false)
 	})
 
 	it('finds no managing configuration for a schema without an id', () => {
-		configurationStore.configurationList = [{ id: 1, sourceType: 'github', schemas: [{ id: undefined }] }]
+		configurationStore.configurationList = [
+			{ id: 1, sourceType: 'github', schemas: [{ id: undefined }] },
+		]
 
 		expect(page().getManagingConfiguration({ title: 'new' })).toBe(null)
 		expect(page().getManagingConfiguration(null)).toBe(null)
 	})
 
 	it('skips configurations that list no schemas', () => {
-		configurationStore.configurationList = [{ id: 1 }, { id: 2, schemas: [{ id: 5 }] }]
+		configurationStore.configurationList = [
+			{ id: 1 },
+			{ id: 2, schemas: [{ id: 5 }] },
+		]
 
-		expect(page().getManagingConfiguration({ id: 5 })).toEqual({ id: 2, schemas: [{ id: 5 }] })
+		expect(page().getManagingConfiguration({ id: 5 })).toEqual({
+			id: 2,
+			schemas: [{ id: 5 }],
+		})
 	})
 
 	it('remembers the selected ids', () => {

@@ -16,13 +16,21 @@ jest.mock('@nextcloud/vue', () => ({
 	NcLoadingIcon: {},
 	NcModal: {},
 }))
-jest.mock('@nextcloud/dialogs', () => ({ showError: jest.fn(), showSuccess: jest.fn() }))
-jest.mock('@nextcloud/axios', () => ({ __esModule: true, default: { get: jest.fn(), post: jest.fn() } }))
+jest.mock('@nextcloud/dialogs', () => ({
+	showError: jest.fn(),
+	showSuccess: jest.fn(),
+}))
+jest.mock('@nextcloud/axios', () => ({
+	__esModule: true,
+	default: { get: jest.fn(), post: jest.fn() },
+}))
 jest.mock('@nextcloud/router', () => ({ generateUrl: (path) => path }))
 
 describe('FileAccessLinksModal', () => {
 	it('names the file as <object uuid>/<file id>', () => {
-		const subject = FileAccessLinksModal.computed.fileSubject.call({ file: { id: 42, objectUuid: 'obj-1' } })
+		const subject = FileAccessLinksModal.computed.fileSubject.call({
+			file: { id: 42, objectUuid: 'obj-1' },
+		})
 
 		expect(subject).toBe('obj-1/42')
 	})
@@ -36,7 +44,11 @@ describe('FilesIndex row actions', () => {
 	 * @return {{action: object, context: object}} The action and its context
 	 */
 	function shareAction(file) {
-		const context = { sharingFile: null, retryExtraction: jest.fn(), showError: jest.fn() }
+		const context = {
+			sharingFile: null,
+			retryExtraction: jest.fn(),
+			showError: jest.fn(),
+		}
 		const actions = FilesIndex.methods.fileActions.call(context, file)
 		return { action: actions.find((a) => a.label === 'Share by link'), context }
 	}

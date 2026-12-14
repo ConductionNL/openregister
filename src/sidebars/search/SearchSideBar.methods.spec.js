@@ -9,7 +9,10 @@
  */
 import SearchSideBar from './SearchSideBar.vue'
 
-jest.mock('@nextcloud/dialogs', () => ({ showError: jest.fn(), showSuccess: jest.fn() }))
+jest.mock('@nextcloud/dialogs', () => ({
+	showError: jest.fn(),
+	showSuccess: jest.fn(),
+}))
 jest.mock('@conduction/nextcloud-vue', () => ({ CnIndexSidebar: {} }))
 jest.mock('@nextcloud/l10n', () => ({ translate: (app, text) => text }))
 jest.mock('@nextcloud/router', () => ({ generateUrl: (path) => path }))
@@ -41,7 +44,9 @@ jest.mock('../../store/store.js', () => ({
 	viewsStore: { clearActiveView: jest.fn(), fetchView: jest.fn() },
 }))
 
-const { objectStore, registerStore, schemaStore, viewsStore } = jest.requireMock('../../store/store.js')
+const { objectStore, registerStore, schemaStore, viewsStore } = jest.requireMock(
+	'../../store/store.js',
+)
 const { methods, computed } = SearchSideBar
 
 /**
@@ -87,8 +92,16 @@ beforeEach(() => {
 
 describe('SearchSideBar route query', () => {
 	it('builds a query of the selected registers, schemas and terms', () => {
-		const vm = sidebar({ selectedRegisters: [1, 2], selectedSchemas: [5], searchTerms: ['a', 'b'] })
-		expect(vm.buildQueryFromState()).toEqual({ register: '1,2', schema: '5', q: 'a,b' })
+		const vm = sidebar({
+			selectedRegisters: [1, 2],
+			selectedSchemas: [5],
+			searchTerms: ['a', 'b'],
+		})
+		expect(vm.buildQueryFromState()).toEqual({
+			register: '1,2',
+			schema: '5',
+			q: 'a,b',
+		})
 		expect(sidebar().buildQueryFromState()).toEqual({})
 	})
 
@@ -103,13 +116,22 @@ describe('SearchSideBar route query', () => {
 	it('replaces the route only on /tables and only when the query changed', () => {
 		const vm = sidebar({ selectedRegisters: [1] })
 		vm.updateRouteQueryFromState()
-		expect(vm.$router.replace).toHaveBeenCalledWith({ path: '/tables', query: { register: '1' } })
+		expect(vm.$router.replace).toHaveBeenCalledWith({
+			path: '/tables',
+			query: { register: '1' },
+		})
 
-		const same = sidebar({ selectedRegisters: [1], $route: { path: '/tables', query: { register: '1' } } })
+		const same = sidebar({
+			selectedRegisters: [1],
+			$route: { path: '/tables', query: { register: '1' } },
+		})
 		same.updateRouteQueryFromState()
 		expect(same.$router.replace).not.toHaveBeenCalled()
 
-		const elsewhere = sidebar({ selectedRegisters: [1], $route: { path: '/dashboard', query: {} } })
+		const elsewhere = sidebar({
+			selectedRegisters: [1],
+			$route: { path: '/dashboard', query: {} },
+		})
 		elsewhere.updateRouteQueryFromState()
 		expect(elsewhere.$router.replace).not.toHaveBeenCalled()
 	})
@@ -119,12 +141,16 @@ describe('SearchSideBar store events', () => {
 	it('splits the typed search into terms and refetches', () => {
 		const vm = sidebar()
 		vm.onSearchInput('  foo   bar ')
-		expect(objectStore.updateSearchParams).toHaveBeenCalledWith({ _search: '  foo   bar ' })
+		expect(objectStore.updateSearchParams).toHaveBeenCalledWith({
+			_search: '  foo   bar ',
+		})
 		expect(vm.searchTerms).toEqual(['foo', 'bar'])
 		expect(objectStore.refetchSearchCollection).toHaveBeenCalled()
 
 		vm.onSearchInput(null)
-		expect(objectStore.updateSearchParams).toHaveBeenLastCalledWith({ _search: '' })
+		expect(objectStore.updateSearchParams).toHaveBeenLastCalledWith({
+			_search: '',
+		})
 		expect(vm.searchTerms).toEqual([])
 	})
 
@@ -132,7 +158,9 @@ describe('SearchSideBar store events', () => {
 		objectStore.searchParams = { filters: { status: ['open'] } }
 		const vm = sidebar({ facetFilters: { status: ['open'] } })
 		vm.onFilterChange({ key: 'type', values: ['a'] })
-		expect(objectStore.updateSearchParams).toHaveBeenCalledWith({ filters: { status: ['open'], type: ['a'] } })
+		expect(objectStore.updateSearchParams).toHaveBeenCalledWith({
+			filters: { status: ['open'], type: ['a'] },
+		})
 		expect(vm.facetFilters).toEqual({ status: ['open'], type: ['a'] })
 
 		vm.onFilterChange({ key: 'type' })
@@ -147,7 +175,10 @@ describe('SearchSideBar store events', () => {
 
 describe('SearchSideBar register and schema selection', () => {
 	it('keeps only the schemas of the selected registers', () => {
-		registerStore.registerList = [{ id: 1, schemas: [10, 11] }, { id: 2, schemas: [20] }]
+		registerStore.registerList = [
+			{ id: 1, schemas: [10, 11] },
+			{ id: 2, schemas: [20] },
+		]
 		const vm = sidebar({ selectedSchemas: [10, 20, 99] })
 		vm.handleRegisterChange([1])
 		expect(vm.selectedRegisters).toEqual([1])
@@ -185,9 +216,17 @@ describe('SearchSideBar register and schema selection', () => {
 	it('pushes the first register and schema, the joined terms and the filters to the store', () => {
 		registerStore.registerList = [{ id: 1, title: 'R' }]
 		schemaStore.schemaList = [{ id: 5, title: 'S' }]
-		const vm = sidebar({ selectedRegisters: [1, 2], selectedSchemas: [5], searchTerms: ['a', 'b'], facetFilters: { x: ['y'] } })
+		const vm = sidebar({
+			selectedRegisters: [1, 2],
+			selectedSchemas: [5],
+			searchTerms: ['a', 'b'],
+			facetFilters: { x: ['y'] },
+		})
 		vm.syncSearchParamsAndRefetch()
-		expect(registerStore.setRegisterItem).toHaveBeenCalledWith({ id: 1, title: 'R' })
+		expect(registerStore.setRegisterItem).toHaveBeenCalledWith({
+			id: 1,
+			title: 'R',
+		})
 		expect(schemaStore.setSchemaItem).toHaveBeenCalledWith({ id: 5, title: 'S' })
 		expect(objectStore.setSearchParams).toHaveBeenCalledWith({
 			register: 1,
@@ -201,27 +240,48 @@ describe('SearchSideBar register and schema selection', () => {
 
 	it('asks the facets of the facetable properties with the list, so the Filters selects have options', () => {
 		registerStore.registerList = [{ id: 1, title: 'R' }]
-		schemaStore.schemaList = [{
-			id: 5,
-			title: 'S',
-			properties: { title: { type: 'string' }, status: { type: 'string', facetable: true }, wijk: { type: 'string', facetable: true }, note: { type: 'string', facetable: false } },
-		}]
-		sidebar({ selectedRegisters: [1], selectedSchemas: [5] }).syncSearchParamsAndRefetch()
-		expect(objectStore.setSearchParams).toHaveBeenCalledWith(expect.objectContaining({ schema: 5, _facets: 'status,wijk' }))
+		schemaStore.schemaList = [
+			{
+				id: 5,
+				title: 'S',
+				properties: {
+					title: { type: 'string' },
+					status: { type: 'string', facetable: true },
+					wijk: { type: 'string', facetable: true },
+					note: { type: 'string', facetable: false },
+				},
+			},
+		]
+		sidebar({
+			selectedRegisters: [1],
+			selectedSchemas: [5],
+		}).syncSearchParamsAndRefetch()
+		expect(objectStore.setSearchParams).toHaveBeenCalledWith(
+			expect.objectContaining({ schema: 5, _facets: 'status,wijk' }),
+		)
 	})
 
 	it('asks no facets for a schema without facetable properties', () => {
 		registerStore.registerList = [{ id: 1, title: 'R' }]
-		schemaStore.schemaList = [{ id: 5, title: 'S', properties: { title: { type: 'string' } } }]
-		sidebar({ selectedRegisters: [1], selectedSchemas: [5] }).syncSearchParamsAndRefetch()
-		expect(objectStore.setSearchParams.mock.calls.at(-1)[0]).not.toHaveProperty('_facets')
+		schemaStore.schemaList = [
+			{ id: 5, title: 'S', properties: { title: { type: 'string' } } },
+		]
+		sidebar({
+			selectedRegisters: [1],
+			selectedSchemas: [5],
+		}).syncSearchParamsAndRefetch()
+		expect(objectStore.setSearchParams.mock.calls.at(-1)[0]).not.toHaveProperty(
+			'_facets',
+		)
 	})
 
 	it('clears the register and schema items without a selection', () => {
 		sidebar().syncSearchParamsAndRefetch()
 		expect(registerStore.setRegisterItem).toHaveBeenCalledWith(null)
 		expect(schemaStore.setSchemaItem).toHaveBeenCalledWith(null)
-		expect(objectStore.setSearchParams).toHaveBeenCalledWith(expect.objectContaining({ register: null, schema: null, _search: '' }))
+		expect(objectStore.setSearchParams).toHaveBeenCalledWith(
+			expect.objectContaining({ register: null, schema: null, _search: '' }),
+		)
 	})
 })
 
@@ -237,7 +297,10 @@ describe('SearchSideBar search terms', () => {
 		vm.addSearchTerms()
 		expect(vm.searchTerms).toEqual(['x'])
 		expect(vm.searchQuery).toBe('')
-		expect(vm.$router.replace).toHaveBeenCalledWith({ path: '/tables', query: { q: 'x' } })
+		expect(vm.$router.replace).toHaveBeenCalledWith({
+			path: '/tables',
+			query: { q: 'x' },
+		})
 	})
 
 	it('removes a term and re-runs the search only when it can search', async () => {
@@ -248,14 +311,23 @@ describe('SearchSideBar search terms', () => {
 		expect(vm.searchQuery).toBe('b')
 		expect(applyFacetFilters).not.toHaveBeenCalled()
 
-		const ready = sidebar({ searchTerms: ['a'], selectedRegisters: [1], selectedSchemas: [2], applyFacetFilters })
+		const ready = sidebar({
+			searchTerms: ['a'],
+			selectedRegisters: [1],
+			selectedSchemas: [2],
+			applyFacetFilters,
+		})
 		await ready.removeSearchTerm(0)
 		expect(applyFacetFilters).toHaveBeenCalledTimes(1)
 	})
 
 	it('records the total of a search and resets the loading flags', async () => {
 		objectStore.pagination = { total: 42 }
-		const vm = sidebar({ selectedRegisters: [1], selectedSchemas: [2], searchQuery: 'q' })
+		const vm = sidebar({
+			selectedRegisters: [1],
+			selectedSchemas: [2],
+			searchQuery: 'q',
+		})
 		await vm.performSearch()
 		expect(vm.lastSearchStats.total).toBe(42)
 		expect(vm.searchTerms).toEqual(['q'])
@@ -281,14 +353,22 @@ describe('SearchSideBar search terms', () => {
 describe('SearchSideBar facets', () => {
 	it('merges the properties of allOf parents under the own properties', () => {
 		schemaStore.schemaList = [
-			{ id: 1, uuid: 'p-1', properties: { a: { title: 'parent a' }, b: { title: 'b' } } },
+			{
+				id: 1,
+				uuid: 'p-1',
+				properties: { a: { title: 'parent a' }, b: { title: 'b' } },
+			},
 			{ id: 2, properties: { c: { title: 'c' } } },
 		]
 		const merged = sidebar().resolveInheritedProperties({
 			allOf: ['p-1', { id: 2 }, 'missing'],
 			properties: { a: { title: 'own a' } },
 		})
-		expect(merged).toEqual({ a: { title: 'own a' }, b: { title: 'b' }, c: { title: 'c' } })
+		expect(merged).toEqual({
+			a: { title: 'own a' },
+			b: { title: 'b' },
+			c: { title: 'c' },
+		})
 		expect(sidebar().resolveInheritedProperties(undefined)).toEqual({})
 	})
 
@@ -298,9 +378,14 @@ describe('SearchSideBar facets', () => {
 		objectStore.searchSchema = { properties: { title: { type: 'string' } } }
 		const vm = sidebar()
 		await vm.discoverFacets()
-		expect(objectStore.refetchSearchCollection).toHaveBeenCalledWith({ _facets: 'extend', _limit: 0 })
+		expect(objectStore.refetchSearchCollection).toHaveBeenCalledWith({
+			_facets: 'extend',
+			_limit: 0,
+		})
 		expect(vm.facetData).toEqual({ status: {} })
-		expect(vm.facetableFields).toEqual({ object_fields: { title: { type: 'string' } } })
+		expect(vm.facetableFields).toEqual({
+			object_fields: { title: { type: 'string' } },
+		})
 		expect(vm.facetsLoading).toBe(false)
 	})
 
@@ -319,7 +404,10 @@ describe('SearchSideBar facets', () => {
 	})
 
 	it('drops the filter of a facet that is switched off', () => {
-		const vm = sidebar({ enabledFacets: { status: true }, facetFilters: { status: ['a'], other: ['b'] } })
+		const vm = sidebar({
+			enabledFacets: { status: true },
+			facetFilters: { status: ['a'], other: ['b'] },
+		})
 		vm.toggleFacet('status')
 		expect(vm.facetFilters).toEqual({ other: ['b'] })
 		vm.toggleFacet('other')
@@ -328,15 +416,27 @@ describe('SearchSideBar facets', () => {
 
 	it('builds the facet request from the enabled facets and their first type', () => {
 		const vm = sidebar({
-			enabledFacets: { '@self.created': true, '@self.owner': true, status: true, date: true, off: false },
+			enabledFacets: {
+				'@self.created': true,
+				'@self.owner': true,
+				status: true,
+				date: true,
+				off: false,
+			},
 			facetableFields: {
 				'@self': { created: { facet_types: ['date_histogram'] } },
-				object_fields: { date: { facet_types: ['date_histogram'] }, status: { facet_types: ['terms'] } },
+				object_fields: {
+					date: { facet_types: ['date_histogram'] },
+					status: { facet_types: ['terms'] },
+				},
 			},
 		})
 		expect(vm.buildFacetConfiguration()).toEqual({
 			_facets: {
-				'@self': { created: { type: 'date_histogram', interval: 'month' }, owner: { type: 'terms' } },
+				'@self': {
+					created: { type: 'date_histogram', interval: 'month' },
+					owner: { type: 'terms' },
+				},
 				status: { type: 'terms' },
 				date: { type: 'date_histogram', interval: 'month' },
 			},
@@ -360,35 +460,57 @@ describe('SearchSideBar facets', () => {
 		const vm = sidebar({
 			facetableFields: {
 				'@self': { created: { description: 'Created at' } },
-				object_fields: { status: { title: 'Status' }, kind: { description: 'Kind of thing' } },
+				object_fields: {
+					status: { title: 'Status' },
+					kind: { description: 'Kind of thing' },
+				},
 			},
 		})
 		expect(vm.getFacetLabel('created', {}, true)).toBe('Created at')
 		expect(vm.getFacetLabel('updatedAt', {}, true)).toBe('Updated At')
 		expect(vm.getFacetLabel('status', {}, false)).toBe('Status')
 		expect(vm.getFacetLabel('kind', {}, false)).toBe('Kind of thing')
-		expect(vm.getFacetLabel('tooiCategorieNaam', {}, false)).toBe('Tooi Categorie Naam')
+		expect(vm.getFacetLabel('tooiCategorieNaam', {}, false)).toBe(
+			'Tooi Categorie Naam',
+		)
 	})
 
 	it('turns store-format and legacy facet data into options', () => {
 		const vm = sidebar()
-		expect(vm.getFacetOptions({ values: [{ value: 'a', count: 2 }, { value: 'b' }] })).toEqual([
+		expect(
+			vm.getFacetOptions({
+				values: [{ value: 'a', count: 2 }, { value: 'b' }],
+			}),
+		).toEqual([
 			{ value: 'a', label: 'a (2)' },
 			{ value: 'b', label: 'b (0)' },
 		])
 		expect(vm.getFacetOptions(null)).toEqual([])
-		expect(vm.getFacetOptions({ data: { type: 'terms', buckets: [{ value: 'x', label: 'X', count: 3 }, { value: 'y' }] } })).toEqual([
+		expect(
+			vm.getFacetOptions({
+				data: {
+					type: 'terms',
+					buckets: [{ value: 'x', label: 'X', count: 3 }, { value: 'y' }],
+				},
+			}),
+		).toEqual([
 			{ value: 'x', label: 'X (3)' },
 			{ value: 'y', label: 'y (0)' },
 		])
-		expect(vm.getFacetOptions({ data: { type: 'range', buckets: [{ from: 0, to: 10, count: 1 }] } })).toEqual([
-			{ value: '0-10', label: '0 - 10 (1)' },
-		])
+		expect(
+			vm.getFacetOptions({
+				data: { type: 'range', buckets: [{ from: 0, to: 10, count: 1 }] },
+			}),
+		).toEqual([{ value: '0-10', label: '0 - 10 (1)' }])
 		expect(vm.getFacetOptions({ data: { type: 'unknown' } })).toEqual([])
 	})
 
 	it('turns a date histogram into yearly, monthly and at most 30 daily options', () => {
-		const daily = Array.from({ length: 40 }, (_, i) => ({ date: `d${i}`, label: `D${i}`, count: 1 }))
+		const daily = Array.from({ length: 40 }, (_, i) => ({
+			date: `d${i}`,
+			label: `D${i}`,
+			count: 1,
+		}))
 		const options = sidebar().getFacetOptions({
 			data: {
 				type: 'date_histogram',
@@ -421,18 +543,24 @@ describe('SearchSideBar views', () => {
 	})
 
 	it('loads and applies a chosen view', async () => {
-		viewsStore.fetchView.mockResolvedValue({ query: { registers: [1], schemas: [2] } })
+		viewsStore.fetchView.mockResolvedValue({
+			query: { registers: [1], schemas: [2] },
+		})
 		const applyViewConfiguration = jest.fn()
 		const vm = sidebar({ applyViewConfiguration })
 		await vm.handleViewChange({ value: 'v-1' })
 		expect(viewsStore.fetchView).toHaveBeenCalledWith('v-1')
-		expect(applyViewConfiguration).toHaveBeenCalledWith({ query: { registers: [1], schemas: [2] } })
+		expect(applyViewConfiguration).toHaveBeenCalledWith({
+			query: { registers: [1], schemas: [2] },
+		})
 	})
 
 	it('logs a view that fails to load', async () => {
 		viewsStore.fetchView.mockRejectedValue(new Error('gone'))
 		const spy = jest.spyOn(console, 'error').mockImplementation(() => {})
-		await sidebar({ applyViewConfiguration: jest.fn() }).handleViewChange({ value: 'v-2' })
+		await sidebar({ applyViewConfiguration: jest.fn() }).handleViewChange({
+			value: 'v-2',
+		})
 		expect(spy).toHaveBeenCalled()
 		spy.mockRestore()
 	})

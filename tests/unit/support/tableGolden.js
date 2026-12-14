@@ -55,7 +55,8 @@ export function plainStub(name, tag = 'div') {
 		render() {
 			const attrs = Object.fromEntries(
 				Object.entries(this.$attrs).filter(
-					([key, value]) => !/^on[A-Z]/.test(key) && typeof value !== 'object',
+					([key, value]) =>
+						!/^on[A-Z]/.test(key) && typeof value !== 'object',
 				),
 			)
 			return h(tag, { 'data-stub': name, ...attrs }, this.$slots.default?.())
@@ -87,38 +88,68 @@ export const CnDataTableStub = {
 				hasActions ? h('th', slots['actions-header']?.()) : null,
 			]),
 		])
-		const span = this.columns.length + (this.selectable ? 1 : 0) + (hasActions ? 1 : 0)
-		const body = this.rows.length === 0
-			? [h('tr', [h('td', { colspan: span }, slots.empty ? slots.empty() : this.emptyText)])]
-			: this.rows.map((row) => {
-				const id = row[this.rowKey]
-				const selected = this.selectedIds.includes(id)
-				return h(
-					'tr',
-					{
-						key: id,
-						class: [selected ? 'stub-selected' : '', this.rowClass ? this.rowClass(row) : ''],
-						onClick: () => (this.selectable
-							? this.$emit('select', selected
-								? this.selectedIds.filter((x) => x !== id)
-								: [...this.selectedIds, id])
-							: this.$emit('row-click', row)),
-					},
-					[
-						this.selectable ? h('td', { class: 'stub-checkbox' }) : null,
-						...this.columns.map((col) => h(
-							'td',
-							{ key: col.key },
-							slots['column-' + col.key]
-								? slots['column-' + col.key]({ row, value: row[col.key] })
-								: String(row[col.key] ?? ''),
-						)),
-						hasActions ? h('td', slots['row-actions']({ row })) : null,
-					],
-				)
-			})
-		return h('div', { 'data-stub': 'CnDataTable', 'data-loading': String(this.loading) }, [
-			h('table', [this.hideHeader ? null : head, h('tbody', body)]),
-		])
+		const span =
+			this.columns.length + (this.selectable ? 1 : 0) + (hasActions ? 1 : 0)
+		const body =
+			this.rows.length === 0
+				? [
+						h('tr', [
+							h(
+								'td',
+								{ colspan: span },
+								slots.empty ? slots.empty() : this.emptyText,
+							),
+						]),
+					]
+				: this.rows.map((row) => {
+						const id = row[this.rowKey]
+						const selected = this.selectedIds.includes(id)
+						return h(
+							'tr',
+							{
+								key: id,
+								class: [
+									selected ? 'stub-selected' : '',
+									this.rowClass ? this.rowClass(row) : '',
+								],
+								onClick: () =>
+									this.selectable
+										? this.$emit(
+												'select',
+												selected
+													? this.selectedIds.filter(
+															(x) => x !== id,
+														)
+													: [...this.selectedIds, id],
+											)
+										: this.$emit('row-click', row),
+							},
+							[
+								this.selectable
+									? h('td', { class: 'stub-checkbox' })
+									: null,
+								...this.columns.map((col) =>
+									h(
+										'td',
+										{ key: col.key },
+										slots['column-' + col.key]
+											? slots['column-' + col.key]({
+													row,
+													value: row[col.key],
+												})
+											: String(row[col.key] ?? ''),
+									),
+								),
+								hasActions
+									? h('td', slots['row-actions']({ row }))
+									: null,
+							],
+						)
+					})
+		return h(
+			'div',
+			{ 'data-stub': 'CnDataTable', 'data-loading': String(this.loading) },
+			[h('table', [this.hideHeader ? null : head, h('tbody', body)])],
+		)
 	},
 }

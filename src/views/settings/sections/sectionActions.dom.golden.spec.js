@@ -17,9 +17,13 @@ jest.mock('@nextcloud/l10n', () => ({
 	translatePlural: (app, one) => one,
 }))
 jest.mock('@nextcloud/vue', () => mockLibrary())
-jest.mock('vue-material-design-icons/ContentSave.vue', () => mockModule('ContentSave'))
+jest.mock('vue-material-design-icons/ContentSave.vue', () =>
+	mockModule('ContentSave'),
+)
 jest.mock('vue-material-design-icons/Refresh.vue', () => mockModule('Refresh'))
-jest.mock('../../../components/shared/SettingsSection.vue', () => mockModule('SettingsSection'))
+jest.mock('../../../components/shared/SettingsSection.vue', () =>
+	mockModule('SettingsSection'),
+)
 jest.mock('../../../store/settings.js', () => {
 	const useSettingsStore = () => globalThis.settingsStore
 	useSettingsStore.$id = 'settings'
@@ -71,7 +75,10 @@ function mockStub(name) {
 			const attrs = Object.fromEntries(
 				Object.entries(this.$attrs)
 					.filter(([key]) => !/^on[A-Z]/.test(key))
-					.map(([key, value]) => [key, typeof value === 'object' ? JSON.stringify(value) : value]),
+					.map(([key, value]) => [
+						key,
+						typeof value === 'object' ? JSON.stringify(value) : value,
+					]),
 			)
 			return render(
 				`x-${name}`,
@@ -86,8 +93,16 @@ function mockStub(name) {
 
 const SECTIONS = {
 	rbac: [RbacConfiguration, 'updateRbacSettings', 'rbacOptions'],
-	multitenancy: [MultitenancyConfiguration, 'updateMultitenancySettings', 'multitenancyOptions'],
-	retention: [RetentionConfiguration, 'updateRetentionSettings', 'retentionOptions'],
+	multitenancy: [
+		MultitenancyConfiguration,
+		'updateMultitenancySettings',
+		'multitenancyOptions',
+	],
+	retention: [
+		RetentionConfiguration,
+		'updateRetentionSettings',
+		'retentionOptions',
+	],
 }
 
 /**
@@ -99,7 +114,11 @@ const SECTIONS = {
  */
 function section(component, state) {
 	const log = []
-	const fields = { rbacOptions: { a: 1 }, multitenancyOptions: { b: 2 }, retentionOptions: { c: 3 } }
+	const fields = {
+		rbacOptions: { a: 1 },
+		multitenancyOptions: { b: 2 },
+		retentionOptions: { c: 3 },
+	}
 	globalThis.settingsStore = new Proxy(reactive({ ...fields, ...state }), {
 		get(target, prop) {
 			if (prop in target || typeof prop !== 'string') return target[prop]
@@ -109,9 +128,15 @@ function section(component, state) {
 	})
 	const t = jest.requireMock('@nextcloud/l10n').translate
 	const bindings = { ...component.components, t }
-	const wrapper = mount({ ...component, setup: () => bindings }, {
-		global: { mocks: { t: (app, text) => `t:${text}` }, config: { warnHandler: () => {} } },
-	})
+	const wrapper = mount(
+		{ ...component, setup: () => bindings },
+		{
+			global: {
+				mocks: { t: (app, text) => `t:${text}` },
+				config: { warnHandler: () => {} },
+			},
+		},
+	)
 	return { log, wrapper }
 }
 
@@ -152,7 +177,9 @@ describe.each(Object.keys(SECTIONS))('settings section %s', (name) => {
 	it('rebases and saves through the store', async () => {
 		const base = { loading: false, saving: false, rebasing: false }
 		const { log, wrapper } = section(component, base)
-		const buttons = wrapper.find('slot-actions').findAllComponents({ name: 'NcButton' })
+		const buttons = wrapper
+			.find('slot-actions')
+			.findAllComponents({ name: 'NcButton' })
 		for (const button of buttons) {
 			button.vm.$emit('click')
 			await flushPromises()

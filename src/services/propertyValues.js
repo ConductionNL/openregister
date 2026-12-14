@@ -81,7 +81,11 @@ const ISO_DATE_PREFIX = /^\d{4}-\d{2}-\d{2}(?:$|[T ])/
 export function displaysAsDate(value, property) {
 	const format = property?.format
 	if (format === 'date' || format === 'date-time') return isValidDate(value)
-	return typeof value === 'string' && ISO_DATE_PREFIX.test(value) && isValidDate(value)
+	return (
+		typeof value === 'string'
+		&& ISO_DATE_PREFIX.test(value)
+		&& isValidDate(value)
+	)
 }
 
 /**

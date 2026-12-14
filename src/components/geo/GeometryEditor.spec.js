@@ -10,9 +10,16 @@ import { flushPromises, mount } from '@vue/test-utils'
 import GeometryEditor from './GeometryEditor.vue'
 import { loadLeaflet } from '../../services/geo/leaflet.js'
 
-jest.mock('@nextcloud/l10n', () => ({ translate: (app, text, vars) => (vars ? text.replace('{reason}', vars.reason) : text) }))
+jest.mock('@nextcloud/l10n', () => ({
+	translate: (app, text, vars) =>
+		vars ? text.replace('{reason}', vars.reason) : text,
+}))
 jest.mock('@nextcloud/vue', () => ({
-	NcTextArea: { name: 'NcTextArea', props: ['modelValue', 'error', 'helperText', 'label', 'resize'], template: '<textarea />' },
+	NcTextArea: {
+		name: 'NcTextArea',
+		props: ['modelValue', 'error', 'helperText', 'label', 'resize'],
+		template: '<textarea />',
+	},
 }))
 jest.mock('../../services/geo/leaflet.js', () => ({ loadLeaflet: jest.fn() }))
 
@@ -32,21 +39,27 @@ function fakeLeaflet({ draw = true, validBounds = true, unreadable = false } = {
 	const map = {
 		setView: jest.fn(() => map),
 		addControl: jest.fn(),
-		on: jest.fn((event, handler) => { handlers[event] = handler }),
+		on: jest.fn((event, handler) => {
+			handlers[event] = handler
+		}),
 		fitBounds: jest.fn(),
 		remove: jest.fn(),
 	}
 	const group = {
 		shapes: [],
 		addTo: () => group,
-		clearLayers: jest.fn(() => { group.shapes = [] }),
+		clearLayers: jest.fn(() => {
+			group.shapes = []
+		}),
 		addLayer: (shape) => group.shapes.push(shape),
 		getBounds: () => ({ isValid: () => validBounds }),
 	}
 	const L = {
 		map: jest.fn(() => map),
 		tileLayer: jest.fn(() => ({ addTo: jest.fn() })),
-		FeatureGroup: function FeatureGroup() { return group },
+		FeatureGroup: function FeatureGroup() {
+			return group
+		},
 		geoJSON: jest.fn((value) => {
 			if (unreadable) {
 				throw new Error('Invalid GeoJSON object.')
@@ -56,7 +69,11 @@ function fakeLeaflet({ draw = true, validBounds = true, unreadable = false } = {
 		Draw: { Event: { CREATED: 'draw:created', DELETED: 'draw:deleted' } },
 	}
 	if (draw) {
-		L.Control = { Draw: jest.fn(function Draw(options) { this.options = options }) }
+		L.Control = {
+			Draw: jest.fn(function Draw(options) {
+				this.options = options
+			}),
+		}
 	}
 	return { L, map, group, handlers }
 }
@@ -89,7 +106,10 @@ describe('GeometryEditor', () => {
 		await editor({ value: POINT, geoType: 'geo:point' }, leaflet)
 
 		expect(leaflet.map.setView).toHaveBeenCalledWith([52.1, 5.3], 7)
-		expect(leaflet.L.tileLayer).toHaveBeenCalledWith(expect.any(String), expect.objectContaining({ maxZoom: 19 }))
+		expect(leaflet.L.tileLayer).toHaveBeenCalledWith(
+			expect.any(String),
+			expect.objectContaining({ maxZoom: 19 }),
+		)
 		const control = leaflet.map.addControl.mock.calls[0][0]
 		expect(control.options.draw).toEqual({
 			marker: true,
@@ -100,9 +120,15 @@ describe('GeometryEditor', () => {
 			circlemarker: false,
 		})
 		expect(control.options.edit).toEqual({ featureGroup: leaflet.group })
-		expect(Object.keys(leaflet.handlers)).toEqual(['draw:created', 'draw:deleted'])
+		expect(Object.keys(leaflet.handlers)).toEqual([
+			'draw:created',
+			'draw:deleted',
+		])
 		expect(leaflet.group.shapes).toEqual([{ geometry: POINT }])
-		expect(leaflet.map.fitBounds).toHaveBeenCalledWith(expect.anything(), { padding: [24, 24], maxZoom: 16 })
+		expect(leaflet.map.fitBounds).toHaveBeenCalledWith(expect.anything(), {
+			padding: [24, 24],
+			maxZoom: 16,
+		})
 	})
 
 	it('creates a map without a draw control when the plugin is missing', async () => {
@@ -141,7 +167,9 @@ describe('GeometryEditor', () => {
 		const leaflet = fakeLeaflet()
 		const wrapper = await editor({ geoType: 'geo:point' }, leaflet)
 
-		leaflet.handlers['draw:created']({ layer: { toGeoJSON: () => ({ type: 'Feature', geometry: POINT }) } })
+		leaflet.handlers['draw:created']({
+			layer: { toGeoJSON: () => ({ type: 'Feature', geometry: POINT }) },
+		})
 		expect(wrapper.emitted('input')).toEqual([[POINT]])
 		expect(JSON.parse(wrapper.vm.text)).toEqual(POINT)
 

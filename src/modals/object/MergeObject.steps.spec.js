@@ -9,7 +9,12 @@
  * @copyright 2026 Conduction B.V.
  */
 import MergeObject from './MergeObject.vue'
-import { navigationStore, objectStore, registerStore, schemaStore } from '../../store/store.js'
+import {
+	navigationStore,
+	objectStore,
+	registerStore,
+	schemaStore,
+} from '../../store/store.js'
 
 jest.mock('../../store/store.js', () => ({
 	navigationStore: { setModal: jest.fn() },
@@ -18,7 +23,10 @@ jest.mock('../../store/store.js', () => ({
 	schemaStore: { schemaItem: null },
 }))
 jest.mock('@nextcloud/l10n', () => ({
-	translate: (app, s, vars = {}) => s.replace(/{(\w+)}/g, (match, key) => (key in vars ? String(vars[key]) : match)),
+	translate: (app, s, vars = {}) =>
+		s.replace(/{(\w+)}/g, (match, key) =>
+			key in vars ? String(vars[key]) : match,
+		),
 }))
 jest.mock('@nextcloud/vue', () => ({}))
 jest.mock('vue-material-design-icons/ArrowLeft.vue', () => ({}))
@@ -41,13 +49,29 @@ function context(state = {}) {
 		if (!(name in state)) ctx[name] = method.bind(ctx)
 	}
 	for (const [name, getter] of Object.entries(MergeObject.computed)) {
-		Object.defineProperty(ctx, name, { get: () => getter.call(ctx), enumerable: false })
+		Object.defineProperty(ctx, name, {
+			get: () => getter.call(ctx),
+			enumerable: false,
+		})
 	}
 	return ctx
 }
 
-const SOURCE = { '@self': { id: 'src' }, id: 'src', name: 'Ada', city: 'Delft', note: '', _hidden: 1 }
-const TARGET = { '@self': { id: 'tgt' }, id: 'tgt', name: 'Ada L.', city: null, age: 36 }
+const SOURCE = {
+	'@self': { id: 'src' },
+	id: 'src',
+	name: 'Ada',
+	city: 'Delft',
+	note: '',
+	_hidden: 1,
+}
+const TARGET = {
+	'@self': { id: 'tgt' },
+	id: 'tgt',
+	name: 'Ada L.',
+	city: null,
+	age: 36,
+}
 
 beforeEach(() => {
 	jest.clearAllMocks()
@@ -86,14 +110,25 @@ describe('MergeObject start and search', () => {
 
 	it('lists every candidate but the source itself, searching by the term', async () => {
 		global.fetch = jest.fn().mockResolvedValue({
-			json: async () => ({ results: [{ '@self': { id: 'src' } }, { '@self': { id: 'a' } }, { '@self': { id: 'b' } }] }),
+			json: async () => ({
+				results: [
+					{ '@self': { id: 'src' } },
+					{ '@self': { id: 'a' } },
+					{ '@self': { id: 'b' } },
+				],
+			}),
 		})
 		const ctx = context({ searchTerm: 'ad' })
 
 		await ctx.searchObjects()
 
-		expect(global.fetch).toHaveBeenCalledWith('/index.php/apps/openregister/api/v1/objects/2/5?_search=ad')
-		expect(ctx.availableObjects.map((obj) => obj['@self'].id)).toEqual(['a', 'b'])
+		expect(global.fetch).toHaveBeenCalledWith(
+			'/index.php/apps/openregister/api/v1/objects/2/5?_search=ad',
+		)
+		expect(ctx.availableObjects.map((obj) => obj['@self'].id)).toEqual([
+			'a',
+			'b',
+		])
 		expect(ctx.loading).toBe(false)
 	})
 
@@ -105,7 +140,10 @@ describe('MergeObject start and search', () => {
 
 		expect(ctx.availableObjects).toEqual([])
 		expect(ctx.loading).toBe(false)
-		expect(console.error).toHaveBeenCalledWith('Error searching objects:', expect.any(Error))
+		expect(console.error).toHaveBeenCalledWith(
+			'Error searching objects:',
+			expect.any(Error),
+		)
 	})
 
 	it('does not search without a register or schema', async () => {
@@ -141,7 +179,13 @@ describe('MergeObject steps', () => {
 		expect(ctx.mergeableProperties).toEqual([])
 
 		ctx.selectedTargetObject = TARGET
-		expect(ctx.mergeableProperties).toEqual(['id', 'name', 'city', 'note', 'age'])
+		expect(ctx.mergeableProperties).toEqual([
+			'id',
+			'name',
+			'city',
+			'note',
+			'age',
+		])
 	})
 
 	it('seeds each property: the id from the target, else target, else source, else custom', () => {
@@ -149,11 +193,26 @@ describe('MergeObject steps', () => {
 
 		ctx.initializeMergeData()
 
-		expect(ctx.mergedData).toEqual({ id: 'tgt', name: 'Ada L.', city: 'Delft', note: 'custom', age: 36 })
+		expect(ctx.mergedData).toEqual({
+			id: 'tgt',
+			name: 'Ada L.',
+			city: 'Delft',
+			note: 'custom',
+			age: 36,
+		})
 		expect(ctx.customValues).toEqual({ note: '' })
-		expect(ctx.propertySelections.name).toEqual({ label: 'From target: Ada L.', value: 'Ada L.' })
-		expect(ctx.propertySelections.city).toEqual({ label: 'From source: Delft', value: 'Delft' })
-		expect(ctx.propertySelections.note).toEqual({ label: 'Other value', value: 'custom' })
+		expect(ctx.propertySelections.name).toEqual({
+			label: 'From target: Ada L.',
+			value: 'Ada L.',
+		})
+		expect(ctx.propertySelections.city).toEqual({
+			label: 'From source: Delft',
+			value: 'Delft',
+		})
+		expect(ctx.propertySelections.note).toEqual({
+			label: 'Other value',
+			value: 'custom',
+		})
 		expect(ctx.canMerge).toBe(true)
 	})
 
@@ -177,14 +236,26 @@ describe('MergeObject steps', () => {
 	it('sends the target, the merged values and the three actions, without ids', () => {
 		const ctx = context({
 			selectedTargetObject: TARGET,
-			mergedData: { id: 'tgt', '@self': {}, name: 'Ada', note: 'custom', city: { value: 'Leiden' }, empty: 'custom' },
+			mergedData: {
+				id: 'tgt',
+				'@self': {},
+				name: 'Ada',
+				note: 'custom',
+				city: { value: 'Leiden' },
+				empty: 'custom',
+			},
 			customValues: { note: 'merged by hand' },
 			fileAction: 'delete',
 		})
 
 		expect(ctx.mergeRequest()).toEqual({
 			target: 'tgt',
-			object: { name: 'Ada', note: 'merged by hand', city: 'Leiden', empty: '' },
+			object: {
+				name: 'Ada',
+				note: 'merged by hand',
+				city: 'Leiden',
+				empty: '',
+			},
 			fileAction: 'delete',
 			relationAction: 'transfer',
 			referenceAction: 'transfer',
@@ -216,10 +287,14 @@ describe('MergeObject display helpers', () => {
 	it('labels an object by its name, title or id', () => {
 		const ctx = context()
 
-		expect(ctx.objectLabel({ '@self': { name: 'Self name' }, name: 'Own' })).toBe('Self name')
+		expect(
+			ctx.objectLabel({ '@self': { name: 'Self name' }, name: 'Own' }),
+		).toBe('Self name')
 		expect(ctx.objectLabel({ name: 'Own', '@self': { title: 'T' } })).toBe('Own')
 		expect(ctx.objectLabel({ title: 'Title' })).toBe('Title')
-		expect(ctx.objectLabel({ '@self': { title: 'Self title' } })).toBe('Self title')
+		expect(ctx.objectLabel({ '@self': { title: 'Self title' } })).toBe(
+			'Self title',
+		)
 		expect(ctx.objectLabel({ '@self': { id: 'id-1' } })).toBe('id-1')
 		expect(ctx.objectLabel(null)).toBeUndefined()
 	})
@@ -249,7 +324,11 @@ describe('MergeObject display helpers', () => {
 		ctx.toggleFileList()
 		ctx.toggleRelationList()
 		ctx.toggleReferenceList()
-		expect([ctx.showFileList, ctx.showRelationList, ctx.showReferenceList]).toEqual([false, false, false])
+		expect([
+			ctx.showFileList,
+			ctx.showRelationList,
+			ctx.showReferenceList,
+		]).toEqual([false, false, false])
 
 		ctx.toggleFileList()
 		expect(ctx.showFileList).toBe(true)
@@ -292,7 +371,9 @@ describe('MergeObject initial state and options', () => {
 			{ label: 'From source: Delft', value: 'Delft' },
 			{ label: 'Other value', value: 'custom' },
 		])
-		expect(ctx.getMergeOptions('note')).toEqual([{ label: 'Other value', value: 'custom' }])
+		expect(ctx.getMergeOptions('note')).toEqual([
+			{ label: 'Other value', value: 'custom' },
+		])
 	})
 
 	it('shows booleans and numbers as text and truncates at the bound', () => {

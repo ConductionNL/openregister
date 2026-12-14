@@ -53,7 +53,10 @@ function listScope(pinia, options) {
  */
 export function knownTypeSlugs(pinia, { registerId, schemaId }) {
 	return slugsOfPair(
-		{ register: useRegisterStore(pinia).registerItem, schema: useSchemaStore(pinia).schemaItem },
+		{
+			register: useRegisterStore(pinia).registerItem,
+			schema: useSchemaStore(pinia).schemaItem,
+		},
 		{ register: registerId, schema: schemaId },
 	)
 }
@@ -245,7 +248,12 @@ const objectActions = {
 		const { registerId, schemaId } = scope
 		const type = `${registerId}-${schemaId}`
 		const slugs = knownTypeSlugs(pinia, scope)
-		ensureTypeWithSlugs(this, { type, register: registerId, schema: schemaId, slugs })
+		ensureTypeWithSlugs(this, {
+			type,
+			register: registerId,
+			schema: schemaId,
+			slugs,
+		})
 		const results = await this.fetchCollection(
 			type,
 			listParams(this.filters, options),

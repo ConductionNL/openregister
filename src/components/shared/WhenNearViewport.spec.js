@@ -27,7 +27,7 @@ describe('WhenNearViewport', () => {
 	beforeEach(() => {
 		observers = []
 		idle = []
-		global.IntersectionObserver = jest.fn(function(callback, options) {
+		global.IntersectionObserver = jest.fn(function (callback, options) {
 			this.callback = callback
 			this.options = options
 			this.observe = jest.fn()
@@ -65,7 +65,9 @@ describe('WhenNearViewport', () => {
 	})
 
 	it('waits for the load event while the document still loads', () => {
-		const state = jest.spyOn(document, 'readyState', 'get').mockReturnValue('interactive')
+		const state = jest
+			.spyOn(document, 'readyState', 'get')
+			.mockReturnValue('interactive')
 		mountBox()
 		expect(window.requestIdleCallback).not.toHaveBeenCalled()
 		window.dispatchEvent(new Event('load'))

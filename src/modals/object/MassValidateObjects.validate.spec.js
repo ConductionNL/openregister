@@ -13,13 +13,22 @@ import { refreshObjectLists } from './selectedObjectsDialog.js'
 
 jest.mock('@nextcloud/l10n', () => ({
 	translate: (app, text) => text,
-	translatePlural: (app, one, many, count, vars) => (count === 1 ? one : many).replace('{count}', vars.count),
+	translatePlural: (app, one, many, count, vars) =>
+		(count === 1 ? one : many).replace('{count}', vars.count),
 }))
 jest.mock('../../store/store.js', () => ({
 	navigationStore: { setDialog: jest.fn() },
-	objectStore: { currentType: 'r-s', fetchObject: jest.fn(), saveObject: jest.fn() },
+	objectStore: {
+		currentType: 'r-s',
+		fetchObject: jest.fn(),
+		saveObject: jest.fn(),
+	},
 }))
-jest.mock('./selectedObjectsDialog.js', () => ({ __esModule: true, default: {}, refreshObjectLists: jest.fn() }))
+jest.mock('./selectedObjectsDialog.js', () => ({
+	__esModule: true,
+	default: {},
+	refreshObjectLists: jest.fn(),
+}))
 jest.mock('./SelectedObjectsDialogFrame.vue', () => ({}))
 jest.mock('vue-material-design-icons/CheckCircle.vue', () => ({}))
 
@@ -33,7 +42,8 @@ const { navigationStore, objectStore } = jest.requireMock('../../store/store.js'
  */
 function dialog(selectedObjects) {
 	const ctx = { ...MassValidateObjects.data(), selectedObjects }
-	for (const [name, fn] of Object.entries(MassValidateObjects.methods)) ctx[name] = fn.bind(ctx)
+	for (const [name, fn] of Object.entries(MassValidateObjects.methods))
+		ctx[name] = fn.bind(ctx)
 	return ctx
 }
 
@@ -58,8 +68,18 @@ describe('MassValidateObjects — validating the selection', () => {
 
 		expect(objectStore.fetchObject).toHaveBeenCalledTimes(1)
 		expect(objectStore.fetchObject).toHaveBeenCalledWith('r-s', 2)
-		expect(objectStore.saveObject.mock.calls.map(([, row]) => [row.id, row.title])).toEqual([[1, 'Loaded'], [2, 'Fetched']])
-		expect(ctx).toMatchObject({ loading: false, success: true, error: false, validatedCount: 2 })
+		expect(
+			objectStore.saveObject.mock.calls.map(([, row]) => [row.id, row.title]),
+		).toEqual([
+			[1, 'Loaded'],
+			[2, 'Fetched'],
+		])
+		expect(ctx).toMatchObject({
+			loading: false,
+			success: true,
+			error: false,
+			validatedCount: 2,
+		})
 		expect(refreshObjectLists).toHaveBeenCalledTimes(1)
 
 		jest.advanceTimersByTime(1999)
@@ -69,14 +89,27 @@ describe('MassValidateObjects — validating the selection', () => {
 	})
 
 	it('reports how many failed and stays open when some cannot be saved', async () => {
-		objectStore.fetchObject.mockResolvedValueOnce(null).mockRejectedValueOnce(new Error('gone'))
-		objectStore.saveObject.mockImplementation(async (type, row) => (row.id === 4 ? null : row))
-		const ctx = dialog([{ id: 1, '@self': {} }, { id: 2 }, { id: 3 }, { id: 4, '@self': {} }])
+		objectStore.fetchObject
+			.mockResolvedValueOnce(null)
+			.mockRejectedValueOnce(new Error('gone'))
+		objectStore.saveObject.mockImplementation(async (type, row) =>
+			row.id === 4 ? null : row,
+		)
+		const ctx = dialog([
+			{ id: 1, '@self': {} },
+			{ id: 2 },
+			{ id: 3 },
+			{ id: 4, '@self': {} },
+		])
 
 		await ctx.validateObjects()
 		jest.advanceTimersByTime(5000)
 
-		expect(ctx).toMatchObject({ success: true, validatedCount: 1, error: '3 objects could not be validated' })
+		expect(ctx).toMatchObject({
+			success: true,
+			validatedCount: 1,
+			error: '3 objects could not be validated',
+		})
 		expect(navigationStore.setDialog).not.toHaveBeenCalled()
 	})
 
@@ -86,7 +119,11 @@ describe('MassValidateObjects — validating the selection', () => {
 
 		await ctx.validateObjects()
 
-		expect(ctx).toMatchObject({ success: null, validatedCount: 0, error: '1 object could not be validated' })
+		expect(ctx).toMatchObject({
+			success: null,
+			validatedCount: 0,
+			error: '1 object could not be validated',
+		})
 		expect(refreshObjectLists).not.toHaveBeenCalled()
 	})
 })

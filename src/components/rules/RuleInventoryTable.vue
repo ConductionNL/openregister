@@ -36,7 +36,9 @@
 				<span v-if="rule.idle === true" class="idleFlag">
 					{{ t('openregister', 'Nothing in the reporting window') }}
 				</span>
-				<span v-if="rule.lastError" class="lastError">{{ rule.lastError }}</span>
+				<span v-if="rule.lastError" class="lastError">{{
+					rule.lastError
+				}}</span>
 			</template>
 			<template #column-enabled="{ row: rule }">
 				<NcCheckboxRadioSwitch
@@ -105,10 +107,22 @@ export default {
 		columns() {
 			return [
 				{ key: 'order', label: t('openregister', 'Order') },
-				{ key: 'label', label: t('openregister', 'Rule'), cellClass: 'cn-cell--wrap' },
+				{
+					key: 'label',
+					label: t('openregister', 'Rule'),
+					cellClass: 'cn-cell--wrap',
+				},
 				{ key: 'kind', label: t('openregister', 'Kind') },
-				{ key: 'source', label: t('openregister', 'Declared in'), cellClass: 'cn-cell--wrap' },
-				{ key: 'lastRun', label: t('openregister', 'Last run'), cellClass: 'cn-cell--wrap' },
+				{
+					key: 'source',
+					label: t('openregister', 'Declared in'),
+					cellClass: 'cn-cell--wrap',
+				},
+				{
+					key: 'lastRun',
+					label: t('openregister', 'Last run'),
+					cellClass: 'cn-cell--wrap',
+				},
 				{ key: 'enabled', label: t('openregister', 'On') },
 			]
 		},
@@ -128,7 +142,9 @@ export default {
 			return [
 				rule.id === this.selectedId ? 'selected' : '',
 				rule.idle === true ? 'idle' : '',
-			].join(' ').trim()
+			]
+				.join(' ')
+				.trim()
 		},
 
 		/**

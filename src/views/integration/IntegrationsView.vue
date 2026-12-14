@@ -102,12 +102,24 @@ export default {
 		<div class="integrations-view">
 			<div v-if="!ok" class="integrations-view__empty">
 				<h2>{{ t('openregister', 'Integrations') }}</h2>
-				<p>{{ t('openregister', 'URL') }}: <code>{{ routePattern }}</code></p>
+				<p>
+					{{ t('openregister', 'URL') }}: <code>{{ routePattern }}</code>
+				</p>
 				<p v-if="!providers.length">
-					<em>{{ t('openregister', 'Waiting for the integration registry to publish providers…') }}</em>
+					<em>{{
+						t(
+							'openregister',
+							'Waiting for the integration registry to publish providers…',
+						)
+					}}</em>
 				</p>
 				<p v-else>
-					{{ t('openregister', 'The URL needs a register, a schema and an object to load the integration tabs.') }}
+					{{
+						t(
+							'openregister',
+							'The URL needs a register, a schema and an object to load the integration tabs.',
+						)
+					}}
 				</p>
 			</div>
 
@@ -117,10 +129,16 @@ export default {
 				</h1>
 				<p class="integrations-view__subtitle">
 					{{ t('openregister', 'Register') }}
-					<code>{{ register }}</code> &middot; {{ t('openregister', 'Schema') }}
-					<code>{{ schema }}</code> &middot; {{ t('openregister', 'Object') }}
+					<code>{{ register }}</code> &middot;
+					{{ t('openregister', 'Schema') }}
+					<code>{{ schema }}</code> &middot;
+					{{ t('openregister', 'Object') }}
 					<code>{{ objectId }}</code> &middot;
-					{{ t('openregister', 'Providers: {count}', { count: providers.length }) }}
+					{{
+						t('openregister', 'Providers: {count}', {
+							count: providers.length,
+						})
+					}}
 				</p>
 
 				<!--

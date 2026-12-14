@@ -28,13 +28,21 @@ describe('axiosDefaults', () => {
 		const get = jest.fn(() => new Promise(() => {}))
 		window.cookieStore = { get }
 		const sent = []
-		const open = jest.spyOn(XMLHttpRequest.prototype, 'open').mockImplementation(function() {})
-		const send = jest.spyOn(XMLHttpRequest.prototype, 'send').mockImplementation(function() {
-			sent.push('send')
-		})
-		jest.spyOn(XMLHttpRequest.prototype, 'setRequestHeader').mockImplementation(() => {})
+		const open = jest
+			.spyOn(XMLHttpRequest.prototype, 'open')
+			.mockImplementation(function () {})
+		const send = jest
+			.spyOn(XMLHttpRequest.prototype, 'send')
+			.mockImplementation(function () {
+				sent.push('send')
+			})
+		jest.spyOn(XMLHttpRequest.prototype, 'setRequestHeader').mockImplementation(
+			() => {},
+		)
 
-		axios.get('/apps/openregister/api/schemas', { adapter: 'xhr' }).catch(() => {})
+		axios
+			.get('/apps/openregister/api/schemas', { adapter: 'xhr' })
+			.catch(() => {})
 		await new Promise((done) => setTimeout(done, 0))
 
 		expect(get).not.toHaveBeenCalled()
@@ -47,13 +55,24 @@ describe('axiosDefaults', () => {
 		const get = jest.fn(() => new Promise(() => {}))
 		window.cookieStore = { get }
 		const sent = []
-		const open = jest.spyOn(XMLHttpRequest.prototype, 'open').mockImplementation(function() {})
-		const send = jest.spyOn(XMLHttpRequest.prototype, 'send').mockImplementation(function() {
-			sent.push('send')
-		})
-		jest.spyOn(XMLHttpRequest.prototype, 'setRequestHeader').mockImplementation(() => {})
+		const open = jest
+			.spyOn(XMLHttpRequest.prototype, 'open')
+			.mockImplementation(function () {})
+		const send = jest
+			.spyOn(XMLHttpRequest.prototype, 'send')
+			.mockImplementation(function () {
+				sent.push('send')
+			})
+		jest.spyOn(XMLHttpRequest.prototype, 'setRequestHeader').mockImplementation(
+			() => {},
+		)
 
-		axios.get('/apps/openregister/api/schemas', { adapter: 'xhr', withXSRFToken: null }).catch(() => {})
+		axios
+			.get('/apps/openregister/api/schemas', {
+				adapter: 'xhr',
+				withXSRFToken: null,
+			})
+			.catch(() => {})
 		await new Promise((done) => setTimeout(done, 0))
 
 		expect(get).toHaveBeenCalledWith('XSRF-TOKEN')

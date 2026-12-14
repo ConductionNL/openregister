@@ -29,7 +29,11 @@ const STORAGE_STATE = path.resolve(__dirname, '..', '.auth', 'admin.json')
 const APP = '/index.php/apps/openregister'
 const RUN = makeRunId()
 const SCHEMA_TITLE = `Meldingen ${RUN.replace(/\D/g, '')}`
-const TITLES = ['Losliggende stoeptegel', 'Kapotte lantaarnpaal', 'Überlaufende Mülltonne in de Ĳsselstraat']
+const TITLES = [
+	'Losliggende stoeptegel',
+	'Kapotte lantaarnpaal',
+	'Überlaufende Mülltonne in de Ĳsselstraat',
+]
 
 let target: SeededTarget
 
@@ -40,9 +44,15 @@ let target: SeededTarget
  * @param format The option label in the dialog.
  * @return The saved file's name and text.
  */
-async function exportAs(page: Page, format: string): Promise<{ name: string, text: string }> {
+async function exportAs(
+	page: Page,
+	format: string,
+): Promise<{ name: string; text: string }> {
 	await page.goto(`${APP}/registers`, { waitUntil: 'domcontentloaded' })
-	await expect(page.getByText(/Showing \d+ of \d+/).first(), 'the register cards have loaded').toBeVisible({ timeout: 30_000 })
+	await expect(
+		page.getByText(/Showing \d+ of \d+/).first(),
+		'the register cards have loaded',
+	).toBeVisible({ timeout: 30_000 })
 	const row = page.locator('tr').filter({ hasText: SCHEMA_TITLE }).first()
 	for (let pageTurn = 0; pageTurn < 10 && (await row.count()) === 0; pageTurn++) {
 		const next = page.getByRole('button', { name: 'Next' }).last()
@@ -53,7 +63,9 @@ async function exportAs(page: Page, format: string): Promise<{ name: string, tex
 		await next.click()
 		await page.waitForTimeout(1000)
 	}
-	await expect(row, 'the schema row is on the registers page').toBeVisible({ timeout: 15_000 })
+	await expect(row, 'the schema row is on the registers page').toBeVisible({
+		timeout: 15_000,
+	})
 
 	await row.getByRole('button').last().click()
 	await page.getByRole('menuitem', { name: 'Export' }).click()
@@ -67,20 +79,33 @@ async function exportAs(page: Page, format: string): Promise<{ name: string, tex
 		dialog.getByRole('button', { name: 'Export', exact: true }).click(),
 	])
 	await expect(dialog).toBeHidden()
-	return { name: download.suggestedFilename(), text: fs.readFileSync(await download.path(), 'utf8') }
+	return {
+		name: download.suggestedFilename(),
+		text: fs.readFileSync(await download.path(), 'utf8'),
+	}
 }
 
 test.describe('export dialog JSON and XML', () => {
-	test.use({ storageState: STORAGE_STATE, viewport: { width: 1600, height: 1000 } })
+	test.use({
+		storageState: STORAGE_STATE,
+		viewport: { width: 1600, height: 1000 },
+	})
 	test.setTimeout(120_000)
 
 	test.beforeAll(async ({ request }) => {
-		const register = await createRegister(request, RUN, 'reg', { title: `Register ${RUN.replace(/\D/g, '')}` })
-		const schema = await createSchema(request, RUN, 'sch', undefined, { title: SCHEMA_TITLE })
+		const register = await createRegister(request, RUN, 'reg', {
+			title: `Register ${RUN.replace(/\D/g, '')}`,
+		})
+		const schema = await createSchema(request, RUN, 'sch', undefined, {
+			title: SCHEMA_TITLE,
+		})
 		await linkSchemaToRegister(request, register, [schema.id])
 		target = { register, schema }
 		for (const [index, title] of TITLES.entries()) {
-			await createObject(request, register.id, schema.id, { title, count: index + 1 })
+			await createObject(request, register.id, schema.id, {
+				title,
+				count: index + 1,
+			})
 		}
 	})
 
@@ -91,7 +116,9 @@ test.describe('export dialog JSON and XML', () => {
 	})
 
 	// @e2e data-import-export::export-to-json
-	test('JSON is an array of the schema\'s objects in the API shape, with its characters intact', async ({ page }) => {
+	test("JSON is an array of the schema's objects in the API shape, with its characters intact", async ({
+		page,
+	}) => {
 		const file = await exportAs(page, 'JSON')
 		expect(file.name).toMatch(/\.json$/)
 
@@ -102,7 +129,10 @@ test.describe('export dialog JSON and XML', () => {
 
 		// The API's object shape: its own properties beside the @self metadata.
 		for (const object of objects) {
-			expect(object['@self']?.id, 'each object carries its @self id').toBeTruthy()
+			expect(
+				object['@self']?.id,
+				'each object carries its @self id',
+			).toBeTruthy()
 			expect(typeof object.count).toBe('number')
 		}
 
@@ -112,7 +142,9 @@ test.describe('export dialog JSON and XML', () => {
 	})
 
 	// @e2e data-import-export::export-to-xml
-	test('XML has an objects root with one object element per object, each property its own element', async ({ page }) => {
+	test('XML has an objects root with one object element per object, each property its own element', async ({
+		page,
+	}) => {
 		const file = await exportAs(page, 'XML')
 		expect(file.name).toMatch(/\.xml$/)
 
@@ -120,13 +152,21 @@ test.describe('export dialog JSON and XML', () => {
 			const parsed = new DOMParser().parseFromString(xml, 'application/xml')
 			const error = parsed.getElementsByTagName('parsererror').length > 0
 			const root = parsed.documentElement
-			const objects = Array.from(root.children).filter((child) => child.tagName === 'object')
+			const objects = Array.from(root.children).filter(
+				(child) => child.tagName === 'object',
+			)
 			return {
 				error,
 				root: root.tagName,
 				objects: objects.length,
-				titles: objects.map((object) => object.querySelector(':scope > title')?.textContent ?? null),
-				counts: objects.map((object) => object.querySelector(':scope > count')?.textContent ?? null),
+				titles: objects.map(
+					(object) =>
+						object.querySelector(':scope > title')?.textContent ?? null,
+				),
+				counts: objects.map(
+					(object) =>
+						object.querySelector(':scope > count')?.textContent ?? null,
+				),
 			}
 		}, file.text)
 

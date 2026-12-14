@@ -41,7 +41,9 @@ const registers: SeededRegister[] = []
 async function openTable(page: Page, route: string): Promise<void> {
 	await page.goto(`${APP}${route}`, { waitUntil: 'domcontentloaded' })
 	await page.getByRole('button', { name: 'Table', exact: true }).click()
-	await expect(page.locator('table thead th').first()).toBeVisible({ timeout: 30_000 })
+	await expect(page.locator('table thead th').first()).toBeVisible({
+		timeout: 30_000,
+	})
 }
 
 /**
@@ -67,19 +69,40 @@ async function filterTitle(page: Page, value: string): Promise<void> {
 async function runRows(page: Page): Promise<string[]> {
 	const rows = page.locator('table tbody tr', { hasText: RUN_ID })
 	const texts = await rows.allInnerTexts()
-	return texts.map((t) => t.split('\n').map((s) => s.trim()).find((s) => s.includes(RUN_ID)) ?? '')
+	return texts.map(
+		(t) =>
+			t
+				.split('\n')
+				.map((s) => s.trim())
+				.find((s) => s.includes(RUN_ID)) ?? '',
+	)
 }
 
 test.describe('admin list views — header filter and sort', () => {
 	// Wide enough that the tables keep their header row with the sidebar open.
-	test.use({ storageState: STORAGE_STATE, viewport: { width: 1920, height: 1080 } })
+	test.use({
+		storageState: STORAGE_STATE,
+		viewport: { width: 1920, height: 1080 },
+	})
 
 	test.beforeAll(async ({ request }) => {
-		for (const [suffix, title] of [['case', 'Case Type'], ['client', 'Client'], ['lead', 'Lead Product']]) {
-			schemas.push(await createSchema(request, RUN_ID, `hf-${suffix}`, undefined, { title: `${title} ${RUN_ID}` }))
+		for (const [suffix, title] of [
+			['case', 'Case Type'],
+			['client', 'Client'],
+			['lead', 'Lead Product'],
+		]) {
+			schemas.push(
+				await createSchema(request, RUN_ID, `hf-${suffix}`, undefined, {
+					title: `${title} ${RUN_ID}`,
+				}),
+			)
 		}
 		for (const title of ['pipelinq', 'dossiq', 'Tasks']) {
-			registers.push(await createRegister(request, RUN_ID, `hf-${title.toLowerCase()}`, { title: `${title} ${RUN_ID}` }))
+			registers.push(
+				await createRegister(request, RUN_ID, `hf-${title.toLowerCase()}`, {
+					title: `${title} ${RUN_ID}`,
+				}),
+			)
 		}
 	})
 
@@ -95,38 +118,59 @@ test.describe('admin list views — header filter and sort', () => {
 	/**
 	 * @e2e admin-list-views::a-title-filter-narrows-the-schemas-list
 	 */
-	test('a title filter narrows the schemas list and clearing it lists all three again', async ({ page }) => {
+	test('a title filter narrows the schemas list and clearing it lists all three again', async ({
+		page,
+	}) => {
 		await openTable(page, '/schemas')
 
 		// This run's three schemas, found through the same header filter.
 		await filterTitle(page, RUN_ID)
-		await expect(page.locator('table tbody tr', { hasText: RUN_ID })).toHaveCount(3)
+		await expect(
+			page.locator('table tbody tr', { hasText: RUN_ID }),
+		).toHaveCount(3)
 
 		// Contains, case-insensitive: lower case narrows to "Case Type" only.
 		await filterTitle(page, `case type ${RUN_ID}`.toLowerCase())
-		await expect(page.locator('table tbody tr', { hasText: RUN_ID })).toHaveCount(1)
+		await expect(
+			page.locator('table tbody tr', { hasText: RUN_ID }),
+		).toHaveCount(1)
 		expect(await runRows(page)).toEqual([`Case Type ${RUN_ID}`])
 
 		// Back to the run's filter: all three are listed again.
 		await filterTitle(page, RUN_ID)
-		await expect(page.locator('table tbody tr', { hasText: RUN_ID })).toHaveCount(3)
+		await expect(
+			page.locator('table tbody tr', { hasText: RUN_ID }),
+		).toHaveCount(3)
 
 		// Clearing the filter shows the full list: more than this run's rows.
 		const header = page.locator('table thead th', { hasText: 'Title' }).first()
 		await header.getByTestId('cn-table-header-filter').click()
-		await page.getByTestId('cn-column-filter').getByTestId('cn-column-filter-clear').click()
-		await expect.poll(async () => page.locator('table tbody tr').count()).toBeGreaterThan(3)
+		await page
+			.getByTestId('cn-column-filter')
+			.getByTestId('cn-column-filter-clear')
+			.click()
+		await expect
+			.poll(async () => page.locator('table tbody tr').count())
+			.toBeGreaterThan(3)
 	})
 
 	/**
 	 * @e2e admin-list-views::the-registers-list-sorts-by-title
 	 */
-	test('clicking the Title header sorts the registers list by title', async ({ page }) => {
+	test('clicking the Title header sorts the registers list by title', async ({
+		page,
+	}) => {
 		await openTable(page, '/registers')
 		await filterTitle(page, RUN_ID)
-		await expect(page.locator('table tbody tr', { hasText: RUN_ID })).toHaveCount(3)
+		await expect(
+			page.locator('table tbody tr', { hasText: RUN_ID }),
+		).toHaveCount(3)
 		// Seeded as pipelinq, dossiq, Tasks: not yet in title order.
-		const titleOrder = [`dossiq ${RUN_ID}`, `pipelinq ${RUN_ID}`, `Tasks ${RUN_ID}`]
+		const titleOrder = [
+			`dossiq ${RUN_ID}`,
+			`pipelinq ${RUN_ID}`,
+			`Tasks ${RUN_ID}`,
+		]
 		expect(await runRows(page)).not.toEqual(titleOrder)
 
 		const header = page.locator('table thead th', { hasText: 'Title' }).first()

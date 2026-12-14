@@ -29,7 +29,9 @@ describe('the config-content mixin', () => {
 		'emits the hand-written rule for .%s-content',
 		(name) => {
 			expect(
-				compile(`@use 'modals.scss' as *;\n@include config-content('${name}');`),
+				compile(
+					`@use 'modals.scss' as *;\n@include config-content('${name}');`,
+				),
 			).toBe(
 				compile(`.${name}-content {
 	padding: 20px;

@@ -11,8 +11,14 @@ import { gitlabProject, gitlabPublishBody } from './gitlabPublish.js'
 
 describe('gitlabProject', () => {
 	it('splits a path at its last slash, keeping subgroups in the namespace', () => {
-		expect(gitlabProject('conduction/config')).toEqual({ namespace: 'conduction', project: 'config' })
-		expect(gitlabProject(' /gemeente/team/registers/ ')).toEqual({ namespace: 'gemeente/team', project: 'registers' })
+		expect(gitlabProject('conduction/config')).toEqual({
+			namespace: 'conduction',
+			project: 'config',
+		})
+		expect(gitlabProject(' /gemeente/team/registers/ ')).toEqual({
+			namespace: 'gemeente/team',
+			project: 'registers',
+		})
 	})
 
 	it('names no project without both parts', () => {
@@ -24,16 +30,36 @@ describe('gitlabProject', () => {
 
 describe('gitlabPublishBody', () => {
 	it('sends the namespace, project and the filled-in options', () => {
-		expect(gitlabPublishBody({ repository: 'gemeente/team/registers', branch: ' develop ', filePath: 'config/zaken.json', commitMessage: 'Add zaken' }))
-			.toEqual({ namespace: 'gemeente/team', project: 'registers', branch: 'develop', path: 'config/zaken.json', commitMessage: 'Add zaken' })
+		expect(
+			gitlabPublishBody({
+				repository: 'gemeente/team/registers',
+				branch: ' develop ',
+				filePath: 'config/zaken.json',
+				commitMessage: 'Add zaken',
+			}),
+		).toEqual({
+			namespace: 'gemeente/team',
+			project: 'registers',
+			branch: 'develop',
+			path: 'config/zaken.json',
+			commitMessage: 'Add zaken',
+		})
 	})
 
 	it('leaves empty options to the server defaults', () => {
-		expect(gitlabPublishBody({ repository: 'conduction/config', branch: '', filePath: '  ', commitMessage: '' }))
-			.toEqual({ namespace: 'conduction', project: 'config' })
+		expect(
+			gitlabPublishBody({
+				repository: 'conduction/config',
+				branch: '',
+				filePath: '  ',
+				commitMessage: '',
+			}),
+		).toEqual({ namespace: 'conduction', project: 'config' })
 	})
 
 	it('refuses a path that names no project', () => {
-		expect(() => gitlabPublishBody({ repository: 'config' })).toThrow('Namespace and project parameters are required')
+		expect(() => gitlabPublishBody({ repository: 'config' })).toThrow(
+			'Namespace and project parameters are required',
+		)
 	})
 })

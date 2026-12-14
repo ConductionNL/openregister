@@ -5,15 +5,30 @@
  * @spec exclude Unit test of client-side form control choice.
  */
 import axios from '@nextcloud/axios'
-import CreateConnectedObjectDialog, { dateOf, enumLabel, groupOptions, inSchemaOrder, isGroup, isoDateOf, isRelation, loadingOptions, relationOptions, relationQuery } from './CreateConnectedObjectDialog.vue'
+import CreateConnectedObjectDialog, {
+	dateOf,
+	enumLabel,
+	groupOptions,
+	inSchemaOrder,
+	isGroup,
+	isoDateOf,
+	isRelation,
+	loadingOptions,
+	relationOptions,
+	relationQuery,
+} from './CreateConnectedObjectDialog.vue'
 
 jest.mock('@nextcloud/axios', () => ({ get: jest.fn() }))
 jest.mock('@nextcloud/router', () => ({
-	generateUrl: (path, params) => path.replace(/\{(\w+)\}/g, (m, key) => params[key]),
+	generateUrl: (path, params) =>
+		path.replace(/\{(\w+)\}/g, (m, key) => params[key]),
 	generateOcsUrl: (path) => '/ocs/v2.php/' + path,
 }))
 jest.mock('@nextcloud/vue', () => ({}))
-const mockCatalogues = { dossiq: { Email: 'E-mail', 'Intake channel': 'Intakekanaal' }, openregister: { Phone: 'Telefoon' } }
+const mockCatalogues = {
+	dossiq: { Email: 'E-mail', 'Intake channel': 'Intakekanaal' },
+	openregister: { Phone: 'Telefoon' },
+}
 jest.mock('@nextcloud/l10n', () => ({
 	translate: (app, text) => mockCatalogues[app]?.[text] ?? text,
 	loadTranslations: jest.fn(() => Promise.resolve()),
@@ -58,11 +73,18 @@ describe('CreateConnectedObjectDialog relations', () => {
 			{ id: 'old', name: 'Woo-verzoek (old)', supersededBy: WOO },
 			{ '@self': { id: 'b', name: 'Bezwaar' } },
 		]
-		expect(relationOptions(objects, { filter: { supersededBy: 'IS NULL' }, current: WOO })).toEqual([
+		expect(
+			relationOptions(objects, {
+				filter: { supersededBy: 'IS NULL' },
+				current: WOO,
+			}),
+		).toEqual([
 			{ value: WOO, label: 'Woo-verzoek' },
 			{ value: 'b', label: 'Bezwaar' },
 		])
-		expect(relationOptions([], { current: WOO })).toEqual([{ value: WOO, label: WOO }])
+		expect(relationOptions([], { current: WOO })).toEqual([
+			{ value: WOO, label: WOO },
+		])
 		expect(relationOptions([], { current: '' })).toEqual([])
 	})
 
@@ -74,16 +96,31 @@ describe('CreateConnectedObjectDialog relations', () => {
 			{ id: 'd', archived: 'yes' },
 			{ name: 'No id', archived: 'yes' },
 		]
-		expect(relationOptions(objects, { filter: { archived: 'IS NOT NULL', owner: 'x' } })).toEqual([{ value: 'd', label: 'd' }])
-		expect(relationOptions(objects, { filter: { archived: 'IS NOT NULL' } })).toEqual([
+		expect(
+			relationOptions(objects, {
+				filter: { archived: 'IS NOT NULL', owner: 'x' },
+			}),
+		).toEqual([{ value: 'd', label: 'd' }])
+		expect(
+			relationOptions(objects, { filter: { archived: 'IS NOT NULL' } }),
+		).toEqual([
 			{ value: 'c', label: 'c' },
 			{ value: 'd', label: 'd' },
 		])
-		expect(relationOptions(objects, { filter: { owner: 'x', archived: 'IS NULL' } })).toEqual([
+		expect(
+			relationOptions(objects, {
+				filter: { owner: 'x', archived: 'IS NULL' },
+			}),
+		).toEqual([
 			{ value: 'a', label: 'Titled' },
 			{ value: 'u', label: 'u' },
 		])
-		expect(relationOptions(objects, { filter: { owner: 'x', archived: 'IS NULL' }, current: 'c' })).toEqual([
+		expect(
+			relationOptions(objects, {
+				filter: { owner: 'x', archived: 'IS NULL' },
+				current: 'c',
+			}),
+		).toEqual([
 			{ value: 'a', label: 'Titled' },
 			{ value: 'u', label: 'u' },
 			{ value: 'c', label: 'c' },
@@ -94,24 +131,35 @@ describe('CreateConnectedObjectDialog relations', () => {
 
 	it('queries the value tests of a filter and leaves the presence tests to the answer', () => {
 		expect(relationQuery({})).toEqual({ _limit: 100 })
-		expect(relationQuery({ a: 'IS NULL', b: 'IS NOT NULL', c: false, d: 'x' })).toEqual({ _limit: 100, c: false, d: 'x' })
+		expect(
+			relationQuery({ a: 'IS NULL', b: 'IS NOT NULL', c: false, d: 'x' }),
+		).toEqual({ _limit: 100, c: false, d: 'x' })
 	})
 
 	it('keeps the current value as the only choice when the read fails, and reads nothing without a register', async () => {
 		axios.get.mockReset()
 		axios.get.mockRejectedValue(new Error('offline'))
 		const vm = {
-			schema: { properties: { caseType: { $ref: 'caseType', type: 'string' } } },
+			schema: {
+				properties: { caseType: { $ref: 'caseType', type: 'string' } },
+			},
 			register: { id: 42 },
 			initialData: { caseType: WOO },
 			relations: {},
 		}
 		await CreateConnectedObjectDialog.methods.loadRelations.call(vm)
-		expect(axios.get).toHaveBeenCalledWith('/apps/openregister/api/v1/objects/42/caseType', { params: { _limit: 100 } })
+		expect(axios.get).toHaveBeenCalledWith(
+			'/apps/openregister/api/v1/objects/42/caseType',
+			{ params: { _limit: 100 } },
+		)
 		expect(vm.relations).toEqual({ caseType: [{ value: WOO, label: WOO }] })
 
 		axios.get.mockClear()
-		await CreateConnectedObjectDialog.methods.loadRelations.call({ ...vm, register: null, relations: {} })
+		await CreateConnectedObjectDialog.methods.loadRelations.call({
+			...vm,
+			register: null,
+			relations: {},
+		})
 		expect(axios.get).not.toHaveBeenCalled()
 	})
 
@@ -120,14 +168,25 @@ describe('CreateConnectedObjectDialog relations', () => {
 		const ctx = {
 			schema: {
 				properties: {
-					channel: { enum: ['email'], 'x-enum-labels': { email: 'Email' }, $ref: 'x', type: 'string', title: 'Channel' },
+					channel: {
+						enum: ['email'],
+						'x-enum-labels': { email: 'Email' },
+						$ref: 'x',
+						type: 'string',
+						title: 'Channel',
+					},
 					caseType: { $ref: 'caseType', type: 'string' },
 					team: { type: 'string', format: 'nc-group', enum: ['admin'] },
 					note: { type: 'string' },
 				},
 				required: ['note'],
 			},
-			initialData: { channel: 'email', caseType: WOO, team: 'admin', note: '' },
+			initialData: {
+				channel: 'email',
+				caseType: WOO,
+				team: 'admin',
+				note: '',
+			},
 			relations: {},
 			groups: [{ id: 'admin', label: 'Admins' }],
 			groupsLoaded: false,
@@ -135,21 +194,50 @@ describe('CreateConnectedObjectDialog relations', () => {
 			controlFor: CreateConnectedObjectDialog.methods.controlFor,
 			humanize: CreateConnectedObjectDialog.methods.humanize,
 		}
-		const byKey = (list) => Object.fromEntries(list.map((field) => [field.key, field]))
+		const byKey = (list) =>
+			Object.fromEntries(list.map((field) => [field.key, field]))
 		let result = byKey(fields.call(ctx))
-		expect(result.channel).toMatchObject({ label: '[Channel]', options: [{ value: 'email', label: '[Email]' }], required: false })
+		expect(result.channel).toMatchObject({
+			label: '[Channel]',
+			options: [{ value: 'email', label: '[Email]' }],
+			required: false,
+		})
 		expect(result.caseType.options).toEqual([{ value: WOO, label: 'Loading…' }])
-		expect(result.note).toMatchObject({ label: 'Note', options: [], required: true })
+		expect(result.note).toMatchObject({
+			label: 'Note',
+			options: [],
+			required: true,
+		})
 		expect(result.team.options).toEqual([{ value: 'admin', label: 'Loading…' }])
-		result = byKey(fields.call({ ...ctx, groupsLoaded: true, relations: { caseType: [{ value: WOO, label: 'Woo' }] } }))
+		result = byKey(
+			fields.call({
+				...ctx,
+				groupsLoaded: true,
+				relations: { caseType: [{ value: WOO, label: 'Woo' }] },
+			}),
+		)
 		expect(result.caseType.options).toEqual([{ value: WOO, label: 'Woo' }])
 		expect(result.team.options).toEqual([{ value: 'admin', label: 'Admins' }])
 	})
 
 	it('reads the choices from the register and the related schema', async () => {
-		axios.get.mockResolvedValue({ data: { results: [{ id: WOO, name: 'Woo-verzoek' }] } })
+		axios.get.mockResolvedValue({
+			data: { results: [{ id: WOO, name: 'Woo-verzoek' }] },
+		})
 		const vm = {
-			schema: { properties: { caseType: { $ref: 'caseType', type: 'string', 'x-relation-filter': { isDraft: false, supersededBy: 'IS NULL' } }, title: { type: 'string' } } },
+			schema: {
+				properties: {
+					caseType: {
+						$ref: 'caseType',
+						type: 'string',
+						'x-relation-filter': {
+							isDraft: false,
+							supersededBy: 'IS NULL',
+						},
+					},
+					title: { type: 'string' },
+				},
+			},
 			register: { id: 42 },
 			initialData: { caseType: WOO, title: 'Havenpark' },
 			relations: {},
@@ -157,18 +245,33 @@ describe('CreateConnectedObjectDialog relations', () => {
 		await CreateConnectedObjectDialog.methods.loadRelations.call(vm)
 
 		expect(axios.get).toHaveBeenCalledTimes(1)
-		expect(axios.get).toHaveBeenCalledWith('/apps/openregister/api/v1/objects/42/caseType', { params: { _limit: 100, isDraft: false } })
-		expect(vm.relations).toEqual({ caseType: [{ value: WOO, label: 'Woo-verzoek' }] })
+		expect(axios.get).toHaveBeenCalledWith(
+			'/apps/openregister/api/v1/objects/42/caseType',
+			{ params: { _limit: 100, isDraft: false } },
+		)
+		expect(vm.relations).toEqual({
+			caseType: [{ value: WOO, label: 'Woo-verzoek' }],
+		})
 
-		const fields = CreateConnectedObjectDialog.computed.fields.call({ ...vm, controlFor: CreateConnectedObjectDialog.methods.controlFor, humanize: CreateConnectedObjectDialog.methods.humanize })
-		expect(fields[0]).toMatchObject({ key: 'caseType', control: 'select', options: [{ value: WOO, label: 'Woo-verzoek' }] })
+		const fields = CreateConnectedObjectDialog.computed.fields.call({
+			...vm,
+			controlFor: CreateConnectedObjectDialog.methods.controlFor,
+			humanize: CreateConnectedObjectDialog.methods.humanize,
+		})
+		expect(fields[0]).toMatchObject({
+			key: 'caseType',
+			control: 'select',
+			options: [{ value: WOO, label: 'Woo-verzoek' }],
+		})
 	})
 })
 
 describe('CreateConnectedObjectDialog dates', () => {
 	it('reads a stored calendar date or timestamp as a local date', () => {
 		const date = dateOf('2026-11-23')
-		expect([date.getFullYear(), date.getMonth(), date.getDate()]).toEqual([2026, 10, 23])
+		expect([date.getFullYear(), date.getMonth(), date.getDate()]).toEqual([
+			2026, 10, 23,
+		])
 		expect(dateOf('2026-11-23T09:05:00+01:00').getDate()).toBe(23)
 		expect(dateOf('')).toBeNull()
 		expect(dateOf(null)).toBeNull()
@@ -184,16 +287,37 @@ describe('CreateConnectedObjectDialog dates', () => {
 
 describe('CreateConnectedObjectDialog enum labels', () => {
 	it('reads a label map, then a parallel list, else the value', () => {
-		const def = { enum: ['email', 'post', 'zgw-api'], 'x-enum-labels': { email: 'Email', post: 'Letter' } }
+		const def = {
+			enum: ['email', 'post', 'zgw-api'],
+			'x-enum-labels': { email: 'Email', post: 'Letter' },
+		}
 		expect(enumLabel(def, 0)).toBe('Email')
 		expect(enumLabel(def, 2)).toBe('zgw-api')
-		expect(enumLabel({ enum: ['a', 'b'], enumNames: ['Alpha', ''] }, 0)).toBe('Alpha')
-		expect(enumLabel({ enum: ['a', 'b'], enumNames: ['Alpha', ''] }, 1)).toBe('b')
+		expect(enumLabel({ enum: ['a', 'b'], enumNames: ['Alpha', ''] }, 0)).toBe(
+			'Alpha',
+		)
+		expect(enumLabel({ enum: ['a', 'b'], enumNames: ['Alpha', ''] }, 1)).toBe(
+			'b',
+		)
 		expect(enumLabel({ enum: ['a'], enumLabels: ['Alpha'] }, 0)).toBe('Alpha')
-		expect(enumLabel({ enum: ['a'], enumLabels: { a: 'Alpha' } }, 0)).toBe('Alpha')
+		expect(enumLabel({ enum: ['a'], enumLabels: { a: 'Alpha' } }, 0)).toBe(
+			'Alpha',
+		)
 		expect(enumLabel({ enum: [3] }, 0)).toBe('3')
-		expect(enumLabel({ enum: ['a', 'b'], 'x-enum-labels': { a: 'A' }, enumNames: 'no list', enumLabels: ['', 'Bee'] }, 1)).toBe('Bee')
-		expect(enumLabel({ enum: ['a'], 'x-enum-labels': ['not', 'a map'] }, 0)).toBe('a')
+		expect(
+			enumLabel(
+				{
+					enum: ['a', 'b'],
+					'x-enum-labels': { a: 'A' },
+					enumNames: 'no list',
+					enumLabels: ['', 'Bee'],
+				},
+				1,
+			),
+		).toBe('Bee')
+		expect(
+			enumLabel({ enum: ['a'], 'x-enum-labels': ['not', 'a map'] }, 0),
+		).toBe('a')
 	})
 
 	it('translates through the owning app first, then OpenRegister, else keeps the English', () => {
@@ -202,10 +326,12 @@ describe('CreateConnectedObjectDialog enum labels', () => {
 		expect(translateLabel.call(ctx, 'Email')).toBe('E-mail')
 		expect(translateLabel.call(ctx, 'Phone')).toBe('Telefoon')
 		expect(translateLabel.call(ctx, 'Web form')).toBe('Web form')
-		expect(translateLabel.call({ register: null, catalogueLoaded: 0 }, 'Email')).toBe('Email')
+		expect(
+			translateLabel.call({ register: null, catalogueLoaded: 0 }, 'Email'),
+		).toBe('Email')
 	})
 
-	it('loads the owning app catalogue once the dialog opens, and not OpenRegister\'s own', async () => {
+	it("loads the owning app catalogue once the dialog opens, and not OpenRegister's own", async () => {
 		const { loadTranslations } = require('@nextcloud/l10n')
 		const { loadOwnerCatalogue } = CreateConnectedObjectDialog.methods
 		const ctx = { register: { application: 'dossiq' }, catalogueLoaded: 0 }
@@ -213,14 +339,19 @@ describe('CreateConnectedObjectDialog enum labels', () => {
 		expect(loadTranslations).toHaveBeenCalledWith('dossiq')
 		expect(ctx.catalogueLoaded).toBe(1)
 		loadTranslations.mockClear()
-		await loadOwnerCatalogue.call({ register: { application: 'openregister' }, catalogueLoaded: 0 })
+		await loadOwnerCatalogue.call({
+			register: { application: 'openregister' },
+			catalogueLoaded: 0,
+		})
 		await loadOwnerCatalogue.call({ register: null, catalogueLoaded: 0 })
 		expect(loadTranslations).not.toHaveBeenCalled()
 	})
 
 	it('keeps English labels when the catalogue cannot load', async () => {
 		const { loadTranslations } = require('@nextcloud/l10n')
-		loadTranslations.mockImplementationOnce(() => Promise.reject(new Error('404')))
+		loadTranslations.mockImplementationOnce(() =>
+			Promise.reject(new Error('404')),
+		)
 		const ctx = { register: { application: 'dossiq' }, catalogueLoaded: 0 }
 		await CreateConnectedObjectDialog.methods.loadOwnerCatalogue.call(ctx)
 		expect(ctx.catalogueLoaded).toBe(0)
@@ -229,9 +360,19 @@ describe('CreateConnectedObjectDialog enum labels', () => {
 
 describe('CreateConnectedObjectDialog order and groups', () => {
 	it('puts fields in the schema order, unordered ones last in template order', () => {
-		const props = { title: { order: 2 }, caseType: { order: 1 }, team: {}, notes: {} }
+		const props = {
+			title: { order: 2 },
+			caseType: { order: 1 },
+			team: {},
+			notes: {},
+		}
 		const fields = ['title', 'team', 'caseType', 'notes'].map((key) => ({ key }))
-		expect(inSchemaOrder(fields, props).map((field) => field.key)).toEqual(['caseType', 'title', 'team', 'notes'])
+		expect(inSchemaOrder(fields, props).map((field) => field.key)).toEqual([
+			'caseType',
+			'title',
+			'team',
+			'notes',
+		])
 	})
 
 	it('knows a group field by its markers', () => {
@@ -239,11 +380,19 @@ describe('CreateConnectedObjectDialog order and groups', () => {
 		expect(isGroup({ format: 'nc-group' })).toBe(true)
 		expect(isGroup({ widget: 'group' })).toBe(true)
 		expect(isGroup({ type: 'string' })).toBe(false)
-		expect(controlFor('assignedGroup', { referenceType: 'nextcloud-group', enum: ['x'] })).toBe('group')
+		expect(
+			controlFor('assignedGroup', {
+				referenceType: 'nextcloud-group',
+				enum: ['x'],
+			}),
+		).toBe('group')
 	})
 
 	it('names the groups by display name and keeps the current id', () => {
-		const groups = [{ id: 'woo-en-informatie', label: 'Woo and information' }, { id: 'admin' }]
+		const groups = [
+			{ id: 'woo-en-informatie', label: 'Woo and information' },
+			{ id: 'admin' },
+		]
 		expect(groupOptions(groups, 'woo-en-informatie')).toEqual([
 			{ value: 'woo-en-informatie', label: 'Woo and information' },
 			{ value: 'admin', label: 'admin' },
@@ -254,12 +403,29 @@ describe('CreateConnectedObjectDialog order and groups', () => {
 
 	it('reads the groups only for a template with a group field, and keeps going when the read fails', async () => {
 		const { loadGroups } = CreateConnectedObjectDialog.methods
-		axios.get.mockResolvedValueOnce({ data: { ocs: { data: [{ id: 'g', label: 'G', source: 'groups' }, { id: 'u', label: 'U', source: 'users' }] } } })
-		const ctx = { schema: { properties: { team: { referenceType: 'nextcloud-group' } } }, initialData: { team: 'g' }, groups: [] }
+		axios.get.mockResolvedValueOnce({
+			data: {
+				ocs: {
+					data: [
+						{ id: 'g', label: 'G', source: 'groups' },
+						{ id: 'u', label: 'U', source: 'users' },
+					],
+				},
+			},
+		})
+		const ctx = {
+			schema: { properties: { team: { referenceType: 'nextcloud-group' } } },
+			initialData: { team: 'g' },
+			groups: [],
+		}
 		await loadGroups.call(ctx)
 		expect(ctx.groups).toEqual([{ id: 'g', label: 'G', source: 'groups' }])
 		axios.get.mockClear()
-		await loadGroups.call({ schema: { properties: {} }, initialData: { title: 'x' }, groups: [] })
+		await loadGroups.call({
+			schema: { properties: {} },
+			initialData: { title: 'x' },
+			groups: [],
+		})
 		expect(axios.get).not.toHaveBeenCalled()
 		axios.get.mockRejectedValueOnce(new Error('down'))
 		const failing = { ...ctx, groups: [] }
@@ -282,14 +448,21 @@ describe('CreateConnectedObjectDialog order and groups', () => {
 
 describe('CreateConnectedObjectDialog loading names', () => {
 	it('shows the current value under Loading… until its name is read, never the raw id', () => {
-		expect(loadingOptions('3c0f5a00-0000-4000-a000-00000000a002')).toEqual([{ value: '3c0f5a00-0000-4000-a000-00000000a002', label: 'Loading…' }])
+		expect(loadingOptions('3c0f5a00-0000-4000-a000-00000000a002')).toEqual([
+			{ value: '3c0f5a00-0000-4000-a000-00000000a002', label: 'Loading…' },
+		])
 		expect(loadingOptions('')).toEqual([])
 	})
 
 	it('marks the group list read when the read ends, also when it fails', async () => {
 		const { loadGroups } = CreateConnectedObjectDialog.methods
 		axios.get.mockRejectedValueOnce(new Error('down'))
-		const ctx = { schema: { properties: { team: { referenceType: 'nextcloud-group' } } }, initialData: { team: 'g' }, groups: [], groupsLoaded: false }
+		const ctx = {
+			schema: { properties: { team: { referenceType: 'nextcloud-group' } } },
+			initialData: { team: 'g' },
+			groups: [],
+			groupsLoaded: false,
+		}
 		await loadGroups.call(ctx)
 		expect(ctx.groupsLoaded).toBe(true)
 	})

@@ -16,7 +16,9 @@ const dependency = babelJest.createTransformer({ presets: ['@babel/preset-env'] 
 
 module.exports = {
 	process(source, filename, options) {
-		const transformer = /[\\/]node_modules[\\/]/.test(filename) ? dependency : project
+		const transformer = /[\\/]node_modules[\\/]/.test(filename)
+			? dependency
+			: project
 		return transformer.process(source, filename, options)
 	},
 }

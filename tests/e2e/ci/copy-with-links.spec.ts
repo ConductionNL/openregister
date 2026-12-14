@@ -107,12 +107,18 @@ test.describe('a copy takes the links the caller chooses', () => {
 	/** The external addresses of an object's relation rows, sorted. */
 	async function rowUrls(uuid: string): Promise<string[]> {
 		const res = await editor.get(`${modules()}/${uuid}/relation-rows`)
-		expect(res.ok(), `relation rows read failed: ${await res.text()}`).toBeTruthy()
+		expect(
+			res.ok(),
+			`relation rows read failed: ${await res.text()}`,
+		).toBeTruthy()
 		const body = await res.json()
 
 		return (body.results as Array<Record<string, any>>)
 			.map((row) => {
-				expect(row.sourceUuid, 'a row listed for an object hangs off that object').toBe(uuid)
+				expect(
+					row.sourceUuid,
+					'a row listed for an object hangs off that object',
+				).toBe(uuid)
 				return String(row.targetUrl)
 			})
 			.sort()
@@ -123,7 +129,10 @@ test.describe('a copy takes the links the caller chooses', () => {
 		editor = await contextFor(EDITOR, EDITOR_PASS)
 
 		const reg = await admin.post(`${API}/registers`, {
-			data: { title: `e2e copy with links register ${RUN}`, description: 'e2e' },
+			data: {
+				title: `e2e copy with links register ${RUN}`,
+				description: 'e2e',
+			},
 		})
 		expect(reg.ok(), `register create failed: ${await reg.text()}`).toBeTruthy()
 		registerId = String((await reg.json()).id)
@@ -139,7 +148,10 @@ test.describe('a copy takes the links the caller chooses', () => {
 				authorization: OPEN_TO_EVERYONE,
 			},
 		})
-		expect(module.ok(), `module schema create failed: ${await module.text()}`).toBeTruthy()
+		expect(
+			module.ok(),
+			`module schema create failed: ${await module.text()}`,
+		).toBeTruthy()
 		moduleSchemaId = String((await module.json()).id)
 
 		// The suite lists its modules in an ARRAY reference: the only shape a
@@ -163,7 +175,10 @@ test.describe('a copy takes the links the caller chooses', () => {
 				authorization: OPEN_TO_EVERYONE,
 			},
 		})
-		expect(suite.ok(), `suite schema create failed: ${await suite.text()}`).toBeTruthy()
+		expect(
+			suite.ok(),
+			`suite schema create failed: ${await suite.text()}`,
+		).toBeTruthy()
 		suiteSchemaId = String((await suite.json()).id)
 
 		const attach = await admin.put(`${API}/registers/${registerId}`, {
@@ -172,7 +187,10 @@ test.describe('a copy takes the links the caller chooses', () => {
 				schemas: [Number(moduleSchemaId), Number(suiteSchemaId)],
 			},
 		})
-		expect(attach.ok(), `register update failed: ${await attach.text()}`).toBeTruthy()
+		expect(
+			attach.ok(),
+			`register update failed: ${await attach.text()}`,
+		).toBeTruthy()
 
 		sourceUuid = await createObject(moduleSchemaId, { naam: 'Zaaksysteem A' })
 		suiteUuid = await createObject(suiteSchemaId, {
@@ -182,12 +200,22 @@ test.describe('a copy takes the links the caller chooses', () => {
 
 		for (const row of [
 			{ url: 'https://example.org/handleiding', title: 'Handleiding' },
-			{ url: 'https://example.org/contract', title: 'Contract', type: 'documentation' },
+			{
+				url: 'https://example.org/contract',
+				title: 'Contract',
+				type: 'documentation',
+			},
 		]) {
-			const res = await admin.post(`${modules()}/${sourceUuid}/relation-rows`, {
-				data: row,
-			})
-			expect(res.status(), `relation row write failed: ${await res.text()}`).toBe(201)
+			const res = await admin.post(
+				`${modules()}/${sourceUuid}/relation-rows`,
+				{
+					data: row,
+				},
+			)
+			expect(
+				res.status(),
+				`relation row write failed: ${await res.text()}`,
+			).toBe(201)
 		}
 	})
 
@@ -220,17 +248,23 @@ test.describe('a copy takes the links the caller chooses', () => {
 		// exactly as that path refuses the same body.
 		expect(res.ok(), 'a body the schema refuses is not a copy').toBeFalsy()
 		const body = await res.json()
-		expect(body.links, 'a refused create carries no copy envelope').toBeUndefined()
+		expect(
+			body.links,
+			'a refused create carries no copy envelope',
+		).toBeUndefined()
 
 		const list = await editor.get(modules())
 		expect(list.ok()).toBeTruthy()
-		const names = ((await list.json()).results as Array<Record<string, any>>).map((o) => o.naam)
+		const names = (
+			(await list.json()).results as Array<Record<string, any>>
+		).map((o) => o.naam)
 		expect(names, 'only the source module exists').toEqual(['Zaaksysteem A'])
 
 		const basis = await editor.get(`${suites()}/${suiteUuid}`)
-		expect((await basis.json()).applications, 'the suite still lists only the source').toEqual([
-			sourceUuid,
-		])
+		expect(
+			(await basis.json()).applications,
+			'the suite still lists only the source',
+		).toEqual([sourceUuid])
 	})
 
 	test('the copy arrives with both relation rows and a place in the suite', async () => {
@@ -249,13 +283,18 @@ test.describe('a copy takes the links the caller chooses', () => {
 		expect(copyUuid, 'the copy has its own uuid').not.toBe(sourceUuid)
 		expect(body.object.naam).toBe('Zaaksysteem B')
 		expect(
-			(body.links.relationRows as Array<Record<string, any>>).map((l) => [l.title, l.outcome]).sort(),
+			(body.links.relationRows as Array<Record<string, any>>)
+				.map((l) => [l.title, l.outcome])
+				.sort(),
 		).toEqual([
 			['Contract', 'copied'],
 			['Handleiding', 'copied'],
 		])
 		expect(
-			(body.links.incoming as Array<Record<string, any>>).map((l) => [l.id, l.outcome]),
+			(body.links.incoming as Array<Record<string, any>>).map((l) => [
+				l.id,
+				l.outcome,
+			]),
 		).toEqual([[suiteUuid, 'copied']])
 
 		// Read back: the rows hang off the copy, the suite lists both modules.
@@ -266,10 +305,10 @@ test.describe('a copy takes the links the caller chooses', () => {
 
 		const basis = await editor.get(`${suites()}/${suiteUuid}`)
 		expect(basis.ok()).toBeTruthy()
-		expect((await basis.json()).applications, 'the copy sits beside the source').toEqual([
-			sourceUuid,
-			copyUuid,
-		])
+		expect(
+			(await basis.json()).applications,
+			'the copy sits beside the source',
+		).toEqual([sourceUuid, copyUuid])
 
 		// The source is never changed by a copy.
 		const source = await editor.get(`${modules()}/${sourceUuid}`)

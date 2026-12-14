@@ -36,7 +36,12 @@ import { deletedStore, navigationStore } from '../../store/store.js'
 
 <script>
 import Restore from 'vue-material-design-icons/Restore.vue'
-import { bulkDialog, BulkSelectionDialog, reviewStateOf, runBulkAction } from './bulkDialog.js'
+import {
+	bulkDialog,
+	BulkSelectionDialog,
+	reviewStateOf,
+	runBulkAction,
+} from './bulkDialog.js'
 
 export default {
 	name: 'RestoreMultiple',

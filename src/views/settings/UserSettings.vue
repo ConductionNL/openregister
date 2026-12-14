@@ -69,7 +69,11 @@
 </template>
 
 <script>
-import { CnConfigurationStore, CnCredentials, CnNotificationPreferences } from '@conduction/nextcloud-vue'
+import {
+	CnConfigurationStore,
+	CnCredentials,
+	CnNotificationPreferences,
+} from '@conduction/nextcloud-vue'
 import { NcAppSettingsSection, NcButton } from '@nextcloud/vue'
 import BrowserNotificationsSection from '../../components/userSettings/BrowserNotificationsSection.vue'
 import OAuth2ConnectionsSection from '../../components/userSettings/OAuth2ConnectionsSection.vue'

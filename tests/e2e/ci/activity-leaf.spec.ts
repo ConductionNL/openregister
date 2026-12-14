@@ -55,17 +55,31 @@ async function clearDialogs(page: Page): Promise<void> {
 
 /** Open the object's detail page and its Activity tab; resolves with the first feed response. */
 async function openActivityTab(page: Page) {
-	const feed = page.waitForResponse((response) => response.url().includes('/activity-feed?'), { timeout: 30_000 })
-	await page.goto(`/index.php/apps/openregister/objects/${registerSlug}/${schemaSlug}/${uuid}`, { waitUntil: 'domcontentloaded' })
+	const feed = page.waitForResponse(
+		(response) => response.url().includes('/activity-feed?'),
+		{ timeout: 30_000 },
+	)
+	await page.goto(
+		`/index.php/apps/openregister/objects/${registerSlug}/${schemaSlug}/${uuid}`,
+		{ waitUntil: 'domcontentloaded' },
+	)
 	// The leaf surfaces sit in the Integrations tab's widget, one inner tab per registered leaf.
 	const integrations = page.getByRole('tab', { name: 'Integrations', exact: true })
-	await expect(integrations, 'no Integrations tab on the object detail page').toBeVisible({ timeout: 30_000 })
+	await expect(
+		integrations,
+		'no Integrations tab on the object detail page',
+	).toBeVisible({ timeout: 30_000 })
 	await clearDialogs(page)
 	await integrations.click()
 	const tab = page.getByRole('tab', { name: 'Activity', exact: true })
-	await expect(tab, 'no Activity leaf in the Integrations tab').toBeVisible({ timeout: 20_000 })
+	await expect(tab, 'no Activity leaf in the Integrations tab').toBeVisible({
+		timeout: 20_000,
+	})
 	await tab.click()
-	await expect(page.locator('.cn-activity-tab'), 'the Activity tab did not render CnActivityTab').toBeVisible({ timeout: 20_000 })
+	await expect(
+		page.locator('.cn-activity-tab'),
+		'the Activity tab did not render CnActivityTab',
+	).toBeVisible({ timeout: 20_000 })
 
 	return feed
 }
@@ -84,7 +98,14 @@ test.describe('the Activity tab reads the merged feed', () => {
 		})
 
 		const schema = await api.post(`${API}/schemas`, {
-			data: { title: `Melding ${RUN}`, slug: `melding-${RUN}`, properties: { titel: { type: 'string' }, status: { type: 'string' } } },
+			data: {
+				title: `Melding ${RUN}`,
+				slug: `melding-${RUN}`,
+				properties: {
+					titel: { type: 'string' },
+					status: { type: 'string' },
+				},
+			},
 		})
 		expect(schema.ok(), `schema create: ${schema.status()}`).toBeTruthy()
 		const schemaBody = await schema.json()
@@ -92,33 +113,51 @@ test.describe('the Activity tab reads the merged feed', () => {
 		schemaSlug = schemaBody.slug
 
 		const register = await api.post(`${API}/registers`, {
-			data: { title: `Feed ${RUN}`, slug: `feed-${RUN}`, schemas: [Number(schemaId)] },
+			data: {
+				title: `Feed ${RUN}`,
+				slug: `feed-${RUN}`,
+				schemas: [Number(schemaId)],
+			},
 		})
 		expect(register.ok(), `register create: ${register.status()}`).toBeTruthy()
 		const registerBody = await register.json()
 		registerId = String(registerBody.id)
 		registerSlug = registerBody.slug
 
-		const created = await api.post(`${API}/objects/${registerSlug}/${schemaSlug}`, {
-			data: { titel: 'Lantaarnpaal kapot', status: 'nieuw' },
-		})
+		const created = await api.post(
+			`${API}/objects/${registerSlug}/${schemaSlug}`,
+			{
+				data: { titel: 'Lantaarnpaal kapot', status: 'nieuw' },
+			},
+		)
 		expect(created.ok(), `object create: ${created.status()}`).toBeTruthy()
 		const body = await created.json()
 		uuid = body.id ?? body['@self']?.id
 
-		const updated = await api.put(`${API}/objects/${registerSlug}/${schemaSlug}/${uuid}`, {
-			data: { titel: 'Lantaarnpaal kapot', status: 'in behandeling' },
-		})
+		const updated = await api.put(
+			`${API}/objects/${registerSlug}/${schemaSlug}/${uuid}`,
+			{
+				data: { titel: 'Lantaarnpaal kapot', status: 'in behandeling' },
+			},
+		)
 		expect(updated.ok(), `object update: ${updated.status()}`).toBeTruthy()
 
 		for (let i = 0; i < 3; i++) {
-			expect((await api.get(`${API}/objects/${registerSlug}/${schemaSlug}/${uuid}`)).ok()).toBeTruthy()
+			expect(
+				(
+					await api.get(
+						`${API}/objects/${registerSlug}/${schemaSlug}/${uuid}`,
+					)
+				).ok(),
+			).toBeTruthy()
 		}
 	})
 
 	test.afterAll(async () => {
 		if (uuid) {
-			await api.delete(`${API}/objects/${registerSlug}/${schemaSlug}/${uuid}`).catch(() => {})
+			await api
+				.delete(`${API}/objects/${registerSlug}/${schemaSlug}/${uuid}`)
+				.catch(() => {})
 		}
 		if (registerId) {
 			await api.delete(`${API}/registers/${registerId}`).catch(() => {})
@@ -129,7 +168,9 @@ test.describe('the Activity tab reads the merged feed', () => {
 		await api?.dispose()
 	})
 
-	test('shows the two writes with a chip per kind and hides the reads', async ({ page }) => {
+	test('shows the two writes with a chip per kind and hides the reads', async ({
+		page,
+	}) => {
 		const feed = await openActivityTab(page)
 		const response = await feed
 		expect(response.status(), 'the merged feed answered').toBe(200)
@@ -140,21 +181,35 @@ test.describe('the Activity tab reads the merged feed', () => {
 		await expect(page.locator('.cn-activity-tab')).toContainText('create')
 
 		for (const kind of ['audit', 'activity', 'file', 'note', 'mail']) {
-			await expect(page.locator(`[data-testid="cn-activity-kind-${kind}"]`), `a chip for ${kind}`).toBeVisible()
+			await expect(
+				page.locator(`[data-testid="cn-activity-kind-${kind}"]`),
+				`a chip for ${kind}`,
+			).toBeVisible()
 		}
-		await expect(page.locator('[data-testid="cn-activity-kind-count-audit"]')).toHaveText('2')
-		await expect(page.locator('[data-testid="cn-activity-kind-count-note"]'), 'an empty kind keeps its chip, at 0').toHaveText('0')
+		await expect(
+			page.locator('[data-testid="cn-activity-kind-count-audit"]'),
+		).toHaveText('2')
+		await expect(
+			page.locator('[data-testid="cn-activity-kind-count-note"]'),
+			'an empty kind keeps its chip, at 0',
+		).toHaveText('0')
 	})
 
 	test('the reads toggle brings the reads back', async ({ page }) => {
-		await (await openActivityTab(page))
+		await await openActivityTab(page)
 		const reads = page.locator('[data-testid="cn-activity-reads"]')
-		const refetch = page.waitForResponse((response) => response.url().includes('/activity-feed?') && response.url().includes('reads=1'))
+		const refetch = page.waitForResponse(
+			(response) =>
+				response.url().includes('/activity-feed?')
+				&& response.url().includes('reads=1'),
+		)
 		await reads.check()
 		expect((await refetch).status()).toBe(200)
 
 		// Three API reads plus the reads of the page itself: at least five rows.
-		await expect.poll(async () => page.locator(ROW).count()).toBeGreaterThanOrEqual(5)
+		await expect
+			.poll(async () => page.locator(ROW).count())
+			.toBeGreaterThanOrEqual(5)
 		await expect(page.locator('.cn-activity-tab')).toContainText('read')
 
 		// Remembered for this reader: switch it off again so the next test starts clean.
@@ -162,12 +217,18 @@ test.describe('the Activity tab reads the merged feed', () => {
 	})
 
 	test('the Notes chip narrows the feed to notes', async ({ page }) => {
-		await (await openActivityTab(page))
-		const refetch = page.waitForResponse((response) => response.url().includes('/activity-feed?') && response.url().includes('kinds=note'))
+		await await openActivityTab(page)
+		const refetch = page.waitForResponse(
+			(response) =>
+				response.url().includes('/activity-feed?')
+				&& response.url().includes('kinds=note'),
+		)
 		await page.locator('[data-testid="cn-activity-kind-note"]').click()
 		expect((await refetch).status()).toBe(200)
 
 		await expect(page.locator(ROW)).toHaveCount(0)
-		await expect(page.locator('[data-testid="cn-activity-kind-note"]')).toHaveAttribute('aria-pressed', 'true')
+		await expect(
+			page.locator('[data-testid="cn-activity-kind-note"]'),
+		).toHaveAttribute('aria-pressed', 'true')
 	})
 })

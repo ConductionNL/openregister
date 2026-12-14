@@ -9,7 +9,11 @@ import { duplicateTargets } from './packDraft.js'
 describe('packDraft duplicateTargets', () => {
 	it('skips empty targets and reports the 1-based rows of each repeated target', () => {
 		const result = duplicateTargets([
-			{ target: '' }, { target: 'name' }, { target: '' }, { target: 'name' }, { target: 'age' },
+			{ target: '' },
+			{ target: 'name' },
+			{ target: '' },
+			{ target: 'name' },
+			{ target: 'age' },
 		])
 		expect([...result]).toEqual([['name', [2, 4]]])
 	})

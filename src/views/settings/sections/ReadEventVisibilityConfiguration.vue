@@ -19,7 +19,7 @@
 			{{
 				t(
 					'openregister',
-					'A record\'s history and the audit feed show who opened a record only to administrators and to members of the groups chosen here. With no group chosen, only administrators see it.',
+					"A record's history and the audit feed show who opened a record only to administrators and to members of the groups chosen here. With no group chosen, only administrators see it.",
 				)
 			}}
 		</p>
@@ -33,11 +33,7 @@
 			:disabled="loading || saving" />
 
 		<NcButton variant="primary" :disabled="loading || saving" @click="save">
-			{{
-				saving
-					? t('openregister', 'Saving…')
-					: t('openregister', 'Save')
-			}}
+			{{ saving ? t('openregister', 'Saving…') : t('openregister', 'Save') }}
 		</NcButton>
 	</SettingsSection>
 </template>
@@ -84,7 +80,8 @@ export default {
 		const loaded = await this.settingsStore.loadAuditSettings()
 		this.groups = loaded?.groups || []
 		this.selected = (loaded?.readEventsVisibleTo || []).map(
-			(id) => this.groups.find((group) => group.id === id) || { id, label: id },
+			(id) =>
+				this.groups.find((group) => group.id === id) || { id, label: id },
 		)
 		this.loading = false
 	},

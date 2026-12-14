@@ -9,12 +9,25 @@ import RegisterDescriptors from './RegisterDescriptors.vue'
  * @spec openspec/changes/reimport-real-register-configuration/specs/register-descriptor-admin/spec.md
  */
 
-jest.mock('@nextcloud/axios', () => ({ __esModule: true, default: { post: jest.fn(), get: jest.fn() } }))
-jest.mock('@nextcloud/router', () => ({ __esModule: true, generateUrl: (path) => `/gen${path}` }))
+jest.mock('@nextcloud/axios', () => ({
+	__esModule: true,
+	default: { post: jest.fn(), get: jest.fn() },
+}))
+jest.mock('@nextcloud/router', () => ({
+	__esModule: true,
+	generateUrl: (path) => `/gen${path}`,
+}))
 jest.mock('@nextcloud/vue', () => ({}))
 jest.mock('@conduction/nextcloud-vue', () => ({}))
-jest.mock('vue-material-design-icons/Download.vue', () => ({ __esModule: true, default: {} }), { virtual: true })
-jest.mock('../../../components/shared/SettingsSection.vue', () => ({ __esModule: true, default: {} }))
+jest.mock(
+	'vue-material-design-icons/Download.vue',
+	() => ({ __esModule: true, default: {} }),
+	{ virtual: true },
+)
+jest.mock('../../../components/shared/SettingsSection.vue', () => ({
+	__esModule: true,
+	default: {},
+}))
 
 const ROW = { appId: 'dossiq', slug: 'dossiq-main', title: 'Dossiq' }
 
@@ -31,7 +44,8 @@ async function reimport() {
 	for (const [name, method] of Object.entries(RegisterDescriptors.methods)) {
 		panel[name] = method.bind(panel)
 	}
-	panel.t = (app, text, params) => `${text}${params ? ' ' + JSON.stringify(params) : ''}`
+	panel.t = (app, text, params) =>
+		`${text}${params ? ' ' + JSON.stringify(params) : ''}`
 	panel.load = jest.fn(async () => {
 		seen.push(['load', panel.busy])
 	})
@@ -43,11 +57,22 @@ async function reimport() {
 	return { outcome: panel.outcome, busy: panel.busy, seen }
 }
 
-
 const SUCCESSES = {
-	countAndBlocks: { counts: { authorizationReplaced: 1 }, replaced: [{ schema: 'x', path: 'authorization' }] },
-	countAboveBlocks: { counts: { authorizationReplaced: 3 }, replaced: [{ schema: 'x', path: 'a' }] },
-	blocksAboveCount: { counts: { authorizationReplaced: 0 }, replaced: [{ schema: 'x', path: 'a' }, { schema: 'y', path: 'b' }] },
+	countAndBlocks: {
+		counts: { authorizationReplaced: 1 },
+		replaced: [{ schema: 'x', path: 'authorization' }],
+	},
+	countAboveBlocks: {
+		counts: { authorizationReplaced: 3 },
+		replaced: [{ schema: 'x', path: 'a' }],
+	},
+	blocksAboveCount: {
+		counts: { authorizationReplaced: 0 },
+		replaced: [
+			{ schema: 'x', path: 'a' },
+			{ schema: 'y', path: 'b' },
+		],
+	},
 	blocksWithoutCount: { replaced: [{ schema: 'x', path: 'a' }] },
 	countWithoutBlocks: { counts: { authorizationReplaced: 2 } },
 	blocksNotAList: { counts: { authorizationReplaced: 0 }, replaced: 'x' },
@@ -74,10 +99,13 @@ describe('RegisterDescriptors.reimport', () => {
 		expect(await reimport()).toMatchSnapshot()
 	})
 
-	it.each(Object.keys(FAILURES))('renders a failure worded from its %s', async (key) => {
-		answer = () => Promise.reject(FAILURES[key])
-		expect(await reimport()).toMatchSnapshot()
-	})
+	it.each(Object.keys(FAILURES))(
+		'renders a failure worded from its %s',
+		async (key) => {
+			answer = () => Promise.reject(FAILURES[key])
+			expect(await reimport()).toMatchSnapshot()
+		},
+	)
 })
 
 describe('RegisterDescriptors.load', () => {
@@ -87,7 +115,14 @@ describe('RegisterDescriptors.load', () => {
 	 * @return {Promise<object>} The panel data after loading
 	 */
 	async function load() {
-		const panel = { loading: false, error: 'old', rows: ['stale'], total: 9, absent: 9, behind: 9 }
+		const panel = {
+			loading: false,
+			error: 'old',
+			rows: ['stale'],
+			total: 9,
+			absent: 9,
+			behind: 9,
+		}
 		const methods = Object.keys(RegisterDescriptors.methods)
 		for (const name of methods) {
 			panel[name] = RegisterDescriptors.methods[name].bind(panel)
@@ -108,16 +143,24 @@ describe('RegisterDescriptors.load', () => {
 	beforeEach(() => axios.get.mockReset())
 
 	it.each([
-		['a full inventory', { results: [{ slug: 'a' }], total: 4, absent: 1, behind: 2 }],
+		[
+			'a full inventory',
+			{ results: [{ slug: 'a' }], total: 4, absent: 1, behind: 2 },
+		],
 		['an empty answer', {}],
 	])('shows %s', async (label, data) => {
 		answer = () => Promise.resolve({ data })
 		expect(await load()).toMatchSnapshot()
-		expect(axios.get).toHaveBeenCalledWith('/gen/apps/openregister/api/v1/register-descriptors')
+		expect(axios.get).toHaveBeenCalledWith(
+			'/gen/apps/openregister/api/v1/register-descriptors',
+		)
 	})
 
 	it.each([
-		['the server error', { response: { data: { error: 'Denied' } }, message: 'M' }],
+		[
+			'the server error',
+			{ response: { data: { error: 'Denied' } }, message: 'M' },
+		],
 		['the request message', { message: 'Network down' }],
 	])('words a failure from %s', async (label, failure) => {
 		answer = () => Promise.reject(failure)
@@ -127,7 +170,15 @@ describe('RegisterDescriptors.load', () => {
 	it('fails on an answer without data, keeping the rows', async () => {
 		answer = () => Promise.resolve({})
 		const panel = await load()
-		expect(panel.error).toMatch(/^Could not read the descriptor inventory: \{reason\} \{"reason":".+"\}$/)
-		expect(panel).toMatchObject({ loading: false, rows: ['stale'], total: 9, absent: 9, behind: 9 })
+		expect(panel.error).toMatch(
+			/^Could not read the descriptor inventory: \{reason\} \{"reason":".+"\}$/,
+		)
+		expect(panel).toMatchObject({
+			loading: false,
+			rows: ['stale'],
+			total: 9,
+			absent: 9,
+			behind: 9,
+		})
 	})
 })

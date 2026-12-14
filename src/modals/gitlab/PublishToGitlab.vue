@@ -60,12 +60,7 @@
 <script>
 import { CnDialog } from '@conduction/nextcloud-vue'
 import { translate as t } from '@nextcloud/l10n'
-import {
-	NcButton,
-	NcLoadingIcon,
-	NcNoteCard,
-	NcTextField,
-} from '@nextcloud/vue'
+import { NcButton, NcLoadingIcon, NcNoteCard, NcTextField } from '@nextcloud/vue'
 import { jsonOrThrow } from '../../services/githubPublish.js'
 import { gitlabProject, gitlabPublishBody } from '../../services/gitlabPublish.js'
 import { withRequestToken } from '../../services/requestToken.js'
@@ -148,7 +143,10 @@ export default {
 		 * @spec openspec/changes/archive/2026-11-30-capability-rows-verified-b/tasks.md#task-2.1
 		 */
 		canPublish() {
-			return Boolean(this.configuration?.id) && gitlabProject(this.repository) !== null
+			return (
+				Boolean(this.configuration?.id)
+				&& gitlabProject(this.repository) !== null
+			)
 		},
 	},
 
@@ -167,11 +165,15 @@ export default {
 			}
 			this.beginPublish()
 			try {
-				const data = await postToGitlab(this.configuration.id, gitlabPublishBody(this))
+				const data = await postToGitlab(
+					this.configuration.id,
+					gitlabPublishBody(this),
+				)
 				this.successMessage = publishedMessage(data)
 				await configurationStore.refreshConfigurationList()
 			} catch (e) {
-				this.error = e.message || t('openregister', 'Failed to publish configuration')
+				this.error =
+					e.message || t('openregister', 'Failed to publish configuration')
 			} finally {
 				this.loading = false
 			}

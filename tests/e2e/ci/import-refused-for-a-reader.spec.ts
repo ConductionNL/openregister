@@ -37,7 +37,10 @@ const LEZER_PASS = `Lezer-${RUN}-pass!`
  * @param password The password.
  * @return The context.
  */
-async function contextFor(user: string, password: string): Promise<APIRequestContext> {
+async function contextFor(
+	user: string,
+	password: string,
+): Promise<APIRequestContext> {
 	return pwRequest.newContext({
 		baseURL: BASE,
 		extraHTTPHeaders: {
@@ -59,7 +62,9 @@ async function titlesIn(admin: APIRequestContext, path: string): Promise<string[
 	const answer = await admin.get(`${path}?_limit=100`)
 	expect(answer.ok(), await answer.text()).toBeTruthy()
 	const body = await answer.json()
-	return (body.results ?? []).map((row: { titel?: string }) => String(row.titel ?? '')).sort()
+	return (body.results ?? [])
+		.map((row: { titel?: string }) => String(row.titel ?? ''))
+		.sort()
 }
 
 test.describe.configure({ mode: 'serial' })
@@ -72,7 +77,9 @@ test.describe('a reader cannot import into a register', () => {
 
 	test.beforeAll(async () => {
 		admin = await contextFor(ADMIN, ADMIN_PASS)
-		const made = await admin.post('/ocs/v2.php/cloud/users?format=json', { data: { userid: LEZER, password: LEZER_PASS } })
+		const made = await admin.post('/ocs/v2.php/cloud/users?format=json', {
+			data: { userid: LEZER, password: LEZER_PASS },
+		})
 		expect(made.ok(), await made.text()).toBeTruthy()
 		lezer = await contextFor(LEZER, LEZER_PASS)
 
@@ -80,28 +87,41 @@ test.describe('a reader cannot import into a register', () => {
 			data: {
 				title: 'Meldingen',
 				slug: `meldingen-${RUN}`,
-				properties: { titel: { type: 'string' }, status: { type: 'string' } },
+				properties: {
+					titel: { type: 'string' },
+					status: { type: 'string' },
+				},
 			},
 		})
 		expect(schema.ok(), await schema.text()).toBeTruthy()
 		schemaId = (await schema.json()).id
 		const register = await admin.post(`${API}/registers`, {
-			data: { title: `Meldingen ${RUN}`, slug: `meldingen-register-${RUN}`, schemas: [schemaId] },
+			data: {
+				title: `Meldingen ${RUN}`,
+				slug: `meldingen-register-${RUN}`,
+				schemas: [schemaId],
+			},
 		})
 		expect(register.ok(), await register.text()).toBeTruthy()
 		registerId = (await register.json()).id
-		const object = await admin.post(`${API}/objects/${registerId}/${schemaId}`, { data: { titel: 'Bestaande melding', status: 'nieuw' } })
+		const object = await admin.post(`${API}/objects/${registerId}/${schemaId}`, {
+			data: { titel: 'Bestaande melding', status: 'nieuw' },
+		})
 		expect(object.ok(), await object.text()).toBeTruthy()
 	})
 
 	test.afterAll(async () => {
 		if (registerId !== null) {
-			await admin.delete(`${API}/registers/${registerId}`).catch(() => undefined)
+			await admin
+				.delete(`${API}/registers/${registerId}`)
+				.catch(() => undefined)
 		}
 		if (schemaId !== null) {
 			await admin.delete(`${API}/schemas/${schemaId}`).catch(() => undefined)
 		}
-		await admin.delete(`/ocs/v2.php/cloud/users/${LEZER}?format=json`).catch(() => undefined)
+		await admin
+			.delete(`/ocs/v2.php/cloud/users/${LEZER}?format=json`)
+			.catch(() => undefined)
 		await lezer?.dispose()
 		await admin.dispose()
 	})
@@ -112,16 +132,24 @@ test.describe('a reader cannot import into a register', () => {
 		expect(read.status(), 'the reader may read the schema').toBe(200)
 
 		const before = await titlesIn(admin, objects)
-		const answer = await lezer.post(`${API}/registers/${registerId}/import?schema=${schemaId}&type=csv`, {
-			multipart: {
-				file: {
-					name: 'meldingen.csv',
-					mimeType: 'text/csv',
-					buffer: Buffer.from(`titel,status\nIngevoerd door ${RUN},nieuw\n`),
+		const answer = await lezer.post(
+			`${API}/registers/${registerId}/import?schema=${schemaId}&type=csv`,
+			{
+				multipart: {
+					file: {
+						name: 'meldingen.csv',
+						mimeType: 'text/csv',
+						buffer: Buffer.from(
+							`titel,status\nIngevoerd door ${RUN},nieuw\n`,
+						),
+					},
 				},
 			},
-		})
+		)
 		expect(answer.status(), await answer.text()).toBe(403)
-		expect(await titlesIn(admin, objects), 'the schema holds what it held').toEqual(before)
+		expect(
+			await titlesIn(admin, objects),
+			'the schema holds what it held',
+		).toEqual(before)
 	})
 })

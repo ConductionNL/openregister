@@ -53,7 +53,10 @@ const TEAM_ONLY = `teamnotitie${RUN}`
 const TEAM_ONLY_ENUM = 'teamwaarde-7733'
 
 /** An API context; with no user it is an anonymous client. */
-async function contextFor(user?: string, password?: string): Promise<APIRequestContext> {
+async function contextFor(
+	user?: string,
+	password?: string,
+): Promise<APIRequestContext> {
 	const headers: Record<string, string> = {
 		'OCS-APIRequest': 'true',
 		Accept: 'application/json',
@@ -85,7 +88,9 @@ test.describe('the generated API description per principal', () => {
 		const doc = JSON.parse(text)
 
 		const described = Object.values(doc.components?.schemas ?? {}).find(
-			(s: any) => s?.properties?.naam !== undefined && (s['x-tags'] ?? []).includes(schemaTitle),
+			(s: any) =>
+				s?.properties?.naam !== undefined
+				&& (s['x-tags'] ?? []).includes(schemaTitle),
 		) as Record<string, any> | undefined
 		expect(described, 'the schema is described in the document').toBeTruthy()
 
@@ -98,7 +103,10 @@ test.describe('the generated API description per principal', () => {
 		anonymous = await contextFor()
 
 		const seeded = await colleague.get(`${API}/registers`)
-		expect(seeded.status(), `seeded account '${COLLEAGUE}' cannot authenticate`).toBeLessThan(400)
+		expect(
+			seeded.status(),
+			`seeded account '${COLLEAGUE}' cannot authenticate`,
+		).toBeLessThan(400)
 
 		const reg = await admin.post(`${API}/registers`, {
 			data: { title: `e2e shape register ${RUN}`, description: 'e2e' },
@@ -131,9 +139,15 @@ test.describe('the generated API description per principal', () => {
 		schemaId = String((await sch.json()).id)
 
 		const attach = await admin.put(`${API}/registers/${registerId}`, {
-			data: { title: `e2e shape register ${RUN}`, schemas: [Number(schemaId)] },
+			data: {
+				title: `e2e shape register ${RUN}`,
+				schemas: [Number(schemaId)],
+			},
 		})
-		expect(attach.ok(), `register update failed: ${await attach.text()}`).toBeTruthy()
+		expect(
+			attach.ok(),
+			`register update failed: ${await attach.text()}`,
+		).toBeTruthy()
 	})
 
 	test.afterAll(async () => {
@@ -164,10 +178,15 @@ test.describe('the generated API description per principal', () => {
 
 		expect(Object.keys(described.properties)).toContain(TEAM_ONLY)
 		expect(Object.keys(described.properties)).not.toContain(ADMIN_ONLY)
-		expect(described.required, 'required names only what the document describes').toEqual(['naam'])
+		expect(
+			described.required,
+			'required names only what the document describes',
+		).toEqual(['naam'])
 		expect(described['x-openregister-withheld-properties']).toBe(1)
 
-		expect(text, 'the withheld name is nowhere in the document').not.toContain(ADMIN_ONLY)
+		expect(text, 'the withheld name is nowhere in the document').not.toContain(
+			ADMIN_ONLY,
+		)
 		expect(text, 'its example left with it').not.toContain(ADMIN_ONLY_EXAMPLE)
 		expect(text).toContain(TEAM_ONLY_ENUM)
 	})
@@ -179,8 +198,15 @@ test.describe('the generated API description per principal', () => {
 		expect(described.required).toEqual(['naam'])
 		expect(described['x-openregister-withheld-properties']).toBe(2)
 
-		for (const withheld of [ADMIN_ONLY, ADMIN_ONLY_EXAMPLE, TEAM_ONLY, TEAM_ONLY_ENUM]) {
-			expect(text, `${withheld} is nowhere in the document`).not.toContain(withheld)
+		for (const withheld of [
+			ADMIN_ONLY,
+			ADMIN_ONLY_EXAMPLE,
+			TEAM_ONLY,
+			TEAM_ONLY_ENUM,
+		]) {
+			expect(text, `${withheld} is nowhere in the document`).not.toContain(
+				withheld,
+			)
 		}
 	})
 })

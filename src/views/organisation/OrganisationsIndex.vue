@@ -143,8 +143,18 @@ import { navigationStore, organisationStore } from '../../store/store.js'
 							t('openregister', 'Active')
 						}}</span>
 					</div>
-					<span class="memberCount" data-testid="organisation-member-count">
-						{{ n('openregister', '{count} member', '{count} members', row.users?.length || 0, { count: row.users?.length || 0 }) }}
+					<span
+						class="memberCount"
+						data-testid="organisation-member-count">
+						{{
+							n(
+								'openregister',
+								'{count} member',
+								'{count} members',
+								row.users?.length || 0,
+								{ count: row.users?.length || 0 },
+							)
+						}}
 					</span>
 				</div>
 			</template>
@@ -153,7 +163,9 @@ import { navigationStore, organisationStore } from '../../store/store.js'
 			<template #column-status="{ row }">
 				<span
 					:class="'lifecycle lifecycle--' + lifecycleOf(row)"
-					data-testid="organisation-lifecycle">{{ lifecycleLabel(row) }}</span>
+					data-testid="organisation-lifecycle"
+					>{{ lifecycleLabel(row) }}</span
+				>
 			</template>
 
 			<!-- Custom column: the highest share of a quota in use -->
@@ -179,7 +191,9 @@ import { navigationStore, organisationStore } from '../../store/store.js'
 			data-testid="organisation-usage-panel">
 			<div class="usagePanelHeader">
 				<div>
-					<span class="usagePanelLabel">{{ t('openregister', 'Quota') }}</span>
+					<span class="usagePanelLabel">{{
+						t('openregister', 'Quota')
+					}}</span>
 					<h3 class="usagePanelName">
 						{{ usageOrganisation.name }}
 					</h3>
@@ -259,7 +273,10 @@ import SwapHorizontal from 'vue-material-design-icons/SwapHorizontal.vue'
 import ActionMenu from '../../components/shared/ActionMenu.vue'
 import OrganisationLifecycleDialog from '../../dialogs/organisation/OrganisationLifecycleDialog.vue'
 import SwitchOrganisationModal from '../../modals/organisation/SwitchOrganisationModal.vue'
-import { loadActiveOrganisation, reloadAppData } from '../../services/AppInitializationService.js'
+import {
+	loadActiveOrganisation,
+	reloadAppData,
+} from '../../services/AppInitializationService.js'
 import { deleteAction, editAction } from '../../services/menuActions.js'
 import { lifecycleActionsFor } from '../../services/organisationLifecycle.js'
 import {
@@ -278,11 +295,9 @@ import { BUILTIN_ACTIONS_OFF } from '../indexPageOptions.js'
  * @return {string} The message
  */
 function switchFailure(error) {
-	return t(
-		'openregister',
-		'Failed to change active organisation: {error}',
-		{ error: error.message },
-	)
+	return t('openregister', 'Failed to change active organisation: {error}', {
+		error: error.message,
+	})
 }
 
 /**
@@ -384,7 +399,9 @@ export default {
 				return null
 			}
 			const uuid = this.selectedOrganisations[0]
-			const organisation = organisationStore.userStats.list.find((item) => item.uuid === uuid)
+			const organisation = organisationStore.userStats.list.find(
+				(item) => item.uuid === uuid,
+			)
 			return organisation ? this.withMeasuredUsage(organisation) : null
 		},
 
@@ -411,15 +428,31 @@ export default {
 		lifecycleLine() {
 			const organisation = this.usageOrganisation
 			const lines = {
-				suspended: ['suspendedAt', (date) => t('openregister', 'Suspended since {date}, API blocked', { date })],
-				deprovisioning: ['deprovisionedAt', (date) => t('openregister', 'Being removed since {date}', { date })],
-				retained: ['retainedAt', (date) => t('openregister', 'Retained since {date}', { date })],
+				suspended: [
+					'suspendedAt',
+					(date) =>
+						t('openregister', 'Suspended since {date}, API blocked', {
+							date,
+						}),
+				],
+				deprovisioning: [
+					'deprovisionedAt',
+					(date) =>
+						t('openregister', 'Being removed since {date}', { date }),
+				],
+				retained: [
+					'retainedAt',
+					(date) => t('openregister', 'Retained since {date}', { date }),
+				],
 			}
 			const line = lines[this.lifecycleOf(organisation)]
 			if (!organisation || !line || !organisation[line[0]]) {
 				return ''
 			}
-			const date = new Date(organisation[line[0]]).toLocaleDateString(getCanonicalLocale(), { day: 'numeric', month: 'short' })
+			const date = new Date(organisation[line[0]]).toLocaleDateString(
+				getCanonicalLocale(),
+				{ day: 'numeric', month: 'short' },
+			)
 			return line[1](date)
 		},
 
@@ -438,12 +471,13 @@ export default {
 			return usageLines(this.usageOrganisation).map((line) => ({
 				kind: line.kind,
 				label: labels[line.kind],
-				text: line.used === null
-					? t('openregister', 'Not measured')
-					: t('openregister', '{used} of {limit}', {
-						used: formatUsageAmount(line.kind, line.used),
-						limit: formatUsageAmount(line.kind, line.limit),
-					}),
+				text:
+					line.used === null
+						? t('openregister', 'Not measured')
+						: t('openregister', '{used} of {limit}', {
+								used: formatUsageAmount(line.kind, line.used),
+								limit: formatUsageAmount(line.kind, line.limit),
+							}),
 			}))
 		},
 
@@ -778,7 +812,11 @@ export default {
 		onSelect(ids) {
 			this.selectedOrganisations = ids
 			if (ids.length === 1) {
-				this.loadMeasuredUsage(organisationStore.userStats.list.filter((item) => item.uuid === ids[0]))
+				this.loadMeasuredUsage(
+					organisationStore.userStats.list.filter(
+						(item) => item.uuid === ids[0],
+					),
+				)
 			}
 		},
 
@@ -791,7 +829,9 @@ export default {
 		 */
 		withMeasuredUsage(organisation) {
 			const measured = this.measuredUsage[organisation.uuid]
-			return measured ? { ...organisation, usage: { ...organisation.usage, ...measured } } : organisation
+			return measured
+				? { ...organisation, usage: { ...organisation.usage, ...measured } }
+				: organisation
 		},
 
 		/**
@@ -802,11 +842,13 @@ export default {
 		 * @return {string}
 		 */
 		lifecycleActionLabel(action) {
-			return {
-				suspend: t('openregister', 'Suspend'),
-				activate: t('openregister', 'Reactivate'),
-				deprovision: t('openregister', 'Remove organisation'),
-			}[action] ?? action
+			return (
+				{
+					suspend: t('openregister', 'Suspend'),
+					activate: t('openregister', 'Reactivate'),
+					deprovision: t('openregister', 'Remove organisation'),
+				}[action] ?? action
+			)
 		},
 
 		/**
@@ -821,11 +863,21 @@ export default {
 			const action = this.lifecycleAction
 			this.lifecycleAction = null
 			const name = result?.name ?? this.usageOrganisation?.name ?? ''
-			showSuccess({
-				suspend: t('openregister', '{organisation} is suspended', { organisation: name }),
-				activate: t('openregister', '{organisation} is active again', { organisation: name }),
-				deprovision: t('openregister', '{organisation} is being removed', { organisation: name }),
-			}[action] ?? '')
+			showSuccess(
+				{
+					suspend: t('openregister', '{organisation} is suspended', {
+						organisation: name,
+					}),
+					activate: t('openregister', '{organisation} is active again', {
+						organisation: name,
+					}),
+					deprovision: t(
+						'openregister',
+						'{organisation} is being removed',
+						{ organisation: name },
+					),
+				}[action] ?? '',
+			)
 			await organisationStore.refreshOrganisationList()
 		},
 
@@ -896,15 +948,23 @@ export default {
 		 * @return {Promise<void>}
 		 */
 		async loadMeasuredUsage(organisations) {
-			const pending = (organisations || []).filter((organisation) => organisation?.uuid
-				&& needsMeasuredUsage(organisation)
-				&& !(organisation.uuid in this.measuredUsage))
-			await Promise.all(pending.map(async (organisation) => {
-				const usage = await fetchMeasuredUsage(organisation.uuid)
-				if (usage) {
-					this.measuredUsage = { ...this.measuredUsage, [organisation.uuid]: usage }
-				}
-			}))
+			const pending = (organisations || []).filter(
+				(organisation) =>
+					organisation?.uuid
+					&& needsMeasuredUsage(organisation)
+					&& !(organisation.uuid in this.measuredUsage),
+			)
+			await Promise.all(
+				pending.map(async (organisation) => {
+					const usage = await fetchMeasuredUsage(organisation.uuid)
+					if (usage) {
+						this.measuredUsage = {
+							...this.measuredUsage,
+							[organisation.uuid]: usage,
+						}
+					}
+				}),
+			)
 		},
 
 		/**

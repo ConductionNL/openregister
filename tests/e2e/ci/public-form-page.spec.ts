@@ -42,19 +42,30 @@ function uuidOf(body: Record<string, unknown>): string {
 
 /** Create a schema in the test register and return its id. */
 async function schema(data: Record<string, unknown>): Promise<string> {
-	const res = await admin.post(`${API}/schemas`, { data: { description: 'e2e', ...data } })
+	const res = await admin.post(`${API}/schemas`, {
+		data: { description: 'e2e', ...data },
+	})
 	expect(res.ok(), `schema create failed: ${await res.text()}`).toBeTruthy()
 	const id = String((await res.json()).id)
 	const reg = await admin.get(`${API}/registers/${registerId}`)
-	const schemas: Array<string | number> = ((await reg.json()).schemas ?? []).map((one: unknown) => (typeof one === 'object' && one !== null ? (one as { id: string }).id : one))
-	const put = await admin.put(`${API}/registers/${registerId}`, { data: { schemas: [...schemas, id] } })
+	const schemas: Array<string | number> = ((await reg.json()).schemas ?? []).map(
+		(one: unknown) =>
+			typeof one === 'object' && one !== null
+				? (one as { id: string }).id
+				: one,
+	)
+	const put = await admin.put(`${API}/registers/${registerId}`, {
+		data: { schemas: [...schemas, id] },
+	})
 	expect(put.ok(), `register attach failed: ${await put.text()}`).toBeTruthy()
 	return id
 }
 
 /** The melding records, read as admin. */
 async function meldingen(): Promise<Array<Record<string, any>>> {
-	const res = await admin.get(`${API}/objects/${registerId}/${meldingSchemaId}`, { params: { _limit: '100' } })
+	const res = await admin.get(`${API}/objects/${registerId}/${meldingSchemaId}`, {
+		params: { _limit: '100' },
+	})
 	expect(res.ok(), await res.text()).toBe(true)
 	return (await res.json()).results ?? []
 }
@@ -82,16 +93,27 @@ test.describe('the public form page', () => {
 				Accept: 'application/json',
 			},
 		})
-		const reg = await admin.post(`${API}/registers`, { data: { title: `e2e public form ${RUN}`, description: 'e2e' } })
+		const reg = await admin.post(`${API}/registers`, {
+			data: { title: `e2e public form ${RUN}`, description: 'e2e' },
+		})
 		expect(reg.ok(), `register create failed: ${await reg.text()}`).toBeTruthy()
 		registerId = String((await reg.json()).id)
 
 		meldingSchemaId = await schema({
 			title: `e2e melding ${RUN}`,
 			required: ['onderwerp'],
-			authorization: { read: ['authenticated'], create: ['public'], update: ['authenticated'], delete: ['authenticated'] },
+			authorization: {
+				read: ['authenticated'],
+				create: ['public'],
+				update: ['authenticated'],
+				delete: ['authenticated'],
+			},
 			properties: {
-				onderwerp: { type: 'string', title: 'Wat is er aan de hand', maxLength: 200 },
+				onderwerp: {
+					type: 'string',
+					title: 'Wat is er aan de hand',
+					maxLength: 200,
+				},
 				locatie: { type: 'string', title: 'Waar' },
 			},
 		})
@@ -105,25 +127,46 @@ test.describe('the public form page', () => {
 			},
 		})
 		const form = async (body: Record<string, unknown>): Promise<string> => {
-			const res = await admin.post(`${API}/objects/${registerId}/${formSchemaId}`, {
-				data: { status: 'published', destination: { register: registerId, schema: meldingSchemaId }, ...body },
-			})
+			const res = await admin.post(
+				`${API}/objects/${registerId}/${formSchemaId}`,
+				{
+					data: {
+						status: 'published',
+						destination: {
+							register: registerId,
+							schema: meldingSchemaId,
+						},
+						...body,
+					},
+				},
+			)
 			expect(res.ok(), `form create failed: ${await res.text()}`).toBeTruthy()
 			return uuidOf(await res.json())
 		}
-		openFormId = await form({ title: `Melding openbare ruimte ${RUN}`, access: 'anonymous' })
-		closedFormId = await form({ title: `Melding voor medewerkers ${RUN}`, access: 'authenticated' })
+		openFormId = await form({
+			title: `Melding openbare ruimte ${RUN}`,
+			access: 'anonymous',
+		})
+		closedFormId = await form({
+			title: `Melding voor medewerkers ${RUN}`,
+			access: 'authenticated',
+		})
 
 		// Another resident's report, which the visitor must never see.
-		const other = await admin.post(`${API}/objects/${registerId}/${meldingSchemaId}`, {
-			data: { onderwerp: OTHER_TITLE, locatie: 'Kerkstraat 4' },
-		})
+		const other = await admin.post(
+			`${API}/objects/${registerId}/${meldingSchemaId}`,
+			{
+				data: { onderwerp: OTHER_TITLE, locatie: 'Kerkstraat 4' },
+			},
+		)
 		expect(other.ok(), await other.text()).toBe(true)
 	})
 
 	test.afterAll(async () => {
 		if (registerId !== '') {
-			await admin.delete(`${API}/registers/${registerId}`).catch(() => undefined)
+			await admin
+				.delete(`${API}/registers/${registerId}`)
+				.catch(() => undefined)
 		}
 		await admin.dispose()
 	})
@@ -131,19 +174,34 @@ test.describe('the public form page', () => {
 	/**
 	 * @e2e form-and-journey-registry::a-resident-reports-a-broken-lamp-post
 	 */
-	test('a visitor without an account fills in the anonymous form and sees a confirmation, and the report is a record', async ({ browser }) => {
+	test('a visitor without an account fills in the anonymous form and sees a confirmation, and the report is a record', async ({
+		browser,
+	}) => {
 		const before = await meldingen()
 		const { context, page } = await visitorPage(browser)
 		try {
-			const response = await page.goto(`/index.php/apps/openregister/forms/${openFormId}`, { waitUntil: 'domcontentloaded' })
+			const response = await page.goto(
+				`/index.php/apps/openregister/forms/${openFormId}`,
+				{ waitUntil: 'domcontentloaded' },
+			)
 			expect(response?.status()).toBe(200)
-			await expect(page.getByText(`Melding openbare ruimte ${RUN}`).first()).toBeVisible({ timeout: 30_000 })
+			await expect(
+				page.getByText(`Melding openbare ruimte ${RUN}`).first(),
+			).toBeVisible({ timeout: 30_000 })
 
-			await page.getByLabel(/Wat is er aan de hand/).fill(`Lantaarnpaal brandt niet ${RUN}`)
+			await page
+				.getByLabel(/Wat is er aan de hand/)
+				.fill(`Lantaarnpaal brandt niet ${RUN}`)
 			await page.getByLabel(/Waar/).fill('Lindelaan 12')
-			await page.getByRole('button', { name: /^(Submit|Send|Verzenden|Versturen)$/i }).click()
+			await page
+				.getByRole('button', {
+					name: /^(Submit|Send|Verzenden|Versturen)$/i,
+				})
+				.click()
 
-			await expect(page.getByText('Thank you, it was added.')).toBeVisible({ timeout: 30_000 })
+			await expect(page.getByText('Thank you, it was added.')).toBeVisible({
+				timeout: 30_000,
+			})
 			// No other record reaches the visitor.
 			await expect(page.getByText(OTHER_TITLE)).toHaveCount(0)
 			await expect(page.locator('body')).not.toContainText('Kerkstraat 4')
@@ -153,7 +211,9 @@ test.describe('the public form page', () => {
 
 		const after = await meldingen()
 		expect(after).toHaveLength(before.length + 1)
-		const made = after.find((one) => one.onderwerp === `Lantaarnpaal brandt niet ${RUN}`)
+		const made = after.find(
+			(one) => one.onderwerp === `Lantaarnpaal brandt niet ${RUN}`,
+		)
 		expect(made, JSON.stringify(after)).toBeTruthy()
 		expect(made?.locatie).toBe('Lindelaan 12')
 	})
@@ -161,16 +221,29 @@ test.describe('the public form page', () => {
 	/**
 	 * @e2e form-and-journey-registry::a-form-that-needs-an-account-stays-closed
 	 */
-	test('a form whose access is not anonymous is not shown to a visitor and writes nothing', async ({ browser }) => {
+	test('a form whose access is not anonymous is not shown to a visitor and writes nothing', async ({
+		browser,
+	}) => {
 		const before = await meldingen()
 		const { context, page } = await visitorPage(browser)
 		try {
-			const response = await page.goto(`/index.php/apps/openregister/forms/${closedFormId}`, { waitUntil: 'domcontentloaded' })
+			const response = await page.goto(
+				`/index.php/apps/openregister/forms/${closedFormId}`,
+				{ waitUntil: 'domcontentloaded' },
+			)
 			expect(response?.status()).toBe(404)
-			await expect(page.getByText('Not available')).toBeVisible({ timeout: 30_000 })
-			await expect(page.getByText(`Melding voor medewerkers ${RUN}`)).toHaveCount(0)
+			await expect(page.getByText('Not available')).toBeVisible({
+				timeout: 30_000,
+			})
+			await expect(
+				page.getByText(`Melding voor medewerkers ${RUN}`),
+			).toHaveCount(0)
 			await expect(page.getByLabel(/Wat is er aan de hand/)).toHaveCount(0)
-			await expect(page.getByRole('button', { name: /^(Submit|Send|Verzenden|Versturen)$/i })).toHaveCount(0)
+			await expect(
+				page.getByRole('button', {
+					name: /^(Submit|Send|Verzenden|Versturen)$/i,
+				}),
+			).toHaveCount(0)
 		} finally {
 			await context.close()
 		}

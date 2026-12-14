@@ -14,18 +14,34 @@ jest.mock('../../store/store.js', () => ({
 	__esModule: true,
 	navigationStore: { setModal: jest.fn() },
 	registerStore: {},
-	schemaStore: { schemaList: [], setSchemaPropertyKey: jest.fn(), schemaItem: null, schemaPropertyKey: null },
+	schemaStore: {
+		schemaList: [],
+		setSchemaPropertyKey: jest.fn(),
+		schemaItem: null,
+		schemaPropertyKey: null,
+	},
 }))
 jest.mock('@nextcloud/vue', () => ({ __esModule: true }))
-jest.mock('@nextcloud/axios', () => ({ __esModule: true, default: { get: jest.fn(), post: jest.fn() } }))
+jest.mock('@nextcloud/axios', () => ({
+	__esModule: true,
+	default: { get: jest.fn(), post: jest.fn() },
+}))
 jest.mock('@nextcloud/router', () => ({ __esModule: true, generateUrl: (p) => p }))
-jest.mock('@nextcloud/l10n', () => ({ translate: (app, s) => s, translatePlural: (app, s) => s }))
+jest.mock('@nextcloud/l10n', () => ({
+	translate: (app, s) => s,
+	translatePlural: (app, s) => s,
+}))
 jest.mock('vue-material-design-icons/Cancel.vue', () => ({}))
 jest.mock('../../components/shared/CloseCancelButton.vue', () => ({}))
 jest.mock('vue-material-design-icons/ContentSaveOutline.vue', () => ({}))
 jest.mock('vue-material-design-icons/Plus.vue', () => ({}))
-jest.mock('../../composables/registerSchemaLists.js', () => ({ ensureRegisterAndSchemaLists: jest.fn() }))
-jest.mock('../../services/schemaIndexes.js', () => ({ __esModule: true, fetchSchemaIndexes: jest.fn() }))
+jest.mock('../../composables/registerSchemaLists.js', () => ({
+	ensureRegisterAndSchemaLists: jest.fn(),
+}))
+jest.mock('../../services/schemaIndexes.js', () => ({
+	__esModule: true,
+	fetchSchemaIndexes: jest.fn(),
+}))
 
 const { schemaStore } = jest.requireMock('../../store/store.js')
 const { computed, methods } = EditSchemaProperty
@@ -38,7 +54,10 @@ const { computed, methods } = EditSchemaProperty
 function form() {
 	const vm = EditSchemaProperty.data.call({})
 	for (const [name, fn] of Object.entries(computed)) {
-		Object.defineProperty(vm, name, { get: () => fn.call(vm), configurable: true })
+		Object.defineProperty(vm, name, {
+			get: () => fn.call(vm),
+			configurable: true,
+		})
 	}
 	for (const [name, fn] of Object.entries(methods)) {
 		vm[name] = fn.bind(vm)

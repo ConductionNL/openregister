@@ -13,7 +13,8 @@
  * @return {{group: string, permission: string}} Empty group when off
  */
 export function filesShareOf(setting) {
-	if (!setting || typeof setting !== 'object') return { group: '', permission: 'read' }
+	if (!setting || typeof setting !== 'object')
+		return { group: '', permission: 'read' }
 	const group = typeof setting.group === 'string' ? setting.group.trim() : ''
 	const permission = setting.permission === 'edit' ? 'edit' : 'read'
 	return { group, permission }
@@ -40,7 +41,13 @@ export function filesShareSetting(group, canEdit) {
  * @return {object} The new configuration
  */
 export function withFilesShare(configuration, setting) {
-	const next = { ...(configuration && typeof configuration === 'object' && !Array.isArray(configuration) ? configuration : {}) }
+	const next = {
+		...(configuration
+		&& typeof configuration === 'object'
+		&& !Array.isArray(configuration)
+			? configuration
+			: {}),
+	}
 	if (setting === null) {
 		delete next.filesShare
 	} else {

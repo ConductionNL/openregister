@@ -41,7 +41,10 @@ const REGISTRY = `brp${RUN}`
 const BSN = `9${Date.now().toString().slice(-8)}`
 
 /** Build an API context authenticated as one user. */
-async function contextFor(user: string, password: string): Promise<APIRequestContext> {
+async function contextFor(
+	user: string,
+	password: string,
+): Promise<APIRequestContext> {
 	return pwRequest.newContext({
 		baseURL: BASE,
 		extraHTTPHeaders: {
@@ -60,12 +63,19 @@ test.describe('registry subscriptions on a person', () => {
 	let schemaId = ''
 	let personUuid = ''
 
-	const objectPath = (): string => `${API}/objects/${registerId}/${schemaId}/${personUuid}`
+	const objectPath = (): string =>
+		`${API}/objects/${registerId}/${schemaId}/${personUuid}`
 	const updates = (): string => `${API}/registry/${REGISTRY}/updates`
 
-	async function created(path: string, data: Record<string, unknown>): Promise<Record<string, any>> {
+	async function created(
+		path: string,
+		data: Record<string, unknown>,
+	): Promise<Record<string, any>> {
 		const res = await admin.post(path, { data })
-		expect(res.ok(), `create at ${path} failed: ${await res.text()}`).toBeTruthy()
+		expect(
+			res.ok(),
+			`create at ${path} failed: ${await res.text()}`,
+		).toBeTruthy()
 
 		return res.json()
 	}
@@ -80,38 +90,65 @@ test.describe('registry subscriptions on a person', () => {
 	test.beforeAll(async () => {
 		admin = await contextFor(ADMIN, ADMIN_PASS)
 
-		schemaId = String((await created(`${API}/schemas`, {
-			title: `e2e registry person ${RUN}`,
-			description: 'e2e',
-			properties: {
-				bsn: { type: 'string', maxLength: 9 },
-				name: { type: 'string', maxLength: 128 },
-				address: { type: 'string', maxLength: 255 },
-				notes: { type: 'string', maxLength: 255 },
-			},
-			configuration: {
-				'x-openregister-registry': { registry: REGISTRY, identity: 'bsn', owned: ['address', 'name'] },
-			},
-		})).id)
+		schemaId = String(
+			(
+				await created(`${API}/schemas`, {
+					title: `e2e registry person ${RUN}`,
+					description: 'e2e',
+					properties: {
+						bsn: { type: 'string', maxLength: 9 },
+						name: { type: 'string', maxLength: 128 },
+						address: { type: 'string', maxLength: 255 },
+						notes: { type: 'string', maxLength: 255 },
+					},
+					configuration: {
+						'x-openregister-registry': {
+							registry: REGISTRY,
+							identity: 'bsn',
+							owned: ['address', 'name'],
+						},
+					},
+				})
+			).id,
+		)
 
-		registerId = String((await created(`${API}/registers`, { title: `e2e registry persons ${RUN}`, description: 'e2e' })).id)
+		registerId = String(
+			(
+				await created(`${API}/registers`, {
+					title: `e2e registry persons ${RUN}`,
+					description: 'e2e',
+				})
+			).id,
+		)
 		const attach = await admin.put(`${API}/registers/${registerId}`, {
-			data: { title: `e2e registry persons ${RUN}`, schemas: [Number(schemaId)] },
+			data: {
+				title: `e2e registry persons ${RUN}`,
+				schemas: [Number(schemaId)],
+			},
 		})
-		expect(attach.ok(), `register update failed: ${await attach.text()}`).toBeTruthy()
+		expect(
+			attach.ok(),
+			`register update failed: ${await attach.text()}`,
+		).toBeTruthy()
 
-		personUuid = String((await created(`${API}/objects/${registerId}/${schemaId}`, {
-			bsn: BSN,
-			name: 'Fenna Wouters',
-			address: 'Lindelaan 4, Zuiddrecht',
-			notes: 'Belt liever na vijven',
-		}))['@self'].id)
+		personUuid = String(
+			(
+				await created(`${API}/objects/${registerId}/${schemaId}`, {
+					bsn: BSN,
+					name: 'Fenna Wouters',
+					address: 'Lindelaan 4, Zuiddrecht',
+					notes: 'Belt liever na vijven',
+				})
+			)['@self'].id,
+		)
 	})
 
 	test.afterAll(async () => {
 		if (personUuid !== '') {
 			await admin.delete(objectPath()).catch(() => {})
-			await admin.delete(`${API}/deleted/${personUuid}?force=true`).catch(() => {})
+			await admin
+				.delete(`${API}/deleted/${personUuid}?force=true`)
+				.catch(() => {})
 		}
 		if (schemaId !== '') {
 			await admin.delete(`${API}/schemas/${schemaId}`).catch(() => {})
@@ -125,15 +162,23 @@ test.describe('registry subscriptions on a person', () => {
 	test('a new person has no subscription, and requesting one makes it requested', async () => {
 		expect((await person())['@self'].registry?.state ?? 'none').toBe('none')
 
-		const requested = await admin.post(`${objectPath()}/registry-subscription`, { data: {} })
+		const requested = await admin.post(`${objectPath()}/registry-subscription`, {
+			data: {},
+		})
 		expect(requested.status(), await requested.text()).toBe(200)
-		expect(await requested.json()).toEqual(expect.objectContaining({ registry: REGISTRY, state: 'requested' }))
+		expect(await requested.json()).toEqual(
+			expect.objectContaining({ registry: REGISTRY, state: 'requested' }),
+		)
 
-		expect((await person())['@self'].registry).toEqual(expect.objectContaining({ registry: REGISTRY, state: 'requested' }))
+		expect((await person())['@self'].registry).toEqual(
+			expect.objectContaining({ registry: REGISTRY, state: 'requested' }),
+		)
 	})
 
 	test('the connector confirms, and the subscription is active', async () => {
-		const confirmed = await admin.post(updates(), { data: { identity: BSN, properties: {}, subscriptionState: 'active' } })
+		const confirmed = await admin.post(updates(), {
+			data: { identity: BSN, properties: {}, subscriptionState: 'active' },
+		})
 		expect(confirmed.status(), await confirmed.text()).toBe(200)
 		expect((await confirmed.json()).matched).toBe(1)
 
@@ -142,7 +187,11 @@ test.describe('registry subscriptions on a person', () => {
 
 	test('a move from the registry changes the address and nothing else, audited as the registry', async () => {
 		const moved = await admin.post(updates(), {
-			data: { identity: BSN, properties: { address: 'Kerkstraat 12, Zuiddrecht' }, eventReference: `brp-event-${RUN}` },
+			data: {
+				identity: BSN,
+				properties: { address: 'Kerkstraat 12, Zuiddrecht' },
+				eventReference: `brp-event-${RUN}`,
+			},
 		})
 		expect(moved.status(), await moved.text()).toBe(200)
 		expect((await moved.json()).applied).toEqual([personUuid])
@@ -152,23 +201,34 @@ test.describe('registry subscriptions on a person', () => {
 		expect(after.name).toBe('Fenna Wouters')
 		expect(after.notes).toBe('Belt liever na vijven')
 		expect(after.bsn).toBe(BSN)
-		expect(after['@self'].registry).toEqual(expect.objectContaining({
-			state: 'active',
-			lastUpdateSource: `brp-event-${RUN}`,
-			lastUpdate: expect.any(String),
-		}))
+		expect(after['@self'].registry).toEqual(
+			expect.objectContaining({
+				state: 'active',
+				lastUpdateSource: `brp-event-${RUN}`,
+				lastUpdate: expect.any(String),
+			}),
+		)
 
 		const trail = await admin.get(`${objectPath()}/audit-trails`)
 		expect(trail.status(), await trail.text()).toBe(200)
-		const rows = ((await trail.json()).results ?? []) as Array<Record<string, any>>
+		const rows = ((await trail.json()).results ?? []) as Array<
+			Record<string, any>
+		>
 		const registryRow = rows.find((r) => r.action === 'registry.update')
-		expect(registryRow, `an audit row for the registry update, got ${rows.map((r) => r.action).join(', ')}`).toBeTruthy()
+		expect(
+			registryRow,
+			`an audit row for the registry update, got ${rows.map((r) => r.action).join(', ')}`,
+		).toBeTruthy()
 		expect(registryRow?.user).toBe(`registry:${REGISTRY}`)
 	})
 
 	test('an update touching a local property is refused with 422 and writes nothing', async () => {
 		const refused = await admin.post(updates(), {
-			data: { identity: BSN, properties: { notes: 'Overschreven door het register' }, eventReference: `brp-event-${RUN}-2` },
+			data: {
+				identity: BSN,
+				properties: { notes: 'Overschreven door het register' },
+				eventReference: `brp-event-${RUN}-2`,
+			},
 		})
 		expect(refused.status(), await refused.text()).toBe(422)
 		expect(await refused.text()).toContain('notes')
@@ -179,11 +239,19 @@ test.describe('registry subscriptions on a person', () => {
 	})
 
 	test('the registry state lens finds the active person on the live database', async () => {
-		const active = await admin.get(`${API}/objects/${registerId}/${schemaId}?_registry[state]=active`)
+		const active = await admin.get(
+			`${API}/objects/${registerId}/${schemaId}?_registry[state]=active`,
+		)
 		expect(active.status(), await active.text()).toBe(200)
-		expect(((await active.json()).results as Array<Record<string, any>>).map((o) => o['@self'].id)).toEqual([personUuid])
+		expect(
+			((await active.json()).results as Array<Record<string, any>>).map(
+				(o) => o['@self'].id,
+			),
+		).toEqual([personUuid])
 
-		const none = await admin.get(`${API}/objects/${registerId}/${schemaId}?_registry[state]=none`)
+		const none = await admin.get(
+			`${API}/objects/${registerId}/${schemaId}?_registry[state]=none`,
+		)
 		expect(none.status(), await none.text()).toBe(200)
 		expect((await none.json()).results).toEqual([])
 	})
@@ -193,7 +261,9 @@ test.describe('registry subscriptions on a person', () => {
 		expect(ended.status(), await ended.text()).toBe(200)
 		expect((await ended.json()).state).toBe('ended')
 
-		const ignored = await admin.post(updates(), { data: { identity: BSN, properties: { address: 'Elders 1' } } })
+		const ignored = await admin.post(updates(), {
+			data: { identity: BSN, properties: { address: 'Elders 1' } },
+		})
 		expect(ignored.status(), await ignored.text()).toBe(404)
 		expect((await person()).address).toBe('Kerkstraat 12, Zuiddrecht')
 	})

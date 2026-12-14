@@ -21,13 +21,18 @@ describe('eventBus', () => {
 		on('t1', (p) => calls.push(['b', p]))
 		on('t2', () => calls.push(['other']))
 		emit('t1', 42)
-		expect(calls).toEqual([['a', 42], ['b', 42]])
+		expect(calls).toEqual([
+			['a', 42],
+			['b', 42],
+		])
 	})
 
 	it('refuses a handler that is not a function, and warns', () => {
 		const warn = jest.spyOn(console, 'warn').mockImplementation(() => {})
 		on('t1', undefined)
-		expect(warn).toHaveBeenCalledWith(expect.stringContaining('refusing to subscribe "t1"'))
+		expect(warn).toHaveBeenCalledWith(
+			expect.stringContaining('refusing to subscribe "t1"'),
+		)
 		expect(() => emit('t1')).not.toThrow()
 	})
 

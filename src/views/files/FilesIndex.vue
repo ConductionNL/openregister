@@ -17,10 +17,16 @@
 			<ListActionsBar
 				:summary="
 					filesList.length
-						? n('openregister', 'Showing {showing} of {total} file', 'Showing {showing} of {total} files', totalFiles, {
-								showing: filesList.length,
-								total: totalFiles,
-							})
+						? n(
+								'openregister',
+								'Showing {showing} of {total} file',
+								'Showing {showing} of {total} files',
+								totalFiles,
+								{
+									showing: filesList.length,
+									total: totalFiles,
+								},
+							)
 						: ''
 				"
 				:actions="[refreshAction(refreshFiles)]" />
@@ -43,7 +49,9 @@
 				<table v-else class="filesTable">
 					<thead>
 						<tr>
-							<template v-for="column in headerColumns" :key="column.key">
+							<template
+								v-for="column in headerColumns"
+								:key="column.key">
 								<th
 									v-if="column.sort"
 									scope="col"
@@ -56,7 +64,10 @@
 										>{{ sortOrder === 'ASC' ? '▲' : '▼' }}</span
 									>
 								</th>
-								<th v-else scope="col" :class="'column-' + column.key">
+								<th
+									v-else
+									scope="col"
+									:class="'column-' + column.key">
 									{{ column.label }}
 								</th>
 							</template>
@@ -149,7 +160,12 @@ import axios from '@nextcloud/axios'
 import { showError, showSuccess } from '@nextcloud/dialogs'
 import { n, t } from '@nextcloud/l10n'
 import { generateUrl } from '@nextcloud/router'
-import { NcAppContent, NcAppSidebar, NcEmptyContent, NcLoadingIcon } from '@nextcloud/vue'
+import {
+	NcAppContent,
+	NcAppSidebar,
+	NcEmptyContent,
+	NcLoadingIcon,
+} from '@nextcloud/vue'
 import { defineAsyncComponent } from 'vue'
 import AlertCircleOutline from 'vue-material-design-icons/AlertCircleOutline.vue'
 import FileDocumentOutline from 'vue-material-design-icons/FileDocumentOutline.vue'
@@ -227,13 +243,33 @@ export default {
 		 */
 		headerColumns() {
 			return [
-				{ key: 'filename', label: t('openregister', 'File name'), sort: 'fileName' },
+				{
+					key: 'filename',
+					label: t('openregister', 'File name'),
+					sort: 'fileName',
+				},
 				{ key: 'mimetype', label: t('openregister', 'Type') },
 				{ key: 'size', label: t('openregister', 'Size'), sort: 'fileSize' },
-				{ key: 'chunks', label: t('openregister', 'Chunks'), sort: 'chunkCount' },
-				{ key: 'entities', label: t('openregister', 'Entities'), sort: 'entityCount' },
-				{ key: 'risk', label: t('openregister', 'Risk level'), sort: 'riskLevel' },
-				{ key: 'extracted', label: t('openregister', 'Extracted at'), sort: 'extractedAt' },
+				{
+					key: 'chunks',
+					label: t('openregister', 'Chunks'),
+					sort: 'chunkCount',
+				},
+				{
+					key: 'entities',
+					label: t('openregister', 'Entities'),
+					sort: 'entityCount',
+				},
+				{
+					key: 'risk',
+					label: t('openregister', 'Risk level'),
+					sort: 'riskLevel',
+				},
+				{
+					key: 'extracted',
+					label: t('openregister', 'Extracted at'),
+					sort: 'extractedAt',
+				},
 				{ key: 'actions', label: t('openregister', 'Actions') },
 			]
 		},
@@ -254,7 +290,11 @@ export default {
 		 * @return {Array<object>} The ActionMenu entries
 		 */
 		fileActions(file) {
-			return [this.retryEntry(file), this.viewErrorEntry(file), this.shareEntry(file)]
+			return [
+				this.retryEntry(file),
+				this.viewErrorEntry(file),
+				this.shareEntry(file),
+			]
 		},
 
 		/**
@@ -301,7 +341,9 @@ export default {
 			return {
 				label: t('openregister', 'Share by link'),
 				icon: LinkVariant,
-				run: () => { this.sharingFile = file },
+				run: () => {
+					this.sharingFile = file
+				},
 				hidden: !file.objectUuid,
 			}
 		},
@@ -480,7 +522,8 @@ export default {
 			showError(
 				t('openregister', 'Extraction error for {file}: {error}', {
 					file: file.fileName,
-					error: file.extractionError || t('openregister', 'Unknown error'),
+					error:
+						file.extractionError || t('openregister', 'Unknown error'),
 				}),
 				{ timeout: 10000 },
 			)

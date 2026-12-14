@@ -61,7 +61,9 @@ function showLoading(el) {
  * @return {void}
  */
 function hideLoading(el) {
-	el.querySelectorAll('[data-openregister-loading]').forEach((spinner) => spinner.remove())
+	el.querySelectorAll('[data-openregister-loading]').forEach((spinner) =>
+		spinner.remove(),
+	)
 	el.removeAttribute('aria-busy')
 }
 
@@ -81,7 +83,9 @@ function mountInto(el) {
 	el.dataset.openregisterMounted = '1'
 	showLoading(el)
 
-	import(/* webpackChunkName: "user-dashboard-umbrella" */ './user-dashboard/umbrella.js')
+	import(
+		/* webpackChunkName: "user-dashboard-umbrella" */ './user-dashboard/umbrella.js'
+	)
 		.then(({ mountUmbrellaApp }) => {
 			mountUmbrellaApp(el)
 			hideLoading(el)
@@ -92,7 +96,10 @@ function mountInto(el) {
 			// No logger import here: any package import would put this entry
 			// back on the shared vendor chunk.
 			// eslint-disable-next-line no-console
-			console.error('OpenRegister: could not load the dashboard integrations', error)
+			console.error(
+				'OpenRegister: could not load the dashboard integrations',
+				error,
+			)
 		})
 }
 

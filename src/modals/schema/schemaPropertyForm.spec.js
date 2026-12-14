@@ -51,17 +51,26 @@ describe('schemaPropertyForm', () => {
 
 		expect(emptyCodedConfig().scheme).toBe('')
 		expect(emptyCodedConfig().store).toBe('uri')
-		expect(emptyFacetConfig()).toEqual({ aggregated: true, title: '', description: '', order: '' })
+		expect(emptyFacetConfig()).toEqual({
+			aggregated: true,
+			title: '',
+			description: '',
+			order: '',
+		})
 	})
 
 	it('offers every type for a property but not array or oneOf for its items', () => {
 		const types = propertyTypeSelect().options
 		const itemTypes = itemsTypeSelect().options
 
-		expect(types).toEqual(expect.arrayContaining(['string', 'array', 'oneOf', 'object']))
+		expect(types).toEqual(
+			expect.arrayContaining(['string', 'array', 'oneOf', 'object']),
+		)
 		expect(itemTypes).not.toContain('array')
 		expect(itemTypes).not.toContain('oneOf')
-		expect(itemTypes).toEqual(types.filter((type) => type !== 'array' && type !== 'oneOf'))
+		expect(itemTypes).toEqual(
+			types.filter((type) => type !== 'array' && type !== 'oneOf'),
+		)
 	})
 
 	it('returns option lists the caller may change without touching the next one', () => {

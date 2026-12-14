@@ -40,7 +40,10 @@ test.describe.configure({ mode: 'serial' })
  * @param user The user id.
  * @param password The password.
  */
-async function contextFor(user: string, password: string): Promise<APIRequestContext> {
+async function contextFor(
+	user: string,
+	password: string,
+): Promise<APIRequestContext> {
 	return pwRequest.newContext({
 		baseURL: BASE,
 		extraHTTPHeaders: {
@@ -57,9 +60,17 @@ async function contextFor(user: string, password: string): Promise<APIRequestCon
  * @param ctx The caller.
  * @param url The URL pasted into the conversation.
  */
-async function resolve(ctx: APIRequestContext, url: string): Promise<Record<string, unknown> | null> {
-	const res = await ctx.get('/ocs/v2.php/references/resolve', { params: { reference: url, format: 'json' } })
-	expect(res.ok(), `reference resolve failed: ${res.status()} ${await res.text()}`).toBeTruthy()
+async function resolve(
+	ctx: APIRequestContext,
+	url: string,
+): Promise<Record<string, unknown> | null> {
+	const res = await ctx.get('/ocs/v2.php/references/resolve', {
+		params: { reference: url, format: 'json' },
+	})
+	expect(
+		res.ok(),
+		`reference resolve failed: ${res.status()} ${await res.text()}`,
+	).toBeTruthy()
 	const body = await res.json()
 	const references = body?.ocs?.data?.references ?? {}
 
@@ -76,9 +87,14 @@ test.describe('an object URL in a conversation', () => {
 		other = await contextFor(OTHER, OTHER_PASS)
 
 		const who = await other.get('/ocs/v2.php/cloud/user?format=json')
-		expect(who.status(), `seeded account '${OTHER}' cannot authenticate; did the seed command run?`).toBeLessThan(400)
+		expect(
+			who.status(),
+			`seeded account '${OTHER}' cannot authenticate; did the seed command run?`,
+		).toBeLessThan(400)
 
-		const reg = await admin.post(`${API}/registers`, { data: { title: `e2e reference register ${RUN}`, description: 'e2e' } })
+		const reg = await admin.post(`${API}/registers`, {
+			data: { title: `e2e reference register ${RUN}`, description: 'e2e' },
+		})
 		expect(reg.ok(), `register create failed: ${await reg.text()}`).toBeTruthy()
 		const registerId = String((await reg.json()).id)
 
@@ -86,23 +102,37 @@ test.describe('an object URL in a conversation', () => {
 			data: {
 				title: `e2e reference schema ${RUN}`,
 				description: 'e2e',
-				properties: { title: { type: 'string', title: 'Title', maxLength: 255 } },
+				properties: {
+					title: { type: 'string', title: 'Title', maxLength: 255 },
+				},
 				// Only administrators: e2e-other may not read this object.
-				authorization: { read: ['admin'], create: ['admin'], update: ['admin'], delete: ['admin'] },
+				authorization: {
+					read: ['admin'],
+					create: ['admin'],
+					update: ['admin'],
+					delete: ['admin'],
+				},
 			},
 		})
 		expect(sch.ok(), `schema create failed: ${await sch.text()}`).toBeTruthy()
 		const schemaId = String((await sch.json()).id)
 
-		const obj = await admin.post(`${API}/objects/${registerId}/${schemaId}`, { data: { title: TITLE } })
+		const obj = await admin.post(`${API}/objects/${registerId}/${schemaId}`, {
+			data: { title: TITLE },
+		})
 		expect(obj.ok(), `object create failed: ${await obj.text()}`).toBeTruthy()
 		const body = await obj.json()
 		const uuid = String(body['@self']?.id ?? body.id ?? body.uuid)
 
 		url = `${BASE}/index.php/apps/openregister/objects/${registerId}/${schemaId}/${uuid}`
 
-		const denied = await other.get(`${API}/objects/${registerId}/${schemaId}/${uuid}`)
-		expect(denied.status(), 'the fixture must be unreadable for the non-reader').toBeGreaterThanOrEqual(400)
+		const denied = await other.get(
+			`${API}/objects/${registerId}/${schemaId}/${uuid}`,
+		)
+		expect(
+			denied.status(),
+			'the fixture must be unreadable for the non-reader',
+		).toBeGreaterThanOrEqual(400)
 	})
 
 	test.afterAll(async () => {

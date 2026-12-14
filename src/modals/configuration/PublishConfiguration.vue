@@ -49,7 +49,10 @@ export default {
 			return {
 				title: t('openregister', 'Publish configuration to GitHub'),
 				entityHeading: t('openregister', 'Configuration'),
-				filePathPlaceholder: t('openregister', 'e.g., lib/settings/config.json'),
+				filePathPlaceholder: t(
+					'openregister',
+					'e.g., lib/settings/config.json',
+				),
 				filePathHint: t(
 					'openregister',
 					'Path where the configuration file will be saved in the repository',

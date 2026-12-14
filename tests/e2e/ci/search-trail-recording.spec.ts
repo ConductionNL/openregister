@@ -1,4 +1,3 @@
-
 /*
  * SPDX-FileCopyrightText: 2026 Conduction B.V.
  * SPDX-License-Identifier: EUPL-1.2
@@ -73,7 +72,9 @@ async function search(request: APIRequestContext, query: string): Promise<number
  * @return The retention settings
  */
 async function retention(request: APIRequestContext): Promise<Record<string, any>> {
-	const resp = await request.get(`${API}/settings/retention`, { headers: { Accept: 'application/json' } })
+	const resp = await request.get(`${API}/settings/retention`, {
+		headers: { Accept: 'application/json' },
+	})
 	expect(resp.status(), 'GET settings/retention').toBe(200)
 	return resp.json()
 }
@@ -86,35 +87,68 @@ async function retention(request: APIRequestContext): Promise<Record<string, any
  * @param term The search term
  * @param count How many entries to wait for
  */
-async function waitForTrail(request: APIRequestContext, term: string, count = 1): Promise<void> {
-	await expect.poll(async () => {
-		const resp = await request.get(`${API}/search-trails?search=${encodeURIComponent(term)}&_limit=50`)
-		if (!resp.ok()) return -1
-		const body = await resp.json()
-		return (body.results ?? []).filter((row: any) => row.searchTerm === term).length
-	}, { timeout: 20_000 }).toBeGreaterThanOrEqual(count)
+async function waitForTrail(
+	request: APIRequestContext,
+	term: string,
+	count = 1,
+): Promise<void> {
+	await expect
+		.poll(
+			async () => {
+				const resp = await request.get(
+					`${API}/search-trails?search=${encodeURIComponent(term)}&_limit=50`,
+				)
+				if (!resp.ok()) return -1
+				const body = await resp.json()
+				return (body.results ?? []).filter(
+					(row: any) => row.searchTerm === term,
+				).length
+			},
+			{ timeout: 20_000 },
+		)
+		.toBeGreaterThanOrEqual(count)
 }
 
 test.describe('search-trail-recording', () => {
-	test.use({ storageState: STORAGE_STATE, viewport: { width: 1600, height: 1000 } })
+	test.use({
+		storageState: STORAGE_STATE,
+		viewport: { width: 1600, height: 1000 },
+	})
 	test.describe.configure({ mode: 'serial' })
 	test.setTimeout(120_000)
 
 	test.beforeAll(async ({ request }) => {
 		// A schema title of this run's own, so its rows on the trail page are ours.
 		const register = await createRegister(request, RUN)
-		const schema = await createSchema(request, RUN, `trail${RUN.replace(/\D/g, '')}`)
+		const schema = await createSchema(
+			request,
+			RUN,
+			`trail${RUN.replace(/\D/g, '')}`,
+		)
 		await linkSchemaToRegister(request, register, [schema.id])
 		target = { register, schema }
-		await createObject(request, target.register.id, target.schema.id, { title: `${FOUND} one`, count: 1 })
-		await createObject(request, target.register.id, target.schema.id, { title: `${FOUND} two`, count: 2 })
+		await createObject(request, target.register.id, target.schema.id, {
+			title: `${FOUND} one`,
+			count: 1,
+		})
+		await createObject(request, target.register.id, target.schema.id, {
+			title: `${FOUND} two`,
+			count: 2,
+		})
 	})
 
 	test.afterAll(async ({ request }) => {
 		if (retentionBefore) {
 			const resp = await request.put(`${API}/settings/retention`, {
-				headers: { 'Content-Type': 'application/json', Accept: 'application/json' },
-				data: { ...retentionBefore, searchTrailRecordingMode: retentionBefore.searchTrailRecordingMode ?? '_search' },
+				headers: {
+					'Content-Type': 'application/json',
+					Accept: 'application/json',
+				},
+				data: {
+					...retentionBefore,
+					searchTrailRecordingMode:
+						retentionBefore.searchTrailRecordingMode ?? '_search',
+				},
 			})
 			expect(resp.status(), 'the recording mode is put back').toBe(200)
 		}
@@ -122,49 +156,91 @@ test.describe('search-trail-recording', () => {
 	})
 
 	// @e2e search-trail-recording::changing-the-mode-in-admin-changes-which-searches-are-recorded
-	test('picking All searches records a list call without a search term', async ({ page, request }) => {
+	test('picking All searches records a list call without a search term', async ({
+		page,
+		request,
+	}) => {
 		retentionBefore = await retention(request)
-		await page.goto(`${SETTINGS_PAGE}#retention`, { waitUntil: 'domcontentloaded' })
+		await page.goto(`${SETTINGS_PAGE}#retention`, {
+			waitUntil: 'domcontentloaded',
+		})
 		const select = page.locator('.recording-mode-select')
 		await expect(select).toBeVisible({ timeout: 30_000 })
 		await select.locator('input').click()
-		await page.locator('.vs__dropdown-option', { hasText: 'All searches' }).click({ timeout: 15_000 })
+		await page
+			.locator('.vs__dropdown-option', { hasText: 'All searches' })
+			.click({ timeout: 15_000 })
 		await expect(select).toContainText('All searches')
-		const saved = page.waitForResponse((r) => /\/settings\/retention$/.test(new URL(r.url()).pathname) && r.request().method() === 'PUT')
-		await select.locator('xpath=ancestor::*[contains(@class,"settings-section")][1]')
-			.getByRole('button', { name: /^Save/ }).first().click()
+		const saved = page.waitForResponse(
+			(r) =>
+				/\/settings\/retention$/.test(new URL(r.url()).pathname)
+				&& r.request().method() === 'PUT',
+		)
+		await select
+			.locator('xpath=ancestor::*[contains(@class,"settings-section")][1]')
+			.getByRole('button', { name: /^Save/ })
+			.first()
+			.click()
 		expect((await saved).status(), 'the retention save is accepted').toBe(200)
 
 		// The setting persists: a fresh page load shows it.
 		await page.reload({ waitUntil: 'domcontentloaded' })
-		await expect(page.locator('.recording-mode-select')).toContainText('All searches', { timeout: 30_000 })
+		await expect(page.locator('.recording-mode-select')).toContainText(
+			'All searches',
+			{ timeout: 30_000 },
+		)
 		expect((await retention(request)).searchTrailRecordingMode).toBe('all')
 
 		// A plain list call (no _search) is now recorded for this schema.
 		const listed = await search(request, '_limit=5&_page=2')
 		expect(listed).toBe(2)
-		await expect.poll(async () => {
-			const resp = await request.get(`${API}/search-trails?schema=${target.schema.id}&_limit=50`)
-			const body = await resp.json()
-			return (body.results ?? []).filter((row: any) => String(row.schema) === String(target.schema.id) && !row.searchTerm).length
-		}, { timeout: 20_000 }).toBeGreaterThanOrEqual(1)
+		await expect
+			.poll(
+				async () => {
+					const resp = await request.get(
+						`${API}/search-trails?schema=${target.schema.id}&_limit=50`,
+					)
+					const body = await resp.json()
+					return (body.results ?? []).filter(
+						(row: any) =>
+							String(row.schema) === String(target.schema.id)
+							&& !row.searchTerm,
+					).length
+				},
+				{ timeout: 20_000 },
+			)
+			.toBeGreaterThanOrEqual(1)
 
 		await page.goto(TRAILS_PAGE, { waitUntil: 'domcontentloaded' })
-		const rows = page.locator('tr.searchTrailRow').filter({ hasText: target.schema.title })
-		await expect(rows.first(), 'the list call is on the search trail page').toBeVisible({ timeout: 30_000 })
+		const rows = page
+			.locator('tr.searchTrailRow')
+			.filter({ hasText: target.schema.title })
+		await expect(
+			rows.first(),
+			'the list call is on the search trail page',
+		).toBeVisible({ timeout: 30_000 })
 		await expect(rows.first().locator('.searchTermText')).toHaveText('-')
 	})
 
 	// @e2e search-trail-recording::an-empty-search-stands-out
-	test('a search that found nothing is marked, one that found something is not', async ({ page, request }) => {
+	test('a search that found nothing is marked, one that found something is not', async ({
+		page,
+		request,
+	}) => {
 		expect(await search(request, `_search=${EMPTY}`)).toBe(0)
 		expect(await search(request, `_search=${FOUND}`)).toBe(2)
 		await waitForTrail(request, EMPTY)
 		await waitForTrail(request, FOUND)
 
 		await page.goto(TRAILS_PAGE, { waitUntil: 'domcontentloaded' })
-		const empty = page.locator('tr.searchTrailRow').filter({ has: page.locator('.searchTermText', { hasText: EMPTY }) }).first()
-		const found = page.locator('tr.searchTrailRow').filter({ has: page.locator('.searchTermText', { hasText: FOUND }) }).first()
+		const empty = page
+			.locator('tr.searchTrailRow')
+			.filter({ has: page.locator('.searchTermText', { hasText: EMPTY }) })
+			.first()
+		const found = page
+			.locator('tr.searchTrailRow')
+			.filter({ has: page.locator('.searchTermText', { hasText: FOUND }) })
+			.first()
 		await expect(empty).toBeVisible({ timeout: 30_000 })
 		await expect(found).toBeVisible()
 
@@ -172,13 +248,18 @@ test.describe('search-trail-recording', () => {
 		await expect(empty.locator('.error-text')).toHaveText('0')
 		await expect(empty.locator('.searchResultsBadge')).toHaveCount(0)
 
-		await expect(found, 'the search with results is not marked').not.toHaveClass(/\bfailed\b/)
+		await expect(found, 'the search with results is not marked').not.toHaveClass(
+			/\bfailed\b/,
+		)
 		await expect(found.locator('.success-text')).toHaveText('2')
 		await expect(found.locator('.searchResultsBadge')).toContainText('2')
 	})
 
 	// @e2e search-trail-recording::recorded-entries-surface-in-popular-terms-and-the-searches-kpi
-	test('recorded searches show up as a popular term and in the Total searches figure', async ({ page, request }) => {
+	test('recorded searches show up as a popular term and in the Total searches figure', async ({
+		page,
+		request,
+	}) => {
 		// FOUND was searched once above; four more make it the most searched term of this run.
 		for (let i = 0; i < 4; i++) {
 			await search(request, `_search=${FOUND}`)
@@ -187,12 +268,18 @@ test.describe('search-trail-recording', () => {
 
 		await page.goto(TRAILS_PAGE, { waitUntil: 'domcontentloaded' })
 		await page.getByRole('tab', { name: 'Statistics' }).click()
-		const term = page.locator('.popularTermsList').getByText(FOUND, { exact: true })
-		await expect(term, 'the recorded term is a popular term').toBeVisible({ timeout: 30_000 })
+		const term = page
+			.locator('.popularTermsList')
+			.getByText(FOUND, { exact: true })
+		await expect(term, 'the recorded term is a popular term').toBeVisible({
+			timeout: 30_000,
+		})
 		const item = page.locator('.popularTermsList > *').filter({ hasText: FOUND })
 		await expect(item).toContainText('5 searches')
 
-		const stats = await (await request.get(`${API}/search-trails/statistics`)).json()
+		const stats = await (
+			await request.get(`${API}/search-trails/statistics`)
+		).json()
 		const total = stats.total ?? stats.total_searches
 		expect(Number(total)).toBeGreaterThanOrEqual(7)
 		const card = page.locator('.statCard').filter({ hasText: 'Total searches' })

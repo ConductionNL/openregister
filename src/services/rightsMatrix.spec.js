@@ -48,7 +48,9 @@ describe('gridFromSchema', () => {
 	})
 
 	it('ignores a non-string field and non-list rows', () => {
-		const grid = gridFromSchema({ authorization: { matrix: { field: 3, rows: 'x', userSource: { a: 1 } } } })
+		const grid = gridFromSchema({
+			authorization: { matrix: { field: 3, rows: 'x', userSource: { a: 1 } } },
+		})
 		expect(grid.field).toBe('')
 		expect(grid.userSource).toEqual({ a: 1 })
 		expect(grid.kept).toEqual([])
@@ -77,13 +79,27 @@ describe('gridFromSchema', () => {
 			[cellKey('c', 'g2')]: ['read', 'approve', 'delete'],
 			[cellKey('1', 'g1')]: ['update'],
 		})
-		expect(grid.kept).toEqual([{ value: 'b', group: 'g1', actions: [], until: 'x' }])
-		expect(rowsFromGrid(grid).cellsByRow).toEqual([null, cellKey('1', 'g1'), cellKey('c', 'g2')])
+		expect(grid.kept).toEqual([
+			{ value: 'b', group: 'g1', actions: [], until: 'x' },
+		])
+		expect(rowsFromGrid(grid).cellsByRow).toEqual([
+			null,
+			cellKey('1', 'g1'),
+			cellKey('c', 'g2'),
+		])
 	})
 
 	it('does not share the enum array or the action list with the schema', () => {
 		const enumValues = ['a']
-		const grid = gridFromSchema({ properties: { f: { enum: enumValues } }, authorization: { matrix: { field: 'f', rows: [{ value: 'z', group: 'g', actions: ['x'] }] } } })
+		const grid = gridFromSchema({
+			properties: { f: { enum: enumValues } },
+			authorization: {
+				matrix: {
+					field: 'f',
+					rows: [{ value: 'z', group: 'g', actions: ['x'] }],
+				},
+			},
+		})
 		expect(enumValues).toEqual(['a'])
 		expect(MATRIX_ACTIONS).toEqual(['read', 'update', 'handle', 'delete'])
 		expect(grid.actions).not.toBe(MATRIX_ACTIONS)
@@ -92,15 +108,23 @@ describe('gridFromSchema', () => {
 
 describe('findingsByCell', () => {
 	it('keeps findings general when no row is named, the row is kept or out of range', () => {
-		const text = 'authorization.matrix: Field is missing. Row 0 grants no action. Row 9 is odd.'
+		const text =
+			'authorization.matrix: Field is missing. Row 0 grants no action. Row 9 is odd.'
 		expect(findingsByCell(text, [null, 'k'])).toEqual({
-			general: ['Field is missing.', 'Row 0 grants no action.', 'Row 9 is odd.'],
+			general: [
+				'Field is missing.',
+				'Row 0 grants no action.',
+				'Row 9 is odd.',
+			],
 			cells: {},
 		})
 	})
 
 	it('collects several findings on one cell', () => {
-		expect(findingsByCell('Row 1 a. Row 1 b.', [null, 'k'])).toEqual({ general: [], cells: { k: ['Row 1 a.', 'Row 1 b.'] } })
+		expect(findingsByCell('Row 1 a. Row 1 b.', [null, 'k'])).toEqual({
+			general: [],
+			cells: { k: ['Row 1 a.', 'Row 1 b.'] },
+		})
 	})
 
 	it('returns nothing for an empty refusal', () => {

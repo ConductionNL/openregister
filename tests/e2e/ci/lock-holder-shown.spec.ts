@@ -36,7 +36,10 @@ const RUN = Math.random().toString(36).slice(2, 10)
  * that uses the administrator's storageState a new context would otherwise
  * carry the administrator's session and act as them.
  */
-async function contextFor(user: string, password: string): Promise<APIRequestContext> {
+async function contextFor(
+	user: string,
+	password: string,
+): Promise<APIRequestContext> {
 	return pwRequest.newContext({
 		baseURL: BASE,
 		storageState: { cookies: [], origins: [] },
@@ -66,29 +69,43 @@ test.describe('the lock holder is shown on the record', () => {
 				title: `Lock notice ${RUN}`,
 				slug: `locknotice${RUN}`,
 				properties: { titel: { type: 'string' } },
-				authorization: { read: ['authenticated'], update: ['authenticated'] },
+				authorization: {
+					read: ['authenticated'],
+					update: ['authenticated'],
+				},
 			},
 		})
 		expect(schema.ok(), await schema.text()).toBe(true)
 		schemaId = String((await schema.json()).id)
 
 		const register = await admin.post(`${API}/registers`, {
-			data: { title: `Lock notice ${RUN}`, slug: `locknoticeregister${RUN}`, schemas: [Number(schemaId)] },
+			data: {
+				title: `Lock notice ${RUN}`,
+				slug: `locknoticeregister${RUN}`,
+				schemas: [Number(schemaId)],
+			},
 		})
 		expect(register.ok(), await register.text()).toBe(true)
 		registerId = String((await register.json()).id)
 
-		const record = await admin.post(`${API}/objects/${registerId}/${schemaId}`, { data: { titel: 'Vergunning' } })
+		const record = await admin.post(`${API}/objects/${registerId}/${schemaId}`, {
+			data: { titel: 'Vergunning' },
+		})
 		expect(record.status(), await record.text()).toBe(201)
 		uuid = (await record.json())['@self'].id
 
-		const lock = await holder.post(`${API}/objects/${registerId}/${schemaId}/${uuid}/lock`, { data: { process: 'e2e-review' } })
+		const lock = await holder.post(
+			`${API}/objects/${registerId}/${schemaId}/${uuid}/lock`,
+			{ data: { process: 'e2e-review' } },
+		)
 		expect(lock.ok(), await lock.text()).toBe(true)
 	})
 
 	test.afterAll(async () => {
 		if (uuid !== undefined) {
-			await holder.post(`${API}/objects/${registerId}/${schemaId}/${uuid}/unlock`)
+			await holder.post(
+				`${API}/objects/${registerId}/${schemaId}/${uuid}/unlock`,
+			)
 			await admin.delete(`${API}/objects/${registerId}/${schemaId}/${uuid}`)
 			await admin.delete(`${API}/deleted/${uuid}?force=true`)
 		}
@@ -102,11 +119,17 @@ test.describe('the lock holder is shown on the record', () => {
 		await holder.dispose()
 	})
 
-	test('another user opening the record reads that it is locked and by whom', async ({ page }) => {
-		const stored = await admin.get(`${API}/objects/${registerId}/${schemaId}/${uuid}`)
+	test('another user opening the record reads that it is locked and by whom', async ({
+		page,
+	}) => {
+		const stored = await admin.get(
+			`${API}/objects/${registerId}/${schemaId}/${uuid}`,
+		)
 		expect((await stored.json())['@self'].locked?.user).toBe(HOLDER)
 
-		await page.goto(`/index.php/apps/openregister/objects/${registerId}/${schemaId}/${uuid}`)
+		await page.goto(
+			`/index.php/apps/openregister/objects/${registerId}/${schemaId}/${uuid}`,
+		)
 
 		const notice = page.getByText(/locked by/i).first()
 		await expect(notice).toBeVisible({ timeout: 30_000 })
@@ -114,16 +137,26 @@ test.describe('the lock holder is shown on the record', () => {
 	})
 
 	// @e2e run-scoped-object-locking::a-callers-process-tag-survives
-	test('the process tag the holder locked with is read back and shown on the record page', async ({ page }) => {
-		const stored = await admin.get(`${API}/objects/${registerId}/${schemaId}/${uuid}`)
-		expect((await stored.json())['@self'].locked?.process, 'the lock payload lost its process tag').toBe('e2e-review')
+	test('the process tag the holder locked with is read back and shown on the record page', async ({
+		page,
+	}) => {
+		const stored = await admin.get(
+			`${API}/objects/${registerId}/${schemaId}/${uuid}`,
+		)
+		expect(
+			(await stored.json())['@self'].locked?.process,
+			'the lock payload lost its process tag',
+		).toBe('e2e-review')
 
-		await page.goto(`/index.php/apps/openregister/objects/${registerId}/${schemaId}/${uuid}`)
+		await page.goto(
+			`/index.php/apps/openregister/objects/${registerId}/${schemaId}/${uuid}`,
+		)
 
 		const notice = page.getByText(/locked by/i).first()
 		await expect(notice).toBeVisible({ timeout: 30_000 })
-		await expect(notice, 'the notice does not name the process the lock was taken for').toContainText(
-			`locked by ${HOLDER} for process e2e-review`,
-		)
+		await expect(
+			notice,
+			'the notice does not name the process the lock was taken for',
+		).toContainText(`locked by ${HOLDER} for process e2e-review`)
 	})
 })

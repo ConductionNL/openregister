@@ -20,10 +20,14 @@ jest.mock('@nextcloud/vue', () => ({
 	NcButton: {
 		name: 'NcButton',
 		emits: ['click'],
-		template: '<button class="retry" @click="$emit(\'click\')"><slot /></button>',
+		template:
+			'<button class="retry" @click="$emit(\'click\')"><slot /></button>',
 	},
 }))
-jest.mock('vue-material-design-icons/Refresh.vue', () => ({ name: 'Refresh', render: () => null }))
+jest.mock('vue-material-design-icons/Refresh.vue', () => ({
+	name: 'Refresh',
+	render: () => null,
+}))
 jest.mock('vue-material-design-icons/InformationOutline.vue', () => ({
 	name: 'InformationOutline',
 	render: () => null,
@@ -48,7 +52,11 @@ describe('SettingsSection', () => {
 			slots: { default: 'body' },
 		})
 		const section = wrapper.findComponent({ name: 'NcSettingsSection' })
-		expect(section.props()).toEqual({ name: 'Cache', description: 'd', docUrl: 'https://docs' })
+		expect(section.props()).toEqual({
+			name: 'Cache',
+			description: 'd',
+			docUrl: 'https://docs',
+		})
 		expect(section.attributes('id')).toBe('cache')
 		expect(wrapper.find('.section-content').text()).toBe('body')
 		expect(wrapper.find('.action-buttons').exists()).toBe(false)
@@ -84,7 +92,12 @@ describe('SettingsSection', () => {
 
 	it('shows the error with a retry that calls back', async () => {
 		const onRetry = jest.fn()
-		const wrapper = mountSection({ error: true, errorMessage: 'Boom', onRetry, empty: true })
+		const wrapper = mountSection({
+			error: true,
+			errorMessage: 'Boom',
+			onRetry,
+			empty: true,
+		})
 		expect(wrapper.find('.error-message').text()).toBe('❌ Boom')
 		expect(wrapper.find('.empty-section').exists()).toBe(false)
 		await wrapper.find('.retry').trigger('click')

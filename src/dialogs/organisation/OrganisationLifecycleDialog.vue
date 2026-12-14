@@ -9,11 +9,7 @@
   SPDX-FileCopyrightText: 2026 Conduction B.V.
 -->
 <template>
-	<CnDialog
-		:name="title"
-		size="small"
-		:open="true"
-		@update:open="onOpenChange">
+	<CnDialog :name="title" size="small" :open="true" @update:open="onOpenChange">
 		<p class="or-lifecycle__text" data-testid="organisation-lifecycle-text">
 			{{ text }}
 		</p>
@@ -52,7 +48,8 @@ export default {
 		action: {
 			type: String,
 			required: true,
-			validator: (value) => ['suspend', 'activate', 'deprovision'].includes(value),
+			validator: (value) =>
+				['suspend', 'activate', 'deprovision'].includes(value),
 		},
 	},
 
@@ -70,9 +67,15 @@ export default {
 		title() {
 			const name = this.organisation.name
 			return {
-				suspend: t('openregister', 'Suspend {organisation}?', { organisation: name }),
-				activate: t('openregister', 'Reactivate {organisation}?', { organisation: name }),
-				deprovision: t('openregister', 'Remove {organisation}?', { organisation: name }),
+				suspend: t('openregister', 'Suspend {organisation}?', {
+					organisation: name,
+				}),
+				activate: t('openregister', 'Reactivate {organisation}?', {
+					organisation: name,
+				}),
+				deprovision: t('openregister', 'Remove {organisation}?', {
+					organisation: name,
+				}),
 			}[this.action]
 		},
 
@@ -83,9 +86,18 @@ export default {
 		 */
 		text() {
 			return {
-				suspend: t('openregister', 'Members can no longer use this organisation and its API is blocked. Its data stays and it can be reactivated later.'),
-				activate: t('openregister', 'Members can use this organisation and its API again.'),
-				deprovision: t('openregister', 'Access ends at once and the data of the organisation is deleted when its retention period is over. This cannot be undone.'),
+				suspend: t(
+					'openregister',
+					'Members can no longer use this organisation and its API is blocked. Its data stays and it can be reactivated later.',
+				),
+				activate: t(
+					'openregister',
+					'Members can use this organisation and its API again.',
+				),
+				deprovision: t(
+					'openregister',
+					'Access ends at once and the data of the organisation is deleted when its retention period is over. This cannot be undone.',
+				),
 			}[this.action]
 		},
 
@@ -114,7 +126,10 @@ export default {
 			this.busy = true
 			this.error = ''
 			try {
-				const result = await runLifecycleAction(this.organisation.uuid, this.action)
+				const result = await runLifecycleAction(
+					this.organisation.uuid,
+					this.action,
+				)
 				/**
 				 * @event done The action ran; carries the server's answer.
 				 * @type {object}

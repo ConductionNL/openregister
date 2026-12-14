@@ -43,9 +43,17 @@ const schemas: string[] = []
  * @param languages The ordered language tags.
  * @param schemaIds Schemas to attach.
  */
-async function seedRegister(languages: string[], schemaIds: number[] = []): Promise<string> {
+async function seedRegister(
+	languages: string[],
+	schemaIds: number[] = [],
+): Promise<string> {
 	const res = await api.post(`${API}/registers`, {
-		data: { title: `Talen ${RUN} ${registers.length}`, slug: `talen-${RUN}-${registers.length}`, languages, schemas: schemaIds },
+		data: {
+			title: `Talen ${RUN} ${registers.length}`,
+			slug: `talen-${RUN}-${registers.length}`,
+			languages,
+			schemas: schemaIds,
+		},
 	})
 	expect(res.status(), await res.text()).toBe(201)
 	const id = String((await res.json()).id)
@@ -67,13 +75,17 @@ async function languagesOf(id: string): Promise<string[]> {
  * @param id The register id.
  */
 async function openEdit(page: Page, id: string) {
-	await page.goto(`/index.php/apps/openregister/registers/${id}`, { waitUntil: 'domcontentloaded' })
+	await page.goto(`/index.php/apps/openregister/registers/${id}`, {
+		waitUntil: 'domcontentloaded',
+	})
 	// The register page opens with its details sidebar.
 	const sidebar = page.locator('aside').filter({ hasText: 'Register details' })
 	await expect(sidebar).toBeVisible({ timeout: 30_000 })
 	await sidebar.getByRole('button', { name: 'Actions' }).first().click()
 	await page.getByRole('menuitem', { name: 'Edit register' }).click()
-	const dialog = page.getByRole('dialog').filter({ has: page.locator('.register-languages-editor') })
+	const dialog = page
+		.getByRole('dialog')
+		.filter({ has: page.locator('.register-languages-editor') })
 	await expect(dialog).toBeVisible({ timeout: 15_000 })
 	return dialog
 }
@@ -84,13 +96,18 @@ async function openEdit(page: Page, id: string) {
  * @param dialog The edit dialog.
  */
 async function rows(dialog: ReturnType<Page['getByRole']>): Promise<string[]> {
-	return (await dialog.locator('.register-languages-editor__lang').allInnerTexts()).map((t) => t.split(/\s+/)[0])
+	return (
+		await dialog.locator('.register-languages-editor__lang').allInnerTexts()
+	).map((t) => t.split(/\s+/)[0])
 }
 
 test.describe.configure({ mode: 'serial', timeout: 180_000 })
 
 test.describe('register language list', () => {
-	test.use({ storageState: STORAGE_STATE, viewport: { width: 1600, height: 1000 } })
+	test.use({
+		storageState: STORAGE_STATE,
+		viewport: { width: 1600, height: 1000 },
+	})
 
 	test.beforeAll(async () => {
 		api = await pwRequest.newContext({
@@ -119,7 +136,9 @@ test.describe('register language list', () => {
 		for (const id of registers) {
 			const res = await api.get(`${API}/objects/${id}/${schemas[0]}?_limit=50`)
 			for (const o of (await res.json().catch(() => ({}))).results ?? []) {
-				await api.delete(`${API}/objects/${id}/${schemas[0]}/${o['@self']?.id ?? o.id}`)
+				await api.delete(
+					`${API}/objects/${id}/${schemas[0]}/${o['@self']?.id ?? o.id}`,
+				)
 			}
 			await api.delete(`${API}/registers/${id}`)
 		}
@@ -130,21 +149,31 @@ test.describe('register language list', () => {
 	/**
 	 * @e2e register-i18n::add-a-language-to-a-register
 	 */
-	test('adding de stores nl, en, de and leaves the objects alone', async ({ page }) => {
+	test('adding de stores nl, en, de and leaves the objects alone', async ({
+		page,
+	}) => {
 		const id = await seedRegister(['nl', 'en'], [Number(schemas[0])])
-		const created = await api.post(`${API}/objects/${id}/${schemas[0]}`, { data: { title: `Bankje ${RUN}` } })
+		const created = await api.post(`${API}/objects/${id}/${schemas[0]}`, {
+			data: { title: `Bankje ${RUN}` },
+		})
 		expect(created.status(), await created.text()).toBe(201)
 		const before = await created.json()
 
 		const dialog = await openEdit(page, id)
 		expect(await rows(dialog)).toEqual(['NL', 'EN'])
-		await dialog.getByRole('combobox', { name: 'BCP 47 tag (e.g. nl, en, ar-SA)' }).fill('de')
+		await dialog
+			.getByRole('combobox', { name: 'BCP 47 tag (e.g. nl, en, ar-SA)' })
+			.fill('de')
 		await dialog.getByRole('button', { name: 'Add', exact: true }).click()
 		expect(await rows(dialog)).toEqual(['NL', 'EN', 'DE'])
 		await dialog.getByRole('button', { name: 'Save' }).click()
 
-		await expect.poll(() => languagesOf(id), { timeout: 30_000 }).toEqual(['nl', 'en', 'de'])
-		const after = await (await api.get(`${API}/objects/${id}/${schemas[0]}/${before['@self'].id}`)).json()
+		await expect
+			.poll(() => languagesOf(id), { timeout: 30_000 })
+			.toEqual(['nl', 'en', 'de'])
+		const after = await (
+			await api.get(`${API}/objects/${id}/${schemas[0]}/${before['@self'].id}`)
+		).json()
 		expect(after['@self'].updated).toBe(before['@self'].updated)
 		expect(after.title).toBe(`Bankje ${RUN}`)
 	})
@@ -156,58 +185,98 @@ test.describe('register language list', () => {
 		const id = await seedRegister(['nl', 'en'])
 
 		let dialog = await openEdit(page, id)
-		await expect(dialog.locator('.register-languages-editor__row').first().locator('.register-languages-editor__default')).toBeVisible()
-		await dialog.locator('.register-languages-editor__row').nth(1).getByRole('button', { name: 'Move up' }).click()
+		await expect(
+			dialog
+				.locator('.register-languages-editor__row')
+				.first()
+				.locator('.register-languages-editor__default'),
+		).toBeVisible()
+		await dialog
+			.locator('.register-languages-editor__row')
+			.nth(1)
+			.getByRole('button', { name: 'Move up' })
+			.click()
 		expect(await rows(dialog)).toEqual(['EN', 'NL'])
 		await dialog.getByRole('button', { name: 'Save' }).click()
-		await expect.poll(() => languagesOf(id), { timeout: 30_000 }).toEqual(['en', 'nl'])
+		await expect
+			.poll(() => languagesOf(id), { timeout: 30_000 })
+			.toEqual(['en', 'nl'])
 
 		await page.reload()
 		dialog = await openEdit(page, id)
 		const first = dialog.locator('.register-languages-editor__row').first()
 		await expect(first).toContainText('EN')
-		await expect(first.locator('.register-languages-editor__default')).toHaveText('default')
+		await expect(
+			first.locator('.register-languages-editor__default'),
+		).toHaveText('default')
 	})
 
 	/**
 	 * @e2e register-i18n::remove-a-language-from-a-register
 	 */
-	test('removing de warns first, stores nl, en and keeps the German text', async ({ page }) => {
+	test('removing de warns first, stores nl, en and keeps the German text', async ({
+		page,
+	}) => {
 		const id = await seedRegister(['nl', 'en', 'de'], [Number(schemas[0])])
 		const created = await api.post(`${API}/objects/${id}/${schemas[0]}`, {
-			data: { title: `Bankje ${RUN}`, omschrijving: { nl: 'Een bank in het park', de: 'Eine Bank im Park' } },
+			data: {
+				title: `Bankje ${RUN}`,
+				omschrijving: {
+					nl: 'Een bank in het park',
+					de: 'Eine Bank im Park',
+				},
+			},
 		})
 		expect(created.status(), await created.text()).toBe(201)
 		const objectId = (await created.json())['@self'].id
 
 		const dialog = await openEdit(page, id)
 		expect(await rows(dialog)).toEqual(['NL', 'EN', 'DE'])
-		await dialog.locator('.register-languages-editor__row').nth(2).getByRole('button', { name: 'Remove' }).click()
+		await dialog
+			.locator('.register-languages-editor__row')
+			.nth(2)
+			.getByRole('button', { name: 'Remove' })
+			.click()
 
 		// Nothing is removed until the admin confirms the warning.
 		const confirm = dialog.getByRole('alertdialog')
 		await expect(confirm).toContainText('DE')
-		await expect(confirm).toContainText('Removing a language does not delete existing translations. They will be hidden but preserved.')
+		await expect(confirm).toContainText(
+			'Removing a language does not delete existing translations. They will be hidden but preserved.',
+		)
 		expect(await rows(dialog)).toEqual(['NL', 'EN', 'DE'])
 		await confirm.getByRole('button', { name: 'Remove' }).click()
 		await expect(confirm).toBeHidden()
 		expect(await rows(dialog)).toEqual(['NL', 'EN'])
 		await dialog.getByRole('button', { name: 'Save' }).click()
 
-		await expect.poll(() => languagesOf(id), { timeout: 30_000 }).toEqual(['nl', 'en'])
-		const stored = await api.get(`${API}/objects/${id}/${schemas[0]}/${objectId}?_translations=all`)
+		await expect
+			.poll(() => languagesOf(id), { timeout: 30_000 })
+			.toEqual(['nl', 'en'])
+		const stored = await api.get(
+			`${API}/objects/${id}/${schemas[0]}/${objectId}?_translations=all`,
+		)
 		expect(stored.status(), await stored.text()).toBe(200)
-		expect((await stored.json()).omschrijving).toMatchObject({ nl: 'Een bank in het park', de: 'Eine Bank im Park' })
+		expect((await stored.json()).omschrijving).toMatchObject({
+			nl: 'Een bank in het park',
+			de: 'Eine Bank im Park',
+		})
 	})
 
 	/**
 	 * @e2e register-i18n::cannot-remove-the-default-language
 	 */
-	test('removing the default language is refused with the reason', async ({ page }) => {
+	test('removing the default language is refused with the reason', async ({
+		page,
+	}) => {
 		const id = await seedRegister(['nl', 'en'])
 
 		const dialog = await openEdit(page, id)
-		await dialog.locator('.register-languages-editor__row').first().getByRole('button', { name: 'Remove' }).click()
+		await dialog
+			.locator('.register-languages-editor__row')
+			.first()
+			.getByRole('button', { name: 'Remove' })
+			.click()
 		await expect(dialog.locator('.register-languages-editor__error')).toHaveText(
 			'The default language cannot be removed. Change the default language first.',
 		)
@@ -215,27 +284,43 @@ test.describe('register language list', () => {
 		expect(await rows(dialog)).toEqual(['NL', 'EN'])
 
 		await dialog.getByRole('button', { name: 'Save' }).click()
-		await expect.poll(() => languagesOf(id), { timeout: 30_000 }).toEqual(['nl', 'en'])
+		await expect
+			.poll(() => languagesOf(id), { timeout: 30_000 })
+			.toEqual(['nl', 'en'])
 	})
 
 	/**
 	 * @e2e register-i18n::language-selector-shows-native-names
 	 */
-	test('languages are named in themselves, and the add field offers every ISO 639-1 language', async ({ page }) => {
+	test('languages are named in themselves, and the add field offers every ISO 639-1 language', async ({
+		page,
+	}) => {
 		const id = await seedRegister(['nl', 'en'])
 
 		const dialog = await openEdit(page, id)
-		const rowsNative = dialog.locator('.register-languages-editor__row .register-languages-editor__native')
+		const rowsNative = dialog.locator(
+			'.register-languages-editor__row .register-languages-editor__native',
+		)
 		await expect(rowsNative).toHaveText(['Nederlands', 'English'])
 
-		const input = dialog.getByRole('combobox', { name: 'BCP 47 tag (e.g. nl, en, ar-SA)' })
+		const input = dialog.getByRole('combobox', {
+			name: 'BCP 47 tag (e.g. nl, en, ar-SA)',
+		})
 		const listId = await input.getAttribute('list')
 		expect(listId).toBeTruthy()
 		const options = page.locator(`datalist[id="${listId}"] option`)
 		// 183 ISO 639-1 languages, less the two the register already has.
 		await expect(options).toHaveCount(181)
-		const labels = await options.evaluateAll((nodes) => nodes.map((node) => (node as HTMLOptionElement).label))
-		expect(labels).toEqual(expect.arrayContaining(['Deutsch (de)', 'français (fr)', 'español (es)']))
+		const labels = await options.evaluateAll((nodes) =>
+			nodes.map((node) => (node as HTMLOptionElement).label),
+		)
+		expect(labels).toEqual(
+			expect.arrayContaining([
+				'Deutsch (de)',
+				'français (fr)',
+				'español (es)',
+			]),
+		)
 		expect(labels).not.toContain('Nederlands (nl)')
 
 		// Picking a suggestion adds its code.

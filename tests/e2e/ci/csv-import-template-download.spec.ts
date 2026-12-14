@@ -46,7 +46,10 @@ test.describe('the CSV import template', () => {
 				properties: {
 					titel: { type: 'string' },
 					omschrijving: { type: 'string' },
-					status: { type: 'string', enum: ['nieuw', 'in_behandeling', 'afgehandeld'] },
+					status: {
+						type: 'string',
+						enum: ['nieuw', 'in_behandeling', 'afgehandeld'],
+					},
 					locatie: { type: 'string' },
 				},
 			},
@@ -54,32 +57,49 @@ test.describe('the CSV import template', () => {
 		expect(schema.ok(), await schema.text()).toBeTruthy()
 		schemaId = (await schema.json()).id
 		const register = await admin.post(`${API}/registers`, {
-			data: { title: `Template ${RUN}`, slug: `template-reg-${RUN}`, schemas: [schemaId] },
+			data: {
+				title: `Template ${RUN}`,
+				slug: `template-reg-${RUN}`,
+				schemas: [schemaId],
+			},
 		})
 		expect(register.ok(), await register.text()).toBeTruthy()
 		registerId = (await register.json()).id
 	})
 
 	test.afterAll(async () => {
-		if (registerId !== null) await admin.delete(`${API}/registers/${registerId}`).catch(() => undefined)
-		if (schemaId !== null) await admin.delete(`${API}/schemas/${schemaId}`).catch(() => undefined)
+		if (registerId !== null)
+			await admin
+				.delete(`${API}/registers/${registerId}`)
+				.catch(() => undefined)
+		if (schemaId !== null)
+			await admin.delete(`${API}/schemas/${schemaId}`).catch(() => undefined)
 		await admin.dispose()
 	})
 
 	test('the template is a CSV named after the schema, with the properties as header columns in order', async () => {
-		const answer = await admin.get(`${API}/registers/${registerId}/schemas/${schemaId}/import-template?format=csv`)
+		const answer = await admin.get(
+			`${API}/registers/${registerId}/schemas/${schemaId}/import-template?format=csv`,
+		)
 		expect(answer.status(), await answer.text()).toBe(200)
 		expect(answer.headers()['content-type']).toContain('text/csv')
-		expect(answer.headers()['content-disposition']).toContain(`filename=${slug}_template.csv`)
+		expect(answer.headers()['content-disposition']).toContain(
+			`filename=${slug}_template.csv`,
+		)
 
 		const header = (await answer.text()).replace(/^﻿/, '').split('\n')[0]
 		const columns = header.split(',').map((cell) => cell.replace(/^"|"$/g, ''))
 		const wanted = ['titel', 'omschrijving', 'status', 'locatie']
-		expect(columns.filter((c) => wanted.includes(c)), 'the properties, in declaration order').toEqual(wanted)
+		expect(
+			columns.filter((c) => wanted.includes(c)),
+			'the properties, in declaration order',
+		).toEqual(wanted)
 	})
 
 	test('a format the template does not support is refused', async () => {
-		const answer = await admin.get(`${API}/registers/${registerId}/schemas/${schemaId}/import-template?format=pdf`)
+		const answer = await admin.get(
+			`${API}/registers/${registerId}/schemas/${schemaId}/import-template?format=pdf`,
+		)
 		expect(answer.status()).toBe(400)
 	})
 })

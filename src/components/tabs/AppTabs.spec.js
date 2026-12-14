@@ -28,18 +28,27 @@ const DisabledTab = defineComponent({
  * @param {object} options What to put in the middle
  * @return {Promise<object>} The wrapper, once the tabs have registered
  */
-async function mountTabs(props = {}, { disabled = false, activeThree = false } = {}) {
+async function mountTabs(
+	props = {},
+	{ disabled = false, activeThree = false } = {},
+) {
 	const wrapper = mount(AppTabs, {
 		props,
 		attachTo: document.body,
 		slots: {
 			default: () => [
 				h(AppTab, { title: 'One' }, () => 'first'),
-				disabled ? h(DisabledTab) : h(AppTab, { title: 'Two' }, () => 'second'),
-				h(AppTab, { title: 'Three', active: activeThree }, {
-					default: () => 'third',
-					title: () => h('b', 'Three!'),
-				}),
+				disabled
+					? h(DisabledTab)
+					: h(AppTab, { title: 'Two' }, () => 'second'),
+				h(
+					AppTab,
+					{ title: 'Three', active: activeThree },
+					{
+						default: () => 'third',
+						title: () => h('b', 'Three!'),
+					},
+				),
 			],
 		},
 	})
@@ -109,13 +118,16 @@ describe('AppTabs', () => {
 		expect(panel(wrapper)).toBe(['first', 'second', 'third'][to])
 	})
 
-	it.each(['a', 'Enter', 'constructor', 'toString'])('leaves the %s key alone', async (key) => {
-		const wrapper = await mountTabs()
-		const event = new KeyboardEvent('keydown', { key, cancelable: true })
-		wrapper.find('[role="tablist"]').element.dispatchEvent(event)
-		expect(event.defaultPrevented).toBe(false)
-		expect(wrapper.emitted('update:modelValue')).toBeUndefined()
-	})
+	it.each(['a', 'Enter', 'constructor', 'toString'])(
+		'leaves the %s key alone',
+		async (key) => {
+			const wrapper = await mountTabs()
+			const event = new KeyboardEvent('keydown', { key, cancelable: true })
+			wrapper.find('[role="tablist"]').element.dispatchEvent(event)
+			expect(event.defaultPrevented).toBe(false)
+			expect(wrapper.emitted('update:modelValue')).toBeUndefined()
+		},
+	)
 
 	it('marks up each tab with its ids, selection and focus order', async () => {
 		const wrapper = await mountTabs({}, { disabled: true })
@@ -134,15 +146,27 @@ describe('AppTabs', () => {
 		expect(first.attributes('disabled')).toBeUndefined()
 		expect(locked.attributes('aria-selected')).toBe('false')
 		expect(locked.attributes('tabindex')).toBe('-1')
-		expect(locked.classes()).toEqual(['app-tabs__tab', 'app-tabs__tab--disabled'])
-		expect(wrapper.find('[role="tablist"]').classes()).toEqual(['app-tabs__list'])
+		expect(locked.classes()).toEqual([
+			'app-tabs__tab',
+			'app-tabs__tab--disabled',
+		])
+		expect(wrapper.find('[role="tablist"]').classes()).toEqual([
+			'app-tabs__list',
+		])
 	})
 
 	it('applies the layout classes', async () => {
-		const wrapper = await mountTabs({ justified: true, pills: true, contentClass: 'pad' })
+		const wrapper = await mountTabs({
+			justified: true,
+			pills: true,
+			contentClass: 'pad',
+		})
 		const list = wrapper.find('[role="tablist"]')
 		expect(list.classes()).toEqual(
-			expect.arrayContaining(['app-tabs__list--justified', 'app-tabs__list--pills']),
+			expect.arrayContaining([
+				'app-tabs__list--justified',
+				'app-tabs__list--pills',
+			]),
 		)
 		expect(wrapper.find('.app-tabs__content').classes()).toContain('pad')
 	})
@@ -193,11 +217,20 @@ describe('AppTabs', () => {
 		const Host = defineComponent({
 			data: () => ({ show: true, index: 2 }),
 			render() {
-				return h(AppTabs, { modelValue: this.index, 'onUpdate:modelValue': (i) => { this.index = i } }, () => [
-					this.show ? h(AppTab, { title: 'A' }, () => 'a') : null,
-					h(AppTab, { title: 'B' }, () => 'b'),
-					h(AppTab, { title: 'C' }, () => 'c'),
-				])
+				return h(
+					AppTabs,
+					{
+						modelValue: this.index,
+						'onUpdate:modelValue': (i) => {
+							this.index = i
+						},
+					},
+					() => [
+						this.show ? h(AppTab, { title: 'A' }, () => 'a') : null,
+						h(AppTab, { title: 'B' }, () => 'b'),
+						h(AppTab, { title: 'C' }, () => 'c'),
+					],
+				)
 			},
 		})
 		const wrapper = mount(Host)
@@ -234,8 +267,20 @@ describe('AppTabs', () => {
 			attachTo: document.body,
 			slots: {
 				default: () => [
-					h(AppTab, { title: 'One', active: true, onActivate: () => opened.push('One') }, () => 'first'),
-					h(AppTab, { title: 'Two', onActivate: () => opened.push('Two') }, () => 'second'),
+					h(
+						AppTab,
+						{
+							title: 'One',
+							active: true,
+							onActivate: () => opened.push('One'),
+						},
+						() => 'first',
+					),
+					h(
+						AppTab,
+						{ title: 'Two', onActivate: () => opened.push('Two') },
+						() => 'second',
+					),
 				],
 			},
 		})

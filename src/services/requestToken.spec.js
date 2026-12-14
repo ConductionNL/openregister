@@ -23,7 +23,10 @@ function sourceFiles(dir) {
 		if (entry.isDirectory()) {
 			return entry.name === '__snapshots__' ? [] : sourceFiles(full)
 		}
-		return /\.(js|vue|ts)$/.test(entry.name) && !/\.(spec|test)\./.test(entry.name) ? [full] : []
+		return /\.(js|vue|ts)$/.test(entry.name)
+			&& !/\.(spec|test)\./.test(entry.name)
+			? [full]
+			: []
 	})
 }
 
@@ -45,22 +48,36 @@ function fetchCalls(text) {
 			else if (')]}'.includes(text[i])) depth--
 			i++
 		}
-		calls.push({ line: text.slice(0, match.index).split('\n').length, call: text.slice(match.index, i) })
+		calls.push({
+			line: text.slice(0, match.index).split('\n').length,
+			call: text.slice(match.index, i),
+		})
 	}
 	return calls
 }
 
 describe('withRequestToken', () => {
 	it('adds the request token and keeps the other options and headers', () => {
-		expect(withRequestToken({ method: 'POST', body: '{}', headers: { 'Content-Type': 'application/json' } })).toEqual({
+		expect(
+			withRequestToken({
+				method: 'POST',
+				body: '{}',
+				headers: { 'Content-Type': 'application/json' },
+			}),
+		).toEqual({
 			method: 'POST',
 			body: '{}',
-			headers: { 'Content-Type': 'application/json', requesttoken: 'test-request-token' },
+			headers: {
+				'Content-Type': 'application/json',
+				requesttoken: 'test-request-token',
+			},
 		})
 	})
 
 	it('builds the headers when the options have none', () => {
-		expect(withRequestToken()).toEqual({ headers: { requesttoken: 'test-request-token' } })
+		expect(withRequestToken()).toEqual({
+			headers: { requesttoken: 'test-request-token' },
+		})
 	})
 })
 

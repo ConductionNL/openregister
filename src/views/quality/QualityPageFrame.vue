@@ -18,7 +18,10 @@
 		</template>
 	</NcEmptyContent>
 	<NcLoadingIcon v-else-if="loading" :size="32" />
-	<NcEmptyContent v-else-if="empty" :name="emptyName" :description="emptyDescription">
+	<NcEmptyContent
+		v-else-if="empty"
+		:name="emptyName"
+		:description="emptyDescription">
 		<template #icon>
 			<slot name="icon" />
 		</template>

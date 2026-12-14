@@ -334,7 +334,9 @@ test('flow controls render, and a flow can be built, saved and run', async ({
 		// resolver announces that on the console. So capture it and put it in
 		// the failure.
 		// The CTA is a link to the new-flow page (it was a button), like its siblings'.
-		const addButton = page.getByTestId('cn-cta-primary').filter({ hasText: 'New flow' })
+		const addButton = page
+			.getByTestId('cn-cta-primary')
+			.filter({ hasText: 'New flow' })
 		if (!(await addButton.isVisible().catch(() => false))) {
 			const primary = page.locator('[data-testid="cn-cta-primary"]')
 			const primaryText = (await primary.count())
@@ -608,7 +610,9 @@ test('flow controls render, and a flow can be built, saved and run', async ({
 		const created = page.waitForResponse(
 			(response) =>
 				response.request().method() === 'POST'
-				&& /\/apps\/openregister\/api\/(v1\/)?flows$/.test(new URL(response.url()).pathname),
+				&& /\/apps\/openregister\/api\/(v1\/)?flows$/.test(
+					new URL(response.url()).pathname,
+				),
 			{ timeout: 10_000 },
 		)
 
@@ -743,7 +747,8 @@ test('flow controls render, and a flow can be built, saved and run', async ({
 		const queued = page.waitForResponse(
 			(response) =>
 				response.request().method() === 'POST'
-				&& /\/api\/(v1\/)?flows\/[^/]+\/run/.test(response.url()) && response.url().includes(uuid),
+				&& /\/api\/(v1\/)?flows\/[^/]+\/run/.test(response.url())
+				&& response.url().includes(uuid),
 			{ timeout: 10_000 },
 		)
 

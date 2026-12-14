@@ -14,10 +14,17 @@ import {
 
 // The import surface: which routes it calls with which body, and the pure helpers around them.
 
-jest.mock('@nextcloud/axios', () => ({ __esModule: true, default: { post: jest.fn(), get: jest.fn() } }))
+jest.mock('@nextcloud/axios', () => ({
+	__esModule: true,
+	default: { post: jest.fn(), get: jest.fn() },
+}))
 jest.mock('@nextcloud/router', () => ({
 	__esModule: true,
-	generateUrl: (path, params) => path.replace('{register}', params.register).replace('{schema}', params.schema).replace('{token}', params.token),
+	generateUrl: (path, params) =>
+		path
+			.replace('{register}', params.register)
+			.replace('{schema}', params.schema)
+			.replace('{token}', params.token),
 }))
 
 /**
@@ -31,9 +38,12 @@ function file(name = 'people.csv') {
 }
 
 describe('isRecordFile', () => {
-	it.each(['a.csv', 'b.TSV', 'c.tab', 'd.xlsx', 'e.jsonl', 'f.ndjson'])('accepts %s', (name) => {
-		expect(isRecordFile({ name })).toBe(true)
-	})
+	it.each(['a.csv', 'b.TSV', 'c.tab', 'd.xlsx', 'e.jsonl', 'f.ndjson'])(
+		'accepts %s',
+		(name) => {
+			expect(isRecordFile({ name })).toBe(true)
+		},
+	)
 
 	it.each(['a.pdf', 'csv', 'a.csv.zip', '', null])('refuses %s', (name) => {
 		expect(isRecordFile(name === null ? null : { name })).toBe(false)
@@ -46,7 +56,11 @@ describe('the routes', () => {
 	it('asks for the mapping with the file only', async () => {
 		axios.post.mockResolvedValue({ data: { columns: ['reference'] } })
 
-		const proposal = await proposeMapping({ register: 5, schema: 'people', file: file() })
+		const proposal = await proposeMapping({
+			register: 5,
+			schema: 'people',
+			file: file(),
+		})
 
 		expect(proposal).toEqual({ columns: ['reference'] })
 		const [url, body] = axios.post.mock.calls[0]
@@ -58,18 +72,33 @@ describe('the routes', () => {
 	it('dry-runs with the decisions and identifier', async () => {
 		axios.post.mockResolvedValue({ data: { dryRun: true } })
 
-		await dryRunImport({ register: 5, schema: 7, file: file(), decisions: { reference: 'reference', note: null }, identifier: 'reference' })
+		await dryRunImport({
+			register: 5,
+			schema: 7,
+			file: file(),
+			decisions: { reference: 'reference', note: null },
+			identifier: 'reference',
+		})
 
 		const [url, body] = axios.post.mock.calls[0]
 		expect(url).toBe('/apps/openregister/api/v1/record-import/5/7/dry-run')
-		expect(JSON.parse(body.get('decisions'))).toEqual({ reference: 'reference', note: null })
+		expect(JSON.parse(body.get('decisions'))).toEqual({
+			reference: 'reference',
+			note: null,
+		})
 		expect(body.get('identifier')).toBe('reference')
 	})
 
 	it('imports on the bare route, with an empty identifier for create-only', async () => {
 		axios.post.mockResolvedValue({ data: { createdCount: 2 } })
 
-		const result = await runImport({ register: 5, schema: 7, file: file(), decisions: {}, identifier: null })
+		const result = await runImport({
+			register: 5,
+			schema: 7,
+			file: file(),
+			decisions: {},
+			identifier: null,
+		})
 
 		expect(result).toEqual({ createdCount: 2 })
 		const [url, body] = axios.post.mock.calls[0]
@@ -81,7 +110,14 @@ describe('the routes', () => {
 		axios.post.mockResolvedValue({ data: {} })
 		const seen = []
 
-		await runImport({ register: 5, schema: 7, file: file(), decisions: {}, identifier: null, onProgress: (fraction) => seen.push(fraction) })
+		await runImport({
+			register: 5,
+			schema: 7,
+			file: file(),
+			decisions: {},
+			identifier: null,
+			onProgress: (fraction) => seen.push(fraction),
+		})
 		const { onUploadProgress } = axios.post.mock.calls[0][2]
 		onUploadProgress({ loaded: 50, total: 200 })
 		onUploadProgress({ loaded: 10, total: 0 })
@@ -101,20 +137,28 @@ describe('the routes', () => {
 
 describe('decisions', () => {
 	it('starts from the proposal and leaves unmatched columns undecided', () => {
-		const decisions = initialDecisions({ columns: ['ref', 'postcode'], mapped: { ref: 'reference' } })
+		const decisions = initialDecisions({
+			columns: ['ref', 'postcode'],
+			mapped: { ref: 'reference' },
+		})
 
 		expect(decisions).toEqual({ ref: 'reference', postcode: undefined })
 		expect(undecidedColumns(decisions)).toEqual(['postcode'])
 	})
 
 	it('counts an ignored column as decided', () => {
-		expect(undecidedColumns({ ref: 'reference', postcode: null, other: '' })).toEqual(['other'])
+		expect(
+			undecidedColumns({ ref: 'reference', postcode: null, other: '' }),
+		).toEqual(['other'])
 	})
 })
 
 describe('failedRowsFile', () => {
 	it('names the CSV after the imported file', async () => {
-		const exported = failedRowsFile({ failedRows: 'reference,reason\nA2,invalid\n' }, 'people.xlsx')
+		const exported = failedRowsFile(
+			{ failedRows: 'reference,reason\nA2,invalid\n' },
+			'people.xlsx',
+		)
 
 		expect(exported.name).toBe('people-failed.csv')
 		expect(exported.blob.type).toBe('text/csv;charset=utf-8')
@@ -138,9 +182,29 @@ describe('import progress', () => {
 	it('sends the progress token with an import and a dry run, and none without one', async () => {
 		axios.post.mockResolvedValue({ data: {} })
 
-		await runImport({ register: 5, schema: 7, file: file(), decisions: {}, identifier: null, progressToken: 'tok-12345678' })
-		await dryRunImport({ register: 5, schema: 7, file: file(), decisions: {}, identifier: null, progressToken: 'tok-12345678' })
-		await runImport({ register: 5, schema: 7, file: file(), decisions: {}, identifier: null })
+		await runImport({
+			register: 5,
+			schema: 7,
+			file: file(),
+			decisions: {},
+			identifier: null,
+			progressToken: 'tok-12345678',
+		})
+		await dryRunImport({
+			register: 5,
+			schema: 7,
+			file: file(),
+			decisions: {},
+			identifier: null,
+			progressToken: 'tok-12345678',
+		})
+		await runImport({
+			register: 5,
+			schema: 7,
+			file: file(),
+			decisions: {},
+			identifier: null,
+		})
 
 		expect(axios.post.mock.calls[0][1].get('progress')).toBe('tok-12345678')
 		expect(axios.post.mock.calls[1][1].get('progress')).toBe('tok-12345678')
@@ -158,15 +222,22 @@ describe('import progress', () => {
 		axios.get.mockResolvedValueOnce({ data: { rows: 150, done: false } })
 		axios.get.mockRejectedValueOnce({ response: { status: 404 } })
 
-		expect(await fetchImportProgress('tok-12345678')).toEqual({ rows: 150, done: false })
-		expect(axios.get.mock.calls[0][0]).toBe('/apps/openregister/api/v1/record-import/progress/tok-12345678')
+		expect(await fetchImportProgress('tok-12345678')).toEqual({
+			rows: 150,
+			done: false,
+		})
+		expect(axios.get.mock.calls[0][0]).toBe(
+			'/apps/openregister/api/v1/record-import/progress/tok-12345678',
+		)
 		expect(await fetchImportProgress('tok-12345678')).toBeNull()
 	})
 
 	it('passes on any other failure to read the progress', async () => {
 		axios.get.mockRejectedValueOnce({ response: { status: 403 } })
 
-		await expect(fetchImportProgress('tok-12345678')).rejects.toEqual({ response: { status: 403 } })
+		await expect(fetchImportProgress('tok-12345678')).rejects.toEqual({
+			response: { status: 403 },
+		})
 	})
 
 	it('polls until stopped, skipping empty and failed polls', async () => {
@@ -178,7 +249,11 @@ describe('import progress', () => {
 			.mockResolvedValue({ data: { rows: 120, done: true } })
 		const seen = []
 
-		const stop = watchImportProgress({ token: 'tok-12345678', onRows: (progress) => seen.push(progress.rows), interval: 1000 })
+		const stop = watchImportProgress({
+			token: 'tok-12345678',
+			onRows: (progress) => seen.push(progress.rows),
+			interval: 1000,
+		})
 		await jest.advanceTimersByTimeAsync(4000)
 		stop()
 		await jest.advanceTimersByTimeAsync(3000)
@@ -187,4 +262,3 @@ describe('import progress', () => {
 		expect(axios.get).toHaveBeenCalledTimes(4)
 	})
 })
-

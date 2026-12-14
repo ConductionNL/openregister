@@ -142,7 +142,10 @@ test.describe('access by link rather than by account', () => {
 				description: 'e2e',
 				// The bounding shape the app saves and a view link requires:
 				// a view without `registers`/`schemas` is no bound and is refused.
-				query: { registers: [Number(registerId)], schemas: [Number(schemaId)] },
+				query: {
+					registers: [Number(registerId)],
+					schemas: [Number(schemaId)],
+				},
 			},
 		})
 		expect(view.ok(), `view create failed: ${await view.text()}`).toBeTruthy()
@@ -297,7 +300,10 @@ test.describe('access by link rather than by account', () => {
 				},
 			},
 		)
-		expect(upload.ok(), `file upload failed: ${await upload.text()}`).toBeTruthy()
+		expect(
+			upload.ok(),
+			`file upload failed: ${await upload.text()}`,
+		).toBeTruthy()
 		const uploaded = await upload.json()
 		const fileId = String((Array.isArray(uploaded) ? uploaded[0] : uploaded).id)
 
@@ -319,8 +325,14 @@ test.describe('access by link rather than by account', () => {
 		const body = await opened.json()
 		expect(body.link.subjectType).toBe('file')
 		expect(body.file.title).toBe(`besluit-${RUN}.txt`)
-		expect(body.file.path, 'the instance\'s folders are not the holder\'s business').toBeUndefined()
-		expect(body.subject.bsn, 'the carrying record is filtered as always').toBeUndefined()
+		expect(
+			body.file.path,
+			"the instance's folders are not the holder's business",
+		).toBeUndefined()
+		expect(
+			body.subject.bsn,
+			'the carrying record is filtered as always',
+		).toBeUndefined()
 
 		// The address the descriptor gives is one the holder can use: no
 		// session, no account route.
@@ -329,15 +341,23 @@ test.describe('access by link rather than by account', () => {
 		const download = await anon.get(downloadUrl)
 		expect(download.status(), 'the holder downloads the file').toBe(200)
 		expect(await download.text()).toBe(content)
-		expect(download.headers()['content-disposition']).toContain(`besluit-${RUN}.txt`)
+		expect(download.headers()['content-disposition']).toContain(
+			`besluit-${RUN}.txt`,
+		)
 
 		// An object link opens no download: the route serves a file link only.
 		const objectMint = await admin.post(`${API}/access-links`, {
-			data: { subjectType: 'object', subjectId: objectUuid, expiresAt: inSevenDays() },
+			data: {
+				subjectType: 'object',
+				subjectId: objectUuid,
+				expiresAt: inSevenDays(),
+			},
 		})
 		const objectLink = await objectMint.json()
 		expect(
-			(await anon.get(`${API}/public/links/${objectLink.anchor}/download`)).status(),
+			(
+				await anon.get(`${API}/public/links/${objectLink.anchor}/download`)
+			).status(),
 			'an object link has nothing to download',
 		).toBe(404)
 

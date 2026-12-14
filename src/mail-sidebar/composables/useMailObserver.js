@@ -26,17 +26,25 @@ let mailboxAccounts = null
  * @return {Promise<Map<number, number>>} Mailbox id to account id
  */
 async function loadMailboxAccounts() {
-	const { data: accounts } = await axios.get(generateUrl('/apps/mail/api/accounts'), MAIL_REQUEST)
+	const { data: accounts } = await axios.get(
+		generateUrl('/apps/mail/api/accounts'),
+		MAIL_REQUEST,
+	)
 	const map = new Map()
-	await Promise.all((accounts || []).map(async (account) => {
-		const { data } = await axios.get(generateUrl('/apps/mail/api/mailboxes'), {
-			...MAIL_REQUEST,
-			params: { accountId: account.accountId },
-		})
-		for (const mailbox of data?.mailboxes || []) {
-			map.set(mailbox.databaseId, mailbox.accountId ?? account.accountId)
-		}
-	}))
+	await Promise.all(
+		(accounts || []).map(async (account) => {
+			const { data } = await axios.get(
+				generateUrl('/apps/mail/api/mailboxes'),
+				{
+					...MAIL_REQUEST,
+					params: { accountId: account.accountId },
+				},
+			)
+			for (const mailbox of data?.mailboxes || []) {
+				map.set(mailbox.databaseId, mailbox.accountId ?? account.accountId)
+			}
+		}),
+	)
 	return map
 }
 
@@ -47,7 +55,10 @@ async function loadMailboxAccounts() {
  * @return {Promise<number|null>} The mailbox id, or null when Mail does not name one
  */
 async function mailboxOfMessage(messageId) {
-	const { data } = await axios.get(generateUrl('/apps/mail/api/messages/{id}', { id: messageId }), MAIL_REQUEST)
+	const { data } = await axios.get(
+		generateUrl('/apps/mail/api/messages/{id}', { id: messageId }),
+		MAIL_REQUEST,
+	)
 	return data?.mailboxId ?? null
 }
 
@@ -89,7 +100,10 @@ export async function resolveAccountId({ mailboxId, messageId }) {
  * @return {boolean} True when the account is to be resolved
  */
 function needsAccount(parsed) {
-	return parsed.accountId === null && (parsed.mailboxId !== null || parsed.messageId !== null)
+	return (
+		parsed.accountId === null
+		&& (parsed.mailboxId !== null || parsed.messageId !== null)
+	)
 }
 
 /**

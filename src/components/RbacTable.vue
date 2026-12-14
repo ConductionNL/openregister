@@ -24,7 +24,9 @@
 					<td :id="`${uid}-row-public`" class="group-name">
 						<!-- eslint-disable-next-line vue/no-bare-strings-in-template -- the rule's group keyword, not prose -->
 						<span class="group-badge public">public</span>
-						<small>{{ t('openregister', 'Unauthenticated users') }}</small>
+						<small>{{
+							t('openregister', 'Unauthenticated users')
+						}}</small>
 					</td>
 					<td>
 						<NcCheckboxRadioSwitch
@@ -145,7 +147,9 @@
 					<td :id="`${uid}-row-admin`" class="group-name">
 						<!-- eslint-disable-next-line vue/no-bare-strings-in-template -- the Nextcloud group id, not prose -->
 						<span class="group-badge admin">admin</span>
-						<small>{{ t('openregister', 'Always has full access') }}</small>
+						<small>{{
+							t('openregister', 'Always has full access')
+						}}</small>
 					</td>
 					<td>
 						<NcCheckboxRadioSwitch
@@ -178,12 +182,22 @@
 		<div class="rbac-summary">
 			<NcNoteCard v-if="!hasAnyPermissions" type="success">
 				<p>
-					{{ t('openregister', 'Open access: no specific permissions are set, so every organisation member can perform every operation.') }}
+					{{
+						t(
+							'openregister',
+							'Open access: no specific permissions are set, so every organisation member can perform every operation.',
+						)
+					}}
 				</p>
 			</NcNoteCard>
 			<NcNoteCard v-else-if="isRestrictive" type="warning">
 				<p>
-					{{ t('openregister', 'Restrictive access: only the groups chosen here can perform these operations.') }}
+					{{
+						t(
+							'openregister',
+							'Restrictive access: only the groups chosen here can perform these operations.',
+						)
+					}}
 				</p>
 			</NcNoteCard>
 		</div>

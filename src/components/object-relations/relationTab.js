@@ -173,7 +173,12 @@ export function storeRelationTab(useStore) {
 			 */
 			async unlink(ref, changed) {
 				try {
-					await this.store.unlink(this.register, this.schema, this.objectId, ref)
+					await this.store.unlink(
+						this.register,
+						this.schema,
+						this.objectId,
+						ref,
+					)
 					this.$emit(changed, this.items.length)
 				} catch (err) {
 					this.showFailure(err)

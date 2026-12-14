@@ -118,7 +118,10 @@ import {
 import { filterRows } from '../../services/listFilter.js'
 import { sortSchemas } from '../../services/listSort.js'
 import { deleteAction, editAction } from '../../services/menuActions.js'
-import { classificationColumn, classificationLabel } from '../../services/schemaCatalogue.js'
+import {
+	classificationColumn,
+	classificationLabel,
+} from '../../services/schemaCatalogue.js'
 import { timestampColumns } from '../indexPageOptions.js'
 
 /**

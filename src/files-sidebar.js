@@ -34,12 +34,18 @@ let prepared = null
 function prepare() {
 	if (prepared === null) {
 		prepared = Promise.all([
-			import(/* webpackChunkName: "files-sidebar-app" */ './integrations/bootstrap.js'),
-			import(/* webpackChunkName: "files-sidebar-app" */ './services/libraryTranslations.js'),
-		]).then(([{ ensureIntegrationRegistry }, { registerLibraryTranslations }]) => {
-			registerLibraryTranslations()
-			ensureIntegrationRegistry()
-		})
+			import(
+				/* webpackChunkName: "files-sidebar-app" */ './integrations/bootstrap.js'
+			),
+			import(
+				/* webpackChunkName: "files-sidebar-app" */ './services/libraryTranslations.js'
+			),
+		]).then(
+			([{ ensureIntegrationRegistry }, { registerLibraryTranslations }]) => {
+				registerLibraryTranslations()
+				ensureIntegrationRegistry()
+			},
+		)
 	}
 	return prepared
 }
@@ -51,7 +57,12 @@ function prepare() {
  */
 function RegisterObjectsTab() {
 	return prepare()
-		.then(() => import(/* webpackChunkName: "files-sidebar-app" */ './components/files-sidebar/RegisterObjectsTab.vue'))
+		.then(
+			() =>
+				import(
+					/* webpackChunkName: "files-sidebar-app" */ './components/files-sidebar/RegisterObjectsTab.vue'
+				),
+		)
 		.then((module) => module.default)
 }
 
@@ -62,7 +73,12 @@ function RegisterObjectsTab() {
  */
 function ExtractionTab() {
 	return prepare()
-		.then(() => import(/* webpackChunkName: "files-sidebar-app" */ './components/files-sidebar/ExtractionTab.vue'))
+		.then(
+			() =>
+				import(
+					/* webpackChunkName: "files-sidebar-app" */ './components/files-sidebar/ExtractionTab.vue'
+				),
+		)
 		.then((module) => module.default)
 }
 
@@ -73,7 +89,12 @@ function ExtractionTab() {
  */
 function MailThreadTab() {
 	return prepare()
-		.then(() => import(/* webpackChunkName: "files-sidebar-app" */ './components/files-sidebar/MailThreadTab.vue'))
+		.then(
+			() =>
+				import(
+					/* webpackChunkName: "files-sidebar-app" */ './components/files-sidebar/MailThreadTab.vue'
+				),
+		)
 		.then((module) => module.default)
 }
 
@@ -84,7 +105,12 @@ function MailThreadTab() {
  */
 function MailMessageTab() {
 	return prepare()
-		.then(() => import(/* webpackChunkName: "files-sidebar-app" */ './components/files-sidebar/MailMessageTab.vue'))
+		.then(
+			() =>
+				import(
+					/* webpackChunkName: "files-sidebar-app" */ './components/files-sidebar/MailMessageTab.vue'
+				),
+		)
 		.then((module) => module.default)
 }
 
@@ -139,7 +165,9 @@ async function mountTab({ el, fileId }, keys) {
 	const turn = (el[keys.turnKey] || 0) + 1
 	el[keys.turnKey] = turn
 	el[keys.propsKey] = { fileId }
-	const { mountTabApp } = await import(/* webpackChunkName: "files-sidebar-app" */ './files-sidebar/tabApp.js')
+	const { mountTabApp } = await import(
+		/* webpackChunkName: "files-sidebar-app" */ './files-sidebar/tabApp.js'
+	)
 	await mountTabApp({
 		el,
 		appKey: keys.appKey,
@@ -232,7 +260,6 @@ function showTabNode(el, keys) {
  */
 function tabElementClass(keys) {
 	return class extends HTMLElement {
-
 		set node(node) {
 			this._orNode = node
 			this.show()
@@ -253,7 +280,6 @@ function tabElementClass(keys) {
 		show() {
 			showTabNode(this, keys)
 		}
-
 	}
 }
 
@@ -270,7 +296,10 @@ function sidebarTabEnabled(tab, context) {
 	if (!node) {
 		return false
 	}
-	return !tab.enabled || tab.enabled({ id: node.fileid, name: node.basename, mimetype: node.mime })
+	return (
+		!tab.enabled
+		|| tab.enabled({ id: node.fileid, name: node.basename, mimetype: node.mime })
+	)
 }
 
 /**

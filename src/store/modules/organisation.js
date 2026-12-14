@@ -59,7 +59,8 @@ function readPageOrganisations() {
  * @return {object|null} The answer, or null when it is not one.
  */
 function organisationListOrNull(data) {
-	const isList = data !== null && typeof data === 'object' && Array.isArray(data.results)
+	const isList =
+		data !== null && typeof data === 'object' && Array.isArray(data.results)
 	return isList ? data : null
 }
 
@@ -214,7 +215,10 @@ async function fetchJsonOrExplain(endpoint, init) {
  * log, and what it failed to do, for the thrown error.
  */
 const FAILURES = {
-	setActiveOrganisationById: ['setting active organisation', 'set active organisation'],
+	setActiveOrganisationById: [
+		'setting active organisation',
+		'set active organisation',
+	],
 	joinOrganisation: ['joining organisation', 'join organisation'],
 	leaveOrganisation: ['leaving organisation', 'leave organisation'],
 	createOrganisation: ['creating organisation', 'create organisation'],
@@ -594,7 +598,10 @@ export const useOrganisationStore = defineStore('organisation', {
 			const cleanedData = this.cleanOrganisationForSave(organisationData)
 
 			try {
-				const { response, data } = await putOrganisation(organisationId, cleanedData)
+				const { response, data } = await putOrganisation(
+					organisationId,
+					cleanedData,
+				)
 				const savedOrganisation = data.organisation || data
 				applySavedOrganisation(this, { organisationId, savedOrganisation })
 

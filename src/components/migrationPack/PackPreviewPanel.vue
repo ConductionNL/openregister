@@ -166,7 +166,11 @@ export default {
 		 */
 		sampleColumns() {
 			return [
-				{ key: 'id', label: t('openregister', 'Source column'), cellClass: 'cn-cell--wrap' },
+				{
+					key: 'id',
+					label: t('openregister', 'Source column'),
+					cellClass: 'cn-cell--wrap',
+				},
 				{ key: 'value', label: t('openregister', 'Sample value') },
 			]
 		},
@@ -187,8 +191,16 @@ export default {
 		 */
 		fieldColumns() {
 			return [
-				{ key: 'name', label: t('openregister', 'Field'), cellClass: 'cn-cell--wrap' },
-				{ key: 'value', label: t('openregister', 'Value'), cellClass: 'cn-cell--wrap' },
+				{
+					key: 'name',
+					label: t('openregister', 'Field'),
+					cellClass: 'cn-cell--wrap',
+				},
+				{
+					key: 'value',
+					label: t('openregister', 'Value'),
+					cellClass: 'cn-cell--wrap',
+				},
 			]
 		},
 
@@ -199,9 +211,21 @@ export default {
 		 */
 		problemColumns() {
 			return [
-				{ key: 'source', label: t('openregister', 'Source column'), cellClass: 'cn-cell--wrap' },
-				{ key: 'target', label: t('openregister', 'Target field'), cellClass: 'cn-cell--wrap' },
-				{ key: 'message', label: t('openregister', 'Problem'), cellClass: 'cn-cell--wrap' },
+				{
+					key: 'source',
+					label: t('openregister', 'Source column'),
+					cellClass: 'cn-cell--wrap',
+				},
+				{
+					key: 'target',
+					label: t('openregister', 'Target field'),
+					cellClass: 'cn-cell--wrap',
+				},
+				{
+					key: 'message',
+					label: t('openregister', 'Problem'),
+					cellClass: 'cn-cell--wrap',
+				},
 			]
 		},
 
@@ -211,7 +235,10 @@ export default {
 		 * @return {Array<object>} The rows.
 		 */
 		problemRows() {
-			return (this.result?.errors || []).map((problem, id) => ({ ...problem, id }))
+			return (this.result?.errors || []).map((problem, id) => ({
+				...problem,
+				id,
+			}))
 		},
 
 		/**

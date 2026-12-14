@@ -11,7 +11,11 @@ import SearchTrailIndex from './SearchTrailIndex.vue'
  */
 import eventBus from '../../eventBus.js'
 import { navigationStore, searchTrailStore } from '../../store/store.js'
-jest.mock('@nextcloud/dialogs', () => ({ showError: jest.fn(), showInfo: jest.fn(), showSuccess: jest.fn() }))
+jest.mock('@nextcloud/dialogs', () => ({
+	showError: jest.fn(),
+	showInfo: jest.fn(),
+	showSuccess: jest.fn(),
+}))
 beforeEach(() => {
 	showError.mockClear()
 	showInfo.mockClear()
@@ -33,7 +37,11 @@ jest.mock('../../store/store.js', () => ({
 		setSearchTrailItem: jest.fn(),
 	},
 }))
-jest.mock('../../eventBus.js', () => ({ emit: jest.fn(), on: jest.fn(), off: jest.fn() }))
+jest.mock('../../eventBus.js', () => ({
+	emit: jest.fn(),
+	on: jest.fn(),
+	off: jest.fn(),
+}))
 jest.mock('../../components/PaginationComponent.vue', () => ({}))
 jest.mock('../../components/shared/ActionMenu.vue', () => ({}))
 jest.mock('../../components/shared/ListActionsBar.vue', () => ({}))
@@ -56,7 +64,9 @@ function page(extra = {}) {
 	const ctx = {
 		...SearchTrailIndex.data.call({}),
 		t: (app, text, vars) =>
-			vars ? text.replace(/{(\w+)}/g, (m, k) => (k in vars ? vars[k] : m)) : text,
+			vars
+				? text.replace(/{(\w+)}/g, (m, k) => (k in vars ? vars[k] : m))
+				: text,
 		$router: { push: jest.fn() },
 		...extra,
 	}
@@ -91,7 +101,11 @@ describe('headerActions', () => {
 		ctx.refreshSearchTrails = jest.fn()
 
 		const entries = computed.headerActions.call(ctx)
-		expect(entries.map((e) => e.label)).toEqual(['Delete (0)', 'Cleanup old trails', 'Refresh'])
+		expect(entries.map((e) => e.label)).toEqual([
+			'Delete (0)',
+			'Cleanup old trails',
+			'Refresh',
+		])
 		expect(entries[0].hidden).toBe(true)
 
 		entries.forEach((e) => e.run())
@@ -101,7 +115,9 @@ describe('headerActions', () => {
 	})
 
 	it('counts the selection in the bulk delete label', () => {
-		const entries = computed.headerActions.call(page({ selectedSearchTrails: [1, 2] }))
+		const entries = computed.headerActions.call(
+			page({ selectedSearchTrails: [1, 2] }),
+		)
 		expect(entries[0].label).toBe('Delete (2)')
 		expect(entries[0].hidden).toBe(false)
 	})
@@ -198,7 +214,9 @@ describe('store and dialog calls', () => {
 		expect(searchTrailStore.refreshSearchTrailList).toHaveBeenCalledTimes(1)
 		expect(showError).not.toHaveBeenCalled()
 
-		searchTrailStore.refreshSearchTrailList.mockRejectedValueOnce(new Error('down'))
+		searchTrailStore.refreshSearchTrailList.mockRejectedValueOnce(
+			new Error('down'),
+		)
 		await page().loadSearchTrails()
 		expect(showError).toHaveBeenCalledWith('Error loading search trails')
 	})
@@ -207,7 +225,9 @@ describe('store and dialog calls', () => {
 		const ctx = page()
 		ctx.loadSearchTrails = jest.fn()
 		methods.handleFiltersChanged.call(ctx, { user: 'admin' })
-		expect(searchTrailStore.setSearchTrailFilters).toHaveBeenCalledWith({ user: 'admin' })
+		expect(searchTrailStore.setSearchTrailFilters).toHaveBeenCalledWith({
+			user: 'admin',
+		})
 		expect(ctx.loadSearchTrails).toHaveBeenCalledTimes(1)
 	})
 
@@ -273,7 +293,12 @@ describe('viewDetails', () => {
 	})
 
 	it('falls back to ids, N/A and zero, and leaves out absent parameters', () => {
-		page().viewDetails({ register: 1, schema: 2, user: 'u1', created: '2026-03-04T05:06:07Z' })
+		page().viewDetails({
+			register: 1,
+			schema: 2,
+			user: 'u1',
+			created: '2026-03-04T05:06:07Z',
+		})
 		const lines = OC.dialogs.info.mock.calls[0][0].split('\n')
 		expect(lines).toEqual([
 			'Search Term: N/A',
@@ -287,7 +312,11 @@ describe('viewDetails', () => {
 
 		page().viewDetails({ parameters: 'raw' })
 		const other = OC.dialogs.info.mock.calls[1][0].split('\n')
-		expect(other.slice(2, 5)).toEqual(['Register: N/A', 'Schema: N/A', 'User: N/A'])
+		expect(other.slice(2, 5)).toEqual([
+			'Register: N/A',
+			'Schema: N/A',
+			'User: N/A',
+		])
 		expect(other.some((l) => l.startsWith('Parameters'))).toBe(false)
 	})
 })
@@ -295,7 +324,12 @@ describe('viewDetails', () => {
 describe('rerunSearch', () => {
 	it('opens the search page with the term, register, schema and parameters', () => {
 		const ctx = page()
-		ctx.rerunSearch({ searchTerm: 'tax', register: 1, schema: 2, parameters: '{"page":3,"schema":9}' })
+		ctx.rerunSearch({
+			searchTerm: 'tax',
+			register: 1,
+			schema: 2,
+			parameters: '{"page":3,"schema":9}',
+		})
 		expect(ctx.$router.push).toHaveBeenCalledWith({
 			name: 'search',
 			query: { q: 'tax', register: 1, schema: 9, page: 3 },
@@ -305,10 +339,25 @@ describe('rerunSearch', () => {
 
 	it('merges object parameters and ignores unreadable ones', () => {
 		const ctx = page()
-		ctx.rerunSearch({ searchTerm: 'a', register: 1, schema: 2, parameters: { limit: 5 } })
-		ctx.rerunSearch({ searchTerm: 'b', register: 1, schema: 2, parameters: '{broken' })
+		ctx.rerunSearch({
+			searchTerm: 'a',
+			register: 1,
+			schema: 2,
+			parameters: { limit: 5 },
+		})
+		ctx.rerunSearch({
+			searchTerm: 'b',
+			register: 1,
+			schema: 2,
+			parameters: '{broken',
+		})
 		expect(ctx.$router.push.mock.calls).toEqual([
-			[{ name: 'search', query: { q: 'a', register: 1, schema: 2, limit: 5 } }],
+			[
+				{
+					name: 'search',
+					query: { q: 'a', register: 1, schema: 2, limit: 5 },
+				},
+			],
 			[{ name: 'search', query: { q: 'b', register: 1, schema: 2 } }],
 		])
 	})
@@ -362,7 +411,9 @@ describe('filters and cleanup result', () => {
 
 		methods.handleFiltersChanged.call(ctx, { term: 'zaak' })
 
-		expect(searchTrailStore.setSearchTrailFilters).toHaveBeenCalledWith({ term: 'zaak' })
+		expect(searchTrailStore.setSearchTrailFilters).toHaveBeenCalledWith({
+			term: 'zaak',
+		})
 		expect(ctx.loadSearchTrails).toHaveBeenCalledTimes(1)
 	})
 

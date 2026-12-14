@@ -16,7 +16,14 @@ import axios from '@nextcloud/axios'
 import { generateUrl } from '@nextcloud/router'
 
 /** The file extensions the server reads as record files (RecordFileReader::formatOf). */
-export const RECORD_FILE_EXTENSIONS = ['csv', 'tsv', 'tab', 'xlsx', 'jsonl', 'ndjson']
+export const RECORD_FILE_EXTENSIONS = [
+	'csv',
+	'tsv',
+	'tab',
+	'xlsx',
+	'jsonl',
+	'ndjson',
+]
 
 /**
  * Whether a file is one the record import reads, by its extension only.
@@ -48,7 +55,10 @@ export function isRecordFile(file) {
  * @return {string} The URL.
  */
 function importUrl(register, schema, suffix = '') {
-	return generateUrl('/apps/openregister/api/v1/record-import/{register}/{schema}' + suffix, { register, schema })
+	return generateUrl(
+		'/apps/openregister/api/v1/record-import/{register}/{schema}' + suffix,
+		{ register, schema },
+	)
 }
 
 /**
@@ -104,7 +114,11 @@ function progress(onProgress) {
  * @spec openspec/specs/widget-record-import/spec.md#requirement-column-mapping-must-be-confirmed-never-inferred-silently
  */
 export async function proposeMapping({ register, schema, file, onProgress }) {
-	const response = await axios.post(importUrl(register, schema, '/mapping'), body(file), progress(onProgress))
+	const response = await axios.post(
+		importUrl(register, schema, '/mapping'),
+		body(file),
+		progress(onProgress),
+	)
 	return response.data
 }
 
@@ -116,8 +130,20 @@ export async function proposeMapping({ register, schema, file, onProgress }) {
  *
  * @spec openspec/specs/widget-record-import/spec.md#requirement-a-dry-run-must-report-outcomes-without-writing
  */
-export async function dryRunImport({ register, schema, file, decisions, identifier, onProgress, progressToken }) {
-	const response = await axios.post(importUrl(register, schema, '/dry-run'), body(file, decisions, identifier, progressToken), progress(onProgress))
+export async function dryRunImport({
+	register,
+	schema,
+	file,
+	decisions,
+	identifier,
+	onProgress,
+	progressToken,
+}) {
+	const response = await axios.post(
+		importUrl(register, schema, '/dry-run'),
+		body(file, decisions, identifier, progressToken),
+		progress(onProgress),
+	)
 	return response.data
 }
 
@@ -129,8 +155,20 @@ export async function dryRunImport({ register, schema, file, decisions, identifi
  *
  * @spec openspec/specs/widget-record-import/spec.md#requirement-a-record-import-must-write-through-the-streaming-path
  */
-export async function runImport({ register, schema, file, decisions, identifier, onProgress, progressToken }) {
-	const response = await axios.post(importUrl(register, schema), body(file, decisions, identifier, progressToken), progress(onProgress))
+export async function runImport({
+	register,
+	schema,
+	file,
+	decisions,
+	identifier,
+	onProgress,
+	progressToken,
+}) {
+	const response = await axios.post(
+		importUrl(register, schema),
+		body(file, decisions, identifier, progressToken),
+		progress(onProgress),
+	)
 	return response.data
 }
 
@@ -160,7 +198,9 @@ export function initialDecisions(proposal) {
  * @spec openspec/specs/widget-record-import/spec.md#requirement-column-mapping-must-be-confirmed-never-inferred-silently
  */
 export function undecidedColumns(decisions) {
-	return Object.keys(decisions ?? {}).filter((column) => decisions[column] === undefined || decisions[column] === '')
+	return Object.keys(decisions ?? {}).filter(
+		(column) => decisions[column] === undefined || decisions[column] === '',
+	)
 }
 
 /**
@@ -178,7 +218,10 @@ export function failedRowsFile(result, fileName) {
 	}
 
 	const base = String(fileName ?? 'records').replace(/\.[^.]*$/, '')
-	return { name: `${base}-failed.csv`, blob: new Blob([result.failedRows], { type: 'text/csv;charset=utf-8' }) }
+	return {
+		name: `${base}-failed.csv`,
+		blob: new Blob([result.failedRows], { type: 'text/csv;charset=utf-8' }),
+	}
 }
 
 /**
@@ -202,7 +245,11 @@ export function newProgressToken() {
  */
 export async function fetchImportProgress(token) {
 	try {
-		const response = await axios.get(generateUrl('/apps/openregister/api/v1/record-import/progress/{token}', { token }))
+		const response = await axios.get(
+			generateUrl('/apps/openregister/api/v1/record-import/progress/{token}', {
+				token,
+			}),
+		)
 		return response.data
 	} catch (failure) {
 		if (failure?.response?.status === 404) {
