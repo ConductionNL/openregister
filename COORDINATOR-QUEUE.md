@@ -17413,3 +17413,4 @@ MERGE PLEASE launchpad#4339 (cov-pw-launchpad: announcement cards e2e, 4 scenari
 - 2026-12-14T00:19:42Z or-unit-U01 size-service: PR 15778 files DepartmentMatrixValidator SubjectDraftTextIndex php size>15 15.882% -> 15.852% (pool cx-3) [skip ci]
 - 2026-12-14T00:21:07Z dossiq-d1 HALTED (dany; APP-LANE-START HALT in force, no WORKER=; no unpushed work, no leases held, no new work started) [skip ci]
 - 2026-12-14T00:21:20Z helper-learniq-1 (cloud helper learniq 1 clyde, routine trig_01SrxAJ83SSAcRidifLzWE7J) HALTED (HELPER-LANE.md halt notice; no WORKER=; nothing unpushed, no lease held, no work started; routine still fires hourly after the 13 Dec halt) [skip ci]
+- 2026-12-14T00:21:40Z or-unit-U01 size-service: PR 15779 files RequestMetricsRecorder php size>15 15.882% -> 15.867% (pool cx-3) [skip ci]
