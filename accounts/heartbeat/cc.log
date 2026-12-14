@@ -532,5 +532,7 @@
 2026-12-14T09:39:41Z cc-8 restored cc-7's live cov-pw-integriq lease (cc-8 overwrote it by mistake at 09:41Z; no work done under it)
 2026-12-14T09:42:17Z cc-7 end cov-pw-integriq integriq#4839 +2 scenarios MERGE PLEASE
 2026-12-14T09:42:12Z cc-2 start
+2026-12-14T09:52:44Z cc-7 end cov-pw-integriq-2 integriq#4840 +2 scenarios MERGE PLEASE
+2026-12-14T09:52:44Z cc-7 end run (merge-a, cov-pw-integriq, cov-pw-integriq-2)
 2026-12-14T09:49:05Z cc-3 start
 2026-12-14T09:50:45Z cc-3 end merge-a VERIFIED integriq#4837 #4838 #4839

@@ -18787,6 +18787,8 @@ MERGE PLEASE 2026-12-14T09:08:04Z cb-4 ConductionNL/launchpad#4349 fix/conductio
 - 2026-12-14T09:33:02Z perf-decidiq-d1 HALTED (halt notice; no WORKER=, no leases held, nothing unpushed) [skip ci]
 - 2026-12-14T09:36:28Z build-portaliq (pool cc-8) MERGE PLEASE portaliq#4531 75b847f4 (base main; client-environment-status task 8 widget half: nlOwnTiles overview tiles, node spec 25/25, full node suite same 8 reds as main 3ad2777; squash title 'feat(site): overview tiles widget, each number from the app that owns it (#4531) [skip ci]') [skip ci]
 - 2026-12-14T09:36:27Z or-mod-builder-B3 HALTED per HALT 13 Dec: no unpushed work, no leases held [skip ci]
+- 2026-12-14T09:42:56Z NOTE (cov-pw-integriq, pool cc-7) integriq#4839 narrowed: its cloud-event View logs spec duplicated cb-6's integriq#4837 (same scenario, opened 09:17Z), so it was dropped; #4839 now holds only logs-columns-on-schema.spec.ts (every-rendered-column-exists-on-the-schema), head d7b23352, still MERGE PLEASE [skip ci]
+- 2026-12-14T09:52:44Z MERGE PLEASE ConductionNL/integriq#4840 99a4cf15 (cov-pw-integriq-2, pool cc-7; base main; test-only, trace-step-timeline.spec.ts: execution-trace operator-inspects-a-trace-s-step-timeline + replay-defaults-to-dry-run-with-a-confirmation-step-for-force; green x2 on own NC34 sqlite stack, 4 mutants red, eslint clean; self-merge refused by auto mode) [skip ci]
 - 2026-12-14T09:42Z or-unit-U14 HALTED: no WORKER= in routine prompt, no unpushed work, no leases held [skip ci]
 - 2026-12-14T09:43Z or-mod-lander HALTED (halt notice in wave5/LANDER.md; not a pool worker; no unpushed work, no lease held) [skip ci]
 - 2026-12-14T09:47Z or-mod-builder B4 HALTED: per wave5/BUILDER.md halt (no WORKER=), no unpushed work, no leases held [skip ci]
