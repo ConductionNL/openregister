@@ -1474,10 +1474,10 @@ class FileService implements FileServiceInterface, FileHandlerSupportInterface, 
 		ObjectEntity|string|null $objectEntity = null,
 		?string $fileName = null,
 	): File {
-		$target = self::fileTargetOf(target: $target, objectEntity: $objectEntity, registerId: $registerId);
-		$upload = self::fileUploadOf(
-			upload: $upload,
-			fileName: $fileName,
+		// A value object wins; otherwise the object and file name passed by name win over the positional ones.
+		$target = $target instanceof FileTarget ? $target : self::fileTargetFor(object: $objectEntity ?? $target, registerId: $registerId);
+		$upload = $upload instanceof FileUpload ? $upload : self::namedUpload(
+			name: $fileName ?? $upload,
 			unnamed: new FileUpload(fileName: '', content: $content, share: $share, tags: $tags)
 		);
 		if ($target === null || $upload === null) {
@@ -1488,53 +1488,37 @@ class FileService implements FileServiceInterface, FileHandlerSupportInterface, 
 	}//end addFile()
 
 	/**
-	 * The FileTarget of an addFile() call: the one given, else the object (named before positional) and register.
+	 * The FileTarget of an addFile() call given without one: the object and the register.
 	 *
-	 * @param FileTarget|ObjectEntity|string|null $target       The FileTarget, or the release's positional object or id.
-	 * @param ObjectEntity|string|null            $objectEntity The object (or its id) passed by name.
-	 * @param int|string|null                     $registerId   The register, when the object does not name it.
+	 * @param ObjectEntity|string|null $object     The object (or its id), named before positional.
+	 * @param int|string|null          $registerId The register, when the object does not name it.
 	 *
 	 * @return FileTarget|null Null when no object was given.
 	 */
-	private static function fileTargetOf(
-		FileTarget|ObjectEntity|string|null $target,
-		ObjectEntity|string|null $objectEntity,
-		int|string|null $registerId,
-	): ?FileTarget {
-		if ($target instanceof FileTarget) {
-			return $target;
-		}
-
-		$object = $objectEntity ?? $target;
+	private static function fileTargetFor(ObjectEntity|string|null $object, int|string|null $registerId): ?FileTarget {
 		if ($object === null) {
 			return null;
 		}
 
 		return new FileTarget(object: $object, registerId: $registerId);
-	}//end fileTargetOf()
+	}//end fileTargetFor()
 
 	/**
-	 * The FileUpload of an addFile() or saveFile() call: the one given, else the file name (named before
-	 * positional) with the published contract's content, share toggle and tags.
+	 * The FileUpload of an addFile() or saveFile() call given without one: the file name with the
+	 * published contract's content, share toggle and tags.
 	 *
-	 * @param FileUpload|string|null $upload   The FileUpload, or the release's positional file name.
-	 * @param string|null            $fileName The file name passed by name.
-	 * @param FileUpload             $unnamed  The content, share toggle and tags of the published contract.
+	 * @param string|null $name    The file name, named before positional.
+	 * @param FileUpload  $unnamed The content, share toggle and tags of the published contract.
 	 *
 	 * @return FileUpload|null Null when no file name was given.
 	 */
-	private static function fileUploadOf(FileUpload|string|null $upload, ?string $fileName, FileUpload $unnamed): ?FileUpload {
-		if ($upload instanceof FileUpload) {
-			return $upload;
-		}
-
-		$name = $fileName ?? $upload;
+	private static function namedUpload(?string $name, FileUpload $unnamed): ?FileUpload {
 		if ($name === null) {
 			return null;
 		}
 
 		return new FileUpload(fileName: $name, content: $unnamed->content, share: $unnamed->share, tags: $unnamed->tags);
-	}//end fileUploadOf()
+	}//end namedUpload()
 
 	/**
 	 * Save a file to an object's folder (create new or update existing).
@@ -1570,9 +1554,9 @@ class FileService implements FileServiceInterface, FileHandlerSupportInterface, 
 		array $tags = [],
 		?string $fileName = null,
 	): File {
-		$upload = self::fileUploadOf(
-			upload: $upload,
-			fileName: $fileName,
+		// A FileUpload wins; otherwise the file name passed by name wins over the positional one.
+		$upload = $upload instanceof FileUpload ? $upload : self::namedUpload(
+			name: $fileName ?? $upload,
 			unnamed: new FileUpload(fileName: '', content: $content, share: $share, tags: $tags)
 		);
 		if ($upload === null) {
