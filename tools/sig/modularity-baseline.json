@@ -1,5 +1,8 @@
 {
- "against_order": [],
+ "against_order": [
+  "lib/Service/Aggregation/AggregationRunner.php -> lib/Kernel/Contracts/Search/AggregationCacheInterface.php",
+  "lib/Service/GraphQL/ListAggregations.php -> lib/Kernel/Contracts/Search/TimeseriesRequestValidatorInterface.php"
+ ],
  "exposed_files": [
   "lib/AppHost/AppHostRegistrar.php",
   "lib/AppHost/FeatureToggleRegistrar.php",
@@ -379,7 +382,6 @@
   "lib/Kernel/Contracts/AdministratorCheck.php",
   "lib/Kernel/Contracts/AgentInterface.php",
   "lib/Kernel/Contracts/AgentMapperInterface.php",
-  "lib/Kernel/Contracts/AggregationCacheInterface.php",
   "lib/Kernel/Contracts/AlwaysMatchOverrideInterface.php",
   "lib/Kernel/Contracts/AnonymisationMethodsInterface.php",
   "lib/Kernel/Contracts/AppContainerFinderInterface.php",
@@ -458,6 +460,7 @@
   "lib/Kernel/Contracts/Core/AuditFlowHop.php",
   "lib/Kernel/Contracts/Core/AuditRecorderInterface.php",
   "lib/Kernel/Contracts/Core/AuditRowInsertInterface.php",
+  "lib/Kernel/Contracts/Core/AuditTrailResaveInterface.php",
   "lib/Kernel/Contracts/Core/AuditedObject.php",
   "lib/Kernel/Contracts/Core/AuthRateLimitCeilingInterface.php",
   "lib/Kernel/Contracts/Core/BulkRowRefusalsInterface.php",
@@ -501,6 +504,7 @@
   "lib/Kernel/Contracts/Core/JobRunRecordingInterface.php",
   "lib/Kernel/Contracts/Core/LifecycleStatesKeeperInterface.php",
   "lib/Kernel/Contracts/Core/ListenerDeferralInterface.php",
+  "lib/Kernel/Contracts/Core/MagicTableResaveInterface.php",
   "lib/Kernel/Contracts/Core/ManagedFoldersInterface.php",
   "lib/Kernel/Contracts/Core/MigrationPackDefinitionsInterface.php",
   "lib/Kernel/Contracts/Core/NodeRightsMapInterface.php",
@@ -811,6 +815,7 @@
   "lib/Kernel/Contracts/SchemaReadCheckInterface.php",
   "lib/Kernel/Contracts/SchemaReadRightInterface.php",
   "lib/Kernel/Contracts/SchemaWriteRightsInterface.php",
+  "lib/Kernel/Contracts/Search/AggregationCacheInterface.php",
   "lib/Kernel/Contracts/Search/EmbeddingAdministrationInterface.php",
   "lib/Kernel/Contracts/Search/EmbeddingProbe.php",
   "lib/Kernel/Contracts/Search/FileScopeInterface.php",
@@ -821,6 +826,7 @@
   "lib/Kernel/Contracts/Search/SearchBackendSettingsInterface.php",
   "lib/Kernel/Contracts/Search/SearchJobHandlesInterface.php",
   "lib/Kernel/Contracts/Search/SearchScopesInterface.php",
+  "lib/Kernel/Contracts/Search/TimeseriesRequestValidatorInterface.php",
   "lib/Kernel/Contracts/Search/UnifiedSearchProviders.php",
   "lib/Kernel/Contracts/Search/VectorIndexInterface.php",
   "lib/Kernel/Contracts/Search/VectorSearchInterface.php",
@@ -849,7 +855,6 @@
   "lib/Kernel/Contracts/TimerAnchorMove.php",
   "lib/Kernel/Contracts/TimerChange.php",
   "lib/Kernel/Contracts/TimerSubjectRef.php",
-  "lib/Kernel/Contracts/TimeseriesRequestValidatorInterface.php",
   "lib/Kernel/Contracts/TwigSandboxFilters.php",
   "lib/Kernel/Contracts/UnavailableServiceExceptionInterface.php",
   "lib/Kernel/Contracts/UploadMalwareCheckInterface.php",
@@ -1300,14 +1305,14 @@
  "exposed_loc": {
   "Compliance": 2000,
   "Configuration": 541,
-  "Core": 20544,
+  "Core": 20573,
   "Files": 286,
   "Integrations": 2211,
-  "Kernel": 12852,
+  "Kernel": 12839,
   "Notifications": 1215,
   "Platform": 0,
   "Processes": 691,
-  "Search": 401
+  "Search": 423
  },
  "kernel_files": [
   "lib/BulkAction/BulkActionInterface.php",
@@ -1598,7 +1603,6 @@
   "lib/Kernel/Contracts/AdministratorCheck.php",
   "lib/Kernel/Contracts/AgentInterface.php",
   "lib/Kernel/Contracts/AgentMapperInterface.php",
-  "lib/Kernel/Contracts/AggregationCacheInterface.php",
   "lib/Kernel/Contracts/AlwaysMatchOverrideInterface.php",
   "lib/Kernel/Contracts/AnonymisationMethodsInterface.php",
   "lib/Kernel/Contracts/AppContainerFinderInterface.php",
@@ -1801,7 +1805,6 @@
   "lib/Kernel/Contracts/TimerAnchorMove.php",
   "lib/Kernel/Contracts/TimerChange.php",
   "lib/Kernel/Contracts/TimerSubjectRef.php",
-  "lib/Kernel/Contracts/TimeseriesRequestValidatorInterface.php",
   "lib/Kernel/Contracts/TwigSandboxFilters.php",
   "lib/Kernel/Contracts/UnavailableServiceExceptionInterface.php",
   "lib/Kernel/Contracts/UploadMalwareCheckInterface.php",
@@ -1971,7 +1974,7 @@
   "lib/Support/RouteUrlTemplate.php",
   "lib/Support/UnknownFilterKeys.php"
  ],
- "kernel_loc": 14959,
- "total_loc": 570444,
- "violation_degree": 0.003
+ "kernel_loc": 14946,
+ "total_loc": 570680,
+ "violation_degree": 0.0034
 }
