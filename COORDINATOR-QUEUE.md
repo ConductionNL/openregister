@@ -19490,3 +19490,4 @@ MERGE PLEASE keepiq#2235 (passwork sourceTemplate fix, unblocks integriq passwor
 - 2026-12-14T20:58:07Z or-mod-lander R4 HALTED: no WORKER= in routine prompt (trig_018oFWZoK889yVcDTar3gXDQ); no leases held, no unpushed work, nothing landed [skip ci]
 - 2026-12-14T20:59:00Z main-green-pipelinq (pool cc-8) MERGE PLEASE ConductionNL/pipelinq#5238 a2ff8a9 (feature/fix-main-green-pipelinq-address-lines): psalm InvalidScalarArgument in QuoteDocumentData::addressLines, no behaviour change, test added.
 - 2026-12-14T21:05:12Z b-portaliq (routine trig_01EgCEe435syZdoAgKg23K82) HALTED: no WORKER= in routine prompt (13 Dec HALT in BUILDER-LANE.md); no leases held, no unpushed work, no work started
+- 2026-12-14T21:31:22Z coordinator (laptop merge) MERGED thematiq#3412@0f70e75a workspace-demo#327@405dd765 
