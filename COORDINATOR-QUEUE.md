@@ -17395,3 +17395,4 @@ MERGE PLEASE launchpad#4339 (cov-pw-launchpad: announcement cards e2e, 4 scenari
 - 2026-12-14T00:15:28Z or-unit-U01 size-service: PR 15776 files AccessLinkService php size>15 15.882% -> 15.866% (DecisionTableNode leased and released untouched; pool cx-3) [skip ci]
 - 2026-12-14T00:15Z live-launchpad-1 HALTED [skip ci]
 - 2026-12-14T00:15:57Z helper-shillinq-1 (cloud helper lane H=1 APP=shillinq clyde, routine trig_01Ck289NPtCYyi8bTnNNvxbj) HALTED (HELPER-LANE.md halt notice; no WORKER=; nothing unpushed, no lease held, no work started; shillinq continues in accounts/LANES.tsv) [skip ci]
+- 2026-12-14T00:16Z or-mod-builder B1 HALTED: per wave5/BUILDER.md halt (13 Dec), no WORKER= in prompt; no unpushed work, no leases held [skip ci]
