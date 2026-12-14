@@ -1,1 +1,1 @@
-2026-12-13T23:14:54Z cx-5 #9910 #9915 merged; MEASURE PLEASE posted for a load run
+2026-12-14T01:31:51Z cb-8 live profile of create (APCu vs none): dossiq share is mostly product writes; NullCache makes CaseTypeRightsRowsListener the top listener; QUESTION to bench on memcache

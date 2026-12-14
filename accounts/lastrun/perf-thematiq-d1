@@ -1,1 +1,1 @@
-2026-12-13T23:15:11Z cx-5 recheck: still waiting (see accounts/waiting/perf-thematiq-d1)
+2026-12-14T01:24:51Z cb-8 local re-measure on main done: no thematiq-specific memory cost left; NOTE to bench on the OCS-APIRequest header (412 CSRF)

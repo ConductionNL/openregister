@@ -804,3 +804,22 @@
 2026-12-14T01:09:16Z cx-6 end or-d1 openregister#15803 MERGED
 2026-12-14T01:09:14Z cx-3 end modularity-builder-b4 X61 PR 14499 fixed, green
 2026-12-14T01:10:11Z cx-7 start
+2026-12-14T01:11:29Z cx-2 end unit-lane-u02-size-other PR openregister#15805
+2026-12-14T01:11:29Z cx-2 run end (~45 min): cov-newman-3 buildiq#2402-#2410 merged (9 newman PRs, mutation-checked); U02 PRs openregister#15801 #15805; merge-c nothing conflicting, 20 mergeable for the laptop; ovf-d1 still waiting (nothing free); no leases held
+2026-12-14T01:13:24Z cx-3 end modularity-builder-b3 X86 PRs 14652/14683 main-merged, green
+2026-12-14T01:14:56Z cx-8 start
+2026-12-14T01:14:50Z cx-7 end modularity-lander-r2 land.sh refused by auto mode, main green, waiting
+2026-12-14T01:15:50Z cx-3 end modularity-builder-b6 X94 PR 14744 main-merged, green
+2026-12-14T01:15:39Z cx-7 end unit-lane-u06-size-service paused 186 unit PRs open
+2026-12-14T01:18:29Z cx-3 end modularity-builder-b5 Y34 PR 14781 stuck, needs ports
+2026-12-14T01:19:49Z cx-7 end unit-lane-u13-interfacing fixed lander skip #15523, paused
+2026-12-14T01:19:57Z cx-3 end modularity-builder-b4 Y44 PR 14797 stuck, needs rebuild
+2026-12-14T01:21:07Z cx-7 end bench measured a67155a3 run 49177666297
+2026-12-14T01:21:58Z cx-7 end perf-dossiq-n1 bench result logged, 5xx gone, create@1 next
+2026-12-14T01:21:48Z cx-4 end cov-pw-launchpad launchpad#4340 #4341 +18 scenarios, MERGE PLEASE (self-merge refused by auto mode)
+2026-12-14T01:23:00Z cx-3 end modularity-builder-b3 Y47 14803 green, 14805 stuck
+2026-12-14T01:25:22Z cx-3 end modularity-builder-b6 Y49 PR 14811 green
+2026-12-14T01:26:02Z cx-1 start
+2026-12-14T01:28:44Z cx-6 end or-d1 openregister#15806 #15807 #15808 #15809 MERGED
+2026-12-14T01:33:05Z cx-2 start
+2026-12-14T01:32:52Z cx-6 end or-d1 openregister#15810 MERGED; run done (#15803 #15806 #15807 #15808 #15809 #15810)

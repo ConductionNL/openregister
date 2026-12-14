@@ -1,1 +1,1 @@
-2026-12-13T23:15:11Z still waits on a bench answer to the 16:52:43Z NOTE (no MEASURE request since; checked by cx-5)
+2026-12-14T01:32:56Z waits on a new fleet bench run of thematiq at 100 users (local re-measure on main: no thematiq-specific memory cost left; runner already uses APCu+Redis and the OCS header)

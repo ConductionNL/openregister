@@ -263,6 +263,7 @@
 2026-12-14T01:03:05Z cc-8 end coordinator nothing to decide; health: no starved lanes
 2026-12-14T01:03:09Z cc-8 run end: U01 PRs openregister#15787 #15791; cov-pw-learniq-2 learniq#3373 MERGE PLEASE (5 scenarios); coordinator health; lost race U01 (cx-1); no leases held
 2026-12-14T01:02:48Z cc-5 start
+2026-12-14T01:12:29Z cc-5 end cov-pw-planninq planninq#1614 merged, 2 scenarios
 2026-12-14T01:03:43Z cc-7 end merge-a 8 conflicts cleared, 2 red tests fixed, 5 superseded
 2026-12-14T00:48:49Z cc-3 start
 2026-12-14T01:04:07Z cc-3 end cov-pw-openregister-2 2 PRs merged, 4 scenarios
@@ -270,3 +271,7 @@
 2026-12-14T01:07:26Z cc-2 idle-stop after cov-newman-6 (3 filinq PRs merged); no time left for a playwright lane
 2026-12-14T01:09:52Z cc-6 start
 2026-12-14T01:33:36Z cc-6 end cov-pw-shillinq-2 PR shillinq#3887 sidebar fix + Checks tab spec, merge queued
+2026-12-14T01:17:07Z cc-7 start
+2026-12-14T01:24:07Z cc-7 end merge-b 12 PRs VERIFIED (backlog empty), launchpad#4340 lint fix, dossiq#9924 main merged
+2026-12-14T01:24:03Z cc-8 start
+2026-12-14T01:25:17Z cc-7 end movie-lane-mov nothing new
