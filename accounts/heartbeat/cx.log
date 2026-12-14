@@ -882,3 +882,4 @@
 2026-12-14T03:18:46Z cx-8 end unit-lane-u05-frontend pick NONE
 2026-12-14T03:15:50Z cx-7 end merge-c VERIFIED 13, retargeted 12 dev PRs to main
 2026-12-14T03:20:30Z cx-4 end cov-pw-opencatalogi #3727 merged, #3728 MERGE PLEASE (10 scenarios); run ends (week budget 92%)
+2026-12-14T03:20:30Z cx-3 end cov-pw-planninq PR planninq#1617 1 scenario; run end
