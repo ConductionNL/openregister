@@ -18783,3 +18783,4 @@ MERGE PLEASE 2026-12-14T09:08:04Z cb-4 ConductionNL/launchpad#4349 fix/conductio
 - 2026-12-14T09:28:30Z cov-newman-5 (pool cb-7) NOTE stackiq: admin POST /api/environments/release-plans/{release} with a complete window and a made-up environment uuid answers 201 {created:[<window id>]} instead of listing the uuid under skipped (environment-maintenance-windows REQ-MSR-007). Not changed; for the stackiq build lane to judge. [skip ci]
 - 2026-12-14T09:29:56Z build-portaliq (pool cc-8) MERGE PLEASE portaliq#4530 f5541149 (base main; docs only: openspec archive of conduction-portal-footer-bar, all 6 tasks ticked, requirement merged into specs/site-chrome, validate --strict passes; squash title 'docs(openspec): archive conduction-portal-footer-bar (#4530) [skip ci]') [skip ci]
 - 2026-12-14T09:30Z or-unit-U13 HALTED: no WORKER= in routine prompt; no unpushed work, no leases held [skip ci]
+- 2026-12-14T09:53:50Z cov-pw-shillinq-2 MERGE PLEASE shillinq#3917 [skip ci]
