@@ -120,3 +120,8 @@ Status: in progress (1 of the affected apps has a PR).
 - psalm + phpstan: lib/AppInfo/Application.php:311/318 pass `$accessGuard` to OCA\OpenRegister\AppHost\Controller\GenericMetricsController::__construct, which the openregister version used in CI does not accept (expects 4 args). Cross-app signature drift between openregister and planninq; needs a decision on which side moves. Other apps calling GenericMetricsController may show the same.
 - phpmd exit 2: not yet read. Security (composer): guzzle fixed in #1629 (merged); re-check after dispatch.
 - 2026-12-14T17:41Z cc-8: opencatalogi has the same skip (`&& (github.event_name != 'pull_request')`): fixed in opencatalogi#3739 (MERGE PLEASE).
+
+## main-green-dossiq note (cc-4, 2026-12-14T18:57:16Z)
+- check:schema-l10n is green on current dossiq main (5932 strings, 0 uncovered); no work needed.
+- check:debt-ratchet is red on current main: eslint.inlineDisables 9 (baseline 7), phpmd.suppressWarnings 35 (30), phpunit.skips 9 (6), psalm.inlineSuppressions 252 (249). eslint suppressedViolations fell 136 to 131, so baseline file can also be lowered. Fix = remove the 14 hidden findings in code (node scripts/debt-ratchet.js --list), not raise the baseline without a reviewer. Not done by cc-4 (needs code changes across ~14 sites plus psalm/phpstan/phpmd stack).
+- Latest completed non-cancelled main run is still the 14 Dec 10:53Z dispatch; later pushes were cancelled by newer pushes, so a fresh dispatch is needed to see what is still red (psalm, phpstan, phpmd, hydra, newman, phpunit, e2e).
