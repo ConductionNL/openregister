@@ -1,1 +1,1 @@
-2026-12-13T22:21:49Z cx-5 PR openregister#15729 (recording builders as stubs: golden test 368 -> 106 MB, trait subset 427 -> 161 MB); waiting on merge + CI
+2026-12-14T02:12:01Z cx-7 dispatched Code Quality 49196744018 on main after #15729 merge; waiting on its result

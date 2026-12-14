@@ -1,1 +1,1 @@
-2026-12-14T00:30:08Z cx-7 MERGED #15782 (search-trail export/destroyMultiple newman depth); export bug fix PR #15785 MERGE PLEASE
+2026-12-14T02:17:07Z cc-5 MERGED openregister#15816 #15818 #15819 (webhook depth, API discovery depth, per-user surface depth newman collections; 75 req/150 asserts, mutation-checked)
