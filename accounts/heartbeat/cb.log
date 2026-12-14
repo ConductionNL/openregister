@@ -662,3 +662,4 @@
 2026-12-14T16:47:32Z cb-2 start main-green-larpinq
 2026-12-14T16:48:24Z cb-2 end main-green-larpinq no change, no API access to larpinq
 2026-12-14T16:48:39Z cb-8 end env-keepiq-share-sender 1.2-1.4+2.2 done, next 2.1
+2026-12-14T16:50:33Z cb-7 end new-unit-bounds .github#1062 openregister#15928 finished; run end
