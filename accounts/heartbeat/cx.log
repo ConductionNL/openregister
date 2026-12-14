@@ -808,3 +808,4 @@
 2026-12-14T01:11:29Z cx-2 run end (~45 min): cov-newman-3 buildiq#2402-#2410 merged (9 newman PRs, mutation-checked); U02 PRs openregister#15801 #15805; merge-c nothing conflicting, 20 mergeable for the laptop; ovf-d1 still waiting (nothing free); no leases held
 2026-12-14T01:13:24Z cx-3 end modularity-builder-b3 X86 PRs 14652/14683 main-merged, green
 2026-12-14T01:14:56Z cx-8 start
+2026-12-14T01:14:50Z cx-7 end modularity-lander-r2 land.sh refused by auto mode, main green, waiting
