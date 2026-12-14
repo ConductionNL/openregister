@@ -36,6 +36,7 @@ const API = '/index.php/apps/openregister/api'
 const RUN = randomBytes(4).toString('hex')
 const GROUP = `links-${RUN}`
 const MEMBER = `links-member-${RUN}`
+const OUTSIDER = `links-outsider-${RUN}`
 const PASS = `Fictief-${RUN}-2026!`
 const VIEW = `Besluitenlijst ${RUN}`
 const LABEL = `Advies ${RUN}`
@@ -71,6 +72,8 @@ let anon: APIRequestContext
 let viewId = ''
 let target: SeededTarget
 let anchor = ''
+let linkId = 0
+let outsider: APIRequestContext
 
 test.describe('a manager sees and ends a member\'s link on a view', () => {
 	test.describe.configure({ mode: 'serial' })
@@ -83,6 +86,9 @@ test.describe('a manager sees and ends a member\'s link on a view', () => {
 		expect((await admin.post('/ocs/v2.php/cloud/groups?format=json', { data: { groupid: GROUP } })).ok()).toBeTruthy()
 		expect((await admin.post('/ocs/v2.php/cloud/users?format=json', { data: { userid: MEMBER, password: PASS, groups: [GROUP] } })).ok()).toBeTruthy()
 		member = await contextFor(MEMBER, PASS)
+		// Not in the view's group: may not publish the view.
+		expect((await admin.post('/ocs/v2.php/cloud/users?format=json', { data: { userid: OUTSIDER, password: PASS } })).ok()).toBeTruthy()
+		outsider = await contextFor(OUTSIDER, PASS)
 
 		// A view link needs a bound: a register and schema the view selects from.
 		target = await seedRegisterWithSchema(admin, makeRunId())
@@ -110,7 +116,9 @@ test.describe('a manager sees and ends a member\'s link on a view', () => {
 			},
 		})
 		expect(mint.ok(), `member mint: ${await mint.text()}`).toBeTruthy()
-		anchor = (await mint.json()).anchor
+		const minted = await mint.json()
+		anchor = minted.anchor
+		linkId = Number(minted.id)
 
 		// Somebody without an account opens it once.
 		const opened = await anon.get(`${API}/public/links/${anchor}`)
@@ -120,8 +128,29 @@ test.describe('a manager sees and ends a member\'s link on a view', () => {
 	test.afterAll(async () => {
 		await admin?.delete(`${API}/views/${viewId}`).catch(() => undefined)
 		await admin?.delete(`/ocs/v2.php/cloud/users/${MEMBER}?format=json`).catch(() => undefined)
+		await admin?.delete(`/ocs/v2.php/cloud/users/${OUTSIDER}?format=json`).catch(() => undefined)
 		await admin?.delete(`/ocs/v2.php/cloud/groups/${GROUP}?format=json`).catch(() => undefined)
 		if (target) await teardownTarget(admin, target)
+	})
+
+	// @e2e public-access-links::an-outsider-learns-nothing
+	test('an outsider who may not publish the view gets 404 listing or revoking its links', async () => {
+		const subject = `subjectType=view&subjectId=${encodeURIComponent(viewId)}`
+
+		const listed = await outsider.get(`${API}/access-links?${subject}`)
+		expect(listed.status(), `outsider listing: ${await listed.text()}`).toBe(404)
+		expect(await listed.text()).not.toContain(LABEL)
+
+		const revoked = await outsider.delete(`${API}/access-links/${linkId}?${subject}`)
+		expect(revoked.status(), `outsider revoke: ${await revoked.text()}`).toBe(404)
+
+		// The 404 was not a revoke that happened anyway: the member still has
+		// the link. (Not opened here: the next test counts its uses.)
+		const own = await member.get(`${API}/access-links`)
+		expect(own.ok()).toBeTruthy()
+		const row = ((await own.json()).results as Array<Record<string, unknown>>).find((r) => Number(r.id) === linkId)
+		expect(row, 'the outsider\'s revoke must leave the link in place').toBeTruthy()
+		expect(row?.revokedAt ?? null).toBeNull()
 	})
 
 	test('the owner lists the member\'s link with its maker and use, and revokes it', async ({ page }) => {
