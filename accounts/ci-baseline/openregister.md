@@ -1,0 +1,4 @@
+# main-green-openregister (cb-2, 2026-12-14T16:47:06Z)
+- Frontend Check (format): fixed in openregister#15927 (prettier --write, 1289 files, MERGE PLEASE). Two specs adjusted; FileAccessLinksModal.spec.js and listPages.dom.golden.spec.js fail on main already (not touched).
+- Frontend Check (check:schema-l10n): ratchet grew, 434 uncovered vs baseline 427 (7 new schema strings with no en.js key). Needs the 7 keys added in en.js and translated per locale (docs/l10n-workflow.md 6.15), not a baseline bump. Find them with node scripts/check-schema-l10n.js --list against the previous baseline commit.
+- Still open: phpcs, psalm, phpstan, phpmd (cancelled), PHPUnit legs, Newman (COMMON.md 3), Playwright E2E, Frontend Tests (unit) and Frontend Coverage (job logs only show step echo; reproduce locally), Hydra Gates. Main's code-quality runs after 14:28Z are queued/cancelled, so there is no fresh baseline.

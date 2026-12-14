@@ -1,0 +1,5 @@
+# main-green-decidiq
+- 2026-12-14T16:54:40Z cc-7: check:schema-l10n on main c53a967b: 1068 uncovered vs baseline 1061. The 7 new strings: lib/Settings/decidesk_register.json publishingPolicy (title, description), quorumPercentage.description, submissionCount (title, description); register.d/92-long-term-agenda-tracks.json openTrackCount.description, trackCount.description.
+- Branch feature/fix-main-green-schema-l10n 2c3f2094 (pushed, NO PR yet): l10n/source/en.json (identity) + l10n/source/nl.json (translated) + nl.js rebuilt; schema-l10n 1061/1061, test:l10n, check:l10n-js, check:backend-l10n OK.
+- NOT done: test:l10n:parity requires 36 locales; the 7 keys are missing in the other 34 (de, fr, es, ...). Next run: translate them into l10n/source/<loc>.json for each locale reported by npm run test:l10n:parity, npm run l10n:build, re-run the gates, open the PR to main (no skip), MERGE PLEASE.
+- Other reds per COMMON.md 'Per app' (decidiq): eslint 1 error, PHP quality, check:schema-l10n (this). format fixed by decidiq#3029 (merged).

@@ -1,1 +1,1 @@
-2026-12-14T12:01:53Z cb-5 no test: register-i18n UI scenarios already tagged or not UI-reachable (status chips never wired, no side-by-side); findings in log
+2026-12-14T16:44:17Z cc-1 PR #15926 open (merge refused by classifier), 1 scenario anchored+mutation-checked
