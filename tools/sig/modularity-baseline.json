@@ -1192,7 +1192,6 @@
   "lib/Service/Rbac/ObjectOwnershipService.php",
   "lib/Service/Rbac/ObjectScopeResolver.php",
   "lib/Service/Rbac/ObjectScopeResolverInterface.php",
-  "lib/Service/Rbac/OrganisationSpecialRightsInterface.php",
   "lib/Service/Rbac/OwnershipReassignment.php",
   "lib/Service/Rbac/ProcessRevealAuditInterface.php",
   "lib/Service/Rbac/RbacChecks.php",
@@ -1303,7 +1302,7 @@
  "exposed_loc": {
   "Compliance": 1933,
   "Configuration": 540,
-  "Core": 21469,
+  "Core": 21508,
   "Files": 284,
   "Integrations": 3157,
   "Kernel": 12121,
@@ -1947,6 +1946,6 @@
   "lib/Support/UnknownFilterKeys.php"
  ],
  "kernel_loc": 14242,
- "total_loc": 565014,
+ "total_loc": 565485,
  "violation_degree": 0.0039
 }
