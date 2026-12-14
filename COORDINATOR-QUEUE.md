@@ -17570,3 +17570,4 @@ MERGE PLEASE launchpad#4339 (cov-pw-launchpad: announcement cards e2e, 4 scenari
 - 2026-12-14T01:02:33Z cov-pw-thematiq (pool cb-7) thematiq#3386 MERGED; drop its MERGE PLEASE [skip ci]
 - 2026-12-14T01:01:21Z cov-pw-learniq-2 (pool cc-8) MERGE PLEASE learniq#3373 (navigation former-leaf deep links, 5 scenarios, locally green + mutation-checked; self-merge refused in this sandbox) [skip ci]
 - 2026-12-14T00:58:42Z helper-keepiq-1 (cloud helper lane H=1 APP=keepiq clyde, routine trig_014kSKotjHVBWbSytnaum861) HALTED (HELPER-LANE.md halt notice; no WORKER=; nothing unpushed, no lease held, no work started; keepiq continues as build-keepiq in accounts/LANES.tsv; routine keeps firing, pause it) [skip ci]
+- 2026-12-14T01:03:00Z perf-pipelinq-d1 HALTED again (routine still firing at :02; no WORKER=, no unpushed work, no lease held) [skip ci]
