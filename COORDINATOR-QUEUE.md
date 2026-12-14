@@ -17661,3 +17661,4 @@ MERGE PLEASE launchpad#4339 (cov-pw-launchpad: announcement cards e2e, 4 scenari
 - 2026-12-14T01:30Z or-unit-U13 interfacing: HALTED per wave7/UNIT-LANE.md (13 Dec); no unpushed work, no leases held [skip ci]
 - 2026-12-14T01:30:42Z W4-8 (cloud worker W4-8, routine trig_01K2D1EkNuYUzfBmg5sT94Pk) HALTED (WORKER.md halt notice; no WORKER=; nothing unpushed, no lease held, no work started; routine still firing, pause it) [skip ci]
 - 2026-12-14T01:26:02Z helper-planninq-2 (cloud helper lane H=2 planninq clyde, routine trig_01GrxweH5DiT1BBtZkgLuVWD) HALTED (HELPER-LANE.md halt notice; no WORKER=; nothing unpushed, no lease held, no work started; routine still firing, pause it) [skip ci]
+- 2026-12-14T01:32:40Z worker-W4-9 (cloud worker W4-9, routine trig_01KnMuEjkDD4S9VDhEMrhsf4) HALTED (WORKER.md halt notice 13 Dec; no WORKER=; nothing unpushed, no lease held, no work started; routine still firing, pause it) [skip ci]
