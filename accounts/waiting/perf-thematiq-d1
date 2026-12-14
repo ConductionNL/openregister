@@ -1,1 +1,1 @@
-2026-12-14T01:32:56Z waits on a new fleet bench run of thematiq at 100 users (local re-measure on main: no thematiq-specific memory cost left; runner already uses APCu+Redis and the OCS header)
+2026-12-14T05:25:45Z waits on Ruben/bench decision on k6 noCookiesReset (NOTE 2026-12-14T05:25:45Z) or a thematiq main change touching boot/listeners/middleware; nothing thematiq-specific left for peak memory

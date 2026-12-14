@@ -1,1 +1,1 @@
-2026-12-14T00:41:10Z pick.py offers only FIX X49; X49 #14414/#14419/#14424/#14426 and X94 #14744 mergeable, ruleset-blocked, no new lander comment; waits on merge (checked by cx-7)
+2026-12-14T05:14:51Z waits on the laptop merge/landing of the modularity PRs (#14414 #14419 #14424 #14426 #14356 #14499 #14652 #14744 #14797 #14805 all still open; land.sh refused by auto mode in pool sessions); coordinator cb-7 recheck

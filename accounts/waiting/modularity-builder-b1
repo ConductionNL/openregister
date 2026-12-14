@@ -1,1 +1,1 @@
-2026-12-14T01:34:15Z pick.py still offers FIX X49 then X52; both re-fixed by another builder 01:02Z/01:05Z (main merged in, checks pass), lander halted (merges only from the laptop); cb-8
+2026-12-14T05:14:51Z waits on the laptop merge/landing of the modularity PRs (#14414 #14419 #14424 #14426 #14356 #14499 #14652 #14744 #14797 #14805 all still open; land.sh refused by auto mode in pool sessions); coordinator cb-7 recheck

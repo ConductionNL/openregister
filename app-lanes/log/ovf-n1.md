@@ -102,3 +102,6 @@
 - 2026-12-14T01:44:30Z ovf-n1 (pool cb-1) shillinq#3888 MERGED: VatPreconditionGuard wired into ARInvoice.issue via RuleComplianceGuard (REQ-VAT-002), 2 tests, Lifecycle suite 1509 green. VAT rate matrix chain complete. Lease released. [skip ci]
 - 2026-12-14T02:03:31Z ovf-n1 (pool cx-6) nextcloud-vue#3570 MERGE PLEASE: range header filter bounds serialised as scalars (buildQueryString). Lease released. [skip ci]
 - 2026-12-14T02:07:32Z ovf-n1 (pool cb-6) nothing free (OR fix rows done or waiting on reporters; prompt items done). No PR. [skip ci]
+- 2026-12-14T04:24:18Z ovf-n1 (pool cb-8) openregister#15843 MERGE PLEASE (scopePickers golden import submit small/large green again; test-only). [skip ci]
+- 2026-12-14T04:29:40Z ovf-n1 (pool cb-8) shillinq#3902 MERGE PLEASE (REQ-REK-005 (c) audit-pack page + gated menu). Run end for ovf-n1: #15843 #3902. [skip ci]
+- 2026-12-14T04:31:35Z ovf-n1 (pool cb-8) shillinq#3903 MERGE PLEASE (vitest reds on main). [skip ci]

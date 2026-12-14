@@ -1,1 +1,1 @@
-2026-12-14T02:01:32Z cc-7 openregister#15812 4 register-i18n scenarios (MERGE PLEASE)
+2026-12-14T06:01:12Z cb-4 stack + gate-19 route proven, uncovered refs in i18n/computed/mail are backend-only, no test written (log: app-lanes/log/cov-pw-openregister.md)

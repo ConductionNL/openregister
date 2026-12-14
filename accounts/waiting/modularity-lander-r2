@@ -1,1 +1,1 @@
-2026-12-14T01:14:50Z land.sh refused by auto mode in pool session again (main green: 3 arch tests OK + modularity check); ~60 open cloud/mod-U PRs queued; needs a session where landing is allowed
+2026-12-14T05:29:38Z land.sh still refused by auto mode in pool sessions; 180 open cloud/mod-U* PRs queued (cb-7 recount); needs a session where landing is allowed

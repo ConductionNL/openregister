@@ -1,1 +1,1 @@
-2026-12-14T02:29:50Z cc-6 keepiq#2227 MERGE PLEASE (user-sharing UI: share/list/revoke/no-vault, 4 scenarios; real bug: sidebar never passed canRevoke so owner had no Revoke button; merge refused by protected ref). Stack notes: PLAYWRIGHT_BROWSERS_PATH copy of chromium-1243 renamed to 1234; KEEPIQ_E2E_ALLOW_SHARED_INSTANCE=http://localhost:8080 for own sandbox; ci-seed needs PLAYWRIGHT_BASE_URL; next: other keepiq uncovered specs
+2026-12-14T04:30:44Z cx-5 keepiq#2228 (bug fix + 8 scenarios) #2230 (2 scenarios), MERGE PLEASE; next in secrets: owner-deletes, types, TOTP

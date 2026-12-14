@@ -1,1 +1,1 @@
-2026-12-14T01:01:52Z cc-8 learniq#3373 MERGE PLEASE (navigation deep links, 5 scenarios, covered 280->285)
+2026-12-14T05:05:49Z cb-3 learniq#3390 dashboard-role-menu-items.spec.ts 4 scenarios (learner/instructor/admin dashboards, admin Compliance), red under mutation of canXDashboard + compliance route, MERGE PLEASE (self-merge refused); stack ~12 min NC34 sqlite :8095. Next: dashboard portal/role scenarios still uncovered (63 -> 59), portal-contribution 124, example-sets 94 [skip ci]

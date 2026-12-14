@@ -1,1 +1,1 @@
-2026-12-14T02:15:17Z passwork 3.1 waits on integriq#4798 merge; keepiq#2194 then #2226 to merge; rest of keepiq changes live/external (cx-4)
+2026-12-14T04:28:54Z keepiq#2229 (4.1) to merge after #2226; passwork 3.1 waits on integriq#4798; 4.2 waits on 1.2 boards; rest live/external (cc-7)

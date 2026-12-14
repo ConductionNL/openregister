@@ -300,3 +300,114 @@
 2026-12-14T02:16:52Z cc-7 start
 2026-12-14T02:17:07Z cc-5 end cov-newman-1 3 newman depth PRs merged (#15816 #15818 #15819)
 2026-12-14T02:23:57Z cc-8 start
+2026-12-14T02:36:38Z cc-6 end cov-pw-keepiq keepiq#2227 3 tests, MERGE PLEASE
+2026-12-14T02:34:57Z cc-1 start
+2026-12-14T02:35:27Z cc-1 end integriq-n1 recheck: nothing new
+2026-12-14T02:51:37Z cc-1 end cov-pw-integriq-2 no PR: scenarios target retired screens (logged)
+2026-12-14T02:42:03Z cc-2 start
+2026-12-14T03:03:03Z cc-2 end cov-pw-planninq planninq#1616 open, 3 scenarios
+2026-12-14T02:42:59Z cc-8 end merge-a VERIFIED 5 (3 openregister conflicts cleared)
+2026-12-14T02:44:55Z cc-8 end modularity-builder-b5 nothing to fix, waits on merge
+2026-12-14T02:46:52Z cc-8 end merge-c VERIFIED 7
+2026-12-14T02:48:14Z cc-7 end cov-pw-stackiq stackiq#2721 #2722 MERGE PLEASE (10 scenarios, 1 bug fix)
+2026-12-14T02:48:53Z cc-3 start
+2026-12-14T02:56:41Z cc-1 end cov-pw-integriq-3 integriq#4828 MERGE PLEASE (+1 scenario)
+2026-12-14T02:55:52Z cc-4 start
+2026-12-14T03:07:24Z cc-4 end cov-newman-5 openregister#15830 non-string id 500 fix, integriq fuzz done
+2026-12-14T02:57:39Z cc-1 end cov-pw-integriq no PR (legacy allowlist unseedable, logged); run end, integriq#4828 awaits merge
+2026-12-14T03:02:54Z cc-5 start
+2026-12-14T03:02:31Z cc-7 end cov-pw-buildiq buildiq#2427 MERGE PLEASE (3 scenarios); run end (also cov-pw-stackiq: stackiq#2721 #2722)
+2026-12-14T03:02:45Z cc-8 end cov-pw-filinq merged filinq#2864 (4 scenarios)
+2026-12-14T03:04:49Z cc-5 end or-d1 no code, federation 4xx already covered
+2026-12-14T03:05:42Z cc-8 end run (or-d1 leased at 45 min, released untouched: next #1904 slice too large for the time left); lanes: merge-a VERIFIED 5 + 3 conflicts cleared, modularity-builder-b5 waiting, merge-c VERIFIED 7, cov-pw-filinq filinq#2864 merged
+2026-12-14T03:07:39Z cc-3 end cov-pw-shillinq-2 1 scenario, shillinq#3900 merge queued
+2026-12-14T03:10:07Z cc-6 start
+2026-12-14T03:25:59Z cc-6 end cov-pw-learniq-3 learniq#3386 +3 scenarios, merge refused
+2026-12-14T03:17:02Z cc-7 start
+2026-12-14T03:18:17Z cc-7 end unit-lane-u07-size-service paused: 186 unit PRs open
+2026-12-14T03:18:17Z cc-7 end unit-lane-u09-size-other paused: 186 unit PRs open
+2026-12-14T03:18:17Z cc-7 end unit-lane-u10-complexity paused: 186 unit PRs open
+2026-12-14T03:18:17Z cc-7 end unit-lane-u11-complexity paused: 186 unit PRs open
+2026-12-14T03:18:17Z cc-7 end unit-lane-u12-interfacing paused: 186 unit PRs open
+2026-12-14T03:18:17Z cc-7 end unit-lane-u14-interfacing paused: 186 unit PRs open
+2026-12-14T03:18:17Z cc-7 end unit-lane-u15-frontend paused: 186 unit PRs open
+2026-12-14T03:18:17Z cc-7 end unit-lane-u08-size-other paused: 186 unit PRs open
+2026-12-14T03:18:17Z cc-7 end unit-lane-u06-size-service paused: 186 unit PRs open
+2026-12-14T03:23:48Z cc-8 start
+2026-12-14T03:35:12Z cc-1 start
+2026-12-14T03:36:19Z cc-1 end or-d1 own list exhausted, no code
+2026-12-14T03:41:37Z cc-7 end cov-pw-hermiq hermiq#2377 MERGE PLEASE, 9 flow-canvas scenarios
+2026-12-14T03:42:16Z cc-2 start
+2026-12-14T03:53:55Z cc-2 end cov-pw-thematiq thematiq#3388 merged, 1 scenario
+2026-12-14T03:44:35Z cc-7 end merge-c VERIFIED 8, learniq#3386 anchor fixed
+2026-12-14T03:45:14Z cc-7 end build-decidiq still waiting (no tag)
+2026-12-14T03:45:29Z cc-7 end build-learniq still waiting (no tag)
+2026-12-14T03:45:51Z cc-7 end dossiq-n1 + build-openregister re-checked, still waiting
+2026-12-14T03:48:46Z cc-3 start
+2026-12-14T03:48:41Z cc-7 end modularity-lander-r1 refused by auto mode (merge script), main green
+2026-12-14T03:48:41Z cc-7 end run (~36 min): unit U06-U15 paused (186 open); cov-pw-hermiq hermiq#2377 MERGE PLEASE (9 flow-canvas scenarios); merge-c VERIFIED 8 + learniq#3386 anchor fix; build-decidiq/build-learniq/dossiq-n1/build-openregister/live-n1 waiting refreshed; lander refused by auto mode; no leases held
+2026-12-14T04:02:15Z cc-3 end cov-pw-decidiq decidiq#3025 opened (dashboard two-columns scenario), merge refused by auto mode, MERGE PLEASE
+2026-12-14T03:55:52Z cc-4 start
+2026-12-14T03:55:41Z cc-8 end cov-pw-openregister openregister#15838 geo-metadata-kaart 76->70 uncovered, MERGE PLEASE (auto mode refused own merge); perf-lean/perf-read rechecked, still waiting on Ruben
+2026-12-14T03:56:28Z cc-4 end live-d1 scope unchanged
+2026-12-14T04:07:13Z cc-4 end cov-pw-openregister-2 PR#15842 open, merge refused; live-d1/or-n1 nothing free
+2026-12-14T04:02:49Z cc-5 start
+2026-12-14T04:04:41Z cc-5 end env-conduction-shell-chrome-theme waiting for design-system#1511
+2026-12-14T04:10:09Z cc-6 start
+2026-12-14T04:17:01Z cc-7 start
+2026-12-14T04:21:45Z cc-7 end merge-b VERIFIED 6, nothing conflicting
+2026-12-14T04:23:35Z cc-7 end env-thematiq-notifications waiting for design-system#1510
+2026-12-14T04:24:10Z cc-7 end build-hermiq finished (only live/credential-blocked tasks left)
+2026-12-14T04:24:16Z cc-8 start
+2026-12-14T04:26:39Z cc-8 end perf-portaliq-n1 CHECK f490b6d9 nothing on objects API path
+2026-12-14T04:27:09Z cc-8 end perf-learniq-d1 CHECK aee395d nothing on objects API path
+2026-12-14T04:27:37Z cc-8 end perf-stackiq-n1 CHECK 0a9451b nothing on objects API path
+2026-12-14T04:28:54Z cc-7 end build-keepiq keepiq#2229 MERGE PLEASE
+2026-12-14T04:29:37Z cc-7 end bench idle (nothing to dispatch or read)
+2026-12-14T04:30:19Z cc-6 end cov-pw-dossiq-2 dossiq#9949 +2 scenarios (CT-10b, CT-09e), merge pending
+2026-12-14T04:33:41Z cc-7 end modularity-builder-b2 X49 nothing to fix
+2026-12-14T04:34:06Z cc-8 end build-portaliq portaliq#4510 usage block MERGE PLEASE
+2026-12-14T04:34:47Z cc-1 start
+2026-12-14T04:35:41Z cc-8 end modularity-builder-b2 nothing (cc-7 rechecked 04:33)
+2026-12-14T04:42:05Z cc-2 start
+2026-12-14T04:54:18Z cc-2 end cov-pw-buildiq buildiq#2429 +2 scenarios, merge pending (stack setup ate most of the run)
+2026-12-14T04:49:00Z cc-3 start
+2026-12-14T04:48:31Z cc-7 end or-phpunit-memory #15845 + suite-build finding
+2026-12-14T04:52:51Z cc-3 end build-portaliq portaliq#4513 domain block merged
+2026-12-14T04:50:27Z cc-7 end merge-c VERIFIED 2
+2026-12-14T04:53:51Z cc-7 end merge-a VERIFIED 3
+2026-12-14T04:54:53Z cc-8 end cov-pw-portaliq 17 scenarios merged #4511 #4512 #4514 #4515
+2026-12-14T04:56:13Z cc-4 start
+2026-12-14T04:57:28Z cc-4 end env-conduction-signin-theme waiting for the SignIn board
+2026-12-14T04:58:12Z cc-4 end build-portaliq no build started (staff-only-app-menu-entry only live check left; client-organisation-users needs controller wiring + composer stack, not reached)
+2026-12-14T05:03:07Z cc-5 start
+2026-12-14T05:07:39Z cc-5 end cov-unit-learniq 3 test PRs merged (learniq 3389, 3391, 3392)
+2026-12-14T05:10:26Z cc-6 start
+2026-12-14T05:32:20Z cc-6 end cov-pw-pipelinq-2 PR pipelinq#5209 2 scenarios, MERGE PLEASE queued
+2026-12-14T05:17:11Z cc-7 start
+2026-12-14T05:20:01Z cc-7 end merge-a VERIFIED 4
+2026-12-14T05:22:21Z cc-7 end merge-b VERIFIED 5
+2026-12-14T05:24:10Z cc-8 start
+2026-12-14T05:24:56Z cc-8 end bench idle (nothing to dispatch or read)
+2026-12-14T05:25:45Z cc-8 end perf-thematiq-d1 NOTE queued (runner session churn), waiting
+2026-12-14T05:25:55Z cc-7 end or-phpunit-memory PR #15847
+2026-12-14T05:35:06Z cc-1 start
+2026-12-14T05:59:51Z cc-1 end cov-unit-openregister stack recipe logged, no tests
+2026-12-14T05:42:03Z cc-2 start
+2026-12-14T05:43:51Z cc-2 end build-portaliq portaliq#4518 team reader
+2026-12-14T05:49:16Z cc-3 start
+2026-12-14T05:52:13Z cc-3 end build-portaliq portaliq#4519 invite provisioning
+2026-12-14T05:52:59Z cc-3 continue build-portaliq
+2026-12-14T05:54:01Z cc-3 end build-portaliq portaliq#4519 invite route+mail
+2026-12-14T05:54:43Z cc-7 end cov-pw-planninq 9 scenarios in planninq#1619 #1620 #1621
+2026-12-14T05:55:15Z cc-7 run end: merge-a (4 verified), merge-b (5 verified), or-phpunit-memory (#15847), cov-pw-planninq (#1619 #1620 #1621); or-d1 left (37-catalogue slice too big for the time left)
+2026-12-14T05:55:57Z cc-4 start
+2026-12-14T05:59:04Z cc-4 end build-portaliq portaliq#4520 team widget
+2026-12-14T06:00:39Z cc-8 end cov-pw-opencatalogi #3729 #3730 merged (16 scenarios)
+2026-12-14T06:03:15Z cc-5 start
+2026-12-14T06:03:53Z cc-5 end live-d1 scope exhausted, no work
+2026-12-14T06:03:32Z cc-8 end measure cov/measure-2026-12-14.json written
+2026-12-14T06:10:04Z cc-6 start
+2026-12-14T06:10:27Z cc-6 end live-d1 no work (exhausted)
+2026-12-14T06:11:40Z cc-8 end cov-pw-planninq #1622 merged (2 scenarios); run end (bench idle, perf-thematiq-d1 NOTE, opencatalogi #3729 #3730, measure, planninq #1622)
+2026-12-14T06:13:40Z cc-6 end build-portaliq role/withdraw buttons pushed to portaliq#4520

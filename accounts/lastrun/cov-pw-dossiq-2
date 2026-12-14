@@ -1,1 +1,1 @@
-2026-12-14T00:48:31Z cb-7 stack-ok (NC34 sqlite + OR/dossiq main, built in ~5 min); case-management looked at, nothing pushed: CM-09/CM-10 have no UI yet (spec 'not yet implemented'); REQ-CM-25/40 tests in case-number-and-favourites.spec.ts are API-only (belong in Newman)
+2026-12-14T04:29:53Z cc-6 dossiq#9949 +2 scenarios, merge pending (MERGE PLEASE)
