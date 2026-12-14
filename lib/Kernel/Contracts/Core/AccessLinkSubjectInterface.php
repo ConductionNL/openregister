@@ -3,12 +3,12 @@
 /**
  * Reads what an access link's subject names.
  *
- * Callers outside lib/Service (lib/Files/Service/Sharing) type against this
- * interface; ContractBindings aliases it to AccessLinkSubject. Types only: the
+ * Callers outside Core (lib/Files/Service/Sharing) type against this port;
+ * CoreServiceBindings aliases it to AccessLinkSubject. Types only: the
  * parsing, and the access checks that use it, are unchanged.
  *
- * @category Service
- * @package  OCA\OpenRegister\Service\Sharing
+ * @category Contract
+ * @package  OCA\OpenRegister\Kernel\Contracts\Core
  *
  * @author    Conduction Development Team <info@conduction.nl>
  * @copyright 2026 Conduction B.V.
@@ -22,7 +22,7 @@
 
 declare(strict_types=1);
 
-namespace OCA\OpenRegister\Service\Sharing;
+namespace OCA\OpenRegister\Kernel\Contracts\Core;
 
 /**
  * Reads what an access link's subject names.

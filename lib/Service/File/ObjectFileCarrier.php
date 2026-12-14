@@ -22,7 +22,7 @@ namespace OCA\OpenRegister\Service\File;
 use OCA\OpenRegister\Kernel\Contracts\ObjectFileCarrierInterface;
 use OCA\OpenRegister\Kernel\Contracts\UploadMalwareCheckInterface;
 use OCA\OpenRegister\Kernel\Contracts\UploadScanUnavailable;
-use OCA\OpenRegister\Service\ObjectFilesInterface;
+use OCA\OpenRegister\Kernel\Contracts\Core\ObjectFilesInterface;
 use OCP\Files\File;
 
 /**
