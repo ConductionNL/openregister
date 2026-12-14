@@ -43,6 +43,15 @@ export const DEFAULT_REPORTS_REGISTER = 'reports'
 export const DEFAULT_DASHBOARD_SCHEMA = 'dashboard'
 
 /**
+ * The cache key builder per widget data-source mode.
+ */
+const WIDGET_CACHE_KEYS = {
+	aggregation: (ds) => `agg:${ds.register || ''}:${ds.schema || ''}:${ds.aggregation || ''}`,
+	graphql: (ds) => `gql:${(ds.graphqlQuery || '').slice(0, 200)}`,
+	statistics: (ds) => `stats:${ds.endpoint ? ds.endpoint + ':' : ''}${ds.register || ''}:${ds.schema || ''}`,
+}
+
+/**
  * Build a stable cache key for a widget's data source.
  *
  * @param {object} dataSource - Widget data-source descriptor.
@@ -51,16 +60,9 @@ export const DEFAULT_DASHBOARD_SCHEMA = 'dashboard'
 function widgetCacheKey(dataSource) {
 	if (!dataSource || !dataSource.mode) return ''
 	const mode = dataSource.mode
-	if (mode === 'aggregation') {
-		return `agg:${dataSource.register || ''}:${dataSource.schema || ''}:${dataSource.aggregation || ''}`
-	}
-	if (mode === 'graphql') {
-		return `gql:${(dataSource.graphqlQuery || '').slice(0, 200)}`
-	}
-	if (mode === 'statistics') {
-		return `stats:${dataSource.endpoint ? dataSource.endpoint + ':' : ''}${dataSource.register || ''}:${dataSource.schema || ''}`
-	}
-	return `unknown:${mode}`
+	return Object.hasOwn(WIDGET_CACHE_KEYS, mode)
+		? WIDGET_CACHE_KEYS[mode](dataSource)
+		: `unknown:${mode}`
 }
 
 /**
@@ -80,6 +82,45 @@ export const STATISTICS_ENDPOINTS = {
 	'audit-trail/statistics': '/dashboard/statistics/audit-trail',
 	'audit-trail/action-chart-data': '/dashboard/charts/audit-trail-actions',
 	'audit-trail/action-distribution': '/dashboard/statistics/audit-trail-distribution',
+}
+
+/**
+ * The aggregation URL of a widget data source.
+ *
+ * @param {object} dataSource The data source: register, schema and aggregation name.
+ * @return {string} The URL.
+ * @throws {Error} When the register, schema or aggregation name is missing.
+ * @spec exclude Client-side URL of the aggregation API passthrough.
+ */
+function aggregationUrl(dataSource) {
+	const parts = [dataSource.register, dataSource.schema, dataSource.aggregation]
+		.map((part) => encodeURIComponent(part || ''))
+	if (parts.some((part) => !part)) {
+		throw new Error(
+			'aggregation data-source requires register, schema, and aggregation name',
+		)
+	}
+	return `${API_BASE}/objects/aggregations/${parts.join('/')}`
+}
+
+/**
+ * The query parameter each statistics data-source field is sent as.
+ */
+const STATISTICS_PARAMS = { register: 'registerId', schema: 'schemaId', hours: 'hours' }
+
+/**
+ * The query parameters of a statistics data source: only the fields it sets.
+ *
+ * @param {object} dataSource The data source.
+ * @return {object} The parameters.
+ * @spec exclude Client-side query of the statistics API passthrough.
+ */
+function statisticsParams(dataSource) {
+	const params = {}
+	for (const [field, param] of Object.entries(STATISTICS_PARAMS)) {
+		if (dataSource[field]) params[param] = dataSource[field]
+	}
+	return params
 }
 
 /**
@@ -271,28 +312,20 @@ export const useReportsStore = defineStore('reports', {
 		/**
 		 * Fetch aggregation widget data.
 		 *
-		 * @param dataSource
+		 * @param {object} dataSource The aggregation data source.
+		 * @return {Promise<unknown>} The aggregation answer.
 		 * @spec exclude private API passthrough to GET /api/objects/aggregations/...
 		 */
 		async _fetchAggregation(dataSource) {
-			const register = encodeURIComponent(dataSource.register || '')
-			const schema = encodeURIComponent(dataSource.schema || '')
-			const name = encodeURIComponent(dataSource.aggregation || '')
-			if (!register || !schema || !name) {
-				throw new Error(
-					'aggregation data-source requires register, schema, and aggregation name',
-				)
-			}
-			const response = await axios.get(
-				`${API_BASE}/objects/aggregations/${register}/${schema}/${name}`,
-			)
+			const response = await axios.get(aggregationUrl(dataSource))
 			return response.data
 		},
 
 		/**
 		 * Fetch graphql widget data.
 		 *
-		 * @param dataSource
+		 * @param {object} dataSource The graphql data source.
+		 * @return {Promise<unknown>} The query's data.
 		 * @spec exclude private API passthrough to POST /api/graphql
 		 */
 		async _fetchGraphql(dataSource) {
@@ -307,16 +340,12 @@ export const useReportsStore = defineStore('reports', {
 		/**
 		 * Fetch statistics widget data.
 		 *
-		 * @param dataSource
+		 * @param {object} dataSource The statistics data source.
+		 * @return {Promise<unknown>} The statistics answer.
 		 * @spec exclude private API passthrough to GET /api/dashboard/statistics
 		 */
 		async _fetchStatistics(dataSource) {
-			const register = dataSource.register || ''
-			const schema = dataSource.schema || ''
-			const params = {}
-			if (register) params.registerId = register
-			if (schema) params.schemaId = schema
-			if (dataSource.hours) params.hours = dataSource.hours
+			const params = statisticsParams(dataSource)
 			const path = STATISTICS_ENDPOINTS[dataSource.endpoint] || '/dashboard/statistics'
 			const response = await axios.get(`${API_BASE}${path}`, {
 				params,

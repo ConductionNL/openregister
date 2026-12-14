@@ -125,13 +125,24 @@ class MemberOfResolver {
 			return [];
 		}
 
-		$key = $userId . '|' . json_encode($spec);
+		return $this->cachedRead(lookup: new MemberOfLookup(spec: $spec, userId: (string)$userId));
+	}//end valuesFor()
+
+	/**
+	 * The set for a lookup, read once per user and operand in this request.
+	 *
+	 * @param MemberOfLookup $lookup The normalised operand and the current user.
+	 *
+	 * @return string[] The set.
+	 */
+	private function cachedRead(MemberOfLookup $lookup): array {
+		$key = $lookup->userId . '|' . json_encode($lookup->spec);
 		if (array_key_exists($key, $this->cache) === false) {
-			$this->cache[$key] = $this->read(lookup: new MemberOfLookup(spec: $spec, userId: $userId));
+			$this->cache[$key] = $this->read(lookup: $lookup);
 		}
 
 		return $this->cache[$key];
-	}//end valuesFor()
+	}//end cachedRead()
 
 	/**
 	 * Replace `$memberOf` in an operator object with `$in` over the caller's set.
@@ -172,7 +183,7 @@ class MemberOfResolver {
 
 		$resolved = $siblings();
 		$sibling = ($resolved['$in'] ?? $set);
-		if (is_array($sibling) === false || array_is_list($sibling) === false) {
+		if (self::isList(value: $sibling) === false) {
 			return null;
 		}
 
@@ -189,28 +200,47 @@ class MemberOfResolver {
 	 * @return array<string, mixed>|null The operand, or null when it is malformed.
 	 */
 	private function normalise(mixed $operand): ?array {
-		if (is_array($operand) === false || array_is_list($operand) === true) {
+		if (self::isMap(value: $operand) === false) {
 			return null;
 		}
 
-		$schema   = trim((string)($operand['schema'] ?? ''));
-		$property = trim((string)($operand['property'] ?? ''));
-		$match    = trim((string)($operand['match'] ?? self::DEFAULT_MATCH));
-		$where    = $this->normaliseWhere(where: ($operand['where'] ?? []));
-		$current  = $this->normaliseWindow(current: ($operand['current'] ?? null));
-		if ($schema === '' || $property === '' || $match === '' || $where === null || $current === false) {
+		$spec = $this->specOf(operand: $operand);
+		if (self::isComplete(spec: $spec) === false) {
 			return null;
 		}
 
-		return [
-			'schema'   => $schema,
-			'register' => trim((string)($operand['register'] ?? '')),
-			'property' => $property,
-			'match'    => $match,
-			'where'    => $where,
-			'current'  => $current,
-		];
+		return $spec;
 	}//end normalise()
+
+	/**
+	 * The operand's fields, trimmed and defaulted; `where` null and `current` false when malformed.
+	 *
+	 * @param array<string, mixed> $operand The `$memberOf` operand, a map.
+	 *
+	 * @return array<string, mixed> The fields in the order the cache key is built from.
+	 */
+	private function specOf(array $operand): array {
+		return [
+			'schema'   => trim((string)($operand['schema'] ?? '')),
+			'register' => trim((string)($operand['register'] ?? '')),
+			'property' => trim((string)($operand['property'] ?? '')),
+			'match'    => trim((string)($operand['match'] ?? self::DEFAULT_MATCH)),
+			'where'    => $this->normaliseWhere(where: ($operand['where'] ?? [])),
+			'current'  => $this->normaliseWindow(current: ($operand['current'] ?? null)),
+		];
+	}//end specOf()
+
+	/**
+	 * Whether an operand names a schema, property and match field and has a well-formed `where` and window.
+	 *
+	 * @param array<string, mixed> $spec The fields from specOf().
+	 *
+	 * @return bool True when the operand is usable.
+	 */
+	private static function isComplete(array $spec): bool {
+		return $spec['schema'] !== '' && $spec['property'] !== '' && $spec['match'] !== ''
+			&& $spec['where'] !== null && $spec['current'] !== false;
+	}//end isComplete()
 
 	/**
 	 * Check the `where` filters: a map of field to literal or operator object, without `$memberOf`.
@@ -220,20 +250,57 @@ class MemberOfResolver {
 	 * @return array<string, mixed>|null The filters sorted by field, or null when they are malformed.
 	 */
 	private function normaliseWhere(mixed $where): ?array {
-		if (is_array($where) === false || ($where !== [] && array_is_list($where) === true)) {
+		if ($where !== [] && self::isMap(value: $where) === false) {
 			return null;
 		}
 
-		foreach ($where as $condition) {
-			if (is_array($condition) === true && array_key_exists(self::OPERATOR, $condition) === true) {
-				return null;
-			}
+		if (self::nestsMemberOf(where: $where) === true) {
+			return null;
 		}
 
 		ksort($where);
 
 		return $where;
 	}//end normaliseWhere()
+
+	/**
+	 * Whether a `where` filter uses `$memberOf` itself, which is not allowed.
+	 *
+	 * @param array<string, mixed> $where The filters.
+	 *
+	 * @return bool True when any filter is an operator object holding `$memberOf`.
+	 */
+	private static function nestsMemberOf(array $where): bool {
+		foreach ($where as $condition) {
+			if (is_array($condition) === true && array_key_exists(self::OPERATOR, $condition) === true) {
+				return true;
+			}
+		}
+
+		return false;
+	}//end nestsMemberOf()
+
+	/**
+	 * Whether a value is a non-empty array with keys that are not a plain list.
+	 *
+	 * @param mixed $value The value.
+	 *
+	 * @return bool True for a map.
+	 */
+	private static function isMap(mixed $value): bool {
+		return is_array($value) === true && array_is_list($value) === false;
+	}//end isMap()
+
+	/**
+	 * Whether a value is an array that is a plain list (an empty array included).
+	 *
+	 * @param mixed $value The value.
+	 *
+	 * @return bool True for a list.
+	 */
+	private static function isList(mixed $value): bool {
+		return is_array($value) === true && array_is_list($value) === true;
+	}//end isList()
 
 	/**
 	 * Check the validity window: absent, or at least one of `from` and `until` names a field.
@@ -452,8 +519,32 @@ class MemberOfResolver {
 		$from  = $this->dayOf(value: ($data[$current['from']] ?? null));
 		$until = $this->dayOf(value: ($data[$current['until']] ?? null));
 
-		return ($from === '' || $from <= $today) && ($until === '' || $until >= $today);
+		return self::startedBy(from: $from, today: $today) && self::notEndedBy(until: $until, today: $today);
 	}//end inWindow()
+
+	/**
+	 * Whether a window's start day is absent or on or before today.
+	 *
+	 * @param string $from  The start day, '' when there is none.
+	 * @param string $today Today, `Y-m-d`.
+	 *
+	 * @return bool True when the window has started.
+	 */
+	private static function startedBy(string $from, string $today): bool {
+		return $from === '' || $from <= $today;
+	}//end startedBy()
+
+	/**
+	 * Whether a window's end day is absent or on or after today.
+	 *
+	 * @param string $until The end day, '' when there is none.
+	 * @param string $today Today, `Y-m-d`.
+	 *
+	 * @return bool True when the window has not ended.
+	 */
+	private static function notEndedBy(string $until, string $today): bool {
+		return $until === '' || $until >= $today;
+	}//end notEndedBy()
 
 	/**
 	 * The `Y-m-d` day of a stored date, or '' when there is none.

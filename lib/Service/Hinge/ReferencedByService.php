@@ -279,12 +279,7 @@ class ReferencedByService implements ReferencedByServiceInterface {
 		} catch (Throwable $e) {
 			$this->logger->debug(
 				message: '[ReferencedByService] Could not resolve register/schema for a table',
-				context: [
-					'file' => __FILE__,
-					'line' => __LINE__,
-					'table' => ($tableInfo['tableName'] ?? 'unknown'),
-					'error' => $e->getMessage(),
-				]
+				context: $this->failureContext(tableInfo: $tableInfo, e: $e)
 			);
 			return null;
 		}
@@ -301,40 +296,70 @@ class ReferencedByService implements ReferencedByServiceInterface {
 	 * @return array{total: int, rows: array}|null The total and rows, or null when empty or unreadable.
 	 */
 	private function queryGroup(ReferencingTable $table, ReferencedByPage $page): ?array {
-		$filters  = $page->filters();
-		$register = $table->register;
-		$schema   = $table->schema;
-
 		try {
-			$groupTotal = $this->catalog->tables()->countObjectsInRegisterSchemaTable(
-				query: $filters,
-				register: $register,
-				schema: $schema
-			);
-
+			$groupTotal = $this->countGroup(table: $table, page: $page);
 			if ($groupTotal === 0) {
 				return null;
 			}
 
-			$rows = $this->catalog->tables()->findAllInRegisterSchemaTable(
-				table: new RegisterSchema(register: $register, schema: $schema),
-				listing: new ListQuery(limit: $page->limit, offset: $page->offset, filters: $filters, sort: ['_updated' => 'DESC'])
-			);
+			return ['total' => $groupTotal, 'rows' => $this->pageOfGroup(table: $table, page: $page)];
 		} catch (Throwable $e) {
 			$this->logger->debug(
 				message: '[ReferencedByService] Reverse lookup failed for a table',
-				context: [
-					'file' => __FILE__,
-					'line' => __LINE__,
-					'table' => ($table->tableInfo['tableName'] ?? 'unknown'),
-					'error' => $e->getMessage(),
-				]
+				context: $this->failureContext(tableInfo: $table->tableInfo, e: $e)
 			);
 			return null;
-		}//end try
+		}
 
-		return ['total' => $groupTotal, 'rows' => $rows];
 	}//end queryGroup()
+
+	/**
+	 * How many records of one group the caller may read.
+	 *
+	 * @param ReferencingTable $table The table with its register and schema.
+	 * @param ReferencedByPage $page  The reference and access flag to count with.
+	 *
+	 * @return int The group's total.
+	 */
+	private function countGroup(ReferencingTable $table, ReferencedByPage $page): int {
+		return $this->catalog->tables()->countObjectsInRegisterSchemaTable(
+			query: $page->filters(),
+			register: $table->register,
+			schema: $table->schema
+		);
+	}//end countGroup()
+
+	/**
+	 * One page of a group, newest change first.
+	 *
+	 * @param ReferencingTable $table The table with its register and schema.
+	 * @param ReferencedByPage $page  The reference, page and access flag to query with.
+	 *
+	 * @return array The rows of the page.
+	 */
+	private function pageOfGroup(ReferencingTable $table, ReferencedByPage $page): array {
+		return $this->catalog->tables()->findAllInRegisterSchemaTable(
+			table: new RegisterSchema(register: $table->register, schema: $table->schema),
+			listing: new ListQuery(limit: $page->limit, offset: $page->offset, filters: $page->filters(), sort: ['_updated' => 'DESC'])
+		);
+	}//end pageOfGroup()
+
+	/**
+	 * The log context for a table that could not be read.
+	 *
+	 * @param array     $tableInfo The register+schema table descriptor.
+	 * @param Throwable $e         What went wrong.
+	 *
+	 * @return array<string, mixed> The context.
+	 */
+	private function failureContext(array $tableInfo, Throwable $e): array {
+		return [
+			'file' => __FILE__,
+			'line' => __LINE__,
+			'table' => ($tableInfo['tableName'] ?? 'unknown'),
+			'error' => $e->getMessage(),
+		];
+	}//end failureContext()
 
 	/**
 	 * The loaded rows that are referencing records: anything that is not a record and the hinge itself are left out.
@@ -371,12 +396,6 @@ class ReferencedByService implements ReferencedByServiceInterface {
 	 *                                                                                         The summary.
 	 */
 	private function summarise(ObjectEntity $record, ?string $statusField): array {
-		$updated = $record->getUpdated();
-		$updatedFormatted = null;
-		if ($updated !== null) {
-			$updatedFormatted = $updated->format(\DateTimeInterface::ATOM);
-		}
-
 		$status = null;
 		if ($statusField !== null) {
 			$status = $this->statusOf(record: $record, statusField: $statusField);
@@ -386,9 +405,25 @@ class ReferencedByService implements ReferencedByServiceInterface {
 			'id' => (string)$record->getUuid(),
 			'title' => $record->getName(),
 			'status' => $status,
-			'updated' => $updatedFormatted,
+			'updated' => $this->updatedOf(record: $record),
 		];
 	}//end summarise()
+
+	/**
+	 * When a record last moved, as an ISO 8601 timestamp.
+	 *
+	 * @param ObjectEntity $record The referencing record.
+	 *
+	 * @return string|null The timestamp, or null when the record has none.
+	 */
+	private function updatedOf(ObjectEntity $record): ?string {
+		$updated = $record->getUpdated();
+		if ($updated === null) {
+			return null;
+		}
+
+		return $updated->format(\DateTimeInterface::ATOM);
+	}//end updatedOf()
 
 	/**
 	 * The lifecycle status a record holds in its schema's status field.

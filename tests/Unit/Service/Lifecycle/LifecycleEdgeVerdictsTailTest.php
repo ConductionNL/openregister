@@ -20,6 +20,7 @@ namespace OCA\OpenRegister\Tests\Unit\Service\Lifecycle;
 use OCA\OpenRegister\Lifecycle\GuardResult;
 use OCA\OpenRegister\Lifecycle\LifecycleGuardInterface;
 use OCA\OpenRegister\Lifecycle\LifecycleInputsInterface;
+use OCA\OpenRegister\Service\Lifecycle\LifecycleEdgeQuestion;
 use OCA\OpenRegister\Service\Lifecycle\LifecycleEdgeVerdicts;
 use OCA\OpenRegister\Service\Lifecycle\LifecycleGuardRegistryInterface;
 use PHPUnit\Framework\Attributes\CoversClass;
@@ -32,6 +33,7 @@ use Psr\Log\LoggerInterface;
  */
 #[CoversClass(LifecycleEdgeVerdicts::class)]
 #[UsesClass(GuardResult::class)]
+#[UsesClass(LifecycleEdgeQuestion::class)]
 class LifecycleEdgeVerdictsTailTest extends TestCase {
 
 	/**
@@ -55,9 +57,7 @@ class LifecycleEdgeVerdictsTailTest extends TestCase {
 
 		$marked = (new LifecycleEdgeVerdicts(guards: $registry, logger: $logger))->mark(
 			available: [['action' => 'close', 'to' => 'b', 'requires' => 'App\\Guard']],
-			object: [],
-			userId: 'jan',
-			declared: ['close' => ['resultType']]
+			question: (new LifecycleEdgeQuestion(object: [], userId: 'jan'))->withDeclared(declared: ['close' => ['resultType']])
 		);
 
 		self::assertSame(

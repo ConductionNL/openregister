@@ -88,14 +88,8 @@ class ViewPersonalState implements PersonalStateSectionInterface {
 			return [];
 		}
 
-		$qb = $this->db->getQueryBuilder();
-		$qb->select('*')
-			->from(self::TABLE)
-			->where($qb->expr()->eq('owner', $qb->createNamedParameter($userId, IQueryBuilder::PARAM_STR)))
-			->orderBy('id', 'ASC');
-
-		$result = $qb->executeQuery();
-		$rows = [];
+		$result = $this->ownedBy(userId: $userId)->executeQuery();
+		$rows   = [];
 		while (($row = $result->fetch()) !== false) {
 			$rows[] = $this->portable(view: View::fromRow($row));
 		}
@@ -104,6 +98,23 @@ class ViewPersonalState implements PersonalStateSectionInterface {
 
 		return $rows;
 	}//end export()
+
+	/**
+	 * The read of the views one user owns, oldest first.
+	 *
+	 * @param string $userId The owner.
+	 *
+	 * @return IQueryBuilder
+	 */
+	private function ownedBy(string $userId): IQueryBuilder {
+		$qb = $this->db->getQueryBuilder();
+		$qb->select('*')
+			->from(self::TABLE)
+			->where($qb->expr()->eq('owner', $qb->createNamedParameter($userId, IQueryBuilder::PARAM_STR)))
+			->orderBy('id', 'ASC');
+
+		return $qb;
+	}//end ownedBy()
 
 	/**
 	 * Restore one view for the user, private; false when a reference is not on this instance or the insert fails.
@@ -116,33 +127,10 @@ class ViewPersonalState implements PersonalStateSectionInterface {
 	 * @spec openspec/specs/platform-user-migration/spec.md#requirement-objects-are-not-exported-and-both-ends-say-so-req-pum-002
 	 */
 	public function restore(string $userId, array $row): bool {
-		$query = self::arrayOrNull(value: ($row['query'] ?? null)) ?? [];
-		foreach (self::REFERENCE_KEYS as $key => $kind) {
-			if (is_array($query[$key] ?? null) === false) {
-				continue;
-			}
-
-			$local = [];
-			foreach (array_values($query[$key]) as $reference) {
-				$id = $this->local(kind: $kind, reference: self::reference(value: $reference));
-				if ($id === null) {
-					return false;
-				}
-
-				$local[] = $id;
-			}
-
-			$query[$key] = $local;
+		$view = $this->localView(userId: $userId, row: $row);
+		if ($view === null) {
+			return false;
 		}
-
-		$view = new View();
-		$view->setName((string)($row['name'] ?? ''));
-		$view->setDescription(self::stringOrNull(value: ($row['description'] ?? null)));
-		$view->setOwner($userId);
-		$view->setIsPublic(false);
-		$view->setIsDefault(($row['isDefault'] ?? false) === true);
-		$view->setQuery($query);
-		$view->setPresentation(self::arrayOrNull(value: ($row['presentation'] ?? null)));
 
 		try {
 			$this->views->insert($view);
@@ -154,6 +142,78 @@ class ViewPersonalState implements PersonalStateSectionInterface {
 	}//end restore()
 
 	/**
+	 * The private view a row restores to for the user, or null when one of its references is not on this instance.
+	 *
+	 * @param string               $userId The owner on this instance.
+	 * @param array<string, mixed> $row    The view as export() wrote it.
+	 *
+	 * @return View|null
+	 */
+	private function localView(string $userId, array $row): ?View {
+		$query = $this->localQuery(query: (self::arrayOrNull(value: ($row['query'] ?? null)) ?? []));
+		if ($query === null) {
+			return null;
+		}
+
+		$view = new View();
+		$view->setName((string)($row['name'] ?? ''));
+		$view->setDescription(self::stringOrNull(value: ($row['description'] ?? null)));
+		$view->setOwner($userId);
+		$view->setIsPublic(false);
+		$view->setIsDefault(($row['isDefault'] ?? false) === true);
+		$view->setQuery($query);
+		$view->setPresentation(self::arrayOrNull(value: ($row['presentation'] ?? null)));
+
+		return $view;
+	}//end localView()
+
+	/**
+	 * An archived query with its register and schema slugs turned into local ids, or null when one is not here.
+	 *
+	 * @param array<mixed> $query The query as export() wrote it.
+	 *
+	 * @return array<mixed>|null
+	 */
+	private function localQuery(array $query): ?array {
+		foreach (self::REFERENCE_KEYS as $key => $kind) {
+			if (is_array($query[$key] ?? null) === false) {
+				continue;
+			}
+
+			$local = $this->localIds(kind: $kind, references: $query[$key]);
+			if ($local === null) {
+				return null;
+			}
+
+			$query[$key] = $local;
+		}
+
+		return $query;
+	}//end localQuery()
+
+	/**
+	 * The local ids of archived slugs of one kind, or null when one of them is not here.
+	 *
+	 * @param string       $kind       'register' or 'schema'.
+	 * @param array<mixed> $references The slugs.
+	 *
+	 * @return list<string>|null
+	 */
+	private function localIds(string $kind, array $references): ?array {
+		$local = [];
+		foreach (array_values($references) as $reference) {
+			$id = $this->local(kind: $kind, reference: self::reference(value: $reference));
+			if ($id === null) {
+				return null;
+			}
+
+			$local[] = $id;
+		}
+
+		return $local;
+	}//end localIds()
+
+	/**
 	 * A view as the archive holds it, its register and schema references as slugs.
 	 *
 	 * @param View $view The view.
@@ -161,7 +221,23 @@ class ViewPersonalState implements PersonalStateSectionInterface {
 	 * @return array<string, mixed>
 	 */
 	private function portable(View $view): array {
-		$query = ($view->getQuery() ?? []);
+		return [
+			'name' => $view->getName(),
+			'description' => $view->getDescription(),
+			'isDefault' => $view->getIsDefault(),
+			'query' => $this->portableQuery(query: ($view->getQuery() ?? [])),
+			'presentation' => $view->getPresentation(),
+		];
+	}//end portable()
+
+	/**
+	 * A query with its register and schema references as slugs.
+	 *
+	 * @param array<mixed> $query The stored query.
+	 *
+	 * @return array<mixed>
+	 */
+	private function portableQuery(array $query): array {
 		foreach (self::REFERENCE_KEYS as $key => $kind) {
 			if (is_array($query[$key] ?? null) === true) {
 				$query[$key] = array_map(
@@ -171,14 +247,8 @@ class ViewPersonalState implements PersonalStateSectionInterface {
 			}
 		}
 
-		return [
-			'name' => $view->getName(),
-			'description' => $view->getDescription(),
-			'isDefault' => $view->getIsDefault(),
-			'query' => $query,
-			'presentation' => $view->getPresentation(),
-		];
-	}//end portable()
+		return $query;
+	}//end portableQuery()
 
 	/**
 	 * The slug of a register or schema, or the reference as it was when this instance cannot resolve it.

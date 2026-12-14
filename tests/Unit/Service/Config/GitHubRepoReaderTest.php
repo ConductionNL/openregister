@@ -51,6 +51,7 @@ use RuntimeException;
 #[UsesClass(BrokerIdentity::class)]
 #[UsesClass(FederatedConfigTransport::class)]
 #[UsesClass(GitHubApiBase::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Service\Config\FederatedConfigRuntime::class)]
 final class GitHubRepoReaderTest extends TestCase {
 
 	/**
@@ -183,8 +184,7 @@ final class GitHubRepoReaderTest extends TestCase {
 		$service = new FederatedConfigService(
 			$this->transport(broker: null, anonymous: ['https://api.github.com/repos/acme/skill/tarball/HEAD' => [200, $tarball]]),
 			$this->createMock(ShareableConfigTypeRegistry::class),
-			$this->createMock(IAppConfig::class),
-			$this->createMock(LoggerInterface::class)
+			new \OCA\OpenRegister\Service\Config\FederatedConfigRuntime($this->createMock(IAppConfig::class), $this->createMock(LoggerInterface::class))
 		);
 
 		self::assertSame(['files' => ['hermiq-skill.md' => '# S'], 'truncated' => false, 'source' => 'archive'], $service->fetchPackage(repo: 'acme/skill', paths: ['hermiq-skill.md']));
@@ -206,8 +206,7 @@ final class GitHubRepoReaderTest extends TestCase {
 		$service = new FederatedConfigService(
 			$this->transport(broker: null, anonymous: ['http://store-fixtures.test:8089/repos/acme/skill/tarball/HEAD' => [200, $tarball]]),
 			$this->createMock(ShareableConfigTypeRegistry::class),
-			$appConfig,
-			$this->createMock(LoggerInterface::class)
+			new \OCA\OpenRegister\Service\Config\FederatedConfigRuntime($appConfig, $this->createMock(LoggerInterface::class))
 		);
 
 		self::assertSame(['files' => ['larpinq-skill.json' => '{}'], 'truncated' => false, 'source' => 'archive'], $service->fetchPackage(repo: 'acme/skill', paths: ['larpinq-skill.json']));

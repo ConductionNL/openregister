@@ -27,6 +27,8 @@ use OCA\OpenRegister\Db\AuditTrailMapper;
 use OCA\OpenRegister\Db\ObjectEntity;
 use OCA\OpenRegister\Db\Schema;
 use OCA\OpenRegister\Service\Rbac\BreakGlassDeclaration;
+use OCA\OpenRegister\Service\Rbac\BreakGlassPeople;
+use OCA\OpenRegister\Service\Rbac\BreakGlassRuntime;
 use OCA\OpenRegister\Service\Rbac\BreakGlassService;
 use OCP\AppFramework\Utility\ITimeFactory;
 use OCP\IAppConfig;
@@ -46,6 +48,7 @@ use Stringable;
  * @covers \OCA\OpenRegister\Service\Rbac\BreakGlassService
  * @uses   \OCA\OpenRegister\Service\Rbac\BreakGlassDeclaration
  * @uses   \OCA\OpenRegister\Service\Rbac\BreakGlassPolicy
+ * @uses   \OCA\OpenRegister\Service\Rbac\BreakGlassHistory
  * @uses   \OCA\OpenRegister\Service\Rbac\BreakGlassTake
  * @uses   \OCA\OpenRegister\Db\AuditTrail\ActionLookupOptions
  * @uses   \OCA\OpenRegister\Db\AuditTrail
@@ -53,6 +56,8 @@ use Stringable;
  * @uses   \OCA\OpenRegister\Db\Schema
  * @uses   \OCA\OpenRegister\Db\Schema\ConfigurationEntryRules
  * @uses   \OCA\OpenRegister\Db\Schema\ConfigurationValidator
+ * @uses \OCA\OpenRegister\Service\Rbac\BreakGlassPeople
+ * @uses \OCA\OpenRegister\Service\Rbac\BreakGlassRuntime
  */
 final class BreakGlassServiceFailSoftTest extends TestCase {
 
@@ -136,12 +141,8 @@ final class BreakGlassServiceFailSoftTest extends TestCase {
 
 		return new BreakGlassService(
 			trail: $trail,
-			userSession: $session,
-			groupManager: $groups,
-			notifications: $this->notifier(failFor: $failFor),
-			appConfig: $config,
-			clock: $clock,
-			logger: $this->logger()
+			people: new BreakGlassPeople(userSession: $session, groupManager: $groups, notifications: $this->notifier(failFor: $failFor)),
+			runtime: new BreakGlassRuntime(appConfig: $config, clock: $clock, logger: $this->logger())
 		);
 	}//end service()
 

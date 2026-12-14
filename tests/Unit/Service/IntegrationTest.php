@@ -29,6 +29,8 @@ use OCA\OpenRegister\Db\OrganisationMapper;
 use OCA\OpenRegister\Db\Schema;
 use OCA\OpenRegister\Db\SchemaMapper;
 use OCA\OpenRegister\Service\ObjectService;
+use OCA\OpenRegister\Service\Organisation\OrganisationPlatformServices;
+use OCA\OpenRegister\Service\Organisation\OrganisationUserServices;
 use OCA\OpenRegister\Service\OrganisationService;
 use OCP\AppFramework\Http\JSONResponse;
 use OCP\IAppConfig;
@@ -79,13 +81,17 @@ class IntegrationTest extends TestCase {
 
 		$this->organisationService = new OrganisationService(
 			organisationMapper: $this->organisationMapper,
-			userSession: $this->userSession,
-			session: $this->session,
-			config: $this->config,
-			appConfig: $this->appConfig,
-			groupManager: $this->groupManager,
-			userManager: $this->userManager,
-			logger: $this->logger
+			users: new OrganisationUserServices(
+				userSession: $this->userSession,
+				session: $this->session,
+				groupManager: $this->groupManager,
+				userManager: $this->userManager
+			),
+			platform: new OrganisationPlatformServices(
+				config: $this->config,
+				appConfig: $this->appConfig,
+				logger: $this->logger
+			)
 		);
 
 		$this->searchController = new SearchController($this->request,

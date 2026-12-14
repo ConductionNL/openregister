@@ -145,4 +145,44 @@ final class ConfigurationSeedServiceTailTest extends TestCase {
 		$this->assertNotContains('rbac', $staged);
 		$this->assertSame(['rbac'], array_column($answer['skipped'], 'key'));
 	}//end testAnEmptyDefaultIsSkipped()
+	/**
+	 * A reference is trimmed, a blank reference or key is invalid, and one staged default is named in the singular.
+	 *
+	 * @return void
+	 */
+	public function testAReferenceIsTrimmedAndABlankOneOrKeyIsSkipped(): void {
+		$provider = new class () implements SeedActionProviderInterface {
+			public function getId(): string {
+				return 'dossiq';
+			}
+
+			public function getLabel(): string {
+				return 'Dossiq';
+			}
+
+			public function seedEntries(): array {
+				return [
+					'not an entry',
+					['layer' => ConfigurationLayer::INSTANCE, 'configKey' => '  ', 'value' => 1],
+					['layer' => ConfigurationLayer::REGISTER, 'layerRef' => '   ', 'configKey' => 'dossiq.blankRef', 'value' => 1],
+					['layer' => ConfigurationLayer::REGISTER, 'layerRef' => ' zaken ', 'configKey' => ' dossiq.trimmed ', 'value' => 2],
+				];
+			}
+		};
+		$dispatcher = $this->createMock(IEventDispatcher::class);
+		$dispatcher->method('dispatchTyped')->willReturnCallback(
+			static function (RegisterSeedActionProvidersEvent $event) use ($provider): void {
+				$event->registerProvider($provider);
+			}
+		);
+		$staged = [];
+
+		$answer = (new ConfigurationSeedService($this->drafts($staged), $this->store(), $this->createMock(AppSettingsInterface::class), new SeedActionProviderRegistry($dispatcher)))
+			->seedFrom(providerId: 'dossiq', name: 'named');
+
+		$this->assertSame(['dossiq.trimmed'], $staged);
+		$this->assertSame([['key' => 'dossiq.trimmed', 'layer' => ConfigurationLayer::REGISTER, 'layerRef' => 'zaken', 'value' => 2]], $answer['seeded']);
+		$this->assertSame(['', '  ', 'dossiq.blankRef'], array_column($answer['skipped'], 'key'));
+		$this->assertSame('1 default staged as drafts. Review the set and deploy it to make them live.', $answer['message']);
+	}//end testAReferenceIsTrimmedAndABlankOneOrKeyIsSkipped()
 }//end class

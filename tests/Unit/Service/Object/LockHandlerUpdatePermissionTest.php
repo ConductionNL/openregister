@@ -58,6 +58,7 @@ use Psr\Log\LoggerInterface;
  * @uses   \OCA\OpenRegister\Db\Schema
  * @uses \OCA\OpenRegister\Contract\LockRequest
  * @uses \OCA\OpenRegister\Contract\LockRunStep
+ * @uses   \OCA\OpenRegister\Db\AuditTrail\AuditedChangeDetails
  */
 final class LockHandlerUpdatePermissionTest extends TestCase {
 

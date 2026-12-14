@@ -128,6 +128,34 @@ class LeanMinimalPlanTest extends TestCase {
 	}//end testRecordedPlanHoldsOnlyForEqualCounts()
 
 	/**
+	 * Recording the plan that is already there writes nothing; a changed plan is written.
+	 *
+	 * @return void
+	 */
+	public function testSamePlanIsNotWrittenAgain(): void {
+		$plan    = ['apps' => ['dossiq'], 'counts' => [self::CREATED => 2]];
+		$changed = ['apps' => ['dossiq', 'pipelinq'], 'counts' => [self::CREATED => 3]];
+		$store   = ['k' => $plan];
+		$written = [];
+		$cache   = $this->createMock(ICache::class);
+		$cache->method('get')->willReturnCallback(static function (string $key) use (&$store) {
+			return $store[$key] ?? null;
+		});
+		$cache->method('set')->willReturnCallback(static function (string $key, mixed $value, int $ttl) use (&$store, &$written): bool {
+			$store[$key] = $value;
+			$written[]   = [$key, $value, $ttl];
+			return true;
+		});
+		$plans = new LeanMinimalPlan(cache: $cache);
+
+		$plans->record(key: 'k', plan: $plan);
+		$this->assertSame([], $written, 'an unchanged plan is not written again');
+
+		$plans->record(key: 'k', plan: $changed);
+		$this->assertSame([['k', $changed, 86400]], $written, 'a changed plan is kept for a day');
+	}//end testSamePlanIsNotWrittenAgain()
+
+	/**
 	 * A listener object that stands for a class, as Nextcloud's lazy service listeners do.
 	 *
 	 * @param string $class The listener class it stands for.

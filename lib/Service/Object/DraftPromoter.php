@@ -32,18 +32,13 @@ namespace OCA\OpenRegister\Service\Object;
 
 use OCA\OpenRegister\Db\AuditTrail\ObjectAuditEvent;
 use OCA\OpenRegister\Db\AuditTrail\RevertOptions;
-use OCA\OpenRegister\Db\AuditTrailMapperInterface;
 use OCA\OpenRegister\Db\DraftVersion;
-use OCA\OpenRegister\Db\DraftVersionMapper;
 use OCA\OpenRegister\Db\ObjectEntity;
-use OCA\OpenRegister\Db\Schema;
 use OCA\OpenRegister\Exception\DraftConflictException;
 use OCA\OpenRegister\Exception\HookStoppedException;
 use OCA\OpenRegister\Exception\NotAuthorizedException;
-use OCA\OpenRegister\Kernel\Contracts\ObjectOperationsInterface;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindTarget;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectSaveOptions;
-use OCP\IDBConnection;
 use OCP\IGroupManager;
 use Throwable;
 
@@ -64,19 +59,13 @@ class DraftPromoter {
 	/**
 	 * Constructor.
 	 *
-	 * @param DraftService              $drafts        Who may touch a draft, and the merged data.
-	 * @param DraftVersionMapper        $draftVersions The draft store.
-	 * @param AuditTrailMapperInterface $auditTrails   The object's state at the base version, and the promotion entry.
-	 * @param ObjectOperationsInterface $objects       The normal save path.
-	 * @param IDBConnection             $db            The transaction.
-	 * @param IGroupManager             $groups        Who is an administrator.
+	 * @param DraftService         $drafts Who may touch a draft, and the merged data.
+	 * @param DraftPromotionWrites $writes The draft store, the audit trail, the save path and the transaction.
+	 * @param IGroupManager        $groups Who is an administrator.
 	 */
 	public function __construct(
 		private readonly DraftService $drafts,
-		private readonly DraftVersionMapper $draftVersions,
-		private readonly AuditTrailMapperInterface $auditTrails,
-		private readonly ObjectOperationsInterface $objects,
-		private readonly IDBConnection $db,
+		private readonly DraftPromotionWrites $writes,
 		private readonly IGroupManager $groups,
 	) {
 	}//end __construct()
@@ -85,9 +74,7 @@ class DraftPromoter {
 	 * Make the draft the published version and delete it.
 	 *
 	 * @param DraftVersion $draft  The draft.
-	 * @param ObjectEntity $object The published object.
-	 * @param Schema       $schema The object's schema.
-	 * @param string|null  $caller The calling user.
+	 * @param DraftAccess  $access The published object, its schema and the calling user.
 	 * @param bool         $force  Promote over conflicts (administrators only).
 	 *
 	 * @return ObjectEntity The saved object.
@@ -100,52 +87,88 @@ class DraftPromoter {
 	 *
 	 * @spec openspec/specs/content-versioning/spec.md#requirement-drafts-must-be-promotable-to-published-version
 	 */
-	public function promote(DraftVersion $draft, ObjectEntity $object, Schema $schema, ?string $caller, bool $force=false): ObjectEntity {
-		if ($caller === null || $this->drafts->mayCreate(object: $object, schema: $schema, caller: $caller) === false) {
+	public function promote(DraftVersion $draft, DraftAccess $access, bool $force=false): ObjectEntity {
+		$this->requireMayPromote(access: $access, force: $force);
+		$object = $access->object;
+		$schema = $access->schema;
+
+		$live      = self::dataOf(object: $object);
+		$conflicts = self::conflicts(delta: ($draft->getDelta() ?? []), base: $this->baseData(object: $object, draft: $draft), live: $live);
+		if ($conflicts !== [] && $force === false) {
+			throw new DraftConflictException(conflicts: $conflicts);
+		}
+
+		return $this->inTransaction(
+			work: function () use ($draft, $object, $schema, $live, $conflicts): ObjectEntity {
+				$saved = $this->writes->objects->saveObject(
+					object: $this->drafts->merged(object: $object, draft: $draft),
+					options: new ObjectSaveOptions(
+						target: new ObjectFindTarget(register: $object->getRegister(), schema: $schema),
+						uuid: (string)$object->getUuid()
+					)
+				);
+				$this->writes->auditTrails->recordObjectEvent(
+					event: new ObjectAuditEvent(
+						object: $saved,
+						action: self::AUDIT_ACTION,
+						context: self::auditContext(draft: $draft, live: $live, conflicts: $conflicts)
+					)
+				);
+				$this->writes->draftVersions->delete(entity: $draft);
+				return $saved;
+			}
+		);
+	}//end promote()
+
+	/**
+	 * Refuse a caller who may not change the object, or who forces without being an administrator.
+	 *
+	 * @param DraftAccess $access The object, its schema and the caller.
+	 * @param bool        $force  Whether the caller promotes over conflicts.
+	 *
+	 * @return void
+	 *
+	 * @throws NotAuthorizedException When the caller may not promote this way.
+	 */
+	private function requireMayPromote(DraftAccess $access, bool $force): void {
+		$caller = $access->caller;
+		if ($caller === null || $this->drafts->mayCreate(access: $access) === false) {
 			throw new NotAuthorizedException(message: 'Promoting a draft needs the right to change this object.');
 		}
 
 		if ($force === true && $this->groups->isAdmin($caller) !== true) {
 			throw new NotAuthorizedException(message: 'Only an administrator may promote a draft over conflicting changes.');
 		}
+	}//end requireMayPromote()
 
-		$delta     = ($draft->getDelta() ?? []);
-		$live      = self::dataOf(object: $object);
-		$conflicts = self::conflicts(delta: $delta, base: $this->baseData(object: $object, draft: $draft, live: $live), live: $live);
-		if ($conflicts !== [] && $force === false) {
-			throw new DraftConflictException(conflicts: $conflicts);
-		}
-
-		$this->db->beginTransaction();
+	/**
+	 * Run the promotion's writes in one transaction.
+	 *
+	 * A hook refuses before the object is written; what the refusing hook
+	 * stored itself (a held change) is kept, so that refusal commits. The
+	 * draft stays then. Any other failure rolls everything back.
+	 *
+	 * @param callable(): ObjectEntity $work The writes.
+	 *
+	 * @return ObjectEntity The saved object.
+	 *
+	 * @throws Throwable What the writes refuse with.
+	 */
+	private function inTransaction(callable $work): ObjectEntity {
+		$this->writes->db->beginTransaction();
 		try {
-			$saved = $this->objects->saveObject(
-				object: $this->drafts->merged(object: $object, draft: $draft),
-				options: new ObjectSaveOptions(
-					target: new ObjectFindTarget(register: $object->getRegister(), schema: $schema),
-					uuid: (string)$object->getUuid()
-				)
-			);
-			$this->auditTrails->recordObjectEvent(
-				event: new ObjectAuditEvent(
-					object: $saved,
-					action: self::AUDIT_ACTION,
-					context: self::auditContext(draft: $draft, live: $live, conflicts: $conflicts)
-				)
-			);
-			$this->draftVersions->delete(entity: $draft);
-			$this->db->commit();
+			$saved = $work();
+			$this->writes->db->commit();
 		} catch (HookStoppedException $stopped) {
-			// A hook refuses before the object is written; what the refusing
-			// hook stored itself (a held change) is kept. The draft stays.
-			$this->db->commit();
+			$this->writes->db->commit();
 			throw $stopped;
 		} catch (Throwable $failure) {
-			$this->db->rollBack();
+			$this->writes->db->rollBack();
 			throw $failure;
 		}
 
 		return $saved;
-	}//end promote()
+	}//end inTransaction()
 
 	/**
 	 * The fields the draft and the published object both changed, to different values.
@@ -166,49 +189,84 @@ class DraftPromoter {
 	public static function conflicts(array $delta, ?array $base, array $live): array {
 		$conflicts = [];
 		foreach ($delta as $field => $value) {
-			$field     = (string)$field;
-			$liveValue = ($live[$field] ?? null);
-			if (array_key_exists($field, $live) === true && $liveValue === $value) {
+			$field = (string)$field;
+			if (self::holds(data: $live, field: $field, value: $value) === true || self::unchangedSinceBase(base: $base, live: $live, field: $field) === true) {
 				continue;
 			}
 
-			if ($base !== null && self::sameValue(left: $base, right: $live, field: $field) === true) {
-				continue;
-			}
-
-			$conflicts[] = ['field' => $field, 'draft' => $value, 'live' => $liveValue];
+			$conflicts[] = ['field' => $field, 'draft' => $value, 'live' => ($live[$field] ?? null)];
 		}
 
 		return $conflicts;
 	}//end conflicts()
 
 	/**
+	 * Whether the data already holds this value for the field.
+	 *
+	 * @param array<string, mixed> $data  The data.
+	 * @param string               $field The field.
+	 * @param mixed                $value The value.
+	 *
+	 * @return bool
+	 */
+	private static function holds(array $data, string $field, mixed $value): bool {
+		return array_key_exists($field, $data) === true && $data[$field] === $value;
+	}//end holds()
+
+	/**
+	 * Whether the published field still has its base value; never when the base is unknown.
+	 *
+	 * @param array<string, mixed>|null $base  The data at the draft's base version, or null when unknown.
+	 * @param array<string, mixed>      $live  The published data.
+	 * @param string                    $field The field.
+	 *
+	 * @return bool
+	 */
+	private static function unchangedSinceBase(?array $base, array $live, string $field): bool {
+		return $base !== null && self::sameValue(left: $base, right: $live, field: $field) === true;
+	}//end unchangedSinceBase()
+
+	/**
 	 * The object's data at the draft's base version, or null when it cannot be told.
 	 *
-	 * @param ObjectEntity         $object The published object.
-	 * @param DraftVersion         $draft  The draft.
-	 * @param array<string, mixed> $live   The published data.
+	 * @param ObjectEntity $object The published object.
+	 * @param DraftVersion $draft  The draft.
 	 *
 	 * @return array<string, mixed>|null
 	 */
-	private function baseData(ObjectEntity $object, DraftVersion $draft, array $live): ?array {
+	private function baseData(ObjectEntity $object, DraftVersion $draft): ?array {
 		$base = $draft->getBaseVersion();
 		if ($base === $object->getVersion()) {
-			return $live;
+			return self::dataOf(object: $object);
 		}
 
 		if ($base === null || $base === '') {
 			return null;
 		}
 
+		return $this->dataAtVersion(object: $object, version: $base);
+	}//end baseData()
+
+	/**
+	 * The object's data as the audit trail rebuilds it at one version, or null when it cannot.
+	 *
+	 * @param ObjectEntity $object  The published object.
+	 * @param string       $version The version.
+	 *
+	 * @return array<string, mixed>|null
+	 */
+	private function dataAtVersion(ObjectEntity $object, string $version): ?array {
 		try {
-			$atBase = $this->auditTrails->revertObjectWith(identifier: clone $object, options: new RevertOptions(until: $base, overwriteVersion: true));
+			$atBase = $this->writes->auditTrails->revertObjectWith(
+				identifier: clone $object,
+				options: new RevertOptions(until: $version, overwriteVersion: true)
+			);
 		} catch (Throwable) {
 			return null;
 		}
 
 		return self::dataOf(object: $atBase);
-	}//end baseData()
+	}//end dataAtVersion()
 
 	/**
 	 * What the promotion entry on the audit trail records.

@@ -30,6 +30,7 @@ use OCA\OpenRegister\Files\Db\AnonymisationLogMapper;
 use OCA\OpenRegister\Db\EntityRelationMapper;
 use OCA\OpenRegister\Files\Service\File\DocumentProcessingHandler;
 use OCA\OpenRegister\Files\Service\File\DocumentProcessingPlatform;
+use OCA\OpenRegister\Files\Service\File\DocumentRedactionRecords;
 use OCA\OpenRegister\Files\Service\File\DocumentRedactionServices;
 use OCA\OpenRegister\Files\Service\File\OfficeDocumentSanitizer;
 use OCP\Files\IRootFolder;
@@ -61,7 +62,9 @@ class DocumentProcessingHandlerLocalizationTest extends TestCase {
 			redaction: new DocumentRedactionServices(
 				entityRelationMapper: $this->createMock(EntityRelationMapper::class),
 				sanitizer: $this->createMock(OfficeDocumentSanitizer::class),
-				anonymisationLogs: $this->createMock(AnonymisationLogMapper::class)
+				records: new DocumentRedactionRecords(
+					anonymisationLogs: $this->createMock(AnonymisationLogMapper::class)
+				)
 			),
 			logger: $this->createMock(LoggerInterface::class)
 		);

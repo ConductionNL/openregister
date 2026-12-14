@@ -306,7 +306,7 @@ nothing: no chunk, index, entity or mail header row.
 - **WHEN** hermiq calls `extractText(<fileId>, <their uid>)`
 - **THEN** the answer is the PDF's text, and no chunk of that file is stored
 
-#### Scenario: another user's file stays closed
+#### Scenario: Another users file stays closed to the facade
 @e2e exclude a PHP service call with no screen of its own; asserted by PHPUnit
 
 - **GIVEN** a file owned by another user and not shared with the person

@@ -71,6 +71,7 @@ use RuntimeException;
  * @uses \OCA\OpenRegister\Db\Register
  * @uses \OCA\OpenRegister\Db\Register\RegisterSchemaIds
  * @uses \OCA\OpenRegister\Db\Schema
+ * @covers \OCA\OpenRegister\Search\ObjectsProviderArms
  */
 final class ContentSearchFileHitsTest extends TestCase {
 
@@ -260,8 +261,7 @@ final class ContentSearchFileHitsTest extends TestCase {
 			new OneServiceContainer(ObjectOperationsInterface::class, $objectService),
 			$catalog,
 			new ObjectsProviderOutput($l10n, $formatter, $logger),
-			new SearchScopeCatalog(catalog: $catalog, logger: $logger),
-			$fileArm
+			new \OCA\OpenRegister\Search\ObjectsProviderArms(scopeCatalog: new SearchScopeCatalog(catalog: $catalog, logger: $logger), fileHits: $fileArm)
 		);
 	}//end provider()
 

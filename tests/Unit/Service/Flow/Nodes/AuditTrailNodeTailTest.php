@@ -48,6 +48,7 @@ use PHPUnit\Framework\TestCase;
 #[UsesClass(\OCA\OpenRegister\Service\Flow\FlowValueRenderer::class)]
 #[UsesClass(\OCA\OpenRegister\Service\Flow\FlowValueTemplate::class)]
 #[UsesClass(\OCA\OpenRegister\Service\Flow\Nodes\FlowNodePresentation::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Flow\Nodes\AuditTrailTarget::class)]
 class AuditTrailNodeTailTest extends TestCase {
 
 	/**

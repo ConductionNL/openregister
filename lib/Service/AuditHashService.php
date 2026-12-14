@@ -1207,6 +1207,22 @@ class AuditHashService implements
 	 * @spec openspec/specs/audit-hash-chain/spec.md
 	 */
 	private function withUnsealedPayloads(array $links): array {
+		$unsealed = self::unsealedIds(links: $links);
+		if ($unsealed === []) {
+			return $links;
+		}
+
+		return self::replacedByFullRows(links: $links, full: $this->rowsWithIds(ids: $unsealed));
+	}//end withUnsealedPayloads()
+
+	/**
+	 * The ids of the skeleton's unsealed rows, in its order.
+	 *
+	 * @param array<int, array<string, mixed>> $links The skeleton.
+	 *
+	 * @return array<int, int>
+	 */
+	private static function unsealedIds(array $links): array {
 		$unsealed = [];
 		foreach ($links as $link) {
 			if (self::isUnsealed(row: $link) === true) {
@@ -1214,11 +1230,18 @@ class AuditHashService implements
 			}
 		}
 
-		if ($unsealed === []) {
-			return $links;
-		}
+		return $unsealed;
+	}//end unsealedIds()
 
-		$full = $this->rowsWithIds(ids: $unsealed);
+	/**
+	 * The skeleton with each unsealed row replaced by its full row; one whose full row is gone is left out.
+	 *
+	 * @param array<int, array<string, mixed>> $links The skeleton, oldest first.
+	 * @param array<int, array<string, mixed>> $full  The full rows of the unsealed ones, by id.
+	 *
+	 * @return array<int, array<string, mixed>>
+	 */
+	private static function replacedByFullRows(array $links, array $full): array {
 		$rows = [];
 		foreach ($links as $link) {
 			if (self::isUnsealed(row: $link) === false) {
@@ -1232,7 +1255,7 @@ class AuditHashService implements
 		}
 
 		return $rows;
-	}//end withUnsealedPayloads()
+	}//end replacedByFullRows()
 
 	/**
 	 * Whether a row carries no hash yet.
@@ -1699,7 +1722,7 @@ class AuditHashService implements
 		$id = (int)$row['id'];
 		if ($ledger !== null) {
 			$entry = ($ledger[$id] ?? null);
-			if ($entry === null || $entry['auditHash'] !== (string)$row['hash']) {
+			if (self::provesTombstone(entry: $entry, row: $row) === false) {
 				$walk['brokenAt'] = $id;
 				return $walk;
 			}
@@ -1713,6 +1736,20 @@ class AuditHashService implements
 		$walk['previousHash'] = (string)$row['hash'];
 		return $walk;
 	}//end verifyTombstone()
+
+	/**
+	 * Whether a ledger entry exists for a tombstoned row and names its hash.
+	 *
+	 * @param array{auditHash: string, reason: string}|null $entry The row's ledger entry, or null when it has none.
+	 * @param array<string, mixed>                          $row   The tombstoned row.
+	 *
+	 * @return bool
+	 *
+	 * @phpstan-assert-if-true array{auditHash: string, reason: string} $entry
+	 */
+	private static function provesTombstone(?array $entry, array $row): bool {
+		return $entry !== null && $entry['auditHash'] === (string)$row['hash'];
+	}//end provesTombstone()
 
 	/**
 	 * The ledger entries of a window's tombstones, or null when tombstones are not proven.
@@ -1730,6 +1767,22 @@ class AuditHashService implements
 			return null;
 		}
 
+		$ids = self::tombstoneIds(rows: $rows);
+		if ($ids === []) {
+			return [];
+		}
+
+		return $this->tombstoneLedger->entriesFor(auditIds: $ids);
+	}//end ledgerEntriesFor()
+
+	/**
+	 * The ids of a window's tombstoned (purged) rows.
+	 *
+	 * @param array<int, array<string, mixed>> $rows The window's rows.
+	 *
+	 * @return array<int, int>
+	 */
+	private static function tombstoneIds(array $rows): array {
 		$ids = [];
 		foreach ($rows as $row) {
 			if (($row['purged_at'] ?? null) !== null) {
@@ -1737,12 +1790,8 @@ class AuditHashService implements
 			}
 		}
 
-		if ($ids === []) {
-			return [];
-		}
-
-		return $this->tombstoneLedger->entriesFor(auditIds: $ids);
-	}//end ledgerEntriesFor()
+		return $ids;
+	}//end tombstoneIds()
 
 	/**
 	 * Count a row without a hash: legacy before the cutover marker, a failure after it.

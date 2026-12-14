@@ -52,8 +52,7 @@ class FederatedConfigServiceTest extends TestCase {
 				$this->createMock(\OCP\Http\Client\IClientService::class)
 			),
 			$this->registry,
-			$this->config,
-			$this->createMock(\Psr\Log\LoggerInterface::class)
+			new \OCA\OpenRegister\Service\Config\FederatedConfigRuntime($this->config, $this->createMock(\Psr\Log\LoggerInterface::class))
 		);
 	}
 
@@ -165,8 +164,7 @@ class FederatedConfigServiceTest extends TestCase {
 				$this->createMock(\OCP\Http\Client\IClientService::class)
 			),
 			$this->registry,
-			$this->config,
-			$this->createMock(\Psr\Log\LoggerInterface::class)
+			new \OCA\OpenRegister\Service\Config\FederatedConfigRuntime($this->config, $this->createMock(\Psr\Log\LoggerInterface::class))
 		);
 	}
 
@@ -297,9 +295,7 @@ class FederatedConfigServiceTest extends TestCase {
 				$this->createMock(\OCP\Http\Client\IClientService::class)
 			),
 			registry: $this->registry,
-			appConfig: $this->config,
-			logger: $logger,
-			userSession: $session
+			runtime: new \OCA\OpenRegister\Service\Config\FederatedConfigRuntime(appConfig: $this->config, logger: $logger, userSession: $session)
 		);
 	}
 
@@ -372,8 +368,7 @@ class FederatedConfigServiceTest extends TestCase {
 				$this->createMock(\OCP\Http\Client\IClientService::class)
 			),
 			$this->registry,
-			$this->config,
-			$this->createMock(\Psr\Log\LoggerInterface::class)
+			new \OCA\OpenRegister\Service\Config\FederatedConfigRuntime($this->config, $this->createMock(\Psr\Log\LoggerInterface::class))
 		);
 		$bundle = ['components' => ['objects' => [['@self' => ['schema' => 'larping_skill'], 'name' => 'Herbalism']]]];
 
@@ -402,8 +397,7 @@ class FederatedConfigServiceTest extends TestCase {
 				$this->createMock(\OCP\Http\Client\IClientService::class)
 			),
 			$this->registry,
-			$this->config,
-			$this->createMock(\Psr\Log\LoggerInterface::class)
+			new \OCA\OpenRegister\Service\Config\FederatedConfigRuntime($this->config, $this->createMock(\Psr\Log\LoggerInterface::class))
 		);
 
 		$out = $service->fetchBundle('ConductionNL/pack', 'set.json', 'cred-1');
@@ -421,8 +415,7 @@ class FederatedConfigServiceTest extends TestCase {
 				$this->createMock(\OCP\Http\Client\IClientService::class)
 			),
 			$this->registry,
-			$this->config,
-			$this->createMock(\Psr\Log\LoggerInterface::class)
+			new \OCA\OpenRegister\Service\Config\FederatedConfigRuntime($this->config, $this->createMock(\Psr\Log\LoggerInterface::class))
 		);
 
 		$this->expectException(RuntimeException::class);
@@ -456,8 +449,7 @@ class FederatedConfigServiceTest extends TestCase {
 				$this->createMock(\OCP\Http\Client\IClientService::class)
 			),
 			$this->registry,
-			$this->config,
-			$this->createMock(\Psr\Log\LoggerInterface::class)
+			new \OCA\OpenRegister\Service\Config\FederatedConfigRuntime($this->config, $this->createMock(\Psr\Log\LoggerInterface::class))
 		);
 
 		$result = $service->publish('demo.type', ['x' => 1], new ConfigPublishTarget('ConductionNL/pack', 'set.json'), 'cred-1');
@@ -492,8 +484,7 @@ class FederatedConfigServiceTest extends TestCase {
 				$this->createMock(\OCP\Http\Client\IClientService::class)
 			),
 			$this->registry,
-			$cfg,
-			$this->createMock(\Psr\Log\LoggerInterface::class)
+			new \OCA\OpenRegister\Service\Config\FederatedConfigRuntime($cfg, $this->createMock(\Psr\Log\LoggerInterface::class))
 		);
 
 		$service->setTrustValue('sourceAllowlist', 'ConductionNL');

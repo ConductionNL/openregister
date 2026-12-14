@@ -131,39 +131,62 @@ class TriggerScheduleNode extends TriggerNodeBase implements TriggerScheduleNode
 	 * @spec openspec/specs/flow-engine/spec.md#requirement-a-node-type-declares-its-own-form-and-its-own-run-log-actions
 	 */
 	public function configForm(): array {
-		return [
-			[
-				'key' => 'cron',
-				'label' => $this->l10n->t('Schedule (cron)'),
-				'type' => 'text',
-				'help' => $this->l10n->t(
-					'Five fields: minute, hour, day of month, month, day of week, like "0 7 * * 1-5". '
-						. 'Only the shape is checked here; when it actually fires is the scheduler\'s question.'
-				),
-				'required' => true,
-			],
-			[
-				'key' => 'runAs',
-				'label' => $this->l10n->t('Run as user'),
-				'type' => 'text',
-				'help' => $this->l10n->t(
-					'The account the scheduled runs act as. Nobody is present when a '
-						. 'schedule fires, and the flow\'s author is never used in its place.'
-				),
-				'required' => true,
-			],
-			[
-				'key' => self::CONFIG_TIMEZONE,
-				'label' => $this->l10n->t('Timezone'),
-				'type' => 'text',
-				'help' => $this->l10n->t(
-					'The timezone the schedule is read in, like "Europe/Amsterdam". '
-						. 'Empty reads it in the server\'s timezone.'
-				),
-				'required' => false,
-			],
-		];
+		return [$this->cronField(), $this->runAsField(), $this->timezoneField()];
 	}//end configForm()
+
+	/**
+	 * The form field holding the cron expression.
+	 *
+	 * @return array<string, mixed> The field description.
+	 */
+	private function cronField(): array {
+		return [
+			'key' => 'cron',
+			'label' => $this->l10n->t('Schedule (cron)'),
+			'type' => 'text',
+			'help' => $this->l10n->t(
+				'Five fields: minute, hour, day of month, month, day of week, like "0 7 * * 1-5". '
+					. 'Only the shape is checked here; when it actually fires is the scheduler\'s question.'
+			),
+			'required' => true,
+		];
+	}//end cronField()
+
+	/**
+	 * The form field naming the account the scheduled runs act as.
+	 *
+	 * @return array<string, mixed> The field description.
+	 */
+	private function runAsField(): array {
+		return [
+			'key' => 'runAs',
+			'label' => $this->l10n->t('Run as user'),
+			'type' => 'text',
+			'help' => $this->l10n->t(
+				'The account the scheduled runs act as. Nobody is present when a '
+					. 'schedule fires, and the flow\'s author is never used in its place.'
+			),
+			'required' => true,
+		];
+	}//end runAsField()
+
+	/**
+	 * The form field naming the timezone the cron is read in.
+	 *
+	 * @return array<string, mixed> The field description.
+	 */
+	private function timezoneField(): array {
+		return [
+			'key' => self::CONFIG_TIMEZONE,
+			'label' => $this->l10n->t('Timezone'),
+			'type' => 'text',
+			'help' => $this->l10n->t(
+				'The timezone the schedule is read in, like "Europe/Amsterdam". '
+					. 'Empty reads it in the server\'s timezone.'
+			),
+			'required' => false,
+		];
+	}//end timezoneField()
 
 	/**
 	 * The expression is required, and must have five fields.
@@ -333,15 +356,29 @@ class TriggerScheduleNode extends TriggerNodeBase implements TriggerScheduleNode
 			);
 		}
 
-		if ($this->userManager->get($runAs) === null) {
-			throw new InvalidArgumentException(
-				sprintf(
-					'The schedule trigger\'s "runAs" names "%s", which is not an existing user account. '
-					. 'A run that cannot resolve its acting identity is refused rather than started.',
-					$runAs
-				)
-			);
+		$this->assertAccountExists(runAs: $runAs);
+	}//end validateActingIdentity()
+
+	/**
+	 * Refuse a `runAs` that names no existing user account.
+	 *
+	 * @param string $runAs The trimmed, non-empty acting identity.
+	 *
+	 * @return void
+	 *
+	 * @throws InvalidArgumentException When no such account exists.
+	 */
+	private function assertAccountExists(string $runAs): void {
+		if ($this->userManager->get($runAs) !== null) {
+			return;
 		}
 
-	}//end validateActingIdentity()
+		throw new InvalidArgumentException(
+			sprintf(
+				'The schedule trigger\'s "runAs" names "%s", which is not an existing user account. '
+				. 'A run that cannot resolve its acting identity is refused rather than started.',
+				$runAs
+			)
+		);
+	}//end assertAccountExists()
 }//end class

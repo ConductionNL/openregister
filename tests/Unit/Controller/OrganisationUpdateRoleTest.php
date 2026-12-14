@@ -24,6 +24,8 @@ declare(strict_types=1);
 
 namespace OCA\OpenRegister\Tests\Unit\Controller;
 
+use OCA\OpenRegister\Service\Organisation\OrganisationPlatformServices;
+use OCA\OpenRegister\Service\Organisation\OrganisationUserServices;
 use OCA\OpenRegister\Tests\Unit\Controller\Support\OrganisationControllerFactory;
 use OCA\OpenRegister\Controller\OrganisationController;
 use OCA\OpenRegister\Db\Organisation;
@@ -91,13 +93,17 @@ class OrganisationUpdateRoleTest extends TestCase {
 
 		$service = new OrganisationService(
 			organisationMapper: $this->organisationMapper,
-			userSession: $session,
-			session: $this->createMock(ISession::class),
-			config: $this->createMock(IConfig::class),
-			appConfig: $this->createMock(IAppConfig::class),
-			groupManager: $groups,
-			userManager: $this->createMock(IUserManager::class),
-			logger: new NullLogger()
+			users: new OrganisationUserServices(
+				userSession: $session,
+				session: $this->createMock(ISession::class),
+				groupManager: $groups,
+				userManager: $this->createMock(IUserManager::class)
+			),
+			platform: new OrganisationPlatformServices(
+				config: $this->createMock(IConfig::class),
+				appConfig: $this->createMock(IAppConfig::class),
+				logger: new NullLogger()
+			)
 		);
 
 		return OrganisationControllerFactory::create(

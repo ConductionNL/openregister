@@ -207,6 +207,12 @@ class EntryMentionServiceTest extends TestCase {
 		$this->assertSame(['jurist'], $this->service->parse('@jurist, en nogmaals @jurist'));
 	}
 
+	public function testATextThatIsNotValidUtf8ProducesNoMentions(): void {
+		$this->userManager->method('userExists')->willReturn(true);
+
+		$this->assertSame([], $this->service->parse("Even met @jurist overleggen \xC3\x28"));
+	}
+
 	public function testATextWithNoMentionsProducesNone(): void {
 		$this->assertSame([], $this->service->parse('Gewoon een notitie'));
 		$this->assertSame([], $this->service->parse(null));

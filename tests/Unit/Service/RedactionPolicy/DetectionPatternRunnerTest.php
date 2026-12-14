@@ -104,4 +104,24 @@ class DetectionPatternRunnerTest extends TestCase {
 		self::assertSame([], $result['detections']);
 		self::assertSame(['oud'], array_keys($result['failed']));
 	}//end testAnInactiveOrRunawayPatternFindsNothingVisibly()
+
+	/**
+	 * A detection carries the pattern's string bases only; bases that are no list give none.
+	 *
+	 * @return void
+	 */
+	public function testADetectionCarriesOnlyStringBases(): void {
+		$runner = new DetectionPatternRunner();
+		$listed = $runner->run(
+			patterns: [['slug' => 'project', 'kind' => 'term', 'pattern' => 'Project X', 'entityType' => 'PROJECT', 'bases' => ['5.1.2.e', 7, null]]],
+			text: 'Project X'
+		);
+		$single = $runner->run(
+			patterns: [['slug' => 'project', 'kind' => 'term', 'pattern' => 'Project X', 'entityType' => 'PROJECT', 'bases' => '5.1.2.e']],
+			text: 'Project X'
+		);
+
+		self::assertSame(['5.1.2.e'], $listed['detections'][0]['bases']);
+		self::assertSame([], $single['detections'][0]['bases']);
+	}//end testADetectionCarriesOnlyStringBases()
 }//end class

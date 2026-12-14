@@ -146,33 +146,56 @@ class TriggerWebhookNode extends TriggerNodeBase implements TriggerWebhookNodeIn
 	 * @spec openspec/changes/flow-calendar-and-webhook-triggers/tasks.md#2-incoming-webhook-trigger
 	 */
 	public function configForm(): array {
-		return [
-			[
-				'key' => 'runAs',
-				'label' => $this->l10n->t('Run as user'),
-				'type' => 'text',
-				'help' => $this->l10n->t('The account the runs act as. The caller has no account here, and the flow\'s author is never used in its place.'),
-				'required' => true,
-			],
-			[
-				'key' => 'authentication',
-				'label' => $this->l10n->t('How the caller proves itself'),
-				'type' => 'select',
-				'options' => [
-					['value' => self::AUTH_SIGNATURE, 'label' => $this->l10n->t('Signs the body with the secret')],
-					['value' => self::AUTH_SECRET, 'label' => $this->l10n->t('Sends the secret in a header')],
-					['value' => self::AUTH_NONE, 'label' => $this->l10n->t('No proof: anyone with the address')],
-				],
-				'help' => $this->l10n->t('Empty means the body is signed. A call that fails the check starts no run.'),
-			],
-			[
-				'key' => 'rotateSecret',
-				'label' => $this->l10n->t('Rotate the signing secret on save'),
-				'type' => 'boolean',
-				'help' => $this->l10n->t('A new secret is shown once; calls signed with the old one are refused straight away.'),
-			],
-		];
+		return [$this->runAsField(), $this->authenticationField(), $this->rotateSecretField()];
 	}//end configForm()
+
+	/**
+	 * The form field naming the account the runs act as.
+	 *
+	 * @return array<string, mixed>
+	 */
+	private function runAsField(): array {
+		return [
+			'key' => 'runAs',
+			'label' => $this->l10n->t('Run as user'),
+			'type' => 'text',
+			'help' => $this->l10n->t('The account the runs act as. The caller has no account here, and the flow\'s author is never used in its place.'),
+			'required' => true,
+		];
+	}//end runAsField()
+
+	/**
+	 * The form field choosing how the caller proves itself.
+	 *
+	 * @return array<string, mixed>
+	 */
+	private function authenticationField(): array {
+		return [
+			'key' => 'authentication',
+			'label' => $this->l10n->t('How the caller proves itself'),
+			'type' => 'select',
+			'options' => [
+				['value' => self::AUTH_SIGNATURE, 'label' => $this->l10n->t('Signs the body with the secret')],
+				['value' => self::AUTH_SECRET, 'label' => $this->l10n->t('Sends the secret in a header')],
+				['value' => self::AUTH_NONE, 'label' => $this->l10n->t('No proof: anyone with the address')],
+			],
+			'help' => $this->l10n->t('Empty means the body is signed. A call that fails the check starts no run.'),
+		];
+	}//end authenticationField()
+
+	/**
+	 * The form field asking for a new signing secret on save.
+	 *
+	 * @return array<string, mixed>
+	 */
+	private function rotateSecretField(): array {
+		return [
+			'key' => 'rotateSecret',
+			'label' => $this->l10n->t('Rotate the signing secret on save'),
+			'type' => 'boolean',
+			'help' => $this->l10n->t('A new secret is shown once; calls signed with the old one are refused straight away.'),
+		];
+	}//end rotateSecretField()
 
 	/**
 	 * The method a trigger's config declares: `signature` when it declares none,
@@ -201,29 +224,8 @@ class TriggerWebhookNode extends TriggerNodeBase implements TriggerWebhookNodeIn
 	 * @spec openspec/changes/flow-calendar-and-webhook-triggers/specs/flow-engine/spec.md#requirement-an-incoming-webhook-trigger-starts-a-flow-from-a-signed-call-by-another-system
 	 */
 	public function validateConfig(array $config): void {
-		$runAs = trim((string)($config['runAs'] ?? ''));
-		if ($runAs === '') {
-			throw new InvalidArgumentException(
-				'An incoming-webhook trigger must carry a "runAs" naming the user its runs act as. The caller has no account here, '
-				. 'and the flow\'s owner is not used as a fallback.'
-			);
-		}
-
-		$method = self::authenticationOf(config: $config);
-		if (in_array($method, self::AUTH_METHODS, true) === false) {
-			$named = gettype($method);
-			if (is_scalar($method) === true) {
-				$named = (string)$method;
-			}
-
-			throw new InvalidArgumentException(
-				sprintf(
-					'The incoming-webhook trigger\'s "authentication" is "%s"; it must be one of %s.',
-					$named,
-					implode(', ', self::AUTH_METHODS)
-				)
-			);
-		}
+		$runAs = $this->declaredRunAs(config: $config);
+		$this->assertKnownAuthentication(config: $config);
 
 		$response = FlowWebhookResponse::declared(config: $config);
 		if ($response !== null) {
@@ -236,4 +238,64 @@ class TriggerWebhookNode extends TriggerNodeBase implements TriggerWebhookNodeIn
 			);
 		}
 	}//end validateConfig()
+
+	/**
+	 * The trimmed `runAs` of a config, refused when it is empty.
+	 *
+	 * @param array<string, mixed> $config The node's config.
+	 *
+	 * @return string The declared acting identity.
+	 *
+	 * @throws InvalidArgumentException When it names no acting identity.
+	 */
+	private function declaredRunAs(array $config): string {
+		$runAs = trim((string)($config['runAs'] ?? ''));
+		if ($runAs === '') {
+			throw new InvalidArgumentException(
+				'An incoming-webhook trigger must carry a "runAs" naming the user its runs act as. The caller has no account here, '
+				. 'and the flow\'s owner is not used as a fallback.'
+			);
+		}
+
+		return $runAs;
+	}//end declaredRunAs()
+
+	/**
+	 * Refuse an authentication method that is not one of {@see AUTH_METHODS}.
+	 *
+	 * @param array<string, mixed> $config The node's config.
+	 *
+	 * @return void
+	 *
+	 * @throws InvalidArgumentException When the declared method is unknown.
+	 */
+	private function assertKnownAuthentication(array $config): void {
+		$method = self::authenticationOf(config: $config);
+		if (in_array($method, self::AUTH_METHODS, true) === true) {
+			return;
+		}
+
+		throw new InvalidArgumentException(
+			sprintf(
+				'The incoming-webhook trigger\'s "authentication" is "%s"; it must be one of %s.',
+				self::nameOf(value: $method),
+				implode(', ', self::AUTH_METHODS)
+			)
+		);
+	}//end assertKnownAuthentication()
+
+	/**
+	 * How a declared value is named in a refusal: itself when scalar, its type otherwise.
+	 *
+	 * @param mixed $value The declared value.
+	 *
+	 * @return string The name.
+	 */
+	private static function nameOf(mixed $value): string {
+		if (is_scalar($value) === true) {
+			return (string)$value;
+		}
+
+		return gettype($value);
+	}//end nameOf()
 }//end class

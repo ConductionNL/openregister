@@ -38,6 +38,11 @@ use Psr\Log\NullLogger;
 
 /**
  * A handler gets the hit on the intake's attachment, a non-member does not.
+ *
+ * @covers \OCA\OpenRegister\Files\Service\File\FileReadScope
+ * @uses   \OCA\OpenRegister\Files\Service\File\FileReadScopeTree
+ * @uses   \OCA\OpenRegister\Files\Service\File\FileReadScopeRules
+ * @uses \OCA\OpenRegister\Db\ObjectEntity
  */
 class FileReadScopeManagedFileTest extends TestCase {
 
@@ -95,4 +100,48 @@ class FileReadScopeManagedFileTest extends TestCase {
 
 		$this->assertSame([], $this->scopeWhereObjectIs(false)->readableResults($hits));
 	}//end testANonMemberLosesTheHit()
+
+	/**
+	 * No hits asks nobody: not the session, not the file tree.
+	 *
+	 * @return void
+	 */
+	public function testNoHitsAsksNothing(): void {
+		$session = $this->createMock(originalClassName: IUserSession::class);
+		$session->expects($this->never())->method('getUser');
+		$scope = new FileReadScope(
+			tree: new FileReadScopeTree(rootFolder: $this->createMock(originalClassName: IRootFolder::class), userSession: $session),
+			rules: new FileReadScopeRules(objectFileAccess: $this->createMock(originalClassName: ObjectFileAccess::class)),
+			logger: new NullLogger()
+		);
+
+		$this->assertSame(expected: [], actual: $scope->readableResults(results: []));
+	}//end testNoHitsAsksNothing()
+
+	/**
+	 * Without the object-store reader no file is an object's file: only the caller's own tree answers.
+	 *
+	 * @return void
+	 */
+	public function testWithoutTheObjectStoreReaderAHitOutsideTheCallersTreeIsDropped(): void {
+		$user = $this->createMock(originalClassName: IUser::class);
+		$user->method('getUID')->willReturn('caller');
+		$session = $this->createMock(originalClassName: IUserSession::class);
+		$session->method('getUser')->willReturn($user);
+		$ownTree = $this->createMock(originalClassName: Folder::class);
+		$ownTree->method('getFirstNodeById')->willReturnMap([[901, null], [902, $this->createMock(originalClassName: File::class)]]);
+		$root = $this->createMock(originalClassName: IRootFolder::class);
+		$root->method('getUserFolder')->willReturn($ownTree);
+		$access = $this->createMock(originalClassName: ObjectFileAccess::class);
+		$access->expects($this->never())->method('mayRead');
+		$scope = new FileReadScope(
+			tree: new FileReadScopeTree(rootFolder: $root, userSession: $session),
+			rules: new FileReadScopeRules(objectFileAccess: $access),
+			logger: new NullLogger()
+		);
+		$own  = ['entity_type' => 'file', 'entity_id' => 902];
+		$hits = [['entity_type' => 'file', 'entity_id' => 901], $own];
+
+		$this->assertSame(expected: [$own], actual: $scope->readableResults(results: $hits));
+	}//end testWithoutTheObjectStoreReaderAHitOutsideTheCallersTreeIsDropped()
 }//end class

@@ -76,6 +76,8 @@ use Psr\Log\NullLogger;
  * @uses   \OCA\OpenRegister\Service\Object\Permission\PermissionDerivedGrantServices
  * @uses   \OCA\OpenRegister\Service\Object\Permission\PermissionGrantServices
  * @uses   \OCA\OpenRegister\Service\Object\Permission\PermissionRuleServices
+ * @uses   \OCA\OpenRegister\Service\Object\Permission\PermissionScopeServices
+ * @uses   \OCA\OpenRegister\Service\Object\Permission\PermissionPartyServices
  * @uses   \OCA\OpenRegister\Service\Rbac\ConstraintPoint
  * @uses   \OCA\OpenRegister\Service\Rbac\McpScope
  * @uses   \OCA\OpenRegister\Db\MagicMapper\StatisticsScope
@@ -88,6 +90,8 @@ use Psr\Log\NullLogger;
  * @uses \OCA\OpenRegister\Service\Object\Permission\PermissionDerivedGrantServices
  * @uses \OCA\OpenRegister\Service\Object\Permission\PermissionGrantServices
  * @uses \OCA\OpenRegister\Service\Object\Permission\PermissionRuleServices
+ * @uses \OCA\OpenRegister\Service\Object\Permission\PermissionScopeServices
+ * @uses \OCA\OpenRegister\Service\Object\Permission\PermissionPartyServices
  * @uses \OCA\OpenRegister\Service\Rbac\ConstraintPoint
  * @uses \OCA\OpenRegister\Service\Rbac\McpScope
  * @uses \OCA\OpenRegister\Service\Rbac\UndecidablePosture

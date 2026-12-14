@@ -27,6 +27,8 @@ namespace OCA\OpenRegister\Tests\Unit\Service;
 
 use OCA\OpenRegister\Db\Organisation;
 use OCA\OpenRegister\Db\OrganisationMapper;
+use OCA\OpenRegister\Service\Organisation\OrganisationPlatformServices;
+use OCA\OpenRegister\Service\Organisation\OrganisationUserServices;
 use OCA\OpenRegister\Service\OrganisationService;
 use OCP\AppFramework\Db\DoesNotExistException;
 use OCP\IAppConfig;
@@ -104,13 +106,17 @@ class ActiveOrganisationFollowsMergeTest extends TestCase {
 
 		$this->service = new OrganisationService(
 			organisationMapper: $this->organisationMapper,
-			userSession: $this->userSession,
-			session: $this->session,
-			config: $this->config,
-			appConfig: $this->createMock(IAppConfig::class),
-			groupManager: $this->createMock(IGroupManager::class),
-			userManager: $this->createMock(IUserManager::class),
-			logger: $this->logger
+			users: new OrganisationUserServices(
+				userSession: $this->userSession,
+				session: $this->session,
+				groupManager: $this->createMock(IGroupManager::class),
+				userManager: $this->createMock(IUserManager::class)
+			),
+			platform: new OrganisationPlatformServices(
+				config: $this->config,
+				appConfig: $this->createMock(IAppConfig::class),
+				logger: $this->logger
+			)
 		);
 
 	}//end setUp()

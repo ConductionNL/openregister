@@ -33,7 +33,7 @@ OpenRegister MUST accept authentication via Nextcloud session cookies, HTTP Basi
 - **AND** if the credentials are invalid, an `AuthenticationException` MUST be thrown
 
 #### Scenario: JWT Bearer token for external systems
-@e2e exclude a server-side rule (computation, validation, authorisation or storage) with no screen of its own
+@e2e exclude an HTTP contract (JWT bearer auth sent by an external client) with no screen of its own; asserted by PHPUnit
 - **GIVEN** an API consumer configured in OpenRegister with `authorizationType: jwt`
 - **WHEN** the consumer sends `Authorization: Bearer {jwt-token}`
 - **THEN** `AuthorizationService::authorizeJwt()` MUST parse the token, extract the `iss` claim, look up the matching Consumer via `ConsumerMapper::findAll(['name' => issuer])`, verify the HMAC signature (HS256/HS384/HS512) using the Consumer's `authorizationConfiguration.publicKey`, validate `iat` and `exp` claims, and call `$this->userSession->setUser()` with the Consumer's mapped Nextcloud user (`Consumer::getUserId()`)
@@ -65,7 +65,7 @@ OpenRegister MUST accept authentication via Nextcloud session cookies, HTTP Basi
 Administrators MUST be able to create, update, and revoke Consumer entities that define how external systems authenticate with OpenRegister. Each Consumer MUST map to exactly one Nextcloud user for RBAC resolution.
 
 #### Scenario: Create a JWT API consumer
-@e2e exclude a server-side rule (computation, validation, authorisation or storage) with no screen of its own
+@e2e exclude no screen exists yet for creating a Consumer (the Consumers page only lists them and edits their grant); asserted by PHPUnit
 - **GIVEN** the admin navigates to OpenRegister consumer management
 - **WHEN** they create a consumer with:
   - `name`: `Zaaksysteem Extern` (also serves as JWT `iss` claim for matching)
@@ -79,13 +79,13 @@ Administrators MUST be able to create, update, and revoke Consumer entities that
 - **AND** subsequent JWT requests with `iss: "Zaaksysteem Extern"` MUST authenticate as `api-zaaksysteem`
 
 #### Scenario: Create an API key consumer
-@e2e exclude a server-side rule (computation, validation, authorisation or storage) with no screen of its own
+@e2e exclude no screen exists yet for creating an API-key Consumer, and the THEN is an HTTP contract (API key header auth); asserted by PHPUnit
 - **GIVEN** the admin creates a consumer with `authorizationType: apiKey`
 - **WHEN** `authorizationConfiguration` contains `{ "keys": { "sk_live_abc123": "api-user-1" } }`
 - **THEN** requests with header matching `sk_live_abc123` MUST authenticate as Nextcloud user `api-user-1`
 
 #### Scenario: Revoke a consumer
-@e2e exclude a PHP service call with no screen of its own; asserted by PHPUnit
+@e2e exclude no screen exists yet for deleting a Consumer, and the THEN is an HTTP contract (JWT issuer lookup returning 401); asserted by PHPUnit
 - **GIVEN** an active consumer `Zaaksysteem Extern`
 - **WHEN** the admin deletes the consumer via `ConsumersController`
 - **THEN** subsequent JWT requests with `iss: "Zaaksysteem Extern"` MUST fail with `AuthenticationException("The issuer was not found")`
@@ -297,7 +297,7 @@ Specific schemas and API endpoints MUST be configurable to allow unauthenticated
 OpenRegister MUST integrate with Nextcloud's SSO capabilities transparently, requiring no OpenRegister-specific SSO code. All SSO methods MUST result in a valid Nextcloud user session that OpenRegister can use for RBAC.
 
 #### Scenario: SAML authentication flow
-@e2e exclude a server-side rule (computation, validation, authorisation or storage) with no screen of its own
+@e2e exclude an external system (SAML IdP via Nextcloud user_saml) with no OpenRegister screen of its own
 - **GIVEN** Nextcloud is configured with a SAML identity provider via the `user_saml` app
 - **WHEN** a user authenticates via SAML
 - **THEN** Nextcloud MUST create/map the user to a Nextcloud user account
@@ -305,21 +305,21 @@ OpenRegister MUST integrate with Nextcloud's SSO capabilities transparently, req
 - **AND** OpenRegister MUST use the resulting `IUserSession` identity for all RBAC checks without any additional mapping
 
 #### Scenario: OIDC authentication flow
-@e2e exclude a server-side rule (computation, validation, authorisation or storage) with no screen of its own
+@e2e exclude an external system (OIDC provider via Nextcloud user_oidc) with no OpenRegister screen of its own
 - **GIVEN** Nextcloud is configured with an OpenID Connect provider via the `user_oidc` app
 - **WHEN** a user authenticates via OIDC
 - **THEN** OIDC claims MUST be mapped to Nextcloud user attributes by Nextcloud's OIDC app
 - **AND** OpenRegister MUST use the mapped Nextcloud user identity from `IUserSession`
 
 #### Scenario: LDAP group synchronization
-@e2e exclude a server-side rule (computation, validation, authorisation or storage) with no screen of its own
+@e2e exclude an external system (LDAP group sync via Nextcloud user_ldap) with no OpenRegister screen of its own
 - **GIVEN** Nextcloud is configured with LDAP backend for user and group management
 - **WHEN** LDAP groups are synchronized to Nextcloud
 - **THEN** the synchronized groups MUST be usable in OpenRegister schema authorization rules
 - **AND** RBAC checks via `IGroupManager::getUserGroupIds()` MUST reflect LDAP group memberships
 
 #### Scenario: DigiD/eHerkenning via SAML gateway
-@e2e exclude a server-side rule (computation, validation, authorisation or storage) with no screen of its own
+@e2e exclude an external system (DigiD/eHerkenning SAML gateway) with no OpenRegister screen of its own
 - **GIVEN** Nextcloud's SAML app is configured with a DigiD/eHerkenning SAML gateway
 - **WHEN** a citizen authenticates via DigiD
 - **THEN** the citizen MUST be mapped to a Nextcloud user
@@ -390,7 +390,7 @@ The `AuthorizationService::corsAfterController()` method MUST enforce CORS heade
 - **THEN** the response MUST include `Access-Control-Allow-Origin: https://zaaksysteem.gemeente.nl`
 
 #### Scenario: Reject CSRF-unsafe CORS configuration
-@e2e exclude a background event, listener, job or outbound delivery with no screen of its own
+@e2e exclude an HTTP contract (CORS response headers checked in corsAfterController) with no screen of its own; asserted by PHPUnit
 - **GIVEN** a response that includes `Access-Control-Allow-Credentials: true`
 - **WHEN** `AuthorizationService::corsAfterController()` inspects the response headers
 - **THEN** a `SecurityException` MUST be thrown with message "Access-Control-Allow-Credentials must not be set to true in order to prevent CSRF"
@@ -452,7 +452,7 @@ The command is implemented in `OCA\OpenRegister\Command\BackfillSystemOwnerComma
 On failure to resolve a register or schema, the command writes the error message to stderr in `<error>...</error>` tags and exits with `Command::FAILURE`. On success (including the no-op idempotent case) it exits with `Command::SUCCESS`. A final `<info>Done. Tables=N scanned=M updated=K (dry run — no writes performed)</info>` summary is always written; the `(dry run — no writes performed)` suffix is conditional on the `--dry-run` flag.
 
 #### Scenario: Run backfill across all tables
-@e2e exclude a server-side rule (computation, validation, authorisation or storage) with no screen of its own
+@e2e exclude an occ console command (openregister:backfill-system-owner) with no screen of its own; asserted by PHPUnit
 - **GIVEN** an OpenRegister deployment with 3 magic tables, some carrying rows from before #1645 (i.e. `_owner = ''`)
 - **WHEN** an admin runs `occ openregister:backfill-system-owner`
 - **THEN** the command iterates every register × every schema in the register's `getSchemas()` allow-list
@@ -462,7 +462,7 @@ On failure to resolve a register or schema, the command writes the error message
 - **AND** the command exits with `Command::SUCCESS` (0)
 
 #### Scenario: Idempotent re-run on a fully backfilled deployment
-@e2e exclude a server-side rule (computation, validation, authorisation or storage) with no screen of its own
+@e2e exclude an occ console command (openregister:backfill-system-owner) with no screen of its own; asserted by PHPUnit
 - **GIVEN** an OpenRegister deployment where the backfill command was already executed and every magic table now has `_owner != ''`
 - **WHEN** the admin re-runs `occ openregister:backfill-system-owner`
 - **THEN** every table's count query returns `scanned=0`
@@ -470,7 +470,7 @@ On failure to resolve a register or schema, the command writes the error message
 - **AND** the summary reports `Tables=<count> scanned=0 updated=0`
 
 #### Scenario: Scope to a single register
-@e2e exclude a server-side rule (computation, validation, authorisation or storage) with no screen of its own
+@e2e exclude an occ console command (openregister:backfill-system-owner --register) with no screen of its own; asserted by PHPUnit
 - **GIVEN** a deployment with 5 registers
 - **WHEN** the admin runs `occ openregister:backfill-system-owner --register=meldingen`
 - **THEN** `resolveRegisters()` returns the single register matching slug/uuid/id `meldingen` via `RegisterMapper::find()`
@@ -478,7 +478,7 @@ On failure to resolve a register or schema, the command writes the error message
 - **AND** unrelated registers are not touched
 
 #### Scenario: Dry-run reports counts without writing
-@e2e exclude a server-side rule (computation, validation, authorisation or storage) with no screen of its own
+@e2e exclude an occ console command (openregister:backfill-system-owner --dry-run) with no screen of its own; asserted by PHPUnit
 - **GIVEN** a magic table with 100 rows where `_owner = ''`
 - **WHEN** the admin runs `occ openregister:backfill-system-owner --dry-run`
 - **THEN** `backfillTable()` runs the count query and returns `[100, 0]`
@@ -653,19 +653,19 @@ The `Schema "%s" not found.` / `Register "%s" not found.` 404 path is preserved:
 `UserSettingsController` MUST provide per-user GitHub PAT management, each endpoint requiring an authenticated session (HTTP 401 otherwise). `getGitHubTokenStatus` MUST report `{hasToken, isValid, message}` and MUST NOT return the token value itself; when a token exists it MUST be validated via `GitHubHandler::validateToken()`. `setGitHubToken` MUST require a non-empty `token`, validate it via `GitHubHandler` before considering it saved, and reject an invalid token with HTTP 400 ("Invalid GitHub token"). `removeGitHubToken` MUST clear the user's token. The token MUST be stored and validated per `userId` so one user's token is never resolvable by another.
 
 #### Scenario: Status never echoes the token
-@e2e exclude a server-side rule (computation, validation, authorisation or storage) with no screen of its own
+@e2e exclude no screen exists yet for the per-user GitHub token endpoints (/api/user-settings/github); asserted by PHPUnit
 - **GIVEN** the user has a stored GitHub token
 - **WHEN** `getGitHubTokenStatus` is called
 - **THEN** the response MUST contain only `{hasToken: true, isValid, message}` and MUST NOT contain the token string
 
 #### Scenario: Invalid token is rejected on save
-@e2e exclude a server-side rule (computation, validation, authorisation or storage) with no screen of its own
+@e2e exclude no screen exists yet for the per-user GitHub token endpoints (/api/user-settings/github); asserted by PHPUnit
 - **GIVEN** a `setGitHubToken` request whose token fails `GitHubHandler::validateToken()`
 - **THEN** the response MUST be HTTP 400 with `{error: "Invalid GitHub token"}`
 - **AND** an empty/missing token MUST return HTTP 400 with `{error: "Token is required"}`
 
 #### Scenario: Token operations require authentication
-@e2e exclude a server-side rule (computation, validation, authorisation or storage) with no screen of its own
+@e2e exclude an HTTP contract (401 on /api/user-settings/github without a session) with no screen of its own; asserted by PHPUnit
 - **GIVEN** no authenticated session
 - **WHEN** any of `getGitHubTokenStatus`, `setGitHubToken`, `removeGitHubToken` is called
 - **THEN** the response MUST be HTTP 401 with `{error: "User not authenticated"}`
@@ -885,7 +885,7 @@ follows, including the end date.
 - **THEN** the service account and its tokens keep working
 
 #### Scenario: a service account cannot sign in
-@e2e exclude a server-side rule (computation, validation, authorisation or storage) with no screen of its own
+@e2e exclude a Nextcloud core login refusal for a service account, not an OpenRegister screen; asserted by PHPUnit
 
 - **GIVEN** a service account
 - **WHEN** an interactive sign-in is attempted with it
@@ -930,8 +930,8 @@ When `api.requireActingHuman` is `on`, or the target schema declares `x-openregi
 - **WHEN** the administrator's account is disabled
 - **THEN** the service account's token keeps working until its end date
 
-#### Scenario: a service account cannot sign in
-@e2e exclude a server-side rule (computation, validation, authorisation or storage) with no screen of its own
+#### Scenario: A provisioned service account cannot sign in
+@e2e exclude a Nextcloud core login refusal for a service account, not an OpenRegister screen; asserted by PHPUnit
 
 - **GIVEN** a service account
 - **WHEN** an interactive sign-in is attempted with its user id
@@ -954,7 +954,7 @@ wider than the issuer's own rights SHALL be refused at issue time.
 - **THEN** only cases whose `supplier` equals the token's subject are returned and a `PUT` is refused with 403
 
 #### Scenario: manage cannot be granted
-@e2e exclude a server-side rule (computation, validation, authorisation or storage) with no screen of its own
+@e2e exclude an HTTP contract (422 on a grant naming manage); the grant editor never offers manage, so no screen can submit it
 
 - **GIVEN** a user issuing a token
 - **WHEN** the grant names `manage`
@@ -988,7 +988,6 @@ warned before it lapses. Renewing SHALL be a deliberate act, recorded with
 the actor and the new end date.
 
 #### Scenario: a six week migration token does not last six years
-@e2e exclude a server-side rule (computation, validation, authorisation or storage) with no screen of its own
 
 - **GIVEN** an issue request with no end date
 - **WHEN** it is submitted
@@ -1023,7 +1022,6 @@ time, and a destination outside it SHALL be refused then, not at delivery.
 - @e2e exclude {rate over time, covered by unit tests with a clock fixture}
 
 #### Scenario: a bad destination fails while somebody is watching
-@e2e exclude a background event, listener, job or outbound delivery with no screen of its own
 
 - **GIVEN** an administered outbound allowlist
 - **WHEN** a webhook is saved with a destination outside it

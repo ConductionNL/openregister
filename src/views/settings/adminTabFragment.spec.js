@@ -135,4 +135,30 @@ describe('scrollToWhenDrawn', () => {
 		expect(element.scrollIntoView).toHaveBeenCalledTimes(2)
 		expect(listeners).toEqual({})
 	})
+
+	it('falls back to this document and the window\'s animation frames when the options leave them out', () => {
+		const element = document.createElement('div')
+		element.id = 'fallback-section'
+		element.scrollIntoView = jest.fn()
+		document.body.appendChild(element)
+		const frame = jest.spyOn(window, 'requestAnimationFrame').mockImplementation(() => 0)
+		try {
+			scrollToWhenDrawn('fallback-section', { doc: undefined, nextFrame: undefined })
+			expect(element.scrollIntoView).toHaveBeenCalledWith({ block: 'start' })
+			expect(frame).toHaveBeenCalledTimes(1)
+		} finally {
+			frame.mockRestore()
+			element.remove()
+		}
+	})
+
+	it('does nothing for a null document, and does not hold the element when settle is 0', () => {
+		const element = { scrollIntoView: jest.fn() }
+		const nextFrame = jest.fn()
+		scrollToWhenDrawn('x', { doc: null, nextFrame })
+		expect(nextFrame).not.toHaveBeenCalled()
+		scrollToWhenDrawn('x', { doc: { getElementById: () => element }, nextFrame, settle: 0 })
+		expect(element.scrollIntoView).toHaveBeenCalledTimes(1)
+		expect(nextFrame).not.toHaveBeenCalled()
+	})
 })

@@ -21,7 +21,7 @@ declare(strict_types=1);
 namespace OCA\OpenRegister\Tests\Unit\Service\Audit;
 
 use OCA\OpenRegister\Service\Audit\TokenContext;
-use OCA\OpenRegister\Service\Audit\TokenIdentity;
+use OCA\OpenRegister\Kernel\Contracts\Value\TokenIdentity;
 use OCA\OpenRegister\Service\Audit\TokenResolver;
 use PHPUnit\Framework\TestCase;
 
@@ -29,7 +29,7 @@ use PHPUnit\Framework\TestCase;
  * A claimed identity wins; otherwise the request is resolved once and remembered until cleared.
  *
  * @covers \OCA\OpenRegister\Service\Audit\TokenContext
- * @uses \OCA\OpenRegister\Service\Audit\TokenIdentity
+ * @uses \OCA\OpenRegister\Kernel\Contracts\Value\TokenIdentity
  */
 final class TokenContextTest extends TestCase {
 

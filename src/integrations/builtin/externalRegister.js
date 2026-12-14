@@ -41,16 +41,36 @@ const mounted = new WeakMap()
  * @return {object} The card's props.
  */
 export function externalRegisterCardProps(props = {}) {
-	const own = {
+	return {
 		schema: String(props.schema ?? ''),
 		keyValue: props.keyValue ?? '',
-		display: Array.isArray(props.display) ? props.display : [],
+		display: displayList(props.display),
 		chromeless: true,
+		...registerProp(props.register),
 	}
-	if (typeof props.register === 'string' && props.register !== '') {
-		own.register = props.register
+}
+
+/**
+ * The display list the host handed over, or none when it is not a list.
+ *
+ * @param {unknown} display The host's `display` prop.
+ * @return {Array} The display list.
+ */
+function displayList(display) {
+	return Array.isArray(display) ? display : []
+}
+
+/**
+ * The `register` prop when the host named one: a non-empty string.
+ *
+ * @param {unknown} register The host's `register` prop.
+ * @return {object} `{ register }`, or an empty object.
+ */
+function registerProp(register) {
+	if (typeof register === 'string' && register !== '') {
+		return { register }
 	}
-	return own
+	return {}
 }
 
 /**
@@ -95,6 +115,19 @@ export function unmountExternalRegisterCard(el) {
 }
 
 /**
+ * What OpenRegister's own card adds to the descriptor: it renders as a
+ * mount-mode leaf, with the host drawing its card chrome.
+ *
+ * @type {object}
+ */
+const MOUNT_MODE = {
+	renderMode: 'mount',
+	chrome: 'card',
+	mount: mountExternalRegisterCard,
+	unmount: unmountExternalRegisterCard,
+}
+
+/**
  * The descriptor.
  *
  * @spec openspec/changes/external-register-view-leaf/tasks.md#3-tests
@@ -103,25 +136,31 @@ export function unmountExternalRegisterCard(el) {
  * @return {object} The descriptor.
  */
 export function externalRegisterDescriptor({ CnExternalRegisterCard } = {}) {
-	const descriptor = {
+	if (CnExternalRegisterCard) {
+		// The library's card resolves in every app's own bundle.
+		return baseDescriptor(CnExternalRegisterCard)
+	}
+	return {
+		...baseDescriptor(ExternalRegisterCard),
+		...MOUNT_MODE,
+	}
+}
+
+/**
+ * The descriptor fields every card shares, with `card` as tab and widget.
+ *
+ * @param {object} card The card component.
+ * @return {object} The descriptor.
+ */
+function baseDescriptor(card) {
+	return {
 		id: 'external-register',
 		label: t('openregister', 'External register'),
 		icon: 'DatabaseOutline',
 		group: 'data',
-		tab: CnExternalRegisterCard ?? ExternalRegisterCard,
-		widget: CnExternalRegisterCard ?? ExternalRegisterCard,
+		tab: card,
+		widget: card,
 		defaultSize: { w: 4, h: 3 },
-	}
-	if (CnExternalRegisterCard) {
-		// The library's card resolves in every app's own bundle.
-		return descriptor
-	}
-	return {
-		...descriptor,
-		renderMode: 'mount',
-		chrome: 'card',
-		mount: mountExternalRegisterCard,
-		unmount: unmountExternalRegisterCard,
 	}
 }
 

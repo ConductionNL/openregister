@@ -50,6 +50,7 @@ use OCA\OpenRegister\Service\Rbac\DenyEntryMatcher;
 use OCA\OpenRegister\Service\Rbac\DenyResolver;
 use OCA\OpenRegister\Service\Rbac\ObjectScopeResolver;
 use OCA\OpenRegister\Service\Rbac\PartyRelationshipGrantResolver;
+use OCA\OpenRegister\Service\Rbac\PartyRelationshipSources;
 use OCA\OpenRegister\Service\Rbac\PartyRoleSlotResolver;
 use OCA\OpenRegister\Service\Rbac\ProvenanceResolver;
 use OCA\OpenRegister\Tests\Unit\Service\Object\Support\PermissionHandlerFactory;
@@ -70,6 +71,8 @@ use RuntimeException;
  * @covers \OCA\OpenRegister\Service\Object\PermissionHandler
  * @covers \OCA\OpenRegister\Service\Rbac\PartyRelationshipGrantResolver
  * @covers \OCA\OpenRegister\Service\Rbac\PartyRelationship
+ * @uses \OCA\OpenRegister\Service\Rbac\PartyRelationshipSources
+ * @uses \OCA\OpenRegister\Service\Rbac\RelationshipGrantAsk
  * @covers \OCA\OpenRegister\Service\Rbac\RelationshipGrantDeclaration
  * @covers \OCA\OpenRegister\Service\Rbac\ProvenanceResolver
  * @covers \OCA\OpenRegister\Service\SearchedPartyRelationshipRecords
@@ -88,6 +91,8 @@ use RuntimeException;
  * @uses \OCA\OpenRegister\Service\Object\Permission\PermissionDerivedGrantServices
  * @uses \OCA\OpenRegister\Service\Object\Permission\PermissionGrantServices
  * @uses \OCA\OpenRegister\Service\Object\Permission\PermissionRuleServices
+ * @uses \OCA\OpenRegister\Service\Object\Permission\PermissionScopeServices
+ * @uses \OCA\OpenRegister\Service\Object\Permission\PermissionPartyServices
  * @uses \OCA\OpenRegister\Service\Object\ProvenanceRequest
  * @uses \OCA\OpenRegister\Service\Rbac\BreakGlassDeclaration
  * @uses \OCA\OpenRegister\Service\Rbac\DenyEnforcementMode
@@ -252,9 +257,7 @@ class RelationshipGrantResolutionTest extends TestCase {
 		$occupants = new PartyRoleSlotResolver(links: new ContactLinkRoleOccupants(links: $links), logger: new NullLogger());
 
 		return new PartyRelationshipGrantResolver(
-			schemas: $schemas,
-			relationships: $records,
-			roles: $occupants,
+			sources: new PartyRelationshipSources(schemas: $schemas, relationships: $records, roles: $occupants),
 			clock: $clock,
 			logger: new NullLogger()
 		);

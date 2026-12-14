@@ -136,6 +136,19 @@ describe('LoadSheddingConfiguration', () => {
 		expect(wrapper.vm.values.breakerCoolDown).toBe('90')
 	})
 
+	it.each([[undefined], [{}]])('keeps what was typed when the store answers %p', async (answer) => {
+		const store = useSettingsStore()
+		store.updateLoadSheddingSettings.mockResolvedValue(answer)
+		const wrapper = await mounted()
+
+		wrapper.vm.values.breakerCoolDown = '90'
+		await wrapper.find('button').trigger('click')
+		await flushPromises()
+
+		expect(store.updateLoadSheddingSettings).toHaveBeenCalledWith(expect.objectContaining({ breakerCoolDown: 90 }))
+		expect(wrapper.vm.values.breakerCoolDown).toBe('90')
+	})
+
 	it('says so when the settings cannot be read, and offers no form', async () => {
 		const wrapper = await mounted(undefined)
 

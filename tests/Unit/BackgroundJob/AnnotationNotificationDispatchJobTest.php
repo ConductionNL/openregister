@@ -90,6 +90,23 @@ class AnnotationNotificationDispatchJobTest extends TestCase {
 		$this->assertSame([['u1', 'created', []]], $this->dispatched);
 	}
 
+	public function testCreatedEntryDispatchesOnTheDataAsTheCreateLeftIt(): void {
+		// The live row already carries a later update (assigned to bob).
+		$this->resolver->method('resolve')->willReturn($this->liveObject('u1', ['assignee' => 'bob']));
+
+		$this->runJob([['uuid' => 'u1', 'register' => 'r', 'schema' => 's', 'trigger' => 'created', 'data' => ['assignee' => null]]]);
+
+		$this->assertSame([['created', ['id' => 'u1', 'assignee' => null]]], $this->dispatchedData);
+	}
+
+	public function testCreatedEntryWithoutDataFallsBackToTheLiveRow(): void {
+		$this->resolver->method('resolve')->willReturn($this->liveObject('u1', ['assignee' => 'bob']));
+
+		$this->runJob([['uuid' => 'u1', 'register' => 'r', 'schema' => 's', 'trigger' => 'created']]);
+
+		$this->assertSame([['created', ['id' => 'u1', 'assignee' => 'bob']]], $this->dispatchedData);
+	}
+
 	public function testNoteAddedEntryForwardsTheNoteContext(): void {
 		$this->resolver->method('resolve')->willReturn($this->liveObject('u1'));
 

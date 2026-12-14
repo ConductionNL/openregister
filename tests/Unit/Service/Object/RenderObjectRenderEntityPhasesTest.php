@@ -926,6 +926,29 @@ class RenderObjectRenderEntityPhasesTest extends TestCase {
 	}//end testAPageAsksTheRegistryStateOfItsRowsOnce()
 
 	/**
+	 * A row without a uuid is left out of the page's one registry ask.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/changes/registry-subscriptions/specs/registry-subscriptions/spec.md#requirement-an-object-carries-a-subscription-state-a-user-can-request-or-end
+	 */
+	public function testAPageRegistryAskLeavesOutARowWithoutAUuid(): void {
+		$this->givenSchema();
+		$registry = $this->createMock(RegistrySubscriptionService::class);
+		$registry->method('annotationFor')->willReturn(['source' => 'x']);
+		$registry->expects($this->once())->method('statesFor')->with(['u-1'])->willReturn(['u-1' => ['status' => 'subscribed']]);
+		$container = $this->createMock(ContainerInterface::class);
+		$container->method('get')->willReturn($registry);
+
+		[$kept, $noUuid] = $this->pageOf(['u-1', 'u-2']);
+		$noUuid->setUuid(null);
+
+		$rows = $this->render(container: $container)->renderEntities(entities: [$kept, $noUuid]);
+
+		$this->assertSame(['status' => 'subscribed'], $rows[0]->getRegistryState());
+	}//end testAPageRegistryAskLeavesOutARowWithoutAUuid()
+
+	/**
 	 * A page without a registry schema asks nothing, a failed page ask falls back per row, and a single read asks per row.
 	 *
 	 * @return void

@@ -63,12 +63,23 @@ class AuthorizationBlocks {
 			return 'authorization';
 		}
 
-		if ($segments[0] === 'properties' && isset($segments[2]) === true && $segments[2] === 'authorization') {
-			return 'properties' . DescriptorParts::SEPARATOR . $segments[1] . DescriptorParts::SEPARATOR . 'authorization';
+		if ($segments[0] === 'properties' && ($segments[2] ?? null) === 'authorization') {
+			return self::propertyRoot(name: $segments[1]);
 		}
 
 		return null;
 	}//end rootOf()
+
+	/**
+	 * The root path of one property's authorization block.
+	 *
+	 * @param string|int $name The property name.
+	 *
+	 * @return string The block root.
+	 */
+	private static function propertyRoot(string|int $name): string {
+		return 'properties' . DescriptorParts::SEPARATOR . $name . DescriptorParts::SEPARATOR . 'authorization';
+	}//end propertyRoot()
 
 	/**
 	 * Every authorization block root any of the given definitions carries.
@@ -86,20 +97,34 @@ class AuthorizationBlocks {
 				$roots['authorization'] = true;
 			}
 
-			$properties = ($definition['properties'] ?? []);
-			if (is_array($properties) === false) {
-				continue;
-			}
-
-			foreach ($properties as $name => $property) {
-				if (is_array($property) === true && array_key_exists('authorization', $property) === true) {
-					$roots['properties' . DescriptorParts::SEPARATOR . $name . DescriptorParts::SEPARATOR . 'authorization'] = true;
-				}
-			}
+			$roots += $this->propertyRoots(definition: $definition);
 		}
 
 		return array_keys($roots);
 	}//end roots()
+
+	/**
+	 * The block roots of the properties one definition gives an authorization block.
+	 *
+	 * @param array<string, mixed> $definition A schema definition.
+	 *
+	 * @return array<string, true> The block roots, as keys.
+	 */
+	private function propertyRoots(array $definition): array {
+		$properties = ($definition['properties'] ?? []);
+		if (is_array($properties) === false) {
+			return [];
+		}
+
+		$roots = [];
+		foreach ($properties as $name => $property) {
+			if (is_array($property) === true && array_key_exists('authorization', $property) === true) {
+				$roots[self::propertyRoot(name: $name)] = true;
+			}
+		}
+
+		return $roots;
+	}//end propertyRoots()
 
 	/**
 	 * Settle each authorization block to ONE state for all of its keys.
@@ -194,10 +219,9 @@ class AuthorizationBlocks {
 		foreach ($blocks as $root => $block) {
 			if ($block['decided'] === true) {
 				$outcome['applied'][] = $root;
-			}
-
-			if ($block['decided'] === true && $block['localMoved'] === true) {
-				$outcome['replacedLocal'][] = $root;
+				if ($block['localMoved'] === true) {
+					$outcome['replacedLocal'][] = $root;
+				}
 			}
 
 			if ($block['state'] === DivergenceComparator::BOTH) {
@@ -260,13 +284,7 @@ class AuthorizationBlocks {
 	 * @return mixed The block, or null when the definition does not carry it.
 	 */
 	private function subtree(array $parts, string $root): mixed {
-		$picked = [];
-		foreach ($parts as $path => $value) {
-			if ((string)$path === $root || str_starts_with((string)$path, $root . DescriptorParts::SEPARATOR) === true) {
-				$picked[$path] = $value;
-			}
-		}
-
+		$picked = self::partsUnder(parts: $parts, root: $root);
 		if ($picked === []) {
 			return null;
 		}
@@ -278,4 +296,23 @@ class AuthorizationBlocks {
 
 		return $tree;
 	}//end subtree()
+
+	/**
+	 * The flattened parts at or below one root path.
+	 *
+	 * @param array<string|int, mixed> $parts The flattened definition.
+	 * @param string                   $root  The root path.
+	 *
+	 * @return array<string|int, mixed> The parts under the root.
+	 */
+	private static function partsUnder(array $parts, string $root): array {
+		$picked = [];
+		foreach ($parts as $path => $value) {
+			if ((string)$path === $root || str_starts_with((string)$path, $root . DescriptorParts::SEPARATOR) === true) {
+				$picked[$path] = $value;
+			}
+		}
+
+		return $picked;
+	}//end partsUnder()
 }//end class

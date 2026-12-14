@@ -121,6 +121,12 @@ class TextBlockServiceTest extends TestCase {
 		);
 	}
 
+	public function testATextThatIsNotValidUtf8IsReturnedUnchanged(): void {
+		$text = "Uw aanvraag {{ zaaknummer }} \xC3\x28";
+
+		$this->assertSame($text, $this->service->substitute($text, ['zaaknummer' => 'Z-1']));
+	}
+
 	public function testAnArrayValueIsNotSubstitutedIntoASentence(): void {
 		$this->blocks->method('findBySlug')->willReturn($this->block('Betreft {{ onderwerpen }}.'));
 

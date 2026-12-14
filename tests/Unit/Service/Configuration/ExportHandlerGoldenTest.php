@@ -21,6 +21,7 @@ namespace OCA\OpenRegister\Tests\Unit\Service\Configuration;
 
 use OCA\OpenRegister\Db\Configuration;
 use OCA\OpenRegister\Db\ConfigurationMapper;
+use OCA\OpenRegister\Db\FlowMapper;
 use OCA\OpenRegister\Db\MagicMapper;
 use OCA\OpenRegister\Db\MagicMapper\MagicListRequest;
 use OCA\OpenRegister\Db\Mapping;
@@ -32,6 +33,7 @@ use OCA\OpenRegister\Db\RegisterSchema;
 use OCA\OpenRegister\Db\Schema;
 use OCA\OpenRegister\Db\SchemaMapper;
 use OCA\OpenRegister\Service\Configuration\ExportHandler;
+use OCA\OpenRegister\Service\Configuration\ExportHandlerMappers;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
@@ -59,6 +61,10 @@ use Psr\Log\LoggerInterface;
  * @uses \OCA\OpenRegister\Db\SoftDeletion
  * @uses \OCA\OpenRegister\Db\ObjectEntity
  * @uses \OCA\OpenRegister\Db\Schema\PropertySourceConfigShape
+ * @uses \OCA\OpenRegister\Service\Configuration\ExportHandlerMappers
+ * @uses \OCA\OpenRegister\Service\Flow\ConfigurationFlowTransfer
+ * @uses \OCA\OpenRegister\Db\Flow\FlowSelection
+ * @uses \OCA\OpenRegister\Db\MagicMapper\StatisticsScope
  */
 class ExportHandlerGoldenTest extends TestCase {
 
@@ -324,6 +330,8 @@ class ExportHandlerGoldenTest extends TestCase {
 			}
 		);
 
+		$flowMapper = $this->createMock(FlowMapper::class);
+
 		$logger = $this->createMock(LoggerInterface::class);
 		$logger->method('warning')->willReturnCallback(
 			function (string|\Stringable $message, array $context = []): void {
@@ -332,11 +340,14 @@ class ExportHandlerGoldenTest extends TestCase {
 		);
 
 		$handler = new ExportHandler(
-			schemaMapper: $schemaMapper,
-			registerMapper: $registerMapper,
-			objectEntityMapper: $objectMapper,
-			configurationMapper: $configurationMapper,
+			mappers: new ExportHandlerMappers(
+				schemas: $schemaMapper,
+				registers: $registerMapper,
+				objects: $objectMapper,
+				configurations: $configurationMapper
+			),
 			mappingMapper: $mappingMapper,
+			flowTransfer: new \OCA\OpenRegister\Service\Flow\ConfigurationFlowTransfer(flowMapper: $flowMapper, logger: $logger),
 			logger: $logger
 		);
 

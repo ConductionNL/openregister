@@ -87,6 +87,15 @@ class VaultBacklogMigratorTest extends TestCase {
 		$this->assertSame(1, $this->migrator([['owner' => '', 'identifier' => self::KEY]])->migrate()['migrated']);
 	}
 
+	public function testAnUnknownScopeMovesAsPersonalUnderItsOwner(): void {
+		$this->credential(owner: 'alice', scope: 'team');
+		$this->doriath->method('holds')->willReturn(false);
+		$this->vault->method('retrieve')->with('alice', self::KEY)->willReturn(self::SECRET);
+		$this->doriath->expects($this->once())->method('put')->with(self::UUID, self::SECRET, 'personal');
+
+		$this->assertSame(1, $this->migrator([['owner' => 'alice', 'identifier' => self::KEY]])->migrate()['migrated']);
+	}
+
 	public function testARowUnderAnotherUserStays(): void {
 		$this->credential(owner: 'alice', scope: null);
 		$this->doriath->expects($this->never())->method('put');

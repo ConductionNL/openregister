@@ -152,4 +152,22 @@ class EnsureTaskKeyUniqueIndexEdgeTest extends TestCase {
 
 		self::assertNull($result);
 	}//end testApplyWithoutASchemaChangeDoesNothing()
+
+	/**
+	 * Without the tasks table nothing is counted, changed or recorded.
+	 *
+	 * @return void
+	 */
+	public function testAMissingTableIsLeftAlone(): void {
+		$db = $this->createMock(IDBConnection::class);
+		$db->method('tableExists')->willReturn(false);
+		$db->expects($this->never())->method('getQueryBuilder');
+		$config = $this->appConfig();
+		$config->expects($this->never())->method('setValueBool');
+		$output = $this->createMock(IOutput::class);
+		$output->expects($this->never())->method('warning');
+		$output->expects($this->never())->method('info');
+
+		(new EnsureTaskKeyUniqueIndex(db: $db, appConfig: $config, logger: new NullLogger()))->run($output);
+	}//end testAMissingTableIsLeftAlone()
 }//end class

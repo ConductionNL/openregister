@@ -31,10 +31,10 @@ declare(strict_types=1);
 
 namespace OCA\OpenRegister\Files\Service\File;
 
+use OCA\OpenRegister\Kernel\Contracts\Core\AuditRowInsertInterface;
 use OCA\OpenRegister\Kernel\Contracts\EntityOrganisationResolverInterface;
 use DateTime;
 use OCA\OpenRegister\Db\AuditTrail;
-use OCA\OpenRegister\Db\AuditTrailMapperInterface;
 use OCA\OpenRegister\Files\Db\ChunkSourceReaderInterface;
 use OCA\OpenRegister\Files\Db\DetectionMethod;
 use OCA\OpenRegister\Files\Db\EntityMention;
@@ -74,6 +74,17 @@ class ManualEntityService {
 	private const FALLBACK_CHUNK_OVERLAP_CHARS = 200;
 
 	/**
+	 * The fixed columns of an operator-marked relation row, in insert order.
+	 */
+	private const MANUAL_RELATION_FLAGS = [
+		'detectionMethod' => DetectionMethod::MANUAL,
+		'role' => 'anonymisable',
+		'confidence' => 1.0,
+		'anonymized' => false,
+		'skipAnonymization' => false,
+	];
+
+	/**
 	 * Source-type tag used by `ChunkMapper::findBySource` for file-
 	 * scoped chunks. Mirrors the convention already in use across
 	 * `TextExtractionService`, `FileSidebarService`, etc.
@@ -111,9 +122,9 @@ class ManualEntityService {
 	/**
 	 * Audit-trail persistence.
 	 *
-	 * @var AuditTrailMapperInterface
+	 * @var AuditRowInsertInterface
 	 */
-	private readonly AuditTrailMapperInterface $auditTrailMapper;
+	private readonly AuditRowInsertInterface $auditTrailMapper;
 
 	/**
 	 * Nextcloud root folder (for file-write access check).
@@ -144,20 +155,30 @@ class ManualEntityService {
 	private readonly LoggerInterface $logger;
 
 	/**
+	 * The organisation a new entity belongs to.
+	 *
+	 * @var EntityOrganisationResolverInterface|null
+	 */
+	private readonly ?EntityOrganisationResolverInterface $entityOrganisation;
+
+	/**
+	 * The capacity suggestion for a marked person (REQ-DKP-001).
+	 *
+	 * @var PersonCapacity|null
+	 */
+	private readonly ?PersonCapacity $personCapacity;
+
+	/**
 	 * Constructor.
 	 *
 	 * @param ManualEntityCatalogue $catalogue The entity catalogue, relation and chunk mappers and the chunk text matcher
 	 * @param ManualEntityRecording $recording The audit trail mapper, the root folder and the database connection
-	 * @param LoggerInterface       $logger    Structured log sink for write-access failures and forensic context on rollback paths.
-	 * @param EntityOrganisationResolverInterface|null $entityOrganisation The organisation a new entity belongs to.
-	 * @param PersonCapacity|null             $personCapacity     The capacity suggestion for a marked person (REQ-DKP-001).
+	 * @param ManualEntityContext   $context   The log sink, and the organisation and capacity a new entity is stamped with
 	 */
 	public function __construct(
 		ManualEntityCatalogue $catalogue,
 		ManualEntityRecording $recording,
-		LoggerInterface $logger,
-		private readonly ?EntityOrganisationResolverInterface $entityOrganisation = null,
-		private readonly ?PersonCapacity $personCapacity = null,
+		ManualEntityContext $context,
 	) {
 		$this->gdprEntityMapper = $catalogue->gdprEntityMapper;
 		$this->entityRelationMapper = $catalogue->entityRelationMapper;
@@ -167,7 +188,9 @@ class ManualEntityService {
 		$this->rootFolder = $recording->rootFolder;
 		$this->db = $recording->db;
 		$this->recording = $recording;
-		$this->logger = $logger;
+		$this->logger = $context->logger;
+		$this->entityOrganisation = $context->entityOrganisation;
+		$this->personCapacity = $context->personCapacity;
 	}//end __construct()
 
 	/**
@@ -218,6 +241,22 @@ class ManualEntityService {
 	 * @throws ManualEntityException When the file has no chunks or the needle cannot be compiled.
 	 */
 	private function matchFileChunks(ManualEntityRequest $request): array {
+		$chunks = $this->extractedChunks(request: $request);
+
+		return [$this->searchChunks(request: $request, chunks: $chunks), $this->chunkOrganisation(chunks: $chunks)];
+
+	}//end matchFileChunks()
+
+	/**
+	 * The file's extracted chunks.
+	 *
+	 * @param ManualEntityRequest $request The manual-entity input.
+	 *
+	 * @return array The chunks, never empty.
+	 *
+	 * @throws ManualEntityException When the file has no chunks.
+	 */
+	private function extractedChunks(ManualEntityRequest $request): array {
 		$chunks = $this->chunkMapper->findBySource(
 			sourceType: self::CHUNK_SOURCE_TYPE,
 			sourceId: $request->fileId
@@ -229,29 +268,51 @@ class ManualEntityService {
 			);
 		}
 
-		// The entity belongs to the organisation of the file's chunks, else the adding user's.
+		return $chunks;
+
+	}//end extractedChunks()
+
+	/**
+	 * The organisation a new entity belongs to: that of the file's chunks, else the adding user's.
+	 *
+	 * @param array $chunks The file's chunks (not empty).
+	 *
+	 * @return string|null The organisation.
+	 */
+	private function chunkOrganisation(array $chunks): ?string {
 		$organisation = $chunks[0]->getOrganisation();
 		if ($this->entityOrganisation !== null) {
 			$organisation = $this->entityOrganisation->forSource(sourceOrganisation: $organisation);
 		}
 
-		// Derive the effective overlap from the file's own chunks so the
-		// matcher's needle-length bound and cross-boundary invariant track
-		// whatever `chunk_overlap` the extractor actually used (the value is
-		// persisted per chunk). Fall back to the default only for legacy
-		// rows that predate the `overlap_size` column.
+		return $organisation;
+
+	}//end chunkOrganisation()
+
+	/**
+	 * Run the matcher over the chunks.
+	 *
+	 * Derives the effective overlap from the file's own chunks so the
+	 * matcher's needle-length bound and cross-boundary invariant track
+	 * whatever `chunk_overlap` the extractor actually used (the value is
+	 * persisted per chunk). Falls back to the default only for legacy
+	 * rows that predate the `overlap_size` column.
+	 *
+	 * @param ManualEntityRequest $request The manual-entity input.
+	 * @param array               $chunks  The file's chunks (not empty).
+	 *
+	 * @return array<int, array{chunkId: int, positionStart: int, positionEnd: int, context: string}> The matches.
+	 *
+	 * @throws ManualEntityException When the needle cannot be compiled.
+	 */
+	private function searchChunks(ManualEntityRequest $request, array $chunks): array {
 		$chunkOverlap = $chunks[0]->getOverlapSize();
 		if ($chunkOverlap <= 0) {
 			$chunkOverlap = self::FALLBACK_CHUNK_OVERLAP_CHARS;
 		}
 
 		try {
-			$matches = $this->matcher->search(search: new ChunkSearch(
-				chunks: $chunks,
-				request: $request,
-				chunkOverlap: $chunkOverlap
-			));
-			return [$matches, $organisation];
+			return $this->matcher->search(search: new ChunkSearch(chunks: $chunks, request: $request, chunkOverlap: $chunkOverlap));
 		} catch (ChunkMatcherException $e) {
 			// Both `value_too_long` and `regex_compile_failure` map to
 			// `regex_compile_failure`; the controller does not distinguish them.
@@ -262,7 +323,7 @@ class ManualEntityService {
 			);
 		}
 
-	}//end matchFileChunks()
+	}//end searchChunks()
 
 	/**
 	 * Write the catalogue entry, the relation rows and the audit rows in one transaction.
@@ -278,23 +339,7 @@ class ManualEntityService {
 	private function persistMatches(ManualEntityRequest $request, array $matches, ?string $organisation=null): ManualEntityResult {
 		$this->db->beginTransaction();
 		try {
-			[$entity, $entityWasNew] = $this->lookupOrCreateEntity(
-				value: $request->value,
-				type: $request->type,
-				organisation: $organisation
-			);
-
-			[$insertedRelations, $matchesSkipped] = $this->createRelationsForMatches(
-				placement: new EntityPlacement(fileId: $request->fileId, entity: $entity),
-				matches: $matches
-			);
-
-			$result = new ManualEntityResult(
-				entity: $entity,
-				entityWasNew: $entityWasNew,
-				relations: $insertedRelations,
-				matchesSkipped: $matchesSkipped
-			);
+			$result = $this->writeEntityAndRelations(request: $request, matches: $matches, organisation: $organisation);
 			$this->writeAuditTrails(request: $request, result: $result);
 
 			$this->db->commit();
@@ -310,6 +355,29 @@ class ManualEntityService {
 		return $result;
 
 	}//end persistMatches()
+
+	/**
+	 * Look up or create the catalogue entry and insert a relation row per new match position.
+	 *
+	 * @param ManualEntityRequest $request The manual-entity input.
+	 * @param array<int, array{chunkId: int, positionStart: int, positionEnd: int, context: string}> $matches The matcher output.
+	 * @param string|null         $organisation The organisation of the file's chunks.
+	 *
+	 * @return ManualEntityResult The persisted entity, relation rows and match counts.
+	 */
+	private function writeEntityAndRelations(ManualEntityRequest $request, array $matches, ?string $organisation): ManualEntityResult {
+		[$entity, $entityWasNew] = $this->lookupOrCreateEntity(request: $request, organisation: $organisation);
+		$placement = new EntityPlacement(fileId: $request->fileId, entity: $entity);
+		[$insertedRelations, $matchesSkipped] = $this->createRelationsForMatches(placement: $placement, matches: $matches);
+
+		return new ManualEntityResult(
+			entity: $entity,
+			entityWasNew: $entityWasNew,
+			relations: $insertedRelations,
+			matchesSkipped: $matchesSkipped
+		);
+
+	}//end writeEntityAndRelations()
 
 	/**
 	 * Log a failed transactional write and wrap it as an internal error.
@@ -329,15 +397,7 @@ class ManualEntityService {
 	private function transactionFailure(ManualEntityRequest $request, Throwable $error): ManualEntityException {
 		$this->logger->error(
 			'[ManualEntityService] Transactional manual-entity write failed; rolled back',
-			[
-				'file' => __FILE__,
-				'line' => __LINE__,
-				'fileId' => $request->fileId,
-				'actor' => $request->actor->getUID(),
-				'errorClass' => $error::class,
-				'errorCode' => $error->getCode(),
-				'errorLocation' => $error->getFile() . ':' . $error->getLine(),
-			]
+			['file' => __FILE__, 'line' => __LINE__] + $this->actorFields(request: $request) + self::errorFields(error: $error)
 		);
 
 		return new ManualEntityException(
@@ -349,6 +409,22 @@ class ManualEntityService {
 	}//end transactionFailure()
 
 	/**
+	 * The PII-safe structural fields of an error: its class, code and location, never its message.
+	 *
+	 * @param Throwable $error The error.
+	 *
+	 * @return array{errorClass: string, errorCode: int|string, errorLocation: string}
+	 */
+	private static function errorFields(Throwable $error): array {
+		return [
+			'errorClass' => $error::class,
+			'errorCode' => $error->getCode(),
+			'errorLocation' => $error->getFile() . ':' . $error->getLine(),
+		];
+
+	}//end errorFields()
+
+	/**
 	 * Whether the file belongs to an object the actor may read and update.
 	 *
 	 * @param ManualEntityRequest $request The manual-entity input.
@@ -358,28 +434,59 @@ class ManualEntityService {
 	 * @throws ManualEntityException When the object may be read but not updated.
 	 */
 	private function objectFileWritable(ManualEntityRequest $request): bool {
-		$owners = $this->recording->fileOwners;
-		$access = $this->recording->objectFileAccess;
-		if ($owners === null || $access === null) {
+		$object = $this->readableOwningObject(request: $request);
+		if ($object === null) {
 			return false;
 		}
 
-		try {
-			$object = $owners->objectOwningFile(fileId: $request->fileId);
-		} catch (Throwable $e) {
-			throw $this->lookupFailure(request: $request, error: $e);
-		}
-
-		if ($object === null || $access->mayRead(object: $object) === false) {
-			return false;
-		}
-
-		if ($access->mayUpdate(object: $object) === false) {
+		if ($this->recording->objectFileAccess->mayUpdate(object: $object) === false) {
 			throw $this->writeDenied(request: $request, node: null);
 		}
 
 		return true;
 	}//end objectFileWritable()
+
+	/**
+	 * The object the file belongs to, when the actor may read it.
+	 *
+	 * @param ManualEntityRequest $request The manual-entity input.
+	 *
+	 * @return object|null The owning object; null when there is none, the actor may not read it,
+	 *                     or the owner lookup is not wired.
+	 *
+	 * @throws ManualEntityException When the owner lookup fails.
+	 */
+	private function readableOwningObject(ManualEntityRequest $request): ?object {
+		$object = $this->owningObject(request: $request);
+		if ($object === null || $this->recording->objectFileAccess->mayRead(object: $object) === false) {
+			return null;
+		}
+
+		return $object;
+	}//end readableOwningObject()
+
+	/**
+	 * The object the file belongs to.
+	 *
+	 * @param ManualEntityRequest $request The manual-entity input.
+	 *
+	 * @return object|null The owning object; null when there is none or the owner lookup or
+	 *                     the object's access rule is not wired.
+	 *
+	 * @throws ManualEntityException When the owner lookup fails.
+	 */
+	private function owningObject(ManualEntityRequest $request): ?object {
+		$owners = $this->recording->fileOwners;
+		if ($owners === null || $this->recording->objectFileAccess === null) {
+			return null;
+		}
+
+		try {
+			return $owners->objectOwningFile(fileId: $request->fileId);
+		} catch (Throwable $e) {
+			throw $this->lookupFailure(request: $request, error: $e);
+		}
+	}//end owningObject()
 
 	/**
 	 * Verify the acting user can write the target file.
@@ -550,24 +657,40 @@ class ManualEntityService {
 	 * future work can add a `?string $category` parameter back if a
 	 * concrete use case emerges.
 	 *
-	 * @param string      $value        Entity value.
-	 * @param string      $type         Entity type tag.
-	 * @param string|null $organisation The organisation the entity is looked up in and stamped with.
+	 * @param ManualEntityRequest $request      The manual-entity input: the entity value and type tag.
+	 * @param string|null         $organisation The organisation the entity is looked up in and stamped with.
 	 *
 	 * @return array{0: GdprEntity, 1: bool} Tuple of (entity, wasNewlyInserted).
-	 *
-	 * @SuppressWarnings(PHPMD.StaticAccess) EntityRecognitionHandler is a stateless helper over its arguments; there is nothing to inject.
 	 */
-	private function lookupOrCreateEntity(string $value, string $type, ?string $organisation=null): array {
+	private function lookupOrCreateEntity(ManualEntityRequest $request, ?string $organisation=null): array {
+		$value = $request->value;
+		$type = $request->type;
 		$existing = $this->gdprEntityMapper->findOneInOrganisation(value: $value, type: $type, organisation: $organisation);
 		if ($existing !== null) {
 			return [$existing, false];
 		}
 
-		// Mirror the detector flow's column population
-		// (see `EntityRecognitionHandler::findOrCreateEntity`) — the
-		// `category`, `detected_at`, and `updated_at` columns are all
-		// NOT NULL without defaults; every insert path must set them.
+		$entity = $this->gdprEntityMapper->insert(self::newEntity(value: $value, type: $type, organisation: $organisation));
+		return [$entity, true];
+	}//end lookupOrCreateEntity()
+
+	/**
+	 * A new, not yet inserted catalogue row.
+	 *
+	 * Mirrors the detector flow's column population
+	 * (see `EntityRecognitionHandler::findOrCreateEntity`) — the
+	 * `category`, `detected_at`, and `updated_at` columns are all
+	 * NOT NULL without defaults; every insert path must set them.
+	 *
+	 * @param string      $value        Entity value.
+	 * @param string      $type         Entity type tag.
+	 * @param string|null $organisation The organisation the entity is stamped with.
+	 *
+	 * @return GdprEntity The new row.
+	 *
+	 * @SuppressWarnings(PHPMD.StaticAccess) EntityRecognitionHandler is a stateless helper over its arguments; there is nothing to inject.
+	 */
+	private static function newEntity(string $value, string $type, ?string $organisation): GdprEntity {
 		$now = new DateTime();
 		$entity = new GdprEntity();
 		$entity->setUuid(Uuid::v4()->toRfc4122());
@@ -578,9 +701,8 @@ class ManualEntityService {
 		$entity->setDetectedAt($now);
 		$entity->setUpdatedAt($now);
 
-		$entity = $this->gdprEntityMapper->insert($entity);
-		return [$entity, true];
-	}//end lookupOrCreateEntity()
+		return $entity;
+	}//end newEntity()
 
 	/**
 	 * For each match position, insert a new relation row unless one
@@ -594,40 +716,69 @@ class ManualEntityService {
 	 * @SuppressWarnings(PHPMD.StaticAccess) EntityMention is a stateless helper over its arguments; there is nothing to inject.
 	 */
 	private function createRelationsForMatches(EntityPlacement $placement, array $matches): array {
-		$fileId = $placement->fileId;
 		$rowsToInsert = [];
-		$matchesSkipped = 0;
 		$suggest = $this->capacitySuggester(entity: $placement->entity);
 
 		foreach ($matches as $match) {
-			$mention = EntityMention::atMatch(entityId: $placement->entityId(), match: $match);
-			if ($this->entityRelationMapper->existsForFileAtPosition(fileId: $fileId, mention: $mention) === true) {
-				$matchesSkipped++;
-				continue;
+			$row = $this->newRelationRow(placement: $placement, match: $match, suggest: $suggest);
+			if ($row !== null) {
+				$rowsToInsert[] = $row;
 			}
-
-			$rowsToInsert[] = [
-				'entityId' => $mention->entityId,
-				'fileId' => $fileId,
-				'chunkId' => $mention->chunkId,
-				'positionStart' => $mention->positionStart,
-				'positionEnd' => $mention->positionEnd,
-				'context' => $match['context'],
-				'detectionMethod' => DetectionMethod::MANUAL,
-				'role' => 'anonymisable',
-				'confidence' => 1.0,
-				'anonymized' => false,
-				'skipAnonymization' => false,
-				'createdAt' => new DateTime(),
-			];
-			if ($suggest !== null) {
-				$rowsToInsert[array_key_last($rowsToInsert)] += $suggest((string) $placement->entity->getValue(), (string) $match['context']);
-			}
-		}//end foreach
+		}
 
 		$inserted = $this->entityRelationMapper->insertBatch(rows: $rowsToInsert);
-		return [$inserted, $matchesSkipped];
+		return [$inserted, count($matches) - count($rowsToInsert)];
 	}//end createRelationsForMatches()
+
+	/**
+	 * The relation row for one match, or null when a relation already exists at that position.
+	 *
+	 * @param EntityPlacement $placement Target file and the catalogue entry the relation points to.
+	 * @param array{chunkId: int, positionStart: int, positionEnd: int, context: string} $match One matcher result.
+	 * @param callable|null   $suggest   The capacity suggester for a marked person, or null.
+	 *
+	 * @return array<string, mixed>|null The row to insert, or null to skip the match.
+	 *
+	 * @SuppressWarnings(PHPMD.StaticAccess) EntityMention is a stateless helper over its arguments; there is nothing to inject.
+	 */
+	private function newRelationRow(EntityPlacement $placement, array $match, ?callable $suggest): ?array {
+		$mention = EntityMention::atMatch(entityId: $placement->entityId(), match: $match);
+		if ($this->entityRelationMapper->existsForFileAtPosition(fileId: $placement->fileId, mention: $mention) === true) {
+			return null;
+		}
+
+		$row = self::manualRelationRow(placement: $placement, match: $match);
+		if ($suggest !== null) {
+			$row += $suggest((string) $placement->entity->getValue(), (string) $match['context']);
+		}
+
+		return $row;
+	}//end newRelationRow()
+
+	/**
+	 * The relation row an operator-marked match is inserted as.
+	 *
+	 * @param EntityPlacement $placement Target file and the catalogue entry the relation points to.
+	 * @param array{chunkId: int, positionStart: int, positionEnd: int, context: string} $match One matcher result.
+	 *
+	 * @return array<string, mixed> The row.
+	 *
+	 * @SuppressWarnings(PHPMD.StaticAccess) EntityMention is a stateless helper over its arguments; there is nothing to inject.
+	 */
+	private static function manualRelationRow(EntityPlacement $placement, array $match): array {
+		$mention  = EntityMention::atMatch(entityId: $placement->entityId(), match: $match);
+		$position = [
+			'entityId' => $mention->entityId,
+			'fileId' => $placement->fileId,
+			'chunkId' => $mention->chunkId,
+			'positionStart' => $mention->positionStart,
+			'positionEnd' => $mention->positionEnd,
+			'context' => $match['context'],
+		];
+
+		return $position + self::MANUAL_RELATION_FLAGS + ['createdAt' => new DateTime()];
+
+	}//end manualRelationRow()
 
 	/**
 	 * The capacity suggester for a marked PERSON, as detection gives one (REQ-DKP-001); null for any other type.

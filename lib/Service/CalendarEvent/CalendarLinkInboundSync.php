@@ -75,11 +75,8 @@ class CalendarLinkInboundSync {
 	 */
 	public function refresh(InboundCalendarObject $object, InboundCalendarObject $source): int {
 		$rows = $this->rowsFor(object: $source);
-		if ($rows === []) {
-			return 0;
-		}
-
-		$vevent = $this->veventOf(object: $object);
+		// Parse only when there is a row to refresh.
+		$vevent = $rows === [] ? null : $this->veventOf(object: $object);
 		if ($vevent === null) {
 			return 0;
 		}
@@ -112,40 +109,12 @@ class CalendarLinkInboundSync {
 			return false;
 		}
 
-		$objectUuid = trim((string) ($vevent->{InboundCalendarObject::OBJECT_TAG} ?? ''));
-		$eventUid   = trim((string) ($vevent->UID ?? ''));
-		if ($objectUuid === '' || $eventUid === '') {
+		$link = $this->unlinkedRow(vevent: $vevent, object: $object);
+		if ($link === null) {
 			return false;
 		}
 
-		// Idempotent (REQ-CAL-INB-003): the row may already be there.
-		if ($this->linkMapper->findLink(objectUuid: $objectUuid, eventUid: $eventUid, calendarUri: $object->calendarUri) !== null) {
-			return false;
-		}
-
-		$link = new CalendarLink();
-		$link->setObjectUuid($objectUuid);
-		$link->setRegisterId((int) (string) ($vevent->{'X-OPENREGISTER-REGISTER'} ?? '0'));
-		$link->setSchemaId((int) (string) ($vevent->{'X-OPENREGISTER-SCHEMA'} ?? '0'));
-		$link->setEventUid($eventUid);
-		$link->setLinkedBy(self::LINKED_BY);
-		$link->setLinkedAt(new DateTime());
-		$link->setTaggedWithXor(true);
-		$this->applyEvent(link: $link, vevent: $vevent, object: $object);
-
-		try {
-			$this->linkMapper->insert(entity: $link);
-		} catch (Throwable $e) {
-			// A concurrent writer may have inserted the same triple first; the
-			// unique index refuses the second, which is the intended outcome.
-			$this->logger->info(
-				'Calendar link for event ' . $eventUid . ' not inserted: ' . $e->getMessage(),
-				['exception' => $e]
-			);
-			return false;
-		}
-
-		return true;
+		return $this->insert(link: $link);
 	}//end ensureLinked()
 
 	/**
@@ -191,20 +160,102 @@ class CalendarLinkInboundSync {
 
 		$rows = [];
 		foreach ($this->linkMapper->findByEventUid(eventUid: $uid) as $row) {
-			$calendarId = $row->getCalendarId();
-			$onCalendar = ($calendarId === $object->calendarId);
-			if ($calendarId === null || $calendarId === 0) {
-				$uri        = (string) $row->getCalendarUri();
-				$onCalendar = ($uri === '' || $uri === $object->calendarUri);
-			}
-
-			if ($onCalendar === true) {
+			if ($this->isOnCalendar(row: $row, object: $object) === true) {
 				$rows[] = $row;
 			}
 		}
 
 		return $rows;
 	}//end rowsFor()
+
+	/**
+	 * Whether a link row sits on the object's calendar.
+	 *
+	 * @param CalendarLink          $row    The link row.
+	 * @param InboundCalendarObject $object The object.
+	 *
+	 * @return bool True when the row belongs to the object's calendar.
+	 */
+	private function isOnCalendar(CalendarLink $row, InboundCalendarObject $object): bool {
+		$calendarId = $row->getCalendarId();
+		if ($calendarId !== null && $calendarId !== 0) {
+			return $calendarId === $object->calendarId;
+		}
+
+		$uri = (string) $row->getCalendarUri();
+
+		return $uri === '' || $uri === $object->calendarUri;
+	}//end isOnCalendar()
+
+	/**
+	 * A new link row for a tagged event, or null when it names no object or is already linked.
+	 *
+	 * @param mixed                 $vevent The VEVENT.
+	 * @param InboundCalendarObject $object The created object.
+	 *
+	 * @return CalendarLink|null The row to insert, or null.
+	 */
+	private function unlinkedRow(mixed $vevent, InboundCalendarObject $object): ?CalendarLink {
+		$objectUuid = trim((string) ($vevent->{InboundCalendarObject::OBJECT_TAG} ?? ''));
+		$eventUid   = trim((string) ($vevent->UID ?? ''));
+		if ($objectUuid === '' || $eventUid === '') {
+			return null;
+		}
+
+		// Idempotent (REQ-CAL-INB-003): the row may already be there.
+		if ($this->linkMapper->findLink(objectUuid: $objectUuid, eventUid: $eventUid, calendarUri: $object->calendarUri) !== null) {
+			return null;
+		}
+
+		$link = $this->newLink(vevent: $vevent, object: $object);
+		$link->setObjectUuid($objectUuid);
+		$link->setEventUid($eventUid);
+
+		return $link;
+	}//end unlinkedRow()
+
+	/**
+	 * Build a link row from a tagged event, without its object uuid and event UID.
+	 *
+	 * @param mixed                 $vevent The VEVENT.
+	 * @param InboundCalendarObject $object Where the event is.
+	 *
+	 * @return CalendarLink The unsaved row.
+	 */
+	private function newLink(mixed $vevent, InboundCalendarObject $object): CalendarLink {
+		$link = new CalendarLink();
+		$link->setRegisterId((int) (string) ($vevent->{'X-OPENREGISTER-REGISTER'} ?? '0'));
+		$link->setSchemaId((int) (string) ($vevent->{'X-OPENREGISTER-SCHEMA'} ?? '0'));
+		$link->setLinkedBy(self::LINKED_BY);
+		$link->setLinkedAt(new DateTime());
+		$link->setTaggedWithXor(true);
+		$this->applyEvent(link: $link, vevent: $vevent, object: $object);
+
+		return $link;
+	}//end newLink()
+
+	/**
+	 * Insert a new row, treating a refused duplicate as not inserted.
+	 *
+	 * @param CalendarLink $link The row.
+	 *
+	 * @return bool Whether it was inserted.
+	 */
+	private function insert(CalendarLink $link): bool {
+		try {
+			$this->linkMapper->insert(entity: $link);
+		} catch (Throwable $e) {
+			// A concurrent writer may have inserted the same triple first; the
+			// unique index refuses the second, which is the intended outcome.
+			$this->logger->info(
+				'Calendar link for event ' . (string) $link->getEventUid() . ' not inserted: ' . $e->getMessage(),
+				['exception' => $e]
+			);
+			return false;
+		}
+
+		return true;
+	}//end insert()
 
 	/**
 	 * The object's first VEVENT, or null when it has none or cannot be parsed.

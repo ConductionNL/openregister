@@ -33,7 +33,7 @@ declare(strict_types=1);
 namespace OCA\OpenRegister\Service\Integration\BuiltinProviders;
 
 use OCA\OpenRegister\Kernel\Contracts\ObjectRef;
-use OCA\OpenRegister\Service\Audit\ObjectHistoryForReaders;
+use OCA\OpenRegister\Kernel\Contracts\Core\ReadableObjectHistoryInterface;
 use OCA\OpenRegister\Service\Integration\CoreIntegrationProvider;
 use OCP\IL10N;
 use Throwable;
@@ -45,13 +45,13 @@ class AuditTrailProvider extends CoreIntegrationProvider {
 	/**
 	 * Constructor.
 	 *
-	 * @param ObjectHistoryForReaders $history The object's history for the caller.
+	 * @param ReadableObjectHistoryInterface $history The object's history for the caller.
 	 * @param IL10N $l10n Localisation.
 	 *
 	 * @return void
 	 */
 	public function __construct(
-		private ObjectHistoryForReaders $history,
+		private ReadableObjectHistoryInterface $history,
 		private IL10N $l10n,
 	) {
 	}//end __construct()

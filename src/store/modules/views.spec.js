@@ -77,11 +77,10 @@ describe('Views Store — kanban/calendar presentation fetches (object-views-kan
 			}
 			fetch.mockResolvedValueOnce({ ok: true, json: async () => result })
 
-			const data = await store.fetchCalendarObjects(
-				'view-2',
-				'2026-07-01',
-				'2026-07-31',
-			)
+			const data = await store.fetchCalendarObjects('view-2', {
+				rangeStart: '2026-07-01',
+				rangeEnd: '2026-07-31',
+			})
 
 			const [url, options] = fetch.mock.calls[0]
 			expect(url).toContain('/views/view-2/calendar')
@@ -94,7 +93,7 @@ describe('Views Store — kanban/calendar presentation fetches (object-views-kan
 		it('sends a reader\'s presentation for this page only (REQ-VIEW-PRES-07)', async () => {
 			fetch.mockResolvedValue({ ok: true, json: async () => ({}) })
 			const calendar = { viewType: 'calendar', calendar: { dateField: 'ontvangstdatum' } }
-			await store.fetchCalendarObjects('view-2', '2026-07-01', '2026-07-31', calendar)
+			await store.fetchCalendarObjects('view-2', { rangeStart: '2026-07-01', rangeEnd: '2026-07-31', presentation: calendar })
 			await store.fetchKanbanBoard('view-2', { _limit: 20, _presentation: { viewType: 'kanban' } })
 
 			const calendarUrl = new URL(fetch.mock.calls[0][0], 'http://x')
@@ -114,7 +113,7 @@ describe('Views Store — kanban/calendar presentation fetches (object-views-kan
 			})
 
 			await expect(
-				store.fetchCalendarObjects('view-2', '', ''),
+				store.fetchCalendarObjects('view-2', { rangeStart: '', rangeEnd: '' }),
 			).rejects.toThrow(
 				'Both start and end (the visible date range) are required',
 			)

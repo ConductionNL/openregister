@@ -53,6 +53,7 @@ use OCA\OpenRegister\Service\Task\TaskBlockerGuard;
 use OCA\OpenRegister\Service\Task\TaskAnswer;
 use OCA\OpenRegister\Service\Task\TaskAnswerPayload;
 use OCP\AppFramework\Db\DoesNotExistException;
+use OCP\Files\File;
 use Psr\Log\LoggerInterface;
 
 /**
@@ -350,35 +351,58 @@ class PortalTaskService implements PortalTaskServiceInterface {
 	 */
 	public function assertUploadConstraints(Task $task, array $files): void {
 		$constraints = (array)(($task->getMetadata() ?? [])['upload'] ?? []);
-		$required = (($constraints['required'] ?? false) === true);
-		$maxFiles = (int)($constraints['maxFiles'] ?? 1);
-		$maxBytes = ($constraints['maxSizeBytes'] ?? null);
-		$accepted = array_values(array_filter(array_map('strval', (array)($constraints['acceptedTypes'] ?? []))));
-
-		if ($required === true && $files === []) {
-			throw new TaskValidationException(message: 'This task requires at least one file (uploadRequired).');
-		}
-
-		if ($maxFiles > 0 && count($files) > $maxFiles) {
-			throw new TaskValidationException(
-				message: sprintf('At most %d file(s) are accepted (uploadMaxFiles); %d were sent.', $maxFiles, count($files))
-			);
-		}
-
+		self::assertFileSet(files: $files, constraints: $constraints);
 		if ($files !== [] && trim((string)$task->getObjectUuid()) === '') {
 			throw new TaskValidationException(message: 'This task is anchored to no case object, so a file has nowhere to land.');
 		}
 
-		$maxBytesLimit = 0;
-		if (is_numeric($maxBytes) === true) {
-			$maxBytesLimit = (int)$maxBytes;
-		}
-
+		$maxBytesLimit = $this->maxBytesOf(constraints: $constraints);
+		$accepted = array_values(array_filter(array_map('strval', (array)($constraints['acceptedTypes'] ?? []))));
 		foreach ($files as $file) {
 			$this->assertFileAllowed(file: $file, maxBytes: $maxBytesLimit);
 			$this->assertTypeAccepted(file: $file, accepted: $accepted);
 		}
 	}//end assertUploadConstraints()
+
+	/**
+	 * Refuse a file set that breaks a count constraint: none sent while one
+	 * is required, or more than the maximum.
+	 *
+	 * @param array<int, array<string, mixed>> $files       The uploads.
+	 * @param array<string, mixed>             $constraints The task's `metadata.upload`.
+	 *
+	 * @return void
+	 *
+	 * @throws TaskValidationException On the violated constraint.
+	 */
+	private static function assertFileSet(array $files, array $constraints): void {
+		if (($constraints['required'] ?? false) === true && $files === []) {
+			throw new TaskValidationException(message: 'This task requires at least one file (uploadRequired).');
+		}
+
+		$maxFiles = (int)($constraints['maxFiles'] ?? 1);
+		if ($maxFiles > 0 && count($files) > $maxFiles) {
+			throw new TaskValidationException(
+				message: sprintf('At most %d file(s) are accepted (uploadMaxFiles); %d were sent.', $maxFiles, count($files))
+			);
+		}
+	}//end assertFileSet()
+
+	/**
+	 * The per-file size limit in bytes; 0 when none is set or it is not numeric.
+	 *
+	 * @param array<string, mixed> $constraints The task's `metadata.upload`.
+	 *
+	 * @return int The limit.
+	 */
+	private function maxBytesOf(array $constraints): int {
+		$maxBytes = ($constraints['maxSizeBytes'] ?? null);
+		if (is_numeric($maxBytes) === true) {
+			return (int)$maxBytes;
+		}
+
+		return 0;
+	}//end maxBytesOf()
 
 	/**
 	 * Refuse ONE file that breaks a per-file constraint, naming it.
@@ -438,29 +462,39 @@ class PortalTaskService implements PortalTaskServiceInterface {
 	 * @return bool True when at least one entry admits the file.
 	 */
 	private function typeAccepted(array $file, array $accepted): bool {
-		$extension = strtolower((string)pathinfo(trim((string)($file['name'] ?? '')), PATHINFO_EXTENSION));
-		$type = strtolower(trim((string)($file['type'] ?? '')));
+		$declared = [
+			'type' => strtolower(trim((string)($file['type'] ?? ''))),
+			'extension' => strtolower((string)pathinfo(trim((string)($file['name'] ?? '')), PATHINFO_EXTENSION)),
+		];
 		foreach ($accepted as $entry) {
-			$entry = strtolower(trim($entry));
-			if ($entry === '') {
-				continue;
-			}
-
-			if (str_contains($entry, '/') === true) {
-				if ($this->mediaTypeMatches(entry: $entry, type: $type) === true) {
-					return true;
-				}
-
-				continue;
-			}
-
-			if (ltrim($entry, '.') === $extension && $extension !== '') {
+			if ($this->entryAdmits(entry: strtolower(trim($entry)), declared: $declared) === true) {
 				return true;
 			}
 		}
 
 		return false;
 	}//end typeAccepted()
+
+	/**
+	 * Whether ONE accepted entry admits a file: a media type (exact or
+	 * `type/*`) when it holds a slash, an extension otherwise; a blank entry admits nothing.
+	 *
+	 * @param string                                  $entry    The accepted entry, lower-cased and trimmed.
+	 * @param array{type: string, extension: string} $declared The file's media type and extension, lower-cased.
+	 *
+	 * @return bool True when the entry admits the file.
+	 */
+	private function entryAdmits(string $entry, array $declared): bool {
+		if ($entry === '') {
+			return false;
+		}
+
+		if (str_contains($entry, '/') === true) {
+			return $this->mediaTypeMatches(entry: $entry, type: $declared['type']);
+		}
+
+		return ltrim($entry, '.') === $declared['extension'] && $declared['extension'] !== '';
+	}//end entryAdmits()
 
 	/**
 	 * Whether an accepted media-type entry admits a declared type: exactly,
@@ -491,47 +525,106 @@ class PortalTaskService implements PortalTaskServiceInterface {
 	 */
 	private function storeFiles(Task $task, array $files): array {
 		// REQ-UMS-001: every upload is scanned before any is stored, so a refused one leaves nothing behind.
-		$check = ($this->malwareCheck ?? throw new UploadScanUnavailable());
+		$check   = ($this->malwareCheck ?? throw new UploadScanUnavailable());
 		$scanned = [];
 		foreach ($files as $file) {
-			$content = $this->contentOf(file: $file);
-			$scanned[] = [
-				'name' => (string)$file['name'],
-				'content' => $content,
-				'verdict' => $check->scanPosted(fileName: (string)$file['name'], content: $content)
-			];
+			$upload    = $this->uploadOf(file: $file);
+			$scanned[] = $upload + ['verdict' => $check->scanPosted(fileName: $upload['name'], content: $upload['content'])];
 		}
 
 		$references = [];
-		foreach ($scanned as ['name' => $name, 'content' => $content, 'verdict' => $verdict]) {
-			$stored = $this->files->addFile(
-				target: new FileTarget(object: (string)$task->getObjectUuid(), registerId: $task->getRegisterId()),
-				upload: new FileUpload(fileName: $name, content: $content, share: false, tags: [self::FILE_TAG_PREFIX . (string)$task->getUuid()])
-			);
-
-			$check->record(fileId: (int)$stored->getId(), verdict: $verdict);
-			if (is_resource($content) === true) {
-				fclose($content);
-			}
-
-			$references[] = [
-				'fileId' => $stored->getId(),
-				'name' => $stored->getName(),
-				'path' => $stored->getPath(),
-				'size' => $stored->getSize(),
-				'mimeType' => $stored->getMimeType(),
-				'storedAt' => (new DateTime())->format('c'),
-				'taskUuid' => $task->getUuid(),
-			];
-
-			$this->logger->info(
-				'[PortalTaskService] Stored portal upload ' . $name . ' on case ' . $task->getObjectUuid() . ' for task ' . $task->getUuid(),
-				['fileId' => $stored->getId()]
-			);
-		}//end foreach
+		foreach ($scanned as $upload) {
+			$stored = $this->files->addFile(target: self::caseTarget(task: $task), upload: self::portalUpload(task: $task, upload: $upload));
+			$check->record(fileId: (int)$stored->getId(), verdict: $upload['verdict']);
+			$references[] = $this->finishUpload(task: $task, upload: $upload, stored: $stored);
+		}
 
 		return $references;
 	}//end storeFiles()
+
+	/**
+	 * An upload's name and content, the content opened by contentOf().
+	 *
+	 * @param array<string, mixed> $file The upload.
+	 *
+	 * @return array{name: string, content: mixed} The name and content.
+	 *
+	 * @throws TaskValidationException When the upload carries no readable content.
+	 */
+	private function uploadOf(array $file): array {
+		return ['name' => (string)$file['name'], 'content' => $this->contentOf(file: $file)];
+	}//end uploadOf()
+
+	/**
+	 * The case object a task's uploads land on.
+	 *
+	 * @param Task $task The task, anchored to the case.
+	 *
+	 * @return FileTarget The target.
+	 */
+	private static function caseTarget(Task $task): FileTarget {
+		return new FileTarget(object: (string)$task->getObjectUuid(), registerId: $task->getRegisterId());
+	}//end caseTarget()
+
+	/**
+	 * One scanned upload as the file to store, unshared and tagged with its task.
+	 *
+	 * @param Task                                                                $task   The task.
+	 * @param array{name: string, content: mixed, verdict: array<string, mixed>} $upload The scanned upload.
+	 *
+	 * @return FileUpload The file to store.
+	 */
+	private static function portalUpload(Task $task, array $upload): FileUpload {
+		return new FileUpload(
+			fileName: $upload['name'],
+			content: $upload['content'],
+			share: false,
+			tags: [self::FILE_TAG_PREFIX . (string)$task->getUuid()]
+		);
+	}//end portalUpload()
+
+	/**
+	 * Release a stored upload's content, log it and return the reference the completion carries.
+	 *
+	 * @param Task                                                                $task   The task.
+	 * @param array{name: string, content: mixed, verdict: array<string, mixed>} $upload The scanned upload.
+	 * @param File                                                                $stored The stored file.
+	 *
+	 * @return array<string, mixed> The reference.
+	 */
+	private function finishUpload(Task $task, array $upload, File $stored): array {
+		if (is_resource($upload['content']) === true) {
+			fclose($upload['content']);
+		}
+
+		$this->logger->info(
+			'[PortalTaskService] Stored portal upload ' . $upload['name'] . ' on case ' . $task->getObjectUuid() . ' for task ' . $task->getUuid(),
+			['fileId' => $stored->getId()]
+		);
+
+		return self::referenceOf(task: $task, stored: $stored);
+	}//end finishUpload()
+
+	/**
+	 * The reference a completion carries for one stored file.
+	 *
+	 * @param Task $task   The task.
+	 * @param File $stored The stored file.
+	 *
+	 * @return array<string, mixed> The reference.
+	 */
+	private static function referenceOf(Task $task, File $stored): array {
+		return [
+			'fileId' => $stored->getId(),
+			'name' => $stored->getName(),
+			'path' => $stored->getPath(),
+			'size' => $stored->getSize(),
+			'mimeType' => $stored->getMimeType(),
+			'storedAt' => (new DateTime())->format('c'),
+			'taskUuid' => $task->getUuid(),
+		];
+	}//end referenceOf()
+
 
 	/**
 	 * The bytes of an upload: a stream over its temporary path, or the

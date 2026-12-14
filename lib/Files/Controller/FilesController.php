@@ -373,7 +373,7 @@ class FilesController extends Controller {
 
 		// The object rule is the only gate: an object's files live in the
 		// openregister account's home, so no Nextcloud mount stops anybody.
-		if ($this->guards->objectFileAccess !== null) {
+		if ($this->guards->access->objectFileAccess !== null) {
 			return $this->objectUnderRule(check: $check);
 		}
 
@@ -416,17 +416,17 @@ class FilesController extends Controller {
 	private function objectUnderRule(FileAccessCheck $check): ObjectEntity {
 		$route = $check->route;
 		if ($check->change === false) {
-			return $this->guards->objectFileAccess->readable(ref: new ObjectRef(register: $route->register, schema: $route->schema, id: $route->id));
+			return $this->guards->access->objectFileAccess->readable(ref: new ObjectRef(register: $route->register, schema: $route->schema, id: $route->id));
 		}
 
-		$object = $this->guards->objectFileAccess->changeable(
+		$object = $this->guards->access->objectFileAccess->changeable(
 			ref: new ObjectRef(register: $route->register, schema: $route->schema, id: $route->id),
 			verb: $check->verb
 		);
 		// REQ-OAS-007: a frozen or archived object's files do not change
 		// either. Asked after the access rule, so a caller without access
 		// still gets 404/403 and learns nothing of the state.
-		$this->guards->fileWriteGuard?->assertWritable(object: $object);
+		$this->guards->access->fileWriteGuard?->assertWritable(object: $object);
 		return $object;
 	}//end objectUnderRule()
 
@@ -455,7 +455,7 @@ class FilesController extends Controller {
 		}
 
 		if ($check->change === true) {
-			$this->guards->fileWriteGuard?->assertWritable(object: $object);
+			$this->guards->access->fileWriteGuard?->assertWritable(object: $object);
 		}
 
 		return $object;
@@ -473,7 +473,7 @@ class FilesController extends Controller {
 	 * @spec openspec/specs/file-actions/spec.md#requirement-every-openregister-file-path-honours-the-restriction-req-pfrr-003
 	 */
 	private function refuseRestrictedFile(int $fileId): void {
-		if ($this->guards->fileRestrictions?->mayRead(fileId: $fileId) === false) {
+		if ($this->guards->access->fileRestrictions?->mayRead(fileId: $fileId) === false) {
 			throw new ObjectFileAccessDeniedException(httpStatus: ObjectFileAccessDeniedException::NOT_READABLE);
 		}
 	}//end refuseRestrictedFile()
@@ -697,13 +697,9 @@ class FilesController extends Controller {
 	 * @return JSONResponse|null The answer, or null for any other failure.
 	 */
 	private function refusalAnswer(Exception $e): ?JSONResponse {
-		if ($e instanceof DocumentStoreMoving) {
-			// REQ-RDS-004: the register's documents are moving; nothing was written.
-			return new JSONResponse(data: ['error' => DocumentStoreMoving::ERROR], statusCode: DocumentStoreMoving::STATUS);
-		}
-
-		if ($e instanceof FileActionRefusal) {
-			return new JSONResponse(data: ['error' => $this->translate(text: $e->getMessage())], statusCode: $e->getCode());
+		$answer = $this->actionRefusalAnswer(e: $e);
+		if ($answer !== null) {
+			return $answer;
 		}
 
 		if ($e instanceof NotAuthorizedException) {
@@ -714,6 +710,37 @@ class FilesController extends Controller {
 			return $this->stateRefused(e: $e);
 		}
 
+		return $this->scanOrFetchRefusalAnswer(e: $e);
+	}//end refusalAnswer()
+
+	/**
+	 * The answer to a refusal of the action as such: the documents are moving, or the action refused itself.
+	 *
+	 * @param Exception $e What stopped the action.
+	 *
+	 * @return JSONResponse|null The answer, or null for any other failure.
+	 */
+	private function actionRefusalAnswer(Exception $e): ?JSONResponse {
+		if ($e instanceof DocumentStoreMoving) {
+			// REQ-RDS-004: the register's documents are moving; nothing was written.
+			return new JSONResponse(data: ['error' => DocumentStoreMoving::ERROR], statusCode: DocumentStoreMoving::STATUS);
+		}
+
+		if ($e instanceof FileActionRefusal) {
+			return new JSONResponse(data: ['error' => $this->translate(text: $e->getMessage())], statusCode: $e->getCode());
+		}
+
+		return null;
+	}//end actionRefusalAnswer()
+
+	/**
+	 * The answer to a refusal by the malware scan or by a URL fetch.
+	 *
+	 * @param Exception $e What stopped the action.
+	 *
+	 * @return JSONResponse|null The answer, or null for any other failure.
+	 */
+	private function scanOrFetchRefusalAnswer(Exception $e): ?JSONResponse {
 		if ($e instanceof MalwareScanRefusal) {
 			// REQ-UMS-001: infected (422) or no scan could be made (503); nothing was written.
 			return new JSONResponse(data: $e->body, statusCode: $e->status);
@@ -725,7 +752,7 @@ class FilesController extends Controller {
 		}
 
 		return null;
-	}//end refusalAnswer()
+	}//end scanOrFetchRefusalAnswer()
 
 	/**
 	 * Answer a failed action: a refusal as itself, anything else with its message.
@@ -755,7 +782,7 @@ class FilesController extends Controller {
 	 */
 	private function writableObject(string $id): ObjectEntity {
 		$object = $this->routedObject(id: $id);
-		$this->guards->moveGuard?->assertNotMoving(registerId: $object->getRegister());
+		$this->guards->transfer->moveGuard?->assertNotMoving(registerId: $object->getRegister());
 		return $object;
 	}//end writableObject()
 
@@ -771,25 +798,39 @@ class FilesController extends Controller {
 	 * @SuppressWarnings(PHPMD.StaticAccess) MalwareScanRefusal::unavailable() is the exception's named constructor.
 	 */
 	private function malwareCheck(): UploadMalwareCheck {
-		return ($this->guards->malwareCheck ?? throw MalwareScanRefusal::unavailable());
+		return ($this->guards->transfer->malwareCheck ?? throw MalwareScanRefusal::unavailable());
 	}//end malwareCheck()
 
 	/**
 	 * A stored upload's answer: its verdict kept on the file and returned under `metadata`.
 	 *
-	 * @param File                 $file      The stored file.
-	 * @param array<string, mixed> $formatted The formatted file.
-	 * @param array<string, mixed> $verdict   The scan's verdict.
+	 * @param File                 $file    The stored file.
+	 * @param array<string, mixed> $verdict The scan's verdict.
 	 *
-	 * @return JSONResponse The file.
+	 * @return JSONResponse The formatted file.
 	 *
 	 * @spec openspec/specs/file-actions/spec.md#requirement-every-upload-is-scanned-by-files_antivirus-and-without-it-nothing-is-accepted-req-ums-001
 	 */
-	private function scannedUpload(File $file, array $formatted, array $verdict): JSONResponse {
+	private function scannedUpload(File $file, array $verdict): JSONResponse {
+		$formatted = $this->fileService->formatFile($file);
+		return new JSONResponse(data: $this->recordedCheck(file: $file, verdict: $verdict)->withVerdict(formatted: $formatted, verdict: $verdict));
+	}//end scannedUpload()
+
+	/**
+	 * The malware check, once it has kept a stored upload's verdict on the file.
+	 *
+	 * @param File                 $file    The stored file.
+	 * @param array<string, mixed> $verdict The scan's verdict.
+	 *
+	 * @return UploadMalwareCheck The check, to put the verdict on the answer.
+	 *
+	 * @spec openspec/specs/file-actions/spec.md#requirement-every-upload-is-scanned-by-files_antivirus-and-without-it-nothing-is-accepted-req-ums-001
+	 */
+	private function recordedCheck(File $file, array $verdict): UploadMalwareCheck {
 		$check = $this->malwareCheck();
 		$check->record(fileId: (int)$file->getId(), verdict: $verdict);
-		return new JSONResponse(data: $check->withVerdict(formatted: $formatted, verdict: $verdict));
-	}//end scannedUpload()
+		return $check;
+	}//end recordedCheck()
 
 	/**
 	 * Answer a failed action where a missing object answers 404, not its message.
@@ -860,7 +901,7 @@ class FilesController extends Controller {
 		$row = ['fileId' => $fileId, 'fileName' => (string)$file->getName()];
 
 		try {
-			$this->guards->fileAuditHandler?->logFileAction(object: $object, fileId: $fileId, action: 'file.downloaded', data: $row);
+			$this->guards->access->fileAuditHandler?->logFileAction(object: $object, fileId: $fileId, action: 'file.downloaded', data: $row);
 		} catch (\Throwable) {
 			// Same best-effort policy as the counter.
 		}
@@ -918,52 +959,56 @@ class FilesController extends Controller {
 			$object = $this->objectInScope(route: $route);
 		}
 
-		// A slug names THIS schema's object (#4037). The raw identifier would be looked
-		// up across every table; only the legacy wiring without the access guard passes it.
-		$files = $this->fileService->getFiles(object: ($object ?? $route->id), sharedFilesOnly: $isAnonymous);
-		if ($this->guards->fileRestrictions !== null) {
-			$files = $this->guards->fileRestrictions->readableNodes(nodes: $files);
-		}
-
-		$page = $this->fileService->formatFiles(files: $files, requestParams: $this->request->getParams());
+		$files = $this->readableFiles(route: $route, object: $object, sharedFilesOnly: $isAnonymous);
+		$page  = $this->fileService->formatFiles(files: $files, requestParams: $this->request->getParams());
 		if ($isAnonymous === true) {
 			return $page;
 		}
 
-		return $this->withOfficeUrls(route: $route, object: $object, page: $page);
+		$objectRoute = new FileObjectRoute(register: $route->register, schema: $route->schema, id: (string)($object?->getUuid() ?? $route->id));
+		return $this->withOfficeUrls(route: $objectRoute, page: $page);
 	}//end listedFiles()
+
+	/**
+	 * The files of an object the file restrictions let the caller read.
+	 *
+	 * @param FileObjectRoute   $route           The object, as the route names it.
+	 * @param ObjectEntity|null $object          The resolved object, if any.
+	 * @param bool              $sharedFilesOnly Whether only published (shared) files are listed.
+	 *
+	 * @return array<int, mixed> The readable file nodes.
+	 */
+	private function readableFiles(FileObjectRoute $route, ?ObjectEntity $object, bool $sharedFilesOnly): array {
+		// A slug names THIS schema's object (#4037). The raw identifier would be looked
+		// up across every table; only the legacy wiring without the access guard passes it.
+		$files = $this->fileService->getFiles(object: ($object ?? $route->id), sharedFilesOnly: $sharedFilesOnly);
+		if ($this->guards->access->fileRestrictions !== null) {
+			$files = $this->guards->access->fileRestrictions->readableNodes(nodes: $files);
+		}
+
+		return $files;
+	}//end readableFiles()
 
 	/**
 	 * The page with `officeUrl` on every file Nextcloud Office opens: the page
 	 * that opens it, which runs its own read and update checks. A file of
 	 * another type, or every file when Office is not available, gets none.
 	 *
-	 * @param FileObjectRoute      $route  The object, as the route names it.
-	 * @param ObjectEntity|null    $object The object the access check resolved.
-	 * @param array<string, mixed> $page   The formatted page of files.
+	 * @param FileObjectRoute      $route The object: the route's register and schema, and the
+	 *                                    uuid of the resolved object (else the routed id).
+	 * @param array<string, mixed> $page  The formatted page of files.
 	 *
 	 * @return array<string, mixed>
 	 *
 	 * @spec openspec/changes/archive/2026-12-05-object-files-follow-object-access/tasks.md
 	 */
-	private function withOfficeUrls(FileObjectRoute $route, ?ObjectEntity $object, array $page): array {
+	private function withOfficeUrls(FileObjectRoute $route, array $page): array {
 		if ($this->officeSessionService === null || is_array(($page['results'] ?? null)) === false) {
 			return $page;
 		}
 
-		$objectId = (string)($object?->getUuid() ?? $route->id);
 		foreach ($page['results'] as $index => $file) {
-			if (is_array($file) === false) {
-				continue;
-			}
-
-			$url = $this->officeSessionService->officePageUrl(
-				register: $route->register,
-				schema: $route->schema,
-				objectId: $objectId,
-				fileId: (int)($file['id'] ?? 0),
-				mimeType: (string)($file['type'] ?? '')
-			);
+			$url = $this->officeUrlOf(route: $route, file: $file, office: $this->officeSessionService);
 			if ($url !== null) {
 				$page['results'][$index]['officeUrl'] = $url;
 			}
@@ -971,6 +1016,29 @@ class FilesController extends Controller {
 
 		return $page;
 	}//end withOfficeUrls()
+
+	/**
+	 * The Nextcloud Office page of one listed file, or null when Office does not open it.
+	 *
+	 * @param FileObjectRoute      $route  The object the file belongs to.
+	 * @param mixed                $file   The formatted file.
+	 * @param OfficeSessionService $office Builds the Office page URL.
+	 *
+	 * @return string|null
+	 */
+	private function officeUrlOf(FileObjectRoute $route, mixed $file, OfficeSessionService $office): ?string {
+		if (is_array($file) === false) {
+			return null;
+		}
+
+		return $office->officePageUrl(
+			register: $route->register,
+			schema: $route->schema,
+			objectId: $route->id,
+			fileId: (int)($file['id'] ?? 0),
+			mimeType: (string)($file['type'] ?? '')
+		);
+	}//end officeUrlOf()
 
 	/**
 	 * Answer a failed listing; anything unforeseen answers 500 without its detail (SEC-CTRL-7).
@@ -1306,28 +1374,23 @@ class FilesController extends Controller {
 	 */
 	private function addPostedFile(ObjectEntity $object): JSONResponse {
 		$data = $this->request->getParams();
-		$fileName = $this->postedFileName(data: $data);
-		$share = $this->parseBool(value: $data['share'] ?? false);
-		$tags = $this->normalizeTags(tags: $data['tags'] ?? []);
+		$content = (string)($data['content'] ?? '');
+		$posted = new FileUpload(
+			fileName: $this->postedFileName(data: $data),
+			content: $content,
+			share: $this->parseBool(value: $data['share'] ?? false),
+			tags: $this->normalizeTags(tags: $data['tags'] ?? [])
+		);
 
 		if (array_key_exists('source', $data) === true) {
-			return $this->addFetchedFile(object: $object, fileName: $fileName, url: $this->postedSourceUrl(data: $data), share: $share, tags: $tags);
+			return $this->addFetchedFile(object: $object, posted: $posted);
 		}
 
-		$content = (string)$data['content'];
-		$verdict = $this->malwareCheck()->scanPosted(fileName: $fileName, content: $content);
-		$file = $this->fileService->addFile(
-			target: new FileTarget(object: $object),
-			upload: new FileUpload(
-				fileName: $fileName,
-				content: $content,
-				share: $share,
-				tags: $tags
-			)
-		);
+		$verdict = $this->malwareCheck()->scanPosted(fileName: $posted->fileName, content: $content);
+		$file = $this->fileService->addFile(target: new FileTarget(object: $object), upload: $posted);
 		$this->dispatchFileAdded(object: $object, file: $file);
 
-		return $this->scannedUpload(file: $file, formatted: $this->fileService->formatFile($file), verdict: $verdict);
+		return $this->scannedUpload(file: $file, verdict: $verdict);
 	}//end addPostedFile()
 
 	/**
@@ -1364,40 +1427,37 @@ class FilesController extends Controller {
 	/**
 	 * Fetch the bytes at a URL and add them as a file, with where they came from.
 	 *
-	 * A failed fetch or a failed upload check throws before anything is written.
+	 * The URL is the request's `source`; the name, share flag and tags are the
+	 * posted ones. A failed fetch or a failed upload check throws before anything is written.
 	 *
-	 * @param ObjectEntity $object   The object.
-	 * @param string       $fileName The file name.
-	 * @param string       $url      The source URL.
-	 * @param bool         $share    Whether to share the file.
-	 * @param array        $tags     The tags.
+	 * @param ObjectEntity $object The object.
+	 * @param FileUpload   $posted The posted name, share flag and tags; its content is not used.
 	 *
 	 * @return JSONResponse The added file, its provenance under `metadata`.
 	 *
-	 * @throws UrlFetchRefused When the URL produced no bytes.
+	 * @throws FileActionRefusal With 400 when `source` holds no URL or fetching is not available.
+	 * @throws UrlFetchRefused   When the URL produced no bytes.
 	 *
 	 * @spec openspec/specs/file-actions/spec.md
 	 */
-	private function addFetchedFile(ObjectEntity $object, string $fileName, string $url, bool $share, array $tags): JSONResponse {
+	private function addFetchedFile(ObjectEntity $object, FileUpload $posted): JSONResponse {
+		$url = $this->postedSourceUrl(data: $this->request->getParams());
 		if ($this->urlFileSource === null) {
 			throw new FileActionRefusal(message: 'Creating a file from a URL is not available', code: 400);
 		}
 
-		$fetched = $this->urlFileSource->fetch(url: $url, fileName: $fileName);
-		$verdict = $this->malwareCheck()->scanBytes(fileName: $fileName, bytes: $fetched->bytes);
+		$fetched = $this->urlFileSource->fetch(url: $url, fileName: $posted->fileName);
+		$verdict = $this->malwareCheck()->scanBytes(fileName: $posted->fileName, bytes: $fetched->bytes);
 		$file = $this->fileService->addFile(
 			target: new FileTarget(object: $object),
-			upload: new FileUpload(fileName: $fileName, content: $fetched->stream(), share: $share, tags: $tags)
+			upload: new FileUpload(fileName: $posted->fileName, content: $fetched->stream(), share: $posted->share, tags: $posted->tags)
 		);
 		$this->urlFileSource->remember(fileId: (int)$file->getId(), fetched: $fetched);
 		$this->dispatchFileAdded(object: $object, file: $file);
-		$this->guards->fileAuditHandler?->logFileAction(object: $object, fileId: (int)$file->getId(), action: 'file.fetched', data: $fetched->metadata());
+		$this->guards->access->fileAuditHandler?->logFileAction(object: $object, fileId: (int)$file->getId(), action: 'file.fetched', data: $fetched->metadata());
 
-		return $this->scannedUpload(
-			file: $file,
-			formatted: $this->withProvenance(formatted: $this->fileService->formatFile($file), fetched: $fetched),
-			verdict: $verdict
-		);
+		$formatted = $this->withProvenance(formatted: $this->fileService->formatFile($file), fetched: $fetched);
+		return new JSONResponse(data: $this->recordedCheck(file: $file, verdict: $verdict)->withVerdict(formatted: $formatted, verdict: $verdict));
 	}//end addFetchedFile()
 
 	/**
@@ -1459,18 +1519,32 @@ class FilesController extends Controller {
 			throw new FileActionRefusal(message: 'File name is required (use "name" or "filename")', code: 400);
 		}
 
-		$hasContent = array_key_exists('content', $data);
-		$hasSource = array_key_exists('source', $data);
-		if ($hasContent === true && $hasSource === true) {
-			throw new FileActionRefusal(message: 'Send either content or source, not both', code: 400);
-		}
-
-		if ($hasContent === false && $hasSource === false) {
-			throw new FileActionRefusal(message: 'File content is required', code: 400);
-		}
+		$this->assertOnePostedBody(data: $data);
 
 		return $fileName;
 	}//end postedFileName()
+
+	/**
+	 * Require exactly one of content and source in a posted file.
+	 *
+	 * @param array<string, mixed> $data The request parameters.
+	 *
+	 * @return void
+	 *
+	 * @throws FileActionRefusal With 400 when content and source are both or neither sent.
+	 */
+	private function assertOnePostedBody(array $data): void {
+		$hasContent = array_key_exists('content', $data);
+		if ($hasContent !== array_key_exists('source', $data)) {
+			return;
+		}
+
+		if ($hasContent === true) {
+			throw new FileActionRefusal(message: 'Send either content or source, not both', code: 400);
+		}
+
+		throw new FileActionRefusal(message: 'File content is required', code: 400);
+	}//end assertOnePostedBody()
 
 	/**
 	 * Save a file to an object (create new or update existing)
@@ -1538,7 +1612,7 @@ class FilesController extends Controller {
 			)
 		);
 
-		return $this->scannedUpload(file: $file, formatted: $this->fileService->formatFile($file), verdict: $verdict);
+		return $this->scannedUpload(file: $file, verdict: $verdict);
 	}//end savePostedFile()
 
 	/**
@@ -1629,28 +1703,43 @@ class FilesController extends Controller {
 	private function storeUploads(ObjectEntity $object): JSONResponse {
 		// A per-file rejection is collected, not thrown: see processUploadedFiles() and openregister#2776.
 		$outcome = $this->processUploadedFiles(object: $object, uploadedFiles: $this->extractUploadedFiles());
-		$rejected = $outcome['rejected'];
-
-		// Every file was refused by the malware scan: answer with the scan's status (REQ-UMS-001).
-		if (empty($outcome['stored']) === true && empty($rejected) === false && count($outcome['refusals']) === count($rejected)) {
-			$refusal = $outcome['refusals'][0];
-			return new JSONResponse(data: $refusal->body + ['rejected' => $rejected], statusCode: $refusal->status);
-		}
-
-		// Every file was refused: there is nothing to report as stored, so name each rejection.
-		if (empty($outcome['stored']) === true && empty($rejected) === false) {
-			return new JSONResponse(data: ['error' => $rejected[0]['error'], 'rejected' => $rejected], statusCode: 400);
+		$refused = $this->allRefusedAnswer(outcome: $outcome);
+		if ($refused !== null) {
+			return $refused;
 		}
 
 		$formattedFiles = $this->fileService->formatFiles(files: $outcome['stored'], requestParams: $this->request->getParams());
 
 		// A fully stored batch keeps the bare-list body and 200, so existing clients are untouched.
-		if (empty($rejected) === true) {
+		if (empty($outcome['rejected']) === true) {
 			return new JSONResponse($formattedFiles['results']);
 		}
 
 		return $this->partialUpload(outcome: $outcome, results: $formattedFiles['results']);
 	}//end storeUploads()
+
+	/**
+	 * The answer when every upload of a batch was refused, or null when something was stored or nothing refused.
+	 *
+	 * @param array<string, mixed> $outcome The batch outcome, from processUploadedFiles().
+	 *
+	 * @return JSONResponse|null
+	 */
+	private function allRefusedAnswer(array $outcome): ?JSONResponse {
+		$rejected = $outcome['rejected'];
+		if (empty($outcome['stored']) === false || empty($rejected) === true) {
+			return null;
+		}
+
+		// Every file was refused by the malware scan: answer with the scan's status (REQ-UMS-001).
+		if (count($outcome['refusals']) === count($rejected)) {
+			$refusal = $outcome['refusals'][0];
+			return new JSONResponse(data: $refusal->body + ['rejected' => $rejected], statusCode: $refusal->status);
+		}
+
+		// Every file was refused: there is nothing to report as stored, so name each rejection.
+		return new JSONResponse(data: ['error' => $rejected[0]['error'], 'rejected' => $rejected], statusCode: 400);
+	}//end allRefusedAnswer()
 
 	/**
 	 * The 207 envelope of a batch of which some files were stored and the refused ones are named.
@@ -2006,7 +2095,7 @@ class FilesController extends Controller {
 		);
 
 		if ($verdict !== null) {
-			return $this->scannedUpload(file: $result, formatted: $this->fileService->formatFile($result), verdict: $verdict);
+			return $this->scannedUpload(file: $result, verdict: $verdict);
 		}
 
 		return new JSONResponse(data: $this->fileService->formatFile($result));
@@ -2160,7 +2249,7 @@ class FilesController extends Controller {
 
 		$this->downloadableFileObject(file: $file);
 
-		$answer = $this->guards->publishedDigests?->verify(file: $file);
+		$answer = $this->guards->transfer->publishedDigests?->verify(file: $file);
 		if ($answer === null) {
 			return new JSONResponse(data: ['error' => $this->translate(text: 'This file is not published')], statusCode: 404);
 		}
@@ -2193,7 +2282,7 @@ class FilesController extends Controller {
 		}
 
 		$object = $this->downloadableFileObject(file: $file);
-		$reprDigest = $this->guards->publishedDownloads?->reprDigestFor(file: $file, object: $object);
+		$reprDigest = $this->guards->transfer->publishedDownloads?->reprDigestFor(file: $file, object: $object);
 
 		// Record download (counter + audit). Best-effort.
 		$this->recordDownloadEvent(file: $file, object: $object);
@@ -2225,14 +2314,27 @@ class FilesController extends Controller {
 		$object = $this->managedFileObject(file: $file);
 		if ($object === false
 			|| $this->refusesManagedFile(object: $object) === true
-			|| $this->refusesUnmanagedFile(file: $file, object: $object) === true
-			|| $this->guards->fileRestrictions?->mayRead(fileId: (int)$file->getId()) === false
+			|| $this->refusesFile(file: $file, object: $object) === true
 		) {
 			throw new FileActionRefusal(message: 'File not found', code: 404);
 		}
 
 		return $object;
 	}//end downloadableFileObject()
+
+	/**
+	 * Whether a download by id must be refused for this file: outside the caller's
+	 * own tree when unmanaged, or held back by a file restriction.
+	 *
+	 * @param File              $file   The file.
+	 * @param ObjectEntity|null $object The object; null for a file outside the managed tree.
+	 *
+	 * @return bool
+	 */
+	private function refusesFile(File $file, ?ObjectEntity $object): bool {
+		return $this->refusesUnmanagedFile(file: $file, object: $object) === true
+			|| $this->guards->access->fileRestrictions?->mayRead(fileId: (int)$file->getId()) === false;
+	}//end refusesFile()
 
 	/**
 	 * Whether a download by id must be refused for a file outside the managed tree.
@@ -2251,6 +2353,17 @@ class FilesController extends Controller {
 			return false;
 		}
 
+		return $this->outsideOwnTree(file: $file);
+	}//end refusesUnmanagedFile()
+
+	/**
+	 * Whether the signed-in caller cannot reach the file in their own file tree (no caller: cannot).
+	 *
+	 * @param File $file The file.
+	 *
+	 * @return bool
+	 */
+	private function outsideOwnTree(File $file): bool {
 		$uid = $this->userSession?->getUser()?->getUID();
 		if ($uid === null) {
 			return true;
@@ -2261,7 +2374,7 @@ class FilesController extends Controller {
 		} catch (\Throwable $e) {
 			return true;
 		}
-	}//end refusesUnmanagedFile()
+	}//end outsideOwnTree()
 
 	/**
 	 * The object an OpenRegister-managed file belongs to.
@@ -2303,11 +2416,11 @@ class FilesController extends Controller {
 	 * @spec openspec/specs/file-actions/spec.md
 	 */
 	private function mayReadObject(ObjectEntity $object): bool {
-		if ($this->guards->objectFileAccess === null) {
+		if ($this->guards->access->objectFileAccess === null) {
 			return false;
 		}
 
-		return $this->guards->objectFileAccess->mayRead(object: $object);
+		return $this->guards->access->objectFileAccess->mayRead(object: $object);
 	}//end mayReadObject()
 
 	/**
@@ -3379,18 +3492,18 @@ class FilesController extends Controller {
 	 */
 	private function openOfficeSession(FileObjectRoute $route, int $fileId): \OCA\OpenRegister\Files\Service\File\OfficeSession {
 		$user = $this->userSession?->getUser();
-		if ($user === null || $this->guards->objectFileAccess === null) {
+		if ($user === null || $this->guards->access->objectFileAccess === null) {
 			throw new ObjectFileAccessDeniedException(httpStatus: ObjectFileAccessDeniedException::NOT_READABLE);
 		}
 
-		$object = $this->guards->objectFileAccess->readable(ref: new ObjectRef(register: $route->register, schema: $route->schema, id: $route->id));
+		$object = $this->guards->access->objectFileAccess->readable(ref: new ObjectRef(register: $route->register, schema: $route->schema, id: $route->id));
 		$file = $this->officeFile(object: $object, fileId: $fileId);
 
 		return $this->officeSessions()->openSession(request: new OfficeOpenRequest(
 			file: $file,
 			editorUid: $user->getUID(),
 			displayName: $user->getDisplayName(),
-			canWrite: $this->guards->objectFileAccess->mayChangeFiles(object: $object)
+			canWrite: $this->guards->access->objectFileAccess->mayChangeFiles(object: $object)
 		));
 	}//end openOfficeSession()
 

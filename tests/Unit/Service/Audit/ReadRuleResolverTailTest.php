@@ -18,6 +18,7 @@ namespace OCA\OpenRegister\Tests\Unit\Service\Audit;
 use OCA\OpenRegister\Contract\ObjectEntityInterface;
 use OCA\OpenRegister\Db\SchemaMapperInterface;
 use OCA\OpenRegister\Service\Audit\ReadRuleCaller;
+use OCA\OpenRegister\Service\Audit\ReadRuleCallers;
 use OCA\OpenRegister\Service\Audit\ReadRuleResolver;
 use OCA\OpenRegister\Service\ConditionMatcher;
 use OCA\OpenRegister\Service\ConditionUserResolvers;
@@ -45,6 +46,7 @@ use Psr\Log\NullLogger;
  * @uses \OCA\OpenRegister\Service\Rbac\NestedMatchPath
  * @uses \OCA\OpenRegister\Service\Rbac\RecordMetadataConditions
  * @uses \OCA\OpenRegister\Service\Rbac\UndeclaredPropertyConditions
+ * @uses \OCA\OpenRegister\Service\Audit\ReadRuleCallers
  */
 final class ReadRuleResolverTailTest extends TestCase {
 
@@ -60,8 +62,7 @@ final class ReadRuleResolverTailTest extends TestCase {
 		$session->method('getUser')->willReturn($user);
 		$resolver = new ReadRuleResolver(
 			schemas: $this->createMock(SchemaMapperInterface::class),
-			userSession: $session,
-			groupManager: $this->createMock(IGroupManager::class),
+			callers: new ReadRuleCallers(userSession: $session, groupManager: $this->createMock(IGroupManager::class)),
 			conditionMatcher: new ConditionMatcher(
 				new ConditionUserResolvers($session),
 				$this->createMock(ContainerInterface::class),

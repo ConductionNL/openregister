@@ -38,6 +38,26 @@ import { generateUrl } from '@nextcloud/router'
 import { NcButton, NcCheckboxRadioSwitch, NcNoteCard } from '@nextcloud/vue'
 
 /**
+ * @param {unknown} value A list from the endpoint, or anything else.
+ * @return {Array} The list, or an empty one.
+ */
+const listOf = (value) => (Array.isArray(value) ? value : [])
+
+/**
+ * Read a saved source's table and view names.
+ *
+ * @param {string|number} sourceId The saved source's id.
+ * @return {Promise<{ok: boolean, body: object}>} Whether the read succeeded, and the JSON answer.
+ */
+export async function fetchTables(sourceId) {
+	const response = await fetch(
+		generateUrl(`/apps/openregister/api/v1/sources/${sourceId}/tables`),
+		{ headers: { requesttoken: window.OC?.requestToken || '' } },
+	)
+	return { ok: response.ok, body: await response.json() }
+}
+
+/**
  * The tables and views of a saved database source, to pick which ones become
  * schemas of its virtual register. The pick is stored as `authConfig.tables`;
  * an empty pick introspects every table and view.
@@ -85,25 +105,29 @@ export default {
 			this.loading = true
 			this.error = ''
 			try {
-				const response = await fetch(
-					generateUrl(`/apps/openregister/api/v1/sources/${this.sourceId}/tables`),
-					{ headers: { requesttoken: window.OC?.requestToken || '' } },
-				)
-				const body = await response.json()
-				if (!response.ok) {
-					this.error = body?.error || t('openregister', 'The action failed')
-					return
-				}
-				this.tables = Array.isArray(body.tables) ? body.tables : []
-				this.views = Array.isArray(body.views) ? body.views : []
-				this.loaded = true
-				if (this.modelValue.length === 0 && Array.isArray(body.chosen) && body.chosen.length > 0) {
-					this.$emit('update:modelValue', body.chosen)
-				}
+				const { ok, body } = await fetchTables(this.sourceId)
+				if (ok) this.show(body)
+				else this.error = body?.error || t('openregister', 'The action failed')
 			} catch {
 				this.error = t('openregister', 'The action failed')
 			} finally {
 				this.loading = false
+			}
+		},
+
+		/**
+		 * Show the names a successful read returned and take over the pick the
+		 * source already holds when nothing is picked yet.
+		 *
+		 * @param {object} body The endpoint's answer: tables, views and chosen.
+		 * @return {void}
+		 */
+		show(body) {
+			this.tables = listOf(body.tables)
+			this.views = listOf(body.views)
+			this.loaded = true
+			if (this.modelValue.length === 0 && listOf(body.chosen).length > 0) {
+				this.$emit('update:modelValue', body.chosen)
 			}
 		},
 

@@ -114,6 +114,27 @@ class ChatService implements ChatServiceInterface {
 	 * @spec openspec/specs/chat-ai/spec.md
 	 */
 	public function processMessage(ChatMessageRequest $request): array {
+		$this->logProcessing(request: $request);
+
+		try {
+			return $this->runMessage(request: $request);
+		} catch (Exception $e) {
+			$this->logger->error(
+				message: '[ChatService] Message processing failed',
+				context: ['file' => __FILE__, 'line' => __LINE__, 'error' => $e->getMessage()]
+			);
+			throw $e;
+		}//end try
+	}//end processMessage()
+
+	/**
+	 * Log that a message is being processed, with its conversation, user and length.
+	 *
+	 * @param ChatMessageRequest $request The message and its options.
+	 *
+	 * @return void
+	 */
+	private function logProcessing(ChatMessageRequest $request): void {
 		$this->logger->info(
 			message: '[ChatService] Processing message',
 			context: [
@@ -124,30 +145,29 @@ class ChatService implements ChatServiceInterface {
 				'messageLength' => strlen($request->userMessage),
 			]
 		);
+	}//end logProcessing()
 
-		try {
-			$conversation = $this->findOwnConversation(request: $request);
-			$agent = $this->findConversationAgent(conversation: $conversation);
-			// Special rights, before anything is stored or sent to a model.
-			$this->refuseMissingRight(conversation: $conversation, agent: $agent, userId: $request->userId);
-			$this->recordUserMessage(request: $request, conversation: $conversation);
-			$result = $this->answerMessage(request: $request, agent: $agent);
-			$this->titleNewConversation(request: $request, conversation: $conversation);
-			// Per-run LLM token/latency usage for run-cost recording (run-analytics).
-			$result['usage'] = $this->handlers->responseHandler->lastUsage;
-			return $result;
-		} catch (Exception $e) {
-			$this->logger->error(
-				message: '[ChatService] Message processing failed',
-				context: [
-					'file' => __FILE__,
-					'line' => __LINE__,
-					'error' => $e->getMessage(),
-				]
-			);
-			throw $e;
-		}//end try
-	}//end processMessage()
+	/**
+	 * Check, store, answer and title one message in its conversation.
+	 *
+	 * @param ChatMessageRequest $request The message and its options.
+	 *
+	 * @return array The reply, its stored message id, sources, timings and the run's LLM usage.
+	 *
+	 * @throws Exception When the conversation is not the caller's, a special right is missing or a step fails.
+	 */
+	private function runMessage(ChatMessageRequest $request): array {
+		$conversation = $this->findOwnConversation(request: $request);
+		$agent = $this->findConversationAgent(conversation: $conversation);
+		// Special rights, before anything is stored or sent to a model.
+		$this->refuseMissingRight(conversation: $conversation, agent: $agent, userId: $request->userId);
+		$this->recordUserMessage(request: $request, conversation: $conversation);
+		$result = $this->answerMessage(request: $request, agent: $agent);
+		$this->titleNewConversation(request: $request, conversation: $conversation);
+		// Per-run LLM token/latency usage for run-cost recording (run-analytics).
+		$result['usage'] = $this->handlers->responseHandler->lastUsage;
+		return $result;
+	}//end runMessage()
 
 	/**
 	 * Load the request's conversation, refusing one owned by another user.
@@ -238,27 +258,31 @@ class ChatService implements ChatServiceInterface {
 	 * @spec openspec/specs/organisation-special-rights/spec.md
 	 */
 	private function missingRight(Conversation $conversation, ?Agent $agent, string $userId): ?string {
-		if ($this->specialRights->mayUse(
-			right: ObjectGrantsInterface::LLM_USE,
-			userId: $userId,
-			organisationUuid: $conversation->getOrganisation()
-		) === false
-		) {
-			return ObjectGrantsInterface::LLM_USE;
-		}
-
-		if ($agent !== null
-			&& $this->specialRights->mayUse(
-				right: ObjectGrantsInterface::AGENT_USE,
-				userId: $userId,
-				organisationUuid: $agent->getOrganisation()
-			) === false
-		) {
-			return ObjectGrantsInterface::AGENT_USE;
+		foreach (self::rightsNeeded(conversation: $conversation, agent: $agent) as $right => $organisationUuid) {
+			if ($this->specialRights->mayUse(right: $right, userId: $userId, organisationUuid: $organisationUuid) === false) {
+				return $right;
+			}
 		}
 
 		return null;
 	}//end missingRight()
+
+	/**
+	 * The special rights a message needs, in the order they are checked, each with the organisation it is read from.
+	 *
+	 * @param Conversation $conversation The conversation.
+	 * @param Agent|null   $agent        The agent it runs, or null.
+	 *
+	 * @return array<string, string|null> Right key → organisation UUID.
+	 */
+	private static function rightsNeeded(Conversation $conversation, ?Agent $agent): array {
+		$rights = [ObjectGrantsInterface::LLM_USE => $conversation->getOrganisation()];
+		if ($agent !== null) {
+			$rights[ObjectGrantsInterface::AGENT_USE] = $agent->getOrganisation();
+		}
+
+		return $rights;
+	}//end rightsNeeded()
 
 	/**
 	 * Store the user's message with its CnAiContext snapshot and summarize the conversation when due.
@@ -286,20 +310,10 @@ class ChatService implements ChatServiceInterface {
 	 * @return array The reply, its stored message id, sources and timings.
 	 */
 	private function answerMessage(ChatMessageRequest $request, ?Agent $agent): array {
-		$started = microtime(true);
-		$context = $this->handlers->contextHandler->retrieveContext(request: $request, agent: $agent);
-		$contextTime = microtime(true) - $started;
-
-		$started = microtime(true);
-		$messageHistory = $this->handlers->historyHandler->buildMessageHistory($request->conversationId);
-		$historyTime = microtime(true) - $started;
-
-		$started = microtime(true);
-		$aiResponse = $this->handlers->responseHandler->generateResponse(
-			request: $request,
-			grounding: new ReplyGrounding(context: $context, messageHistory: $messageHistory, agent: $agent)
-		);
-		$llmTime = microtime(true) - $started;
+		[$context, $contextTime] = self::timed(step: fn () => $this->handlers->contextHandler->retrieveContext(request: $request, agent: $agent));
+		[$messageHistory, $historyTime] = self::timed(step: fn () => $this->handlers->historyHandler->buildMessageHistory($request->conversationId));
+		$grounding = new ReplyGrounding(context: $context, messageHistory: $messageHistory, agent: $agent);
+		[$aiResponse, $llmTime] = self::timed(step: fn () => $this->handlers->responseHandler->generateResponse(request: $request, grounding: $grounding));
 
 		return $this->storeAnswer(
 			request: $request,
@@ -310,6 +324,19 @@ class ChatService implements ChatServiceInterface {
 			]
 		);
 	}//end answerMessage()
+
+	/**
+	 * Run one step and measure it.
+	 *
+	 * @param callable(): mixed $step The step.
+	 *
+	 * @return array{0: mixed, 1: float} The step's result and the seconds it took.
+	 */
+	private static function timed(callable $step): array {
+		$started = microtime(true);
+		$result = $step();
+		return [$result, microtime(true) - $started];
+	}//end timed()
 
 	/**
 	 * Store the assistant's reply and shape the result.
@@ -328,21 +355,31 @@ class ChatService implements ChatServiceInterface {
 			reply: new ChatReply(content: $answer['message'], sources: $answer['sources'])
 		);
 
-		[$contextTime, $historyTime, $llmTime] = $answer['times'];
-		$totalTime = $contextTime + $historyTime + $llmTime;
-
 		return [
 			'message' => $answer['message'],
 			'messageId' => (string)($assistantStored->getId() ?? ''),
 			'sources' => $answer['sources'],
-			'timings' => [
-				'context' => round($contextTime, 2) . 's',
-				'history' => round($historyTime, 3) . 's',
-				'llm' => round($llmTime, 2) . 's',
-				'total' => round($totalTime, 2) . 's',
-			],
+			'timings' => self::timings(times: $answer['times']),
 		];
 	}//end storeAnswer()
+
+	/**
+	 * The timings of a reply, as rounded seconds with an "s" suffix.
+	 *
+	 * @param array{0: float, 1: float, 2: float} $times The context, history and llm seconds.
+	 *
+	 * @return array{context: string, history: string, llm: string, total: string}
+	 */
+	private static function timings(array $times): array {
+		[$contextTime, $historyTime, $llmTime] = $times;
+
+		return [
+			'context' => round($contextTime, 2) . 's',
+			'history' => round($historyTime, 3) . 's',
+			'llm' => round($llmTime, 2) . 's',
+			'total' => round($contextTime + $historyTime + $llmTime, 2) . 's',
+		];
+	}//end timings()
 
 	/**
 	 * Give a still-untitled conversation a title after its first exchange.
@@ -353,25 +390,49 @@ class ChatService implements ChatServiceInterface {
 	 * @return void
 	 */
 	private function titleNewConversation(ChatMessageRequest $request, Conversation $conversation): void {
-		$messageCount = $this->stores->messageMapper->countByConversation($request->conversationId);
-		$currentTitle = $conversation->getTitle();
-		$isNewConversation = $currentTitle === null || strpos($currentTitle, 'New Conversation') === 0;
-		if ($messageCount > 2 || $isNewConversation === false) {
+		if ($this->stillUntitled(request: $request, conversation: $conversation) === false) {
 			return;
 		}
 
-		$title = $this->handlers->conversationHandler->generateConversationTitle($request->userMessage);
-		$agentId = $conversation->getAgentId();
-		if ($agentId !== null) {
-			$title = $this->handlers->conversationHandler->ensureUniqueTitle(
-				claim: new TitleClaim(baseTitle: $title, userId: $conversation->getUserId(), agentId: $agentId)
-			);
-		}
-
-		$conversation->setTitle($title);
+		$conversation->setTitle($this->titleFor(request: $request, conversation: $conversation));
 		$conversation->setUpdated(new DateTime());
 		$this->stores->conversationMapper->update($conversation);
 	}//end titleNewConversation()
+
+	/**
+	 * Whether a conversation is at its first exchange and still has no title of its own.
+	 *
+	 * @param ChatMessageRequest $request      The user message and its options.
+	 * @param Conversation       $conversation The conversation.
+	 *
+	 * @return bool True when it should be titled now.
+	 */
+	private function stillUntitled(ChatMessageRequest $request, Conversation $conversation): bool {
+		$currentTitle = $conversation->getTitle();
+		$isNewConversation = $currentTitle === null || strpos($currentTitle, 'New Conversation') === 0;
+
+		return $this->stores->messageMapper->countByConversation($request->conversationId) <= 2 && $isNewConversation === true;
+	}//end stillUntitled()
+
+	/**
+	 * A title from the first message, made unique per user and agent when the conversation runs one.
+	 *
+	 * @param ChatMessageRequest $request      The first user message and its options.
+	 * @param Conversation       $conversation The conversation.
+	 *
+	 * @return string The title.
+	 */
+	private function titleFor(ChatMessageRequest $request, Conversation $conversation): string {
+		$title = $this->handlers->conversationHandler->generateConversationTitle($request->userMessage);
+		$agentId = $conversation->getAgentId();
+		if ($agentId === null) {
+			return $title;
+		}
+
+		return $this->handlers->conversationHandler->ensureUniqueTitle(
+			claim: new TitleClaim(baseTitle: $title, userId: $conversation->getUserId(), agentId: $agentId)
+		);
+	}//end titleFor()
 
 	/**
 	 * Generate conversation title from first message
@@ -402,6 +463,17 @@ class ChatService implements ChatServiceInterface {
 	public function ensureUniqueTitle(TitleClaim $claim): string {
 		return $this->handlers->conversationHandler->ensureUniqueTitle(claim: $claim);
 	}//end ensureUniqueTitle()
+
+	/**
+	 * The static answer of the facade's simplified chat test.
+	 *
+	 * @var array{success: bool, message: string, note: string}
+	 */
+	private const SIMPLIFIED_TEST_RESULT = [
+		'success' => true,
+		'message' => 'Chat testing method simplified in facade. Use ResponseGenerationHandler for detailed testing.',
+		'note' => 'Full testChat implementation preserved in ChatService_ORIGINAL_2156.php backup.',
+	];
 
 	/**
 	 * Test chat functionality with custom configuration
@@ -440,10 +512,6 @@ class ChatService implements ChatServiceInterface {
 
 		// Simplified test method for facade.
 		// Full implementation available in backup if needed.
-		return [
-			'success' => true,
-			'message' => 'Chat testing method simplified in facade. Use ResponseGenerationHandler for detailed testing.',
-			'note' => 'Full testChat implementation preserved in ChatService_ORIGINAL_2156.php backup.',
-		];
+		return self::SIMPLIFIED_TEST_RESULT;
 	}//end simplifiedChatTest()
 }//end class

@@ -53,6 +53,35 @@ export function optionOf(select, id) {
 }
 
 /**
+ * The select option of a registered source type.
+ *
+ * @param {{type: string, displayName: string}} entry The registered type
+ * @return {{label: string, id: string}} The option, labelled by its display name
+ */
+function typeOption(entry) {
+	return { label: entry.displayName || entry.type, id: entry.type }
+}
+
+/**
+ * The options of the registered types a type list does not hold yet, once
+ * each, in registration order. Entries without a type are skipped.
+ *
+ * @param {Array<{type: string, displayName: string}>} types The registered types
+ * @param {Array<string>} knownIds The ids the list holds already
+ * @return {Array<{label: string, id: string}>} The options to append
+ */
+export function newTypeOptions(types, knownIds) {
+	const known = new Set(knownIds)
+	const added = []
+	for (const entry of types) {
+		if (!entry?.type || known.has(entry.type)) continue
+		added.push(typeOption(entry))
+		known.add(entry.type)
+	}
+	return added
+}
+
+/**
  * The form state of a closed modal.
  *
  * @return {object} The state

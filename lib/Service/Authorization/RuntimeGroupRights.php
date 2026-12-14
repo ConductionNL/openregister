@@ -72,7 +72,7 @@ final class RuntimeGroupRights implements RuntimeGroupRightsInterface {
 	 */
 	public function declare(string $appId, string $kind, string $slug, array $authorization): void {
 		$slug = strtolower(trim($slug));
-		if (preg_match('/^[a-z0-9_.-]+$/D', $appId) !== 1 || isset(self::KINDS[$kind]) === false || $slug === '') {
+		if (self::isDeclarable(appId: $appId, kind: $kind, slug: $slug) === false) {
 			throw new InvalidArgumentException('A runtime group-rights declaration needs an app id, a kind (schema or register) and a slug');
 		}
 
@@ -83,6 +83,31 @@ final class RuntimeGroupRights implements RuntimeGroupRightsInterface {
 			$stored[self::KINDS[$kind]][$slug] = $rules;
 		}
 
+		$this->store(appId: $appId, stored: $stored);
+	}//end declare()
+
+	/**
+	 * Whether an app id, kind and (normalised) slug can carry a declaration.
+	 *
+	 * @param string $appId The declaring app.
+	 * @param string $kind  `schema` or `register`.
+	 * @param string $slug  The lower-cased, trimmed slug.
+	 *
+	 * @return bool False when any of the three is unusable.
+	 */
+	private static function isDeclarable(string $appId, string $kind, string $slug): bool {
+		return preg_match('/^[a-z0-9_.-]+$/D', $appId) === 1 && isset(self::KINDS[$kind]) === true && $slug !== '';
+	}//end isDeclarable()
+
+	/**
+	 * Store an app's runtime declarations, or drop the key when nothing is left.
+	 *
+	 * @param string                                                                                        $appId  The app.
+	 * @param array{schemas: array<string, array<string, mixed>>, registers: array<string, array<string, mixed>>} $stored What it declares.
+	 *
+	 * @return void
+	 */
+	private function store(string $appId, array $stored): void {
 		if ($stored['schemas'] === [] && $stored['registers'] === []) {
 			$this->appConfig->deleteKey('openregister', self::PREFIX . $appId);
 			return;
@@ -93,7 +118,7 @@ final class RuntimeGroupRights implements RuntimeGroupRightsInterface {
 			self::PREFIX . $appId,
 			(string)json_encode($stored, JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE)
 		);
-	}//end declare()
+	}//end store()
 
 	/**
 	 * What an app declared at runtime; nothing for an app that never declared or a stored value that does not decode.
@@ -112,20 +137,32 @@ final class RuntimeGroupRights implements RuntimeGroupRightsInterface {
 		}
 
 		foreach (self::KINDS as $key) {
-			if (is_array($decoded[$key] ?? null) === false) {
-				continue;
-			}
-
-			foreach ($decoded[$key] as $slug => $block) {
-				$rules = $this->rights->fromBlock(authorization: $block);
-				if (is_string($slug) === true && $slug !== '' && $rules !== []) {
-					$declared[$key][$slug] = $rules;
-				}
+			if (is_array($decoded[$key] ?? null) === true) {
+				$declared[$key] = $this->declaredBlocks(blocks: $decoded[$key]);
 			}
 		}
 
 		return $declared;
 	}//end forApp()
+
+	/**
+	 * The rules of each stored block that has a usable slug and at least one rule.
+	 *
+	 * @param array<mixed, mixed> $blocks The stored blocks of one kind, by slug.
+	 *
+	 * @return array<string, array<string, list<mixed>>> The rules, by slug.
+	 */
+	private function declaredBlocks(array $blocks): array {
+		$declared = [];
+		foreach ($blocks as $slug => $block) {
+			$rules = $this->rights->fromBlock(authorization: $block);
+			if (is_string($slug) === true && $slug !== '' && $rules !== []) {
+				$declared[$slug] = $rules;
+			}
+		}
+
+		return $declared;
+	}//end declaredBlocks()
 
 	/**
 	 * An app's declared rights with the rules it declared at runtime added, for its own groups only.
@@ -147,25 +184,38 @@ final class RuntimeGroupRights implements RuntimeGroupRightsInterface {
 		foreach (['schemas', 'registers'] as $kind) {
 			foreach ($runtime[$kind] as $slug => $actions) {
 				foreach ($actions as $action => $rules) {
-					$current = ($rights[$kind][$slug][$action] ?? []);
-					$present = array_map($this->rights->ruleKey(...), $current);
-					foreach ($rules as $rule) {
-						$key = $this->rights->ruleKey(rule: $rule);
-						if (in_array($this->rights->groupOf(rule: $rule), $managed, true) === false || in_array($key, $present, true) === true) {
-							continue;
-						}
-
-						$current[] = $rule;
-						$present[] = $key;
-					}
-
+					$current = $this->withManagedRules(current: ($rights[$kind][$slug][$action] ?? []), rules: $rules, managed: $managed);
 					if ($current !== []) {
 						$rights[$kind][$slug][$action] = $current;
 					}
 				}
 			}
-		}//end foreach
+		}
 
 		return $rights;
 	}//end addTo()
+
+	/**
+	 * The declared rules of one action with the runtime rules of managed groups added once.
+	 *
+	 * @param list<mixed> $current The rules the configuration declares.
+	 * @param list<mixed> $rules   The rules the app declared at runtime.
+	 * @param string[]    $managed The groups the app declares.
+	 *
+	 * @return list<mixed> The declared rules followed by the new runtime ones.
+	 */
+	private function withManagedRules(array $current, array $rules, array $managed): array {
+		$present = array_map($this->rights->ruleKey(...), $current);
+		foreach ($rules as $rule) {
+			$key = $this->rights->ruleKey(rule: $rule);
+			if (in_array($this->rights->groupOf(rule: $rule), $managed, true) === false || in_array($key, $present, true) === true) {
+				continue;
+			}
+
+			$current[] = $rule;
+			$present[] = $key;
+		}
+
+		return $current;
+	}//end withManagedRules()
 }//end class

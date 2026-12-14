@@ -182,15 +182,29 @@ class AnnotationNotificationListener implements IEventListener {
 	/**
 	 * Dispatch or defer the `created` trigger for a created object.
 	 *
+	 * A deferred entry carries the data as the create left it: an update
+	 * queued before the job runs must not decide who hears of the create
+	 * (a task created unassigned and then assigned told the new assignee
+	 * "assigned on create", live 12 Dec 2026).
+	 *
 	 * @param ObjectCreatedEvent $event The created event.
 	 *
 	 * @return void
+	 *
+	 * @spec openspec/specs/notificatie-engine/spec.md#requirement-trigger-types-created-and-updated-must-be-supported
 	 */
 	private function handleCreated(ObjectCreatedEvent $event): void {
 		$object = $this->extractObject(event: $event);
-		if ($object !== null && $this->schemaDeclaresNotifications(object: $object) === true) {
-			$this->dispatchOrDefer(object: $object, trigger: new NotificationTrigger(name: 'created'));
+		if ($object === null || $this->schemaDeclaresNotifications(object: $object) === false) {
+			return;
 		}
+
+		if ($this->deferral->isDeferralEnabled() === false) {
+			$this->dispatcher->dispatch(object: $object, trigger: 'created', context: []);
+			return;
+		}
+
+		$this->deferEntry(object: $object, extra: ['trigger' => 'created', 'data' => $object->getObject()]);
 	}//end handleCreated()
 
 	/**

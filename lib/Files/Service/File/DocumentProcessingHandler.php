@@ -420,9 +420,7 @@ class DocumentProcessingHandler implements DocumentProcessingHandlerInterface {
 		// persistence lives exactly as long as the relation (overwritten on
 		// re-anonymise, gone on delete). Relations whose entity is absent from
 		// the map keep the legacy "[REDACTED]" marker.
-		if ($fileId > 0 && empty($replacements) === false) {
-			$this->markAnonymized(fileId: $fileId);
-		}
+		$this->markAnonymizedWhenReplaced(fileId: $fileId, replacements: $replacements);
 
 		// Persist a per-run anonymisation log row carrying the sanitisation
 		// report when a sanitisable Office document was processed. PDF /
@@ -446,9 +444,6 @@ class DocumentProcessingHandler implements DocumentProcessingHandlerInterface {
 	 * @throws Exception If anonymisation fails.
 	 */
 	private function writeAnonymizedCopy(DocumentAnonymisationRequest $request, array $replacements): File {
-		$node = $request->node;
-		$anonymizedFileName = $this->anonymizedNameFor(node: $node);
-
 		// Office (DOCX / ODT) documents carry PII in non-text structures the
 		// walker cannot reach (comments, tracked changes, metadata, custom XML,
 		// person field codes, hyperlink URLs). Sanitise to a clean derivative
@@ -456,37 +451,44 @@ class DocumentProcessingHandler implements DocumentProcessingHandlerInterface {
 		// Entity anonymisation runs strict: residual entity text is still
 		// written and reported back, but a PDF output that cannot be re-read
 		// for that check is refused rather than written as '_anonymized'.
-		// Title, subject, keywords, description and text custom properties are
-		// masked with the same map as the body, not blanked (REQ-RRS-004).
-		$metadataMask   = new MetadataMask(substitutions: $replacements);
+		$job  = $this->anonymisationJob(request: $request, replacements: $replacements);
+		$file = $job->node;
 		$anonymizedFile = $this->replaceDocument(
-			job: (new DocumentReplacement(
-				node: $this->requireFile(node: $node),
-				replacements: $replacements,
-				outputName: $anonymizedFileName
-			))->withPdfOptions(strict: true, preserveStructure: $request->options->preserveStructure)
-				->withMetadataMask(mask: $metadataMask)
+			job: $job->withPdfOptions(strict: true, preserveStructure: $request->options->preserveStructure)
 		);
 		$this->markStepRan(step: PipelineSteps::ANONYMISER);
-		if (($node instanceof File) === true
-			&& $this->redaction->sanitizer->isSanitizable($node->getMimeType()) === true
-		) {
-			$anonymizedFile = $this->anonymizeSanitizableDocument(
-				job: (new DocumentReplacement(node: $node, replacements: $replacements, outputName: $anonymizedFileName))
-					->withMetadataMask(mask: $metadataMask)
-			);
+		if ($this->redaction->sanitizer->isSanitizable($file->getMimeType()) === true) {
+			$anonymizedFile = $this->anonymizeSanitizableDocument(job: $job);
 		}
 
 		// The images inside a DOCX, ODT or PDF go through the image seam in the same
 		// call, so the output carries replaced text and burned images (REQ-AIS-004).
-		if (($node instanceof File) === true
-			&& $this->redaction->images?->burnsEmbeddedImages(mimeType: (string)$node->getMimeType()) === true
-		) {
-			$this->burnEmbeddedImages(source: $node, output: $anonymizedFile);
+		if ($this->redaction->formats->images?->burnsEmbeddedImages(mimeType: (string)$file->getMimeType()) === true) {
+			$this->burnEmbeddedImages(source: $file, output: $anonymizedFile);
 		}
 
 		return $anonymizedFile;
 	}//end writeAnonymizedCopy()
+
+	/**
+	 * The replacement job of an anonymisation: the request's file, written as its `_anonymized` sibling.
+	 *
+	 * Title, subject, keywords, description and text custom properties are
+	 * masked with the same map as the body, not blanked (REQ-RRS-004).
+	 *
+	 * @param DocumentAnonymisationRequest $request      The node and the options.
+	 * @param array<string, string>        $replacements The substitution map.
+	 *
+	 * @return DocumentReplacement The job, without PDF options.
+	 *
+	 * @throws Exception When the node is not a file.
+	 */
+	private function anonymisationJob(DocumentAnonymisationRequest $request, array $replacements): DocumentReplacement {
+		$outputName = $this->anonymizedNameFor(node: $request->node);
+		$job        = new DocumentReplacement(node: $this->requireFile(node: $request->node), replacements: $replacements, outputName: $outputName);
+
+		return $job->withMetadataMask(mask: new MetadataMask(substitutions: $replacements));
+	}//end anonymisationJob()
 
 	/**
 	 * Anonymise an e-mail message (`message/rfc822`) into a redacted structure.
@@ -510,37 +512,74 @@ class DocumentProcessingHandler implements DocumentProcessingHandlerInterface {
 	 */
 	public function anonymizeEmlStructured(DocumentAnonymisationRequest $request): AnonymisedEmlStructure {
 		$file = $this->requireFile(node: $request->node);
-		$parser = $this->redaction->emlParser;
-		if ($parser === null) {
-			throw new Exception('E-mail anonymisation needs the e-mail parser, which is not available.');
-		}
+		$parser = $this->requireEmlParser();
 
 		$this->resetRunState();
 		$fileId = $this->sourceFileId(node: $file);
 		$this->runProfile = $request->options->profile;
 		$replacements = $this->replacementsForRequest(request: $request, fileId: $fileId);
 
-		$redactor = new EmlRedactor(
+		$result = $this->emlRedactor(message: $file, replacements: $replacements)->redact(structure: $parser->parse(file: $file));
+		$this->markStepRan(step: PipelineSteps::ANONYMISER);
+
+		$this->markAnonymizedWhenReplaced(fileId: $fileId, replacements: $replacements);
+
+		$this->persistAnonymisationLog(node: $file, replacements: count($replacements));
+
+		return $result;
+	}//end anonymizeEmlStructured()
+
+	/**
+	 * The e-mail parser.
+	 *
+	 * @return \OCA\OpenRegister\Files\Service\TextExtraction\EmlParser The parser.
+	 *
+	 * @throws Exception When no parser is available.
+	 */
+	private function requireEmlParser(): \OCA\OpenRegister\Files\Service\TextExtraction\EmlParser {
+		$parser = $this->redaction->formats->emlParser;
+		if ($parser === null) {
+			throw new Exception('E-mail anonymisation needs the e-mail parser, which is not available.');
+		}
+
+		return $parser;
+	}//end requireEmlParser()
+
+	/**
+	 * Mark the source file anonymised when the run replaced anything.
+	 *
+	 * @param int                   $fileId       The source file id; 0 when the node has none.
+	 * @param array<string, string> $replacements The substitution map the run applied.
+	 *
+	 * @return void
+	 */
+	private function markAnonymizedWhenReplaced(int $fileId, array $replacements): void {
+		if ($fileId > 0 && empty($replacements) === false) {
+			$this->markAnonymized(fileId: $fileId);
+		}
+	}//end markAnonymizedWhenReplaced()
+
+	/**
+	 * The redactor of one e-mail message: its parts and headers take the map, its
+	 * Word and PDF attachments go through the existing redactor.
+	 *
+	 * @param File                  $message      The message file the attachments are materialised beside.
+	 * @param array<string, string> $replacements The value-to-placeholder map.
+	 *
+	 * @return EmlRedactor The redactor.
+	 */
+	private function emlRedactor(File $message, array $replacements): EmlRedactor {
+		return new EmlRedactor(
 			replacements: $replacements,
 			documents: fn (EmlAttachment $attachment, int $index): ?string => $this->redactAttachmentBytes(
-				message: $file,
+				message: $message,
 				attachment: $attachment,
 				replacements: $replacements,
 				index: $index
 			),
 			logger: $this->logger
 		);
-		$result = $redactor->redact(structure: $parser->parse(file: $file));
-		$this->markStepRan(step: PipelineSteps::ANONYMISER);
-
-		if ($fileId > 0 && empty($replacements) === false) {
-			$this->markAnonymized(fileId: $fileId);
-		}
-
-		$this->persistAnonymisationLog(node: $file, replacements: count($replacements));
-
-		return $result;
-	}//end anonymizeEmlStructured()
+	}//end emlRedactor()
 
 	/**
 	 * Run one Word or PDF attachment through the existing redactor and hand back its bytes.
@@ -724,7 +763,7 @@ class DocumentProcessingHandler implements DocumentProcessingHandlerInterface {
 		// byte scan cannot read) make the copy leaking, whatever the scan said.
 		$result = $verifier->withResiduals(result: $result, residualCount: count($this->lastResidualEntities));
 		$this->lastVerification = RedactionVerdictStore::publicForm(verification: $result);
-		$this->redaction->verdicts?->record(fileId: (int)$output->getId(), verification: $result);
+		$this->redaction->records->verdicts?->record(fileId: (int)$output->getId(), verification: $result);
 	}//end verifyWrittenCopy()
 
 	/**
@@ -746,7 +785,7 @@ class DocumentProcessingHandler implements DocumentProcessingHandlerInterface {
 	 * @spec openspec/specs/image-anonymisation/spec.md#requirement-every-redaction-path-reaches-the-seam-req-ais-004
 	 */
 	private function anonymizeImage(File $file): File {
-		$images = $this->redaction->images;
+		$images = $this->redaction->formats->images;
 		if ($images === null) {
 			throw new Exception(
 				sprintf('%s is an image, and images can only be anonymised through the image redaction seam, which is not available.', $file->getName())
@@ -757,10 +796,29 @@ class DocumentProcessingHandler implements DocumentProcessingHandlerInterface {
 		$anonymized = $images->redactImage(file: $file, regions: $regions);
 		$this->markStepRan(step: PipelineSteps::IMAGE_BURNER);
 
+		$burned = $this->recordBurnedFindings(file: $file, regions: $regions);
+
+		// The burned copy is verified like a text-path copy, so the caller reads a verdict.
+		$this->verifyWrittenCopy(output: $anonymized, replacements: self::burnedValues(burned: $burned));
+		$this->persistAnonymisationLog(node: $file, replacements: count($regions));
+
+		return $anonymized;
+	}//end anonymizeImage()
+
+	/**
+	 * Mark the file anonymised and log the findings behind its burned regions.
+	 *
+	 * The burned findings are anonymised like replaced ones, so the redaction log lists them.
+	 *
+	 * @param File                                             $file    The image.
+	 * @param list<\OCA\OpenRegister\Service\File\ImageRegion> $regions The regions burned.
+	 *
+	 * @return array<int, array<string, mixed>> The burned rows, as {@see burnedRows()} gives them.
+	 */
+	private function recordBurnedFindings(File $file, array $regions): array {
 		$fileId = $this->sourceFileId(node: $file);
 		$burned = $this->burnedRows(fileId: $fileId, regions: $regions);
 		if ($fileId > 0 && $regions !== []) {
-			// The burned findings are anonymised like replaced ones, so the redaction log lists them.
 			foreach ($burned as $row) {
 				$this->lastPlaceholderMap[(string)$row['entity_id']] = '[' . $this->localizeEntityType(entityType: (string)$row['entity_type']) . ']';
 			}
@@ -768,17 +826,24 @@ class DocumentProcessingHandler implements DocumentProcessingHandlerInterface {
 			$this->markAnonymized(fileId: $fileId);
 		}
 
-		// The burned copy is verified like a text-path copy, so the caller reads a verdict.
+		return $burned;
+	}//end recordBurnedFindings()
+
+	/**
+	 * The burned values as a replacement map onto the empty string, for the residual-text check.
+	 *
+	 * @param array<int, array<string, mixed>> $burned The burned rows.
+	 *
+	 * @return array<string, string> Each burned value mapped to ''.
+	 */
+	private static function burnedValues(array $burned): array {
 		$values = [];
 		foreach ($burned as $row) {
 			$values[(string)$row['entity_value']] = '';
 		}
 
-		$this->verifyWrittenCopy(output: $anonymized, replacements: $values);
-		$this->persistAnonymisationLog(node: $file, replacements: count($regions));
-
-		return $anonymized;
-	}//end anonymizeImage()
+		return $values;
+	}//end burnedValues()
 
 	/**
 	 * The text findings behind the burned regions: their entity, type and value.
@@ -793,25 +858,55 @@ class DocumentProcessingHandler implements DocumentProcessingHandlerInterface {
 	 * @spec openspec/changes/archive/2026-12-05-redaction-release-safeguards/tasks.md#task-1.2
 	 */
 	private function burnedRows(int $fileId, array $regions): array {
-		$burned = [];
-		foreach ($regions as $region) {
-			$burned[(int)$region->relationId] = true;
+		$burned = $this->burnedRelationIds(regions: $regions);
+		if ($fileId <= 0 || $burned === []) {
+			return [];
 		}
 
 		$rows = [];
-		if ($fileId <= 0 || $burned === []) {
-			return $rows;
-		}
-
 		foreach ($this->redaction->entityRelationMapper->findEntitiesForFile($fileId) as $row) {
-			$value = (string)($row['entity_value'] ?? '');
-			if ($value !== '' && isset($burned[(int)($row['relation_id'] ?? 0)]) === true) {
-				$rows[] = ['entity_id' => (int)($row['entity_id'] ?? 0), 'entity_type' => (string)($row['entity_type'] ?? ''), 'entity_value' => $value];
+			$finding = $this->burnedFinding(row: $row, burned: $burned);
+			if ($finding !== null) {
+				$rows[] = $finding;
 			}
 		}
 
 		return $rows;
 	}//end burnedRows()
+
+	/**
+	 * The relation ids of the burned regions, as a set.
+	 *
+	 * @param list<\OCA\OpenRegister\Service\File\ImageRegion> $regions The burned regions.
+	 *
+	 * @return array<int, true> The relation ids, as keys.
+	 */
+	private function burnedRelationIds(array $regions): array {
+		$burned = [];
+		foreach ($regions as $region) {
+			$burned[(int)$region->relationId] = true;
+		}
+
+		return $burned;
+	}//end burnedRelationIds()
+
+	/**
+	 * One entity row as a burned finding, or null when it has no text value or
+	 * its relation was not burned.
+	 *
+	 * @param array<string, mixed> $row    The entity row of the file.
+	 * @param array<int, true>     $burned The burned relation ids.
+	 *
+	 * @return array{entity_id: int, entity_type: string, entity_value: string}|null The finding.
+	 */
+	private function burnedFinding(array $row, array $burned): ?array {
+		$value = (string)($row['entity_value'] ?? '');
+		if ($value === '' || isset($burned[(int)($row['relation_id'] ?? 0)]) === false) {
+			return null;
+		}
+
+		return ['entity_id' => (int)($row['entity_id'] ?? 0), 'entity_type' => (string)($row['entity_type'] ?? ''), 'entity_value' => $value];
+	}//end burnedFinding()
 
 	/**
 	 * Whether a file is redacted by burning its regions: a standalone image always,
@@ -829,7 +924,7 @@ class DocumentProcessingHandler implements DocumentProcessingHandlerInterface {
 			return $this->isScannedPdfWithRegions(file: $file);
 		}
 
-		$this->redaction->images?->locateTextFindings(file: $file);
+		$this->redaction->formats->images?->locateTextFindings(file: $file);
 
 		return true;
 	}//end takesTheImagePath()
@@ -849,7 +944,7 @@ class DocumentProcessingHandler implements DocumentProcessingHandlerInterface {
 	 * @spec openspec/specs/image-anonymisation/spec.md#requirement-every-redaction-path-reaches-the-seam-req-ais-004
 	 */
 	private function isScannedPdfWithRegions(File $file): bool {
-		$images = $this->redaction->images;
+		$images = $this->redaction->formats->images;
 		if ($images === null || (string)$file->getMimeType() !== 'application/pdf' || $this->hasTextLayer(file: $file) === true) {
 			return false;
 		}
@@ -896,7 +991,7 @@ class DocumentProcessingHandler implements DocumentProcessingHandlerInterface {
 	 * @spec openspec/specs/image-anonymisation/spec.md#requirement-a-scans-ocr-text-layer-places-its-findings-on-the-page-image-req-ais-006
 	 */
 	private function burnEmbeddedImages(File $source, File $output): void {
-		$images = $this->redaction->images;
+		$images = $this->redaction->formats->images;
 		if ($images === null) {
 			return;
 		}
@@ -1028,38 +1123,73 @@ class DocumentProcessingHandler implements DocumentProcessingHandlerInterface {
 	 * is a stateless helper over its arguments; there is nothing to inject.
 	 */
 	private function placeholderFor(array $entity, PlaceholderLookup $lookup): string {
-		$entityType = ($entity['entityType'] ?? 'UNKNOWN');
-		$localizedType = $this->localizeEntityType(entityType: $entityType);
+		// A mask form set for the type replaces the placeholder (REQ-PIS-010);
+		// a mask that would show too much yields null and the placeholder stays.
+		return $this->maskedPlaceholder(entity: $entity, lookup: $lookup) ?? $this->numberedPlaceholder(entity: $entity, lookup: $lookup);
+	}//end placeholderFor()
+
+	/**
+	 * The masked value of an entity, its grounds after it, when a mask form is set for its type.
+	 *
+	 * @param array{text?: string, entityType?: string, key?: string} $entity The entity.
+	 * @param PlaceholderLookup                                       $lookup Entity rows, grounds and mask forms.
+	 *
+	 * @return string|null The masked value; null when no mask form applies or it would show too much.
+	 *
+	 * @SuppressWarnings(PHPMD.StaticAccess) MaskForm and PlaceholderText are stateless helpers over their arguments; there is nothing to inject.
+	 */
+	private function maskedPlaceholder(array $entity, PlaceholderLookup $lookup): ?string {
+		$text   = ($entity['text'] ?? '');
+		$masked = MaskForm::apply(value: trim((string) $text), form: $lookup->maskFormFor(entityType: (string) ($entity['entityType'] ?? 'UNKNOWN')));
+		if ($masked === null) {
+			return null;
+		}
+
+		$emitted = PlaceholderText::masked(masked: $masked, grounds: $lookup->groundsFor(text: $text));
+		$row     = $lookup->rowFor(text: $text);
+		if ($row !== null) {
+			$this->lastPlaceholderMap[(string)$row['id']] = $emitted;
+		}
+
+		return $emitted;
+	}//end maskedPlaceholder()
+
+	/**
+	 * The numbered placeholder of an entity, e.g. `[PERSOON: 3]`, its grounds after it.
+	 *
+	 * @param array{text?: string, entityType?: string, key?: string} $entity The entity.
+	 * @param PlaceholderLookup                                       $lookup Entity rows, numbering and grounds.
+	 *
+	 * @return string The placeholder.
+	 *
+	 * @SuppressWarnings(PHPMD.StaticAccess) PlaceholderText is a stateless helper over its arguments; there is nothing to inject.
+	 */
+	private function numberedPlaceholder(array $entity, PlaceholderLookup $lookup): string {
+		$localizedType = $this->localizeEntityType(entityType: ($entity['entityType'] ?? 'UNKNOWN'));
 		$text = ($entity['text'] ?? '');
 		$grounds = $lookup->groundsFor(text: $text);
 		$row = $lookup->rowFor(text: $text);
-
-		// A mask form set for the type replaces the placeholder (REQ-PIS-010);
-		// a mask that would show too much yields null and the placeholder stays.
-		$masked = MaskForm::apply(value: trim((string) $text), form: $lookup->maskFormFor(entityType: (string) $entityType));
-		if ($masked !== null) {
-			$emitted = PlaceholderText::masked(masked: $masked, grounds: $grounds);
-			if ($row !== null) {
-				$this->lastPlaceholderMap[(string)$row['id']] = $emitted;
-			}
-
-			return $emitted;
-		}
-
 		if ($row === null) {
-			$key = $entity['key'] ?? substr(\Symfony\Component\Uid\Uuid::v4()->toRfc4122(), 0, 8);
-			return PlaceholderText::placeholder(label: $localizedType, number: (string) $key, grounds: $grounds);
+			return PlaceholderText::placeholder(label: $localizedType, number: self::unnumberedKey(entity: $entity), grounds: $grounds);
 		}
 
-		$placeholder = PlaceholderText::placeholder(
-			label: $localizedType,
-			number: (string) $lookup->translator->translate(entityId: $row['id']),
-			grounds: $grounds
-		);
+		$number      = (string) $lookup->translator->translate(entityId: $row['id']);
+		$placeholder = PlaceholderText::placeholder(label: $localizedType, number: $number, grounds: $grounds);
 		$this->lastPlaceholderMap[(string)$row['id']] = $placeholder;
 
 		return $placeholder;
-	}//end placeholderFor()
+	}//end numberedPlaceholder()
+
+	/**
+	 * What stands in for the number of an entity without a stored row: its key, else a random short id.
+	 *
+	 * @param array{text?: string, entityType?: string, key?: string} $entity The entity.
+	 *
+	 * @return string The key.
+	 */
+	private static function unnumberedKey(array $entity): string {
+		return (string) ($entity['key'] ?? substr(\Symfony\Component\Uid\Uuid::v4()->toRfc4122(), 0, 8));
+	}//end unnumberedKey()
 
 	/**
 	 * The exception grounds of each detected value on a file, from the
@@ -1233,22 +1363,77 @@ class DocumentProcessingHandler implements DocumentProcessingHandlerInterface {
 	 * @return Folder|null The dossier folder, or null when unresolved.
 	 */
 	private function resolveFileFolder(Node $node, ?string $fileKey): ?Folder {
-		// Explicit, authoritative signal: the folder id.
-		if ($fileKey !== null && trim($fileKey) !== '' && ctype_digit(trim($fileKey)) === true) {
-			try {
-				$matches = $this->platform->rootFolder->getById((int)trim($fileKey));
-				foreach ($matches as $candidate) {
-					if ($candidate instanceof Folder) {
-						return $candidate;
-					}
-				}
-			} catch (Throwable $e) {
-				// Fall through to the parent-folder fallback below.
-				unset($e);
+		// Explicit, authoritative signal: the folder id; else the forgiving
+		// fallback: the file's parent folder IS the dossier.
+		return $this->folderByKey(fileKey: $fileKey) ?? $this->parentFolderOf(node: $node);
+	}//end resolveFileFolder()
+
+	/**
+	 * The folder an all-digit $fileKey names, or null when the key is not a
+	 * folder id, the lookup fails or no folder carries that id.
+	 *
+	 * @param string|null $fileKey Stable folder id, or null.
+	 *
+	 * @return Folder|null The folder, or null.
+	 */
+	private function folderByKey(?string $fileKey): ?Folder {
+		$folderId = $this->folderIdOf(fileKey: $fileKey);
+		if ($folderId === null) {
+			return null;
+		}
+
+		try {
+			return $this->firstFolder(nodes: $this->platform->rootFolder->getById($folderId));
+		} catch (Throwable $e) {
+			// The caller falls back to the parent folder.
+			unset($e);
+		}
+
+		return null;
+	}//end folderByKey()
+
+	/**
+	 * The folder id a $fileKey names: its trimmed digits, or null when it holds
+	 * anything else.
+	 *
+	 * @param string|null $fileKey Stable folder id, or null.
+	 *
+	 * @return int|null The folder id, or null.
+	 */
+	private function folderIdOf(?string $fileKey): ?int {
+		$key = trim((string)$fileKey);
+		if ($key === '' || ctype_digit($key) === false) {
+			return null;
+		}
+
+		return (int)$key;
+	}//end folderIdOf()
+
+	/**
+	 * The first folder among nodes.
+	 *
+	 * @param array<int, Node> $nodes The nodes a lookup returned.
+	 *
+	 * @return Folder|null The first folder, or null.
+	 */
+	private function firstFolder(array $nodes): ?Folder {
+		foreach ($nodes as $candidate) {
+			if ($candidate instanceof Folder) {
+				return $candidate;
 			}
 		}
 
-		// Forgiving fallback: the file's parent folder IS the dossier.
+		return null;
+	}//end firstFolder()
+
+	/**
+	 * The parent folder of a node, or null when it has none or cannot be read.
+	 *
+	 * @param Node $node The file being anonymised.
+	 *
+	 * @return Folder|null The parent folder, or null.
+	 */
+	private function parentFolderOf(Node $node): ?Folder {
 		try {
 			$parent = $node->getParent();
 			if ($parent instanceof Folder) {
@@ -1259,7 +1444,7 @@ class DocumentProcessingHandler implements DocumentProcessingHandlerInterface {
 		}
 
 		return null;
-	}//end resolveDossierFolder()
+	}//end parentFolderOf()
 
 	/**
 	 * Enumerate the descendant file ids of a dossier folder (recursive),
@@ -1274,18 +1459,7 @@ class DocumentProcessingHandler implements DocumentProcessingHandlerInterface {
 		$fileIds = [];
 		try {
 			foreach ($folder->getDirectoryListing() as $child) {
-				if ($child instanceof Folder) {
-					foreach ($this->collectDescendantFileIds(folder: $child) as $nestedId) {
-						$fileIds[] = $nestedId;
-					}
-
-					continue;
-				}
-
-				$childId = $child->getId();
-				if (is_int($childId) === true && $childId > 0) {
-					$fileIds[] = $childId;
-				}
+				$fileIds = array_merge($fileIds, $this->fileIdsUnder(node: $child));
 			}
 		} catch (Throwable $e) {
 			// Best-effort enumeration; partial/empty list degrades numbering
@@ -1295,6 +1469,27 @@ class DocumentProcessingHandler implements DocumentProcessingHandlerInterface {
 
 		return array_values(array_unique($fileIds));
 	}//end collectDescendantFileIds()
+
+	/**
+	 * The file ids a listing entry contributes: a sub-folder's descendants, a
+	 * file's own positive id, or nothing.
+	 *
+	 * @param Node $node The listing entry.
+	 *
+	 * @return array<int, int> The file ids.
+	 */
+	private function fileIdsUnder(Node $node): array {
+		if ($node instanceof Folder) {
+			return $this->collectDescendantFileIds(folder: $node);
+		}
+
+		$childId = $node->getId();
+		if (is_int($childId) === true && $childId > 0) {
+			return [$childId];
+		}
+
+		return [];
+	}//end fileIdsUnder()
 
 	/**
 	 * The mask forms of this run: the instance's own, with a profile's over them.
@@ -1309,7 +1504,7 @@ class DocumentProcessingHandler implements DocumentProcessingHandlerInterface {
 	 */
 	private function maskFormsFor(DocumentAnonymisationOptions $options): array {
 		return array_merge(
-			($this->redaction->fileSettings?->maskForms() ?? []),
+			($this->redaction->formats->fileSettings?->maskForms() ?? []),
 			MaskForm::fromProfile(maskForms: ($options->maskForms ?? []))
 		);
 	}//end maskFormsFor()
@@ -1355,14 +1550,14 @@ class DocumentProcessingHandler implements DocumentProcessingHandlerInterface {
 	 * @spec openspec/specs/office-document-sanitization/spec.md
 	 */
 	private function persistAnonymisationLog(Node $node, int $replacements): void {
-		if ($this->redaction->anonymisationLogs === null) {
+		if ($this->redaction->records->anonymisationLogs === null) {
 			return;
 		}
 
 		$entity = $this->anonymisationLogEntry(node: $node, replacements: $replacements);
 
 		try {
-			$this->redaction->anonymisationLogs->insert(entity: $entity);
+			$this->redaction->records->anonymisationLogs->insert(entity: $entity);
 		} catch (Throwable $e) {
 			$this->logger->warning(
 				'DocumentProcessingHandler: AnonymisationLog persistence failed',
@@ -1437,12 +1632,12 @@ class DocumentProcessingHandler implements DocumentProcessingHandlerInterface {
 	 * @spec openspec/changes/anonymisation-discloses-itself/specs/anonymisation-disclosure/spec.md#requirement-every-detection-backend-reports-what-it-is-built-from-req-adi-001
 	 */
 	private function detectorRecord(): ?string {
-		if ($this->redaction->detectors === null) {
+		if ($this->redaction->records->detectors === null) {
 			return null;
 		}
 
 		try {
-			return $this->redaction->detectors->detectorRecord();
+			return $this->redaction->records->detectors->detectorRecord();
 		} catch (Throwable $e) {
 			$this->logger->warning(
 				'DocumentProcessingHandler: detector version record unavailable',

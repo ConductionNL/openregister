@@ -65,6 +65,7 @@ class ErrorMessageTranslationMiddleware extends Middleware {
 	public const TEMPLATES = [
 		'Schema "%s" does not offer emergency access',
 		'Party "%s" cannot be its own parent',
+		'A draft key is lower-case letters and digits joined by single hyphens, at most %s characters.',
 		'Object "%s" is not a party: its schema declares no party model',
 		'The conversation with UUID %s does not exist',
 		'The agent with UUID %s does not exist',
@@ -134,6 +135,20 @@ class ErrorMessageTranslationMiddleware extends Middleware {
 		'NocoDB refused the token for base "%s".',
 		'The NocoDB base "%s" holds no tables.',
 		'NocoDB at %s could not be reached.',
+		'The import run "%s" a retry names does not exist.',
+		'The source format could not be determined from "%s". Pass format as one of: %s.',
+		'Register "%s" was not found.',
+		'Schema "%s" was not found.',
+		'Column mapping "%s" maps onto a property the schema does not have: %s.',
+		'Column mapping "%s" maps onto properties the schema does not have: %s.',
+		'Column mapping "%s" was not found.',
+		'The NocoDB base "%s" holds more than %s rows; import it from its export instead.',
+		'NocoDB answered %s while the base "%s" was read.',
+		'The Baserow database "%s" holds no tables.',
+		'The Baserow export "%s" cannot be read.',
+		'The Baserow export holds %s databases (%s); export the one base to import.',
+		'Unknown source format "%s". Use one of: %s.',
+		'The source file could not be read: %s',
 		'Unknown action: %s',
 		'Invalid share scope: %s',
 		'Unknown verb: %s',
@@ -190,6 +205,30 @@ class ErrorMessageTranslationMiddleware extends Middleware {
 		"'_registry[state]' takes %s.",
 		"'_element[%s]' must name the fields one of its elements carries.",
 		"'_element' block %s must name the fields one element carries.",
+		'A cron expression has five space-separated fields (minute hour day month weekday); "%s" has %s.',
+		'A schedule trigger\'s timezone must be a timezone identifier like "Europe/Amsterdam"; "%s" is not one.',
+		'A webhook response may not set the "%s" header.',
+		'Cannot verify that "%s" may schedule runs as "%s": the delegation store is unavailable. The trigger has not been saved.',
+		'The calendar trigger\'s "dateProperty" names "%s", which is not a date. It accepts a property with the format %s.',
+		'The calendar trigger\'s "offset" must be an ISO 8601 duration such as "-P30D" or "P1W"; "%s" is not.',
+		'The calendar trigger\'s "runAs" names "%s", which is not an existing user account.',
+		'The calendar trigger\'s schema "%s" cannot be found.',
+		'The incoming-webhook trigger\'s "authentication" is "%s"; it must be one of %s.',
+		'The incoming-webhook trigger\'s "runAs" names "%s", which is not an existing user account.',
+		'The schedule trigger\'s "runAs" names "%s", which is not an existing user account. A run that cannot resolve its acting identity is refused rather than started.',
+		'The schema "%s" has no property "%s".',
+		'The webhook trigger "%s" declares a response, but the flow runs asynchronously, so the caller would never receive it. Set the flow\'s execution mode to "sync", or remove the response.',
+		'"%s" filters %s only; this trigger names "%s".',
+		'"%s" holds only non-blank names.',
+		'"%s" must be a non-empty list of names. Leave it out to match every value.',
+		'A "transition" filter has no "%s" list; it holds: %s.',
+		'An object trigger must name an "event" — one of: %s',
+		'An object trigger must name one "%s". A trigger with no %s either matches nothing and never fires, or matches everything — and both are silent.',
+		'Unknown trigger event "%s". The engine fires: %s.',
+		'Invalid chartType — expected one of: %s',
+		'Invalid visibility — expected one of: %s',
+		"'%s' is not a feed scope: use %s.",
+		'_cursor pages by UUID and cannot be combined with %s',
 		...self::LOCATED_TEMPLATES,
 	];
 
@@ -261,8 +300,7 @@ class ErrorMessageTranslationMiddleware extends Middleware {
 	 * @spec openspec/specs/i18n-backend-messages/spec.md#requirement-a-refusal-answers-in-the-callers-language-req-i18n-be-001
 	 */
 	public function afterController($controller, $methodName, Response $response): Response {
-		$status = $response->getStatus();
-		if ($response instanceof JSONResponse === false || $status < 400 || $status >= 500) {
+		if ($response instanceof JSONResponse === false || self::isClientError(status: $response->getStatus()) === false) {
 			return $response;
 		}
 
@@ -280,6 +318,17 @@ class ErrorMessageTranslationMiddleware extends Middleware {
 	}//end afterController()
 
 	/**
+	 * Whether a status is a client error (4xx).
+	 *
+	 * @param int $status The HTTP status.
+	 *
+	 * @return bool
+	 */
+	private static function isClientError(int $status): bool {
+		return $status >= 400 && $status < 500;
+	}//end isClientError()
+
+	/**
 	 * A refusal body with its message members and findings in the caller's language.
 	 *
 	 * @param array<mixed> $data The response body.
@@ -292,18 +341,28 @@ class ErrorMessageTranslationMiddleware extends Middleware {
 			$data['errors'] = $this->translatedFindings(errors: $data['errors']);
 		}
 
+		$data = $this->translatedFinding(finding: $data);
+
+		return $this->withRebuiltSummary(data: $data, original: $original);
+	}//end translatedBody()
+
+	/**
+	 * The body with a guard's joined summary rebuilt from its translated findings,
+	 * wherever the original body carried that exact summary.
+	 *
+	 * @param array<mixed> $data     The translated body.
+	 * @param array<mixed> $original The body as the controller returned it.
+	 *
+	 * @return array<mixed>
+	 */
+	private function withRebuiltSummary(array $data, array $original): array {
 		$summary = $this->summaryOf(errors: ($original['errors'] ?? null));
+		if ($summary === null) {
+			return $data;
+		}
+
 		$rebuilt = $this->summaryOf(errors: ($data['errors'] ?? null));
 		foreach (self::MESSAGE_MEMBERS as $member) {
-			if (is_string($original[$member] ?? null) === true) {
-				$data[$member] = $this->translated(message: $original[$member]);
-			}
-
-			if ($summary === null) {
-				continue;
-			}
-
-			// The guard's joined summary is rebuilt from the translated findings.
 			if (($original[$member] ?? null) === $summary) {
 				$data[$member] = $rebuilt;
 			}
@@ -314,7 +373,7 @@ class ErrorMessageTranslationMiddleware extends Middleware {
 		}
 
 		return $data;
-	}//end translatedBody()
+	}//end withRebuiltSummary()
 
 	/**
 	 * The `errors` member with its findings' sentences in the caller's language, one level deep.
@@ -332,31 +391,65 @@ class ErrorMessageTranslationMiddleware extends Middleware {
 	 */
 	private function translatedFindings(array $errors): array {
 		foreach ($errors as $key => $entry) {
-			if ($key === 'errors' && is_array($entry) === true && array_is_list($entry) === true) {
-				// A hook refusal carries its findings one level further down (errors.errors[]).
-				$errors[$key] = $this->translatedFindings(errors: $entry);
-				continue;
-			}
-
-			if (is_array($entry) === true) {
-				$errors[$key] = $this->translatedFinding(finding: $entry);
-				continue;
-			}
-
-			if (is_string($entry) === false) {
-				continue;
-			}
-
-			if (in_array($key, self::MESSAGE_MEMBERS, true) === true) {
-				$errors[$key] = $this->translated(message: $entry);
-				continue;
-			}
-
-			$errors[$key] = $this->fromTemplateSafely(message: $entry);
-		}//end foreach
+			$errors[$key] = $this->translatedEntry(key: $key, entry: $entry);
+		}
 
 		return $errors;
 	}//end translatedFindings()
+
+	/**
+	 * One entry of the errors member in the caller's language; anything but a list or sentence stays.
+	 *
+	 * @param int|string $key   The entry's key.
+	 * @param mixed      $entry The entry.
+	 *
+	 * @return mixed
+	 */
+	private function translatedEntry(int|string $key, mixed $entry): mixed {
+		if (is_array($entry) === true) {
+			return $this->translatedArrayEntry(key: $key, entry: $entry);
+		}
+
+		if (is_string($entry) === true) {
+			return $this->translatedSentence(key: $key, sentence: $entry);
+		}
+
+		return $entry;
+	}//end translatedEntry()
+
+	/**
+	 * A nested findings list (a hook refusal's errors.errors[]) or one finding, translated.
+	 *
+	 * @param int|string   $key   The entry's key.
+	 * @param array<mixed> $entry The entry.
+	 *
+	 * @return array<mixed>
+	 */
+	private function translatedArrayEntry(int|string $key, array $entry): array {
+		if ($key === 'errors' && array_is_list($entry) === true) {
+			// A hook refusal carries its findings one level further down (errors.errors[]).
+			return $this->translatedFindings(errors: $entry);
+		}
+
+		return $this->translatedFinding(finding: $entry);
+	}//end translatedArrayEntry()
+
+	/**
+	 * A plain sentence in the errors member: a message member is looked up, any
+	 * other key (a property map) only when the sentence matches one of TEMPLATES.
+	 *
+	 * @param int|string $key      The entry's key.
+	 * @param string     $sentence The sentence.
+	 *
+	 * @return string
+	 */
+	private function translatedSentence(int|string $key, string $sentence): string {
+		if (in_array($key, self::MESSAGE_MEMBERS, true) === true) {
+			return $this->translated(message: $sentence);
+		}
+
+		return $this->fromTemplateSafely(message: $sentence);
+	}//end translatedSentence()
 
 	/**
 	 * One finding (`{property, code, message}`) with its message members in the caller's language.
@@ -389,6 +482,23 @@ class ErrorMessageTranslationMiddleware extends Middleware {
 	 * @spec openspec/specs/i18n-backend-messages/spec.md#requirement-a-finding-inside-errors-answers-in-the-callers-language-too-req-i18n-be-003
 	 */
 	private function summaryOf(mixed $errors): ?string {
+		$findings = self::findingsOf(errors: $errors);
+		if ($findings === null) {
+			return null;
+		}
+
+		return self::joinedSentences(findings: $findings);
+	}//end summaryOf()
+
+	/**
+	 * The findings list of an errors member: the member itself when it is a
+	 * list, else its own `errors` list; null when there is no non-empty list.
+	 *
+	 * @param mixed $errors The errors member.
+	 *
+	 * @return list<mixed>|null
+	 */
+	private static function findingsOf(mixed $errors): ?array {
 		if (is_array($errors) === false) {
 			return null;
 		}
@@ -398,10 +508,33 @@ class ErrorMessageTranslationMiddleware extends Middleware {
 			$findings = ($errors['errors'] ?? null);
 		}
 
-		if (is_array($findings) === false || $findings === [] || array_is_list($findings) === false) {
+		if (self::isFindingList(findings: $findings) === false) {
 			return null;
 		}
 
+		return $findings;
+	}//end findingsOf()
+
+	/**
+	 * Whether a value is a non-empty list.
+	 *
+	 * @param mixed $findings The value.
+	 *
+	 * @return bool
+	 */
+	private static function isFindingList(mixed $findings): bool {
+		return is_array($findings) === true && $findings !== [] && array_is_list($findings) === true;
+	}//end isFindingList()
+
+	/**
+	 * The findings joined as "property: message." each, space-separated; null
+	 * when one lacks a string property or message.
+	 *
+	 * @param list<mixed> $findings The findings.
+	 *
+	 * @return string|null
+	 */
+	private static function joinedSentences(array $findings): ?string {
 		$sentences = [];
 		foreach ($findings as $finding) {
 			if (is_string($finding['property'] ?? null) === false || is_string($finding['message'] ?? null) === false) {
@@ -412,7 +545,7 @@ class ErrorMessageTranslationMiddleware extends Middleware {
 		}
 
 		return implode(' ', $sentences);
-	}//end summaryOf()
+	}//end joinedSentences()
 
 	/**
 	 * A message built from one of TEMPLATES, translated; the message itself when none matches or the translator fails.

@@ -42,6 +42,7 @@ use Psr\Log\NullLogger;
  * @covers \OCA\OpenRegister\Files\Service\File\PdfSanitizationResult
  * @uses   \OCA\OpenRegister\Files\Service\File\Pdf\PdfMetadataSanitizer
  * @uses   \OCA\OpenRegister\Exception\SanitizationException
+ * @uses \OCA\OpenRegister\Files\Service\File\Pdf\PdfStripPass
  */
 class PdfDocumentSanitizerTest extends TestCase {
 
@@ -284,6 +285,24 @@ class PdfDocumentSanitizerTest extends TestCase {
 
 	}//end testAFormFieldKeepsItsWidgetButLosesItsActions()
 
+	public function testAFormFieldWithoutAJavaScriptActionKeepsWhatItHas(): void {
+		$bytes = self::pdf(
+			[
+				1 => '<< /Type /Catalog /Pages 2 0 R /AcroForm << /Fields [ 11 0 R 13 0 R ] >> >>',
+				11 => '<< /Type /Annot /Subtype /Widget /FT /Tx /T (naam) /Rect [ 50 50 200 70 ] >>',
+				13 => '<< /Type /Annot /Subtype /Widget /FT /Btn /T (verstuur) /Rect [ 50 80 200 100 ] /A << /S /ResetForm >> >>',
+			] + self::onePage(pageExtra: '/Annots [ 11 0 R 13 0 R ]')
+		);
+
+		[$clean, $report] = $this->sanitizer()->sanitizeBytes(bytes: $bytes);
+
+		$this->assertMatchesRegularExpression('#/Annots\s*\[\s*11 0 R\s+13 0 R\s*\]#', $clean);
+		$this->assertStringContainsString('/ResetForm', $clean, 'an action that is not JavaScript was removed');
+		$this->assertSame(0, $report->javascriptRemoved);
+		$this->assertSame(0, $report->annotationsRemoved);
+
+	}//end testAFormFieldWithoutAJavaScriptActionKeepsWhatItHas()
+
 	public function testAnEncryptedPdfIsRefused(): void {
 		$bytes = self::pdf([1 => '<< /Type /Catalog /Pages 2 0 R >>', 8 => '<< /Filter /Standard /V 2 /R 3 >>'] + self::onePage(), '/Info 9 0 R /Encrypt 8 0 R');
 
@@ -338,6 +357,53 @@ class PdfDocumentSanitizerTest extends TestCase {
 		$this->sanitizer()->sanitizeBytes(bytes: 'PK zip bytes');
 
 	}//end testBytesThatAreNotAPdfAreRefused()
+
+	public function testBytesThatLookLikeAPdfButDoNotParseAreRefused(): void {
+		try {
+			$this->sanitizer()->sanitizeBytes(bytes: "%PDF-1.7\nnot a pdf body");
+			$this->fail('Unparsable bytes must be refused.');
+		} catch (SanitizationException $e) {
+			$this->assertSame(SanitizationException::REASON_INTERNAL, $e->getReason());
+		}
+
+	}//end testBytesThatLookLikeAPdfButDoNotParseAreRefused()
+
+	public function testAStoredPdfThatCannotBeReadIsAnInternalFailure(): void {
+		$file = $this->createMock(File::class);
+		$file->method('getMimeType')->willReturn('application/pdf');
+		$file->method('getContent')->willThrowException(new \RuntimeException('storage down'));
+		$root = $this->createMock(IRootFolder::class);
+		$root->method('getById')->willReturn([$file]);
+
+		try {
+			$this->sanitizer(root: $root)->sanitize(fileId: 7);
+			$this->fail('An unreadable file must be refused.');
+		} catch (SanitizationException $e) {
+			$this->assertSame(SanitizationException::REASON_INTERNAL, $e->getReason());
+			$this->assertInstanceOf(\RuntimeException::class, $e->getPrevious());
+		}
+
+	}//end testAStoredPdfThatCannotBeReadIsAnInternalFailure()
+
+	public function testNoTemporaryFileIsAnInternalFailure(): void {
+		$file = $this->createMock(File::class);
+		$file->method('getMimeType')->willReturn('application/pdf');
+		$file->method('getContent')->willReturn(self::pdf([1 => '<< /Type /Catalog /Pages 2 0 R >>'] + self::onePage()));
+		$root = $this->createMock(IRootFolder::class);
+		$root->method('getById')->willReturn([$file]);
+		$temp = $this->createMock(ITempManager::class);
+		$temp->method('getTemporaryFile')->willReturn(false);
+		$sanitizer = new PdfDocumentSanitizer($root, $temp, new PdfMetadataSanitizer(new NullLogger()), new NullLogger());
+
+		try {
+			$sanitizer->sanitize(fileId: 7);
+			$this->fail('A missing temporary file must be refused.');
+		} catch (SanitizationException $e) {
+			$this->assertSame(SanitizationException::REASON_INTERNAL, $e->getReason());
+			$this->assertStringContainsString('temporary file', $e->getMessage());
+		}
+
+	}//end testNoTemporaryFileIsAnInternalFailure()
 
 	public function testAStoredPdfIsSanitizedIntoATemporaryFileAndTheSourceIsUntouched(): void {
 		$bytes = self::pdf([1 => '<< /Type /Catalog /Pages 2 0 R /OpenAction 20 0 R >>', 20 => '<< /S /JavaScript /JS (x\(\)) >>'] + self::onePage());

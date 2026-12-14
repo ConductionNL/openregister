@@ -347,6 +347,33 @@ describe('DashboardIndex — refresh and live refetch', () => {
 		DashboardIndex.watch.liveLastEventAt.call(unsubscribed)
 		expect(unsubscribed.scheduleLiveRefetch).not.toHaveBeenCalled()
 	})
+
+	it('falls back to the empty search-trail data when the first load throws', async () => {
+		const warn = jest.spyOn(console, 'warn').mockImplementation(() => {})
+		const ctx = view()
+		ctx.loadSearchTrailData = jest.fn().mockRejectedValue(new Error('down'))
+		ctx.setEmptySearchTrailData = jest.fn()
+
+		await ctx.loadInitialSearchTrailData()
+
+		expect(ctx.setEmptySearchTrailData).toHaveBeenCalledTimes(1)
+		expect(warn).toHaveBeenCalledWith('Search trail data not available:', expect.any(Error))
+		warn.mockRestore()
+	})
+
+	it('starts the first reads for the active range without waiting for them', () => {
+		Object.assign(dashboardStore, { preloadRegisters: jest.fn(), setDateRange: jest.fn() })
+		const ctx = view({ kpiRange: { from: '2026-01-01', till: '2026-01-31', preset: '30d' } })
+
+		expect(ctx.preloadDashboardData()).toBeUndefined()
+
+		expect(dashboardStore.preloadRegisters).toHaveBeenCalledTimes(1)
+		expect(dashboardStore.fetchAllPanels).toHaveBeenCalledTimes(1)
+		expect(dashboardStore.fetchAllChartData).toHaveBeenCalledTimes(1)
+		expect(registerStore.refreshRegisterList).toHaveBeenCalledTimes(1)
+		expect(schemaStore.refreshSchemaList).toHaveBeenCalledTimes(1)
+		expect(dashboardStore.setDateRange).toHaveBeenCalledWith('2026-01-01', '2026-01-31')
+	})
 })
 
 describe('DashboardIndex — Objects by Schema rows in batches', () => {

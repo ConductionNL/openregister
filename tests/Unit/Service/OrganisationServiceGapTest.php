@@ -22,6 +22,8 @@ namespace OCA\OpenRegister\Tests\Unit\Service;
 
 use OCA\OpenRegister\Db\Organisation;
 use OCA\OpenRegister\Db\OrganisationMapper;
+use OCA\OpenRegister\Service\Organisation\OrganisationPlatformServices;
+use OCA\OpenRegister\Service\Organisation\OrganisationUserServices;
 use OCA\OpenRegister\Service\OrganisationService;
 use OCA\OpenRegister\Service\SettingsService;
 use OCP\AppFramework\Db\DoesNotExistException;
@@ -96,15 +98,19 @@ class OrganisationServiceGapTest extends TestCase {
 		$userOrgsCache->setValue(null, []);
 
 		$this->service = new OrganisationService(
-			$this->organisationMapper,
-			$this->userSession,
-			$this->session,
-			$this->config,
-			$this->appConfig,
-			$this->groupManager,
-			$this->userManager,
-			$this->logger,
-			$this->settingsService
+			organisationMapper: $this->organisationMapper,
+			users: new OrganisationUserServices(
+				userSession: $this->userSession,
+				session: $this->session,
+				groupManager: $this->groupManager,
+				userManager: $this->userManager
+			),
+			platform: new OrganisationPlatformServices(
+				config: $this->config,
+				appConfig: $this->appConfig,
+				logger: $this->logger,
+				settingsService: $this->settingsService
+			)
 		);
 	}
 

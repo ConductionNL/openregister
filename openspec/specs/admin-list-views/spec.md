@@ -106,7 +106,7 @@ each menu SHALL be the same as before.
 - **WHEN** its card renders
 - **THEN** the card SHALL have one action menu (its header) and three row triggers
 
-#### Scenario: a user points at a card
+#### Scenario: A user points at a register card and its schema rows get menus
 - **GIVEN** a register card that has not been pointed at or focused
 - **WHEN** the pointer enters it or focus moves into it
 - **THEN** each schema row SHALL show its action menu
@@ -165,7 +165,7 @@ be the same as before.
 - **WHEN** its card renders
 - **THEN** the card SHALL have no action menu and one header stand-in labelled "Actions"
 
-#### Scenario: a user points at a card
+#### Scenario: A user points at a card and its header gets a menu
 - **GIVEN** a card that has not been pointed at or focused
 - **WHEN** the pointer enters it or focus moves into it
 - **THEN** the header SHALL show its action menu
@@ -179,3 +179,25 @@ be the same as before.
 - **GIVEN** a card whose header menu is not mounted
 - **WHEN** the stand-in is activated
 - **THEN** the header action menu SHALL open and receive focus
+
+### Requirement: Admin index views with a detail sidebar MUST expose a `toggleSidebar()` method bound to `NcAppContent.show-details`
+
+Admin index views that include a detail sidebar (`EntitiesIndex`, `TemplatesIndex`, `WebhooksIndex`) MUST expose a `toggleSidebar()` method that flips the local `sidebarOpen` boolean. The view's `<NcAppContent>` element MUST bind `:show-details="sidebarOpen"` and `@update:showDetails="toggleSidebar"`, so that both an explicit user click on the sidebar-toggle button and Nextcloud's internal `update:showDetails` event route through the same method. `toggleSidebar()` MUST NOT fetch data and MUST NOT clear or mutate the selection set.
+
+#### Scenario: Click on the sidebar-toggle button flips visibility
+- **GIVEN** the `EntitiesIndex` view is mounted with `sidebarOpen = false`
+- **WHEN** the user clicks the sidebar-toggle button bound to `@click="toggleSidebar"`
+- **THEN** `sidebarOpen` MUST become `true`
+- **AND** `<NcAppContent>` MUST receive `show-details="true"` and render the detail pane
+
+#### Scenario: NcAppContent's internal close event routes back through toggleSidebar
+- **GIVEN** the `WebhooksIndex` view has `sidebarOpen = true` and the detail pane visible
+- **WHEN** `<NcAppContent>` emits `update:show-details` (e.g. user closes via the built-in close affordance)
+- **THEN** the `@update:showDetails="toggleSidebar"` handler MUST fire
+- **AND** `sidebarOpen` MUST become `false`
+
+#### Scenario: Toggling the sidebar does not affect bulk selection
+- **GIVEN** the `EntitiesIndex` view has `selectedEntities = [1, 2, 3]` and `sidebarOpen = false`
+- **WHEN** the user toggles the sidebar twice (`toggleSidebar()` then `toggleSidebar()`)
+- **THEN** `sidebarOpen` MUST be `false` again
+- **AND** `selectedEntities` MUST still be `[1, 2, 3]`

@@ -19,7 +19,9 @@ namespace OCA\OpenRegister\Tests\Unit\Controller;
 use OCA\OpenRegister\Db\ObjectEntity;
 use OCA\OpenRegister\Files\Controller\FilesController;
 use OCA\OpenRegister\Files\Controller\Support\FileEditing;
+use OCA\OpenRegister\Files\Controller\Support\FileAccessGuards;
 use OCA\OpenRegister\Files\Controller\Support\FileGuards;
+use OCA\OpenRegister\Files\Controller\Support\FileTransferGuards;
 use OCA\OpenRegister\Files\Controller\Support\FilePlatform;
 use OCA\OpenRegister\Files\Controller\Support\FilesControllerServices;
 use OCA\OpenRegister\Files\Controller\Support\FileStore;
@@ -52,6 +54,8 @@ use ReflectionMethod;
 #[UsesClass(\OCA\OpenRegister\Files\Controller\Support\FileAccessCheck::class)]
 #[UsesClass(\OCA\OpenRegister\Files\Controller\Support\FileEditing::class)]
 #[UsesClass(\OCA\OpenRegister\Files\Controller\Support\FileGuards::class)]
+#[UsesClass(\OCA\OpenRegister\Files\Controller\Support\FileAccessGuards::class)]
+#[UsesClass(\OCA\OpenRegister\Files\Controller\Support\FileTransferGuards::class)]
 #[UsesClass(\OCA\OpenRegister\Files\Controller\Support\FileObjectRoute::class)]
 #[UsesClass(\OCA\OpenRegister\Files\Controller\Support\FilePlatform::class)]
 #[UsesClass(\OCA\OpenRegister\Files\Controller\Support\FileStore::class)]
@@ -132,7 +136,7 @@ class FilesControllerMoveGuardTest extends TestCase {
 					eventDispatcher: $this->createMock(IEventDispatcher::class),
 					userSession: $session,
 				),
-				guards: new FileGuards(objectFileAccess: $access, moveGuard: $this->guard(), malwareCheck: new \OCA\OpenRegister\Tests\Unit\Service\File\PassingUploadMalwareCheck()),
+				guards: new FileGuards(access: new FileAccessGuards(objectFileAccess: $access), transfer: new FileTransferGuards(moveGuard: $this->guard(), malwareCheck: new \OCA\OpenRegister\Tests\Unit\Service\File\PassingUploadMalwareCheck())),
 				editing: new FileEditing(),
 			)
 		);

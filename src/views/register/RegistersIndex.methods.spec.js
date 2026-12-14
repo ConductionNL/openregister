@@ -229,3 +229,14 @@ describe('RegistersIndex form, navigation and API documentation', () => {
 		open.mockRestore()
 	})
 })
+
+describe('RegistersIndex form schema', () => {
+	it('adds the read-only created and updated dates to the register form', () => {
+		const schema = RegistersIndex.computed.registerSchema.call({})
+
+		expect(Object.keys(schema.properties)).toEqual(['title', 'slug', 'description', 'schemas', 'created', 'updated'])
+		expect(schema.properties.created).toEqual({ type: 'string', format: 'date-time', title: 'Created', readOnly: true })
+		expect(schema.properties.updated).toEqual({ type: 'string', format: 'date-time', title: 'Updated', readOnly: true })
+		expect(schema.required).toEqual(['title', 'slug'])
+	})
+})

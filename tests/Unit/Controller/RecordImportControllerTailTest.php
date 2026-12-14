@@ -39,6 +39,9 @@ use PHPUnit\Framework\TestCase;
 use PHPUnit\Framework\Attributes\UsesClass;
 #[CoversClass(RecordImportController::class)]
 #[UsesClass(\OCA\OpenRegister\Controller\Support\RecordImportTargets::class)]
+#[UsesClass(\OCA\OpenRegister\Controller\Support\RecordImportControllerServices::class)]
+#[UsesClass(\OCA\OpenRegister\Controller\Support\RecordImportReading::class)]
+#[UsesClass(\OCA\OpenRegister\Controller\Support\RecordImportOutcome::class)]
 #[UsesClass(\OCA\OpenRegister\Db\Register::class)]
 #[UsesClass(\OCA\OpenRegister\Db\Schema::class)]
 #[UsesClass(\OCA\OpenRegister\Service\Import\RecordImport\FailedRowExport::class)]
@@ -60,13 +63,12 @@ final class RecordImportControllerTailTest extends TestCase {
 		$controller = new RecordImportController(
 			'openregister',
 			$request,
-			new RecordImportTargets(registers: $registers, schemas: $schemas),
-			new RecordFileReader(),
-			new ColumnMapper(),
-			$importer,
-			new FailedRowExport(new RecordFileReader()),
-			new ImportProgress($this->createMock(ICacheFactory::class)),
-			$this->createMock(IUserSession::class)
+			new \OCA\OpenRegister\Controller\Support\RecordImportControllerServices(
+				new RecordImportTargets(registers: $registers, schemas: $schemas),
+				new \OCA\OpenRegister\Controller\Support\RecordImportReading(new RecordFileReader(), new ColumnMapper()),
+				new \OCA\OpenRegister\Controller\Support\RecordImportOutcome($importer, new FailedRowExport(new RecordFileReader()), new ImportProgress($this->createMock(ICacheFactory::class))),
+				$this->createMock(IUserSession::class)
+			)
 		);
 
 		foreach (['import', 'dryRun'] as $action) {

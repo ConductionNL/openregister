@@ -141,41 +141,90 @@ class BpmnDiagramLayout {
 	 * @spec openspec/specs/flow-bpmn-interchange/spec.md
 	 */
 	public function laidOut(array $nodes, array $positions, array $edges=[]): array {
-		$depths = self::depthsOf(nodes: $nodes, edges: $edges);
-		$rows = [];
-		$loose = [];
-		foreach ($nodes as $index => $node) {
-			$id = (string)($node['id'] ?? '');
-			if (array_key_exists($id, $positions) === true) {
-				$nodes[$index]['position'] = $positions[$id];
-				continue;
-			}
+		$depths    = self::depthsOf(nodes: $nodes, edges: $edges);
+		$ids       = self::idsOf(nodes: $nodes);
+		$unplaced  = array_filter($ids, static fn (string $id): bool => array_key_exists($id, $positions) === false);
+		$connected = array_filter($unplaced, static fn (string $id): bool => array_key_exists($id, $depths) === true);
+		$loose     = array_keys(array_diff_key($unplaced, $connected));
 
-			if (array_key_exists($id, $depths) === false) {
-				$loose[] = $index;
-				continue;
-			}
+		// Nodes on no edge fill a grid below the connected graph.
+		$top    = self::heightOf(ids: $connected, depths: $depths);
+		$placed = (self::inColumns(ids: $connected, depths: $depths) + self::inGrid(indexes: $loose, top: $top));
+		foreach ($ids as $index => $id) {
+			$nodes[$index]['position'] = ($positions[$id] ?? $placed[$index]);
+		}
 
-			$depth = $depths[$id];
-			$row = ($rows[$depth] ?? 0);
-			$rows[$depth] = ($row + 1);
-			$nodes[$index]['position'] = [
+		return $nodes;
+	}//end laidOut()
+
+	/**
+	 * Each node's id, by its index.
+	 *
+	 * @param array<int, array<string, mixed>> $nodes The nodes.
+	 *
+	 * @return array<int, string> The ids.
+	 */
+	private static function idsOf(array $nodes): array {
+		return array_map(static fn (array $node): string => (string)($node['id'] ?? ''), $nodes);
+	}//end idsOf()
+
+	/**
+	 * Positions for the nodes on an edge: the column of their depth, below the nodes already in it.
+	 *
+	 * @param array<int, string> $ids    The ids of the nodes to place, by node index.
+	 * @param array<string, int> $depths The depths, by node id.
+	 *
+	 * @return array<int, array{x: int, y: int}> The positions, by node index.
+	 */
+	private static function inColumns(array $ids, array $depths): array {
+		$rows   = [];
+		$placed = [];
+		foreach ($ids as $index => $id) {
+			$depth          = $depths[$id];
+			$row            = ($rows[$depth] ?? 0);
+			$rows[$depth]   = ($row + 1);
+			$placed[$index] = [
 				'x' => ($depth * FlowBpmnImporter::LAYOUT_X),
 				'y' => ($row * FlowBpmnImporter::LAYOUT_Y),
 			];
-		}//end foreach
+		}
 
-		// Nodes on no edge fill a grid below the connected graph.
-		$top = (max([0, ...array_values($rows)]) * FlowBpmnImporter::LAYOUT_Y);
-		foreach ($loose as $place => $index) {
-			$nodes[$index]['position'] = [
+		return $placed;
+	}//end inColumns()
+
+	/**
+	 * The height of the tallest column the nodes on an edge fill.
+	 *
+	 * @param array<int, string> $ids    The ids of the placed nodes, by node index.
+	 * @param array<string, int> $depths The depths, by node id.
+	 *
+	 * @return int The height.
+	 */
+	private static function heightOf(array $ids, array $depths): int {
+		$columns = array_count_values(array_map(static fn (string $id): int => $depths[$id], array_values($ids)));
+
+		return (max([0, ...array_values($columns)]) * FlowBpmnImporter::LAYOUT_Y);
+	}//end heightOf()
+
+	/**
+	 * Positions for the nodes on no edge: a grid, row by row, from the given top.
+	 *
+	 * @param array<int, int> $indexes The node indexes, in order.
+	 * @param int             $top     The y of the first row.
+	 *
+	 * @return array<int, array{x: int, y: int}> The positions, by node index.
+	 */
+	private static function inGrid(array $indexes, int $top): array {
+		$placed = [];
+		foreach ($indexes as $place => $index) {
+			$placed[$index] = [
 				'x' => (($place % FlowBpmnImporter::LAYOUT_COLUMNS) * FlowBpmnImporter::LAYOUT_X),
 				'y' => ($top + ((int)floor($place / FlowBpmnImporter::LAYOUT_COLUMNS) * FlowBpmnImporter::LAYOUT_Y)),
 			];
 		}
 
-		return $nodes;
-	}//end laidOut()
+		return $placed;
+	}//end inGrid()
 
 	/**
 	 * Each node's depth: the longest path to it from a node nothing points at.
@@ -191,36 +240,40 @@ class BpmnDiagramLayout {
 	 * @spec openspec/specs/flow-bpmn-interchange/spec.md
 	 */
 	private static function depthsOf(array $nodes, array $edges): array {
-		$ids = array_map(static fn (array $node): string => (string)($node['id'] ?? ''), $nodes);
-		$links = self::linksBetween(known: array_flip($ids), edges: $edges);
-		if ($links === []) {
-			return [];
-		}
-
-		$depths = [];
-		foreach ($links as [$from, $to]) {
-			$depths[$from] = 0;
-			$depths[$to] = 0;
-		}
-
-		$limit = count($ids);
+		$ids    = self::idsOf(nodes: $nodes);
+		$links  = self::linksBetween(known: array_flip($ids), edges: $edges);
+		$depths = array_fill_keys(array_merge([], ...$links), 0);
+		$limit  = count($ids);
 		for ($pass = 0; $pass < $limit; $pass++) {
-			$changed = false;
-			foreach ($links as [$from, $to]) {
-				$next = min($depths[$from] + 1, $limit);
-				if ($next > $depths[$to]) {
-					$depths[$to] = $next;
-					$changed = true;
-				}
-			}
-
-			if ($changed === false) {
+			$deeper = array_map(static fn (int $depth): int => min($depth, $limit), self::deepened(links: $links, depths: $depths));
+			if ($deeper === $depths) {
 				break;
 			}
+
+			$depths = $deeper;
 		}
 
 		return $depths;
 	}//end depthsOf()
+
+	/**
+	 * One pass over the links: each target at least one deeper than its source.
+	 *
+	 * The caller caps the result at the node count; capping after the pass
+	 * gives the same depths as capping each step, since both only take maxima.
+	 *
+	 * @param array<int, array{0: string, 1: string}> $links  The links.
+	 * @param array<string, int>                      $depths The depths so far.
+	 *
+	 * @return array<string, int> The deepened depths.
+	 */
+	private static function deepened(array $links, array $depths): array {
+		foreach ($links as [$from, $to]) {
+			$depths[$to] = max($depths[$to], ($depths[$from] + 1));
+		}
+
+		return $depths;
+	}//end deepened()
 
 	/**
 	 * The edges as from/to pairs between known nodes, without self-loops.

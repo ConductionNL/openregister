@@ -51,6 +51,8 @@ use Psr\Log\LoggerInterface;
  * @uses \OCA\OpenRegister\Service\Config\FederatedConfigTransport
  * @uses \OCA\OpenRegister\Service\Config\BrokerIdentity
  * @uses \OCA\OpenRegister\Service\Config\GitHubApiBase
+ * @uses \OCA\OpenRegister\Service\Config\GitHubReadAccess
+ * @covers \OCA\OpenRegister\Service\Config\FederatedConfigRuntime
  */
 class FederatedConfigServiceGoldenTest extends TestCase {
 	private const FIXTURE = __DIR__ . '/fixtures/federated-config-service-golden.json';
@@ -198,7 +200,7 @@ class FederatedConfigServiceGoldenTest extends TestCase {
 			}
 		);
 
-		$service = new FederatedConfigService(new FederatedConfigTransport($broker, $signer, $clientService), $registry, $config, $logger);
+		$service = new FederatedConfigService(new FederatedConfigTransport($broker, $signer, $clientService), $registry, new \OCA\OpenRegister\Service\Config\FederatedConfigRuntime($config, $logger));
 
 		try {
 			$outcome = match ($operation) {

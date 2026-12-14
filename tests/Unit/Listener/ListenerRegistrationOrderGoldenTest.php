@@ -28,7 +28,7 @@ class ListenerRegistrationOrderGoldenTest extends TestCase {
 	/**
 	 * The number of event listener registrations.
 	 */
-	private const LISTENER_COUNT = 295;
+	private const LISTENER_COUNT = 296;
 
 	/**
 	 * The sha256 of every registration call, one `method|arg|arg...` line each, in order.
@@ -75,8 +75,11 @@ class ListenerRegistrationOrderGoldenTest extends TestCase {
 	 * Files at once; 292 -> 293).
 	 * Then ContentProviderRegistrationListener on ContentProviderRegisterEvent left this sequence: the
 	 * ContextChat component's own registrar registers it (Y08; 296 -> 295).
+	 * Then TablesTableDeletedListener on OCA\Tables\Event\TableDeletedEvent is registered by event name
+	 * without a class_exists() check (#15555), so it is in the sequence without the Tables app too
+	 * (295 -> 296); every other registration is unchanged and in the same order.
 	 */
-	private const SEQUENCE_SHA256 = '4170a27495fb87976f24241b612210bb6f6a1590abc50b859ef77839ea5ce9e7';
+	private const SEQUENCE_SHA256 = '471c687de86b1866a121db3fc02c7f83abfe28179f37759d367e16dd7fcad4f3';
 
 	/**
 	 * The registration calls, in call order, with every argument.

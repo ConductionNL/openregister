@@ -24,6 +24,8 @@ namespace OCA\OpenRegister\Tests\Unit\Controller;
 
 use DateTime;
 use InvalidArgumentException;
+use OCA\OpenRegister\Controller\Support\VersionsControllerServices;
+use OCA\OpenRegister\Controller\Support\VersionsObjectLookup;
 use OCA\OpenRegister\Controller\VersionsController;
 use OCA\OpenRegister\Db\DraftVersion;
 use OCA\OpenRegister\Db\ObjectEntity;
@@ -37,11 +39,13 @@ use OCA\OpenRegister\Exception\HookStoppedException;
 use OCA\OpenRegister\Exception\NotAuthorizedException;
 use OCA\OpenRegister\Exception\CustomValidationException;
 use OCA\OpenRegister\Exception\ValidationException;
-use OCP\AppFramework\Http\JSONResponse;
 use OCA\OpenRegister\Service\Object\DraftPromoter;
+use OCA\OpenRegister\Service\Object\DraftAccess;
 use OCA\OpenRegister\Service\Object\DraftService;
+use OCA\OpenRegister\Service\Object\NewDraft;
 use OCA\OpenRegister\Service\Sharing\AccessLinkServiceInterface;
 use OCA\OpenRegister\Service\Sharing\LinkMintRequest;
+use OCP\AppFramework\Http\JSONResponse;
 use OCP\IRequest;
 use OCP\IUser;
 use OCP\IUserSession;
@@ -72,8 +76,14 @@ use PHPUnit\Framework\TestCase;
  * @uses \OCA\OpenRegister\Service\Sharing\LinkMintRequest
  * @uses \OCA\OpenRegister\Exception\DraftConflictException
  * @uses \OCA\OpenRegister\Exception\HookStoppedException
+ * @uses \OCA\OpenRegister\Controller\Support\DraftTarget
+ * @uses \OCA\OpenRegister\Controller\Support\VersionsControllerServices
+ * @uses \OCA\OpenRegister\Controller\Support\VersionsObjectLookup
+ * @uses \OCA\OpenRegister\Controller\Support\VersionsTarget
  * @uses \OCA\OpenRegister\Exception\ValidationException
  * @uses \OCA\OpenRegister\Exception\CustomValidationException
+ * @uses   \OCA\OpenRegister\Service\Object\DraftAccess
+ * @uses   \OCA\OpenRegister\Service\Object\NewDraft
  */
 class VersionsControllerTest extends TestCase {
 
@@ -83,11 +93,11 @@ class VersionsControllerTest extends TestCase {
 
 	private AccessLinkServiceInterface&MockObject $links;
 
+	private ObjectOperationsInterface&MockObject $objects;
+
 	private Schema $schema;
 
 	private ObjectEntity $object;
-
-	private ObjectOperationsInterface&MockObject $objectOps;
 
 	/**
 	 * A controller for a caller (or nobody), over an object the caller can read (or not).
@@ -110,8 +120,8 @@ class VersionsControllerTest extends TestCase {
 		$this->object->setUuid('melding-1');
 		$this->object->setObject(['titel' => 'Kapotte lamp', 'status' => 'open']);
 		$objects = $this->createMock(ObjectOperationsInterface::class);
+		$this->objects = $objects;
 		$objects->method('find')->willReturn($readable === true ? $this->object : null);
-		$this->objectOps = $objects;
 		$session = $this->createMock(IUserSession::class);
 		$user = null;
 		if ($caller !== null) {
@@ -124,7 +134,11 @@ class VersionsControllerTest extends TestCase {
 		$this->promoter = $this->createMock(DraftPromoter::class);
 		$this->links = $this->createMock(AccessLinkServiceInterface::class);
 
-		return new VersionsController($request, $registers, $schemas, $objects, $this->drafts, $session, $this->promoter, $this->links);
+		return new VersionsController(
+			$request,
+			new VersionsObjectLookup(registers: $registers, schemas: $schemas, objects: $objects, userSession: $session),
+			new VersionsControllerServices(drafts: $this->drafts, promoter: $this->promoter, links: $this->links)
+		);
 	}//end controller()
 
 	/**
@@ -172,7 +186,7 @@ class VersionsControllerTest extends TestCase {
 	public function testIndexListsTheVisibleDrafts(): void {
 		$controller = $this->controller();
 		$this->drafts->expects($this->once())->method('visibleDrafts')
-			->with($this->object, $this->isInstanceOf(Schema::class), 'medewerker-1')
+			->with($this->accessBy('medewerker-1'))
 			->willReturn([self::draft('update-1')]);
 
 		$response = $controller->index('r', 's', 'melding-1');
@@ -207,7 +221,7 @@ class VersionsControllerTest extends TestCase {
 		$controller = $this->controller(['key' => 'main', 'name' => '', 'object' => ['status' => 'gesloten']]);
 		$this->drafts->method('mayCreate')->willReturn(true);
 		$this->drafts->expects($this->exactly(2))->method('create')
-			->with($this->object, 'main', '', ['status' => 'gesloten'], 'medewerker-1')
+			->with($this->object, new NewDraft('main', '', ['status' => 'gesloten'], 'medewerker-1'))
 			->willReturnOnConsecutiveCalls(
 				$this->throwException(new InvalidArgumentException('The key "main" is reserved for the published version.')),
 				self::draft('main')
@@ -243,12 +257,12 @@ class VersionsControllerTest extends TestCase {
 	public function testReadUpdateAndDiscardAVisibleDraft(): void {
 		$controller = $this->controller(['object' => ['status' => 'gesloten']]);
 		$draft = self::draft('update-1');
-		$this->drafts->method('find')->with($this->object, $this->isInstanceOf(Schema::class), 'update-1', 'medewerker-1')->willReturn($draft);
+		$this->drafts->method('find')->with($this->accessBy('medewerker-1'), 'update-1')->willReturn($draft);
 		$this->drafts->method('merged')->with($this->object, $draft)->willReturn(['titel' => 'Kapotte lamp', 'status' => 'gesloten']);
 		$this->drafts->expects($this->once())->method('update')
-			->with($draft, $this->object, $this->isInstanceOf(Schema::class), ['status' => 'gesloten'], 'medewerker-1')
+			->with($draft, $this->accessBy('medewerker-1'), ['status' => 'gesloten'])
 			->willReturn($draft);
-		$this->drafts->expects($this->once())->method('discard')->with($draft, $this->object, $this->isInstanceOf(Schema::class), 'medewerker-1');
+		$this->drafts->expects($this->once())->method('discard')->with($draft, $this->accessBy('medewerker-1'));
 
 		$this->assertSame(
 			['titel' => 'Kapotte lamp', 'status' => 'gesloten', '@self' => ['id' => 'melding-1', '_version' => 'update-1']],
@@ -271,7 +285,15 @@ class VersionsControllerTest extends TestCase {
 		$saved->setUuid('melding-1');
 		$saved->setObject(['titel' => 'Kapotte lamp', 'status' => 'gesloten']);
 		$this->promoter->expects($this->once())->method('promote')
-			->with($draft, $this->object, $this->isInstanceOf(Schema::class), 'medewerker-1', true)
+			->with(
+				$draft,
+				$this->callback(
+					fn (DraftAccess $access): bool => $access->object === $this->object
+						&& $access->schema instanceof Schema
+						&& $access->caller === 'medewerker-1'
+				),
+				true
+			)
 			->willReturn($saved);
 
 		$response = $controller->promote('r', 's', 'melding-1', 'update-1');
@@ -376,6 +398,48 @@ class VersionsControllerTest extends TestCase {
 	}//end testPreviewWithoutTemplateRefusalAndHiddenDraft()
 
 	/**
+	 * A validation refusal of the promoted object is answered the way object saves answer one.
+	 *
+	 * @return void
+	 */
+	public function testAPromotionTheSaveRefusesAnswersLikeAnObjectSave(): void {
+		$controller = $this->controller();
+		$this->drafts->method('find')->willReturn(self::draft('a'));
+		$refusal = new ValidationException('Ongeldig.');
+		$this->promoter->method('promote')->willThrowException($refusal);
+		$this->objects->expects($this->once())->method('handleValidationException')->with($refusal)
+			->willReturn(new JSONResponse(['message' => 'Ongeldig.'], 400));
+
+		$response = $controller->promote('r', 's', 'melding-1', 'a');
+
+		$this->assertSame(400, $response->getStatus());
+		$this->assertSame(['message' => 'Ongeldig.'], $response->getData());
+	}//end testAPromotionTheSaveRefusesAnswersLikeAnObjectSave()
+
+	/**
+	 * An explicit expiry is passed through as given, and the link is labelled with the draft key.
+	 *
+	 * @return void
+	 */
+	public function testPreviewPassesTheGivenExpiryAndLabelsTheLink(): void {
+		$controller = $this->controller(['expiresAt' => ' 2030-01-01T00:00:00+00:00 ']);
+		$this->drafts->method('find')->willReturn(self::draft('herziening'));
+		$minted = null;
+		$this->links->method('mint')->willReturnCallback(
+			function (LinkMintRequest $request) use (&$minted): array {
+				$minted = $request;
+				return [];
+			}
+		);
+
+		$response = $controller->preview('r', 's', 'melding-1', 'herziening');
+
+		$this->assertSame(['previewUrl' => null], $response->getData());
+		$this->assertSame('2030-01-01T00:00:00+00:00', $minted->terms->expiresAt);
+		$this->assertSame('Preview herziening', $minted->terms->label);
+	}//end testPreviewPassesTheGivenExpiryAndLabelsTheLink()
+
+	/**
 	 * A promotion the save refuses on validation answers whatever the object
 	 * layer makes of that refusal, for both validation exception kinds.
 	 *
@@ -390,7 +454,7 @@ class VersionsControllerTest extends TestCase {
 			$this->throwException($schemaRefusal),
 			$this->throwException($customRefusal)
 		);
-		$this->objectOps->expects($this->exactly(2))->method('handleValidationException')
+		$this->objects->expects($this->exactly(2))->method('handleValidationException')
 			->willReturnCallback(
 				static fn (ValidationException|CustomValidationException $refusal): JSONResponse => new JSONResponse(['message' => $refusal->getMessage()], 400)
 			);
@@ -401,4 +465,15 @@ class VersionsControllerTest extends TestCase {
 		$second = $controller->promote('r', 's', 'melding-1', 'a');
 		$this->assertSame(['message' => 'status ongeldig'], $second->getData());
 	}//end testAPromotionRefusedOnValidationAnswersTheValidationResponse()
+
+	/**
+	 * Matches the DraftAccess the controller hands the drafts: the found object, a schema, and the caller.
+	 *
+	 * @param string $caller The calling user.
+	 */
+	private function accessBy(string $caller): \PHPUnit\Framework\Constraint\Callback {
+		return $this->callback(
+			fn (DraftAccess $access): bool => $access->object === $this->object && $access->schema instanceof Schema && $access->caller === $caller
+		);
+	}
 }//end class

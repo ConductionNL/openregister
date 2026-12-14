@@ -27,7 +27,7 @@ The app MUST implement `OCP\Contacts\ContactsMenu\IProvider` as `ContactsMenuPro
 - **AND** the provider SHALL call `ContactMatchingService::matchContact()` with the extracted metadata
 
 #### Scenario: Provider registration in Application
-@e2e exclude a server-side rule (computation, validation, authorisation or storage) with no screen of its own
+@e2e exclude app-boot DI registration of the provider; nothing on a page shows the registerContactsMenuProvider call
 - **GIVEN** the `Application::register()` method in `lib/AppInfo/Application.php`
 - **WHEN** the app boots
 - **THEN** `$context->registerContactsMenuProvider(ContactsMenuProvider::class)` SHALL be called
@@ -117,7 +117,6 @@ The `ContactsMenuProvider` MUST query the action registry for actions with `cont
   - `setPriority(10)`
 
 #### Scenario: URL template placeholder resolution
-@e2e exclude a server-side rule (computation, validation, authorisation or storage) with no screen of its own
 - **GIVEN** an action URL template `"/apps/openregister/#/objects?email={contactEmail}&name={contactName}&entity={entityId}"`
 - **AND** the contact has email `jan@example.nl`, name `Jan de Vries`, and a matched entity with UUID `550e8400-e29b-41d4-a716-446655440000`
 - **WHEN** the URL template is resolved
@@ -131,7 +130,6 @@ The `ContactsMenuProvider` MUST query the action registry for actions with `cont
 - **AND** a default "View in OpenRegister" action SHALL be added linking to the matched entity's detail page
 
 #### Scenario: Multiple matched entities produce multiple action sets
-@e2e exclude a server-side rule (computation, validation, authorisation or storage) with no screen of its own
 - **GIVEN** a contact matches 2 OpenRegister entities (one person, one organization)
 - **AND** there are 2 actions registered for `context: "contact"`
 - **WHEN** actions are injected
@@ -192,14 +190,13 @@ A new API endpoint SHALL provide programmatic access to the contact matching ser
 When generating action URLs for matched entities, the provider MUST use `DeepLinkRegistryService::resolveUrl()` to determine the best URL for each entity, preferring consuming app deep links over raw OpenRegister URLs.
 
 #### Scenario: Deep link to consuming app
-@e2e exclude a server-side rule (computation, validation, authorisation or storage) with no screen of its own
+@e2e exclude needs a consuming app (Procest) registering a deep link and icon; the e2e instance has none installed
 - **GIVEN** a matched entity in schema "Zaken" with a deep link registered by Procest
 - **WHEN** the default "View in OpenRegister" action URL is generated
 - **THEN** the URL SHALL point to the Procest route (e.g., `/apps/procest/#/zaken/{uuid}`) instead of the OpenRegister generic view
 - **AND** the action icon SHALL use Procest's app icon via `DeepLinkRegistryService::resolveIcon()`
 
 #### Scenario: No deep link falls back to OpenRegister
-@e2e exclude a server-side rule (computation, validation, authorisation or storage) with no screen of its own
 - **GIVEN** a matched entity in a schema with no deep link registered
 - **WHEN** the action URL is generated
 - **THEN** the URL SHALL point to the OpenRegister object detail view
@@ -210,7 +207,7 @@ When generating action URLs for matched entities, the provider MUST use `DeepLin
 The deep link registry URL templates MUST be extended to support contact-specific placeholder variables beyond the existing object placeholders.
 
 #### Scenario: Contact placeholders in URL templates
-@e2e exclude a server-side rule (computation, validation, authorisation or storage) with no screen of its own
+@e2e exclude needs a third-party app's deep-link URL template; the e2e instance registers none
 - **GIVEN** a deep link URL template `"/apps/crm/#/contacts/{contactEmail}/cases"`
 - **WHEN** resolved for a contact with email `jan@example.nl`
 - **THEN** `{contactEmail}` SHALL be replaced with `jan%40example.nl` (URL-encoded)
@@ -234,13 +231,12 @@ All user-visible strings in the `ContactsMenuProvider` and `ContactMatchingServi
 - **THEN** the label SHALL use Dutch translations (e.g., "3 zaken, 1 lead, 5 documenten")
 
 #### Scenario: Default action label is translated
-@e2e exclude a server-side rule (computation, validation, authorisation or storage) with no screen of its own
 - **GIVEN** the default "View in OpenRegister" action
 - **WHEN** rendered for a Dutch user
 - **THEN** the label SHALL be "Bekijk in OpenRegister"
 
 #### Scenario: API error messages are translated
-@e2e exclude a server-side rule (computation, validation, authorisation or storage) with no screen of its own
+@e2e exclude translation of the match API's JSON error body; no screen displays it
 - **GIVEN** a failed contact matching API call
 - **WHEN** the error response is generated
 - **THEN** error messages SHALL use `IL10N::t()` for translation
@@ -306,7 +302,7 @@ The supporting service methods on `ContactService`:
 - **THEN** the controller SHALL return HTTP 400 with body `{ "error": "Either addressbookId+contactUri or fullName is required" }`
 
 #### Scenario: Object not found
-@e2e exclude a server-side rule (computation, validation, authorisation or storage) with no screen of its own
+@e2e exclude 404 from the contacts REST endpoints for a nonexistent object; the Contacts tab only opens on an existing object
 
 - **GIVEN** a request with a register/schema/id triple that resolves to no object
 - **WHEN** any of `index`, `create`, `update`, or `destroy` is invoked
@@ -386,7 +382,7 @@ The supporting helper `ContactMatchingService::getRelatedObjectCounts(matches)` 
 - **THEN** the response body SHALL be `{ "matches": [{...raw match..., "url": "/apps/procest/#/zaken/<uuid>", "icon": "<procest-icon-path>"}], "total": 1 }`
 
 #### Scenario: No deep link → fallback URL and icon
-@e2e exclude a server-side rule (computation, validation, authorisation or storage) with no screen of its own
+@e2e exclude match.url/match.icon fields of the REST match response; no OpenRegister screen renders them
 
 - **GIVEN** a matched object in a schema with no deep-link registration
 - **WHEN** the match is enriched
@@ -394,14 +390,14 @@ The supporting helper `ContactMatchingService::getRelatedObjectCounts(matches)` 
 - **AND** `match.icon` SHALL be OpenRegister's default app icon path
 
 #### Scenario: Missing both `email` and `name` query params
-@e2e exclude a server-side rule (computation, validation, authorisation or storage) with no screen of its own
+@e2e exclude 400 input validation of the REST match endpoint; no screen sends a request without email and name
 
 - **GIVEN** a request `GET /api/contacts/match?organization=Acme`
 - **WHEN** the controller checks the inputs
 - **THEN** the response SHALL be HTTP 400 with body `{ "error": "At least email or name must be provided", "matches": [], "total": 0 }`
 
 #### Scenario: Internal matching failure
-@e2e exclude a server-side rule (computation, validation, authorisation or storage) with no screen of its own
+@e2e exclude 500 path needs a mid-request exception in ContactMatchingService; cannot be induced from the browser
 
 - **GIVEN** `ContactMatchingService::matchContact()` throws `Exception` mid-request
 - **WHEN** the controller catches it
@@ -436,7 +432,7 @@ Provider operations:
 The provider intentionally does **not** implement `create()` — the consuming UI has two distinct flows (link existing vs. create new) which the dedicated `ContactsController::create` routes, and the registry's generic create() would lose that distinction.
 
 #### Scenario: List linked contacts through the registry surface
-@e2e exclude a server-side rule (computation, validation, authorisation or storage) with no screen of its own
+@e2e exclude PHP provider contract inside the integration registry; the rendered tab is covered by 'Fetch and render contacts'
 
 - **GIVEN** a registered `ContactsProvider` and an object with two linked contacts
 - **WHEN** the integration registry invokes `provider.list('any-register', 'any-schema', 'obj-uuid-1')`
@@ -449,21 +445,21 @@ The provider intentionally does **not** implement `create()` — the consuming U
 - **THEN** the provider SHALL return `[]` so the integration tab renders an empty state instead of crashing
 
 #### Scenario: Update role through the registry surface
-@e2e exclude a server-side rule (computation, validation, authorisation or storage) with no screen of its own
+@e2e exclude no screen edits a contact link's role; ContactsTab only lists and unlinks
 
 - **GIVEN** an existing contact link with id `42`
 - **WHEN** the registry invokes `provider.update('r', 's', 'o', '42', ['role' => 'handler'])`
 - **THEN** the provider SHALL call `ContactService::updateRole(linkId: 42, role: 'handler')` and return the link's JSON representation
 
 #### Scenario: Delete via the registry surface is idempotent
-@e2e exclude a server-side rule (computation, validation, authorisation or storage) with no screen of its own
+@e2e exclude needs the vCard deleted externally in CardDAV before the unlink; not reproducible from the page
 
 - **GIVEN** a link row with id `42` whose vCard has been removed externally
 - **WHEN** the registry invokes `provider.delete('r', 's', 'o', '42')`
 - **THEN** the provider SHALL still drop the link row (the underlying service swallows the missing-card error and logs a warning)
 
 #### Scenario: Health check reflects NC Contacts availability
-@e2e exclude a server-side rule (computation, validation, authorisation or storage) with no screen of its own
+@e2e exclude provider health() JSON for the integration registry; toggling NC Contacts install state is outside the browser
 
 - **GIVEN** NC Contacts is installed
 - **WHEN** `provider.health()` is called
@@ -497,7 +493,6 @@ Tab responsibilities (`ContactsTab` component, props: `register`, `schema`, `obj
 - The unlink button per row calls `store.unlink(...)` and emits `contacts-changed` with the new list length on success.
 
 #### Scenario: Fetch and render contacts
-@e2e exclude a server-side rule (computation, validation, authorisation or storage) with no screen of its own
 
 - **GIVEN** an object `obj-1` with two linked contacts
 - **WHEN** `ContactsTab` mounts with `objectId='obj-1'`

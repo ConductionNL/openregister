@@ -118,17 +118,25 @@ final class ListingSyncParams {
 			return $params;
 		}
 
+		return self::pageByCursor(params: $params);
+	}//end rewrite()
+
+	/**
+	 * Replace the cursor parameter with a UUID order and, past the first page, a UUID bound.
+	 *
+	 * @param array<string, mixed> $params The request parameters, holding the cursor.
+	 *
+	 * @return array<string, mixed>
+	 *
+	 * @throws InvalidArgumentException When the cursor is malformed, or combined with an order or offset.
+	 *
+	 * @spec openspec/specs/rapportage-bi-export/spec.md#requirement-the-system-must-support-api-access-for-external-bi-tools-beyond-odata
+	 */
+	private static function pageByCursor(array $params): array {
 		$cursor = $params[self::CURSOR];
 		unset($params[self::CURSOR]);
-		if (is_string($cursor) === false || ($cursor !== '' && preg_match('/^[A-Za-z0-9-]{1,64}$/D', $cursor) !== 1)) {
-			throw new InvalidArgumentException('_cursor must be empty for the first page or the _nextCursor of the previous page');
-		}
-
-		foreach (['_order', '_page', '_offset', 'page', 'offset'] as $conflicting) {
-			if (array_key_exists($conflicting, $params) === true) {
-				throw new InvalidArgumentException('_cursor pages by UUID and cannot be combined with '.$conflicting);
-			}
-		}
+		self::assertCursorShape(cursor: $cursor);
+		self::assertNoPagingConflict(params: $params);
 
 		$params['_order'] = ['@self.uuid' => 'ASC'];
 		if ($cursor !== '') {
@@ -136,7 +144,43 @@ final class ListingSyncParams {
 		}
 
 		return $params;
-	}//end rewrite()
+	}//end pageByCursor()
+
+	/**
+	 * Refuse a cursor that is neither empty nor a UUID-shaped token.
+	 *
+	 * @param mixed $cursor The cursor parameter.
+	 *
+	 * @return void
+	 *
+	 * @throws InvalidArgumentException When the cursor is malformed.
+	 *
+	 * @spec openspec/specs/rapportage-bi-export/spec.md#requirement-the-system-must-support-api-access-for-external-bi-tools-beyond-odata
+	 */
+	private static function assertCursorShape(mixed $cursor): void {
+		if (is_string($cursor) === false || ($cursor !== '' && preg_match('/^[A-Za-z0-9-]{1,64}$/D', $cursor) !== 1)) {
+			throw new InvalidArgumentException('_cursor must be empty for the first page or the _nextCursor of the previous page');
+		}
+	}//end assertCursorShape()
+
+	/**
+	 * Refuse an order or offset next to a cursor, which pages by UUID.
+	 *
+	 * @param array<string, mixed> $params The request parameters without the cursor.
+	 *
+	 * @return void
+	 *
+	 * @throws InvalidArgumentException When an order or offset parameter is present.
+	 *
+	 * @spec openspec/specs/rapportage-bi-export/spec.md#requirement-the-system-must-support-api-access-for-external-bi-tools-beyond-odata
+	 */
+	private static function assertNoPagingConflict(array $params): void {
+		foreach (['_order', '_page', '_offset', 'page', 'offset'] as $conflicting) {
+			if (array_key_exists($conflicting, $params) === true) {
+				throw new InvalidArgumentException('_cursor pages by UUID and cannot be combined with '.$conflicting);
+			}
+		}
+	}//end assertNoPagingConflict()
 
 	/**
 	 * The cursor of the next page, or null when this page was the last.
@@ -166,6 +210,24 @@ final class ListingSyncParams {
 	 * @spec openspec/specs/rapportage-bi-export/spec.md#requirement-the-system-must-support-api-access-for-external-bi-tools-beyond-odata
 	 */
 	public static function uuidOf(mixed $row): ?string {
+		$row = self::rowArray(row: $row);
+		if ($row === null) {
+			return null;
+		}
+
+		return self::nonEmptyString(value: self::rawUuid(row: $row));
+	}//end uuidOf()
+
+	/**
+	 * A rendered row as an array, serialising an object that can, or null for anything else.
+	 *
+	 * @param mixed $row The row.
+	 *
+	 * @return array<mixed>|null
+	 *
+	 * @spec openspec/specs/rapportage-bi-export/spec.md#requirement-the-system-must-support-api-access-for-external-bi-tools-beyond-odata
+	 */
+	private static function rowArray(mixed $row): ?array {
 		if (is_object($row) === true && method_exists($row, 'jsonSerialize') === true) {
 			$row = $row->jsonSerialize();
 		}
@@ -174,14 +236,53 @@ final class ListingSyncParams {
 			return null;
 		}
 
+		return $row;
+	}//end rowArray()
+
+	/**
+	 * The row's UUID as stored: `@self.id`, `@self.uuid`, then the row's own `id` or `uuid`.
+	 *
+	 * @param array<mixed> $row The row.
+	 *
+	 * @return mixed The first one set, or null.
+	 *
+	 * @spec openspec/specs/rapportage-bi-export/spec.md#requirement-the-system-must-support-api-access-for-external-bi-tools-beyond-odata
+	 */
+	private static function rawUuid(array $row): mixed {
 		$self = $row['@self'] ?? [];
-		$uuid = ($self['id'] ?? $self['uuid'] ?? $row['id'] ?? $row['uuid'] ?? null);
-		if (is_scalar($uuid) === false || (string)$uuid === '') {
+
+		return $self['id'] ?? $self['uuid'] ?? self::ownUuid(row: $row);
+	}//end rawUuid()
+
+	/**
+	 * The row's own `id` or `uuid`.
+	 *
+	 * @param array<mixed> $row The row.
+	 *
+	 * @return mixed The first one set, or null.
+	 *
+	 * @spec openspec/specs/rapportage-bi-export/spec.md#requirement-the-system-must-support-api-access-for-external-bi-tools-beyond-odata
+	 */
+	private static function ownUuid(array $row): mixed {
+		return $row['id'] ?? $row['uuid'] ?? null;
+	}//end ownUuid()
+
+	/**
+	 * A scalar as a non-empty string, or null.
+	 *
+	 * @param mixed $value The value.
+	 *
+	 * @return string|null
+	 *
+	 * @spec openspec/specs/rapportage-bi-export/spec.md#requirement-the-system-must-support-api-access-for-external-bi-tools-beyond-odata
+	 */
+	private static function nonEmptyString(mixed $value): ?string {
+		if (is_scalar($value) === false || (string)$value === '') {
 			return null;
 		}
 
-		return (string)$uuid;
-	}//end uuidOf()
+		return (string)$value;
+	}//end nonEmptyString()
 
 	/**
 	 * The If-Modified-Since moment in UTC ISO 8601, or null for none or an unreadable one.
@@ -196,6 +297,17 @@ final class ListingSyncParams {
 			return null;
 		}
 
+		return self::parseHttpDate(header: $header);
+	}//end modifiedSince()
+
+	/**
+	 * A non-empty HTTP date header in UTC ISO 8601, trying the formats a client may send, or null.
+	 *
+	 * @param string $header The trimmed header.
+	 *
+	 * @return string|null
+	 */
+	private static function parseHttpDate(string $header): ?string {
 		$utc = new DateTimeZone('UTC');
 		foreach ([DateTimeInterface::RFC7231, DateTimeInterface::RFC850, 'D M j H:i:s Y', DateTimeInterface::ATOM, 'Y-m-d\TH:i:s\Z'] as $format) {
 			$moment = DateTimeImmutable::createFromFormat($format, $header, $utc);
@@ -205,7 +317,7 @@ final class ListingSyncParams {
 		}
 
 		return null;
-	}//end modifiedSince()
+	}//end parseHttpDate()
 
 	/**
 	 * Add one bound on a metadata column, keeping what the caller already asked for.

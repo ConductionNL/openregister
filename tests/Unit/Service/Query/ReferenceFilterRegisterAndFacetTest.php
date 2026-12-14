@@ -75,6 +75,8 @@ use RuntimeException;
  * @uses \OCA\OpenRegister\Kernel\Contracts\ListQuery
  * @uses \OCA\OpenRegister\Service\Query\ReferenceRegister
  * @uses \OCA\OpenRegister\Service\Rbac\ExplicitRevealRules
+ * @uses \OCA\OpenRegister\Service\Query\ReferencedField
+ * @uses \OCA\OpenRegister\Service\Query\ReferencedRowJoin
  */
 class ReferenceFilterRegisterAndFacetTest extends TestCase {
 

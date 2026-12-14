@@ -105,33 +105,45 @@ class SubjectDraftTextIndex {
 		}
 
 		$grouped = [];
-		foreach ($this->tables() as $table) {
-			foreach ($this->drafts(table: $table, scope: [$rbac, $multitenancy]) as $object) {
-				$key = self::groupKey(object: $object);
-				$values = self::matchedValues(data: (array)$object->getObject(), subject: $subject, wholeWord: $query->mode !== 'ilike');
-				if ($key === null || $values === []) {
-					continue;
-				}
-
-				$grouped[$key] = [
-					'object_id' => (int)($object->getId() ?? 0),
-					'object_uuid' => (string)($object->getUuid() ?? ''),
-					'gdprEntities' => array_map(
-						static fn (string $value): array => [
-							'type' => (string)($query->type ?? 'text'),
-							'value' => $value,
-							'category' => self::CATEGORY,
-							'detectedAt' => '',
-						],
-						$values
-					),
-				];
+		foreach ($this->allDrafts(scope: [$rbac, $multitenancy]) as $object) {
+			$key = self::groupKey(object: $object);
+			$values = self::matchedValues(data: (array)$object->getObject(), subject: $subject, wholeWord: $query->mode !== 'ilike');
+			if ($key === null || $values === []) {
+				continue;
 			}
+
+			$grouped[$key] = [
+				'object_id' => (int)($object->getId() ?? 0),
+				'object_uuid' => (string)($object->getUuid() ?? ''),
+				'gdprEntities' => array_map(
+					static fn (string $value): array => [
+						'type' => (string)($query->type ?? 'text'),
+						'value' => $value,
+						'category' => self::CATEGORY,
+						'detectedAt' => '',
+					],
+					$values
+				),
+			];
 		}
 
 		return $grouped;
 
 	}//end discover()
+
+	/**
+	 * The drafts of every register and schema the caller may read, table by table.
+	 *
+	 * @param array{0: bool, 1: bool} $scope RBAC and tenant scoping.
+	 *
+	 * @return iterable<ObjectEntity>
+	 */
+	private function allDrafts(array $scope): iterable {
+		foreach ($this->tables() as $table) {
+			yield from $this->drafts(table: $table, scope: $scope);
+		}
+
+	}//end allDrafts()
 
 	/**
 	 * Every register and schema pair; none when they cannot be read.
@@ -153,14 +165,7 @@ class SubjectDraftTextIndex {
 				continue;
 			}
 
-			try {
-				$registerIds = $this->registers->getAllRegisterIdsWithSchema(schemaId: $schemaId);
-			} catch (\Throwable $e) {
-				$this->logger->warning(message: '[DSR] Registers of a schema could not be read', context: ['schema' => $schemaId, 'error' => $e::class]);
-				continue;
-			}
-
-			foreach ($registerIds as $registerId) {
+			foreach ($this->registerIdsOf(schemaId: $schemaId) as $registerId) {
 				$tables[] = ['register' => (int)$registerId, 'schema' => $schemaId];
 			}
 		}
@@ -168,6 +173,23 @@ class SubjectDraftTextIndex {
 		return $tables;
 
 	}//end tables()
+
+	/**
+	 * The registers a schema lives in; none when they cannot be read.
+	 *
+	 * @param int $schemaId The schema id.
+	 *
+	 * @return int[] The register ids.
+	 */
+	private function registerIdsOf(int $schemaId): array {
+		try {
+			return $this->registers->getAllRegisterIdsWithSchema(schemaId: $schemaId);
+		} catch (\Throwable $e) {
+			$this->logger->warning(message: '[DSR] Registers of a schema could not be read', context: ['schema' => $schemaId, 'error' => $e::class]);
+			return [];
+		}
+
+	}//end registerIdsOf()
 
 	/**
 	 * The drafts in one register and schema the caller may read; none on failure.

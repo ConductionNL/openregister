@@ -149,6 +149,19 @@ describe('EditWorkingCalendarModal opening hours', () => {
 		expect(ctx.serviceHoursToForm(undefined)).toEqual({})
 	})
 
+	it('prefers the weekday name over the ISO number, even when the name holds no windows', () => {
+		const ctx = contextOf()
+
+		expect(ctx.serviceHoursToForm({
+			monday: [{ start: '08:00', end: '09:00' }],
+			1: [{ start: '10:00', end: '11:00' }],
+			tuesday: [],
+			2: [{ start: '12:00', end: '13:00' }],
+		})).toEqual({
+			1: [{ start: '08:00', end: '09:00' }],
+		})
+	})
+
 	it('writes only complete windows, by weekday name, and nothing when none is complete', () => {
 		const ctx = contextOf()
 		ctx.form.serviceHours = { 1: [{ start: '09:00', end: '' }] }
@@ -327,5 +340,22 @@ describe('EditWorkingCalendarModal calendar watcher', () => {
 		expect(ctx.error).toBe('')
 		expect(ctx.previewError).toBe('')
 		expect(ctx.previewDates).toEqual([])
+	})
+})
+
+describe('EditWorkingCalendarModal stored calendar', () => {
+	it('reads a stored rule with and without its observed shift, and the header defaults', () => {
+		const form = contextOf().toForm({
+			rules: [
+				{ kind: 'easter', name: 'Easter Monday', offset: 1 },
+				{ kind: 'other', month: 4, day: 27, observedShift: { whenWeekday: 'sunday', days: -1 } },
+			],
+		})
+
+		expect(form.rules).toEqual([
+			{ kind: 'easter', name: 'Easter Monday', month: '', day: '', offset: '1', shiftWeekday: '', shiftDays: '' },
+			{ kind: 'fixed', name: '', month: '4', day: '27', offset: '', shiftWeekday: 'sunday', shiftDays: '-1' },
+		])
+		expect([form.slug, form.title, form.organisation, form.timezone]).toEqual(['', '', '', 'UTC'])
 	})
 })

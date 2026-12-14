@@ -80,6 +80,11 @@ use Psr\Log\LoggerInterface;
  *
  * @spec openspec/changes/records-change-held-for-approval/tasks.md#3.1
  * @uses \OCA\OpenRegister\Service\Object\DraftFinder
+ * @uses \OCA\OpenRegister\Listener\Support\ChangeGateCaller
+ * @uses \OCA\OpenRegister\Listener\Support\ChangeGateDecision
+ * @uses \OCA\OpenRegister\Listener\Support\ChangeGateRecords
+ * @uses \OCA\OpenRegister\Listener\Support\GatedWrite
+ * @uses   \OCA\OpenRegister\Service\Object\NewDraft
  */
 class ChangeGateListenerDecisionTest extends TestCase {
 
@@ -189,6 +194,20 @@ class ChangeGateListenerDecisionTest extends TestCase {
 		$this->assertSame('sup-1', $this->provisioned[0]['anchor']->objectUuid);
 		$this->assertSame('clerk', $this->provisioned[0]['anchor']->requesterId);
 		$this->assertSame(7, $this->provisioned[0]['anchor']->registerId);
+	}
+
+	public function testARecordWhoseRegisterIsNoIdAnchorsItsSequenceWithoutARegister(): void {
+		$this->installer->method('compile')->willReturn(['templateId' => 't', 'positions' => [['role' => 'r']]]);
+		$new = $this->supplier(['iban' => 'NL02NEW']);
+		$new->setRegister('leveranciers');
+		$old = $this->supplier(['iban' => 'NL01OLD']);
+		$old->setRegister('leveranciers');
+		$event = new ObjectUpdatingEvent(newObject: $new, oldObject: $old);
+
+		$this->listener()->handle($event);
+
+		$this->assertCount(1, $this->provisioned);
+		$this->assertNull($this->provisioned[0]['anchor']->registerId);
 	}
 
 	public function testAHeldCreateAnchorsTheSequenceOnTheReservedUuid(): void {

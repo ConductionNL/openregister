@@ -96,6 +96,7 @@ use RuntimeException;
  * @uses \OCA\OpenRegister\Service\Audit\ActingAgentContext
  * @uses \OCA\OpenRegister\Service\Anonymisation\AnonymisedCopyName
  * @uses \OCA\OpenRegister\Files\Db\PublicationWindow
+ * @uses   \OCA\OpenRegister\Db\AuditTrail\AuditedChangeDetails
  */
 class PublishedDigestTest extends TestCase {
 	use RecordingQueryBuilderTrait;

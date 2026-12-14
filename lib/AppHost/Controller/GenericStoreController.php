@@ -136,17 +136,20 @@ class GenericStoreController extends Controller {
 			// The app aliased the route but declared no `store` block. Report
 			// not_configured rather than 404: the page then renders its
 			// (empty) built-in list instead of reading as a broken endpoint.
-			return new JSONResponse(
-				data: [
-					'outcome' => GenericStoreService::OUTCOME_NOT_CONFIGURED,
-					'cards' => [],
-					'kinds' => [],
-					'builtIn' => [],
-				],
-				statusCode: Http::STATUS_OK
-			);
+			return self::searchFallback(outcome: GenericStoreService::OUTCOME_NOT_CONFIGURED, store: null);
 		}
 
+		return $this->searchOrFallback(store: $store);
+	}//end search()
+
+	/**
+	 * Search the declared store, answering `unreachable` when the catalogue throws.
+	 *
+	 * @param StoreManifest $store The declared store block.
+	 *
+	 * @return JSONResponse 200 with the cards, or with the unreachable outcome.
+	 */
+	private function searchOrFallback(StoreManifest $store): JSONResponse {
 		try {
 			$result = $this->searchFor(store: $store);
 		} catch (Throwable $e) {
@@ -156,17 +159,41 @@ class GenericStoreController extends Controller {
 				message: sprintf('[AppHost\\Store] search failed for %s: %s', $this->appName, $e->getMessage()),
 				context: ['file' => __FILE__, 'line' => __LINE__]
 			);
-			return new JSONResponse(
-				data: [
-					'outcome' => GenericStoreService::OUTCOME_UNREACHABLE,
-					'cards' => [],
-					'kinds' => $store->kinds,
-					'builtIn' => $store->builtIn,
-				],
-				statusCode: Http::STATUS_OK
-			);
+			return self::searchFallback(outcome: GenericStoreService::OUTCOME_UNREACHABLE, store: $store);
 		}
 
+		return $this->searchAnswer(store: $store, result: $result);
+	}//end searchOrFallback()
+
+	/**
+	 * A search answer without cards: no store declared, or the registry did not answer.
+	 *
+	 * @param string             $outcome The generic outcome.
+	 * @param StoreManifest|null $store   The declared store block, null when there is none.
+	 *
+	 * @return JSONResponse 200 with `{outcome, cards, kinds, builtIn}`.
+	 */
+	private static function searchFallback(string $outcome, ?StoreManifest $store): JSONResponse {
+		$data = ['outcome' => $outcome, 'cards' => [], 'kinds' => [], 'builtIn' => []];
+		if ($store !== null) {
+			$data['kinds']   = $store->kinds;
+			$data['builtIn'] = $store->builtIn;
+		}
+
+		return new JSONResponse(data: $data, statusCode: Http::STATUS_OK);
+	}//end searchFallback()
+
+	/**
+	 * The search answer for a store that answered.
+	 *
+	 * @param StoreManifest                                                 $store  The declared store block.
+	 * @param array{outcome: string, cards: array<int, array<string, mixed>>} $result The search result.
+	 *
+	 * @return JSONResponse 200 with `{outcome, cards, kinds, kindNames, builtIn, installed}`.
+	 *
+	 * @spec openspec/changes/store-installed-in/specs/apphost-store-plane/spec.md#requirement-the-store-reports-where-each-item-is-installed
+	 */
+	private function searchAnswer(StoreManifest $store, array $result): JSONResponse {
 		// `kinds` rides back with the cards so the page can offer the filters the
 		// APP declared, rather than a copy kept in its page config. Empty when
 		// the app names none, and the page falls back to the shared vocabulary.
@@ -203,7 +230,7 @@ class GenericStoreController extends Controller {
 			],
 			statusCode: Http::STATUS_OK
 		);
-	}//end search()
+	}//end searchAnswer()
 
 	/**
 	 * A request parameter when it is a string, otherwise null.
@@ -322,24 +349,17 @@ class GenericStoreController extends Controller {
 		$user = $this->services->platform->userSession->getUser();
 
 		if (preg_match(self::SLUG_PATTERN, $slug) !== 1) {
-			return new JSONResponse(
-				data: ['success' => false, 'message' => 'Malformed item slug.'],
-				statusCode: Http::STATUS_BAD_REQUEST
-			);
+			return self::refusal(message: 'Malformed item slug.', status: Http::STATUS_BAD_REQUEST);
 		}
 
-		// Every gate runs before anything is resolved or written.
-		$store = $this->store();
-		$refusal = $this->installRefusal(store: $store, user: $user);
-		if ($refusal !== null) {
-			return $refusal;
-		}
-
-		// Where the install goes: a world, an administration. Only a target
-		// the app declared is accepted; an undeclared one is refused rather
-		// than ignored, so nothing lands somewhere the caller did not ask for.
+		// Every gate runs before anything is resolved or written, the posture
+		// before the target. Where the install goes: a world, an
+		// administration. Only a target the app declared is accepted; an
+		// undeclared one is refused rather than ignored, so nothing lands
+		// somewhere the caller did not ask for.
+		$store   = $this->store();
 		$target  = ($this->stringParam(name: 'target') ?? '');
-		$refusal = $this->targetRefusal(store: $store, target: $target);
+		$refusal = ($this->installRefusal(store: $store, user: $user) ?? $this->targetRefusal(store: $store, target: $target));
 		if ($refusal !== null) {
 			return $refusal;
 		}
@@ -363,17 +383,11 @@ class GenericStoreController extends Controller {
 		}
 
 		if ($store->installTarget->isDeclared() === false) {
-			return new JSONResponse(
-				data: ['success' => false, 'message' => 'This store does not install into a target.'],
-				statusCode: Http::STATUS_BAD_REQUEST
-			);
+			return self::refusal(message: 'This store does not install into a target.', status: Http::STATUS_BAD_REQUEST);
 		}
 
 		if ($store->installTarget->isWellFormed(target: $target) === false) {
-			return new JSONResponse(
-				data: ['success' => false, 'message' => 'Malformed install target.'],
-				statusCode: Http::STATUS_BAD_REQUEST
-			);
+			return self::refusal(message: 'Malformed install target.', status: Http::STATUS_BAD_REQUEST);
 		}
 
 		return null;
@@ -389,10 +403,7 @@ class GenericStoreController extends Controller {
 	 */
 	private function installRefusal(StoreManifest $store, ?IUser $user): ?JSONResponse {
 		if ($store->enabled === false) {
-			return new JSONResponse(
-				data: ['success' => false, 'message' => 'This app declares no store.'],
-				statusCode: Http::STATUS_NOT_FOUND
-			);
+			return self::refusal(message: 'This app declares no store.', status: Http::STATUS_NOT_FOUND);
 		}
 
 		return $this->postureRefusal(store: $store, user: $user);
@@ -412,29 +423,34 @@ class GenericStoreController extends Controller {
 		// the leaf apps; until that lands, treating it as `authenticated`
 		// would quietly install on a weaker gate than the app asked for.
 		if ($store->isInstallAuthEnforceable() === false) {
-			$this->services->platform->logger->error(
-				message: sprintf(
-					'[AppHost\\Store] %s declares an installAuth this engine cannot enforce: %s',
-					$this->appName,
-					$store->installAuth
-				),
-				context: ['file' => __FILE__, 'line' => __LINE__]
-			);
-			return new JSONResponse(
-				data: ['success' => false, 'message' => 'This store declares an install posture this server cannot enforce.'],
-				statusCode: Http::STATUS_FORBIDDEN
-			);
+			$this->logUnenforceablePosture(store: $store);
+			return self::refusal(message: 'This store declares an install posture this server cannot enforce.', status: Http::STATUS_FORBIDDEN);
 		}
 
 		if ($this->mayInstall(store: $store, user: $user) === false) {
-			return new JSONResponse(
-				data: ['success' => false, 'message' => 'Installing a store item requires an administrator.'],
-				statusCode: Http::STATUS_FORBIDDEN
-			);
+			return self::refusal(message: 'Installing a store item requires an administrator.', status: Http::STATUS_FORBIDDEN);
 		}
 
 		return null;
 	}//end postureRefusal()
+
+	/**
+	 * Log that the declared install posture is one this engine cannot enforce.
+	 *
+	 * @param StoreManifest $store The declared store block.
+	 *
+	 * @return void
+	 */
+	private function logUnenforceablePosture(StoreManifest $store): void {
+		$this->services->platform->logger->error(
+			message: sprintf(
+				'[AppHost\\Store] %s declares an installAuth this engine cannot enforce: %s',
+				$this->appName,
+				$store->installAuth
+			),
+			context: ['file' => __FILE__, 'line' => __LINE__]
+		);
+	}//end logUnenforceablePosture()
 
 	/**
 	 * Resolve and install one item through the catalogue that owns it.
@@ -452,10 +468,7 @@ class GenericStoreController extends Controller {
 
 		$item = $this->resolveOrNull(descriptor: $descriptor, slug: $slug);
 		if ($item === null) {
-			return new JSONResponse(
-				data: ['success' => false, 'message' => 'The store item could not be resolved.'],
-				statusCode: Http::STATUS_NOT_FOUND
-			);
+			return self::refusal(message: 'The store item could not be resolved.', status: Http::STATUS_NOT_FOUND);
 		}
 
 		// A configuration bundle is applied by the type that owns it, so that a
@@ -616,41 +629,62 @@ class GenericStoreController extends Controller {
 	public function publish(): JSONResponse {
 		$user = $this->services->platform->userSession->getUser();
 		if ($user === null) {
-			return new JSONResponse(
-				data: ['outcome' => 'unauthenticated', 'slug' => ''],
-				statusCode: Http::STATUS_UNAUTHORIZED
-			);
+			return self::publishAnswer(outcome: 'unauthenticated', status: Http::STATUS_UNAUTHORIZED);
 		}
 
-		$store = $this->store();
+		return $this->publishAs(store: $this->store(), user: $user);
+	}//end publish()
+
+	/**
+	 * Publish the request's item for a signed-in user, once the store and the publish groups admit it.
+	 *
+	 * @param StoreManifest $store The declared store block.
+	 * @param IUser         $user  The signed-in user.
+	 *
+	 * @return JSONResponse `{outcome, slug}`; 403 not admitted, 400 no item.
+	 */
+	private function publishAs(StoreManifest $store, IUser $user): JSONResponse {
 		if ($store->enabled === false) {
-			return new JSONResponse(
-				data: ['outcome' => GenericStoreService::OUTCOME_NOT_CONFIGURED, 'slug' => ''],
-				statusCode: Http::STATUS_OK
-			);
+			return self::publishAnswer(outcome: GenericStoreService::OUTCOME_NOT_CONFIGURED, status: Http::STATUS_OK);
 		}
 
 		$descriptor = $this->descriptor(store: $store);
 		if ($this->services->install->actionAuthorizer->canPublish(descriptor: $descriptor, user: $user) === false) {
-			return new JSONResponse(
-				data: ['outcome' => 'forbidden', 'slug' => ''],
-				statusCode: Http::STATUS_FORBIDDEN
-			);
+			return self::publishAnswer(outcome: 'forbidden', status: Http::STATUS_FORBIDDEN);
 		}
 
 		$item = $this->request->getParam('item');
 		if (is_array($item) === false) {
-			return new JSONResponse(
-				data: ['outcome' => GenericStoreService::OUTCOME_NOT_PUBLISHABLE, 'slug' => ''],
-				statusCode: Http::STATUS_BAD_REQUEST
-			);
+			return self::publishAnswer(outcome: GenericStoreService::OUTCOME_NOT_PUBLISHABLE, status: Http::STATUS_BAD_REQUEST);
 		}
 
-		return new JSONResponse(
-			data: $this->services->sources->storeService->publish(descriptor: $descriptor, payload: $item),
-			statusCode: Http::STATUS_OK
-		);
-	}//end publish()
+		$published = $this->services->sources->storeService->publish(descriptor: $descriptor, payload: $item);
+		return new JSONResponse(data: $published, statusCode: Http::STATUS_OK);
+	}//end publishAs()
+
+	/**
+	 * An install refusal carrying one message.
+	 *
+	 * @param string $message The message.
+	 * @param int    $status  The HTTP status.
+	 *
+	 * @return JSONResponse `{success: false, message}`.
+	 */
+	private static function refusal(string $message, int $status): JSONResponse {
+		return new JSONResponse(data: ['success' => false, 'message' => $message], statusCode: $status);
+	}//end refusal()
+
+	/**
+	 * A publish answer that published nothing.
+	 *
+	 * @param string $outcome The outcome.
+	 * @param int    $status  The HTTP status.
+	 *
+	 * @return JSONResponse `{outcome, slug: ''}`.
+	 */
+	private static function publishAnswer(string $outcome, int $status): JSONResponse {
+		return new JSONResponse(data: ['outcome' => $outcome, 'slug' => ''], statusCode: $status);
+	}//end publishAnswer()
 
 	/**
 	 * The calling app's declared store configuration.

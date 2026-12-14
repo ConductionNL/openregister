@@ -13,13 +13,13 @@ namespace OCA\OpenRegister\Tests\Unit\Service\Audit;
 
 // phpcs:disable CustomSniffs.Functions.NamedParameters.RequireNamedParameters -- PHPUnit positional assertions.
 
-use OCA\OpenRegister\Service\Audit\NamedIdentifier;
-use OCA\OpenRegister\Service\Audit\TokenIdentity;
+use OCA\OpenRegister\Kernel\Contracts\Value\NamedIdentifier;
+use OCA\OpenRegister\Kernel\Contracts\Value\TokenIdentity;
 use PHPUnit\Framework\TestCase;
 
 /**
- * @covers \OCA\OpenRegister\Service\Audit\TokenIdentity
- * @uses \OCA\OpenRegister\Service\Audit\NamedIdentifier
+ * @covers \OCA\OpenRegister\Kernel\Contracts\Value\TokenIdentity
+ * @uses \OCA\OpenRegister\Kernel\Contracts\Value\NamedIdentifier
  */
 final class TokenIdentityWithConsumerTest extends TestCase {
 

@@ -53,6 +53,7 @@ use Symfony\Component\Console\Output\BufferedOutput;
  * @uses \OCA\OpenRegister\Service\UserMigration\RegisterReferences
  * @uses \OCA\OpenRegister\Db\Register
  * @uses \OCA\OpenRegister\Db\Schema
+ * @uses \OCA\OpenRegister\Service\UserMigration\PersonalStateStores
  */
 final class ViewPersonalStateGoldenTest extends TestCase {
 
@@ -313,4 +314,28 @@ final class ViewPersonalStateGoldenTest extends TestCase {
 
 		$this->assertFalse($this->section()->restore(userId: 'carol', row: ['name' => 'Los', 'query' => ['search' => 'x']]));
 	}//end testARowTheStoreRefusesIsNotRestored()
+
+	/**
+	 * Fields of the wrong type restore as their defaults: no query, no presentation, no description, not default.
+	 */
+	public function testARowWithMistypedFieldsRestoresTheirDefaults(): void {
+		$stored = null;
+		$this->views->expects($this->once())->method('insert')->willReturnCallback(
+			static function (View $view) use (&$stored): View {
+				$stored = $view;
+				return $view;
+			}
+		);
+
+		$row = ['query' => 'x', 'presentation' => 'y', 'description' => 5, 'isDefault' => 'yes'];
+
+		$this->assertTrue($this->section()->restore(userId: 'carol', row: $row));
+		$this->assertInstanceOf(View::class, $stored);
+		$this->assertSame('', $stored->getName());
+		$this->assertNull($stored->getDescription());
+		$this->assertSame([], $stored->getQuery());
+		$this->assertNull($stored->getPresentation());
+		$this->assertFalse($stored->getIsDefault());
+		$this->assertFalse($stored->getIsPublic());
+	}//end testARowWithMistypedFieldsRestoresTheirDefaults()
 }//end class

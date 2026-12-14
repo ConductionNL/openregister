@@ -25,6 +25,8 @@ namespace OCA\OpenRegister\Tests\Unit\Service;
 use OCA\OpenRegister\Controller\AutomationRecordsController;
 use OCA\OpenRegister\Db\AutomationRecord;
 use OCA\OpenRegister\Db\AutomationRecordFilter;
+use OCA\OpenRegister\Db\AutomationRecordPage;
+use OCA\OpenRegister\Db\AutomationRecordScope;
 use OCA\OpenRegister\Db\AutomationRecordMapper;
 use OCA\OpenRegister\Db\ObjectEntity;
 use OCA\OpenRegister\Exception\NotAuthorizedException;
@@ -45,6 +47,9 @@ use PHPUnit\Framework\TestCase;
  * @covers \OCA\OpenRegister\Controller\AutomationRecordsController
  * @uses   \OCA\OpenRegister\Db\AutomationRecord
  * @uses   \OCA\OpenRegister\Db\AutomationRecordFilter
+ * @uses   \OCA\OpenRegister\Db\AutomationRecordPage
+ * @uses   \OCA\OpenRegister\Db\AutomationRecordScope
+ * @uses   \OCA\OpenRegister\Db\AutomationRecordWindow
  * @uses   \OCA\OpenRegister\Db\ObjectEntity
  * @uses   \OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindOptions
  * @uses   \OCA\OpenRegister\Kernel\Contracts\Value\BulkBatchDefaults
@@ -105,7 +110,7 @@ final class AutomationRecordServiceTest extends TestCase {
 		$this->mapper->expects($this->once())->method('findFiltered')->willReturn($records);
 		$this->objects->expects($this->never())->method('find');
 
-		$this->assertSame($records, $this->service()->find(new AutomationRecordFilter(keyPrefix: 'aut-')));
+		$this->assertSame($records, $this->service()->find(new AutomationRecordFilter(scope: new AutomationRecordScope(keyPrefix: 'aut-'))));
 	}
 
 	public function testAReaderSeesOnlyRecordsOfObjectsTheyMayRead(): void {
@@ -126,7 +131,7 @@ final class AutomationRecordServiceTest extends TestCase {
 			}
 		);
 
-		$visible = $this->service()->find(new AutomationRecordFilter(limit: 10));
+		$visible = $this->service()->find(new AutomationRecordFilter(page: new AutomationRecordPage(limit: 10)));
 
 		$this->assertCount(2, $visible);
 		$this->assertSame($readable, $visible[0]);
@@ -158,7 +163,7 @@ final class AutomationRecordServiceTest extends TestCase {
 			static fn (int|string $id): ?ObjectEntity => $id === 'mine' ? new ObjectEntity() : null
 		);
 
-		$visible = $this->service()->find(new AutomationRecordFilter(limit: 2));
+		$visible = $this->service()->find(new AutomationRecordFilter(page: new AutomationRecordPage(limit: 2)));
 
 		$this->assertCount(2, $visible);
 		$this->assertSame([0, 2], $offsets);

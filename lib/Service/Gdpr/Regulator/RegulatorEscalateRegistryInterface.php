@@ -22,10 +22,12 @@ declare(strict_types=1);
 
 namespace OCA\OpenRegister\Service\Gdpr\Regulator;
 
+use OCA\OpenRegister\Kernel\Contracts\Compliance\RegulatorEscalateProviderIdsInterface;
+
 /**
  * The registered regulator-escalation providers, resolved by id.
  */
-interface RegulatorEscalateRegistryInterface {
+interface RegulatorEscalateRegistryInterface extends RegulatorEscalateProviderIdsInterface {
 
 	/**
 	 * Resolve the regulator provider for a pack selector, FAIL-CLOSED.

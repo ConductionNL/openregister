@@ -105,51 +105,87 @@ class MigrateRenamedFlowNodeTypes implements IRepairStep {
 	 * @spec openspec/specs/flow-engine/spec.md
 	 */
 	public function run(IOutput $output): void {
-		$renamed = $this->renamedTypes();
-		if ($renamed === []) {
+		if ($this->renamedTypes() === []) {
 			$output->info('OpenRegister: no flow node types are aliased — nothing to rewrite.');
 			return;
 		}
 
+		$mapper = $this->resolveMapper();
+		if ($mapper !== null) {
+			$this->rewriteAllPages(mapper: $mapper, output: $output);
+		}
+	}//end run()
+
+	/**
+	 * The flow mapper, or null when flow storage is not available yet (logged).
+	 *
+	 * @return FlowMapperInterface|null The mapper, or null to skip the step.
+	 */
+	private function resolveMapper(): ?FlowMapperInterface {
 		try {
-			$mapper = $this->container->get(FlowMapperInterface::class);
+			return $this->container->get(FlowMapperInterface::class);
 		} catch (Throwable $e) {
 			$this->logger->info(
 				'[MigrateRenamedFlowNodeTypes] flow storage unavailable, skipping: ' . $e->getMessage()
 			);
-			return;
+			return null;
 		}
+	}//end resolveMapper()
 
+	/**
+	 * Rewrite every flow page by page, then report; a failed read stops without a report.
+	 *
+	 * @param FlowMapperInterface $mapper The flow mapper.
+	 * @param IOutput             $output Migration output.
+	 *
+	 * @return void
+	 */
+	private function rewriteAllPages(FlowMapperInterface $mapper, IOutput $output): void {
 		$rewrite = new FlowNodeTypeRewrite(mapper: $mapper, output: $output);
-		$offset = 0;
-
-		while (true) {
+		for ($offset = 0; true; $offset += self::PAGE_SIZE) {
 			try {
 				$flows = $mapper->findAllFlows(query: new ListQuery(limit: self::PAGE_SIZE, offset: $offset));
 			} catch (Throwable $e) {
-				$output->warning('OpenRegister: could not read flows to rewrite node types: ' . $e->getMessage());
-				$this->logger->warning('[MigrateRenamedFlowNodeTypes] read failed: ' . $e->getMessage());
+				$this->reportReadFailure(output: $output, error: $e);
 				return;
 			}
 
-			if ($flows === []) {
+			if ($this->rewritePage(rewrite: $rewrite, flows: $flows) === false) {
 				break;
 			}
-
-			foreach ($flows as $flow) {
-				$rewrite->rewriteFlow(flow: $flow);
-			}
-
-			if (count($flows) < self::PAGE_SIZE) {
-				break;
-			}
-
-			$offset += self::PAGE_SIZE;
-		}//end while
+		}
 
 		$rewrite->report();
+	}//end rewriteAllPages()
 
-	}//end run()
+	/**
+	 * Rewrite one page of flows.
+	 *
+	 * @param FlowNodeTypeRewrite $rewrite The rewrite that counts what it changed.
+	 * @param array<int, mixed>   $flows   One page of flows.
+	 *
+	 * @return bool Whether the page was full (another page may follow).
+	 */
+	private function rewritePage(FlowNodeTypeRewrite $rewrite, array $flows): bool {
+		foreach ($flows as $flow) {
+			$rewrite->rewriteFlow(flow: $flow);
+		}
+
+		return count($flows) >= self::PAGE_SIZE;
+	}//end rewritePage()
+
+	/**
+	 * Report a failed page read to the migration output and the log.
+	 *
+	 * @param IOutput   $output Migration output.
+	 * @param Throwable $error  The read failure.
+	 *
+	 * @return void
+	 */
+	private function reportReadFailure(IOutput $output, Throwable $error): void {
+		$output->warning('OpenRegister: could not read flows to rewrite node types: ' . $error->getMessage());
+		$this->logger->warning('[MigrateRenamedFlowNodeTypes] read failed: ' . $error->getMessage());
+	}//end reportReadFailure()
 
 	/**
 	 * The rename map: a compiled-in constant on the registry's interface, not

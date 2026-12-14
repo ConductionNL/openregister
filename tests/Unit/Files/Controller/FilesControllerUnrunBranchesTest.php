@@ -33,6 +33,7 @@ use OCA\OpenRegister\Files\Service\File\ObjectFileAccess;
 use OCA\OpenRegister\Files\Service\File\OfficeSessionService;
 use OCA\OpenRegister\Service\File\DocumentStoreMoving;
 use OCA\OpenRegister\Service\File\FetchedFile;
+use OCA\OpenRegister\Service\File\FileUpload;
 use OCA\OpenRegister\Service\FileService;
 use OCA\OpenRegister\Service\ObjectService;
 use OCA\OpenRegister\Tests\Unit\Controller\Support\FilesControllerFactory;
@@ -163,7 +164,10 @@ class FilesControllerUnrunBranchesTest extends TestCase {
 
 	public function testAFileFromAUrlWithoutAUrlSourceIsRefusedWith400(): void {
 		try {
-			$this->call($this->controller(), 'addFetchedFile', [new ObjectEntity(), 'a.pdf', 'https://example.test/a.pdf', false, []]);
+			$request = $this->createMock(IRequest::class);
+			$request->method('getParams')->willReturn(['name' => 'a.pdf', 'source' => ['url' => 'https://example.test/a.pdf']]);
+			$posted = new FileUpload(fileName: 'a.pdf', content: '', share: false, tags: []);
+			$this->call($this->controller(request: $request), 'addFetchedFile', [new ObjectEntity(), $posted]);
 			$this->fail('A URL file without a URL source must be refused.');
 		} catch (\Exception $e) {
 			$this->assertSame('Creating a file from a URL is not available', $e->getMessage());
@@ -220,7 +224,7 @@ class FilesControllerUnrunBranchesTest extends TestCase {
 		$page = $this->call(
 			$this->controller(officeSessionService: $office),
 			'withOfficeUrls',
-			[new FileObjectRoute(register: 'reg', schema: 'schema', id: 'obj-1'), null, ['results' => ['junk', ['id' => 5, 'type' => 'text/plain']]]]
+			[new FileObjectRoute(register: 'reg', schema: 'schema', id: 'obj-1'), ['results' => ['junk', ['id' => 5, 'type' => 'text/plain']]]]
 		);
 
 		$this->assertSame(['junk', ['id' => 5, 'type' => 'text/plain', 'officeUrl' => '/office/5']], $page['results']);

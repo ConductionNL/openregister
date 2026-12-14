@@ -34,10 +34,21 @@ export function linkState(link, now = new Date()) {
 	if (link.disabled) {
 		return 'off'
 	}
-	if (link.expiresAt && new Date(link.expiresAt).getTime() <= now.getTime()) {
+	if (hasExpired(link, now)) {
 		return 'expired'
 	}
 	return 'active'
+}
+
+/**
+ * Whether a link's expiry has passed; a link without one never expires.
+ *
+ * @param {object} link A link as `GET /api/access-links` returns it.
+ * @param {Date} now The moment to judge expiry against.
+ * @return {boolean} True once expired.
+ */
+function hasExpired(link, now) {
+	return Boolean(link.expiresAt) && new Date(link.expiresAt).getTime() <= now.getTime()
 }
 
 /**
@@ -45,21 +56,37 @@ export function linkState(link, now = new Date()) {
  * can never answer again, and the owner has nothing left to do with them.
  *
  * @param {Array<object>} links Every link the caller minted.
- * @param {string} subjectType `object`, `view` or `file`.
- * @param {string} subjectId The subject id.
+ * @param {{subjectType: string, subjectId: string}} subject The subject: its
+ *   type (`object`, `view` or `file`) and id.
  * @return {Array<object>} The matching links.
  */
-export function linksForSubject(links, subjectType, subjectId) {
+export function linksForSubject(links, subject) {
 	return (links || [])
-		.filter(
-			(link) =>
-				link.subjectType === subjectType
-				&& String(link.subjectId) === String(subjectId)
-				&& !link.revokedAt,
-		)
-		.sort((a, b) =>
-			String(b.created || '').localeCompare(String(a.created || '')),
-		)
+		.filter((link) => isLiveLinkOver(link, subject))
+		.sort((a, b) => createdOf(b).localeCompare(createdOf(a)))
+}
+
+/**
+ * Whether a link is over the subject and not revoked.
+ *
+ * @param {object} link A link.
+ * @param {{subjectType: string, subjectId: string}} subject The subject.
+ * @return {boolean} True for a live link over the subject.
+ */
+function isLiveLinkOver(link, subject) {
+	return link.subjectType === subject.subjectType
+		&& String(link.subjectId) === String(subject.subjectId)
+		&& !link.revokedAt
+}
+
+/**
+ * When a link was minted, as sortable text; empty when unknown.
+ *
+ * @param {object} link A link.
+ * @return {string} The creation timestamp.
+ */
+function createdOf(link) {
+	return String(link.created || '')
 }
 
 /**
@@ -229,6 +256,29 @@ export function passwordOptions(password) {
 }
 
 /**
+ * The kind of a value, as the printers are keyed: `empty`, `list` or its type.
+ *
+ * @param {unknown} value The value.
+ * @return {string} The kind.
+ */
+function valueKind(value) {
+	if (value === null || value === undefined) {
+		return 'empty'
+	}
+	return Array.isArray(value) ? 'list' : typeof value
+}
+
+/**
+ * How each kind of value is printed; any other kind is printed as a string.
+ */
+const PRINTERS = {
+	empty: () => '',
+	list: (value) => printableList(value),
+	object: (value) => printableRecord(value),
+	boolean: (value) => (value ? '✓' : '✗'),
+}
+
+/**
  * A value as a person reads it: text, never JSON. Lists are joined, nested
  * objects become "field: value" pairs, and metadata keys stay out.
  *
@@ -236,19 +286,8 @@ export function passwordOptions(password) {
  * @return {string} The printable value.
  */
 export function printable(value) {
-	if (value === null || value === undefined) {
-		return ''
-	}
-	if (Array.isArray(value)) {
-		return printableList(value)
-	}
-	if (typeof value === 'object') {
-		return printableRecord(value)
-	}
-	if (typeof value === 'boolean') {
-		return value ? '✓' : '✗'
-	}
-	return String(value)
+	const kind = valueKind(value)
+	return Object.hasOwn(PRINTERS, kind) ? PRINTERS[kind](value) : String(value)
 }
 
 /**

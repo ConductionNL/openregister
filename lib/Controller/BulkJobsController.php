@@ -183,6 +183,17 @@ class BulkJobsController extends Controller {
 			return $this->authRequired();
 		}
 
+		return $this->jobList(jobs: $this->visibleJobs(uid: $uid));
+	}//end index()
+
+	/**
+	 * The page of jobs the index lists: every job for an admin asking for all, else the caller's own.
+	 *
+	 * @param string $uid The signed-in user.
+	 *
+	 * @return BulkJob[] The jobs on the requested page.
+	 */
+	private function visibleJobs(string $uid): array {
 		$state = $this->request->getParam('state');
 		$limit = $this->pageSize(value: $this->request->getParam('limit'), fallback: 50);
 		$offset = $this->pageOffset(value: $this->request->getParam('offset'));
@@ -192,15 +203,11 @@ class BulkJobsController extends Controller {
 		// Two arms, each running exactly one query, and an early return
 		// rather than an else so neither arm can fall into the other.
 		if ($wantsAll === true && $this->isAdmin() === true) {
-			return $this->jobList(
-				jobs: $this->jobMapper->findJobs(query: new ListQuery(limit: $limit, offset: $offset, filters: ['state' => $state]))
-			);
+			return $this->jobMapper->findJobs(query: new ListQuery(limit: $limit, offset: $offset, filters: ['state' => $state]));
 		}
 
-		return $this->jobList(
-			jobs: $this->jobMapper->findByActor(startedBy: $uid, state: $state, limit: $limit, offset: $offset)
-		);
-	}//end index()
+		return $this->jobMapper->findByActor(startedBy: $uid, state: $state, limit: $limit, offset: $offset);
+	}//end visibleJobs()
 
 	/**
 	 * Serialise a page of jobs.
@@ -254,22 +261,8 @@ class BulkJobsController extends Controller {
 			return $this->authRequired();
 		}
 
-		$action = (string)$this->request->getParam('action', '');
-		$parameters = $this->arrayParam(name: 'parameters');
-		$selection = $this->arrayParam(name: 'selection');
-		$justification = $this->nullableString(value: $this->request->getParam('justification'));
-		$register = $this->nullableInt(value: $this->request->getParam('register'));
-		$schema = $this->nullableInt(value: $this->request->getParam('schema'));
-
 		try {
-			$job = $this->service->createFromRequest(
-				request: new BulkJobRequest(
-					call: $this->service->actionCall(actionId: $action, parameters: $parameters),
-					selection: $this->service->selection(criteria: $selection, registerId: $register, schemaId: $schema),
-					actorUid: $uid,
-					justification: $justification
-				)
-			);
+			$job = $this->service->createFromRequest(request: $this->bulkJobRequest(uid: $uid));
 		} catch (BulkJobRefusedException $exception) {
 			return $this->refusal(exception: $exception);
 		} catch (InvalidArgumentException $exception) {
@@ -278,6 +271,30 @@ class BulkJobsController extends Controller {
 
 		return new JSONResponse(data: $job->jsonSerialize(), statusCode: 201);
 	}//end create()
+
+	/**
+	 * The create request built from the request parameters.
+	 *
+	 * @param string $uid The signed-in user starting the job.
+	 *
+	 * @return BulkJobRequest The request.
+	 *
+	 * @throws InvalidArgumentException When the action or selection is not valid.
+	 */
+	private function bulkJobRequest(string $uid): BulkJobRequest {
+		$action = (string)$this->request->getParam('action', '');
+		$parameters = $this->arrayParam(name: 'parameters');
+		$selection = $this->arrayParam(name: 'selection');
+		$register = $this->nullableInt(value: $this->request->getParam('register'));
+		$schema = $this->nullableInt(value: $this->request->getParam('schema'));
+
+		return new BulkJobRequest(
+			call: $this->service->actionCall(actionId: $action, parameters: $parameters),
+			selection: $this->service->selection(criteria: $selection, registerId: $register, schemaId: $schema),
+			actorUid: $uid,
+			justification: $this->justification()
+		);
+	}//end bulkJobRequest()
 
 	/**
 	 * Commit a previewed job.
@@ -297,25 +314,34 @@ class BulkJobsController extends Controller {
 		}
 
 		if ($job->getState() !== BulkJob::STATE_PREVIEWED) {
-			return new JSONResponse(
-				data: [
-					'error' => 'Only a previewed job can be committed. This one is '.$job->getState().'.',
-					'state' => $job->getState(),
-				],
-				statusCode: 409
-			);
+			return $this->notPreviewed(job: $job);
 		}
 
-		$justification = $this->nullableString(value: $this->request->getParam('justification'));
-
 		try {
-			$committed = $this->service->commit(job: $job, justification: $justification);
+			$committed = $this->service->commit(job: $job, justification: $this->justification());
 		} catch (BulkJobRefusedException $exception) {
 			return $this->refusal(exception: $exception);
 		}
 
 		return new JSONResponse(data: $committed->jsonSerialize(), statusCode: 202);
 	}//end commit()
+
+	/**
+	 * The 409 for committing a job that is not in the previewed state.
+	 *
+	 * @param BulkJob $job The job.
+	 *
+	 * @return JSONResponse The conflict response naming the job's state.
+	 */
+	private function notPreviewed(BulkJob $job): JSONResponse {
+		return new JSONResponse(
+			data: [
+				'error' => 'Only a previewed job can be committed. This one is '.$job->getState().'.',
+				'state' => $job->getState(),
+			],
+			statusCode: 409
+		);
+	}//end notPreviewed()
 
 	/**
 	 * Ask a job to stop before its next object.
@@ -447,7 +473,19 @@ class BulkJobsController extends Controller {
 			return $this->authRequired();
 		}
 
-		$justification = $this->nullableString(value: $this->request->getParam('justification'));
+		return $this->startReversal(job: $job, uid: $uid);
+	}//end reverse()
+
+	/**
+	 * Start the reversal of a job the caller may read.
+	 *
+	 * @param BulkJob $job The job to reverse.
+	 * @param string  $uid The signed-in user.
+	 *
+	 * @return JSONResponse 201 with the reversal job, 422 when refused, 400 when invalid.
+	 */
+	private function startReversal(BulkJob $job, string $uid): JSONResponse {
+		$justification = $this->justification();
 
 		try {
 			$created = $this->reversal->reverse(request: new ReversalRequest(original: $job, actorUid: $uid, justification: $justification));
@@ -458,7 +496,7 @@ class BulkJobsController extends Controller {
 		}
 
 		return new JSONResponse(data: $created->jsonSerialize(), statusCode: 201);
-	}//end reverse()
+	}//end startReversal()
 
 	/**
 	 * A page of the job's per-object outcomes.
@@ -478,14 +516,7 @@ class BulkJobsController extends Controller {
 			return $job;
 		}
 
-		$outcome = $this->nullableString(value: $this->request->getParam('outcome'));
-		$limit = $this->pageSize(value: $this->request->getParam('limit'), fallback: 100);
-		$offset = $this->pageOffset(value: $this->request->getParam('offset'));
-
-		$members = $this->service->members(
-			job: $job,
-			filter: new OutcomeFilter(outcome: $outcome, page: new QueryPage(limit: $limit, offset: $offset))
-		);
+		$members = $this->service->members(job: $job, filter: $this->memberFilter());
 
 		return new JSONResponse(
 			data: [
@@ -494,6 +525,19 @@ class BulkJobsController extends Controller {
 			]
 		);
 	}//end members()
+
+	/**
+	 * The outcome filter and page of the members request.
+	 *
+	 * @return OutcomeFilter The filter.
+	 */
+	private function memberFilter(): OutcomeFilter {
+		$outcome = $this->nullableString(value: $this->request->getParam('outcome'));
+		$limit = $this->pageSize(value: $this->request->getParam('limit'), fallback: 100);
+		$offset = $this->pageOffset(value: $this->request->getParam('offset'));
+
+		return new OutcomeFilter(outcome: $outcome, page: new QueryPage(limit: $limit, offset: $offset));
+	}//end memberFilter()
 
 	/**
 	 * The whole outcome as a file, skipped members and reasons included.
@@ -513,6 +557,21 @@ class BulkJobsController extends Controller {
 			return $job;
 		}
 
+		return new DataDownloadResponse(
+			data: implode("\n", $this->csvRows(job: $job))."\n",
+			filename: 'bulk-job-'.$job->getUuid().'.csv',
+			contentType: 'text/csv'
+		);
+	}//end download()
+
+	/**
+	 * The CSV lines of every member of a job, header first, read a page at a time.
+	 *
+	 * @param BulkJob $job The job.
+	 *
+	 * @return string[] The lines, without line endings.
+	 */
+	private function csvRows(BulkJob $job): array {
 		$rows = ["object,outcome,reason,schema version,added at commit"];
 		$offset = 0;
 		$more = true;
@@ -524,32 +583,38 @@ class BulkJobsController extends Controller {
 			$more = (count($page) === self::MAX_PAGE);
 
 			foreach ($page as $member) {
-				$grown = 'no';
-				if ($member->getAddedAtCommit() === true) {
-					$grown = 'yes';
-				}
-
-				$rows[] = implode(
-					',',
-					[
-						$this->csvCell(value: $member->getObjectUuid()),
-						$this->csvCell(value: $member->getOutcome()),
-						$this->csvCell(value: $member->getReason()),
-						$this->csvCell(value: $member->getSchemaVersion()),
-						$this->csvCell(value: $grown),
-					]
-				);
+				$rows[] = $this->csvRow(member: $member);
 			}
 
 			$offset += self::MAX_PAGE;
 		}//end while
 
-		return new DataDownloadResponse(
-			data: implode("\n", $rows)."\n",
-			filename: 'bulk-job-'.$job->getUuid().'.csv',
-			contentType: 'text/csv'
-		);
-	}//end download()
+		return $rows;
+	}//end csvRows()
+
+	/**
+	 * One member as a CSV line.
+	 *
+	 * @param BulkJobMember $member The member.
+	 *
+	 * @return string The quoted cells, comma separated.
+	 */
+	private function csvRow(BulkJobMember $member): string {
+		$grown = 'no';
+		if ($member->getAddedAtCommit() === true) {
+			$grown = 'yes';
+		}
+
+		$cells = [
+			$member->getObjectUuid(),
+			$member->getOutcome(),
+			$member->getReason(),
+			$member->getSchemaVersion(),
+			$grown,
+		];
+
+		return implode(',', array_map(fn (?string $value): string => $this->csvCell(value: $value), $cells));
+	}//end csvRow()
 
 	/**
 	 * Load a job the caller may read, or the response that refuses them.
@@ -688,6 +753,15 @@ class BulkJobsController extends Controller {
 
 		return (int)max(0, (int)$value);
 	}//end pageOffset()
+
+	/**
+	 * The optional justification parameter.
+	 *
+	 * @return string|null The justification, or null when none was sent.
+	 */
+	private function justification(): ?string {
+		return $this->nullableString(value: $this->request->getParam('justification'));
+	}//end justification()
 
 	/**
 	 * Read an optional string parameter.

@@ -134,12 +134,18 @@ class DeleteObjectScopedTest extends TestCase {
 		$this->integrityService = $this->createMock(ReferentialIntegrityService::class);
 
 		$this->handler = new DeleteObject(
-			$this->objectMapper,
-			$this->cacheHandler,
-			new \OCA\OpenRegister\Service\Object\AuditRecording($this->auditTrailMapper, $this->logger),
-			$this->settingsService,
-			new \OCA\OpenRegister\Service\Object\DeletionIntegrity($this->integrityService, $this->createMock(IDBConnection::class)),
-			new \OCA\OpenRegister\Service\Object\DeletionAttribution($this->userSession, $this->createMock(OrganisationMapper::class), $this->logger)
+			store: new \OCA\OpenRegister\Service\Object\DeletionStore(
+				objectEntityMapper: $this->objectMapper,
+				cacheHandler: $this->cacheHandler
+			),
+			recording: new \OCA\OpenRegister\Service\Object\DeletionRecording(
+				audit: new \OCA\OpenRegister\Service\Object\AuditRecording($this->auditTrailMapper, $this->logger),
+				settingsService: $this->settingsService,
+				attribution: new \OCA\OpenRegister\Service\Object\DeletionAttribution($this->userSession, $this->createMock(OrganisationMapper::class), $this->logger)
+			),
+			checks: new \OCA\OpenRegister\Service\Object\DeletionChecks(
+				integrity: new \OCA\OpenRegister\Service\Object\DeletionIntegrity($this->integrityService, $this->createMock(IDBConnection::class))
+			)
 		);
 
 	}//end setUp()

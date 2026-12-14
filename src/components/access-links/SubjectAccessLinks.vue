@@ -160,37 +160,44 @@ function blankLinkForm() {
 export const SUBJECT_TYPES = ['object', 'view', 'file']
 
 /**
+ * Per subject type, a function returning its intro and empty-list texts.
+ * Functions, so the texts are translated when asked for, not at import.
+ */
+const SUBJECT_TEXTS = {
+	object: () => ({
+		intro: t(
+			'openregister',
+			'A link gives someone without an account access to this object. It expires on the chosen date and every use is recorded.',
+		),
+		empty: t('openregister', 'No links to this object yet.'),
+	}),
+	view: () => ({
+		intro: t(
+			'openregister',
+			'A link gives someone without an account access to this view. It expires on the chosen date and every use is recorded.',
+		),
+		empty: t('openregister', 'No links to this view yet.'),
+	}),
+	file: () => ({
+		intro: t(
+			'openregister',
+			'A link gives someone without an account access to this file. It expires on the chosen date and every use is recorded.',
+		),
+		empty: t('openregister', 'No links to this file yet.'),
+	}),
+}
+
+/**
  * The intro and empty-list texts for one subject type.
  *
  * @param {string} subjectType `object`, `view` or `file`.
  * @return {{intro: string, empty: string}} The texts.
  */
 export function subjectTexts(subjectType) {
-	if (subjectType === 'view') {
-		return {
-			intro: t(
-				'openregister',
-				'A link gives someone without an account access to this view. It expires on the chosen date and every use is recorded.',
-			),
-			empty: t('openregister', 'No links to this view yet.'),
-		}
-	}
-	if (subjectType === 'file') {
-		return {
-			intro: t(
-				'openregister',
-				'A link gives someone without an account access to this file. It expires on the chosen date and every use is recorded.',
-			),
-			empty: t('openregister', 'No links to this file yet.'),
-		}
-	}
-	return {
-		intro: t(
-			'openregister',
-			'A link gives someone without an account access to this object. It expires on the chosen date and every use is recorded.',
-		),
-		empty: t('openregister', 'No links to this object yet.'),
-	}
+	const texts = Object.hasOwn(SUBJECT_TEXTS, subjectType)
+		? SUBJECT_TEXTS[subjectType]
+		: SUBJECT_TEXTS.object
+	return texts()
 }
 
 /**
@@ -248,7 +255,10 @@ export default {
 		 * @return {Array<object>} The caller's links to this subject.
 		 */
 		links() {
-			return linksForSubject(this.allLinks, this.subjectType, this.subjectId)
+			return linksForSubject(this.allLinks, {
+				subjectType: this.subjectType,
+				subjectId: this.subjectId,
+			})
 		},
 
 		/**

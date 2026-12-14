@@ -122,20 +122,44 @@ class DetectionPolicy implements DetectionPolicyInterface {
 			$this->missedAlwaysTerms(index: $index, text: $text, detected: $detected, requestRef: $requestRef)
 		);
 
+		return $this->attachMatches(index: $index, detected: $detected, requestRef: $requestRef);
+	}//end apply()
+
+	/**
+	 * Attach the matching rule, under `policyMatch`, to every detection that matches one.
+	 *
+	 * @param PolicyIndex                      $index      The term lists.
+	 * @param array<int, array<string, mixed>> $detected   The detections, the added ones included.
+	 * @param string|null                      $requestRef The request of the call.
+	 *
+	 * @return array<int, array<string, mixed>> The detections, a match under `policyMatch`.
+	 */
+	private function attachMatches(PolicyIndex $index, array $detected, ?string $requestRef): array {
 		foreach ($detected as $position => $detection) {
 			$match = $this->matchDetection(index: $index, detection: $detection, requestRef: $requestRef);
 			if ($match !== null) {
-				$detected[$position]['policyMatch'] = [
-					'rule' => $match->rule->uuid,
-					'decision' => $match->decision(),
-					'bases' => $match->rule->bases,
-					'matched' => $match->matchedUuids(),
-				];
+				$detected[$position]['policyMatch'] = self::policyMatchOf(match: $match);
 			}
 		}
 
 		return $detected;
-	}//end apply()
+	}//end attachMatches()
+
+	/**
+	 * The `policyMatch` attached to a matched detection.
+	 *
+	 * @param PolicyMatch $match The match.
+	 *
+	 * @return array{rule: mixed, decision: mixed, bases: mixed, matched: mixed} Rule, decision, bases and matched uuids.
+	 */
+	private static function policyMatchOf(PolicyMatch $match): array {
+		return [
+			'rule' => $match->rule->uuid,
+			'decision' => $match->decision(),
+			'bases' => $match->rule->bases,
+			'matched' => $match->matchedUuids(),
+		];
+	}//end policyMatchOf()
 
 	/**
 	 * What the organisation's patterns find that the method did not already report as that type.
@@ -151,6 +175,27 @@ class DetectionPolicy implements DetectionPolicyInterface {
 	 * @spec openspec/changes/archive/2026-12-05-redaction-policy-as-data/specs/redaction-policy/spec.md#requirement-an-officers-own-pattern-runs-beside-the-model-req-rpd-004
 	 */
 	private function patternDetections(string $text, array $detected): array {
+		$added = [];
+		foreach ($this->patternFindings(text: $text) as $found) {
+			$type = strtoupper($found['entityType']);
+			if (self::isCovered(start: $found['start'], end: $found['end'], detected: array_merge($detected, $added), type: $type) === true) {
+				continue;
+			}
+
+			$added[] = self::patternDetection(found: $found, type: $type);
+		}
+
+		return $added;
+	}//end patternDetections()
+
+	/**
+	 * What the organisation's patterns find in the text; none without a runner or patterns.
+	 *
+	 * @param string $text The text.
+	 *
+	 * @return array<int, array<string, mixed>> The runner's findings.
+	 */
+	private function patternFindings(string $text): array {
 		if ($this->runner === null) {
 			return [];
 		}
@@ -161,34 +206,49 @@ class DetectionPolicy implements DetectionPolicyInterface {
 		}
 
 		$run = $this->runner->run(patterns: $patterns, text: $text);
-		if ($run['failed'] !== []) {
-			$this->logger?->warning(
-				message: '[DetectionPolicy] A detection pattern could not run on this text',
-				context: ['failed' => $run['failed']]
-			);
+		$this->logFailedPatterns(failed: $run['failed']);
+
+		return $run['detections'];
+	}//end patternFindings()
+
+	/**
+	 * Report the patterns that could not run on this text, by slug.
+	 *
+	 * @param array<int|string, mixed> $failed The failed patterns; nothing is logged when empty.
+	 *
+	 * @return void
+	 */
+	private function logFailedPatterns(array $failed): void {
+		if ($failed === []) {
+			return;
 		}
 
-		$added = [];
-		foreach ($run['detections'] as $found) {
-			$type = strtoupper($found['entityType']);
-			if (self::isCovered(start: $found['start'], end: $found['end'], detected: array_merge($detected, $added), type: $type) === true) {
-				continue;
-			}
+		$this->logger?->warning(
+			message: '[DetectionPolicy] A detection pattern could not run on this text',
+			context: ['failed' => $failed]
+		);
+	}//end logFailedPatterns()
 
-			$added[] = [
-				'type' => $type,
-				'value' => $found['text'],
-				'position_start' => $found['start'],
-				'position_end' => $found['end'],
-				'confidence' => $found['confidence'],
-				'source' => 'pattern',
-				'detectionMethod' => $found['detectionMethod'],
-				'bases' => $found['bases'],
-			];
-		}
-
-		return $added;
-	}//end patternDetections()
+	/**
+	 * A pattern's finding as a detection in the method's shape.
+	 *
+	 * @param array<string, mixed> $found A finding of the runner.
+	 * @param string               $type  Its entity type, upper case.
+	 *
+	 * @return array<string, mixed>
+	 */
+	private static function patternDetection(array $found, string $type): array {
+		return [
+			'type' => $type,
+			'value' => $found['text'],
+			'position_start' => $found['start'],
+			'position_end' => $found['end'],
+			'confidence' => $found['confidence'],
+			'source' => 'pattern',
+			'detectionMethod' => $found['detectionMethod'],
+			'bases' => $found['bases'],
+		];
+	}//end patternDetection()
 
 	/**
 	 * The always-term occurrences in the text that no detection covers, as detections.
@@ -205,24 +265,35 @@ class DetectionPolicy implements DetectionPolicyInterface {
 	private function missedAlwaysTerms(PolicyIndex $index, string $text, array $detected, ?string $requestRef): array {
 		$added = [];
 		foreach ($this->matcher->findAlwaysTerms(index: $index, text: $text, requestRef: $requestRef) as $occurrence) {
-			$start = strlen(mb_substr($text, 0, $occurrence['start']));
-			$end   = ($start + strlen($occurrence['text']));
-			if (self::isCovered(start: $start, end: $end, detected: array_merge($detected, $added)) === true) {
-				continue;
+			$detection = self::alwaysTermDetection(occurrence: $occurrence, text: $text);
+			$covered   = self::isCovered(start: $detection['position_start'], end: $detection['position_end'], detected: array_merge($detected, $added));
+			if ($covered === false) {
+				$added[] = $detection;
 			}
-
-			$added[] = [
-				'type' => strtoupper((string) ($occurrence['entityType'] ?? self::DEFAULT_ENTITY_TYPE)),
-				'value' => $occurrence['text'],
-				'position_start' => $start,
-				'position_end' => $end,
-				'confidence' => 1.0,
-				'source' => 'policy',
-			];
 		}
 
 		return $added;
 	}//end missedAlwaysTerms()
+
+	/**
+	 * An always-term occurrence as a detection, its character offsets turned into byte offsets.
+	 *
+	 * @param array<string, mixed> $occurrence The occurrence (start in characters, text, entityType).
+	 * @param string               $text       The text it was found in.
+	 *
+	 * @return array{type: string, value: mixed, position_start: int, position_end: int, confidence: float, source: string}
+	 */
+	private static function alwaysTermDetection(array $occurrence, string $text): array {
+		$start = strlen(mb_substr($text, 0, $occurrence['start']));
+		return [
+			'type' => strtoupper((string) ($occurrence['entityType'] ?? self::DEFAULT_ENTITY_TYPE)),
+			'value' => $occurrence['text'],
+			'position_start' => $start,
+			'position_end' => ($start + strlen($occurrence['text'])),
+			'confidence' => 1.0,
+			'source' => 'policy',
+		];
+	}//end alwaysTermDetection()
 
 	/**
 	 * Whether a span overlaps a detection already there (of that type, when one is named).
@@ -264,19 +335,30 @@ class DetectionPolicy implements DetectionPolicyInterface {
 		$value       = (string) ($detection['value'] ?? '');
 		$identifiers = self::identifiers(type: $type, value: $value);
 
-		$match = $this->matcher->match(index: $index, text: $value, entityType: $type, identifiers: $identifiers, requestRef: $requestRef);
-		if ($match === null && isset(self::TYPE_ALIASES[$type]) === true) {
-			$match = $this->matcher->match(
-				index: $index,
-				text: $value,
-				entityType: self::TYPE_ALIASES[$type],
-				identifiers: $identifiers,
-				requestRef: $requestRef
-			);
+		foreach (self::typeNames(type: $type) as $entityType) {
+			$match = $this->matcher->match(index: $index, text: $value, entityType: $entityType, identifiers: $identifiers, requestRef: $requestRef);
+			if ($match !== null) {
+				return $match;
+			}
 		}
 
-		return $match;
+		return null;
 	}//end matchDetection()
+
+	/**
+	 * The type names a rule may use for a detected type: its own, then its alias.
+	 *
+	 * @param string $type The detected type, upper case.
+	 *
+	 * @return list<string>
+	 */
+	private static function typeNames(string $type): array {
+		if (isset(self::TYPE_ALIASES[$type]) === true) {
+			return [$type, self::TYPE_ALIASES[$type]];
+		}
+
+		return [$type];
+	}//end typeNames()
 
 	/**
 	 * The identifiers resolved for a detection: the digits of a detected BSN or KVK number.

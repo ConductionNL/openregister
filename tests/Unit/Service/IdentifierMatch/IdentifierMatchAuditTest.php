@@ -31,6 +31,8 @@ use OCA\OpenRegister\Kernel\Contracts\Core\PlacedAuditEntry;
 use OCA\OpenRegister\Kernel\Contracts\ObjectOperationsInterface;
 use OCA\OpenRegister\Kernel\Contracts\SemanticProvidersInterface;
 use OCA\OpenRegister\Service\IdentifierMatch\IdentifierMatchAudit;
+use OCA\OpenRegister\Service\IdentifierMatch\IdentifierMatchOptions;
+use OCA\OpenRegister\Service\IdentifierMatch\IdentifierMatchReads;
 use OCA\OpenRegister\Service\IdentifierMatch\IdentifierMatchService;
 use OCA\OpenRegister\Service\Rbac\ExplicitReveal;
 use OCA\OpenRegister\Service\Rbac\IdentifierMatchReveal;
@@ -69,6 +71,11 @@ use RuntimeException;
 #[UsesClass(\OCA\OpenRegister\Db\Schema::class)]
 #[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Kernel\Contracts\Core\AuditEntry::class)]
 #[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Kernel\Contracts\Core\PlacedAuditEntry::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Service\IdentifierMatch\IdentifierLookup::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Service\IdentifierMatch\IdentifierMatchOptions::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Service\IdentifierMatch\IdentifierMatchReads::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Kernel\Contracts\Core\AuditActor::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Kernel\Contracts\Core\AuditChange::class)]
 class IdentifierMatchAuditTest extends TestCase {
 
 	private const REQUESTER = 'https://openregister.app/ns#Requester';
@@ -160,12 +167,9 @@ class IdentifierMatchAuditTest extends TestCase {
 		$session->method('getUser')->willReturn($user);
 
 		$this->service = new IdentifierMatchService(
-			providers: $providers,
-			catalog: $catalog,
-			objectService: $this->objects,
+			reads: new IdentifierMatchReads(providers: $providers, catalog: $catalog, objectService: $this->objects),
 			logger: new NullLogger(),
-			explicitReveal: new ExplicitReveal(),
-			audit: new IdentifierMatchAudit(collector: $collector, flusher: $flusher, userSession: $session, logger: new NullLogger())
+			options: new IdentifierMatchOptions(explicitReveal: new ExplicitReveal(), audit: new IdentifierMatchAudit(collector: $collector, flusher: $flusher, userSession: $session, logger: new NullLogger()))
 		);
 	}//end setUp()
 
@@ -196,16 +200,16 @@ class IdentifierMatchAuditTest extends TestCase {
 		$this->assertSame(self::UUID, $matches[0]['id']);
 		$this->assertCount(1, $this->written);
 		$row = $this->written[0];
-		$this->assertSame(RevealCollector::ACTION, $row->entry->action);
-		$this->assertSame('kcc-agent', $row->entry->user);
-		$this->assertSame(self::UUID, $row->entry->objectUuid);
+		$this->assertSame(RevealCollector::ACTION, $row->entry->change->action);
+		$this->assertSame('kcc-agent', $row->entry->actor->user);
+		$this->assertSame(self::UUID, $row->entry->change->objectUuid);
 		$this->assertSame(7, $row->schema);
 		$this->assertSame(3, $row->register);
 		$this->assertSame(
 			['property' => 'citizenServiceNumber', 'identifierMatch' => 'bsn', 'callingApp' => 'pipelinq', 'matched' => 1],
-			$row->entry->changed
+			$row->entry->change->changed
 		);
-		$this->assertStringNotContainsString(self::BSN, (string) json_encode([$matches, $row->entry->changed, $row->entry->objectUuid]));
+		$this->assertStringNotContainsString(self::BSN, (string) json_encode([$matches, $row->entry->change->changed, $row->entry->change->objectUuid]));
 	}//end testABsnMatchIsLoggedAsARevealWithoutTheNumber()
 
 	/**
@@ -220,8 +224,8 @@ class IdentifierMatchAuditTest extends TestCase {
 
 		$this->assertSame([], $matches);
 		$this->assertCount(1, $this->written);
-		$this->assertNull($this->written[0]->entry->objectUuid);
-		$this->assertSame(0, $this->written[0]->entry->changed['matched']);
+		$this->assertNull($this->written[0]->entry->change->objectUuid);
+		$this->assertSame(0, $this->written[0]->entry->change->changed['matched']);
 	}//end testABsnWithoutAMatchIsLoggedAsMatchedNone()
 
 	/**
@@ -273,11 +277,9 @@ class IdentifierMatchAuditTest extends TestCase {
 		$objects = $this->createMock(ObjectOperationsInterface::class);
 		$objects->expects($this->never())->method('findAll');
 		$service = new IdentifierMatchService(
-			providers: $providers,
-			catalog: $catalog,
-			objectService: $objects,
+			reads: new IdentifierMatchReads(providers: $providers, catalog: $catalog, objectService: $objects),
 			logger: new NullLogger(),
-			explicitReveal: new ExplicitReveal()
+			options: new IdentifierMatchOptions(explicitReveal: new ExplicitReveal())
 		);
 
 		$this->assertSame([], $service->findByIdentifier(identifier: 'bsn', value: self::BSN, kindUris: [self::REQUESTER]));

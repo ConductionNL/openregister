@@ -84,14 +84,14 @@ class OrganisationFromProperty {
 			return;
 		}
 
-		$named = self::organisationIn(value: ($object->getObject()[$property] ?? null));
+		$named = self::named(object: $object, property: $property);
 		if ($named === null) {
 			$this->fillEmptyProperty(object: $object, property: $property);
 			return;
 		}
 
-		$claimed = ($selfData['organisation'] ?? null);
-		if (is_string($claimed) === true && $claimed !== '' && $claimed !== $named) {
+		$claimed = self::contradictingClaim(selfData: $selfData, named: $named);
+		if ($claimed !== null) {
 			throw OrganisationFromPropertyException::contradiction(
 				property: $property,
 				organisation: $named,
@@ -99,16 +99,46 @@ class OrganisationFromProperty {
 			);
 		}
 
-		if ($this->organisations->findContextOrganisation($named) === null) {
-			throw OrganisationFromPropertyException::unknown(property: $property, organisation: $named);
-		}
-
-		if ($this->mayActFor(organisation: $named) === false) {
-			throw OrganisationFromPropertyException::notAMember(property: $property, organisation: $named);
-		}
-
+		$this->assertUsable(property: $property, organisation: $named);
 		$object->setOrganisation($named);
 	}//end apply()
+
+	/**
+	 * The organisation `@self` claims when it is a different one than the property names.
+	 *
+	 * @param array<string, mixed> $selfData The `@self` block as the client sent it.
+	 * @param string               $named    The organisation the property names.
+	 *
+	 * @return string|null The claimed organisation, or null when `@self` claims none or the same one.
+	 */
+	private static function contradictingClaim(array $selfData, string $named): ?string {
+		$claimed = ($selfData['organisation'] ?? null);
+		if (is_string($claimed) === false || $claimed === '' || $claimed === $named) {
+			return null;
+		}
+
+		return $claimed;
+	}//end contradictingClaim()
+
+	/**
+	 * Refuse an organisation that does not exist or that the caller may not give an object to.
+	 *
+	 * @param string $property     The property the schema names.
+	 * @param string $organisation The organisation the property names.
+	 *
+	 * @return void
+	 *
+	 * @throws OrganisationFromPropertyException When the organisation is unknown or the caller is not a member.
+	 */
+	private function assertUsable(string $property, string $organisation): void {
+		if ($this->organisations->findContextOrganisation($organisation) === null) {
+			throw OrganisationFromPropertyException::unknown(property: $property, organisation: $organisation);
+		}
+
+		if ($this->mayActFor(organisation: $organisation) === false) {
+			throw OrganisationFromPropertyException::notAMember(property: $property, organisation: $organisation);
+		}
+	}//end assertUsable()
 
 	/**
 	 * The organisation an object's property names, or null when it names none.
@@ -152,12 +182,8 @@ class OrganisationFromProperty {
 	 * @return void
 	 */
 	private function fillEmptyProperty(ObjectEntity $object, string $property): void {
-		$stamped = $object->getOrganisation();
-		if ($stamped === null || $stamped === '') {
-			$stamped = $this->organisations->getOrganisationForNewEntity();
-		}
-
-		if ($stamped === null || $stamped === '') {
+		$stamped = $this->stampedOrganisation(object: $object);
+		if ($stamped === null) {
 			// Nothing would be stamped either, so there is nothing to agree with.
 			return;
 		}
@@ -172,6 +198,26 @@ class OrganisationFromProperty {
 		$object->setObject($data);
 		$object->setOrganisation($stamped);
 	}//end fillEmptyProperty()
+
+	/**
+	 * The organisation the save stamps: the object's own, else the one a new entity gets.
+	 *
+	 * @param ObjectEntity $object The object being saved.
+	 *
+	 * @return string|null The organisation uuid, or null when none would be stamped.
+	 */
+	private function stampedOrganisation(ObjectEntity $object): ?string {
+		$stamped = $object->getOrganisation();
+		if ($stamped === null || $stamped === '') {
+			$stamped = $this->organisations->getOrganisationForNewEntity();
+		}
+
+		if ($stamped === '') {
+			return null;
+		}
+
+		return $stamped;
+	}//end stampedOrganisation()
 
 	/**
 	 * Whether the caller may give an object to this organisation.
@@ -265,21 +311,30 @@ class OrganisationFromProperty {
 	 * @return string|null The uuid, or null when the value names none.
 	 */
 	private static function organisationIn(mixed $value): ?string {
-		if (is_object($value) === true) {
-			$value = (array)$value;
-		}
-
-		if (is_array($value) === true) {
-			$value = (($value['uuid'] ?? null) ?? ($value['id'] ?? null));
-			if (is_object($value) === true || is_array($value) === true) {
-				return null;
-			}
-		}
-
+		$value = self::referencedValue(value: $value);
 		if (is_string($value) === false || trim($value) === '') {
 			return null;
 		}
 
 		return trim($value);
 	}//end organisationIn()
+
+	/**
+	 * A reference's `uuid`, else its `id`; any other value as it is.
+	 *
+	 * @param mixed $value The property's value.
+	 *
+	 * @return mixed The value that names the organisation.
+	 */
+	private static function referencedValue(mixed $value): mixed {
+		if (is_object($value) === true) {
+			$value = (array)$value;
+		}
+
+		if (is_array($value) === false) {
+			return $value;
+		}
+
+		return ($value['uuid'] ?? $value['id'] ?? null);
+	}//end referencedValue()
 }//end class

@@ -269,10 +269,9 @@ final class FacetableFieldDiscovery {
 	 * @spec openspec/specs/faceting-configuration/spec.md#requirement-facet-discovery-via-facetable-parameter
 	 */
 	private function logFailure(Schema $schema, \Exception $error): void {
-		$schemaId = 'unknown';
-		if (method_exists($schema, 'getId') === true) {
-			$schemaId = $schema->getId();
-		}
+		// Entity getters are magic (__call), so method_exists() was always false
+		// and every failure logged schemaId 'unknown'.
+		$schemaId = ($schema->getId() ?? 'unknown');
 
 		$this->logger->error(
 			message: '[FacetHandler] Failed to get facetable fields from schema properties',

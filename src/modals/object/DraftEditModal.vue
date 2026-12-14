@@ -142,15 +142,26 @@ export default {
 			this.saving = true
 			this.error = ''
 			try {
-				const saved = this.draft
-					? await updateDraft(this.target, this.draft.key, changes)
-					: await createDraft(this.target, { key: this.key.trim(), name: this.name.trim(), changes })
-				this.$emit('saved', saved)
+				this.$emit('saved', await this.persist(changes))
 			} catch (err) {
 				this.error = err.response?.data?.error || err.message || ''
 			} finally {
 				this.saving = false
 			}
+		},
+
+		/**
+		 * Add the changes to the draft being edited, or create a new draft with them.
+		 *
+		 * @spec exclude persistence branch of save(), covered there
+		 * @param {object} changes The parsed changes.
+		 * @return {Promise<object>} The saved draft.
+		 */
+		persist(changes) {
+			if (this.draft) {
+				return updateDraft(this.target, this.draft.key, changes)
+			}
+			return createDraft(this.target, { key: this.key.trim(), name: this.name.trim(), changes })
 		},
 	},
 }

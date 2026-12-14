@@ -186,8 +186,10 @@ describe('ViewObject field edits', () => {
 	it('edits array items, creating the array when missing', () => {
 		const vm = modal({ formData: { tags: 'not-an-array' } })
 
-		vm.updateArrayItem('list', 1, 'b')
+		vm.updateArrayItem('list', { index: 1, value: 'b' })
 		expect(vm.formData.list).toEqual([undefined, 'b'])
+		vm.updateArrayItem('list', { index: 0, value: 'a' })
+		expect(vm.formData.list).toEqual(['a', 'b'])
 
 		vm.addArrayItem('tags')
 		vm.addArrayItem('tags')

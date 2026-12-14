@@ -77,6 +77,8 @@ use UnexpectedValueException;
  * Suspends the run until an external signal decides how it continues.
  */
 class AwaitSignalNode implements IFlowNode, AwaitSignalNodeInterface, IFlowNodeConfigKeys, IFlowNodeConfigForm, IFlowNodeTaxonomy {
+	use FormFieldsTrait;
+
 
 	/**
 	 * Minutes between heartbeats when the flow does not choose.
@@ -192,48 +194,57 @@ class AwaitSignalNode implements IFlowNode, AwaitSignalNodeInterface, IFlowNodeC
 	 * @spec openspec/specs/flow-engine/spec.md#requirement-a-run-suspended-on-an-external-signal-must-be-reachable
 	 */
 	public function configForm(): array {
-		return [
-			[
-				'key' => 'question',
-				'label' => $this->l10n->t('What is being asked'),
-				'type' => 'text',
-				'help' => $this->l10n->t('Shown to whoever has to answer, and written to the run log so a paused flow explains itself.'),
-				'required' => true,
-			],
-			[
-				'key' => 'assignee',
-				'label' => $this->l10n->t('Who should answer'),
-				'type' => 'text',
-				'help' => $this->l10n->t('A user or group id. Recorded with the request; it does not by itself restrict who may answer.'),
-			],
-			[
-				'key' => 'signalKey',
-				'label' => $this->l10n->t('Field to store the answer in'),
-				'type' => 'text',
-				'help' => $this->l10n->t('The answer is written onto every item under this field, so later steps can route on it. Defaults to "signal".'),
-			],
-			[
-				'key' => 'heartbeatMinutes',
-				'label' => $this->l10n->t('Re-check every (minutes)'),
-				'type' => 'number',
-				'help' => $this->l10n->t('Safety net for a signal that never arrives. Lower is not faster — an answer wakes the run immediately either way.'),
-			],
-			[
-				'key' => 'failOnReject',
-				'label' => $this->l10n->t('Treat a rejection as a failure'),
-				'type' => 'boolean',
-				'help' => $this->l10n->t('Off by default: being told "no" is usually the flow working, not breaking. Route on the answer instead.'),
-			],
-			[
-				'key' => 'correlationKey',
-				'label' => $this->l10n->t('Business key for the answer'),
-				'type' => 'text',
-				'help' => $this->l10n->t(
-					'Lets the caller answer by key instead of run id, like "vote:{{ proposalId }}". Leave empty to keep run-id addressing only.'
-				),
-			],
-		];
+		return [...$this->requestFields(), ...$this->waitFields(), $this->correlationKeyField()];
 	}//end configForm()
+
+	/**
+	 * The fields that say what is asked, of whom, and where the answer goes.
+	 *
+	 * @return array<int, array<string, mixed>> The field descriptions.
+	 */
+	private function requestFields(): array {
+		return [
+			$this->requiredField(field: new NodeFormField(key: 'question', label: $this->l10n->t('What is being asked'), type: 'text', help: $this->l10n->t(
+				'Shown to whoever has to answer, and written to the run log so a paused flow explains itself.'
+			))),
+			$this->field(field: new NodeFormField(key: 'assignee', label: $this->l10n->t('Who should answer'), type: 'text', help: $this->l10n->t(
+				'A user or group id. Recorded with the request; it does not by itself restrict who may answer.'
+			))),
+			$this->field(field: new NodeFormField(key: 'signalKey', label: $this->l10n->t('Field to store the answer in'), type: 'text', help: $this->l10n->t(
+				'The answer is written onto every item under this field, so later steps can route on it. Defaults to "signal".'
+			))),
+		];
+	}//end requestFields()
+
+	/**
+	 * The fields that say how the wait behaves: how often it re-checks and what a rejection means.
+	 *
+	 * @return array<int, array<string, mixed>> The field descriptions.
+	 */
+	private function waitFields(): array {
+		return [
+			$this->field(field: new NodeFormField(
+				key: 'heartbeatMinutes', label: $this->l10n->t('Re-check every (minutes)'), type: 'number', help: $this->l10n->t(
+				'Safety net for a signal that never arrives. Lower is not faster — an answer wakes the run immediately either way.'
+			))),
+			$this->field(field: new NodeFormField(
+				key: 'failOnReject', label: $this->l10n->t('Treat a rejection as a failure'), type: 'boolean', help: $this->l10n->t(
+				'Off by default: being told "no" is usually the flow working, not breaking. Route on the answer instead.'
+			))),
+		];
+	}//end waitFields()
+
+	/**
+	 * The field that lets a caller address the answer by a business key.
+	 *
+	 * @return array<string, mixed> The field description.
+	 */
+	private function correlationKeyField(): array {
+		return $this->field(field: new NodeFormField(
+			key: 'correlationKey', label: $this->l10n->t('Business key for the answer'), type: 'text', help: $this->l10n->t(
+			'Lets the caller answer by key instead of run id, like "vote:{{ proposalId }}". Leave empty to keep run-id addressing only.'
+		)));
+	}//end correlationKeyField()
 
 	/**
 	 * Reject an await that asks nothing.
@@ -421,7 +432,6 @@ class AwaitSignalNode implements IFlowNode, AwaitSignalNodeInterface, IFlowNodeC
 	 * @spec openspec/specs/flow-engine/spec.md#requirement-a-run-suspended-on-an-external-signal-must-be-reachable
 	 */
 	private function recordRequest(NodeInvocation $step): void {
-		$config = $step->config;
 		$resume = ($step->context[FlowNodeResumeState::CONTEXT_KEY] ?? null);
 		if ($resume instanceof FlowNodeResumeState === false) {
 			return;
@@ -431,16 +441,25 @@ class AwaitSignalNode implements IFlowNode, AwaitSignalNodeInterface, IFlowNodeC
 			return;
 		}
 
-		$resume->merge(
-			values: [
-				'askedAt' => (new DateTime())->format('c'),
-				'question' => trim((string)($config['question'] ?? '')),
-				'assignee' => trim((string)($config['assignee'] ?? '')),
-				'correlationKey' => $this->resolvedCorrelationKey(config: $config, items: $step->items),
-			]
-		);
-
+		$resume->merge(values: $this->request(config: $step->config, items: $step->items));
 	}//end recordRequest()
+
+	/**
+	 * What is asked, of whom, since when and under which business key.
+	 *
+	 * @param array $config The step configuration.
+	 * @param array $items  The input items, for correlation-key resolution.
+	 *
+	 * @return array{askedAt: string, question: string, assignee: string, correlationKey: string} The request.
+	 */
+	private function request(array $config, array $items): array {
+		return [
+			'askedAt' => (new DateTime())->format('c'),
+			'question' => trim((string)($config['question'] ?? '')),
+			'assignee' => trim((string)($config['assignee'] ?? '')),
+			'correlationKey' => $this->resolvedCorrelationKey(config: $config, items: $items),
+		];
+	}//end request()
 
 	/**
 	 * The business key this suspension can be addressed by, resolved once.
@@ -469,21 +488,34 @@ class AwaitSignalNode implements IFlowNode, AwaitSignalNodeInterface, IFlowNodeC
 			return '';
 		}
 
-		$representative = [];
+		return trim((string)FlowValueTemplate::render(value: $declared, json: self::representative(items: $items)));
+	}//end resolvedCorrelationKey()
+
+	/**
+	 * The payload of the first array item, which a correlation key is rendered against.
+	 *
+	 * An engine item wraps its payload under the json envelope; a bare array
+	 * is tolerated too. Empty when there is no array item or its payload is no array.
+	 *
+	 * @param array $items The input items.
+	 *
+	 * @return array The payload.
+	 */
+	private static function representative(array $items): array {
+		$payload = [];
 		foreach ($items as $item) {
 			if (is_array($item) === true) {
-				// An engine item wraps its payload under the json envelope;
-				// render against the payload, tolerating a bare array too.
 				$payload = ($item[FlowItems::JSON] ?? $item);
-				if (is_array($payload) === true) {
-					$representative = $payload;
-				}
 				break;
 			}
 		}
 
-		return trim((string)FlowValueTemplate::render(value: $declared, json: $representative));
-	}//end resolvedCorrelationKey()
+		if (is_array($payload) === false) {
+			return [];
+		}
+
+		return $payload;
+	}//end representative()
 
 	/**
 	 * When to wake up and re-ask, absent an answer.

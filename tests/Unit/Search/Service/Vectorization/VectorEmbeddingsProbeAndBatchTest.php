@@ -23,7 +23,7 @@ namespace OCA\OpenRegister\Tests\Unit\Search\Service\Vectorization;
 
 use Exception;
 use LLPhant\Embeddings\EmbeddingGenerator\EmbeddingGeneratorInterface;
-use OCA\OpenRegister\Search\Service\Vectorization\EmbeddingProbe;
+use OCA\OpenRegister\Kernel\Contracts\Search\EmbeddingProbe;
 use OCA\OpenRegister\Search\Service\Vectorization\Handlers\EmbeddingGeneratorHandler;
 use OCA\OpenRegister\Search\Service\Vectorization\Handlers\VectorEmbeddingHandlers;
 use OCA\OpenRegister\Search\Service\Vectorization\Handlers\VectorSearchHandler;
@@ -42,7 +42,7 @@ use Psr\Log\LoggerInterface;
  *
  * @covers \OCA\OpenRegister\Search\Service\Vectorization\VectorEmbeddings
  * @uses \OCA\OpenRegister\Search\Service\Vectorization\Handlers\VectorEmbeddingHandlers
- * @uses \OCA\OpenRegister\Search\Service\Vectorization\EmbeddingProbe
+ * @uses \OCA\OpenRegister\Kernel\Contracts\Search\EmbeddingProbe
  */
 final class VectorEmbeddingsProbeAndBatchTest extends TestCase {
 

@@ -156,6 +156,19 @@ class SeedDirectoryImporter implements SeedDirectoryInterface {
 			return $this->finish(report: $report, digest: null);
 		}
 
+		return $this->seed(directory: $directory, onlyWhenChanged: $onlyWhenChanged);
+	}//end run()
+
+	/**
+	 * Import every file of a readable directory, unless nothing changed and
+	 * only a change was asked for.
+	 *
+	 * @param string $directory       The configured, readable directory.
+	 * @param bool   $onlyWhenChanged Skip when the digest equals the last run's.
+	 *
+	 * @return SeedReport|null
+	 */
+	private function seed(string $directory, bool $onlyWhenChanged): ?SeedReport {
 		$entries = $this->entries(directory: $directory);
 		$digest  = $this->digest(entries: $entries);
 		if ($onlyWhenChanged === true && $digest === $this->appConfig->getValueString('openregister', self::DIGEST_KEY, '')) {
@@ -168,7 +181,7 @@ class SeedDirectoryImporter implements SeedDirectoryInterface {
 		}
 
 		return $this->finish(report: new SeedReport(directory: $directory, digest: $digest, moment: $this->moment(), files: $files), digest: $digest);
-	}//end run()
+	}//end seed()
 
 	/**
 	 * Why the directory cannot be read, or null when it can.
@@ -198,9 +211,26 @@ class SeedDirectoryImporter implements SeedDirectoryInterface {
 	 * @return list<array{name: string, refused: string|null, content: string|null}>
 	 */
 	private function entries(string $directory): array {
+		$root    = (string)realpath($directory);
+		$entries = [];
+		foreach ($this->jsonNames(directory: $directory) as $name) {
+			$entries[] = $this->entry(root: $root, path: $directory . '/' . $name, name: $name);
+		}
+
+		return $entries;
+	}//end entries()
+
+	/**
+	 * The names of the `*.json` files directly in the directory, sorted.
+	 *
+	 * @param string $directory The directory.
+	 *
+	 * @return list<string>
+	 */
+	private function jsonNames(string $directory): array {
 		$listing = scandir($directory);
 		if ($listing === false) {
-			$listing = [];
+			return [];
 		}
 
 		$names = [];
@@ -212,14 +242,8 @@ class SeedDirectoryImporter implements SeedDirectoryInterface {
 
 		sort($names, SORT_STRING);
 
-		$root    = (string)realpath($directory);
-		$entries = [];
-		foreach ($names as $name) {
-			$entries[] = $this->entry(root: $root, path: $directory . '/' . $name, name: $name);
-		}
-
-		return $entries;
-	}//end entries()
+		return $names;
+	}//end jsonNames()
 
 	/**
 	 * One file, read, or refused with the reason.
@@ -231,14 +255,10 @@ class SeedDirectoryImporter implements SeedDirectoryInterface {
 	 * @return array{name: string, refused: string|null, content: string|null}
 	 */
 	private function entry(string $root, string $path, string $name): array {
-		$real = realpath($path);
-		if ($real === false || str_starts_with($real, $root . '/') === false) {
-			return ['name' => $name, 'refused' => 'resolves outside the seed directory', 'content' => null];
-		}
-
-		$size = filesize($real);
-		if ($size === false || $size > self::MAX_FILE_BYTES) {
-			return ['name' => $name, 'refused' => 'is larger than 50 MB', 'content' => null];
+		$real    = (string)realpath($path);
+		$refused = $this->refusal(root: $root, real: $real);
+		if ($refused !== null) {
+			return ['name' => $name, 'refused' => $refused, 'content' => null];
 		}
 
 		$content = file_get_contents($real);
@@ -248,6 +268,27 @@ class SeedDirectoryImporter implements SeedDirectoryInterface {
 
 		return ['name' => $name, 'refused' => null, 'content' => $content];
 	}//end entry()
+
+	/**
+	 * Why a file is not read: it resolves outside the directory or is too large.
+	 *
+	 * @param string $root The directory's real path.
+	 * @param string $real The file's real path, empty when it does not resolve.
+	 *
+	 * @return string|null The reason, or null when the file may be read.
+	 */
+	private function refusal(string $root, string $real): ?string {
+		if (str_starts_with($real, $root . '/') === false) {
+			return 'resolves outside the seed directory';
+		}
+
+		$size = filesize($real);
+		if ($size === false || $size > self::MAX_FILE_BYTES) {
+			return 'is larger than 50 MB';
+		}
+
+		return null;
+	}//end refusal()
 
 	/**
 	 * The SHA-256 over the file names and the contents of the files read.

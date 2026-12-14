@@ -110,16 +110,27 @@ async function viewsRequest(path, init) {
 		},
 	}))
 	if (!response.ok) {
-		// Surface the server's own error body (it names the refused field, e.g.
-		// `kanban.groupByField`), so a caller can place the message under that
-		// picker rather than losing it to a bare status code.
-		const body = await response.json().catch(() => null)
-		const failure = new Error(body?.error || `HTTP error! status: ${response.status}`)
-		failure.status = response.status
-		failure.body = body
-		throw failure
+		throw await requestFailure(response)
 	}
 	return response
+}
+
+/**
+ * The error a refused views API request throws. It carries the server's own
+ * error body (it names the refused field, e.g. `kanban.groupByField`), so a
+ * caller can place the message under that picker rather than losing it to a
+ * bare status code.
+ *
+ * @param {Response} response The refused response.
+ * @return {Promise<Error>} The error, with `status` and `body`.
+ * @spec openspec/specs/saved-search-views/spec.md
+ */
+async function requestFailure(response) {
+	const body = await response.json().catch(() => null)
+	const failure = new Error(body?.error || `HTTP error! status: ${response.status}`)
+	failure.status = response.status
+	failure.body = body
+	return failure
 }
 
 /**
@@ -158,6 +169,17 @@ async function presentationOf(path) {
 }
 
 /**
+ * Whether a query parameter was given: neither null nor undefined.
+ *
+ * @param {string|number|null|undefined} value The parameter's value.
+ * @return {boolean} True when it was given.
+ * @spec openspec/specs/saved-search-views/spec.md#requirement-kanban-columns-and-cards-req-view-kanban-02
+ */
+function isGiven(value) {
+	return value !== null && value !== undefined
+}
+
+/**
  * The query string of a kanban board request.
  *
  * @param {object} params `_limit` and `_offset`; others are ignored.
@@ -166,10 +188,10 @@ async function presentationOf(path) {
  */
 function kanbanQuery(params) {
 	const query = new URLSearchParams()
-	if (params._limit !== null && params._limit !== undefined)
-		query.set('_limit', params._limit)
-	if (params._offset !== null && params._offset !== undefined)
-		query.set('_offset', params._offset)
+	for (const name of ['_limit', '_offset']) {
+		if (isGiven(params[name]))
+			query.set(name, params[name])
+	}
 	// A reader's switch for this page only (REQ-VIEW-PRES-07).
 	if (params._presentation)
 		query.set('_presentation', JSON.stringify(params._presentation))
@@ -452,21 +474,16 @@ export const useViewsStore = defineStore('views', {
 		 * Create a view from current search state
 		 *
 		 * @param {object} searchStore - The search store instance
-		 * @param {string} name - The name for the new view
-		 * @param {string} description - Optional description
-		 * @param {boolean} isDefault - Whether this should be the default view
-		 * @param {boolean} isPublic - Whether this view should be public
+		 * @param {object} details - The new view's own fields
+		 * @param {string} details.name - The name for the new view
+		 * @param {string} [details.description] - Optional description
+		 * @param {boolean} [details.isDefault] - Whether this should be the default view
+		 * @param {boolean} [details.isPublic] - Whether this view should be public
 		 * @return {object} The view configuration
 		 *
 		 * @spec openspec/specs/frontend-store-client-state/spec.md
 		 */
-		createViewFromSearchState(
-			searchStore,
-			name,
-			description = '',
-			isDefault = false,
-			isPublic = false,
-		) {
+		createViewFromSearchState(searchStore, { name, description = '', isDefault = false, isPublic = false }) {
 			return {
 				name,
 				description,
@@ -504,14 +521,15 @@ export const useViewsStore = defineStore('views', {
 		 * falls within the visible range (spanning to `endDateField` when configured).
 		 *
 		 * @param {string} id - The view ID
-		 * @param {string} rangeStart - Inclusive range start (ISO 8601 date/datetime)
-		 * @param {string} rangeEnd - Inclusive range end (ISO 8601 date/datetime)
-		 * @param {object|null} [presentation] - A presentation for this page only, not stored
+		 * @param {object} range - The visible range
+		 * @param {string} range.rangeStart - Inclusive range start (ISO 8601 date/datetime)
+		 * @param {string} range.rangeEnd - Inclusive range end (ISO 8601 date/datetime)
+		 * @param {object|null} [range.presentation] - A presentation for this page only, not stored
 		 * @return {Promise<{viewType: string, dateField: string, endDateField: (string|null), rangeStart: string, rangeEnd: string, objects: Array<object>, total: number}>}
 		 *
 		 * @spec openspec/specs/saved-search-views/spec.md#requirement-calendar-plots-objects-by-a-date-field-over-a-range-req-view-cal-04
 		 */
-		async fetchCalendarObjects(id, rangeStart, rangeEnd, presentation = null) {
+		async fetchCalendarObjects(id, { rangeStart, rangeEnd, presentation = null }) {
 			return tracked(this, {
 				failure: 'Error fetching calendar objects:',
 				run: () => {

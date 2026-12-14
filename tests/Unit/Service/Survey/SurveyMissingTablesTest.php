@@ -36,6 +36,8 @@ use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 
 #[CoversClass(SurveyInvitations::class)]
+#[CoversClass(\OCA\OpenRegister\Service\Survey\SurveyFatigueConfig::class)]
+#[CoversClass(\OCA\OpenRegister\Service\Survey\SurveyInvitationOutlets::class)]
 #[UsesClass(SurveyPlace::class)]
 #[CoversClass(SurveyRecords::class)]
 #[UsesClass(SurveyInvitationRequest::class)]
@@ -54,10 +56,8 @@ final class SurveyMissingTablesTest extends TestCase {
 
 		$invitations = new SurveyInvitations(
 			records: $records,
-			rules: new SurveyRules(),
-			objects: $objects,
-			links: $this->createMock(ObjectAccessLinksInterface::class),
-			appConfig: $this->createMock(IAppConfig::class),
+			fatigue: new \OCA\OpenRegister\Service\Survey\SurveyFatigueConfig(rules: new SurveyRules(), appConfig: $this->createMock(IAppConfig::class)),
+			outlets: new \OCA\OpenRegister\Service\Survey\SurveyInvitationOutlets(objects: $objects, links: $this->createMock(ObjectAccessLinksInterface::class)),
 			clock: $clock
 		);
 

@@ -19,13 +19,21 @@
 function schemasByIdentifier(schemas) {
 	const byIdentifier = new Map()
 	for (const schema of schemas) {
-		for (const key of [schema?.uuid, schema?.slug, schema?.id]) {
-			if (key !== undefined && key !== null && key !== '') {
-				byIdentifier.set(String(key), schema)
-			}
+		for (const key of [schema?.uuid, schema?.slug, schema?.id].filter(isIdentifier)) {
+			byIdentifier.set(String(key), schema)
 		}
 	}
 	return byIdentifier
+}
+
+/**
+ * Whether a value can name a schema: anything but undefined, null and the empty string.
+ *
+ * @param {string|number|null|undefined} key The candidate identifier.
+ * @return {boolean} True when it names a schema.
+ */
+function isIdentifier(key) {
+	return key !== undefined && key !== null && key !== ''
 }
 
 /**
@@ -63,17 +71,43 @@ export function joinRegisterSchemas(registers, schemas) {
 	const byIdentifier = schemasByIdentifier(schemas)
 	const joined = []
 	for (const register of registers) {
-		const expanded = []
-		for (const schemaId of register?.schemas ?? []) {
-			const schema = byIdentifier.get(String(schemaId))
-			if (schema === undefined) {
-				return null
-			}
-			expanded.push(expandedSchema(schema, register.schemaStats))
+		const expanded = expandedSchemasOf(register, byIdentifier)
+		if (expanded === null) {
+			return null
 		}
-		const plain = { ...register, schemas: expanded }
-		delete plain.schemaStats
-		joined.push(plain)
+		joined.push(withSchemas(register, expanded))
 	}
 	return joined
+}
+
+/**
+ * One register's schema ids as the expanded schemas, or null when the list lacks one.
+ *
+ * @param {object} register The register, schemas as ids, with `schemaStats`.
+ * @param {Map<string, object>} byIdentifier The schemas by id, uuid and slug.
+ * @return {Array<object>|null} The expanded schemas, or null.
+ */
+function expandedSchemasOf(register, byIdentifier) {
+	const expanded = []
+	for (const schemaId of register?.schemas ?? []) {
+		const schema = byIdentifier.get(String(schemaId))
+		if (schema === undefined) {
+			return null
+		}
+		expanded.push(expandedSchema(schema, register.schemaStats))
+	}
+	return expanded
+}
+
+/**
+ * A register with its schemas replaced and its `schemaStats` left off.
+ *
+ * @param {object} register The register as the boot read sent it.
+ * @param {Array<object>} schemas The expanded schemas.
+ * @return {object} The register as the expanded read sent it.
+ */
+function withSchemas(register, schemas) {
+	const plain = { ...register, schemas }
+	delete plain.schemaStats
+	return plain
 }

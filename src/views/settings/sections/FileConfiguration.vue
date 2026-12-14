@@ -1022,8 +1022,18 @@ const PLAIN_SETTING_DEFAULTS = [
  * @return {object|undefined} The option, if the list has it.
  */
 function optionFor(options, value) {
-	const id = typeof value === 'string' ? value : value.id
+	const id = storedId(value)
 	return options.find((option) => option.id === id)
+}
+
+/**
+ * The id a stored select value carries: the value itself, or its `id`.
+ *
+ * @param {string|object} value The stored value.
+ * @return {string|undefined} The id.
+ */
+function storedId(value) {
+	return typeof value === 'string' ? value : value.id
 }
 
 /**
@@ -1035,19 +1045,15 @@ function optionFor(options, value) {
  */
 function applySelectedOptions(vm, settings) {
 	for (const [field, list, fallback, keepUnknown] of SELECT_SETTINGS) {
-		if (!settings[field]) {
+		const value = settings[field]
+		if (!value) {
 			continue
 		}
-		const option = optionFor(vm[list], settings[field])
-		if (option) {
-			vm.fileSettings[field] = option
-		} else if (keepUnknown) {
-			// Shown as the fallback until resolved, but still carrying the stored id.
-			const id = typeof settings[field] === 'string' ? settings[field] : settings[field].id
-			vm.fileSettings[field] = { ...vm[list][fallback], id }
-		} else {
-			vm.fileSettings[field] = vm[list][fallback]
-		}
+		// An unlisted value shows as the fallback; where unknown ids are kept,
+		// still carrying the stored id until resolved.
+		const fallbackOption = vm[list][fallback]
+		vm.fileSettings[field] = optionFor(vm[list], value)
+			|| (keepUnknown ? { ...fallbackOption, id: storedId(value) } : fallbackOption)
 	}
 }
 
@@ -1077,11 +1083,22 @@ function applyPlainSettings(fileSettings, settings) {
  * @return {void}
  */
 function applyRequireReview(fileSettings, settings) {
-	if (settings.anonymisation && typeof settings.anonymisation === 'object') {
-		fileSettings.requireReview = settings.anonymisation.requireReview === true
-		const maskForms = settings.anonymisation.maskForms
-		fileSettings.maskForms = maskForms && typeof maskForms === 'object' && !Array.isArray(maskForms) ? maskForms : {}
+	const anonymisation = settings.anonymisation
+	if (isObject(anonymisation)) {
+		fileSettings.requireReview = anonymisation.requireReview === true
+		const maskForms = anonymisation.maskForms
+		fileSettings.maskForms = isObject(maskForms) && !Array.isArray(maskForms) ? maskForms : {}
 	}
+}
+
+/**
+ * Whether a value is a non-null object (arrays included).
+ *
+ * @param {unknown} value The value.
+ * @return {boolean}
+ */
+function isObject(value) {
+	return Boolean(value) && typeof value === 'object'
 }
 
 /**
@@ -1098,9 +1115,19 @@ function anonymisationFields(settings, sendMaskForms = false) {
 	if (typeof settings.requireReview === 'boolean') {
 		anonymisation.requireReview = settings.requireReview
 	}
-	if (sendMaskForms && settings.maskForms && typeof settings.maskForms === 'object') {
+	if (sendMaskForms && isObject(settings.maskForms)) {
 		anonymisation.maskForms = settings.maskForms
 	}
+	return anonymisationPatch(anonymisation)
+}
+
+/**
+ * The anonymisation part of a save: left out when there is nothing to send.
+ *
+ * @param {object} anonymisation The anonymisation fields to send
+ * @return {object} `{ anonymisation }`, or nothing
+ */
+function anonymisationPatch(anonymisation) {
 	return Object.keys(anonymisation).length > 0 ? { anonymisation } : {}
 }
 

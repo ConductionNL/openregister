@@ -98,25 +98,69 @@ final class SchemaDeclarationChecksListener implements IEventListener {
 	 * @return array<int, Closure>
 	 */
 	private function checks(?SchemaDeclarationChecksEvent $event=null): array {
+		return [
+			SchemaDeclarationOrder::LIFECYCLE        => $this->lifecycleCheck(),
+			SchemaDeclarationOrder::DECLARED_ACTIONS => $this->declaredActionsCheck(event: $event),
+			SchemaDeclarationOrder::CALCULATIONS     => $this->calculationsCheck(),
+		] + $this->structuralChecks() + [
+			SchemaDeclarationOrder::PARTY => $this->partyCheck(),
+		];
+	}//end checks()
+
+	/**
+	 * The lifecycle annotation check.
+	 *
+	 * @return Closure
+	 */
+	private function lifecycleCheck(): Closure {
+		$logger = $this->logger;
+		return static fn (Schema $schema, DiscardedAnnotations $discarded) => (new LifecycleAnnotationCheck(
+			logger: $logger,
+			discarded: $discarded
+		))->check(schema: $schema);
+	}//end lifecycleCheck()
+
+	/**
+	 * The declared-action check, followed by the action-step author check.
+	 *
+	 * @param SchemaDeclarationChecksEvent|null $event The collection event, which answers the stored row when the check runs.
+	 *
+	 * @return Closure
+	 */
+	private function declaredActionsCheck(?SchemaDeclarationChecksEvent $event): Closure {
 		$logger    = $this->logger;
+		$container = $this->container;
+		return static function (Schema $schema) use ($container, $logger, $event): void {
+			(new DeclaredActionCheck(
+				objectActions: static fn (): ?ObjectActionValidatorInterface => $container->get(ObjectActionValidatorInterface::class),
+				logger: $logger
+			))->check(schema: $schema);
+			self::assertActionStepAuthors(container: $container, schema: $schema, stored: $event?->storedSchema());
+		};
+	}//end declaredActionsCheck()
+
+	/**
+	 * The calculation annotation check.
+	 *
+	 * @return Closure
+	 */
+	private function calculationsCheck(): Closure {
+		$logger = $this->logger;
+		return static fn (Schema $schema, DiscardedAnnotations $discarded) => (new CalculationAnnotationCheck(
+			logger: $logger,
+			discarded: $discarded
+		))->check(schema: $schema);
+	}//end calculationsCheck()
+
+	/**
+	 * The checks from dependent values through review, in slot order.
+	 *
+	 * @return array<int, Closure>
+	 */
+	private function structuralChecks(): array {
 		$container = $this->container;
 		$refusals  = new ProcessDeclarationRefusals();
 		return [
-			SchemaDeclarationOrder::LIFECYCLE => static fn (Schema $schema, DiscardedAnnotations $discarded) => (new LifecycleAnnotationCheck(
-				logger: $logger,
-				discarded: $discarded
-			))->check(schema: $schema),
-			SchemaDeclarationOrder::DECLARED_ACTIONS => static function (Schema $schema) use ($container, $logger, $event): void {
-				(new DeclaredActionCheck(
-					objectActions: static fn (): ?ObjectActionValidatorInterface => $container->get(ObjectActionValidatorInterface::class),
-					logger: $logger
-				))->check(schema: $schema);
-				self::assertActionStepAuthors(container: $container, schema: $schema, stored: $event?->storedSchema());
-			},
-			SchemaDeclarationOrder::CALCULATIONS => static fn (Schema $schema, DiscardedAnnotations $discarded) => (new CalculationAnnotationCheck(
-				logger: $logger,
-				discarded: $discarded
-			))->check(schema: $schema),
 			SchemaDeclarationOrder::DEPENDENT_VALUES => static fn (Schema $schema) => $refusals->checkDependentValues(schema: $schema),
 			SchemaDeclarationOrder::REFERENCE_LOOPS => static fn (Schema $schema) => (new ReferenceLoopCheck())->check(schema: $schema),
 			SchemaDeclarationOrder::NAMED_CONDITIONS => static fn (Schema $schema) => (new NamedConditionCheck())->check(schema: $schema),
@@ -126,12 +170,21 @@ final class SchemaDeclarationChecksListener implements IEventListener {
 			))->check(schema: $schema),
 			SchemaDeclarationOrder::REVERSIBILITY => static fn (Schema $schema) => $refusals->checkReversibility(schema: $schema),
 			SchemaDeclarationOrder::REVIEW => static fn (Schema $schema) => $refusals->checkReview(schema: $schema),
-			SchemaDeclarationOrder::PARTY => static fn (Schema $schema, DiscardedAnnotations $discarded) => (new AdvisoryAnnotationChecks(
-				logger: $logger,
-				discarded: $discarded
-			))->checkContributed(schema: $schema, rule: self::partyRule()),
 		];
-	}//end checks()
+	}//end structuralChecks()
+
+	/**
+	 * The advisory party annotation check.
+	 *
+	 * @return Closure
+	 */
+	private function partyCheck(): Closure {
+		$logger = $this->logger;
+		return static fn (Schema $schema, DiscardedAnnotations $discarded) => (new AdvisoryAnnotationChecks(
+			logger: $logger,
+			discarded: $discarded
+		))->checkContributed(schema: $schema, rule: self::partyRule());
+	}//end partyCheck()
 
 	/**
 	 * Refuse new or changed inline action steps the saver may not author.
@@ -154,12 +207,7 @@ final class SchemaDeclarationChecksListener implements IEventListener {
 	private static function assertActionStepAuthors(ContainerInterface $container, Schema $schema, ?Schema $stored): void {
 		$configuration = ($schema->getConfiguration() ?? []);
 		$before        = ($stored?->getConfiguration() ?? []);
-		try {
-			$guard = $container->get(FlowNodeRightsGuardInterface::class);
-		} catch (Throwable $e) {
-			$guard = null;
-		}
-
+		$guard         = self::rightsGuard(container: $container);
 		if ($guard instanceof FlowNodeRightsGuardInterface) {
 			$guard->assertCallerMayDeclareActionSteps(configuration: $configuration, stored: $before);
 			return;
@@ -170,6 +218,21 @@ final class SchemaDeclarationChecksListener implements IEventListener {
 			throw new RuntimeException('The declared actions cannot be checked against the node rights; refusing to save them.');
 		}
 	}//end assertActionStepAuthors()
+
+	/**
+	 * The node-rights guard, or null when the container cannot build it.
+	 *
+	 * @param ContainerInterface $container The container.
+	 *
+	 * @return mixed The guard, or null.
+	 */
+	private static function rightsGuard(ContainerInterface $container): mixed {
+		try {
+			return $container->get(FlowNodeRightsGuardInterface::class);
+		} catch (Throwable $e) {
+			return null;
+		}
+	}//end rightsGuard()
 
 	/**
 	 * The `$age` evaluation, resolved on first use; none when the container cannot build it, which skips the calendar check.

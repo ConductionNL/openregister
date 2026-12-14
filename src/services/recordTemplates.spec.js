@@ -142,6 +142,27 @@ describe('record templates', () => {
 			expect(belongsToOneRecord('foto', { type: 'file' })).toBe(true)
 			expect(belongsToOneRecord('categorie', { type: 'string' })).toBe(false)
 			expect(belongsToOneRecord('vrij', undefined)).toBe(false)
+			expect(belongsToOneRecord('zaak', { $ref: '#/zaak' })).toBe(true)
+			expect(belongsToOneRecord('zaken', { type: 'array', items: { $ref: '#/zaak' } })).toBe(true)
+			expect(belongsToOneRecord('fotos', { type: 'array', items: { type: 'file' } })).toBe(true)
+			expect(belongsToOneRecord('gemeld', { type: 'string', format: 'date-time' })).toBe(true)
+			expect(belongsToOneRecord('bron', { type: 'string', format: 'objectId' })).toBe(true)
+			expect(belongsToOneRecord('tekst', 'string')).toBe(false)
+			expect(belongsToOneRecord('lijst', { type: 'array', items: { type: 'string' } })).toBe(false)
+		})
+
+		it('offers only fields with a value: never null, undefined, empty text, list or object', () => {
+			const record = { a: null, b: undefined, c: '', d: [], e: {}, f: 0, g: false, h: [1], i: { x: 1 }, j: 'x' }
+			expect(templateFieldChoices(record, null).map((choice) => choice.field)).toEqual(['f', 'g', 'h', 'i', 'j'])
+		})
+
+		it('drops template values in template order and skips record keys silently', () => {
+			const schema = { properties: { a: { type: 'string' }, b: { type: 'number' }, uuid: { type: 'string' } } }
+			expect(applyTemplate({ values: { z: 1, uuid: 'u', b: 'x', a: 'ok' } }, schema)).toEqual({
+				values: { a: 'ok' },
+				dropped: [{ field: 'z', reason: 'missing' }, { field: 'b', reason: 'type' }],
+			})
+			expect(applyTemplate(null, null)).toEqual({ values: {}, dropped: [] })
 		})
 
 		it('keeps a copy of the chosen values only', () => {
@@ -156,6 +177,9 @@ describe('record templates', () => {
 			expect(templateSharing('group', ' kcc ')).toEqual({ isPublic: false, sharedWith: [{ group: 'kcc', mode: 'read' }] })
 			expect(templateSharing('group', '  ')).toEqual({ isPublic: false, sharedWith: [] })
 			expect(templateSharing('public', 'kcc')).toEqual({ isPublic: true, sharedWith: [] })
+			expect(templateSharing('group')).toEqual({ isPublic: false, sharedWith: [] })
+			expect(templateSharing('group', null)).toEqual({ isPublic: false, sharedWith: [] })
+			expect(templateSharing('other', 'kcc')).toEqual({ isPublic: false, sharedWith: [] })
 		})
 
 		it('posts the template and passes the server\'s refusal on', async () => {

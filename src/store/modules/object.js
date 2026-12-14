@@ -47,17 +47,14 @@ function listScope(pinia, options) {
  * to learn them (nextcloud-vue liveUpdates' lazy slug fetch).
  *
  * @param {object} pinia The active pinia.
- * @param {string|number} registerId The register id.
- * @param {string|number} schemaId The schema id.
+ * @param {{registerId: (string|number), schemaId: (string|number)}} pair The register and schema ids.
  * @return {{registerSlug?: string, schemaSlug?: string}} The slugs the stores know.
  * @spec openspec/changes/archive/2026-12-11-object-page-shares-its-context-reads/tasks.md
  */
-export function knownTypeSlugs(pinia, registerId, schemaId) {
+export function knownTypeSlugs(pinia, { registerId, schemaId }) {
 	return slugsOfPair(
-		useRegisterStore(pinia).registerItem,
-		useSchemaStore(pinia).schemaItem,
-		registerId,
-		schemaId,
+		{ register: useRegisterStore(pinia).registerItem, schema: useSchemaStore(pinia).schemaItem },
+		{ register: registerId, schema: schemaId },
 	)
 }
 
@@ -106,6 +103,59 @@ function listAnswer(results, pag) {
 }
 
 /**
+ * Whether a selection entry is an id itself rather than an object carrying one.
+ *
+ * @param {string|number|object|null|undefined} entry The selection entry.
+ * @return {boolean} True for a string or number.
+ */
+function isScalarId(entry) {
+	return typeof entry === 'string' || typeof entry === 'number'
+}
+
+/**
+ * The id of one selection entry: the id itself, or the object's top-level or
+ * `@self` id; null when it carries none.
+ *
+ * @param {string|number|object|null|undefined} entry The selection entry.
+ * @return {string|null} The id.
+ */
+function objectIdOf(entry) {
+	if (isScalarId(entry)) return String(entry)
+	return embeddedIdOf(entry)
+}
+
+/**
+ * The id an object entry carries, top-level or under `@self`; null for none
+ * (and for a null or undefined entry).
+ *
+ * @param {object|null|undefined} entry The selection entry.
+ * @return {string|null} The id.
+ */
+function embeddedIdOf(entry) {
+	return entry?.id ?? entry?.['@self']?.id ?? null
+}
+
+/**
+ * The deletable ids of a selection, whatever the call site hands over.
+ *
+ * The call sites are not consistent: some map `selectedObjects` to `obj.id`,
+ * some pass the objects themselves, and an OpenRegister object carries its id
+ * both top-level and under `@self.id`. Anything falsy MUST be dropped — the
+ * package store's `_buildUrl(type, id)` appends `/${id}` only `if (id)`, so an
+ * undefined id silently produces a DELETE against the COLLECTION url
+ * (`/api/objects/27/116`) instead of one object. That is not a no-op: it is a
+ * 405 per selected row.
+ *
+ * @param {Array|string|number|object|null|undefined} ids The selection, or a single entry.
+ * @return {Array<string>} The resolved ids.
+ */
+function resolveObjectIds(ids) {
+	return (Array.isArray(ids) ? ids : [ids])
+		.map(objectIdOf)
+		.filter((id) => id !== null && id !== '')
+}
+
+/**
  * Derive current type slug from register and schema stores.
  *
  * @param {import('pinia').Pinia} pinia - The pinia instance
@@ -121,7 +171,132 @@ function getCurrentType(pinia) {
 }
 
 /**
+ * The adapter's getters: derived client state from the register and schema stores.
+ */
+const objectGetters = {
+	/**
+	 * @spec exclude Derived client-state getter — composes a type slug from the register/schema stores. No backend contract.
+	 */
+	currentType() {
+		return getCurrentType(getActivePinia())
+	},
+
+	/**
+	 * @spec exclude Derived client-state getter — proxies the active schema from the schema store. No backend contract.
+	 */
+	activeSchema() {
+		const pinia = getActivePinia()
+		if (!pinia) return null
+		return useSchemaStore(pinia).schemaItem
+	},
+}
+
+/**
+ * The adapter's actions: the app API the views call, delegating to the package store.
+ */
+const objectActions = {
+	/**
+	 * Soft-delete several objects of the current register/schema in one action.
+	 *
+	 * Called by MassDeleteObject.vue and SearchIndex.vue. Those call sites
+	 * existed while this method did NOT, so `objectStore.massDeleteObject`
+	 * was undefined and the bulk-delete confirm button threw a TypeError
+	 * before any request was made — the modal simply never progressed.
+	 *
+	 * Delegates to the package store's `deleteObjects(type, ids)`, whose
+	 * `{ successfulIds, failedIds }` return shape is exactly what the
+	 * callers already destructure.
+	 *
+	 * @param {Array<string>} ids The object ids to delete.
+	 *
+	 * @return {Promise<{successfulIds: Array<string>, failedIds: Array<string>}>} Per-id outcome.
+	 *
+	 * @spec exclude Adapter delegating to the @conduction/nextcloud-vue package object store (deleteObjects); the delete contract is owned by the shared library, not this app.
+	 */
+	async massDeleteObject(ids = []) {
+		const type = getCurrentType(getActivePinia())
+		if (!type) {
+			throw new Error('Register and schema are required.')
+		}
+
+		// Normalised and falsy ids dropped: see resolveObjectIds.
+		const resolved = resolveObjectIds(ids)
+
+		if (resolved.length === 0) {
+			throw new Error(
+				'No deletable object ids could be resolved from the selection.',
+			)
+		}
+
+		return await this.deleteObjects(type, resolved)
+	},
+
+	/**
+	 * Ensure the current register/schema type is registered in the package store, then fetch collection.
+	 *
+	 * @param {object} [options] Fetch options: register, schema, limit, page, search
+	 *
+	 * @spec exclude Adapter delegating to the @conduction/nextcloud-vue package object store (fetchCollection); the data-fetch contract is owned by the shared library, not this app.
+	 */
+	async refreshObjectList(options = {}) {
+		const pinia = getActivePinia()
+		if (!pinia) return { response: null, data: {} }
+		const scope = listScope(pinia, options)
+		const { registerId, schemaId } = scope
+		const type = `${registerId}-${schemaId}`
+		const slugs = knownTypeSlugs(pinia, scope)
+		ensureTypeWithSlugs(this, { type, register: registerId, schema: schemaId, slugs })
+		const results = await this.fetchCollection(
+			type,
+			listParams(this.filters, options),
+		)
+		return listAnswer(results, this.getPagination(type))
+	},
+
+	setObjectItem(item) {
+		this.objectItem = item || false
+	},
+
+	setFilters(filters) {
+		this.filters = { ...this.filters, ...filters }
+	},
+
+	setAuditTrailItem(item) {
+		this.auditTrailItem = item || false
+	},
+
+	// Stub: DashboardSideBar.vue + SearchSideBar.vue call this on
+	// mount + schema change. The implementation that originally
+	// lived alongside them was refactored out, but the call sites
+	// remained — and on routes where those side-bars mount, the
+	// missing method throws a TypeError mid-bootstrap, which kills
+	// every subsequent mounted() hook in the SPA (including App.vue).
+	// A no-op stub lets the SPA finish mounting; the original
+	// behaviour (per-column filter init) is now handled inline by
+	// the filter components themselves.
+	/**
+	 * @spec exclude Intentional no-op compatibility stub — keeps stale call sites safe; behaviour moved into the filter components.
+	 */
+	initializeColumnFilters() {
+		// Intentionally empty.
+	},
+
+	// Stub: paired with initializeColumnFilters above. Called from
+	// the same code paths in DashboardSideBar.vue when a schema
+	// becomes available. The new schema-aware property store
+	// handles this elsewhere; a no-op keeps the call site safe.
+	/**
+	 * @spec exclude Intentional no-op compatibility stub — keeps stale call sites safe; behaviour moved into the schema-aware property store.
+	 */
+	initializeProperties() {
+		// Intentionally empty.
+	},
+}
+
+/**
+ * The plugin adapting the package object store to the app's register/schema API.
  *
+ * @return {object} The plugin.
  */
 function openregisterObjectPlugin() {
 	return {
@@ -133,134 +308,8 @@ function openregisterObjectPlugin() {
 			auditTrailItem: false,
 		}),
 
-		getters: {
-			/**
-			 * @spec exclude Derived client-state getter — composes a type slug from the register/schema stores. No backend contract.
-			 */
-			currentType() {
-				return getCurrentType(getActivePinia())
-			},
-
-			/**
-			 * @spec exclude Derived client-state getter — proxies the active schema from the schema store. No backend contract.
-			 */
-			activeSchema() {
-				const pinia = getActivePinia()
-				if (!pinia) return null
-				return useSchemaStore(pinia).schemaItem
-			},
-		},
-
-		actions: {
-			/**
-			 * Soft-delete several objects of the current register/schema in one action.
-			 *
-			 * Called by MassDeleteObject.vue and SearchIndex.vue. Those call sites
-			 * existed while this method did NOT, so `objectStore.massDeleteObject`
-			 * was undefined and the bulk-delete confirm button threw a TypeError
-			 * before any request was made — the modal simply never progressed.
-			 *
-			 * Delegates to the package store's `deleteObjects(type, ids)`, whose
-			 * `{ successfulIds, failedIds }` return shape is exactly what the
-			 * callers already destructure.
-			 *
-			 * @param {Array<string>} ids The object ids to delete.
-			 *
-			 * @return {Promise<{successfulIds: Array<string>, failedIds: Array<string>}>} Per-id outcome.
-			 *
-			 * @spec exclude Adapter delegating to the @conduction/nextcloud-vue package object store (deleteObjects); the delete contract is owned by the shared library, not this app.
-			 */
-			async massDeleteObject(ids = []) {
-				const type = getCurrentType(getActivePinia())
-				if (!type) {
-					throw new Error('Register and schema are required.')
-				}
-
-				// Normalise whatever the call sites hand over. They are not
-				// consistent: some map `selectedObjects` to `obj.id`, some pass the
-				// objects themselves, and an OpenRegister object carries its id both
-				// top-level and under `@self.id`. Anything falsy MUST be dropped —
-				// the package store's `_buildUrl(type, id)` appends `/${id}` only
-				// `if (id)`, so an undefined id silently produces a DELETE against
-				// the COLLECTION url (`/api/objects/27/116`) instead of one object.
-				// That is not a no-op: it is a 405 per selected row.
-				const resolved = (Array.isArray(ids) ? ids : [ids])
-					.map((entry) => {
-						if (entry === null || entry === undefined) return null
-						if (typeof entry === 'string' || typeof entry === 'number')
-							return String(entry)
-						return entry.id ?? entry['@self']?.id ?? null
-					})
-					.filter((id) => id !== null && id !== '')
-
-				if (resolved.length === 0) {
-					throw new Error(
-						'No deletable object ids could be resolved from the selection.',
-					)
-				}
-
-				return await this.deleteObjects(type, resolved)
-			},
-
-			/**
-			 * Ensure the current register/schema type is registered in the package store, then fetch collection.
-			 *
-			 * @param {object} [options] Fetch options: register, schema, limit, page, search
-			 *
-			 * @spec exclude Adapter delegating to the @conduction/nextcloud-vue package object store (fetchCollection); the data-fetch contract is owned by the shared library, not this app.
-			 */
-			async refreshObjectList(options = {}) {
-				const pinia = getActivePinia()
-				if (!pinia) return { response: null, data: {} }
-				const { registerId, schemaId } = listScope(pinia, options)
-				const type = `${registerId}-${schemaId}`
-				ensureTypeWithSlugs(this, type, schemaId, registerId, knownTypeSlugs(pinia, registerId, schemaId))
-				const results = await this.fetchCollection(
-					type,
-					listParams(this.filters, options),
-				)
-				return listAnswer(results, this.getPagination(type))
-			},
-
-			setObjectItem(item) {
-				this.objectItem = item || false
-			},
-
-			setFilters(filters) {
-				this.filters = { ...this.filters, ...filters }
-			},
-
-			setAuditTrailItem(item) {
-				this.auditTrailItem = item || false
-			},
-
-			// Stub: DashboardSideBar.vue + SearchSideBar.vue call this on
-			// mount + schema change. The implementation that originally
-			// lived alongside them was refactored out, but the call sites
-			// remained — and on routes where those side-bars mount, the
-			// missing method throws a TypeError mid-bootstrap, which kills
-			// every subsequent mounted() hook in the SPA (including App.vue).
-			// A no-op stub lets the SPA finish mounting; the original
-			// behaviour (per-column filter init) is now handled inline by
-			// the filter components themselves.
-			/**
-			 * @spec exclude Intentional no-op compatibility stub — keeps stale call sites safe; behaviour moved into the filter components.
-			 */
-			initializeColumnFilters() {
-				// Intentionally empty.
-			},
-
-			// Stub: paired with initializeColumnFilters above. Called from
-			// the same code paths in DashboardSideBar.vue when a schema
-			// becomes available. The new schema-aware property store
-			// handles this elsewhere; a no-op keeps the call site safe.
-			/**
-			 * @spec exclude Intentional no-op compatibility stub — keeps stale call sites safe; behaviour moved into the schema-aware property store.
-			 */
-			initializeProperties() {
-				// Intentionally empty.
-			},
-		},
+		getters: objectGetters,
+		actions: objectActions,
 	}
 }
 

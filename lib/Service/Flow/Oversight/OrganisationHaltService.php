@@ -27,6 +27,8 @@ use DateTimeImmutable;
 use DateTimeInterface;
 use InvalidArgumentException;
 use OCA\OpenRegister\Kernel\Contracts\Core\AuditEntry;
+use OCA\OpenRegister\Kernel\Contracts\Core\AuditActor;
+use OCA\OpenRegister\Kernel\Contracts\Core\AuditChange;
 use OCA\OpenRegister\Kernel\Contracts\Core\TenancyInterface;
 use OCP\IAppConfig;
 use OCP\IUserSession;
@@ -337,11 +339,8 @@ class OrganisationHaltService implements OrganisationHaltServiceInterface {
 				entries: [
 					new AuditEntry(
 						uuid: Uuid::v4()->toRfc4122(),
-						action: $action,
-						user: $user?->getUID() ?? 'system',
-						userName: $user?->getDisplayName() ?? 'System',
-						changed: $changed,
-						created: new DateTimeImmutable(),
+						change: new AuditChange(action: $action, changed: $changed, created: new DateTimeImmutable()),
+						actor: new AuditActor(user: $user?->getUID() ?? 'system', userName: $user?->getDisplayName() ?? 'System'),
 					),
 				]
 			);

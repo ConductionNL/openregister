@@ -32,6 +32,7 @@ use DateTime;
 use DateTimeZone;
 use Exception;
 use OCA\OpenRegister\Db\ObjectEntity;
+use OCP\IURLGenerator;
 
 /**
  * Transforms OpenRegister objects into VEVENT-compatible arrays
@@ -52,6 +53,16 @@ class CalendarEventTransformer {
 	 * @var string
 	 */
 	public const DEFAULT_COLOR = '#0082C9';
+
+	/**
+	 * Constructor.
+	 *
+	 * @param IURLGenerator|null $urlGenerator Makes the event URL absolute (RFC 5545 URL is a URI).
+	 */
+	public function __construct(
+		private readonly ?IURLGenerator $urlGenerator=null,
+	) {
+	}//end __construct()
 
 	/**
 	 * Transform an ObjectEntity into a VEVENT-compatible array
@@ -163,9 +174,21 @@ class CalendarEventTransformer {
 	 * @param ObjectEntity       $object   The object
 	 * @param CalendarDefinition $calendar The calendar the object appears on
 	 *
-	 * @return string The URL
+	 * @return string The URL: absolute through the URL generator (public address,
+	 *                index.php when pretty URLs are off), the bare path without one.
 	 */
 	private function objectUrl(ObjectEntity $object, CalendarDefinition $calendar): string {
+		if ($this->urlGenerator !== null) {
+			return $this->urlGenerator->linkToRouteAbsolute(
+				'openregister.ui.objectDetail',
+				[
+					'register' => (string)$object->getRegister(),
+					'schema'   => (string)$calendar->schema->getId(),
+					'id'       => (string)$object->getUuid(),
+				]
+			);
+		}
+
 		return '/apps/openregister/objects/' . $object->getRegister() . '/' . $calendar->schema->getId() . '/' . $object->getUuid();
 	}//end objectUrl()
 

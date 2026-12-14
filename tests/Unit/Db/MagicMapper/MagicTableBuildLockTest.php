@@ -15,6 +15,7 @@ use OCA\OpenRegister\Db\MagicMapper\MagicTableSql;
 use OCP\DB\IResult;
 use OCP\IConfig;
 use OCP\IDBConnection;
+use OCP\IMemcache;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\NullLogger;
 use RuntimeException;
@@ -100,6 +101,105 @@ final class MagicTableBuildLockTest extends TestCase {
 		$this->expectException(MagicTableBusyException::class);
 		$lock->hold(table: 't', work: fn (): bool => $this->fail('The work must not run without the lock.'));
 	}//end testAMysqlLockThatIsNotFreeInTimeIsBusyAndRunsNothing()
+
+	/**
+	 * A memory cache whose add() answers in turn from $adds, recording every call.
+	 *
+	 * @param list<bool>   $adds  What each add() answers; the last answer repeats.
+	 * @param list<string> $calls Filled with 'add <key> <ttl>' and 'cad <key>' per call.
+	 * @param list<string> $tokens Filled with the value each add() and cad() carried.
+	 *
+	 * @return IMemcache The cache.
+	 */
+	private function locks(array $adds, array &$calls, array &$tokens): IMemcache {
+		$cache = $this->createStub(IMemcache::class);
+		$cache->method('add')->willReturnCallback(
+			static function (string $key, mixed $value, int $ttl) use (&$adds, &$calls, &$tokens): bool {
+				$calls[]  = 'add ' . $key . ' ' . $ttl;
+				$tokens[] = $value;
+				return count($adds) > 1 ? array_shift($adds) : $adds[0];
+			}
+		);
+		$cache->method('cad')->willReturnCallback(
+			static function (string $key, mixed $old) use (&$calls, &$tokens): bool {
+				$calls[]  = 'cad ' . $key;
+				$tokens[] = $old;
+				return true;
+			}
+		);
+
+		return $cache;
+	}//end locks()
+
+	public function testWithAMemoryCacheTheLockRunsNoDatabaseStatement(): void {
+		$statements = [];
+		$calls      = [];
+		$tokens     = [];
+		$lock       = new MagicTableBuildLock(
+			sql: $this->connection(provider: IDBConnection::PLATFORM_POSTGRES, statements: $statements),
+			locks: $this->locks(adds: [true], calls: $calls, tokens: $tokens)
+		);
+
+		$this->assertSame('built', $lock->hold(table: 'oc_openregister_table_1_2', work: static fn (): string => 'built'));
+
+		// A pooler in transaction mode would send a session lock and its unlock to different connections.
+		$this->assertSame([], $statements);
+		$this->assertCount(2, $calls);
+		$this->assertStringStartsWith('add openregister_table_', $calls[0]);
+		$this->assertStringEndsWith(' ' . MagicTableBuildLock::LEASE_SECONDS, $calls[0]);
+		$this->assertStringStartsWith('cad openregister_table_', $calls[1]);
+		$this->assertSame($tokens[0], $tokens[1], 'Only the lock this builder took is released.');
+	}//end testWithAMemoryCacheTheLockRunsNoDatabaseStatement()
+
+	public function testAWaiterRunsOnceTheOtherBuilderReleasesTheLock(): void {
+		$statements = [];
+		$calls      = [];
+		$tokens     = [];
+		$lock       = new MagicTableBuildLock(
+			sql: $this->connection(provider: IDBConnection::PLATFORM_POSTGRES, statements: $statements),
+			locks: $this->locks(adds: [false, false, true], calls: $calls, tokens: $tokens)
+		);
+
+		$this->assertSame(7, $lock->hold(table: 't', work: static fn (): int => 7));
+		$this->assertSame(3, count(array_filter($calls, static fn (string $call): bool => str_starts_with($call, 'add '))));
+	}//end testAWaiterRunsOnceTheOtherBuilderReleasesTheLock()
+
+	public function testAMemoryCacheLockThatIsNotFreeInTimeIsBusyAndRunsNothing(): void {
+		$statements = [];
+		$calls      = [];
+		$tokens     = [];
+		$lock       = new MagicTableBuildLock(
+			sql: $this->connection(provider: IDBConnection::PLATFORM_POSTGRES, statements: $statements),
+			locks: $this->locks(adds: [false], calls: $calls, tokens: $tokens),
+			wait: 0.0
+		);
+
+		try {
+			$lock->hold(table: 't', work: fn (): bool => $this->fail('The work must not run without the lock.'));
+			$this->fail('A lock that stays taken must answer busy.');
+		} catch (MagicTableBusyException) {
+			$this->assertNotContains('cad', array_map(static fn (string $call): string => substr($call, 0, 3), $calls), 'A lock never taken is not released.');
+		}
+	}//end testAMemoryCacheLockThatIsNotFreeInTimeIsBusyAndRunsNothing()
+
+	public function testTheMemoryCacheLockIsReleasedWhenTheWorkFails(): void {
+		$statements = [];
+		$calls      = [];
+		$tokens     = [];
+		$lock       = new MagicTableBuildLock(
+			sql: $this->connection(provider: IDBConnection::PLATFORM_POSTGRES, statements: $statements),
+			locks: $this->locks(adds: [true], calls: $calls, tokens: $tokens)
+		);
+
+		try {
+			$lock->hold(table: 't', work: static fn () => throw new RuntimeException('ddl failed'));
+			$this->fail('The failure of the work must reach the caller.');
+		} catch (RuntimeException $e) {
+			$this->assertSame('ddl failed', $e->getMessage());
+		}
+
+		$this->assertStringStartsWith('cad ', (string)end($calls));
+	}//end testTheMemoryCacheLockIsReleasedWhenTheWorkFails()
 
 	public function testSqliteRunsTheWorkWithoutALockStatement(): void {
 		$statements = [];

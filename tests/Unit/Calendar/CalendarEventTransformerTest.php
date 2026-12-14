@@ -232,6 +232,24 @@ class CalendarEventTransformerTest extends TestCase {
 		$this->assertSame('/apps/openregister/objects/5/12/abc-123', $result['objects'][0]['URL'][0]);
 	}
 
+	/**
+	 * With the URL generator the event URL is absolute (RFC 5545 URL is a URI) and
+	 * carries the instance's public address.
+	 */
+	public function testUrlIsAbsoluteThroughTheUrlGenerator(): void {
+		$urls = $this->createMock(\OCP\IURLGenerator::class);
+		$urls->expects($this->once())->method('linkToRouteAbsolute')
+			->with('openregister.ui.objectDetail', ['register' => '5', 'schema' => '12', 'id' => 'abc-123'])
+			->willReturn('https://raad.gemeente.nl/apps/openregister/objects/5/12/abc-123');
+
+		$object = $this->createObjectEntity(['startdatum' => '2026-03-25', 'naam' => 'Test'], 'abc-123', 5);
+		$config = ['enabled' => true, 'dtstart' => 'startdatum', 'titleTemplate' => '{naam}'];
+
+		$result = (new CalendarEventTransformer($urls))->transform($object, new CalendarDefinition($this->schema, $config));
+
+		$this->assertSame('https://raad.gemeente.nl/apps/openregister/objects/5/12/abc-123', $result['objects'][0]['URL'][0]);
+	}
+
 	public function testCategoriesIncludeOpenRegisterAndSchemaName(): void {
 		$object = $this->createObjectEntity([
 			'startdatum' => '2026-03-25',

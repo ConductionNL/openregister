@@ -114,7 +114,7 @@ class FlowProgressController extends Controller {
 			return new JSONResponse(['error' => 'No such flow'], Http::STATUS_NOT_FOUND);
 		}
 
-		return new JSONResponse($this->progress->forFlow(flow: $flow, from: $period->from, to: $period->to));
+		return new JSONResponse($this->progress->forFlow(flow: $flow, period: $period));
 	}//end show()
 
 	/**
@@ -147,7 +147,7 @@ class FlowProgressController extends Controller {
 		$flows = $this->flows->findAll(limit: $limit, offset: (($page - 1) * $limit));
 
 		return new JSONResponse([
-			'results' => $this->progress->forFlows(flows: $flows, from: $period->from, to: $period->to),
+			'results' => $this->progress->forFlows(flows: $flows, period: $period),
 			'total' => $this->flows->count(),
 			'page' => $page,
 			'limit' => $limit,

@@ -55,3 +55,24 @@ describe('joinDashboardSchemas', () => {
 		expect(joinDashboardSchemas([flagged], [])).toEqual([flagged])
 	})
 })
+
+describe('joinDashboardSchemas characterisation (unit split)', () => {
+	it('keeps entries without a schema list, including null ones', () => {
+		const plain = { id: 1, title: 'Plain' }
+		expect(joinDashboardSchemas([null, plain], [ten])).toEqual([null, plain])
+	})
+
+	it('answers null when a later entry names an unknown schema', () => {
+		const registers = [
+			{ id: 1, schemas: [{ id: 10, stats: statsOf(1) }] },
+			{ id: 2, schemas: [{ id: 99, stats: statsOf(2) }] },
+		]
+		expect(joinDashboardSchemas(registers, [ten, eleven])).toBeNull()
+	})
+
+	it('ignores list schemas without an id', () => {
+		const registers = [{ id: 1, schemas: [{ id: 11, stats: statsOf(3) }] }]
+		const joined = joinDashboardSchemas(registers, [{ title: 'No id' }, eleven])
+		expect(joined[0].schemas[0]).toEqual({ ...eleven, stats: statsOf(3) })
+	})
+})

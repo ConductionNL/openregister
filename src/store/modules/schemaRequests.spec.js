@@ -254,4 +254,42 @@ describe('schema store requests', () => {
 		await expect(useSchemaStore().updateSchemaFromExploration(2, {})).rejects.toThrow('Bad')
 		expect(fetchMock).toHaveBeenCalledTimes(1)
 	})
+
+	it('refreshSchemaList coalesces the plain refreshes in flight and stores the list', async () => {
+		const fetchMock = mockFetch()
+		const store = useSchemaStore()
+		const first = store.refreshSchemaList()
+		const second = store.refreshSchemaList()
+		const { data } = await first
+		expect((await second).data).toBe(data)
+		expect(data).toEqual([{ id: 1, title: 'Listed', properties: [] }])
+		expect(fetchMock).toHaveBeenCalledTimes(1)
+		expect(store.schemaList.map((schema) => schema.title)).toEqual(['Listed'])
+		// Settled: the next plain refresh reads again.
+		await store.refreshSchemaList()
+		expect(fetchMock).toHaveBeenCalledTimes(2)
+	})
+
+	it('refreshSchemaList searches past the coalescing, and an empty search reads the plain list', async () => {
+		const fetchMock = mockFetch({ [`GET ${BASE}?_search=a%20b`]: reply({ results: [{ id: 2, title: 'Found', properties: [] }] }) })
+		const store = useSchemaStore()
+		const plain = store.refreshSchemaList()
+		const searched = store.refreshSchemaList('a b')
+		const empty = store.refreshSchemaList('')
+		expect((await searched).data).toEqual([{ id: 2, title: 'Found', properties: [] }])
+		await Promise.all([plain, empty])
+		expect(fetchMock.mock.calls.map(([url]) => url)).toEqual([BASE, `${BASE}?_search=a%20b`, BASE])
+	})
+
+	it('exploreSchemaProperties and updateSchemaFromExploration send JSON requests', async () => {
+		const fetchMock = mockFetch({
+			[`GET ${BASE}/2/explore`]: reply({ found: [] }),
+			[`POST ${BASE}/2/update-from-exploration`]: reply({ updated: 0 }),
+		})
+		const store = useSchemaStore()
+		await store.exploreSchemaProperties(2)
+		await store.updateSchemaFromExploration(2, {})
+		expect(fetchMock.mock.calls[0]).toEqual([`${BASE}/2/explore`, { method: 'GET', headers: { 'Content-Type': 'application/json' } }])
+		expect(fetchMock.mock.calls[1][1]).toMatchObject({ method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ properties: {} }) })
+	})
 })

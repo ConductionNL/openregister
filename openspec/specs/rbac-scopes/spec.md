@@ -33,7 +33,7 @@ This spec primarily documents and validates existing functionality, with targete
 The RBAC scope model SHALL follow a four-level hierarchy: register-level scopes govern access to an entire register and serve as defaults for schemas without their own authorization, schema-level scopes control CRUD operations per schema (zaaktype/objecttype), object-level scopes apply to individual records via conditional matching, and property-level scopes restrict visibility and mutability of specific fields. Each level MUST be independently configurable via the `authorization` JSON structure. Register-level authorization SHALL cascade to schemas that do not define their own authorization block. Named roles defined at register level SHALL be expandable in authorization blocks at any level.
 
 #### Scenario: Schema-level authorization defines CRUD scopes
-@e2e exclude a server-side rule (computation, validation, authorisation or storage) with no screen of its own
+@e2e exclude a server-side rule (schema authorization becomes OAuth2 CRUD scopes in the generated OAS) with no screen of its own; asserted by PHPUnit
 - **GIVEN** schema `bezwaarschriften` has authorization: `{ "read": ["juridisch-team"], "create": ["juridisch-team"], "update": ["juridisch-team"], "delete": ["admin"] }`
 - **WHEN** OAS is generated for the register containing this schema
 - **THEN** the scopes `juridisch-team` and `admin` MUST appear in `components.securitySchemes.oauth2.flows.authorizationCode.scopes`
@@ -41,14 +41,14 @@ The RBAC scope model SHALL follow a four-level hierarchy: register-level scopes 
 - **AND** the DELETE endpoint MUST list `admin` in its `security` requirements
 
 #### Scenario: Register authorization cascades to OAS generation for unconfigured schemas
-@e2e exclude a server-side rule (computation, validation, authorisation or storage) with no screen of its own
+@e2e exclude a server-side rule (register authorization cascades into OAS for unconfigured schemas) with no screen of its own; asserted by PHPUnit
 - **GIVEN** a register has authorization `{ "read": ["medewerkers"], "create": ["medewerkers"] }` AND a schema in that register has no authorization block
 - **WHEN** OAS is generated for that register
 - **THEN** the schema's endpoints SHALL use the register's authorization for scope generation
 - **AND** the scopes `medewerkers` and `admin` SHALL appear in the OAS security definitions
 
 #### Scenario: Property-level authorization contributes additional scopes
-@e2e exclude a PHP service call with no screen of its own; asserted by PHPUnit
+@e2e exclude a PHP service call (OasService::extractSchemaGroups adds property-level scopes) with no screen of its own; asserted by PHPUnit
 - **GIVEN** schema `inwoners` has property `bsn` with authorization: `{ "read": [{ "group": "bsn-geautoriseerd" }], "update": [{ "group": "bsn-geautoriseerd" }] }`
 - **AND** schema-level authorization allows group `kcc-team` to read
 - **WHEN** `OasService::extractSchemaGroups()` processes this schema
@@ -57,21 +57,21 @@ The RBAC scope model SHALL follow a four-level hierarchy: register-level scopes 
 - **AND** both groups MUST appear as OAuth2 scopes in the generated OAS
 
 #### Scenario: Object-level conditional scopes produce group entries without match details
-@e2e exclude a PHP service call with no screen of its own; asserted by PHPUnit
+@e2e exclude a PHP service call (OasService::extractGroupFromRule drops match details from conditional rules) with no screen of its own; asserted by PHPUnit
 - **GIVEN** schema `meldingen` has authorization: `{ "read": [{ "group": "behandelaars", "match": { "_organisation": "$organisation" } }] }`
 - **WHEN** `OasService::extractGroupFromRule()` processes this conditional rule
 - **THEN** the extracted group MUST be `behandelaars` (the `match` conditions are not reflected in the OAS scope, only in runtime enforcement)
 - **AND** `behandelaars` MUST appear as an OAuth2 scope with description `Access for behandelaars group`
 
 #### Scenario: Schema with no authorization produces no extra scopes
-@e2e exclude a PHP service call with no screen of its own; asserted by PHPUnit
+@e2e exclude a PHP service call (OasService::extractSchemaGroups on a schema with no authorization yields no scopes) with no screen of its own; asserted by PHPUnit
 - **GIVEN** schema `tags` has no `authorization` block (null or empty) AND its parent register also has no authorization
 - **WHEN** `OasService::extractSchemaGroups()` processes this schema
 - **THEN** `createGroups`, `readGroups`, `updateGroups`, and `deleteGroups` MUST all be empty arrays
 - **AND** the schema's endpoints MUST NOT have operation-level `security` overrides
 
 #### Scenario: Scope hierarchy is flattened for OAS (no nesting)
-@e2e exclude a server-side rule (computation, validation, authorisation or storage) with no screen of its own
+@e2e exclude a server-side rule (OAS scopes are a flat list, not nested) with no screen of its own; asserted by PHPUnit
 - **GIVEN** a register with 3 schemas, each having different group rules at schema-level and property-level
 - **WHEN** OAS is generated
 - **THEN** all unique group names across all schemas and properties MUST be collected into a single flat `scopes` object in `components.securitySchemes.oauth2.flows.authorizationCode.scopes`
@@ -81,20 +81,20 @@ The RBAC scope model SHALL follow a four-level hierarchy: register-level scopes 
 The system SHALL support authorization configuration on Register entities. When a Schema has no `authorization` block (null or empty), the system SHALL fall back to the parent Register's `authorization` block for permission evaluation. If neither Register nor Schema has authorization configured, all authenticated users SHALL have full CRUD access (preserving current behavior).
 
 #### Scenario: Schema without authorization inherits register authorization
-@e2e exclude a server-side rule (computation, validation, authorisation or storage) with no screen of its own
+@e2e exclude a server-side rule (a schema without authorization inherits the register's) with no screen of its own; asserted by PHPUnit
 - **WHEN** a schema has no `authorization` block AND its parent register has `authorization`: `{ "read": ["public"], "create": ["behandelaars"], "update": ["behandelaars"], "delete": ["admin"] }`
 - **THEN** permission checks on the schema SHALL use the register's authorization rules
 - **AND** a user in group `behandelaars` SHALL be able to create objects in that schema
 - **AND** an unauthenticated user SHALL be able to read objects in that schema
 
 #### Scenario: Schema authorization overrides register authorization
-@e2e exclude a server-side rule (computation, validation, authorisation or storage) with no screen of its own
+@e2e exclude a server-side rule (schema authorization overrides register authorization) with no screen of its own; asserted by PHPUnit
 - **WHEN** a schema has its own `authorization` block AND the parent register also has authorization
 - **THEN** the schema's authorization SHALL be used exclusively
 - **AND** the register's authorization SHALL NOT be merged or combined with the schema's
 
 #### Scenario: Neither schema nor register has authorization
-@e2e exclude a server-side rule (computation, validation, authorisation or storage) with no screen of its own
+@e2e exclude a server-side rule (no schema or register authorization leaves access open) with no screen of its own; asserted by PHPUnit
 - **WHEN** a schema has no `authorization` AND its parent register has no `authorization`
 - **THEN** all authenticated users SHALL have full CRUD access (current behavior preserved)
 - **AND** unauthenticated users SHALL NOT have access unless `public` group is explicitly configured
@@ -103,20 +103,20 @@ The system SHALL support authorization configuration on Register entities. When 
 The system SHALL support named role definitions stored in the Register entity's `configuration` field under a `roles` key. Each role SHALL have a `name`, `description`, and `actions` array listing permitted CRUD actions. Role names MAY be used in authorization blocks as shorthand for action groups.
 
 #### Scenario: Define roles on a register
-@e2e exclude a server-side rule (computation, validation, authorisation or storage) with no screen of its own
+@e2e exclude a pure data rule (register-level role definitions returned by the Register API); no screen exists yet for editing register roles
 - **WHEN** a register's configuration contains `{ "roles": [{ "name": "viewer", "description": "Read-only access", "actions": ["read"] }, { "name": "editor", "description": "Full edit access", "actions": ["read", "create", "update"] }] }`
 - **THEN** the roles SHALL be retrievable via the Register API
 - **AND** role names SHALL be usable in authorization blocks
 
 #### Scenario: Role-based authorization in schema
-@e2e exclude a server-side rule (computation, validation, authorisation or storage) with no screen of its own
+@e2e exclude a server-side rule (role names in a schema authorization expand to their actions) with no screen of its own; asserted by PHPUnit
 - **WHEN** a schema has authorization: `{ "roles": { "viewer": ["public"], "editor": ["behandelaars"] } }`
 - **THEN** group `public` SHALL have `read` permission (from viewer role)
 - **AND** group `behandelaars` SHALL have `read`, `create`, and `update` permissions (from editor role)
 - **AND** permissions not covered by any assigned role SHALL be denied
 
 #### Scenario: Role expansion coexists with direct action authorization
-@e2e exclude a server-side rule (computation, validation, authorisation or storage) with no screen of its own
+@e2e exclude a server-side rule (role expansion merges with direct action entries) with no screen of its own; asserted by PHPUnit
 - **WHEN** a schema has both `roles` and direct action entries: `{ "roles": { "viewer": ["public"] }, "read": ["extra-groep"] }`
 - **THEN** group `public` SHALL have `read` permission (from role)
 - **AND** group `extra-groep` SHALL also have `read` permission (from direct entry)
@@ -126,19 +126,19 @@ The system SHALL support named role definitions stored in the Register entity's 
 The system SHALL support a `manage` action type in authorization blocks. Users with `manage` permission on a register SHALL be able to edit authorization configuration for schemas within that register. Users with `manage` permission on a schema SHALL be able to assign groups to existing roles on that schema.
 
 #### Scenario: Register manager edits schema authorization
-@e2e exclude a server-side rule (computation, validation, authorisation or storage) with no screen of its own
+@e2e exclude an authorisation rule (manage on a register lets a non-admin edit its schemas' authorization) with no screen of its own; asserted by PHPUnit
 - **WHEN** user is in group `register-beheerders` AND the register authorization grants `manage` to `register-beheerders`
 - **THEN** the user SHALL be able to update the `authorization` field on any schema within that register
 - **AND** the user SHALL NOT need to be a Nextcloud admin
 
 #### Scenario: Schema manager assigns groups to roles
-@e2e exclude a server-side rule (computation, validation, authorisation or storage) with no screen of its own
+@e2e exclude an authorisation rule (schema manage may reassign role groups but not define roles) with no screen of its own; asserted by PHPUnit
 - **WHEN** user has `manage` permission on a schema
 - **THEN** the user SHALL be able to modify which groups are assigned to roles in that schema's authorization
 - **AND** the user SHALL NOT be able to create new roles (roles are defined at register level)
 
 #### Scenario: User without manage permission cannot edit authorization
-@e2e exclude a server-side rule (computation, validation, authorisation or storage) with no screen of its own
+@e2e exclude an HTTP contract (403 with a message on an authorization update without manage) with no screen of its own; asserted by PHPUnit
 - **WHEN** user does NOT have `manage` permission on the register or schema
 - **THEN** attempts to update the `authorization` field SHALL be rejected with a 403 response
 - **AND** the rejection SHALL include a descriptive error message
@@ -147,7 +147,7 @@ The system SHALL support a `manage` action type in authorization blocks. Users w
 The system SHALL cache register authorization lookups within a single request to avoid repeated database queries when checking permissions for multiple schemas in the same register.
 
 #### Scenario: Multiple schema checks within same register use cached authorization
-@e2e exclude an HTTP contract with no screen of its own; Playwright tests the UI only, the API check is Newman's job
+@e2e exclude a performance property (register authorization cached across schema checks in one request) not observable in a page; asserted by PHPUnit
 - **WHEN** permission checks are performed for 10 schemas in the same register within a single API request
 - **THEN** the register SHALL be loaded from the database at most once
 - **AND** subsequent checks SHALL use the cached authorization data
@@ -156,45 +156,45 @@ The system SHALL cache register authorization lookups within a single request to
 The system MUST support six distinct permission types in authorization rules: `read` (get a single object), `create` (post a new object), `update` (put/patch an existing object), `delete` (remove an object), `list` (query a collection, currently treated as `read`), and `manage` (edit authorization configuration). The `manage` type controls delegation of authorization management. Each permission type except `manage` MUST map to the corresponding HTTP method in the generated OAS security requirements. The `manage` type SHALL be enforced only on authorization-editing API endpoints.
 
 #### Scenario: GET operations use read groups
-@e2e exclude an HTTP contract with no screen of its own; Playwright tests the UI only, the API check is Newman's job
+@e2e exclude an OAS contract (GET operations carry the read-group scopes) with no screen of its own; asserted by PHPUnit
 - **GIVEN** a schema where read authorization references groups `public` and `behandelaars`
 - **WHEN** OAS is generated for the GET collection and GET single-item endpoints
 - **THEN** both operations MUST have a `security` array including `{ "oauth2": ["public", "behandelaars", "admin"] }`
 - **AND** both MUST include `{ "basicAuth": [] }` as an alternative authentication method
 
 #### Scenario: POST operations use create groups
-@e2e exclude an HTTP contract with no screen of its own; Playwright tests the UI only, the API check is Newman's job
+@e2e exclude an OAS contract (POST operations carry the create-group scopes) with no screen of its own; asserted by PHPUnit
 - **GIVEN** a schema where create authorization references group `intake-medewerkers`
 - **WHEN** OAS is generated for the POST endpoint
 - **THEN** the operation `security` MUST include `{ "oauth2": ["intake-medewerkers", "admin"] }`
 - **AND** the `admin` group MUST always be included even if not explicitly listed in the schema authorization
 
 #### Scenario: PUT/PATCH operations use update groups
-@e2e exclude an HTTP contract with no screen of its own; Playwright tests the UI only, the API check is Newman's job
+@e2e exclude an OAS contract (PUT/PATCH operations carry the update-group scopes) with no screen of its own; asserted by PHPUnit
 - **GIVEN** a schema where update authorization references groups `behandelaars` and `redacteuren`
 - **WHEN** OAS is generated for the PUT endpoint
 - **THEN** the operation `security` MUST include `{ "oauth2": ["behandelaars", "redacteuren", "admin"] }`
 
 #### Scenario: DELETE operations use delete groups (falling back to update groups)
-@e2e exclude an HTTP contract with no screen of its own; Playwright tests the UI only, the API check is Newman's job
+@e2e exclude an OAS contract (DELETE operations carry delete scopes, falling back to update) with no screen of its own; asserted by PHPUnit
 - **GIVEN** a schema with explicit delete authorization: `{ "delete": ["admin"] }`
 - **WHEN** OAS is generated for the DELETE endpoint
 - **THEN** the operation `security` MUST include `{ "oauth2": ["admin"] }`
 
 #### Scenario: Manage permission controls authorization editing
-@e2e exclude a server-side rule (computation, validation, authorisation or storage) with no screen of its own
+@e2e exclude an authorisation rule (manage permission gates authorization edits) with no screen of its own; asserted by PHPUnit
 - **WHEN** a user with `manage` permission attempts to update a schema's authorization
 - **THEN** the update SHALL be permitted
 - **AND** the `manage` permission SHALL NOT grant any CRUD access to objects
 
 #### Scenario: Manage permission in OAS generation
-@e2e exclude a server-side rule (computation, validation, authorisation or storage) with no screen of its own
+@e2e exclude a server-side rule (manage in a schema authorization appears in the generated OAS) with no screen of its own; asserted by PHPUnit
 - **WHEN** OAS is generated for a schema with `manage` in its authorization
 - **THEN** the `manage` groups SHALL NOT appear in CRUD endpoint security blocks
 - **AND** the `manage` groups SHALL appear only on authorization-management endpoints if they are defined in the OAS
 
 #### Scenario: List and single-get share read permission
-@e2e exclude an HTTP contract with no screen of its own; Playwright tests the UI only, the API check is Newman's job
+@e2e exclude an HTTP contract (list and single GET on /api/objects/{register}/{schema} share the read permission) with no screen of its own; asserted by PHPUnit
 - **GIVEN** schema `producten` with `read: ["public"]`
 - **WHEN** a user queries GET `/api/objects/{register}/{schema}` (list) or GET `/api/objects/{register}/{schema}/{id}` (single)
 - **THEN** both endpoints MUST enforce the same `read` authorization groups
@@ -205,7 +205,7 @@ The system MUST support six distinct permission types in authorization rules: `r
 The system MUST enforce a clear role hierarchy: `admin` > object owner > named Nextcloud groups > `authenticated` pseudo-group > `public` pseudo-group. Each level in the hierarchy MUST be consistently evaluated across `PermissionHandler`, `PropertyRbacHandler`, `MagicRbacHandler`, and `OasService`.
 
 #### Scenario: Admin group always has full access and is always included in scopes
-@e2e exclude a server-side rule (computation, validation, authorisation or storage) with no screen of its own
+@e2e exclude a server-side rule (the admin group always has full access and is always in the OAS scopes) with no screen of its own; asserted by PHPUnit
 - **GIVEN** a register where schemas do NOT explicitly mention `admin` in their authorization rules
 - **WHEN** OAS is generated
 - **THEN** `admin` MUST still appear in `components.securitySchemes.oauth2.flows.authorizationCode.scopes` with description `Full administrative access`
@@ -213,7 +213,7 @@ The system MUST enforce a clear role hierarchy: `admin` > object owner > named N
 - **AND** at runtime, `PermissionHandler::hasPermission()` MUST return `true` immediately when `in_array('admin', $userGroups)` is true
 
 #### Scenario: Object owner bypasses schema-level RBAC
-@e2e exclude a server-side rule (computation, validation, authorisation or storage) with no screen of its own
+@e2e exclude an authorisation rule (an object owner bypasses schema-level RBAC on update) with no screen of its own; asserted by PHPUnit
 - **GIVEN** user `jan` created object `melding-1` (owner = `jan`)
 - **AND** schema `meldingen` restricts update to group `beheerders`
 - **AND** `jan` is NOT in group `beheerders`
@@ -222,7 +222,7 @@ The system MUST enforce a clear role hierarchy: `admin` > object owner > named N
 - **AND** owner bypass is NOT reflected in OAS scopes (it is a runtime policy, not an API scope)
 
 #### Scenario: Public pseudo-group grants unauthenticated access
-@e2e exclude an HTTP contract with no screen of its own; Playwright tests the UI only, the API check is Newman's job
+@e2e exclude an HTTP contract (an unauthenticated request reads objects of a public schema) with no screen of its own; asserted by PHPUnit
 - **GIVEN** schema `producten` has `read: ["public"]`
 - **WHEN** an unauthenticated HTTP request reads producten objects
 - **THEN** `PermissionHandler::hasPermission()` MUST detect `$user === null` and check the `public` group
@@ -230,14 +230,14 @@ The system MUST enforce a clear role hierarchy: `admin` > object owner > named N
 - **AND** the OAS scope for `public` MUST have description `Public (unauthenticated) access`
 
 #### Scenario: Authenticated pseudo-group grants access to any logged-in user
-@e2e exclude a server-side rule (computation, validation, authorisation or storage) with no screen of its own
+@e2e exclude an authorisation rule (the authenticated pseudo-group admits any signed-in user on create) with no screen of its own; asserted by PHPUnit
 - **GIVEN** schema `feedback` has authorization: `{ "create": ["authenticated"] }`
 - **WHEN** any logged-in Nextcloud user creates a feedback object
 - **THEN** `MagicRbacHandler::processSimpleRule('authenticated')` MUST return `true` when `$userId !== null`
 - **AND** `authenticated` MUST appear as an OAuth2 scope in the OAS with description `Access for authenticated group`
 
 #### Scenario: Logged-in users inherit public permissions
-@e2e exclude a server-side rule (computation, validation, authorisation or storage) with no screen of its own
+@e2e exclude an authorisation rule (signed-in users inherit public permissions) with no screen of its own; asserted by PHPUnit
 - **GIVEN** schema `producten` has `read: ["public"]`
 - **AND** user `jan` is logged in but not in any special group
 - **WHEN** `jan` reads producten
@@ -248,7 +248,7 @@ The system MUST enforce a clear role hierarchy: `admin` > object owner > named N
 When a register defines default authorization rules, those defaults SHALL cascade to all schemas that do not define their own authorization. Schema-level authorization, when present, MUST override the register defaults entirely (most-specific-wins principle).
 
 #### Scenario: Schema without authorization inherits register defaults
-@e2e exclude a PHP service call with no screen of its own; asserted by PHPUnit
+@e2e exclude a PHP service call (PermissionHandler::hasPermission inherits register defaults for an unconfigured schema) with no screen of its own; asserted by PHPUnit
 - **GIVEN** register `catalogi` has a default authorization: `{ "read": ["public"], "create": ["beheerders"], "update": ["beheerders"], "delete": ["admin"] }`
 - **AND** schema `producten` has NO authorization block
 - **WHEN** `PermissionHandler::hasPermission()` evaluates access for `producten`
@@ -256,7 +256,7 @@ When a register defines default authorization rules, those defaults SHALL cascad
 - **AND** the OAS endpoints for `producten` SHOULD reflect the register's default groups
 
 #### Scenario: Schema with explicit authorization overrides register defaults
-@e2e exclude a server-side rule (computation, validation, authorisation or storage) with no screen of its own
+@e2e exclude a server-side rule (explicit schema authorization overrides register defaults in OAS and enforcement) with no screen of its own; asserted by PHPUnit
 - **GIVEN** register `catalogi` has default authorization allowing `public` read
 - **AND** schema `interne-notities` has explicit authorization: `{ "read": ["redacteuren"] }`
 - **WHEN** OAS is generated and RBAC is enforced
@@ -264,7 +264,7 @@ When a register defines default authorization rules, those defaults SHALL cascad
 - **AND** only `redacteuren` (and `admin`) MUST appear in the read scopes for `interne-notities` endpoints
 
 #### Scenario: Mixed register with inherited and explicit schemas
-@e2e exclude a server-side rule (computation, validation, authorisation or storage) with no screen of its own
+@e2e exclude a server-side rule (inherited and explicit schemas mixed in one register's OAS) with no screen of its own; asserted by PHPUnit
 - **GIVEN** register `catalogi` with default auth and 3 schemas: `producten` (no auth), `diensten` (no auth), `interne-notities` (explicit auth)
 - **WHEN** OAS is generated
 - **THEN** `producten` and `diensten` operations MUST use register-level scopes
@@ -275,7 +275,7 @@ When a register defines default authorization rules, those defaults SHALL cascad
 Authorization rules MUST support conditional matching where access depends on both group membership AND runtime conditions evaluated against the object's data. The system MUST resolve dynamic variables `$organisation`, `$userId`/`$user`, and `$now` at query time via `MagicRbacHandler::resolveDynamicValue()` and `ConditionMatcher::resolveDynamicValue()`.
 
 #### Scenario: Organisation-scoped access via $organisation variable
-@e2e exclude a server-side rule (computation, validation, authorisation or storage) with no screen of its own
+@e2e exclude an authorisation rule (a $organisation match condition limits a list to the caller's organisation) with no screen of its own; asserted by PHPUnit
 - **GIVEN** schema `zaken` has authorization: `{ "read": [{ "group": "behandelaars", "match": { "_organisation": "$organisation" } }] }`
 - **AND** user `jan` is in group `behandelaars` with active organisation UUID `abc-123`
 - **WHEN** `jan` queries zaken
@@ -284,7 +284,7 @@ Authorization rules MUST support conditional matching where access depends on bo
 - **AND** the OAS scope MUST show `behandelaars` (the conditional match is enforced at runtime, not in the OAS)
 
 #### Scenario: User-scoped access via $userId variable
-@e2e exclude a server-side rule (computation, validation, authorisation or storage) with no screen of its own
+@e2e exclude an authorisation rule (a $userId match condition limits a list to the caller's own rows) with no screen of its own; asserted by PHPUnit
 - **GIVEN** schema `taken` has authorization: `{ "read": [{ "group": "medewerkers", "match": { "assignedTo": "$userId" } }] }`
 - **AND** user `jan` (UID: `jan`) is in group `medewerkers`
 - **WHEN** `jan` queries taken
@@ -293,7 +293,7 @@ Authorization rules MUST support conditional matching where access depends on bo
 - **AND** the OAS scope MUST list `medewerkers` without exposing the `$userId` match
 
 #### Scenario: Time-based conditional access via $now variable
-@e2e exclude a server-side rule (computation, validation, authorisation or storage) with no screen of its own
+@e2e exclude an authorisation rule (a $now match condition limits public reads by date) with no screen of its own; asserted by PHPUnit
 - **GIVEN** schema `publicaties` has authorization: `{ "read": [{ "group": "public", "match": { "publishDate": { "$lte": "$now" } } }] }`
 - **WHEN** an unauthenticated user queries publicaties
 - **THEN** `MagicRbacHandler::resolveDynamicValue('$now')` MUST return the current datetime in `Y-m-d H:i:s` format
@@ -301,14 +301,14 @@ Authorization rules MUST support conditional matching where access depends on bo
 - **AND** the OAS scope MUST list `public` for the GET operation
 
 #### Scenario: Multiple match conditions require AND logic
-@e2e exclude a server-side rule (computation, validation, authorisation or storage) with no screen of its own
+@e2e exclude an authorisation rule (several match conditions combine with AND) with no screen of its own; asserted by PHPUnit
 - **GIVEN** a rule: `{ "group": "behandelaars", "match": { "_organisation": "$organisation", "status": "open" } }`
 - **WHEN** a user in `behandelaars` queries objects
 - **THEN** `MagicRbacHandler::buildMatchConditions()` MUST combine both conditions with SQL AND logic
 - **AND** both `_organisation` and `status` conditions MUST be satisfied for an object to be returned
 
 #### Scenario: Conditional rule on create skips organisation matching
-@e2e exclude a server-side rule (computation, validation, authorisation or storage) with no screen of its own
+@e2e exclude an authorisation rule (organisation matching is skipped on create) with no screen of its own; asserted by PHPUnit
 - **GIVEN** property `interneAantekening` has authorization: `{ "update": [{ "group": "public", "match": { "_organisation": "$organisation" } }] }`
 - **WHEN** a user creates a new object (no existing object data yet)
 - **THEN** `ConditionMatcher::filterOrganisationMatchForCreate()` MUST remove `_organisation` from match conditions
@@ -318,7 +318,7 @@ Authorization rules MUST support conditional matching where access depends on bo
 Every RBAC scope MUST map directly to a Nextcloud group managed via `OCP\IGroupManager`. The system SHALL NOT maintain a separate group/role database. Group membership changes in Nextcloud (including LDAP/SAML/OIDC-synced groups) MUST take effect immediately for subsequent RBAC evaluations without requiring any OpenRegister-specific synchronisation.
 
 #### Scenario: Nextcloud group becomes an OAuth2 scope
-@e2e exclude a server-side rule (computation, validation, authorisation or storage) with no screen of its own
+@e2e exclude a server-side rule (a Nextcloud group becomes an OAuth2 scope in the generated OAS) with no screen of its own; asserted by PHPUnit
 - **GIVEN** Nextcloud has groups: `admin`, `kcc-team`, `juridisch-team`, `redacteuren`
 - **AND** schema `bezwaarschriften` uses `juridisch-team` in its authorization
 - **WHEN** OAS is generated
@@ -326,7 +326,7 @@ Every RBAC scope MUST map directly to a Nextcloud group managed via `OCP\IGroupM
 - **AND** the scope description MUST be `Access for juridisch-team group`
 
 #### Scenario: LDAP-synced group is immediately usable in RBAC
-@e2e exclude a PHP service call with no screen of its own; asserted by PHPUnit
+@e2e exclude an external system (LDAP-synced groups via IGroupManager) the e2e rig does not run; asserted by PHPUnit
 - **GIVEN** Nextcloud syncs group `vth-behandelaars` from LDAP
 - **AND** user `jan` is added to `vth-behandelaars` in LDAP
 - **WHEN** `jan` authenticates and `IGroupManager::getUserGroupIds()` is called
@@ -334,7 +334,7 @@ Every RBAC scope MUST map directly to a Nextcloud group managed via `OCP\IGroupM
 - **AND** `PermissionHandler::hasPermission()` MUST grant access to schemas authorising `vth-behandelaars`
 
 #### Scenario: SAML group assertion maps to RBAC scope
-@e2e exclude a server-side rule (computation, validation, authorisation or storage) with no screen of its own
+@e2e exclude an external system (a SAML identity provider's group assertion) the e2e rig does not run; asserted by PHPUnit
 - **GIVEN** Nextcloud's `user_saml` app maps SAML group assertion `urn:gov:team:juridisch` to Nextcloud group `juridisch-team`
 - **WHEN** user authenticates via SAML and accesses OpenRegister
 - **THEN** the user's group memberships (including `juridisch-team`) MUST be used for all RBAC checks
@@ -344,7 +344,7 @@ Every RBAC scope MUST map directly to a Nextcloud group managed via `OCP\IGroupM
 When multiple authorization levels apply to the same request, the system MUST resolve them using a "most specific wins" algorithm: property-level authorization overrides schema-level for that property, schema-level overrides register-level, and conditional rules (with `match`) are more specific than unconditional rules. The `admin` group and object ownership bypass all resolution.
 
 #### Scenario: Property-level auth restricts access within an otherwise-permitted schema
-@e2e exclude a server-side rule (computation, validation, authorisation or storage) with no screen of its own
+@e2e exclude an authorisation rule (property-level authorization narrows a readable schema) with no screen of its own; asserted by PHPUnit
 - **GIVEN** schema `dossiers` allows group `behandelaars` to read (schema-level)
 - **AND** property `interneAantekening` restricts read to group `redacteuren` (property-level)
 - **AND** user `jan` is in `behandelaars` but NOT in `redacteuren`
@@ -354,14 +354,14 @@ When multiple authorization levels apply to the same request, the system MUST re
 - **AND** all other fields MUST still be returned
 
 #### Scenario: Unconditional group rule grants broader access than conditional rule
-@e2e exclude a server-side rule (computation, validation, authorisation or storage) with no screen of its own
+@e2e exclude an authorisation rule (an unconditional group rule outranks a conditional one) with no screen of its own; asserted by PHPUnit
 - **GIVEN** schema `meldingen` has authorization: `{ "read": ["public", { "group": "behandelaars", "match": { "_organisation": "$organisation" } }] }`
 - **WHEN** an unauthenticated user queries meldingen
 - **THEN** `MagicRbacHandler::processSimpleRule('public')` MUST return `true` (unconditional access)
 - **AND** the conditional `behandelaars` rule MUST NOT restrict the public access
 
 #### Scenario: Admin bypasses all resolution levels
-@e2e exclude a server-side rule (computation, validation, authorisation or storage) with no screen of its own
+@e2e exclude an authorisation rule (admin bypasses schema, property and object checks) with no screen of its own; asserted by PHPUnit
 - **GIVEN** a user in the `admin` group
 - **WHEN** they access any schema, property, or object
 - **THEN** `PermissionHandler::hasPermission()` MUST return `true` immediately
@@ -372,7 +372,7 @@ When multiple authorization levels apply to the same request, the system MUST re
 `OasService` MUST dynamically generate OAuth2 scopes from the RBAC configuration of all schemas in a register. The `BaseOas.json` template MUST NOT contain hardcoded `read`/`write` scopes; scopes SHALL be populated entirely from schema and property authorization rules at generation time.
 
 #### Scenario: Extract and deduplicate groups across all schemas
-@e2e exclude a PHP service call with no screen of its own; asserted by PHPUnit
+@e2e exclude a PHP service call (OasService::createOas deduplicates groups across schemas) with no screen of its own; asserted by PHPUnit
 - **GIVEN** register `zaken` with 3 schemas, each referencing overlapping groups
 - **WHEN** `OasService::createOas()` iterates schemas and calls `extractSchemaGroups()` for each
 - **THEN** `$allGroups` MUST be the union of all `createGroups`, `readGroups`, `updateGroups`, and `deleteGroups` across schemas
@@ -380,7 +380,7 @@ When multiple authorization levels apply to the same request, the system MUST re
 - **AND** `array_unique()` MUST deduplicate the combined list
 
 #### Scenario: Scope descriptions follow naming conventions
-@e2e exclude a PHP service call with no screen of its own; asserted by PHPUnit
+@e2e exclude a PHP service call (OasService::getScopeDescription naming conventions) with no screen of its own; asserted by PHPUnit
 - **GIVEN** extracted groups: `admin`, `public`, `behandelaars`, `juridisch-team`
 - **WHEN** `OasService::getScopeDescription()` generates descriptions
 - **THEN** `admin` MUST have description `Full administrative access`
@@ -389,7 +389,7 @@ When multiple authorization levels apply to the same request, the system MUST re
 - **AND** `juridisch-team` MUST have description `Access for juridisch-team group`
 
 #### Scenario: Per-operation security requirements applied via applyRbacToOperation
-@e2e exclude a PHP service call with no screen of its own; asserted by PHPUnit
+@e2e exclude a PHP service call (OasService::addCrudPaths applies per-operation security via applyRbacToOperation) with no screen of its own; asserted by PHPUnit
 - **GIVEN** schema `meldingen` has `readGroups: ["public", "behandelaars"]` and `updateGroups: ["behandelaars"]`
 - **WHEN** `OasService::addCrudPaths()` generates path operations
 - **THEN** the GET operation MUST have `security: [{ "oauth2": ["admin", "public", "behandelaars"] }, { "basicAuth": [] }]`
@@ -397,14 +397,14 @@ When multiple authorization levels apply to the same request, the system MUST re
 - **AND** the 403 Forbidden response MUST be added to operations with RBAC restrictions
 
 #### Scenario: BaseOas.json has empty scopes placeholder
-@e2e exclude a server-side rule (computation, validation, authorisation or storage) with no screen of its own
+@e2e exclude a pure data rule (BaseOas.json carries an empty scopes placeholder) with no screen of its own; asserted by PHPUnit
 - **GIVEN** the base template file `BaseOas.json`
 - **WHEN** it is loaded before RBAC processing
 - **THEN** `components.securitySchemes.oauth2.flows.authorizationCode.scopes` MUST be an empty object `{}`
 - **AND** the dynamic scope generation in `createOas()` MUST populate it based on schema RBAC
 
 #### Scenario: Register with no RBAC still has valid security schemes
-@e2e exclude a server-side rule (computation, validation, authorisation or storage) with no screen of its own
+@e2e exclude a server-side rule (a register without RBAC still gets valid OAS security schemes) with no screen of its own; asserted by PHPUnit
 - **GIVEN** a register where no schemas have authorization blocks
 - **WHEN** OAS is generated
 - **THEN** `components.securitySchemes` MUST still contain `basicAuth` and `oauth2`
@@ -414,21 +414,21 @@ When multiple authorization levels apply to the same request, the system MUST re
 The system MUST cache frequently evaluated permission data to avoid repeated database and LDAP lookups within the same request lifecycle. Active organisation UUID, user group memberships, and schema authorization configurations SHOULD be resolved once per request and reused.
 
 #### Scenario: MagicRbacHandler caches active organisation UUID
-@e2e exclude an HTTP contract with no screen of its own; Playwright tests the UI only, the API check is Newman's job
+@e2e exclude a performance property (MagicRbacHandler caches the active organisation UUID per request) not observable in a page; asserted by PHPUnit
 - **GIVEN** user `jan` with active organisation `org-uuid-1`
 - **WHEN** `MagicRbacHandler::getActiveOrganisationUuid()` is called multiple times within one request (e.g., across multiple schema queries)
 - **THEN** the first call MUST resolve via `OrganisationService::getActiveOrganisation()` and store in `$this->cachedActiveOrg`
 - **AND** subsequent calls MUST return the cached value without calling OrganisationService again
 
 #### Scenario: ConditionMatcher caches active organisation UUID independently
-@e2e exclude a PHP service call with no screen of its own; asserted by PHPUnit
+@e2e exclude a PHP service call (ConditionMatcher caches the active organisation UUID independently) with no screen of its own; asserted by PHPUnit
 - **GIVEN** `ConditionMatcher` is used for property-level RBAC within the same request
 - **WHEN** `ConditionMatcher::getActiveOrganisationUuid()` is called
 - **THEN** it MUST cache the result in its own `$this->cachedActiveOrg` field
 - **AND** subsequent calls within the same request MUST return the cached value
 
 #### Scenario: RBAC at SQL level avoids post-fetch filtering
-@e2e exclude a PHP service call with no screen of its own; asserted by PHPUnit
+@e2e exclude a PHP service call (MagicRbacHandler::applyRbacFilters adds SQL WHERE clauses, no post-fetch filtering) with no screen of its own; asserted by PHPUnit
 - **GIVEN** schema `meldingen` with conditional RBAC rules
 - **WHEN** `MagicRbacHandler::applyRbacFilters()` adds WHERE clauses to the QueryBuilder
 - **THEN** filtering MUST happen at the database query level
@@ -436,7 +436,7 @@ The system MUST cache frequently evaluated permission data to avoid repeated dat
 - **AND** pagination counts MUST reflect only the accessible result set
 
 #### Scenario: OAS generation caches extracted groups per schema
-@e2e exclude a PHP service call with no screen of its own; asserted by PHPUnit
+@e2e exclude a PHP service call (extractSchemaGroups results cached per schema during OAS generation) with no screen of its own; asserted by PHPUnit
 - **GIVEN** `OasService::createOas()` processes 10 schemas
 - **WHEN** `extractSchemaGroups()` is called for each schema
 - **THEN** the results MUST be stored in `$schemaRbacMap` keyed by schema ID
@@ -450,7 +450,7 @@ For a signed-in, non-admin caller, the organisation filter MUST be widened by th
 An admin, an explicit `_multi=true`, a caller holding per-object grants and an anonymous caller read as before: an admin reads every organisation, `_multi=true` keeps the strict filter with no cross-organisation branch, a per-object grant keeps the tenant edge, and a `public` rule (marked or not) lifts the filter for an anonymous caller. Rows with no organisation that the register cascade admits and shared master data holders are unchanged. Every read path (list, union search, facets, count, aggregation, export and the single-object read) MUST take this decision from `MagicRbacHandler`; the aggregation fast path cannot render a cross-organisation branch and falls back to the list.
 
 #### Scenario: A plain group rule keeps the organisation filter
-@e2e exclude a server-side rule (computation, validation, authorisation or storage) with no screen of its own
+@e2e exclude an authorisation rule (a plain group rule keeps the organisation filter on list, count and get) with no screen of its own; asserted by PHPUnit
 - **GIVEN** schema `client-organisation` has RBAC: `{ "read": ["hr", "coordinators"] }`
 - **AND** user `ann` is in `hr` with active organisation `school-a`
 - **AND** a client organisation row belongs to `school-b`
@@ -458,20 +458,20 @@ An admin, an explicit `_multi=true`, a caller holding per-object grants and an a
 - **THEN** the `school-b` row MUST NOT be returned
 
 #### Scenario: A marked plain group rule reads every organisation
-@e2e exclude a server-side rule (computation, validation, authorisation or storage) with no screen of its own
+@e2e exclude an authorisation rule (a crossOrganisation-marked group rule reads every organisation) with no screen of its own; asserted by PHPUnit
 - **GIVEN** schema `sector` has RBAC: `{ "read": [{ "group": "vng-raadpleger", "crossOrganisation": true }] }`
 - **WHEN** a member of `vng-raadpleger` in `org-1` lists the schema
 - **THEN** the organisation filter MUST be lifted and rows of every organisation MUST be returned
 
 #### Scenario: A rule that binds a field to the caller's organisation stays inside it unless marked
-@e2e exclude a server-side rule (computation, validation, authorisation or storage) with no screen of its own
+@e2e exclude an authorisation rule (a field bound to the caller's organisation stays inside it unless marked) with no screen of its own; asserted by PHPUnit
 - **GIVEN** schema `usage` has `{ "group": "aanbod-beheerder", "match": { "provider": "$organisation" } }` without the marker
 - **WHEN** a member of `aanbod-beheerder` in `org-1` lists usages
 - **THEN** only `org-1`'s usages whose `provider` is `org-1` MUST be returned
 - **AND** with `"crossOrganisation": true` on that rule, usages of other organisations whose `provider` is `org-1` MUST be returned as well
 
 #### Scenario: A marked conditional rule widens the filter by its own rows only
-@e2e exclude a server-side rule (computation, validation, authorisation or storage) with no screen of its own
+@e2e exclude an authorisation rule (a marked conditional rule widens the organisation filter by its own rows only) with no screen of its own; asserted by PHPUnit
 - **GIVEN** schema `case` has `{ "group": "landelijk-team", "match": { "caseType": "ct-national" }, "crossOrganisation": true }` and `{ "group": "team-toezicht", "match": { "caseType": "ct-permit" } }`
 - **AND** user `femke` in `org-1` is in both groups
 - **WHEN** `femke` lists cases, counts them, or reads one by id
@@ -479,7 +479,7 @@ An admin, an explicit `_multi=true`, a caller holding per-object grants and an a
 - **AND** `ct-permit` cases of other organisations MUST NOT be returned
 
 #### Scenario: A public rule crosses for signed-in callers only when marked
-@e2e exclude a server-side rule (computation, validation, authorisation or storage) with no screen of its own
+@e2e exclude an authorisation rule (a public rule crosses organisations for signed-in callers only when marked) with no screen of its own; asserted by PHPUnit
 - **GIVEN** schema `publication` has `{ "group": "public", "match": { "publicationDate": { "$lte": "$now" } } }` and public inheritance on
 - **WHEN** a signed-in, non-admin user in `org-1` lists publications
 - **THEN** only `org-1`'s published rows MUST be returned
@@ -487,26 +487,26 @@ An admin, an explicit `_multi=true`, a caller holding per-object grants and an a
 - **AND** an anonymous caller MUST read the published rows of every organisation in both cases
 
 #### Scenario: An authenticated rule keeps the organisation filter
-@e2e exclude a server-side rule (computation, validation, authorisation or storage) with no screen of its own
+@e2e exclude an authorisation rule (an authenticated rule keeps the organisation filter) with no screen of its own; asserted by PHPUnit
 - **GIVEN** schema `feedback` has `{ "read": ["authenticated"] }`
 - **WHEN** a signed-in user in `org-1` lists feedback
 - **THEN** only `org-1`'s rows MUST be returned
 
 #### Scenario: An explicit _multi keeps the strict filter
-@e2e exclude a server-side rule (computation, validation, authorisation or storage) with no screen of its own
+@e2e exclude an authorisation rule (_multi=true keeps the strict organisation filter) with no screen of its own; asserted by PHPUnit
 - **GIVEN** a caller who holds a marked rule
 - **WHEN** they list with `_multi=true`
 - **THEN** only their own organisations' rows MUST be returned
 
 #### Scenario: Admin users see all organisations
-@e2e exclude a server-side rule (computation, validation, authorisation or storage) with no screen of its own
+@e2e exclude an authorisation rule (admins see all organisations) with no screen of its own; asserted by PHPUnit
 - **GIVEN** a user in the `admin` group
 - **WHEN** they query any register
 - **THEN** `MagicRbacHandler::applyRbacFilters()` MUST return without filtering (admin bypass)
 - **AND** multi-tenancy filtering MUST also be bypassed for admin users
 
 #### Scenario: Organisation filtering combined with RBAC
-@e2e exclude a server-side rule (computation, validation, authorisation or storage) with no screen of its own
+@e2e exclude an authorisation rule (organisation filtering combines with RBAC on list) with no screen of its own; asserted by PHPUnit
 - **GIVEN** user `jan` has active organisation `org-uuid-1` and is in group `behandelaars`
 - **AND** schema `meldingen` has RBAC: `{ "read": [{ "group": "behandelaars", "match": { "_organisation": "$organisation" } }] }`
 - **WHEN** `jan` lists meldingen
@@ -514,7 +514,7 @@ An admin, an explicit `_multi=true`, a caller holding per-object grants and an a
 - **AND** `MultiTenancyTrait` filtering MUST be coordinated to avoid double-filtering
 
 #### Scenario: Conditional RBAC bypasses multi-tenancy for cross-org field matching
-@e2e exclude a server-side rule (computation, validation, authorisation or storage) with no screen of its own
+@e2e exclude an authorisation rule (conditional RBAC bypasses multitenancy for cross-organisation field matches) with no screen of its own; asserted by PHPUnit
 - **GIVEN** schema `catalogi` has RBAC: `{ "read": [{ "group": "catalogus-beheerders", "match": { "aanbieder": "$organisation" }, "crossOrganisation": true }] }`
 - **AND** user `jan` is in `catalogus-beheerders` with active organisation `org-1`
 - **WHEN** `jan` lists catalogi
@@ -522,7 +522,7 @@ An admin, an explicit `_multi=true`, a caller holding per-object grants and an a
 - **AND** without the marker the same rule MUST read only `org-1`'s rows
 
 #### Scenario: A conditional rule on a static value keeps the organisation filter
-@e2e exclude a server-side rule (computation, validation, authorisation or storage) with no screen of its own
+@e2e exclude an authorisation rule (a conditional rule on a static value keeps the organisation filter) with no screen of its own; asserted by PHPUnit
 - **GIVEN** schema `case` has RBAC: `{ "read": [{ "group": "team-toezicht", "match": { "caseType": { "$in": ["ct-permit"] } } }] }`
 - **AND** user `femke` is in `team-toezicht` with active organisation `org-1`
 - **AND** a `ct-permit` case belongs to `org-2`
@@ -530,7 +530,7 @@ An admin, an explicit `_multi=true`, a caller holding per-object grants and an a
 - **THEN** the organisation filter MUST apply and the `org-2` case MUST NOT be returned
 
 #### Scenario: Holding a crossing rule and a rule inside the organisation keeps the filter
-@e2e exclude a server-side rule (computation, validation, authorisation or storage) with no screen of its own
+@e2e exclude an authorisation rule (a crossing rule plus an in-organisation rule keeps the filter) with no screen of its own; asserted by PHPUnit
 - **GIVEN** schema `catalogi` has the marked `aanbieder` rule above and an unmarked `team-toezicht` rule on `caseType`
 - **AND** user `jan` is in both groups
 - **WHEN** `jan` lists catalogi
@@ -538,13 +538,13 @@ An admin, an explicit `_multi=true`, a caller holding per-object grants and an a
 - **AND** only the rows the marked rule admits MAY come from other organisations
 
 #### Scenario: An own-organisation rule beside a crossing rule does not keep the filter
-@e2e exclude a server-side rule (computation, validation, authorisation or storage) with no screen of its own
+@e2e exclude an authorisation rule (an own-organisation rule beside a crossing rule does not keep the filter) with no screen of its own; asserted by PHPUnit
 - **GIVEN** schema `usage` has `{ "group": "aanbod-beheerder", "match": { "_organisation": "$organisation" } }` and `{ "group": "aanbod-beheerder", "match": { "provider": "$organisation" }, "crossOrganisation": true }`
 - **WHEN** a member of `aanbod-beheerder` in `org-1` lists usages
 - **THEN** usages of other organisations whose `provider` is `org-1` MUST be returned, besides `org-1`'s own
 
 #### Scenario: A conditional public rule does not take the caller's other rules across organisations
-@e2e exclude a server-side rule (computation, validation, authorisation or storage) with no screen of its own
+@e2e exclude an authorisation rule (a conditional public rule does not carry other rules across organisations) with no screen of its own; asserted by PHPUnit
 - **GIVEN** schema `case` has RBAC: `{ "read": [{ "group": "public", "match": { "status": "open" }, "crossOrganisation": true }, { "group": "team-toezicht", "match": { "caseType": { "$in": ["ct-permit"] } } }], "inheritFromPublic": true }`
 - **AND** user `femke` is in `team-toezicht` with active organisation `org-1`
 - **WHEN** `femke` lists cases, counts them, or reads one by id
@@ -552,14 +552,14 @@ An admin, an explicit `_multi=true`, a caller holding per-object grants and an a
 - **AND** `ct-permit` cases of other organisations that are not open MUST NOT be returned
 
 #### Scenario: A rule may declare that it crosses organisations
-@e2e exclude a server-side rule (computation, validation, authorisation or storage) with no screen of its own
+@e2e exclude an authorisation rule (a rule declared crossOrganisation lists every organisation) with no screen of its own; asserted by PHPUnit
 - **GIVEN** a read rule `{ "group": "landelijk-team", "match": { "caseType": "ct-national" }, "crossOrganisation": true }`
 - **WHEN** a member of `landelijk-team` lists the schema
 - **THEN** the `ct-national` rows of every organisation MUST be returned for that member
 - **AND** a `crossOrganisation` value other than the boolean `true` MUST NOT take the rule across organisations
 
 #### Scenario: A search that names no table reads under each table's rules
-@e2e exclude a server-side rule (computation, validation, authorisation or storage) with no screen of its own
+@e2e exclude an authorisation rule (a search naming no table applies each table's own rules) with no screen of its own; asserted by PHPUnit
 - **GIVEN** user `jan` has active organisation `org-1`
 - **AND** a search names no register or schema and selects by `_ids` or `_relations_contains`
 - **AND** the selected rows lie in several tables, some of them in `org-2`
@@ -571,14 +571,14 @@ An admin, an explicit `_multi=true`, a caller holding per-object grants and an a
 The system MUST provide mechanisms to determine which groups/users have access to which schemas and properties, supporting compliance auditing and access reviews.
 
 #### Scenario: Extract authorised groups per schema for audit reporting
-@e2e exclude a PHP service call with no screen of its own; asserted by PHPUnit
+@e2e exclude a PHP service call (PermissionHandler::getAuthorizedGroups per schema and action for audit) with no screen of its own; asserted by PHPUnit
 - **GIVEN** a register with 5 schemas, each with different authorization configurations
 - **WHEN** an administrator queries the effective permissions via `PermissionHandler::getAuthorizedGroups()` for each schema and action
 - **THEN** the system MUST return the list of group IDs that have permission for each CRUD action
 - **AND** an empty array MUST indicate "all groups have permission" (no authorization configured)
 
 #### Scenario: OAS specification serves as a machine-readable access audit
-@e2e exclude a server-side rule (computation, validation, authorisation or storage) with no screen of its own
+@e2e exclude an OAS contract (the scopes block serves as a machine-readable access audit) with no screen of its own; asserted by PHPUnit
 - **GIVEN** the generated OAS for a register
 - **WHEN** an auditor examines `components.securitySchemes.oauth2.flows.authorizationCode.scopes`
 - **THEN** all groups that have any access to any endpoint MUST be listed
@@ -586,14 +586,14 @@ The system MUST provide mechanisms to determine which groups/users have access t
 - **AND** the 403 response in RBAC-protected operations MUST indicate that authorization is enforced
 
 #### Scenario: Property-level audit via schema inspection
-@e2e exclude a PHP service call with no screen of its own; asserted by PHPUnit
+@e2e exclude a PHP service call (Schema::getPropertiesWithAuthorization for property-level audit) with no screen of its own; asserted by PHPUnit
 - **GIVEN** schema `inwoners` with properties `naam` (no auth), `bsn` (auth: `bsn-geautoriseerd`), `adres` (auth: `adres-geautoriseerd`)
 - **WHEN** `Schema::getPropertiesWithAuthorization()` is called
 - **THEN** it MUST return `{ "bsn": { "read": [...], "update": [...] }, "adres": { "read": [...], "update": [...] } }`
 - **AND** `naam` MUST NOT appear in the result (it has no property-level authorization)
 
 #### Scenario: Security event logging for access decisions
-@e2e exclude a background event, listener, job or outbound delivery with no screen of its own
+@e2e exclude a background log write (security event logged on an RBAC denial) with no screen of its own; asserted by PHPUnit
 - **GIVEN** `SecurityService` logs authentication events (success, failure, lockout)
 - **WHEN** RBAC denies access to a schema or property
 - **THEN** `PermissionHandler` MUST log a warning with the user, schema, action, and denial reason
@@ -603,7 +603,7 @@ The system MUST provide mechanisms to determine which groups/users have access t
 When a new register or schema is created without explicit authorization configuration, the system MUST apply sensible defaults that ensure security without blocking legitimate access.
 
 #### Scenario: New schema without authorization allows all authenticated access
-@e2e exclude a PHP service call with no screen of its own; asserted by PHPUnit
+@e2e exclude a PHP service call (PermissionHandler::hasPermission opens an unconfigured new schema to signed-in users) with no screen of its own; asserted by PHPUnit
 - **GIVEN** a user creates a new schema `notities` without setting any `authorization` block
 - **WHEN** `PermissionHandler::hasPermission()` evaluates access for `notities`
 - **THEN** `$authorization` MUST be `null` or empty
@@ -611,14 +611,14 @@ When a new register or schema is created without explicit authorization configur
 - **AND** the generated OAS MUST NOT have per-operation `security` overrides for `notities` endpoints
 
 #### Scenario: New register inherits no authorization defaults
-@e2e exclude a server-side rule (computation, validation, authorisation or storage) with no screen of its own
+@e2e exclude a pure data rule (a new register carries no authorization defaults) with no screen of its own; asserted by PHPUnit
 - **GIVEN** a new register is created
 - **WHEN** schemas are added to the register without explicit authorization
 - **THEN** each schema MUST independently default to open access (no inherited restrictions)
 - **AND** administrators SHOULD be prompted or advised to configure authorization before production use
 
 #### Scenario: Adding authorization to an existing open schema
-@e2e exclude a server-side rule (computation, validation, authorisation or storage) with no screen of its own
+@e2e exclude an authorisation rule (adding authorization to an open schema closes it to other groups) with no screen of its own; asserted by PHPUnit
 - **GIVEN** schema `notities` currently has no authorization (open access)
 - **WHEN** an administrator adds `{ "read": ["medewerkers"], "create": ["medewerkers"] }`
 - **THEN** the new authorization MUST take effect on the next request (after OPcache refresh)
@@ -629,7 +629,7 @@ When a new register or schema is created without explicit authorization configur
 When a schema's authorization configuration changes (groups added, removed, or renamed), the system MUST handle the transition gracefully without orphaning existing objects or breaking active API sessions.
 
 #### Scenario: Adding a new group to a schema's authorization
-@e2e exclude a server-side rule (computation, validation, authorisation or storage) with no screen of its own
+@e2e exclude an authorisation rule (a group added to a schema's authorization gains access immediately) with no screen of its own; asserted by PHPUnit
 - **GIVEN** schema `meldingen` currently has `read: ["behandelaars"]`
 - **WHEN** `kcc-team` is added: `read: ["behandelaars", "kcc-team"]`
 - **THEN** users in `kcc-team` MUST gain immediate read access to meldingen
@@ -637,14 +637,14 @@ When a schema's authorization configuration changes (groups added, removed, or r
 - **AND** the next OAS generation MUST include `kcc-team` in the scopes
 
 #### Scenario: Removing a group from a schema's authorization
-@e2e exclude a server-side rule (computation, validation, authorisation or storage) with no screen of its own
+@e2e exclude an authorisation rule (a group removed from a schema's authorization loses access immediately) with no screen of its own; asserted by PHPUnit
 - **GIVEN** schema `meldingen` has `update: ["behandelaars", "kcc-team"]`
 - **WHEN** `kcc-team` is removed: `update: ["behandelaars"]`
 - **THEN** users in `kcc-team` (but not `behandelaars`) MUST lose update access immediately
 - **AND** the next OAS generation MUST no longer include `kcc-team` in update scopes (unless used by other schemas)
 
 #### Scenario: Renaming a Nextcloud group used in authorization
-@e2e exclude a server-side rule (computation, validation, authorisation or storage) with no screen of its own
+@e2e exclude an external change (a group renamed in Nextcloud leaves stale authorization entries) with no screen of its own; asserted by PHPUnit
 - **GIVEN** Nextcloud group `vth-team` is used in schema authorization
 - **WHEN** the administrator renames the group to `vergunningen-team` in Nextcloud
 - **THEN** the schema authorization JSON MUST be manually updated to reference `vergunningen-team`
@@ -654,7 +654,7 @@ When a schema's authorization configuration changes (groups added, removed, or r
 RBAC scopes MUST be enforced consistently across all access methods: REST API, GraphQL, MCP tools, search, and data export. The enforcement MUST use the same `PermissionHandler`, `PropertyRbacHandler`, and `MagicRbacHandler` for all methods.
 
 #### Scenario: REST API enforces scopes via PermissionHandler
-@e2e exclude an HTTP contract with no screen of its own; Playwright tests the UI only, the API check is Newman's job
+@e2e exclude an HTTP contract (GET /api/objects/{register}/{schema} enforced by PermissionHandler) with no screen of its own; asserted by PHPUnit
 - **GIVEN** user `medewerker-1` in group `kcc-team`
 - **AND** schema `bezwaarschriften` allows only `juridisch-team`
 - **WHEN** `medewerker-1` sends GET `/api/objects/{register}/bezwaarschriften`
@@ -662,21 +662,21 @@ RBAC scopes MUST be enforced consistently across all access methods: REST API, G
 - **AND** the HTTP response MUST be 403 Forbidden
 
 #### Scenario: GraphQL enforces scopes identically to REST
-@e2e exclude a server-side rule (computation, validation, authorisation or storage) with no screen of its own
+@e2e exclude a GraphQL API contract (GraphQL enforces the same scopes as REST) with no screen of its own; asserted by PHPUnit
 - **GIVEN** the same schema and user as above
 - **WHEN** `medewerker-1` sends a GraphQL query for `bezwaarschriften`
 - **THEN** `PermissionHandler::checkPermission()` MUST be called with action `read`
 - **AND** the same authorization rules MUST be evaluated
 
 #### Scenario: Cross-schema GraphQL queries enforce per-schema scopes
-@e2e exclude a server-side rule (computation, validation, authorisation or storage) with no screen of its own
+@e2e exclude a GraphQL API contract (cross-schema GraphQL queries enforce per-schema scopes) with no screen of its own; asserted by PHPUnit
 - **GIVEN** user can read `orders` (schema-level) but NOT `klanten` (schema-level)
 - **WHEN** they query `order { title klant { naam } }` via GraphQL
 - **THEN** `klant` MUST return `null` with a partial error at `["order", "klant"]` with `extensions.code: "FORBIDDEN"`
 - **AND** the `title` field MUST still return data (partial success)
 
 #### Scenario: MCP tools enforce scopes via Nextcloud auth
-@e2e exclude an HTTP contract with no screen of its own; Playwright tests the UI only, the API check is Newman's job
+@e2e exclude an MCP API contract (the objects MCP tool enforces scopes via Nextcloud auth) with no screen of its own; asserted by PHPUnit
 - **GIVEN** an MCP client authenticated via Basic Auth as user `api-user`
 - **AND** `api-user` is in group `kcc-team` but not `juridisch-team`
 - **WHEN** the MCP client invokes `mcp__openregister__objects` with action `list` on schema `bezwaarschriften`
@@ -684,7 +684,7 @@ RBAC scopes MUST be enforced consistently across all access methods: REST API, G
 - **AND** access to `bezwaarschriften` MUST be denied if `kcc-team` is not in the authorization rules
 
 #### Scenario: Search results respect RBAC scopes
-@e2e exclude a server-side rule (computation, validation, authorisation or storage) with no screen of its own
+@e2e exclude an authorisation rule (search API results respect RBAC scopes) with no screen of its own; asserted by PHPUnit
 - **GIVEN** user `jan` in group `sociale-zaken`
 - **AND** schema `meldingen` has conditional RBAC matching on `_organisation`
 - **WHEN** `jan` searches for meldingen via the search API
@@ -695,14 +695,13 @@ RBAC scopes MUST be enforced consistently across all access methods: REST API, G
 The frontend MUST be able to determine the current user's effective permissions for UI rendering decisions (e.g., hiding create buttons, disabling edit fields) without making speculative API calls.
 
 #### Scenario: Frontend checks schema-level permissions via API
-@e2e exclude an HTTP contract with no screen of its own; Playwright tests the UI only, the API check is Newman's job
+@e2e exclude an HTTP contract (schema metadata and OAS expose the authorization configuration) with no screen of its own; asserted by PHPUnit
 - **GIVEN** the frontend needs to know if the current user can create objects in schema `meldingen`
 - **WHEN** it queries the schema metadata endpoint or the OAS specification
 - **THEN** the response MUST include the authorization configuration for the schema
 - **AND** the frontend MUST be able to compare the user's groups (available from Nextcloud session) against the `create` groups
 
 #### Scenario: Frontend hides UI elements based on property-level RBAC
-@e2e exclude a server-side rule (computation, validation, authorisation or storage) with no screen of its own
 - **GIVEN** the frontend renders an object detail view for schema `dossiers`
 - **AND** property `interneAantekening` has property-level read authorization for `redacteuren`
 - **WHEN** the current user is NOT in `redacteuren`
@@ -733,7 +732,7 @@ parameters (id|uuid|slug) MUST narrow the response, and resolution MUST keep the
 multitenancy filter on so the endpoint cannot enumerate across tenants.
 
 #### Scenario: Authenticated user discovers effective scopes
-@e2e exclude an HTTP contract with no screen of its own; Playwright tests the UI only, the API check is Newman's job
+@e2e exclude an HTTP contract (GET /api/scopes returns the caller's effective scopes) with no screen of its own; asserted by PHPUnit
 - **GIVEN** an authenticated non-admin user in groups `users` and `hr`
 - **WHEN** a GET request is sent to `/api/scopes`
 - **THEN** the response MUST include `user`, `isAdmin: false`, `groups`, and a `scopes` list
@@ -741,21 +740,21 @@ multitenancy filter on so the endpoint cannot enumerate across tenants.
 - **AND** pairs with no granted action MUST be omitted
 
 #### Scenario: Admin receives the full action vocabulary
-@e2e exclude a PHP service call with no screen of its own; asserted by PHPUnit
+@e2e exclude a PHP service call (the scopes controller index returns the full action vocabulary to admins) with no screen of its own; asserted by PHPUnit
 - **GIVEN** a caller in the `admin` group
 - **WHEN** `index()` builds the response
 - **THEN** `isAdmin` MUST be `true`
 - **AND** `collectActionsForUser()` MUST short-circuit to `["read", "create", "update", "delete", "list"]` for every (register, schema) pair
 
 #### Scenario: Filter discovery by register and schema
-@e2e exclude a PHP service call with no screen of its own; asserted by PHPUnit
+@e2e exclude a PHP service call (resolveRegisters and resolveSchemas filter scope discovery) with no screen of its own; asserted by PHPUnit
 - **GIVEN** a GET request to `/api/scopes?register=decidesk&schema=meeting`
 - **WHEN** `resolveRegisters()` and `resolveSchemas()` apply the filters
 - **THEN** only the matching register/schema MUST be evaluated
 - **AND** the multitenancy filter MUST remain on so cross-tenant enumeration is not possible
 
 #### Scenario: Unauthenticated caller is supported
-@e2e exclude an HTTP contract with no screen of its own; Playwright tests the UI only, the API check is Newman's job
+@e2e exclude an HTTP contract (GET /api/scopes for an unauthenticated caller) with no screen of its own; asserted by PHPUnit
 - **GIVEN** no active user session
 - **WHEN** a GET request is sent to `/api/scopes`
 - **THEN** the response MUST set `user: null` and `isAdmin: false`
@@ -769,12 +768,11 @@ provides `getRbacSettings` (delegating to `SettingsService::getRbacSettingsOnly(
 return HTTP 500 with an `error` field on service failure.
 
 #### Scenario: Read RBAC settings
-@e2e exclude a server-side rule (computation, validation, authorisation or storage) with no screen of its own
+@e2e exclude an HTTP contract (getRbacSettings returns the RBAC settings document) with no screen of its own; asserted by PHPUnit
 - **WHEN** `getRbacSettings` is called
 - **THEN** it MUST return the RBAC settings document from `SettingsService::getRbacSettingsOnly()`
 
 #### Scenario: Update RBAC settings
-@e2e exclude a server-side rule (computation, validation, authorisation or storage) with no screen of its own
 - **GIVEN** an admin toggles RBAC enforcement and posts the change
 - **WHEN** `updateRbacSettings` runs
 - **THEN** it MUST persist the change via `SettingsService::updateRbacSettingsOnly()` and return the updated settings
@@ -783,7 +781,7 @@ return HTTP 500 with an `error` field on service failure.
 When `PermissionHandler` evaluates an action that is NOT one of the canonical five (`read`, `create`, `update`, `delete`, `list`), it MUST dispatch a `CustomScopeEvaluatingEvent` so consuming apps that declare custom action verbs on a register can contribute a verdict. The verdict is first-vote-wins: the first listener to call `allow()` OR `deny()` decides, and subsequent votes are ignored so the outcome is deterministic regardless of listener registration order. When no listener votes, the handler MUST fall through to the standard rule chain. After a listener-driven verdict, a paired telemetry `CustomScopeEvaluatedEvent` MUST be dispatched for observers (audit, dashboards, analytics) without participating in the decision.
 
 #### Scenario: Custom verb dispatches the evaluating event with full context
-@e2e exclude a background event, listener, job or outbound delivery with no screen of its own
+@e2e exclude a background event (the custom-verb evaluating event dispatched with full context) with no screen of its own; asserted by PHPUnit
 - **GIVEN** a register declares a custom action verb `approve` and a user `jan` (groups `["behandelaars"]`) attempts it on schema `besluiten`
 - **WHEN** `PermissionHandler` evaluates the `approve` action
 - **THEN** a `CustomScopeEvaluatingEvent` MUST be dispatched
@@ -791,7 +789,7 @@ When `PermissionHandler` evaluates an action that is NOT one of the canonical fi
 - **AND** `getObject()` MUST return the target `ObjectEntity` when one was supplied, otherwise `null`
 
 #### Scenario: First listener vote wins and short-circuits
-@e2e exclude a background event, listener, job or outbound delivery with no screen of its own
+@e2e exclude a background event (the first listener vote wins and short-circuits) with no screen of its own; asserted by PHPUnit
 - **GIVEN** two listeners are registered for `CustomScopeEvaluatingEvent`
 - **WHEN** the first listener calls `allow()` and the second calls `deny()`
 - **THEN** `getVerdict()` MUST return `true` (the first vote)
@@ -799,7 +797,7 @@ When `PermissionHandler` evaluates an action that is NOT one of the canonical fi
 - **AND** the second listener's `deny()` MUST be ignored
 
 #### Scenario: No listener votes falls through to the standard rule chain
-@e2e exclude a background event, listener, job or outbound delivery with no screen of its own
+@e2e exclude a background event (no listener vote falls through to the standard rule chain) with no screen of its own; asserted by PHPUnit
 - **GIVEN** no listener casts a verdict on the `CustomScopeEvaluatingEvent`
 - **WHEN** evaluation completes
 - **THEN** `hasVerdict()` MUST return `false` and `getVerdict()` MUST return `null`
@@ -807,7 +805,7 @@ When `PermissionHandler` evaluates an action that is NOT one of the canonical fi
 - **AND** no `CustomScopeEvaluatedEvent` MUST be dispatched (the standard rule-chain audit paths capture that outcome)
 
 #### Scenario: Telemetry event reports the resolved verdict and its origin
-@e2e exclude a background event, listener, job or outbound delivery with no screen of its own
+@e2e exclude a background event (CustomScopeEvaluatedEvent reports the verdict and its origin) with no screen of its own; asserted by PHPUnit
 - **GIVEN** a listener resolved a custom-scope evaluation to `true`
 - **WHEN** the paired `CustomScopeEvaluatedEvent` is dispatched
 - **THEN** `getVerdict()` MUST return `true` and `isFromListener()` MUST return `true`
@@ -818,7 +816,7 @@ When `PermissionHandler` evaluates an action that is NOT one of the canonical fi
 Schema and register authorization blocks MUST accept an optional `inheritFromPublic` field, boolean. The default value (when the field is absent or `null`) MUST be resolved via the cascade documented below. Existing schemas and registers that do not set the field MUST behave identically to before this change (default `true`).
 
 #### Scenario: Schema authorization without inheritFromPublic preserves pre-change behaviour
-@e2e exclude a server-side rule (computation, validation, authorisation or storage) with no screen of its own
+@e2e exclude an authorisation rule (a schema without inheritFromPublic behaves as before) with no screen of its own; asserted by PHPUnit
 
 - **GIVEN** a schema whose authorization block has no `inheritFromPublic` field
 - **AND** the register's authorization block also has no `inheritFromPublic` field
@@ -828,7 +826,7 @@ Schema and register authorization blocks MUST accept an optional `inheritFromPub
 - **AND** authenticated users qualify for `public` rules as they did before
 
 #### Scenario: Schema sets inheritFromPublic explicitly
-@e2e exclude a server-side rule (computation, validation, authorisation or storage) with no screen of its own
+@e2e exclude a pure data rule (a schema stores inheritFromPublic explicitly) with no screen of its own; asserted by PHPUnit
 
 - **GIVEN** a schema whose authorization block contains `"inheritFromPublic": false`
 - **WHEN** RBAC checks run
@@ -836,7 +834,7 @@ Schema and register authorization blocks MUST accept an optional `inheritFromPub
 - **AND** authenticated users do NOT qualify for `public` rules on that schema
 
 #### Scenario: Schema authorization round-trip preserves the field
-@e2e exclude a PHP service call with no screen of its own; asserted by PHPUnit
+@e2e exclude a PHP service call (Schema::getAuthorization round-trips inheritFromPublic) with no screen of its own; asserted by PHPUnit
 
 - **GIVEN** a schema saved with `"inheritFromPublic": false` in its authorization block
 - **WHEN** the schema is fetched and re-serialised via `Schema::getAuthorization()`
@@ -848,7 +846,7 @@ Schema and register authorization blocks MUST accept an optional `inheritFromPub
 The cascade order MUST be: schema's authorization → register's authorization → tenant-wide `IAppConfig` key `openregister.rbac.inherit_from_public_default` → hard-coded `true`. The first explicitly-set value wins. `null` MUST be treated as "unset" (cascade falls through to the next level).
 
 #### Scenario: Cascade falls back to register when schema has no value
-@e2e exclude a server-side rule (computation, validation, authorisation or storage) with no screen of its own
+@e2e exclude a server-side rule (inheritFromPublic cascades to the register when the schema is unset) with no screen of its own; asserted by PHPUnit
 
 - **GIVEN** a schema whose authorization has NO `inheritFromPublic` field
 - **AND** the parent register's authorization has `"inheritFromPublic": false`
@@ -856,7 +854,7 @@ The cascade order MUST be: schema's authorization → register's authorization �
 - **THEN** the resolved value is `false`
 
 #### Scenario: Cascade falls back to tenant default when neither schema nor register sets it
-@e2e exclude a server-side rule (computation, validation, authorisation or storage) with no screen of its own
+@e2e exclude a server-side rule (inheritFromPublic cascades to the tenant default) with no screen of its own; asserted by PHPUnit
 
 - **GIVEN** schema and register without the field
 - **AND** IAppConfig `openregister.rbac.inherit_from_public_default` is set to `false`
@@ -864,14 +862,14 @@ The cascade order MUST be: schema's authorization → register's authorization �
 - **THEN** the resolved value is `false`
 
 #### Scenario: Cascade falls back to hard-coded true when nothing is set
-@e2e exclude a server-side rule (computation, validation, authorisation or storage) with no screen of its own
+@e2e exclude a server-side rule (inheritFromPublic falls back to true when nothing is set) with no screen of its own; asserted by PHPUnit
 
 - **GIVEN** no schema, register, or tenant default is set
 - **WHEN** the resolver is called
 - **THEN** the resolved value is `true`
 
 #### Scenario: Schema explicit value wins over register and tenant
-@e2e exclude a server-side rule (computation, validation, authorisation or storage) with no screen of its own
+@e2e exclude a server-side rule (a schema's explicit inheritFromPublic wins over register and tenant) with no screen of its own; asserted by PHPUnit
 
 - **GIVEN** schema sets `"inheritFromPublic": true`
 - **AND** register sets `"inheritFromPublic": false`
@@ -880,7 +878,7 @@ The cascade order MUST be: schema's authorization → register's authorization �
 - **THEN** the resolved value is `true` (schema wins)
 
 #### Scenario: null is treated as "unset"
-@e2e exclude a server-side rule (computation, validation, authorisation or storage) with no screen of its own
+@e2e exclude a server-side rule (inheritFromPublic null is treated as unset) with no screen of its own; asserted by PHPUnit
 
 - **GIVEN** schema authorization contains `"inheritFromPublic": null`
 - **AND** register sets `"inheritFromPublic": false`
@@ -894,7 +892,7 @@ When the resolved `inheritFromPublic` is `false`, the PHP-side `PermissionHandle
 The SQL-side filter (`MagicRbacHandler::applyRbacFilters` and `buildRbacConditionsSql`) MUST equivalently exclude `public`-grouped rules from contributing conditions for authenticated users. The simple-string `'public'` rule MUST NOT grant unconditional access to authenticated users when the flag is `false`. Conditional `{group: "public", match: ...}` rules MUST NOT add their match conditions to the WHERE clause for authenticated users when the flag is `false`.
 
 #### Scenario: Authenticated user is denied when inheritance is off and only public has access
-@e2e exclude a server-side rule (computation, validation, authorisation or storage) with no screen of its own
+@e2e exclude an authorisation rule (inheritFromPublic false denies a signed-in user a public-only read) with no screen of its own; asserted by PHPUnit
 
 - **GIVEN** a schema with `inheritFromPublic: false` and authorization `read: [{group: "public", match: <some-match>}]`
 - **AND** an authenticated user `alice` not a member of any group named in any rule
@@ -904,7 +902,7 @@ The SQL-side filter (`MagicRbacHandler::applyRbacFilters` and `buildRbacConditio
 - **AND** the SQL filter excludes the object from listings for alice
 
 #### Scenario: Anonymous user is granted when public match passes (regardless of flag)
-@e2e exclude an HTTP contract with no screen of its own; Playwright tests the UI only, the API check is Newman's job
+@e2e exclude an HTTP contract (an anonymous read is granted by a public match whatever the flag) with no screen of its own; asserted by PHPUnit
 
 - **GIVEN** the same schema as above
 - **WHEN** an anonymous (unauthenticated) request reads the object
@@ -912,7 +910,7 @@ The SQL-side filter (`MagicRbacHandler::applyRbacFilters` and `buildRbacConditio
 - **AND** the SQL filter includes the object
 
 #### Scenario: Authenticated user with explicit group membership is still granted
-@e2e exclude a server-side rule (computation, validation, authorisation or storage) with no screen of its own
+@e2e exclude an authorisation rule (explicit group membership still grants with inheritFromPublic false) with no screen of its own; asserted by PHPUnit
 
 - **GIVEN** a schema with `inheritFromPublic: false` and authorization `read: [{group: "public", match: ...}, "editors"]`
 - **AND** an authenticated user `bob` in the `editors` group
@@ -921,7 +919,7 @@ The SQL-side filter (`MagicRbacHandler::applyRbacFilters` and `buildRbacConditio
 - **AND** the SQL filter includes the object for bob
 
 #### Scenario: Owner check is unaffected by the flag
-@e2e exclude a server-side rule (computation, validation, authorisation or storage) with no screen of its own
+@e2e exclude an authorisation rule (the owner check ignores inheritFromPublic) with no screen of its own; asserted by PHPUnit
 
 - **GIVEN** a schema with `inheritFromPublic: false` and `read: [{group: "public", match: ...}]`
 - **AND** an authenticated user `carol` who is the owner of an object
@@ -929,7 +927,7 @@ The SQL-side filter (`MagicRbacHandler::applyRbacFilters` and `buildRbacConditio
 - **THEN** access is granted via the owner shortcut, regardless of the flag
 
 #### Scenario: Admin user is unaffected by the flag
-@e2e exclude a server-side rule (computation, validation, authorisation or storage) with no screen of its own
+@e2e exclude an authorisation rule (admin ignores inheritFromPublic) with no screen of its own; asserted by PHPUnit
 
 - **GIVEN** a schema with `inheritFromPublic: false`
 - **AND** an authenticated user in the `admin` group
@@ -941,7 +939,7 @@ The SQL-side filter (`MagicRbacHandler::applyRbacFilters` and `buildRbacConditio
 For any schema, register, or tenant where the resolved `inheritFromPublic` is `true` (the default), authenticated users MUST continue to qualify for `public` rules exactly as they did before this change. The new code paths MUST NOT introduce any behavioural drift for schemas that don't opt out.
 
 #### Scenario: Pre-change schema is unaffected
-@e2e exclude a server-side rule (computation, validation, authorisation or storage) with no screen of its own
+@e2e exclude an authorisation rule (a pre-change schema reads as before) with no screen of its own; asserted by PHPUnit
 
 - **GIVEN** a schema with no `inheritFromPublic` field anywhere in its cascade
 - **AND** an authenticated user
@@ -955,7 +953,7 @@ For any schema, register, or tenant where the resolved `inheritFromPublic` is `t
 The existing `'authenticated'` simple-rule string (recognised by `MagicRbacHandler::processSimpleRule` line 274-276) grants unconditional access to any logged-in user. This behaviour MUST be unchanged by `inheritFromPublic`. The flag concerns the `public` group only.
 
 #### Scenario: 'authenticated' rule still grants access when public inheritance is disabled
-@e2e exclude a server-side rule (computation, validation, authorisation or storage) with no screen of its own
+@e2e exclude an authorisation rule (an authenticated rule still grants with public inheritance off) with no screen of its own; asserted by PHPUnit
 
 - **GIVEN** a schema with `inheritFromPublic: false` and `read: ["authenticated"]`
 - **AND** an authenticated user
@@ -967,7 +965,7 @@ The existing `'authenticated'` simple-rule string (recognised by `MagicRbacHandl
 For any combination of (user state, flag value, authorization rules, object data), the result of `PermissionHandler::hasPermission` (per-object check) MUST agree with whether the SQL filter (`MagicRbacHandler::applyRbacFilters`) would include the object in a listing. The two layers MUST NOT diverge.
 
 #### Scenario: Per-object check and listing filter agree across the four-state matrix
-@e2e exclude an HTTP contract with no screen of its own; Playwright tests the UI only, the API check is Newman's job
+@e2e exclude an HTTP contract (per-object hasPermission and the listing filter agree across the four-state matrix) with no screen of its own; asserted by PHPUnit
 
 - **GIVEN** a schema with `read: [{group: "public", match: <m>}]`
 - **AND** the four states: (anon, authenticated) × (inheritFromPublic true, false)
@@ -986,7 +984,7 @@ Group ids are free-form and SHALL NOT be prefixed or namespaced. Two apps declar
 Provisioning SHALL be create-only: it MUST NOT delete a group, and MUST NOT add or remove members. `admin` and `public` SHALL never be provisioned — `admin` is Nextcloud's built-in group and is short-circuited before any group test, and `public` is a pseudo-principal for anonymous access rather than a membership-bearing group.
 
 #### Scenario: A group named only in a property rule is created
-@e2e exclude a server-side rule (computation, validation, authorisation or storage) with no screen of its own
+@e2e exclude an import rule (a group named only in a property rule is created) with no screen of its own; asserted by PHPUnit
 
 - **GIVEN** a schema whose property `bsn` declares `authorization.read: ["privacy-officers"]` and whose schema-level block never mentions that group
 - **AND** no Nextcloud group `privacy-officers` exists
@@ -995,7 +993,7 @@ Provisioning SHALL be create-only: it MUST NOT delete a group, and MUST NOT add 
 - **AND** it has no members, so the rule still denies every caller until an administrator populates it
 
 #### Scenario: Reserved principals are never created as groups
-@e2e exclude a server-side rule (computation, validation, authorisation or storage) with no screen of its own
+@e2e exclude an import rule (reserved principals are never created as groups) with no screen of its own; asserted by PHPUnit
 
 - **GIVEN** an authorization block granting `read` to `public` and `delete` to `admin`
 - **WHEN** the configuration is imported
@@ -1003,7 +1001,7 @@ Provisioning SHALL be create-only: it MUST NOT delete a group, and MUST NOT add 
 - **AND** no attempt is made to create `admin`
 
 #### Scenario: Match conditions are not mistaken for principals
-@e2e exclude a server-side rule (computation, validation, authorisation or storage) with no screen of its own
+@e2e exclude an import rule (match conditions are not collected as principals) with no screen of its own; asserted by PHPUnit
 
 - **GIVEN** a rule `{ "group": "behandelaars", "match": { "status": "open" } }`
 - **WHEN** declared groups are collected
@@ -1011,7 +1009,7 @@ Provisioning SHALL be create-only: it MUST NOT delete a group, and MUST NOT add 
 - **AND** no group named `status` or `open` is created
 
 #### Scenario: Role assignments name groups in their values, not their keys
-@e2e exclude a server-side rule (computation, validation, authorisation or storage) with no screen of its own
+@e2e exclude an import rule (role assignments name groups in their values, not keys) with no screen of its own; asserted by PHPUnit
 
 - **GIVEN** an authorization block with `roles: { "behandelaar": "groep-a", "beheerder": ["groep-b", "groep-c"] }`
 - **WHEN** declared groups are collected
@@ -1019,7 +1017,7 @@ Provisioning SHALL be create-only: it MUST NOT delete a group, and MUST NOT add 
 - **AND** no group named `behandelaar` or `beheerder` is created
 
 #### Scenario: Provisioning survives a refusing group backend
-@e2e exclude a server-side rule (computation, validation, authorisation or storage) with no screen of its own
+@e2e exclude an import rule (provisioning survives a refusing group backend) with no screen of its own; asserted by PHPUnit
 
 - **GIVEN** three declared groups, of which the second is refused by a read-only group backend
 - **WHEN** provisioning runs
@@ -1033,7 +1031,7 @@ Provisioning SHALL run on every configuration import, including one that the con
 The skip means "importing would write exactly what is already stored" — a statement about stored data, which says nothing about whether the Nextcloud groups those authorization blocks name still exist. Provisioning after the skip would mean a group deleted by an administrator is never restored, because the very configuration that declares it is the one being skipped.
 
 #### Scenario: An unchanged re-import restores a hand-deleted group
-@e2e exclude a server-side rule (computation, validation, authorisation or storage) with no screen of its own
+@e2e exclude an import rule (an unchanged re-import restores a hand-deleted group) with no screen of its own; asserted by PHPUnit
 
 - **GIVEN** a configuration whose stored content hash matches the incoming document, so the import is skipped
 - **AND** a group it declares has since been deleted by an administrator
@@ -1050,7 +1048,7 @@ Import-time provisioning alone inherits each leaf app's `<repair-steps>` declara
 Reading live entities rather than files additionally covers virtual apps that ship no `register.json`, and restores a group an administrator deleted by hand.
 
 #### Scenario: A fresh install with no `<install>` hook still gets its groups
-@e2e exclude a server-side rule (computation, validation, authorisation or storage) with no screen of its own
+@e2e exclude a background job (the reconciliation sweep provisions groups without an install hook) with no screen of its own; asserted by PHPUnit
 
 - **GIVEN** an app whose register import is declared only under `<post-migration>`
 - **AND** the app is installed for the first time, so that step never runs
@@ -1058,7 +1056,7 @@ Reading live entities rather than files additionally covers virtual apps that sh
 - **THEN** every group declared by the live registers and schemas exists
 
 #### Scenario: The sweep reads unfiltered rows
-@e2e exclude a background event, listener, job or outbound delivery with no screen of its own
+@e2e exclude a background job (the reconciliation sweep reads unfiltered rows) with no screen of its own; asserted by PHPUnit
 
 - **GIVEN** the sweep runs from cron, with no logged-in user and no active organisation
 - **WHEN** it enumerates registers and schemas
@@ -1072,7 +1070,7 @@ Reading live entities rather than files additionally covers virtual apps that sh
 The scope map is derived from the definitions the document already carries, so it does not recover data the importer could not otherwise derive; what it adds is an explicit, self-describing declaration at the OAS-native location.
 
 #### Scenario: The scope map alone carries every group
-@e2e exclude a server-side rule (computation, validation, authorisation or storage) with no screen of its own
+@e2e exclude a pure data rule (an exported configuration's scope map carries every group) with no screen of its own; asserted by PHPUnit
 
 - **GIVEN** a configuration with a register-level group, a schema-level group and a property-level group
 - **WHEN** it is exported
@@ -1087,7 +1085,7 @@ The system SHALL expose, per declared group, whether it exists and how many memb
 Where the group backend cannot report a count, the member count SHALL be reported as UNKNOWN rather than zero. `OCP\IGroup::count()` returns `int|bool` and yields `false` on backends that cannot count; reporting that as `0` would present a fully populated group as empty and raise the exact false alarm this surface exists to prevent.
 
 #### Scenario: An uncountable backend reports unknown, not empty
-@e2e exclude an HTTP contract with no screen of its own; Playwright tests the UI only, the API check is Newman's job
+@e2e exclude an HTTP contract (the declared-group inventory reports an uncountable backend as unknown); no screen exists yet for the declared-group inventory
 
 - **GIVEN** a declared group on a backend whose `count()` returns `false`
 - **WHEN** the declared-group inventory is read
@@ -1098,19 +1096,19 @@ Where the group backend cannot report a count, the member count SHALL be reporte
 A read made without a user inside `ObjectService::runAsSystem()` (SystemOperationContext) SHALL be treated as a system read by the magic-table access filters, the same way a userless read on the command line already is: RBAC filtering (query-builder and raw-SQL paths) and the organisation boundary SHALL NOT clamp it. This SHALL NOT open any user-facing read: a logged-in user inside the scope MUST still be filtered as that user, a forced-anonymous evaluation (AnonymousEvaluationContext) MUST still be filtered as anonymous, and a userless web read outside the scope MUST still be filtered. SaaS mode keeps the organisation boundary.
 
 #### Scenario: A system write's calculation resolves its references in a web request
-@e2e exclude a server-side rule (computation, validation, authorisation or storage) with no screen of its own
+@e2e exclude a server-side rule (a system write's calculation resolves references under runAsSystem) with no screen of its own; asserted by PHPUnit
 - **GIVEN** a web request with no user, and a case written inside `runAsSystem()` whose calculations declare references to `caseType` and `statusType`, schemas readable by staff only
 - **WHEN** ReferenceResolver reads those objects with RBAC and multitenancy on
 - **THEN** the referenced objects MUST be found, so the case gets its deadline and status label
 
 #### Scenario: A logged-in user inside the scope is still that user
-@e2e exclude an HTTP contract with no screen of its own; Playwright tests the UI only, the API check is Newman's job
+@e2e exclude a server-side rule (a signed-in user inside runAsSystem is still that user) with no screen of its own; asserted by PHPUnit
 - **GIVEN** a logged-in non-admin user inside `runAsSystem()`
 - **WHEN** a staff-only schema is read
 - **THEN** the read MUST be filtered by that user's rights
 
 #### Scenario: Outside the scope nothing changes
-@e2e exclude an HTTP contract with no screen of its own; Playwright tests the UI only, the API check is Newman's job
+@e2e exclude a server-side rule (outside the runAsSystem scope nothing changes) with no screen of its own; asserted by PHPUnit
 - **GIVEN** a web request with no user, outside `runAsSystem()`
 - **WHEN** a staff-only schema is read
 - **THEN** the read MUST be filtered as anonymous
@@ -1119,7 +1117,7 @@ A read made without a user inside `ObjectService::runAsSystem()` (SystemOperatio
 `GET /api/schemas/{id}/related` SHALL resolve the schema and scan the other schemas without the multitenancy filter (a metadata read, like `GET /api/schemas/{id}`), so a caller who may see the schema gets its related schemas whatever their active organisation.
 
 #### Scenario: A non-admin in another organisation gets related schemas
-@e2e exclude an HTTP contract with no screen of its own; Playwright tests the UI only, the API check is Newman's job
+@e2e exclude an HTTP contract (GET /api/schemas/module/related for a non-admin in another organisation) with no screen of its own; asserted by PHPUnit
 - **GIVEN** a non-admin whose active organisation does not own schema `module`
 - **WHEN** they request `GET /api/schemas/module/related`
 - **THEN** the response MUST be HTTP 200 with the incoming and outgoing related schemas, not "Schema not found"
@@ -1141,14 +1139,14 @@ The elevating operation MUST be reachable only from code shipped with the
 application, per `delegated-identity`.
 
 #### Scenario: The narrowing operation grants nothing
-@e2e exclude a server-side rule (computation, validation, authorisation or storage) with no screen of its own
+@e2e exclude a PHP service call (the narrowing acting-user operation grants nothing) with no screen of its own; asserted by PHPUnit
 
 - **WHEN** a callable runs narrowed to a user who lacks a permission
 - **THEN** an action requiring that permission is refused inside the callable
 - **AND** the refusal names the narrowed user, not the ambient caller
 
 #### Scenario: The elevating operation is not reachable from request handling
-@e2e exclude an HTTP contract with no screen of its own; Playwright tests the UI only, the API check is Newman's job
+@e2e exclude a security property (the elevating operation is unreachable from request handling) not observable in a page; asserted by PHPUnit
 
 - **WHEN** handling of an inbound request attempts a trusted userless operation
 - **THEN** the attempt is refused
@@ -1167,7 +1165,7 @@ subject may see; a write MUST NOT be attributed to a named owner while being
 decided against a different subject.
 
 #### Scenario: A read and the write it feeds decide against one identity
-@e2e exclude a server-side rule (computation, validation, authorisation or storage) with no screen of its own
+@e2e exclude an authorisation rule (a read and the write it feeds decide against one identity) with no screen of its own; asserted by PHPUnit
 
 - **WHEN** a lookup selects the object that a subsequent write or delete acts on,
   both within one scoped identity
@@ -1175,7 +1173,7 @@ decided against a different subject.
 - **AND** an object the identity may not act on is not selected by the lookup
 
 #### Scenario: A sessionless read does not widen
-@e2e exclude a server-side rule (computation, validation, authorisation or storage) with no screen of its own
+@e2e exclude an authorisation rule (a sessionless read does not widen) with no screen of its own; asserted by PHPUnit
 
 - **WHEN** a read runs with no acting identity in force
 - **THEN** the read is refused
@@ -1193,7 +1191,7 @@ extensions are enforced at the endpoint performing the action rather than by
 widening the RBAC vocabulary.
 
 #### Scenario: No delegation verb appears in the permission model
-@e2e exclude an HTTP contract with no screen of its own; Playwright tests the UI only, the API check is Newman's job
+@e2e exclude a pure data rule (no delegation verb in the permission model) with no screen of its own; asserted by PHPUnit
 
 - **WHEN** the permission model for a register or schema is read
 - **THEN** it contains no verb, scope or role expressing "may act as another
@@ -1210,7 +1208,7 @@ object owner bypasses SHALL still apply, and a block that keeps any other rule
 after expansion SHALL be evaluated as written.
 
 #### Scenario: A schema with roles only and a register without role definitions
-@e2e exclude a server-side rule (computation, validation, authorisation or storage) with no screen of its own
+@e2e exclude an authorisation rule (a roles-only schema in a register without role definitions grants nothing) with no screen of its own; asserted by PHPUnit
 - **GIVEN** a schema whose authorization is `{"roles": {"behandelaar": ["behandelaars"]}}`
 - **AND** a parent register that declares no role definitions
 - **WHEN** a signed in user in no group asks to read, update or delete an object of it
@@ -1218,7 +1216,7 @@ after expansion SHALL be evaluated as written.
 - **AND** an administrator SHALL still be allowed
 
 #### Scenario: A schema whose role names are all unknown
-@e2e exclude a server-side rule (computation, validation, authorisation or storage) with no screen of its own
+@e2e exclude an authorisation rule (a roles block of unknown names expands to nothing) with no screen of its own; asserted by PHPUnit
 - **GIVEN** a register declaring the role `viewer`
 - **AND** a schema whose authorization assigns only the unknown role `ghost`
 - **WHEN** the block is expanded
@@ -1229,7 +1227,7 @@ after expansion SHALL be evaluated as written.
 A department matrix row SHALL accept `where`, extra conditions in the scope vocabulary joined with AND to the row's field condition, and `until`, after which the row grants nothing. A `where` key SHALL be a property of the schema or one of the metadata fields `_organisation` and `_owner`, which the system sets and every enforcement path reads from the row's own column; any other key is refused with `matrix.where-unknown-field`. A `where` that binds a field other than `_organisation` to the caller's organisation (`"$organisation"`, `"$activeOrganisation"` or their `.uuid` form) compiles into a rule that reads other organisations' rows, so anyone who may write matrix rows could otherwise open that door. Such a row SHALL declare `"crossOrganisation": true` (the boolean); without it the validator refuses the row with `matrix.where-crosses-organisations` and the compiler drops it whole. The compiled scope SHALL be an ordinary conditional scope, evaluated identically on the PHP and SQL paths. A row whose `where` holds an empty `$in` SHALL be dropped whole.
 
 #### Scenario: an edit right limited to statuses
-@e2e exclude a server-side rule (computation, validation, authorisation or storage) with no screen of its own
+@e2e exclude an authorisation rule (a matrix row limited to statuses) with no screen of its own; asserted by PHPUnit
 
 - **GIVEN** schema `case` with a matrix on `assignedGroup`, a row for group `intakers` with value `team-a`, actions `update` and `where` `{status: {$in: ["s1"]}}`, and a second row for `intakers` with actions `read` and no `where`
 - **AND** user A in groups `intakers` and `team-a`
@@ -1238,7 +1236,7 @@ A department matrix row SHALL accept `where`, extra conditions in the scope voca
 - **AND** A still reads the case in `s2`
 
 #### Scenario: a row limited to the caller's organisation
-@e2e exclude a server-side rule (computation, validation, authorisation or storage) with no screen of its own
+@e2e exclude an authorisation rule (a matrix row limited to the caller's organisation) with no screen of its own; asserted by PHPUnit
 
 - **GIVEN** a matrix row for group `team-toezicht` with `where` `{_organisation: "$organisation"}`
 - **WHEN** the schema is saved, or an app adds the row at check time
@@ -1246,7 +1244,7 @@ A department matrix row SHALL accept `where`, extra conditions in the scope voca
 - **AND** a `where` on `_uuid`, `_created` or another metadata field is refused
 
 #### Scenario: a row whose where reads across organisations must say so
-@e2e exclude a server-side rule (computation, validation, authorisation or storage) with no screen of its own
+@e2e exclude a validation rule (a matrix row reading across organisations must say so) with no screen of its own; asserted by PHPUnit
 
 - **GIVEN** a matrix row with `where` `{provider: "$organisation"}` and no `crossOrganisation`
 - **WHEN** the schema is saved, or an app adds the row at check time
@@ -1254,7 +1252,7 @@ A department matrix row SHALL accept `where`, extra conditions in the scope voca
 - **AND** the same row with `"crossOrganisation": true` compiles into `{provider: "$organisation"}` beside the field condition
 
 #### Scenario: a row past its end
-@e2e exclude a server-side rule (computation, validation, authorisation or storage) with no screen of its own
+@e2e exclude an authorisation rule (a matrix row past its end grants nothing) with no screen of its own; asserted by PHPUnit
 
 - **GIVEN** a row with `until` yesterday
 - **WHEN** its group lists objects
@@ -1265,7 +1263,7 @@ A department matrix row SHALL accept `where`, extra conditions in the scope voca
 A matrix user source SHALL accept `{groups: true}`, making the caller's own values their Nextcloud group ids without a prefix.
 
 #### Scenario: own team
-@e2e exclude a server-side rule (computation, validation, authorisation or storage) with no screen of its own
+@e2e exclude an authorisation rule ($self resolves to a group the caller is in) with no screen of its own; asserted by PHPUnit
 
 - **GIVEN** a matrix on `assignedGroup` with user source `{groups: true}` and a row `$self` for group `handlers` with `read`
 - **AND** user A in `handlers` and `team-a`
@@ -1296,7 +1294,7 @@ would put a security-critical read behind the one escape hatch
 reason to reach for it.
 
 #### Scenario: Resolving a grant needs neither a subject nor elevation
-@e2e exclude a server-side rule (computation, validation, authorisation or storage) with no screen of its own
+@e2e exclude a server-side rule (resolving a delegation grant needs neither subject nor elevation) with no screen of its own; asserted by PHPUnit
 
 - **WHEN** an access decision resolves whether a grant exists
 - **THEN** the lookup performs no object-level permission check
@@ -1309,7 +1307,7 @@ is a property of the caller's identity, not an action performed on an object. Th
 grant store MUST NOT be expressed as a permission verb, scope or role.
 
 #### Scenario: No delegation verb is introduced
-@e2e exclude an HTTP contract with no screen of its own; Playwright tests the UI only, the API check is Newman's job
+@e2e exclude a pure data rule (no delegation verb is introduced in the permission model) with no screen of its own; asserted by PHPUnit
 
 - **WHEN** the permission model is read after this change
 - **THEN** it contains no verb, scope or role expressing delegation
@@ -1323,21 +1321,21 @@ HTTP 422. A schema without the annotation SHALL resolve authorization
 exactly as it does today.
 
 #### Scenario: a valid hierarchy declaration is accepted
-@e2e exclude a server-side rule (computation, validation, authorisation or storage) with no screen of its own
+@e2e exclude a validation rule (a valid x-openregister-hierarchy declaration is accepted on schema save) with no screen of its own; asserted by PHPUnit
 
 - **GIVEN** a schema `case` with a `parentCase` property declared as a reference to `case`
 - **WHEN** the schema is saved with `x-openregister-hierarchy: {"parent": "parentCase", "maxDepth": 5}`
 - **THEN** the save succeeds
 
 #### Scenario: a parent property that points elsewhere is refused
-@e2e exclude a server-side rule (computation, validation, authorisation or storage) with no screen of its own
+@e2e exclude a validation rule (a hierarchy parent property pointing elsewhere is refused on save) with no screen of its own; asserted by PHPUnit
 
 - **GIVEN** a schema `case` whose `assignee` property references the schema `user`
 - **WHEN** the schema is saved with `x-openregister-hierarchy: {"parent": "assignee"}`
 - **THEN** the save fails with HTTP 422 and the message names the property
 
 #### Scenario: an undeclared hierarchy changes nothing
-@e2e exclude a server-side rule (computation, validation, authorisation or storage) with no screen of its own
+@e2e exclude an authorisation rule (an undeclared hierarchy leaves per-object grants unchanged) with no screen of its own; asserted by PHPUnit
 
 - **GIVEN** a schema without `x-openregister-hierarchy`
 - **WHEN** a per-object grant is evaluated on one of its objects
@@ -1354,7 +1352,7 @@ existing most-specific-wins resolution. The object list SHALL return the
 same set the per-object check allows.
 
 #### Scenario: read on the root reaches the grandchild
-@e2e exclude a server-side rule (computation, validation, authorisation or storage) with no screen of its own
+@e2e exclude an authorisation rule (read on a root reaches its grandchild) with no screen of its own; asserted by PHPUnit
 
 - **GIVEN** a root object, a child and a grandchild linked by the declared parent property
 - **AND** a user holding a per-object `read` grant on the root only
@@ -1362,14 +1360,14 @@ same set the per-object check allows.
 - **THEN** the grandchild is returned
 
 #### Scenario: read does not become write
-@e2e exclude a server-side rule (computation, validation, authorisation or storage) with no screen of its own
+@e2e exclude an authorisation rule (inherited read does not become write) with no screen of its own; asserted by PHPUnit
 
 - **GIVEN** the same user and the same `read` grant on the root
 - **WHEN** the user saves a change to the child
 - **THEN** the write is refused
 
 #### Scenario: the list agrees with the read
-@e2e exclude a server-side rule (computation, validation, authorisation or storage) with no screen of its own
+@e2e exclude an authorisation rule (the list agrees with inherited reads) with no screen of its own; asserted by PHPUnit
 
 - **GIVEN** the same user and the same grant
 - **WHEN** the user lists the schema's objects
@@ -1377,7 +1375,7 @@ same set the per-object check allows.
 - **AND** an object in a different tree they hold no grant on is not
 
 #### Scenario: a direct grant on a descendant still applies
-@e2e exclude a server-side rule (computation, validation, authorisation or storage) with no screen of its own
+@e2e exclude an authorisation rule (a direct grant on a descendant still applies) with no screen of its own; asserted by PHPUnit
 
 - **GIVEN** a user with `read` on the root and a direct `update` grant on the child
 - **WHEN** the user saves a change to the child
@@ -1392,7 +1390,7 @@ SHALL be a single recursive query on both the object path and the list
 path.
 
 #### Scenario: a cycle grants nothing
-@e2e exclude a server-side rule (computation, validation, authorisation or storage) with no screen of its own
+@e2e exclude an authorisation rule (a hierarchy cycle grants nothing) with no screen of its own; asserted by PHPUnit
 
 - **GIVEN** two objects that name each other as parent
 - **AND** a user with a per-object grant on neither
@@ -1400,7 +1398,7 @@ path.
 - **THEN** access is refused and the refusal is logged with the cycle
 
 #### Scenario: a chain longer than maxDepth stops
-@e2e exclude a server-side rule (computation, validation, authorisation or storage) with no screen of its own
+@e2e exclude an authorisation rule (a chain longer than maxDepth stops) with no screen of its own; asserted by PHPUnit
 
 - **GIVEN** a schema with `maxDepth: 3` and a chain of six objects
 - **AND** a user holding a grant on the top object only
@@ -1421,7 +1419,7 @@ the ancestor object that carries it, distinguishable from a grant written
 on the object itself.
 
 #### Scenario: the audit points at the ancestor
-@e2e exclude a server-side rule (computation, validation, authorisation or storage) with no screen of its own
+@e2e exclude an HTTP contract (the access audit names the ancestor behind an inherited grant) with no screen of its own; asserted by PHPUnit
 
 - **GIVEN** a user who may read a grandchild only through a grant on the root
 - **WHEN** an administrator asks who has access to the grandchild
@@ -1440,7 +1438,7 @@ an authorization block naming an unknown verb SHALL fail to save with
 HTTP 422 naming the verb.
 
 #### Scenario: an administrator reads what can be granted
-@e2e exclude an HTTP contract with no screen of its own; Playwright tests the UI only, the API check is Newman's job
+@e2e exclude an HTTP contract (the permission catalogue lists canonical and app-declared verbs); no screen exists yet for the permission catalogue
 
 - **GIVEN** an instance where one app has declared the custom verb `publish`
 - **WHEN** a client requests the permission catalogue
@@ -1448,14 +1446,14 @@ HTTP 422 naming the verb.
 - **AND** `publish` names the app that declared it and a description
 
 #### Scenario: an unknown verb is refused at save
-@e2e exclude a server-side rule (computation, validation, authorisation or storage) with no screen of its own
+@e2e exclude a validation rule (an unknown verb is refused on register save) with no screen of its own; asserted by PHPUnit
 
 - **GIVEN** a register whose `roles` configuration names the action `approve`, which no app declares
 - **WHEN** the register is saved
 - **THEN** the save fails with HTTP 422 and the message names `approve`
 
 #### Scenario: a declared verb without an evaluator fails closed
-@e2e exclude a background event, listener, job or outbound delivery with no screen of its own
+@e2e exclude a background event (a declared verb without an evaluator fails closed) with no screen of its own; asserted by PHPUnit
 
 - **GIVEN** a declared custom verb whose app registers no listener for `CustomScopeEvaluatingEvent`
 - **WHEN** the verb is evaluated
@@ -1474,7 +1472,7 @@ set the per-object check allows, so a denied object SHALL NOT appear in a
 list.
 
 #### Scenario: a deny on a child beats an inherited grant
-@e2e exclude a server-side rule (computation, validation, authorisation or storage) with no screen of its own
+@e2e exclude an authorisation rule (a deny on a child beats an inherited grant) with no screen of its own; asserted by PHPUnit
 
 - **GIVEN** a user holding a per-object `read` grant on a root object
 - **AND** a deny of `read` on one child of that root
@@ -1482,7 +1480,7 @@ list.
 - **THEN** the read is refused
 
 #### Scenario: the denied object is absent from the list
-@e2e exclude a server-side rule (computation, validation, authorisation or storage) with no screen of its own
+@e2e exclude an authorisation rule (a denied object is absent from the list) with no screen of its own; asserted by PHPUnit
 
 - **GIVEN** the same user, the same grant and the same deny
 - **WHEN** the user lists the schema's objects
@@ -1490,7 +1488,7 @@ list.
 - **AND** the denied child is not in the list
 
 #### Scenario: a broader grant does not restore a denied verb
-@e2e exclude a server-side rule (computation, validation, authorisation or storage) with no screen of its own
+@e2e exclude an authorisation rule (a broader grant does not restore a denied verb) with no screen of its own; asserted by PHPUnit
 
 - **GIVEN** a schema rule granting `update` to the group `behandelaars`
 - **AND** a deny of `update` for the role `waarnemer`, held by a member of that group
@@ -1498,7 +1496,7 @@ list.
 - **THEN** the write is refused
 
 #### Scenario: a grant and a deny at one level is a configuration error
-@e2e exclude a server-side rule (computation, validation, authorisation or storage) with no screen of its own
+@e2e exclude a validation rule (a grant and a deny at one level is refused on save) with no screen of its own; asserted by PHPUnit
 
 - **GIVEN** an authorization block granting and denying `delete` to the same group at the same level
 - **WHEN** the block is saved
@@ -1506,7 +1504,7 @@ list.
 - **AND** the message names both rules
 
 #### Scenario: an owner denies a group on their own object
-@e2e exclude an HTTP contract with no screen of its own; Playwright tests the UI only, the API check is Newman's job
+@e2e exclude an HTTP contract (PUT /api/objects/{register}/{schema}/{id}/deny by the owner); no screen exists yet for editing an object's deny list
 
 - **GIVEN** an object whose schema grants `read` to every signed-in user, and its owner
 - **WHEN** the owner writes `{"deny": {"read": ["waarnemers"]}}` to `PUT /api/objects/{register}/{schema}/{id}/deny`
@@ -1516,7 +1514,7 @@ list.
 - `@e2e tests/e2e/ci/permission-provenance-and-deny.spec.ts` and ObjectDenyWriterTest
 
 #### Scenario: a deny that reaches the owner is refused
-@e2e exclude a server-side rule (computation, validation, authorisation or storage) with no screen of its own
+@e2e exclude a validation rule (a deny reaching the owner is refused) with no screen of its own; asserted by PHPUnit
 
 - **GIVEN** the same object
 - **WHEN** a deny names `authenticated`, the owner's own account or one of the owner's groups
@@ -1529,7 +1527,7 @@ register. The save SHALL be refused, and the refusal SHALL name what
 would be left without an administrator.
 
 #### Scenario: the last manager cannot be denied
-@e2e exclude a server-side rule (computation, validation, authorisation or storage) with no screen of its own
+@e2e exclude a validation rule (the last manager cannot be denied manage) with no screen of its own; asserted by PHPUnit
 
 - **GIVEN** a register where one group holds `manage`
 - **WHEN** an administrator saves a deny of `manage` for that group
@@ -1548,7 +1546,7 @@ SHALL report the same provenance, and a denial log entry SHALL name the
 rule and not only the decision.
 
 #### Scenario: a grant says where it came from
-@e2e exclude an HTTP contract with no screen of its own; Playwright tests the UI only, the API check is Newman's job
+@e2e exclude an HTTP contract (effective scopes name the rule behind each grant) with no screen of its own; asserted by PHPUnit
 
 - **GIVEN** a user who may `read` a schema through a role on the register
 - **WHEN** the client requests the effective scopes
@@ -1556,7 +1554,7 @@ rule and not only the decision.
 - **AND** its provenance names the role and the register
 
 #### Scenario: an absence says which rule removed it
-@e2e exclude an HTTP contract with no screen of its own; Playwright tests the UI only, the API check is Newman's job
+@e2e exclude an HTTP contract (effective scopes name the rule that removed an absent verb) with no screen of its own; asserted by PHPUnit
 
 - **GIVEN** a user who would hold `update` through a schema rule, with `update` denied for their role
 - **WHEN** the client requests the effective scopes
@@ -1564,7 +1562,7 @@ rule and not only the decision.
 - **AND** the provenance names the deny and the role it was written for
 
 #### Scenario: an instance with no deny is unchanged
-@e2e exclude a server-side rule (computation, validation, authorisation or storage) with no screen of its own
+@e2e exclude an authorisation rule (an instance with no deny decides as before) with no screen of its own; asserted by PHPUnit
 
 - **GIVEN** an instance declaring no deny and no custom verb
 - **WHEN** any authorization decision is made
@@ -1585,14 +1583,14 @@ list path and the per-object check SHALL agree for every object.
 - **THEN** the total is 12, the first page holds 10 and the second holds 2
 
 #### Scenario: facets count the permitted set
-@e2e exclude an HTTP contract with no screen of its own; Playwright tests the UI only, the API check is Newman's job
+@e2e exclude an HTTP contract (facets count only the permitted set) with no screen of its own; asserted by PHPUnit
 
 - **GIVEN** the same caller and a facet over a property
 - **WHEN** the facet is requested
 - **THEN** the counts sum to 12
 
 #### Scenario: search and list agree
-@e2e exclude a server-side rule (computation, validation, authorisation or storage) with no screen of its own
+@e2e exclude an authorisation rule (search and list return the same permitted set) with no screen of its own; asserted by PHPUnit
 
 - **GIVEN** the same caller and an object they may not read
 - **WHEN** they search for a term that object contains
@@ -1606,14 +1604,14 @@ contain the verbs the caller actually holds, deny included, so a client
 does not have to guess and does not discover a refusal by attempting it.
 
 #### Scenario: the page renders only what is allowed
-@e2e exclude an HTTP contract with no screen of its own; Playwright tests the UI only, the API check is Newman's job
+@e2e exclude an HTTP contract (an object read lists the reader's allowed actions) with no screen of its own; asserted by PHPUnit
 
 - **GIVEN** a user who may read and update an object but may not delete it
 - **WHEN** the object is read
 - **THEN** the response lists `read` and `update` and does not list `delete`
 
 #### Scenario: a deny removes the action from the record
-@e2e exclude an HTTP contract with no screen of its own; Playwright tests the UI only, the API check is Newman's job
+@e2e exclude an HTTP contract (a per-object deny removes the verb from the record's actions) with no screen of its own; asserted by PHPUnit
 
 - **GIVEN** the same user with `update` denied on that one object
 - **WHEN** the object is read
@@ -1628,21 +1626,21 @@ moment and which rule changed it. Two roles SHALL be readable side by side
 against the catalogue, showing which permissions differ.
 
 #### Scenario: an auditor asks who could open a dossier
-@e2e exclude an HTTP contract with no screen of its own; Playwright tests the UI only, the API check is Newman's job
+@e2e exclude an HTTP contract (an object's effective permissions list each principal with its rule); no screen exists yet for an object's effective permissions
 
 - **GIVEN** an object reachable by one role grant, one per-object grant and one inherited grant
 - **WHEN** the object's effective permissions are read
 - **THEN** the three principals are listed, each with its verbs and the rule behind it
 
 #### Scenario: the access history answers a question about last year
-@e2e exclude an HTTP contract with no screen of its own; Playwright tests the UI only, the API check is Newman's job
+@e2e exclude an HTTP contract (an object's access history at a past date); no screen exists yet for an object's access history
 
 - **GIVEN** a grant that was removed three months ago
 - **WHEN** the object's access history is read for a date before the removal
 - **THEN** the grant is reported as held at that date, with the rule that removed it afterwards
 
 #### Scenario: two roles are compared
-@e2e exclude a server-side rule (computation, validation, authorisation or storage) with no screen of its own
+@e2e exclude a server-side rule (comparing two roles' effective permissions) with no screen of its own; asserted by PHPUnit
 
 - **GIVEN** the roles `behandelaar` and `senior behandelaar`
 - **WHEN** the two are compared
@@ -1660,7 +1658,7 @@ SHALL re-run the derivation and report how many grants changed. The
 administer part of the instance without administering all of it.
 
 #### Scenario: a new employee is authorised without a matrix
-@e2e exclude a server-side rule (computation, validation, authorisation or storage) with no screen of its own
+@e2e exclude an external system (an identity-provider claim derives grants at login) the e2e rig does not run; asserted by PHPUnit
 
 - **GIVEN** a rule mapping the claim `department: vergunningen` to the role `behandelaar` in that department
 - **WHEN** a user with that claim signs in
@@ -1674,14 +1672,14 @@ administer part of the instance without administering all of it.
 - @e2e exclude {time-dependent, covered by unit tests with a clock fixture}
 
 #### Scenario: changing the rule reports what moved
-@e2e exclude a server-side rule (computation, validation, authorisation or storage) with no screen of its own
+@e2e exclude a server-side rule (narrowing a derivation rule reports what moved) with no screen of its own; asserted by PHPUnit
 
 - **GIVEN** a derivation rule granting access to 240 objects
 - **WHEN** the rule is narrowed and saved
 - **THEN** the derivation re-runs and the response names how many grants changed
 
 #### Scenario: a delegated administrator cannot administer everything
-@e2e exclude a server-side rule (computation, validation, authorisation or storage) with no screen of its own
+@e2e exclude an authorisation rule (a delegated administrator is scoped to their own register) with no screen of its own; asserted by PHPUnit
 
 - **GIVEN** a user holding `manage` scoped to one register
 - **WHEN** they try to change the configuration of another register
@@ -1702,7 +1700,7 @@ different modes within one request. The save-time refusals of REQ-PPD-002
 and REQ-PPD-003 SHALL apply in every mode.
 
 #### Scenario: a new deny refuses nobody on the day it is written
-@e2e exclude a server-side rule (computation, validation, authorisation or storage) with no screen of its own
+@e2e exclude an authorisation rule (a staged deny refuses nobody) with no screen of its own; asserted by PHPUnit
 
 - **GIVEN** an instance that has never set the deny enforcement mode
 - **AND** a deny of `read` for the group `waarnemers` on a schema they may read
@@ -1711,21 +1709,21 @@ and REQ-PPD-003 SHALL apply in every mode.
 - **AND** the system records that the deny would have refused it, naming the rule
 
 #### Scenario: the list is unchanged while staging
-@e2e exclude an HTTP contract with no screen of its own; Playwright tests the UI only, the API check is Newman's job
+@e2e exclude an HTTP contract (the list is unchanged while a deny is staging) with no screen of its own; asserted by PHPUnit
 
 - **GIVEN** the same instance, the same deny and a schema holding 100 readable objects
 - **WHEN** the caller lists the schema
 - **THEN** the total is 100
 
 #### Scenario: the administrator turns it on
-@e2e exclude a server-side rule (computation, validation, authorisation or storage) with no screen of its own
+@e2e exclude an authorisation rule (an enforcing deny refuses the read); no screen exists yet for the deny enforcement mode
 
 - **GIVEN** the same instance with the deny enforcement mode set to `enforcing`
 - **WHEN** the same member reads the same object
 - **THEN** the read is refused
 
 #### Scenario: a contradiction is refused whatever the mode
-@e2e exclude a server-side rule (computation, validation, authorisation or storage) with no screen of its own
+@e2e exclude a validation rule (a grant and deny of one verb at one level is refused in any mode) with no screen of its own; asserted by PHPUnit
 
 - **GIVEN** an instance in `staging`
 - **WHEN** an administrator saves a block granting and denying `delete` to one group at one level
@@ -1750,7 +1748,7 @@ schema's own RBAC and multitenancy, and the user match SHALL be re-checked on
 every row read.
 
 #### Scenario: a bookkeeper lists only the rows of their administrations
-@e2e exclude a server-side rule (computation, validation, authorisation or storage) with no screen of its own
+@e2e exclude an authorisation rule (a membership-record match limits a paged list) with no screen of its own; asserted by PHPUnit
 
 - **GIVEN** a schema `boeking` with `read: [{ "group": "shillinq_bookkeeper", "match": { "administrationId": { "$memberOf": { "schema": "administration-membership", "property": "administrationId" } } } }]`
 - **AND** user `anna` in group `shillinq_bookkeeper` has membership rows for `adm-1` and `adm-2`
@@ -1761,14 +1759,14 @@ every row read.
 - **AND** the pages together hold exactly those rows
 
 #### Scenario: a single read of another administration's row is refused
-@e2e exclude a server-side rule (computation, validation, authorisation or storage) with no screen of its own
+@e2e exclude an authorisation rule (a single read of another administration's row is refused) with no screen of its own; asserted by PHPUnit
 
 - **GIVEN** the same schema and memberships
 - **WHEN** `anna` reads a `boeking` row of `adm-3`
 - **THEN** the per-object check refuses it, as the list excludes it
 
 #### Scenario: the role filter and validity window narrow the set
-@e2e exclude a server-side rule (computation, validation, authorisation or storage) with no screen of its own
+@e2e exclude an authorisation rule (the role filter and validity window narrow the membership set) with no screen of its own; asserted by PHPUnit
 
 - **GIVEN** the operand has `where: { "role": { "$in": ["boekhouder"] } }` and `current: { "from": "validFrom", "until": "validUntil" }`
 - **AND** `anna` is `inkijker` in `adm-1`, `boekhouder` in `adm-2` until yesterday, and `boekhouder` in `adm-4` with no end date
@@ -1776,7 +1774,7 @@ every row read.
 - **THEN** it is `["adm-4"]`
 
 #### Scenario: whatever cannot be resolved denies
-@e2e exclude a server-side rule (computation, validation, authorisation or storage) with no screen of its own
+@e2e exclude an authorisation rule (an unresolvable membership match denies) with no screen of its own; asserted by PHPUnit
 
 - **GIVEN** a `$memberOf` operand without `schema`, or naming a schema that does not exist, or a caller who is not signed in
 - **WHEN** the rule is evaluated on a list or a single object
@@ -1784,7 +1782,7 @@ every row read.
 - **AND** the list query carries an impossible predicate rather than dropping the condition
 
 #### Scenario: the set is read once per request
-@e2e exclude an HTTP contract with no screen of its own; Playwright tests the UI only, the API check is Newman's job
+@e2e exclude a performance property (the membership set is read once per request) not observable in a page; asserted by PHPUnit
 
 - **GIVEN** a list of 50 rows evaluated under a `$memberOf` rule
 - **WHEN** the list and the per-object checks of the same request run
@@ -1799,7 +1797,7 @@ empty, and the response SHALL name the fields withheld. Where the read rule
 cannot be resolved, the summary SHALL be withheld.
 
 #### Scenario: the value set is not readable to someone the values are not
-@e2e exclude an HTTP contract with no screen of its own; Playwright tests the UI only, the API check is Newman's job
+@e2e exclude an HTTP contract (a facet over a read-governed property is withheld) with no screen of its own; asserted by PHPUnit
 
 - **GIVEN** a property carrying an authorization block or a scope
 - **AND** a caller outside it who may list the register
@@ -1808,28 +1806,26 @@ cannot be resolved, the summary SHALL be withheld.
 - **AND** the field is named as withheld
 
 #### Scenario: a sum is a value
-@e2e exclude a server-side rule (computation, validation, authorisation or storage) with no screen of its own
+@e2e exclude an authorisation rule (a sum over a governed property obeys its read rule) with no screen of its own; asserted by PHPUnit
 
 - **GIVEN** a caller who may list a schema but may not read one of its properties
 - **WHEN** they run an aggregation summing that property
 - **THEN** it is refused
 
 #### Scenario: a column heading is a value
-@e2e exclude a server-side rule (computation, validation, authorisation or storage) with no screen of its own
-
 - **GIVEN** a kanban view grouped on a property the caller may not read
 - **WHEN** the board is opened
 - **THEN** the distinct values are not returned as columns
 
 #### Scenario: withheld is not none
-@e2e exclude an HTTP contract with no screen of its own; Playwright tests the UI only, the API check is Newman's job
+@e2e exclude an HTTP contract (a withheld aggregate is told apart from none) with no screen of its own; asserted by PHPUnit
 
 - **GIVEN** an aggregate withheld from a caller
 - **WHEN** the response is read
 - **THEN** the aggregate is absent rather than zero
 
 #### Scenario: an ungoverned property is unaffected
-@e2e exclude an HTTP contract with no screen of its own; Playwright tests the UI only, the API check is Newman's job
+@e2e exclude an HTTP contract (aggregates over ungoverned properties are unaffected) with no screen of its own; asserted by PHPUnit
 
 - **GIVEN** a schema with no property-level authorization
 - **WHEN** any aggregate is requested
@@ -1845,7 +1841,7 @@ OpenRegister SHALL offer `ObjectService::runForOrganisationAsApp(string $appId, 
 - @e2e exclude {server-side primitive with no request surface; covered by PHPUnit}
 
 #### Scenario: An invalid app id is refused
-@e2e exclude a PHP service call with no screen of its own; asserted by PHPUnit
+@e2e exclude a PHP service call (runForOrganisationAsApp refuses an invalid app id) with no screen of its own; asserted by PHPUnit
 - **WHEN** app code calls `runForOrganisationAsApp('app:portaliq', 'org-a', $fn)`
 - **THEN** an `InvalidArgumentException` MUST be thrown and `$fn` MUST NOT run
 
@@ -1853,19 +1849,19 @@ OpenRegister SHALL offer `ObjectService::runForOrganisationAsApp(string $appId, 
 While an app acts, a create by a caller without a session MUST be admitted when the schema's `create` rule names `app:<appId>` for that app. Only `create` MUST be admitted this way. A schema without an authorization block, without a `create` rule, with an empty `create` rule or with `public: true` MUST grant the principal nothing. Outside the scope, and for any other app, the entry MUST admit nobody. A verdict reached inside the scope MUST NOT be served from the permission cache outside it or to another app. A group derived at sign-in MUST NOT be an `app:` principal.
 
 #### Scenario: The destination grants the portal app
-@e2e exclude a PHP service call with no screen of its own; asserted by PHPUnit
+@e2e exclude a PHP service call (an app principal granted create on the destination schema) with no screen of its own; asserted by PHPUnit
 - **GIVEN** schema `case` has `{ "create": ["app:portaliq"], "read": ["behandelaars"] }`
 - **WHEN** portaliq creates a case inside `runForOrganisationAsApp('portaliq', 'org-a', ...)`
 - **THEN** the create MUST be admitted and the case MUST be stamped with `org-a`
 
 #### Scenario: Another app is not admitted
-@e2e exclude a PHP service call with no screen of its own; asserted by PHPUnit
+@e2e exclude a PHP service call (an app not named in the schema is not admitted) with no screen of its own; asserted by PHPUnit
 - **GIVEN** the same schema
 - **WHEN** learniq creates inside `runForOrganisationAsApp('learniq', 'org-a', ...)`
 - **THEN** the create MUST be refused
 
 #### Scenario: Only create is admitted
-@e2e exclude a server-side rule (computation, validation, authorisation or storage) with no screen of its own
+@e2e exclude an authorisation rule (an app principal is admitted for create only) with no screen of its own; asserted by PHPUnit
 - **GIVEN** a schema whose `update` rule names `app:portaliq`
 - **WHEN** portaliq updates inside the scope
 - **THEN** the update MUST be refused
@@ -1881,7 +1877,7 @@ The value `$self` in a row SHALL resolve to the current user's own values
 from the user source at query time.
 
 #### Scenario: a group reads only its department's objects
-@e2e exclude a server-side rule (computation, validation, authorisation or storage) with no screen of its own
+@e2e exclude an authorisation rule (a department role matrix limits each group to its department's objects) with no screen of its own; asserted by PHPUnit
 
 - **GIVEN** schema `case` with a matrix on field `department`, user source group prefix `dept:`, and a row `$self` for group `handlers` with actions `read`
 - **AND** user A in groups `handlers` and `dept:VTH`, user B in groups `handlers` and `dept:Belastingen`
@@ -1889,7 +1885,7 @@ from the user source at query time.
 - **THEN** A sees only cases whose `department` is `VTH` and B only cases whose `department` is `Belastingen`
 
 #### Scenario: a matrix naming a missing field is refused
-@e2e exclude a server-side rule (computation, validation, authorisation or storage) with no screen of its own
+@e2e exclude a validation rule (a matrix naming a missing field is refused on save) with no screen of its own; asserted by PHPUnit
 
 - **GIVEN** a schema save with a matrix on field `afdeling` that the schema does not declare
 - **WHEN** the schema is saved
@@ -1902,7 +1898,7 @@ The matrix SHALL accept the canonical verbs and the custom verb `handle`.
 SHALL fall back to `update` when no voter claims it.
 
 #### Scenario: handle without a voter behaves as update
-@e2e exclude a server-side rule (computation, validation, authorisation or storage) with no screen of its own
+@e2e exclude an authorisation rule (handle without a voter behaves as update) with no screen of its own; asserted by PHPUnit
 
 - **GIVEN** a matrix row granting `handle` and no registered voter for `handle`
 - **WHEN** the user in that row updates an object of their department
@@ -1916,7 +1912,6 @@ declaration, and SHALL show, for a chosen user, the scopes the compiler
 produces.
 
 #### Scenario: the preview names the compiled scopes
-@e2e exclude a server-side rule (computation, validation, authorisation or storage) with no screen of its own
 
 - **GIVEN** a saved matrix and an admin who picks user A in the preview
 - **WHEN** the preview loads
@@ -1930,7 +1925,7 @@ describes. The number of properties withheld SHALL be disclosed; their names
 SHALL NOT. An administrator SHALL receive the complete description.
 
 #### Scenario: a name is information
-@e2e exclude a server-side rule (computation, validation, authorisation or storage) with no screen of its own
+@e2e exclude an OAS contract (a governed property's name is withheld from callers who may not read it) with no screen of its own; asserted by PHPUnit
 
 - **GIVEN** a property carrying an authorization block or a scope
 - **AND** a caller outside it
@@ -1939,14 +1934,14 @@ SHALL NOT. An administrator SHALL receive the complete description.
 - **AND** its example and permitted values are absent with it
 
 #### Scenario: the document stays satisfiable
-@e2e exclude a server-side rule (computation, validation, authorisation or storage) with no screen of its own
+@e2e exclude an OAS contract (the generated description stays satisfiable) with no screen of its own; asserted by PHPUnit
 
 - **GIVEN** a withheld property that the schema marks required
 - **WHEN** the description is generated
 - **THEN** it is not listed as required
 
 #### Scenario: there is more here and it is not yours
-@e2e exclude a server-side rule (computation, validation, authorisation or storage) with no screen of its own
+@e2e exclude an OAS contract (the description signals withheld properties) with no screen of its own; asserted by PHPUnit
 
 - **GIVEN** a caller from whom properties were withheld
 - **WHEN** they read the description
@@ -1954,14 +1949,14 @@ SHALL NOT. An administrator SHALL receive the complete description.
 - **AND** does not name them
 
 #### Scenario: an administrator sees the schema
-@e2e exclude a server-side rule (computation, validation, authorisation or storage) with no screen of its own
+@e2e exclude an OAS contract (an administrator's description lists every property) with no screen of its own; asserted by PHPUnit
 
 - **GIVEN** an administrator
 - **WHEN** they read the description
 - **THEN** every property is present
 
 #### Scenario: an ungoverned schema is described in full
-@e2e exclude an HTTP contract with no screen of its own; Playwright tests the UI only, the API check is Newman's job
+@e2e exclude an OAS contract (an ungoverned schema is described in full) with no screen of its own; asserted by PHPUnit
 
 - **GIVEN** a schema with no property-level authorization
 - **WHEN** any caller reads the description
@@ -1983,7 +1978,7 @@ OpenRegister's administrator settings SHALL include a permission matrix with one
 - **THEN** the schema's read cell shows `medewerkers` marked as inherited from the register
 
 #### Scenario: A caller who may not manage the schema cannot save
-@e2e exclude a server-side rule (computation, validation, authorisation or storage) with no screen of its own
+@e2e exclude an HTTP contract (403 on a matrix save by a non-manager; the matrix screen is admin-only) with no screen of its own; asserted by PHPUnit
 - **GIVEN** a user who may not manage schema `melding`
 - **WHEN** the user sends the save the matrix makes
 - **THEN** the response is 403 and the authorization is unchanged
@@ -1997,21 +1992,21 @@ deciding. Neither SHALL be changed to match the other without first measuring th
 declarations that rely on it.
 
 #### Scenario: a named property action still narrows
-@e2e exclude a server-side rule (computation, validation, authorisation or storage) with no screen of its own
+@e2e exclude an authorisation rule (a named property action still narrows) with no screen of its own; asserted by PHPUnit
 
 - **GIVEN** a property naming a group for `read`
 - **WHEN** somebody outside that group reads it
 - **THEN** it is refused
 
 #### Scenario: an unnamed property action does not narrow
-@e2e exclude a server-side rule (computation, validation, authorisation or storage) with no screen of its own
+@e2e exclude an authorisation rule (an unnamed property action does not narrow) with no screen of its own; asserted by PHPUnit
 
 - **GIVEN** the same property, naming nothing for `update`
 - **WHEN** the property layer is asked
 - **THEN** it raises no objection, and the object cascade decides
 
 #### Scenario: a schema cascade's empty action is denied
-@e2e exclude a server-side rule (computation, validation, authorisation or storage) with no screen of its own
+@e2e exclude an authorisation rule (an empty schema-cascade action is denied) with no screen of its own; asserted by PHPUnit
 
 - **GIVEN** a schema cascade declaring an action as an empty list
 - **WHEN** permission is checked
@@ -2027,7 +2022,7 @@ SHALL be copied onto the occupant. The scopes read SHALL name the slot as the
 source of such a grant.
 
 #### Scenario: the right follows the behandelaar
-@e2e exclude a server-side rule (computation, validation, authorisation or storage) with no screen of its own
+@e2e exclude an authorisation rule (a role-slot grant follows the record's behandelaar) with no screen of its own; asserted by PHPUnit
 
 - **GIVEN** a case with a grant of `update` to the role `behandelaar`, held by one user
 - **WHEN** the role is reassigned to a colleague
@@ -2036,14 +2031,14 @@ source of such a grant.
 - **AND** no grant was edited
 
 #### Scenario: an empty slot grants nothing
-@e2e exclude a server-side rule (computation, validation, authorisation or storage) with no screen of its own
+@e2e exclude an authorisation rule (an empty role slot grants nothing) with no screen of its own; asserted by PHPUnit
 
 - **GIVEN** the same case with the role vacant
 - **WHEN** any user's access is evaluated
 - **THEN** nobody holds the slot's verbs
 
 #### Scenario: the answer names the slot
-@e2e exclude an HTTP contract with no screen of its own; Playwright tests the UI only, the API check is Newman's job
+@e2e exclude an HTTP contract (effective scopes name the role slot behind a grant) with no screen of its own; asserted by PHPUnit
 
 - **GIVEN** a user holding access only through the slot
 - **WHEN** their scopes are read for the case
@@ -2059,7 +2054,7 @@ relationship as its source. A relationship that has ended or has not started
 SHALL grant nothing.
 
 #### Scenario: a gemachtigde reads what they are entitled to read
-@e2e exclude a server-side rule (computation, validation, authorisation or storage) with no screen of its own
+@e2e exclude an authorisation rule (a party relationship grants dated read to a gemachtigde) with no screen of its own; asserted by PHPUnit
 
 - **GIVEN** a relationship type `gemachtigde of` declaring `read`, and a current relationship between two parties
 - **WHEN** the gemachtigde reads a record of the other party
@@ -2074,7 +2069,7 @@ SHALL grant nothing.
 - @e2e exclude {time-dependent, covered by unit tests with a clock fixture}
 
 #### Scenario: nothing is written onto the records
-@e2e exclude a server-side rule (computation, validation, authorisation or storage) with no screen of its own
+@e2e exclude a pure data rule (a party relationship writes nothing onto the records) with no screen of its own; asserted by PHPUnit
 
 - **GIVEN** a relationship granting access to forty records
 - **WHEN** the relationship is created
@@ -2089,7 +2084,7 @@ gated on `assign` for the record rather than on an administrator check.
 imply it.
 
 #### Scenario: a coordinator who cannot edit can still hand work over
-@e2e exclude a server-side rule (computation, validation, authorisation or storage) with no screen of its own
+@e2e exclude an authorisation rule (handover is its own verb, separate from update) with no screen of its own; asserted by PHPUnit
 
 - **GIVEN** a user holding `read` and `assign` on a record and not `update`
 - **WHEN** they reassign it to a colleague
@@ -2097,14 +2092,14 @@ imply it.
 - **AND** a write to the record's data is still refused
 
 #### Scenario: an editor cannot reassign by virtue of editing
-@e2e exclude a server-side rule (computation, validation, authorisation or storage) with no screen of its own
+@e2e exclude an authorisation rule (update alone does not allow reassigning) with no screen of its own; asserted by PHPUnit
 
 - **GIVEN** a user holding `read` and `update` and not `assign`
 - **WHEN** they try to reassign the record
 - **THEN** the reassignment is refused
 
 #### Scenario: the verb is discoverable
-@e2e exclude an HTTP contract with no screen of its own; Playwright tests the UI only, the API check is Newman's job
+@e2e exclude an HTTP contract (the handover verb appears in the permission catalogue) with no screen of its own; asserted by PHPUnit
 
 - **GIVEN** the permission catalogue
 - **WHEN** it is read
@@ -2121,7 +2116,7 @@ administered limit. Taking it SHALL notify a declared recipient at that
 moment. A schema that does not declare it SHALL refuse the attempt.
 
 #### Scenario: somebody at the counter is helped, on the record
-@e2e exclude a server-side rule (computation, validation, authorisation or storage) with no screen of its own
+@e2e exclude an authorisation rule (emergency self-granted access is bounded and recorded) with no screen of its own; asserted by PHPUnit
 
 - **GIVEN** a schema declaring emergency access granting `read` for four hours
 - **WHEN** a handler takes it on one record with a reason
@@ -2129,7 +2124,7 @@ moment. A schema that does not declare it SHALL refuse the attempt.
 - **AND** the declared recipient is notified at that moment
 
 #### Scenario: it is not a route to administration
-@e2e exclude a server-side rule (computation, validation, authorisation or storage) with no screen of its own
+@e2e exclude an authorisation rule (emergency access is not a route to administration) with no screen of its own; asserted by PHPUnit
 
 - **GIVEN** the same declaration
 - **WHEN** the handler attempts to update the record under the grant
@@ -2143,7 +2138,7 @@ moment. A schema that does not declare it SHALL refuse the attempt.
 - @e2e exclude {time-dependent, covered by unit tests with a clock fixture}
 
 #### Scenario: a schema that does not allow it refuses
-@e2e exclude a server-side rule (computation, validation, authorisation or storage) with no screen of its own
+@e2e exclude an authorisation rule (a schema that does not allow emergency access refuses it) with no screen of its own; asserted by PHPUnit
 
 - **GIVEN** a schema declaring no emergency access
 - **WHEN** a principal attempts to take it
@@ -2158,21 +2153,21 @@ removes a verb inside its scope. The scopes read and the access review SHALL
 report the flag beside the provenance of every grant.
 
 #### Scenario: access to the parent does not reach the children
-@e2e exclude a server-side rule (computation, validation, authorisation or storage) with no screen of its own
+@e2e exclude an authorisation rule (a non-travelling grant on a parent does not reach its children) with no screen of its own; asserted by PHPUnit
 
 - **GIVEN** a root object with a `read` grant marked not inheritable, and a child
 - **WHEN** the grantee reads the child
 - **THEN** the read is refused
 
 #### Scenario: it is not a deny
-@e2e exclude a server-side rule (computation, validation, authorisation or storage) with no screen of its own
+@e2e exclude an authorisation rule (a non-travelling grant is not a deny on the child) with no screen of its own; asserted by PHPUnit
 
 - **GIVEN** the same grantee holding a separate inheritable `read` grant on the root through a group
 - **WHEN** they read the child
 - **THEN** the read is allowed through the inheritable grant
 
 #### Scenario: the review can be finished
-@e2e exclude an HTTP contract with no screen of its own; Playwright tests the UI only, the API check is Newman's job
+@e2e exclude an HTTP contract (the access review names each grant's source and whether it travels); no screen exists yet for an object's access review
 
 - **GIVEN** an object whose grants include inherited, direct and not-inheritable ones
 - **WHEN** the access review is read
@@ -2190,7 +2185,7 @@ missing. It SHALL honour only rules of groups the app declares, on registers
 and schemas of that app; a runtime rule of any other group SHALL be ignored.
 
 #### Scenario: a handling team keeps its cases after another app imports
-@e2e exclude a server-side rule (computation, validation, authorisation or storage) with no screen of its own
+@e2e exclude a background job (the reconciler keeps a handling team's projected rules after another app imports) with no screen of its own; asserted by PHPUnit
 
 - **GIVEN** dossiq declares group `behandelaars` and, at runtime, declares and writes `{group: behandelaars, match: {caseType: {$in: [ct-1]}}}` on read and update of schema `case`
 - **WHEN** another app's configuration imports and the reconciler runs
@@ -2204,7 +2199,7 @@ and schemas of that app; a runtime rule of any other group SHALL be ignored.
 - **THEN** the rule is removed and an audit row names the removal
 
 #### Scenario: a runtime declaration cannot grant another group
-@e2e exclude a server-side rule (computation, validation, authorisation or storage) with no screen of its own
+@e2e exclude a background job (a runtime rule declaration cannot grant another group) with no screen of its own; asserted by PHPUnit
 
 - **GIVEN** an app declares at runtime a `delete` rule for `team-noord`, a group it does not declare
 - **WHEN** the reconciler runs
@@ -2232,7 +2227,7 @@ deny MUST leave the verb and be reported in `denyEnforcement`.
 A source that cannot be read MUST answer 500, never an empty list.
 
 #### Scenario: A group reads a record through a conditional schema rule
-@e2e exclude an HTTP contract with no screen of its own; Playwright tests the UI only, the API check is Newman's job
+@e2e exclude an HTTP contract (an object's grants list a conditional schema rule row); no screen exists yet for an object's grants
 - **GIVEN** a schema `case` whose `read` rule holds `{"group": "woo-team", "match": {"caseType": {"$in": ["ct-1"]}}}`
 - **AND** a record of `case` with `caseType` `ct-1`
 - **WHEN** a caller who may read its grants asks for the record's grants
@@ -2240,58 +2235,58 @@ A source that cannot be read MUST answer 500, never an empty list.
 - **AND** its `displayName` is the Nextcloud group's display name
 
 #### Scenario: A group a rule names at two levels is one row
-@e2e exclude an HTTP contract with no screen of its own; Playwright tests the UI only, the API check is Newman's job
+@e2e exclude an HTTP contract (a group named at two levels is one grants row); no screen exists yet for an object's grants
 - **GIVEN** the schema `case` holds `{"group": "woo-team"}` under `read`
 - **AND** a record's own authorization block holds `woo-team` under `update`
 - **WHEN** a caller who may read its grants asks for the record's grants
 - **THEN** exactly one `rule` row names `woo-team`, with level `schema` and verbs `read` and `update`
 
 #### Scenario: An app a rule names is an app row
-@e2e exclude an HTTP contract with no screen of its own; Playwright tests the UI only, the API check is Newman's job
+@e2e exclude an HTTP contract (an app named in a rule is an app grants row); no screen exists yet for an object's grants
 - **GIVEN** the schema `case` holds `app:portaliq` under `read` and `create`
 - **WHEN** a caller who may read its grants asks for the record's grants
 - **THEN** one `rule` row has principal type `app`, id `portaliq` and display name `portaliq`
 - **AND** asking with `principalTypes=user,group` leaves it out
 
 #### Scenario: A conditional rule that does not fit the record is left out
-@e2e exclude an HTTP contract with no screen of its own; Playwright tests the UI only, the API check is Newman's job
+@e2e exclude an HTTP contract (a conditional rule that does not fit the record is left out of its grants); no screen exists yet for an object's grants
 - **GIVEN** the same rule
 - **AND** a record of `case` with `caseType` `ct-2`
 - **WHEN** a caller who may read its grants asks for the record's grants
 - **THEN** no row names `woo-team`
 
 #### Scenario: A share names who made it
-@e2e exclude an HTTP contract with no screen of its own; Playwright tests the UI only, the API check is Newman's job
+@e2e exclude an HTTP contract (a share grants row names who made it); no screen exists yet for an object's grants
 - **GIVEN** user `pjansen` shared a record with group `juridische-zaken`
 - **WHEN** a caller who may read its grants asks for the record's grants
 - **THEN** a row has principal `juridische-zaken`, origin `shared` and `sharedBy` `{"id": "pjansen", "displayName": "Pieter Jansen"}`
 
 #### Scenario: A share on the parent shows on the child
-@e2e exclude an HTTP contract with no screen of its own; Playwright tests the UI only, the API check is Newman's job
+@e2e exclude an HTTP contract (a parent's share shows on the child's grants); no screen exists yet for an object's grants
 - **GIVEN** a parent record shared with user `tvisser` by `pjansen`
 - **AND** a child record that inherits its parent's grants
 - **WHEN** a caller who may read the child's grants asks for them
 - **THEN** a row has principal `tvisser`, origin `inherited`, `inheritedFrom.uuid` the parent's uuid and `sharedBy.id` `pjansen`
 
 #### Scenario: A condition on the asking user is relative
-@e2e exclude an HTTP contract with no screen of its own; Playwright tests the UI only, the API check is Newman's job
+@e2e exclude an HTTP contract (a condition on the asking user is reported as relative); no screen exists yet for an object's grants
 - **GIVEN** a schema `read` rule `{"group": "authenticated", "match": {"assignee": "$userId"}}`
 - **WHEN** a caller who may read the grants asks for them
 - **THEN** a row has principal type `authenticated`, origin `rule`, `relative` true and `matchedOn` `["assignee"]`
 
 #### Scenario: A principal type filter
-@e2e exclude an HTTP contract with no screen of its own; Playwright tests the UI only, the API check is Newman's job
+@e2e exclude an HTTP contract (the principalTypes filter on an object's grants); no screen exists yet for an object's grants
 - **WHEN** the caller asks with `principalTypes=user,group`
 - **THEN** no row has type `authenticated`, `public`, `remote` or `email`
 
 #### Scenario: A link share is not a grant row
-@e2e exclude an HTTP contract with no screen of its own; Playwright tests the UI only, the API check is Newman's job
+@e2e exclude an HTTP contract (a link share is not an object grants row); no screen exists yet for an object's grants
 - **GIVEN** a record with a public link share
 - **WHEN** a caller who may read its grants asks for them
 - **THEN** no row has origin `shared` for that link
 
 #### Scenario: An enforcing deny takes the verb out of the row
-@e2e exclude an HTTP contract with no screen of its own; Playwright tests the UI only, the API check is Newman's job
+@e2e exclude an HTTP contract (an enforcing deny removes the verb from a grants row); no screen exists yet for an object's grants
 - **GIVEN** a schema rule that grants `woo-team` read and update on a record
 - **AND** an enforcing deny on update for `woo-team`
 - **WHEN** a caller who may read the grants asks for them
@@ -2311,33 +2306,33 @@ default-open: a schema and register that do not write it admit nobody through it
 `readGrants` entry with a `match` clause MUST be evaluated against the record.
 
 #### Scenario: A reader of the record without the right is refused
-@e2e exclude an HTTP contract with no screen of its own; Playwright tests the UI only, the API check is Newman's job
+@e2e exclude an HTTP contract (403 on an object's grants for a reader without readGrants) with no screen of its own; asserted by PHPUnit
 - **GIVEN** a caller who reads a record through the schema's `read` rule
 - **AND** the schema writes no `readGrants`, and the caller holds no other admitting right
 - **WHEN** the caller asks for the record's grants
 - **THEN** the answer is 403 and no share is read
 
 #### Scenario: A caller who cannot read the record learns nothing
-@e2e exclude an HTTP contract with no screen of its own; Playwright tests the UI only, the API check is Newman's job
+@e2e exclude an HTTP contract (an object's grants refused without revealing the record to a non-reader) with no screen of its own; asserted by PHPUnit
 - **GIVEN** a caller the record's RBAC does not admit
 - **WHEN** the caller asks for the record's grants
 - **THEN** the answer is 404
 
 #### Scenario: The assignee reads the grants through a conditional readGrants rule
-@e2e exclude an HTTP contract with no screen of its own; Playwright tests the UI only, the API check is Newman's job
+@e2e exclude an HTTP contract (a conditional readGrants rule admits the assignee to an object's grants) with no screen of its own; asserted by PHPUnit
 - **GIVEN** a schema whose `readGrants` rule holds `{"group": "authenticated", "match": {"assignee": "$userId"}}`
 - **AND** a record whose `assignee` is the caller
 - **WHEN** the caller asks for the record's grants
 - **THEN** the answer is 200 with the rows
 
 #### Scenario: A grant_manage holder reads the grants
-@e2e exclude a server-side rule (computation, validation, authorisation or storage) with no screen of its own
+@e2e exclude an authorisation rule (grant_manage admits reading an object's grants) with no screen of its own; asserted by PHPUnit
 - **GIVEN** a group that holds `grant_manage` on the record's organisation
 - **WHEN** a member of that group, who can read the record, asks for its grants
 - **THEN** the answer is 200
 
 #### Scenario: A schema that writes nothing is not open
-@e2e exclude an HTTP contract with no screen of its own; Playwright tests the UI only, the API check is Newman's job
+@e2e exclude an HTTP contract (an object's grants refused when the schema writes no readGrants) with no screen of its own; asserted by PHPUnit
 - **GIVEN** a schema with no `authorization` block
 - **WHEN** a signed-in caller who is not the owner or an administrator asks for a record's grants
 - **THEN** the answer is 403
@@ -2352,14 +2347,14 @@ default-open: a schema and register that do not write it admit nobody through it
 - **THEN** every group, schema and action pair is a row, `redactie` and `besluit` and `update` reads `granted false` with the deny as rule, and the header names who generated it, when, the row count and the hash
 
 #### Scenario: a non-administrator cannot export
-@e2e exclude a server-side rule (computation, validation, authorisation or storage) with no screen of its own
+@e2e exclude an HTTP contract (403 on the permission matrix export for a non-administrator) with no screen of its own; asserted by PHPUnit
 
 - **GIVEN** a signed-in user who is not an administrator
 - **WHEN** they call the export
 - **THEN** the response is 403
 
 #### Scenario: the hash proves the file
-@e2e exclude a server-side rule (computation, validation, authorisation or storage) with no screen of its own
+@e2e exclude a data-integrity property (the export's SHA-256 no longer matches an altered row) not observable in a page; asserted by PHPUnit
 
 - **GIVEN** an exported matrix
 - **WHEN** a row is altered afterwards
@@ -2370,20 +2365,20 @@ default-open: a schema and register that do not write it admit nobody through it
 Every write that grants a right (schema and register authorization blocks and role matrix, object shares carrying permissions, organisation roles, derived grant rules, API tokens) SHALL call one `GrantCeiling` check before storing. For a caller who is not a Nextcloud administrator, a grant SHALL be refused with 403 `{error: "grant-exceeds-granter", excess: [{register, schema, action}]}` when it gives an action on a register or schema the caller does not hold there by effective scope, and `manage` SHALL never be grantable. Nothing SHALL be stored on refusal. A grant within the caller's rights SHALL be stored as today.
 
 #### Scenario: a functional administrator cannot hand out more than they have
-@e2e exclude a server-side rule (computation, validation, authorisation or storage) with no screen of its own
+@e2e exclude a validation rule (a functional administrator cannot grant more than they hold) with no screen of its own; asserted by PHPUnit
 - **GIVEN** a delegated administrator who holds `read` and `update` on schema `publicatie` and is not a Nextcloud administrator
 - **WHEN** they edit the schema's authorization to give group `redactie` `delete`
 - **THEN** the save is refused naming `delete` on `publicatie`, and the block is unchanged
 
 #### Scenario: every grant path is guarded
-@e2e exclude a server-side rule (computation, validation, authorisation or storage) with no screen of its own
+@e2e exclude a test-suite guard (every grant path is checked against the granter's rights) with no screen of its own; asserted by PHPUnit
 
 - **GIVEN** the grant writing actions of the app
 - **WHEN** the suite runs
 - **THEN** each calls `GrantCeiling` before it stores
 
 #### Scenario: a share cannot carry more than its sharer holds
-@e2e exclude a server-side rule (computation, validation, authorisation or storage) with no screen of its own
+@e2e exclude an authorisation rule (a share cannot carry more than its sharer holds) with no screen of its own; asserted by PHPUnit
 
 - **GIVEN** a user with `read` only on an object
 - **WHEN** they share it with `update`
@@ -2394,20 +2389,20 @@ Every write that grants a right (schema and register authorization blocks and ro
 The configuration import SHALL store, per app, the rights its configuration declares for each declared group. `GroupReconciler` SHALL, for declared groups only, restore a declared right missing from a live authorization block and remove a right present in a live block but not declared, SHALL write one administrative audit row per change naming the group, the register or schema, the action, the direction and the app that declares it, and SHALL log it. It SHALL run on `GroupReconcilerJob` and at the end of every configuration import. It SHALL NOT change group membership, and SHALL NOT change entries for groups the app does not declare.
 
 #### Scenario: an edited product group is reverted on upgrade
-@e2e exclude a server-side rule (computation, validation, authorisation or storage) with no screen of its own
+@e2e exclude a migration rule (an edited product group is reverted on upgrade import) with no screen of its own; asserted by PHPUnit
 - **GIVEN** opencatalogi declares group `woo-redactie` with `update` on schema `publicatie`, and an administrator removed that right and added `delete`
 - **WHEN** opencatalogi is upgraded and its configuration imports
 - **THEN** `woo-redactie` again holds `update` and no longer holds `delete` on `publicatie`, and two audit rows name the reverts
 
 #### Scenario: the organisation's own groups are left alone
-@e2e exclude a server-side rule (computation, validation, authorisation or storage) with no screen of its own
+@e2e exclude a background job (the reconciler leaves the organisation's own groups alone) with no screen of its own; asserted by PHPUnit
 
 - **GIVEN** an organisation group `team-noord` added to the same schema
 - **WHEN** the reconciler runs
 - **THEN** `team-noord`'s entries are unchanged
 
 #### Scenario: membership is the organisation's
-@e2e exclude a server-side rule (computation, validation, authorisation or storage) with no screen of its own
+@e2e exclude a background job (the reconciler leaves group membership to the organisation) with no screen of its own; asserted by PHPUnit
 
 - **GIVEN** five users added to `woo-redactie` by an administrator
 - **WHEN** the reconciler runs
@@ -2423,12 +2418,12 @@ OpenRegister SHALL offer `ObjectService::runForOrganisation(string $organisation
 - @e2e exclude {server-side primitive with no request surface; covered by PHPUnit}
 
 #### Scenario: An unknown organisation is refused
-@e2e exclude a PHP service call with no screen of its own; asserted by PHPUnit
+@e2e exclude a PHP service call (runForOrganisation refuses an unknown organisation) with no screen of its own; asserted by PHPUnit
 - **WHEN** app code calls `runForOrganisation('no-such-org', $fn)`
 - **THEN** an `InvalidArgumentException` MUST be thrown and `$fn` MUST NOT run
 
 #### Scenario: The context ends with its callable
-@e2e exclude a server-side rule (computation, validation, authorisation or storage) with no screen of its own
+@e2e exclude a server-side rule (the organisation context ends when its callable throws) with no screen of its own; asserted by PHPUnit
 - **GIVEN** a context for `org-a` with a nested context for `org-b`
 - **WHEN** the inner callable throws
 - **THEN** `org-a` MUST be the context's organisation again, and after the outer callable no context MUST be active
@@ -2437,7 +2432,7 @@ OpenRegister SHALL offer `ObjectService::runForOrganisation(string $organisation
 The callable MUST run as `runAsAnonymous()` runs it: the Nextcloud session user, an API token's grant and the trusted system scope MUST NOT apply. With RBAC on, only `public` rules MUST decide which rows are readable. `$user` tokens MUST resolve to nothing and deny.
 
 #### Scenario: An administrator's session does not widen a portal read
-@e2e exclude an HTTP contract with no screen of its own; Playwright tests the UI only, the API check is Newman's job
+@e2e exclude an HTTP contract (an administrator's session does not widen a portal read in an organisation context) with no screen of its own; asserted by PHPUnit
 - **GIVEN** a browser holds an administrator's Nextcloud session
 - **WHEN** a portal request reads inside a context for `org-a`
 - **THEN** the read MUST be decided as for an anonymous caller in `org-a`, not as the administrator
@@ -2446,19 +2441,19 @@ The callable MUST run as `runAsAnonymous()` runs it: the Nextcloud session user,
 Every read path (list, union search, facets, count, aggregation, export and the single-object read) MUST apply the organisation filter inside a context, also when the caller passes `_multitenancy: false`, when the schema switches multitenancy off, and when the caller's rules would waive it. The filter MUST admit the context's organisation, its parent chain and the shared master data holders of the table being read, and no other organisation. Rows with no organisation are admitted only where the register cascade admits them, as outside a context. A `public` rule MUST NOT lift the filter, and no rule, also not one marked `crossOrganisation: true`, MUST take the read across organisations.
 
 #### Scenario: A public schema stays inside the organisation
-@e2e exclude a server-side rule (computation, validation, authorisation or storage) with no screen of its own
+@e2e exclude an authorisation rule (a public schema stays inside the organisation context) with no screen of its own; asserted by PHPUnit
 - **GIVEN** schema `vacancy` has RBAC `{ "read": ["public"] }` and rows in `org-a` and `org-b`
 - **WHEN** code reads the schema inside a context for `org-a`, on any read path
 - **THEN** only `org-a`'s rows MUST be returned
 
 #### Scenario: Switching multitenancy off does not reach across
-@e2e exclude a server-side rule (computation, validation, authorisation or storage) with no screen of its own
+@e2e exclude an authorisation rule (_rbac and _multitenancy false do not reach across an organisation context) with no screen of its own; asserted by PHPUnit
 - **GIVEN** rows in `org-a` and `org-b`
 - **WHEN** code inside a context for `org-a` reads with `_rbac: false` and `_multitenancy: false`
 - **THEN** only `org-a`'s rows MUST be returned
 
 #### Scenario: A marked rule does not cross inside a context
-@e2e exclude a server-side rule (computation, validation, authorisation or storage) with no screen of its own
+@e2e exclude an authorisation rule (a crossOrganisation rule does not cross inside an organisation context) with no screen of its own; asserted by PHPUnit
 - **GIVEN** schema `case` has `{ "group": "public", "match": { "status": "open" }, "crossOrganisation": true }`
 - **WHEN** code reads the schema inside a context for `org-a`
 - **THEN** open rows of `org-b` MUST NOT be returned
@@ -2467,7 +2462,7 @@ Every read path (list, union search, facets, count, aggregation, export and the 
 A new object written inside a context MUST be stamped with the context's organisation. A client-supplied `@self.organisation` MUST NOT override it. The owner MUST be the explicit owner the app passes, otherwise the system identity. An update inside a context MUST NOT find, and so MUST NOT change, an object of another organisation.
 
 #### Scenario: A system-saved booking gets the employer's organisation
-@e2e exclude a server-side rule (computation, validation, authorisation or storage) with no screen of its own
+@e2e exclude a storage rule (a system-saved booking gets the employer's organisation) with no screen of its own; asserted by PHPUnit
 - **GIVEN** learniq saves a booking with `_rbac: false` on a public route inside a context for the employer's organisation `org-a`
 - **WHEN** the booking is created
 - **THEN** its `@self.organisation` MUST be `org-a`
@@ -2476,7 +2471,7 @@ A new object written inside a context MUST be stamped with the context's organis
 An audit row written inside a context MUST carry the context's organisation uuid in `resultSummary.organisationContext`, set before the row is inserted so the hash chain seals it. Its `user` MUST read as the system, as for every write without a Nextcloud user.
 
 #### Scenario: A portal write is attributable
-@e2e exclude a server-side rule (computation, validation, authorisation or storage) with no screen of its own
+@e2e exclude a storage rule (a write inside an organisation context is attributable) with no screen of its own; asserted by PHPUnit
 - **WHEN** an object is created inside a context for `org-a`
 - **THEN** its audit row MUST carry `resultSummary.organisationContext = "org-a"` and `user = "System"`
 
@@ -2485,7 +2480,7 @@ A department matrix row granting `handle` MUST compile to `handle` when the sche
 `x-openregister-action` configuration, and MUST fall back to `update` otherwise.
 
 #### Scenario: The schema declares handle
-@e2e exclude an HTTP contract with no screen of its own; Playwright tests the UI only, the API check is Newman's job
+@e2e exclude an HTTP contract (a matrix compiled for a schema declaring handle) with no screen of its own; asserted by PHPUnit
 - **GIVEN** a schema whose configuration declares the action `handle` and whose matrix keys on `assignedGroup`
 - **AND** a matrix row for group `handlers`, value `$self`, actions `update` and `handle`
 - **WHEN** the matrix compiles for a caller in group `handlers`
@@ -2493,7 +2488,7 @@ A department matrix row granting `handle` MUST compile to `handle` when the sche
 - **AND** an `update` rule for group `handlers`
 
 #### Scenario: The schema does not declare handle
-@e2e exclude a server-side rule (computation, validation, authorisation or storage) with no screen of its own
+@e2e exclude a server-side rule (a matrix on a schema without handle compiles without it) with no screen of its own; asserted by PHPUnit
 - **GIVEN** a schema that does not declare `handle`
 - **AND** a matrix row granting `handle`
 - **WHEN** the matrix compiles
@@ -2588,13 +2583,13 @@ OpenRegister's `MagicRbacHandler` automatically filters query results at the dat
 Saving a schema whose authorization rule carries a `crossOrganisation` value that is not a boolean MUST be refused with the message `Authorization 'crossOrganisation' for action '<action>' in <context> must be true or false; set it to true only on a rule that may read other organisations' rows`. A department matrix row marked `crossOrganisation: true` MUST compile into a rule that carries the marker. Schema and register lookups MUST read `{"group": "public"}` with no match as public, the same as `"public"`. On upgrade, a repair step MUST add the marker to every stored read rule that binds a field other than `_organisation` to the caller's organisation or membership and is held through a named group, and MUST log, per schema, the plain group and `public` read rules that now keep the caller's organisation filter.
 
 #### Scenario: A non-boolean marker is refused
-@e2e exclude a server-side rule (computation, validation, authorisation or storage) with no screen of its own
+@e2e exclude a validation rule (a non-boolean crossOrganisation marker is refused on save) with no screen of its own; asserted by PHPUnit
 - **GIVEN** a schema with read rule `{ "group": "hr", "crossOrganisation": "yes" }`
 - **WHEN** the schema is saved
 - **THEN** the save MUST be refused with the message above
 
 #### Scenario: A matrix row keeps its marker when compiled
-@e2e exclude a server-side rule (computation, validation, authorisation or storage) with no screen of its own
+@e2e exclude a server-side rule (a matrix row keeps its crossOrganisation marker when compiled) with no screen of its own; asserted by PHPUnit
 - **GIVEN** a matrix row `{ "group": "aanbod", "where": { "provider": "$organisation" }, "crossOrganisation": true }`
 - **WHEN** the matrix compiles
 - **THEN** the compiled read rule MUST carry `"crossOrganisation": true`
@@ -2614,31 +2609,31 @@ A write to a schema's authorization by a caller who is not an administrator MUST
 A schema or register MUST store a body key only under its exact property name, so `Authorization`, `Organisation` or `Owner` store nothing. An upload over an existing schema MUST NOT change its `id`, `organisation`, `owner` or `created`.
 
 #### Scenario: A schema manager adds the marker
-@e2e exclude an HTTP contract with no screen of its own; Playwright tests the UI only, the API check is Newman's job
+@e2e exclude an HTTP contract (403 when a non-admin schema manager adds a crossOrganisation marker) with no screen of its own; asserted by PHPUnit
 - **GIVEN** a schema whose `manage` rule names a group the caller is in, and the caller is not an administrator
 - **WHEN** the caller writes a read rule with `"crossOrganisation": true` that was not there
 - **THEN** the write MUST be refused with 403 and nothing MUST be stored
 
 #### Scenario: A schema manager edits around a marker
-@e2e exclude an HTTP contract with no screen of its own; Playwright tests the UI only, the API check is Newman's job
+@e2e exclude an HTTP contract (a schema manager's write keeping a marked rule succeeds) with no screen of its own; asserted by PHPUnit
 - **GIVEN** the same caller and a schema whose read rule an administrator marked
 - **WHEN** the caller adds another read rule and keeps the marked rule as it is
 - **THEN** the write MUST succeed
 
 #### Scenario: A marked rule moves to another action
-@e2e exclude an HTTP contract with no screen of its own; Playwright tests the UI only, the API check is Newman's job
+@e2e exclude an HTTP contract (403 when a schema manager moves a marked rule to another action) with no screen of its own; asserted by PHPUnit
 - **GIVEN** the same caller and a schema with a marked rule under `update`
 - **WHEN** the caller moves that rule to `read`
 - **THEN** the write MUST be refused with 403
 
 #### Scenario: The marker is sent in another form
-@e2e exclude an HTTP contract with no screen of its own; Playwright tests the UI only, the API check is Newman's job
+@e2e exclude an HTTP contract (403 on a crossOrganisation marker sent as JSON text or another key spelling) with no screen of its own; asserted by PHPUnit
 - **GIVEN** the same caller
 - **WHEN** the caller sends the marked block as JSON text, or under the key `Authorization`
 - **THEN** the JSON text MUST be refused with 403 and the other spelling MUST store nothing
 
 #### Scenario: A manager tries to move a schema
-@e2e exclude an HTTP contract with no screen of its own; Playwright tests the UI only, the API check is Newman's job
+@e2e exclude an HTTP contract (a schema upload by a manager cannot change organisation or owner) with no screen of its own; asserted by PHPUnit
 - **GIVEN** the same caller
 - **WHEN** the caller uploads a document with `organisation`, `Organisation`, `owner` or `Owner`
 - **THEN** the schema MUST keep its organisation and owner
@@ -2659,19 +2654,19 @@ A schema or register MUST store a body key only under its exact property name, s
 `enforce_default_closed` closes writes only. A separate app config flag, `enforce_default_closed_reads` (boolean, default `false`), SHALL close `read` and `list` on a schema whose resolved authorization declares no rules: with the flag set, such a schema's objects SHALL be readable and listable only by their owner and by administrators, in the permission check and in the SQL filter of list queries alike, and live-update push SHALL target only the owner. A schema that opts in with `public: true`, or declares any rule, is not affected. With the flag unset, which is where every instance starts, reads SHALL behave as before. The flag is published as `enforceDefaultClosedReads` beside `enforceDefaultClosed` in the API capabilities. Decision (#2432, 8 Dec 2026): read/list get a separate opt-in flag to close them.
 
 #### Scenario: Reads stay open without the flag
-@e2e exclude a server-side rule (computation, validation, authorisation or storage) with no screen of its own
+@e2e exclude an authorisation rule (reads stay open to non-owners in the organisation without the flag) with no screen of its own; asserted by PHPUnit
 - **GIVEN** a schema without an authorization block and `enforce_default_closed_reads` unset
 - **WHEN** a signed-in non-owner of the same organisation reads or lists its objects
 - **THEN** the read MUST succeed and the list MUST include the non-private objects
 
 #### Scenario: The flag closes reads to non-owners
-@e2e exclude an HTTP contract with no screen of its own; Playwright tests the UI only, the API check is Newman's job
+@e2e exclude an HTTP contract (the flag closes reads and lists to non-owners) with no screen of its own; asserted by PHPUnit
 - **GIVEN** a schema without an authorization block and `enforce_default_closed_reads` set to true
 - **WHEN** a signed-in caller who does not own an object reads it or lists the schema
 - **THEN** the read MUST be refused and the list MUST hold only the caller's own objects
 
 #### Scenario: An explicit public opt-in stays readable
-@e2e exclude an HTTP contract with no screen of its own; Playwright tests the UI only, the API check is Newman's job
+@e2e exclude an HTTP contract (an explicit public opt-in stays readable under the flag) with no screen of its own; asserted by PHPUnit
 - **GIVEN** a schema with `public: true` and `enforce_default_closed_reads` set to true
 - **WHEN** a signed-in caller reads one of its objects
 - **THEN** the read MUST succeed

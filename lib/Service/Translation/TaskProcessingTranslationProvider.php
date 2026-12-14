@@ -130,28 +130,9 @@ class TaskProcessingTranslationProvider implements DetailedTranslationProviderIn
 	 * @spec openspec/changes/ai-translation-with-a-glossary/specs
 	 */
 	public function translateDetailed(string $text, LanguagePair $pair, ?string $register=null): ?TranslationOutcome {
-		$entries   = $this->glossary->entriesFor(text: $text, pair: $pair, register: $register);
-		$style     = $this->glossary->styleGuideFor(language: $pair->toLong);
-		$userId    = $this->userSession->getUser()?->getUID();
-		$available = $this->taskProcessing->getAvailableTaskTypeIds(userId: $userId);
-
-		$task = null;
-		if (($entries !== [] || $style !== null) && in_array(TextToText::ID, $available, true) === true) {
-			$task = new Task(
-				taskTypeId: TextToText::ID,
-				input: ['input' => self::prompt(text: $text, pair: $pair, entries: $entries, style: $style)],
-				appId: 'openregister',
-				userId: $userId
-			);
-		} else if (in_array(TextToTextTranslate::ID, $available, true) === true) {
-			$task = new Task(
-				taskTypeId: TextToTextTranslate::ID,
-				input: ['input' => $text, 'origin_language' => $pair->fromLong, 'target_language' => $pair->toLong],
-				appId: 'openregister',
-				userId: $userId
-			);
-		}
-
+		$entries = $this->glossary->entriesFor(text: $text, pair: $pair, register: $register);
+		$style   = $this->glossary->styleGuideFor(language: $pair->toLong);
+		$task    = $this->taskFor(candidates: self::candidateInputs(text: $text, pair: $pair, entries: $entries, style: $style));
 		if ($task === null) {
 			return null;
 		}
@@ -163,6 +144,49 @@ class TaskProcessingTranslationProvider implements DetailedTranslationProviderIn
 
 		return new TranslationOutcome(text: $output, missingTerms: self::missingTerms(entries: $entries, output: $output));
 	}//end translateDetailed()
+
+	/**
+	 * The task inputs to try, per task type, in order of preference: the fenced
+	 * text-to-text prompt when there are matched terms or a style guide, then
+	 * the dedicated translate task.
+	 *
+	 * @param string                                               $text    The source text.
+	 * @param LanguagePair                                         $pair    The language pair.
+	 * @param list<array<string, mixed>>                           $entries The matched entries.
+	 * @param array{formality: string, instructions: string}|null $style   The style guide.
+	 *
+	 * @return array<string, array<string, string>> Task type id => task input.
+	 */
+	private static function candidateInputs(string $text, LanguagePair $pair, array $entries, ?array $style): array {
+		$candidates = [];
+		if ($entries !== [] || $style !== null) {
+			$candidates[TextToText::ID] = ['input' => self::prompt(text: $text, pair: $pair, entries: $entries, style: $style)];
+		}
+
+		$candidates[TextToTextTranslate::ID] = ['input' => $text, 'origin_language' => $pair->fromLong, 'target_language' => $pair->toLong];
+
+		return $candidates;
+	}//end candidateInputs()
+
+	/**
+	 * The task for the first candidate whose task type is available to the
+	 * current user, or null when none is.
+	 *
+	 * @param array<string, array<string, string>> $candidates Task type id => task input, in order of preference.
+	 *
+	 * @return Task|null
+	 */
+	private function taskFor(array $candidates): ?Task {
+		$userId    = $this->userSession->getUser()?->getUID();
+		$available = $this->taskProcessing->getAvailableTaskTypeIds(userId: $userId);
+		foreach ($candidates as $taskTypeId => $input) {
+			if (in_array($taskTypeId, $available, true) === true) {
+				return new Task(taskTypeId: $taskTypeId, input: $input, appId: 'openregister', userId: $userId);
+			}
+		}
+
+		return null;
+	}//end taskFor()
 
 	/**
 	 * The fenced prompt: the instructions first, built from administered data
@@ -180,6 +204,26 @@ class TaskProcessingTranslationProvider implements DetailedTranslationProviderIn
 	public static function prompt(string $text, LanguagePair $pair, array $entries, ?array $style): string {
 		$lines = [sprintf('Translate the text between <text> tags from %s to %s.', $pair->fromLong, $pair->toLong)];
 
+		$lines = array_merge($lines, self::termInstructions(entries: $entries));
+
+		if ($style !== null) {
+			$lines[] = trim(sprintf('Style: %s. %s', $style['formality'], $style['instructions']));
+		}
+
+		$lines[] = 'Return only the translation, without the tags and without comments.';
+		$lines[] = '<text>'.$text.'</text>';
+
+		return implode("\n", $lines);
+	}//end prompt()
+
+	/**
+	 * The prompt lines that name the terms to translate exactly and the terms to keep.
+	 *
+	 * @param list<array<string, mixed>> $entries The matched entries.
+	 *
+	 * @return list<string>
+	 */
+	private static function termInstructions(array $entries): array {
 		$use  = [];
 		$keep = [];
 		foreach ($entries as $entry) {
@@ -191,6 +235,7 @@ class TaskProcessingTranslationProvider implements DetailedTranslationProviderIn
 			$use[] = sprintf('"%s" -> "%s"', $entry['term'], $entry['translation']);
 		}
 
+		$lines = [];
 		if ($use !== []) {
 			$lines[] = 'Use exactly these translations for these terms: '.implode(', ', $use).'.';
 		}
@@ -199,15 +244,8 @@ class TaskProcessingTranslationProvider implements DetailedTranslationProviderIn
 			$lines[] = 'Leave these terms untranslated: '.implode(', ', $keep).'.';
 		}
 
-		if ($style !== null) {
-			$lines[] = trim(sprintf('Style: %s. %s', $style['formality'], $style['instructions']));
-		}
-
-		$lines[] = 'Return only the translation, without the tags and without comments.';
-		$lines[] = '<text>'.$text.'</text>';
-
-		return implode("\n", $lines);
-	}//end prompt()
+		return $lines;
+	}//end termInstructions()
 
 	/**
 	 * The matched terms whose required text is not in the translation: the

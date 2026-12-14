@@ -45,6 +45,7 @@ use Psr\Log\NullLogger;
 #[UsesClass(FileSourceOrder::class)]
 #[UsesClass(ObjectEntity::class)]
 #[UsesClass(StatisticsScope::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Service\Object\ContentSearchGuards::class)]
 final class ContentSearchHandlerOwnerlessHitsTest extends TestCase {
 
 	public function testAHitWithoutAnOwnerIsSkippedAndATablelessOwnerIsNotGrouped(): void {

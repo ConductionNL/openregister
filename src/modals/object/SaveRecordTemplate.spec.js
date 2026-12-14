@@ -147,6 +147,22 @@ describe('SaveRecordTemplate', () => {
 		expect(navigationStore.setDialog).not.toHaveBeenCalled()
 	})
 
+	it('takes the register and schema ids from objects, from the record itself, or none', async () => {
+		saveRecordTemplate.mockResolvedValue({ id: 't1' })
+		objectStore.objectItem = { '@self': { register: { id: 3 }, schema: { slug: 'meldingen' } }, categorie: 'Wateroverlast' }
+		const ctx = context({ name: 'Melding', choices: [{ field: 'categorie', keep: true }] })
+		await ctx.save()
+		expect(saveRecordTemplate).toHaveBeenLastCalledWith(expect.objectContaining({ register: '3', schema: '' }))
+
+		objectStore.objectItem = { '@self': null, register: 4, schema: 0, categorie: 'x' }
+		await ctx.save()
+		expect(saveRecordTemplate).toHaveBeenLastCalledWith(expect.objectContaining({ register: '4', schema: '0' }))
+
+		objectStore.objectItem = null
+		await ctx.save()
+		expect(saveRecordTemplate).toHaveBeenLastCalledWith(expect.objectContaining({ register: '', schema: '', values: {} }))
+	})
+
 	it('sends nothing while the form is incomplete', async () => {
 		const ctx = context()
 		ctx.reset()

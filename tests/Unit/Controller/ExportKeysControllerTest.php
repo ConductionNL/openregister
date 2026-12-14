@@ -23,6 +23,8 @@ declare(strict_types=1);
 namespace OCA\OpenRegister\Tests\Unit\Controller;
 
 use OCA\OpenRegister\Controller\ExportKeysController;
+use OCA\OpenRegister\Controller\Support\ExportKeysAccessServices;
+use OCA\OpenRegister\Controller\Support\ExportKeysServices;
 use OCA\OpenRegister\Kernel\Contracts\ActiveOrganisationReaderInterface;
 use OCA\OpenRegister\Service\Exchange\ExportKeyCreated;
 use OCA\OpenRegister\Service\Exchange\ExportKeyDirectory;
@@ -42,6 +44,8 @@ use RuntimeException;
  * @covers \OCA\OpenRegister\Controller\ExportKeysController
  * @uses   \OCA\OpenRegister\Service\Exchange\ExportKeyCreated
  * @uses   \OCA\OpenRegister\Service\Exchange\ExportKeyException
+ * @covers \OCA\OpenRegister\Controller\Support\ExportKeysAccessServices
+ * @covers \OCA\OpenRegister\Controller\Support\ExportKeysServices
  */
 class ExportKeysControllerTest extends TestCase {
 
@@ -94,12 +98,8 @@ class ExportKeysControllerTest extends TestCase {
 		return new ExportKeysController(
 			appName: 'openregister',
 			request: $this->createMock(IRequest::class),
-			userSession: $session,
-			groups: $groups,
-			organisation: $organisations,
-			exportKeys: $this->exportKeys,
-			directory: $this->directory,
-			logger: $this->logger
+			access: new ExportKeysAccessServices(userSession: $session, groups: $groups, organisation: $organisations),
+			services: new ExportKeysServices(exportKeys: $this->exportKeys, directory: $this->directory, logger: $this->logger)
 		);
 	}//end controller()
 

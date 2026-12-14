@@ -26,6 +26,7 @@ namespace OCA\OpenRegister\Tests\Unit\Service\Object;
 use OCA\OpenRegister\Db\MagicMapper;
 use OCA\OpenRegister\Db\ObjectEntity;
 use OCA\OpenRegister\Service\Object\ContentSearchHandler;
+use OCA\OpenRegister\Service\Object\ContentSearchGuards;
 use OCA\OpenRegister\Service\Object\ContentSearchWidening;
 use OCA\OpenRegister\Service\Object\FacetHandler;
 use OCA\OpenRegister\Service\Object\GetObject;
@@ -122,8 +123,7 @@ class QueryHandlerContentSearchTest extends TestCase {
 						&& $widening->page->total === 1
 						&& $widening->page->limit === 20
 				),
-				false,
-				false
+				$this->callback(static fn (ContentSearchGuards $guards): bool => $guards->rbac === false && $guards->multitenancy === false)
 			)
 			->willReturn(
 				[

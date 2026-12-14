@@ -566,6 +566,23 @@ const CLOSED_STATE = {
 }
 
 /**
+ * The per-sheet entries of an import summary. An Excel import's summary is
+ * keyed by sheet title and also carries the import's `importJobId`; only the
+ * sheets are rows of the summary table.
+ *
+ * @param {object|null} summary The summary the import returned
+ * @return {object|null} Sheet title to its summary, or null without a summary
+ */
+export function sheetSummaries(summary) {
+	if (!summary) {
+		return null
+	}
+	return Object.fromEntries(
+		Object.entries(summary).filter(([, entry]) => entry !== null && typeof entry === 'object'),
+	)
+}
+
+/**
  * The ids of a register's schemas, as strings; a schema may be an id or an
  * object with an id.
  *
@@ -896,7 +913,7 @@ export default {
 			)
 			const summary = result?.responseData?.summary || result?.summary || null
 			this.importSummary = summary
-			this.importResults = summary
+			this.importResults = sheetSummaries(summary)
 			this.success = true
 			// The register refresh happens in the background
 			this.loading = false

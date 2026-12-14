@@ -717,7 +717,7 @@ export default {
 		 * @spec openspec/specs/flow-and-run-detail-pages/spec.md#requirement-the-overview-summarises-the-run-history-it-loaded
 		 */
 		stoppedAt(run) {
-			const step = failedStep(run, this.steps, this.names)
+			const step = failedStep(run, { ordered: this.steps, names: this.names })
 			if (step) {
 				return step.error ? `${step.label}: ${step.error}` : step.label
 			}

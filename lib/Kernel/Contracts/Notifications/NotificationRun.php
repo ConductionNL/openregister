@@ -21,10 +21,8 @@ declare(strict_types=1);
 
 namespace OCA\OpenRegister\Kernel\Contracts\Notifications;
 
-use OCA\OpenRegister\Db\ObjectEntity;
-
 /**
- * One evaluated notification rule, as its automation run record states it. Recipients are counted, never named.
+ * One evaluated notification rule, as its automation run record states it: what ran, and how it ended.
  *
  * @spec openspec/changes/automation-run-records/design.md
  */
@@ -33,26 +31,14 @@ final class NotificationRun {
 	/**
 	 * Constructor.
 	 *
-	 * @param mixed             $key      The rule's declared key (anything but text counts as none).
-	 * @param string            $name     The rule id.
-	 * @param ObjectEntity|null $object   The object the rule fired for.
-	 * @param string|null       $eventId  The stored event id, when any.
-	 * @param string            $outcome  The run outcome.
-	 * @param string|null       $reason   Why the run had that outcome, when stated.
-	 * @param string|null       $message  The error that stopped the run, when any.
-	 * @param string            $channels The per-channel counts, as JSON.
+	 * @param NotificationRunSubject $subject The rule and the object and event it fired for.
+	 * @param NotificationRunResult  $result  The outcome, its reason and the per-channel counts.
 	 *
 	 * @spec openspec/changes/automation-run-records/design.md
 	 */
 	public function __construct(
-		public readonly mixed $key,
-		public readonly string $name,
-		public readonly ?ObjectEntity $object,
-		public readonly ?string $eventId,
-		public readonly string $outcome,
-		public readonly ?string $reason,
-		public readonly ?string $message,
-		public readonly string $channels,
+		public readonly NotificationRunSubject $subject,
+		public readonly NotificationRunResult $result,
 	) {
 	}//end __construct()
 }//end class

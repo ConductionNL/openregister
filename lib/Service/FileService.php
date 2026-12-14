@@ -91,10 +91,10 @@ use OCA\OpenRegister\Files\Service\File\FileSharingHandlerInterface;
 use OCA\OpenRegister\Service\File\FileStorageHandlers;
 use OCA\OpenRegister\Service\File\FileValidationHandler;
 use OCA\OpenRegister\Service\File\FileVersioningHandler;
-use OCA\OpenRegister\Service\File\FolderManagementHandler;
 use OCA\OpenRegister\Kernel\Contracts\StructurePreservation;
 use OCA\OpenRegister\Service\File\ReadFileHandler;
 use OCA\OpenRegister\Kernel\Contracts\Core\FileAccountInterface;
+use OCA\OpenRegister\Kernel\Contracts\Core\ManagedFoldersInterface;
 use OCA\OpenRegister\Kernel\Contracts\Core\ShareLinkUrlInterface;
 use OCA\OpenRegister\Kernel\Contracts\TaggingHandlerInterface;
 use OCA\OpenRegister\Service\File\UpdateFileHandler;
@@ -183,9 +183,9 @@ class FileService implements FileServiceInterface, FileHandlerSupportInterface, 
 	/**
 	 * Folder management handler
 	 *
-	 * @var FolderManagementHandler
+	 * @var ManagedFoldersInterface
 	 */
-	private FolderManagementHandler $folderManagementHandler;
+	private ManagedFoldersInterface $folderManagementHandler;
 
 	/**
 	 * File ownership handler
@@ -668,37 +668,58 @@ class FileService implements FileServiceInterface, FileHandlerSupportInterface, 
 	 *   (unified file listing for a Register or ObjectEntity via the stored folder, with optional shared-only filter)
 	 */
 	public function getFilesForEntity(Register|ObjectEntity $entity, ?bool $sharedFilesOnly): array {
-		$folder = null;
-		if ($entity instanceof Register) {
-			$folder = $this->getRegisterFolderById(register: $entity);
-
-			if ($folder === null) {
-				throw new Exception('Cannot access folder for entity ' . $entity->getId());
-			}
-		}
-
-		if ($entity instanceof ObjectEntity) {
-			$folder = $this->listableObjectFolder(objectEntity: $entity);
-		}
-
+		$folder = $this->entityFolder(entity: $entity);
 		if ($folder === null) {
 			return [];
 		}
 
 		$files = $folder->getDirectoryListing();
-
 		if ($sharedFilesOnly === true) {
-			$files = array_filter(
-				$files,
-				function ($file) {
-					$shares = $this->findShares(file: $file);
-					return empty($shares) === false;
-				}
-			);
+			$files = $this->sharedFilesOf(files: $files);
 		}
 
 		return array_values($files);
 	}//end getFilesForEntity()
+
+	/**
+	 * The folder an entity's files are listed from: an object's listable folder,
+	 * or a register's folder, which must be reachable.
+	 *
+	 * @param Register|ObjectEntity $entity The entity.
+	 *
+	 * @throws Exception When a register's folder cannot be accessed.
+	 *
+	 * @return Folder|null The folder, or null when an object has none to list.
+	 */
+	private function entityFolder(Register|ObjectEntity $entity): ?Folder {
+		if ($entity instanceof ObjectEntity) {
+			return $this->listableObjectFolder(objectEntity: $entity);
+		}
+
+		$folder = $this->getRegisterFolderById(register: $entity);
+		if ($folder === null) {
+			throw new Exception('Cannot access folder for entity ' . $entity->getId());
+		}
+
+		return $folder;
+	}//end entityFolder()
+
+	/**
+	 * The files among nodes that carry at least one share, keys kept.
+	 *
+	 * @param array<int, Node> $files The nodes.
+	 *
+	 * @return array<int, Node> The shared nodes.
+	 */
+	private function sharedFilesOf(array $files): array {
+		return array_filter(
+			$files,
+			function ($file) {
+				$shares = $this->findShares(file: $file);
+				return empty($shares) === false;
+			}
+		);
+	}//end sharedFilesOf()
 
 	/**
 	 * The files folder of an object for listing, or null when it has none to list.
@@ -825,7 +846,8 @@ class FileService implements FileServiceInterface, FileHandlerSupportInterface, 
 	 */
 	public function assertObjectFolderAccessible(ObjectEntity $object, ?IUser $currentUser = null): void {
 		$folder = $object->getFolder();
-		if ($folder === null || $folder === '' || is_numeric($folder) === false) {
+		// Neither null nor the empty string is numeric: an unbound folder is skipped too.
+		if (is_numeric($folder) === false) {
 			return;
 		}
 
@@ -1171,19 +1193,32 @@ class FileService implements FileServiceInterface, FileHandlerSupportInterface, 
 		?int $permissions = null,
 		?string $path = null,
 	): string {
-		if (is_string($request) === true) {
-			$path ??= $request;
-			$request = null;
+		if ($request instanceof ShareLinkRequest) {
+			return $this->shareLink(request: $request);
 		}
 
-		if ($request === null && $path === null) {
+		// The release's positional `$path` sits in the first slot; a named $path wins.
+		return $this->shareLink(
+			request: new ShareLinkRequest(path: $this->requiredSharePath(path: $path ?? $request), shareType: $shareType, permissions: $permissions)
+		);
+	}//end createShareLink()
+
+	/**
+	 * The path of a share link, which the separate arguments must name.
+	 *
+	 * @param string|null $path The path from root, or null.
+	 *
+	 * @throws InvalidArgumentException When no path was given.
+	 *
+	 * @return string The path.
+	 */
+	private function requiredSharePath(?string $path): string {
+		if ($path === null) {
 			throw new InvalidArgumentException('createShareLink() needs a path or a ShareLinkRequest.');
 		}
 
-		$request ??= new ShareLinkRequest(path: (string) $path, shareType: $shareType, permissions: $permissions);
-
-		return $this->shareLink(request: $request);
-	}//end createShareLink()
+		return $path;
+	}//end requiredSharePath()
 
 	/**
 	 * Share a file or folder under the OpenRegister user folder and return its link.
@@ -1651,33 +1686,7 @@ class FileService implements FileServiceInterface, FileHandlerSupportInterface, 
 	 */
 	public function getFileById(int $fileId): ?File {
 		try {
-			// An object's file lives in the openregister account's home, which
-			// the caller has no mount on. Look there first; the caller's access
-			// is then the object's rule, applied by the controller.
-			$managed = $this->folderManagementHandler->getManagedNodeById(nodeId: $fileId);
-			if ($managed instanceof File === true) {
-				return $managed;
-			}
-
-			// Use root folder to search for file by ID.
-			$nodes = $this->rootFolder->getById($fileId);
-
-			if (empty($nodes) === true) {
-				return null;
-			}
-
-			// Get the first node (file IDs are unique).
-			$node = $nodes[0];
-
-			// Ensure it's a file, not a folder.
-			if (($node instanceof File) === false) {
-				return null;
-			}
-
-			// Check ownership for NextCloud rights issues.
-			$this->checkOwnership(file: $node);
-
-			return $node;
+			return $this->findFileById(fileId: $fileId);
 		} catch (Exception $e) {
 			$this->logger->error(
 				message: '[FileService] getFileById: Error finding file by ID ' . $fileId . ': ' . $e->getMessage(),
@@ -1689,6 +1698,37 @@ class FileService implements FileServiceInterface, FileHandlerSupportInterface, 
 			return null;
 		}//end try
 	}//end getFileById()
+
+	/**
+	 * A file by id: the managed node when OpenRegister holds it, else the first
+	 * node the root folder knows, owned for the caller; null when that is no file.
+	 *
+	 * @param int $fileId The file id.
+	 *
+	 * @throws Exception When the lookup fails.
+	 *
+	 * @return File|null The file node, or null.
+	 */
+	private function findFileById(int $fileId): ?File {
+		// An object's file lives in the openregister account's home, which
+		// the caller has no mount on. Look there first; the caller's access
+		// is then the object's rule, applied by the controller.
+		$managed = $this->folderManagementHandler->getManagedNodeById(nodeId: $fileId);
+		if ($managed instanceof File === true) {
+			return $managed;
+		}
+
+		// The first node the root folder knows (file IDs are unique); a folder is no file.
+		$node = ($this->rootFolder->getById($fileId)[0] ?? null);
+		if (($node instanceof File) === false) {
+			return null;
+		}
+
+		// Check ownership for NextCloud rights issues.
+		$this->checkOwnership(file: $node);
+
+		return $node;
+	}//end findFileById()
 
 	/**
 	 * Whether a node lies in OpenRegister's managed folder tree.
@@ -1913,21 +1953,37 @@ class FileService implements FileServiceInterface, FileHandlerSupportInterface, 
 		?bool $preserveStructure = null,
 		?array $entities = null,
 	): Node {
-		if (is_array($anonymization) === true) {
-			$entities ??= $anonymization;
-			$anonymization = null;
+		if ($anonymization instanceof DocumentAnonymization) {
+			return $this->anonymize(node: $node, anonymization: $anonymization);
 		}
 
-		if ($anonymization === null) {
-			if ($entities === null) {
-				throw new InvalidArgumentException('anonymizeDocument() needs entities or a DocumentAnonymization.');
-			}
-
-			$anonymization = new DocumentAnonymization(entities: $entities, scope: $scope, fileKey: $fileKey, preserveStructure: $preserveStructure);
-		}
+		// The release's positional `$entities` sit in the second slot; named $entities win.
+		$anonymization = new DocumentAnonymization(
+			entities: $this->requiredEntities(entities: $entities ?? $anonymization),
+			scope: $scope,
+			fileKey: $fileKey,
+			preserveStructure: $preserveStructure
+		);
 
 		return $this->anonymize(node: $node, anonymization: $anonymization);
 	}//end anonymizeDocument()
+
+	/**
+	 * The entities of an anonymisation, which the separate arguments must name.
+	 *
+	 * @param array|null $entities The detected entities, or null.
+	 *
+	 * @throws InvalidArgumentException When no entities were given.
+	 *
+	 * @return array The entities.
+	 */
+	private function requiredEntities(?array $entities): array {
+		if ($entities === null) {
+			throw new InvalidArgumentException('anonymizeDocument() needs entities or a DocumentAnonymization.');
+		}
+
+		return $entities;
+	}//end requiredEntities()
 
 	/**
 	 * Anonymize a document once its review gate lets it through.
@@ -1970,11 +2026,17 @@ class FileService implements FileServiceInterface, FileHandlerSupportInterface, 
 	 * @spec openspec/changes/archive/2026-12-05-redaction-policy-as-data/specs/redaction-policy/spec.md#REQ-RPD-006
 	 */
 	private static function profileMaskForms(?array $profile): ?array {
-		if ($profile === null || ($profile['method'] ?? '') !== 'mask' || is_array($profile['maskForms'] ?? null) === false) {
+		// A missing profile has no method, so it is no `mask` profile either.
+		if (($profile['method'] ?? '') !== 'mask') {
 			return null;
 		}
 
-		return $profile['maskForms'];
+		$maskForms = ($profile['maskForms'] ?? null);
+		if (is_array($maskForms) === false) {
+			return null;
+		}
+
+		return $maskForms;
 	}//end profileMaskForms()
 
 	/**
@@ -2256,15 +2318,7 @@ class FileService implements FileServiceInterface, FileHandlerSupportInterface, 
 			return $desiredName;
 		}
 
-		$dotPos = strrpos($desiredName, '.');
-		// No extension or hidden file (".env"); append suffix to whole name.
-		$vote = $desiredName;
-		$ext = '';
-		if ($dotPos !== false && $dotPos !== 0) {
-			$vote = substr($desiredName, 0, $dotPos);
-			$ext = substr($desiredName, $dotPos);
-		}
-
+		[$vote, $ext] = $this->splitCopyName(name: $desiredName);
 		for ($i = 1; $i <= 999; $i++) {
 			$candidate = $vote . ' (' . $i . ')' . $ext;
 			if ($folder->nodeExists($candidate) === false) {
@@ -2274,6 +2328,23 @@ class FileService implements FileServiceInterface, FileHandlerSupportInterface, 
 
 		throw new Exception("Could not resolve a non-conflicting copy name for '{$desiredName}' after 999 attempts");
 	}//end resolveCopyTargetName()
+
+	/**
+	 * A file name split into its stem and extension (with the dot). A name
+	 * without an extension or a hidden file (".env") is all stem.
+	 *
+	 * @param string $name The file name.
+	 *
+	 * @return array{0: string, 1: string} The stem and the extension.
+	 */
+	private function splitCopyName(string $name): array {
+		$dotPos = strrpos($name, '.');
+		if ($dotPos === false || $dotPos === 0) {
+			return [$name, ''];
+		}
+
+		return [substr($name, 0, $dotPos), substr($name, $dotPos)];
+	}//end splitCopyName()
 
 	/**
 	 * Move a file to another object, by separate arguments.
