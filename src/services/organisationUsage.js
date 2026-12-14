@@ -120,6 +120,38 @@ export async function fetchMeasuredUsage(uuid, fetcher = fetch) {
 	}
 }
 
+/** The binary units storage is shown in, smallest first. */
+const STORAGE_UNITS = ['B', 'KB', 'MB', 'GB', 'TB']
+
+/**
+ * A byte count scaled to the largest binary unit it reaches, at most TB.
+ *
+ * @param {number} value The amount in bytes
+ * @return {{amount: number, unit: number}} The scaled amount and the index of its unit
+ */
+function scaleToStorageUnit(value) {
+	let amount = Number(value)
+	let unit = 0
+	while (amount >= 1024 && unit < STORAGE_UNITS.length - 1) {
+		amount /= 1024
+		unit++
+	}
+	return { amount, unit }
+}
+
+/**
+ * A storage amount in binary units, with one decimal below 10 of any unit above bytes.
+ *
+ * @param {number} value The amount in bytes
+ * @param {string} locale The reader's locale
+ * @return {string} The amount
+ */
+function formatStorageAmount(value, locale) {
+	const { amount, unit } = scaleToStorageUnit(value)
+	const digits = amount < 10 && unit > 0 ? 1 : 0
+	return `${amount.toLocaleString(locale, { maximumFractionDigits: digits })} ${STORAGE_UNITS[unit]}`
+}
+
 /**
  * An amount of one quota kind as shown on the page: storage in binary units
  * (GB = 1024 MB, as the edit dialog enters it), every other kind as a whole number in the reader's locale.
@@ -130,16 +162,8 @@ export async function fetchMeasuredUsage(uuid, fetcher = fetch) {
  */
 export function formatUsageAmount(kind, value) {
 	const locale = getCanonicalLocale()
-	if (kind !== 'storage') {
-		return Number(value).toLocaleString(locale)
+	if (kind === 'storage') {
+		return formatStorageAmount(value, locale)
 	}
-	const units = ['B', 'KB', 'MB', 'GB', 'TB']
-	let amount = Number(value)
-	let unit = 0
-	while (amount >= 1024 && unit < units.length - 1) {
-		amount /= 1024
-		unit++
-	}
-	const digits = amount < 10 && unit > 0 ? 1 : 0
-	return `${amount.toLocaleString(locale, { maximumFractionDigits: digits })} ${units[unit]}`
+	return Number(value).toLocaleString(locale)
 }
