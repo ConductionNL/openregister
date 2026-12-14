@@ -255,3 +255,8 @@
 2026-12-14T04:24:35Z cb-7 end build-hermiq nothing buildable
 2026-12-14T04:30:27Z cb-7 end perf-dossiq-n1 openregister#15844 MERGE PLEASE
 2026-12-14T04:29:40Z cb-8 end ovf-n1 openregister#15843 (scopePickers golden) + shillinq#3902 (REQ-REK-005 c) MERGE PLEASE
+2026-12-14T04:32:00Z cb-8 end ovf-n1 (2nd) shillinq#3903 MERGE PLEASE
+2026-12-14T04:31:55Z cb-1 start
+2026-12-14T04:38:43Z cb-2 start
+2026-12-14T04:39:13Z cb-2 end integriq-n1 nothing free, waiting
+2026-12-14T04:39:43Z cb-2 end ovf-n1 nothing free, waiting
