@@ -227,3 +227,4 @@ env-commercial-pipelinq	12	app-lanes/prompts/env-commercial-pipelinq.md	LANE=env
 env-commercial-shillinq	12	app-lanes/prompts/env-commercial-shillinq.md	LANE=env-commercial-shillinq	opus
 env-commercial-launchpad	12	app-lanes/prompts/env-commercial-launchpad.md	LANE=env-commercial-launchpad	opus
 fix-hex-fade	10	app-lanes/prompts/fix-hex-fade.md	LANE=fix-hex-fade	any
+ci-github-shellcheck	4	app-lanes/prompts/ci-github-shellcheck.md	LANE=ci-github-shellcheck	opus

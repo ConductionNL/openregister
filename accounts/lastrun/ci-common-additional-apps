@@ -1,1 +1,1 @@
-2026-12-14T14:46:57Z cb-8 root cause found (Newman runs without memcache -> budget-only reds), fix .github#1061, waits on merge
+2026-12-14T18:25:54Z cc-8 .github#1061 live; keepiq post-fix dispatch red on [budget] only, runner 1.5x slower overall so inconclusive; waits on pipelinq dispatch
