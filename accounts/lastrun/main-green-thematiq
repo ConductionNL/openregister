@@ -1,1 +1,1 @@
-2026-12-14T21:43:47Z cb-1 thematiq#3414 goldens re-recorded MERGE PLEASE; risky PHPUnit tests, Hydra, Newman, Playwright still unread (see ci-baseline/thematiq.md)
+2026-12-14T22:45:32Z cc-7 thematiq#3416 (kvk start-page tokens regression restored + goldens, supersedes #3414) and #3415 (risky tests UsesClass) MERGE PLEASE; open: format, phpstan, psalm #3411, Hydra, Newman, Playwright

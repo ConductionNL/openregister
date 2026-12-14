@@ -13,3 +13,9 @@ Read dispatch run 49269764465 (83acc28c; main's push runs since are queued/cance
 - thematiq#3414 (MERGE PLEASE): goldens re-recorded, both tests fail on main and pass on the branch locally.
 - Local recipe without GitHub auth: composer install fails; get phpunit from https://phar.phpunit.de/phpunit-10.5.phar (-L), clone nextcloud-deps/ocp at the locked tag into vendor/nextcloud/ocp, psr/log into vendor/psr/log, preload Psr\Log with auto_prepend_file; run single test files.
 - Still open on thematiq: #3409 (quality on PRs), #3411 (psalm taint), risky tests above, format (shared cause 2), Hydra Gates, Newman, Playwright 8/8 (not read).
+
+## 2026-12-14T22:45:32Z cc-7
+- Risky tests: cause is beStrictAboutCoverageMetadata under the shards' coverage run (a test executes a class it neither covers nor lists as used). thematiq#3415 adds the missing UsesClass/@uses for the 22 classes the logs name; 0 risky locally with pcov.
+- Goldens: the kvk part of the golden drift is a regression, not stale recordings. #3402 + #3410 removed all three duplicated kvk start-page tokens (heading-2 size/line-height, signin-button-color). thematiq#3416 restores them and re-records the 4 shipped-set goldens + dark/kvk.css + kvk token docs; supersedes #3414.
+- Local recipe: bin/composer-cloud.sh works for thematiq (vendor cached ~/w/vendor-thematiq-1cd0fa478fec); apt-get install php8.3-pcov gives the coverage driver to reproduce risky tests.
+- Still open: format, phpstan (not in require-dev), psalm (#3411), Hydra Gates, Newman, Playwright 8/8.
