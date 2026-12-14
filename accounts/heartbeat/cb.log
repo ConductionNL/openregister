@@ -447,3 +447,14 @@
 2026-12-14T10:20:57Z cb-8 start
 2026-12-14T10:32:06Z cb-1 start
 2026-12-14T10:33:00Z cb-1 end or-n1 verified-exhausted, no code
+2026-12-14T10:38:44Z cb-2 start
+2026-12-14T10:40:05Z cb-8 end env-launchpad-env-trouble-widget 3 PRs opened, finished
+2026-12-14T10:41:58Z cb-8 end merge-c VERIFIED 2, nothing conflicting
+2026-12-14T10:42:36Z cb-8 end merge-b VERIFIED 2
+2026-12-14T10:43:20Z cb-8 end merge-a nothing new
+2026-12-14T10:43:50Z cb-2 end env-pixel-fix-thematiq-r3 partial thematiq#3396
+2026-12-14T10:43:57Z cb-2 idle (remaining sonnet lanes are cov stacks needing Docker; no daemon in this sandbox)
+2026-12-14T10:45:59Z cb-3 start
+2026-12-14T10:46:06Z cb-8 end measure-agent-budget-concurrency partial, branch e5f9bc6, no numbers yet
+2026-12-14T10:46:30Z cb-3 end or-n1 no code, list exhausted (same as cb-1)
+2026-12-14T10:46:50Z cb-8 end measure-agent-budget-concurrency partial, stub plug-in point found, no numbers yet
