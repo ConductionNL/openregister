@@ -303,15 +303,7 @@ class OrganisationService implements OrganisationServiceInterface, DefaultOrgani
 	 */
 	public function getDefaultOrganisationUuid(): ?string {
 		try {
-			// First try the direct config key (newer format).
-			$defaultOrg = $this->platform->appConfig->getValueString('openregister', 'defaultOrganisation', '');
-			if (empty($defaultOrg) === false) {
-				return $defaultOrg;
-			}
-
-			// Fall back to nested organisation config (legacy format).
-			$settings = $this->getOrganisationSettingsOnly();
-			return $settings['organisation']['default_organisation'] ?? null;
+			return $this->appConfigDefaultOrganisationUuid();
 		} catch (Exception $e) {
 			$this->platform->logger->warning(
 				message: '[OrganisationService] Failed to get default organisation UUID: ' . $e->getMessage(),
@@ -320,6 +312,21 @@ class OrganisationService implements OrganisationServiceInterface, DefaultOrgani
 			return null;
 		}
 	}//end getDefaultOrganisationUuid()
+
+	/**
+	 * The configured default organisation: the direct config key (newer format), else the nested organisation config (legacy).
+	 *
+	 * @return string|null The uuid, or null when none is configured.
+	 */
+	private function appConfigDefaultOrganisationUuid(): ?string {
+		$defaultOrg = $this->platform->appConfig->getValueString('openregister', 'defaultOrganisation', '');
+		if (empty($defaultOrg) === false) {
+			return $defaultOrg;
+		}
+
+		$settings = $this->getOrganisationSettingsOnly();
+		return $settings['organisation']['default_organisation'] ?? null;
+	}//end appConfigDefaultOrganisationUuid()
 
 	/**
 	 * Fetch default organisation from database (cache miss fallback)
@@ -449,21 +456,32 @@ class OrganisationService implements OrganisationServiceInterface, DefaultOrgani
 	 */
 	private function createDefaultOrganisation(): Organisation {
 		foreach (self::DEFAULT_ORGANISATION_NAMES as $name) {
-			try {
-				return $this->createOrganisation(
-					details: new NewOrganisation(name: $name, description: 'Auto-generated default organisation'),
-					addCurrentUser: false
-				);
-			} catch (OrganisationSlugConflictException $e) {
-				$holder = $this->systemHeldSlugHolder(conflict: $e);
-				if ($holder !== null) {
-					return $holder;
-				}
+			$organisation = $this->defaultOrganisationNamed(name: $name);
+			if ($organisation !== null) {
+				return $organisation;
 			}
 		}
 
 		throw new Exception('The default organisation could not be created: its reserved names are held by user organisations.');
 	}//end createDefaultOrganisation()
+
+	/**
+	 * The default organisation under one reserved name: created, or the system-held one that already has its slug.
+	 *
+	 * @param string $name The reserved name.
+	 *
+	 * @return Organisation|null The organisation, or null when a user organisation holds the slug.
+	 */
+	private function defaultOrganisationNamed(string $name): ?Organisation {
+		try {
+			return $this->createOrganisation(
+				details: new NewOrganisation(name: $name, description: 'Auto-generated default organisation'),
+				addCurrentUser: false
+			);
+		} catch (OrganisationSlugConflictException $e) {
+			return $this->systemHeldSlugHolder(conflict: $e);
+		}
+	}//end defaultOrganisationNamed()
 
 	/**
 	 * The organisation holding a conflicting reserved slug, when the system holds it (so it may be adopted).
@@ -1577,10 +1595,26 @@ class OrganisationService implements OrganisationServiceInterface, DefaultOrgani
 	 * @return Organisation The updated organisation
 	 */
 	private function addAdminGroupToAuthorization(Organisation $organisation): Organisation {
-		$authorization = $organisation->getAuthorization();
-		$adminGroupId = self::ADMIN_GROUP_ID;
+		$organisation->setAuthorization($this->withAdminGroupEverywhere(authorization: $organisation->getAuthorization()));
 
-		// Add admin group to every CRUD list of every entity type and to every special permission.
+		$this->platform->logger->info(
+			message: '[OrganisationService] Added admin group to organisation RBAC authorization',
+			context: ['file' => __FILE__, 'line' => __LINE__]
+				+ self::organisationFields(organisation: $organisation)
+				+ ['adminGroupId' => self::ADMIN_GROUP_ID]
+		);
+
+		return $organisation;
+	}//end addAdminGroupToAuthorization()
+
+	/**
+	 * The authorization with the admin group in every CRUD list of every entity type and in every special permission.
+	 *
+	 * @param array<string, mixed> $authorization The organisation's authorization.
+	 *
+	 * @return array<string, mixed> The authorization including the admin group.
+	 */
+	private function withAdminGroupEverywhere(array $authorization): array {
 		foreach ($this->permissionListPaths(authorization: $authorization) as [$key, $action]) {
 			if ($action === null) {
 				$authorization[$key] = $this->withAdminGroup(groups: $authorization[$key]);
@@ -1590,15 +1624,8 @@ class OrganisationService implements OrganisationServiceInterface, DefaultOrgani
 			$authorization[$key][$action] = $this->withAdminGroup(groups: $authorization[$key][$action]);
 		}
 
-		$organisation->setAuthorization($authorization);
-
-		$this->platform->logger->info(
-			message: '[OrganisationService] Added admin group to organisation RBAC authorization',
-			context: ['file' => __FILE__, 'line' => __LINE__] + self::organisationFields(organisation: $organisation) + ['adminGroupId' => $adminGroupId]
-		);
-
-		return $organisation;
-	}//end addAdminGroupToAuthorization()
+		return $authorization;
+	}//end withAdminGroupEverywhere()
 
 	/**
 	 * Check if admin group is already in authorization configuration
@@ -2146,21 +2173,31 @@ class OrganisationService implements OrganisationServiceInterface, DefaultOrgani
 		$activeOrg = $this->getActiveOrganisation();
 
 		if ($activeOrg !== null) {
-			$this->platform->logger->debug(
-				message: '[OrganisationService] New entity assigned to active organisation ' . $activeOrg->getUuid(),
-				context: ['file' => __FILE__, 'line' => __LINE__]
-			);
-			return $activeOrg->getUuid();
+			return $this->assignedTo(uuid: $activeOrg->getUuid(), outcome: 'New entity assigned to active organisation ');
 		}
 
-		$defaultOrg = $this->ensureDefaultOrganisation();
+		return $this->assignedTo(
+			uuid: $this->ensureDefaultOrganisation()->getUuid(),
+			outcome: 'No active organisation; new entity assigned to default '
+		);
+	}//end getOrganisationForNewEntity()
+
+	/**
+	 * Log, at debug, which organisation a new entity was given, and return it.
+	 *
+	 * @param string $uuid    The organisation's uuid.
+	 * @param string $outcome The outcome, the uuid follows it.
+	 *
+	 * @return string The uuid.
+	 */
+	private function assignedTo(string $uuid, string $outcome): string {
 		$this->platform->logger->debug(
-			message: '[OrganisationService] No active organisation; new entity assigned to default '
-				. $defaultOrg->getUuid(),
+			message: '[OrganisationService] ' . $outcome . $uuid,
 			context: ['file' => __FILE__, 'line' => __LINE__]
 		);
-		return $defaultOrg->getUuid();
-	}//end getOrganisationForNewEntity()
+
+		return $uuid;
+	}//end assignedTo()
 
 	/**
 	 * Get the default organisation UUID from config
@@ -2334,17 +2371,27 @@ class OrganisationService implements OrganisationServiceInterface, DefaultOrgani
 
 		$this->platform->logger->debug(
 			message: '[OrganisationService] Retrieved active organisations (including parents)',
-			context: [
-				'file' => __FILE__,
-				'line' => __LINE__,
-				'activeOrg' => $activeOrg->getUuid(),
-				'activeOrgName' => $activeOrg->getName(),
-				'parents' => $parents,
-				'totalOrganisations' => count($orgUuids),
-				'allUuids' => $orgUuids,
-			]
+			context: ['file' => __FILE__, 'line' => __LINE__] + self::parentChainContext(activeOrg: $activeOrg, orgUuids: $orgUuids)
 		);
 
 		return $orgUuids;
 	}//end withParentChain()
+
+	/**
+	 * The log context of a parent chain read: the active organisation first in $orgUuids, then its parents.
+	 *
+	 * @param Organisation      $activeOrg The active organisation.
+	 * @param array<int,string> $orgUuids  The active organisation's uuid followed by its parents' uuids.
+	 *
+	 * @return array<string, mixed> The context.
+	 */
+	private static function parentChainContext(Organisation $activeOrg, array $orgUuids): array {
+		return [
+			'activeOrg' => $activeOrg->getUuid(),
+			'activeOrgName' => $activeOrg->getName(),
+			'parents' => array_slice($orgUuids, 1),
+			'totalOrganisations' => count($orgUuids),
+			'allUuids' => $orgUuids,
+		];
+	}//end parentChainContext()
 }//end class
