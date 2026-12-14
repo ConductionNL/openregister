@@ -10,3 +10,4 @@ Reproduced locally on main 59f11a30 (composer-local route, PHP 8.3.37):
 - phpmd (`phpmd lib text phpmd.xml --baseline-file phpmd.baseline.xml`): ran 20+ min on one core with no output when I stopped it (killed by PID). That is why CI shows it cancelled: the job is too slow, not failing on rules. Next: check if --cache or a split by directory brings it under the job limit.
 - phpstan, PHPUnit legs, Newman, Playwright, Hydra gates: not reached.
 - Open PRs from earlier workers: #15927 (format), #15929 (l10n), #15930 (jest/eslint), all blocked on CI that is still queued at 19:23Z.
+- cb-1 addendum: the second phpmd call (hydra-gates phpmd-unusedparams.xml over lib) exits 3 with a PDepend parser exception (stack ends in AbstractPHPParser::parseOptionalStatement); the first call only ended because I killed it (143). Next: find the lib file PDepend cannot parse (pdepend 3.x vs PHP 8.3 syntax).
