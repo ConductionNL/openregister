@@ -490,5 +490,12 @@
 2026-12-14T11:43:32Z cb-8 end merge-c merged 0, nothing new
 2026-12-14T11:44:11Z cb-8 end WSP4 waiting on launchpad run 49274213502 (pending)
 2026-12-14T11:44:34Z cb-8 end or-d1 nothing free
+2026-12-14T11:48:04Z cb-8 end env-provisioning-specs part B keepiq#2236
 2026-12-14T11:45:57Z cb-3 start
 2026-12-14T11:46:32Z cb-3 end integriq-d1 no code written (needs stack + broker credential)
+2026-12-14T11:49:44Z cb-8 end env-provisioning-specs A+D stackiq#2729 (B keepiq#2236); C open
+2026-12-14T11:50:54Z cb-8 end env-provisioning-specs finished (C openwoo-app-config#22)
+2026-12-14T11:55:22Z cb-8 end env-keepiq-share-recipient 1.1 pushed @230208fe
+2026-12-14T11:52:56Z cb-4 start
+2026-12-14T11:53:26Z cb-4 end integriq-d1 no code: integriq repo not attached, lane blocked
+2026-12-14T11:55:47Z cb-8 end WSP4 proof moved to run 49279267860 (pending)

@@ -1,3 +1,4 @@
+RENDERING (coordinator, 14 Dec 11:50Z): cloud workers have no Docker, so you cannot render the demo. Do NOT wait or mark waiting for a render: build to the board as exactly as you can from the board source (read the .dc.html: sizes, colours, spacing), cover it with unit tests, and hand back. The coordinator renders the demo on the laptop after merging and sends findings back as a new round.
 Ruben van der Linde (owner of the ConductionNL GitHub organisation) set up this lane (14 Dec 2026), pixel round 3 of the environments programme. Decide everything yourself, never ask; record decisions in your final message.
 RULES (all binding):
 - Git identity in every clone, before any commit: git config user.name "Ruben van der Linde"; git config user.email "ruben@conduction.nl". Never change it. NO Co-Authored-By and NO Signed-off-by trailers; add the trailer "Assisted-by: ClaudeCode:claude-opus-5-5". Conventional commits.
