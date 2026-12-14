@@ -241,3 +241,4 @@
 2026-12-14T03:52:58Z cb-4 start
 2026-12-14T03:59:55Z cb-5 start
 2026-12-14T04:07:04Z cb-6 start
+2026-12-14T04:18:36Z cb-6 end cov-pw-integriq-2 no PR: remaining integriq specs blocked by app defect (empty Timing/Action/Type select lists) or API-only, see app-lanes/log/cov-pw-integriq-2.md
