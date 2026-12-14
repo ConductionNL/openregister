@@ -41,7 +41,7 @@ final class DatabaseQueryTimerTest extends TestCase {
 		$this->assertInstanceOf(\OCA\OpenRegister\Kernel\Contracts\QueryTimerInterface::class, $this->timer(recorder: $this->createMock(RequestMetricsRecorder::class), logger: $this->createMock(LoggerInterface::class)));
 
 		$wiring = (string) file_get_contents(__DIR__ . '/../../../../lib/AppHost/ObservabilityWiring.php');
-		$this->assertStringContainsString('registerServiceAlias(QueryTimerInterface::class, DatabaseQueryTimer::class)', $wiring);
+		$this->assertStringContainsString('DirectServiceAliases::alias(context: $context, alias: QueryTimerInterface::class, target: DatabaseQueryTimer::class)', $wiring);
 		$mapper = (string) file_get_contents(__DIR__ . '/../../../../lib/Db/MagicMapper.php');
 		$this->assertStringContainsString('container->get(QueryTimerInterface::class)', $mapper);
 	}//end testTheTimerAnswersTheKernelContract()

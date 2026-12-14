@@ -67,4 +67,67 @@ class UserTaskAgentRequestTest extends TestCase {
 
 		$this->addToAssertionCount(1);
 	}//end testWithoutADispatcherNothingIsAsked()
+	public function testEveryStepSettingReachesTheEvent(): void {
+		$seen   = null;
+		$events = $this->createMock(IEventDispatcher::class);
+		$events->expects($this->once())->method('dispatchTyped')->willReturnCallback(
+			static function (AgentRunRequestedEvent $e) use (&$seen): void {
+				$seen = $e;
+			}
+		);
+
+		(new UserTaskAgentRequest($events))->ask(
+			new UserTaskStep(
+				[],
+				[
+					'assignee'         => ['type' => 'agent', 'id' => 'bot-9'],
+					'subjectRegister'  => ' reg ',
+					'subjectSchema'    => ' sch ',
+					'skill'            => 'review',
+					'prompt'           => ' Do it ',
+					'title'            => 'Ignored title',
+					'outcomeKey'       => ' verdict ',
+					'requiresApproval' => 1,
+					'mode'             => ' chat ',
+				],
+				['flowName' => ' Intake ']
+			),
+			$this->task()
+		);
+
+		$this->assertSame('bot-9', $seen->getAgent());
+		$this->assertSame('reg', $seen->getSubjectRegister());
+		$this->assertSame('sch', $seen->getSubjectSchema());
+		$this->assertSame('task-7', $seen->getSubjectUuid());
+		$this->assertSame('review', $seen->getSkill());
+		$this->assertSame('Do it', $seen->getPrompt());
+		$this->assertSame('verdict', $seen->getResultField());
+		$this->assertTrue($seen->isRequiresApproval());
+		$this->assertSame('chat', $seen->getMode());
+		$this->assertSame('Intake', $seen->getFlowName());
+	}//end testEveryStepSettingReachesTheEvent()
+
+	public function testUnsetSettingsTakeTheirDefaults(): void {
+		$seen   = null;
+		$events = $this->createMock(IEventDispatcher::class);
+		$events->expects($this->once())->method('dispatchTyped')->willReturnCallback(
+			static function (AgentRunRequestedEvent $e) use (&$seen): void {
+				$seen = $e;
+			}
+		);
+
+		(new UserTaskAgentRequest($events))->ask(
+			new UserTaskStep([], ['assignee' => ['type' => 'agent', 'id' => 'bot']]),
+			$this->task()
+		);
+
+		$this->assertSame('', $seen->getSubjectRegister());
+		$this->assertSame('', $seen->getSubjectSchema());
+		$this->assertNull($seen->getSkill());
+		$this->assertSame('', $seen->getPrompt());
+		$this->assertSame('', $seen->getResultField());
+		$this->assertFalse($seen->isRequiresApproval());
+		$this->assertSame('task', $seen->getMode());
+		$this->assertSame('', $seen->getFlowName());
+	}//end testUnsetSettingsTakeTheirDefaults()
 }//end class

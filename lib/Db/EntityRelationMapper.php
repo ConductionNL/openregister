@@ -70,6 +70,25 @@ class EntityRelationMapper extends QBMapper implements EntityRelationMapperInter
 	];
 
 	/**
+	 * The columns findAnonymisedEntitiesWithBasesForFile() reads: the file
+	 * entity columns plus the relation's bases and anonymisation flags.
+	 */
+	private const ANONYMISED_ENTITY_COLUMNS = [
+		'r.id as relation_id',
+		'r.entity_id',
+		'r.position_start',
+		'r.position_end',
+		'r.confidence',
+		'r.bases',
+		'r.skip_anonymization',
+		'r.anonymized',
+		'r.anonymized_value',
+		'e.type as entity_type',
+		'e.value as entity_value',
+		'e.category',
+	];
+
+	/**
 	 * The optional fields buildRelationFromRow() sets from a row, in order:
 	 * [setter, cast, whether a null value leaves the field unset].
 	 */
@@ -187,16 +206,10 @@ class EntityRelationMapper extends QBMapper implements EntityRelationMapperInter
 			->orderBy('file_id', 'ASC')
 			->setMaxResults(max(1, min($limit, self::MAX_IN_LIST_SIZE)));
 
-		$result = $qb->executeQuery();
-		$rows   = $result->fetchAll();
-		$result->closeCursor();
-
-		$ids = [];
-		foreach ($rows as $row) {
-			$ids[] = (int) ($row['file_id'] ?? 0);
-		}
-
-		return $ids;
+		return array_map(
+			static fn (array $row): int => (int) ($row['file_id'] ?? 0),
+			$this->fetchAllRows(qb: $qb)
+		);
 	}//end findFileIdsWithEntities()
 
 	/**
@@ -307,20 +320,7 @@ class EntityRelationMapper extends QBMapper implements EntityRelationMapperInter
 	 */
 	public function findAnonymisedEntitiesWithBasesForFile(int $fileId): array {
 		$qb = $this->db->getQueryBuilder();
-		$qb->select(
-			'r.id as relation_id',
-			'r.entity_id',
-			'r.position_start',
-			'r.position_end',
-			'r.confidence',
-			'r.bases',
-			'r.skip_anonymization',
-			'r.anonymized',
-			'r.anonymized_value',
-			'e.type as entity_type',
-			'e.value as entity_value',
-			'e.category'
-		)
+		$qb->select(...self::ANONYMISED_ENTITY_COLUMNS)
 			->from($this->getTableName(), 'r')
 			->innerJoin('r', 'openregister_entities', 'e', $qb->expr()->eq('r.entity_id', 'e.id'))
 			->where(
@@ -331,16 +331,26 @@ class EntityRelationMapper extends QBMapper implements EntityRelationMapperInter
 			)
 			->orderBy('r.position_start', 'ASC');
 
+		return array_map(
+			fn (array $row): array => $this->normaliseAnonymisedRow(row: $row),
+			$this->fetchAllRows(qb: $qb)
+		);
+	}//end findAnonymisedEntitiesWithBasesForFile()
+
+	/**
+	 * Run a select and return all its rows, closing the cursor.
+	 *
+	 * @param IQueryBuilder $qb The select to run.
+	 *
+	 * @return array<int, array<string, mixed>> The rows.
+	 */
+	private function fetchAllRows(IQueryBuilder $qb): array {
 		$result = $qb->executeQuery();
-		$rows = $result->fetchAll();
+		$rows   = $result->fetchAll();
 		$result->closeCursor();
 
-		foreach ($rows as $index => $row) {
-			$rows[$index] = $this->normaliseAnonymisedRow(row: $row);
-		}
-
 		return $rows;
-	}//end findAnonymisedEntitiesWithBasesForFile()
+	}//end fetchAllRows()
 
 	/**
 	 * Decode the `bases` column and the boolean flags of one anonymised-entity row.
@@ -411,10 +421,18 @@ class EntityRelationMapper extends QBMapper implements EntityRelationMapperInter
 			->innerJoin('r', 'openregister_entities', 'e', $qb->expr()->eq('r.entity_id', 'e.id'))
 			->where($qb->expr()->eq('r.file_id', $qb->createNamedParameter($fileId, IQueryBuilder::PARAM_INT)));
 
-		$result = $qb->executeQuery();
-		$rows = $result->fetchAll();
-		$result->closeCursor();
+		return self::entityIdsByValue(rows: $this->fetchAllRows(qb: $qb));
+	}//end findEntityIdsByValueForFile()
 
+	/**
+	 * Map entity rows by value to their id and type; the first row of a value wins
+	 * and rows without a value are left out.
+	 *
+	 * @param array<int, array<string, mixed>> $rows The `e.id`, `e.type`, `e.value` rows.
+	 *
+	 * @return array<string, array{id: int, type: string}> Map keyed by entity value.
+	 */
+	private static function entityIdsByValue(array $rows): array {
 		$map = [];
 		foreach ($rows as $row) {
 			$value = (string)($row['value'] ?? '');
@@ -429,7 +447,7 @@ class EntityRelationMapper extends QBMapper implements EntityRelationMapperInter
 		}
 
 		return $map;
-	}//end findEntityIdsByValueForFile()
+	}//end entityIdsByValue()
 
 	/**
 	 * Load the entity-relation rows for several files in one query — the
@@ -462,32 +480,40 @@ class EntityRelationMapper extends QBMapper implements EntityRelationMapperInter
 		// 1000 files.
 		$rows = [];
 		foreach (array_chunk($ids, self::MAX_IN_LIST_SIZE) as $chunk) {
-			$qb = $this->db->getQueryBuilder();
-			$qb->select('entity_id', 'file_id', 'position_start')
-				->from($this->getTableName())
-				->where(
-					$qb->expr()->in(
-						'file_id',
-						$qb->createNamedParameter($chunk, IQueryBuilder::PARAM_INT_ARRAY)
-					)
-				);
-
-			$result = $qb->executeQuery();
-			$rows = array_merge($rows, $result->fetchAll());
-			$result->closeCursor();
+			$rows = array_merge($rows, $this->relationPositionRows(fileIds: $chunk));
 		}
 
-		$records = [];
-		foreach ($rows as $row) {
-			$records[] = [
+		return array_map(
+			static fn (array $row): array => [
 				'entity_id' => (int)($row['entity_id'] ?? 0),
 				'file_id' => (int)($row['file_id'] ?? 0),
 				'position_start' => (int)($row['position_start'] ?? 0),
-			];
-		}
-
-		return $records;
+			],
+			$rows
+		);
 	}//end findEntityIdsByValueForFiles()
+
+	/**
+	 * The `(entity_id, file_id, position_start)` rows of the relations on at most
+	 * MAX_IN_LIST_SIZE files.
+	 *
+	 * @param array<int, int> $fileIds The file ids, one IN() list.
+	 *
+	 * @return array<int, array<string, mixed>> The raw rows.
+	 */
+	private function relationPositionRows(array $fileIds): array {
+		$qb = $this->db->getQueryBuilder();
+		$qb->select('entity_id', 'file_id', 'position_start')
+			->from($this->getTableName())
+			->where(
+				$qb->expr()->in(
+					'file_id',
+					$qb->createNamedParameter($fileIds, IQueryBuilder::PARAM_INT_ARRAY)
+				)
+			);
+
+		return $this->fetchAllRows(qb: $qb);
+	}//end relationPositionRows()
 
 	/**
 	 * Probe whether a relation already exists at a specific position
@@ -513,16 +539,7 @@ class EntityRelationMapper extends QBMapper implements EntityRelationMapperInter
 			->where(
 				$qb->expr()->andX(
 					$qb->expr()->eq('file_id', $qb->createNamedParameter($fileId, IQueryBuilder::PARAM_INT)),
-					$qb->expr()->eq('entity_id', $qb->createNamedParameter($mention->entityId, IQueryBuilder::PARAM_INT)),
-					$qb->expr()->eq('chunk_id', $qb->createNamedParameter($mention->chunkId, IQueryBuilder::PARAM_INT)),
-					$qb->expr()->eq(
-						'position_start',
-						$qb->createNamedParameter($mention->positionStart, IQueryBuilder::PARAM_INT)
-					),
-					$qb->expr()->eq(
-						'position_end',
-						$qb->createNamedParameter($mention->positionEnd, IQueryBuilder::PARAM_INT)
-					)
+					...$this->mentionConditions(qb: $qb, mention: $mention)
 				)
 			)
 			->setMaxResults(1);
@@ -533,6 +550,29 @@ class EntityRelationMapper extends QBMapper implements EntityRelationMapperInter
 
 		return ($row !== false);
 	}//end existsForFileAtPosition()
+
+	/**
+	 * The equality conditions on a mention's entity, chunk and span, in that order.
+	 *
+	 * @param IQueryBuilder $qb      The query the conditions are for.
+	 * @param EntityMention $mention The entity, chunk and span within the chunk.
+	 *
+	 * @return array<int, mixed> The four conditions.
+	 */
+	private function mentionConditions(IQueryBuilder $qb, EntityMention $mention): array {
+		$columns = [
+			'entity_id' => $mention->entityId,
+			'chunk_id' => $mention->chunkId,
+			'position_start' => $mention->positionStart,
+			'position_end' => $mention->positionEnd,
+		];
+		$conditions = [];
+		foreach ($columns as $column => $value) {
+			$conditions[] = $qb->expr()->eq($column, $qb->createNamedParameter($value, IQueryBuilder::PARAM_INT));
+		}
+
+		return $conditions;
+	}//end mentionConditions()
 
 	/**
 	 * Insert multiple relation rows in a single pass.
@@ -778,13 +818,9 @@ class EntityRelationMapper extends QBMapper implements EntityRelationMapperInter
 			->where($qb->expr()->eq('r.file_id', $qb->createNamedParameter($fileId, IQueryBuilder::PARAM_INT)))
 			->andWhere($qb->expr()->eq('r.skip_anonymization', $qb->createNamedParameter(true, IQueryBuilder::PARAM_BOOL)));
 
-		$result = $qb->executeQuery();
-		$rows = $result->fetchAll();
-		$result->closeCursor();
-
 		return array_values(
 			array_filter(
-				array_map(static fn (array $row): string => (string)($row['value'] ?? ''), $rows),
+				array_map(static fn (array $row): string => (string)($row['value'] ?? ''), $this->fetchAllRows(qb: $qb)),
 				static fn (string $value): bool => $value !== ''
 			)
 		);
@@ -850,6 +886,19 @@ class EntityRelationMapper extends QBMapper implements EntityRelationMapperInter
 		}
 
 		self::assertDecisionFieldsValid(fields: $edit->fields);
+		return $this->applyDecisionEdit(edit: $edit);
+	}//end updateDecisionMetadata()
+
+	/**
+	 * Apply a validated decision-metadata edit: change the row, stamp the decider when
+	 * the decision changed, and store it with its audit entry. Nothing is written when
+	 * nothing changed.
+	 *
+	 * @param DecisionMetadataEdit $edit The stored relation, the validated fields and the acting user.
+	 *
+	 * @return EntityRelation The (possibly unchanged) row.
+	 */
+	private function applyDecisionEdit(DecisionMetadataEdit $edit): EntityRelation {
 		$actingUser    = ($edit->actingUser ?? $this->userSession->getUser());
 		$changedFields = self::applyDecisionChanges(relation: $edit->relation, fields: $edit->fields);
 		$changedFields += self::applyCapacityConfirmation(relation: $edit->relation, fields: $edit->fields, actingUser: $actingUser);
@@ -862,7 +911,7 @@ class EntityRelationMapper extends QBMapper implements EntityRelationMapperInter
 		}
 		$change     = new DecisionMetadataChange(relation: $edit->relation, changedFields: $changedFields, actingUser: $actingUser);
 		return $this->recordDecisionChange(change: $change);
-	}//end updateDecisionMetadata()
+	}//end applyDecisionEdit()
 
 	/**
 	 * Store a decision-metadata change with its audit entry, then notify listeners.
@@ -965,6 +1014,20 @@ class EntityRelationMapper extends QBMapper implements EntityRelationMapperInter
 			self::assertBasesShape(bases: $fields['bases']);
 		}
 
+		self::assertSkipAndCapacityShape(fields: $fields);
+		self::assertDecisionShape(fields: $fields);
+	}//end assertDecisionFieldsValid()
+
+	/**
+	 * Reject a `skipAnonymization` that is not a boolean or a `capacity` outside the known capacities.
+	 *
+	 * @param array $fields The supplied fields.
+	 *
+	 * @return void
+	 *
+	 * @throws CustomValidationException When either shape is wrong.
+	 */
+	private static function assertSkipAndCapacityShape(array $fields): void {
 		if (array_key_exists('skipAnonymization', $fields) === true
 			&& is_bool($fields['skipAnonymization']) === false
 		) {
@@ -982,8 +1045,7 @@ class EntityRelationMapper extends QBMapper implements EntityRelationMapperInter
 				errors: ['field' => 'capacity', 'reason' => 'unknown_capacity']
 			);
 		}
-		self::assertDecisionShape(fields: $fields);
-	}//end assertDecisionFieldsValid()
+	}//end assertSkipAndCapacityShape()
 
 	/**
 	 * Reject a `decision` outside the three decisions, or one that contradicts `skipAnonymization`.
@@ -1142,19 +1204,32 @@ class EntityRelationMapper extends QBMapper implements EntityRelationMapperInter
 			return $changedFields;
 		}
 
-		$skip = self::skipOf(decision: $fields['decision']);
+		return $changedFields + self::applyExplicitDecision(relation: $relation, decision: $fields['decision']);
+	}//end applyDecisionChanges()
+
+	/**
+	 * Apply a supplied decision, and the skip flag it implies, to the relation and list what changed.
+	 *
+	 * @param EntityRelation $relation The relation row, updated in place.
+	 * @param string         $decision The validated decision.
+	 *
+	 * @return array<string, array{previous: mixed, new: mixed}> The changed fields.
+	 */
+	private static function applyExplicitDecision(EntityRelation $relation, string $decision): array {
+		$changedFields = [];
+		$skip          = self::skipOf(decision: $decision);
 		if ($skip !== null && $relation->getSkipAnonymization() !== $skip) {
 			$changedFields['skipAnonymization'] = ['previous' => $relation->getSkipAnonymization(), 'new' => $skip];
 			$relation->setSkipAnonymization($skip);
 		}
 
-		if ($relation->getRedactionDecision() !== $fields['decision']) {
-			$changedFields['decision'] = ['previous' => $relation->getRedactionDecision(), 'new' => $fields['decision']];
-			$relation->setRedactionDecision($fields['decision']);
+		if ($relation->getRedactionDecision() !== $decision) {
+			$changedFields['decision'] = ['previous' => $relation->getRedactionDecision(), 'new' => $decision];
+			$relation->setRedactionDecision($decision);
 		}
 
 		return $changedFields;
-	}//end applyDecisionChanges()
+	}//end applyExplicitDecision()
 
 	/**
 	 * Apply the supplied `bases` and `skipAnonymization` to the relation and list what changed.
@@ -1236,11 +1311,7 @@ class EntityRelationMapper extends QBMapper implements EntityRelationMapperInter
 	 * @return void
 	 */
 	private function emitDecisionMetadataAuditEntry(EntityRelation $relation, DecisionMetadataChange $change): void {
-		$user = $change->actingUser;
-		$userId = 'system';
-		if ($user !== null) {
-			$userId = $user->getUID();
-		}
+		$userId = ($change->actingUser?->getUID() ?? 'system');
 
 		$auditTrail = new AuditTrail();
 		$auditTrail->setUuid(\Symfony\Component\Uid\Uuid::v4()->toRfc4122());
