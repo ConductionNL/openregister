@@ -1,0 +1,9 @@
+2026-12-14T12:38:34Z decidiq cloud/demo-ministry-decidiq-ncvue-dev DELETE-DECIDED-BUT-REFUSED (push --delete: remote hung up; branch still exists) (main already on ncvue 2.312-dev, superseded; was 1dde8e8021b2f9c5feeb4e014cd595bc6b85dc97)
+2026-12-14T12:38:35Z decidiq cloud/perf-k1-lean-linked-sheet DELETE-DECIDED-BUT-REFUSED (push --delete: remote hung up; branch still exists) (WIP whose production build ran out of memory, ncvue ^2.237 long outdated, abandoned; was 206eff1d73713b33f0bddd7337dab762548be898)
+2026-12-14T12:38:36Z integriq cloud/b-integriq-help-form-submission-registration-targets-stuf-nnp DELETE-DECIDED-BUT-REFUSED (push --delete: remote hung up; branch still exists) (17 of 18 added IdP lines already on main, superseded; was 525b69a97012edb58504d56638418ae6aa5ce2a6)
+2026-12-14T12:38:36Z decidiq cloud/b-dossiq-dep-taken-decision-keeps-its-lifecycle KEPT: unique fix (2 commits), not on main; needs a merge of main (histories need deeper fetch) then feature/fix-* PR
+2026-12-14T12:38:36Z filinq cloud/b-filinq-acknowledgement-text KEPT: unique fix, merging main conflicts in IntakeAcknowledgementService.php; needs hand resolution, then feature/fix-* PR
+2026-12-14T12:38:36Z filinq cloud/b-filinq-perf-dashboard-widgets-lazy KEPT: unique perf change (3 commits), not on main; needs merge of main, PR to feature/performance
+2026-12-14T12:38:36Z integriq cloud/b-integriq-example-token-consumers KEPT: unique oauth signing fix, 0 of 29 lines on main; needs merge of main then feature/fix-* PR
+2026-12-14T12:38:36Z NOTE sandbox refuses git ref creation via API; branches must be pushed with git, and shallow clones need fetch --depth>=1000 to merge main
+2026-12-14T12:38:55Z cc-1 decided delete for 3 superseded branches (see log) but cloud sandbox cannot delete remote branches or create refs; needs the laptop/coordinator to run the deletes
