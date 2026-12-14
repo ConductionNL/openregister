@@ -1,1 +1,1 @@
-2026-12-14T19:54:31Z cc-7 verified buildiq#2439 psalm #2438 phpcs; #2440 phpmd incomplete
+2026-12-14T21:04:37Z cb-5 PR buildiq#2446 (pgsql PHPUnit legs fatal: XlsReaderFake redeclared PhpOffice Xls; reader takes class by constructor). Other reds covered by #2437-2442, #2444; uncovered: Hydra Gates, Newman, Playwright. Not run locally
