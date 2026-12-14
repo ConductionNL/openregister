@@ -314,6 +314,7 @@ final class SeedFlowRunTriggerSubjectTest extends TestCase {
 
 		$this->assertStringContainsString('1 run(s)', implode(' ', $this->said));
 	}//end testItReportsHowManyItSeeded()
+
 	/**
 	 * A page never selects the run's large JSON columns.
 	 *
