@@ -3811,4 +3811,44 @@ class ErrorMessageTranslationMiddlewareTest extends TestCase {
 		}
 	}//end testTheExternalTableWriteRefusalsAreTranslatedEverywhere()
 
+	/**
+	 * The 409 answers of an object create (identifier taken, identifier held by a deleted object, duplicate rules
+	 * matched) read in the Dutch catalogue's words with their values in place, and every one is a key in every
+	 * backend locale, translated everywhere but English (#1904).
+	 *
+	 * @return void
+	 */
+	public function testTheObjectCreateConflictsAreTranslatedEverywhere(): void {
+		$nl   = json_decode((string)file_get_contents(__DIR__ . '/../../../l10n/nl.json'), true)['translations'];
+		$l10n = $this->createMock(IL10N::class);
+		$l10n->method('t')->willReturnCallback(
+			static fn (string $text, array $parameters=[]): string => vsprintf(($nl[$text] ?? $text), $parameters)
+		);
+		$middleware = new ErrorMessageTranslationMiddleware(l10n: $l10n);
+		$held       = \OCA\OpenRegister\Exception\ObjectExistsException::heldByDeletedObject('abc-1')->getMessage();
+		$this->assertSame(sprintf('The identifier "%s" is held by a deleted object. Restore it, or destroy it from the trash to free the identifier; a claim that must be taken again is deleted with permanent: true.', 'abc-1'), $held);
+		$cases = [
+			['An object with identifier "%s" already exists.', ['abc-1']],
+			["This object matches %s existing object(s) on the schema's duplicate rules and cannot be created.", ['3']],
+			['The identifier "%s" is held by a deleted object. Restore it, or destroy it from the trash to free the identifier; a claim that must be taken again is deleted with permanent: true.', ['abc-1']],
+		];
+		foreach ($cases as [$key, $values]) {
+			$out = $middleware->afterController(null, 'x', new JSONResponse(['error' => vsprintf($key, $values)], 409));
+			$this->assertSame(vsprintf($nl[$key], $values), $out->getData()['error'], $key);
+			$this->assertNotSame(vsprintf($key, $values), $out->getData()['error'], $key);
+		}
+
+		$files = glob(__DIR__ . '/../../../l10n/*.json');
+		$this->assertCount(37, $files);
+		foreach ($files as $file) {
+			$translations = json_decode((string)file_get_contents($file), true)['translations'];
+			foreach (array_column($cases, 0) as $key) {
+				$this->assertArrayHasKey($key, $translations, basename($file));
+				if (basename($file) !== 'en.json') {
+					$this->assertNotSame($key, $translations[$key], basename($file) . ': ' . $key);
+				}
+			}
+		}
+	}//end testTheObjectCreateConflictsAreTranslatedEverywhere()
+
 }//end class

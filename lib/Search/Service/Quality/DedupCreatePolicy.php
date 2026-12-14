@@ -136,7 +136,7 @@ class DedupCreatePolicy implements DedupCreatePolicyInterface {
 
 		throw new DuplicateBlockedException(
 			message: sprintf(
-				'This object matches %d existing object(s) on the schema\'s duplicate rules and cannot be created.',
+				'This object matches %s existing object(s) on the schema\'s duplicate rules and cannot be created.',
 				count($matches)
 			),
 			matches: $matches
