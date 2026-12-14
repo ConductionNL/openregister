@@ -17937,3 +17937,4 @@ MERGE PLEASE opencatalogi#3726 [skip ci]
 MERGE PLEASE shillinq#3900
 - 2026-12-14T03:07:14Z b-thematiq (cloud builder APP=thematiq acct5, routine trig_01AiKPR2ovNP5vFSjVjSfYz8) HALTED per BUILDER-LANE.md halt 13 Dec; no WORKER=, no leases held, nothing unpushed, no work started; thematiq continues as a lane in accounts/LANES.tsv; routine still firing, pause it [skip ci]
 - 2026-12-14T03:06:51Z cloud-or-reviewer-0+4 (routine trig_01DAzTbxG4LjXAupVHg5KvWa) HALTED again (OR-REVIEW-LANE.md halt notice; no WORKER=; nothing unpushed, no lease held, no review started; routine still firing hourly at :06, pause it) [skip ci]
+- 2026-12-14T03:09:12Z b-dossiq (cloud builder APP=dossiq acct5, routine trig_01RKKEVsoXz5NGMXRS3M8byV) HALTED per BUILDER-LANE.md halt 13 Dec; no WORKER=, no leases held, nothing unpushed, no work started; dossiq continues as lanes in accounts/LANES.tsv; routine still firing, pause it [skip ci]
