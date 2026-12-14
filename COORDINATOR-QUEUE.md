@@ -17707,3 +17707,4 @@ MERGE PLEASE launchpad#4339 (cov-pw-launchpad: announcement cards e2e, 4 scenari
 - 2026-12-14T01:41:16Z live-d1 (cloud :40 routine trig_01BGs2K2VFQ6N36MC3NR36of) HALTED per LANES.md HALT 13 Dec; no WORKER=, no leases held, no unpushed work, no new work started. [skip ci]
 - 2026-12-14T01:41:47Z b-integriq (cloud builder integriq clyde, routine trig_01Wkc2UKsesYTz4iFAkdJhSw) HALTED (BUILDER-LANE.md halt notice 13 Dec; no WORKER=; nothing unpushed, no lease held, no work started; integriq continues as build-integriq in accounts/LANES.tsv; routine keeps firing, pause it) [skip ci]
 - 2026-12-14T01:42:27Z or-unit-U14 interfacing (routine trig_01PHDGrjkwKekcp9pseJbQUw) HALTED per UNIT-LANE.md HALT 13 Dec; no WORKER=, no leases held, no unpushed work, no new work started; pause the routine [skip ci]
+- 2026-12-14T01:42:59Z perf-thematiq-d1 HALTED [skip ci]
