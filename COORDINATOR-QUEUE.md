@@ -19330,3 +19330,4 @@ MERGE PLEASE keepiq#2235 (passwork sourceTemplate fix, unblocks integriq passwor
 - 2026-12-14T18:26Z or-mod-builder B2 HALTED: no WORKER= in routine prompt (HALT 13 Dec); no unpushed work, no leases held [skip ci]
 - 2026-12-14T18:30Z or-unit-U13 HALTED: per wave7/UNIT-LANE.md halt (no WORKER=); no unpushed work, no leases held [skip ci]
 2026-12-14T18:35:51Z MERGE PLEASE launchpad#4369 (fix-hex-fade, cb-1)
+- 2026-12-14T18:34:05Z main-green-shillinq (pool cb-8) MERGE PLEASE ConductionNL/shillinq#3927 6027faad (base main, feature/fix-main-green-shillinq-e2e-lint, no skip): main's 2 eslint errors (import() type annotation in oss-registration.spec.ts, page_text camelcase in dunning-override-and-run-evidence.spec.ts) -> 0, npm run lint 0 errors / 75 warnings as before; these keep lint-check red on every shillinq PR (#3926). No overlap with #3925.
