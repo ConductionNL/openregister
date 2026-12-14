@@ -26,7 +26,6 @@ use OCP\AppFramework\Middleware;
 use OCP\IRequest;
 use OCP\IUser;
 use OCP\Security\RateLimiting\ILimiter;
-use OCP\Security\RateLimiting\IRateLimitExceededException;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 use Psr\Container\ContainerInterface;
@@ -302,28 +301,16 @@ final class ObjectReadBatchTest extends TestCase {
 		$this->assertSame(['X-OR-Cache' => 'hit', 'Link' => '<next>; rel="next"', 'API-Version' => '1'], array_diff_key($results[0]['headers'], ['Content-Type' => 1]));
 	}
 
-	public function testEachReadCountsAgainstTheGetsRateLimit(): void {
-		$user    = $this->createMock(IUser::class);
-		$limit   = ObjectReadRateLimit::indexUserRateLimit();
-		$limiter = $this->createMock(ILimiter::class);
-		$limiter->expects($this->exactly(2))->method('registerUserRequest')
-			->with('OCA\\OpenRegister\\Controller\\ObjectsController::index', $limit->getLimit(), $limit->getPeriod(), $user);
+	public function testReadsAreNotCountedWhileTheGetDeclaresNoRateLimit(): void {
+		$limiter = $this->createMock(originalClassName: ILimiter::class);
+		$limiter->expects($this->never())->method(constraint: 'registerUserRequest');
 
-		$this->batch(limiter: $limiter, user: $user)->respond(reads: [
+		$results = $this->results($this->batch(limiter: $limiter, user: $this->createMock(originalClassName: IUser::class))->respond(reads: [
 			['register' => 'crm', 'schema' => 'lead', 'query' => 'a=1'],
 			['register' => 'crm', 'schema' => 'lead', 'query' => 'a=2'],
-		]);
-	}
+		]));
 
-	public function testAReadOverTheRateLimitAnswers429AndRunsNot(): void {
-		$limiter = $this->createMock(ILimiter::class);
-		$limiter->method('registerUserRequest')->willThrowException(new class extends Exception implements IRateLimitExceededException {
-		});
-
-		$results = $this->results($this->batch(limiter: $limiter, user: $this->createMock(IUser::class))->respond(reads: [['register' => 'crm', 'schema' => 'lead']]));
-
-		$this->assertSame(429, $results[0]['status']);
-		$this->assertSame([], $this->answered);
+		$this->assertCount(expectedCount: 2, haystack: $results);
 	}
 
 	public function testAnErrorInTheReadIsALogged500WithoutItsMessage(): void {

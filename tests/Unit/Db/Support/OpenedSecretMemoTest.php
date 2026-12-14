@@ -95,4 +95,20 @@ class OpenedSecretMemoTest extends TestCase
         $this->assertNull($this->memo('inst-a')->get('as-is'));
         $this->assertSame(0, $this->decrypts);
     }
+
+    public function testWithoutApcuNothingIsRemembered(): void
+    {
+        $sealed = SecretAtRest::PREFIX . bin2hex(random_bytes(8));
+        $this->secrets('inst-a')->open($sealed);
+
+        \OCA\OpenRegister\Tests\Support\FunctionShadow::override('apcu_enabled', static fn (array $args, callable $real): bool => false);
+        try {
+            $this->assertNull($this->memo('inst-a')->get($sealed));
+            $this->secrets('inst-a')->open($sealed);
+        } finally {
+            \OCA\OpenRegister\Tests\Support\FunctionShadow::reset();
+        }
+
+        $this->assertSame(2, $this->decrypts);
+    }
 }

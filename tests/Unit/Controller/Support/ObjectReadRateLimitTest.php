@@ -25,16 +25,14 @@ declare(strict_types=1);
 
 namespace OCA\OpenRegister\Tests\Unit\Controller\Support;
 
-use Exception;
-use OCA\OpenRegister\Controller\ObjectsController;
 use OCA\OpenRegister\Controller\Support\ObjectReadRateLimit;
 use OCP\IUser;
 use OCP\Security\RateLimiting\ILimiter;
-use OCP\Security\RateLimiting\IRateLimitExceededException;
 use PHPUnit\Framework\TestCase;
 
 /**
- * Anonymous callers are not counted here; a signed-in caller is counted with the index route's own limit and period.
+ * Anonymous callers are not counted here; a signed-in caller is counted with the index route's own limit and period,
+ * and not at all while index() declares none (plain reads carry no OpenRegister rate limit since 13 Dec 2026).
  *
  * @covers \OCA\OpenRegister\Controller\Support\ObjectReadRateLimit
  */
@@ -45,25 +43,11 @@ class ObjectReadRateLimitTest extends TestCase {
 		$this->assertNull((new ObjectReadRateLimit($limiter, null))->refusal());
 	}
 
-	public function testASignedInCallerIsCountedWithTheIndexLimit(): void {
-		$user    = $this->createMock(IUser::class);
-		$limit   = ObjectReadRateLimit::indexUserRateLimit();
+	public function testASignedInCallerIsNotCountedWhileIndexDeclaresNoLimit(): void {
+		$this->assertNull(ObjectReadRateLimit::indexUserRateLimit());
 		$limiter = $this->createMock(ILimiter::class);
-		$limiter->expects($this->once())->method('registerUserRequest')
-			->with(ObjectsController::class.'::index', $limit->getLimit(), $limit->getPeriod(), $user);
+		$limiter->expects($this->never())->method('registerUserRequest');
 
-		$this->assertNull((new ObjectReadRateLimit($limiter, $user))->refusal());
-	}
-
-	public function testACallerOverTheLimitIsRefused429(): void {
-		$limiter = $this->createMock(ILimiter::class);
-		$limiter->method('registerUserRequest')->willThrowException(
-			new class('too many') extends Exception implements IRateLimitExceededException {
-			}
-		);
-
-		$response = (new ObjectReadRateLimit($limiter, $this->createMock(IUser::class)))->refusal();
-		$this->assertSame(429, $response->getStatus());
-		$this->assertSame(['message' => 'Rate limit exceeded'], $response->getData());
+		$this->assertNull((new ObjectReadRateLimit($limiter, $this->createMock(IUser::class)))->refusal());
 	}
 }

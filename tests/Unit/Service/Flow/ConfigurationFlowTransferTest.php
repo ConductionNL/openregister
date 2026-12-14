@@ -46,6 +46,11 @@ use Psr\Log\LoggerInterface;
 #[UsesClass(Flow::class)]
 #[UsesClass(Configuration::class)]
 #[UsesClass(FlowLifecycleRefused::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Db\Flow\FlowJson::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Db\TypedFieldsJson::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Service\Flow\FlowPublishOptions::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Db\Flow\FlowSelection::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Kernel\Contracts\ListQuery::class)]
 class ConfigurationFlowTransferTest extends TestCase {
 
 	/** @var FlowMapper&MockObject */
@@ -361,4 +366,100 @@ class ConfigurationFlowTransferTest extends TestCase {
 		$this->assertArrayNotHasKey('owner', $result['flow-uuid-1']);
 		$this->assertArrayNotHasKey('organisation', $result['flow-uuid-1']);
 	}//end testExportFlowsStripsInstanceFieldsAndSkipsMissing()
+	/**
+	 * Without a version service a published flow is marked a draft in place before it is edited.
+	 */
+	public function testWithoutAVersionServiceAPublishedFlowIsMarkedADraft(): void {
+		$this->transfer = new ConfigurationFlowTransfer(flowMapper: $this->flowMapper, logger: $this->logger);
+		$existing = new Flow();
+		$existing->setUuid('flow-uuid-1');
+		$existing->setNodes(['old']);
+		$existing->setLifecycleStatus(FlowVersion::STATUS_PUBLISHED);
+		$this->flowMapper->method('findByUuid')->willReturn($existing);
+		$this->flowMapper->expects($this->once())->method('update')->willReturnArgument(0);
+
+		$result = $this->importFlow(['uuid' => 'flow-uuid-1', 'nodes' => ['new']], null, null, false);
+
+		$this->assertSame(FlowVersion::STATUS_DRAFT, $result->getLifecycleStatus());
+		$this->assertSame(['new'], $result->getNodes());
+	}//end testWithoutAVersionServiceAPublishedFlowIsMarkedADraft()
+
+	/**
+	 * A draft that cannot be opened is logged; the import still writes and publishes the flow.
+	 */
+	public function testADraftThatCannotBeOpenedIsLoggedAndTheImportGoesOn(): void {
+		$existing = new Flow();
+		$existing->setUuid('flow-uuid-1');
+		$existing->setNodes(['old']);
+		$existing->setLifecycleStatus(FlowVersion::STATUS_PUBLISHED);
+		$this->flowMapper->method('findByUuid')->willReturn($existing);
+		$this->flowVersionService->method('createDraft')->willThrowException(new \RuntimeException('version table down'));
+		$this->flowMapper->expects($this->once())->method('update')->willReturnArgument(0);
+		$this->flowVersionService->expects($this->once())->method('publish');
+		$this->logger->expects($this->once())->method('warning')
+			->with($this->stringContains('Could not open a draft for flow "flow-uuid-1": version table down'));
+
+		$result = $this->importFlow(['uuid' => 'flow-uuid-1', 'nodes' => ['new']], null, null, false);
+
+		$this->assertSame(['new'], $result->getNodes());
+	}//end testADraftThatCannotBeOpenedIsLoggedAndTheImportGoesOn()
+
+	/**
+	 * Null clears a string field, `enabled` is cast, and the inheritable settings store null or the cast value.
+	 */
+	public function testImportedFieldsClearCastAndInherit(): void {
+		$described = new Flow();
+		$described->setUuid('flow-uuid-3');
+		$described->setDescription('Old description');
+		$described->setLifecycleStatus(FlowVersion::STATUS_DRAFT);
+		$this->flowMapper->method('findByUuid')->willReturnCallback(
+			static function (string $uuid) use ($described): Flow {
+				if ($uuid === 'flow-uuid-3') {
+					return $described;
+				}
+
+				throw new DoesNotExistException('not found');
+			}
+		);
+
+		$first = $this->importFlow(
+			['uuid' => 'flow-uuid-1', 'name' => 42, 'description' => null, 'enabled' => 1, 'retentionDays' => 0, 'auditEnabled' => null],
+			null,
+			null,
+			false
+		);
+		$this->assertSame('42', $first->getName());
+		$this->assertNull($first->getDescription());
+		$this->assertTrue($first->getEnabled());
+		$this->assertSame(1, $first->getRetentionDays());
+		$this->assertNull($first->getAuditEnabled());
+
+		$second = $this->importFlow(
+			['uuid' => 'flow-uuid-2', 'enabled' => 0, 'retentionDays' => null, 'auditEnabled' => 'yes'],
+			null,
+			null,
+			false
+		);
+		$this->assertFalse($second->getEnabled());
+		$this->assertNull($second->getRetentionDays());
+		$this->assertTrue($second->getAuditEnabled());
+
+		$cleared = $this->importFlow(['uuid' => 'flow-uuid-3', 'description' => null, 'nodes' => ['n1']], null, null, false);
+		$this->assertNull($cleared->getDescription());
+	}//end testImportedFieldsClearCastAndInherit()
+
+	/**
+	 * A publish that fails for another reason than a refusal is logged; the flow is returned as written.
+	 */
+	public function testAFailedPublishIsLoggedAndTheFlowReturned(): void {
+		$this->flowMapper->method('findByUuid')->willThrowException(new DoesNotExistException('not found'));
+		$this->flowVersionService->method('publish')->willThrowException(new \RuntimeException('lock held'));
+		$this->logger->expects($this->once())->method('warning')
+			->with($this->stringContains('Publishing imported flow "flow-uuid-1" failed: lock held'));
+
+		$result = $this->importFlow(['uuid' => 'flow-uuid-1', 'nodes' => ['n1']], null, null, false);
+
+		$this->assertSame('flow-uuid-1', $result->getUuid());
+		$this->assertNotSame(FlowVersion::STATUS_PUBLISHED, $result->getLifecycleStatus());
+	}//end testAFailedPublishIsLoggedAndTheFlowReturned()
 }//end class

@@ -79,6 +79,26 @@ class LeanGateTest extends TestCase {
 	}//end testReadFallsBack()
 
 	/**
+	 * A read on the normal v1 path needs lean_api_default on top of lean_api_enabled; the v2 path does not.
+	 *
+	 * @return void
+	 */
+	public function testDefaultPathNeedsItsOwnFlag(): void {
+		$this->assertFalse($this->decide(action: 'index', defaultPath: true));
+		$this->assertTrue($this->decide(action: 'index', defaultPath: true, defaultEnabled: true));
+		$this->assertTrue($this->decide(action: 'show', defaultPath: true, defaultEnabled: true));
+		$this->assertFalse($this->decide(action: 'index', enabled: false, defaultPath: true, defaultEnabled: true));
+		$this->assertTrue($this->decide(action: 'index', defaultEnabled: false));
+		$this->assertSame(
+			'lean_api_default off',
+			(new LeanGate())->reason(
+				route: new LeanRoute(action: 'index', urlParams: []),
+				state: ['authorization' => self::JWT, 'enabled' => true, 'instanceAvailable' => true, 'defaultPath' => true]
+			)
+		);
+	}//end testDefaultPathNeedsItsOwnFlag()
+
+	/**
 	 * A create needs its own flag and matching write listeners.
 	 *
 	 * @return void
@@ -89,6 +109,50 @@ class LeanGateTest extends TestCase {
 		$this->assertFalse($this->decide(action: 'create', createEnabled: true, listenersMatch: false));
 		$this->assertFalse($this->decide(action: 'create', enabled: false, createEnabled: true, listenersMatch: true));
 	}//end testCreateNeedsFlagAndListenerManifest()
+
+	/**
+	 * The reason names the first check that fails, in a fixed order, and is null when the lean path serves.
+	 *
+	 * @return void
+	 */
+	public function testReasonNamesTheFirstFailedCheck(): void {
+		$gate  = new LeanGate();
+		$state = ['authorization' => self::JWT, 'enabled' => true, 'instanceAvailable' => true];
+		$read  = new LeanRoute(action: 'index', urlParams: []);
+		$write = new LeanRoute(action: 'create', urlParams: []);
+
+		$this->assertNull($gate->reason(route: $read, state: $state));
+		$this->assertSame('lean_api_enabled off', $gate->reason(route: $read, state: ['enabled' => false] + $state));
+		$this->assertSame('instance unavailable', $gate->reason(route: $read, state: ['instanceAvailable' => false] + $state));
+		$this->assertSame('no consumer JWT', $gate->reason(route: $read, state: ['authorization' => ''] + $state));
+		$this->assertSame('lean_api_create off', $gate->reason(route: $write, state: $state));
+		$this->assertSame('listener manifest', $gate->reason(route: $write, state: ['createEnabled' => true] + $state));
+		$this->assertNull($gate->reason(route: $write, state: ['createEnabled' => true, 'listenersMatch' => true] + $state));
+		$this->assertSame('lean_api_enabled off', $gate->reason(route: $write, state: ['enabled' => false]));
+	}//end testReasonNamesTheFirstFailedCheck()
+
+	/**
+	 * firstFailed keeps the order of the checks.
+	 *
+	 * @return void
+	 */
+	public function testFirstFailedKeepsOrder(): void {
+		$this->assertNull(LeanGate::firstFailed(checks: []));
+		$this->assertNull(LeanGate::firstFailed(checks: ['a' => true, 'b' => true]));
+		$this->assertSame('b', LeanGate::firstFailed(checks: ['a' => true, 'b' => false, 'c' => false]));
+	}//end testFirstFailedKeepsOrder()
+
+	/**
+	 * The header line is one line of printable ASCII, capped, never empty.
+	 *
+	 * @return void
+	 */
+	public function testReasonHeaderIsOneSafeLine(): void {
+		$this->assertSame('X-OpenRegister-Lean-Reason: listener manifest', LeanGate::reasonHeader(reason: 'listener manifest'));
+		$this->assertSame('X-OpenRegister-Lean-Reason: a b', LeanGate::reasonHeader(reason: "a\r\nb"));
+		$this->assertSame('X-OpenRegister-Lean-Reason: other', LeanGate::reasonHeader(reason: ''));
+		$this->assertSame(strlen('X-OpenRegister-Lean-Reason: ') + 100, strlen(LeanGate::reasonHeader(reason: str_repeat('x', 300))));
+	}//end testReasonHeaderIsOneSafeLine()
 
 	/**
 	 * Run the gate.
@@ -109,6 +173,8 @@ class LeanGateTest extends TestCase {
 		bool $createEnabled=false,
 		bool $available=true,
 		bool $listenersMatch=false,
+		bool $defaultPath=false,
+		bool $defaultEnabled=false,
 	): bool {
 		return (new LeanGate())->serves(
 			route: new LeanRoute(action: $action, urlParams: []),
@@ -118,6 +184,8 @@ class LeanGateTest extends TestCase {
 				'createEnabled'     => $createEnabled,
 				'instanceAvailable' => $available,
 				'listenersMatch'    => $listenersMatch,
+				'defaultPath'       => $defaultPath,
+				'defaultEnabled'    => $defaultEnabled,
 			],
 		);
 	}//end decide()

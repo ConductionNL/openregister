@@ -1248,6 +1248,7 @@ Files/Service/File/FileRestrictionGuard.php,126,Files,Files,Files/Service/File/F
 Files/Service/File/FileRestrictionService.php,88,Files,Files,Files/Service/File/FileRestrictionService.php,1,,Files
 Files/Service/File/FileRestrictionStore.php,92,Files,Files,Files/Service/File/FileRestrictionStore.php,0,,Files
 Files/Service/File/FileSharingHandler.php,127,Files,Files,Files/Service/File/FileSharingHandler.php,0,225,Files
+Files/Service/File/ManualEntityContext.php,14,Files,Files,Files/Service/File/ManualEntityContext.php,0,,Files
 Files/Service/File/ManualEntityRequest.php,27,Files,Files,Files/Service/File/ManualEntityRequest.php,0,,Files
 Files/Service/File/ManualEntityResult.php,15,Files,Files,Files/Service/File/ManualEntityResult.php,0,477,Files
 Files/Service/File/ManualEntityService.php,288,Files,Files,Files/Service/File/ManualEntityService.php,0,71,Files
@@ -5935,7 +5936,12 @@ Controller/Support/RecordImportControllerServices.php,,Controller,,,,,Core
 Controller/Support/SyncRecordsControllerServices.php,,Controller,,,,,Integrations
 Files/Service/NoteTimeline.php,,Files,,,,,Files
 Controller/Support/SyncRecordsCaller.php,,Controller,,,,,Integrations
+Kernel/Contracts/ReleasedArguments.php,,Kernel,,,,,Kernel
 Db/Support/ConsumerRowsByName.php,,Db,,,,,Integrations
 Db/Support/OpenedSecretMemo.php,,Db,,,,,Integrations
 Service/ObjectSource/DbalReadGuards.php,,Service,,,,,Core
 Service/Integration/Providers/BrpResidentScope.php,,Service,,,,,Integrations
+Service/Import/BaseStagedImport.php,,Service,,,,,Configuration
+Service/Import/BaseTableStep.php,,Service,,,,,Configuration
+Service/Retention/ExpiredTableSweep.php,,Service,,,,,Compliance
+Service/Form/JourneyStepContext.php,,Service,,,,,Processes
