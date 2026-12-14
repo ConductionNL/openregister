@@ -1,0 +1,11 @@
+# main-green-opencatalogi
+
+## 2026-12-14T17:42:50Z cc-8
+Read main push run 49314455120 (fb217d55, after the guzzle merge). Red: eslint, phpmd, Frontend Tests (unit), Frontend Check (format, shared cause 2), Hydra Gates, Newman, PHPUnit (all 8 legs), Playwright (still running). Security (composer), phpcs, phpstan, psalm, stylelint, l10n checks are green.
+- opencatalogi#3738 (MERGE PLEASE), feature/fix-main-green-opencatalogi:
+  - Frontend Tests: HarvestFeedDetail/WidgetData specs lacked an n() mock (7 failures); jest 2155/2155 locally.
+  - eslint: one import-extensions error + stale eslint-suppressions (eslint exits 2 on unpruned suppressions); exit 0 locally.
+  - phpmd: all 7 findings (else x2, 2 reasoned SuppressWarnings, WooService 26->25 methods and 10->9 ctor params); phpmd exit 0 locally, PHPUnit on touched services 857 OK.
+  - also merges #3739 so the quality pipeline runs on the PR.
+- opencatalogi#3739 (MERGE PLEASE): quality job was skipped on every PR (COMMON §6).
+- Still open for the next run: Frontend Check (format) (shared cause 2, one prettier PR), Hydra Gates, Newman, PHPUnit legs, Playwright. Read them from #3738's CI once it runs (the composer route works in the sandbox: vendor installs in ~15 min with --prefer-source).
