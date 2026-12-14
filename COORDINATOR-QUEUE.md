@@ -17975,3 +17975,4 @@ MERGE PLEASE shillinq#3900
 - 2026-12-14T03:20:47Z dossiq-d1 HALTED (dany; APP-LANE-START HALT in force, no WORKER=; no unpushed work, no leases held, no new work started) [skip ci]
 - 2026-12-14T03:21:18Z helper-learniq-1 (cloud helper lane H=1 learniq clyde, routine trig_01SrxAJ83SSAcRidifLzWE7J) HALTED per HELPER-LANE.md halt 13 Dec; no WORKER=, no lease held, nothing unpushed, no work started; routine still firing hourly, pause it [skip ci]
 - 2026-12-14T03:21:30Z or-mod-lander HALTED (LANDER.md halt 13 Dec; no WORKER= in routine prompt; nothing unpushed, no lease held) [skip ci]
+- 2026-12-14T03:20:39Z b-pipelinq (cloud builder APP=pipelinq, routine trig_012pWUDKabuyBbD963amS5P3) HALTED per BUILDER-LANE.md halt 13 Dec; no WORKER=, no leases held, nothing unpushed, no work started; pipelinq continues as lane build-pipelinq in accounts/LANES.tsv; routine still firing, pause it [skip ci]
