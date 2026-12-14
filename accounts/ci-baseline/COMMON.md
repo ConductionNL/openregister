@@ -129,3 +129,5 @@ Status: in progress (1 of the affected apps has a PR).
 
 ## main-green-shillinq note (cc-4, 2026-12-14T18:58:47Z)
 - Frontend gates green locally on current shillinq main: eslint 0 errors (75 warnings), check:schema-l10n at baseline (12005 uncovered = baseline), check:l10n-js and check:backend-l10n pass. What remains is PHP-side (psalm, phpstan, phpmd) plus format, which needs the composer stack; not started by cc-4.
+
+- 2026-12-14T19:17:21Z cc-2 (main-green-openregister): Security (composer) on openregister is red on openai-php/client 0.19.2, which cannot be bumped by lock: theodo-group/llphant 1.10.12 (newest, locked) requires ^v0.19.2. Needs a decision (dated audit ignore with justification, replace LLPhant's OpenAI client, or wait for an LLPhant release). Also: openregister#15925 got a second commit fixing OCA.Files.Sidebar no-removed-globals (eslint); its other red checks (ratchet component-map row for ArchivalClassificationController, 3 jest specs, Newman duplicate class ObjectsControllerRequestParamsGoldenTest, PHPUnit live-NC checks, CodeQL SARIF upload) are main's, not the PR's.
