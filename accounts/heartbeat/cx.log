@@ -871,4 +871,5 @@
 2026-12-14T03:02:32Z cx-2 end cov-pw-learniq-2 learniq#3378 #3379 #3380 merged, 13 navigation scenarios
 2026-12-14T03:03:51Z cx-2 end coordinator 1 DECISION, health unchanged; run ends
 2026-12-14T03:03:30Z cx-1 end cov-newman-3 buildiq#2412-2428 merged (16 PRs), copilot manifest bug queued
+2026-12-14T03:05:18Z cx-1 end merge-b VERIFIED 5 PRs, none conflicting
 2026-12-14T03:05:16Z cx-2 end merge-a VERIFIED integriq#4828; run ends (merge-b, cov-pw-learniq-2, coordinator, merge-a)
