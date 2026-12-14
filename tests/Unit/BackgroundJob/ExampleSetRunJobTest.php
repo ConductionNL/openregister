@@ -5,7 +5,6 @@ declare(strict_types=1);
 namespace OCA\OpenRegister\Tests\Unit\BackgroundJob;
 
 use OCA\OpenRegister\BackgroundJob\ExampleSetRunJob;
-use OCA\OpenRegister\BackgroundJob\JobRuntime;
 use OCA\OpenRegister\Service\ExampleSet\ExampleSetAdminServiceInterface;
 use OCA\OpenRegister\Service\ExampleSet\ExampleSetBackgroundRun;
 use OCP\AppFramework\Utility\ITimeFactory;
@@ -40,8 +39,7 @@ class ExampleSetRunJobTest extends TestCase {
 	 * @param array<string, mixed> $argument
 	 */
 	private function invoke(ExampleSetAdminServiceInterface $service, array $argument): void {
-		$runtime = new JobRuntime(time: $this->createMock(ITimeFactory::class), logger: $this->createMock(LoggerInterface::class));
-		$job     = new ExampleSetRunJob(runtime: $runtime, service: $service);
+		$job = new ExampleSetRunJob(time: $this->createMock(ITimeFactory::class), logger: $this->createMock(LoggerInterface::class), service: $service);
 		(new ReflectionMethod($job, 'run'))->invoke($job, $argument);
 	}
 }

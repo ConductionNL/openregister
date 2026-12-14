@@ -429,7 +429,7 @@ class SetupControllerTest extends TestCase {
 		$request = $this->createMock(IRequest::class);
 		$request->method('getParam')->willReturnCallback(static fn (string $key, mixed $default=null): mixed => ($params[$key] ?? $default));
 
-		return new SetupController($request, new SetupControllerServices($this->appConfig, $this->logger, $this->demoData, $sets));
+		return new SetupController($request, new SetupControllerServices($this->appConfig, $this->logger, $this->demoData), $sets);
 	}
 
 	public function testStatusListsTheExampleSets(): void {

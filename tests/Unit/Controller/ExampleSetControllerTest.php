@@ -9,6 +9,7 @@ use OCA\OpenRegister\Service\ExampleSet\ExampleSetAdminServiceInterface;
 use OCP\AppFramework\Http;
 use OCP\AppFramework\Http\Attribute\AuthorizedAdminSetting;
 use OCP\IRequest;
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use ReflectionMethod;
@@ -34,9 +35,7 @@ class ExampleSetControllerTest extends TestCase {
 		return ['index' => ['index'], 'run' => ['run'], 'check' => ['check'], 'install' => ['install'], 'remove' => ['remove']];
 	}
 
-	/**
-	 * @dataProvider endpoints
-	 */
+	#[DataProvider('endpoints')]
 	public function testEveryEndpointIsAdminOnly(string $method): void {
 		$attributes = (new ReflectionMethod(ExampleSetController::class, $method))->getAttributes(AuthorizedAdminSetting::class);
 

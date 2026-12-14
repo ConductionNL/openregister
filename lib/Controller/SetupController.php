@@ -111,19 +111,21 @@ class SetupController extends Controller {
 	 * Constructor.
 	 *
 	 * @param IRequest                $request  The request.
-	 * @param SetupControllerServices $services The controller's collaborators.
+	 * @param SetupControllerServices              $services    The controller's collaborators.
+	 * @param ExampleSetAdminServiceInterface|null $exampleSets Lists and starts the story example sets.
 	 *
 	 * @return void
 	 */
 	public function __construct(
 		IRequest $request,
 		SetupControllerServices $services,
+		?ExampleSetAdminServiceInterface $exampleSets=null,
 	) {
 		parent::__construct(appName: AppIdentity::APP_ID, request: $request);
 		$this->appConfig = $services->appConfig;
 		$this->logger = $services->logger;
 		$this->demoDataService = $services->demoDataService;
-		$this->exampleSets     = $services->exampleSets;
+		$this->exampleSets     = $exampleSets;
 	}//end __construct()
 
 	/**

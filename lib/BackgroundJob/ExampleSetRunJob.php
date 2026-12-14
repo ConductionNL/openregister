@@ -31,6 +31,7 @@ namespace OCA\OpenRegister\BackgroundJob;
 
 use OCA\OpenRegister\Service\ExampleSet\ExampleSetAdminServiceInterface;
 use OCA\OpenRegister\Service\ExampleSet\ExampleSetBackgroundRun;
+use OCP\AppFramework\Utility\ITimeFactory;
 use OCP\BackgroundJob\QueuedJob;
 use Psr\Log\LoggerInterface;
 
@@ -50,17 +51,19 @@ class ExampleSetRunJob extends QueuedJob {
 	/**
 	 * Constructor.
 	 *
-	 * @param JobRuntime                      $runtime The clock and the logger.
+	 * @param ITimeFactory                    $time    The clock.
+	 * @param LoggerInterface                 $logger  Records a malformed argument.
 	 * @param ExampleSetAdminServiceInterface $service Performs the run.
 	 *
 	 * @return void
 	 */
 	public function __construct(
-		JobRuntime $runtime,
+		ITimeFactory $time,
+		LoggerInterface $logger,
 		private readonly ExampleSetAdminServiceInterface $service,
 	) {
-		$this->logger = $runtime->logger;
-		parent::__construct(time: $runtime->time);
+		$this->logger = $logger;
+		parent::__construct(time: $time);
 	}//end __construct()
 
 	/**
