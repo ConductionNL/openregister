@@ -295,6 +295,9 @@ class ErrorMessageTranslationMiddleware extends Middleware {
 		'this instance requires an approver other than the author, and "%s" is both',
 		'Schema not found: %s',
 		"Invalid linked entity type '%s'. Valid types: %s",
+		'This import is in state "%s". Only a completed preview can be committed.',
+		'Run #%s has already been rolled back.',
+		'An active run (#%s) already exists for schema %s.',
 		...self::LOCATED_TEMPLATES,
 	];
 

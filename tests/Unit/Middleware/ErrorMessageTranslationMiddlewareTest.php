@@ -3685,4 +3685,46 @@ class ErrorMessageTranslationMiddlewareTest extends TestCase {
 		}
 	}//end testTheLinkedEntityRefusalsAreTranslatedEverywhere()
 
+	/**
+	 * The import commit refusals (changed source file, preview not completed) and the schema migration run refusals
+	 * (only migrations roll back, already rolled back, an active run exists) read in the Dutch catalogue's words with
+	 * their values in place, and every one is a key in every backend locale, translated everywhere but English (#1904).
+	 *
+	 * @return void
+	 */
+	public function testTheImportCommitAndSchemaRunRefusalsAreTranslatedEverywhere(): void {
+		$nl   = json_decode((string)file_get_contents(__DIR__ . '/../../../l10n/nl.json'), true)['translations'];
+		$l10n = $this->createMock(IL10N::class);
+		$l10n->method('t')->willReturnCallback(
+			static fn (string $text, array $parameters=[]): string => vsprintf(($nl[$text] ?? $text), $parameters)
+		);
+		$middleware = new ErrorMessageTranslationMiddleware(l10n: $l10n);
+		$cases      = [
+			['The source file changed since it was previewed, so the preview no longer describes it. Preview the new file and commit that.', [], 409],
+			['This import is in state "%s". Only a completed preview can be committed.', ['committed'], 409],
+			['Only migration runs can be rolled back.', [], 422],
+			['Run #%s has already been rolled back.', ['42'], 409],
+			['An active run (#%s) already exists for schema %s.', ['42', '7'], 409],
+		];
+		foreach ($cases as [$key, $values, $status]) {
+			$out = $middleware->afterController(null, 'x', new JSONResponse(['error' => vsprintf($key, $values)], $status));
+			$this->assertSame(vsprintf($nl[$key], $values), $out->getData()['error'], $key);
+		}
+
+		$files = glob(__DIR__ . '/../../../l10n/*.json');
+		$this->assertCount(37, $files);
+		foreach ($files as $file) {
+			$translations = json_decode((string)file_get_contents($file), true)['translations'];
+			foreach (array_column($cases, 0) as $key) {
+				$this->assertArrayHasKey($key, $translations, basename($file));
+				if (basename($file) !== 'en.json') {
+					$this->assertNotSame($key, $translations[$key], basename($file) . ': ' . $key);
+					if (str_contains($key, '#%s') === true) {
+						$this->assertStringContainsString('#42', vsprintf($translations[$key], ['42', '7']), basename($file) . ': ' . $key);
+					}
+				}
+			}
+		}
+	}//end testTheImportCommitAndSchemaRunRefusalsAreTranslatedEverywhere()
+
 }//end class
