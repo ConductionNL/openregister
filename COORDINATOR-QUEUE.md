@@ -17846,3 +17846,4 @@ MERGE PLEASE integriq#4827
 - 2026-12-14T02:33:19Z perf-decidiq-d1 HALTED (halt notice; no WORKER=, no leases held, nothing unpushed) [skip ci]
 - 2026-12-14T02:34:51Z cov-newman-4 shillinq#3897 MERGE PLEASE (newman success-paths-12: investment-deduction year calculation, KIA total, pro-rata claims, idempotent rerun, 4 refusals; 24 req / 31 asserts; local checks: newman 0 failed x2, 3 mutations red) (pool cx-7) [skip ci]
 - 2026-12-14T02:34:50Z cov-pw-d3 (routine trig_01JVsj4bpwQHYLMncHrewEr6) HALTED (APP-LANE-START.md halt notice; no WORKER=; nothing unpushed, no lease held, no work started) [skip ci]
+- 2026-12-14T02:37:13Z cov-newman-4 shillinq#3898 MERGE PLEASE (newman success-paths-13: inventory NRV write-down, balanced NRV journal, revaluation, never write-up, idempotent rerun, 5 refusals; 15 req / 22 asserts; local checks: newman 0 failed x2, 2 mutations red) (pool cx-7) [skip ci]
