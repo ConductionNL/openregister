@@ -1,1 +1,1 @@
-2026-12-14T01:34:15Z pick.py still offers FIX X49 then X52; both re-fixed by another builder 01:02Z/01:05Z (main merged in, checks pass), lander halted (merges only from the laptop); cb-8
+2026-12-14T02:45:09Z same builder pick as b5: FIX X49/X52/X61, all their PRs re-fixed 01:02-01:09Z and MERGEABLE, ruleset-blocked; waits on the laptop merge (cc-8 recheck for b5)
