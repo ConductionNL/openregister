@@ -19170,3 +19170,4 @@ MERGE PLEASE keepiq#2235 (passwork sourceTemplate fix, unblocks integriq passwor
 - 2026-12-14T15:45:18Z merge-c1 VERIFIED integriq#4844 db9b5356 and #4845 54ea64dd: main (with #4846) and #4848's lint fix merged into both so lint-check no longer waits on #4848 landing first; DbalDatabaseConnectionTest 9/9, BankfeedSyncServiceTest 27/27. Their PR runs are queued behind the runner backlog.
 - 2026-12-14T15:45:18Z merge-c1 NOTE (merge-a, pool cb-7) merged 0 (laptop merges): integriq#4848 #4844 #4845 runs queued; nothing else new in openregister/nextcloud-vue/hermiq/integriq since 15:22Z.
 - 2026-12-14T15:44:50Z main-green-integriq (pool cb-8) MERGE PLEASE ConductionNL/integriq#4850 936f6981 (base main, feature/fix-main-green-phpmd-small): phpmd 91 -> 78 (imports, @ operator, count in loop, interface-fixed params); no baseline change. Independent of #4849.
+- MERGE PLEASE ConductionNL/keepiq#2239 (setup example-set step + load lock; lane env-wizard-example-sets-b)
