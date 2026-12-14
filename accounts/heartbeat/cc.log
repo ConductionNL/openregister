@@ -777,6 +777,7 @@
 2026-12-14T18:50:25Z cc-1 end main-green-larpinq notes only, no new PR
 2026-12-14T18:51:21Z cc-3 end main-green-portaliq portaliq#4564 schema-l10n 120->0
 2026-12-14T18:55:34Z cc-7 end ci-github-shellcheck .github#1063 green ShellCheck, MERGE PLEASE queued
+2026-12-14T18:57:16Z cc-7 run end: ci-github-shellcheck finished (.github#1063 green ShellCheck, MERGE PLEASE); or-n1/or-d1/ovf-n1/or-phpunit-failures waiting renewed; no leases held
 2026-12-14T18:55:54Z cc-4 start
 2026-12-14T18:57:16Z cc-4 end main-green-dossiq analysed debt-ratchet, no PR
 2026-12-14T18:58:47Z cc-4 end main-green-shillinq checked frontend gates, no PR
