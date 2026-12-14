@@ -338,7 +338,18 @@
 2026-12-14T03:36:19Z cc-1 end or-d1 own list exhausted, no code
 2026-12-14T03:41:37Z cc-7 end cov-pw-hermiq hermiq#2377 MERGE PLEASE, 9 flow-canvas scenarios
 2026-12-14T03:42:16Z cc-2 start
+2026-12-14T03:53:55Z cc-2 end cov-pw-thematiq thematiq#3388 merged, 1 scenario
 2026-12-14T03:44:35Z cc-7 end merge-c VERIFIED 8, learniq#3386 anchor fixed
 2026-12-14T03:45:14Z cc-7 end build-decidiq still waiting (no tag)
 2026-12-14T03:45:29Z cc-7 end build-learniq still waiting (no tag)
 2026-12-14T03:45:51Z cc-7 end dossiq-n1 + build-openregister re-checked, still waiting
+2026-12-14T03:48:46Z cc-3 start
+2026-12-14T03:48:41Z cc-7 end modularity-lander-r1 refused by auto mode (merge script), main green
+2026-12-14T03:48:41Z cc-7 end run (~36 min): unit U06-U15 paused (186 open); cov-pw-hermiq hermiq#2377 MERGE PLEASE (9 flow-canvas scenarios); merge-c VERIFIED 8 + learniq#3386 anchor fix; build-decidiq/build-learniq/dossiq-n1/build-openregister/live-n1 waiting refreshed; lander refused by auto mode; no leases held
+2026-12-14T04:02:15Z cc-3 end cov-pw-decidiq decidiq#3025 opened (dashboard two-columns scenario), merge refused by auto mode, MERGE PLEASE
+2026-12-14T03:55:52Z cc-4 start
+2026-12-14T03:55:41Z cc-8 end cov-pw-openregister openregister#15838 geo-metadata-kaart 76->70 uncovered, MERGE PLEASE (auto mode refused own merge); perf-lean/perf-read rechecked, still waiting on Ruben
+2026-12-14T03:56:28Z cc-4 end live-d1 scope unchanged
+2026-12-14T04:02:49Z cc-5 start
+2026-12-14T04:04:41Z cc-5 end env-conduction-shell-chrome-theme waiting for design-system#1511
+2026-12-14T04:10:09Z cc-6 start

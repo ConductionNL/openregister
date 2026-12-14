@@ -69,8 +69,6 @@
 2026-12-13T21:32:01Z cb-1 start
 2026-12-13T21:32:55Z cb-1 end dossiq-n1 own scope empty
 2026-12-13T21:32:17Z cb-6 end cov-pw-shillinq-3 3 scenarios, PR shillinq#3879 awaiting merge
-2026-12-13T21:32:01Z cb-1 start
-2026-12-13T21:32:55Z cb-1 end dossiq-n1 own scope empty
 2026-12-13T21:38:49Z cb-2 start
 2026-12-13T21:49:02Z cb-8 end cov-pw-decidiq PRs decidiq#3018 #3019 #3020, 5 dashboard scenarios, MERGE PLEASE
 2026-12-13T21:53:04Z cb-4 start
@@ -236,3 +234,10 @@
 2026-12-14T03:38:56Z cb-2 start
 2026-12-14T03:39:22Z cb-2 end or-d1 list exhausted, released
 2026-12-14T03:46:09Z cb-3 start
+2026-12-14T03:55:08Z cb-3 end cov-newman-2 stack verified, planninq no new gap, no code pushed
+2026-12-14T03:49:28Z cb-7 end cov-pw-pipelinq-3 pipelinq#5205 #5206 #5207 23 scenarios, MERGE PLEASE queued
+2026-12-14T03:52:58Z cb-4 start
+2026-12-14T03:59:55Z cb-5 start
+2026-12-14T04:10:48Z cb-5 end cov-newman-6 launchpad#4343 opened, merge queued
+2026-12-14T04:10:50Z cb-8 end cov-pw-learniq #3387 13 grading + #3388 5 certification scenarios, MERGE PLEASE
+2026-12-14T04:07:04Z cb-6 start

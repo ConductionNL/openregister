@@ -1,1 +1,1 @@
-2026-12-14T02:25:13Z cx-4 planninq#1615 MERGE PLEASE (leave project + ship release success paths); ~17 planninq routes left without a 2xx (settings/store/setup/import/export/timetable)
+2026-12-14T03:55:08Z cb-3 stack OK (NC34 sqlite, OR main + planninq development built); planninq 5 collections: 353 requests, 9 red assertions all HTTP 500 from sqlite 'no such function: JSON_CONTAINS' / MagicMapper (sandbox, not fixed); no new depth gap found; dossiq/keepiq not started
