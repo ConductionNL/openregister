@@ -27,3 +27,10 @@ Lanes WSP, WSP2 and WSP3: `log/WSP*.md` on ConductionNL/openregister branch `kvk
 - No Co-Authored-By, no Signed-off-by.
 - Never touch ConductionNL/.github.
 - Kill processes by PID only. Keep gh calls few.
+
+## Proving on a moving main (coordinator, 14 Dec 2026)
+Runs on `main` (49274213502, 49279267860) were cancelled before they got a runner, because every new push to main cancels the previous Code Quality run. Don't prove on main. Instead:
+1. Push a branch `ci/wsp4-budget-proof` at the current `origin/main` head (it carries dev.130 and the Workspace exception 600/700).
+2. Dispatch Code Quality on it: `gh workflow run code-quality.yml -R ConductionNL/launchpad --ref ci/wsp4-budget-proof`. A separate ref isn't cancelled by main pushes.
+3. Read the Workspace budget spec and workspace-first-paint from that run.
+4. If green, write DONE with the numbers, and delete the proof branch.
