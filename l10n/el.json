@@ -138,6 +138,8 @@
         "This object has no case plan.": "Αυτό το αντικείμενο δεν έχει σχέδιο υπόθεσης.",
         "Case-plan evaluation of object %s did not settle within %s passes (MAX_CASCADE_DEPTH); the plan was rolled back to its state before evaluation.": "Η αξιολόγηση του σχεδίου υπόθεσης του αντικειμένου %s δεν σταθεροποιήθηκε μέσα σε %s περάσματα (MAX_CASCADE_DEPTH)· το σχέδιο επανήλθε στην κατάσταση πριν από την αξιολόγηση.",
         "Verb '%s' denied: no acting identity.": "Η ενέργεια '%s' απορρίφθηκε: δεν υπάρχει ταυτότητα που ενεργεί.",
+        "Verb '%s' denied: role '%s' cannot be resolved because no group backend is available.": "Η ενέργεια '%s' απορρίφθηκε: ο ρόλος '%s' δεν μπορεί να επιλυθεί επειδή δεν υπάρχει διαθέσιμο σύστημα υποστήριξης ομάδων.",
+        "Verb '%s' denied: role '%s' does not resolve to any group.": "Η ενέργεια '%s' απορρίφθηκε: ο ρόλος '%s' δεν αντιστοιχεί σε καμία ομάδα.",
         "Verb '%s' denied: the caller holds none of the item's authorizations.": "Η ενέργεια '%s' απορρίφθηκε: ο καλών δεν έχει καμία από τις εξουσιοδοτήσεις του στοιχείου.",
         "Verb '%s' denied: no authorization is declared for this item or its plan, so only an administrator may perform it.": "Η ενέργεια '%s' απορρίφθηκε: δεν έχει δηλωθεί εξουσιοδότηση για αυτό το στοιχείο ή το σχέδιό του, οπότε μόνο ένας διαχειριστής μπορεί να την εκτελέσει.",
         "Verb 'list-items' denied: listing plan items across cases is an administrator's read.": "Η ενέργεια 'list-items' απορρίφθηκε: η καταχώριση στοιχείων σχεδίου σε πολλές υποθέσεις επιτρέπεται μόνο σε διαχειριστή.",

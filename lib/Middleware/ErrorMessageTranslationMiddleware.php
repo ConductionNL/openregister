@@ -232,6 +232,8 @@ class ErrorMessageTranslationMiddleware extends Middleware {
 		'Invalid visibility — expected one of: %s',
 		"'%s' is not a feed scope: use %s.",
 		"Verb '%s' denied: no acting identity.",
+		"Verb '%s' denied: role '%s' cannot be resolved because no group backend is available.",
+		"Verb '%s' denied: role '%s' does not resolve to any group.",
 		"Verb '%s' denied: the caller holds none of the item's authorizations.",
 		"Verb '%s' denied: no authorization is declared for this item or its plan, so only an administrator may perform it.",
 		"Item key '%s' already exists in this plan.",

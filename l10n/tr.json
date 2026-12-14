@@ -138,6 +138,8 @@
         "This object has no case plan.": "Bu nesnenin dosya planı yok.",
         "Case-plan evaluation of object %s did not settle within %s passes (MAX_CASCADE_DEPTH); the plan was rolled back to its state before evaluation.": "%s nesnesinin dosya planı değerlendirmesi %s geçişte durulmadı (MAX_CASCADE_DEPTH); plan, değerlendirme öncesindeki durumuna geri alındı.",
         "Verb '%s' denied: no acting identity.": "'%s' eylemi reddedildi: eylemde bulunan kimlik yok.",
+        "Verb '%s' denied: role '%s' cannot be resolved because no group backend is available.": "'%s' eylemi reddedildi: grup arka ucu bulunmadığından '%s' rolü çözümlenemiyor.",
+        "Verb '%s' denied: role '%s' does not resolve to any group.": "'%s' eylemi reddedildi: '%s' rolü hiçbir gruba karşılık gelmiyor.",
         "Verb '%s' denied: the caller holds none of the item's authorizations.": "'%s' eylemi reddedildi: çağıran, öğenin yetkilerinden hiçbirine sahip değil.",
         "Verb '%s' denied: no authorization is declared for this item or its plan, so only an administrator may perform it.": "'%s' eylemi reddedildi: bu öğe veya planı için yetki tanımlanmamış, bu yüzden yalnızca bir yönetici gerçekleştirebilir.",
         "Verb 'list-items' denied: listing plan items across cases is an administrator's read.": "'list-items' eylemi reddedildi: dosyalar genelinde plan öğelerini listelemek yalnızca yöneticilere açıktır.",

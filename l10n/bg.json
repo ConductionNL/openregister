@@ -138,6 +138,8 @@
         "This object has no case plan.": "Този обект няма план на случая.",
         "Case-plan evaluation of object %s did not settle within %s passes (MAX_CASCADE_DEPTH); the plan was rolled back to its state before evaluation.": "Оценката на плана на преписката за обект %s не се стабилизира в рамките на %s преминавания (MAX_CASCADE_DEPTH); планът е върнат в състоянието си отпреди оценката.",
         "Verb '%s' denied: no acting identity.": "Действието '%s' е отказано: няма действаща идентичност.",
+        "Verb '%s' denied: role '%s' cannot be resolved because no group backend is available.": "Действието '%s' е отказано: ролята '%s' не може да бъде разрешена, защото няма наличен бекенд за групи.",
+        "Verb '%s' denied: role '%s' does not resolve to any group.": "Действието '%s' е отказано: ролята '%s' не съответства на никоя група.",
         "Verb '%s' denied: the caller holds none of the item's authorizations.": "Действието '%s' е отказано: извикващият няма нито едно от разрешенията на елемента.",
         "Verb '%s' denied: no authorization is declared for this item or its plan, so only an administrator may perform it.": "Действието '%s' е отказано: за този елемент и неговия план няма декларирано разрешение, затова само администратор може да го извърши.",
         "Verb 'list-items' denied: listing plan items across cases is an administrator's read.": "Действието 'list-items' е отказано: извеждането на елементи от планове на няколко преписки е запазено за администратор.",

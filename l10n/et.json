@@ -138,6 +138,8 @@
         "This object has no case plan.": "Sellel objektil pole juhtumi plaani.",
         "Case-plan evaluation of object %s did not settle within %s passes (MAX_CASCADE_DEPTH); the plan was rolled back to its state before evaluation.": "Objekti %s menetlusplaani hindamine ei stabiliseerunud %s läbimise jooksul (MAX_CASCADE_DEPTH); plaan taastati hindamiseelsesse olekusse.",
         "Verb '%s' denied: no acting identity.": "Toiming '%s' keelatud: tegutsev identiteet puudub.",
+        "Verb '%s' denied: role '%s' cannot be resolved because no group backend is available.": "Toiming '%s' keelatud: rolli '%s' ei saa lahendada, sest rühmade taustsüsteem pole saadaval.",
+        "Verb '%s' denied: role '%s' does not resolve to any group.": "Toiming '%s' keelatud: roll '%s' ei vasta ühelegi rühmale.",
         "Verb '%s' denied: the caller holds none of the item's authorizations.": "Toiming '%s' keelatud: pöördujal pole ühtegi selle üksuse volitust.",
         "Verb '%s' denied: no authorization is declared for this item or its plan, so only an administrator may perform it.": "Toiming '%s' keelatud: sellele üksusele ega selle plaanile pole volitust määratud, seega võib seda teha ainult administraator.",
         "Verb 'list-items' denied: listing plan items across cases is an administrator's read.": "Toiming 'list-items' keelatud: plaaniüksuste loetlemine üle menetluste on lubatud ainult administraatorile.",

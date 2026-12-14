@@ -138,6 +138,8 @@
         "This object has no case plan.": "Цей об'єкт не має плану справи.",
         "Case-plan evaluation of object %s did not settle within %s passes (MAX_CASCADE_DEPTH); the plan was rolled back to its state before evaluation.": "Обчислення плану справи для об'єкта %s не стабілізувалося за %s проходів (MAX_CASCADE_DEPTH); план повернуто до стану перед обчисленням.",
         "Verb '%s' denied: no acting identity.": "Дію '%s' відхилено: немає діючої особи.",
+        "Verb '%s' denied: role '%s' cannot be resolved because no group backend is available.": "Дію '%s' відхилено: роль '%s' неможливо розв'язати, бо немає доступного бекенду груп.",
+        "Verb '%s' denied: role '%s' does not resolve to any group.": "Дію '%s' відхилено: роль '%s' не відповідає жодній групі.",
         "Verb '%s' denied: the caller holds none of the item's authorizations.": "Дію '%s' відхилено: той, хто викликає, не має жодного з дозволів елемента.",
         "Verb '%s' denied: no authorization is declared for this item or its plan, so only an administrator may perform it.": "Дію '%s' відхилено: для цього елемента та його плану не задано дозволів, тому виконати її може лише адміністратор.",
         "Verb 'list-items' denied: listing plan items across cases is an administrator's read.": "Дію 'list-items' відхилено: перегляд елементів плану в кількох справах доступний лише адміністратору.",

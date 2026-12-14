@@ -138,6 +138,8 @@
         "This object has no case plan.": "Aquest objecte no té cap pla d'expedient.",
         "Case-plan evaluation of object %s did not settle within %s passes (MAX_CASCADE_DEPTH); the plan was rolled back to its state before evaluation.": "L'avaluació del pla de l'expedient de l'objecte %s no s'ha estabilitzat en %s passades (MAX_CASCADE_DEPTH); el pla s'ha revertit a l'estat d'abans de l'avaluació.",
         "Verb '%s' denied: no acting identity.": "Acció '%s' denegada: no hi ha cap identitat actuant.",
+        "Verb '%s' denied: role '%s' cannot be resolved because no group backend is available.": "Acció '%s' denegada: el rol '%s' no es pot resoldre perquè no hi ha cap backend de grups disponible.",
+        "Verb '%s' denied: role '%s' does not resolve to any group.": "Acció '%s' denegada: el rol '%s' no correspon a cap grup.",
         "Verb '%s' denied: the caller holds none of the item's authorizations.": "Acció '%s' denegada: qui fa la crida no té cap de les autoritzacions de l'element.",
         "Verb '%s' denied: no authorization is declared for this item or its plan, so only an administrator may perform it.": "Acció '%s' denegada: no hi ha cap autorització declarada per a aquest element ni per al seu pla, així que només un administrador la pot fer.",
         "Verb 'list-items' denied: listing plan items across cases is an administrator's read.": "Acció 'list-items' denegada: llistar elements de pla de diversos expedients és una lectura reservada als administradors.",

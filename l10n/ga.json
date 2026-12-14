@@ -138,6 +138,8 @@
         "This object has no case plan.": "Níl plean cáis ag an réad seo.",
         "Case-plan evaluation of object %s did not settle within %s passes (MAX_CASCADE_DEPTH); the plan was rolled back to its state before evaluation.": "Níor shocraigh meastóireacht phlean cáis an réada %s laistigh de %s pas (MAX_CASCADE_DEPTH); cuireadh an plean ar ais chuig a staid roimh an meastóireacht.",
         "Verb '%s' denied: no acting identity.": "Diúltaíodh don ghníomh '%s': níl aon aitheantas gníomhach ann.",
+        "Verb '%s' denied: role '%s' cannot be resolved because no group backend is available.": "Diúltaíodh don ghníomh '%s': ní féidir an ról '%s' a réiteach mar nach bhfuil aon inneall cúil grúpaí ar fáil.",
+        "Verb '%s' denied: role '%s' does not resolve to any group.": "Diúltaíodh don ghníomh '%s': ní fhreagraíonn an ról '%s' d'aon ghrúpa.",
         "Verb '%s' denied: the caller holds none of the item's authorizations.": "Diúltaíodh don ghníomh '%s': níl aon cheann d'údaruithe na míre ag an nglaoiteoir.",
         "Verb '%s' denied: no authorization is declared for this item or its plan, so only an administrator may perform it.": "Diúltaíodh don ghníomh '%s': níl aon údarú dearbhaithe don mhír seo ná dá plean, mar sin ní féidir ach le riarthóir é a dhéanamh.",
         "Verb 'list-items' denied: listing plan items across cases is an administrator's read.": "Diúltaíodh don ghníomh 'list-items': is do riarthóir amháin liostú míreanna plean thar chásanna.",

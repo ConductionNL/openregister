@@ -138,6 +138,8 @@
         "This object has no case plan.": "Šis objektas neturi bylos plano.",
         "Case-plan evaluation of object %s did not settle within %s passes (MAX_CASCADE_DEPTH); the plan was rolled back to its state before evaluation.": "Objekto %s bylos plano vertinimas nenusistovėjo per %s praėjimus (MAX_CASCADE_DEPTH); planas atkurtas į būseną prieš vertinimą.",
         "Verb '%s' denied: no acting identity.": "Veiksmas '%s' atmestas: nėra veikiančios tapatybės.",
+        "Verb '%s' denied: role '%s' cannot be resolved because no group backend is available.": "Veiksmas '%s' atmestas: vaidmens '%s' neįmanoma nustatyti, nes nėra prieinamos grupių sistemos.",
+        "Verb '%s' denied: role '%s' does not resolve to any group.": "Veiksmas '%s' atmestas: vaidmuo '%s' neatitinka jokios grupės.",
         "Verb '%s' denied: the caller holds none of the item's authorizations.": "Veiksmas '%s' atmestas: kviečiantysis neturi nė vieno elemento įgaliojimo.",
         "Verb '%s' denied: no authorization is declared for this item or its plan, so only an administrator may perform it.": "Veiksmas '%s' atmestas: šiam elementui ir jo planui nenurodytas joks įgaliojimas, todėl jį atlikti gali tik administratorius.",
         "Verb 'list-items' denied: listing plan items across cases is an administrator's read.": "Veiksmas 'list-items' atmestas: plano elementų sąrašą per kelias bylas gali skaityti tik administratorius.",

@@ -138,6 +138,8 @@
         "This object has no case plan.": "This object has no case plan.",
         "Case-plan evaluation of object %s did not settle within %s passes (MAX_CASCADE_DEPTH); the plan was rolled back to its state before evaluation.": "Case-plan evaluation of object %s did not settle within %s passes (MAX_CASCADE_DEPTH); the plan was rolled back to its state before evaluation.",
         "Verb '%s' denied: no acting identity.": "Verb '%s' denied: no acting identity.",
+        "Verb '%s' denied: role '%s' cannot be resolved because no group backend is available.": "Verb '%s' denied: role '%s' cannot be resolved because no group backend is available.",
+        "Verb '%s' denied: role '%s' does not resolve to any group.": "Verb '%s' denied: role '%s' does not resolve to any group.",
         "Verb '%s' denied: the caller holds none of the item's authorizations.": "Verb '%s' denied: the caller holds none of the item's authorizations.",
         "Verb '%s' denied: no authorization is declared for this item or its plan, so only an administrator may perform it.": "Verb '%s' denied: no authorization is declared for this item or its plan, so only an administrator may perform it.",
         "Verb 'list-items' denied: listing plan items across cases is an administrator's read.": "Verb 'list-items' denied: listing plan items across cases is an administrator's read.",

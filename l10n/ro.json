@@ -138,6 +138,8 @@
         "This object has no case plan.": "Acest obiect nu are un plan de caz.",
         "Case-plan evaluation of object %s did not settle within %s passes (MAX_CASCADE_DEPTH); the plan was rolled back to its state before evaluation.": "Evaluarea planului dosarului pentru obiectul %s nu s-a stabilizat în %s treceri (MAX_CASCADE_DEPTH); planul a fost readus la starea de dinaintea evaluării.",
         "Verb '%s' denied: no acting identity.": "Acțiunea '%s' refuzată: nicio identitate care acționează.",
+        "Verb '%s' denied: role '%s' cannot be resolved because no group backend is available.": "Acțiunea '%s' refuzată: rolul '%s' nu poate fi rezolvat deoarece nu este disponibil niciun backend de grupuri.",
+        "Verb '%s' denied: role '%s' does not resolve to any group.": "Acțiunea '%s' refuzată: rolul '%s' nu corespunde niciunui grup.",
         "Verb '%s' denied: the caller holds none of the item's authorizations.": "Acțiunea '%s' refuzată: apelantul nu deține niciuna dintre autorizațiile elementului.",
         "Verb '%s' denied: no authorization is declared for this item or its plan, so only an administrator may perform it.": "Acțiunea '%s' refuzată: nu este declarată nicio autorizare pentru acest element sau planul său, deci doar un administrator o poate efectua.",
         "Verb 'list-items' denied: listing plan items across cases is an administrator's read.": "Acțiunea 'list-items' refuzată: listarea elementelor de plan din mai multe dosare este rezervată administratorilor.",

@@ -3447,4 +3447,40 @@ class ErrorMessageTranslationMiddlewareTest extends TestCase {
 		}
 	}//end testTheCaseHistoryAndAppIdRefusalsAreTranslatedEverywhere()
 
+	/**
+	 * A case or task verb denied because its role does not resolve reads in the Dutch catalogue's words with the
+	 * verb and role in place, and both reasons are keys in every backend locale, translated everywhere but English
+	 * (#1904).
+	 *
+	 * @return void
+	 */
+	public function testAVerbDeniedForAnUnresolvableRoleIsTranslatedEverywhere(): void {
+		$nl   = json_decode((string)file_get_contents(__DIR__ . '/../../../l10n/nl.json'), true)['translations'];
+		$l10n = $this->createMock(IL10N::class);
+		$l10n->method('t')->willReturnCallback(
+			static fn (string $text, array $parameters=[]): string => vsprintf(($nl[$text] ?? $text), $parameters)
+		);
+		$middleware = new ErrorMessageTranslationMiddleware(l10n: $l10n);
+		$cases      = [
+			["Verb '%s' denied: role '%s' cannot be resolved because no group backend is available.", ["claim", "case-handlers"]],
+			["Verb '%s' denied: role '%s' does not resolve to any group.", ["add-item", "case-handlers"]],
+		];
+		foreach ($cases as [$key, $values]) {
+			$out = $middleware->afterController(null, 'x', new JSONResponse(['error' => vsprintf($key, $values)], 403));
+			$this->assertSame(vsprintf($nl[$key], $values), $out->getData()['error'], $key);
+		}
+
+		$files = glob(__DIR__ . '/../../../l10n/*.json');
+		$this->assertCount(37, $files);
+		foreach ($files as $file) {
+			$translations = json_decode((string)file_get_contents($file), true)['translations'];
+			foreach (array_column($cases, 0) as $key) {
+				$this->assertArrayHasKey($key, $translations, basename($file));
+				if (basename($file) !== 'en.json') {
+					$this->assertNotSame($key, $translations[$key], basename($file) . ': ' . $key);
+				}
+			}
+		}
+	}//end testAVerbDeniedForAnUnresolvableRoleIsTranslatedEverywhere()
+
 }//end class
