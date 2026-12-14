@@ -159,3 +159,4 @@ or-phpunit-memory	10	app-lanes/prompts/or-phpunit-memory.md	LANE=or-phpunit-memo
 WSP4	10	app-lanes/prompts/WSP4.md	LANE=WSP4	opus
 modularity-cycle-core-processes	25	app-lanes/prompts/modularity-cycle-core-processes.md	LANE=modularity-cycle-core-processes (one PR, base main)
 or-phpunit-failures	10	app-lanes/prompts/or-phpunit-failures.md	LANE=or-phpunit-failures	opus
+env-portaliq-client-accounts	10	app-lanes/prompts/env-portaliq-client-accounts.md	LANE=env-portaliq-client-accounts	opus
