@@ -24,7 +24,9 @@ namespace OCA\OpenRegister\Controller;
 
 use OCA\OpenRegister\Exception\FormSubmitRefusedException;
 use OCA\OpenRegister\Service\Form\FormSubmitter;
+use OCA\OpenRegister\Service\Form\JourneyRunLookup;
 use OCA\OpenRegister\Service\Form\JourneyRunService;
+use OCA\OpenRegister\Service\Form\JourneyStepInput;
 use OCP\AppFramework\Controller;
 use OCP\AppFramework\Http\Attribute\AnonRateLimit;
 use OCP\AppFramework\Http\Attribute\BruteForceProtection;
@@ -127,11 +129,13 @@ class JourneyRunController extends Controller {
 
 		return $this->answered(
 			call: fn (): array => $this->runs->answer(
-				journeyId: $journeyId,
-				stepId: $this->stepParam(),
-				answers: $this->answersParam(),
-				submitter: $this->submitter(),
-				idempotencyKey: $key
+				input: new JourneyStepInput(
+					journeyId: $journeyId,
+					stepId: $this->stepParam(),
+					answers: $this->answersParam(),
+					reference: $key
+				),
+				submitter: $this->submitter()
 			),
 			status: 200
 		);
@@ -160,11 +164,13 @@ class JourneyRunController extends Controller {
 	public function save(string $journeyId): JSONResponse {
 		return $this->answered(
 			call: fn (): array => $this->runs->save(
-				journeyId: $journeyId,
-				stepId: $this->stepParam(),
-				answers: $this->answersParam(),
-				submitter: $this->submitter(),
-				token: $this->tokenHeader()
+				input: new JourneyStepInput(
+					journeyId: $journeyId,
+					stepId: $this->stepParam(),
+					answers: $this->answersParam(),
+					reference: $this->tokenHeader()
+				),
+				submitter: $this->submitter()
 			),
 			status: 200
 		);
@@ -195,9 +201,7 @@ class JourneyRunController extends Controller {
 
 		return $this->answered(
 			call: fn (): array => $this->runs->resume(
-				journeyId: $journeyId,
-				runId: $runId,
-				token: $this->tokenHeader(),
+				run: new JourneyRunLookup(journeyId: $journeyId, runId: $runId, token: $this->tokenHeader()),
 				submitter: new FormSubmitter(subject: $this->userSession->getUser())
 			),
 			status: 200

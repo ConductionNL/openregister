@@ -588,7 +588,7 @@
             }
         ],
         "calls": [
-            "registers.findAll [null,null,[],[],[],true,true]",
+            "registers.findAll [[],true]",
             "objects.getStatistics [null,null,[]]",
             "registers.getSchemasByRegisterId [1,true,true]",
             "objects.getStatistics [1,null,[]]",
@@ -596,7 +596,7 @@
             "objects.getStatistics [1,11,[]]",
             "registers.getSchemasByRegisterId [3,true,true]",
             "log [DashboardService] Skipping a register whose schemas could not be loaded: schema conflict {\"register\":3}",
-            "registers.findAll [null,null,[],[],[],true,true]",
+            "registers.findAll [[],true]",
             "registers.getSchemasByRegisterId [1,true,true]",
             "registers.getSchemasByRegisterId [3,true,true]",
             "log [DashboardService] Failed to get orphaned statistics: schema conflict []"
@@ -836,14 +836,14 @@
             }
         ],
         "calls": [
-            "registers.findAll [null,null,{\"id\":1},[],[],true,true]",
+            "registers.findAll [{\"id\":1},true]",
             "objects.getStatistics [1,11,[]]",
             "registers.getSchemasByRegisterId [1,true,true]",
             "objects.getStatistics [1,null,[]]",
             "objects.getStatistics [1,11,[]]",
             "registers.getSchemasByRegisterId [3,true,true]",
             "log [DashboardService] Skipping a register whose schemas could not be loaded: schema conflict {\"register\":3}",
-            "registers.findAll [null,null,[],[],[],true,true]",
+            "registers.findAll [[],true]",
             "registers.getSchemasByRegisterId [1,true,true]",
             "registers.getSchemasByRegisterId [3,true,true]",
             "log [DashboardService] Failed to get orphaned statistics: schema conflict []"
@@ -1149,7 +1149,7 @@
             }
         ],
         "calls": [
-            "registers.findAll [null,null,[],[],[],true,true]",
+            "registers.findAll [[],true]",
             "objects.getStatistics [null,null,[]]",
             "registers.getSchemasByRegisterId [1,true,true]",
             "objects.getStatistics [1,null,[]]",
@@ -1157,7 +1157,7 @@
             "objects.getStatistics [1,11,[]]",
             "registers.getSchemasByRegisterId [3,true,true]",
             "log [DashboardService] Skipping a register whose schemas could not be loaded: schema conflict {\"register\":3}",
-            "registers.findAll [null,null,[],[],[],true,true]",
+            "registers.findAll [[],true]",
             "registers.getSchemasByRegisterId [1,true,true]",
             "registers.getSchemasByRegisterId [3,true,true]",
             "log [DashboardService] Failed to get orphaned statistics: schema conflict []"

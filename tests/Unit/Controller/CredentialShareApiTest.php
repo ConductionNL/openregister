@@ -141,6 +141,24 @@ class CredentialShareApiTest extends TestCase {
 		$this->assertSame([], $this->savedObject['sharedGroups']);
 	}
 
+	/**
+	 * An entry naming no permission is stored as `use`, the one permission a credential
+	 * share has; stored as null the credential schema refused it and the call ended in 500.
+	 */
+	public function testAnEntryWithoutAPermissionIsStoredAsUse(): void {
+		$controller = $this->makeController(
+			sessionUid: self::OWNER,
+			stored: [],
+			params: ['sharedWith' => [['type' => 'user', 'id' => self::RECIPIENT]]]
+		);
+
+		$response = $controller->updateShares(self::UUID);
+
+		$this->assertSame(Http::STATUS_OK, $response->getStatus());
+		$this->assertSame('use', $this->savedObject['sharedWith'][0]['permission']);
+		$this->assertSame([self::RECIPIENT], $this->savedObject['sharedUsers']);
+	}
+
 	public function testRevocationIsAReplaceWithoutThePrincipal(): void {
 		$controller = $this->makeController(
 			sessionUid: self::OWNER,

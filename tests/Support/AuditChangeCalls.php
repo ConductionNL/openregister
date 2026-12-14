@@ -45,7 +45,7 @@ final class AuditChangeCalls {
 	 * @return array<int, mixed> Old, new, action and cascade context.
 	 */
 	public static function values(AuditedChange $change): array {
-		return [$change->old, $change->new, $change->action, $change->cascadeContext];
+		return [$change->old, $change->new, $change->action, $change->details->cascadeContext];
 	}//end values()
 
 	/**

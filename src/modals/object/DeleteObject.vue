@@ -113,12 +113,22 @@ export default {
 					this.leaveDeletedObject(id)
 				}
 			} catch (error) {
-				this.success = false
-				this.error =
-					error.message || 'An error occurred while deleting the object'
+				this.showDeleteError(error)
 			} finally {
 				this.loading = false
 			}
+		},
+
+		/**
+		 * Show why the delete failed.
+		 *
+		 * @param {Error} error The failure.
+		 * @return {void}
+		 */
+		showDeleteError(error) {
+			this.success = false
+			this.error =
+				error.message || 'An error occurred while deleting the object'
 		},
 
 		/**

@@ -7,7 +7,7 @@ status: done
 ## Purpose
 Provides a pluggable integration registry that lets OpenRegister link external and Nextcloud services to objects through a common `IntegrationProvider` contract, auto-registered via DI tags and resolvable through the `IntegrationRegistry` service. Ships the eight built-in NC integrations (files, notes, tasks, calendar, mail, contacts, deck, talk) while preserving their legacy linking behavior, validates schema `linkedTypes` against the registry, routes external providers through OpenConnector, advertises enabled integrations via OCS capabilities, and supplies a CI parity gate, a scaffold script, and an OCC listing command.
 ## Requirements
-### Requirement: Legacy Deck and Note link services MUST preserve their non-provider behavior @e2e exclude backend Deck/Note link services (enrichment, reverse-lookup, cascade cleanup, author guard) via NC app APIs — covered by PHPUnit
+### Requirement: Legacy Deck and Note link services MUST preserve their non-provider behavior
 
 The system MUST retain, for the migration to the `deck` and `notes`
 `IntegrationProvider`s, the behavior of the legacy flat services. `DeckCardService`
@@ -47,7 +47,7 @@ note updates while allowing cleanup-time bulk deletion.
 - **WHEN** `NoteService::deleteNotesForObject($uuid)` runs
 - **THEN** every comment for that object MUST be deleted via `ICommentsManager::deleteCommentsAtObject`
 
-### Requirement: The legacy CalDAV task link service MUST preserve VTODO linking semantics @e2e exclude backend CalDAV/VTODO task link service (calendar resolution, cross-calendar listing, typed errors) — covered by PHPUnit
+### Requirement: The legacy CalDAV task link service MUST preserve VTODO linking semantics
 
 `TaskService` MUST link Nextcloud CalDAV VTODO items to OpenRegister objects for
 the migration to the `tasks` `IntegrationProvider`. It MUST create VTODOs
@@ -279,7 +279,6 @@ mappers consume it unchanged.
 - **WHEN** an external leaf calls `ExternalIntegrationRouter::call()`
 - **THEN** the canned `mockResponse` is returned and the OpenConnector
   `CallService` is never invoked
-- @e2e exclude Backend router short-circuit; verified by PHPUnit with an exploding CallService stub, not a browser flow.
 
 #### Scenario: callWithMeta returns the canned body plus synthesized audit meta
 
@@ -289,7 +288,6 @@ mappers consume it unchanged.
 - **THEN** the result is `{ body, meta }` with `meta.status === 200`, a non-zero
   `meta.durationMs`, and a non-null `meta.correlationId` (overridable via
   `configuration.mockMeta`), and no real call is made
-- @e2e exclude Backend router short-circuit + meta synthesis; verified by PHPUnit, not a browser flow.
 
 #### Scenario: a mock flag without a fixture yields an empty body, never a fatal
 
@@ -298,7 +296,6 @@ mappers consume it unchanged.
 - **WHEN** `ExternalIntegrationRouter::call()` runs
 - **THEN** an empty `{}` body is returned and the leaf's extractor yields an
   empty result set (no fatal/500)
-- @e2e exclude Backend defensive path; verified by PHPUnit, not a browser flow.
 
 #### Scenario: a non-mock source still uses the real call path unchanged
 
@@ -307,7 +304,6 @@ mappers consume it unchanged.
 - **THEN** the OpenConnector `CallService` is invoked and the decoded upstream
   body is returned, with the same upstream-status assertion and degraded-cause
   classification as before mock mode existed
-- @e2e exclude Backend real-path regression guard; verified by PHPUnit, not a browser flow.
 
 
 ### Requirement: A leaf's client half MUST be loaded on consuming pages
@@ -333,23 +329,19 @@ register descriptor of their own, which have no objects for a leaf to attach to.
 - AND pipelinq ships a register descriptor of its own
 - WHEN a pipelinq page is rendered for a logged-in user
 - THEN `planninq-leaves` MUST be enqueued
-- @e2e exclude Script enqueuing is asserted by PHPUnit against the decision rule; the rendered result is covered by pipelinq's projects-leaf spec.
 
 #### Scenario: A providing app with no built bundle is skipped
 - GIVEN planninq declares a leaf but ships no `js/planninq-leaves.js`
 - WHEN a pipelinq page is rendered
 - THEN nothing MUST be enqueued for planninq
 - AND the page MUST render normally
-- @e2e exclude Negative path; enqueuing a missing script is a 404 inside the consuming page, asserted by PHPUnit.
 
 #### Scenario: An app's own leaf is not loaded twice
 - GIVEN planninq declares a leaf and ships its bundle
 - WHEN a planninq page is rendered
 - THEN nothing MUST be enqueued, because planninq's own bundle already registered it
-- @e2e exclude Duplicate registration is an AD-13 collision, asserted by PHPUnit.
 
 #### Scenario: Apps without a register descriptor are left alone
 - GIVEN the Files app ships no OpenRegister register descriptor
 - WHEN a Files page is rendered
 - THEN no leaf bundle MUST be enqueued
-- @e2e exclude Scope rule, asserted by PHPUnit; a browser check would prove only one app at a time.

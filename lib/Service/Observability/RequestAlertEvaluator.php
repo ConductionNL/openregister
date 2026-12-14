@@ -24,14 +24,9 @@ declare(strict_types=1);
 
 namespace OCA\OpenRegister\Service\Observability;
 
-use DateTime;
 use OCA\OpenRegister\Kernel\Contracts\AppIdentity;
 use OCP\AppFramework\Utility\ITimeFactory;
 use OCP\IAppConfig;
-use OCP\IGroupManager;
-use OCP\Notification\IManager as INotificationManager;
-use Psr\Log\LoggerInterface;
-use Throwable;
 
 /**
  * Compares the request totals with the snapshot of the previous run.
@@ -102,22 +97,34 @@ class RequestAlertEvaluator {
 	private const PERCENTILE = 0.95;
 
 	/**
+	 * The snapshot read when none is stored: no time, nothing counted, nothing exceeded.
+	 *
+	 * @var array{at: null, requests: int, errors: int, sumMs: int, buckets: array<string, int>,
+	 *     errorRateExceeded: bool, responseTimeExceeded: bool}
+	 */
+	private const NO_SNAPSHOT = [
+		'at' => null,
+		'requests' => 0,
+		'errors' => 0,
+		'sumMs' => 0,
+		'buckets' => [],
+		'errorRateExceeded' => false,
+		'responseTimeExceeded' => false,
+	];
+
+	/**
 	 * Constructor.
 	 *
-	 * @param RequestMetricsStore  $store         The cumulative request rows.
-	 * @param IAppConfig           $appConfig     Holds the thresholds and the snapshot.
-	 * @param ITimeFactory         $time          The clock of the snapshot.
-	 * @param INotificationManager $notifications Sends the alerts.
-	 * @param IGroupManager        $groups        Finds the administrators.
-	 * @param LoggerInterface      $logger        Logs a crossed threshold.
+	 * @param RequestMetricsStore  $store     The cumulative request rows.
+	 * @param IAppConfig           $appConfig Holds the thresholds and the snapshot.
+	 * @param ITimeFactory         $time      The clock of the snapshot.
+	 * @param AdministratorAlerter $alerter   Logs a crossed threshold and alerts the administrators.
 	 */
 	public function __construct(
 		private readonly RequestMetricsStore $store,
 		private readonly IAppConfig $appConfig,
 		private readonly ITimeFactory $time,
-		private readonly INotificationManager $notifications,
-		private readonly IGroupManager $groups,
-		private readonly LoggerInterface $logger,
+		private readonly AdministratorAlerter $alerter,
 	) {
 	}//end __construct()
 
@@ -131,28 +138,9 @@ class RequestAlertEvaluator {
 	public function evaluate(): array {
 		$previous = $this->snapshot();
 		$current  = $this->currentTotals();
-		$outcome  = ['errorRateExceeded' => $previous['errorRateExceeded'], 'responseTimeExceeded' => $previous['responseTimeExceeded']];
 		$window   = self::window(previous: $previous, current: $current);
-
-		if ($window !== null && $window['requests'] > 0) {
-			$minutes = max(1, (int) round(($current['at'] - $previous['at']) / 60));
-			$outcome['errorRateExceeded'] = $this->judgeErrorRate(window: $window, minutes: $minutes, wasExceeded: $previous['errorRateExceeded']);
-			$outcome['responseTimeExceeded'] = $this->judgeResponseTime(window: $window, minutes: $minutes, wasExceeded: $previous['responseTimeExceeded']);
-		}
-
-		$summary = null;
-		if ($window !== null) {
-			$summary = [
-				'minutes' => max(1, (int) round(($current['at'] - $previous['at']) / 60)),
-				'requests' => $window['requests'],
-				'errors' => $window['errors'],
-				'averageMs' => self::averageMs(window: $window),
-			];
-		}
-
-		if ($window === null) {
-			$outcome = ['errorRateExceeded' => false, 'responseTimeExceeded' => false];
-		}
+		$outcome  = $this->judge(previous: $previous, window: $window);
+		$summary  = self::summary(window: $window);
 
 		$this->appConfig->setValueString(
 			AppIdentity::APP_ID,
@@ -162,6 +150,61 @@ class RequestAlertEvaluator {
 
 		return $outcome;
 	}//end evaluate()
+
+	/**
+	 * The outcomes of a window: both off without one, the previous ones for an empty one.
+	 *
+	 * @param array<string, mixed>                                                                     $previous The previous snapshot.
+	 * @param array{minutes: int, requests: int, errors: int, sumMs: int, buckets: array<string, int>}|null $window   The window.
+	 *
+	 * @return array{errorRateExceeded: bool, responseTimeExceeded: bool}
+	 */
+	private function judge(array $previous, ?array $window): array {
+		if ($window === null) {
+			return ['errorRateExceeded' => false, 'responseTimeExceeded' => false];
+		}
+
+		if ($window['requests'] <= 0) {
+			return ['errorRateExceeded' => $previous['errorRateExceeded'], 'responseTimeExceeded' => $previous['responseTimeExceeded']];
+		}
+
+		return [
+			'errorRateExceeded' => $this->judgeErrorRate(window: $window, wasExceeded: $previous['errorRateExceeded']),
+			'responseTimeExceeded' => $this->judgeResponseTime(window: $window, wasExceeded: $previous['responseTimeExceeded']),
+		];
+	}//end judge()
+
+	/**
+	 * The summary of a window kept for the dashboard, or null without one.
+	 *
+	 * @param array{minutes: int, requests: int, errors: int, sumMs: int, buckets: array<string, int>}|null $window The window.
+	 *
+	 * @return array{minutes: int, requests: int, errors: int, averageMs: int|null}|null
+	 */
+	private static function summary(?array $window): ?array {
+		if ($window === null) {
+			return null;
+		}
+
+		return [
+			'minutes' => $window['minutes'],
+			'requests' => $window['requests'],
+			'errors' => $window['errors'],
+			'averageMs' => self::averageMs(window: $window),
+		];
+	}//end summary()
+
+	/**
+	 * The length of the window between two snapshots in whole minutes, at least one.
+	 *
+	 * @param array<string, mixed> $previous The previous snapshot.
+	 * @param array<string, mixed> $current  The totals now.
+	 *
+	 * @return int
+	 */
+	private static function minutes(array $previous, array $current): int {
+		return max(1, (int) round(($current['at'] - $previous['at']) / 60));
+	}//end minutes()
 
 	/**
 	 * The stored outcomes, both false when there is no snapshot or no threshold.
@@ -186,12 +229,7 @@ class RequestAlertEvaluator {
 	 * @spec openspec/specs/production-observability/spec.md#requirement-nextcloud-dashboard-integration
 	 */
 	public function lastWindow(): ?array {
-		$decoded = json_decode($this->appConfig->getValueString(AppIdentity::APP_ID, self::SNAPSHOT_KEY, ''), true);
-		$window  = null;
-		if (is_array($decoded) === true) {
-			$window = ($decoded['lastWindow'] ?? null);
-		}
-
+		$window = ($this->storedSnapshot()['lastWindow'] ?? null);
 		if (is_array($window) === false) {
 			return null;
 		}
@@ -240,7 +278,20 @@ class RequestAlertEvaluator {
 			return null;
 		}
 
-		$rank  = (self::PERCENTILE * (float) $total);
+		return self::valueAtRank(buckets: $buckets, rank: (self::PERCENTILE * (float) $total));
+	}//end percentileMs()
+
+	/**
+	 * The value at a rank of the bucket counts, interpolated linearly inside its bucket.
+	 *
+	 * Above the largest bound it counts as that bound.
+	 *
+	 * @param array<int|string, int> $buckets Count per bound in ms.
+	 * @param float                  $rank    The rank, between 0 and the total count.
+	 *
+	 * @return float
+	 */
+	private static function valueAtRank(array $buckets, float $rank): float {
 		$lower = 0.0;
 		$seen  = 0.0;
 		foreach (RequestMetricsRecorder::DURATION_BUCKETS_MS as $bound) {
@@ -255,18 +306,18 @@ class RequestAlertEvaluator {
 		}
 
 		return $lower;
-	}//end percentileMs()
+	}//end valueAtRank()
 
 	/**
 	 * Judge the error rate of a window, alerting when it starts exceeding.
 	 *
-	 * @param array{requests: int, errors: int, sumMs: int, buckets: array<string, int>} $window      The window.
-	 * @param int                                                            $minutes     Its length.
-	 * @param bool                                                           $wasExceeded The previous outcome.
+	 * @param array{minutes: int, requests: int, errors: int, sumMs: int, buckets: array<string, int>} $window      The window.
+	 * @param bool                                                                         $wasExceeded The previous outcome.
 	 *
 	 * @return bool Whether it exceeds.
 	 */
-	private function judgeErrorRate(array $window, int $minutes, bool $wasExceeded): bool {
+	private function judgeErrorRate(array $window, bool $wasExceeded): bool {
+		$minutes   = $window['minutes'];
 		$threshold = $this->threshold(key: self::ERROR_RATE_KEY);
 		if ($threshold === null) {
 			return false;
@@ -275,12 +326,12 @@ class RequestAlertEvaluator {
 		$rate     = (100 * $window['errors'] / $window['requests']);
 		$exceeded = ($rate > $threshold);
 		if ($exceeded === true && $wasExceeded === false) {
-			$this->logger->warning(
-				'[Observability] error rate '.round($rate, 1).'% over the last '.$minutes.' minutes is over the alert threshold of '.$threshold.'%'
-			);
-			$this->alert(
-				subject: self::SUBJECT_ERROR_RATE,
-				parameters: ['ratePercent' => round($rate, 1), 'thresholdPercent' => $threshold, 'windowMinutes' => $minutes]
+			$this->alerter->raise(
+				alert: new RequestAlert(
+					subject: self::SUBJECT_ERROR_RATE,
+					parameters: ['ratePercent' => round($rate, 1), 'thresholdPercent' => $threshold, 'windowMinutes' => $minutes]
+				),
+				logLine: '[Observability] error rate '.round($rate, 1).'% over the last '.$minutes.' minutes is over the alert threshold of '.$threshold.'%'
 			);
 		}
 
@@ -290,13 +341,13 @@ class RequestAlertEvaluator {
 	/**
 	 * Judge the p95 response time of a window, alerting when it starts exceeding.
 	 *
-	 * @param array{requests: int, errors: int, sumMs: int, buckets: array<string, int>} $window      The window.
-	 * @param int                                                            $minutes     Its length.
-	 * @param bool                                                           $wasExceeded The previous outcome.
+	 * @param array{minutes: int, requests: int, errors: int, sumMs: int, buckets: array<string, int>} $window      The window.
+	 * @param bool                                                                         $wasExceeded The previous outcome.
 	 *
 	 * @return bool Whether it exceeds.
 	 */
-	private function judgeResponseTime(array $window, int $minutes, bool $wasExceeded): bool {
+	private function judgeResponseTime(array $window, bool $wasExceeded): bool {
+		$minutes   = $window['minutes'];
 		$threshold = $this->threshold(key: self::RESPONSE_TIME_KEY);
 		$p95       = self::percentileMs(buckets: $window['buckets']);
 		if ($threshold === null || $p95 === null) {
@@ -305,12 +356,13 @@ class RequestAlertEvaluator {
 
 		$exceeded = ($p95 > $threshold);
 		if ($exceeded === true && $wasExceeded === false) {
-			$this->logger->warning(
-				'[Observability] p95 response time '.round($p95).' ms over the last '.$minutes.' minutes is over the alert threshold of '.$threshold.' ms'
-			);
-			$this->alert(
-				subject: self::SUBJECT_RESPONSE_TIME,
-				parameters: ['p95Ms' => (int) round($p95), 'thresholdMs' => $threshold, 'windowMinutes' => $minutes]
+			$this->alerter->raise(
+				alert: new RequestAlert(
+					subject: self::SUBJECT_RESPONSE_TIME,
+					parameters: ['p95Ms' => (int) round($p95), 'thresholdMs' => $threshold, 'windowMinutes' => $minutes]
+				),
+				logLine: '[Observability] p95 response time '.round($p95).' ms over the last '.$minutes
+					.' minutes is over the alert threshold of '.$threshold.' ms'
 			);
 		}
 
@@ -334,13 +386,22 @@ class RequestAlertEvaluator {
 			}
 		}
 
+		return ['at' => $this->time->getTime(), 'requests' => $requests, 'errors' => $errors, 'sumMs' => $sumMs, 'buckets' => $this->bucketTotals()];
+	}//end currentTotals()
+
+	/**
+	 * The duration bucket counts now, summed over every route.
+	 *
+	 * @return array<string, int>
+	 */
+	private function bucketTotals(): array {
 		$buckets = [];
 		foreach ($this->store->bucketTotals() as $row) {
 			$buckets[$row['bucket']] = (($buckets[$row['bucket']] ?? 0) + $row['count']);
 		}
 
-		return ['at' => $this->time->getTime(), 'requests' => $requests, 'errors' => $errors, 'sumMs' => $sumMs, 'buckets' => $buckets];
-	}//end currentTotals()
+		return $buckets;
+	}//end bucketTotals()
 
 	/**
 	 * The difference between two snapshots, or null when there is no usable previous one.
@@ -350,25 +411,38 @@ class RequestAlertEvaluator {
 	 * @param array<string, mixed>                                                      $previous The previous snapshot.
 	 * @param array{at: int, requests: int, errors: int, sumMs: int, buckets: array<string, int>} $current  The totals now.
 	 *
-	 * @return array{requests: int, errors: int, sumMs: int, buckets: array<string, int>}|null
+	 * @return array{minutes: int, requests: int, errors: int, sumMs: int, buckets: array<string, int>}|null
 	 */
 	private static function window(array $previous, array $current): ?array {
 		if ($previous['at'] === null || $current['requests'] < $previous['requests'] || $current['errors'] < $previous['errors']) {
 			return null;
 		}
 
-		$buckets = [];
-		foreach ($current['buckets'] as $bound => $count) {
-			$buckets[(string) $bound] = max(0, ($count - (int) ($previous['buckets'][(string) $bound] ?? 0)));
-		}
-
 		return [
+			'minutes' => self::minutes(previous: $previous, current: $current),
 			'requests' => ($current['requests'] - $previous['requests']),
 			'errors' => ($current['errors'] - $previous['errors']),
 			'sumMs' => max(0, ($current['sumMs'] - $previous['sumMs'])),
-			'buckets' => $buckets,
+			'buckets' => self::bucketDelta(previous: $previous['buckets'], current: $current['buckets']),
 		];
 	}//end window()
+
+	/**
+	 * The bucket counts added since the previous snapshot, never below zero.
+	 *
+	 * @param array<string, int> $previous The previous bucket counts.
+	 * @param array<string, int> $current  The bucket counts now.
+	 *
+	 * @return array<string, int>
+	 */
+	private static function bucketDelta(array $previous, array $current): array {
+		$buckets = [];
+		foreach ($current as $bound => $count) {
+			$buckets[(string) $bound] = max(0, ($count - (int) ($previous[(string) $bound] ?? 0)));
+		}
+
+		return $buckets;
+	}//end bucketDelta()
 
 	/**
 	 * The stored snapshot, with `at` null when there is none.
@@ -377,27 +451,9 @@ class RequestAlertEvaluator {
 	 *     errorRateExceeded: bool, responseTimeExceeded: bool}
 	 */
 	private function snapshot(): array {
-		$decoded = json_decode($this->appConfig->getValueString(AppIdentity::APP_ID, self::SNAPSHOT_KEY, ''), true);
-		if (is_array($decoded) === false || is_int($decoded['at'] ?? null) === false) {
-			return [
-				'at' => null,
-				'requests' => 0,
-				'errors' => 0,
-				'sumMs' => 0,
-				'buckets' => [],
-				'errorRateExceeded' => false,
-				'responseTimeExceeded' => false,
-			];
-		}
-
-		$stored = [];
-		if (is_array($decoded['buckets'] ?? null) === true) {
-			$stored = $decoded['buckets'];
-		}
-
-		$buckets = [];
-		foreach ($stored as $bound => $count) {
-			$buckets[(string) $bound] = (int) $count;
+		$decoded = $this->storedSnapshot();
+		if (is_int($decoded['at'] ?? null) === false) {
+			return self::NO_SNAPSHOT;
 		}
 
 		return [
@@ -405,11 +461,45 @@ class RequestAlertEvaluator {
 			'requests' => (int) ($decoded['requests'] ?? 0),
 			'errors' => (int) ($decoded['errors'] ?? 0),
 			'sumMs' => (int) ($decoded['sumMs'] ?? 0),
-			'buckets' => $buckets,
+			'buckets' => self::storedBuckets(stored: ($decoded['buckets'] ?? null)),
 			'errorRateExceeded' => (($decoded['errorRateExceeded'] ?? false) === true),
 			'responseTimeExceeded' => (($decoded['responseTimeExceeded'] ?? false) === true),
 		];
 	}//end snapshot()
+
+	/**
+	 * The stored snapshot as decoded, empty when it is missing or unreadable.
+	 *
+	 * @return array<string, mixed>
+	 */
+	private function storedSnapshot(): array {
+		$decoded = json_decode($this->appConfig->getValueString(AppIdentity::APP_ID, self::SNAPSHOT_KEY, ''), true);
+		if (is_array($decoded) === false) {
+			return [];
+		}
+
+		return $decoded;
+	}//end storedSnapshot()
+
+	/**
+	 * The stored bucket counts keyed by bound, empty when they are unreadable.
+	 *
+	 * @param mixed $stored The decoded buckets.
+	 *
+	 * @return array<string, int>
+	 */
+	private static function storedBuckets(mixed $stored): array {
+		if (is_array($stored) === false) {
+			return [];
+		}
+
+		$buckets = [];
+		foreach ($stored as $bound => $count) {
+			$buckets[(string) $bound] = (int) $count;
+		}
+
+		return $buckets;
+	}//end storedBuckets()
 
 	/**
 	 * The two configured thresholds, each null when it is not set.
@@ -440,33 +530,4 @@ class RequestAlertEvaluator {
 
 		return (int) $value;
 	}//end threshold()
-
-	/**
-	 * Send one alert to every administrator; a delivery failure is logged, never thrown.
-	 *
-	 * @param string               $subject    The notification subject.
-	 * @param array<string, mixed> $parameters Its parameters.
-	 *
-	 * @return void
-	 */
-	private function alert(string $subject, array $parameters): void {
-		try {
-			$admins = $this->groups->get('admin');
-			if ($admins === null) {
-				return;
-			}
-
-			foreach ($admins->getUsers() as $user) {
-				$notification = $this->notifications->createNotification();
-				$notification->setApp(AppIdentity::APP_ID)
-					->setUser($user->getUID())
-					->setDateTime(new DateTime('@'.$this->time->getTime()))
-					->setObject(self::NOTIFICATION_OBJECT, $subject)
-					->setSubject($subject, $parameters);
-				$this->notifications->notify($notification);
-			}
-		} catch (Throwable $e) {
-			$this->logger->warning('[Observability] request alert could not be delivered: '.$e->getMessage());
-		}
-	}//end alert()
 }//end class

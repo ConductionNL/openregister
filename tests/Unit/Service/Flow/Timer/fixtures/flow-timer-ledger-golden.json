@@ -306,6 +306,21 @@
             "created": "2026-09-01T09:00:00+02:00"
         }
     ],
+    "testARungAnotherPassClaimsMidSweepIsSkippedNotFiredTwice ": [
+        {
+            "timer": 0,
+            "type": "armed",
+            "actor": null,
+            "reason": "Armed from anchor 2026-09-01T09:00:00+02:00.",
+            "priorFireAt": null,
+            "newFireAt": "2026-10-27T09:00:00+01:00",
+            "daysImpact": "NULL",
+            "basis": null,
+            "unrolledAt": null,
+            "rolledBy": null,
+            "created": "2026-09-01T09:00:00+02:00"
+        }
+    ],
     "testARungFireOnAnAbsentTaskFallsBackToRoleDescriptors ": [
         {
             "timer": 0,

@@ -69,7 +69,7 @@ class ExpiredObjectStore implements ExpiredObjectStoreInterface {
 	 */
 	public function optedInTables(): array {
 		$tables = [];
-		foreach ($this->sources->registers->findAll(_rbac: false, _multitenancy: false) as $register) {
+		foreach ($this->sources->registers->findAll(_multitenancy: false) as $register) {
 			if ($register instanceof Register === false) {
 				continue;
 			}

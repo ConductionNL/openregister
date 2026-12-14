@@ -29,6 +29,8 @@ use OCA\OpenRegister\Kernel\Contracts\Core\SchemaEvolutionInterface;
 use OCA\OpenRegister\Kernel\Contracts\Core\SchemaLookupInterface;
 use OCA\OpenRegister\Kernel\Contracts\Core\TenancyInterface;
 use OCA\OpenRegister\Service\CoreServiceBindings;
+use OCA\OpenRegister\Service\Organisation\OrganisationPlatformServices;
+use OCA\OpenRegister\Service\Organisation\OrganisationUserServices;
 use OCA\OpenRegister\Service\OrganisationService;
 use OCA\OpenRegister\Service\OrganisationServiceInterface;
 use OCA\OpenRegister\Service\RegisterScopedSchemaResolver;
@@ -111,13 +113,17 @@ final class TenancyAndSchemaPortsBindingTest extends TestCase {
 	private function tenancy(OrganisationMapperInterface $mapper): TenancyInterface {
 		return new OrganisationService(
 			organisationMapper: $mapper,
-			userSession: $this->createMock(IUserSession::class),
-			session: $this->createMock(ISession::class),
-			config: $this->createMock(IConfig::class),
-			appConfig: $this->createMock(IAppConfig::class),
-			groupManager: $this->createMock(IGroupManager::class),
-			userManager: $this->createMock(IUserManager::class),
-			logger: $this->createMock(LoggerInterface::class),
+			users: new OrganisationUserServices(
+				userSession: $this->createMock(IUserSession::class),
+				session: $this->createMock(ISession::class),
+				groupManager: $this->createMock(IGroupManager::class),
+				userManager: $this->createMock(IUserManager::class)
+			),
+			platform: new OrganisationPlatformServices(
+				config: $this->createMock(IConfig::class),
+				appConfig: $this->createMock(IAppConfig::class),
+				logger: $this->createMock(LoggerInterface::class)
+			)
 		);
 	}
 }

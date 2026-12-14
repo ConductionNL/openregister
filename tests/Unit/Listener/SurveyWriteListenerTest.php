@@ -222,6 +222,24 @@ class SurveyWriteListenerTest extends TestCase {
 	}//end testAnUpdatedAnswerSetKeepsItsVersion()
 
 	/**
+	 * An updated answer set that never named a version takes the survey's current one.
+	 *
+	 * @return void
+	 */
+	public function testAnUpdatedAnswerSetWithoutAVersionTakesTheSurveys(): void {
+		$this->records->method('schemaSlugOf')->willReturn(SurveyRecords::ANSWER_SET);
+		$this->records->method('survey')->willReturn(['id' => 's-1', 'anonymity' => 'attributed', 'version' => '3']);
+		$this->records->expects($this->never())->method('questions');
+
+		$stored = self::object(['survey' => 's-1', 'answers' => []], 'as-1');
+		$new = self::object(['survey' => 's-1', 'surveyVersion' => 9, 'answers' => []], 'as-1');
+
+		$this->listener->handle(new ObjectUpdatingEvent(newObject: $new, oldObject: $stored));
+
+		$this->assertSame(3, $new->getObject()['surveyVersion']);
+	}//end testAnUpdatedAnswerSetWithoutAVersionTakesTheSurveys()
+
+	/**
 	 * A submission without the required question is refused and names it.
 	 *
 	 * @return void

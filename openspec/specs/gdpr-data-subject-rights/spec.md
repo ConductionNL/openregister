@@ -143,14 +143,12 @@ hold cannot be resolved SHALL be counted as protected and named.
 - **GIVEN** a data subject present on twelve objects, four of them under retention
 - **WHEN** the erasure is previewed
 - **THEN** eight are reported as erasable, four as protected, and nothing is written
-- @e2e exclude {the PII index has no HTTP write door for objects, so an API spec would assert against an empty index; asserted in tests/Unit/Service/Gdpr/Erasure/ErasurePreviewServiceTest.php::testTheGemeenteCanAnswerTheSubjectHonestly}
 
 #### Scenario: an unresolvable hold is protected, not erased
 
 - **GIVEN** an object whose retention cannot be resolved
 - **WHEN** the preview runs
 - **THEN** it is counted as protected and named
-- @e2e exclude {resolution failure, covered by unit tests}
 
 ### Requirement: An erasure runs from an approved preview through the recorded destruction (REQ-DSR-002)
 
@@ -164,7 +162,6 @@ The audit of the erasure SHALL survive the erasure.
 - **GIVEN** an approved erasure preview
 - **WHEN** it runs
 - **THEN** each destroyed item has a destruction record naming the request
-- @e2e exclude {the destruction needs a subject in the PII index, which has no HTTP write door for objects; asserted in tests/Unit/Service/Gdpr/Erasure/ErasureRunnerTest.php::testOneDestructionPathOneRecord}
 
 #### Scenario: an unapproved erasure does not run
 
@@ -213,7 +210,6 @@ archival outcome, so the two cannot treat the same property differently.
 - **GIVEN** an archival anonymisation request naming properties outside the profile
 - **WHEN** it runs
 - **THEN** only the profile's properties are treated
-- @e2e exclude {service path, covered by unit tests}
 
 ### Requirement: The trail keeps the act and loses the values (REQ-AAO-006)
 
@@ -243,7 +239,6 @@ audit entry SHALL be altered.
 - **GIVEN** the same record with audit entries about other properties
 - **WHEN** it is anonymised
 - **THEN** those entries are unchanged
-- @e2e exclude {chain re-seal, covered by unit tests}
 
 ### Requirement: Discovery also finds records through schema-declared subject id fields
 
@@ -262,7 +257,6 @@ audit entry SHALL be altered.
 - **GIVEN** an enrolment whose `learnerId` is `5b1c-aaaa`
 - **WHEN** discovery runs for `5b1c` in `ilike` mode
 - **THEN** that enrolment is not returned through its declared field
-- @e2e exclude {matching rule; covered by a unit test}
 
 ### Requirement: Each discovered object records what included it
 
@@ -274,7 +268,6 @@ Results from the entity index and from the declared subject id fields SHALL be m
 - **WHEN** the subject's data is discovered
 - **THEN** the enrolment is listed once
 - **AND** it carries both `gdprEntities` and `subjectFields`
-- @e2e exclude {merge rule; covered by a unit test}
 
 ### Requirement: Declared-field results are scoped and held like entity-index results
 
@@ -286,14 +279,12 @@ RBAC, tenant scoping and legal holds SHALL apply to objects found through a decl
 - **WHEN** `erase()` runs for the subject in pseudonymise mode
 - **THEN** the two enrolments without a hold are pseudonymised through the audited write path
 - **AND** the held one is reported as held and left unchanged
-- @e2e exclude {service consumed by apps; covered by a unit test}
 
 #### Scenario: a record the handler may not read stays out
 
 - **GIVEN** an enrolment keyed on the subject in an organisation the handler does not belong to
 - **WHEN** the handler requests the subject's data
 - **THEN** that enrolment is not returned
-- @e2e exclude {authorisation; covered by a unit test with a real tenant fixture}
 
 ### Requirement: Discovery also finds drafts that carry the subject id
 
@@ -304,7 +295,6 @@ A draft holds half-filled form input, and its creation listeners are held until 
 - **GIVEN** a schema that declares `learnerId` as a subject id field, and a draft enrolment whose `learnerId` is the subject
 - **WHEN** the handler requests the subject's data
 - **THEN** the declared-field search asks for drafts too and the draft enrolment is among the hits
-- @e2e exclude {service consumed by apps; pinned by SubjectDeclaredFieldIndexTest::testADeclaringSchemaIsSearchedInEachRegisterScoped}
 
 ### Requirement: A data-subject request also finds the subject in drafts
 
@@ -315,21 +305,18 @@ The entity index is filled by the detector when an object is created or updated,
 - **GIVEN** a draft whose `note` reads `Bel jan@example.nl terug`, and no index entry for it
 - **WHEN** the handler requests the data of `jan@example.nl`
 - **THEN** the draft is among the hits with that note as a matched value of category `draft`
-- @e2e exclude {service consumed by apps; pinned by SubjectDraftTextIndexTest::testEveryTablesDraftsAreReadScopedAndTheHoldingValuesReturned}
 
 #### Scenario: an exact request does not match part of a word
 
 - **GIVEN** drafts named `Janssen` and `Jan de Vries`
 - **WHEN** the handler requests `jan` in `exact` mode
 - **THEN** only `Jan de Vries` is returned; in `ilike` mode both are
-- @e2e exclude {service consumed by apps; pinned by SubjectDraftTextIndexTest::testExactIsAWholeWordAndIlikeASubstring}
 
 #### Scenario: a published record that mentions the subject is not a draft hit
 
 - **GIVEN** a published object whose free-text `note` mentions the subject, and no index entry for it
 - **WHEN** the handler previews an erasure for that subject
 - **THEN** the draft pass does not read that object and it is not among the hits, so a whole-object erasure does not destroy it
-- @e2e exclude {service consumed by apps; pinned by SubjectDraftTextIndexTest::testTheSearchAsksTheLensForDraftsAlone}
 
 ### Requirement: A removed draft leaves no values in the audit trail
 

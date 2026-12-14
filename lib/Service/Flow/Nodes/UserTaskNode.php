@@ -62,6 +62,7 @@ declare(strict_types=1);
 
 namespace OCA\OpenRegister\Service\Flow\Nodes;
 
+use OCA\OpenRegister\Db\Task;
 use OCA\OpenRegister\Service\Flow\Timer\FlowTimerAct;
 use OCA\OpenRegister\Service\Flow\FlowNodeCall;
 use OCA\OpenRegister\Service\Flow\FlowNodeResumeState;
@@ -413,20 +414,7 @@ class UserTaskNode implements IFlowNode, UserTaskNodeInterface, IFlowNodeConfigK
 	 * @spec openspec/specs/flow-user-task-node/spec.md#requirement-a-user-task-step-creates-exactly-one-task-and-suspends-the-run
 	 */
 	private function answerFromTask(UserTaskStep $step, string $taskUuid): array {
-		$task = $this->bridge->taskOrNull(uuid: $taskUuid);
-		if ($task === null) {
-			// The row this run was waiting on is gone. Waiting further would
-			// wait forever; carrying on would invent an answer. Fail the step
-			// and let the author's onError policy decide.
-			throw new RuntimeException(sprintf('Task %s, which this step was waiting on, no longer exists.', $taskUuid));
-		}
-
-		if ($task->isInTerminalState() === false) {
-			// Claimed, reassigned, delegated, nudged: none of those is an
-			// answer. Suspend again, and do NOT touch the slot: askedAt stays
-			// what it was.
-			throw $this->suspension(config: $step->config, items: $step->items);
-		}
+		$task = $this->terminalTask(step: $step, taskUuid: $taskUuid);
 
 		// A terminal read with no signal in hand means the completion's wake
 		// never arrived — refused by the assignee guard, or lost — and the
@@ -444,6 +432,38 @@ class UserTaskNode implements IFlowNode, UserTaskNodeInterface, IFlowNodeConfigK
 
 		return $this->placeOutcome(step: $step, bag: $bag);
 	}//end answerFromTask()
+
+	/**
+	 * The task held in this node's slot, once it has reached a terminal state.
+	 *
+	 * @param UserTaskStep $step     The items and configuration.
+	 * @param string       $taskUuid The task held in this node's slot.
+	 *
+	 * @return Task The terminal task.
+	 *
+	 * @throws RuntimeException When the task no longer exists.
+	 * @throws FlowSuspension   While the task is not terminal.
+	 *
+	 * @spec openspec/specs/flow-user-task-node/spec.md#requirement-a-user-task-step-creates-exactly-one-task-and-suspends-the-run
+	 */
+	private function terminalTask(UserTaskStep $step, string $taskUuid): Task {
+		$task = $this->bridge->taskOrNull(uuid: $taskUuid);
+		if ($task === null) {
+			// The row this run was waiting on is gone. Waiting further would
+			// wait forever; carrying on would invent an answer. Fail the step
+			// and let the author's onError policy decide.
+			throw new RuntimeException(sprintf('Task %s, which this step was waiting on, no longer exists.', $taskUuid));
+		}
+
+		if ($task->isInTerminalState() === false) {
+			// Claimed, reassigned, delegated, nudged: none of those is an
+			// answer. Suspend again, and do NOT touch the slot: askedAt stays
+			// what it was.
+			throw $this->suspension(config: $step->config, items: $step->items);
+		}
+
+		return $task;
+	}//end terminalTask()
 
 	/**
 	 * Stop the run on a rejection, when the flow opted in with `failOnReject`.
@@ -511,16 +531,59 @@ class UserTaskNode implements IFlowNode, UserTaskNodeInterface, IFlowNodeConfigK
 	 * @spec openspec/specs/flow-user-task-node/spec.md#requirement-a-user-task-step-creates-exactly-one-task-and-suspends-the-run
 	 */
 	private function createTask(UserTaskStep $step, FlowNodeResumeState $resume): void {
-		$context = $step->context;
-		$config  = $step->config;
+		$runUuid = $this->runUuidOf(context: $step->context);
+		$this->performers->refuseIfNobodyHoldsThem(config: $step->config);
+
+		$task = $this->bridge->createTask(
+			data: $this->newTaskData(step: $step),
+			runUuid: $runUuid,
+			nodeId: $resume->nodeId(),
+			actor: $this->actingIdentity(context: $step->context)
+		);
+
+		$this->askAndArm(step: $step, task: $task);
+
+		// Written ONCE. A heartbeat re-enters execute() and finds the uuid
+		// held, so it never reaches this line again; askedAt therefore records
+		// when somebody was first asked, not when the run last checked.
+		$resume->merge(
+			values: $this->config->slotValues(step: $step, taskUuid: (string)$task->getUuid())
+		);
+
+	}//end createTask()
+
+	/**
+	 * The uuid of the persisted run this step belongs to.
+	 *
+	 * @param array<string, mixed> $context The run context.
+	 *
+	 * @return string The run uuid.
+	 *
+	 * @throws RuntimeException Outside a persisted run, where the task could not carry it.
+	 *
+	 * @spec openspec/specs/flow-user-task-node/spec.md#requirement-a-user-task-step-creates-exactly-one-task-and-suspends-the-run
+	 */
+	private function runUuidOf(array $context): string {
 		$runUuid = trim((string)($context[FlowRunContext::CONTEXT_RUN] ?? ($context['runUuid'] ?? '')));
 		if ($runUuid === '') {
 			throw new RuntimeException('openregister.user-task cannot create a task outside a persisted run: the task must carry the run uuid.');
 		}
 
-		$this->performers->refuseIfNobodyHoldsThem(config: $config);
+		return $runUuid;
+	}//end runUuidOf()
 
-		$data = $this->config->taskData(step: $step, nodeType: $this->getId());
+	/**
+	 * The fields of the task this step creates, with the performers' evidence and its anchor.
+	 *
+	 * @param UserTaskStep $step The items (the first is the representative), configuration and run context.
+	 *
+	 * @return array<string, mixed> The task data.
+	 *
+	 * @spec openspec/specs/flow-user-task-node/spec.md#requirement-a-user-task-step-creates-exactly-one-task-and-suspends-the-run
+	 */
+	private function newTaskData(UserTaskStep $step): array {
+		$config = $step->config;
+		$data   = $this->config->taskData(step: $step, nodeType: $this->getId());
 
 		// Who the performers resolved to NOW, kept as evidence in `metadata`
 		// only: the answer guard resolves again when somebody answers, and must.
@@ -540,18 +603,23 @@ class UserTaskNode implements IFlowNode, UserTaskNodeInterface, IFlowNodeConfigK
 		// `attachTo` the task hangs on whatever record the step was raised from;
 		// with it, the task hangs on the object the AUTHOR named, which may be
 		// one no item in this stream carries.
-		$data = array_merge(
+		return array_merge(
 			$data,
-			($this->subjects?->anchorFor(context: $context, role: (string)($config['attachTo'] ?? '')) ?? [])
+			($this->subjects?->anchorFor(context: $step->context, role: (string)($config['attachTo'] ?? '')) ?? [])
 		);
+	}//end newTaskData()
 
-		$task = $this->bridge->createTask(
-			data: $data,
-			runUuid: $runUuid,
-			nodeId: $resume->nodeId(),
-			actor: $this->actingIdentity(context: $context)
-		);
-
+	/**
+	 * Ask any agent performer, and arm the deadline, for the task just created.
+	 *
+	 * @param UserTaskStep $step The items, configuration, run context and node id.
+	 * @param Task         $task The task just created.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/flow-user-task-node/spec.md#requirement-a-user-task-step-creates-exactly-one-task-and-suspends-the-run
+	 */
+	private function askAndArm(UserTaskStep $step, Task $task): void {
 		// ARM THE DEADLINE, if this node declares one. Nothing else in the
 		// engine did: `FlowTimerService::arm()` had no production caller at
 		// all, so a node could describe an SLA and no clock ever started.
@@ -568,20 +636,12 @@ class UserTaskNode implements IFlowNode, UserTaskNodeInterface, IFlowNodeConfigK
 			binding: [
 				'subjectType' => 'task',
 				'subjectUuid' => (string)$task->getUuid(),
-				'runUuid' => $runUuid,
-				'nodeId' => $resume->nodeId(),
+				'runUuid' => $this->runUuidOf(context: $step->context),
+				'nodeId' => $step->nodeId,
 				'appId' => 'openregister',
 			]
 		);
-
-		// Written ONCE. A heartbeat re-enters execute() and finds the uuid
-		// held, so it never reaches this line again; askedAt therefore records
-		// when somebody was first asked, not when the run last checked.
-		$resume->merge(
-			values: $this->config->slotValues(step: $step, taskUuid: (string)$task->getUuid())
-		);
-
-	}//end createTask()
+	}//end askAndArm()
 
 	/**
 	 * Arm a business timer for the task this node just created.

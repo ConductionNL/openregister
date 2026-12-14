@@ -20,14 +20,12 @@ schemas; the caller SHALL also hold the role permitting the action.
 - **AND** they attempt to create, update, or delete a register in that org
 - **THEN** the operation is rejected with HTTP 403
 - **AND** no register row is written
-- @e2e exclude {no screen: entity RBAC needs the rbac_entity_enforcement app config, which no page sets; the object and schema pages do not evaluate rights, they show the API's refusal; asserted by MultiTenancyRbacDenialTest::testAConfiguredPolicyDeniesAUserOutsideTheAllowedGroups and RegisterSchemaRbacTest::testRegisterInsertInvokesRbacGuardWithCreateAction}
 
 #### Scenario: Role-holder succeeds
 
 - **WHEN** an authenticated user holds the schema-write role for the organisation
 - **AND** they update a schema in that org
 - **THEN** the operation succeeds
-- @e2e exclude {no screen: entity RBAC needs the rbac_entity_enforcement app config, which no page sets; asserted by AuthorizationRbacScenariosTest::testAMemberHoldingTheSchemaWriteRoleUpdatesASchemaInTheirOrganisation and its counterpart testTheSameMemberWithoutTheRoleIsRefusedBeforeTheUpdateProceeds}
 
 #### Scenario: Internal bypass is explicit, not global
 
@@ -158,7 +156,6 @@ it removed.
 - **GIVEN** that listing
 - **WHEN** the administrator revokes everything
 - **THEN** each grant is removed and one audit entry names all of them
-- @e2e exclude {the act removes real grants across the instance, so an API spec would have to seed and then destroy another account's access; asserted in tests/Unit/Service/Rbac/ReachRevocationServiceTest.php::testTheRevocationIsRecordedInFull}
 
 ### Requirement: A grant to a principal outside the organisation carries an end date (REQ-DSR-005)
 
@@ -178,7 +175,7 @@ organisation and SHALL stay attributed.
 - **GIVEN** an external grant that lapses
 - **WHEN** the objects they wrote on are read
 - **THEN** their contributions are present and attributed, and they can no longer reach them
-- @e2e exclude {the lapse happens over time, so it needs a clock fixture; asserted in tests/Unit/Service/Rbac/ExternalGrantGuardTest.php::testTheWorkSurvivesTheAccess}
+- @e2e exclude {timing: the grant lapses when the clock passes its end date, which a page cannot advance; asserted in tests/Unit/Service/Rbac/ExternalGrantGuardTest.php::testTheWorkSurvivesTheAccess}
 
 ### Requirement: Export is its own permission verb (REQ-EXP-001)
 
@@ -205,7 +202,7 @@ granted, so that no existing instance loses a working export silently.
 - **GIVEN** an instance upgraded from before this change
 - **WHEN** a principal who could export before exports
 - **THEN** it succeeds
-- @e2e exclude {migration behaviour, covered by unit tests}
+- @e2e exclude {migration rule: the upgrade path from an instance older than this change cannot be reproduced on a fresh test instance}
 
 ### Requirement: The owner sentinel limits an action to the record's owner
 
@@ -233,7 +230,7 @@ users for that action on rows whose `field` equals `value`, where the value
 - **GIVEN** a schema `melding` with `conditions.read: { "field": "behandelaar", "operator": "equals", "value": "@user.uid" }`
 - **WHEN** user Carla lists `GET /api/objects/{register}/melding`
 - **THEN** the list holds exactly the meldingen whose `behandelaar` is `carla`
-- @e2e exclude {specified only; covered by MagicRbacHandlerTest in task 1.2}
+- @e2e exclude an HTTP contract with no screen of its own; Playwright tests the UI only, the API check is Newman's job
 
 ### Requirement: The capabilities document states the enforced scope kinds
 
@@ -247,7 +244,7 @@ only in a build that enforces all three.
 - **WHEN** buildiq reads `GET /ocs/v2.php/cloud/capabilities`
 - **THEN** `openregister.authorization.scopes` lists `group`, `creator` and `condition`
 - **AND** buildiq's access editor offers "only their own records" and a condition
-- @e2e exclude {specified only; the capability is asserted in Newman in task 2.1}
+- @e2e exclude an HTTP contract with no screen of its own; Playwright tests the UI only, the API check is Newman's job
 
 ### Requirement: An export about one object evaluates row grants against it (REQ-EXP-002)
 

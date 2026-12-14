@@ -99,7 +99,7 @@ final class MagicColumnDefaults {
 	 * @return bool True for a property column with a scalar (or no) default.
 	 */
 	private function concerns(TableStructureSync $sync, string $columnName, array $columnDef): bool {
-		if (str_starts_with($columnName, '_') === true || ($columnDef['autoincrement'] ?? false) === true) {
+		if ($this->isPropertyColumn(columnName: $columnName, columnDef: $columnDef) === false) {
 			return false;
 		}
 
@@ -112,6 +112,18 @@ final class MagicColumnDefaults {
 
 		return $sync->isPostgres === true || in_array($liveType, self::MYSQL_NO_DEFAULT, true) === false;
 	}//end concerns()
+
+	/**
+	 * Whether a column holds a schema property: not a `_` metadata column, not an autoincrement key.
+	 *
+	 * @param string $columnName The physical column name.
+	 * @param array  $columnDef  The required definition.
+	 *
+	 * @return bool
+	 */
+	private function isPropertyColumn(string $columnName, array $columnDef): bool {
+		return str_starts_with($columnName, '_') === false && ($columnDef['autoincrement'] ?? false) !== true;
+	}//end isPropertyColumn()
 
 	/**
 	 * The live default as a plain value: null for none, else the unquoted,
@@ -130,21 +142,44 @@ final class MagicColumnDefaults {
 		}
 
 		$text = trim((string)$raw);
-		if ($text === '' || strtoupper($text) === 'NULL' || preg_match('/^NULL::/i', $text) === 1) {
+		if ($this->isNoDefault(text: $text) === true) {
 			return null;
 		}
 
-		$text = (string)preg_replace('/::[a-z_ ."]+(\([0-9, ]+\))?(\[\])?$/i', '', $text);
-		if (preg_match("/^\((.*)\)$/s", $text, $match) === 1) {
-			$text = $match[1];
-		}
-
+		$text = $this->withoutCast(text: $text);
 		if (preg_match("/^'(.*)'$/s", $text, $match) === 1) {
 			return str_replace("''", "'", $match[1]);
 		}
 
 		return $text;
 	}//end liveDefault()
+
+	/**
+	 * Whether a reported default means "no default": empty, `NULL` or a cast `NULL::...`.
+	 *
+	 * @param string $text The trimmed column_default text.
+	 *
+	 * @return bool
+	 */
+	private function isNoDefault(string $text): bool {
+		return $text === '' || strtoupper($text) === 'NULL' || preg_match('/^NULL::/i', $text) === 1;
+	}//end isNoDefault()
+
+	/**
+	 * A reported default without its PostgreSQL type cast and without one pair of wrapping parentheses.
+	 *
+	 * @param string $text The trimmed column_default text.
+	 *
+	 * @return string
+	 */
+	private function withoutCast(string $text): string {
+		$text = (string)preg_replace('/::[a-z_ ."]+(\([0-9, ]+\))?(\[\])?$/i', '', $text);
+		if (preg_match("/^\((.*)\)$/s", $text, $match) === 1) {
+			return $match[1];
+		}
+
+		return $text;
+	}//end withoutCast()
 
 	/**
 	 * Whether the live default already is the wanted one.
@@ -154,23 +189,48 @@ final class MagicColumnDefaults {
 	 *
 	 * @return bool True when no statement is needed.
 	 */
-	private function matches(mixed $wanted, ?string $live): bool {
+	private function matches(mixed $wanted, string|null $live): bool {
 		if ($wanted === null || $live === null) {
-			return $wanted === null && $live === null;
+			// Both null, or one is set and the other is not.
+			return $wanted === $live;
 		}
 
 		if (is_bool($wanted) === true) {
-			$truth = ['true' => true, 't' => true, '1' => true, "b'1'" => true, 'false' => false, 'f' => false, '0' => false, "b'0'" => false];
-
-			return ($truth[strtolower($live)] ?? null) === $wanted;
+			return $this->boolDefaultIs(wanted: $wanted, live: $live);
 		}
 
-		if ((is_int($wanted) === true || is_float($wanted) === true) && is_numeric($live) === true) {
+		if ($this->isNumberPair(wanted: $wanted, live: $live) === true) {
 			return (float)$live === (float)$wanted;
 		}
 
 		return $live === (string)$wanted;
 	}//end matches()
+
+	/**
+	 * Whether a live default spells the wanted boolean (`true`/`t`/`1`/`b'1'` or their false forms).
+	 *
+	 * @param bool   $wanted The schema's boolean default.
+	 * @param string $live   The live default.
+	 *
+	 * @return bool
+	 */
+	private function boolDefaultIs(bool $wanted, string $live): bool {
+		$truth = ['true' => true, 't' => true, '1' => true, "b'1'" => true, 'false' => false, 'f' => false, '0' => false, "b'0'" => false];
+
+		return ($truth[strtolower($live)] ?? null) === $wanted;
+	}//end boolDefaultIs()
+
+	/**
+	 * Whether a numeric schema default meets a numeric live default, so they compare as numbers.
+	 *
+	 * @param mixed  $wanted The schema's default.
+	 * @param string $live   The live default.
+	 *
+	 * @return bool
+	 */
+	private function isNumberPair(mixed $wanted, string $live): bool {
+		return (is_int($wanted) === true || is_float($wanted) === true) && is_numeric($live) === true;
+	}//end isNumberPair()
 
 	/**
 	 * Set or drop one column's default.

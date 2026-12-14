@@ -10,6 +10,8 @@ import type { APIRequestContext, Page } from '@playwright/test'
  *
  * @e2e deletion::restore-with-related-records
  * @e2e deletion::a-restore-never-overwrites-a-field-changed-since
+ * @e2e deletion-audit-trail::the-manager-sees-what-will-come-back
+ * @e2e deletion-audit-trail::a-later-edit-is-not-overwritten
  *
  * A lead with two activities that cascade on its delete and two contacts whose
  * `lead` is set to null on it. The lead is deleted: the activities go with it

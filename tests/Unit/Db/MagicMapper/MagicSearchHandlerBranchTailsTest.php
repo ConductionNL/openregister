@@ -87,6 +87,7 @@ use ReflectionMethod;
  * @uses   \OCA\OpenRegister\Db\MagicMapper\MagicUnaccentProbe
  * @uses   \OCA\OpenRegister\Service\Search\SearchTermNode
  * @uses   \OCA\OpenRegister\Service\Search\SearchTermParser
+ * @uses \OCA\OpenRegister\Db\MagicMapper\BoundQueryColumn
  */
 final class MagicSearchHandlerBranchTailsTest extends TestCase {
 

@@ -190,6 +190,24 @@ final class BaserowBaseReaderTest extends TestCase {
 		$this->assertSame(BaseColumn::TYPE_DATE, $types['Dag']);
 	}
 
+	public function testARowWithoutAnIdIsKeyedByItsPositionAndMalformedEntriesAreSkipped(): void {
+		$export = [[
+			'type' => 'database',
+			'name' => 'Losse',
+			'tables' => [[
+				'id' => 1,
+				'name' => 'Lijst',
+				'fields' => ['not a field', ['id' => 10, 'type' => 'text', 'name' => 'Naam', 'primary' => true], ['id' => 11, 'type' => 'formula', 'name' => 'Som']],
+				'rows' => ['not a row', ['field_10' => 'eerste'], ['id' => 7, 'field_10' => 'zevende']],
+			]],
+		]];
+
+		$table = (new BaserowBaseReader())->read($this->fileWith((string) json_encode($export)))->table('Lijst');
+
+		$this->assertSame(['Naam'], array_map(static fn (BaseColumn $column): string => $column->name, $table->columns));
+		$this->assertSame(['0' => ['Naam' => 'eerste'], '7' => ['Naam' => 'zevende']], $table->rows);
+	}
+
 	private function fileWith(string $contents): string {
 		$path = (string) tempnam(sys_get_temp_dir(), 'base');
 		file_put_contents($path, $contents);

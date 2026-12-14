@@ -84,7 +84,7 @@ use RuntimeException;
 #[UsesClass(\OCA\OpenRegister\Contract\SavePolicy::class)]
 #[UsesClass(\OCA\OpenRegister\Db\ObjectEntity::class)]
 #[UsesClass(\OCA\OpenRegister\Db\Schema::class)]
-#[UsesClass(\OCA\OpenRegister\Db\Schema\PropertyAuthorization::class)]
+#[UsesClass(\OCA\OpenRegister\Kernel\Contracts\PropertyAuthorization::class)]
 #[UsesClass(\OCA\OpenRegister\Event\ObjectsMergedEvent::class)]
 #[UsesClass(\OCA\OpenRegister\Kernel\Contracts\MergeInstruction::class)]
 #[UsesClass(\OCA\OpenRegister\Service\Merge\RoundTripDates::class)]

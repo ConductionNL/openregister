@@ -817,20 +817,17 @@ This Requirement makes the existing substitution behaviour normative AND documen
 When ownership is `decider` for the relation's schema (from `x-openregister-review`, read from the relation's own schema or, for a relation on a file, from the schema of the object the file belongs to) or, for a schema that declares none or a relation on neither an object nor a file, from the instance default (`anonymisationReview` in the file settings); a relation on a file that belongs to no object, or whose owning object cannot be determined, SHALL be read as `decider` with `hideOthers` and no supervisors, never the instance default (Ruben, 8 Dec 2026, #4692), `PATCH /api/entity-relations/{id}` on a relation whose current decision object (REQ-DEC-001) was taken by someone else SHALL be refused with 403 `{error: "decision-owned", decision, decidedBy, decidedAt}` unless the caller is the decider, a member of a configured supervisor group, an administrator, or allowed by the app that owns the subject (REQ-DEC-002). The refusal SHALL NOT carry the verdict or the note, and under `hideOthers` (REQ-ROD-002) it SHALL carry neither `decidedBy` nor `decidedAt`: it says only that the decision belongs to another reviewer. A relation without a decision SHALL be decided by any caller who passes the existing subject write check. The decision note (`decisionNote` in the body, stored as the decision's `note`) SHALL follow the same rule. When ownership is `open` behaviour SHALL be as today. A declaration whose ownership is neither `open` nor `decider`, whose supervisors are not a list of group ids, or whose `hideOthers` is not a boolean SHALL be refused at schema save with 422; an ownership that is unreadable at run time SHALL be read as `decider`.
 
 #### Scenario: a second reviewer cannot overwrite the first
-<!-- @e2e exclude Covered by PHPUnit DecisionOwnershipTest::testASecondReviewerIsRefused through EntityRelationsController::update; the Newman sequence of task 1.3 runs it through the route. -->
 - **GIVEN** a schema with ownership `decider` and supervisors `woo-coordinator`, and a name `j.devries` decided to redact under `5.1.2e`
 - **WHEN** reviewer `p.bakker`, who may write the document, changes it to release
 - **THEN** the change is refused, naming `j.devries` and the moment of the decision, and the relation is unchanged
 
 #### Scenario: the coordinator may change it
-<!-- @e2e exclude Covered by PHPUnit DecisionOwnershipTest::testASupervisorMayChangeAnotherReviewersDecision through EntityRelationsController::update. -->
 
 - **GIVEN** the same decision
 - **WHEN** a member of `woo-coordinator` changes it
 - **THEN** a new decision is stored with the coordinator as `decidedBy`, superseding the first, and the audit row of the relation records the change
 
 #### Scenario: an undecided occurrence is open to any reviewer
-<!-- @e2e exclude Covered by PHPUnit DecisionOwnershipTest::testAnUndecidedRelationIsOpen. -->
 
 - **GIVEN** a relation with no decision
 - **WHEN** `p.bakker` decides it
@@ -846,14 +843,12 @@ When `hideOthers` is on, every endpoint that returns entity relations (`gdprEnti
 - **THEN** all ten are listed, the four show as already decided without the decision or its ground, and the other six are open
 
 #### Scenario: hidden fields do not leak through another endpoint
-<!-- @e2e exclude Covered by PHPUnit HiddenDecisionTest::testEveryRelationEndpointMasks, which enumerates the controllers returning EntityRelation by reflection. -->
 
 - **GIVEN** `hideOthers` on
 - **WHEN** a reviewer reads relations through any endpoint that returns them
 - **THEN** no response carries another reviewer's `decidedBy`, `decisionNote` or `bases`
 
 #### Scenario: a refused change under hideOthers names no one
-<!-- @e2e exclude Covered by PHPUnit DecisionOwnershipTest::testUnderHideOthersTheRefusalNamesNoDecider. -->
 
 - **GIVEN** ownership `decider` with `hideOthers` on, and `j.devries` decided an occurrence
 - **WHEN** `p.bakker` tries to change that decision
@@ -864,7 +859,6 @@ When `hideOthers` is on, every endpoint that returns entity relations (`gdprEnti
 An object schema whose authorization block holds `update: ["@creator", "<group>"]` SHALL refuse an update by a user who is neither the object's creator nor a member of the group, and `read: ["@creator", "<group>"]` SHALL keep the object out of that user's lists and reads, as `access-owner-and-condition-scopes` specifies.
 
 #### Scenario: one reviewer cannot edit another's assessment
-<!-- @e2e exclude Covered by PHPUnit AssessmentOwnershipTest::testASecondReviewerCannotEditTheFirstsAssessment on a wooAssessment-shaped fixture schema. -->
 
 - **GIVEN** a fixture schema shaped like `wooAssessment` with `update: ["@creator", "woo-coordinator"]` and an assessment created by `j.devries`
 - **WHEN** `p.bakker` updates it
@@ -993,21 +987,18 @@ Because the emitted number changes from the global `e.id` to a scope-local numbe
 The substitution map SHALL allow, per entity type, either the placeholder (the default) or a mask form read from the file setting `anonymisation.maskForms`: `first` with `n` (keep the first n characters, mask the rest with `*`), `last` with `n` (keep the last n), `email-local` (mask the local part of an address, keep `@` and the domain), or `generalise` (a date to its year, a Dutch postcode to its four digits). A mask that would leave the whole value or more than half of its characters visible SHALL fall back to the placeholder. An unknown form or an `n` below 1 SHALL be refused with 400 when the setting is saved. `PdfTextReplacer` and the office replacers SHALL emit the masked value verbatim.
 
 #### Scenario: an IBAN keeps its last four characters
-<!-- @e2e exclude Substitution map unit; covered by PHPUnit MaskFormTest::testLastFourOfAnIban. -->
 
 - **GIVEN** `anonymisation.maskForms` sets IBAN to `last` with n 4
 - **WHEN** a PDF containing `NL91ABNA0417164300` is anonymised
 - **THEN** the output text reads `**************4300` at that place
 
 #### Scenario: an e-mail address keeps its domain
-<!-- @e2e exclude Substitution map unit; covered by PHPUnit MaskFormTest::testEmailLocalPartIsMasked. -->
 
 - **GIVEN** EMAIL set to `email-local`
 - **WHEN** `j.jansen@gemeente.nl` is anonymised
 - **THEN** the output reads `********@gemeente.nl`
 
 #### Scenario: a short value is never half shown
-<!-- @e2e exclude Substitution map unit; covered by PHPUnit MaskFormTest::testAMaskThatWouldRevealTooMuchFallsBack. -->
 
 - **GIVEN** PHONE set to `last` with n 4
 - **WHEN** a detected value of six characters is anonymised
@@ -1029,14 +1020,12 @@ When an occurrence's `EntityRelation::$bases` holds one or more grounds, the emi
 - @e2e exclude backend behaviour with no screen of its own (entity-relation API, mapper, matcher or anonymise service); asserted by PlaceholderGroundTest::testAGroundIsPrintedInThePlaceholder
 
 #### Scenario: no ground, no change
-<!-- @e2e exclude Substitution map unit; covered by PHPUnit PlaceholderGroundTest::testNoBasesKeepsThePlaceholder. -->
 
 - **GIVEN** a relation with `bases` null
 - **WHEN** it is anonymised
 - **THEN** the placeholder is `[PERSOON: 1]`
 
 #### Scenario: the residual check still sees a leak
-<!-- @e2e exclude Residual parser unit; covered by PHPUnit PlaceholderGroundTest::testTheResidualCheckParsesTheExtendedForm. -->
 
 - **GIVEN** an output holding `[PERSOON: 1; 5.1.2e]` and one unreplaced occurrence of the name
 - **WHEN** the residual check runs

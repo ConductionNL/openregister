@@ -816,7 +816,7 @@
                 "[FacetHandler] Failed to get facetable fields from schema properties",
                 {
                     "error": "properties unreadable",
-                    "schemaId": "unknown"
+                    "schemaId": 9
                 }
             ]
         ],

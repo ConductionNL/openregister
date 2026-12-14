@@ -48,8 +48,8 @@ public function __construct(
 ) {}
 
 // In your method:
-$registers = $this->registerService->findAllSerialized(
-    _extend: ['schemas', '@self.stats'],
+$registers = $this->registerService->searchRegistersSerialized(
+    search: new RegisterSearch(query: ListQuery::unbounded(), extend: ['schemas', '@self.stats']),
 );
 
 foreach ($registers as $register) {
@@ -76,10 +76,8 @@ $registerArr = $this->registerService->findSerialized(
 );
 
 // Serialize all registers with pagination:
-$registersArr = $this->registerService->findAllSerialized(
-    limit: 25,
-    offset: 0,
-    _extend: ['schemas', '@self.stats'],
+$registersArr = $this->registerService->searchRegistersSerialized(
+    search: new RegisterSearch(query: new ListQuery(limit: 25, offset: 0), extend: ['schemas', '@self.stats']),
     _multitenancy: false
 );
 ```
@@ -92,6 +90,6 @@ The entity-returning `findAll()` / `find()` methods keep their current signature
 
 ## Related
 
-- `RegisterService::findAllSerialized()` / `::findSerialized()` — orchestrate DB queries and delegate to this serializer.
-- `RegistersController::index()` — uses `findAllSerialized()` since the refactor; no longer contains inline expansion logic.
+- `RegisterService::searchRegistersSerialized()` / `::findSerialized()` — orchestrate DB queries and delegate to this serializer.
+- `RegistersController::index()` — uses `searchRegistersSerialized()` since the refactor; no longer contains inline expansion logic.
 - `Register::jsonSerialize()` — unchanged; always returns schemas as an array of IDs. Expansion is a serializer concern.

@@ -22,10 +22,8 @@ declare(strict_types=1);
 namespace OCA\OpenRegister\Tests\Unit\Architecture;
 
 use OCA\OpenRegister\Kernel\Contracts\Core\SchemaReferenceResolverInterface;
-use OCA\OpenRegister\Kernel\Contracts\Core\UnconditionalAdmissionInterface;
 use OCA\OpenRegister\Service\CoreServiceBindings;
 use OCA\OpenRegister\Service\Object\SaveObject\RelationCascadeHandler;
-use OCA\OpenRegister\Service\Rbac\ObjectScopeResolver;
 use PHPUnit\Framework\TestCase;
 use ReflectionClass;
 
@@ -48,7 +46,6 @@ final class NotificationsCorePortsTest extends TestCase {
 	 */
 	private const PORTS = [
 		RelationCascadeHandler::class => SchemaReferenceResolverInterface::class,
-		ObjectScopeResolver::class => UnconditionalAdmissionInterface::class,
 	];
 
 	/**

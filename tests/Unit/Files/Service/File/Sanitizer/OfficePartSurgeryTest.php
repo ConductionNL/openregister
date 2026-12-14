@@ -129,6 +129,26 @@ class OfficePartSurgeryTest extends TestCase {
 		$this->assertSame([], $mask->unmaskable());
 	}
 
+	public function testAPropertyMixingTextWithOtherValuesOrForeignTypesIsRemovedNamingItsFirstValue(): void {
+		$surgery = new OfficePartSurgery('[x]');
+		$xml     = '<Properties xmlns="' . self::NS_CUSTOM . '" xmlns:vt="' . self::NS_VT . '" xmlns:o="urn:other">'
+			. '<property name="Mixed"><vt:lpwstr>Anna</vt:lpwstr><vt:bool>true</vt:bool></property>'
+			. '<property name="Foreign"><o:lpwstr>Anna</o:lpwstr></property>'
+			. '</Properties>';
+		$dom  = $surgery->loadXml($xml, 'x');
+		$mask = new MetadataMask(['Anna' => '[naam]']);
+
+		$this->assertSame(2, $surgery->maskOoxmlCustomProperties($dom, $mask));
+		$this->assertSame([], $this->propertyNames($dom));
+		$this->assertSame(
+			[
+				['field' => 'Mixed', 'reason' => 'not a text value (vt:lpwstr)'],
+				['field' => 'Foreign', 'reason' => 'not a text value (vt:lpwstr)'],
+			],
+			$mask->unmaskable()
+		);
+	}
+
 	public function testCopyToDestination(): void {
 		$surgery = new OfficePartSurgery('[x]');
 		$dir     = sys_get_temp_dir() . '/ops-' . bin2hex(random_bytes(4));

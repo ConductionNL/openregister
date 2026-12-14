@@ -164,6 +164,17 @@ class PublicFormDefinitionTest extends TestCase {
 	}//end testDeclaredFieldsAndStepsAreShownAsTheyAre()
 
 	/**
+	 * Steps declared as something other than a list show as no steps, not as the stray value.
+	 *
+	 * @return void
+	 */
+	public function testStepsThatAreNotAListShowAsNoSteps(): void {
+		$body = ['published' => true, 'writes' => [['schema' => 's', 'register' => 'r']], 'fields' => [['key' => 'x']], 'steps' => 'one, two'];
+
+		$this->assertSame([], $this->forms(body: $body)->forVisitor(formId: 'form-1')['steps']);
+	}//end testStepsThatAreNotAListShowAsNoSteps()
+
+	/**
 	 * Only a declared boolean `indexable` is passed on; an undeclared one leaves the form as before.
 	 *
 	 * @return void

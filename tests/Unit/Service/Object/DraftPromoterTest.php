@@ -38,7 +38,9 @@ use OCA\OpenRegister\Exception\NotAuthorizedException;
 use OCA\OpenRegister\Exception\ValidationException;
 use OCA\OpenRegister\Kernel\Contracts\ObjectOperationsInterface;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectSaveOptions;
+use OCA\OpenRegister\Service\Object\DraftAccess;
 use OCA\OpenRegister\Service\Object\DraftPromoter;
+use OCA\OpenRegister\Service\Object\DraftPromotionWrites;
 use OCA\OpenRegister\Service\Object\DraftService;
 use OCA\OpenRegister\Service\Object\PermissionAsk;
 use OCA\OpenRegister\Service\Object\PermissionCheckInterface;
@@ -67,6 +69,8 @@ use RuntimeException;
  * @uses \OCA\OpenRegister\Contract\ObjectSaveOptions
  * @uses \OCA\OpenRegister\Contract\SaveActor
  * @uses \OCA\OpenRegister\Contract\SavePolicy
+ * @uses \OCA\OpenRegister\Service\Object\DraftPromotionWrites
+ * @uses   \OCA\OpenRegister\Service\Object\DraftAccess
  */
 final class DraftPromoterTest extends TestCase {
 
@@ -109,12 +113,9 @@ final class DraftPromoterTest extends TestCase {
 		}
 
 		$this->promoter = new DraftPromoter(
-			new DraftService($this->draftVersions, $this->permissions),
-			$this->draftVersions,
-			$this->auditTrails,
-			$this->objects,
-			$this->db,
-			$this->groups
+			drafts: new DraftService($this->draftVersions, $this->permissions),
+			writes: new DraftPromotionWrites(draftVersions: $this->draftVersions, auditTrails: $this->auditTrails, objects: $this->objects, db: $this->db),
+			groups: $this->groups
 		);
 
 		$this->object = new ObjectEntity();
@@ -189,7 +190,7 @@ final class DraftPromoterTest extends TestCase {
 			return $entity;
 		});
 
-		self::assertSame($saved, $this->promoter->promote(draft: $draft, object: $this->object, schema: $this->schema, caller: 'wendy'));
+		self::assertSame($saved, $this->promoter->promote(draft: $draft, access: new DraftAccess(object: $this->object, schema: $this->schema, caller: 'wendy')));
 		self::assertSame(['beginTransaction', 'save', 'delete', 'commit'], $this->transaction);
 	}
 
@@ -201,7 +202,7 @@ final class DraftPromoterTest extends TestCase {
 		$this->draftVersions->expects(self::never())->method('delete');
 
 		try {
-			$this->promoter->promote(draft: self::draft(delta: ['status' => 'in_behandeling'], base: '1.0.2'), object: $this->object, schema: $this->schema, caller: 'wendy');
+			$this->promoter->promote(draft: self::draft(delta: ['status' => 'in_behandeling'], base: '1.0.2'), access: new DraftAccess(object: $this->object, schema: $this->schema, caller: 'wendy'));
 			self::fail('A conflict must refuse the promotion.');
 		} catch (DraftConflictException $conflict) {
 			self::assertSame([['field' => 'status', 'draft' => 'in_behandeling', 'live' => 'geweigerd']], $conflict->getConflicts());
@@ -221,7 +222,7 @@ final class DraftPromoterTest extends TestCase {
 			->willReturn(new ObjectEntity());
 		$this->draftVersions->expects(self::once())->method('delete');
 
-		$this->promoter->promote(draft: self::draft(delta: ['status' => 'in_behandeling'], base: '1.0.2'), object: $this->object, schema: $this->schema, caller: 'wendy');
+		$this->promoter->promote(draft: self::draft(delta: ['status' => 'in_behandeling'], base: '1.0.2'), access: new DraftAccess(object: $this->object, schema: $this->schema, caller: 'wendy'));
 
 		self::assertSame(['beginTransaction', 'commit'], $this->transaction);
 	}
@@ -232,7 +233,7 @@ final class DraftPromoterTest extends TestCase {
 		$this->objects->expects(self::never())->method('saveObject');
 
 		$this->expectException(DraftConflictException::class);
-		$this->promoter->promote(draft: self::draft(delta: ['status' => 'in_behandeling'], base: '1.0.2'), object: $this->object, schema: $this->schema, caller: 'wendy');
+		$this->promoter->promote(draft: self::draft(delta: ['status' => 'in_behandeling'], base: '1.0.2'), access: new DraftAccess(object: $this->object, schema: $this->schema, caller: 'wendy'));
 	}
 
 	public function testConflictsIgnoreAFieldTheObjectAlreadyHasTheDraftsValueFor(): void {
@@ -252,7 +253,16 @@ final class DraftPromoterTest extends TestCase {
 		$this->objects->expects(self::never())->method('saveObject');
 
 		$this->expectException(NotAuthorizedException::class);
-		$this->promoter->promote(draft: self::draft(delta: ['status' => 'x'], base: '1.0.2'), object: $this->object, schema: $this->schema, caller: 'kees');
+		$this->promoter->promote(draft: self::draft(delta: ['status' => 'x'], base: '1.0.2'), access: new DraftAccess(object: $this->object, schema: $this->schema, caller: 'kees'));
+	}
+
+	public function testWithoutACallerNothingIsPromotedNorIsTheBaseRebuilt(): void {
+		$this->objects->expects(self::never())->method('saveObject');
+		$this->auditTrails->expects(self::never())->method('revertObjectWith');
+
+		$this->expectException(NotAuthorizedException::class);
+		$this->expectExceptionMessage('Promoting a draft needs the right to change this object.');
+		$this->promoter->promote(draft: self::draft(delta: ['status' => 'x'], base: '1.0.2'), access: new DraftAccess(object: $this->object, schema: $this->schema, caller: null), force: true);
 	}
 
 	public function testANonAdministratorMayNotForce(): void {
@@ -260,7 +270,7 @@ final class DraftPromoterTest extends TestCase {
 		$this->auditTrails->expects(self::never())->method('revertObjectWith');
 
 		try {
-			$this->promoter->promote(draft: self::draft(delta: ['status' => 'x'], base: '1.0.2'), object: $this->object, schema: $this->schema, caller: 'wendy', force: true);
+			$this->promoter->promote(draft: self::draft(delta: ['status' => 'x'], base: '1.0.2'), access: new DraftAccess(object: $this->object, schema: $this->schema, caller: 'wendy'), force: true);
 			self::fail('A non-administrator forcing must be refused.');
 		} catch (NotAuthorizedException $refused) {
 			self::assertSame(403, $refused->getCode());
@@ -285,7 +295,7 @@ final class DraftPromoterTest extends TestCase {
 			->willReturn(new AuditTrail());
 		$this->draftVersions->expects(self::once())->method('delete');
 
-		$this->promoter->promote(draft: self::draft(delta: ['status' => 'in_behandeling'], base: '1.0.2'), object: $this->object, schema: $this->schema, caller: 'admin', force: true);
+		$this->promoter->promote(draft: self::draft(delta: ['status' => 'in_behandeling'], base: '1.0.2'), access: new DraftAccess(object: $this->object, schema: $this->schema, caller: 'admin'), force: true);
 
 		self::assertSame(['beginTransaction', 'commit'], $this->transaction);
 	}
@@ -296,7 +306,7 @@ final class DraftPromoterTest extends TestCase {
 		$this->auditTrails->expects(self::never())->method('recordObjectEvent');
 
 		try {
-			$this->promoter->promote(draft: self::draft(delta: ['status' => 'x'], base: '1.0.2'), object: $this->object, schema: $this->schema, caller: 'wendy');
+			$this->promoter->promote(draft: self::draft(delta: ['status' => 'x'], base: '1.0.2'), access: new DraftAccess(object: $this->object, schema: $this->schema, caller: 'wendy'));
 			self::fail('The refusal must reach the caller.');
 		} catch (ValidationException $refused) {
 			self::assertSame('status is not allowed', $refused->getMessage());
@@ -310,7 +320,7 @@ final class DraftPromoterTest extends TestCase {
 		$this->draftVersions->expects(self::never())->method('delete');
 
 		try {
-			$this->promoter->promote(draft: self::draft(delta: ['status' => 'x'], base: '1.0.2'), object: $this->object, schema: $this->schema, caller: 'wendy');
+			$this->promoter->promote(draft: self::draft(delta: ['status' => 'x'], base: '1.0.2'), access: new DraftAccess(object: $this->object, schema: $this->schema, caller: 'wendy'));
 			self::fail('The hook refusal must reach the caller.');
 		} catch (HookStoppedException $held) {
 			self::assertSame(['code' => 'change-pending'], $held->getErrors());

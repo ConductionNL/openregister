@@ -62,29 +62,54 @@ export function modelLayoutKey(registerId) {
  * @return {Object<string, {x: number, y: number}>} Positions by node id.
  */
 export function parsePositions(value) {
-	if (typeof value !== 'string' || value === '') {
-		return {}
-	}
-
-	let parsed
-	try {
-		parsed = JSON.parse(value)
-	} catch {
-		return {}
-	}
-
 	const positions = {}
-	if (parsed === null || typeof parsed !== 'object' || Array.isArray(parsed)) {
-		return positions
-	}
-
-	for (const [id, point] of Object.entries(parsed)) {
-		if (point !== null && Number.isFinite(point?.x) && Number.isFinite(point?.y)) {
+	for (const [id, point] of Object.entries(parseJsonObject(value))) {
+		if (isPoint(point)) {
 			positions[id] = { x: point.x, y: point.y }
 		}
 	}
 
 	return positions
+}
+
+/**
+ * Parse a JSON object; anything else (no string, bad JSON, null, an array or a
+ * scalar) is an empty object.
+ *
+ * @param {string|null} value The stored JSON.
+ * @return {object} The parsed object.
+ */
+function parseJsonObject(value) {
+	if (typeof value !== 'string' || value === '') {
+		return {}
+	}
+
+	try {
+		const parsed = JSON.parse(value)
+		return isPlainObject(parsed) ? parsed : {}
+	} catch {
+		return {}
+	}
+}
+
+/**
+ * Whether a value is an object and not an array.
+ *
+ * @param {unknown} value The value.
+ * @return {boolean} True for an object.
+ */
+function isPlainObject(value) {
+	return value !== null && typeof value === 'object' && !Array.isArray(value)
+}
+
+/**
+ * Whether a value is a point with finite coordinates.
+ *
+ * @param {unknown} point The value.
+ * @return {boolean} True for a point.
+ */
+function isPoint(point) {
+	return Number.isFinite(point?.x) && Number.isFinite(point?.y)
 }
 
 /**
@@ -195,31 +220,106 @@ export function edgeRows(model) {
 	const byId = new Map((Array.isArray(model?.nodes) ? model.nodes : []).map((node) => [String(node.id), node]))
 	const edges = Array.isArray(model?.edges) ? model.edges : []
 
-	return edges.map((edge, index) => {
-		const from = byId.get(String(edge.from)) ?? null
-		const to = edge.dangling === true ? null : (byId.get(String(edge.to)) ?? null)
-		let toState = 'schema'
-		if (edge.dangling === true) {
-			toState = 'dangling'
-		} else if (to === null || to.readable === false) {
-			toState = 'hidden'
-		} else if (to.external === true) {
-			toState = 'external'
-		}
+	return edges.map((edge, index) => ({
+		id: `edge-${index}`,
+		...fromFields(edge, byId),
+		...linkFields(edge),
+		...toFields(edge, byId),
+	}))
+}
 
-		return {
-			id: `edge-${index}`,
-			fromId: String(edge.from),
-			fromTitle: from?.title ?? String(edge.from),
-			property: edge.property,
-			marker: cardinalityMarker(edge),
-			inverse: edge.inverse ?? null,
-			toId: to !== null && to.readable !== false ? String(to.id) : null,
-			toTitle: to !== null && to.readable !== false ? (to.title ?? to.slug ?? String(to.id)) : null,
-			toState,
-			target: edge.target ?? null,
-		}
-	})
+/**
+ * The row fields of a link's start.
+ *
+ * @param {object} edge A model edge.
+ * @param {Map<string, object>} byId The model's schemas by id.
+ * @return {{fromId: string, fromTitle: string}} The fields.
+ */
+function fromFields(edge, byId) {
+	return {
+		fromId: String(edge.from),
+		fromTitle: byId.get(String(edge.from))?.title ?? String(edge.from),
+	}
+}
+
+/**
+ * The row fields of the link itself.
+ *
+ * @param {object} edge A model edge.
+ * @return {{property: string, marker: string, inverse: string|null, target: string|null}} The fields.
+ */
+function linkFields(edge) {
+	return {
+		property: edge.property,
+		marker: cardinalityMarker(edge),
+		inverse: edge.inverse ?? null,
+		target: edge.target ?? null,
+	}
+}
+
+/**
+ * The row fields of a link's end: named only when the reader may open it.
+ *
+ * @param {object} edge A model edge.
+ * @param {Map<string, object>} byId The model's schemas by id.
+ * @return {{toId: string|null, toTitle: string|null, toState: string}} The fields.
+ */
+function toFields(edge, byId) {
+	const shown = visibleTarget(edge, byId)
+
+	return {
+		toId: shown === null ? null : String(shown.id),
+		toTitle: shown === null ? null : schemaName(shown),
+		toState: targetState(edge, shown),
+	}
+}
+
+/**
+ * The schema a link ends at, or null for a broken link, a schema the model
+ * does not hold and one the reader may not open.
+ *
+ * @param {object} edge A model edge.
+ * @param {Map<string, object>} byId The model's schemas by id.
+ * @return {object|null} The schema.
+ */
+function visibleTarget(edge, byId) {
+	if (edge.dangling === true) {
+		return null
+	}
+
+	const to = byId.get(String(edge.to)) ?? null
+	return to !== null && to.readable !== false ? to : null
+}
+
+/**
+ * A schema's name: its title, else its slug, else its id.
+ *
+ * @param {object} schema A model node.
+ * @return {string} The name.
+ */
+function schemaName(schema) {
+	return schema.title ?? schema.slug ?? String(schema.id)
+}
+
+/**
+ * What a link's end is: `dangling` for a broken link, `hidden` for a schema the
+ * reader may not open (or the model does not hold), `external` for one in
+ * another register, `schema` otherwise.
+ *
+ * @param {object} edge A model edge.
+ * @param {object|null} shown The target schema, null when the reader may not see it.
+ * @return {string} The state.
+ */
+function targetState(edge, shown) {
+	if (edge.dangling === true) {
+		return 'dangling'
+	}
+
+	if (shown === null) {
+		return 'hidden'
+	}
+
+	return shown.external === true ? 'external' : 'schema'
 }
 
 /**
@@ -236,18 +336,13 @@ export function edgeRows(model) {
 export function applyPositionChanges(positions, changes) {
 	const next = { ...positions }
 	let save = false
-	for (const change of (Array.isArray(changes) ? changes : [])) {
-		if (change?.type !== 'position') {
-			continue
-		}
-
-		if (change.position && Number.isFinite(change.position.x) && Number.isFinite(change.position.y)) {
+	const moves = (Array.isArray(changes) ? changes : []).filter((change) => change?.type === 'position')
+	for (const change of moves) {
+		if (isPoint(change.position)) {
 			next[change.id] = { x: change.position.x, y: change.position.y }
 		}
 
-		if (change.dragging === false) {
-			save = true
-		}
+		save = save || change.dragging === false
 	}
 
 	return { positions: next, save }
@@ -294,57 +389,98 @@ function boxHeight(node) {
  */
 export function modelToSvg(nodes, edges, labels) {
 	const placed = new Map(nodes.map((node) => [node.id, node]))
-	const width = SVG_NODE_WIDTH
-	let maxX = 0
-	let maxY = 0
-	const parts = []
+	const lines = edges.map((edge) => svgEdge(edge, placed))
+	const boxes = nodes.map((node) => svgBox(node, labels))
 
-	for (const edge of edges) {
-		const from = placed.get(edge.source)
-		const to = placed.get(edge.target)
-		if (!from || !to) {
-			continue
-		}
+	return svgDocument(svgFrame(nodes), lines.join('') + boxes.join(''))
+}
 
-		const x1 = from.position.x + width
-		const y1 = from.position.y + SVG_LINE_HEIGHT
-		const x2 = to.position.x
-		const y2 = to.position.y + SVG_LINE_HEIGHT
-		const dash = edge.data.dangling ? ' stroke-dasharray="4 4"' : ''
-		parts.push(`<line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" stroke="#555"${dash}/>`)
-		parts.push(`<text x="${(x1 + x2) / 2}" y="${(y1 + y2) / 2 - 4}" font-size="11" text-anchor="middle">${xml(edge.data.property)} (${xml(edge.data.marker)})</text>`)
+/**
+ * The line and label of one edge, or nothing when an end is not drawn.
+ *
+ * @param {object} edge A canvas edge.
+ * @param {Map<string, object>} placed The canvas nodes by id.
+ * @return {string} The SVG fragment.
+ */
+function svgEdge(edge, placed) {
+	const from = placed.get(edge.source)
+	const to = placed.get(edge.target)
+	if (!from || !to) {
+		return ''
 	}
 
-	for (const node of nodes) {
-		const { x, y } = node.position
-		const height = boxHeight(node)
-		maxX = Math.max(maxX, x + width)
-		maxY = Math.max(maxY, y + height)
-		let title = node.data.title ?? node.data.slug
-		if (node.data.kind === 'dangling') {
-			title = `${labels.dangling}: ${node.data.target ?? ''}`
-		} else if (node.data.readable === false) {
-			title = labels.hidden
-		}
+	const x1 = from.position.x + SVG_NODE_WIDTH
+	const y1 = from.position.y + SVG_LINE_HEIGHT
+	const x2 = to.position.x
+	const y2 = to.position.y + SVG_LINE_HEIGHT
+	const dash = edge.data.dangling ? ' stroke-dasharray="4 4"' : ''
+	return `<line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" stroke="#555"${dash}/>`
+		+ `<text x="${(x1 + x2) / 2}" y="${(y1 + y2) / 2 - 4}" font-size="11" text-anchor="middle">${xml(edge.data.property)} (${xml(edge.data.marker)})</text>`
+}
 
-		const dash = node.data.external || node.data.kind === 'dangling' ? ' stroke-dasharray="4 4"' : ''
-		parts.push(`<g transform="translate(${x},${y})">`)
-		parts.push(`<rect width="${width}" height="${height}" rx="6" fill="#fff" stroke="#222"${dash}/>`)
-		parts.push(`<text x="8" y="${SVG_LINE_HEIGHT}" font-size="13" font-weight="bold">${xml(title)}</text>`)
-		node.data.properties.forEach((property, index) => {
-			const type = property.type ? `: ${property.type}` : ''
-			parts.push(`<text x="8" y="${SVG_LINE_HEIGHT * (index + 2)}" font-size="11">${xml(property.name)}${xml(type)}</text>`)
-		})
-		parts.push('</g>')
+/**
+ * The title a box shows: a broken link's target, the hidden label, or the
+ * schema's title (its slug without one).
+ *
+ * @param {object} node A canvas node.
+ * @param {{hidden: string, dangling: string}} labels The hidden and dangling names.
+ * @return {string} The title.
+ */
+function boxTitle(node, labels) {
+	if (node.data.kind === 'dangling') {
+		return `${labels.dangling}: ${node.data.target ?? ''}`
 	}
 
+	return node.data.readable === false ? labels.hidden : (node.data.title ?? node.data.slug)
+}
+
+/**
+ * One box: its frame, its title and a line per property.
+ *
+ * @param {object} node A canvas node.
+ * @param {{hidden: string, dangling: string}} labels The hidden and dangling names.
+ * @return {string} The SVG fragment.
+ */
+function svgBox(node, labels) {
+	const { x, y } = node.position
+	const dash = node.data.external || node.data.kind === 'dangling' ? ' stroke-dasharray="4 4"' : ''
+	const properties = node.data.properties.map((property, index) => {
+		const type = property.type ? `: ${property.type}` : ''
+		return `<text x="8" y="${SVG_LINE_HEIGHT * (index + 2)}" font-size="11">${xml(property.name)}${xml(type)}</text>`
+	})
+
+	return `<g transform="translate(${x},${y})">`
+		+ `<rect width="${SVG_NODE_WIDTH}" height="${boxHeight(node)}" rx="6" fill="#fff" stroke="#222"${dash}/>`
+		+ `<text x="8" y="${SVG_LINE_HEIGHT}" font-size="13" font-weight="bold">${xml(boxTitle(node, labels))}</text>`
+		+ properties.join('')
+		+ '</g>'
+}
+
+/**
+ * The area every box fits in, the origin included, with a 10 pixel margin.
+ *
+ * @param {Array<object>} nodes Canvas nodes, with positions.
+ * @return {{x: number, y: number, width: number, height: number}} The frame.
+ */
+function svgFrame(nodes) {
 	const minX = Math.min(0, ...nodes.map((node) => node.position.x))
 	const minY = Math.min(0, ...nodes.map((node) => node.position.y))
-	const viewWidth = maxX - minX + 20
-	const viewHeight = maxY - minY + 20
+	const maxX = Math.max(0, ...nodes.map((node) => node.position.x + SVG_NODE_WIDTH))
+	const maxY = Math.max(0, ...nodes.map((node) => node.position.y + boxHeight(node)))
 
-	return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="${minX - 10} ${minY - 10} ${viewWidth} ${viewHeight}" width="${viewWidth}" height="${viewHeight}" font-family="sans-serif">`
-		+ `<rect x="${minX - 10}" y="${minY - 10}" width="${viewWidth}" height="${viewHeight}" fill="#fff"/>`
-		+ parts.join('')
+	return { x: minX - 10, y: minY - 10, width: maxX - minX + 20, height: maxY - minY + 20 }
+}
+
+/**
+ * The SVG document around the drawn parts, on a white background.
+ *
+ * @param {{x: number, y: number, width: number, height: number}} frame The frame.
+ * @param {string} body The drawn parts.
+ * @return {string} The SVG document.
+ */
+function svgDocument(frame, body) {
+	return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="${frame.x} ${frame.y} ${frame.width} ${frame.height}" width="${frame.width}" height="${frame.height}" font-family="sans-serif">`
+		+ `<rect x="${frame.x}" y="${frame.y}" width="${frame.width}" height="${frame.height}" fill="#fff"/>`
+		+ body
 		+ '</svg>'
 }

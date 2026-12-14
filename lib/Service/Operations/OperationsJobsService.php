@@ -26,7 +26,7 @@ namespace OCA\OpenRegister\Service\Operations;
 
 use DateTime;
 use OCA\OpenRegister\BackgroundJob\ConfigurationJobHandlesInterface;
-use OCA\OpenRegister\Search\BackgroundJob\SearchJobHandlesInterface;
+use OCA\OpenRegister\Kernel\Contracts\Search\SearchJobHandlesInterface;
 use OCA\OpenRegister\Db\JobRun;
 use OCA\OpenRegister\Db\JobRunFilter as RunQuery;
 use OCA\OpenRegister\Db\JobRunMapperInterface;

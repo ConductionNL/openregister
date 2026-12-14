@@ -59,14 +59,7 @@ final class LastAdministratorGuard {
 			return null;
 		}
 
-		$incoming = $document['authorization'];
-		if (is_array($incoming) === false) {
-			$incoming = [];
-		}
-
-		if (self::holders(rule: ($stored[self::RULE] ?? null)) === []
-			|| self::holders(rule: ($incoming[self::RULE] ?? null)) !== []
-		) {
+		if (self::removesLastHolder(stored: $stored, incoming: $document['authorization']) === false) {
 			return null;
 		}
 
@@ -77,6 +70,23 @@ final class LastAdministratorGuard {
 			'name'   => $name,
 		];
 	}//end refusal()
+
+	/**
+	 * Whether an incoming authorization leaves a stored administrator rule without holders.
+	 *
+	 * @param array<string, mixed>|null $stored   The stored authorization, or null.
+	 * @param mixed                     $incoming The incoming authorization; anything but an array holds nobody.
+	 *
+	 * @return bool True when the stored rule had holders and the incoming one has none.
+	 */
+	private static function removesLastHolder(?array $stored, mixed $incoming): bool {
+		if (is_array($incoming) === false) {
+			$incoming = [];
+		}
+
+		return self::holders(rule: ($stored[self::RULE] ?? null)) !== []
+			&& self::holders(rule: ($incoming[self::RULE] ?? null)) === [];
+	}//end removesLastHolder()
 
 	/**
 	 * The groups a `manage` rule names: a string entry, or the `group` of an array entry.
@@ -94,15 +104,31 @@ final class LastAdministratorGuard {
 
 		$holders = [];
 		foreach ($rule as $entry) {
-			if (is_array($entry) === true) {
-				$entry = ($entry['group'] ?? null);
-			}
-
-			if (is_string($entry) === true && trim($entry) !== '') {
-				$holders[] = $entry;
+			$holder = self::holderOf(entry: $entry);
+			if ($holder !== null) {
+				$holders[] = $holder;
 			}
 		}
 
 		return $holders;
 	}//end holders()
+
+	/**
+	 * The holder one rule entry names: a group name, plain or as `{group: ...}`.
+	 *
+	 * @param mixed $entry The rule entry.
+	 *
+	 * @return string|null The holder, or null when the entry names nobody.
+	 */
+	private static function holderOf(mixed $entry): ?string {
+		if (is_array($entry) === true) {
+			$entry = ($entry['group'] ?? null);
+		}
+
+		if (is_string($entry) === true && trim($entry) !== '') {
+			return $entry;
+		}
+
+		return null;
+	}//end holderOf()
 }//end class
