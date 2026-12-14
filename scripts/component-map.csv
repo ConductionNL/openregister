@@ -4399,7 +4399,6 @@ Service/NewForm.php,,Service,,,,,Integrations
 Service/NotificationServiceInterface.php,,Service,,,,,Configuration
 Service/OasServiceInterface.php,,Service,,,,,Core
 Service/OasSources.php,,Service,,,,,Core
-Service/ObjectFilesInterface.php,,Service,,,,,Core
 Service/ObjectHandlerAccessInterface.php,,Service,,,,,Core
 Service/ObjectRelationCleanupLinks.php,,Service,,,,,Integrations
 Service/ObjectRelationCleanupServiceInterface.php,,Service,,,,,Core
@@ -5981,3 +5980,5 @@ Db/SchemaMapper/AdvisoryAnnotationRule.php,,Db,,,,,Kernel
 Kernel/Contracts/Core/GraphQLObjectResolverInterface.php,,Kernel,,,,,Kernel
 Listener/Support/HeldChange.php,,Listener,,,,,Processes
 Service/TimeCapture.php,,Service,,,,,Integrations
+Kernel/Contracts/Core/ObjectFilesInterface.php,,Kernel,,,,,Core
+Kernel/Contracts/Core/AccessLinkSubjectInterface.php,,Kernel,,,,,Core
