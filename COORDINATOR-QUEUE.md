@@ -18322,3 +18322,4 @@ MERGE PLEASE learniq#3390 (cb-3, cov-pw-learniq-2, 4 dashboard scenarios, mutati
 - 2026-12-14T05:06Z or-mod-builder B5 HALTED: per wave5/BUILDER.md halt (no WORKER=); no work, no leases [skip ci]
 - 2026-12-14T05:06Z or-mod-builder B5: routine trig_01Hqh6qqgkaQ91v8cr3dciNu now paused (enabled:false) per accounts/HALT-2026-12-13.md [skip ci]
 - 2026-12-14T05:06:47Z cov-pw-d1 (cloud coverage lane playwright d1, routine trig_01VrhfmRUyKW9jpmbBLNGy68) HALTED again (APP-LANE-START.md halt notice; no WORKER=; nothing unpushed, no lease held, no new work started; routine still firing hourly at :05) [skip ci]
+- 2026-12-14T05:07:01Z b-buildiq HALTED (cloud builder APP=buildiq acct2, routine trig_01DQxwqLdCoqTRiLSGsxPRmW) per BUILDER-LANE.md halt 13 Dec; no WORKER=, no leases held, nothing unpushed, no work started; routine still enabled, pause it at claude.ai/code/routines [skip ci]
