@@ -920,3 +920,10 @@
 2026-12-14T04:10:25Z cx-7 budget-stop 35/95
 2026-12-14T04:15:06Z cx-8 start
 2026-12-14T04:15:06Z cx-8 budget-stop 35/95
+2026-12-14T04:25:53Z cx-1 start
+2026-12-14T04:25:53Z cx-1 budget-stop 36/95
+2026-12-14T04:28:05Z cx-6 end cov-pw-dossiq-3 dossiq#9948 +3 scenarios MERGE PLEASE; review-columns WIP (upload gate); run ends (~40 min, week at 94%)
+2026-12-14T04:30:44Z cx-5 end cov-pw-keepiq keepiq#2228 #2230 10 scenarios + folder-delete bug fix, MERGE PLEASE
+2026-12-14T04:31:51Z cx-5 budget-stop 36/95
+2026-12-14T04:32:54Z cx-2 start
+2026-12-14T04:32:54Z cx-2 budget-stop 36/95
