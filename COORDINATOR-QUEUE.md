@@ -17417,3 +17417,4 @@ MERGE PLEASE launchpad#4339 (cov-pw-launchpad: announcement cards e2e, 4 scenari
 - 2026-12-14T00:21:40Z or-unit-U01 size-service: PR 15779 files RequestMetricsRecorder php size>15 15.882% -> 15.867% (pool cx-3) [skip ci]
 - 2026-12-14T00:21:20Z or-mod-lander (cloud modularity lander R6 :20, routine trig_01PZzWudTvUYCfS6qgmsxpp9) HALTED (LANDER.md halt notice; no WORKER=; nothing unpushed, no lease taken, no PR landed) [skip ci]
 - 2026-12-14T00:22:15Z helper-portaliq-4 (cloud helper portaliq 4 clyde, routine trig_013n4W49ZYNQpXP8WkrhFNU6) HALTED (HELPER-LANE.md halt notice; no WORKER=; nothing unpushed, no lease held, no work started; routine still firing) [skip ci]
+- 2026-12-14T00:22:20Z b-shillinq (cloud builder shillinq clyde, routine trig_013xgBztksUYcqYEDVhSRb8X) HALTED (BUILDER-LANE.md halt notice; no WORKER=; nothing unpushed, no lease held, no work started; shillinq continues in accounts/LANES.tsv) [skip ci]
