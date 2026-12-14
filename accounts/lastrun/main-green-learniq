@@ -1,1 +1,1 @@
-2026-12-14T18:51:04Z cb-3 learniq#3419 prettier format (266 files, format+eslint 0 errors locally), MERGE PLEASE; earlier left: psalm 46 (needs #3416), phpmd ~260, PHPUnit/Newman/Playwright/Hydra unread
+2026-12-14T19:40:52Z cb-2 learniq#3420 phpmd naming/else/import (13 of 263 findings), MERGE PLEASE; phpmd left: StaticAccess 132, Coupling 51, complexity ~35, unused params 8, short method names 7, long class names 6; PHPUnit/Newman/Playwright/Hydra unread
