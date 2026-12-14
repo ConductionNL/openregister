@@ -90,3 +90,4 @@ Main 3375147: full code-quality run 49339217594 still queued (runner backlog), s
   - root/portaliq/lib/Controller/ContributionController.php:2029:220: Line exceeds maximum limit of 150 characters
   - root/portaliq/lib/Controller/SessionController.php:438:38: Inline IF statements are not allowed
 - Not read yet: phpstan, psalm, phpmd, PHPUnit, vitest.
+- 2026-12-14T17:53:40Z cb-7: the 21 phpcs errors above are fixed in portaliq#4562 (2d4bafbb). Left for the next run: check:schema-l10n 120 uncovered; phpstan/psalm/phpmd/PHPUnit/vitest not read.
