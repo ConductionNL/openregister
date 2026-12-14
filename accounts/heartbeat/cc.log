@@ -889,4 +889,6 @@
 2026-12-14T23:00:11Z cc-8 end env-thematiq-hex-close thematiq#3420
 2026-12-14T23:03:11Z cc-5 start
 2026-12-14T23:02:52Z cc-8 end run (4 lanes: pages-r3 x2, merge-a, decidiq, hex-close)
+2026-12-14T23:07:23Z cc-5 end main-green-dossiq dossiq#9972 partial
 2026-12-14T23:06:34Z cc-8 end merge-c VERIFIED thematiq#3415 #3416; run end
+2026-12-14T23:10:03Z cc-6 start
