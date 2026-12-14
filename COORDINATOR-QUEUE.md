@@ -18060,3 +18060,4 @@ MERGE PLEASE shillinq#3900
 - 2026-12-14T03:51:14Z cov-pw-d4 HALTED (routine trig_01FoNWkFgqsEiSpjcgiiAyx8, no WORKER=; nothing unpushed, no lease held, no new work started; 6th consecutive hourly halt, routine still firing, pause it) [skip ci]
 - 2026-12-14T03:51Z or-mod-lander HALTED (R8 :50 opus run; no unpushed work, no lease held) [skip ci]
 - 2026-12-14T03:51Z or-mod-builder B6 HALTED: per wave5/BUILDER.md halt (no WORKER=), no work or leases held [skip ci]
+MERGE PLEASE filinq#2865 (cb-4, 2026-12-14T04:07:22Z) [skip ci]
