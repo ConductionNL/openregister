@@ -18083,3 +18083,4 @@ MERGE PLEASE shillinq#3900
 - 2026-12-14T03:59:49Z b-versioniq (cloud builder APP=versioniq clyde, routine trig_015EdCjUearDn6CkAvA688yB) HALTED per BUILDER-LANE.md halt 13 Dec; no WORKER=, no leases held, nothing unpushed, no work started; routine keeps firing under halt, pause it [skip ci]
 - 2026-12-14T04:02:14Z or-p1 HALTED [skip ci]
 - 2026-12-14T04:02:00Z h-dossiq-4 (cloud helper APP=dossiq H=4, clyde, routine trig_01PW2NGS4R6xjut7sZD6m5zf) HALTED per HELPER-LANE.md halt 13 Dec; no WORKER=, no leases held, nothing unpushed, no work started; routine still firing, pause it [skip ci]
+- 2026-12-14T04:03:18Z perf-pipelinq-d1 HALTED again (routine still firing at :02; no WORKER=, no unpushed work, no lease held) [skip ci]
