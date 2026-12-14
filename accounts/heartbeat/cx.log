@@ -778,3 +778,4 @@
 2026-12-14T00:31:30Z cx-8 end integriq-n1 overflow humaniq#1540 MERGE PLEASE
 2026-12-14T00:34:01Z cx-8 end unit-lane-u04-interfacing no PR, picks still contracts
 2026-12-14T00:32:47Z cx-2 start
+2026-12-14T00:48:06Z cx-8 end cov-pw-stackiq stackiq#2716 #2717 MERGE PLEASE (12 scenarios)
