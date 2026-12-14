@@ -873,3 +873,4 @@
 2026-12-14T03:03:30Z cx-1 end cov-newman-3 buildiq#2412-2428 merged (16 PRs), copilot manifest bug queued
 2026-12-14T03:05:18Z cx-1 end merge-b VERIFIED 5 PRs, none conflicting
 2026-12-14T03:05:16Z cx-2 end merge-a VERIFIED integriq#4828; run ends (merge-b, cov-pw-learniq-2, coordinator, merge-a)
+2026-12-14T03:05:58Z cx-1 end-of-run: 50-band lanes left need a fresh stack (~10 min left in this run), not started
