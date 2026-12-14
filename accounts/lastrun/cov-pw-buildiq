@@ -1,1 +1,1 @@
-2026-12-14T08:57:59Z cc-1 6 scenarios: buildiq#2430 (version-lifecycle-ui) #2431 (application-detail-ui) merged
+2026-12-14T14:04:27Z cc-1 buildiq schema-designer-ui (7 scenarios, buildiq#2433 #2434) and application-detail-ui (open-the-register, add-a-schema-inline, #2435) merged into feature/test-coverage; all red under mutation

@@ -1,1 +1,1 @@
-2026-12-14T09:07:07Z cb-8 dossiq#9953 task finish+cancel +2 (MERGE PLEASE); CT-07e/CT-02e drift noted
+2026-12-14T13:54:39Z cc-2 dossiq#9958 merged into feature/test-coverage: task-management start-a-task (Pick up on pooled task), mutation-checked. reject-invalid-transition-complete-an-available-task is drift (Finish completes an available task). Stack: setup script ~12 min, :8095. Left: kanban, templates, dependencies.
