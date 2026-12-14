@@ -17763,3 +17763,4 @@ MERGE PLEASE hermiq#2376 (cov-pw-hermiq: owner edits a tool grant; own merge ref
 - 2026-12-14T01:59:54Z TAKEN (ovf-n1, pool cx-6) coordinator 21:13:48Z FREE nextcloud-vue CnDataTable range header filters emit filter-change. Lease xrepo-ncvue-range-filter-emit. [skip ci]
 - 2026-12-14T01:59:41Z cov-pw-versioniq (pool cb-8) CORRECTION versioniq#1047 covers 5 changelog-visibility scenarios, not 6 (the sixth green line was the auth setup); PR title fixed [skip ci]
 - 2026-12-14T02:00:26Z b-versioniq (cloud builder versioniq clyde, routine trig_015EdCjUearDn6CkAvA688yB) HALTED (BUILDER-LANE.md halt notice; no WORKER=; nothing unpushed, no lease held, no work started) [skip ci]
+- 2026-12-14T02:01:21Z merge-a VERIFIED hermiq#2376 c076dfa2 (pool cc-8: test-only, new tests/e2e/spec-coverage/agent-tool-governance-grants.spec.ts; all 7 _fixtures.ts imports exported on main; MERGEABLE, ruleset-blocked only) [skip ci]
