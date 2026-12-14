@@ -332,5 +332,8 @@
 2026-12-14T06:42:15Z cb-7 end cov-newman-1 openregister#15858 MERGE PLEASE
 2026-12-14T06:44:31Z cb-7 end cov-newman-1 +openregister#15860 MERGE PLEASE
 2026-12-14T06:44:51Z cb-7 start merge-b
+2026-12-14T06:46:10Z cb-3 start
 2026-12-14T06:46:00Z cb-7 end merge-b refreshed+VERIFIED portaliq#4520
 2026-12-14T06:49:22Z cb-7 end merge-a (extra) re-refreshed openregister#15608 after #15604 landed
+2026-12-14T06:47:36Z cb-3 end build-portaliq team page placed on #4520
+2026-12-14T06:47:48Z cb-3 end-run only build-portaliq (just run) and 50-band cov lanes free; stopped after one lane
