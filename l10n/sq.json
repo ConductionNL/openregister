@@ -4014,6 +4014,8 @@
         "This job wrote nothing, so there is nothing to undo.": "Kjo punë nuk shkroi asgjë, ndaj nuk ka asgjë për të zhbërë.",
         "An import job cannot be paused. Cancel it and run the import again.": "Një punë importi nuk mund të ndalet përkohësisht. Anulojeni dhe ekzekutoni importin përsëri.",
         "Every member of this job has already been applied, so there is nothing to retry.": "Çdo element i kësaj pune është zbatuar tashmë, ndaj nuk ka asgjë për të riprovuar.",
+        "This instance stores at most %s bytes of undo data per bulk job, and this one would store more. Narrow the selection, write fewer properties, or ask an administrator to raise the ceiling.": "Kjo instancë ruan më së shumti %s bajt të dhëna zhbërjeje për punë masive, dhe kjo do të ruante më shumë. Ngushtoni përzgjedhjen, shkruani më pak veti ose kërkojini një administratori të ngrejë kufirin.",
+        "The action %s can be undone for %s seconds after it runs, and that window closed on %s.": "Veprimi %s mund të zhbëhet për %s sekonda pasi ekzekutohet, dhe ai afat u mbyll më %s.",
         "This selection holds no objects, so there is nothing to reindex.": "Kjo përzgjedhje nuk përmban objekte, ndaj nuk ka asgjë për të riindeksuar.",
         "Send exactly one selection: a register and schema (with or without filters), or a list of object ids, not both.": "Dërgoni saktësisht një përzgjedhje: një regjistër dhe skemë (me ose pa filtra), ose një listë id-sh objektesh, jo të dyja.",
         "Send exactly one selection: a register and schema (with or without filters), or a list of object ids.": "Dërgoni saktësisht një përzgjedhje: një regjistër dhe skemë (me ose pa filtra), ose një listë id-sh objektesh.",

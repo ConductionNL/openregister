@@ -4014,6 +4014,8 @@
         "This job wrote nothing, so there is nothing to undo.": "Questa lavur n'ha scrit nagut, perquai n'avain nagut da revocar.",
         "An import job cannot be paused. Cancel it and run the import again.": "Ina lavur d'import na po betg vegnir pausada. Interrumpai ella ed exequi l'import danovamain.",
         "Every member of this job has already been applied, so there is nothing to retry.": "Mintga element da questa lavur è gia vegnì applitgà, perquai n'avain nagut da repeter.",
+        "This instance stores at most %s bytes of undo data per bulk job, and this one would store more. Narrow the selection, write fewer properties, or ask an administrator to raise the ceiling.": "Questa instanza memorisescha maximalmain %s bytes da datas da revocaziun per lavur en massa, e questa memorisass dapli. Restrenschi la selecziun, scriva main caracteristicas u dumonda in administratur d'auzar il limit.",
+        "The action %s can be undone for %s seconds after it runs, and that window closed on %s.": "L'acziun %s po vegnir revocada durant %s secundas suenter l'execuziun, e quella fanestra è vegnida serrada ils %s.",
         "This selection holds no objects, so there is nothing to reindex.": "Questa selecziun na cuntegna nagins objects, perquai n'avain nagut da reindexar.",
         "Send exactly one selection: a register and schema (with or without filters), or a list of object ids, not both.": "Trametti exactamain ina selecziun: in register ed in schema (cun u senza filters) u ina glista d'ids d'objects, betg omadus.",
         "Send exactly one selection: a register and schema (with or without filters), or a list of object ids.": "Trametti exactamain ina selecziun: in register ed in schema (cun u senza filters) u ina glista d'ids d'objects.",

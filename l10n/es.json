@@ -4017,6 +4017,8 @@
         "This job wrote nothing, so there is nothing to undo.": "Este trabajo no escribió nada, así que no hay nada que deshacer.",
         "An import job cannot be paused. Cancel it and run the import again.": "Un trabajo de importación no se puede pausar. Cancélelo y vuelva a ejecutar la importación.",
         "Every member of this job has already been applied, so there is nothing to retry.": "Cada elemento de este trabajo ya se ha aplicado, así que no hay nada que reintentar.",
+        "This instance stores at most %s bytes of undo data per bulk job, and this one would store more. Narrow the selection, write fewer properties, or ask an administrator to raise the ceiling.": "Esta instancia guarda como máximo %s bytes de datos para deshacer por tarea masiva, y esta guardaría más. Reduce la selección, escribe menos propiedades o pide a un administrador que suba el límite.",
+        "The action %s can be undone for %s seconds after it runs, and that window closed on %s.": "La acción %s se puede deshacer durante %s segundos tras ejecutarse, y ese plazo terminó el %s.",
         "This selection holds no objects, so there is nothing to reindex.": "Esta selección no contiene objetos, así que no hay nada que reindexar.",
         "Send exactly one selection: a register and schema (with or without filters), or a list of object ids, not both.": "Envíe exactamente una selección: un registro y un esquema (con o sin filtros), o una lista de ids de objetos, no ambos.",
         "Send exactly one selection: a register and schema (with or without filters), or a list of object ids.": "Envíe exactamente una selección: un registro y un esquema (con o sin filtros), o una lista de ids de objetos.",

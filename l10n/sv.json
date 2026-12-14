@@ -4014,6 +4014,8 @@
         "This job wrote nothing, so there is nothing to undo.": "Det här jobbet skrev ingenting, så det finns inget att ångra.",
         "An import job cannot be paused. Cancel it and run the import again.": "Ett importjobb kan inte pausas. Avbryt det och kör importen igen.",
         "Every member of this job has already been applied, so there is nothing to retry.": "Varje del av det här jobbet har redan tillämpats, så det finns inget att försöka igen.",
+        "This instance stores at most %s bytes of undo data per bulk job, and this one would store more. Narrow the selection, write fewer properties, or ask an administrator to raise the ceiling.": "Den här instansen lagrar högst %s byte ångradata per massjobb, och det här skulle lagra mer. Begränsa urvalet, skriv färre egenskaper eller be en administratör att höja taket.",
+        "The action %s can be undone for %s seconds after it runs, and that window closed on %s.": "Åtgärden %s kan ångras i %s sekunder efter körningen, och det fönstret stängdes %s.",
         "This selection holds no objects, so there is nothing to reindex.": "Det här urvalet innehåller inga objekt, så det finns inget att indexera om.",
         "Send exactly one selection: a register and schema (with or without filters), or a list of object ids, not both.": "Skicka exakt ett urval: ett register och schema (med eller utan filter) eller en lista med objekt-id:n, inte båda.",
         "Send exactly one selection: a register and schema (with or without filters), or a list of object ids.": "Skicka exakt ett urval: ett register och schema (med eller utan filter) eller en lista med objekt-id:n.",

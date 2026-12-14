@@ -4020,6 +4020,8 @@
         "This job wrote nothing, so there is nothing to undo.": "To zadanie niczego nie zapisało, więc nie ma czego cofać.",
         "An import job cannot be paused. Cancel it and run the import again.": "Zadania importu nie można wstrzymać. Anuluj je i uruchom import ponownie.",
         "Every member of this job has already been applied, so there is nothing to retry.": "Każdy element tego zadania został już zastosowany, więc nie ma czego ponawiać.",
+        "This instance stores at most %s bytes of undo data per bulk job, and this one would store more. Narrow the selection, write fewer properties, or ask an administrator to raise the ceiling.": "Ta instancja przechowuje najwyżej %s bajtów danych cofania na zadanie zbiorcze, a to zapisałoby więcej. Zawęź wybór, zapisuj mniej właściwości lub poproś administratora o podniesienie limitu.",
+        "The action %s can be undone for %s seconds after it runs, and that window closed on %s.": "Czynność %s można cofnąć przez %s sekund po jej wykonaniu, a to okno zamknęło się %s.",
         "This selection holds no objects, so there is nothing to reindex.": "Ten wybór nie zawiera obiektów, więc nie ma czego ponownie indeksować.",
         "Send exactly one selection: a register and schema (with or without filters), or a list of object ids, not both.": "Wyślij dokładnie jeden wybór: rejestr i schemat (z filtrami lub bez) albo listę id obiektów, nie oba.",
         "Send exactly one selection: a register and schema (with or without filters), or a list of object ids.": "Wyślij dokładnie jeden wybór: rejestr i schemat (z filtrami lub bez) albo listę id obiektów.",

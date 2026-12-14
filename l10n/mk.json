@@ -4014,6 +4014,8 @@
         "This job wrote nothing, so there is nothing to undo.": "Оваа работа ништо не запишала, па нема што да се поништи.",
         "An import job cannot be paused. Cancel it and run the import again.": "Работа за увоз не може да се паузира. Откажете ја и повторно пуштете го увозот.",
         "Every member of this job has already been applied, so there is nothing to retry.": "Секој дел од оваа работа е веќе применет, па нема што да се повтори.",
+        "This instance stores at most %s bytes of undo data per bulk job, and this one would store more. Narrow the selection, write fewer properties, or ask an administrator to raise the ceiling.": "Оваа инстанца чува најмногу %s бајти податоци за поништување по групна задача, а оваа би зачувала повеќе. Стеснете го изборот, запишете помалку својства или побарајте од администратор да ја зголеми границата.",
+        "The action %s can be undone for %s seconds after it runs, and that window closed on %s.": "Дејството %s може да се поништи %s секунди по извршувањето, а тој рок заврши на %s.",
         "This selection holds no objects, so there is nothing to reindex.": "Овој избор не содржи објекти, па нема што повторно да се индексира.",
         "Send exactly one selection: a register and schema (with or without filters), or a list of object ids, not both.": "Испратете точно еден избор: регистар и шема (со или без филтри) или листа со id на објекти, не и двете.",
         "Send exactly one selection: a register and schema (with or without filters), or a list of object ids.": "Испратете точно еден избор: регистар и шема (со или без филтри) или листа со id на објекти.",

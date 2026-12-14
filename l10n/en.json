@@ -4013,6 +4013,8 @@
         "This job wrote nothing, so there is nothing to undo.": "This job wrote nothing, so there is nothing to undo.",
         "An import job cannot be paused. Cancel it and run the import again.": "An import job cannot be paused. Cancel it and run the import again.",
         "Every member of this job has already been applied, so there is nothing to retry.": "Every member of this job has already been applied, so there is nothing to retry.",
+        "This instance stores at most %s bytes of undo data per bulk job, and this one would store more. Narrow the selection, write fewer properties, or ask an administrator to raise the ceiling.": "This instance stores at most %s bytes of undo data per bulk job, and this one would store more. Narrow the selection, write fewer properties, or ask an administrator to raise the ceiling.",
+        "The action %s can be undone for %s seconds after it runs, and that window closed on %s.": "The action %s can be undone for %s seconds after it runs, and that window closed on %s.",
         "This selection holds no objects, so there is nothing to reindex.": "This selection holds no objects, so there is nothing to reindex.",
         "Send exactly one selection: a register and schema (with or without filters), or a list of object ids, not both.": "Send exactly one selection: a register and schema (with or without filters), or a list of object ids, not both.",
         "Send exactly one selection: a register and schema (with or without filters), or a list of object ids.": "Send exactly one selection: a register and schema (with or without filters), or a list of object ids.",

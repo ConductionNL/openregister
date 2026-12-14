@@ -4020,6 +4020,8 @@
         "This job wrote nothing, so there is nothing to undo.": "Táto úloha nič nezapísala, takže nie je čo vrátiť späť.",
         "An import job cannot be paused. Cancel it and run the import again.": "Úlohu importu nemožno pozastaviť. Zrušte ju a spustite import znova.",
         "Every member of this job has already been applied, so there is nothing to retry.": "Každá časť tejto úlohy už bola použitá, takže nie je čo opakovať.",
+        "This instance stores at most %s bytes of undo data per bulk job, and this one would store more. Narrow the selection, write fewer properties, or ask an administrator to raise the ceiling.": "Táto inštancia ukladá najviac %s bajtov údajov na vrátenie na hromadnú úlohu a táto by uložila viac. Zúžte výber, zapisujte menej vlastností alebo požiadajte správcu o zvýšenie limitu.",
+        "The action %s can be undone for %s seconds after it runs, and that window closed on %s.": "Akciu %s možno vrátiť do %s sekúnd po spustení a toto okno sa zatvorilo %s.",
         "This selection holds no objects, so there is nothing to reindex.": "Tento výber neobsahuje žiadne objekty, takže nie je čo preindexovať.",
         "Send exactly one selection: a register and schema (with or without filters), or a list of object ids, not both.": "Pošlite presne jeden výber: register a schému (s filtrami alebo bez nich), alebo zoznam id objektov, nie oboje.",
         "Send exactly one selection: a register and schema (with or without filters), or a list of object ids.": "Pošlite presne jeden výber: register a schému (s filtrami alebo bez nich), alebo zoznam id objektov.",

@@ -4017,6 +4017,8 @@
         "This job wrote nothing, so there is nothing to undo.": "Šis darbs neko neierakstīja, tāpēc nav ko atsaukt.",
         "An import job cannot be paused. Cancel it and run the import again.": "Importēšanas darbu nevar pauzēt. Atceliet to un palaidiet importēšanu vēlreiz.",
         "Every member of this job has already been applied, so there is nothing to retry.": "Katrs šī darba elements jau ir piemērots, tāpēc nav ko mēģināt vēlreiz.",
+        "This instance stores at most %s bytes of undo data per bulk job, and this one would store more. Narrow the selection, write fewer properties, or ask an administrator to raise the ceiling.": "Šī instance vienam masveida darbam glabā ne vairāk kā %s baitus atsaukšanas datu, bet šis glabātu vairāk. Sašauriniet atlasi, rakstiet mazāk īpašību vai lūdziet administratoram palielināt griestus.",
+        "The action %s can be undone for %s seconds after it runs, and that window closed on %s.": "Darbību %s var atsaukt %s sekundes pēc tās izpildes, un šis logs aizvērās %s.",
         "This selection holds no objects, so there is nothing to reindex.": "Šajā atlasē nav objektu, tāpēc nav ko pārindeksēt.",
         "Send exactly one selection: a register and schema (with or without filters), or a list of object ids, not both.": "Sūtiet tieši vienu atlasi: reģistru un shēmu (ar filtriem vai bez) vai objektu id sarakstu, ne abus.",
         "Send exactly one selection: a register and schema (with or without filters), or a list of object ids.": "Sūtiet tieši vienu atlasi: reģistru un shēmu (ar filtriem vai bez) vai objektu id sarakstu.",

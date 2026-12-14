@@ -4017,6 +4017,8 @@
         "This job wrote nothing, so there is nothing to undo.": "Această sarcină nu a scris nimic, deci nu este nimic de anulat.",
         "An import job cannot be paused. Cancel it and run the import again.": "O sarcină de import nu poate fi pusă pe pauză. Anulați-o și rulați importul din nou.",
         "Every member of this job has already been applied, so there is nothing to retry.": "Fiecare element al acestei sarcini a fost deja aplicat, deci nu este nimic de reîncercat.",
+        "This instance stores at most %s bytes of undo data per bulk job, and this one would store more. Narrow the selection, write fewer properties, or ask an administrator to raise the ceiling.": "Această instanță stochează cel mult %s octeți de date de anulare per lucrare în masă, iar aceasta ar stoca mai mult. Restrângeți selecția, scrieți mai puține proprietăți sau cereți unui administrator să mărească plafonul.",
+        "The action %s can be undone for %s seconds after it runs, and that window closed on %s.": "Acțiunea %s poate fi anulată timp de %s secunde după rulare, iar acea fereastră s-a închis la %s.",
         "This selection holds no objects, so there is nothing to reindex.": "Această selecție nu conține obiecte, deci nu este nimic de reindexat.",
         "Send exactly one selection: a register and schema (with or without filters), or a list of object ids, not both.": "Trimiteți exact o selecție: un registru și o schemă (cu sau fără filtre) sau o listă de id-uri de obiecte, nu ambele.",
         "Send exactly one selection: a register and schema (with or without filters), or a list of object ids.": "Trimiteți exact o selecție: un registru și o schemă (cu sau fără filtre) sau o listă de id-uri de obiecte.",
