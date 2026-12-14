@@ -44,6 +44,7 @@ class ErrorMessageTranslationMiddlewareTest extends TestCase {
 
 				$nl = [
 					'You may not change this object.' => 'Je mag dit object niet wijzigen.',
+					'You are not among the readers of this survey' => 'Je hoort niet bij de lezers van deze enquête',
 					'Objects must be in the same register' => 'Objecten moeten in hetzelfde register staan',
 					'Party "%s" cannot be its own parent' => 'Partij "%s" kan niet haar eigen ouder zijn',
 					'This object already has a draft with the key "%s".' => 'Dit object heeft al een concept met de sleutel "%s".',
@@ -2703,6 +2704,45 @@ class ErrorMessageTranslationMiddlewareTest extends TestCase {
 			}
 		}
 	}//end testTheObjectTriggerSaveRefusalsAreInEveryCatalogue()
+
+	/**
+	 * A survey, answer or task refusal reads Dutch (#1904).
+	 *
+	 * @return void
+	 */
+	public function testASurveyOrTaskRefusalIsTranslated(): void {
+		$out = $this->middleware()->afterController(null, 'x', new JSONResponse(['error' => 'You are not among the readers of this survey'], 403));
+		$this->assertSame('Je hoort niet bij de lezers van deze enquête', $out->getData()['error']);
+	}//end testASurveyOrTaskRefusalIsTranslated()
+
+	/**
+	 * The survey, answer and task refusals are keys in every backend locale, translated everywhere but English
+	 * (#1904). ObjectRelationsController's refusal now uses the existing key with its full stop.
+	 *
+	 * @return void
+	 */
+	public function testTheSurveyAndTaskRefusalsAreInEveryCatalogue(): void {
+		$keys  = [
+			'Survey not found',
+			'You are not among the readers of this survey',
+			'The answers must be a list.',
+			'The answers must be an object of field values.',
+			'Task summary is required',
+			'Field "data" must be an object of field values.',
+			'You may not change this object.',
+		];
+		$files = glob(__DIR__ . '/../../../l10n/*.json');
+		$this->assertCount(37, $files);
+		foreach ($files as $file) {
+			$translations = json_decode((string)file_get_contents($file), true)['translations'];
+			foreach ($keys as $key) {
+				$this->assertArrayHasKey($key, $translations, basename($file));
+				if (basename($file) !== 'en.json') {
+					$this->assertNotSame($key, $translations[$key], basename($file) . ': ' . $key);
+				}
+			}
+		}
+	}//end testTheSurveyAndTaskRefusalsAreInEveryCatalogue()
 
 	/**
 	 * The administrator refusal ApiCallersController returns as 403 reads Dutch (#1904).
