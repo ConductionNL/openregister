@@ -500,6 +500,7 @@
 2026-12-14T11:52:56Z cb-4 start
 2026-12-14T11:53:26Z cb-4 end integriq-d1 no code: integriq repo not attached, lane blocked
 2026-12-14T11:55:47Z cb-8 end WSP4 proof moved to run 49279267860 (pending)
+2026-12-14T12:02:58Z cb-1 end cov-pw-humaniq humaniq#1544-1547 merged
 2026-12-14T11:58:40Z cb-2 start cov-newman-3
 2026-12-14T12:01:17Z cb-2 end cov-newman-3 no change (pipelinq CRM seed needs pg)
 2026-12-14T11:59:58Z cb-5 start
