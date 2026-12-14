@@ -15,4 +15,4 @@ Main stays green: work lands on a feature branch first. Main accepts pull reques
 - **Merging into a workstream branch yourself:** feature branches carry no ruleset, so `gh pr merge <n> --merge` works from the sandbox. Use a merge commit, never squash (Ruben, 14 Dec). Verify first exactly as your lane says; a red you introduce on a feature branch reaches nobody but blocks the daily promotion.
 - **PRs to main** (build changes, fixes): do NOT put `[skip ci]` in the title or the head commit, so the required checks run; write `MERGE PLEASE` and the coordinator merges when CI is green.
 - **Promotion:** once a day the coordinator merges main into each workstream branch, opens or updates its PR to main, and merges it (merge commit) when the full CI is green.
-- Keep a workstream branch current: before you start, `git merge origin/main` is not needed; branch from `origin/feature/<stream>` and merge the latest `origin/feature/<stream>` into your branch before you PR.
+- Branch from `origin/feature/<stream>` and merge its latest state into your branch just before you open the PR; the coordinator keeps the workstream branch current with main.
