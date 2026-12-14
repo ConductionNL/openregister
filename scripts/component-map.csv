@@ -461,7 +461,7 @@ Controller/Support/ConfigurationsControllerServices.php,16,Controller,Configurat
 Controller/Support/ContactsControllerServices.php,10,Controller,Integrations,Integrations/Controller/Support/ContactsControllerServices.php,0,,Integrations
 Controller/Support/ContactsDomain.php,16,Controller,Integrations,Integrations/Controller/Support/ContactsDomain.php,0,,Integrations
 Controller/Support/ContactsPlatform.php,16,Controller,Integrations,Integrations/Controller/Support/ContactsPlatform.php,0,,Integrations
-Controller/Support/ControllerSession.php,21,Controller,Service,Service/Controller/Support/ControllerSession.php,0,,Core
+Controller/Support/ControllerSession.php,21,Controller,Service,Service/Controller/Support/ControllerSession.php,0,,Kernel
 Controller/Support/ConversationControllerServices.php,11,Controller,Platform,Platform/Controller/Support/ConversationControllerServices.php,0,,Platform
 Controller/Support/ConversationDomain.php,12,Controller,Platform,Platform/Controller/Support/ConversationDomain.php,0,,Platform
 Controller/Support/ConversationFailure.php,20,Controller,Platform,Platform/Controller/Support/ConversationFailure.php,0,,Platform
@@ -804,7 +804,7 @@ Db/ImportPreview.php,94,Db,Configuration,Configuration/Db/ImportPreview.php,0,,C
 Db/ImportPreviewMapper.php,61,Db,Configuration,Configuration/Db/ImportPreviewMapper.php,0,,Configuration
 Db/ImportPreviewRow.php,55,Db,Configuration,Configuration/Db/ImportPreviewRow.php,0,,Configuration
 Db/ImportPreviewRowMapper.php,58,Db,Configuration,Configuration/Db/ImportPreviewRowMapper.php,0,,Configuration
-Db/IsoTimestampsTrait.php,17,Db,Core,Core/Db/IsoTimestampsTrait.php,0,,Core
+Db/IsoTimestampsTrait.php,17,Db,Core,Core/Db/IsoTimestampsTrait.php,0,,Kernel
 Db/JobRun.php,66,Db,Configuration,Configuration/Db/JobRun.php,0,,Configuration
 Db/JobRunMapper.php,121,Db,Configuration,Configuration/Db/JobRunMapper.php,0,,Configuration
 Db/JsonFieldsTrait.php,15,Db,Integrations,Integrations/Db/JsonFieldsTrait.php,0,,Kernel
@@ -4906,7 +4906,7 @@ Db/SchemaMapper/PositionedDeclarationCheck.php,19,Db,,,0,,Core
 Db/SchemaMapper/ProcessDeclarationRefusals.php,35,Db,,,0,,Processes
 Db/SchemaMapper/ReferenceLoopCheck.php,29,Db,,,0,,Processes
 Db/SchemaMapper/SchemaDeclarationChecksEvent.php,14,Db,,,0,,Core
-Db/SchemaMapper/SchemaDeclarationOrder.php,43,Db,,,0,,Core
+Db/SchemaMapper/SchemaDeclarationOrder.php,43,Db,,,0,,Kernel
 Service/Configuration/SeedReferenceResolver.php,,Service,,,,,Configuration
 Controller/Support/DraftKeysOnList.php,188,Controller,Controller,Controller/Support/DraftKeysOnList.php,0,,Core
 Service/Object/DraftPromoter.php,274,Service,Service,Service/Object/DraftPromoter.php,0,,Core
@@ -5974,5 +5974,11 @@ Service/Observability/AdministratorAlerter.php,,Service,,,,,Integrations
 Service/Observability/RequestAlert.php,,Service,,,,,Integrations
 Kernel/Contracts/Core/MagicTableResaveInterface.php,,Kernel,,,,,Kernel
 Kernel/Contracts/Core/AuditTrailResaveInterface.php,,Kernel,,,,,Kernel
+Service/Aggregation/NamedAggregationOptions.php,,Service,,,,,Kernel
+Service/Aggregation/NamedAggregationRef.php,,Service,,,,,Kernel
+Db/SchemaMapper/AdvisoryAnnotationRule.php,,Db,,,,,Kernel
+Kernel/Contracts/Core/GraphQLObjectResolverInterface.php,,Kernel,,,,,Kernel
+Listener/Support/HeldChange.php,,Listener,,,,,Processes
+Service/TimeCapture.php,,Service,,,,,Integrations
 Kernel/Contracts/Core/ObjectFilesInterface.php,,Kernel,,,,,Core
 Kernel/Contracts/Core/AccessLinkSubjectInterface.php,,Kernel,,,,,Core
