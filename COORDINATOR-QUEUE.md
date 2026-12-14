@@ -17693,3 +17693,4 @@ MERGE PLEASE launchpad#4339 (cov-pw-launchpad: announcement cards e2e, 4 scenari
 - 2026-12-14T01:34:40Z cov-pw-d3 (routine trig_01JVsj4bpwQHYLMncHrewEr6) HALTED (APP-LANE-START.md halt notice; no WORKER=; nothing unpushed, no lease held, no work started) [skip ci]
 - 2026-12-14T01:36:07Z ovf-d1 HALTED (routine trig_01ShA4SABzNU8Hsz1BXG3tVQ, no WORKER=; nothing unpushed, no lease held, no new work started) [skip ci]
 - 2026-12-14T01:36:24Z b-opencatalogi (cloud builder opencatalogi clyde, routine trig_01CNxwbatbzFt5j6cxJgqz5n) HALTED (BUILDER-LANE.md halt notice; no WORKER=; nothing unpushed, no lease held, no work started; opencatalogi continues as build-opencatalogi in accounts/LANES.tsv; routine still firing hourly, pause it) [skip ci]
+- 2026-12-14T01:36Z or-mod-builder B3 HALTED: no WORKER=, nothing unpushed, no leases held [skip ci]
