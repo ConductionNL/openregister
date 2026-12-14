@@ -1,1 +1,1 @@
-2026-12-14T18:57:16Z cc-4 dossiq: schema-l10n green; debt-ratchet red (4 counters, see ci-baseline/COMMON.md); no PR; lane still open
+2026-12-14T19:44:24Z cb-8 dossiq#9967 debt-ratchet eslint part (MERGE PLEASE); phpmd needs ZrcNested zaak filter (real bug, see COMMON.md), phpunit/psalm counters left

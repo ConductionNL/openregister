@@ -1,1 +1,1 @@
-2026-12-14T18:51:37Z cb-2 versioniq#1060 psalm @psalm-api on 60 classes (532->467 local, psalm 5.26.1); features-json already green on main; left: psalm 467 (Mixed*82/MixedReturnTypeCoercion 52/MixedArgument 48/RedundantCast 33/InvalidArgument 29/...; (string)$appId casts on array keys are NOT redundant at runtime, fix docblocks not casts), Hydra, PHPUnit, Playwright
+2026-12-14T19:41:07Z cb-7 versioniq#1061 OpenMetrics stable32 skip (3 of 44 PHPUnit errors); left: OC::$server/configDir/OC_App::$allApps test internals, 6 failures, psalm (#1060), Playwright, Hydra

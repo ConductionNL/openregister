@@ -1,1 +1,1 @@
-2026-12-14T18:58:47Z cc-4 shillinq: frontend gates green locally; PHP analysers (psalm/phpstan/phpmd) + format still to do; no PR; lane open
+2026-12-14T19:47:25Z cb-3 shillinq#3929 phpmd unused-params (5 methods, MERGE PLEASE); psalm/phpstan OR-version mismatch still open

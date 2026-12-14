@@ -1,1 +1,1 @@
-2026-12-14T18:04:47Z waits on merge of integriq#4841 #4847 #4852; then phpmd's 76 findings need a design call
+2026-12-14T20:10:40Z waiting on integriq#4847 (phpcs, blocked on checks) and main push run 49358681158 (queued)
