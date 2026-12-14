@@ -862,3 +862,6 @@
 2026-12-14T02:32:37Z cx-6 released merge-c untouched (cb-8 ran it 02:25Z, not due); run ends after merge-c, coordinator, ovf-n1, cov-pw-portaliq
 2026-12-14T02:36:17Z cx-2 end merge-b VERIFIED keepiq#2226 #2227 portaliq#4507
 2026-12-14T02:36:04Z cx-5 end cov-pw-decidiq #3023 merged, #3024 MERGE PLEASE, 10 scenarios
+2026-12-14T02:39:58Z cx-7 end cov-newman-4 8 shillinq PRs #3892-#3899 (4 fixes, 8 collections), MERGE PLEASE queued
+2026-12-14T02:39:49Z cx-3 start
+2026-12-14T02:47:06Z cx-4 start

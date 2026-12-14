@@ -213,5 +213,6 @@
 2026-12-14T02:25:04Z cb-8 end merge-c VERIFIED 8, 0 conflicting
 2026-12-14T02:26:05Z cb-8 end build-dossiq finished: only externally gated tasks left
 2026-12-14T02:31:58Z cb-1 start
+2026-12-14T02:46:42Z cb-1 end cov-pw-dossiq-3 dossiq#9945 2 scenarios, merge queued
 2026-12-14T02:39:01Z cb-2 start
-2026-12-14T02:49:13Z cb-2 end cov-newman-6 opencatalogi#3726 read-error depth (22 req), merge queued
+2026-12-14T02:45:58Z cb-3 start
