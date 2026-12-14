@@ -52,6 +52,27 @@ use Throwable;
 class SchemaConfigValidatorsGoldenTest extends TestCase {
 	private const FIXTURE = __DIR__.'/fixtures/schema-config-validators-golden.json';
 
+	/**
+	 * A refusal message with only the legacy linked-type ids in its "Valid values" list.
+	 *
+	 * Under a booted Nextcloud (the CI legs) LinkedTypesRule also lists the ids of
+	 * the live integration registry, which depend on the installed apps; a bare
+	 * process lists the legacy ids only. The golden records what does not vary.
+	 *
+	 * @param string $message The thrown message.
+	 *
+	 * @return string The message, registry ids left out.
+	 */
+	private static function withoutRegistryIds(string $message): string {
+		$legacy = (new \ReflectionMethod(\OCA\OpenRegister\Db\Schema\LinkedTypesRule::class, 'legacyLinkedTypeIds'))->invoke(null);
+
+		return (string) preg_replace_callback(
+			'/(Valid values: )(.*)$/',
+			static fn (array $match): string => $match[1].implode(', ', array_values(array_intersect(explode(', ', $match[2]), $legacy))),
+			$message
+		);
+	}
+
 	public function testConfigValidatorsMatchGolden(): void {
 		$actual = [];
 		foreach ($this->configurations() as $name => $configuration) {
@@ -90,7 +111,7 @@ class SchemaConfigValidatorsGoldenTest extends TestCase {
 			CheckedSchema::settled($schema);
 			$outcome['kept'] = $schema->getConfiguration();
 		} catch (Throwable $e) {
-			$outcome['threw'] = get_class($e).': '.$e->getMessage();
+			$outcome['threw'] = get_class($e).': '.self::withoutRegistryIds(message: $e->getMessage());
 		}
 
 		$outcome['dropped'] = $schema->consumeDroppedAnnotationKeys();
@@ -117,7 +138,7 @@ class SchemaConfigValidatorsGoldenTest extends TestCase {
 		try {
 			return ['returned' => $rules[$method]->$method($value)];
 		} catch (Throwable $e) {
-			return ['threw' => get_class($e).': '.$e->getMessage()];
+			return ['threw' => get_class($e).': '.self::withoutRegistryIds(message: $e->getMessage())];
 		}
 	}
 
