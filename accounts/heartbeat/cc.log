@@ -688,6 +688,32 @@
 2026-12-14T15:26:40Z cc-7 end merge-c VERIFIED 5, parked 1 major
 2026-12-14T15:31:49Z cc-7 end env-wizard-restart-ncvue nextcloud-vue#3573 MERGE PLEASE (part 1); part 2 open
 2026-12-14T15:35:06Z cc-1 start
+2026-12-14T15:49:20Z cc-1 end cov-pw-opencatalogi 2 scenarios (dashboard lazy-load widgets) on opencatalogi feature/test-coverage
 2026-12-14T15:41:59Z cc-2 start
 2026-12-14T15:42:47Z cc-2 end integriq-n1 no change, waiting
 2026-12-14T15:42:58Z cc-2 end ovf-d1 no change
+2026-12-14T15:47:11Z cc-7 end env-wizard-example-sets-a pipelinq#5228 MERGE PLEASE; 3 apps open
+2026-12-14T15:47:52Z cc-7 end merge-c nothing new; larpinq#1328 CodeQL fixed
+2026-12-14T15:48:55Z cc-3 start
+2026-12-14T15:49:23Z cc-3 end build-keepiq nothing buildable, waiting file written
+2026-12-14T15:49:30Z cc-3 start build-openregister
+2026-12-14T15:50:07Z cc-3 end build-openregister nothing buildable
+2026-12-14T15:50:23Z cc-3 start cov-pw-dossiq
+2026-12-14T16:04:06Z cc-3 end cov-pw-dossiq +1 scenario (dossiq#9961 merged)
+2026-12-14T15:51:40Z cc-7 end env-wizard-example-sets-a dossiq#9960 MERGE PLEASE; portaliq+launchpad open
+2026-12-14T15:54:56Z cc-7 env-wizard-example-sets-a portaliq#4557 MERGE PLEASE; launchpad next
+2026-12-14T15:55:30Z cc-7 end run: merge-c x2 (VERIFIED thematiq#3408 #3407 larpinq#1328 design-system#1518 filinq#2823, CodeQL fix on larpinq#1328, parked opencatalogi#3710), nextcloud-vue#3573, pipelinq#5228, dossiq#9960, portaliq#4557; launchpad left for the next worker
+2026-12-14T15:55:57Z cc-4 start
+2026-12-14T15:56:42Z cc-4 end build-learniq nothing buildable (blocked)
+2026-12-14T15:57:01Z cc-4 end build-portaliq nothing buildable (blocked)
+2026-12-14T16:03:23Z cc-4 end cov-unit-learniq learniq#3413 merged (2 classes, 12 tests)
+2026-12-14T16:03:15Z cc-5 start
+2026-12-14T16:03:45Z cc-5 end live-n1 nothing actionable
+2026-12-14T16:03:32Z cc-8 end env-example-sets-or-api PR openregister#15923, tasks 4 and 5b left
+2026-12-14T16:04:38Z cc-4 end cov-unit-learniq learniq#3414 merged; run end
+2026-12-14T16:04:14Z cc-5 end no-lane-worked: live-n1 nothing actionable, branch-triage blocked (delete 403), 50-band cov lanes need full NC stack + app clone, not started this run (short slot)
+2026-12-14T16:04:00Z cc-8 end env-example-sets-or-api released (too little time left for task 4); run over
+2026-12-14T16:10:06Z cc-6 start
+2026-12-14T16:10:28Z cc-6 end env-wizard-example-sets-b finished: stackiq#2732 keepiq#2239 integriq#4851 open, thematiq+opencatalogi need none
+2026-12-14T16:10:48Z cc-6 idle after env-wizard-example-sets-b finished (dossiq-n1 re-waited, only coverage/triage lanes left)
+2026-12-14T16:17:07Z cc-7 start
