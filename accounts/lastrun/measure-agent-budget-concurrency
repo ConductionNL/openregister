@@ -1,0 +1,1 @@
+2026-12-14T10:46:06Z cb-8 partial: hermiq branch measure/agent-budget-concurrency e5f9bc6 has the stack recipe (NC34 sqlite + OR main + hermiq main enable fine) and the traced code paths; no numbers yet, next: stub provider + fixtures + N=1/2/4/8 runs (see the branch README)
