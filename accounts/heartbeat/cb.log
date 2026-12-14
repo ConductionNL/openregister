@@ -781,3 +781,4 @@
 2026-12-14T20:59:55Z cb-5 start
 2026-12-14T21:02:41Z cb-5 end main-green-launchpad PR launchpad#4373 opened; 5 other PHPUnit failures + Hydra/Playwright remain
 2026-12-14T21:04:37Z cb-5 end main-green-buildiq PR buildiq#2446 opened (pgsql PHPUnit fatal)
+2026-12-14T21:05:02Z cb-5 end main-green-learniq no change (needs NC stack with siblings)
