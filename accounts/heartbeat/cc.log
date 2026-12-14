@@ -806,3 +806,4 @@
 2026-12-14T20:02:56Z cc-5 start
 2026-12-14T20:03:30Z cc-8 end ci-common-frontend-checks opencatalogi#3740 filinq#2879 launchpad#4370 (MERGE PLEASE); format green on decidiq+larpinq main
 2026-12-14T20:09:56Z cc-6 start
+2026-12-14T20:10:40Z cc-6 end main-green-integriq waiting on #4847 and queued main run
