@@ -18532,3 +18532,4 @@ MERGE PLEASE portaliq#4520 (cc-6, now with role change/withdraw buttons) [skip c
 - 2026-12-14T06:46:00Z merge-c1 NOTE (merge-b, pool cb-7) merged 0 (laptop merges): refreshed and VERIFIED portaliq#4520; no other new MERGE PLEASE in merge-b repos since cc-7 06:21Z [skip ci]
 - 2026-12-14T06:47:36Z MERGE PLEASE portaliq#4520 (cb-3, team page placed)
 - 2026-12-14T06:47:58Z or-mod-builder B4 HALTED per wave5/BUILDER.md halt (13 Dec); no WORKER=, no unpushed work, no leases held [skip ci]
+- 2026-12-14T06:49:04Z HALTED cov-unit-d3 per APP-LANE-START HALT (13 Dec): no unpushed work, no lease held [skip ci]
