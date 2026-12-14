@@ -153,19 +153,14 @@ class AdvisoryLockStore {
 
 		$now = new DateTime();
 		$key = $this->key(identifier: $request->identifier);
-		$stored = $this->configRaw(key: $key);
-		if ($this->db !== null) {
-			$stored = $this->storedRaw(key: $key);
-		}
+		$stored = $this->currentRaw(key: $key);
 		$existing = self::decoded(raw: $stored);
-		if ($this->isLive(lock: $existing, now: $now) === true && ($existing['user'] ?? null) !== $ownerId) {
+		if ($this->isLive(lock: $existing, now: $now) === true && self::isOthers(lock: $existing, ownerId: $ownerId) === true) {
 			return false;
 		}
 
 		$lock = $this->payload(request: $request, now: $now, ownerId: $ownerId);
-		if ($this->db === null) {
-			$this->appConfig->setValueString('openregister', $key, json_encode($lock));
-		} elseif ($this->swap(key: $key, previous: $stored, next: json_encode($lock)) === false) {
+		if ($this->persist(key: $key, previous: $stored, next: json_encode($lock)) === false) {
 			return false;
 		}
 
@@ -173,6 +168,51 @@ class AdvisoryLockStore {
 
 		return true;
 	}//end claim()
+
+	/**
+	 * The stored lock row: from the table when there is a connection, else from app config.
+	 *
+	 * @param string $key The lock key.
+	 *
+	 * @return string|null The raw lock, or null when none is stored.
+	 */
+	private function currentRaw(string $key): ?string {
+		if ($this->db === null) {
+			return $this->configRaw(key: $key);
+		}
+
+		return $this->storedRaw(key: $key);
+	}//end currentRaw()
+
+	/**
+	 * Whether a lock belongs to somebody other than the owner.
+	 *
+	 * @param array<string, mixed>|null $lock    The decoded lock.
+	 * @param string                    $ownerId The owner asking.
+	 *
+	 * @return bool True when the lock's user is not the owner.
+	 */
+	private static function isOthers(?array $lock, string $ownerId): bool {
+		return ($lock['user'] ?? null) !== $ownerId;
+	}//end isOthers()
+
+	/**
+	 * Writes the new lock: to app config without a connection, else by swapping the row seen before.
+	 *
+	 * @param string      $key      The lock key.
+	 * @param string|null $previous The raw lock read before, or null.
+	 * @param string      $next     The new raw lock.
+	 *
+	 * @return bool True when the lock was written.
+	 */
+	private function persist(string $key, ?string $previous, string $next): bool {
+		if ($this->db === null) {
+			$this->appConfig->setValueString('openregister', $key, $next);
+			return true;
+		}
+
+		return $this->swap(key: $key, previous: $previous, next: $next);
+	}//end persist()
 
 	/**
 	 * The stored lock row's value read fresh from the table, or null when there is none.
@@ -272,11 +312,7 @@ class AdvisoryLockStore {
 	 * @return array<string, mixed>|null The lock.
 	 */
 	private static function decoded(?string $raw): ?array {
-		if ($raw === null || $raw === '') {
-			return null;
-		}
-
-		$lock = json_decode($raw, true);
+		$lock = json_decode((string)$raw, true);
 
 		if (is_array($lock) === false) {
 			return null;

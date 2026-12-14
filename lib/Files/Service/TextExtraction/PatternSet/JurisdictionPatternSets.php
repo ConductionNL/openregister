@@ -129,15 +129,30 @@ class JurisdictionPatternSets {
 				continue;
 			}
 
-			foreach ($set->detect(text: $query->text) as $entity) {
-				if ($query->wants(type: $entity['type']) === true && $entity['confidence'] >= $query->confidenceThreshold) {
-					$found[] = $entity;
-				}
-			}
+			array_push($found, ...self::wanted(query: $query, entities: $set->detect(text: $query->text)));
 		}
 
 		return $found;
 	}//end found()
+
+	/**
+	 * The detected entities a query wants, at or above its confidence threshold.
+	 *
+	 * @param EntityDetectionQuery            $query    The query.
+	 * @param array<int, array<string, mixed>> $entities The detected entities.
+	 *
+	 * @return list<array<string, mixed>> The wanted entities, in order.
+	 */
+	private static function wanted(EntityDetectionQuery $query, array $entities): array {
+		$wanted = [];
+		foreach ($entities as $entity) {
+			if ($query->wants(type: $entity['type']) === true && $entity['confidence'] >= $query->confidenceThreshold) {
+				$wanted[] = $entity;
+			}
+		}
+
+		return $wanted;
+	}//end wanted()
 
 	/**
 	 * The set of a code, built once, or null for an unknown code.
@@ -172,20 +187,27 @@ class JurisdictionPatternSets {
 		return array_values(
 			array_filter(
 				$entities,
-				static function (array $entity) use ($covered, $type): bool {
-					if ($type !== null && $entity['type'] !== $type) {
-						return true;
-					}
-
-					foreach ($covered as $other) {
-						if ($entity['position_start'] < $other['position_end'] && $other['position_start'] < $entity['position_end']) {
-							return false;
-						}
-					}
-
-					return true;
-				}
+				static fn (array $entity): bool => ($type !== null && $entity['type'] !== $type)
+					|| self::overlapsAny(entity: $entity, covered: $covered) === false
 			)
 		);
 	}//end without()
+
+	/**
+	 * Whether an entity's span overlaps any covered span.
+	 *
+	 * @param array<string, mixed>             $entity  The entity.
+	 * @param array<int, array<string, mixed>> $covered The covered entities.
+	 *
+	 * @return bool True when it overlaps one.
+	 */
+	private static function overlapsAny(array $entity, array $covered): bool {
+		foreach ($covered as $other) {
+			if ($entity['position_start'] < $other['position_end'] && $other['position_start'] < $entity['position_end']) {
+				return true;
+			}
+		}
+
+		return false;
+	}//end overlapsAny()
 }//end class
