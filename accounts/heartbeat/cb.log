@@ -634,3 +634,4 @@
 2026-12-14T15:51:22Z cb-7 end env-demo-officeeu scaffold 84ff6c7; run end (coordinator decided .github#1060 #1061; merge-a integriq#4848 + VERIFIED #4844 #4845; merge-b portaliq #4544-#4551 mergeable; nextcloud-vue#3574 finished env-wizard-restart-ncvue)
 2026-12-14T15:51:10Z cb-8 end env-demo-shared-infra scaffold c99b638b pushed, demos not moved
 2026-12-14T15:53:02Z cb-4 start
+2026-12-14T15:52:58Z cb-8 end env-demo-shared-infra workspace-demo#324 (office moved, mail left)
