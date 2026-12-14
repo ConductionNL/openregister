@@ -557,3 +557,4 @@
 2026-12-14T13:39:09Z cb-7 end merge-b VERIFIED portaliq#4544 #4545
 2026-12-14T13:38:59Z cb-2 start
 2026-12-14T13:39:15Z cb-8 end env-portal-overview-r3 portaliq#4537 greeting band, MERGE PLEASE
+2026-12-14T13:49:48Z cb-2 end cov-pw-keepiq 1 scenario pushed to keepiq feature/test-coverage (ovf-d1, build-keepiq rechecked: still waiting)
