@@ -137,7 +137,7 @@ export default {
 				{ key: 'name', label: t('openregister', 'Name'), cellClass: 'cn-cell--wrap' },
 				{ key: 'type', label: t('openregister', 'Type') },
 				{ key: 'description', label: t('openregister', 'Description'), cellClass: 'cn-cell--wrap' },
-				{ key: 'updatedAt', label: t('openregister', 'Updated At') },
+				{ key: 'updatedAt', label: t('openregister', 'Updated at') },
 			]
 		},
 	},
@@ -159,7 +159,7 @@ export default {
 		templateActions(template) {
 			return [
 				{
-					label: t('openregister', 'View Details'),
+					label: t('openregister', 'View details'),
 					icon: EyeOutline,
 					run: () => this.viewTemplate(template),
 				},
@@ -199,7 +199,7 @@ export default {
 				// }
 				//
 				// const response = await axios.get(
-				//     generateUrl('/apps/openregister/api/templates'),
+				//     generateUrl('/apps/openregister/api/v1/templates'),
 				//     { params },
 				// )
 				//

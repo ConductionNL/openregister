@@ -100,7 +100,7 @@ describe('ValidateSchema.startValidation', () => {
 		expect(vm.loading).toBe(true)
 		await pending
 		expect(global.fetch).toHaveBeenCalledWith(
-			'/index.php/apps/openregister/api/bulk/schema/42/validate',
+			'/index.php/apps/openregister/api/v1/bulk/schema/42/validate',
 			{ method: 'POST', headers: { 'Content-Type': 'application/json', requesttoken: 'token-1' } },
 		)
 		expect(vm.validationResults).toBe(RESULTS)

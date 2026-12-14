@@ -16,17 +16,14 @@ namespace OCA\OpenRegister\Tests\Unit\Service;
 
 use OCA\OpenRegister\Db\ObjectEntity;
 use OCA\OpenRegister\Db\Register;
-use OCA\OpenRegister\Db\RegisterMapper;
 use OCA\OpenRegister\Db\Schema;
-use OCA\OpenRegister\Db\SchemaMapper;
 use OCA\OpenRegister\Db\TranslationEdit;
 use OCA\OpenRegister\Db\TranslationSlot;
 use OCA\OpenRegister\Db\Translation;
 use OCA\OpenRegister\Db\TranslationMapper;
-use OCA\OpenRegister\Service\Object\TranslationHandler;
-use OCA\OpenRegister\Service\RegisterSchemaMappers;
+use OCA\OpenRegister\Kernel\Contracts\Core\SchemaLookupInterface;
+use OCA\OpenRegister\Kernel\Contracts\Core\ObjectReaderInterface;
 use OCA\OpenRegister\Service\TranslationProjectionService;
-use OCA\OpenRegister\Service\TranslationStores;
 use OCP\IUser;
 use OCP\IUserSession;
 use PHPUnit\Framework\Attributes\DataProvider;
@@ -43,9 +40,7 @@ use Psr\Log\LoggerInterface;
  * @uses \OCA\OpenRegister\Db\Register\RegisterLanguages
  * @uses \OCA\OpenRegister\Db\TranslationEdit
  * @uses \OCA\OpenRegister\Db\TranslationSlot
- * @uses \OCA\OpenRegister\Service\RegisterSchemaMappers
  * @uses \OCA\OpenRegister\Service\SourceLanguageLookup
- * @uses \OCA\OpenRegister\Service\TranslationStores
  *
  * @spec openspec/specs/register-i18n/spec.md
  */
@@ -133,20 +128,19 @@ class TranslationProjectionGoldenTest extends TestCase {
 			}
 		);
 
-		$handler = $this->createMock(TranslationHandler::class);
-		$handler->method('getTranslatableProperties')->willReturn($case['translatable'] ?? ['title', 'body']);
-		$schemaMapper = $this->createMock(SchemaMapper::class);
+		$handler = $this->createMock(ObjectReaderInterface::class);
+		$handler->method('translatableProperties')->willReturn($case['translatable'] ?? ['title', 'body']);
+		$lookup = $this->createMock(SchemaLookupInterface::class);
 		if (($case['schemaMissing'] ?? false) === true) {
-			$schemaMapper->method('find')->willThrowException(new \RuntimeException('no schema'));
+			$lookup->method('resolveSchema')->willThrowException(new \RuntimeException('no schema'));
 		} else {
-			$schemaMapper->method('find')->willReturn($schema);
+			$lookup->method('resolveSchema')->willReturn($schema);
 		}
 
-		$registerMapper = $this->createMock(RegisterMapper::class);
 		if (($case['registerThrows'] ?? false) === true) {
-			$registerMapper->method('find')->willThrowException(new \RuntimeException('no register'));
+			$lookup->method('resolveRegister')->willThrowException(new \RuntimeException('no register'));
 		} else {
-			$registerMapper->method('find')->willReturn($register);
+			$lookup->method('resolveRegister')->willReturn($register);
 		}
 		$session = $this->createMock(IUserSession::class);
 		if (isset($case['user']) === true) {
@@ -167,8 +161,9 @@ class TranslationProjectionGoldenTest extends TestCase {
 		$object->setObject($case['data'] ?? []);
 
 		$service = new TranslationProjectionService(
-			new TranslationStores($translationMapper, $handler),
-			new RegisterSchemaMappers($registerMapper, $schemaMapper),
+			$translationMapper,
+			$handler,
+			$lookup,
 			$session,
 			$logger
 		);

@@ -160,6 +160,13 @@ use Stringable;
  * @uses \OCA\OpenRegister\Db\AuditTrail\AuditedChange
  * @uses \OCA\OpenRegister\Service\Object\SaveObject\ImageObjectForm
  * @uses \OCA\OpenRegister\Service\Rbac\ExplicitReveal
+ * @uses \OCA\OpenRegister\Service\Organisation\OrganisationAnnotation
+ * @uses \OCA\OpenRegister\Service\Organisation\OrganisationFromProperty
+ * @uses \OCA\OpenRegister\Service\Retention\ExpiryDeclaration
+ * @uses \OCA\OpenRegister\Db\AuditTrail
+ * @uses \OCA\OpenRegister\Db\Schema\InlineComposition
+ * @uses \OCA\OpenRegister\Service\Rbac\ExplicitRevealRules
+ * @uses   \OCA\OpenRegister\Db\AuditTrail\AuditedChangeDetails
  */
 final class SaveObjectUpdateObjectTest extends TestCase {
 
@@ -270,16 +277,35 @@ final class SaveObjectUpdateObjectTest extends TestCase {
 		$audit = $this->createMock(AuditTrailMapper::class);
 		$audit->method('recordChange')->willReturnCallback(function (\OCA\OpenRegister\Db\AuditTrail\AuditedChange $change): AuditTrail {
 			// A plain edit (no origin, no markers) is the row the former positional call wrote.
-			$plain = ($change->action === null && $change->marks === []);
+			$plain = ($change->action === null && $change->details->marks === []);
 			if ($plain === true) {
 				$this->trace[] = ['audit', $change->old?->getObject(), $change->new?->getObject()];
 			} else {
-				$this->trace[] = ['recordChange', $change->action, $change->marks, $change->old?->getObject(), $change->new?->getObject()];
+				$this->trace[] = ['recordChange', $change->action, $change->details->marks, $change->old?->getObject(), $change->new?->getObject()];
 			}
 
-			$log = $this->createMock(AuditTrail::class);
-			$log->method('jsonSerialize')->willReturn(['log' => ($plain === true ? 1 : 2)]);
-			return $log;
+			$logId = 2;
+			if ($plain === true) {
+				$logId = 1;
+			}
+
+			return new class(['log' => $logId]) extends AuditTrail {
+				/**
+				 * @param array<string, mixed> $serializedForm The serialized form.
+				 */
+				public function __construct(private readonly array $serializedForm) {
+					parent::__construct();
+				}
+
+				/**
+				 * The serialized form this double stands for.
+				 *
+				 * @return array
+				 */
+				public function jsonSerialize(): array {
+					return $this->serializedForm;
+				}
+			};
 		});
 		$files = $this->createMock(FilePropertyHandler::class);
 		$files->method('isFileInSchema')->willReturnCallback(static fn ($schema, $propertyName): bool => $propertyName === 'doc');
@@ -321,8 +347,8 @@ final class SaveObjectUpdateObjectTest extends TestCase {
 					),
 					values: new \OCA\OpenRegister\Service\Object\SaveObject\SaveObjectValueHandlers(
 						translationHandler: $this->createMock(TranslationHandler::class),
-						translationProjectionService: $this->createMock(TranslationProjectionService::class),
-						translationStatusService: $this->createMock(TranslationStatusService::class)
+						sourceLanguages: $this->createMock(TranslationProjectionService::class),
+						translationStatus: $this->createMock(TranslationStatusService::class)
 					)
 				),
 				platform: new \OCA\OpenRegister\Service\Object\SaveObject\SaveObjectPlatform(
@@ -360,7 +386,7 @@ final class SaveObjectUpdateObjectTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/history-revert-through-the-save-path/specs/content-versioning/spec.md
+	 * @spec openspec/specs/content-versioning/spec.md
 	 */
 	public function testARevertOriginIsAuditedAsARevertWithItsMarks(): void {
 		$outcome = $this->runUpdate(
@@ -384,7 +410,7 @@ final class SaveObjectUpdateObjectTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/history-revert-through-the-save-path/specs/content-versioning/spec.md
+	 * @spec openspec/specs/content-versioning/spec.md
 	 */
 	public function testARevertOriginHonoursAuditTrailsOff(): void {
 		$outcome = $this->runUpdate(case: ['data' => ['title' => 'then'], 'origin' => 'revert', 'audit' => false]);

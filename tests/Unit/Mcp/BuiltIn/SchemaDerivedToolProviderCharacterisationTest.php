@@ -27,8 +27,8 @@ use OCA\OpenRegister\Mcp\BuiltIn\SchemaDerivedToolServices;
  * handling, search paging edges and tool-id resolution.
  *
  * @covers \OCA\OpenRegister\Mcp\BuiltIn\SchemaDerivedToolProvider
- * @uses \OCA\OpenRegister\Db\AuditTrail\AuditedObject
- * @uses \OCA\OpenRegister\Db\AuditTrail\ToolInvocation
+ * @uses \OCA\OpenRegister\Kernel\Contracts\Core\AuditedObject
+ * @uses \OCA\OpenRegister\Kernel\Contracts\Core\ToolInvocation
  * @uses \OCA\OpenRegister\Db\Schema
  * @uses \OCA\OpenRegister\Db\Schema\ConfigurationEntryRules
  * @uses \OCA\OpenRegister\Db\Schema\ConfigurationValidator
@@ -176,7 +176,7 @@ class SchemaDerivedToolProviderCharacterisationTest extends TestCase
 
         $result = $this->provider([$this->schema(1, 'lead', ['enabled' => true])])->invokeTool('app.sub.lead.search', $arguments);
 
-        $this->assertSame(['limit' => $limit, 'offset' => $offset, 'filters' => []], $seen);
+        $this->assertSame(['limit' => $limit, 'offset' => $offset, 'filters' => [], 'extend' => ['calculations']], $seen);
         $this->assertSame($limit, $result['pageSize']);
         $this->assertFalse($result['hasMore']);
     }

@@ -26,6 +26,7 @@ use OCA\OpenRegister\Search\Service\Search\PlaceholderResolver;
 use OCA\OpenRegister\Service\Calculation\CalculationEvaluator;
 use OCA\OpenRegister\Service\Calculation\EvaluationException;
 use OCP\IUserSession;
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 
 /**
@@ -173,10 +174,10 @@ class RateScheduleGoldenTest extends TestCase {
 	 * @param mixed  $cap      The cap, or null.
 	 * @param string $message  The pinned message.
 	 *
-	 * @dataProvider refusals
 	 *
 	 * @return void
 	 */
+	#[DataProvider('refusals')]
 	public function testRefusesWithThePinnedMessage(string $operator, mixed $quantity, mixed $bands, mixed $cap, string $message): void {
 		$this->expectException(EvaluationException::class);
 		$this->expectExceptionMessage($message);

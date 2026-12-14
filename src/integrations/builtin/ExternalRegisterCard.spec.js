@@ -41,7 +41,7 @@ describe('ExternalRegisterCard', () => {
 		axios.get.mockResolvedValueOnce({ data: { state: 'ok', record: { straat: 'Dam', huisnummer: 1, extra: 'x' }, fetchedAt: 'yesterday', source: 'BAG' } })
 		const w = await card({ keyValue: '0363', display: ['straat', 'huisnummer'] })
 
-		expect(axios.get).toHaveBeenCalledWith('/gen/apps/openregister/api/external-register/external-registers/bag-adres/0363')
+		expect(axios.get).toHaveBeenCalledWith('/gen/apps/openregister/api/v1/external-register/external-registers/bag-adres/0363')
 		expect(w.findAll('dt').map((n) => n.text())).toEqual(['straat', 'huisnummer'])
 		expect(w.findAll('dd').map((n) => n.text())).toEqual(['Dam', '1'])
 		expect(w.find('[data-testid="external-register-fetched"]').text()).toBe('Fetched yesterday from BAG')
@@ -54,7 +54,7 @@ describe('ExternalRegisterCard', () => {
 		await w.find('[data-testid="external-register-refresh"]').trigger('click')
 		await flushPromises()
 
-		expect(axios.get).toHaveBeenLastCalledWith('/gen/apps/openregister/api/external-register/external-registers/bag-adres/0363?refresh=1')
+		expect(axios.get).toHaveBeenLastCalledWith('/gen/apps/openregister/api/v1/external-register/external-registers/bag-adres/0363?refresh=1')
 	})
 
 	it('reads nothing without a key and says so', async () => {

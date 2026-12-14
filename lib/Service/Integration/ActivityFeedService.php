@@ -17,7 +17,7 @@
  * and each of them would break silently on an instance without that app.
  *
  * 🔴 THE TRAIL IS READ THROUGH THE OBJECT'S HISTORY FOR THIS CALLER. The
- * audit rows come from ObjectHistoryForReaders::page(), so the object is read
+ * audit rows come from the readable object history (ReadableObjectHistoryInterface::page()), so the object is read
  * with the caller's RBAC and organisation, the doelbinding guard runs, and a
  * summary names only the properties the caller may see. A caller who may not
  * read the object gets no audit rows. Whether this caller may see the object
@@ -37,7 +37,7 @@
  *
  * @link https://conduction.nl
  *
- * @spec openspec/changes/activity-leaf/specs/integration-activity/spec.md
+ * @spec openspec/specs/integration-activity/spec.md
  */
 
 declare(strict_types=1);
@@ -45,7 +45,7 @@ declare(strict_types=1);
 namespace OCA\OpenRegister\Service\Integration;
 
 use OCA\OpenRegister\Kernel\Contracts\ObjectRef;
-use OCA\OpenRegister\Service\Audit\ObjectHistoryForReaders;
+use OCA\OpenRegister\Kernel\Contracts\Core\ReadableObjectHistoryInterface;
 use OCA\OpenRegister\Service\Integration\Providers\ActivityProvider;
 use Psr\Log\LoggerInterface;
 use Throwable;
@@ -53,21 +53,26 @@ use Throwable;
 /**
  * Builds the merged activity feed for one object.
  *
- * @spec openspec/changes/activity-leaf/specs/integration-activity/spec.md
+ * @spec openspec/specs/integration-activity/spec.md
  */
 class ActivityFeedService {
+
+	/**
+	 * The history page size that means "the whole trail".
+	 */
+	private const WHOLE_TRAIL = PHP_INT_MAX;
 
 	/**
 	 * Constructor.
 	 *
 	 * @param ActivityFeedMerge $merge    Decides order, bounds and the cursor.
-	 * @param ObjectHistoryForReaders $history The object's history, as this caller is given it.
+	 * @param ReadableObjectHistoryInterface $history The object's history, as this caller is given it.
 	 * @param ActivityProvider  $activity The NC Activity rows marked for this object.
 	 * @param LoggerInterface   $logger   Logger.
 	 */
 	public function __construct(
 		private readonly ActivityFeedMerge $merge,
-		private readonly ObjectHistoryForReaders $history,
+		private readonly ReadableObjectHistoryInterface $history,
 		private readonly ActivityProvider $activity,
 		private readonly LoggerInterface $logger,
 	) {
@@ -86,7 +91,7 @@ class ActivityFeedService {
 	 */
 	public function page(ActivityFeedObject $object, ActivityFeedOptions $options = new ActivityFeedOptions()): array {
 		$sources = $this->handedInSources(handedIn: $options->handedIn);
-		$sources['audit'] = $this->auditSource(object: $object, bound: $this->merge->boundPerSource(options: $options->criteria));
+		$sources['audit'] = $this->auditSource(object: $object, criteria: $options->criteria);
 		$sources['activity'] = $this->activitySource(object: $object);
 
 		return $this->mergedPage(sources: $sources, options: $options->criteria);
@@ -139,14 +144,17 @@ class ActivityFeedService {
 	 * nothing. An empty audit list and an unreadable one render the same
 	 * way, and only one of them means the object has no history.
 	 *
-	 * @param ActivityFeedObject $object The object's register, schema and uuid.
-	 * @param int                $bound  How many rows this source may contribute.
+	 * @param ActivityFeedObject  $object   The object's register, schema and uuid.
+	 * @param array<string,mixed> $criteria The caller's options.
 	 *
 	 * @return array<int,array<string,mixed>>|null The rows, or null when unreadable.
 	 */
-	private function auditSource(ActivityFeedObject $object, int $bound): ?array {
+	private function auditSource(ActivityFeedObject $object, array $criteria): ?array {
 		try {
-			return $this->auditRows(object: $object, bound: $bound);
+			return $this->bounded(
+				rows: $this->auditRows(object: $object),
+				criteria: $criteria
+			);
 		} catch (Throwable $e) {
 			$this->logger->warning(
 				'[ActivityFeedService] the audit trail could not be read for the merged feed',
@@ -188,19 +196,23 @@ class ActivityFeedService {
 	 * them at the query would make the toggle unable to bring them back
 	 * without a second, differently shaped read.
 	 *
+	 * The history is asked for the whole trail: the readable object history reads
+	 * and redacts the whole trail before it pages anyway, so a limit there
+	 * saves nothing, and a limit taken BEFORE hidden reads and the cursor are
+	 * applied spends the page on rows the reader never sees (see bounded()).
+	 *
 	 * @param ActivityFeedObject $object The object's register, schema and uuid.
-	 * @param int                $bound  How many rows this source may contribute.
 	 *
-	 * @return array<int,array<string,mixed>> The rows, or none when the caller may not read the object.
+	 * @return array<int,array<string,mixed>> The rows, newest first, or none when the caller may not read the object.
 	 *
-	 * @throws \OCA\OpenRegister\Service\Audit\PurposeRefusedException When the schema asks for a purpose and none usable was named.
+	 * @throws \OCA\OpenRegister\Kernel\Contracts\Core\ReadPurposeRefusalInterface When the schema asks for a purpose and none usable was named.
 	 *
 	 * @spec openspec/specs/integration-activity/spec.md
 	 */
-	private function auditRows(ActivityFeedObject $object, int $bound): array {
+	private function auditRows(ActivityFeedObject $object): array {
 		$page = $this->history->page(
 			ref: new ObjectRef(register: $object->register, schema: $object->schema, id: $object->id),
-			params: ['limit' => $bound]
+			params: ['limit' => self::WHOLE_TRAIL]
 		);
 		if ($page === null) {
 			return [];
@@ -234,6 +246,38 @@ class ActivityFeedService {
 
 		return $rows;
 	}//end auditRows()
+
+	/**
+	 * The audit rows that can appear on THIS page, cut to the per-source bound.
+	 *
+	 * Hidden reads, rows on or after the paging cursor and rows after `until`
+	 * are dropped BEFORE the bound is taken. Taken after, a busy object's
+	 * newest reads use up the bound and its writes never appear, and page two
+	 * asks for the same newest rows again and the merge drops them all.
+	 *
+	 * @param array<int,array<string,mixed>> $rows     The audit rows, newest first.
+	 * @param array<string,mixed>            $criteria The caller's options.
+	 *
+	 * @return array<int,array<string,mixed>> At most the per-source bound plus one.
+	 *
+	 * @spec openspec/specs/integration-activity/spec.md#requirement-reads-are-hidden-unless-asked-for
+	 */
+	private function bounded(array $rows, array $criteria): array {
+		$includeReads = (($criteria['includeReads'] ?? false) === true);
+		$before = ($criteria['before'] ?? null);
+		$until = ($criteria['until'] ?? null);
+
+		$kept = array_filter(
+			$rows,
+			static fn (array $row): bool => ($includeReads === true || $row['action'] !== ActivityFeedMerge::READ_ACTION)
+				&& (is_int($before) === false || $row['timestamp'] < $before)
+				&& (is_int($until) === false || $row['timestamp'] <= $until)
+		);
+
+		// One row past the bound, so the merge can see that more rows exist and
+		// hands back a cursor; at exactly the bound a one-source feed never pages.
+		return array_slice(array_values($kept), 0, ($this->merge->boundPerSource(options: $criteria) + 1));
+	}//end bounded()
 
 	/**
 	 * One line about what an audit entry did.

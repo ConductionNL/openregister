@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-namespace Unit\Controller;
+namespace OCA\OpenRegister\Tests\Unit\Controller;
 
 use Exception;
 use OCA\OpenRegister\Controller\MigrationController;
@@ -17,7 +17,7 @@ use PHPUnit\Framework\TestCase;
 /**
  * Unit tests for MigrationController
  *
- * @package Unit\Controller
+ * @package OCA\OpenRegister\Tests\Unit\Controller
  */
 class MigrationControllerTest extends TestCase {
 	private MigrationController $controller;

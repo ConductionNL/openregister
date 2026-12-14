@@ -32,7 +32,7 @@ use OCP\EventDispatcher\IEventListener;
  *
  * @template-extends IEventListener<Event>
  *
- * @spec openspec/changes/connect-document-webhooks/specs/app-declared-webhook-events/spec.md
+ * @spec openspec/specs/app-declared-webhook-events/spec.md
  */
 interface AppEventWebhookListenerInterface extends IEventListener {
 }//end interface

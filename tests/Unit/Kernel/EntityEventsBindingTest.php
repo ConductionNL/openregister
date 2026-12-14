@@ -47,6 +47,7 @@ use OCA\OpenRegister\Service\Registers\EntityEventPublisher;
 use OCA\OpenRegister\Tests\Unit\AppHost\RecordingRegistrationContext;
 use OCP\EventDispatcher\Event;
 use OCP\EventDispatcher\IEventDispatcher;
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 
 /**
@@ -181,9 +182,8 @@ final class EntityEventsBindingTest extends TestCase {
 	 * @param array<int, object> $entities The entities passed to it.
 	 *
 	 * @return void
-	 *
-	 * @dataProvider wrongEntities
 	 */
+	#[DataProvider('wrongEntities')]
 	public function testEveryApplicationConfigurationAndSourceAnnouncementRefusesAnotherEntity(string $method, array $entities): void {
 		$dispatcher = $this->createMock(IEventDispatcher::class);
 		$dispatcher->expects($this->never())->method('dispatchTyped');

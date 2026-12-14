@@ -50,6 +50,7 @@ use ReflectionClass;
 use OCA\OpenRegister\Tests\Unit\Service\Object\SaveObject\SaveLookupsAccess;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectSaveOptions;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindTarget;
+use OCA\OpenRegister\Service\Object\SaveObject\ObjectSaveGuards;
 
 /**
  * The permission check of the nested create records the RBAC mode it is asked in and then
@@ -82,7 +83,7 @@ use OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindTarget;
  * @uses   \OCA\OpenRegister\Service\Object\SaveObject\ObjectSlugStore
  * @uses   \OCA\OpenRegister\Db\SchemaCatalog
  * @uses   \OCA\OpenRegister\Db\Schema\ObjectSourceDeclaration
- * @uses   \OCA\OpenRegister\Db\Schema\PropertyAuthorization
+ * @uses   \OCA\OpenRegister\Kernel\Contracts\PropertyAuthorization
  * @uses   \OCA\OpenRegister\Db\Schema\SchemaPropertyDocument
  * @uses   \OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindTarget
  * @uses   \OCA\OpenRegister\Kernel\Contracts\Value\ObjectSaveOptions
@@ -116,7 +117,7 @@ use OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindTarget;
  * @uses   \OCA\OpenRegister\Kernel\Contracts\ListQuery
  * @uses \OCA\OpenRegister\Db\SchemaCatalog
  * @uses \OCA\OpenRegister\Db\Schema\ObjectSourceDeclaration
- * @uses \OCA\OpenRegister\Db\Schema\PropertyAuthorization
+ * @uses \OCA\OpenRegister\Kernel\Contracts\PropertyAuthorization
  * @uses \OCA\OpenRegister\Db\Schema\SchemaPropertyDocument
  * @uses \OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindTarget
  * @uses \OCA\OpenRegister\Kernel\Contracts\Value\ObjectSaveOptions
@@ -148,6 +149,16 @@ use OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindTarget;
  * @uses \OCA\OpenRegister\Db\SchemaMapper\SchemaAnnotation
  * @uses \OCA\OpenRegister\Service\Object\SaveObject\ClassificationFloorGuard
  * @uses \OCA\OpenRegister\Service\Object\SaveObject\ImageObjectForm
+ * @uses \OCA\OpenRegister\Service\Retention\ExpiryDeclaration
+ * @uses \OCA\OpenRegister\Service\Schemas\SchemaRefInRegister
+ * @uses   \OCA\OpenRegister\Formats\UuidFormat
+ * @uses \OCA\OpenRegister\Db\Schema\InlineComposition
+ * @uses \OCA\OpenRegister\Support\RouteUrlTemplate
+ * @uses \OCA\OpenRegister\Contract\ObjectFindTarget
+ * @uses \OCA\OpenRegister\Contract\ObjectSaveOptions
+ * @uses \OCA\OpenRegister\Contract\SaveActor
+ * @uses \OCA\OpenRegister\Contract\SavePolicy
+ * @uses \OCA\OpenRegister\Service\Object\SaveObject\ObjectCreation
  */
 class SaveObjectCascadeScopeTest extends TestCase {
 
@@ -210,8 +221,8 @@ class SaveObjectCascadeScopeTest extends TestCase {
 					),
 					values: new \OCA\OpenRegister\Service\Object\SaveObject\SaveObjectValueHandlers(
 						translationHandler: $translations,
-						translationProjectionService: $this->createMock(TranslationProjectionService::class),
-						translationStatusService: $this->createMock(TranslationStatusService::class)
+						sourceLanguages: $this->createMock(TranslationProjectionService::class),
+						translationStatus: $this->createMock(TranslationStatusService::class)
 					)
 				),
 				platform: new \OCA\OpenRegister\Service\Object\SaveObject\SaveObjectPlatform(
@@ -243,40 +254,40 @@ class SaveObjectCascadeScopeTest extends TestCase {
 		SaveLookupsAccess::set($handler, 'schemaCache', ['2' => $note, '1' => $incident]);
 
 		try {
-			$handler->saveObject(data: ['note' => ['text' => 'nested']], options: new ObjectSaveOptions(target: new ObjectFindTarget(register: $register, schema: $incident), uuid: $uuid), _rbac: $rbac);
+			$handler->saveObject(data: ['note' => ['text' => 'nested']], options: new ObjectSaveOptions(target: new ObjectFindTarget(register: $register, schema: $incident), uuid: $uuid), guards: new ObjectSaveGuards(rbac: $rbac));
 			$this->fail('The refused nested create was saved.');
 		} catch (NotAuthorizedException $e) {
-			$this->assertSame(expected: 'no create in note', actual: $e->getMessage());
+			$this->assertSame('no create in note', $e->getMessage());
 		}
 
-		return $reflection->getProperty('cascadeScopes')->getValue($handler);
+		return $reflection->getMethod('cascade')->invoke($handler)->cascadeScopes;
 	}//end saveIncident()
 
 	public function testASaveWithRbacOnChecksItsNestedCreates(): void {
 		$open = $this->saveIncident(rbac: true);
 
-		$this->assertSame(expected: [true], actual: $this->checks);
-		$this->assertSame(expected: [], actual: $open);
+		$this->assertSame([true], $this->checks);
+		$this->assertSame([], $open);
 	}
 
 	public function testAnUpdateWithRbacOnChecksItsNestedCreates(): void {
 		$open = $this->saveIncident(rbac: true, uuid: '11111111-1111-1111-1111-111111111111');
 
-		$this->assertSame(expected: [true], actual: $this->checks);
-		$this->assertSame(expected: [], actual: $open);
+		$this->assertSame([true], $this->checks);
+		$this->assertSame([], $open);
 	}
 
 	public function testAnUpdateWithRbacOffAsksWithRbacOff(): void {
 		$open = $this->saveIncident(rbac: false, uuid: '11111111-1111-1111-1111-111111111111');
 
-		$this->assertSame(expected: [false], actual: $this->checks);
-		$this->assertSame(expected: [], actual: $open);
+		$this->assertSame([false], $this->checks);
+		$this->assertSame([], $open);
 	}
 
 	public function testASaveWithRbacOffAsksWithRbacOff(): void {
 		$open = $this->saveIncident(rbac: false);
 
-		$this->assertSame(expected: [false], actual: $this->checks);
-		$this->assertSame(expected: [], actual: $open);
+		$this->assertSame([false], $this->checks);
+		$this->assertSame([], $open);
 	}
 }//end class

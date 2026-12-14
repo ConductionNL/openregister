@@ -6,7 +6,7 @@
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
  * SPDX-License-Identifier: EUPL-1.2
  *
- * @spec openspec/changes/form-destination-validator/specs/form-destination/spec.md#requirement-upload-tokens-must-hold-bytes-only-and-expire
+ * @spec openspec/specs/form-destination/spec.md#requirement-upload-tokens-must-hold-bytes-only-and-expire
  */
 
 declare(strict_types=1);
@@ -37,6 +37,9 @@ use PHPUnit\Framework\TestCase;
  * @uses \OCA\OpenRegister\Service\Form\FormUploadClaim
  * @uses \OCA\OpenRegister\Service\Form\FormUploadPurgeRun
  * @uses \OCA\OpenRegister\Service\Form\FormUploadTarget
+ * @uses \OCA\OpenRegister\Service\Form\FormUploadIntake
+ * @uses \OCA\OpenRegister\Service\Form\FormUploadPurge
+ * @uses \OCA\OpenRegister\Service\Form\FormUploadTokenFiles
  */
 class FormUploadStoreTest extends TestCase {
 
@@ -202,6 +205,20 @@ class FormUploadStoreTest extends TestCase {
 			}
 		}
 	}//end testAClaimedOrExpiredTokenIsRefused()
+
+	/**
+	 * Before any upload there is no upload folder: a token is refused as unknown, and asking does not create the folder.
+	 */
+	public function testATokenIsUnknownBeforeAnyUploadAndTheFolderIsNotCreated(): void {
+		try {
+			$this->store->materialise(formId: 'f', token: 'never-issued');
+			$this->fail('A token materialised before any upload.');
+		} catch (FormSubmitRefusedException $refused) {
+			$this->assertSame('upload-token-unknown', $refused->getFindings()[0]['code']);
+		}
+
+		$this->assertSame([], $this->appData->getDirectoryListing());
+	}//end testATokenIsUnknownBeforeAnyUploadAndTheFolderIsNotCreated()
 
 	/**
 	 * The purge deletes unclaimed expired tokens, bytes and record, and counts tokens.

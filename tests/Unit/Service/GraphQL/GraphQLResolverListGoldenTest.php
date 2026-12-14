@@ -21,7 +21,7 @@
 
 declare(strict_types=1);
 
-namespace Unit\Service\GraphQL;
+namespace OCA\OpenRegister\Tests\Unit\Service\GraphQL;
 
 use GraphQL\Error\Error;
 use OCA\OpenRegister\Db\ObjectEntity;
@@ -144,7 +144,8 @@ final class GraphQLResolverListGoldenTest extends TestCase {
 			),
 			new GraphQLResolverRights(
 				$this->createMock(PermissionHandler::class),
-				$rbac
+				$rbac,
+				new \OCA\OpenRegister\Service\Rbac\ExplicitRevealMasks()
 			),
 			new GraphQLResolverShaping(
 				$translations,

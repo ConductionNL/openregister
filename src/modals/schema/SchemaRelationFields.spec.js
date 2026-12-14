@@ -71,16 +71,16 @@ describe('SchemaRelationFields', () => {
 		const { wrapper } = render({})
 		expect(byLabel(wrapper, 't:Register').props('disabled')).toBe(false)
 		expect(byLabel(wrapper, 't:Schema reference ($ref)').props('disabled')).toBe(true)
-		expect(byLabel(wrapper, 't:Extra Query Parameters').props('disabled')).toBe(true)
+		expect(byLabel(wrapper, 't:Extra query parameters').props('disabled')).toBe(true)
 		expect(byLabel(wrapper, 't:Property name of inversed relation').props('disabled')).toBe(true)
 	})
 
 	it('enables the schema field once a register is chosen, and the rest once a schema is', () => {
 		let { wrapper } = render({ register: 1 })
 		expect(byLabel(wrapper, 't:Schema reference ($ref)').props('disabled')).toBe(false)
-		expect(byLabel(wrapper, 't:Extra Query Parameters').props('disabled')).toBe(true);
+		expect(byLabel(wrapper, 't:Extra query parameters').props('disabled')).toBe(true);
 		({ wrapper } = render({ register: 1, $ref: 2 }))
-		expect(byLabel(wrapper, 't:Extra Query Parameters').props('disabled')).toBe(false)
+		expect(byLabel(wrapper, 't:Extra query parameters').props('disabled')).toBe(false)
 		expect(byLabel(wrapper, 't:Property name of inversed relation').props('disabled')).toBe(false)
 	})
 
@@ -88,7 +88,7 @@ describe('SchemaRelationFields', () => {
 		const { wrapper } = render({ register: 1, $ref: 2 }, { loading: true, registerDisabled: true })
 		expect(byLabel(wrapper, 't:Register').props('disabled')).toBe(true)
 		expect(byLabel(wrapper, 't:Schema reference ($ref)').props('disabled')).toBe(true)
-		expect(byLabel(wrapper, 't:Extra Query Parameters').props('disabled')).toBe(true)
+		expect(byLabel(wrapper, 't:Extra query parameters').props('disabled')).toBe(true)
 	})
 
 	it('shows no write-back switch without an inversed relation', () => {
@@ -153,6 +153,6 @@ describe('SchemaRelationFields', () => {
 		expect(byLabel(wrapper, 't:Register').props()).toMatchObject({ modelValue: 1, options: [{ id: 1, label: 'People' }] })
 		expect(byLabel(wrapper, 't:Schema reference ($ref)').props()).toMatchObject({ modelValue: 2, options: [{ id: 2, label: 'Person' }] })
 		expect(byLabel(wrapper, 't:Property name of inversed relation').props('modelValue')).toBe('owner')
-		expect(byLabel(wrapper, 'Properties Object Configuration Handling').props('modelValue')).toBe('related-object')
+		expect(byLabel(wrapper, 't:Object handling').props('modelValue')).toBe('related-object')
 	})
 })

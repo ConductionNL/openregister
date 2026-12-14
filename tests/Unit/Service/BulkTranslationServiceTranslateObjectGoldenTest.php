@@ -16,10 +16,11 @@ use OCA\OpenRegister\Db\Schema;
 use OCA\OpenRegister\Db\SchemaMapper;
 use OCA\OpenRegister\Db\TranslationMapper;
 use OCA\OpenRegister\Service\BulkTranslationService;
-use OCA\OpenRegister\Service\Object\TranslationHandler;
+use OCA\OpenRegister\Kernel\Contracts\Core\ObjectReaderInterface;
 use OCA\OpenRegister\Service\Translation\LanguagePair;
 use OCA\OpenRegister\Service\Translation\TranslationProviderInterface;
 use OCA\OpenRegister\Service\TranslationStores;
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 use OCA\OpenRegister\Service\ObjectTranslationRequest;
@@ -39,6 +40,7 @@ use OCA\OpenRegister\Service\ObjectTranslationRequest;
  * @uses \OCA\OpenRegister\Service\PropertyTranslation
  * @uses \OCA\OpenRegister\Service\TranslationStores
  * @uses \OCA\OpenRegister\Service\Translation\LanguagePair
+ * @uses \OCA\OpenRegister\Service\Translation\TranslationOutcome
  */
 class BulkTranslationServiceTranslateObjectGoldenTest extends TestCase {
 
@@ -79,8 +81,8 @@ class BulkTranslationServiceTranslateObjectGoldenTest extends TestCase {
 			return new Translation();
 		});
 
-		$handler = $this->createMock(TranslationHandler::class);
-		$handler->method('getTranslatableProperties')->willReturn($s['props']);
+		$handler = $this->createMock(ObjectReaderInterface::class);
+		$handler->method('translatableProperties')->willReturn($s['props']);
 
 		$schemaMapper = $this->createMock(SchemaMapper::class);
 		$schemaMapper->method('find')->willReturnCallback(function () use ($s) {
@@ -128,9 +130,7 @@ class BulkTranslationServiceTranslateObjectGoldenTest extends TestCase {
 		];
 	}
 
-	/**
-	 * @dataProvider scenarios
-	 */
+	#[DataProvider('scenarios')]
 	public function testTranslateObjectGolden(array $s): void {
 		$object = new ObjectEntity();
 		$object->setUuid('obj-1');

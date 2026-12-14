@@ -28,6 +28,7 @@ use OCA\OpenRegister\Service\ExampleSet\ExampleSetFillScope;
 use DateTimeZone;
 use OCA\OpenRegister\Service\ExampleSet\ExampleSetFragmentRows;
 use OCA\OpenRegister\Service\ExampleSet\ExampleSetValues;
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 
 /**
@@ -102,9 +103,8 @@ class ExampleSetValuesBehaviourTest extends TestCase {
 	 * @param mixed  $expected    The filled value.
 	 *
 	 * @return void
-	 *
-	 * @dataProvider resolved
 	 */
+	#[DataProvider('resolved')]
 	public function testAPlaceholderResolves(string $placeholder, mixed $expected): void {
 		[$filled, $gaps] = $this->fillOne(value: $placeholder);
 		$this->assertSame($expected, $filled);
@@ -136,9 +136,8 @@ class ExampleSetValuesBehaviourTest extends TestCase {
 	 * @param string $placeholder The written value.
 	 *
 	 * @return void
-	 *
-	 * @dataProvider unresolved
 	 */
+	#[DataProvider('unresolved')]
 	public function testAnUnresolvedWholeValueIsAGap(string $placeholder): void {
 		[$filled, $gaps] = $this->fillOne(value: $placeholder);
 		$this->assertSame($placeholder, $filled);

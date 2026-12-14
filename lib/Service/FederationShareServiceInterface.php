@@ -119,7 +119,7 @@ interface FederationShareServiceInterface {
 	 * @throws \OCA\OpenRegister\Exception\NotAuthorizedException When the caller may not change the share.
 	 * @throws \InvalidArgumentException When the share is not a pending incoming share.
 	 *
-	 * @spec openspec/changes/platform-cloud-federation-provider/specs/federation/spec.md#requirement-an-object-is-shared-with-a-principal-at-another-instance-with-a-two-sided-lifecycle-req-pcf-001
+	 * @spec openspec/specs/federation/spec.md#requirement-an-object-is-shared-with-a-principal-at-another-instance-with-a-two-sided-lifecycle-req-pcf-001
 	 */
 	public function answerIncomingShare(int $id, bool $accept): FederatedShare;
 }//end interface

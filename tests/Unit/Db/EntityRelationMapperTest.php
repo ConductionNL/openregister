@@ -146,11 +146,11 @@ class EntityRelationMapperTest extends TestCase {
 	 * @return void
 	 */
 	protected function setUp(): void {
-		$this->db = $this->createMock(originalClassName: IDBConnection::class);
-		$this->auditTrailMapper = $this->createMock(originalClassName: AuditTrailMapper::class);
-		$this->userSession = $this->createMock(originalClassName: IUserSession::class);
-		$this->eventDispatcher = $this->createMock(originalClassName: IEventDispatcher::class);
-		$this->logger = $this->createMock(originalClassName: LoggerInterface::class);
+		$this->db = $this->createMock(IDBConnection::class);
+		$this->auditTrailMapper = $this->createMock(AuditTrailMapper::class);
+		$this->userSession = $this->createMock(IUserSession::class);
+		$this->eventDispatcher = $this->createMock(IEventDispatcher::class);
+		$this->logger = $this->createMock(LoggerInterface::class);
 
 	}//end setUp()
 
@@ -210,23 +210,23 @@ class EntityRelationMapperTest extends TestCase {
 
 		$inserted = $mapper->insertBatch(rows: $rows);
 
-		$this->assertCount(expectedCount: 2, haystack: $inserted);
-		$this->assertSame(expected: 1001, actual: (int)$inserted[0]->getId());
-		$this->assertSame(expected: 1002, actual: (int)$inserted[1]->getId());
+		$this->assertCount(2, $inserted);
+		$this->assertSame(1001, (int)$inserted[0]->getId());
+		$this->assertSame(1002, (int)$inserted[1]->getId());
 
 		// Verify each row's fields were transferred onto its entity.
-		$this->assertSame(expected: 7, actual: $inserted[0]->getEntityId());
-		$this->assertSame(expected: 42, actual: $inserted[0]->getFileId());
-		$this->assertSame(expected: 100, actual: $inserted[0]->getChunkId());
-		$this->assertSame(expected: 13, actual: $inserted[0]->getPositionStart());
-		$this->assertSame(expected: 23, actual: $inserted[0]->getPositionEnd());
+		$this->assertSame(7, $inserted[0]->getEntityId());
+		$this->assertSame(42, $inserted[0]->getFileId());
+		$this->assertSame(100, $inserted[0]->getChunkId());
+		$this->assertSame(13, $inserted[0]->getPositionStart());
+		$this->assertSame(23, $inserted[0]->getPositionEnd());
 		$this->assertSame(
-			expected: DetectionMethod::MANUAL,
-			actual: $inserted[0]->getDetectionMethod()
+			DetectionMethod::MANUAL,
+			$inserted[0]->getDetectionMethod()
 		);
-		$this->assertSame(expected: 1.0, actual: $inserted[0]->getConfidence());
-		$this->assertFalse(condition: $inserted[0]->getAnonymized());
-		$this->assertFalse(condition: $inserted[0]->getSkipAnonymization());
+		$this->assertSame(1.0, $inserted[0]->getConfidence());
+		$this->assertFalse($inserted[0]->getAnonymized());
+		$this->assertFalse($inserted[0]->getSkipAnonymization());
 
 	}//end testInsertBatchInsertsEachRowInOrder()
 
@@ -240,8 +240,8 @@ class EntityRelationMapperTest extends TestCase {
 
 		$result = $mapper->insertBatch(rows: []);
 
-		$this->assertSame(expected: [], actual: $result);
-		$this->assertSame(expected: 0, actual: $mapper->insertCalls);
+		$this->assertSame([], $result);
+		$this->assertSame(0, $mapper->insertCalls);
 
 	}//end testInsertBatchWithEmptyRowsReturnsEmpty()
 
@@ -262,14 +262,14 @@ class EntityRelationMapperTest extends TestCase {
 
 		try {
 			$mapper->insertBatch(rows: $rows);
-			$this->fail(message: 'Expected RuntimeException');
+			$this->fail('Expected RuntimeException');
 		} catch (RuntimeException $e) {
-			$this->assertSame(expected: 'unique key violation', actual: $e->getMessage());
+			$this->assertSame('unique key violation', $e->getMessage());
 		}
 
 		// Only one insert was attempted before the throw, and nothing was captured.
-		$this->assertSame(expected: 1, actual: $mapper->insertCalls);
-		$this->assertSame(expected: [], actual: $mapper->insertedEntities);
+		$this->assertSame(1, $mapper->insertCalls);
+		$this->assertSame([], $mapper->insertedEntities);
 
 	}//end testInsertBatchPropagatesExceptions()
 
@@ -287,8 +287,8 @@ class EntityRelationMapperTest extends TestCase {
 		);
 
 		$this->assertInstanceOf(
-			expected: DateTime::class,
-			actual: $mapper->insertedEntities[0]->getCreatedAt()
+			DateTime::class,
+			$mapper->insertedEntities[0]->getCreatedAt()
 		);
 		$this->assertEqualsWithDelta(time(), $mapper->insertedEntities[0]->getCreatedAt()->getTimestamp(), 5);
 	}//end testInsertBatchDefaultsCreatedAt()
@@ -316,8 +316,8 @@ class EntityRelationMapperTest extends TestCase {
 		);
 
 		$this->assertSame(
-			expected: $when,
-			actual: $mapper->insertedEntities[0]->getCreatedAt()
+			$when,
+			$mapper->insertedEntities[0]->getCreatedAt()
 		);
 
 	}//end testInsertBatchKeepsExplicitCreatedAt()
@@ -336,26 +336,26 @@ class EntityRelationMapperTest extends TestCase {
 	 * @return void
 	 */
 	private function setupExistsQueryReturning(mixed $fetchResult): void {
-		$result = $this->createMock(originalClassName: IResult::class);
-		$result->method('fetch')->willReturn(value: $fetchResult);
+		$result = $this->createMock(IResult::class);
+		$result->method('fetch')->willReturn($fetchResult);
 		$result->method('closeCursor');
 
-		$composite = $this->createMock(originalClassName: ICompositeExpression::class);
+		$composite = $this->createMock(ICompositeExpression::class);
 
-		$expr = $this->createMock(originalClassName: IExpressionBuilder::class);
-		$expr->method('andX')->willReturn(value: $composite);
-		$expr->method('eq')->willReturn(value: 'eq');
+		$expr = $this->createMock(IExpressionBuilder::class);
+		$expr->method('andX')->willReturn($composite);
+		$expr->method('eq')->willReturn('eq');
 
-		$qb = $this->createMock(originalClassName: IQueryBuilder::class);
+		$qb = $this->createMock(IQueryBuilder::class);
 		$qb->method('select')->willReturnSelf();
 		$qb->method('from')->willReturnSelf();
 		$qb->method('where')->willReturnSelf();
 		$qb->method('setMaxResults')->willReturnSelf();
-		$qb->method('expr')->willReturn(value: $expr);
-		$qb->method('createNamedParameter')->willReturn(value: ':p');
-		$qb->method('executeQuery')->willReturn(value: $result);
+		$qb->method('expr')->willReturn($expr);
+		$qb->method('createNamedParameter')->willReturn(':p');
+		$qb->method('executeQuery')->willReturn($result);
 
-		$this->db->method('getQueryBuilder')->willReturn(value: $qb);
+		$this->db->method('getQueryBuilder')->willReturn($qb);
 
 	}//end setupExistsQueryReturning()
 
@@ -370,7 +370,7 @@ class EntityRelationMapperTest extends TestCase {
 		$mapper = $this->makeMapper();
 
 		$this->assertTrue(
-			condition: $mapper->existsForFileAtPosition(
+			$mapper->existsForFileAtPosition(
 				fileId: 42,
 				mention: new EntityMention(entityId: 7, chunkId: 100, positionStart: 13, positionEnd: 23)
 			)
@@ -389,7 +389,7 @@ class EntityRelationMapperTest extends TestCase {
 		$mapper = $this->makeMapper();
 
 		$this->assertFalse(
-			condition: $mapper->existsForFileAtPosition(
+			$mapper->existsForFileAtPosition(
 				fileId: 42,
 				mention: new EntityMention(entityId: 7, chunkId: 100, positionStart: 13, positionEnd: 23)
 			)
@@ -406,22 +406,22 @@ class EntityRelationMapperTest extends TestCase {
 	 * @return void
 	 */
 	private function setupFilesQueryReturning(array $rows): void {
-		$result = $this->createMock(originalClassName: IResult::class);
-		$result->method('fetchAll')->willReturn(value: $rows);
+		$result = $this->createMock(IResult::class);
+		$result->method('fetchAll')->willReturn($rows);
 		$result->method('closeCursor');
 
-		$expr = $this->createMock(originalClassName: IExpressionBuilder::class);
-		$expr->method('in')->willReturn(value: 'in');
+		$expr = $this->createMock(IExpressionBuilder::class);
+		$expr->method('in')->willReturn('in');
 
-		$qb = $this->createMock(originalClassName: IQueryBuilder::class);
+		$qb = $this->createMock(IQueryBuilder::class);
 		$qb->method('select')->willReturnSelf();
 		$qb->method('from')->willReturnSelf();
 		$qb->method('where')->willReturnSelf();
-		$qb->method('expr')->willReturn(value: $expr);
-		$qb->method('createNamedParameter')->willReturn(value: ':p');
-		$qb->method('executeQuery')->willReturn(value: $result);
+		$qb->method('expr')->willReturn($expr);
+		$qb->method('createNamedParameter')->willReturn(':p');
+		$qb->method('executeQuery')->willReturn($result);
 
-		$this->db->method('getQueryBuilder')->willReturn(value: $qb);
+		$this->db->method('getQueryBuilder')->willReturn($qb);
 
 	}//end setupFilesQueryReturning()
 
@@ -433,7 +433,7 @@ class EntityRelationMapperTest extends TestCase {
 	public function testFindEntityIdsByValueForFilesEmptyShortCircuits(): void {
 		$mapper = $this->makeMapper();
 
-		$this->assertSame(expected: [], actual: $mapper->findEntityIdsByValueForFiles(fileIds: []));
+		$this->assertSame([], $mapper->findEntityIdsByValueForFiles(fileIds: []));
 
 	}//end testFindEntityIdsByValueForFilesEmptyShortCircuits()
 
@@ -455,14 +455,14 @@ class EntityRelationMapperTest extends TestCase {
 		$mapper = $this->makeMapper();
 		$records = $mapper->findEntityIdsByValueForFiles(fileIds: [1, 2]);
 
-		$this->assertCount(expectedCount: 3, haystack: $records);
+		$this->assertCount(3, $records);
 		$this->assertSame(
-			expected: ['entity_id' => 7, 'file_id' => 1, 'position_start' => 50],
-			actual: $records[0]
+			['entity_id' => 7, 'file_id' => 1, 'position_start' => 50],
+			$records[0]
 		);
 		$this->assertSame(
-			expected: ['entity_id' => 9, 'file_id' => 2, 'position_start' => 5],
-			actual: $records[2]
+			['entity_id' => 9, 'file_id' => 2, 'position_start' => 5],
+			$records[2]
 		);
 
 	}//end testFindEntityIdsByValueForFilesMapsUnionRows()

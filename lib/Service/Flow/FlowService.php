@@ -35,6 +35,9 @@ declare(strict_types=1);
 namespace OCA\OpenRegister\Service\Flow;
 
 use DateTime;
+use OCA\OpenRegister\Db\Flow\FlowViewer;
+use OCA\OpenRegister\Db\Flow\FlowShares;
+use OCA\OpenRegister\Exception\FlowEditRefused;
 use OCA\OpenRegister\Db\Flow;
 use OCA\OpenRegister\Db\Flow\FlowSelection;
 use OCA\OpenRegister\Exception\FlowRunRefused;
@@ -44,6 +47,8 @@ use OCA\OpenRegister\Db\FlowVersionMapperInterface;
 use OCA\OpenRegister\Kernel\Contracts\ListQuery;
 use OCP\AppFramework\Db\DoesNotExistException;
 use Throwable;
+use InvalidArgumentException;
+use RuntimeException;
 
 /**
  * Reads, writes and runs flows on behalf of a request.
@@ -176,15 +181,28 @@ class FlowService implements FlowServiceInterface {
 		}
 
 		return $this->definitions->mapper->findAllFlows(
-			selection: new FlowSelection(
-				app: $query->filters['app'] ?? null,
-				applicationSlug: $query->filters['applicationSlug'] ?? null,
-				organisation: $organisation,
-				enabled: $query->filters['enabled'] ?? null
-			),
+			selection: $this->listSelection(filters: $query->filters, organisation: $organisation),
 			query: new ListQuery(limit: $query->limit, offset: ($query->offset ?? 0))
 		);
 	}//end listFlows()
+
+	/**
+	 * The selection a listing reads: the filters, the tenant and the caller as viewer.
+	 *
+	 * @param array<string, mixed> $filters      The `app`, `applicationSlug` and `enabled` filters (each null for any).
+	 * @param string               $organisation The caller's active organisation.
+	 *
+	 * @return FlowSelection The selection.
+	 */
+	private function listSelection(array $filters, string $organisation): FlowSelection {
+		return new FlowSelection(
+			app: $filters['app'] ?? null,
+			applicationSlug: $filters['applicationSlug'] ?? null,
+			organisation: $organisation,
+			enabled: $filters['enabled'] ?? null,
+			viewer: $this->runAuthorization()->viewer()
+		);
+	}//end listSelection()
 
 	/**
 	 * Count the flows visible to the caller.
@@ -202,7 +220,12 @@ class FlowService implements FlowServiceInterface {
 			return 0;
 		}
 
-		$selection = new FlowSelection(app: $app, applicationSlug: $applicationSlug, organisation: $organisation);
+		$selection = new FlowSelection(
+			app: $app,
+			applicationSlug: $applicationSlug,
+			organisation: $organisation,
+			viewer: $this->runAuthorization()->viewer()
+		);
 		return $this->definitions->mapper->countFlows(selection: $selection);
 	}//end count()
 
@@ -228,8 +251,160 @@ class FlowService implements FlowServiceInterface {
 			throw new DoesNotExistException('No such flow');
 		}
 
+		// Owner, a share, or an administrator (shared-credentials-and-flows,
+		// group 6). Same exception again: an unshared flow is not an oracle.
+		$viewer = $this->runAuthorization()->viewer();
+		if ($viewer !== null && $viewer->sees(flow: $flow) === false) {
+			throw new DoesNotExistException('No such flow');
+		}
+
 		return $flow;
 	}//end find()
+
+	/**
+	 * Replace who a flow is shared with. Owner or administrator only (design D8).
+	 *
+	 * REPLACE rather than add/remove, like the credential shares: one
+	 * idempotent write, and revoking is a PUT without that principal.
+	 *
+	 * @param string $uuid    The flow uuid.
+	 * @param mixed  $entries The new share list as sent.
+	 *
+	 * @return Flow The stored flow.
+	 *
+	 * @throws DoesNotExistException When the caller cannot see the flow.
+	 * @throws FlowEditRefused When the caller sees it but does not own it.
+	 * @throws \InvalidArgumentException When the list or an entry is malformed.
+	 *
+	 * @spec openspec/changes/shared-credentials-and-flows/specs/flow-sharing/spec.md
+	 */
+	public function updateShares(string $uuid, mixed $entries): Flow {
+		$flow = $this->find(uuid: $uuid);
+		$this->assertEditable(flow: $flow);
+
+		$flow->applyShares(FlowShares::normalise(entries: $entries));
+		$flow->setUpdated(new DateTime());
+
+		return $this->definitions->mapper->update($flow);
+	}//end updateShares()
+
+	/**
+	 * Replace the author's pinned step output on the flow's draft.
+	 *
+	 * The body is a map of step (node) id to the item list that step stands
+	 * for in a dry run. An empty map or null clears every pin. A key that names
+	 * no step of the flow, a value that is not a list or a record, or a map
+	 * over {@see FlowDraftPins::MAX_BYTES} refuses the whole write rather than
+	 * storing part of it. Pins never reach a live run: only the dry run reads
+	 * them.
+	 *
+	 * @param string $uuid The flow uuid.
+	 * @param mixed  $pins The new pin map as sent.
+	 *
+	 * @return Flow The stored flow.
+	 *
+	 * @throws DoesNotExistException When the caller cannot see the flow.
+	 * @throws FlowEditRefused When the caller sees it but may not edit it.
+	 * @throws \InvalidArgumentException When the map or an entry is malformed.
+	 *
+	 * @spec openspec/specs/flow-pins/spec.md#requirement-an-author-keeps-pinned-step-output-on-the-draft-req-pin-003
+	 */
+	public function updatePins(string $uuid, mixed $pins): Flow {
+		$flow = $this->find(uuid: $uuid);
+		$this->assertEditable(flow: $flow);
+
+		$flow->setPins(FlowDraftPins::normalise(pins: $pins, nodes: ($flow->getNodes() ?? [])));
+		$flow->setUpdated(new DateTime());
+
+		return $this->definitions->mapper->update($flow);
+	}//end updatePins()
+
+	/**
+	 * The flows shared with the caller, not their own, newest first.
+	 *
+	 * Organisation scoping still applies, so a share never crosses a tenant.
+	 *
+	 * @param ListQuery $query The page.
+	 *
+	 * @return array<int, Flow>
+	 *
+	 * @spec openspec/changes/shared-credentials-and-flows/specs/flow-sharing/spec.md
+	 */
+	public function sharedWithCaller(ListQuery $query): array {
+		$organisation = $this->caller()->activeOrganisation();
+		$viewer       = ($this->runAuthorization()->viewer() ?? $this->adminAsViewer());
+		if ($organisation === null || $viewer === null) {
+			return [];
+		}
+
+		return $this->definitions->mapper->findAllFlows(
+			selection: new FlowSelection(organisation: $organisation, viewer: $viewer, sharedOnly: true),
+			query: new ListQuery(limit: $query->limit, offset: ($query->offset ?? 0))
+		);
+	}//end sharedWithCaller()
+
+	/**
+	 * An administrator's own viewer, for "shared with me", where seeing everything is not the question.
+	 *
+	 * @return FlowViewer|null Null without a session.
+	 */
+	private function adminAsViewer(): ?FlowViewer {
+		$uid = $this->caller()->actingUser();
+		if ($uid === null || $uid === '') {
+			return null;
+		}
+
+		return new FlowViewer(uid: $uid, groupIds: $this->sessionGroupIds(), seesUnowned: false);
+	}//end adminAsViewer()
+
+	/**
+	 * The groups of the signed-in user, none without a session or when they cannot be read.
+	 *
+	 * @return array<int, string> The group ids.
+	 */
+	private function sessionGroupIds(): array {
+		$user = $this->platform->userSession->getUser();
+		if ($user === null) {
+			return [];
+		}
+
+		try {
+			return $this->platform->container->get(FlowAccess::class)->groupIdsOf(user: $user);
+		} catch (\Throwable $e) {
+			return [];
+		}
+	}//end sessionGroupIds()
+
+	/**
+	 * Refuse unless the caller may change this flow: owner or administrator.
+	 *
+	 * A share grants read or run, never edit (shared-credentials-and-flows,
+	 * design D4 and D8), so a recipient who can open the flow cannot save,
+	 * delete, publish or re-share it, nor switch its `credentialIdentity`.
+	 *
+	 * @param Flow $flow The flow, already found (so visible).
+	 *
+	 * @return void
+	 *
+	 * @throws FlowEditRefused When the caller may not change it.
+	 *
+	 * @spec openspec/changes/shared-credentials-and-flows/specs/flow-sharing/spec.md
+	 */
+	public function assertEditable(Flow $flow): void {
+		$viewer = $this->runAuthorization()->viewer();
+		if ($viewer !== null && $viewer->mayEdit(flow: $flow) === false) {
+			throw new FlowEditRefused();
+		}
+	}//end assertEditable()
+
+	/**
+	 * The run decision, which also answers who may see a flow.
+	 *
+	 * @return FlowRunAuthorization
+	 */
+	private function runAuthorization(): FlowRunAuthorization {
+		return ($this->dispatch->runAuthorization ?? new FlowRunAuthorization());
+	}//end runAuthorization()
 
 	/**
 	 * Refuse unless this caller may run THIS flow.
@@ -252,7 +427,7 @@ class FlowService implements FlowServiceInterface {
 	 * @spec openspec/changes/flow-runs-honour-their-declaration/specs/flow-engine/spec.md
 	 */
 	public function assertRunnable(Flow $flow): void {
-		$authorization = ($this->dispatch->runAuthorization ?? new FlowRunAuthorization());
+		$authorization = $this->runAuthorization();
 
 		$verdict = $authorization->verdictFor(flow: $flow);
 		if ($verdict === FlowRunAuthorization::ALLOWED) {
@@ -313,22 +488,49 @@ class FlowService implements FlowServiceInterface {
 			);
 		}
 
-		$current = trim((string)($flow->getOwner() ?? ''));
-		if ($current === $uid) {
+		if ($this->alreadyAdoptedBy(flow: $flow, uid: $uid) === true) {
 			return $flow;
-		}
-
-		if ($current !== '') {
-			throw new FlowAdoptionRefused(
-				reason: FlowAdoptionRefused::REASON_ALREADY_OWNED,
-				message: 'This flow already belongs to "' . $current . '". Adoption is not a takeover.'
-			);
 		}
 
 		$flow->setOwner($uid);
 		$flow->setUpdated(new DateTime());
 		$stored = $this->definitions->mapper->update($flow);
+		$this->logAdoption(stored: $stored, uid: $uid);
 
+		return $stored;
+	}//end adopt()
+
+	/**
+	 * Whether the flow already belongs to this user; refused when it belongs to someone else.
+	 *
+	 * @param Flow   $flow The flow to adopt.
+	 * @param string $uid  The adopting user.
+	 *
+	 * @return bool True when it is already theirs, false when it has no owner.
+	 *
+	 * @throws FlowAdoptionRefused When another user owns it.
+	 */
+	private function alreadyAdoptedBy(Flow $flow, string $uid): bool {
+		$current = trim((string)($flow->getOwner() ?? ''));
+		if ($current === '' || $current === $uid) {
+			return $current === $uid;
+		}
+
+		throw new FlowAdoptionRefused(
+			reason: FlowAdoptionRefused::REASON_ALREADY_OWNED,
+			message: sprintf('This flow already belongs to "%s". Adoption is not a takeover.', $current)
+		);
+	}//end alreadyAdoptedBy()
+
+	/**
+	 * Audit an adoption out loud: who, which flow.
+	 *
+	 * @param Flow   $stored The adopted flow as stored.
+	 * @param string $uid    The new owner.
+	 *
+	 * @return void
+	 */
+	private function logAdoption(Flow $stored, string $uid): void {
 		$this->platform->logger->info(
 			message: '[FlowService] Flow "' . (string)$stored->getUuid() . '" ("' . (string)$stored->getName()
 				. '", app "' . (string)$stored->getApp() . '") was ADOPTED by "' . $uid
@@ -341,9 +543,7 @@ class FlowService implements FlowServiceInterface {
 				'previousOwner' => null,
 			]
 		);
-
-		return $stored;
-	}//end adopt()
+	}//end logAdoption()
 
 	/**
 	 * Create or update a flow.
@@ -378,6 +578,7 @@ class FlowService implements FlowServiceInterface {
 	 *                               or creating one with no owner / organisation.
 	 * @throws \InvalidArgumentException When a trigger node rejects its own config.
 	 * @throws FlowLifecycleRefused When the definition changes and the head is not a draft.
+	 * @throws FlowEditRefused When the caller sees the flow through a share but does not own it.
 	 *
 	 * @spec openspec/changes/flow-engine-unification/specs/flow-storage/spec.md
 	 */
@@ -388,7 +589,7 @@ class FlowService implements FlowServiceInterface {
 		// what is stored. `applyEditableFields()` mutates it in place, so
 		// reading afterwards would compare the incoming graph with itself and
 		// the refusal would never fire.
-		$graphBefore = $this->graphSignature(flow: $flow);
+		$before = $this->stateBeforeEdit(flow: $flow, uuid: $uuid);
 
 		$this->applyEditableFields(flow: $flow, data: $data);
 		(new FlowTriggerValidator($this->platform->container, $this->platform->logger))->validate(flow: $flow);
@@ -398,20 +599,7 @@ class FlowService implements FlowServiceInterface {
 		$webhooks = $this->webhookSecrets();
 		$rotate = ($webhooks?->stamp(flow: $flow) ?? []);
 
-		// A published version is immutable. Only a DEFINITION change is
-		// refused, deliberately: renaming a flow, editing its description or
-		// switching it off are not changes to the process, and refusing them
-		// would make a published flow unmanageable rather than merely
-		// uneditable.
-		if ($this->graphSignature(flow: $flow) !== $graphBefore) {
-			(new FlowLifecycleGuard(
-				$this->platform->container->get(FlowNodePreflight::class),
-				$this->platform->logger
-			))->refuseEditUnlessDraft(
-				flowId: (string)$flow->getUuid(),
-				state: $flow->getLifecycleStatus()
-			);
-		}
+		$this->guardChange(flow: $flow, before: $before);
 
 		$flow->setUpdated(new DateTime());
 
@@ -428,6 +616,60 @@ class FlowService implements FlowServiceInterface {
 
 		return $stored;
 	}//end save()
+
+	/**
+	 * What an edit is compared with: the stored graph's signature, and the stored document on an update.
+	 *
+	 * @param Flow        $flow The flow as loaded, before any field is applied.
+	 * @param string|null $uuid The flow uuid, or null on create.
+	 *
+	 * @return array{graph: string, document: array<string, mixed>|null} The state before the edit.
+	 */
+	private function stateBeforeEdit(Flow $flow, ?string $uuid): array {
+		$document = null;
+		if (($uuid ?? '') !== '') {
+			$document = self::documentOf(flow: $flow);
+		}
+
+		return ['graph' => $this->graphSignature(flow: $flow), 'document' => $document];
+	}//end stateBeforeEdit()
+
+	/**
+	 * Refuse a definition change the lifecycle or the caller's rights do not allow.
+	 *
+	 * @param Flow                                                      $flow   The flow with the edit applied.
+	 * @param array{graph: string, document: array<string, mixed>|null} $before The state before the edit.
+	 *
+	 * @return void
+	 *
+	 * @throws FlowLifecycleRefused When the definition changes and the head is not a draft.
+	 */
+	private function guardChange(Flow $flow, array $before): void {
+		$graphChanged = ($this->graphSignature(flow: $flow) !== $before['graph']);
+
+		// A published version is immutable. Only a DEFINITION change is
+		// refused, deliberately: renaming a flow, editing its description or
+		// switching it off are not changes to the process, and refusing them
+		// would make a published flow unmanageable rather than merely
+		// uneditable.
+		if ($graphChanged === true) {
+			(new FlowLifecycleGuard(
+				$this->platform->container->get(FlowNodePreflight::class),
+				$this->platform->logger
+			))->refuseEditUnlessDraft(
+				flowId: (string)$flow->getUuid(),
+				state: $flow->getLifecycleStatus()
+			);
+		}
+
+		// A step that needs a right (send-email first of all) is put in a flow
+		// only by someone who holds it. FlowController checks before it calls
+		// here; this covers every other caller (the MCP tool among them). A
+		// metadata edit (name, enabled) is not authoring and passes.
+		if ($before['document'] === null || $graphChanged === true) {
+			$this->assertCallerMayAuthor(document: self::documentOf(flow: $flow), stored: $before['document']);
+		}
+	}//end guardChange()
 
 	/**
 	 * The webhook address and secret store, or null where the container has none
@@ -449,6 +691,70 @@ class FlowService implements FlowServiceInterface {
 
 		return null;
 	}//end webhookSecrets()
+
+	/**
+	 * Refuse unless the caller may author every step of the new and the stored document.
+	 *
+	 * Also the check for flow writes outside save() (a federated bundle install).
+	 * Where the container has no node-rights guard (several tests build this
+	 * service by hand) a document with steps cannot be judged, so it is refused.
+	 *
+	 * @param array<string, mixed>      $document The document being stored (`nodes`, `edges`).
+	 * @param array<string, mixed>|null $stored   The stored document being changed, or null.
+	 *
+	 * @return void
+	 *
+	 * @throws FlowNodeRightRefused For the first step whose right the caller lacks.
+	 * @throws RuntimeException When there is no guard to judge a document with steps.
+	 *
+	 * @spec openspec/specs/flow-engine/spec.md#requirement-a-flow-with-a-restricted-step-is-saved-only-by-someone-who-holds-its-right
+	 */
+	public function assertCallerMayAuthor(array $document, ?array $stored=null): void {
+		try {
+			$guard = $this->platform->container->get(FlowNodeRightsGuardInterface::class);
+		} catch (Throwable $e) {
+			$guard = null;
+		}
+
+		if ($guard instanceof FlowNodeRightsGuardInterface) {
+			$guard->assertCallerMayAuthor(document: $document, stored: $stored);
+			return;
+		}
+
+		if (self::hasSteps(document: $document) === true || self::hasSteps(document: ($stored ?? [])) === true) {
+			throw new RuntimeException('The steps of this flow cannot be checked against the node rights; refusing to store it.');
+		}
+	}//end assertCallerMayAuthor()
+
+	/**
+	 * A flow's graph as a document.
+	 *
+	 * @param Flow $flow The flow.
+	 *
+	 * @return array{nodes: array, edges: array}
+	 */
+	private static function documentOf(Flow $flow): array {
+		return ['nodes' => ($flow->getNodes() ?? []), 'edges' => ($flow->getEdges() ?? [])];
+	}//end documentOf()
+
+	/**
+	 * Whether a document holds any typed step, on its nodes or its edges.
+	 *
+	 * @param array<string, mixed> $document The document.
+	 *
+	 * @return bool
+	 */
+	private static function hasSteps(array $document): bool {
+		foreach (['nodes', 'edges'] as $list) {
+			foreach ((array)($document[$list] ?? []) as $entry) {
+				if (is_array($entry) === true && trim((string)($entry['type'] ?? '')) !== '') {
+					return true;
+				}
+			}
+		}
+
+		return false;
+	}//end hasSteps()
 
 	/**
 	 * The webhook secrets the last save generated, by node id; a second call answers none.
@@ -529,10 +835,27 @@ class FlowService implements FlowServiceInterface {
 	private function flowToSave(array $data, ?string $uuid): Flow {
 		if (($uuid ?? '') !== '') {
 			// Goes through find(), so an update to a flow the caller cannot see
-			// is refused with the same "no such flow" as a missing one.
-			return $this->find(uuid: $uuid);
+			// is refused with the same "no such flow" as a missing one; one they
+			// can see through a share is refused as not theirs.
+			$flow = $this->find(uuid: $uuid);
+			$this->assertEditable(flow: $flow);
+
+			return $flow;
 		}
 
+		return $this->newFlowFor(app: (string)($data['app'] ?? self::DEFAULT_APP));
+	}//end flowToSave()
+
+	/**
+	 * A fresh flow stamped with the caller as owner and their active organisation.
+	 *
+	 * @param string $app The owning app id.
+	 *
+	 * @return Flow The new, unsaved flow.
+	 *
+	 * @throws DoesNotExistException When the caller has no owner or organisation.
+	 */
+	private function newFlowFor(string $app): Flow {
 		['owner' => $owner, 'organisation' => $organisation] = $this->caller()->ownership();
 
 		// REFUSE rather than stamp nulls. `Flow::belongsTo()` is fail-closed on
@@ -555,12 +878,12 @@ class FlowService implements FlowServiceInterface {
 		$flow = new Flow();
 		$flow->setUuid($this->newUuid());
 		$flow->setCreated(new DateTime());
-		$flow->setApp((string)($data['app'] ?? self::DEFAULT_APP));
+		$flow->setApp($app);
 		$flow->setOwner($owner);
 		$flow->setOrganisation($organisation);
 
 		return $flow;
-	}//end flowToSave()
+	}//end newFlowFor()
 
 	/**
 	 * Copy the client-editable fields onto a flow.
@@ -587,9 +910,48 @@ class FlowService implements FlowServiceInterface {
 			$flow->setEnabled((bool)$data['enabled']);
 		}
 
+		if (array_key_exists('credentialIdentity', $data) === true) {
+			$this->applyCredentialIdentity(flow: $flow, value: $data['credentialIdentity']);
+		}
+
 		$this->applyInheritableSettings(flow: $flow, data: $data);
 
 	}//end applyEditableFields()
+
+	/**
+	 * Set whose credentials the flow's runs resolve as. The OWNER alone may change it.
+	 *
+	 * Stricter than editing: not even an administrator may flip somebody
+	 * else's flow to `owner`, because that would lend the owner's credential
+	 * on their behalf (design D4). Sending the current value is not a change.
+	 *
+	 * @param Flow  $flow  The flow being saved.
+	 * @param mixed $value `runner`, `owner`, or null for the default.
+	 *
+	 * @return void
+	 *
+	 * @throws \InvalidArgumentException When the value is neither.
+	 * @throws FlowEditRefused When somebody other than the owner changes it.
+	 *
+	 * @spec openspec/changes/shared-credentials-and-flows/specs/flow-sharing/spec.md
+	 */
+	private function applyCredentialIdentity(Flow $flow, mixed $value): void {
+		$value ??= Flow::CREDENTIAL_IDENTITY_RUNNER;
+		if ($value !== Flow::CREDENTIAL_IDENTITY_RUNNER && $value !== Flow::CREDENTIAL_IDENTITY_OWNER) {
+			throw new InvalidArgumentException('credentialIdentity must be "runner" or "owner".');
+		}
+
+		if ($value === $flow->effectiveCredentialIdentity()) {
+			return;
+		}
+
+		$owner = trim((string)$flow->getOwner());
+		if ($owner === '' || $owner !== $this->caller()->actingUser()) {
+			throw new FlowEditRefused(message: 'Only the owner of this flow can change whose credentials its runs use.');
+		}
+
+		$flow->setCredentialIdentity($value);
+	}//end applyCredentialIdentity()
 
 	/**
 	 * The payload with a definition file's `$comment` carried over to `comment`.
@@ -677,20 +1039,28 @@ class FlowService implements FlowServiceInterface {
 		];
 
 		foreach ($inheritable as $key => [$setter, $cast]) {
-			if (array_key_exists($key, $data) === false) {
-				continue;
+			if (array_key_exists($key, $data) === true) {
+				$flow->$setter(self::castUnlessNull(value: $data[$key], cast: $cast));
 			}
-
-			$value = $data[$key];
-			if ($value === null) {
-				$flow->$setter(null);
-				continue;
-			}
-
-			$flow->$setter($cast($value));
 		}
 
 	}//end applyInheritableSettings()
+
+	/**
+	 * A value cast for storage, or null kept as null so the flow follows the default.
+	 *
+	 * @param mixed    $value The incoming value.
+	 * @param callable $cast  The cast for a non-null value.
+	 *
+	 * @return mixed The value to store.
+	 */
+	private static function castUnlessNull(mixed $value, callable $cast): mixed {
+		if ($value === null) {
+			return null;
+		}
+
+		return $cast($value);
+	}//end castUnlessNull()
 
 	/**
 	 * Delete a flow the caller owns.
@@ -701,11 +1071,13 @@ class FlowService implements FlowServiceInterface {
 	 *
 	 * @throws DoesNotExistException When no such flow exists, or it is not the caller's.
 	 * @throws FlowLifecycleRefused When a run of the flow has not finished.
+	 * @throws FlowEditRefused When the caller sees it through a share but does not own it.
 	 *
 	 * @spec openspec/changes/flow-engine-unification/specs/flow-storage/spec.md
 	 */
 	public function delete(string $uuid): void {
 		$flow = $this->find(uuid: $uuid);
+		$this->assertEditable(flow: $flow);
 		if ($this->sweep->runs->hasActiveRun(flowId: (string)$flow->getUuid()) === true) {
 			$this->platform->logger->info(
 				message: '[FlowService] Refused to delete flow ' . $flow->getUuid() . ': a run has not finished',
@@ -738,7 +1110,19 @@ class FlowService implements FlowServiceInterface {
 		// so it costs a failed lookup per event, forever.
 		$this->definitions->triggerIndex->forget(flowUuid: $uuid);
 
-		// And its execution history, by the same reasoning. `flow_runs` and
+		$this->sweepHistory(uuid: $uuid);
+
+	}//end deleteStored()
+
+	/**
+	 * Remove a deleted flow's runs, steps, state and versions; a failure is logged, never thrown.
+	 *
+	 * @param string $uuid The deleted flow's uuid.
+	 *
+	 * @return void
+	 */
+	private function sweepHistory(string $uuid): void {
+		// The execution history goes with the trigger rows, by the same reasoning. `flow_runs` and
 		// `flow_state` key on the flow UUID, so once the flow row is gone every
 		// one of those rows is unreachable through any read path the app has —
 		// there is no endpoint that lists or deletes a run except by its flow.
@@ -750,11 +1134,7 @@ class FlowService implements FlowServiceInterface {
 		// run, not the flow, so dropping the runs first would strand the steps
 		// with no way left to find them.
 		try {
-			$runUuids = $this->sweep->runs->deleteByFlow(flowId: $uuid);
-			foreach ($runUuids as $runUuid) {
-				$this->sweep->steps->deleteByRun(runUuid: $runUuid);
-			}
-
+			$this->deleteRuns(uuid: $uuid);
 			$this->sweep->state->deleteByFlow(flowId: $uuid);
 
 			// 🔴 AND ITS VERSION ROWS, for exactly the same reason — I added
@@ -781,8 +1161,21 @@ class FlowService implements FlowServiceInterface {
 				context: ['file' => __FILE__, 'line' => __LINE__]
 			);
 		}
+	}//end sweepHistory()
 
-	}//end deleteStored()
+	/**
+	 * Remove a flow's runs, each run's steps first so none is stranded.
+	 *
+	 * @param string $uuid The flow uuid.
+	 *
+	 * @return void
+	 */
+	private function deleteRuns(string $uuid): void {
+		$runUuids = $this->sweep->runs->deleteByFlow(flowId: $uuid);
+		foreach ($runUuids as $runUuid) {
+			$this->sweep->steps->deleteByRun(runUuid: $runUuid);
+		}
+	}//end deleteRuns()
 
 	/**
 	 * Queue a manual run of a flow the caller owns.
@@ -865,7 +1258,7 @@ class FlowService implements FlowServiceInterface {
 	 *
 	 * @throws DoesNotExistException When no such flow exists.
 	 *
-	 * @spec openspec/changes/object-actions-declared-and-run/specs/object-actions/spec.md#requirement-inline-steps-are-a-straight-line-lowered-to-the-one-flow-engine
+	 * @spec openspec/changes/archive/2026-12-06-object-actions-declared-and-run/specs/object-actions/spec.md#requirement-inline-steps-are-a-straight-line-lowered-to-the-one-flow-engine
 	 */
 	public function runForAction(string $uuid, FlowRunOptions $options): FlowRun {
 		return $this->start(flow: $this->definitions->mapper->findByUuid($uuid), options: $options);

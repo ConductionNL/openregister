@@ -19,7 +19,7 @@
  *
  * @link https://www.OpenRegister.app
  *
- * @spec openspec/changes/configuration-as-a-deployment/tasks.md#8-promotion-between-environments-row-op-otap
+ * @spec openspec/changes/archive/2026-12-05-configuration-as-a-deployment/tasks.md#8-promotion-between-environments-row-op-otap
  */
 
 declare(strict_types=1);
@@ -56,7 +56,7 @@ final class PromotionRemap {
 	 *
 	 * @return mixed The remapped value.
 	 *
-	 * @spec openspec/changes/configuration-as-a-deployment/tasks.md#8-promotion-between-environments-row-op-otap
+	 * @spec openspec/changes/archive/2026-12-05-configuration-as-a-deployment/tasks.md#8-promotion-between-environments-row-op-otap
 	 */
 	public function apply(mixed $value): mixed {
 		if (is_string($value) === true) {

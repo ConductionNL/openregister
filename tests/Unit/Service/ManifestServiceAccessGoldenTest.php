@@ -14,7 +14,7 @@
  * SPDX-FileCopyrightText: 2026 Conduction B.V.
  *
  * @category Test
- * @package  Unit\Service
+ * @package  OCA\OpenRegister\Tests\Unit\Service
  *
  * @author    Conduction Development Team <dev@conduction.nl>
  * @copyright 2026 Conduction B.V.
@@ -27,7 +27,7 @@
 
 declare(strict_types=1);
 
-namespace Unit\Service;
+namespace OCA\OpenRegister\Tests\Unit\Service;
 
 use DateTime;
 use OCA\OpenRegister\Db\ObjectEntity;
@@ -40,6 +40,7 @@ use OCA\OpenRegister\Service\ManifestService;
 use OCA\OpenRegister\Service\ManifestSources;
 use OCP\IUser;
 use OCP\IUserSession;
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\NullLogger;
 use RuntimeException;
@@ -102,8 +103,9 @@ class ManifestServiceAccessGoldenTest extends TestCase {
 					return [];
 				}
 
-				$schema = $this->createMock(Schema::class);
-				$schema->method('getConfiguration')->willReturn($config);
+				$schema = new Schema();
+				$schema->setConfiguration($config);
+
 				return [$schema];
 			}
 		);
@@ -288,10 +290,10 @@ class ManifestServiceAccessGoldenTest extends TestCase {
 	 *
 	 * @param mixed $slug The slug.
 	 *
-	 * @dataProvider invalidSlugs
 	 *
 	 * @return void
 	 */
+	#[DataProvider('invalidSlugs')]
 	public function testInvalidSlugIsRefusedBeforeLookup(mixed $slug): void {
 		$result = $this->enrich(service: $this->service(uid: 'alice', config: [], profile: $this->profile()), slug: $slug);
 

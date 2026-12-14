@@ -15,7 +15,7 @@
  *
  * @link https://OpenRegister.app
  *
- * @spec openspec/changes/survey-object/specs/survey-object/spec.md#requirement-req-surv-002-an-invitation-is-answerable-without-an-account
+ * @spec openspec/specs/survey-object/spec.md#requirement-req-surv-002-an-invitation-is-answerable-without-an-account
  */
 
 declare(strict_types=1);
@@ -31,7 +31,7 @@ use RuntimeException;
  * submission (a required question has no answer). The respondent can do something
  * about the second and nothing about the first, so they are told apart.
  *
- * @spec openspec/changes/survey-object/specs/survey-object/spec.md#requirement-req-surv-002-an-invitation-is-answerable-without-an-account
+ * @spec openspec/specs/survey-object/spec.md#requirement-req-surv-002-an-invitation-is-answerable-without-an-account
  */
 class SurveyAnswerRefusedException extends RuntimeException {
 
@@ -51,7 +51,7 @@ class SurveyAnswerRefusedException extends RuntimeException {
 	 * @param string $message The refusal, as the respondent reads it.
 	 * @param int    $status  GONE or INCOMPLETE.
 	 *
-	 * @spec openspec/changes/survey-object/specs/survey-object/spec.md#requirement-req-surv-002-an-invitation-is-answerable-without-an-account
+	 * @spec openspec/specs/survey-object/spec.md#requirement-req-surv-002-an-invitation-is-answerable-without-an-account
 	 */
 	public function __construct(string $message, public readonly int $status) {
 		parent::__construct(message: $message);

@@ -37,7 +37,7 @@ use RuntimeException;
 /**
  * The step runs the post-schema halves a schema-only install skips.
  *
- * @spec openspec/changes/audit-seal-backlog-repair/specs/audit-hash-chain/spec.md
+ * @spec openspec/specs/audit-hash-chain/spec.md
  */
 class PrepareAuditSealingTest extends TestCase {
 
@@ -53,7 +53,7 @@ class PrepareAuditSealingTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/audit-seal-backlog-repair/specs/audit-hash-chain/spec.md
+	 * @spec openspec/specs/audit-hash-chain/spec.md
 	 */
 	public function testAFreshInstanceGetsTheIndexAndTheCutover(): void {
 		$appConfig = $this->createMock(IAppConfig::class);
@@ -70,7 +70,7 @@ class PrepareAuditSealingTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/audit-seal-backlog-repair/specs/audit-hash-chain/spec.md
+	 * @spec openspec/specs/audit-hash-chain/spec.md
 	 */
 	public function testARecordedCutoverIsNeverMoved(): void {
 		$appConfig = $this->createMock(IAppConfig::class);
@@ -88,7 +88,7 @@ class PrepareAuditSealingTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/audit-seal-backlog-repair/specs/audit-hash-chain/spec.md
+	 * @spec openspec/specs/audit-hash-chain/spec.md
 	 */
 	public function testWithoutPartialIndexesOnlyTheCutoverIsRecorded(): void {
 		$appConfig = $this->createMock(IAppConfig::class);
@@ -105,7 +105,7 @@ class PrepareAuditSealingTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/audit-seal-backlog-repair/specs/audit-hash-chain/spec.md
+	 * @spec openspec/specs/audit-hash-chain/spec.md
 	 */
 	public function testAFailingStepIsReportedAndTheOtherStillRuns(): void {
 		$appConfig = $this->createMock(IAppConfig::class);

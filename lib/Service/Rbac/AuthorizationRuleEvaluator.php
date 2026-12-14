@@ -26,7 +26,7 @@
  *
  * @link https://conduction.nl
  *
- * @spec openspec/changes/consolidate-permission-handling/specs/consolidate-permission-handling/spec.md#requirement-one-evaluator-decides-anonymous-access-on-both-planes
+ * @spec openspec/specs/consolidate-permission-handling/spec.md#requirement-one-evaluator-decides-anonymous-access-on-both-planes
  */
 
 declare(strict_types=1);
@@ -39,6 +39,15 @@ namespace OCA\OpenRegister\Service\Rbac;
  * @spec openspec/specs/rbac-scopes/spec.md
  */
 class AuthorizationRuleEvaluator {
+
+	/**
+	 * The log line for a refusal that came from the absent-authorization default, naming the remedy.
+	 *
+	 * @spec openspec/specs/rbac-default-authenticated/spec.md#requirement-a-refusal-on-the-default-must-be-observable
+	 */
+	public const ABSENT_DEFAULT_REFUSAL = 'Anonymous caller refused by the default: this schema declares no authorization,'
+		. ' so it requires a signed-in caller. To admit anonymous callers, declare authorization on the schema'
+		. ' (or its register) with the `public` group for the verb';
 
 	/**
 	 * The group an anonymous caller (no Nextcloud session) acts as.
@@ -82,7 +91,7 @@ class AuthorizationRuleEvaluator {
 	 *
 	 * @return bool True when the entry names the group.
 	 *
-	 * @spec openspec/changes/consolidate-permission-handling/specs/consolidate-permission-handling/spec.md#requirement-one-evaluator-decides-anonymous-access-on-both-planes
+	 * @spec openspec/specs/consolidate-permission-handling/spec.md#requirement-one-evaluator-decides-anonymous-access-on-both-planes
 	 */
 	public function entryNamesGroup(mixed $entry, string $group): bool {
 		if (is_array($entry) === true) {
@@ -104,7 +113,7 @@ class AuthorizationRuleEvaluator {
 	 *
 	 * @return bool True only when an entry names the group.
 	 *
-	 * @spec openspec/changes/consolidate-permission-handling/specs/consolidate-permission-handling/spec.md#requirement-one-evaluator-decides-anonymous-access-on-both-planes
+	 * @spec openspec/specs/consolidate-permission-handling/spec.md#requirement-one-evaluator-decides-anonymous-access-on-both-planes
 	 */
 	public function rulesNameGroup(mixed $rules, string $group): bool {
 		if (is_array($rules) === false) {
@@ -129,7 +138,7 @@ class AuthorizationRuleEvaluator {
 	 *
 	 * @return bool True only when the action's list names the group.
 	 *
-	 * @spec openspec/changes/consolidate-permission-handling/specs/consolidate-permission-handling/spec.md#requirement-one-evaluator-decides-anonymous-access-on-both-planes
+	 * @spec openspec/specs/consolidate-permission-handling/spec.md#requirement-one-evaluator-decides-anonymous-access-on-both-planes
 	 */
 	public function explicitlyGrants(?array $authorization, string $action, string $group): bool {
 		return $this->rulesNameGroup(rules: ($authorization[$action] ?? null), group: $group);
@@ -147,7 +156,7 @@ class AuthorizationRuleEvaluator {
 	 *
 	 * @return bool True when an anonymous caller must be refused outright.
 	 *
-	 * @spec openspec/changes/consolidate-permission-handling/specs/consolidate-permission-handling/spec.md#requirement-one-evaluator-decides-anonymous-access-on-both-planes
+	 * @spec openspec/specs/consolidate-permission-handling/spec.md#requirement-one-evaluator-decides-anonymous-access-on-both-planes
 	 */
 	public function refusesAnonymousWrite(?array $authorization, string $action): bool {
 		return in_array(needle: $action, haystack: self::ANONYMOUS_FAIL_CLOSED_WRITE_ACTIONS, strict: true) === true
@@ -166,7 +175,7 @@ class AuthorizationRuleEvaluator {
 	 *
 	 * @return bool True when `public` is named.
 	 *
-	 * @spec openspec/changes/consolidate-permission-handling/specs/consolidate-permission-handling/spec.md#requirement-an-entity-may-declare-anonymous-access-and-it-must-be-honoured
+	 * @spec openspec/specs/consolidate-permission-handling/spec.md#requirement-an-entity-may-declare-anonymous-access-and-it-must-be-honoured
 	 */
 	public function admitsAnonymous(mixed $rules): bool {
 		return $this->rulesNameGroup(rules: $rules, group: self::PUBLIC_GROUP);
@@ -183,7 +192,7 @@ class AuthorizationRuleEvaluator {
 	 *
 	 * @return bool True when a group of the caller, or `*`, is allowed.
 	 *
-	 * @spec openspec/changes/consolidate-permission-handling/specs/consolidate-permission-handling/spec.md#requirement-one-evaluator-decides-anonymous-access-on-both-planes
+	 * @spec openspec/specs/consolidate-permission-handling/spec.md#requirement-one-evaluator-decides-anonymous-access-on-both-planes
 	 */
 	public function anyGroupAllowed(array $userGroups, array $allowedGroups): bool {
 		foreach ($userGroups as $groupId) {
@@ -209,7 +218,7 @@ class AuthorizationRuleEvaluator {
 	 *
 	 * @return bool True the first time, false after.
 	 *
-	 * @spec openspec/changes/consolidate-permission-handling/specs/consolidate-permission-handling/spec.md#requirement-a-refusal-and-a-grant-must-both-be-observable
+	 * @spec openspec/specs/consolidate-permission-handling/spec.md#requirement-a-refusal-and-a-grant-must-both-be-observable
 	 */
 	public function firstRefusal(string $plane, string $entityType, string $action, string $cause): bool {
 		$key = $plane . "\0" . $entityType . "\0" . $action . "\0" . $cause;
@@ -226,7 +235,7 @@ class AuthorizationRuleEvaluator {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/consolidate-permission-handling/specs/consolidate-permission-handling/spec.md#requirement-a-refusal-and-a-grant-must-both-be-observable
+	 * @spec openspec/specs/consolidate-permission-handling/spec.md#requirement-a-refusal-and-a-grant-must-both-be-observable
 	 */
 	public function forgetRecordedRefusals(): void {
 		self::$recordedRefusals = [];

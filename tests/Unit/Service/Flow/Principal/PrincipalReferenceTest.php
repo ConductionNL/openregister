@@ -20,7 +20,7 @@
 
 declare(strict_types=1);
 
-namespace Unit\Service\Flow\Principal;
+namespace OCA\OpenRegister\Tests\Unit\Service\Flow\Principal;
 
 use OCA\OpenRegister\Service\Flow\Principal\PrincipalReference;
 use PHPUnit\Framework\TestCase;
@@ -236,4 +236,17 @@ final class PrincipalReferenceTest extends TestCase {
 		$this->assertSame('', PrincipalReference::storedString(value: []));
 	}//end testNothingStoresNothing()
 
+	/**
+	 * A map that names no type reads as the default type.
+	 *
+	 * @return void
+	 */
+	public function testAMapWithoutATypeTakesTheDefaultType(): void {
+		$reference = PrincipalReference::from(value: ['id' => 'alice', 'type' => '  ']);
+
+		$this->assertNotNull($reference);
+		$this->assertSame(PrincipalReference::DEFAULT_TYPE, $reference->type);
+		$this->assertSame('user', $reference->type);
+		$this->assertSame('alice', $reference->id);
+	}//end testAMapWithoutATypeTakesTheDefaultType()
 }//end class

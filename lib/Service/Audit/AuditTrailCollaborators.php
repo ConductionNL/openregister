@@ -80,6 +80,15 @@ final class AuditTrailCollaborators {
 	}//end organisationContextAttribution()
 
 	/**
+	 * The acting-agent attribution of the open MCP agent frame.
+	 *
+	 * @return ActingAgentAttribution
+	 */
+	public static function actingAgentAttribution(): ActingAgentAttribution {
+		return new ActingAgentAttribution();
+	}//end actingAgentAttribution()
+
+	/**
 	 * A fresh audit aggregation service over the given app config.
 	 *
 	 * @param IAppConfig $appConfig The app config the window is read from.
@@ -131,4 +140,17 @@ final class AuditTrailCollaborators {
 	public static function lifecycleActionContextFrom(ContainerInterface $container): mixed {
 		return $container->get(TransitionInFlightInterface::class);
 	}//end lifecycleActionContextFrom()
+
+	/**
+	 * The moves off the declared transitions in flight, read by the audit trail.
+	 *
+	 * @param ContainerInterface $container The app container.
+	 *
+	 * @return mixed The shared off-edge marks (LifecycleOffEdgeMarksInterface).
+	 *
+	 * @spec openspec/specs/object-lifecycle/spec.md
+	 */
+	public static function offEdgeMarksFrom(ContainerInterface $container): mixed {
+		return $container->get(\OCA\OpenRegister\Kernel\Contracts\LifecycleOffEdgeMarksInterface::class);
+	}//end offEdgeMarksFrom()
 }//end class

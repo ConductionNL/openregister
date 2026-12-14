@@ -1,5 +1,5 @@
 <template>
-	<NcDialog
+	<CnDialog
 		v-if="navigationStore.dialog === 'saveRecordTemplate'"
 		:name="t('openregister', 'Save as template')"
 		size="normal"
@@ -89,15 +89,15 @@
 				{{ t('openregister', 'Save') }}
 			</NcButton>
 		</template>
-	</NcDialog>
+	</CnDialog>
 </template>
 
 <script>
+import { CnDialog } from '@conduction/nextcloud-vue'
 import { translate } from '@nextcloud/l10n'
 import {
 	NcButton,
 	NcCheckboxRadioSwitch,
-	NcDialog,
 	NcLoadingIcon,
 	NcNoteCard,
 	NcTextField,
@@ -120,8 +120,30 @@ import { navigationStore, objectStore, schemaStore } from '../../store/store.js'
  * @return {string|number|null}
  */
 function recordScope(record, key) {
-	const value = record?.['@self']?.[key] ?? record?.[key] ?? null
+	const self = record?.['@self'] ?? {}
+	return scopeId(self[key] ?? record?.[key] ?? null)
+}
+
+/**
+ * The id of a scope value: the value itself, or the `id` of an object.
+ *
+ * @param {string|number|object|null} value A register or schema id, or an object carrying one.
+ * @return {string|number|null}
+ */
+function scopeId(value) {
 	return value && typeof value === 'object' ? (value.id ?? null) : value
+}
+
+/**
+ * The register or schema id of a record as the API takes it: a string, empty
+ * when the record names none.
+ *
+ * @param {object} record The record.
+ * @param {string} key `register` or `schema`.
+ * @return {string}
+ */
+function scopeParam(record, key) {
+	return String(recordScope(record, key) ?? '')
 }
 
 /**
@@ -131,14 +153,14 @@ function recordScope(record, key) {
  * the ticked values through `POST /api/record-templates`. The server checks
  * that the user may create in the schema.
  *
- * @spec openspec/changes/records-saved-templates/specs/record-templates/spec.md#scenario-a-caseworker-saves-a-melding-as-a-template
+ * @spec openspec/specs/record-templates/spec.md#scenario-a-caseworker-saves-a-melding-as-a-template
  */
 export default {
 	name: 'SaveRecordTemplate',
 	components: {
 		NcButton,
 		NcCheckboxRadioSwitch,
-		NcDialog,
+		CnDialog,
 		NcLoadingIcon,
 		NcNoteCard,
 		NcTextField,
@@ -168,7 +190,7 @@ export default {
 		 * Whether the form can be sent: a name, at least one field, and a
 		 * group when the template is shared with one.
 		 *
-		 * @spec openspec/changes/records-saved-templates/specs/record-templates/spec.md#requirement-a-user-can-save-and-share-a-named-record-template
+		 * @spec openspec/specs/record-templates/spec.md#requirement-a-user-can-save-and-share-a-named-record-template
 		 * @return {boolean}
 		 */
 		canSave() {
@@ -228,7 +250,7 @@ export default {
 		/**
 		 * Store the template with the ticked fields.
 		 *
-		 * @spec openspec/changes/records-saved-templates/specs/record-templates/spec.md#scenario-a-caseworker-saves-a-melding-as-a-template
+		 * @spec openspec/specs/record-templates/spec.md#scenario-a-caseworker-saves-a-melding-as-a-template
 		 * @return {Promise<void>}
 		 */
 		async save() {
@@ -237,20 +259,33 @@ export default {
 			this.saving = true
 			this.error = ''
 			try {
-				await saveRecordTemplate({
-					name: this.name.trim(),
-					description: this.description.trim(),
-					register: String(recordScope(record, 'register') ?? ''),
-					schema: String(recordScope(record, 'schema') ?? ''),
-					values: templateValues(record, this.choices.filter((choice) => choice.keep).map((choice) => choice.field)),
-					...templateSharing(this.visibility, this.group),
-				})
+				await saveRecordTemplate(this.templatePayload(record))
 				this.saved = true
 				this.closeTimeout = setTimeout(this.closeDialog, 2000)
 			} catch (e) {
 				this.error = e?.message || translate('openregister', 'The template could not be saved.')
 			} finally {
 				this.saving = false
+			}
+		},
+
+		/**
+		 * The request body of the template: the form, the record's register
+		 * and schema, and the values of the ticked fields.
+		 *
+		 * @spec openspec/specs/record-templates/spec.md#scenario-a-caseworker-saves-a-melding-as-a-template
+		 * @param {object} record The record the template is saved from.
+		 * @return {object}
+		 */
+		templatePayload(record) {
+			const fields = this.choices.filter((choice) => choice.keep).map((choice) => choice.field)
+			return {
+				name: this.name.trim(),
+				description: this.description.trim(),
+				register: scopeParam(record, 'register'),
+				schema: scopeParam(record, 'schema'),
+				values: templateValues(record, fields),
+				...templateSharing(this.visibility, this.group),
 			}
 		},
 

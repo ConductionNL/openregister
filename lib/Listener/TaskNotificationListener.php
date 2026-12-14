@@ -29,7 +29,7 @@
  *
  * @link https://OpenRegister.app
  *
- * @spec openspec/changes/flow-task-inbox-projections/specs/flow-task-projections/spec.md#requirement-task-lifecycle-delivery-is-automatic-and-declarative
+ * @spec openspec/specs/flow-task-projections/spec.md#requirement-task-lifecycle-delivery-is-automatic-and-declarative
  */
 
 declare(strict_types=1);
@@ -38,7 +38,7 @@ namespace OCA\OpenRegister\Listener;
 
 use OCA\OpenRegister\Db\Task;
 use OCA\OpenRegister\Event\TaskTransitionedEvent;
-use OCA\OpenRegister\Notifications\Service\Notification\TaskTransitionNotifierInterface;
+use OCA\OpenRegister\Kernel\Contracts\Notifications\NotificationRulesInterface;
 use OCA\OpenRegister\Notifications\Service\Notification\TransitionNotice;
 use OCP\EventDispatcher\Event;
 use OCP\EventDispatcher\IEventListener;
@@ -51,19 +51,19 @@ use Throwable;
  *
  * @template-implements IEventListener<TaskTransitionedEvent>
  *
- * @spec openspec/changes/flow-task-inbox-projections/specs/flow-task-projections/spec.md#requirement-task-lifecycle-delivery-is-automatic-and-declarative
+ * @spec openspec/specs/flow-task-projections/spec.md#requirement-task-lifecycle-delivery-is-automatic-and-declarative
  */
 class TaskNotificationListener implements IEventListener {
 
 	/**
 	 * Constructor.
 	 *
-	 * @param TaskTransitionNotifierInterface $notifier      Delivery, through the task rule set.
+	 * @param NotificationRulesInterface      $notifier      Delivery, through the task rule set.
 	 * @param INotificationManager            $notifications Withdrawal only, never delivery.
 	 * @param LoggerInterface                 $logger        Failure reporting.
 	 */
 	public function __construct(
-		private readonly TaskTransitionNotifierInterface $notifier,
+		private readonly NotificationRulesInterface $notifier,
 		private readonly INotificationManager $notifications,
 		private readonly LoggerInterface $logger,
 	) {
@@ -80,7 +80,7 @@ class TaskNotificationListener implements IEventListener {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/flow-task-inbox-projections/specs/flow-task-projections/spec.md#requirement-task-lifecycle-delivery-is-automatic-and-declarative
+	 * @spec openspec/specs/flow-task-projections/spec.md#requirement-task-lifecycle-delivery-is-automatic-and-declarative
 	 */
 	public function handle(Event $event): void {
 		if (($event instanceof TaskTransitionedEvent) === false) {
@@ -141,7 +141,7 @@ class TaskNotificationListener implements IEventListener {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/flow-task-inbox-projections/specs/flow-task-projections/spec.md#requirement-a-notification-for-an-answered-task-is-withdrawn
+	 * @spec openspec/specs/flow-task-projections/spec.md#requirement-a-notification-for-an-answered-task-is-withdrawn
 	 */
 	private function withdraw(Task $task): void {
 		$uuid = (string)$task->getUuid();

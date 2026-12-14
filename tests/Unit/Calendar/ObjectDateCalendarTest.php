@@ -31,6 +31,7 @@ use OCP\Calendar\ICreateFromString;
 use OCP\Constants;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
+use Sabre\VObject\Component\VEvent;
 
 class ObjectDateCalendarTest extends TestCase {
 
@@ -109,5 +110,55 @@ class ObjectDateCalendarTest extends TestCase {
 			$result,
 			$this->calendar->search('bezwaar', ['SUMMARY'], ['timerange' => ['start' => '2026-10-01']], 10, 5)
 		);
+	}
+	public function testTheCalDavWrapperGetsComponentsOfEveryEvent(): void {
+		$rows = [
+			[
+				'id' => 'u-1',
+				'type' => 'VEVENT',
+				'objects' => [['UID' => ['u-1', []], 'DTSTART' => ['20261020', ['VALUE' => 'DATE']], 'SUMMARY' => ['Termijn', []]]],
+			],
+			[
+				'id' => 'u-2',
+				'type' => 'VEVENT',
+				'objects' => [['UID' => ['u-2', []], 'DTSTART' => ['20261021', ['VALUE' => 'DATE']]]],
+			],
+		];
+		// One read for the listing and every lookup by UID or filename after it:
+		// AppCalendar looks up each listed entry, and each lookup used to read
+		// the whole calendar again.
+		$this->source->expects($this->once())->method('searchResults')
+			->with(
+				$this->identicalTo($this->scope),
+				$this->callback(
+					static function (CalendarSearchQuery $query): bool {
+						// The wrapper's own pattern is a UID or a filename, never a summary text.
+						return $query->pattern === '' && $query->options === [] && $query->limit === null && $query->offset === null;
+					}
+				)
+			)
+			->willReturn($rows);
+
+		$all = $this->calendar->search('');
+		$this->assertCount(2, $all);
+		$this->assertInstanceOf(VEvent::class, $all[0]);
+		$this->assertSame('u-1', (string)$all[0]['UID']);
+		$this->assertSame('Termijn', (string)$all[0]->SUMMARY);
+
+		$byUid = $this->calendar->search('u-2', ['UID']);
+		$this->assertCount(1, $byUid);
+		$this->assertSame('u-2', (string)$byUid[0]->UID);
+
+		$byName = $this->calendar->search('u-1.ics', ['X-FILENAME']);
+		$this->assertCount(1, $byName);
+		$this->assertSame('u-1', (string)$byName[0]->UID);
+	}
+
+	public function testATextSearchStillAsksTheSourceEachTime(): void {
+		$this->source->expects($this->exactly(3))->method('searchResults')->willReturn([]);
+
+		$this->calendar->search('');
+		$this->calendar->search('bezwaar', ['SUMMARY']);
+		$this->calendar->search('bezwaar', ['SUMMARY']);
 	}
 }

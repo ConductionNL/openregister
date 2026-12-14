@@ -35,7 +35,7 @@ use OCA\OpenRegister\Kernel\Contracts\ObjectRef;
 use OCA\OpenRegister\Db\FlowRun;
 use OCA\OpenRegister\Db\FlowRunMapperInterface;
 use OCA\OpenRegister\Service\Rbac\ProcessRevealAuditInterface;
-use OCA\OpenRegister\Service\Rbac\RevealingProcess;
+use OCA\OpenRegister\Kernel\Contracts\Core\RevealingProcess;
 use Psr\Log\LoggerInterface;
 use stdClass;
 use Throwable;
@@ -220,7 +220,7 @@ class FlowRunAdvancer implements FlowRunAdvancerInterface {
 	 *
 	 * @return FlowRun The run after the pass.
 	 *
-	 * @spec openspec/changes/sensitive-field-reveal-audit/specs/row-field-level-security/spec.md
+	 * @spec openspec/changes/archive/2026-12-05-sensitive-field-reveal-audit/specs/row-field-level-security/spec.md
 	 */
 	private function asRevealingProcess(FlowRun $run, callable $operation): FlowRun {
 		if ($this->processAudit === null) {

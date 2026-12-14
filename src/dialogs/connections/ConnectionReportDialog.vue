@@ -1,5 +1,5 @@
 <template>
-	<NcDialog
+	<CnDialog
 		:name="t('openregister', 'Daily report by e-mail')"
 		size="normal"
 		:open="true"
@@ -95,10 +95,11 @@
 				{{ t('openregister', 'Save') }}
 			</NcButton>
 		</template>
-	</NcDialog>
+	</CnDialog>
 </template>
 
 <script>
+import { CnDialog } from '@conduction/nextcloud-vue'
 /**
  * The Connections page's "Daily report by e-mail" dialog.
  *
@@ -108,7 +109,7 @@
  * hour, the recipients (the `@admins` token and extra addresses) and whether
  * a quiet day sends nothing.
  *
- * @spec openspec/changes/connections-daily-report-mail/tasks.md#task-4.1
+ * @spec openspec/changes/archive/2026-12-05-connections-daily-report-mail/tasks.md#task-4.1
  */
 import axios from '@nextcloud/axios'
 import { translate as t } from '@nextcloud/l10n'
@@ -116,7 +117,6 @@ import { generateUrl } from '@nextcloud/router'
 import {
 	NcButton,
 	NcCheckboxRadioSwitch,
-	NcDialog,
 	NcLoadingIcon,
 	NcNoteCard,
 	NcSelect,
@@ -137,13 +137,13 @@ export const DEFAULT_HOUR = 7
 /** Stored name of the report; data, like the English mail it sends. */
 export const REPORT_NAME = 'Daily connection report'
 
-const API = '/apps/openregister/api/scheduled-reports'
+const API = '/apps/openregister/api/v1/scheduled-reports'
 
 /**
  * The hour choices, 00:00 to 23:00.
  *
  * @return {Array<{id: number, label: string}>} One option per hour.
- * @spec openspec/changes/connections-daily-report-mail/tasks.md#task-4.1
+ * @spec openspec/changes/archive/2026-12-05-connections-daily-report-mail/tasks.md#task-4.1
  */
 export function hourOptions() {
 	return Array.from({ length: 24 }, (_, hour) => ({
@@ -157,17 +157,39 @@ export function hourOptions() {
  *
  * @param {string} text Addresses separated by commas, semicolons or whitespace.
  * @return {string[]} The addresses, trimmed, without empties or repeats.
- * @spec openspec/changes/connections-daily-report-mail/tasks.md#task-4.1
+ * @spec openspec/changes/archive/2026-12-05-connections-daily-report-mail/tasks.md#task-4.1
  */
 export function parseAddresses(text) {
-	const seen = []
-	for (const part of String(text ?? '').split(/[\s,;]+/)) {
-		const address = part.trim()
-		if (address !== '' && address !== ADMINS_TOKEN && !seen.includes(address)) {
-			seen.push(address)
-		}
+	const addresses = String(text ?? '')
+		.split(/[\s,;]+/)
+		.map((part) => part.trim())
+		.filter((address) => address !== '' && address !== ADMINS_TOKEN)
+	return [...new Set(addresses)]
+}
+
+/**
+ * The connection-health report among the administrator's scheduled reports.
+ *
+ * @param {object|undefined} response The list answer.
+ * @return {object|null} The report, or null when there is none.
+ */
+function connectionReportOf(response) {
+	const results = response?.data?.results ?? []
+	return results.find((r) => r.kind === CONNECTION_HEALTH_KIND) ?? null
+}
+
+/**
+ * The recipient fields of the form, read from a stored report.
+ *
+ * @param {object} report The stored report.
+ * @return {{allAdministrators: boolean, otherAddresses: string}} Whether every administrator receives it, and the other addresses as typed.
+ */
+function recipientFields(report) {
+	const recipients = Array.isArray(report.recipients) ? report.recipients : []
+	return {
+		allAdministrators: recipients.includes(ADMINS_TOKEN),
+		otherAddresses: recipients.filter((r) => r !== ADMINS_TOKEN).join(', '),
 	}
-	return seen
 }
 
 /**
@@ -176,7 +198,7 @@ export function parseAddresses(text) {
  * @param {boolean} allAdministrators Whether every administrator receives it.
  * @param {string} otherAddresses The extra addresses as typed.
  * @return {string[]} The `@admins` token first when chosen, then the addresses.
- * @spec openspec/changes/connections-daily-report-mail/tasks.md#task-4.1
+ * @spec openspec/changes/archive/2026-12-05-connections-daily-report-mail/tasks.md#task-4.1
  */
 export function buildRecipients(allAdministrators, otherAddresses) {
 	const addresses = parseAddresses(otherAddresses)
@@ -188,7 +210,7 @@ export default {
 	components: {
 		NcButton,
 		NcCheckboxRadioSwitch,
-		NcDialog,
+		CnDialog,
 		NcLoadingIcon,
 		NcNoteCard,
 		NcSelect,
@@ -236,17 +258,14 @@ export default {
 		 * Read the current administrator's connection report, if any.
 		 *
 		 * @return {Promise<void>}
-		 * @spec openspec/changes/connections-daily-report-mail/tasks.md#task-4.1
+		 * @spec openspec/changes/archive/2026-12-05-connections-daily-report-mail/tasks.md#task-4.1
 		 */
 		async load() {
 			this.loading = true
 			this.error = ''
 			try {
 				const response = await axios.get(generateUrl(API))
-				const results = response?.data?.results ?? []
-				this.applyReport(
-					results.find((r) => r.kind === CONNECTION_HEALTH_KIND) ?? null,
-				)
+				this.applyReport(connectionReportOf(response))
 			} catch (e) {
 				this.error = this.messageOf(
 					e,
@@ -262,20 +281,16 @@ export default {
 		 *
 		 * @param {object|null} report The stored report.
 		 * @return {void}
-		 * @spec openspec/changes/connections-daily-report-mail/tasks.md#task-4.1
+		 * @spec openspec/changes/archive/2026-12-05-connections-daily-report-mail/tasks.md#task-4.1
 		 */
 		applyReport(report) {
 			this.report = report
 			if (report === null) {
 				return
 			}
-			const recipients = Array.isArray(report.recipients)
-				? report.recipients
-				: []
-			this.allAdministrators = recipients.includes(ADMINS_TOKEN)
-			this.otherAddresses = recipients
-				.filter((r) => r !== ADMINS_TOKEN)
-				.join(', ')
+			const { allAdministrators, otherAddresses } = recipientFields(report)
+			this.allAdministrators = allAdministrators
+			this.otherAddresses = otherAddresses
 			this.hour =
 				this.hourOptions[report.scheduleHour]
 				?? this.hourOptions[DEFAULT_HOUR]
@@ -286,7 +301,7 @@ export default {
 		 * The request body for create and change.
 		 *
 		 * @return {object} The scheduled report payload.
-		 * @spec openspec/changes/connections-daily-report-mail/tasks.md#task-4.1
+		 * @spec openspec/changes/archive/2026-12-05-connections-daily-report-mail/tasks.md#task-4.1
 		 */
 		payload() {
 			return {
@@ -308,7 +323,7 @@ export default {
 		 * Create the report, or change the existing one, then close.
 		 *
 		 * @return {Promise<void>}
-		 * @spec openspec/changes/connections-daily-report-mail/tasks.md#task-4.1
+		 * @spec openspec/changes/archive/2026-12-05-connections-daily-report-mail/tasks.md#task-4.1
 		 */
 		async save() {
 			await this.run(
@@ -331,7 +346,7 @@ export default {
 		 * Switch the report off by removing its schedule.
 		 *
 		 * @return {Promise<void>}
-		 * @spec openspec/changes/connections-daily-report-mail/tasks.md#task-4.1
+		 * @spec openspec/changes/archive/2026-12-05-connections-daily-report-mail/tasks.md#task-4.1
 		 */
 		async switchOff() {
 			await this.run(
@@ -347,7 +362,7 @@ export default {
 		 * Queue a run of the saved report now.
 		 *
 		 * @return {Promise<void>}
-		 * @spec openspec/changes/connections-daily-report-mail/tasks.md#task-4.1
+		 * @spec openspec/changes/archive/2026-12-05-connections-daily-report-mail/tasks.md#task-4.1
 		 */
 		async sendTest() {
 			await this.run(
@@ -367,7 +382,7 @@ export default {
 		 * @param {() => Promise<void>} action The request.
 		 * @param {string} fallback The message when the server gives none.
 		 * @return {Promise<void>}
-		 * @spec openspec/changes/connections-daily-report-mail/tasks.md#task-4.1
+		 * @spec openspec/changes/archive/2026-12-05-connections-daily-report-mail/tasks.md#task-4.1
 		 */
 		async run(action, fallback) {
 			this.busy = true
@@ -388,7 +403,7 @@ export default {
 		 * @param {Error} e The failure.
 		 * @param {string} fallback The message when the server gives none.
 		 * @return {string} The message to show.
-		 * @spec openspec/changes/connections-daily-report-mail/tasks.md#task-4.1
+		 * @spec openspec/changes/archive/2026-12-05-connections-daily-report-mail/tasks.md#task-4.1
 		 */
 		messageOf(e, fallback) {
 			const message = e?.response?.data?.error

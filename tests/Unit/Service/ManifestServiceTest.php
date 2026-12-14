@@ -10,7 +10,7 @@
  *   4. Logged-in user, profile found      → full context with calculated fields.
  *
  * @category Test
- * @package  Unit\Service
+ * @package  OCA\OpenRegister\Tests\Unit\Service
  *
  * @author    Conduction Development Team <dev@conduction.nl>
  * @copyright 2026 Conduction B.V.
@@ -19,7 +19,7 @@
 
 declare(strict_types=1);
 
-namespace Unit\Service;
+namespace OCA\OpenRegister\Tests\Unit\Service;
 
 use OCA\OpenRegister\Db\ObjectEntity;
 use OCA\OpenRegister\Db\Schema;
@@ -143,7 +143,7 @@ class ManifestServiceTest extends TestCase {
 		$this->userSession->method('getUser')->willReturn($user);
 
 		// Schema found so the findAll call is reached.
-		$schema = $this->createMock(Schema::class);
+		$schema = new Schema();
 		$this->schemaMapper
 			->method('findBySlug')
 			->willReturn([$schema]);
@@ -208,28 +208,23 @@ class ManifestServiceTest extends TestCase {
 		// Profile object with stored data. getObject() is a real ObjectEntity
 		// method; the other getters are @method magic via Entity::__call, so they
 		// must be added with addMethods() to be configurable on a mock.
-		$profile = $this->getMockBuilder(ObjectEntity::class)
-			->disableOriginalConstructor()
-			->onlyMethods(['getObject'])
-			->onlyMethods(['getUuid', 'getRegister', 'getSchema', 'getOwner'])
-			->addMethods(['getCreated', 'getUpdated'])
-			->getMock();
-		$profile->method('getObject')->willReturn([
+		$profile = new ObjectEntity();
+		$profile->setObject([
 			'ncUserId' => 'charlie',
 			'primaryRole' => 'compliance-officer',
 		]);
-		$profile->method('getUuid')->willReturn('prof-uuid-1');
-		$profile->method('getRegister')->willReturn('my-register');
-		$profile->method('getSchema')->willReturn('user-profile');
-		$profile->method('getOwner')->willReturn('charlie');
-		$profile->method('getCreated')->willReturn(null);
-		$profile->method('getUpdated')->willReturn(null);
+		$profile->setUuid('prof-uuid-1');
+		$profile->setRegister('my-register');
+		$profile->setSchema('user-profile');
+		$profile->setOwner('charlie');
+		$profile->setCreated(null);
+		$profile->setUpdated(null);
 
 		// Schema with a non-materialised calculation: displayName = concat(ncUserId, "!")
 		// The explicit user-field allowlist controls which raw profile fields surface in
 		// runtime.user. Materialised calculations are added to the allowlist automatically.
-		$schema = $this->createMock(Schema::class);
-		$schema->method('getConfiguration')->willReturn([
+		$schema = new Schema();
+		$schema->setConfiguration([
 			'x-openregister-manifest-user-fields' => ['primaryRole'],
 			'x-openregister-calculations' => [
 				'displayName' => [
@@ -242,6 +237,7 @@ class ManifestServiceTest extends TestCase {
 				],
 			],
 		]);
+
 
 		$this->schemaMapper
 			->method('findBySlug')
@@ -298,22 +294,17 @@ class ManifestServiceTest extends TestCase {
 		$user->method('getUID')->willReturn('dave');
 		$this->userSession->method('getUser')->willReturn($user);
 
-		$profile = $this->getMockBuilder(ObjectEntity::class)
-			->disableOriginalConstructor()
-			->onlyMethods(['getObject'])
-			->onlyMethods(['getUuid', 'getRegister', 'getSchema', 'getOwner'])
-			->addMethods(['getCreated', 'getUpdated'])
-			->getMock();
-		$profile->method('getObject')->willReturn(['ncUserId' => 'dave']);
-		$profile->method('getUuid')->willReturn('prof-uuid-2');
-		$profile->method('getRegister')->willReturn('reg');
-		$profile->method('getSchema')->willReturn('user-profile');
-		$profile->method('getOwner')->willReturn('dave');
-		$profile->method('getCreated')->willReturn(null);
-		$profile->method('getUpdated')->willReturn(null);
+		$profile = new ObjectEntity();
+		$profile->setObject(['ncUserId' => 'dave']);
+		$profile->setUuid('prof-uuid-2');
+		$profile->setRegister('reg');
+		$profile->setSchema('user-profile');
+		$profile->setOwner('dave');
+		$profile->setCreated(null);
+		$profile->setUpdated(null);
 
-		$schema = $this->createMock(Schema::class);
-		$schema->method('getConfiguration')->willReturn([
+		$schema = new Schema();
+		$schema->setConfiguration([
 			'x-openregister-calculations' => [
 				'broken' => [
 					'materialise' => false,

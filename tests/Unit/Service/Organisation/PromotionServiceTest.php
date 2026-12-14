@@ -16,7 +16,7 @@
  * SPDX-License-Identifier: EUPL-1.2
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
  *
- * @spec openspec/changes/configuration-as-a-deployment/tasks.md#8-promotion-between-environments-row-op-otap
+ * @spec openspec/changes/archive/2026-12-05-configuration-as-a-deployment/tasks.md#8-promotion-between-environments-row-op-otap
  */
 
 declare(strict_types=1);
@@ -51,6 +51,10 @@ use RuntimeException;
 #[UsesClass(PromotionRemap::class)]
 #[UsesClass(PromotionComponent::class)]
 #[UsesClass(PromotionRefusedException::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Db\Organisation::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Kernel\Contracts\Core\AuditEntry::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Kernel\Contracts\Core\AuditActor::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Kernel\Contracts\Core\AuditChange::class)]
 final class PromotionServiceTest extends TestCase {
 
 	private const SOURCE = '11111111-1111-4111-8111-111111111111';
@@ -307,14 +311,14 @@ final class PromotionServiceTest extends TestCase {
 
 		$this->assertCount(1, $this->audited);
 		$entries = $this->audited[0];
-		$this->assertSame([self::SOURCE, self::TARGET], array_map(static fn (AuditEntry $entry): ?string => $entry->objectUuid, $entries));
-		$this->assertSame([self::SOURCE, self::TARGET], array_map(static fn (AuditEntry $entry): ?string => $entry->organisationId, $entries));
+		$this->assertSame([self::SOURCE, self::TARGET], array_map(static fn (AuditEntry $entry): ?string => $entry->change->objectUuid, $entries));
+		$this->assertSame([self::SOURCE, self::TARGET], array_map(static fn (AuditEntry $entry): ?string => $entry->actor->organisationId, $entries));
 		foreach ($entries as $entry) {
-			$this->assertSame(PromotionService::ACTION_PROMOTED, $entry->action);
-			$this->assertSame('admin', $entry->user);
+			$this->assertSame(PromotionService::ACTION_PROMOTED, $entry->change->action);
+			$this->assertSame('admin', $entry->actor->user);
 			$this->assertSame(
 				['source' => self::SOURCE, 'target' => self::TARGET, 'set' => 'set-1', 'components' => ['register' => 1, 'schema' => 1, 'webhook' => 1]],
-				$entry->changed['promotion']['new']
+				$entry->change->changed['promotion']['new']
 			);
 		}
 

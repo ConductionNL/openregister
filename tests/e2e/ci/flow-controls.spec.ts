@@ -333,7 +333,8 @@ test('flow controls render, and a flow can be built, saved and run', async ({
 		// `resolveIndexSource('flows')` returned the source or null, and the
 		// resolver announces that on the console. So capture it and put it in
 		// the failure.
-		const addButton = page.getByRole('button', { name: 'New flow' })
+		// The CTA is a link to the new-flow page (it was a button), like its siblings'.
+		const addButton = page.getByTestId('cn-cta-primary').filter({ hasText: 'New flow' })
 		if (!(await addButton.isVisible().catch(() => false))) {
 			const primary = page.locator('[data-testid="cn-cta-primary"]')
 			const primaryText = (await primary.count())
@@ -343,7 +344,7 @@ test('flow controls render, and a flow can be built, saved and run', async ({
 						.catch(() => '<unreadable>')
 				: '<no cn-cta-primary button on the page>'
 			throw new Error(
-				'The "New flow" button never rendered on the flows index.\n'
+				'The "New flow" call to action never rendered on the flows index.\n'
 					+ `  primary CTA present: ${await primary.count()} `
 					+ `(text: ${primaryText})\n`
 					+ '  A named source supplies this label; an unresolved one degrades to\n'
@@ -607,9 +608,7 @@ test('flow controls render, and a flow can be built, saved and run', async ({
 		const created = page.waitForResponse(
 			(response) =>
 				response.request().method() === 'POST'
-				&& new URL(response.url()).pathname.endsWith(
-					'/apps/openregister/api/flows',
-				),
+				&& /\/apps\/openregister\/api\/(v1\/)?flows$/.test(new URL(response.url()).pathname),
 			{ timeout: 10_000 },
 		)
 
@@ -744,7 +743,7 @@ test('flow controls render, and a flow can be built, saved and run', async ({
 		const queued = page.waitForResponse(
 			(response) =>
 				response.request().method() === 'POST'
-				&& response.url().includes(`/api/flows/${uuid}/run`),
+				&& /\/api\/(v1\/)?flows\/[^/]+\/run/.test(response.url()) && response.url().includes(uuid),
 			{ timeout: 10_000 },
 		)
 

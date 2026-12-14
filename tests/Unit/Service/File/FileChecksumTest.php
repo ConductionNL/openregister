@@ -12,7 +12,7 @@
  * @license  EUPL-1.2 https://joinup.ec.europa.eu/collection/eupl/eupl-text-eupl-12
  * @link     https://github.com/ConductionNL/openregister
  *
- * @spec openspec/changes/capability-rows-stated-requirements/specs/file-actions/spec.md
+ * @spec openspec/specs/file-actions/spec.md
  */
 
 declare(strict_types=1);

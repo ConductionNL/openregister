@@ -37,7 +37,9 @@ use PHPUnit\Framework\TestCase;
  *
  * @covers \OCA\OpenRegister\Service\Schemas\RegisterModelService
  *
- * @spec openspec/changes/modelling-schema-diagram/specs/schema-diagram/spec.md
+ * @spec openspec/specs/schema-diagram/spec.md
+ * @uses \OCA\OpenRegister\Db\Register
+ * @uses \OCA\OpenRegister\Db\Schema
  */
 class RegisterModelServiceTest extends TestCase {
 
@@ -282,4 +284,33 @@ class RegisterModelServiceTest extends TestCase {
 		$this->assertCount(2, $model['nodes']);
 		$this->assertSame([], $model['edges']);
 	}//end testARegisterWithoutLinks()
+	/**
+	 * A declared relation repeating a dangling `$ref` property is drawn once: two unresolved
+	 * ends count as the same end, whatever the reference says.
+	 *
+	 * @return void
+	 */
+	public function testADeclaredRelationRepeatingADanglingRefIsDrawnOnce(): void {
+		$model = $this->model(
+			[
+				$this->schema(
+					id: 1,
+					slug: 'zaak',
+					properties: ['bron' => ['$ref' => 'nowhere']],
+					configuration: [
+						'x-openregister-relations' => [
+							['name' => 'bron', 'target' => 'nowhere'],
+							['name' => 'bron', 'target' => 'elsewhere', 'cardinality' => 'many'],
+						],
+					]
+				),
+			]
+		);
+
+		$this->assertSame(
+			[['property', 'nowhere', 'one']],
+			array_map(static fn (array $edge): array => [$edge['source'], $edge['target'], $edge['cardinality']], $model['edges'])
+		);
+		$this->assertCount(1, $model['nodes']);
+	}//end testADeclaredRelationRepeatingADanglingRefIsDrawnOnce()
 }//end class

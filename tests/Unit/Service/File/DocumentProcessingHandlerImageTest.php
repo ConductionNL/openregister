@@ -33,6 +33,8 @@ use OCA\OpenRegister\Files\Db\ChunkSourceReaderInterface;
 use OCA\OpenRegister\Files\Db\EntityRelationMapperInterface;
 use OCA\OpenRegister\Files\Service\File\DocumentProcessingHandler;
 use OCA\OpenRegister\Files\Service\File\DocumentProcessingPlatform;
+use OCA\OpenRegister\Files\Service\File\DocumentRedactionFormats;
+use OCA\OpenRegister\Files\Service\File\DocumentRedactionRecords;
 use OCA\OpenRegister\Files\Service\File\DocumentRedactionServices;
 use OCA\OpenRegister\Files\Service\File\OfficeDocumentSanitizer;
 use OCA\OpenRegister\Kernel\Contracts\Value\DocumentAnonymisationRequest;
@@ -67,10 +69,15 @@ use Psr\Log\LoggerInterface;
  * @uses   \OCA\OpenRegister\Kernel\Contracts\Value\DocumentAnonymisationRequest
  * @uses   \OCA\OpenRegister\Db\TypedFieldsJson
  *
- * @spec openspec/changes/anonymisation-image-seam/specs/image-anonymisation/spec.md#requirement-every-redaction-path-reaches-the-seam-req-ais-004
+ * @spec openspec/specs/image-anonymisation/spec.md#requirement-every-redaction-path-reaches-the-seam-req-ais-004
  * @uses   \OCA\OpenRegister\Db\EntityRelation
  * @uses   \OCA\OpenRegister\Db\GdprEntity
  * @uses   \OCA\OpenRegister\Service\File\OfficeMediaBurner
+ * @uses \OCA\OpenRegister\Service\Anonymisation\RedactionIrreversibilityVerifier
+ * @uses \OCA\OpenRegister\Service\Anonymisation\RedactionOutputMode
+ * @uses \OCA\OpenRegister\Service\Anonymisation\RedactionVerdictStore
+ * @uses \OCA\OpenRegister\Files\Service\File\DocumentRedactionFormats
+ * @uses \OCA\OpenRegister\Files\Service\File\DocumentRedactionRecords
  */
 final class DocumentProcessingHandlerImageTest extends TestCase {
 
@@ -127,8 +134,12 @@ final class DocumentProcessingHandlerImageTest extends TestCase {
 			redaction: new DocumentRedactionServices(
 				entityRelationMapper: $this->relations,
 				sanitizer: $sanitizer,
-				anonymisationLogMapper: $logMapper,
-				images: $images
+				records: new DocumentRedactionRecords(
+					anonymisationLogs: $logMapper
+				),
+				formats: new DocumentRedactionFormats(
+					images: $images
+				)
 			),
 			logger: $this->createMock(LoggerInterface::class)
 		);

@@ -12,7 +12,7 @@ import FilesIndex from './FilesIndex.vue'
 
 jest.mock('@nextcloud/axios', () => ({ __esModule: true, default: { get: jest.fn() } }))
 jest.mock('@nextcloud/dialogs', () => ({ showError: jest.fn(), showSuccess: jest.fn() }))
-jest.mock('@nextcloud/l10n', () => ({ __esModule: true, t: (app, text) => `t:${text}` }))
+jest.mock('@nextcloud/l10n', () => ({ __esModule: true, t: (app, text) => `t:${text}`, n: (app, one, many, count) => `t:${count === 1 ? one : many}` }))
 jest.mock('@nextcloud/router', () => ({ generateUrl: (path) => path }))
 jest.mock('@nextcloud/vue', () => jest.requireActual('../../../tests/unit/support/ncGolden.js').ncLibrary())
 jest.mock('vue-material-design-icons/AlertCircleOutline.vue', () => ({ __esModule: true, default: { render: () => null } }))
@@ -36,7 +36,7 @@ describe('FilesIndex table header', () => {
 	})
 
 	it('renders the header and sorts from it', async () => {
-		const wrapper = mount(FilesIndex, { global: { config: { warnHandler: () => {} } } })
+		const wrapper = mount(FilesIndex, { global: { config: { warnHandler: () => {} }, stubs: { teleport: true } } })
 		await flushPromises()
 		await wrapper.setData({ filesList: FILES, loading: false })
 		const header = () => wrapper.find('thead').html()

@@ -15,7 +15,7 @@
  *
  * @link https://conduction.nl
  *
- * @spec openspec/changes/expired-object-sweep/specs/expired-object-sweep/spec.md
+ * @spec openspec/specs/expired-object-sweep/spec.md
  */
 
 declare(strict_types=1);
@@ -84,6 +84,32 @@ interface ExpiredObjectStoreInterface {
 	 * @return void
 	 */
 	public function anonymise(Register $register, Schema $schema, ObjectEntity $object, array $data): void;
+
+	/**
+	 * Put one object in the archive as the system and clear its expiry, without validation.
+	 *
+	 * An archived object refuses writes, leaves the working views and stays
+	 * readable and searchable through the archived lens.
+	 *
+	 * @param Register     $register The register.
+	 * @param Schema       $schema   The schema.
+	 * @param ObjectEntity $object   The object.
+	 * @param string       $reason   Why it was archived, kept on the archive marker.
+	 *
+	 * @return void
+	 */
+	public function archive(Register $register, Schema $schema, ObjectEntity $object, string $reason): void;
+
+	/**
+	 * Clear one object's expiry so no later sweep takes it, leaving its data as it is.
+	 *
+	 * @param Register     $register The register.
+	 * @param Schema       $schema   The schema.
+	 * @param ObjectEntity $object   The object.
+	 *
+	 * @return void
+	 */
+	public function keep(Register $register, Schema $schema, ObjectEntity $object): void;
 
 	/**
 	 * Write one audit entry for an object.

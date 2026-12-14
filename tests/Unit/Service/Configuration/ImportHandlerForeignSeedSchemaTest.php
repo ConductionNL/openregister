@@ -20,7 +20,7 @@
  *
  * @link https://OpenRegister.app
  *
- * @spec openspec/changes/seed-schema-must-belong-to-its-register/specs/data-import-export/spec.md#requirement-a-seed-is-never-written-into-another-apps-schema-its-register-does-not-list
+ * @spec openspec/specs/data-import-export/spec.md#requirement-a-seed-is-never-written-into-another-apps-schema-its-register-does-not-list
  */
 
 declare(strict_types=1);
@@ -125,15 +125,17 @@ class ImportHandlerForeignSeedSchemaTest extends TestCase {
 				schemas: $this->schemaMapper,
 				tables: $this->createMock(MagicMapper::class)
 			),
-			records: new \OCA\OpenRegister\Service\Configuration\ConfigurationImportRecords(
-				configurations: $this->createMock(ConfigurationMapper::class),
-				mappings: $mappingMapper,
-				appConfig: $appConfig
-			),
-			schemaSteps: new \OCA\OpenRegister\Service\Configuration\SchemaImportSteps(),
-			logger: $this->createMock(LoggerInterface::class),
-			appDataPath: '/tmp',
-			objectService: $this->objectService
+			services: new \OCA\OpenRegister\Service\Configuration\ImportHandlerServices(
+				records: new \OCA\OpenRegister\Service\Configuration\ConfigurationImportRecords(
+					configurations: $this->createMock(ConfigurationMapper::class),
+					mappings: $mappingMapper,
+					appConfig: $appConfig
+				),
+				schemaSteps: new \OCA\OpenRegister\Service\Configuration\SchemaImportSteps(),
+				objectService: $this->objectService,
+				appDataPath: '/tmp',
+				logger: $this->createMock(LoggerInterface::class)
+			)
 		);
 	}//end setUp()
 

@@ -30,7 +30,7 @@
  *
  * @link https://OpenRegister.app
  *
- * @spec openspec/changes/act-for-an-organisation/specs/rbac-scopes/spec.md
+ * @spec openspec/specs/rbac-scopes/spec.md
  */
 
 declare(strict_types=1);
@@ -70,7 +70,7 @@ final class OrganisationContext {
 	 *
 	 * @throws InvalidArgumentException When the uuid is empty.
 	 *
-	 * @spec openspec/changes/act-for-an-organisation/specs/rbac-scopes/spec.md
+	 * @spec openspec/specs/rbac-scopes/spec.md
 	 */
 	public static function run(string $organisationUuid, callable $operation) {
 		if (trim($organisationUuid) === '') {
@@ -91,7 +91,7 @@ final class OrganisationContext {
 	 *
 	 * @return bool True inside run().
 	 *
-	 * @spec openspec/changes/act-for-an-organisation/specs/rbac-scopes/spec.md
+	 * @spec openspec/specs/rbac-scopes/spec.md
 	 */
 	public static function isActive(): bool {
 		return self::$stack !== [];
@@ -107,7 +107,7 @@ final class OrganisationContext {
 	 *
 	 * @return bool True inside a scope, otherwise the requested flag.
 	 *
-	 * @spec openspec/changes/act-for-an-organisation/specs/rbac-scopes/spec.md
+	 * @spec openspec/specs/rbac-scopes/spec.md
 	 */
 	public static function multitenancy(bool $requested): bool {
 		return $requested === true || self::$stack !== [];
@@ -118,7 +118,7 @@ final class OrganisationContext {
 	 *
 	 * @return string|null The organisation uuid, or null outside a scope.
 	 *
-	 * @spec openspec/changes/act-for-an-organisation/specs/rbac-scopes/spec.md
+	 * @spec openspec/specs/rbac-scopes/spec.md
 	 */
 	public static function current(): ?string {
 		if (self::$stack === []) {

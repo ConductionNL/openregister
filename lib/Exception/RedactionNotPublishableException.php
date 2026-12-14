@@ -17,7 +17,7 @@
  *
  * @link https://OpenRegister.app
  *
- * @spec openspec/changes/redaction-release-safeguards/tasks.md#task-1.4
+ * @spec openspec/changes/archive/2026-12-05-redaction-release-safeguards/tasks.md#task-1.4
  */
 
 declare(strict_types=1);
@@ -38,7 +38,7 @@ class RedactionNotPublishableException extends Exception {
 	 * @param string       $verdict The verdict that stopped it.
 	 * @param list<string> $routes  The routes a value was found on.
 	 *
-	 * @spec openspec/changes/redaction-release-safeguards/tasks.md#task-1.4
+	 * @spec openspec/changes/archive/2026-12-05-redaction-release-safeguards/tasks.md#task-1.4
 	 */
 	public function __construct(
 		string $message,

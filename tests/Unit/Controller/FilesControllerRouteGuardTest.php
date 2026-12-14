@@ -19,7 +19,7 @@
  *
  * @link https://OpenRegister.app
  *
- * @spec openspec/changes/object-files-follow-object-access/specs/file-actions/spec.md#requirement-reading-an-objects-files-follows-the-objects-read-rule-req-ofoa-002
+ * @spec openspec/specs/file-actions/spec.md#requirement-reading-an-objects-files-follows-the-objects-read-rule-req-ofoa-002
  */
 
 declare(strict_types=1);
@@ -43,7 +43,7 @@ class FilesControllerRouteGuardTest extends TestCase {
 	private const GUARDS = ['$this->ensureObjectAccess(', '$this->openOfficeSession('];
 
 	public function testEveryObjectFileRouteRunsTheGuard(): void {
-		$routes = require __DIR__ . '/../../../appinfo/routes.php';
+		$routes = \OCA\OpenRegister\Middleware\Support\ApiPathAliases::expanded(routes: require __DIR__ . '/../../../appinfo/routes.php');
 		$checked = 0;
 		$missing = [];
 

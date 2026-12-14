@@ -1,0 +1,87 @@
+<?php
+
+/**
+ * ImageBurner: an unsupported type, a palette PNG and a WebP.
+ *
+ * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
+ * SPDX-License-Identifier: EUPL-1.2
+ *
+ * @category Test
+ * @package  OCA\OpenRegister\Tests\Unit\Service\File
+ *
+ * @author    Conduction Development Team <info@conduction.nl>
+ * @copyright 2026 Conduction B.V.
+ * @license   EUPL-1.2 https://joinup.ec.europa.eu/collection/eupl/eupl-text-eupl-12
+ *
+ * @link https://www.OpenRegister.app
+ */
+
+declare(strict_types=1);
+
+// phpcs:disable CustomSniffs.Functions.NamedParameters.RequireNamedParameters -- PHPUnit assertion helpers use positional args.
+
+namespace OCA\OpenRegister\Tests\Unit\Service\File;
+
+use OCA\OpenRegister\Service\File\ImageBurner;
+use OCA\OpenRegister\Service\File\ImageRegion;
+use OCA\OpenRegister\Service\File\ImageRegionNotBurnableException;
+use PHPUnit\Framework\TestCase;
+
+/**
+ * @covers \OCA\OpenRegister\Service\File\ImageBurner
+ * @uses   \OCA\OpenRegister\Service\File\ImageRegionNotBurnableException
+ * @uses   \OCA\OpenRegister\Service\File\ImageRegion
+ */
+class ImageBurnerFormatsTest extends TestCase {
+
+	/**
+	 * A GIF is refused, naming the file and the type.
+	 *
+	 * @return void
+	 */
+	public function testAnUnsupportedTypeIsRefused(): void {
+		try {
+			(new ImageBurner())->burn('GIF89a', 'image/gif', [['x' => 0, 'y' => 0, 'width' => 1, 'height' => 1]], 'scan.gif');
+			$this->fail('A GIF was burned');
+		} catch (ImageRegionNotBurnableException $refused) {
+			$this->assertStringContainsString('scan.gif', $refused->getMessage());
+			$this->assertStringContainsString('image/gif images cannot be burned on this instance.', $refused->getMessage());
+		}
+	}//end testAnUnsupportedTypeIsRefused()
+	/**
+	 * A palette PNG is burned in true colour, so the black fill is exact.
+	 *
+	 * @return void
+	 */
+	public function testAPalettePngIsBurnedInTrueColour(): void {
+		$image = imagecreate(10, 10);
+		imagecolorallocate($image, 255, 255, 255);
+		ob_start();
+		imagepng($image);
+		$bytes = (string) ob_get_clean();
+
+		$burned = (new ImageBurner())->burn($bytes, 'image/png', [new ImageRegion(null, ['x' => 0.0, 'y' => 0.0, 'w' => 0.5, 'h' => 0.5], 'PERSON', 0.9, 'ocr-text')], 'p.png');
+
+		$result = imagecreatefromstring($burned);
+		$this->assertSame(0x000000, imagecolorat($result, 1, 1) & 0xFFFFFF);
+		$this->assertSame(0xFFFFFF, imagecolorat($result, 8, 8) & 0xFFFFFF);
+	}//end testAPalettePngIsBurnedInTrueColour()
+
+	/**
+	 * A WebP image comes back as WebP.
+	 *
+	 * @return void
+	 */
+	public function testAWebpIsWrittenBackAsWebp(): void {
+		$image = imagecreatetruecolor(10, 10);
+		imagefill($image, 0, 0, imagecolorallocate($image, 255, 255, 255));
+		ob_start();
+		imagewebp($image, null, 100);
+		$bytes = (string) ob_get_clean();
+
+		$burned = (new ImageBurner())->burn($bytes, 'image/webp', [new ImageRegion(1, ['x' => 0.0, 'y' => 0.0, 'w' => 0.5, 'h' => 0.5], 'PERSON', 0.9, 'ocr-text')], 'p.webp');
+
+		$this->assertSame('RIFF', substr($burned, 0, 4));
+		$this->assertSame('WEBP', substr($burned, 8, 4));
+	}//end testAWebpIsWrittenBackAsWebp()
+}//end class

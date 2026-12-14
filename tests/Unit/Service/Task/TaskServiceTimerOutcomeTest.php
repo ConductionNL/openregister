@@ -59,6 +59,7 @@ use Psr\Log\NullLogger;
  * @uses \OCA\OpenRegister\Service\Task\TaskTables
  * @uses \OCA\OpenRegister\Service\Task\TaskTrigger
  * @uses \OCA\OpenRegister\Service\Task\TimerOutcome
+ * @uses \OCA\OpenRegister\Service\Task\TaskBuilder
  */
 class TaskServiceTimerOutcomeTest extends TestCase {
 

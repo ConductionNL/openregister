@@ -5,7 +5,7 @@
  * The index list of a schema's tables, and whether this instance can build a
  * text-search index at all.
  *
- * @spec openspec/changes/modelling-property-index-switch/specs/zoeken-filteren/spec.md#requirement-the-property-editor-offers-both-index-kinds
+ * @spec openspec/specs/zoeken-filteren/spec.md#requirement-the-property-editor-offers-both-index-kinds
  */
 
 import axios from '@nextcloud/axios'
@@ -18,7 +18,7 @@ import { generateUrl } from '@nextcloud/router'
  * @return {Promise<{results: Array<{register: number, indexes: Array<object>}>, textSearchIndex: boolean}>} The envelope, with defaults for a field the server left out.
  */
 export async function fetchSchemaIndexes(schema) {
-	const url = generateUrl('/apps/openregister/api/schemas/{schema}/indexes', { schema })
+	const url = generateUrl('/apps/openregister/api/v1/schemas/{schema}/indexes', { schema })
 	const { data } = await axios.get(url)
 
 	return {

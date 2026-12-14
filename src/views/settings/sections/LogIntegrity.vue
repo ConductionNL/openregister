@@ -79,7 +79,7 @@
 						{{
 							t(
 								'openregister',
-								'An entry with no hash is one the chain cannot vouch for. A background job sweeps these every five minutes and seals the oldest first, so a backlog after heavy write activity is normal and drains on its own. A backlog that never shrinks is not — it means sealing is failing on both the write path and the sweep.',
+								'An entry with no hash is one the chain cannot vouch for. A background job sweeps these every five minutes and seals the oldest first, so a backlog after heavy write activity is normal and drains on its own. A backlog that never shrinks is not. It means sealing is failing on both the write path and the sweep.',
 							)
 						}}
 					</p>
@@ -94,7 +94,7 @@
 						{{
 							t(
 								'openregister',
-								'Every audit entry carries a hash. That says the sweeper is keeping up — it does not by itself prove the stored hashes still agree with their rows. Verify the chain to establish that.',
+								'Every audit entry carries a hash. That says the sweeper is keeping up. It does not by itself prove the stored hashes still agree with their rows. Verify the chain to establish that.',
 							)
 						}}
 					</p>
@@ -181,13 +181,15 @@
 							{{
 								t(
 									'openregister',
-									'This has two possible causes and they are not equally serious: the entry was altered after it was written, or it was sealed before the seal lock existed and chained onto the wrong predecessor. Read the entry before deciding. Repair is a deliberate operator action — it rewrites stored hashes, which is exactly the event this chain exists to make visible — so it is only available as a command:',
+									'This has two possible causes and they are not equally serious: the entry was altered after it was written, or it was sealed before the seal lock existed and chained onto the wrong predecessor. Read the entry before deciding. Repair is a deliberate operator action. It rewrites stored hashes, which is exactly the event this chain exists to make visible, so it is only available as a command:',
 								)
 							}}
 						</p>
+						<!-- eslint-disable vue/no-bare-strings-in-template -- a shell command, not prose -->
 						<code class="integrity__command"
 							>occ openregister:rechain-audit-trail</code
 						>
+						<!-- eslint-enable vue/no-bare-strings-in-template -->
 					</template>
 				</div>
 
@@ -249,7 +251,7 @@ import SettingsSection from '../../../components/shared/SettingsSection.vue'
  * @return {Promise<object>} The response; its data is the verification
  */
 function requestVerification() {
-	return axios.get(generateUrl('/apps/openregister/api/audit-trails/verify'))
+	return axios.get(generateUrl('/apps/openregister/api/v1/audit-trails/verify'))
 }
 
 export default {
@@ -302,7 +304,7 @@ export default {
 			if (this.status === null) {
 				return ''
 			}
-			return this.t('openregister', '{sealed} of {total} entries sealed', {
+			return this.n('openregister', '{sealed} of {total} entry sealed', '{sealed} of {total} entries sealed', this.status.total, {
 				sealed: this.formatNumber(this.status.sealed),
 				total: this.formatNumber(this.status.total),
 			})
@@ -329,7 +331,7 @@ export default {
 		async loadStatus() {
 			try {
 				const response = await axios.get(
-					generateUrl('/apps/openregister/api/audit-trails/integrity'),
+					generateUrl('/apps/openregister/api/v1/audit-trails/integrity'),
 				)
 				this.status = response.data
 			} catch (error) {

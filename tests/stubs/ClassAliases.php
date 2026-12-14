@@ -88,7 +88,6 @@ namespace {
 	class_alias('OCA\\OpenRegister\\Files\\Controller\\AttachTargetsController', 'OCA\\OpenRegister\\Controller\\AttachTargetsController');
 	class_alias('OCA\\OpenRegister\\Search\\Controller\\ContactSearchController', 'OCA\\OpenRegister\\Controller\\ContactSearchController');
 	class_alias('OCA\\OpenRegister\\Search\\Controller\\CrossRegisterReportController', 'OCA\\OpenRegister\\Controller\\CrossRegisterReportController');
-	class_alias('OCA\\OpenRegister\\Search\\Controller\\ReportTemplateController', 'OCA\\OpenRegister\\Controller\\ReportTemplateController');
 	class_alias('OCA\\OpenRegister\\Search\\Controller\\DashboardController', 'OCA\\OpenRegister\\Controller\\DashboardController');
 	class_alias('OCA\\OpenRegister\\Search\\Controller\\DuplicateController', 'OCA\\OpenRegister\\Controller\\DuplicateController');
 	class_alias('OCA\\OpenRegister\\Notifications\\Controller\\EmailsController', 'OCA\\OpenRegister\\Controller\\EmailsController');
@@ -97,6 +96,7 @@ namespace {
 	class_alias('OCA\\OpenRegister\\Files\\Controller\\FileSidebarController', 'OCA\\OpenRegister\\Controller\\FileSidebarController');
 	class_alias('OCA\\OpenRegister\\Files\\Controller\\FileTextController', 'OCA\\OpenRegister\\Controller\\FileTextController');
 	class_alias('OCA\\OpenRegister\\Files\\Controller\\FilesController', 'OCA\\OpenRegister\\Controller\\FilesController');
+	class_alias('OCA\\OpenRegister\\Search\\Controller\\GeoController', 'OCA\\OpenRegister\\Controller\\GeoController');
 	class_alias('OCA\\OpenRegister\\Search\\Controller\\GraphQLController', 'OCA\\OpenRegister\\Controller\\GraphQLController');
 	class_alias('OCA\\OpenRegister\\Notifications\\Controller\\GraphQLSubscriptionController', 'OCA\\OpenRegister\\Controller\\GraphQLSubscriptionController');
 	class_alias('OCA\\OpenRegister\\Notifications\\Controller\\HeartbeatController', 'OCA\\OpenRegister\\Controller\\HeartbeatController');
@@ -112,9 +112,11 @@ namespace {
 	class_alias('OCA\\OpenRegister\\Notifications\\Controller\\NotificationRuleReachController', 'OCA\\OpenRegister\\Controller\\NotificationRuleReachController');
 	class_alias('OCA\\OpenRegister\\Notifications\\Controller\\NotificationSubscriptionsController', 'OCA\\OpenRegister\\Controller\\NotificationSubscriptionsController');
 	class_alias('OCA\\OpenRegister\\Notifications\\Controller\\NotificationTemplatesController', 'OCA\\OpenRegister\\Controller\\NotificationTemplatesController');
+	class_alias('OCA\\OpenRegister\\Search\\Controller\\ODataController', 'OCA\\OpenRegister\\Controller\\ODataController');
 	class_alias('OCA\\OpenRegister\\Files\\Controller\\ObjectFilesArchiveController', 'OCA\\OpenRegister\\Controller\\ObjectFilesArchiveController');
 	class_alias('OCA\\OpenRegister\\Files\\Controller\\ObjectFolderController', 'OCA\\OpenRegister\\Controller\\ObjectFolderController');
 	class_alias('OCA\\OpenRegister\\Notifications\\Controller\\ObjectWatchersController', 'OCA\\OpenRegister\\Controller\\ObjectWatchersController');
+	class_alias('OCA\\OpenRegister\\Search\\Controller\\ReportTemplateController', 'OCA\\OpenRegister\\Controller\\ReportTemplateController');
 	class_alias('OCA\\OpenRegister\\Search\\Controller\\ReportsController', 'OCA\\OpenRegister\\Controller\\ReportsController');
 	class_alias('OCA\\OpenRegister\\Notifications\\Controller\\ScheduledReportsController', 'OCA\\OpenRegister\\Controller\\ScheduledReportsController');
 	class_alias('OCA\\OpenRegister\\Search\\Controller\\SearchController', 'OCA\\OpenRegister\\Controller\\SearchController');
@@ -147,6 +149,7 @@ namespace {
 	class_alias('OCA\\OpenRegister\\Notifications\\Controller\\TimelineEntriesController', 'OCA\\OpenRegister\\Controller\\TimelineEntriesController');
 	class_alias('OCA\\OpenRegister\\Search\\Controller\\ViewsController', 'OCA\\OpenRegister\\Controller\\ViewsController');
 	class_alias('OCA\\OpenRegister\\Notifications\\Controller\\WebPushController', 'OCA\\OpenRegister\\Controller\\WebPushController');
+	class_alias('OCA\\OpenRegister\\Search\\Controller\\WooReportController', 'OCA\\OpenRegister\\Controller\\WooReportController');
 	class_alias('OCA\\OpenRegister\\Mcp\\Db\\Agent', 'OCA\\OpenRegister\\Db\\Agent');
 	class_alias('OCA\\OpenRegister\\Mcp\\Db\\AgentMapper', 'OCA\\OpenRegister\\Db\\AgentMapper');
 	class_alias('OCA\\OpenRegister\\Files\\Db\\AnonymisationLog', 'OCA\\OpenRegister\\Db\\AnonymisationLog');
@@ -264,7 +267,6 @@ namespace {
 	class_alias('OCA\\OpenRegister\\Files\\Service\\File\\OfficeSessionService', 'OCA\\OpenRegister\\Service\\File\\OfficeSessionService');
 	class_alias('OCA\\OpenRegister\\Files\\Service\\File\\Office\\ConversionManagerConverter', 'OCA\\OpenRegister\\Service\\File\\Office\\ConversionManagerConverter');
 	class_alias('OCA\\OpenRegister\\Files\\Service\\File\\Office\\ConversionWorkFolder', 'OCA\\OpenRegister\\Service\\File\\Office\\ConversionWorkFolder');
-	class_alias('OCA\\OpenRegister\\Files\\Service\\File\\Pdf\\Fallback\\PdfOdtFallbackOrchestrator', 'OCA\\OpenRegister\\Service\\File\\Pdf\\Fallback\\PdfOdtFallbackOrchestrator');
 	class_alias('OCA\\OpenRegister\\Files\\Service\\File\\Pdf\\PdfMetadataSanitizer', 'OCA\\OpenRegister\\Service\\File\\Pdf\\PdfMetadataSanitizer');
 	class_alias('OCA\\OpenRegister\\Files\\Service\\File\\Pdf\\PdfStructureInspector', 'OCA\\OpenRegister\\Service\\File\\Pdf\\PdfStructureInspector');
 	class_alias('OCA\\OpenRegister\\Files\\Service\\File\\Pdf\\PdfTextReplacer', 'OCA\\OpenRegister\\Service\\File\\Pdf\\PdfTextReplacer');

@@ -93,7 +93,7 @@ export function depthsOf(thread) {
  * belongs to: every message in date order, the shown one marked, each other
  * readable one opening on click.
  *
- * @spec openspec/changes/reply-threading-by-headers/specs/integration-email/spec.md#requirement-a-message-is-read-with-the-messages-around-it-req-rth-011
+ * @spec openspec/specs/integration-email/spec.md#requirement-a-message-is-read-with-the-messages-around-it-req-rth-011
  */
 export default {
 	name: 'MailThreadTab',
@@ -119,7 +119,7 @@ export default {
 		 * The thread as the list renders it.
 		 *
 		 * @return {Array<object>} One entry per message or gap
-		 * @spec openspec/changes/reply-threading-by-headers/specs/integration-email/spec.md#requirement-a-message-is-read-with-the-messages-around-it-req-rth-011
+		 * @spec openspec/specs/integration-email/spec.md#requirement-a-message-is-read-with-the-messages-around-it-req-rth-011
 		 */
 		entries() {
 			const depths = depthsOf(this.thread)
@@ -143,25 +143,44 @@ export default {
 		 * Load the thread of the shown file.
 		 *
 		 * @return {Promise<void>}
-		 * @spec openspec/changes/reply-threading-by-headers/specs/integration-email/spec.md#requirement-a-message-is-read-with-the-messages-around-it-req-rth-011
+		 * @spec openspec/specs/integration-email/spec.md#requirement-a-message-is-read-with-the-messages-around-it-req-rth-011
 		 */
 		async fetchThread() {
-			this.thread = []
-			this.position = null
-			this.loading = true
-			this.error = false
-			this.errorMessage = ''
+			this.startThreadLoad()
 			try {
-				const url = generateUrl('/apps/openregister/api/files/{fileId}/thread', { fileId: this.fileId })
+				const url = generateUrl('/apps/openregister/api/v1/files/{fileId}/thread', { fileId: this.fileId })
 				const response = await axios.get(url)
-				this.thread = Array.isArray(response.data?.thread) ? response.data.thread : []
-				this.position = Number.isInteger(response.data?.position) ? response.data.position : null
+				this.showThread(response.data)
 			} catch (err) {
 				this.error = true
 				this.errorMessage = err.response?.data?.error || err.message
 			} finally {
 				this.loading = false
 			}
+		},
+
+		/**
+		 * Clear the shown thread and any error, and mark the tab loading.
+		 *
+		 * @return {void}
+		 */
+		startThreadLoad() {
+			this.thread = []
+			this.position = null
+			this.loading = true
+			this.error = false
+			this.errorMessage = ''
+		},
+
+		/**
+		 * Show the thread the server answered; anything malformed reads as empty.
+		 *
+		 * @param {object|undefined} data The response body: `thread` and `position`
+		 * @return {void}
+		 */
+		showThread(data) {
+			this.thread = Array.isArray(data?.thread) ? data.thread : []
+			this.position = Number.isInteger(data?.position) ? data.position : null
 		},
 
 		/**

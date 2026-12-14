@@ -20,7 +20,7 @@
  *
  * @link https://OpenRegister.app
  *
- * @spec openspec/changes/capability-rows-stated-requirements/specs/file-actions/spec.md
+ * @spec openspec/specs/file-actions/spec.md
  */
 
 declare(strict_types=1);
@@ -36,7 +36,7 @@ use Throwable;
 /**
  * Records a file's SHA-256 and checks its fixity against it.
  *
- * @spec openspec/changes/capability-rows-stated-requirements/specs/file-actions/spec.md
+ * @spec openspec/specs/file-actions/spec.md
  */
 class FileChecksum {
 
@@ -87,7 +87,7 @@ class FileChecksum {
 	 *
 	 * @return bool True when the checksum was stored.
 	 *
-	 * @spec openspec/changes/capability-rows-stated-requirements/specs/file-actions/spec.md
+	 * @spec openspec/specs/file-actions/spec.md
 	 */
 	public function record(File $file): bool {
 		try {
@@ -115,7 +115,7 @@ class FileChecksum {
 	 *
 	 * @throws RuntimeException When the file or its metadata cannot be read.
 	 *
-	 * @spec openspec/changes/capability-rows-stated-requirements/specs/file-actions/spec.md
+	 * @spec openspec/specs/file-actions/spec.md
 	 */
 	public function check(File $file): array {
 		$metadata = $this->metadataManager->getMetadata($file->getId(), true);
@@ -144,7 +144,7 @@ class FileChecksum {
 	 *
 	 * @throws RuntimeException When the file cannot be opened for reading.
 	 *
-	 * @spec openspec/changes/capability-rows-stated-requirements/specs/file-actions/spec.md
+	 * @spec openspec/specs/file-actions/spec.md
 	 */
 	public function digestOf(File $file): string {
 		$handle = $file->fopen('r');

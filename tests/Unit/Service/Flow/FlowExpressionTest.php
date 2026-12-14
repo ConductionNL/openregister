@@ -7,7 +7,7 @@
 
 declare(strict_types=1);
 
-namespace Unit\Service\Flow;
+namespace OCA\OpenRegister\Tests\Unit\Service\Flow;
 
 use DateTime;
 use OCA\OpenRegister\Service\Flow\FlowExpression;
@@ -19,6 +19,7 @@ use OCA\OpenRegister\Service\Flow\Nodes\FilterNode;
 use OCA\OpenRegister\Service\Flow\Nodes\WaitNode;
 use OCP\IL10N;
 use OCP\IURLGenerator;
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 use UnexpectedValueException;
 
@@ -62,7 +63,7 @@ class FlowExpressionTest extends TestCase {
 		$this->assertTrue(FlowExpression::isTrue(['var' => 'json.yes'], $this->data(['yes' => true])));
 	}
 
-	/** @dataProvider customOperators */
+	#[DataProvider('customOperators')]
 	public function testCustomOperators(array $logic, array $json, mixed $expected): void {
 		$this->assertSame($expected, FlowExpression::evaluate($logic, $this->data($json)));
 	}

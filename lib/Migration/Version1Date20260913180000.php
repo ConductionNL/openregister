@@ -24,7 +24,7 @@
  *
  * @link https://OpenRegister.app
  *
- * @spec openspec/changes/people-on-objects/specs/people-on-objects/spec.md#requirement-a-link-on-an-object-is-a-user-or-a-contact-in-a-role-for-a-period
+ * @spec openspec/specs/people-on-objects/spec.md#requirement-a-link-on-an-object-is-a-user-or-a-contact-in-a-role-for-a-period
  */
 
 declare(strict_types=1);
@@ -40,7 +40,7 @@ use OCP\Migration\IOutput;
 /**
  * Widens the contact link table to users, validity and several roles per person.
  *
- * @spec openspec/changes/people-on-objects/specs/people-on-objects/spec.md#requirement-a-link-on-an-object-is-a-user-or-a-contact-in-a-role-for-a-period
+ * @spec openspec/specs/people-on-objects/spec.md#requirement-a-link-on-an-object-is-a-user-or-a-contact-in-a-role-for-a-period
  */
 class Version1Date20260913180000 extends TargetedMigrationStep {
 
@@ -109,7 +109,7 @@ class Version1Date20260913180000 extends TargetedMigrationStep {
 	 *
 	 * @SuppressWarnings(PHPMD.UnusedFormalParameter) The signature is Nextcloud's.
 	 *
-	 * @spec openspec/changes/people-on-objects/specs/people-on-objects/spec.md#requirement-a-link-on-an-object-is-a-user-or-a-contact-in-a-role-for-a-period
+	 * @spec openspec/specs/people-on-objects/spec.md#requirement-a-link-on-an-object-is-a-user-or-a-contact-in-a-role-for-a-period
 	 */
 	protected function changeTargetedSchema(IOutput $output, Closure $schemaClosure, array $options): ?ISchemaWrapper {
 		$schema = $schemaClosure();
@@ -131,7 +131,7 @@ class Version1Date20260913180000 extends TargetedMigrationStep {
 	/**
 	 * Add the four people-on-objects columns that are still missing.
 	 *
-	 * @param Table $table The link table.
+	 * @param Table|\OCP\DB\Schema\ITable $table The link table: Doctrine's Table on NC 32-34, ITable on NC 35.
 	 *
 	 * @return bool Whether anything was added.
 	 */
@@ -152,7 +152,7 @@ class Version1Date20260913180000 extends TargetedMigrationStep {
 	/**
 	 * Make the contact-only columns nullable where they are not yet.
 	 *
-	 * @param Table $table The link table.
+	 * @param Table|\OCP\DB\Schema\ITable $table The link table: Doctrine's Table on NC 32-34, ITable on NC 35.
 	 *
 	 * @return bool Whether anything was relaxed.
 	 */
@@ -178,7 +178,7 @@ class Version1Date20260913180000 extends TargetedMigrationStep {
 	/**
 	 * Retire the (object, person) unique key for (object, person, role), and index the user id.
 	 *
-	 * @param Table $table The link table.
+	 * @param Table|\OCP\DB\Schema\ITable $table The link table: Doctrine's Table on NC 32-34, ITable on NC 35.
 	 *
 	 * @return bool Whether an index changed.
 	 */

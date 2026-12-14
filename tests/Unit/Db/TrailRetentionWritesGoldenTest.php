@@ -24,6 +24,7 @@ use Doctrine\DBAL\Platforms\PostgreSQLPlatform;
 use OCA\OpenRegister\Db\AuditTrail\AuditTrailMapperServices;
 use OCA\OpenRegister\Db\AuditTrailMapper;
 use OCA\OpenRegister\Db\SearchTrailMapper;
+use OCA\OpenRegister\Service\Audit\AuditTombstoneLedgerInterface;
 use OCP\IDBConnection;
 use OCP\IRequest;
 use OCP\IUserSession;
@@ -34,7 +35,9 @@ use Psr\Log\LoggerInterface;
 use RuntimeException;
 
 /**
- * @coversNothing
+ * @covers \OCA\OpenRegister\Db\AuditTrailMapper
+ * @covers \OCA\OpenRegister\Db\SearchTrailMapper
+ * @uses   \OCA\OpenRegister\Db\AuditTrail\AuditTrailMapperServices
  */
 final class TrailRetentionWritesGoldenTest extends TestCase {
 	use RecordingQueryBuilderTrait;
@@ -89,10 +92,13 @@ final class TrailRetentionWritesGoldenTest extends TestCase {
 		);
 
 		if ($kind === 'audit') {
+			$container = $this->createMock(ContainerInterface::class);
+			$container->method('get')->willReturn($this->createMock(AuditTombstoneLedgerInterface::class));
+
 			return new AuditTrailMapper(
 				$db,
 				new AuditTrailMapperServices(
-					$this->createMock(ContainerInterface::class),
+					$container,
 					$logger,
 					$this->createMock(IUserSession::class),
 					$this->createMock(IRequest::class)
@@ -113,9 +119,46 @@ final class TrailRetentionWritesGoldenTest extends TestCase {
 	 */
 	#[DataProvider('mappers')]
 	public function testClearAllLogsDeletesTheWholeTable(string $kind, string $table): void {
+		if ($kind === 'audit') {
+			// #1774: the audit trail has no public clear-all.
+			$this->assertFalse(is_callable([$this->mapper(kind: $kind), 'clearAllLogs']));
+			return;
+		}
+
 		$this->assertTrue($this->mapper(kind: $kind)->clearAllLogs());
 		$this->assertSame(['#1 delete(' . $table . ', NULL)', '#1 executeStatement()'], $this->queryLog);
 	}//end testClearAllLogsDeletesTheWholeTable()
+
+	/**
+	 * Clearing an empty trail reports that nothing went.
+	 *
+	 * @return void
+	 */
+	public function testClearAllLogsOnAnEmptyTrailSaysNothingWent(): void {
+		$qb = $this->createMock(\OCP\DB\QueryBuilder\IQueryBuilder::class);
+		$qb->method('delete')->willReturnSelf();
+		$qb->method('executeStatement')->willReturn(0);
+		$db = $this->createMock(IDBConnection::class);
+		$db->method('getQueryBuilder')->willReturn($qb);
+		$mapper = new SearchTrailMapper($db, $this->createMock(IRequest::class), $this->createMock(IUserSession::class), $this->createMock(LoggerInterface::class));
+
+		$this->assertFalse($mapper->clearAllLogs());
+	}//end testClearAllLogsOnAnEmptyTrailSaysNothingWent()
+
+	/**
+	 * Clearing the search trail's expired rows deletes only rows whose expiry has passed, and says whether any went.
+	 *
+	 * @return void
+	 */
+	public function testClearingExpiredSearchLogsSaysWhetherAnyWent(): void {
+		$this->affectedRows = 3;
+		$this->assertTrue($this->mapper(kind: 'search')->clearLogs());
+		$this->assertContains('#1 delete(openregister_search_trails, NULL)', $this->queryLog);
+		$this->assertContains('#1 executeStatement()', $this->queryLog);
+
+		$this->affectedRows = 0;
+		$this->assertFalse($this->mapper(kind: 'search')->clearLogs());
+	}//end testClearingExpiredSearchLogsSaysWhetherAnyWent()
 
 	/**
 	 * The expiry stamp is created plus the retention in seconds, spelled for MySQL.
@@ -170,8 +213,14 @@ final class TrailRetentionWritesGoldenTest extends TestCase {
 			'clearAllLogs' => 'clear all ' . $noun . ' logs',
 			'setExpiryDate' => 'set expiry dates for ' . $noun . 's',
 		];
+		if ($kind === 'audit') {
+			unset($calls['clearAllLogs']);
+		}
+
 		foreach ($calls as $method => $failure) {
 			$this->errors = [];
+			// The purge reads the rows it tombstones first; serve it one.
+			$this->queuedRows = [[['id' => 1, 'hash' => 'h1']]];
 			$mapper = $this->mapper(kind: $kind, failing: true);
 			try {
 				if ($method === 'setExpiryDate') {

@@ -18,7 +18,7 @@
  *
  * @link https://OpenRegister.app
  *
- * @spec openspec/changes/flow-portal-task/specs/flow-portal-task/spec.md#requirement-delivery-rides-the-portal-contribution-surface-and-nothing-else
+ * @spec openspec/specs/flow-portal-task/spec.md#requirement-delivery-rides-the-portal-contribution-surface-and-nothing-else
  */
 
 declare(strict_types=1);
@@ -37,7 +37,7 @@ use Symfony\Component\Uid\Uuid;
  *
  * @template-extends QBMapper<PortalTaskDelivery>
  *
- * @spec openspec/changes/flow-portal-task/specs/flow-portal-task/spec.md#requirement-delivery-rides-the-portal-contribution-surface-and-nothing-else
+ * @spec openspec/specs/flow-portal-task/spec.md#requirement-delivery-rides-the-portal-contribution-surface-and-nothing-else
  */
 class PortalTaskDeliveryMapper extends QBMapper {
 
@@ -65,7 +65,7 @@ class PortalTaskDeliveryMapper extends QBMapper {
 	 *
 	 * @return PortalTaskDelivery The inserted row.
 	 *
-	 * @spec openspec/changes/flow-portal-task/specs/flow-portal-task/spec.md#requirement-delivery-rides-the-portal-contribution-surface-and-nothing-else
+	 * @spec openspec/specs/flow-portal-task/spec.md#requirement-delivery-rides-the-portal-contribution-surface-and-nothing-else
 	 */
 	public function insert(Entity $entity): PortalTaskDelivery {
 		if ($entity instanceof PortalTaskDelivery === false) {
@@ -111,7 +111,7 @@ class PortalTaskDeliveryMapper extends QBMapper {
 	 *
 	 * @throws \OCP\AppFramework\Db\DoesNotExistException When absent.
 	 *
-	 * @spec openspec/changes/flow-portal-task/specs/flow-portal-task/spec.md#requirement-delivery-rides-the-portal-contribution-surface-and-nothing-else
+	 * @spec openspec/specs/flow-portal-task/spec.md#requirement-delivery-rides-the-portal-contribution-surface-and-nothing-else
 	 */
 	public function findByUuid(string $uuid): PortalTaskDelivery {
 		$qb = $this->db->getQueryBuilder();
@@ -129,7 +129,7 @@ class PortalTaskDeliveryMapper extends QBMapper {
 	 *
 	 * @return array<int, PortalTaskDelivery> The rows.
 	 *
-	 * @spec openspec/changes/flow-portal-task/specs/flow-portal-task/spec.md#requirement-delivery-rides-the-portal-contribution-surface-and-nothing-else
+	 * @spec openspec/specs/flow-portal-task/spec.md#requirement-delivery-rides-the-portal-contribution-surface-and-nothing-else
 	 */
 	public function findForTask(string $taskUuid): array {
 		$qb = $this->db->getQueryBuilder();
@@ -150,7 +150,7 @@ class PortalTaskDeliveryMapper extends QBMapper {
 	 *
 	 * @return array<int, PortalTaskDelivery> The pending rows.
 	 *
-	 * @spec openspec/changes/flow-portal-task/specs/flow-portal-task/spec.md#requirement-delivery-rides-the-portal-contribution-surface-and-nothing-else
+	 * @spec openspec/specs/flow-portal-task/spec.md#requirement-delivery-rides-the-portal-contribution-surface-and-nothing-else
 	 */
 	public function findPending(int $limit = 100): array {
 		$qb = $this->db->getQueryBuilder();
@@ -171,7 +171,7 @@ class PortalTaskDeliveryMapper extends QBMapper {
 	 *
 	 * @return PortalTaskDelivery The updated row.
 	 *
-	 * @spec openspec/changes/flow-portal-task/specs/flow-portal-task/spec.md#requirement-delivery-rides-the-portal-contribution-surface-and-nothing-else
+	 * @spec openspec/specs/flow-portal-task/spec.md#requirement-delivery-rides-the-portal-contribution-surface-and-nothing-else
 	 */
 	public function markDelivered(PortalTaskDelivery $delivery): PortalTaskDelivery {
 		$delivery->setState(PortalTaskDelivery::STATE_DELIVERED);
@@ -189,7 +189,7 @@ class PortalTaskDeliveryMapper extends QBMapper {
 	 *
 	 * @return PortalTaskDelivery The updated row.
 	 *
-	 * @spec openspec/changes/flow-portal-task/specs/flow-portal-task/spec.md#requirement-delivery-rides-the-portal-contribution-surface-and-nothing-else
+	 * @spec openspec/specs/flow-portal-task/spec.md#requirement-delivery-rides-the-portal-contribution-surface-and-nothing-else
 	 */
 	public function markFailed(PortalTaskDelivery $delivery, string $error): PortalTaskDelivery {
 		$delivery->setState(PortalTaskDelivery::STATE_FAILED);

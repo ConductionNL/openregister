@@ -29,7 +29,7 @@ use Throwable;
 /**
  * Reads the saved views the caller may read, as their query and presentation.
  *
- * @spec openspec/changes/modelling-rename-without-loss/tasks.md#1.2
+ * @spec openspec/changes/archive/2026-12-05-modelling-rename-without-loss/tasks.md#1.2
  */
 class ViewNamingDocuments implements ViewNamingDocumentsInterface {
 
@@ -50,7 +50,7 @@ class ViewNamingDocuments implements ViewNamingDocumentsInterface {
 	 *
 	 * @return list<array{kind: string, id: mixed, name: string|null, content: array<mixed>}>
 	 *
-	 * @spec openspec/changes/modelling-rename-without-loss/tasks.md#1.2
+	 * @spec openspec/changes/archive/2026-12-05-modelling-rename-without-loss/tasks.md#1.2
 	 */
 	public function namingDocuments(): array {
 		try {

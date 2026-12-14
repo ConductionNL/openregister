@@ -36,6 +36,7 @@ use PHPUnit\Framework\TestCase;
  * @uses \OCA\OpenRegister\Service\Task\Authorization\FailClosedGroups
  * @uses \OCA\OpenRegister\Service\Task\Authorization\TaskVerbAttempt
  * @uses \OCA\OpenRegister\Service\Task\TaskAct
+ * @uses \OCA\OpenRegister\Service\Task\Authorization\TaskAssigneeMatch
  */
 class TaskAuthorizationExternalTest extends TestCase {
 

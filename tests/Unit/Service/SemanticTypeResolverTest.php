@@ -25,7 +25,7 @@
 
 declare(strict_types=1);
 
-namespace Unit\Service;
+namespace OCA\OpenRegister\Tests\Unit\Service;
 
 use OCA\OpenRegister\Db\Register;
 use OCA\OpenRegister\Db\RegisterMapper;
@@ -490,4 +490,55 @@ class SemanticTypeResolverTest extends TestCase {
 		$this->assertSame('a', $result->getSlug());
 
 	}//end testCircularAllOfDoesNotLoop()
+
+	/**
+	 * implementedTypesOf: the schema's own types, then each resolvable `allOf` ancestor's, without repeats;
+	 * an empty or unresolvable reference adds nothing.
+	 *
+	 * @return void
+	 */
+	public function testImplementedTypesOfFollowsAllOfAncestors(): void {
+		$vendor = 'https://openregister.app/ns#Vendor';
+		$child  = $this->schema(id: 50, slug: 'kind', configuration: ['implements' => [$vendor]]);
+		$child->setAllOf(['51', '', '404', '51']);
+		$parent = $this->schema(id: 51, slug: 'ouder', configuration: ['implements' => [self::ORG_URI, $vendor]]);
+		$this->schemaMapper->method('find')->willReturnCallback(
+			static function ($id) use ($parent) {
+				if ((string)$id === '51') {
+					return $parent;
+				}
+
+				throw new \Exception('not found');
+			}
+		);
+
+		$this->assertSame([$vendor, self::ORG_URI], $this->resolver->implementedTypesOf(schema: $child));
+		$this->assertSame([], $this->resolver->implementedTypesOf(schema: $this->schema(id: 52, slug: 'leeg', configuration: [])));
+
+	}//end testImplementedTypesOfFollowsAllOfAncestors()
+
+	/**
+	 * owningAppOf: the schema's own application wins; an empty one falls back to the application of the
+	 * register holding the schema; neither gives null.
+	 *
+	 * @return void
+	 */
+	public function testOwningAppOf(): void {
+		$own = $this->schema(id: 60, slug: 'eigen', configuration: []);
+		$own->setApplication('pipelinq');
+		$viaRegister = $this->schema(id: 61, slug: 'via', configuration: []);
+		$viaRegister->setApplication('');
+		$orphan = $this->schema(id: 62, slug: 'wees', configuration: []);
+		$this->registerMapper->method('findAll')->willReturn(
+			[
+				$this->register(id: 1, slug: 'zonder-app', app: null, schemaIds: [62]),
+				$this->register(id: 2, slug: 'shillinq', app: 'shillinq', schemaIds: [60, 61]),
+			]
+		);
+
+		$this->assertSame('pipelinq', $this->resolver->owningAppOf(schema: $own));
+		$this->assertSame('shillinq', $this->resolver->owningAppOf(schema: $viaRegister));
+		$this->assertNull($this->resolver->owningAppOf(schema: $orphan));
+
+	}//end testOwningAppOf()
 }//end class

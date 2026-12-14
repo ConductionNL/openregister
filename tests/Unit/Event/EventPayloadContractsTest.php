@@ -46,6 +46,13 @@ use PHPUnit\Framework\TestCase;
  * @covers \OCA\OpenRegister\Event\DecisionVisibilityRequestedEvent
  * @covers \OCA\OpenRegister\Event\FlowTimerFiredEvent
  * @covers \OCA\OpenRegister\Listener\CaseItemTimerListener
+ * @uses \OCA\OpenRegister\Db\CaseItem
+ * @uses \OCA\OpenRegister\Db\Decision
+ * @uses \OCA\OpenRegister\Db\FlowTimer
+ * @uses \OCA\OpenRegister\Event\AbstractDecisionRequestEvent
+ * @uses \OCA\OpenRegister\Service\Decision\ReviewPolicy
+ * @uses \OCA\OpenRegister\Service\Flow\Timer\EscalationNotice
+ * @uses \OCA\OpenRegister\Service\Flow\Timer\TimerFiring
  */
 final class EventPayloadContractsTest extends TestCase {
 

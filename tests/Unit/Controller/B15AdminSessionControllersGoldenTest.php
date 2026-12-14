@@ -15,6 +15,7 @@ use OCP\IGroupManager;
 use OCP\IRequest;
 use OCP\IUser;
 use OCP\IUserSession;
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 use ReflectionMethod;
@@ -67,10 +68,10 @@ final class B15AdminSessionControllersGoldenTest extends TestCase {
 	 * @param int $member The status a signed-in non-administrator gets.
 	 * @param int $anonymous The status an anonymous caller gets.
 	 *
-	 * @dataProvider caseProvider
 	 *
 	 * @return void
 	 */
+	#[DataProvider('caseProvider')]
 	public function testCallersGetThePinnedStatus(
 		string $factory,
 		string $action,
@@ -146,6 +147,14 @@ final class B15AdminSessionControllersGoldenTest extends TestCase {
 	private function standIn(string $type): mixed {
 		if ($type === MigrationPackErrorResponder::class) {
 			return new MigrationPackErrorResponder($this->createMock(IL10N::class), $this->createMock(LoggerInterface::class));
+		}
+
+		if ($type === \OCA\OpenRegister\Service\Settings\SettingsAuditTrail::class) {
+			// A final bundle: built from mocked collaborators instead of doubled.
+			return new \OCA\OpenRegister\Service\Settings\SettingsAuditTrail(
+				$this->createMock(\OCA\OpenRegister\Service\Rbac\SettingsChangeAuditor::class),
+				$this->createMock(\OCA\OpenRegister\Service\Audit\SecuritySettingRegistry::class)
+			);
 		}
 
 		return $this->createMock($type);

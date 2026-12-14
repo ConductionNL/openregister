@@ -11,7 +11,23 @@ POST /index.php/apps/openregister/api/mcp
 Content-Type: application/json
 ```
 
-Requires Nextcloud Basic Auth. All requests use JSON-RPC 2.0 over HTTP.
+Requires Nextcloud authentication: an app password over Basic auth, or an OAuth 2.1 Bearer token that Nextcloud accepts. All requests use JSON-RPC 2.0 over HTTP.
+
+### OAuth 2.1 clients (claude.ai, ChatGPT connectors)
+
+Hosted MCP clients only speak OAuth 2.1 Bearer tokens. They work once Nextcloud accepts Bearer tokens (for example the `oidc` app with `user_oidc` and `'user_oidc' => ['oidc_provider_bearer_validation' => true]`). A 401 from `/api/mcp` then carries `WWW-Authenticate: Bearer resource_metadata="…"`, pointing at the RFC 9728 document OpenRegister serves at:
+
+```
+GET /index.php/apps/openregister/api/mcp/oauth-protected-resource
+```
+
+It names the instance as authorization server when the `oidc` app is enabled. To name another one (Keycloak, Entra ID), set it explicitly; several are comma separated:
+
+```bash
+occ config:app:set openregister mcp_oauth_authorization_servers --value="https://sso.example.org/realms/main"
+```
+
+With no `oidc` app and no setting, the document answers 404 and only Basic auth is offered.
 
 ### 1. Initialize a Session
 

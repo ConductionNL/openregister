@@ -30,7 +30,7 @@
  *
  * @link https://OpenRegister.app
  *
- * @spec openspec/changes/flow-task-inbox-projections/specs/flow-task-projections/spec.md#requirement-ticking-off-the-vtodo-completes-the-engine-task-through-authorization
+ * @spec openspec/specs/flow-task-projections/spec.md#requirement-ticking-off-the-vtodo-completes-the-engine-task-through-authorization
  */
 
 declare(strict_types=1);
@@ -57,7 +57,7 @@ use OCA\OpenRegister\Kernel\Contracts\Value\TaskActorRef;
  * @SuppressWarnings(PHPMD.StaticAccess) The identity and status readers are
  * stateless parsers published by the projector and the mapping.
  *
- * @spec openspec/changes/flow-task-inbox-projections/specs/flow-task-projections/spec.md#requirement-ticking-off-the-vtodo-completes-the-engine-task-through-authorization
+ * @spec openspec/specs/flow-task-projections/spec.md#requirement-ticking-off-the-vtodo-completes-the-engine-task-through-authorization
  */
 class TaskVtodoWriteBackGate implements TaskVtodoWriteBackGateInterface {
 
@@ -104,7 +104,7 @@ class TaskVtodoWriteBackGate implements TaskVtodoWriteBackGateInterface {
 	 * @throws TaskValidationException When the verb refuses its arguments.
 	 * @throws DoesNotExistException When the identity names no task.
 	 *
-	 * @spec openspec/changes/flow-task-inbox-projections/specs/flow-task-projections/spec.md#requirement-ticking-off-the-vtodo-completes-the-engine-task-through-authorization
+	 * @spec openspec/specs/flow-task-projections/spec.md#requirement-ticking-off-the-vtodo-completes-the-engine-task-through-authorization
 	 */
 	public function handleWrite(string $calendarData, ?string $actor): ?string {
 		$taskUuid = $this->engineTaskOf(calendarData: $calendarData);
@@ -140,7 +140,7 @@ class TaskVtodoWriteBackGate implements TaskVtodoWriteBackGateInterface {
 	 * @throws TaskConflictException When the task is already terminal.
 	 * @throws TaskValidationException When the verb refuses its arguments.
 	 *
-	 * @spec openspec/changes/flow-task-inbox-projections/specs/flow-task-projections/spec.md#requirement-ticking-off-the-vtodo-completes-the-engine-task-through-authorization
+	 * @spec openspec/specs/flow-task-projections/spec.md#requirement-ticking-off-the-vtodo-completes-the-engine-task-through-authorization
 	 */
 	public function request(string $taskUuid, TaskAct $act): Task {
 		$task    = $this->resolver->resolve(taskUuid: $taskUuid, actor: $act->actor);
@@ -181,7 +181,7 @@ class TaskVtodoWriteBackGate implements TaskVtodoWriteBackGateInterface {
 	 *
 	 * @return bool True when it carries a task identity.
 	 *
-	 * @spec openspec/changes/flow-task-inbox-projections/specs/flow-task-projections/spec.md#requirement-ticking-off-the-vtodo-completes-the-engine-task-through-authorization
+	 * @spec openspec/specs/flow-task-projections/spec.md#requirement-ticking-off-the-vtodo-completes-the-engine-task-through-authorization
 	 */
 	public function isProjected(string $calendarData): bool {
 		return TaskCalendarProjector::taskUuidOf(calendarData: $calendarData) !== null;
@@ -196,7 +196,7 @@ class TaskVtodoWriteBackGate implements TaskVtodoWriteBackGateInterface {
 	 *
 	 * @return string|null The task uuid, or null to leave the write alone.
 	 *
-	 * @spec openspec/changes/flow-task-inbox-projections/specs/flow-task-projections/spec.md#requirement-ticking-off-the-vtodo-completes-the-engine-task-through-authorization
+	 * @spec openspec/specs/flow-task-projections/spec.md#requirement-ticking-off-the-vtodo-completes-the-engine-task-through-authorization
 	 */
 	private function engineTaskOf(string $calendarData): ?string {
 		$taskUuid = TaskCalendarProjector::taskUuidOf(calendarData: $calendarData);
@@ -218,7 +218,7 @@ class TaskVtodoWriteBackGate implements TaskVtodoWriteBackGateInterface {
 	 *
 	 * @throws TaskConflictException When the status names no legal transition.
 	 *
-	 * @spec openspec/changes/flow-task-inbox-projections/specs/flow-task-projections/spec.md#requirement-ticking-off-the-vtodo-completes-the-engine-task-through-authorization
+	 * @spec openspec/specs/flow-task-projections/spec.md#requirement-ticking-off-the-vtodo-completes-the-engine-task-through-authorization
 	 */
 	private function requestedVerb(array $fields, WriteBackAttempt $edit): ?string {
 		try {
@@ -238,7 +238,7 @@ class TaskVtodoWriteBackGate implements TaskVtodoWriteBackGateInterface {
 	 *
 	 * @throws TaskAccessDeniedException When the verb cannot be requested from a calendar.
 	 *
-	 * @spec openspec/changes/flow-task-inbox-projections/specs/flow-task-projections/spec.md#requirement-ticking-off-the-vtodo-completes-the-engine-task-through-authorization
+	 * @spec openspec/specs/flow-task-projections/spec.md#requirement-ticking-off-the-vtodo-completes-the-engine-task-through-authorization
 	 */
 	private function assertCalendarVerb(WriteBackAttempt $attempt): void {
 		if (in_array($attempt->verb, self::VERBS, true) === false) {
@@ -257,7 +257,7 @@ class TaskVtodoWriteBackGate implements TaskVtodoWriteBackGateInterface {
 	 *
 	 * @return Task The task after the verb.
 	 *
-	 * @spec openspec/changes/flow-task-inbox-projections/specs/flow-task-projections/spec.md#requirement-ticking-off-the-vtodo-completes-the-engine-task-through-authorization
+	 * @spec openspec/specs/flow-task-projections/spec.md#requirement-ticking-off-the-vtodo-completes-the-engine-task-through-authorization
 	 */
 	private function perform(WriteBackAttempt $attempt): Task {
 		if ($attempt->verb === 'cancel') {

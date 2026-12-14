@@ -15,7 +15,7 @@
  *
  * @link https://OpenRegister.app
  *
- * @spec openspec/changes/platform-cloud-federation-provider/specs/federation/spec.md
+ * @spec openspec/specs/federation/spec.md
  */
 
 declare(strict_types=1);
@@ -43,6 +43,9 @@ use ReflectionMethod;
  * @covers \OCA\OpenRegister\Controller\FederationController
  * @uses   \OCA\OpenRegister\Controller\Support\FederationControllerServices
  * @uses   \OCA\OpenRegister\Service\Federation\ShareCrosses
+ * @uses \OCA\OpenRegister\Db\FederatedShare
+ * @uses \OCA\OpenRegister\Db\ObjectEntity
+ * @uses \OCA\OpenRegister\Db\OrganisationFieldTrait
  */
 final class FederationControllerRemoteRecipientTest extends TestCase {
 

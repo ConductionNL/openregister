@@ -20,7 +20,7 @@
 
 declare(strict_types=1);
 
-namespace Unit\Service\Config;
+namespace OCA\OpenRegister\Tests\Unit\Service\Config;
 
 use OCA\OpenRegister\Service\Config\BrokeredPublishTarget;
 use OCA\OpenRegister\Service\Config\BundleSigner;
@@ -43,6 +43,8 @@ use Psr\Log\LoggerInterface;
 #[UsesClass(BrokeredPublishTarget::class)]
 #[UsesClass(ConfigPublishRequest::class)]
 #[UsesClass(FederatedConfigTransport::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Config\BrokerIdentity::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Service\Config\FederatedConfigRuntime::class)]
 final class FederatedConfigPublishRepoTest extends TestCase {
 
 	/**
@@ -81,8 +83,7 @@ final class FederatedConfigPublishRepoTest extends TestCase {
 		$service = new FederatedConfigService(
 			new FederatedConfigTransport($broker, $signer, $this->createMock(IClientService::class)),
 			$registry,
-			$this->createMock(IAppConfig::class),
-			$this->createMock(LoggerInterface::class)
+			new \OCA\OpenRegister\Service\Config\FederatedConfigRuntime($this->createMock(IAppConfig::class), $this->createMock(LoggerInterface::class))
 		);
 		$service->publish('demo.type', ['x' => 1], $target, 'cred-1');
 	}//end publish()

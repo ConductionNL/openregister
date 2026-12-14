@@ -20,7 +20,7 @@
  *
  * @link https://OpenRegister.app
  *
- * @spec openspec/changes/or-flow-run-node/specs/flow-run-node/spec.md
+ * @spec openspec/specs/flow-run-node/spec.md
  */
 
 declare(strict_types=1);

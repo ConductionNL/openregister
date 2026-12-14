@@ -17,7 +17,7 @@
  *
  * @link https://www.OpenRegister.app
  *
- * @spec openspec/changes/survey-object/specs/survey-object/spec.md
+ * @spec openspec/specs/survey-object/spec.md
  */
 
 declare(strict_types=1);
@@ -41,7 +41,7 @@ use OCP\IUserSession;
 /**
  * GET a survey's results (count always, answers once they may be shown) and its CSV export.
  *
- * @spec openspec/changes/survey-object/specs/survey-object/spec.md
+ * @spec openspec/specs/survey-object/spec.md
  */
 class SurveyResultsController extends Controller {
 
@@ -72,7 +72,7 @@ class SurveyResultsController extends Controller {
 	 *
 	 * @return JSONResponse The results, or 401/403/404.
 	 *
-	 * @spec openspec/changes/survey-object/specs/survey-object/spec.md#requirement-req-surv-005-who-may-read-the-answers-and-whether-they-are-named
+	 * @spec openspec/specs/survey-object/spec.md#requirement-req-surv-005-who-may-read-the-answers-and-whether-they-are-named
 	 */
 	#[NoAdminRequired]
 	public function results(string $register, string $survey): JSONResponse {
@@ -92,7 +92,7 @@ class SurveyResultsController extends Controller {
 	 *
 	 * @return DataDownloadResponse|JSONResponse The file, or a refusal naming the count and the reason.
 	 *
-	 * @spec openspec/changes/survey-object/specs/survey-object/spec.md#requirement-req-surv-006-answers-export-as-rows
+	 * @spec openspec/specs/survey-object/spec.md#requirement-req-surv-006-answers-export-as-rows
 	 */
 	#[NoAdminRequired]
 	public function export(string $register, string $survey): DataDownloadResponse|JSONResponse {

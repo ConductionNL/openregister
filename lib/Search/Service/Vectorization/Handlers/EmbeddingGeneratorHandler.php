@@ -164,7 +164,7 @@ class EmbeddingGeneratorHandler {
 		// Create appropriate generator based on provider and model.
 		return match ($config['provider']) {
 			'openai' => $this->createOpenAIGenerator(model: $config['model'], config: $config),
-			'fireworks' => $this->createFireworksGenerator(model: $config['model'], config: $config),
+			'fireworks' => $this->createFireworksGenerator(config: $config),
 			'ollama' => $this->createOllamaGenerator(model: $config['model'], config: $config),
 			default => throw new Exception("Unsupported embedding provider: {$config['provider']}")
 		};
@@ -240,14 +240,13 @@ class EmbeddingGeneratorHandler {
 	 * Fireworks AI uses an OpenAI-compatible API, so a dedicated client
 	 * works with any Fireworks model name without LLPhant's restrictions.
 	 *
-	 * @param string $model Model name (e.g., 'nomic-ai/nomic-embed-text-v1.5')
-	 * @param array $config Configuration array with api_key and base_url
+	 * @param array $config Configuration array with model, api_key and base_url
 	 *
 	 * @return object Generator instance
 	 *
 	 * @spec openspec/specs/vector-embeddings/spec.md
 	 */
-	private function createFireworksGenerator(string $model, array $config): object {
+	private function createFireworksGenerator(array $config): object {
 		return new FireworksEmbeddingGenerator(config: $config, logger: $this->logger);
 	}//end createFireworksGenerator()
 

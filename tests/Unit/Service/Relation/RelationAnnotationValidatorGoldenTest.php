@@ -27,6 +27,7 @@ use PHPUnit\Framework\TestCase;
  *
  * @covers \OCA\OpenRegister\Service\Relation\RelationAnnotationValidator
  * @uses \OCA\OpenRegister\Service\Relation\DeclaredProperty
+ * @uses \OCA\OpenRegister\Service\Relation\RelationPropertyShape
  */
 class RelationAnnotationValidatorGoldenTest extends TestCase {
 
@@ -125,7 +126,7 @@ class RelationAnnotationValidatorGoldenTest extends TestCase {
 			file_put_contents($fixture, json_encode($actual, JSON_PRETTY_PRINT | JSON_UNESCAPED_SLASHES) . "\n");
 		}
 
-		$this->assertSame(expected: json_decode((string) file_get_contents($fixture), true), actual: json_decode((string) json_encode($actual), true));
+		$this->assertSame(json_decode((string) file_get_contents($fixture), true), json_decode((string) json_encode($actual), true));
 	}//end testTheStaticReadersMatchTheGolden()
 
 	public function testEveryRefusalMatchesTheGolden(): void {
@@ -140,6 +141,6 @@ class RelationAnnotationValidatorGoldenTest extends TestCase {
 		}
 
 		$expected = json_decode((string) file_get_contents(self::FIXTURE), true);
-		$this->assertSame(expected: $expected, actual: $actual);
+		$this->assertSame($expected, $actual);
 	}//end testEveryRefusalMatchesTheGolden()
 }//end class

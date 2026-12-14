@@ -15,7 +15,7 @@ import { deletedStore, navigationStore } from '../../store/store.js'
 				{ count: objectsToRestore.length },
 			)
 		"
-		:heading="t('openregister', 'Confirm Object Restoration')"
+		:heading="t('openregister', 'Confirm object restoration')"
 		:note="reviewNote"
 		noteType="info"
 		:emptyText="

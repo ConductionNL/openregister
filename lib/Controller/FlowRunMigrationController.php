@@ -15,7 +15,7 @@
  *
  * @link https://OpenRegister.app
  *
- * @spec openspec/changes/migrate-run-between-versions/specs/flow-definition-versioning/spec.md
+ * @spec openspec/specs/flow-definition-versioning/spec.md
  */
 
 declare(strict_types=1);
@@ -48,7 +48,7 @@ use OCP\IUserSession;
  * it is its own endpoint pair and its own controller rather than two more
  * verbs on the read surface for runs.
  *
- * @spec openspec/changes/migrate-run-between-versions/specs/flow-definition-versioning/spec.md
+ * @spec openspec/specs/flow-definition-versioning/spec.md
  */
 class FlowRunMigrationController extends Controller {
 
@@ -118,7 +118,7 @@ class FlowRunMigrationController extends Controller {
 	 *
 	 * @psalm-suppress PossiblyUnusedMethod
 	 *
-	 * @spec openspec/changes/migrate-run-between-versions/specs/flow-definition-versioning/spec.md#requirement-a-run-can-be-migrated-to-another-version-explicitly-and-validated
+	 * @spec openspec/specs/flow-definition-versioning/spec.md#requirement-a-run-can-be-migrated-to-another-version-explicitly-and-validated
 	 */
 	#[NoAdminRequired]
 	public function migrate(string $uuid): JSONResponse {
@@ -232,7 +232,7 @@ class FlowRunMigrationController extends Controller {
 	 *
 	 * @psalm-suppress PossiblyUnusedMethod
 	 *
-	 * @spec openspec/changes/migrate-run-between-versions/specs/flow-definition-versioning/spec.md#requirement-runs-can-be-migrated-in-bulk-per-version
+	 * @spec openspec/specs/flow-definition-versioning/spec.md#requirement-runs-can-be-migrated-in-bulk-per-version
 	 */
 	#[NoAdminRequired]
 	public function migrateRuns(string $flow): JSONResponse {
@@ -308,7 +308,7 @@ class FlowRunMigrationController extends Controller {
 	 *
 	 * @return array<string, mixed> What the service answered.
 	 *
-	 * @spec openspec/changes/migrate-run-between-versions/specs/flow-definition-versioning/spec.md#requirement-a-run-can-be-migrated-to-another-version-explicitly-and-validated
+	 * @spec openspec/specs/flow-definition-versioning/spec.md#requirement-a-run-can-be-migrated-to-another-version-explicitly-and-validated
 	 */
 	private function outcomeFor(string $uuid, string $actorUid): array {
 		$target = new FlowRunMigrationTarget(

@@ -55,7 +55,7 @@ class BuiltinPackSlugLockedException extends InvalidPackDefinitionException {
 	 *
 	 * @param string $message Which built-in pack the update tried to rename.
 	 *
-	 * @spec openspec/changes/migration-pack-editor-ui/specs/migration-mapping-packs/spec.md#requirement-the-slug-of-a-built-in-pack-must-not-change
+	 * @spec openspec/changes/archive/2026-12-05-migration-pack-editor-ui/specs/migration-mapping-packs/spec.md#requirement-the-slug-of-a-built-in-pack-must-not-change
 	 */
 	public function __construct(string $message) {
 		parent::__construct(errors: [$message]);

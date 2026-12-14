@@ -44,6 +44,8 @@ final class MagicIdentifierProbe {
 	 * @param bool   $uuidOnly       Whether only the _uuid column may match.
 	 *
 	 * @spec openspec/specs/magic-table-reads/spec.md
+	 *
+	 * @SuppressWarnings(PHPMD.BooleanArgumentFlag) Parameter object: each flag is a named readonly field, the remedy this rule asks for.
 	 */
 	public function __construct(
 		public readonly string $identifier,

@@ -22,6 +22,7 @@ use OCA\OpenRegister\Service\RegisterServiceStorage;
 use OCP\DB\IPreparedStatement;
 use OCP\DB\QueryBuilder\IQueryBuilder;
 use OCP\IDBConnection;
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 
@@ -36,6 +37,7 @@ use Psr\Log\LoggerInterface;
  * @uses \OCA\OpenRegister\Service\RegisterServiceHelpers
  * @uses \OCA\OpenRegister\Service\RegisterServiceStorage
  * @uses \OCA\OpenRegister\Service\SchemaObjectTally
+ * @uses \OCA\OpenRegister\Db\CatalogueScope
  */
 class RegisterServiceSchemaObjectCountsGoldenTest extends TestCase {
 
@@ -151,9 +153,7 @@ class RegisterServiceSchemaObjectCountsGoldenTest extends TestCase {
 		];
 	}
 
-	/**
-	 * @dataProvider scenarios
-	 */
+	#[DataProvider('scenarios')]
 	public function testSchemaObjectCountsGolden(array $s): void {
 		$schemas = [];
 		foreach ($s['schemas'] as $schema) {

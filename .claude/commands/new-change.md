@@ -2,7 +2,7 @@
 description: Start an OpenSpec change for OpenRegister
 argument-hint: "<change-name in kebab-case>"
 ---
-Create a change folder `openspec/changes/$ARGUMENTS/`. Read `openspec/config.yaml` for the project rules, and one recent change (for example `openspec/changes/a-leaf-declares-how-it-loads/`) for the shape.
+Create a change folder `openspec/changes/$ARGUMENTS/`. Read `openspec/config.yaml` for the project rules, and one recent change (a folder directly under `openspec/changes/`, or an archived one under `openspec/changes/archive/`) for the shape.
 
 1. Check that `openspec/changes/$ARGUMENTS/` and `openspec/changes/archive/*-$ARGUMENTS/` do not exist yet.
 2. Find the capability the change touches in `openspec/specs/<capability>/spec.md` and read it.

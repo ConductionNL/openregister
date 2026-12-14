@@ -20,7 +20,7 @@ export const SEARCH_DEBOUNCE_MS = 300
  * @return {string} The URL
  */
 export function searchUrl(collection, query) {
-	return `/index.php/apps/openregister/api/${collection}?_search=${encodeURIComponent(query)}&_limit=10`
+	return `/index.php/apps/openregister/api/v1/${collection}?_search=${encodeURIComponent(query)}&_limit=10`
 }
 
 /**

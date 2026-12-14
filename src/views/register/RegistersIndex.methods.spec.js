@@ -221,11 +221,22 @@ describe('RegistersIndex form, navigation and API documentation', () => {
 
 		page().openAllApisDoc()
 
-		const apiUrl = `${window.location.origin}/apps/openregister/api/registers/oas`
+		const apiUrl = `${window.location.origin}/apps/openregister/api/v1/registers/oas`
 		expect(open).toHaveBeenCalledWith(
 			`https://redocly.github.io/redoc/?url=${encodeURIComponent(apiUrl)}`,
 			'_blank',
 		)
 		open.mockRestore()
+	})
+})
+
+describe('RegistersIndex form schema', () => {
+	it('adds the read-only created and updated dates to the register form', () => {
+		const schema = RegistersIndex.computed.registerSchema.call({})
+
+		expect(Object.keys(schema.properties)).toEqual(['title', 'slug', 'description', 'schemas', 'created', 'updated'])
+		expect(schema.properties.created).toEqual({ type: 'string', format: 'date-time', title: 'Created', readOnly: true })
+		expect(schema.properties.updated).toEqual({ type: 'string', format: 'date-time', title: 'Updated', readOnly: true })
+		expect(schema.required).toEqual(['title', 'slug'])
 	})
 })

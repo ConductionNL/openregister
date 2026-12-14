@@ -41,6 +41,7 @@ use OCA\OpenRegister\Service\Portal\PortalTaskSources;
 use OCA\OpenRegister\Service\Task\TaskAuthorizationService;
 use OCA\OpenRegister\Service\Task\TaskAnswer;
 use OCA\OpenRegister\Service\Task\TaskInboxService;
+use OCA\OpenRegister\Service\Task\TaskInboxSubjectSources;
 use OCA\OpenRegister\Service\Task\TaskService;
 use OCA\OpenRegister\Service\Task\TaskTemporalProjection;
 use OCP\AppFramework\Db\DoesNotExistException;
@@ -77,6 +78,9 @@ use Psr\Log\NullLogger;
  * @uses \OCA\OpenRegister\Service\Task\TaskAct
  * @uses \OCA\OpenRegister\Service\Task\TaskAnswer
  * @uses \OCA\OpenRegister\Service\Task\TaskAnswerPayload
+ * @uses \OCA\OpenRegister\Service\Task\Authorization\TaskAssigneeMatch
+ * @uses \OCA\OpenRegister\Service\Task\TaskInboxRowFlags
+ * @uses \OCA\OpenRegister\Service\Task\TaskInboxSubjectSources
  */
 class PortalTaskServiceTest extends TestCase {
 
@@ -129,7 +133,8 @@ class PortalTaskServiceTest extends TestCase {
 		$this->service = new PortalTaskService(
 			sources: new PortalTaskSources(tasks: $this->tasks, mapper: $this->mapper, inbox: $inbox, temporal: new TaskTemporalProjection()),
 			files: $this->files,
-			logger: new NullLogger()
+			logger: new NullLogger(),
+			malwareCheck: new \OCA\OpenRegister\Tests\Unit\Service\File\PassingUploadMalwareCheck()
 		);
 	}//end setUp()
 
@@ -346,7 +351,8 @@ class PortalTaskServiceTest extends TestCase {
 			$service = new PortalTaskService(
 				sources: new PortalTaskSources(tasks: $tasks, mapper: $this->mapper, inbox: new TaskInboxService(tasks: $this->mapper, logger: new NullLogger()), temporal: new TaskTemporalProjection()),
 				files: $this->files,
-				logger: new NullLogger()
+				logger: new NullLogger(),
+				malwareCheck: new \OCA\OpenRegister\Tests\Unit\Service\File\PassingUploadMalwareCheck()
 			);
 			try {
 				$service->complete(subject: $subject, uuid: 't-1', completion: new PortalCompletion(files: $files));
@@ -419,18 +425,19 @@ class PortalTaskServiceTest extends TestCase {
 		$case->setSchema('9');
 		$case->setObject(['name' => 'passport renewal', 'initiator' => 'bsn-1']);
 
-		$objects = $this->createMock(\OCA\OpenRegister\Db\MagicMapperInterface::class);
+		$objects = $this->createMock(\OCA\OpenRegister\Kernel\Contracts\Core\ObjectReaderInterface::class);
 		$objects->method('findMultiple')->willReturn([$case]);
 
 		$inbox = new TaskInboxService(
 			tasks: $this->mapper,
 			logger: new NullLogger(),
-			objects: $objects
+			subjects: new TaskInboxSubjectSources(objects: $objects)
 		);
 		$service = new PortalTaskService(
 			sources: new PortalTaskSources(tasks: $this->tasks, mapper: $this->mapper, inbox: $inbox, temporal: new TaskTemporalProjection()),
 			files: $this->files,
-			logger: new NullLogger()
+			logger: new NullLogger(),
+			malwareCheck: new \OCA\OpenRegister\Tests\Unit\Service\File\PassingUploadMalwareCheck()
 		);
 
 		$this->mapper->method('findOpenExternalForParty')->willReturn([$this->task()]);

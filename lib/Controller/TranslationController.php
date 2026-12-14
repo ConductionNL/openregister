@@ -165,10 +165,10 @@ class TranslationController extends Controller {
 	private function searchRows(TranslationFilter $filter, TranslationSearchOptions $options): JSONResponse {
 		if ($options->withSource() === true) {
 			$rows = $this->rowsWithSource(filter: $filter, options: $options);
-		} else {
-			$rows = $this->plainRows(filter: $filter, options: $options);
+			return new JSONResponse(['results' => $rows, 'count' => count($rows)]);
 		}
 
+		$rows = $this->plainRows(filter: $filter, options: $options);
 		return new JSONResponse(['results' => $rows, 'count' => count($rows)]);
 	}//end searchRows()
 
@@ -280,6 +280,9 @@ class TranslationController extends Controller {
 	 * @return JSONResponse JSON response with the updated row.
 	 *
 	 * @spec openspec/specs/register-i18n/spec.md
+	 *
+	 * @auth admin-only Nextcloud's default posture: this method carries no NoAdminRequired, PublicPage or
+	 *   AuthorizedAdminSetting attribute, so the security middleware refuses every non-administrator (403).
 	 */
 	public function setStatus(string $uuid, string $property, string $language, ?string $status = null): JSONResponse {
 		return $this->setSlotStatus(slot: new TranslationSlot(uuid: $uuid, property: $property, language: $language), status: $status);
@@ -330,6 +333,9 @@ class TranslationController extends Controller {
 	 * @return JSONResponse JSON response with translation result.
 	 *
 	 * @spec openspec/specs/register-i18n/spec.md
+	 *
+	 * @auth admin-only Nextcloud's default posture: this method carries no NoAdminRequired, PublicPage or
+	 *   AuthorizedAdminSetting attribute, so the security middleware refuses every non-administrator (403).
 	 */
 	public function bulkTranslate(
 		string $uuid,
@@ -415,7 +421,7 @@ class TranslationController extends Controller {
 	 *
 	 * @return Schema|null The schema entity or null.
 	 *
-	 * @spec openspec/changes/register-scoped-schema-slug-resolution/specs/schema-slug-resolution/spec.md
+	 * @spec openspec/specs/schema-slug-resolution/spec.md
 	 */
 	private function resolveSchema(string $ref, string $uuid): ?Schema {
 		try {

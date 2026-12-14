@@ -28,7 +28,7 @@ use OCP\EventDispatcher\IEventDispatcher;
 /**
  * Draft activation signals: the event dispatcher and the clock for the moment of receipt.
  *
- * @spec openspec/changes/draft-owner-activation-and-lifetime/specs/form-destination/spec.md#requirement-a-drafts-owner-must-be-able-to-make-it-definitive-through-the-object-api
+ * @spec openspec/specs/form-destination/spec.md#requirement-a-drafts-owner-must-be-able-to-make-it-definitive-through-the-object-api
  */
 final class DraftActivationSignals {
 	/**
@@ -37,7 +37,7 @@ final class DraftActivationSignals {
 	 * @param IEventDispatcher $events Announces the object that left draft.
 	 * @param ITimeFactory     $time   The clock, for the moment of receipt.
 	 *
-	 * @spec openspec/changes/draft-owner-activation-and-lifetime/specs/form-destination/spec.md#requirement-a-drafts-owner-must-be-able-to-make-it-definitive-through-the-object-api
+	 * @spec openspec/specs/form-destination/spec.md#requirement-a-drafts-owner-must-be-able-to-make-it-definitive-through-the-object-api
 	 */
 	public function __construct(
 		public readonly IEventDispatcher $events,

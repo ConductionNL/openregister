@@ -97,22 +97,48 @@ class FlowMomentMapper extends QBMapper {
 	 *
 	 * @param FlowMoment $moment The moment.
 	 * @param DateTime   $now    The clock.
-	 * @param bool       $skip   Whether it is skipped rather than fired.
 	 *
 	 * @return bool True when this call claimed it.
 	 *
 	 * @spec openspec/changes/flow-calendar-and-webhook-triggers/tasks.md#1-calendar-trigger
 	 */
-	public function claim(FlowMoment $moment, DateTime $now, bool $skip=false): bool {
+	public function claim(FlowMoment $moment, DateTime $now): bool {
+		return $this->markClaimed(moment: $moment, now: $now, skipped: false);
+	}//end claim()
+
+	/**
+	 * Claim a waiting moment as skipped (due before its trigger was enabled), unless another tick already did.
+	 *
+	 * @param FlowMoment $moment The moment.
+	 * @param DateTime   $now    The clock.
+	 *
+	 * @return bool True when this call claimed it.
+	 *
+	 * @spec openspec/changes/flow-calendar-and-webhook-triggers/tasks.md#1-calendar-trigger
+	 */
+	public function claimSkipped(FlowMoment $moment, DateTime $now): bool {
+		return $this->markClaimed(moment: $moment, now: $now, skipped: true);
+	}//end claimSkipped()
+
+	/**
+	 * Mark a waiting moment fired (or skipped) unless another tick already did.
+	 *
+	 * @param FlowMoment $moment  The moment.
+	 * @param DateTime   $now     The clock.
+	 * @param bool       $skipped Whether it is recorded as skipped.
+	 *
+	 * @return bool True when this call claimed it.
+	 */
+	private function markClaimed(FlowMoment $moment, DateTime $now, bool $skipped): bool {
 		$qb = $this->db->getQueryBuilder();
 		$qb->update($this->getTableName())
 			->set('fired_at', $qb->createNamedParameter($now, IQueryBuilder::PARAM_DATETIME_MUTABLE))
-			->set('skipped', $qb->createNamedParameter($skip, IQueryBuilder::PARAM_BOOL))
+			->set('skipped', $qb->createNamedParameter($skipped, IQueryBuilder::PARAM_BOOL))
 			->where($qb->expr()->eq('id', $qb->createNamedParameter($moment->getId(), IQueryBuilder::PARAM_INT)))
 			->andWhere($qb->expr()->isNull('fired_at'));
 
 		return $qb->executeStatement() === 1;
-	}//end claim()
+	}//end markClaimed()
 
 	/**
 	 * Record the run a claimed moment queued.

@@ -19,7 +19,7 @@
  *
  * @link https://www.OpenRegister.app
  *
- * @spec openspec/changes/configuration-as-a-deployment/tasks.md#8-promotion-between-environments-row-op-otap
+ * @spec openspec/changes/archive/2026-12-05-configuration-as-a-deployment/tasks.md#8-promotion-between-environments-row-op-otap
  */
 
 declare(strict_types=1);
@@ -47,7 +47,7 @@ interface IntegrationPromotionRowsInterface {
 	 *
 	 * @return list<array{type: string, uuid: string|null, definition: array<string, mixed>}> The rows: type is mapping, webhook or endpoint.
 	 *
-	 * @spec openspec/changes/configuration-as-a-deployment/tasks.md#8-promotion-between-environments-row-op-otap
+	 * @spec openspec/changes/archive/2026-12-05-configuration-as-a-deployment/tasks.md#8-promotion-between-environments-row-op-otap
 	 */
 	public function rowsOf(string $organisationUuid): array;
 }//end interface

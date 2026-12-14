@@ -188,6 +188,8 @@ class WebPushService {
 	 * @param PushSubscription $subscription The stored subscription.
 	 *
 	 * @return Subscription The endpoint and keys to encrypt for.
+	 *
+	 * @SuppressWarnings(PHPMD.StaticAccess) Subscription::create is the library's named constructor.
 	 */
 	private function toPushTarget(PushSubscription $subscription): Subscription {
 		return Subscription::create(

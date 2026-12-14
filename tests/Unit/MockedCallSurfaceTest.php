@@ -85,18 +85,36 @@ class MockedCallSurfaceTest extends TestCase {
 	}//end testEveryAddedMockMethodIsAnswerableByTheRealClass()
 
 	/**
-	 * The scanner sees the doubles that are actually there.
+	 * The scanner recognises an addMethods() double when one is there.
 	 *
 	 * Without this the test above passes just as loudly when the regex stops
-	 * matching and nothing is scanned at all.
+	 * matching and nothing is scanned at all. It used to assert a floor on the
+	 * number of doubles in the suite, but the suite has been moving its doubles
+	 * off addMethods() on purpose, so a count measures that migration rather
+	 * than the scanner. A known double in a fixture source measures the scanner.
 	 *
 	 * @return void
 	 */
 	public function testTheScannerFindsDoublesToCheck(): void {
-		$this->assertGreaterThan(
-			10,
-			count($this->addMethodsSites()),
-			'The addMethods() scanner found almost nothing, so it is measuring itself, not the suite'
+		$fixture = <<<'FIXTURE'
+		<?php
+		use OCA\OpenRegister\Db\Schema;
+		use OCP\IUser;
+
+		$schema = $this->getMockBuilder(Schema::class)
+			->addMethods(['getTags', 'getRegister'])
+			->getMock();
+		$user = $this->getMockBuilder(IUser::class)
+			->addMethods(['getNothing'])
+			->getMock();
+		FIXTURE;
+
+		$sites = $this->sitesInSource(source: $fixture, path: 'fixture.php');
+
+		$this->assertSame(
+			expected: [['fixture.php', 6, 'OCA\\OpenRegister\\Db\\Schema', ['getTags', 'getRegister']]],
+			actual: $sites,
+			message: 'The addMethods() scanner no longer recognises a double, so it is measuring itself, not the suite'
 		);
 	}//end testTheScannerFindsDoublesToCheck()
 
@@ -172,45 +190,67 @@ class MockedCallSurfaceTest extends TestCase {
 				continue;
 			}
 
-			$uses = [];
-			preg_match_all('/^use\s+([\w\\\\]+);/m', $source, $useMatches);
-			foreach ($useMatches[1] as $used) {
-				$parts = explode('\\', $used);
-				$uses[end($parts)] = $used;
-			}
-
-			preg_match_all('/addMethods\(\s*(\[[^\]]*\])\s*\)/s', $source, $callMatches, PREG_OFFSET_CAPTURE);
-			foreach ($callMatches[1] as $index => $match) {
-				preg_match_all("/'([^']+)'/", $match[0], $methodMatches);
-				if ($methodMatches[1] === []) {
-					continue;
-				}
-
-				$offset = $callMatches[0][$index][1];
-				$builderAt = strrpos(substr($source, 0, $offset), 'getMockBuilder(');
-				if ($builderAt === false) {
-					continue;
-				}
-
-				if (preg_match('/getMockBuilder\(\s*([\\\\\w]+)::class/', substr($source, $builderAt, 200), $classMatch) !== 1) {
-					continue;
-				}
-
-				$short = ltrim($classMatch[1], '\\');
-				$class = ($uses[$short] ?? $short);
-				if (str_starts_with($class, 'OCA\\OpenRegister\\') === false || class_exists($class) === false) {
-					continue;
-				}
-
-				$sites[] = [
-					str_replace($root . '/', '', $file->getPathname()),
-					(substr_count(substr($source, 0, $offset), "\n") + 1),
-					$class,
-					$methodMatches[1],
-				];
-			}
+			$sites = array_merge(
+				$sites,
+				$this->sitesInSource(source: $source, path: str_replace($root . '/', '', $file->getPathname()))
+			);
 		}
 
 		return $sites;
 	}//end addMethodsSites()
+
+	/**
+	 * The addMethods() calls in one source file, with the class each doubles.
+	 *
+	 * Only classes owned by this app are returned: a double of an OCP
+	 * interface answers to Nextcloud's shape, not ours.
+	 *
+	 * @param string $source The PHP source.
+	 * @param string $path   The path reported for each site.
+	 *
+	 * @return array<array{0: string, 1: int, 2: class-string, 3: array<string>}>
+	 */
+	private function sitesInSource(string $source, string $path): array {
+		$sites = [];
+
+		$uses = [];
+		preg_match_all('/^use\s+([\w\\\\]+);/m', $source, $useMatches);
+		foreach ($useMatches[1] as $used) {
+			$parts = explode('\\', $used);
+			$uses[end($parts)] = $used;
+		}
+
+		preg_match_all('/addMethods\(\s*(\[[^\]]*\])\s*\)/s', $source, $callMatches, PREG_OFFSET_CAPTURE);
+		foreach ($callMatches[1] as $index => $match) {
+			preg_match_all("/'([^']+)'/", $match[0], $methodMatches);
+			if ($methodMatches[1] === []) {
+				continue;
+			}
+
+			$offset = $callMatches[0][$index][1];
+			$builderAt = strrpos(substr($source, 0, $offset), 'getMockBuilder(');
+			if ($builderAt === false) {
+				continue;
+			}
+
+			if (preg_match('/getMockBuilder\(\s*([\\\\\w]+)::class/', substr($source, $builderAt, 200), $classMatch) !== 1) {
+				continue;
+			}
+
+			$short = ltrim($classMatch[1], '\\');
+			$class = ($uses[$short] ?? $short);
+			if (str_starts_with($class, 'OCA\\OpenRegister\\') === false || class_exists($class) === false) {
+				continue;
+			}
+
+			$sites[] = [
+				$path,
+				(substr_count(substr($source, 0, $offset), "\n") + 1),
+				$class,
+				$methodMatches[1],
+			];
+		}
+
+		return $sites;
+	}//end sitesInSource()
 }//end class

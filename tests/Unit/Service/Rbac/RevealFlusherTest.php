@@ -39,12 +39,12 @@
  *
  * @link https://conduction.nl
  *
- * @spec openspec/changes/sensitive-field-reveal-audit/specs/row-field-level-security/spec.md
+ * @spec openspec/changes/archive/2026-12-05-sensitive-field-reveal-audit/specs/row-field-level-security/spec.md
  */
 
 declare(strict_types=1);
 
-namespace Unit\Service\Rbac;
+namespace OCA\OpenRegister\Tests\Unit\Service\Rbac;
 
 use OCA\OpenRegister\Service\Audit\AuditEntryWriter;
 use OCA\OpenRegister\Db\AuditTrail;
@@ -102,7 +102,7 @@ class RevealFlusherTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/sensitive-field-reveal-audit/specs/row-field-level-security/spec.md
+	 * @spec openspec/changes/archive/2026-12-05-sensitive-field-reveal-audit/specs/row-field-level-security/spec.md
 	 */
 	public function testEveryRevealBecomesOneSealedRow(): void {
 		$this->collector->recordReveal(new PropertyReveal('alice', 'object-1', 'bsn', 24), 14);
@@ -143,7 +143,7 @@ class RevealFlusherTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/sensitive-field-reveal-audit/specs/row-field-level-security/spec.md
+	 * @spec openspec/changes/archive/2026-12-05-sensitive-field-reveal-audit/specs/row-field-level-security/spec.md
 	 */
 	public function testTheRowNamesThePropertyAndNeverItsValue(): void {
 		$row = $this->flusher()->rowFor(
@@ -155,7 +155,7 @@ class RevealFlusherTest extends TestCase {
 			]
 		);
 
-		$changed = $row->entry->changed;
+		$changed = $row->entry->change->changed;
 		$this->assertSame('bsn', $changed['property']);
 
 		$serialised = json_encode([$row->entry, $row->register, $row->schema]);
@@ -177,7 +177,7 @@ class RevealFlusherTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/sensitive-field-reveal-audit/specs/row-field-level-security/spec.md
+	 * @spec openspec/changes/archive/2026-12-05-sensitive-field-reveal-audit/specs/row-field-level-security/spec.md
 	 */
 	public function testAProcessEntryCarriesItsRun(): void {
 		$row = $this->flusher()->rowFor(
@@ -191,7 +191,7 @@ class RevealFlusherTest extends TestCase {
 			]
 		);
 
-		$changed = $row->entry->changed;
+		$changed = $row->entry->change->changed;
 		$this->assertSame('retention-sweep', $changed['process']);
 		$this->assertSame('run-7', $changed['run']);
 		$this->assertSame(120000, $changed['revealed']);
@@ -210,7 +210,7 @@ class RevealFlusherTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/sensitive-field-reveal-audit/specs/row-field-level-security/spec.md
+	 * @spec openspec/changes/archive/2026-12-05-sensitive-field-reveal-audit/specs/row-field-level-security/spec.md
 	 */
 	public function testNothingCollectedWritesNothing(): void {
 		$this->mapper->expects($this->never())->method('insertAuditTrails');
@@ -226,7 +226,7 @@ class RevealFlusherTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/sensitive-field-reveal-audit/specs/row-field-level-security/spec.md
+	 * @spec openspec/changes/archive/2026-12-05-sensitive-field-reveal-audit/specs/row-field-level-security/spec.md
 	 */
 	public function testASecondFlushWritesNothingAgain(): void {
 		$this->collector->recordReveal(new PropertyReveal(userId: 'alice', objectUuid: 'object-1', property: 'bsn'));
@@ -248,7 +248,7 @@ class RevealFlusherTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/sensitive-field-reveal-audit/specs/row-field-level-security/spec.md
+	 * @spec openspec/changes/archive/2026-12-05-sensitive-field-reveal-audit/specs/row-field-level-security/spec.md
 	 */
 	public function testAFailedWriteDoesNotFailTheRequest(): void {
 		$this->collector->recordReveal(new PropertyReveal(userId: 'alice', objectUuid: 'object-1', property: 'bsn'));
@@ -272,7 +272,7 @@ class RevealFlusherTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/sensitive-field-reveal-audit/specs/row-field-level-security/spec.md
+	 * @spec openspec/changes/archive/2026-12-05-sensitive-field-reveal-audit/specs/row-field-level-security/spec.md
 	 */
 	public function testAFailedWriteStillEmptiesTheCollector(): void {
 		$this->collector->recordReveal(new PropertyReveal(userId: 'alice', objectUuid: 'object-1', property: 'bsn'));
@@ -293,7 +293,7 @@ class RevealFlusherTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/sensitive-field-reveal-audit/specs/row-field-level-security/spec.md
+	 * @spec openspec/changes/archive/2026-12-05-sensitive-field-reveal-audit/specs/row-field-level-security/spec.md
 	 */
 	public function testAnOverflowedRequestSaysSo(): void {
 		for ($i = 0; $i <= RevealCollector::MAX_PER_REQUEST; $i++) {
@@ -317,14 +317,14 @@ class RevealFlusherTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/sensitive-field-reveal-audit/specs/row-field-level-security/spec.md
+	 * @spec openspec/changes/archive/2026-12-05-sensitive-field-reveal-audit/specs/row-field-level-security/spec.md
 	 */
 	public function testARevealWithoutContextStillWrites(): void {
 		$row = $this->flusher()->rowFor(
 			['user' => 'alice', 'object' => 'object-1', 'property' => 'bsn']
 		);
 
-		$this->assertSame('object-1', $row->entry->objectUuid);
+		$this->assertSame('object-1', $row->entry->change->objectUuid);
 		$this->assertNull($row->schema);
 		$this->assertNull($row->register);
 		$this->assertNotEmpty($row->entry->uuid);

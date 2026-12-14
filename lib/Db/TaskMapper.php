@@ -64,6 +64,12 @@ use OCP\IDBConnection;
  * @SuppressWarnings(PHPMD.ExcessiveClassLength) The length is that same vocabulary,
  * each question with its own documented query; splitting the table's reads over
  * two mappers would leave callers guessing which one asks what.
+ * @SuppressWarnings(PHPMD.CouplingBetweenObjects) Thirteen, one over the limit:
+ * the query builder's types, the Task entity and its inbox criteria, the
+ * paging contract, and the dispatcher plus TaskTerminalEvent that cancel a
+ * task's business timers in the same write. Each is used by the questions
+ * above; moving the terminal event out would let a task end without its
+ * timers being told.
  *
  * @template-extends QBMapper<Task>
  *
@@ -127,6 +133,7 @@ class TaskMapper extends QBMapper {
 	 *
 	 * @spec openspec/specs/flow-tasks/spec.md#requirement-a-task-is-a-first-class-record-not-a-flow-artefact
 	 */
+	#[\Override]
 	public function insert(Entity $entity): Task {
 		if ($entity instanceof Task === false) {
 			throw new InvalidArgumentException('TaskMapper persists Task entities only.');
@@ -148,6 +155,7 @@ class TaskMapper extends QBMapper {
 	 *
 	 * @spec openspec/specs/flow-tasks/spec.md#requirement-a-task-is-a-first-class-record-not-a-flow-artefact
 	 */
+	#[\Override]
 	public function update(Entity $entity): Task {
 		if ($entity instanceof Task === false) {
 			throw new InvalidArgumentException('TaskMapper persists Task entities only.');
@@ -288,7 +296,7 @@ class TaskMapper extends QBMapper {
 	 *
 	 * @return array<int, Task> The tasks, oldest first.
 	 *
-	 * @spec openspec/changes/object-task-reader/specs/flow-tasks/spec.md#requirement-a-consuming-app-reads-the-tasks-on-its-object
+	 * @spec openspec/specs/flow-tasks/spec.md#requirement-a-consuming-app-reads-the-tasks-on-its-object
 	 */
 	public function findByObjectUuid(string $objectUuid): array {
 		$qb = $this->db->getQueryBuilder();
@@ -327,11 +335,46 @@ class TaskMapper extends QBMapper {
 		}
 
 		$task->setUpdated(new DateTime());
+
+		$won = ($this->openTaskUpdate(task: $task, id: $id)->executeStatement() === 1);
+		if ($won === true) {
+			$this->announceTerminality(task: $task);
+		}
+
+		return $won;
+	}//end updateIfOpen()
+
+	/**
+	 * The UPDATE of a task's changed fields that only touches the row while it is open.
+	 *
+	 * @param Task $task The task, with its setters already applied.
+	 * @param int  $id   Its row id.
+	 *
+	 * @return IQueryBuilder The update, ready to execute.
+	 */
+	private function openTaskUpdate(Task $task, int $id): IQueryBuilder {
+		$qb = $this->db->getQueryBuilder();
+		$qb->update($this->getTableName());
+		$this->setChangedFields(qb: $qb, task: $task);
+
+		$qb->where($qb->expr()->eq('id', $qb->createNamedParameter($id, IQueryBuilder::PARAM_INT)))
+			->andWhere($qb->expr()->eq('is_terminal', $qb->createNamedParameter(false, IQueryBuilder::PARAM_BOOL)));
+
+		return $qb;
+	}//end openTaskUpdate()
+
+	/**
+	 * Set every field the task changed, the id excepted, as QBMapper::update() does.
+	 *
+	 * @param IQueryBuilder $qb   The update under construction.
+	 * @param Task          $task The task.
+	 *
+	 * @return void
+	 */
+	private function setChangedFields(IQueryBuilder $qb, Task $task): void {
 		$properties = $task->getUpdatedFields();
 		unset($properties['id']);
 
-		$qb = $this->db->getQueryBuilder();
-		$qb->update($this->getTableName());
 		foreach (array_keys($properties) as $property) {
 			$getter = 'get' . ucfirst($property);
 			$qb->set(
@@ -339,17 +382,7 @@ class TaskMapper extends QBMapper {
 				$qb->createNamedParameter($task->$getter(), $this->getParameterTypeForProperty(entity: $task, property: $property))
 			);
 		}
-
-		$qb->where($qb->expr()->eq('id', $qb->createNamedParameter($id, IQueryBuilder::PARAM_INT)))
-			->andWhere($qb->expr()->eq('is_terminal', $qb->createNamedParameter(false, IQueryBuilder::PARAM_BOOL)));
-
-		$won = ($qb->executeStatement() === 1);
-		if ($won === true) {
-			$this->announceTerminality(task: $task);
-		}
-
-		return $won;
-	}//end updateIfOpen()
+	}//end setChangedFields()
 
 	/**
 	 * The `watchers` JSON column, readable as text on every platform.
@@ -394,6 +427,25 @@ class TaskMapper extends QBMapper {
 	 * @spec openspec/specs/flow-tasks/spec.md#requirement-the-inbox-answers-what-is-waiting-for-me-in-one-query
 	 */
 	public function candidateMembershipSql(string $uidPlaceholder, ?string $groupsPlaceholder): string {
+		return sprintf(
+			'EXISTS (SELECT 1 FROM %s %s WHERE %s = %s AND (%s))',
+			$this->quote(identifier: '*PREFIX*openregister_task_candidates'),
+			$this->quote(identifier: 'tc'),
+			$this->quote(identifier: 'tc.task_id'),
+			$this->quote(identifier: '*PREFIX*' . $this->getTableName() . '.id'),
+			implode(' OR ', $this->candidateMembership(uidPlaceholder: $uidPlaceholder, groupsPlaceholder: $groupsPlaceholder))
+		);
+	}//end candidateMembershipSql()
+
+	/**
+	 * The ways a candidate row names the caller: as the user, or as one of their groups or roles.
+	 *
+	 * @param string      $uidPlaceholder    Placeholder bound to the caller's uid.
+	 * @param string|null $groupsPlaceholder Placeholder bound to the caller's group ids, or null when they hold none.
+	 *
+	 * @return list<string> The alternatives, to be joined with OR.
+	 */
+	private function candidateMembership(string $uidPlaceholder, ?string $groupsPlaceholder): array {
 		$kind = $this->quote(identifier: 'tc.kind');
 		$ref = $this->quote(identifier: 'tc.ref');
 		$membership = [
@@ -404,15 +456,8 @@ class TaskMapper extends QBMapper {
 			$membership[] = sprintf("(%s = 'role' AND %s IN (%s))", $kind, $ref, $groupsPlaceholder);
 		}
 
-		return sprintf(
-			'EXISTS (SELECT 1 FROM %s %s WHERE %s = %s AND (%s))',
-			$this->quote(identifier: '*PREFIX*openregister_task_candidates'),
-			$this->quote(identifier: 'tc'),
-			$this->quote(identifier: 'tc.task_id'),
-			$this->quote(identifier: '*PREFIX*' . $this->getTableName() . '.id'),
-			implode(' OR ', $membership)
-		);
-	}//end candidateMembershipSql()
+		return $membership;
+	}//end candidateMembership()
 
 	/**
 	 * Whether the connection speaks PostgreSQL.
@@ -468,15 +513,24 @@ class TaskMapper extends QBMapper {
 			->set('updated', $qb->createNamedParameter(new DateTime(), IQueryBuilder::PARAM_DATETIME_MUTABLE))
 			->where($qb->expr()->eq('id', $qb->createNamedParameter($taskId, IQueryBuilder::PARAM_INT)))
 			->andWhere($qb->expr()->eq('is_terminal', $qb->createNamedParameter(false, IQueryBuilder::PARAM_BOOL)))
-			->andWhere(
-				$qb->expr()->orX(
-					$qb->expr()->isNull('assignee'),
-					$qb->expr()->eq('assignee', $qb->createNamedParameter(''))
-				)
-			);
+			->andWhere($this->unassigned(qb: $qb));
 
 		return $qb->executeStatement() === 1;
 	}//end claim()
+
+	/**
+	 * The task has no assignee: none, or the empty string.
+	 *
+	 * @param IQueryBuilder $qb The query under construction.
+	 *
+	 * @return \OCP\DB\QueryBuilder\ICompositeExpression The predicate.
+	 */
+	private function unassigned(IQueryBuilder $qb): \OCP\DB\QueryBuilder\ICompositeExpression {
+		return $qb->expr()->orX(
+			$qb->expr()->isNull('assignee'),
+			$qb->expr()->eq('assignee', $qb->createNamedParameter(''))
+		);
+	}//end unassigned()
 
 	/**
 	 * Every non-terminal task raised by one run.
@@ -515,7 +569,7 @@ class TaskMapper extends QBMapper {
 	 *
 	 * @return array<int, Task> The open tasks, ascending by id.
 	 *
-	 * @spec openspec/changes/tasks-delegation-and-substitution/specs/flow-tasks/spec.md#requirement-a-task-goes-to-the-stand-in-of-an-absent-assignee
+	 * @spec openspec/changes/archive/2026-12-05-tasks-delegation-and-substitution/specs/flow-tasks/spec.md#requirement-a-task-goes-to-the-stand-in-of-an-absent-assignee
 	 */
 	public function findOpenAssignedTo(string $uid, int $afterId, int $limit): array {
 		$qb = $this->db->getQueryBuilder();
@@ -553,16 +607,28 @@ class TaskMapper extends QBMapper {
 			->andWhere($qb->expr()->eq('is_terminal', $qb->createNamedParameter(false, IQueryBuilder::PARAM_BOOL)))
 			->groupBy('assignee');
 
+		return array_map('intval', $this->perAssignee(qb: $qb, column: 'open_count'));
+	}//end countOpenAssigned()
+
+	/**
+	 * One column of a query grouped by assignee, keyed by the assignee.
+	 *
+	 * @param IQueryBuilder $qb     The grouped query.
+	 * @param string        $column The column to read.
+	 *
+	 * @return array<string, string> The value per assignee.
+	 */
+	private function perAssignee(IQueryBuilder $qb, string $column): array {
 		$result = $qb->executeQuery();
-		$counts = [];
+		$values = [];
 		while (($row = $result->fetch()) !== false) {
-			$counts[(string)$row['assignee']] = (int)$row['open_count'];
+			$values[(string)$row['assignee']] = (string)$row[$column];
 		}
 
 		$result->closeCursor();
 
-		return $counts;
-	}//end countOpenAssigned()
+		return $values;
+	}//end perAssignee()
 
 	/**
 	 * When each candidate was last handed a task, for `round-robin`.
@@ -587,15 +653,7 @@ class TaskMapper extends QBMapper {
 			->where($qb->expr()->in('assignee', $qb->createNamedParameter($uids, IQueryBuilder::PARAM_STR_ARRAY)))
 			->groupBy('assignee');
 
-		$result = $qb->executeQuery();
-		$latest = [];
-		while (($row = $result->fetch()) !== false) {
-			$latest[(string)$row['assignee']] = (string)$row['latest_created'];
-		}
-
-		$result->closeCursor();
-
-		return $latest;
+		return $this->perAssignee(qb: $qb, column: 'latest_created');
 	}//end latestAssignedAt()
 
 	/**
@@ -682,26 +740,38 @@ class TaskMapper extends QBMapper {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/a-task-may-wait-on-another-task/specs/flow-tasks/spec.md#requirement-a-task-may-wait-on-another-task-and-waits-out-of-sight
+	 * @spec openspec/specs/flow-tasks/spec.md#requirement-a-task-may-wait-on-another-task-and-waits-out-of-sight
 	 */
 	private function applyBlockedExclusion(IQueryBuilder $qb, TaskInboxCriteria|null $criteria = null): void {
 		if ($criteria !== null && $this->keepsBlockedTasks(criteria: $criteria) === true) {
 			return;
 		}
 
+		$openBlockers = $this->openBlockerUuidsSql(qb: $qb);
+		$qb->andWhere(
+			$qb->expr()->orX(
+				$qb->expr()->isNull('blocked_by'),
+				$qb->expr()->notIn('blocked_by', $qb->createFunction($openBlockers))
+			)
+		);
+	}//end applyBlockedExclusion()
+
+	/**
+	 * The SQL of the uuids of every open task, its parameter bound on the outer query.
+	 *
+	 * @param IQueryBuilder $qb The outer query, which carries the parameter.
+	 *
+	 * @return string The subquery.
+	 */
+	private function openBlockerUuidsSql(IQueryBuilder $qb): string {
 		$open = $this->db->getQueryBuilder();
 		$open->select('blocker.uuid')
 			->from($this->getTableName(), 'blocker')
 			->where($open->expr()->eq('blocker.is_terminal', $qb->createNamedParameter(false, IQueryBuilder::PARAM_BOOL)))
 			->andWhere($open->expr()->isNotNull('blocker.uuid'));
 
-		$qb->andWhere(
-			$qb->expr()->orX(
-				$qb->expr()->isNull('blocked_by'),
-				$qb->expr()->notIn('blocked_by', $qb->createFunction($open->getSQL()))
-			)
-		);
-	}//end applyBlockedExclusion()
+		return $open->getSQL();
+	}//end openBlockerUuidsSql()
 
 	/**
 	 * Whether a read keeps blocked tasks: it asked for them, or it is anchored
@@ -711,7 +781,7 @@ class TaskMapper extends QBMapper {
 	 *
 	 * @return bool True when the blocker exclusion stands aside.
 	 *
-	 * @spec openspec/changes/a-task-may-wait-on-another-task/specs/flow-tasks/spec.md#requirement-a-task-may-wait-on-another-task-and-waits-out-of-sight
+	 * @spec openspec/specs/flow-tasks/spec.md#requirement-a-task-may-wait-on-another-task-and-waits-out-of-sight
 	 */
 	private function keepsBlockedTasks(TaskInboxCriteria $criteria): bool {
 		return $criteria->includeBlocked === true || $criteria->objectUuid !== null || $criteria->runUuid !== null;
@@ -732,7 +802,7 @@ class TaskMapper extends QBMapper {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/flow-portal-task/specs/flow-tasks/spec.md#requirement-the-external-performer-type-is-portal-scoped-and-never-pooled
+	 * @spec openspec/specs/flow-tasks/spec.md#requirement-the-external-performer-type-is-portal-scoped-and-never-pooled
 	 */
 	private function applyExternalExclusion(IQueryBuilder $qb, TaskInboxCriteria $criteria): void {
 		if ($criteria->objectUuid !== null || $criteria->runUuid !== null) {
@@ -766,7 +836,7 @@ class TaskMapper extends QBMapper {
 	 *
 	 * @return array<int, Task> The page.
 	 *
-	 * @spec openspec/changes/flow-portal-task/specs/flow-portal-task/spec.md#requirement-delivery-rides-the-portal-contribution-surface-and-nothing-else
+	 * @spec openspec/specs/flow-portal-task/spec.md#requirement-delivery-rides-the-portal-contribution-surface-and-nothing-else
 	 */
 	public function findOpenExternalForParty(string $partyReference, ListQuery $page = new ListQuery(limit: 25, offset: 0)): array {
 		$qb = $this->db->getQueryBuilder();
@@ -785,7 +855,7 @@ class TaskMapper extends QBMapper {
 	 *
 	 * @return int The total.
 	 *
-	 * @spec openspec/changes/flow-portal-task/specs/flow-portal-task/spec.md#requirement-delivery-rides-the-portal-contribution-surface-and-nothing-else
+	 * @spec openspec/specs/flow-portal-task/spec.md#requirement-delivery-rides-the-portal-contribution-surface-and-nothing-else
 	 */
 	public function countOpenExternalForParty(string $partyReference): int {
 		$qb = $this->db->getQueryBuilder();
@@ -822,7 +892,7 @@ class TaskMapper extends QBMapper {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/flow-portal-task/specs/flow-portal-task/spec.md#requirement-delivery-rides-the-portal-contribution-surface-and-nothing-else
+	 * @spec openspec/specs/flow-portal-task/spec.md#requirement-delivery-rides-the-portal-contribution-surface-and-nothing-else
 	 */
 	private function applyPartyPredicates(IQueryBuilder $qb, string $partyReference): void {
 		$qb->andWhere($qb->expr()->eq('assignee', $qb->createNamedParameter($partyReference)));
@@ -855,26 +925,14 @@ class TaskMapper extends QBMapper {
 			return;
 		}
 
-		switch ($criteria->scope) {
-			case TaskInboxCriteria::SCOPE_ASSIGNED:
-				$qb->andWhere($this->assigneeMatchesCaller(qb: $qb, criteria: $criteria));
-				break;
-			case TaskInboxCriteria::SCOPE_POOLED:
-				$qb->andWhere(
-					$qb->expr()->orX(
-						$qb->expr()->isNull('assignee'),
-						$qb->expr()->eq('assignee', $qb->createNamedParameter(''))
-					)
-				);
-				$qb->andWhere($this->candidateMembershipPredicate(qb: $qb, criteria: $criteria));
-				break;
-			case TaskInboxCriteria::SCOPE_WATCHED:
-				$qb->andWhere($this->watcherPredicate(qb: $qb, uid: $criteria->uid));
-				break;
-			default:
-				// SCOPE_ALL: everything the caller may see; visibility decides.
-				break;
-		}//end switch
+		match ($criteria->scope) {
+			TaskInboxCriteria::SCOPE_ASSIGNED => $qb->andWhere($this->assigneeMatchesCaller(qb: $qb, criteria: $criteria)),
+			TaskInboxCriteria::SCOPE_POOLED => $qb->andWhere($this->unassigned(qb: $qb))
+				->andWhere($this->candidateMembershipPredicate(qb: $qb, criteria: $criteria)),
+			TaskInboxCriteria::SCOPE_WATCHED => $qb->andWhere($this->watcherPredicate(qb: $qb, uid: $criteria->uid)),
+			// SCOPE_ALL: everything the caller may see; visibility decides.
+			default => null,
+		};
 	}//end applyScope()
 
 	/**
@@ -972,7 +1030,7 @@ class TaskMapper extends QBMapper {
 	 *
 	 * @return array<string, int> Task count keyed by node id; nodes without tasks are absent.
 	 *
-	 * @spec openspec/changes/tasks-progress-report/specs/flow-progress-report/spec.md#requirement-a-flow-reports-its-progress-per-step
+	 * @spec openspec/changes/archive/2026-12-05-tasks-progress-report/specs/flow-progress-report/spec.md#requirement-a-flow-reports-its-progress-per-step
 	 */
 	public function countInboxByNode(TaskInboxCriteria $criteria, string $organisation): array {
 		$qb = $this->db->getQueryBuilder();
@@ -996,7 +1054,7 @@ class TaskMapper extends QBMapper {
 	 *
 	 * @return array<string, int> Task count keyed by flow id; flows without tasks are absent.
 	 *
-	 * @spec openspec/changes/tasks-progress-report/specs/flow-progress-report/spec.md#requirement-all-flows-can-be-compared-on-one-list
+	 * @spec openspec/changes/archive/2026-12-05-tasks-progress-report/specs/flow-progress-report/spec.md#requirement-all-flows-can-be-compared-on-one-list
 	 */
 	public function countInboxByFlow(TaskInboxCriteria $criteria, array $flowIds, string $organisation): array {
 		if ($flowIds === []) {
@@ -1029,7 +1087,7 @@ class TaskMapper extends QBMapper {
 	 *
 	 * @return array<string, array{done: int, averageSeconds: float|null}> Keyed by node id.
 	 *
-	 * @spec openspec/changes/tasks-progress-report/specs/flow-progress-report/spec.md#requirement-a-flow-reports-its-progress-per-step
+	 * @spec openspec/changes/archive/2026-12-05-tasks-progress-report/specs/flow-progress-report/spec.md#requirement-a-flow-reports-its-progress-per-step
 	 */
 	public function finishedByNodeInWindow(string $flowId, string $organisation, DateTime $from, DateTime $to): array {
 
@@ -1042,6 +1100,17 @@ class TaskMapper extends QBMapper {
 			->andWhere($qb->expr()->lte('completed_at', $qb->createNamedParameter($to, IQueryBuilder::PARAM_DATETIME_MUTABLE)));
 		$this->applyFlowFilter(qb: $qb, flowId: $flowId);
 
+		return $this->averagedFinished(totals: $this->finishedTotals(qb: $qb));
+	}//end finishedByNodeInWindow()
+
+	/**
+	 * The finished-task totals per node of a query's rows.
+	 *
+	 * @param IQueryBuilder $qb The query of finished tasks.
+	 *
+	 * @return array The totals, as addFinished() keeps them.
+	 */
+	private function finishedTotals(IQueryBuilder $qb): array {
 		$totals = [];
 		$result = $qb->executeQuery();
 		while (($row = $result->fetch()) !== false) {
@@ -1050,8 +1119,8 @@ class TaskMapper extends QBMapper {
 
 		$result->closeCursor();
 
-		return $this->averagedFinished(totals: $totals);
-	}//end finishedByNodeInWindow()
+		return $totals;
+	}//end finishedTotals()
 
 	/**
 	 * Add one finished task to its node's running totals.
@@ -1131,7 +1200,7 @@ class TaskMapper extends QBMapper {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/tasks-progress-report/specs/flow-progress-report/spec.md#requirement-a-person-sees-the-report-on-the-flow
+	 * @spec openspec/changes/archive/2026-12-05-tasks-progress-report/specs/flow-progress-report/spec.md#requirement-a-person-sees-the-report-on-the-flow
 	 */
 	private function applyFlowFilter(IQueryBuilder $qb, ?string $flowId): void {
 		if ($flowId === null) {
@@ -1160,9 +1229,9 @@ class TaskMapper extends QBMapper {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/flow-task-search-provider/tasks.md#task-1.1
+	 * @spec openspec/changes/archive/2026-11-30-flow-task-search-provider/tasks.md#task-1.1
 	 *
-	 * @spec openspec/changes/flow-task-search-provider/specs/unified-search-provider/spec.md#requirement-nextcloud-search-finds-the-flow-tasks-a-user-may-see
+	 * @spec openspec/specs/unified-search-provider/spec.md#requirement-nextcloud-search-finds-the-flow-tasks-a-user-may-see
 	 */
 	private function applyTerm(IQueryBuilder $qb, ?string $term): void {
 		foreach (self::termWords(term: $term) as $word) {
@@ -1183,9 +1252,9 @@ class TaskMapper extends QBMapper {
 	 *
 	 * @return array<int, string>
 	 *
-	 * @spec openspec/changes/flow-task-search-provider/tasks.md#task-1.1
+	 * @spec openspec/changes/archive/2026-11-30-flow-task-search-provider/tasks.md#task-1.1
 	 *
-	 * @spec openspec/changes/flow-task-search-provider/specs/unified-search-provider/spec.md#requirement-nextcloud-search-finds-the-flow-tasks-a-user-may-see
+	 * @spec openspec/specs/unified-search-provider/spec.md#requirement-nextcloud-search-finds-the-flow-tasks-a-user-may-see
 	 */
 	public static function termWords(?string $term): array {
 		$words = preg_split('/\s+/u', trim((string) $term), -1, PREG_SPLIT_NO_EMPTY);
@@ -1193,7 +1262,7 @@ class TaskMapper extends QBMapper {
 			return [];
 		}
 
-		$unique = array_values(array_unique(array_map(static fn (string $w): string => mb_strtolower($w), $words)));
+		$unique = array_values(array_unique(array_map(static fn (string $word): string => mb_strtolower($word), $words)));
 
 		return array_slice($unique, 0, self::MAX_TERM_WORDS);
 	}//end termWords()
@@ -1286,7 +1355,7 @@ class TaskMapper extends QBMapper {
 	 *
 	 * @return array<string, int> Open task count keyed by flow id, the largest first.
 	 *
-	 * @spec openspec/changes/tasks-progress-report/specs/flow-progress-report/spec.md#requirement-operators-can-chart-open-and-overdue-work-per-flow
+	 * @spec openspec/changes/archive/2026-12-05-tasks-progress-report/specs/flow-progress-report/spec.md#requirement-operators-can-chart-open-and-overdue-work-per-flow
 	 */
 	public function countOpenByFlow(?DateTime $overdueAt): array {
 		$qb = $this->db->getQueryBuilder();
@@ -1339,19 +1408,29 @@ class TaskMapper extends QBMapper {
 				continue;
 			}
 
-			$qb->andWhere(
-				$qb->createFunction(
-					sprintf(
-						'COALESCE(%s, %s) %s %s',
-						$this->quote(identifier: 'due_at'),
-						$this->quote(identifier: 'expires_at'),
-						$bound['operator'],
-						$qb->createNamedParameter($bound['value'], IQueryBuilder::PARAM_DATETIME_MUTABLE)
-					)
-				)
-			);
+			$qb->andWhere($this->dueBound(qb: $qb, bound: $bound));
 		}
 	}//end applyDueWindow()
+
+	/**
+	 * One bound of the due window, on the due date or else the expiry.
+	 *
+	 * @param IQueryBuilder                                         $qb    The query under construction.
+	 * @param array{value: \DateTimeInterface, operator: string} $bound The bound.
+	 *
+	 * @return \OCP\DB\QueryBuilder\IQueryFunction The predicate.
+	 */
+	private function dueBound(IQueryBuilder $qb, array $bound): \OCP\DB\QueryBuilder\IQueryFunction {
+		return $qb->createFunction(
+			sprintf(
+				'COALESCE(%s, %s) %s %s',
+				$this->quote(identifier: 'due_at'),
+				$this->quote(identifier: 'expires_at'),
+				$bound['operator'],
+				$qb->createNamedParameter($bound['value'], IQueryBuilder::PARAM_DATETIME_MUTABLE)
+			)
+		);
+	}//end dueBound()
 
 	/**
 	 * The caller is in the task's candidate pool (by uid or by group).
@@ -1432,27 +1511,30 @@ class TaskMapper extends QBMapper {
 			$order = 'addOrderBy';
 		}
 
-		switch ($criteria->sort) {
-			case TaskInboxCriteria::SORT_PRIORITY:
-				$qb->$order(
-					$qb->createFunction(
-						sprintf(
-							"CASE %s WHEN 'urgent' THEN 0 WHEN 'high' THEN 1 WHEN 'normal' THEN 2 ELSE 3 END",
-							$this->quote(identifier: 'priority')
-						)
-					),
-					$direction
-				);
-				break;
-			case TaskInboxCriteria::SORT_CREATED:
-				$qb->$order('created', $direction);
-				break;
-			default:
-				$qb->$order('due_at', $direction);
-				break;
-		}
+		$qb->$order($this->inboxSortColumn(qb: $qb, sort: $criteria->sort), $direction);
 
 		// A stable tiebreak so pagination never shows a row twice.
 		$qb->addOrderBy('id', 'ASC');
 	}//end applyInboxOrder()
+
+	/**
+	 * What the inbox sorts on: the priority rank, the creation date, or (by default) the due date.
+	 *
+	 * @param IQueryBuilder $qb   The query under construction.
+	 * @param string        $sort The requested sort field.
+	 *
+	 * @return string|\OCP\DB\QueryBuilder\IQueryFunction The column or expression.
+	 */
+	private function inboxSortColumn(IQueryBuilder $qb, string $sort): string|\OCP\DB\QueryBuilder\IQueryFunction {
+		return match ($sort) {
+			TaskInboxCriteria::SORT_PRIORITY => $qb->createFunction(
+				sprintf(
+					"CASE %s WHEN 'urgent' THEN 0 WHEN 'high' THEN 1 WHEN 'normal' THEN 2 ELSE 3 END",
+					$this->quote(identifier: 'priority')
+				)
+			),
+			TaskInboxCriteria::SORT_CREATED => 'created',
+			default => 'due_at',
+		};
+	}//end inboxSortColumn()
 }//end class

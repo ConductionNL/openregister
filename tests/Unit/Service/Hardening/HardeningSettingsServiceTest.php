@@ -25,6 +25,7 @@ use OCA\OpenRegister\Service\Hardening\PlatformSecurityReader;
 use OCA\OpenRegister\Service\Hardening\HardeningAuditWriter;
 use OCA\OpenRegister\Service\Hardening\HardeningPosture;
 use InvalidArgumentException;
+use OCA\OpenRegister\Db\AuditRecording\AuditTrailRecorder;
 use OCA\OpenRegister\Db\AuditTrail;
 use OCA\OpenRegister\Db\AuditTrailMapper;
 use OCA\OpenRegister\Db\AuditTrail\HardeningChange as HardeningAuditChange;
@@ -52,6 +53,7 @@ use Psr\Log\LoggerInterface;
  * @uses \OCA\OpenRegister\Service\Hardening\HardeningPosture
  * @uses \OCA\OpenRegister\Service\Hardening\HardeningSettingsStore
  * @uses \OCA\OpenRegister\Service\Hardening\AddressAllowlist
+ * @uses \OCA\OpenRegister\Db\AuditRecording\AuditTrailRecorder
  */
 class HardeningSettingsServiceTest extends TestCase {
 
@@ -116,7 +118,7 @@ class HardeningSettingsServiceTest extends TestCase {
 			new HardeningFloorGuard($policy),
 			new HardeningPosture(
 				$policy,
-				new HardeningSettingsStore($this->appConfig, $this->auditTrailMapper, $this->createMock(LoggerInterface::class)),
+				new HardeningSettingsStore($this->appConfig, new AuditTrailRecorder($this->auditTrailMapper), $this->createMock(LoggerInterface::class)),
 				$this->createMock(HardeningAuditWriter::class),
 				$this->createMock(PlatformSecurityReader::class)
 			)

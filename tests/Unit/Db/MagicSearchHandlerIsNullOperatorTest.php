@@ -51,6 +51,7 @@ use OCA\OpenRegister\Service\Object\SchemaTypeConverter;
 use OCP\DB\QueryBuilder\IExpressionBuilder;
 use OCP\DB\QueryBuilder\IQueryBuilder;
 use OCP\IDBConnection;
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
@@ -160,8 +161,8 @@ class MagicSearchHandlerIsNullOperatorTest extends TestCase {
 	 * @return string[] Captured WHERE fragments.
 	 */
 	private function invokeApplyObject(array $filters, array $properties): array {
-		$schema = $this->createMock(Schema::class);
-		$schema->method('getProperties')->willReturn($properties);
+		$schema = new Schema();
+		$schema->setProperties($properties);
 
 		$method = new ReflectionMethod(MagicSearchHandler::class, 'applyObjectFilters');
 		$method->setAccessible(true);
@@ -179,8 +180,8 @@ class MagicSearchHandlerIsNullOperatorTest extends TestCase {
 	 * @return string[] Generated SQL conditions.
 	 */
 	private function invokeUnionObject(array $query, array $properties): array {
-		$schema = $this->createMock(Schema::class);
-		$schema->method('getProperties')->willReturn($properties);
+		$schema = new Schema();
+		$schema->setProperties($properties);
 
 		$method = new ReflectionMethod(MagicSearchHandler::class, 'buildObjectFilterConditionsSql');
 		$method->setAccessible(true);
@@ -239,13 +240,13 @@ class MagicSearchHandlerIsNullOperatorTest extends TestCase {
 	 * `"false"` is the case a naive truthiness check gets wrong: a non-empty
 	 * string is truthy in PHP, so `?x_isnull=false` would have asked for NULL.
 	 *
-	 * @dataProvider provideIsNullSpellings
 	 *
 	 * @param mixed  $value    Raw operator value.
 	 * @param string $expected The fragment it must produce.
 	 *
 	 * @return void
 	 */
+	#[DataProvider('provideIsNullSpellings')]
 	public function testEverySpellingResolvesToTheRightPredicate(mixed $value, string $expected): void {
 		$captured = $this->invokeApplyObject(
 			['assignee' => ['isnull' => $value]],

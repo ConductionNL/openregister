@@ -51,7 +51,7 @@
 </template>
 
 <script>
-import { translate as t } from '@nextcloud/l10n'
+import { translatePlural as n, translate as t } from '@nextcloud/l10n'
 /**
  * MapView — the map presentation of a records list.
  *
@@ -63,7 +63,7 @@ import { translate as t } from '@nextcloud/l10n'
  * records, so the view still works when tiles cannot load (REQ-GEO-003,
  * REQ-GEO-014).
  *
- * @spec openspec/changes/geometry-on-a-map/specs/geo-metadata-kaart/spec.md#requirement-req-geomap-002-records-with-a-geometry-can-be-seen-and-searched-on-a-map
+ * @spec openspec/specs/geo-metadata-kaart/spec.md#requirement-req-geomap-002-records-with-a-geometry-can-be-seen-and-searched-on-a-map
  */
 import { NcButton, NcSelect } from '@nextcloud/vue'
 import { loadLeaflet } from '../../services/geo/leaflet.js'
@@ -132,7 +132,7 @@ export default {
 		},
 
 		countLabel() {
-			return t('openregister', '{count} locations', {
+			return n('openregister', '{count} location', '{count} locations', this.markers.length, {
 				count: this.markers.length,
 			})
 		},
@@ -195,7 +195,7 @@ export default {
 		 * Create the map, its base layer, the markers and the draw control.
 		 *
 		 * @return {void}
-		 * @spec openspec/changes/geometry-on-a-map/specs/geo-metadata-kaart/spec.md#requirement-req-geomap-002-records-with-a-geometry-can-be-seen-and-searched-on-a-map
+		 * @spec openspec/specs/geo-metadata-kaart/spec.md#requirement-req-geomap-002-records-with-a-geometry-can-be-seen-and-searched-on-a-map
 		 */
 		createMap() {
 			const L = this.leaflet
@@ -206,15 +206,28 @@ export default {
 			this.markerLayer = L.layerGroup().addTo(this.map)
 			this.renderBaseLayer()
 			this.renderMarkers()
-			if (this.drawable && L.Control && L.Control.Draw) {
-				this.drawnLayer = new L.FeatureGroup().addTo(this.map)
-				this.map.addControl(new L.Control.Draw({
-					draw: { polygon: true, rectangle: true, polyline: false, circle: false, circlemarker: false, marker: false },
-					edit: { featureGroup: this.drawnLayer },
-				}))
-				this.map.on(L.Draw.Event.CREATED, (event) => this.onDrawn(event.layer))
-				this.map.on(L.Draw.Event.DELETED, () => this.onCleared())
+			this.addDrawControl()
+		},
+
+		/**
+		 * Add the draw control for one area (polygon or rectangle) and follow
+		 * its drawn and deleted events, when the view is drawable and the draw
+		 * plugin loaded.
+		 *
+		 * @return {void}
+		 */
+		addDrawControl() {
+			const L = this.leaflet
+			if (!this.drawable || !L.Control || !L.Control.Draw) {
+				return
 			}
+			this.drawnLayer = new L.FeatureGroup().addTo(this.map)
+			this.map.addControl(new L.Control.Draw({
+				draw: { polygon: true, rectangle: true, polyline: false, circle: false, circlemarker: false, marker: false },
+				edit: { featureGroup: this.drawnLayer },
+			}))
+			this.map.on(L.Draw.Event.CREATED, (event) => this.onDrawn(event.layer))
+			this.map.on(L.Draw.Event.DELETED, () => this.onCleared())
 		},
 
 		/**
@@ -247,20 +260,41 @@ export default {
 			this.markerLayer.clearLayers()
 			const color = markerColor()
 			for (const marker of this.markers) {
-				L.circleMarker([marker.lat, marker.lon], { radius: 7, color, fillColor: color, fillOpacity: 0.8 })
-					.bindTooltip(marker.title)
-					.on('click', () => this.$emit('objectClick', marker.properties))
-					.addTo(this.markerLayer)
+				this.addMarker(marker, color)
 			}
-			if (this.bounds !== null) {
-				this.map.fitBounds(
-					[
-						[this.bounds.south, this.bounds.west],
-						[this.bounds.north, this.bounds.east],
-					],
-					{ padding: [24, 24], maxZoom: 16 },
-				)
+			this.fitToMarkers()
+		},
+
+		/**
+		 * Draw one record's marker; a click on it emits the record.
+		 *
+		 * @param {object} marker The marker (lat, lon, title, properties).
+		 * @param {string} color The marker colour.
+		 * @return {void}
+		 */
+		addMarker(marker, color) {
+			this.leaflet.circleMarker([marker.lat, marker.lon], { radius: 7, color, fillColor: color, fillOpacity: 0.8 })
+				.bindTooltip(marker.title)
+				.on('click', () => this.$emit('objectClick', marker.properties))
+				.addTo(this.markerLayer)
+		},
+
+		/**
+		 * Fit the map to the markers, when there are any.
+		 *
+		 * @return {void}
+		 */
+		fitToMarkers() {
+			if (this.bounds === null) {
+				return
 			}
+			this.map.fitBounds(
+				[
+					[this.bounds.south, this.bounds.west],
+					[this.bounds.north, this.bounds.east],
+				],
+				{ padding: [24, 24], maxZoom: 16 },
+			)
 		},
 
 		/**
@@ -268,7 +302,7 @@ export default {
 		 *
 		 * @param {object} layer The drawn Leaflet layer.
 		 * @return {void}
-		 * @spec openspec/changes/geometry-on-a-map/specs/geo-metadata-kaart/spec.md#requirement-req-geomap-002-records-with-a-geometry-can-be-seen-and-searched-on-a-map
+		 * @spec openspec/specs/geo-metadata-kaart/spec.md#requirement-req-geomap-002-records-with-a-geometry-can-be-seen-and-searched-on-a-map
 		 */
 		onDrawn(layer) {
 			const area = drawnArea(layer)
@@ -287,7 +321,7 @@ export default {
 		 * The area was removed: show every record again.
 		 *
 		 * @return {void}
-		 * @spec openspec/changes/geometry-on-a-map/specs/geo-metadata-kaart/spec.md#requirement-req-geomap-002-records-with-a-geometry-can-be-seen-and-searched-on-a-map
+		 * @spec openspec/specs/geo-metadata-kaart/spec.md#requirement-req-geomap-002-records-with-a-geometry-can-be-seen-and-searched-on-a-map
 		 */
 		onCleared() {
 			this.hasArea = false

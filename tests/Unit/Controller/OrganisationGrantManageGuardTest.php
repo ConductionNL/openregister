@@ -36,12 +36,13 @@ use OCA\OpenRegister\Service\TenantLifecycleService;
 use OCP\IGroupManager;
 use OCP\IRequest;
 use OCP\IUserSession;
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\NullLogger;
 
 /**
- * @spec openspec/changes/special-right-to-manage-grants/specs/object-ownership/spec.md
+ * @spec openspec/specs/object-ownership/spec.md
  */
 class OrganisationGrantManageGuardTest extends TestCase {
 
@@ -83,17 +84,17 @@ class OrganisationGrantManageGuardTest extends TestCase {
 			$this->createMock(TenantLifecycleService::class),
 			$this->createMock(TenantUsageMapper::class),
 			$this->createMock(IUserSession::class),
-			$this->createMock(originalClassName: IGroupManager::class),
-			$this->createMock(originalClassName: \OCA\OpenRegister\Service\OrganisationUsageService::class),
+			$this->createMock(IGroupManager::class),
+			$this->createMock(\OCA\OpenRegister\Service\OrganisationUsageService::class),
 			$this->auditor
 		);
 	}//end setUp()
 
 	/**
-	 * @dataProvider changes
 	 *
 	 * @param array<string, mixed> $authorization The authorization block a member sends.
 	 */
+	#[DataProvider('changes')]
 	public function testAMemberMayNotChangeWhoHoldsTheRight(array $authorization): void {
 		$this->organisationService->method('isOrganisationAdmin')->willReturn(false);
 		$this->request->method('getParams')->willReturn(['authorization' => $authorization]);

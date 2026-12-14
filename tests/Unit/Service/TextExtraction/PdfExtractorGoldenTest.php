@@ -33,6 +33,7 @@ use Error;
 use OCA\OpenRegister\Files\Service\TextExtraction\PdfExtractor;
 use OCP\Files\File;
 use OCP\Files\NotPermittedException;
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\AbstractLogger;
 use Psr\Log\LoggerInterface;
@@ -77,9 +78,7 @@ class PdfExtractorGoldenTest extends TestCase {
 		];
 	}//end scenarios()
 
-	/**
-	 * @dataProvider cases
-	 */
+	#[DataProvider('cases')]
 	public function testPdfExtractorMatchesGolden(string $name): void {
 		$recorded = $this->record(scenario: self::scenarios()[$name]);
 

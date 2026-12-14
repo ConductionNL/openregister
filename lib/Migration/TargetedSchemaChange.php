@@ -30,6 +30,7 @@ use Doctrine\DBAL\Types\Type;
 use OC\DB\Connection;
 use OC\DB\SchemaWrapper;
 use OCP\DB\ISchemaWrapper;
+use OCP\Server;
 
 /**
  * One migration step's change to the database, worked out from the tables the step touched.
@@ -57,6 +58,15 @@ final class TargetedSchemaChange {
 	 * @var SchemaWrapper
 	 */
 	private readonly SchemaWrapper $wrapper;
+
+	/**
+	 * A change on the server's own connection, for a caller outside a migration (a repair step).
+	 *
+	 * @return self
+	 */
+	public static function onTheServer(): self {
+		return new self(connection: Server::get(Connection::class));
+	}//end onTheServer()
 
 	/**
 	 * Constructor.

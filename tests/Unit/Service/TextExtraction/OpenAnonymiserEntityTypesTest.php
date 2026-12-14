@@ -65,6 +65,7 @@ use OCA\OpenRegister\Service\Anonymisation\AnonymiserCall;
  * @uses   \OCA\OpenRegister\Files\Service\TextExtraction\EntityDetectionQuery
  * @uses   \OCA\OpenRegister\Files\Service\TextExtraction\EntityRecognitionStores
  * @uses   \OCA\OpenRegister\Files\Service\TextExtraction\OpenAnonymiserTransport
+ * @uses \OCA\OpenRegister\Files\Service\TextExtraction\EntityCategory
  */
 class OpenAnonymiserEntityTypesTest extends TestCase {
 
@@ -109,7 +110,7 @@ class OpenAnonymiserEntityTypesTest extends TestCase {
 				entityRelationMapper: $this->createMock(EntityRelationMapper::class),
 				db: $this->createMock(IDBConnection::class)
 			),
-			backends: new EntityRecognitionBackends(settingsService: $settings, anonymisationBackendService: $this->backend),
+			backends: new EntityRecognitionBackends(settingsService: $settings, anonymiser: $this->backend),
 			logger: $logger
 		);
 

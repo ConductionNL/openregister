@@ -361,7 +361,7 @@ final class ObjectEntityObjectArrayGoldenTest extends TestCase {
 	}//end testFieldTypesAreRegisteredInOrder()
 
 	/**
-	 * A fresh entity: name falls back to the uuid, description to the id, no transient keys.
+	 * A fresh entity: name falls back to the uuid, description stays null, no transient keys.
 	 *
 	 * @return void
 	 */
@@ -405,17 +405,17 @@ final class ObjectEntityObjectArrayGoldenTest extends TestCase {
 	public function testDataSelfOrganisationNeverReplacesTheRecordsOrganisation(): void {
 		$entity = $this->populated();
 
-		self::assertSame(expected: 'organisation-v', actual: $entity->getObjectArray(['@self' => ['organisation' => 'org-x']])['organisation']);
-		self::assertSame(expected: 'organisation-v', actual: $entity->getObjectArray(['@self' => ['organisation' => ['uuid' => 'org-x']]])['organisation']);
-		self::assertSame(expected: 'organisation-v', actual: $entity->getObjectArray(['@self' => ['organisation' => ['id' => 'org-x']]])['organisation']);
-		self::assertSame(expected: 'organisation-v', actual: $entity->getObjectArray(['@self' => ['organisation' => ['name' => 'no id']]])['organisation']);
+		self::assertSame('organisation-v', $entity->getObjectArray(['@self' => ['organisation' => 'org-x']])['organisation']);
+		self::assertSame('organisation-v', $entity->getObjectArray(['@self' => ['organisation' => ['uuid' => 'org-x']]])['organisation']);
+		self::assertSame('organisation-v', $entity->getObjectArray(['@self' => ['organisation' => ['id' => 'org-x']]])['organisation']);
+		self::assertSame('organisation-v', $entity->getObjectArray(['@self' => ['organisation' => ['name' => 'no id']]])['organisation']);
 
 		$entity->setObject(['title' => 't', '@self' => ['organisation' => 'org-x']]);
-		self::assertSame(expected: 'organisation-v', actual: $entity->jsonSerialize()['@self']['organisation']);
+		self::assertSame('organisation-v', $entity->jsonSerialize()['@self']['organisation']);
 
 		$orgless = new ObjectEntity();
-		self::assertNull(actual: $orgless->getObjectArray(['@self' => ['organisation' => 'org-x']])['organisation']);
-		self::assertNull(actual: $orgless->getObjectArray(['@self' => ['organisation' => ['uuid' => '']]])['organisation']);
+		self::assertNull($orgless->getObjectArray(['@self' => ['organisation' => 'org-x']])['organisation']);
+		self::assertNull($orgless->getObjectArray(['@self' => ['organisation' => ['uuid' => '']]])['organisation']);
 	}//end testDataSelfOrganisationNeverReplacesTheRecordsOrganisation()
 
 	/**

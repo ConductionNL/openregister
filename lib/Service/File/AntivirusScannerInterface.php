@@ -23,7 +23,7 @@ namespace OCA\OpenRegister\Service\File;
 /**
  * Scans bytes. The one seam between OpenRegister and files_antivirus.
  *
- * @spec openspec/changes/upload-malware-scan/specs/file-actions/spec.md#requirement-every-upload-is-scanned-by-files_antivirus-and-without-it-nothing-is-accepted-req-ums-001
+ * @spec openspec/specs/file-actions/spec.md#requirement-every-upload-is-scanned-by-files_antivirus-and-without-it-nothing-is-accepted-req-ums-001
  */
 interface AntivirusScannerInterface {
 
@@ -37,7 +37,7 @@ interface AntivirusScannerInterface {
 	 *
 	 * @return AntivirusScan
 	 *
-	 * @spec openspec/changes/upload-malware-scan/specs/file-actions/spec.md#requirement-every-upload-is-scanned-by-files_antivirus-and-without-it-nothing-is-accepted-req-ums-001
+	 * @spec openspec/specs/file-actions/spec.md#requirement-every-upload-is-scanned-by-files_antivirus-and-without-it-nothing-is-accepted-req-ums-001
 	 */
 	public function scan(string $name, string $bytes): AntivirusScan;
 }//end interface

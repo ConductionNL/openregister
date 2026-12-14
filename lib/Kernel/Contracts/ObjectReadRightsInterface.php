@@ -28,7 +28,7 @@ use OCA\OpenRegister\Contract\ObjectEntityInterface;
  * the object's owner and RBAC on. Notifications asks it per recipient so a
  * notification only reaches people who may read the object.
  *
- * @spec openspec/changes/notifications-new-notes-and-referrers/specs/notificatie-engine/spec.md#scenario-a-watcher-who-lost-access-is-not-told
+ * @spec openspec/specs/notificatie-engine/spec.md#scenario-a-watcher-who-lost-access-is-not-told
  */
 interface ObjectReadRightsInterface {
 
@@ -43,7 +43,7 @@ interface ObjectReadRightsInterface {
 	 *
 	 * @throws \Throwable When the check cannot be made.
 	 *
-	 * @spec openspec/changes/notifications-new-notes-and-referrers/specs/notificatie-engine/spec.md#scenario-a-watcher-who-lost-access-is-not-told
+	 * @spec openspec/specs/notificatie-engine/spec.md#scenario-a-watcher-who-lost-access-is-not-told
 	 */
 	public function mayRead(string $userId, ObjectEntityInterface $object, SchemaInterface $schema): bool;
 }//end interface

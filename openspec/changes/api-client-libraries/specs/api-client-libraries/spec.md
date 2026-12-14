@@ -12,7 +12,7 @@ Conduction SHALL publish an official Open Register client for TypeScript (`@cond
 - **WHEN** they install `@conduction/openregister-client` and call `objects.list('zaken', 'zaak', { _limit: 10 })`
 - **THEN** the client sends `GET /api/objects/zaken/zaak?_limit=10` with `API-Version: 1`
 - **AND** it returns the objects with `total`, `page` and `pages`
-- @e2e exclude {specified only; task 4.2 adds tests/e2e/ci/api-client-libraries.spec.ts}
+- @e2e exclude {library behaviour; its test is the library's own suite (tasks 2.1, 3.1), not this instance's}
 
 #### Scenario: the audit log can be read and never written
 
@@ -20,7 +20,7 @@ Conduction SHALL publish an official Open Register client for TypeScript (`@cond
 - **WHEN** they call `client.audit.for_object('zaken', 'zaak', '00000000-0000-0000-0000-000000000000')`
 - **THEN** the client sends `GET /api/objects/zaken/zaak/00000000-0000-0000-0000-000000000000/audit-trails`
 - **AND** the library offers no method that updates or deletes an audit entry
-- @e2e exclude {specified only; task 4.2 adds tests/e2e/ci/api-client-libraries.spec.ts}
+- @e2e exclude {library behaviour; its test is the library's own suite (tasks 2.1, 3.1), not this instance's}
 
 ### Requirement: A library major speaks one contract version
 
@@ -32,14 +32,13 @@ Library major N SHALL send `API-Version: N` on every request. On first use it SH
 - **WHEN** a developer's script on library 1.x makes three calls
 - **THEN** each call succeeds
 - **AND** the script receives one deprecation warning naming 2027-06-30 and version 2
-- @e2e exclude {specified only; task 4.2 adds tests/e2e/ci/api-client-libraries.spec.ts}
+- @e2e tests/e2e/ci/api-client-libraries.spec.ts (the instance's half: a library call on a deprecated contract carries `Deprecation`, `Sunset` and the successor; the one warning per process is the library's, task 2.1)
 
 #### Scenario: a withdrawn contract names where to go
 
 - **GIVEN** an instance that declares contract 1 withdrawn with successor 2
 - **WHEN** a developer's service on library 1.x calls `objects.get('zaken', 'zaak', id)`
 - **THEN** the library raises `ContractWithdrawn` with `successorVersion` `2`
-- @e2e exclude {specified only; task 4.2 adds tests/e2e/ci/api-client-libraries.spec.ts}
 
 ### Requirement: A developer generates typed models for one register
 
@@ -50,7 +49,6 @@ Each library SHALL offer a `generate` command that reads `GET /api/versions/{N}/
 - **GIVEN** a developer ran `npx @conduction/openregister-client generate --register zaken --out src/or-types.ts`
 - **WHEN** they read `zaak.omschrijvingg` from the result of `objects.get<Zaak>('zaken', 'zaak', id)`
 - **THEN** `tsc` reports that `omschrijvingg` does not exist on `Zaak`
-- @e2e exclude {specified only; a compile-time check, task 2.2 adds the compile test in the library repository}
 
 ### Requirement: The caller record names the client library
 
@@ -61,14 +59,14 @@ Open Register SHALL record, in the caller record, the client library name and ve
 - **GIVEN** a leverancier's service calling with `User-Agent: openregister-client-ts/1.2.0`
 - **WHEN** a functional administrator calls `GET /api/callers` for the last month
 - **THEN** the response lists that principal with `client` `openregister-client-ts/1.2.0`, its routes and call counts
-- @e2e exclude {specified only; task 4.2 adds tests/e2e/ci/api-client-libraries.spec.ts}
+- @e2e tests/e2e/ci/api-client-libraries.spec.ts
 
 #### Scenario: a browser does not become a client row
 
 - **GIVEN** a caseworker whose browser sends a normal browser `User-Agent`
 - **WHEN** their calls are recorded
 - **THEN** the caller record stores an empty `client` for them
-- @e2e exclude {specified only; task 4.2 adds tests/e2e/ci/api-client-libraries.spec.ts}
+- @e2e tests/e2e/ci/api-client-libraries.spec.ts
 
 ### Requirement: Open Register's CI runs the published clients against every pull request
 
@@ -79,4 +77,3 @@ The `api-test-coverage` workflow SHALL install the latest published release of e
 - **GIVEN** a pull request that renames `/api/objects/{register}/{schema}/{id}/audit-trails`
 - **WHEN** the `api-test-coverage` workflow runs
 - **THEN** the contract suite of `@conduction/openregister-client` fails on the audit call and the workflow is red
-- @e2e exclude {a CI check, not a page; task 1.3 adds the step to .github/workflows/api-test-coverage.yml}

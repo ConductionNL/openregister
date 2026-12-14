@@ -104,7 +104,7 @@ class GroupReconciler implements GroupReconcilerInterface {
 	 * @return array{declared: string[], created: string[], rights?: list<array<string, string>>} What was declared,
 	 *     what was created and, when the rights reconciler is wired, which rights were restored or removed.
 	 *
-	 * @spec openspec/changes/rights-administration-hardening/specs/rbac-scopes/spec.md#requirement-a-product-owned-groups-rights-are-restored-to-what-the-product-declares-req-rah-003
+	 * @spec openspec/specs/rbac-scopes/spec.md#requirement-a-product-owned-groups-rights-are-restored-to-what-the-product-declares-req-rah-003
 	 */
 	private function sweep(): array {
 		$declared = $this->collectDeclared();
@@ -176,7 +176,7 @@ class GroupReconciler implements GroupReconcilerInterface {
 	 */
 	private function fromLiveRegisters(): array {
 		$groups = [];
-		foreach ($this->sources->registerMapper->findAll(_rbac: false, _multitenancy: false) as $register) {
+		foreach ($this->sources->registerMapper->findAll(_multitenancy: false) as $register) {
 			$groups = array_merge(
 				$groups,
 				$this->collector->fromAuthorizationBlock(authorization: $register->getAuthorization())

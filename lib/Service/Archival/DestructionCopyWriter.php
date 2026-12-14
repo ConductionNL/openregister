@@ -65,7 +65,7 @@ final class DestructionCopyWriter {
 	 * @throws RuntimeException When the copy cannot be written; the message names the location.
 	 *
 	 * @spec openspec/changes/import-preview-and-conflict-policy/specs/data-import-export/spec.md#requirement-a-destruction-writes-a-restorable-copy-first-req-ipc-004
-	 * @spec openspec/changes/exchange-encrypted-instance-export/specs/data-import-export/spec.md#requirement-the-copy-before-a-destruction-can-be-required-to-be-encrypted
+	 * @spec openspec/specs/data-import-export/spec.md#requirement-the-copy-before-a-destruction-can-be-required-to-be-encrypted
 	 */
 	public function write(string $location, string $listUuid, ObjectEntity $object): string {
 		$directory = $this->listDirectory(location: $location, listUuid: $listUuid);
@@ -93,7 +93,7 @@ final class DestructionCopyWriter {
 	 *
 	 * @throws RuntimeException When the copy cannot be sealed or written; the message names the location.
 	 *
-	 * @spec openspec/changes/exchange-encrypted-instance-export/specs/data-import-export/spec.md#requirement-the-copy-before-a-destruction-can-be-required-to-be-encrypted
+	 * @spec openspec/specs/data-import-export/spec.md#requirement-the-copy-before-a-destruction-can-be-required-to-be-encrypted
 	 */
 	public function writeSealed(string $location, string $listUuid, ObjectEntity $object, CopySealerInterface $sealer): string {
 		$directory = $this->listDirectory(location: $location, listUuid: $listUuid);
@@ -118,7 +118,7 @@ final class DestructionCopyWriter {
 	 *
 	 * @return string The document; '' when it cannot be encoded.
 	 *
-	 * @spec openspec/changes/exchange-encrypted-instance-export/specs/data-import-export/spec.md#requirement-the-copy-before-a-destruction-can-be-required-to-be-encrypted
+	 * @spec openspec/specs/data-import-export/spec.md#requirement-the-copy-before-a-destruction-can-be-required-to-be-encrypted
 	 */
 	private function document(ObjectEntity $object): string {
 		$copy = json_encode(
@@ -144,7 +144,8 @@ final class DestructionCopyWriter {
 	 *
 	 * @throws RuntimeException When nothing or not all of it was written.
 	 *
-	 * @spec openspec/changes/exchange-encrypted-instance-export/specs/data-import-export/spec.md#requirement-the-copy-before-a-destruction-can-be-required-to-be-encrypted
+	 * @spec openspec/specs/data-import-export/spec.md#requirement-the-copy-before-a-destruction-can-be-required-to-be-encrypted
+	 * @SuppressWarnings(PHPMD.ErrorControlOperator) A failed write is checked and refused; @ silences its warning.
 	 */
 	private function put(DestructionCopyTarget $target, string $bytes): void {
 		if ($bytes === '' || @file_put_contents($target->path, $bytes, LOCK_EX) !== strlen($bytes)) {
@@ -159,7 +160,7 @@ final class DestructionCopyWriter {
 	 *
 	 * @return RuntimeException The failure.
 	 *
-	 * @spec openspec/changes/exchange-encrypted-instance-export/specs/data-import-export/spec.md#requirement-the-copy-before-a-destruction-can-be-required-to-be-encrypted
+	 * @spec openspec/specs/data-import-export/spec.md#requirement-the-copy-before-a-destruction-can-be-required-to-be-encrypted
 	 */
 	private function unwritten(DestructionCopyTarget $target): RuntimeException {
 		$message = 'The copy of object %s could not be written to the destruction copy location "%s".';
@@ -176,6 +177,7 @@ final class DestructionCopyWriter {
 	 * @return string The directory.
 	 *
 	 * @throws RuntimeException When the location is not an absolute, writable directory.
+	 * @SuppressWarnings(PHPMD.ErrorControlOperator) A failed write is checked and refused; @ silences its warning.
 	 */
 	private function listDirectory(string $location, string $listUuid): string {
 		$base = rtrim($location, '/');

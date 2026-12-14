@@ -15,7 +15,7 @@
  *
  * @link https://OpenRegister.app
  *
- * @spec openspec/changes/detection-knows-the-person/tasks.md#task-1.3
+ * @spec openspec/changes/archive/2026-12-05-detection-knows-the-person/tasks.md#task-1.3
  */
 
 declare(strict_types=1);
@@ -25,6 +25,7 @@ namespace OCA\OpenRegister\Tests\Unit\Service\TextExtraction;
 // phpcs:disable PEAR.Commenting.FunctionComment.Missing -- arrange/act/assert PHPUnit conventions.
 // phpcs:disable CustomSniffs.Functions.NamedParameters.RequireNamedParameters -- PHPUnit assertion helpers use positional args.
 
+use OCA\OpenRegister\Files\Service\FileSettingRules;
 use OCA\OpenRegister\Db\EntityRelation;
 use OCA\OpenRegister\Db\EntityRelationMapper;
 use OCA\OpenRegister\Db\GdprEntity;
@@ -33,6 +34,8 @@ use OCA\OpenRegister\Files\Db\Chunk;
 use OCA\OpenRegister\Files\Db\ChunkMapper;
 use OCA\OpenRegister\Files\Service\TextExtraction\ChunkEntityScan;
 use OCA\OpenRegister\Files\Service\TextExtraction\EntityRecognitionHandler;
+use OCA\OpenRegister\Files\Service\TextExtraction\EntityRecognitionRules;
+use OCA\OpenRegister\Files\Service\TextExtraction\EntityRecognitionPeople;
 use OCA\OpenRegister\Files\Service\TextExtraction\EntityRecognitionStores;
 use OCA\OpenRegister\Service\Anonymisation\AnonymisationBackendService;
 use OCA\OpenRegister\Service\Anonymisation\OfficialsDirectory;
@@ -73,7 +76,7 @@ class EntityRecognitionCapacityTest extends TestCase {
 				: $default
 		);
 
-		return new FileSettingsHandler($appConfig);
+		return new FileSettingsHandler($appConfig, rules: new FileSettingRules());
 	}//end fileSettings()
 
 	private function handler(?FileSettingsHandler $settings, ?OfficialsDirectory $officials, ?PersonRegisterMatcher $registers=null): EntityRecognitionHandler {
@@ -115,12 +118,13 @@ class EntityRecognitionCapacityTest extends TestCase {
 			),
 			backends: new EntityRecognitionBackends(
 				settingsService: $this->createMock(SettingsService::class),
-				anonymisationBackendService: $this->createMock(AnonymisationBackendService::class)
+				anonymiser: $this->createMock(AnonymisationBackendService::class)
 			),
 			logger: $this->createMock(LoggerInterface::class),
-			fileSettings: $settings,
-			officials: $officials,
-			personRegisters: $registers
+			rules: new EntityRecognitionRules(
+				fileSettings: $settings,
+				people: new EntityRecognitionPeople(officials: $officials, personRegisters: $registers)
+			)
 		);
 	}//end handler()
 
@@ -133,10 +137,10 @@ class EntityRecognitionCapacityTest extends TestCase {
 	 * @return array The storage result.
 	 */
 	private function store(EntityRecognitionHandler $handler, array $detected, string $method='hybrid'): array {
-		$chunk = $this->getMockBuilder(Chunk::class)->addMethods(['getId', 'getSourceType', 'getSourceId'])->getMock();
-		$chunk->method('getId')->willReturn(3);
-		$chunk->method('getSourceType')->willReturn('file');
-		$chunk->method('getSourceId')->willReturn(42);
+		$chunk = new Chunk();
+		$chunk->setId(3);
+		$chunk->setSourceType('file');
+		$chunk->setSourceId(42);
 
 		return (new ReflectionMethod(EntityRecognitionHandler::class, 'storeDetectedEntities'))->invoke(
 			$handler,
@@ -195,10 +199,10 @@ class EntityRecognitionCapacityTest extends TestCase {
 	}//end testRoleWordsSuggestACapacityWithoutARegister()
 
 	public function testAPersonWithoutEvidenceIsUnknown(): void {
-		$chunk = $this->getMockBuilder(Chunk::class)->addMethods(['getId', 'getSourceType', 'getSourceId'])->getMock();
-		$chunk->method('getId')->willReturn(3);
-		$chunk->method('getSourceType')->willReturn('file');
-		$chunk->method('getSourceId')->willReturn(42);
+		$chunk = new Chunk();
+		$chunk->setId(3);
+		$chunk->setSourceType('file');
+		$chunk->setSourceId(42);
 		(new ReflectionMethod(EntityRecognitionHandler::class, 'storeDetectedEntities'))->invoke(
 			$this->handler(settings: null, officials: $this->directory(officials: [])),
 			[['type' => 'PERSON', 'value' => 'Maria Jansen', 'position_start' => 0, 'position_end' => 12, 'confidence' => 0.8]],

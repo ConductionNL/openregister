@@ -45,6 +45,8 @@ use ZipArchive;
  * @covers \OCA\OpenRegister\Files\Service\File\DocumentProcessingHandler
  * @uses   \OCA\OpenRegister\Files\Service\File\DocumentProcessingPlatform
  * @uses   \OCA\OpenRegister\Files\Service\File\DocumentRedactionServices
+ * @uses   \OCA\OpenRegister\Files\Service\File\DocumentRedactionFormats
+ * @uses   \OCA\OpenRegister\Files\Service\File\DocumentRedactionRecords
  * @uses   \OCA\OpenRegister\Files\Service\File\DocumentReplacement
  * @uses   \OCA\OpenRegister\Files\Service\File\PlaceholderIdTranslator
  * @uses   \OCA\OpenRegister\Files\Service\File\PlaceholderLookup
@@ -59,6 +61,10 @@ use ZipArchive;
  * @uses   \OCA\OpenRegister\Files\Service\File\MaskForm
  * @uses   \OCA\OpenRegister\Files\Service\File\PlaceholderText
  * @uses   \OCA\OpenRegister\Service\File\OfficeMediaBurner
+ * @uses \OCA\OpenRegister\Service\Anonymisation\RedactionIrreversibilityVerifier
+ * @uses \OCA\OpenRegister\Service\Anonymisation\RedactionOutputMode
+ * @uses \OCA\OpenRegister\Service\Anonymisation\RedactionVerdictStore
+ * @uses \OCA\OpenRegister\Files\Service\File\Sanitizer\MetadataMask
  */
 class DocumentProcessingHandlerOfficeContainerTest extends TestCase {
 

@@ -73,7 +73,7 @@ class IntegrationProviderTest extends TestCase {
 	 * @spec openspec/changes/integration-openproject/tasks.md#task-1
 	 */
 	public function testGetIdReturnsConcreteValue(): void {
-		$this->assertSame(expected: 'test', actual: $this->provider->getId());
+		$this->assertSame('test', $this->provider->getId());
 	}
 
 	/**
@@ -87,14 +87,14 @@ class IntegrationProviderTest extends TestCase {
 	 * @spec openspec/changes/integration-openproject/tasks.md#task-1
 	 */
 	public function testGetStorageStrategyDefaultsToLocal(): void {
-		$this->assertSame(expected: 'local', actual: $this->provider->getStorageStrategy());
+		$this->assertSame('local', $this->provider->getStorageStrategy());
 	}
 
 	/**
 	 * @spec openspec/changes/integration-openproject/tasks.md#task-1
 	 */
 	public function testAuthRequirementsDefaultsToNone(): void {
-		$this->assertSame(expected: ['type' => 'none'], actual: $this->provider->authRequirements());
+		$this->assertSame(['type' => 'none'], $this->provider->authRequirements());
 	}
 
 	/**
@@ -118,12 +118,12 @@ class IntegrationProviderTest extends TestCase {
 	 */
 	public function testHealthDefaultsToOkConfigured(): void {
 		$this->assertSame(
-			expected: [
+			[
 				'status' => 'ok',
 				'authStatus' => 'configured',
 				'message' => null,
 			],
-			actual: $this->provider->health()
+			$this->provider->health()
 		);
 	}
 
@@ -131,9 +131,9 @@ class IntegrationProviderTest extends TestCase {
 	 * @spec openspec/changes/integration-openproject/tasks.md#task-1
 	 */
 	public function testLabelAndIconAreAccessible(): void {
-		$this->assertSame(expected: 'Test Integration', actual: $this->provider->getLabel());
-		$this->assertSame(expected: 'TestIcon', actual: $this->provider->getIcon());
-		$this->assertSame(expected: 'builtin', actual: $this->provider->getGroup());
+		$this->assertSame('Test Integration', $this->provider->getLabel());
+		$this->assertSame('TestIcon', $this->provider->getIcon());
+		$this->assertSame('builtin', $this->provider->getGroup());
 		$this->assertTrue($this->provider->isEnabled());
 	}
 

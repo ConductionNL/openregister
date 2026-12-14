@@ -15,7 +15,7 @@
  *
  * @link https://conduction.nl
  *
- * @spec openspec/changes/send-at-on-the-messaging-leaf/specs/integration-message-dispatch/spec.md#requirement-e-mail-is-a-channel-of-the-dispatch-leaf
+ * @spec openspec/specs/integration-message-dispatch/spec.md#requirement-e-mail-is-a-channel-of-the-dispatch-leaf
  */
 
 declare(strict_types=1);
@@ -27,11 +27,12 @@ namespace OCA\OpenRegister\Tests\Unit\Controller;
 
 use InvalidArgumentException;
 use OCA\OpenRegister\Controller\MessageDispatchController;
-use OCA\OpenRegister\Notifications\Service\Notification\ScheduledMessageScheduler;
+use OCA\OpenRegister\Kernel\Contracts\Notifications\ScheduledMessagesInterface;
 use OCA\OpenRegister\Service\Integration\Providers\MessageDispatcherInterface;
 use OCA\OpenRegister\Service\Integration\Providers\OutboundMessage;
 use OCP\AppFramework\Http\JSONResponse;
 use OCP\IRequest;
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 
@@ -50,11 +51,11 @@ class MessageDispatchEmailTest extends TestCase {
 
 	private MessageDispatcherInterface&MockObject $dispatcher;
 
-	private ScheduledMessageScheduler&MockObject $scheduler;
+	private ScheduledMessagesInterface&MockObject $scheduler;
 
 	protected function setUp(): void {
 		$this->dispatcher = $this->createMock(MessageDispatcherInterface::class);
-		$this->scheduler  = $this->createMock(ScheduledMessageScheduler::class);
+		$this->scheduler  = $this->createMock(ScheduledMessagesInterface::class);
 	}
 
 	private function send(array $params): JSONResponse {
@@ -127,9 +128,7 @@ class MessageDispatchEmailTest extends TestCase {
 		];
 	}
 
-	/**
-	 * @dataProvider refusals
-	 */
+	#[DataProvider('refusals')]
 	public function testAMalformedEmailIsRefusedAndNothingLeaves(array $override, string $error): void {
 		$this->dispatcher->expects($this->never())->method('dispatch');
 		$this->scheduler->expects($this->never())->method('schedule');

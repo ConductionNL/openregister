@@ -48,6 +48,13 @@ use Throwable;
  */
 class FederatedStoreCatalog {
 	/**
+	 * The component status of an install whose type listed nothing it wrote.
+	 *
+	 * @var string
+	 */
+	public const STATUS_NOTHING_INSTALLED = 'nothing-installed';
+
+	/**
 	 * Where a published repository carries its bundle.
 	 *
 	 * Discovery returns repositories, and a repository is not a bundle, so
@@ -120,6 +127,31 @@ class FederatedStoreCatalog {
 			)
 		);
 	}//end ownedTypes()
+
+	/**
+	 * The display name of each owned type, keyed by type id.
+	 *
+	 * The store page labels its kind chips with these. It used to learn a
+	 * type's name only from a result card, so a type nobody has published yet
+	 * read as its raw id (`nldesign.theme`).
+	 *
+	 * @param array<int, string> $typeIds The type ids.
+	 *
+	 * @return array<string, string> Type id to display name, owned types only.
+	 *
+	 * @spec openspec/changes/federated-config-sharing
+	 */
+	public function typeNames(array $typeIds): array {
+		$names = [];
+		foreach ($typeIds as $typeId) {
+			$declared = $this->catalogue->declaredType(typeId: $typeId);
+			if ($declared !== null && $declared->typeName !== '') {
+				$names[$typeId] = $declared->typeName;
+			}
+		}
+
+		return $names;
+	}//end typeNames()
 
 	/**
 	 * Browse every declared type's published configuration.
@@ -335,6 +367,11 @@ class FederatedStoreCatalog {
 		$source = (string)($ref['source'] ?? '');
 
 		if ($this->catalogue->isSourceAllowed(source: $source) === false) {
+			// Refused before the federated install runs, so it is logged here.
+			$this->logger->warning(
+				'[FederatedStore] Refused a bundle install: source is not on the allowlist',
+				['type' => (string)($ref['typeId'] ?? ''), 'source' => $source]
+			);
 			return $this->refusedReport(ref: $ref, source: $source);
 		}
 
@@ -434,6 +471,17 @@ class FederatedStoreCatalog {
 				'schema' => $this->componentName(entry: $entry, fallback: $typeId),
 				'status' => 'installed',
 				'message' => '',
+			];
+		}
+
+		// A type that lists an empty `installed` wrote nothing: say so rather than
+		// report the type itself as installed (integriq-a5, 10 Dec). A result
+		// without a readable list keeps naming the type, as its shape tells nothing.
+		if ($components === [] && ($result['installed'] ?? null) === []) {
+			$components[] = [
+				'schema' => $typeId,
+				'status' => self::STATUS_NOTHING_INSTALLED,
+				'message' => 'The install ran, but the bundle wrote nothing.',
 			];
 		}
 

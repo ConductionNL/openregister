@@ -5,6 +5,7 @@
  * @copyright 2026 Conduction B.V.
  */
 import { flushPromises, mount } from '@vue/test-utils'
+import SettingsSection from '../../../components/shared/SettingsSection.vue'
 import FlowConfiguration from './FlowConfiguration.vue'
 import { useSettingsStore } from '../../../store/settings.js'
 
@@ -99,5 +100,14 @@ describe('FlowConfiguration', () => {
 		const button = wrapper.find('.stub-NcButton')
 		expect(button.attributes('disabled')).toBeDefined()
 		expect(button.text()).toBe('Saving…')
+	})
+
+	// @spec openspec/changes/archive/2026-12-05-admin-settings-tabs/tasks.md#1-build (1.5)
+	it('is a settings section card titled Flows, like every other section of its tab', async () => {
+		const wrapper = await mountIt()
+		const card = wrapper.findComponent(SettingsSection)
+		expect(card.exists()).toBe(true)
+		expect(card.props('name')).toBe('Flows')
+		expect(wrapper.find('h3').exists()).toBe(false)
 	})
 })

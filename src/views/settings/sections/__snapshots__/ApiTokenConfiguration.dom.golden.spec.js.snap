@@ -1,66 +1,63 @@
 // Jest Snapshot v1, https://goo.gl/fbAQLP
 
 exports[`api token configuration renders with edited tokens while saving and testing 1`] = `
-"<x-settingssection id="api-tokens" name="t:API Token Configuration" description="t:Configure API tokens for external service integrations" loading="false" loadingmessage="t:Loading API tokens...">
+"<x-settingssection id="api-tokens" name="t:API token configuration" description="t:Configure API tokens for external service integrations" loading="false" loadingmessage="t:Loading API tokens...">
 <slot-default>
 <div class="section-description-full">
-<p class="main-description">API tokens enable<strong>discovering, importing, and publishing OpenRegister configurations</strong>to GitHub and GitLab repositories. With the appropriate token scopes, you can search for configurations published by the community, import them into your system, and publish your own configurations back to repositories for sharing and version control.</p>
+<p class="main-description">t:API tokens let OpenRegister discover, import and publish configurations on GitHub and GitLab. With the right token scopes, it searches configurations the community published, imports them, and publishes configurations back to a repository for sharing and version control.</p>
 <p class="main-description info-note">
-<strong>🔐 Note:</strong>Tokens are<strong>optional</strong>for basic workflows. You can import configurations manually using direct URLs without tokens. However, tokens with appropriate scopes are required for:<strong>(1)</strong>Discovery/search features, and<strong>(2)</strong>Publishing configurations to repositories.</p>
+<strong>🔐 t:Note:</strong>t:Tokens are optional for basic work: a configuration can also be imported from its direct URL. Discovery and search, and publishing to a repository, need a token with the right scopes.</p>
 </div>
-<x-settingscard title="t:Required Token Scopes" icon="📋" collapsible="true" defaultcollapsed="true">
+<x-settingscard title="t:Required token scopes" icon="📋" collapsible="true" defaultcollapsed="true">
 <slot-default>
 <div class="scopes-info">
 <div class="scope-item">
 <div class="scope-header">
 <x-github size="20">
 </x-github>
-<strong>GitHub Token</strong>
+<strong>t:GitHub token</strong>
 </div>
 <p>
-<strong>Required Scope:</strong>
+<strong>t:Required scope:</strong>
 <code>repo</code>
 </p>
 <p class="scope-description">
-<strong>✅ Discover &amp; Import:</strong>Search and read configuration files from repositories<br>
-<strong>✅ Publish &amp; Export:</strong>Write and update configuration files to repositories</p>
-<p class="scope-note">The<code>repo</code>scope provides full repository access (read and write), enabling both discovery and publishing workflows.</p>
-<a href="https://github.com/settings/tokens/new" target="_blank" rel="noopener noreferrer" class="external-link">Create GitHub Personal Access Token →</a>
+<strong>✅ t:Discover and import:</strong>t:Searching and reading configuration files in repositories<br>
+<strong>✅ t:Publish and export:</strong>t:Writing and updating configuration files in repositories</p>
+<p class="scope-note">t:The {scope} scope gives full repository access (read and write), for both discovery and publishing.</p>
+<a href="https://github.com/settings/tokens/new" target="_blank" rel="noopener noreferrer" class="external-link">t:Create a GitHub personal access token →</a>
 </div>
 <div class="scope-item">
 <div class="scope-header">
 <x-gitlab size="20">
 </x-gitlab>
-<strong>GitLab Token</strong>
+<strong>t:GitLab token</strong>
 </div>
 <p>
-<strong>Required Scopes:</strong>
+<strong>t:Required scopes:</strong>
 </p>
 <ul class="scope-list">
 <li>
-<code>read_api</code>- For<strong>discovery only</strong>(read-only access)</li>
+<code>read_api</code>- t:For discovery only (read-only access)</li>
 <li>
-<code>api</code>- For<strong>discovery AND publishing</strong>(full read/write access)</li>
+<code>api</code>- t:For discovery and publishing (full read and write access)</li>
 </ul>
-<p class="scope-description">
-<strong>🔍 Discovery Only:</strong>Use<code>read_api</code>to search and import configurations<br>
-<strong>📤 Discovery + Publishing:</strong>Use<code>api</code>to also export and update configurations</p>
-<p class="scope-note">If you plan to publish configurations back to GitLab, select the<code>api</code>scope when creating your token.</p>
-<a href="https://gitlab.com/-/user_settings/personal_access_tokens" target="_blank" rel="noopener noreferrer" class="external-link">Create GitLab Personal Access Token →</a>
+<p class="scope-note">t:Publishing back to GitLab needs a token with the {scope} scope.</p>
+<a href="https://gitlab.com/-/user_settings/personal_access_tokens" target="_blank" rel="noopener noreferrer" class="external-link">t:Create a GitLab personal access token →</a>
 </div>
 <div class="documentation-link">
 <x-informationoutline size="20">
 </x-informationoutline>
-<a href="https://docs.openregister.nl/user-guide/configuration/api-tokens" target="_blank" rel="noopener noreferrer">View complete documentation on obtaining and configuring API tokens</a>
+<a href="https://docs.openregister.nl/user-guide/configuration/api-tokens" target="_blank" rel="noopener noreferrer">t:Full documentation on getting and configuring API tokens</a>
 </div>
 </div>
 </slot-default>
 </x-settingscard>
-<x-settingscard title="t:GitHub Personal Access Token" icon="🔐" collapsible="false">
+<x-settingscard title="t:GitHub personal access token" icon="🔐" collapsible="false">
 <slot-default>
 <div class="token-config">
 <div class="token-field-group">
-<label for="github-token">GitHub Token</label>
+<label for="github-token">t:GitHub token</label>
 <div class="token-input-row">
 <x-ncpasswordfield id="github-token" modelvalue="ghp_new" placeholder="ghp_xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx" autocomplete="off">
 <slot-trailing-button-icon>
@@ -70,21 +67,21 @@ exports[`api token configuration renders with edited tokens while saving and tes
 </x-ncpasswordfield>
 <div class="token-actions">
 <x-ncbutton variant="primary" disabled="true">
-<slot-default>Save Token</slot-default>
+<slot-default>t:Save token</slot-default>
 <slot-icon>
 <x-ncloadingicon size="20">
 </x-ncloadingicon>
 </slot-icon>
 </x-ncbutton>
 <x-ncbutton variant="secondary" disabled="true">
-<slot-default>Test Token</slot-default>
+<slot-default>t:Test token</slot-default>
 <slot-icon>
 <x-ncloadingicon size="20">
 </x-ncloadingicon>
 </slot-icon>
 </x-ncbutton>
 <x-ncbutton variant="error" disabled="true">
-<slot-default>Clear Token</slot-default>
+<slot-default>t:Clear token</slot-default>
 <slot-icon>
 <x-delete size="20">
 </x-delete>
@@ -94,7 +91,7 @@ exports[`api token configuration renders with edited tokens while saving and tes
 </div>
 <p class="field-hint">
 <x-lockoutline size="16">
-</x-lockoutline>Optional: Required for discovering and publishing configurations to/from GitHub</p>
+</x-lockoutline>t:Optional. Needed to discover and publish configurations on GitHub.</p>
 </div>
 </div>
 </slot-default>
@@ -103,11 +100,11 @@ exports[`api token configuration renders with edited tokens while saving and tes
 </x-github>
 </slot-icon>
 </x-settingscard>
-<x-settingscard title="t:GitLab Personal Access Token" icon="🔐" collapsible="false">
+<x-settingscard title="t:GitLab personal access token" icon="🔐" collapsible="false">
 <slot-default>
 <div class="token-config">
 <div class="token-field-group">
-<label for="gitlab-token">GitLab Token</label>
+<label for="gitlab-token">t:GitLab token</label>
 <div class="token-input-row">
 <x-ncpasswordfield id="gitlab-token" modelvalue="glpat_new" placeholder="glpat-xxxxxxxxxxxxxxxxxxxx" autocomplete="off">
 <slot-trailing-button-icon>
@@ -117,21 +114,21 @@ exports[`api token configuration renders with edited tokens while saving and tes
 </x-ncpasswordfield>
 <div class="token-actions">
 <x-ncbutton variant="primary" disabled="true">
-<slot-default>Save Token</slot-default>
+<slot-default>t:Save token</slot-default>
 <slot-icon>
 <x-ncloadingicon size="20">
 </x-ncloadingicon>
 </slot-icon>
 </x-ncbutton>
 <x-ncbutton variant="secondary" disabled="true">
-<slot-default>Test Token</slot-default>
+<slot-default>t:Test token</slot-default>
 <slot-icon>
 <x-ncloadingicon size="20">
 </x-ncloadingicon>
 </slot-icon>
 </x-ncbutton>
 <x-ncbutton variant="error" disabled="true">
-<slot-default>Clear Token</slot-default>
+<slot-default>t:Clear token</slot-default>
 <slot-icon>
 <x-delete size="20">
 </x-delete>
@@ -141,12 +138,12 @@ exports[`api token configuration renders with edited tokens while saving and tes
 </div>
 <p class="field-hint">
 <x-lockoutline size="16">
-</x-lockoutline>Optional: Use<code>read_api</code>for discovery, or<code>api</code>for discovery + publishing</p>
+</x-lockoutline>t:Optional. {readScope} is enough for discovery; {fullScope} adds publishing.</p>
 </div>
 <div class="gitlab-url-section">
-<h5>🌐 Custom GitLab Instance (Optional)</h5>
+<h5>🌐 t:Custom GitLab instance (optional)</h5>
 <div class="token-field-group">
-<label for="gitlab-url">GitLab API Base URL</label>
+<label for="gitlab-url">t:GitLab API base URL</label>
 <x-nctextfield id="gitlab-url" modelvalue="https://other.example/api/v4" placeholder="https://gitlab.com/api/v4">
 <slot-trailing-button-icon>
 <x-web size="20">
@@ -155,11 +152,11 @@ exports[`api token configuration renders with edited tokens while saving and tes
 </x-nctextfield>
 <p class="field-hint">
 <x-informationoutline size="16">
-</x-informationoutline>Leave empty to use GitLab.com. For self-hosted GitLab instances, enter your API URL</p>
+</x-informationoutline>t:Empty uses GitLab.com. A self-hosted GitLab instance needs its API URL here.</p>
 </div>
 <div class="token-actions">
 <x-ncbutton variant="primary" disabled="true">
-<slot-default>Save URL</slot-default>
+<slot-default>t:Save URL</slot-default>
 <slot-icon>
 <x-ncloadingicon size="20">
 </x-ncloadingicon>
@@ -179,66 +176,63 @@ exports[`api token configuration renders with edited tokens while saving and tes
 `;
 
 exports[`api token configuration renders with saved tokens 1`] = `
-"<x-settingssection id="api-tokens" name="t:API Token Configuration" description="t:Configure API tokens for external service integrations" loading="false" loadingmessage="t:Loading API tokens...">
+"<x-settingssection id="api-tokens" name="t:API token configuration" description="t:Configure API tokens for external service integrations" loading="false" loadingmessage="t:Loading API tokens...">
 <slot-default>
 <div class="section-description-full">
-<p class="main-description">API tokens enable<strong>discovering, importing, and publishing OpenRegister configurations</strong>to GitHub and GitLab repositories. With the appropriate token scopes, you can search for configurations published by the community, import them into your system, and publish your own configurations back to repositories for sharing and version control.</p>
+<p class="main-description">t:API tokens let OpenRegister discover, import and publish configurations on GitHub and GitLab. With the right token scopes, it searches configurations the community published, imports them, and publishes configurations back to a repository for sharing and version control.</p>
 <p class="main-description info-note">
-<strong>🔐 Note:</strong>Tokens are<strong>optional</strong>for basic workflows. You can import configurations manually using direct URLs without tokens. However, tokens with appropriate scopes are required for:<strong>(1)</strong>Discovery/search features, and<strong>(2)</strong>Publishing configurations to repositories.</p>
+<strong>🔐 t:Note:</strong>t:Tokens are optional for basic work: a configuration can also be imported from its direct URL. Discovery and search, and publishing to a repository, need a token with the right scopes.</p>
 </div>
-<x-settingscard title="t:Required Token Scopes" icon="📋" collapsible="true" defaultcollapsed="true">
+<x-settingscard title="t:Required token scopes" icon="📋" collapsible="true" defaultcollapsed="true">
 <slot-default>
 <div class="scopes-info">
 <div class="scope-item">
 <div class="scope-header">
 <x-github size="20">
 </x-github>
-<strong>GitHub Token</strong>
+<strong>t:GitHub token</strong>
 </div>
 <p>
-<strong>Required Scope:</strong>
+<strong>t:Required scope:</strong>
 <code>repo</code>
 </p>
 <p class="scope-description">
-<strong>✅ Discover &amp; Import:</strong>Search and read configuration files from repositories<br>
-<strong>✅ Publish &amp; Export:</strong>Write and update configuration files to repositories</p>
-<p class="scope-note">The<code>repo</code>scope provides full repository access (read and write), enabling both discovery and publishing workflows.</p>
-<a href="https://github.com/settings/tokens/new" target="_blank" rel="noopener noreferrer" class="external-link">Create GitHub Personal Access Token →</a>
+<strong>✅ t:Discover and import:</strong>t:Searching and reading configuration files in repositories<br>
+<strong>✅ t:Publish and export:</strong>t:Writing and updating configuration files in repositories</p>
+<p class="scope-note">t:The {scope} scope gives full repository access (read and write), for both discovery and publishing.</p>
+<a href="https://github.com/settings/tokens/new" target="_blank" rel="noopener noreferrer" class="external-link">t:Create a GitHub personal access token →</a>
 </div>
 <div class="scope-item">
 <div class="scope-header">
 <x-gitlab size="20">
 </x-gitlab>
-<strong>GitLab Token</strong>
+<strong>t:GitLab token</strong>
 </div>
 <p>
-<strong>Required Scopes:</strong>
+<strong>t:Required scopes:</strong>
 </p>
 <ul class="scope-list">
 <li>
-<code>read_api</code>- For<strong>discovery only</strong>(read-only access)</li>
+<code>read_api</code>- t:For discovery only (read-only access)</li>
 <li>
-<code>api</code>- For<strong>discovery AND publishing</strong>(full read/write access)</li>
+<code>api</code>- t:For discovery and publishing (full read and write access)</li>
 </ul>
-<p class="scope-description">
-<strong>🔍 Discovery Only:</strong>Use<code>read_api</code>to search and import configurations<br>
-<strong>📤 Discovery + Publishing:</strong>Use<code>api</code>to also export and update configurations</p>
-<p class="scope-note">If you plan to publish configurations back to GitLab, select the<code>api</code>scope when creating your token.</p>
-<a href="https://gitlab.com/-/user_settings/personal_access_tokens" target="_blank" rel="noopener noreferrer" class="external-link">Create GitLab Personal Access Token →</a>
+<p class="scope-note">t:Publishing back to GitLab needs a token with the {scope} scope.</p>
+<a href="https://gitlab.com/-/user_settings/personal_access_tokens" target="_blank" rel="noopener noreferrer" class="external-link">t:Create a GitLab personal access token →</a>
 </div>
 <div class="documentation-link">
 <x-informationoutline size="20">
 </x-informationoutline>
-<a href="https://docs.openregister.nl/user-guide/configuration/api-tokens" target="_blank" rel="noopener noreferrer">View complete documentation on obtaining and configuring API tokens</a>
+<a href="https://docs.openregister.nl/user-guide/configuration/api-tokens" target="_blank" rel="noopener noreferrer">t:Full documentation on getting and configuring API tokens</a>
 </div>
 </div>
 </slot-default>
 </x-settingscard>
-<x-settingscard title="t:GitHub Personal Access Token" icon="🔐" collapsible="false">
+<x-settingscard title="t:GitHub personal access token" icon="🔐" collapsible="false">
 <slot-default>
 <div class="token-config">
 <div class="token-field-group">
-<label for="github-token">GitHub Token</label>
+<label for="github-token">t:GitHub token</label>
 <div class="token-input-row">
 <x-ncpasswordfield id="github-token" modelvalue="ghp_saved" placeholder="ghp_xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx" autocomplete="off">
 <slot-trailing-button-icon>
@@ -248,21 +242,21 @@ exports[`api token configuration renders with saved tokens 1`] = `
 </x-ncpasswordfield>
 <div class="token-actions">
 <x-ncbutton variant="primary" disabled="true">
-<slot-default>Save Token</slot-default>
+<slot-default>t:Save token</slot-default>
 <slot-icon>
 <x-contentsave size="20">
 </x-contentsave>
 </slot-icon>
 </x-ncbutton>
 <x-ncbutton variant="secondary" disabled="false">
-<slot-default>Test Token</slot-default>
+<slot-default>t:Test token</slot-default>
 <slot-icon>
 <x-testtube size="20">
 </x-testtube>
 </slot-icon>
 </x-ncbutton>
 <x-ncbutton variant="error" disabled="false">
-<slot-default>Clear Token</slot-default>
+<slot-default>t:Clear token</slot-default>
 <slot-icon>
 <x-delete size="20">
 </x-delete>
@@ -270,12 +264,12 @@ exports[`api token configuration renders with saved tokens 1`] = `
 </x-ncbutton>
 <span class="saved-indicator">
 <x-checkcircle size="20">
-</x-checkcircle>Token saved</span>
+</x-checkcircle>t:Token saved</span>
 </div>
 </div>
 <p class="field-hint">
 <x-lockoutline size="16">
-</x-lockoutline>Optional: Required for discovering and publishing configurations to/from GitHub</p>
+</x-lockoutline>t:Optional. Needed to discover and publish configurations on GitHub.</p>
 </div>
 </div>
 </slot-default>
@@ -284,11 +278,11 @@ exports[`api token configuration renders with saved tokens 1`] = `
 </x-github>
 </slot-icon>
 </x-settingscard>
-<x-settingscard title="t:GitLab Personal Access Token" icon="🔐" collapsible="false">
+<x-settingscard title="t:GitLab personal access token" icon="🔐" collapsible="false">
 <slot-default>
 <div class="token-config">
 <div class="token-field-group">
-<label for="gitlab-token">GitLab Token</label>
+<label for="gitlab-token">t:GitLab token</label>
 <div class="token-input-row">
 <x-ncpasswordfield id="gitlab-token" modelvalue="glpat_saved" placeholder="glpat-xxxxxxxxxxxxxxxxxxxx" autocomplete="off">
 <slot-trailing-button-icon>
@@ -298,21 +292,21 @@ exports[`api token configuration renders with saved tokens 1`] = `
 </x-ncpasswordfield>
 <div class="token-actions">
 <x-ncbutton variant="primary" disabled="true">
-<slot-default>Save Token</slot-default>
+<slot-default>t:Save token</slot-default>
 <slot-icon>
 <x-contentsave size="20">
 </x-contentsave>
 </slot-icon>
 </x-ncbutton>
 <x-ncbutton variant="secondary" disabled="false">
-<slot-default>Test Token</slot-default>
+<slot-default>t:Test token</slot-default>
 <slot-icon>
 <x-testtube size="20">
 </x-testtube>
 </slot-icon>
 </x-ncbutton>
 <x-ncbutton variant="error" disabled="false">
-<slot-default>Clear Token</slot-default>
+<slot-default>t:Clear token</slot-default>
 <slot-icon>
 <x-delete size="20">
 </x-delete>
@@ -320,17 +314,17 @@ exports[`api token configuration renders with saved tokens 1`] = `
 </x-ncbutton>
 <span class="saved-indicator">
 <x-checkcircle size="20">
-</x-checkcircle>Token saved</span>
+</x-checkcircle>t:Token saved</span>
 </div>
 </div>
 <p class="field-hint">
 <x-lockoutline size="16">
-</x-lockoutline>Optional: Use<code>read_api</code>for discovery, or<code>api</code>for discovery + publishing</p>
+</x-lockoutline>t:Optional. {readScope} is enough for discovery; {fullScope} adds publishing.</p>
 </div>
 <div class="gitlab-url-section">
-<h5>🌐 Custom GitLab Instance (Optional)</h5>
+<h5>🌐 t:Custom GitLab instance (optional)</h5>
 <div class="token-field-group">
-<label for="gitlab-url">GitLab API Base URL</label>
+<label for="gitlab-url">t:GitLab API base URL</label>
 <x-nctextfield id="gitlab-url" modelvalue="https://git.example/api/v4" placeholder="https://gitlab.com/api/v4">
 <slot-trailing-button-icon>
 <x-web size="20">
@@ -339,12 +333,12 @@ exports[`api token configuration renders with saved tokens 1`] = `
 </x-nctextfield>
 <p class="field-hint">
 <x-informationoutline size="16">
-</x-informationoutline>Leave empty to use GitLab.com. For self-hosted GitLab instances, enter your API URL</p>
+</x-informationoutline>t:Empty uses GitLab.com. A self-hosted GitLab instance needs its API URL here.</p>
 </div>
 <div class="token-actions">
 <span class="saved-indicator">
 <x-checkcircle size="20">
-</x-checkcircle>URL saved</span>
+</x-checkcircle>t:URL saved</span>
 </div>
 </div>
 </div>
@@ -359,66 +353,63 @@ exports[`api token configuration renders with saved tokens 1`] = `
 `;
 
 exports[`api token configuration renders with test results 1`] = `
-"<x-settingssection id="api-tokens" name="t:API Token Configuration" description="t:Configure API tokens for external service integrations" loading="false" loadingmessage="t:Loading API tokens...">
+"<x-settingssection id="api-tokens" name="t:API token configuration" description="t:Configure API tokens for external service integrations" loading="false" loadingmessage="t:Loading API tokens...">
 <slot-default>
 <div class="section-description-full">
-<p class="main-description">API tokens enable<strong>discovering, importing, and publishing OpenRegister configurations</strong>to GitHub and GitLab repositories. With the appropriate token scopes, you can search for configurations published by the community, import them into your system, and publish your own configurations back to repositories for sharing and version control.</p>
+<p class="main-description">t:API tokens let OpenRegister discover, import and publish configurations on GitHub and GitLab. With the right token scopes, it searches configurations the community published, imports them, and publishes configurations back to a repository for sharing and version control.</p>
 <p class="main-description info-note">
-<strong>🔐 Note:</strong>Tokens are<strong>optional</strong>for basic workflows. You can import configurations manually using direct URLs without tokens. However, tokens with appropriate scopes are required for:<strong>(1)</strong>Discovery/search features, and<strong>(2)</strong>Publishing configurations to repositories.</p>
+<strong>🔐 t:Note:</strong>t:Tokens are optional for basic work: a configuration can also be imported from its direct URL. Discovery and search, and publishing to a repository, need a token with the right scopes.</p>
 </div>
-<x-settingscard title="t:Required Token Scopes" icon="📋" collapsible="true" defaultcollapsed="true">
+<x-settingscard title="t:Required token scopes" icon="📋" collapsible="true" defaultcollapsed="true">
 <slot-default>
 <div class="scopes-info">
 <div class="scope-item">
 <div class="scope-header">
 <x-github size="20">
 </x-github>
-<strong>GitHub Token</strong>
+<strong>t:GitHub token</strong>
 </div>
 <p>
-<strong>Required Scope:</strong>
+<strong>t:Required scope:</strong>
 <code>repo</code>
 </p>
 <p class="scope-description">
-<strong>✅ Discover &amp; Import:</strong>Search and read configuration files from repositories<br>
-<strong>✅ Publish &amp; Export:</strong>Write and update configuration files to repositories</p>
-<p class="scope-note">The<code>repo</code>scope provides full repository access (read and write), enabling both discovery and publishing workflows.</p>
-<a href="https://github.com/settings/tokens/new" target="_blank" rel="noopener noreferrer" class="external-link">Create GitHub Personal Access Token →</a>
+<strong>✅ t:Discover and import:</strong>t:Searching and reading configuration files in repositories<br>
+<strong>✅ t:Publish and export:</strong>t:Writing and updating configuration files in repositories</p>
+<p class="scope-note">t:The {scope} scope gives full repository access (read and write), for both discovery and publishing.</p>
+<a href="https://github.com/settings/tokens/new" target="_blank" rel="noopener noreferrer" class="external-link">t:Create a GitHub personal access token →</a>
 </div>
 <div class="scope-item">
 <div class="scope-header">
 <x-gitlab size="20">
 </x-gitlab>
-<strong>GitLab Token</strong>
+<strong>t:GitLab token</strong>
 </div>
 <p>
-<strong>Required Scopes:</strong>
+<strong>t:Required scopes:</strong>
 </p>
 <ul class="scope-list">
 <li>
-<code>read_api</code>- For<strong>discovery only</strong>(read-only access)</li>
+<code>read_api</code>- t:For discovery only (read-only access)</li>
 <li>
-<code>api</code>- For<strong>discovery AND publishing</strong>(full read/write access)</li>
+<code>api</code>- t:For discovery and publishing (full read and write access)</li>
 </ul>
-<p class="scope-description">
-<strong>🔍 Discovery Only:</strong>Use<code>read_api</code>to search and import configurations<br>
-<strong>📤 Discovery + Publishing:</strong>Use<code>api</code>to also export and update configurations</p>
-<p class="scope-note">If you plan to publish configurations back to GitLab, select the<code>api</code>scope when creating your token.</p>
-<a href="https://gitlab.com/-/user_settings/personal_access_tokens" target="_blank" rel="noopener noreferrer" class="external-link">Create GitLab Personal Access Token →</a>
+<p class="scope-note">t:Publishing back to GitLab needs a token with the {scope} scope.</p>
+<a href="https://gitlab.com/-/user_settings/personal_access_tokens" target="_blank" rel="noopener noreferrer" class="external-link">t:Create a GitLab personal access token →</a>
 </div>
 <div class="documentation-link">
 <x-informationoutline size="20">
 </x-informationoutline>
-<a href="https://docs.openregister.nl/user-guide/configuration/api-tokens" target="_blank" rel="noopener noreferrer">View complete documentation on obtaining and configuring API tokens</a>
+<a href="https://docs.openregister.nl/user-guide/configuration/api-tokens" target="_blank" rel="noopener noreferrer">t:Full documentation on getting and configuring API tokens</a>
 </div>
 </div>
 </slot-default>
 </x-settingscard>
-<x-settingscard title="t:GitHub Personal Access Token" icon="🔐" collapsible="false">
+<x-settingscard title="t:GitHub personal access token" icon="🔐" collapsible="false">
 <slot-default>
 <div class="token-config">
 <div class="token-field-group">
-<label for="github-token">GitHub Token</label>
+<label for="github-token">t:GitHub token</label>
 <div class="token-input-row">
 <x-ncpasswordfield id="github-token" modelvalue="ghp_saved" placeholder="ghp_xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx" autocomplete="off">
 <slot-trailing-button-icon>
@@ -428,21 +419,21 @@ exports[`api token configuration renders with test results 1`] = `
 </x-ncpasswordfield>
 <div class="token-actions">
 <x-ncbutton variant="primary" disabled="true">
-<slot-default>Save Token</slot-default>
+<slot-default>t:Save token</slot-default>
 <slot-icon>
 <x-contentsave size="20">
 </x-contentsave>
 </slot-icon>
 </x-ncbutton>
 <x-ncbutton variant="secondary" disabled="false">
-<slot-default>Test Token</slot-default>
+<slot-default>t:Test token</slot-default>
 <slot-icon>
 <x-testtube size="20">
 </x-testtube>
 </slot-icon>
 </x-ncbutton>
 <x-ncbutton variant="error" disabled="false">
-<slot-default>Clear Token</slot-default>
+<slot-default>t:Clear token</slot-default>
 <slot-icon>
 <x-delete size="20">
 </x-delete>
@@ -455,7 +446,7 @@ exports[`api token configuration renders with test results 1`] = `
 </div>
 <p class="field-hint">
 <x-lockoutline size="16">
-</x-lockoutline>Optional: Required for discovering and publishing configurations to/from GitHub</p>
+</x-lockoutline>t:Optional. Needed to discover and publish configurations on GitHub.</p>
 </div>
 </div>
 </slot-default>
@@ -464,11 +455,11 @@ exports[`api token configuration renders with test results 1`] = `
 </x-github>
 </slot-icon>
 </x-settingscard>
-<x-settingscard title="t:GitLab Personal Access Token" icon="🔐" collapsible="false">
+<x-settingscard title="t:GitLab personal access token" icon="🔐" collapsible="false">
 <slot-default>
 <div class="token-config">
 <div class="token-field-group">
-<label for="gitlab-token">GitLab Token</label>
+<label for="gitlab-token">t:GitLab token</label>
 <div class="token-input-row">
 <x-ncpasswordfield id="gitlab-token" modelvalue="glpat_saved" placeholder="glpat-xxxxxxxxxxxxxxxxxxxx" autocomplete="off">
 <slot-trailing-button-icon>
@@ -478,21 +469,21 @@ exports[`api token configuration renders with test results 1`] = `
 </x-ncpasswordfield>
 <div class="token-actions">
 <x-ncbutton variant="primary" disabled="true">
-<slot-default>Save Token</slot-default>
+<slot-default>t:Save token</slot-default>
 <slot-icon>
 <x-contentsave size="20">
 </x-contentsave>
 </slot-icon>
 </x-ncbutton>
 <x-ncbutton variant="secondary" disabled="false">
-<slot-default>Test Token</slot-default>
+<slot-default>t:Test token</slot-default>
 <slot-icon>
 <x-testtube size="20">
 </x-testtube>
 </slot-icon>
 </x-ncbutton>
 <x-ncbutton variant="error" disabled="false">
-<slot-default>Clear Token</slot-default>
+<slot-default>t:Clear token</slot-default>
 <slot-icon>
 <x-delete size="20">
 </x-delete>
@@ -505,12 +496,12 @@ exports[`api token configuration renders with test results 1`] = `
 </div>
 <p class="field-hint">
 <x-lockoutline size="16">
-</x-lockoutline>Optional: Use<code>read_api</code>for discovery, or<code>api</code>for discovery + publishing</p>
+</x-lockoutline>t:Optional. {readScope} is enough for discovery; {fullScope} adds publishing.</p>
 </div>
 <div class="gitlab-url-section">
-<h5>🌐 Custom GitLab Instance (Optional)</h5>
+<h5>🌐 t:Custom GitLab instance (optional)</h5>
 <div class="token-field-group">
-<label for="gitlab-url">GitLab API Base URL</label>
+<label for="gitlab-url">t:GitLab API base URL</label>
 <x-nctextfield id="gitlab-url" modelvalue="https://git.example/api/v4" placeholder="https://gitlab.com/api/v4">
 <slot-trailing-button-icon>
 <x-web size="20">
@@ -519,12 +510,12 @@ exports[`api token configuration renders with test results 1`] = `
 </x-nctextfield>
 <p class="field-hint">
 <x-informationoutline size="16">
-</x-informationoutline>Leave empty to use GitLab.com. For self-hosted GitLab instances, enter your API URL</p>
+</x-informationoutline>t:Empty uses GitLab.com. A self-hosted GitLab instance needs its API URL here.</p>
 </div>
 <div class="token-actions">
 <span class="saved-indicator">
 <x-checkcircle size="20">
-</x-checkcircle>URL saved</span>
+</x-checkcircle>t:URL saved</span>
 </div>
 </div>
 </div>
@@ -540,66 +531,63 @@ exports[`api token configuration renders with test results 1`] = `
 `;
 
 exports[`api token configuration renders with the opposite test results 1`] = `
-"<x-settingssection id="api-tokens" name="t:API Token Configuration" description="t:Configure API tokens for external service integrations" loading="false" loadingmessage="t:Loading API tokens...">
+"<x-settingssection id="api-tokens" name="t:API token configuration" description="t:Configure API tokens for external service integrations" loading="false" loadingmessage="t:Loading API tokens...">
 <slot-default>
 <div class="section-description-full">
-<p class="main-description">API tokens enable<strong>discovering, importing, and publishing OpenRegister configurations</strong>to GitHub and GitLab repositories. With the appropriate token scopes, you can search for configurations published by the community, import them into your system, and publish your own configurations back to repositories for sharing and version control.</p>
+<p class="main-description">t:API tokens let OpenRegister discover, import and publish configurations on GitHub and GitLab. With the right token scopes, it searches configurations the community published, imports them, and publishes configurations back to a repository for sharing and version control.</p>
 <p class="main-description info-note">
-<strong>🔐 Note:</strong>Tokens are<strong>optional</strong>for basic workflows. You can import configurations manually using direct URLs without tokens. However, tokens with appropriate scopes are required for:<strong>(1)</strong>Discovery/search features, and<strong>(2)</strong>Publishing configurations to repositories.</p>
+<strong>🔐 t:Note:</strong>t:Tokens are optional for basic work: a configuration can also be imported from its direct URL. Discovery and search, and publishing to a repository, need a token with the right scopes.</p>
 </div>
-<x-settingscard title="t:Required Token Scopes" icon="📋" collapsible="true" defaultcollapsed="true">
+<x-settingscard title="t:Required token scopes" icon="📋" collapsible="true" defaultcollapsed="true">
 <slot-default>
 <div class="scopes-info">
 <div class="scope-item">
 <div class="scope-header">
 <x-github size="20">
 </x-github>
-<strong>GitHub Token</strong>
+<strong>t:GitHub token</strong>
 </div>
 <p>
-<strong>Required Scope:</strong>
+<strong>t:Required scope:</strong>
 <code>repo</code>
 </p>
 <p class="scope-description">
-<strong>✅ Discover &amp; Import:</strong>Search and read configuration files from repositories<br>
-<strong>✅ Publish &amp; Export:</strong>Write and update configuration files to repositories</p>
-<p class="scope-note">The<code>repo</code>scope provides full repository access (read and write), enabling both discovery and publishing workflows.</p>
-<a href="https://github.com/settings/tokens/new" target="_blank" rel="noopener noreferrer" class="external-link">Create GitHub Personal Access Token →</a>
+<strong>✅ t:Discover and import:</strong>t:Searching and reading configuration files in repositories<br>
+<strong>✅ t:Publish and export:</strong>t:Writing and updating configuration files in repositories</p>
+<p class="scope-note">t:The {scope} scope gives full repository access (read and write), for both discovery and publishing.</p>
+<a href="https://github.com/settings/tokens/new" target="_blank" rel="noopener noreferrer" class="external-link">t:Create a GitHub personal access token →</a>
 </div>
 <div class="scope-item">
 <div class="scope-header">
 <x-gitlab size="20">
 </x-gitlab>
-<strong>GitLab Token</strong>
+<strong>t:GitLab token</strong>
 </div>
 <p>
-<strong>Required Scopes:</strong>
+<strong>t:Required scopes:</strong>
 </p>
 <ul class="scope-list">
 <li>
-<code>read_api</code>- For<strong>discovery only</strong>(read-only access)</li>
+<code>read_api</code>- t:For discovery only (read-only access)</li>
 <li>
-<code>api</code>- For<strong>discovery AND publishing</strong>(full read/write access)</li>
+<code>api</code>- t:For discovery and publishing (full read and write access)</li>
 </ul>
-<p class="scope-description">
-<strong>🔍 Discovery Only:</strong>Use<code>read_api</code>to search and import configurations<br>
-<strong>📤 Discovery + Publishing:</strong>Use<code>api</code>to also export and update configurations</p>
-<p class="scope-note">If you plan to publish configurations back to GitLab, select the<code>api</code>scope when creating your token.</p>
-<a href="https://gitlab.com/-/user_settings/personal_access_tokens" target="_blank" rel="noopener noreferrer" class="external-link">Create GitLab Personal Access Token →</a>
+<p class="scope-note">t:Publishing back to GitLab needs a token with the {scope} scope.</p>
+<a href="https://gitlab.com/-/user_settings/personal_access_tokens" target="_blank" rel="noopener noreferrer" class="external-link">t:Create a GitLab personal access token →</a>
 </div>
 <div class="documentation-link">
 <x-informationoutline size="20">
 </x-informationoutline>
-<a href="https://docs.openregister.nl/user-guide/configuration/api-tokens" target="_blank" rel="noopener noreferrer">View complete documentation on obtaining and configuring API tokens</a>
+<a href="https://docs.openregister.nl/user-guide/configuration/api-tokens" target="_blank" rel="noopener noreferrer">t:Full documentation on getting and configuring API tokens</a>
 </div>
 </div>
 </slot-default>
 </x-settingscard>
-<x-settingscard title="t:GitHub Personal Access Token" icon="🔐" collapsible="false">
+<x-settingscard title="t:GitHub personal access token" icon="🔐" collapsible="false">
 <slot-default>
 <div class="token-config">
 <div class="token-field-group">
-<label for="github-token">GitHub Token</label>
+<label for="github-token">t:GitHub token</label>
 <div class="token-input-row">
 <x-ncpasswordfield id="github-token" modelvalue="ghp_saved" placeholder="ghp_xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx" autocomplete="off">
 <slot-trailing-button-icon>
@@ -609,21 +597,21 @@ exports[`api token configuration renders with the opposite test results 1`] = `
 </x-ncpasswordfield>
 <div class="token-actions">
 <x-ncbutton variant="primary" disabled="true">
-<slot-default>Save Token</slot-default>
+<slot-default>t:Save token</slot-default>
 <slot-icon>
 <x-contentsave size="20">
 </x-contentsave>
 </slot-icon>
 </x-ncbutton>
 <x-ncbutton variant="secondary" disabled="false">
-<slot-default>Test Token</slot-default>
+<slot-default>t:Test token</slot-default>
 <slot-icon>
 <x-testtube size="20">
 </x-testtube>
 </slot-icon>
 </x-ncbutton>
 <x-ncbutton variant="error" disabled="false">
-<slot-default>Clear Token</slot-default>
+<slot-default>t:Clear token</slot-default>
 <slot-icon>
 <x-delete size="20">
 </x-delete>
@@ -636,7 +624,7 @@ exports[`api token configuration renders with the opposite test results 1`] = `
 </div>
 <p class="field-hint">
 <x-lockoutline size="16">
-</x-lockoutline>Optional: Required for discovering and publishing configurations to/from GitHub</p>
+</x-lockoutline>t:Optional. Needed to discover and publish configurations on GitHub.</p>
 </div>
 </div>
 </slot-default>
@@ -645,11 +633,11 @@ exports[`api token configuration renders with the opposite test results 1`] = `
 </x-github>
 </slot-icon>
 </x-settingscard>
-<x-settingscard title="t:GitLab Personal Access Token" icon="🔐" collapsible="false">
+<x-settingscard title="t:GitLab personal access token" icon="🔐" collapsible="false">
 <slot-default>
 <div class="token-config">
 <div class="token-field-group">
-<label for="gitlab-token">GitLab Token</label>
+<label for="gitlab-token">t:GitLab token</label>
 <div class="token-input-row">
 <x-ncpasswordfield id="gitlab-token" modelvalue="glpat_saved" placeholder="glpat-xxxxxxxxxxxxxxxxxxxx" autocomplete="off">
 <slot-trailing-button-icon>
@@ -659,21 +647,21 @@ exports[`api token configuration renders with the opposite test results 1`] = `
 </x-ncpasswordfield>
 <div class="token-actions">
 <x-ncbutton variant="primary" disabled="true">
-<slot-default>Save Token</slot-default>
+<slot-default>t:Save token</slot-default>
 <slot-icon>
 <x-contentsave size="20">
 </x-contentsave>
 </slot-icon>
 </x-ncbutton>
 <x-ncbutton variant="secondary" disabled="false">
-<slot-default>Test Token</slot-default>
+<slot-default>t:Test token</slot-default>
 <slot-icon>
 <x-testtube size="20">
 </x-testtube>
 </slot-icon>
 </x-ncbutton>
 <x-ncbutton variant="error" disabled="false">
-<slot-default>Clear Token</slot-default>
+<slot-default>t:Clear token</slot-default>
 <slot-icon>
 <x-delete size="20">
 </x-delete>
@@ -686,12 +674,12 @@ exports[`api token configuration renders with the opposite test results 1`] = `
 </div>
 <p class="field-hint">
 <x-lockoutline size="16">
-</x-lockoutline>Optional: Use<code>read_api</code>for discovery, or<code>api</code>for discovery + publishing</p>
+</x-lockoutline>t:Optional. {readScope} is enough for discovery; {fullScope} adds publishing.</p>
 </div>
 <div class="gitlab-url-section">
-<h5>🌐 Custom GitLab Instance (Optional)</h5>
+<h5>🌐 t:Custom GitLab instance (optional)</h5>
 <div class="token-field-group">
-<label for="gitlab-url">GitLab API Base URL</label>
+<label for="gitlab-url">t:GitLab API base URL</label>
 <x-nctextfield id="gitlab-url" modelvalue="https://git.example/api/v4" placeholder="https://gitlab.com/api/v4">
 <slot-trailing-button-icon>
 <x-web size="20">
@@ -700,12 +688,12 @@ exports[`api token configuration renders with the opposite test results 1`] = `
 </x-nctextfield>
 <p class="field-hint">
 <x-informationoutline size="16">
-</x-informationoutline>Leave empty to use GitLab.com. For self-hosted GitLab instances, enter your API URL</p>
+</x-informationoutline>t:Empty uses GitLab.com. A self-hosted GitLab instance needs its API URL here.</p>
 </div>
 <div class="token-actions">
 <span class="saved-indicator">
 <x-checkcircle size="20">
-</x-checkcircle>URL saved</span>
+</x-checkcircle>t:URL saved</span>
 </div>
 </div>
 </div>
@@ -720,66 +708,63 @@ exports[`api token configuration renders with the opposite test results 1`] = `
 `;
 
 exports[`api token configuration renders without tokens 1`] = `
-"<x-settingssection id="api-tokens" name="t:API Token Configuration" description="t:Configure API tokens for external service integrations" loading="false" loadingmessage="t:Loading API tokens...">
+"<x-settingssection id="api-tokens" name="t:API token configuration" description="t:Configure API tokens for external service integrations" loading="false" loadingmessage="t:Loading API tokens...">
 <slot-default>
 <div class="section-description-full">
-<p class="main-description">API tokens enable<strong>discovering, importing, and publishing OpenRegister configurations</strong>to GitHub and GitLab repositories. With the appropriate token scopes, you can search for configurations published by the community, import them into your system, and publish your own configurations back to repositories for sharing and version control.</p>
+<p class="main-description">t:API tokens let OpenRegister discover, import and publish configurations on GitHub and GitLab. With the right token scopes, it searches configurations the community published, imports them, and publishes configurations back to a repository for sharing and version control.</p>
 <p class="main-description info-note">
-<strong>🔐 Note:</strong>Tokens are<strong>optional</strong>for basic workflows. You can import configurations manually using direct URLs without tokens. However, tokens with appropriate scopes are required for:<strong>(1)</strong>Discovery/search features, and<strong>(2)</strong>Publishing configurations to repositories.</p>
+<strong>🔐 t:Note:</strong>t:Tokens are optional for basic work: a configuration can also be imported from its direct URL. Discovery and search, and publishing to a repository, need a token with the right scopes.</p>
 </div>
-<x-settingscard title="t:Required Token Scopes" icon="📋" collapsible="true" defaultcollapsed="true">
+<x-settingscard title="t:Required token scopes" icon="📋" collapsible="true" defaultcollapsed="true">
 <slot-default>
 <div class="scopes-info">
 <div class="scope-item">
 <div class="scope-header">
 <x-github size="20">
 </x-github>
-<strong>GitHub Token</strong>
+<strong>t:GitHub token</strong>
 </div>
 <p>
-<strong>Required Scope:</strong>
+<strong>t:Required scope:</strong>
 <code>repo</code>
 </p>
 <p class="scope-description">
-<strong>✅ Discover &amp; Import:</strong>Search and read configuration files from repositories<br>
-<strong>✅ Publish &amp; Export:</strong>Write and update configuration files to repositories</p>
-<p class="scope-note">The<code>repo</code>scope provides full repository access (read and write), enabling both discovery and publishing workflows.</p>
-<a href="https://github.com/settings/tokens/new" target="_blank" rel="noopener noreferrer" class="external-link">Create GitHub Personal Access Token →</a>
+<strong>✅ t:Discover and import:</strong>t:Searching and reading configuration files in repositories<br>
+<strong>✅ t:Publish and export:</strong>t:Writing and updating configuration files in repositories</p>
+<p class="scope-note">t:The {scope} scope gives full repository access (read and write), for both discovery and publishing.</p>
+<a href="https://github.com/settings/tokens/new" target="_blank" rel="noopener noreferrer" class="external-link">t:Create a GitHub personal access token →</a>
 </div>
 <div class="scope-item">
 <div class="scope-header">
 <x-gitlab size="20">
 </x-gitlab>
-<strong>GitLab Token</strong>
+<strong>t:GitLab token</strong>
 </div>
 <p>
-<strong>Required Scopes:</strong>
+<strong>t:Required scopes:</strong>
 </p>
 <ul class="scope-list">
 <li>
-<code>read_api</code>- For<strong>discovery only</strong>(read-only access)</li>
+<code>read_api</code>- t:For discovery only (read-only access)</li>
 <li>
-<code>api</code>- For<strong>discovery AND publishing</strong>(full read/write access)</li>
+<code>api</code>- t:For discovery and publishing (full read and write access)</li>
 </ul>
-<p class="scope-description">
-<strong>🔍 Discovery Only:</strong>Use<code>read_api</code>to search and import configurations<br>
-<strong>📤 Discovery + Publishing:</strong>Use<code>api</code>to also export and update configurations</p>
-<p class="scope-note">If you plan to publish configurations back to GitLab, select the<code>api</code>scope when creating your token.</p>
-<a href="https://gitlab.com/-/user_settings/personal_access_tokens" target="_blank" rel="noopener noreferrer" class="external-link">Create GitLab Personal Access Token →</a>
+<p class="scope-note">t:Publishing back to GitLab needs a token with the {scope} scope.</p>
+<a href="https://gitlab.com/-/user_settings/personal_access_tokens" target="_blank" rel="noopener noreferrer" class="external-link">t:Create a GitLab personal access token →</a>
 </div>
 <div class="documentation-link">
 <x-informationoutline size="20">
 </x-informationoutline>
-<a href="https://docs.openregister.nl/user-guide/configuration/api-tokens" target="_blank" rel="noopener noreferrer">View complete documentation on obtaining and configuring API tokens</a>
+<a href="https://docs.openregister.nl/user-guide/configuration/api-tokens" target="_blank" rel="noopener noreferrer">t:Full documentation on getting and configuring API tokens</a>
 </div>
 </div>
 </slot-default>
 </x-settingscard>
-<x-settingscard title="t:GitHub Personal Access Token" icon="🔐" collapsible="false">
+<x-settingscard title="t:GitHub personal access token" icon="🔐" collapsible="false">
 <slot-default>
 <div class="token-config">
 <div class="token-field-group">
-<label for="github-token">GitHub Token</label>
+<label for="github-token">t:GitHub token</label>
 <div class="token-input-row">
 <x-ncpasswordfield id="github-token" modelvalue="" placeholder="ghp_xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx" autocomplete="off">
 <slot-trailing-button-icon>
@@ -789,21 +774,21 @@ exports[`api token configuration renders without tokens 1`] = `
 </x-ncpasswordfield>
 <div class="token-actions">
 <x-ncbutton variant="primary" disabled="true">
-<slot-default>Save Token</slot-default>
+<slot-default>t:Save token</slot-default>
 <slot-icon>
 <x-contentsave size="20">
 </x-contentsave>
 </slot-icon>
 </x-ncbutton>
 <x-ncbutton variant="secondary" disabled="true">
-<slot-default>Test Token</slot-default>
+<slot-default>t:Test token</slot-default>
 <slot-icon>
 <x-testtube size="20">
 </x-testtube>
 </slot-icon>
 </x-ncbutton>
 <x-ncbutton variant="error" disabled="true">
-<slot-default>Clear Token</slot-default>
+<slot-default>t:Clear token</slot-default>
 <slot-icon>
 <x-delete size="20">
 </x-delete>
@@ -813,7 +798,7 @@ exports[`api token configuration renders without tokens 1`] = `
 </div>
 <p class="field-hint">
 <x-lockoutline size="16">
-</x-lockoutline>Optional: Required for discovering and publishing configurations to/from GitHub</p>
+</x-lockoutline>t:Optional. Needed to discover and publish configurations on GitHub.</p>
 </div>
 </div>
 </slot-default>
@@ -822,11 +807,11 @@ exports[`api token configuration renders without tokens 1`] = `
 </x-github>
 </slot-icon>
 </x-settingscard>
-<x-settingscard title="t:GitLab Personal Access Token" icon="🔐" collapsible="false">
+<x-settingscard title="t:GitLab personal access token" icon="🔐" collapsible="false">
 <slot-default>
 <div class="token-config">
 <div class="token-field-group">
-<label for="gitlab-token">GitLab Token</label>
+<label for="gitlab-token">t:GitLab token</label>
 <div class="token-input-row">
 <x-ncpasswordfield id="gitlab-token" modelvalue="" placeholder="glpat-xxxxxxxxxxxxxxxxxxxx" autocomplete="off">
 <slot-trailing-button-icon>
@@ -836,21 +821,21 @@ exports[`api token configuration renders without tokens 1`] = `
 </x-ncpasswordfield>
 <div class="token-actions">
 <x-ncbutton variant="primary" disabled="true">
-<slot-default>Save Token</slot-default>
+<slot-default>t:Save token</slot-default>
 <slot-icon>
 <x-contentsave size="20">
 </x-contentsave>
 </slot-icon>
 </x-ncbutton>
 <x-ncbutton variant="secondary" disabled="true">
-<slot-default>Test Token</slot-default>
+<slot-default>t:Test token</slot-default>
 <slot-icon>
 <x-testtube size="20">
 </x-testtube>
 </slot-icon>
 </x-ncbutton>
 <x-ncbutton variant="error" disabled="true">
-<slot-default>Clear Token</slot-default>
+<slot-default>t:Clear token</slot-default>
 <slot-icon>
 <x-delete size="20">
 </x-delete>
@@ -860,12 +845,12 @@ exports[`api token configuration renders without tokens 1`] = `
 </div>
 <p class="field-hint">
 <x-lockoutline size="16">
-</x-lockoutline>Optional: Use<code>read_api</code>for discovery, or<code>api</code>for discovery + publishing</p>
+</x-lockoutline>t:Optional. {readScope} is enough for discovery; {fullScope} adds publishing.</p>
 </div>
 <div class="gitlab-url-section">
-<h5>🌐 Custom GitLab Instance (Optional)</h5>
+<h5>🌐 t:Custom GitLab instance (optional)</h5>
 <div class="token-field-group">
-<label for="gitlab-url">GitLab API Base URL</label>
+<label for="gitlab-url">t:GitLab API base URL</label>
 <x-nctextfield id="gitlab-url" modelvalue="" placeholder="https://gitlab.com/api/v4">
 <slot-trailing-button-icon>
 <x-web size="20">
@@ -874,7 +859,7 @@ exports[`api token configuration renders without tokens 1`] = `
 </x-nctextfield>
 <p class="field-hint">
 <x-informationoutline size="16">
-</x-informationoutline>Leave empty to use GitLab.com. For self-hosted GitLab instances, enter your API URL</p>
+</x-informationoutline>t:Empty uses GitLab.com. A self-hosted GitLab instance needs its API URL here.</p>
 </div>
 <div class="token-actions">
 </div>

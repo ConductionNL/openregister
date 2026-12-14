@@ -15,7 +15,7 @@
  *
  * @link https://www.OpenRegister.nl
  *
- * @spec openspec/changes/production-observability/specs/production-observability/spec.md#requirement-register-schema-and-object-count-metrics
+ * @spec openspec/specs/production-observability/spec.md#requirement-register-schema-and-object-count-metrics
  */
 
 declare(strict_types=1);

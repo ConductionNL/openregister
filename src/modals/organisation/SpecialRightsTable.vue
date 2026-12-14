@@ -8,6 +8,9 @@
 				)
 			}}
 		</p>
+		<p v-if="readonly" class="special-rights-readonly" data-testid="special-rights-readonly">
+			{{ t('openregister', 'Only an administrator or the owner of this organisation can change its special rights.') }}
+		</p>
 
 		<table class="rbac-table special-rights-table">
 			<thead>
@@ -33,7 +36,8 @@
 							label="name"
 							trackBy="id"
 							:multiple="true"
-							:placeholder="t('openregister', 'Select groups...')"
+							:disabled="readonly"
+							:placeholder="t('openregister', 'Select groups…')"
 							@update:modelValue="
 								$emit('update', { right: row.right, groups: $event })
 							" />
@@ -70,6 +74,8 @@ export default {
 		selected: { type: Object, required: true },
 		groups: { type: Array, required: true },
 		narrowed: { type: Object, default: () => ({}) },
+		/** Shown, not editable: the caller is neither an administrator nor the owner. */
+		readonly: { type: Boolean, default: false },
 	},
 
 	emits: ['update'],
@@ -96,7 +102,7 @@ export default {
 		 *
 		 * @param {object} row The right
 		 * @return {Array<object>} The options
-		 * @spec openspec/changes/special-right-to-manage-grants/specs/object-ownership/spec.md
+		 * @spec openspec/specs/object-ownership/spec.md
 		 */
 		optionsFor(row) {
 			return row.allowsEveryone === false ? this.groups : this.options
@@ -107,7 +113,7 @@ export default {
 		 *
 		 * @param {object} row The right
 		 * @return {Array<object>} The entries
-		 * @spec openspec/changes/special-right-to-manage-grants/specs/object-ownership/spec.md
+		 * @spec openspec/specs/object-ownership/spec.md
 		 */
 		narrowedOf(row) {
 			return Array.isArray(this.narrowed[row.right]) ? this.narrowed[row.right] : []

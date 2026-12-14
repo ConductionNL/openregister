@@ -17,7 +17,7 @@
  *
  * @link https://www.OpenRegister.nl
  *
- * @spec openspec/changes/property-explicit-reveal/specs/row-field-level-security/spec.md
+ * @spec openspec/specs/row-field-level-security/spec.md
  */
 
 declare(strict_types=1);
@@ -31,7 +31,7 @@ use OCA\OpenRegister\Db\Schema;
  *
  * Built and consumed by ExplicitRevealMasker only; it never leaves that class.
  *
- * @spec openspec/changes/property-explicit-reveal/specs/row-field-level-security/spec.md
+ * @spec openspec/specs/row-field-level-security/spec.md
  */
 final class RevealMaskRun {
 	/**

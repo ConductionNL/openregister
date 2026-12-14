@@ -40,6 +40,7 @@ use OCA\OpenRegister\Service\Object\SaveObject\ReferenceExistence;
 use PHPUnit\Framework\MockObject\MockObject;
 use OCA\OpenRegister\Db\ObjectEntity;
 use OCA\OpenRegister\Service\Object\SaveObject;
+use OCA\OpenRegister\Service\Object\SaveObject\SaveHelperMemo;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 use ReflectionProperty;
@@ -74,6 +75,10 @@ use ReflectionProperty;
  * @uses \OCA\OpenRegister\Kernel\Contracts\Value\SavePolicy
  * @uses \OCA\OpenRegister\Service\Object\RowFailure
  * @uses \OCA\OpenRegister\Service\Object\SaveObject\StreamingSave
+ * @uses \OCA\OpenRegister\Contract\ObjectFindTarget
+ * @uses \OCA\OpenRegister\Contract\ObjectSaveOptions
+ * @uses \OCA\OpenRegister\Contract\SaveActor
+ * @uses \OCA\OpenRegister\Contract\SavePolicy
  */
 class SaveObjectStreamingOutcomeTest extends TestCase {
 
@@ -85,7 +90,9 @@ class SaveObjectStreamingOutcomeTest extends TestCase {
 	private function streamingHandler(): SaveObject {
 		$handler = $this->createPartialMock(SaveObject::class, ['saveObject']);
 		$existence = (new \ReflectionClass(ReferenceExistence::class))->newInstanceWithoutConstructor();
-		(new ReflectionProperty(SaveObject::class, 'referenceExistence'))->setValue($handler, $existence);
+		$memo = new SaveHelperMemo();
+		$memo->referenceExistence = $existence;
+		(new ReflectionProperty(SaveObject::class, 'memo'))->setValue($handler, $memo);
 
 		return $handler;
 	}//end streamingHandler()
@@ -339,7 +346,7 @@ class SaveObjectStreamingOutcomeTest extends TestCase {
 	 */
 	public function testReferenceCacheGrowthCountsAsMissesAndNoGrowthAsAHit(): void {
 		$handler = $this->streamingHandler();
-		$existence = (new ReflectionProperty(SaveObject::class, 'referenceExistence'))->getValue($handler);
+		$existence = (new ReflectionProperty(SaveObject::class, 'memo'))->getValue($handler)->referenceExistence;
 		$cache = new ReflectionProperty(ReferenceExistence::class, 'verdicts');
 		$growth = [2, 0, 1];
 		$call = 0;

@@ -22,6 +22,7 @@ declare(strict_types=1);
 
 namespace OCA\OpenRegister\Db\MagicMapper;
 
+use OCA\OpenRegister\Db\ObjectEntity;
 use OCA\OpenRegister\Db\Schema;
 use Psr\Log\LoggerInterface;
 
@@ -45,7 +46,7 @@ use Psr\Log\LoggerInterface;
  * loss visible, which is the whole difference between a schema that needs a
  * property added and a field that quietly evaporates.
  *
- * @spec openspec/changes/or-silent-field-loss/specs/silent-field-loss/spec.md
+ * @spec openspec/specs/silent-field-loss/spec.md
  */
 final class MagicDroppedProperties {
 	/**
@@ -67,7 +68,7 @@ final class MagicDroppedProperties {
 	 *
 	 * @param LoggerInterface $logger Receives the warning.
 	 *
-	 * @spec openspec/changes/or-silent-field-loss/specs/silent-field-loss/spec.md
+	 * @spec openspec/specs/silent-field-loss/spec.md
 	 */
 	public function __construct(private readonly LoggerInterface $logger) {
 	}//end __construct()
@@ -86,7 +87,7 @@ final class MagicDroppedProperties {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/or-silent-field-loss/specs/silent-field-loss/spec.md
+	 * @spec openspec/specs/silent-field-loss/spec.md
 	 */
 	public function report(array $data, Schema $schema): void {
 		$schemaKey = (string)($schema->getId() ?? $schema->getSlug() ?? '');
@@ -98,6 +99,42 @@ final class MagicDroppedProperties {
 		$this->reported[$schemaKey] = ($this->reported[$schemaKey] ?? []) + array_fill_keys($fresh, true);
 		$this->warn(dropped: array_values($fresh), schema: $schema);
 	}//end report()
+
+	/**
+	 * The entity as it was stored: without the user data keys its schema does not declare.
+	 *
+	 * The row never holds them, so an entity handed back after the write must
+	 * not either: a create answered with a key the next read does not return
+	 * told the caller a write succeeded that did not (#3673).
+	 *
+	 * @param ObjectEntity $entity The entity just written.
+	 * @param Schema       $schema The schema it was written to.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/silent-field-loss/spec.md
+	 */
+	public function forgetOn(ObjectEntity $entity, Schema $schema): void {
+		// A schema that declares nothing is left alone: an empty list more often
+		// means properties that were not loaded than a schema that stores nothing.
+		$declared = $schema->getProperties();
+		if ($declared === []) {
+			return;
+		}
+
+		$data    = $entity->getObject();
+		$dropped = $this->undeclared(data: $data, declared: $declared);
+		if ($dropped === []) {
+			return;
+		}
+
+		// The getter puts the uuid in front as `id`; it does so again on every read.
+		if (($data['id'] ?? null) === $entity->getUuid()) {
+			unset($data['id']);
+		}
+
+		$entity->setObject(array_diff_key($data, array_flip($dropped)));
+	}//end forgetOn()
 
 	/**
 	 * The user data keys the schema does not declare.

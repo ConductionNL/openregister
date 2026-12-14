@@ -61,6 +61,10 @@ use OCA\OpenRegister\Db\Tenancy\TenancyServices;
  * @uses \OCA\OpenRegister\Service\WritePhase
  * @uses \OCA\OpenRegister\Db\Tenancy\OrganisationFilterTrait
  * @uses \OCA\OpenRegister\Db\Tenancy\TenancyIdentityTrait
+ * @uses \OCA\OpenRegister\Db\SchemaMapper\SchemaListAnswerCache
+ * @uses \OCA\OpenRegister\Db\SchemaMapper\SchemaRequestMemo
+ * @uses \OCA\OpenRegister\Db\Schema\ConfigurationCheck
+ * @uses \OCA\OpenRegister\Db\MagicMapper\MagicCatalogueCache
  */
 class SchemaMapperIdentifierArmsTest extends TestCase {
 	use RecordingQueryBuilderTrait;

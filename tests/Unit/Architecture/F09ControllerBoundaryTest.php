@@ -95,13 +95,13 @@ final class F09ControllerBoundaryTest extends TestCase {
 	public function testTheIntegrationRegistrarStillRegistersBothControllers(): void {
 		$direct = new RecordingRegistrationContext();
 		IntegrationControllersRegistrar::register(context: $direct);
-		$this->assertSame(expected: [IntegrationsController::class, ObjectIntegrationsController::class], actual: $direct->services);
+		$this->assertSame([IntegrationsController::class, ObjectIntegrationsController::class], $direct->services);
 
 		$context = new RecordingRegistrationContext();
 		IntegrationRegistrar::register(context: $context);
 		$this->assertSame(
-			expected: [IntegrationsController::class, ObjectIntegrationsController::class],
-			actual: array_values(array_intersect($context->services, [IntegrationsController::class, ObjectIntegrationsController::class]))
+			[IntegrationsController::class, ObjectIntegrationsController::class],
+			array_values(array_intersect($context->services, [IntegrationsController::class, ObjectIntegrationsController::class]))
 		);
 	}//end testTheIntegrationRegistrarStillRegistersBothControllers()
 
@@ -112,7 +112,7 @@ final class F09ControllerBoundaryTest extends TestCase {
 	 */
 	public function testTheOperationsConsoleStaysAlwaysReachable(): void {
 		foreach ([OperationsConsoleController::class, OperationsMaintenanceController::class, OperationsConsistencyController::class, OperationsDependenciesController::class] as $class) {
-			$this->assertTrue(condition: is_subclass_of($class, MaintenanceReachableInterface::class), message: $class.' must carry the maintenance-reachable marker.');
+			$this->assertTrue(is_subclass_of($class, MaintenanceReachableInterface::class), $class.' must carry the maintenance-reachable marker.');
 		}
 	}//end testTheOperationsConsoleStaysAlwaysReachable()
 
@@ -132,7 +132,7 @@ final class F09ControllerBoundaryTest extends TestCase {
 			}
 		}
 
-		$this->assertSame(expected: [], actual: $naming, message: 'Build or list it inside lib/Controller instead.');
+		$this->assertSame([], $naming, 'Build or list it inside lib/Controller instead.');
 	}//end testNoOutsideFileNamesTheClass()
 
 	/**

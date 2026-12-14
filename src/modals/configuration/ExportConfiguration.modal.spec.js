@@ -12,7 +12,7 @@ import { mount } from '@vue/test-utils'
 import ExportConfiguration from './ExportConfiguration.vue'
 
 jest.mock('@nextcloud/axios', () => ({ __esModule: true, default: jest.fn() }))
-jest.mock('@nextcloud/l10n', () => ({ translate: (app, text) => text }))
+jest.mock('@nextcloud/l10n', () => ({ translate: (app, text, vars = {}) => text.replace(/\{(\w+)\}/g, (m, k) => (k in vars ? vars[k] : m)) }))
 jest.mock('@nextcloud/router', () => ({ generateUrl: (path) => `/index.php${path}` }))
 // The compiled component binds `@nextcloud/vue` and `vue` to one variable, so
 // the library stand-ins have to be reachable through `vue` as well.
@@ -126,8 +126,8 @@ describe('ExportConfiguration modal', () => {
 	it('asks to export the selected configuration', () => {
 		const wrapper = modal()
 
-		expect(wrapper.findComponent({ name: 'NcDialog' }).props('title')).toBe(
-			'Export Configuration',
+		expect(wrapper.findComponent({ name: 'NcDialog' }).props('name')).toBe(
+			'Export configuration',
 		)
 		expect(wrapper.find('.formContainer p').text()).toBe('Export configuration "Base"?')
 		expect(wrapper.findComponent({ name: 'NcNoteCard' }).exists()).toBe(false)
@@ -170,7 +170,7 @@ describe('ExportConfiguration modal', () => {
 		await settle()
 
 		expect(axios).toHaveBeenCalledWith({
-			url: '/index.php/apps/openregister/api/configurations/5/export',
+			url: '/index.php/apps/openregister/api/v1/configurations/5/export',
 			method: 'GET',
 			params: { includeObjects: true },
 			responseType: 'blob',

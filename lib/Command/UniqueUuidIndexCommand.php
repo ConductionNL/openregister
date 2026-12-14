@@ -22,7 +22,6 @@ declare(strict_types=1);
 
 namespace OCA\OpenRegister\Command;
 
-use OCA\OpenRegister\Repair\AddUniqueUuidIndex;
 use OCA\OpenRegister\Service\Object\UniqueUuidIndex;
 use Symfony\Component\Console\Command\Command;
 
@@ -84,6 +83,7 @@ class UniqueUuidIndexCommand extends MagicTableCommand {
 	 * @return void
 	 *
 	 * @spec openspec/specs/magic-table-columns/spec.md
+	 * @spec openspec/changes/openregister-legacy-quality-cleanup/tasks.md
 	 */
 	protected function workOn(MagicTableTarget $target, MagicTableRun $run): void {
 		if ($this->index->isUnique(tableName: $target->tableName) === true) {
@@ -94,7 +94,7 @@ class UniqueUuidIndexCommand extends MagicTableCommand {
 		$duplicates = $this->index->duplicates(tableName: $target->tableName);
 		if ($duplicates !== []) {
 			$run->failed += 1;
-			$run->output->writeln('  <comment>' . AddUniqueUuidIndex::duplicateReport(target: $target, duplicates: $duplicates) . '</comment>');
+			$run->output->writeln('  <comment>' . $target->duplicateUuidReport(duplicates: $duplicates) . '</comment>');
 			return;
 		}
 

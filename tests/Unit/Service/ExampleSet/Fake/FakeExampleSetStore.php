@@ -24,11 +24,19 @@ use OCA\OpenRegister\Kernel\Contracts\ObjectRef;
 use OCA\OpenRegister\Kernel\Contracts\RegisterSchemaRef;
 use OCA\OpenRegister\Service\ExampleSet\ExampleSetStore;
 use OCA\OpenRegister\Service\ExampleSet\ObjectCheck;
+use OCA\OpenRegister\Service\OrganisationContext;
 
 /**
  * Keeps rows in memory, per register and schema.
  */
 class FakeExampleSetStore extends ExampleSetStore {
+	/**
+	 * The organisation context each create ran in (null outside one), in order.
+	 *
+	 * @var array<int, string|null>
+	 */
+	public array $createdFor = [];
+
 	/** @var array<string, array<string, array<string, mixed>>> Rows by "register schema", then id. */
 	public array $rows = [];
 
@@ -220,7 +228,14 @@ class FakeExampleSetStore extends ExampleSetStore {
 		return $this->withLenses(type: $ref->register.' '.$ref->schema, row: ($this->rows[$ref->register.' '.$ref->schema][$ref->id] ?? null));
 	}
 
+	/** @var array<int, string> Types ("register schema") whose every read fails, as a schema whose rows cannot be rendered. */
+	public array $unreadableTypes = [];
+
 	public function readRow(ObjectRef $ref): array {
+		if (in_array($ref->register.' '.$ref->schema, $this->unreadableTypes, true) === true) {
+			return ['row' => null, 'error' => 'the row cannot be rendered'];
+		}
+
 		if (in_array($ref->id, $this->unreadable, true) === true) {
 			return ['row' => null, 'error' => 'database is gone'];
 		}
@@ -229,6 +244,7 @@ class FakeExampleSetStore extends ExampleSetStore {
 	}
 
 	public function create(string $register, string $schema, array $data, ?string $owner = null): array {
+		$this->createdFor[] = OrganisationContext::current();
 		if ($this->offers(register: $register, schema: $schema) === false) {
 			return ['id' => '', 'error' => 'no such schema'];
 		}

@@ -35,7 +35,7 @@
  *
  * @link https://OpenRegister.app
  *
- * @spec openspec/changes/service-hours-and-repeating-reminders/specs/flow-business-timers/spec.md
+ * @spec openspec/specs/flow-business-timers/spec.md
  */
 
 declare(strict_types=1);
@@ -77,7 +77,7 @@ final class ServiceHours {
 	 *
 	 * @return self The empty declaration.
 	 *
-	 * @spec openspec/changes/service-hours-and-repeating-reminders/specs/flow-business-timers/spec.md
+	 * @spec openspec/specs/flow-business-timers/spec.md
 	 */
 	public static function none(): self {
 		return new self(windows: []);
@@ -93,7 +93,7 @@ final class ServiceHours {
 	 *
 	 * @throws FlowTimerValidationException On any refused window, naming the weekday.
 	 *
-	 * @spec openspec/changes/service-hours-and-repeating-reminders/specs/flow-business-timers/spec.md
+	 * @spec openspec/specs/flow-business-timers/spec.md
 	 */
 	public static function fromDeclaration(mixed $value, ServiceHoursDeclaration $declaration): self {
 		if ($value === null || $value === []) {
@@ -108,7 +108,7 @@ final class ServiceHours {
 	 *
 	 * @return bool True when the calendar keeps service hours.
 	 *
-	 * @spec openspec/changes/service-hours-and-repeating-reminders/specs/flow-business-timers/spec.md
+	 * @spec openspec/specs/flow-business-timers/spec.md
 	 */
 	public function areDeclared(): bool {
 		return ($this->windows !== []);
@@ -121,7 +121,7 @@ final class ServiceHours {
 	 *
 	 * @return array<int, array{start: int, end: int}> The windows.
 	 *
-	 * @spec openspec/changes/service-hours-and-repeating-reminders/specs/flow-business-timers/spec.md
+	 * @spec openspec/specs/flow-business-timers/spec.md
 	 */
 	public function forWeekday(int $iso): array {
 		return ($this->windows[$iso] ?? []);
@@ -132,7 +132,7 @@ final class ServiceHours {
 	 *
 	 * @return array<int, array<int, array{start: int, end: int}>> The windows.
 	 *
-	 * @spec openspec/changes/service-hours-and-repeating-reminders/specs/flow-business-timers/spec.md
+	 * @spec openspec/specs/flow-business-timers/spec.md
 	 */
 	public function all(): array {
 		return $this->windows;
@@ -145,7 +145,7 @@ final class ServiceHours {
 	 *
 	 * @return int The open minutes.
 	 *
-	 * @spec openspec/changes/service-hours-and-repeating-reminders/specs/flow-business-timers/spec.md
+	 * @spec openspec/specs/flow-business-timers/spec.md
 	 */
 	public function minutesOn(int $iso): int {
 		$minutes = 0;
@@ -166,7 +166,7 @@ final class ServiceHours {
 	 *
 	 * @return float The hours, or 0.0 when no windows are declared.
 	 *
-	 * @spec openspec/changes/service-hours-and-repeating-reminders/specs/flow-business-timers/spec.md
+	 * @spec openspec/specs/flow-business-timers/spec.md
 	 */
 	public function derivedHoursPerWorkingDay(): float {
 		if ($this->areDeclared() === false) {

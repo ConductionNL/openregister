@@ -19,7 +19,7 @@
 
 declare(strict_types=1);
 
-namespace Unit\Service\SchemaImport;
+namespace OCA\OpenRegister\Tests\Unit\Service\SchemaImport;
 
 use OCA\OpenRegister\Exception\SchemaImportException;
 use OCA\OpenRegister\Service\SchemaImport\ImportOptions;
@@ -147,5 +147,16 @@ class SchemaOrgImporterTest extends TestCase {
 	public function testImportByIriReference(): void {
 		$result = $this->importer->import('https://schema.org/Person', new ImportOptions(propertySubset: ['email']));
 		$this->assertSame('Person', $result->title);
+	}
+
+	public function testTheRootClassIsDiscoveredWithoutAParent(): void {
+		$things = array_values(array_filter($this->importer->discover('thing'), static fn (array $c): bool => $c['label'] === 'Thing'));
+
+		$this->assertCount(1, $things);
+		$this->assertNull($things[0]['parent']);
+	}
+
+	public function testTheSnapshotVersionIsTheSnapshotsOwn(): void {
+		$this->assertSame('test-version', $this->importer->snapshotVersion());
 	}
 }

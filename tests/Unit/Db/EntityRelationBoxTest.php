@@ -28,6 +28,7 @@ use PHPUnit\Framework\TestCase;
 /**
  * @covers \OCA\OpenRegister\Db\EntityRelation
  * @uses   \OCA\OpenRegister\Db\EntityRelation\EntityRelationFieldTypes
+ * @uses \OCA\OpenRegister\Db\TypedFieldsJson
  */
 final class EntityRelationBoxTest extends TestCase {
 

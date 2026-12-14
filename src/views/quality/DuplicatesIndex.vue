@@ -2,7 +2,7 @@
 	<NcAppContent>
 		<div class="viewContainer">
 			<QualityPageFrame
-				:title="t('openregister', 'Duplicate Candidates')"
+				:title="t('openregister', 'Duplicate candidates')"
 				:description="t('openregister', 'Candidate duplicate pairs detected for a register and schema. Launch the merge wizard on a pair to review and execute a reversible merge.')"
 				:selectDescription="t('openregister', 'Choose a register and schema above to see its duplicate candidates.')"
 				:empty="duplicates.length === 0"

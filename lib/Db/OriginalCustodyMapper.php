@@ -17,7 +17,7 @@
  *
  * @link https://OpenRegister.app
  *
- * @spec openspec/changes/redaction-release-safeguards/specs/redaction-output-guarantee/spec.md#requirement-the-unredacted-originals-custody-is-stated-and-its-deletion-scheduled-req-rrs-005
+ * @spec openspec/specs/redaction-output-guarantee/spec.md#requirement-the-unredacted-originals-custody-is-stated-and-its-deletion-scheduled-req-rrs-005
  */
 
 declare(strict_types=1);
@@ -34,7 +34,7 @@ use OCP\IDBConnection;
  *
  * @template-extends QBMapper<OriginalCustody>
  *
- * @spec openspec/changes/redaction-release-safeguards/specs/redaction-output-guarantee/spec.md#requirement-the-unredacted-originals-custody-is-stated-and-its-deletion-scheduled-req-rrs-005
+ * @spec openspec/specs/redaction-output-guarantee/spec.md#requirement-the-unredacted-originals-custody-is-stated-and-its-deletion-scheduled-req-rrs-005
  */
 class OriginalCustodyMapper extends QBMapper {
 
@@ -54,7 +54,7 @@ class OriginalCustodyMapper extends QBMapper {
 	 *
 	 * @return OriginalCustody|null The row, or null when none was written.
 	 *
-	 * @spec openspec/changes/redaction-release-safeguards/specs/redaction-output-guarantee/spec.md#requirement-the-unredacted-originals-custody-is-stated-and-its-deletion-scheduled-req-rrs-005
+	 * @spec openspec/specs/redaction-output-guarantee/spec.md#requirement-the-unredacted-originals-custody-is-stated-and-its-deletion-scheduled-req-rrs-005
 	 */
 	public function findLatestForFile(int $fileId): ?OriginalCustody {
 		$qb = $this->db->getQueryBuilder();
@@ -82,7 +82,7 @@ class OriginalCustodyMapper extends QBMapper {
 	 *
 	 * @return list<OriginalCustody> The rows.
 	 *
-	 * @spec openspec/changes/redaction-release-safeguards/specs/redaction-output-guarantee/spec.md#requirement-the-unredacted-originals-custody-is-stated-and-its-deletion-scheduled-req-rrs-005
+	 * @spec openspec/specs/redaction-output-guarantee/spec.md#requirement-the-unredacted-originals-custody-is-stated-and-its-deletion-scheduled-req-rrs-005
 	 */
 	public function findDue(DateTimeInterface $now, int $limit = 200): array {
 		$qb = $this->db->getQueryBuilder();

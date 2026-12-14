@@ -8,8 +8,7 @@
                 "attempt": 1,
                 "timestamp": "<now>",
                 "transport": "rest_api",
-                "outcome": "failed",
-                "error": null
+                "outcome": "failed"
             }
         ]
     },

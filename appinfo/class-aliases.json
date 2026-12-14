@@ -1026,6 +1026,16 @@
 			"eager": false,
 			"service": true
 		},
+		"OCA\\OpenRegister\\Controller\\WooReportController": {
+			"class": "OCA\\OpenRegister\\Search\\Controller\\WooReportController",
+			"eager": false,
+			"service": true
+		},
+		"OCA\\OpenRegister\\Controller\\ODataController": {
+			"class": "OCA\\OpenRegister\\Search\\Controller\\ODataController",
+			"eager": false,
+			"service": true
+		},
 		"OCA\\OpenRegister\\Controller\\ContactSearchController": {
 			"class": "OCA\\OpenRegister\\Search\\Controller\\ContactSearchController",
 			"eager": false,
@@ -1043,6 +1053,11 @@
 		},
 		"OCA\\OpenRegister\\Controller\\GraphQLController": {
 			"class": "OCA\\OpenRegister\\Search\\Controller\\GraphQLController",
+			"eager": false,
+			"service": true
+		},
+		"OCA\\OpenRegister\\Controller\\GeoController": {
+			"class": "OCA\\OpenRegister\\Search\\Controller\\GeoController",
 			"eager": false,
 			"service": true
 		},
@@ -1373,11 +1388,6 @@
 		},
 		"OCA\\OpenRegister\\Service\\File\\Pdf\\Fallback\\NcOfficeConverterInterface": {
 			"class": "OCA\\OpenRegister\\Files\\Service\\File\\Pdf\\Fallback\\NcOfficeConverterInterface",
-			"eager": false,
-			"service": true
-		},
-		"OCA\\OpenRegister\\Service\\File\\Pdf\\Fallback\\PdfOdtFallbackOrchestrator": {
-			"class": "OCA\\OpenRegister\\Files\\Service\\File\\Pdf\\Fallback\\PdfOdtFallbackOrchestrator",
 			"eager": false,
 			"service": true
 		},

@@ -70,6 +70,7 @@ final class AnonymisationLogSerialisationGoldenTest extends TestCase {
 				'steps' => null,
 				'verification' => ['verdict' => 'clean'],
 				'detector' => null,
+				'profile' => null,
 				'created' => '2026-03-04T05:06:07+01:00',
 			],
 			$log->jsonSerialize()

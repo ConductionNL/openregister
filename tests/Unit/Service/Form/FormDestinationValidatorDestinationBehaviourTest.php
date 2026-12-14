@@ -128,6 +128,19 @@ class FormDestinationValidatorDestinationBehaviourTest extends TestCase {
 		);
 	}//end testTheAudienceMustBeAllowedToCreate()
 
+	public function testAPortalSystemBindingMayTargetADestinationClosedToThePublic(): void {
+		$closed = $this->schema([], [], null, ['create' => ['dossiq-medewerkers', 'dossiq-background-service']]);
+
+		$this->assertSame([], $this->judge([], $closed, 'portal-system'));
+		$this->assertSame(['destination-not-public'], self::codes($this->judge([], $closed, 'public')));
+	}//end testAPortalSystemBindingMayTargetADestinationClosedToThePublic()
+
+	public function testAPortalSystemBindingStillMayNotTargetAStagingSchema(): void {
+		$staging = $this->schema([], [], ['staging' => true], ['create' => ['admin']]);
+
+		$this->assertSame(['destination-is-staging'], self::codes($this->judge([], $staging, 'portal-system')));
+	}//end testAPortalSystemBindingStillMayNotTargetAStagingSchema()
+
 	public function testAnInternalFormSkipsTheAudienceCheck(): void {
 		$this->assertSame([], $this->judge([], $this->schema([], [], null, ['create' => ['admin']])));
 	}//end testAnInternalFormSkipsTheAudienceCheck()
@@ -276,6 +289,29 @@ class FormDestinationValidatorDestinationBehaviourTest extends TestCase {
 		$this->assertSame(['f-none'], array_column($findings, 'field'));
 		$this->assertSame(['property-unknown'], self::codes($findings));
 	}//end testWithExtrasAllowedOnlyAFieldWithoutAPropertyIsUnknown()
+
+	public function testAnExtendingFormAcceptsAFieldItsSchemaDoesNotDeclare(): void {
+		$schema = $this->schema(
+			[
+				'title' => [
+					'type' => 'string',
+					'x-openregister-extends-form' => ['values' => ['mode' => 'array', 'arrayKey' => 'answers', 'nameKey' => 'name', 'valueKey' => 'value']],
+				],
+				'answers' => ['type' => 'array', 'items' => ['type' => 'object', 'properties' => ['value' => ['type' => 'string']]]],
+			]
+		);
+		$fields = [
+			['field' => 'f-extra', 'property' => 'favouriteColour', 'type' => 'text'],
+			['field' => 'f-meta', 'property' => '@self', 'type' => 'text'],
+			['field' => 'f-none', 'type' => 'text'],
+		];
+
+		$findings = $this->judge(['fields' => $fields], $schema);
+
+		// The undeclared answer lands as an entry in `answers`; a reserved name and an empty property still do not.
+		$this->assertSame(['f-meta', 'f-none'], array_column($findings, 'field'));
+		$this->assertSame(['property-unknown', 'property-unknown'], self::codes($findings));
+	}//end testAnExtendingFormAcceptsAFieldItsSchemaDoesNotDeclare()
 
 	/**
 	 * Judge a mapping against a schema, for the given audience.

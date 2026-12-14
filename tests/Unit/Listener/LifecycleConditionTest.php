@@ -28,7 +28,7 @@
 
 declare(strict_types=1);
 
-namespace Unit\Listener;
+namespace OCA\OpenRegister\Tests\Unit\Listener;
 
 use OCA\OpenRegister\Db\ObjectEntity;
 use OCA\OpenRegister\Db\Schema;
@@ -72,7 +72,7 @@ class LifecycleConditionTest extends TestCase {
 		return new \OCA\OpenRegister\Service\Rules\ConditionDialect(
 			ast: new \OCA\OpenRegister\Service\Calculation\CalculationEvaluator(
 				placeholders: new \OCA\OpenRegister\Search\Service\Search\PlaceholderResolver(
-					userSession: $this->createMock(originalClassName: \OCP\IUserSession::class)
+					userSession: $this->createMock(\OCP\IUserSession::class)
 				)
 			)
 		);
@@ -131,7 +131,7 @@ class LifecycleConditionTest extends TestCase {
 				dialect: new \OCA\OpenRegister\Service\Rules\ConditionDialect(
 					ast: new \OCA\OpenRegister\Service\Calculation\CalculationEvaluator(
 						placeholders: new \OCA\OpenRegister\Search\Service\Search\PlaceholderResolver(
-							userSession: $this->createMock(originalClassName: \OCP\IUserSession::class)
+							userSession: $this->createMock(\OCP\IUserSession::class)
 						)
 					)
 				)
@@ -242,7 +242,7 @@ class LifecycleConditionTest extends TestCase {
 				dialect: new \OCA\OpenRegister\Service\Rules\ConditionDialect(
 					ast: new \OCA\OpenRegister\Service\Calculation\CalculationEvaluator(
 						placeholders: new \OCA\OpenRegister\Search\Service\Search\PlaceholderResolver(
-							userSession: $this->createMock(originalClassName: \OCP\IUserSession::class)
+							userSession: $this->createMock(\OCP\IUserSession::class)
 						)
 					)
 				)
@@ -497,12 +497,12 @@ class LifecycleConditionTest extends TestCase {
 		$listener = new LifecycleValidationListener(
 			new LifecycleTransitionAccess(new \OCA\OpenRegister\Listener\LifecycleEditReader(new \OCA\OpenRegister\Service\Lifecycle\SchemaReading($this->schemaMapper, $this->logger), new \OCA\OpenRegister\Service\Lifecycle\LifecycleTransitionResolver($context)), $this->userSession, $this->permissionHandler),
 			new LifecycleTransitionChecks(new LifecycleGuardRegistry(new \OCA\OpenRegister\Service\Lifecycle\ContainerLookup($this->guardContainer,
-				$this->createMock(originalClassName: IServerContainer::class),
+				$this->createMock(IServerContainer::class),
 				$this->logger)), new LifecycleConditionEvaluator(new LifecycleConditionReporting($this->l10n, $this->logger), new \OCA\OpenRegister\Service\Lifecycle\LifecycleRuleCheck($this->realConditionDialect(), new \OCA\OpenRegister\Service\Lifecycle\LifecycleRuleCaller($this->userSession, $this->groupManager))), new \OCA\OpenRegister\Service\Rules\ConditionTracer(
 				dialect: new \OCA\OpenRegister\Service\Rules\ConditionDialect(
 					ast: new \OCA\OpenRegister\Service\Calculation\CalculationEvaluator(
 						placeholders: new \OCA\OpenRegister\Search\Service\Search\PlaceholderResolver(
-							userSession: $this->createMock(originalClassName: \OCP\IUserSession::class)
+							userSession: $this->createMock(\OCP\IUserSession::class)
 						)
 					)
 				)

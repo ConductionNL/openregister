@@ -62,7 +62,9 @@ final class FlowVersionBackfillTally {
 	public function record(array $result): void {
 		if ($result['published'] === true) {
 			$this->published++;
-		} else {
+		}
+
+		if ($result['published'] !== true) {
 			$this->skipped++;
 		}
 

@@ -29,13 +29,15 @@ use RuntimeException;
  * The audit report lists the trail newest first with the spec's columns and a summary counted from
  * the same rows (rapportage-bi-export, audit report generation).
  *
- * @spec openspec/changes/rapportage-bi-export/specs/rapportage-bi-export/spec.md#requirement-the-system-must-support-audit-report-generation
+ * @spec openspec/specs/rapportage-bi-export/spec.md#requirement-the-system-must-support-audit-report-generation
  */
 #[CoversClass(AuditReport::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Object\ObjectNamesByUuid::class)]
 #[UsesClass(AuditTrail::class)]
 #[UsesClass(AuditTrailCriteria::class)]
 #[UsesClass(ObjectEntity::class)]
 #[UsesClass(ObjectFindOptions::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Contract\ObjectFindOptions::class)]
 final class AuditReportTest extends TestCase {
 
 	/** @var array<int, array{filters: array<string, mixed>, ceiling: int}> */
@@ -49,7 +51,7 @@ final class AuditReportTest extends TestCase {
 	 * @param array<string, string>   $names     Object names by uuid; an absent uuid is a gone object.
 	 * @param bool                    $truncated Whether the trail says it was cut.
 	 */
-	private function report(array $entries, array $names = [], bool $truncated = false): AuditReport {
+	private function report(array $entries, array $names = [], bool $truncated = false, ?\OCA\OpenRegister\Db\MagicMapper\MagicCrossTableReaderInterface $tables = null): AuditReport {
 		$trail = $this->createMock(AuditTrailPageQueryInterface::class);
 		$trail->method('collect')->willReturnCallback(
 			function (AuditTrailCriteria $criteria, int $ceiling) use ($entries, $truncated): array {
@@ -77,7 +79,40 @@ final class AuditReportTest extends TestCase {
 			}
 		);
 
-		return new AuditReport(trail: $trail, objects: $objects);
+		$names = null;
+		if ($tables !== null) {
+			$names = new \OCA\OpenRegister\Service\Object\ObjectNamesByUuid(tables: $tables);
+		}
+
+		return new AuditReport(trail: $trail, objects: $objects, names: $names);
+	}
+
+	/**
+	 * A cross-table reader that answers the named objects that exist.
+	 *
+	 * @param array<string, string> $names Object names by uuid.
+	 * @param array<int, mixed>     $asked Collects the uuid lists asked for.
+	 */
+	private function tables(array $names, array &$asked): \OCA\OpenRegister\Db\MagicMapper\MagicCrossTableReaderInterface {
+		$tables = $this->createMock(\OCA\OpenRegister\Db\MagicMapper\MagicCrossTableReaderInterface::class);
+		$tables->method('findMultipleAcrossAllMagicTables')->willReturnCallback(
+			function (array $uuids, bool $includeDeleted = false) use ($names, &$asked): array {
+				$asked[] = [$uuids, $includeDeleted];
+				$found = [];
+				foreach ($uuids as $uuid) {
+					if (isset($names[$uuid]) === true) {
+						$object = new ObjectEntity();
+						$object->setUuid($uuid);
+						$object->setName($names[$uuid]);
+						$found[] = $object;
+					}
+				}
+
+				return $found;
+			}
+		);
+
+		return $tables;
 	}
 
 	private static function entry(int $id, string $created, string $action, string $object, string $user = 'medewerker-1', ?array $changed = null): AuditTrail {
@@ -184,6 +219,39 @@ final class AuditReportTest extends TestCase {
 		$this->assertSame(['', '', 'A', 'A'], array_column($report['entries'], 'objectName'));
 	}
 
+	public function testTheNamesAreReadInOneReadAcrossTheTablesWithTheSameAnswer(): void {
+		$asked = [];
+		$report = $this->report(
+			entries: [
+				self::entry(id: 1, created: '2026-03-01', action: 'read', object: 'obj-a'),
+				self::entry(id: 2, created: '2026-03-02', action: 'read', object: 'obj-a'),
+				self::entry(id: 3, created: '2026-03-03', action: 'delete', object: 'gone'),
+				self::entry(id: 4, created: '2026-03-04', action: 'read', object: 'obj-b'),
+			],
+			names: ['obj-a' => 'A', 'obj-b' => 'B'],
+			tables: $this->tables(names: ['obj-a' => 'A', 'obj-b' => 'B'], asked: $asked)
+		)->build(registerId: null, userId: null, from: null, to: null);
+
+		$this->assertSame([], $this->finds, 'No find per object.');
+		$this->assertSame([[['obj-a', 'gone', 'obj-b'], false]], $asked);
+		$this->assertSame(['B', '', 'A', 'A'], array_column($report['entries'], 'objectName'));
+		$this->assertSame(['A', '', 'B'], array_column($report['summary']['mostActiveObjects'], 'objectName'));
+	}
+
+	public function testAFailingCrossTableReadFallsBackToOneFindPerObject(): void {
+		$tables = $this->createMock(\OCA\OpenRegister\Db\MagicMapper\MagicCrossTableReaderInterface::class);
+		$tables->method('findMultipleAcrossAllMagicTables')->willThrowException(new RuntimeException('no tables'));
+
+		$report = $this->report(
+			entries: [self::entry(id: 1, created: '2026-03-01', action: 'read', object: 'obj-a')],
+			names: ['obj-a' => 'A'],
+			tables: $tables
+		)->build(registerId: null, userId: null, from: null, to: null);
+
+		$this->assertSame([['obj-a', false, false]], $this->finds);
+		$this->assertSame(['A'], array_column($report['entries'], 'objectName'));
+	}
+
 	public function testATruncatedTrailIsSaid(): void {
 		$report = $this->report(entries: [self::entry(id: 1, created: '2026-03-01', action: 'read', object: 'obj-a')], truncated: true)
 			->build(registerId: null, userId: null, from: null, to: null);
@@ -200,5 +268,21 @@ final class AuditReportTest extends TestCase {
 
 		$this->assertSame(['', '', '', ''], [$row['timestamp'], $row['objectUuid'], $row['changes'], $row['objectName']]);
 		$this->assertSame([], $this->finds, 'No object, no lookup.');
+	}
+
+	public function testAnEntryWithoutAMomentSortsAfterTheDatedOnes(): void {
+		$undated = new AuditTrail();
+		$undated->setId(50);
+		$undated->setAction('lock');
+
+		$report = $this->report(
+			entries: [
+				$undated,
+				self::entry(id: 1, created: '1970-01-02T00:00:00+00:00', action: 'create', object: 'obj-a'),
+			],
+			names: ['obj-a' => 'Melding 1']
+		)->build(registerId: null, userId: null, from: null, to: null);
+
+		$this->assertSame(['create', 'lock'], array_column($report['entries'], 'action'), 'An entry without a moment counts as the oldest.');
 	}
 }

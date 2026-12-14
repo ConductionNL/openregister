@@ -45,6 +45,7 @@ use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 use OCA\OpenRegister\Service\File\FolderAccessCheck;
+use OCA\OpenRegister\Tests\Unit\Support\FolderDenialAuditDispatcher;
 
 /**
  * System-context recognition and managed-folder re-validation.
@@ -94,7 +95,7 @@ class FolderManagementHandlerSystemContextTest extends TestCase {
 			userSession: $this->userSession,
 			groupManager: $this->createMock(IGroupManager::class),
 			logger: $this->createMock(LoggerInterface::class),
-			auditTrailMapper: $this->auditTrailMapper,
+			eventDispatcher: new FolderDenialAuditDispatcher($this->auditTrailMapper, $this->createMock(LoggerInterface::class)),
 			mountCache: $this->mountCache,
 			folderRecorder: $this->createMock(RegisterFolderRecordsInterface::class)
 		);

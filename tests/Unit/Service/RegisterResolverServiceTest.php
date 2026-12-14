@@ -24,7 +24,7 @@
 
 declare(strict_types=1);
 
-namespace Unit\Service;
+namespace OCA\OpenRegister\Tests\Unit\Service;
 
 use OCA\OpenRegister\Db\Organisation;
 use OCA\OpenRegister\Db\Register;
@@ -41,6 +41,7 @@ use OCA\OpenRegister\Service\Resolver\Exception\RegisterNotFoundException;
 use OCA\OpenRegister\Service\Resolver\Exception\SchemaNotFoundException;
 use OCP\AppFramework\Db\DoesNotExistException;
 use OCP\IAppConfig;
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
@@ -125,9 +126,7 @@ class RegisterResolverServiceTest extends TestCase {
 		];
 	}//end idReadCases()
 
-	/**
-	 * @dataProvider idReadCases
-	 */
+	#[DataProvider('idReadCases')]
 	public function testIdReadsShareOneRule(string $stored, ?string $default, ?string $expected): void {
 		$this->appConfig->expects($this->once())->method('getValueString')
 			->with('someapp', 'some_key', '')
@@ -384,6 +383,8 @@ class RegisterResolverServiceTest extends TestCase {
 	public function testResolvePropertyMatchesById(): void {
 		$schema = $this->makeSchema(id: 5, slug: 'extendview');
 		$schema->setProperties([
+			// A definition that is not an array (a hand-edited schema) is skipped, not matched or fatal.
+			'legacy' => 'prop-7',
 			'type' => ['type' => 'string', 'id' => 'prop-7', 'slug' => 'type'],
 			'name' => ['type' => 'string', 'id' => 'prop-8', 'slug' => 'name'],
 		]);

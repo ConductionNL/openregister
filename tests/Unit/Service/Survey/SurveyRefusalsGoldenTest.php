@@ -19,7 +19,7 @@
  *
  * @link https://conduction.nl
  *
- * @spec openspec/changes/survey-object/specs/survey-object/spec.md
+ * @spec openspec/specs/survey-object/spec.md
  */
 
 declare(strict_types=1);

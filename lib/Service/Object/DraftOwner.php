@@ -27,7 +27,7 @@
  *
  * @link https://OpenRegister.app
  *
- * @spec openspec/changes/form-destination-validator/specs/form-destination/spec.md#requirement-a-draft-must-be-able-to-be-owned-by-a-scope-value
+ * @spec openspec/specs/form-destination/spec.md#requirement-a-draft-must-be-able-to-be-owned-by-a-scope-value
  */
 
 declare(strict_types=1);
@@ -41,7 +41,7 @@ use OCP\IUser;
 /**
  * A draft owner value, and the one comparison that decides whether it owns a draft.
  *
- * @spec openspec/changes/form-destination-validator/specs/form-destination/spec.md#requirement-a-draft-must-be-able-to-be-owned-by-a-scope-value
+ * @spec openspec/specs/form-destination/spec.md#requirement-a-draft-must-be-able-to-be-owned-by-a-scope-value
  */
 final class DraftOwner {
 
@@ -79,7 +79,7 @@ final class DraftOwner {
 	 *
 	 * @return self The owner.
 	 *
-	 * @spec openspec/changes/form-destination-validator/specs/form-destination/spec.md#requirement-a-draft-must-be-able-to-be-owned-by-a-scope-value
+	 * @spec openspec/specs/form-destination/spec.md#requirement-a-draft-must-be-able-to-be-owned-by-a-scope-value
 	 */
 	public static function ofUser(IUser $user): self {
 		return new self(value: $user->getUID(), user: $user);
@@ -95,10 +95,10 @@ final class DraftOwner {
 	 *
 	 * @throws InvalidArgumentException When either part is malformed or the value does not fit the owner column.
 	 *
-	 * @spec openspec/changes/form-destination-validator/specs/form-destination/spec.md#requirement-a-draft-must-be-able-to-be-owned-by-a-scope-value
+	 * @spec openspec/specs/form-destination/spec.md#requirement-a-draft-must-be-able-to-be-owned-by-a-scope-value
 	 */
 	public static function scoped(string $scope, string $reference): self {
-		if (preg_match('/^[a-z][a-z0-9-]*$/', $scope) !== 1) {
+		if (preg_match('/^[a-z][a-z0-9-]*$/D', $scope) !== 1) {
 			throw new InvalidArgumentException('A draft owner scope is lower case letters, digits and hyphens.');
 		}
 
@@ -124,7 +124,7 @@ final class DraftOwner {
 	 *
 	 * @throws InvalidArgumentException When the reference is empty or too long.
 	 *
-	 * @spec openspec/changes/form-destination-validator/specs/form-destination/spec.md#requirement-a-draft-must-be-able-to-be-owned-by-a-scope-value
+	 * @spec openspec/specs/form-destination/spec.md#requirement-a-draft-must-be-able-to-be-owned-by-a-scope-value
 	 */
 	public static function portalSubject(string $subjectRef): self {
 		return self::scoped(scope: self::PORTAL_SCOPE, reference: $subjectRef);
@@ -138,7 +138,7 @@ final class DraftOwner {
 	 *
 	 * @return self|null The owner, or null when there is none.
 	 *
-	 * @spec openspec/changes/form-destination-validator/specs/form-destination/spec.md#requirement-a-draft-must-be-able-to-be-owned-by-a-scope-value
+	 * @spec openspec/specs/form-destination/spec.md#requirement-a-draft-must-be-able-to-be-owned-by-a-scope-value
 	 */
 	public static function resolve(?IUser $subject, ?self $owner): ?self {
 		if ($owner !== null || $subject === null) {
@@ -153,7 +153,7 @@ final class DraftOwner {
 	 *
 	 * @return string The value.
 	 *
-	 * @spec openspec/changes/form-destination-validator/specs/form-destination/spec.md#requirement-a-draft-must-be-able-to-be-owned-by-a-scope-value
+	 * @spec openspec/specs/form-destination/spec.md#requirement-a-draft-must-be-able-to-be-owned-by-a-scope-value
 	 */
 	public function value(): string {
 		return $this->value;
@@ -164,7 +164,7 @@ final class DraftOwner {
 	 *
 	 * @return IUser|null The user, or null for a scope value.
 	 *
-	 * @spec openspec/changes/form-destination-validator/specs/form-destination/spec.md#requirement-a-draft-must-be-able-to-be-owned-by-a-scope-value
+	 * @spec openspec/specs/form-destination/spec.md#requirement-a-draft-must-be-able-to-be-owned-by-a-scope-value
 	 */
 	public function user(): ?IUser {
 		return $this->user;
@@ -175,7 +175,7 @@ final class DraftOwner {
 	 *
 	 * @return bool True for a scope value.
 	 *
-	 * @spec openspec/changes/form-destination-validator/specs/form-destination/spec.md#requirement-a-draft-must-be-able-to-be-owned-by-a-scope-value
+	 * @spec openspec/specs/form-destination/spec.md#requirement-a-draft-must-be-able-to-be-owned-by-a-scope-value
 	 */
 	public function isScoped(): bool {
 		return $this->user === null;
@@ -188,7 +188,7 @@ final class DraftOwner {
 	 *
 	 * @return bool True when it is this owner's draft.
 	 *
-	 * @spec openspec/changes/form-destination-validator/specs/form-destination/spec.md#requirement-a-draft-must-be-able-to-be-owned-by-a-scope-value
+	 * @spec openspec/specs/form-destination/spec.md#requirement-a-draft-must-be-able-to-be-owned-by-a-scope-value
 	 */
 	public function owns(ObjectEntity $object): bool {
 		return $object->isDraft() === true && $object->getOwner() === $this->value;

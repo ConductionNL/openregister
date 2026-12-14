@@ -25,11 +25,11 @@ namespace OCA\OpenRegister\Listener;
 use OCA\OpenRegister\Event\ObjectUpdatingEvent;
 use OCA\OpenRegister\Db\ObjectEntity;
 use OCA\OpenRegister\Db\Schema;
-use OCA\OpenRegister\Db\SchemaMapperInterface;
+use OCA\OpenRegister\Service\Lifecycle\LifecycleEdgeResolver;
 use OCA\OpenRegister\Service\Lifecycle\LifecycleTransitionResolverInterface;
 use OCA\OpenRegister\Service\Lifecycle\StateMove;
+use OCA\OpenRegister\Service\Lifecycle\TransitionMove;
 use OCA\OpenRegister\Service\Lifecycle\SchemaReading;
-use Psr\Log\LoggerInterface;
 
 /**
  * Finds an object's lifecycle declaration, and the transition an update amounts to.
@@ -40,33 +40,21 @@ use Psr\Log\LoggerInterface;
  */
 class LifecycleEditReader {
 	/**
-	 * Schema lookup mapper.
-	 *
-	 * @var SchemaMapperInterface
-	 */
-	private readonly SchemaMapperInterface $schemaMapper;
-
-	/**
-	 * Logger for failed lookups.
-	 *
-	 * @var LoggerInterface
-	 */
-	private readonly LoggerInterface $logger;
-
-	/**
 	 * Constructor.
 	 *
 	 * @param SchemaReading                        $schemas            Schema lookup mapper and the logger for failed lookups.
 	 * @param LifecycleTransitionResolverInterface $transitionResolver Decides which declared transition an edit is.
+	 * @param LifecycleEdgeResolver|null           $edgeResolver       Reads an edges lifecycle's transitions off the
+	 *                                                                 object's definition; without it an edges
+	 *                                                                 lifecycle refuses every move.
 	 *
 	 * @spec openspec/specs/object-lifecycle/spec.md
 	 */
 	public function __construct(
-		SchemaReading $schemas,
+		private readonly SchemaReading $schemas,
 		private readonly LifecycleTransitionResolverInterface $transitionResolver,
+		private readonly ?LifecycleEdgeResolver $edgeResolver=null,
 	) {
-		$this->schemaMapper = $schemas->schemaMapper;
-		$this->logger = $schemas->logger;
 	}//end __construct()
 
 	/**
@@ -111,12 +99,44 @@ class LifecycleEditReader {
 
 		$config = ($schema->getConfiguration() ?? []);
 		$annotation = ($config['x-openregister-lifecycle'] ?? null);
-		if (is_array($annotation) === true) {
+		if (is_array($annotation) === false) {
+			return null;
+		}
+
+		return $this->edgesDeclaration(schema: $schema, annotation: $annotation, object: $object);
+	}//end declarationOf()
+
+	/**
+	 * The declaration of a lifecycle block; in edges mode the object's definition's edges stand in for `transitions`.
+	 *
+	 * A block without a non-empty `edges` list is declared as written. Without
+	 * a resolver (a caller that built this reader by hand) the edges cannot be
+	 * read, and that refuses like a missing definition: an edges lifecycle
+	 * never falls open.
+	 *
+	 * @param Schema               $schema     The schema.
+	 * @param array<string, mixed> $annotation Its lifecycle block.
+	 * @param ObjectEntity         $object     The object whose definition is read.
+	 *
+	 * @return LifecycleDeclaration
+	 *
+	 * @spec openspec/specs/object-lifecycle/spec.md
+	 */
+	private function edgesDeclaration(Schema $schema, array $annotation, ObjectEntity $object): LifecycleDeclaration {
+		$edges = ($annotation['edges'] ?? null);
+		if (is_array($edges) === false || $edges === []) {
 			return new LifecycleDeclaration(schema: $schema, annotation: $annotation);
 		}
 
-		return null;
-	}//end declarationOf()
+		$resolved = ['transitions' => [], 'refusal' => LifecycleEdgeResolver::NO_DEFINITION];
+		if ($this->edgeResolver !== null) {
+			$resolved = $this->edgeResolver->transitionsFor(object: $object, edges: $edges);
+		}
+
+		$annotation['transitions'] = $resolved['transitions'];
+
+		return new LifecycleDeclaration(schema: $schema, annotation: $annotation, edgesRefusal: $resolved['refusal']);
+	}//end edgesDeclaration()
 
 	/**
 	 * The declared transition this edit is, or null when none allows it.
@@ -140,6 +160,127 @@ class LifecycleEditReader {
 	}//end attemptOf()
 
 	/**
+	 * The declared transition a committed plain save moved the object along, or null.
+	 *
+	 * Null when the save did not change the lifecycle field to a text value,
+	 * when the engine named the move (it announces its own), when it was the
+	 * system writing declared state, or when no declared transition matches.
+	 * The match is the one the save path judged the move by.
+	 *
+	 * @param ObjectEntity      $saved  The object as stored now.
+	 * @param ObjectEntity|null $stored The object as it was before the save.
+	 *
+	 * @return TransitionMove|null
+	 *
+	 * @spec openspec/specs/object-lifecycle/spec.md
+	 */
+	public function committedMoveOf(ObjectEntity $saved, ?ObjectEntity $stored): ?TransitionMove {
+		if ($stored === null) {
+			return null;
+		}
+
+		$move = $this->stateChangeOf(saved: $saved, stored: $stored);
+		if ($move === null) {
+			return null;
+		}
+
+		return $this->transitionMoveFor(move: $move);
+	}//end committedMoveOf()
+
+	/**
+	 * The declared transition a state change matches, as a committed move, or null when none matches.
+	 *
+	 * @param array{move: StateMove, transitions: array<array-key, mixed>} $move The state change.
+	 *
+	 * @return TransitionMove|null
+	 */
+	private function transitionMoveFor(array $move): ?TransitionMove {
+		$matched = $this->transitionResolver->resolve(transitions: $move['transitions'], move: $move['move']);
+		if ($matched === null) {
+			return null;
+		}
+
+		return new TransitionMove(action: $matched[0], from: $move['move']->from, to: $move['move']->to);
+	}//end transitionMoveFor()
+
+	/**
+	 * A save's change of a declared lifecycle field to a text value, with the transitions that could explain it.
+	 *
+	 * Null as well when the write in flight is the engine's named move or the
+	 * system writing declared state: those announce themselves.
+	 *
+	 * @param ObjectEntity $saved  The object as stored now.
+	 * @param ObjectEntity $stored The object as it was before the save.
+	 *
+	 * @return array{move: StateMove, transitions: array<array-key, mixed>}|null
+	 */
+	private function stateChangeOf(ObjectEntity $saved, ObjectEntity $stored): ?array {
+		$declaration = $this->transitionDeclarationOf(object: $saved);
+		if ($declaration === null) {
+			return null;
+		}
+
+		$field  = $declaration->field();
+		$from   = ($stored->getObject()[$field] ?? null);
+		$target = ($saved->getObject()[$field] ?? null);
+		$uuid   = (string)$saved->getUuid();
+		if ($this->isTextChange(from: $from, target: $target) === false || $this->engineOrSystemWrites(uuid: $uuid) === true) {
+			return null;
+		}
+
+		return [
+			'move' => new StateMove(uuid: $uuid, from: $from, to: $target),
+			'transitions' => (array)$declaration->transitions(),
+		];
+	}//end stateChangeOf()
+
+	/**
+	 * The lifecycle an object declares with judgeable transitions, or null.
+	 *
+	 * Null when it declares none, when its edges could not be read, or when
+	 * it lists no transitions.
+	 *
+	 * @param ObjectEntity $object The object.
+	 *
+	 * @return LifecycleDeclaration|null
+	 */
+	private function transitionDeclarationOf(ObjectEntity $object): ?LifecycleDeclaration {
+		$declaration = $this->declarationOf(object: $object);
+		if ($declaration === null || $declaration->edgesRefusal !== null || $declaration->hasTransitions() === false) {
+			return null;
+		}
+
+		return $declaration;
+	}//end transitionDeclarationOf()
+
+	/**
+	 * Whether a field went from one text value to another, non-empty one.
+	 *
+	 * @param mixed $from   The value before the save.
+	 * @param mixed $target The value after it.
+	 *
+	 * @return bool
+	 *
+	 * @phpstan-assert-if-true string $from
+	 * @phpstan-assert-if-true string $target
+	 */
+	private function isTextChange(mixed $from, mixed $target): bool {
+		return is_string($from) === true && is_string($target) === true && $target !== '' && $from !== $target;
+	}//end isTextChange()
+
+	/**
+	 * Whether the write in flight is the engine's named move or the system writing declared state.
+	 *
+	 * @param string $uuid The object's uuid.
+	 *
+	 * @return bool
+	 */
+	private function engineOrSystemWrites(string $uuid): bool {
+		return $this->transitionResolver->namesTransition(uuid: $uuid) === true
+			|| $this->transitionResolver->writesDeclaredState(uuid: $uuid) === true;
+	}//end engineOrSystemWrites()
+
+	/**
 	 * Whether this edit is the in-flight write of declared state (a seed or example-set refresh).
 	 *
 	 * @param LifecycleEdit $edit The edit.
@@ -151,6 +292,32 @@ class LifecycleEditReader {
 	public function writesDeclaredState(LifecycleEdit $edit): bool {
 		return $this->transitionResolver->writesDeclaredState(uuid: $edit->uuid());
 	}//end writesDeclaredState()
+
+	/**
+	 * Whether this edit is a transition the engine names, a self-transition included.
+	 *
+	 * @param LifecycleEdit $edit The edit.
+	 *
+	 * @return bool
+	 *
+	 * @spec openspec/specs/object-lifecycle/spec.md
+	 */
+	public function namesTransition(LifecycleEdit $edit): bool {
+		return $this->transitionResolver->namesTransition(uuid: $edit->uuid());
+	}//end namesTransition()
+
+	/**
+	 * Whether this edit is a move off the declared transitions an app asked for.
+	 *
+	 * @param LifecycleEdit $edit The edit.
+	 *
+	 * @return bool
+	 *
+	 * @spec openspec/specs/object-lifecycle/spec.md
+	 */
+	public function movesOffTheEdges(LifecycleEdit $edit): bool {
+		return $this->transitionResolver->movesOffTheEdges(uuid: $edit->uuid());
+	}//end movesOffTheEdges()
 
 	/**
 	 * Look up the schema an object references, or null on failure.
@@ -179,10 +346,10 @@ class LifecycleEditReader {
 	 */
 	private function find(string $schemaRef, string $logAs): ?Schema {
 		try {
-			return $this->schemaMapper->find($schemaRef, _multitenancy: false);
+			return $this->schemas->schemaMapper->find($schemaRef, _multitenancy: false);
 		} catch (\Throwable $e) {
 			if ($logAs !== '') {
-				$this->logger->warning(sprintf('%s could not load schema "%s": %s', $logAs, $schemaRef, $e->getMessage()));
+				$this->schemas->logger->warning(sprintf('%s could not load schema "%s": %s', $logAs, $schemaRef, $e->getMessage()));
 			}
 
 			return null;

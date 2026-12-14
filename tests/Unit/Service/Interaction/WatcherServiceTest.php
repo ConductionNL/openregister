@@ -17,8 +17,9 @@
 
 declare(strict_types=1);
 
-namespace Unit\Service\Interaction;
+namespace OCA\OpenRegister\Tests\Unit\Service\Interaction;
 
+use OCA\OpenRegister\Kernel\Contracts\Notifications\ObjectFollowsInterface;
 use OCA\OpenRegister\Db\ObjectEntity;
 use OCA\OpenRegister\Db\Schema;
 use OCA\OpenRegister\Db\SchemaMapper;
@@ -30,6 +31,7 @@ use OCA\OpenRegister\Service\Interaction\WatcherService;
 use OCA\OpenRegister\Service\Interaction\WatcherCaller;
 use OCA\OpenRegister\Service\Interaction\WatcherStore;
 use OCA\OpenRegister\Service\Object\PermissionHandler;
+use OCA\OpenRegister\Kernel\Contracts\Core\ObjectAccessInterface;
 use OCA\OpenRegister\Service\Rbac\ObjectScopeResolver;
 use OCP\IGroupManager;
 use OCP\IUser;
@@ -69,8 +71,8 @@ class WatcherServiceTest extends TestCase {
 	 * @return void
 	 */
 	protected function setUp(): void {
-		$this->mapper = $this->createMock(originalClassName: WatcherMapper::class);
-		$this->permissions = $this->createMock(originalClassName: PermissionHandler::class);
+		$this->mapper = $this->createMock(WatcherMapper::class);
+		$this->permissions = $this->createMock(PermissionHandler::class);
 	}//end setUp()
 
 	/**
@@ -81,10 +83,11 @@ class WatcherServiceTest extends TestCase {
 	 * @return ObjectEntity
 	 */
 	private function makeObject(?string $owner = 'owner'): ObjectEntity {
-		$object = $this->createMock(originalClassName: ObjectEntity::class);
-		$object->method('getUuid')->willReturn('uuid-case-1');
-		$object->method('getSchema')->willReturn('777');
-		$object->method('getOwner')->willReturn($owner);
+		$object = new ObjectEntity();
+		$object->setUuid('uuid-case-1');
+		$object->setSchema('777');
+		$object->setOwner($owner);
+
 
 		return $object;
 	}//end makeObject()
@@ -98,26 +101,26 @@ class WatcherServiceTest extends TestCase {
 	 * @return WatcherService
 	 */
 	private function makeService(?string $uid = 'alice', array $groups = []): WatcherService {
-		$session = $this->createMock(originalClassName: IUserSession::class);
+		$session = $this->createMock(IUserSession::class);
 		if ($uid === null) {
 			$session->method('getUser')->willReturn(null);
 		} else {
-			$user = $this->createMock(originalClassName: IUser::class);
+			$user = $this->createMock(IUser::class);
 			$user->method('getUID')->willReturn($uid);
 			$session->method('getUser')->willReturn($user);
 		}
 
-		$groupManager = $this->createMock(originalClassName: IGroupManager::class);
+		$groupManager = $this->createMock(IGroupManager::class);
 		$groupManager->method('getUserGroupIds')->willReturn($groups);
 
-		$schemaMapper = $this->createMock(originalClassName: SchemaMapper::class);
-		$schemaMapper->method('find')->willReturn($this->createMock(originalClassName: Schema::class));
+		$schemaMapper = $this->createMock(SchemaMapper::class);
+		$schemaMapper->method('find')->willReturn(new Schema());
 
 		return new WatcherService(
-			new WatcherStore($this->mapper, $schemaMapper, $this->createMock(originalClassName: LoggerInterface::class)),
+			new WatcherStore($this->mapper, $schemaMapper, $this->createMock(LoggerInterface::class)),
 			new WatcherCaller($session, $groupManager),
 			$this->permissions,
-			new ObjectScopeResolver()
+			$this->scopeAccess()
 		);
 	}//end makeService()
 
@@ -176,7 +179,7 @@ class WatcherServiceTest extends TestCase {
 		$this->mapper->expects($this->never())->method('subscribe');
 
 		$this->assertTrue(
-			condition: $this->makeService()->followQuietlyAt(new AddressedObject($this->makeObject(), 'zaken', 'zaak'))->notifies()
+			$this->makeService()->followQuietlyAt(new AddressedObject($this->makeObject(), 'zaken', 'zaak'))->notifies()
 		);
 	}//end testStarringAFollowedObjectKeepsItsNotifySetting()
 
@@ -195,6 +198,90 @@ class WatcherServiceTest extends TestCase {
 	}//end testFollowAssignedSwitchesNotificationsOn()
 
 	/**
+	 * The follows port's assignee follow is the same notifying follow as followAssigned().
+	 *
+	 * @return void
+	 */
+	public function testFollowAssigneeIsTheNotifyingAssignedFollow(): void {
+		$this->mapper->expects($this->once())
+			->method('subscribe')
+			->with(self::follow('jan', 'uuid-case-1', 'zaken', 'zaak'), true)
+			->willReturn(new Watcher());
+
+		$service = $this->makeService();
+		$this->assertInstanceOf(ObjectFollowsInterface::class, $service);
+		$object = $this->makeObject();
+		$object->setRegister('zaken');
+		$object->setSchema('zaak');
+		$service->followAssignee($object, 'jan');
+	}//end testFollowAssigneeIsTheNotifyingAssignedFollow()
+
+	/**
+	 * A user's follows leave as portable arrays, in the order the mapper stored them; an empty uid holds none.
+	 *
+	 * @return void
+	 */
+	public function testFollowsOfAreTheUsersRowsAsPortableArrays(): void {
+		$quiet = self::follow('alice', 'uuid-1', '3', '9');
+		$quiet->setNotify(false);
+		$this->mapper->expects($this->once())->method('findByUser')->with('alice')->willReturn([$quiet, self::follow('alice', 'uuid-2')]);
+
+		$this->assertSame(
+			[
+				['objectUuid' => 'uuid-1', 'register' => '3', 'schema' => '9', 'notify' => false],
+				['objectUuid' => 'uuid-2', 'register' => null, 'schema' => null, 'notify' => true],
+			],
+			$this->makeService()->followsOf('alice')
+		);
+		$this->assertSame([], $this->makeService()->followsOf(''));
+	}//end testFollowsOfAreTheUsersRowsAsPortableArrays()
+
+	/**
+	 * Whether a user follows an object is whether the mapper finds the row.
+	 *
+	 * @return void
+	 */
+	public function testIsFollowingAsksTheMapperForTheRow(): void {
+		$this->mapper->method('findOne')->with('alice', 'uuid-1')->willReturnOnConsecutiveCalls(new Watcher(), null);
+
+		$service = $this->makeService();
+		$this->assertTrue($service->isFollowing('alice', 'uuid-1'));
+		$this->assertFalse($service->isFollowing('alice', 'uuid-1'));
+	}//end testIsFollowingAsksTheMapperForTheRow()
+
+	/**
+	 * A restored follow is subscribed with its references and notify switch; a missing switch keeps the default.
+	 *
+	 * @return void
+	 */
+	public function testRestoreFollowSubscribesThePortableFollow(): void {
+		$seen = [];
+		$this->mapper->expects($this->exactly(2))->method('subscribe')->willReturnCallback(
+			function (Watcher $follow, ?bool $notify) use (&$seen): Watcher {
+				$seen[] = [$follow->getUserId(), $follow->getObjectUuid(), $follow->getRegister(), $follow->getSchema(), $notify];
+				return $follow;
+			}
+		);
+
+		$service = $this->makeService();
+		$service->restoreFollow('carol', ['objectUuid' => 'uuid-1', 'register' => '3', 'schema' => '9', 'notify' => false]);
+		$service->restoreFollow('carol', ['objectUuid' => 'uuid-2']);
+
+		$this->assertSame([['carol', 'uuid-1', '3', '9', false], ['carol', 'uuid-2', null, null, null]], $seen);
+	}//end testRestoreFollowSubscribesThePortableFollow()
+
+	/**
+	 * Forgetting a follow unsubscribes that user from that object.
+	 *
+	 * @return void
+	 */
+	public function testForgetFollowUnsubscribes(): void {
+		$this->mapper->expects($this->once())->method('unsubscribe')->with('carol', 'uuid-1')->willReturn(true);
+
+		$this->assertTrue($this->makeService()->forgetFollow('carol', 'uuid-1'));
+	}//end testForgetFollowUnsubscribes()
+
+	/**
 	 * The dispatcher is handed only the follows that notify.
 	 *
 	 * @return void
@@ -207,7 +294,7 @@ class WatcherServiceTest extends TestCase {
 			->with('uuid-case-1')
 			->willReturn([$loud]);
 
-		$this->assertSame(expected: ['teamlead'], actual: $this->makeService()->watcherUids('uuid-case-1'));
+		$this->assertSame(['teamlead'], $this->makeService()->watcherUids('uuid-case-1'));
 	}//end testWatcherUidsLeaveOutQuietFollowers()
 
 	/**
@@ -218,7 +305,7 @@ class WatcherServiceTest extends TestCase {
 	public function testAnonymousCallerCannotWatch(): void {
 		$this->mapper->expects($this->never())->method('subscribe');
 
-		$this->expectException(exception: NotAuthorizedException::class);
+		$this->expectException(NotAuthorizedException::class);
 		$this->makeService(uid: null)->watch(new AddressedObject($this->makeObject()));
 	}//end testAnonymousCallerCannotWatch()
 
@@ -233,7 +320,7 @@ class WatcherServiceTest extends TestCase {
 			->with('alice', 'uuid-case-1')
 			->willReturn(true);
 
-		$this->assertTrue(condition: $this->makeService()->unwatch($this->makeObject()));
+		$this->assertTrue($this->makeService()->unwatch($this->makeObject()));
 	}//end testUnwatchingRemovesTheCallersOwnRow()
 
 	/**
@@ -245,7 +332,7 @@ class WatcherServiceTest extends TestCase {
 		$this->permissions->method('hasPermission')->willReturn(false);
 		$this->mapper->expects($this->never())->method('findByObject');
 
-		$this->expectException(exception: NotAuthorizedException::class);
+		$this->expectException(NotAuthorizedException::class);
 		$this->makeService()->listWatchers($this->makeObject());
 	}//end testListingRequiresUpdate()
 
@@ -258,7 +345,7 @@ class WatcherServiceTest extends TestCase {
 		$this->permissions->method('hasPermission')->willReturn(true);
 		$this->mapper->method('findByObject')->willReturn([new Watcher(), new Watcher()]);
 
-		$this->assertCount(expectedCount: 2, haystack: $this->makeService()->listWatchers($this->makeObject()));
+		$this->assertCount(2, $this->makeService()->listWatchers($this->makeObject()));
 	}//end testAnEditorCanListTheWatchers()
 
 	/**
@@ -270,7 +357,7 @@ class WatcherServiceTest extends TestCase {
 		$this->permissions->method('hasPermission')->willReturn(true);
 		$this->mapper->expects($this->never())->method('subscribe');
 
-		$this->expectException(exception: NotAuthorizedException::class);
+		$this->expectException(NotAuthorizedException::class);
 		$this->makeService(uid: 'editor')->addWatcher(new AddressedObject($this->makeObject()), 'clerk');
 	}//end testAddingAnotherUserRequiresManage()
 
@@ -310,7 +397,7 @@ class WatcherServiceTest extends TestCase {
 			->with('clerk', 'uuid-case-1')
 			->willReturn(true);
 
-		$this->assertTrue(condition: $this->makeService(uid: 'clerk')->removeWatcher($this->makeObject(), 'clerk'));
+		$this->assertTrue($this->makeService(uid: 'clerk')->removeWatcher($this->makeObject(), 'clerk'));
 	}//end testAWatcherCanAlwaysRemoveThemselves()
 
 	/**
@@ -322,7 +409,7 @@ class WatcherServiceTest extends TestCase {
 		$this->permissions->method('hasPermission')->willReturn(true);
 		$this->mapper->expects($this->never())->method('unsubscribe');
 
-		$this->expectException(exception: NotAuthorizedException::class);
+		$this->expectException(NotAuthorizedException::class);
 		$this->makeService(uid: 'editor')->removeWatcher($this->makeObject(), 'clerk');
 	}//end testRemovingAnotherUserRequiresManage()
 
@@ -342,12 +429,12 @@ class WatcherServiceTest extends TestCase {
 
 		$service = $this->makeService();
 
-		$this->assertTrue(condition: $service->isWatchedByCaller('uuid-case-1'));
-		$this->assertTrue(condition: $service->isWatchedByCaller('uuid-case-2'));
-		$this->assertFalse(condition: $service->isWatchedByCaller('uuid-case-3'));
-		$this->assertTrue(condition: $service->notifyForCaller('uuid-case-1'));
-		$this->assertFalse(condition: $service->notifyForCaller('uuid-case-2'));
-		$this->assertNull(actual: $service->notifyForCaller('uuid-case-3'));
+		$this->assertTrue($service->isWatchedByCaller('uuid-case-1'));
+		$this->assertTrue($service->isWatchedByCaller('uuid-case-2'));
+		$this->assertFalse($service->isWatchedByCaller('uuid-case-3'));
+		$this->assertTrue($service->notifyForCaller('uuid-case-1'));
+		$this->assertFalse($service->notifyForCaller('uuid-case-2'));
+		$this->assertNull($service->notifyForCaller('uuid-case-3'));
 	}//end testTheFollowMarkerIsLoadedOncePerRequest()
 
 	/**
@@ -358,7 +445,7 @@ class WatcherServiceTest extends TestCase {
 	public function testAnAnonymousReaderFollowsNothing(): void {
 		$this->mapper->expects($this->never())->method('notifyMapForUser');
 
-		$this->assertFalse(condition: $this->makeService(uid: null)->isWatchedByCaller('uuid-case-1'));
+		$this->assertFalse($this->makeService(uid: null)->isWatchedByCaller('uuid-case-1'));
 	}//end testAnAnonymousReaderFollowsNothing()
 
 	/**
@@ -372,7 +459,7 @@ class WatcherServiceTest extends TestCase {
 			->with('uuid-case-1')
 			->willReturn(4);
 
-		$this->assertSame(expected: 4, actual: $this->makeService()->cleanupForObject('uuid-case-1'));
+		$this->assertSame(4, $this->makeService()->cleanupForObject('uuid-case-1'));
 	}//end testDeletingAnObjectRemovesItsWatchers()
 
 	/**
@@ -388,8 +475,8 @@ class WatcherServiceTest extends TestCase {
 
 		$service = $this->makeService();
 
-		$this->assertSame(expected: 3, actual: $service->watcherCount('uuid-case-1'));
-		$this->assertSame(expected: 0, actual: $service->watcherCount('uuid-case-2'));
+		$this->assertSame(3, $service->watcherCount('uuid-case-1'));
+		$this->assertSame(0, $service->watcherCount('uuid-case-2'));
 	}//end testTheFollowerCountIsLoadedOncePerRequest()
 
 	/**
@@ -403,4 +490,24 @@ class WatcherServiceTest extends TestCase {
 		$follow->setSchema($schema);
 		return $follow;
 	}//end follow()
+
+	/**
+	 * The Core access port, answering "admitted unconditionally" with the real scope resolver.
+	 *
+	 * @return ObjectAccessInterface
+	 */
+	private function scopeAccess(): ObjectAccessInterface {
+		$resolver = new ObjectScopeResolver();
+		$access   = $this->createMock(ObjectAccessInterface::class);
+		$access->method('admitsUnconditionally')->willReturnCallback(
+			static fn (?string $userId, array $userGroups, ?string $objectOwner, ?array $authorization = null): bool => $resolver->admitsUnconditionally(
+				userId: $userId,
+				userGroups: $userGroups,
+				objectOwner: $objectOwner,
+				authorization: $authorization
+			)
+		);
+
+		return $access;
+	}//end scopeAccess()
 }//end class

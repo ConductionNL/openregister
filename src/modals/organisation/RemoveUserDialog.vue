@@ -1,20 +1,19 @@
 <template>
 	<ConfirmDialogFrame
 		v-if="show"
-		name="Remove User"
+		:name="t('openregister', 'Remove user')"
 		size="small"
 		:closable="!removing"
 		class="remove-user-dialog"
 		:loading="removing"
 		:cancelDisabled="removing"
-		closeLabel="Cancel"
-		confirmLabel="Remove User"
+		:closeLabel="t('openregister', 'Cancel')"
+		:confirmLabel="t('openregister', 'Remove user')"
 		showConfirm
 		@cancel="$emit('cancel')"
 		@confirm="$emit('confirm')">
 		<p>
-			Are you sure you want to remove user <strong>{{ userId }}</strong> from
-			this organisation?
+			{{ t('openregister', 'Remove {userId} from this organisation?', { userId }) }}
 		</p>
 		<template #confirmIcon>
 			<AccountMinus :size="20" />
@@ -23,6 +22,7 @@
 </template>
 
 <script>
+import { translate as t } from '@nextcloud/l10n'
 import AccountMinus from 'vue-material-design-icons/AccountMinus.vue'
 import ConfirmDialogFrame from '../shared/ConfirmDialogFrame.vue'
 
@@ -37,6 +37,9 @@ export default {
 	},
 
 	emits: ['cancel', 'confirm'],
+	methods: {
+		t,
+	},
 }
 </script>
 

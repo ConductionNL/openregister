@@ -21,7 +21,7 @@
  *
  * @link https://www.OpenRegister.app
  *
- * @spec openspec/changes/configuration-as-a-deployment/tasks.md#8-promotion-between-environments-row-op-otap
+ * @spec openspec/changes/archive/2026-12-05-configuration-as-a-deployment/tasks.md#8-promotion-between-environments-row-op-otap
  */
 
 declare(strict_types=1);
@@ -74,7 +74,7 @@ class PromotionPackageReader implements PromotionPackageReaderInterface {
 	 *
 	 * @return list<PromotionComponent> The components.
 	 *
-	 * @spec openspec/changes/configuration-as-a-deployment/tasks.md#8-promotion-between-environments-row-op-otap
+	 * @spec openspec/changes/archive/2026-12-05-configuration-as-a-deployment/tasks.md#8-promotion-between-environments-row-op-otap
 	 */
 	public function componentsOf(string $organisationUuid): array {
 		$sources = $this->sources->findAll(filters: ['organisation' => $organisationUuid]);
@@ -107,7 +107,7 @@ class PromotionPackageReader implements PromotionPackageReaderInterface {
 	 */
 	private function exported(string $organisationUuid): array {
 		$filters   = ['organisation' => $organisationUuid];
-		$registers = $this->registers->findAll(filters: $filters, _rbac: false, _multitenancy: false);
+		$registers = $this->registers->findAll(filters: $filters, _multitenancy: false);
 		if ($registers === []) {
 			return [];
 		}

@@ -20,7 +20,7 @@
  * SPDX-License-Identifier: EUPL-1.2
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
  *
- * @spec openspec/changes/platform-team-resource-provider/specs/platform-team-resources/spec.md#requirement-a-teams-page-lists-the-objects-that-team-owns-req-ptr-001
+ * @spec openspec/specs/platform-team-resources/spec.md#requirement-a-teams-page-lists-the-objects-that-team-owns-req-ptr-001
  */
 
 declare(strict_types=1);
@@ -32,7 +32,7 @@ use OCA\OpenRegister\Db\Schema;
 /**
  * The team-page declaration a schema makes, read from `x-openregister-team-resources`.
  *
- * @spec openspec/changes/platform-team-resource-provider/specs/platform-team-resources/spec.md#requirement-a-teams-page-lists-the-objects-that-team-owns-req-ptr-001
+ * @spec openspec/specs/platform-team-resources/spec.md#requirement-a-teams-page-lists-the-objects-that-team-owns-req-ptr-001
  */
 final class TeamResourceDeclaration {
 
@@ -60,7 +60,7 @@ final class TeamResourceDeclaration {
 	 *
 	 * @return self|null The declaration, or null when the schema declares nothing usable.
 	 *
-	 * @spec openspec/changes/platform-team-resource-provider/specs/platform-team-resources/spec.md#requirement-a-teams-page-lists-the-objects-that-team-owns-req-ptr-001
+	 * @spec openspec/specs/platform-team-resources/spec.md#requirement-a-teams-page-lists-the-objects-that-team-owns-req-ptr-001
 	 */
 	public static function of(Schema $schema): ?self {
 		$block = (($schema->getConfiguration() ?? [])[self::ANNOTATION] ?? null);
@@ -84,7 +84,7 @@ final class TeamResourceDeclaration {
 	 *
 	 * @return list<string> The faults; empty when the block is absent or sound.
 	 *
-	 * @spec openspec/changes/platform-team-resource-provider/specs/platform-team-resources/spec.md#requirement-a-teams-page-lists-the-objects-that-team-owns-req-ptr-001
+	 * @spec openspec/specs/platform-team-resources/spec.md#requirement-a-teams-page-lists-the-objects-that-team-owns-req-ptr-001
 	 */
 	public static function faults(mixed $block, array $properties): array {
 		if ($block === null) {
@@ -117,7 +117,7 @@ final class TeamResourceDeclaration {
 	 *
 	 * @return list<string> The owning team ids, without duplicates.
 	 *
-	 * @spec openspec/changes/platform-team-resource-provider/specs/platform-team-resources/spec.md#requirement-the-provider-answers-whether-one-object-belongs-to-a-team-req-ptr-002
+	 * @spec openspec/specs/platform-team-resources/spec.md#requirement-the-provider-answers-whether-one-object-belongs-to-a-team-req-ptr-002
 	 */
 	public function teamsOf(array $objectData): array {
 		$value = ($objectData[$this->teamProperty] ?? null);

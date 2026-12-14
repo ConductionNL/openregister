@@ -44,7 +44,7 @@ final class StorePublishRules {
 	 * The same pattern GenericStoreController::install() accepts, so whatever
 	 * is published can later be resolved and installed.
 	 */
-	public const SLUG_PATTERN = '/^[a-z0-9][a-z0-9-]*[a-z0-9]$/';
+	public const SLUG_PATTERN = '/^[a-z0-9][a-z0-9-]*[a-z0-9]$/D';
 
 	/**
 	 * Keys that name a target object and therefore never travel.

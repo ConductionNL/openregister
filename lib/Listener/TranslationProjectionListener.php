@@ -43,9 +43,9 @@ use OCA\OpenRegister\Event\ObjectCreatedEvent;
 use OCA\OpenRegister\Event\ObjectDeletedEvent;
 use OCA\OpenRegister\Event\ObjectTransitionedEvent;
 use OCA\OpenRegister\Event\ObjectUpdatedEvent;
+use OCA\OpenRegister\Kernel\Contracts\Core\ObjectReaderInterface;
 use OCA\OpenRegister\Service\Deferral\ListenerDeferralInterface;
-use OCA\OpenRegister\Service\Object\TranslationHandlerInterface;
-use OCA\OpenRegister\Kernel\Contracts\Processes\TranslationProjectionInterface;
+use OCA\OpenRegister\Kernel\Contracts\Core\TranslationProjectionInterface;
 use OCP\EventDispatcher\Event;
 use OCP\EventDispatcher\IEventListener;
 
@@ -70,7 +70,7 @@ class TranslationProjectionListener implements IEventListener {
 	 *
 	 * @param TranslationProjectionInterface $projection Projection service.
 	 * @param SchemaMapperInterface $schemaMapper Schema lookup (request-cached) for the enqueue gate.
-	 * @param TranslationHandlerInterface $translationHandler Translatable-property gate.
+	 * @param ObjectReaderInterface $objects Translatable-property gate (Core's object reader port).
 	 * @param ListenerDeferralInterface $deferral Actor-forwarding deferral service.
 	 *
 	 * @return void
@@ -80,7 +80,7 @@ class TranslationProjectionListener implements IEventListener {
 	public function __construct(
 		private readonly TranslationProjectionInterface $projection,
 		private readonly SchemaMapperInterface $schemaMapper,
-		private readonly TranslationHandlerInterface $translationHandler,
+		private readonly ObjectReaderInterface $objects,
 		private readonly ListenerDeferralInterface $deferral,
 	) {
 	}//end __construct()
@@ -98,7 +98,12 @@ class TranslationProjectionListener implements IEventListener {
 		if ($event instanceof ObjectDeletedEvent) {
 			// Delete-time purge stays inline: bounded sidecar DELETE and
 			// the object row is not re-fetchable once the delete lands.
-			$this->projection->purge($event->getObject());
+			// A soft-deleted object can be restored: its projection stays
+			// until the permanent delete.
+			if ($event->isSoft() === false) {
+				$this->projection->purge($event->getObject());
+			}
+
 			return;
 		}
 
@@ -107,22 +112,37 @@ class TranslationProjectionListener implements IEventListener {
 			return;
 		}
 
-		$this->projectOrDefer(object: $object);
+		$this->projectOrDefer(object: $object, created: $event instanceof ObjectCreatedEvent);
 	}//end handle()
 
 	/**
 	 * Route a live object either to the deferred job or the inline path.
 	 *
-	 * @param ObjectEntity $object Object that changed.
+	 * @param ObjectEntity $object  Object that changed.
+	 * @param bool         $created Whether the event stored the object for the first time.
 	 *
 	 * @return void
 	 */
-	private function projectOrDefer(ObjectEntity $object): void {
-		if ($this->deferral->isDeferralEnabled() === false || $this->hasTranslatableProperties(object: $object) === false) {
-			// Kill switch → full pre-deferral behaviour. No translatable
-			// properties → project() only performs the cheap stale-row
-			// prune (parity with pre-deferral behaviour, and enqueueing a
-			// job for every schema-less save would defeat the gate).
+	private function projectOrDefer(ObjectEntity $object, bool $created): void {
+		if ($this->deferral->isDeferralEnabled() === false) {
+			// Kill switch → full pre-deferral behaviour.
+			$this->projection->project($object);
+			return;
+		}
+
+		$translatable = $this->hasTranslatableProperties(object: $object);
+		if ($translatable === false && $created === true) {
+			// No translatable property and an object stored for the first
+			// time: nothing to project and no earlier row to prune, so the
+			// sidecar is not read at all.
+			return;
+		}
+
+		if ($translatable !== true) {
+			// No translatable properties → project() only performs the
+			// cheap stale-row prune (enqueueing a job for every save would
+			// defeat the gate); an unknown schema → project() re-resolves
+			// it and bails safely.
 			$this->projection->project($object);
 			return;
 		}
@@ -154,26 +174,28 @@ class TranslationProjectionListener implements IEventListener {
 	/**
 	 * Whether the object's schema declares at least one translatable property.
 	 *
-	 * Schema resolution failures return false so the inline path (which
-	 * re-resolves and bails safely) handles the event.
+	 * A schema-less object or a schema that does not resolve answers null
+	 * (unknown), so the inline path (which re-resolves and bails safely)
+	 * handles the event.
 	 *
 	 * @param ObjectEntity $object Object whose schema to inspect.
 	 *
-	 * @return bool True when the projection has real work to defer.
+	 * @return bool|null True when the projection has real work to defer, false when
+	 *                   the schema has no translatable property, null when unknown.
 	 */
-	private function hasTranslatableProperties(ObjectEntity $object): bool {
+	private function hasTranslatableProperties(ObjectEntity $object): ?bool {
 		$schemaRef = (string)$object->getSchema();
 		if ($schemaRef === '') {
-			return false;
+			return null;
 		}
 
 		try {
 			$schema = $this->schemaMapper->find($schemaRef);
 		} catch (\Throwable $e) {
-			return false;
+			return null;
 		}
 
-		return count($this->translationHandler->getTranslatableProperties($schema)) > 0;
+		return count($this->objects->translatableProperties(schema: $schema)) > 0;
 	}//end hasTranslatableProperties()
 
 	/**

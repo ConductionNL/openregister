@@ -2,7 +2,7 @@ import { flushPromises, mount } from '@vue/test-utils'
 import DeleteEndpoint from './DeleteEndpoint.vue'
 import { endpointStore, navigationStore } from '../../store/store.js'
 
-jest.mock('@nextcloud/l10n', () => ({ __esModule: true, translate: (app, s) => s }))
+jest.mock('@nextcloud/l10n', () => ({ __esModule: true, translate: (app, s, vars = {}) => s.replace(/\{(\w+)\}/g, (m, k) => (k in vars ? vars[k] : m)) }))
 jest.mock('../../store/store.js', () => {
 	const { reactive } = require('vue')
 	return {
@@ -46,7 +46,7 @@ describe('DeleteEndpoint', () => {
 
 	it('names the endpoint it is about to delete', () => {
 		const wrapper = mount(DeleteEndpoint)
-		expect(wrapper.find('b').text()).toBe('Zaken API')
+		expect(wrapper.text()).toContain('Are you sure you want to delete the endpoint Zaken API?')
 		expect(wrapper.text()).toContain('This action cannot be undone.')
 	})
 

@@ -52,8 +52,8 @@ final class PropertySourceLanguageTest extends TestCase {
 		$language = new PropertySourceLanguage(schema: self::schema(), registerDefault: 'fr');
 
 		$this->assertSame(
-			expected: 'en',
-			actual: $language->forProperty(body: ['_translationMeta' => ['title' => ['sourceLanguage' => 'en']]], property: 'title')
+			'en',
+			$language->forProperty(body: ['_translationMeta' => ['title' => ['sourceLanguage' => 'en']]], property: 'title')
 		);
 	}//end testTheObjectMetaWins()
 
@@ -65,15 +65,15 @@ final class PropertySourceLanguageTest extends TestCase {
 	public function testTheSchemaPropertyAppliesWithoutMeta(): void {
 		$language = new PropertySourceLanguage(schema: self::schema(), registerDefault: 'fr');
 
-		$this->assertSame(expected: 'de', actual: $language->forProperty(body: [], property: 'title'));
-		$this->assertSame(expected: 'de', actual: $language->forProperty(body: ['_translationMeta' => 'broken'], property: 'title'));
+		$this->assertSame('de', $language->forProperty(body: [], property: 'title'));
+		$this->assertSame('de', $language->forProperty(body: ['_translationMeta' => 'broken'], property: 'title'));
 		$this->assertSame(
-			expected: 'de',
-			actual: $language->forProperty(body: ['_translationMeta' => ['title' => ['sourceLanguage' => '']]], property: 'title')
+			'de',
+			$language->forProperty(body: ['_translationMeta' => ['title' => ['sourceLanguage' => '']]], property: 'title')
 		);
 		$this->assertSame(
-			expected: 'de',
-			actual: $language->forProperty(body: ['_translationMeta' => ['title' => ['sourceLanguage' => 3]]], property: 'title')
+			'de',
+			$language->forProperty(body: ['_translationMeta' => ['title' => ['sourceLanguage' => 3]]], property: 'title')
 		);
 	}//end testTheSchemaPropertyAppliesWithoutMeta()
 
@@ -85,8 +85,8 @@ final class PropertySourceLanguageTest extends TestCase {
 	public function testTheRegisterDefaultIsNext(): void {
 		$language = new PropertySourceLanguage(schema: self::schema(), registerDefault: 'fr');
 
-		$this->assertSame(expected: 'fr', actual: $language->forProperty(body: [], property: 'body'));
-		$this->assertSame(expected: 'fr', actual: $language->forProperty(body: [], property: 'unknown'));
+		$this->assertSame('fr', $language->forProperty(body: [], property: 'body'));
+		$this->assertSame('fr', $language->forProperty(body: [], property: 'unknown'));
 	}//end testTheRegisterDefaultIsNext()
 
 	/**
@@ -96,12 +96,12 @@ final class PropertySourceLanguageTest extends TestCase {
 	 */
 	public function testDutchIsTheLastResort(): void {
 		$this->assertSame(
-			expected: 'nl',
-			actual: (new PropertySourceLanguage(schema: self::schema(), registerDefault: ''))->forProperty(body: [], property: 'body')
+			'nl',
+			(new PropertySourceLanguage(schema: self::schema(), registerDefault: ''))->forProperty(body: [], property: 'body')
 		);
 		$this->assertSame(
-			expected: 'nl',
-			actual: (new PropertySourceLanguage(schema: new Schema(), registerDefault: ''))->forProperty(body: [], property: 'title')
+			'nl',
+			(new PropertySourceLanguage(schema: new Schema(), registerDefault: ''))->forProperty(body: [], property: 'title')
 		);
 	}//end testDutchIsTheLastResort()
 }//end class

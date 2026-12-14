@@ -76,8 +76,8 @@ class AuditTrailPayloadHelperTest extends TestCase {
 	}
 
 	public function testRevertChangesRemovesAPropertyTheEntryAdded(): void {
-		$audit = $this->createMock(AuditTrail::class);
-		$audit->method('getChanged')->willReturn(['title' => ['old' => null, 'new' => 'x']]);
+		$audit = new AuditTrail();
+		$audit->setChanged(['title' => ['old' => null, 'new' => 'x']]);
 		$object = new ObjectEntity();
 		$object->setObject(['title' => 'x', 'keep' => 'y']);
 
@@ -88,8 +88,8 @@ class AuditTrailPayloadHelperTest extends TestCase {
 	}
 
 	public function testRevertChangesHandlesEmptyChangeSet(): void {
-		$audit = $this->createMock(AuditTrail::class);
-		$audit->method('getChanged')->willReturn([]);
+		$audit = new AuditTrail();
+		$audit->setChanged([]);
 		$object = new ObjectEntity();
 		$object->setObject(['title' => 'kept']);
 

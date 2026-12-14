@@ -8,7 +8,7 @@
 import axios from '@nextcloud/axios'
 import { generateUrl } from '@nextcloud/router'
 
-const SETTINGS_URL = '/apps/openregister/api/settings/objects/vectorize'
+const SETTINGS_URL = '/apps/openregister/api/v1/settings/objects/vectorize'
 
 /**
  * The stored object vectorization settings, as the endpoint answers them.
@@ -28,7 +28,7 @@ export async function readVectorizeSettings() {
  */
 export async function readViews() {
 	try {
-		const response = await axios.get(generateUrl('/apps/openregister/api/views'))
+		const response = await axios.get(generateUrl('/apps/openregister/api/v1/views'))
 		return response.data.results || []
 	} catch (error) {
 		console.error('Failed to load views:', error)
@@ -44,21 +44,21 @@ export async function readViews() {
  */
 export async function countObjects(params) {
 	const response = await axios.get(
-		generateUrl('/apps/openregister/api/objects/vectorize/stats'),
+		generateUrl('/apps/openregister/api/v1/objects/vectorize/stats'),
 		{ params },
 	)
-	return response.data.total_objects || 0
+	return response.data?.stats?.total_objects || 0
 }
 
 /**
  * Vectorize one batch of objects.
  *
- * @param {{views: Array|null, batchSize: number}} batch The views and the batch size
+ * @param {{views: Array|null, batchSize: number, offset: number}} batch The views, the batch size and the number of objects earlier batches covered
  * @return {Promise<object>} The response
  */
 export function vectorizeObjects(batch) {
 	return axios.post(
-		generateUrl('/apps/openregister/api/objects/vectorize/batch'),
+		generateUrl('/apps/openregister/api/v1/objects/vectorize/batch'),
 		batch,
 	)
 }

@@ -17,6 +17,7 @@ use OCP\IConfig;
 use OCP\IURLGenerator;
 use OCP\IUser;
 use OCP\IUserSession;
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 use RuntimeException;
@@ -286,12 +287,12 @@ class CalendarEventServiceRefactorGoldenTest extends TestCase {
 	}//end scenarios()
 
 	/**
-	 * @dataProvider scenarios
 	 *
 	 * @param string $method Public method under test.
 	 * @param array  $args   Its arguments.
 	 * @param array  $opt    Scenario options.
 	 */
+	#[DataProvider('scenarios')]
 	public function testGolden(string $method, array $args, array $opt): void {
 		$this->calls = [];
 		$service = $this->service($opt);

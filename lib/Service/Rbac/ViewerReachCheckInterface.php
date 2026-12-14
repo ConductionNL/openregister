@@ -23,13 +23,16 @@ declare(strict_types=1);
 namespace OCA\OpenRegister\Service\Rbac;
 
 use OCA\OpenRegister\Exception\ViewAlertRecipientException;
+use OCA\OpenRegister\Kernel\Contracts\Core\ReachedView;
+use OCA\OpenRegister\Kernel\Contracts\Core\ViewerReach;
+use OCA\OpenRegister\Kernel\Contracts\Core\ViewerReachInterface;
 
 /**
  * The caller's reach over a saved view, and the checks the view endpoints and alert listeners run with it.
  *
  * Bound to ViewerReachResolver in ContractBindings.
  */
-interface ViewerReachCheckInterface {
+interface ViewerReachCheckInterface extends ViewerReachInterface {
 
 	/**
 	 * The signed-in caller's uid, or an empty string when nobody is signed in.
@@ -70,6 +73,19 @@ interface ViewerReachCheckInterface {
 	 * @spec openspec/specs/saved-search-views/spec.md
 	 */
 	public function reaches(array $view, ViewerReach $reach): bool;
+
+	/**
+	 * The access a caller holds on one view: owner, edit or read, or null when
+	 * the view does not reach them through ownership, a share or being public.
+	 *
+	 * @param array<string, mixed> $view  The serialised view.
+	 * @param ViewerReach          $reach The caller's reach.
+	 *
+	 * @return string|null The access.
+	 *
+	 * @spec openspec/specs/saved-search-views/spec.md
+	 */
+	public function accessOf(array $view, ViewerReach $reach): ?string;
 
 	/**
 	 * The fields of an update this caller may NOT make to one view.

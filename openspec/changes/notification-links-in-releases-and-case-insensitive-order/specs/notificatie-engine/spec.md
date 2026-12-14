@@ -12,8 +12,20 @@ claimed the schema, else OpenRegister's object view
 The dispatcher's `object-detail` action target SHALL fall back to the same
 object view, never to a hash route on the origin app. The link SHALL be
 absolute. The implicit View action SHALL use the same link.
+Declared actions keep their own targets; one whose resolved url is a path
+SHALL be made absolute, because Nextcloud refuses a relative action link.
+Actions SHALL be added as parsed actions (`setParsedLabel()` +
+`addParsedAction()`), because Nextcloud's notification API returns parsed
+actions only: an action added with `addAction()` never reached the client.
 
-#### Scenario: an unclaimed schema opens the object in OpenRegister
+#### Scenario: a pipelinq client notification links to pipelinq
+
+- **GIVEN** pipelinq registered `/apps/pipelinq/clients/{uuid}` for its client schema
+- **WHEN** the notifier prepares a "Client changed" notification for client `c-1`
+- **THEN** the notification link is the absolute URL of `/apps/pipelinq/clients/c-1`
+- **AND** the View action links there too and is returned by the notifications API
+
+#### Scenario: an unclaimed schema links to OpenRegister
 
 - **GIVEN** no app registered a deep link for the object's schema
 - **WHEN** the notifier prepares an object notification, or the dispatcher resolves an `object-detail` action
@@ -38,11 +50,9 @@ placeholder remains visible.
 - **GIVEN** a crmTask whose translatable `subject` is `{"nl": "Bel klant", "en": "Call client"}`
 - **WHEN** an English-speaking recipient gets "Task changed: {{subject}}"
 - **THEN** the subject reads "Task changed: Call client"
-- @e2e exclude {notification rendering; covered by tests/Unit/Service/Notification/TranslatablePlaceholderTest.php}
 
 #### Scenario: a recipient language the map lacks
 
 - **GIVEN** a register whose default language is `nl`
 - **WHEN** a French-speaking recipient gets a subject naming a translatable field that has `en` and `nl`
 - **THEN** the field renders in Dutch
-- @e2e exclude {notification rendering; covered by tests/Unit/Service/Notification/TranslatablePlaceholderTest.php}

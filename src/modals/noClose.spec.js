@@ -34,6 +34,6 @@ describe('dialogs without a close button', () => {
 
 	it('include every confirm dialog', () => {
 		const frame = readFileSync(join(__dirname, 'shared/ConfirmDialogFrame.vue'), 'utf8')
-		expect(frame).toMatch(/<NcDialog[^>]*\bnoClose\b/)
+		expect(frame).toMatch(/<CnDialog[^>]*\bnoClose\b/)
 	})
 })

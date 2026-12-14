@@ -25,6 +25,7 @@ namespace OCA\OpenRegister\Db\MagicMapper;
 use Doctrine\DBAL\Platforms\AbstractMySQLPlatform;
 use Doctrine\DBAL\Platforms\AbstractPlatform;
 use Doctrine\DBAL\Platforms\MariaDBPlatform;
+use InvalidArgumentException;
 
 /**
  * Write a column definition's type and name as SQL for one platform.
@@ -53,6 +54,16 @@ final class MagicColumnSql {
 	private const JSON_TYPES = ['json', 'json_ordered'];
 
 	/**
+	 * The largest VARCHAR length written, MySQL's row limit in bytes.
+	 */
+	private const MAX_VARCHAR_LENGTH = 65535;
+
+	/**
+	 * The largest DECIMAL precision written, PostgreSQL's limit.
+	 */
+	private const MAX_DECIMAL_PRECISION = 1000;
+
+	/**
 	 * How a JSON column is stored on MariaDB.
 	 *
 	 * MariaDB has no JSON type: `JSON` is `LONGTEXT` in this collation with a
@@ -70,15 +81,17 @@ final class MagicColumnSql {
 	 * @param bool $isPostgres        Whether the platform is PostgreSQL.
 	 * @param bool $jsonAsText        Whether JSON is stored as checked text, as on MariaDB.
 	 * @param bool $orderedJsonAsText Whether order-preserving JSON is stored as checked text, as on MySQL.
+	 * @param bool $isSqlite          Whether the platform is SQLite (JSON columns are declared TEXT there, #4259).
 	 *
 	 * @SuppressWarnings(PHPMD.BooleanArgumentFlag) Optional so the many callers that only quote identifiers need not name it
 	 *
-	 * @spec openspec/changes/put-preserve-key-order/tasks.md
+	 * @spec openspec/changes/archive/2026-11-30-put-preserve-key-order/tasks.md
 	 */
 	public function __construct(
 		private readonly bool $isPostgres,
 		private readonly bool $jsonAsText=false,
 		private readonly bool $orderedJsonAsText=false,
+		private readonly bool $isSqlite=false,
 	) {
 	}//end __construct()
 
@@ -94,7 +107,7 @@ final class MagicColumnSql {
 	 *
 	 * @return bool True when order-preserving JSON must be stored as checked text.
 	 *
-	 * @spec openspec/changes/put-preserve-key-order/specs/objects-crud/spec.md
+	 * @spec openspec/specs/objects-crud/spec.md
 	 */
 	public static function reordersJsonKeys(AbstractPlatform $platform): bool {
 		return $platform instanceof AbstractMySQLPlatform && ($platform instanceof MariaDBPlatform) === false;
@@ -126,21 +139,71 @@ final class MagicColumnSql {
 	 * @return string The SQL type.
 	 *
 	 * @spec openspec/specs/magic-table-columns/spec.md
-	 * @spec openspec/changes/put-preserve-key-order/specs/objects-crud/spec.md
+	 * @spec openspec/specs/objects-crud/spec.md
 	 */
 	public function type(string $type, array $column): string {
 		if ($this->storesAsText(type: $type) === true) {
 			return self::MARIADB_JSON;
 		}
 
+		// SQLite: Doctrine's schema introspection knows no declared `JSON` type, so one such
+		// column breaks every later migration of every app on the instance (#4259).
+		if ($this->isSqlite === true && in_array($type, self::JSON_TYPES, true) === true) {
+			return 'TEXT';
+		}
+
 		return match ($type) {
-			'string' => 'VARCHAR(' . ($column['length'] ?? 255) . ')',
-			'decimal' => 'DECIMAL(' . ($column['precision'] ?? 10) . ',' . ($column['scale'] ?? 2) . ')',
+			'string' => 'VARCHAR(' . self::size(value: $column['length'] ?? 255, min: 1, max: self::MAX_VARCHAR_LENGTH) . ')',
+			'decimal' => $this->decimal(column: $column),
 			'datetime' => $this->platformType(postgres: 'TIMESTAMP', other: 'DATETIME'),
 			'json' => $this->platformType(postgres: 'JSONB', other: 'JSON'),
 			default => self::FIXED_TYPES[$type] ?? 'TEXT',
 		};
 	}//end type()
+
+	/**
+	 * The DECIMAL type of a column, its precision and scale checked as integers.
+	 *
+	 * @param array $column The column definition.
+	 *
+	 * @return string The SQL type.
+	 *
+	 * @throws InvalidArgumentException When the precision or scale is no integer in range.
+	 */
+	private function decimal(array $column): string {
+		$precision = self::size(value: $column['precision'] ?? 10, min: 1, max: self::MAX_DECIMAL_PRECISION);
+		$scale = self::size(value: $column['scale'] ?? 2, min: 0, max: $precision);
+
+		return 'DECIMAL(' . $precision . ',' . $scale . ')';
+	}//end decimal()
+
+	/**
+	 * A column size as an integer within bounds.
+	 *
+	 * The size becomes part of the statement text, so anything that is not a
+	 * whole number in range is refused rather than written into the DDL.
+	 *
+	 * @param mixed $value The size: an integer, or a string of digits.
+	 * @param int   $min   The smallest size accepted.
+	 * @param int   $max   The largest size accepted.
+	 *
+	 * @return int The size.
+	 *
+	 * @throws InvalidArgumentException When the value is no integer in range.
+	 */
+	private static function size(mixed $value, int $min, int $max): int {
+		if (is_string($value) === true && preg_match('/^[0-9]{1,10}$/', $value) === 1) {
+			$value = (int)$value;
+		}
+
+		if (is_int($value) === false || $value < $min || $value > $max) {
+			throw new InvalidArgumentException(
+				sprintf('A column size must be a whole number from %d to %d, got %s', $min, $max, get_debug_type($value))
+			);
+		}
+
+		return $value;
+	}//end size()
 
 	/**
 	 * The check that closes a column definition, with its leading space; empty when the type needs none.
@@ -154,7 +217,7 @@ final class MagicColumnSql {
 	 * @return string The check, or an empty string.
 	 *
 	 * @spec openspec/specs/magic-table-columns/spec.md
-	 * @spec openspec/changes/put-preserve-key-order/specs/objects-crud/spec.md
+	 * @spec openspec/specs/objects-crud/spec.md
 	 */
 	public function check(string $type, string $name): string {
 		if ($this->storesAsText(type: $type) === false) {
@@ -171,7 +234,7 @@ final class MagicColumnSql {
 	 *
 	 * @return bool True for every JSON type on MariaDB, and for order-preserving JSON on MySQL.
 	 *
-	 * @spec openspec/changes/put-preserve-key-order/specs/objects-crud/spec.md
+	 * @spec openspec/specs/objects-crud/spec.md
 	 */
 	private function storesAsText(string $type): bool {
 		if ($this->jsonAsText === true && in_array($type, self::JSON_TYPES, true) === true) {

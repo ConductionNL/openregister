@@ -192,16 +192,23 @@ class SeedFlowRunTriggerSubject implements IRepairStep {
 	 * 🔴 A MAPPER'S DEFAULT LIMIT WOULD SILENTLY SEED THE FIRST PAGE and report
 	 * success — the shape that left 119 of 219 flows unversioned once already.
 	 *
+	 * 🔴 YIELDS, DOES NOT COLLECT. An earlier version returned `array_merge()`d
+	 * pages, holding every run — JSON `log`/`context`/`items` columns included —
+	 * in memory at once before processing a single one. On an instance with a
+	 * large `flow_runs` table that runs out of memory before the first run is
+	 * seeded, whatever the memory limit: the fix is to stop holding the whole
+	 * table, not to raise the ceiling. A page is only referenced while
+	 * seedAll() iterates it, so it can be collected before the next page is read.
+	 *
 	 * @param FlowRunMapperInterface $runs The mapper.
 	 *
-	 * @return array<int, FlowRun> Every run.
+	 * @return iterable<int, FlowRun> Every run, one page at a time.
 	 *
 	 * @spec openspec/specs/flow-run-subjects/spec.md
 	 */
-	private function everyRun(FlowRunMapperInterface $runs): array {
+	private function everyRun(FlowRunMapperInterface $runs): iterable {
 		$page = 500;
 		$offset = 0;
-		$all = [];
 
 		while (true) {
 			// 🔴 `findAllRuns()`, NOT `findAll()`. The latter does not exist;
@@ -211,10 +218,12 @@ class SeedFlowRunTriggerSubject implements IRepairStep {
 				listing: new FlowRunListing(limit: $page, offset: $offset),
 				viewer: new FlowRunViewer(requesterUid: null, ownedFlowIds: [])
 			);
-			$all = array_merge($all, $batch);
+			foreach ($batch as $run) {
+				yield $run;
+			}
 
 			if (count($batch) < $page) {
-				return $all;
+				return;
 			}
 
 			$offset += $page;

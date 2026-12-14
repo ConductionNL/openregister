@@ -2,12 +2,17 @@
 
 declare(strict_types=1);
 
-namespace Unit\Service\Object;
+namespace OCA\OpenRegister\Tests\Unit\Service\Object;
 
 use OCA\OpenRegister\Db\Schema;
 use OCA\OpenRegister\Db\SchemaMapper;
 use OCA\OpenRegister\Service\Object\ViewScopeApplier;
 use OCA\OpenRegister\Service\Object\SearchQueryHandler;
+use OCA\OpenRegister\Service\Object\SearchQueryHandlerServices;
+use OCA\OpenRegister\Service\Object\SearchQuerySchemaLookup;
+use OCA\OpenRegister\Service\Object\SearchQueryLensServices;
+use OCA\OpenRegister\Service\Object\SearchQueryTermServices;
+use OCA\OpenRegister\Service\Object\SearchTrailServices;
 use OCA\OpenRegister\Service\SearchTrailService;
 use OCA\OpenRegister\Service\SettingsService;
 use PHPUnit\Framework\TestCase;
@@ -29,11 +34,20 @@ class SearchQueryHandlerObjectSourceFilterTest extends TestCase {
 
 	private function makeHandler(): SearchQueryHandler {
 		return new SearchQueryHandler(
-			$this->createMock(ViewScopeApplier::class),
-			$this->schemaMapper,
-			$this->createMock(SettingsService::class),
-			$this->createMock(LoggerInterface::class),
-			$this->createMock(SearchTrailService::class)
+			new SearchQueryHandlerServices(
+				schemas: new SearchQuerySchemaLookup(
+					schemaMapper: $this->schemaMapper
+				),
+				lenses: new SearchQueryLensServices(
+					viewScope: $this->createMock(ViewScopeApplier::class)
+				),
+				terms: new SearchQueryTermServices(),
+				trail: new SearchTrailServices(
+					settingsService: $this->createMock(SettingsService::class),
+					searchTrailService: $this->createMock(SearchTrailService::class),
+					logger: $this->createMock(LoggerInterface::class)
+				)
+			)
 		);
 	}
 
@@ -42,8 +56,8 @@ class SearchQueryHandlerObjectSourceFilterTest extends TestCase {
 	 * as a literal top-level key, not be split into a nested array.
 	 */
 	public function testObjectSourceSchemaKeepsSnakeCaseColumnLiteral(): void {
-		$schema = $this->createMock(Schema::class);
-		$schema->method('getObjectSource')->willReturn(['provider' => 'dbal-source', 'config' => []]);
+		$schema = new Schema();
+		$schema->setConfiguration(['x-openregister-object-source' => ['provider' => 'dbal-source', 'config' => []]]);
 		$this->schemaMapper = $this->createMock(SchemaMapper::class);
 		$this->schemaMapper->method('find')->willReturn($schema);
 
@@ -68,8 +82,8 @@ class SearchQueryHandlerObjectSourceFilterTest extends TestCase {
 	 * unfilterable).
 	 */
 	public function testObjectSourceLookupBypassesRbacAndMultitenancy(): void {
-		$schema = $this->createMock(Schema::class);
-		$schema->method('getObjectSource')->willReturn(['provider' => 'dbal-source', 'config' => []]);
+		$schema = new Schema();
+		$schema->setConfiguration(['x-openregister-object-source' => ['provider' => 'dbal-source', 'config' => []]]);
 		$this->schemaMapper = $this->createMock(SchemaMapper::class);
 		// A tenant-scoped find() (the default) would throw for a cross-org
 		// schema; the handler MUST call it with _rbac=false, _multitenancy=false.

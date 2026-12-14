@@ -33,7 +33,7 @@
  *
  * @link https://www.OpenRegister.app
  *
- * @spec openspec/changes/local-changes-to-app-shipped-configuration/specs/schema-import/spec.md
+ * @spec openspec/specs/schema-import/spec.md
  */
 
 declare(strict_types=1);
@@ -43,7 +43,7 @@ namespace OCA\OpenRegister\Service\ShippedBaseline;
 /**
  * Flattening a descriptor to addressable parts, and putting it back together.
  *
- * @spec openspec/changes/local-changes-to-app-shipped-configuration/specs/schema-import/spec.md
+ * @spec openspec/specs/schema-import/spec.md
  */
 class DescriptorParts {
 
@@ -66,13 +66,13 @@ class DescriptorParts {
 	public const SEPARATOR = '.';
 
 	/**
-	 * A descriptor as a map of dotted path to leaf value.
+	 * A descriptor as a map of dotted path to leaf value, each leaf as given.
 	 *
 	 * @param array<string, mixed> $descriptor The descriptor.
 	 *
 	 * @return array<string, mixed> Path to value.
 	 *
-	 * @spec openspec/changes/local-changes-to-app-shipped-configuration/specs/schema-import/spec.md
+	 * @spec openspec/specs/schema-import/spec.md
 	 */
 	public function flatten(array $descriptor): array {
 		return $this->flattenAt(descriptor: $descriptor, at: new DescriptorPath(prefix: '', depth: 0));
@@ -99,7 +99,10 @@ class DescriptorParts {
 				continue;
 			}
 
-			$parts[$path] = $this->normalise(value: $value);
+			// Kept as given: the merged definition is rebuilt from these parts, so a
+			// sorted copy here would reorder ordered lists (enum, levels) on write.
+			// Comparison normalises through same().
+			$parts[$path] = $value;
 		}
 
 		return $parts;
@@ -127,7 +130,7 @@ class DescriptorParts {
 	 *
 	 * @return array<string, mixed> The descriptor.
 	 *
-	 * @spec openspec/changes/local-changes-to-app-shipped-configuration/specs/schema-import/spec.md
+	 * @spec openspec/specs/schema-import/spec.md
 	 */
 	public function unflatten(array $parts): array {
 		$descriptor = [];
@@ -160,7 +163,7 @@ class DescriptorParts {
 	 *
 	 * @return mixed The comparable value.
 	 *
-	 * @spec openspec/changes/local-changes-to-app-shipped-configuration/specs/schema-import/spec.md
+	 * @spec openspec/specs/schema-import/spec.md
 	 */
 	public function normalise(mixed $value): mixed {
 		if (is_array($value) === false) {
@@ -216,7 +219,7 @@ class DescriptorParts {
 	 *
 	 * @return bool True when they are the same.
 	 *
-	 * @spec openspec/changes/local-changes-to-app-shipped-configuration/specs/schema-import/spec.md
+	 * @spec openspec/specs/schema-import/spec.md
 	 */
 	public function same(mixed $a, mixed $b): bool {
 		return ($this->normalise(value: $a) === $this->normalise(value: $b));

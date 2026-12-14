@@ -22,7 +22,7 @@
 
 declare(strict_types=1);
 
-namespace Unit\Service\Schemas;
+namespace OCA\OpenRegister\Tests\Unit\Service\Schemas;
 
 use OCA\OpenRegister\Service\Schemas\CodedChoiceException;
 use OCA\OpenRegister\Service\Schemas\PropertyValidatorHandler;
@@ -70,12 +70,12 @@ class PropertyVocabularyTest extends TestCase {
 	 */
 	public function testEveryPublishedTypeIsAcceptedByTheValidator(): void {
 		$published = $this->vocabulary->typeNames();
-		$this->assertNotEmpty(actual: $published, message: 'the vocabulary published no types at all');
+		$this->assertNotEmpty($published, 'the vocabulary published no types at all');
 
 		foreach ($published as $type) {
 			$this->assertTrue(
-				condition: $this->validator->validateProperty(property: ['type' => $type], path: '/probe'),
-				message: "the vocabulary publishes '{$type}' but the validator refuses it"
+				$this->validator->validateProperty(property: ['type' => $type], path: '/probe'),
+				"the vocabulary publishes '{$type}' but the validator refuses it"
 			);
 		}
 	}
@@ -89,8 +89,8 @@ class PropertyVocabularyTest extends TestCase {
 	 * @return void
 	 */
 	public function testATypeTheVocabularyDoesNotPublishIsRefused(): void {
-		$this->expectException(exception: PropertyVocabularyException::class);
-		$this->expectExceptionMessage(message: 'sting');
+		$this->expectException(PropertyVocabularyException::class);
+		$this->expectExceptionMessage('sting');
 
 		$this->validator->validateProperty(property: ['type' => 'sting'], path: '/probe');
 	}
@@ -102,20 +102,20 @@ class PropertyVocabularyTest extends TestCase {
 	 */
 	public function testEveryTypeRowCarriesItsConstraintsConversionAndASentence(): void {
 		foreach ($this->vocabulary->types() as $row) {
-			$this->assertNotSame(expected: '', actual: $row['type']);
-			$this->assertNotSame(expected: '', actual: $row['category']);
-			$this->assertNotSame(expected: '', actual: $row['description'], message: "type '{$row['type']}' has no sentence");
+			$this->assertNotSame('', $row['type']);
+			$this->assertNotSame('', $row['category']);
+			$this->assertNotSame('', $row['description'], "type '{$row['type']}' has no sentence");
 			$this->assertContains(
-				needle: $row['conversion'],
-				haystack: ['supported', 'conditional', 'unsupported'],
-				message: "type '{$row['type']}' does not say whether converting a populated property to it works"
+				$row['conversion'],
+				['supported', 'conditional', 'unsupported'],
+				"type '{$row['type']}' does not say whether converting a populated property to it works"
 			);
 			$this->assertNotSame(
-				expected: '',
-				actual: $row['conversionNote'],
-				message: "type '{$row['type']}' states a conversion answer with no reason"
+				'',
+				$row['conversionNote'],
+				"type '{$row['type']}' states a conversion answer with no reason"
 			);
-			$this->assertNotEmpty(actual: $row['constraints'], message: "type '{$row['type']}' takes no constraint keys at all");
+			$this->assertNotEmpty($row['constraints'], "type '{$row['type']}' takes no constraint keys at all");
 		}
 	}
 
@@ -126,13 +126,13 @@ class PropertyVocabularyTest extends TestCase {
 	 */
 	public function testStringCarriesTheFormatsTheValidatorAccepts(): void {
 		$formats = $this->vocabulary->formatsFor(type: 'string');
-		$this->assertNotEmpty(actual: $formats);
-		$this->assertNotContains(needle: '', haystack: $formats, message: 'the empty format is an implementation detail, not a choice a form offers');
+		$this->assertNotEmpty($formats);
+		$this->assertNotContains('', $formats, 'the empty format is an implementation detail, not a choice a form offers');
 
 		foreach ($formats as $format) {
 			$this->assertTrue(
-				condition: $this->validator->validateProperty(property: ['type' => 'string', 'format' => $format], path: '/probe'),
-				message: "the vocabulary publishes format '{$format}' but the validator refuses it"
+				$this->validator->validateProperty(property: ['type' => 'string', 'format' => $format], path: '/probe'),
+				"the vocabulary publishes format '{$format}' but the validator refuses it"
 			);
 		}
 
@@ -142,9 +142,9 @@ class PropertyVocabularyTest extends TestCase {
 			}
 
 			$this->assertSame(
-				expected: [],
-				actual: $this->vocabulary->formatsFor(type: $type),
-				message: "type '{$type}' publishes formats, but the save path only checks format on string"
+				[],
+				$this->vocabulary->formatsFor(type: $type),
+				"type '{$type}' publishes formats, but the save path only checks format on string"
 			);
 		}
 	}
@@ -155,8 +155,8 @@ class PropertyVocabularyTest extends TestCase {
 	 * @return void
 	 */
 	public function testAFormatTheVocabularyDoesNotPublishIsRefused(): void {
-		$this->expectException(exception: PropertyVocabularyException::class);
-		$this->expectExceptionMessage(message: 'burgerservicenummertje');
+		$this->expectException(PropertyVocabularyException::class);
+		$this->expectExceptionMessage('burgerservicenummertje');
 
 		$this->validator->validateProperty(
 			property: ['type' => 'string', 'format' => 'burgerservicenummertje'],
@@ -178,12 +178,12 @@ class PropertyVocabularyTest extends TestCase {
 			$rows[$row['key']] = $row;
 		}
 
-		$this->assertArrayHasKey(key: 'format', array: $rows);
+		$this->assertArrayHasKey('format', $rows);
 		$this->assertTrue(
-			condition: $rows['format']['breaking'],
-			message: 'adding a format to a populated property is breaking and the vocabulary has to say so'
+			$rows['format']['breaking'],
+			'adding a format to a populated property is breaking and the vocabulary has to say so'
 		);
-		$this->assertSame(expected: ['string'], actual: $rows['format']['appliesTo']);
+		$this->assertSame(['string'], $rows['format']['appliesTo']);
 	}
 
 	/**
@@ -194,12 +194,12 @@ class PropertyVocabularyTest extends TestCase {
 	public function testAnUnknownConstraintKeyIsRefusedNamingIt(): void {
 		try {
 			$this->validator->validateProperty(property: ['type' => 'string', 'maxLenght' => 5], path: '/naam');
-			$this->fail(message: 'a misspelled constraint key was accepted, so it constrains nothing');
+			$this->fail('a misspelled constraint key was accepted, so it constrains nothing');
 		} catch (PropertyVocabularyException $refusal) {
-			$this->assertStringContainsString(needle: 'maxLenght', haystack: $refusal->getMessage());
-			$this->assertSame(expected: 'property-vocabulary-unknown-key', actual: $refusal->getErrors()[0]['code']);
-			$this->assertSame(expected: 'maxLenght', actual: $refusal->getErrors()[0]['key']);
-			$this->assertSame(expected: '/naam', actual: $refusal->getErrors()[0]['path']);
+			$this->assertStringContainsString('maxLenght', $refusal->getMessage());
+			$this->assertSame('property-vocabulary-unknown-key', $refusal->getErrors()[0]['code']);
+			$this->assertSame('maxLenght', $refusal->getErrors()[0]['key']);
+			$this->assertSame('/naam', $refusal->getErrors()[0]['path']);
 		}
 	}
 
@@ -210,7 +210,7 @@ class PropertyVocabularyTest extends TestCase {
 	 */
 	public function testAVendorExtensionKeyPassesThrough(): void {
 		$this->assertTrue(
-			condition: $this->validator->validateProperty(
+			$this->validator->validateProperty(
 				property: ['type' => 'string', 'x-openregister-encrypted' => true],
 				path: '/bsn'
 			)
@@ -237,20 +237,20 @@ class PropertyVocabularyTest extends TestCase {
 	 */
 	public function testThePropertySourceKeyIsPublishedNowThatItIsDefined(): void {
 		$this->assertTrue(
-			condition: $this->validator->validateProperty(
+			$this->validator->validateProperty(
 				property: [
 					'type' => 'string',
 					'x-openregister-property-source' => ['provider' => 'kvk', 'mode' => 'live'],
 				],
 				path: '/kvkNummer'
 			),
-			message: 'the defined shape must save'
+			'the defined shape must save'
 		);
 
 		$this->assertContains(
-			needle: 'x-openregister-property-source',
-			haystack: $this->vocabulary->keys(),
-			message: 'a key nothing publishes cannot be discovered, which is what kept integriq waiting'
+			'x-openregister-property-source',
+			$this->vocabulary->keys(),
+			'a key nothing publishes cannot be discovered, which is what kept integriq waiting'
 		);
 	}
 
@@ -260,12 +260,12 @@ class PropertyVocabularyTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/modelling-required-when-enforced/specs/object-lifecycle/spec.md
+	 * @spec openspec/specs/object-lifecycle/spec.md
 	 */
 	public function testTheRequiredWhenKeyIsPublished(): void {
-		$this->assertContains(needle: 'x-openregister-required-when', haystack: $this->vocabulary->keys());
+		$this->assertContains('x-openregister-required-when', $this->vocabulary->keys());
 		$this->assertTrue(
-			condition: $this->validator->validateProperty(
+			$this->validator->validateProperty(
 				property: ['type' => 'string', 'x-openregister-required-when' => ['field' => 'requestType', 'op' => 'eq', 'value' => 'Klacht']],
 				path: '/complaintCategory'
 			)
@@ -283,15 +283,15 @@ class PropertyVocabularyTest extends TestCase {
 	 */
 	public function testAnUndefinedVendorKeyStillSaves(): void {
 		$this->assertTrue(
-			condition: $this->validator->validateProperty(
+			$this->validator->validateProperty(
 				property: ['type' => 'string', 'x-someotherapp-whatever' => ['anything' => true]],
 				path: '/kvkNummer'
 			)
 		);
 
 		$this->assertNotContains(
-			needle: 'x-someotherapp-whatever',
-			haystack: $this->vocabulary->keys()
+			'x-someotherapp-whatever',
+			$this->vocabulary->keys()
 		);
 	}
 
@@ -332,8 +332,8 @@ class PropertyVocabularyTest extends TestCase {
 			$property[$key] = ($samples[$key] ?? null);
 
 			$this->assertTrue(
-				condition: $this->validator->validateProperty(property: $property, path: '/probe'),
-				message: "the vocabulary publishes '{$key}' but the save path refuses it"
+				$this->validator->validateProperty(property: $property, path: '/probe'),
+				"the vocabulary publishes '{$key}' but the save path refuses it"
 			);
 		}
 	}
@@ -361,8 +361,8 @@ class PropertyVocabularyTest extends TestCase {
 	 */
 	public function testAFieldDeclaresTheConceptSchemeItsChoicesComeFrom(): void {
 		$this->assertTrue(
-			condition: $this->vocabulary->hasKey(key: 'conceptScheme'),
-			message: 'a case type cannot forward a binding the vocabulary does not hold'
+			$this->vocabulary->hasKey(key: 'conceptScheme'),
+			'a case type cannot forward a binding the vocabulary does not hold'
 		);
 
 		$modifiers = array_column($this->vocabulary->modifiers(), null, 'key');
@@ -391,11 +391,11 @@ class PropertyVocabularyTest extends TestCase {
 		// about the value. A binding is a slug, and a slug is the value an
 		// author actually writes, so this is the probe that shape survives.
 		$this->assertTrue(
-			condition: $this->validator->validateProperty(
+			$this->validator->validateProperty(
 				property: ['type' => 'string', 'title' => 'Wijk', 'conceptScheme' => 'wijken'],
 				path: '/properties/wijk'
 			),
-			message: 'the vocabulary publishes conceptScheme and the save path must accept a real scheme slug'
+			'the vocabulary publishes conceptScheme and the save path must accept a real scheme slug'
 		);
 
 		// 🔴 THIS ASSERTION IS THE OPPOSITE OF WHAT IT SAID IN #3883, AND THE
@@ -438,8 +438,8 @@ class PropertyVocabularyTest extends TestCase {
 	public function testTheKeysTheFleetAlreadyWritesAreHeld(): void {
 		foreach (['authorization', 'table', 'widget', 'defaultBehavior', 'columns', 'totals', 'addFrom'] as $key) {
 			$this->assertTrue(
-				condition: $this->vocabulary->hasKey(key: $key),
-				message: "'{$key}' is written in shipped schemas across the fleet and the vocabulary drops it"
+				$this->vocabulary->hasKey(key: $key),
+				"'{$key}' is written in shipped schemas across the fleet and the vocabulary drops it"
 			);
 		}
 	}//end testTheKeysTheFleetAlreadyWritesAreHeld()
@@ -456,7 +456,7 @@ class PropertyVocabularyTest extends TestCase {
 	 */
 	public function testAnInlineEditedRelationTableSaves(): void {
 		$this->assertTrue(
-			condition: $this->validator->validateProperty(
+			$this->validator->validateProperty(
 				property: [
 					'type' => 'array',
 					'items' => ['$ref' => 'salesQuoteLine'],
@@ -467,7 +467,7 @@ class PropertyVocabularyTest extends TestCase {
 				],
 				path: '/lines'
 			),
-			message: 'the child-records table keys are refused at schema save'
+			'the child-records table keys are refused at schema save'
 		);
 	}//end testAnInlineEditedRelationTableSaves()
 
@@ -485,7 +485,7 @@ class PropertyVocabularyTest extends TestCase {
 	public function testTheEnumLabelsTheExportReadsSave(): void {
 		foreach (['enumNames', 'enumLabels'] as $key) {
 			$this->assertTrue(
-				condition: $this->validator->validateProperty(
+				$this->validator->validateProperty(
 					property: [
 						'type' => 'string',
 						'enum' => ['open', 'closed'],
@@ -493,7 +493,7 @@ class PropertyVocabularyTest extends TestCase {
 					],
 					path: '/status'
 				),
-				message: "'{$key}' is read by the export renderer and the schema save refuses it"
+				"'{$key}' is read by the export renderer and the schema save refuses it"
 			);
 		}
 	}//end testTheEnumLabelsTheExportReadsSave()
@@ -508,7 +508,7 @@ class PropertyVocabularyTest extends TestCase {
 	 */
 	public function testAPropertyAuthorizationSaves(): void {
 		$this->assertTrue(
-			condition: $this->validator->validateProperty(
+			$this->validator->validateProperty(
 				property: [
 					'type' => 'string',
 					'authorization' => ['read' => ['authenticated'], 'update' => ['admin']],
@@ -530,7 +530,7 @@ class PropertyVocabularyTest extends TestCase {
 	 */
 	public function testAProseKeyTakesALanguageSuffixAndNothingElseDoes(): void {
 		$this->assertTrue(
-			condition: $this->validator->validateProperty(
+			$this->validator->validateProperty(
 				property: [
 					'type' => 'string',
 					'title:en' => 'Time entry',
@@ -540,15 +540,15 @@ class PropertyVocabularyTest extends TestCase {
 				],
 				path: '/timeEntry'
 			),
-			message: 'a localised title was refused, so a multilingual schema cannot be imported'
+			'a localised title was refused, so a multilingual schema cannot be imported'
 		);
 
 		foreach (['title:englisch', 'titel:en', 'order:en'] as $key) {
 			try {
 				$this->validator->validateProperty(property: ['type' => 'string', $key => 'x'], path: '/probe');
-				$this->fail(message: "'{$key}' was accepted, so the language suffix is waving anything through");
+				$this->fail("'{$key}' was accepted, so the language suffix is waving anything through");
 			} catch (PropertyVocabularyException $refusal) {
-				$this->assertStringContainsString(needle: $key, haystack: $refusal->getMessage());
+				$this->assertStringContainsString($key, $refusal->getMessage());
 			}
 		}
 	}//end testAProseKeyTakesALanguageSuffixAndNothingElseDoes()
@@ -564,16 +564,16 @@ class PropertyVocabularyTest extends TestCase {
 	public function testTheLocalisationRuleIsPublished(): void {
 		$rule = $this->vocabulary->all()['localisation'];
 
-		$this->assertSame(expected: ['title', 'description'], actual: $rule['keys']);
-		$this->assertSame(expected: ':', actual: $rule['separator']);
-		$this->assertSame(expected: 1, actual: preg_match($rule['languageTagPattern'], 'nl'));
-		$this->assertSame(expected: 0, actual: preg_match($rule['languageTagPattern'], 'englisch'));
+		$this->assertSame(['title', 'description'], $rule['keys']);
+		$this->assertSame(':', $rule['separator']);
+		$this->assertSame(1, preg_match($rule['languageTagPattern'], 'nl'));
+		$this->assertSame(0, preg_match($rule['languageTagPattern'], 'englisch'));
 
 		foreach ($rule['keys'] as $key) {
 			$this->assertContains(
-				needle: $key,
-				haystack: $this->vocabulary->keys(),
-				message: "'{$key}' takes a language suffix but is not itself a published key"
+				$key,
+				$this->vocabulary->keys(),
+				"'{$key}' takes a language suffix but is not itself a published key"
 			);
 		}
 	}//end testTheLocalisationRuleIsPublished()
@@ -586,12 +586,12 @@ class PropertyVocabularyTest extends TestCase {
 	public function testThePublishedPayloadCountsItself(): void {
 		$all = $this->vocabulary->all();
 
-		$this->assertSame(expected: count($all['types']), actual: $all['counts']['types']);
-		$this->assertSame(expected: count($all['constraints']), actual: $all['counts']['constraints']);
-		$this->assertSame(expected: count($all['modifiers']), actual: $all['counts']['modifiers']);
-		$this->assertSame(expected: count($all['keys']), actual: $all['counts']['keys']);
-		$this->assertSame(expected: 'x-', actual: $all['vendorExtensionPrefix']);
-		$this->assertNotEmpty(actual: $all['categories']);
+		$this->assertSame(count($all['types']), $all['counts']['types']);
+		$this->assertSame(count($all['constraints']), $all['counts']['constraints']);
+		$this->assertSame(count($all['modifiers']), $all['counts']['modifiers']);
+		$this->assertSame(count($all['keys']), $all['counts']['keys']);
+		$this->assertSame('x-', $all['vendorExtensionPrefix']);
+		$this->assertNotEmpty($all['categories']);
 	}
 
 	/**
@@ -603,11 +603,11 @@ class PropertyVocabularyTest extends TestCase {
 	 */
 	public function testPassthroughKeysSayTheyAreNotEnforced(): void {
 		$rows = $this->vocabulary->passthrough();
-		$this->assertNotEmpty(actual: $rows);
+		$this->assertNotEmpty($rows);
 
 		foreach ($rows as $row) {
-			$this->assertFalse(condition: $row['enforced'], message: "'{$row['key']}' claims to be enforced but nothing checks it");
-			$this->assertNotSame(expected: '', actual: $row['description']);
+			$this->assertFalse($row['enforced'], "'{$row['key']}' claims to be enforced but nothing checks it");
+			$this->assertNotSame('', $row['description']);
 		}
 	}
 
@@ -627,19 +627,19 @@ class PropertyVocabularyTest extends TestCase {
 		$modifiers = array_column($this->vocabulary->modifiers(), null, 'key');
 
 		foreach (['inputControl', 'matchType'] as $key) {
-			$this->assertArrayHasKey(key: 'allowedValues', array: $modifiers[$key], message: "'{$key}' does not publish its list");
-			$this->assertNotSame(expected: [], actual: $modifiers[$key]['allowedValues']);
+			$this->assertArrayHasKey('allowedValues', $modifiers[$key], "'{$key}' does not publish its list");
+			$this->assertNotSame([], $modifiers[$key]['allowedValues']);
 			foreach ($modifiers[$key]['allowedValues'] as $value) {
 				$this->assertTrue(
-					condition: $validator->validateProperty(property: ['type' => 'string', $key => $value], path: '/x'),
-					message: "published {$key} '{$value}' is refused by the save path"
+					$validator->validateProperty(property: ['type' => 'string', $key => $value], path: '/x'),
+					"published {$key} '{$value}' is refused by the save path"
 				);
 			}
 		}
 
-		$this->assertNotContains(needle: 'textarea', haystack: $modifiers['inputControl']['allowedValues']);
-		$this->assertArrayNotHasKey(key: 'allowedValues', array: $modifiers['conceptScheme']);
-		$this->expectExceptionMessage(message: 'textarea');
+		$this->assertNotContains('textarea', $modifiers['inputControl']['allowedValues']);
+		$this->assertArrayNotHasKey('allowedValues', $modifiers['conceptScheme']);
+		$this->expectExceptionMessage('textarea');
 		$validator->validateProperty(property: ['type' => 'string', 'inputControl' => 'textarea'], path: '/x');
 	}
 }//end class

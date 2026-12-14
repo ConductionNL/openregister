@@ -15,7 +15,7 @@
  *
  * @link https://OpenRegister.app
  *
- * @spec openspec/changes/flow-powerful-steps-need-a-right/specs/flow-engine/spec.md
+ * @spec openspec/specs/flow-engine/spec.md
  */
 
 declare(strict_types=1);
@@ -99,7 +99,7 @@ final class InitializeFlowNodeRightsTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/flow-powerful-steps-need-a-right/specs/flow-engine/spec.md#requirement-the-action-rights-are-administered-and-published
+	 * @spec openspec/specs/flow-engine/spec.md#requirement-the-action-rights-are-administered-and-published
 	 */
 	public function testADeclaredRightIsAddedWithoutTouchingTheAdministratorsChoice(): void {
 		$this->store['openregister/actions'] = (string)json_encode(
@@ -130,7 +130,7 @@ final class InitializeFlowNodeRightsTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/flow-powerful-steps-need-a-right/specs/flow-engine/spec.md#requirement-the-action-rights-are-administered-and-published
+	 * @spec openspec/specs/flow-engine/spec.md#requirement-the-action-rights-are-administered-and-published
 	 */
 	public function testAMatrixWithEveryRightIsNotRewritten(): void {
 		$stored = (string)json_encode(['flow.node.send-email' => ['builders']]);
@@ -153,7 +153,7 @@ final class InitializeFlowNodeRightsTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/flow-powerful-steps-need-a-right/specs/flow-engine/spec.md#requirement-the-action-rights-are-administered-and-published
+	 * @spec openspec/specs/flow-engine/spec.md#requirement-the-action-rights-are-administered-and-published
 	 */
 	public function testAFailingRegistryWarnsAndChangesNothing(): void {
 		$this->store['openregister/actions'] = (string)json_encode(['flow.create' => ['@authenticated']]);

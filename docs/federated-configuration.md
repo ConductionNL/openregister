@@ -58,6 +58,9 @@ with a credential they did not choose.
   Install **verifies the signature** (a tampered bundle is always refused) and is
   governed by your organisation's trust rules.
 
+Every install, refused install and trust change is written to the Nextcloud log
+with the user who did it; a trust change also lands on the audit trail.
+
 ## Trust and governance (admin)
 
 > **Upgrade note.** After this update, an instance with no trusted keys refuses
@@ -69,6 +72,10 @@ with a credential they did not choose.
 > Federated installs also need a `sourceAllowlist`: with an empty list every source
 > is refused. While `installGroups` or `publishGroups` is empty, only administrators
 > may install or publish.
+>
+> Members of an install group can no longer install a bundle that seeds objects, or
+> one that would change a register or schema they may not manage: both answer 403,
+> and an administrator installs those.
 
 An administrator manages trust under **Administration settings → Open Register →
 Shared configuration trust**, or through the API at `GET`/`PUT /api/federated-config/trust`:
@@ -86,10 +93,32 @@ Shared configuration trust**, or through the API at `GET`/`PUT /api/federated-co
   this setting.
 - **`publishGroups`** / **`installGroups`** — Nextcloud groups permitted to publish
   / install. Admins are always allowed; with an empty list nobody else is.
+- **Install-group limits.** A member of an install group who is no administrator may
+  install a bundle only when it seeds no objects (`components.objects`, top-level
+  `objects` or `x-openregister.seedData.objects`) and when every existing register
+  and schema it would overwrite is one they may manage (the `manage` rule of its
+  authorization). Anything else is refused (403 from `/api/federated-config/install`;
+  an app's store reports the install as failed). A bundle that carries objects (for
+  example a register export made with `includeObjects`) must be installed by an
+  administrator.
 
 Share this instance's public key (`GET /api/federated-config/public-key`) with
 organisations that want to trust the configuration you publish. The settings section
 shows it with a copy button.
+
+The trust write and the install are protected against cross-site requests. An
+API client, Basic auth and app passwords included, must send the
+`OCS-APIRequest: true` header, or Nextcloud answers 412:
+
+```bash
+curl -u admin:app-password -X PUT \
+  -H 'OCS-APIRequest: true' -H 'Content-Type: application/json' \
+  -d '{"field": "sourceAllowlist", "value": "ConductionNL"}' \
+  https://cloud.example.org/index.php/apps/openregister/api/federated-config/trust
+```
+
+The same header applies to `POST /api/federated-config/install`. Scripts written
+for an earlier version without it stop working on upgrade.
 
 For a step-by-step walkthrough for users, see
 [Share a configuration](tutorials/user/09-share-a-configuration.md).

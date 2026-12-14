@@ -13,7 +13,7 @@
  * @license   EUPL-1.2 https://joinup.ec.europa.eu/collection/eupl/eupl-text-eupl-12
  * @link      https://github.com/ConductionNL/openregister
  *
- * @spec openspec/changes/object-quota-per-organisation/tasks.md#4-follow-ups
+ * @spec openspec/changes/archive/2026-12-05-object-quota-per-organisation/tasks.md#4-follow-ups
  */
 
 declare(strict_types=1);
@@ -40,7 +40,7 @@ use Throwable;
  * count that cannot be made refuses that group's creates with
  * `object-quota-unchecked`, as the listener does.
  *
- * @spec openspec/changes/object-quota-per-organisation/specs/tenant-quotas/spec.md#requirement-a-create-past-an-organisations-cap-is-refused-req-oqp-002
+ * @spec openspec/specs/tenant-quotas/spec.md#requirement-a-create-past-an-organisations-cap-is-refused-req-oqp-002
  */
 final class BulkObjectQuota {
 
@@ -50,7 +50,7 @@ final class BulkObjectQuota {
 	 * @param ObjectQuotaInterface $quotas Reads the cap and counts the stored objects.
 	 * @param LoggerInterface      $logger Logs a count that failed.
 	 *
-	 * @spec openspec/changes/object-quota-per-organisation/specs/tenant-quotas/spec.md#requirement-a-create-past-an-organisations-cap-is-refused-req-oqp-002
+	 * @spec openspec/specs/tenant-quotas/spec.md#requirement-a-create-past-an-organisations-cap-is-refused-req-oqp-002
 	 */
 	public function __construct(
 		private readonly ObjectQuotaInterface $quotas,
@@ -68,7 +68,7 @@ final class BulkObjectQuota {
 	 *
 	 * @return array{0: array<int, array<string, mixed>>, 1: array<int, array{object: array<string, mixed>, error: string, code: string}>}
 	 *
-	 * @spec openspec/changes/object-quota-per-organisation/specs/tenant-quotas/spec.md#requirement-a-create-past-an-organisations-cap-is-refused-req-oqp-002
+	 * @spec openspec/specs/tenant-quotas/spec.md#requirement-a-create-past-an-organisations-cap-is-refused-req-oqp-002
 	 */
 	public function screen(array $rows, array $storedUuids, Closure $schemaOf, Closure $registerOf): array {
 		$passed  = [];
@@ -87,7 +87,7 @@ final class BulkObjectQuota {
 			}
 
 			$tally = $tallies[$key];
-			if ($tally === null || $tally->admit() === true) {
+			if (self::admitted(tally: $tally) === true) {
 				$passed[] = $row;
 				continue;
 			}
@@ -97,6 +97,17 @@ final class BulkObjectQuota {
 
 		return [$passed, $refused];
 	}//end screen()
+
+	/**
+	 * Whether a row is admitted under its scope's tally: always when the schema declares no cap.
+	 *
+	 * @param BulkQuotaTally|null $tally The scope's tally, null when uncapped.
+	 *
+	 * @return bool
+	 */
+	private static function admitted(?BulkQuotaTally $tally): bool {
+		return $tally === null || $tally->admit() === true;
+	}//end admitted()
 
 	/**
 	 * The register, schema and organisation a new row counts against; null when it is not counted.
@@ -112,8 +123,7 @@ final class BulkObjectQuota {
 			return null;
 		}
 
-		$uuid = (string)($self['uuid'] ?? $self['id'] ?? '');
-		if ($uuid !== '' && isset($storedUuids[$uuid]) === true) {
+		if (self::updatesStored(self: $self, storedUuids: $storedUuids) === true) {
 			return null;
 		}
 
@@ -128,6 +138,19 @@ final class BulkObjectQuota {
 
 		return $scope;
 	}//end scopeOf()
+
+	/**
+	 * Whether a row's `@self` names a stored object, so the row is an update that is not counted.
+	 *
+	 * @param array<string, mixed> $self        The row's `@self`.
+	 * @param array<string, bool>  $storedUuids Uuids of rows that update a stored object.
+	 *
+	 * @return bool
+	 */
+	private static function updatesStored(array $self, array $storedUuids): bool {
+		$uuid = (string)($self['uuid'] ?? $self['id'] ?? '');
+		return $uuid !== '' && isset($storedUuids[$uuid]) === true;
+	}//end updatesStored()
 
 	/**
 	 * Read the cap and count one scope once; null when its schema declares no cap.

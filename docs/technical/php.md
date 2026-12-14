@@ -114,7 +114,7 @@ For the most reliable test execution, run tests inside the Nextcloud container:
 
 ```bash
 # Execute tests in the container
-docker exec -it -u 33 master-nextcloud-1 bash -c 'cd /var/www/html/apps-extra/openregister && ./vendor/bin/phpunit tests/Unit/Service/ObjectHandlers/SaveObjectTest.php --bootstrap tests/bootstrap.php'
+docker exec -it -u 33 master-nextcloud-1 bash -c 'cd /var/www/html/apps-extra/openregister && ./vendor/bin/phpunit tests/Unit/Service/Object/SaveObjectUuidAndRelationsTest.php --bootstrap tests/bootstrap.php'
 
 # Run all unit tests
 docker exec -it -u 33 master-nextcloud-1 bash -c 'cd /var/www/html/apps-extra/openregister && ./vendor/bin/phpunit tests/Unit/ --bootstrap tests/bootstrap.php'

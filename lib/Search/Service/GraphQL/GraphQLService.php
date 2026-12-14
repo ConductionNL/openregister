@@ -3,7 +3,7 @@
 /**
  * GraphQL Service
  *
- * Main service for executing GraphQL queries with schema caching and complexity analysis.
+ * Main service for executing GraphQL queries with complexity analysis; the schema is generated per request.
  *
  * SPDX-License-Identifier: EUPL-1.2
  * SPDX-FileCopyrightText: 2026 Conduction B.V.
@@ -112,7 +112,7 @@ class GraphQLService {
 	 *
 	 * @return array<string, mixed> The result, with `extensions.rows`, `extensions.truncated` and `extensions.durationMs`.
 	 *
-	 * @spec openspec/changes/operate-admin-query-console/specs/admin-query-console/spec.md
+	 * @spec openspec/specs/admin-query-console/spec.md
 	 */
 	public function executeBounded(string $query, ?array $variables, ?string $operationName, int $rowCap, float $deadline): array {
 		$bounded = new BoundedRun(rowCap: $rowCap, deadline: $deadline);
@@ -143,6 +143,7 @@ class GraphQLService {
 	 * @return array<string, mixed> The execution result with its complexity extension
 	 *
 	 * @throws Error When the request is refused or the query does not parse
+	 * @throws \Exception When the guard or the executor fails unexpectedly; the caller answers an internal error
 	 *
 	 * @spec openspec/specs/graphql-api/spec.md#requirement-query-complexity-analysis-must-prevent-resource-abuse
 	 */
@@ -230,7 +231,8 @@ class GraphQLService {
 		$this->schema->resolver->reset();
 		$this->schema->schemaGenerator->setResolver($this->schema->resolver);
 
-		// Generate fresh each request.
+		// Generate fresh each request: the schema depends on the caller
+		// (property RBAC), so it must never be cached across users.
 		// APCu caching of webonyx Schema objects is complex because they contain closures.
 		// We rely on the fact that schema generation is fast (~50ms for typical installs).
 		return $this->schema->schemaGenerator->generate();

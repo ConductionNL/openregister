@@ -45,7 +45,7 @@ use OCA\OpenRegister\Kernel\Contracts\Value\SavePolicy;
 use OCA\OpenRegister\Service\CauseFrame;
 use OCA\OpenRegister\Service\Object\PermissionAsk;
 use OCA\OpenRegister\Service\Object\PermissionCheckOptions;
-use OCA\OpenRegister\Service\Object\PermissionHandlerInterface;
+use OCA\OpenRegister\Kernel\Contracts\Core\ObjectAccessInterface;
 use OCA\OpenRegister\Service\WriteCause;
 use OCP\AppFramework\Db\DoesNotExistException;
 use PHPUnit\Framework\Attributes\CoversClass;
@@ -70,13 +70,15 @@ use RuntimeException;
 #[UsesClass(PermissionCheckOptions::class)]
 #[UsesClass(SaveActor::class)]
 #[UsesClass(SavePolicy::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Schema::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Contract\ObjectFindOptions::class)]
 class ObjectFileAccessFailClosedTest extends TestCase {
 
 	/** @var ObjectOperationsInterface&MockObject */
 	private ObjectOperationsInterface $objects;
 
-	/** @var PermissionHandlerInterface&MockObject */
-	private PermissionHandlerInterface $permissions;
+	/** @var ObjectAccessInterface&MockObject */
+	private ObjectAccessInterface $permissions;
 
 	/** @var SchemaMapperInterface&MockObject */
 	private SchemaMapperInterface $schemas;
@@ -86,7 +88,7 @@ class ObjectFileAccessFailClosedTest extends TestCase {
 
 	protected function setUp(): void {
 		$this->objects     = $this->createMock(ObjectOperationsInterface::class);
-		$this->permissions = $this->createMock(PermissionHandlerInterface::class);
+		$this->permissions = $this->createMock(ObjectAccessInterface::class);
 		$this->schemas     = $this->createMock(SchemaMapperInterface::class);
 		$this->access      = new ObjectFileAccess($this->objects, $this->permissions, $this->schemas);
 	}//end setUp()
@@ -115,7 +117,7 @@ class ObjectFileAccessFailClosedTest extends TestCase {
 	 * @return Schema&MockObject
 	 */
 	private function schemaSeven(): Schema {
-		$schema = $this->createMock(Schema::class);
+		$schema = new Schema();
 		$this->schemas->method('find')->with('7', [], false, false)->willReturn($schema);
 
 		return $schema;
@@ -233,8 +235,7 @@ class ObjectFileAccessFailClosedTest extends TestCase {
 						&& $ask->userId === null
 						&& $ask->objectOwner === 'ann'
 						&& $ask->object === $object
-				),
-				true
+				)
 			)
 			->willReturn(true);
 

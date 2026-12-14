@@ -697,7 +697,7 @@ class CasePlanService implements CasePlanServiceInterface {
 	 * @spec openspec/specs/flow-cases/spec.md#requirement-in-process-callers-act-as-a-named-app
 	 */
 	private function systemActor(string $app): string {
-		if (preg_match('/^[a-z][a-z0-9_]{0,63}$/', $app) !== 1) {
+		if (preg_match('/^[a-z][a-z0-9_]{0,63}$/D', $app) !== 1) {
 			throw new CaseValidationException(
 				message: sprintf("'%s' is not an app id; a system caller names its app in lower case letters, digits and `_`.", $app)
 			);

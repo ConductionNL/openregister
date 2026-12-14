@@ -27,7 +27,7 @@
  *
  * @link https://OpenRegister.app
  *
- * @spec openspec/changes/relation-types-with-inverses/specs/referential-integrity/spec.md
+ * @spec openspec/specs/referential-integrity/spec.md
  */
 
 declare(strict_types=1);
@@ -47,14 +47,7 @@ use OCA\OpenRegister\Db\Schema;
  * branch is one of those cases, and removing any of them means a relation
  * somewhere reads as nothing.
  *
- * @SuppressWarnings(PHPMD.StaticAccess)
- * Reason: RelationAnnotationValidator::declarationOf() and
- * isReferenceProperty() are pure functions over the annotation shape, shared
- * by the validator that refuses it and the resolver that reads it. Injecting
- * the validator here would be an instance held for no state, and duplicating
- * the two readers is how the refusal and the resolution drift apart.
- *
- * @spec openspec/changes/relation-types-with-inverses/specs/referential-integrity/spec.md
+ * @spec openspec/specs/referential-integrity/spec.md
  */
 class RelationTypeResolver implements RelationTypeResolverInterface {
 	/**
@@ -105,7 +98,7 @@ class RelationTypeResolver implements RelationTypeResolverInterface {
 	 *
 	 * @return array<string, array<string, mixed>> Descriptors, keyed by property name.
 	 *
-	 * @spec openspec/changes/relation-types-with-inverses/specs/referential-integrity/spec.md
+	 * @spec openspec/specs/referential-integrity/spec.md
 	 */
 	public function descriptors(?Schema $schema, string $language = 'nl'): array {
 		if ($schema === null) {
@@ -162,14 +155,11 @@ class RelationTypeResolver implements RelationTypeResolverInterface {
 	 * @return array<int|string, mixed> The reference properties; none when the schema's properties are unreadable.
 	 */
 	private static function referencePropertiesOf(Schema $schema): array {
-		$properties = ($schema->getProperties() ?? []);
-		if (is_array($properties) === false) {
-			return [];
-		}
+		$properties = $schema->getProperties();
 
 		return array_filter(
 			$properties,
-			static fn ($property): bool => RelationAnnotationValidator::isReferenceProperty(property: $property) === true
+			static fn ($property): bool => RelationPropertyShape::isReferenceProperty(property: $property) === true
 		);
 	}//end referencePropertiesOf()
 
@@ -183,7 +173,7 @@ class RelationTypeResolver implements RelationTypeResolverInterface {
 	 *
 	 * @return array<string, mixed>|null The descriptor.
 	 *
-	 * @spec openspec/changes/relation-types-with-inverses/specs/referential-integrity/spec.md
+	 * @spec openspec/specs/referential-integrity/spec.md
 	 */
 	public function descriptorFor(?Schema $schema, string $property, string $language = 'nl'): ?array {
 		$descriptors = $this->descriptors(schema: $schema, language: $language);
@@ -207,7 +197,7 @@ class RelationTypeResolver implements RelationTypeResolverInterface {
 	 *
 	 * @return array<string, mixed> The relation row.
 	 *
-	 * @spec openspec/changes/relation-types-with-inverses/specs/referential-integrity/spec.md
+	 * @spec openspec/specs/referential-integrity/spec.md
 	 */
 	public function row(?array $descriptor, string $direction, ?string $path = null): array {
 		$descriptor = ($descriptor ?? self::fallbackDescriptor(path: $path));
@@ -279,7 +269,7 @@ class RelationTypeResolver implements RelationTypeResolverInterface {
 	 *
 	 * @return string The property name.
 	 *
-	 * @spec openspec/changes/relation-types-with-inverses/specs/referential-integrity/spec.md
+	 * @spec openspec/specs/referential-integrity/spec.md
 	 */
 	public static function propertyNameOf(string $path): string {
 		$segments = explode('.', $path);
@@ -295,7 +285,7 @@ class RelationTypeResolver implements RelationTypeResolverInterface {
 	 *
 	 * @return array<string, mixed> The descriptor.
 	 *
-	 * @spec openspec/changes/relation-types-with-inverses/specs/referential-integrity/spec.md
+	 * @spec openspec/specs/referential-integrity/spec.md
 	 */
 	private function describe(DescribeRun $run, array $vocabulary): array {
 		$declaration = self::declarationArray(property: $run->property);
@@ -344,7 +334,7 @@ class RelationTypeResolver implements RelationTypeResolverInterface {
 	 * @return array<string, mixed> The declaration.
 	 */
 	private static function declarationArray(mixed $property): array {
-		$declaration = RelationAnnotationValidator::declarationOf(property: $property);
+		$declaration = RelationPropertyShape::declarationOf(property: $property);
 		if (is_array($declaration) === false) {
 			return [];
 		}
@@ -442,7 +432,7 @@ class RelationTypeResolver implements RelationTypeResolverInterface {
 	 *
 	 * @return array{label: string, inverse: string} The two labels.
 	 *
-	 * @spec openspec/changes/relation-types-with-inverses/specs/referential-integrity/spec.md
+	 * @spec openspec/specs/referential-integrity/spec.md
 	 */
 	private function labelsFor(DescribeRun $run): array {
 		$label = ($this->values->text(value: ($run->merged['label'] ?? null), language: $run->language)
@@ -474,7 +464,7 @@ class RelationTypeResolver implements RelationTypeResolverInterface {
 	 *
 	 * @return array<string, string> Role to property name.
 	 *
-	 * @spec openspec/changes/relation-types-with-inverses/specs/referential-integrity/spec.md
+	 * @spec openspec/specs/referential-integrity/spec.md
 	 */
 	private function inheritsOf(array $declaration): array {
 		$inherits = $this->values->asArray(value: ($declaration['inherits'] ?? null));
@@ -549,7 +539,7 @@ class RelationTypeResolver implements RelationTypeResolverInterface {
 	 *
 	 * @return array<string, array<string, mixed>> The entries.
 	 *
-	 * @spec openspec/changes/relation-types-with-inverses/specs/referential-integrity/spec.md
+	 * @spec openspec/specs/referential-integrity/spec.md
 	 */
 	private function vocabularyOf(Schema $schema): array {
 		$raw = (($schema->getConfiguration() ?? [])[RelationAnnotationValidator::VOCABULARY_ANNOTATION] ?? null);

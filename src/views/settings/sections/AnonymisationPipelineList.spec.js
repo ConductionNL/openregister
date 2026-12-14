@@ -1,7 +1,7 @@
 /**
  * The anonymisation pipeline list reads the admin report and names each step's state.
  *
- * @spec openspec/changes/anonymisation-discloses-itself-pipeline/specs/anonymisation-disclosure/spec.md#requirement-every-content-altering-step-reports-its-state-req-adi-006
+ * @spec openspec/specs/anonymisation-disclosure/spec.md#requirement-every-content-altering-step-reports-its-state-req-adi-006
  * @license EUPL-1.2
  * @copyright 2026 Conduction B.V.
  */
@@ -47,7 +47,7 @@ describe('AnonymisationPipelineList', () => {
 
 		await vm.load()
 
-		expect(axios.get).toHaveBeenCalledWith('/gen/apps/openregister/api/admin/anonymisation/pipeline')
+		expect(axios.get).toHaveBeenCalledWith('/gen/apps/openregister/api/v1/admin/anonymisation/pipeline')
 		expect(vm.steps).toEqual(steps)
 		expect(vm.error).toBe(false)
 		expect(vm.loading).toBe(false)
@@ -78,7 +78,7 @@ describe('AnonymisationPipelineList', () => {
 		const vm = list()
 
 		expect(vm.stateLabel({ step: 'anonymiser', state: 'off', setting: 'entityRecognitionEnabled' }))
-			.toBe('Off (setting: Entity Recognition)')
+			.toBe('Off (setting: Entity recognition)')
 		expect(vm.stateLabel({ step: 'new-step', state: 'off', setting: 'someSetting' }))
 			.toBe('Off (setting: someSetting)')
 		expect(vm.stateLabel({ step: 'new-step', state: 'off', setting: null })).toBe('Off')

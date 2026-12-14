@@ -71,7 +71,7 @@ use OCA\OpenRegister\Tests\Support\BuildsStateFieldRuleResolver;
  * @uses \OCA\OpenRegister\Service\Object\RenderContext
  * @uses \OCA\OpenRegister\Service\Rbac\ExplicitReveal
  * @uses \OCA\OpenRegister\Db\SchemaCatalog
- * @uses \OCA\OpenRegister\Db\Schema\PropertyAuthorization
+ * @uses \OCA\OpenRegister\Kernel\Contracts\PropertyAuthorization
  * @uses \OCA\OpenRegister\Kernel\Contracts\RenderSelection
  * @uses \OCA\OpenRegister\Service\Archival\ArchivalDecisionSources
  * @uses \OCA\OpenRegister\Service\Archival\ArchivalText
@@ -101,6 +101,11 @@ use OCA\OpenRegister\Tests\Support\BuildsStateFieldRuleResolver;
  * @uses \OCA\OpenRegister\Kernel\Contracts\Value\MagicMappingOptions
  * @uses \OCA\OpenRegister\Service\Schemas\SchemaDeclarationValidators
  * @uses \OCA\OpenRegister\Service\Schemas\UniqueConstraintEvaluator
+ * @uses \OCA\OpenRegister\Service\FieldDecryptionScope
+ * @uses \OCA\OpenRegister\Service\Rules\NamedConditionEvaluator
+ * @uses   \OCA\OpenRegister\Kernel\Contracts\AdministratorCheck
+ * @uses \OCA\OpenRegister\Service\Rbac\ExplicitRevealRules
+ * @uses \OCA\OpenRegister\Service\Object\LanguageMetaSubject
  */
 class RenderObjectWriteOnlyRedactionTest extends TestCase {
 	use BuildsStateFieldRuleResolver;
@@ -110,6 +115,13 @@ class RenderObjectWriteOnlyRedactionTest extends TestCase {
 	 *
 	 * @return Schema
 	 */
+	/**
+	 * Schemas find() returns by id instead of the renderer's own schema.
+	 *
+	 * @var array<string, Schema>
+	 */
+	private array $otherSchemas = [];
+
 	private function schemaWithWriteOnlySecrets(): Schema {
 		$schema = new Schema();
 		$ref = new ReflectionClass($schema);
@@ -144,7 +156,9 @@ class RenderObjectWriteOnlyRedactionTest extends TestCase {
 		?\OCA\OpenRegister\Service\Object\RenderReadExtensions $extensions = null
 	): RenderObject {
 		$schemaMapper = $this->createMock(SchemaMapper::class);
-		$schemaMapper->method('find')->willReturn($schema);
+		$schemaMapper->method('find')->willReturnCallback(
+			fn (int|string $id): Schema => ($this->otherSchemas[(string) $id] ?? $schema)
+		);
 
 		return new RenderObject(
 			stores: new \OCA\OpenRegister\Service\Object\RenderStores(
@@ -162,7 +176,7 @@ class RenderObjectWriteOnlyRedactionTest extends TestCase {
 			enrichers: new \OCA\OpenRegister\Service\Object\RenderEnrichers(
 				translations: new \OCA\OpenRegister\Service\Object\RenderTranslations(
 					translationHandler: $this->translationPassthrough(),
-					translationStatusService: $this->createMock(\OCA\OpenRegister\Service\TranslationStatusService::class),
+					translationStatus: $this->createMock(\OCA\OpenRegister\Service\TranslationStatusService::class),
 					translationMapper: $this->createMock(\OCA\OpenRegister\Db\TranslationMapper::class),
 					languageService: $this->createMock(\OCA\OpenRegister\Service\LanguageService::class)
 				),
@@ -433,6 +447,25 @@ class RenderObjectWriteOnlyRedactionTest extends TestCase {
 	 *
 	 * @return void
 	 */
+	public function testAPageMixingSchemasRedactsEachRowByItsOwnSchema(): void {
+		$plain = new Schema();
+		$plain->setId(214);
+		$plain->setSlug('plain');
+		$plain->setProperties(['name' => ['type' => 'string'], 'apiKey' => ['type' => 'string']]);
+		$this->otherSchemas = ['214' => $plain];
+
+		$row = static fn (int $schema): array => [
+			'name' => 'n',
+			'apiKey' => 'KEY',
+			'@self' => ['schema' => $schema, 'relations' => []],
+		];
+		$rows = [$row(213), $row(213), $row(214), $row(214), $row(213)];
+
+		$this->renderer($this->schemaWithWriteOnlySecrets())->redactWriteOnlyFromRows($rows, true);
+
+		$this->assertSame([false, false, true, true, false], array_map(static fn (array $r): bool => array_key_exists('apiKey', $r), $rows));
+	}
+
 	public function testCheapPathRowRedactionStripsWriteOnlyFromArrayRows(): void {
 		$rows = [
 			[
@@ -692,7 +725,7 @@ class RenderObjectWriteOnlyRedactionTest extends TestCase {
 	 * @return \OCA\OpenRegister\Service\Object\RenderReadExtensions
 	 */
 	private function decryptingExtensions(): \OCA\OpenRegister\Service\Object\RenderReadExtensions {
-		$handler = $this->createMock(originalClassName: \OCA\OpenRegister\Service\FieldEncryptionHandler::class);
+		$handler = $this->createMock(\OCA\OpenRegister\Service\FieldEncryptionHandler::class);
 		$handler->method('decryptInScope')->willReturnCallback(
 			static function (array $data, \OCA\OpenRegister\Service\FieldDecryptionScope $scope): array {
 				foreach ($scope->schema->getEncryptedProperties() as $property) {
@@ -705,7 +738,7 @@ class RenderObjectWriteOnlyRedactionTest extends TestCase {
 			}
 		);
 
-		return new \OCA\OpenRegister\Service\Object\RenderReadExtensions(fieldEncryptionHandler: $handler);
+		return new \OCA\OpenRegister\Service\Object\RenderReadExtensions(fieldEncryption: $handler);
 	}
 
 	/**
@@ -736,7 +769,7 @@ class RenderObjectWriteOnlyRedactionTest extends TestCase {
 
 		$this->renderer(schema: $this->schemaWithAnEncryptedProperty(), extensions: $this->decryptingExtensions())->redactWriteOnlyFromRows($rows, true);
 
-		$this->assertSame(expected: 'hazelnuts', actual: $rows[0]->getObject()['allergies']);
+		$this->assertSame('hazelnuts', $rows[0]->getObject()['allergies']);
 	}
 
 	/**
@@ -755,8 +788,8 @@ class RenderObjectWriteOnlyRedactionTest extends TestCase {
 
 		$this->renderer(schema: $this->schemaWithAnEncryptedProperty(), extensions: $this->decryptingExtensions())->redactWriteOnlyFromRows($rows, false);
 
-		$this->assertSame(expected: 'hazelnuts', actual: $rows[0]->getObject()['allergies']);
-		$this->assertSame(expected: 'gluten', actual: $rows[1]['allergies']);
+		$this->assertSame('hazelnuts', $rows[0]->getObject()['allergies']);
+		$this->assertSame('gluten', $rows[1]['allergies']);
 	}
 
 	/**
@@ -775,6 +808,6 @@ class RenderObjectWriteOnlyRedactionTest extends TestCase {
 			}
 		);
 
-		$this->assertSame(expected: 'enc:hazelnuts', actual: $rows[0]->getObject()['allergies']);
+		$this->assertSame('enc:hazelnuts', $rows[0]->getObject()['allergies']);
 	}
 }

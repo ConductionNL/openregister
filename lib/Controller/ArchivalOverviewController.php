@@ -19,7 +19,7 @@
  *
  * @link https://www.OpenRegister.app
  *
- * @spec openspec/changes/archival-overview-page/specs/archival-destruction-workflow/spec.md
+ * @spec openspec/specs/archival-destruction-workflow/spec.md
  */
 
 declare(strict_types=1);
@@ -74,7 +74,7 @@ class ArchivalOverviewController extends Controller {
 	 *
 	 * @return JSONResponse The overview, or 401/403.
 	 *
-	 * @spec openspec/changes/archival-overview-page/specs/archival-destruction-workflow/spec.md#requirement-the-archiving-work-has-one-overview-read-req-aov-001
+	 * @spec openspec/specs/archival-destruction-workflow/spec.md#requirement-the-archiving-work-has-one-overview-read-req-aov-001
 	 */
 	#[NoAdminRequired]
 	public function overview(): JSONResponse {
@@ -93,7 +93,7 @@ class ArchivalOverviewController extends Controller {
 	 *
 	 * @return JSONResponse 201 with the list, 422 when nothing is eligible, 409 when no list register is configured.
 	 *
-	 * @spec openspec/changes/archival-overview-page/specs/archival-destruction-workflow/spec.md#requirement-a-destruction-list-can-be-drawn-up-from-the-page-req-aov-003
+	 * @spec openspec/specs/archival-destruction-workflow/spec.md#requirement-a-destruction-list-can-be-drawn-up-from-the-page-req-aov-003
 	 */
 	#[NoAdminRequired]
 	public function drawUp(): JSONResponse {
@@ -138,7 +138,7 @@ class ArchivalOverviewController extends Controller {
 		$user = $this->userSession->getUser();
 		if ($user === null) {
 			return new JSONResponse(
-				data: ['error' => 'Niet geauthenticeerd'],
+				data: ['error' => 'Not authenticated'],
 				statusCode: Http::STATUS_UNAUTHORIZED
 			);
 		}
@@ -148,7 +148,7 @@ class ArchivalOverviewController extends Controller {
 			&& $this->groupManager->isAdmin($uid) === false
 		) {
 			return new JSONResponse(
-				data: ['error' => 'Onvoldoende rechten: archivaris rol is vereist'],
+				data: ['error' => 'Insufficient rights: the archivist role is required'],
 				statusCode: Http::STATUS_FORBIDDEN
 			);
 		}

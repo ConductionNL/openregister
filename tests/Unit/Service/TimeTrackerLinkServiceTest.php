@@ -28,7 +28,7 @@
 
 declare(strict_types=1);
 
-namespace Unit\Service;
+namespace OCA\OpenRegister\Tests\Unit\Service;
 
 use Exception;
 use OCA\OpenRegister\Db\TimeTrackerLink;
@@ -291,7 +291,7 @@ class TimeTrackerLinkServiceTest extends TestCase {
 		// the early-out short-circuits before any DB read.
 		$this->mapper->expects($this->never())->method('findAll');
 
-		$stats = $this->service->reconcileAllLinks();
+		$stats = $this->service->reconcileAllLinks(objectUuid: null, dryRun: false);
 
 		$this->assertSame(
 			['walked' => 0, 'refreshed' => 0, 'missing' => 0, 'errors' => 0],

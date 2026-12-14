@@ -35,11 +35,11 @@ declare(strict_types=1);
 
 namespace OCA\OpenRegister\Tests\Unit\Controller;
 
-use OCA\OpenRegister\Service\CalendarEventKey;
 use OCA\OpenRegister\Tests\Unit\Controller\Support\TaskEventsControllerFactory;
 use OCA\OpenRegister\Controller\TaskEventsController;
 use OCA\OpenRegister\Db\CalendarLink;
 use OCA\OpenRegister\Db\Task;
+use OCA\OpenRegister\Kernel\Contracts\ObjectRef;
 use OCA\OpenRegister\Service\CalendarEventService;
 use OCA\OpenRegister\Service\CalendarLinkService;
 use OCA\OpenRegister\Service\Task\TaskAuthorizationService;
@@ -51,7 +51,6 @@ use OCP\IUser;
 use OCP\IUserSession;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
-use OCA\OpenRegister\Service\LinkTarget;
 
 /**
  * Authorization and HTTP translation for /api/flow-tasks/{uuid}/events.
@@ -60,8 +59,8 @@ use OCA\OpenRegister\Service\LinkTarget;
  * @uses \OCA\OpenRegister\Controller\Support\TaskEventsControllerServices
  * @uses \OCA\OpenRegister\Db\Task
  * @uses \OCA\OpenRegister\Controller\Support\TaskLeafGuard
- * @uses \OCA\OpenRegister\Service\LinkTarget
- * @uses \OCA\OpenRegister\Service\CalendarEventKey
+ * @uses \OCA\OpenRegister\Kernel\Contracts\ObjectRef
+ * @uses \OCA\OpenRegister\Db\CalendarLink
  */
 class TaskEventsControllerTest extends TestCase {
 
@@ -99,10 +98,10 @@ class TaskEventsControllerTest extends TestCase {
 	 * @return void
 	 */
 	protected function setUp(): void {
-		$this->tasks = $this->createMock(originalClassName: TaskService::class);
-		$this->authorization = $this->createMock(originalClassName: TaskAuthorizationService::class);
-		$this->links = $this->createMock(originalClassName: CalendarLinkService::class);
-		$this->events = $this->createMock(originalClassName: CalendarEventService::class);
+		$this->tasks = $this->createMock(TaskService::class);
+		$this->authorization = $this->createMock(TaskAuthorizationService::class);
+		$this->links = $this->createMock(CalendarLinkService::class);
+		$this->events = $this->createMock(CalendarEventService::class);
 	}//end setUp()
 
 	/**
@@ -113,12 +112,12 @@ class TaskEventsControllerTest extends TestCase {
 	 * @return TaskEventsController The controller under test.
 	 */
 	private function controller(array $params = []): TaskEventsController {
-		$user = $this->createMock(originalClassName: IUser::class);
+		$user = $this->createMock(IUser::class);
 		$user->method('getUID')->willReturn('alice');
-		$session = $this->createMock(originalClassName: IUserSession::class);
+		$session = $this->createMock(IUserSession::class);
 		$session->method('getUser')->willReturn($user);
 
-		$request = $this->createMock(originalClassName: IRequest::class);
+		$request = $this->createMock(IRequest::class);
 		$request->method('getParams')->willReturn($params);
 
 		return TaskEventsControllerFactory::create(
@@ -174,8 +173,8 @@ class TaskEventsControllerTest extends TestCase {
 	 */
 	private function expectNoCalendarWork(): void {
 		$this->links->expects($this->never())->method('getLinkedEvents');
-		$this->links->expects($this->never())->method('createLinkedEvent');
-		$this->links->expects($this->never())->method('linkLocatedEvent');
+		$this->links->expects($this->never())->method('createLinkedEventOn');
+		$this->links->expects($this->never())->method('linkLocatedEventOn');
 		$this->links->expects($this->never())->method('unlinkEvent');
 		$this->events->expects($this->never())->method('unlinkEvent');
 	}//end expectNoCalendarWork()
@@ -207,7 +206,7 @@ class TaskEventsControllerTest extends TestCase {
 		$this->tasks->method('get')->willThrowException(new DoesNotExistException('gone'));
 		$absent = $this->controller()->index(uuid: 't-1');
 
-		$this->tasks = $this->createMock(originalClassName: TaskService::class);
+		$this->tasks = $this->createMock(TaskService::class);
 		$this->givenUnreadable();
 		$hidden = $this->controller()->index(uuid: 't-1');
 
@@ -257,25 +256,25 @@ class TaskEventsControllerTest extends TestCase {
 	 */
 	public function testCreateAnchorsTheEventOnTheTaskUuidAndTitle(): void {
 		$this->givenReadable();
-		$link = $this->createMock(originalClassName: CalendarLink::class);
-		$link->method('jsonSerialize')->willReturn(['id' => 3]);
+		$link = new CalendarLink();
+		$link->setId(3);
 
-		$this->links->expects($this->once())->method('createLinkedEvent')->willReturnCallback(
-			function (LinkTarget $target, array $eventData) use ($link): CalendarLink {
-				$this->assertSame('t-1', $target->objectUuid);
-				$this->assertSame(4, $target->registerId);
-				$this->assertSame(9, $target->schemaId());
+		$this->links->expects($this->once())->method('createLinkedEventOn')->willReturnCallback(
+			function (ObjectRef $object, array $eventData) use ($link): array {
+				$this->assertSame('t-1', $object->id);
+				$this->assertSame(4, $object->register);
+				$this->assertSame(9, $object->schema);
 				$this->assertSame('Sign the decision', $eventData['objectTitle']);
 				$this->assertSame('Review', $eventData['summary']);
 
-				return $link;
+				return $link->jsonSerialize();
 			}
 		);
 
 		$response = $this->controller(['summary' => 'Review'])->create(uuid: 't-1');
 
 		$this->assertSame(Http::STATUS_CREATED, $response->getStatus());
-		$this->assertSame(['id' => 3], $response->getData());
+		$this->assertSame($link->jsonSerialize(), $response->getData());
 	}//end testCreateAnchorsTheEventOnTheTaskUuidAndTitle()
 
 	/**
@@ -315,16 +314,16 @@ class TaskEventsControllerTest extends TestCase {
 	 */
 	public function testLinkAttachesTheEventToTheTaskUuid(): void {
 		$this->givenReadable();
-		$link = $this->createMock(originalClassName: CalendarLink::class);
-		$link->method('jsonSerialize')->willReturn(['id' => 5]);
-		$this->links->expects($this->once())->method('linkLocatedEvent')
-			->with((new LinkTarget(objectUuid: 't-1', registerId: 4))->inSchema(schemaId: 9), new CalendarEventKey(calendarUri: 'personal', eventUid: 'u-1'))
-			->willReturn($link);
+		$link = new CalendarLink();
+		$link->setId(5);
+		$this->links->expects($this->once())->method('linkLocatedEventOn')
+			->with(new ObjectRef(register: 4, schema: 9, id: 't-1'), 'personal', 'u-1')
+			->willReturn($link->jsonSerialize());
 
 		$response = $this->controller(['calendarUri' => 'personal', 'eventUid' => 'u-1'])->link(uuid: 't-1');
 
 		$this->assertSame(Http::STATUS_CREATED, $response->getStatus());
-		$this->assertSame(['id' => 5], $response->getData());
+		$this->assertSame($link->jsonSerialize(), $response->getData());
 	}//end testLinkAttachesTheEventToTheTaskUuid()
 
 	/**

@@ -34,7 +34,7 @@ use OCA\OpenRegister\Search\Service\Vectorization\Handlers\VectorStatsHandler;
 use OCA\OpenRegister\Search\Service\Vectorization\Handlers\VectorStorageHandlerInterface;
 use OCA\OpenRegister\Search\Service\Vectorization\VectorEmbeddings;
 use OCA\OpenRegister\Service\Settings\LlmSettingsHandler;
-use OCA\OpenRegister\Service\SettingsServiceInterface;
+use OCA\OpenRegister\Kernel\Contracts\AppSettingsInterface;
 use OCP\IAppConfig;
 use OCP\IDBConnection;
 use PHPUnit\Framework\TestCase;
@@ -48,7 +48,7 @@ use Psr\Log\LoggerInterface;
  * @uses \OCA\OpenRegister\Search\Service\Vectorization\Handlers\EmbeddingGeneratorHandler
  * @uses \OCA\OpenRegister\Search\Service\Vectorization\Handlers\VectorEmbeddingHandlers
  *
- * @spec openspec/changes/capability-rows-verified-b/specs/chat-ai/spec.md
+ * @spec openspec/specs/chat-ai/spec.md
  */
 class LlmProviderChoiceTest extends TestCase {
 
@@ -92,7 +92,7 @@ class LlmProviderChoiceTest extends TestCase {
 	}//end pickLocalOllama()
 
 	private function embeddings(LlmSettingsHandler $settings, EmbeddingGeneratorHandler $generator): VectorEmbeddings {
-		$settingsService = $this->createMock(SettingsServiceInterface::class);
+		$settingsService = $this->createMock(AppSettingsInterface::class);
 		$settingsService->method('getLLMSettingsOnly')->willReturnCallback(static fn (): array => $settings->getLLMSettingsOnly());
 		$handlers = new VectorEmbeddingHandlers(
 			$generator,

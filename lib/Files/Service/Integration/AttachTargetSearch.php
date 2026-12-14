@@ -23,7 +23,7 @@
  *
  * @link https://conduction.nl
  *
- * @spec openspec/changes/files-leaf-save-to-object/specs/file-actions/spec.md
+ * @spec openspec/specs/file-actions/spec.md
  */
 
 declare(strict_types=1);
@@ -43,7 +43,7 @@ use Throwable;
 /**
  * Collects the picker's candidates and searches the offerable ones.
  *
- * @spec openspec/changes/files-leaf-save-to-object/specs/file-actions/spec.md
+ * @spec openspec/specs/file-actions/spec.md
  */
 class AttachTargetSearch {
 
@@ -64,7 +64,7 @@ class AttachTargetSearch {
 	 * @param LoggerInterface            $logger         The logger.
 	 * @param AttachTargetFilter|null    $filter         The offer rule.
 	 *
-	 * @spec openspec/changes/files-leaf-save-to-object/specs/file-actions/spec.md
+	 * @spec openspec/specs/file-actions/spec.md
 	 */
 	public function __construct(
 		private readonly RegisterMapperInterface $registerMapper,
@@ -85,7 +85,7 @@ class AttachTargetSearch {
 	 *
 	 * @return array{targets: array<int,array<string,mixed>>, results: array<int,array<string,mixed>>}
 	 *
-	 * @spec openspec/changes/files-leaf-save-to-object/specs/file-actions/spec.md#requirement-a-files-action-attaches-a-file-to-a-register-object
+	 * @spec openspec/specs/file-actions/spec.md#requirement-a-files-action-attaches-a-file-to-a-register-object
 	 */
 	public function find(string $search, ?array $declared = null): array {
 		$candidates = $this->candidates();
@@ -100,20 +100,47 @@ class AttachTargetSearch {
 		}
 
 		$offerable = array_column($targets, 'schema');
-		$hits      = [];
-		foreach ($candidates as $entry) {
-			if (in_array($entry['candidate']['schema'], $offerable, true) === false) {
-				continue;
-			}
+		$hits      = $this->hitsIn(entries: self::offered(candidates: $candidates, offerable: $offerable), search: $search);
 
+		return ['targets' => $targets, 'results' => $this->filter->searchResults(hits: $hits, offerable: $offerable)];
+	}//end find()
+
+	/**
+	 * The candidates whose schema is offerable, in order.
+	 *
+	 * @param array<int,array{candidate: array<string,mixed>, register: Register, schema: Schema}> $candidates The candidates.
+	 * @param array<int,string>                                                                    $offerable  The offerable schema slugs.
+	 *
+	 * @return array<int,array{candidate: array<string,mixed>, register: Register, schema: Schema}>
+	 */
+	private static function offered(array $candidates, array $offerable): array {
+		return array_values(
+			array_filter(
+				$candidates,
+				static fn (array $entry): bool => in_array($entry['candidate']['schema'], $offerable, true) === true
+			)
+		);
+	}//end offered()
+
+	/**
+	 * The title hits across targets, stopping once the result cap is reached.
+	 *
+	 * @param array<int,array{candidate: array<string,mixed>, register: Register, schema: Schema}> $entries The targets to search.
+	 * @param string                                                                               $search  The title typed.
+	 *
+	 * @return array<int,array<string,string>>
+	 */
+	private function hitsIn(array $entries, string $search): array {
+		$hits = [];
+		foreach ($entries as $entry) {
 			array_push($hits, ...$this->titleHits(entry: $entry, search: $search));
 			if (count($hits) >= AttachTargetFilter::MAX_RESULTS) {
 				break;
 			}
 		}
 
-		return ['targets' => $targets, 'results' => $this->filter->searchResults(hits: $hits, offerable: $offerable)];
-	}//end find()
+		return $hits;
+	}//end hitsIn()
 
 	/**
 	 * Every register's schemas with the caller's verdicts on them.
@@ -129,22 +156,34 @@ class AttachTargetSearch {
 			}
 
 			foreach ($this->schemaMapper->findMultiple(ids: $ids) as $schema) {
-				$candidates[] = [
-					'candidate' => [
-						'schema' => (string)($schema->getSlug() ?? $schema->getId()),
-						'register' => (string)($register->getSlug() ?? $register->getId()),
-						'label' => (string)($schema->getTitle() ?? $schema->getSlug() ?? ''),
-						'writable' => $this->mayChange(schema: $schema, register: $register),
-						'hasFilesLeaf' => $this->holdsFiles(schema: $schema),
-					],
-					'register' => $register,
-					'schema' => $schema,
-				];
+				$candidates[] = $this->candidate(schema: $schema, register: $register);
 			}
 		}
 
 		return $candidates;
 	}//end candidates()
+
+	/**
+	 * One schema in one register, with the caller's verdicts on it.
+	 *
+	 * @param Schema   $schema   The schema.
+	 * @param Register $register The register it is offered in.
+	 *
+	 * @return array{candidate: array<string,mixed>, register: Register, schema: Schema}
+	 */
+	private function candidate(Schema $schema, Register $register): array {
+		return [
+			'candidate' => [
+				'schema' => (string)($schema->getSlug() ?? $schema->getId()),
+				'register' => (string)($register->getSlug() ?? $register->getId()),
+				'label' => (string)($schema->getTitle() ?? $schema->getSlug() ?? ''),
+				'writable' => $this->mayChange(schema: $schema, register: $register),
+				'hasFilesLeaf' => $this->holdsFiles(schema: $schema),
+			],
+			'register' => $register,
+			'schema' => $schema,
+		];
+	}//end candidate()
 
 	/**
 	 * Whether the caller may change objects of a schema, as the platform answers it.
@@ -189,6 +228,26 @@ class AttachTargetSearch {
 	 * @return array<int,array<string,string>>
 	 */
 	private function titleHits(array $entry, string $search): array {
+		$hits = [];
+		foreach ($this->titleRows(entry: $entry, search: $search) as $row) {
+			$hit = $this->hit(row: $row, entry: $entry);
+			if ($hit !== null) {
+				$hits[] = $hit;
+			}
+		}
+
+		return $hits;
+	}//end titleHits()
+
+	/**
+	 * The search rows of one register and schema whose title matches; none when the search fails.
+	 *
+	 * @param array{candidate: array<string,mixed>, register: Register, schema: Schema} $entry  The target.
+	 * @param string                                                                      $search The title typed.
+	 *
+	 * @return array<int|string,mixed>
+	 */
+	private function titleRows(array $entry, string $search): array {
 		try {
 			$page = $this->objects->searchObjectsPaginated(
 				query: [
@@ -202,16 +261,30 @@ class AttachTargetSearch {
 			return [];
 		}
 
-		$hits = [];
-		foreach (($page['results'] ?? []) as $row) {
-			$hit = $this->hit(row: $row, entry: $entry);
-			if ($hit !== null) {
-				$hits[] = $hit;
-			}
+		return ($page['results'] ?? []);
+	}//end titleRows()
+
+	/**
+	 * The uuid and title of a search row, or null when the row is neither an entity nor an array.
+	 *
+	 * @param mixed $row An object entity or its rendered array.
+	 *
+	 * @return array{0: string, 1: string}|null
+	 */
+	private function identity(mixed $row): ?array {
+		if ($row instanceof ObjectEntity) {
+			return [(string)$row->getUuid(), (string)($row->getName() ?? '')];
 		}
 
-		return $hits;
-	}//end titleHits()
+		if (is_array($row) === true) {
+			return [
+				(string)($row['@self']['id'] ?? $row['id'] ?? $row['uuid'] ?? ''),
+				(string)($row['@self']['name'] ?? $row['name'] ?? $row['title'] ?? ''),
+			];
+		}
+
+		return null;
+	}//end identity()
 
 	/**
 	 * A search row as a picker hit, or null when it carries no id.
@@ -222,20 +295,24 @@ class AttachTargetSearch {
 	 * @return array<string,string>|null
 	 */
 	private function hit(mixed $row, array $entry): ?array {
-		if ($row instanceof ObjectEntity) {
-			$uuid  = (string)$row->getUuid();
-			$title = (string)($row->getName() ?? '');
-		} else if (is_array($row) === true) {
-			$uuid  = (string)($row['@self']['id'] ?? $row['id'] ?? $row['uuid'] ?? '');
-			$title = (string)($row['@self']['name'] ?? $row['name'] ?? $row['title'] ?? '');
-		} else {
+		$identity = $this->identity(row: $row);
+		if ($identity === null || $identity[0] === '') {
 			return null;
 		}
 
-		if ($uuid === '') {
-			return null;
-		}
+		return self::pickerHit(identity: $identity, candidate: $entry['candidate']);
+	}//end hit()
 
+	/**
+	 * A picker hit from a row's uuid and title; an empty title shows the uuid.
+	 *
+	 * @param array{0: string, 1: string} $identity  The row's uuid and title.
+	 * @param array<string,mixed>         $candidate The target it was found in.
+	 *
+	 * @return array<string,string>
+	 */
+	private static function pickerHit(array $identity, array $candidate): array {
+		[$uuid, $title] = $identity;
 		if ($title === '') {
 			$title = $uuid;
 		}
@@ -243,8 +320,8 @@ class AttachTargetSearch {
 		return [
 			'objectUuid' => $uuid,
 			'title' => $title,
-			'schema' => $entry['candidate']['schema'],
-			'register' => $entry['candidate']['register'],
+			'schema' => $candidate['schema'],
+			'register' => $candidate['register'],
 		];
-	}//end hit()
+	}//end pickerHit()
 }//end class

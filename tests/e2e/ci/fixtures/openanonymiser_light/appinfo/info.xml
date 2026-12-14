@@ -1,0 +1,28 @@
+<?xml version="1.0"?>
+<!--
+  - SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
+  - SPDX-License-Identifier: EUPL-1.2
+  -->
+<!--
+  A stand-in for the OpenAnonymiser light ExApp, for the e2e suite only
+  (anonymiser-backend-detection.spec.ts). OpenRegister detects the ExApp by
+  asking Nextcloud's app manager whether `openanonymiser_light` is enabled, so
+  an enabled app with that id is exactly the GIVEN of the scenario. seed.sh
+  copies it into apps/ and leaves it DISABLED; the spec enables it for its own
+  test and disables it again, so every other spec sees no ExApp.
+-->
+<info xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+	xsi:noNamespaceSchemaLocation="https://apps.nextcloud.com/schema/apps/info.xsd">
+	<id>openanonymiser_light</id>
+	<name>OpenAnonymiser light (e2e stand-in)</name>
+	<summary>Test stand-in: an enabled app id, no code.</summary>
+	<description>Test stand-in for the OpenAnonymiser light ExApp. It has no code.</description>
+	<version>0.0.1</version>
+	<licence>agpl</licence>
+	<author>Conduction</author>
+	<category>tools</category>
+	<bugs>https://github.com/ConductionNL/openregister/issues</bugs>
+	<dependencies>
+		<nextcloud min-version="30" max-version="40"/>
+	</dependencies>
+</info>

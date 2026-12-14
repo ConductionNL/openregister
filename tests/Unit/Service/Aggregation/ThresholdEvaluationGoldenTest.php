@@ -19,7 +19,7 @@ namespace OCA\OpenRegister\Tests\Unit\Service\Aggregation;
 
 use OCA\OpenRegister\Db\ObjectEntity;
 use OCA\OpenRegister\Db\Schema;
-use OCA\OpenRegister\Notifications\Service\Notification\NotificationRuleDispatcherInterface;
+use OCA\OpenRegister\Kernel\Contracts\Notifications\NotificationRulesInterface;
 use OCA\OpenRegister\Service\Aggregation\AggregationRunnerInterface;
 use OCA\OpenRegister\Search\Service\Aggregation\ThresholdEvaluationService;
 use OCA\OpenRegister\Service\Aggregation\NamedAggregationRef;
@@ -72,7 +72,7 @@ final class ThresholdEvaluationGoldenTest extends TestCase {
 				return ['value' => $value];
 			}
 		);
-		$dispatcher = $this->createMock(NotificationRuleDispatcherInterface::class);
+		$dispatcher = $this->createMock(NotificationRulesInterface::class);
 		$dispatcher->method('dispatch')->willReturnCallback(
 			function (ObjectEntity $object, string $kind, array $payload): void {
 				$this->calls[] = ['dispatch', $object->getUuid(), $kind, $payload];
@@ -227,7 +227,7 @@ final class ThresholdEvaluationGoldenTest extends TestCase {
 		$factory = $this->createMock(ICacheFactory::class);
 		$service = new ThresholdEvaluationService(
 			$this->createMock(AggregationRunnerInterface::class),
-			$this->createMock(NotificationRuleDispatcherInterface::class),
+			$this->createMock(NotificationRulesInterface::class),
 			$this->createMock(LoggerInterface::class),
 			$factory
 		);

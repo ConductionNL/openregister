@@ -159,8 +159,18 @@ describe('watchers on a store', () => {
 		stores.auditTrailStore.auditTrailList = [{ id: 1 }]
 		stores.schemaStore.schemaItem = { id: 2 }
 		await flushPromises()
-		expect(log.sort()).toEqual([
+		// The list's first answer: mount() already read the statistics.
+		expect([...log].sort()).toEqual([
 			'applyFilters',
+			'loadActionDistribution',
+			'loadTopObjects',
+			'updateFilteredCount',
+		])
+
+		log.length = 0
+		stores.auditTrailStore.auditTrailList = [{ id: 1 }, { id: 2 }]
+		await flushPromises()
+		expect([...log].sort()).toEqual([
 			'loadActionDistribution',
 			'loadStatistics',
 			'loadTopObjects',

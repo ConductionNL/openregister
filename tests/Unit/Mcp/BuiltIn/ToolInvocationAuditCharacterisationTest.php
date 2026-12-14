@@ -20,9 +20,9 @@ declare(strict_types=1);
 
 namespace OCA\OpenRegister\Tests\Unit\Mcp\BuiltIn;
 
-use OCA\OpenRegister\Db\AuditTrail\ToolInvocation;
+use OCA\OpenRegister\Kernel\Contracts\Core\ToolInvocation;
 use OCA\OpenRegister\Db\AuditTrail;
-use OCA\OpenRegister\Db\AuditTrail\AuditedObject;
+use OCA\OpenRegister\Kernel\Contracts\Core\AuditedObject;
 use OCA\OpenRegister\Db\AuditTrailMapperInterface;
 use OCA\OpenRegister\Mcp\BuiltIn\ToolAuditTarget;
 use OCA\OpenRegister\Mcp\BuiltIn\AuditedInvocation;
@@ -36,12 +36,13 @@ use RuntimeException;
  * failing invocation and a failing audit write.
  *
  * @covers \OCA\OpenRegister\Mcp\BuiltIn\ToolInvocationAudit
- * @uses \OCA\OpenRegister\Db\AuditTrail\AuditedObject
- * @uses \OCA\OpenRegister\Db\AuditTrail\ToolInvocation
+ * @uses \OCA\OpenRegister\Kernel\Contracts\Core\AuditedObject
+ * @uses \OCA\OpenRegister\Kernel\Contracts\Core\ToolInvocation
  * @uses \OCA\OpenRegister\Mcp\BuiltIn\AuditedInvocation
  * @uses \OCA\OpenRegister\Mcp\BuiltIn\ToolAuditTarget
  * @uses \OCA\OpenRegister\Mcp\BuiltIn\ToolInvocationDigest
  * @uses \OCA\OpenRegister\Mcp\BuiltIn\ToolInvocationOutcome
+ * @uses \OCA\OpenRegister\Db\AuditTrail
  */
 class ToolInvocationAuditCharacterisationTest extends TestCase
 {
@@ -56,7 +57,7 @@ class ToolInvocationAuditCharacterisationTest extends TestCase
         $mapper = $this->createMock(AuditTrailMapperInterface::class);
         $mapper->expects($this->once())->method('recordToolInvocation')->with(
             new ToolInvocation('app.tool', hash('sha256', '{"a":1}'), ['isError' => false, 'n' => 1], new AuditedObject(4, 7, null, 'obj-1'))
-        )->willReturn($this->createMock(AuditTrail::class));
+        )->willReturn(new AuditTrail());
 
         $runner = new ToolInvocationAudit($mapper, $this->createMock(LoggerInterface::class), 'Src');
         $result = $runner->run(
@@ -87,7 +88,7 @@ class ToolInvocationAuditCharacterisationTest extends TestCase
                 ['isError' => true, 'errorClass' => RuntimeException::class, 'message' => 'boom'],
                 new AuditedObject(null, null, null, null)
             )
-        )->willReturn($this->createMock(AuditTrail::class));
+        )->willReturn(new AuditTrail());
 
         $runner = new ToolInvocationAudit($mapper, $this->createMock(LoggerInterface::class), 'Src');
 

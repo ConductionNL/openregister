@@ -53,6 +53,7 @@ use OCA\OpenRegister\Service\Task\TaskService;
 use OCA\OpenRegister\Service\Task\TaskTables;
 use OCA\OpenRegister\Service\Task\TaskTrigger;
 use OCP\IDBConnection;
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\NullLogger;
@@ -272,6 +273,56 @@ class TaskServiceTest extends TestCase {
 	}//end testARejectionWithoutACommentMovesNothing()
 
 	/**
+	 * AN OUTCOME THE TASK DOES NOT OFFER IS REFUSED, before any transaction
+	 * opens and naming the offered outcomes.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/task-expiry-and-outcomes/spec.md#requirement-a-completion-outcome-is-one-the-task-offers
+	 */
+	public function testAnOutcomeTheTaskDoesNotOfferMovesNothing(): void {
+		$task = $this->openTask();
+		$task->setMetadata(['outcomes' => ['endorsed', 'rejected', 'returned']]);
+		$this->tasks->method('findByUuid')->willReturn($task);
+		$this->db->expects($this->never())->method('beginTransaction');
+		$this->tasks->expects($this->never())->method('updateIfOpen');
+
+		$this->expectException(TaskValidationException::class);
+		$this->expectExceptionMessage("Outcome 'approved' is not one this task offers (endorsed, rejected, returned).");
+		$this->service()->completeWithAnswer(uuid: 't-7', answer: new TaskAnswer(outcome: 'approved'), actor: 'alice');
+	}//end testAnOutcomeTheTaskDoesNotOfferMovesNothing()
+
+	/**
+	 * An offered outcome completes the task.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/task-expiry-and-outcomes/spec.md#requirement-a-completion-outcome-is-one-the-task-offers
+	 */
+	public function testAnOfferedOutcomeCompletes(): void {
+		$task = $this->openTask();
+		$task->setMetadata(['outcomes' => ['endorsed', 'rejected', 'returned']]);
+		$this->tasks->method('findByUuid')->willReturn($task);
+		$this->tasks->method('updateIfOpen')->willReturn(true);
+
+		$this->assertSame('endorsed', $this->service()->completeWithAnswer(uuid: 't-7', answer: new TaskAnswer(outcome: 'endorsed'), actor: 'alice')->getOutcome());
+	}//end testAnOfferedOutcomeCompletes()
+
+	/**
+	 * A task that offers no outcomes accepts any outcome.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/task-expiry-and-outcomes/spec.md#requirement-a-completion-outcome-is-one-the-task-offers
+	 */
+	public function testATaskWithoutOfferedOutcomesAcceptsAny(): void {
+		$this->tasks->method('findByUuid')->willReturn($this->openTask());
+		$this->tasks->method('updateIfOpen')->willReturn(true);
+
+		$this->assertSame('done', $this->service()->completeWithAnswer(uuid: 't-7', answer: new TaskAnswer(outcome: 'done'), actor: 'alice')->getOutcome());
+	}//end testATaskWithoutOfferedOutcomesAcceptsAny()
+
+	/**
 	 * AN INJECTED AUDIT-WRITE FAILURE UNWINDS THE COMPLETION: rollback runs,
 	 * commit never does, and the failure propagates. A completed task
 	 * without its audit entry is not a reachable state.
@@ -340,10 +391,10 @@ class TaskServiceTest extends TestCase {
 
 		$created = $this->service()->importTask(import: new TaskImport(data: ['title' => 'Hoorzitting inplannen'], actor: 'rita', createdAt: $at));
 
-		$this->assertSame(expected: $at, actual: $created->getCreated());
-		$this->assertCount(expectedCount: 1, haystack: $audited);
-		$this->assertSame(expected: 'create', actual: $audited[0]->getAction());
-		$this->assertSame(expected: $at, actual: $audited[0]->getCreated());
+		$this->assertSame($at, $created->getCreated());
+		$this->assertCount(1, $audited);
+		$this->assertSame('create', $audited[0]->getAction());
+		$this->assertSame($at, $audited[0]->getCreated());
 	}//end testAnImportDatesTheTaskAndItsCreateAuditEntry()
 
 	/**
@@ -359,8 +410,8 @@ class TaskServiceTest extends TestCase {
 
 		$created = $this->service()->import(data: ['title' => 'Taak'], actor: 'rita');
 
-		$this->assertNull(actual: $created->getCreated());
-		$this->assertNull(actual: $audited[0]->getCreated());
+		$this->assertNull($created->getCreated());
+		$this->assertNull($audited[0]->getCreated());
 	}//end testAnImportWithoutAMomentLeavesTheStampsToTheMappers()
 
 	/**
@@ -429,7 +480,7 @@ class TaskServiceTest extends TestCase {
 			actor: 'rita'
 		);
 
-		$this->assertSame(expected: [['kind' => 'group', 'ref' => 'reviewers']], actual: $captured);
+		$this->assertSame([['kind' => 'group', 'ref' => 'reviewers']], $captured);
 	}//end testANonStringCandidateGroupIsNotIndexed()
 
 	/**
@@ -911,9 +962,8 @@ class TaskServiceTest extends TestCase {
 	 * @param string $named The field the refusal names.
 	 *
 	 * @return void
-	 *
-	 * @dataProvider sequenceFields
 	 */
+	#[DataProvider('sequenceFields')]
 	public function testCreateRefusesASequenceField(string $key, mixed $value, bool $admin, string $named): void {
 		$this->authorization->method('isAdministrator')->willReturn($admin);
 		$this->tasks->expects($this->never())->method('insert');

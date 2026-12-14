@@ -27,6 +27,7 @@ declare(strict_types=1);
 namespace OCA\OpenRegister\Db;
 
 use DateTime;
+use OCA\OpenRegister\BulkAction\BulkActionOutcomeInterface;
 use JsonSerializable;
 use OCP\AppFramework\Db\Entity;
 
@@ -67,14 +68,14 @@ class BulkJobMember extends Entity implements JsonSerializable {
 	 *
 	 * @var string
 	 */
-	public const OUTCOME_APPLIED = 'applied';
+	public const OUTCOME_APPLIED = BulkActionOutcomeInterface::OUTCOME_APPLIED;
 
 	/**
 	 * The action does not apply to this member, and says why (D-3).
 	 *
 	 * @var string
 	 */
-	public const OUTCOME_SKIPPED = 'skipped';
+	public const OUTCOME_SKIPPED = BulkActionOutcomeInterface::OUTCOME_SKIPPED;
 
 	/**
 	 * The actor may not write this member, and the rule that refused it is
@@ -82,14 +83,14 @@ class BulkJobMember extends Entity implements JsonSerializable {
 	 *
 	 * @var string
 	 */
-	public const OUTCOME_REFUSED = 'refused';
+	public const OUTCOME_REFUSED = BulkActionOutcomeInterface::OUTCOME_REFUSED;
 
 	/**
 	 * The write threw, and the message is kept.
 	 *
 	 * @var string
 	 */
-	public const OUTCOME_FAILED = 'failed';
+	public const OUTCOME_FAILED = BulkActionOutcomeInterface::OUTCOME_FAILED;
 
 	/**
 	 * The job this member belongs to.

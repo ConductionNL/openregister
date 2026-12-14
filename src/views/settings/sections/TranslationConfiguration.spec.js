@@ -24,7 +24,7 @@ jest.mock('@nextcloud/vue', () => ({}))
 jest.mock('vue-material-design-icons/ContentSave.vue', () => ({}))
 jest.mock('../../../components/shared/SettingsSection.vue', () => ({}))
 
-const URL = '/gen/apps/openregister/api/settings/translation'
+const URL = '/gen/apps/openregister/api/v1/settings/translation'
 
 /**
  * A section instance over plain state.

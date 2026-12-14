@@ -18,13 +18,14 @@
  *
  * @link https://OpenRegister.app
  *
- * @spec openspec/changes/operate-load-shedding/specs/load-shedding/spec.md
+ * @spec openspec/specs/load-shedding/spec.md
  */
 
 declare(strict_types=1);
 
 namespace OCA\OpenRegister\Tests\Unit\Service\ObjectSource;
 
+use OCA\OpenRegister\Service\ObjectSource\DbalReadGuards;
 use Doctrine\DBAL\DriverManager;
 use OCA\OpenRegister\Db\Register;
 use OCA\OpenRegister\Db\RegisterSchema;
@@ -51,9 +52,28 @@ require_once __DIR__ . '/../Resilience/FakeMemcache.php';
  * @covers \OCA\OpenRegister\Service\ObjectSource\DbalObjectSourceProvider
  * @uses   \OCA\OpenRegister\Service\Resilience\BreakerRegistry
  * @uses   \OCA\OpenRegister\Service\Resilience\BreakerThresholds
+ * @uses   \OCA\OpenRegister\Service\Resilience\BreakerTrip
+ * @uses   \OCA\OpenRegister\Service\Resilience\BreakerBackoff
+ * @uses   \OCA\OpenRegister\Service\Resilience\BreakerWindow
  * @uses   \OCA\OpenRegister\Service\Resilience\CircuitBreaker
  * @uses   \OCA\OpenRegister\Service\Resilience\DependencyBreaker
  * @uses   \OCA\OpenRegister\Service\Resilience\DependencyUnavailableException
+ * @uses   \OCA\OpenRegister\Db\ObjectEntity
+ * @uses   \OCA\OpenRegister\Db\Register
+ * @uses   \OCA\OpenRegister\Db\RegisterSchema
+ * @uses   \OCA\OpenRegister\Db\Schema
+ * @uses   \OCA\OpenRegister\Db\Source
+ * @uses   \OCA\OpenRegister\Service\ObjectSource\DbalAggregator
+ * @uses   \OCA\OpenRegister\Service\ObjectSource\DbalListClauses
+ * @uses   \OCA\OpenRegister\Service\ObjectSource\DbalObjectRef
+ * @uses   \OCA\OpenRegister\Service\ObjectSource\DbalStatement
+ * @uses   \OCA\OpenRegister\Service\ObjectSource\DbalTarget
+ * @uses   \OCA\OpenRegister\Service\ObjectSource\SourcedTable
+ * @uses   \OCA\OpenRegister\Service\ObjectSource\DbalObjectSourceException
+ * @uses \OCA\OpenRegister\Service\ObjectSource\DbalIdShape
+ * @uses \OCA\OpenRegister\Service\Resilience\BreakerKeys
+ * @uses \OCA\OpenRegister\Service\ObjectSource\DbalReadGuards
+ * @uses \OCA\OpenRegister\AppInfo\ClassAliasMap
  */
 class DbalObjectSourceBreakerTest extends TestCase {
 
@@ -127,7 +147,7 @@ class DbalObjectSourceBreakerTest extends TestCase {
 		$registry = $this->createMock(BreakerRegistry::class);
 		$registry->method('breaker')->willReturn($this->breaker);
 
-		return new DbalObjectSourceProvider(sourceMapper: $sourceMapper, connectionFactory: $factory, logger: new NullLogger(), breakers: new DependencyBreaker($registry));
+		return new DbalObjectSourceProvider(sourceMapper: $sourceMapper, connectionFactory: $factory, logger: new NullLogger(), guards: new DbalReadGuards(breakers: new DependencyBreaker($registry)));
 	}
 
 	/**

@@ -25,7 +25,7 @@
  *
  * @link https://OpenRegister.app
  *
- * @spec openspec/changes/record-tasks-tab/specs/flow-tasks/spec.md
+ * @spec openspec/specs/flow-tasks/spec.md#requirement-each-task-row-says-which-verbs-the-caller-may-run-on-it
  */
 
 declare(strict_types=1);
@@ -40,6 +40,7 @@ use OCA\OpenRegister\Db\TaskMapper;
 use OCA\OpenRegister\Kernel\Contracts\TaskInterface;
 use OCA\OpenRegister\Service\Task\TaskAuthorizationService;
 use OCA\OpenRegister\Service\Task\TaskInboxService;
+use OCA\OpenRegister\Service\Task\TaskInboxRowFlags;
 use OCA\OpenRegister\Service\Task\TaskVerbList;
 use OCP\IGroupManager;
 use PHPUnit\Framework\MockObject\MockObject;
@@ -52,7 +53,7 @@ use Psr\Log\NullLogger;
  * @uses   \OCA\OpenRegister\Service\Task\TaskAuthorizationService
  * @uses   \OCA\OpenRegister\Service\Task\Authorization\FailClosedGroups
  * @uses   \OCA\OpenRegister\Service\Task\TaskAct
- * @uses   \OCA\OpenRegister\Service\Task\TaskVerbAttempt
+ * @uses   \OCA\OpenRegister\Service\Task\Authorization\TaskVerbAttempt
  * @uses   \OCA\OpenRegister\Service\Task\InboxListing
  * @uses   \OCA\OpenRegister\Service\Task\TaskInboxPage
  * @uses   \OCA\OpenRegister\Service\Task\TaskTemporalProjection
@@ -60,6 +61,16 @@ use Psr\Log\NullLogger;
  * @uses   \OCA\OpenRegister\Db\TaskInboxCriteria
  * @uses   \OCA\OpenRegister\Db\TaskInboxAudience
  * @uses   \OCA\OpenRegister\Exception\TaskAccessDeniedException
+ * @uses \OCA\OpenRegister\Service\Task\Authorization\TaskAssigneeMatch
+ * @uses \OCA\OpenRegister\Db\TaskInboxAnchor
+ * @uses \OCA\OpenRegister\Db\TaskInboxDueWindow
+ * @uses \OCA\OpenRegister\Db\TaskInboxFilter
+ * @uses \OCA\OpenRegister\Db\TaskInboxOrder
+ * @uses \OCA\OpenRegister\Db\TaskInboxSelection
+ * @uses \OCA\OpenRegister\Db\TypedFieldsJson
+ * @uses \OCA\OpenRegister\Kernel\Contracts\ListQuery
+ * @uses \OCA\OpenRegister\Service\Task\TaskInboxRowFlags
+ * @uses \OCA\OpenRegister\Service\Task\TaskInboxSubjectSources
  */
 final class TaskInboxServiceCanTest extends TestCase {
 
@@ -112,7 +123,7 @@ final class TaskInboxServiceCanTest extends TestCase {
 	private function canThroughTheInbox(Task $task, string $reader): mixed {
 		$this->tasks->method('findInbox')->willReturn([$task]);
 		$this->tasks->method('countInbox')->willReturn(1);
-		$inbox = new TaskInboxService(tasks: $this->tasks, logger: new NullLogger(), verbs: $this->verbs);
+		$inbox = new TaskInboxService(tasks: $this->tasks, logger: new NullLogger(), flags: new TaskInboxRowFlags(verbs: $this->verbs));
 
 		$page = $inbox->inbox(criteria: new TaskInboxCriteria(audience: new TaskInboxAudience(uid: $reader)));
 
@@ -184,7 +195,7 @@ final class TaskInboxServiceCanTest extends TestCase {
 	 * @return void
 	 */
 	public function testOnlyARowReadForSomeoneCarriesCan(): void {
-		$withVerbs = new TaskInboxService(tasks: $this->tasks, logger: new NullLogger(), verbs: $this->verbs);
+		$withVerbs = new TaskInboxService(tasks: $this->tasks, logger: new NullLogger(), flags: new TaskInboxRowFlags(verbs: $this->verbs));
 		$this->assertArrayNotHasKey('can', $withVerbs->enrich(task: self::task(assignee: 'ann')));
 		$this->assertSame(['unclaim', 'delegate', 'resolve', 'complete'], $withVerbs->enrich(task: self::task(assignee: 'ann'), caller: 'ann')['can']);
 

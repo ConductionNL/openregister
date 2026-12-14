@@ -24,6 +24,7 @@ namespace OCA\OpenRegister\Service\Oas;
 
 use OCA\OpenRegister\Service\OasServiceInterface;
 use OCP\AppFramework\Utility\ITimeFactory;
+use DateTimeZone;
 
 /**
  * The conformance report of a register's API, and the response probe that completes it.
@@ -32,7 +33,7 @@ use OCP\AppFramework\Utility\ITimeFactory;
  * nothing the document does not, and the response rules carry the last probe
  * an administrator ran.
  *
- * @spec openspec/changes/api-nl-design-rules-conformance/specs/oas-validation/spec.md
+ * @spec openspec/specs/oas-validation/spec.md
  */
 class NlGovConformanceService {
 
@@ -43,7 +44,7 @@ class NlGovConformanceService {
 	 * @param NlGovResponseProbe  $probe      The response probe and its kept results.
 	 * @param ITimeFactory        $time       The clock the report is stamped with.
 	 *
-	 * @spec openspec/changes/api-nl-design-rules-conformance/specs/oas-validation/spec.md
+	 * @spec openspec/specs/oas-validation/spec.md
 	 */
 	public function __construct(
 		private readonly OasServiceInterface $oasService,
@@ -61,7 +62,7 @@ class NlGovConformanceService {
 	 *
 	 * @throws \OCP\AppFramework\Db\DoesNotExistException When the register does not exist.
 	 *
-	 * @spec openspec/changes/api-nl-design-rules-conformance/specs/oas-validation/spec.md
+	 * @spec openspec/specs/oas-validation/spec.md
 	 */
 	public function report(?string $registerId = null): array {
 		$this->oasService->createOas($registerId);
@@ -82,7 +83,7 @@ class NlGovConformanceService {
 	 *
 	 * @throws \OCP\AppFramework\Db\DoesNotExistException When the register does not exist.
 	 *
-	 * @spec openspec/changes/api-nl-design-rules-conformance/specs/oas-validation/spec.md
+	 * @spec openspec/specs/oas-validation/spec.md
 	 */
 	public function probe(string $registerId): array {
 		$oas   = $this->oasService->createOas($registerId);
@@ -102,7 +103,7 @@ class NlGovConformanceService {
 		return (new NlGovConformanceReport())->build(
 			report: $this->oasService->getLastValidationReport(),
 			probe: $probe,
-			generatedAt: $this->time->getDateTime('now', new \DateTimeZone('UTC'))->format(\DateTimeInterface::ATOM)
+			generatedAt: $this->time->getDateTime('now', new DateTimeZone('UTC'))->format(\DateTimeInterface::ATOM)
 		);
 	}//end build()
 }//end class

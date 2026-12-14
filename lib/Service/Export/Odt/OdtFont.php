@@ -23,7 +23,7 @@
  *
  * @link https://conduction.nl
  *
- * @spec openspec/changes/export-pdf-house-style/specs/export-pdf-format/spec.md#requirement-a-pdf-export-carries-the-organisations-house-style
+ * @spec openspec/specs/export-pdf-format/spec.md#requirement-a-pdf-export-carries-the-organisations-house-style
  */
 
 declare(strict_types=1);
@@ -33,7 +33,7 @@ namespace OCA\OpenRegister\Service\Export\Odt;
 /**
  * An embeddable font: its role, family name, sfnt bytes and format.
  *
- * @spec openspec/changes/export-pdf-house-style/specs/export-pdf-format/spec.md#requirement-a-pdf-export-carries-the-organisations-house-style
+ * @spec openspec/specs/export-pdf-format/spec.md#requirement-a-pdf-export-carries-the-organisations-house-style
  */
 final class OdtFont {
 
@@ -66,6 +66,17 @@ final class OdtFont {
 	public const MAX_FAMILY_LENGTH = 64;
 
 	/**
+	 * The format of each sfnt flavour tag an embeddable font starts with.
+	 *
+	 * @var array<string, string>
+	 */
+	private const SFNT_FORMATS = [
+		"\x00\x01\x00\x00" => 'truetype',
+		'true'             => 'truetype',
+		'OTTO'             => 'opentype',
+	];
+
+	/**
 	 * Constructor.
 	 *
 	 * @param string $role   `heading` or `body`.
@@ -93,39 +104,68 @@ final class OdtFont {
 	 *
 	 * @return self|null The font, or null.
 	 *
-	 * @spec openspec/changes/export-pdf-house-style/specs/export-pdf-format/spec.md#requirement-a-pdf-export-carries-the-organisations-house-style
+	 * @spec openspec/specs/export-pdf-format/spec.md#requirement-a-pdf-export-carries-the-organisations-house-style
 	 */
 	public static function fromBytes(string $role, mixed $family, string $bytes): ?self {
-		if ($role !== self::ROLE_HEADING && $role !== self::ROLE_BODY) {
+		if (in_array($role, [self::ROLE_HEADING, self::ROLE_BODY], true) === false) {
 			return null;
 		}
 
 		$name = self::familyName(value: $family);
-		if ($name === null || $bytes === '' || strlen($bytes) > self::MAX_BYTES) {
+		$font = self::embeddable(bytes: $bytes);
+		if ($name === null || $font === null) {
 			return null;
 		}
 
-		if (strncmp($bytes, 'wOFF', 4) === 0) {
-			$bytes = self::unwrapWoff(bytes: $bytes);
-			if ($bytes === null) {
-				return null;
-			}
+		return new self(role: $role, family: $name, bytes: $font[0], format: $font[1]);
+	}//end fromBytes()
+
+	/**
+	 * The sfnt bytes of a font file and their format, or null when the file is no embeddable font.
+	 *
+	 * @param string $bytes The font file's bytes.
+	 *
+	 * @return array{0: string, 1: string}|null The sfnt bytes and `truetype` or `opentype`.
+	 */
+	private static function embeddable(string $bytes): ?array {
+		$sfnt = self::sfntBytes(bytes: $bytes);
+		if ($sfnt === null) {
+			return null;
 		}
 
-		$format = self::sfntFormat(bytes: $bytes);
+		$format = self::sfntFormat(bytes: $sfnt);
 		if ($format === null) {
 			return null;
 		}
 
-		return new self(role: $role, family: $name, bytes: $bytes, format: $format);
-	}//end fromBytes()
+		return [$sfnt, $format];
+	}//end embeddable()
+
+	/**
+	 * The sfnt bytes of a font file: the file itself, or the font a WOFF file carries.
+	 *
+	 * @param string $bytes The font file's bytes.
+	 *
+	 * @return string|null The sfnt bytes, or null when the file is empty, too large or a malformed WOFF.
+	 */
+	private static function sfntBytes(string $bytes): ?string {
+		if ($bytes === '' || strlen($bytes) > self::MAX_BYTES) {
+			return null;
+		}
+
+		if (strncmp($bytes, 'wOFF', 4) === 0) {
+			return self::unwrapWoff(bytes: $bytes);
+		}
+
+		return $bytes;
+	}//end sfntBytes()
 
 	/**
 	 * The path of the font inside the ODT package.
 	 *
 	 * @return string
 	 *
-	 * @spec openspec/changes/export-pdf-house-style/specs/export-pdf-format/spec.md#requirement-a-pdf-export-carries-the-organisations-house-style
+	 * @spec openspec/specs/export-pdf-format/spec.md#requirement-a-pdf-export-carries-the-organisations-house-style
 	 */
 	public function packagePath(): string {
 		$extension = 'ttf';
@@ -141,7 +181,7 @@ final class OdtFont {
 	 *
 	 * @return string
 	 *
-	 * @spec openspec/changes/export-pdf-house-style/specs/export-pdf-format/spec.md#requirement-a-pdf-export-carries-the-organisations-house-style
+	 * @spec openspec/specs/export-pdf-format/spec.md#requirement-a-pdf-export-carries-the-organisations-house-style
 	 */
 	public function mediaType(): string {
 		if ($this->format === 'opentype') {
@@ -188,22 +228,26 @@ final class OdtFont {
 			return null;
 		}
 
-		$tag = substr($bytes, 0, 4);
-		if ($tag === "\x00\x01\x00\x00" || $tag === 'true') {
-			$format = 'truetype';
-		} else if ($tag === 'OTTO') {
-			$format = 'opentype';
-		} else {
-			return null;
-		}
-
-		$tables = unpack('n', $bytes, 4)[1];
-		if ($tables < 1 || strlen($bytes) < (12 + (16 * $tables))) {
+		$format = (self::SFNT_FORMATS[substr($bytes, 0, 4)] ?? null);
+		if ($format === null || self::holdsTableDirectory(bytes: $bytes) === false) {
 			return null;
 		}
 
 		return $format;
 	}//end sfntFormat()
+
+	/**
+	 * Whether sfnt bytes (at least 12) name one table or more and hold the directory of all of them.
+	 *
+	 * @param string $bytes The bytes.
+	 *
+	 * @return bool
+	 */
+	private static function holdsTableDirectory(string $bytes): bool {
+		$tables = unpack('n', $bytes, 4)[1];
+
+		return ($tables >= 1 && strlen($bytes) >= (12 + (16 * $tables)));
+	}//end holdsTableDirectory()
 
 	/**
 	 * The sfnt font a WOFF 1.0 file carries, or null when the file is malformed.
@@ -216,38 +260,66 @@ final class OdtFont {
 	 * @return string|null
 	 */
 	private static function unwrapWoff(string $bytes): ?string {
-		$size = strlen($bytes);
-		if ($size < 44) {
+		$header = self::woffHeader(bytes: $bytes);
+		if ($header === null) {
+			return null;
+		}
+
+		$entries = self::woffEntries(bytes: $bytes, count: $header['numTables']);
+		if ($entries === null) {
+			return null;
+		}
+
+		return self::assembleSfnt(flavor: $header['flavor'], entries: $entries);
+	}//end unwrapWoff()
+
+	/**
+	 * A WOFF file's header, or null when it is too short or does not describe the file.
+	 *
+	 * @param string $bytes The WOFF bytes.
+	 *
+	 * @return array<string, int>|null The header: flavor, length, numTables, reserved and totalSfntSize.
+	 */
+	private static function woffHeader(string $bytes): ?array {
+		if (strlen($bytes) < 44) {
 			return null;
 		}
 
 		$header = unpack('Nflavor/Nlength/nnumTables/nreserved/NtotalSfntSize', $bytes, 4);
-		$count = $header['numTables'];
-		if ($header['length'] !== $size || $count < 1 || $header['totalSfntSize'] > self::MAX_BYTES
-			|| $size < (44 + (20 * $count))
-		) {
+		if (self::woffHeaderFits(header: $header, size: strlen($bytes)) === false) {
 			return null;
 		}
 
-		$entries = [];
-		for ($index = 0; $index < $count; $index++) {
-			$entry = unpack('a4tag/Noffset/NcompLength/NorigLength/NorigChecksum', $bytes, (44 + (20 * $index)));
-			$data = self::woffTable(bytes: $bytes, entry: $entry);
-			if ($data === null) {
-				return null;
-			}
+		return $header;
+	}//end woffHeader()
 
-			$entries[] = ['tag' => $entry['tag'], 'checksum' => $entry['origChecksum'], 'data' => $data];
-		}
+	/**
+	 * Whether a WOFF header matches its file: its length, at least one table, a font within bounds, room for the directory.
+	 *
+	 * @param array<string, int> $header The unpacked header.
+	 * @param int                $size   The file's size in bytes.
+	 *
+	 * @return bool
+	 */
+	private static function woffHeaderFits(array $header, int $size): bool {
+		$count = $header['numTables'];
 
-		$power = 1;
-		$selector = 0;
-		while (($power * 2) <= $count) {
-			$power *= 2;
-			$selector++;
-		}
+		return ($header['length'] === $size && $count >= 1 && $header['totalSfntSize'] <= self::MAX_BYTES
+			&& $size >= (44 + (20 * $count)));
+	}//end woffHeaderFits()
 
-		$directory = pack('Nnnnn', $header['flavor'], $count, ($power * 16), $selector, (($count * 16) - ($power * 16)));
+	/**
+	 * The sfnt font built from its flavour and tables: offset table, table directory and padded tables.
+	 *
+	 * @param int                                                       $flavor  The sfnt flavour.
+	 * @param array<int, array{tag: string, checksum: int, data: string}> $entries The tables.
+	 *
+	 * @return string|null The font, or null when it is larger than MAX_BYTES.
+	 */
+	private static function assembleSfnt(int $flavor, array $entries): ?string {
+		$count = count($entries);
+		[$power, $selector] = self::searchRange(count: $count);
+		$directory = pack('Nnnnn', $flavor, $count, ($power * 16), $selector, (($count * 16) - ($power * 16)));
 		$body = '';
 		$offset = (12 + (16 * $count));
 		foreach ($entries as $entry) {
@@ -264,7 +336,48 @@ final class OdtFont {
 		}
 
 		return $font;
-	}//end unwrapWoff()
+	}//end assembleSfnt()
+
+	/**
+	 * The tables of a WOFF file, each with its tag, checksum and inflated data, or null when one is malformed.
+	 *
+	 * @param string $bytes The WOFF bytes.
+	 * @param int    $count The number of tables.
+	 *
+	 * @return array<int, array{tag: string, checksum: int, data: string}>|null
+	 */
+	private static function woffEntries(string $bytes, int $count): ?array {
+		$entries = [];
+		for ($index = 0; $index < $count; $index++) {
+			$entry = unpack('a4tag/Noffset/NcompLength/NorigLength/NorigChecksum', $bytes, (44 + (20 * $index)));
+			$data = self::woffTable(bytes: $bytes, entry: $entry);
+			if ($data === null) {
+				return null;
+			}
+
+			$entries[] = ['tag' => $entry['tag'], 'checksum' => $entry['origChecksum'], 'data' => $data];
+		}
+
+		return $entries;
+	}//end woffEntries()
+
+	/**
+	 * The sfnt offset table's search values: the largest power of two not above the table count, and its log2.
+	 *
+	 * @param int $count The number of tables.
+	 *
+	 * @return array{0: int, 1: int}
+	 */
+	private static function searchRange(int $count): array {
+		$power = 1;
+		$selector = 0;
+		while (($power * 2) <= $count) {
+			$power *= 2;
+			$selector++;
+		}
+
+		return [$power, $selector];
+	}//end searchRange()
 
 	/**
 	 * One WOFF table's original bytes, or null when it is out of bounds or does not inflate to its stated length.
@@ -273,27 +386,54 @@ final class OdtFont {
 	 * @param array<string, mixed> $entry The table directory entry.
 	 *
 	 * @return string|null
+	 * @SuppressWarnings(PHPMD.ErrorControlOperator) Decodes untrusted bytes; a false result is checked, @ silences its warning.
 	 */
 	private static function woffTable(string $bytes, array $entry): ?string {
-		$offset = $entry['offset'];
-		$compLength = $entry['compLength'];
-		$origLength = $entry['origLength'];
-		if ($compLength > $origLength || $origLength > self::MAX_BYTES || ($offset + $compLength) > strlen($bytes)) {
+		if (self::woffTableInBounds(bytes: $bytes, entry: $entry) === false) {
 			return null;
 		}
 
-		$data = substr($bytes, $offset, $compLength);
-		if ($compLength < $origLength) {
-			$data = @zlib_decode($data, $origLength);
-			if ($data === false) {
-				return null;
-			}
-		}
-
-		if (strlen($data) !== $origLength) {
+		$data = self::inflateWoffTable(data: substr($bytes, $entry['offset'], $entry['compLength']), entry: $entry);
+		if ($data === null || strlen($data) !== $entry['origLength']) {
 			return null;
 		}
 
 		return $data;
 	}//end woffTable()
+
+	/**
+	 * Whether a WOFF table lies inside the file and does not shrink or grow past MAX_BYTES when inflated.
+	 *
+	 * @param string               $bytes The WOFF bytes.
+	 * @param array<string, mixed> $entry The table directory entry.
+	 *
+	 * @return bool
+	 */
+	private static function woffTableInBounds(string $bytes, array $entry): bool {
+		return ($entry['compLength'] <= $entry['origLength'] && $entry['origLength'] <= self::MAX_BYTES
+			&& ($entry['offset'] + $entry['compLength']) <= strlen($bytes));
+	}//end woffTableInBounds()
+
+	/**
+	 * A WOFF table's data, inflated when it is stored compressed.
+	 *
+	 * @param string               $data  The stored table bytes.
+	 * @param array<string, mixed> $entry The table directory entry.
+	 *
+	 * @return string|null The table bytes, or null when they do not inflate.
+	 *
+	 * @SuppressWarnings(PHPMD.ErrorControlOperator) Decodes untrusted bytes; a false result is checked, @ silences its warning.
+	 */
+	private static function inflateWoffTable(string $data, array $entry): ?string {
+		if ($entry['compLength'] >= $entry['origLength']) {
+			return $data;
+		}
+
+		$inflated = @zlib_decode($data, $entry['origLength']);
+		if ($inflated === false) {
+			return null;
+		}
+
+		return $inflated;
+	}//end inflateWoffTable()
 }//end class

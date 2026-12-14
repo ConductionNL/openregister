@@ -22,7 +22,7 @@
  *
  * @link https://www.OpenRegister.app
  *
- * @spec openspec/changes/configuration-as-a-deployment/specs/configuration-deployment/spec.md
+ * @spec openspec/specs/configuration-deployment/spec.md
  */
 
 declare(strict_types=1);
@@ -102,7 +102,7 @@ class DeploymentRefusedException extends Exception {
 	 *
 	 * @return string One of the REASON_* constants.
 	 *
-	 * @spec openspec/changes/configuration-as-a-deployment/specs/configuration-deployment/spec.md
+	 * @spec openspec/specs/configuration-deployment/spec.md
 	 */
 	public function getReason(): string {
 		return $this->reason;
@@ -114,7 +114,7 @@ class DeploymentRefusedException extends Exception {
 	 *
 	 * @return array<int, array<string, mixed>> The refusals.
 	 *
-	 * @spec openspec/changes/configuration-as-a-deployment/specs/configuration-deployment/spec.md
+	 * @spec openspec/specs/configuration-deployment/spec.md
 	 */
 	public function getRefusals(): array {
 		return $this->refusals;
@@ -126,7 +126,7 @@ class DeploymentRefusedException extends Exception {
 	 *
 	 * @return integer The status code.
 	 *
-	 * @spec openspec/changes/configuration-as-a-deployment/specs/configuration-deployment/spec.md
+	 * @spec openspec/specs/configuration-deployment/spec.md
 	 */
 	public function getStatusCode(): int {
 		return $this->statusCode;
@@ -138,7 +138,7 @@ class DeploymentRefusedException extends Exception {
 	 *
 	 * @return array<string, mixed> The body.
 	 *
-	 * @spec openspec/changes/configuration-as-a-deployment/specs/configuration-deployment/spec.md
+	 * @spec openspec/specs/configuration-deployment/spec.md
 	 */
 	public function toResponseBody(): array {
 		return [

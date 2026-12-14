@@ -21,7 +21,7 @@
  *
  * @link https://OpenRegister.app
  *
- * @spec openspec/changes/identity-survives-a-move/specs/objects-crud/spec.md#requirement-the-old-address-keeps-answering
+ * @spec openspec/specs/objects-crud/spec.md#requirement-the-old-address-keeps-answering
  */
 
 declare(strict_types=1);
@@ -34,7 +34,7 @@ use OCA\OpenRegister\Db\ObjectRelationMapperInterface;
 /**
  * Rewrites the stored addresses of an object's relation rows after a move.
  *
- * @spec openspec/changes/identity-survives-a-move/specs/objects-crud/spec.md#requirement-the-old-address-keeps-answering
+ * @spec openspec/specs/objects-crud/spec.md#requirement-the-old-address-keeps-answering
  */
 final class RelationAddressRewrite implements RelationAddressRewriteInterface {
 
@@ -57,7 +57,7 @@ final class RelationAddressRewrite implements RelationAddressRewriteInterface {
 	 *
 	 * @return int The number of rows rewritten.
 	 *
-	 * @spec openspec/changes/identity-survives-a-move/specs/objects-crud/spec.md#requirement-the-old-address-keeps-answering
+	 * @spec openspec/specs/objects-crud/spec.md#requirement-the-old-address-keeps-answering
 	 */
 	public function rewrite(string $uuid, int $register, int $schema): int {
 		if ($uuid === '') {
@@ -87,7 +87,7 @@ final class RelationAddressRewrite implements RelationAddressRewriteInterface {
 	 *
 	 * @return bool Whether the row changed.
 	 *
-	 * @spec openspec/changes/identity-survives-a-move/specs/objects-crud/spec.md#requirement-the-old-address-keeps-answering
+	 * @spec openspec/specs/objects-crud/spec.md#requirement-the-old-address-keeps-answering
 	 */
 	private function readdress(ObjectRelation $row, string $uuid, int $register, int $schema): bool {
 		$changed = false;

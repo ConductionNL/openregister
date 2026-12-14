@@ -15,7 +15,7 @@
  *
  * @link https://OpenRegister.app
  *
- * @spec openspec/changes/notifications-new-notes-and-referrers/specs/notificatie-engine/spec.md#requirement-a-rule-can-fire-when-a-note-is-added
+ * @spec openspec/specs/notificatie-engine/spec.md#requirement-a-rule-can-fire-when-a-note-is-added
  */
 
 declare(strict_types=1);
@@ -36,7 +36,7 @@ use Throwable;
  * reaches nobody: a notification that cannot prove its recipient may read
  * the object is not sent.
  *
- * @spec openspec/changes/notifications-new-notes-and-referrers/specs/notificatie-engine/spec.md#requirement-a-rule-can-fire-when-a-note-is-added
+ * @spec openspec/specs/notificatie-engine/spec.md#requirement-a-rule-can-fire-when-a-note-is-added
  */
 class ReadableRecipients {
 
@@ -61,7 +61,7 @@ class ReadableRecipients {
 	 *
 	 * @return array<int, string>
 	 *
-	 * @spec openspec/changes/notifications-new-notes-and-referrers/specs/notificatie-engine/spec.md#scenario-a-watcher-who-lost-access-is-not-told
+	 * @spec openspec/specs/notificatie-engine/spec.md#scenario-a-watcher-who-lost-access-is-not-told
 	 */
 	public function filter(array $uids, ObjectEntity $object, Schema $schema): array {
 		if ($uids === []) {

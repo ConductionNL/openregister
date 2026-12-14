@@ -21,6 +21,7 @@ namespace OCA\OpenRegister\Tests\Unit\Service\Configuration;
 
 use OCA\OpenRegister\Db\Configuration;
 use OCA\OpenRegister\Db\ConfigurationMapper;
+use OCA\OpenRegister\Db\FlowMapper;
 use OCA\OpenRegister\Db\MagicMapper;
 use OCA\OpenRegister\Db\MagicMapper\MagicListRequest;
 use OCA\OpenRegister\Db\Mapping;
@@ -32,6 +33,8 @@ use OCA\OpenRegister\Db\RegisterSchema;
 use OCA\OpenRegister\Db\Schema;
 use OCA\OpenRegister\Db\SchemaMapper;
 use OCA\OpenRegister\Service\Configuration\ExportHandler;
+use OCA\OpenRegister\Service\Configuration\ExportHandlerMappers;
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 
@@ -56,6 +59,12 @@ use Psr\Log\LoggerInterface;
  * @uses \OCA\OpenRegister\Service\Configuration\ConfigurationExportRun
  * @uses \OCA\OpenRegister\Db\LockTerms
  * @uses \OCA\OpenRegister\Db\SoftDeletion
+ * @uses \OCA\OpenRegister\Db\ObjectEntity
+ * @uses \OCA\OpenRegister\Db\Schema\PropertySourceConfigShape
+ * @uses \OCA\OpenRegister\Service\Configuration\ExportHandlerMappers
+ * @uses \OCA\OpenRegister\Service\Flow\ConfigurationFlowTransfer
+ * @uses \OCA\OpenRegister\Db\Flow\FlowSelection
+ * @uses \OCA\OpenRegister\Db\MagicMapper\StatisticsScope
  */
 class ExportHandlerGoldenTest extends TestCase {
 
@@ -100,9 +109,8 @@ class ExportHandlerGoldenTest extends TestCase {
 	 * @param string $name The case name.
 	 *
 	 * @return void
-	 *
-	 * @dataProvider cases
 	 */
+	#[DataProvider('cases')]
 	public function testExportConfigMatchesGolden(string $name): void {
 		$actual = $this->runCase(name: $name);
 
@@ -288,11 +296,9 @@ class ExportHandlerGoldenTest extends TestCase {
 				$register = $registerEntity->getId();
 				$objects = [];
 				foreach ([[$register, $schemaEntity->getId()], [7, 99]] as $index => [$registerId, $schemaId]) {
-					$object = $this->createMock(ObjectEntity::class);
-					$object->method('jsonSerialize')->willReturn(
+					$objects[] = $this->serialized(data: 
 						['@self' => ['id' => 'o'.$index, 'register' => (string)$registerId, 'schema' => $schemaId], 'name' => 'n'.$index]
 					);
-					$objects[] = $object;
 				}
 
 				return $objects;
@@ -324,6 +330,8 @@ class ExportHandlerGoldenTest extends TestCase {
 			}
 		);
 
+		$flowMapper = $this->createMock(FlowMapper::class);
+
 		$logger = $this->createMock(LoggerInterface::class);
 		$logger->method('warning')->willReturnCallback(
 			function (string|\Stringable $message, array $context = []): void {
@@ -332,11 +340,14 @@ class ExportHandlerGoldenTest extends TestCase {
 		);
 
 		$handler = new ExportHandler(
-			schemaMapper: $schemaMapper,
-			registerMapper: $registerMapper,
-			objectEntityMapper: $objectMapper,
-			configurationMapper: $configurationMapper,
+			mappers: new ExportHandlerMappers(
+				schemas: $schemaMapper,
+				registers: $registerMapper,
+				objects: $objectMapper,
+				configurations: $configurationMapper
+			),
 			mappingMapper: $mappingMapper,
+			flowTransfer: new \OCA\OpenRegister\Service\Flow\ConfigurationFlowTransfer(flowMapper: $flowMapper, logger: $logger),
 			logger: $logger
 		);
 
@@ -374,4 +385,31 @@ class ExportHandlerGoldenTest extends TestCase {
 
 		return json_decode((string)json_encode(['out' => $out, 'calls' => $this->calls]), true);
 	}//end runCase()
+
+	/**
+	 * A real ObjectEntity that serializes to the given array.
+	 *
+	 * @param array<string, mixed> $data The serialized form.
+	 *
+	 * @return ObjectEntity
+	 */
+	private function serialized(array $data): ObjectEntity {
+		return new class($data) extends ObjectEntity {
+			/**
+			 * @param array<string, mixed> $serializedForm The serialized form.
+			 */
+			public function __construct(private readonly array $serializedForm) {
+				parent::__construct();
+			}
+
+			/**
+			 * The serialized form this double stands for.
+			 *
+			 * @return array
+			 */
+			public function jsonSerialize(): array {
+				return $this->serializedForm;
+			}
+		};
+	}//end serialized()
 }//end class

@@ -2,7 +2,7 @@
  * Sharing a file row by link: the file subject the modal names, and the row
  * action that opens it only for a file an object carries.
  *
- * @spec openspec/changes/access-by-link-not-by-account/specs/public-access-links/spec.md
+ * @spec openspec/specs/public-access-links/spec.md
  * @license EUPL-1.2
  * @copyright 2026 Conduction B.V.
  */

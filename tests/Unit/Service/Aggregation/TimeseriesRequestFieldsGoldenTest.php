@@ -44,6 +44,8 @@ use PHPUnit\Framework\TestCase;
  * @uses \OCA\OpenRegister\Search\Service\Aggregation\AggregationQueryRules
  * @uses \OCA\OpenRegister\Search\Service\Aggregation\AggregationQueryShape
  * @uses \OCA\OpenRegister\Search\Service\Aggregation\ValidatedTimeseriesRequest
+ * @uses \OCA\OpenRegister\Db\Schema
+ * @uses \OCA\OpenRegister\Search\Service\Aggregation\TimeseriesDateRangeFilter
  */
 class TimeseriesRequestFieldsGoldenTest extends TestCase {
 
@@ -89,8 +91,8 @@ class TimeseriesRequestFieldsGoldenTest extends TestCase {
 	}//end cases()
 
 	public function testValidateMatchesGolden(): void {
-		$schema = $this->createMock(Schema::class);
-		$schema->method('getProperties')->willReturn(self::PROPERTIES);
+		$schema = new Schema();
+		$schema->setProperties(self::PROPERTIES);
 
 		$actual = [];
 		foreach (self::cases() as $name => $input) {

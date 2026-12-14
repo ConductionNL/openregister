@@ -38,7 +38,7 @@
  *
  * @link https://www.OpenRegister.app
  *
- * @spec openspec/changes/scoped-api-tokens/specs/auth-system/spec.md
+ * @spec openspec/specs/auth-system/spec.md
  */
 
 declare(strict_types=1);
@@ -51,7 +51,7 @@ use DateTimeInterface;
 /**
  * What one token or Consumer may do, as a filter over its holder's rights.
  *
- * @spec openspec/changes/scoped-api-tokens/specs/auth-system/spec.md
+ * @spec openspec/specs/auth-system/spec.md
  */
 class TokenGrant {
 
@@ -165,7 +165,7 @@ class TokenGrant {
 	 *
 	 * @return self|null The grant, or null when none is declared.
 	 *
-	 * @spec openspec/changes/scoped-api-tokens/specs/auth-system/spec.md
+	 * @spec openspec/specs/auth-system/spec.md
 	 */
 	public static function fromStored(mixed $stored, string $tokenId = ''): ?self {
 		if ($stored === null) {
@@ -246,7 +246,7 @@ class TokenGrant {
 	 *
 	 * @return bool True when it permits nothing.
 	 *
-	 * @spec openspec/changes/scoped-api-tokens/specs/auth-system/spec.md
+	 * @spec openspec/specs/auth-system/spec.md
 	 */
 	public function isEmpty(): bool {
 		return ($this->verbs === []);
@@ -259,7 +259,7 @@ class TokenGrant {
 	 *
 	 * @return bool True when it does.
 	 *
-	 * @spec openspec/changes/scoped-api-tokens/specs/auth-system/spec.md
+	 * @spec openspec/specs/auth-system/spec.md
 	 */
 	public function permits(string $verb): bool {
 		if ($verb === self::UNGRANTABLE) {
@@ -280,7 +280,7 @@ class TokenGrant {
 	 *
 	 * @return bool True when the grant reaches it.
 	 *
-	 * @spec openspec/changes/scoped-api-tokens/specs/auth-system/spec.md
+	 * @spec openspec/specs/auth-system/spec.md
 	 */
 	public function covers(?string $schemaSlug, ?string $registerSlug): bool {
 		if ($this->schemas !== null) {
@@ -311,7 +311,7 @@ class TokenGrant {
 	 *
 	 * @return bool True when it has lapsed.
 	 *
-	 * @spec openspec/changes/scoped-api-tokens/specs/auth-system/spec.md
+	 * @spec openspec/specs/auth-system/spec.md
 	 */
 	public function isExpired(DateTimeInterface $now): bool {
 		if ($this->expiresAt === null) {
@@ -328,7 +328,7 @@ class TokenGrant {
 	 *
 	 * @return int|null The days left, negative when it has already lapsed.
 	 *
-	 * @spec openspec/changes/scoped-api-tokens/specs/auth-system/spec.md
+	 * @spec openspec/specs/auth-system/spec.md
 	 */
 	public function daysLeft(DateTimeInterface $now): ?int {
 		if ($this->expiresAt === null) {
@@ -343,7 +343,7 @@ class TokenGrant {
 	 *
 	 * @return array<string, mixed> The grant.
 	 *
-	 * @spec openspec/changes/scoped-api-tokens/specs/auth-system/spec.md
+	 * @spec openspec/specs/auth-system/spec.md
 	 */
 	public function toArray(): array {
 		return [

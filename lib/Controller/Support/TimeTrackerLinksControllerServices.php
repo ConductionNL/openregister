@@ -23,6 +23,8 @@ declare(strict_types=1);
 namespace OCA\OpenRegister\Controller\Support;
 
 use OCA\OpenRegister\Kernel\Contracts\ObjectOperationsInterface;
+use OCA\OpenRegister\Service\Integration\IntegrationCreateIdempotency;
+use OCA\OpenRegister\Service\TimeEntryCaptureService;
 use OCA\OpenRegister\Service\TimeTrackerLinkServiceInterface;
 
 /**
@@ -36,10 +38,16 @@ final class TimeTrackerLinksControllerServices {
 	 *
 	 * @param TimeTrackerLinkServiceInterface $linkService   Backing service.
 	 * @param ObjectOperationsInterface       $objectService OR object resolver.
+	 * @param TimeEntryCaptureService|null    $capture       Books captured time onto the object's task; null answers 503.
+	 * @param IntegrationCreateIdempotency    $idempotency   Runs a capture once per idempotency key; the default one has no store.
+	 *
+	 * @spec openspec/specs/integration-time-tracker/spec.md
 	 */
 	public function __construct(
 		public readonly TimeTrackerLinkServiceInterface $linkService,
 		public readonly ObjectOperationsInterface $objectService,
+		public readonly ?TimeEntryCaptureService $capture = null,
+		public readonly IntegrationCreateIdempotency $idempotency = new IntegrationCreateIdempotency(),
 	) {
 	}//end __construct()
 }//end class

@@ -11,7 +11,7 @@
  * SPDX-License-Identifier: EUPL-1.2
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
  *
- * @spec openspec/changes/redaction-policy-as-data/specs/redaction-policy/spec.md#REQ-RPD-001
+ * @spec openspec/changes/archive/2026-12-05-redaction-policy-as-data/specs/redaction-policy/spec.md#REQ-RPD-001
  */
 
 declare(strict_types=1);
@@ -26,6 +26,7 @@ use OCA\OpenRegister\Db\ObjectEntity;
 use OCA\OpenRegister\Kernel\Contracts\ObjectOperationsInterface;
 use OCA\OpenRegister\Service\RedactionPolicy\ObjectTermRuleSource;
 use OCA\OpenRegister\Service\RedactionPolicy\PolicyIndexCache;
+use OCA\OpenRegister\Service\RedactionPolicy\TermDetection;
 use OCA\OpenRegister\Service\RedactionPolicy\TermRuleMatcher;
 use OCA\OpenRegister\Service\RedactionPolicy\TextFolder;
 use PHPUnit\Framework\TestCase;
@@ -38,6 +39,7 @@ use RuntimeException;
  * @uses   \OCA\OpenRegister\Db\ObjectEntity
  * @uses   \OCA\OpenRegister\Service\RedactionPolicy\PolicyIndex
  * @uses   \OCA\OpenRegister\Service\RedactionPolicy\PolicyMatch
+ * @uses   \OCA\OpenRegister\Service\RedactionPolicy\TermDetection
  * @uses   \OCA\OpenRegister\Service\RedactionPolicy\TermRule
  * @uses   \OCA\OpenRegister\Service\RedactionPolicy\TermRuleMatcher
  * @uses   \OCA\OpenRegister\Service\RedactionPolicy\TextFolder
@@ -108,12 +110,12 @@ final class ObjectTermRuleSourceTest extends TestCase {
 		);
 		$cache = $this->cacheOver(new ObjectTermRuleSource($objects));
 
-		$match = (new TermRuleMatcher(new TextFolder()))->match($cache->index(), 'Jan Jansen', 'PERSON');
+		$match = (new TermRuleMatcher(new TextFolder()))->match($cache->index(), new TermDetection('Jan Jansen', 'PERSON'));
 
 		$this->assertNotNull($match);
 		$this->assertSame('always', $match->rule->list);
 		$this->assertSame('22222222-2222-2222-2222-222222222222', $match->rule->uuid);
-		$this->assertNull((new TermRuleMatcher(new TextFolder()))->match($cache->index(), 'Piet Jansen', 'PERSON'));
+		$this->assertNull((new TermRuleMatcher(new TextFolder()))->match($cache->index(), new TermDetection('Piet Jansen', 'PERSON')));
 	}
 
 	public function testAFailedReadIsNotAnEmptyPolicyAndIsNotKept(): void {
@@ -137,4 +139,38 @@ final class ObjectTermRuleSourceTest extends TestCase {
 		$cache->invalidate();
 		$this->assertFalse($cache->isBuilt());
 	}
-}//end class
+
+	public function testItReadsTheDetectionPatternSchemaWithTheSlugLifted(): void {
+		$configs = [];
+		$objects = $this->createMock(ObjectOperationsInterface::class);
+		$objects->expects($this->exactly(2))->method('findAll')->willReturnCallback(
+			function (array $config) use (&$configs): array {
+				$configs[] = $config;
+				return [self::entity('33333333-3333-3333-3333-333333333333', ['kind' => 'regex', 'pattern' => 'ZK-\\d+', 'entityType' => 'CASE_NUMBER'], 'zaaknummer')];
+			}
+		);
+		$clock = $this->createMock(ClockInterface::class);
+		$source = new ObjectTermRuleSource($objects);
+		$cache = new PolicyIndexCache($source, $clock, $source);
+
+		$this->assertFalse($cache->isBuilt());
+		$patterns = $cache->patterns();
+		$cache->patterns();
+
+		$this->assertCount(1, $patterns, 'read once until invalidated');
+		$this->assertSame('zaaknummer', $patterns[0]['slug']);
+		$this->assertTrue($cache->isBuilt());
+		$this->assertSame(['register' => 'redaction-policy', 'schema' => 'detectionPattern'], $configs[0]['filters']);
+
+		$cache->invalidate();
+		$this->assertFalse($cache->isBuilt());
+		$cache->patterns();
+		$this->assertCount(2, $configs, 'an invalidated cache reads the patterns again');
+	}
+
+	public function testWithoutAPatternSourceNoPatternIsRead(): void {
+		$cache = new PolicyIndexCache($this->createMock(ObjectTermRuleSource::class), $this->createMock(ClockInterface::class));
+
+		$this->assertSame([], $cache->patterns());
+	}
+}

@@ -11,7 +11,7 @@
  * SPDX-License-Identifier: EUPL-1.2
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
  *
- * @spec openspec/changes/redaction-policy-as-data/specs/redaction-policy/spec.md#REQ-RPD-001
+ * @spec openspec/changes/archive/2026-12-05-redaction-policy-as-data/specs/redaction-policy/spec.md#REQ-RPD-001
  */
 
 declare(strict_types=1);
@@ -45,6 +45,8 @@ use RuntimeException;
  * @uses   \OCA\OpenRegister\Event\ObjectCreatedEvent
  * @uses   \OCA\OpenRegister\Event\ObjectUpdatedEvent
  * @uses   \OCA\OpenRegister\Event\ObjectDeletedEvent
+ * @uses \OCA\OpenRegister\Db\Schema
+ * @uses \OCA\OpenRegister\Event\AbstractObjectEntityEvent
  */
 final class RedactionPolicyCacheListenerTest extends TestCase {
 

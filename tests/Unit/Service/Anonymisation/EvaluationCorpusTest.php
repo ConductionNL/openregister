@@ -125,4 +125,27 @@ final class EvaluationCorpusTest extends TestCase {
 
 		EvaluationCorpus::fromArray(data: ['name' => 'x', 'types' => ['EMAIL'], 'documents' => []]);
 	}
+
+	public function testACorpusFileThatIsNotJsonIsRefused(): void {
+		$directory = sys_get_temp_dir().'/or-corpus-'.bin2hex(random_bytes(4));
+		mkdir($directory);
+		file_put_contents($directory.'/'.EvaluationCorpus::FILE, 'not json');
+
+		try {
+			EvaluationCorpus::fromDirectory($directory);
+			$this->fail('A file that is not JSON was read.');
+		} catch (InvalidArgumentException $e) {
+			$this->assertSame($directory.'/'.EvaluationCorpus::FILE.' is not JSON.', $e->getMessage());
+		} finally {
+			unlink($directory.'/'.EvaluationCorpus::FILE);
+			rmdir($directory);
+		}
+	}
+
+	public function testADocumentWithoutATextIsRefused(): void {
+		$this->expectException(InvalidArgumentException::class);
+		$this->expectExceptionMessage('A corpus document needs a text.');
+
+		EvaluationCorpus::fromArray(data: ['name' => 'x', 'version' => '1', 'types' => ['EMAIL'], 'documents' => [['gold' => []]]]);
+	}
 }

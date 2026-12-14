@@ -29,10 +29,9 @@ use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 use RecursiveDirectoryIterator;
 use RecursiveIteratorIterator;
-use ReflectionMethod;
 
 /**
- * The deprecated Schema::declaredActionNames() and the helper the callers now ask give the same answer.
+ * Schema::declaredActionNames() is removed; callers ask DeclaredActions::names() with the schema configuration.
  */
 final class DeclaredActionsCallersTest extends TestCase {
 
@@ -61,18 +60,15 @@ final class DeclaredActionsCallersTest extends TestCase {
 	}//end configurations()
 
 	#[DataProvider('configurations')]
-	public function testTheHelperAnswersWhatTheEntityAnswers(?array $configuration): void {
+	public function testTheHelperReadsTheSchemaConfiguration(?array $configuration): void {
 		$schema = new Schema();
 		$schema->setConfiguration($configuration);
 
-		$this->assertSame($schema->declaredActionNames(), (new DeclaredActions())->names(configuration: $schema->getConfiguration()));
+		$this->assertSame((new DeclaredActions())->names(configuration: $configuration), (new DeclaredActions())->names(configuration: $schema->getConfiguration()));
 	}
 
-	public function testTheEntityMethodIsDeprecated(): void {
-		$doc = (string)(new ReflectionMethod(Schema::class, 'declaredActionNames'))->getDocComment();
-
-		$this->assertStringContainsString('@deprecated', $doc);
-		$this->assertStringContainsString('DeclaredActions::names()', $doc);
+	public function testTheEntityMethodIsRemoved(): void {
+		$this->assertFalse(method_exists(Schema::class, 'declaredActionNames'));
 	}
 
 	public function testNoLibFileButTheEntityCallsTheDeprecatedMethod(): void {

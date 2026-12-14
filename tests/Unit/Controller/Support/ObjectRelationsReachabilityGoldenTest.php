@@ -21,6 +21,7 @@ declare(strict_types=1);
 namespace OCA\OpenRegister\Tests\Unit\Controller\Support;
 
 use OCA\OpenRegister\Controller\Support\ObjectRelationsReachability;
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 
 /**
@@ -83,9 +84,8 @@ final class ObjectRelationsReachabilityGoldenTest extends TestCase {
 	 * @param list<string>        $edges   The kept edges, in order.
 	 *
 	 * @return void
-	 *
-	 * @dataProvider cases
 	 */
+	#[DataProvider('cases')]
 	public function testPrunedGraph(array $refused, array $nodes, array $edges): void {
 		$pruned = (new ObjectRelationsReachability())->reachableFromRoot(self::graph(), $refused);
 

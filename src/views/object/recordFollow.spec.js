@@ -1,7 +1,7 @@
 /**
  * The record page's Follow props and read-state requests.
  *
- * @spec openspec/changes/record-star-follow-and-unread-on-screen/tasks.md
+ * @spec openspec/changes/archive/2026-12-05-record-star-follow-and-unread-on-screen/tasks.md
  * @license EUPL-1.2
  * @copyright 2026 Conduction B.V.
  */
@@ -20,6 +20,13 @@ describe('recordAddress', () => {
 	it('reads the address from @self, then from the record', () => {
 		expect(recordAddress({ '@self': { id: 'o1', register: 5, schema: 'zaken' } })).toEqual({ register: '5', schema: 'zaken', id: 'o1' })
 		expect(recordAddress({ uuid: 'o2', register: 'r', schema: 's' })).toEqual({ register: 'r', schema: 's', id: 'o2' })
+	})
+
+	it('prefers the record id to its uuid, and lets a null in @self fall through to the record', () => {
+		expect(recordAddress({ id: 'o3', uuid: 'u3', register: 'r', schema: 's' })).toEqual({ register: 'r', schema: 's', id: 'o3' })
+		expect(recordAddress({ '@self': { id: null, register: null, schema: 's' }, id: 'o4', register: 'r' })).toEqual({ register: 'r', schema: 's', id: 'o4' })
+		expect(recordAddress({ '@self': { id: 'o5', register: 'r', schema: { id: 2 } } })).toBeNull()
+		expect(recordAddress({ register: 'r', schema: 's' })).toBeNull()
 	})
 
 	it('has none without a record, a part, or with an expanded register', () => {
@@ -126,7 +133,7 @@ describe('fetchRecordCan', () => {
 		const fetchFn = jest.fn().mockResolvedValue({ ok: true, json: async () => ({ '@self': { can: { update: true, manage: true } } }) })
 
 		expect(await fetchRecordCan(address, fetchFn)).toEqual({ update: true, manage: true })
-		expect(fetchFn.mock.calls[0][0]).toBe('/index.php/apps/openregister/api/objects/r%201/s/o1?_extend=@self.can')
+		expect(fetchFn.mock.calls[0][0]).toBe('/index.php/apps/openregister/api/v1/objects/r%201/s/o1?_extend=@self.can')
 	})
 
 	it('is null when the read fails, throws or carries no can', async () => {
@@ -140,7 +147,7 @@ describe('read state', () => {
 	const address = { register: 'r 1', schema: 's/2', id: 'o?3' }
 
 	it('builds the encoded read-state URL', () => {
-		expect(readStateUrl(address)).toBe('/index.php/apps/openregister/api/objects/r%201/s%2F2/o%3F3/read-state')
+		expect(readStateUrl(address)).toBe('/index.php/apps/openregister/api/v1/objects/r%201/s%2F2/o%3F3/read-state')
 	})
 
 	it('sends the verb to that URL and reports whether it was accepted', async () => {
@@ -148,6 +155,15 @@ describe('read state', () => {
 
 		await expect(sendReadState(address, 'DELETE', fetchFn)).resolves.toBe(true)
 		expect(fetchFn).toHaveBeenCalledWith(readStateUrl(address), expect.objectContaining({ method: 'DELETE' }))
+	})
+
+	it('reads the answer\'s body, so the browser can close the request; a body that fails to read keeps the answer', async () => {
+		const text = jest.fn().mockResolvedValue('{}')
+		await expect(sendReadState(address, 'PUT', jest.fn().mockResolvedValue({ ok: true, text }))).resolves.toBe(true)
+		expect(text).toHaveBeenCalledTimes(1)
+
+		const broken = jest.fn().mockRejectedValue(new Error('aborted'))
+		await expect(sendReadState(address, 'PUT', jest.fn().mockResolvedValue({ ok: true, text: broken }))).resolves.toBe(true)
 	})
 
 	it('reports a refusal and a network failure as false', async () => {

@@ -29,7 +29,7 @@ jest.mock('../../eventBus.js', () => ({ __esModule: true, default: { emit: jest.
 jest.mock('@nextcloud/vue', () => ({}))
 jest.mock('@nextcloud/l10n', () => ({
 	translate: (app, s, vars) => (vars ? s.replace('{count}', vars.count) : s),
-	translatePlural: (app, s) => s,
+	translatePlural: (app, s, p, c, vars) => (c === 1 ? s : p).replace('{count}', vars ? vars.count : c),
 }))
 jest.mock('vue-material-design-icons/ChartLine.vue', () => ({}))
 jest.mock('vue-material-design-icons/DatabaseOutline.vue', () => ({}))
@@ -244,6 +244,29 @@ describe('SearchTrailSideBar route query', () => {
 		expect(vm.executionTimeFrom).toBe('')
 		expect(vm.applyFilters).toHaveBeenCalled()
 		expect(vm.loadActivityData).toHaveBeenCalled()
+	})
+
+	it('carries a non-default activity period through the route both ways', () => {
+		const monthly = sidebar()
+		monthly.selectedActivityPeriod = monthly.activityPeriodOptions.find((o) => o.value === 'monthly')
+		expect(monthly.buildQueryFromState().period).toBe('monthly')
+		expect(sidebar().buildQueryFromState()).not.toHaveProperty('period')
+
+		const vm = sidebar({
+			$route: { path: '/search-trails', query: { period: 'weekly' } },
+			applyFilters: jest.fn(),
+			loadActivityData: jest.fn(),
+		})
+		vm.applyQueryParamsFromRoute()
+		expect(vm.selectedActivityPeriod.value).toBe('weekly')
+
+		const unknown = sidebar({
+			$route: { path: '/search-trails', query: { period: 'yearly' } },
+			applyFilters: jest.fn(),
+			loadActivityData: jest.fn(),
+		})
+		unknown.applyQueryParamsFromRoute()
+		expect(unknown.selectedActivityPeriod.value).toBe('daily')
 	})
 
 	it('ignores other routes and an unknown success value', () => {

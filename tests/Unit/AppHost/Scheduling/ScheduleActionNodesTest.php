@@ -21,6 +21,7 @@ use OCA\OpenRegister\AppHost\Scheduling\ScheduleActionNodes;
 use OCA\OpenRegister\AppHost\Scheduling\ScheduleCadence;
 use OCA\OpenRegister\AppHost\Scheduling\ScheduleCall;
 use OCA\OpenRegister\AppHost\Scheduling\ScheduleDescriptor;
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 
 /**
@@ -53,13 +54,22 @@ class ScheduleActionNodesTest extends TestCase {
 		);
 	}
 
+	public function testAFlowCompilesToTheSubFlowNodeFromWhatBuildiqEmits(): void {
+		$this->assertSame(
+			['type' => 'openregister.sub-flow', 'config' => ['flowId' => 'flow-1']],
+			$this->nodeOf('openregister:flow', ['flowId' => 'flow-1'])
+		);
+	}
+
+	public function testAFlowWithoutItsIdHasNoNode(): void {
+		$this->assertNull($this->nodeOf('openregister:flow', ['synchronizationId' => 'sync-1']));
+	}
+
 	public function testAnActionOffTheMapHasNoNode(): void {
 		$this->assertNull($this->nodeOf('OCA\\Evil\\Backdoor', ['synchronizationId' => 'x']));
 	}
 
-	/**
-	 * @dataProvider missingArguments
-	 */
+	#[DataProvider('missingArguments')]
 	public function testAMissingArgumentHasNoNode(array $arguments): void {
 		$this->assertNull($this->nodeOf('openconnector:synchronization', $arguments));
 	}

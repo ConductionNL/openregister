@@ -24,23 +24,23 @@ namespace OCA\OpenRegister\BackgroundJob\Support;
 
 use DateTime;
 use OCA\OpenRegister\Search\Db\View;
-use OCA\OpenRegister\Service\View\ViewAlert;
+use OCA\OpenRegister\Kernel\Contracts\ViewAlertInterface;
 use OCP\IUser;
 
 /**
  * The values the steps of one view's alert check share: the view and the pass
  * clock, then the due alert, the owner the count is taken as, and the count.
  *
- * @spec openspec/changes/saved-view-count-alert/specs/saved-search-views/spec.md#requirement-the-alert-sweep-is-bounded
+ * @spec openspec/specs/saved-search-views/spec.md#requirement-the-alert-sweep-is-bounded
  */
 final class ViewAlertCheck {
 
 	/**
 	 * The view's alert, once it is known to be due.
 	 *
-	 * @var ViewAlert|null
+	 * @var ViewAlertInterface|null
 	 */
-	public ?ViewAlert $alert = null;
+	public ?ViewAlertInterface $alert = null;
 
 	/**
 	 * The view's owner, once resolved; the count is taken with their rights.
@@ -62,7 +62,7 @@ final class ViewAlertCheck {
 	 * @param View     $view The view whose alert is checked.
 	 * @param DateTime $now  The pass clock.
 	 *
-	 * @spec openspec/changes/saved-view-count-alert/specs/saved-search-views/spec.md#requirement-the-alert-sweep-is-bounded
+	 * @spec openspec/specs/saved-search-views/spec.md#requirement-the-alert-sweep-is-bounded
 	 */
 	public function __construct(
 		public readonly View $view,

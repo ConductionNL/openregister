@@ -22,6 +22,9 @@ declare(strict_types=1);
 
 namespace OCA\OpenRegister\Tests\Unit\Service\Aggregation;
 
+use OCA\OpenRegister\Service\ObjectSource\DbalObjectRef;
+use OCA\OpenRegister\Service\ObjectSource\DbalMetricRequest;
+use OCA\OpenRegister\Service\ObjectSource\DbalAggregationShape;
 use DateTimeImmutable;
 use DateTimeZone;
 use OCA\OpenRegister\Db\MagicMapper;
@@ -223,8 +226,8 @@ class AggregationRunnerHelperCharacterisationTest extends TestCase {
 	}
 
 	private function schemaWith(mixed $configuration): Schema {
-		$schema = $this->createMock(Schema::class);
-		$schema->method('getConfiguration')->willReturn($configuration);
+		$schema = new Schema();
+		$schema->setConfiguration($configuration);
 
 		return $schema;
 	}
@@ -238,8 +241,11 @@ class AggregationRunnerHelperCharacterisationTest extends TestCase {
 
 	public function testOnlyADbalSourceSchemaIsAggregatedByTheProvider(): void {
 		$provider = $this->createMock(DbalObjectSourceProvider::class);
-		$provider->expects($this->once())->method('aggregate')
-			->with($this->isInstanceOf(Register::class), $this->isInstanceOf(Schema::class), 'count', null, [], null, null, ['dsn' => 'x'])
+		$provider->expects($this->once())->method('aggregateMetric')
+			->with(
+				$this->callback(static fn (DbalObjectRef $ref): bool => $ref->schema instanceof Schema && $ref->config === ['dsn' => 'x'] && $ref->id === null),
+				new DbalMetricRequest(metric: 'count', field: null, filter: [], shape: new DbalAggregationShape(groupBy: null, dateBucket: null))
+			)
 			->willReturn(['value' => 5]);
 		$this->logger->expects($this->never())->method('warning');
 		$runner = $this->runner($provider);

@@ -66,6 +66,9 @@ use RuntimeException;
  * @uses \OCA\OpenRegister\Service\Configuration\ConfigurationImportRecords
  * @uses \OCA\OpenRegister\Service\Configuration\SchemaImportSteps
  * @uses \OCA\OpenRegister\Service\Configuration\SeedImport
+ * @uses \OCA\OpenRegister\Service\Configuration\MockImportTarget
+ * @uses \OCA\OpenRegister\Service\Configuration\ShippedRegisterBaseline
+ * @uses \OCA\OpenRegister\Service\Configuration\TraceArguments
  */
 class ImportHandlerRegisterFolderTest extends TestCase {
 
@@ -132,15 +135,17 @@ class ImportHandlerRegisterFolderTest extends TestCase {
 				schemas: $this->createMock(SchemaMapper::class),
 				tables: $this->createMock(MagicMapper::class)
 			),
-			records: new \OCA\OpenRegister\Service\Configuration\ConfigurationImportRecords(
-				configurations: $configurationMapper,
-				mappings: $this->createMock(MappingMapper::class),
-				appConfig: $appConfig
-			),
-			schemaSteps: new \OCA\OpenRegister\Service\Configuration\SchemaImportSteps(),
-			logger: $this->createMock(LoggerInterface::class),
-			appDataPath: '/tmp',
-			objectService: $this->createMock(ObjectService::class)
+			services: new \OCA\OpenRegister\Service\Configuration\ImportHandlerServices(
+				records: new \OCA\OpenRegister\Service\Configuration\ConfigurationImportRecords(
+					configurations: $configurationMapper,
+					mappings: $this->createMock(MappingMapper::class),
+					appConfig: $appConfig
+				),
+				schemaSteps: new \OCA\OpenRegister\Service\Configuration\SchemaImportSteps(),
+				objectService: $this->createMock(ObjectService::class),
+				appDataPath: '/tmp',
+				logger: $this->createMock(LoggerInterface::class)
+			)
 		);
 	}
 
@@ -176,7 +181,7 @@ class ImportHandlerRegisterFolderTest extends TestCase {
 			->willReturn(['provisioned' => 1, 'present' => 0, 'failed' => 0]);
 		$this->handler->setRegisterFolderProvisioner($provisioner);
 
-		$result = $this->handler->importFromApp('portaliq', $this->data(), '0.2.0');
+		$result = $this->handler->importApp(new \OCA\OpenRegister\Service\Configuration\AppImport('portaliq', $this->data(), '0.2.0'));
 
 		$this->assertSame([$this->created], array_values($result['registers']));
 	}
@@ -191,7 +196,7 @@ class ImportHandlerRegisterFolderTest extends TestCase {
 		$provisioner->method('ensureFolders')->willThrowException(new RuntimeException('storage gone'));
 		$this->handler->setRegisterFolderProvisioner($provisioner);
 
-		$result = $this->handler->importFromApp('portaliq', $this->data(), '0.2.0');
+		$result = $this->handler->importApp(new \OCA\OpenRegister\Service\Configuration\AppImport('portaliq', $this->data(), '0.2.0'));
 
 		$this->assertCount(1, $result['registers']);
 	}
@@ -202,7 +207,7 @@ class ImportHandlerRegisterFolderTest extends TestCase {
 	 * @return void
 	 */
 	public function testWithoutAProvisionerTheImportRunsAsBefore(): void {
-		$result = $this->handler->importFromApp('portaliq', $this->data(), '0.2.0');
+		$result = $this->handler->importApp(new \OCA\OpenRegister\Service\Configuration\AppImport('portaliq', $this->data(), '0.2.0'));
 
 		$this->assertCount(1, $result['registers']);
 		$this->assertNull($this->created->getFolder());

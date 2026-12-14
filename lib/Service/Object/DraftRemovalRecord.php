@@ -29,7 +29,7 @@
  *
  * @link https://OpenRegister.app
  *
- * @spec openspec/changes/draft-owner-activation-and-lifetime/specs/form-destination/spec.md#requirement-removing-a-draft-must-leave-one-audit-trail-entry-without-its-content
+ * @spec openspec/specs/form-destination/spec.md#requirement-removing-a-draft-must-leave-one-audit-trail-entry-without-its-content
  */
 
 declare(strict_types=1);
@@ -45,7 +45,7 @@ use Throwable;
 /**
  * Writes the entry, and knows which job is removing drafts right now.
  *
- * @spec openspec/changes/draft-owner-activation-and-lifetime/specs/form-destination/spec.md#requirement-removing-a-draft-must-leave-one-audit-trail-entry-without-its-content
+ * @spec openspec/specs/form-destination/spec.md#requirement-removing-a-draft-must-leave-one-audit-trail-entry-without-its-content
  */
 class DraftRemovalRecord {
 
@@ -97,7 +97,7 @@ class DraftRemovalRecord {
 	 *
 	 * @template T
 	 *
-	 * @spec openspec/changes/draft-owner-activation-and-lifetime/specs/form-destination/spec.md#requirement-removing-a-draft-must-leave-one-audit-trail-entry-without-its-content
+	 * @spec openspec/specs/form-destination/spec.md#requirement-removing-a-draft-must-leave-one-audit-trail-entry-without-its-content
 	 */
 	public static function asJob(string $job, callable $operation): mixed {
 		$previous = self::$actingJob;
@@ -111,6 +111,17 @@ class DraftRemovalRecord {
 	}//end asJob()
 
 	/**
+	 * The job removing drafts in this process right now, or null when none is.
+	 *
+	 * @return string|null The job's name.
+	 *
+	 * @spec openspec/specs/form-destination/spec.md#requirement-removing-a-draft-must-leave-one-audit-trail-entry-without-its-content
+	 */
+	public static function actingJob(): ?string {
+		return self::$actingJob;
+	}//end actingJob()
+
+	/**
 	 * Write the entry for a draft that was just removed.
 	 *
 	 * Called after the row is gone, with the entity that was read before the
@@ -121,7 +132,7 @@ class DraftRemovalRecord {
 	 *
 	 * @return bool True when the entry was written.
 	 *
-	 * @spec openspec/changes/draft-owner-activation-and-lifetime/specs/form-destination/spec.md#requirement-removing-a-draft-must-leave-one-audit-trail-entry-without-its-content
+	 * @spec openspec/specs/form-destination/spec.md#requirement-removing-a-draft-must-leave-one-audit-trail-entry-without-its-content
 	 */
 	public function write(RemovedDraft $removed): bool {
 		$draft = $removed->draft;

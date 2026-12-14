@@ -3,14 +3,14 @@
 exports[`LLM configuration modal DOM golden closed 1`] = `""`;
 
 exports[`LLM configuration modal DOM golden open 1`] = `
-"<x-ncdialog name="LLM Configuration" size="large" data-on="onClosing">
+"<x-ncdialog name="LLM configuration" size="large" data-on="onClosing">
   <slot-actions>
     <div class="actions-left">
       <x-ncbutton variant="error" disabled="false" data-on="onClick">
         <slot-icon>
           <x-delete size="20"></x-delete>
         </slot-icon>
-        <slot-default> Clear All Embeddings</slot-default>
+        <slot-default> Clear all embeddings</slot-default>
       </x-ncbutton>
     </div>
     <div class="actions-right">
@@ -21,7 +21,7 @@ exports[`LLM configuration modal DOM golden open 1`] = `
         <slot-icon>
           <x-contentsave size="20"></x-contentsave>
         </slot-icon>
-        <slot-default> Save Configuration</slot-default>
+        <slot-default> Save configuration</slot-default>
       </x-ncbutton>
     </div>
   </slot-actions>
@@ -33,18 +33,18 @@ exports[`LLM configuration modal DOM golden open 1`] = `
       </div>
       <div class="providers-grid">
         <div class="provider-column">
-          <h3>Embedding Provider</h3>
+          <h3>Embedding provider</h3>
           <p class="section-description">For vector embeddings and semantic search</p>
-          <x-ncselect options="[object Object],[object Object],[object Object]" label="name" inputlabel="Embedding Provider" placeholder="Select provider" data-on="onUpdate:modelValue">
+          <x-ncselect options="[object Object],[object Object],[object Object]" label="name" inputlabel="Embedding provider" placeholder="Select provider" data-on="onUpdate:modelValue">
             <slot-option>
               <div class="provider-option"><strong></strong><small></small></div>
             </slot-option>
           </x-ncselect>
         </div>
         <div class="provider-column">
-          <h3>Chat Provider (RAG)</h3>
+          <h3>Chat provider (RAG)</h3>
           <p class="section-description">For chat and retrieval-augmented generation</p>
-          <x-ncselect options="[object Object],[object Object],[object Object]" label="name" inputlabel="Chat Provider" placeholder="Select provider" data-on="onUpdate:modelValue">
+          <x-ncselect options="[object Object],[object Object],[object Object]" label="name" inputlabel="Chat provider" placeholder="Select provider" data-on="onUpdate:modelValue">
             <slot-option>
               <div class="provider-option"><strong></strong><small></small></div>
             </slot-option>
@@ -52,10 +52,10 @@ exports[`LLM configuration modal DOM golden open 1`] = `
         </div>
       </div>
       <div class="config-section">
-        <h3>Vector Search Backend</h3>
+        <h3>Vector search backend</h3>
         <p class="section-description">Choose how vector similarity calculations are performed for semantic search</p>
-        <div class="form-group"><label for="vector-backend">Search Method</label>
-          <x-ncselect inputlabel="Selected Vector Backend" options="[object Object]" label="name" placeholder="Select backend" disabled="false" data-on="onUpdate:modelValue" modelvalue="[object Object]">
+        <div class="form-group"><label for="vector-backend">Search method</label>
+          <x-ncselect inputlabel="Search method" options="[object Object]" label="name" placeholder="Select backend" disabled="false" data-on="onUpdate:modelValue" modelvalue="[object Object]">
             <slot-option>
               <div class="backend-option backend-disabled">
                 <div class="backend-header"><strong></strong>
@@ -66,25 +66,25 @@ exports[`LLM configuration modal DOM golden open 1`] = `
         </div>
       </div>
       <div class="config-section">
-        <h3>✨ AI Features</h3>
+        <h3>✨ AI features</h3>
         <div class="features-grid">
           <x-nccheckboxradioswitch modelvalue="true" type="checkbox" data-on="onUpdate:modelValue">
-            <slot-default><span class="feature-label">✍️ Text Generation</span></slot-default>
+            <slot-default><span class="feature-label">✍️ Text generation</span></slot-default>
           </x-nccheckboxradioswitch>
           <x-nccheckboxradioswitch modelvalue="true" type="checkbox" data-on="onUpdate:modelValue">
-            <slot-default><span class="feature-label">📋 Document Summarization</span></slot-default>
+            <slot-default><span class="feature-label">📋 Document summarization</span></slot-default>
           </x-nccheckboxradioswitch>
           <x-nccheckboxradioswitch modelvalue="true" type="checkbox" data-on="onUpdate:modelValue">
-            <slot-default><span class="feature-label">🔍 Semantic Search</span></slot-default>
+            <slot-default><span class="feature-label">🔍 Semantic search</span></slot-default>
           </x-nccheckboxradioswitch>
           <x-nccheckboxradioswitch modelvalue="true" type="checkbox" data-on="onUpdate:modelValue">
-            <slot-default><span class="feature-label">🧮 Text Embeddings</span></slot-default>
+            <slot-default><span class="feature-label">🧮 Text embeddings</span></slot-default>
           </x-nccheckboxradioswitch>
           <x-nccheckboxradioswitch modelvalue="false" type="checkbox" data-on="onUpdate:modelValue">
             <slot-default><span class="feature-label">🌍 Translation</span></slot-default>
           </x-nccheckboxradioswitch>
           <x-nccheckboxradioswitch modelvalue="false" type="checkbox" data-on="onUpdate:modelValue">
-            <slot-default><span class="feature-label">🏷️ Content Classification</span></slot-default>
+            <slot-default><span class="feature-label">🏷️ Content classification</span></slot-default>
           </x-nccheckboxradioswitch>
         </div>
       </div>
@@ -94,14 +94,14 @@ exports[`LLM configuration modal DOM golden open 1`] = `
 `;
 
 exports[`LLM configuration modal DOM golden saving 1`] = `
-"<x-ncdialog name="LLM Configuration" size="large" data-on="onClosing">
+"<x-ncdialog name="LLM configuration" size="large" data-on="onClosing">
   <slot-actions>
     <div class="actions-left">
       <x-ncbutton variant="error" disabled="false" data-on="onClick">
         <slot-icon>
           <x-delete size="20"></x-delete>
         </slot-icon>
-        <slot-default> Clear All Embeddings</slot-default>
+        <slot-default> Clear all embeddings</slot-default>
       </x-ncbutton>
     </div>
     <div class="actions-right">
@@ -112,7 +112,7 @@ exports[`LLM configuration modal DOM golden saving 1`] = `
         <slot-icon>
           <x-ncloadingicon size="20"></x-ncloadingicon>
         </slot-icon>
-        <slot-default> Saving...</slot-default>
+        <slot-default> Saving…</slot-default>
       </x-ncbutton>
     </div>
   </slot-actions>
@@ -124,18 +124,18 @@ exports[`LLM configuration modal DOM golden saving 1`] = `
       </div>
       <div class="providers-grid">
         <div class="provider-column">
-          <h3>Embedding Provider</h3>
+          <h3>Embedding provider</h3>
           <p class="section-description">For vector embeddings and semantic search</p>
-          <x-ncselect options="[object Object],[object Object],[object Object]" label="name" inputlabel="Embedding Provider" placeholder="Select provider" data-on="onUpdate:modelValue">
+          <x-ncselect options="[object Object],[object Object],[object Object]" label="name" inputlabel="Embedding provider" placeholder="Select provider" data-on="onUpdate:modelValue">
             <slot-option>
               <div class="provider-option"><strong></strong><small></small></div>
             </slot-option>
           </x-ncselect>
         </div>
         <div class="provider-column">
-          <h3>Chat Provider (RAG)</h3>
+          <h3>Chat provider (RAG)</h3>
           <p class="section-description">For chat and retrieval-augmented generation</p>
-          <x-ncselect options="[object Object],[object Object],[object Object]" label="name" inputlabel="Chat Provider" placeholder="Select provider" data-on="onUpdate:modelValue">
+          <x-ncselect options="[object Object],[object Object],[object Object]" label="name" inputlabel="Chat provider" placeholder="Select provider" data-on="onUpdate:modelValue">
             <slot-option>
               <div class="provider-option"><strong></strong><small></small></div>
             </slot-option>
@@ -143,10 +143,10 @@ exports[`LLM configuration modal DOM golden saving 1`] = `
         </div>
       </div>
       <div class="config-section">
-        <h3>Vector Search Backend</h3>
+        <h3>Vector search backend</h3>
         <p class="section-description">Choose how vector similarity calculations are performed for semantic search</p>
-        <div class="form-group"><label for="vector-backend">Search Method</label>
-          <x-ncselect inputlabel="Selected Vector Backend" options="[object Object]" label="name" placeholder="Select backend" disabled="false" data-on="onUpdate:modelValue" modelvalue="[object Object]">
+        <div class="form-group"><label for="vector-backend">Search method</label>
+          <x-ncselect inputlabel="Search method" options="[object Object]" label="name" placeholder="Select backend" disabled="false" data-on="onUpdate:modelValue" modelvalue="[object Object]">
             <slot-option>
               <div class="backend-option backend-disabled">
                 <div class="backend-header"><strong></strong>
@@ -157,25 +157,25 @@ exports[`LLM configuration modal DOM golden saving 1`] = `
         </div>
       </div>
       <div class="config-section">
-        <h3>✨ AI Features</h3>
+        <h3>✨ AI features</h3>
         <div class="features-grid">
           <x-nccheckboxradioswitch modelvalue="true" type="checkbox" data-on="onUpdate:modelValue">
-            <slot-default><span class="feature-label">✍️ Text Generation</span></slot-default>
+            <slot-default><span class="feature-label">✍️ Text generation</span></slot-default>
           </x-nccheckboxradioswitch>
           <x-nccheckboxradioswitch modelvalue="true" type="checkbox" data-on="onUpdate:modelValue">
-            <slot-default><span class="feature-label">📋 Document Summarization</span></slot-default>
+            <slot-default><span class="feature-label">📋 Document summarization</span></slot-default>
           </x-nccheckboxradioswitch>
           <x-nccheckboxradioswitch modelvalue="true" type="checkbox" data-on="onUpdate:modelValue">
-            <slot-default><span class="feature-label">🔍 Semantic Search</span></slot-default>
+            <slot-default><span class="feature-label">🔍 Semantic search</span></slot-default>
           </x-nccheckboxradioswitch>
           <x-nccheckboxradioswitch modelvalue="true" type="checkbox" data-on="onUpdate:modelValue">
-            <slot-default><span class="feature-label">🧮 Text Embeddings</span></slot-default>
+            <slot-default><span class="feature-label">🧮 Text embeddings</span></slot-default>
           </x-nccheckboxradioswitch>
           <x-nccheckboxradioswitch modelvalue="false" type="checkbox" data-on="onUpdate:modelValue">
             <slot-default><span class="feature-label">🌍 Translation</span></slot-default>
           </x-nccheckboxradioswitch>
           <x-nccheckboxradioswitch modelvalue="false" type="checkbox" data-on="onUpdate:modelValue">
-            <slot-default><span class="feature-label">🏷️ Content Classification</span></slot-default>
+            <slot-default><span class="feature-label">🏷️ Content classification</span></slot-default>
           </x-nccheckboxradioswitch>
         </div>
       </div>
@@ -185,26 +185,26 @@ exports[`LLM configuration modal DOM golden saving 1`] = `
 `;
 
 exports[`LLM configuration modal provider sections DOM golden embedding fireworks, chat fireworks 1`] = `
-"<x-ncdialog name="LLM Configuration" size="large" data-on="onClosing">
+"<x-ncdialog name="LLM configuration" size="large" data-on="onClosing">
   <slot-actions>
     <div class="actions-left">
       <x-ncbutton variant="secondary" disabled="true" data-on="onClick">
         <slot-icon>
           <x-testtube size="20"></x-testtube>
         </slot-icon>
-        <slot-default> Test Embedding</slot-default>
+        <slot-default> Test embedding</slot-default>
       </x-ncbutton>
       <x-ncbutton variant="secondary" disabled="true" data-on="onClick">
         <slot-icon>
           <x-testtube size="20"></x-testtube>
         </slot-icon>
-        <slot-default> Test Chat</slot-default>
+        <slot-default> Test chat</slot-default>
       </x-ncbutton>
       <x-ncbutton variant="error" disabled="false" data-on="onClick">
         <slot-icon>
           <x-delete size="20"></x-delete>
         </slot-icon>
-        <slot-default> Clear All Embeddings</slot-default>
+        <slot-default> Clear all embeddings</slot-default>
       </x-ncbutton>
     </div>
     <div class="actions-right">
@@ -215,7 +215,7 @@ exports[`LLM configuration modal provider sections DOM golden embedding firework
         <slot-icon>
           <x-contentsave size="20"></x-contentsave>
         </slot-icon>
-        <slot-default> Save Configuration</slot-default>
+        <slot-default> Save configuration</slot-default>
       </x-ncbutton>
     </div>
   </slot-actions>
@@ -227,18 +227,18 @@ exports[`LLM configuration modal provider sections DOM golden embedding firework
       </div>
       <div class="providers-grid">
         <div class="provider-column">
-          <h3>Embedding Provider</h3>
+          <h3>Embedding provider</h3>
           <p class="section-description">For vector embeddings and semantic search</p>
-          <x-ncselect options="[object Object],[object Object],[object Object]" label="name" inputlabel="Embedding Provider" placeholder="Select provider" data-on="onUpdate:modelValue" modelvalue="[object Object]">
+          <x-ncselect options="[object Object],[object Object],[object Object]" label="name" inputlabel="Embedding provider" placeholder="Select provider" data-on="onUpdate:modelValue" modelvalue="[object Object]">
             <slot-option>
               <div class="provider-option"><strong></strong><small></small></div>
             </slot-option>
           </x-ncselect>
         </div>
         <div class="provider-column">
-          <h3>Chat Provider (RAG)</h3>
+          <h3>Chat provider (RAG)</h3>
           <p class="section-description">For chat and retrieval-augmented generation</p>
-          <x-ncselect options="[object Object],[object Object],[object Object]" label="name" inputlabel="Chat Provider" placeholder="Select provider" data-on="onUpdate:modelValue" modelvalue="[object Object]">
+          <x-ncselect options="[object Object],[object Object],[object Object]" label="name" inputlabel="Chat provider" placeholder="Select provider" data-on="onUpdate:modelValue" modelvalue="[object Object]">
             <slot-option>
               <div class="provider-option"><strong></strong><small></small></div>
             </slot-option>
@@ -246,32 +246,32 @@ exports[`LLM configuration modal provider sections DOM golden embedding firework
         </div>
       </div>
       <div class="config-section">
-        <h3>Fireworks AI Embedding Configuration</h3>
-        <div class="form-group"><label for="fireworks-api-key">API Key</label><input id="fireworks-api-key" type="password" placeholder="fw_..." class="input-field"><small>Your Fireworks AI API key. Get one at <a href="https://fireworks.ai" target="_blank">fireworks.ai</a></small></div>
-        <div class="form-group"><label for="fireworks-embedding-model">Embedding Model</label>
-          <x-ncselect inputlabel="Fireworks Config Embedding Model" options="[object Object],[object Object],[object Object],[object Object]" label="name" placeholder="Select model" labeloutside="true" data-on="onUpdate:modelValue">
+        <h3>Fireworks AI embedding configuration</h3>
+        <div class="form-group"><label for="fireworks-api-key">API key</label><input id="fireworks-api-key" type="password" placeholder="fw_..." class="input-field"><small>Your Fireworks AI API key. Get one at <a href="https://fireworks.ai" target="_blank">fireworks.ai</a></small></div>
+        <div class="form-group"><label for="fireworks-embedding-model">Embedding model</label>
+          <x-ncselect inputlabel="Embedding model" options="[object Object],[object Object],[object Object],[object Object]" label="name" placeholder="Select model" labeloutside="true" data-on="onUpdate:modelValue">
             <slot-option>
-              <div class="model-option"><strong></strong><small> dimensions • </small></div>
+              <div class="model-option"><strong></strong><small>Dimensions: {count} {} • </small></div>
             </slot-option>
           </x-ncselect>
         </div>
-        <div class="form-group"><label for="fireworks-base-url">Base URL (Optional)</label><input id="fireworks-base-url" type="text" placeholder="https://api.fireworks.ai/inference/v1" class="input-field"><small>Custom API endpoint if using a different region</small></div>
+        <div class="form-group"><label for="fireworks-base-url">Base URL (optional)</label><input id="fireworks-base-url" type="text" placeholder="https://api.fireworks.ai/inference/v1" class="input-field"><small>Custom API endpoint if using a different region</small></div>
       </div>
       <div class="config-section">
-        <h3>Fireworks AI Chat Settings</h3>
-        <div class="form-group"><label for="fireworks-chat-model">Chat Model</label>
-          <x-ncselect inputlabel="Fireworks Config Chat Model" options="[object Object],[object Object],[object Object],[object Object],[object Object],[object Object],[object Object]" label="name" placeholder="Select chat model" labeloutside="true" data-on="onUpdate:modelValue">
+        <h3>Fireworks AI chat settings</h3>
+        <div class="form-group"><label for="fireworks-chat-model">Chat model</label>
+          <x-ncselect inputlabel="Chat model" options="[object Object],[object Object],[object Object],[object Object],[object Object],[object Object],[object Object]" label="name" placeholder="Select chat model" labeloutside="true" data-on="onUpdate:modelValue">
             <slot-option>
-              <div class="model-option"><strong></strong><small> tokens • </small></div>
+              <div class="model-option"><strong></strong><small>Tokens: {count} {} • </small></div>
             </slot-option>
           </x-ncselect>
         </div>
       </div>
       <div class="config-section">
-        <h3>Vector Search Backend</h3>
+        <h3>Vector search backend</h3>
         <p class="section-description">Choose how vector similarity calculations are performed for semantic search</p>
-        <div class="form-group"><label for="vector-backend">Search Method</label>
-          <x-ncselect inputlabel="Selected Vector Backend" options="[object Object]" label="name" placeholder="Select backend" disabled="false" data-on="onUpdate:modelValue" modelvalue="[object Object]">
+        <div class="form-group"><label for="vector-backend">Search method</label>
+          <x-ncselect inputlabel="Search method" options="[object Object]" label="name" placeholder="Select backend" disabled="false" data-on="onUpdate:modelValue" modelvalue="[object Object]">
             <slot-option>
               <div class="backend-option backend-disabled">
                 <div class="backend-header"><strong></strong>
@@ -282,25 +282,25 @@ exports[`LLM configuration modal provider sections DOM golden embedding firework
         </div>
       </div>
       <div class="config-section">
-        <h3>✨ AI Features</h3>
+        <h3>✨ AI features</h3>
         <div class="features-grid">
           <x-nccheckboxradioswitch modelvalue="true" type="checkbox" data-on="onUpdate:modelValue">
-            <slot-default><span class="feature-label">✍️ Text Generation</span></slot-default>
+            <slot-default><span class="feature-label">✍️ Text generation</span></slot-default>
           </x-nccheckboxradioswitch>
           <x-nccheckboxradioswitch modelvalue="true" type="checkbox" data-on="onUpdate:modelValue">
-            <slot-default><span class="feature-label">📋 Document Summarization</span></slot-default>
+            <slot-default><span class="feature-label">📋 Document summarization</span></slot-default>
           </x-nccheckboxradioswitch>
           <x-nccheckboxradioswitch modelvalue="true" type="checkbox" data-on="onUpdate:modelValue">
-            <slot-default><span class="feature-label">🔍 Semantic Search</span></slot-default>
+            <slot-default><span class="feature-label">🔍 Semantic search</span></slot-default>
           </x-nccheckboxradioswitch>
           <x-nccheckboxradioswitch modelvalue="true" type="checkbox" data-on="onUpdate:modelValue">
-            <slot-default><span class="feature-label">🧮 Text Embeddings</span></slot-default>
+            <slot-default><span class="feature-label">🧮 Text embeddings</span></slot-default>
           </x-nccheckboxradioswitch>
           <x-nccheckboxradioswitch modelvalue="false" type="checkbox" data-on="onUpdate:modelValue">
             <slot-default><span class="feature-label">🌍 Translation</span></slot-default>
           </x-nccheckboxradioswitch>
           <x-nccheckboxradioswitch modelvalue="false" type="checkbox" data-on="onUpdate:modelValue">
-            <slot-default><span class="feature-label">🏷️ Content Classification</span></slot-default>
+            <slot-default><span class="feature-label">🏷️ Content classification</span></slot-default>
           </x-nccheckboxradioswitch>
         </div>
       </div>
@@ -310,26 +310,26 @@ exports[`LLM configuration modal provider sections DOM golden embedding firework
 `;
 
 exports[`LLM configuration modal provider sections DOM golden embedding fireworks, chat ollama 1`] = `
-"<x-ncdialog name="LLM Configuration" size="large" data-on="onClosing">
+"<x-ncdialog name="LLM configuration" size="large" data-on="onClosing">
   <slot-actions>
     <div class="actions-left">
       <x-ncbutton variant="secondary" disabled="true" data-on="onClick">
         <slot-icon>
           <x-testtube size="20"></x-testtube>
         </slot-icon>
-        <slot-default> Test Embedding</slot-default>
+        <slot-default> Test embedding</slot-default>
       </x-ncbutton>
       <x-ncbutton variant="secondary" disabled="true" data-on="onClick">
         <slot-icon>
           <x-testtube size="20"></x-testtube>
         </slot-icon>
-        <slot-default> Test Chat</slot-default>
+        <slot-default> Test chat</slot-default>
       </x-ncbutton>
       <x-ncbutton variant="error" disabled="false" data-on="onClick">
         <slot-icon>
           <x-delete size="20"></x-delete>
         </slot-icon>
-        <slot-default> Clear All Embeddings</slot-default>
+        <slot-default> Clear all embeddings</slot-default>
       </x-ncbutton>
     </div>
     <div class="actions-right">
@@ -340,7 +340,7 @@ exports[`LLM configuration modal provider sections DOM golden embedding firework
         <slot-icon>
           <x-contentsave size="20"></x-contentsave>
         </slot-icon>
-        <slot-default> Save Configuration</slot-default>
+        <slot-default> Save configuration</slot-default>
       </x-ncbutton>
     </div>
   </slot-actions>
@@ -352,18 +352,18 @@ exports[`LLM configuration modal provider sections DOM golden embedding firework
       </div>
       <div class="providers-grid">
         <div class="provider-column">
-          <h3>Embedding Provider</h3>
+          <h3>Embedding provider</h3>
           <p class="section-description">For vector embeddings and semantic search</p>
-          <x-ncselect options="[object Object],[object Object],[object Object]" label="name" inputlabel="Embedding Provider" placeholder="Select provider" data-on="onUpdate:modelValue" modelvalue="[object Object]">
+          <x-ncselect options="[object Object],[object Object],[object Object]" label="name" inputlabel="Embedding provider" placeholder="Select provider" data-on="onUpdate:modelValue" modelvalue="[object Object]">
             <slot-option>
               <div class="provider-option"><strong></strong><small></small></div>
             </slot-option>
           </x-ncselect>
         </div>
         <div class="provider-column">
-          <h3>Chat Provider (RAG)</h3>
+          <h3>Chat provider (RAG)</h3>
           <p class="section-description">For chat and retrieval-augmented generation</p>
-          <x-ncselect options="[object Object],[object Object],[object Object]" label="name" inputlabel="Chat Provider" placeholder="Select provider" data-on="onUpdate:modelValue" modelvalue="[object Object]">
+          <x-ncselect options="[object Object],[object Object],[object Object]" label="name" inputlabel="Chat provider" placeholder="Select provider" data-on="onUpdate:modelValue" modelvalue="[object Object]">
             <slot-option>
               <div class="provider-option"><strong></strong><small></small></div>
             </slot-option>
@@ -371,22 +371,22 @@ exports[`LLM configuration modal provider sections DOM golden embedding firework
         </div>
       </div>
       <div class="config-section">
-        <h3>Fireworks AI Embedding Configuration</h3>
-        <div class="form-group"><label for="fireworks-api-key">API Key</label><input id="fireworks-api-key" type="password" placeholder="fw_..." class="input-field"><small>Your Fireworks AI API key. Get one at <a href="https://fireworks.ai" target="_blank">fireworks.ai</a></small></div>
-        <div class="form-group"><label for="fireworks-embedding-model">Embedding Model</label>
-          <x-ncselect inputlabel="Fireworks Config Embedding Model" options="[object Object],[object Object],[object Object],[object Object]" label="name" placeholder="Select model" labeloutside="true" data-on="onUpdate:modelValue">
+        <h3>Fireworks AI embedding configuration</h3>
+        <div class="form-group"><label for="fireworks-api-key">API key</label><input id="fireworks-api-key" type="password" placeholder="fw_..." class="input-field"><small>Your Fireworks AI API key. Get one at <a href="https://fireworks.ai" target="_blank">fireworks.ai</a></small></div>
+        <div class="form-group"><label for="fireworks-embedding-model">Embedding model</label>
+          <x-ncselect inputlabel="Embedding model" options="[object Object],[object Object],[object Object],[object Object]" label="name" placeholder="Select model" labeloutside="true" data-on="onUpdate:modelValue">
             <slot-option>
-              <div class="model-option"><strong></strong><small> dimensions • </small></div>
+              <div class="model-option"><strong></strong><small>Dimensions: {count} {} • </small></div>
             </slot-option>
           </x-ncselect>
         </div>
-        <div class="form-group"><label for="fireworks-base-url">Base URL (Optional)</label><input id="fireworks-base-url" type="text" placeholder="https://api.fireworks.ai/inference/v1" class="input-field"><small>Custom API endpoint if using a different region</small></div>
+        <div class="form-group"><label for="fireworks-base-url">Base URL (optional)</label><input id="fireworks-base-url" type="text" placeholder="https://api.fireworks.ai/inference/v1" class="input-field"><small>Custom API endpoint if using a different region</small></div>
       </div>
       <div class="config-section">
-        <h3>Ollama Chat Settings</h3>
+        <h3>Ollama chat settings</h3>
         <div class="form-group"><label for="ollama-chat-url">Ollama URL</label><input id="ollama-chat-url" type="text" placeholder="http://localhost:11434" class="input-field"><small>URL where Ollama is running</small></div>
-        <div class="form-group"><label for="ollama-chat-model">Chat Model</label>
-          <x-ncselect id="ollama-chat-model" inputlabel="Ollama Config Chat Model" options="[object Object],[object Object],[object Object],[object Object],[object Object],[object Object],[object Object],[object Object],[object Object],[object Object]" label="name" placeholder="Select model" labeloutside="true" taggable="true" createoption="option => ({
+        <div class="form-group"><label for="ollama-chat-model">Chat model</label>
+          <x-ncselect id="ollama-chat-model" inputlabel="Chat model" options="[object Object],[object Object],[object Object],[object Object],[object Object],[object Object],[object Object],[object Object],[object Object],[object Object]" label="name" placeholder="Select model" labeloutside="true" taggable="true" createoption="option => ({
       id: option,
       name: option
     })" data-on="onUpdate:modelValue">
@@ -398,10 +398,10 @@ exports[`LLM configuration modal provider sections DOM golden embedding firework
         </div>
       </div>
       <div class="config-section">
-        <h3>Vector Search Backend</h3>
+        <h3>Vector search backend</h3>
         <p class="section-description">Choose how vector similarity calculations are performed for semantic search</p>
-        <div class="form-group"><label for="vector-backend">Search Method</label>
-          <x-ncselect inputlabel="Selected Vector Backend" options="[object Object]" label="name" placeholder="Select backend" disabled="false" data-on="onUpdate:modelValue" modelvalue="[object Object]">
+        <div class="form-group"><label for="vector-backend">Search method</label>
+          <x-ncselect inputlabel="Search method" options="[object Object]" label="name" placeholder="Select backend" disabled="false" data-on="onUpdate:modelValue" modelvalue="[object Object]">
             <slot-option>
               <div class="backend-option backend-disabled">
                 <div class="backend-header"><strong></strong>
@@ -412,25 +412,25 @@ exports[`LLM configuration modal provider sections DOM golden embedding firework
         </div>
       </div>
       <div class="config-section">
-        <h3>✨ AI Features</h3>
+        <h3>✨ AI features</h3>
         <div class="features-grid">
           <x-nccheckboxradioswitch modelvalue="true" type="checkbox" data-on="onUpdate:modelValue">
-            <slot-default><span class="feature-label">✍️ Text Generation</span></slot-default>
+            <slot-default><span class="feature-label">✍️ Text generation</span></slot-default>
           </x-nccheckboxradioswitch>
           <x-nccheckboxradioswitch modelvalue="true" type="checkbox" data-on="onUpdate:modelValue">
-            <slot-default><span class="feature-label">📋 Document Summarization</span></slot-default>
+            <slot-default><span class="feature-label">📋 Document summarization</span></slot-default>
           </x-nccheckboxradioswitch>
           <x-nccheckboxradioswitch modelvalue="true" type="checkbox" data-on="onUpdate:modelValue">
-            <slot-default><span class="feature-label">🔍 Semantic Search</span></slot-default>
+            <slot-default><span class="feature-label">🔍 Semantic search</span></slot-default>
           </x-nccheckboxradioswitch>
           <x-nccheckboxradioswitch modelvalue="true" type="checkbox" data-on="onUpdate:modelValue">
-            <slot-default><span class="feature-label">🧮 Text Embeddings</span></slot-default>
+            <slot-default><span class="feature-label">🧮 Text embeddings</span></slot-default>
           </x-nccheckboxradioswitch>
           <x-nccheckboxradioswitch modelvalue="false" type="checkbox" data-on="onUpdate:modelValue">
             <slot-default><span class="feature-label">🌍 Translation</span></slot-default>
           </x-nccheckboxradioswitch>
           <x-nccheckboxradioswitch modelvalue="false" type="checkbox" data-on="onUpdate:modelValue">
-            <slot-default><span class="feature-label">🏷️ Content Classification</span></slot-default>
+            <slot-default><span class="feature-label">🏷️ Content classification</span></slot-default>
           </x-nccheckboxradioswitch>
         </div>
       </div>
@@ -440,26 +440,26 @@ exports[`LLM configuration modal provider sections DOM golden embedding firework
 `;
 
 exports[`LLM configuration modal provider sections DOM golden embedding ollama, chat ollama 1`] = `
-"<x-ncdialog name="LLM Configuration" size="large" data-on="onClosing">
+"<x-ncdialog name="LLM configuration" size="large" data-on="onClosing">
   <slot-actions>
     <div class="actions-left">
       <x-ncbutton variant="secondary" disabled="true" data-on="onClick">
         <slot-icon>
           <x-testtube size="20"></x-testtube>
         </slot-icon>
-        <slot-default> Test Embedding</slot-default>
+        <slot-default> Test embedding</slot-default>
       </x-ncbutton>
       <x-ncbutton variant="secondary" disabled="true" data-on="onClick">
         <slot-icon>
           <x-testtube size="20"></x-testtube>
         </slot-icon>
-        <slot-default> Test Chat</slot-default>
+        <slot-default> Test chat</slot-default>
       </x-ncbutton>
       <x-ncbutton variant="error" disabled="false" data-on="onClick">
         <slot-icon>
           <x-delete size="20"></x-delete>
         </slot-icon>
-        <slot-default> Clear All Embeddings</slot-default>
+        <slot-default> Clear all embeddings</slot-default>
       </x-ncbutton>
     </div>
     <div class="actions-right">
@@ -470,7 +470,7 @@ exports[`LLM configuration modal provider sections DOM golden embedding ollama, 
         <slot-icon>
           <x-contentsave size="20"></x-contentsave>
         </slot-icon>
-        <slot-default> Save Configuration</slot-default>
+        <slot-default> Save configuration</slot-default>
       </x-ncbutton>
     </div>
   </slot-actions>
@@ -482,18 +482,18 @@ exports[`LLM configuration modal provider sections DOM golden embedding ollama, 
       </div>
       <div class="providers-grid">
         <div class="provider-column">
-          <h3>Embedding Provider</h3>
+          <h3>Embedding provider</h3>
           <p class="section-description">For vector embeddings and semantic search</p>
-          <x-ncselect options="[object Object],[object Object],[object Object]" label="name" inputlabel="Embedding Provider" placeholder="Select provider" data-on="onUpdate:modelValue" modelvalue="[object Object]">
+          <x-ncselect options="[object Object],[object Object],[object Object]" label="name" inputlabel="Embedding provider" placeholder="Select provider" data-on="onUpdate:modelValue" modelvalue="[object Object]">
             <slot-option>
               <div class="provider-option"><strong></strong><small></small></div>
             </slot-option>
           </x-ncselect>
         </div>
         <div class="provider-column">
-          <h3>Chat Provider (RAG)</h3>
+          <h3>Chat provider (RAG)</h3>
           <p class="section-description">For chat and retrieval-augmented generation</p>
-          <x-ncselect options="[object Object],[object Object],[object Object]" label="name" inputlabel="Chat Provider" placeholder="Select provider" data-on="onUpdate:modelValue" modelvalue="[object Object]">
+          <x-ncselect options="[object Object],[object Object],[object Object]" label="name" inputlabel="Chat provider" placeholder="Select provider" data-on="onUpdate:modelValue" modelvalue="[object Object]">
             <slot-option>
               <div class="provider-option"><strong></strong><small></small></div>
             </slot-option>
@@ -501,10 +501,10 @@ exports[`LLM configuration modal provider sections DOM golden embedding ollama, 
         </div>
       </div>
       <div class="config-section">
-        <h3>Ollama Embedding Configuration</h3>
+        <h3>Ollama embedding configuration</h3>
         <div class="form-group"><label for="ollama-url">Ollama URL</label><input id="ollama-url" type="text" placeholder="http://localhost:11434" class="input-field"><small>URL where Ollama is running</small></div>
-        <div class="form-group"><label for="ollama-model">Model Name</label>
-          <x-ncselect id="ollama-model" inputlabel="Ollama Config Model" options="[object Object],[object Object],[object Object],[object Object],[object Object],[object Object],[object Object],[object Object],[object Object],[object Object]" label="name" placeholder="Select model" labeloutside="true" taggable="true" createoption="option => ({
+        <div class="form-group"><label for="ollama-model">Model name</label>
+          <x-ncselect id="ollama-model" inputlabel="Model name" options="[object Object],[object Object],[object Object],[object Object],[object Object],[object Object],[object Object],[object Object],[object Object],[object Object]" label="name" placeholder="Select model" labeloutside="true" taggable="true" createoption="option => ({
       id: option,
       name: option
     })" data-on="onUpdate:modelValue">
@@ -516,9 +516,9 @@ exports[`LLM configuration modal provider sections DOM golden embedding ollama, 
         </div>
       </div>
       <div class="config-section">
-        <h3>Ollama Chat Settings</h3>
-        <div class="form-group"><label for="ollama-chat-model">Chat Model</label>
-          <x-ncselect id="ollama-chat-model" inputlabel="Ollama Config Chat Model" options="[object Object],[object Object],[object Object],[object Object],[object Object],[object Object],[object Object],[object Object],[object Object],[object Object]" label="name" placeholder="Select model" labeloutside="true" taggable="true" createoption="option => ({
+        <h3>Ollama chat settings</h3>
+        <div class="form-group"><label for="ollama-chat-model">Chat model</label>
+          <x-ncselect id="ollama-chat-model" inputlabel="Chat model" options="[object Object],[object Object],[object Object],[object Object],[object Object],[object Object],[object Object],[object Object],[object Object],[object Object]" label="name" placeholder="Select model" labeloutside="true" taggable="true" createoption="option => ({
       id: option,
       name: option
     })" data-on="onUpdate:modelValue">
@@ -530,10 +530,10 @@ exports[`LLM configuration modal provider sections DOM golden embedding ollama, 
         </div>
       </div>
       <div class="config-section">
-        <h3>Vector Search Backend</h3>
+        <h3>Vector search backend</h3>
         <p class="section-description">Choose how vector similarity calculations are performed for semantic search</p>
-        <div class="form-group"><label for="vector-backend">Search Method</label>
-          <x-ncselect inputlabel="Selected Vector Backend" options="[object Object]" label="name" placeholder="Select backend" disabled="false" data-on="onUpdate:modelValue" modelvalue="[object Object]">
+        <div class="form-group"><label for="vector-backend">Search method</label>
+          <x-ncselect inputlabel="Search method" options="[object Object]" label="name" placeholder="Select backend" disabled="false" data-on="onUpdate:modelValue" modelvalue="[object Object]">
             <slot-option>
               <div class="backend-option backend-disabled">
                 <div class="backend-header"><strong></strong>
@@ -544,25 +544,25 @@ exports[`LLM configuration modal provider sections DOM golden embedding ollama, 
         </div>
       </div>
       <div class="config-section">
-        <h3>✨ AI Features</h3>
+        <h3>✨ AI features</h3>
         <div class="features-grid">
           <x-nccheckboxradioswitch modelvalue="true" type="checkbox" data-on="onUpdate:modelValue">
-            <slot-default><span class="feature-label">✍️ Text Generation</span></slot-default>
+            <slot-default><span class="feature-label">✍️ Text generation</span></slot-default>
           </x-nccheckboxradioswitch>
           <x-nccheckboxradioswitch modelvalue="true" type="checkbox" data-on="onUpdate:modelValue">
-            <slot-default><span class="feature-label">📋 Document Summarization</span></slot-default>
+            <slot-default><span class="feature-label">📋 Document summarization</span></slot-default>
           </x-nccheckboxradioswitch>
           <x-nccheckboxradioswitch modelvalue="true" type="checkbox" data-on="onUpdate:modelValue">
-            <slot-default><span class="feature-label">🔍 Semantic Search</span></slot-default>
+            <slot-default><span class="feature-label">🔍 Semantic search</span></slot-default>
           </x-nccheckboxradioswitch>
           <x-nccheckboxradioswitch modelvalue="true" type="checkbox" data-on="onUpdate:modelValue">
-            <slot-default><span class="feature-label">🧮 Text Embeddings</span></slot-default>
+            <slot-default><span class="feature-label">🧮 Text embeddings</span></slot-default>
           </x-nccheckboxradioswitch>
           <x-nccheckboxradioswitch modelvalue="false" type="checkbox" data-on="onUpdate:modelValue">
             <slot-default><span class="feature-label">🌍 Translation</span></slot-default>
           </x-nccheckboxradioswitch>
           <x-nccheckboxradioswitch modelvalue="false" type="checkbox" data-on="onUpdate:modelValue">
-            <slot-default><span class="feature-label">🏷️ Content Classification</span></slot-default>
+            <slot-default><span class="feature-label">🏷️ Content classification</span></slot-default>
           </x-nccheckboxradioswitch>
         </div>
       </div>
@@ -572,26 +572,26 @@ exports[`LLM configuration modal provider sections DOM golden embedding ollama, 
 `;
 
 exports[`LLM configuration modal provider sections DOM golden embedding ollama, chat openai 1`] = `
-"<x-ncdialog name="LLM Configuration" size="large" data-on="onClosing">
+"<x-ncdialog name="LLM configuration" size="large" data-on="onClosing">
   <slot-actions>
     <div class="actions-left">
       <x-ncbutton variant="secondary" disabled="true" data-on="onClick">
         <slot-icon>
           <x-testtube size="20"></x-testtube>
         </slot-icon>
-        <slot-default> Test Embedding</slot-default>
+        <slot-default> Test embedding</slot-default>
       </x-ncbutton>
       <x-ncbutton variant="secondary" disabled="true" data-on="onClick">
         <slot-icon>
           <x-testtube size="20"></x-testtube>
         </slot-icon>
-        <slot-default> Test Chat</slot-default>
+        <slot-default> Test chat</slot-default>
       </x-ncbutton>
       <x-ncbutton variant="error" disabled="false" data-on="onClick">
         <slot-icon>
           <x-delete size="20"></x-delete>
         </slot-icon>
-        <slot-default> Clear All Embeddings</slot-default>
+        <slot-default> Clear all embeddings</slot-default>
       </x-ncbutton>
     </div>
     <div class="actions-right">
@@ -602,7 +602,7 @@ exports[`LLM configuration modal provider sections DOM golden embedding ollama, 
         <slot-icon>
           <x-contentsave size="20"></x-contentsave>
         </slot-icon>
-        <slot-default> Save Configuration</slot-default>
+        <slot-default> Save configuration</slot-default>
       </x-ncbutton>
     </div>
   </slot-actions>
@@ -614,18 +614,18 @@ exports[`LLM configuration modal provider sections DOM golden embedding ollama, 
       </div>
       <div class="providers-grid">
         <div class="provider-column">
-          <h3>Embedding Provider</h3>
+          <h3>Embedding provider</h3>
           <p class="section-description">For vector embeddings and semantic search</p>
-          <x-ncselect options="[object Object],[object Object],[object Object]" label="name" inputlabel="Embedding Provider" placeholder="Select provider" data-on="onUpdate:modelValue" modelvalue="[object Object]">
+          <x-ncselect options="[object Object],[object Object],[object Object]" label="name" inputlabel="Embedding provider" placeholder="Select provider" data-on="onUpdate:modelValue" modelvalue="[object Object]">
             <slot-option>
               <div class="provider-option"><strong></strong><small></small></div>
             </slot-option>
           </x-ncselect>
         </div>
         <div class="provider-column">
-          <h3>Chat Provider (RAG)</h3>
+          <h3>Chat provider (RAG)</h3>
           <p class="section-description">For chat and retrieval-augmented generation</p>
-          <x-ncselect options="[object Object],[object Object],[object Object]" label="name" inputlabel="Chat Provider" placeholder="Select provider" data-on="onUpdate:modelValue" modelvalue="[object Object]">
+          <x-ncselect options="[object Object],[object Object],[object Object]" label="name" inputlabel="Chat provider" placeholder="Select provider" data-on="onUpdate:modelValue" modelvalue="[object Object]">
             <slot-option>
               <div class="provider-option"><strong></strong><small></small></div>
             </slot-option>
@@ -633,10 +633,10 @@ exports[`LLM configuration modal provider sections DOM golden embedding ollama, 
         </div>
       </div>
       <div class="config-section">
-        <h3>Ollama Embedding Configuration</h3>
+        <h3>Ollama embedding configuration</h3>
         <div class="form-group"><label for="ollama-url">Ollama URL</label><input id="ollama-url" type="text" placeholder="http://localhost:11434" class="input-field"><small>URL where Ollama is running</small></div>
-        <div class="form-group"><label for="ollama-model">Model Name</label>
-          <x-ncselect id="ollama-model" inputlabel="Ollama Config Model" options="[object Object],[object Object],[object Object],[object Object],[object Object],[object Object],[object Object],[object Object],[object Object],[object Object]" label="name" placeholder="Select model" labeloutside="true" taggable="true" createoption="option => ({
+        <div class="form-group"><label for="ollama-model">Model name</label>
+          <x-ncselect id="ollama-model" inputlabel="Model name" options="[object Object],[object Object],[object Object],[object Object],[object Object],[object Object],[object Object],[object Object],[object Object],[object Object]" label="name" placeholder="Select model" labeloutside="true" taggable="true" createoption="option => ({
       id: option,
       name: option
     })" data-on="onUpdate:modelValue">
@@ -648,21 +648,21 @@ exports[`LLM configuration modal provider sections DOM golden embedding ollama, 
         </div>
       </div>
       <div class="config-section">
-        <h3>OpenAI Chat Settings</h3>
-        <div class="form-group"><label for="openai-chat-api-key">API Key</label><input id="openai-chat-api-key" type="password" placeholder="sk-..." class="input-field"><small>Your OpenAI API key. Get one at <a href="https://platform.openai.com/api-keys" target="_blank">platform.openai.com</a></small></div>
-        <div class="form-group"><label for="openai-chat-model">Chat Model</label>
-          <x-ncselect inputlabel="Openai Config Chat Model" options="[object Object],[object Object],[object Object]" label="name" placeholder="Select chat model" labeloutside="true" data-on="onUpdate:modelValue">
+        <h3>OpenAI chat settings</h3>
+        <div class="form-group"><label for="openai-chat-api-key">API key</label><input id="openai-chat-api-key" type="password" placeholder="sk-..." class="input-field"><small>Your OpenAI API key. Get one at <a href="https://platform.openai.com/api-keys" target="_blank">platform.openai.com</a></small></div>
+        <div class="form-group"><label for="openai-chat-model">Chat model</label>
+          <x-ncselect inputlabel="Chat model" options="[object Object],[object Object],[object Object]" label="name" placeholder="Select chat model" labeloutside="true" data-on="onUpdate:modelValue">
             <slot-option>
-              <div class="model-option"><strong></strong><small> tokens • /1M tokens</small></div>
+              <div class="model-option"><strong></strong><small>Tokens: {count} {} • {cost} per million tokens {}</small></div>
             </slot-option>
           </x-ncselect>
         </div>
       </div>
       <div class="config-section">
-        <h3>Vector Search Backend</h3>
+        <h3>Vector search backend</h3>
         <p class="section-description">Choose how vector similarity calculations are performed for semantic search</p>
-        <div class="form-group"><label for="vector-backend">Search Method</label>
-          <x-ncselect inputlabel="Selected Vector Backend" options="[object Object]" label="name" placeholder="Select backend" disabled="false" data-on="onUpdate:modelValue" modelvalue="[object Object]">
+        <div class="form-group"><label for="vector-backend">Search method</label>
+          <x-ncselect inputlabel="Search method" options="[object Object]" label="name" placeholder="Select backend" disabled="false" data-on="onUpdate:modelValue" modelvalue="[object Object]">
             <slot-option>
               <div class="backend-option backend-disabled">
                 <div class="backend-header"><strong></strong>
@@ -673,25 +673,25 @@ exports[`LLM configuration modal provider sections DOM golden embedding ollama, 
         </div>
       </div>
       <div class="config-section">
-        <h3>✨ AI Features</h3>
+        <h3>✨ AI features</h3>
         <div class="features-grid">
           <x-nccheckboxradioswitch modelvalue="true" type="checkbox" data-on="onUpdate:modelValue">
-            <slot-default><span class="feature-label">✍️ Text Generation</span></slot-default>
+            <slot-default><span class="feature-label">✍️ Text generation</span></slot-default>
           </x-nccheckboxradioswitch>
           <x-nccheckboxradioswitch modelvalue="true" type="checkbox" data-on="onUpdate:modelValue">
-            <slot-default><span class="feature-label">📋 Document Summarization</span></slot-default>
+            <slot-default><span class="feature-label">📋 Document summarization</span></slot-default>
           </x-nccheckboxradioswitch>
           <x-nccheckboxradioswitch modelvalue="true" type="checkbox" data-on="onUpdate:modelValue">
-            <slot-default><span class="feature-label">🔍 Semantic Search</span></slot-default>
+            <slot-default><span class="feature-label">🔍 Semantic search</span></slot-default>
           </x-nccheckboxradioswitch>
           <x-nccheckboxradioswitch modelvalue="true" type="checkbox" data-on="onUpdate:modelValue">
-            <slot-default><span class="feature-label">🧮 Text Embeddings</span></slot-default>
+            <slot-default><span class="feature-label">🧮 Text embeddings</span></slot-default>
           </x-nccheckboxradioswitch>
           <x-nccheckboxradioswitch modelvalue="false" type="checkbox" data-on="onUpdate:modelValue">
             <slot-default><span class="feature-label">🌍 Translation</span></slot-default>
           </x-nccheckboxradioswitch>
           <x-nccheckboxradioswitch modelvalue="false" type="checkbox" data-on="onUpdate:modelValue">
-            <slot-default><span class="feature-label">🏷️ Content Classification</span></slot-default>
+            <slot-default><span class="feature-label">🏷️ Content classification</span></slot-default>
           </x-nccheckboxradioswitch>
         </div>
       </div>
@@ -701,26 +701,26 @@ exports[`LLM configuration modal provider sections DOM golden embedding ollama, 
 `;
 
 exports[`LLM configuration modal provider sections DOM golden embedding openai, chat fireworks 1`] = `
-"<x-ncdialog name="LLM Configuration" size="large" data-on="onClosing">
+"<x-ncdialog name="LLM configuration" size="large" data-on="onClosing">
   <slot-actions>
     <div class="actions-left">
       <x-ncbutton variant="secondary" disabled="true" data-on="onClick">
         <slot-icon>
           <x-testtube size="20"></x-testtube>
         </slot-icon>
-        <slot-default> Test Embedding</slot-default>
+        <slot-default> Test embedding</slot-default>
       </x-ncbutton>
       <x-ncbutton variant="secondary" disabled="true" data-on="onClick">
         <slot-icon>
           <x-testtube size="20"></x-testtube>
         </slot-icon>
-        <slot-default> Test Chat</slot-default>
+        <slot-default> Test chat</slot-default>
       </x-ncbutton>
       <x-ncbutton variant="error" disabled="false" data-on="onClick">
         <slot-icon>
           <x-delete size="20"></x-delete>
         </slot-icon>
-        <slot-default> Clear All Embeddings</slot-default>
+        <slot-default> Clear all embeddings</slot-default>
       </x-ncbutton>
     </div>
     <div class="actions-right">
@@ -731,7 +731,7 @@ exports[`LLM configuration modal provider sections DOM golden embedding openai, 
         <slot-icon>
           <x-contentsave size="20"></x-contentsave>
         </slot-icon>
-        <slot-default> Save Configuration</slot-default>
+        <slot-default> Save configuration</slot-default>
       </x-ncbutton>
     </div>
   </slot-actions>
@@ -743,18 +743,18 @@ exports[`LLM configuration modal provider sections DOM golden embedding openai, 
       </div>
       <div class="providers-grid">
         <div class="provider-column">
-          <h3>Embedding Provider</h3>
+          <h3>Embedding provider</h3>
           <p class="section-description">For vector embeddings and semantic search</p>
-          <x-ncselect options="[object Object],[object Object],[object Object]" label="name" inputlabel="Embedding Provider" placeholder="Select provider" data-on="onUpdate:modelValue" modelvalue="[object Object]">
+          <x-ncselect options="[object Object],[object Object],[object Object]" label="name" inputlabel="Embedding provider" placeholder="Select provider" data-on="onUpdate:modelValue" modelvalue="[object Object]">
             <slot-option>
               <div class="provider-option"><strong></strong><small></small></div>
             </slot-option>
           </x-ncselect>
         </div>
         <div class="provider-column">
-          <h3>Chat Provider (RAG)</h3>
+          <h3>Chat provider (RAG)</h3>
           <p class="section-description">For chat and retrieval-augmented generation</p>
-          <x-ncselect options="[object Object],[object Object],[object Object]" label="name" inputlabel="Chat Provider" placeholder="Select provider" data-on="onUpdate:modelValue" modelvalue="[object Object]">
+          <x-ncselect options="[object Object],[object Object],[object Object]" label="name" inputlabel="Chat provider" placeholder="Select provider" data-on="onUpdate:modelValue" modelvalue="[object Object]">
             <slot-option>
               <div class="provider-option"><strong></strong><small></small></div>
             </slot-option>
@@ -762,33 +762,34 @@ exports[`LLM configuration modal provider sections DOM golden embedding openai, 
         </div>
       </div>
       <div class="config-section">
-        <h3>OpenAI Embedding Configuration</h3>
-        <div class="form-group"><label for="openai-api-key">API Key</label><input id="openai-api-key" type="password" placeholder="sk-..." class="input-field"><small>Your OpenAI API key. Get one at <a href="https://platform.openai.com/api-keys" target="_blank">platform.openai.com</a></small></div>
-        <div class="form-group"><label for="openai-model">Embedding Model</label>
-          <x-ncselect inputlabel="Openai Config Model" options="[object Object],[object Object],[object Object]" label="name" placeholder="Select model" labeloutside="true" data-on="onUpdate:modelValue">
+        <h3>OpenAI embedding configuration</h3>
+        <div class="form-group"><label for="openai-api-key">API key</label><input id="openai-api-key" type="password" placeholder="sk-..." class="input-field"><small>Your OpenAI API key. Get one at <a href="https://platform.openai.com/api-keys" target="_blank">platform.openai.com</a></small></div>
+        <div class="form-group"><label for="openai-model">Embedding model</label>
+          <x-ncselect inputlabel="Embedding model" options="[object Object],[object Object],[object Object]" label="name" placeholder="Select model" labeloutside="true" data-on="onUpdate:modelValue">
             <slot-option>
-              <div class="model-option"><strong></strong><small> dimensions • </small></div>
+              <div class="model-option"><strong></strong><small>Dimensions: {count} {} • </small></div>
             </slot-option>
           </x-ncselect>
         </div>
-        <div class="form-group"><label for="openai-org">Organization ID (Optional)</label><input id="openai-org" type="text" autocomplete="off" placeholder="org-..." class="input-field"></div>
+        <div class="form-group"><label for="openai-org">Organization ID (optional)</label><input id="openai-org" type="text" autocomplete="off" placeholder="org-..." class="input-field">
+        </div>
       </div>
       <div class="config-section">
-        <h3>Fireworks AI Chat Settings</h3>
-        <div class="form-group"><label for="fireworks-chat-api-key">API Key</label><input id="fireworks-chat-api-key" type="password" placeholder="fw_..." class="input-field"><small>Your Fireworks AI API key. Get one at <a href="https://fireworks.ai" target="_blank">fireworks.ai</a></small></div>
-        <div class="form-group"><label for="fireworks-chat-model">Chat Model</label>
-          <x-ncselect inputlabel="Fireworks Config Chat Model" options="[object Object],[object Object],[object Object],[object Object],[object Object],[object Object],[object Object]" label="name" placeholder="Select chat model" labeloutside="true" data-on="onUpdate:modelValue">
+        <h3>Fireworks AI chat settings</h3>
+        <div class="form-group"><label for="fireworks-chat-api-key">API key</label><input id="fireworks-chat-api-key" type="password" placeholder="fw_..." class="input-field"><small>Your Fireworks AI API key. Get one at <a href="https://fireworks.ai" target="_blank">fireworks.ai</a></small></div>
+        <div class="form-group"><label for="fireworks-chat-model">Chat model</label>
+          <x-ncselect inputlabel="Chat model" options="[object Object],[object Object],[object Object],[object Object],[object Object],[object Object],[object Object]" label="name" placeholder="Select chat model" labeloutside="true" data-on="onUpdate:modelValue">
             <slot-option>
-              <div class="model-option"><strong></strong><small> tokens • </small></div>
+              <div class="model-option"><strong></strong><small>Tokens: {count} {} • </small></div>
             </slot-option>
           </x-ncselect>
         </div>
       </div>
       <div class="config-section">
-        <h3>Vector Search Backend</h3>
+        <h3>Vector search backend</h3>
         <p class="section-description">Choose how vector similarity calculations are performed for semantic search</p>
-        <div class="form-group"><label for="vector-backend">Search Method</label>
-          <x-ncselect inputlabel="Selected Vector Backend" options="[object Object]" label="name" placeholder="Select backend" disabled="false" data-on="onUpdate:modelValue" modelvalue="[object Object]">
+        <div class="form-group"><label for="vector-backend">Search method</label>
+          <x-ncselect inputlabel="Search method" options="[object Object]" label="name" placeholder="Select backend" disabled="false" data-on="onUpdate:modelValue" modelvalue="[object Object]">
             <slot-option>
               <div class="backend-option backend-disabled">
                 <div class="backend-header"><strong></strong>
@@ -799,25 +800,25 @@ exports[`LLM configuration modal provider sections DOM golden embedding openai, 
         </div>
       </div>
       <div class="config-section">
-        <h3>✨ AI Features</h3>
+        <h3>✨ AI features</h3>
         <div class="features-grid">
           <x-nccheckboxradioswitch modelvalue="true" type="checkbox" data-on="onUpdate:modelValue">
-            <slot-default><span class="feature-label">✍️ Text Generation</span></slot-default>
+            <slot-default><span class="feature-label">✍️ Text generation</span></slot-default>
           </x-nccheckboxradioswitch>
           <x-nccheckboxradioswitch modelvalue="true" type="checkbox" data-on="onUpdate:modelValue">
-            <slot-default><span class="feature-label">📋 Document Summarization</span></slot-default>
+            <slot-default><span class="feature-label">📋 Document summarization</span></slot-default>
           </x-nccheckboxradioswitch>
           <x-nccheckboxradioswitch modelvalue="true" type="checkbox" data-on="onUpdate:modelValue">
-            <slot-default><span class="feature-label">🔍 Semantic Search</span></slot-default>
+            <slot-default><span class="feature-label">🔍 Semantic search</span></slot-default>
           </x-nccheckboxradioswitch>
           <x-nccheckboxradioswitch modelvalue="true" type="checkbox" data-on="onUpdate:modelValue">
-            <slot-default><span class="feature-label">🧮 Text Embeddings</span></slot-default>
+            <slot-default><span class="feature-label">🧮 Text embeddings</span></slot-default>
           </x-nccheckboxradioswitch>
           <x-nccheckboxradioswitch modelvalue="false" type="checkbox" data-on="onUpdate:modelValue">
             <slot-default><span class="feature-label">🌍 Translation</span></slot-default>
           </x-nccheckboxradioswitch>
           <x-nccheckboxradioswitch modelvalue="false" type="checkbox" data-on="onUpdate:modelValue">
-            <slot-default><span class="feature-label">🏷️ Content Classification</span></slot-default>
+            <slot-default><span class="feature-label">🏷️ Content classification</span></slot-default>
           </x-nccheckboxradioswitch>
         </div>
       </div>
@@ -827,26 +828,26 @@ exports[`LLM configuration modal provider sections DOM golden embedding openai, 
 `;
 
 exports[`LLM configuration modal provider sections DOM golden embedding openai, chat openai 1`] = `
-"<x-ncdialog name="LLM Configuration" size="large" data-on="onClosing">
+"<x-ncdialog name="LLM configuration" size="large" data-on="onClosing">
   <slot-actions>
     <div class="actions-left">
       <x-ncbutton variant="secondary" disabled="true" data-on="onClick">
         <slot-icon>
           <x-testtube size="20"></x-testtube>
         </slot-icon>
-        <slot-default> Test Embedding</slot-default>
+        <slot-default> Test embedding</slot-default>
       </x-ncbutton>
       <x-ncbutton variant="secondary" disabled="true" data-on="onClick">
         <slot-icon>
           <x-testtube size="20"></x-testtube>
         </slot-icon>
-        <slot-default> Test Chat</slot-default>
+        <slot-default> Test chat</slot-default>
       </x-ncbutton>
       <x-ncbutton variant="error" disabled="false" data-on="onClick">
         <slot-icon>
           <x-delete size="20"></x-delete>
         </slot-icon>
-        <slot-default> Clear All Embeddings</slot-default>
+        <slot-default> Clear all embeddings</slot-default>
       </x-ncbutton>
     </div>
     <div class="actions-right">
@@ -857,7 +858,7 @@ exports[`LLM configuration modal provider sections DOM golden embedding openai, 
         <slot-icon>
           <x-contentsave size="20"></x-contentsave>
         </slot-icon>
-        <slot-default> Save Configuration</slot-default>
+        <slot-default> Save configuration</slot-default>
       </x-ncbutton>
     </div>
   </slot-actions>
@@ -869,18 +870,18 @@ exports[`LLM configuration modal provider sections DOM golden embedding openai, 
       </div>
       <div class="providers-grid">
         <div class="provider-column">
-          <h3>Embedding Provider</h3>
+          <h3>Embedding provider</h3>
           <p class="section-description">For vector embeddings and semantic search</p>
-          <x-ncselect options="[object Object],[object Object],[object Object]" label="name" inputlabel="Embedding Provider" placeholder="Select provider" data-on="onUpdate:modelValue" modelvalue="[object Object]">
+          <x-ncselect options="[object Object],[object Object],[object Object]" label="name" inputlabel="Embedding provider" placeholder="Select provider" data-on="onUpdate:modelValue" modelvalue="[object Object]">
             <slot-option>
               <div class="provider-option"><strong></strong><small></small></div>
             </slot-option>
           </x-ncselect>
         </div>
         <div class="provider-column">
-          <h3>Chat Provider (RAG)</h3>
+          <h3>Chat provider (RAG)</h3>
           <p class="section-description">For chat and retrieval-augmented generation</p>
-          <x-ncselect options="[object Object],[object Object],[object Object]" label="name" inputlabel="Chat Provider" placeholder="Select provider" data-on="onUpdate:modelValue" modelvalue="[object Object]">
+          <x-ncselect options="[object Object],[object Object],[object Object]" label="name" inputlabel="Chat provider" placeholder="Select provider" data-on="onUpdate:modelValue" modelvalue="[object Object]">
             <slot-option>
               <div class="provider-option"><strong></strong><small></small></div>
             </slot-option>
@@ -888,32 +889,33 @@ exports[`LLM configuration modal provider sections DOM golden embedding openai, 
         </div>
       </div>
       <div class="config-section">
-        <h3>OpenAI Embedding Configuration</h3>
-        <div class="form-group"><label for="openai-api-key">API Key</label><input id="openai-api-key" type="password" placeholder="sk-..." class="input-field"><small>Your OpenAI API key. Get one at <a href="https://platform.openai.com/api-keys" target="_blank">platform.openai.com</a></small></div>
-        <div class="form-group"><label for="openai-model">Embedding Model</label>
-          <x-ncselect inputlabel="Openai Config Model" options="[object Object],[object Object],[object Object]" label="name" placeholder="Select model" labeloutside="true" data-on="onUpdate:modelValue">
+        <h3>OpenAI embedding configuration</h3>
+        <div class="form-group"><label for="openai-api-key">API key</label><input id="openai-api-key" type="password" placeholder="sk-..." class="input-field"><small>Your OpenAI API key. Get one at <a href="https://platform.openai.com/api-keys" target="_blank">platform.openai.com</a></small></div>
+        <div class="form-group"><label for="openai-model">Embedding model</label>
+          <x-ncselect inputlabel="Embedding model" options="[object Object],[object Object],[object Object]" label="name" placeholder="Select model" labeloutside="true" data-on="onUpdate:modelValue">
             <slot-option>
-              <div class="model-option"><strong></strong><small> dimensions • </small></div>
+              <div class="model-option"><strong></strong><small>Dimensions: {count} {} • </small></div>
             </slot-option>
           </x-ncselect>
         </div>
-        <div class="form-group"><label for="openai-org">Organization ID (Optional)</label><input id="openai-org" type="text" autocomplete="off" placeholder="org-..." class="input-field"></div>
+        <div class="form-group"><label for="openai-org">Organization ID (optional)</label><input id="openai-org" type="text" autocomplete="off" placeholder="org-..." class="input-field">
+        </div>
       </div>
       <div class="config-section">
-        <h3>OpenAI Chat Settings</h3>
-        <div class="form-group"><label for="openai-chat-model">Chat Model</label>
-          <x-ncselect inputlabel="Openai Config Chat Model" options="[object Object],[object Object],[object Object]" label="name" placeholder="Select chat model" labeloutside="true" data-on="onUpdate:modelValue">
+        <h3>OpenAI chat settings</h3>
+        <div class="form-group"><label for="openai-chat-model">Chat model</label>
+          <x-ncselect inputlabel="Chat model" options="[object Object],[object Object],[object Object]" label="name" placeholder="Select chat model" labeloutside="true" data-on="onUpdate:modelValue">
             <slot-option>
-              <div class="model-option"><strong></strong><small> tokens • /1M tokens</small></div>
+              <div class="model-option"><strong></strong><small>Tokens: {count} {} • {cost} per million tokens {}</small></div>
             </slot-option>
           </x-ncselect>
         </div>
       </div>
       <div class="config-section">
-        <h3>Vector Search Backend</h3>
+        <h3>Vector search backend</h3>
         <p class="section-description">Choose how vector similarity calculations are performed for semantic search</p>
-        <div class="form-group"><label for="vector-backend">Search Method</label>
-          <x-ncselect inputlabel="Selected Vector Backend" options="[object Object]" label="name" placeholder="Select backend" disabled="false" data-on="onUpdate:modelValue" modelvalue="[object Object]">
+        <div class="form-group"><label for="vector-backend">Search method</label>
+          <x-ncselect inputlabel="Search method" options="[object Object]" label="name" placeholder="Select backend" disabled="false" data-on="onUpdate:modelValue" modelvalue="[object Object]">
             <slot-option>
               <div class="backend-option backend-disabled">
                 <div class="backend-header"><strong></strong>
@@ -924,25 +926,25 @@ exports[`LLM configuration modal provider sections DOM golden embedding openai, 
         </div>
       </div>
       <div class="config-section">
-        <h3>✨ AI Features</h3>
+        <h3>✨ AI features</h3>
         <div class="features-grid">
           <x-nccheckboxradioswitch modelvalue="true" type="checkbox" data-on="onUpdate:modelValue">
-            <slot-default><span class="feature-label">✍️ Text Generation</span></slot-default>
+            <slot-default><span class="feature-label">✍️ Text generation</span></slot-default>
           </x-nccheckboxradioswitch>
           <x-nccheckboxradioswitch modelvalue="true" type="checkbox" data-on="onUpdate:modelValue">
-            <slot-default><span class="feature-label">📋 Document Summarization</span></slot-default>
+            <slot-default><span class="feature-label">📋 Document summarization</span></slot-default>
           </x-nccheckboxradioswitch>
           <x-nccheckboxradioswitch modelvalue="true" type="checkbox" data-on="onUpdate:modelValue">
-            <slot-default><span class="feature-label">🔍 Semantic Search</span></slot-default>
+            <slot-default><span class="feature-label">🔍 Semantic search</span></slot-default>
           </x-nccheckboxradioswitch>
           <x-nccheckboxradioswitch modelvalue="true" type="checkbox" data-on="onUpdate:modelValue">
-            <slot-default><span class="feature-label">🧮 Text Embeddings</span></slot-default>
+            <slot-default><span class="feature-label">🧮 Text embeddings</span></slot-default>
           </x-nccheckboxradioswitch>
           <x-nccheckboxradioswitch modelvalue="false" type="checkbox" data-on="onUpdate:modelValue">
             <slot-default><span class="feature-label">🌍 Translation</span></slot-default>
           </x-nccheckboxradioswitch>
           <x-nccheckboxradioswitch modelvalue="false" type="checkbox" data-on="onUpdate:modelValue">
-            <slot-default><span class="feature-label">🏷️ Content Classification</span></slot-default>
+            <slot-default><span class="feature-label">🏷️ Content classification</span></slot-default>
           </x-nccheckboxradioswitch>
         </div>
       </div>

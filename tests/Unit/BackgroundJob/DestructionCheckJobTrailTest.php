@@ -27,6 +27,12 @@ use Exception;
 use OCA\OpenRegister\BackgroundJob\DestructionCheckJob;
 use OCA\OpenRegister\Db\ObjectEntity;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectSaveOptions;
+use OCA\OpenRegister\Db\MagicMapper\MagicObjectWriterInterface;
+use OCA\OpenRegister\Kernel\Contracts\Core\ObjectWriterInterface;
+use OCA\OpenRegister\Service\Merge\MasterRecomputeInterface;
+use OCA\OpenRegister\Service\Object\ObjectValidatorInterface;
+use OCA\OpenRegister\Service\Object\ObjectWrites;
+use OCA\OpenRegister\Service\Object\RunLockReleaseInterface;
 use OCA\OpenRegister\Service\Object\SaveObjectWriterInterface;
 use OCA\OpenRegister\Service\RetentionServiceInterface;
 use OCA\OpenRegister\Kernel\Contracts\Compliance\ArchivalSettingsInterface;
@@ -402,7 +408,13 @@ class DestructionCheckJobTrailTest extends TestCase {
 			IAppConfig::class => $this->appConfig(),
 			INotificationManager::class => $this->notificationManager(),
 			IGroupManager::class => $this->groupManager(),
-			SaveObjectWriterInterface::class => $this->saveObject(),
+			ObjectWriterInterface::class => new ObjectWrites(
+				mapper: $this->createMock(MagicObjectWriterInterface::class),
+				saver: $this->saveObject(),
+				validator: $this->createMock(ObjectValidatorInterface::class),
+				runLocks: $this->createMock(RunLockReleaseInterface::class),
+				masters: $this->createMock(MasterRecomputeInterface::class)
+			),
 			\Psr\Log\LoggerInterface::class => $logger,
 		];
 		$container = $this->createMock(ContainerInterface::class);

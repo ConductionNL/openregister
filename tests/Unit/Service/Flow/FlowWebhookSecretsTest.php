@@ -7,7 +7,7 @@
 
 declare(strict_types=1);
 
-namespace Unit\Service\Flow;
+namespace OCA\OpenRegister\Tests\Unit\Service\Flow;
 
 use OCA\OpenRegister\Db\Flow;
 use OCA\OpenRegister\Service\Flow\FlowWebhookSecrets;
@@ -91,7 +91,7 @@ class FlowWebhookSecretsTest extends TestCase {
 		$this->assertArrayNotHasKey('secret', $config, 'nothing secret is kept in the document');
 
 		$issued = $secrets->provision(flow: $flow);
-		$this->assertSame('/index.php/apps/openregister/api/flows/hooks/' . $config['token'], $issued['hook']['address']);
+		$this->assertSame('/index.php/apps/openregister/api/v1/flows/hooks/' . $config['token'], $issued['hook']['address']);
 		$this->assertSame(48, strlen($issued['hook']['secret']));
 		$this->assertStringNotContainsString($issued['hook']['secret'], (string)json_encode($flow->jsonSerialize()), 'a read of the flow never returns the secret');
 		$this->assertStringNotContainsString($issued['hook']['secret'], implode('', $this->config), 'it is stored encrypted');
@@ -124,6 +124,17 @@ class FlowWebhookSecretsTest extends TestCase {
 		$this->assertSame($second, $secrets->find(token: str_repeat('ab', 16))['secret'], 'the old secret is no longer the one checked');
 	}//end testRotationReplacesTheSecretAndTakesTheAskOffTheDocument()
 
+	public function testATokenWithATrailingNewlineIsReissuedAndNeverFound(): void {
+		$secrets = $this->secrets();
+		$flow = self::flow(config: ['runAs' => 'betalingen', 'token' => str_repeat('ab', 16) . "\n"]);
+
+		$secrets->stamp(flow: $flow);
+		$token = $flow->getNodes()[0]['config']['token'];
+		$this->assertMatchesRegularExpression('/^[0-9a-f]{32}$/D', $token, 'a malformed stored token is replaced');
+		$secrets->provision(flow: $flow);
+		$this->assertNull($secrets->find(token: $token . "\n"), 'an address with a trailing newline names no trigger');
+	}//end testATokenWithATrailingNewlineIsReissuedAndNeverFound()
+
 	public function testATokenCopiedFromAnotherFlowIsReissuedAndTheOriginalKeepsItsTrigger(): void {
 		$secrets = $this->secrets();
 		$token = str_repeat('ab', 16);
@@ -139,7 +150,7 @@ class FlowWebhookSecretsTest extends TestCase {
 		$this->assertMatchesRegularExpression('/^[0-9a-f]{32}$/', $copyToken);
 
 		$issued = $secrets->provision(flow: $copy);
-		$this->assertSame('/index.php/apps/openregister/api/flows/hooks/' . $copyToken, $issued['hook']['address']);
+		$this->assertSame('/index.php/apps/openregister/api/v1/flows/hooks/' . $copyToken, $issued['hook']['address']);
 		$this->assertSame(['flow' => 'flow-1', 'node' => 'hook', 'secret' => $originalSecret], $secrets->find(token: $token), 'the original trigger keeps its address and secret');
 		$this->assertSame('flow-2', $secrets->find(token: $copyToken)['flow']);
 	}//end testATokenCopiedFromAnotherFlowIsReissuedAndTheOriginalKeepsItsTrigger()

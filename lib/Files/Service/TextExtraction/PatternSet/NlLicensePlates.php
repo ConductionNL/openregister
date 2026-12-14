@@ -41,7 +41,7 @@ use OCA\OpenRegister\Formats\LicensePlateNlFormat;
  *
  * The sidecode rule itself is the Formats component's; none is copied here.
  *
- * @spec openspec/changes/detection-dutch-licence-plates/specs/pii-entity-detection/spec.md
+ * @spec openspec/specs/pii-entity-detection/spec.md
  */
 final class NlLicensePlates {
 
@@ -105,7 +105,7 @@ final class NlLicensePlates {
 	 *
 	 * @SuppressWarnings(PHPMD.StaticAccess) IdentifierFormats is the Formats component's factory, as NlPatternSet uses it for the BSN.
 	 *
-	 * @spec openspec/changes/detection-dutch-licence-plates/specs/pii-entity-detection/spec.md
+	 * @spec openspec/specs/pii-entity-detection/spec.md
 	 */
 	public function __construct(?LicensePlateNlFormat $format=null) {
 		$this->format = ($format ?? IdentifierFormats::licensePlateNl());
@@ -118,7 +118,7 @@ final class NlLicensePlates {
 	 *
 	 * @return array<int, array{type: string, value: string, category: string, position_start: int, position_end: int, confidence: float, sidecode: int}>
 	 *
-	 * @spec openspec/changes/detection-dutch-licence-plates/specs/pii-entity-detection/spec.md
+	 * @spec openspec/specs/pii-entity-detection/spec.md
 	 */
 	public function detect(string $text): array {
 		$plates = [];

@@ -21,7 +21,7 @@ namespace OCA\OpenRegister\Service;
 /**
  * Where a person is linked: the object, and the role they hold on it.
  *
- * @spec openspec/changes/people-on-objects/specs/people-on-objects/spec.md#requirement-a-link-on-an-object-is-a-user-or-a-contact-in-a-role-for-a-period
+ * @spec openspec/specs/people-on-objects/spec.md#requirement-a-link-on-an-object-is-a-user-or-a-contact-in-a-role-for-a-period
  */
 final class PersonLinkPlacement {
 	/**
@@ -30,7 +30,7 @@ final class PersonLinkPlacement {
 	 * @param PersonLinkTarget      $target The object linked to.
 	 * @param string|null           $role   The role.
 	 *
-	 * @spec openspec/changes/people-on-objects/specs/people-on-objects/spec.md#requirement-a-link-on-an-object-is-a-user-or-a-contact-in-a-role-for-a-period
+	 * @spec openspec/specs/people-on-objects/spec.md#requirement-a-link-on-an-object-is-a-user-or-a-contact-in-a-role-for-a-period
 	 */
 	public function __construct(
 		public readonly PersonLinkTarget $target,

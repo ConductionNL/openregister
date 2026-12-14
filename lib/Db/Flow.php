@@ -41,11 +41,20 @@ use DateTime;
 use JsonSerializable;
 use OCA\OpenRegister\Db\Flow\FlowFieldTypes;
 use OCA\OpenRegister\Db\Flow\FlowJson;
+use OCA\OpenRegister\Db\Flow\FlowShares;
 use OCP\AppFramework\Db\Entity;
 
 /**
  * Class Flow
  *
+ * @method array|null getSharedWith()
+ * @method void setSharedWith(?array $sharedWith)
+ * @method string|null getSharedUsers()
+ * @method void setSharedUsers(?string $sharedUsers)
+ * @method string|null getSharedGroups()
+ * @method void setSharedGroups(?string $sharedGroups)
+ * @method string|null getCredentialIdentity()
+ * @method void setCredentialIdentity(?string $credentialIdentity)
  * @method string|null getUuid()
  * @method void setUuid(?string $uuid)
  * @method string|null getName()
@@ -82,6 +91,8 @@ use OCP\AppFramework\Db\Entity;
  * @method void setEdges(?array $edges)
  * @method array|null getAnnotations()
  * @method void setAnnotations(?array $annotations)
+ * @method array|null getPins()
+ * @method void setPins(?array $pins)
  * @method array|null getLimits()
  * @method void setLimits(?array $limits)
  * @method integer|null getRetentionDays()
@@ -137,6 +148,20 @@ class Flow extends Entity implements JsonSerializable {
 	 * @var string
 	 */
 	public const MODE_SYNC = 'sync';
+
+	/**
+	 * A run resolves credentials as the user who triggered it (the default).
+	 *
+	 * @var string
+	 */
+	public const CREDENTIAL_IDENTITY_RUNNER = 'runner';
+
+	/**
+	 * A run resolves credentials as the flow's owner: the flow lends them.
+	 *
+	 * @var string
+	 */
+	public const CREDENTIAL_IDENTITY_OWNER = 'owner';
 
 	/**
 	 * Trigger value for a flow that only runs on request.
@@ -343,6 +368,20 @@ class Flow extends Entity implements JsonSerializable {
 	protected ?array $annotations = null;
 
 	/**
+	 * The author's pinned step output on the draft, by step (node) id.
+	 *
+	 * Each entry is the item list a step stands for while the author works on
+	 * the steps after it, so an expensive or irreversible step does not run
+	 * again on every try. Pins are authoring data, not graph: they are not in
+	 * the definition a version names and never in the document a live run
+	 * walks ({@see \OCA\OpenRegister\Service\Flow\FlowLocator::resolveFlow()}).
+	 * Only a dry run reads them.
+	 *
+	 * @var array|null
+	 */
+	protected ?array $pins = null;
+
+	/**
 	 * Execution bounds (`maxNodes`, `maxIterations`).
 	 *
 	 * @var array|null
@@ -376,6 +415,37 @@ class Flow extends Entity implements JsonSerializable {
 	 * @var string|null
 	 */
 	protected ?string $owner = null;
+
+	/**
+	 * Who else may see or run this flow: `{type, id, permission}` entries.
+	 *
+	 * Written only through {@see self::applyShares()}, which keeps the two
+	 * derived principal columns below in step with it.
+	 *
+	 * @var array|null
+	 */
+	protected ?array $sharedWith = null;
+
+	/**
+	 * The user ids `sharedWith` names, stored as `,alice,bob,` for the query.
+	 *
+	 * @var string|null
+	 */
+	protected ?string $sharedUsers = null;
+
+	/**
+	 * The group ids `sharedWith` names, stored as `,finance,` for the query.
+	 *
+	 * @var string|null
+	 */
+	protected ?string $sharedGroups = null;
+
+	/**
+	 * Whose credentials a run resolves as: `runner` (default) or `owner`.
+	 *
+	 * @var string|null
+	 */
+	protected ?string $credentialIdentity = null;
 
 	/**
 	 * The organisation this flow belongs to; every query is scoped by it.
@@ -557,6 +627,40 @@ class Flow extends Entity implements JsonSerializable {
 
 		return $this->organisation === $organisation;
 	}//end belongsTo()
+
+	/**
+	 * Replace who this flow is shared with, keeping the derived columns in step.
+	 *
+	 * The only writer of `sharedWith`, `sharedUsers` and `sharedGroups`, so the
+	 * list a reader sees and the columns a query matches cannot drift apart.
+	 *
+	 * @param array<int, array{type: string, id: string, permission: string}> $entries Normalised entries ({@see FlowShares::normalise()}).
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/changes/shared-credentials-and-flows/specs/flow-sharing/spec.md
+	 */
+	public function applyShares(array $entries): void {
+		$entries = array_values($entries);
+		$this->setSharedWith($entries);
+		$this->setSharedUsers(FlowShares::column(entries: $entries, type: FlowShares::TYPE_USER));
+		$this->setSharedGroups(FlowShares::column(entries: $entries, type: FlowShares::TYPE_GROUP));
+	}//end applyShares()
+
+	/**
+	 * Whose credentials a run of this flow resolves as, `runner` when unset.
+	 *
+	 * @return string `runner` or `owner`.
+	 *
+	 * @spec openspec/changes/shared-credentials-and-flows/specs/flow-sharing/spec.md
+	 */
+	public function effectiveCredentialIdentity(): string {
+		if ($this->credentialIdentity === self::CREDENTIAL_IDENTITY_OWNER) {
+			return self::CREDENTIAL_IDENTITY_OWNER;
+		}
+
+		return self::CREDENTIAL_IDENTITY_RUNNER;
+	}//end effectiveCredentialIdentity()
 
 	/**
 	 * The effective run-history retention for this flow, in days.

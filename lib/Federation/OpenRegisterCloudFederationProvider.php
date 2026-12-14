@@ -141,7 +141,7 @@ class OpenRegisterCloudFederationProvider implements ICloudFederationProvider {
 	 * @throws \OCP\Federation\Exceptions\BadRequestException When the payload carries no secret.
 	 * @throws \OCP\Federation\Exceptions\AuthenticationFailedException When no share matches.
 	 *
-	 * @spec openspec/changes/platform-cloud-federation-provider/specs/federation/spec.md#requirement-an-object-is-shared-with-a-principal-at-another-instance-with-a-two-sided-lifecycle-req-pcf-001
+	 * @spec openspec/specs/federation/spec.md#requirement-an-object-is-shared-with-a-principal-at-another-instance-with-a-two-sided-lifecycle-req-pcf-001
 	 */
 	public function notificationReceived($notificationType, $providerId, array $notification): array {
 		$this->logger->info('[Federation] OCM notification ' . ((string)$notificationType) . ' for ' . ((string)$providerId));

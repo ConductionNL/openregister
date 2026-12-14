@@ -26,7 +26,7 @@ namespace OCA\OpenRegister\Service\Flow;
  * What a graph comparison found: its verdict, and a summary of what the
  * candidate removed for a refusal to quote.
  *
- * @spec openspec/changes/flow-semantic-versions/specs/flow-semantic-versions/spec.md#requirement-an-author-may-raise-the-verdict-and-never-lower-it
+ * @spec openspec/specs/flow-semantic-versions/spec.md#requirement-an-author-may-raise-the-verdict-and-never-lower-it
  */
 final class FlowGraphFinding {
 
@@ -36,7 +36,7 @@ final class FlowGraphFinding {
 	 * @param string $verdict FlowGraphDiff::MAJOR or ::MINOR.
 	 * @param string $removed A summary of what was removed, '' for none.
 	 *
-	 * @spec openspec/changes/flow-semantic-versions/specs/flow-semantic-versions/spec.md#requirement-an-author-may-raise-the-verdict-and-never-lower-it
+	 * @spec openspec/specs/flow-semantic-versions/spec.md#requirement-an-author-may-raise-the-verdict-and-never-lower-it
 	 */
 	public function __construct(
 		public readonly string $verdict,

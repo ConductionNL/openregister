@@ -216,7 +216,23 @@ class TenancyGoldenHost {
 }//end class
 
 /**
- * @coversNothing
+ * @covers \OCA\OpenRegister\Db\MultiTenancyTrait
+ * @uses   \OCA\OpenRegister\Db\AuthorizationRulesTrait
+ * @uses   \OCA\OpenRegister\Db\Organisation
+ * @uses   \OCA\OpenRegister\Db\Tenancy\EntityRbacTrait
+ * @uses   \OCA\OpenRegister\Db\Tenancy\OrganisationFilterOptions
+ * @uses   \OCA\OpenRegister\Db\Tenancy\OrganisationFilterTrait
+ * @uses   \OCA\OpenRegister\Db\Tenancy\OrganisationWriteGuardTrait
+ * @uses   \OCA\OpenRegister\Db\Tenancy\TenancyIdentityTrait
+ * @uses   \OCA\OpenRegister\Exception\SharedMasterDataWriteException
+ * @uses   \OCA\OpenRegister\Kernel\Contracts\AdministratorCheck
+ * @uses   \OCA\OpenRegister\Service\AnonymousEvaluationContext
+ * @uses   \OCA\OpenRegister\Service\DeclaredRow
+ * @uses   \OCA\OpenRegister\Service\Rbac\AuthorizationRuleEvaluator
+ * @uses   \OCA\OpenRegister\Service\SharedMasterDataService
+ * @uses   \OCA\OpenRegister\Service\SystemOperationContext
+ * @uses   \OCA\OpenRegister\Service\TenancyCollaborators
+ * @uses   \OCA\OpenRegister\Service\TenantLogRedactor
  */
 final class MultiTenancyTraitGoldenTest extends TestCase {
 

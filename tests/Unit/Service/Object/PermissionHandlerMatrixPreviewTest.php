@@ -16,7 +16,7 @@
  *
  * @link https://OpenRegister.app
  *
- * @spec openspec/changes/rbac-department-role-matrix/specs/rbac-scopes/spec.md
+ * @spec openspec/specs/rbac-scopes/spec.md
  */
 
 declare(strict_types=1);
@@ -38,6 +38,7 @@ use OCP\IUserSession;
 use PHPUnit\Framework\TestCase;
 use Psr\Container\ContainerInterface;
 use Psr\Log\LoggerInterface;
+use OCA\OpenRegister\Db\Schema\DeclaredActions;
 
 /**
  * The preview compiles for the user asked about, not the administrator asking,
@@ -140,7 +141,7 @@ class PermissionHandlerMatrixPreviewTest extends TestCase {
 		$preview = $this->handler()->previewDepartmentMatrix($schema, $this->user(uid: 'bob'));
 
 		$this->assertSame(['VTH', 'BOR'], $preview['values']);
-		$expected = (new DepartmentMatrixCompiler(declaredActions: $schema->declaredActionNames()))->compile(matrix: self::matrix(), ownValues: ['VTH', 'BOR']);
+		$expected = (new DepartmentMatrixCompiler(declaredActions: (new DeclaredActions())->names(configuration: $schema->getConfiguration())))->compile(matrix: self::matrix(), ownValues: ['VTH', 'BOR']);
 		$this->assertNotSame([], $expected);
 		$this->assertSame($expected, $preview['scopes']);
 	}//end testThePreviewCompilesForTheChosenUser()

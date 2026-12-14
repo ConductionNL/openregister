@@ -17,7 +17,7 @@
  *
  * @link https://OpenRegister.app
  *
- * @spec openspec/changes/exchange-encrypted-instance-export/specs/data-import-export/spec.md#requirement-export-keys-are-kept-in-the-credential-broker
+ * @spec openspec/specs/data-import-export/spec.md#requirement-export-keys-are-kept-in-the-credential-broker
  */
 
 declare(strict_types=1);
@@ -26,7 +26,7 @@ namespace OCA\OpenRegister\Tests\Unit\Service\Exchange;
 
 use InvalidArgumentException;
 use OCA\OpenRegister\Db\AuditTrail;
-use OCA\OpenRegister\Db\AuditTrail\ExportOutcome;
+use OCA\OpenRegister\Kernel\Contracts\Core\ExportOutcome;
 use OCA\OpenRegister\Db\AuditTrailMapperInterface;
 use OCA\OpenRegister\Db\ObjectEntity;
 use OCA\OpenRegister\Kernel\Contracts\ObjectOperationsInterface;
@@ -36,13 +36,13 @@ use OCA\OpenRegister\Service\Credential\CredentialBrokerService;
 use OCA\OpenRegister\Service\Credential\CredentialMint;
 use OCA\OpenRegister\Service\Credential\CredentialMintOptions;
 use OCA\OpenRegister\Service\Credential\CredentialStore;
-use OCA\OpenRegister\Service\Credential\OAuth2CredentialObjects;
 use OCA\OpenRegister\Service\Exchange\BrokeredKeys;
 use OCA\OpenRegister\Service\Exchange\EncryptedSetException;
 use OCA\OpenRegister\Service\Exchange\EncryptedSetHeader;
 use OCA\OpenRegister\Service\Exchange\ExportKeyException;
 use OCA\OpenRegister\Service\Exchange\ExportKeyService;
 use PHPUnit\Framework\MockObject\MockObject;
+use OCA\OpenRegister\Tests\Unit\Support\BrokerOverCredentialObjects;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\AbstractLogger;
 use RuntimeException;
@@ -60,8 +60,8 @@ use RuntimeException;
  * @uses   \OCA\OpenRegister\Service\Credential\CredentialMintOptions
  * @uses   \OCA\OpenRegister\Db\ObjectEntity
  * @uses   \OCA\OpenRegister\Db\AuditTrail
- * @uses   \OCA\OpenRegister\Db\AuditTrail\ExportOutcome
- * @uses   \OCA\OpenRegister\Db\AuditTrail\AuditedObject
+ * @uses   \OCA\OpenRegister\Kernel\Contracts\Core\ExportOutcome
+ * @uses   \OCA\OpenRegister\Kernel\Contracts\Core\AuditedObject
  * @uses   \OCA\OpenRegister\Kernel\Contracts\Value\ObjectDeletion
  * @uses   \OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindTarget
  * @uses   \OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindOptions
@@ -74,8 +74,16 @@ use RuntimeException;
  * @uses   \OCA\OpenRegister\Kernel\Contracts\Value\SaveActor
  * @uses   \OCA\OpenRegister\Kernel\Contracts\Value\SavePolicy
  * @uses   \OCA\OpenRegister\Service\CauseFrame
+ * @uses \OCA\OpenRegister\Contract\ObjectDeletion
+ * @uses \OCA\OpenRegister\Contract\ObjectFindOptions
+ * @uses \OCA\OpenRegister\Contract\ObjectFindTarget
+ * @uses \OCA\OpenRegister\Service\Credential\CredentialBrokerService
+ * @uses \OCA\OpenRegister\Service\Credential\CredentialOutbound
+ * @uses \OCA\OpenRegister\Service\Credential\CredentialPrincipals
+ * @uses \OCA\OpenRegister\Service\Credential\CredentialSources
  */
 class ExportKeyServiceTest extends TestCase {
+	use BrokerOverCredentialObjects;
 
 	private const ORG = 'org-a';
 
@@ -103,9 +111,9 @@ class ExportKeyServiceTest extends TestCase {
 	private ExportKeyService $service;
 
 	protected function setUp(): void {
-		$this->broker  = $this->createMock(CredentialBrokerService::class);
 		$this->objects = $this->createMock(ObjectOperationsInterface::class);
 		$this->store   = $this->createMock(CredentialStore::class);
+		$this->broker  = $this->brokerOver(objects: $this->objects, store: $this->store);
 		$this->audit   = $this->createMock(AuditTrailMapperInterface::class);
 
 		$this->audit->method('recordExport')->willReturnCallback(function (ExportOutcome $export): AuditTrail {
@@ -149,8 +157,8 @@ class ExportKeyServiceTest extends TestCase {
 			}
 		};
 
-		$keys          = new BrokeredKeys($this->broker, new OAuth2CredentialObjects($this->objects), $this->store, $logger);
-		$this->service = new ExportKeyService($keys, $this->audit, $logger);
+		$keys          = new BrokeredKeys($this->broker, $logger);
+		$this->service = new ExportKeyService($keys, new \OCA\OpenRegister\Db\AuditRecording\AuditTrailRecorder($this->audit), $logger);
 	}//end setUp()
 
 	private static function entity(string $uuid, string $provider): ObjectEntity {
@@ -323,8 +331,8 @@ class ExportKeyServiceTest extends TestCase {
 			}
 		};
 		$service = new ExportKeyService(
-			new BrokeredKeys($this->broker, new OAuth2CredentialObjects($this->objects), $this->store, $logger),
-			$audit,
+			new BrokeredKeys($this->broker, $logger),
+			new \OCA\OpenRegister\Db\AuditRecording\AuditTrailRecorder($audit),
 			$logger
 		);
 
@@ -385,6 +393,14 @@ class ExportKeyServiceTest extends TestCase {
 		$this->expectException(EncryptedSetException::class);
 		$this->service->passphraseKey(passphrase: 'correct horse battery', header: EncryptedSetHeader::forKey(key: str_repeat('k', 32)));
 	}//end testAKeyHeaderCannotBeOpenedWithAPassphrase()
+
+	public function testAHeaderWhoseLimitsSodiumRefusesCannotBeOpened(): void {
+		// A positive memory limit below libsodium's 8 KiB minimum passes the header but not the KDF.
+		$header = EncryptedSetHeader::forPassphrase(salt: str_repeat("\x03", SODIUM_CRYPTO_PWHASH_SALTBYTES), opslimit: 2, memlimit: 1);
+
+		$this->expectException(EncryptedSetException::class);
+		$this->service->passphraseKey(passphrase: 'correct horse battery', header: $header);
+	}//end testAHeaderWhoseLimitsSodiumRefusesCannotBeOpened()
 
 	public function testANewPassphraseHeaderUsesAFreshSaltAndTheModerateLimits(): void {
 		$first  = $this->service->passphraseHeader();

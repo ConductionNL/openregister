@@ -61,6 +61,7 @@ use OCA\OpenRegister\Service\Object\UtilityHandler;
 use OCA\OpenRegister\Service\Object\ValidateObject;
 use OCA\OpenRegister\Service\Object\ValidationHandler;
 use OCA\OpenRegister\Service\ObjectService;
+use OCA\OpenRegister\Service\Object\Collaborators\ObjectReadServices;
 use OCA\OpenRegister\Service\ObjectSource\ObjectSourceRegistry;
 use OCA\OpenRegister\Service\OrganisationService;
 use OCA\OpenRegister\Service\SearchTrailService;
@@ -335,10 +336,10 @@ class ObjectServiceStaleSchemaRefTest extends TestCase {
 	 * @return GetObject&MockObject The handler mock.
 	 */
 	private function getHandlerMock(): GetObject {
-		$property = new \ReflectionProperty(ObjectService::class, 'getHandler');
+		$property = new \ReflectionProperty(ObjectService::class, 'read');
 		$property->setAccessible(true);
 
-		return $property->getValue($this->service);
+		return $property->getValue($this->service)->getHandler;
 	}//end getHandlerMock()
 
 	/**

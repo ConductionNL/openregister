@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-namespace Unit\Service\Notification;
+namespace OCA\OpenRegister\Tests\Unit\Service\Notification;
 
 use OCA\OpenRegister\Db\SchemaMapper;
 use OCA\OpenRegister\Kernel\Contracts\PreferenceWrite;
@@ -262,6 +262,53 @@ class NotificationPreferenceLayersTest extends TestCase {
 
 		$this->assertTrue($effective['enabled']);
 		$this->assertSame('schema:zaak', $effective['scope']);
+	}
+
+	/**
+	 * Across groups the narrowest scope wins, not the first group that holds
+	 * any value (#3975 finding 4): a later group's schema-scoped default beats
+	 * an earlier group's global one.
+	 *
+	 * @spec openspec/specs/notificatie-engine/spec.md#requirement-a-preference-may-be-scoped-to-a-register-a-schema-or-a-declared-domain-req-nrg-003
+	 */
+	public function testTheNarrowestGroupScopeWinsAcrossGroups(): void {
+		$this->inGroups(['baliemedewerkers', 'behandelaars']);
+
+		$this->service->storeGroupDefault(write: new PreferenceWrite(party: 'baliemedewerkers', address: new PreferenceAddress(schemaSlug: 'zaak', notificationKey: 'termijn'), value: ['enabled' => false]));
+		$this->service->storeGroupDefault(write: new PreferenceWrite(party: 'behandelaars', address: new PreferenceAddress(schemaSlug: 'zaak', notificationKey: 'termijn', scope: 'schema:vergunning'), value: ['enabled' => true, 'channels' => ['email']]));
+
+		$effective = $this->service->resolve(
+			resolution: new PreferenceResolution(
+				schemaDefault: ['enabled' => true, 'channels' => ['email']],
+				userId: 'anna',
+				topic: new PreferenceTopic(schemaSlug: 'zaak', notificationKey: 'termijn', scopes: ['schema:vergunning'])
+			)
+		);
+
+		$this->assertTrue($effective['enabled']);
+		$this->assertSame('group-default', $effective['source']);
+		$this->assertSame('schema:vergunning', $effective['scope']);
+	}
+
+	/**
+	 * Among equally scoped groups the first in group-manager order decides.
+	 */
+	public function testAmongEquallyScopedGroupsTheFirstDecides(): void {
+		$this->inGroups(['baliemedewerkers', 'behandelaars']);
+
+		$this->service->storeGroupDefault(write: new PreferenceWrite(party: 'baliemedewerkers', address: new PreferenceAddress(schemaSlug: 'zaak', notificationKey: 'termijn'), value: ['enabled' => false]));
+		$this->service->storeGroupDefault(write: new PreferenceWrite(party: 'behandelaars', address: new PreferenceAddress(schemaSlug: 'zaak', notificationKey: 'termijn'), value: ['enabled' => true]));
+
+		$effective = $this->service->resolve(
+			resolution: new PreferenceResolution(
+				schemaDefault: ['enabled' => true],
+				userId: 'anna',
+				topic: new PreferenceTopic(schemaSlug: 'zaak', notificationKey: 'termijn', scopes: ['schema:vergunning'])
+			)
+		);
+
+		$this->assertFalse($effective['enabled']);
+		$this->assertSame('global', $effective['scope']);
 	}
 
 	/**

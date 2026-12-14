@@ -33,9 +33,7 @@ namespace OCA\OpenRegister\Service\ExampleSet;
 use OCA\OpenRegister\Db\ContactLink;
 use OCA\OpenRegister\Db\ContactLinkMapperInterface;
 use OCA\OpenRegister\Db\ObjectEntity;
-use OCA\OpenRegister\Service\Party\PartyHolding;
-use OCA\OpenRegister\Service\Party\PartyRoleService;
-use OCA\OpenRegister\Service\Party\PartyService;
+use OCA\OpenRegister\Kernel\Contracts\Processes\PartyLinkSeedInterface;
 use OCA\OpenRegister\Service\PersonLinkRef;
 use Psr\Container\ContainerInterface;
 use Throwable;
@@ -141,7 +139,7 @@ class ExampleSetParties extends ExampleSetEngineRows {
 	public function write(ExampleSetRow $row): array {
 		$data = $row->data;
 		$objectUuid = (string) $data['objectUuid'];
-		$object     = $this->parties()->findUnscoped(uuid: $objectUuid);
+		$object     = $this->objectOfRow(container: $this->container, uuid: $objectUuid);
 		if ($object === null) {
 			return ['error' => 'no object "'.$objectUuid.'" to put the party on', 'entry' => null];
 		}
@@ -164,7 +162,7 @@ class ExampleSetParties extends ExampleSetEngineRows {
 	 * @return void
 	 */
 	private function import(ExampleSetRow $row, ObjectEntity $object): void {
-		$this->roles()->importParty(
+		$this->seeds()->link(
 			object: $object,
 			payload: array_diff_key($row->data, ['objectUuid' => true]),
 			linkedBy: $row->app
@@ -209,9 +207,9 @@ class ExampleSetParties extends ExampleSetEngineRows {
 		}
 
 		try {
-			$this->roles()->removeParty(
+			$this->seeds()->unlink(
 				objectUuid: (string) $entry['objectUuid'],
-				holding: new PartyHolding(partyUuid: (string) $entry['partyUuid'], role: (string) $entry['role'])
+				holding: ['partyUuid' => (string) $entry['partyUuid'], 'role' => (string) $entry['role']]
 			);
 		} catch (Throwable) {
 			return 'failed';
@@ -221,22 +219,13 @@ class ExampleSetParties extends ExampleSetEngineRows {
 	}//end revert()
 
 	/**
-	 * The party role service.
+	 * The Processes port that links a party to an object and removes that link again.
 	 *
-	 * @return PartyRoleService
+	 * @return PartyLinkSeedInterface
 	 */
-	private function roles(): PartyRoleService {
-		return $this->container->get(PartyRoleService::class);
-	}//end roles()
-
-	/**
-	 * The party service, which finds any object by uuid.
-	 *
-	 * @return PartyService
-	 */
-	private function parties(): PartyService {
-		return $this->container->get(PartyService::class);
-	}//end parties()
+	private function seeds(): PartyLinkSeedInterface {
+		return $this->container->get(PartyLinkSeedInterface::class);
+	}//end seeds()
 
 	/**
 	 * The party link mapper.

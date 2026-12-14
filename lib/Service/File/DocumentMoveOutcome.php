@@ -15,7 +15,7 @@
  *
  * @link https://OpenRegister.app
  *
- * @spec openspec/changes/register-document-store/specs/file-actions/spec.md
+ * @spec openspec/specs/file-actions/spec.md
  */
 
 declare(strict_types=1);
@@ -25,7 +25,7 @@ namespace OCA\OpenRegister\Service\File;
 /**
  * One register's counts and refusals.
  *
- * @spec openspec/changes/register-document-store/specs/file-actions/spec.md
+ * @spec openspec/specs/file-actions/spec.md
  */
 final class DocumentMoveOutcome {
 
@@ -105,7 +105,7 @@ final class DocumentMoveOutcome {
 	 * @param string $name       Its title, for the report.
 	 * @param string $state      One of the constants.
 	 *
-	 * @spec openspec/changes/register-document-store/specs/file-actions/spec.md
+	 * @spec openspec/specs/file-actions/spec.md
 	 */
 	public function __construct(
 		public readonly int $registerId,
@@ -121,7 +121,7 @@ final class DocumentMoveOutcome {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/register-document-store/specs/file-actions/spec.md
+	 * @spec openspec/specs/file-actions/spec.md
 	 */
 	public function refuse(string $reason): void {
 		$this->refusals[] = $reason;
@@ -135,7 +135,7 @@ final class DocumentMoveOutcome {
 	 *
 	 * @return bool
 	 *
-	 * @spec openspec/changes/register-document-store/specs/file-actions/spec.md
+	 * @spec openspec/specs/file-actions/spec.md
 	 */
 	public function isRefused(): bool {
 		return $this->refusals !== [];

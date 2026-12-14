@@ -68,7 +68,7 @@ class CompanyLookupController extends Controller {
 	 *
 	 * @var OpenCorporatesSearchInterface
 	 */
-	private readonly OpenCorporatesSearchInterface $openCorporatesProvider;
+	private readonly OpenCorporatesSearchInterface $openCorporates;
 
 	/**
 	 * Builds the search either leaf takes.
@@ -89,7 +89,7 @@ class CompanyLookupController extends Controller {
 	) {
 		parent::__construct(appName: AppIdentity::APP_ID, request: $request);
 		$this->kvkProvider = $services->kvkProvider;
-		$this->openCorporatesProvider = $services->openCorporatesProvider;
+		$this->openCorporates = $services->openCorporates;
 		$this->searches = $services->searches;
 	}//end __construct()
 
@@ -183,7 +183,7 @@ class CompanyLookupController extends Controller {
 		$page = (int)$this->request->getParam('page', 1);
 
 		$search = $this->searches->search(query: $query, limit: $limit, page: $page)->narrowedBy(criteria: ['jurisdiction' => $jurisdiction]);
-		$result = $this->openCorporatesProvider->searchCompanies($search);
+		$result = $this->openCorporates->searchCompanies($search);
 
 		return $this->relay(result: $result, sourceLabel: 'opencorporates');
 	}//end openCorporatesSearch()

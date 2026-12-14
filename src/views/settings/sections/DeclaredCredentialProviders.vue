@@ -104,7 +104,7 @@ const ACTIONS = {
  * declaration as admitted by itself, and records an approve, reject or revoke
  * through the approval routes, then reads the list again.
  *
- * @spec openspec/changes/app-declared-credential-providers/specs/app-declared-credential-providers/spec.md#requirement-a-novel-declaration-is-unusable-until-an-administrator-approves-it
+ * @spec openspec/specs/app-declared-credential-providers/spec.md#requirement-a-novel-declaration-is-unusable-until-an-administrator-approves-it
  */
 export default {
 	name: 'DeclaredCredentialProviders',
@@ -135,14 +135,14 @@ export default {
 		/**
 		 * Read every declaration for review.
 		 *
-		 * @spec openspec/changes/app-declared-credential-providers/specs/app-declared-credential-providers/spec.md#requirement-a-novel-declaration-is-unusable-until-an-administrator-approves-it
+		 * @spec openspec/specs/app-declared-credential-providers/spec.md#requirement-a-novel-declaration-is-unusable-until-an-administrator-approves-it
 		 * @return {Promise<void>}
 		 */
 		async load() {
 			this.loading = true
 			try {
 				const response = await axios.get(
-					generateUrl('/apps/openregister/api/credentials/providers/declared'),
+					generateUrl('/apps/openregister/api/v1/credentials/providers/declared'),
 				)
 				const results = response.data?.results
 				this.providers = Array.isArray(results) ? results : []
@@ -170,7 +170,7 @@ export default {
 		/**
 		 * Record a decision on a declaration, then read the list again.
 		 *
-		 * @spec openspec/changes/app-declared-credential-providers/specs/app-declared-credential-providers/spec.md#requirement-approval-decisions-are-recorded-in-the-audit-trail-with-the-deciding-user
+		 * @spec openspec/specs/app-declared-credential-providers/spec.md#requirement-approval-decisions-are-recorded-in-the-audit-trail-with-the-deciding-user
 		 * @param {object} provider The declaration
 		 * @param {string} action approve, reject or revoke
 		 * @return {Promise<void>}
@@ -180,7 +180,7 @@ export default {
 			try {
 				await axios.post(
 					generateUrl(
-						'/apps/openregister/api/credentials/providers/{identifier}/{action}',
+						'/apps/openregister/api/v1/credentials/providers/{identifier}/{action}',
 						{ identifier: provider.identifier, action },
 					),
 				)

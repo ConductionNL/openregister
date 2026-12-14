@@ -251,6 +251,13 @@
         "published": "2026-01-01T00:00:00+00:00",
         "summary": "What one respondent sent back, and which version of the survey they were answering.",
         "description": "An answer set names the survey VERSION it answered, so a question edited afterwards never silently changes what somebody is recorded as having been asked. On an anonymous survey it carries no respondent reference at all.",
+        "authorization": {
+          "scope": "private",
+          "read": ["admin"],
+          "create": ["admin"],
+          "update": ["admin"],
+          "delete": ["admin"]
+        },
         "required": [
           "survey",
           "surveyVersion"

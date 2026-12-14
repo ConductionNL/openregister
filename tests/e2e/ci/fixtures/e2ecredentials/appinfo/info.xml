@@ -1,0 +1,28 @@
+<?xml version="1.0"?>
+<!--
+  - SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
+  - SPDX-License-Identifier: EUPL-1.2
+  -->
+<!--
+  An app that ships a credential-provider declaration, for the e2e suite only
+  (declared-credential-providers.spec.ts). OpenRegister discovers declarations
+  by reading lib/Settings/credential-providers.json from every enabled app, so
+  an enabled app with that file is exactly the GIVEN of the scenarios. seed.sh
+  copies it into apps/ and leaves it DISABLED; the spec enables it for its own
+  tests and disables it again.
+-->
+<info xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+	xsi:noNamespaceSchemaLocation="https://apps.nextcloud.com/schema/apps/info.xsd">
+	<id>e2ecredentials</id>
+	<name>Credential declaration (e2e stand-in)</name>
+	<summary>Test stand-in: ships a credential-provider declaration, no code.</summary>
+	<description>Test stand-in that ships a credential-provider declaration. It has no code.</description>
+	<version>0.0.1</version>
+	<licence>agpl</licence>
+	<author>Conduction</author>
+	<category>tools</category>
+	<bugs>https://github.com/ConductionNL/openregister/issues</bugs>
+	<dependencies>
+		<nextcloud min-version="30" max-version="40"/>
+	</dependencies>
+</info>

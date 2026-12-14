@@ -39,6 +39,9 @@ use PHPUnit\Framework\TestCase;
  *
  * @covers \OCA\OpenRegister\Service\AutomationOutcome
  * @covers \OCA\OpenRegister\Db\AutomationRecordFilter
+ * @covers \OCA\OpenRegister\Db\AutomationRecordPage
+ * @covers \OCA\OpenRegister\Db\AutomationRecordScope
+ * @covers \OCA\OpenRegister\Db\AutomationRecordWindow
  * @uses   \OCA\OpenRegister\Db\AutomationRecord
  */
 final class AutomationOutcomeTest extends TestCase {
@@ -167,5 +170,12 @@ final class AutomationOutcomeTest extends TestCase {
 		$this->assertSame('aut-9a1d', $filter->keyPrefix);
 		$this->assertSame('', $filter->kind);
 		$this->assertSame('', AutomationRecordFilter::fromOutcomeParams(params: ['kind' => ['lifecycle']])->kind);
+	}
+
+	public function testAChannelEntryThatIsNotACountBlockIsSkipped(): void {
+		$record = $this->record(kind: AutomationRecord::KIND_NOTIFICATION, outcome: 'sent');
+		$record->setChannels('{"email":{"sent":1,"failed":0},"legacy":7}');
+
+		$this->assertSame(1, AutomationOutcome::fromRecord(record: $record)['recipients']);
 	}
 }

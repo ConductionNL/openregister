@@ -29,6 +29,7 @@ final class FileTextControllerFactory {
 	 * @param IRootFolder $rootFolder Constructor argument.
 	 * @param IGroupManager $groupManager Constructor argument.
 	 * @param ?FileReadScope $fileReadScope Constructor argument.
+	 * @param ?RedactionProfileApplierInterface $profiles Constructor argument.
 	 *
 	 * @return array<int, mixed>
 	 */
@@ -44,6 +45,7 @@ final class FileTextControllerFactory {
 		\OCP\Files\IRootFolder $rootFolder,
 		\OCP\IGroupManager $groupManager,
 		?\OCA\OpenRegister\Files\Service\File\FileReadScope $fileReadScope = null,
+		?\OCA\OpenRegister\Kernel\Contracts\RedactionProfileApplierInterface $profiles = null,
 	): array {
 		return [
 			$request,
@@ -61,6 +63,7 @@ final class FileTextControllerFactory {
 					fileService: $fileService,
 					manualEntityService: $manualEntityService,
 					fileReadScope: $fileReadScope,
+					profiles: $profiles,
 				),
 				platform: new \OCA\OpenRegister\Files\Controller\Support\FileTextPlatform(
 					rootFolder: $rootFolder,

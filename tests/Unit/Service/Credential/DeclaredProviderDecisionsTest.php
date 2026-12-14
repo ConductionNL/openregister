@@ -4,7 +4,7 @@
  * DeclaredProviderDecisionsTest — administrators approve, reject and revoke declared providers.
  *
  * @category Test
- * @package  Unit\Service\Credential
+ * @package  OCA\OpenRegister\Tests\Unit\Service\Credential
  *
  * @author    Conduction Development Team <info@conduction.nl>
  * @copyright 2026 Conduction B.V.
@@ -18,7 +18,7 @@
 
 declare(strict_types=1);
 
-namespace Unit\Service\Credential;
+namespace OCA\OpenRegister\Tests\Unit\Service\Credential;
 
 use OCA\OpenRegister\Controller\CredentialProviderApprovalController;
 use OCA\OpenRegister\Contract\RegisterSchemaSlugs;
@@ -50,8 +50,16 @@ use Psr\Log\LoggerInterface;
  * @uses   \OCA\OpenRegister\Service\Credential\DeclaredProviderApprovals
  * @uses   \OCA\OpenRegister\Service\Credential\DeclarationValidator
  * @uses   \OCA\OpenRegister\Service\Credential\ProviderCatalogue
+ * @uses \OCA\OpenRegister\Service\Credential\DeclarationDigest
+ * @uses \OCA\OpenRegister\Service\Credential\DeclarationNarrowing
  *
- * @spec openspec/changes/app-declared-credential-providers/specs/app-declared-credential-providers/spec.md#requirement-approval-decisions-are-recorded-in-the-audit-trail-with-the-deciding-user
+ * @spec openspec/specs/app-declared-credential-providers/spec.md#requirement-approval-decisions-are-recorded-in-the-audit-trail-with-the-deciding-user
+ * @uses \OCA\OpenRegister\Db\ObjectEntity
+ * @uses \OCA\OpenRegister\Contract\ObjectFindTarget
+ * @uses \OCA\OpenRegister\Contract\ObjectSaveOptions
+ * @uses \OCA\OpenRegister\Contract\RegisterSchemaSlugs
+ * @uses \OCA\OpenRegister\Contract\SaveActor
+ * @uses \OCA\OpenRegister\Contract\SavePolicy
  */
 class DeclaredProviderDecisionsTest extends TestCase {
 

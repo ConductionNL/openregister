@@ -3,7 +3,7 @@
  * and methods run against a synthetic `this`, as RecordTemplatePicker.spec.js
  * does.
  *
- * @spec openspec/changes/records-saved-templates/specs/record-templates/spec.md#scenario-a-caseworker-saves-a-melding-as-a-template
+ * @spec openspec/specs/record-templates/spec.md#scenario-a-caseworker-saves-a-melding-as-a-template
  * @license EUPL-1.2
  * @copyright 2026 Conduction B.V.
  */
@@ -145,6 +145,22 @@ describe('SaveRecordTemplate', () => {
 		await ctx.save()
 		expect(ctx.error).toBe('The template could not be saved.')
 		expect(navigationStore.setDialog).not.toHaveBeenCalled()
+	})
+
+	it('takes the register and schema ids from objects, from the record itself, or none', async () => {
+		saveRecordTemplate.mockResolvedValue({ id: 't1' })
+		objectStore.objectItem = { '@self': { register: { id: 3 }, schema: { slug: 'meldingen' } }, categorie: 'Wateroverlast' }
+		const ctx = context({ name: 'Melding', choices: [{ field: 'categorie', keep: true }] })
+		await ctx.save()
+		expect(saveRecordTemplate).toHaveBeenLastCalledWith(expect.objectContaining({ register: '3', schema: '' }))
+
+		objectStore.objectItem = { '@self': null, register: 4, schema: 0, categorie: 'x' }
+		await ctx.save()
+		expect(saveRecordTemplate).toHaveBeenLastCalledWith(expect.objectContaining({ register: '4', schema: '0' }))
+
+		objectStore.objectItem = null
+		await ctx.save()
+		expect(saveRecordTemplate).toHaveBeenLastCalledWith(expect.objectContaining({ register: '', schema: '', values: {} }))
 	})
 
 	it('sends nothing while the form is incomplete', async () => {

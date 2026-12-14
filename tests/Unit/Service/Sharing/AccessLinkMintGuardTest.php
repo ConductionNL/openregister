@@ -39,7 +39,7 @@ use OCA\OpenRegister\Db\AccessLink;
 use OCA\OpenRegister\Db\ObjectEntity;
 use OCA\OpenRegister\Db\SchemaCatalog;
 use OCA\OpenRegister\Service\ObjectService;
-use OCA\OpenRegister\Service\Rbac\ViewerReach;
+use OCA\OpenRegister\Kernel\Contracts\Core\ViewerReach;
 use OCA\OpenRegister\Service\Rbac\ViewerReachCheckInterface;
 use OCA\OpenRegister\Service\Sharing\AccessLinkMintGuard;
 use OCA\OpenRegister\Service\Sharing\AccessLinkViewReaders;
@@ -251,5 +251,11 @@ class AccessLinkMintGuardTest extends TestCase {
 		$this->schemas->expects($this->never())->method('find');
 
 		$this->assertTrue($this->guard->mayMint(subjectType: AccessLink::SUBJECT_VIEW, subjectId: 'view-uuid'));
+	}
+
+	public function testTheGeneralRouteNeverMintsADraftPreviewLink(): void {
+		$this->objects->expects($this->never())->method('find');
+
+		$this->assertFalse($this->guard->mayMint(subjectType: AccessLink::SUBJECT_OBJECT_DRAFT, subjectId: 'object-uuid'));
 	}
 }

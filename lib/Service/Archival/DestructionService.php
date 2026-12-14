@@ -448,7 +448,7 @@ class DestructionService implements DestructionServiceInterface {
 	 *
 	 * @return array<string, mixed> The list, with decided-against entries withheld.
 	 *
-	 * @spec openspec/changes/archiving-as-a-process-with-sign-off/specs/retention-management/spec.md
+	 * @spec openspec/specs/retention-management/spec.md
 	 */
 	public function withholdDecidedEntries(array $destructionList): array {
 		$entries = ($destructionList['objects'] ?? []);
@@ -507,7 +507,7 @@ class DestructionService implements DestructionServiceInterface {
 	 *
 	 * @return bool True when it is withheld.
 	 *
-	 * @spec openspec/changes/anonymising-as-an-archival-outcome/specs/retention-management/spec.md#requirement-anonymising-is-an-archival-action-a-result-type-can-choose-req-aao-001
+	 * @spec openspec/specs/retention-management/spec.md#requirement-anonymising-is-an-archival-action-a-result-type-can-choose-req-aao-001
 	 */
 	public static function isWithheldFromDestruction(mixed $objectEntry): bool {
 		if (is_array($objectEntry) === false) {
@@ -694,9 +694,9 @@ class DestructionService implements DestructionServiceInterface {
 	 */
 	private function extendArchiveActionDate(string $uuid, RetentionExtension $extension): void {
 		try {
-			$object = $this->infrastructure->objectMapper->find($uuid);
+			$object = $this->infrastructure->objectReader->findOne(identifier: $uuid);
 			$object->setRetention($this->extendedRetention(retention: ($object->getRetention() ?? []), extension: $extension));
-			$this->infrastructure->objectMapper->update($object);
+			$this->infrastructure->objectWriter->update($object);
 		} catch (\Exception $e) {
 			$this->logger->error(
 				message: '[DestructionService] Failed to extend archiefactiedatum',

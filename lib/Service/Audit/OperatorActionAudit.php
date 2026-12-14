@@ -19,7 +19,7 @@
  *
  * @link https://OpenRegister.app
  *
- * @spec openspec/changes/operate-load-shedding/specs/load-shedding/spec.md
+ * @spec openspec/specs/load-shedding/spec.md
  */
 
 declare(strict_types=1);
@@ -28,6 +28,8 @@ namespace OCA\OpenRegister\Service\Audit;
 
 use DateTimeImmutable;
 use OCA\OpenRegister\Kernel\Contracts\Core\AuditEntry;
+use OCA\OpenRegister\Kernel\Contracts\Core\AuditActor;
+use OCA\OpenRegister\Kernel\Contracts\Core\AuditChange;
 use OCA\OpenRegister\Kernel\Contracts\Core\AuditEntryWriterInterface;
 use OCA\OpenRegister\Kernel\Contracts\OperatorActionAuditInterface;
 use OCP\IUserSession;
@@ -36,7 +38,7 @@ use Symfony\Component\Uid\Uuid;
 /**
  * Writes one audit trail entry as the current user, through the audit entry port.
  *
- * @spec openspec/changes/operate-load-shedding/specs/load-shedding/spec.md
+ * @spec openspec/specs/load-shedding/spec.md
  */
 final class OperatorActionAudit implements OperatorActionAuditInterface {
 
@@ -53,7 +55,12 @@ final class OperatorActionAudit implements OperatorActionAuditInterface {
 	}//end __construct()
 
 	/**
-	 * @inheritDoc
+	 * Record the action as the current user.
+	 *
+	 * @param string               $action  The audit action.
+	 * @param array<string, mixed> $changed What changed.
+	 *
+	 * @return void
 	 *
 	 * @SuppressWarnings(PHPMD.StaticAccess) Uuid::v4 is the standard Symfony UID pattern.
 	 */
@@ -64,11 +71,8 @@ final class OperatorActionAudit implements OperatorActionAuditInterface {
 			entries: [
 				new AuditEntry(
 					uuid: (string) Uuid::v4(),
-					action: $action,
-					user: (string) $user?->getUID(),
-					userName: (string) $user?->getDisplayName(),
-					changed: $changed,
-					created: new DateTimeImmutable(),
+					change: new AuditChange(action: $action, changed: $changed, created: new DateTimeImmutable()),
+					actor: new AuditActor(user: (string) $user?->getUID(), userName: (string) $user?->getDisplayName()),
 				),
 			]
 		);

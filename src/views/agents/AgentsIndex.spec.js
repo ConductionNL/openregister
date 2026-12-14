@@ -111,7 +111,7 @@ describe('the agents screen', () => {
 		Object.assign(vm, EditAgentLimits.data.call(vm))
 		vm.selectedTools = [{ id: 'x', label: 'X' }]
 		await EditAgentLimits.methods.save.call(vm)
-		expect(axios.patch).toHaveBeenCalledWith('/apps/openregister/api/agents/7', {
+		expect(axios.patch).toHaveBeenCalledWith('/apps/openregister/api/v1/agents/7', {
 			tools: ['x'],
 			views: [],
 		})
@@ -147,7 +147,7 @@ describe('the agents screen', () => {
 		)
 		const vm = { ...AgentsIndex.data(), ...AgentsIndex.methods }
 		await AgentsIndex.methods.load.call(vm)
-		expect(axios.get).toHaveBeenCalledWith('/apps/openregister/api/views')
+		expect(axios.get).toHaveBeenCalledWith('/apps/openregister/api/v1/views')
 		expect(vm.viewOptions).toEqual([{ id: 'v-open', label: 'Open cases' }])
 	})
 
@@ -171,7 +171,7 @@ describe('the agents screen', () => {
 		expect(vm.selectedViews.map((o) => o.id)).toEqual(['v-open', 'v-closed'])
 		vm.selectedViews = [{ id: 'v-open', label: 'Open cases' }]
 		await EditAgentLimits.methods.save.call(vm)
-		expect(axios.patch).toHaveBeenCalledWith('/apps/openregister/api/agents/7', {
+		expect(axios.patch).toHaveBeenCalledWith('/apps/openregister/api/v1/agents/7', {
 			tools: [],
 			views: ['v-open'],
 		})
@@ -189,6 +189,14 @@ describe('the agents screen', () => {
 		expect(
 			fs.readFileSync(path.join(__dirname, 'AgentsIndex.vue'), 'utf8'),
 		).toContain('labels(agent.views, viewOptions)')
+	})
+
+	it('lists a structured grant by its apps, nothing as a dash, and an unknown id as itself', () => {
+		const labels = (ids) => AgentsIndex.methods.labels.call({}, ids, [{ id: 'a', label: 'Alpha' }])
+		expect(labels({ openregister: ['x'], dossiq: [] })).toBe('openregister, dossiq')
+		expect(labels(null)).toBe('-')
+		expect(labels([])).toBe('-')
+		expect(labels(['a', 'gone'])).toBe('Alpha, gone')
 	})
 
 	it('keeps a stored tool id the catalogue no longer lists', () => {

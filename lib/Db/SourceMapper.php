@@ -26,7 +26,6 @@ namespace OCA\OpenRegister\Db;
 use DateTime;
 use OCA\OpenRegister\Kernel\Contracts\EntityEventsInterface;
 use OCA\OpenRegister\Kernel\Contracts\ListQuery;
-use OCA\OpenRegister\Service\OrganisationServiceInterface;
 use OCA\OpenRegister\Db\Tenancy\TenancyServices;
 use OCP\AppFramework\Db\Entity;
 use OCP\AppFramework\Db\QBMapper;
@@ -44,11 +43,7 @@ use Symfony\Component\Uid\Uuid;
  *
  * @package OCA\OpenRegister\Db
  *
- * @method Source insert(Entity $entity)
- * @method Source update(Entity $entity)
  * @method Source insertOrUpdate(Entity $entity)
- * @method Source delete(Entity $entity)
- * @method Source find(int|string $id)
  * @method Source findEntity(IQueryBuilder $query)
  * @method list<Source> findEntities(IQueryBuilder $query)
  *
@@ -61,14 +56,6 @@ class SourceMapper extends QBMapper implements SourceMapperInterface {
 
 	use ColumnFiltersTrait;
 	use MultiTenancyTrait;
-
-	/**
-	 * Organisation service for multi-tenancy
-	 *
-	 * @var OrganisationServiceInterface
-	 */
-	// REMOVED: Services should not be in mappers.
-	// Private OrganisationService $organisationService.
 
 	/**
 	 * User session for current user (read by MultiTenancyTrait via isset guards)
@@ -266,7 +253,7 @@ class SourceMapper extends QBMapper implements SourceMapperInterface {
 	 * @return Source|null The source, or null when not found.
 	 *
 	 * @spec openspec/specs/dbal-virtual-registers/spec.md
-	 * @spec openspec/changes/dbal-source-resolution-system-context/specs/dbal-source-resolution-system-context/spec.md
+	 * @spec openspec/specs/dbal-source-resolution-system-context/spec.md
 	 */
 	public function findForSystem(string $sourceId): ?Source {
 		$qb = $this->db->getQueryBuilder();
@@ -275,17 +262,17 @@ class SourceMapper extends QBMapper implements SourceMapperInterface {
 
 		if (ctype_digit($sourceId) === true) {
 			$qb->where($qb->expr()->eq('id', $qb->createNamedParameter((int)$sourceId, IQueryBuilder::PARAM_INT)));
-		} else {
-			$qb->where($qb->expr()->eq('uuid', $qb->createNamedParameter($sourceId)));
+			return $this->findEntity(query: $qb);
 		}
 
+		$qb->where($qb->expr()->eq('uuid', $qb->createNamedParameter($sourceId)));
 		return $this->findEntity(query: $qb);
 	}//end findForSystem()
 
 	/**
 	 * Insert a new source
 	 *
-	 * @param Entity $entity Source entity to insert
+	 * @param Source $entity Source entity to insert
 	 *
 	 * @return Source The inserted source
 	 * @throws \Exception If user doesn't have create permission
@@ -320,7 +307,7 @@ class SourceMapper extends QBMapper implements SourceMapperInterface {
 	/**
 	 * Update an existing source
 	 *
-	 * @param Entity $entity Source entity to update
+	 * @param Source $entity Source entity to update
 	 *
 	 * @return Source The updated source
 	 * @throws \Exception If user doesn't have update permission or access to this organisation
@@ -350,7 +337,7 @@ class SourceMapper extends QBMapper implements SourceMapperInterface {
 	/**
 	 * Delete a source
 	 *
-	 * @param Entity $entity Source entity to delete
+	 * @param Source $entity Source entity to delete
 	 *
 	 * @return Source The deleted source
 	 * @throws \Exception If user doesn't have delete permission or access to this organisation

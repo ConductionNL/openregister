@@ -1,6 +1,6 @@
 <?php
 
-namespace Unit\Db;
+namespace OCA\OpenRegister\Tests\Unit\Db;
 
 use DateTime;
 use OCA\OpenRegister\Db\SearchTrail;
@@ -278,6 +278,11 @@ class SearchTrailTest extends TestCase {
 	public function testToStringReturnsSearchTermWhenNoUuid(): void {
 		$this->searchTrail->setSearchTerm('my search');
 		$this->assertSame('Search: my search', (string)$this->searchTrail);
+	}
+
+	public function testToStringFallsBackToIdWhenNoUuidNorTerm(): void {
+		$this->searchTrail->setId(42);
+		$this->assertSame('SearchTrail #42', (string)$this->searchTrail);
 	}
 
 	public function testToStringFallsBackToFinalDefault(): void {

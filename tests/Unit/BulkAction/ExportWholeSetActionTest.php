@@ -22,7 +22,7 @@
 
 declare(strict_types=1);
 
-namespace Unit\BulkAction;
+namespace OCA\OpenRegister\Tests\Unit\BulkAction;
 
 // phpcs:disable PEAR.Commenting.FunctionComment.Missing -- arrange/act/assert PHPUnit conventions.
 // phpcs:disable CustomSniffs.Functions.NamedParameters.RequireNamedParameters -- PHPUnit positional assertions.
@@ -30,6 +30,8 @@ namespace Unit\BulkAction;
 
 use OCA\OpenRegister\BulkAction\BulkStep;
 use OCA\OpenRegister\BulkAction\ExportWholeSetAction;
+use OCA\OpenRegister\BulkAction\WholeSetExportReads;
+use OCA\OpenRegister\BulkAction\WholeSetExportWrites;
 use OCA\OpenRegister\Db\BulkJobMember;
 use OCA\OpenRegister\Db\ExportProfile;
 use OCA\OpenRegister\Db\ObjectEntity;
@@ -70,12 +72,8 @@ final class ExportWholeSetActionTest extends TestCase {
 
 	private function action(): ExportWholeSetAction {
 		return new ExportWholeSetAction(
-			$this->profiles,
-			$this->writer,
-			$this->rights,
-			$this->recorder,
-			$this->createMock(SchemaMapper::class),
-			$this->rootFolder
+			new WholeSetExportReads($this->profiles, $this->createMock(SchemaMapper::class), $this->rights),
+			new WholeSetExportWrites($this->writer, $this->recorder, $this->rootFolder)
 		);
 	}//end action()
 
@@ -223,13 +221,8 @@ final class ExportWholeSetActionTest extends TestCase {
 		);
 
 		$action = new ExportWholeSetAction(
-			$this->profiles,
-			$this->writer,
-			$this->rights,
-			$this->recorder,
-			$this->createMock(SchemaMapper::class),
-			$this->rootFolder,
-			$runs
+			new WholeSetExportReads($this->profiles, $this->createMock(SchemaMapper::class), $this->rights),
+			new WholeSetExportWrites($this->writer, $this->recorder, $this->rootFolder, $runs)
 		);
 		$result = $action->apply(step: new BulkStep(object: $this->object(), parameters: ['profileId' => 42], commit: true, actor: $this->actor()));
 
@@ -259,13 +252,8 @@ final class ExportWholeSetActionTest extends TestCase {
 		$runs->method('recordAppended')->willThrowException(new \RuntimeException('table missing'));
 
 		$action = new ExportWholeSetAction(
-			$this->profiles,
-			$this->writer,
-			$this->rights,
-			$this->recorder,
-			$this->createMock(SchemaMapper::class),
-			$this->rootFolder,
-			$runs
+			new WholeSetExportReads($this->profiles, $this->createMock(SchemaMapper::class), $this->rights),
+			new WholeSetExportWrites($this->writer, $this->recorder, $this->rootFolder, $runs)
 		);
 
 		$step = new BulkStep(object: $this->object(), parameters: ['profileId' => 42], commit: true, actor: $this->actor());

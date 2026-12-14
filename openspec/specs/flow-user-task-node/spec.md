@@ -47,7 +47,6 @@ own; every one of those belongs to `flow-tasks`.
 - **WHEN** the worker wakes it on its heartbeat and the node fires again
 - **THEN** the task count for that run and node MUST still be one
 - **AND** the run MUST suspend again
-- @e2e exclude covered by UserTaskNode unit tests over a resumed context
 
 #### Scenario: An empty branch creates nothing
 
@@ -57,6 +56,36 @@ own; every one of those belongs to `flow-tasks`.
 - **AND** the run MUST NOT suspend
 - @e2e exclude engine-internal suspend rule — covered by UserTaskNode unit
   tests
+
+### Requirement: An assignee read from the item falls back to the declared fallback
+
+When a step's `assignee` is read from the item (it carries a `{{ … }}`
+placeholder) and the item names nobody, the step SHALL take its
+`routingFallback` as the assignee, provided the step configures no candidate
+pool. An unassigned step is open to anyone who can see the run, so leaving
+the assignee empty would widen who may answer beyond what the author wrote;
+the fallback is who the author named for exactly this case.
+
+A literal empty assignee, an item that does name somebody, and a step with a
+candidate pool SHALL keep their behaviour: the fallback applies only where
+the item's field was the author's only way of naming the performer.
+
+The task row SHALL store a typed `routingFallback` as its `type:id` string,
+never as the cast of an array.
+
+#### Scenario: A case without a handler goes to the declared group
+
+- **GIVEN** a step with `assignee: {type: user, id: "{{ assignee }}"}` and
+  `routingFallback: {type: group, id: behandelaars}`
+- **WHEN** the run reaches it with a case that has no `assignee`
+- **THEN** the task MUST be assigned to the group `behandelaars`
+- **AND** only members of `behandelaars` MUST be able to answer it
+
+#### Scenario: A case with a handler goes to the handler
+
+- **GIVEN** the same step
+- **WHEN** the run reaches it with a case whose `assignee` is `sanne`
+- **THEN** the task MUST be assigned to `sanne`
 
 ### Requirement: The run continues on task TERMINALITY, never on a nudge
 
@@ -98,7 +127,6 @@ task and the run's suspension unchanged.
 - **GIVEN** a run suspended on a user-task node whose task is unclaimed
 - **WHEN** a pool member claims it
 - **THEN** the run MUST remain suspended
-- @e2e exclude covered by UserTaskNode unit tests over a claimed task
 
 #### Scenario: The resume endpoint cannot answer for a performer
 
@@ -107,17 +135,14 @@ task and the run's suspension unchanged.
 - **WHEN** that user posts a decision to the run's resume endpoint
 - **THEN** the task MUST remain non-terminal
 - **AND** the run MUST remain suspended
-- @e2e a flow-runner who is not the performer cannot answer a user task
 
 #### Scenario: A suspended user task is reachable by the clock
 
 - **GIVEN** a run suspended on a user-task node
 - **WHEN** its persisted resume time is read
 - **THEN** it MUST NOT be null
-- @e2e exclude covered by a unit test asserting the thrown suspension
 
 #### Scenario: The wake carries the outcome bag
-- @e2e exclude bridge payload, covered by PHPUnit (FlowTaskBridgeTest)
 - **GIVEN** a run suspended on a user-task node
 - **WHEN** its task is completed with outcome `approved` by `alice`
 - **THEN** the run's signal slot SHALL hold the task's outcome bag, with `outcome: approved` and `completedBy: alice`
@@ -168,7 +193,6 @@ was collected and then discarded.
 - **WHEN** the run continues
 - **THEN** the item payload MUST name the delegate as the completing
   identity and the assignee as the on-behalf-of identity
-- @e2e exclude covered by UserTaskNode unit tests over a delegated
   completion
 
 #### Scenario: A form answer reaches the following step
@@ -207,21 +231,41 @@ person's decision.
 - **WHEN** its task is completed with a rejecting outcome
 - **THEN** the run MUST continue past the node
 - **AND** the run MUST NOT be marked failed
-- @e2e exclude covered by UserTaskNode unit tests
 
 #### Scenario: A flow that opts in stops on a rejection
 
 - **GIVEN** a user-task node with the fail-on-reject setting on
 - **WHEN** its task is completed with a rejecting outcome
 - **THEN** the run MUST end with a reason naming the rejection
-- @e2e exclude covered by UserTaskNode unit tests
 
 #### Scenario: A terminated task is not a rejection
 
 - **GIVEN** a task terminated by expiry rather than completed
 - **WHEN** the run continues past the node
 - **THEN** the item payload MUST distinguish it from a rejecting completion
-- @e2e exclude covered by UserTaskNode unit tests over a terminated task
+
+### Requirement: A withdrawn task fails the step when the step opts in
+
+A task that reaches a terminal state without being completed (terminated,
+disabled) was withdrawn: nobody answered. By default the node SHALL continue
+with the outcome bag saying so (`decided: false`), so the flow routes on it.
+
+A step configured with `failOnWithdraw: true` SHALL instead fail with an
+error naming the task and its state. A case flow uses it so a case never
+moves past a question nobody answered. `failOnWithdraw` SHALL NOT change what
+a completed task does, and SHALL be off by default.
+
+#### Scenario: A cancelled task fails an opted-in step
+
+- **GIVEN** a run suspended on a user-task node with `failOnWithdraw: true`
+- **WHEN** its task is cancelled and the run re-enters the step
+- **THEN** the step MUST fail with an error naming the task as withdrawn
+
+#### Scenario: A cancelled task continues a step that did not opt in
+
+- **GIVEN** a run suspended on a user-task node without `failOnWithdraw`
+- **WHEN** its task is cancelled and the run re-enters the step
+- **THEN** the run MUST continue with `decided: false` in the outcome bag
 
 ### Requirement: Several user-task nodes in one flow keep independent state
 
@@ -303,7 +347,6 @@ when the continuation did not finish.
 - **WHEN** the node's configuration is validated
 - **THEN** validation MUST fail with an error naming the value and stating
   that unlimited is spelled `"all"`
-- @e2e exclude covered by UserTaskNode config-validation unit tests
 
 #### Scenario: An oversight veto still applies in-request
 
@@ -312,7 +355,6 @@ when the continuation did not finish.
 - **WHEN** its task is completed
 - **THEN** the run MUST stop with the veto's reason and the check's id
 - **AND** the hop MUST NOT be taken
-- @e2e exclude covered by unit tests with a vetoing oversight check
 
 #### Scenario: A failed continuation does not lose the answer
 
@@ -321,7 +363,6 @@ when the continuation did not finish.
 - **WHEN** its task is completed
 - **THEN** the task MUST remain completed
 - **AND** the completing caller MUST be told the task was accepted
-- @e2e exclude covered by unit tests with an injected downstream failure
 
 ### Requirement: A task whose run or branch has died is terminated, not orphaned
 
@@ -350,7 +391,7 @@ Propagation SHALL NEVER reach a task that carries no run uuid.
 - **WHEN** the run is stopped
 - **THEN** both tasks MUST be terminated with a reason naming the run
 - **AND** neither MUST appear as actionable in its assignee's inbox
-- @e2e stopping a run removes its tasks from the assignees' inboxes
+- @e2e exclude {no screen stops a run, and the task termination happens in the run-terminal listener; PHPUnit UserTaskCancellationPropagationTest::testStoppingARunTerminatesItsTasksOnceAcrossTwoObservations}
 
 #### Scenario: A losing parallel branch takes its task with it
 
@@ -359,37 +400,56 @@ Propagation SHALL NEVER reach a task that carries no run uuid.
 - **WHEN** the first branch's task is completed
 - **THEN** the second branch's task MUST be terminated with a reason naming
   the branch
-- @e2e exclude covered by cancellation-propagation unit tests
 
 #### Scenario: Observing terminality twice terminates once
 
 - **GIVEN** a stopped run whose task was already terminated by propagation
 - **WHEN** the worker observes the run's terminality again
 - **THEN** no second termination MUST be recorded
-- @e2e exclude covered by cancellation-propagation unit tests
 
 ### Requirement: The node describes its own form, served from the node catalog
 
-The node SHALL declare its configuration vocabulary and a server-driven form
-describing every field it accepts, and both SHALL be published through the
-existing flow node catalog endpoint so a builder needs no hardcoded field
-table.
+The step type `openregister.user-task` SHALL describe itself to the node
+catalog, and the editor SHALL draw its configuration from that description
+rather than from anything the editor knows about this node.
 
-The form SHALL cover at minimum: what the task is (title and description
-templates), who may perform it (candidate users, groups or role, plus the
-routing strategy and fallback), how urgent it is (priority), when it is due
-and when it expires, the outcome vocabulary the flow will branch on, the
-item key the outcome is written under, whether a rejection fails the run,
-the heartbeat interval, and the `advance` budget.
+The node's display name SHALL be **"Ask a person or group"**. The node has
+accepted group performers since it existed and its name said only "person",
+which is why authors reached for a free-text box and typed a role name into
+a field they believed took one user.
 
-The node SHALL be offered in both the administrator and the ordinary-user
-palette scopes: asking a person to do something grants no privilege the
-caller did not already have, and the task service authorizes the answer
-independently.
+Every field that names a performer — `assignee`, `candidateUsers`,
+`candidateGroups`, `candidateRole` and `routingFallback` — SHALL be declared
+with the field type `principal`, not `text`.
 
-A configuration naming no candidate performer of any kind SHALL be rejected
-at validation. A task nobody can be found for is not a task; leaving it to
-fail at run time buries the mistake in a suspended run.
+`candidateUsers`, `candidateGroups` and `candidateRole` SHALL be superseded
+by a single `candidates` field of type `principal` accepting several
+references. The three separate fields exist only because a text box cannot
+express a type; a typed reference can, and three fields that differ only in
+the kind of thing typed into them is the API asking the author to do the
+type system's job. The three SHALL keep working as input, read as candidates
+of type `user`, `group` and `role` respectively.
+
+`performerType` SHALL be removed from the config form. It duplicated, as a
+free-typed word, the type that each reference now carries.
+
+The node SHALL continue to serve its full field list from the catalog, and
+the editor SHALL continue to need no change to draw a field the node adds.
+
+#### Scenario: The catalog serves the node with typed performer fields
+
+- **WHEN** the node catalog is read
+- **THEN** the entry for `openregister.user-task` MUST be named "Ask a person
+  or group"
+- **AND** its `assignee` and `candidates` fields MUST declare the type
+  `principal`
+- **AND** no performer field MUST declare the type `text`
+
+#### Scenario: The three old candidate fields still configure a step
+
+- **GIVEN** a step saved before this change with `candidateGroups: "juristen"`
+- **WHEN** the step is loaded
+- **THEN** its candidates MUST include `{type: 'group', id: 'juristen'}`
 
 #### Scenario: The catalog serves the node's form
 
@@ -406,7 +466,6 @@ fail at run time buries the mistake in a suspended run.
 - **WHEN** its configuration is validated
 - **THEN** validation MUST fail with an error saying no performer can be
   resolved
-- @e2e exclude covered by UserTaskNode config-validation unit tests
 
 ### Requirement: The signal node keeps machine-to-machine work
 
@@ -429,7 +488,6 @@ continue an awaiting signal node.
   capability
 - **WHEN** it is run and signalled
 - **THEN** it MUST behave identically to before
-- @e2e exclude regression covered by the existing AwaitSignalNode tests
 
 #### Scenario: The two wait mechanisms do not answer each other
 
@@ -439,7 +497,6 @@ continue an awaiting signal node.
   delivered
 - **THEN** the user task MUST remain non-terminal and the run MUST remain
   suspended
-- @e2e exclude covered by unit tests over a mixed flow
 
 ### Requirement: A step may attach its task to a declared subject
 
@@ -466,6 +523,7 @@ visibility rule all keep working with no change.
 - **THEN** the task MUST carry the run uuid, the node id, and the case's
   register, schema and uuid
 - **AND** the task MUST appear in the case's subject-anchored task list
+- @e2e exclude {attachTo resolving a run subject role into the task anchor is engine internals that need a run holding a case role; PHPUnit UserTaskAttachToTest::testAttachingPutsTheTaskOnTheDeclaredSubject}
 
 #### Scenario: Attaching to a role the run never recorded fails the step
 
@@ -474,3 +532,64 @@ visibility rule all keep working with no change.
 - **WHEN** the run reaches it
 - **THEN** the step MUST fail naming the role
 - **AND** no task MUST be created
+- @e2e exclude {a user-task step failing on a role the run never recorded is engine internals of a background run, and the missing task has nothing to show; PHPUnit UserTaskAttachToTest::testAnUnheldRoleFailsTheStepAndCreatesNoTask and ::testARunHoldingNothingRefusesToo}
+
+### Requirement: An agent is a performer of this node, asked with a prompt
+
+The node SHALL accept a performer reference of type `agent`, and a step whose
+performer is an agent SHALL declare a `prompt` instead of a form.
+
+An agent step SHALL produce a task row exactly as a human step does: the same
+provenance, the same audit, the same lifecycle verbs, the same outcome bag.
+The consequence that matters is that an agent's answer is reviewable and
+re-assignable — a task an agent has not yet answered can be handed to a
+person, and a person can see what was asked.
+
+The engine SHALL NOT invoke an agent runtime. It SHALL dispatch the request
+as an event, and a consuming app performs the turn and completes the task
+through the ordinary verbs. This is the same boundary the node already keeps
+with every other performer, and the one gate-27 and ADR-022 require.
+
+The separate step type for running an agent turn SHALL remain, unchanged. A
+turn that is not a question to be answered is not a task, and forcing it
+through an inbox would put a row in front of a person for something nobody
+was ever asked.
+
+#### Scenario: An agent answers through the same verbs a person uses
+
+- **GIVEN** a step whose performer is `{type: 'agent', id: <uuid>}` with a
+  prompt
+- **WHEN** the run reaches it
+- **THEN** a task MUST exist carrying the run and node provenance
+- **AND** the run MUST suspend until that task is terminal
+- **AND** the outcome MUST reach the following steps in the ordinary outcome
+  bag
+
+#### Scenario: An unanswered agent task can be given to a person
+
+- **GIVEN** an open task whose performer is an agent
+- **WHEN** it is reassigned to `{type: 'user', id: 'alice'}`
+- **THEN** alice MUST be able to answer it
+- **AND** the reassignment MUST be recorded on the task's audit
+
+### Requirement: A step that names nobody is refused before it can run
+
+`validateConfig` SHALL refuse a performer reference whose type has no
+registered resolver, naming the type and the field.
+
+The node SHALL continue to refuse a step that names no performer at all. The
+existing reason is unchanged and still correct: a task nobody is assigned can
+be completed by anyone.
+
+The node SHALL NOT resolve references during validation. Whether a group has
+members is a fact about the instance at run time, not about the document
+being saved, and refusing a save because a committee is temporarily empty
+would make a flow unauthorable for a reason that has nothing to do with it.
+
+#### Scenario: Validation refuses an unknown type but not an empty group
+
+- **GIVEN** an instance with no resolver for `gremium`
+- **WHEN** a step naming `{type: 'gremium', id: 'raad'}` is saved
+- **THEN** the save MUST be refused
+- **AND** a step naming an existing but empty group MUST save without
+  complaint

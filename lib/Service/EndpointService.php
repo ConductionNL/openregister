@@ -56,16 +56,6 @@ use Symfony\Component\Uid\Uuid;
  */
 class EndpointService implements EndpointServiceInterface {
 	/**
-	 * Target types that run no logic yet, with the name their placeholder response uses.
-	 */
-	private const PLACEHOLDER_TARGETS = [
-		'view' => 'View',
-		'webhook' => 'Webhook',
-		'register' => 'Register',
-		'schema' => 'Schema',
-	];
-
-	/**
 	 * Endpoint log mapper
 	 *
 	 * Handles database operations for endpoint execution logs.
@@ -213,12 +203,8 @@ class EndpointService implements EndpointServiceInterface {
 			return $this->executeAgentEndpoint(endpoint: $endpoint, request: $request);
 		}
 
-		if (isset(self::PLACEHOLDER_TARGETS[$type]) === true) {
-			return [
-				'success' => true,
-				'statusCode' => 200,
-				'response' => ['message' => self::PLACEHOLDER_TARGETS[$type] . ' endpoint executed (placeholder)'],
-			];
+		if (isset(self::UNBUILT_TARGETS[$type]) === true) {
+			return $this->failure(statusCode: 501, error: self::UNBUILT_TARGETS[$type] . ' endpoint type is not implemented');
 		}
 
 		return $this->failure(statusCode: 400, error: 'Unknown target type: ' . $type);
@@ -315,11 +301,10 @@ class EndpointService implements EndpointServiceInterface {
 	 *
 	 * @return bool True if user can execute, false otherwise
 	 *
-	 * @spec openspec/specs/object-interactions/spec.md
-	 *
 	 * @SuppressWarnings(PHPMD.CyclomaticComplexity) Permission check has multiple user and group conditions
 	 *
-	 * @spec openspec/changes/platform-provided-capabilities/specs/platform-provided-capabilities/spec.md#REQ-PPC-005
+	 * @spec openspec/specs/object-interactions/spec.md
+	 * @spec openspec/specs/platform-provided-capabilities/spec.md#REQ-PPC-005
 	 */
 	private function canExecuteEndpoint(Endpoint $endpoint): bool {
 		$user = $this->userSession->getUser();

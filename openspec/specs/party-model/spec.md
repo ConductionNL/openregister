@@ -7,8 +7,6 @@ TBD - created by archiving change party-roles-beyond-the-requester. Update Purpo
 
 Parties are the people and organisations an object involves, such as a requester, a contact or a third party. This spec sets who may write a party, which identity shapes each party kind accepts, and where a party lookup reads first.
 
-## Requirements
-
 ### Requirement: A party write needs the update right on the object (REQ-PRM-005)
 
 Giving a party a role on an object, replacing the object's primary party and taking a party off an object SHALL each
@@ -21,21 +19,18 @@ only.
 - **GIVEN** an organisation the caller may read but not update
 - **WHEN** the caller gives a person a role on it
 - **THEN** the answer is 403 and the organisation holds no new party
-- @e2e exclude {authorization behaviour, covered by unit tests on the controller}
 
 #### Scenario: a reader cannot unlink a party or replace the primary party
 
 - **GIVEN** an organisation with a main contact, which the caller may read but not update
 - **WHEN** the caller takes the main contact off, or names another primary party
 - **THEN** each answer is 403 and the organisation's parties are unchanged
-- @e2e exclude {authorization behaviour, covered by unit tests on the controller}
 
 #### Scenario: an editor links a party
 
 - **GIVEN** an organisation the caller may update
 - **WHEN** the caller gives a person the role `chair` on it
 - **THEN** the answer is 201 with the link
-- @e2e exclude {authorization behaviour, covered by unit tests on the controller}
 
 ### Requirement: A party kind names its identity shapes
 
@@ -83,7 +78,6 @@ schema does not accept SHALL be refused, naming the kind.
 - **GIVEN** a schema that accepts only the party kind `organisation`
 - **WHEN** a party of kind `person` is added to one of its objects
 - **THEN** the write is refused and the message names the kind
-- @e2e exclude {validator behaviour, covered by unit tests}
 
 #### Scenario: the primary party is replaced and the change is recorded
 
@@ -104,7 +98,6 @@ that party rather than creating a second party.
 - **GIVEN** a party with no account and one correspondence address
 - **WHEN** an outbound message is addressed to that party
 - **THEN** the message is delivered to the correspondence address
-- @e2e exclude {delivery path, covered by unit tests with a mail fixture}
 
 #### Scenario: a second address resolves to the same party
 
@@ -117,7 +110,6 @@ that party rather than creating a second party.
 - **GIVEN** an organisation party A whose parent is organisation B
 - **WHEN** B is given A as its parent
 - **THEN** the write is refused naming the cycle
-- @e2e exclude {tree guard, covered by unit tests}
 
 ### Requirement: An indicator on a party declares its effect and is honoured (REQ-PRM-003)
 
@@ -157,4 +149,49 @@ the refused attempt to the audit trail with the actor and the query.
 - **GIVEN** the refusal above
 - **WHEN** an administrator reads the audit trail
 - **THEN** one entry names the actor, the query and the cap
-- @e2e exclude {audit assertion, covered by unit tests}
+
+### Requirement: A party schema may declare a shipped profile
+
+OpenRegister SHALL ship named party profiles, each a set of optional JSON Schema properties, and SHALL ship the
+profile `registered-organisation` with the properties `legalStatus`, `statutoryName`, `statutorySeat`,
+`incorporatedOn`, `registeredOn`, `deregisteredOn`, `financialYearEnd`, `employees`, `activityCodes`,
+`establishments`, `officers`, `beneficialOwners` and `relatedOrganisations`. No profile property SHALL be required.
+
+A party schema MAY declare `x-openregister-party.profile` with a profile's name. When the schema is saved, OpenRegister
+SHALL report every profile property the schema does not declare and every one it declares with another type, naming
+the property by its path, including properties of array items and nested objects. It SHALL report a profile name it
+does not ship. The report SHALL be a warning: the schema SHALL be saved and its party annotation SHALL stay in effect.
+
+#### Scenario: A schema that carries the profile saves without a warning
+
+- **GIVEN** a party schema of kind `organisation` declaring `profile: "registered-organisation"`
+- **AND** the schema declares every property of the profile with the profile's types
+- **WHEN** the schema is saved
+- **THEN** the party annotation check reports nothing
+
+#### Scenario: A drifted officer field is named by its path
+
+- **GIVEN** a party schema declaring `profile: "registered-organisation"`
+- **AND** its `officers` items declare `since` as an integer
+- **WHEN** the schema is saved
+- **THEN** the check reports `party.profile-type-mismatch` naming `officers[].since`
+- **AND** the schema is saved with its party annotation
+
+#### Scenario: A missing profile property is named
+
+- **GIVEN** a party schema declaring `profile: "registered-organisation"` without a `beneficialOwners` property
+- **WHEN** the schema is saved
+- **THEN** the check reports `party.profile-missing-property` naming `beneficialOwners`
+
+#### Scenario: An unknown profile is named
+
+- **GIVEN** a party schema declaring `profile: "chamber"`
+- **WHEN** the schema is saved
+- **THEN** the check reports `party.unknown-profile` naming `chamber`
+
+#### Scenario: Adding the profile to an existing schema is compatible
+
+- **GIVEN** a live party schema without the profile's properties
+- **WHEN** an app adds the profile's properties to it
+- **THEN** the schema diff classifies every change as compatible, because no profile property is required and no
+  existing property changes

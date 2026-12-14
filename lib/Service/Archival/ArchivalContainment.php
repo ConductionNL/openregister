@@ -20,7 +20,7 @@
  *
  * @link https://OpenRegister.app
  *
- * @spec openspec/changes/archival-conformance/tasks.md#task-1.3
+ * @spec openspec/changes/archive/2026-11-30-archival-conformance/tasks.md#task-1.3
  */
 
 declare(strict_types=1);
@@ -59,7 +59,7 @@ final class ArchivalContainment {
 	 *
 	 * @return array{property: string, parts: list<array{id: string, name?: string}>}|null The fact, or null when the schema declares no containment.
 	 *
-	 * @spec openspec/changes/archival-conformance/tasks.md#task-1.3
+	 * @spec openspec/changes/archive/2026-11-30-archival-conformance/tasks.md#task-1.3
 	 */
 	public static function forRow(mixed $declared, array $row): ?array {
 		if (is_string($declared) === false || trim($declared) === '') {

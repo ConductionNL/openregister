@@ -11,6 +11,9 @@ declare(strict_types=1);
 
 namespace OCA\OpenRegister\Tests\Unit\Service;
 
+use OCA\OpenRegister\Kernel\Contracts\Notifications\ObjectFollowsInterface;
+use OCA\OpenRegister\Service\Interaction\WatcherService;
+use OCA\OpenRegister\Service\Interaction\WatcherServiceInterface;
 use OCA\OpenRegister\Service\ContractBindings;
 use OCA\OpenRegister\Service\NotificationsServiceRegistrar;
 use OCA\OpenRegister\Tests\Unit\AppHost\RecordingRegistrationContext;
@@ -21,6 +24,7 @@ use ReflectionClass;
  * @covers \OCA\OpenRegister\Service\NotificationsServiceRegistrar
  * @covers \OCA\OpenRegister\Service\NotificationsServiceBindings
  * @uses   \OCA\OpenRegister\Db\DbRegistrar
+ * @uses \OCA\OpenRegister\Db\ServiceAliases
  */
 final class NotificationsServiceRegistrarTest extends TestCase {
 
@@ -33,8 +37,8 @@ final class NotificationsServiceRegistrarTest extends TestCase {
 		$context = new RecordingRegistrationContext();
 		NotificationsServiceRegistrar::register(context: $context);
 
-		$this->assertNotSame(expected: [], actual: NotificationsServiceRegistrar::BINDINGS);
-		$this->assertSame(expected: NotificationsServiceRegistrar::BINDINGS, actual: array_column($context->aliases, 'target', 'alias'));
+		$this->assertNotSame([], NotificationsServiceRegistrar::BINDINGS);
+		$this->assertSame(NotificationsServiceRegistrar::BINDINGS, array_column($context->aliases, 'target', 'alias'));
 	}//end testTheRegistrarAliasesEveryBindingOfItsMap()
 
 	/**
@@ -44,7 +48,7 @@ final class NotificationsServiceRegistrarTest extends TestCase {
 	 */
 	public function testEveryBindingIsImplementedByItsClass(): void {
 		foreach (NotificationsServiceRegistrar::BINDINGS as $interface => $class) {
-			$this->assertTrue(condition: (new ReflectionClass($class))->implementsInterface($interface), message: $class . ' implements ' . $interface);
+			$this->assertTrue((new ReflectionClass($class))->implementsInterface($interface), $class . ' implements ' . $interface);
 		}
 	}//end testEveryBindingIsImplementedByItsClass()
 
@@ -55,6 +59,16 @@ final class NotificationsServiceRegistrarTest extends TestCase {
 	 */
 	public function testContractBindingsDoesNotBindThemAgain(): void {
 		$twice = array_intersect_key(NotificationsServiceRegistrar::BINDINGS, ContractBindings::BINDINGS);
-		$this->assertSame(expected: [], actual: $twice);
+		$this->assertSame([], $twice);
 	}//end testContractBindingsDoesNotBindThemAgain()
+
+	/**
+	 * The follows port resolves to the same class, so the same shared instance, as the watcher service.
+	 *
+	 * @return void
+	 */
+	public function testTheFollowsPortIsTheWatcherService(): void {
+		$this->assertSame(WatcherService::class, NotificationsServiceRegistrar::BINDINGS[ObjectFollowsInterface::class]);
+		$this->assertSame(NotificationsServiceRegistrar::BINDINGS[WatcherServiceInterface::class], NotificationsServiceRegistrar::BINDINGS[ObjectFollowsInterface::class]);
+	}//end testTheFollowsPortIsTheWatcherService()
 }//end class

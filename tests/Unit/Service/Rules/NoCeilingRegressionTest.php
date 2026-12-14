@@ -100,7 +100,7 @@ class NoCeilingRegressionTest extends TestCase {
 		return new ConditionDialect(
 			ast: new CalculationEvaluator(
 				placeholders: new PlaceholderResolver(
-					userSession: $this->createMock(originalClassName: IUserSession::class)
+					userSession: $this->createMock(IUserSession::class)
 				)
 			)
 		);
@@ -205,9 +205,9 @@ class NoCeilingRegressionTest extends TestCase {
 	 * @spec openspec/specs/flow-engine/spec.md
 	 */
 	public function testTheInventoryReportsNoCeilingForALegacySchema(): void {
-		$triggers = $this->createMock(originalClassName: FlowTriggerMapper::class);
+		$triggers = $this->createMock(FlowTriggerMapper::class);
 		$triggers->method('findBySchema')->willReturn([]);
-		$summaries = $this->createMock(originalClassName: RuleRunSummaryMapper::class);
+		$summaries = $this->createMock(RuleRunSummaryMapper::class);
 		$summaries->method('findBySchema')->willReturn([]);
 
 		$inventory = new RuleInventoryService(
@@ -242,7 +242,7 @@ class NoCeilingRegressionTest extends TestCase {
 		$resolver = new ExpressionDefaultResolver(
 			evaluator: new CalculationEvaluator(
 				placeholders: new PlaceholderResolver(
-					userSession: $this->createMock(originalClassName: IUserSession::class)
+					userSession: $this->createMock(IUserSession::class)
 				)
 			)
 		);

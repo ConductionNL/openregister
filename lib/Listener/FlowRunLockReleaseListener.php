@@ -35,7 +35,7 @@
  *
  * @link https://OpenRegister.app
  *
- * @spec openspec/changes/run-scoped-object-locking/specs/run-scoped-object-locking/spec.md#requirement-every-lock-a-run-holds-is-released-when-the-run-ends
+ * @spec openspec/specs/run-scoped-object-locking/spec.md#requirement-every-lock-a-run-holds-is-released-when-the-run-ends
  */
 
 declare(strict_types=1);
@@ -43,7 +43,7 @@ declare(strict_types=1);
 namespace OCA\OpenRegister\Listener;
 
 use OCA\OpenRegister\Event\FlowRunTerminalEvent;
-use OCA\OpenRegister\Service\Object\RunLockReleaseInterface;
+use OCA\OpenRegister\Kernel\Contracts\Core\ObjectWriterInterface;
 use OCP\EventDispatcher\Event;
 use OCP\EventDispatcher\IEventListener;
 use Psr\Log\LoggerInterface;
@@ -59,11 +59,11 @@ class FlowRunLockReleaseListener implements IEventListener {
 	/**
 	 * Constructor.
 	 *
-	 * @param RunLockReleaseInterface $locks The run-lock lifecycle.
+	 * @param ObjectWriterInterface $locks The Core object writes, for the run-lock release.
 	 * @param LoggerInterface $logger Failure reporting.
 	 */
 	public function __construct(
-		private readonly RunLockReleaseInterface $locks,
+		private readonly ObjectWriterInterface $locks,
 		private readonly LoggerInterface $logger,
 	) {
 
@@ -76,7 +76,7 @@ class FlowRunLockReleaseListener implements IEventListener {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/run-scoped-object-locking/specs/run-scoped-object-locking/spec.md#requirement-every-lock-a-run-holds-is-released-when-the-run-ends
+	 * @spec openspec/specs/run-scoped-object-locking/spec.md#requirement-every-lock-a-run-holds-is-released-when-the-run-ends
 	 */
 	public function handle(Event $event): void {
 		if ($event instanceof FlowRunTerminalEvent === false) {
@@ -103,7 +103,7 @@ class FlowRunLockReleaseListener implements IEventListener {
 	 * @return void
 	 */
 	private function releaseLocksOf(FlowRunTerminalEvent $event): void {
-		$released = $this->locks->releaseRunLocks(runUuid: $event->getRunUuid());
+		$released = $this->locks->releaseRunLocks(runId: $event->getRunUuid());
 		if ($released > 0) {
 			$this->logger->info(
 				sprintf(

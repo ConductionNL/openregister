@@ -15,7 +15,7 @@
  *
  * @link https://OpenRegister.app
  *
- * @spec openspec/changes/export-open-formats-and-public-download/specs/data-import-export/spec.md
+ * @spec openspec/specs/data-import-export/spec.md
  */
 
 declare(strict_types=1);
@@ -26,7 +26,7 @@ use OCA\OpenRegister\Db\Schema;
 use OCA\OpenRegister\Exception\RuleRefusedException;
 use OCA\OpenRegister\Service\Export\ExportRefusedException;
 use OCA\OpenRegister\Service\Export\ExportRightService;
-use OCA\OpenRegister\Service\Object\PermissionHandlerInterface;
+use OCA\OpenRegister\Kernel\Contracts\Core\ObjectAccessInterface;
 use OCP\IGroupManager;
 use OCP\IUserSession;
 use PHPUnit\Framework\Attributes\CoversClass;
@@ -39,6 +39,7 @@ use RuntimeException;
 #[UsesClass(ExportRefusedException::class)]
 #[UsesClass(RuleRefusedException::class)]
 #[UsesClass(Schema::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Service\Object\PermissionCheckOptions::class)]
 final class ExportRightServiceAnonymousTest extends TestCase {
 
 	/**
@@ -50,7 +51,7 @@ final class ExportRightServiceAnonymousTest extends TestCase {
 	 * @return ExportRightService
 	 */
 	private function service(?array $authorization, bool $throws = false): ExportRightService {
-		$permissions = $this->createMock(PermissionHandlerInterface::class);
+		$permissions = $this->createMock(ObjectAccessInterface::class);
 		if ($throws === true) {
 			$permissions->method('resolveAuthorization')->willThrowException(new RuntimeException('broken'));
 		} else {

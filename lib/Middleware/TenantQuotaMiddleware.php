@@ -29,8 +29,7 @@ declare(strict_types=1);
 namespace OCA\OpenRegister\Middleware;
 
 use DateTime;
-use OCA\OpenRegister\Service\OrganisationServiceInterface;
-use OCA\OpenRegister\Service\TenantLifecycleServiceInterface;
+use OCA\OpenRegister\Kernel\Contracts\Core\TenancyInterface;
 use OCP\AppFramework\Controller;
 use OCP\AppFramework\Http\JSONResponse;
 use OCP\AppFramework\Http\Response;
@@ -52,31 +51,29 @@ class TenantQuotaMiddleware extends Middleware {
 	 * Environment-based request quota multipliers.
 	 */
 	private const ENV_REQUEST_MULTIPLIER = [
-		TenantLifecycleServiceInterface::ENV_DEVELOPMENT => 10,
-		TenantLifecycleServiceInterface::ENV_TEST => 5,
-		TenantLifecycleServiceInterface::ENV_ACCEPTANCE => 2,
-		TenantLifecycleServiceInterface::ENV_PRODUCTION => 1,
+		TenancyInterface::ENV_DEVELOPMENT => 10,
+		TenancyInterface::ENV_TEST => 5,
+		TenancyInterface::ENV_ACCEPTANCE => 2,
+		TenancyInterface::ENV_PRODUCTION => 1,
 	];
 
 	/**
-	 * Environment-based bandwidth quota multipliers.
+	 * The organisation the JSON answer afterController() saw counts against,
+	 * until beforeOutput() measures its rendered body.
+	 *
+	 * @var string|null
 	 */
-	private const ENV_BANDWIDTH_MULTIPLIER = [
-		TenantLifecycleServiceInterface::ENV_DEVELOPMENT => 5,
-		TenantLifecycleServiceInterface::ENV_TEST => 3,
-		TenantLifecycleServiceInterface::ENV_ACCEPTANCE => 2,
-		TenantLifecycleServiceInterface::ENV_PRODUCTION => 1,
-	];
+	private ?string $bandwidthOrg = null;
 
 	/**
 	 * Constructor
 	 *
-	 * @param OrganisationServiceInterface $organisationService Organisation service (the tenancy scope)
-	 * @param InboundCall                  $call                The session and the logger
-	 * @param IGroupManager                $groupManager        Group manager
+	 * @param TenancyInterface $organisationService Organisation service (the tenancy scope)
+	 * @param InboundCall      $call                The session and the logger
+	 * @param IGroupManager    $groupManager        Group manager
 	 */
 	public function __construct(
-		private readonly OrganisationServiceInterface $organisationService,
+		private readonly TenancyInterface $organisationService,
 		private readonly InboundCall $call,
 		private readonly IGroupManager $groupManager,
 	) {
@@ -86,10 +83,23 @@ class TenantQuotaMiddleware extends Middleware {
 	 * The refusal message for each organisation status nobody may work in.
 	 */
 	private const REFUSED_STATUSES = [
-		TenantLifecycleServiceInterface::STATUS_SUSPENDED => 'Organisation is suspended',
-		TenantLifecycleServiceInterface::STATUS_DEPROVISIONING => 'Organisation is being deprovisioned',
+		TenancyInterface::STATUS_SUSPENDED => 'Organisation is suspended',
+		TenancyInterface::STATUS_DEPROVISIONING => 'Organisation is being deprovisioned',
 		// Retained: the tenancy ended and the data is kept, so nobody works in it.
-		TenantLifecycleServiceInterface::STATUS_RETAINED => 'Organisation access has ended and its data is retained',
+		TenancyInterface::STATUS_RETAINED => 'Organisation access has ended and its data is retained',
+	];
+
+	/**
+	 * The way out of an organisation nobody may work in: the page shells, the
+	 * organisation list and reads, switching to another organisation, and
+	 * reactivating it. Without them a user whose active organisation is
+	 * suspended cannot leave it, and an administrator cannot reactivate it
+	 * (tenant-lifecycle: a suspended organisation can be reactivated).
+	 * Every other request stays refused; each of these keeps its own guard.
+	 */
+	private const STATUS_EXEMPT = [
+		'UiController' => null,
+		'OrganisationController' => ['index', 'getActive', 'show', 'setActive', 'activate'],
 	];
 
 	/**
@@ -100,7 +110,7 @@ class TenantQuotaMiddleware extends Middleware {
 	 *
 	 * @return void
 	 *
-	 * @throws \OCP\AppFramework\Http\TenantQuotaExceededException
+	 * @throws TenantQuotaExceededException
 	 *
 	 * @SuppressWarnings(PHPMD.UnusedFormalParameter)
 	 *
@@ -120,9 +130,37 @@ class TenantQuotaMiddleware extends Middleware {
 			return;
 		}
 
-		$this->assertStatusAllows(organisation: $organisation, user: $user);
+		if ($this->isStatusExempt(controller: $controller, methodName: $methodName) === false) {
+			$this->assertStatusAllows(organisation: $organisation, user: $user);
+		}
+
 		$this->checkRequestQuota(organisation: $organisation);
 	}//end beforeController()
+
+	/**
+	 * Whether the request is part of the way out of a refused organisation.
+	 *
+	 * @param string|Controller $controller The controller (class name or instance)
+	 * @param string            $methodName The method name
+	 *
+	 * @return bool True when the status check is skipped
+	 *
+	 * @spec openspec/specs/tenant-lifecycle/spec.md
+	 */
+	private function isStatusExempt(string|Controller $controller, string $methodName): bool {
+		$class = $controller;
+		if (is_string($controller) === false) {
+			$class = $controller::class;
+		}
+
+		$short = substr(string: $class, offset: (int) strrpos(haystack: '\\' . $class, needle: '\\'));
+		if (array_key_exists($short, self::STATUS_EXEMPT) === false) {
+			return false;
+		}
+
+		$methods = self::STATUS_EXEMPT[$short];
+		return $methods === null || in_array($methodName, $methods, true) === true;
+	}//end isStatusExempt()
 
 	/**
 	 * Track bandwidth after controller execution.
@@ -139,27 +177,40 @@ class TenantQuotaMiddleware extends Middleware {
 	 * @spec openspec/specs/tenant-quotas/spec.md
 	 */
 	public function afterController(string|Controller $controller, string $methodName, Response $response): Response {
-		$this->trackResponseBandwidth(response: $response);
+		// The body is measured in beforeOutput(), once Nextcloud has rendered it:
+		// encoding the data here as well cost a second json_encode of every
+		// JSON answer (16 ms for a 2.6 MB register list).
+		$this->bandwidthOrg = null;
+		if ($response instanceof JSONResponse === true) {
+			$this->bandwidthOrg = $this->loadOrganisation(where: ' in afterController')?->getUuid();
+		}
+
 		return $response;
 	}//end afterController()
 
 	/**
-	 * Add the size of a response to the bandwidth of the active organisation, when there is one.
+	 * Add the size of the rendered JSON body to the bandwidth of the active organisation.
 	 *
-	 * @param Response $response The response
+	 * @param string|Controller $controller The controller
+	 * @param string            $methodName The method
+	 * @param string            $output     The body Nextcloud rendered
 	 *
-	 * @return void
+	 * @return string The body, unchanged
+	 *
+	 * @SuppressWarnings(PHPMD.UnusedFormalParameter)
 	 *
 	 * @spec openspec/specs/tenant-quotas/spec.md
+	 * @spec openspec/changes/archive/2026-12-05-quota-measures-the-rendered-body/tasks.md#task-1
 	 */
-	private function trackResponseBandwidth(Response $response): void {
-		$orgUuid = $this->loadOrganisation(where: ' in afterController')?->getUuid();
-		if ($orgUuid === null) {
-			return;
+	public function beforeOutput(string|Controller $controller, string $methodName, string $output): string {
+		$orgUuid = $this->bandwidthOrg;
+		$this->bandwidthOrg = null;
+		if ($orgUuid !== null) {
+			$this->trackBandwidth(orgUuid: $orgUuid, contentLength: strlen($output));
 		}
 
-		$this->trackBandwidth(orgUuid: $orgUuid, contentLength: $this->contentLength(response: $response));
-	}//end trackResponseBandwidth()
+		return $output;
+	}//end beforeOutput()
 
 	/**
 	 * Handle exceptions thrown during quota/status checks.
@@ -209,7 +260,7 @@ class TenantQuotaMiddleware extends Middleware {
 	 *
 	 * @param string $where Where the load happens, for the log line.
 	 *
-	 * @return \OCA\OpenRegister\Db\Organisation|null The active organisation
+	 * @return \OCA\OpenRegister\Kernel\Contracts\OrganisationInterface|null The active organisation
 	 *
 	 * @spec openspec/specs/tenant-quotas/spec.md
 	 */
@@ -225,7 +276,7 @@ class TenantQuotaMiddleware extends Middleware {
 	/**
 	 * Refuse an organisation whose status lets nobody (or only an admin) work in it.
 	 *
-	 * @param \OCA\OpenRegister\Db\Organisation $organisation The active organisation
+	 * @param \OCA\OpenRegister\Kernel\Contracts\OrganisationInterface $organisation The active organisation
 	 * @param IUser $user The signed-in user
 	 *
 	 * @return void
@@ -235,9 +286,9 @@ class TenantQuotaMiddleware extends Middleware {
 	 * @spec openspec/specs/tenant-lifecycle/spec.md#requirement-a-terminated-organisation-must-be-able-to-keep-its-data-in-the-retained-state
 	 */
 	private function assertStatusAllows(object $organisation, IUser $user): void {
-		$status = $organisation->getStatus() ?? TenantLifecycleServiceInterface::STATUS_ACTIVE;
+		$status = $organisation->getStatus() ?? TenancyInterface::STATUS_ACTIVE;
 		$message = self::REFUSED_STATUSES[$status] ?? null;
-		if ($status === TenantLifecycleServiceInterface::STATUS_PROVISIONING
+		if ($status === TenancyInterface::STATUS_PROVISIONING
 			&& $this->groupManager->isAdmin($user->getUID()) === false
 		) {
 			$message = 'Organisation is being provisioned';
@@ -251,7 +302,7 @@ class TenantQuotaMiddleware extends Middleware {
 	/**
 	 * Check request quota using APCu counters.
 	 *
-	 * @param \OCA\OpenRegister\Db\Organisation $organisation The active organisation
+	 * @param \OCA\OpenRegister\Kernel\Contracts\OrganisationInterface $organisation The active organisation
 	 *
 	 * @return void
 	 *
@@ -277,7 +328,7 @@ class TenantQuotaMiddleware extends Middleware {
 	/**
 	 * The organisation's request quota with its environment multiplier applied.
 	 *
-	 * @param \OCA\OpenRegister\Db\Organisation $organisation The active organisation
+	 * @param \OCA\OpenRegister\Kernel\Contracts\OrganisationInterface $organisation The active organisation
 	 *
 	 * @return int|null The effective quota, or null when unlimited
 	 *
@@ -289,7 +340,7 @@ class TenantQuotaMiddleware extends Middleware {
 			return null;
 		}
 
-		$environment = $organisation->getEnvironment() ?? TenantLifecycleServiceInterface::ENV_PRODUCTION;
+		$environment = $organisation->getEnvironment() ?? TenancyInterface::ENV_PRODUCTION;
 		return $requestQuota * (self::ENV_REQUEST_MULTIPLIER[$environment] ?? 1);
 	}//end effectiveRequestQuota()
 
@@ -335,28 +386,6 @@ class TenantQuotaMiddleware extends Middleware {
 
 		$this->bumpCounter(key: $this->hourKey(prefix: 'or_bw', orgUuid: $orgUuid), amount: $contentLength);
 	}//end trackBandwidth()
-
-	/**
-	 * The size of a response's body: the encoded JSON data, 0 for anything else.
-	 *
-	 * @param Response $response The response
-	 *
-	 * @return int The content length in bytes
-	 *
-	 * @spec openspec/specs/tenant-quotas/spec.md
-	 */
-	private function contentLength(Response $response): int {
-		if ($response instanceof JSONResponse === false) {
-			return 0;
-		}
-
-		$encoded = json_encode($response->getData());
-		if ($encoded === false) {
-			return 0;
-		}
-
-		return strlen($encoded);
-	}//end contentLength()
 
 	/**
 	 * The response for a refused organisation status.

@@ -43,9 +43,6 @@ use Throwable;
 
 /**
  * Registers and reuses the OAuth2 application of a per-instance provider.
- *
- * @SuppressWarnings(PHPMD.StaticAccess) One call, to {@see OAuth2InstanceHost}, a
- * stateless security predicate; injecting it would make the host-lock substitutable.
  */
 class OAuth2InstanceClient implements OAuth2InstanceClientInterface {
 	
@@ -108,7 +105,7 @@ class OAuth2InstanceClient implements OAuth2InstanceClientInterface {
 	 */
 	public function register(OAuth2ClientRegistration $registration): array {
 		$flow = $registration->flow();
-		$instanceBaseUrl = OAuth2InstanceHost::normalise(candidate: $flow->string(key: 'h'));
+		$instanceBaseUrl = OAuth2InstanceOrigin::normalise(candidate: $flow->string(key: 'h'));
 		$decoded = $this->registeredClient(registration: $registration, instanceBaseUrl: $instanceBaseUrl);
 		$clientRef = $this->mintClientSecret(instanceBaseUrl: $instanceBaseUrl, decoded: $decoded, flow: $flow);
 

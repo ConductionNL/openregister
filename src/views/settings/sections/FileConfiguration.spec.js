@@ -177,13 +177,13 @@ describe('anonymisationDisclosure helpers', () => {
 	})
 
 	it('never sends the product\'s own statements', () => {
-		expect(Object.keys(statementsPayload(backendState(), 'presidio', { trainingUse: 'permitted', retention: 'none' }))).toEqual(['presidio', 'llm'])
+		expect(Object.keys(statementsPayload(backendState(), { name: 'presidio', statement: { trainingUse: 'permitted', retention: 'none' } }))).toEqual(['presidio', 'llm'])
 	})
 })
 
 describe('FileConfiguration malware scan state', () => {
 	/**
-	 * @spec openspec/changes/upload-malware-scan/specs/file-actions/spec.md
+	 * @spec openspec/specs/file-actions/spec.md
 	 */
 	it('renders the scan state block at the top of the section, before the document store', () => {
 		const source = require('fs').readFileSync(require('path').join(__dirname, 'FileConfiguration.vue'), 'utf8')

@@ -9,8 +9,8 @@
 		</template>
 		{{
 			saving
-				? t('openregister', 'Saving...')
-				: t('openregister', 'Save Configuration')
+				? t('openregister', 'Saving…')
+				: t('openregister', 'Save configuration')
 		}}
 	</NcButton>
 </template>

@@ -31,7 +31,7 @@ namespace OCA\OpenRegister\Service\File;
 /**
  * The columns and object properties that hold a moved node's id.
  *
- * @spec openspec/changes/register-document-store/specs/file-actions/spec.md
+ * @spec openspec/specs/file-actions/spec.md
  */
 final class DocumentReferenceMap {
 
@@ -91,7 +91,7 @@ final class DocumentReferenceMap {
 	 *
 	 * @return list<array{table: string, column: string, kind: string, where: array<string, string>}>
 	 *
-	 * @spec openspec/changes/register-document-store/specs/file-actions/spec.md
+	 * @spec openspec/specs/file-actions/spec.md
 	 */
 	public function columns(): array {
 		return self::COLUMNS;
@@ -102,7 +102,7 @@ final class DocumentReferenceMap {
 	 *
 	 * @return array<string, string> "table.column" => reason.
 	 *
-	 * @spec openspec/changes/register-document-store/specs/file-actions/spec.md
+	 * @spec openspec/specs/file-actions/spec.md
 	 */
 	public function notFileIds(): array {
 		return self::NOT_FILE_IDS;
@@ -116,7 +116,7 @@ final class DocumentReferenceMap {
 	 *
 	 * @return bool
 	 *
-	 * @spec openspec/changes/register-document-store/specs/file-actions/spec.md
+	 * @spec openspec/specs/file-actions/spec.md
 	 */
 	public function isMapped(string $table, string $column): bool {
 		foreach (self::COLUMNS as $entry) {
@@ -140,7 +140,7 @@ final class DocumentReferenceMap {
 	 *
 	 * @return array<string, list<int>> Property name => the file ids it holds.
 	 *
-	 * @spec openspec/changes/register-document-store/specs/file-actions/spec.md
+	 * @spec openspec/specs/file-actions/spec.md
 	 */
 	public function objectFileIds(array $object, array $properties): array {
 		$found = [];
@@ -149,20 +149,7 @@ final class DocumentReferenceMap {
 				continue;
 			}
 
-			$value = $object[$property];
-			$items = [$value];
-			if (is_array($value) === true && array_is_list($value) === true) {
-				$items = $value;
-			}
-
-			$ids = [];
-			foreach ($items as $item) {
-				$id = self::idOf(value: $item);
-				if ($id !== null) {
-					$ids[] = $id;
-				}
-			}
-
+			$ids = self::idsIn(items: self::itemsOf(value: $object[$property]));
 			if ($ids !== []) {
 				$found[$property] = $ids;
 			}
@@ -170,6 +157,40 @@ final class DocumentReferenceMap {
 
 		return $found;
 	}//end objectFileIds()
+
+	/**
+	 * A file property value as its items: a list as itself, anything else as a list of one.
+	 *
+	 * @param mixed $value The property value.
+	 *
+	 * @return array<int, mixed>
+	 */
+	private static function itemsOf(mixed $value): array {
+		if (is_array($value) === true && array_is_list($value) === true) {
+			return $value;
+		}
+
+		return [$value];
+	}//end itemsOf()
+
+	/**
+	 * The node ids among a property's items, in order.
+	 *
+	 * @param array<int, mixed> $items The items.
+	 *
+	 * @return list<int>
+	 */
+	private static function idsIn(array $items): array {
+		$ids = [];
+		foreach ($items as $item) {
+			$id = self::idOf(value: $item);
+			if ($id !== null) {
+				$ids[] = $id;
+			}
+		}
+
+		return $ids;
+	}//end idsIn()
 
 	/**
 	 * An object's data with every file id in its file-typed properties replaced.
@@ -180,7 +201,7 @@ final class DocumentReferenceMap {
 	 *
 	 * @return array<string, mixed> The data, with ids not in `$moved` left as they are.
 	 *
-	 * @spec openspec/changes/register-document-store/specs/file-actions/spec.md
+	 * @spec openspec/specs/file-actions/spec.md
 	 */
 	public function rewriteObject(array $object, array $properties, array $moved): array {
 		foreach ($properties as $property) {
@@ -238,14 +259,25 @@ final class DocumentReferenceMap {
 			$value = $value['id'] ?? null;
 		}
 
+		return self::positiveId(value: $value);
+	}//end idOf()
+
+	/**
+	 * A positive int, or a digit string of one, as an int; anything else null.
+	 *
+	 * @param mixed $value The candidate id.
+	 *
+	 * @return int|null
+	 */
+	private static function positiveId(mixed $value): int|null {
+		if (is_string($value) === true && ctype_digit($value) === true) {
+			$value = (int)$value;
+		}
+
 		if (is_int($value) === true && $value > 0) {
 			return $value;
 		}
 
-		if (is_string($value) === true && ctype_digit($value) === true && (int)$value > 0) {
-			return (int)$value;
-		}
-
 		return null;
-	}//end idOf()
+	}//end positiveId()
 }//end class

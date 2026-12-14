@@ -22,7 +22,7 @@ use PHPUnit\Framework\TestCase;
 /**
  * A reminder's schedule, driven by an explicit clock.
  *
- * @spec openspec/changes/service-hours-and-repeating-reminders/specs/notificatie-engine/spec.md
+ * @spec openspec/specs/notificatie-engine/spec.md
  */
 class ReminderPlanTest extends TestCase {
 
@@ -134,6 +134,22 @@ class ReminderPlanTest extends TestCase {
 		$this->assertSame(['attachment' => ['operator' => 'exists']], $plan->stopWhen());
 		$this->assertFalse($plan->needsCalendar());
 	}//end testTheStopReasonNamesTheCondition()
+
+	public function testTheAnchorIsTheDeclaredPropertyOrEmpty(): void {
+		$this->assertSame('requestedOn', (new ReminderPlan(reminder: self::CHASE, time: $this->time()))->anchor());
+		$this->assertSame('', (new ReminderPlan(reminder: ['offset' => ['value' => 1, 'unit' => 'calendarDays']], time: $this->time()))->anchor());
+	}//end testTheAnchorIsTheDeclaredPropertyOrEmpty()
+
+	public function testAMissingOrEmptyStopConditionIsNone(): void {
+		$missing = new ReminderPlan(reminder: ['anchor' => 'd'], time: $this->time());
+		$empty   = new ReminderPlan(reminder: ['anchor' => 'd', 'stopWhen' => []], time: $this->time());
+		$scalar  = new ReminderPlan(reminder: ['anchor' => 'd', 'stopWhen' => 'attachment'], time: $this->time());
+
+		$this->assertNull($missing->stopWhen());
+		$this->assertNull($empty->stopWhen());
+		$this->assertNull($scalar->stopWhen());
+		$this->assertSame('stopWhen null', $empty->stopReason());
+	}//end testAMissingOrEmptyStopConditionIsNone()
 
 	public function testBusinessDaysWithoutACalendarAreRefused(): void {
 		$plan = new ReminderPlan(reminder: ['anchor' => 'd', 'offset' => ['value' => -3, 'unit' => 'businessDays']], time: $this->time());

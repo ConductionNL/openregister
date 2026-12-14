@@ -30,7 +30,8 @@
             "includeRelations": true,
             "maxNestingDepth": 10,
             "batchSize": 25,
-            "autoRetry": true
+            "autoRetry": true,
+            "objectExtractionMode": "background"
         },
         "writes": []
     },
@@ -85,7 +86,8 @@
             "includeRelations": true,
             "maxNestingDepth": 10,
             "batchSize": 25,
-            "autoRetry": true
+            "autoRetry": true,
+            "objectExtractionMode": "background"
         },
         "writes": []
     },
@@ -140,7 +142,8 @@
             "includeRelations": true,
             "maxNestingDepth": 10,
             "batchSize": 25,
-            "autoRetry": true
+            "autoRetry": true,
+            "objectExtractionMode": "background"
         },
         "writes": []
     },
@@ -195,7 +198,8 @@
             "includeRelations": true,
             "maxNestingDepth": 10,
             "batchSize": 25,
-            "autoRetry": true
+            "autoRetry": true,
+            "objectExtractionMode": "background"
         },
         "writes": []
     },
@@ -250,7 +254,8 @@
             "includeRelations": true,
             "maxNestingDepth": 10,
             "batchSize": 25,
-            "autoRetry": true
+            "autoRetry": true,
+            "objectExtractionMode": "background"
         },
         "writes": []
     },
@@ -307,7 +312,8 @@
             "includeRelations": true,
             "maxNestingDepth": 10,
             "batchSize": 25,
-            "autoRetry": true
+            "autoRetry": true,
+            "objectExtractionMode": "background"
         },
         "writes": []
     },
@@ -492,7 +498,8 @@
             "includeRelations": true,
             "maxNestingDepth": 10,
             "batchSize": 25,
-            "autoRetry": true
+            "autoRetry": true,
+            "objectExtractionMode": "background"
         },
         "writes": [
             [
@@ -504,7 +511,7 @@
             [
                 "setValueString",
                 "objectManagement",
-                "{\"vectorizationEnabled\":false,\"vectorizeOnCreate\":true,\"vectorizeOnUpdate\":false,\"vectorizeAllViews\":true,\"enabledViews\":[],\"includeMetadata\":true,\"includeRelations\":true,\"maxNestingDepth\":10,\"batchSize\":25,\"autoRetry\":true}",
+                "{\"vectorizationEnabled\":false,\"vectorizeOnCreate\":true,\"vectorizeOnUpdate\":false,\"vectorizeAllViews\":true,\"enabledViews\":[],\"includeMetadata\":true,\"includeRelations\":true,\"maxNestingDepth\":10,\"batchSize\":25,\"autoRetry\":true,\"objectExtractionMode\":\"background\"}",
                 false
             ],
             [
@@ -526,7 +533,8 @@
             "includeRelations": true,
             "maxNestingDepth": 10,
             "batchSize": 25,
-            "autoRetry": true
+            "autoRetry": true,
+            "objectExtractionMode": "background"
         },
         "writes": [
             [
@@ -538,7 +546,7 @@
             [
                 "setValueString",
                 "objectManagement",
-                "{\"vectorizationEnabled\":false,\"vectorizeOnCreate\":true,\"vectorizeOnUpdate\":false,\"vectorizeAllViews\":true,\"enabledViews\":[],\"includeMetadata\":true,\"includeRelations\":true,\"maxNestingDepth\":10,\"batchSize\":25,\"autoRetry\":true}",
+                "{\"vectorizationEnabled\":false,\"vectorizeOnCreate\":true,\"vectorizeOnUpdate\":false,\"vectorizeAllViews\":true,\"enabledViews\":[],\"includeMetadata\":true,\"includeRelations\":true,\"maxNestingDepth\":10,\"batchSize\":25,\"autoRetry\":true,\"objectExtractionMode\":\"background\"}",
                 false
             ],
             [
@@ -560,7 +568,8 @@
             "includeRelations": true,
             "maxNestingDepth": 10,
             "batchSize": 25,
-            "autoRetry": true
+            "autoRetry": true,
+            "objectExtractionMode": "background"
         },
         "writes": [
             [
@@ -572,7 +581,7 @@
             [
                 "setValueString",
                 "objectManagement",
-                "{\"vectorizationEnabled\":false,\"vectorizeOnCreate\":true,\"vectorizeOnUpdate\":false,\"vectorizeAllViews\":true,\"enabledViews\":[],\"includeMetadata\":true,\"includeRelations\":true,\"maxNestingDepth\":10,\"batchSize\":25,\"autoRetry\":true}",
+                "{\"vectorizationEnabled\":false,\"vectorizeOnCreate\":true,\"vectorizeOnUpdate\":false,\"vectorizeAllViews\":true,\"enabledViews\":[],\"includeMetadata\":true,\"includeRelations\":true,\"maxNestingDepth\":10,\"batchSize\":25,\"autoRetry\":true,\"objectExtractionMode\":\"background\"}",
                 false
             ],
             [
@@ -596,7 +605,8 @@
             "includeRelations": true,
             "maxNestingDepth": 10,
             "batchSize": 3,
-            "autoRetry": true
+            "autoRetry": true,
+            "objectExtractionMode": "background"
         },
         "writes": [
             [
@@ -608,7 +618,7 @@
             [
                 "setValueString",
                 "objectManagement",
-                "{\"vectorizationEnabled\":true,\"vectorizeOnCreate\":true,\"vectorizeOnUpdate\":false,\"vectorizeAllViews\":true,\"enabledViews\":[\"a\"],\"includeMetadata\":true,\"includeRelations\":true,\"maxNestingDepth\":10,\"batchSize\":3,\"autoRetry\":true}",
+                "{\"vectorizationEnabled\":true,\"vectorizeOnCreate\":true,\"vectorizeOnUpdate\":false,\"vectorizeAllViews\":true,\"enabledViews\":[\"a\"],\"includeMetadata\":true,\"includeRelations\":true,\"maxNestingDepth\":10,\"batchSize\":3,\"autoRetry\":true,\"objectExtractionMode\":\"background\"}",
                 false
             ],
             [

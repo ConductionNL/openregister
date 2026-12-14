@@ -22,6 +22,8 @@ declare(strict_types=1);
 
 namespace OCA\OpenRegister\Files\Service\TextExtraction\PatternSet;
 
+use OCA\OpenRegister\Files\Service\TextExtraction\EntityRecognitionHandler;
+use OCA\OpenRegister\Kernel\Contracts\BasePatternSetInterface;
 use OCA\OpenRegister\Kernel\Contracts\Compliance\DetectionPatternsVersionInterface;
 
 /**
@@ -32,7 +34,7 @@ use OCA\OpenRegister\Kernel\Contracts\Compliance\DetectionPatternsVersionInterfa
  *
  * @spec openspec/changes/anonymisation-discloses-itself/specs/anonymisation-disclosure/spec.md#requirement-every-detection-backend-reports-what-it-is-built-from-req-adi-001
  */
-final class PatternSetVersion implements DetectionPatternsVersionInterface {
+final class PatternSetVersion implements DetectionPatternsVersionInterface, BasePatternSetInterface {
 
 	/**
 	 * The version of the pattern set.
@@ -55,4 +57,23 @@ final class PatternSetVersion implements DetectionPatternsVersionInterface {
 	public function patternsChangedAt(): string {
 		return NlPatternSet::CHANGED_AT;
 	}//end patternsChangedAt()
+
+	/**
+	 * The shipped pattern set as the redaction policy's base layer.
+	 *
+	 * @return array{name: string, version: string, changedAt: string, entityTypes: array<int, string>}
+	 *
+	 * @spec openspec/changes/archive/2026-12-05-redaction-policy-as-data/specs/redaction-policy/spec.md#requirement-detection-rules-come-in-a-shipped-base-layer-and-an-organisation-layer-req-rpd-003
+	 */
+	public function basePatternSet(): array {
+		return [
+			'name'        => 'NlPatternSet',
+			'version'     => $this->patternsVersion(),
+			'changedAt'   => $this->patternsChangedAt(),
+			'entityTypes' => [
+				EntityRecognitionHandler::ENTITY_TYPE_SSN,
+				EntityRecognitionHandler::ENTITY_TYPE_LICENSE_PLATE,
+			],
+		];
+	}//end basePatternSet()
 }//end class

@@ -29,7 +29,7 @@ namespace OCA\OpenRegister\Db\MagicMapper;
  * later in the build (a property the schema does not declare, an encrypted
  * one) name the row that failed.
  *
- * @spec openspec/changes/list-query-condition-groups/specs/zoeken-filteren/spec.md
+ * @spec openspec/specs/zoeken-filteren/spec.md
  */
 final class ConditionLeaf {
 
@@ -56,7 +56,7 @@ final class ConditionLeaf {
 	 *
 	 * @return array<string, mixed> The one-key filter map `{field => value}`.
 	 *
-	 * @spec openspec/changes/list-query-condition-groups/specs/zoeken-filteren/spec.md
+	 * @spec openspec/specs/zoeken-filteren/spec.md
 	 */
 	public function asFlatFilter(): array {
 		if ($this->operator === ConditionGroupParser::OPERATOR_EQ) {

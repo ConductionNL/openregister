@@ -105,6 +105,7 @@ use OCA\OpenRegister\Kernel\Contracts\CreateCandidate;
  * @uses \OCA\OpenRegister\Service\Object\SaveObject\SaveObjectTenancy
  * @uses \OCA\OpenRegister\Service\Object\SaveObject\SaveObjectValueHandlers
  * @uses \OCA\OpenRegister\Db\Schema\SchemaPropertyDocument
+ * @uses \OCA\OpenRegister\Db\Schema\InlineComposition
  */
 final class SaveObjectScanForRelationsTest extends TestCase {
 
@@ -180,8 +181,8 @@ final class SaveObjectScanForRelationsTest extends TestCase {
 					),
 					values: new \OCA\OpenRegister\Service\Object\SaveObject\SaveObjectValueHandlers(
 						translationHandler: $translations,
-						translationProjectionService: $this->createMock(TranslationProjectionService::class),
-						translationStatusService: $this->createMock(TranslationStatusService::class)
+						sourceLanguages: $this->createMock(TranslationProjectionService::class),
+						translationStatus: $this->createMock(TranslationStatusService::class)
 					)
 				),
 				platform: new \OCA\OpenRegister\Service\Object\SaveObject\SaveObjectPlatform(

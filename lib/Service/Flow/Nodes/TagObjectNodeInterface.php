@@ -31,7 +31,7 @@ use OCA\OpenRegister\Service\Flow\IFlowNode;
  * which takes an IFlowNode, so the contract adds nothing to IFlowNode. Binding it
  * in ContractBindings lets that caller resolve the node without naming the class.
  *
- * @spec openspec/changes/flow-tag-object-step/specs/flow-engine/spec.md
+ * @spec openspec/specs/flow-engine/spec.md
  */
 interface TagObjectNodeInterface extends IFlowNode {
 }//end interface

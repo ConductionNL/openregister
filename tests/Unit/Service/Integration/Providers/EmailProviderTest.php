@@ -96,7 +96,6 @@ class EmailProviderTest extends TestCase {
 		$this->provider = new EmailProvider(
 			emailService: $this->emailService,
 			emailLinkService: $this->emailLinkService,
-			appManager: $this->appManager,
 			l10n: $this->l10n,
 		);
 	}//end setUp()
@@ -233,10 +232,11 @@ class EmailProviderTest extends TestCase {
 	}//end testListSetsNoNextCursorOnLastPage()
 
 	public function testCreateDelegatesToEmailLinkService(): void {
-		$link = $this->createMock(EmailLink::class);
-		$link->method('jsonSerialize')->willReturn(
-			['id' => 99, 'objectUuid' => 'obj-uuid', 'mailAccountId' => 5, 'mailMessageId' => 'msg-1']
-		);
+		$link = new EmailLink();
+		$link->setId(99);
+		$link->setObjectUuid('obj-uuid');
+		$link->setMailAccountId(5);
+		$link->setMailMessageId('msg-1');
 
 		$this->emailLinkService->expects($this->once())
 			->method('linkEmail')
@@ -260,8 +260,8 @@ class EmailProviderTest extends TestCase {
 	}//end testCreateDelegatesToEmailLinkService()
 
 	public function testCreateFallsThroughToLegacyMailMessageIdField(): void {
-		$link = $this->createMock(EmailLink::class);
-		$link->method('jsonSerialize')->willReturn(['id' => 7]);
+		$link = new EmailLink();
+		$link->setId(7);
 
 		$this->emailLinkService->expects($this->once())
 			->method('linkEmail')

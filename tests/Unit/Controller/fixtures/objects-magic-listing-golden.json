@@ -35,7 +35,7 @@
     "facets fails": {
         "answer": {
             "@self": {
-                "facet_error": "no facets"
+                "facet_error": "facets-unavailable"
             },
             "results": []
         },

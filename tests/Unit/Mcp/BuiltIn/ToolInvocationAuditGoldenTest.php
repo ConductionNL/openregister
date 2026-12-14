@@ -12,9 +12,9 @@ declare(strict_types=1);
 namespace OCA\OpenRegister\Tests\Unit\Mcp\BuiltIn;
 
 use OCA\OpenRegister\Db\AuditTrail;
-use OCA\OpenRegister\Db\AuditTrail\AuditedObject;
+use OCA\OpenRegister\Kernel\Contracts\Core\AuditedObject;
 use OCA\OpenRegister\Db\AuditTrailMapper;
-use OCA\OpenRegister\Db\AuditTrail\ToolInvocation;
+use OCA\OpenRegister\Kernel\Contracts\Core\ToolInvocation;
 use OCA\OpenRegister\Db\Schema;
 use OCA\OpenRegister\Mcp\AttributeToolScanner;
 use OCA\OpenRegister\Mcp\ToolScanSubject;
@@ -33,8 +33,8 @@ use OCA\OpenRegister\Mcp\BuiltIn\SchemaDerivedToolServices;
  *
  * @covers \OCA\OpenRegister\Mcp\BuiltIn\AttributeToolProvider
  * @covers \OCA\OpenRegister\Mcp\BuiltIn\SchemaDerivedToolProvider
- * @uses \OCA\OpenRegister\Db\AuditTrail\AuditedObject
- * @uses \OCA\OpenRegister\Db\AuditTrail\ToolInvocation
+ * @uses \OCA\OpenRegister\Kernel\Contracts\Core\AuditedObject
+ * @uses \OCA\OpenRegister\Kernel\Contracts\Core\ToolInvocation
  * @uses \OCA\OpenRegister\Db\Schema
  * @uses \OCA\OpenRegister\Db\Schema\ConfigurationEntryRules
  * @uses \OCA\OpenRegister\Db\Schema\ConfigurationValidator
@@ -54,6 +54,7 @@ use OCA\OpenRegister\Mcp\BuiltIn\SchemaDerivedToolServices;
  * @uses \OCA\OpenRegister\Mcp\ToolDescriptorExtras
  * @uses \OCA\OpenRegister\Mcp\ToolDocblock
  * @uses \OCA\OpenRegister\Mcp\ToolScanSubject
+ * @uses \OCA\OpenRegister\Db\AuditTrail
  */
 class ToolInvocationAuditGoldenTest extends TestCase
 {
@@ -81,7 +82,7 @@ class ToolInvocationAuditGoldenTest extends TestCase
                 ['isError' => false, 'id' => 'lead-1'],
                 new AuditedObject(null, null, null, 'lead-1')
             )
-        )->willReturn($this->createMock(AuditTrail::class));
+        )->willReturn(new AuditTrail());
 
         $provider = new AttributeToolProvider(appId: 'pipelinq', entries: $entries, auditTrailMapper: $audit, logger: $logger);
         $provider->invokeTool('pipelinq.createLead', ['score' => 3, 'email' => 'a@example.com', 'company' => 'Ü/co']);
@@ -113,7 +114,7 @@ class ToolInvocationAuditGoldenTest extends TestCase
                     && $invocation->resultSummary['isError'] === false && $invocation->resultSummary['count'] === 0
                     && $invocation->about == new AuditedObject(null, 1, null, null)
             )
-        )->willReturn($this->createMock(AuditTrail::class));
+        )->willReturn(new AuditTrail());
 
         $provider = new SchemaDerivedToolProvider(
         	appId: 'pipelinq',

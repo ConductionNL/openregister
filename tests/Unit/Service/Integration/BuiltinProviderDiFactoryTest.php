@@ -65,6 +65,7 @@ use OCA\OpenRegister\Service\Integration\Providers\SharesProvider;
 use OCA\OpenRegister\Service\Integration\Providers\TalkProvider;
 use OCA\OpenRegister\Service\Integration\Providers\XwikiProvider;
 use OCP\AppFramework\Bootstrap\IRegistrationContext;
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 use Psr\Container\ContainerInterface;
 use ReflectionMethod;
@@ -195,9 +196,8 @@ class BuiltinProviderDiFactoryTest extends TestCase {
 	 * Guard the specific Tier-2 regressions: the three providers whose
 	 * factory closures were the production bug must each build with
 	 * their full constructor satisfied.
-	 *
-	 * @dataProvider tier2ProviderProvider
 	 */
+	#[DataProvider('tier2ProviderProvider')]
 	public function testTier2ProviderFactoriesAreConstructed(string $providerClass): void {
 		$factories = $this->captureFactories();
 		$this->assertArrayHasKey($providerClass, $factories);

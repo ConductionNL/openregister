@@ -17,7 +17,7 @@
  *
  * @link https://OpenRegister.app
  *
- * @spec openspec/changes/redaction-release-safeguards/tasks.md#task-2.2
+ * @spec openspec/changes/archive/2026-12-05-redaction-release-safeguards/tasks.md#task-2.2
  */
 
 declare(strict_types=1);
@@ -40,7 +40,7 @@ final class RedactionRunFingerprint {
 	 *
 	 * @return string A sha256 hex digest.
 	 *
-	 * @spec openspec/changes/redaction-release-safeguards/tasks.md#task-2.2
+	 * @spec openspec/changes/archive/2026-12-05-redaction-release-safeguards/tasks.md#task-2.2
 	 */
 	public static function of(array $detections): string {
 		$lines = [];

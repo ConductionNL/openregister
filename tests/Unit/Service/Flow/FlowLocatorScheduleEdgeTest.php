@@ -5,7 +5,7 @@
  * flow that carries no node graph at all.
  *
  * @category Test
- * @package  Unit\Service\Flow
+ * @package  OCA\OpenRegister\Tests\Unit\Service\Flow
  *
  * @author    Conduction Development Team <dev@conduction.nl>
  * @copyright 2026 Conduction B.V.
@@ -21,8 +21,9 @@
 
 declare(strict_types=1);
 
-namespace Unit\Service\Flow;
+namespace OCA\OpenRegister\Tests\Unit\Service\Flow;
 
+use OCA\OpenRegister\Tests\Unit\Support\OneServiceContainer;
 use OCA\OpenRegister\Db\Flow;
 use OCA\OpenRegister\Db\FlowMapperInterface;
 use OCA\OpenRegister\Db\FlowTriggerMapperInterface;
@@ -77,7 +78,7 @@ class FlowLocatorScheduleEdgeTest extends TestCase {
 				$this->createMock(FlowTriggerMapperInterface::class),
 				$this->createMock(FlowVersionMapperInterface::class)
 			),
-			$this->createMock(ObjectOperationsInterface::class),
+			new OneServiceContainer(ObjectOperationsInterface::class, $this->createMock(ObjectOperationsInterface::class)),
 			$this->logger
 		);
 	}//end locator()

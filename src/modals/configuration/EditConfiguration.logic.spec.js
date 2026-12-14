@@ -171,7 +171,7 @@ describe('EditConfiguration opening', () => {
 		expect(vm.selectedApplication).toEqual({ uuid: 'app-1', name: 'App' })
 		expect(vm.selectedType.value).toBe('manual')
 		expect(vm.selectedSourceType.value).toBe('url')
-		expect(vm.selectedNotificationGroups).toStrictEqual([{ value: 'users', label: 'All Users' }])
+		expect(vm.selectedNotificationGroups).toStrictEqual([{ value: 'users', label: 'All users' }])
 		expect(vm.loadLinkedSelection).toHaveBeenCalledTimes(7)
 	})
 
@@ -183,13 +183,43 @@ describe('EditConfiguration opening', () => {
 		expect(vm.selectedApplication).toBeNull()
 	})
 
+	it('starts a new configuration with no description and no linked entities', async () => {
+		const vm = modal({ searchAllEntities: jest.fn() })
+		await EditConfiguration.created.call(vm)
+		expect(configurationStore.configurationItem).toMatchObject({
+			description: null,
+			app: '',
+			application: '',
+			owner: '',
+			organisation: null,
+			registers: [],
+			schemas: [],
+			objects: [],
+			sources: [],
+			agents: [],
+			views: [],
+		})
+	})
+
+	it('leaves the application, source type and groups alone when the item has none', () => {
+		const vm = modal()
+		vm.selectedApplication = 'kept-app'
+		vm.selectedSourceType = 'kept-source'
+		vm.selectedNotificationGroups = ['kept-group']
+		vm.loadSettingsSelections({ notificationGroups: 'users' })
+		expect(vm.selectedApplication).toBe('kept-app')
+		expect(vm.selectedSourceType).toBe('kept-source')
+		expect(vm.selectedNotificationGroups).toEqual(['kept-group'])
+		expect(vm.selectedType.value).toBe('default')
+	})
+
 	it('fetches the linked entities by id', async () => {
 		global.fetch.mockImplementation(async (url) => ({ json: async () => ({ url }) }))
 		const vm = modal()
 		await vm.loadLinkedSelection({ registers: [1, 2] }, { key: 'registers', target: 'selectedRegisters', loading: 'loadingRegisters' })
 		expect(vm.selectedRegisters).toEqual([
-			{ url: '/index.php/apps/openregister/api/registers/1' },
-			{ url: '/index.php/apps/openregister/api/registers/2' },
+			{ url: '/index.php/apps/openregister/api/v1/registers/1' },
+			{ url: '/index.php/apps/openregister/api/v1/registers/2' },
 		])
 		expect(vm.loadingRegisters).toBe(false)
 	})

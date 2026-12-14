@@ -32,6 +32,9 @@ use Throwable;
  * @uses   \OCA\OpenRegister\Db\LikeOperator
  * @uses   \OCA\OpenRegister\Service\ObjectSource\DbalStatement
  * @uses   \OCA\OpenRegister\Service\ObjectSource\DbalWriteException
+ * @uses   \OCA\OpenRegister\Db\LikeOperators
+ * @uses   \OCA\OpenRegister\Service\ObjectSource\DbalAggregator
+ * @uses   \OCA\OpenRegister\Service\ObjectSource\DbalListClauses
  */
 class DbalObjectSourceProviderPredicateGoldenTest extends TestCase {
 
@@ -66,7 +69,7 @@ class DbalObjectSourceProviderPredicateGoldenTest extends TestCase {
 		}
 
 		$expected = json_decode((string) file_get_contents(self::FIXTURE), true);
-		$this->assertSame(expected: $expected, actual: json_decode((string) json_encode($actual), true));
+		$this->assertSame($expected, json_decode((string) json_encode($actual), true));
 	}//end testScenariosMatchTheGolden()
 
 	/**

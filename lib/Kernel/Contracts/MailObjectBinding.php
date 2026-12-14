@@ -24,7 +24,7 @@ namespace OCA\OpenRegister\Kernel\Contracts;
  * The object, its register and schema, and who sends: enough to write the
  * outbound email link of a sent mail.
  *
- * @spec openspec/changes/reply-threading-by-headers/specs/integration-email/spec.md
+ * @spec openspec/specs/integration-email/spec.md
  */
 final class MailObjectBinding {
 
@@ -52,7 +52,7 @@ final class MailObjectBinding {
 	 *
 	 * @return self|null The binding.
 	 *
-	 * @spec openspec/changes/reply-threading-by-headers/specs/integration-email/spec.md
+	 * @spec openspec/specs/integration-email/spec.md
 	 */
 	public static function fromObjectJson(array $json, string $linkedBy): ?self {
 		$self = ($json['@self'] ?? []);

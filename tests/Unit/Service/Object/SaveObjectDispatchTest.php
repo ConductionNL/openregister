@@ -39,6 +39,8 @@ use OCA\OpenRegister\Db\ObjectEntity;
 use OCA\OpenRegister\Db\Register;
 use OCA\OpenRegister\Db\Schema;
 use OCA\OpenRegister\Service\Object\SaveObject;
+use OCA\OpenRegister\Service\Object\SaveObject\SaveObjectRecords;
+use OCA\OpenRegister\Service\Object\SaveObject\SaveObjectRuntime;
 use OCA\OpenRegister\Service\ObjectSource\ObjectSourceRegistry;
 use OCA\OpenRegister\Service\ObjectSource\WritableObjectSourceProvider;
 use PHPUnit\Framework\TestCase;
@@ -194,9 +196,16 @@ class SaveObjectDispatchTest extends TestCase {
 		$reflection = new ReflectionClass(SaveObject::class);
 		$service = $reflection->newInstanceWithoutConstructor();
 		foreach ([
-			'objectSourceRegistry' => $registry,
+			'runtime' => new SaveObjectRuntime(
+				cacheHandler: $this->createMock(originalClassName: \OCA\OpenRegister\Service\Object\CacheHandlerInterface::class),
+				objectSourceRegistry: $registry
+			),
 			'logger' => new NullLogger(),
-			'auditTrailMapper' => $this->createMock(AuditTrailMapper::class),
+			'records' => new SaveObjectRecords(
+				auditTrailMapper: $this->createMock(originalClassName: AuditTrailMapper::class),
+				settingsService: $this->createMock(originalClassName: \OCA\OpenRegister\Service\SettingsServiceInterface::class),
+				tmloService: $this->createMock(originalClassName: \OCA\OpenRegister\Kernel\Contracts\Core\ObjectArchivalMetadataInterface::class)
+			),
 		] as $property => $value
 		) {
 			$prop = $reflection->getProperty($property);

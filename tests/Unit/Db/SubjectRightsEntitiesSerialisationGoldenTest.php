@@ -23,6 +23,7 @@ use DateTime;
 use OCA\OpenRegister\Db\ErasurePreview;
 use OCA\OpenRegister\Db\SubjectExport;
 use OCP\AppFramework\Db\Entity;
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 
 /**
@@ -72,9 +73,8 @@ final class SubjectRightsEntitiesSerialisationGoldenTest extends TestCase {
 	 * @param class-string<Entity> $class The entity.
 	 *
 	 * @return void
-	 *
-	 * @dataProvider entities
 	 */
+	#[DataProvider('entities')]
 	public function testFieldTypesAndSerialisedShape(string $class): void {
 		$golden = json_decode((string) file_get_contents(__DIR__ . '/fixtures/subjectRightsEntitiesSerialisationGoldenTest.json'), true)[$class];
 

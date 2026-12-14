@@ -32,6 +32,7 @@ namespace OCA\OpenRegister\Tests\Unit\Service\TextExtraction;
 use DOMDocument;
 use DOMElement;
 use OCA\OpenRegister\Files\Service\TextExtraction\DocumentStyleMap;
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 
 /**
@@ -133,9 +134,7 @@ class DocumentStyleMapGoldenTest extends TestCase {
 			. '</w:numbering>';
 	}//end numberingXml()
 
-	/**
-	 * @dataProvider cases
-	 */
+	#[DataProvider('cases')]
 	public function testDocumentStyleMapMatchesGolden(string $name): void {
 		$recorded = $this->record(parts: $name);
 

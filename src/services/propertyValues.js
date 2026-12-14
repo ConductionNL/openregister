@@ -8,6 +8,7 @@
  */
 
 import { dateToString } from './dateUtils.js'
+import { isGeoProperty } from './geo/mapData.js'
 
 /**
  * Look a key up in a table of own properties only.
@@ -38,6 +39,11 @@ const DEFAULT_VALUES = {
  * @spec exclude client-side helper for the record modal's property table
  */
 export function defaultValueFor(property) {
+	// A geometry not drawn yet is no geometry: `{}` is not valid GeoJSON and
+	// the server refuses it on save (geo-metadata-kaart, REQ-GEOMAP-001).
+	if (isGeoProperty(property)) {
+		return null
+	}
 	const make = lookup(DEFAULT_VALUES, property.type, () => '')
 	return make(property)
 }
@@ -50,9 +56,32 @@ export function defaultValueFor(property) {
  * @spec exclude client-side date validation helper
  */
 export function isValidDate(value) {
-	if (!value) return false
+	// `new Date(true)` is a valid date (1 ms after the epoch): a yes or no
+	// value is never a date.
+	if (!value || typeof value === 'boolean') return false
 	const date = new Date(value)
 	return date instanceof Date && !isNaN(date)
+}
+
+const ISO_DATE_PREFIX = /^\d{4}-\d{2}-\d{2}(?:$|[T ])/
+
+/**
+ * Whether the record modal shows a value as a date.
+ *
+ * A property with a date or date-time format shows any parseable value as a
+ * date. Without that format only an ISO 8601 date string does: a number (an
+ * id, a count, a relation such as `applicant_id: 1`) or a free-text string
+ * stays as written, instead of turning into a date near the epoch (#2722).
+ *
+ * @param {unknown} value The value to show.
+ * @param {object} [property] The schema property, when the schema has one.
+ * @return {boolean}
+ * @spec exclude client-side display helper for the record modal's property table
+ */
+export function displaysAsDate(value, property) {
+	const format = property?.format
+	if (format === 'date' || format === 'date-time') return isValidDate(value)
+	return typeof value === 'string' && ISO_DATE_PREFIX.test(value) && isValidDate(value)
 }
 
 /**

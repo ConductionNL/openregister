@@ -15,7 +15,7 @@
  *
  * @link https://OpenRegister.app
  *
- * @spec openspec/changes/local-changes-to-app-shipped-configuration/specs/schema-import/spec.md
+ * @spec openspec/specs/schema-import/spec.md
  */
 
 declare(strict_types=1);
@@ -27,7 +27,7 @@ namespace OCA\OpenRegister\Service\ShippedBaseline;
  *
  * Callers depend on this interface, not on the class.
  *
- * @spec openspec/changes/local-changes-to-app-shipped-configuration/specs/schema-import/spec.md
+ * @spec openspec/specs/schema-import/spec.md
  */
 interface ShippedConflictServiceInterface {
 
@@ -39,7 +39,7 @@ interface ShippedConflictServiceInterface {
 	 * @return array<string, mixed> The pending conflicts (`conflicts`: `{path, shipped, live}` each) and
 	 *                              the release that reported them (`schema`, `schemaId`, `app`, `appVersion`, `recordedAt`).
 	 *
-	 * @spec openspec/changes/local-changes-to-app-shipped-configuration/specs/schema-import/spec.md#requirement-an-upgrade-never-silently-discards-a-local-change-req-lca-003
+	 * @spec openspec/specs/schema-import/spec.md#requirement-an-upgrade-never-silently-discards-a-local-change-req-lca-003
 	 */
 	public function pending(string|int $schema): array;
 
@@ -54,7 +54,7 @@ interface ShippedConflictServiceInterface {
 	 * @return array{applied: bool, reason: string, schema: string, schemaId: int|null, path: string, from: mixed, to: mixed}
 	 *         The outcome.
 	 *
-	 * @spec openspec/changes/local-changes-to-app-shipped-configuration/specs/schema-import/spec.md#requirement-an-upgrade-never-silently-discards-a-local-change-req-lca-003
+	 * @spec openspec/specs/schema-import/spec.md#requirement-an-upgrade-never-silently-discards-a-local-change-req-lca-003
 	 */
 	public function accept(string|int $schema, string $path): array;
 }//end interface

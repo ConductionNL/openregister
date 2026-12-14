@@ -15,7 +15,7 @@
  *
  * @link https://conduction.nl
  *
- * @spec openspec/changes/scoped-api-tokens/specs/auth-system/spec.md#requirement-the-effective-grant-is-visible-and-writes-name-the-token
+ * @spec openspec/specs/auth-system/spec.md#requirement-the-effective-grant-is-visible-and-writes-name-the-token
  */
 
 // phpcs:disable PEAR.Commenting.FunctionComment.Missing -- arrange/act/assert PHPUnit conventions.
@@ -23,7 +23,7 @@
 
 declare(strict_types=1);
 
-namespace Unit\Controller;
+namespace OCA\OpenRegister\Tests\Unit\Controller;
 
 use DateTimeImmutable;
 use OCA\OpenRegister\Controller\WhoamiController;
@@ -138,7 +138,7 @@ class WhoamiControllerTest extends TestCase {
 	}//end testAnyAuthenticatedCallerMayAskForThemselves()
 
 	public function testTheRouteIsAGet(): void {
-		$routes = require __DIR__ . '/../../../appinfo/routes.php';
+		$routes = \OCA\OpenRegister\Middleware\Support\ApiPathAliases::expanded(routes: require __DIR__ . '/../../../appinfo/routes.php');
 		$found = array_values(array_filter($routes['routes'], static fn (array $route): bool => $route['name'] === 'whoami#show'));
 
 		$this->assertSame(['/api/whoami'], array_values(array_unique(array_map(static fn (array $route): string => preg_replace('#^/api/v\d+/#', '/api/', $route['url']), $found))));

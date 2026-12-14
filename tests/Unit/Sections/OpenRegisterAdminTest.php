@@ -1,6 +1,6 @@
 <?php
 
-namespace Unit\Sections;
+namespace OCA\OpenRegister\Tests\Unit\Sections;
 
 use OCA\OpenRegister\Sections\OpenRegisterAdmin;
 use OCP\IL10N;

@@ -39,6 +39,9 @@ use Psr\Log\LoggerInterface;
  * @covers \OCA\OpenRegister\Service\TmloService
  * @uses \OCA\OpenRegister\Db\ObjectEntity
  * @uses \OCA\OpenRegister\Db\RegisterSchema
+ * @uses \OCA\OpenRegister\Db\JsonArrayColumn
+ * @uses \OCA\OpenRegister\Db\Register
+ * @uses \OCA\OpenRegister\Db\Schema
  */
 class TmloServiceTest extends TestCase {
 
@@ -92,9 +95,8 @@ class TmloServiceTest extends TestCase {
 	 * @return void
 	 */
 	public function testIsTmloEnabledTrue(): void {
-		$register = $this->createMock(Register::class);
-		$register->method('getConfiguration')
-			->willReturn(['tmloEnabled' => true]);
+		$register = new Register();
+		$register->setConfiguration(['tmloEnabled' => true]);
 
 		$this->assertTrue($this->service->isTmloEnabled($register));
 	}//end testIsTmloEnabledTrue()
@@ -105,9 +107,8 @@ class TmloServiceTest extends TestCase {
 	 * @return void
 	 */
 	public function testIsTmloEnabledFalse(): void {
-		$register = $this->createMock(Register::class);
-		$register->method('getConfiguration')
-			->willReturn([]);
+		$register = new Register();
+		$register->setConfiguration([]);
 
 		$this->assertFalse($this->service->isTmloEnabled($register));
 	}//end testIsTmloEnabledFalse()
@@ -118,9 +119,8 @@ class TmloServiceTest extends TestCase {
 	 * @return void
 	 */
 	public function testIsTmloEnabledExplicitlyFalse(): void {
-		$register = $this->createMock(Register::class);
-		$register->method('getConfiguration')
-			->willReturn(['tmloEnabled' => false]);
+		$register = new Register();
+		$register->setConfiguration(['tmloEnabled' => false]);
 
 		$this->assertFalse($this->service->isTmloEnabled($register));
 	}//end testIsTmloEnabledExplicitlyFalse()
@@ -131,13 +131,11 @@ class TmloServiceTest extends TestCase {
 	 * @return void
 	 */
 	public function testPopulateDefaultsSetsArchiefstatusActief(): void {
-		$register = $this->createMock(Register::class);
-		$register->method('getConfiguration')
-			->willReturn(['tmloEnabled' => true]);
+		$register = new Register();
+		$register->setConfiguration(['tmloEnabled' => true]);
 
-		$schema = $this->createMock(Schema::class);
-		$schema->method('getConfiguration')
-			->willReturn([]);
+		$schema = new Schema();
+		$schema->setConfiguration([]);
 
 		$object = new ObjectEntity();
 
@@ -153,19 +151,19 @@ class TmloServiceTest extends TestCase {
 	 * @return void
 	 */
 	public function testPopulateDefaultsMergesSchemaDefaults(): void {
-		$register = $this->createMock(Register::class);
-		$register->method('getConfiguration')
-			->willReturn(['tmloEnabled' => true]);
+		$register = new Register();
+		$register->setConfiguration(['tmloEnabled' => true]);
 
-		$schema = $this->createMock(Schema::class);
-		$schema->method('getConfiguration')
-			->willReturn([
+
+		$schema = new Schema();
+		$schema->setConfiguration([
 				'tmloDefaults' => [
 					'classification' => '1.1',
 					'archiefnominatie' => 'vernietigen',
 					'bewaarTermijn' => 'P7Y',
 				],
 			]);
+
 
 		$object = new ObjectEntity();
 
@@ -184,13 +182,11 @@ class TmloServiceTest extends TestCase {
 	 * @return void
 	 */
 	public function testPopulateDefaultsDoesNotOverrideExplicitValues(): void {
-		$register = $this->createMock(Register::class);
-		$register->method('getConfiguration')
-			->willReturn(['tmloEnabled' => true]);
+		$register = new Register();
+		$register->setConfiguration(['tmloEnabled' => true]);
 
-		$schema = $this->createMock(Schema::class);
-		$schema->method('getConfiguration')
-			->willReturn([
+		$schema = new Schema();
+		$schema->setConfiguration([
 				'tmloDefaults' => [
 					'classification' => '1.1',
 				],
@@ -211,11 +207,10 @@ class TmloServiceTest extends TestCase {
 	 * @return void
 	 */
 	public function testPopulateDefaultsSkipsWhenDisabled(): void {
-		$register = $this->createMock(Register::class);
-		$register->method('getConfiguration')
-			->willReturn(['tmloEnabled' => false]);
+		$register = new Register();
+		$register->setConfiguration(['tmloEnabled' => false]);
 
-		$schema = $this->createMock(Schema::class);
+		$schema = new Schema();
 		$object = new ObjectEntity();
 
 		$result = $this->service->populateDefaults($object, new RegisterSchema(register: $register, schema: $schema));
@@ -230,17 +225,17 @@ class TmloServiceTest extends TestCase {
 	 * @return void
 	 */
 	public function testPopulateDefaultsCalculatesArchiefactiedatum(): void {
-		$register = $this->createMock(Register::class);
-		$register->method('getConfiguration')
-			->willReturn(['tmloEnabled' => true]);
+		$register = new Register();
+		$register->setConfiguration(['tmloEnabled' => true]);
 
-		$schema = $this->createMock(Schema::class);
-		$schema->method('getConfiguration')
-			->willReturn([
+
+		$schema = new Schema();
+		$schema->setConfiguration([
 				'tmloDefaults' => [
 					'bewaarTermijn' => 'P1Y',
 				],
 			]);
+
 
 		$object = new ObjectEntity();
 
@@ -439,14 +434,14 @@ class TmloServiceTest extends TestCase {
 	 * @return void
 	 */
 	public function testGetSchemaDefaults(): void {
-		$schema = $this->createMock(Schema::class);
-		$schema->method('getConfiguration')
-			->willReturn([
+		$schema = new Schema();
+		$schema->setConfiguration([
 				'tmloDefaults' => [
 					'classification' => '1.1',
 					'bewaarTermijn' => 'P5Y',
 				],
 			]);
+
 
 		$defaults = $this->service->getSchemaDefaults($schema);
 
@@ -460,9 +455,8 @@ class TmloServiceTest extends TestCase {
 	 * @return void
 	 */
 	public function testGetSchemaDefaultsEmpty(): void {
-		$schema = $this->createMock(Schema::class);
-		$schema->method('getConfiguration')
-			->willReturn([]);
+		$schema = new Schema();
+		$schema->setConfiguration([]);
 
 		$defaults = $this->service->getSchemaDefaults($schema);
 

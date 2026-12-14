@@ -6,7 +6,7 @@ exports[`LogIntegrity.verifyChain verifies a broken chain 1`] = `
   "events": [
     [
       "get",
-      "/gen/apps/openregister/api/audit-trails/verify",
+      "/gen/apps/openregister/api/v1/audit-trails/verify",
       true,
       "",
       null,
@@ -34,7 +34,7 @@ exports[`LogIntegrity.verifyChain verifies a failed request 1`] = `
   "events": [
     [
       "get",
-      "/gen/apps/openregister/api/audit-trails/verify",
+      "/gen/apps/openregister/api/v1/audit-trails/verify",
       true,
       "",
       null,
@@ -57,7 +57,7 @@ exports[`LogIntegrity.verifyChain verifies a failed status reload 1`] = `
   "events": [
     [
       "get",
-      "/gen/apps/openregister/api/audit-trails/verify",
+      "/gen/apps/openregister/api/v1/audit-trails/verify",
       true,
       "",
       null,
@@ -88,7 +88,7 @@ exports[`LogIntegrity.verifyChain verifies an intact chain 1`] = `
   "events": [
     [
       "get",
-      "/gen/apps/openregister/api/audit-trails/verify",
+      "/gen/apps/openregister/api/v1/audit-trails/verify",
       true,
       "",
       null,

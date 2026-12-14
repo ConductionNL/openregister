@@ -31,12 +31,20 @@ const openBranches = new Map()
  * @spec openspec/changes/records-tree-view/specs/saved-search-views/spec.md#requirement-a-saved-view-can-present-hierarchical-records-as-a-tree
  */
 export function hierarchyParentField(schema) {
-	const block = schema?.configuration?.[HIERARCHY_ANNOTATION]
-	if (!block || typeof block !== 'object') {
-		return null
-	}
-	const parent = String(block.parent ?? block.parentField ?? '').trim()
+	const block = hierarchyBlock(schema)
+	const parent = String(block?.parent ?? block?.parentField ?? '').trim()
 	return parent === '' ? null : parent
+}
+
+/**
+ * The hierarchy annotation of a schema, when it is an object.
+ *
+ * @param {object|null} schema The schema.
+ * @return {object|null} The annotation block.
+ */
+function hierarchyBlock(schema) {
+	const block = schema?.configuration?.[HIERARCHY_ANNOTATION]
+	return block && typeof block === 'object' ? block : null
 }
 
 /**
@@ -87,27 +95,58 @@ export function recordId(object) {
  * @spec openspec/changes/records-tree-view/specs/saved-search-views/spec.md#requirement-a-saved-view-can-present-hierarchical-records-as-a-tree
  */
 export function treeNodes(objects, config = {}) {
-	const labelField = config.labelField || ''
-	const fields = Array.isArray(config.fields) ? config.fields : []
-
+	const presentation = {
+		labelField: config.labelField || '',
+		fields: Array.isArray(config.fields) ? config.fields : [],
+	}
 	return (objects || [])
-		.map((object) => {
-			const id = recordId(object)
-			const childCount = Number(object?.['@self']?.childCount ?? 0) || 0
-			const label = labelOf(object, labelField) || id
-			return {
-				id,
-				label,
-				childCount,
-				parentHidden: object?.['@self']?.parentHidden === true,
-				details: fields
-					.filter((field) => object?.[field] !== undefined && object?.[field] !== null && object?.[field] !== '')
-					.map((field) => ({ field, value: displayValue(object[field]) })),
-				object,
-				children: childCount > 0 ? [placeholder(id)] : [],
-			}
-		})
+		.map((object) => treeNode(object, presentation))
 		.filter((node) => node.id !== '')
+}
+
+/**
+ * One record as a tree node.
+ *
+ * @param {object} object The record.
+ * @param {object} presentation `labelField` (string) and `fields` (array).
+ * @return {object} The node.
+ */
+function treeNode(object, presentation) {
+	const id = recordId(object)
+	const self = object?.['@self']
+	const childCount = Number(self?.childCount ?? 0) || 0
+	return {
+		id,
+		label: labelOf(object, presentation.labelField) || id,
+		childCount,
+		parentHidden: self?.parentHidden === true,
+		details: nodeDetails(object, presentation.fields),
+		object,
+		children: childCount > 0 ? [placeholder(id)] : [],
+	}
+}
+
+/**
+ * The detail fields of a record that hold a value, as text.
+ *
+ * @param {object} object The record.
+ * @param {Array<string>} fields The view's detail fields.
+ * @return {Array<object>} `{ field, value }` per filled field.
+ */
+function nodeDetails(object, fields) {
+	return fields
+		.filter((field) => isFilled(object?.[field]))
+		.map((field) => ({ field, value: displayValue(object[field]) }))
+}
+
+/**
+ * Whether a field value is worth showing.
+ *
+ * @param {string|number|boolean|object|Array|null|undefined} value The value.
+ * @return {boolean}
+ */
+function isFilled(value) {
+	return value !== undefined && value !== null && value !== ''
 }
 
 /**
@@ -140,16 +179,32 @@ export function needsBranch(node) {
  * @spec openspec/changes/records-tree-view/specs/saved-search-views/spec.md#requirement-a-saved-view-can-present-hierarchical-records-as-a-tree
  */
 export function withChildren(nodes, id, children) {
-	return (nodes || []).map((node) => {
-		if (node.id === id) {
-			return { ...node, children }
-		}
-		if (Array.isArray(node.children) && node.children.length > 0 && !needsBranch(node)) {
-			const next = withChildren(node.children, id, children)
-			return next === node.children ? node : { ...node, children: next }
-		}
+	return (nodes || []).map((node) => (node.id === id ? { ...node, children } : withChildrenBelow(node, { id, children })))
+}
+
+/**
+ * A node with a loaded branch put in place somewhere below it.
+ *
+ * @param {object} node The node.
+ * @param {object} branch `id` of the loaded node and its `children`.
+ * @return {object} The node, or a copy when the branch lies below it.
+ */
+function withChildrenBelow(node, branch) {
+	if (!hasLoadedChildren(node)) {
 		return node
-	})
+	}
+	const next = withChildren(node.children, branch.id, branch.children)
+	return next === node.children ? node : { ...node, children: next }
+}
+
+/**
+ * Whether a node has children that are loaded.
+ *
+ * @param {object} node The node.
+ * @return {boolean}
+ */
+function hasLoadedChildren(node) {
+	return Array.isArray(node.children) && node.children.length > 0 && !needsBranch(node)
 }
 
 /**
@@ -242,8 +297,15 @@ function displayValue(value) {
 	if (Array.isArray(value)) {
 		return value.map(displayValue).join(', ')
 	}
-	if (typeof value === 'object') {
-		return String(value.name ?? value.title ?? value.id ?? JSON.stringify(value))
-	}
-	return String(value)
+	return typeof value === 'object' ? objectText(value) : String(value)
+}
+
+/**
+ * An object value as text: its name, title or id, else its JSON.
+ *
+ * @param {object} value The value.
+ * @return {string} The text.
+ */
+function objectText(value) {
+	return String(value.name ?? value.title ?? value.id ?? JSON.stringify(value))
 }

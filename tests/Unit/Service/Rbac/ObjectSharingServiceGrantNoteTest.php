@@ -15,7 +15,7 @@
  *
  * @link https://www.OpenRegister.nl
  *
- * @spec openspec/changes/platform-share-provider/specs/platform-share-provider/spec.md
+ * @spec openspec/specs/platform-share-provider/spec.md
  */
 
 declare(strict_types=1);
@@ -23,7 +23,7 @@ declare(strict_types=1);
 namespace OCA\OpenRegister\Tests\Unit\Service\Rbac;
 
 use OCA\OpenRegister\Db\ObjectEntity;
-use OCA\OpenRegister\Service\File\FolderManagementHandler;
+use OCA\OpenRegister\Kernel\Contracts\Core\ObjectFolderLookupInterface;
 use OCA\OpenRegister\Service\Rbac\GrantManageGuard;
 use OCA\OpenRegister\Service\Rbac\GrantRequest;
 use OCA\OpenRegister\Service\Rbac\GrantTerms;
@@ -36,12 +36,14 @@ use OCA\OpenRegister\Service\Rbac\ObjectShareSurface;
 use OCA\OpenRegister\Service\Rbac\ObjectSharingContext;
 use OCA\OpenRegister\Service\Rbac\ObjectSharingService;
 use OCA\OpenRegister\Service\Rbac\OrganisationSpecialRights;
+use OCA\OpenRegister\Service\Rbac\ShareGrantAttributes;
 use OCA\OpenRegister\Service\Rbac\SharerFolderAccess;
 use OCP\Files\Folder;
 use OCP\IGroupManager;
 use OCP\IUser;
 use OCP\IUserSession;
 use OCP\Share\IManager;
+use OCP\Share\IAttributes;
 use OCP\Share\IShare;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
@@ -52,6 +54,17 @@ use Psr\Log\NullLogger;
  *
  * @covers \OCA\OpenRegister\Service\Rbac\ObjectSharingService
  * @covers \OCA\OpenRegister\Service\Rbac\GrantTerms
+ * @uses \OCA\OpenRegister\Service\Rbac\GrantCaller
+ * @uses \OCA\OpenRegister\Service\Rbac\GrantManageGuard
+ * @uses \OCA\OpenRegister\Service\Rbac\GrantRequest
+ * @uses \OCA\OpenRegister\Service\Rbac\GrantedPrincipal
+ * @uses \OCA\OpenRegister\Service\Rbac\ObjectGrantRecords
+ * @uses \OCA\OpenRegister\Service\Rbac\ObjectScopeResolver
+ * @uses \OCA\OpenRegister\Service\Rbac\ObjectShareSurface
+ * @uses \OCA\OpenRegister\Service\Rbac\ObjectShareGrantParts
+ * @uses \OCA\OpenRegister\Service\Rbac\ObjectSharingContext
+ * @uses \OCA\OpenRegister\Service\Rbac\ShareGrantAttributes
+ * @uses   \OCA\OpenRegister\Db\ObjectEntity
  */
 final class ObjectSharingServiceGrantNoteTest extends TestCase {
 
@@ -69,7 +82,7 @@ final class ObjectSharingServiceGrantNoteTest extends TestCase {
 		$session->method('getUser')->willReturn($user);
 		$groups = $this->createMock(IGroupManager::class);
 		$groups->method('getUserGroupIds')->willReturn([]);
-		$folders = $this->createMock(FolderManagementHandler::class);
+		$folders = $this->createMock(ObjectFolderLookupInterface::class);
 		$folders->method('getObjectFolder')->willReturn($this->createMock(Folder::class));
 
 		$this->share = $this->createMock(IShare::class);
@@ -115,5 +128,29 @@ final class ObjectSharingServiceGrantNoteTest extends TestCase {
 		$this->assertSame('Zie bijlage', $dated->note);
 		$this->assertSame(3, $dated->permissions);
 		$this->assertSame('2026-12-31', $dated->expiresAt?->format('Y-m-d'));
+	}
+	public function testOnlyNonEmptyStringVerbsAreStoredEachOnce(): void {
+		$attributes = $this->createMock(IAttributes::class);
+		$attributes->expects($this->once())->method('setAttribute')
+			->with(ShareGrantAttributes::VERB_ATTRIBUTE_SCOPE, ShareGrantAttributes::VERB_ATTRIBUTE_KEY, '["approve","sign"]');
+		$this->share->method('getAttributes')->willReturn(null);
+		$this->share->method('newAttributes')->willReturn($attributes);
+		$this->share->expects($this->once())->method('setAttributes')->with($attributes);
+
+		$grant = $this->sharing->grantWithTerms(
+			object: $this->record,
+			request: new GrantRequest(type: 'user', shareWith: 'tvisser', terms: new GrantTerms(permissions: 1, verbs: ['approve', '', '  ', 7, 'sign', 'approve']))
+		);
+
+		$this->assertSame(['approve', '', '  ', 7, 'sign', 'approve'], $grant['verbs'], 'the grant reports the verbs as asked');
+	}
+
+	public function testNoUsableVerbTouchesNoAttributes(): void {
+		$this->share->expects($this->never())->method('setAttributes');
+
+		$this->sharing->grantWithTerms(
+			object: $this->record,
+			request: new GrantRequest(type: 'user', shareWith: 'tvisser', terms: new GrantTerms(permissions: 1, verbs: ['', null]))
+		);
 	}
 }

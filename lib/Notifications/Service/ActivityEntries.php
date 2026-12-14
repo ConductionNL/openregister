@@ -201,7 +201,7 @@ class ActivityEntries {
 		return (string)$this->links->resolver->resolveUrl(
 			registerId: (int)$registerId,
 			schemaId: (int)$schemaId,
-			objectData: (($object->getObject() ?? []) + ['uuid' => $uuid, 'id' => $uuid])
+			objectData: ($object->getObject() + ['uuid' => $uuid, 'id' => $uuid])
 		);
 	}//end ownedLink()
 

@@ -24,7 +24,7 @@ declare(strict_types=1);
 // phpcs:disable PEAR.Commenting.FunctionComment.Missing -- arrange/act/assert PHPUnit conventions.
 // phpcs:disable CustomSniffs.Functions.NamedParameters.RequireNamedParameters -- PHPUnit assertion helpers use positional args.
 
-namespace Unit\Service\GraphQL;
+namespace OCA\OpenRegister\Tests\Unit\Service\GraphQL;
 
 use GraphQL\Error\Error;
 use OCA\OpenRegister\Db\Register;
@@ -59,8 +59,17 @@ use Psr\Log\LoggerInterface;
  * @uses \OCA\OpenRegister\Db\Register
  * @uses \OCA\OpenRegister\Db\Schema
  * @uses \OCA\OpenRegister\Search\Service\Aggregation\TimeseriesRequestValidator
+ * @uses \OCA\OpenRegister\Service\Object\PermissionCheckOptions
+ * @uses \OCA\OpenRegister\Service\Object\TranslationScope
+ * @uses \OCA\OpenRegister\Service\Rbac\ExplicitReveal
+ * @uses \OCA\OpenRegister\Db\Register\RegisterSchemaIds
+ * @uses \OCA\OpenRegister\Service\Rbac\ExplicitRevealRules
  *
- * @spec openspec/changes/operate-admin-query-console/specs/admin-query-console/spec.md
+ * @spec openspec/specs/admin-query-console/spec.md
+ * @uses \OCA\OpenRegister\Contract\ObjectSelection
+ * @uses \OCA\OpenRegister\Contract\SearchOptions
+ * @uses \OCA\OpenRegister\Service\Object\ReadScope
+ * @uses \OCA\OpenRegister\Service\Rbac\ExplicitRevealMasks
  */
 class GraphQLResolverBoundedTest extends TestCase {
 
@@ -108,7 +117,7 @@ class GraphQLResolverBoundedTest extends TestCase {
 
 		return new GraphQLResolver(
 			new GraphQLResolverObjects($this->createMock(GetObject::class), $this->objects, $this->createMock(RelationHandler::class), $registers),
-			new GraphQLResolverRights($this->createMock(PermissionHandler::class), $rbac),
+			new GraphQLResolverRights($this->createMock(PermissionHandler::class), $rbac, new \OCA\OpenRegister\Service\Rbac\ExplicitRevealMasks()),
 			new GraphQLResolverShaping($translations, new ListAggregations(runner: $this->createMock(AggregationRunner::class), validator: new TimeseriesRequestValidator())),
 			$this->createMock(LoggerInterface::class)
 		);

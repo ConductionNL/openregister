@@ -25,7 +25,7 @@ namespace OCA\OpenRegister\Service\Configuration;
 use OCA\OpenRegister\Kernel\Contracts\LinkedTaskDraft;
 use OCA\OpenRegister\Kernel\Contracts\ObjectRef;
 use OCA\OpenRegister\Kernel\Contracts\Value\NoteDraft;
-use OCA\OpenRegister\Service\FileWriterInterface;
+use OCA\OpenRegister\Kernel\Contracts\Core\StoredFileWriterInterface;
 use OCA\OpenRegister\Service\File\FileUpload;
 use OCA\OpenRegister\Service\File\FileTarget;
 use OCA\OpenRegister\Kernel\Contracts\NoteServiceInterface;
@@ -42,9 +42,9 @@ final class SeedRelatedItems
 {
 
 	/**
-	 * @var FileWriterInterface|null Writes the seed files, when present.
+	 * @var StoredFileWriterInterface|null Writes the seed files, when present.
 	 */
-	private ?FileWriterInterface $fileService = null;
+	private ?StoredFileWriterInterface $fileService = null;
 
 	/**
 	 * @var NoteServiceInterface|null Writes the seed notes, when present.
@@ -68,13 +68,13 @@ final class SeedRelatedItems
 	/**
 	 * Set the service that writes seed files.
 	 *
-	 * @param FileWriterInterface|null $fileService The file service.
+	 * @param StoredFileWriterInterface|null $fileService The file service.
 	 *
 	 * @return void
 	 *
 	 * @spec openspec/specs/data-import-export/spec.md
 	 */
-	public function useFileService(?FileWriterInterface $fileService): void
+	public function useFileService(?StoredFileWriterInterface $fileService): void
 	{
 		$this->fileService = $fileService;
 	}//end useFileService()

@@ -33,7 +33,7 @@
  *
  * @link https://OpenRegister.app
  *
- * @spec openspec/changes/flow-portal-task/specs/flow-portal-task/spec.md#requirement-the-overdue-path-is-consumed-from-flow-business-timers-never-rebuilt
+ * @spec openspec/specs/flow-portal-task/spec.md#requirement-the-overdue-path-is-consumed-from-flow-business-timers-never-rebuilt
  */
 
 declare(strict_types=1);
@@ -55,7 +55,7 @@ use Throwable;
  *
  * @template-implements IEventListener<Event>
  *
- * @spec openspec/changes/flow-portal-task/specs/flow-portal-task/spec.md#requirement-the-overdue-path-is-consumed-from-flow-business-timers-never-rebuilt
+ * @spec openspec/specs/flow-portal-task/spec.md#requirement-the-overdue-path-is-consumed-from-flow-business-timers-never-rebuilt
  */
 class PortalTaskReminderListener implements IEventListener {
 
@@ -108,7 +108,7 @@ class PortalTaskReminderListener implements IEventListener {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/flow-portal-task/specs/flow-portal-task/spec.md#requirement-the-overdue-path-is-consumed-from-flow-business-timers-never-rebuilt
+	 * @spec openspec/specs/flow-portal-task/spec.md#requirement-the-overdue-path-is-consumed-from-flow-business-timers-never-rebuilt
 	 */
 	public function handle(Event $event): void {
 		if ($this->isTimerFire(event: $event) === false) {
@@ -134,7 +134,7 @@ class PortalTaskReminderListener implements IEventListener {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/flow-portal-task/specs/flow-portal-task/spec.md#requirement-the-overdue-path-is-consumed-from-flow-business-timers-never-rebuilt
+	 * @spec openspec/specs/flow-portal-task/spec.md#requirement-the-overdue-path-is-consumed-from-flow-business-timers-never-rebuilt
 	 */
 	private function remind(Event $event): void {
 		if ((string)$this->read(source: $event, method: 'getKind') !== 'rung') {
@@ -163,7 +163,7 @@ class PortalTaskReminderListener implements IEventListener {
 	 *
 	 * @return string|null The PortalTaskDelivery kind.
 	 *
-	 * @spec openspec/changes/flow-portal-task/specs/flow-portal-task/spec.md#requirement-the-overdue-path-is-consumed-from-flow-business-timers-never-rebuilt
+	 * @spec openspec/specs/flow-portal-task/spec.md#requirement-the-overdue-path-is-consumed-from-flow-business-timers-never-rebuilt
 	 */
 	private function kindFor(string $rungKey): ?string {
 		return match ($this->triggerOf(rungKey: $rungKey)) {
@@ -182,7 +182,7 @@ class PortalTaskReminderListener implements IEventListener {
 	 *
 	 * @return TaskInterface|null The task to remind about.
 	 *
-	 * @spec openspec/changes/flow-portal-task/specs/flow-portal-task/spec.md#requirement-the-overdue-path-is-consumed-from-flow-business-timers-never-rebuilt
+	 * @spec openspec/specs/flow-portal-task/spec.md#requirement-the-overdue-path-is-consumed-from-flow-business-timers-never-rebuilt
 	 */
 	private function addressedTask(Event $event): ?TaskInterface {
 		$task = $this->subjectTask(event: $event);
@@ -219,7 +219,7 @@ class PortalTaskReminderListener implements IEventListener {
 	 *
 	 * @return array<string, mixed> The message.
 	 *
-	 * @spec openspec/changes/flow-portal-task/specs/flow-portal-task/spec.md#requirement-the-overdue-path-is-consumed-from-flow-business-timers-never-rebuilt
+	 * @spec openspec/specs/flow-portal-task/spec.md#requirement-the-overdue-path-is-consumed-from-flow-business-timers-never-rebuilt
 	 */
 	private function messageOf(Event $event, TaskInterface $task): array {
 		$message = $this->delivery->messageFor(task: $task);
@@ -241,7 +241,7 @@ class PortalTaskReminderListener implements IEventListener {
 	 *
 	 * @return string|null The consequence, or null when there is none.
 	 *
-	 * @spec openspec/changes/flow-portal-task/specs/flow-portal-task/spec.md#requirement-the-overdue-path-is-consumed-from-flow-business-timers-never-rebuilt
+	 * @spec openspec/specs/flow-portal-task/spec.md#requirement-the-overdue-path-is-consumed-from-flow-business-timers-never-rebuilt
 	 */
 	private function consequenceOf(Event $event): ?string {
 		if (method_exists($event, 'getConsequence') === false) {

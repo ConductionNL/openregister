@@ -79,7 +79,7 @@ final class PropertyAccessRequest {
 	 * @return self The copy.
 	 *
 	 * @spec openspec/specs/row-field-level-security/spec.md#field-level-security
-	 * @spec openspec/changes/platform-provided-capabilities/specs/platform-provided-capabilities/spec.md#REQ-PPC-005
+	 * @spec openspec/specs/platform-provided-capabilities/spec.md#REQ-PPC-005
 	 */
 	public function withUser(?string $userId, array $userGroups, ?bool $administrator=null): self {
 		$copy = clone $this;
@@ -98,7 +98,7 @@ final class PropertyAccessRequest {
 	 * @return bool
 	 *
 	 * @spec openspec/specs/row-field-level-security/spec.md#field-level-security
-	 * @spec openspec/changes/platform-provided-capabilities/specs/platform-provided-capabilities/spec.md#REQ-PPC-005
+	 * @spec openspec/specs/platform-provided-capabilities/spec.md#REQ-PPC-005
 	 */
 	public function isAdmin(): bool {
 		if ($this->administrator !== null) {

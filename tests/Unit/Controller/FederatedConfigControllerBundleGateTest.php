@@ -24,7 +24,7 @@
 
 declare(strict_types=1);
 
-namespace Unit\Controller;
+namespace OCA\OpenRegister\Tests\Unit\Controller;
 
 use OCA\OpenRegister\Controller\FederatedConfigController;
 use OCA\OpenRegister\Service\Config\FederatedConfigAccess;
@@ -151,4 +151,79 @@ class FederatedConfigControllerBundleGateTest extends TestCase {
 		$this->assertSame(403, $this->controller->install()->getStatus());
 
 	}//end testAnInstallRefusedForACrossingRuleIsAForbidden()
+
+	/**
+	 * A bundle refused because it would change a register or schema the caller
+	 * may not manage, or because it seeds objects, answers 403, not 500.
+	 *
+	 * @return void
+	 */
+	public function testAnInstallRefusedByTheManageGuardIsAForbidden(): void {
+		$this->access->method('canInstall')->willReturn(true);
+		$this->request->method('getParam')->willReturnCallback(
+			static fn (string $key, mixed $default = null): mixed => (['type' => 'demo.type', 'repo' => 'o/r', 'path' => 'b.json'][$key] ?? $default)
+		);
+		$this->service->method('fetchBundle')->willReturn(['type' => 'demo.type']);
+		$this->service->method('install')->willThrowException(
+			new \OCA\OpenRegister\Exception\NotAuthorizedException('Only an administrator may install a bundle that seeds objects')
+		);
+
+		$response = $this->controller->install();
+
+		$this->assertSame(403, $response->getStatus());
+		$this->assertSame(['error' => 'Only an administrator may install a bundle that seeds objects'], $response->getData());
+
+	}//end testAnInstallRefusedByTheManageGuardIsAForbidden()
+
+	/**
+	 * A blank type is a 400 and nothing is packaged.
+	 *
+	 * @return void
+	 */
+	public function testABundleWithoutATypeIsABadRequest(): void {
+		$this->access->method('canPublish')->willReturn(true);
+		$this->service->expects($this->never())->method('bundle');
+		$this->request->method('getParam')->willReturnCallback(
+			static fn (string $key, mixed $default = null): mixed => (['type' => '   '][$key] ?? $default)
+		);
+
+		$response = $this->controller->bundle();
+
+		$this->assertSame(400, $response->getStatus());
+		$this->assertSame(['error' => 'A bundle needs a type.'], $response->getData());
+
+	}//end testABundleWithoutATypeIsABadRequest()
+
+	/**
+	 * An unknown type is a 404; any other failure while packaging is a 500.
+	 *
+	 * @return void
+	 */
+	public function testAnUnknownTypeIsNotFoundAndAnyOtherFailureIsAServerError(): void {
+		$this->access->method('canPublish')->willReturn(true);
+		$this->request->method('getParam')->willReturnCallback(
+			static fn (string $key, mixed $default = null): mixed => (['type' => ' demo.type ', 'selection' => ['a']][$key] ?? $default)
+		);
+		$calls = 0;
+		$this->service->method('bundle')->willReturnCallback(
+			function (string $typeId, array $selection) use (&$calls): array {
+				$this->assertSame('demo.type', $typeId);
+				$this->assertSame(['a'], $selection);
+				$calls++;
+				if ($calls === 1) {
+					throw new \UnexpectedValueException('No configuration type demo.type');
+				}
+
+				throw new \RuntimeException('disk full');
+			}
+		);
+
+		$unknown = $this->controller->bundle();
+		$failed  = $this->controller->bundle();
+
+		$this->assertSame(404, $unknown->getStatus());
+		$this->assertSame(['error' => 'No configuration type demo.type'], $unknown->getData());
+		$this->assertSame(500, $failed->getStatus());
+
+	}//end testAnUnknownTypeIsNotFoundAndAnyOtherFailureIsAServerError()
 }//end class

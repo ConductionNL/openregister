@@ -27,15 +27,14 @@ namespace OCA\OpenRegister\Tests\Unit\Service\ExampleSet;
 
 use DateTime;
 use OCA\OpenRegister\Db\ObjectReadState;
-use OCA\OpenRegister\Db\ObjectReadStateMapper;
-use OCA\OpenRegister\Notifications\Db\Watcher;
-use OCA\OpenRegister\Notifications\Db\WatcherMapperInterface;
+use OCA\OpenRegister\Kernel\Contracts\Notifications\ObjectFollowsInterface;
 use OCA\OpenRegister\Service\ExampleSet\ExampleSetNotes;
 use OCA\OpenRegister\Service\ExampleSet\ExampleSetReadStates;
 use OCA\OpenRegister\Service\ExampleSet\ExampleSetRow;
 use OCA\OpenRegister\Service\ExampleSet\ExampleSetWatchers;
 use OCP\Comments\IComment;
 use OCP\Comments\ICommentsManager;
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 use Psr\Container\ContainerInterface;
 use RuntimeException;
@@ -48,7 +47,6 @@ use RuntimeException;
  * @uses \OCA\OpenRegister\Db\ObjectReadState
  * @uses \OCA\OpenRegister\Service\ExampleSet\ExampleSetDateValue
  * @uses \OCA\OpenRegister\Service\ExampleSet\ExampleSetRow
- * @uses \OCA\OpenRegister\Notifications\Db\Watcher
  */
 class ExampleSetUserObjectRowsGoldenTest extends TestCase {
 	private const USERS = ['alice', 'bob'];
@@ -97,9 +95,8 @@ class ExampleSetUserObjectRowsGoldenTest extends TestCase {
 	 * @param string               $expected The refusal.
 	 *
 	 * @return void
-	 *
-	 * @dataProvider noteCases
 	 */
+	#[DataProvider('noteCases')]
 	public function testNoteRefusal(array $data, string $expected): void {
 		$notes = new ExampleSetNotes($this->createMock(ContainerInterface::class));
 		$this->assertSame($expected, $notes->refusal($data, self::USERS));
@@ -129,9 +126,8 @@ class ExampleSetUserObjectRowsGoldenTest extends TestCase {
 	 * @param string               $expected The refusal.
 	 *
 	 * @return void
-	 *
-	 * @dataProvider readStateCases
 	 */
+	#[DataProvider('readStateCases')]
 	public function testReadStateRefusal(array $data, string $expected): void {
 		$states = new ExampleSetReadStates($this->createMock(ContainerInterface::class));
 		$this->assertSame($expected, $states->refusal($data, self::USERS));
@@ -161,9 +157,8 @@ class ExampleSetUserObjectRowsGoldenTest extends TestCase {
 	 * @param string               $expected The refusal.
 	 *
 	 * @return void
-	 *
-	 * @dataProvider watcherCases
 	 */
+	#[DataProvider('watcherCases')]
 	public function testWatcherRefusal(array $data, string $expected): void {
 		$watchers = new ExampleSetWatchers($this->createMock(ContainerInterface::class));
 		$this->assertSame($expected, $watchers->refusal($data, self::USERS));
@@ -175,21 +170,21 @@ class ExampleSetUserObjectRowsGoldenTest extends TestCase {
 	 * @return void
 	 */
 	public function testReadStateWrite(): void {
-		$mapper = $this->createMock(ObjectReadStateMapper::class);
+		$mapper = $this->createMock(\OCA\OpenRegister\Kernel\Contracts\Core\ObjectReaderInterface::class);
 		$mapper->expects($this->exactly(2))->method('markSeen')->willReturnCallback(
-			function (ObjectReadState $sighting) {
+			function (string $userId, string $objectUuid, ?string $register = null, ?string $schema = null, ?DateTime $seenAt = null): void {
 				static $call = 0;
 				$call++;
-				$args = [$sighting->getUserId(), $sighting->getObjectUuid(), $sighting->getRegister(), $sighting->getSchema(), $sighting->getSubSeen()];
+				$args = [$userId, $objectUuid, $register, $schema];
 				if ($call === 1) {
-					$this->assertSame(['alice', 'o-1', 'r', 's', null], $args);
-					$this->assertInstanceOf(DateTime::class, $sighting->getLastSeenAt());
-					$this->assertSame('2025-03-04T05:06:07+00:00', $sighting->getLastSeenAt()->format('c'));
-					return $this->createMock(ObjectReadState::class);
+					$this->assertSame(['alice', 'o-1', 'r', 's'], $args);
+					$this->assertInstanceOf(DateTime::class, $seenAt);
+					$this->assertSame('2025-03-04T05:06:07+00:00', $seenAt->format('c'));
+					return;
 				}
 
-				$this->assertSame(['bob', 'o-2', null, null, null], $args);
-				$this->assertNull($sighting->getLastSeenAt());
+				$this->assertSame(['bob', 'o-2', null, null], $args);
+				$this->assertNull($seenAt);
 				throw new RuntimeException('db down');
 			}
 		);
@@ -211,16 +206,14 @@ class ExampleSetUserObjectRowsGoldenTest extends TestCase {
 	 * @return void
 	 */
 	public function testWatcherWrite(): void {
-		$mapper = $this->createMock(WatcherMapperInterface::class);
+		$mapper = $this->createMock(ObjectFollowsInterface::class);
 		$seen   = [];
-		$mapper->expects($this->exactly(2))->method('subscribe')->willReturnCallback(
-			function (Watcher $follow, ?bool $notify) use (&$seen) {
-				$seen[] = [$follow->getUserId(), $follow->getObjectUuid(), $follow->getRegister(), $follow->getSchema(), $notify];
+		$mapper->expects($this->exactly(2))->method('restoreFollow')->willReturnCallback(
+			function (string $userId, array $follow) use (&$seen): void {
+				$seen[] = [$userId, $follow['objectUuid'], $follow['register'], $follow['schema'], $follow['notify']];
 				if (count($seen) === 2) {
 					throw new RuntimeException('no table');
 				}
-
-				return $this->createMock(Watcher::class);
 			}
 		);
 		$watchers = new ExampleSetWatchers($this->container($mapper));
@@ -314,9 +307,9 @@ class ExampleSetUserObjectRowsGoldenTest extends TestCase {
 	 */
 	public function testLostAndRevert(): void {
 		$entry  = ['user' => 'alice', 'objectUuid' => 'o-1'];
-		$states = $this->createMock(ObjectReadStateMapper::class);
-		$states->method('findOne')->willReturnOnConsecutiveCalls(
-			$this->createMock(ObjectReadState::class),
+		$states = $this->createMock(\OCA\OpenRegister\Kernel\Contracts\Core\ObjectReaderInterface::class);
+		$states->method('readState')->willReturnOnConsecutiveCalls(
+			new ObjectReadState(),
 			null,
 			$this->throwException(new RuntimeException('x'))
 		);
@@ -325,13 +318,13 @@ class ExampleSetUserObjectRowsGoldenTest extends TestCase {
 		$this->assertSame([false, true, true], [$readStates->lost($entry), $readStates->lost($entry), $readStates->lost($entry)]);
 		$this->assertSame(['removed', 'removed', 'failed'], [$readStates->revert($entry), $readStates->revert($entry), $readStates->revert($entry)]);
 
-		$follows = $this->createMock(WatcherMapperInterface::class);
-		$follows->expects($this->exactly(3))->method('findOne')->with('alice', 'o-1')->willReturnOnConsecutiveCalls(
-			$this->createMock(Watcher::class),
-			null,
+		$follows = $this->createMock(ObjectFollowsInterface::class);
+		$follows->expects($this->exactly(3))->method('isFollowing')->with('alice', 'o-1')->willReturnOnConsecutiveCalls(
+			true,
+			false,
 			$this->throwException(new RuntimeException('x'))
 		);
-		$follows->expects($this->exactly(3))->method('unsubscribe')->with('alice', 'o-1')->willReturnOnConsecutiveCalls(true, false, $this->throwException(new RuntimeException('x')));
+		$follows->expects($this->exactly(3))->method('forgetFollow')->with('alice', 'o-1')->willReturnOnConsecutiveCalls(true, false, $this->throwException(new RuntimeException('x')));
 		$watchers = new ExampleSetWatchers($this->container($follows));
 		$this->assertSame([false, true, true], [$watchers->lost($entry), $watchers->lost($entry), $watchers->lost($entry)]);
 		$this->assertSame(['removed', 'removed', 'failed'], [$watchers->revert($entry), $watchers->revert($entry), $watchers->revert($entry)]);

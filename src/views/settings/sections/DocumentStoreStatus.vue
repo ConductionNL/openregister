@@ -29,13 +29,30 @@ import { useSettingsStore } from '../../../store/settings.js'
 const UNITS = ['B', 'KB', 'MB', 'GB', 'TB', 'PB']
 
 /**
+ * A byte count in the largest unit that keeps it at or above 1, with one decimal beyond bytes.
+ *
+ * @param {number} bytes The byte count, not negative.
+ * @return {string} The size, e.g. `1.5 GB`
+ */
+function humanSize(bytes) {
+	let value = bytes
+	let unit = 0
+	while (value >= 1024 && unit < UNITS.length - 1) {
+		value = value / 1024
+		unit++
+	}
+	const shown = unit === 0 ? String(value) : value.toFixed(1)
+	return `${shown} ${UNITS[unit]}`
+}
+
+/**
  * Where OpenRegister keeps the bytes of its managed files, read-only.
  *
  * Shows the `documentStore` that `GET /api/settings/files` returns: the root
  * folder, the backend, the storage and mount point, whether the store is
  * separate from the instance's primary storage, and its free space.
  *
- * @spec openspec/changes/register-document-store/specs/file-actions/spec.md
+ * @spec openspec/specs/file-actions/spec.md
  */
 export default {
 	name: 'DocumentStoreStatus',
@@ -47,7 +64,7 @@ export default {
 		 * The document store as the file settings returned it, or null when
 		 * the server could not read it.
 		 *
-		 * @spec openspec/changes/register-document-store/specs/file-actions/spec.md
+		 * @spec openspec/specs/file-actions/spec.md
 		 * @return {object|null} The store
 		 */
 		store() {
@@ -61,7 +78,7 @@ export default {
 		/**
 		 * The backend with the storage class behind it, as occ prints it.
 		 *
-		 * @spec openspec/changes/register-document-store/specs/file-actions/spec.md
+		 * @spec openspec/specs/file-actions/spec.md
 		 * @return {string} For example `external (local)`
 		 */
 		backend() {
@@ -74,7 +91,7 @@ export default {
 		/**
 		 * Whether the store is separate from the primary storage, in words.
 		 *
-		 * @spec openspec/changes/register-document-store/specs/file-actions/spec.md
+		 * @spec openspec/specs/file-actions/spec.md
 		 * @return {string} The answer
 		 */
 		separate() {
@@ -87,7 +104,7 @@ export default {
 		/**
 		 * The free space, or that the storage does not report it.
 		 *
-		 * @spec openspec/changes/register-document-store/specs/file-actions/spec.md
+		 * @spec openspec/specs/file-actions/spec.md
 		 * @return {string} The free space
 		 */
 		freeSpace() {
@@ -95,14 +112,7 @@ export default {
 			if (typeof bytes !== 'number' || bytes < 0) {
 				return this.t('openregister', 'Not reported')
 			}
-			let value = bytes
-			let unit = 0
-			while (value >= 1024 && unit < UNITS.length - 1) {
-				value = value / 1024
-				unit++
-			}
-			const shown = unit === 0 ? String(value) : value.toFixed(1)
-			return `${shown} ${UNITS[unit]}`
+			return humanSize(bytes)
 		},
 	},
 }

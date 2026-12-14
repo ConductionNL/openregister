@@ -85,11 +85,12 @@ final class NotificationRunTally {
 	 */
 	public function delivery(string $channel, bool $delivered): void {
 		$counts = ($this->channels[$channel] ?? ['sent' => 0, 'failed' => 0]);
+		$outcome = 'failed';
 		if ($delivered === true) {
-			$counts['sent']++;
-		} else {
-			$counts['failed']++;
+			$outcome = 'sent';
 		}
+
+		$counts[$outcome]++;
 
 		$this->channels[$channel] = $counts;
 	}//end delivery()

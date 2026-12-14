@@ -38,7 +38,7 @@ final class MdtoBegripTest extends TestCase {
 	 * @return void
 	 */
 	public function testOptionalWithoutLabelIsNull(): void {
-		$this->assertNull(actual: MdtoBegrip::optional(label: null, list: 'Archiefwet', code: 'x'));
+		$this->assertNull(MdtoBegrip::optional(label: null, list: 'Archiefwet', code: 'x'));
 	}//end testOptionalWithoutLabelIsNull()
 
 	/**
@@ -49,8 +49,8 @@ final class MdtoBegripTest extends TestCase {
 	public function testOptionalWithLabelBuildsTheBegrip(): void {
 		$begrip = MdtoBegrip::optional(label: 'Openbaar', list: 'Openbaarheid', code: 'O');
 
-		$this->assertInstanceOf(expected: MdtoBegrip::class, actual: $begrip);
-		$this->assertSame(expected: ['Openbaar', 'Openbaarheid', 'O'], actual: [$begrip->label, $begrip->list, $begrip->code]);
-		$this->assertNull(actual: MdtoBegrip::optional(label: 'Openbaar', list: 'Openbaarheid')->code);
+		$this->assertInstanceOf(MdtoBegrip::class, $begrip);
+		$this->assertSame(['Openbaar', 'Openbaarheid', 'O'], [$begrip->label, $begrip->list, $begrip->code]);
+		$this->assertNull(MdtoBegrip::optional(label: 'Openbaar', list: 'Openbaarheid')->code);
 	}//end testOptionalWithLabelBuildsTheBegrip()
 }//end class

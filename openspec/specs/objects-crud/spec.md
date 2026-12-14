@@ -21,11 +21,13 @@ the clamp exists for exactly that caller.
 - **WHEN** a client requests a list with `_limit` far above the maximum (e.g.
   `_limit=1000000`)
 - **THEN** at most `MAX_PAGE_SIZE` rows are loaded and returned
+- @e2e exclude {no screen, a list API bound; asserted by QueryHandlerLimitClampTest::testOversizedLimitIsClampedToMax and MagicUnionPageClauseTest::testLimitClause}
 
 #### Scenario: An explicit unlimited is not clamped
 
 - **WHEN** a client requests a list with `_limit=false`
 - **THEN** no `LIMIT` is applied and every matching row is returned
+- @e2e exclude {no screen, a list API bound; asserted by MagicMapperSequentialPagingTest::testAnExplicitUnlimitedReturnsEveryRow and MagicUnionPageClauseTest::testBatchQueryKeepsAnUnlimitedQueryUnlimited}
 
 #### Scenario: Every multi-schema path has the same bound
 
@@ -35,6 +37,7 @@ the clamp exists for exactly that caller.
   the UNION path
 - **AND** the response reports `MAX_PAGE_SIZE` as its `limit`, so a client paging
   by that number reaches every row
+- @e2e exclude {no screen, mapper path; asserted by MagicMapperSequentialPagingTest::testAnOversizedLimitIsBoundedLikeTheUnion and MagicMapperSequentialPagingTest::testALaterPageOfAnOversizedLimitContinuesAtTheBound}
 
 ### Requirement: `_limit` supports an explicit unlimited value
 
@@ -56,12 +59,14 @@ empty list with HTTP 200.
 - **WHEN** a client requests a list with `_limit=false` (or `0`, or `all`)
 - **THEN** the query carries no `LIMIT` clause
 - **AND** every matching row is returned
+- @e2e exclude {no screen, a list API parameter; asserted by MagicMapperSequentialPagingTest::testAnExplicitUnlimitedReturnsEveryRow and QueryLimitTest::testUnlimitedSpellings}
 
 #### Scenario: An unusable limit does not empty the result set
 
 - **WHEN** a client requests a list with `_limit=abc` or `_limit=-5`
 - **THEN** the value is treated as unlimited
 - **AND** the response is NOT an empty list
+- @e2e exclude {no screen, a list API parameter; asserted by QueryLimitTest::testNonNumericStringsDoNotBecomeZero and QueryLimitTest::testZeroAndNegativeMeanUnlimited}
 
 ### Requirement: The total-count query is optional
 
@@ -74,11 +79,13 @@ is opted out, the endpoint SHALL NOT execute the COUNT query and SHALL return
 - **WHEN** a client requests a list with `_count=false`
 - **THEN** no COUNT query is executed
 - **AND** the response reports `total: null`
+- @e2e exclude {no screen, a list API flag; asserted by ObjectsControllerCoverageTest::testIndexMagicMapperCountFalseSkipsTheCount}
 
 #### Scenario: Default behaviour includes the total
 
 - **WHEN** a client requests a list without the count flag
 - **THEN** the total is computed and returned as before
+- @e2e exclude {no screen, list API response shape; asserted by ObjectsControllerCoverageTest::testIndexMagicMapperResponseShape}
 
 ### Requirement: Partial object updates are protected against lost updates
 
@@ -94,6 +101,7 @@ rejected with HTTP 409 Conflict rather than overwriting the concurrent change.
 - **AND** the first PATCH commits successfully
 - **THEN** the second PATCH is rejected with HTTP 409
 - **AND** the first client's field is not overwritten or lost
+- @e2e exclude {no screen sends an expected version; asserted by ObjectsControllerPatchConcurrencyTest::testPatchReturns409WhenExpectedUpdatedIsStale}
 
 #### Scenario: Conditional update via If-Match
 
@@ -101,12 +109,14 @@ rejected with HTTP 409 Conflict rather than overwriting the concurrent change.
   the object's current version
 - **THEN** the request is rejected with HTTP 409 and the current version is
   reported
+- @e2e exclude {an HTTP header, no screen; asserted by ObjectsControllerVersionConflictGoldenTest::testPlainRefusalMatchesTheRecording and VersionClaimIfMatchTest::testAQuotedIfMatchDateIsNormalised}
 
 #### Scenario: Non-conflicting PATCH succeeds
 
 - **WHEN** a client PATCHes an object whose version has not changed since it was
   read
 - **THEN** the update is applied and a new version/etag is returned
+- @e2e exclude {no screen sends an expected version; asserted by ObjectsControllerPatchConcurrencyTest::testPatchSucceedsWhenExpectedUpdatedMatches}
 
 ### Requirement: List/search relation resolution is batched, not per-row
 
@@ -127,7 +137,9 @@ Schema-derived and request-invariant values SHALL be computed once per
 schema/request and reused across all objects processed in that pass. This
 includes property-authorization presence, computed-property presence, the cleaned
 validation schema, the compiled validator, and the current user's group ids and
-admin status.
+admin status. The prepared validation schema SHALL be cached keyed by schema id
+AND schema version, so a schema update (version bump) always produces a fresh
+preparation and stale prepared schemas are never served.
 
 #### Scenario: Wide-schema list does per-schema work once
 
@@ -140,6 +152,15 @@ admin status.
 - **WHEN** many objects of one schema are validated in a bulk operation
 - **THEN** the cleaned schema and the validator/format resolvers are constructed
   once, not per object
+- @e2e exclude {internal cache, nothing on screen; asserted by ValidateObjectMemoizationTest::testRepeatValidationReusesPreparedSchemaAndValidator}
+
+#### Scenario: Schema version bump invalidates the prepared-schema cache
+
+- **GIVEN** objects were validated against schema version 1.0.0 in this request
+- **WHEN** the same schema id is presented at version 2.0.0 (e.g. a new required property)
+- **THEN** the preparation pipeline runs again for the new version
+- **AND** validation enforces the new version's rules
+- @e2e exclude {internal cache, nothing on screen; asserted by ValidateObjectMemoizationTest::testVersionBumpCreatesFreshCacheEntry}
 
 ### Requirement: Field selection narrows the SQL projection
 
@@ -163,6 +184,15 @@ appended after the submitted keys without reordering existing ones. The read
 serializer MUST return object keys in stored order. Preserving key order MUST
 NOT alter the PUT-semantic carry-forward of unchanged fields.
 
+**Limit on PostgreSQL (#1720, decision 8 Dec 2026).** On PostgreSQL a JSON
+object is stored as `jsonb`, which keeps keys in its own order (shorter keys
+first, then byte order), not the order submitted. OpenRegister does not work
+around this. A property whose order carries meaning (rules, steps, a ranked
+list) MUST be modelled as an array of objects, for example
+`[{"key": "beta", "value": "x"}, {"key": "alpha", "value": "y"}]`; consumers
+MUST NOT rely on object key order. The scenarios below hold for MySQL, MariaDB
+and SQLite, whose JSON columns keep the submitted text.
+
 #### Scenario: Drag-reorder persists across save
 
 - **GIVEN** an object with an object-keyed property `{ "a": 1, "b": 2, "c": 3 }`
@@ -171,6 +201,7 @@ NOT alter the PUT-semantic carry-forward of unchanged fields.
 - **THEN** reading the object back returns the keys in the order
   `c`, `b`, `a`
 - **AND** a sibling property that was not changed retains its value.
+- @e2e exclude {no screen reorders object keys, and the e2e stack runs PostgreSQL where jsonb does not keep key order (see the limit above); asserted by ObjectKeyOrderRoundTripTest::testADragReorderPersistsAndAnUnchangedSiblingKeepsItsValue and SaveObjectKeyOrderPreserveTest::testDragReorderSurvivesThePreparedUpdate}
 
 #### Scenario: No implicit reordering
 
@@ -187,7 +218,6 @@ A bulk save with `atomic: true` SHALL write every row or none. A refused row SHA
 - **GIVEN** an atomic batch of three rows whose third fails validation
 - **WHEN** a client posts it to the bulk endpoint
 - **THEN** no row is stored, the answer names row index 2, and no webhook fires
-- @e2e exclude {transaction semantics asserted on a real SQLite transaction in tests/Unit/Controller/BulkAtomicSaveTest.php}
 
 ### Requirement: REQ-RFCE-001 The record form gives each declared field its own editor
 
@@ -198,14 +228,12 @@ The record form SHALL render a property with an `enum` (or a `oneOf` of constant
 - **GIVEN** a schema property `status` with enum `open`, `closed`
 - **WHEN** a record editor opens the edit dialog of a record on /tables
 - **THEN** the `status` field is a select offering `open` and `closed`, and saving sends the chosen value
-- @e2e exclude {the editor choice is asserted in src/services/propertyEditor.spec.js; the 3,500-line record modal is not mounted by the jest setup}
 
 #### Scenario: a translatable field has a tab per language
 
 - **GIVEN** a register with languages `nl` and `en` and a schema property `title`
 - **WHEN** a record editor opens the edit dialog
 - **THEN** the `title` field shows an input for `nl` and one for `en`, and saving stores both variants
-- @e2e exclude {asserted in src/services/propertyEditor.spec.js; TranslationFieldEditor has its own src/components/i18n/TranslationFieldEditor.spec.js}
 
 ### Requirement: REQ-RFCE-002 A cell in the records list can be edited in place
 
@@ -216,14 +244,12 @@ A user with update rights on a record SHALL be able to edit a scalar field direc
 - **GIVEN** a records list on /tables showing a text column `reference`
 - **WHEN** a record editor double clicks the cell, types a new value and presses Enter
 - **THEN** the record is saved with the new value and the cell shows it
-- @e2e exclude {asserted in src/components/tables/EditableCell.spec.js and src/views/search/SearchIndex.spec.js}
 
 #### Scenario: a reader cannot edit
 
 - **GIVEN** a user with read rights only
 - **WHEN** they double click a cell
 - **THEN** the record modal opens as before and no inline editor appears
-- @e2e exclude {asserted in src/components/tables/EditableCell.spec.js and tests/Unit/Service/Object/RenderObjectUpdateRightTest.php}
 
 ### Requirement: A single-object read renders exactly once
 
@@ -245,6 +271,7 @@ applied by that single render pass on the response path — never zero times, ne
 
 - **WHEN** any other caller invokes `ObjectService::find()` without the `_render` argument
 - **THEN** the returned entity is rendered exactly as before this change
+- @e2e exclude {internal callers, no screen; asserted by ObjectServiceTest::testFindDelegatesToGetHandlerAndRenders}
 
 ### Requirement: Single reads resolve inverse properties through the batched machinery
 
@@ -265,12 +292,14 @@ value as a list read of the same object with the same extend.
 - **WHEN** the object is rendered individually with the inverse property extended
 - **THEN** the referencing object is found via the schema-targeted batched lookup
 - **AND** no cross-table reverse-reference scan is executed
+- @e2e exclude {internal lookup path, nothing on screen; asserted by RenderObjectCoverageTest::testSingleReadResolvesInversePropertiesViaBatchedPreloadLikeListRead}
 
 #### Scenario: Single and list reads agree on the extended inverse property
 
 - **WHEN** the same object is rendered once via the single-read path and once via the list path,
   both extending the same inverse property
 - **THEN** both renders return an identical value for that inverse property
+- @e2e exclude {API read comparison, no screen; asserted by RenderObjectCoverageTest::testSingleReadResolvesInversePropertiesViaBatchedPreloadLikeListRead}
 
 #### Scenario: Non-extended inverse properties keep their resolved values on single reads
 
@@ -279,6 +308,7 @@ value as a list read of the same object with the same extend.
 - **THEN** the extended inverse property contains its referencing object
 - **AND** the other inverse property is also populated with its referencing object — it is not
   emptied by the batched preload
+- @e2e exclude {API read shape, no screen; asserted by RenderObjectCoverageTest::testSingleReadResolvesInversePropertiesViaBatchedPreloadLikeListRead}
 
 ### Requirement: uuid scope resolution is cached per request
 
@@ -302,6 +332,7 @@ checks run on every call.
 - **GIVEN** a cached uuid scope whose object has since moved or been deleted
 - **WHEN** the cached scoped lookup misses
 - **THEN** the cache entry is invalidated and the existing cross-table fallback runs unchanged
+- @e2e exclude {internal cache, nothing on screen; asserted by ObjectServiceTest::testFindInvalidatesUuidScopeCacheWhenCachedScopeMisses}
 
 ### Requirement: A refused write names the values that conflict (REQ-CSO-001)
 
@@ -318,19 +349,20 @@ since the caller read it.
 - **WHEN** the second save is refused
 - **THEN** the body lists `status` with the value sent, the value read and the value stored
 - **AND** `summary` is not listed
+- @e2e exclude {no screen sends an expected version or shows the 409 body; asserted by ConflictReportTest::testTheSecondPersonIsToldWhatTheFirstOneWrote}
 
 #### Scenario: an untouched property is not a conflict
 
 - **GIVEN** a caller whose write touches only `summary` and a concurrent write that changed `status`
 - **WHEN** the caller's write is refused for the version mismatch
 - **THEN** `status` is not listed as a conflicting property of that write
-- @e2e exclude {response shape, covered by unit tests}
 
 #### Scenario: the refusal names who changed it
 
 - **GIVEN** a refused write
 - **WHEN** the body is read
 - **THEN** it names the actor and the moment of the change that caused the refusal
+- @e2e exclude {no screen shows the 409 body; asserted by ConflictReportTest::testTheRefusalNamesTheActorAndTheMoment}
 
 ### Requirement: The conflict body discloses no more than a read would (REQ-CSO-002)
 
@@ -344,7 +376,6 @@ conflicting with no values attached.
 - **WHEN** the caller's write is refused
 - **THEN** the property is named as conflicting
 - **AND** no sent, read or stored value is present for it
-- @e2e exclude {field filter, covered by unit tests}
 
 ### Requirement: Every write path asserts the expected version (REQ-CSO-003)
 
@@ -362,19 +393,20 @@ conflicted.
 - **WHEN** the caller sends a full replace with the version they read
 - **THEN** the write is refused with HTTP 409 and the conflict body
 - **AND** the stored object is unchanged
+- @e2e exclude {no screen sends an expected version; asserted by ObjectsControllerUpdateGoldenTest::testAStaleVersionIsRefused and ObjectVersionGuardRefusalTest::testAStaleClaimIsRefusedWithThePlainBody}
 
 #### Scenario: a write without an expected version is unchanged
 
 - **GIVEN** a client that sends no expected version and no `If-Match`
 - **WHEN** it writes an object another caller changed
 - **THEN** the write behaves exactly as before this change
+- @e2e exclude {API contract, no screen; asserted by ObjectsControllerPatchConcurrencyTest::testPatchSucceedsWhenExpectedUpdatedIsOmitted and ObjectVersionGuardRefusalTest::testNoOrMatchingClaimPasses}
 
 #### Scenario: the refusal is on the audit trail
 
 - **GIVEN** a refused write
 - **WHEN** the object's audit trail is read
 - **THEN** it holds an entry naming the expected version, the current version and the actor
-- @e2e exclude {audit entry, covered by unit tests}
 
 ### Requirement: A write can create or update by a declared key in one call
 
@@ -387,7 +419,6 @@ conflicted.
 - **THEN** the response is 201 with the new record
 - **AND WHEN** it posts the same key with `"omschrijving": "Kapvergunning Dorpsstraat"`
 - **THEN** the response is 200, the same uuid is returned, and the record carries the new `omschrijving`
-- @e2e exclude {specified only; task 4.2 adds tests/e2e/ci/upsert-on-key.spec.ts}
 
 #### Scenario: a key that matches two records writes nothing
 
@@ -395,7 +426,6 @@ conflicted.
 - **WHEN** a signed-in integration posts that key to `POST /api/objects/zaken/zaak?_upsertOn=zaaksleutel`
 - **THEN** the response is 409 listing both uuids
 - **AND** neither record changes
-- @e2e exclude {specified only; task 4.2 adds tests/e2e/ci/upsert-on-key.spec.ts}
 
 ### Requirement: Only a declared refuse constraint can be the key
 
@@ -407,14 +437,12 @@ Open Register SHALL answer 400 when `_upsertOn` names no declared constraint, na
 - **WHEN** a signed-in integration calls `POST /api/objects/zaken/zaak?_upsertOn=status`
 - **THEN** the response is 400 with `refuseConstraints` `["zaaksleutel"]`
 - **AND** no record is created or changed
-- @e2e exclude {specified only; task 4.2 adds tests/e2e/ci/upsert-on-key.spec.ts}
 
 #### Scenario: a missing key value is named
 
 - **GIVEN** the same schema
 - **WHEN** a signed-in integration posts a body without `zaaknummer` to `POST /api/objects/zaken/zaak?_upsertOn=zaaksleutel`
 - **THEN** the response is 400 naming `zaaknummer`
-- @e2e exclude {specified only; task 4.2 adds tests/e2e/ci/upsert-on-key.spec.ts}
 
 ### Requirement: An upsert never reveals or changes a record the caller cannot see
 
@@ -425,7 +453,6 @@ Open Register SHALL answer 401 to `_upsertOn` on an anonymous request. When the 
 - **GIVEN** a public form that posts anonymously to `POST /api/objects/zaken/zaak`
 - **WHEN** the request adds `?_upsertOn=zaaksleutel`
 - **THEN** the response is 401 and no record is created or changed
-- @e2e exclude {specified only; task 4.2 adds tests/e2e/ci/upsert-on-key.spec.ts}
 
 #### Scenario: a key held in another organisation is not named
 
@@ -433,7 +460,6 @@ Open Register SHALL answer 401 to `_upsertOn` on an anonymous request. When the 
 - **WHEN** a signed-in integration of another organisation posts that key with `_upsertOn=zaaksleutel`
 - **THEN** the response is 409 naming the constraint `zaaksleutel`
 - **AND** the body carries no uuid
-- @e2e exclude {specified only; task 4.2 adds tests/e2e/ci/upsert-on-key.spec.ts}
 
 ### Requirement: Concurrent upserts on one key produce one record
 
@@ -452,8 +478,6 @@ Open Register SHALL serialise upserts that carry the same register, schema, cons
 - **WHEN** a signed-in worker posts that key with `_upsertOn=zaaksleutel`
 - **THEN** the response is 503 with a `Retry-After` header
 - **AND** nothing is written
-- @e2e exclude {lock contention, not a page; covered by ObjectsControllerUpsertOnKeyTest::testAKeyAnotherCallHoldsIs503WithRetryAfter}
-- @e2e exclude {concurrency, not a page; task 2.2 adds tests/Integration/UpsertOnKeyConcurrencyTest.php}
 
 ### Requirement: A multi-schema search orders the same on every path
 
@@ -477,7 +501,6 @@ given, and SHALL always end with the uuid ascending as the tiebreaker.
 - **WHEN** it runs
 - **THEN** that field is left out, as on a search of one schema, and the search answers
 - **AND** a property only some batches project orders those batches, and is null in the others
-- @e2e exclude {the statement is internal to the mapper; covered by MagicMapperUnionBatchGoldenTest}
 
 #### Scenario: no order asked
 
@@ -485,3 +508,433 @@ given, and SHALL always end with the uuid ascending as the tiebreaker.
 - **WHEN** it runs on the sequential path
 - **THEN** the rows come back by uuid ascending across both schemas, not schema by schema
 - @e2e exclude {path selection is internal to the mapper; covered by MagicMapperSequentialOrderTest}
+
+### Requirement: The record form gives a date a date picker and a yes or no field a switch, and checks an email or web address on save
+
+The record form SHALL show a date picker for a string property with format `date`, `time` or
+`date-time`, and a switch for a boolean property. A property with format `email` or `uri` SHALL
+be edited as text, and a save holding a value that does not match the format SHALL be refused
+with a message that names the property.
+
+#### Scenario: A date gets a date picker
+- **GIVEN** a schema property `ingangsdatum` of type string with format `date`
+- **WHEN** a record editor opens the edit dialog of a record
+- **THEN** the `ingangsdatum` field is a date picker
+
+#### Scenario: A yes or no field gets a switch
+- **GIVEN** a schema property `spoed` of type boolean
+- **WHEN** a record editor opens the edit dialog of a record
+- **THEN** the `spoed` field is a switch
+
+#### Scenario: A wrong email address is refused
+- **GIVEN** a schema property `email` of type string with format `email`
+- **WHEN** a record editor saves `email` as `jan-at-example`
+- **THEN** the save is refused and the message names `email`
+
+### Requirement: An object can move between registers and schemas without changing identity
+
+The system SHALL let a user with `manage` on an object and `create` on the
+target move the object to another register and schema in one transaction,
+keeping its uuid, its generated identifiers, its audit trail, versions,
+relations, files, notes, watchers, favourites and locks. The target schema
+SHALL validate the data, or the move SHALL be refused with the validation
+errors. The move SHALL write one `moved` audit entry naming both addresses.
+
+#### Scenario: the number and the history come along
+
+- **GIVEN** an object with generated identifier `2026-0042`, six audit entries and two relations
+- **WHEN** it is moved to another schema declaring the same generated property
+- **THEN** it keeps `2026-0042`, has seven audit entries and both relations resolve
+
+#### Scenario: a target that does not fit refuses the move
+
+- **GIVEN** a target schema requiring a property the object lacks
+- **WHEN** the move is requested
+- **THEN** the response is 422 with the missing property and the object is unchanged
+
+#### Scenario: a locked, frozen or archived object is not moved
+
+- **GIVEN** an object that is locked (by anyone, the caller included, or by a run), frozen or archived
+- **WHEN** it is moved, or a migration takes it
+- **THEN** it is refused, names why, and the object stays where it is, unchanged
+
+### Requirement: The old address keeps answering
+
+After a move the old register, schema and id SHALL resolve to the object
+for one year with `@self.movedTo` naming the new address, and relation
+records carrying the old deep link SHALL be rewritten.
+
+#### Scenario: a bookmark still opens the case
+
+- **GIVEN** a moved object and its old URL
+- **WHEN** the old URL is requested
+- **THEN** the object is returned with `@self.movedTo`
+
+### Requirement: Bulk saves record audit trails and lifecycle events with batched writes and real diffs
+
+Bulk object saves MUST classify every persisted row using the bulk mapper's
+`object_status` contract (raw magic-table rows with underscore-prefixed
+metadata columns), and MUST emit the same side effects as the single-object
+save path: an audit-trail row per created/updated object and — when events
+are enabled — an `ObjectCreatedEvent`/`ObjectUpdatedEvent` per object. Audit
+rows for a chunk MUST be persisted with batched multi-row INSERTs (not one
+INSERT per object), and update audit rows and `ObjectUpdatedEvent` MUST carry
+the REAL pre-update object state (reconstructed from the pre-upsert row read
+the mapper already performs for classification), not the post-update entity
+passed twice. Internal bookkeeping fields (`object_status`,
+`_pre_update_row`, `operation_start_time`) MUST NOT leak into API responses.
+
+#### Scenario: Bulk create writes batched audits and correct buckets
+
+- **GIVEN** a bulk save of N new objects
+- **WHEN** the chunk is persisted via the bulk upsert path
+- **THEN** the response's `saved` bucket and `statistics.saved` count all N objects
+- **AND** N audit rows with action `create` are written through one batched insert call (chunked multi-row INSERTs)
+- **AND** with events enabled, one `ObjectCreatedEvent` is dispatched per object
+- @e2e exclude {bulk API side effects, no screen; asserted by SaveObjectsBulkSideEffectsTest::testBulkCreateWritesBatchedAuditAndDispatchesEvents and AuditTrailMapperBulkInsertTest::testInsertAuditTrailsChunksInserts}
+
+#### Scenario: Bulk update audits record a real changeset
+
+- **GIVEN** a bulk save that updates an existing object's `title`
+- **WHEN** the audit row is written
+- **THEN** its `changed` diff records the pre-update value as `old` and the persisted value as `new`
+- **AND** the dispatched `ObjectUpdatedEvent`'s `oldObject` carries the pre-update state
+- @e2e exclude {bulk API side effects, no screen; asserted by SaveObjectsBulkSideEffectsTest::testBulkUpdateCarriesRealPreUpdateState}
+
+#### Scenario: Unchanged rows produce no side effects
+
+- **WHEN** a bulk upsert classifies a row as `unchanged`
+- **THEN** no audit row is written and no lifecycle event is dispatched for it
+- @e2e exclude {bulk API side effects, no screen; asserted by SaveObjectsBulkSideEffectsTest::testUnchangedRowsAndEventSuppression}
+
+#### Scenario: Events disabled still writes audits
+
+- **WHEN** a bulk save runs with events disabled (the bulk API default)
+- **THEN** audit rows are still written for created/updated objects
+- **AND** no lifecycle events are dispatched
+- @e2e exclude {a bulk API option, no screen; asserted by SaveObjectsBulkSideEffectsTest::testUnchangedRowsAndEventSuppression}
+
+### Requirement: An object can be copied with the links the caller chooses
+
+`POST /api/objects/{register}/{schema}/{id}/copy` SHALL create a new object
+with a new uuid from the source's fields and the given `overrides`, through the
+normal create path. With `include`, it SHALL also re-create the source's
+relation rows (`relationRows`), add the copy beside the source in array-valued
+references that point at the source (`incoming`), and copy the attached files
+(`files`), each under the caller's own rights. The response SHALL list every
+link with `copied` or `skipped` and a reason.
+
+#### Scenario: a catalogue editor copies an application with its links
+
+- **GIVEN** a catalogue editor with `create` on schema `module`, and module "Zaaksysteem A" with two relation rows, listed in suite "Basis" through the array reference `applications`
+- **WHEN** the editor calls `POST /api/objects/catalogus/module/{id}/copy` with `overrides: { "naam": "Zaaksysteem B" }` and `include: ["relationRows", "incoming"]`
+- **THEN** the answer is 201 with the new module "Zaaksysteem B" and a new uuid
+- **AND** the copy has both relation rows, suite "Basis" lists both modules, and "Zaaksysteem A" is unchanged
+
+#### Scenario: a link the editor may not write is reported, not forced
+
+- **GIVEN** the same copy, where suite "Basis" belongs to an organisation the editor may read but not update
+- **WHEN** the copy runs
+- **THEN** the copy is created and its relation rows are copied
+- **AND** the `incoming` entry for "Basis" is `skipped` with the reason that the editor may not update it
+
+#### Scenario: a failed create leaves nothing behind
+
+- **GIVEN** a copy whose `overrides` violate the schema
+- **WHEN** the copy runs
+- **THEN** the copy is refused exactly as the create path refuses the same body (400 with the validation errors, as every object create answers a schema validation), and no object, relation row or reference was written
+
+### Requirement: A record can be validated without saving it
+
+OpenRegister SHALL offer `validateObject()` on `ObjectServiceInterface` and
+`POST /api/objects/{register}/{schema}/validate`, which check a sample record,
+as a create or as an update of a named object, against the schema and every
+save rule that decides acceptance, and answer whether it is valid with one
+error per failing property and the rule that failed. The call SHALL write
+nothing and dispatch no object event. Validate SHALL call a sample invalid
+exactly when a save of it would be refused for a rule.
+
+#### Scenario: a maker's release test checks a sample record
+
+- **GIVEN** a maker with `create` rights on schema `aanvraag`, whose property `gemeente` only allows values from a coded list
+- **WHEN** buildiq calls `POST /api/objects/{register}/aanvraag/validate` with a sample whose `gemeente` is "Atlantis"
+- **THEN** the answer is 200 with `valid` false and one error on `gemeente` with rule `coded-value`
+- **AND** no `aanvraag` object, audit entry or event was created
+- @e2e exclude an HTTP contract with no screen of its own; Playwright tests the UI only, the API check is Newman's job
+
+#### Scenario: validate and save agree
+
+- **GIVEN** the same sample
+- **WHEN** it is saved through `POST /api/objects/{register}/aanvraag`
+- **THEN** the save is refused with 422 naming `gemeente`, the property validate named
+- @e2e exclude an HTTP contract with no screen of its own; Playwright tests the UI only, the API check is Newman's job
+
+### Requirement: A refused save names the field that broke the rule (REQ-MSR-001)
+
+When an object create or update fails validation against its schema, the system SHALL refuse the write with HTTP 400 and SHALL NOT store any part of it. The response SHALL carry one message per failure, and each message SHALL name the property path that failed (for a nested property the full path, such as `adres.postcode`) and the rule it broke (required, type, format, enum, length, item count or pattern).
+
+#### Scenario: A required field is missing
+- **GIVEN** a schema `melding` with `omschrijving` required
+- **WHEN** a client creates a `melding` without `omschrijving`
+- **THEN** the response is 400
+- **AND** the message names `omschrijving` as required
+- **AND** no object is stored
+
+#### Scenario: A nested field has the wrong format
+- **GIVEN** a schema with an object property `adres` whose `postcode` has `pattern: ^[1-9][0-9]{3}[A-Z]{2}$`
+- **WHEN** a client saves `adres.postcode` as `12AB`
+- **THEN** the message names `adres.postcode` and the pattern rule
+
+### Requirement: An object-typed property is validated against its own JSON Schema (REQ-MSR-002)
+
+A property of type `object` or an array of objects MAY carry its own JSON Schema (`properties`, `required`, `format`, `enum`, nested `$ref`). The system SHALL validate the property's value against that schema before save, as part of validating the whole object, and SHALL refuse the save under REQ-MSR-001 when the value does not conform. A property of type `object` without its own schema SHALL accept any JSON object.
+
+#### Scenario: A JSON field that misses a nested required key
+- **GIVEN** a schema with a property `contactgegevens` of type `object` that requires `email`
+- **WHEN** a client saves `contactgegevens` as `{"telefoon": "0612345678"}`
+- **THEN** the save is refused and the message names `contactgegevens.email`
+
+#### Scenario: A free JSON field
+- **GIVEN** a property of type `object` with no nested schema
+- **WHEN** a client saves any JSON object in it
+- **THEN** the save succeeds
+
+### Requirement: A write a hook stops answers the client-error status the hook names
+
+When a listener stops a create or an update (`ObjectCreatingEvent`, `ObjectUpdatingEvent`), OpenRegister
+SHALL answer with `{error, errors}` and status 422. When the hook's `errors.status` is a whole number from
+400 to 499, OpenRegister SHALL answer that status instead. Any other value SHALL keep 422. A held change
+SHALL answer as before (202, or 409 while a pending change of the same gate is open).
+
+#### Scenario: A taken identifier is a conflict
+- **GIVEN** a listener that refuses a create with `{"code": "identifier-taken", "status": 409}`
+- **WHEN** a caller creates the object
+- **THEN** the answer is 409 with the hook's message and errors
+- @e2e exclude {a hook's HTTP status, no screen; asserted by ObjectsControllerHeldChangeTest::testAHookThatNamesAClientErrorStatusGetsIt}
+
+#### Scenario: A hook cannot turn a refusal into a success
+- **GIVEN** a listener that refuses an update with `{"status": 200}`
+- **WHEN** a caller updates the object
+- **THEN** the answer is 422
+- @e2e exclude {a hook's HTTP status, no screen; asserted by ObjectsControllerHeldChangeTest::testAStatusThatIsNotAClientErrorKeeps422}
+
+### Requirement: Every schema is served as a REST collection (REQ-RAT-001)
+
+For every schema in a register, the system SHALL serve `/api/objects/{register}/{schema}` with `GET` to list and `POST` to create, and `/api/objects/{register}/{schema}/{id}` with `GET` to read, `PUT` to replace, `PATCH` to change named fields and `DELETE` to delete. `{register}` and `{schema}` SHALL accept an id or a slug, and `{id}` a uuid, an id or the object's slug. The routes SHALL exist as soon as the schema is saved, with no code or restart, and SHALL apply the schema's validation and the caller's rights on every verb.
+
+#### Scenario: A new schema is usable over the API at once
+- **GIVEN** a functional administrator saves a new schema `boom` in register `groen`
+- **WHEN** a client posts `{"soort": "eik"}` to `/api/objects/groen/boom`
+- **THEN** the response is 201 with the stored object and its uuid
+- **AND** `GET /api/objects/groen/boom/{uuid}` returns it
+
+#### Scenario: A patch changes only the named field
+- **GIVEN** an object with `soort: eik` and `hoogte: 12`
+- **WHEN** a client sends `PATCH` with `{"hoogte": 14}`
+- **THEN** `hoogte` is 14 and `soort` is still `eik`
+
+#### Scenario: A caller without rights is refused
+- **GIVEN** a schema with `delete: ["beheer"]` and a caller outside `beheer`
+- **WHEN** the caller sends `DELETE` for one of its objects
+- **THEN** the response is 403 and the object still exists
+
+### Requirement: Several object list reads can be asked in one request
+
+OpenRegister SHALL serve `POST /api/objects/reads` to an authenticated caller
+with a body `{reads: [{register, schema, query}]}`, `query` the query string
+of the read's `GET /api/objects/{register}/{schema}`. It SHALL answer
+`{results: [{status, data, headers}]}` with one result per read in the order
+asked. Identical reads SHALL run once. A batch that is not a list, carries
+more than 50 reads, or has a read without a scalar register and schema or
+with a query that is not a string SHALL be refused whole with 400 and run
+nothing. The route SHALL be sheddable under database pressure, like the
+reads it carries.
+
+#### Scenario: a dashboard asks its lists together
+- **GIVEN** a register `crm` with schemas `lead` and `deal`
+- **WHEN** a caller posts reads of `crm/lead` with `_limit=3&_order[created]=desc` and of `crm/deal` with `_limit=1&stage=won`
+- **THEN** the reply SHALL carry two results in that order, each with the status and body its GET returns
+- @e2e exclude {no screen of its own; covered by ObjectReadBatchTest and the live comparison against the GETs}
+
+#### Scenario: a malformed batch runs nothing
+- **WHEN** a caller posts 51 reads, or a read without a schema
+- **THEN** the reply SHALL be 400 and no read SHALL run
+
+### Requirement: A batched read answers what its GET answers
+
+Each read SHALL be answered by the action its GET reaches, as the same
+caller, with the read's own parameters, path and URI, so RBAC, multitenancy,
+paging links and refusals are its GET's. Its exception and its response SHALL
+pass through OpenRegister's middlewares in the order Nextcloud's dispatcher
+uses, so a refusal is the same problem document (its `instance` the read's
+path) and a redacted read stays redacted. Each read SHALL count against the
+user rate limit of its GET when its GET declares one; a read over it SHALL
+answer 429 while the others still answer. The plain object reads declare no
+OpenRegister rate limit (13 Dec 2026), so a batch of them counts nothing. A read that fails SHALL answer its own status; a read that
+throws unanswered SHALL answer 500 without the exception's message.
+
+#### Scenario: a read of an unknown schema
+- **WHEN** a batch carries a read of `crm/nosuchschema` next to a read of `crm/lead`
+- **THEN** the first result SHALL be the 404 problem document its GET returns, and the second the list
+
+### Requirement: A read the batch cannot answer like its GET is sent as its GET
+
+A read whose query carries a parameter that is read from the request below
+the controller (`_translations`, `_translationMeta`, `_lang`, `language`,
+`_purpose`, `_validate`, `recurrenceOccurrences`) with a value the batch
+request does not carry itself, a read that lacks such a parameter the batch
+request carries, a read with a route key, and every read of a batch sent with
+the portal subject header, SHALL answer 422 with `batchable: false` and SHALL
+NOT run, so the client sends it as its GET. A read whose request-read
+parameters are exactly the batch request's own (for example
+`POST /api/objects/reads?_lang=nl` with reads carrying `_lang=nl`) SHALL be
+batched: the code below the controller reads the batch request and so sees the
+read's own values.
+
+#### Scenario: a translated list
+- **WHEN** a batch carries a read with `_translations=all`
+- **THEN** that result SHALL be 422 with `batchable: false` and the other reads SHALL still answer
+
+#### Scenario: a list in the page's language
+- **WHEN** a batch is posted to `/api/objects/reads?_lang=nl` with one read carrying `_lang=nl`, one carrying `_lang=en` and one carrying no `_lang`
+- **THEN** the first SHALL be answered like its GET and the other two SHALL be 422 with `batchable: false`
+
+### Requirement: A client can tell whether the batch is served
+
+The platform capability SHALL publish `objectReadBatch: true`, so a client
+only posts the batch to an OpenRegister that serves it.
+
+#### Scenario: the capability names the batch
+- **WHEN** a client reads the capabilities
+- **THEN** the OpenRegister platform block SHALL carry `objectReadBatch: true`
+
+<!-- Added by change modelling-composite-identity (archived 2026-12-05). -->
+
+### Requirement: A schema may declare one identity over a combination of fields
+
+A named uniqueness constraint with action `refuse` MAY carry `identity: true`. A
+schema SHALL have at most one identity constraint, and the system MUST refuse at
+schema save an identity on a `report` constraint or a second identity.
+
+#### Scenario: A functional administrator declares a composite key
+
+- **GIVEN** a functional administrator editing the schema `zaken`
+- **WHEN** they save the constraint `zaaksleutel` over `gemeentecode` and `zaaknummer` with action `refuse` and `identity: true`
+- **THEN** `GET /api/schemas/{id}` returns the constraint with `identity: true`
+
+#### Scenario: A report constraint cannot be the identity
+
+- **GIVEN** a schema with a constraint whose action is `report`
+- **WHEN** an administrator sets `identity: true` on it and saves
+- **THEN** the response is 400 and names the constraint
+
+### Requirement: An object can be addressed by its key
+
+The system SHALL answer `GET`, `PUT`, `PATCH` and `DELETE` on
+`/api/objects/{register}/{schema}/by-key` with the identity properties as query
+parameters, acting on the one object whose identity values match. It MUST answer
+400 when a property is missing, 404 when no readable object matches, and 409 with
+the matching uuids when more than one does. RBAC and multitenancy MUST apply as on
+`objects#show`.
+
+#### Scenario: An outside system fetches a case by its number
+
+- **GIVEN** a case in schema `zaken` with `gemeentecode` 0363 and `zaaknummer` Z-2026-0042
+- **WHEN** a synchronisation client with read access requests `GET /api/objects/zaken-register/zaken/by-key?gemeentecode=0363&zaaknummer=Z-2026-0042`
+- **THEN** the response is 200 with the same body `objects#show` returns for that case
+- **AND** the body carries `@self.key` `0363:Z-2026-0042`
+
+#### Scenario: A caller who may not read the case gets not found
+
+- **GIVEN** the same case and a user without read access to it
+- **WHEN** the user requests the same by-key URL
+- **THEN** the response is 404
+
+#### Scenario: A key that matches two legacy records is refused
+
+- **GIVEN** two objects from before the identity was declared with the same `gemeentecode` and `zaaknummer`
+- **WHEN** a client sends `PATCH` to the by-key URL
+- **THEN** the response is 409 and lists both uuids
+- **AND** neither object is changed
+
+### Requirement: Identity values do not change after creation
+
+The system MUST refuse, with 422 naming the property, a write that changes an
+identity property of an existing object. Only the audited schema migration path
+SHALL rewrite identity values.
+
+#### Scenario: A caseworker cannot renumber a case by editing it
+
+- **GIVEN** an existing case with `zaaknummer` Z-2026-0042
+- **WHEN** a caseworker sends `PATCH /api/objects/zaken-register/zaken/{id}` with `zaaknummer` Z-2026-0043
+- **THEN** the response is 422 and names `zaaknummer`
+- **AND** the case keeps Z-2026-0042
+
+### Requirement: A read by id answers only an object that lives at the asked address
+
+`GET /api/objects/{register}/{schema}/{id}` SHALL answer 404 when the id belongs to an object of another
+register or schema that did not move from the asked register and schema. The body SHALL be the same as for a
+missing object.
+
+#### Scenario: a uuid of another schema is not found under this one
+
+- **GIVEN** an object of schema `kvkCompany` in register `dossiq`
+- **WHEN** `GET /api/objects/dossiq/brpPerson/{its uuid}` is requested
+- **THEN** the answer is 404 `{"error": "Not Found"}`
+
+#### Scenario: the object's own address still answers
+
+- **GIVEN** the same object
+- **WHEN** `GET /api/objects/dossiq/kvkCompany/{its uuid}` is requested
+- **THEN** the object is returned with 200
+- @e2e exclude {API address, no screen; asserted by ObjectsControllerMovedAddressTest::testAnObjectThatLivesHereIsNotLookedUp and ObjectsControllerShowGoldenTest::testReadMatchesTheRecording}
+
+#### Scenario: a moved object still answers at its old address
+
+- **GIVEN** an object moved from schema `a` to schema `b`
+- **WHEN** its old address under `a` is requested
+- **THEN** the object is returned with `@self.movedTo` naming `b`
+- @e2e exclude {API address, no screen; asserted by ObjectsControllerMovedAddressTest::testTheOldAddressAnswersWithTheNewAddressNamed and MovedObjectLookupTest::testTheOldAddressAnswersWithTheNewOne}
+
+### Requirement: `searchObjectsBySlug` MUST resolve the schema slug within the named register only
+
+`ObjectService::searchObjectsBySlug()` takes a register slug and a schema slug. It
+previously resolved the schema slug register-scoped first and fell back to a
+multi-tenancy-scoped global `SchemaMapper::find()` when the register did not carry
+the slug. That fallback MUST be removed.
+
+The organisation filter the fallback applied is not a sufficient guard: on the
+measured instance nine schemas with slug `anonymizationLink` are owned by the same
+application, so a same-organisation fallback still selects the wrong schema. The
+register is the only context that disambiguates them.
+
+When the named register carries no schema with the requested slug, the method MUST
+throw `SchemaNotInRegisterException` naming both slugs. The register-slug
+resolution itself is unchanged.
+
+#### Scenario: Searching a slug the register does not carry is refused
+
+- **GIVEN** register slug `document` resolves to register `6` carrying schemas `[9173, 9174, 9177]`
+- **AND** schema slug `generatedDocument` exists on the instance but not in register `6`
+- **WHEN** `searchObjectsBySlug('document', 'generatedDocument')` is called
+- **THEN** the method MUST throw `SchemaNotInRegisterException`
+- **AND** the message MUST name register `document` and schema `generatedDocument`
+- **AND** the method MUST NOT return results from a schema outside register `6`
+- @e2e exclude {service lookup, no screen; asserted by ObjectServiceSearchBySlugTest::testSearchObjectsBySlugRefusesSchemaSlugOutsideTheRegister}
+
+#### Scenario: Searching a slug the register carries returns that register's objects
+
+- **GIVEN** register `6` carries schema `9177` with slug `anonymizationLink`
+- **AND** `oc_openregister_table_6_9177` holds 4 rows
+- **WHEN** `searchObjectsBySlug('document', 'anonymizationLink')` is called
+- **THEN** the method MUST search schema `9177`
+- **AND** MUST return the 4 rows, rather than the empty set that schema `5084` would yield
+- @e2e exclude {service lookup, no screen; asserted by ObjectServiceSearchBySlugTest::testDocumentRegisterResolvesItsOwnAnonymizationLinkSchema}
+
+#### Scenario: An unknown register slug still throws its own error
+
+- **GIVEN** no register carries slug `nonexistent`
+- **WHEN** `searchObjectsBySlug('nonexistent', 'anything')` is called
+- **THEN** the method MUST throw the existing register-not-found `DoesNotExistException`
+- **AND** MUST NOT throw `SchemaNotInRegisterException`, because the failure is register resolution, not schema scoping
+- @e2e exclude {service lookup, no screen; asserted by ObjectServiceSearchBySlugTest::testSearchObjectsBySlugThrowsWhenRegisterSlugUnknown}

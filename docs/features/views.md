@@ -182,6 +182,33 @@ existed.
 | `gallery` | A grid of cards with a cover picture | `gallery.titleField`, optionally `gallery.coverField`, `gallery.cardFields`, `gallery.cardSize` |
 | `tree` | Records that form a hierarchy, as a collapsible tree | `tree.labelField`, optionally `tree.fields`; the schema must declare a hierarchy |
 
+#### Show a view as a board or a calendar
+
+Pick the presentation when you save a view (the save form in the search sidebar, or the
+view editor), or switch the open view with the **Presentation** button on the Tables
+page. The picker only offers properties that can work:
+
+| Setting | Which properties you can pick |
+| --- | --- |
+| Board: group by (`kanban.groupByField`) | a text property with a fixed list of values (`enum`), the state a schema lifecycle names (`x-openregister-lifecycle`), or a relation to one object |
+| Board: card fields (`kanban.cardFields`) | any plain property, at most four |
+| Board: column order (`kanban.columnOrder`) | the values of the chosen group-by list, in the order you drag them |
+| Calendar: date and end date (`calendar.dateField`, `calendar.endDateField`) | a property with `format` `date` or `date-time` |
+
+A type the schema cannot support is shown disabled with the reason, for example "This
+schema has no date field". The server still checks every save: a refused field keeps the
+form open with the message under that field.
+
+Who may change the view decides what a switch does:
+
+- **You own the view, or may edit it**: the switch is saved on the view (`PUT /api/views/{id}`)
+  and everyone who opens it sees the new presentation.
+- **You may only read it** (a public or shared view): the switch changes only your page. The
+  view stays as it is, and **Save as new view** saves the search with your presentation as a
+  private view of your own. For the board and the calendar the page sends your choice as
+  `_presentation` with `GET /api/views/{id}/kanban` and `/calendar`; it is checked like a save
+  and never stored.
+
 #### The gallery
 
 A gallery suits records people recognise by a picture: buildings, assets, products,
@@ -230,7 +257,7 @@ parent to its children:
   "slug": "afdelingen",
   "properties": {
     "naam": { "type": "string" },
-    "bovenliggendeAfdeling": { "type": "string", "format": "uuid" }
+    "bovenliggendeAfdeling": { "type": "string", "format": "uuid", "$ref": "afdelingen" }
   },
   "configuration": {
     "x-openregister-hierarchy": { "parent": "bovenliggendeAfdeling" }
@@ -238,8 +265,9 @@ parent to its children:
 }
 ```
 
-`parent` names the property that holds the parent record's uuid; the older spelling
-`parentField` is read too. A schema without the annotation cannot be shown as a tree:
+`parent` names the property that holds the parent record's uuid. That property must be
+declared as a reference to the same schema (`$ref` naming the schema's own slug), or the
+schema save is refused. The older spelling `parentField` is read too. A schema without the annotation cannot be shown as a tree:
 saving a tree view on it is refused with an error naming the missing hierarchy.
 
 - **`labelField`** (required): the property shown as the node's label.

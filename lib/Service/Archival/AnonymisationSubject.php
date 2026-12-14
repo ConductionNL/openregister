@@ -24,7 +24,7 @@ namespace OCA\OpenRegister\Service\Archival;
  * One record as an anonymisation sees it: its uuid, its payload, its schema's
  * archival annotation and the name its profile goes by in the report.
  *
- * @spec openspec/changes/anonymising-as-an-archival-outcome/specs/retention-management/spec.md
+ * @spec openspec/specs/retention-management/spec.md
  */
 final class AnonymisationSubject {
 	/**
@@ -35,7 +35,7 @@ final class AnonymisationSubject {
 	 * @param array<string, mixed> $annotation  Its schema's archival annotation.
 	 * @param string               $profileName What to call the profile in the report.
 	 *
-	 * @spec openspec/changes/anonymising-as-an-archival-outcome/specs/retention-management/spec.md
+	 * @spec openspec/specs/retention-management/spec.md
 	 */
 	public function __construct(
 		public readonly string $objectUuid,

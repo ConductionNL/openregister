@@ -140,7 +140,7 @@ final class RuleEnablementService implements RuleEnablementServiceInterface {
 	 */
 	private function switched(RuleSwitch $switch, RuleDescriptor $rule): array {
 		$schema = $switch->schema;
-		$declarations = ['configuration' => ($schema->getConfiguration() ?? []), 'properties' => ($schema->getProperties() ?? [])];
+		$declarations = ['configuration' => ($schema->getConfiguration() ?? []), 'properties' => $schema->getProperties()];
 		$flag = new RuleFlag(path: $this->switchPath(declarations: $declarations, rule: $rule), enabled: $switch->enabled);
 
 		return $this->withFlag(tree: $declarations, flag: $flag);

@@ -15,7 +15,7 @@
  *
  * @link https://OpenRegister.app
  *
- * @spec openspec/changes/survey-object/specs/survey-object/spec.md#requirement-req-surv-002-an-invitation-is-answerable-without-an-account
+ * @spec openspec/specs/survey-object/spec.md#requirement-req-surv-002-an-invitation-is-answerable-without-an-account
  */
 
 declare(strict_types=1);
@@ -46,7 +46,7 @@ use OCP\IRequest;
  * the respondent who follows it is owed an explanation and the link proved they
  * hold it.
  *
- * @spec openspec/changes/survey-object/specs/survey-object/spec.md#requirement-req-surv-002-an-invitation-is-answerable-without-an-account
+ * @spec openspec/specs/survey-object/spec.md#requirement-req-surv-002-an-invitation-is-answerable-without-an-account
  */
 class SurveyAnswerController extends Controller {
 
@@ -70,7 +70,7 @@ class SurveyAnswerController extends Controller {
 	 *
 	 * @return JSONResponse 200 with the form, 404 for a link that opens no invitation, 410 with the reason.
 	 *
-	 * @spec openspec/changes/survey-object/specs/survey-object/spec.md#requirement-req-surv-002-an-invitation-is-answerable-without-an-account
+	 * @spec openspec/specs/survey-object/spec.md#requirement-req-surv-002-an-invitation-is-answerable-without-an-account
 	 */
 	#[PublicPage]
 	#[NoCSRFRequired]
@@ -104,7 +104,7 @@ class SurveyAnswerController extends Controller {
 	 *
 	 * @return JSONResponse 201 with the answer set id, 400 naming a missing answer, 404, or 410 with the reason.
 	 *
-	 * @spec openspec/changes/survey-object/specs/survey-object/spec.md#requirement-req-surv-003-the-answers-are-an-object-linked-to-the-subject
+	 * @spec openspec/specs/survey-object/spec.md#requirement-req-surv-003-the-answers-are-an-object-linked-to-the-subject
 	 */
 	#[PublicPage]
 	#[NoCSRFRequired]

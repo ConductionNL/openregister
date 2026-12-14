@@ -9,7 +9,7 @@
 
 declare(strict_types=1);
 
-namespace Unit\Controller;
+namespace OCA\OpenRegister\Tests\Unit\Controller;
 
 use OCA\OpenRegister\Tests\Unit\Controller\Support\CalculationsControllerFactory;
 use OCA\OpenRegister\Controller\CalculationsController;
@@ -112,6 +112,14 @@ class CalculationsControllerTrialRequestsTest extends TestCase {
 			$this->assertSame(422, $response->getStatus());
 			$this->assertSame($refusal, $response->getData());
 		}
+	}
+
+	public function testASampleTrialThatFailsAnswers422WithItsReason(): void {
+		$response = $this->controller(['calculation' => ['type' => 'integer', 'expression' => ['no-such-operator' => [1]]], 'object' => []])->evaluate();
+
+		$this->assertSame(422, $response->getStatus());
+		$this->assertFalse($response->getData()['ok']);
+		$this->assertSame('calculation-unknown-op', $response->getData()['error']['code']);
 	}
 
 	public function testASampleThatIsNotAnObjectIsTriedAsAnEmptySample(): void {

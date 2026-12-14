@@ -111,6 +111,15 @@
         "\"count\" >= '2'",
         "\"flag\" = '1'"
     ],
+    "pg raw translatable scalar": [
+        "(\"naam\" = 'Basis/\u00e9\u00e9n' OR CAST(\"naam\" AS TEXT) LIKE '{%:\"Basis\\\\/\\\\u00e9\\\\u00e9n\"%' OR CAST(\"naam\" AS TEXT) LIKE '{%: \"Basis\\\\/\\\\u00e9\\\\u00e9n\"%' OR CAST(\"naam\" AS TEXT) LIKE '{%:\"Basis/\u00e9\u00e9n\"%' OR CAST(\"naam\" AS TEXT) LIKE '{%: \"Basis/\u00e9\u00e9n\"%')"
+    ],
+    "pg raw translatable list": [
+        "\"naam\" IN ('a', 'b')"
+    ],
+    "pg raw translatable like": [
+        "(CAST(\"naam\" AS TEXT) ILIKE '%Bas%')"
+    ],
     "pg raw reserved and meta": [
         "\"title\" = 'y'"
     ],
@@ -255,6 +264,15 @@
         "`title` = 'a'",
         "`count` >= '2'",
         "`flag` = '1'"
+    ],
+    "mysql raw translatable scalar": [
+        "(`naam` = 'Basis/\u00e9\u00e9n' OR CAST(`naam` AS CHAR) LIKE '{%:\"Basis\\\\/\\\\u00e9\\\\u00e9n\"%' OR CAST(`naam` AS CHAR) LIKE '{%: \"Basis\\\\/\\\\u00e9\\\\u00e9n\"%' OR CAST(`naam` AS CHAR) LIKE '{%:\"Basis/\u00e9\u00e9n\"%' OR CAST(`naam` AS CHAR) LIKE '{%: \"Basis/\u00e9\u00e9n\"%')"
+    ],
+    "mysql raw translatable list": [
+        "`naam` IN ('a', 'b')"
+    ],
+    "mysql raw translatable like": [
+        "(LOWER(CAST(`naam` AS CHAR)) LIKE LOWER('%Bas%'))"
     ],
     "mysql raw reserved and meta": [
         "`title` = 'y'"

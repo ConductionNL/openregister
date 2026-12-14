@@ -23,7 +23,7 @@
 
 declare(strict_types=1);
 
-namespace Unit\Service\Audit;
+namespace OCA\OpenRegister\Tests\Unit\Service\Audit;
 
 // phpcs:disable PEAR.Commenting.FunctionComment.Missing -- arrange/act/assert PHPUnit conventions.
 // phpcs:disable CustomSniffs.Functions.NamedParameters.RequireNamedParameters -- PHPUnit positional assertions.
@@ -31,12 +31,12 @@ namespace Unit\Service\Audit;
 use OCA\OpenRegister\Db\AuditTrail;
 use OCA\OpenRegister\Db\ProcessingPurpose;
 use OCA\OpenRegister\Db\Verwerkingsactiviteit;
-use OCA\OpenRegister\Service\Audit\NamedIdentifier;
+use OCA\OpenRegister\Kernel\Contracts\Value\NamedIdentifier;
 use OCA\OpenRegister\Service\Audit\PurposeAttribution;
 use OCA\OpenRegister\Service\Audit\PurposeContext;
 use OCA\OpenRegister\Service\Audit\TokenAttribution;
 use OCA\OpenRegister\Service\Audit\TokenContext;
-use OCA\OpenRegister\Service\Audit\TokenIdentity;
+use OCA\OpenRegister\Kernel\Contracts\Value\TokenIdentity;
 use OCA\OpenRegister\Service\Audit\TokenResolver;
 use OCP\IRequest;
 use PHPUnit\Framework\TestCase;

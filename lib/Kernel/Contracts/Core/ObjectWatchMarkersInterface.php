@@ -83,4 +83,18 @@ interface ObjectWatchMarkersInterface {
 	 * @spec openspec/specs/object-interactions/spec.md#requirement-watchers-are-a-lens-and-a-list
 	 */
 	public function watcherCount(string $objectUuid): int;
+
+	/**
+	 * Count the watchers of these objects in one ask, so watcherCount() answers them from memory.
+	 *
+	 * A list render primes its page once, then asks watcherCount() per row as
+	 * before. The counts hold until the next watch or unwatch in the request.
+	 *
+	 * @param list<string> $objectUuids The objects' uuids.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/object-interactions/spec.md#requirement-watchers-are-a-lens-and-a-list
+	 */
+	public function primeWatcherCounts(array $objectUuids): void;
 }//end interface

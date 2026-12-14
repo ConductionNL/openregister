@@ -19,7 +19,7 @@
  *
  * @link https://www.OpenRegister.app
  *
- * @spec openspec/changes/detection-knows-the-person/tasks.md#task-3.2
+ * @spec openspec/changes/archive/2026-12-05-detection-knows-the-person/tasks.md#task-3.2
  */
 
 declare(strict_types=1);
@@ -37,7 +37,7 @@ use Normalizer;
  * `uncertain`. No candidate is dropped, and nothing of the matched record is
  * kept. The run counts its lookups, for the run record.
  *
- * @spec openspec/changes/detection-knows-the-person/specs/person-aware-detection/spec.md#requirement-a-person-detection-is-checked-against-the-organisations-own-registers-before-it-is-proposed-req-dkp-003
+ * @spec openspec/changes/archive/2026-12-05-detection-knows-the-person/specs/person-aware-detection/spec.md#requirement-a-person-detection-is-checked-against-the-organisations-own-registers-before-it-is-proposed-req-dkp-003
  */
 final class PersonRegisterRun {
 
@@ -80,7 +80,7 @@ final class PersonRegisterRun {
 	 *
 	 * @return self
 	 *
-	 * @spec openspec/changes/detection-knows-the-person/tasks.md#task-3.2
+	 * @spec openspec/changes/archive/2026-12-05-detection-knows-the-person/tasks.md#task-3.2
 	 */
 	public static function notConfigured(array $placeNames=[]): self {
 		return new self(register: null, purpose: null, boost: 0.0, personNames: [], placeNames: $placeNames);
@@ -93,12 +93,12 @@ final class PersonRegisterRun {
 	 *
 	 * @return string
 	 *
-	 * @spec openspec/changes/detection-knows-the-person/tasks.md#task-3.2
+	 * @spec openspec/changes/archive/2026-12-05-detection-knows-the-person/tasks.md#task-3.2
 	 */
 	public static function normalise(string $name): string {
 		$decomposed = $name;
-		if (class_exists(Normalizer::class) === true) {
-			$decomposed = (string) Normalizer::normalize($name, Normalizer::FORM_D);
+		if (function_exists('normalizer_normalize') === true) {
+			$decomposed = (string) normalizer_normalize($name, Normalizer::FORM_D);
 		}
 
 		$plain = (string) preg_replace('/\p{Mn}+/u', '', $decomposed);
@@ -114,7 +114,7 @@ final class PersonRegisterRun {
 	 *
 	 * @return array<string, mixed>
 	 *
-	 * @spec openspec/changes/detection-knows-the-person/tasks.md#task-3.2
+	 * @spec openspec/changes/archive/2026-12-05-detection-knows-the-person/tasks.md#task-3.2
 	 */
 	public function apply(array $detected): array {
 		if (($detected['type'] ?? null) !== 'PERSON') {
@@ -148,7 +148,7 @@ final class PersonRegisterRun {
 	 *
 	 * @return array{personRegister: string, purpose: string|null, lookups: int}
 	 *
-	 * @spec openspec/changes/detection-knows-the-person/tasks.md#task-3.2
+	 * @spec openspec/changes/archive/2026-12-05-detection-knows-the-person/tasks.md#task-3.2
 	 */
 	public function summary(): array {
 		return [

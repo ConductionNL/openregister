@@ -27,11 +27,8 @@ namespace OCA\OpenRegister\Tests\Unit\Service\File;
 
 use Exception;
 use OCA\OpenRegister\Db\ObjectEntity;
-use OCA\OpenRegister\Kernel\Contracts\TaggingHandlerInterface;
-use OCA\OpenRegister\Service\File\DeleteFileHandler;
 use OCA\OpenRegister\Service\File\FileBatchRequest;
 use OCA\OpenRegister\Service\File\FileBatchHandler;
-use OCA\OpenRegister\Service\File\FilePublishingHandler;
 use OCA\OpenRegister\Service\FileService;
 use OCP\Files\File;
 use PHPUnit\Framework\TestCase;
@@ -84,12 +81,7 @@ class FileBatchHandlerGoldenTest extends TestCase {
 				$this->test->trail[] = 'log '.$level.': '.$message;
 			}
 		};
-		$handler = new FileBatchHandler(
-			$this->createMock(FilePublishingHandler::class),
-			$this->createMock(DeleteFileHandler::class),
-			$this->createMock(TaggingHandlerInterface::class),
-			$logger
-		);
+		$handler = new FileBatchHandler($logger);
 		if ($withService === true) {
 			$handler->setFileService($this->fileService());
 		}

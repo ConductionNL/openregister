@@ -44,7 +44,7 @@ use OCA\OpenRegister\Kernel\Contracts\Value\BulkSaveOptions;
  * @uses   \OCA\OpenRegister\Db\JsonArrayColumn
  * @uses   \OCA\OpenRegister\Db\RegisterSchema
  * @uses   \OCA\OpenRegister\Db\SchemaCatalog
- * @uses   \OCA\OpenRegister\Db\Schema\PropertyAuthorization
+ * @uses   \OCA\OpenRegister\Kernel\Contracts\PropertyAuthorization
  * @uses   \OCA\OpenRegister\Kernel\Contracts\ListQuery
  * @uses   \OCA\OpenRegister\Kernel\Contracts\RegisterSchemaRef
  * @uses   \OCA\OpenRegister\Kernel\Contracts\Value\BulkBatchDefaults
@@ -63,6 +63,8 @@ use OCA\OpenRegister\Kernel\Contracts\Value\BulkSaveOptions;
  * @uses   \OCA\OpenRegister\Service\Object\Permission\PermissionDerivedGrantServices
  * @uses   \OCA\OpenRegister\Service\Object\Permission\PermissionGrantServices
  * @uses   \OCA\OpenRegister\Service\Object\Permission\PermissionRuleServices
+ * @uses   \OCA\OpenRegister\Service\Object\Permission\PermissionScopeServices
+ * @uses   \OCA\OpenRegister\Service\Object\Permission\PermissionPartyServices
  * @uses   \OCA\OpenRegister\Service\Object\SafeguardBatchRun
  * @uses   \OCA\OpenRegister\Service\Object\SafeguardRejection
  * @uses   \OCA\OpenRegister\Service\Object\SchemaRevalidation
@@ -139,7 +141,7 @@ class ValidationHandlerSchemaRunGoldenTest extends TestCase {
 		}
 
 		$expected = json_decode((string) file_get_contents(self::FIXTURE), true);
-		$this->assertSame(expected: $expected, actual: json_decode((string) json_encode($actual, JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE), true));
+		$this->assertSame($expected, json_decode((string) json_encode($actual, JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE), true));
 	}//end testScenariosMatchTheGolden()
 
 	/**

@@ -34,7 +34,7 @@ namespace OCA\OpenRegister\Service\Deletion;
  * @package  OCA\OpenRegister\Service\Deletion
  *
  * @spec openspec/specs/deletion-audit-trail/spec.md
- * @spec openspec/changes/records-restore-with-cascade/specs/deletion-audit-trail/spec.md
+ * @spec openspec/specs/deletion-audit-trail/spec.md
  */
 class DeletionServiceBundle {
 	/**

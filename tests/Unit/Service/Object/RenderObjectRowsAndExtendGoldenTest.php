@@ -27,6 +27,7 @@ use OCA\OpenRegister\Db\Schema;
 use OCA\OpenRegister\Service\LanguageService;
 use OCA\OpenRegister\Service\Object\RenderObject;
 use OCA\OpenRegister\Service\Object\TranslationHandler;
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 use ReflectionClass;
 use ReflectionMethod;
@@ -102,7 +103,6 @@ class RenderObjectRowsAndExtendGoldenTest extends TestCase {
 	/**
 	 * Every extend form normalises as pinned.
 	 *
-	 * @dataProvider extendForms
 	 *
 	 * @param mixed $extend   The extend parameter.
 	 * @param array $data     The object data.
@@ -110,6 +110,7 @@ class RenderObjectRowsAndExtendGoldenTest extends TestCase {
 	 *
 	 * @return void
 	 */
+	#[DataProvider('extendForms')]
 	public function testNormalizeExtend(mixed $extend, array $data, mixed $expected): void {
 		$this->assertSame($expected, $this->call($this->handlerWith([]), 'normalizeExtend', [$extend, $data]));
 	}
@@ -153,13 +154,13 @@ class RenderObjectRowsAndExtendGoldenTest extends TestCase {
 	/**
 	 * Every row shape answers its pinned uuid.
 	 *
-	 * @dataProvider rowShapes
 	 *
 	 * @param mixed       $row      The row.
 	 * @param string|null $expected The uuid.
 	 *
 	 * @return void
 	 */
+	#[DataProvider('rowShapes')]
 	public function testExtractRowUuid(mixed $row, ?string $expected): void {
 		$this->assertSame($expected, $this->call($this->handlerWith([]), 'extractRowUuid', [$row]));
 	}
@@ -201,13 +202,13 @@ class RenderObjectRowsAndExtendGoldenTest extends TestCase {
 	/**
 	 * A page shares a register only when every entity has that same register.
 	 *
-	 * @dataProvider pages
 	 *
 	 * @param array    $entities The page.
 	 * @param int|null $expected The shared register id.
 	 *
 	 * @return void
 	 */
+	#[DataProvider('pages')]
 	public function testSharedRegisterIdOf(array $entities, ?int $expected): void {
 		$this->assertSame($expected, $this->call($this->handlerWith([]), 'sharedRegisterIdOf', [$entities]));
 	}
@@ -219,7 +220,7 @@ class RenderObjectRowsAndExtendGoldenTest extends TestCase {
 	 *
 	 * @return RenderObject
 	 */
-	private function translatingHandler(bool $all = false): RenderObject {
+	private function translatingHandler(bool $all = false, ?string $translatedName = null): RenderObject {
 		$language = $this->createMock(LanguageService::class);
 		$language->method('shouldReturnAllTranslations')->willReturn($all);
 		$translation = $this->createMock(TranslationHandler::class);
@@ -227,6 +228,9 @@ class RenderObjectRowsAndExtendGoldenTest extends TestCase {
 			static fn (array $objectData, TranslationScope $scope): array => $objectData + [
 				'translatedWith' => [$scope->schema->getSlug(), $scope->register?->getSlug()],
 			]
+		);
+		$translation->method('translatedName')->willReturnCallback(
+			static fn (array $stored, array $resolved, Schema $schema, ?string $name): ?string => ($name === null ? null : $translatedName)
 		);
 		$schema = new Schema();
 		$schema->setSlug('s');
@@ -238,7 +242,7 @@ class RenderObjectRowsAndExtendGoldenTest extends TestCase {
 				'enrichers'          => new \OCA\OpenRegister\Service\Object\RenderEnrichers(
 					translations: new \OCA\OpenRegister\Service\Object\RenderTranslations(
 						translationHandler: $translation,
-						translationStatusService: $this->createMock(\OCA\OpenRegister\Service\TranslationStatusService::class),
+						translationStatus: $this->createMock(\OCA\OpenRegister\Service\TranslationStatusService::class),
 						translationMapper: $this->createMock(\OCA\OpenRegister\Db\TranslationMapperInterface::class),
 						languageService: $language
 					),
@@ -312,5 +316,34 @@ class RenderObjectRowsAndExtendGoldenTest extends TestCase {
 		$this->translatingHandler(all: true)->resolveTranslationsForRows($rows);
 
 		$this->assertSame([['@self' => ['schema' => 7]]], $rows);
+	}
+
+	/**
+	 * A row whose name has a translation for this reader carries the
+	 * translated name: on the entity, and under `@self` of an array row.
+	 *
+	 * @return void
+	 */
+	public function testRowsCarryTheTranslatedName(): void {
+		$entity = new ObjectEntity();
+		$entity->setSchema('7');
+		$entity->setName('Bike shed');
+		$entity->setObject(['title' => ['nl' => 'Fietsenhok', 'en' => 'Bike shed']]);
+		$unnamed = new ObjectEntity();
+		$unnamed->setSchema('7');
+		$unnamed->setObject([]);
+		$rows = [
+			$entity,
+			$unnamed,
+			['@self' => ['schema' => 7, 'name' => 'Bike shed']],
+			['@self' => ['schema' => 7, 'name' => ['not' => 'a string']]],
+		];
+
+		$this->translatingHandler(translatedName: 'Fietsenhok')->resolveTranslationsForRows($rows);
+
+		$this->assertSame('Fietsenhok', $entity->getName());
+		$this->assertNull($unnamed->getName());
+		$this->assertSame('Fietsenhok', $rows[2]['@self']['name']);
+		$this->assertSame(['not' => 'a string'], $rows[3]['@self']['name']);
 	}
 }

@@ -30,6 +30,8 @@ declare(strict_types=1);
 
 namespace OCA\OpenRegister\Push;
 
+use OCA\OpenRegister\Kernel\Contracts\Notifications\MessageChannelsInterface;
+
 /**
  * The notify_push channel names OpenRegister pushes on.
  *
@@ -51,7 +53,7 @@ interface PushChannels {
 	 *
 	 * @var string
 	 */
-	public const OR_OBJECT = 'or-object';
+	public const OR_OBJECT = MessageChannelsInterface::PUSH_OBJECT;
 
 	/**
 	 * Base event string for collection-level invalidation.
@@ -66,5 +68,5 @@ interface PushChannels {
 	 *
 	 * @var string
 	 */
-	public const OR_COLLECTION = 'or-collection';
+	public const OR_COLLECTION = MessageChannelsInterface::PUSH_COLLECTION;
 }//end interface

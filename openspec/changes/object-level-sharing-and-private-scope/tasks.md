@@ -247,13 +247,22 @@
 - [x] 5.4 Link shares: token, expiry, password, revocation — all core's mechanics, redeemed on a
       PUBLIC endpoint because a link admits whoever holds the token and there is no principal
       for RBAC to resolve
-- [ ] 5.8 Carry object verbs (`run`, `use`) in `IShare`'s `IAttributes`; core's bitmask has no such verbs
+- [x] 5.8 Carry object verbs (`run`, `use`) in `IShare`'s `IAttributes`; core's bitmask has no such verbs
       HALF SHIPPED, and the half that shipped is `use`. 8.4 required ADR-010's IAttributes
       mechanism, so grants already carry extension verbs and `grantCarriesVerb()` is deliberately
       separate from `isGranted()`, which keeps answering only for the five core verbs.
       Deferred is `run` specifically: it has no consumer until run authorization exists (9.2,
       flow-engine owner), and shipping a verb nothing reads would be a control that silently does
       nothing — the exact defect shape this programme kept finding.
+      5 Dec 2026 (dossiq-2, overflow): `run` shipped, and on the flow's own share list rather than in
+      `IShare`'s `IAttributes`. Run authorization exists now (9.2, `flow-runs-honour-their-declaration`)
+      and flows live in the native `openregister_flows` table, not in register objects, so a grant on
+      a flow is not an object share: `shared-credentials-and-flows` group 6 gives each flow a
+      `sharedWith[]` with `read` and `run`, and `FlowRunAuthorization::shareVerdict()` admits a
+      non-owner only through `FlowViewer::mayRun()`. The verb now has a consumer, so the reason for
+      deferring it is gone. Checked on main 04caf769: `FlowRunAuthorizationTest` (incl.
+      `testAReadShareDoesNotRun`), `FlowServiceSharingTest`, `FlowServiceRunAccessGoldenTest`,
+      `FlowRunAuthorizationUndecidableGoldenTest`, `FlowRunCredentialContextTest`: 31 tests OK.
 - [x] 5.9 Make the file coupling explicit in the UI: a grant on the folder also reaches the files
       in it. The grants section now states it — "Everyone listed here can also open the files
       attached to this item" — with a unit test that fails without it (nextcloud-vue#591).
@@ -279,7 +288,13 @@
 - [x] 6.2 Expose it as a detail-page **Shares** tab. `ObjectDetails.vue`, gated on
       `relationContext` — the component declares register/schema/objectId REQUIRED and requests on
       mount, so an ungated render would fire at `/objects/undefined/undefined/undefined/shares`.
-- [ ] 6.3 Expose it as a `shared-with-me` dashboard widget. THE BLOCKER IS GONE (2026-09-18);
+- [x] 6.3 Expose it as a `shared-with-me` dashboard widget. Done 5 Dec 2026 (app lane stackiq, overflow):
+      `GET /api/shared-with-me/objects` (`ObjectsSharedWithMeController`) lists the caller's
+      granted objects across registers, each read again through `findAcrossAllSources()` with
+      RBAC and the organisation boundary on, so a grant in another organisation is left out
+      (`ObjectsSharedWithMeControllerTest::testAGrantNeverCrossesTheOrganisationBoundary`);
+      `CnSharedWithMeWidget` reads it (nextcloud-vue#2874).
+      THE BLOCKER IS GONE (2026-09-18);
       the widget itself is nextcloud-vue work and stays open here. The paragraph below is kept
       verbatim because it is the measurement that found the leak, and the leak is the part that
       mattered: tenancy is now wired into the union path, `testUnionPathDoesNotCrossTheTenantEdge`
@@ -299,8 +314,13 @@
       probe of the existing cross-table endpoints was INCONCLUSIVE: my pair arguments were invalid,
       so it returned "No valid magic-mapped register+schema combinations found" for admin too. The
       exposure is proven at the mapper level; reachability from HTTP is not established either way.)
-- [ ] 6.4 Register the widget in the dashboard catalogue and call `registerBuiltinDashboardWidgets()` — a bare side-effect import is tree-shaken and every registry tile silently renders "Widget not available"
-- [ ] 6.5 Semantic icons via the ADR-077 vocabulary, and REGISTER every name used — an unregistered MDI name renders nothing at all, not a fallback
+- [x] 6.4 Register the widget in the dashboard catalogue and call `registerBuiltinDashboardWidgets()` — a bare side-effect import is tree-shaken and every registry tile silently renders "Widget not available"
+      Done (nextcloud-vue#2874): `shared-with-me` is imported by `registerDashboardWidgets.js`,
+      which `CnDashboardPage`/`CnDetailPage` import themselves; `userAddable` with
+      `CnSharedWithMeWidgetForm`. The spec resolves the type and its renderer from the registry.
+- [x] 6.5 Semantic icons via the ADR-077 vocabulary, and REGISTER every name used — an unregistered MDI name renders nothing at all, not a fallback
+      Done (nextcloud-vue#2874): the `share` concept, `ShareVariantOutline`, already in
+      `SEMANTIC_ICON_COMPONENTS`; the spec asserts the entry's icon resolves there.
 - [x] 6.6 Publish on the `vue3` tag and verify the dist-tag MOVED before consuming it. Verified
       from `npm view dist-tags` each time, not from a green Release run. ⚠️ The line moved to a
       MAJOR mid-programme (2.1.0-vue3.19 -> 3.0.0-vue3.2) while this change was open; the major is
@@ -313,10 +333,48 @@
       types sit in the same lists as user/group, so a remote grant uses the same resolve, the
       same SQL disjunct and the same PHP verdict. Pinned by `FederatedPrincipalVocabularyTest`,
       because the property is invisible and nothing else would notice it being edited away
-- [ ] 7.2 A federated grant yields the same verdict as a local grant — NOT PROVEN, and cannot be
+- [x] 7.2 A federated grant yields the same verdict as a local grant — NOT PROVEN, and cannot be
       on one instance. Needs a SECOND Nextcloud and an OCM handshake. Structurally it must hold
       (there is only one evaluator), but that is an argument, not evidence
-- [ ] 7.3 Revoking a federated grant denies it — same two-instance dependency as 7.2
+      Measured 5 Dec 2026 (or-12 overflow, two Nextcloud 34.0.6 instances A and B on one
+      PostgreSQL 16, OpenRegister main 13e88098 on both, OCM over http): it does NOT hold at the
+      object level. On A, alice made a private object and granted read to carol (local) and to
+      bob@B (remote, `type: remote`): both grants are created (201; the remote one through core's
+      OCM handshake, bob accepted it on B) and both are listed by `GET .../grants`. carol then reads
+      the object (200; 404 before the grant). bob reads nothing: on A he has no account (401, also
+      as the cloud id), on B the object does not exist (404, `shared-with-me` empty, search empty).
+      What the remote grant conveys is the object's FOLDER as a federated file mount in bob's
+      files on B. So a remote grant is file access, not object access; the scenario "that
+      principal is admitted at the granted permission" has no read path to be admitted on. Open:
+      either restate the requirement as "a remote grant shares the object's folder over OCM" or
+      build an object read for a remote principal (a security design, not a test). NOTE queued.
+      7 Dec 2026, laptop demo host (localhost-1), two NC 34 instances (34.0.6, each on its own
+      PostgreSQL 16, OCM over http), OpenRegister main 0d2c3b72: still does not hold. Both grants
+      201 (`type: user` carol, `type: remote` bob@http://nc-b), bob accepted on B (200), both in
+      `GET .../grants`. carol: object 200, list and `_search` find it, `shared-with-me` lists it.
+      bob: on A 401 (also as the cloud id); on B object 404, `shared-with-me` empty, search empty;
+      his files on B gain the object's folder (empty). Revoking both: 204 each, carol 404, bob's
+      folder PROPFIND 404. A remote grant still conveys only the folder; open on the product call:
+      restate as folder sharing or design an object read for a remote principal.
+      BUILT 7 Dec 2026 (or-p1, Ruben DECISION 7 Dec 14:22Z: build remote object access): see 7.5.
+      7.2 stays open for the two-instance re-run on the laptop demo host (localhost-1) after the
+      merge: bob on B lists and reads the object through `GET /api/shared-with-me/remote-objects`.
+      HOLDS, measured 8 Dec 2026 (or-a3, cloud sandbox): two Nextcloud 34.0.6 instances A
+      (:8091) and B (:8092) on one PostgreSQL 16.16, OpenRegister main aa0b1bb9 on both, OCM over
+      http. On A, admin made an object, set its scope to `private`, and granted read to carol
+      (local, `type: user`) and to bob@http://localhost:8092 (`type: remote`): both 201; bob
+      accepted the pending share on B. Same verdicts: dave (no grant) 404; carol 200;
+      bob on B `GET /api/shared-with-me/remote-objects` lists the object with its fields, and
+      `.../remote-objects/{shareId}` answers 200. The origin answers
+      `GET /api/federated/grants/object` 200 with bob's OCM share token, 404 with a wrong or no
+      token, and bob has no account on A (401). Revoking both: 204 each; carol 404; the origin
+      answers the old token 404, bob's list is empty and his single read 404.
+- [x] 7.3 Revoking a federated grant denies it — same two-instance dependency as 7.2
+      Verified 5 Dec 2026 on the two-instance setup of 7.2: `DELETE .../shares/ocFederatedSharing:5`
+      on A answers 204, the grant leaves `GET .../grants`, and on B bob's mount of the object's
+      folder is gone (PROPFIND 404, no longer in his root listing); the local grant revoked the
+      same way denies carol (200 -> 404). Revocation reaches the remote principal for what the
+      grant conveys (the folder; see 7.2 for why that is not the object).
 - [x] 7.4 RESOLVED THE OTHER WAY, and the original wording was wrong. `FederatedShare` shares a
       register/schema/object/query with an ORGANISATION on a peer instance, authorised by
       OpenRegister's own bearer token and served by `federation#objects`; a `TYPE_REMOTE` grant
@@ -324,6 +382,18 @@
       into the other would give the grant a SECOND decision path — what D4 forbids — and put
       object-level RBAC behind a token designed to authorise a whole register. They stay distinct,
       for the same reason file shares do (8.2). See design D5
+
+- [x] 7.5 Build remote object access: an OCM recipient on another Nextcloud reads the object itself.
+      The origin serves `GET /api/federated/grants/object` to the holder of the grant's OCM share
+      token (header `X-OpenRegister-Share-Token`; core gives that token only to the receiving
+      instance, which mounts the folder with it): a live `remote`/`remote_group` share with read,
+      on the folder stored for its object, opens the account-less projection of the object
+      (`AccessLinkReaderInterface::publish`); every refusal is one throttled 404
+      (`RemoteGrantObjectReader`, `RemoteObjectGrantController::object`). The receiving instance
+      lists the user's accepted incoming shares named by an object uuid and asks each origin
+      (`RemoteSharedObjects`, `GET /api/shared-with-me/remote-objects[/{shareId}]`), so a revoked
+      grant drops out at once. Unit: RemoteGrantObjectReaderTest (11), RemoteSharedObjectsTest (6),
+      RemoteObjectGrantControllerTest (5).
 
 ## 8. Fleet-wide consolidation
 
@@ -345,6 +415,17 @@
       (lp#24), which is 8.4's "read both" shape rather than a flag day. Retiring the bespoke
       lists is 8.5 and stays blocked on nothing reading them.
       Still untouched: doriath dashboards, and the credential/flow lists in openregister.
+      7 Dec 2026 (or-p1): CREDENTIALS DONE as a data migration. `occ openregister:credentials:shares-to-grants`
+      (dry run unless `--apply`; `--rollback` revokes only grants carrying the migration note) writes, as the
+      owner, a read + `use` grant per list entry (`Service/Sharing/CredentialShareGrantMigration`); the grant
+      listing now returns the share's `note`. Unit: CredentialShareGrantMigrationTest (12),
+      CredentialSharesToGrantsCommandTest (4). Running it on an instance is LOCALHOST (dry-run count first).
+      8 Dec 2026, laptop demo host (localhost-1; NC 34.0.0 + PostgreSQL 16, main 9491864d): dry run 3
+      credentials, 0 share entries, 0 failed; `--apply` the same (nothing to move on this instance).
+      FLOWS stay: a flow is a row of `openregister_flows` (Db\Flow), not an object with a folder, so the
+      object-grant primitive cannot address it; moving flows onto it means flows become objects first
+      (the `flow` schema in flow_register.json exists but the runner reads the entity). doriath dashboards
+      live outside this repo.
 - [x] 8.4 The broker reads the primitive as Guard 1d, ALONGSIDE its own 1c rather than instead of
       it — so a credential shared either way is admitted and retiring the bespoke list becomes a
       data migration, not a flag day. The verb is `use`, not `read` (Q6), which required building
@@ -363,6 +444,7 @@
       per-user vault rather than the shared identity. Mutation-checked: removing
       the organisation branch of the vault-owner selector reddens both.
 - [ ] 8.5 Remove the per-schema derived lists once nothing reads them, with a data migration — not before
+  - 7 Dec 2026, laptop demo host (localhost-1; NC 34.0.0 + PostgreSQL 16, OpenRegister main 9b45fde8, fleet apps at development, zuiddrecht example set): 0 of 43 flows carry a bespoke list (`shared_with`, `shared_users`, `shared_groups` all empty). The data side is empty here; what keeps 8.5 open is code that still reads the lists (8.3: the credential and flow lists in openregister and doriath dashboards are untouched), which is build work for a cloud lane.
 
 ## 9. Flows (BREAKING — last, and it unblocks the previous change)
 
@@ -400,8 +482,17 @@
       executes a run. Half of the original finding DID ship here — `retry()` was an open IDOR and
       is fixed (#2290) — because that was a live hole, not a design question. `test()` and
       `FlowMcpToolProvider::runFlow()` are the engine owner's to close.
-- [ ] 9.3 Only then enable `credentialIdentity: owner` from `shared-credentials-and-flows` — until run authorization exists, any authenticated user could run someone else's flow and cause calls signed with that owner's secret
+- [x] 9.3 Only then enable `credentialIdentity: owner` from `shared-credentials-and-flows` — until run authorization exists, any authenticated user could run someone else's flow and cause calls signed with that owner's secret
       DEFERRED to the flow-engine migration, same owner as 9.2.
+      5 Dec 2026 (dossiq-2, overflow): built in `shared-credentials-and-flows` group 7, after its group 6
+      put run authorization in place, so the order this task asks for held. `credentialIdentity` on the
+      flow defaults to `runner`; only the owner changes it (`FlowService::applyCredentialIdentity()`,
+      not a recipient, not an administrator); the run records the resolved identity beside
+      `triggeredBy` (`FlowRunService::queueRun()`), and a run is admitted only for owner,
+      administrator or a `run` share. Tests on main 04caf769: `FlowServiceSharingTest::testOnlyTheOwnerSetsTheCredentialIdentity`,
+      `FlowRunCredentialContextTest`, in the 31 above. Live evidence in that change's 7.2 and 9.4
+      (NC 34 + PG 16, or-03: bram 403, admin 403, owner 200; carla's owner-mode run records
+      `credentialIdentity` anja).
 - [x] 9.4 Scope run history to the requester for a share recipient (that change's design D7).
       The task understated it: `FlowRunController::index()` had NO scoping at all —
       `findAllRuns()` filtered only by flowId and status — so any authenticated user could list
@@ -447,11 +538,33 @@
       ⚠️ SMTP DELIVERY IS NOT PROVEN. The CI instance has no mail transport and standing up a sink
       process would make this gate depend on it — a flaky gate is worse than a stated gap. The
       security-relevant half (followable, and revocable AFTER the mail has gone out) is proven.
-- [ ] 10.5 The Shares tab and the shared-with-me widget both render real data, asserted against a
+- [x] 10.5 The Shares tab and the shared-with-me widget both render real data, asserted against a
       direct API call. HALF DONE and the other half is blocked. The TAB half is covered by
       `tests/e2e/ci/object-shares-tab.spec.ts`: it asserts the tab renders the live surface (not
       an empty panel, and not its error branch), and every UI action is verified by a direct API
       call as the OTHER user. The WIDGET half waits on 6.3.
+      5 Dec 2026 (or-07, overflow; 6.3 landed as #12076): the data the widget reads is proven
+      live. `tests/e2e/ci/object-sharing.spec.ts` now asserts, as the invitee, that a grant
+      lists the object in `GET /api/shared-with-me/objects` with its register, schema and
+      permission bits, and that a revoke takes it out again: 4 of 4 green on Nextcloud 34 +
+      PostgreSQL 16 (php -S), OpenRegister main 664c8559. Still open: the widget's own render.
+      OpenRegister's dashboard has a fixed layout with no user-addable tiles, so the widget
+      has no host page here; it renders on a consumer's user-addable dashboard.
+      6 Dec 2026 (pipelinq lane, overflow): the widget's own render, live on LaunchPad's
+      user-addable dashboard (Nextcloud 34 + PostgreSQL 16, OpenRegister main 02a0de69,
+      launchpad development a4d7e31 on nextcloud-vue 2.312.0-dev.30). alice made a private
+      object in a register whose schema reads `authenticated` and granted bob read; bob,
+      before the grant 404, after it 200, and `GET /api/shared-with-me/objects` as bob lists
+      it (name, register, schema, `permissions: 1`). bob then added "Shared with me" from
+      the widget picker to his own dashboard, saved and reloaded: the card shows one row,
+      "Verbouwing kantoor Zuidzijde", "Dossier · Changed Dec 6", "Can view", linking to
+      `/apps/openregister/objects/gedeelde-dossiers/dossier/<uuid>`, read through one
+      `GET /api/v1/shared-with-me/objects?_limit=5`. alice revoked (204), the API answered
+      `results: []`, and after a reload the card read "Nothing has been shared with you yet."
+      No page errors. One host gap found on the way: LaunchPad's picker offered the widget
+      but its shipped role rules did not allow it ("Not allowed for your role"), because
+      `lib/widget-types.json` lags nextcloud-vue; for this check the administrator allowed it
+      through LaunchPad's role rules; launchpad#3625 lists them for fresh installs.
 - [x] 10.6 Assert on rendered SVGs and measured content, not on the manifest. Every grant row's
       icon is asserted from the DOM class the icon component emits — `.account-icon`,
       `.account-group-icon`, `.email-icon`, `.link-variant-icon` — for all four grant types.

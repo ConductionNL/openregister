@@ -12,7 +12,7 @@
  * @license  EUPL-1.2 https://joinup.ec.europa.eu/collection/eupl/eupl-text-eupl-12
  * @link     https://github.com/ConductionNL/openregister
  *
- * @spec openspec/changes/widget-record-import/specs/widget-record-import/spec.md
+ * @spec openspec/specs/widget-record-import/spec.md
  */
 
 declare(strict_types=1);
@@ -44,6 +44,7 @@ use PHPUnit\Framework\TestCase;
  * @covers \OCA\OpenRegister\Service\Import\RecordImport\RecordImportService
  * @covers \OCA\OpenRegister\Service\Import\RecordImport\RecordImportRequest
  * @uses   \OCA\OpenRegister\Service\Import\RecordImport\RecordFileReader
+ * @uses   \OCA\OpenRegister\Service\Import\RecordImport\RecordImportTally
  * @uses   \OCA\OpenRegister\Service\Import\RecordImport\ColumnMapper
  * @uses   \OCA\OpenRegister\Service\Import\RecordImport\ConfirmedMapping
  * @uses   \OCA\OpenRegister\Service\Object\BatchOperationStatus
@@ -52,6 +53,8 @@ use PHPUnit\Framework\TestCase;
  * @uses   \OCA\OpenRegister\Db\Register
  * @uses   \OCA\OpenRegister\Db\Schema
  * @uses   \OCA\OpenRegister\Db\ObjectEntity
+ * @uses \OCA\OpenRegister\Contract\ObjectSelection
+ * @uses \OCA\OpenRegister\Contract\SearchOptions
  */
 class RecordImportServiceTest extends TestCase {
 

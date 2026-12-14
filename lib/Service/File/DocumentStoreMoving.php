@@ -15,7 +15,7 @@
  *
  * @link https://OpenRegister.app
  *
- * @spec openspec/changes/register-document-store/specs/file-actions/spec.md
+ * @spec openspec/specs/file-actions/spec.md
  */
 
 declare(strict_types=1);
@@ -27,7 +27,7 @@ use RuntimeException;
 /**
  * Thrown before anything is written; answered with 503 `document-store-move`.
  *
- * @spec openspec/changes/register-document-store/specs/file-actions/spec.md
+ * @spec openspec/specs/file-actions/spec.md
  */
 final class DocumentStoreMoving extends RuntimeException {
 
@@ -46,7 +46,7 @@ final class DocumentStoreMoving extends RuntimeException {
 	 *
 	 * @param int $registerId The register being moved.
 	 *
-	 * @spec openspec/changes/register-document-store/specs/file-actions/spec.md
+	 * @spec openspec/specs/file-actions/spec.md
 	 */
 	public function __construct(public readonly int $registerId) {
 		parent::__construct(message: self::ERROR, code: self::STATUS);

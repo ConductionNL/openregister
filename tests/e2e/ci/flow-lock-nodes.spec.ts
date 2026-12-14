@@ -47,7 +47,7 @@
  * run ends — is `tests/e2e/api-direct/flow-object-locking.spec.ts`, which
  * needs the worker and therefore cannot live on this floor.
  *
- * @spec openspec/changes/run-scoped-object-locking/specs/run-scoped-object-locking/spec.md
+ * @spec openspec/specs/run-scoped-object-locking/spec.md
  */
 import type { Locator } from '@playwright/test'
 
@@ -180,7 +180,7 @@ test('both lock steps are offered in the editor palette and reach the canvas', a
 
 	// Reach the editor the way a person does. Direct navigation to
 	// `/flows/new` does not reliably hydrate the canvas.
-	await clickThemed(page.getByRole('button', { name: 'New flow' }))
+	await clickThemed(page.getByTestId('cn-cta-primary').filter({ hasText: 'New flow' }))
 
 	// 🔴 THE PALETTE IS NOT IN THE SIDEBAR ANY MORE, since nextcloud-vue
 	// 2.40.0. A live instance serves sixty-five step types, and a one-per-row

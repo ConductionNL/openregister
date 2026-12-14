@@ -98,16 +98,6 @@ use OCP\AppFramework\Db\Entity;
 class ScheduledReport extends Entity implements JsonSerializable, ScheduledReportInterface {
 
 	/**
-	 * The kind of an object export, the default.
-	 */
-	public const KIND_EXPORT = 'export';
-
-	/**
-	 * The kind of the daily connection report.
-	 */
-	public const KIND_CONNECTION_HEALTH = 'connection-health';
-
-	/**
 	 * The owning Nextcloud user id.
 	 *
 	 * @var string|null
@@ -350,7 +340,7 @@ class ScheduledReport extends Entity implements JsonSerializable, ScheduledRepor
 	 *
 	 * @return string The kind.
 	 *
-	 * @spec openspec/changes/connections-daily-report-mail/specs/scheduled-report-jobs/spec.md#requirement-a-scheduled-report-can-be-a-daily-connection-health-report
+	 * @spec openspec/specs/scheduled-report-jobs/spec.md#requirement-a-scheduled-report-can-be-a-daily-connection-health-report
 	 */
 	public function getKindOrDefault(): string {
 		if ($this->kind === null || $this->kind === '') {
@@ -365,7 +355,7 @@ class ScheduledReport extends Entity implements JsonSerializable, ScheduledRepor
 	 *
 	 * @return array<string, mixed> The options.
 	 *
-	 * @spec openspec/changes/connections-daily-report-mail/specs/scheduled-report-jobs/spec.md#requirement-a-scheduled-report-can-be-a-daily-connection-health-report
+	 * @spec openspec/specs/scheduled-report-jobs/spec.md#requirement-a-scheduled-report-can-be-a-daily-connection-health-report
 	 */
 	public function getOptionsArray(): array {
 		if ($this->options === null || $this->options === '') {

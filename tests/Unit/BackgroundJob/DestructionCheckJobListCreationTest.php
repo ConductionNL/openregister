@@ -30,6 +30,12 @@ namespace OCA\OpenRegister\Tests\Unit\BackgroundJob;
 use OCA\OpenRegister\BackgroundJob\DestructionCheckJob;
 use OCA\OpenRegister\Db\ObjectEntity;
 use OCA\OpenRegister\Service\Object\SaveObject;
+use OCA\OpenRegister\Db\MagicMapper\MagicObjectWriterInterface;
+use OCA\OpenRegister\Kernel\Contracts\Core\ObjectWriterInterface;
+use OCA\OpenRegister\Service\Merge\MasterRecomputeInterface;
+use OCA\OpenRegister\Service\Object\ObjectValidatorInterface;
+use OCA\OpenRegister\Service\Object\ObjectWrites;
+use OCA\OpenRegister\Service\Object\RunLockReleaseInterface;
 use OCA\OpenRegister\Service\Object\SaveObjectWriterInterface;
 use OCA\OpenRegister\Service\RetentionServiceInterface;
 use OCA\OpenRegister\Kernel\Contracts\Compliance\ArchivalSettingsInterface;
@@ -87,7 +93,7 @@ class DestructionCheckJobListCreationTest extends TestCase {
 	public function testAnEligibleSetIsSavedAsOneListAndAnnounced(): void {
 		$listData = ['title' => 'Destruction list', 'objects' => ['uuid-1', 'uuid-2']];
 
-		$this->runJob(eligible: [$this->createMock(ObjectEntity::class), $this->createMock(ObjectEntity::class)], listData: $listData);
+		$this->runJob(eligible: [new ObjectEntity(), new ObjectEntity()], listData: $listData);
 
 		$this->assertSame([], $this->errors);
 		$this->assertSame(
@@ -106,8 +112,8 @@ class DestructionCheckJobListCreationTest extends TestCase {
 	 * @return void
 	 */
 	public function testRecordsDueForAnonymisingJoinTheSameList(): void {
-		$destroy   = $this->createMock(ObjectEntity::class);
-		$anonymise = $this->createMock(ObjectEntity::class);
+		$destroy   = new ObjectEntity();
+		$anonymise = new ObjectEntity();
 		$listData  = ['title' => 'Destruction list', 'objects' => ['uuid-1', 'uuid-2']];
 
 		$this->runJob(eligible: [$destroy], listData: $listData, anonymisable: [$anonymise]);
@@ -138,7 +144,7 @@ class DestructionCheckJobListCreationTest extends TestCase {
 	 * @return void
 	 */
 	public function testAListThatCouldNotBeBuiltSavesNothing(): void {
-		$this->runJob(eligible: [$this->createMock(ObjectEntity::class)], listData: null);
+		$this->runJob(eligible: [new ObjectEntity()], listData: null);
 
 		$this->assertSame([], $this->saves);
 		$this->assertSame([], $this->subjects);
@@ -221,7 +227,13 @@ class DestructionCheckJobListCreationTest extends TestCase {
 			ArchivalSettingsInterface::class => $settings,
 			IAppConfig::class                      => $appConfig,
 			SaveObject::class                      => $saver,
-			SaveObjectWriterInterface::class       => $saver,
+			ObjectWriterInterface::class           => new ObjectWrites(
+				mapper: $this->createMock(MagicObjectWriterInterface::class),
+				saver: $saver,
+				validator: $this->createMock(ObjectValidatorInterface::class),
+				runLocks: $this->createMock(RunLockReleaseInterface::class),
+				masters: $this->createMock(MasterRecomputeInterface::class)
+			),
 			INotificationManager::class            => $this->notifications(),
 			IGroupManager::class                   => $this->archivists(),
 		];

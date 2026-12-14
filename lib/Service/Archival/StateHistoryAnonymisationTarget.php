@@ -20,7 +20,7 @@
  *
  * @link https://OpenRegister.app
  *
- * @spec openspec/changes/anonymising-as-an-archival-outcome/specs/retention-management/spec.md#requirement-anonymising-reaches-every-derived-copy-or-does-nothing-req-aao-003
+ * @spec openspec/specs/retention-management/spec.md#requirement-anonymising-reaches-every-derived-copy-or-does-nothing-req-aao-003
  */
 
 declare(strict_types=1);
@@ -32,7 +32,7 @@ use OCA\OpenRegister\Kernel\Contracts\ObjectPropertyHistoryInterface;
 /**
  * Removes the history of the changed properties of one record.
  *
- * @spec openspec/changes/anonymising-as-an-archival-outcome/specs/retention-management/spec.md#requirement-anonymising-reaches-every-derived-copy-or-does-nothing-req-aao-003
+ * @spec openspec/specs/retention-management/spec.md#requirement-anonymising-reaches-every-derived-copy-or-does-nothing-req-aao-003
  */
 final class StateHistoryAnonymisationTarget implements AnonymisationTarget {
 
@@ -51,7 +51,7 @@ final class StateHistoryAnonymisationTarget implements AnonymisationTarget {
 	 *
 	 * @return string The name.
 	 *
-	 * @spec openspec/changes/anonymising-as-an-archival-outcome/specs/retention-management/spec.md#requirement-anonymising-reaches-every-derived-copy-or-does-nothing-req-aao-003
+	 * @spec openspec/specs/retention-management/spec.md#requirement-anonymising-reaches-every-derived-copy-or-does-nothing-req-aao-003
 	 */
 	public function name(): string {
 		return 'the state-history projection';
@@ -65,7 +65,7 @@ final class StateHistoryAnonymisationTarget implements AnonymisationTarget {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/anonymising-as-an-archival-outcome/specs/retention-management/spec.md#requirement-anonymising-reaches-every-derived-copy-or-does-nothing-req-aao-003
+	 * @spec openspec/specs/retention-management/spec.md#requirement-anonymising-reaches-every-derived-copy-or-does-nothing-req-aao-003
 	 */
 	public function prepare(AnonymisationPlan $plan): void {
 		$this->history->countForObjectProperties(objectUuid: $plan->objectUuid, properties: $plan->changedProperties);
@@ -78,7 +78,7 @@ final class StateHistoryAnonymisationTarget implements AnonymisationTarget {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/anonymising-as-an-archival-outcome/specs/retention-management/spec.md#requirement-anonymising-reaches-every-derived-copy-or-does-nothing-req-aao-003
+	 * @spec openspec/specs/retention-management/spec.md#requirement-anonymising-reaches-every-derived-copy-or-does-nothing-req-aao-003
 	 */
 	public function apply(AnonymisationPlan $plan): void {
 		$this->history->deleteForObjectProperties(objectUuid: $plan->objectUuid, properties: $plan->changedProperties);

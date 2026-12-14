@@ -285,6 +285,33 @@ class ScheduledReportServiceEmailDeliveryTest extends TestCase {
 		self::assertStringContainsString('SMTP unreachable', (string)$report->getLastError());
 	}//end testEmailOnlyFailureMarksReportFailedWithoutTouchingFiles()
 
+	public function testRecipientsTheMailerReportsAsFailedFailTheEmailLeg(): void {
+		// Nextcloud's mailer returns the recipients it could not reach instead of throwing.
+		$report = $this->makeReport('both');
+		$this->stubPermissiveFilesFolder();
+		$this->exportService->method('exportToCsv')->willReturn("id,name\n1,a");
+
+		$this->mailer->method('send')->willReturn(['team@example.com']);
+
+		$this->service->runOne(report: $report);
+
+		self::assertSame('email_failed', $report->getLastStatus());
+		self::assertStringContainsString('team@example.com', (string)$report->getLastError());
+	}//end testRecipientsTheMailerReportsAsFailedFailTheEmailLeg()
+
+	public function testEmailOnlyRunWhoseRecipientsAllFailIsFailed(): void {
+		$report = $this->makeReport('email');
+		$this->exportService->method('exportToCsv')->willReturn("id,name\n1,a");
+
+		$this->mailer->method('send')->willReturn(['team@example.com']);
+		$this->rootFolder->expects(self::never())->method('getUserFolder');
+
+		$this->service->runOne(report: $report);
+
+		self::assertSame('failed', $report->getLastStatus());
+		self::assertStringContainsString('Email delivery failed', (string)$report->getLastError());
+	}//end testEmailOnlyRunWhoseRecipientsAllFailIsFailed()
+
 	public function testDefaultRecipientIsOwnerEmailWhenNoneConfigured(): void {
 		$report = $this->makeReport('email', []);
 		$this->exportService->method('exportToCsv')->willReturn("id,name\n1,a");

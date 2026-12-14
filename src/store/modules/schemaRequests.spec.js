@@ -26,7 +26,7 @@ jest.mock('@nextcloud/router', () => ({
 	generateUrl: jest.fn((path) => `/index.php${path}`),
 }))
 
-const BASE = '/index.php/apps/openregister/api/schemas'
+const BASE = '/index.php/apps/openregister/api/v1/schemas'
 
 /**
  * Build a fetch Response stand-in.
@@ -182,7 +182,7 @@ describe('schema store requests', () => {
 	it('uploadSchema posts a new schema and puts onto the current one', async () => {
 		const fetchMock = mockFetch({
 			[`POST ${BASE}/upload`]: reply({ id: 11, title: 'Up' }),
-			[`PUT ${BASE}/upload/11`]: reply({ id: 11, title: 'Up2' }),
+			[`PUT ${BASE}/11/upload`]: reply({ id: 11, title: 'Up2' }),
 		})
 		const store = useSchemaStore()
 		const first = await store.uploadSchema({ url: 'x' })
@@ -191,6 +191,9 @@ describe('schema store requests', () => {
 		}])
 		expect(first.data.title).toBe('Up')
 		const second = await store.uploadSchema({ url: 'y' })
+		// The server route is PUT /api/schemas/{id}/upload (appinfo/routes.php schemas#uploadUpdate).
+		const puts = fetchMock.mock.calls.filter(([, init]) => init?.method === 'PUT').map(([url]) => url)
+		expect(puts).toEqual([`${BASE}/11/upload`])
 		expect(second.data.title).toBe('Up2')
 		expect(store.schemaItem.title).toBe('Up2')
 	})
@@ -250,5 +253,43 @@ describe('schema store requests', () => {
 		const fetchMock = mockFetch({ [`POST ${BASE}/2/update-from-exploration`]: reply({ error: 'Bad' }) })
 		await expect(useSchemaStore().updateSchemaFromExploration(2, {})).rejects.toThrow('Bad')
 		expect(fetchMock).toHaveBeenCalledTimes(1)
+	})
+
+	it('refreshSchemaList coalesces the plain refreshes in flight and stores the list', async () => {
+		const fetchMock = mockFetch()
+		const store = useSchemaStore()
+		const first = store.refreshSchemaList()
+		const second = store.refreshSchemaList()
+		const { data } = await first
+		expect((await second).data).toBe(data)
+		expect(data).toEqual([{ id: 1, title: 'Listed', properties: [] }])
+		expect(fetchMock).toHaveBeenCalledTimes(1)
+		expect(store.schemaList.map((schema) => schema.title)).toEqual(['Listed'])
+		// Settled: the next plain refresh reads again.
+		await store.refreshSchemaList()
+		expect(fetchMock).toHaveBeenCalledTimes(2)
+	})
+
+	it('refreshSchemaList searches past the coalescing, and an empty search reads the plain list', async () => {
+		const fetchMock = mockFetch({ [`GET ${BASE}?_search=a%20b`]: reply({ results: [{ id: 2, title: 'Found', properties: [] }] }) })
+		const store = useSchemaStore()
+		const plain = store.refreshSchemaList()
+		const searched = store.refreshSchemaList('a b')
+		const empty = store.refreshSchemaList('')
+		expect((await searched).data).toEqual([{ id: 2, title: 'Found', properties: [] }])
+		await Promise.all([plain, empty])
+		expect(fetchMock.mock.calls.map(([url]) => url)).toEqual([BASE, `${BASE}?_search=a%20b`, BASE])
+	})
+
+	it('exploreSchemaProperties and updateSchemaFromExploration send JSON requests', async () => {
+		const fetchMock = mockFetch({
+			[`GET ${BASE}/2/explore`]: reply({ found: [] }),
+			[`POST ${BASE}/2/update-from-exploration`]: reply({ updated: 0 }),
+		})
+		const store = useSchemaStore()
+		await store.exploreSchemaProperties(2)
+		await store.updateSchemaFromExploration(2, {})
+		expect(fetchMock.mock.calls[0]).toEqual([`${BASE}/2/explore`, { method: 'GET', headers: { 'Content-Type': 'application/json' } }])
+		expect(fetchMock.mock.calls[1][1]).toMatchObject({ method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ properties: {} }) })
 	})
 })

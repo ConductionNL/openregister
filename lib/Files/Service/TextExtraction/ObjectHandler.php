@@ -242,9 +242,6 @@ class ObjectHandler implements TextExtractionHandlerInterface {
 	 */
 	private function contentParts(ObjectEntity $object): array {
 		$objectData = $object->getObject();
-		if (is_array($objectData) === false) {
-			return [];
-		}
 
 		$extractedText = $this->extractTextFromArray(data: $objectData, path: new ObjectTextPath(prefix: '', depth: 0));
 		if (empty($extractedText) === true) {

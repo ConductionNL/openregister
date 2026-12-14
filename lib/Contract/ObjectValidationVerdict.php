@@ -17,7 +17,7 @@
  *
  * @link https://OpenRegister.app
  *
- * @spec openspec/changes/records-validate-without-saving/specs/objects-crud/spec.md#requirement-a-record-can-be-validated-without-saving-it
+ * @spec openspec/specs/objects-crud/spec.md#requirement-a-record-can-be-validated-without-saving-it
  */
 
 declare(strict_types=1);
@@ -33,10 +33,11 @@ use JsonSerializable;
  * Rules: `schema` (the schema validator), `unique`, `field-type` (an extended
  * field type), `write-rule` (declared bounds, repeating groups, geometry,
  * read-only and lens rules, which name no single property),
- * `coded-value`, `concept-shape`, `dependent-value`. A property of null
+ * `coded-value`, `concept-shape`, `dependent-value`, `classification-floor`
+ * (a label below the declared floor). A property of null
  * means the refusal names no single property.
  *
- * @spec openspec/changes/records-validate-without-saving/specs/objects-crud/spec.md#requirement-a-record-can-be-validated-without-saving-it
+ * @spec openspec/specs/objects-crud/spec.md#requirement-a-record-can-be-validated-without-saving-it
  */
 class ObjectValidationVerdict implements JsonSerializable {
 
@@ -47,7 +48,7 @@ class ObjectValidationVerdict implements JsonSerializable {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/records-validate-without-saving/specs/objects-crud/spec.md#requirement-a-record-can-be-validated-without-saving-it
+	 * @spec openspec/specs/objects-crud/spec.md#requirement-a-record-can-be-validated-without-saving-it
 	 */
 	public function __construct(
 		public readonly array $errors=[],
@@ -59,7 +60,7 @@ class ObjectValidationVerdict implements JsonSerializable {
 	 *
 	 * @return bool
 	 *
-	 * @spec openspec/changes/records-validate-without-saving/specs/objects-crud/spec.md#requirement-a-record-can-be-validated-without-saving-it
+	 * @spec openspec/specs/objects-crud/spec.md#requirement-a-record-can-be-validated-without-saving-it
 	 */
 	public function isValid(): bool {
 		return $this->errors === [];
@@ -70,7 +71,7 @@ class ObjectValidationVerdict implements JsonSerializable {
 	 *
 	 * @return array{valid: bool, errors: array<int, array{property: string|null, message: string, rule: string}>}
 	 *
-	 * @spec openspec/changes/records-validate-without-saving/specs/objects-crud/spec.md#requirement-a-record-can-be-validated-without-saving-it
+	 * @spec openspec/specs/objects-crud/spec.md#requirement-a-record-can-be-validated-without-saving-it
 	 */
 	public function jsonSerialize(): array {
 		return ['valid' => $this->isValid(), 'errors' => $this->errors];

@@ -39,6 +39,7 @@ use OCA\OpenRegister\Db\ObjectEntity;
 use OCA\OpenRegister\Kernel\Contracts\ObjectOperationsInterface;
 use OCP\AppFramework\Http\Response;
 use OCP\IRequest;
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use ReflectionClass;
@@ -87,12 +88,12 @@ class ObjectLinkRouteResolutionGoldenTest extends TestCase {
 	}
 
 	/**
-	 * @dataProvider routes
 	 *
 	 * @param class-string       $class  The controller.
 	 * @param string             $action The route action.
 	 * @param array<int, string> $extra  Route parameters after the object id.
 	 */
+	#[DataProvider('routes')]
 	public function testTheRoutedObjectIsResolved(string $class, string $action, array $extra): void {
 		$object = new ObjectEntity();
 		$object->setUuid('uuid-c');
@@ -106,12 +107,12 @@ class ObjectLinkRouteResolutionGoldenTest extends TestCase {
 	}
 
 	/**
-	 * @dataProvider routes
 	 *
 	 * @param class-string       $class  The controller.
 	 * @param string             $action The route action.
 	 * @param array<int, string> $extra  Route parameters after the object id.
 	 */
+	#[DataProvider('routes')]
 	public function testAnObjectThatDoesNotResolveIsA404AndReachesNoService(string $class, string $action, array $extra): void {
 		$response = $this->build(class: $class, object: null)->$action('reg-a', 'sch-b', 'obj-c', ...$extra);
 

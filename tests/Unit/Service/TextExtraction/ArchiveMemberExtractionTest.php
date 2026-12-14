@@ -74,6 +74,7 @@ use ZipArchive;
  * @covers \OCA\OpenRegister\Files\Service\TextExtraction\ArchiveContainers
  * @covers \OCA\OpenRegister\Files\Service\TextExtractionService
  * @covers \OCA\OpenRegister\Files\Service\FileSidebarService
+ * @uses   \OCA\OpenRegister\Files\Service\TextExtraction\TextSearchedMarker
  * @uses   \OCA\OpenRegister\Service\File\ArchiveMemberEnumerator
  * @uses   \OCA\OpenRegister\Service\File\ArchiveListing
  * @uses   \OCA\OpenRegister\Service\File\ArchiveWalk
@@ -106,6 +107,22 @@ use ZipArchive;
  * @uses   \OCA\OpenRegister\Files\Service\TextExtraction\ExtractionCeiling
  * @uses   \OCA\OpenRegister\Files\Service\TextExtraction\OoxmlPackage
  * @uses   \OCA\OpenRegister\Files\Service\TextExtraction\WordExtractor
+ * @uses \OCA\OpenRegister\Service\Anonymisation\PersonRegisterRun
+ * @uses \OCA\OpenRegister\Service\Anonymisation\TextDisclosureSource
+ * @uses \OCA\OpenRegister\Service\TextExtraction\EntityRecognitionBackends
+ * @uses \OCA\OpenRegister\Db\EntityRelation
+ * @uses \OCA\OpenRegister\Db\GdprEntity
+ * @uses \OCA\OpenRegister\Db\MagicMapper\StatisticsScope
+ * @uses \OCA\OpenRegister\Files\Db\ChunkRelationCarryOver
+ * @uses \OCA\OpenRegister\Files\Db\EntityMention
+ * @uses \OCA\OpenRegister\Files\Db\FileSourceOrder
+ * @uses \OCA\OpenRegister\Files\Service\TextExtraction\ChunkEntityScan
+ * @uses \OCA\OpenRegister\Files\Service\TextExtraction\EntityDetectionQuery
+ * @uses \OCA\OpenRegister\Files\Service\TextExtraction\EntityRecognitionHandler
+ * @uses \OCA\OpenRegister\Files\Service\TextExtraction\EntityRecognitionStores
+ * @uses \OCA\OpenRegister\Files\Service\TextExtraction\PatternSet\JurisdictionPatternSets
+ * @uses \OCA\OpenRegister\Kernel\Contracts\ListQuery
+ * @uses \OCA\OpenRegister\Service\File\ArchiveLevel
  */
 class ArchiveMemberExtractionTest extends TestCase {
 
@@ -276,7 +293,7 @@ class ArchiveMemberExtractionTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/archive-members-are-searchable/specs/text-extraction/spec.md#requirement-each-member-is-extracted-and-searchable-on-its-own-req-ams-002
+	 * @spec openspec/changes/archive/2026-12-05-archive-members-are-searchable/specs/text-extraction/spec.md#requirement-each-member-is-extracted-and-searchable-on-its-own-req-ams-002
 	 */
 	public function testDetectionRunsPerMember(): void {
 		$this->extract(
@@ -363,7 +380,7 @@ class ArchiveMemberExtractionTest extends TestCase {
 			),
 			backends: new EntityRecognitionBackends(
 				settingsService: $settings,
-				anonymisationBackendService: $this->createMock(AnonymisationBackendService::class)
+				anonymiser: $this->createMock(AnonymisationBackendService::class)
 			),
 			logger: new NullLogger()
 		);
@@ -424,6 +441,23 @@ class ArchiveMemberExtractionTest extends TestCase {
 		$this->assertSame(['type' => 'application/zip', 'status' => 'complete', 'members' => 3, 'unread' => []], $report);
 		$this->assertSame('completed', $this->extractionStatus()['extractionStatus']);
 	}//end testEachMemberGetsItsOwnChunks()
+
+	public function testAMemberOfOnlyControlCharactersIsNotIndexed(): void {
+		$this->extract(
+			mimeType: 'application/zip',
+			bytes: (string) file_get_contents(
+				$this->zip(
+					[
+						'leeg.txt'     => "\x01\x02\x07",
+						'notities.txt' => 'De hoorzitting is op dinsdag.',
+					]
+				)
+			)
+		);
+
+		$this->assertSame(['notities.txt'], array_keys($this->memberTexts()));
+		$this->assertSame(2, $this->metadataChunk()->getPositionReference()['archive']['members'], 'the member was read, only not indexed');
+	}//end testAMemberOfOnlyControlCharactersIsNotIndexed()
 
 	public function testAnEncryptedMemberMakesThePartialStatus(): void {
 		$this->extract(

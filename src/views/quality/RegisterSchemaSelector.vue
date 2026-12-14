@@ -3,14 +3,14 @@
 		v-if="unknownRegister"
 		type="warning"
 		data-testid="mdm-unknown-register"
-		:heading="t('openregister', 'Unknown Register')">
+		:heading="t('openregister', 'Unknown register')">
 		<code>{{ unknownRegister }}</code> — {{ t('openregister', 'Choose a register') }}
 	</NcNoteCard>
 	<NcNoteCard
 		v-if="unknownSchema"
 		type="warning"
 		data-testid="mdm-unknown-schema"
-		:heading="t('openregister', 'Unknown Schema')">
+		:heading="t('openregister', 'Unknown schema')">
 		<code>{{ unknownSchema }}</code> — {{ t('openregister', 'Choose a schema') }}
 	</NcNoteCard>
 	<div class="qualitySelector">
@@ -48,7 +48,7 @@ import { qualityStore } from '../../store/store.js'
  * @param {Array<object>|null} items The loaded registers or schemas.
  * @param {string|number} value The route query value.
  * @return {object|null} The match, or null when nothing matches.
- * @spec openspec/changes/mdm-merge-relinks-every-reference/specs/mdm-merge/spec.md#requirement-the-duplicates-page-opens-on-a-register-and-schema-from-a-link
+ * @spec openspec/specs/mdm-merge/spec.md#requirement-the-duplicates-page-opens-on-a-register-and-schema-from-a-link
  */
 function findByIdOrSlug(items, value) {
 	const wanted = String(value)
@@ -126,7 +126,7 @@ export default {
 	 * @spec openspec/specs/mdm-views-route-scoping/spec.md#scenario-deep-link-preselects-register-and-schema
 	 * @spec openspec/specs/mdm-views-route-scoping/spec.md#scenario-route-query-takes-precedence-over-stored-selection
 	 * @spec openspec/specs/mdm-frontend/spec.md
-	 * @spec openspec/changes/mdm-merge-relinks-every-reference/specs/mdm-merge/spec.md#scenario-an-app-sends-the-steward-to-the-duplicates-of-one-schema
+	 * @spec openspec/specs/mdm-merge/spec.md#scenario-an-app-sends-the-steward-to-the-duplicates-of-one-schema
 	 */
 	async mounted() {
 		await qualityStore.fetchRegisters()
@@ -172,7 +172,7 @@ export default {
 		 * @param {string} routeRegister The `?register=` value: an id or slug.
 		 * @param {string|null} routeSchema The `?schema=` value: an id or slug.
 		 * @return {Promise<void>}
-		 * @spec openspec/changes/mdm-merge-relinks-every-reference/specs/mdm-merge/spec.md#requirement-the-duplicates-page-opens-on-a-register-and-schema-from-a-link
+		 * @spec openspec/specs/mdm-merge/spec.md#requirement-the-duplicates-page-opens-on-a-register-and-schema-from-a-link
 		 */
 		async selectFromRoute(routeRegister, routeSchema) {
 			const register = findByIdOrSlug(qualityStore.registers, routeRegister)

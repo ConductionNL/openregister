@@ -60,6 +60,7 @@ exports[`branchy helpers golden parses Mail URLs 1`] = `
     null,
     {
       "accountId": null,
+      "mailboxId": null,
       "messageId": null,
       "sender": null,
     },
@@ -68,6 +69,7 @@ exports[`branchy helpers golden parses Mail URLs 1`] = `
     "",
     {
       "accountId": null,
+      "mailboxId": null,
       "messageId": null,
       "sender": null,
     },
@@ -75,7 +77,8 @@ exports[`branchy helpers golden parses Mail URLs 1`] = `
   [
     "https://x/apps/mail/box/priority/thread/6",
     {
-      "accountId": 1,
+      "accountId": null,
+      "mailboxId": null,
       "messageId": 6,
       "sender": null,
     },
@@ -83,7 +86,8 @@ exports[`branchy helpers golden parses Mail URLs 1`] = `
   [
     "/apps/mail/box/2/thread/42",
     {
-      "accountId": 1,
+      "accountId": null,
+      "mailboxId": 2,
       "messageId": 42,
       "sender": null,
     },
@@ -91,7 +95,8 @@ exports[`branchy helpers golden parses Mail URLs 1`] = `
   [
     "/apps/mail/box/2",
     {
-      "accountId": 2,
+      "accountId": null,
+      "mailboxId": 2,
       "messageId": null,
       "sender": null,
     },
@@ -100,6 +105,7 @@ exports[`branchy helpers golden parses Mail URLs 1`] = `
     "/apps/mail/box/2/",
     {
       "accountId": null,
+      "mailboxId": 2,
       "messageId": null,
       "sender": null,
     },
@@ -108,6 +114,7 @@ exports[`branchy helpers golden parses Mail URLs 1`] = `
     "#/accounts/3/folders/INBOX/messages/42",
     {
       "accountId": 3,
+      "mailboxId": null,
       "messageId": 42,
       "sender": null,
     },
@@ -116,6 +123,7 @@ exports[`branchy helpers golden parses Mail URLs 1`] = `
     "#/accounts/3/folders/INBOX",
     {
       "accountId": 3,
+      "mailboxId": null,
       "messageId": null,
       "sender": null,
     },
@@ -124,6 +132,7 @@ exports[`branchy helpers golden parses Mail URLs 1`] = `
     "#/accounts/3/folders/",
     {
       "accountId": 3,
+      "mailboxId": null,
       "messageId": null,
       "sender": null,
     },
@@ -132,6 +141,7 @@ exports[`branchy helpers golden parses Mail URLs 1`] = `
     "/apps/mail/box/x",
     {
       "accountId": null,
+      "mailboxId": null,
       "messageId": null,
       "sender": null,
     },
@@ -140,6 +150,7 @@ exports[`branchy helpers golden parses Mail URLs 1`] = `
     "/apps/files",
     {
       "accountId": null,
+      "mailboxId": null,
       "messageId": null,
       "sender": null,
     },
@@ -553,6 +564,7 @@ exports[`branchy helpers golden refreshes the object list 1`] = `
         "1-2",
         2,
         1,
+        {},
       ],
       [
         "1-2",
@@ -565,6 +577,7 @@ exports[`branchy helpers golden refreshes the object list 1`] = `
         "1-2",
         2,
         1,
+        {},
       ],
       [
         "1-2",
@@ -599,6 +612,7 @@ exports[`branchy helpers golden refreshes the object list 1`] = `
         "5-6",
         6,
         5,
+        {},
       ],
       [
         "5-6",
@@ -614,6 +628,7 @@ exports[`branchy helpers golden refreshes the object list 1`] = `
         "5-6",
         6,
         5,
+        {},
       ],
       [
         "5-6",
@@ -651,6 +666,7 @@ exports[`branchy helpers golden refreshes the object list 1`] = `
         "5-7",
         7,
         5,
+        {},
       ],
       [
         "5-7",
@@ -665,6 +681,7 @@ exports[`branchy helpers golden refreshes the object list 1`] = `
         "5-7",
         7,
         5,
+        {},
       ],
       [
         "5-7",
@@ -888,7 +905,7 @@ exports[`branchy helpers golden updates file metadata 1`] = `
 {
   "calls": [
     [
-      "/index.php/apps/openregister/api/objects/1/2/o/files/9",
+      "/index.php/apps/openregister/api/v1/objects/1/2/o/files/9",
       {
         "body": "{}",
         "headers": {
@@ -899,7 +916,7 @@ exports[`branchy helpers golden updates file metadata 1`] = `
       },
     ],
     [
-      "/index.php/apps/openregister/api/objects/1/2/o/files/9",
+      "/index.php/apps/openregister/api/v1/objects/1/2/o/files/9",
       {
         "body": "{"description":"d"}",
         "headers": {
@@ -910,7 +927,7 @@ exports[`branchy helpers golden updates file metadata 1`] = `
       },
     ],
     [
-      "/index.php/apps/openregister/api/objects/1/2/o/files/9",
+      "/index.php/apps/openregister/api/v1/objects/1/2/o/files/9",
       {
         "body": "{"category":"c","labels":["a"]}",
         "headers": {
@@ -921,7 +938,7 @@ exports[`branchy helpers golden updates file metadata 1`] = `
       },
     ],
     [
-      "/index.php/apps/openregister/api/objects/1/2/o/files/9",
+      "/index.php/apps/openregister/api/v1/objects/1/2/o/files/9",
       {
         "body": "{"category":"","labels":[]}",
         "headers": {
@@ -932,7 +949,7 @@ exports[`branchy helpers golden updates file metadata 1`] = `
       },
     ],
     [
-      "/index.php/apps/openregister/api/objects/1/2/o/files/9",
+      "/index.php/apps/openregister/api/v1/objects/1/2/o/files/9",
       {
         "body": "{"description":"d","category":"c"}",
         "headers": {

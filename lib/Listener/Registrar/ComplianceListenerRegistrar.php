@@ -21,11 +21,15 @@ declare(strict_types=1);
 namespace OCA\OpenRegister\Listener\Registrar;
 
 use OCA\OpenRegister\Db\SchemaMapper\SchemaDeclarationChecksEvent;
+use OCA\OpenRegister\Event\FolderAccessDeniedEvent;
 use OCA\OpenRegister\Event\ObjectCreatingEvent;
 use OCA\OpenRegister\Event\ObjectDeletedEvent;
 use OCA\OpenRegister\Event\ObjectTransitionedEvent;
 use OCA\OpenRegister\Event\ObjectUpdatedEvent;
 use OCA\OpenRegister\Event\ObjectUpdatingEvent;
+use OCA\OpenRegister\Event\OrganisationCreatedEvent;
+use OCA\OpenRegister\Event\OrganisationDeletedEvent;
+use OCA\OpenRegister\Event\OrganisationUpdatedEvent;
 use OCA\OpenRegister\Event\RegisterCreatedEvent;
 use OCA\OpenRegister\Event\RegisterDeletedEvent;
 use OCA\OpenRegister\Event\RegisterUpdatedEvent;
@@ -36,10 +40,11 @@ use OCA\OpenRegister\Listener\ArchivalDeclarationChecksListener;
 use OCA\OpenRegister\Listener\ArchivalNominationListener;
 use OCA\OpenRegister\Listener\ContentReportRemovalListener;
 use OCA\OpenRegister\Listener\EntityEditAuditListener;
+use OCA\OpenRegister\Listener\FolderAccessDeniedAuditListener;
 use OCA\OpenRegister\Listener\QualityScoreOnSaveListener;
-use OCA\OpenRegister\Listener\RecordTypeAuditListener;
 use OCA\OpenRegister\Listener\RelatedRetentionRecalculationListener;
 use OCA\OpenRegister\Listener\SchemaAuthorizationAuditListener;
+use OCA\OpenRegister\Service\Archival\DraftTrailRedactionListener;
 use OCP\AppFramework\Bootstrap\IRegistrationContext;
 
 /**
@@ -69,14 +74,12 @@ final class ComplianceListenerRegistrar {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/capability-rows-verified-c/specs/enhanced-audit-trail/spec.md#requirement-changes-to-authorisation-rules-api-tokens-and-record-types-are-on-the-audit-trail
+	 * @spec openspec/specs/enhanced-audit-trail/spec.md#requirement-changes-to-authorisation-rules-api-tokens-and-record-types-are-on-the-audit-trail
 	 */
 	public static function authorizationAudit(IRegistrationContext $context): void {
 		$context->registerEventListener(SchemaUpdatedEvent::class, SchemaAuthorizationAuditListener::class);
-		foreach (array_keys(RecordTypeAuditListener::ACTIONS) as $event) {
-			$context->registerEventListener($event, RecordTypeAuditListener::class);
-		}
-
+		// One row per edit (history-schema-and-settings-edits-audited 1.4): the entity edit
+		// auditor writes the schema and register rows, with cause, category and masking.
 		$entityEvents = [
 			SchemaCreatedEvent::class,
 			SchemaUpdatedEvent::class,
@@ -84,10 +87,16 @@ final class ComplianceListenerRegistrar {
 			RegisterCreatedEvent::class,
 			RegisterUpdatedEvent::class,
 			RegisterDeletedEvent::class,
+			OrganisationCreatedEvent::class,
+			OrganisationUpdatedEvent::class,
+			OrganisationDeletedEvent::class,
 		];
 		foreach ($entityEvents as $entityEvent) {
 			$context->registerEventListener($entityEvent, EntityEditAuditListener::class);
 		}
+
+		// A refused folder bind (self-folder-access-control): one folder_access_denied row.
+		$context->registerEventListener(FolderAccessDeniedEvent::class, FolderAccessDeniedAuditListener::class);
 	}//end authorizationAudit()
 
 	/**
@@ -157,4 +166,18 @@ final class ComplianceListenerRegistrar {
 	public static function archivalNomination(IRegistrationContext $context): void {
 		$context->registerEventListener(ObjectTransitionedEvent::class, ArchivalNominationListener::class);
 	}//end archivalNomination()
+
+	/**
+	 * A removed draft: what its saves wrote in the audit trail loses its values (openregister#4708).
+	 *
+	 * @param IRegistrationContext $context      The registration context.
+	 * @param string               $draftRemoved The event class of a draft's delete.
+	 *
+	 * @return void
+	 *
+	 * @spec exclude Container wiring; the listener carries its own spec.
+	 */
+	public static function draftTrailRedaction(IRegistrationContext $context, string $draftRemoved): void {
+		$context->registerEventListener($draftRemoved, DraftTrailRedactionListener::class);
+	}//end draftTrailRedaction()
 }//end class

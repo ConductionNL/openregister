@@ -57,12 +57,16 @@ use Psr\Log\LoggerInterface;
  * @uses \OCA\OpenRegister\Db\MagicMapper\FacetResults
  * @uses \OCA\OpenRegister\Db\MagicMapper\MagicTableTarget
  * @uses \OCA\OpenRegister\Db\MagicMapper\TermsFacetTable
- * @uses \OCA\OpenRegister\Db\Schema\PropertyAuthorization
+ * @uses \OCA\OpenRegister\Kernel\Contracts\PropertyAuthorization
  * @uses \OCA\OpenRegister\Service\PropertyRbacCaller
  * @uses \OCA\OpenRegister\Service\PropertyRbacRules
  * @uses \OCA\OpenRegister\Service\Rbac\ExplicitRevealMasks
  * @uses \OCA\OpenRegister\Service\Rbac\WriteOnlyPathWalker
  * @uses \OCA\OpenRegister\Service\SchemaProperty
+ * @uses \OCA\OpenRegister\Db\CatalogueScope
+ * @uses \OCA\OpenRegister\Kernel\Contracts\AdministratorCheck
+ * @uses \OCA\OpenRegister\Service\Rules\NamedConditionEvaluator
+ * @uses \OCA\OpenRegister\Service\Rbac\ExplicitRevealRules
  */
 class MagicFacetHandlerSimpleFacetsGoldenTest extends TestCase {
 	use BuildsStateFieldRuleResolver;

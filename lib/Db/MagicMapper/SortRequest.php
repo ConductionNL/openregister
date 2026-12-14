@@ -65,6 +65,22 @@ final class SortRequest {
 	public ?SearchFolding $folding = null;
 
 	/**
+	 * Joins the object a reference points to and names its field, for a
+	 * dotted `_order[<property>.<field>]` key; null where the search has no
+	 * register to look the referenced schema up in.
+	 *
+	 * @var (\Closure(string, string, string): string)|null
+	 */
+	public ?\Closure $referenceOrder = null;
+
+	/**
+	 * How many referenced rows the order joined so far; names the next alias.
+	 *
+	 * @var int
+	 */
+	public int $referenceAliases = 0;
+
+	/**
 	 * Constructor.
 	 *
 	 * The search term, read history, date-time columns and language chain

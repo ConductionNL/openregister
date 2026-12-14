@@ -22,7 +22,7 @@
 
 declare(strict_types=1);
 
-namespace Unit\Service\Calculation;
+namespace OCA\OpenRegister\Tests\Unit\Service\Calculation;
 
 use OCA\OpenRegister\Db\MagicMapper;
 use OCA\OpenRegister\Db\ObjectEntity;
@@ -133,7 +133,8 @@ class TemporalCalculationSweepServiceGoldenTest extends TestCase {
 				refresher: new TemporalObjectRefresher(
 					recomputer: new CalculationRecomputer(evaluator: $this->evaluator, payloadBuilder: $payloadBuilder, logger: $logger),
 					objectService: $this->objectService,
-					logger: $logger
+					logger: $logger,
+					types: new \OCA\OpenRegister\Service\Object\SchemaTypeConverter()
 				),
 				logger: $logger
 			),

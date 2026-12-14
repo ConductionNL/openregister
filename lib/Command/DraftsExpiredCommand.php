@@ -21,7 +21,7 @@
  *
  * @link https://OpenRegister.app
  *
- * @spec openspec/changes/draft-owner-activation-and-lifetime/specs/form-destination/spec.md#requirement-an-administrator-must-be-able-to-see-what-the-draft-cleanup-would-remove
+ * @spec openspec/specs/form-destination/spec.md#requirement-an-administrator-must-be-able-to-see-what-the-draft-cleanup-would-remove
  */
 
 declare(strict_types=1);
@@ -39,7 +39,7 @@ use Symfony\Component\Console\Output\OutputInterface;
 /**
  * `occ openregister:drafts:expired`: the count per schema, and nothing removed.
  *
- * @spec openspec/changes/draft-owner-activation-and-lifetime/specs/form-destination/spec.md#requirement-an-administrator-must-be-able-to-see-what-the-draft-cleanup-would-remove
+ * @spec openspec/specs/form-destination/spec.md#requirement-an-administrator-must-be-able-to-see-what-the-draft-cleanup-would-remove
  */
 class DraftsExpiredCommand extends Command {
 
@@ -70,7 +70,7 @@ class DraftsExpiredCommand extends Command {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/draft-owner-activation-and-lifetime/specs/form-destination/spec.md#requirement-an-administrator-must-be-able-to-see-what-the-draft-cleanup-would-remove
+	 * @spec openspec/specs/form-destination/spec.md#requirement-an-administrator-must-be-able-to-see-what-the-draft-cleanup-would-remove
 	 */
 	protected function configure(): void {
 		$this->setName(name: self::NAME)
@@ -91,7 +91,7 @@ class DraftsExpiredCommand extends Command {
 	 *
 	 * @return int Always 0: drafts past their lifetime are a state to look at, not a failure.
 	 *
-	 * @spec openspec/changes/draft-owner-activation-and-lifetime/specs/form-destination/spec.md#requirement-an-administrator-must-be-able-to-see-what-the-draft-cleanup-would-remove
+	 * @spec openspec/specs/form-destination/spec.md#requirement-an-administrator-must-be-able-to-see-what-the-draft-cleanup-would-remove
 	 */
 	protected function execute(InputInterface $input, OutputInterface $output): int {
 		$counts = $this->container->get(DraftExpiryInterface::class)->preview(now: new DateTimeImmutable());
@@ -121,7 +121,7 @@ class DraftsExpiredCommand extends Command {
 	 *
 	 * @return string The JSON line.
 	 *
-	 * @spec openspec/changes/draft-owner-activation-and-lifetime/specs/form-destination/spec.md#requirement-an-administrator-must-be-able-to-see-what-the-draft-cleanup-would-remove
+	 * @spec openspec/specs/form-destination/spec.md#requirement-an-administrator-must-be-able-to-see-what-the-draft-cleanup-would-remove
 	 */
 	private static function json(array $counts): string {
 		$rows = [];
@@ -140,7 +140,7 @@ class DraftsExpiredCommand extends Command {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/draft-owner-activation-and-lifetime/specs/form-destination/spec.md#requirement-an-administrator-must-be-able-to-see-what-the-draft-cleanup-would-remove
+	 * @spec openspec/specs/form-destination/spec.md#requirement-an-administrator-must-be-able-to-see-what-the-draft-cleanup-would-remove
 	 */
 	private function printExpired(array $counts, OutputInterface $output): void {
 		foreach ($counts['perSchema'] as $row) {

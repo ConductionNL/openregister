@@ -28,6 +28,7 @@ use OCA\OpenRegister\Service\BulkJob\BulkJobServiceInterface;
 use OCP\AppFramework\Db\DoesNotExistException;
 use OCP\AppFramework\Utility\ITimeFactory;
 use OCP\BackgroundJob\IJobList;
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
@@ -148,9 +149,7 @@ class BulkJobRunnerBehaviourTest extends TestCase {
 		];
 	}
 
-	/**
-	 * @dataProvider idleStateProvider
-	 */
+	#[DataProvider('idleStateProvider')]
 	public function testAJobThatIsNotRunningIsLeftAlone(string $state): void {
 		$job = $this->runningJob();
 		$job->setState($state);

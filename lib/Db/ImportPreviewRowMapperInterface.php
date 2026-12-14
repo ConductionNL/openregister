@@ -60,4 +60,23 @@ interface ImportPreviewRowMapperInterface {
 	 * @return void
 	 */
 	public function deleteByPreview(int $previewId): void;
+
+	/**
+	 * The rows a commit still has to write: a create or an update no earlier commit stamped.
+	 *
+	 * @param int      $previewId The preview id.
+	 * @param int|null $limit     Optional batch size.
+	 *
+	 * @return ImportPreviewRow[] The unwritten writing rows.
+	 */
+	public function findPendingWrites(int $previewId, ?int $limit = null): array;
+
+	/**
+	 * Persist one decision.
+	 *
+	 * @param ImportPreviewRow $row The row to persist.
+	 *
+	 * @return ImportPreviewRow The persisted row.
+	 */
+	public function persist(ImportPreviewRow $row): ImportPreviewRow;
 }//end interface

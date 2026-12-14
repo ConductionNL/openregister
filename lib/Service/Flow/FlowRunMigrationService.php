@@ -35,7 +35,7 @@
  *
  * @link https://OpenRegister.app
  *
- * @spec openspec/changes/migrate-run-between-versions/specs/flow-definition-versioning/spec.md
+ * @spec openspec/specs/flow-definition-versioning/spec.md
  */
 
 declare(strict_types=1);
@@ -49,9 +49,11 @@ use OCA\OpenRegister\Db\FlowRunListing;
 use OCA\OpenRegister\Db\FlowRunMapperInterface;
 use OCA\OpenRegister\Db\FlowRunSubjectScope;
 use OCA\OpenRegister\Db\FlowRunViewer;
+use OCA\OpenRegister\Db\FlowStream;
 use OCA\OpenRegister\Db\FlowStreamMapperInterface;
 use OCA\OpenRegister\Db\FlowTimer;
 use OCA\OpenRegister\Db\FlowTimerMapperInterface;
+use OCA\OpenRegister\Db\Task;
 use OCA\OpenRegister\Db\TaskMapper;
 use OCA\OpenRegister\Kernel\Contracts\TimerAnchorMove;
 use OCA\OpenRegister\Kernel\Contracts\TimerChange;
@@ -69,7 +71,7 @@ use Throwable;
  *
  * @psalm-suppress UnusedClass
  *
- * @spec openspec/changes/migrate-run-between-versions/specs/flow-definition-versioning/spec.md
+ * @spec openspec/specs/flow-definition-versioning/spec.md
  */
 class FlowRunMigrationService implements FlowRunMigrationServiceInterface {
 
@@ -115,7 +117,7 @@ class FlowRunMigrationService implements FlowRunMigrationServiceInterface {
 	 *
 	 * @return array{ok: bool, marking: array<string, int>, unmapped: array<int, string>, reason: string}
 	 *
-	 * @spec openspec/changes/migrate-run-between-versions/specs/flow-definition-versioning/spec.md#requirement-a-run-can-be-migrated-to-another-version-explicitly-and-validated
+	 * @spec openspec/specs/flow-definition-versioning/spec.md#requirement-a-run-can-be-migrated-to-another-version-explicitly-and-validated
 	 */
 	public function validate(FlowRun $run, FlowRunMigration $migration): array {
 		return $this->validator->validate(run: $run, migration: $migration);
@@ -130,7 +132,7 @@ class FlowRunMigrationService implements FlowRunMigrationServiceInterface {
 	 * @return array{migrated: bool, dryRun: bool, run: string, from: int|null, to: int,
 	 *         marking: array<string, int>, unmapped: array<int, string>, reason: string}
 	 *
-	 * @spec openspec/changes/migrate-run-between-versions/specs/flow-definition-versioning/spec.md#requirement-a-run-can-be-migrated-to-another-version-explicitly-and-validated
+	 * @spec openspec/specs/flow-definition-versioning/spec.md#requirement-a-run-can-be-migrated-to-another-version-explicitly-and-validated
 	 */
 	public function migrate(string $runUuid, FlowRunMigrationTarget $target): array {
 		return $this->perform(migration: $target->forRun(runUuid: $runUuid, dryRun: false));
@@ -152,7 +154,7 @@ class FlowRunMigrationService implements FlowRunMigrationServiceInterface {
 	 * @return array{migrated: bool, dryRun: bool, run: string, from: int|null, to: int,
 	 *         marking: array<string, int>, unmapped: array<int, string>, reason: string}
 	 *
-	 * @spec openspec/changes/migrate-run-between-versions/specs/flow-definition-versioning/spec.md#requirement-a-run-can-be-migrated-to-another-version-explicitly-and-validated
+	 * @spec openspec/specs/flow-definition-versioning/spec.md#requirement-a-run-can-be-migrated-to-another-version-explicitly-and-validated
 	 */
 	public function preview(string $runUuid, FlowRunMigrationTarget $target): array {
 		return $this->perform(migration: $target->forRun(runUuid: $runUuid, dryRun: true));
@@ -166,7 +168,7 @@ class FlowRunMigrationService implements FlowRunMigrationServiceInterface {
 	 * @return array{migrated: bool, dryRun: bool, run: string, from: int|null, to: int,
 	 *         marking: array<string, int>, unmapped: array<int, string>, reason: string}
 	 *
-	 * @spec openspec/changes/migrate-run-between-versions/specs/flow-definition-versioning/spec.md#requirement-a-run-can-be-migrated-to-another-version-explicitly-and-validated
+	 * @spec openspec/specs/flow-definition-versioning/spec.md#requirement-a-run-can-be-migrated-to-another-version-explicitly-and-validated
 	 */
 	private function perform(FlowRunMigration $migration): array {
 		$dryRun = $migration->isDryRun();
@@ -196,7 +198,7 @@ class FlowRunMigrationService implements FlowRunMigrationServiceInterface {
 	 *
 	 * @return array<string, mixed> The answer.
 	 *
-	 * @spec openspec/changes/migrate-run-between-versions/specs/flow-definition-versioning/spec.md#requirement-a-run-can-be-migrated-to-another-version-explicitly-and-validated
+	 * @spec openspec/specs/flow-definition-versioning/spec.md#requirement-a-run-can-be-migrated-to-another-version-explicitly-and-validated
 	 */
 	private function actOnVerdict(FlowRunMigrationRun $move, array $verdict): array {
 		$migration = $move->migration;
@@ -298,7 +300,7 @@ class FlowRunMigrationService implements FlowRunMigrationServiceInterface {
 	 *
 	 * @return array{migrated: int, skipped: int, results: array<int, array<string, mixed>>}
 	 *
-	 * @spec openspec/changes/migrate-run-between-versions/specs/flow-definition-versioning/spec.md#requirement-runs-can-be-migrated-in-bulk-per-version
+	 * @spec openspec/specs/flow-definition-versioning/spec.md#requirement-runs-can-be-migrated-in-bulk-per-version
 	 */
 	public function migrateRunsOfVersion(VersionRunsMigration $request): array {
 		$listing = new FlowRunListing(filter: new FlowRunFilter(flowId: $request->flowId), limit: $request->limit);
@@ -334,7 +336,7 @@ class FlowRunMigrationService implements FlowRunMigrationServiceInterface {
 	 *
 	 * @return array{migrated: bool, reason: string, runs: array<int, array<string, mixed>>}
 	 *
-	 * @spec openspec/changes/migrate-run-between-versions/specs/flow-definition-versioning/spec.md#requirement-a-run-can-be-migrated-to-another-version-explicitly-and-validated
+	 * @spec openspec/specs/flow-definition-versioning/spec.md#requirement-a-run-can-be-migrated-to-another-version-explicitly-and-validated
 	 */
 	public function migrateSubjectRuns(SubjectRunsMigration $request): array {
 		$live = $this->liveRunsOf(subjectUuid: $request->subjectUuid);
@@ -377,7 +379,7 @@ class FlowRunMigrationService implements FlowRunMigrationServiceInterface {
 	 *
 	 * @return array<string, mixed>|null The answer, or null to proceed.
 	 *
-	 * @spec openspec/changes/migrate-run-between-versions/specs/flow-definition-versioning/spec.md#requirement-a-run-can-be-migrated-to-another-version-explicitly-and-validated
+	 * @spec openspec/specs/flow-definition-versioning/spec.md#requirement-a-run-can-be-migrated-to-another-version-explicitly-and-validated
 	 */
 	private static function liveRunsRefusal(array $live, string $targetDefinitionRef): ?array {
 		if ($live === []) {
@@ -442,7 +444,7 @@ class FlowRunMigrationService implements FlowRunMigrationServiceInterface {
 	 *
 	 * @return array<int, FlowRun>|null The live runs, or null.
 	 *
-	 * @spec openspec/changes/migrate-run-between-versions/specs/flow-definition-versioning/spec.md#requirement-a-run-can-be-migrated-to-another-version-explicitly-and-validated
+	 * @spec openspec/specs/flow-definition-versioning/spec.md#requirement-a-run-can-be-migrated-to-another-version-explicitly-and-validated
 	 */
 	private function liveRunsOf(string $subjectUuid): ?array {
 		$live = [];
@@ -468,7 +470,7 @@ class FlowRunMigrationService implements FlowRunMigrationServiceInterface {
 	 *
 	 * @return array<int, FlowRun> The runs.
 	 *
-	 * @spec openspec/changes/migrate-run-between-versions/specs/flow-definition-versioning/spec.md
+	 * @spec openspec/specs/flow-definition-versioning/spec.md
 	 */
 	public function runsOnVersion(FlowRunListing $listing, int $version): array {
 		$everyone = new FlowRunViewer(requesterUid: null, ownedFlowIds: []);
@@ -569,7 +571,7 @@ class FlowRunMigrationService implements FlowRunMigrationServiceInterface {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/migrate-run-between-versions/specs/flow-definition-versioning/spec.md#requirement-a-run-can-be-migrated-to-another-version-explicitly-and-validated
+	 * @spec openspec/specs/flow-definition-versioning/spec.md#requirement-a-run-can-be-migrated-to-another-version-explicitly-and-validated
 	 */
 	private function moveWaitingState(FlowRun $run, array $mapping): void {
 		if ($mapping === []) {
@@ -626,7 +628,7 @@ class FlowRunMigrationService implements FlowRunMigrationServiceInterface {
 	 *
 	 * @return int How many streams were moved.
 	 *
-	 * @spec openspec/changes/migrate-run-between-versions/specs/flow-definition-versioning/spec.md#requirement-a-run-can-be-migrated-to-another-version-explicitly-and-validated
+	 * @spec openspec/specs/flow-definition-versioning/spec.md#requirement-a-run-can-be-migrated-to-another-version-explicitly-and-validated
 	 */
 	private function moveStreams(FlowRunMigration $migration): int {
 		$mapping = $migration->mapping();
@@ -636,31 +638,62 @@ class FlowRunMigrationService implements FlowRunMigrationServiceInterface {
 
 		$moved = 0;
 		foreach ($this->streams->findByRun(runUuid: $migration->runUuid) as $stream) {
-			$place = (string)$stream->getPlace();
-			if ($stream->isTerminal() === true || $place === '') {
-				continue;
-			}
-
-			$target = (string)array_key_first(self::rekeyed(byPlace: [$place => true], mapping: $mapping));
-			if ($target === $place) {
-				continue;
-			}
-
-			try {
-				$stream->setPlace($target);
-				$this->streams->update($stream);
-				$moved++;
-			} catch (Throwable $e) {
-				$this->logger->error(
-					message: '[FlowRunMigrationService] a stream of migrated run ' . $migration->runUuid
-						. ' still stands on ' . $place . ': ' . $e->getMessage(),
-					context: ['file' => __FILE__, 'line' => __LINE__, 'exception' => $e]
-				);
-			}
+			$moved += $this->moveStream(migration: $migration, stream: $stream);
 		}
 
 		return $moved;
 	}//end moveStreams()
+
+	/**
+	 * Move one live stream to the place its node moved to; a terminal or unplaced stream stays.
+	 *
+	 * @param FlowRunMigration $migration The run and the node mapping.
+	 * @param FlowStream       $stream    One of the run's streams.
+	 *
+	 * @return int 1 when the stream was moved, else 0.
+	 */
+	private function moveStream(FlowRunMigration $migration, FlowStream $stream): int {
+		$place  = (string)$stream->getPlace();
+		$target = self::streamTarget(stream: $stream, mapping: $migration->mapping());
+		if ($this->streams === null || $target === null) {
+			return 0;
+		}
+
+		try {
+			$stream->setPlace($target);
+			$this->streams->update($stream);
+			return 1;
+		} catch (Throwable $e) {
+			$this->logger->error(
+				message: '[FlowRunMigrationService] a stream of migrated run ' . $migration->runUuid
+					. ' still stands on ' . $place . ': ' . $e->getMessage(),
+				context: ['file' => __FILE__, 'line' => __LINE__, 'exception' => $e]
+			);
+			return 0;
+		}
+	}//end moveStream()
+
+	/**
+	 * The place a live stream moves to; null for a terminal or unplaced stream, or one the mapping leaves where it is.
+	 *
+	 * @param FlowStream            $stream  One of the run's streams.
+	 * @param array<string, string> $mapping Old node id to new node id.
+	 *
+	 * @return string|null The new place, or null when the stream stays.
+	 */
+	private static function streamTarget(FlowStream $stream, array $mapping): ?string {
+		$place = (string)$stream->getPlace();
+		if ($stream->isTerminal() === true || $place === '') {
+			return null;
+		}
+
+		$target = (string)array_key_first(self::rekeyed(byPlace: [$place => true], mapping: $mapping));
+		if ($target === $place) {
+			return null;
+		}
+
+		return $target;
+	}//end streamTarget()
 
 	/**
 	 * Point the run's open tasks at the node the mapping moved them to.
@@ -676,7 +709,7 @@ class FlowRunMigrationService implements FlowRunMigrationServiceInterface {
 	 *
 	 * @return int How many tasks were re-pointed.
 	 *
-	 * @spec openspec/changes/migrate-run-between-versions/specs/flow-definition-versioning/spec.md#requirement-a-run-can-be-migrated-to-another-version-explicitly-and-validated
+	 * @spec openspec/specs/flow-definition-versioning/spec.md#requirement-a-run-can-be-migrated-to-another-version-explicitly-and-validated
 	 */
 	private function retargetTasks(FlowRunMigration $migration): int {
 		$mapping = $migration->mapping();
@@ -686,43 +719,56 @@ class FlowRunMigrationService implements FlowRunMigrationServiceInterface {
 
 		$retargeted = 0;
 		foreach ($this->tasks->findOpenByRunUuid(runUuid: $migration->runUuid) as $task) {
-			$target = self::mappedStep(nodeId: trim((string)$task->getNodeId()), mapping: $mapping);
-			if ($target === null) {
-				continue;
-			}
-
-			try {
-				$task->setNodeId($target);
-				$this->tasks->update($task);
-				$retargeted++;
-			} catch (Throwable $e) {
-				$this->logger->error(
-					message: '[FlowRunMigrationService] task ' . (string)$task->getUuid() . ' of migrated run '
-						. $migration->runUuid . ' still names its old step: ' . $e->getMessage(),
-					context: ['file' => __FILE__, 'line' => __LINE__, 'exception' => $e]
-				);
-			}
+			$retargeted += $this->retargetTask(migration: $migration, task: $task);
 		}
 
 		return $retargeted;
 	}//end retargetTasks()
 
 	/**
-	 * The step a mapping moves a node to, without a join place's edge suffix; null when it does not move it.
+	 * Point one open task at the step the mapping moved its node to; a task on an unmoved node stays.
+	 *
+	 * @param FlowRunMigration $migration The run and the node mapping.
+	 * @param Task             $task      One of the run's open tasks.
+	 *
+	 * @return int 1 when the task was re-pointed, else 0.
+	 */
+	private function retargetTask(FlowRunMigration $migration, Task $task): int {
+		$target = self::mappedStep(nodeId: trim((string)$task->getNodeId()), mapping: $migration->mapping());
+		if ($this->tasks === null || $target === '') {
+			return 0;
+		}
+
+		try {
+			$task->setNodeId($target);
+			$this->tasks->update($task);
+			return 1;
+		} catch (Throwable $e) {
+			$this->logger->error(
+				message: '[FlowRunMigrationService] task ' . (string)$task->getUuid() . ' of migrated run '
+					. $migration->runUuid . ' still names its old step: ' . $e->getMessage(),
+				context: ['file' => __FILE__, 'line' => __LINE__, 'exception' => $e]
+			);
+			return 0;
+		}
+	}//end retargetTask()
+
+	/**
+	 * The step a mapping moves a node to, without a join place's edge suffix; '' when it does not move it.
 	 *
 	 * @param string                $nodeId  The task's step.
 	 * @param array<string, string> $mapping Old node id to new node id.
 	 *
-	 * @return string|null The new step, or null when the mapping leaves the node where it is.
+	 * @return string The new step, or '' when the mapping leaves the node where it is.
 	 */
-	private static function mappedStep(string $nodeId, array $mapping): ?string {
+	private static function mappedStep(string $nodeId, array $mapping): string {
 		if ($nodeId === '' || array_key_exists($nodeId, $mapping) === false) {
-			return null;
+			return '';
 		}
 
 		$target = explode(FlowGraph::PLACE_JOIN, (string)$mapping[$nodeId], 2)[0];
-		if ($target === '' || $target === $nodeId) {
-			return null;
+		if ($target === $nodeId) {
+			return '';
 		}
 
 		return $target;

@@ -160,6 +160,11 @@ class SchemaImportController extends Controller {
 	 * @return JSONResponse The created schema, or a structured error.
 	 *
 	 * @spec openspec/specs/schema-import/spec.md
+	 *
+	 * @SuppressWarnings(PHPMD.StaticAccess) ImportOptions is a stateless helper over its arguments; there is nothing to inject.
+	 *
+	 * @auth admin-only Nextcloud's default posture: this method carries no NoAdminRequired, PublicPage or
+	 *   AuthorizedAdminSetting attribute, so the security middleware refuses every non-administrator (403).
 	 */
 	public function import(string $dialect): JSONResponse {
 		$reference = $this->request->getParam('reference');
@@ -215,6 +220,9 @@ class SchemaImportController extends Controller {
 	 * @spec openspec/specs/schema-import/spec.md
 	 *
 	 * @SuppressWarnings(PHPMD.ShortVariable) $id matches the {id} URL route parameter; renaming breaks route binding.
+	 *
+	 * @auth admin-only Nextcloud's default posture: this method carries no NoAdminRequired, PublicPage or
+	 *   AuthorizedAdminSetting attribute, so the security middleware refuses every non-administrator (403).
 	 */
 	public function reimport(int $id): JSONResponse {
 		$schema = $this->importedSchema(id: $id);
@@ -389,7 +397,7 @@ class SchemaImportController extends Controller {
 	private function classifyMerge(Schema $schema, array $merged): ?SchemaChangeSet {
 		$changeSet = $this->schemaVersioning?->classify(
 			existing: $schema,
-			incoming: new IncomingDefinition(definition: ['properties' => $merged, 'required' => ($schema->getRequired() ?? [])])
+			incoming: new IncomingDefinition(definition: ['properties' => $merged, 'required' => ($schema->getRequired())])
 		);
 		if ($changeSet !== null && $changeSet->hasChanges() === true) {
 			$schema->setVersion($this->schemaVersioning->nextVersion(existing: $schema, changeSet: $changeSet));

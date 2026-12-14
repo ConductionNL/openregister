@@ -28,7 +28,7 @@ use OCA\OpenRegister\Files\Db\Chunk;
 use OCA\OpenRegister\Files\Db\ChunkMapper;
 use OCA\OpenRegister\Files\Service\RiskLevelService;
 use OCA\OpenRegister\Files\Service\TextExtractionService;
-use OCA\OpenRegister\Search\Service\VectorizationService;
+use OCA\OpenRegister\Kernel\Contracts\Search\VectorIndexInterface;
 use OCA\OpenRegister\Tests\Unit\Controller\Support\FileExtractionControllerFactory;
 use OCP\Files\Folder;
 use OCP\Files\IRootFolder;
@@ -49,6 +49,9 @@ use PHPUnit\Framework\TestCase;
  * @uses \OCA\OpenRegister\Files\Controller\Support\FileExtractionPlatform
  * @uses \OCA\OpenRegister\Files\Service\FileExtractionOptions
  * @uses \OCA\OpenRegister\Files\Service\File\CallerFileAccess
+ * @uses \OCA\OpenRegister\Files\Controller\Support\PolicyContextParam
+ * @uses \OCA\OpenRegister\Files\Db\Chunk
+ * @uses \OCA\OpenRegister\Files\Db\FileSourceOrder
  */
 final class FileExtractionControllerResponsesGoldenTest extends TestCase {
 
@@ -69,9 +72,9 @@ final class FileExtractionControllerResponsesGoldenTest extends TestCase {
 	/**
 	 * The vectorization service.
 	 *
-	 * @var VectorizationService
+	 * @var VectorIndexInterface
 	 */
-	private VectorizationService $vectorizer;
+	private VectorIndexInterface $vectorizer;
 
 	/**
 	 * The chunk mapper.
@@ -209,7 +212,7 @@ final class FileExtractionControllerResponsesGoldenTest extends TestCase {
 	 */
 	private function controller(string $caller, string $outcome, bool $refused): FileExtractionController {
 		$this->extractor  = $this->createMock(TextExtractionService::class);
-		$this->vectorizer = $this->createMock(VectorizationService::class);
+		$this->vectorizer = $this->createMock(VectorIndexInterface::class);
 		$this->chunks     = $this->createMock(ChunkMapper::class);
 		if ($refused === true) {
 			$this->expectNoServiceCall();
@@ -282,8 +285,23 @@ final class FileExtractionControllerResponsesGoldenTest extends TestCase {
 		}
 
 		$this->vectorizer->method('vectorizeBatch')->willReturn(['vectorized' => 4]);
-		$chunk = $this->createMock(Chunk::class);
-		$chunk->method('jsonSerialize')->willReturn(['id' => 7]);
+		$chunk = new class(['id' => 7]) extends Chunk {
+			/**
+			 * @param array<string, mixed> $serializedForm The serialized form.
+			 */
+			public function __construct(private readonly array $serializedForm) {
+				parent::__construct();
+			}
+
+			/**
+			 * The serialized form this double stands for.
+			 *
+			 * @return array
+			 */
+			public function jsonSerialize(): array {
+				return $this->serializedForm;
+			}
+		};
 		$this->chunks->method('findBySource')->willReturn($outcome === 'empty' ? [] : [$chunk]);
 	}//end stubServices()
 

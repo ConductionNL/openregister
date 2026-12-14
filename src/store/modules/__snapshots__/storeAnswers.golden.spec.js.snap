@@ -7,7 +7,7 @@ exports[`object answers of the list stores golden deleteRegister([{"id":5,"title
     {
       "calls": [
         [
-          "/index.php/apps/openregister/api/registers/5",
+          "/index.php/apps/openregister/api/v1/registers/5",
           {
             "body": "undefined",
             "headers": {
@@ -17,7 +17,14 @@ exports[`object answers of the list stores golden deleteRegister([{"id":5,"title
           },
         ],
         [
-          "/index.php/apps/openregister/api/registers?_extend[]=schemas&_extend[]=@self.stats",
+          "/index.php/apps/openregister/api/v1/registers?_extend[]=@self.stats&_extend[]=@self.schemaStats",
+          {
+            "body": "undefined",
+            "method": "GET",
+          },
+        ],
+        [
+          "/index.php/apps/openregister/api/v1/schemas",
           {
             "body": "undefined",
             "method": "GET",
@@ -45,7 +52,7 @@ exports[`object answers of the list stores golden deleteRegister([{"id":5,"title
     {
       "calls": [
         [
-          "/index.php/apps/openregister/api/registers/5",
+          "/index.php/apps/openregister/api/v1/registers/5",
           {
             "body": "undefined",
             "headers": {
@@ -75,7 +82,7 @@ exports[`object answers of the list stores golden deleteRegister([{"id":5,"title
     {
       "calls": [
         [
-          "/index.php/apps/openregister/api/registers/5",
+          "/index.php/apps/openregister/api/v1/registers/5",
           {
             "body": "undefined",
             "headers": {
@@ -105,7 +112,7 @@ exports[`object answers of the list stores golden deleteRegister([{"id":5,"title
     {
       "calls": [
         [
-          "/index.php/apps/openregister/api/registers/5",
+          "/index.php/apps/openregister/api/v1/registers/5",
           {
             "body": "undefined",
             "headers": {
@@ -135,7 +142,7 @@ exports[`object answers of the list stores golden deleteRegister([{"id":5,"title
     {
       "calls": [
         [
-          "/index.php/apps/openregister/api/registers/5",
+          "/index.php/apps/openregister/api/v1/registers/5",
           {
             "body": "undefined",
             "headers": {
@@ -170,7 +177,7 @@ exports[`object answers of the list stores golden deleteSource([{"id":6,"title":
     {
       "calls": [
         [
-          "/index.php/apps/openregister/api/sources/6",
+          "/index.php/apps/openregister/api/v1/sources/6",
           {
             "body": "undefined",
             "headers": {
@@ -180,7 +187,7 @@ exports[`object answers of the list stores golden deleteSource([{"id":6,"title":
           },
         ],
         [
-          "/index.php/apps/openregister/api/sources",
+          "/index.php/apps/openregister/api/v1/sources",
           {
             "body": "undefined",
             "method": "GET",
@@ -208,7 +215,7 @@ exports[`object answers of the list stores golden deleteSource([{"id":6,"title":
     {
       "calls": [
         [
-          "/index.php/apps/openregister/api/sources/6",
+          "/index.php/apps/openregister/api/v1/sources/6",
           {
             "body": "undefined",
             "headers": {
@@ -233,7 +240,7 @@ exports[`object answers of the list stores golden deleteSource([{"id":6,"title":
     {
       "calls": [
         [
-          "/index.php/apps/openregister/api/sources/6",
+          "/index.php/apps/openregister/api/v1/sources/6",
           {
             "body": "undefined",
             "headers": {
@@ -258,7 +265,7 @@ exports[`object answers of the list stores golden deleteSource([{"id":6,"title":
     {
       "calls": [
         [
-          "/index.php/apps/openregister/api/sources/6",
+          "/index.php/apps/openregister/api/v1/sources/6",
           {
             "body": "undefined",
             "headers": {
@@ -283,7 +290,7 @@ exports[`object answers of the list stores golden deleteSource([{"id":6,"title":
     {
       "calls": [
         [
-          "/index.php/apps/openregister/api/sources/6",
+          "/index.php/apps/openregister/api/v1/sources/6",
           {
             "body": "undefined",
             "headers": {
@@ -313,7 +320,7 @@ exports[`object answers of the list stores golden saveConfiguration([{"id":4,"ti
     {
       "calls": [
         [
-          "/index.php/apps/openregister/api/configurations/4",
+          "/index.php/apps/openregister/api/v1/configurations/4",
           {
             "body": "{"title":"Four"}",
             "headers": {
@@ -324,7 +331,7 @@ exports[`object answers of the list stores golden saveConfiguration([{"id":4,"ti
           },
         ],
         [
-          "/index.php/apps/openregister/api/configurations",
+          "/index.php/apps/openregister/api/v1/configurations",
           {
             "body": "undefined",
             "method": "GET",
@@ -389,7 +396,7 @@ exports[`object answers of the list stores golden saveConfiguration([{"id":4,"ti
     {
       "calls": [
         [
-          "/index.php/apps/openregister/api/configurations/4",
+          "/index.php/apps/openregister/api/v1/configurations/4",
           {
             "body": "{"title":"Four"}",
             "headers": {
@@ -420,7 +427,7 @@ exports[`object answers of the list stores golden saveConfiguration([{"id":4,"ti
     {
       "calls": [
         [
-          "/index.php/apps/openregister/api/configurations/4",
+          "/index.php/apps/openregister/api/v1/configurations/4",
           {
             "body": "{"title":"Four"}",
             "headers": {
@@ -451,7 +458,7 @@ exports[`object answers of the list stores golden saveConfiguration([{"id":4,"ti
     {
       "calls": [
         [
-          "/index.php/apps/openregister/api/configurations/4",
+          "/index.php/apps/openregister/api/v1/configurations/4",
           {
             "body": "{"title":"Four"}",
             "headers": {
@@ -482,7 +489,7 @@ exports[`object answers of the list stores golden saveConfiguration([{"id":4,"ti
     {
       "calls": [
         [
-          "/index.php/apps/openregister/api/configurations/4",
+          "/index.php/apps/openregister/api/v1/configurations/4",
           {
             "body": "{"title":"Four"}",
             "headers": {
@@ -518,7 +525,7 @@ exports[`object answers of the list stores golden saveConfiguration([{"title":"N
     {
       "calls": [
         [
-          "/index.php/apps/openregister/api/configurations",
+          "/index.php/apps/openregister/api/v1/configurations",
           {
             "body": "{"title":"New"}",
             "headers": {
@@ -529,7 +536,7 @@ exports[`object answers of the list stores golden saveConfiguration([{"title":"N
           },
         ],
         [
-          "/index.php/apps/openregister/api/configurations",
+          "/index.php/apps/openregister/api/v1/configurations",
           {
             "body": "undefined",
             "method": "GET",
@@ -594,7 +601,7 @@ exports[`object answers of the list stores golden saveConfiguration([{"title":"N
     {
       "calls": [
         [
-          "/index.php/apps/openregister/api/configurations",
+          "/index.php/apps/openregister/api/v1/configurations",
           {
             "body": "{"title":"New"}",
             "headers": {
@@ -625,7 +632,7 @@ exports[`object answers of the list stores golden saveConfiguration([{"title":"N
     {
       "calls": [
         [
-          "/index.php/apps/openregister/api/configurations",
+          "/index.php/apps/openregister/api/v1/configurations",
           {
             "body": "{"title":"New"}",
             "headers": {
@@ -656,7 +663,7 @@ exports[`object answers of the list stores golden saveConfiguration([{"title":"N
     {
       "calls": [
         [
-          "/index.php/apps/openregister/api/configurations",
+          "/index.php/apps/openregister/api/v1/configurations",
           {
             "body": "{"title":"New"}",
             "headers": {
@@ -687,7 +694,7 @@ exports[`object answers of the list stores golden saveConfiguration([{"title":"N
     {
       "calls": [
         [
-          "/index.php/apps/openregister/api/configurations",
+          "/index.php/apps/openregister/api/v1/configurations",
           {
             "body": "{"title":"New"}",
             "headers": {
@@ -723,7 +730,7 @@ exports[`object answers of the list stores golden saveRegister([{"id":5,"title":
     {
       "calls": [
         [
-          "/index.php/apps/openregister/api/registers/5",
+          "/index.php/apps/openregister/api/v1/registers/5",
           {
             "body": "{"title":"Five"}",
             "headers": {
@@ -734,7 +741,14 @@ exports[`object answers of the list stores golden saveRegister([{"id":5,"title":
           },
         ],
         [
-          "/index.php/apps/openregister/api/registers?_extend[]=schemas&_extend[]=@self.stats",
+          "/index.php/apps/openregister/api/v1/registers?_extend[]=@self.stats&_extend[]=@self.schemaStats",
+          {
+            "body": "undefined",
+            "method": "GET",
+          },
+        ],
+        [
+          "/index.php/apps/openregister/api/v1/schemas",
           {
             "body": "undefined",
             "method": "GET",
@@ -809,7 +823,7 @@ exports[`object answers of the list stores golden saveRegister([{"id":5,"title":
     {
       "calls": [
         [
-          "/index.php/apps/openregister/api/registers/5",
+          "/index.php/apps/openregister/api/v1/registers/5",
           {
             "body": "{"title":"Five"}",
             "headers": {
@@ -840,7 +854,7 @@ exports[`object answers of the list stores golden saveRegister([{"id":5,"title":
     {
       "calls": [
         [
-          "/index.php/apps/openregister/api/registers/5",
+          "/index.php/apps/openregister/api/v1/registers/5",
           {
             "body": "{"title":"Five"}",
             "headers": {
@@ -871,7 +885,7 @@ exports[`object answers of the list stores golden saveRegister([{"id":5,"title":
     {
       "calls": [
         [
-          "/index.php/apps/openregister/api/registers/5",
+          "/index.php/apps/openregister/api/v1/registers/5",
           {
             "body": "{"title":"Five"}",
             "headers": {
@@ -902,7 +916,7 @@ exports[`object answers of the list stores golden saveRegister([{"id":5,"title":
     {
       "calls": [
         [
-          "/index.php/apps/openregister/api/registers/5",
+          "/index.php/apps/openregister/api/v1/registers/5",
           {
             "body": "{"title":"Five"}",
             "headers": {
@@ -938,7 +952,7 @@ exports[`object answers of the list stores golden saveRegister([{"title":"New"}]
     {
       "calls": [
         [
-          "/index.php/apps/openregister/api/registers",
+          "/index.php/apps/openregister/api/v1/registers",
           {
             "body": "{"title":"New"}",
             "headers": {
@@ -949,7 +963,14 @@ exports[`object answers of the list stores golden saveRegister([{"title":"New"}]
           },
         ],
         [
-          "/index.php/apps/openregister/api/registers?_extend[]=schemas&_extend[]=@self.stats",
+          "/index.php/apps/openregister/api/v1/registers?_extend[]=@self.stats&_extend[]=@self.schemaStats",
+          {
+            "body": "undefined",
+            "method": "GET",
+          },
+        ],
+        [
+          "/index.php/apps/openregister/api/v1/schemas",
           {
             "body": "undefined",
             "method": "GET",
@@ -1024,7 +1045,7 @@ exports[`object answers of the list stores golden saveRegister([{"title":"New"}]
     {
       "calls": [
         [
-          "/index.php/apps/openregister/api/registers",
+          "/index.php/apps/openregister/api/v1/registers",
           {
             "body": "{"title":"New"}",
             "headers": {
@@ -1055,7 +1076,7 @@ exports[`object answers of the list stores golden saveRegister([{"title":"New"}]
     {
       "calls": [
         [
-          "/index.php/apps/openregister/api/registers",
+          "/index.php/apps/openregister/api/v1/registers",
           {
             "body": "{"title":"New"}",
             "headers": {
@@ -1086,7 +1107,7 @@ exports[`object answers of the list stores golden saveRegister([{"title":"New"}]
     {
       "calls": [
         [
-          "/index.php/apps/openregister/api/registers",
+          "/index.php/apps/openregister/api/v1/registers",
           {
             "body": "{"title":"New"}",
             "headers": {
@@ -1117,7 +1138,7 @@ exports[`object answers of the list stores golden saveRegister([{"title":"New"}]
     {
       "calls": [
         [
-          "/index.php/apps/openregister/api/registers",
+          "/index.php/apps/openregister/api/v1/registers",
           {
             "body": "{"title":"New"}",
             "headers": {
@@ -1153,7 +1174,7 @@ exports[`object answers of the list stores golden saveSource([{"id":6,"title":"S
     {
       "calls": [
         [
-          "/index.php/apps/openregister/api/sources/6",
+          "/index.php/apps/openregister/api/v1/sources/6",
           {
             "body": "{"id":6,"title":"Six","updated":"2026-01-01T00:00:00.000Z"}",
             "headers": {
@@ -1164,7 +1185,7 @@ exports[`object answers of the list stores golden saveSource([{"id":6,"title":"S
           },
         ],
         [
-          "/index.php/apps/openregister/api/sources",
+          "/index.php/apps/openregister/api/v1/sources",
           {
             "body": "undefined",
             "method": "GET",
@@ -1207,7 +1228,7 @@ exports[`object answers of the list stores golden saveSource([{"id":6,"title":"S
     {
       "calls": [
         [
-          "/index.php/apps/openregister/api/sources/6",
+          "/index.php/apps/openregister/api/v1/sources/6",
           {
             "body": "{"id":6,"title":"Six","updated":"2026-01-01T00:00:00.000Z"}",
             "headers": {
@@ -1233,7 +1254,7 @@ exports[`object answers of the list stores golden saveSource([{"id":6,"title":"S
     {
       "calls": [
         [
-          "/index.php/apps/openregister/api/sources/6",
+          "/index.php/apps/openregister/api/v1/sources/6",
           {
             "body": "{"id":6,"title":"Six","updated":"2026-01-01T00:00:00.000Z"}",
             "headers": {
@@ -1259,7 +1280,7 @@ exports[`object answers of the list stores golden saveSource([{"id":6,"title":"S
     {
       "calls": [
         [
-          "/index.php/apps/openregister/api/sources/6",
+          "/index.php/apps/openregister/api/v1/sources/6",
           {
             "body": "{"id":6,"title":"Six","updated":"2026-01-01T00:00:00.000Z"}",
             "headers": {
@@ -1285,7 +1306,7 @@ exports[`object answers of the list stores golden saveSource([{"id":6,"title":"S
     {
       "calls": [
         [
-          "/index.php/apps/openregister/api/sources/6",
+          "/index.php/apps/openregister/api/v1/sources/6",
           {
             "body": "{"id":6,"title":"Six","updated":"2026-01-01T00:00:00.000Z"}",
             "headers": {
@@ -1316,7 +1337,7 @@ exports[`object answers of the list stores golden saveSource([{"title":"New"}]) 
     {
       "calls": [
         [
-          "/index.php/apps/openregister/api/sources",
+          "/index.php/apps/openregister/api/v1/sources",
           {
             "body": "{"title":"New","updated":"2026-01-01T00:00:00.000Z"}",
             "headers": {
@@ -1327,7 +1348,7 @@ exports[`object answers of the list stores golden saveSource([{"title":"New"}]) 
           },
         ],
         [
-          "/index.php/apps/openregister/api/sources",
+          "/index.php/apps/openregister/api/v1/sources",
           {
             "body": "undefined",
             "method": "GET",
@@ -1370,7 +1391,7 @@ exports[`object answers of the list stores golden saveSource([{"title":"New"}]) 
     {
       "calls": [
         [
-          "/index.php/apps/openregister/api/sources",
+          "/index.php/apps/openregister/api/v1/sources",
           {
             "body": "{"title":"New","updated":"2026-01-01T00:00:00.000Z"}",
             "headers": {
@@ -1396,7 +1417,7 @@ exports[`object answers of the list stores golden saveSource([{"title":"New"}]) 
     {
       "calls": [
         [
-          "/index.php/apps/openregister/api/sources",
+          "/index.php/apps/openregister/api/v1/sources",
           {
             "body": "{"title":"New","updated":"2026-01-01T00:00:00.000Z"}",
             "headers": {
@@ -1422,7 +1443,7 @@ exports[`object answers of the list stores golden saveSource([{"title":"New"}]) 
     {
       "calls": [
         [
-          "/index.php/apps/openregister/api/sources",
+          "/index.php/apps/openregister/api/v1/sources",
           {
             "body": "{"title":"New","updated":"2026-01-01T00:00:00.000Z"}",
             "headers": {
@@ -1448,7 +1469,7 @@ exports[`object answers of the list stores golden saveSource([{"title":"New"}]) 
     {
       "calls": [
         [
-          "/index.php/apps/openregister/api/sources",
+          "/index.php/apps/openregister/api/v1/sources",
           {
             "body": "{"title":"New","updated":"2026-01-01T00:00:00.000Z"}",
             "headers": {
@@ -1456,406 +1477,6 @@ exports[`object answers of the list stores golden saveSource([{"title":"New"}]) 
               "requesttoken": "test-request-token",
             },
             "method": "POST",
-          },
-        ],
-      ],
-      "item": {
-        "id": 1,
-        "title": "Before",
-      },
-      "logged": [],
-      "outcome": {
-        "threw": "SyntaxError: Unexpected token",
-      },
-    },
-  ],
-]
-`;
-
-exports[`object answers of the list stores golden uploadConfiguration([{"title":"Up"}]) 1`] = `
-[
-  [
-    "object",
-    {
-      "calls": [
-        [
-          "/index.php/apps/openregister/api/configurations/upload/1",
-          {
-            "body": "{"title":"Up"}",
-            "headers": {
-              "Content-Type": "application/json",
-              "requesttoken": "test-request-token",
-            },
-            "method": "PUT",
-          },
-        ],
-        [
-          "/index.php/apps/openregister/api/configurations",
-          {
-            "body": "undefined",
-            "method": "GET",
-          },
-        ],
-      ],
-      "item": {
-        "application": "",
-        "created": "",
-        "description": null,
-        "githubBranch": null,
-        "githubPath": null,
-        "githubRepo": null,
-        "id": 9,
-        "lastSyncDate": null,
-        "localVersion": null,
-        "organisation": null,
-        "owner": "",
-        "registers": [],
-        "remoteVersion": null,
-        "schemas": [],
-        "sourceUrl": null,
-        "title": "Saved",
-        "type": "",
-        "updated": "",
-        "version": null,
-      },
-      "logged": [],
-      "outcome": {
-        "returned": {
-          "data": {
-            "application": "",
-            "created": "",
-            "description": null,
-            "githubBranch": null,
-            "githubPath": null,
-            "githubRepo": null,
-            "id": 9,
-            "lastSyncDate": null,
-            "localVersion": null,
-            "organisation": null,
-            "owner": "",
-            "registers": [],
-            "remoteVersion": null,
-            "schemas": [],
-            "sourceUrl": null,
-            "title": "Saved",
-            "type": "",
-            "updated": "",
-            "version": null,
-          },
-          "response": {
-            "ok": true,
-            "status": 200,
-          },
-        },
-      },
-    },
-  ],
-  [
-    "refused",
-    {
-      "calls": [
-        [
-          "/index.php/apps/openregister/api/configurations/upload/1",
-          {
-            "body": "{"title":"Up"}",
-            "headers": {
-              "Content-Type": "application/json",
-              "requesttoken": "test-request-token",
-            },
-            "method": "PUT",
-          },
-        ],
-      ],
-      "item": {
-        "id": 1,
-        "title": "Before",
-      },
-      "logged": [
-        [
-          "Error uploading configuration:",
-          "HTTP error! status: 409",
-        ],
-      ],
-      "outcome": {
-        "threw": "Error: Failed to upload configuration: HTTP error! status: 409",
-      },
-    },
-  ],
-  [
-    "null body",
-    {
-      "calls": [
-        [
-          "/index.php/apps/openregister/api/configurations/upload/1",
-          {
-            "body": "{"title":"Up"}",
-            "headers": {
-              "Content-Type": "application/json",
-              "requesttoken": "test-request-token",
-            },
-            "method": "PUT",
-          },
-        ],
-      ],
-      "item": {
-        "id": 1,
-        "title": "Before",
-      },
-      "logged": [
-        [
-          "Error uploading configuration:",
-          "Invalid response data",
-        ],
-      ],
-      "outcome": {
-        "threw": "Error: Failed to upload configuration: Invalid response data",
-      },
-    },
-  ],
-  [
-    "text body",
-    {
-      "calls": [
-        [
-          "/index.php/apps/openregister/api/configurations/upload/1",
-          {
-            "body": "{"title":"Up"}",
-            "headers": {
-              "Content-Type": "application/json",
-              "requesttoken": "test-request-token",
-            },
-            "method": "PUT",
-          },
-        ],
-      ],
-      "item": {
-        "id": 1,
-        "title": "Before",
-      },
-      "logged": [
-        [
-          "Error uploading configuration:",
-          "Invalid response data",
-        ],
-      ],
-      "outcome": {
-        "threw": "Error: Failed to upload configuration: Invalid response data",
-      },
-    },
-  ],
-  [
-    "unreadable body",
-    {
-      "calls": [
-        [
-          "/index.php/apps/openregister/api/configurations/upload/1",
-          {
-            "body": "{"title":"Up"}",
-            "headers": {
-              "Content-Type": "application/json",
-              "requesttoken": "test-request-token",
-            },
-            "method": "PUT",
-          },
-        ],
-      ],
-      "item": {
-        "id": 1,
-        "title": "Before",
-      },
-      "logged": [
-        [
-          "Error uploading configuration:",
-          "Unexpected token",
-        ],
-      ],
-      "outcome": {
-        "threw": "Error: Failed to upload configuration: Unexpected token",
-      },
-    },
-  ],
-]
-`;
-
-exports[`object answers of the list stores golden uploadRegister([{"title":"Up","id":3}]) 1`] = `
-[
-  [
-    "object",
-    {
-      "calls": [
-        [
-          "/index.php/apps/openregister/api/registers/upload/1",
-          {
-            "body": "{"title":"Up","id":3}",
-            "headers": {
-              "Content-Type": "application/json",
-              "requesttoken": "test-request-token",
-            },
-            "method": "PUT",
-          },
-        ],
-        [
-          "/index.php/apps/openregister/api/registers?_extend[]=schemas&_extend[]=@self.stats",
-          {
-            "body": "undefined",
-            "method": "GET",
-          },
-        ],
-      ],
-      "item": {
-        "created": "",
-        "groups": [],
-        "id": 9,
-        "languages": [],
-        "quota": {
-          "bandwidth": null,
-          "groups": null,
-          "requests": null,
-          "storage": null,
-          "users": null,
-        },
-        "schemas": [],
-        "slug": "",
-        "source": "",
-        "tablePrefix": "",
-        "title": "Saved",
-        "updated": "",
-        "usage": {
-          "bandwidth": 0,
-          "groups": 0,
-          "requests": 0,
-          "storage": 0,
-          "users": 0,
-        },
-      },
-      "logged": [],
-      "outcome": {
-        "returned": {
-          "data": {
-            "created": "",
-            "groups": [],
-            "id": 9,
-            "languages": [],
-            "quota": {
-              "bandwidth": null,
-              "groups": null,
-              "requests": null,
-              "storage": null,
-              "users": null,
-            },
-            "schemas": [],
-            "slug": "",
-            "source": "",
-            "tablePrefix": "",
-            "title": "Saved",
-            "updated": "",
-            "usage": {
-              "bandwidth": 0,
-              "groups": 0,
-              "requests": 0,
-              "storage": 0,
-              "users": 0,
-            },
-          },
-          "response": {
-            "ok": true,
-            "status": 200,
-          },
-        },
-      },
-    },
-  ],
-  [
-    "refused",
-    {
-      "calls": [
-        [
-          "/index.php/apps/openregister/api/registers/upload/1",
-          {
-            "body": "{"title":"Up","id":3}",
-            "headers": {
-              "Content-Type": "application/json",
-              "requesttoken": "test-request-token",
-            },
-            "method": "PUT",
-          },
-        ],
-      ],
-      "item": {
-        "id": 1,
-        "title": "Before",
-      },
-      "logged": [],
-      "outcome": {
-        "threw": "Error: HTTP error! status: 409",
-      },
-    },
-  ],
-  [
-    "null body",
-    {
-      "calls": [
-        [
-          "/index.php/apps/openregister/api/registers/upload/1",
-          {
-            "body": "{"title":"Up","id":3}",
-            "headers": {
-              "Content-Type": "application/json",
-              "requesttoken": "test-request-token",
-            },
-            "method": "PUT",
-          },
-        ],
-      ],
-      "item": {
-        "id": 1,
-        "title": "Before",
-      },
-      "logged": [],
-      "outcome": {
-        "threw": "Error: Invalid response data",
-      },
-    },
-  ],
-  [
-    "text body",
-    {
-      "calls": [
-        [
-          "/index.php/apps/openregister/api/registers/upload/1",
-          {
-            "body": "{"title":"Up","id":3}",
-            "headers": {
-              "Content-Type": "application/json",
-              "requesttoken": "test-request-token",
-            },
-            "method": "PUT",
-          },
-        ],
-      ],
-      "item": {
-        "id": 1,
-        "title": "Before",
-      },
-      "logged": [],
-      "outcome": {
-        "threw": "Error: Invalid response data",
-      },
-    },
-  ],
-  [
-    "unreadable body",
-    {
-      "calls": [
-        [
-          "/index.php/apps/openregister/api/registers/upload/1",
-          {
-            "body": "{"title":"Up","id":3}",
-            "headers": {
-              "Content-Type": "application/json",
-              "requesttoken": "test-request-token",
-            },
-            "method": "PUT",
           },
         ],
       ],
@@ -1879,7 +1500,7 @@ exports[`object answers of the list stores golden uploadSchema([{"title":"Up","i
     {
       "calls": [
         [
-          "/index.php/apps/openregister/api/schemas/upload/1",
+          "/index.php/apps/openregister/api/v1/schemas/1/upload",
           {
             "body": "{"title":"Up","id":2}",
             "headers": {
@@ -1890,7 +1511,7 @@ exports[`object answers of the list stores golden uploadSchema([{"title":"Up","i
           },
         ],
         [
-          "/index.php/apps/openregister/api/schemas",
+          "/index.php/apps/openregister/api/v1/schemas",
           {
             "body": "undefined",
             "method": "GET",
@@ -1900,6 +1521,8 @@ exports[`object answers of the list stores golden uploadSchema([{"title":"Up","i
       "item": {
         "archive": {},
         "authorization": {},
+        "catalogue": null,
+        "classification": null,
         "configuration": {
           "allowFiles": false,
           "allowedTags": [],
@@ -1933,6 +1556,8 @@ exports[`object answers of the list stores golden uploadSchema([{"title":"Up","i
           "data": {
             "archive": {},
             "authorization": {},
+            "catalogue": null,
+            "classification": null,
             "configuration": {
               "allowFiles": false,
               "allowedTags": [],
@@ -1973,7 +1598,7 @@ exports[`object answers of the list stores golden uploadSchema([{"title":"Up","i
     {
       "calls": [
         [
-          "/index.php/apps/openregister/api/schemas/upload/1",
+          "/index.php/apps/openregister/api/v1/schemas/1/upload",
           {
             "body": "{"title":"Up","id":2}",
             "headers": {
@@ -1999,7 +1624,7 @@ exports[`object answers of the list stores golden uploadSchema([{"title":"Up","i
     {
       "calls": [
         [
-          "/index.php/apps/openregister/api/schemas/upload/1",
+          "/index.php/apps/openregister/api/v1/schemas/1/upload",
           {
             "body": "{"title":"Up","id":2}",
             "headers": {
@@ -2025,7 +1650,7 @@ exports[`object answers of the list stores golden uploadSchema([{"title":"Up","i
     {
       "calls": [
         [
-          "/index.php/apps/openregister/api/schemas/upload/1",
+          "/index.php/apps/openregister/api/v1/schemas/1/upload",
           {
             "body": "{"title":"Up","id":2}",
             "headers": {
@@ -2051,7 +1676,7 @@ exports[`object answers of the list stores golden uploadSchema([{"title":"Up","i
     {
       "calls": [
         [
-          "/index.php/apps/openregister/api/schemas/upload/1",
+          "/index.php/apps/openregister/api/v1/schemas/1/upload",
           {
             "body": "{"title":"Up","id":2}",
             "headers": {

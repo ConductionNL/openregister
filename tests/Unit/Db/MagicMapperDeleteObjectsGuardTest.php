@@ -11,7 +11,7 @@
  * @license  EUPL-1.2
  * @link     https://github.com/ConductionNL/openregister
  *
- * @spec openspec/changes/archival-frozen-refuses-delete-and-dates-follow/specs/retention-management/spec.md#requirement-a-frozen-record-cannot-be-deleted
+ * @spec openspec/specs/retention-management/spec.md#requirement-a-frozen-record-cannot-be-deleted
  */
 
 declare(strict_types=1);

@@ -34,7 +34,7 @@
  *
  * @link https://www.OpenRegister.app
  *
- * @spec openspec/changes/scoped-api-tokens/specs/auth-system/spec.md
+ * @spec openspec/specs/auth-system/spec.md
  */
 
 declare(strict_types=1);
@@ -46,7 +46,7 @@ use DateTimeInterface;
 /**
  * Refuses a grant that cannot be issued, naming why.
  *
- * @spec openspec/changes/scoped-api-tokens/specs/auth-system/spec.md
+ * @spec openspec/specs/auth-system/spec.md
  */
 class TokenGrantValidator {
 
@@ -74,7 +74,7 @@ class TokenGrantValidator {
 	 *
 	 * @return string|null The reason, or null.
 	 *
-	 * @spec openspec/changes/scoped-api-tokens/specs/auth-system/spec.md
+	 * @spec openspec/specs/auth-system/spec.md
 	 */
 	public function refusalFor(TokenGrantIssue $issue): ?string {
 		$grant = $issue->grant;
@@ -95,32 +95,62 @@ class TokenGrantValidator {
 	 *
 	 * @return string|null The reason, or null.
 	 *
-	 * @spec openspec/changes/scoped-api-tokens/specs/auth-system/spec.md
+	 * @spec openspec/specs/auth-system/spec.md
 	 */
 	private function verbRefusal(mixed $verbs, array $issuerVerbs): ?string {
 		if (is_array($verbs) === false || $verbs === []) {
 			return 'a grant must name at least one verb; an empty list is not "every verb", it is a filter that filters nothing';
 		}
 
-		$known = $this->catalogue->verbs();
+		return $this->listedVerbRefusal(verbs: $verbs, issuerVerbs: $issuerVerbs);
+	}//end verbRefusal()
+
+	/**
+	 * Why a non-empty verb list may not be issued: the first verb that may not be granted, or null.
+	 *
+	 * @param array<mixed>       $verbs       The submitted verbs.
+	 * @param array<int, string> $issuerVerbs The verbs the issuer themselves holds.
+	 *
+	 * @return string|null The reason, or null.
+	 */
+	private function listedVerbRefusal(array $verbs, array $issuerVerbs): ?string {
+		// Each list a verb must be on, with the sentence that names its absence,
+		// in the order the checks have always run.
+		$required = [
+			'"%s" is not a permission verb this instance knows'                        => $this->catalogue->verbs(),
+			'"%s" is wider than the issuer\'s own rights; a token narrows, it never mints' => $issuerVerbs,
+		];
 		foreach ($verbs as $verb) {
-			$verb = (string)$verb;
-
-			if ($verb === TokenGrant::UNGRANTABLE) {
-				return sprintf('"%s" cannot be granted to a token: it changes the access rules themselves', $verb);
-			}
-
-			if (in_array($verb, $known, true) === false) {
-				return sprintf('"%s" is not a permission verb this instance knows', $verb);
-			}
-
-			if (in_array($verb, $issuerVerbs, true) === false) {
-				return sprintf('"%s" is wider than the issuer\'s own rights; a token narrows, it never mints', $verb);
+			$refusal = self::singleVerbRefusal(verb: (string)$verb, required: $required);
+			if ($refusal !== null) {
+				return $refusal;
 			}
 		}
 
 		return null;
-	}//end verbRefusal()
+	}//end listedVerbRefusal()
+
+	/**
+	 * Why one verb may not be granted, or null when it may.
+	 *
+	 * @param string                            $verb     The verb.
+	 * @param array<string, array<int, string>> $required Refusal sentence (with `%s` for the verb) => the list the verb must be on.
+	 *
+	 * @return string|null The reason, or null.
+	 */
+	private static function singleVerbRefusal(string $verb, array $required): ?string {
+		if ($verb === TokenGrant::UNGRANTABLE) {
+			return sprintf('"%s" cannot be granted to a token: it changes the access rules themselves', $verb);
+		}
+
+		foreach ($required as $sentence => $list) {
+			if (in_array($verb, $list, true) === false) {
+				return sprintf($sentence, $verb);
+			}
+		}
+
+		return null;
+	}//end singleVerbRefusal()
 
 	/**
 	 * Why the grant's end date may not be issued, or null when it may.
@@ -130,7 +160,7 @@ class TokenGrantValidator {
 	 *
 	 * @return string|null The reason, or null.
 	 *
-	 * @spec openspec/changes/scoped-api-tokens/specs/auth-system/spec.md
+	 * @spec openspec/specs/auth-system/spec.md
 	 */
 	private function expiryRefusal(array $grant, DateTimeInterface $now): ?string {
 		$expiresAt = ($grant['expiresAt'] ?? null);
@@ -138,9 +168,21 @@ class TokenGrantValidator {
 			return 'a grant must carry an end date; a token without one is not issued';
 		}
 
+		return self::parsedExpiryRefusal(grant: $grant, now: $now);
+	}//end expiryRefusal()
+
+	/**
+	 * Why a present end date may not be issued: unreadable, or already past.
+	 *
+	 * @param array<string, mixed> $grant The submitted grant, its `expiresAt` a non-empty string.
+	 * @param DateTimeInterface    $now   The moment of issue.
+	 *
+	 * @return string|null The reason, or null.
+	 */
+	private static function parsedExpiryRefusal(array $grant, DateTimeInterface $now): ?string {
 		$parsed = TokenGrant::fromStored(stored: $grant);
 		if ($parsed === null || $parsed->expiresAt === null) {
-			return sprintf('the end date "%s" could not be read as a date', $expiresAt);
+			return sprintf('the end date "%s" could not be read as a date', $grant['expiresAt']);
 		}
 
 		if ($parsed->isExpired(now: $now) === true) {
@@ -148,7 +190,7 @@ class TokenGrantValidator {
 		}
 
 		return null;
-	}//end expiryRefusal()
+	}//end parsedExpiryRefusal()
 
 	/**
 	 * Why the grant's register and schema axes may not be issued.
@@ -157,7 +199,7 @@ class TokenGrantValidator {
 	 *
 	 * @return string|null The reason, or null.
 	 *
-	 * @spec openspec/changes/scoped-api-tokens/specs/auth-system/spec.md
+	 * @spec openspec/specs/auth-system/spec.md
 	 */
 	private function axisRefusal(array $grant): ?string {
 		foreach (['registers', 'schemas'] as $axis) {
@@ -165,24 +207,41 @@ class TokenGrantValidator {
 				continue;
 			}
 
-			if (is_array($grant[$axis]) === false) {
-				return sprintf('"%s" must be a list of slugs when it is present at all', $axis);
-			}
-
-			// A present-but-empty axis is refused rather than silently read as
-			// "every one": the two readings are opposite, and the empty list is
-			// the one a form produces when nobody chose anything.
-			if ($grant[$axis] === []) {
-				return sprintf(
-					'"%s" is present but empty; leave it out to mean "not scoped by %s", because an empty list reads as both "none" and "all"',
-					$axis,
-					$axis
-				);
+			$refusal = self::singleAxisRefusal(axis: $axis, value: $grant[$axis]);
+			if ($refusal !== null) {
+				return $refusal;
 			}
 		}
 
 		return null;
 	}//end axisRefusal()
+
+	/**
+	 * Why one present axis may not be issued, or null when it may.
+	 *
+	 * @param string $axis  `registers` or `schemas`.
+	 * @param mixed  $value The submitted value of that axis.
+	 *
+	 * @return string|null The reason, or null.
+	 */
+	private static function singleAxisRefusal(string $axis, mixed $value): ?string {
+		if (is_array($value) === false) {
+			return sprintf('"%s" must be a list of slugs when it is present at all', $axis);
+		}
+
+		// A present-but-empty axis is refused rather than silently read as
+		// "every one": the two readings are opposite, and the empty list is
+		// the one a form produces when nobody chose anything.
+		if ($value === []) {
+			return sprintf(
+				'"%s" is present but empty; leave it out to mean "not scoped by %s", because an empty list reads as both "none" and "all"',
+				$axis,
+				$axis
+			);
+		}
+
+		return null;
+	}//end singleAxisRefusal()
 
 	/**
 	 * Why the grant's rate limit may not be issued, or null when it may.
@@ -191,7 +250,7 @@ class TokenGrantValidator {
 	 *
 	 * @return string|null The reason, or null.
 	 *
-	 * @spec openspec/changes/scoped-api-tokens/specs/auth-system/spec.md
+	 * @spec openspec/specs/auth-system/spec.md
 	 */
 	private function rateLimitRefusal(mixed $rateLimit): ?string {
 		if ($rateLimit !== null && (is_numeric($rateLimit) === false || (int)$rateLimit < 1)) {
@@ -209,7 +268,7 @@ class TokenGrantValidator {
 	 *
 	 * @return bool True when it lapses within {@see self::LAPSE_WARNING_DAYS} days.
 	 *
-	 * @spec openspec/changes/scoped-api-tokens/specs/auth-system/spec.md
+	 * @spec openspec/specs/auth-system/spec.md
 	 */
 	public function lapsesSoon(TokenGrant $grant, DateTimeInterface $now): bool {
 		return self::lapsesWithin(daysLeft: $grant->daysLeft(now: $now), within: self::LAPSE_WARNING_DAYS);
@@ -223,7 +282,7 @@ class TokenGrantValidator {
 	 *
 	 * @return bool True when the holder should be warned.
 	 *
-	 * @spec openspec/changes/scoped-api-tokens/specs/auth-system/spec.md
+	 * @spec openspec/specs/auth-system/spec.md
 	 */
 	public static function lapsesWithin(?int $daysLeft, int $within): bool {
 		if ($daysLeft === null) {

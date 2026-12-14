@@ -20,7 +20,9 @@ declare(strict_types=1);
 
 namespace OCA\OpenRegister\Tests\Unit\Service\File;
 
+use OCA\OpenRegister\Files\Service\File\TagCaller;
 use OCA\OpenRegister\Files\Service\File\TaggingHandler;
+use OCA\OpenRegister\Files\Service\File\FileOwnershipHandlerInterface;
 use OCP\IUserSession;
 use OCP\SystemTag\ISystemTag;
 use OCP\SystemTag\ISystemTagManager;
@@ -33,6 +35,8 @@ use Psr\Log\LoggerInterface;
  * user's own tag keeps being created visible and assignable.
  *
  * @covers \OCA\OpenRegister\Files\Service\File\TaggingHandler
+ * @uses \OCA\OpenRegister\Files\Service\File\TagCaller
+ * @uses \OCA\OpenRegister\Files\Service\File\TagColour
  */
 class TaggingHandlerInternalTagTest extends TestCase {
 
@@ -63,7 +67,11 @@ class TaggingHandlerInternalTagTest extends TestCase {
 			$manager,
 			$mapper,
 			$this->createMock(LoggerInterface::class),
-			$this->createMock(IUserSession::class)
+			new TagCaller(
+				userSession: $this->createMock(IUserSession::class),
+				systemTagManager: $manager,
+				fileAccount: $this->createMock(FileOwnershipHandlerInterface::class)
+			)
 		);
 		$handler->attachTagsToFile(fileId: '12', tags: [$handler->generateObjectTag('3f2c-uuid'), 'invoice']);
 
@@ -126,7 +134,16 @@ class TaggingHandlerInternalTagTest extends TestCase {
 		$mapper->method('getTagIdsForObjects')->willReturn([]);
 		$mapper->expects($this->once())->method('assignTags');
 
-		$handler = new TaggingHandler($manager, $mapper, $this->createMock(LoggerInterface::class), $this->createMock(IUserSession::class));
+		$handler = new TaggingHandler(
+			systemTagManager: $manager,
+			systemTagMapper: $mapper,
+			logger: $this->createMock(LoggerInterface::class),
+			caller: new TagCaller(
+				userSession: $this->createMock(IUserSession::class),
+				systemTagManager: $manager,
+				fileAccount: $this->createMock(FileOwnershipHandlerInterface::class)
+			)
+		);
 		$handler->attachTagsToFile(fileId: '12', tags: [$name]);
 
 		return $updates;

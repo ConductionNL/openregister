@@ -32,7 +32,7 @@ use Psr\Log\NullLogger;
  * objects the caller may read, for an administrator and anybody else alike, and never scans
  * the magic tables or asks for a Mail account.
  *
- * @spec openspec/changes/reply-threading-by-headers/specs/integration-email/spec.md
+ * @spec openspec/specs/integration-email/spec.md
  */
 class LinkedEntityMessageIdReverseLookupTest extends TestCase {
 

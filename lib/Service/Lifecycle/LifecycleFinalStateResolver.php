@@ -31,7 +31,7 @@
  *
  * @link https://OpenRegister.app
  *
- * @spec openspec/changes/archiving-as-a-process-with-sign-off/specs/object-lifecycle/spec.md
+ * @spec openspec/specs/object-lifecycle/spec.md
  */
 
 declare(strict_types=1);
@@ -97,7 +97,7 @@ class LifecycleFinalStateResolver implements LifecycleFinalStatesInterface {
 	 *
 	 * @return bool True when the state is final; an unresolvable reference is not.
 	 *
-	 * @spec openspec/changes/archiving-as-a-process-with-sign-off/specs/object-lifecycle/spec.md
+	 * @spec openspec/specs/object-lifecycle/spec.md
 	 */
 	public function isFinalState(array $final, string $state): bool {
 		if ($this->isReferenceForm(final: $final) === true) {
@@ -118,7 +118,7 @@ class LifecycleFinalStateResolver implements LifecycleFinalStatesInterface {
 	 *
 	 * @return bool True when the value is `{ from, field }`.
 	 *
-	 * @spec openspec/changes/archiving-as-a-process-with-sign-off/specs/object-lifecycle/spec.md
+	 * @spec openspec/specs/object-lifecycle/spec.md
 	 */
 	public function isReferenceForm(mixed $final): bool {
 		return $this->declaration->isReferenceForm($final);
@@ -136,7 +136,7 @@ class LifecycleFinalStateResolver implements LifecycleFinalStatesInterface {
 	 *
 	 * @return bool True when the referenced row's named property is true.
 	 *
-	 * @spec openspec/changes/archiving-as-a-process-with-sign-off/specs/object-lifecycle/spec.md
+	 * @spec openspec/specs/object-lifecycle/spec.md
 	 */
 	public function isFinalByReference(array $declaration, string $state): bool {
 		$from = trim((string)($declaration['from'] ?? ''));

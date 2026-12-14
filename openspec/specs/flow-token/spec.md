@@ -19,6 +19,7 @@ moment a step fans out or filters.
 
 - **WHEN** a step writes a value to the token and a later step reads that key
 - **THEN** the later step receives the written value
+- @e2e exclude {no step a flow author can place writes to the token (only the sub-flow plumbing does), so a browser cannot drive it; the token lives in the engine. PHPUnit FlowTokenTest::testReadsBackAWrittenValue and ::testWritesThroughAByValueContextCopy}
 
 #### Scenario: A run without a stored token starts with an empty one
 
@@ -42,11 +43,13 @@ held.
   is resumed
 - **THEN** a step running after the resumption reads the value written before the
   suspension
+- @e2e exclude {no step a flow author can place writes to the token (only the sub-flow plumbing does), so a browser cannot drive it; the token lives in the engine. PHPUnit FlowTokenTest::testSurvivesASerialiseRehydrateRoundTrip and FlowResumeStateTest::testItSurvivesAJsonRoundTrip}
 
 #### Scenario: The token is persisted on every outcome
 
 - **WHEN** a run reaches any terminal or suspended status
 - **THEN** the token's values are stored on the run
+- @e2e exclude {no step a flow author can place writes to the token (only the sub-flow plumbing does), so a browser cannot drive it; the token lives in the engine. PHPUnit FlowTokenTest::testSurvivesASerialiseRehydrateRoundTrip and FlowResumeStateTest::testSlotsAreStorableWhileTheRunIsLive}
 
 ### Requirement: A sub-flow is seeded with its parent's token
 
@@ -60,12 +63,14 @@ fire-and-forget child can never mutate a parent that has already moved on.
 
 - **WHEN** a parent writes a value to its token and then invokes a sub-flow
 - **THEN** a step in the sub-flow reads that value from its own token
+- @e2e exclude {no step a flow author can place writes to the token (only the sub-flow plumbing does), so a browser cannot drive it; the token lives in the engine. PHPUnit SubFlowNodeTokenTest::testTheChildIsSeededWithTheParentsValues}
 
 #### Scenario: A fire-and-forget child cannot mutate its parent
 
 - **WHEN** a parent invokes a sub-flow without waiting and that sub-flow writes to
   its token
 - **THEN** the parent's token is unchanged
+- @e2e exclude {no step a flow author can place writes to the token (only the sub-flow plumbing does), so a browser cannot drive it; the token lives in the engine. PHPUnit SubFlowNodeTokenTest::testAFireAndForgetChildCannotMutateTheParent}
 
 ### Requirement: A waited-on sub-flow returns its token to the parent
 
@@ -81,13 +86,16 @@ and is the more specific writer.
 - **WHEN** a parent invokes a sub-flow with `wait` and the sub-flow writes a value
   to its token
 - **THEN** a step in the parent running after the sub-flow reads that value
+- @e2e exclude {no step a flow author can place writes to the token (only the sub-flow plumbing does), so a browser cannot drive it; the token lives in the engine. PHPUnit SubFlowNodeTokenTest::testAWaitedChildReturnsItsValuesToTheParent}
 
 #### Scenario: A child's value overrides the parent's on conflict
 
 - **WHEN** a waited-on sub-flow writes a key its parent had already written
 - **THEN** the parent's token holds the child's value after the sub-flow completes
+- @e2e exclude {no step a flow author can place writes to the token (only the sub-flow plumbing does), so a browser cannot drive it; the token lives in the engine. PHPUnit SubFlowNodeTokenTest::testTheChildWinsOnAConflictingKey and FlowTokenTest::testMergeLetsIncomingValuesWinAndPreservesTheRest}
 
 #### Scenario: A parent's other values are preserved
 
 - **WHEN** a waited-on sub-flow returns values for some keys but not others
 - **THEN** the parent's values for the untouched keys are unchanged
+- @e2e exclude {no step a flow author can place writes to the token (only the sub-flow plumbing does), so a browser cannot drive it; the token lives in the engine. PHPUnit FlowTokenTest::testMergeLetsIncomingValuesWinAndPreservesTheRest}

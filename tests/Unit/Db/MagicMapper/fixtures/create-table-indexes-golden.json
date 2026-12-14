@@ -2962,6 +2962,11 @@
             "type": "json",
             "nullable": true
         },
+        "_not_supplied": {
+            "name": "_not_supplied",
+            "type": "json",
+            "nullable": true
+        },
         "_deleted": {
             "name": "_deleted",
             "type": "json",

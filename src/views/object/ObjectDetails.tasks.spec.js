@@ -4,7 +4,8 @@
  * badge; and the create body those props produce, which must be the flat keys
  * of design D-2.
  *
- * @spec openspec/changes/record-tasks-tab/specs/flow-tasks/spec.md#requirement-a-records-page-lists-and-creates-the-flow-tasks-anchored-on-it
+ * @spec openspec/specs/flow-tasks/spec.md#requirement-a-records-page-lists-and-creates-the-flow-tasks-anchored-on-it
+ * @spec openspec/specs/flow-tasks/spec.md#requirement-the-tasks-tab-creates-a-task-with-the-task-entitys-own-keys
  * @license EUPL-1.2
  * @copyright 2026 Conduction B.V.
  */
@@ -16,6 +17,7 @@ import { objectStore } from '../../store/store.js'
 jest.mock('@nextcloud/l10n', () => ({ translate: (app, text) => `t:${text}` }))
 jest.mock('@nextcloud/router', () => ({ generateUrl: (path) => `/index.php${path}` }))
 jest.mock('@nextcloud/vue', () => mockLibrary())
+jest.mock('@conduction/nextcloud-vue/dist/esm/components/CnObjectSidebar/CnTasksTab.vue.js', () => mockModule('CnTasksTab'))
 jest.mock('@conduction/nextcloud-vue', () =>
 	mockLibrary({ useIntegrationRegistry: () => ({ integrations: { value: [] } }) }),
 )
@@ -170,7 +172,7 @@ describe('ObjectDetails Tasks tab', () => {
 
 		await wrapper.vm.countOpenTasks()
 
-		expect(axios.get).toHaveBeenCalledWith('/index.php/apps/openregister/api/flow-tasks', {
+		expect(axios.get).toHaveBeenCalledWith('/index.php/apps/openregister/api/v1/flow-tasks', {
 			params: { objectUuid: 'abc-123', scope: 'all', isTerminal: 'false', limit: 1 },
 		})
 		expect(wrapper.vm.openTaskCount).toBe(5)

@@ -2,14 +2,14 @@
 
 declare(strict_types=1);
 
-namespace Unit\BackgroundJob;
+namespace OCA\OpenRegister\Tests\Unit\BackgroundJob;
 
 use OCA\OpenRegister\BackgroundJob\AnnotationNotificationDispatchJob;
 use OCA\OpenRegister\BackgroundJob\Support\ActorForwardingServices;
 use OCA\OpenRegister\Db\ObjectEntity;
 use OCA\OpenRegister\Service\Deferral\DeferredEntryObjectResolver;
 use OCA\OpenRegister\Service\Deferral\DeferredListenerContext;
-use OCA\OpenRegister\Notifications\Service\Notification\AnnotationNotificationDispatcher;
+use OCA\OpenRegister\Kernel\Contracts\Notifications\NotificationRulesInterface;
 use OCA\OpenRegister\Service\OrganisationService;
 use OCP\AppFramework\Utility\ITimeFactory;
 use OCP\IUser;
@@ -26,22 +26,27 @@ use Psr\Log\LoggerInterface;
 class AnnotationNotificationDispatchJobTest extends TestCase {
 	private IUserManager&MockObject $userManager;
 	private DeferredEntryObjectResolver&MockObject $resolver;
-	private AnnotationNotificationDispatcher&MockObject $dispatcher;
+	private NotificationRulesInterface&MockObject $dispatcher;
 	private AnnotationNotificationDispatchJob $job;
 
 	/** @var array<int, array{0: string, 1: string, 2: array}> */
 	private array $dispatched = [];
 
+	/** @var array<int, array{0: string, 1: array}> The trigger and the dispatched object's data. */
+	private array $dispatchedData = [];
+
 	protected function setUp(): void {
 		parent::setUp();
 		$this->userManager = $this->createMock(IUserManager::class);
 		$this->resolver = $this->createMock(DeferredEntryObjectResolver::class);
-		$this->dispatcher = $this->createMock(AnnotationNotificationDispatcher::class);
+		$this->dispatcher = $this->createMock(NotificationRulesInterface::class);
 
-		$this->dispatched = [];
+		$this->dispatched     = [];
+		$this->dispatchedData = [];
 		$this->dispatcher->method('dispatch')->willReturnCallback(
 			function (ObjectEntity $object, string $trigger, array $context = []): void {
-				$this->dispatched[] = [(string)$object->getUuid(), $trigger, $context];
+				$this->dispatched[]     = [(string)$object->getUuid(), $trigger, $context];
+				$this->dispatchedData[] = [$trigger, $object->getObject()];
 			}
 		);
 
@@ -83,6 +88,23 @@ class AnnotationNotificationDispatchJobTest extends TestCase {
 		$this->runJob([['uuid' => 'u1', 'register' => 'r', 'schema' => 's', 'trigger' => 'created']]);
 
 		$this->assertSame([['u1', 'created', []]], $this->dispatched);
+	}
+
+	public function testCreatedEntryDispatchesOnTheDataAsTheCreateLeftIt(): void {
+		// The live row already carries a later update (assigned to bob).
+		$this->resolver->method('resolve')->willReturn($this->liveObject('u1', ['assignee' => 'bob']));
+
+		$this->runJob([['uuid' => 'u1', 'register' => 'r', 'schema' => 's', 'trigger' => 'created', 'data' => ['assignee' => null]]]);
+
+		$this->assertSame([['created', ['id' => 'u1', 'assignee' => null]]], $this->dispatchedData);
+	}
+
+	public function testCreatedEntryWithoutDataFallsBackToTheLiveRow(): void {
+		$this->resolver->method('resolve')->willReturn($this->liveObject('u1', ['assignee' => 'bob']));
+
+		$this->runJob([['uuid' => 'u1', 'register' => 'r', 'schema' => 's', 'trigger' => 'created']]);
+
+		$this->assertSame([['created', ['id' => 'u1', 'assignee' => 'bob']]], $this->dispatchedData);
 	}
 
 	public function testNoteAddedEntryForwardsTheNoteContext(): void {
@@ -157,6 +179,60 @@ class AnnotationNotificationDispatchJobTest extends TestCase {
 		);
 	}
 
+	public function testUpdatedEntryWithChangesComparesTheDataThatUpdateLeft(): void {
+		// A later update set paymentReminderAt before this job ran; this
+		// entry's own update only changed the notes, so its context must not
+		// show the reminder as changed.
+		$this->resolver->method('resolve')->willReturn(
+			$this->liveObject('u1', ['notes' => 'two', 'paymentReminderAt' => '2026-12-07'])
+		);
+
+		$this->runJob([
+			[
+				'uuid' => 'u1',
+				'register' => 'r',
+				'schema' => 's',
+				'trigger' => 'updated',
+				'oldData' => ['notes' => 'one'],
+				'changes' => ['set' => ['notes' => 'two'], 'unset' => []],
+			],
+		]);
+
+		$expectedContext = [
+			'_newData' => ['notes' => 'two'],
+			'_oldData' => ['notes' => 'one'],
+		];
+		$this->assertSame(
+			[
+				['u1', 'updated', $expectedContext],
+				['u1', 'calculatedChange', $expectedContext],
+			],
+			$this->dispatched
+		);
+	}
+
+	public function testUpdatedEntryDispatchesTheObjectAsThatUpdateLeftIt(): void {
+		// Two reassignments queued before the job ran: the live row already
+		// holds the second assignee. The first entry's recipients and subject
+		// read the dispatched object's data, so it must carry the first.
+		$live = $this->liveObject('u1', ['assignedTo' => 'bob']);
+		$this->resolver->method('resolve')->willReturn($live);
+		$this->runJob([
+			[
+				'uuid' => 'u1',
+				'register' => 'r',
+				'schema' => 's',
+				'trigger' => 'updated',
+				'oldData' => ['assignedTo' => null],
+				'changes' => ['set' => ['assignedTo' => 'alice'], 'unset' => []],
+			],
+		]);
+
+		$assignees = array_map(static fn (array $sent): array => [$sent[0], ($sent[1]['assignedTo'] ?? null)], $this->dispatchedData);
+		$this->assertSame([['updated', 'alice'], ['calculatedChange', 'alice']], $assignees);
+		$this->assertSame('bob', $live->getObject()['assignedTo'], 'the live row is not changed');
+	}
+
 	public function testUpdatedEntryWithoutSnapshotDispatchesPlainUpdatedOnly(): void {
 		$this->resolver->method('resolve')->willReturn($this->liveObject('u1', ['title' => 'after']));
 
@@ -186,7 +262,7 @@ class AnnotationNotificationDispatchJobTest extends TestCase {
 				$warnings[] = [$message, $context];
 			}
 		);
-		$dispatcher = $this->createMock(AnnotationNotificationDispatcher::class);
+		$dispatcher = $this->createMock(NotificationRulesInterface::class);
 		$dispatched = [];
 		$dispatcher->method('dispatch')->willReturnCallback(
 			static function (ObjectEntity $object, string $trigger) use (&$dispatched): void {

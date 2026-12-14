@@ -20,7 +20,7 @@
  *
  * @link https://conduction.nl
  *
- * @spec openspec/changes/dbal-query-schema-guarded-and-previewed/specs/dbal-virtual-registers/spec.md
+ * @spec openspec/specs/dbal-virtual-registers/spec.md
  */
 
 declare(strict_types=1);
@@ -49,7 +49,7 @@ use Throwable;
  * A session timeout set on MariaDB or MySQL is put back to 0 (no limit)
  * after the read, so the pooled connection is not left limited.
  *
- * @spec openspec/changes/dbal-query-schema-guarded-and-previewed/specs/dbal-virtual-registers/spec.md
+ * @spec openspec/specs/dbal-virtual-registers/spec.md
  */
 class ReadOnlyReadScope {
 
@@ -67,7 +67,7 @@ class ReadOnlyReadScope {
 	 *
 	 * @return string `postgresql`, `mysql`, `oracle`, `sqlite` or `other`.
 	 *
-	 * @spec openspec/changes/dbal-query-schema-guarded-and-previewed/specs/dbal-virtual-registers/spec.md
+	 * @spec openspec/specs/dbal-virtual-registers/spec.md
 	 */
 	public static function platformName(Connection $connection): string {
 		$platform = $connection->getDatabasePlatform();
@@ -92,7 +92,7 @@ class ReadOnlyReadScope {
 	 *
 	 * @throws Throwable What the read, or opening the transaction, threw; the transaction is rolled back first.
 	 *
-	 * @spec openspec/changes/dbal-query-schema-guarded-and-previewed/specs/dbal-virtual-registers/spec.md
+	 * @spec openspec/specs/dbal-virtual-registers/spec.md
 	 */
 	public function run(Connection $connection, callable $read, int $timeoutMs = self::DEFAULT_TIMEOUT_MS): mixed {
 		$timeoutMs = max(1, $timeoutMs);

@@ -12,8 +12,12 @@
  * one of their materialised calculations reads a field that changed. The
  * save path then materialises the new value.
  *
- * At most SYNC_LIMIT objects per dependency are re-saved in the request; a
- * larger set is logged with the command that refreshes the rest.
+ * At most SYNC_LIMIT objects per dependency are re-saved in the request; for a
+ * larger set one recorded recompute run over all of them is queued, once per
+ * updated object while it is pending, and the operations console lists it.
+ * A cascade (a re-saved object whose own referrers read what changed) is
+ * queued the same way instead of re-saved in the request, so one user write
+ * re-saves at most SYNC_LIMIT objects per dependency inline (#5141).
  *
  * SPDX-License-Identifier: EUPL-1.2
  * SPDX-FileCopyrightText: 2026 Conduction B.V.
@@ -42,8 +46,9 @@ use OCA\OpenRegister\Db\Register;
 use OCA\OpenRegister\Db\RegisterSchema;
 use OCA\OpenRegister\Db\Schema;
 use OCA\OpenRegister\Db\SchemaCatalogInterface;
-use OCA\OpenRegister\Service\Object\SchemaTypeConverter;
 use OCA\OpenRegister\Kernel\Contracts\ObjectOperationsInterface;
+use OCA\OpenRegister\Kernel\Contracts\CalculationRecomputeQueueInterface;
+use OCA\OpenRegister\Kernel\Contracts\StringTypedValuesRestorerInterface;
 use Psr\Container\ContainerInterface;
 use Psr\Log\LoggerInterface;
 use Throwable;
@@ -62,13 +67,23 @@ class ReferencedCalculationRefresher implements ReferencedCalculationRefresherIn
 
 	/**
 	 * The most objects re-saved per dependency within one save.
+	 *
+	 * Each re-save runs the full save path (webhooks, flow triggers) inside the
+	 * user's request, so the inline set is kept small; a larger set is queued.
+	 *
+	 * @spec openspec/specs/computed-fields/spec.md#requirement-a-referenced-change-refreshes-the-materialised-values-that-read-it
 	 */
-	public const SYNC_LIMIT = 200;
+	public const SYNC_LIMIT = 25;
 
 	/**
 	 * How deep a refresh may cascade (a refreshed object refreshing its own referrers).
 	 */
 	private const MAX_DEPTH = 2;
+
+	/**
+	 * The configuration key a schema declares its references under.
+	 */
+	private const REFERENCES_KEY = 'x-openregister-references';
 
 	/**
 	 * The current cascade depth.
@@ -90,11 +105,15 @@ class ReferencedCalculationRefresher implements ReferencedCalculationRefresherIn
 	 * @param SchemaCatalogInterface $catalog   The registers, the schemas and the rows that find the referring objects.
 	 * @param ContainerInterface     $container Hands out the object service on first use.
 	 * @param LoggerInterface        $logger    The logger.
+	 * @param CalculationRecomputeQueueInterface|null $recomputeQueue Queues the recompute of a set larger than SYNC_LIMIT; null only logs it.
+	 * @param StringTypedValuesRestorerInterface|null $types          Restores the stored form of `type: string` values; null reads it from the container on first use.
 	 */
 	public function __construct(
 		private readonly SchemaCatalogInterface $catalog,
 		private readonly ContainerInterface $container,
 		private readonly LoggerInterface $logger,
+		private readonly ?CalculationRecomputeQueueInterface $recomputeQueue=null,
+		private readonly ?StringTypedValuesRestorerInterface $types=null,
 	) {
 	}//end __construct()
 
@@ -108,12 +127,34 @@ class ReferencedCalculationRefresher implements ReferencedCalculationRefresherIn
 	 *
 	 * @spec openspec/specs/computed-fields/spec.md#requirement-a-referenced-change-refreshes-the-materialised-values-that-read-it
 	 */
+	#[\Override]
 	public function refresh(ObjectEntity $updated, ?ObjectEntity $old): int {
 		$uuid = (string) $updated->getUuid();
 		if ($this->mayRefresh(uuid: $uuid) === false) {
 			return 0;
 		}
 
+		// The cheap test first: a save that changed no field (a soft delete, a
+		// lock, any metadata-only write) never loads the register's schemas.
+		// Before, every update in a large register paid that load (dossiq:
+		// 191 schemas, ~12 ms of each object DELETE).
+		$fieldsChanged = $this->fieldsChangedBy(updated: $updated, old: $old);
+		if ($fieldsChanged === []) {
+			return 0;
+		}
+
+		return $this->refreshReaders(updated: $updated, change: new ReferencedChange(uuid: $uuid, changed: $fieldsChanged));
+	}//end refresh()
+
+	/**
+	 * Refresh the readers of the changed fields of an object, in its register.
+	 *
+	 * @param ObjectEntity     $updated The object as saved.
+	 * @param ReferencedChange $change  The object's uuid and every field the save changed.
+	 *
+	 * @return integer The number of objects re-saved.
+	 */
+	private function refreshReaders(ObjectEntity $updated, ReferencedChange $change): int {
 		$table = $this->tableOf(object: $updated);
 		if ($table === null) {
 			return 0;
@@ -121,13 +162,13 @@ class ReferencedCalculationRefresher implements ReferencedCalculationRefresherIn
 
 		// The guard: nothing is read or written unless a materialised `@ref`
 		// in this register reads a field of this schema that changed.
-		$changed = array_values(array_intersect($this->fieldsReadFrom(table: $table), $this->fieldsChangedBy(updated: $updated, old: $old)));
+		$changed = array_values(array_intersect($this->fieldsReadFrom(table: $table), $change->changed));
 		if ($changed === []) {
 			return 0;
 		}
 
-		return $this->refreshOneLevelDeeper(table: $table, change: new ReferencedChange(uuid: $uuid, changed: $changed));
-	}//end refresh()
+		return $this->refreshOneLevelDeeper(table: $table, change: new ReferencedChange(uuid: $change->uuid, changed: $changed));
+	}//end refreshReaders()
 
 	/**
 	 * Whether an object can start a refresh: it has a uuid and the nesting limit is not reached.
@@ -178,7 +219,7 @@ class ReferencedCalculationRefresher implements ReferencedCalculationRefresherIn
 	 * @return array<int, string>
 	 */
 	private function fieldsChangedBy(ObjectEntity $updated, ?ObjectEntity $old): array {
-		return $this->changedFields(new: ($updated->getObject() ?? []), old: $old?->getObject());
+		return $this->changedFields(new: $updated->getObject(), old: $old?->getObject());
 	}//end fieldsChangedBy()
 
 	/**
@@ -262,14 +303,18 @@ class ReferencedCalculationRefresher implements ReferencedCalculationRefresherIn
 	}//end dependentsOf()
 
 	/**
-	 * The schemas of a register, in register order: plain schemas with numeric ids from one query.
+	 * The schemas of a register that declare references, in register order.
 	 *
-	 * Every update of an object asks this for its register; one find() per
-	 * schema was 187 queries (about 0.3 s) on a register of 187 schemas.
-	 * The bulk query returns rows unresolved, so a schema that composes
-	 * others (allOf, oneOf, anyOf) and any non-numeric identifier still go
-	 * through find(), which merges inherited properties and skips a schema
-	 * whose composition cannot be resolved, as before.
+	 * Only a schema whose configuration carries `x-openregister-references` can
+	 * read another schema's fields (dependencies() reads nothing else), so only
+	 * those are loaded: one query narrowed to configurations that mention the
+	 * key, instead of every schema of the register (dossiq: 187 schemas, ~12 ms
+	 * of every update that changes a field, for the 4 that declare references).
+	 * Composition does not change a schema's configuration, so a composed schema
+	 * is found by its stored row and then loaded through find(), which merges
+	 * inherited properties and skips a schema whose composition cannot be
+	 * resolved, as before; so is any non-numeric identifier. When the narrowed
+	 * read fails, every schema of the register is loaded as before.
 	 *
 	 * @param Register $register The register.
 	 *
@@ -278,7 +323,115 @@ class ReferencedCalculationRefresher implements ReferencedCalculationRefresherIn
 	 * @spec openspec/specs/computed-fields/spec.md#requirement-a-referenced-change-refreshes-the-materialised-values-that-read-it
 	 */
 	private function registerSchemas(Register $register): array {
-		$ids     = array_values((array)($register->getSchemas() ?? []));
+		$ids = array_values((array)($register->getSchemas()));
+		try {
+			$declaring = $this->declaringSchemas();
+		} catch (Throwable) {
+			return $this->everyRegisterSchema(ids: $ids);
+		}
+
+		return $this->loadSchemas(ids: self::declaredOrUnresolved(ids: $ids, declaring: $declaring), rows: $declaring);
+	}//end registerSchemas()
+
+	/**
+	 * The schema identifiers that may declare references: a numeric id among the declaring rows, or any other identifier.
+	 *
+	 * @param array<int, int|string> $ids       The register's schema identifiers.
+	 * @param array<int, Schema>     $declaring The schemas that declare references, by id.
+	 *
+	 * @return array<int, int|string> The identifiers, in register order.
+	 */
+	private static function declaredOrUnresolved(array $ids, array $declaring): array {
+		$kept = [];
+		foreach ($ids as $schemaId) {
+			if (is_numeric($schemaId) === true && isset($declaring[(int)$schemaId]) === false) {
+				continue;
+			}
+
+			$kept[] = $schemaId;
+		}
+
+		return $kept;
+	}//end declaredOrUnresolved()
+
+	/**
+	 * Schemas in register order: a plain stored row as is, anything else through find(); one that cannot be loaded is left out.
+	 *
+	 * @param array<int, int|string> $ids  The schema identifiers.
+	 * @param array<int, Schema>     $rows The stored rows at hand, by id.
+	 *
+	 * @return array<int, Schema> The schemas that could be loaded.
+	 */
+	private function loadSchemas(array $ids, array $rows): array {
+		$schemas = [];
+		foreach ($ids as $schemaId) {
+			$schema = $this->rowOrFound(schemaId: $schemaId, rows: $rows);
+			if ($schema !== null) {
+				$schemas[] = $schema;
+			}
+		}
+
+		return $schemas;
+	}//end loadSchemas()
+
+	/**
+	 * A schema from its stored row when that row is plain, else through find().
+	 *
+	 * @param int|string         $schemaId The identifier.
+	 * @param array<int, Schema> $rows     The stored rows at hand, by id.
+	 *
+	 * @return Schema|null The schema, or null when it cannot be loaded.
+	 */
+	private function rowOrFound(int|string $schemaId, array $rows): ?Schema {
+		$row = null;
+		if (is_numeric($schemaId) === true) {
+			$row = ($rows[(int)$schemaId] ?? null);
+		}
+
+		if ($row !== null && self::isComposed(schema: $row) === false) {
+			return $row;
+		}
+
+		return $this->foundOrNull(schemaId: $schemaId);
+	}//end rowOrFound()
+
+	/**
+	 * Every schema of the instance that declares references, by id (stored rows).
+	 *
+	 * @return array<int, Schema>
+	 *
+	 * @spec openspec/specs/computed-fields/spec.md#requirement-a-referenced-change-refreshes-the-materialised-values-that-read-it
+	 */
+	private function declaringSchemas(): array {
+		$declaring = [];
+		foreach ($this->catalog->schemas()->findAllWithConfigurationKey(key: self::REFERENCES_KEY, _multitenancy: false) as $schema) {
+			$declaring[(int)$schema->getId()] = $schema;
+		}
+
+		return $declaring;
+	}//end declaringSchemas()
+
+	/**
+	 * Every schema of a register, in register order: plain schemas with numeric ids from one query.
+	 *
+	 * @param array<int, int|string> $ids The register's schema identifiers.
+	 *
+	 * @return array<int, Schema> The schemas that could be loaded.
+	 *
+	 * @spec openspec/specs/computed-fields/spec.md#requirement-a-referenced-change-refreshes-the-materialised-values-that-read-it
+	 */
+	private function everyRegisterSchema(array $ids): array {
+		return $this->loadSchemas(ids: $ids, rows: $this->storedRows(ids: $ids));
+	}//end everyRegisterSchema()
+
+	/**
+	 * The stored rows of the numeric schema ids, by id, from one query; none when that query fails.
+	 *
+	 * @param array<int, int|string> $ids The schema identifiers.
+	 *
+	 * @return array<int, Schema> The rows.
+	 */
+	private function storedRows(array $ids): array {
 		$numeric = array_values(array_filter($ids, static fn ($id): bool => is_numeric($id) === true));
 		$bulk    = [];
 		try {
@@ -286,30 +439,28 @@ class ReferencedCalculationRefresher implements ReferencedCalculationRefresherIn
 				$bulk[(int)($row->getId() ?? $key)] = $row;
 			}
 		} catch (Throwable) {
-			$bulk = [];
+			return [];
 		}
 
-		$schemas = [];
-		foreach ($ids as $schemaId) {
-			$row = null;
-			if (is_numeric($schemaId) === true) {
-				$row = ($bulk[(int)$schemaId] ?? null);
-			}
+		return $bulk;
+	}//end storedRows()
 
-			if ($row !== null && self::isComposed(schema: $row) === false) {
-				$schemas[] = $row;
-				continue;
-			}
-
-			try {
-				$schemas[] = $this->catalog->schemas()->find(id: $schemaId, _rbac: false, _multitenancy: false);
-			} catch (Throwable) {
-				continue;
-			}
+	/**
+	 * A schema through find() (composition resolved), or null when it cannot be loaded.
+	 *
+	 * @param int|string $schemaId The identifier.
+	 *
+	 * @return Schema|null
+	 *
+	 * @spec openspec/specs/computed-fields/spec.md#requirement-a-referenced-change-refreshes-the-materialised-values-that-read-it
+	 */
+	private function foundOrNull(int|string $schemaId): ?Schema {
+		try {
+			return $this->catalog->schemas()->find(id: $schemaId, _rbac: false, _multitenancy: false);
+		} catch (Throwable) {
+			return null;
 		}
-
-		return $schemas;
-	}//end registerSchemas()
+	}//end foundOrNull()
 
 	/**
 	 * Whether a schema composes others, so its stored row is not the schema find() returns.
@@ -407,7 +558,7 @@ class ReferencedCalculationRefresher implements ReferencedCalculationRefresherIn
 	 */
 	private function materialisedExpressions(Schema $schema): array {
 		$annotation = self::listOrEmpty(value: (($schema->getConfiguration() ?? [])['x-openregister-calculations'] ?? []));
-		$properties = self::listOrEmpty(value: ($schema->getProperties() ?? []));
+		$properties = self::listOrEmpty(value: $schema->getProperties());
 
 		$expressions = [];
 		foreach ((new PropertyCalculations())->merge(annotation: $annotation, properties: $properties) as $spec) {
@@ -471,21 +622,65 @@ class ReferencedCalculationRefresher implements ReferencedCalculationRefresherIn
 	 * @return integer The number of objects re-saved.
 	 */
 	private function resave(RegisterSchema $table, ReferencePointer $pointer): int {
-		$rows = $this->referrersOf(table: $table, pointer: $pointer);
-		if ($rows === null) {
+		$rows = ($this->referrersOf(table: $table, pointer: $pointer) ?? []);
+		if ($rows === []) {
 			return 0;
 		}
 
-		if (count($rows) >= self::SYNC_LIMIT) {
+		if ($this->queuesInstead(count: count($rows)) === true && $this->queueRecompute(table: $table, pointer: $pointer) === true) {
+			return 0;
+		}
+
+		return $this->resaveRows(schema: $table->schema, rows: $rows);
+	}//end resave()
+
+	/**
+	 * Whether a set of referring objects is queued rather than re-saved inline.
+	 *
+	 * A set at the limit is queued, and so is a cascade (a refresh started by a
+	 * re-save of this refresher) when a queue exists, so one user write never
+	 * re-saves more than SYNC_LIMIT objects per dependency inline (#5141).
+	 *
+	 * @param integer $count The number of referring objects read.
+	 *
+	 * @return boolean True when the set is queued.
+	 */
+	private function queuesInstead(int $count): bool {
+		$cascade = self::$depth > 1 && $this->recomputeQueue !== null;
+
+		return $count >= self::SYNC_LIMIT || $cascade === true;
+	}//end queuesInstead()
+
+	/**
+	 * Queue one recorded recompute over every object that points at the updated one, unless one is pending.
+	 *
+	 * Ten quick edits of a parent make one run: the argument names the parent,
+	 * so the queue finds a run still waiting for it and does not add it again.
+	 *
+	 * @param RegisterSchema   $table   The register and the pointing schema.
+	 * @param ReferencePointer $pointer The pointing field and the updated object's uuid.
+	 *
+	 * @return bool True when a run covers the set (queued now or pending); false when nothing can queue it.
+	 *
+	 * @spec openspec/specs/computed-fields/spec.md
+	 */
+	private function queueRecompute(RegisterSchema $table, ReferencePointer $pointer): bool {
+		if ($this->recomputeQueue === null) {
 			$this->logger->warning(
 				'[ReferencedCalculationRefresher] more objects point at '.$pointer->uuid
 					.' than one save refreshes; run occ openregister:rematerialise-calculations for the rest',
 				['register' => $table->register->getSlug(), 'schema' => $table->schema->getSlug()]
 			);
+			return false;
 		}
 
-		return $this->resaveRows(schema: $table->schema, rows: $rows);
-	}//end resave()
+		$argument = array_merge(
+			RecomputeSelection::ofFilters(filters: $pointer->filters(), actor: null)->toArgument(),
+			['register' => $table->register->getId(), 'schema' => $table->schema->getId(), 'dryRun' => false]
+		);
+		$this->recomputeQueue->queue(argument: $argument);
+		return true;
+	}//end queueRecompute()
 
 	/**
 	 * The objects of a schema whose field points at the updated object, at most SYNC_LIMIT of them.
@@ -540,9 +735,10 @@ class ReferencedCalculationRefresher implements ReferencedCalculationRefresherIn
 	private function resaveRow(Schema $schema, ObjectEntity $row): bool {
 		$service = $this->container->get(ObjectOperationsInterface::class);
 		try {
+			$types = ($this->types ?? $this->container->get(StringTypedValuesRestorerInterface::class));
 			// The read decodes JSON held in a `type: string` property; hand it back as stored.
 			$service->saveObject(
-				object: (new SchemaTypeConverter())->restoreStringTypedValues(data: ($row->getObject() ?? []), properties: ($schema->getProperties() ?? [])),
+				object: $types->restoreStringTypedValues(data: $row->getObject(), properties: $schema->getProperties()),
 				options: new ObjectSaveOptions(
 					target: new ObjectFindTarget(register: $row->getRegister(), schema: $row->getSchema()),
 					uuid: $row->getUuid()

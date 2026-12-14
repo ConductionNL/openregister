@@ -20,7 +20,7 @@
 
 declare(strict_types=1);
 
-namespace Unit\Service\Audit;
+namespace OCA\OpenRegister\Tests\Unit\Service\Audit;
 
 // phpcs:disable PEAR.Commenting.FunctionComment.Missing -- arrange/act/assert PHPUnit conventions.
 // phpcs:disable CustomSniffs.Functions.NamedParameters.RequireNamedParameters -- PHPUnit positional assertions.
@@ -234,11 +234,11 @@ final class TokenResolverTest extends TestCase {
 
 		$context = new TokenContext($resolver);
 		$context->claim(
-			new \OCA\OpenRegister\Service\Audit\TokenIdentity(
+			new \OCA\OpenRegister\Kernel\Contracts\Value\TokenIdentity(
 				'jwt',
-				new \OCA\OpenRegister\Service\Audit\NamedIdentifier('jti-1', 'Leverancier BV'),
-				new \OCA\OpenRegister\Service\Audit\NamedIdentifier('svc-leverancier', null),
-				new \OCA\OpenRegister\Service\Audit\NamedIdentifier('consumer-uuid', 'Leverancier BV')
+				new \OCA\OpenRegister\Kernel\Contracts\Value\NamedIdentifier('jti-1', 'Leverancier BV'),
+				new \OCA\OpenRegister\Kernel\Contracts\Value\NamedIdentifier('svc-leverancier', null),
+				new \OCA\OpenRegister\Kernel\Contracts\Value\NamedIdentifier('consumer-uuid', 'Leverancier BV')
 			)
 		);
 

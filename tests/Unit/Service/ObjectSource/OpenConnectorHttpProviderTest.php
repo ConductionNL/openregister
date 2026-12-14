@@ -54,6 +54,9 @@ use RuntimeException;
  * @uses \OCA\OpenRegister\Db\RegisterSchema
  * @uses \OCA\OpenRegister\Db\ObjectEntity
  * @uses \OCA\OpenRegister\Exception\ProviderUnavailableException
+ * @uses \OCA\OpenRegister\Db\Mapping
+ * @uses \OCA\OpenRegister\Db\Register
+ * @uses \OCA\OpenRegister\Db\Schema
  */
 final class OpenConnectorHttpProviderTest extends TestCase {
 
@@ -195,6 +198,23 @@ final class OpenConnectorHttpProviderTest extends TestCase {
 		$this->assertSame([], OpenConnectorHttpProvider::rows(['other' => []], '_embedded.adressen'));
 	}
 
+	public function testRowsAtANestedPathKeepOnlyTheRecords(): void {
+		$body = ['_embedded' => ['adressen' => [['id' => 1], 'noise', ['id' => 2]]]];
+
+		$this->assertSame([0 => ['id' => 1], 2 => ['id' => 2]], OpenConnectorHttpProvider::rows($body, '_embedded.adressen'));
+		$this->assertSame([], OpenConnectorHttpProvider::rows(['_embedded' => 'flat'], '_embedded.adressen'));
+	}
+
+	public function testLookupWithoutADeclaredFindPathIsNotConfigured(): void {
+		$this->router->expects($this->never())->method('call');
+
+		$lookup = $this->provider()->lookup(['source' => 'bag'], 'k');
+
+		$this->assertSame('k', $lookup['key']);
+		$this->assertFalse($lookup['configured']);
+		$this->assertFalse($lookup['answered']);
+	}
+
 	public function testLookupAnswersTheRecordWithEveryFlagSet(): void {
 		$this->answer(['identificatie' => '0363200000006110', 'straat' => 'Dam']);
 
@@ -287,5 +307,13 @@ final class OpenConnectorHttpProviderTest extends TestCase {
 		$this->assertTrue($lookup['answered']);
 		$this->assertFalse($lookup['configured']);
 		$this->assertNull($lookup['record']);
+	}
+
+	public function testTheConfiguredUpstreamIsAlwaysEnabledAndExternal(): void {
+		$upstream = new \OCA\OpenRegister\Service\ObjectSource\ConfiguredSourceUpstream(sourceId: 'src-1');
+
+		$this->assertTrue($upstream->isEnabled());
+		$this->assertSame('external', $upstream->getStorageStrategy());
+		$this->assertSame('src-1', $upstream->getOpenConnectorSource());
 	}
 }

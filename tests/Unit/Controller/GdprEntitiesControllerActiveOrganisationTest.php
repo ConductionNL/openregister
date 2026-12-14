@@ -14,7 +14,7 @@ namespace OCA\OpenRegister\Tests\Unit\Controller;
 
 use OCA\OpenRegister\Controller\GdprEntitiesController;
 use OCA\OpenRegister\Tests\Unit\Controller\Support\GdprEntitiesControllerFactory;
-use OCA\OpenRegister\Db\EntityRelationMapper;
+use OCA\OpenRegister\Kernel\Contracts\Files\EntityMentionDecisionsInterface;
 use OCA\OpenRegister\Db\GdprEntity;
 use OCA\OpenRegister\Db\GdprEntityMapper;
 use OCA\OpenRegister\Db\Organisation;
@@ -47,7 +47,7 @@ use Psr\Log\LoggerInterface;
  * @uses \OCA\OpenRegister\Db\Organisation
  * @uses \OCA\OpenRegister\Controller\Support\ControllerSession
  * @uses \OCA\OpenRegister\Controller\Support\GdprEntitiesControllerServices
- * @uses \OCA\OpenRegister\Controller\Support\GdprEntitiesDomain
+ * @covers \OCA\OpenRegister\Controller\Support\GdprEntitiesDomain
  * @uses \OCA\OpenRegister\Controller\Support\GdprEntitiesMappers
  * @uses \OCA\OpenRegister\Controller\Support\GdprEntitiesPlatform
  * @uses \OCA\OpenRegister\Controller\Support\OrganisationScopeFilter
@@ -211,6 +211,7 @@ class GdprEntitiesControllerActiveOrganisationTest extends TestCase {
 
 			return $this->organisation($active);
 		});
+		$organisationService->method('activeOrganisationUuid')->willReturnCallback(fn (): ?string => $organisationService->getActiveOrganisation()?->getUuid());
 
 		$request = $this->createMock(IRequest::class);
 		$request->method('getParam')->willReturnCallback(fn (string $key, $default = null) => $default);
@@ -221,7 +222,7 @@ class GdprEntitiesControllerActiveOrganisationTest extends TestCase {
 		return GdprEntitiesControllerFactory::create(
 			$request,
 			$this->entityMapper($userSession),
-			$this->createMock(EntityRelationMapper::class),
+			$this->createMock(EntityMentionDecisionsInterface::class),
 			$db,
 			$this->createMock(LoggerInterface::class),
 			$userSession,

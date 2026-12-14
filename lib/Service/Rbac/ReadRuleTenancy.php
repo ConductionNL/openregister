@@ -20,7 +20,7 @@
  *
  * @link https://conduction.nl
  *
- * @spec openspec/changes/rbac-cross-organisation-is-explicit/specs/rbac-scopes/spec.md
+ * @spec openspec/specs/rbac-scopes/spec.md
  */
 
 declare(strict_types=1);
@@ -32,7 +32,7 @@ use OCA\OpenRegister\Service\ConditionMatcher;
 /**
  * Reads the tenancy meaning of a read rule.
  *
- * @spec openspec/changes/rbac-cross-organisation-is-explicit/specs/rbac-scopes/spec.md
+ * @spec openspec/specs/rbac-scopes/spec.md
  */
 final class ReadRuleTenancy {
 
@@ -43,7 +43,7 @@ final class ReadRuleTenancy {
 	 *
 	 * @return bool True when the rule is marked.
 	 *
-	 * @spec openspec/changes/rbac-cross-organisation-is-explicit/specs/rbac-scopes/spec.md
+	 * @spec openspec/specs/rbac-scopes/spec.md
 	 */
 	public function isMarked(mixed $rule): bool {
 		return is_array($rule) === true && ($rule[MatrixRowWhere::CROSS_ORGANISATION_KEY] ?? false) === true;
@@ -57,7 +57,7 @@ final class ReadRuleTenancy {
 	 *
 	 * @return array<string, true> `['crossOrganisation' => true]` or an empty list.
 	 *
-	 * @spec openspec/changes/rbac-cross-organisation-is-explicit/specs/rbac-scopes/spec.md
+	 * @spec openspec/specs/rbac-scopes/spec.md
 	 */
 	public function markerOf(mixed $rule): array {
 		return array_filter([MatrixRowWhere::CROSS_ORGANISATION_KEY => $this->isMarked(rule: $rule)]);
@@ -71,7 +71,7 @@ final class ReadRuleTenancy {
 	 *
 	 * @return bool True when `public` reads unconditionally.
 	 *
-	 * @spec openspec/changes/rbac-cross-organisation-is-explicit/specs/rbac-scopes/spec.md
+	 * @spec openspec/specs/rbac-scopes/spec.md
 	 */
 	public function readsPublicUnconditionally(mixed $readRules): bool {
 		if (is_array($readRules) === false) {
@@ -102,7 +102,7 @@ final class ReadRuleTenancy {
 	 *
 	 * @return bool True when such a field is bound.
 	 *
-	 * @spec openspec/changes/rbac-cross-organisation-is-explicit/specs/rbac-scopes/spec.md
+	 * @spec openspec/specs/rbac-scopes/spec.md
 	 */
 	public function bindsFieldToCallerTenancy(array $rule): bool {
 		$match = ($rule['match'] ?? null);
@@ -128,7 +128,7 @@ final class ReadRuleTenancy {
 	 *
 	 * @return bool True when the value binds the row to the caller's tenancy.
 	 *
-	 * @spec openspec/changes/rbac-cross-organisation-is-explicit/specs/rbac-scopes/spec.md
+	 * @spec openspec/specs/rbac-scopes/spec.md
 	 */
 	public function bindsCallerTenancy(mixed $value): bool {
 		if (is_array($value) === true && array_key_exists(MemberOfResolver::OPERATOR, $value) === true) {
@@ -146,7 +146,7 @@ final class ReadRuleTenancy {
 	 *
 	 * @return bool True when the value equals the caller's organisation.
 	 *
-	 * @spec openspec/changes/rbac-cross-organisation-is-explicit/specs/rbac-scopes/spec.md
+	 * @spec openspec/specs/rbac-scopes/spec.md
 	 */
 	public function pinsCallerOrganisation(mixed $value): bool {
 		if (is_array($value) === true && count($value) === 1 && array_key_exists('$eq', $value) === true) {

@@ -2,7 +2,7 @@
  * Helpers for the workflow progress page: durations in hours and days, the
  * run summary, and the task inbox route behind a step's counts.
  *
- * @spec openspec/changes/tasks-progress-report/specs/flow-progress-report/spec.md#requirement-a-person-sees-the-report-on-the-flow
+ * @spec openspec/changes/archive/2026-12-05-tasks-progress-report/specs/flow-progress-report/spec.md#requirement-a-person-sees-the-report-on-the-flow
  * @license EUPL-1.2
  * @copyright 2026 Conduction B.V.
  */
@@ -15,6 +15,15 @@ import { formatDuration, statusLabel, statusVariant } from './flowDetail.js'
 export const INBOX_PATH = '/flow-tasks'
 
 /**
+ * The units a long duration is shown in, largest first, with their size in seconds.
+ */
+const DURATION_UNITS = [
+	['day', 86400],
+	['hour', 3600],
+	['minute', 60],
+]
+
+/**
  * A duration in the largest unit that fits: seconds, minutes, hours or days.
  * The browser localises the unit, so no catalogue key is needed per language.
  *
@@ -25,12 +34,7 @@ export function longDuration(seconds) {
 	if (typeof seconds !== 'number' || Number.isNaN(seconds)) {
 		return ''
 	}
-	const steps = [
-		['day', 86400],
-		['hour', 3600],
-		['minute', 60],
-	]
-	for (const [unit, size] of steps) {
+	for (const [unit, size] of DURATION_UNITS) {
 		if (seconds >= size) {
 			return unitFormat(unit).format(seconds / size)
 		}

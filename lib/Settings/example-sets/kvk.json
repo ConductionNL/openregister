@@ -1,0 +1,2411 @@
+{
+	"set": "kvk",
+	"title": "KVK (hackathon demo)",
+	"$comment": "The cast of the KVK example set, built for a hackathon with KVK's permission to use its house style, and OpenRegister's own fragment: a BRP row per cast person with a BSN, and a KVK row and branch per company, and the BAG addresses of the registration story (the bakery at Broodmarkt 12, its second shop, Fenna's home and the address it moves to) with three other businesses registered at Broodmarkt 12, so an address check and an other-businesses-at-this-address list have something to show. Every company, person, address and number is fictional: KVK numbers are 9-prefixed, vestigingsnummers start 990000, BSNs are 11-proof numbers from the BRP test block 999997xxx, a block no other shipped set uses, e-mail addresses end in .example, addresses are fictional streets in real Dutch cities, with the real municipality codes. Account ids are unique against the other shipped set, so both can share an instance. The human-readable cast and the scenario map live with the demo programme; the scenarios are the five registration stories of the KVK procedures research (a sole proprietorship that opens a second shop, a vof that becomes a bv through a notary, a foundation facing ex officio dissolution, a bv with late annual accounts that wants to wind up, a German GmbH's Dutch branch whose manager is threatened) plus a deregistration that is reversed. Installed with `occ openregister:example-set:install kvk`; dossiq and pipelinq add their parts in their own lib/Settings/example-sets/kvk.json.",
+	"timezone": "Europe/Amsterdam",
+	"requires": [
+		{
+			"register": "brp",
+			"mock": true
+		},
+		{
+			"register": "kvk",
+			"mock": true
+		},
+		{
+			"register": "bag",
+			"mock": true
+		}
+	],
+	"apps": [
+		"openregister",
+		"dossiq",
+		"pipelinq"
+	],
+	"cast": {
+		"groups": [
+			{
+				"key": "medewerkers",
+				"gid": "kvk-medewerkers",
+				"displayName": "KVK medewerkers",
+				"subAdmins": [
+					"ruud"
+				]
+			},
+			{
+				"key": "kcc",
+				"gid": "kvk-kcc",
+				"displayName": "Klantcontactcentrum",
+				"subAdmins": [
+					"ruud"
+				]
+			},
+			{
+				"key": "registratie",
+				"gid": "kvk-registratie",
+				"displayName": "Registratie Handelsregister",
+				"subAdmins": [
+					"ruud"
+				]
+			},
+			{
+				"key": "ubo",
+				"gid": "kvk-ubo-register",
+				"displayName": "UBO-register",
+				"subAdmins": [
+					"ruud"
+				]
+			},
+			{
+				"key": "kwaliteit",
+				"gid": "kvk-kwaliteit",
+				"displayName": "Kwaliteit Handelsregister",
+				"subAdmins": [
+					"ruud"
+				]
+			},
+			{
+				"key": "handhaving",
+				"gid": "kvk-handhaving",
+				"displayName": "Handhaving Handelsregister",
+				"subAdmins": [
+					"ruud"
+				]
+			},
+			{
+				"key": "juridisch",
+				"gid": "kvk-juridische-zaken",
+				"displayName": "Juridische zaken",
+				"subAdmins": [
+					"ruud"
+				]
+			},
+			{
+				"key": "afscherming",
+				"gid": "kvk-afscherming",
+				"displayName": "Afscherming en privacy",
+				"subAdmins": [
+					"ruud"
+				]
+			},
+			{
+				"key": "deponeringen",
+				"gid": "kvk-deponeringen",
+				"displayName": "Deponeringen",
+				"subAdmins": [
+					"ruud"
+				]
+			},
+			{
+				"key": "controllers",
+				"gid": "controllers",
+				"displayName": "Controllers",
+				"subAdmins": [
+					"ruud"
+				]
+			}
+		],
+		"people": [
+			{
+				"key": "sanneverhoeven",
+				"uid": "sanne.verhoeven",
+				"displayName": "Sanne Verhoeven",
+				"givenName": "Sanne",
+				"prefix": "",
+				"familyName": "Verhoeven",
+				"email": "sanne.verhoeven@kvk.example",
+				"role": "employee",
+				"department": "frontoffice · balie 2",
+				"function": "Registratiemedewerker frontoffice",
+				"groups": [
+					"medewerkers",
+					"registratie"
+				],
+				"roles": [
+					"Registratiemedewerker"
+				],
+				"status": {
+					"status": "online",
+					"message": "Aanwezig, balie 2"
+				}
+			},
+			{
+				"key": "yusuf",
+				"uid": "yusuf.demir",
+				"displayName": "Yusuf Demir",
+				"givenName": "Yusuf",
+				"prefix": "",
+				"familyName": "Demir",
+				"email": "yusuf.demir@kvk.example",
+				"role": "employee",
+				"department": "backoffice",
+				"function": "Registratiemedewerker backoffice",
+				"groups": [
+					"medewerkers",
+					"registratie"
+				],
+				"roles": [
+					"Registratiemedewerker"
+				],
+				"status": {
+					"status": "online",
+					"message": "Aanwezig"
+				}
+			},
+			{
+				"key": "iris",
+				"uid": "iris.brouwer",
+				"displayName": "Iris Brouwer",
+				"givenName": "Iris",
+				"prefix": "",
+				"familyName": "Brouwer",
+				"email": "iris.brouwer@kvk.example",
+				"role": "employee",
+				"department": "UBO-register",
+				"function": "Medewerker UBO-register",
+				"groups": [
+					"medewerkers",
+					"ubo"
+				],
+				"roles": [
+					"Medewerker UBO-register"
+				],
+				"status": {
+					"status": "online",
+					"message": "Aanwezig"
+				}
+			},
+			{
+				"key": "marco",
+				"uid": "marco.hendriks",
+				"displayName": "Marco Hendriks",
+				"givenName": "Marco",
+				"prefix": "",
+				"familyName": "Hendriks",
+				"email": "marco.hendriks@kvk.example",
+				"role": "employee",
+				"department": "kwaliteit Handelsregister",
+				"function": "Medewerker kwaliteit Handelsregister",
+				"groups": [
+					"medewerkers",
+					"kwaliteit"
+				],
+				"roles": [
+					"Medewerker kwaliteit Handelsregister"
+				],
+				"status": {
+					"status": "online",
+					"message": "Aanwezig"
+				}
+			},
+			{
+				"key": "petra",
+				"uid": "petra.kwakman",
+				"displayName": "Petra Kwakman",
+				"givenName": "Petra",
+				"prefix": "",
+				"familyName": "Kwakman",
+				"email": "petra.kwakman@kvk.example",
+				"role": "employee",
+				"department": "handhaving",
+				"function": "Medewerker handhaving Handelsregister",
+				"groups": [
+					"medewerkers",
+					"handhaving"
+				],
+				"roles": [
+					"Medewerker handhaving Handelsregister"
+				],
+				"status": {
+					"status": "online",
+					"message": "Thuis",
+					"icon": "🏠"
+				}
+			},
+			{
+				"key": "thomas",
+				"uid": "thomas.akkerman",
+				"displayName": "Thomas Akkerman",
+				"givenName": "Thomas",
+				"prefix": "",
+				"familyName": "Akkerman",
+				"email": "thomas.akkerman@kvk.example",
+				"role": "employee",
+				"department": "juridische zaken",
+				"function": "Juridisch medewerker",
+				"groups": [
+					"medewerkers",
+					"juridisch"
+				],
+				"roles": [
+					"Juridisch medewerker"
+				],
+				"status": {
+					"status": "away",
+					"message": "Verlof"
+				},
+				"absence": {
+					"fromDay": -4,
+					"untilDay": 1,
+					"status": "Verlof",
+					"message": "Met verlof"
+				}
+			},
+			{
+				"key": "noor",
+				"uid": "noor.elidrissi",
+				"displayName": "Noor El Idrissi",
+				"givenName": "Noor",
+				"prefix": "",
+				"familyName": "El Idrissi",
+				"email": "noor.elidrissi@kvk.example",
+				"role": "employee",
+				"department": "afscherming en privacy",
+				"function": "Medewerker afscherming en privacy",
+				"groups": [
+					"medewerkers",
+					"afscherming"
+				],
+				"roles": [
+					"Medewerker afscherming en privacy"
+				],
+				"status": {
+					"status": "online",
+					"message": "Aanwezig"
+				}
+			},
+			{
+				"key": "ruud",
+				"uid": "ruud.hofstede",
+				"displayName": "Ruud Hofstede",
+				"givenName": "Ruud",
+				"prefix": "",
+				"familyName": "Hofstede",
+				"email": "ruud.hofstede@kvk.example",
+				"role": "employee",
+				"department": "teamleider registratie",
+				"function": "Teamleider registratie",
+				"groups": [
+					"medewerkers",
+					"registratie",
+					"kcc",
+					"controllers"
+				],
+				"roles": [
+					"Teamleider registratie"
+				],
+				"status": {
+					"status": "online",
+					"message": "Aanwezig"
+				}
+			},
+			{
+				"key": "lotte",
+				"uid": "lotte.degraaf",
+				"displayName": "Lotte de Graaf",
+				"givenName": "Lotte",
+				"prefix": "de",
+				"familyName": "Graaf",
+				"email": "lotte.degraaf@kvk.example",
+				"role": "employee",
+				"department": "deponeringen",
+				"function": "Medewerker deponeringen",
+				"groups": [
+					"medewerkers",
+					"deponeringen"
+				],
+				"roles": [
+					"Medewerker deponeringen"
+				],
+				"status": {
+					"status": "online",
+					"message": "Aanwezig"
+				}
+			},
+			{
+				"key": "esmee",
+				"uid": "esmee.vos",
+				"displayName": "Esmée Vos",
+				"givenName": "Esmée",
+				"prefix": "",
+				"familyName": "Vos",
+				"email": "esmee.vos@kvk.example",
+				"role": "employee",
+				"department": "klantcontactcentrum",
+				"function": "Klantadviseur",
+				"groups": [
+					"medewerkers",
+					"kcc"
+				],
+				"roles": [
+					"Klantadviseur"
+				]
+			},
+			{
+				"key": "bas",
+				"uid": "bas.wolters",
+				"displayName": "Bas Wolters",
+				"givenName": "Bas",
+				"prefix": "",
+				"familyName": "Wolters",
+				"email": "bas.wolters@kvk.example",
+				"role": "employee",
+				"department": "klantcontactcentrum",
+				"function": "Klantadviseur",
+				"groups": [
+					"medewerkers",
+					"kcc"
+				],
+				"roles": [
+					"Klantadviseur"
+				]
+			},
+			{
+				"key": "fenna",
+				"displayName": "Fenna Roelofs",
+				"givenName": "Fenna",
+				"firstNames": "Fenna Maria",
+				"prefix": "",
+				"familyName": "Roelofs",
+				"email": "fenna@degoudenkorst.example",
+				"role": "business-contact",
+				"function": "Eigenaar",
+				"gender": "V",
+				"birthDate": "1990-07-22",
+				"address": {
+					"street": "Kerkpad",
+					"number": 7,
+					"postcode": "3814BC",
+					"city": "Amersfoort"
+				},
+				"bsn": "999997002",
+				"organisation": "goudenkorst"
+			},
+			{
+				"key": "gerrit",
+				"displayName": "Gerrit van Dijk",
+				"givenName": "Gerrit",
+				"firstNames": "Gerrit Johannes",
+				"prefix": "van",
+				"familyName": "Dijk",
+				"email": "gerrit@groenwerk.example",
+				"role": "business-contact",
+				"function": "Vennoot",
+				"gender": "M",
+				"birthDate": "1968-02-11",
+				"address": {
+					"street": "Polderweg",
+					"number": 3,
+					"postcode": "8021PD",
+					"city": "Zwolle"
+				},
+				"bsn": "999997014",
+				"organisation": "groenwerkvof"
+			},
+			{
+				"key": "mila",
+				"displayName": "Mila van Dijk",
+				"givenName": "Mila",
+				"firstNames": "Mila",
+				"prefix": "van",
+				"familyName": "Dijk",
+				"email": "mila@groenwerk.example",
+				"role": "business-contact",
+				"function": "Vennoot",
+				"gender": "V",
+				"birthDate": "1996-10-04",
+				"address": {
+					"street": "Polderweg",
+					"number": 3,
+					"postcode": "8021PD",
+					"city": "Zwolle"
+				},
+				"bsn": "999997026",
+				"organisation": "groenwerkvof"
+			},
+			{
+				"key": "hanneke",
+				"displayName": "mr. Hanneke Oosterveld",
+				"givenName": "Hanneke",
+				"firstNames": "Hanneke Petronella",
+				"prefix": "",
+				"familyName": "Oosterveld",
+				"email": "h.oosterveld@brinkmanoosterveld.example",
+				"role": "business-contact",
+				"function": "Notaris",
+				"gender": "V",
+				"birthDate": "1974-05-30",
+				"address": {
+					"street": "Nieuwe Havenkade",
+					"number": 14,
+					"postcode": "3511NH",
+					"city": "Utrecht"
+				},
+				"bsn": "999997038",
+				"organisation": "notariskantoor"
+			},
+			{
+				"key": "daphne",
+				"displayName": "Daphne Kroes",
+				"givenName": "Daphne",
+				"firstNames": "Daphne",
+				"prefix": "",
+				"familyName": "Kroes",
+				"email": "d.kroes@brinkmanoosterveld.example",
+				"role": "business-contact",
+				"function": "Notarieel medewerker",
+				"gender": "V",
+				"birthDate": "1993-12-08",
+				"address": {
+					"street": "Molenkade",
+					"number": 22,
+					"postcode": "3532MK",
+					"city": "Utrecht"
+				},
+				"bsn": "999997051",
+				"organisation": "notariskantoor"
+			},
+			{
+				"key": "joris",
+				"displayName": "Joris Meulenbelt",
+				"givenName": "Joris",
+				"firstNames": "Joris Willem",
+				"prefix": "",
+				"familyName": "Meulenbelt",
+				"email": "joris.meulenbelt@buurtkracht.example",
+				"role": "business-contact",
+				"function": "Oud-voorzitter",
+				"gender": "M",
+				"birthDate": "1957-03-19",
+				"address": {
+					"street": "Wilgenlaan",
+					"number": 9,
+					"postcode": "6824WL",
+					"city": "Arnhem"
+				},
+				"bsn": "999997063",
+				"organisation": "buurtkracht"
+			},
+			{
+				"key": "bram",
+				"displayName": "Bram Kwakkel",
+				"givenName": "Bram",
+				"firstNames": "Abraham",
+				"prefix": "",
+				"familyName": "Kwakkel",
+				"email": "bram@kwakkeladvies.example",
+				"role": "business-contact",
+				"function": "Directeur-grootaandeelhouder",
+				"gender": "M",
+				"birthDate": "1981-08-27",
+				"address": {
+					"street": "Esdoornstraat",
+					"number": 18,
+					"postcode": "5223ES",
+					"city": "'s-Hertogenbosch"
+				},
+				"bsn": "999997075",
+				"organisation": "kwakkel"
+			},
+			{
+				"key": "lars",
+				"displayName": "Lars Bergmann",
+				"givenName": "Lars",
+				"firstNames": "Lars",
+				"prefix": "",
+				"familyName": "Bergmann",
+				"email": "l.bergmann@nordlicht-handel.example",
+				"role": "business-contact",
+				"function": "Gevolmachtigde",
+				"gender": "M",
+				"birthDate": "1985-01-15",
+				"address": {
+					"street": "Havenstraat",
+					"number": 40,
+					"postcode": "9711HS",
+					"city": "Groningen"
+				},
+				"bsn": "999997087",
+				"organisation": "nordlicht"
+			},
+			{
+				"key": "katja",
+				"displayName": "Katja Lindner",
+				"givenName": "Katja",
+				"firstNames": "Katja",
+				"prefix": "",
+				"familyName": "Lindner",
+				"email": "k.lindner@nordlicht-handel.example",
+				"role": "business-contact",
+				"function": "Vestigingsmanager",
+				"gender": "V",
+				"birthDate": "1988-06-03",
+				"address": {
+					"street": "Rozengracht",
+					"number": 5,
+					"postcode": "9712RG",
+					"city": "Groningen"
+				},
+				"bsn": "999997099",
+				"organisation": "nordlicht"
+			},
+			{
+				"key": "henrik",
+				"displayName": "Henrik Albers",
+				"givenName": "Henrik",
+				"firstNames": "Henrik",
+				"prefix": "",
+				"familyName": "Albers",
+				"email": "h.albers@nordlicht-handel.example",
+				"role": "business-contact",
+				"function": "Geschäftsführer",
+				"gender": "M",
+				"birthDate": "1966-09-09",
+				"address": {
+					"street": "Speicherstadt",
+					"number": 12,
+					"postcode": "20457",
+					"city": "Hamburg",
+					"country": "Duitsland"
+				},
+				"organisation": "nordlicht",
+				"$comment": "Lives in Hamburg: no BSN and no BRP row. The Dutch branch is registered through form 6 with him as Geschäftsführer."
+			},
+			{
+				"key": "tim",
+				"displayName": "Tim Bos",
+				"givenName": "Tim",
+				"firstNames": "Tim",
+				"prefix": "",
+				"familyName": "Bos",
+				"email": "tim@klusbedrijftimbos.example",
+				"role": "business-contact",
+				"function": "Eigenaar",
+				"gender": "M",
+				"birthDate": "1992-04-01",
+				"address": {
+					"street": "Lijsterbeslaan",
+					"number": 11,
+					"postcode": "3523LB",
+					"city": "Utrecht"
+				},
+				"bsn": "999997105",
+				"organisation": "klusbedrijf"
+			},
+			{
+				"key": "sem",
+				"displayName": "Sem de Bruijn",
+				"givenName": "Sem",
+				"firstNames": "Sem",
+				"prefix": "de",
+				"familyName": "Bruijn",
+				"email": "sem.debruijn@mail.example",
+				"role": "resident",
+				"function": "Starter",
+				"gender": "M",
+				"birthDate": "2001-11-23",
+				"address": {
+					"street": "Beatrixstraat",
+					"number": 30,
+					"postcode": "3581BS",
+					"city": "Utrecht"
+				},
+				"bsn": "999997117"
+			}
+		],
+		"organisations": [
+			{
+				"key": "goudenkorst",
+				"name": "Bakkerij De Gouden Korst",
+				"kvk": "90412736",
+				"vestigingsnummer": "990000412701",
+				"legalForm": "Eenmanszaak",
+				"contact": "fenna",
+				"email": "info@degoudenkorst.example",
+				"address": {
+					"street": "Broodmarkt",
+					"number": 12,
+					"postcode": "3811KX",
+					"city": "Amersfoort"
+				},
+				"sbi": {
+					"code": "10711",
+					"description": "Brood- en banketbakkerijen"
+				},
+				"employees": 3,
+				"legalStatus": "Actief",
+				"statutorySeat": "Amersfoort",
+				"financialYearEnd": "12-31",
+				"activityCodes": [
+					{
+						"code": "10711",
+						"description": "Brood- en banketbakkerijen",
+						"main": true
+					}
+				],
+				"establishments": [
+					{
+						"identifier": "990000412701",
+						"name": "Bakkerij De Gouden Korst",
+						"address": {
+							"street": "Broodmarkt",
+							"houseNumber": "12",
+							"postcode": "3811KX",
+							"place": "Amersfoort",
+							"country": "Nederland"
+						},
+						"main": true,
+						"commercial": true,
+						"employees": 3,
+						"startedOn": "{{date:+1}}"
+					},
+					{
+						"identifier": "990000123456",
+						"name": "Bakkerij De Gouden Korst",
+						"address": {
+							"street": "Zuidersingel",
+							"houseNumber": "41",
+							"postcode": "3812KR",
+							"place": "Amersfoort",
+							"country": "Nederland"
+						},
+						"main": false,
+						"commercial": true,
+						"employees": 0,
+						"startedOn": "{{date:+1}}"
+					}
+				],
+				"officers": [
+					{
+						"name": "Fenna Roelofs",
+						"role": "Eigenaar",
+						"authority": "Volledig bevoegd",
+						"since": "{{date:+1}}",
+						"birthDate": "1990-07-22",
+						"residence": "Amersfoort"
+					}
+				],
+				"beneficialOwners": [],
+				"relatedOrganisations": [],
+				"$comment": "Not registered yet: the inschrijving is a live dossiq case (received five days ago, start of business tomorrow). kvk and vestigingsnummer are the numbers reserved for that case and issued at the appointment, so the KVK register holds no row for this company until then."
+			},
+			{
+				"key": "groenwerkvof",
+				"name": "Groenwerk Van Dijk & Zn. VOF",
+				"kvk": "90587214",
+				"vestigingsnummer": "990000587201",
+				"legalForm": "Vennootschap onder firma",
+				"contact": "gerrit",
+				"email": "info@groenwerk.example",
+				"address": {
+					"street": "Polderweg",
+					"number": 5,
+					"postcode": "8021PD",
+					"city": "Zwolle"
+				},
+				"sbi": {
+					"code": "81301",
+					"description": "Hoveniers"
+				},
+				"employees": 6,
+				"registeredOn": "2011-05-16",
+				"legalStatus": "Actief",
+				"statutorySeat": "Zwolle",
+				"financialYearEnd": "12-31",
+				"activityCodes": [
+					{
+						"code": "81301",
+						"description": "Hoveniers",
+						"main": true
+					}
+				],
+				"establishments": [
+					{
+						"identifier": "990000587201",
+						"name": "Groenwerk Van Dijk & Zn. VOF",
+						"address": {
+							"street": "Polderweg",
+							"houseNumber": "5",
+							"postcode": "8021PD",
+							"place": "Zwolle",
+							"country": "Nederland"
+						},
+						"main": true,
+						"commercial": true,
+						"employees": 6,
+						"startedOn": "2011-05-16"
+					}
+				],
+				"officers": [
+					{
+						"name": "Gerrit van Dijk",
+						"role": "Vennoot",
+						"authority": "Zelfstandig bevoegd",
+						"since": "2011-05-16",
+						"birthDate": "1968-02-11",
+						"residence": "Zwolle"
+					},
+					{
+						"name": "Mila van Dijk",
+						"role": "Vennoot",
+						"authority": "Zelfstandig bevoegd",
+						"since": "2019-01-01",
+						"birthDate": "1996-10-04",
+						"residence": "Zwolle"
+					}
+				],
+				"beneficialOwners": [
+					{
+						"name": "Gerrit van Dijk",
+						"natureOfInterest": "Recht op deel van het vermogen",
+						"interestBand": "Meer dan 50 tot 75%",
+						"since": "2011-05-16",
+						"nationality": "Nederlandse",
+						"countryOfResidence": "Nederland"
+					},
+					{
+						"name": "Mila van Dijk",
+						"natureOfInterest": "Recht op deel van het vermogen",
+						"interestBand": "Meer dan 25 tot 50%",
+						"since": "2019-01-01",
+						"nationality": "Nederlandse",
+						"countryOfResidence": "Nederland"
+					}
+				],
+				"relatedOrganisations": [
+					{
+						"name": "Groenwerk Van Dijk B.V.",
+						"identifier": "90733105",
+						"relation": "opvolger",
+						"note": "Inbreng van de onderneming bij de oprichting van de B.V."
+					}
+				]
+			},
+			{
+				"key": "groenwerkbv",
+				"name": "Groenwerk Van Dijk B.V.",
+				"kvk": "90733105",
+				"vestigingsnummer": "990000733101",
+				"legalForm": "Besloten Vennootschap",
+				"contact": "gerrit",
+				"email": "info@groenwerk.example",
+				"address": {
+					"street": "Veenbloemweg",
+					"number": 5,
+					"postcode": "3812ZX",
+					"city": "Amersfoort"
+				},
+				"sbi": {
+					"code": "81301",
+					"description": "Hoveniers"
+				},
+				"employees": 6,
+				"legalStatus": "Actief",
+				"statutoryName": "Groenwerk Van Dijk B.V.",
+				"statutorySeat": "Amersfoort",
+				"incorporatedOn": "{{date:-21}}",
+				"registeredOn": "{{date:-21}}",
+				"financialYearEnd": "12-31",
+				"activityCodes": [
+					{
+						"code": "81301",
+						"description": "Hoveniers",
+						"main": true
+					}
+				],
+				"establishments": [
+					{
+						"identifier": "990000733101",
+						"name": "Groenwerk Van Dijk B.V.",
+						"address": {
+							"street": "Veenbloemweg",
+							"houseNumber": "5",
+							"postcode": "3812ZX",
+							"place": "Amersfoort",
+							"country": "Nederland"
+						},
+						"main": true,
+						"commercial": true,
+						"employees": 6,
+						"startedOn": "{{date:-21}}"
+					}
+				],
+				"officers": [
+					{
+						"name": "Gerrit van Dijk",
+						"role": "Bestuurder",
+						"authority": "Alleen/zelfstandig bevoegd",
+						"since": "{{date:-21}}",
+						"birthDate": "1968-02-11",
+						"residence": "Zwolle"
+					},
+					{
+						"name": "Mila van Dijk",
+						"role": "Bestuurder",
+						"authority": "Alleen/zelfstandig bevoegd",
+						"since": "{{date:-21}}",
+						"birthDate": "1996-10-04",
+						"residence": "Zwolle"
+					}
+				],
+				"beneficialOwners": [
+					{
+						"name": "Gerrit van Dijk",
+						"natureOfInterest": "Eigendom van aandelen",
+						"interestBand": "Meer dan 25 tot 50%",
+						"since": "{{date:-21}}",
+						"nationality": "Nederlandse",
+						"countryOfResidence": "Nederland"
+					},
+					{
+						"name": "Mila van Dijk",
+						"natureOfInterest": "Eigendom van aandelen",
+						"interestBand": "Meer dan 25 tot 50%",
+						"since": "{{date:-21}}",
+						"nationality": "Nederlandse",
+						"countryOfResidence": "Nederland"
+					}
+				],
+				"relatedOrganisations": [
+					{
+						"name": "Groenwerk Van Dijk & Zn. VOF",
+						"identifier": "90587214",
+						"relation": "voorganger",
+						"note": "De onderneming van de VOF is ingebracht in de B.V."
+					},
+					{
+						"name": "Notariskantoor Brinkman & Oosterveld",
+						"identifier": "90148253",
+						"relation": "notaris bij de oprichting"
+					}
+				],
+				"$comment": "Incorporated during the demo: no founding date in the cast, the KVK row writes {{date:-21}}."
+			},
+			{
+				"key": "notariskantoor",
+				"name": "Notariskantoor Brinkman & Oosterveld",
+				"kvk": "90148253",
+				"vestigingsnummer": "990000148201",
+				"legalForm": "Besloten Vennootschap",
+				"contact": "hanneke",
+				"email": "info@brinkmanoosterveld.example",
+				"address": {
+					"street": "Nieuwe Havenkade",
+					"number": 14,
+					"postcode": "3511NH",
+					"city": "Utrecht"
+				},
+				"sbi": {
+					"code": "69102",
+					"description": "Notariaat"
+				},
+				"employees": 14,
+				"registeredOn": "1998-09-01",
+				"legalStatus": "Actief",
+				"statutoryName": "Notariskantoor Brinkman & Oosterveld B.V.",
+				"statutorySeat": "Utrecht",
+				"incorporatedOn": "1998-08-24",
+				"financialYearEnd": "12-31",
+				"activityCodes": [
+					{
+						"code": "69102",
+						"description": "Notariaat",
+						"main": true
+					}
+				],
+				"establishments": [
+					{
+						"identifier": "990000148201",
+						"name": "Notariskantoor Brinkman & Oosterveld",
+						"address": {
+							"street": "Nieuwe Havenkade",
+							"houseNumber": "14",
+							"postcode": "3511NH",
+							"place": "Utrecht",
+							"country": "Nederland"
+						},
+						"main": true,
+						"commercial": true,
+						"employees": 14,
+						"startedOn": "1998-09-01"
+					}
+				],
+				"officers": [
+					{
+						"name": "Hanneke Oosterveld",
+						"role": "Bestuurder",
+						"authority": "Gezamenlijk bevoegd",
+						"since": "2009-01-01",
+						"birthDate": "1974-05-30",
+						"residence": "Utrecht"
+					},
+					{
+						"name": "Willem Brinkman",
+						"role": "Bestuurder",
+						"authority": "Gezamenlijk bevoegd",
+						"since": "1998-08-24",
+						"birthDate": "1961-03-14",
+						"residence": "Utrecht"
+					}
+				],
+				"beneficialOwners": [
+					{
+						"name": "Hanneke Oosterveld",
+						"natureOfInterest": "Eigendom van aandelen",
+						"interestBand": "Meer dan 25 tot 50%",
+						"since": "2009-01-01",
+						"nationality": "Nederlandse",
+						"countryOfResidence": "Nederland"
+					},
+					{
+						"name": "Willem Brinkman",
+						"natureOfInterest": "Eigendom van aandelen",
+						"interestBand": "Meer dan 25 tot 50%",
+						"since": "1998-08-24",
+						"nationality": "Nederlandse",
+						"countryOfResidence": "Nederland"
+					}
+				],
+				"relatedOrganisations": []
+			},
+			{
+				"key": "buurtkracht",
+				"name": "Stichting Buurtkracht Oost",
+				"kvk": "90266480",
+				"vestigingsnummer": "990000266401",
+				"legalForm": "Stichting",
+				"contact": "joris",
+				"email": "bestuur@buurtkracht.example",
+				"address": {
+					"street": "Oostplein",
+					"number": 2,
+					"postcode": "6826OP",
+					"city": "Arnhem"
+				},
+				"sbi": {
+					"code": "94991",
+					"description": "Ideële organisaties"
+				},
+				"employees": 0,
+				"registeredOn": "2014-02-10",
+				"legalStatus": "In onderzoek",
+				"statutoryName": "Stichting Buurtkracht Oost",
+				"statutorySeat": "Arnhem",
+				"incorporatedOn": "2014-02-03",
+				"financialYearEnd": "12-31",
+				"activityCodes": [
+					{
+						"code": "94991",
+						"description": "Ideële organisaties",
+						"main": true
+					}
+				],
+				"establishments": [
+					{
+						"identifier": "990000266401",
+						"name": "Stichting Buurtkracht Oost",
+						"address": {
+							"street": "Oostplein",
+							"houseNumber": "2",
+							"postcode": "6826OP",
+							"place": "Arnhem",
+							"country": "Nederland"
+						},
+						"main": true,
+						"commercial": true,
+						"employees": 0,
+						"startedOn": "2014-02-10"
+					}
+				],
+				"officers": [
+					{
+						"name": "Joris Meulenbelt",
+						"role": "Voorzitter",
+						"authority": "Gezamenlijk bevoegd",
+						"since": "2014-02-03",
+						"birthDate": "1957-03-19",
+						"residence": "Arnhem",
+						"until": "2023-12-31"
+					}
+				],
+				"beneficialOwners": [
+					{
+						"name": "Joris Meulenbelt",
+						"natureOfInterest": "Pseudo-UBO (hoger leidinggevend personeel)",
+						"interestBand": "Geen eigendomsbelang",
+						"since": "2014-02-03",
+						"nationality": "Nederlandse",
+						"countryOfResidence": "Nederland"
+					}
+				],
+				"relatedOrganisations": []
+			},
+			{
+				"key": "kwakkel",
+				"name": "Kwakkel Advies B.V.",
+				"kvk": "90918342",
+				"vestigingsnummer": "990000918301",
+				"legalForm": "Besloten Vennootschap",
+				"contact": "bram",
+				"email": "bram@kwakkeladvies.example",
+				"address": {
+					"street": "Esdoornstraat",
+					"number": 18,
+					"postcode": "5223ES",
+					"city": "'s-Hertogenbosch"
+				},
+				"sbi": {
+					"code": "70221",
+					"description": "Organisatieadviesbureaus"
+				},
+				"employees": 1,
+				"registeredOn": "2017-06-19",
+				"legalStatus": "Actief",
+				"statutoryName": "Kwakkel Advies B.V.",
+				"statutorySeat": "'s-Hertogenbosch",
+				"incorporatedOn": "2017-06-15",
+				"financialYearEnd": "12-31",
+				"activityCodes": [
+					{
+						"code": "70221",
+						"description": "Organisatieadviesbureaus",
+						"main": true
+					}
+				],
+				"establishments": [
+					{
+						"identifier": "990000918301",
+						"name": "Kwakkel Advies B.V.",
+						"address": {
+							"street": "Esdoornstraat",
+							"houseNumber": "18",
+							"postcode": "5223ES",
+							"place": "'s-Hertogenbosch",
+							"country": "Nederland"
+						},
+						"main": true,
+						"commercial": true,
+						"employees": 1,
+						"startedOn": "2017-06-19"
+					}
+				],
+				"officers": [
+					{
+						"name": "Bram Kwakkel",
+						"role": "Bestuurder",
+						"authority": "Alleen/zelfstandig bevoegd",
+						"since": "2017-06-15",
+						"birthDate": "1981-08-27",
+						"residence": "'s-Hertogenbosch"
+					}
+				],
+				"beneficialOwners": [
+					{
+						"name": "Bram Kwakkel",
+						"natureOfInterest": "Eigendom van aandelen",
+						"interestBand": "Meer dan 75 tot 100%",
+						"since": "2017-06-15",
+						"nationality": "Nederlandse",
+						"countryOfResidence": "Nederland"
+					}
+				],
+				"relatedOrganisations": []
+			},
+			{
+				"key": "nordlicht",
+				"name": "Nordlicht Handels GmbH",
+				"kvk": "90655019",
+				"vestigingsnummer": "990000655001",
+				"legalForm": "Buitenlandse rechtspersoon",
+				"contact": "lars",
+				"email": "info@nordlicht-handel.example",
+				"address": {
+					"street": "Industrieweg",
+					"number": 88,
+					"postcode": "9723IW",
+					"city": "Groningen"
+				},
+				"sbi": {
+					"code": "46900",
+					"description": "Niet-gespecialiseerde groothandel"
+				},
+				"employees": 5,
+				"registeredOn": "2026-06-01",
+				"legalStatus": "Actief",
+				"statutoryName": "Nordlicht Handels GmbH",
+				"statutorySeat": "Hamburg, Duitsland",
+				"incorporatedOn": "2012-03-01",
+				"financialYearEnd": "12-31",
+				"activityCodes": [
+					{
+						"code": "46900",
+						"description": "Niet-gespecialiseerde groothandel",
+						"main": true
+					}
+				],
+				"establishments": [
+					{
+						"identifier": "990000655001",
+						"name": "Nordlicht Handels GmbH, vestiging Nederland",
+						"address": {
+							"street": "Industrieweg",
+							"houseNumber": "88",
+							"postcode": "9723IW",
+							"place": "Groningen",
+							"country": "Nederland"
+						},
+						"main": true,
+						"commercial": true,
+						"employees": 5,
+						"startedOn": "2026-06-01"
+					}
+				],
+				"officers": [
+					{
+						"name": "Henrik Albers",
+						"role": "Geschäftsführer",
+						"authority": "Alleen/zelfstandig bevoegd",
+						"since": "2012-03-01",
+						"birthDate": "1966-09-09",
+						"residence": "Hamburg, Duitsland"
+					},
+					{
+						"name": "Lars Bergmann",
+						"role": "Gevolmachtigde",
+						"authority": "Beperkt bevoegd",
+						"since": "2026-06-01",
+						"birthDate": "1985-01-15",
+						"residence": "Groningen"
+					}
+				],
+				"beneficialOwners": [
+					{
+						"name": "Henrik Albers",
+						"natureOfInterest": "Eigendom van aandelen",
+						"interestBand": "Meer dan 75 tot 100%",
+						"since": "2012-03-01",
+						"nationality": "Duitse",
+						"countryOfResidence": "Duitsland"
+					}
+				],
+				"relatedOrganisations": []
+			},
+			{
+				"key": "klusbedrijf",
+				"name": "Klusbedrijf Tim Bos",
+				"kvk": "90390827",
+				"vestigingsnummer": "990000390801",
+				"legalForm": "Eenmanszaak",
+				"contact": "tim",
+				"email": "tim@klusbedrijftimbos.example",
+				"address": {
+					"street": "Lijsterbeslaan",
+					"number": 11,
+					"postcode": "3523LB",
+					"city": "Utrecht"
+				},
+				"sbi": {
+					"code": "43999",
+					"description": "Gespecialiseerde bouw"
+				},
+				"employees": 1,
+				"registeredOn": "2021-04-12",
+				"legalStatus": "Actief",
+				"statutorySeat": "Utrecht",
+				"financialYearEnd": "12-31",
+				"activityCodes": [
+					{
+						"code": "43999",
+						"description": "Gespecialiseerde bouw",
+						"main": true
+					}
+				],
+				"establishments": [
+					{
+						"identifier": "990000390801",
+						"name": "Klusbedrijf Tim Bos",
+						"address": {
+							"street": "Lijsterbeslaan",
+							"houseNumber": "11",
+							"postcode": "3523LB",
+							"place": "Utrecht",
+							"country": "Nederland"
+						},
+						"main": true,
+						"commercial": true,
+						"employees": 1,
+						"startedOn": "2021-04-12"
+					}
+				],
+				"officers": [
+					{
+						"name": "Tim Bos",
+						"role": "Eigenaar",
+						"authority": "Volledig bevoegd",
+						"since": "2021-04-12",
+						"birthDate": "1992-04-01",
+						"residence": "Utrecht"
+					}
+				],
+				"beneficialOwners": [],
+				"relatedOrganisations": []
+			}
+		],
+		"openregisterOrganisations": [
+			{
+				"key": "kvkdemo",
+				"name": "KVK (hackathon demo)",
+				"slug": "kvk-demo",
+				"description": "De voorbeeldorganisatie van de KVK demo. Alles van deze organisatie is demo-inhoud.",
+				"members": [
+					"sanneverhoeven",
+					"yusuf",
+					"iris",
+					"marco",
+					"petra",
+					"thomas",
+					"noor",
+					"ruud",
+					"lotte",
+					"esmee",
+					"bas"
+				]
+			}
+		]
+	},
+	"objects": [
+		{
+			"key": "brp-fenna",
+			"register": "brp",
+			"schema": "ingeschreven-persoon",
+			"data": {
+				"burgerservicenummer": "{{cast:fenna.bsn}}",
+				"voornamen": "{{cast:fenna.firstNames}}",
+				"voorletters": "F.M.",
+				"geslachtsnaam": "{{cast:fenna.familyName}}",
+				"aanduidingNaamgebruik": "E",
+				"geslachtsaanduiding": "{{cast:fenna.gender}}",
+				"geboortedatum": "{{cast:fenna.birthDate}}",
+				"geboorteland": "Nederland",
+				"geboortelandCode": "6030",
+				"nationaliteit": "Nederlandse",
+				"nationaliteitCode": "0001",
+				"verblijfplaats": {
+					"straat": "{{cast:fenna.address.street}}",
+					"huisnummer": "{{cast:fenna.address.number}}",
+					"postcode": "{{cast:fenna.address.postcode}}",
+					"woonplaats": "{{cast:fenna.address.city}}",
+					"functieAdres": "W"
+				},
+				"gemeenteVanInschrijving": "Amersfoort",
+				"gemeenteVanInschrijvingCode": "0307"
+			}
+		},
+		{
+			"key": "brp-gerrit",
+			"register": "brp",
+			"schema": "ingeschreven-persoon",
+			"data": {
+				"burgerservicenummer": "{{cast:gerrit.bsn}}",
+				"voornamen": "{{cast:gerrit.firstNames}}",
+				"voorletters": "G.J.",
+				"geslachtsnaam": "{{cast:gerrit.familyName}}",
+				"aanduidingNaamgebruik": "E",
+				"geslachtsaanduiding": "{{cast:gerrit.gender}}",
+				"geboortedatum": "{{cast:gerrit.birthDate}}",
+				"geboorteland": "Nederland",
+				"geboortelandCode": "6030",
+				"nationaliteit": "Nederlandse",
+				"nationaliteitCode": "0001",
+				"verblijfplaats": {
+					"straat": "{{cast:gerrit.address.street}}",
+					"huisnummer": "{{cast:gerrit.address.number}}",
+					"postcode": "{{cast:gerrit.address.postcode}}",
+					"woonplaats": "{{cast:gerrit.address.city}}",
+					"functieAdres": "W"
+				},
+				"gemeenteVanInschrijving": "Zwolle",
+				"gemeenteVanInschrijvingCode": "0193",
+				"voorvoegsel": "van"
+			}
+		},
+		{
+			"key": "brp-mila",
+			"register": "brp",
+			"schema": "ingeschreven-persoon",
+			"data": {
+				"burgerservicenummer": "{{cast:mila.bsn}}",
+				"voornamen": "{{cast:mila.firstNames}}",
+				"voorletters": "M.",
+				"geslachtsnaam": "{{cast:mila.familyName}}",
+				"aanduidingNaamgebruik": "E",
+				"geslachtsaanduiding": "{{cast:mila.gender}}",
+				"geboortedatum": "{{cast:mila.birthDate}}",
+				"geboorteland": "Nederland",
+				"geboortelandCode": "6030",
+				"nationaliteit": "Nederlandse",
+				"nationaliteitCode": "0001",
+				"verblijfplaats": {
+					"straat": "{{cast:mila.address.street}}",
+					"huisnummer": "{{cast:mila.address.number}}",
+					"postcode": "{{cast:mila.address.postcode}}",
+					"woonplaats": "{{cast:mila.address.city}}",
+					"functieAdres": "W"
+				},
+				"gemeenteVanInschrijving": "Zwolle",
+				"gemeenteVanInschrijvingCode": "0193",
+				"voorvoegsel": "van"
+			}
+		},
+		{
+			"key": "brp-hanneke",
+			"register": "brp",
+			"schema": "ingeschreven-persoon",
+			"data": {
+				"burgerservicenummer": "{{cast:hanneke.bsn}}",
+				"voornamen": "{{cast:hanneke.firstNames}}",
+				"voorletters": "H.P.",
+				"geslachtsnaam": "{{cast:hanneke.familyName}}",
+				"aanduidingNaamgebruik": "E",
+				"geslachtsaanduiding": "{{cast:hanneke.gender}}",
+				"geboortedatum": "{{cast:hanneke.birthDate}}",
+				"geboorteland": "Nederland",
+				"geboortelandCode": "6030",
+				"nationaliteit": "Nederlandse",
+				"nationaliteitCode": "0001",
+				"verblijfplaats": {
+					"straat": "{{cast:hanneke.address.street}}",
+					"huisnummer": "{{cast:hanneke.address.number}}",
+					"postcode": "{{cast:hanneke.address.postcode}}",
+					"woonplaats": "{{cast:hanneke.address.city}}",
+					"functieAdres": "W"
+				},
+				"gemeenteVanInschrijving": "Utrecht",
+				"gemeenteVanInschrijvingCode": "0344"
+			}
+		},
+		{
+			"key": "brp-daphne",
+			"register": "brp",
+			"schema": "ingeschreven-persoon",
+			"data": {
+				"burgerservicenummer": "{{cast:daphne.bsn}}",
+				"voornamen": "{{cast:daphne.firstNames}}",
+				"voorletters": "D.",
+				"geslachtsnaam": "{{cast:daphne.familyName}}",
+				"aanduidingNaamgebruik": "E",
+				"geslachtsaanduiding": "{{cast:daphne.gender}}",
+				"geboortedatum": "{{cast:daphne.birthDate}}",
+				"geboorteland": "Nederland",
+				"geboortelandCode": "6030",
+				"nationaliteit": "Nederlandse",
+				"nationaliteitCode": "0001",
+				"verblijfplaats": {
+					"straat": "{{cast:daphne.address.street}}",
+					"huisnummer": "{{cast:daphne.address.number}}",
+					"postcode": "{{cast:daphne.address.postcode}}",
+					"woonplaats": "{{cast:daphne.address.city}}",
+					"functieAdres": "W"
+				},
+				"gemeenteVanInschrijving": "Utrecht",
+				"gemeenteVanInschrijvingCode": "0344"
+			}
+		},
+		{
+			"key": "brp-joris",
+			"register": "brp",
+			"schema": "ingeschreven-persoon",
+			"data": {
+				"burgerservicenummer": "{{cast:joris.bsn}}",
+				"voornamen": "{{cast:joris.firstNames}}",
+				"voorletters": "J.W.",
+				"geslachtsnaam": "{{cast:joris.familyName}}",
+				"aanduidingNaamgebruik": "E",
+				"geslachtsaanduiding": "{{cast:joris.gender}}",
+				"geboortedatum": "{{cast:joris.birthDate}}",
+				"geboorteland": "Nederland",
+				"geboortelandCode": "6030",
+				"nationaliteit": "Nederlandse",
+				"nationaliteitCode": "0001",
+				"verblijfplaats": {
+					"straat": "{{cast:joris.address.street}}",
+					"huisnummer": "{{cast:joris.address.number}}",
+					"postcode": "{{cast:joris.address.postcode}}",
+					"woonplaats": "{{cast:joris.address.city}}",
+					"functieAdres": "W"
+				},
+				"gemeenteVanInschrijving": "Arnhem",
+				"gemeenteVanInschrijvingCode": "0202"
+			}
+		},
+		{
+			"key": "brp-bram",
+			"register": "brp",
+			"schema": "ingeschreven-persoon",
+			"data": {
+				"burgerservicenummer": "{{cast:bram.bsn}}",
+				"voornamen": "{{cast:bram.firstNames}}",
+				"voorletters": "A.",
+				"geslachtsnaam": "{{cast:bram.familyName}}",
+				"aanduidingNaamgebruik": "E",
+				"geslachtsaanduiding": "{{cast:bram.gender}}",
+				"geboortedatum": "{{cast:bram.birthDate}}",
+				"geboorteland": "Nederland",
+				"geboortelandCode": "6030",
+				"nationaliteit": "Nederlandse",
+				"nationaliteitCode": "0001",
+				"verblijfplaats": {
+					"straat": "{{cast:bram.address.street}}",
+					"huisnummer": "{{cast:bram.address.number}}",
+					"postcode": "{{cast:bram.address.postcode}}",
+					"woonplaats": "{{cast:bram.address.city}}",
+					"functieAdres": "W"
+				},
+				"gemeenteVanInschrijving": "'s-Hertogenbosch",
+				"gemeenteVanInschrijvingCode": "0796"
+			}
+		},
+		{
+			"key": "brp-lars",
+			"register": "brp",
+			"schema": "ingeschreven-persoon",
+			"data": {
+				"burgerservicenummer": "{{cast:lars.bsn}}",
+				"voornamen": "{{cast:lars.firstNames}}",
+				"voorletters": "L.",
+				"geslachtsnaam": "{{cast:lars.familyName}}",
+				"aanduidingNaamgebruik": "E",
+				"geslachtsaanduiding": "{{cast:lars.gender}}",
+				"geboortedatum": "{{cast:lars.birthDate}}",
+				"geboorteland": "Duitsland",
+				"geboortelandCode": "6029",
+				"nationaliteit": "Duitse",
+				"nationaliteitCode": "0076",
+				"verblijfplaats": {
+					"straat": "{{cast:lars.address.street}}",
+					"huisnummer": "{{cast:lars.address.number}}",
+					"postcode": "{{cast:lars.address.postcode}}",
+					"woonplaats": "{{cast:lars.address.city}}",
+					"functieAdres": "W"
+				},
+				"gemeenteVanInschrijving": "Groningen",
+				"gemeenteVanInschrijvingCode": "0014"
+			}
+		},
+		{
+			"key": "brp-katja",
+			"register": "brp",
+			"schema": "ingeschreven-persoon",
+			"data": {
+				"burgerservicenummer": "{{cast:katja.bsn}}",
+				"voornamen": "{{cast:katja.firstNames}}",
+				"voorletters": "K.",
+				"geslachtsnaam": "{{cast:katja.familyName}}",
+				"aanduidingNaamgebruik": "E",
+				"geslachtsaanduiding": "{{cast:katja.gender}}",
+				"geboortedatum": "{{cast:katja.birthDate}}",
+				"geboorteland": "Duitsland",
+				"geboortelandCode": "6029",
+				"nationaliteit": "Duitse",
+				"nationaliteitCode": "0076",
+				"verblijfplaats": {
+					"straat": "{{cast:katja.address.street}}",
+					"huisnummer": "{{cast:katja.address.number}}",
+					"postcode": "{{cast:katja.address.postcode}}",
+					"woonplaats": "{{cast:katja.address.city}}",
+					"functieAdres": "W"
+				},
+				"gemeenteVanInschrijving": "Groningen",
+				"gemeenteVanInschrijvingCode": "0014"
+			}
+		},
+		{
+			"key": "brp-tim",
+			"register": "brp",
+			"schema": "ingeschreven-persoon",
+			"data": {
+				"burgerservicenummer": "{{cast:tim.bsn}}",
+				"voornamen": "{{cast:tim.firstNames}}",
+				"voorletters": "T.",
+				"geslachtsnaam": "{{cast:tim.familyName}}",
+				"aanduidingNaamgebruik": "E",
+				"geslachtsaanduiding": "{{cast:tim.gender}}",
+				"geboortedatum": "{{cast:tim.birthDate}}",
+				"geboorteland": "Nederland",
+				"geboortelandCode": "6030",
+				"nationaliteit": "Nederlandse",
+				"nationaliteitCode": "0001",
+				"verblijfplaats": {
+					"straat": "{{cast:tim.address.street}}",
+					"huisnummer": "{{cast:tim.address.number}}",
+					"postcode": "{{cast:tim.address.postcode}}",
+					"woonplaats": "{{cast:tim.address.city}}",
+					"functieAdres": "W"
+				},
+				"gemeenteVanInschrijving": "Utrecht",
+				"gemeenteVanInschrijvingCode": "0344"
+			}
+		},
+		{
+			"key": "brp-sem",
+			"register": "brp",
+			"schema": "ingeschreven-persoon",
+			"data": {
+				"burgerservicenummer": "{{cast:sem.bsn}}",
+				"voornamen": "{{cast:sem.firstNames}}",
+				"voorletters": "S.",
+				"geslachtsnaam": "{{cast:sem.familyName}}",
+				"aanduidingNaamgebruik": "E",
+				"geslachtsaanduiding": "{{cast:sem.gender}}",
+				"geboortedatum": "{{cast:sem.birthDate}}",
+				"geboorteland": "Nederland",
+				"geboortelandCode": "6030",
+				"nationaliteit": "Nederlandse",
+				"nationaliteitCode": "0001",
+				"verblijfplaats": {
+					"straat": "{{cast:sem.address.street}}",
+					"huisnummer": "{{cast:sem.address.number}}",
+					"postcode": "{{cast:sem.address.postcode}}",
+					"woonplaats": "{{cast:sem.address.city}}",
+					"functieAdres": "W"
+				},
+				"gemeenteVanInschrijving": "Utrecht",
+				"gemeenteVanInschrijvingCode": "0344",
+				"voorvoegsel": "de"
+			}
+		},
+		{
+			"key": "kvk-groenwerkvof",
+			"register": "kvk",
+			"schema": "maatschappelijke-activiteit",
+			"data": {
+				"kvkNummer": "{{cast:groenwerkvof.kvk}}",
+				"naam": "{{cast:groenwerkvof.name}}",
+				"handelsnamen": [
+					{
+						"naam": "{{cast:groenwerkvof.name}}",
+						"volgorde": 0
+					}
+				],
+				"rechtsvorm": "{{cast:groenwerkvof.legalForm}}",
+				"uitgebreideRechtsvorm": "{{cast:groenwerkvof.legalForm}}",
+				"formeleRegistratiedatum": "{{cast:groenwerkvof.registeredOn}}",
+				"materieleRegistratie": {
+					"datumAanvang": "{{cast:groenwerkvof.registeredOn}}"
+				},
+				"totaalWerkzamePersonen": "{{cast:groenwerkvof.employees}}",
+				"sbiActiviteiten": [
+					{
+						"sbiCode": "{{cast:groenwerkvof.sbi.code}}",
+						"sbiOmschrijving": "{{cast:groenwerkvof.sbi.description}}",
+						"indHoofdactiviteit": "Ja"
+					}
+				],
+				"indNonMailing": "Nee",
+				"actief": false
+			}
+		},
+		{
+			"key": "vestiging-groenwerkvof",
+			"register": "kvk",
+			"schema": "vestiging",
+			"data": {
+				"vestigingsnummer": "{{cast:groenwerkvof.vestigingsnummer}}",
+				"kvkNummer": "{{cast:groenwerkvof.kvk}}",
+				"eersteHandelsnaam": "{{cast:groenwerkvof.name}}",
+				"indHoofdvestiging": "Ja",
+				"indCommercieleVestiging": "Ja",
+				"totaalWerkzamePersonen": "{{cast:groenwerkvof.employees}}",
+				"adressen": [
+					{
+						"type": "bezoekadres",
+						"straatnaam": "{{cast:groenwerkvof.address.street}}",
+						"huisnummer": "{{cast:groenwerkvof.address.number}}",
+						"postcode": "{{cast:groenwerkvof.address.postcode}}",
+						"plaats": "{{cast:groenwerkvof.address.city}}",
+						"land": "Nederland"
+					}
+				],
+				"handelsnamen": [
+					{
+						"naam": "{{cast:groenwerkvof.name}}",
+						"volgorde": 0
+					}
+				],
+				"sbiActiviteiten": [
+					{
+						"sbiCode": "{{cast:groenwerkvof.sbi.code}}",
+						"sbiOmschrijving": "{{cast:groenwerkvof.sbi.description}}",
+						"indHoofdactiviteit": "Ja"
+					}
+				]
+			}
+		},
+		{
+			"key": "kvk-groenwerkbv",
+			"register": "kvk",
+			"schema": "maatschappelijke-activiteit",
+			"data": {
+				"kvkNummer": "{{cast:groenwerkbv.kvk}}",
+				"naam": "{{cast:groenwerkbv.name}}",
+				"handelsnamen": [
+					{
+						"naam": "{{cast:groenwerkbv.name}}",
+						"volgorde": 0
+					}
+				],
+				"rechtsvorm": "{{cast:groenwerkbv.legalForm}}",
+				"uitgebreideRechtsvorm": "{{cast:groenwerkbv.legalForm}}",
+				"formeleRegistratiedatum": "{{date:-21}}",
+				"materieleRegistratie": {
+					"datumAanvang": "{{date:-21}}"
+				},
+				"totaalWerkzamePersonen": "{{cast:groenwerkbv.employees}}",
+				"sbiActiviteiten": [
+					{
+						"sbiCode": "{{cast:groenwerkbv.sbi.code}}",
+						"sbiOmschrijving": "{{cast:groenwerkbv.sbi.description}}",
+						"indHoofdactiviteit": "Ja"
+					}
+				],
+				"indNonMailing": "Nee",
+				"actief": true
+			}
+		},
+		{
+			"key": "vestiging-groenwerkbv",
+			"register": "kvk",
+			"schema": "vestiging",
+			"data": {
+				"vestigingsnummer": "{{cast:groenwerkbv.vestigingsnummer}}",
+				"kvkNummer": "{{cast:groenwerkbv.kvk}}",
+				"eersteHandelsnaam": "{{cast:groenwerkbv.name}}",
+				"indHoofdvestiging": "Ja",
+				"indCommercieleVestiging": "Ja",
+				"totaalWerkzamePersonen": "{{cast:groenwerkbv.employees}}",
+				"adressen": [
+					{
+						"type": "bezoekadres",
+						"straatnaam": "{{cast:groenwerkbv.address.street}}",
+						"huisnummer": "{{cast:groenwerkbv.address.number}}",
+						"postcode": "{{cast:groenwerkbv.address.postcode}}",
+						"plaats": "{{cast:groenwerkbv.address.city}}",
+						"land": "Nederland"
+					}
+				],
+				"handelsnamen": [
+					{
+						"naam": "{{cast:groenwerkbv.name}}",
+						"volgorde": 0
+					}
+				],
+				"sbiActiviteiten": [
+					{
+						"sbiCode": "{{cast:groenwerkbv.sbi.code}}",
+						"sbiOmschrijving": "{{cast:groenwerkbv.sbi.description}}",
+						"indHoofdactiviteit": "Ja"
+					}
+				]
+			}
+		},
+		{
+			"key": "kvk-notariskantoor",
+			"register": "kvk",
+			"schema": "maatschappelijke-activiteit",
+			"data": {
+				"kvkNummer": "{{cast:notariskantoor.kvk}}",
+				"naam": "{{cast:notariskantoor.name}}",
+				"handelsnamen": [
+					{
+						"naam": "{{cast:notariskantoor.name}}",
+						"volgorde": 0
+					}
+				],
+				"rechtsvorm": "{{cast:notariskantoor.legalForm}}",
+				"uitgebreideRechtsvorm": "{{cast:notariskantoor.legalForm}}",
+				"formeleRegistratiedatum": "{{cast:notariskantoor.registeredOn}}",
+				"materieleRegistratie": {
+					"datumAanvang": "{{cast:notariskantoor.registeredOn}}"
+				},
+				"totaalWerkzamePersonen": "{{cast:notariskantoor.employees}}",
+				"sbiActiviteiten": [
+					{
+						"sbiCode": "{{cast:notariskantoor.sbi.code}}",
+						"sbiOmschrijving": "{{cast:notariskantoor.sbi.description}}",
+						"indHoofdactiviteit": "Ja"
+					}
+				],
+				"indNonMailing": "Nee",
+				"actief": true
+			}
+		},
+		{
+			"key": "vestiging-notariskantoor",
+			"register": "kvk",
+			"schema": "vestiging",
+			"data": {
+				"vestigingsnummer": "{{cast:notariskantoor.vestigingsnummer}}",
+				"kvkNummer": "{{cast:notariskantoor.kvk}}",
+				"eersteHandelsnaam": "{{cast:notariskantoor.name}}",
+				"indHoofdvestiging": "Ja",
+				"indCommercieleVestiging": "Ja",
+				"totaalWerkzamePersonen": "{{cast:notariskantoor.employees}}",
+				"adressen": [
+					{
+						"type": "bezoekadres",
+						"straatnaam": "{{cast:notariskantoor.address.street}}",
+						"huisnummer": "{{cast:notariskantoor.address.number}}",
+						"postcode": "{{cast:notariskantoor.address.postcode}}",
+						"plaats": "{{cast:notariskantoor.address.city}}",
+						"land": "Nederland"
+					}
+				],
+				"handelsnamen": [
+					{
+						"naam": "{{cast:notariskantoor.name}}",
+						"volgorde": 0
+					}
+				],
+				"sbiActiviteiten": [
+					{
+						"sbiCode": "{{cast:notariskantoor.sbi.code}}",
+						"sbiOmschrijving": "{{cast:notariskantoor.sbi.description}}",
+						"indHoofdactiviteit": "Ja"
+					}
+				]
+			}
+		},
+		{
+			"key": "kvk-buurtkracht",
+			"register": "kvk",
+			"schema": "maatschappelijke-activiteit",
+			"data": {
+				"kvkNummer": "{{cast:buurtkracht.kvk}}",
+				"naam": "{{cast:buurtkracht.name}}",
+				"handelsnamen": [
+					{
+						"naam": "{{cast:buurtkracht.name}}",
+						"volgorde": 0
+					}
+				],
+				"rechtsvorm": "{{cast:buurtkracht.legalForm}}",
+				"uitgebreideRechtsvorm": "{{cast:buurtkracht.legalForm}}",
+				"formeleRegistratiedatum": "{{cast:buurtkracht.registeredOn}}",
+				"materieleRegistratie": {
+					"datumAanvang": "{{cast:buurtkracht.registeredOn}}"
+				},
+				"totaalWerkzamePersonen": "{{cast:buurtkracht.employees}}",
+				"sbiActiviteiten": [
+					{
+						"sbiCode": "{{cast:buurtkracht.sbi.code}}",
+						"sbiOmschrijving": "{{cast:buurtkracht.sbi.description}}",
+						"indHoofdactiviteit": "Ja"
+					}
+				],
+				"indNonMailing": "Nee",
+				"actief": true
+			}
+		},
+		{
+			"key": "vestiging-buurtkracht",
+			"register": "kvk",
+			"schema": "vestiging",
+			"data": {
+				"vestigingsnummer": "{{cast:buurtkracht.vestigingsnummer}}",
+				"kvkNummer": "{{cast:buurtkracht.kvk}}",
+				"eersteHandelsnaam": "{{cast:buurtkracht.name}}",
+				"indHoofdvestiging": "Ja",
+				"indCommercieleVestiging": "Nee",
+				"totaalWerkzamePersonen": "{{cast:buurtkracht.employees}}",
+				"adressen": [
+					{
+						"type": "bezoekadres",
+						"straatnaam": "{{cast:buurtkracht.address.street}}",
+						"huisnummer": "{{cast:buurtkracht.address.number}}",
+						"postcode": "{{cast:buurtkracht.address.postcode}}",
+						"plaats": "{{cast:buurtkracht.address.city}}",
+						"land": "Nederland"
+					}
+				],
+				"handelsnamen": [
+					{
+						"naam": "{{cast:buurtkracht.name}}",
+						"volgorde": 0
+					}
+				],
+				"sbiActiviteiten": [
+					{
+						"sbiCode": "{{cast:buurtkracht.sbi.code}}",
+						"sbiOmschrijving": "{{cast:buurtkracht.sbi.description}}",
+						"indHoofdactiviteit": "Ja"
+					}
+				]
+			}
+		},
+		{
+			"key": "kvk-kwakkel",
+			"register": "kvk",
+			"schema": "maatschappelijke-activiteit",
+			"data": {
+				"kvkNummer": "{{cast:kwakkel.kvk}}",
+				"naam": "{{cast:kwakkel.name}}",
+				"handelsnamen": [
+					{
+						"naam": "{{cast:kwakkel.name}}",
+						"volgorde": 0
+					}
+				],
+				"rechtsvorm": "{{cast:kwakkel.legalForm}}",
+				"uitgebreideRechtsvorm": "{{cast:kwakkel.legalForm}}",
+				"formeleRegistratiedatum": "{{cast:kwakkel.registeredOn}}",
+				"materieleRegistratie": {
+					"datumAanvang": "{{cast:kwakkel.registeredOn}}"
+				},
+				"totaalWerkzamePersonen": "{{cast:kwakkel.employees}}",
+				"sbiActiviteiten": [
+					{
+						"sbiCode": "{{cast:kwakkel.sbi.code}}",
+						"sbiOmschrijving": "{{cast:kwakkel.sbi.description}}",
+						"indHoofdactiviteit": "Ja"
+					}
+				],
+				"indNonMailing": "Nee",
+				"actief": true
+			}
+		},
+		{
+			"key": "vestiging-kwakkel",
+			"register": "kvk",
+			"schema": "vestiging",
+			"data": {
+				"vestigingsnummer": "{{cast:kwakkel.vestigingsnummer}}",
+				"kvkNummer": "{{cast:kwakkel.kvk}}",
+				"eersteHandelsnaam": "{{cast:kwakkel.name}}",
+				"indHoofdvestiging": "Ja",
+				"indCommercieleVestiging": "Ja",
+				"totaalWerkzamePersonen": "{{cast:kwakkel.employees}}",
+				"adressen": [
+					{
+						"type": "bezoekadres",
+						"straatnaam": "{{cast:kwakkel.address.street}}",
+						"huisnummer": "{{cast:kwakkel.address.number}}",
+						"postcode": "{{cast:kwakkel.address.postcode}}",
+						"plaats": "{{cast:kwakkel.address.city}}",
+						"land": "Nederland"
+					}
+				],
+				"handelsnamen": [
+					{
+						"naam": "{{cast:kwakkel.name}}",
+						"volgorde": 0
+					}
+				],
+				"sbiActiviteiten": [
+					{
+						"sbiCode": "{{cast:kwakkel.sbi.code}}",
+						"sbiOmschrijving": "{{cast:kwakkel.sbi.description}}",
+						"indHoofdactiviteit": "Ja"
+					}
+				]
+			}
+		},
+		{
+			"key": "kvk-nordlicht",
+			"register": "kvk",
+			"schema": "maatschappelijke-activiteit",
+			"data": {
+				"kvkNummer": "{{cast:nordlicht.kvk}}",
+				"naam": "{{cast:nordlicht.name}}",
+				"handelsnamen": [
+					{
+						"naam": "{{cast:nordlicht.name}}",
+						"volgorde": 0
+					}
+				],
+				"rechtsvorm": "{{cast:nordlicht.legalForm}}",
+				"uitgebreideRechtsvorm": "{{cast:nordlicht.legalForm}}",
+				"formeleRegistratiedatum": "{{cast:nordlicht.registeredOn}}",
+				"materieleRegistratie": {
+					"datumAanvang": "{{cast:nordlicht.registeredOn}}"
+				},
+				"totaalWerkzamePersonen": "{{cast:nordlicht.employees}}",
+				"sbiActiviteiten": [
+					{
+						"sbiCode": "{{cast:nordlicht.sbi.code}}",
+						"sbiOmschrijving": "{{cast:nordlicht.sbi.description}}",
+						"indHoofdactiviteit": "Ja"
+					}
+				],
+				"indNonMailing": "Nee",
+				"actief": true
+			}
+		},
+		{
+			"key": "vestiging-nordlicht",
+			"register": "kvk",
+			"schema": "vestiging",
+			"data": {
+				"vestigingsnummer": "{{cast:nordlicht.vestigingsnummer}}",
+				"kvkNummer": "{{cast:nordlicht.kvk}}",
+				"eersteHandelsnaam": "{{cast:nordlicht.name}}",
+				"indHoofdvestiging": "Ja",
+				"indCommercieleVestiging": "Ja",
+				"totaalWerkzamePersonen": "{{cast:nordlicht.employees}}",
+				"adressen": [
+					{
+						"type": "bezoekadres",
+						"straatnaam": "{{cast:nordlicht.address.street}}",
+						"huisnummer": "{{cast:nordlicht.address.number}}",
+						"postcode": "{{cast:nordlicht.address.postcode}}",
+						"plaats": "{{cast:nordlicht.address.city}}",
+						"land": "Nederland"
+					}
+				],
+				"handelsnamen": [
+					{
+						"naam": "{{cast:nordlicht.name}}",
+						"volgorde": 0
+					}
+				],
+				"sbiActiviteiten": [
+					{
+						"sbiCode": "{{cast:nordlicht.sbi.code}}",
+						"sbiOmschrijving": "{{cast:nordlicht.sbi.description}}",
+						"indHoofdactiviteit": "Ja"
+					}
+				]
+			}
+		},
+		{
+			"key": "kvk-klusbedrijf",
+			"register": "kvk",
+			"schema": "maatschappelijke-activiteit",
+			"data": {
+				"kvkNummer": "{{cast:klusbedrijf.kvk}}",
+				"naam": "{{cast:klusbedrijf.name}}",
+				"handelsnamen": [
+					{
+						"naam": "{{cast:klusbedrijf.name}}",
+						"volgorde": 0
+					}
+				],
+				"rechtsvorm": "{{cast:klusbedrijf.legalForm}}",
+				"uitgebreideRechtsvorm": "{{cast:klusbedrijf.legalForm}}",
+				"formeleRegistratiedatum": "{{cast:klusbedrijf.registeredOn}}",
+				"materieleRegistratie": {
+					"datumAanvang": "{{cast:klusbedrijf.registeredOn}}"
+				},
+				"totaalWerkzamePersonen": "{{cast:klusbedrijf.employees}}",
+				"sbiActiviteiten": [
+					{
+						"sbiCode": "{{cast:klusbedrijf.sbi.code}}",
+						"sbiOmschrijving": "{{cast:klusbedrijf.sbi.description}}",
+						"indHoofdactiviteit": "Ja"
+					}
+				],
+				"indNonMailing": "Nee",
+				"actief": true
+			}
+		},
+		{
+			"key": "vestiging-klusbedrijf",
+			"register": "kvk",
+			"schema": "vestiging",
+			"data": {
+				"vestigingsnummer": "{{cast:klusbedrijf.vestigingsnummer}}",
+				"kvkNummer": "{{cast:klusbedrijf.kvk}}",
+				"eersteHandelsnaam": "{{cast:klusbedrijf.name}}",
+				"indHoofdvestiging": "Ja",
+				"indCommercieleVestiging": "Ja",
+				"totaalWerkzamePersonen": "{{cast:klusbedrijf.employees}}",
+				"adressen": [
+					{
+						"type": "bezoekadres",
+						"straatnaam": "{{cast:klusbedrijf.address.street}}",
+						"huisnummer": "{{cast:klusbedrijf.address.number}}",
+						"postcode": "{{cast:klusbedrijf.address.postcode}}",
+						"plaats": "{{cast:klusbedrijf.address.city}}",
+						"land": "Nederland"
+					}
+				],
+				"handelsnamen": [
+					{
+						"naam": "{{cast:klusbedrijf.name}}",
+						"volgorde": 0
+					}
+				],
+				"sbiActiviteiten": [
+					{
+						"sbiCode": "{{cast:klusbedrijf.sbi.code}}",
+						"sbiOmschrijving": "{{cast:klusbedrijf.sbi.description}}",
+						"indHoofdactiviteit": "Ja"
+					}
+				]
+			}
+		},
+		{
+			"key": "bag-pand-broodmarkt-12",
+			"register": "bag",
+			"schema": "pand",
+			"data": {
+				"identificatie": "0307100000412012",
+				"oorspronkelijkBouwjaar": "1898",
+				"status": "Pand in gebruik"
+			}
+		},
+		{
+			"key": "bag-adres-broodmarkt-12",
+			"register": "bag",
+			"schema": "nummeraanduiding",
+			"data": {
+				"identificatie": "0307200000412012",
+				"huisnummer": 12,
+				"postcode": "3811KX",
+				"status": "Naamgeving uitgegeven",
+				"typeAdresseerbaarObject": "Verblijfsobject",
+				"openbareRuimteNaam": "Broodmarkt",
+				"woonplaatsNaam": "Amersfoort",
+				"adresseerbaarObject": "0307010000412012"
+			}
+		},
+		{
+			"key": "bag-vbo-broodmarkt-12",
+			"register": "bag",
+			"schema": "verblijfsobject",
+			"data": {
+				"identificatie": "0307010000412012",
+				"gebruiksdoel": [
+					"winkelfunctie",
+					"kantoorfunctie"
+				],
+				"oppervlakte": 210,
+				"status": "Verblijfsobject in gebruik",
+				"pandIdentificatie": "0307100000412012",
+				"nummeraanduidingIdentificatie": "0307200000412012"
+			}
+		},
+		{
+			"key": "bag-pand-zuidersingel-41",
+			"register": "bag",
+			"schema": "pand",
+			"data": {
+				"identificatie": "0307100000123041",
+				"oorspronkelijkBouwjaar": "1932",
+				"status": "Pand in gebruik"
+			}
+		},
+		{
+			"key": "bag-adres-zuidersingel-41",
+			"register": "bag",
+			"schema": "nummeraanduiding",
+			"data": {
+				"identificatie": "0307200000123041",
+				"huisnummer": 41,
+				"postcode": "3812KR",
+				"status": "Naamgeving uitgegeven",
+				"typeAdresseerbaarObject": "Verblijfsobject",
+				"openbareRuimteNaam": "Zuidersingel",
+				"woonplaatsNaam": "Amersfoort",
+				"adresseerbaarObject": "0307010000123041"
+			}
+		},
+		{
+			"key": "bag-vbo-zuidersingel-41",
+			"register": "bag",
+			"schema": "verblijfsobject",
+			"data": {
+				"identificatie": "0307010000123041",
+				"gebruiksdoel": [
+					"winkelfunctie"
+				],
+				"oppervlakte": 95,
+				"status": "Verblijfsobject in gebruik",
+				"pandIdentificatie": "0307100000123041",
+				"nummeraanduidingIdentificatie": "0307200000123041"
+			}
+		},
+		{
+			"key": "bag-pand-korenmolenstraat-8",
+			"register": "bag",
+			"schema": "pand",
+			"data": {
+				"identificatie": "0307100000588008",
+				"oorspronkelijkBouwjaar": "2009",
+				"status": "Pand in gebruik"
+			}
+		},
+		{
+			"key": "bag-adres-korenmolenstraat-8",
+			"register": "bag",
+			"schema": "nummeraanduiding",
+			"data": {
+				"identificatie": "0307200000588008",
+				"huisnummer": 8,
+				"postcode": "3812PL",
+				"status": "Naamgeving uitgegeven",
+				"typeAdresseerbaarObject": "Verblijfsobject",
+				"openbareRuimteNaam": "Korenmolenstraat",
+				"woonplaatsNaam": "Amersfoort",
+				"adresseerbaarObject": "0307010000588008"
+			}
+		},
+		{
+			"key": "bag-vbo-korenmolenstraat-8",
+			"register": "bag",
+			"schema": "verblijfsobject",
+			"data": {
+				"identificatie": "0307010000588008",
+				"gebruiksdoel": [
+					"winkelfunctie",
+					"industriefunctie"
+				],
+				"oppervlakte": 260,
+				"status": "Verblijfsobject in gebruik",
+				"pandIdentificatie": "0307100000588008",
+				"nummeraanduidingIdentificatie": "0307200000588008"
+			}
+		},
+		{
+			"key": "bag-pand-kerkpad-7",
+			"register": "bag",
+			"schema": "pand",
+			"data": {
+				"identificatie": "0307100000300707",
+				"oorspronkelijkBouwjaar": "1965",
+				"status": "Pand in gebruik"
+			}
+		},
+		{
+			"key": "bag-adres-kerkpad-7",
+			"register": "bag",
+			"schema": "nummeraanduiding",
+			"data": {
+				"identificatie": "0307200000300707",
+				"huisnummer": 7,
+				"postcode": "3814BC",
+				"status": "Naamgeving uitgegeven",
+				"typeAdresseerbaarObject": "Verblijfsobject",
+				"openbareRuimteNaam": "Kerkpad",
+				"woonplaatsNaam": "Amersfoort",
+				"adresseerbaarObject": "0307010000300707"
+			}
+		},
+		{
+			"key": "bag-vbo-kerkpad-7",
+			"register": "bag",
+			"schema": "verblijfsobject",
+			"data": {
+				"identificatie": "0307010000300707",
+				"gebruiksdoel": [
+					"woonfunctie"
+				],
+				"oppervlakte": 104,
+				"status": "Verblijfsobject in gebruik",
+				"pandIdentificatie": "0307100000300707",
+				"nummeraanduidingIdentificatie": "0307200000300707"
+			}
+		},
+		{
+			"key": "kvk-vanleeuwen",
+			"register": "kvk",
+			"schema": "maatschappelijke-activiteit",
+			"data": {
+				"kvkNummer": "90145672",
+				"naam": "Banketbakkerij Van Leeuwen",
+				"handelsnamen": [
+					{
+						"naam": "Banketbakkerij Van Leeuwen",
+						"volgorde": 0
+					}
+				],
+				"rechtsvorm": "Eenmanszaak",
+				"uitgebreideRechtsvorm": "Eenmanszaak",
+				"formeleRegistratiedatum": "1994-03-01",
+				"materieleRegistratie": {
+					"datumAanvang": "1994-03-01",
+					"datumEinde": "2025-06-30"
+				},
+				"totaalWerkzamePersonen": 4,
+				"sbiActiviteiten": [
+					{
+						"sbiCode": "10711",
+						"sbiOmschrijving": "Brood- en banketbakkerijen",
+						"indHoofdactiviteit": "Ja"
+					}
+				],
+				"indNonMailing": "Nee",
+				"actief": false
+			}
+		},
+		{
+			"key": "vestiging-vanleeuwen",
+			"register": "kvk",
+			"schema": "vestiging",
+			"data": {
+				"vestigingsnummer": "990000145601",
+				"kvkNummer": "90145672",
+				"eersteHandelsnaam": "Banketbakkerij Van Leeuwen",
+				"indHoofdvestiging": "Ja",
+				"indCommercieleVestiging": "Ja",
+				"totaalWerkzamePersonen": 4,
+				"adressen": [
+					{
+						"type": "bezoekadres",
+						"straatnaam": "Broodmarkt",
+						"huisnummer": 12,
+						"postcode": "3811KX",
+						"plaats": "Amersfoort",
+						"land": "Nederland"
+					}
+				],
+				"handelsnamen": [
+					{
+						"naam": "Banketbakkerij Van Leeuwen",
+						"volgorde": 0
+					}
+				],
+				"sbiActiviteiten": [
+					{
+						"sbiCode": "10711",
+						"sbiOmschrijving": "Brood- en banketbakkerijen",
+						"indHoofdactiviteit": "Ja"
+					}
+				]
+			}
+		},
+		{
+			"key": "kvk-eemkwartier",
+			"register": "kvk",
+			"schema": "maatschappelijke-activiteit",
+			"data": {
+				"kvkNummer": "90633418",
+				"naam": "Administratiekantoor Eemkwartier",
+				"handelsnamen": [
+					{
+						"naam": "Administratiekantoor Eemkwartier",
+						"volgorde": 0
+					}
+				],
+				"rechtsvorm": "Eenmanszaak",
+				"uitgebreideRechtsvorm": "Eenmanszaak",
+				"formeleRegistratiedatum": "2019-09-02",
+				"materieleRegistratie": {
+					"datumAanvang": "2019-09-02"
+				},
+				"totaalWerkzamePersonen": 1,
+				"sbiActiviteiten": [
+					{
+						"sbiCode": "69209",
+						"sbiOmschrijving": "Administratiekantoren (geen accountants)",
+						"indHoofdactiviteit": "Ja"
+					}
+				],
+				"indNonMailing": "Nee",
+				"actief": true
+			}
+		},
+		{
+			"key": "vestiging-eemkwartier",
+			"register": "kvk",
+			"schema": "vestiging",
+			"data": {
+				"vestigingsnummer": "990000633401",
+				"kvkNummer": "90633418",
+				"eersteHandelsnaam": "Administratiekantoor Eemkwartier",
+				"indHoofdvestiging": "Ja",
+				"indCommercieleVestiging": "Ja",
+				"totaalWerkzamePersonen": 1,
+				"adressen": [
+					{
+						"type": "bezoekadres",
+						"straatnaam": "Broodmarkt",
+						"huisnummer": 12,
+						"postcode": "3811KX",
+						"plaats": "Amersfoort",
+						"land": "Nederland"
+					}
+				],
+				"handelsnamen": [
+					{
+						"naam": "Administratiekantoor Eemkwartier",
+						"volgorde": 0
+					}
+				],
+				"sbiActiviteiten": [
+					{
+						"sbiCode": "69209",
+						"sbiOmschrijving": "Administratiekantoren (geen accountants)",
+						"indHoofdactiviteit": "Ja"
+					}
+				]
+			}
+		},
+		{
+			"key": "kvk-eemlicht",
+			"register": "kvk",
+			"schema": "maatschappelijke-activiteit",
+			"data": {
+				"kvkNummer": "90718345",
+				"naam": "Eemlicht Fotografie",
+				"handelsnamen": [
+					{
+						"naam": "Eemlicht Fotografie",
+						"volgorde": 0
+					}
+				],
+				"rechtsvorm": "Eenmanszaak",
+				"uitgebreideRechtsvorm": "Eenmanszaak",
+				"formeleRegistratiedatum": "2022-04-11",
+				"materieleRegistratie": {
+					"datumAanvang": "2022-04-11"
+				},
+				"totaalWerkzamePersonen": 1,
+				"sbiActiviteiten": [
+					{
+						"sbiCode": "74201",
+						"sbiOmschrijving": "Portret- en sociale fotografie",
+						"indHoofdactiviteit": "Ja"
+					}
+				],
+				"indNonMailing": "Nee",
+				"actief": true
+			}
+		},
+		{
+			"key": "vestiging-eemlicht",
+			"register": "kvk",
+			"schema": "vestiging",
+			"data": {
+				"vestigingsnummer": "990000718301",
+				"kvkNummer": "90718345",
+				"eersteHandelsnaam": "Eemlicht Fotografie",
+				"indHoofdvestiging": "Ja",
+				"indCommercieleVestiging": "Ja",
+				"totaalWerkzamePersonen": 1,
+				"adressen": [
+					{
+						"type": "bezoekadres",
+						"straatnaam": "Broodmarkt",
+						"huisnummer": 12,
+						"postcode": "3811KX",
+						"plaats": "Amersfoort",
+						"land": "Nederland"
+					}
+				],
+				"handelsnamen": [
+					{
+						"naam": "Eemlicht Fotografie",
+						"volgorde": 0
+					}
+				],
+				"sbiActiviteiten": [
+					{
+						"sbiCode": "74201",
+						"sbiOmschrijving": "Portret- en sociale fotografie",
+						"indHoofdactiviteit": "Ja"
+					}
+				]
+			}
+		}
+	]
+}

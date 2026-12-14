@@ -84,7 +84,7 @@ jest.mock('../../store/store.js', () => ({
 async function render(component, computed, data = {}) {
 	const wrapper = mount(
 		{ ...component, computed: { ...component.computed, ...computed }, mounted: undefined },
-		{ global: { mocks: { $route: { params: {}, query: {} }, $router: { push: jest.fn() }, t: (app, text) => `t:${text}` }, config: { warnHandler: () => {} } } },
+		{ global: { mocks: { $route: { params: {}, query: {} }, $router: { push: jest.fn() }, t: (app, text) => `t:${text}` }, config: { warnHandler: () => {} }, stubs: { teleport: true } } },
 	)
 	if (Object.keys(data).length) {
 		await wrapper.setData(data)

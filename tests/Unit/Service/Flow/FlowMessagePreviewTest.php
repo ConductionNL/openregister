@@ -18,7 +18,7 @@ declare(strict_types=1);
 
 namespace OCA\OpenRegister\Tests\Unit\Service\Flow;
 
-use OCA\OpenRegister\Notifications\Service\Notification\NotificationTemplatingInterface;
+use OCA\OpenRegister\Kernel\Contracts\Notifications\MessageChannelsInterface;
 use OCA\OpenRegister\Notifications\Service\Notification\PlaceholderValues;
 use OCA\OpenRegister\Service\Flow\FlowMessagePreview;
 use OCA\OpenRegister\Service\Flow\MessageSend;
@@ -56,7 +56,7 @@ class FlowMessagePreviewTest extends TestCase {
 	 */
 	protected function setUp(): void {
 		$this->addresses = $this->createMock(FlowRecipientAddresses::class);
-		$templating      = $this->createMock(NotificationTemplatingInterface::class);
+		$templating      = $this->createMock(MessageChannelsInterface::class);
 		$templating->method('render')->willReturnCallback(
 			static fn (string $template, PlaceholderValues $values) => str_replace('{name}', (string) ($values->data['name'] ?? ''), $template).($values->context['tag'] ?? '')
 		);

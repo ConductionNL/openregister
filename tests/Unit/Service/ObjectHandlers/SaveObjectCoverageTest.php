@@ -75,7 +75,6 @@ class CoverageTestableSchema extends Schema {
 	public ?stdClass $testSchemaObject = null;
 	public ?array $testConfiguration = null;
 	public ?array $testProperties = null;
-	private bool $testHasPropertyAuth = false;
 
 	/**
 	 * @param IURLGenerator $urlGenerator URL generator
@@ -98,22 +97,6 @@ class CoverageTestableSchema extends Schema {
 	 */
 	public function getProperties(): array {
 		return $this->testProperties ?? [];
-	}
-
-	/**
-	 * @return bool
-	 */
-	public function hasPropertyAuthorization(): bool {
-		return $this->testHasPropertyAuth;
-	}
-
-	/**
-	 * @param bool $value Whether schema has property auth
-	 *
-	 * @return void
-	 */
-	public function setTestHasPropertyAuth(bool $value): void {
-		$this->testHasPropertyAuth = $value;
 	}
 }
 
@@ -218,8 +201,8 @@ class SaveObjectCoverageTest extends TestCase {
 					),
 					values: new \OCA\OpenRegister\Service\Object\SaveObject\SaveObjectValueHandlers(
 						translationHandler: $this->createMock(TranslationHandler::class),
-						translationProjectionService: $this->createMock(\OCA\OpenRegister\Service\TranslationProjectionService::class),
-						translationStatusService: $this->createMock(\OCA\OpenRegister\Service\TranslationStatusService::class)
+						sourceLanguages: $this->createMock(\OCA\OpenRegister\Service\TranslationProjectionService::class),
+						translationStatus: $this->createMock(\OCA\OpenRegister\Service\TranslationStatusService::class)
 					)
 				),
 				platform: new \OCA\OpenRegister\Service\Object\SaveObject\SaveObjectPlatform(
@@ -834,7 +817,9 @@ class SaveObjectCoverageTest extends TestCase {
 
 		$guard = $this->createMock(\OCA\OpenRegister\Service\Object\OrphanDeletionGuard::class);
 		$guard->method('allows')->willReturn(true);
-		(new \ReflectionProperty(SaveObject::class, 'orphanGuard'))->setValue($this->saveObject, $guard);
+		$memo = new \OCA\OpenRegister\Service\Object\SaveObject\SaveHelperMemo();
+		$memo->orphanGuard = $guard;
+		(new \ReflectionProperty(SaveObject::class, 'memo'))->setValue($this->saveObject, $memo);
 
 		return ['register' => new Register(), 'schema' => new Schema(), 'inverse' => 'incident', 'parent' => 'p-1'];
 	}//end orphanScope()

@@ -26,7 +26,7 @@ namespace OCA\OpenRegister\Kernel\Contracts\Core;
  * the approval-position form guard (Processes) answers and is bound to this
  * contract in its own registrar.
  *
- * @spec openspec/changes/approval-position-task-form/specs/flow-approval-consolidation/spec.md#requirement-an-approval-position-may-declare-the-form-its-task-presents
+ * @spec openspec/specs/flow-approval-consolidation/spec.md#requirement-an-approval-position-may-declare-the-form-its-task-presents
  */
 interface ApprovalPositionFormCheckInterface {
 
@@ -37,7 +37,7 @@ interface ApprovalPositionFormCheckInterface {
 	 *
 	 * @return array<int, string> The refusals, empty when every form can be filled in.
 	 *
-	 * @spec openspec/changes/approval-position-task-form/specs/flow-approval-consolidation/spec.md#requirement-an-approval-position-may-declare-the-form-its-task-presents
+	 * @spec openspec/specs/flow-approval-consolidation/spec.md#requirement-an-approval-position-may-declare-the-form-its-task-presents
 	 */
 	public function violations(array $data): array;
 }//end interface

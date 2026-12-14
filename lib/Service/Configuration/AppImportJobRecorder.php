@@ -35,9 +35,9 @@ namespace OCA\OpenRegister\Service\Configuration;
 
 use DateTimeImmutable;
 use DateTimeInterface;
-use OCA\OpenRegister\Db\AuditTrailMapperInterface;
 use OCP\IAppConfig;
 use OCA\OpenRegister\Kernel\Contracts\Core\AppImportJobOwnersInterface;
+use OCA\OpenRegister\Kernel\Contracts\Core\AuditRecorderInterface;
 use Psr\Log\LoggerInterface;
 use Symfony\Component\Uid\Uuid;
 
@@ -75,12 +75,12 @@ class AppImportJobRecorder implements AppImportJobOwnersInterface {
 	/**
 	 * Constructor.
 	 *
-	 * @param AuditTrailMapperInterface $auditTrailMapper Holds the request-scoped stamp and counts stamped rows.
-	 * @param IAppConfig       $appConfig        OpenRegister's app config, where the job lists live.
-	 * @param LoggerInterface  $logger           Server-side diagnostics.
+	 * @param AuditRecorderInterface $auditRecorder Holds the request-scoped stamp and counts stamped rows.
+	 * @param IAppConfig             $appConfig     OpenRegister's app config, where the job lists live.
+	 * @param LoggerInterface        $logger        Server-side diagnostics.
 	 */
 	public function __construct(
-		private readonly AuditTrailMapperInterface $auditTrailMapper,
+		private readonly AuditRecorderInterface $auditRecorder,
 		private readonly IAppConfig $appConfig,
 		private readonly LoggerInterface $logger,
 	) {
@@ -96,9 +96,9 @@ class AppImportJobRecorder implements AppImportJobOwnersInterface {
 	 * @spec openspec/specs/data-import-export/spec.md#requirement-an-app-configuration-import-must-run-under-its-own-import-job-id
 	 */
 	public function begin(): string {
-		$this->outerJobIds[] = $this->auditTrailMapper->getRequestImportJobId();
+		$this->outerJobIds[] = $this->auditRecorder->getRequestImportJobId();
 		$importJobId = Uuid::v4()->toRfc4122();
-		$this->auditTrailMapper->setRequestImportJobId(importJobId: $importJobId);
+		$this->auditRecorder->setRequestImportJobId(importJobId: $importJobId);
 
 		return $importJobId;
 	}//end begin()
@@ -116,7 +116,7 @@ class AppImportJobRecorder implements AppImportJobOwnersInterface {
 			$outer = array_pop($this->outerJobIds);
 		}
 
-		$this->auditTrailMapper->setRequestImportJobId(importJobId: $outer);
+		$this->auditRecorder->setRequestImportJobId(importJobId: $outer);
 	}//end end()
 
 	/**
@@ -129,7 +129,7 @@ class AppImportJobRecorder implements AppImportJobOwnersInterface {
 	 * @spec openspec/specs/data-import-export/spec.md#requirement-the-job-id-of-an-app-import-that-created-objects-must-be-recorded-per-app
 	 */
 	public function recordFinished(FinishedImportJob $job): bool {
-		$created = $this->auditTrailMapper->countByImportJobId(importJobId: $job->importJobId, action: 'create');
+		$created = $this->auditRecorder->countByImportJobId(importJobId: $job->importJobId, action: 'create');
 		if ($created === 0) {
 			$this->warnWhenUntraceable(job: $job);
 			return false;
@@ -283,7 +283,7 @@ class AppImportJobRecorder implements AppImportJobOwnersInterface {
 			return;
 		}
 
-		if ($this->auditTrailMapper->countByImportJobId(importJobId: $job->importJobId, action: null) > 0) {
+		if ($this->auditRecorder->countByImportJobId(importJobId: $job->importJobId, action: null) > 0) {
 			return;
 		}
 

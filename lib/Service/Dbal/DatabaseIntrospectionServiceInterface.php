@@ -22,6 +22,7 @@ declare(strict_types=1);
 
 namespace OCA\OpenRegister\Service\Dbal;
 
+use OCA\OpenRegister\Kernel\Contracts\Core\DatabaseIntrospectionInterface;
 use OCA\OpenRegister\Kernel\Contracts\SourceInterface;
 use OCA\OpenRegister\Service\Schema\SchemaDiffService;
 
@@ -31,7 +32,7 @@ use OCA\OpenRegister\Service\Schema\SchemaDiffService;
  * Declares only what callers outside the component use; the rest of the
  * class stays its own.
  */
-interface DatabaseIntrospectionServiceInterface {
+interface DatabaseIntrospectionServiceInterface extends DatabaseIntrospectionInterface {
 
 	/**
 	 * Introspect a source and persist the register + schemas idempotently.
@@ -49,4 +50,19 @@ interface DatabaseIntrospectionServiceInterface {
 	 * @spec openspec/specs/dbal-virtual-registers/spec.md
 	 */
 	public function introspect(SourceInterface $source): array;
+
+	/**
+	 * The user tables and views of a source, for an administrator to pick from.
+	 *
+	 * Opens the connection and reads names only: no rows, no persistence.
+	 *
+	 * @param SourceInterface $source The `type: database` source.
+	 *
+	 * @return array{tables: array<int, string>, views: array<int, string>, chosen: array<int, string>}
+	 *
+	 * @throws DbalConnectionException When the source cannot be connected.
+	 *
+	 * @spec openspec/specs/dbal-virtual-registers/spec.md
+	 */
+	public function listTables(SourceInterface $source): array;
 }//end interface

@@ -5,14 +5,17 @@ import axios from '@nextcloud/axios'
  *
  * @license EUPL-1.2
  * @copyright 2026 Conduction B.V.
- * @spec openspec/changes/flow-powerful-steps-need-a-right/specs/flow-engine/spec.md#requirement-the-action-rights-are-administered-and-published
+ * @spec openspec/specs/flow-engine/spec.md#requirement-the-action-rights-are-administered-and-published
  */
 import { flushPromises, mount } from '@vue/test-utils'
+import SettingsSection from '../../../components/shared/SettingsSection.vue'
 import ActionRights, {
 	areaOf,
+	chosenGroups,
 	chosenOptions,
 	EVERYONE,
 	groupByArea,
+	saveError,
 } from './ActionRights.vue'
 import { loadNextcloudGroupsInto } from '../../../services/groupSearch.js'
 
@@ -46,7 +49,7 @@ jest.mock('@nextcloud/vue', () => {
 	}
 })
 
-const URL = '/apps/openregister/api/settings/action-rights'
+const URL = '/apps/openregister/api/v1/settings/action-rights'
 
 /**
  * The template's translator: the English text with its placeholders filled.
@@ -201,6 +204,19 @@ describe('ActionRights', () => {
 })
 
 describe('ActionRights helpers', () => {
+	it('lists the chosen group ids per right, empty when nothing is chosen', () => {
+		const actions = [{ action: 'flow.run' }, { action: 'flow.edit' }]
+		expect(chosenGroups(actions, { 'flow.run': [{ id: 'a' }, { id: EVERYONE }] })).toEqual({
+			'flow.run': ['a', EVERYONE],
+			'flow.edit': [],
+		})
+	})
+
+	it("names the server's refusal, or a general failure", () => {
+		expect(saveError({ response: { data: { error: 'No' } } })).toBe('No')
+		expect(saveError(new Error('x'))).toBe('The action rights could not be saved.')
+	})
+
 	it('puts a right under its area', () => {
 		expect(areaOf('flow.node.send-email').id).toBe('flow.node')
 		expect(areaOf('flow.create').id).toBe('flow')
@@ -241,5 +257,14 @@ describe('ActionRights helpers', () => {
 			{ id: 'gone', label: 'gone' },
 		])
 		expect(chosenOptions(undefined, options)).toEqual([])
+	})
+
+	// @spec openspec/changes/archive/2026-12-05-admin-settings-tabs/tasks.md#1-build (1.5)
+	it('is a settings section card titled Action rights, like every other section of its tab', async () => {
+		const wrapper = await mountIt()
+		const card = wrapper.findComponent(SettingsSection)
+		expect(card.exists()).toBe(true)
+		expect(card.props('name')).toBe('Action rights')
+		expect(wrapper.find('h3').exists()).toBe(false)
 	})
 })

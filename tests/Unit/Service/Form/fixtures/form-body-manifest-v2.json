@@ -1,0 +1,75 @@
+{
+	"description": "A form config with one wrong value of each kind the manifest-v2 schema judges on a form page: a live-value rule list too short, a calculate without inputs, a rule with an extra key, an empty input name, a smartPaste of the wrong type and too few fields, and a title that is not a sentinel. validateV2 is recorded by scripts/record-form-body-fixture.cjs; do not edit it by hand.",
+	"config": {
+		"title": "@notASentinel",
+		"fields": [
+			{
+				"key": "naam",
+				"type": "text",
+				"label": "Naam"
+			},
+			{
+				"key": "a",
+				"assign": []
+			},
+			{
+				"key": "b",
+				"calculate": {}
+			},
+			{
+				"key": "c",
+				"assign": [
+					{
+						"value": 1,
+						"extra": true
+					}
+				],
+				"calculate": {
+					"inputs": [
+						""
+					]
+				}
+			}
+		],
+		"smartPaste": {
+			"enabled": "yes",
+			"fields": []
+		}
+	},
+	"validateV2": {
+		"recordedFrom": "nextcloud-vue 4c0acccef99700c894d77d997b10cfd8599d9ccc src/cli/validateV2.cjs",
+		"valid": false,
+		"errors": [
+			"pages[0]/config/fields[1]/assign: must NOT have fewer than 1 items",
+			"pages[0]/config/fields[2]/calculate: must have required property 'inputs'",
+			"pages[0]/config/fields[3]/assign[0]: must NOT have additional properties",
+			"pages[0]/config/fields[3]/calculate/inputs[0]: must NOT have fewer than 1 characters",
+			"pages[0]: must match \"then\" schema",
+			"pages[0]/config/smartPaste/enabled: must be boolean",
+			"pages[0]/config/smartPaste/fields: must NOT have fewer than 1 items",
+			"pages[0]: must match \"then\" schema",
+			"pages[0]/config/title: must NOT be valid",
+			"pages[0]/config/title: must match pattern \"^@(?:me(?:\\.(?:displayName|email))?|myGroups|myTeam|now|today|monthStart|monthEnd|nextMonthStart|quarterStart|yearStart)$|^@today[+-](?:[0-9]+|\\{@config\\.[A-Za-z][A-Za-z0-9_.]*\\})d$\"",
+			"pages[0]/config/title: must match pattern \"^@resolve:[a-z][a-z0-9_-]*$|^@config\\.[A-Za-z][A-Za-z0-9_.]*\\??$\"",
+			"pages[0]/config/title: must match pattern \"^@objectId$|^@object\\.[A-Za-z][A-Za-z0-9_]*$\"",
+			"pages[0]/config/title: must match pattern \"^@object\\.[A-Za-z][A-Za-z0-9_]*\\|(?:tel|mailto|geo)$\"",
+			"pages[0]/config/title: must match pattern \"^@workspace\\.[A-Za-z][A-Za-z0-9_]*\\??$\"",
+			"pages[0]/config/title: must match pattern \"^@route\\.[A-Za-z][A-Za-z0-9_-]*$\"",
+			"pages[0]/config/title: must match pattern \"^@self\\.[A-Za-z][A-Za-z0-9_]*(?:\\.[A-Za-z][A-Za-z0-9_-]*)*$|^@ref:[A-Za-z][A-Za-z0-9_./-]*$|^@aggregate:.+$\"",
+			"pages[0]/config/title: must match pattern \"^@total$\"",
+			"pages[0]/config/title: must match pattern \"^@answer\\.[A-Za-z][A-Za-z0-9_]*$\"",
+			"pages[0]/config/title: must match pattern \"^@row\\.[A-Za-z][A-Za-z0-9_.@]*$\"",
+			"pages[0]/config/title: must match pattern \"^@subject\\.[A-Za-z][A-Za-z0-9_.]*$\"",
+			"pages[0]/config/title: must match pattern \"^@context\\.[A-Za-z][A-Za-z0-9_.]*$\"",
+			"pages[0]/config/title: must match pattern \"^@source\\.[A-Za-z][A-Za-z0-9_.@]*$\"",
+			"pages[0]/config/title: must match pattern \"^@input\\.[A-Za-z][A-Za-z0-9_]*$\"",
+			"pages[0]/config/title: must match pattern \"^@currentFiscalYear$|^@page\\.[A-Za-z][A-Za-z0-9_]*$|^@runtime(?:\\.[A-Za-z][A-Za-z0-9_]*)?$\"",
+			"pages[0]/config/title: must match a schema in anyOf",
+			"pages[0]/config/title: must match a schema in anyOf",
+			"pages[0]/config/title: must match \"then\" schema",
+			"pages[0]/config: must match \"then\" schema",
+			"pages[0]/config: must match \"else\" schema",
+			"pages[0]/config: must match \"else\" schema"
+		]
+	}
+}

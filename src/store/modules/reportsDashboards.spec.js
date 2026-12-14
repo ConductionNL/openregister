@@ -19,7 +19,7 @@ jest.mock('@nextcloud/router', () => ({
 	generateUrl: jest.fn((path) => `/index.php${path}`),
 }))
 
-const API = '/index.php/apps/openregister/api'
+const API = '/index.php/apps/openregister/api/v1'
 
 describe('reports store dashboards', () => {
 	let errSpy

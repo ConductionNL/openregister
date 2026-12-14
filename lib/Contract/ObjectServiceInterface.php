@@ -599,6 +599,13 @@ interface ObjectServiceInterface {
 	/**
 	 * Find an object without emitting audit or read events.
 	 *
+	 * Only for a read the audit trail already covers or that serves no one:
+	 * a re-read inside a write that is itself audited, a system job, or a
+	 * lookup that hands nothing on. A read whose object is served to a
+	 * caller uses find(). Every caller in lib/ is listed, with its reason, in
+	 * tests/Unit/Architecture/UnauditedReadCallersTest.php, which fails on a
+	 * new one.
+	 *
 	 * @param string                 $id            Object id, UUID or slug.
 	 * @param ObjectFindOptions|null $options       Register, schema, extend and files; render and audit are ignored.
 	 * @param bool                   $_rbac         Apply register RBAC.
@@ -646,7 +653,7 @@ interface ObjectServiceInterface {
 	 *
 	 * @return ObjectValidationVerdict `valid`, and one error per refused property with the rule that refused it.
 	 *
-	 * @spec openspec/changes/records-validate-without-saving/specs/objects-crud/spec.md#requirement-a-record-can-be-validated-without-saving-it
+	 * @spec openspec/specs/objects-crud/spec.md#requirement-a-record-can-be-validated-without-saving-it
 	 */
 	public function validateObject(array $object, string|int $register, string|int $schema, ?string $id=null): ObjectValidationVerdict;
 

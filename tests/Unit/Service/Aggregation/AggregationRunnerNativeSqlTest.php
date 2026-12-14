@@ -19,7 +19,7 @@
 
 declare(strict_types=1);
 
-namespace Unit\Service\Aggregation;
+namespace OCA\OpenRegister\Tests\Unit\Service\Aggregation;
 
 use Doctrine\DBAL\Platforms\MySQLPlatform;
 use Doctrine\DBAL\Platforms\OraclePlatform;
@@ -77,7 +77,11 @@ class AggregationRunnerNativeSqlTest extends TestCase {
 			'pg sum scalar string'             => ['platform' => 'postgres', 'metric' => 'sum', 'field' => 'amount', 'rows' => [['agg' => '12.5']]],
 			'pg avg scalar null'               => ['platform' => 'postgres', 'metric' => 'avg', 'field' => 'amount', 'rows' => [['agg' => null]]],
 			'pg max scalar float'              => ['platform' => 'postgres', 'metric' => 'max', 'field' => 'amount', 'rows' => [['agg' => 4.0]]],
-			'mysql scalar refused'             => ['platform' => 'mysql'],
+			'mysql count scalar'               => ['platform' => 'mysql', 'rows' => [['agg' => '7']]],
+			'mysql sum scalar string'          => ['platform' => 'mysql', 'metric' => 'sum', 'field' => 'amount', 'rows' => [['agg' => '12.5']]],
+			'sqlite count scalar'              => ['platform' => 'sqlite', 'rows' => [['agg' => '3']]],
+			'mysql boolean binds as integer'   => ['platform' => 'mysql', 'filter' => ['isDraft' => true, 'flag' => ['ne' => false]], 'rows' => [['agg' => '2']]],
+			'pg boolean binds as text'         => ['platform' => 'postgres', 'filter' => ['isDraft' => true, 'flag' => ['ne' => false]], 'rows' => [['agg' => '2']]],
 			'unknown platform refused'         => ['platform' => 'unknown'],
 			'unsupported metric refused'       => ['platform' => 'postgres', 'metric' => 'median', 'field' => 'amount'],
 			'value metric without field'       => ['platform' => 'postgres', 'metric' => 'sum', 'field' => ''],
@@ -190,6 +194,61 @@ class AggregationRunnerNativeSqlTest extends TestCase {
 	}//end casesWithExpectations()
 
 	/**
+	 * The transaction calls the runner made on the connection, in order.
+	 *
+	 * @var \ArrayObject<int, string>
+	 */
+	private \ArrayObject $transactions;
+
+	/**
+	 * A fresh transaction log per test.
+	 *
+	 * @return void
+	 */
+	protected function setUp(): void {
+		parent::setUp();
+		$this->transactions = new \ArrayObject();
+	}//end setUp()
+
+	/**
+	 * Inside a caller's transaction a failing native query rolls back to its own
+	 * savepoint, so the caller's transaction (an import) is not left aborted on
+	 * PostgreSQL, and the PHP path takes over.
+	 *
+	 * @return void
+	 */
+	public function testAFailingQueryInsideATransactionRollsBackToItsSavepoint(): void {
+		$recorded = $this->runCase(case: ['platform' => 'postgres', 'prepareFails' => true, 'inTransaction' => true]);
+
+		$this->assertNull($recorded['result']);
+		$this->assertSame(['begin', 'rollBack'], $this->transactions->getArrayCopy());
+	}//end testAFailingQueryInsideATransactionRollsBackToItsSavepoint()
+
+	/**
+	 * Inside a caller's transaction a native query that runs releases its savepoint.
+	 *
+	 * @return void
+	 */
+	public function testASucceedingQueryInsideATransactionReleasesItsSavepoint(): void {
+		$recorded = $this->runCase(case: ['platform' => 'postgres', 'rows' => [['agg' => 3]], 'inTransaction' => true]);
+
+		$this->assertSame(['value' => 3], $recorded['result']);
+		$this->assertSame(['begin', 'commit'], $this->transactions->getArrayCopy());
+	}//end testASucceedingQueryInsideATransactionReleasesItsSavepoint()
+
+	/**
+	 * Outside a transaction no savepoint is opened: a failing query has nothing to abort.
+	 *
+	 * @return void
+	 */
+	public function testOutsideATransactionNoSavepointIsOpened(): void {
+		$recorded = $this->runCase(case: ['platform' => 'postgres', 'prepareFails' => true]);
+
+		$this->assertNull($recorded['result']);
+		$this->assertSame([], $this->transactions->getArrayCopy());
+	}//end testOutsideATransactionNoSavepointIsOpened()
+
+	/**
 	 * The native path answers each case exactly as recorded.
 	 *
 	 * @param array<string, mixed> $case     The case
@@ -252,6 +311,17 @@ class AggregationRunnerNativeSqlTest extends TestCase {
 		];
 		$db        = $this->createMock(IDBConnection::class);
 		$db->method('getDatabasePlatform')->willReturn($this->createMock($platforms[$case['platform']]));
+		$db->method('inTransaction')->willReturn(($case['inTransaction'] ?? false) === true);
+		$transactions = $this->transactions;
+		$db->method('beginTransaction')->willReturnCallback(static function () use ($transactions): void {
+			$transactions[] = 'begin';
+		});
+		$db->method('commit')->willReturnCallback(static function () use ($transactions): void {
+			$transactions[] = 'commit';
+		});
+		$db->method('rollBack')->willReturnCallback(static function () use ($transactions): void {
+			$transactions[] = 'rollBack';
+		});
 		$db->method('prepare')->willReturnCallback(
 			function (string $sql) use ($case, $statements): IPreparedStatement {
 				if (($case['prepareFails'] ?? false) === true) {

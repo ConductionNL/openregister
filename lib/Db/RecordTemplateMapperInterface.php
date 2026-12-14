@@ -43,7 +43,7 @@ interface RecordTemplateMapperInterface {
 	 *
 	 * @throws DoesNotExistException When no template has that uuid.
 	 *
-	 * @spec openspec/changes/records-saved-templates/specs/record-templates/spec.md#requirement-a-user-can-save-and-share-a-named-record-template
+	 * @spec openspec/specs/record-templates/spec.md#requirement-a-user-can-save-and-share-a-named-record-template
 	 */
 	public function findByUuid(string $uuid): RecordTemplate;
 
@@ -56,7 +56,7 @@ interface RecordTemplateMapperInterface {
 	 *
 	 * @return RecordTemplate[] The candidates, newest first.
 	 *
-	 * @spec openspec/changes/records-saved-templates/specs/record-templates/spec.md#requirement-a-user-can-save-and-share-a-named-record-template
+	 * @spec openspec/specs/record-templates/spec.md#requirement-a-user-can-save-and-share-a-named-record-template
 	 */
 	public function findCandidates(string $userId, ?ListQuery $query=null): array;
 
@@ -67,7 +67,7 @@ interface RecordTemplateMapperInterface {
 	 *
 	 * @return RecordTemplate The stored template.
 	 *
-	 * @spec openspec/changes/records-saved-templates/specs/record-templates/spec.md#requirement-a-user-can-save-and-share-a-named-record-template
+	 * @spec openspec/specs/record-templates/spec.md#requirement-a-user-can-save-and-share-a-named-record-template
 	 */
 	public function insert(Entity $entity): RecordTemplate;
 
@@ -78,7 +78,7 @@ interface RecordTemplateMapperInterface {
 	 *
 	 * @return RecordTemplate The stored template.
 	 *
-	 * @spec openspec/changes/records-saved-templates/specs/record-templates/spec.md#requirement-a-user-can-save-and-share-a-named-record-template
+	 * @spec openspec/specs/record-templates/spec.md#requirement-a-user-can-save-and-share-a-named-record-template
 	 */
 	public function update(Entity $entity): RecordTemplate;
 
@@ -89,7 +89,7 @@ interface RecordTemplateMapperInterface {
 	 *
 	 * @return Entity The deleted template.
 	 *
-	 * @spec openspec/changes/records-saved-templates/specs/record-templates/spec.md#requirement-a-user-can-save-and-share-a-named-record-template
+	 * @spec openspec/specs/record-templates/spec.md#requirement-a-user-can-save-and-share-a-named-record-template
 	 */
 	public function delete(Entity $entity): Entity;
 }//end interface

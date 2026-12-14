@@ -6,7 +6,7 @@
  * SPDX-License-Identifier: EUPL-1.2
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
  *
- * @spec openspec/changes/modelling-type-catalogue-metadata/specs/schema-catalogue-metadata/spec.md
+ * @spec openspec/specs/schema-catalogue-metadata/spec.md
  */
 
 declare(strict_types=1);
@@ -156,6 +156,18 @@ final class SchemasControllerCatalogueTest extends TestCase {
 
 		$this->assertSame(400, $response->getStatus());
 		$this->assertSame('classification', $response->getData()['field']);
+	}
+
+	public function testFiltersGivenAsSomethingOtherThanAFormAreDropped(): void {
+		// `?filters=classification` reaches the controller as a string. It names
+		// no filter, so the list is unfiltered rather than refused or passed on
+		// as a string the mapper cannot read.
+		$this->params = ['filters' => 'classification'];
+		$this->schemas->expects($this->once())->method('findAll')
+			->with($this->anything(), $this->anything(), [])
+			->willReturn([]);
+
+		$this->assertSame(200, $this->controller()->index()->getStatus());
 	}
 
 	public function testOtherFiltersPassAsBefore(): void {

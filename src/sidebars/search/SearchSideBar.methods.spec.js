@@ -9,6 +9,7 @@
  */
 import SearchSideBar from './SearchSideBar.vue'
 
+jest.mock('@nextcloud/dialogs', () => ({ showError: jest.fn(), showSuccess: jest.fn() }))
 jest.mock('@conduction/nextcloud-vue', () => ({ CnIndexSidebar: {} }))
 jest.mock('@nextcloud/l10n', () => ({ translate: (app, text) => text }))
 jest.mock('@nextcloud/router', () => ({ generateUrl: (path) => path }))
@@ -118,12 +119,12 @@ describe('SearchSideBar store events', () => {
 	it('splits the typed search into terms and refetches', () => {
 		const vm = sidebar()
 		vm.onSearchInput('  foo   bar ')
-		expect(objectStore.updateSearchParams).toHaveBeenCalledWith({ search: '  foo   bar ' })
+		expect(objectStore.updateSearchParams).toHaveBeenCalledWith({ _search: '  foo   bar ' })
 		expect(vm.searchTerms).toEqual(['foo', 'bar'])
 		expect(objectStore.refetchSearchCollection).toHaveBeenCalled()
 
 		vm.onSearchInput(null)
-		expect(objectStore.updateSearchParams).toHaveBeenLastCalledWith({ search: '' })
+		expect(objectStore.updateSearchParams).toHaveBeenLastCalledWith({ _search: '' })
 		expect(vm.searchTerms).toEqual([])
 	})
 
@@ -191,18 +192,36 @@ describe('SearchSideBar register and schema selection', () => {
 		expect(objectStore.setSearchParams).toHaveBeenCalledWith({
 			register: 1,
 			schema: 5,
-			search: 'a b',
+			_search: 'a b',
 			filters: { x: ['y'] },
 			_extend: ['@self.can'],
 		})
 		expect(objectStore.refetchSearchCollection).toHaveBeenCalled()
 	})
 
+	it('asks the facets of the facetable properties with the list, so the Filters selects have options', () => {
+		registerStore.registerList = [{ id: 1, title: 'R' }]
+		schemaStore.schemaList = [{
+			id: 5,
+			title: 'S',
+			properties: { title: { type: 'string' }, status: { type: 'string', facetable: true }, wijk: { type: 'string', facetable: true }, note: { type: 'string', facetable: false } },
+		}]
+		sidebar({ selectedRegisters: [1], selectedSchemas: [5] }).syncSearchParamsAndRefetch()
+		expect(objectStore.setSearchParams).toHaveBeenCalledWith(expect.objectContaining({ schema: 5, _facets: 'status,wijk' }))
+	})
+
+	it('asks no facets for a schema without facetable properties', () => {
+		registerStore.registerList = [{ id: 1, title: 'R' }]
+		schemaStore.schemaList = [{ id: 5, title: 'S', properties: { title: { type: 'string' } } }]
+		sidebar({ selectedRegisters: [1], selectedSchemas: [5] }).syncSearchParamsAndRefetch()
+		expect(objectStore.setSearchParams.mock.calls.at(-1)[0]).not.toHaveProperty('_facets')
+	})
+
 	it('clears the register and schema items without a selection', () => {
 		sidebar().syncSearchParamsAndRefetch()
 		expect(registerStore.setRegisterItem).toHaveBeenCalledWith(null)
 		expect(schemaStore.setSchemaItem).toHaveBeenCalledWith(null)
-		expect(objectStore.setSearchParams).toHaveBeenCalledWith(expect.objectContaining({ register: null, schema: null, search: '' }))
+		expect(objectStore.setSearchParams).toHaveBeenCalledWith(expect.objectContaining({ register: null, schema: null, _search: '' }))
 	})
 })
 

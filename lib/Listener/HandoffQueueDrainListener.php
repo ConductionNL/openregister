@@ -28,7 +28,7 @@
  *
  * @link https://OpenRegister.app
  *
- * @spec openspec/changes/semantic-object-handoff-engine/specs/semantic-object-handoff/spec.md
+ * @spec openspec/specs/semantic-object-handoff/spec.md
  */
 
 declare(strict_types=1);
@@ -37,7 +37,8 @@ namespace OCA\OpenRegister\Listener;
 
 use OCA\OpenRegister\Event\SchemaCreatedEvent;
 use OCA\OpenRegister\Event\SchemaUpdatedEvent;
-use OCA\OpenRegister\Service\Handoff\HandoffServiceInterface;
+use OCA\OpenRegister\Kernel\Contracts\Integrations\HandoffQueueDrainListenerInterface;
+use OCA\OpenRegister\Kernel\Contracts\Integrations\ParkedHandoffDrainInterface;
 use OCP\App\Events\AppEnableEvent;
 use OCP\EventDispatcher\Event;
 use OCP\EventDispatcher\IEventListener;
@@ -48,18 +49,18 @@ use Psr\Log\LoggerInterface;
  *
  * @template-implements IEventListener<SchemaCreatedEvent|SchemaUpdatedEvent|AppEnableEvent>
  *
- * @spec openspec/changes/semantic-object-handoff-engine/specs/semantic-object-handoff/spec.md
+ * @spec openspec/specs/semantic-object-handoff/spec.md
  *   (Scenario: No provider installed, queue mode)
  */
-class HandoffQueueDrainListener implements IEventListener {
+class HandoffQueueDrainListener implements IEventListener, HandoffQueueDrainListenerInterface {
 	/**
 	 * Constructor.
 	 *
-	 * @param HandoffServiceInterface $handoffService The handoff engine (drain surface).
+	 * @param ParkedHandoffDrainInterface $handoffService The handoff engine (drain surface).
 	 * @param LoggerInterface $logger Structured logging.
 	 */
 	public function __construct(
-		private readonly HandoffServiceInterface $handoffService,
+		private readonly ParkedHandoffDrainInterface $handoffService,
 		private readonly LoggerInterface $logger,
 	) {
 
@@ -77,7 +78,7 @@ class HandoffQueueDrainListener implements IEventListener {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/semantic-object-handoff-engine/specs/semantic-object-handoff/spec.md
+	 * @spec openspec/specs/semantic-object-handoff/spec.md
 	 *   (Scenario: No provider installed, queue mode)
 	 */
 	public function handle(Event $event): void {

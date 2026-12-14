@@ -18,7 +18,7 @@ declare(strict_types=1);
  * @spec openspec/changes/add-archival-annotation-support/tasks.md#task-3.5
  */
 
-namespace Unit\Service\Archival;
+namespace OCA\OpenRegister\Tests\Unit\Service\Archival;
 
 use OCA\OpenRegister\Db\Schema;
 use OCA\OpenRegister\Exception\ArchivalImmutableException;

@@ -1,0 +1,1267 @@
+{
+	"info": {
+		"name": "OpenRegister scoped API token",
+		"description": "scoped-api-tokens 4.2b: a real app password with a grant, against a live instance. A non-admin user (holder, seeded by tests/e2e/ci/seed.sh) issues an app password, grants it read on one default-open schema, lists and reads the administrator's rows with it, is refused every write and every other schema, and after a widened grant writes one row whose audit entry names the token as actorVia. Hermetic: creates and removes its own register, schemas and app password.",
+		"schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+	},
+	"auth": {
+		"type": "basic",
+		"basic": [
+			{
+				"key": "username",
+				"value": "{{username}}",
+				"type": "string"
+			},
+			{
+				"key": "password",
+				"value": "{{password}}",
+				"type": "string"
+			}
+		]
+	},
+	"item": [
+		{
+			"name": "Setup: schema in the grant's reach",
+			"event": [
+				{
+					"listen": "prerequest",
+					"script": {
+						"type": "text/javascript",
+						"exec": [
+							"if (!pm.collectionVariables.get('run')) { pm.collectionVariables.set('run', Date.now().toString(36)); }"
+						]
+					}
+				},
+				{
+					"listen": "test",
+					"script": {
+						"type": "text/javascript",
+						"exec": [
+							"pm.test('created', () => pm.expect(pm.response.code).to.be.oneOf([200, 201]));",
+							"pm.collectionVariables.set('schema_in', pm.response.json().id);"
+						]
+					}
+				}
+			],
+			"request": {
+				"method": "POST",
+				"header": [
+					{
+						"key": "Accept",
+						"value": "application/json"
+					},
+					{
+						"key": "OCS-APIRequest",
+						"value": "true"
+					},
+					{
+						"key": "Content-Type",
+						"value": "application/json"
+					}
+				],
+				"url": "{{base_url}}/index.php/apps/openregister/api/schemas",
+				"auth": {
+					"type": "basic",
+					"basic": [
+						{
+							"key": "username",
+							"value": "{{username}}",
+							"type": "string"
+						},
+						{
+							"key": "password",
+							"value": "{{password}}",
+							"type": "string"
+						}
+					]
+				},
+				"body": {
+					"mode": "raw",
+					"raw": "{\"title\":\"Token levering {{run}}\",\"slug\":\"token-levering-{{run}}\",\"properties\":{\"title\":{\"type\":\"string\"}}}"
+				}
+			}
+		},
+		{
+			"name": "Setup: schema outside the grant's reach",
+			"event": [
+				{
+					"listen": "test",
+					"script": {
+						"type": "text/javascript",
+						"exec": [
+							"pm.test('created', () => pm.expect(pm.response.code).to.be.oneOf([200, 201]));",
+							"pm.collectionVariables.set('schema_out', pm.response.json().id);"
+						]
+					}
+				}
+			],
+			"request": {
+				"method": "POST",
+				"header": [
+					{
+						"key": "Accept",
+						"value": "application/json"
+					},
+					{
+						"key": "OCS-APIRequest",
+						"value": "true"
+					},
+					{
+						"key": "Content-Type",
+						"value": "application/json"
+					}
+				],
+				"url": "{{base_url}}/index.php/apps/openregister/api/schemas",
+				"auth": {
+					"type": "basic",
+					"basic": [
+						{
+							"key": "username",
+							"value": "{{username}}",
+							"type": "string"
+						},
+						{
+							"key": "password",
+							"value": "{{password}}",
+							"type": "string"
+						}
+					]
+				},
+				"body": {
+					"mode": "raw",
+					"raw": "{\"title\":\"Token contract {{run}}\",\"slug\":\"token-contract-{{run}}\",\"properties\":{\"title\":{\"type\":\"string\"}}}"
+				}
+			}
+		},
+		{
+			"name": "Setup: register",
+			"event": [
+				{
+					"listen": "test",
+					"script": {
+						"type": "text/javascript",
+						"exec": [
+							"pm.test('created', () => pm.expect(pm.response.code).to.be.oneOf([200, 201]));",
+							"pm.collectionVariables.set('register_id', pm.response.json().id);"
+						]
+					}
+				}
+			],
+			"request": {
+				"method": "POST",
+				"header": [
+					{
+						"key": "Accept",
+						"value": "application/json"
+					},
+					{
+						"key": "OCS-APIRequest",
+						"value": "true"
+					},
+					{
+						"key": "Content-Type",
+						"value": "application/json"
+					}
+				],
+				"url": "{{base_url}}/index.php/apps/openregister/api/registers",
+				"auth": {
+					"type": "basic",
+					"basic": [
+						{
+							"key": "username",
+							"value": "{{username}}",
+							"type": "string"
+						},
+						{
+							"key": "password",
+							"value": "{{password}}",
+							"type": "string"
+						}
+					]
+				},
+				"body": {
+					"mode": "raw",
+					"raw": "{\"title\":\"Token register {{run}}\",\"slug\":\"token-register-{{run}}\",\"schemas\":[{{schema_in}},{{schema_out}}]}"
+				}
+			}
+		},
+		{
+			"name": "Setup: an administrator's row",
+			"event": [
+				{
+					"listen": "test",
+					"script": {
+						"type": "text/javascript",
+						"exec": [
+							"pm.test('created', () => pm.expect(pm.response.code).to.be.oneOf([200, 201]));",
+							"pm.collectionVariables.set('admin_row', pm.response.json().id);"
+						]
+					}
+				}
+			],
+			"request": {
+				"method": "POST",
+				"header": [
+					{
+						"key": "Accept",
+						"value": "application/json"
+					},
+					{
+						"key": "OCS-APIRequest",
+						"value": "true"
+					},
+					{
+						"key": "Content-Type",
+						"value": "application/json"
+					}
+				],
+				"url": "{{base_url}}/index.php/apps/openregister/api/objects/{{register_id}}/{{schema_in}}",
+				"auth": {
+					"type": "basic",
+					"basic": [
+						{
+							"key": "username",
+							"value": "{{username}}",
+							"type": "string"
+						},
+						{
+							"key": "password",
+							"value": "{{password}}",
+							"type": "string"
+						}
+					]
+				},
+				"body": {
+					"mode": "raw",
+					"raw": "{\"title\":\"levering van beheer\"}"
+				}
+			}
+		},
+		{
+			"name": "Setup: the holder's own row",
+			"event": [
+				{
+					"listen": "test",
+					"script": {
+						"type": "text/javascript",
+						"exec": [
+							"pm.test('created', () => pm.expect(pm.response.code).to.be.oneOf([200, 201]));",
+							"pm.collectionVariables.set('own_row', pm.response.json().id);"
+						]
+					}
+				}
+			],
+			"request": {
+				"method": "POST",
+				"header": [
+					{
+						"key": "Accept",
+						"value": "application/json"
+					},
+					{
+						"key": "OCS-APIRequest",
+						"value": "true"
+					},
+					{
+						"key": "Content-Type",
+						"value": "application/json"
+					}
+				],
+				"url": "{{base_url}}/index.php/apps/openregister/api/objects/{{register_id}}/{{schema_in}}",
+				"auth": {
+					"type": "basic",
+					"basic": [
+						{
+							"key": "username",
+							"value": "{{holder}}",
+							"type": "string"
+						},
+						{
+							"key": "password",
+							"value": "{{holder_password}}",
+							"type": "string"
+						}
+					]
+				},
+				"body": {
+					"mode": "raw",
+					"raw": "{\"title\":\"eigen levering\"}"
+				}
+			}
+		},
+		{
+			"name": "Setup: a row outside the reach",
+			"event": [
+				{
+					"listen": "test",
+					"script": {
+						"type": "text/javascript",
+						"exec": [
+							"pm.test('created', () => pm.expect(pm.response.code).to.be.oneOf([200, 201]));"
+						]
+					}
+				}
+			],
+			"request": {
+				"method": "POST",
+				"header": [
+					{
+						"key": "Accept",
+						"value": "application/json"
+					},
+					{
+						"key": "OCS-APIRequest",
+						"value": "true"
+					},
+					{
+						"key": "Content-Type",
+						"value": "application/json"
+					}
+				],
+				"url": "{{base_url}}/index.php/apps/openregister/api/objects/{{register_id}}/{{schema_out}}",
+				"auth": {
+					"type": "basic",
+					"basic": [
+						{
+							"key": "username",
+							"value": "{{username}}",
+							"type": "string"
+						},
+						{
+							"key": "password",
+							"value": "{{password}}",
+							"type": "string"
+						}
+					]
+				},
+				"body": {
+					"mode": "raw",
+					"raw": "{\"title\":\"een contract\"}"
+				}
+			}
+		},
+		{
+			"name": "Token: Nextcloud issues an app password",
+			"event": [
+				{
+					"listen": "test",
+					"script": {
+						"type": "text/javascript",
+						"exec": [
+							"pm.test('issued', () => pm.expect(pm.response.code).to.equal(200));",
+							"pm.collectionVariables.set('app_password', pm.response.json().ocs.data.apppassword);"
+						]
+					}
+				}
+			],
+			"request": {
+				"method": "GET",
+				"header": [
+					{
+						"key": "Accept",
+						"value": "application/json"
+					},
+					{
+						"key": "OCS-APIRequest",
+						"value": "true"
+					},
+					{
+						"key": "Content-Type",
+						"value": "application/json"
+					}
+				],
+				"url": "{{base_url}}/ocs/v2.php/core/getapppassword?format=json",
+				"auth": {
+					"type": "basic",
+					"basic": [
+						{
+							"key": "username",
+							"value": "{{holder}}",
+							"type": "string"
+						},
+						{
+							"key": "password",
+							"value": "{{holder_password}}",
+							"type": "string"
+						}
+					]
+				}
+			}
+		},
+		{
+			"name": "Token: resolve it to its token id",
+			"event": [
+				{
+					"listen": "test",
+					"script": {
+						"type": "text/javascript",
+						"exec": [
+							"pm.test('resolved', () => pm.expect(pm.response.code).to.equal(200));",
+							"pm.collectionVariables.set('token_id', pm.response.json().tokenId);"
+						]
+					}
+				}
+			],
+			"request": {
+				"method": "POST",
+				"header": [
+					{
+						"key": "Accept",
+						"value": "application/json"
+					},
+					{
+						"key": "OCS-APIRequest",
+						"value": "true"
+					},
+					{
+						"key": "Content-Type",
+						"value": "application/json"
+					}
+				],
+				"url": "{{base_url}}/index.php/apps/openregister/api/tokens/grants/resolve",
+				"auth": {
+					"type": "basic",
+					"basic": [
+						{
+							"key": "username",
+							"value": "{{holder}}",
+							"type": "string"
+						},
+						{
+							"key": "password",
+							"value": "{{holder_password}}",
+							"type": "string"
+						}
+					]
+				},
+				"body": {
+					"mode": "raw",
+					"raw": "{\"password\":\"{{app_password}}\"}"
+				}
+			}
+		},
+		{
+			"name": "Token: grant read on one schema for thirty days",
+			"event": [
+				{
+					"listen": "prerequest",
+					"script": {
+						"type": "text/javascript",
+						"exec": [
+							"pm.collectionVariables.set('expires_at', new Date(Date.now() + 30 * 86400000).toISOString().replace(/\\.\\d{3}Z$/, 'Z'));"
+						]
+					}
+				},
+				{
+					"listen": "test",
+					"script": {
+						"type": "text/javascript",
+						"exec": [
+							"pm.test('granted', () => pm.expect(pm.response.code).to.equal(200));",
+							"pm.test('read only', () => pm.expect(pm.response.json().grant.verbs).to.eql(['read']));"
+						]
+					}
+				}
+			],
+			"request": {
+				"method": "PUT",
+				"header": [
+					{
+						"key": "Accept",
+						"value": "application/json"
+					},
+					{
+						"key": "OCS-APIRequest",
+						"value": "true"
+					},
+					{
+						"key": "Content-Type",
+						"value": "application/json"
+					}
+				],
+				"url": "{{base_url}}/index.php/apps/openregister/api/tokens/{{token_id}}/grant",
+				"auth": {
+					"type": "basic",
+					"basic": [
+						{
+							"key": "username",
+							"value": "{{holder}}",
+							"type": "string"
+						},
+						{
+							"key": "password",
+							"value": "{{holder_password}}",
+							"type": "string"
+						}
+					]
+				},
+				"body": {
+					"mode": "raw",
+					"raw": "{\"grant\":{\"verbs\":[\"read\"],\"schemas\":[\"token-levering-{{run}}\"],\"expiresAt\":\"{{expires_at}}\"}}"
+				}
+			}
+		},
+		{
+			"name": "Token: whoami names the token",
+			"event": [
+				{
+					"listen": "test",
+					"script": {
+						"type": "text/javascript",
+						"exec": [
+							"pm.test('answered', () => pm.expect(pm.response.code).to.equal(200));",
+							"const body = pm.response.json();",
+							"pm.test('the holder is the user', () => pm.expect(body.user).to.equal(pm.collectionVariables.get('holder')));",
+							"pm.test('actorVia is set', () => pm.expect(body.actorVia).to.be.a('string').and.not.empty);",
+							"pm.collectionVariables.set('actor_via', body.actorVia);"
+						]
+					}
+				}
+			],
+			"request": {
+				"method": "GET",
+				"header": [
+					{
+						"key": "Accept",
+						"value": "application/json"
+					},
+					{
+						"key": "OCS-APIRequest",
+						"value": "true"
+					},
+					{
+						"key": "Content-Type",
+						"value": "application/json"
+					}
+				],
+				"url": "{{base_url}}/index.php/apps/openregister/api/whoami",
+				"auth": {
+					"type": "basic",
+					"basic": [
+						{
+							"key": "username",
+							"value": "{{holder}}",
+							"type": "string"
+						},
+						{
+							"key": "password",
+							"value": "{{app_password}}",
+							"type": "string"
+						}
+					]
+				}
+			}
+		},
+		{
+			"name": "Token: lists both rows of a default-open schema",
+			"event": [
+				{
+					"listen": "test",
+					"script": {
+						"type": "text/javascript",
+						"exec": [
+							"pm.test('listed', () => pm.expect(pm.response.code).to.equal(200));",
+							"pm.test('the administrator\\'s row is there too', () => pm.expect(Number(pm.response.json().total)).to.equal(2));"
+						]
+					}
+				}
+			],
+			"request": {
+				"method": "GET",
+				"header": [
+					{
+						"key": "Accept",
+						"value": "application/json"
+					},
+					{
+						"key": "OCS-APIRequest",
+						"value": "true"
+					},
+					{
+						"key": "Content-Type",
+						"value": "application/json"
+					}
+				],
+				"url": "{{base_url}}/index.php/apps/openregister/api/objects/{{register_id}}/{{schema_in}}",
+				"auth": {
+					"type": "basic",
+					"basic": [
+						{
+							"key": "username",
+							"value": "{{holder}}",
+							"type": "string"
+						},
+						{
+							"key": "password",
+							"value": "{{app_password}}",
+							"type": "string"
+						}
+					]
+				}
+			}
+		},
+		{
+			"name": "Token: reads the administrator's row",
+			"event": [
+				{
+					"listen": "test",
+					"script": {
+						"type": "text/javascript",
+						"exec": [
+							"pm.test('read', () => pm.expect(pm.response.code).to.equal(200));"
+						]
+					}
+				}
+			],
+			"request": {
+				"method": "GET",
+				"header": [
+					{
+						"key": "Accept",
+						"value": "application/json"
+					},
+					{
+						"key": "OCS-APIRequest",
+						"value": "true"
+					},
+					{
+						"key": "Content-Type",
+						"value": "application/json"
+					}
+				],
+				"url": "{{base_url}}/index.php/apps/openregister/api/objects/{{register_id}}/{{schema_in}}/{{admin_row}}",
+				"auth": {
+					"type": "basic",
+					"basic": [
+						{
+							"key": "username",
+							"value": "{{holder}}",
+							"type": "string"
+						},
+						{
+							"key": "password",
+							"value": "{{app_password}}",
+							"type": "string"
+						}
+					]
+				}
+			}
+		},
+		{
+			"name": "Token: refused a create",
+			"event": [
+				{
+					"listen": "test",
+					"script": {
+						"type": "text/javascript",
+						"exec": [
+							"pm.test('refused', () => pm.expect(pm.response.code).to.equal(403));"
+						]
+					}
+				}
+			],
+			"request": {
+				"method": "POST",
+				"header": [
+					{
+						"key": "Accept",
+						"value": "application/json"
+					},
+					{
+						"key": "OCS-APIRequest",
+						"value": "true"
+					},
+					{
+						"key": "Content-Type",
+						"value": "application/json"
+					}
+				],
+				"url": "{{base_url}}/index.php/apps/openregister/api/objects/{{register_id}}/{{schema_in}}",
+				"auth": {
+					"type": "basic",
+					"basic": [
+						{
+							"key": "username",
+							"value": "{{holder}}",
+							"type": "string"
+						},
+						{
+							"key": "password",
+							"value": "{{app_password}}",
+							"type": "string"
+						}
+					]
+				},
+				"body": {
+					"mode": "raw",
+					"raw": "{\"title\":\"nieuw\"}"
+				}
+			}
+		},
+		{
+			"name": "Token: refused an update",
+			"event": [
+				{
+					"listen": "test",
+					"script": {
+						"type": "text/javascript",
+						"exec": [
+							"pm.test('refused, even on its own row', () => pm.expect(pm.response.code).to.equal(403));"
+						]
+					}
+				}
+			],
+			"request": {
+				"method": "PUT",
+				"header": [
+					{
+						"key": "Accept",
+						"value": "application/json"
+					},
+					{
+						"key": "OCS-APIRequest",
+						"value": "true"
+					},
+					{
+						"key": "Content-Type",
+						"value": "application/json"
+					}
+				],
+				"url": "{{base_url}}/index.php/apps/openregister/api/objects/{{register_id}}/{{schema_in}}/{{own_row}}",
+				"auth": {
+					"type": "basic",
+					"basic": [
+						{
+							"key": "username",
+							"value": "{{holder}}",
+							"type": "string"
+						},
+						{
+							"key": "password",
+							"value": "{{app_password}}",
+							"type": "string"
+						}
+					]
+				},
+				"body": {
+					"mode": "raw",
+					"raw": "{\"title\":\"gewijzigd\"}"
+				}
+			}
+		},
+		{
+			"name": "Token: refused a delete",
+			"event": [
+				{
+					"listen": "test",
+					"script": {
+						"type": "text/javascript",
+						"exec": [
+							"pm.test('refused', () => pm.expect(pm.response.code).to.equal(403));"
+						]
+					}
+				}
+			],
+			"request": {
+				"method": "DELETE",
+				"header": [
+					{
+						"key": "Accept",
+						"value": "application/json"
+					},
+					{
+						"key": "OCS-APIRequest",
+						"value": "true"
+					},
+					{
+						"key": "Content-Type",
+						"value": "application/json"
+					}
+				],
+				"url": "{{base_url}}/index.php/apps/openregister/api/objects/{{register_id}}/{{schema_in}}/{{admin_row}}",
+				"auth": {
+					"type": "basic",
+					"basic": [
+						{
+							"key": "username",
+							"value": "{{holder}}",
+							"type": "string"
+						},
+						{
+							"key": "password",
+							"value": "{{app_password}}",
+							"type": "string"
+						}
+					]
+				}
+			}
+		},
+		{
+			"name": "Token: reaches nothing outside its schemas",
+			"event": [
+				{
+					"listen": "test",
+					"script": {
+						"type": "text/javascript",
+						"exec": [
+							"pm.test('nothing reached', () => {",
+							"  if (pm.response.code === 200) { pm.expect(Number(pm.response.json().total)).to.equal(0); }",
+							"  else { pm.expect(pm.response.code).to.be.oneOf([403, 404]); }",
+							"});"
+						]
+					}
+				}
+			],
+			"request": {
+				"method": "GET",
+				"header": [
+					{
+						"key": "Accept",
+						"value": "application/json"
+					},
+					{
+						"key": "OCS-APIRequest",
+						"value": "true"
+					},
+					{
+						"key": "Content-Type",
+						"value": "application/json"
+					}
+				],
+				"url": "{{base_url}}/index.php/apps/openregister/api/objects/{{register_id}}/{{schema_out}}",
+				"auth": {
+					"type": "basic",
+					"basic": [
+						{
+							"key": "username",
+							"value": "{{holder}}",
+							"type": "string"
+						},
+						{
+							"key": "password",
+							"value": "{{app_password}}",
+							"type": "string"
+						}
+					]
+				}
+			}
+		},
+		{
+			"name": "Token: grant widened to read and update",
+			"event": [
+				{
+					"listen": "test",
+					"script": {
+						"type": "text/javascript",
+						"exec": [
+							"pm.test('granted', () => pm.expect(pm.response.code).to.equal(200));"
+						]
+					}
+				}
+			],
+			"request": {
+				"method": "PUT",
+				"header": [
+					{
+						"key": "Accept",
+						"value": "application/json"
+					},
+					{
+						"key": "OCS-APIRequest",
+						"value": "true"
+					},
+					{
+						"key": "Content-Type",
+						"value": "application/json"
+					}
+				],
+				"url": "{{base_url}}/index.php/apps/openregister/api/tokens/{{token_id}}/grant",
+				"auth": {
+					"type": "basic",
+					"basic": [
+						{
+							"key": "username",
+							"value": "{{holder}}",
+							"type": "string"
+						},
+						{
+							"key": "password",
+							"value": "{{holder_password}}",
+							"type": "string"
+						}
+					]
+				},
+				"body": {
+					"mode": "raw",
+					"raw": "{\"grant\":{\"verbs\":[\"read\",\"update\"],\"schemas\":[\"token-levering-{{run}}\"],\"expiresAt\":\"{{expires_at}}\"}}"
+				}
+			}
+		},
+		{
+			"name": "Token: updates its holder's row",
+			"event": [
+				{
+					"listen": "test",
+					"script": {
+						"type": "text/javascript",
+						"exec": [
+							"pm.test('updated', () => pm.expect(pm.response.code).to.equal(200));"
+						]
+					}
+				}
+			],
+			"request": {
+				"method": "PUT",
+				"header": [
+					{
+						"key": "Accept",
+						"value": "application/json"
+					},
+					{
+						"key": "OCS-APIRequest",
+						"value": "true"
+					},
+					{
+						"key": "Content-Type",
+						"value": "application/json"
+					}
+				],
+				"url": "{{base_url}}/index.php/apps/openregister/api/objects/{{register_id}}/{{schema_in}}/{{own_row}}",
+				"auth": {
+					"type": "basic",
+					"basic": [
+						{
+							"key": "username",
+							"value": "{{holder}}",
+							"type": "string"
+						},
+						{
+							"key": "password",
+							"value": "{{app_password}}",
+							"type": "string"
+						}
+					]
+				},
+				"body": {
+					"mode": "raw",
+					"raw": "{\"title\":\"via de token\"}"
+				}
+			}
+		},
+		{
+			"name": "Audit: the update names the token as actorVia",
+			"event": [
+				{
+					"listen": "test",
+					"script": {
+						"type": "text/javascript",
+						"exec": [
+							"pm.test('read', () => pm.expect(pm.response.code).to.equal(200));",
+							"const body = pm.response.json();",
+							"const rows = Array.isArray(body) ? body : (body.results || []);",
+							"const update = rows.find((row) => row.action === 'update');",
+							"pm.test('an update row exists', () => pm.expect(update).to.be.an('object'));",
+							"pm.test('the user is the actor', () => pm.expect(update.user).to.equal(pm.collectionVariables.get('holder')));",
+							"pm.test('the token is actorVia', () => pm.expect((update.resultSummary || {}).actorVia).to.equal(pm.collectionVariables.get('actor_via')));"
+						]
+					}
+				}
+			],
+			"request": {
+				"method": "GET",
+				"header": [
+					{
+						"key": "Accept",
+						"value": "application/json"
+					},
+					{
+						"key": "OCS-APIRequest",
+						"value": "true"
+					},
+					{
+						"key": "Content-Type",
+						"value": "application/json"
+					}
+				],
+				"url": "{{base_url}}/index.php/apps/openregister/api/objects/{{register_id}}/{{schema_in}}/{{own_row}}/audit-trails",
+				"auth": {
+					"type": "basic",
+					"basic": [
+						{
+							"key": "username",
+							"value": "{{holder}}",
+							"type": "string"
+						},
+						{
+							"key": "password",
+							"value": "{{holder_password}}",
+							"type": "string"
+						}
+					]
+				}
+			}
+		},
+		{
+			"name": "Cleanup: revoke the app password",
+			"event": [
+				{
+					"listen": "test",
+					"script": {
+						"type": "text/javascript",
+						"exec": [
+							"pm.test('revoked', () => pm.expect(pm.response.code).to.equal(200));"
+						]
+					}
+				}
+			],
+			"request": {
+				"method": "DELETE",
+				"header": [
+					{
+						"key": "Accept",
+						"value": "application/json"
+					},
+					{
+						"key": "OCS-APIRequest",
+						"value": "true"
+					},
+					{
+						"key": "Content-Type",
+						"value": "application/json"
+					}
+				],
+				"url": "{{base_url}}/ocs/v2.php/core/apppassword",
+				"auth": {
+					"type": "basic",
+					"basic": [
+						{
+							"key": "username",
+							"value": "{{holder}}",
+							"type": "string"
+						},
+						{
+							"key": "password",
+							"value": "{{app_password}}",
+							"type": "string"
+						}
+					]
+				}
+			}
+		},
+		{
+			"name": "Cleanup: register",
+			"event": [
+				{
+					"listen": "test",
+					"script": {
+						"type": "text/javascript",
+						"exec": [
+							"pm.test('removed or kept', () => pm.expect(pm.response.code).to.be.below(500));"
+						]
+					}
+				}
+			],
+			"request": {
+				"method": "DELETE",
+				"header": [
+					{
+						"key": "Accept",
+						"value": "application/json"
+					},
+					{
+						"key": "OCS-APIRequest",
+						"value": "true"
+					},
+					{
+						"key": "Content-Type",
+						"value": "application/json"
+					}
+				],
+				"url": "{{base_url}}/index.php/apps/openregister/api/registers/{{register_id}}",
+				"auth": {
+					"type": "basic",
+					"basic": [
+						{
+							"key": "username",
+							"value": "{{username}}",
+							"type": "string"
+						},
+						{
+							"key": "password",
+							"value": "{{password}}",
+							"type": "string"
+						}
+					]
+				}
+			}
+		},
+		{
+			"name": "Cleanup: schema in reach",
+			"event": [
+				{
+					"listen": "test",
+					"script": {
+						"type": "text/javascript",
+						"exec": [
+							"pm.test('removed or kept', () => pm.expect(pm.response.code).to.be.below(500));"
+						]
+					}
+				}
+			],
+			"request": {
+				"method": "DELETE",
+				"header": [
+					{
+						"key": "Accept",
+						"value": "application/json"
+					},
+					{
+						"key": "OCS-APIRequest",
+						"value": "true"
+					},
+					{
+						"key": "Content-Type",
+						"value": "application/json"
+					}
+				],
+				"url": "{{base_url}}/index.php/apps/openregister/api/schemas/{{schema_in}}",
+				"auth": {
+					"type": "basic",
+					"basic": [
+						{
+							"key": "username",
+							"value": "{{username}}",
+							"type": "string"
+						},
+						{
+							"key": "password",
+							"value": "{{password}}",
+							"type": "string"
+						}
+					]
+				}
+			}
+		},
+		{
+			"name": "Cleanup: schema outside reach",
+			"event": [
+				{
+					"listen": "test",
+					"script": {
+						"type": "text/javascript",
+						"exec": [
+							"pm.test('removed or kept', () => pm.expect(pm.response.code).to.be.below(500));"
+						]
+					}
+				}
+			],
+			"request": {
+				"method": "DELETE",
+				"header": [
+					{
+						"key": "Accept",
+						"value": "application/json"
+					},
+					{
+						"key": "OCS-APIRequest",
+						"value": "true"
+					},
+					{
+						"key": "Content-Type",
+						"value": "application/json"
+					}
+				],
+				"url": "{{base_url}}/index.php/apps/openregister/api/schemas/{{schema_out}}",
+				"auth": {
+					"type": "basic",
+					"basic": [
+						{
+							"key": "username",
+							"value": "{{username}}",
+							"type": "string"
+						},
+						{
+							"key": "password",
+							"value": "{{password}}",
+							"type": "string"
+						}
+					]
+				}
+			}
+		}
+	],
+	"event": [
+		{
+			"listen": "prerequest",
+			"script": {
+				"type": "text/javascript",
+				"exec": [
+					"// Every request authenticates on its own: a session cookie from an earlier one would win over its basic auth.",
+					"pm.cookies.jar().clear(pm.variables.replaceIn('{{base_url}}'), function () {});"
+				]
+			}
+		}
+	],
+	"variable": [
+		{
+			"key": "base_url",
+			"value": "http://localhost:8080"
+		},
+		{
+			"key": "username",
+			"value": "admin"
+		},
+		{
+			"key": "password",
+			"value": "admin"
+		},
+		{
+			"key": "holder",
+			"value": "e2e-owner"
+		},
+		{
+			"key": "holder_password",
+			"value": "E2e-Share-Pass-123"
+		},
+		{
+			"key": "run",
+			"value": ""
+		},
+		{
+			"key": "expires_at",
+			"value": ""
+		},
+		{
+			"key": "schema_in",
+			"value": ""
+		},
+		{
+			"key": "schema_out",
+			"value": ""
+		},
+		{
+			"key": "register_id",
+			"value": ""
+		},
+		{
+			"key": "admin_row",
+			"value": ""
+		},
+		{
+			"key": "own_row",
+			"value": ""
+		},
+		{
+			"key": "app_password",
+			"value": ""
+		},
+		{
+			"key": "token_id",
+			"value": ""
+		},
+		{
+			"key": "actor_via",
+			"value": ""
+		}
+	]
+}

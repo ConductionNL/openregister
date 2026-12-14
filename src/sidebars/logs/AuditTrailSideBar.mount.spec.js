@@ -13,7 +13,7 @@ import eventBus from '../../eventBus.js'
 
 jest.mock('@nextcloud/l10n', () => ({
 	translate: (app, text, vars) => (vars ? text.replace('{count}', vars.count) : text),
-	translatePlural: (app, one) => one,
+	translatePlural: (app, one, many, count, vars) => (count === 1 ? one : many).replace('{count}', vars ? vars.count : count),
 }))
 jest.mock('@nextcloud/vue', () => ({
 	__esModule: true,
@@ -144,10 +144,10 @@ describe('AuditTrailSideBar mounted', () => {
 		const wrapper = await mounted()
 
 		expect(wrapper.findAll('x-SidebarStatCard').map((card) => [card.attributes('label'), card.attributes('value')])).toEqual([
-			['Total Audit Trails', '40'],
-			['Create Operations', '10'],
-			['Update Operations', '25'],
-			['Delete Operations', '0'],
+			['Total audit trails', '40'],
+			['Create operations', '10'],
+			['Update operations', '25'],
+			['Delete operations', '0'],
 		])
 
 		const actions = wrapper.findAll('.actionDistribution x-CountListItem')

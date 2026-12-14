@@ -45,6 +45,11 @@ final class ScheduleActionNodes {
 			'argument' => 'synchronizationId',
 			'config' => 'synchronization',
 		],
+		'openregister:flow' => [
+			'type' => 'openregister.sub-flow',
+			'argument' => 'flowId',
+			'config' => 'flowId',
+		],
 	];
 
 	/**

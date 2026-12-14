@@ -218,7 +218,7 @@ class FederatedShareMapper extends QBMapper implements FederatedShareMapperInter
 	/**
 	 * Insert a new federated share, stamping uuid/timestamps/organisation.
 	 *
-	 * @param Entity $entity The share to insert.
+	 * @param FederatedShare $entity The share to insert.
 	 *
 	 * @return FederatedShare The inserted share.
 	 *
@@ -242,7 +242,7 @@ class FederatedShareMapper extends QBMapper implements FederatedShareMapperInter
 	/**
 	 * Update an existing federated share, refreshing the updated timestamp.
 	 *
-	 * @param Entity $entity The share to update.
+	 * @param FederatedShare $entity The share to update.
 	 *
 	 * @return FederatedShare The updated share.
 	 */

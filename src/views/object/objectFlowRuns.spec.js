@@ -29,6 +29,30 @@ describe('flowRunsOf', () => {
 		])
 	})
 
+	it('keeps a node at its first step, puts a node without a step last and ignores a non-text time', () => {
+		const rows = [
+			{ flowRun: 'run-a', flowNode: 'late', created: 5 },
+			{ flowRun: 'run-a', flowNode: 'first', flowStep: 1, created: '2026-11-01T10:00:00Z' },
+			{ flowRun: 'run-a', flowNode: 'first', flowStep: 9 },
+			{ flowRun: 'run-a', flowNode: 7, flowStep: 0 },
+			null,
+		]
+
+		expect(flowRunsOf(rows)).toEqual([
+			{ run: 'run-a', nodes: ['first', 'late'], lastAt: '2026-11-01T10:00:00Z', changes: 4 },
+		])
+	})
+
+	it('keeps the order of runs last changed at the same time', () => {
+		const rows = [
+			{ flowRun: 'one', created: '2026-11-01T10:00:00Z' },
+			{ flowRun: 'two', created: '2026-11-01T10:00:00Z' },
+			{ flowRun: 'three', created: '2026-11-02T10:00:00Z' },
+		]
+
+		expect(flowRunsOf(rows).map(({ run }) => run)).toEqual(['three', 'one', 'two'])
+	})
+
 	it('answers no runs for no rows or rows outside any run', () => {
 		expect(flowRunsOf(undefined)).toEqual([])
 		expect(flowRunsOf([{ flowRun: '' }, { action: 'update' }])).toEqual([])

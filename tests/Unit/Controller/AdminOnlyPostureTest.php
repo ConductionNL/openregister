@@ -31,6 +31,7 @@ use OCA\OpenRegister\Controller\CredentialController;
 use OCA\OpenRegister\Controller\FederatedConfigController;
 use OCP\AppFramework\Http\Attribute\NoAdminRequired;
 use OCP\AppFramework\Http\Attribute\PublicPage;
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 use ReflectionMethod;
 
@@ -56,9 +57,8 @@ class AdminOnlyPostureTest extends TestCase {
 	 * @param string $method The method name.
 	 *
 	 * @return void
-	 *
-	 * @dataProvider adminOnlyEndpoints
 	 */
+	#[DataProvider('adminOnlyEndpoints')]
 	public function testEndpointDoesNotDeclareNoAdminRequired(string $controller, string $method): void {
 		$attributes = (new ReflectionMethod($controller, $method))->getAttributes(NoAdminRequired::class);
 
@@ -78,9 +78,8 @@ class AdminOnlyPostureTest extends TestCase {
 	 * @param string $method The method name.
 	 *
 	 * @return void
-	 *
-	 * @dataProvider adminOnlyEndpoints
 	 */
+	#[DataProvider('adminOnlyEndpoints')]
 	public function testEndpointIsNotAPublicPage(string $controller, string $method): void {
 		$attributes = (new ReflectionMethod($controller, $method))->getAttributes(PublicPage::class);
 
@@ -104,9 +103,8 @@ class AdminOnlyPostureTest extends TestCase {
 	 * @param string $method The method name.
 	 *
 	 * @return void
-	 *
-	 * @dataProvider adminOnlyEndpoints
 	 */
+	#[DataProvider('adminOnlyEndpoints')]
 	public function testEndpointDoesNotCarryTheLegacyDocblockTag(string $controller, string $method): void {
 		$doc = (new ReflectionMethod($controller, $method))->getDocComment();
 		if ($doc === false) {
@@ -129,9 +127,8 @@ class AdminOnlyPostureTest extends TestCase {
 	 * @param string $method The method name.
 	 *
 	 * @return void
-	 *
-	 * @dataProvider adminOnlyEndpoints
 	 */
+	#[DataProvider('adminOnlyEndpoints')]
 	public function testEndpointDeclaresItsAdminOnlyPostureWithAReason(string $controller, string $method): void {
 		$doc = (new ReflectionMethod($controller, $method))->getDocComment();
 

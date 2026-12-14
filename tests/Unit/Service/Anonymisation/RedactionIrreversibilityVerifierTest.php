@@ -20,12 +20,12 @@
  *
  * @link https://OpenRegister.app
  *
- * @spec openspec/changes/redaction-release-safeguards/specs/redaction-output-guarantee/spec.md#requirement-the-written-copy-cannot-be-read-back-req-rrs-001-carried-from-filinq-req-rwb-01
+ * @spec openspec/specs/redaction-output-guarantee/spec.md#requirement-the-written-copy-cannot-be-read-back-req-rrs-001-carried-from-filinq-req-rwb-01
  */
 
 declare(strict_types=1);
 
-namespace Unit\Service\Anonymisation;
+namespace OCA\OpenRegister\Tests\Unit\Service\Anonymisation;
 
 use OCA\OpenRegister\Service\Anonymisation\RedactionIrreversibilityVerifier;
 use OCA\OpenRegister\Service\Anonymisation\RedactionLeakRoute;
@@ -64,6 +64,49 @@ class RedactionIrreversibilityVerifierTest extends TestCase {
 		self::assertFalse($result['mayBePublished']);
 		self::assertFalse($this->verifier->mayBePublished(result: $result));
 	}//end testTextUnderTheMarkIsLeaking()
+
+	public function testAValueTheWriterFoundLeftMakesACleanScanLeaking(): void {
+		// The scan finds nothing (a glyphless OCR text layer it cannot read),
+		// but the writer's own re-extraction found two values left.
+		$pdf   = $this->pdf(objects: [4 => $this->stream(content: self::MARK)]);
+		$clean = $this->verifier->verify(bytes: $pdf, redactedValues: [self::NAME], outputMode: RedactionOutputMode::PDF);
+		self::assertSame(RedactionIrreversibilityVerifier::CLEAN, $clean['verdict']);
+
+		$result = $this->verifier->withResiduals(result: $clean, residualCount: 2);
+
+		self::assertSame(RedactionIrreversibilityVerifier::LEAKING, $result['verdict']);
+		self::assertSame(2, $this->countOn(result: $result, route: RedactionLeakRoute::TEXT_UNDER_MARK));
+		self::assertSame($clean['routesChecked'], $result['routesChecked']);
+		self::assertFalse($this->verifier->mayBePublished(result: $result));
+	}//end testAValueTheWriterFoundLeftMakesACleanScanLeaking()
+
+	public function testNoResidualsLeaveTheVerdictAlone(): void {
+		$pdf   = $this->pdf(objects: [4 => $this->stream(content: self::MARK)]);
+		$clean = $this->verifier->verify(bytes: $pdf, redactedValues: [self::NAME], outputMode: RedactionOutputMode::PDF);
+
+		self::assertSame($clean, $this->verifier->withResiduals(result: $clean, residualCount: 0));
+	}//end testNoResidualsLeaveTheVerdictAlone()
+
+	public function testResidualsMakeAnUnverifiableCopyLeakingAndKeepOtherFindings(): void {
+		$unverifiable = $this->verifier->verify(bytes: 'not a pdf', redactedValues: [self::NAME], outputMode: RedactionOutputMode::PDF);
+		self::assertSame(RedactionIrreversibilityVerifier::UNVERIFIABLE, $unverifiable['verdict']);
+		self::assertSame(RedactionIrreversibilityVerifier::LEAKING, $this->verifier->withResiduals(result: $unverifiable, residualCount: 1)['verdict']);
+
+		$leaking = [
+			'verdict' => RedactionIrreversibilityVerifier::LEAKING,
+			'outputMode' => RedactionOutputMode::PDF,
+			'routesChecked' => RedactionLeakRoute::ALL,
+			'findings' => [
+				['route' => RedactionLeakRoute::TEXT_UNDER_MARK, 'description' => 'x', 'count' => 3],
+				['route' => RedactionLeakRoute::XMP, 'description' => 'y', 'count' => 1],
+			],
+			'mayBePublished' => false,
+		];
+		$result  = $this->verifier->withResiduals(result: $leaking, residualCount: 1);
+		self::assertSame(3, $this->countOn(result: $result, route: RedactionLeakRoute::TEXT_UNDER_MARK));
+		self::assertSame(1, $this->countOn(result: $result, route: RedactionLeakRoute::XMP));
+		self::assertCount(2, $result['findings']);
+	}//end testResidualsMakeAnUnverifiableCopyLeakingAndKeepOtherFindings()
 
 	public function testAnEmbeddedPreviewIsLeaking(): void {
 		$pdf = $this->pdf(

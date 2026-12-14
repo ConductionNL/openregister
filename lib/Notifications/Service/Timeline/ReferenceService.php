@@ -61,7 +61,7 @@ use Throwable;
  * warning, which on a fleet instance means a log line per note written against
  * a pattern somebody mistyped once.
  *
- * @spec openspec/changes/timeline-entries-are-records/specs/object-interactions/spec.md
+ * @spec openspec/specs/object-interactions/spec.md
  */
 class ReferenceService {
 	use OptionalPayloadString;
@@ -106,7 +106,7 @@ class ReferenceService {
 	 * narrowing flag; see ReferencePatternMapper::findAll() for why it is one
 	 * read and not two.
 	 *
-	 * @spec openspec/changes/timeline-entries-are-records/specs/object-interactions/spec.md
+	 * @spec openspec/specs/object-interactions/spec.md
 	 */
 	public function listPatterns(bool $enabledOnly = false): array {
 		return $this->patterns->findAll(enabledOnly: $enabledOnly);
@@ -121,7 +121,7 @@ class ReferenceService {
 	 *
 	 * @throws TimelineValidationException When the slug is missing or the expression does not compile.
 	 *
-	 * @spec openspec/changes/timeline-entries-are-records/specs/object-interactions/spec.md
+	 * @spec openspec/specs/object-interactions/spec.md
 	 */
 	public function declarePattern(array $data): ReferencePattern {
 		$slug = $this->requiredSlug(data: $data);
@@ -222,10 +222,11 @@ class ReferenceService {
 	 *
 	 * @return boolean True when a declaration was removed.
 	 *
-	 * @spec openspec/changes/timeline-entries-are-records/specs/object-interactions/spec.md
+	 * @spec openspec/specs/object-interactions/spec.md
 	 */
 	public function withdrawPattern(string $slug): bool {
-		$pattern = $this->patterns->findBySlug(slug: $slug);
+		// Slugs are stored lower-cased and trimmed (requiredSlug), and the mapper matches exactly.
+		$pattern = $this->patterns->findBySlug(slug: strtolower(trim($slug)));
 		if ($pattern === null) {
 			return false;
 		}
@@ -245,7 +246,7 @@ class ReferenceService {
 	 *
 	 * @return array<int, array{code: string, patternSlug: string, targetUuid: string|null, url: string|null}> The matches.
 	 *
-	 * @spec openspec/changes/timeline-entries-are-records/specs/object-interactions/spec.md
+	 * @spec openspec/specs/object-interactions/spec.md
 	 */
 	public function scan(?string $text): array {
 		if ($this->isBlank(text: $text) === true) {
@@ -333,7 +334,7 @@ class ReferenceService {
 	 *
 	 * @return array<int, EntryReference> The references now recorded for this entry.
 	 *
-	 * @spec openspec/changes/timeline-entries-are-records/specs/object-interactions/spec.md
+	 * @spec openspec/specs/object-interactions/spec.md
 	 */
 	public function record(ReferenceSource $source): array {
 		$this->references->deleteForEntry(entryUuid: $source->entryUuid);
@@ -376,7 +377,7 @@ class ReferenceService {
 	 *
 	 * @return array<int, EntryReference> The rows.
 	 *
-	 * @spec openspec/changes/timeline-entries-are-records/specs/object-interactions/spec.md
+	 * @spec openspec/specs/object-interactions/spec.md
 	 */
 	public function forEntry(string $entryUuid): array {
 		return $this->references->findForEntry(entryUuid: $entryUuid);
@@ -389,7 +390,7 @@ class ReferenceService {
 	 *
 	 * @return integer The number of references removed.
 	 *
-	 * @spec openspec/changes/timeline-entries-are-records/specs/object-interactions/spec.md
+	 * @spec openspec/specs/object-interactions/spec.md
 	 */
 	public function forget(string $entryUuid): int {
 		return $this->references->deleteForEntry(entryUuid: $entryUuid);

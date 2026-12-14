@@ -10,14 +10,19 @@ namespace OCA\OpenRegister\Tests\Unit\Controller;
 use OCA\OpenRegister\Controller\ObjectsController;
 use OCA\OpenRegister\Kernel\Contracts\ListQuery;
 use OCA\OpenRegister\Kernel\Contracts\ObjectOperationsInterface;
+use OCA\OpenRegister\Kernel\Contracts\ObjectVectorizerInterface;
 use OCA\OpenRegister\Kernel\Contracts\RegisterSchemaRef;
 use OCA\OpenRegister\Service\ObjectSource\DbalObjectSourceException;
 use OCA\OpenRegister\Service\ObjectSource\DbalWriteException;
 use OCP\AppFramework\Http\JSONResponse;
 use OCP\DB\Exception as DatabaseException;
+use OCP\IGroupManager;
 use OCP\IRequest;
+use OCP\IUser;
+use OCP\IUserSession;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
+use Psr\Container\ContainerInterface;
 use Psr\Log\LoggerInterface;
 use ReflectionClass;
 use RuntimeException;
@@ -34,6 +39,7 @@ use RuntimeException;
  * @covers \OCA\OpenRegister\Controller\Support\ValidationWindow
  * @uses \OCA\OpenRegister\Kernel\Contracts\ListQuery
  * @uses \OCA\OpenRegister\Kernel\Contracts\RegisterSchemaRef
+ * @uses \OCA\OpenRegister\Kernel\Contracts\AdministratorCheck
  */
 class ObjectsControllerBulkRoutesGoldenTest extends TestCase {
 	private const FIXTURE = __DIR__ . '/fixtures/objects-bulk-routes-golden.json';
@@ -74,6 +80,8 @@ class ObjectsControllerBulkRoutesGoldenTest extends TestCase {
 			'defaults' => [[], false],
 			'views and size' => [['views' => ['a'], 'batchSize' => '7'], false],
 			'zero size' => [['batchSize' => 0], false],
+			'offset' => [['batchSize' => 5, 'offset' => '10'], false],
+			'empty views' => [['views' => []], false],
 			'fails' => [['views' => ['x']], true],
 		];
 	}
@@ -87,6 +95,7 @@ class ObjectsControllerBulkRoutesGoldenTest extends TestCase {
 			'array' => [['a'], false],
 			'json' => ['["a","b"]', false],
 			'bad json' => ['{nope', false],
+			'comma list' => ['3, 4', false],
 			'fails' => [null, true],
 		];
 	}
@@ -125,34 +134,34 @@ class ObjectsControllerBulkRoutesGoldenTest extends TestCase {
 
 	#[DataProvider('vectorizeCases')]
 	public function testVectorizeBatchMatchesTheRecording(array $params, bool $fails): void {
-		$service = $this->service();
-		$service->method('vectorizeBatchObjects')->willReturnCallback(function (...$args) use ($fails): array {
-			$this->calls[] = ['vectorizeBatchObjects' => $args];
+		$vectorizer = $this->vectorizer();
+		$vectorizer->method('vectorizeObjects')->willReturnCallback(function (...$args) use ($fails): array {
+			$this->calls[] = ['vectorizeObjects' => $args];
 			if ($fails === true) {
 				throw new DatabaseException('no way');
 			}
 
-			return ['done' => 1];
+			return ['processed' => 1, 'vectorized' => 1, 'failed' => 0, 'errors' => []];
 		});
 		$request = $this->createMock(IRequest::class);
 		$request->method('getParams')->willReturn($params);
-		$this->compareResponse(key: 'vectorize ' . $this->dataName(), response: $this->controller(request: $request, service: $service)->vectorizeBatch());
+		$this->compareResponse(key: 'vectorize ' . $this->dataName(), response: $this->controller(request: $request, service: $this->service(), vectorizer: $vectorizer)->vectorizeBatch());
 	}
 
 	#[DataProvider('statsCases')]
 	public function testVectorizationStatsMatchTheRecording(mixed $views, bool $fails): void {
-		$service = $this->service();
-		$service->method('getVectorizationStatistics')->willReturnCallback(function (...$args) use ($fails): array {
-			$this->calls[] = ['getVectorizationStatistics' => $args];
+		$vectorizer = $this->vectorizer();
+		$vectorizer->method('countObjects')->willReturnCallback(function (...$args) use ($fails): int {
+			$this->calls[] = ['countObjects' => $args];
 			if ($fails === true) {
 				throw new DatabaseException('no way');
 			}
 
-			return ['count' => 2];
+			return 2;
 		});
 		$request = $this->createMock(IRequest::class);
 		$request->method('getParam')->willReturn($views);
-		$this->compareResponse(key: 'stats ' . $this->dataName(), response: $this->controller(request: $request, service: $service)->getObjectVectorizationStats());
+		$this->compareResponse(key: 'stats ' . $this->dataName(), response: $this->controller(request: $request, service: $this->service(), vectorizer: $vectorizer)->getObjectVectorizationStats());
 	}
 
 	/**
@@ -167,21 +176,21 @@ class ObjectsControllerBulkRoutesGoldenTest extends TestCase {
 
 	#[DataProvider('nonDatabaseFailures')]
 	public function testVectorizeBatchAnswersAnyFailure(\Throwable $failure): void {
-		$service = $this->service();
-		$service->method('vectorizeBatchObjects')->willThrowException($failure);
+		$vectorizer = $this->vectorizer();
+		$vectorizer->method('vectorizeObjects')->willThrowException($failure);
 		$request = $this->createMock(IRequest::class);
 		$request->method('getParams')->willReturn([]);
 
-		$this->assertGenericFailure($this->controller(request: $request, service: $service)->vectorizeBatch());
+		$this->assertGenericFailure($this->controller(request: $request, service: $this->service(), vectorizer: $vectorizer)->vectorizeBatch());
 	}
 
 	#[DataProvider('nonDatabaseFailures')]
 	public function testVectorizationStatsAnswerAnyFailure(\Throwable $failure): void {
-		$service = $this->service();
-		$service->method('getVectorizationStatistics')->willThrowException($failure);
+		$vectorizer = $this->vectorizer();
+		$vectorizer->method('countObjects')->willThrowException($failure);
 
 		$this->assertGenericFailure(
-			$this->controller(request: $this->createMock(IRequest::class), service: $service)->getObjectVectorizationStats()
+			$this->controller(request: $this->createMock(IRequest::class), service: $this->service(), vectorizer: $vectorizer)->getObjectVectorizationStats()
 		);
 	}
 
@@ -217,11 +226,12 @@ class ObjectsControllerBulkRoutesGoldenTest extends TestCase {
 	public function testExternalSourceFailuresLeaveTheRoutes(\Exception $failure): void {
 		$service = $this->service();
 		$service->method('validateAndSaveTable')->willThrowException($failure);
-		$service->method('vectorizeBatchObjects')->willThrowException($failure);
-		$service->method('getVectorizationStatistics')->willThrowException($failure);
+		$vectorizer = $this->vectorizer();
+		$vectorizer->method('vectorizeObjects')->willThrowException($failure);
+		$vectorizer->method('countObjects')->willThrowException($failure);
 		$request = $this->validationRequest();
 		$request->method('getParams')->willReturn([]);
-		$controller = $this->controller(request: $request, service: $service);
+		$controller = $this->controller(request: $request, service: $service, vectorizer: $vectorizer);
 
 		foreach (['validate', 'vectorizeBatch', 'getObjectVectorizationStats'] as $route) {
 			try {
@@ -250,7 +260,11 @@ class ObjectsControllerBulkRoutesGoldenTest extends TestCase {
 		return $this->createMock(ObjectOperationsInterface::class);
 	}
 
-	private function controller(IRequest $request, ObjectOperationsInterface $service): ObjectsController {
+	private function vectorizer(): ObjectVectorizerInterface&\PHPUnit\Framework\MockObject\MockObject {
+		return $this->createMock(ObjectVectorizerInterface::class);
+	}
+
+	private function controller(IRequest $request, ObjectOperationsInterface $service, ?ObjectVectorizerInterface $vectorizer=null): ObjectsController {
 		$this->calls = [];
 		$logger = $this->createMock(LoggerInterface::class);
 		foreach (['info', 'error'] as $level) {
@@ -265,6 +279,19 @@ class ObjectsControllerBulkRoutesGoldenTest extends TestCase {
 		$reflection->getProperty('request')->setValue($controller, $request);
 		$reflection->getProperty('objectService')->setValue($controller, $service);
 		$reflection->getProperty('logger')->setValue($controller, $logger);
+		$admin = $this->createStub(IUser::class);
+		$admin->method('getUID')->willReturn('admin');
+		$session = $this->createStub(IUserSession::class);
+		$session->method('getUser')->willReturn($admin);
+		$groups = $this->createStub(IGroupManager::class);
+		$groups->method('isAdmin')->willReturn(true);
+		$reflection->getProperty('userSession')->setValue($controller, $session);
+		$reflection->getProperty('groupManager')->setValue($controller, $groups);
+		$container = $this->createMock(ContainerInterface::class);
+		$container->method('get')->willReturnCallback(
+			static fn (string $id) => $id === ObjectVectorizerInterface::class ? $vectorizer : throw new RuntimeException('unexpected ' . $id)
+		);
+		$reflection->getProperty('container')->setValue($controller, $container);
 		return $controller;
 	}
 

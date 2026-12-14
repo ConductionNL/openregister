@@ -25,6 +25,7 @@ namespace OCA\OpenRegister\Db\MagicMapper;
 use Exception;
 use OCA\OpenRegister\Db\ObjectEntity;
 use OCA\OpenRegister\Db\Register;
+use OCA\OpenRegister\Db\RegisterSchema;
 use OCA\OpenRegister\Db\Schema;
 use OCA\OpenRegister\Exception\HookStoppedException;
 
@@ -47,7 +48,7 @@ interface MagicObjectDeletionInterface {
 	 *
 	 * @throws HookStoppedException When a listener stops the delete.
 	 *
-	 * @spec openspec/changes/archival-frozen-refuses-delete-and-dates-follow/specs/retention-management/spec.md#requirement-a-frozen-record-cannot-be-deleted
+	 * @spec openspec/specs/retention-management/spec.md#requirement-a-frozen-record-cannot-be-deleted
 	 */
 	public function assertDeletable(ObjectEntity $entity): void;
 
@@ -59,7 +60,7 @@ interface MagicObjectDeletionInterface {
 	 * @param ObjectEntity $entity The object entity to delete.
 	 * @param Register $register The register context.
 	 * @param Schema $schema The schema context.
-	 * @param bool $hardDelete Whether to perform hard delete (default: false for soft delete).
+	 * @param bool $hardDelete Whether to perform hard delete (false: soft delete).
 	 * @param bool $dispatchEvents Whether to dispatch events.
 	 *
 	 * @throws Exception If deletion fails.
@@ -67,7 +68,7 @@ interface MagicObjectDeletionInterface {
 	 * @return ObjectEntity The deleted object entity.
 	 */
 	public function deleteObjectEntity(
-		ObjectEntity $entity, Register $register, Schema $schema, bool $hardDelete = false, bool $dispatchEvents = true
+		ObjectEntity $entity, Register $register, Schema $schema, bool $hardDelete, bool $dispatchEvents
 	): ObjectEntity;
 
 	/**
@@ -117,13 +118,27 @@ interface MagicObjectDeletionInterface {
 	 *
 	 * @param Register $register The register context.
 	 * @param Schema $schema The schema context.
-	 * @param bool $hardDelete Whether to perform a hard delete (default: false for soft delete).
+	 * @param bool $hardDelete Whether to perform a hard delete (false: soft delete).
 	 *
 	 * @throws Exception If deletion fails.
 	 *
 	 * @return int The number of objects deleted.
 	 */
-	public function deleteObjectsBySchema(Register $register, Schema $schema, bool $hardDelete = false): int;
+	public function deleteObjectsBySchema(Register $register, Schema $schema, bool $hardDelete): int;
+
+	/**
+	 * Delete every object of a register+schema table (deleteObjectsBySchema() takes the pair apart).
+	 *
+	 * @param RegisterSchema $table      The register and schema whose table to empty.
+	 * @param bool           $hardDelete Remove the rows instead of marking them deleted.
+	 *
+	 * @throws Exception If deletion fails.
+	 *
+	 * @return int The number of objects deleted.
+	 *
+	 * @spec openspec/specs/object-lifecycle/spec.md
+	 */
+	public function deleteAllIn(RegisterSchema $table, bool $hardDelete=false): int;
 
 	/**
 	 * Hard-delete the rows of a register+schema table whose `_expires` has passed.
@@ -154,11 +169,11 @@ interface MagicObjectDeletionInterface {
 	 * @param Register $register The register context.
 	 * @param Schema $schema The schema context.
 	 * @param array $uuids Array of object UUIDs to delete.
-	 * @param bool $hardDelete Whether to hard delete (default: soft delete).
+	 * @param bool $hardDelete Whether to hard delete instead of soft delete.
 	 *
 	 * @return int Number of objects deleted.
 	 */
-	public function deleteObjectsByUuids(Register $register, Schema $schema, array $uuids, bool $hardDelete = false): int;
+	public function deleteObjectsByUuids(Register $register, Schema $schema, array $uuids, bool $hardDelete): int;
 
 	/**
 	 * Delete multiple objects.
@@ -169,6 +184,9 @@ interface MagicObjectDeletionInterface {
 	 * @return array Delete results
 	 *
 	 * @psalm-return list<mixed>
+	 *
+	 * @SuppressWarnings(PHPMD.BooleanArgumentFlag) The signature is AbstractObjectMapper::deleteObjects(), which
+	 *                                             ObjectEntityMapper and MagicMapper both implement; callers pass it by name.
 	 */
 	public function deleteObjects(array $uuids = [], bool $hardDelete = false): array;
 }//end interface

@@ -41,6 +41,8 @@ use RuntimeException;
  * @covers \OCA\OpenRegister\Service\Gdpr\Subject\SubjectDeclaredFieldIndex
  * @uses   \OCA\OpenRegister\Service\Gdpr\ProcessingAnnotationReader
  * @uses   \OCA\OpenRegister\Service\Gdpr\SubjectQuery
+ * @uses \OCA\OpenRegister\Db\ObjectEntity
+ * @uses \OCA\OpenRegister\Db\Schema
  */
 class SubjectDeclaredFieldIndexTest extends TestCase {
 
@@ -139,7 +141,7 @@ class SubjectDeclaredFieldIndexTest extends TestCase {
 		$this->objects->method('searchObjects')->willReturnCallback(
 			function (array $query = [], ?string $_activeOrgUuid = null, bool $_rbac = true, bool $_multitenancy = true) use ($answers) {
 				$this->searches[] = [$query, $_rbac, $_multitenancy];
-				$fields = array_diff(array_keys($query), ['@self', '_limit']);
+				$fields = array_diff(array_keys($query), ['@self', '_limit', '_drafts']);
 				$key = $query['@self']['register'] . '/' . $query['@self']['schema'] . '/' . reset($fields);
 				return ($answers[$key] ?? []);
 			}
@@ -193,8 +195,8 @@ class SubjectDeclaredFieldIndexTest extends TestCase {
 		);
 		$this->assertSame(
 			[
-				[['@self' => ['register' => 1, 'schema' => 7], 'learnerId' => self::LEARNER, '_limit' => 1000], true, true],
-				[['@self' => ['register' => 2, 'schema' => 7], 'learnerId' => self::LEARNER, '_limit' => 1000], true, true],
+				[['@self' => ['register' => 1, 'schema' => 7], 'learnerId' => self::LEARNER, '_limit' => 1000, '_drafts' => 'any'], true, true],
+				[['@self' => ['register' => 2, 'schema' => 7], 'learnerId' => self::LEARNER, '_limit' => 1000, '_drafts' => 'any'], true, true],
 			],
 			$this->searches
 		);
@@ -231,6 +233,8 @@ class SubjectDeclaredFieldIndexTest extends TestCase {
 					$this->object('longer', ['learners' => self::LEARNER . '-aaaa']),
 					$this->object('upper', ['learners' => strtoupper(self::LEARNER)]),
 					$this->object('list', ['learners' => ['someone-else', self::LEARNER]]),
+					$this->object('other-list', ['learners' => ['someone-else', 'another']]),
+					$this->object('nested-list', ['learners' => [[self::LEARNER]]]),
 					$this->object('exact', ['learners' => self::LEARNER]),
 					$this->object('absent', []),
 				],
@@ -241,6 +245,29 @@ class SubjectDeclaredFieldIndexTest extends TestCase {
 
 		$this->assertSame(['uuid:list', 'uuid:exact'], array_keys($found));
 	}//end testOnlyAnExactValueOrAListHoldingItMatches()
+
+	/**
+	 * A list matches on its own items only: a nested list holding the id does not count,
+	 * and a scalar item matches by its string form.
+	 *
+	 * @return void
+	 */
+	public function testAListMatchesOnItsOwnItemsOnly(): void {
+		$this->schemas->method('findAll')->willReturn([$this->schema(id: 7, config: ['x-openregister-processing' => ['subjectIdFields' => ['learnerId' => 'learners']]])]);
+		$this->registers->method('getAllRegisterIdsWithSchema')->willReturn([1]);
+		$this->answer(
+			[
+				'1/7/learners' => [
+					$this->object('nested', ['learners' => [[self::LEARNER]]]),
+					$this->object('number', ['learners' => [null, 42]]),
+					$this->object('empty', ['learners' => []]),
+				],
+			]
+		);
+
+		$this->assertSame([], $this->index()->discover(query: new SubjectQuery(subjectId: self::LEARNER)));
+		$this->assertSame(['uuid:number'], array_keys($this->index()->discover(query: new SubjectQuery(subjectId: '42'))));
+	}//end testAListMatchesOnItsOwnItemsOnly()
 
 	/**
 	 * A partial id finds nothing through a declared field, even in ilike mode.

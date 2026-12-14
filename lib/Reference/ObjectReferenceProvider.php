@@ -26,13 +26,14 @@ declare(strict_types=1);
 
 namespace OCA\OpenRegister\Reference;
 
-use OCA\OpenRegister\Service\Reference\ObjectPreviewFormatterInterface;
+use OCA\OpenRegister\Kernel\Contracts\Integrations\ObjectPreviewInterface;
 use OCP\Collaboration\Reference\ADiscoverableReferenceProvider;
 use OCP\Collaboration\Reference\IPublicReferenceProvider;
 use OCP\Collaboration\Reference\IReference;
 use OCP\Collaboration\Reference\ISearchableReferenceProvider;
 use OCP\IL10N;
 use OCP\IURLGenerator;
+use Psr\Container\ContainerInterface;
 
 /**
  * Reference provider for OpenRegister objects.
@@ -41,7 +42,7 @@ use OCP\IURLGenerator;
  * Supports hash-routed UI URLs, API object URLs, and direct object routes.
  *
  * URL parsing and rich-preview formatting are delegated to
- * {@see ObjectPreviewFormatterInterface} (shared with the schema-scoped
+ * {@see ObjectPreviewInterface} (shared with the schema-scoped
  * `AbstractSchemaReferenceProvider`); this class only owns the parts that
  * are specific to the generic, fleet-wide `openregister-ref-objects`
  * provider identity (id, title, order, icon, cache key).
@@ -53,12 +54,25 @@ class ObjectReferenceProvider extends ADiscoverableReferenceProvider implements
 	IPublicReferenceProvider {
 
 	/**
+	 * The preview formatter once built.
+	 *
+	 * @var ObjectPreviewInterface|null
+	 */
+	private ?ObjectPreviewInterface $formatter = null;
+
+	/**
 	 * Constructor for ObjectReferenceProvider.
 	 *
-	 * @param IURLGenerator                   $urlGenerator The URL generator
-	 * @param IL10N                           $l10n         The localization service
-	 * @param ObjectPreviewFormatterInterface $formatter    Shared preview-formatting/URL-parsing service
-	 * @param string|null                     $userId       The current user ID (null for public/anonymous access)
+	 * Nextcloud's reference manager constructs every reference provider when a
+	 * page renders references (Files, Text, Talk) just to list the discoverable
+	 * ones. The formatter pulls in the object and schema mappers (MagicMapper
+	 * and its handlers), so it is resolved when a reference is actually parsed
+	 * or resolved, not in the constructor.
+	 *
+	 * @param IURLGenerator      $urlGenerator The URL generator
+	 * @param IL10N              $l10n         The localization service
+	 * @param ContainerInterface $container   Builds the preview-formatting/URL-parsing service on first use
+	 * @param string|null        $userId      The current user ID (null for public/anonymous access)
 	 *
 	 * @return void
 	 *
@@ -67,10 +81,21 @@ class ObjectReferenceProvider extends ADiscoverableReferenceProvider implements
 	public function __construct(
 		private readonly IURLGenerator $urlGenerator,
 		private readonly IL10N $l10n,
-		private readonly ObjectPreviewFormatterInterface $formatter,
+		private readonly ContainerInterface $container,
 		private readonly ?string $userId,
 	) {
 	}//end __construct()
+
+	/**
+	 * The preview formatter, built on first use.
+	 *
+	 * @return ObjectPreviewInterface The formatter.
+	 *
+	 * @spec openspec/specs/deep-link-registry/spec.md
+	 */
+	private function formatter(): ObjectPreviewInterface {
+		return $this->formatter ??= $this->container->get(ObjectPreviewInterface::class);
+	}//end formatter()
 
 	/**
 	 * Returns the unique identifier for this reference provider.
@@ -91,7 +116,7 @@ class ObjectReferenceProvider extends ADiscoverableReferenceProvider implements
 	 * @spec openspec/specs/deep-link-registry/spec.md
 	 */
 	public function getTitle(): string {
-		return $this->l10n->t('Register Objects');
+		return $this->l10n->t('Register objects');
 	}//end getTitle()
 
 	/**
@@ -144,7 +169,7 @@ class ObjectReferenceProvider extends ADiscoverableReferenceProvider implements
 	 * @spec openspec/specs/deep-link-registry/spec.md
 	 */
 	public function matchReference(string $referenceText): bool {
-		return $this->formatter->parseReference(referenceText: $referenceText) !== null;
+		return $this->formatter()->parseReference(referenceText: $referenceText) !== null;
 	}//end matchReference()
 
 	/**
@@ -160,7 +185,7 @@ class ObjectReferenceProvider extends ADiscoverableReferenceProvider implements
 	 * @spec openspec/specs/deep-link-registry/spec.md
 	 */
 	public function resolveReference(string $referenceText): ?IReference {
-		return $this->formatter->buildReference(referenceText: $referenceText);
+		return $this->formatter()->buildReference(referenceText: $referenceText);
 	}//end resolveReference()
 
 	/**
@@ -173,7 +198,7 @@ class ObjectReferenceProvider extends ADiscoverableReferenceProvider implements
 	 * @spec openspec/specs/deep-link-registry/spec.md
 	 */
 	public function getCachePrefix(string $referenceId): string {
-		return $this->formatter->resolveCachePrefix(referenceText: $referenceId);
+		return $this->formatter()->resolveCachePrefix(referenceText: $referenceId);
 	}//end getCachePrefix()
 
 	/**
@@ -198,7 +223,7 @@ class ObjectReferenceProvider extends ADiscoverableReferenceProvider implements
 	 *
 	 * Delegates to the same {@see self::resolveReference()} logic: the
 	 * class is already constructed with a nullable `$userId` (`null` for an
-	 * anonymous request), so `ObjectPreviewFormatterInterface::buildReference()`'s
+	 * anonymous request), so `ObjectPreviewInterface::buildReference()`'s
 	 * call into `ObjectService::find()` already runs the same RBAC decision
 	 * an authenticated anonymous read would. `$sharingToken` identifies the
 	 * public share context, not an object-level permission — no additional

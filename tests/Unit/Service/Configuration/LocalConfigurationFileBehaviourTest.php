@@ -23,6 +23,7 @@ namespace OCA\OpenRegister\Tests\Unit\Service\Configuration;
 
 use Exception;
 use OCA\OpenRegister\Service\Configuration\LocalConfigurationFile;
+use OCA\OpenRegister\Tests\Support\FunctionShadow;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 
@@ -56,6 +57,7 @@ class LocalConfigurationFileBehaviourTest extends TestCase
 
     protected function tearDown(): void
     {
+        FunctionShadow::reset();
         foreach (['escape', 'broken', 'list', 'scalar', 'section', 'plain', 'traced'] as $name) {
             unlink($this->base.'/config/'.$name.'.json');
         }
@@ -116,6 +118,18 @@ class LocalConfigurationFileBehaviourTest extends TestCase
         $this->expectExceptionMessage($reason);
         @$this->file()->read($path);
     }//end testAnUnsafeOrUnusableFileIsRefusedWithItsReason()
+
+    public function testAFileThatCannotBeReadIsRefusedByItsRequestedPath(): void
+    {
+        FunctionShadow::override(
+            'file_get_contents',
+            static fn (array $args, callable $real): mixed => str_ends_with((string) $args[0], '/config/plain.json') ? false : $real(...$args)
+        );
+
+        $this->expectException(Exception::class);
+        $this->expectExceptionMessage('Failed to read configuration file: config/plain.json');
+        $this->file()->read('config/plain.json');
+    }//end testAFileThatCannotBeReadIsRefusedByItsRequestedPath()
 
     public function testAJsonListIsAcceptedAsAnArrayAndStamped(): void
     {

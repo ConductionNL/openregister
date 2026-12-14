@@ -15,7 +15,7 @@
  *
  * @link https://OpenRegister.app
  *
- * @spec openspec/changes/operate-load-shedding/specs/load-shedding/spec.md
+ * @spec openspec/specs/load-shedding/spec.md
  */
 
 declare(strict_types=1);
@@ -36,7 +36,7 @@ use OCP\IRequest;
  * Nextcloud refuses a non-administrator with 403 before this controller is
  * built (design D-7). The reset keeps CSRF required.
  *
- * @spec openspec/changes/operate-load-shedding/specs/load-shedding/spec.md
+ * @spec openspec/specs/load-shedding/spec.md
  */
 class OperationsDependenciesController extends Controller implements MaintenanceReachableInterface {
 
@@ -63,7 +63,7 @@ class OperationsDependenciesController extends Controller implements Maintenance
 	 * @auth admin-only declares no NoAdminRequired attribute, so the middleware
 	 *       refuses a non-administrator before this controller is built.
 	 *
-	 * @spec openspec/changes/operate-load-shedding/specs/load-shedding/spec.md
+	 * @spec openspec/specs/load-shedding/spec.md
 	 */
 	#[NoCSRFRequired]
 	public function index(): JSONResponse {
@@ -81,7 +81,7 @@ class OperationsDependenciesController extends Controller implements Maintenance
 	 *       refuses a non-administrator before this controller is built, and
 	 *       CSRF stays required on the write.
 	 *
-	 * @spec openspec/changes/operate-load-shedding/specs/load-shedding/spec.md
+	 * @spec openspec/specs/load-shedding/spec.md
 	 */
 	public function reset(string $key): JSONResponse {
 		$state = $this->console->reset(key: $key);

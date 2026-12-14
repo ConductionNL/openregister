@@ -26,10 +26,15 @@ return array (
     'nodes' => 'json',
     'edges' => 'json',
     'annotations' => 'json',
+    'pins' => 'json',
     'limits' => 'json',
     'retentionDays' => 'integer',
     'auditEnabled' => 'boolean',
     'owner' => 'string',
+    'sharedWith' => 'json',
+    'sharedUsers' => 'string',
+    'sharedGroups' => 'string',
+    'credentialIdentity' => 'string',
     'organisation' => 'string',
     'notes' => 'string',
     'comment' => 'string',
@@ -69,12 +74,19 @@ return array (
     'annotations' => 
     array (
     ),
+    'pins' => 
+    array (
+    ),
     'limits' => 
     array (
     ),
     'retentionDays' => NULL,
     'auditEnabled' => NULL,
     'owner' => NULL,
+    'sharedWith' => 
+    array (
+    ),
+    'credentialIdentity' => 'runner',
     'organisation' => NULL,
     'notes' => NULL,
     'comment' => NULL,
@@ -117,6 +129,10 @@ return array (
     array (
       'k' => 'annotations',
     ),
+    'pins' => 
+    array (
+      'k' => 'pins',
+    ),
     'limits' => 
     array (
       'k' => 'limits',
@@ -124,6 +140,11 @@ return array (
     'retentionDays' => 13,
     'auditEnabled' => true,
     'owner' => 'owner-v',
+    'sharedWith' => 
+    array (
+      'k' => 'sharedWith',
+    ),
+    'credentialIdentity' => 'credentialIdentity-v',
     'organisation' => 'organisation-v',
     'notes' => 'notes-v',
     'comment' => 'comment-v',
@@ -157,21 +178,26 @@ return array (
     16 => 'nodes',
     17 => 'edges',
     18 => 'annotations',
-    19 => 'limits',
-    20 => 'retentionDays',
-    21 => 'auditEnabled',
-    22 => 'owner',
-    23 => 'organisation',
-    24 => 'notes',
-    25 => 'comment',
-    26 => 'created',
-    27 => 'updated',
-    28 => 'status',
-    29 => 'statusMessage',
-    30 => 'lastRunUuid',
-    31 => 'lastRunStatus',
-    32 => 'lastRunMessage',
-    33 => 'lastRunAt',
+    19 => 'pins',
+    20 => 'limits',
+    21 => 'retentionDays',
+    22 => 'auditEnabled',
+    23 => 'owner',
+    24 => 'sharedWith',
+    25 => 'sharedUsers',
+    26 => 'sharedGroups',
+    27 => 'credentialIdentity',
+    28 => 'organisation',
+    29 => 'notes',
+    30 => 'comment',
+    31 => 'created',
+    32 => 'updated',
+    33 => 'status',
+    34 => 'statusMessage',
+    35 => 'lastRunUuid',
+    36 => 'lastRunStatus',
+    37 => 'lastRunMessage',
+    38 => 'lastRunAt',
   ),
   'refused' => 
   array (

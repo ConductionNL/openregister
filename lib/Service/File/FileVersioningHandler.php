@@ -24,14 +24,15 @@ namespace OCA\OpenRegister\Service\File;
 
 use DateTime;
 use Exception;
+use OCA\OpenRegister\Exception\FileActionRefusedException;
 use OCP\App\IAppManager;
 use OCP\Files\File;
-use OCP\Files\IRootFolder;
 use OCP\IUser;
 use OCP\IUserSession;
 use Psr\Container\ContainerInterface;
 use Psr\Log\LoggerInterface;
 use OCA\OpenRegister\Kernel\Contracts\Core\FileAccountInterface;
+use OCA\OpenRegister\Kernel\Contracts\Core\DocumentStoreInterface;
 
 /**
  * Handles file versioning operations.
@@ -49,13 +50,6 @@ use OCA\OpenRegister\Kernel\Contracts\Core\FileAccountInterface;
  * @version  1.0.0
  */
 class FileVersioningHandler {
-	/**
-	 * Root folder for file access.
-	 *
-	 * @var IRootFolder
-	 */
-	private readonly IRootFolder $rootFolder;
-
 	/**
 	 * App manager to check if files_versions is enabled.
 	 *
@@ -98,7 +92,6 @@ class FileVersioningHandler {
 	) {
 		$this->userSession = $session->userSession;
 		$this->logger = $session->logger;
-		$this->rootFolder = $platform->rootFolder;
 		$this->appManager = $platform->appManager;
 		$this->container = $platform->container;
 	}//end __construct()
@@ -108,13 +101,13 @@ class FileVersioningHandler {
 	 *
 	 * @return string
 	 *
-	 * @spec openspec/changes/register-document-store/specs/file-actions/spec.md
+	 * @spec openspec/specs/file-actions/spec.md
 	 */
 	private function documentRoot(): string {
 		try {
-			return $this->container->get(DocumentStore::class)->root();
+			return $this->container->get(DocumentStoreInterface::class)->root();
 		} catch (\Throwable $e) {
-			return DocumentStore::DEFAULT_ROOT;
+			return DocumentStoreInterface::DEFAULT_ROOT;
 		}
 	}//end documentRoot()
 
@@ -167,7 +160,7 @@ class FileVersioningHandler {
 	 */
 	public function restoreVersion(File $file, string $versionId): bool {
 		if ($this->isVersioningEnabled() === false) {
-			throw new Exception('File versioning is not enabled on this instance');
+			throw new FileActionRefusedException(message: 'File versioning is not enabled on this instance');
 		}
 
 		$timestamp = $this->versionTimestamp(versionId: $versionId);
@@ -243,34 +236,47 @@ class FileVersioningHandler {
 	/**
 	 * The current version first, then the versions the files_versions backend holds.
 	 *
+	 * The backend also lists the current content (the version whose timestamp
+	 * is the file's mtime); it is the current entry, not an older version, and
+	 * it carries who wrote it.
+	 *
 	 * @param File $file The file.
 	 *
 	 * @return list<array<string, mixed>>
 	 */
 	private function collectVersions(File $file): array {
-		$versions = [$this->currentVersionEntry(file: $file)];
 		$backend = $this->backendVersions(file: $file);
+		$author  = null;
+		$older   = [];
 		foreach (($backend['versions'] ?? []) as $version) {
-			$versions[] = $this->versionEntry(version: $version);
+			if ($version->getTimestamp() === $file->getMTime()) {
+				$author = $this->recordedAuthor(version: $version);
+				continue;
+			}
+
+			$older[] = $this->versionEntry(version: $version);
 		}
 
-		return $versions;
+		return array_merge([$this->currentVersionEntry(file: $file, author: $author)], $older);
 	}//end collectVersions()
 
 	/**
 	 * The listing entry for the file as it is now.
 	 *
-	 * @param File $file The file.
+	 * @param File        $file   The file.
+	 * @param string|null $author Who wrote the current content, when files_versions recorded it.
 	 *
 	 * @return array<string, mixed>
 	 */
-	private function currentVersionEntry(File $file): array {
+	private function currentVersionEntry(File $file, ?string $author=null): array {
+		$author = ($author ?? $this->getCurrentUserId());
+
 		return [
 			'versionId' => 'current',
 			'timestamp' => $this->isoTime(timestamp: $file->getMTime()),
 			'size' => $file->getSize(),
-			'author' => $this->getCurrentUserId(),
-			'authorDisplayName' => $this->getCurrentUserId(),
+			'author' => $author,
+			'authorDisplayName' => $author,
 			'label' => null,
 			'isCurrent' => true,
 		];
@@ -289,16 +295,38 @@ class FileVersioningHandler {
 			$label = $version->getLabel();
 		}
 
+		$author = ($this->recordedAuthor(version: $version) ?? $version->getSourceFileName());
+
 		return [
 			'versionId' => 'v-' . $version->getTimestamp(),
 			'timestamp' => $this->isoTime(timestamp: $version->getTimestamp()),
 			'size' => $version->getSize(),
-			'author' => $version->getSourceFileName(),
-			'authorDisplayName' => $version->getSourceFileName(),
+			'author' => $author,
+			'authorDisplayName' => $author,
 			'label' => $label,
 			'isCurrent' => false,
 		];
 	}//end versionEntry()
+
+	/**
+	 * The person files_versions recorded as the version's author, or null.
+	 *
+	 * @param object $version A files_versions version.
+	 *
+	 * @return string|null
+	 */
+	private function recordedAuthor(object $version): ?string {
+		if (method_exists($version, 'getMetadataValue') === false) {
+			return null;
+		}
+
+		$author = $version->getMetadataValue('author');
+		if (is_string($author) === false || $author === '') {
+			return null;
+		}
+
+		return $author;
+	}//end recordedAuthor()
 
 	/**
 	 * A Unix timestamp as an ISO 8601 date in the default timezone.
@@ -323,7 +351,7 @@ class FileVersioningHandler {
 	private function versionTimestamp(string $versionId): int {
 		$timestamp = (int)str_replace('v-', '', $versionId);
 		if ($timestamp <= 0) {
-			throw new Exception('Invalid version ID format');
+			throw new FileActionRefusedException(message: 'Invalid version ID format');
 		}
 
 		return $timestamp;
@@ -343,7 +371,7 @@ class FileVersioningHandler {
 		$backend = $this->backendVersions(file: $file);
 		$version = $this->versionAt(versions: ($backend['versions'] ?? []), timestamp: $timestamp);
 		if ($backend === null || $version === null) {
-			throw new Exception('Version not found');
+			throw new FileActionRefusedException(message: 'Version not found', httpStatus: FileActionRefusedException::NOT_FOUND);
 		}
 
 		$backend['manager']->rollback($version);
@@ -378,7 +406,10 @@ class FileVersioningHandler {
 	 * @return array{manager: object, versions: iterable<object>}|null
 	 */
 	private function backendVersions(File $file): ?array {
-		if (class_exists('OCA\Files_Versions\Versions\IVersionManager') === false) {
+		// IVersionManager is an interface: class_exists() alone is always false for it.
+		if (interface_exists('OCA\Files_Versions\Versions\IVersionManager') === false
+			&& class_exists('OCA\Files_Versions\Versions\IVersionManager') === false
+		) {
 			return null;
 		}
 
@@ -402,7 +433,7 @@ class FileVersioningHandler {
 	 */
 	private function versionUser(File $file): ?IUser {
 		try {
-			$path = $file->getPath();
+			$path = (string)$file->getPath();
 		} catch (Exception $e) {
 			return $this->userSession->getUser();
 		}
@@ -410,7 +441,7 @@ class FileVersioningHandler {
 		// An object's file is owned by the openregister account and sits in
 		// its home, where the caller has no mount. The caller has already
 		// passed the object rule, so the versions are read as that account.
-		if (preg_match('#^/' . DocumentStore::ACCOUNT . '/files/' . preg_quote($this->documentRoot(), '#') . '/#', $path) === 1) {
+		if (preg_match('#^/' . DocumentStoreInterface::ACCOUNT . '/files/' . preg_quote($this->documentRoot(), '#') . '/#', $path) === 1) {
 			try {
 				return $this->container->get(FileAccountInterface::class)->getUser();
 			} catch (\Throwable $e) {

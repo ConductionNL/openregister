@@ -32,7 +32,7 @@ use OCA\OpenRegister\Db\FlowRunStep;
  * A run object (ADR-011 Rule 3): built by `commitFiring()`, read and filled by
  * its private helpers, and never handed outside `FlowRunCommit`.
  *
- * @spec openspec/changes/flow-parallel-streams/specs/flow-parallel-streams/spec.md#requirement-a-marking-must-be-written-as-a-delta-never-as-a-whole-overwrite
+ * @spec openspec/specs/flow-parallel-streams/spec.md#requirement-a-marking-must-be-written-as-a-delta-never-as-a-whole-overwrite
  */
 final class FlowFiringCommitRun {
 
@@ -56,7 +56,7 @@ final class FlowFiringCommitRun {
 	 * @param FlowFiring        $firing  What fired, on which stream, with what effect.
 	 * @param FlowStreamRelease $release The claims the firing held, the pass token, and whether work stays enabled.
 	 *
-	 * @spec openspec/changes/flow-parallel-streams/specs/flow-parallel-streams/spec.md#requirement-a-marking-must-be-written-as-a-delta-never-as-a-whole-overwrite
+	 * @spec openspec/specs/flow-parallel-streams/spec.md#requirement-a-marking-must-be-written-as-a-delta-never-as-a-whole-overwrite
 	 */
 	public function __construct(
 		public readonly FlowFiring $firing,

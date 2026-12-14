@@ -139,4 +139,87 @@ class DataSubjectDeadlineTest extends TestCase {
 		$this->assertSame(-3, $this->deadline->daysRemaining($deadlineAt, $after));
 
 	}//end testDaysRemaining()
+
+	/**
+	 * A mutable DateTime is converted, not mutated, and gives the same due date.
+	 *
+	 * @return void
+	 */
+	public function testMutableReceivedAtIsConvertedNotMutated(): void {
+		$received = new \DateTime('2026-01-01T09:00:00+00:00');
+
+		$due = $this->deadline->computeDueAt($received);
+
+		$this->assertEquals($this->deadline->computeDueAt(new DateTimeImmutable('2026-01-01T09:00:00+00:00')), $due);
+		$this->assertSame('2026-01-01T09:00:00+00:00', $received->format(DATE_ATOM));
+
+	}//end testMutableReceivedAtIsConvertedNotMutated()
+
+	/**
+	 * Extending a case records base + two months and the reason.
+	 *
+	 * @return void
+	 */
+	public function testExtendCaseRecordsTwoMonthsAfterTheBaseDueDate(): void {
+		$case = $this->deadline->extendCase(
+			['dueAt' => '2026-06-20T12:00:00+00:00', 'status' => 'received'],
+			'  Complex cross-register discovery  '
+		);
+
+		$this->assertSame('2026-08-20T12:00:00+00:00', $case['extendedUntil']);
+		$this->assertSame('Complex cross-register discovery', $case['extensionReason']);
+		$this->assertSame('received', $case['status']);
+
+	}//end testExtendCaseRecordsTwoMonthsAfterTheBaseDueDate()
+
+	/**
+	 * A second extension is refused with 409, even with a reason.
+	 *
+	 * @return void
+	 */
+	public function testASecondExtensionIsRefused(): void {
+		$once = $this->deadline->extendCase(['dueAt' => '2026-06-20T12:00:00+00:00'], 'first');
+
+		try {
+			$this->deadline->extendCase($once, 'second');
+			$this->fail('A second extension must be refused.');
+		} catch (\DomainException $e) {
+			$this->assertSame(409, $e->getCode());
+			$this->assertSame(DataSubjectDeadline::REFUSAL_ALREADY_EXTENDED, $e->getMessage());
+		}
+
+	}//end testASecondExtensionIsRefused()
+
+	/**
+	 * No reason, or no readable due date, is refused with 400.
+	 *
+	 * @return void
+	 */
+	public function testAnExtensionNeedsAReasonAndADueDate(): void {
+		$refusals = [];
+		foreach ([
+			[['dueAt' => '2026-06-20T12:00:00+00:00'], '   '],
+			[[], 'reason'],
+			[['dueAt' => ''], 'reason'],
+			[['dueAt' => 'not a date'], 'reason'],
+		] as [$case, $reason]) {
+			try {
+				$this->deadline->extendCase($case, $reason);
+				$refusals[] = 'accepted';
+			} catch (\DomainException $e) {
+				$refusals[] = $e->getCode().' '.$e->getMessage();
+			}
+		}
+
+		$this->assertSame(
+			[
+				'400 '.DataSubjectDeadline::REFUSAL_NO_REASON,
+				'400 '.DataSubjectDeadline::REFUSAL_NO_DUE_DATE,
+				'400 '.DataSubjectDeadline::REFUSAL_NO_DUE_DATE,
+				'400 '.DataSubjectDeadline::REFUSAL_NO_DUE_DATE,
+			],
+			$refusals
+		);
+
+	}//end testAnExtensionNeedsAReasonAndADueDate()
 }//end class

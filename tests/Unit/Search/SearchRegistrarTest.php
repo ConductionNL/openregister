@@ -42,6 +42,7 @@ use Psr\Log\LoggerInterface;
  * @covers \OCA\OpenRegister\Search\SearchRegistrar
  * @uses   \OCA\OpenRegister\Search\Service\VectorizationService
  * @uses \OCA\OpenRegister\Search\SearchWiring
+ * @uses \OCA\OpenRegister\Search\SearchProviderRegistrar
  */
 final class SearchRegistrarTest extends TestCase {
 
@@ -54,7 +55,7 @@ final class SearchRegistrarTest extends TestCase {
 		$context = new RecordingRegistrationContext();
 		SearchRegistrar::register(context: $context);
 
-		$this->assertSame(expected: [VectorizationService::class], actual: $context->services);
+		$this->assertSame([VectorizationService::class], $context->services);
 
 		$file   = $this->createMock(FileVectorizationStrategy::class);
 		$object = $this->createMock(ObjectVectorizationStrategy::class);
@@ -69,9 +70,9 @@ final class SearchRegistrarTest extends TestCase {
 
 		$service = $context->factories[VectorizationService::class]($container);
 
-		$this->assertInstanceOf(expected: VectorizationService::class, actual: $service);
+		$this->assertInstanceOf(VectorizationService::class, $service);
 		$strategies = (new \ReflectionProperty($service, 'strategies'))->getValue($service);
-		$this->assertSame(expected: ['file' => $file, 'object' => $object], actual: $strategies);
+		$this->assertSame(['file' => $file, 'object' => $object], $strategies);
 	}//end testTheVectorizationServiceGetsTheFileAndObjectStrategies()
 
 	/**
@@ -89,11 +90,16 @@ final class SearchRegistrarTest extends TestCase {
 			$expected[] = ['alias' => $contract, 'target' => $service];
 		}
 
-		$this->assertCount(23, $expected);
+		$this->assertCount(33, $expected);
+		$this->assertSame(\OCA\OpenRegister\Search\Service\ViewSeeding::class, SearchRegistrar::BINDINGS[\OCA\OpenRegister\Kernel\Contracts\Search\ViewSeedInterface::class]);
+		$this->assertSame(\OCA\OpenRegister\Search\Service\PrivateViewCreator::class, SearchRegistrar::BINDINGS[\OCA\OpenRegister\Kernel\Contracts\PrivateViewCreatorInterface::class]);
+		$this->assertSame(\OCA\OpenRegister\Search\Service\Reporting\ScheduledTemplateReport::class, SearchRegistrar::BINDINGS[\OCA\OpenRegister\Kernel\Contracts\ScheduledTemplateReportInterface::class]);
 		$this->assertSame(\OCA\OpenRegister\Service\GraphQL\AdminQueryRunner::class, SearchRegistrar::BINDINGS[\OCA\OpenRegister\Kernel\Contracts\AdminQueryRunnerInterface::class]);
 		$this->assertSame(ViewMapper::class, SearchRegistrar::BINDINGS[ViewFinderInterface::class]);
+		$this->assertSame(\OCA\OpenRegister\Search\Service\ObjectVectorizer::class, SearchRegistrar::BINDINGS[\OCA\OpenRegister\Kernel\Contracts\ObjectVectorizerInterface::class]);
 		$this->assertSame(ViewNamingDocuments::class, SearchRegistrar::BINDINGS[ViewNamingDocumentsInterface::class]);
-		$this->assertSame(expected: $expected, actual: $context->aliases);
+		$this->assertSame(\OCA\OpenRegister\Search\Service\ViewPersonalState::class, SearchRegistrar::BINDINGS[\OCA\OpenRegister\Kernel\Contracts\Core\PersonalStateSectionInterface::class]);
+		$this->assertSame($expected, $context->aliases);
 	}//end testEveryInterfaceIsBoundToItsImplementation()
 
 	/**
@@ -106,11 +112,11 @@ final class SearchRegistrarTest extends TestCase {
 		SearchRegistrar::register(context: $context);
 
 		$this->assertSame(
-			expected: [
+			[
 				['event' => SchemaDeclarationChecksEvent::class, 'listener' => AggregationDeclarationCheckListener::class],
 				['event' => SchemaDeclarationChecksEvent::class, 'listener' => UniqueHintDeclarationCheckListener::class],
 			],
-			actual: array_map(static fn (array $r): array => ['event' => $r['event'], 'listener' => $r['listener']], $context->listeners)
+			array_map(static fn (array $r): array => ['event' => $r['event'], 'listener' => $r['listener']], $context->listeners)
 		);
 	}//end testTheDeclarationCheckListenersAreRegistered()
 
@@ -121,8 +127,21 @@ final class SearchRegistrarTest extends TestCase {
 	 * @return void
 	 */
 	public function testSearchNoLongerBindsThePlaceholdersOrTheSearchProfile(): void {
-		$this->assertArrayNotHasKey(key: FilterPlaceholdersInterface::class, array: SearchRegistrar::BINDINGS);
-		$this->assertArrayNotHasKey(key: PlaceholderResolverInterface::class, array: SearchRegistrar::BINDINGS);
-		$this->assertArrayNotHasKey(key: PropertySearchProfileInterface::class, array: SearchRegistrar::BINDINGS);
+		$this->assertArrayNotHasKey(FilterPlaceholdersInterface::class, SearchRegistrar::BINDINGS);
+		$this->assertArrayNotHasKey(PlaceholderResolverInterface::class, SearchRegistrar::BINDINGS);
+		$this->assertArrayNotHasKey(PropertySearchProfileInterface::class, SearchRegistrar::BINDINGS);
 	}//end testSearchNoLongerBindsThePlaceholdersOrTheSearchProfile()
+
+	/**
+	 * register() also registers the objects provider for unified search, once:
+	 * Search registers its own provider, so Application names no Search provider class.
+	 *
+	 * @return void
+	 */
+	public function testRegistersTheObjectsSearchProvider(): void {
+		$context = new RecordingRegistrationContext();
+		SearchRegistrar::register(context: $context);
+
+		$this->assertSame([\OCA\OpenRegister\Search\ObjectsProvider::class], $context->searchProviders);
+	}//end testRegistersTheObjectsSearchProvider()
 }//end class

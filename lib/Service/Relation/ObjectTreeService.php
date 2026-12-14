@@ -25,7 +25,7 @@
  *
  * @link https://OpenRegister.app
  *
- * @spec openspec/changes/object-tree-read/specs/referential-integrity/spec.md
+ * @spec openspec/specs/referential-integrity/spec.md
  */
 
 declare(strict_types=1);
@@ -52,7 +52,7 @@ use Throwable;
  * fail-closed answer for each unreadable level or ancestor; each is a short method, and
  * splitting them would scatter one walk's bounds over several classes.
  *
- * @spec openspec/changes/object-tree-read/specs/referential-integrity/spec.md
+ * @spec openspec/specs/referential-integrity/spec.md
  */
 class ObjectTreeService implements ObjectTreeServiceInterface {
 
@@ -111,7 +111,7 @@ class ObjectTreeService implements ObjectTreeServiceInterface {
 	 *
 	 * @return array{property: string, maxDepth: int, source: string}|null The declaration.
 	 *
-	 * @spec openspec/changes/object-tree-read/specs/referential-integrity/spec.md
+	 * @spec openspec/specs/referential-integrity/spec.md
 	 */
 	public function declarationFor(Schema $schema): ?array {
 		$hierarchy = $this->sources->hierarchies->declarationFor(schema: $schema);
@@ -165,7 +165,7 @@ class ObjectTreeService implements ObjectTreeServiceInterface {
 	 *
 	 * @SuppressWarnings(PHPMD.BooleanArgumentFlag) `_rbac` follows ObjectService's own read signature.
 	 *
-	 * @spec openspec/changes/object-tree-read/specs/referential-integrity/spec.md
+	 * @spec openspec/specs/referential-integrity/spec.md
 	 */
 	public function tree(ObjectTreeQuery $query, bool $_rbac = true): array {
 		$root    = $query->root;
@@ -187,14 +187,10 @@ class ObjectTreeService implements ObjectTreeServiceInterface {
 	 *
 	 * @return array<string, mixed> The answer.
 	 *
-	 * @spec openspec/changes/object-tree-read/specs/referential-integrity/spec.md
+	 * @spec openspec/specs/referential-integrity/spec.md
 	 */
 	private static function rootAnswer(ObjectTreeQuery $query): array {
-		$root = $query->root;
-		return [
-			'root' => (string)$root->getUuid(),
-			'register' => (int)$root->getRegister(),
-			'schema' => (int)$root->getSchema(),
+		return self::rootIdentity(root: $query->root) + [
 			'parentProperty' => null,
 			'direction' => $query->direction,
 			'depth' => 0,
@@ -205,6 +201,21 @@ class ObjectTreeService implements ObjectTreeServiceInterface {
 			'truncatedBy' => null,
 		];
 	}//end rootAnswer()
+
+	/**
+	 * The root's uuid, register and schema, as an answer names them.
+	 *
+	 * @param ObjectEntity $root The root.
+	 *
+	 * @return array{root: string, register: int, schema: int}
+	 */
+	private static function rootIdentity(ObjectEntity $root): array {
+		return [
+			'root' => (string)$root->getUuid(),
+			'register' => (int)$root->getRegister(),
+			'schema' => (int)$root->getSchema(),
+		];
+	}//end rootIdentity()
 
 	/**
 	 * The root's node, at level 0, as the caller may read it.
@@ -218,8 +229,20 @@ class ObjectTreeService implements ObjectTreeServiceInterface {
 		$rootUuid = (string)$root->getUuid();
 		$redacted = $this->redacted(objects: [$rootUuid => $root], walk: $walk);
 
-		return self::node(object: ($redacted[$rootUuid] ?? $rootUuid), fields: $walk['fields'], nameProperty: ($walk['nameProperty'] ?? null));
+		return self::walkNode(object: ($redacted[$rootUuid] ?? $rootUuid), walk: $walk);
 	}//end rootNode()
+
+	/**
+	 * One node with the walk's fields and name property.
+	 *
+	 * @param ObjectEntity|string  $object The object, or its uuid when not loaded.
+	 * @param array<string, mixed> $walk   The walk.
+	 *
+	 * @return array<string, mixed>
+	 */
+	private static function walkNode(ObjectEntity|string $object, array $walk): array {
+		return self::node(object: $object, fields: $walk['fields'], nameProperty: ($walk['nameProperty'] ?? null));
+	}//end walkNode()
 
 	/**
 	 * The answer with the declaration the walk applies.
@@ -245,7 +268,7 @@ class ObjectTreeService implements ObjectTreeServiceInterface {
 	 *
 	 * @return array{register: Register, schema: Schema, property: string, depth: int, maxDepth: int, nameProperty: string|null}|null The walk.
 	 *
-	 * @spec openspec/changes/object-tree-read/specs/referential-integrity/spec.md
+	 * @spec openspec/specs/referential-integrity/spec.md
 	 */
 	private function treeWalk(ObjectEntity $root, int|null $depth): array|null {
 		$context = $this->context(registerId: (int)$root->getRegister(), schemaId: (int)$root->getSchema());
@@ -258,13 +281,25 @@ class ObjectTreeService implements ObjectTreeServiceInterface {
 			return null;
 		}
 
-		return $context + [
+		return $context + $this->walkBounds(declaration: $declaration, depth: $depth);
+	}//end treeWalk()
+
+	/**
+	 * The walk's property, depth, maximum depth and name property, from the schema's declaration and the asked depth.
+	 *
+	 * @param array<string, mixed> $declaration The schema's hierarchy declaration.
+	 * @param int|null             $depth       The asked depth, or null for the declared maximum.
+	 *
+	 * @return array{property: mixed, depth: int, maxDepth: mixed, nameProperty: mixed}
+	 */
+	private function walkBounds(array $declaration, int|null $depth): array {
+		return [
 			'property' => $declaration['property'],
 			'depth' => $this->bounds->effectiveDepth(asked: $depth, declared: $declaration['maxDepth']),
 			'maxDepth' => $declaration['maxDepth'],
 			'nameProperty' => ($declaration['nameProperty'] ?? null),
 		];
-	}//end treeWalk()
+	}//end walkBounds()
 
 	/**
 	 * The answer with the ancestors and descendants its direction asks for, and whether a walk was cut short.
@@ -274,7 +309,7 @@ class ObjectTreeService implements ObjectTreeServiceInterface {
 	 *
 	 * @return array<string, mixed> The answer.
 	 *
-	 * @spec openspec/changes/object-tree-read/specs/referential-integrity/spec.md
+	 * @spec openspec/specs/referential-integrity/spec.md
 	 */
 	private function withBranches(array $answer, array $walk): array {
 		$ancestors   = $this->ancestorBranch(direction: $answer['direction'], walk: $walk);
@@ -419,11 +454,7 @@ class ObjectTreeService implements ObjectTreeServiceInterface {
 		$objects = $this->redacted(objects: $this->load(walk: $run->walk, uuids: array_keys($children)), walk: $run->walk);
 		$run->frontier = [];
 		foreach ($children as $child => $parent) {
-			$node           = self::node(
-				object: ($objects[$child] ?? $child),
-				fields: $run->walk['fields'],
-				nameProperty: ($run->walk['nameProperty'] ?? null)
-			);
+			$node           = self::walkNode(object: ($objects[$child] ?? $child), walk: $run->walk);
 			$node['level']  = $run->level;
 			$node['parent'] = $parent;
 			$run->seen[$child] = true;
@@ -503,24 +534,33 @@ class ObjectTreeService implements ObjectTreeServiceInterface {
 	 * @return array<string, string>|null Child uuid => parent uuid.
 	 */
 	private function childRows(array $read, int $limit): array|null {
-		$parents = $read['parents'];
-		$table   = $read['walk']['table'];
-		$column  = $read['walk']['column'];
-		if ($parents === []) {
+		if ($read['parents'] === []) {
 			return [];
 		}
 
 		try {
-			$level = new HierarchyLevel(table: $table, parentColumn: $column, limit: $limit);
-			return $this->sources->descender->childrenOf(level: $level, parentUuids: $parents);
+			$level = new HierarchyLevel(table: $read['walk']['table'], parentColumn: $read['walk']['column'], limit: $limit);
+			return $this->sources->descender->childrenOf(level: $level, parentUuids: $read['parents']);
 		} catch (Throwable $e) {
-			$this->logger->warning(
-				message: '[ObjectTreeService] A level of the tree could not be read',
-				context: ['file' => __FILE__, 'line' => __LINE__, 'table' => $table, 'column' => $column, 'exception' => $e->getMessage()]
-			);
+			$this->warnUnreadableLevel(walk: $read['walk'], error: $e);
 			return null;
 		}
 	}//end childRows()
+
+	/**
+	 * Log a level of the tree that could not be read.
+	 *
+	 * @param array<string, mixed> $walk  The walk: its table and parent column.
+	 * @param Throwable            $error Why the read failed.
+	 *
+	 * @return void
+	 */
+	private function warnUnreadableLevel(array $walk, Throwable $error): void {
+		$this->logger->warning(
+			message: '[ObjectTreeService] A level of the tree could not be read',
+			context: ['file' => __FILE__, 'line' => __LINE__, 'table' => $walk['table'], 'column' => $walk['column'], 'exception' => $error->getMessage()]
+		);
+	}//end warnUnreadableLevel()
 
 	/**
 	 * The ancestors of the root, nearest first.
@@ -542,7 +582,7 @@ class ObjectTreeService implements ObjectTreeServiceInterface {
 		$uuids = array_keys($chain['chain']);
 		$nodes = [];
 		foreach ($uuids as $index => $uuid) {
-			$node           = self::node(object: ($shown[$uuid] ?? $uuid), fields: $walk['fields'], nameProperty: ($walk['nameProperty'] ?? null));
+			$node           = self::walkNode(object: ($shown[$uuid] ?? $uuid), walk: $walk);
 			$node['level']  = -($index + 1);
 			$node['parent'] = ($uuids[($index + 1)] ?? $chain['topParent']);
 			$nodes[]        = $node;
@@ -709,7 +749,7 @@ class ObjectTreeService implements ObjectTreeServiceInterface {
 	 *
 	 * @return bool True when at least one object has no own name.
 	 *
-	 * @spec openspec/changes/object-tree-read/specs/referential-integrity/spec.md#requirement-an-objects-tree-along-its-declared-parent-property-can-be-read-req-otr-001
+	 * @spec openspec/specs/referential-integrity/spec.md#requirement-an-objects-tree-along-its-declared-parent-property-can-be-read-req-otr-001
 	 */
 	private static function anyUnnamed(array $objects): bool {
 		foreach ($objects as $object) {
@@ -749,7 +789,7 @@ class ObjectTreeService implements ObjectTreeServiceInterface {
 	 *
 	 * @return array<string, mixed> The node.
 	 *
-	 * @spec openspec/changes/object-tree-read/specs/referential-integrity/spec.md#requirement-an-objects-tree-along-its-declared-parent-property-can-be-read-req-otr-001
+	 * @spec openspec/specs/referential-integrity/spec.md#requirement-an-objects-tree-along-its-declared-parent-property-can-be-read-req-otr-001
 	 */
 	private static function node(ObjectEntity|string $object, array $fields, ?string $nameProperty = null): array {
 		$loaded = null;
@@ -782,29 +822,36 @@ class ObjectTreeService implements ObjectTreeServiceInterface {
 	 *
 	 * @return string The name.
 	 *
-	 * @spec openspec/changes/object-tree-read/specs/referential-integrity/spec.md#requirement-an-objects-tree-along-its-declared-parent-property-can-be-read-req-otr-001
+	 * @spec openspec/specs/referential-integrity/spec.md#requirement-an-objects-tree-along-its-declared-parent-property-can-be-read-req-otr-001
 	 */
 	private static function nameOf(?ObjectEntity $loaded, string $uuid, ?string $nameProperty): string {
-		$own = null;
-		if ($loaded !== null) {
-			$own = self::ownName(object: $loaded);
+		if ($loaded === null) {
+			return $uuid;
 		}
 
-		if ($own !== null) {
-			return $own;
+		return (self::ownName(object: $loaded) ?? self::declaredName(loaded: $loaded, nameProperty: $nameProperty) ?? $uuid);
+	}//end nameOf()
+
+	/**
+	 * The non-blank value of the schema's declared name property, or null.
+	 *
+	 * @param ObjectEntity $loaded       The object.
+	 * @param string|null  $nameProperty The declared name property, if any.
+	 *
+	 * @return string|null
+	 */
+	private static function declaredName(ObjectEntity $loaded, ?string $nameProperty): ?string {
+		if ($nameProperty === null) {
+			return null;
 		}
 
-		$declared = null;
-		if ($loaded !== null && $nameProperty !== null) {
-			$declared = ($loaded->getObject()[$nameProperty] ?? null);
-		}
-
+		$declared = ($loaded->getObject()[$nameProperty] ?? null);
 		if (is_string($declared) === true && trim($declared) !== '') {
 			return $declared;
 		}
 
-		return $uuid;
-	}//end nameOf()
+		return null;
+	}//end declaredName()
 
 	/**
 	 * The properties a node carries: each field asked for, null where the object has none.

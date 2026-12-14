@@ -192,9 +192,21 @@ interface MagicTableMaintenanceInterface {
 	 *
 	 * @return array<int, array{name: string, property: string|null, column: string|null, kind: string, flag: string|null}> The indexes.
 	 *
-	 * @spec openspec/changes/modelling-property-index-switch/specs/zoeken-filteren/spec.md#requirement-a-property-can-ask-for-an-index-without-being-a-facet
+	 * @spec openspec/specs/zoeken-filteren/spec.md#requirement-a-property-can-ask-for-an-index-without-being-a-facet
 	 */
 	public function tableIndexes(Register $register, Schema $schema): array;
+
+	/**
+	 * Create the indexes a register/schema table is missing; an index that exists is left alone.
+	 *
+	 * @param Register $register The register.
+	 * @param Schema   $schema   The schema.
+	 *
+	 * @return bool Whether the table exists (and so was indexed).
+	 *
+	 * @spec openspec/specs/zoeken-filteren/spec.md
+	 */
+	public function createMissingIndexes(Register $register, Schema $schema): bool;
 
 	/**
 	 * Whether this instance can build a text-search (trigram) index on a property.
@@ -204,7 +216,7 @@ interface MagicTableMaintenanceInterface {
 	 *
 	 * @return bool True when a trigram index can be built.
 	 *
-	 * @spec openspec/changes/modelling-property-index-switch/specs/zoeken-filteren/spec.md#requirement-the-property-editor-offers-both-index-kinds
+	 * @spec openspec/specs/zoeken-filteren/spec.md#requirement-the-property-editor-offers-both-index-kinds
 	 */
 	public function canBuildTextSearchIndex(): bool;
 
@@ -242,7 +254,7 @@ interface MagicTableMaintenanceInterface {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/archival-frozen-refuses-delete-and-dates-follow/specs/retention-management/spec.md#requirement-the-destruction-date-follows-its-source-date-under-every-method
+	 * @spec openspec/specs/retention-management/spec.md#requirement-the-destruction-date-follows-its-source-date-under-every-method
 	 */
 	public function invalidateTableMemos(): void;
 

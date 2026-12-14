@@ -45,6 +45,7 @@ use OCA\OpenRegister\Service\TranslationProjectionService;
 use OCA\OpenRegister\Service\TranslationStatusService;
 use OCP\IURLGenerator;
 use OCP\IUserSession;
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 use Psr\Container\ContainerInterface;
 use Psr\Log\LoggerInterface;
@@ -77,6 +78,8 @@ use stdClass;
  * @uses \OCA\OpenRegister\Db\MagicMapper\StatisticsScope
  * @uses \OCA\OpenRegister\Kernel\Contracts\ListQuery
  * @uses \OCA\OpenRegister\Service\Object\PermissionCheckOptions
+ * @uses \OCA\OpenRegister\Service\Rules\ExpressionDefaultException
+ * @uses   \OCA\OpenRegister\Db\Schema
  */
 class SaveObjectContainerServicesGoldenTest extends TestCase {
 
@@ -150,8 +153,8 @@ class SaveObjectContainerServicesGoldenTest extends TestCase {
 					),
 					values: new \OCA\OpenRegister\Service\Object\SaveObject\SaveObjectValueHandlers(
 						translationHandler: $this->createMock(TranslationHandler::class),
-						translationProjectionService: $this->createMock(TranslationProjectionService::class),
-						translationStatusService: $this->createMock(TranslationStatusService::class)
+						sourceLanguages: $this->createMock(TranslationProjectionService::class),
+						translationStatus: $this->createMock(TranslationStatusService::class)
 					)
 				),
 				platform: new \OCA\OpenRegister\Service\Object\SaveObject\SaveObjectPlatform(
@@ -191,34 +194,26 @@ class SaveObjectContainerServicesGoldenTest extends TestCase {
 		return $container;
 	}//end container()
 
-	/**
-	 * @dataProvider resolvers
-	 */
+	#[DataProvider('resolvers')]
 	public function testNoContainerResolvesNothingAndLogsNothing(string $method, string $id, string $label): void {
 		$this->assertNull($this->resolve($method, null));
 		$this->assertSame([], $this->debug);
 	}//end testNoContainerResolvesNothingAndLogsNothing()
 
-	/**
-	 * @dataProvider resolvers
-	 */
+	#[DataProvider('resolvers')]
 	public function testTheContainersServiceIsReturnedAsIs(string $method, string $id, string $label): void {
 		$service = $this->createMock($id);
 		$this->assertSame($service, $this->resolve($method, $this->container($id, $service)));
 		$this->assertSame([], $this->debug);
 	}//end testTheContainersServiceIsReturnedAsIs()
 
-	/**
-	 * @dataProvider resolvers
-	 */
+	#[DataProvider('resolvers')]
 	public function testAFailingContainerResolvesNothingAndLogsWhy(string $method, string $id, string $label): void {
 		$this->assertNull($this->resolve($method, $this->container($id, new RuntimeException('boom'))));
 		$this->assertSame(['[SaveObject] ' . $label . ' not available: boom'], $this->debug);
 	}//end testAFailingContainerResolvesNothingAndLogsWhy()
 
-	/**
-	 * @dataProvider resolvers
-	 */
+	#[DataProvider('resolvers')]
 	public function testAnAnswerOfTheWrongTypeResolvesNothing(string $method, string $id, string $label): void {
 		$this->assertNull($this->resolve($method, $this->container($id, new stdClass())));
 		$this->assertSame([], $this->debug);

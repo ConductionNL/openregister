@@ -6,7 +6,7 @@
  *
  * A `link:<uuid>` principal names the label of that link; anything else names none.
  *
- * @spec openspec/changes/notifications-new-notes-and-referrers/specs/notificatie-engine/spec.md#requirement-a-rule-can-fire-when-a-note-is-added
+ * @spec openspec/specs/notificatie-engine/spec.md#requirement-a-rule-can-fire-when-a-note-is-added
  */
 
 declare(strict_types=1);

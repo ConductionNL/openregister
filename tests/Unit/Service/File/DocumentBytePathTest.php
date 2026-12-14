@@ -11,7 +11,7 @@
  * SPDX-License-Identifier: EUPL-1.2
  * SPDX-FileCopyrightText: 2026 Conduction B.V.
  *
- * @spec openspec/changes/register-document-store/specs/file-actions/spec.md
+ * @spec openspec/specs/file-actions/spec.md
  */
 
 declare(strict_types=1);
@@ -41,6 +41,8 @@ class DocumentBytePathTest extends TestCase {
 	 */
 	private const ALLOWED = [
 		'Service/Configuration/ConfigurationServiceRegistrar.php' => 'builds the appdata_openregister configuration cache path, which holds no documents',
+		'Middleware/Support/LeanBoot.php' => 'caches a stripped copy of lib/base.php under the data directory for the lean entry (ADR-015), which holds no documents',
+		'Middleware/Support/LeanServerRoot.php' => 'caches a config file with OC::$SERVERROOT written out beside that copy for the lean entry (ADR-015), which holds no documents',
 	];
 
 	/**

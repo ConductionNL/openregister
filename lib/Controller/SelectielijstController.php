@@ -27,7 +27,7 @@
  *
  * @link https://www.OpenRegister.app
  *
- * @spec openspec/changes/archiving-as-a-process-with-sign-off/specs/retention-management/spec.md
+ * @spec openspec/specs/retention-management/spec.md
  */
 
 declare(strict_types=1);
@@ -110,7 +110,7 @@ class SelectielijstController extends Controller {
 	 *
 	 * @return JSONResponse What was stored.
 	 *
-	 * @spec openspec/changes/archiving-as-a-process-with-sign-off/specs/retention-management/spec.md
+	 * @spec openspec/specs/retention-management/spec.md
 	 */
 	#[NoAdminRequired]
 	public function import(): JSONResponse {
@@ -176,7 +176,7 @@ class SelectielijstController extends Controller {
 	 *
 	 * @return JSONResponse The versions and their row counts.
 	 *
-	 * @spec openspec/changes/archiving-as-a-process-with-sign-off/specs/retention-management/spec.md
+	 * @spec openspec/specs/retention-management/spec.md
 	 */
 	#[NoAdminRequired]
 	public function versions(): JSONResponse {
@@ -204,7 +204,7 @@ class SelectielijstController extends Controller {
 	 *
 	 * @return JSONResponse The changed rows and what each change would do.
 	 *
-	 * @spec openspec/changes/archiving-as-a-process-with-sign-off/specs/retention-management/spec.md
+	 * @spec openspec/specs/retention-management/spec.md
 	 */
 	#[NoAdminRequired]
 	public function diff(): JSONResponse {
@@ -342,11 +342,11 @@ class SelectielijstController extends Controller {
 	private function checkArchivistRole(): ?JSONResponse {
 		$user = $this->session->userSession->getUser();
 		if ($user === null) {
-			return $this->refusal(error: 'Niet geauthenticeerd', status: Http::STATUS_UNAUTHORIZED);
+			return $this->refusal(error: 'Not authenticated', status: Http::STATUS_UNAUTHORIZED);
 		}
 
 		if ($this->administersArchive(uid: $user->getUID()) === false) {
-			return $this->refusal(error: 'Onvoldoende rechten: archivaris rol is vereist', status: Http::STATUS_FORBIDDEN);
+			return $this->refusal(error: 'Insufficient rights: the archivist role is required', status: Http::STATUS_FORBIDDEN);
 		}
 
 		return null;

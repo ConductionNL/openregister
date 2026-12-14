@@ -18,7 +18,7 @@ use PHPUnit\Framework\TestCase;
 /**
  * The first list of a result includes a connection's `groupBy` buckets when its edges were not asked for.
  *
- * @spec openspec/changes/operate-admin-query-console/specs/admin-query-console/spec.md
+ * @spec openspec/specs/admin-query-console/spec.md
  */
 class AdminQueryExportGroupsTest extends TestCase {
 

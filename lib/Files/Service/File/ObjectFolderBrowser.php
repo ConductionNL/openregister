@@ -34,6 +34,8 @@ use OCP\Files\Folder;
 use OCP\Files\Node;
 use OCP\Files\NotFoundException;
 use OCA\OpenRegister\Service\File\FileRename;
+use OCA\OpenRegister\Service\File\MalwareScanRefusal;
+use OCA\OpenRegister\Service\File\UploadMalwareCheck;
 
 /**
  * The object folder as a small tree the files browser can walk.
@@ -86,10 +88,12 @@ class ObjectFolderBrowser {
 	 *
 	 * @param FileServiceInterface               $fileService  Resolves the object folder and runs the file pipeline.
 	 * @param FileRestrictionGuard|null $restrictions Leaves out a restricted file the caller is not admitted to. Null only in legacy fixtures.
+	 * @param UploadMalwareCheck|null   $malwareCheck Scans an upload before it is written; without it an upload is refused.
 	 */
 	public function __construct(
 		private readonly FileServiceInterface $fileService,
 		private readonly ?FileRestrictionGuard $restrictions = null,
+		private readonly ?UploadMalwareCheck $malwareCheck = null,
 	) {
 	}//end __construct()
 
@@ -176,10 +180,14 @@ class ObjectFolderBrowser {
 			$fileName = $relative . '/' . $name;
 		}
 
+		// REQ-UMS-001: the upload is scanned before anything is written.
+		$check = ($this->malwareCheck ?? throw MalwareScanRefusal::unavailable());
+		$verdict = $check->scanPosted(fileName: $name, content: $upload->content);
 		$file = $this->fileService->addFile(
 			target: new FileTarget(object: $object),
 			upload: new FileUpload(fileName: $fileName, content: $upload->content, share: false)
 		);
+		$check->record(fileId: (int)$file->getId(), verdict: $verdict);
 
 		return $this->describe(root: $root, node: $file);
 	}//end upload()
@@ -334,15 +342,28 @@ class ObjectFolderBrowser {
 
 		$segments = explode('/', $trimmed);
 		foreach ($segments as $segment) {
-			if ($segment === '' || $segment === '.' || $segment === '..'
-				|| str_contains($segment, '\\') === true || str_contains($segment, "\0") === true
-			) {
+			if (self::isPlainSegment(segment: $segment) === false) {
 				throw new InvalidArgumentException(message: 'The path is not a folder of this object', code: self::BAD_PATH);
 			}
 		}
 
 		return $segments;
 	}//end segments()
+
+	/**
+	 * Whether a path segment is a plain name: not empty, `.` or `..`, and without a backslash or NUL.
+	 *
+	 * @param string $segment The segment.
+	 *
+	 * @return bool
+	 */
+	private static function isPlainSegment(string $segment): bool {
+		if (in_array($segment, ['', '.', '..'], true) === true) {
+			return false;
+		}
+
+		return str_contains($segment, '\\') === false && str_contains($segment, "\0") === false;
+	}//end isPlainSegment()
 
 	/**
 	 * A single name, trimmed, or a refusal.
@@ -359,14 +380,29 @@ class ObjectFolderBrowser {
 			throw new InvalidArgumentException(message: 'A name is required', code: self::BAD_NAME);
 		}
 
-		foreach (self::FORBIDDEN_IN_NAME as $character) {
-			if (str_contains($name, $character) === true) {
-				throw new InvalidArgumentException(message: 'A name cannot contain / \\ : * ? " < > |', code: self::BAD_NAME);
-			}
+		if (self::holdsForbiddenCharacter(name: $name) === true) {
+			throw new InvalidArgumentException(message: 'A name cannot contain / \\ : * ? " < > |', code: self::BAD_NAME);
 		}
 
 		return $name;
 	}//end validName()
+
+	/**
+	 * Whether a name holds a character of FORBIDDEN_IN_NAME.
+	 *
+	 * @param string $name The name.
+	 *
+	 * @return bool
+	 */
+	private static function holdsForbiddenCharacter(string $name): bool {
+		foreach (self::FORBIDDEN_IN_NAME as $character) {
+			if (str_contains($name, $character) === true) {
+				return true;
+			}
+		}
+
+		return false;
+	}//end holdsForbiddenCharacter()
 
 	/**
 	 * Refuse a name that is already taken in a folder.
@@ -403,16 +439,41 @@ class ObjectFolderBrowser {
 		}
 
 		$node = $root->getFirstNodeById($nodeId);
-		if ($node === null || str_starts_with($node->getPath(), rtrim($root->getPath(), '/') . '/') === false) {
+		if ($node === null || self::isBelow(root: $root, node: $node) === false) {
 			throw new NotFoundException('Not found in this object');
 		}
 
-		if ($this->restrictions?->mayRead(fileId: $nodeId) === false) {
-			throw new NotFoundException('Not found in this object');
-		}
+		$this->assertMayRead(nodeId: $nodeId);
 
 		return $node;
 	}//end nodeIn()
+
+	/**
+	 * Refuse a node the caller's file restrictions do not let them read.
+	 *
+	 * @param int $nodeId The node id.
+	 *
+	 * @return void
+	 *
+	 * @throws NotFoundException When the restrictions refuse it.
+	 */
+	private function assertMayRead(int $nodeId): void {
+		if ($this->restrictions?->mayRead(fileId: $nodeId) === false) {
+			throw new NotFoundException('Not found in this object');
+		}
+	}//end assertMayRead()
+
+	/**
+	 * Whether a node lies below a folder's path.
+	 *
+	 * @param Folder $root The folder.
+	 * @param Node   $node The node.
+	 *
+	 * @return bool
+	 */
+	private static function isBelow(Folder $root, Node $node): bool {
+		return str_starts_with($node->getPath(), rtrim($root->getPath(), '/') . '/');
+	}//end isBelow()
 
 	/**
 	 * Refuse a folder change when someone else holds a lock on a file below it.

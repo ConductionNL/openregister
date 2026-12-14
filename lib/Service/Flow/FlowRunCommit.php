@@ -30,7 +30,7 @@
  *
  * @link https://OpenRegister.app
  *
- * @spec openspec/changes/flow-parallel-streams/specs/flow-parallel-streams/spec.md#requirement-a-marking-must-be-written-as-a-delta-never-as-a-whole-overwrite
+ * @spec openspec/specs/flow-parallel-streams/spec.md#requirement-a-marking-must-be-written-as-a-delta-never-as-a-whole-overwrite
  */
 
 declare(strict_types=1);
@@ -108,7 +108,7 @@ class FlowRunCommit {
 	 *
 	 * @throws Throwable Rolls back and rethrows on any failure.
 	 *
-	 * @spec openspec/changes/flow-parallel-streams/specs/flow-parallel-streams/spec.md#requirement-a-marking-must-be-written-as-a-delta-never-as-a-whole-overwrite
+	 * @spec openspec/specs/flow-parallel-streams/spec.md#requirement-a-marking-must-be-written-as-a-delta-never-as-a-whole-overwrite
 	 */
 	public function commitFiring(FlowRun $run, FlowPassFiring $firing): FlowFiringResult {
 		return $this->commit(run: $run, commit: new FlowFiringCommitRun(firing: $firing->firing, release: $firing->release()));
@@ -133,10 +133,7 @@ class FlowRunCommit {
 			$this->db->commit();
 		} catch (Throwable $e) {
 			$this->db->rollBack();
-			$this->logger->error(
-				message: '[FlowRunCommit] Firing commit rolled back',
-				context: ['file' => __FILE__, 'line' => __LINE__, 'run' => $uuid, 'transition' => $commit->firing->transition, 'error' => $e->getMessage()]
-			);
+			$this->logRollback(context: ['run' => $uuid, 'transition' => $commit->firing->transition, 'error' => $e->getMessage()]);
 			throw $e;
 		}//end try
 
@@ -145,6 +142,37 @@ class FlowRunCommit {
 
 		return $result;
 	}//end commit()
+
+	/**
+	 * Log a firing commit that was rolled back.
+	 *
+	 * @param array<string, mixed> $context The run, the transition and the error.
+	 *
+	 * @return void
+	 */
+	private function logRollback(array $context): void {
+		$this->logger->error(
+			message: '[FlowRunCommit] Firing commit rolled back',
+			context: ['file' => __FILE__, 'line' => __LINE__] + $context
+		);
+	}//end logRollback()
+
+	/**
+	 * Release a pass's claims on the locked run, derive its status and store the row.
+	 *
+	 * @param FlowRun          $locked  The run, under the row lock.
+	 * @param string           $uuid    The run's uuid.
+	 * @param FlowStreamRelease $release What the pass releases.
+	 *
+	 * @return array<mixed> The live streams, as applyDerivedStatus returns them.
+	 */
+	private function releaseAndDerive(FlowRun $locked, string $uuid, FlowStreamRelease $release): array {
+		$this->rows->claims->release(runUuid: $uuid, places: $release->claimedPlaces);
+		$live = $this->applyDerivedStatus(run: $locked, release: $release);
+		$this->rows->runs->update($locked);
+
+		return $live;
+	}//end releaseAndDerive()
 
 	/**
 	 * The writes of one firing, inside the transaction and under the run-row lock.
@@ -161,7 +189,7 @@ class FlowRunCommit {
 
 		// THE DELTA, against the value read inside the lock; the per-place
 		// items move with the tokens, in the same write.
-		$marking = self::markingAfter(marking: self::normaliseMarking(places: ($locked->getMarking() ?? [])), firing: $commit->firing);
+		$marking = self::markingAfter(marking: FlowRunValues::normaliseMarking(places: ($locked->getMarking() ?? [])), firing: $commit->firing);
 		$placeItems = self::placeItemsAfter(placeItems: (array)($locked->getPlaceItems() ?? []), firing: $commit->firing);
 
 		$commit->step = $this->writeStreams(commit: $commit, write: $write);
@@ -173,9 +201,7 @@ class FlowRunCommit {
 		$locked->setUpdated($write->now);
 
 		// Release this firing's claims inside the lock, then derive.
-		$this->rows->claims->release(runUuid: $uuid, places: $commit->release->claimedPlaces);
-		$live = $this->applyDerivedStatus(run: $locked, release: $commit->release);
-		$this->rows->runs->update($locked);
+		$live = $this->releaseAndDerive(locked: $locked, uuid: $uuid, release: $commit->release);
 
 		return new FlowFiringResult(marking: $marking, placeItems: $placeItems, streams: $live, firings: (int)$locked->getFirings());
 	}//end writeFiring()
@@ -231,7 +257,7 @@ class FlowRunCommit {
 	 *
 	 * @return array<string, int> The marking after.
 	 *
-	 * @spec openspec/changes/flow-parallel-streams/specs/flow-parallel-streams/spec.md#requirement-a-marking-must-be-written-as-a-delta-never-as-a-whole-overwrite
+	 * @spec openspec/specs/flow-parallel-streams/spec.md#requirement-a-marking-must-be-written-as-a-delta-never-as-a-whole-overwrite
 	 */
 	private static function markingAfter(array $marking, FlowFiring $firing): array {
 		foreach ($firing->froms as $from) {
@@ -256,7 +282,7 @@ class FlowRunCommit {
 	 *
 	 * @return array<string, array> The items after.
 	 *
-	 * @spec openspec/changes/flow-parallel-streams/specs/flow-parallel-streams/spec.md#requirement-a-marking-must-be-written-as-a-delta-never-as-a-whole-overwrite
+	 * @spec openspec/specs/flow-parallel-streams/spec.md#requirement-a-marking-must-be-written-as-a-delta-never-as-a-whole-overwrite
 	 */
 	private static function placeItemsAfter(array $placeItems, FlowFiring $firing): array {
 		foreach ($firing->froms as $from) {
@@ -285,33 +311,15 @@ class FlowRunCommit {
 	 *
 	 * @throws Throwable Rolls back and rethrows on any failure.
 	 *
-	 * @spec openspec/changes/flow-parallel-streams/specs/flow-parallel-streams/spec.md#requirement-independent-branches-of-one-run-must-advance-independently
-	 * @spec openspec/changes/flow-parallel-streams/specs/flow-parallel-streams/spec.md#requirement-a-runs-status-must-stay-derivable-from-its-streams-with-no-new-value
+	 * @spec openspec/specs/flow-parallel-streams/spec.md#requirement-independent-branches-of-one-run-must-advance-independently
+	 * @spec openspec/specs/flow-parallel-streams/spec.md#requirement-a-runs-status-must-stay-derivable-from-its-streams-with-no-new-value
 	 */
 	public function closeStream(FlowRun $run, FlowStreamClosure $closure): array {
 		$uuid = (string)$run->getUuid();
-		$ref = $closure->stream;
 
 		$this->db->beginTransaction();
 		try {
-			$locked = $this->rows->runs->lockByUuid(uuid: $uuid);
-			$write = new FlowCommitWrite(rows: $this->rows, run: $locked);
-			$now = $write->now;
-			$stream = $this->rows->streams->findByRunAndStream(runUuid: $uuid, streamId: $ref->streamId)
-				?? $write->mintStream(ref: $ref);
-			$stream->setStatus($closure->status);
-			if ($closure->parks() === true) {
-				$stream->setResumeAt($closure->resumeAt());
-			}
-
-			$stream->setError($closure->error());
-			$stream->setUpdated($now);
-			$this->rows->streams->update($stream);
-
-			$this->rows->claims->release(runUuid: $uuid, places: $closure->release->claimedPlaces);
-			$live = $this->applyDerivedStatus(run: $locked, release: $closure->release);
-			$locked->setUpdated($now);
-			$this->rows->runs->update($locked);
+			[$locked, $live] = $this->closeUnderLock(uuid: $uuid, closure: $closure);
 			$this->db->commit();
 		} catch (Throwable $e) {
 			$this->db->rollBack();
@@ -322,6 +330,50 @@ class FlowRunCommit {
 
 		return $live;
 	}//end closeStream()
+
+	/**
+	 * The writes of one stream closure, inside the transaction: the stream row, then the run's claims and status.
+	 *
+	 * @param string            $uuid    The run's uuid.
+	 * @param FlowStreamClosure $closure The stream, its new status and what it releases.
+	 *
+	 * @return array{0: FlowRun, 1: array<mixed>} The locked run and its live streams.
+	 */
+	private function closeUnderLock(string $uuid, FlowStreamClosure $closure): array {
+		$locked = $this->rows->runs->lockByUuid(uuid: $uuid);
+		$write  = new FlowCommitWrite(rows: $this->rows, run: $locked);
+		$this->writeClosedStream(write: $write, uuid: $uuid, closure: $closure);
+
+		$this->rows->claims->release(runUuid: $uuid, places: $closure->release->claimedPlaces);
+		$live = $this->applyDerivedStatus(run: $locked, release: $closure->release);
+		$locked->setUpdated($write->now);
+		$this->rows->runs->update($locked);
+
+		return [$locked, $live];
+	}//end closeUnderLock()
+
+	/**
+	 * Store a stream's closure: its status, when it resumes if it parks, its error.
+	 *
+	 * @param FlowCommitWrite   $write   The write, which mints a stream row that does not exist yet.
+	 * @param string            $uuid    The run's uuid.
+	 * @param FlowStreamClosure $closure The closure.
+	 *
+	 * @return void
+	 */
+	private function writeClosedStream(FlowCommitWrite $write, string $uuid, FlowStreamClosure $closure): void {
+		$ref    = $closure->stream;
+		$stream = $this->rows->streams->findByRunAndStream(runUuid: $uuid, streamId: $ref->streamId)
+			?? $write->mintStream(ref: $ref);
+		$stream->setStatus($closure->status);
+		if ($closure->parks() === true) {
+			$stream->setResumeAt($closure->resumeAt());
+		}
+
+		$stream->setError($closure->error());
+		$stream->setUpdated($write->now);
+		$this->rows->streams->update($stream);
+	}//end writeClosedStream()
 
 	/**
 	 * The pass's last word on a run: release everything this pass still
@@ -342,14 +394,7 @@ class FlowRunCommit {
 	public function end(FlowRun $run, FlowRunEnding $ending): string {
 		$this->db->beginTransaction();
 		try {
-			$locked = $this->rows->runs->lockByUuid(uuid: (string)$run->getUuid());
-			$this->rows->claims->releaseByOwner(runUuid: (string)$run->getUuid(), owner: $ending->owner);
-			$this->forceTerminal(run: $locked, ending: $ending);
-			// A run told to end has no enabled work left to honour: the
-			// projection then reads the (now uniformly terminal) streams.
-			$this->applyDerivedStatus(run: $locked, release: $ending->release());
-			$locked->setUpdated($ending->endedAt);
-			$this->rows->runs->update($locked);
+			$locked = $this->endUnderLock(uuid: (string)$run->getUuid(), ending: $ending);
 			$this->db->commit();
 		} catch (Throwable $e) {
 			$this->db->rollBack();
@@ -360,6 +405,27 @@ class FlowRunCommit {
 
 		return (string)$locked->getStatus();
 	}//end end()
+
+	/**
+	 * The writes of ending a run, inside the transaction: release the owner's claims, force the streams terminal, derive.
+	 *
+	 * @param string        $uuid   The run's uuid.
+	 * @param FlowRunEnding $ending Who ends it, when and how.
+	 *
+	 * @return FlowRun The locked run, stored.
+	 */
+	private function endUnderLock(string $uuid, FlowRunEnding $ending): FlowRun {
+		$locked = $this->rows->runs->lockByUuid(uuid: $uuid);
+		$this->rows->claims->releaseByOwner(runUuid: $uuid, owner: $ending->owner);
+		$this->forceTerminal(run: $locked, ending: $ending);
+		// A run told to end has no enabled work left to honour: the
+		// projection then reads the (now uniformly terminal) streams.
+		$this->applyDerivedStatus(run: $locked, release: $ending->release());
+		$locked->setUpdated($ending->endedAt);
+		$this->rows->runs->update($locked);
+
+		return $locked;
+	}//end endUnderLock()
 
 	/**
 	 * A run-level end: every non-terminal stream ends with it, so no branch
@@ -404,7 +470,7 @@ class FlowRunCommit {
 	 *
 	 * @return array<int, FlowStream> The run's live streams the status was derived from.
 	 *
-	 * @spec openspec/changes/flow-parallel-streams/specs/flow-parallel-streams/spec.md#requirement-a-runs-status-must-stay-derivable-from-its-streams-with-no-new-value
+	 * @spec openspec/specs/flow-parallel-streams/spec.md#requirement-a-runs-status-must-stay-derivable-from-its-streams-with-no-new-value
 	 */
 	private function applyDerivedStatus(FlowRun $run, FlowStreamRelease $release): array {
 		$streams = $this->rows->streams->findByRun(runUuid: (string)$run->getUuid());
@@ -504,21 +570,6 @@ class FlowRunCommit {
 	}//end applyDerivedStatus()
 
 	/**
-	 * A deterministic stream id for a path within a run.
-	 *
-	 * @param string $runUuid The run.
-	 * @param string $path The ordinal path.
-	 *
-	 * @return string The stream id.
-	 *
-	 * @spec openspec/changes/flow-parallel-streams/specs/flow-parallel-streams/spec.md#requirement-the-run-log-must-be-ordered-by-branch-never-by-completion
-	 */
-	public static function streamIdFor(string $runUuid, string $path): string {
-		// NOSEMGREP: php.lang.security.weak-crypto.weak-crypto -- The hash only derives a stable identifier, not a security value.
-		return substr(sha1($runUuid . '|' . $path), 0, 32);
-	}//end streamIdFor()
-
-	/**
 	 * The per-place items as stored: a writeOnly action input held under the
 	 * run's inputsRef is redacted at `json.inputs.<name>` and wherever a string
 	 * equals it whole (a copy; four or more characters), so a resume reads the
@@ -579,31 +630,4 @@ class FlowRunCommit {
 
 		return $byId;
 	}//end indexByStreamId()
-
-	/**
-	 * A stored marking as `place => tokens`.
-	 *
-	 * @param mixed $places The raw value.
-	 *
-	 * @return array<string, int> The normalised marking.
-	 *
-	 * @spec openspec/changes/flow-parallel-streams/specs/flow-parallel-streams/spec.md#requirement-a-marking-must-be-written-as-a-delta-never-as-a-whole-overwrite
-	 */
-	public static function normaliseMarking(mixed $places): array {
-		if (is_array($places) === false) {
-			return [];
-		}
-
-		$normalised = [];
-		foreach ($places as $key => $value) {
-			if (is_int($key) === true) {
-				$normalised[(string)$value] = 1;
-				continue;
-			}
-
-			$normalised[(string)$key] = max(1, (int)$value);
-		}
-
-		return $normalised;
-	}//end normaliseMarking()
 }//end class

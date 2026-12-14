@@ -54,6 +54,13 @@ use Psr\Log\LoggerInterface;
  * @uses   \OCA\OpenRegister\Service\WritePhase
  * @uses   \OCA\OpenRegister\Db\Tenancy\OrganisationFilterTrait
  * @uses   \OCA\OpenRegister\Db\Tenancy\TenancyIdentityTrait
+ * @uses \OCA\OpenRegister\Db\SchemaMapper\SchemaListAnswerCache
+ * @uses \OCA\OpenRegister\Db\SchemaMapper\SchemaRequestMemo
+ * @uses \OCA\OpenRegister\Db\SchemaMapper\SchemaRowCache
+ * @uses \OCA\OpenRegister\Kernel\Contracts\ListQuery
+ * @uses \OCA\OpenRegister\Db\Schema\ConfigurationCheck
+ * @uses \OCA\OpenRegister\Db\MagicMapper\MagicCatalogueCache
+ * @uses \OCA\OpenRegister\Db\SchemaMapper\SchemaSearchConditions
  */
 final class SchemaMapperFullListMemoTest extends TestCase {
 	use RecordingQueryBuilderTrait;

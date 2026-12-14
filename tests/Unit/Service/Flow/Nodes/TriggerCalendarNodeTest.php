@@ -40,6 +40,8 @@ use PHPUnit\Framework\TestCase;
  * @covers \OCA\OpenRegister\Service\Flow\Nodes\TriggerCalendarNode
  * @uses   \OCA\OpenRegister\Service\Flow\Nodes\TriggerNodeBase
  * @uses   \OCA\OpenRegister\Service\Flow\Nodes\FlowNodePresentation
+ * @uses   \OCA\OpenRegister\Db\Schema
+ * @uses \OCA\OpenRegister\Service\Flow\Nodes\NodeFormField
  */
 class TriggerCalendarNodeTest extends TestCase {
 
@@ -54,8 +56,8 @@ class TriggerCalendarNodeTest extends TestCase {
 		$l10n->method('t')->willReturnCallback(static fn (string $text): string => $text);
 		$users = $this->createMock(IUserManager::class);
 		$users->method('get')->willReturnCallback(fn (string $uid): ?IUser => ($uid === 'beheer' ? $this->createMock(IUser::class) : null));
-		$schema = $this->createMock(Schema::class);
-		$schema->method('getProperties')->willReturn(
+		$schema = new Schema();
+		$schema->setProperties(
 			[
 				'einddatum' => ['type' => 'string', 'format' => 'date'],
 				'ondertekend' => ['type' => 'string', 'format' => 'date-time'],
@@ -102,6 +104,48 @@ class TriggerCalendarNodeTest extends TestCase {
 		$this->assertSame(['register', 'schema', 'dateProperty', 'offset', 'workingCalendar', 'runAs'], $node->configKeys());
 		$this->assertSame($node->configKeys(), array_column($node->configForm(), 'key'));
 	}//end testTheDeclaration()
+
+	/**
+	 * The form, field for field: the editor receives exactly these keys, labels and help texts.
+	 *
+	 * @return void
+	 */
+	public function testTheFormFieldForField(): void {
+		$this->assertSame(
+			[
+				['key' => 'register', 'label' => 'Register', 'type' => 'text', 'required' => true],
+				['key' => 'schema', 'label' => 'Schema', 'type' => 'text', 'required' => true],
+				[
+					'key' => 'dateProperty',
+					'label' => 'Date property',
+					'type' => 'text',
+					'help' => 'A property of the schema with the format date or date-time.',
+					'required' => true,
+				],
+				[
+					'key' => 'offset',
+					'label' => 'Offset',
+					'type' => 'text',
+					'help' => 'An ISO 8601 duration from the date: "-P30D" is thirty days before, "P1W" a week after, "P0D" the date itself.',
+					'required' => true,
+				],
+				[
+					'key' => 'workingCalendar',
+					'label' => 'Working calendar',
+					'type' => 'text',
+					'help' => 'Optional: count the offset in this calendar\'s working time.',
+				],
+				[
+					'key' => 'runAs',
+					'label' => 'Run as user',
+					'type' => 'text',
+					'help' => 'The account the runs act as. Nobody is present when a date comes due, and the flow\'s author is never used in its place.',
+					'required' => true,
+				],
+			],
+			$this->node()->configForm()
+		);
+	}//end testTheFormFieldForField()
 
 	/**
 	 * Valid configs pass: a date, a date-time, a positive offset, a working calendar.

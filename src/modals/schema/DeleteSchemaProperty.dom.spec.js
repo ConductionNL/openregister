@@ -86,34 +86,34 @@ describe('DeleteSchemaProperty as it renders', () => {
 	it('asks before deleting the property, by its title, and warns of nothing while unused', () => {
 		const wrapper = mountDialog()
 
-		expect(wrapper.text()).toContain('Weet u zeker dat u Birth date permanent wilt verwijderen?')
+		expect(wrapper.text()).toContain('Are you sure you want to permanently delete Birth date?')
 		expect(wrapper.find('.note-warning').exists()).toBe(false)
-		expect(wrapper.find('.cancel').text()).toBe('Annuleren')
+		expect(wrapper.find('.cancel').text()).toBe('Cancel')
 		expect(wrapper.find('.confirm').attributes('disabled')).toBeUndefined()
 	})
 
 	it('warns, and holds the delete back, while objects use the property', () => {
 		const wrapper = mountDialog({ objects: [{ id: 1 }] })
 
-		expect(wrapper.find('.note-warning').text()).toContain('Meerdere objecten zullen niet beschikbaar zijn')
+		expect(wrapper.find('.note-warning').text()).toContain('Several objects will become unavailable')
 		expect(wrapper.find('.confirm').attributes('disabled')).toBeDefined()
 	})
 
-	it('says the property is deleted and offers only Sluiten', () => {
+	it('says the property is deleted and offers only Close', () => {
 		const wrapper = mountDialog({ success: true })
 
-		expect(wrapper.find('.note-success').text()).toBe('Schema-eigenschap succesvol verwijderd')
+		expect(wrapper.find('.note-success').text()).toBe('Schema property successfully deleted')
 		expect(wrapper.find('.note-error').exists()).toBe(false)
-		expect(wrapper.find('.cancel').text()).toBe('Sluiten')
+		expect(wrapper.find('.cancel').text()).toBe('Close')
 		expect(wrapper.find('.confirm').exists()).toBe(false)
-		expect(wrapper.text()).not.toContain('Weet u zeker')
+		expect(wrapper.text()).not.toContain('Are you sure')
 	})
 
 	it('shows the failure and its reason', () => {
 		const wrapper = mountDialog({ success: false, error: 'Schema is locked' })
 
 		const errors = wrapper.findAll('.note-error').map((note) => note.text())
-		expect(errors).toEqual(['Er is een fout opgetreden bij het verwijderen van de schema-eigenschap', 'Schema is locked'])
+		expect(errors).toEqual(['An error occurred while deleting the schema property', 'Schema is locked'])
 	})
 
 	it('keeps the cancel button disabled while deleting', () => {

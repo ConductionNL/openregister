@@ -38,7 +38,7 @@ use OCA\OpenRegister\Db\Schema\AnnotationVocabulary;
  * stored schema keeps them under `configuration`. Both are read, the nested
  * form winning, the precedence `Schema::hydrate()` applies when it folds them.
  *
- * @spec openspec/changes/local-changes-to-app-shipped-configuration/specs/schema-import/spec.md
+ * @spec openspec/specs/schema-import/spec.md
  */
 final class GuardedAnnotations {
 
@@ -54,7 +54,7 @@ final class GuardedAnnotations {
 	 *
 	 * @return array<string, mixed>
 	 *
-	 * @spec openspec/changes/local-changes-to-app-shipped-configuration/specs/schema-import/spec.md
+	 * @spec openspec/specs/schema-import/spec.md
 	 */
 	public function ofStored(?array $configuration): array {
 		return array_filter(
@@ -71,7 +71,7 @@ final class GuardedAnnotations {
 	 *
 	 * @return array<string, mixed>
 	 *
-	 * @spec openspec/changes/local-changes-to-app-shipped-configuration/specs/schema-import/spec.md
+	 * @spec openspec/specs/schema-import/spec.md
 	 */
 	public function ofShipped(array $data): array {
 		$nested = ($data[self::PART] ?? []);
@@ -89,7 +89,7 @@ final class GuardedAnnotations {
 	 *
 	 * @return bool
 	 *
-	 * @spec openspec/changes/local-changes-to-app-shipped-configuration/specs/schema-import/spec.md
+	 * @spec openspec/specs/schema-import/spec.md
 	 */
 	public function isDeclaredIn(array $data): bool {
 		return array_key_exists(self::PART, $data) === true || $this->ofStored(configuration: $data) !== [];
@@ -103,7 +103,7 @@ final class GuardedAnnotations {
 	 *
 	 * @return array<string, mixed>
 	 *
-	 * @spec openspec/changes/local-changes-to-app-shipped-configuration/specs/schema-import/spec.md
+	 * @spec openspec/specs/schema-import/spec.md
 	 */
 	public function intoStored(?array $configuration, array $guarded): array {
 		$kept = array_filter(
@@ -126,7 +126,7 @@ final class GuardedAnnotations {
 	 *
 	 * @return array<string, mixed>
 	 *
-	 * @spec openspec/changes/local-changes-to-app-shipped-configuration/specs/schema-import/spec.md
+	 * @spec openspec/specs/schema-import/spec.md
 	 */
 	public function intoShipped(array $data, array $guarded): array {
 		$nested = ($data[self::PART] ?? []);
@@ -155,7 +155,7 @@ final class GuardedAnnotations {
 	 *
 	 * @return array<string, mixed>
 	 *
-	 * @spec openspec/changes/local-changes-to-app-shipped-configuration/specs/schema-import/spec.md
+	 * @spec openspec/specs/schema-import/spec.md
 	 */
 	public function seededBaseline(array $baseline, array $live): array {
 		if (array_key_exists(self::PART, $baseline) === true || array_key_exists(self::PART, $live) === false) {

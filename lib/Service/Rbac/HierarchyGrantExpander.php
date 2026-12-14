@@ -153,29 +153,19 @@ class HierarchyGrantExpander {
 	/**
 	 * The parent property a schema's hierarchy names, or null when it declares none.
 	 *
-	 * The one reader of the annotation's parent key, shared by access
-	 * inheritance (declarationFor()) and the tree presentation of a saved
-	 * view, so a hierarchy is declared once for both. `parent` wins over the
-	 * older `parentField` spelling; see declarationFor() for why both exist.
+	 * Delegates to the stateless AccessDeclarationValidators::hierarchyParentOf(),
+	 * the one reader of the annotation's parent key (see declarationFor() for
+	 * why both `parent` and `parentField` exist).
 	 *
 	 * @param Schema $schema The schema.
 	 *
 	 * @return string|null The parent property, or null without a hierarchy.
 	 *
 	 * @spec openspec/changes/records-tree-view/specs/saved-search-views/spec.md#requirement-a-saved-view-can-present-hierarchical-records-as-a-tree
+	 * @spec openspec/changes/openregister-legacy-quality-cleanup/tasks.md
 	 */
 	public static function parentPropertyOf(Schema $schema): ?string {
-		$block = (($schema->getConfiguration() ?? [])[self::ANNOTATION] ?? null);
-		if (is_array($block) === false) {
-			return null;
-		}
-
-		$parent = trim((string)($block['parent'] ?? ($block['parentField'] ?? '')));
-		if ($parent === '') {
-			return null;
-		}
-
-		return $parent;
+		return AccessDeclarationValidators::hierarchyParentOf(schema: $schema);
 	}//end parentPropertyOf()
 
 	/**
@@ -238,23 +228,32 @@ class HierarchyGrantExpander {
 		$seeds = ($seeds ?? $granted);
 
 		$frontier = $this->frontierOf(seeds: $seeds);
-		$sources = [];
+		$descent = new HierarchyDescent(seen: [], granted: $granted, sources: []);
 
 		foreach ($this->hierarchiesToDescend(granted: $granted, seeds: $seeds) as $hierarchy) {
-			// A fresh descent per hierarchy: its seen set and its descendant
-			// count start over, and it sees what the previous one granted.
-			$descent = new HierarchyDescent(
-				seen: $this->seenFrom(frontier: $frontier, granted: $granted),
-				granted: $granted,
-				sources: $sources
-			);
+			$descent = $this->freshDescent(frontier: $frontier, previous: $descent);
 			$this->descend(run: new HierarchyInheritanceRun(hierarchy: $hierarchy, descent: $descent), frontier: $frontier);
-			$granted = $descent->granted;
-			$sources = $descent->sources;
 		}
 
-		return ['granted' => $granted, 'sources' => $sources];
+		return ['granted' => $descent->granted, 'sources' => $descent->sources];
 	}//end expand()
+
+	/**
+	 * A fresh descent for the next hierarchy: its seen set and its descendant
+	 * count start over, and it sees what the previous one granted.
+	 *
+	 * @param array<string, array{mask: int, root: string}> $frontier The seeded frontier.
+	 * @param HierarchyDescent                              $previous The previous hierarchy's descent (or the direct grants).
+	 *
+	 * @return HierarchyDescent
+	 */
+	private function freshDescent(array $frontier, HierarchyDescent $previous): HierarchyDescent {
+		return new HierarchyDescent(
+			seen: $this->seenFrom(frontier: $frontier, granted: $previous->granted),
+			granted: $previous->granted,
+			sources: $previous->sources
+		);
+	}//end freshDescent()
 
 	/**
 	 * The hierarchies to descend, or none when nothing is granted, nothing travels, or they cannot be read.
@@ -275,17 +274,28 @@ class HierarchyGrantExpander {
 			// No expansion rather than no grants: the caller's DIRECT grants
 			// are unaffected by this failing, and withdrawing them would lock
 			// people out of objects they were plainly invited to.
-			$this->logger->error(
-				message: '[HierarchyGrantExpander] Could not read the hierarchical schemas; no grant is inherited this request',
-				context: [
-					'file' => __FILE__,
-					'line' => __LINE__,
-					'exception' => $e->getMessage(),
-				]
-			);
+			$this->logUnreadableHierarchies(error: $e);
 			return [];
 		}
 	}//end hierarchiesToDescend()
+
+	/**
+	 * Say that the hierarchical schemas could not be read, so no grant is inherited.
+	 *
+	 * @param Throwable $error Why the read failed.
+	 *
+	 * @return void
+	 */
+	private function logUnreadableHierarchies(Throwable $error): void {
+		$this->logger->error(
+			message: '[HierarchyGrantExpander] Could not read the hierarchical schemas; no grant is inherited this request',
+			context: [
+				'file' => __FILE__,
+				'line' => __LINE__,
+				'exception' => $error->getMessage(),
+			]
+		);
+	}//end logUnreadableHierarchies()
 
 	/**
 	 * The frontier a descent starts from: every direct grant THAT TRAVELS.
@@ -345,16 +355,7 @@ class HierarchyGrantExpander {
 				break;
 			}
 
-			$run->frontier = $frontier;
-			$children = $this->childrenOrNull(run: $run);
-			if ($children === null) {
-				break;
-			}
-
-			$next = $this->absorbLevel(run: $run, children: $children);
-
-			// The descendant bound was passed. Nothing below this point is
-			// inherited, and stopping here is the whole point of the bound.
+			$next = $this->nextFrontier(run: $run, frontier: $frontier);
 			if ($next === null) {
 				break;
 			}
@@ -362,6 +363,28 @@ class HierarchyGrantExpander {
 			$frontier = $next;
 		}//end for
 	}//end descend()
+
+	/**
+	 * The frontier one level down, or null when the descent stops here.
+	 *
+	 * It stops when the level cannot be read, and when the descendant bound
+	 * was passed: nothing below that point is inherited, and stopping there is
+	 * the whole point of the bound.
+	 *
+	 * @param HierarchyInheritanceRun $run      The hierarchy and the descent state, modified in place.
+	 * @param array                   $frontier The current frontier.
+	 *
+	 * @return array<string, array{mask: int, root: string}>|null The next frontier, or null.
+	 */
+	private function nextFrontier(HierarchyInheritanceRun $run, array $frontier): ?array {
+		$run->frontier = $frontier;
+		$children = $this->childrenOrNull(run: $run);
+		if ($children === null) {
+			return null;
+		}
+
+		return $this->absorbLevel(run: $run, children: $children);
+	}//end nextFrontier()
 
 	/**
 	 * One level of children, or null when the level could not be read.
@@ -460,6 +483,18 @@ class HierarchyGrantExpander {
 			return false;
 		}
 
+		$this->logBoundPassed(run: $run);
+		return true;
+	}//end passesTheBound()
+
+	/**
+	 * Say that the descent passed its descendant bound.
+	 *
+	 * @param HierarchyInheritanceRun $run The hierarchy being descended.
+	 *
+	 * @return void
+	 */
+	private function logBoundPassed(HierarchyInheritanceRun $run): void {
 		$this->logger->warning(
 			message: '[HierarchyGrantExpander] The descent passed its descendant bound; nothing below this point is inherited',
 			context: [
@@ -469,8 +504,7 @@ class HierarchyGrantExpander {
 				'bound' => self::MAX_DESCENDANTS,
 			]
 		);
-		return true;
-	}//end passesTheBound()
+	}//end logBoundPassed()
 
 	/**
 	 * A child's frontier entry: the parent's mask narrowed by the hierarchy's verbs, under the parent's root.

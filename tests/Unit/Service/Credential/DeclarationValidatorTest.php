@@ -19,13 +19,16 @@
 
 declare(strict_types=1);
 
-namespace Unit\Service\Credential;
+namespace OCA\OpenRegister\Tests\Unit\Service\Credential;
 
 use OCA\OpenRegister\Service\Credential\DeclarationValidator;
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 
 /**
  * @covers \OCA\OpenRegister\Service\Credential\DeclarationValidator
+ * @uses \OCA\OpenRegister\Service\Credential\DeclarationDigest
+ * @uses \OCA\OpenRegister\Service\Credential\DeclarationNarrowing
  */
 class DeclarationValidatorTest extends TestCase {
 
@@ -107,9 +110,7 @@ class DeclarationValidatorTest extends TestCase {
 		$this->assertTrue($this->check($entry)['valid']);
 	}
 
-	/**
-	 * @dataProvider unsoundEntries
-	 */
+	#[DataProvider('unsoundEntries')]
 	public function testAnUnsoundEntryIsRefusedWithItsReason(array $entry, string $reason): void {
 		$outcome = $this->check($entry);
 
@@ -144,6 +145,9 @@ class DeclarationValidatorTest extends TestCase {
 			'an unrooted pattern' => [array_merge($base, ['allowRules' => [['method' => 'GET', 'pathPattern' => 'repos/*']]]), 'an allow-rule must carry a /-rooted pathPattern'],
 			'an auth scheme without {secret}' => [array_merge($base, ['authScheme' => ['header' => 'Authorization', 'template' => 'token x']]), 'the authScheme must name a header and a template carrying {secret}'],
 			'an auth scheme with an extra field' => [array_merge($base, ['authScheme' => ['header' => 'Authorization', 'template' => '{secret}', 'query' => 'k']]), 'the authScheme must carry only a header and a template'],
+			'a method with a trailing newline' => [array_merge($base, ['allowRules' => [['method' => "GET\n", 'pathPattern' => '/x']]]), 'an allow-rule must name an upper-case method'],
+			'an auth header with a trailing newline' => [array_merge($base, ['authScheme' => ['header' => "Authorization\n", 'template' => 'token {secret}']]), 'the authScheme must name a header and a template carrying {secret}'],
+			'a local id with a trailing newline' => [array_merge($base, ['identifier' => "alpha:codeberg\n"]), 'the local id must be lower-case letters, digits, dots, dashes or underscores'],
 			'no title' => [array_merge($base, ['title' => ' ']), 'the entry has no title'],
 		];
 	}
@@ -215,9 +219,7 @@ class DeclarationValidatorTest extends TestCase {
 		$this->assertSame('extends names a provider that cannot be narrowed', $this->check($injectOnly)['reason']);
 	}
 
-	/**
-	 * @dataProvider coverCases
-	 */
+	#[DataProvider('coverCases')]
 	public function testCoversOnlyWhatItCanProve(string $base, string $declared, bool $expected): void {
 		$this->assertSame($expected, $this->validator->covers(basePattern: $base, declaredPattern: $declared));
 	}

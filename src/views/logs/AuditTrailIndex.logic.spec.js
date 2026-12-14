@@ -103,16 +103,15 @@ describe('computed', () => {
 })
 
 describe('auditTrailActions', () => {
-	it('offers details, changes, copy and delete, each running its handler', () => {
+	it('offers details, changes and copy, each running its handler, and no delete', () => {
 		const ctx = page()
 		ctx.viewDetails = jest.fn()
 		ctx.viewChanges = jest.fn()
 		ctx.copyData = jest.fn()
-		ctx.deleteAuditTrail = jest.fn()
 		const row = { id: 4, changed: { a: 1 } }
 
 		const entries = methods.auditTrailActions.call(ctx, row)
-		expect(entries.map((e) => e.label)).toEqual(['View Details', 'View Changes', 'Copy Data', 'Delete'])
+		expect(entries.map((e) => e.label)).toEqual(['View details', 'View changes', 'Copy data'])
 		expect(entries[1].hidden).toBe(false)
 		expect(entries[2].icon.name).toBe('ContentCopy')
 		expect(entries[2].iconClass).toBeUndefined()
@@ -121,7 +120,6 @@ describe('auditTrailActions', () => {
 		expect(ctx.viewDetails).toHaveBeenCalledWith(row)
 		expect(ctx.viewChanges).toHaveBeenCalledWith(row)
 		expect(ctx.copyData).toHaveBeenCalledWith(row)
-		expect(ctx.deleteAuditTrail).toHaveBeenCalledWith(row)
 	})
 
 	it('hides changes without any and shows a copied row as copied', () => {
@@ -214,19 +212,11 @@ describe('store and dialog calls', () => {
 	it.each([
 		['viewDetails', 'auditTrailDetails'],
 		['viewChanges', 'auditTrailChanges'],
-		['deleteAuditTrail', 'deleteAuditTrail'],
 	])('%s selects the row and opens %s', (method, dialog) => {
 		const row = { id: 9 }
 		page()[method](row)
 		expect(auditTrailStore.setAuditTrailItem).toHaveBeenCalledWith(row)
 		expect(navigationStore.setDialog).toHaveBeenCalledWith(dialog)
-	})
-
-	it('keeps the selected ids and names a row by its id', () => {
-		const ctx = page()
-		ctx.onSelect([1, 2])
-		expect(ctx.selectedAuditTrails).toEqual([1, 2])
-		expect(ctx.auditTrailName({ id: 12 })).toBe('Audit trail #12')
 	})
 
 	it('emits the row count for the sidebar, zero for a non-list', () => {
@@ -317,43 +307,15 @@ describe('copyData', () => {
 	})
 })
 
-describe('handleMassDelete', () => {
-	beforeEach(() => {
-		global.OC = { requestToken: 'tok' }
-	})
-
-	afterEach(() => {
-		delete global.fetch
-		delete global.OC
-	})
-
-	it('deletes the confirmed ids, clears the selection and reloads', async () => {
-		global.fetch = jest.fn().mockResolvedValue({ json: () => Promise.resolve({ success: true }) })
-		const ctx = page({ selectedAuditTrails: [1, 2, 3] })
-		ctx.loadAuditTrails = jest.fn()
-
-		await methods.handleMassDelete.call(ctx, [1, 3])
-		expect(global.fetch).toHaveBeenCalledWith('/index.php/apps/openregister/api/audit-trails/bulk-delete', {
-			method: 'DELETE',
-			headers: { 'Content-Type': 'application/json', requesttoken: 'tok' },
-			body: JSON.stringify({ ids: [1, 3] }),
-		})
-		expect(ctx.$refs.indexPage.setMassDeleteResult).toHaveBeenCalledWith({ success: true })
-		expect(ctx.selectedAuditTrails).toEqual([])
-		expect(ctx.loadAuditTrails).toHaveBeenCalledTimes(1)
-	})
-
-	it.each([
-		[{ success: false, error: 'locked' }, 'locked'],
-		[{ success: false }, 'Deletion failed'],
-	])('reports a refusal %j to the dialog', async (answer, message) => {
-		global.fetch = jest.fn().mockResolvedValue({ json: () => Promise.resolve(answer) })
-		const ctx = page({ selectedAuditTrails: [1] })
-		ctx.loadAuditTrails = jest.fn()
-
-		await methods.handleMassDelete.call(ctx, [1])
-		expect(ctx.$refs.indexPage.setMassDeleteResult).toHaveBeenCalledWith({ success: false, error: message })
-		expect(ctx.selectedAuditTrails).toEqual([1])
-		expect(ctx.loadAuditTrails).not.toHaveBeenCalled()
+describe('immutability', () => {
+	// Audit trail entries are hash-chained and the API refuses every delete
+	// (405), so the page offers neither a row delete nor a mass delete.
+	it('offers no delete on the list', () => {
+		const source = require('fs').readFileSync(require.resolve('./AuditTrailIndex.vue'), 'utf8')
+		expect(source).toContain(':showMassDelete="false"')
+		expect(source).toContain(':selectable="false"')
+		expect(source).not.toContain('@massDelete')
+		expect(methods.handleMassDelete).toBeUndefined()
+		expect(methods.deleteAuditTrail).toBeUndefined()
 	})
 })

@@ -15,7 +15,7 @@
  *
  * @link https://OpenRegister.app
  *
- * @spec openspec/changes/flow-parallel-streams/specs/flow-parallel-streams/spec.md
+ * @spec openspec/specs/flow-parallel-streams/spec.md
  */
 
 declare(strict_types=1);
@@ -24,8 +24,8 @@ namespace OCA\OpenRegister\BackgroundJob;
 
 use OCA\OpenRegister\Db\FlowClaimMapperInterface;
 use OCA\OpenRegister\Db\FlowStreamMapperInterface;
+use OCA\OpenRegister\Kernel\Contracts\Core\ObjectWriterInterface;
 use OCA\OpenRegister\Service\Flow\FlowLocatorInterface;
-use OCA\OpenRegister\Service\Object\RunLockReleaseInterface;
 
 /**
  * What the worker needs to recover from a dead pass: the place claims it
@@ -35,7 +35,7 @@ use OCA\OpenRegister\Service\Object\RunLockReleaseInterface;
  * Each is nullable with a default so an older DI graph still constructs the
  * worker; a missing one switches its recovery pass off.
  *
- * @spec openspec/changes/flow-parallel-streams/specs/flow-parallel-streams/spec.md
+ * @spec openspec/specs/flow-parallel-streams/spec.md
  */
 final class FlowRunRecoveryServices {
 	/**
@@ -44,13 +44,13 @@ final class FlowRunRecoveryServices {
 	 * @param FlowClaimMapperInterface|null  $claims  Place claims, for the abandoned-claim reaper.
 	 * @param FlowStreamMapperInterface|null $streams Run streams, for failing an abandoned branch.
 	 * @param FlowLocatorInterface|null      $flows   Resolves the run's flow, for the abandoned step's `onError` policy.
-	 * @param RunLockReleaseInterface|null   $locks   Run-held object locks, for the orphaned-lock sweep.
+	 * @param ObjectWriterInterface|null     $locks   The Core object writes, for the orphaned run-lock sweep.
 	 */
 	public function __construct(
 		public readonly ?FlowClaimMapperInterface $claims = null,
 		public readonly ?FlowStreamMapperInterface $streams = null,
 		public readonly ?FlowLocatorInterface $flows = null,
-		public readonly ?RunLockReleaseInterface $locks = null,
+		public readonly ?ObjectWriterInterface $locks = null,
 	) {
 	}//end __construct()
 }//end class

@@ -4,7 +4,7 @@
  *
  * @license EUPL-1.2
  * @copyright 2026 Conduction B.V.
- * @spec openspec/changes/api-explorer-in-the-app/specs/graphql-api/spec.md#requirement-req-apix-001-the-api-can-be-tried-from-inside-the-app
+ * @spec openspec/specs/graphql-api/spec.md#requirement-req-apix-001-the-api-can-be-tried-from-inside-the-app
  */
 import {
 	isComplete,
@@ -15,7 +15,7 @@ import {
 } from './registerApiOperations.js'
 
 const OAS = {
-	servers: [{ url: 'https://cloud.example.org/apps/openregister/api' }],
+	servers: [{ url: 'https://cloud.example.org/apps/openregister/api/v1' }],
 	paths: {
 		'/objects/zaken/person': {
 			get: {
@@ -108,6 +108,22 @@ describe('operationsFromOas', () => {
 		expect(operationsFromOas(null)).toEqual([])
 		expect(operationsFromOas({ paths: { '/objects/a/b': null } })).toEqual([])
 	})
+
+	it('skips a path item that is not an object and joins two paths of one tag', () => {
+		const groups = operationsFromOas({
+			paths: {
+				'/objects/a/b': 'not an item',
+				'/objects/a/c': { get: { tags: ['C'] } },
+				'/objects/a/c/{id}': { put: { tags: ['C'] }, head: { tags: ['C'] } },
+			},
+		})
+
+		expect(groups.map((group) => group.tag)).toEqual(['C'])
+		expect(groups[0].operations.map((operation) => operation.key)).toEqual([
+			'get /objects/a/c',
+			'put /objects/a/c/{id}',
+		])
+	})
 })
 
 describe('request values', () => {
@@ -122,7 +138,7 @@ describe('request values', () => {
 
 	it('takes the first server of the document, or the fallback', () => {
 		expect(serverUrl(OAS, 'x')).toBe(
-			'https://cloud.example.org/apps/openregister/api',
+			'https://cloud.example.org/apps/openregister/api/v1',
 		)
 		expect(serverUrl({ servers: [] }, 'https://here/api')).toBe(
 			'https://here/api',

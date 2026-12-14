@@ -205,6 +205,23 @@ class AuditTrailObjectApiLogsTest extends TestCase {
 		$this->assertSame(404, $response->getStatus());
 	}//end testAnAdministratorKeepsTheStoredHistory()
 
+	/**
+	 * #3976: an administrator's read of a purpose-bound object's history is refused without a purpose, before any read.
+	 *
+	 * @return void
+	 */
+	public function testAnAdministratorWithoutAPurposeIsRefused(): void {
+		$this->request->method('getParams')->willReturn([]);
+		$this->setupAdminUser();
+		$this->history->expects($this->once())->method('enforcePurposeOnRoute')->with('reg', 'sch')
+			->willThrowException(new \OCA\OpenRegister\Service\Audit\PurposeRefusedException(rule: 'purpose-missing', reason: 'Name a purpose.'));
+		$this->objectService->expects($this->never())->method('find');
+
+		$response = $this->controller()->objectLogs(id: 'obj-1', register: 'reg', schema: 'sch', objectService: $this->objectService);
+
+		$this->assertSame(403, $response->getStatus());
+	}//end testAnAdministratorWithoutAPurposeIsRefused()
+
 	public function testLogsReturns404WhenObjectNotFound(): void {
 		// The stored history is the administrator's; a reader gets the redacted one (the reader tests below).
 		$this->setupAdminUser();

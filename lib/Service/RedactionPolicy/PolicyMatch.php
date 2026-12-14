@@ -26,7 +26,7 @@ namespace OCA\OpenRegister\Service\RedactionPolicy;
  * The outcome of matching one detection: the winning rule, the decision it
  * pre-sets, its grounds, and every rule that matched (for the audit row).
  *
- * @spec openspec/changes/redaction-policy-as-data/specs/redaction-policy/spec.md#REQ-RPD-001
+ * @spec openspec/changes/archive/2026-12-05-redaction-policy-as-data/specs/redaction-policy/spec.md#REQ-RPD-001
  */
 final class PolicyMatch {
 
@@ -41,7 +41,7 @@ final class PolicyMatch {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/redaction-policy-as-data/specs/redaction-policy/spec.md#REQ-RPD-001
+	 * @spec openspec/changes/archive/2026-12-05-redaction-policy-as-data/specs/redaction-policy/spec.md#REQ-RPD-001
 	 */
 	public function __construct(
 		public readonly TermRule $rule,
@@ -54,7 +54,7 @@ final class PolicyMatch {
 	 *
 	 * @return string
 	 *
-	 * @spec openspec/changes/redaction-policy-as-data/specs/redaction-policy/spec.md#REQ-RPD-001
+	 * @spec openspec/changes/archive/2026-12-05-redaction-policy-as-data/specs/redaction-policy/spec.md#REQ-RPD-001
 	 */
 	public function decision(): string {
 		if ($this->rule->list === TermRule::LIST_ALWAYS) {
@@ -69,7 +69,7 @@ final class PolicyMatch {
 	 *
 	 * @return array<int, string>
 	 *
-	 * @spec openspec/changes/redaction-policy-as-data/specs/redaction-policy/spec.md#REQ-RPD-001
+	 * @spec openspec/changes/archive/2026-12-05-redaction-policy-as-data/specs/redaction-policy/spec.md#REQ-RPD-001
 	 */
 	public function matchedUuids(): array {
 		return array_map(static fn (TermRule $rule): string => $rule->uuid, $this->matched);

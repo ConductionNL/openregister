@@ -69,7 +69,7 @@ class ImportDsarRegisters implements IRepairStep {
 	private const REGISTERS = [
 		'/lib/Settings/data_subject_request_register.json' => [
 			'appId' => DescriptorConfigIdsInterface::DSAR_CASES,
-			'version' => '1.2.0',
+			'version' => '1.3.0',
 		],
 		'/lib/Settings/dsar_policy_pack_register.json' => [
 			'appId' => DescriptorConfigIdsInterface::DSAR_POLICY_PACKS,

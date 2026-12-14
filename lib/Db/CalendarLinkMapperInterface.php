@@ -101,7 +101,7 @@ interface CalendarLinkMapperInterface {
 	 *
 	 * @return CalendarLink The saved row.
 	 *
-	 * @spec openspec/changes/calendar-leaf-inbound/specs/integration-calendar/spec.md#requirement-inbound-calendar-changes-refresh-the-link-table-req-cal-inb-001
+	 * @spec openspec/specs/integration-calendar/spec.md#requirement-inbound-calendar-changes-refresh-the-link-table-req-cal-inb-001
 	 */
 	public function update(Entity $entity): Entity;
 
@@ -112,7 +112,7 @@ interface CalendarLinkMapperInterface {
 	 *
 	 * @return CalendarLink The deleted row.
 	 *
-	 * @spec openspec/changes/calendar-leaf-inbound/specs/integration-calendar/spec.md#requirement-inbound-calendar-changes-refresh-the-link-table-req-cal-inb-001
+	 * @spec openspec/specs/integration-calendar/spec.md#requirement-inbound-calendar-changes-refresh-the-link-table-req-cal-inb-001
 	 */
 	public function delete(Entity $entity): Entity;
 }//end interface

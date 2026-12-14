@@ -21,7 +21,7 @@
  *
  * @link https://OpenRegister.app
  *
- * @spec openspec/changes/operate-admin-query-console/specs/admin-query-console/spec.md
+ * @spec openspec/specs/admin-query-console/spec.md
  */
 
 declare(strict_types=1);
@@ -44,7 +44,7 @@ use OCA\OpenRegister\Kernel\Contracts\BoundedQueryRunInterface;
  * statement already running. The complexity cap is what keeps one statement
  * small.
  *
- * @spec openspec/changes/operate-admin-query-console/specs/admin-query-console/spec.md
+ * @spec openspec/specs/admin-query-console/spec.md
  */
 final class BoundedRun implements BoundedQueryRunInterface {
 
@@ -83,7 +83,7 @@ final class BoundedRun implements BoundedQueryRunInterface {
 	 *
 	 * @return int The page size the list may use.
 	 *
-	 * @spec openspec/changes/operate-admin-query-console/specs/admin-query-console/spec.md
+	 * @spec openspec/specs/admin-query-console/spec.md
 	 */
 	public function clampFirst(int $requested): int {
 		$allowed = min(max(0, $requested), $this->remaining);
@@ -101,7 +101,7 @@ final class BoundedRun implements BoundedQueryRunInterface {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/operate-admin-query-console/specs/admin-query-console/spec.md
+	 * @spec openspec/specs/admin-query-console/spec.md
 	 */
 	public function consume(int $rows): void {
 		$this->remaining = max(0, ($this->remaining - max(0, $rows)));
@@ -116,7 +116,7 @@ final class BoundedRun implements BoundedQueryRunInterface {
 	 *
 	 * @throws Error When the deadline has passed.
 	 *
-	 * @spec openspec/changes/operate-admin-query-console/specs/admin-query-console/spec.md
+	 * @spec openspec/specs/admin-query-console/spec.md
 	 */
 	public function assertWithinDeadline(?callable $clock = null): void {
 		$now = microtime(true);
@@ -142,7 +142,7 @@ final class BoundedRun implements BoundedQueryRunInterface {
 	 *
 	 * @return int The rows returned.
 	 *
-	 * @spec openspec/changes/operate-admin-query-console/specs/admin-query-console/spec.md
+	 * @spec openspec/specs/admin-query-console/spec.md
 	 */
 	public function rowsReturned(): int {
 		return ($this->rowCap - $this->remaining);
@@ -153,7 +153,7 @@ final class BoundedRun implements BoundedQueryRunInterface {
 	 *
 	 * @return bool True when truncated.
 	 *
-	 * @spec openspec/changes/operate-admin-query-console/specs/admin-query-console/spec.md
+	 * @spec openspec/specs/admin-query-console/spec.md
 	 */
 	public function truncated(): bool {
 		return $this->truncated;

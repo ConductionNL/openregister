@@ -40,7 +40,7 @@ final class AuditTrailSealedForm {
 	 *
 	 * @return array<string, mixed>
 	 *
-	 * @spec openspec/changes/read-audit-entries-name-the-rule/specs/audit-trail-immutable/spec.md#requirement-the-rule-digest-is-part-of-the-hash-chain
+	 * @spec openspec/specs/audit-trail-immutable/spec.md#requirement-the-rule-digest-is-part-of-the-hash-chain
 	 */
 	public function serialise(array $values): array {
 		$form = ['id' => $values['id']];

@@ -39,10 +39,12 @@ use OCP\Files\NotFoundException;
 use OCP\IGroupManager;
 use OCP\IUser;
 use OCP\IUserSession;
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 use OCA\OpenRegister\Service\File\FolderAccessCheck;
+use OCA\OpenRegister\Tests\Unit\Support\FolderDenialAuditDispatcher;
 
 /**
  * Golden tests for the folder-bind check, its denial audit and the folder bookkeeping.
@@ -105,7 +107,7 @@ class FolderManagementHandlerFolderBindGoldenTest extends TestCase {
 			userSession: $this->userSession,
 			groupManager: $this->createMock(IGroupManager::class),
 			logger: $this->createMock(LoggerInterface::class),
-			auditTrailMapper: $this->auditTrailMapper,
+			eventDispatcher: new FolderDenialAuditDispatcher($this->auditTrailMapper, $this->createMock(LoggerInterface::class)),
 			mountCache: $this->createMock(IUserMountCache::class),
 			folderRecorder: $this->createMock(RegisterFolderRecordsInterface::class)
 		);
@@ -307,9 +309,7 @@ class FolderManagementHandlerFolderBindGoldenTest extends TestCase {
 		];
 	}//end readValues()
 
-	/**
-	 * @dataProvider readValues
-	 */
+	#[DataProvider('readValues')]
 	public function testAutoCreateRecordsTheFolderAgainstTheValueRead(?string $read): void {
 		$register = new Register();
 		$register->setFolder('7');

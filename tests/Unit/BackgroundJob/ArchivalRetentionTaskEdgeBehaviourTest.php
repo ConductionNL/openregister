@@ -31,12 +31,12 @@ use Exception;
 use OCA\OpenRegister\BackgroundJob\ArchivalRetentionTask;
 use OCA\OpenRegister\BackgroundJob\Support\ArchivalRetentionPlatform;
 use OCA\OpenRegister\BackgroundJob\Support\ArchivalRetentionSources;
-use OCA\OpenRegister\Db\MagicMapperInterface;
+use OCA\OpenRegister\Kernel\Contracts\Core\ObjectReaderInterface;
+use OCA\OpenRegister\Kernel\Contracts\Core\ObjectTablesInterface;
 use OCA\OpenRegister\Db\ObjectEntity;
 use OCA\OpenRegister\Db\Register;
 use OCA\OpenRegister\Db\RegisterMapperInterface;
 use OCA\OpenRegister\Db\Schema;
-use OCA\OpenRegister\Db\SchemaCatalog;
 use OCA\OpenRegister\Db\SchemaMapperInterface;
 use OCA\OpenRegister\Kernel\Contracts\ObjectOperationsInterface;
 use OCA\OpenRegister\Service\RetentionServiceInterface;
@@ -61,8 +61,8 @@ class ArchivalRetentionTaskEdgeBehaviourTest extends TestCase {
 	/** @var SchemaMapperInterface&MockObject Schema source. */
 	private SchemaMapperInterface $schemas;
 
-	/** @var MagicMapperInterface&MockObject Magic table access. */
-	private MagicMapperInterface $magic;
+	/** @var ObjectTablesInterface&ObjectReaderInterface&MockObject Magic table access. */
+	private ObjectTablesInterface&ObjectReaderInterface&MockObject $magic;
 
 	/** @var ObjectOperationsInterface&MockObject Object deletion. */
 	private ObjectOperationsInterface $objects;
@@ -82,7 +82,7 @@ class ArchivalRetentionTaskEdgeBehaviourTest extends TestCase {
 	protected function setUp(): void {
 		$this->registers = $this->createMock(RegisterMapperInterface::class);
 		$this->schemas = $this->createMock(SchemaMapperInterface::class);
-		$this->magic = $this->createMock(MagicMapperInterface::class);
+		$this->magic = $this->createMockForIntersectionOfInterfaces([ObjectTablesInterface::class, ObjectReaderInterface::class]);
 		$this->objects = $this->createMock(ObjectOperationsInterface::class);
 		$this->holds = $this->createMock(RetentionServiceInterface::class);
 		$this->container = $this->createMock(ContainerInterface::class);
@@ -99,7 +99,7 @@ class ArchivalRetentionTaskEdgeBehaviourTest extends TestCase {
 
 		$task = new ArchivalRetentionTask(
 			$this->createMock(ITimeFactory::class),
-			new ArchivalRetentionSources($this->db, new SchemaCatalog($this->registers, $this->schemas, $this->magic)),
+			new ArchivalRetentionSources($this->db, $this->registers, $this->schemas, $this->magic, $this->magic),
 			new ArchivalRetentionPlatform($this->objects, $this->holds, $this->container, $logger)
 		);
 		$run = new ReflectionMethod($task, 'run');
@@ -159,7 +159,7 @@ class ArchivalRetentionTaskEdgeBehaviourTest extends TestCase {
 	private function oneArchivedSchema(): void {
 		$this->registers->method('findAll')->willReturn([self::register([42])]);
 		$this->schemas->method('find')->with(42)->willReturn(self::archived());
-		$this->magic->method('tableExistsForRegisterSchema')->willReturn(true);
+		$this->magic->method('existsTableForRegisterSchema')->willReturn(true);
 	}
 
 	public function testAFailingRegisterLoadDeletesNothing(): void {
@@ -180,7 +180,7 @@ class ArchivalRetentionTaskEdgeBehaviourTest extends TestCase {
 	public function testAnUnloadableSchemaIsSkippedWithAWarning(): void {
 		$this->registers->method('findAll')->willReturn([self::register(['7'])]);
 		$this->schemas->method('find')->with(7)->willThrowException(new Exception('gone'));
-		$this->magic->expects($this->never())->method('tableExistsForRegisterSchema');
+		$this->magic->expects($this->never())->method('existsTableForRegisterSchema');
 		$this->sweep();
 		$this->assertTrue($this->logged('warning', 'Schema #7 not loadable: gone'));
 	}
@@ -191,7 +191,7 @@ class ArchivalRetentionTaskEdgeBehaviourTest extends TestCase {
 			self::schema(null),
 			self::schema(['x-openregister-archival' => 'P30D'])
 		);
-		$this->magic->expects($this->never())->method('tableExistsForRegisterSchema');
+		$this->magic->expects($this->never())->method('existsTableForRegisterSchema');
 		$this->sweep();
 		$this->assertSame([], $this->logged);
 	}
@@ -199,7 +199,7 @@ class ArchivalRetentionTaskEdgeBehaviourTest extends TestCase {
 	public function testAMissingTableIsNotScanned(): void {
 		$this->registers->method('findAll')->willReturn([self::register([42])]);
 		$this->schemas->method('find')->willReturn(self::archived());
-		$this->magic->method('tableExistsForRegisterSchema')->willReturn(false);
+		$this->magic->method('existsTableForRegisterSchema')->willReturn(false);
 		$this->db->expects($this->never())->method('getQueryBuilder');
 		$this->sweep();
 		$this->assertSame([], $this->logged);
@@ -208,7 +208,7 @@ class ArchivalRetentionTaskEdgeBehaviourTest extends TestCase {
 	public function testAFailingTableCheckIsNotScanned(): void {
 		$this->registers->method('findAll')->willReturn([self::register([42])]);
 		$this->schemas->method('find')->willReturn(self::archived());
-		$this->magic->method('tableExistsForRegisterSchema')->willThrowException(new Exception('no info schema'));
+		$this->magic->method('existsTableForRegisterSchema')->willThrowException(new Exception('no info schema'));
 		$this->db->expects($this->never())->method('getQueryBuilder');
 		$this->sweep();
 		$this->assertTrue($this->logged('warning', 'Cannot check magic-table existence for schema "call_log": no info schema'));

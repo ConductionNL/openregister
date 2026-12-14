@@ -67,7 +67,7 @@ use Psr\Log\NullLogger;
  * @uses \OCA\OpenRegister\Service\Flow\FlowRunMigrationValidator
  * @uses \OCA\OpenRegister\Service\Flow\FlowRunMigration
  *
- * @spec openspec/changes/migrate-run-between-versions/specs/flow-definition-versioning/spec.md
+ * @spec openspec/specs/flow-definition-versioning/spec.md
  * @uses \OCA\OpenRegister\Db\FlowTimer
  * @uses \OCA\OpenRegister\Db\FlowRunSubjectScope
  * @uses \OCA\OpenRegister\Service\Flow\FlowRunCommit
@@ -78,6 +78,9 @@ use Psr\Log\NullLogger;
  * @uses \OCA\OpenRegister\Service\Flow\SubjectRunsMigration
  * @uses \OCA\OpenRegister\Kernel\Contracts\TimerAnchorMove
  * @uses \OCA\OpenRegister\Kernel\Contracts\TimerChange
+ * @uses   \OCA\OpenRegister\Db\FlowStream
+ * @uses   \OCA\OpenRegister\Db\Task
+ * @uses \OCA\OpenRegister\Service\Flow\FlowRunValues
  */
 final class FlowRunMigrationServiceTest extends TestCase {
 
@@ -205,7 +208,7 @@ final class FlowRunMigrationServiceTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/migrate-run-between-versions/specs/flow-definition-versioning/spec.md#requirement-a-run-can-be-migrated-to-another-version-explicitly-and-validated
+	 * @spec openspec/specs/flow-definition-versioning/spec.md#requirement-a-run-can-be-migrated-to-another-version-explicitly-and-validated
 	 */
 	public function testARenamedNodeIsMappedAndTheRunContinues(): void {
 		$run = $this->aRun();
@@ -228,7 +231,7 @@ final class FlowRunMigrationServiceTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/migrate-run-between-versions/specs/flow-definition-versioning/spec.md#requirement-a-run-can-be-migrated-to-another-version-explicitly-and-validated
+	 * @spec openspec/specs/flow-definition-versioning/spec.md#requirement-a-run-can-be-migrated-to-another-version-explicitly-and-validated
 	 */
 	public function testTheWaitingStateMovesWithTheToken(): void {
 		$run = $this->aRun(marking: ['review' => 1, 'decide#e7' => 1]);
@@ -251,7 +254,7 @@ final class FlowRunMigrationServiceTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/migrate-run-between-versions/specs/flow-definition-versioning/spec.md#requirement-a-run-can-be-migrated-to-another-version-explicitly-and-validated
+	 * @spec openspec/specs/flow-definition-versioning/spec.md#requirement-a-run-can-be-migrated-to-another-version-explicitly-and-validated
 	 */
 	public function testTheOpenTaskAndTheLiveStreamFollowTheRenamedNode(): void {
 		$this->resolves($this->aRun());
@@ -301,7 +304,7 @@ final class FlowRunMigrationServiceTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/migrate-run-between-versions/specs/flow-definition-versioning/spec.md#requirement-a-run-can-be-migrated-to-another-version-explicitly-and-validated
+	 * @spec openspec/specs/flow-definition-versioning/spec.md#requirement-a-run-can-be-migrated-to-another-version-explicitly-and-validated
 	 */
 	public function testADryRunMovesNoTaskAndNoStream(): void {
 		$this->resolves($this->aRun());
@@ -329,7 +332,7 @@ final class FlowRunMigrationServiceTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/migrate-run-between-versions/specs/flow-definition-versioning/spec.md#requirement-a-run-can-be-migrated-to-another-version-explicitly-and-validated
+	 * @spec openspec/specs/flow-definition-versioning/spec.md#requirement-a-run-can-be-migrated-to-another-version-explicitly-and-validated
 	 */
 	public function testTheLogHoldsAMigratedEntryWithBothVersions(): void {
 		$run = $this->aRun();
@@ -355,7 +358,7 @@ final class FlowRunMigrationServiceTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/migrate-run-between-versions/specs/flow-definition-versioning/spec.md#requirement-a-run-can-be-migrated-to-another-version-explicitly-and-validated
+	 * @spec openspec/specs/flow-definition-versioning/spec.md#requirement-a-run-can-be-migrated-to-another-version-explicitly-and-validated
 	 */
 	public function testARemovedNodeWithoutAMappingRefusesAndNamesIt(): void {
 		$run = $this->aRun();
@@ -382,7 +385,7 @@ final class FlowRunMigrationServiceTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/migrate-run-between-versions/specs/flow-definition-versioning/spec.md#requirement-a-run-can-be-migrated-to-another-version-explicitly-and-validated
+	 * @spec openspec/specs/flow-definition-versioning/spec.md#requirement-a-run-can-be-migrated-to-another-version-explicitly-and-validated
 	 */
 	public function testAMappingOntoAnotherKindIsRefused(): void {
 		$run = $this->aRun();
@@ -399,7 +402,7 @@ final class FlowRunMigrationServiceTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/migrate-run-between-versions/specs/flow-definition-versioning/spec.md#requirement-a-run-can-be-migrated-to-another-version-explicitly-and-validated
+	 * @spec openspec/specs/flow-definition-versioning/spec.md#requirement-a-run-can-be-migrated-to-another-version-explicitly-and-validated
 	 */
 	public function testADryRunChangesNothing(): void {
 		$run = $this->aRun();
@@ -421,7 +424,7 @@ final class FlowRunMigrationServiceTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/migrate-run-between-versions/specs/flow-definition-versioning/spec.md#requirement-a-run-can-be-migrated-to-another-version-explicitly-and-validated
+	 * @spec openspec/specs/flow-definition-versioning/spec.md#requirement-a-run-can-be-migrated-to-another-version-explicitly-and-validated
 	 */
 	public function testAJoinPlaceKeepsItsEdgeSuffix(): void {
 		$run = $this->aRun(marking: ['review#edge-a' => 1]);
@@ -442,7 +445,7 @@ final class FlowRunMigrationServiceTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/migrate-run-between-versions/specs/flow-definition-versioning/spec.md#requirement-a-run-can-be-migrated-to-another-version-explicitly-and-validated
+	 * @spec openspec/specs/flow-definition-versioning/spec.md#requirement-a-run-can-be-migrated-to-another-version-explicitly-and-validated
 	 */
 	public function testAFinishedRunIsNotMigrated(): void {
 		$run = $this->aRun(status: 'completed');
@@ -460,7 +463,7 @@ final class FlowRunMigrationServiceTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/migrate-run-between-versions/specs/flow-definition-versioning/spec.md#requirement-a-run-can-be-migrated-to-another-version-explicitly-and-validated
+	 * @spec openspec/specs/flow-definition-versioning/spec.md#requirement-a-run-can-be-migrated-to-another-version-explicitly-and-validated
 	 */
 	public function testAMigrationWithNoReasonIsRefused(): void {
 		$run = $this->aRun();
@@ -477,7 +480,7 @@ final class FlowRunMigrationServiceTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/migrate-run-between-versions/specs/flow-definition-versioning/spec.md#requirement-a-run-can-be-migrated-to-another-version-explicitly-and-validated
+	 * @spec openspec/specs/flow-definition-versioning/spec.md#requirement-a-run-can-be-migrated-to-another-version-explicitly-and-validated
 	 */
 	public function testAnUnknownTargetVersionIsRefused(): void {
 		$run = $this->aRun();
@@ -498,7 +501,7 @@ final class FlowRunMigrationServiceTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/migrate-run-between-versions/specs/flow-definition-versioning/spec.md#requirement-a-run-can-be-migrated-to-another-version-explicitly-and-validated
+	 * @spec openspec/specs/flow-definition-versioning/spec.md#requirement-a-run-can-be-migrated-to-another-version-explicitly-and-validated
 	 */
 	public function testOnlyTheTimerWhoseNodeMovedIsSuperseded(): void {
 		$moved = $this->timer(uuid: 'timer-moved', nodeId: 'review');
@@ -539,7 +542,7 @@ final class FlowRunMigrationServiceTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/migrate-run-between-versions/specs/flow-definition-versioning/spec.md#requirement-a-run-can-be-migrated-to-another-version-explicitly-and-validated
+	 * @spec openspec/specs/flow-definition-versioning/spec.md#requirement-a-run-can-be-migrated-to-another-version-explicitly-and-validated
 	 */
 	public function testASubjectWithNoRunInFlightIsNotARefusal(): void {
 		$this->runs->method('findActive')->willReturn([]);
@@ -558,7 +561,7 @@ final class FlowRunMigrationServiceTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/migrate-run-between-versions/specs/flow-definition-versioning/spec.md#requirement-a-run-can-be-migrated-to-another-version-explicitly-and-validated
+	 * @spec openspec/specs/flow-definition-versioning/spec.md#requirement-a-run-can-be-migrated-to-another-version-explicitly-and-validated
 	 */
 	public function testARunCannotBeMovedToAnotherFlow(): void {
 		$this->runs->method('findActive')->willReturn([$this->aRun()]);
@@ -576,7 +579,7 @@ final class FlowRunMigrationServiceTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/migrate-run-between-versions/specs/flow-definition-versioning/spec.md#requirement-a-run-can-be-migrated-to-another-version-explicitly-and-validated
+	 * @spec openspec/specs/flow-definition-versioning/spec.md#requirement-a-run-can-be-migrated-to-another-version-explicitly-and-validated
 	 */
 	public function testALiveRunMovesToTheNamedVersion(): void {
 		$run = $this->aRun(marking: ['intake' => 1]);
@@ -600,7 +603,7 @@ final class FlowRunMigrationServiceTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/migrate-run-between-versions/specs/flow-definition-versioning/spec.md#requirement-a-run-can-be-migrated-to-another-version-explicitly-and-validated
+	 * @spec openspec/specs/flow-definition-versioning/spec.md#requirement-a-run-can-be-migrated-to-another-version-explicitly-and-validated
 	 */
 	public function testAnUnreadableRunStoreIsNotAnEmptyList(): void {
 		$this->runs->method('findActive')->willThrowException(new \RuntimeException('db down'));
@@ -629,5 +632,67 @@ final class FlowRunMigrationServiceTest extends TestCase {
 		$timer->setNodeId($nodeId);
 
 		return $timer;
+	}
+	/**
+	 * A task or stream that cannot be moved is logged and the migration still completes; a finished
+	 * stream, a stream without a place and a mapping onto the same step are left alone.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/flow-definition-versioning/spec.md#requirement-a-run-can-be-migrated-to-another-version-explicitly-and-validated
+	 */
+	public function testWhatCannotBeMovedIsLoggedAndTheMigrationCompletes(): void {
+		$this->resolves($this->aRun(['review' => 1, 'intake' => 1]));
+
+		$locked = new Task();
+		$locked->setUuid('t-locked');
+		$locked->setNodeId('review');
+		$same = new Task();
+		$same->setUuid('t-same');
+		$same->setNodeId('intake');
+		$tasks = $this->createMock(TaskMapper::class);
+		$tasks->method('findOpenByRunUuid')->willReturn([$locked, $same]);
+		$tasks->expects(self::once())->method('update')->with($locked)->willThrowException(new \RuntimeException('task table offline'));
+
+		$finished = new FlowStream();
+		$finished->setPlace('review');
+		$finished->setStatus('completed');
+		$placeless = new FlowStream();
+		$placeless->setPlace('');
+		$placeless->setStatus('active');
+		$stuck = new FlowStream();
+		$stuck->setPlace('review');
+		$stuck->setStatus('active');
+		$streams = $this->createMock(FlowStreamMapperInterface::class);
+		$streams->method('findByRun')->willReturn([$finished, $placeless, $stuck]);
+		$streams->expects(self::once())->method('update')->with($stuck)->willThrowException(new \RuntimeException('stream table offline'));
+
+		$errors = [];
+		$logger = $this->createMock(\Psr\Log\LoggerInterface::class);
+		$logger->method('error')->willReturnCallback(
+			static function (string|\Stringable $message) use (&$errors): void {
+				$errors[] = (string)$message;
+			}
+		);
+
+		$service = new FlowRunMigrationService(
+			$this->runs,
+			new FlowRunMigrationValidator(versions: $this->versions),
+			new FlowRunMigrationTimers(timers: $this->timers, timerService: $this->createMock(FlowTimerService::class)),
+			$logger,
+			$tasks,
+			$streams
+		);
+		$service->migrate(runUuid: self::RUN, target: new FlowRunMigrationTarget(targetVersion: 3, reason: 'Version 3 renamed the review step', actor: 'anna', mapping: ['review' => 'assess', 'intake' => 'intake']));
+
+		self::assertSame('intake', $same->getNodeId(), 'a mapping onto the same step moves nothing');
+		self::assertSame('review', $finished->getPlace(), 'a finished stream stays');
+		self::assertSame(
+			[
+				'[FlowRunMigrationService] task t-locked of migrated run ' . self::RUN . ' still names its old step: task table offline',
+				'[FlowRunMigrationService] a stream of migrated run ' . self::RUN . ' still stands on review: stream table offline',
+			],
+			$errors
+		);
 	}
 }//end class

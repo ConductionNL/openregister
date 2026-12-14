@@ -88,7 +88,7 @@ interface WriteConstraintValidatorInterface {
 	 *
 	 * @return array<int, array{property: string, attempted: mixed, stored: mixed, message: string}>
 	 *
-	 * @spec openspec/changes/object-archive-state/specs/object-lifecycle/spec.md
+	 * @spec openspec/changes/archive/2026-12-05-object-archive-state/specs/object-lifecycle/spec.md
 	 */
 	public function validateImmutableConstraints(WriteConstraintCheck $check, Schema $schema): array;
 }//end interface

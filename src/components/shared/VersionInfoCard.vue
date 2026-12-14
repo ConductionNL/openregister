@@ -77,6 +77,7 @@
 </template>
 
 <script>
+import { translate as t } from '@nextcloud/l10n'
 import { NcButton, NcLoadingIcon } from '@nextcloud/vue'
 import Check from 'vue-material-design-icons/Check.vue'
 import Update from 'vue-material-design-icons/Update.vue'
@@ -84,7 +85,7 @@ import SettingsSection from './SettingsSection.vue'
 
 /**
  * Reusable version information card component for displaying application information
- * across all Conduction Nextcloud apps (OpenRegister, OpenConnector, OpenCatalogi, SoftwareCatalog).
+ * across all Conduction Nextcloud apps (OpenRegister, OpenConnector, OpenCatalogi).
  *
  * Features:
  * - Displays app name, version, and status
@@ -107,11 +108,11 @@ export default {
 		/**
 		 * Section title
 		 *
-		 * @default 'Version Information'
+		 * @default t('openregister', 'Version information')
 		 */
 		title: {
 			type: String,
-			default: 'Version Information',
+			default: () => t('openregister', 'Version information'),
 		},
 
 		/**

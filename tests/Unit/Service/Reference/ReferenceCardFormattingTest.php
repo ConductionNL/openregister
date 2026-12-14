@@ -16,13 +16,15 @@
  * SPDX-License-Identifier: EUPL-1.2
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
  *
- * @spec openspec/changes/platform-reference-provider/specs/schema-scoped-reference-providers/spec.md#requirement-a-schema-declares-what-its-reference-card-shows-req-prp-002
+ * @spec openspec/specs/schema-scoped-reference-providers/spec.md#requirement-a-schema-declares-what-its-reference-card-shows-req-prp-002
  */
 
 declare(strict_types=1);
 
 namespace OCA\OpenRegister\Tests\Unit\Service\Reference;
 
+use OCA\OpenRegister\Tests\Unit\Support\OneServiceContainer;
+use OCA\OpenRegister\Tests\Support\RealObjectEntity;
 use OCA\OpenRegister\Db\ObjectEntity;
 use OCA\OpenRegister\Db\Register;
 use OCA\OpenRegister\Db\RegisterMapperInterface;
@@ -53,6 +55,7 @@ use Psr\Log\LoggerInterface;
  * @uses   \OCA\OpenRegister\Db\Schema\ConfigurationEntryRules
  * @uses   \OCA\OpenRegister\Db\Schema\ConfigurationValidator
  * @uses   \OCA\OpenRegister\Service\CauseFrame
+ * @uses \OCA\OpenRegister\Contract\ObjectFindOptions
  */
 final class ReferenceCardFormattingTest extends TestCase {
 
@@ -113,7 +116,7 @@ final class ReferenceCardFormattingTest extends TestCase {
 		$this->formatter = new ObjectPreviewFormatter(
 			$urls,
 			$l10n,
-			new ObjectPreviewSources($this->objects, $deepLinks, $this->schemas, $registers),
+			new ObjectPreviewSources(new OneServiceContainer(ObjectOperationsInterface::class, $this->objects), $deepLinks, $this->schemas, $registers),
 			$this->createMock(LoggerInterface::class)
 		);
 	}//end setUp()
@@ -127,8 +130,7 @@ final class ReferenceCardFormattingTest extends TestCase {
 	 * @return void
 	 */
 	private function serve(array $objectData, mixed $card): void {
-		$object = $this->createMock(ObjectEntity::class);
-		$object->method('jsonSerialize')->willReturn($objectData);
+		$object = RealObjectEntity::fromSerialised($objectData);
 		$this->objects->method('find')->willReturn($object);
 
 		$schema = new Schema();

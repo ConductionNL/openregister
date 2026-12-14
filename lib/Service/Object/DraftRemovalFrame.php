@@ -17,7 +17,7 @@
  *
  * @link https://OpenRegister.app
  *
- * @spec openspec/changes/draft-owner-activation-and-lifetime/specs/form-destination/spec.md
+ * @spec openspec/specs/form-destination/spec.md
  */
 
 declare(strict_types=1);
@@ -46,7 +46,7 @@ final class DraftRemovalFrame implements DraftRemovalFrameInterface {
 	 *
 	 * @template T
 	 *
-	 * @spec openspec/changes/draft-owner-activation-and-lifetime/specs/form-destination/spec.md#requirement-removing-a-draft-must-leave-one-audit-trail-entry-without-its-content
+	 * @spec openspec/specs/form-destination/spec.md#requirement-removing-a-draft-must-leave-one-audit-trail-entry-without-its-content
 	 */
 	public function asJob(string $job, callable $operation): mixed {
 		return DraftRemovalRecord::asJob(job: $job, operation: $operation);

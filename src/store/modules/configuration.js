@@ -22,7 +22,7 @@ import { listStateActions, listStateFields } from './listState.js'
  * @spec exclude Client-side URL of the configurations API passthrough.
  */
 function configurationUrl(configurationItem) {
-	return `/index.php/apps/openregister/api/configurations/${configurationItem.id}`
+	return `/index.php/apps/openregister/api/v1/configurations/${configurationItem.id}`
 }
 
 /**
@@ -52,7 +52,7 @@ function discoverUrl(source, search) {
 	const params = new URLSearchParams()
 	params.append('source', source)
 	if (search) params.append('_search', search)
-	return `/index.php/apps/openregister/api/configurations/discover?${params}`
+	return `/index.php/apps/openregister/api/v1/configurations/discover?${params}`
 }
 
 export const useConfigurationStore = defineStore('configuration', {
@@ -91,7 +91,7 @@ export const useConfigurationStore = defineStore('configuration', {
 		 */
 		/* istanbul ignore next */ // ignore this for Jest until moved into a service
 		async refreshConfigurationList(search = null) {
-			let endpoint = '/index.php/apps/openregister/api/configurations'
+			let endpoint = '/index.php/apps/openregister/api/v1/configurations'
 			if (search !== null && search !== '') {
 				endpoint = endpoint + '?_search=' + search
 			}
@@ -110,7 +110,7 @@ export const useConfigurationStore = defineStore('configuration', {
 		 * @spec exclude Thin API passthrough — GET /api/configurations/{id}; observable contract owned by data-import-export.
 		 */
 		async getConfiguration(id) {
-			const endpoint = `/index.php/apps/openregister/api/configurations/${id}`
+			const endpoint = `/index.php/apps/openregister/api/v1/configurations/${id}`
 			try {
 				const data = await getJson(endpoint)
 				this.setConfigurationItem(data)
@@ -159,7 +159,7 @@ export const useConfigurationStore = defineStore('configuration', {
 			}
 			return this._sendConfiguration({
 				...itemTarget(
-					'/index.php/apps/openregister/api/configurations',
+					'/index.php/apps/openregister/api/v1/configurations',
 					configurationItem.id ? configurationItem : null,
 				),
 				// Clean the data before sending - remove read-only fields
@@ -178,25 +178,6 @@ export const useConfigurationStore = defineStore('configuration', {
 			return withoutReadOnly(configurationItem)
 		},
 		/**
-		 * @param configuration
-		 * @spec exclude Thin API passthrough — POST/PUT /api/configurations/upload; observable contract owned by data-import-export.
-		 */
-		async uploadConfiguration(configuration) {
-			if (!configuration) {
-				throw new Error('No configuration item to upload')
-			}
-			return this._sendConfiguration({
-				...itemTarget(
-					'/index.php/apps/openregister/api/configurations/upload',
-					this.configurationItem,
-				),
-				payload: configuration,
-				action: 'upload',
-				logText: 'Error uploading configuration:',
-			})
-		},
-
-		/**
 		 * @param file
 		 * @param includeObjects
 		 * @spec exclude Thin API passthrough — POST /api/configurations/import; observable contract owned by data-import-export.
@@ -211,7 +192,7 @@ export const useConfigurationStore = defineStore('configuration', {
 					console.error('Error importing configuration:', error),
 				run: async () => {
 					const response = await fetch(
-						'/index.php/apps/openregister/api/configurations/import',
+						'/index.php/apps/openregister/api/v1/configurations/import',
 						withRequestToken({ method: 'POST', body }),
 					)
 					const responseData = await importAnswer(response)
@@ -306,7 +287,7 @@ export const useConfigurationStore = defineStore('configuration', {
 		 *     The endpoint and method, the configuration to send, the verb used
 		 *     in the thrown message and the text logged on failure.
 		 * @return {Promise<object>} The response and the configuration entity.
-		 * @spec exclude private step shared by saveConfiguration and uploadConfiguration
+		 * @spec exclude private step of saveConfiguration
 		 */
 		async _sendConfiguration(request) {
 			return loggedRequest({
@@ -337,7 +318,7 @@ export const useConfigurationStore = defineStore('configuration', {
 		 * @spec exclude private step shared by getBranches and getConfigurationFiles
 		 */
 		async _fetchSourceList(request) {
-			const endpoint = `/index.php/apps/openregister/api/configurations/${request.source}/${request.path}`
+			const endpoint = `/index.php/apps/openregister/api/v1/configurations/${request.source}/${request.path}`
 			const query = new URLSearchParams(request.params)
 
 			try {
@@ -365,7 +346,7 @@ export const useConfigurationStore = defineStore('configuration', {
 				log: (error) => console.error(request.logText, error),
 				run: async () => {
 					const response = await sendJson(
-						`/index.php/apps/openregister/api/configurations/import/${request.kind}`,
+						`/index.php/apps/openregister/api/v1/configurations/import/${request.kind}`,
 						{ method: 'POST', body: request.params },
 					)
 					const data = await answerOrError(response)

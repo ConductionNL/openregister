@@ -6,7 +6,7 @@
  * SPDX-License-Identifier: EUPL-1.2
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
  *
- * @spec openspec/changes/platform-provided-capabilities/specs/platform-provided-capabilities/spec.md#REQ-PPC-005
+ * @spec openspec/specs/platform-provided-capabilities/spec.md#REQ-PPC-005
  */
 
 declare(strict_types=1);
@@ -41,7 +41,7 @@ final class AdministratorVerdictTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/platform-provided-capabilities/specs/platform-provided-capabilities/spec.md#REQ-PPC-005
+	 * @spec openspec/specs/platform-provided-capabilities/spec.md#REQ-PPC-005
 	 */
 	public function testTheRowFilterCallTakesTheVerdict(): void {
 		$call = new RbacAccessCall(schema: new Schema());
@@ -61,7 +61,7 @@ final class AdministratorVerdictTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/platform-provided-capabilities/specs/platform-provided-capabilities/spec.md#REQ-PPC-005
+	 * @spec openspec/specs/platform-provided-capabilities/spec.md#REQ-PPC-005
 	 */
 	public function testThePermissionCheckTakesTheVerdict(): void {
 		$outside = (new RbacPermissionCheck(schema: new Schema(), action: 'read'))->forCaller(userId: 'anna', userGroups: ['admin'], administrator: false);
@@ -79,7 +79,7 @@ final class AdministratorVerdictTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/platform-provided-capabilities/specs/platform-provided-capabilities/spec.md#REQ-PPC-005
+	 * @spec openspec/specs/platform-provided-capabilities/spec.md#REQ-PPC-005
 	 */
 	public function testThePropertyRequestTakesTheVerdict(): void {
 		$request = new PropertyAccessRequest(object: []);
@@ -97,7 +97,7 @@ final class AdministratorVerdictTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/platform-provided-capabilities/specs/platform-provided-capabilities/spec.md#REQ-PPC-005
+	 * @spec openspec/specs/platform-provided-capabilities/spec.md#REQ-PPC-005
 	 */
 	public function testTheClassificationCallerTakesTheVerdict(): void {
 		$this->assertFalse((new ClassificationCaller(userId: 'anna', groups: ['admin'], action: 'read', administrator: false))->isAdministrator());

@@ -41,7 +41,7 @@ use Psr\Log\NullLogger;
  * @uses \OCA\OpenRegister\Kernel\Contracts\KeywordChunkSearch
  * @uses \OCA\OpenRegister\Service\Search\TextSearchConfiguration
  *
- * @spec openspec/changes/search-dutch-language-quality/specs/zoeken-filteren/spec.md
+ * @spec openspec/specs/zoeken-filteren/spec.md
  */
 final class ChunkDutchSearchTest extends TestCase {
 
@@ -98,7 +98,7 @@ final class ChunkDutchSearchTest extends TestCase {
 
 		$pdo = new PDO($dsn);
 		$pdo->setAttribute(PDO::ATTR_ERRMODE, PDO::ERRMODE_EXCEPTION);
-		$pdo->exec('CREATE TEMPORARY TABLE oc_openregister_chunks (id serial, source_type text, source_id text, text_content text, chunk_index int)');
+		$pdo->exec('CREATE TEMPORARY TABLE oc_openregister_chunks (id serial, source_type text, source_id text, text_content text, chunk_index int, position_reference text)');
 		$pdo->exec("INSERT INTO oc_openregister_chunks (source_type, source_id, text_content, chunk_index) VALUES ('file', '41', 'Het college neemt een besluit over de aanvraag.', 0), ('file', '42', 'Een ander onderwerp.', 0)");
 
 		$hits = $this->mapper(db: $this->connection(pdo: $pdo), stored: 'dutch')

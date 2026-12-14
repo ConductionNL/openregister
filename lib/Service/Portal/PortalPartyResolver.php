@@ -29,14 +29,14 @@
  *
  * @link https://OpenRegister.app
  *
- * @spec openspec/changes/flow-portal-task/specs/flow-portal-task/spec.md#requirement-the-matched-party-comes-from-the-case-and-is-frozen-at-creation
+ * @spec openspec/specs/flow-portal-task/spec.md#requirement-the-matched-party-comes-from-the-case-and-is-frozen-at-creation
  */
 
 declare(strict_types=1);
 
 namespace OCA\OpenRegister\Service\Portal;
 
-use OCA\OpenRegister\Db\MagicMapperInterface;
+use OCA\OpenRegister\Kernel\Contracts\Core\ObjectReaderInterface;
 use OCA\OpenRegister\Exception\PortalPartyNotFoundException;
 use Throwable;
 
@@ -47,7 +47,7 @@ use Throwable;
  * stateless helper over a value; a factory to call it would add a dependency
  * to say the same thing.
  *
- * @spec openspec/changes/flow-portal-task/specs/flow-portal-task/spec.md#requirement-the-matched-party-comes-from-the-case-and-is-frozen-at-creation
+ * @spec openspec/specs/flow-portal-task/spec.md#requirement-the-matched-party-comes-from-the-case-and-is-frozen-at-creation
  */
 class PortalPartyResolver {
 
@@ -89,15 +89,15 @@ class PortalPartyResolver {
 	/**
 	 * Constructor.
 	 *
-	 * @param MagicMapperInterface|null $objects Reads the case object. Nullable
-	 *                                           so the resolver stays
-	 *                                           constructible bare; ABSENT, a
-	 *                                           resolution by uuid throws, so
-	 *                                           the firing fails rather than
-	 *                                           matching nobody quietly.
+	 * @param ObjectReaderInterface|null $objects Reads the case object. Nullable
+	 *                                            so the resolver stays
+	 *                                            constructible bare; ABSENT, a
+	 *                                            resolution by uuid throws, so
+	 *                                            the firing fails rather than
+	 *                                            matching nobody quietly.
 	 */
 	public function __construct(
-		private readonly ?MagicMapperInterface $objects = null,
+		private readonly ?ObjectReaderInterface $objects = null,
 	) {
 
 	}//end __construct()
@@ -112,7 +112,7 @@ class PortalPartyResolver {
 	 *
 	 * @throws PortalPartyNotFoundException When the case cannot be read or names nobody.
 	 *
-	 * @spec openspec/changes/flow-portal-task/specs/flow-portal-task/spec.md#requirement-the-matched-party-comes-from-the-case-and-is-frozen-at-creation
+	 * @spec openspec/specs/flow-portal-task/spec.md#requirement-the-matched-party-comes-from-the-case-and-is-frozen-at-creation
 	 */
 	public function resolveFromObject(string $objectUuid, string $role): string {
 		if ($this->objects === null) {
@@ -144,7 +144,7 @@ class PortalPartyResolver {
 	 *
 	 * @throws PortalPartyNotFoundException When the case names nobody for the role.
 	 *
-	 * @spec openspec/changes/flow-portal-task/specs/flow-portal-task/spec.md#requirement-the-matched-party-comes-from-the-case-and-is-frozen-at-creation
+	 * @spec openspec/specs/flow-portal-task/spec.md#requirement-the-matched-party-comes-from-the-case-and-is-frozen-at-creation
 	 */
 	public function resolve(PortalCase $case, string $role): string {
 		$role = trim($role);
@@ -181,20 +181,37 @@ class PortalPartyResolver {
 				continue;
 			}
 
-			foreach ($list as $entry) {
-				if (is_array($entry) === false || $this->entryHasRole(entry: $entry, role: $role) === false) {
-					continue;
-				}
-
-				$reference = $this->referenceOf(value: $entry);
-				if ($reference !== '') {
-					return $reference;
-				}
+			$reference = $this->fromPartyList(list: $list, role: $role);
+			if ($reference !== '') {
+				return $reference;
 			}
 		}
 
 		return '';
 	}//end fromPartyLists()
+
+	/**
+	 * The reference of the first entry in one party list that has the role.
+	 *
+	 * @param array<int|string, mixed> $list The party list.
+	 * @param string                   $role The role asked for.
+	 *
+	 * @return string The reference, or '' when no entry has one.
+	 */
+	private function fromPartyList(array $list, string $role): string {
+		foreach ($list as $entry) {
+			if (is_array($entry) === false || $this->entryHasRole(entry: $entry, role: $role) === false) {
+				continue;
+			}
+
+			$reference = $this->referenceOf(value: $entry);
+			if ($reference !== '') {
+				return $reference;
+			}
+		}
+
+		return '';
+	}//end fromPartyList()
 
 	/**
 	 * Whether a list entry is marked with the role, case-insensitively.
@@ -233,6 +250,22 @@ class PortalPartyResolver {
 			return '';
 		}
 
+		$direct = self::directReferenceOf(value: $value);
+		if ($direct !== '') {
+			return $direct;
+		}
+
+		return $this->nestedReferenceOf(value: $value);
+	}//end referenceOf()
+
+	/**
+	 * The first non-blank scalar under one of the reference keys.
+	 *
+	 * @param array<int|string, mixed> $value The entry.
+	 *
+	 * @return string The reference, or '' when none is set.
+	 */
+	private static function directReferenceOf(array $value): string {
 		foreach (self::REFERENCE_KEYS as $key) {
 			$candidate = ($value[$key] ?? null);
 			if (is_scalar($candidate) === true && trim((string)$candidate) !== '') {
@@ -240,8 +273,8 @@ class PortalPartyResolver {
 			}
 		}
 
-		return $this->nestedReferenceOf(value: $value);
-	}//end referenceOf()
+		return '';
+	}//end directReferenceOf()
 
 	/**
 	 * The reference one level down, inside the known nesting containers.

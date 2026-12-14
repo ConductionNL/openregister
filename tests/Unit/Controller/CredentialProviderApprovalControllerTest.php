@@ -22,7 +22,7 @@ use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 
 /**
- * @spec openspec/changes/app-declared-credential-providers/specs/app-declared-credential-providers/spec.md#requirement-approval-decisions-are-recorded-in-the-audit-trail-with-the-deciding-user
+ * @spec openspec/specs/app-declared-credential-providers/spec.md#requirement-approval-decisions-are-recorded-in-the-audit-trail-with-the-deciding-user
  */
 class CredentialProviderApprovalControllerTest extends TestCase {
 
@@ -95,4 +95,17 @@ class CredentialProviderApprovalControllerTest extends TestCase {
 		$this->assertSame(404, $response->getStatus());
 		$this->assertSame(['error' => 'unknown provider'], $response->getData());
 	}//end testARefusedDecisionAnswersWithItsStatus()
+
+	public function testANoteThatIsNotTextIsRecordedAsEmpty(): void {
+		$this->signedIn(uid: 'admin', admin: true);
+		$this->request->method('getParam')->with('note', '')->willReturn(['checked']);
+		$this->decisions->expects($this->once())->method('decide')
+			->with('app:p', DeclaredProviderDecisions::APPROVE, 'admin', '')
+			->willReturn(['status' => 'approved', 'origin' => 'declared']);
+
+		$response = $this->controller()->approve(identifier: 'app:p');
+
+		$this->assertSame(200, $response->getStatus());
+		$this->assertSame('approved', $response->getData()['status']);
+	}//end testANoteThatIsNotTextIsRecordedAsEmpty()
 }//end class

@@ -6,11 +6,12 @@
   SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
   SPDX-License-Identifier: EUPL-1.2
 
-  @spec openspec/changes/operate-load-shedding/specs/load-shedding/spec.md
+  @spec openspec/specs/load-shedding/spec.md
 -->
 <template>
-	<div class="load-shedding-settings">
-		<h3>{{ t('openregister', 'Load shedding') }}</h3>
+	<SettingsSection
+		:name="t('openregister', 'Load shedding')"
+		class="load-shedding-settings">
 		<p class="load-shedding-settings__intro">
 			{{
 				t(
@@ -60,18 +61,57 @@
 				}}
 			</NcButton>
 		</template>
-	</div>
+	</SettingsSection>
 </template>
 
 <script>
 import { t } from '@nextcloud/l10n'
 import { NcButton, NcCheckboxRadioSwitch, NcTextField } from '@nextcloud/vue'
+import SettingsSection from '../../../components/shared/SettingsSection.vue'
 import { useSettingsStore } from '../../../store/settings.js'
+
+/**
+ * The dependency breaker fields, with the words a reader sees.
+ *
+ * @return {object} `{ id, label, fields: [{ name, label }] }`.
+ */
+function breakerGroup() {
+	return {
+		id: 'breaker',
+		label: t('openregister', 'Dependency breakers'),
+		fields: [
+			{ name: 'breakerMinCalls', label: t('openregister', 'Calls a breaker needs before it can open') },
+			{ name: 'breakerMinFailures', label: t('openregister', 'Failures a breaker needs before it can open') },
+			{ name: 'breakerFailurePercent', label: t('openregister', 'Share of failed calls that opens a breaker (%)') },
+			{ name: 'breakerCoolDown', label: t('openregister', 'First wait before a trial call (seconds)') },
+			{ name: 'breakerMaxCoolDown', label: t('openregister', 'Longest wait before a trial call (seconds)') },
+		],
+	}
+}
+
+/**
+ * The database pressure fields, with the words a reader sees.
+ *
+ * @return {object} `{ id, label, fields: [{ name, label }] }`.
+ */
+function pressureGroup() {
+	return {
+		id: 'pressure',
+		label: t('openregister', 'Database pressure'),
+		fields: [
+			{ name: 'pressureMinRequests', label: t('openregister', 'Requests needed before pressure is judged') },
+			{ name: 'pressureSlowMs', label: t('openregister', 'A request counts as slow after (milliseconds)') },
+			{ name: 'pressureSlowPercent', label: t('openregister', 'Share of slow requests that means pressure (%)') },
+			{ name: 'pressureErrorPercent', label: t('openregister', 'Share of database errors that means pressure (%)') },
+		],
+	}
+}
 
 export default {
 	name: 'LoadSheddingConfiguration',
 
 	components: {
+		SettingsSection,
 		NcButton,
 		NcCheckboxRadioSwitch,
 		NcTextField,
@@ -109,29 +149,7 @@ export default {
 		 * @return {Array<object>} `{ id, label, fields: [{ name, label }] }` per group.
 		 */
 		groups() {
-			return [
-				{
-					id: 'breaker',
-					label: t('openregister', 'Dependency breakers'),
-					fields: [
-						{ name: 'breakerMinCalls', label: t('openregister', 'Calls a breaker needs before it can open') },
-						{ name: 'breakerMinFailures', label: t('openregister', 'Failures a breaker needs before it can open') },
-						{ name: 'breakerFailurePercent', label: t('openregister', 'Share of failed calls that opens a breaker (%)') },
-						{ name: 'breakerCoolDown', label: t('openregister', 'First wait before a trial call (seconds)') },
-						{ name: 'breakerMaxCoolDown', label: t('openregister', 'Longest wait before a trial call (seconds)') },
-					],
-				},
-				{
-					id: 'pressure',
-					label: t('openregister', 'Database pressure'),
-					fields: [
-						{ name: 'pressureMinRequests', label: t('openregister', 'Requests needed before pressure is judged') },
-						{ name: 'pressureSlowMs', label: t('openregister', 'A request counts as slow after (milliseconds)') },
-						{ name: 'pressureSlowPercent', label: t('openregister', 'Share of slow requests that means pressure (%)') },
-						{ name: 'pressureErrorPercent', label: t('openregister', 'Share of database errors that means pressure (%)') },
-					],
-				},
-			]
+			return [breakerGroup(), pressureGroup()]
 		},
 	},
 
@@ -182,7 +200,7 @@ export default {
 		/**
 		 * The fields that are not whole numbers within their bounds.
 		 *
-		 * @spec openspec/changes/operate-load-shedding/specs/load-shedding/spec.md
+		 * @spec openspec/specs/load-shedding/spec.md
 		 * @return {Array<string>} The field names.
 		 */
 		invalidFields() {
@@ -204,7 +222,7 @@ export default {
 		 * Nothing is sent while a field is wrong, so the server never stores
 		 * half a form.
 		 *
-		 * @spec openspec/changes/operate-load-shedding/specs/load-shedding/spec.md
+		 * @spec openspec/specs/load-shedding/spec.md
 		 * @return {Promise<void>}
 		 */
 		async save() {
@@ -213,20 +231,38 @@ export default {
 				return
 			}
 
+			try {
+				const stored = await this.settingsStore.updateLoadSheddingSettings(this.payload())
+				this.keepStored(stored)
+			} catch {
+				// The store has already shown the server's refusal; the form keeps what was typed.
+			}
+		},
+
+		/**
+		 * What a save sends: the pressure switch, and every field as a number.
+		 *
+		 * @return {object} The settings to store.
+		 */
+		payload() {
 			const payload = { pressureEnabled: this.values.pressureEnabled !== false }
 			for (const group of this.groups) {
 				for (const field of group.fields) {
 					payload[field.name] = Number(this.values[field.name])
 				}
 			}
+			return payload
+		},
 
-			try {
-				const stored = await this.settingsStore.updateLoadSheddingSettings(payload)
-				if (stored && stored.values) {
-					this.values = { ...stored.values }
-				}
-			} catch {
-				// The store has already shown the server's refusal; the form keeps what was typed.
+		/**
+		 * Show what the server stored, when it answered the values.
+		 *
+		 * @param {object|undefined} stored The store's answer.
+		 * @return {void}
+		 */
+		keepStored(stored) {
+			if (stored && stored.values) {
+				this.values = { ...stored.values }
 			}
 		},
 	},

@@ -17,10 +17,10 @@ declare(strict_types=1);
  * @author   Conduction Development Team <dev@conduction.nl>
  * @license  EUPL-1.2
  *
- * @spec openspec/changes/survey-object/specs/survey-object/spec.md
+ * @spec openspec/specs/survey-object/spec.md
  */
 
-namespace Unit\Service\Survey;
+namespace OCA\OpenRegister\Tests\Unit\Service\Survey;
 
 use DateTimeImmutable;
 use OCA\OpenRegister\Service\Survey\FatigueLimit;

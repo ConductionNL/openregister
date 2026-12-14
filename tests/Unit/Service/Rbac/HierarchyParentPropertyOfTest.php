@@ -23,6 +23,7 @@ declare(strict_types=1);
 namespace OCA\OpenRegister\Tests\Unit\Service\Rbac;
 
 use OCA\OpenRegister\Db\Schema;
+use OCA\OpenRegister\Service\Rbac\AccessDeclarationValidators;
 use OCA\OpenRegister\Service\Rbac\HierarchyDescender;
 use OCA\OpenRegister\Service\Rbac\HierarchyGrantExpander;
 use PHPUnit\Framework\Attributes\DataProvider;
@@ -33,7 +34,11 @@ use Psr\Log\LoggerInterface;
  * The tree and access inheritance read one declaration, through one reader.
  *
  * @covers \OCA\OpenRegister\Service\Rbac\HierarchyGrantExpander
+ * @covers \OCA\OpenRegister\Service\Rbac\AccessDeclarationValidators
  * @uses \OCA\OpenRegister\Db\Schema
+ * @uses   \OCA\OpenRegister\Db\Schema\AnnotationVocabulary
+ * @uses   \OCA\OpenRegister\Db\Schema\ConfigurationEntryRules
+ * @uses   \OCA\OpenRegister\Db\Schema\ConfigurationValidator
  */
 final class HierarchyParentPropertyOfTest extends TestCase {
 
@@ -69,6 +74,7 @@ final class HierarchyParentPropertyOfTest extends TestCase {
 		$schema->setConfiguration($configuration);
 
 		$this->assertSame($expected, HierarchyGrantExpander::parentPropertyOf(schema: $schema));
+		$this->assertSame($expected, AccessDeclarationValidators::hierarchyParentOf(schema: $schema));
 
 		$expander = new HierarchyGrantExpander(
 			$this->createMock(HierarchyDescender::class),

@@ -21,7 +21,9 @@ declare(strict_types=1);
 namespace OCA\OpenRegister\Db\SchemaMapper;
 
 use Closure;
+use OCA\OpenRegister\Db\Schema;
 use OCA\OpenRegister\Kernel\Contracts\Core\SchemaDeclarationCheckInterface;
+use OCA\OpenRegister\Kernel\Contracts\Core\SchemaDeclarationChecksInterface;
 use OCP\EventDispatcher\Event;
 
 /**
@@ -29,7 +31,7 @@ use OCP\EventDispatcher\Event;
  *
  * @spec openspec/specs/runtime-schema-api/spec.md
  */
-final class SchemaDeclarationChecksEvent extends Event {
+final class SchemaDeclarationChecksEvent extends Event implements SchemaDeclarationChecksInterface {
 
 	/**
 	 * The contributed checks, in the order they were added.
@@ -42,10 +44,36 @@ final class SchemaDeclarationChecksEvent extends Event {
 	 * Constructor.
 	 *
 	 * @param Closure|null $warnsOnUnlinkable Answers, when a check runs, whether the save only warns about an unlinkable notification action.
+	 * @param Closure|null $storedSchema      Answers, when a check runs, the stored row of the schema an update is checking.
 	 */
-	public function __construct(private readonly ?Closure $warnsOnUnlinkable = null) {
+	public function __construct(
+		private readonly ?Closure $warnsOnUnlinkable = null,
+		private readonly ?Closure $storedSchema = null,
+	) {
 		parent::__construct();
 	}//end __construct()
+
+	/**
+	 * The stored row of the schema being checked: null on a create.
+	 *
+	 * Read when a check runs, not when it is contributed.
+	 *
+	 * @return Schema|null
+	 *
+	 * @spec openspec/specs/flow-engine/spec.md#requirement-a-flow-with-a-restricted-step-is-saved-only-by-someone-who-holds-its-right
+	 */
+	public function storedSchema(): ?Schema {
+		if ($this->storedSchema === null) {
+			return null;
+		}
+
+		$stored = ($this->storedSchema)();
+		if ($stored instanceof Schema) {
+			return $stored;
+		}
+
+		return null;
+	}//end storedSchema()
 
 	/**
 	 * Whether the save being checked only warns about a notification url action that cannot be linked to.
@@ -77,6 +105,20 @@ final class SchemaDeclarationChecksEvent extends Event {
 	public function add(SchemaDeclarationCheckInterface $check): void {
 		$this->checks[] = $check;
 	}//end add()
+
+	/**
+	 * Contribute one check in a slot of SchemaDeclarationOrder.
+	 *
+	 * @param int     $position The slot.
+	 * @param Closure $check    Called with the schema and the discarded-annotations collector.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/runtime-schema-api/spec.md
+	 */
+	public function addAt(int $position, Closure $check): void {
+		$this->add(check: new PositionedDeclarationCheck(position: $position, check: $check));
+	}//end addAt()
 
 	/**
 	 * The contributed checks.

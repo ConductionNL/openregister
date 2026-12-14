@@ -127,6 +127,34 @@ class ExampleSetInstallCommandOutputTest extends TestCase {
 	}//end testAFullReportIsPrintedInOrder()
 
 	/**
+	 * Every refused file is named with its reason, and a summary line counts them.
+	 *
+	 * @return void
+	 */
+	public function testEveryRefusedFileIsNamedAndCounted(): void {
+		$printed = $this->printed([
+			'types' => [],
+			'files' => 1,
+			'left' => [],
+			'dropped' => [],
+			'refusedFiles' => [
+				'dossiq.json: object "nota": file "docs/Nota.docx": refused by the instance: it was gone right after it was written',
+				'dossiq.json: object "brief": file "docs/brief.pdf": Failed to create file brief.pdf: Virus scan unavailable',
+			],
+			'missing' => [],
+			'lost' => [],
+			'passwords' => [],
+		]);
+
+		$this->assertStringContainsString(
+			"File refused: dossiq.json: object \"nota\": file \"docs/Nota.docx\": refused by the instance: it was gone right after it was written\n",
+			$printed
+		);
+		$this->assertStringContainsString('File refused: dossiq.json: object "brief": file "docs/brief.pdf": Failed to create file brief.pdf: Virus scan unavailable', $printed);
+		$this->assertStringContainsString("2 file(s) of the set refused; their objects were written without them.\n", $printed);
+	}//end testEveryRefusedFileIsNamedAndCounted()
+
+	/**
 	 * An empty report prints only its types, and no files or passwords lines.
 	 *
 	 * @return void

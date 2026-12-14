@@ -97,7 +97,7 @@ class TimeseriesDateRangeFilter {
 			return;
 		}
 
-		$property = (($schema->getProperties() ?? [])[$field] ?? null);
+		$property = ($schema->getProperties()[$field] ?? null);
 		if (is_array($property) === false) {
 			throw new InvalidArgumentException(sprintf('`dateField` "%s" is not a declared property of the schema', $field));
 		}

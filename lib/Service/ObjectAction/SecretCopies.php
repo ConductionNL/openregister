@@ -23,7 +23,7 @@ namespace OCA\OpenRegister\Service\ObjectAction;
 /**
  * The secrets a string may equal and the numeric secrets a number may equal.
  *
- * @spec openspec/changes/object-actions-declared-and-run/specs/object-actions/spec.md#requirement-every-run-is-audited-once-and-the-objects-action-history-can-be-read
+ * @spec openspec/changes/archive/2026-12-06-object-actions-declared-and-run/specs/object-actions/spec.md#requirement-every-run-is-audited-once-and-the-objects-action-history-can-be-read
  */
 final class SecretCopies {
 

@@ -76,14 +76,18 @@ class AnalyticsCospendLinksGoldenTest extends TestCase {
 	}
 
 	private function analyticsLink(): AnalyticsLink {
-		$link = $this->createMock(AnalyticsLink::class);
-		$link->method('jsonSerialize')->willReturn(['link' => 'analytics']);
+		$link = new AnalyticsLink();
+		$link->setObjectUuid('obj-uuid');
+		$link->setReportTitle('analytics');
+
 		return $link;
 	}
 
 	private function cospendLink(): CospendLink {
-		$link = $this->createMock(CospendLink::class);
-		$link->method('jsonSerialize')->willReturn(['link' => 'cospend']);
+		$link = new CospendLink();
+		$link->setObjectUuid('obj-uuid');
+		$link->setName('cospend');
+
 		return $link;
 	}
 
@@ -203,7 +207,7 @@ class AnalyticsCospendLinksGoldenTest extends TestCase {
 		$this->assertSame([], $this->calls);
 
 		$this->params = ['reportId' => '12'];
-		$this->assertSame([201, ['link' => 'analytics']], self::answer($this->analytics()->link('r', 's', 'o')));
+		$this->assertSame([201, $this->analyticsLink()->jsonSerialize()], self::answer($this->analytics()->link('r', 's', 'o')));
 		$this->assertSame([['linkReport', 'obj-uuid/3/4', 12]], $this->calls);
 	}
 
@@ -212,9 +216,9 @@ class AnalyticsCospendLinksGoldenTest extends TestCase {
 		$this->assertSame([400, ['error' => 'name is required']], self::answer($this->analytics()->createAndLink('r', 's', 'o')));
 
 		$this->params = ['name' => 'Report', 'type' => ''];
-		$this->assertSame([201, ['link' => 'analytics']], self::answer($this->analytics()->createAndLink('r', 's', 'o')));
+		$this->assertSame([201, $this->analyticsLink()->jsonSerialize()], self::answer($this->analytics()->createAndLink('r', 's', 'o')));
 		$this->params = ['name' => 'Report', 'type' => '3'];
-		$this->assertSame([201, ['link' => 'analytics']], self::answer($this->analytics()->createAndLink('r', 's', 'o')));
+		$this->assertSame([201, $this->analyticsLink()->jsonSerialize()], self::answer($this->analytics()->createAndLink('r', 's', 'o')));
 		$this->params = ['name' => 'Report'];
 		$this->analytics()->createAndLink('r', 's', 'o');
 
@@ -235,11 +239,11 @@ class AnalyticsCospendLinksGoldenTest extends TestCase {
 		$this->assertSame([], $this->calls);
 
 		$this->params = ['projectId' => 'p1'];
-		$this->assertSame([201, ['link' => 'cospend']], self::answer($this->cospend()->link('r', 's', 'o')));
+		$this->assertSame([201, $this->cospendLink()->jsonSerialize()], self::answer($this->cospend()->link('r', 's', 'o')));
 		$this->params = ['projectId' => 'p1', 'billId' => '0'];
 		$this->cospend()->link('r', 's', 'o');
 		$this->params = ['projectId' => 'p1', 'billId' => '9'];
-		$this->assertSame([201, ['link' => 'cospend']], self::answer($this->cospend()->link('r', 's', 'o')));
+		$this->assertSame([201, $this->cospendLink()->jsonSerialize()], self::answer($this->cospend()->link('r', 's', 'o')));
 		$this->params = ['projectId' => 'p1', 'entryType' => 'bill'];
 		$this->cospend()->link('r', 's', 'o');
 
@@ -258,7 +262,7 @@ class AnalyticsCospendLinksGoldenTest extends TestCase {
 		$this->assertSame([400, ['error' => 'name is required']], self::answer($this->cospend()->createAndLink('r', 's', 'o')));
 
 		$this->params = ['name' => 'Trip', 'currency' => 'EUR'];
-		$this->assertSame([201, ['link' => 'cospend']], self::answer($this->cospend()->createAndLink('r', 's', 'o')));
+		$this->assertSame([201, $this->cospendLink()->jsonSerialize()], self::answer($this->cospend()->createAndLink('r', 's', 'o')));
 		$this->params = ['name' => 'Trip'];
 		$this->cospend()->createAndLink('r', 's', 'o');
 

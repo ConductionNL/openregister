@@ -23,7 +23,7 @@
  *
  * @link https://OpenRegister.app
  *
- * @spec openspec/changes/operate-load-shedding/specs/load-shedding/spec.md
+ * @spec openspec/specs/load-shedding/spec.md
  */
 
 declare(strict_types=1);
@@ -31,8 +31,8 @@ declare(strict_types=1);
 namespace OCA\OpenRegister\Middleware;
 
 use Exception;
+use OCA\OpenRegister\Kernel\Contracts\Core\ProblemDetailsInterface;
 use OCA\OpenRegister\Service\Oas\ProblemDescription;
-use OCA\OpenRegister\Service\Oas\ProblemDetailsBuilderInterface;
 use OCA\OpenRegister\Service\Oas\ProblemStatement;
 use OCA\OpenRegister\Service\Resilience\DatabasePressureMeter;
 use OCA\OpenRegister\Service\Resilience\DependencyUnavailableException;
@@ -49,7 +49,7 @@ use Psr\Log\LoggerInterface;
  *
  * @package OCA\OpenRegister\Middleware
  *
- * @spec openspec/changes/operate-load-shedding/specs/load-shedding/spec.md
+ * @spec openspec/specs/load-shedding/spec.md
  */
 class LoadSheddingMiddleware extends Middleware {
 
@@ -68,14 +68,14 @@ class LoadSheddingMiddleware extends Middleware {
 	/**
 	 * Constructor.
 	 *
-	 * @param ProblemDetailsBuilderInterface $problems The RFC 7807 response shape builder.
-	 * @param LoggerInterface                $logger   The app logger.
-	 * @param DatabasePressureMeter|null     $pressure The database-pressure meter; null sheds nothing.
+	 * @param ProblemDetailsInterface    $problems The RFC 7807 response shape builder.
+	 * @param LoggerInterface            $logger   The app logger.
+	 * @param DatabasePressureMeter|null $pressure The database-pressure meter; null sheds nothing.
 	 *
 	 * @return void
 	 */
 	public function __construct(
-		private readonly ProblemDetailsBuilderInterface $problems,
+		private readonly ProblemDetailsInterface $problems,
 		private readonly LoggerInterface $logger,
 		private readonly ?DatabasePressureMeter $pressure = null,
 	) {
@@ -91,7 +91,7 @@ class LoadSheddingMiddleware extends Middleware {
 	 *
 	 * @throws DependencyUnavailableException A sheddable method while the database is under pressure.
 	 *
-	 * @spec openspec/changes/operate-load-shedding/specs/load-shedding/spec.md
+	 * @spec openspec/specs/load-shedding/spec.md
 	 */
 	public function beforeController(Controller $controller, string $methodName): void {
 		$this->startedAt = null;
@@ -115,7 +115,8 @@ class LoadSheddingMiddleware extends Middleware {
 	 *
 	 * @return Response The response, unchanged.
 	 *
-	 * @spec openspec/changes/operate-load-shedding/specs/load-shedding/spec.md
+	 * @spec openspec/specs/load-shedding/spec.md
+	 * @SuppressWarnings(PHPMD.UnusedFormalParameter) The signature is fixed by OCP Middleware::afterController().
 	 */
 	public function afterController(Controller $controller, string $methodName, Response $response): Response {
 		$this->recordRequest(error: null);
@@ -151,7 +152,8 @@ class LoadSheddingMiddleware extends Middleware {
 	 *
 	 * @throws Exception Rethrows every exception that is not a DependencyUnavailableException.
 	 *
-	 * @spec openspec/changes/operate-load-shedding/specs/load-shedding/spec.md
+	 * @spec openspec/specs/load-shedding/spec.md
+	 * @SuppressWarnings(PHPMD.UnusedFormalParameter) The signature is fixed by OCP Middleware::afterException().
 	 */
 	public function afterException(Controller $controller, string $methodName, Exception $exception): Response {
 		$this->recordRequest(error: $exception);
@@ -174,7 +176,7 @@ class LoadSheddingMiddleware extends Middleware {
 	 *
 	 * @return JSONResponse The 503, as application/problem+json.
 	 *
-	 * @spec openspec/changes/operate-load-shedding/specs/load-shedding/spec.md
+	 * @spec openspec/specs/load-shedding/spec.md
 	 */
 	private function refusal(DependencyUnavailableException $exception): JSONResponse {
 		$dependency = $exception->dependency();
@@ -193,7 +195,7 @@ class LoadSheddingMiddleware extends Middleware {
 
 		$response = new JSONResponse(data: $problem, statusCode: Http::STATUS_SERVICE_UNAVAILABLE);
 		$response->addHeader('Retry-After', (string) $retryAfter);
-		$response->addHeader('Content-Type', ProblemDetailsBuilderInterface::CONTENT_TYPE);
+		$response->addHeader('Content-Type', ProblemDetailsInterface::CONTENT_TYPE);
 		return $response;
 	}//end refusal()
 

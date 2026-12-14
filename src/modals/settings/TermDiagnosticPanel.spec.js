@@ -4,11 +4,14 @@
  *
  * @license EUPL-1.2
  * @copyright 2026 Conduction B.V.
- * @spec openspec/changes/term-engine-diagnostic/specs/flow-business-timers/spec.md#requirement-the-diagnostic-is-reachable-from-the-calendar-admin-page-and-by-deep-link
+ * @spec openspec/specs/flow-business-timers/spec.md#requirement-the-diagnostic-is-reachable-from-the-calendar-admin-page-and-by-deep-link
  */
 import axios from '@nextcloud/axios'
 import { flushPromises, mount } from '@vue/test-utils'
-import TermDiagnosticPanel, { diagnosticRequest } from './TermDiagnosticPanel.vue'
+import TermDiagnosticPanel, {
+	diagnosticFailure,
+	diagnosticRequest,
+} from './TermDiagnosticPanel.vue'
 
 jest.mock('@nextcloud/axios', () => ({
 	__esModule: true,
@@ -101,7 +104,7 @@ describe('TermDiagnosticPanel', () => {
 		await flushPromises()
 
 		expect(axios.post).toHaveBeenCalledWith(
-			'/apps/openregister/api/flow-timers/diagnostic',
+			'/apps/openregister/api/v1/flow-timers/diagnostic',
 			{
 				calendar: CALENDAR,
 				anchorAt: '2026-04-02T09:00',
@@ -238,5 +241,57 @@ describe('diagnosticRequest', () => {
 		expect(diagnosticRequest(CALENDAR, { ...term, value: '' })).toBeNull()
 		expect(diagnosticRequest(CALENDAR, { ...term, value: '0' })).toBeNull()
 		expect(diagnosticRequest(CALENDAR, { ...term, value: '-3' })).toBeNull()
+	})
+
+	it('refuses a length that is not a number and an absent moment', () => {
+		const term = { value: '2', unit: 'hours', roll: 'none' }
+
+		expect(diagnosticRequest(CALENDAR, term)).toBeNull()
+		expect(
+			diagnosticRequest(CALENDAR, {
+				...term,
+				anchorAt: '2026-04-02T09:00',
+				value: 'abc',
+			}),
+		).toBeNull()
+		expect(
+			diagnosticRequest(CALENDAR, {
+				...term,
+				anchorAt: '2026-04-02T09:00',
+				value: null,
+			}),
+		).toBeNull()
+	})
+
+	it('takes a numeric length as given', () => {
+		expect(
+			diagnosticRequest(CALENDAR, {
+				anchorAt: '2026-04-02T09:00',
+				value: 3,
+				unit: 'hours',
+				roll: 'none',
+			}).sla.value,
+		).toBe(3)
+	})
+})
+
+describe('diagnosticFailure', () => {
+	it('prefers the refusal message, then the plain error, then a fallback', () => {
+		expect(
+			diagnosticFailure({
+				response: {
+					data: { errors: { message: 'refused' }, error: 'plain' },
+				},
+			}),
+		).toBe('refused')
+		expect(diagnosticFailure({ response: { data: { error: 'plain' } } })).toBe(
+			'plain',
+		)
+		expect(diagnosticFailure({ response: { data: {} } })).toBe(
+			'The term could not be worked out.',
+		)
+		expect(diagnosticFailure(undefined)).toBe(
+			'The term could not be worked out.',
+		)
 	})
 })

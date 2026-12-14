@@ -20,7 +20,7 @@
 
 declare(strict_types=1);
 
-namespace Unit\Repair;
+namespace OCA\OpenRegister\Tests\Unit\Repair;
 
 use OCA\OpenRegister\Db\Register;
 use OCA\OpenRegister\Db\RegisterMapperInterface;
@@ -141,7 +141,7 @@ class SeedAppVirtualSchemasTest extends TestCase {
 
 		$this->step()->run($this->createMock(IOutput::class));
 
-		$this->assertSame(['contacts', 'calendar', 'files', 'deck', 'talk', 'tasks'], $createdRegisters);
+		$this->assertSame(['contacts', 'calendar', 'files', 'deck', 'talk', 'tasks', 'notes'], $createdRegisters);
 		$this->assertNotContains('directory', $createdRegisters);
 		$this->assertNotContains('tables', $createdRegisters);
 		$this->assertSame($createdRegisters, array_keys($updated));

@@ -43,7 +43,7 @@
  *
  * @link https://conduction.nl
  *
- * @spec openspec/changes/sensitive-field-reveal-audit/specs/row-field-level-security/spec.md
+ * @spec openspec/changes/archive/2026-12-05-sensitive-field-reveal-audit/specs/row-field-level-security/spec.md
  */
 
 declare(strict_types=1);
@@ -52,6 +52,8 @@ namespace OCA\OpenRegister\Service\Rbac;
 
 use DateTimeImmutable;
 use OCA\OpenRegister\Kernel\Contracts\Core\AuditEntry;
+use OCA\OpenRegister\Kernel\Contracts\Core\AuditActor;
+use OCA\OpenRegister\Kernel\Contracts\Core\AuditChange;
 use OCA\OpenRegister\Kernel\Contracts\Core\AuditEntryWriterInterface;
 use OCA\OpenRegister\Kernel\Contracts\Core\PlacedAuditEntry;
 use Symfony\Component\Uid\Uuid;
@@ -59,7 +61,7 @@ use Symfony\Component\Uid\Uuid;
 /**
  * Turns collected reveals into hash-chained audit rows, once per request.
  *
- * @spec openspec/changes/sensitive-field-reveal-audit/specs/row-field-level-security/spec.md
+ * @spec openspec/changes/archive/2026-12-05-sensitive-field-reveal-audit/specs/row-field-level-security/spec.md
  */
 class RevealFlusher implements RevealFlusherInterface {
 
@@ -90,7 +92,7 @@ class RevealFlusher implements RevealFlusherInterface {
 	 *
 	 * @return int How many rows were written.
 	 *
-	 * @spec openspec/changes/sensitive-field-reveal-audit/specs/row-field-level-security/spec.md
+	 * @spec openspec/changes/archive/2026-12-05-sensitive-field-reveal-audit/specs/row-field-level-security/spec.md
 	 */
 	public function flush(): int {
 		$collector = $this->recording->reveals;
@@ -191,7 +193,7 @@ class RevealFlusher implements RevealFlusherInterface {
 	 *
 	 * @return PlacedAuditEntry The entry, unsealed; the trail seals it.
 	 *
-	 * @spec openspec/changes/sensitive-field-reveal-audit/specs/row-field-level-security/spec.md
+	 * @spec openspec/changes/archive/2026-12-05-sensitive-field-reveal-audit/specs/row-field-level-security/spec.md
 	 */
 	public function rowFor(array $entry): PlacedAuditEntry {
 		$user = (string)($entry['user'] ?? '');
@@ -199,12 +201,13 @@ class RevealFlusher implements RevealFlusherInterface {
 		return new PlacedAuditEntry(
 			entry: new AuditEntry(
 				uuid: Uuid::v4()->toRfc4122(),
-				action: RevealCollector::ACTION,
-				user: $user,
-				userName: $user,
-				changed: self::changedFor(entry: $entry),
-				created: new DateTimeImmutable(),
-				objectUuid: self::objectOf(entry: $entry)
+				change: new AuditChange(
+					action: RevealCollector::ACTION,
+					changed: self::changedFor(entry: $entry),
+					created: new DateTimeImmutable(),
+					objectUuid: self::objectOf(entry: $entry),
+				),
+				actor: new AuditActor(user: $user, userName: $user),
 			),
 			register: self::idOf(value: ($entry['register'] ?? null)),
 			schema: self::idOf(value: ($entry['schema'] ?? null))
@@ -261,6 +264,14 @@ class RevealFlusher implements RevealFlusherInterface {
 			$changed['run'] = (string)($entry['run'] ?? '');
 			$changed['revealed'] = (int)($entry['revealed'] ?? 0);
 			unset($changed['property']);
+		}
+
+		// An identifier match carries who asked through which app and whether
+		// it matched, never the number that was matched.
+		if (is_array($entry['match'] ?? null) === true) {
+			$changed['identifierMatch'] = (string)($entry['match']['identifier'] ?? '');
+			$changed['callingApp']      = (string)($entry['match']['callingApp'] ?? '');
+			$changed['matched']         = (int)($entry['match']['matched'] ?? 0);
 		}
 
 		return $changed;

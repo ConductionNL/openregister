@@ -30,6 +30,7 @@ namespace OCA\OpenRegister\Tests\Unit\Controller;
 use OCA\OpenRegister\Controller\OperationsQueryController;
 use OCA\OpenRegister\Exception\ReadOnlyQueryException;
 use OCA\OpenRegister\Service\GraphQL\AdminQueryAudit;
+use OCA\OpenRegister\Service\GraphQL\AdminQueryRequest;
 use OCA\OpenRegister\Service\GraphQL\AdminQueryExport;
 use OCA\OpenRegister\Service\GraphQL\AdminQueryRunner;
 use OCP\AppFramework\Http\DataDownloadResponse;
@@ -42,8 +43,9 @@ use PHPUnit\Framework\TestCase;
  * @uses \OCA\OpenRegister\Service\GraphQL\AdminQueryExport
  * @uses \OCA\OpenRegister\Service\Export\SpreadsheetCell
  * @uses \OCA\OpenRegister\Exception\NoTabularResultException
+ * @uses \OCA\OpenRegister\Kernel\Contracts\CsvCell
  *
- * @spec openspec/changes/operate-admin-query-console/specs/admin-query-console/spec.md
+ * @spec openspec/specs/admin-query-console/spec.md
  */
 class OperationsQueryControllerTest extends TestCase {
 
@@ -81,9 +83,7 @@ class OperationsQueryControllerTest extends TestCase {
 		$this->runner->method('run')->willReturn(['data' => ['things' => []], 'extensions' => ['rows' => 0, 'truncated' => false, 'durationMs' => 5]]);
 		$this->audit->expects($this->once())->method('record')->with(
 			'query.run',
-			'{ things { id } }',
-			['s' => 'x'],
-			null,
+			new AdminQueryRequest(query: '{ things { id } }', variables: ['s' => 'x'], operation: null),
 			['rows' => 0, 'truncated' => false, 'durationMs' => 5, 'outcome' => 'ok']
 		);
 
@@ -97,9 +97,7 @@ class OperationsQueryControllerTest extends TestCase {
 		$this->runner->method('run')->willThrowException(new ReadOnlyQueryException('A mutation is not allowed here.'));
 		$this->audit->expects($this->once())->method('record')->with(
 			'query.run',
-			$this->anything(),
-			$this->anything(),
-			$this->anything(),
+			$this->isInstanceOf(AdminQueryRequest::class),
 			$this->callback(static fn (array $outcome): bool => $outcome['outcome'] === 'read-only-refused')
 		);
 
@@ -117,9 +115,7 @@ class OperationsQueryControllerTest extends TestCase {
 		]);
 		$this->audit->expects($this->once())->method('record')->with(
 			'query.run',
-			$this->anything(),
-			$this->anything(),
-			$this->anything(),
+			$this->isInstanceOf(AdminQueryRequest::class),
 			$this->callback(static fn (array $outcome): bool => $outcome['outcome'] === 'timeout' && $outcome['truncated'] === true)
 		);
 
@@ -133,9 +129,7 @@ class OperationsQueryControllerTest extends TestCase {
 		]);
 		$this->audit->expects($this->once())->method('record')->with(
 			'query.export',
-			$this->anything(),
-			$this->anything(),
-			$this->anything(),
+			$this->isInstanceOf(AdminQueryRequest::class),
 			$this->callback(static fn (array $outcome): bool => $outcome['format'] === 'csv' && $outcome['outcome'] === 'ok')
 		);
 
@@ -166,9 +160,7 @@ class OperationsQueryControllerTest extends TestCase {
 		);
 		$this->audit->expects($this->once())->method('record')->with(
 			'query.export',
-			$this->anything(),
-			$this->anything(),
-			$this->anything(),
+			$this->isInstanceOf(AdminQueryRequest::class),
 			$this->callback(static fn (array $outcome): bool => $outcome['outcome'] === 'no-list')
 		);
 

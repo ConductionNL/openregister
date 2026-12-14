@@ -52,6 +52,10 @@ final class FlowJson {
 	public function serialise(array $fieldTypes, array $values): array {
 		$json = (new TypedFieldsJson())->serialise(fieldTypes: $fieldTypes, values: $values);
 
+		// The derived principal columns exist for the query, not for readers:
+		// `sharedWith` is the one shape a client sees and writes.
+		unset($json['sharedUsers'], $json['sharedGroups']);
+
 		return array_merge($json, $this->defaults(values: $values));
 	}//end serialise()
 
@@ -72,7 +76,10 @@ final class FlowJson {
 			'nodes' => ($values['nodes'] ?? []),
 			'edges' => ($values['edges'] ?? []),
 			'annotations' => ($values['annotations'] ?? []),
+			'pins' => ($values['pins'] ?? []),
 			'limits' => ($values['limits'] ?? []),
+			'sharedWith' => ($values['sharedWith'] ?? []),
+			'credentialIdentity' => ($values['credentialIdentity'] ?? Flow::CREDENTIAL_IDENTITY_RUNNER),
 		];
 	}//end defaults()
 }//end class

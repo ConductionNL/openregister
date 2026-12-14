@@ -47,11 +47,15 @@ use stdClass;
  * @uses   \OCA\OpenRegister\Search\Db\View
  * @uses   \OCA\OpenRegister\Service\Rbac\AggregateVisibility
  * @uses   \OCA\OpenRegister\Service\Rbac\ExplicitReveal
- * @uses \OCA\OpenRegister\Db\Schema\PropertyAuthorization
+ * @uses \OCA\OpenRegister\Kernel\Contracts\PropertyAuthorization
  * @uses \OCA\OpenRegister\Search\Service\CalendarRange
  * @uses \OCA\OpenRegister\Search\Service\KanbanBoardRun
  * @uses \OCA\OpenRegister\Service\Rbac\RbacRuleChecks
  * @uses \OCA\OpenRegister\Support\FilterParams
+ * @uses \OCA\OpenRegister\Service\Schemas\SchemaRefInRegister
+ * @uses \OCA\OpenRegister\Service\Rbac\ExplicitRevealRules
+ * @uses \OCA\OpenRegister\Contract\ObjectSelection
+ * @uses \OCA\OpenRegister\Contract\SearchOptions
  */
 class ViewPresentationServiceGoldenTest extends TestCase {
 	private const FIXTURE = __DIR__ . '/fixtures/view-presentation-golden.json';
@@ -179,7 +183,7 @@ class ViewPresentationServiceGoldenTest extends TestCase {
 			$this->log[] = ['error' => [(string) $message, $context]];
 		});
 
-		return new ViewPresentationService($schemaMapper, $objectService, $logger);
+		return new ViewPresentationService($schemaMapper, new \OCA\OpenRegister\Tests\Unit\Support\OneServiceContainer(\OCA\OpenRegister\Kernel\Contracts\ObjectOperationsInterface::class, $objectService), $logger, new \OCA\OpenRegister\Tests\Unit\Service\Support\SummaryOnlyPropertyAccess(logger: $logger));
 	}
 
 	/**

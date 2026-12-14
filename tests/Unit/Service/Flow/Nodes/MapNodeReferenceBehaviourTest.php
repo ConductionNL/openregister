@@ -21,11 +21,11 @@ declare(strict_types=1);
 namespace OCA\OpenRegister\Tests\Unit\Service\Flow\Nodes;
 
 use OCA\OpenRegister\Db\Mapping;
-use OCA\OpenRegister\Db\MappingMapperInterface;
+use OCA\OpenRegister\Kernel\Contracts\Integrations\MappingLookupInterface;
+use OCA\OpenRegister\Kernel\Contracts\Integrations\MappingRunnerInterface;
 use OCA\OpenRegister\Service\Flow\FlowItems;
 use OCA\OpenRegister\Service\Flow\FlowNodeCall;
 use OCA\OpenRegister\Service\Flow\Nodes\MapNode;
-use OCA\OpenRegister\Service\MappingService;
 use OCP\AppFramework\Db\DoesNotExistException;
 use OCP\IL10N;
 use OCP\IURLGenerator;
@@ -44,9 +44,9 @@ use RuntimeException;
  */
 class MapNodeReferenceBehaviourTest extends TestCase {
 
-	private MappingService&MockObject $mappings;
+	private MappingRunnerInterface&MockObject $mappings;
 
-	private MappingMapperInterface&MockObject $mapper;
+	private MappingLookupInterface&MockObject $mapper;
 
 	private MapNode $node;
 
@@ -54,8 +54,8 @@ class MapNodeReferenceBehaviourTest extends TestCase {
 		parent::setUp();
 		$l10n = $this->createMock(IL10N::class);
 		$l10n->method('t')->willReturnArgument(0);
-		$this->mappings = $this->createMock(MappingService::class);
-		$this->mapper = $this->createMock(MappingMapperInterface::class);
+		$this->mappings = $this->createMock(MappingRunnerInterface::class);
+		$this->mapper = $this->createMock(MappingLookupInterface::class);
 		$this->mapper->method('find')->willThrowException(new DoesNotExistException('no row'));
 		$this->node = new MapNode($l10n, $this->createMock(IURLGenerator::class), $this->mappings, $this->mapper);
 	}//end setUp()
@@ -63,7 +63,7 @@ class MapNodeReferenceBehaviourTest extends TestCase {
 	public function testAMappingKnownOnlyByItsReferenceIsUsed(): void {
 		$mapping = new Mapping();
 		$this->mapper->expects(self::once())->method('findByRef')->with('zgw-zaak')->willReturn([$mapping]);
-		$this->mappings->expects(self::once())->method('executeMapping')->with($mapping, ['a' => 1])->willReturn(['b' => 1]);
+		$this->mappings->expects(self::once())->method('runMapping')->with($mapping, ['a' => 1])->willReturn(['b' => 1]);
 
 		$out = $this->node->execute(new FlowNodeCall(items: [FlowItems::item(json: ['a' => 1])], config: ['mapping' => ' zgw-zaak '], context: []));
 
@@ -72,7 +72,7 @@ class MapNodeReferenceBehaviourTest extends TestCase {
 
 	public function testAReferenceNothingAnswersToIsRefusedEvenWhenTheLookupFails(): void {
 		$this->mapper->method('findByRef')->willThrowException(new \RuntimeException('db down'));
-		$this->mappings->expects(self::never())->method('executeMapping');
+		$this->mappings->expects(self::never())->method('runMapping');
 
 		$this->expectException(RuntimeException::class);
 		$this->expectExceptionMessage('No mapping matches "zgw-zaak" by id, uuid, slug or reference.');

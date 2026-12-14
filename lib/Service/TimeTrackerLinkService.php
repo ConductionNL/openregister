@@ -338,7 +338,8 @@ class TimeTrackerLinkService implements TimeTrackerLinkServiceInterface {
 	private function clientColumns(NewClient $client, string $uuid): array {
 		$now = (new DateTime())->format('Y-m-d\TH:i:sP');
 
-		return ['name' => $client->name, 'user_id' => $client->uid, 'uuid' => $uuid, 'created' => $now, 'changed' => $now, 'commit' => ''];
+		// TimeManager lists rows by status != 'deleted', which a NULL status never passes: '' is its own "live".
+		return ['name' => $client->name, 'user_id' => $client->uid, 'uuid' => $uuid, 'created' => $now, 'changed' => $now, 'commit' => '', 'status' => ''];
 	}//end clientColumns()
 
 	/**
@@ -704,7 +705,7 @@ class TimeTrackerLinkService implements TimeTrackerLinkServiceInterface {
 	 *
 	 * @spec openspec/specs/integration-time-tracker/spec.md
 	 */
-	public function reconcileAllLinks(?string $objectUuid = null, bool $dryRun = false): array {
+	public function reconcileAllLinks(?string $objectUuid, bool $dryRun): array {
 		if ($this->isTimeManagerAvailable() === false) {
 			return self::RECONCILE_STATS;
 		}

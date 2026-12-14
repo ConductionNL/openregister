@@ -34,7 +34,7 @@ use OCA\OpenRegister\Search\Service\Vectorization\Handlers\StoredVector;
 use OCA\OpenRegister\Search\Service\Vectorization\Handlers\VectorChunkPosition;
 use OCA\OpenRegister\Search\Service\Vectorization\Handlers\VectorPayload;
 use OCA\OpenRegister\Search\Service\Vectorization\Handlers\VectorSubject;
-use OCA\OpenRegister\Search\Service\Vectorization\EmbeddingProbe;
+use OCA\OpenRegister\Kernel\Contracts\Search\EmbeddingProbe;
 use OCA\OpenRegister\Search\Service\Vectorization\HybridSearchRequest;
 
 /**
@@ -295,11 +295,10 @@ class VectorizationService implements VectorizationServiceInterface {
 		}
 
 		// Batch processing for efficiency; otherwise one item at a time.
-		if ($this->runsInBatches(items: $items, options: $run->options) === true) {
-			$tally = $this->vectorizeInBatches(target: $target, batches: array_chunk($items, $run->options['batch_size'] ?? 50));
-		} else {
-			$tally = $this->vectorizeEachItem(target: $target, items: $items);
-		}
+		$tally = match ($this->runsInBatches(items: $items, options: $run->options) === true) {
+			true => $this->vectorizeInBatches(target: $target, batches: array_chunk($items, $run->options['batch_size'] ?? 50)),
+			false => $this->vectorizeEachItem(target: $target, items: $items),
+		};
 
 		$tally['total_items'] = count($items);
 		return $tally;

@@ -7,7 +7,7 @@
  *
  * @spec exclude Unit test of the client-side app shell.
  */
-import { mount } from '@vue/test-utils'
+import { flushPromises, mount } from '@vue/test-utils'
 import { nextTick } from 'vue'
 import App from './App.vue'
 import { initializeAppData } from './services/AppInitializationService.js'
@@ -21,7 +21,7 @@ const mockRestart = jest.fn()
 jest.mock('@conduction/nextcloud-vue', () => ({
 	CnAppRoot: {
 		name: 'CnAppRoot',
-		props: ['manifest', 'registry', 'customComponents', 'pageTypes', 'translate', 'appId'],
+		props: ['manifest', 'registry', 'pageTypes', 'translate', 'appId'],
 		data: () => ({
 			userSettingsOpen: false,
 			walkthroughEnabled: false,
@@ -44,7 +44,11 @@ jest.mock('@conduction/nextcloud-vue', () => ({
 		</div>`,
 		computed: { pageSidebar: () => null },
 	},
-	CnObjectSidebar: {
+}))
+// The app loads the object sidebar on demand, from the component's own module.
+jest.mock('@conduction/nextcloud-vue/dist/esm/components/CnObjectSidebar/CnObjectSidebar.vue.js', () => ({
+	__esModule: true,
+	default: {
 		name: 'CnObjectSidebar',
 		props: ['title', 'objectId', 'open', 'useRegistry'],
 		emits: ['update:open'],
@@ -97,6 +101,11 @@ describe('App', () => {
 		expect(root.props('translate')('Objects')).toBe('openregister:Objects')
 	})
 
+	it('asks the app root to blur only its navigation, as a shell without a #menu override does', () => {
+		const root = mountApp().findComponent({ name: 'CnAppRoot' })
+		expect(root.classes()).toContain('cn-app-root--nav-blur')
+	})
+
 	it('shows the object sidebar once a page activates the shared state', async () => {
 		const wrapper = mountApp()
 		expect(wrapper.findComponent({ name: 'CnObjectSidebar' }).exists()).toBe(false)
@@ -105,6 +114,7 @@ describe('App', () => {
 		state.title = 'Case 1'
 		state.objectId = 'o-1'
 		await nextTick()
+		await flushPromises()
 		const sidebar = wrapper.findComponent({ name: 'CnObjectSidebar' })
 		expect(sidebar.props()).toEqual(
 			expect.objectContaining({ title: 'Case 1', objectId: 'o-1', open: true, useRegistry: true }),
@@ -158,8 +168,9 @@ describe('App', () => {
 		)
 	})
 
-	it('passes continue and restart from the user settings to the app root', () => {
+	it('passes continue and restart from the user settings to the app root', async () => {
 		const wrapper = mountApp()
+		await flushPromises()
 		const settings = wrapper.findComponent({ name: 'UserSettings' })
 		expect(settings.props('manifest')).toEqual(MANIFEST)
 		settings.vm.$emit('continueWalkthrough')

@@ -1,5 +1,5 @@
 <template>
-	<NcDialog
+	<CnDialog
 		v-if="navigationStore.modal === modalName"
 		:name="modalName"
 		:title="copy.title"
@@ -70,7 +70,7 @@
 			</div>
 
 			<div v-if="selectedBranch" class="formSection">
-				<h3>{{ t('openregister', 'File Path') }}</h3>
+				<h3>{{ t('openregister', 'File path') }}</h3>
 				<NcTextField
 					v-model="filePath"
 					:placeholder="copy.filePathPlaceholder"
@@ -82,7 +82,7 @@
 			</div>
 
 			<div v-if="filePath" class="formSection">
-				<h3>{{ t('openregister', 'Commit Message') }}</h3>
+				<h3>{{ t('openregister', 'Commit message') }}</h3>
 				<NcTextField
 					v-model="commitMessage"
 					:placeholder="copy.commitPlaceholder"
@@ -109,14 +109,14 @@
 				</NcButton>
 			</div>
 		</div>
-	</NcDialog>
+	</CnDialog>
 </template>
 
 <script>
+import { CnDialog } from '@conduction/nextcloud-vue'
 import { translate as t } from '@nextcloud/l10n'
 import {
 	NcButton,
-	NcDialog,
 	NcLoadingIcon,
 	NcNoteCard,
 	NcSelect,
@@ -142,10 +142,40 @@ const JSON_GET = {
 	},
 }
 
+/** The GitHub lookups of the configurations API. */
+const GITHUB_API = '/index.php/apps/openregister/api/v1/configurations/github'
+
+/**
+ * The repositories the configured GitHub account can publish to.
+ *
+ * @return {Promise<Array<object>>} The repositories
+ */
+async function fetchRepositories() {
+	const response = await fetch(`${GITHUB_API}/repositories`, JSON_GET)
+	const data = await jsonOrThrow(response, 'Failed to load repositories')
+	return data.repositories || []
+}
+
+/**
+ * The branches of one repository.
+ *
+ * @param {string} owner The repository owner
+ * @param {string} repo The repository name
+ * @return {Promise<Array<object>>} The branches
+ */
+async function fetchBranches(owner, repo) {
+	const response = await fetch(
+		`${GITHUB_API}/branches?owner=${encodeURIComponent(owner)}&repo=${encodeURIComponent(repo)}`,
+		JSON_GET,
+	)
+	const data = await jsonOrThrow(response, 'Failed to load branches')
+	return data.branches || []
+}
+
 export default {
 	name: 'PublishToGithub',
 	components: {
-		NcDialog,
+		CnDialog,
 		NcButton,
 		NcTextField,
 		NcSelect,
@@ -364,28 +394,32 @@ export default {
 			this.error = null
 
 			try {
-				const response = await fetch(
-					'/index.php/apps/openregister/api/configurations/github/repositories',
-					JSON_GET,
-				)
-
-				const data = await jsonOrThrow(
-					response,
-					'Failed to load repositories',
-				)
-				this.repositories = data.repositories || []
-				const publishedRepo = this.publishedRepository()
-				if (publishedRepo) {
-					this.selectedRepository = publishedRepo.full_name
-					await this.loadBranches(publishedRepo.owner, publishedRepo.name)
-					this.restorePublishedPlace()
-				}
+				this.repositories = await fetchRepositories()
+				await this.restorePublishedTarget()
 			} catch (e) {
-				this.error = e.message || 'Failed to load repositories'
+				this.error = e.message || t('openregister', 'Failed to load repositories')
 				console.error('Failed to load repositories:', e)
 			} finally {
 				this.loadingRepositories = false
 			}
+		},
+
+		/**
+		 * Select the repository, branch and path the entity was already
+		 * published to, when the form preselects the published target and the
+		 * repository is among the loaded ones.
+		 *
+		 * @spec exclude Modal data-load plumbing — restores the GitHub target the entity was published to.
+		 * @return {Promise<void>}
+		 */
+		async restorePublishedTarget() {
+			const publishedRepo = this.publishedRepository()
+			if (!publishedRepo) {
+				return
+			}
+			this.selectedRepository = publishedRepo.full_name
+			await this.loadBranches(publishedRepo.owner, publishedRepo.name)
+			this.restorePublishedPlace()
 		},
 
 		/**
@@ -447,17 +481,10 @@ export default {
 			this.error = null
 
 			try {
-				const response = await fetch(
-					`/index.php/apps/openregister/api/configurations/github/branches?owner=${encodeURIComponent(owner)}&repo=${encodeURIComponent(repo)}`,
-					JSON_GET,
-				)
-
-				const data = await jsonOrThrow(response, 'Failed to load branches')
-				this.branches = data.branches || []
-
+				this.branches = await fetchBranches(owner, repo)
 				this.selectDefaultBranch()
 			} catch (e) {
-				this.error = e.message || 'Failed to load branches'
+				this.error = e.message || t('openregister', 'Failed to load branches')
 				console.error('Failed to load branches:', e)
 			} finally {
 				this.loadingBranches = false
@@ -500,15 +527,34 @@ export default {
 			this.success = false
 
 			try {
-				const response = await this.postPublish()
-				const data = await jsonOrThrow(response, this.copy.failureMessage)
-				await this.showPublished(data)
+				await this.showPublished(await this.requestPublish())
 			} catch (e) {
-				this.error = e.message || this.copy.failureMessage
-				console.error(`${this.copy.failureMessage}:`, e)
+				this.failPublish(e)
 			} finally {
 				this.loading = false
 			}
+		},
+
+		/**
+		 * Publish the entity and return the server's answer.
+		 *
+		 * @return {Promise<object>} The publish answer
+		 * @throws {Error} The server's message when the publish was refused
+		 */
+		async requestPublish() {
+			const response = await this.postPublish()
+			return jsonOrThrow(response, this.copy.failureMessage)
+		},
+
+		/**
+		 * Show and log why the publish failed.
+		 *
+		 * @param {Error} e The failure
+		 * @return {void}
+		 */
+		failPublish(e) {
+			this.error = e.message || this.copy.failureMessage
+			console.error(`${this.copy.failureMessage}:`, e)
 		},
 
 		/**
@@ -518,7 +564,7 @@ export default {
 		 */
 		postPublish() {
 			return fetch(
-				`/index.php/apps/openregister/api/${this.entityPath}/${this.entity.id}/publish/github`,
+				`/index.php/apps/openregister/api/v1/${this.entityPath}/${this.entity.id}/publish/github`,
 				withRequestToken({
 					method: 'POST',
 					headers: {

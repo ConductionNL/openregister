@@ -85,7 +85,7 @@ interface AgentMapperInterface {
 	 * - Non-private agents: anyone in the organisation can access
 	 * - Private agents: only owner or invited users can access
 	 *
-	 * @param \OCA\OpenRegister\Mcp\Db\Agent $agent Agent entity
+	 * @param Entity&AgentInterface $agent Agent entity
 	 * @param string $userId User ID
 	 *
 	 * @return bool True if user can access
@@ -98,7 +98,7 @@ interface AgentMapperInterface {
 	 * Modification rules:
 	 * - Only the owner can modify the agent
 	 *
-	 * @param \OCA\OpenRegister\Mcp\Db\Agent $agent Agent entity
+	 * @param Entity&AgentInterface $agent Agent entity
 	 * @param string $userId User ID
 	 *
 	 * @return bool True if user can modify
@@ -121,7 +121,7 @@ interface AgentMapperInterface {
 	/**
 	 * Insert a new agent
 	 *
-	 * @param \OCA\OpenRegister\Mcp\Db\Agent $entity Agent entity to insert
+	 * @param Entity&AgentInterface $entity Agent entity to insert
 	 *
 	 * @return \OCA\OpenRegister\Mcp\Db\Agent The inserted agent with updated ID
 	 * @throws \Exception If user doesn't have create permission
@@ -131,7 +131,7 @@ interface AgentMapperInterface {
 	/**
 	 * Update an existing agent
 	 *
-	 * @param \OCA\OpenRegister\Mcp\Db\Agent $entity Agent entity to update
+	 * @param Entity&AgentInterface $entity Agent entity to update
 	 *
 	 * @return \OCA\OpenRegister\Mcp\Db\Agent The updated agent
 	 * @throws \Exception If user doesn't have update permission or access to this organisation
@@ -141,7 +141,7 @@ interface AgentMapperInterface {
 	/**
 	 * Delete an agent
 	 *
-	 * @param \OCA\OpenRegister\Mcp\Db\Agent $entity Agent entity to delete
+	 * @param Entity&AgentInterface $entity Agent entity to delete
 	 *
 	 * @return \OCA\OpenRegister\Mcp\Db\Agent The deleted agent
 	 * @throws \Exception If user doesn't have delete permission or access to this organisation

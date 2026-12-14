@@ -30,7 +30,7 @@ use Throwable;
 /**
  * Reads every flow, page by page, as its trigger schema, nodes, edges and annotations.
  *
- * @spec openspec/changes/modelling-rename-without-loss/tasks.md#1.2
+ * @spec openspec/changes/archive/2026-12-05-modelling-rename-without-loss/tasks.md#1.2
  */
 class FlowNamingDocuments implements FlowNamingDocumentsInterface {
 
@@ -61,7 +61,7 @@ class FlowNamingDocuments implements FlowNamingDocumentsInterface {
 	 *
 	 * @return list<array{kind: string, id: mixed, name: string|null, content: array<mixed>}>
 	 *
-	 * @spec openspec/changes/modelling-rename-without-loss/tasks.md#1.2
+	 * @spec openspec/changes/archive/2026-12-05-modelling-rename-without-loss/tasks.md#1.2
 	 */
 	public function namingDocuments(): array {
 		$documents = [];

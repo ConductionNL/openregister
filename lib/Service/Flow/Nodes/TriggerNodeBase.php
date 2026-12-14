@@ -39,7 +39,7 @@ use OCP\WorkflowEngine\IManager;
  * The shared half of a trigger node. Every trigger is a trigger, declares
  * its config vocabulary and taxonomy, and has no side effect when reached.
  *
- * @spec openspec/changes/flow-node-taxonomy/specs/flow-node-taxonomy/spec.md
+ * @spec openspec/specs/flow-node-taxonomy/spec.md
  */
 abstract class TriggerNodeBase implements IFlowTriggerNode, IFlowNodeConfigKeys, IFlowNodeTaxonomy, IFlowSideEffectFree {
 	/**
@@ -62,7 +62,7 @@ abstract class TriggerNodeBase implements IFlowTriggerNode, IFlowNodeConfigKeys,
 	 *
 	 * @return bool Whether it is available.
 	 *
-	 * @spec openspec/changes/flow-node-taxonomy/specs/flow-node-taxonomy/spec.md
+	 * @spec openspec/specs/flow-node-taxonomy/spec.md
 	 */
 	public function isAvailableForScope(int $scope): bool {
 		return in_array($scope, [IManager::SCOPE_ADMIN, IManager::SCOPE_USER], true);
@@ -76,7 +76,7 @@ abstract class TriggerNodeBase implements IFlowTriggerNode, IFlowNodeConfigKeys,
 	 *
 	 * @return array The same items.
 	 *
-	 * @spec openspec/changes/flow-node-taxonomy/specs/flow-node-taxonomy/spec.md
+	 * @spec openspec/specs/flow-node-taxonomy/spec.md
 	 */
 	public function execute(FlowNodeCall $call): array {
 		$items = $call->items;
@@ -88,7 +88,7 @@ abstract class TriggerNodeBase implements IFlowTriggerNode, IFlowNodeConfigKeys,
 	 *
 	 * @return string The BPMN kind.
 	 *
-	 * @spec openspec/changes/flow-node-taxonomy/specs/flow-node-taxonomy/spec.md#requirement-a-node-declares-a-semantic-kind-drawn-from-bpmn
+	 * @spec openspec/specs/flow-node-taxonomy/spec.md#requirement-a-node-declares-a-semantic-kind-drawn-from-bpmn
 	 */
 	public function getKind(): string {
 		return IFlowNodeTaxonomy::KIND_EVENT;
@@ -99,7 +99,7 @@ abstract class TriggerNodeBase implements IFlowTriggerNode, IFlowNodeConfigKeys,
 	 *
 	 * @return string The palette category.
 	 *
-	 * @spec openspec/changes/flow-node-taxonomy/specs/flow-node-taxonomy/spec.md#requirement-a-node-declares-a-palette-category-independent-of-its-kind
+	 * @spec openspec/specs/flow-node-taxonomy/spec.md#requirement-a-node-declares-a-palette-category-independent-of-its-kind
 	 */
 	public function getCategory(): string {
 		return IFlowNodeTaxonomy::CATEGORY_TRIGGERS;

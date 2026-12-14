@@ -82,7 +82,13 @@ final class RegisterSlugResolution {
 	/**
 	 * Whether a slug was found, whether or not it was the only one.
 	 *
+	 * The assertion lets a caller that branches on isResolved() use the slug
+	 * as a string in that branch without a second null check (#3582).
+	 *
 	 * @return bool True when {@see $slug} is usable.
+	 *
+	 * @psalm-assert-if-true !null $this->slug
+	 * @phpstan-assert-if-true !null $this->slug
 	 *
 	 * @spec openspec/specs/register-slug-resolution/spec.md
 	 */

@@ -20,25 +20,25 @@ declare(strict_types=1);
 
 namespace OCA\OpenRegister\Listener;
 
-use OCA\OpenRegister\Notifications\Service\Notification\EmailSenderInterface;
+use OCA\OpenRegister\Kernel\Contracts\Notifications\MessageChannelsInterface;
 use OCP\IUserManager;
 use OCP\L10N\IFactory;
 
 /**
  * The email channel of a view alert, in each recipient's own language.
  *
- * @spec openspec/changes/saved-view-count-alert/specs/saved-search-views/spec.md#requirement-a-view-alert-fires-once-per-crossing-and-re-arms
+ * @spec openspec/specs/saved-search-views/spec.md#requirement-a-view-alert-fires-once-per-crossing-and-re-arms
  */
 final readonly class ViewAlertMail {
 	/**
 	 * Bundle the services.
 	 *
-	 * @param EmailSenderInterface $email The engine's email sender.
+	 * @param MessageChannelsInterface $email The Notifications messaging port (the email channel).
 	 * @param IFactory $l10nFactory For each recipient's own language in an email.
 	 * @param IUserManager $userManager To read a recipient's language.
 	 */
 	public function __construct(
-		public EmailSenderInterface $email,
+		public MessageChannelsInterface $email,
 		public IFactory $l10nFactory,
 		public IUserManager $userManager,
 	) {

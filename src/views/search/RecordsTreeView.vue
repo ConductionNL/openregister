@@ -161,10 +161,28 @@ export default {
 		hasHiddenParents() {
 			return this.nodes.some((node) => node.parentHidden)
 		},
+
+		/**
+		 * Whether the tree can load: a hierarchy and a register.
+		 *
+		 * @return {boolean}
+		 */
+		ready() {
+			return Boolean(this.parentField) && this.register !== '' && this.register !== null
+		},
 	},
 
-	mounted() {
-		this.start()
+	watch: {
+		/**
+		 * Start once the schema and the register are known; the page loads
+		 * the schema after this component mounts.
+		 */
+		ready: {
+			immediate: true,
+			handler(ready, wasReady) {
+				return ready && !wasReady ? this.start() : undefined
+			},
+		},
 	},
 
 	methods: {
@@ -202,17 +220,29 @@ export default {
 			this.loadingMore = !first
 			this.error = ''
 			try {
-				const objects = await this.list(rootParams(page))
-				const nodes = treeNodes(objects, this.config)
-				this.nodes = first ? nodes : [...this.nodes, ...nodes]
-				this.rootPage = page
-				this.hasMoreRoots = objects.length === LEVEL_LIMIT
+				this.applyRoots(await this.list(rootParams(page)), page)
 			} catch {
 				this.error = t('openregister', 'Part of the tree could not be loaded.')
 			} finally {
 				this.loadingRoots = false
 				this.loadingMore = false
 			}
+		},
+
+		/**
+		 * Show one loaded page of roots: the first replaces the tree, a later one
+		 * extends it, and a full page means there may be more.
+		 *
+		 * @param {Array<object>} objects The root records of this page.
+		 * @param {number} page The page, from 1.
+		 * @return {void}
+		 * @spec openspec/changes/records-tree-view/specs/saved-search-views/spec.md#requirement-a-saved-view-can-present-hierarchical-records-as-a-tree
+		 */
+		applyRoots(objects, page) {
+			const nodes = treeNodes(objects, this.config)
+			this.nodes = page === 1 ? nodes : [...this.nodes, ...nodes]
+			this.rootPage = page
+			this.hasMoreRoots = objects.length === LEVEL_LIMIT
 		},
 
 		/**
@@ -273,7 +303,7 @@ export default {
 		async list(params) {
 			const schemaId = this.schema?.id ?? this.schema?.slug
 			const { data } = await axios.get(
-				generateUrl('/apps/openregister/api/objects/{register}/{schema}', { register: this.register, schema: schemaId }),
+				generateUrl('/apps/openregister/api/v1/objects/{register}/{schema}', { register: this.register, schema: schemaId }),
 				{ params },
 			)
 			const results = Array.isArray(data?.results) ? data.results : (Array.isArray(data) ? data : [])

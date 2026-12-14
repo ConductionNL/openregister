@@ -1,5 +1,16 @@
 <template>
-	<DashboardSideBar v-if="$route.path === '/'" />
+	<!--
+		Nothing renders until this component has mounted. NcAppSidebar draws
+		its "Open sidebar" toggle through a Teleport to NcContent's
+		#content-vue, and on the first page load this tree mounts before
+		#content-vue is in the document: the Teleport finds no target and
+		the toggle never renders. A sidebar that starts closed (the
+		dashboard's) was then left with no way to open it until the user
+		navigated away and back. mounted() runs once the whole app is in the
+		document, so the sidebars render one tick later with the target there.
+	-->
+	<template v-if="!mounted" />
+	<DashboardSideBar v-else-if="$route.path === '/'" />
 	<SearchSideBar v-else-if="$route.path.startsWith('/tables')" />
 	<RegisterSideBar v-else-if="/^\/registers\/.+/.test($route.path)" />
 	<RegistersSideBar v-else-if="$route.path.startsWith('/registers')" />
@@ -26,14 +37,23 @@
 </template>
 
 <script>
+import { defineAsyncComponent } from 'vue'
 import DashboardSideBar from './dashboard/DashboardSideBar.vue'
-import DeletedSideBar from './deleted/DeletedSideBar.vue'
-import EntitiesSideBar from './entities/EntitiesSideBar.vue'
-import AuditTrailSideBar from './logs/AuditTrailSideBar.vue'
-import SearchTrailSideBar from './logs/SearchTrailSideBar.vue'
 import RegisterSideBar from './register/RegisterSideBar.vue'
 import RegistersSideBar from './register/RegistersSideBar.vue'
-import SearchSideBar from './search/SearchSideBar.vue'
+
+// The sidebars of the dashboard and the register pages stay in the main
+// chunk: they show with those pages' first render, and loaded as a chunk
+// they appeared, and sent their reads, a task later (Registers measured
+// ~90 ms slower). The others show on less used routes, so each loads as its
+// own chunk when its route first shows it; imported statically, they and
+// their styles (inserted when the module runs) were part of the code every
+// OpenRegister page evaluates before it renders.
+const DeletedSideBar = defineAsyncComponent(() => import('./deleted/DeletedSideBar.vue'))
+const EntitiesSideBar = defineAsyncComponent(() => import('./entities/EntitiesSideBar.vue'))
+const AuditTrailSideBar = defineAsyncComponent(() => import('./logs/AuditTrailSideBar.vue'))
+const SearchTrailSideBar = defineAsyncComponent(() => import('./logs/SearchTrailSideBar.vue'))
+const SearchSideBar = defineAsyncComponent(() => import('./search/SearchSideBar.vue'))
 
 export default {
 	name: 'SideBars',
@@ -46,6 +66,16 @@ export default {
 		EntitiesSideBar,
 		AuditTrailSideBar,
 		SearchTrailSideBar,
+	},
+
+	data() {
+		return {
+			mounted: false,
+		}
+	},
+
+	mounted() {
+		this.mounted = true
 	},
 }
 </script>

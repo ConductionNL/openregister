@@ -13,7 +13,7 @@ import DeletedSideBar from './DeletedSideBar.vue'
 jest.mock('@nextcloud/vue', () => ({}))
 jest.mock('@nextcloud/l10n', () => ({
 	translate: (app, s, vars) => (vars ? s.replace('{count}', vars.count) : s),
-	translatePlural: (app, s) => s,
+	translatePlural: (app, s, p, c, vars) => (c === 1 ? s : p).replace('{count}', vars ? vars.count : c),
 }))
 jest.mock('vue-material-design-icons/AccountCircle.vue', () => ({}))
 jest.mock('../../components/shared/CountListItem.vue', () => ({}))
@@ -113,6 +113,22 @@ describe('DeletedSideBar', () => {
 		await DeletedSideBar.mounted.call(vm)
 		expect(registerStore.refreshRegisterList).not.toHaveBeenCalled()
 		expect(consoleError).toHaveBeenCalledTimes(2)
+	})
+
+	it('reads the statistics and top deleters while the scope lists still load, and the route after them', async () => {
+		registerStore.registerList = []
+		schemaStore.schemaList = []
+		let answer
+		registerStore.refreshRegisterList.mockImplementationOnce(() => new Promise((resolve) => { answer = resolve }))
+		const vm = sidebar({ applyQueryParamsFromRoute: jest.fn() })
+		const mounting = DeletedSideBar.mounted.call(vm)
+		expect(deletedStore.fetchStatistics).toHaveBeenCalled()
+		expect(deletedStore.fetchTopDeleters).toHaveBeenCalled()
+		expect(schemaStore.refreshSchemaList).toHaveBeenCalled()
+		expect(vm.applyQueryParamsFromRoute).not.toHaveBeenCalled()
+		answer()
+		await mounting
+		expect(vm.applyQueryParamsFromRoute).toHaveBeenCalled()
 	})
 
 	it('writes the scope, deleter and dates to the route query', () => {

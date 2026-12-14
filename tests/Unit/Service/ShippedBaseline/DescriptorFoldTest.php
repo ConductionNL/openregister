@@ -156,6 +156,30 @@ class DescriptorFoldTest extends TestCase {
 		}
 	}//end testSettledStatesKeepLiveAndMoveTheBaselineToIncoming()
 
+	/**
+	 * A settled list the instance stored sorted takes the app's own order back: the two mean the same.
+	 *
+	 * @return void
+	 */
+	public function testASettledListEqualButForOrderTakesTheAppsOrder(): void {
+		$fold = new DescriptorFold(
+			sources: [
+				'baseline' => ['required' => ['title', 'code']],
+				'incoming' => ['required' => ['title', 'code']],
+				'live' => ['required' => ['code', 'title']],
+			],
+			decisions: [],
+			blocks: [],
+			authorization: new AuthorizationBlocks(parts: new DescriptorParts())
+		);
+		$fold->fold(path: 'required', state: DivergenceComparator::UNCHANGED);
+
+		$this->assertSame(['required' => ['title', 'code']], $fold->mergedParts);
+		$this->assertSame(['required' => ['title', 'code']], $fold->nextBaseline);
+		$this->assertSame([], $fold->applied);
+		$this->assertSame([], $fold->preserved);
+	}//end testASettledListEqualButForOrderTakesTheAppsOrder()
+
 	public function testSettledPathAbsentEverywhereWritesNothing(): void {
 		$fold = $this->fold();
 		$fold->fold(path: 'nowhere', state: DivergenceComparator::UNCHANGED);

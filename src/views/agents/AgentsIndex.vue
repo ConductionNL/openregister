@@ -104,9 +104,9 @@ import { pageShellComponents } from '../pageShell.js'
  */
 function fetchAgentsToolsAndViews() {
 	return Promise.all([
-		axios.get(generateUrl('/apps/openregister/api/agents')),
-		axios.get(generateUrl('/apps/openregister/api/agents/tools')),
-		axios.get(generateUrl('/apps/openregister/api/views')),
+		axios.get(generateUrl('/apps/openregister/api/v1/agents')),
+		axios.get(generateUrl('/apps/openregister/api/v1/agents/tools')),
+		axios.get(generateUrl('/apps/openregister/api/v1/views')),
 	])
 }
 
@@ -134,6 +134,27 @@ function viewOptionsOf(response) {
 		id: view.uuid,
 		label: view.name || view.uuid,
 	}))
+}
+
+/**
+ * Whether stored ids are a structured grant (an object keyed by app) rather than a list.
+ *
+ * @param {Array<string>|object|null} ids The stored ids
+ * @return {boolean} True for a structured grant
+ */
+function isStructuredGrant(ids) {
+	return Boolean(ids) && !Array.isArray(ids) && typeof ids === 'object'
+}
+
+/**
+ * The label of a known option, else the id itself.
+ *
+ * @param {Array<{id: string, label: string}>} options Known options
+ * @param {string} id The id
+ * @return {string} The label
+ */
+function optionLabel(options, id) {
+	return options.find((o) => o.id === id)?.label || id
 }
 
 export default {
@@ -238,15 +259,13 @@ export default {
 		 * @spec openspec/specs/agent-tool-governance/spec.md#requirement-an-agent-is-held-to-its-tool-grant-on-every-path
 		 */
 		labels(ids, options) {
-			if (ids && !Array.isArray(ids) && typeof ids === 'object') {
+			if (isStructuredGrant(ids)) {
 				return Object.keys(ids).join(', ')
 			}
 			if (!Array.isArray(ids) || ids.length === 0) {
 				return '-'
 			}
-			return ids
-				.map((id) => options.find((o) => o.id === id)?.label || id)
-				.join(', ')
+			return ids.map((id) => optionLabel(options, id)).join(', ')
 		},
 
 		/**

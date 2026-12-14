@@ -15,15 +15,14 @@
  *
  * @link https://OpenRegister.app
  *
- * @spec openspec/changes/flow-task-inbox-projections/specs/flow-task-projections/spec.md#requirement-an-unauthorized-write-back-is-undone-and-explained
+ * @spec openspec/specs/flow-task-projections/spec.md#requirement-an-unauthorized-write-back-is-undone-and-explained
  */
 
 declare(strict_types=1);
 
 namespace OCA\OpenRegister\Service\Task\WriteBack;
 
-use OCA\OpenRegister\Notifications\Service\Notification\TaskNotificationRulesInterface;
-use OCA\OpenRegister\Notifications\Service\Notification\TaskTransitionNotifierInterface;
+use OCA\OpenRegister\Kernel\Contracts\Notifications\NotificationRulesInterface;
 use OCA\OpenRegister\Notifications\Service\Notification\TransitionNotice;
 use Psr\Log\LoggerInterface;
 use Throwable;
@@ -31,18 +30,18 @@ use Throwable;
 /**
  * The refusal notice, through the declarative rule set (no imperative notification call).
  *
- * @spec openspec/changes/flow-task-inbox-projections/specs/flow-task-projections/spec.md#requirement-an-unauthorized-write-back-is-undone-and-explained
+ * @spec openspec/specs/flow-task-projections/spec.md#requirement-an-unauthorized-write-back-is-undone-and-explained
  */
 final class WriteBackRefusalNotice {
 
 	/**
 	 * Constructor.
 	 *
-	 * @param TaskTransitionNotifierInterface $notifier Delivery, through the task rule set.
+	 * @param NotificationRulesInterface      $notifier Delivery, through the task rule set.
 	 * @param LoggerInterface                 $logger   Failure reporting.
 	 */
 	public function __construct(
-		private readonly TaskTransitionNotifierInterface $notifier,
+		private readonly NotificationRulesInterface $notifier,
 		private readonly LoggerInterface $logger,
 	) {
 
@@ -57,7 +56,7 @@ final class WriteBackRefusalNotice {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/flow-task-inbox-projections/specs/flow-task-projections/spec.md#requirement-an-unauthorized-write-back-is-undone-and-explained
+	 * @spec openspec/specs/flow-task-projections/spec.md#requirement-an-unauthorized-write-back-is-undone-and-explained
 	 */
 	public function tell(WriteBackAttempt $attempt, string $reason): void {
 		if ($attempt->actor === null || trim($attempt->actor) === '') {
@@ -84,13 +83,13 @@ final class WriteBackRefusalNotice {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/flow-task-inbox-projections/specs/flow-task-projections/spec.md#requirement-an-unauthorized-write-back-is-undone-and-explained
+	 * @spec openspec/specs/flow-task-projections/spec.md#requirement-an-unauthorized-write-back-is-undone-and-explained
 	 */
 	private function dispatch(WriteBackAttempt $attempt, string $reason): void {
 		$actor = (string)$attempt->actor;
 		$notice = new TransitionNotice(
 			extra: ['writeBackActor' => $actor, 'writeBackReason' => $reason],
-			context: ['action' => TaskNotificationRulesInterface::ACTION_WRITE_BACK_REFUSED, 'actor' => $actor]
+			context: ['action' => NotificationRulesInterface::ACTION_WRITE_BACK_REFUSED, 'actor' => $actor]
 		);
 		$this->notifier->notifyTransition(task: $attempt->task, notice: $notice);
 	}//end dispatch()

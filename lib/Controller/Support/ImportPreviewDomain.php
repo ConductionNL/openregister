@@ -23,6 +23,9 @@ declare(strict_types=1);
 namespace OCA\OpenRegister\Controller\Support;
 
 use OCA\OpenRegister\Service\Import\BaseImportPlanner;
+use OCA\OpenRegister\Service\Import\BaseImportRollback;
+use OCA\OpenRegister\Service\Import\BaseImportRun;
+use OCA\OpenRegister\Service\Import\NocoDbConnection;
 
 use OCA\OpenRegister\Service\Import\ImportPreviewServiceInterface;
 use OCA\OpenRegister\Service\Import\SourceRowReaderInterface;
@@ -39,6 +42,9 @@ final class ImportPreviewDomain {
 	 * @param ImportPreviewServiceInterface $service The preview lifecycle.
 	 * @param SourceRowReaderInterface      $reader  The file reader, for hashing and staging.
 	 * @param BaseImportPlanner|null $basePlanner Plans the import of a whole base export.
+	 * @param BaseImportRun|null     $baseRun     Queues a confirmed whole-base import.
+	 * @param BaseImportRollback|null $baseRollback Rolls a whole-base import back.
+	 * @param NocoDbConnection|null   $baseConnection Reads a running NocoDB base with a personal token.
 	 *
 	 * @spec openspec/changes/import-preview-and-conflict-policy/specs/data-import-export/spec.md
 	 */
@@ -46,6 +52,9 @@ final class ImportPreviewDomain {
 		public readonly ImportPreviewServiceInterface $service,
 		public readonly SourceRowReaderInterface $reader,
 		public readonly ?BaseImportPlanner $basePlanner = null,
+		public readonly ?BaseImportRun $baseRun = null,
+		public readonly ?BaseImportRollback $baseRollback = null,
+		public readonly ?NocoDbConnection $baseConnection = null,
 	) {
 	}//end __construct()
 }//end class

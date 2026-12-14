@@ -83,12 +83,78 @@ final class LogExportFormatter {
 		];
 
 		$rows = [];
+		$settings = [];
 		foreach ($entries as $entry) {
-			$rows[] = self::row(logData: self::dataOf(entry: $entry), flags: $flags);
+			$data = self::dataOf(entry: $entry);
+			$rows[] = self::row(logData: $data, flags: $flags);
+			$settings[] = self::settingColumns(logData: $data);
+		}
+
+		// When the export holds a settings change, every row carries the setting
+		// and its diff, so a CSV keeps one header for all rows.
+		if (array_filter($settings) !== []) {
+			foreach ($rows as $index => $row) {
+				$rows[$index] = array_merge($row, ($settings[$index] ?? ['setting' => '', 'diff' => '']));
+			}
 		}
 
 		return $rows;
 	}//end rows()
+
+	/**
+	 * The setting a settings row names and what it changed; null for any other row.
+	 *
+	 * A secret's values arrive masked on the row, so the diff shows the mask.
+	 *
+	 * @param mixed $logData The entry's data.
+	 *
+	 * @return array{setting: string, diff: string}|null The columns.
+	 *
+	 * @spec openspec/changes/archive/2026-12-05-settings-change-audit/specs/apphost-settings-plane/spec.md#requirement-the-audit-page-lists-settings-changes
+	 */
+	private static function settingColumns(mixed $logData): ?array {
+		if (is_array($logData) === false) {
+			return null;
+		}
+
+		$action = ($logData['action'] ?? null);
+		$changed = ($logData['changed'] ?? null);
+		if (is_string($action) === false || str_starts_with($action, 'settings.') === false || is_array($changed) === false) {
+			return null;
+		}
+
+		$app = (string)($changed['app'] ?? '');
+		if (array_key_exists('key', $changed) === false) {
+			return [
+				'setting' => $app,
+				'diff' => 'import, keys overwritten: '.(int)($changed['keysOverwritten'] ?? 0),
+			];
+		}
+
+		return [
+			'setting' => trim($app.' '.(string)$changed['key']),
+			'diff' => self::settingValue(value: ($changed['old'] ?? null)).' -> '.self::settingValue(value: ($changed['new'] ?? null)),
+		];
+	}//end settingColumns()
+
+	/**
+	 * A settings value as text: a string as it is, null as `(not set)`, anything else as JSON.
+	 *
+	 * @param mixed $value The value.
+	 *
+	 * @return string The text.
+	 */
+	private static function settingValue(mixed $value): string {
+		if ($value === null) {
+			return '(not set)';
+		}
+
+		if (is_string($value) === true) {
+			return $value;
+		}
+
+		return (string)json_encode($value);
+	}//end settingValue()
 
 	/**
 	 * Render rows as a file in one of csv, json, xml, txt (case-insensitive).

@@ -20,7 +20,7 @@ declare(strict_types=1);
 
 namespace OCA\OpenRegister\Tests\Unit\Search;
 
-use OCA\OpenRegister\Service\Rbac\CallerContext;
+use OCA\OpenRegister\Tests\Unit\Support\OneServiceContainer;
 use InvalidArgumentException;
 use OCA\OpenRegister\Db\Organisation;
 use OCA\OpenRegister\Db\OrganisationMapperInterface;
@@ -114,7 +114,7 @@ class SearchAccessWiringGoldenTest extends TestCase {
 				$this->createMock(GeoFeatureCollectionBuilder::class),
 				$this->createMock(PageWidgetRegistryInterface::class)
 			),
-			new CallerContext($this->session($uid), $this->groupManager())
+			$this->session($uid), $this->groupManager()
 		);
 	}//end maps()
 
@@ -233,7 +233,7 @@ class SearchAccessWiringGoldenTest extends TestCase {
 			urlGenerator: $urls,
 			l10n: $l10n,
 			sources: new ObjectPreviewSources(
-				objectService: $objects,
+				container: new OneServiceContainer(ObjectOperationsInterface::class, $objects),
 				deepLinkRegistry: $deepLinks,
 				schemaMapper: $schemas,
 				registerMapper: $registers
@@ -242,7 +242,7 @@ class SearchAccessWiringGoldenTest extends TestCase {
 		);
 
 		return new ObjectsProvider(
-			$objects,
+			new OneServiceContainer(ObjectOperationsInterface::class, $objects),
 			new \OCA\OpenRegister\Db\SchemaCatalog($registers, $schemas, $this->createMock(\OCA\OpenRegister\Db\MagicMapperInterface::class)),
 			new ObjectsProviderOutput($l10n, new ObjectSearchResultFormatter($urls, $deepLinks, $preview), $logger)
 		);

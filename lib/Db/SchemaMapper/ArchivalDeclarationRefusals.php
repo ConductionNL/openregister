@@ -71,7 +71,7 @@ final class ArchivalDeclarationRefusals {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/archiving-as-a-process-with-sign-off/specs/retention-management/spec.md
+	 * @spec openspec/specs/retention-management/spec.md
 	 */
 	public function checkMdtoMapping(Schema $schema): void {
 		$annotation = new SchemaAnnotation(schema: $schema, key: ElementMappingValidatorInterface::ANNOTATION_KEY);
@@ -129,14 +129,14 @@ final class ArchivalDeclarationRefusals {
 	 *
 	 * @throws \Exception When the expiry block is invalid; the message names the allowed actions.
 	 *
-	 * @spec openspec/changes/expired-object-sweep/specs/expired-object-sweep/spec.md
+	 * @spec openspec/specs/expired-object-sweep/spec.md
 	 */
 	public function checkExpiry(Schema $schema): void {
 		$annotation = new SchemaAnnotation(schema: $schema, key: ExpiryDeclaration::ANNOTATION);
 		$annotation->faults()->refuseWith(
 			messages: ExpiryDeclaration::faults(
 				block: ExpiryDeclaration::rawBlock(configuration: ($schema->getConfiguration() ?? [])),
-				properties: ($schema->getProperties() ?? [])
+				properties: $schema->getProperties()
 			)
 		);
 	}//end checkExpiry()
@@ -155,13 +155,13 @@ final class ArchivalDeclarationRefusals {
 	 *
 	 * @throws \Exception When the declaration cannot be followed.
 	 *
-	 * @spec openspec/changes/appraisal-inherited-from-a-parent/specs/archivering-vernietiging/spec.md
+	 * @spec openspec/specs/archivering-vernietiging/spec.md
 	 */
 	public function checkRetention(Schema $schema): void {
 		$annotation = new SchemaAnnotation(schema: $schema, key: InheritedAppraisal::ANNOTATION);
 		if ($annotation->isWritten() === true) {
 			$annotation->faults()->refuseWith(
-				messages: (new RetentionAnnotationValidator())->validate(annotation: $annotation->value(), properties: ($schema->getProperties() ?? []))
+				messages: (new RetentionAnnotationValidator())->validate(annotation: $annotation->value(), properties: $schema->getProperties())
 			);
 		}
 	}//end checkRetention()
@@ -184,7 +184,7 @@ final class ArchivalDeclarationRefusals {
 	 *
 	 * @throws \Exception When the profile names an undeclared property or is declared twice.
 	 *
-	 * @spec openspec/changes/anonymising-as-an-archival-outcome/specs/retention-management/spec.md
+	 * @spec openspec/specs/retention-management/spec.md
 	 */
 	public function checkAnonymisationProfile(Schema $schema): void {
 		$archival = (array) (($schema->getConfiguration() ?? [])['x-openregister-archival'] ?? []);

@@ -83,24 +83,13 @@ class RegisterDocumentLoader implements RegisterDocumentLoaderInterface {
 	 * @spec openspec/changes/apphost-boilerplate-controllers/tasks.md#task-2.1
 	 */
 	public function load(string $appId): array {
-		try {
-			$appPath = $this->appManager->getAppPath($appId);
-		} catch (Throwable $e) {
+		$appPath = $this->appPath(appId: $appId);
+		if ($appPath === null) {
 			return [null, ''];
 		}
 
-		$configPath = $appPath . '/lib/Settings/' . $appId . '_register.json';
-		if (file_exists($configPath) === false) {
-			return [null, ''];
-		}
-
-		$configContent = file_get_contents($configPath);
-		if ($configContent === false) {
-			return [null, ''];
-		}
-
-		$configData = json_decode($configContent, true);
-		if (json_last_error() !== JSON_ERROR_NONE || is_array($configData) === false) {
+		$configData = self::decodeDocument(content: self::readFile(path: $appPath . '/lib/Settings/' . $appId . '_register.json'));
+		if ($configData === null) {
 			return [null, ''];
 		}
 
@@ -109,14 +98,76 @@ class RegisterDocumentLoader implements RegisterDocumentLoaderInterface {
 			fragmentDir: $appPath . '/lib/Settings/register.d'
 		);
 
-		$version = (string)($configData['info']['version'] ?? '0.0.0');
-		if ($fragmentSig !== '') {
-			// NOSEMGREP: php.lang.security.weak-crypto.weak-crypto -- The hash only fingerprints content to detect a change, not a security value.
-			$version .= '+frag.' . substr(md5($fragmentSig), 0, 8);
+		return [$configData, self::versionOf(document: $configData, fragmentSig: $fragmentSig), $complete];
+	}//end load()
+
+	/**
+	 * The leaf app's install directory, or null when the app is unknown.
+	 *
+	 * @param string $appId The leaf app.
+	 *
+	 * @return string|null The directory.
+	 */
+	private function appPath(string $appId): string|null {
+		try {
+			return $this->appManager->getAppPath($appId);
+		} catch (Throwable $e) {
+			return null;
+		}
+	}//end appPath()
+
+	/**
+	 * A file's content, or false when it is missing or cannot be read.
+	 *
+	 * @param string $path The file.
+	 *
+	 * @return string|false The content.
+	 */
+	private static function readFile(string $path): string|false {
+		if (file_exists($path) === false) {
+			return false;
 		}
 
-		return [$configData, $version, $complete];
-	}//end load()
+		return file_get_contents($path);
+	}//end readFile()
+
+	/**
+	 * A JSON document as an array, or null when there is no content or it is not a JSON object or list.
+	 *
+	 * @param string|false $content The content, false when it could not be read.
+	 *
+	 * @return array<string, mixed>|null The document.
+	 */
+	private static function decodeDocument(string|false $content): array|null {
+		if ($content === false) {
+			return null;
+		}
+
+		$data = json_decode($content, true);
+		if (json_last_error() !== JSON_ERROR_NONE || is_array($data) === false) {
+			return null;
+		}
+
+		return $data;
+	}//end decodeDocument()
+
+	/**
+	 * The document's version, with the fragment signature folded in so a fragment edit is re-imported.
+	 *
+	 * @param array<string, mixed> $document    The merged register document.
+	 * @param string               $fragmentSig The fragment signature, empty without fragments.
+	 *
+	 * @return string The version.
+	 */
+	private static function versionOf(array $document, string $fragmentSig): string {
+		$version = (string)($document['info']['version'] ?? '0.0.0');
+		if ($fragmentSig === '') {
+			return $version;
+		}
+
+		// NOSEMGREP: php.lang.security.weak-crypto.weak-crypto -- The hash only fingerprints content to detect a change, not a security value.
+		return $version . '+frag.' . substr(md5($fragmentSig), 0, 8);
+	}//end versionOf()
 
 	/**
 	 * The base document with every `register.d/` fragment merged onto it.
@@ -151,28 +202,37 @@ class RegisterDocumentLoader implements RegisterDocumentLoaderInterface {
 		}
 
 		sort($fragmentFiles);
+		return self::mergeFragments(base: $base, fragmentFiles: $fragmentFiles);
+	}//end withFragments()
+
+	/**
+	 * The base document with each fragment file merged onto it in the order given, skipping a bad one.
+	 *
+	 * @param array<string, mixed> $base          The base register document.
+	 * @param array<int, string>   $fragmentFiles The fragment files, sorted.
+	 *
+	 * @return array{0: array<string, mixed>, 1: string, 2: bool} The merged document, the fragment
+	 *                                                           signature, and whether every
+	 *                                                           fragment was merged.
+	 */
+	private static function mergeFragments(array $base, array $fragmentFiles): array {
 		$fragmentSig = '';
-		$complete = true;
+		$complete    = true;
 		foreach ($fragmentFiles as $fragmentFile) {
 			$fragmentContent = file_get_contents($fragmentFile);
-			if ($fragmentContent === false) {
-				$complete = false;
-				continue;
-			}
-
-			$fragmentData = json_decode($fragmentContent, true);
-			if (json_last_error() !== JSON_ERROR_NONE || is_array($fragmentData) === false) {
+			$fragmentData    = self::decodeDocument(content: $fragmentContent);
+			if ($fragmentData === null) {
 				$complete = false;
 				continue;
 			}
 
 			$base = self::deepMergeConfig(base: $base, overlay: $fragmentData);
 			// NOSEMGREP: php.lang.security.weak-crypto.weak-crypto -- The hash only fingerprints content to detect a change, not a security value.
-			$fragmentSig .= basename($fragmentFile) . ':' . md5($fragmentContent) . ';';
+			$fragmentSig .= basename($fragmentFile) . ':' . md5((string)$fragmentContent) . ';';
 		}
 
 		return [$base, $fragmentSig, $complete];
-	}//end withFragments()
+	}//end mergeFragments()
 
 	/**
 	 * Recursively deep-merges an overlay config onto a base config.
@@ -192,25 +252,41 @@ class RegisterDocumentLoader implements RegisterDocumentLoaderInterface {
 	 */
 	public static function deepMergeConfig(array $base, array $overlay): array {
 		foreach ($overlay as $key => $value) {
-			$bothArrays = (is_array($value) === true
-				&& isset($base[$key]) === true
-				&& is_array($base[$key]) === true);
-			if ($bothArrays === false) {
-				$base[$key] = $value;
-				continue;
-			}
-
-			$baseIsList = ($base[$key] === [] || array_keys($base[$key]) === range(0, (count($base[$key]) - 1)));
-			$overlayIsList = ($value === [] || array_keys($value) === range(0, (count($value) - 1)));
-			if ($baseIsList === true && $overlayIsList === true) {
-				$base[$key] = array_merge($base[$key], $value);
-				continue;
-			}
-
-			$base[$key] = self::deepMergeConfig(base: $base[$key], overlay: $value);
+			$base[$key] = self::mergedValue(current: ($base[$key] ?? null), value: $value);
 		}
 
 		return $base;
 	}//end deepMergeConfig()
+
+	/**
+	 * One key's merged value: two lists concatenate, two arrays otherwise merge deeply, else the overlay wins.
+	 *
+	 * @param mixed $current The base's value, null when the base has none.
+	 * @param mixed $value   The overlay's value.
+	 *
+	 * @return mixed The merged value.
+	 */
+	private static function mergedValue(mixed $current, mixed $value): mixed {
+		if (is_array($current) === false || is_array($value) === false) {
+			return $value;
+		}
+
+		if (self::isList(value: $current) === true && self::isList(value: $value) === true) {
+			return array_merge($current, $value);
+		}
+
+		return self::deepMergeConfig(base: $current, overlay: $value);
+	}//end mergedValue()
+
+	/**
+	 * Whether an array is a list: empty, or keyed 0..n-1 in order.
+	 *
+	 * @param array<mixed> $value The array.
+	 *
+	 * @return bool True for a list.
+	 */
+	private static function isList(array $value): bool {
+		return $value === [] || array_keys($value) === range(0, (count($value) - 1));
+	}//end isList()
 
 }//end class

@@ -16,7 +16,7 @@ import { saveJson } from './saveFile.js'
  * @return {string} The URL
  */
 export function registerOasUrl(id) {
-	return `${window.location.origin}/index.php/apps/openregister/api/registers/${id}/oas`
+	return `${window.location.origin}/index.php/apps/openregister/api/v1/registers/${id}/oas`
 }
 
 /**

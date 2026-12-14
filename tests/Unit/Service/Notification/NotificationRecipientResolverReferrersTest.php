@@ -8,7 +8,7 @@
  * nested block resolved against each, the 200 cap recorded, and a reached
  * user without read on the triggering object left out.
  *
- * @spec openspec/changes/notifications-new-notes-and-referrers/specs/notificatie-engine/spec.md#requirement-a-rule-can-address-the-people-behind-referring-objects
+ * @spec openspec/specs/notificatie-engine/spec.md#requirement-a-rule-can-address-the-people-behind-referring-objects
  */
 
 declare(strict_types=1);
@@ -51,6 +51,8 @@ use RuntimeException;
 #[UsesClass(ObjectReadRights::class)]
 #[UsesClass(PermissionAsk::class)]
 #[UsesClass(ReferringObjects::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Notifications\Service\Notification\RuleReachRecorder::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Service\Object\PermissionCheckOptions::class)]
 class NotificationRecipientResolverReferrersTest extends TestCase {
 
 	/**

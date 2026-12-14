@@ -11,7 +11,7 @@
  * SPDX-License-Identifier: EUPL-1.2
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
  *
- * @spec openspec/changes/configuration-as-a-deployment/tasks.md#8-promotion-between-environments-row-op-otap
+ * @spec openspec/changes/archive/2026-12-05-configuration-as-a-deployment/tasks.md#8-promotion-between-environments-row-op-otap
  */
 
 declare(strict_types=1);
@@ -42,6 +42,11 @@ use PHPUnit\Framework\TestCase;
 #[UsesClass(ConfigurationDraftTarget::class)]
 #[UsesClass(DeploymentRefusedException::class)]
 #[UsesClass(PromotionRefusedException::class)]
+#[UsesClass(\OCA\OpenRegister\Kernel\Contracts\Value\MagicMappingOptions::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Db\ConfigurationDraft::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Db\ConfigurationDraftSet::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Db\Register::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Db\TypedFieldsJson::class)]
 final class PromotionLandingTest extends TestCase {
 
 	private ConfigurationTransferInterface&MockObject $export;
@@ -68,7 +73,7 @@ final class PromotionLandingTest extends TestCase {
 	}
 
 	public function testARegisterIsExportedThroughTheConfigurationExport(): void {
-		$register = $this->createMock(Register::class);
+		$register = new Register();
 		$this->export->expects($this->once())->method('exportConfig')->with($register)->willReturn(['openapi' => '3.0.0']);
 
 		$this->assertSame(['openapi' => '3.0.0'], $this->landing()->exportRegister($register));

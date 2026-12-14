@@ -18,7 +18,7 @@
  * SPDX-License-Identifier: EUPL-1.2
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
  *
- * @spec openspec/changes/platform-search-provider/specs/unified-search-provider/spec.md#requirement-a-schema-declares-its-result-title-subline-and-ordering-date-req-psp-002
+ * @spec openspec/changes/archive/2026-12-05-platform-search-provider/specs/unified-search-provider/spec.md#requirement-a-schema-declares-its-result-title-subline-and-ordering-date-req-psp-002
  */
 
 declare(strict_types=1);
@@ -32,7 +32,7 @@ use Throwable;
 /**
  * The search result a schema declares, read from `x-openregister-search-result`.
  *
- * @spec openspec/changes/platform-search-provider/specs/unified-search-provider/spec.md#requirement-a-schema-declares-its-result-title-subline-and-ordering-date-req-psp-002
+ * @spec openspec/changes/archive/2026-12-05-platform-search-provider/specs/unified-search-provider/spec.md#requirement-a-schema-declares-its-result-title-subline-and-ordering-date-req-psp-002
  */
 final class SearchResultDeclaration {
 
@@ -71,7 +71,7 @@ final class SearchResultDeclaration {
 	 *
 	 * @return self|null The declaration.
 	 *
-	 * @spec openspec/changes/platform-search-provider/specs/unified-search-provider/spec.md#requirement-a-schema-declares-its-result-title-subline-and-ordering-date-req-psp-002
+	 * @spec openspec/changes/archive/2026-12-05-platform-search-provider/specs/unified-search-provider/spec.md#requirement-a-schema-declares-its-result-title-subline-and-ordering-date-req-psp-002
 	 */
 	public static function of(Schema $schema): ?self {
 		$block = (($schema->getConfiguration() ?? [])[self::ANNOTATION] ?? null);
@@ -84,12 +84,23 @@ final class SearchResultDeclaration {
 			sublineProperty: self::property(value: ($block['sublineProperty'] ?? null)),
 			orderDateProperty: self::property(value: ($block['orderDateProperty'] ?? null))
 		);
-		if ($declaration->titleProperty === null && $declaration->sublineProperty === null && $declaration->orderDateProperty === null) {
+		if ($declaration->declaresNothing() === true) {
 			return null;
 		}
 
 		return $declaration;
 	}//end of()
+
+	/**
+	 * Whether this declaration names no title, subline or ordering-date property.
+	 *
+	 * @return bool
+	 *
+	 * @spec openspec/changes/archive/2026-12-05-platform-search-provider/specs/unified-search-provider/spec.md#requirement-a-schema-declares-its-result-title-subline-and-ordering-date-req-psp-002
+	 */
+	private function declaresNothing(): bool {
+		return $this->titleProperty === null && $this->sublineProperty === null && $this->orderDateProperty === null;
+	}//end declaresNothing()
 
 	/**
 	 * Why a declared block cannot be saved, one message per fault.
@@ -99,7 +110,7 @@ final class SearchResultDeclaration {
 	 *
 	 * @return array<int, string> The faults, empty when it can be saved.
 	 *
-	 * @spec openspec/changes/platform-search-provider/specs/unified-search-provider/spec.md#requirement-a-schema-declares-its-result-title-subline-and-ordering-date-req-psp-002
+	 * @spec openspec/changes/archive/2026-12-05-platform-search-provider/specs/unified-search-provider/spec.md#requirement-a-schema-declares-its-result-title-subline-and-ordering-date-req-psp-002
 	 */
 	public static function faults(mixed $block, array $properties): array {
 		if ($block === null) {
@@ -113,7 +124,7 @@ final class SearchResultDeclaration {
 		$faults = [];
 		foreach (self::KEYS as $key) {
 			$named = ($block[$key] ?? null);
-			if ($named !== null && (is_string($named) === false || array_key_exists($named, $properties) === false)) {
+			if (self::isUnknownProperty(named: $named, properties: $properties) === true) {
 				$faults[] = self::ANNOTATION . '.' . $key . ' "' . (string)json_encode($named) . '" is not a property of this schema.';
 			}
 		}
@@ -122,13 +133,27 @@ final class SearchResultDeclaration {
 	}//end faults()
 
 	/**
+	 * Whether a declared value names something that is not a property of the schema.
+	 *
+	 * @param mixed                $named      The declared value; null when the key is not declared.
+	 * @param array<string, mixed> $properties The schema's properties.
+	 *
+	 * @return bool
+	 *
+	 * @spec openspec/changes/archive/2026-12-05-platform-search-provider/specs/unified-search-provider/spec.md#requirement-a-schema-declares-its-result-title-subline-and-ordering-date-req-psp-002
+	 */
+	private static function isUnknownProperty(mixed $named, array $properties): bool {
+		return $named !== null && (is_string($named) === false || array_key_exists($named, $properties) === false);
+	}//end isUnknownProperty()
+
+	/**
 	 * The declared title of an object, or null when the object leaves it empty.
 	 *
 	 * @param array<string, mixed> $object The rendered object.
 	 *
 	 * @return string|null The title.
 	 *
-	 * @spec openspec/changes/platform-search-provider/specs/unified-search-provider/spec.md#requirement-a-schema-declares-its-result-title-subline-and-ordering-date-req-psp-002
+	 * @spec openspec/changes/archive/2026-12-05-platform-search-provider/specs/unified-search-provider/spec.md#requirement-a-schema-declares-its-result-title-subline-and-ordering-date-req-psp-002
 	 */
 	public function title(array $object): ?string {
 		return self::text(object: $object, property: $this->titleProperty);
@@ -141,7 +166,7 @@ final class SearchResultDeclaration {
 	 *
 	 * @return string|null The subline.
 	 *
-	 * @spec openspec/changes/platform-search-provider/specs/unified-search-provider/spec.md#requirement-a-schema-declares-its-result-title-subline-and-ordering-date-req-psp-002
+	 * @spec openspec/changes/archive/2026-12-05-platform-search-provider/specs/unified-search-provider/spec.md#requirement-a-schema-declares-its-result-title-subline-and-ordering-date-req-psp-002
 	 */
 	public function subline(array $object): ?string {
 		return self::text(object: $object, property: $this->sublineProperty);
@@ -154,7 +179,7 @@ final class SearchResultDeclaration {
 	 *
 	 * @return int|null The timestamp.
 	 *
-	 * @spec openspec/changes/platform-search-provider/specs/unified-search-provider/spec.md#requirement-a-schema-declares-its-result-title-subline-and-ordering-date-req-psp-002
+	 * @spec openspec/changes/archive/2026-12-05-platform-search-provider/specs/unified-search-provider/spec.md#requirement-a-schema-declares-its-result-title-subline-and-ordering-date-req-psp-002
 	 */
 	public function orderDate(array $object): ?int {
 		$value = self::text(object: $object, property: $this->orderDateProperty);
@@ -197,7 +222,17 @@ final class SearchResultDeclaration {
 			return null;
 		}
 
-		$value = ($object[$property] ?? null);
+		return self::scalarText(value: ($object[$property] ?? null));
+	}//end text()
+
+	/**
+	 * A scalar value (not a boolean) as non-empty trimmed text, or null.
+	 *
+	 * @param mixed $value The value.
+	 *
+	 * @return string|null The text.
+	 */
+	private static function scalarText(mixed $value): ?string {
 		if (is_scalar($value) === false || is_bool($value) === true) {
 			return null;
 		}
@@ -208,5 +243,5 @@ final class SearchResultDeclaration {
 		}
 
 		return $text;
-	}//end text()
+	}//end scalarText()
 }//end class

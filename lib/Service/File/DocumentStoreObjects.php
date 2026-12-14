@@ -22,7 +22,7 @@
  *
  * @link https://OpenRegister.app
  *
- * @spec openspec/changes/register-document-store/specs/file-actions/spec.md
+ * @spec openspec/specs/file-actions/spec.md
  */
 
 declare(strict_types=1);
@@ -42,7 +42,7 @@ use OCA\OpenRegister\Kernel\Contracts\ListQuery;
 /**
  * Object folder and file property rewrite for one register.
  *
- * @spec openspec/changes/register-document-store/specs/file-actions/spec.md
+ * @spec openspec/specs/file-actions/spec.md
  */
 class DocumentStoreObjects {
 
@@ -64,7 +64,7 @@ class DocumentStoreObjects {
 	 * @param AuditTrailMapperInterface  $auditTrails Records the rewrite.
 	 * @param DocumentReferenceMap  $map          The shapes a file property takes.
 	 *
-	 * @spec openspec/changes/register-document-store/specs/file-actions/spec.md
+	 * @spec openspec/specs/file-actions/spec.md
 	 */
 	public function __construct(
 		private readonly SchemaMapperInterface $schemaMapper,
@@ -83,7 +83,7 @@ class DocumentStoreObjects {
 	 *
 	 * @return int The number of objects changed.
 	 *
-	 * @spec openspec/changes/register-document-store/specs/file-actions/spec.md
+	 * @spec openspec/specs/file-actions/spec.md
 	 */
 	public function rewrite(Register $register, array $moved, array $withoutVersions = []): int {
 		$changed = 0;
@@ -140,13 +140,8 @@ class DocumentStoreObjects {
 	private function rewriteOne(ObjectEntity $object, array $context, array $moved, array $withoutVersions): bool {
 		[$register, $schema, $properties] = $context;
 		$old = clone $object;
-		$changed = false;
 
-		$folder = $object->getFolder();
-		if (is_string($folder) === true && ctype_digit($folder) === true && isset($moved[(int)$folder]) === true) {
-			$object->setFolder((string)$moved[(int)$folder]);
-			$changed = true;
-		}
+		$changed = self::moveFolder(object: $object, moved: $moved);
 
 		$data = $object->getObject();
 		$held = $this->map->objectFileIds(object: $data, properties: $properties);
@@ -171,6 +166,24 @@ class DocumentStoreObjects {
 	}//end rewriteOne()
 
 	/**
+	 * Point the object at its folder's new node id, when that folder moved.
+	 *
+	 * @param ObjectEntity    $object The object.
+	 * @param array<int, int> $moved  Old node id => new node id.
+	 *
+	 * @return bool Whether the folder changed.
+	 */
+	private static function moveFolder(ObjectEntity $object, array $moved): bool {
+		$folder = $object->getFolder();
+		if (is_string($folder) === false || ctype_digit($folder) === false || isset($moved[(int)$folder]) === false) {
+			return false;
+		}
+
+		$object->setFolder((string)$moved[(int)$folder]);
+		return true;
+	}//end moveFolder()
+
+	/**
 	 * What the audit entry records beyond the change: files copied without earlier versions.
 	 *
 	 * @param array<string, list<int>> $held            Property => the file ids it held.
@@ -181,11 +194,7 @@ class DocumentStoreObjects {
 	private static function context(array $held, array $withoutVersions): ?array {
 		$without = [];
 		foreach ($held as $ids) {
-			foreach ($ids as $id) {
-				if (isset($withoutVersions[$id]) === true) {
-					$without[] = $id;
-				}
-			}
+			$without = array_merge($without, self::copiedWithoutVersions(ids: $ids, withoutVersions: $withoutVersions));
 		}
 
 		if ($without === []) {
@@ -194,6 +203,25 @@ class DocumentStoreObjects {
 
 		return ['documentStoreMove' => ['withoutEarlierVersions' => $without]];
 	}//end context()
+
+	/**
+	 * The ids among one property's file ids that were copied without their earlier versions.
+	 *
+	 * @param list<int>       $ids             The file ids one property held.
+	 * @param array<int, int> $withoutVersions Files copied without their earlier versions.
+	 *
+	 * @return list<int>
+	 */
+	private static function copiedWithoutVersions(array $ids, array $withoutVersions): array {
+		$without = [];
+		foreach ($ids as $id) {
+			if (isset($withoutVersions[$id]) === true) {
+				$without[] = $id;
+			}
+		}
+
+		return $without;
+	}//end copiedWithoutVersions()
 
 	/**
 	 * The names of a schema's file-typed properties (`file`, or an array of `file`).
@@ -205,16 +233,31 @@ class DocumentStoreObjects {
 	private static function fileProperties(Schema $schema): array {
 		$names = [];
 		foreach ($schema->getProperties() as $name => $config) {
-			if (is_array($config) === false) {
-				continue;
-			}
-
-			$type = ($config['type'] ?? '');
-			if ($type === 'file' || ($type === 'array' && (($config['items']['type'] ?? '') === 'file'))) {
+			if (self::isFileProperty(config: $config) === true) {
 				$names[] = (string)$name;
 			}
 		}
 
 		return $names;
 	}//end fileProperties()
+
+	/**
+	 * Whether one property config is file-typed: `file`, or an array whose items are `file`.
+	 *
+	 * @param mixed $config The property's config.
+	 *
+	 * @return bool
+	 */
+	private static function isFileProperty(mixed $config): bool {
+		if (is_array($config) === false) {
+			return false;
+		}
+
+		$type = ($config['type'] ?? '');
+		if ($type === 'array') {
+			$type = ($config['items']['type'] ?? '');
+		}
+
+		return $type === 'file';
+	}//end isFileProperty()
 }//end class

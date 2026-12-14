@@ -11,24 +11,23 @@ import {
 <template>
 	<ConfirmDialogFrame
 		v-if="navigationStore.modal === 'deleteSchemaProperty'"
-		name="Verwijder Schema-eigenschap"
+		:name="t('openregister', 'Delete schema property')"
 		size="small"
 		:loading="loading"
 		:cancelDisabled="loading"
-		:closeLabel="success !== null ? 'Sluiten' : 'Annuleren'"
-		confirmLabel="Verwijder"
+		:closeLabel="success !== null ? t('openregister', 'Close') : t('openregister', 'Cancel')"
+		:confirmLabel="t('openregister', 'Delete')"
 		:showConfirm="success === null"
 		:confirmDisabled="!canDelete"
 		@cancel="closeModal"
 		@confirm="deleteProperty()">
 		<div v-if="success !== null || error">
 			<NcNoteCard v-if="success" type="success">
-				<p>Schema-eigenschap succesvol verwijderd</p>
+				<p>{{ t('openregister', 'Schema property successfully deleted') }}</p>
 			</NcNoteCard>
 			<NcNoteCard v-if="!success" type="error">
 				<p>
-					Er is een fout opgetreden bij het verwijderen van de
-					schema-eigenschap
+					{{ t('openregister', 'An error occurred while deleting the schema property') }}
 				</p>
 			</NcNoteCard>
 			<NcNoteCard v-if="error" type="error">
@@ -37,17 +36,15 @@ import {
 		</div>
 
 		<p v-if="success === null">
-			Weet u zeker dat u
+			{{ t('openregister', 'Are you sure you want to permanently delete') }}
 			<b>{{
 				schemaStore.schemaItem.properties[schemaStore.schemaPropertyKey]
 					?.title
-			}}</b>
-			permanent wilt verwijderen? Deze actie kan niet ongedaan worden gemaakt.
+			}}</b>? {{ t('openregister', 'This action cannot be undone.') }}
 		</p>
 		<NcNoteCard v-if="!canDelete" type="warning">
 			<p>
-				Meerdere objecten zullen niet beschikbaar zijn, omdat ze deze
-				eigenschap gebruiken.
+				{{ t('openregister', 'Several objects will become unavailable because they use this property.') }}
 			</p>
 		</NcNoteCard>
 		<template #confirmIcon>

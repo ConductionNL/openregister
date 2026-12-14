@@ -339,6 +339,11 @@ class SourceRowReader implements SourceRowReaderInterface {
 				continue;
 			}
 
+			// An integriq MigrationRecord (#4167) yields its data, carrying its provenance.
+			if (Provenance::isRecord(entry: $entry) === true) {
+				$entry = Provenance::rowData(entry: $entry);
+			}
+
 			$rows[] = [
 				'row' => ($index + 1),
 				'data' => $entry,

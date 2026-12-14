@@ -159,6 +159,7 @@ class MdtoXmlGenerator {
 	 * @param MdtoBestandGenerator $bestandGenerator Builder of a file's own document.
 	 * @param MdtoPreconditions $preconditions What must hold before a document is worth writing.
 	 * @param MdtoContainment|null $containment The records a record contains and is part of; none when null.
+	 * @param MdtoSupplements|null $supplements The elements apps add to the document; none when null.
 	 */
 	public function __construct(
 		private readonly MdtoValueSources $sources,
@@ -168,6 +169,8 @@ class MdtoXmlGenerator {
 		// Optional and last so existing callers keep working; the container
 		// always passes it. Without it a document carries no containment.
 		private readonly ?MdtoContainment $containment = null,
+		// Optional for the same reason: without it no app is asked for supplements.
+		private readonly ?MdtoSupplements $supplements = null,
 	) {
 	}//end __construct()
 
@@ -176,7 +179,8 @@ class MdtoXmlGenerator {
 	 *
 	 * The files are not embedded: each is referenced by `heeftRepresentatie`
 	 * and described by its own document from {@see self::generateBestand()}.
-	 * Element order follows the XSD's `informatieobjectType` sequence.
+	 * Element order follows the XSD's `informatieobjectType` sequence. Apps
+	 * then add their own elements through {@see MdtoSupplements}.
 	 *
 	 * @param ObjectEntity $object The object to generate XML for.
 	 * @param array $files Associated file metadata (name, size, format, checksum, checksumDate).
@@ -204,6 +208,7 @@ class MdtoXmlGenerator {
 		$this->addArchiefvormer(parent: $root);
 		$this->addParties(run: $run);
 		$this->addUseRestriction(run: $run);
+		$this->supplements?->apply(object: $object, root: $root);
 
 		return $this->writer->serialise(dom: $dom);
 	}//end generate()
@@ -581,7 +586,7 @@ class MdtoXmlGenerator {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/archival-conformance/tasks.md#task-1.3
+	 * @spec openspec/changes/archive/2026-11-30-archival-conformance/tasks.md#task-1.3
 	 */
 	private function addContainment(InformatieobjectRun $run): void {
 		if ($this->containment === null) {
@@ -617,7 +622,7 @@ class MdtoXmlGenerator {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/archival-conformance/tasks.md#task-1.2
+	 * @spec openspec/changes/archive/2026-11-30-archival-conformance/tasks.md#task-1.2
 	 */
 	private function addParties(InformatieobjectRun $run): void {
 		foreach ($this->sources->sourceReader->parties(object: $run->object) as $party) {

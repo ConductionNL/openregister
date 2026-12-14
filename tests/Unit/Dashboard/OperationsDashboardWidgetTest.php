@@ -15,7 +15,7 @@
  *
  * @link https://www.OpenRegister.nl
  *
- * @spec openspec/changes/production-observability/specs/production-observability/spec.md#requirement-nextcloud-dashboard-integration
+ * @spec openspec/specs/production-observability/spec.md#requirement-nextcloud-dashboard-integration
  */
 
 declare(strict_types=1);
@@ -27,6 +27,8 @@ namespace OCA\OpenRegister\Tests\Unit\Dashboard;
 
 use OCA\OpenRegister\AppHost\Observability\MetricSample;
 use OCA\OpenRegister\Dashboard\OperationsDashboardWidget;
+use OCA\OpenRegister\Dashboard\OperationsFigures;
+use OCA\OpenRegister\Dashboard\OperationsViewer;
 use OCA\OpenRegister\Service\Observability\ObjectCountMetricsProvider;
 use OCA\OpenRegister\Service\Observability\RequestAlertEvaluator;
 use OCP\DB\IResult;
@@ -46,9 +48,28 @@ use RuntimeException;
 
 /**
  * @covers \OCA\OpenRegister\Dashboard\OperationsDashboardWidget
+ * @covers \OCA\OpenRegister\Dashboard\OperationsFigures
+ * @covers \OCA\OpenRegister\Dashboard\OperationsViewer
  * @uses \OCA\OpenRegister\AppHost\Observability\MetricSample
+ * @uses \OCA\OpenRegister\Dashboard\OperationsFigures
+ * @uses \OCA\OpenRegister\Dashboard\OperationsViewer
  */
 final class OperationsDashboardWidgetTest extends TestCase {
+
+	/**
+	 * Whether reading the last request window throws.
+	 *
+	 * @var bool
+	 */
+	private bool $windowFails = false;
+
+	/**
+	 * The logger the widget gets, when a test watches it.
+	 *
+	 * @var LoggerInterface|null
+	 */
+	private ?LoggerInterface $logger = null;
+
 
 	/**
 	 * Rows per counted table; a missing table throws.
@@ -67,6 +88,18 @@ final class OperationsDashboardWidgetTest extends TestCase {
 		['labels' => ['register' => '1', 'schema' => '6'], 'value' => 200],
 	];
 
+	public function testAWindowThatCannotBeReadIsLeftOutAndLogged(): void {
+		$this->windowFails = true;
+		$this->logger = $this->createMock(LoggerInterface::class);
+		$this->logger->expects($this->once())->method('warning')
+			->with('[OperationsDashboardWidget] the request window could not be read: apcu gone');
+		$withWindow = count($this->widget()->getItemsV2('admin')->getItems());
+		$this->windowFails = false;
+		$this->logger = null;
+
+		$this->assertLessThan(count($this->widget()->getItemsV2('admin')->getItems()), $withWindow);
+	}//end testAWindowThatCannotBeReadIsLeftOutAndLogged()
+
 	/**
 	 * The last window, or null.
 	 *
@@ -82,7 +115,7 @@ final class OperationsDashboardWidgetTest extends TestCase {
 				['700', 'Objects', 'https://nc/apps/openregister/'],
 				['3', 'Registers', 'https://nc/apps/openregister/'],
 				['12', 'Schemas', 'https://nc/apps/openregister/'],
-				['4', 'Server errors in the last 5 minutes', 'https://nc/settings/admin/openregister'],
+				['4', 'Server errors in the last 5 minutes', 'https://nc/settings/admin/openregister#monitoring'],
 				['85 ms', 'Average response time in the last 5 minutes', 'https://nc/apps/openregister/'],
 			],
 			array_map(static fn (WidgetItem $item): array => [$item->getTitle(), $item->getSubtitle(), $item->getLink()], $items)
@@ -129,6 +162,9 @@ final class OperationsDashboardWidgetTest extends TestCase {
 		$this->assertSame('OpenRegister operations', $widget->getTitle());
 		$this->assertSame('https://nc/apps/openregister/', $widget->getUrl());
 		$this->assertSame('https://nc/apps/openregister/img/app-dark.svg', $widget->getIconUrl());
+		$this->assertSame(30, $widget->getOrder());
+		$this->assertSame('', $widget->getIconClass(), 'the icon is the url, not a class');
+		$widget->load();
 	}//end testIdentity()
 
 	private function widget(?string $viewer = 'admin'): OperationsDashboardWidget {
@@ -163,17 +199,22 @@ final class OperationsDashboardWidgetTest extends TestCase {
 		}
 
 		$windows = $this->createMock(RequestAlertEvaluator::class);
-		$windows->method('lastWindow')->willReturn($this->window);
+		if ($this->windowFails === true) {
+			$windows->method('lastWindow')->willThrowException(new RuntimeException('apcu gone'));
+		} else {
+			$windows->method('lastWindow')->willReturn($this->window);
+		}
 
 		return new OperationsDashboardWidget(
 			l10n: $l10n,
 			urls: $urls,
-			session: $session,
-			groups: $groups,
-			db: $this->db(),
-			objects: $objects,
-			windows: $windows,
-			logger: $this->createMock(LoggerInterface::class)
+			viewer: new OperationsViewer(session: $session, groups: $groups),
+			figures: new OperationsFigures(
+				db: $this->db(),
+				objects: $objects,
+				windows: $windows,
+				logger: $this->logger ?? $this->createMock(LoggerInterface::class)
+			)
 		);
 	}//end widget()
 

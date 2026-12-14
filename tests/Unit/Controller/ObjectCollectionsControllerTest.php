@@ -15,7 +15,7 @@
  *
  * @link https://OpenRegister.app
  *
- * @spec openspec/changes/platform-collaboration-resources/specs/platform-collaboration-resources/spec.md
+ * @spec openspec/specs/platform-collaboration-resources/spec.md
  */
 
 declare(strict_types=1);
@@ -25,6 +25,7 @@ namespace OCA\OpenRegister\Tests\Unit\Controller;
 use OCA\OpenRegister\Collaboration\ObjectCollections;
 use OCA\OpenRegister\Collaboration\ObjectMembership;
 use OCA\OpenRegister\Controller\ObjectCollectionsController;
+use OCA\OpenRegister\Controller\Support\ObjectCollectionsControllerServices;
 use OCA\OpenRegister\Db\ObjectEntity;
 use OCA\OpenRegister\Kernel\Contracts\ObjectOperationsInterface;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindOptions;
@@ -40,6 +41,8 @@ use RuntimeException;
  * Tests for the collections route.
  */
 #[CoversClass(ObjectCollectionsController::class)]
+#[CoversClass(ObjectCollectionsControllerServices::class)]
+#[UsesClass(\OCA\OpenRegister\Kernel\Contracts\ObjectRef::class)]
 #[UsesClass(\OCA\OpenRegister\Db\ObjectEntity::class)]
 #[UsesClass(\OCA\OpenRegister\Kernel\Contracts\Value\BulkBatchDefaults::class)]
 #[UsesClass(\OCA\OpenRegister\Kernel\Contracts\Value\BulkSaveOptions::class)]
@@ -48,6 +51,15 @@ use RuntimeException;
 #[UsesClass(\OCA\OpenRegister\Kernel\Contracts\Value\ObjectSaveOptions::class)]
 #[UsesClass(\OCA\OpenRegister\Kernel\Contracts\Value\SaveActor::class)]
 #[UsesClass(\OCA\OpenRegister\Kernel\Contracts\Value\SavePolicy::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Contract\ObjectFindOptions::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Contract\BulkBatchDefaults::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Contract\BulkSaveOptions::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Contract\ObjectFindTarget::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Contract\ObjectSaveOptions::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Contract\ObjectSelection::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Contract\SaveActor::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Contract\SavePolicy::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Contract\SearchOptions::class)]
 class ObjectCollectionsControllerTest extends TestCase {
 
 	/**
@@ -66,10 +78,12 @@ class ObjectCollectionsControllerTest extends TestCase {
 
 		return new ObjectCollectionsController(
 			request: $this->createMock(IRequest::class),
-			objects: $objects,
-			collections: $collections,
-			userSession: $session,
-			membership: $membership ?? $this->createMock(ObjectMembership::class)
+			services: new ObjectCollectionsControllerServices(
+				objects: $objects,
+				collections: $collections,
+				userSession: $session,
+				membership: $membership ?? $this->createMock(ObjectMembership::class)
+			)
 		);
 	}//end controller()
 

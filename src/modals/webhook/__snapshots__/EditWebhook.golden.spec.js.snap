@@ -68,7 +68,7 @@ exports[`EditWebhook payload preview (golden) keeps a null mapping 1`] = `
   },
   "posted": [
     [
-      "/apps/openregister/api/webhooks/preview",
+      "/apps/openregister/api/v1/webhooks/preview",
       {
         "configuration": {},
         "event": undefined,
@@ -90,7 +90,7 @@ exports[`EditWebhook payload preview (golden) previews with a mapping, configura
   },
   "posted": [
     [
-      "/apps/openregister/api/webhooks/preview",
+      "/apps/openregister/api/v1/webhooks/preview",
       {
         "configuration": {
           "a": 1,
@@ -116,7 +116,7 @@ exports[`EditWebhook payload preview (golden) previews without them 1`] = `
   },
   "posted": [
     [
-      "/apps/openregister/api/webhooks/preview",
+      "/apps/openregister/api/v1/webhooks/preview",
       {
         "configuration": {},
         "event": undefined,
@@ -140,7 +140,7 @@ exports[`EditWebhook payload preview (golden) reports a failed preview 1`] = `
   },
   "posted": [
     [
-      "/apps/openregister/api/webhooks/preview",
+      "/apps/openregister/api/v1/webhooks/preview",
       {
         "configuration": {},
         "event": "e",

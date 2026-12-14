@@ -16,7 +16,7 @@
  *
  * @link https://OpenRegister.app
  *
- * @spec openspec/changes/flow-sync-decomposition/specs/flow-iteration/spec.md
+ * @spec openspec/specs/flow-iteration/spec.md
  */
 
 declare(strict_types=1);
@@ -28,7 +28,7 @@ use OCA\OpenRegister\Service\Flow\FlowStepDispatcher;
 /**
  * The state every pass of one repeat step shares.
  *
- * @spec openspec/changes/flow-sync-decomposition/specs/flow-iteration/spec.md
+ * @spec openspec/specs/flow-iteration/spec.md
  */
 final class IterationRun {
 	/**
@@ -37,7 +37,7 @@ final class IterationRun {
 	 * @param NodeInvocation     $step       The items that entered the loop, the step configuration and the run metadata.
 	 * @param FlowStepDispatcher $dispatcher Runs the source and the body steps.
 	 *
-	 * @spec openspec/changes/flow-sync-decomposition/specs/flow-iteration/spec.md
+	 * @spec openspec/specs/flow-iteration/spec.md
 	 */
 	public function __construct(
 		public readonly NodeInvocation $step,
@@ -50,7 +50,7 @@ final class IterationRun {
 	 *
 	 * @return array The source step.
 	 *
-	 * @spec openspec/changes/flow-sync-decomposition/specs/flow-iteration/spec.md
+	 * @spec openspec/specs/flow-iteration/spec.md
 	 */
 	public function source(): array {
 		return (array)$this->step->config['source'];
@@ -61,7 +61,7 @@ final class IterationRun {
 	 *
 	 * @return array The body steps.
 	 *
-	 * @spec openspec/changes/flow-sync-decomposition/specs/flow-iteration/spec.md
+	 * @spec openspec/specs/flow-iteration/spec.md
 	 */
 	public function body(): array {
 		return (array)$this->step->config['body'];

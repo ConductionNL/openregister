@@ -19,7 +19,7 @@
 namespace OCA\OpenRegister\Db\Schema;
 
 use InvalidArgumentException;
-use OCA\OpenRegister\Service\Calendar\CalendarDateDeclarationCheck;
+use OCA\OpenRegister\Kernel\Contracts\Core\CalendarDateDeclarationCheckInterface;
 
 /**
  * The value rules for the plain configuration keys: strings, booleans, tags,
@@ -31,6 +31,22 @@ use OCA\OpenRegister\Service\Calendar\CalendarDateDeclarationCheck;
  * @spec exclude schema plumbing moved out of the entity, not a capability of its own
  */
 final class ConfigurationValueRules {
+
+	/**
+	 * Constructor.
+	 *
+	 * @param CalendarDateDeclarationCheckInterface|null $calendarDates The check of a calendar-provider block's
+	 *                                                                  declared dates, contributed by the area
+	 *                                                                  that reads them; null checks only the
+	 *                                                                  required fields (a caller that validates
+	 *                                                                  other keys only).
+	 *
+	 * @spec openspec/changes/functional-areas-depend-in-one-direction/tasks.md
+	 */
+	public function __construct(
+		private readonly ?CalendarDateDeclarationCheckInterface $calendarDates = null
+	) {
+	}//end __construct()
 	/**
 	 * Validate the `draftLifetimeDays` configuration value.
 	 *
@@ -45,7 +61,7 @@ final class ConfigurationValueRules {
 	 *
 	 * @return int|false The days, or false when the schema keeps its drafts.
 	 *
-	 * @spec openspec/changes/draft-owner-activation-and-lifetime/specs/form-destination/spec.md#requirement-a-draft-lifetime-must-default-to-thirty-days-and-a-schema-must-be-able-to-change-it-or-opt-out
+	 * @spec openspec/specs/form-destination/spec.md#requirement-a-draft-lifetime-must-default-to-thirty-days-and-a-schema-must-be-able-to-change-it-or-opt-out
 	 */
 	public function validateDraftLifetimeValue(mixed $value): int|false {
 		if ($value === false) {
@@ -68,7 +84,7 @@ final class ConfigurationValueRules {
 	 * @return mixed
 	 */
 	private function wholeDaysFromText(mixed $value): mixed {
-		if (is_string($value) === true && preg_match('/^[1-9][0-9]*$/', $value) === 1) {
+		if (is_string($value) === true && preg_match('/^[1-9][0-9]*$/D', $value) === 1) {
 			return (int)$value;
 		}
 
@@ -94,12 +110,11 @@ final class ConfigurationValueRules {
 	 * @return void
 	 *
 	 * @spec openspec/specs/calendar-provider/spec.md
-	 *
-	 * CalendarDateDeclarationCheck::assertDeclarable is static: it reads a config block; there is no instance to inject.
+	 * @spec openspec/changes/functional-areas-depend-in-one-direction/tasks.md
 	 */
 	public function validateCalendarProviderConfig(array $config): void {
 		// Declared date kinds are refused on save, enabled or not.
-		CalendarDateDeclarationCheck::assertDeclarable(calendarConfig: $config);
+		$this->calendarDates?->refuseUnusable(calendarConfig: $config);
 
 		// Only validate required fields when enabled.
 		if (empty($config['enabled']) === true) {

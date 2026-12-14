@@ -30,8 +30,10 @@ namespace OCA\OpenRegister\Tests\Unit\Middleware;
 use Exception;
 use OCA\OpenRegister\Middleware\ApiVersionMiddleware;
 use OCA\OpenRegister\Middleware\Exception\ApiVersionRefusedException;
+use OCA\OpenRegister\Service\ApiVersion\ApiCapabilitiesServiceInterface;
 use OCA\OpenRegister\Service\ApiVersion\ApiVersionCatalogue;
 use OCA\OpenRegister\Service\ApiVersion\ApiVersionNegotiator;
+use OCA\OpenRegister\Service\ApiVersion\ApiVersions;
 use OCP\AppFramework\Controller;
 use OCP\AppFramework\Http;
 use OCP\AppFramework\Http\JSONResponse;
@@ -49,6 +51,7 @@ use RuntimeException;
  * @uses \OCA\OpenRegister\Service\ApiVersion\ApiVersionNegotiation
  * @uses \OCA\OpenRegister\Service\ApiVersion\ApiVersionNegotiator
  * @uses \OCA\OpenRegister\Service\ApiVersion\ApiVersionLifecycle
+ * @uses \OCA\OpenRegister\Service\ApiVersion\ApiVersions
  */
 class ApiVersionMiddlewareTest extends TestCase {
 
@@ -71,11 +74,14 @@ class ApiVersionMiddlewareTest extends TestCase {
 		);
 		$request->method('getPathInfo')->willReturn($path);
 
-		$negotiator = new ApiVersionNegotiator(
-			new ApiVersionCatalogue($appConfig, $this->createMock(LoggerInterface::class))
+		$catalogue = new ApiVersionCatalogue($appConfig, $this->createMock(LoggerInterface::class));
+		$versions  = new ApiVersions(
+			catalogue: $catalogue,
+			negotiator: new ApiVersionNegotiator($catalogue),
+			capabilities: $this->createMock(ApiCapabilitiesServiceInterface::class)
 		);
 
-		return new ApiVersionMiddleware($request, $negotiator);
+		return new ApiVersionMiddleware($request, $versions);
 	}//end build()
 
 	/**

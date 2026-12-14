@@ -31,7 +31,6 @@ use OCP\AppFramework\Db\QBMapper;
 use OCP\DB\QueryBuilder\IQueryBuilder;
 use OCP\IDBConnection;
 use OCA\OpenRegister\Notifications\Db\Message;
-use OCA\OpenRegister\Mcp\Db\Conversation;
 
 /**
  * Class FeedbackMapper
@@ -40,8 +39,6 @@ use OCA\OpenRegister\Mcp\Db\Conversation;
  *
  * @template-extends QBMapper<Feedback>
  *
- * @method Feedback insert(Entity $entity)
- * @method Feedback update(Entity $entity)
  * @method Feedback insertOrUpdate(Entity $entity)
  * @method Feedback delete(Entity $entity)
  * @method Feedback find(int|string $id)
@@ -64,7 +61,7 @@ class FeedbackMapper extends QBMapper implements FeedbackMapperInterface {
 	/**
 	 * Override insert to generate UUID and timestamps
 	 *
-	 * @param Entity $entity Entity to insert
+	 * @param Feedback $entity Entity to insert
 	 *
 	 * @return Feedback Inserted entity
 	 * @psalm-return Feedback
@@ -89,7 +86,7 @@ class FeedbackMapper extends QBMapper implements FeedbackMapperInterface {
 	/**
 	 * Override update to set updated timestamp
 	 *
-	 * @param Entity $entity Entity to update
+	 * @param Feedback $entity Entity to update
 	 *
 	 * @return Feedback Updated entity
 	 * @psalm-return Feedback

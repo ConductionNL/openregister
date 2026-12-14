@@ -29,4 +29,11 @@ describe('itemName', () => {
 		expect(itemName({ title: 'Case' })).toBe('case')
 		expect(itemName(null)).toBe('')
 	})
+
+	it('reads the title of the app\'s offered dialog, as the section does', () => {
+		expect(itemName({ title: 'Case' }, { title: 'Zaak' })).toBe('zaak')
+		expect(itemName({ title: 'Case', configuration: { titles: { nl: 'Dossier' } } }, { title: 'Zaak' })).toBe('zaak')
+		expect(itemName({ title: 'Case' }, { title: ' ' })).toBe('case')
+		expect(itemName({ title: 'Work queue', configuration: { mailObjectName: 'work queue item' } }, { title: 'Werkvoorraad' })).toBe('work queue item')
+	})
 })

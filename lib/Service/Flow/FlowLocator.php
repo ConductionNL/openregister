@@ -42,6 +42,7 @@ use OCA\OpenRegister\Kernel\Contracts\RegisterSchemaRef;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindOptions;
 use OCA\OpenRegister\Service\Flow\Nodes\TriggerScheduleNode;
 use OCA\OpenRegister\Service\WriteCause;
+use Psr\Container\ContainerInterface;
 use Psr\Log\LoggerInterface;
 use Throwable;
 
@@ -64,19 +65,44 @@ class FlowLocator implements FlowLocatorInterface {
 	private array $flowMemo = [];
 
 	/**
+	 * The object service, resolved on the first object lookup.
+	 *
+	 * @var ObjectOperationsInterface|null
+	 */
+	private ?ObjectOperationsInterface $objectService = null;
+
+	/**
 	 * Constructor.
 	 *
-	 * @param FlowLocatorStores         $stores        The flow, trigger index and version mappers.
-	 * @param ObjectOperationsInterface $objectService Loads the object a run is about.
-	 * @param LoggerInterface           $logger        Records refusals and failures.
+	 * The object service comes from the container on first use, not here:
+	 * the native flow trigger listener asks this locator which flows listen on
+	 * EVERY file write, delete, share and tag event, and building the object
+	 * service is ~10 ms of construction. Only resolving a run's object needs it.
+	 *
+	 * @param FlowLocatorStores  $stores    The flow, trigger index and version mappers.
+	 * @param ContainerInterface $container Resolves the object service that loads the object a run is about.
+	 * @param LoggerInterface    $logger    Records refusals and failures.
+	 *
+	 * @spec openspec/specs/flow-engine/spec.md
 	 */
 	public function __construct(
 		private readonly FlowLocatorStores $stores,
-		private readonly ObjectOperationsInterface $objectService,
+		private readonly ContainerInterface $container,
 		private readonly LoggerInterface $logger,
 	) {
 
 	}//end __construct()
+
+	/**
+	 * The object service that loads the object a run is about.
+	 *
+	 * @return ObjectOperationsInterface The object service.
+	 *
+	 * @spec openspec/specs/flow-engine/spec.md
+	 */
+	private function objects(): ObjectOperationsInterface {
+		return $this->objectService ??= $this->container->get(ObjectOperationsInterface::class);
+	}//end objects()
 
 	/**
 	 * Load a flow document by its id.
@@ -94,13 +120,40 @@ class FlowLocator implements FlowLocatorInterface {
 
 		$this->flowMemo[$flowId] = null;
 
-		try {
-			$flow = $this->stores->mapper->findByUuid($flowId);
-		} catch (Throwable $e) {
+		$flow = $this->findFlow(uuid: $flowId);
+		if ($flow === null) {
 			return null;
 		}
 
-		$document = [
+		$this->flowMemo[$flowId] = $this->flowDocument(flow: $flow);
+
+		return $this->flowMemo[$flowId];
+	}//end resolveFlow()
+
+	/**
+	 * The flow row with this uuid, or null when it cannot be loaded.
+	 *
+	 * @param string $uuid The flow's uuid.
+	 *
+	 * @return Flow|null The flow.
+	 */
+	private function findFlow(string $uuid): ?Flow {
+		try {
+			return $this->stores->mapper->findByUuid($uuid);
+		} catch (Throwable $e) {
+			return null;
+		}
+	}//end findFlow()
+
+	/**
+	 * The flow document a run walks: the row's graph, limits and identity.
+	 *
+	 * @param Flow $flow The flow row.
+	 *
+	 * @return array The flow document.
+	 */
+	private function flowDocument(Flow $flow): array {
+		return [
 			'id' => (string)$flow->getUuid(),
 			'name' => (string)$flow->getName(),
 			'nodes' => ($flow->getNodes() ?? []),
@@ -110,11 +163,7 @@ class FlowLocator implements FlowLocatorInterface {
 			'owner' => $flow->getOwner(),
 			'organisation' => $flow->getOrganisation(),
 		];
-
-		$this->flowMemo[$flowId] = $document;
-
-		return $document;
-	}//end resolveFlow()
+	}//end flowDocument()
 
 	/**
 	 * Load the object a run walks against, by reference.
@@ -144,8 +193,26 @@ class FlowLocator implements FlowLocatorInterface {
 			return null;
 		}
 
+		$object = $this->findSubject(ref: $ref);
+		if (($object instanceof ObjectEntity) === true) {
+			return $object;
+		}
+
+		return null;
+	}//end resolveObject()
+
+	/**
+	 * Find the subject with RBAC and multitenancy off (see resolveObject()), or null on failure.
+	 *
+	 * @param ObjectRef $ref The subject's register, schema and uuid.
+	 *
+	 * @return mixed What the object service returned, or null when it threw.
+	 *
+	 * @SuppressWarnings(PHPMD.StaticAccess) WriteCause::asLookup() is the ambient audit-cause frame; there is no instance to inject.
+	 */
+	private function findSubject(ObjectRef $ref): mixed {
 		try {
-			$object = WriteCause::asLookup(fn () => $this->objectService->find(
+			return WriteCause::asLookup(fn () => $this->objects()->find(
 				id: $ref->id,
 				options: new ObjectFindOptions(register: $ref->register, schema: $ref->schema),
 				_rbac: false,
@@ -154,13 +221,7 @@ class FlowLocator implements FlowLocatorInterface {
 		} catch (Throwable $e) {
 			return null;
 		}
-
-		if (($object instanceof ObjectEntity) === true) {
-			return $object;
-		}
-
-		return null;
-	}//end resolveObject()
+	}//end findSubject()
 
 	/**
 	 * The ids of the flows an event fired on one register and schema should start.
@@ -225,11 +286,7 @@ class FlowLocator implements FlowLocatorInterface {
 			);
 			$converted = array_flip($this->stores->triggerMapper->representedFlowUuids());
 		} catch (Throwable $e) {
-			$this->logger->warning(
-				message: '[FlowLocator] Trigger index unreadable for "' . $event . '": ' . $e->getMessage()
-					. '. Falling back to the flow trigger columns for every flow.',
-				context: ['file' => __FILE__, 'line' => __LINE__]
-			);
+			$this->warnIndexUnreadable(event: $event, error: $e);
 			// Whatever the index already answered is kept; only the
 			// conversion picture is lost, so every flow keeps its columns.
 			return ['indexed' => $indexed, 'converted' => []];
@@ -237,6 +294,22 @@ class FlowLocator implements FlowLocatorInterface {
 
 		return ['indexed' => $indexed, 'converted' => $converted];
 	}//end triggerIndex()
+
+	/**
+	 * Say that the trigger index could not be read and every flow falls back to its columns.
+	 *
+	 * @param string    $event The event id.
+	 * @param Throwable $error What the index read threw.
+	 *
+	 * @return void
+	 */
+	private function warnIndexUnreadable(string $event, Throwable $error): void {
+		$this->logger->warning(
+			message: '[FlowLocator] Trigger index unreadable for "' . $event . '": ' . $error->getMessage()
+				. '. Falling back to the flow trigger columns for every flow.',
+			context: ['file' => __FILE__, 'line' => __LINE__]
+		);
+	}//end warnIndexUnreadable()
 
 	/**
 	 * The flows whose trigger columns match the event, or null when they cannot be listed.
@@ -282,19 +355,34 @@ class FlowLocator implements FlowLocatorInterface {
 				continue;
 			}
 
-			try {
-				$matched[$uuid] = $this->stores->mapper->findByUuid(uuid: $uuid);
-			} catch (Throwable $e) {
-				$this->logger->warning(
-					message: '[FlowLocator] Trigger index names flow "' . $uuid . '" which could not be loaded: '
-						. $e->getMessage() . '. Its index rows are stale.',
-					context: ['file' => __FILE__, 'line' => __LINE__, 'flow' => $uuid]
-				);
+			$flow = $this->loadIndexedFlow(uuid: $uuid);
+			if ($flow !== null) {
+				$matched[$uuid] = $flow;
 			}
 		}
 
 		return $matched;
 	}//end withIndexed()
+
+	/**
+	 * Load a flow the trigger index names, or report its index rows as stale.
+	 *
+	 * @param string $uuid The uuid the index names.
+	 *
+	 * @return Flow|null The flow, or null when it could not be loaded.
+	 */
+	private function loadIndexedFlow(string $uuid): ?Flow {
+		try {
+			return $this->stores->mapper->findByUuid(uuid: $uuid);
+		} catch (Throwable $e) {
+			$this->logger->warning(
+				message: '[FlowLocator] Trigger index names flow "' . $uuid . '" which could not be loaded: '
+					. $e->getMessage() . '. Its index rows are stale.',
+				context: ['file' => __FILE__, 'line' => __LINE__, 'flow' => $uuid]
+			);
+			return null;
+		}
+	}//end loadIndexedFlow()
 
 	/**
 	 * The column-fallback matches: unconverted flows a published version can back.
@@ -525,16 +613,7 @@ class FlowLocator implements FlowLocatorInterface {
 		}
 
 		foreach ($nodes as $node) {
-			if (is_array($node) === false || (string)($node['type'] ?? '') !== 'openregister.trigger-schedule') {
-				continue;
-			}
-
-			$config = $node['config'] ?? [];
-			$timezone = '';
-			if (is_array($config) === true) {
-				$timezone = trim((string)($config[TriggerScheduleNode::CONFIG_TIMEZONE] ?? ''));
-			}
-
+			$timezone = $this->scheduleNodeTimezone(node: $node);
 			if ($timezone !== '') {
 				return $timezone;
 			}
@@ -542,6 +621,26 @@ class FlowLocator implements FlowLocatorInterface {
 
 		return '';
 	}//end scheduleTimezoneOf()
+
+	/**
+	 * The timezone one node names, when it is a schedule trigger node, or ''.
+	 *
+	 * @param mixed $node One entry of the flow's nodes.
+	 *
+	 * @return string The trimmed timezone identifier, or ''.
+	 */
+	private function scheduleNodeTimezone(mixed $node): string {
+		if (is_array($node) === false || (string)($node['type'] ?? '') !== 'openregister.trigger-schedule') {
+			return '';
+		}
+
+		$config = $node['config'] ?? [];
+		if (is_array($config) === false) {
+			return '';
+		}
+
+		return trim((string)($config[TriggerScheduleNode::CONFIG_TIMEZONE] ?? ''));
+	}//end scheduleNodeTimezone()
 
 	/**
 	 * When a flow was last saved, as an ATOM timestamp, or the empty string.

@@ -36,6 +36,8 @@ final class DocumentAnonymisationOptions {
 	 * @param string      $scope             Placeholder-numbering scope: 'document' or 'dossier'.
 	 * @param string|null $fileKey           Stable folder id of the dossier when the scope is 'dossier'.
 	 * @param bool|null   $preserveStructure PDF only: null = auto, true = attempt, false = skip but measure.
+	 * @param array|null  $profile           The redaction profile the run is under (`slug`, `name`, `chosenBy`, `method`), recorded on its log row.
+	 * @param array|null  $maskForms         The profile's mask form per entity type, over the instance's own.
 	 *
 	 * @spec openspec/specs/file-actions/spec.md
 	 */
@@ -43,6 +45,8 @@ final class DocumentAnonymisationOptions {
 		public readonly string $scope = 'document',
 		public readonly ?string $fileKey = null,
 		public readonly ?bool $preserveStructure = null,
+		public readonly ?array $profile = null,
+		public readonly ?array $maskForms = null,
 	) {
 	}//end __construct()
 }//end class

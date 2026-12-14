@@ -41,7 +41,7 @@ interface ConfigurationDraftSetMapperInterface {
 	 *
 	 * @throws DoesNotExistException When no such set exists.
 	 *
-	 * @spec openspec/changes/configuration-as-a-deployment/specs/configuration-deployment/spec.md
+	 * @spec openspec/specs/configuration-deployment/spec.md
 	 */
 	public function findByUuid(string $uuid): ConfigurationDraftSet;
 
@@ -53,7 +53,7 @@ interface ConfigurationDraftSetMapperInterface {
 	 *
 	 * @return ConfigurationDraftSet[] The sets.
 	 *
-	 * @spec openspec/changes/configuration-as-a-deployment/specs/configuration-deployment/spec.md
+	 * @spec openspec/specs/configuration-deployment/spec.md
 	 */
 	public function findAllSets(?string $state = null, int $limit = 100): array;
 
@@ -64,7 +64,7 @@ interface ConfigurationDraftSetMapperInterface {
 	 *
 	 * @return ConfigurationDraftSet The persisted set.
 	 *
-	 * @spec openspec/changes/configuration-as-a-deployment/specs/configuration-deployment/spec.md
+	 * @spec openspec/specs/configuration-deployment/spec.md
 	 */
 	public function createFromArray(array $data): ConfigurationDraftSet;
 
@@ -75,7 +75,7 @@ interface ConfigurationDraftSetMapperInterface {
 	 *
 	 * @return ConfigurationDraftSet The updated set.
 	 *
-	 * @spec openspec/changes/configuration-as-a-deployment/specs/configuration-deployment/spec.md
+	 * @spec openspec/specs/configuration-deployment/spec.md
 	 */
 	public function save(ConfigurationDraftSet $set): ConfigurationDraftSet;
 }//end interface

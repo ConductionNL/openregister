@@ -78,7 +78,7 @@ use ReflectionMethod;
  * @uses   \OCA\OpenRegister\Service\Object\GroupRuleEntries
  * @uses   \OCA\OpenRegister\Service\Object\GroupRuleRequest
  * @uses   \OCA\OpenRegister\Db\SchemaCatalog
- * @uses   \OCA\OpenRegister\Db\Schema\PropertyAuthorization
+ * @uses   \OCA\OpenRegister\Kernel\Contracts\PropertyAuthorization
  * @uses   \OCA\OpenRegister\Kernel\Contracts\Value\BulkBatchDefaults
  * @uses   \OCA\OpenRegister\Service\ConditionUserResolvers
  * @uses   \OCA\OpenRegister\Service\Object\BulkRowChecks
@@ -93,6 +93,8 @@ use ReflectionMethod;
  * @uses   \OCA\OpenRegister\Service\Object\Permission\PermissionDerivedGrantServices
  * @uses   \OCA\OpenRegister\Service\Object\Permission\PermissionGrantServices
  * @uses   \OCA\OpenRegister\Service\Object\Permission\PermissionRuleServices
+ * @uses   \OCA\OpenRegister\Service\Object\Permission\PermissionScopeServices
+ * @uses   \OCA\OpenRegister\Service\Object\Permission\PermissionPartyServices
  * @uses   \OCA\OpenRegister\Service\Object\SafeguardBatchRun
  * @uses   \OCA\OpenRegister\Service\Object\SafeguardRejection
  * @uses   \OCA\OpenRegister\Service\Rbac\McpScope
@@ -103,7 +105,7 @@ use ReflectionMethod;
  * @uses   \OCA\OpenRegister\Service\Rbac\MaskedWrite
  * @uses   \OCA\OpenRegister\Service\Rbac\ReadRuleTenancy
  * @uses \OCA\OpenRegister\Db\SchemaCatalog
- * @uses \OCA\OpenRegister\Db\Schema\PropertyAuthorization
+ * @uses \OCA\OpenRegister\Kernel\Contracts\PropertyAuthorization
  * @uses \OCA\OpenRegister\Kernel\Contracts\Value\BulkBatchDefaults
  * @uses \OCA\OpenRegister\Service\ConditionUserResolvers
  * @uses \OCA\OpenRegister\Service\Object\BulkRowChecks
@@ -118,11 +120,19 @@ use ReflectionMethod;
  * @uses \OCA\OpenRegister\Service\Object\Permission\PermissionDerivedGrantServices
  * @uses \OCA\OpenRegister\Service\Object\Permission\PermissionGrantServices
  * @uses \OCA\OpenRegister\Service\Object\Permission\PermissionRuleServices
+ * @uses \OCA\OpenRegister\Service\Object\Permission\PermissionScopeServices
+ * @uses \OCA\OpenRegister\Service\Object\Permission\PermissionPartyServices
  * @uses \OCA\OpenRegister\Service\Object\SafeguardBatchRun
  * @uses \OCA\OpenRegister\Service\Object\SafeguardRejection
  * @uses \OCA\OpenRegister\Service\Rbac\McpScope
  * @uses \OCA\OpenRegister\Service\Rbac\MaskedWrite
  * @uses \OCA\OpenRegister\Service\Rbac\UndecidablePosture
+ * @uses \OCA\OpenRegister\Service\Authorization\AuthorizationBlock
+ * @uses \OCA\OpenRegister\Service\Rbac\TokenGrantNarrower
+ * @uses   \OCA\OpenRegister\Kernel\Contracts\AdministratorCheck
+ * @uses \OCA\OpenRegister\Service\Rbac\ExplicitRevealRules
+ * @uses \OCA\OpenRegister\Service\Rbac\NarrowedAuthorization
+ * @uses \OCA\OpenRegister\Contract\BulkBatchDefaults
  */
 class SaveObjectsDeletedRowBoundaryTest extends TestCase {
 
@@ -335,8 +345,8 @@ class SaveObjectsDeletedRowBoundaryTest extends TestCase {
 
 	public function testAnotherOrganisationsDeletedRowIsRefused(): void {
 		$this->assertSame(
-			expected: 'Permission denied for action create on schema planned',
-			actual: $this->screen(row: ['id' => self::FOREIGN_DELETED])
+			'Permission denied for action create on schema planned',
+			$this->screen(row: ['id' => self::FOREIGN_DELETED])
 		);
 	}
 
@@ -344,22 +354,22 @@ class SaveObjectsDeletedRowBoundaryTest extends TestCase {
 		$this->prefetchFails = true;
 
 		$this->assertSame(
-			expected: 'Permission denied for action create on schema planned',
-			actual: $this->screen(row: ['@self' => ['id' => self::FOREIGN_DELETED]])
+			'Permission denied for action create on schema planned',
+			$this->screen(row: ['@self' => ['id' => self::FOREIGN_DELETED]])
 		);
 	}
 
 	public function testANonAdministratorSendingTheFlagsOffIsStillRefused(): void {
 		$this->assertSame(
-			expected: 'Permission denied for action create on schema planned',
-			actual: $this->screen(row: ['id' => self::FOREIGN_DELETED], flags: false)
+			'Permission denied for action create on schema planned',
+			$this->screen(row: ['id' => self::FOREIGN_DELETED], flags: false)
 		);
 	}
 
 	public function testTheRefusalReadsLikeTheOneForALiveRow(): void {
 		$this->assertSame(
-			expected: $this->screen(row: ['id' => self::FOREIGN_LIVE]),
-			actual: $this->screen(row: ['id' => self::FOREIGN_DELETED])
+			$this->screen(row: ['id' => self::FOREIGN_LIVE]),
+			$this->screen(row: ['id' => self::FOREIGN_DELETED])
 		);
 	}
 
@@ -383,15 +393,15 @@ class SaveObjectsDeletedRowBoundaryTest extends TestCase {
 		$this->admin = true;
 
 		$this->assertSame(
-			expected: [null],
-			actual: $this->screenBatch(rows: [['id' => self::FOREIGN_DELETED]], flags: ['rbac' => true, 'multitenancy' => false])
+			[null],
+			$this->screenBatch(rows: [['id' => self::FOREIGN_DELETED]], flags: ['rbac' => true, 'multitenancy' => false])
 		);
 	}
 
 	public function testTheCallersOwnDeletedRowStillCountsAsACreate(): void {
 		$createOnly = ['create' => ['planners'], 'read' => ['planners']];
 
-		$this->assertSame(expected: [null], actual: $this->screenBatch(rows: [['id' => self::OWN_DELETED]], rules: $createOnly));
+		$this->assertSame([null], $this->screenBatch(rows: [['id' => self::OWN_DELETED]], rules: $createOnly));
 	}
 
 	public function testADeletedRowIsNotJudgedAsTheRowBeingUpdated(): void {
@@ -400,8 +410,8 @@ class SaveObjectsDeletedRowBoundaryTest extends TestCase {
 
 	public function testARefusedDeletedRowDoesNotRefuseTheNextRow(): void {
 		$this->assertSame(
-			expected: ['Permission denied for action create on schema planned', null],
-			actual: $this->screenBatch(rows: [['id' => self::FOREIGN_DELETED], ['id' => '77777777-7777-7777-7777-777777777777']])
+			['Permission denied for action create on schema planned', null],
+			$this->screenBatch(rows: [['id' => self::FOREIGN_DELETED], ['id' => '77777777-7777-7777-7777-777777777777']])
 		);
 	}
 
@@ -412,6 +422,6 @@ class SaveObjectsDeletedRowBoundaryTest extends TestCase {
 	public function testTheStoredRowsAreLookedUpWithTheDeletedOnes(): void {
 		$this->screen(row: ['id' => self::FOREIGN_DELETED]);
 
-		$this->assertSame(expected: [[[self::FOREIGN_DELETED], true]], actual: array_slice($this->lookups, 0, 1));
+		$this->assertSame([[[self::FOREIGN_DELETED], true]], array_slice($this->lookups, 0, 1));
 	}
 }//end class

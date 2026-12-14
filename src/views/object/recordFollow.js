@@ -5,7 +5,7 @@
  *
  * @license EUPL-1.2
  * @copyright 2026 Conduction B.V.
- * @spec openspec/changes/record-star-follow-and-unread-on-screen/tasks.md
+ * @spec openspec/changes/archive/2026-12-05-record-star-follow-and-unread-on-screen/tasks.md
  */
 
 /**
@@ -13,22 +13,56 @@
  *
  * @param {object|null} item The record as the store holds it
  * @return {{register: string, schema: string, id: string}|null} The address
- * @spec openspec/changes/record-star-follow-and-unread-on-screen/tasks.md
+ * @spec openspec/changes/archive/2026-12-05-record-star-follow-and-unread-on-screen/tasks.md
  */
 export function recordAddress(item) {
 	if (!item) {
 		return null
 	}
 
-	const self = item['@self'] || {}
-	const register = self.register ?? item.register
-	const schema = self.schema ?? item.schema
-	const id = self.id ?? item.id ?? item.uuid
-	if (!register || !schema || !id || typeof register === 'object' || typeof schema === 'object') {
+	const { register, schema, id } = addressParts(item)
+	if (!isReference(register) || !isReference(schema) || !id) {
 		return null
 	}
 
 	return { register: String(register), schema: String(schema), id: String(id) }
+}
+
+/**
+ * The raw register, schema and id of a record: from `@self` first, then from
+ * the record itself, the id falling back to its uuid.
+ *
+ * @param {object} item The record as the store holds it
+ * @return {{register: unknown, schema: unknown, id: unknown}} The parts, unchecked
+ */
+function addressParts(item) {
+	const self = item['@self'] || {}
+	return {
+		register: firstPresent(self.register, item.register),
+		schema: firstPresent(self.schema, item.schema),
+		id: firstPresent(self.id, item.id, item.uuid),
+	}
+}
+
+/**
+ * The first value that is neither undefined nor null, as `??` picks it.
+ *
+ * @param {...unknown} values The candidates, in order of preference
+ * @return {unknown} The value, or undefined when none is present
+ */
+function firstPresent(...values) {
+	return values.find((value) => value !== undefined && value !== null)
+}
+
+/**
+ * Whether a register or schema value is a plain reference: present, and not
+ * the expanded object a record read with `_extend` carries.
+ *
+ * @param {unknown} value The value
+ * @return {boolean} Whether it addresses the record
+ */
+function isReference(value) {
+	return !!value && typeof value !== 'object'
 }
 
 /**
@@ -46,7 +80,7 @@ export function recordAddress(item) {
  * @param {object|null} item The record as the store holds it
  * @param {{notifies?: boolean|null, can?: object|null}} context What the page learned beside the record
  * @return {object|null} The props
- * @spec openspec/changes/record-star-follow-and-unread-on-screen/tasks.md
+ * @spec openspec/changes/archive/2026-12-05-record-star-follow-and-unread-on-screen/tasks.md
  */
 export function followProps(item, context = {}) {
 	const address = recordAddress(item)
@@ -55,16 +89,28 @@ export function followProps(item, context = {}) {
 	}
 
 	const self = item['@self'] || {}
-	const can = self.can ?? context.can ?? null
 	return {
 		register: address.register,
 		schema: address.schema,
 		objectId: address.id,
+		...watchState(self),
+		canManage: (self.can ?? context.can ?? null)?.manage === true,
+		notifies: context.notifies !== false,
+	}
+}
+
+/**
+ * The follow state a record's `@self` carries: whether the reader follows
+ * it, their notify choice and the follower count, each null when not sent.
+ *
+ * @param {object} self The record's `@self`
+ * @return {{watching: boolean, notify: boolean|null, watcherCount: number|null}} The state
+ */
+function watchState(self) {
+	return {
 		watching: self.watching === true,
 		notify: typeof self.watchNotify === 'boolean' ? self.watchNotify : null,
 		watcherCount: typeof self.watcherCount === 'number' ? self.watcherCount : null,
-		canManage: can?.manage === true,
-		notifies: context.notifies !== false,
 	}
 }
 
@@ -75,7 +121,7 @@ export function followProps(item, context = {}) {
  *
  * @param {object|null} schema The schema as the API returns it
  * @return {boolean|null} Whether following notifies
- * @spec openspec/changes/record-star-follow-and-unread-on-screen/specs/object-interactions/spec.md
+ * @spec openspec/changes/archive/2026-12-05-record-star-follow-and-unread-on-screen/specs/object-interactions/spec.md
  */
 export function schemaNotifiesWatchers(schema) {
 	if (!schema || typeof schema !== 'object') {
@@ -97,7 +143,7 @@ export function schemaNotifiesWatchers(schema) {
  * @param {object|null} schema The schema
  * @param {string} reference The record's schema reference
  * @return {boolean} Whether they match
- * @spec openspec/changes/record-star-follow-and-unread-on-screen/tasks.md
+ * @spec openspec/changes/archive/2026-12-05-record-star-follow-and-unread-on-screen/tasks.md
  */
 export function schemaMatches(schema, reference) {
 	if (!schema || reference === undefined || reference === null) {
@@ -117,26 +163,53 @@ export function schemaMatches(schema, reference) {
  * @param {{register: string, schema: string, id: string}} address The record's address
  * @param {Function} fetchFn The fetch to read it with
  * @return {Promise<object|null>} The `can` object
- * @spec openspec/changes/record-star-follow-and-unread-on-screen/tasks.md
+ * @spec openspec/changes/archive/2026-12-05-record-star-follow-and-unread-on-screen/tasks.md
  */
 export async function fetchRecordCan(address, fetchFn = globalThis.fetch) {
-	const parts = [address.register, address.schema, address.id].map(encodeURIComponent)
 	try {
-		const response = await fetchFn(`/index.php/apps/openregister/api/objects/${parts.join('/')}?_extend=@self.can`, {
-			headers: {
-				Accept: 'application/json',
-				'OCS-APIRequest': 'true',
-				requesttoken: globalThis.OC?.requestToken,
-			},
-		})
+		const response = await fetchFn(`${objectUrl(address)}?_extend=@self.can`, { headers: apiHeaders() })
 		if (response.ok !== true) {
 			return null
 		}
 
-		const can = (await response.json())?.['@self']?.can
-		return can && typeof can === 'object' ? can : null
+		return canOf(await response.json())
 	} catch {
 		return null
+	}
+}
+
+/**
+ * The `@self.can` object of a record read, or null when it carries none.
+ *
+ * @param {object|null} body The record as the API returned it
+ * @return {object|null} The `can` object
+ */
+function canOf(body) {
+	const can = body?.['@self']?.can
+	return can && typeof can === 'object' ? can : null
+}
+
+/**
+ * The API URL of a record, its address parts encoded.
+ *
+ * @param {{register: string, schema: string, id: string}} address The record's address
+ * @return {string} The URL
+ */
+function objectUrl(address) {
+	const parts = [address.register, address.schema, address.id].map(encodeURIComponent)
+	return `/index.php/apps/openregister/api/v1/objects/${parts.join('/')}`
+}
+
+/**
+ * The headers of a JSON request to the OpenRegister API as the signed-in user.
+ *
+ * @return {object} The headers
+ */
+function apiHeaders() {
+	return {
+		Accept: 'application/json',
+		'OCS-APIRequest': 'true',
+		requesttoken: globalThis.OC?.requestToken,
 	}
 }
 
@@ -145,11 +218,10 @@ export async function fetchRecordCan(address, fetchFn = globalThis.fetch) {
  *
  * @param {{register: string, schema: string, id: string}} address The record's address
  * @return {string} The URL
- * @spec openspec/changes/record-star-follow-and-unread-on-screen/tasks.md
+ * @spec openspec/changes/archive/2026-12-05-record-star-follow-and-unread-on-screen/tasks.md
  */
 export function readStateUrl(address) {
-	const parts = [address.register, address.schema, address.id].map(encodeURIComponent)
-	return `/index.php/apps/openregister/api/objects/${parts.join('/')}/read-state`
+	return `${objectUrl(address)}/read-state`
 }
 
 /**
@@ -162,18 +234,14 @@ export function readStateUrl(address) {
  * @param {'PUT'|'DELETE'} method PUT marks it read, DELETE unread
  * @param {Function} fetchFn The fetch to send it with
  * @return {Promise<boolean>} Whether the server accepted it
- * @spec openspec/changes/record-star-follow-and-unread-on-screen/tasks.md
+ * @spec openspec/changes/archive/2026-12-05-record-star-follow-and-unread-on-screen/tasks.md
  */
 export async function sendReadState(address, method, fetchFn = globalThis.fetch) {
 	try {
-		const response = await fetchFn(readStateUrl(address), {
-			method,
-			headers: {
-				Accept: 'application/json',
-				'OCS-APIRequest': 'true',
-				requesttoken: globalThis.OC?.requestToken,
-			},
-		})
+		const response = await fetchFn(readStateUrl(address), { method, headers: apiHeaders() })
+		// Read the (small) body: until it is read the browser keeps the
+		// request open, so a page-load measurement never sees it finish.
+		await response.text?.().catch(() => '')
 		return response.ok === true
 	} catch {
 		return false
@@ -201,24 +269,46 @@ const TAB_UNREAD_KEYS = {
  *
  * @param {object|null} item The record as the store holds it
  * @return {{[key: string]: number}} Tab key to unread count
- * @spec openspec/changes/record-star-follow-and-unread-on-screen/specs/object-read-state/spec.md#requirement-opening-a-records-page-marks-it-read-and-badges-its-tabs-req-ors-005
+ * @spec openspec/changes/archive/2026-12-05-record-star-follow-and-unread-on-screen/specs/object-read-state/spec.md#requirement-opening-a-records-page-marks-it-read-and-badges-its-tabs-req-ors-005
  */
 export function unreadBadges(item) {
 	const counts = item?.['@self']?.unreadCounts
-	if (!counts || typeof counts !== 'object' || Array.isArray(counts)) {
+	if (!isPlainObject(counts)) {
 		return {}
 	}
 
 	const badges = {}
 	for (const [tab, keys] of Object.entries(TAB_UNREAD_KEYS)) {
-		const total = keys
-			.map((key) => counts[key])
-			.filter((count) => Number.isInteger(count) && count > 0)
-			.reduce((sum, count) => sum + count, 0)
+		const total = unreadTotal(counts, keys)
 		if (total > 0) {
 			badges[tab] = total
 		}
 	}
 
 	return badges
+}
+
+/**
+ * Whether a value is a plain object: not null, not an array.
+ *
+ * @param {unknown} value The value
+ * @return {boolean} Whether it is one
+ */
+function isPlainObject(value) {
+	return !!value && typeof value === 'object' && !Array.isArray(value)
+}
+
+/**
+ * The sum of the positive whole counts under some `@self.unreadCounts` keys;
+ * anything else under them counts as nothing.
+ *
+ * @param {object} counts The record's unread counts
+ * @param {string[]} keys The keys to add up
+ * @return {number} The total
+ */
+function unreadTotal(counts, keys) {
+	return keys
+		.map((key) => counts[key])
+		.filter((count) => Number.isInteger(count) && count > 0)
+		.reduce((sum, count) => sum + count, 0)
 }

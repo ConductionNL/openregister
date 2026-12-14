@@ -25,7 +25,7 @@ namespace OCA\OpenRegister\Service\Relation;
 /**
  * Reads the declared values of relation annotations: labels in a language, titles, keys; holds no state.
  *
- * @spec openspec/changes/relation-types-with-inverses/specs/referential-integrity/spec.md
+ * @spec openspec/specs/referential-integrity/spec.md
  */
 final class RelationValueReader {
 	/**
@@ -42,7 +42,7 @@ final class RelationValueReader {
 	 *
 	 * @return string|null The resolved text.
 	 *
-	 * @spec openspec/changes/relation-types-with-inverses/specs/referential-integrity/spec.md
+	 * @spec openspec/specs/referential-integrity/spec.md
 	 */
 	public function text(mixed $value, string $language): ?string {
 		if (is_string($value) === true) {
@@ -69,7 +69,7 @@ final class RelationValueReader {
 	 *
 	 * @return string|null The title.
 	 *
-	 * @spec openspec/changes/relation-types-with-inverses/specs/referential-integrity/spec.md
+	 * @spec openspec/specs/referential-integrity/spec.md
 	 */
 	public function titleOf(mixed $property): ?string {
 		$property = $this->asArray(value: $property);
@@ -105,7 +105,7 @@ final class RelationValueReader {
 	 *
 	 * @return string|null The text.
 	 *
-	 * @spec openspec/changes/relation-types-with-inverses/specs/referential-integrity/spec.md
+	 * @spec openspec/specs/referential-integrity/spec.md
 	 */
 	public function nonBlank(mixed $value): ?string {
 		if (is_string($value) === false || trim($value) === '') {
@@ -122,7 +122,7 @@ final class RelationValueReader {
 	 *
 	 * @return mixed
 	 *
-	 * @spec openspec/changes/relation-types-with-inverses/specs/referential-integrity/spec.md
+	 * @spec openspec/specs/referential-integrity/spec.md
 	 */
 	public function asArray(mixed $value): mixed {
 		if (is_object($value) === true) {

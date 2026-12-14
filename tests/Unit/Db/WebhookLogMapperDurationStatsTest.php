@@ -27,6 +27,7 @@ use PHPUnit\Framework\TestCase;
 
 /**
  * @covers \OCA\OpenRegister\Db\WebhookLogMapper::deliveryDurationStats
+ * @uses \OCA\OpenRegister\Db\WebhookLogMapper
  */
 final class WebhookLogMapperDurationStatsTest extends TestCase {
 

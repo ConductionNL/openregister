@@ -42,7 +42,7 @@ use OCA\OpenRegister\Search\BackgroundJob\Support\AggregationThresholdServices;
 use OCA\OpenRegister\Service\Deferral\DeferredListenerContext;
 use OCP\AppFramework\Utility\ITimeFactory;
 use OCA\OpenRegister\BackgroundJob\ActorForwardedJob;
-use OCA\OpenRegister\Service\Rbac\RevealingProcess;
+use OCA\OpenRegister\Kernel\Contracts\Core\RevealingProcess;
 use Symfony\Component\Uid\Uuid;
 
 
@@ -73,7 +73,8 @@ class AggregationThresholdJob extends ActorForwardedJob {
 			userSession: $actor->userSession,
 			userManager: $actor->userManager,
 			organisation: $actor->organisation,
-			logger: $actor->logger
+			logger: $actor->logger,
+			entryStore: $actor->entryStore
 		);
 	}//end __construct()
 

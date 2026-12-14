@@ -59,6 +59,7 @@ exports[`page-shell views register their components OperationsConsoleIndex 1`] =
   "CnDataTable",
   "CogOutline",
   "DependenciesSection",
+  "IndexHealthSection",
   "NcAppContent",
   "NcButton",
   "NcEmptyContent",

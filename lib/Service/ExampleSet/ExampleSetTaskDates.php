@@ -32,6 +32,9 @@ use DateTime;
 /**
  * Checks an example set task's dates.
  *
+ * Pure functions: the caller passes the current moment in, so the class reads no
+ * clock (listed in phpmd.xml's StaticAccess exceptions).
+ *
  * @spec openspec/specs/example-sets/spec.md#requirement-a-fragment-may-give-a-task-its-requester-and-expiry
  */
 final class ExampleSetTaskDates {
@@ -39,19 +42,20 @@ final class ExampleSetTaskDates {
 	 * A due, expiry, completion or claim date that is not a date, or an expiry before the due date.
 	 *
 	 * @param array<string, mixed> $data The filled task fields.
+	 * @param int                  $now  The moment (unix seconds) a creation date may not lie after; the caller reads the clock.
 	 *
 	 * @return string
 	 *
 	 * @spec openspec/specs/example-sets/spec.md#requirement-a-fragment-may-give-a-task-its-requester-and-expiry
 	 */
-	public static function refusal(array $data): string {
+	public static function refusal(array $data, int $now): string {
 		$refusal = self::formatRefusal(data: $data);
 		if ($refusal === '') {
 			$refusal = self::expiryRefusal(data: $data);
 		}
 
 		if ($refusal === '') {
-			$refusal = self::createdAtRefusal(data: $data);
+			$refusal = self::createdAtRefusal(data: $data, now: $now);
 		}
 
 		return $refusal;
@@ -95,18 +99,19 @@ final class ExampleSetTaskDates {
 	 * A creation moment in the future, or a claim or completion before it.
 	 *
 	 * @param array<string, mixed> $data The filled task fields, their dates already checked.
+	 * @param int                  $now  The current moment, in unix seconds.
 	 *
 	 * @return string
 	 *
 	 * @spec openspec/specs/example-sets/spec.md#requirement-a-fragments-task-may-carry-the-moment-it-was-created
 	 */
-	private static function createdAtRefusal(array $data): string {
+	private static function createdAtRefusal(array $data, int $now): string {
 		$created = self::moment(value: ($data['createdAt'] ?? null));
 		if ($created === null) {
 			return '';
 		}
 
-		if ($created > new DateTime()) {
+		if ($created->getTimestamp() > $now) {
 			return 'createdAt "'.(string) $data['createdAt'].'" lies in the future';
 		}
 

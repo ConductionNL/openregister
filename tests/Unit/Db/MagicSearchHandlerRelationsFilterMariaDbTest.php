@@ -178,6 +178,8 @@ class MagicSearchHandlerRelationsFilterMariaDbTest extends TestCase {
 		$this->assertStringNotContainsString('@>', $captured);
 		$this->assertStringContainsString("JSON_SEARCH(t._relations, 'one', 'uuid-abc')", $captured);
 		$this->assertStringContainsString('IS NOT NULL', $captured);
+		// A relation stored as an object URL ending in the uuid matches too.
+		$this->assertStringContainsString("JSON_SEARCH(t._relations, 'one', '%/uuid-abc') IS NOT NULL", $captured);
 	}//end testRelationsContainsFilterEmitsPortableJsonSearchOnMariaDb()
 
 	/**

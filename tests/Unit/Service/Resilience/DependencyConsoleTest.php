@@ -15,7 +15,7 @@
  *
  * @link https://OpenRegister.app
  *
- * @spec openspec/changes/operate-load-shedding/specs/load-shedding/spec.md
+ * @spec openspec/specs/load-shedding/spec.md
  */
 
 declare(strict_types=1);
@@ -49,11 +49,18 @@ require_once __DIR__ . '/FakeMemcache.php';
  * @covers \OCA\OpenRegister\Service\Resilience\DependencyConsole
  * @uses   \OCA\OpenRegister\Service\Resilience\CircuitBreaker
  * @uses   \OCA\OpenRegister\Service\Resilience\BreakerThresholds
+ * @uses   \OCA\OpenRegister\Service\Resilience\BreakerTrip
+ * @uses   \OCA\OpenRegister\Service\Resilience\BreakerBackoff
+ * @uses   \OCA\OpenRegister\Service\Resilience\BreakerWindow
  * @uses   \OCA\OpenRegister\Service\Resilience\DatabasePressureMeter
  * @uses   \OCA\OpenRegister\Service\Resilience\DependencyUnavailableException
  * @uses   \OCA\OpenRegister\Db\AuditTrail
  * @uses   \OCA\OpenRegister\Service\Audit\AuditEntryWriter
  * @uses   \OCA\OpenRegister\Service\Audit\OperatorActionAudit
+ * @uses \OCA\OpenRegister\Kernel\Contracts\Core\AuditEntry
+ * @uses \OCA\OpenRegister\Service\Resilience\BreakerKeys
+ * @uses \OCA\OpenRegister\Kernel\Contracts\Core\AuditActor
+ * @uses \OCA\OpenRegister\Kernel\Contracts\Core\AuditChange
  */
 class DependencyConsoleTest extends TestCase {
 

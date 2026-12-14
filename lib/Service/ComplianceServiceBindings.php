@@ -22,8 +22,15 @@ declare(strict_types=1);
 
 namespace OCA\OpenRegister\Service;
 
+use OCA\OpenRegister\Contract\ActingAgentContextInterface;
 use OCA\OpenRegister\Kernel\Contracts\Core\AuthRateLimitCeilingInterface;
 use OCA\OpenRegister\Kernel\Contracts\DetectorRecordInterface;
+use OCA\OpenRegister\Kernel\Contracts\GrantHoldInterface;
+use OCA\OpenRegister\Kernel\Contracts\PrincipalBarReaderInterface;
+use OCA\OpenRegister\Kernel\Contracts\ProcessingCatalogueSeederInterface;
+use OCA\OpenRegister\Kernel\Contracts\Compliance\ObjectAuditLineInterface;
+use OCA\OpenRegister\Kernel\Contracts\Compliance\ProcessingReadLogInterface;
+use OCA\OpenRegister\Service\Gdpr\ProcessingCatalogueSeeder;
 use OCA\OpenRegister\Service\Anonymisation\DetectorRecord;
 use OCA\OpenRegister\Kernel\Contracts\Core\CascadeRetentionCheckInterface;
 use OCA\OpenRegister\Kernel\Contracts\Core\ObjectArchivalMetadataInterface;
@@ -33,6 +40,7 @@ use OCA\OpenRegister\Kernel\Contracts\Core\RecordArchivalReadingInterface;
 use OCA\OpenRegister\Kernel\Contracts\Core\RecordRetentionStampsInterface;
 use OCA\OpenRegister\Kernel\Contracts\Core\RegisterAccessChangeLogInterface;
 use OCA\OpenRegister\Kernel\Contracts\Core\SearchTrailRecorderInterface;
+use OCA\OpenRegister\Kernel\Contracts\SchemaEditHistoryInterface;
 use OCA\OpenRegister\Kernel\Contracts\SystemAuditLineInterface;
 use OCA\OpenRegister\Service\Anonymisation\AnonymisationBackendService;
 use OCA\OpenRegister\Service\Anonymisation\AnonymisationBackendServiceInterface;
@@ -69,14 +77,18 @@ use OCA\OpenRegister\Service\Archival\SelectielijstImportService;
 use OCA\OpenRegister\Service\Archival\SelectielijstImportServiceInterface;
 use OCA\OpenRegister\Service\Archival\SelectielijstReferenceResolver;
 use OCA\OpenRegister\Service\Archival\SelectielijstReferenceResolverInterface;
+use OCA\OpenRegister\Service\Audit\ActingAgentContext;
 use OCA\OpenRegister\Service\Audit\AuditAggregationService;
 use OCA\OpenRegister\Service\Audit\AuditAggregationServiceInterface;
 use OCA\OpenRegister\Service\Audit\AuditEntryWriter;
 use OCA\OpenRegister\Service\Audit\AuditResealInterface;
 use OCA\OpenRegister\Service\Audit\AuditSealBacklogCursor;
 use OCA\OpenRegister\Service\Audit\AuditSealBacklogCursorInterface;
+use OCA\OpenRegister\Service\Audit\AuditTombstoneLedger;
+use OCA\OpenRegister\Service\Audit\AuditTombstoneLedgerInterface;
 use OCA\OpenRegister\Service\Audit\AuditSealBacklogInterface;
 use OCA\OpenRegister\Service\Audit\AuditSealBacklogService;
+use OCA\OpenRegister\Service\Audit\SchemaEditHistory;
 use OCA\OpenRegister\Service\Audit\AuditSealWindowInterface;
 use OCA\OpenRegister\Service\Audit\AuditSink;
 use OCA\OpenRegister\Service\Audit\AuditSinkInterface;
@@ -101,6 +113,10 @@ use OCA\OpenRegister\Service\Audit\ReadableAuditTrailLister;
 use OCA\OpenRegister\Service\Audit\ReadableAuditTrailListerInterface;
 use OCA\OpenRegister\Service\Audit\TokenAttribution;
 use OCA\OpenRegister\Service\Audit\TokenAttributionInterface;
+use OCA\OpenRegister\Service\Audit\TokenContext;
+use OCA\OpenRegister\Service\Audit\AuditSettings;
+use OCA\OpenRegister\Kernel\Contracts\Compliance\AuditSettingsInterface;
+use OCA\OpenRegister\Kernel\Contracts\Compliance\TokenAttributionContextInterface;
 use OCA\OpenRegister\Service\Edepot\EdepotTransferAttemptInterface;
 use OCA\OpenRegister\Service\Edepot\EdepotTransferService;
 use OCA\OpenRegister\Service\Edepot\EdepotTransferServiceInterface;
@@ -151,12 +167,14 @@ use OCA\OpenRegister\Kernel\Contracts\AddressAllowlistsInterface;
 use OCA\OpenRegister\Service\Hardening\AllowedOriginsInterface;
 use OCA\OpenRegister\Service\Hardening\ElevationService;
 use OCA\OpenRegister\Service\Hardening\ElevationServiceInterface;
+use OCA\OpenRegister\Service\Hardening\GrantHold;
 use OCA\OpenRegister\Service\Hardening\HardeningFloorsInterface;
 use OCA\OpenRegister\Service\Hardening\HardeningPolicy;
 use OCA\OpenRegister\Service\Hardening\HardeningReportService;
 use OCA\OpenRegister\Service\Hardening\HardeningReportServiceInterface;
 use OCA\OpenRegister\Service\Hardening\HardeningSettingsService;
 use OCA\OpenRegister\Service\Hardening\HardeningSettingsServiceInterface;
+use OCA\OpenRegister\Service\Hardening\PrincipalBars;
 use OCA\OpenRegister\Service\Hardening\StatementService;
 use OCA\OpenRegister\Service\Hardening\StatementServiceInterface;
 use OCA\OpenRegister\Service\Object\CorrectionService;
@@ -179,9 +197,15 @@ final class ComplianceServiceBindings {
 	 * @var array<class-string, class-string>
 	 */
 	public const BINDINGS = [
+		ActingAgentContextInterface::class             => ActingAgentContext::class,
+		\OCA\OpenRegister\Service\AvgComplianceServiceInterface::class => \OCA\OpenRegister\Service\AvgComplianceService::class,
+		\OCA\OpenRegister\Service\AvgRetentionPassInterface::class => \OCA\OpenRegister\Service\AvgRetentionService::class,
+		\OCA\OpenRegister\Kernel\Contracts\AuditorGroupInterface::class => \OCA\OpenRegister\Service\Audit\AuditorGroup::class,
 		AuthRateLimitCeilingInterface::class           => HardeningPolicy::class,
 		CascadeRetentionCheckInterface::class          => ArchivalRetentionGuard::class,
 		DetectorRecordInterface::class                 => DetectorRecord::class,
+		ProcessingCatalogueSeederInterface::class      => ProcessingCatalogueSeeder::class,
+		ProcessingReadLogInterface::class              => ProcessingLogService::class,
 		ObjectArchivalMetadataInterface::class         => TmloService::class,
 		ReadPurposeGuardInterface::class               => PurposeGuard::class,
 		ReadableObjectHistoryInterface::class          => ObjectHistoryForReaders::class,
@@ -189,6 +213,8 @@ final class ComplianceServiceBindings {
 		RegisterAccessChangeLogInterface::class        => AuthorizationAuditService::class,
 		SearchTrailRecorderInterface::class            => SearchTrailService::class,
 		SystemAuditLineInterface::class                => AuditEntryWriter::class,
+		ObjectAuditLineInterface::class                => AuditEntryWriter::class,
+		SchemaEditHistoryInterface::class              => SchemaEditHistory::class,
 		AnonymisationBackendServiceInterface::class    => AnonymisationBackendService::class,
 		AnonymiserRequestInterface::class              => AnonymisationBackendService::class,
 		ArchivalNominationServiceInterface::class      => ArchivalNominationService::class,
@@ -238,8 +264,10 @@ final class ComplianceServiceBindings {
 		EvidenceHarvestServiceInterface::class         => EvidenceHarvestService::class,
 		ExportBundleServiceInterface::class            => ExportBundleService::class,
 		IdentityVerifyRegistryInterface::class         => IdentityVerifyRegistry::class,
+		\OCA\OpenRegister\Kernel\Contracts\Compliance\IdentityVerifyProviderIdsInterface::class => IdentityVerifyRegistry::class,
 		RedactionWriteServiceInterface::class          => RedactionWriteService::class,
 		RegulatorEscalateRegistryInterface::class      => RegulatorEscalateRegistry::class,
+		\OCA\OpenRegister\Kernel\Contracts\Compliance\RegulatorEscalateProviderIdsInterface::class => RegulatorEscalateRegistry::class,
 		SubjectExportAssemblerInterface::class         => SubjectExportService::class,
 		ArchivalAnnotationValidatorInterface::class    => ArchivalAnnotationValidator::class,
 		ElementMappingValidatorInterface::class        => ElementMappingValidator::class,
@@ -250,10 +278,15 @@ final class ComplianceServiceBindings {
 		HardeningReportServiceInterface::class         => HardeningReportService::class,
 		HardeningSettingsServiceInterface::class       => HardeningSettingsService::class,
 		StatementServiceInterface::class               => StatementService::class,
+		GrantHoldInterface::class                      => GrantHold::class,
+		PrincipalBarReaderInterface::class             => PrincipalBars::class,
 		AuditAggregationServiceInterface::class        => AuditAggregationService::class,
 		OrganisationContextAttributionInterface::class => OrganisationContextAttribution::class,
 		PurposeAttributionInterface::class             => PurposeAttribution::class,
 		TokenAttributionInterface::class               => TokenAttribution::class,
+		\OCA\OpenRegister\Kernel\Contracts\CallingTokenInterface::class => TokenContext::class,
+		TokenAttributionContextInterface::class        => TokenContext::class,
+		AuditSettingsInterface::class                  => AuditSettings::class,
 		AuditRetentionResolverInterface::class         => AuditRetentionResolver::class,
 		SearchTrailServiceInterface::class             => SearchTrailService::class,
 		RetentionServiceInterface::class               => RetentionService::class,
@@ -263,6 +296,7 @@ final class ComplianceServiceBindings {
 		AuditRechainInterface::class                   => AuditHashService::class,
 		AuditSealWindowInterface::class                => AuditHashService::class,
 		AuditSealBacklogCursorInterface::class         => AuditSealBacklogCursor::class,
+		AuditTombstoneLedgerInterface::class           => AuditTombstoneLedger::class,
 		AuditSealBacklogInterface::class               => AuditSealBacklogService::class,
 		DpiaPatternDetectorInterface::class            => DpiaPatternDetectionService::class,
 		RetentionSweepInterface::class                 => RetentionSweepService::class,

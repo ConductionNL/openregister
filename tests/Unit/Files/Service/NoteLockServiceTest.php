@@ -16,7 +16,7 @@
  *
  * @link https://conduction.nl
  *
- * @spec openspec/changes/notes-leaf-rich-text-lock-export/specs/object-interactions/spec.md#requirement-a-note-can-be-locked-and-a-locked-note-is-immutable
+ * @spec openspec/changes/archive/2026-12-05-notes-leaf-rich-text-lock-export/specs/object-interactions/spec.md#requirement-a-note-can-be-locked-and-a-locked-note-is-immutable
  */
 
 declare(strict_types=1);
@@ -149,6 +149,19 @@ class NoteLockServiceTest extends TestCase {
 		} catch (Exception $e) {
 			$this->assertSame(404, $e->getCode());
 		}
+	}
+
+	public function testApplyWithoutACommentsManagerFindsNoNote(): void {
+		$user = $this->createMock(IUser::class);
+		$user->method('getUID')->willReturn('sanne');
+		$session = $this->createMock(IUserSession::class);
+		$session->method('getUser')->willReturn($user);
+		$service = new NoteLockService(accounts: new NoteAccounts(userSession: $session, userManager: $this->createMock(IUserManager::class)));
+
+		$this->expectException(Exception::class);
+		$this->expectExceptionCode(404);
+		$this->expectExceptionMessage('Note not found');
+		$service->apply(noteId: 5, mayManage: true);
 	}
 
 	public function testLockedByIsNullsWhenTheNoteIsNotLocked(): void {

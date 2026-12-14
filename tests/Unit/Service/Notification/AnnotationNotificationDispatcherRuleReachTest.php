@@ -104,6 +104,21 @@ use Psr\Log\NullLogger;
 #[UsesClass(Schema::class)]
 #[UsesClass(ObjectReadRights::class)]
 #[UsesClass(PermissionAsk::class)]
+#[UsesClass(\OCA\OpenRegister\Formats\UuidFormat::class)]
+#[UsesClass(\OCA\OpenRegister\Notifications\Service\Notification\FilterValueComparison::class)]
+#[UsesClass(\OCA\OpenRegister\Notifications\Service\Notification\NotificationEvent::class)]
+#[UsesClass(\OCA\OpenRegister\Notifications\Service\Notification\PlaceholderValues::class)]
+#[UsesClass(\OCA\OpenRegister\Notifications\Service\Notification\ActionLinkResolver::class)]
+#[UsesClass(\OCA\OpenRegister\Notifications\Service\Notification\ActionTargetContext::class)]
+#[UsesClass(\OCA\OpenRegister\Notifications\Service\Notification\AppRouteBase::class)]
+#[UsesClass(\OCA\OpenRegister\Notifications\Service\Notification\DeliveryDetail::class)]
+#[UsesClass(\OCA\OpenRegister\Notifications\Service\Notification\DeliveryOrigin::class)]
+#[UsesClass(\OCA\OpenRegister\Notifications\Service\Notification\DeliveryRecord::class)]
+#[UsesClass(\OCA\OpenRegister\Notifications\Service\Notification\InAppNotice::class)]
+#[UsesClass(\OCA\OpenRegister\Notifications\Service\Notification\NoticeContent::class)]
+#[UsesClass(\OCA\OpenRegister\Notifications\Service\Notification\NoticeRule::class)]
+#[UsesClass(\OCA\OpenRegister\Notifications\Service\Notification\ObjectDetailLinks::class)]
+#[UsesClass(\OCA\OpenRegister\Notifications\Service\Notification\TaskActionLinks::class)]
 class AnnotationNotificationDispatcherRuleReachTest extends TestCase {
 
 	/**

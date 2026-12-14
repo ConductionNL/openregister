@@ -58,7 +58,6 @@ use OCP\IUserSession;
  *
  * Adding fields? Check if they should trigger change detection or be database-managed.
  *
- * @method string|null getUuid()
  * @method void setUuid(?string $uuid)
  * @method string|null getSlug()
  * @method void setSlug(?string $slug)
@@ -66,13 +65,10 @@ use OCP\IUserSession;
  * @method void setUri(?string $uri)
  * @method string|null getVersion()
  * @method void setVersion(?string $version)
- * @method string|null getRegister()
  * @method void setRegister(?string $register)
- * @method string|null getSchema()
  * @method void setSchema(?string $schema)
  * @method string|null getSchemaVersion()
  * @method void setSchemaVersion(?string $schemaVersion)
- * @method array|null getObject()
  * @method void setObject(?array $object)
  * @method array|null getFiles()
  * @method void setFiles(?array $files)
@@ -80,7 +76,6 @@ use OCP\IUserSession;
  * @method void setRelations(?array $relations)
  * @method array|null getLocked()
  * @method void setLocked(?array $locked)
- * @method string|null getOwner()
  * @method void setOwner(?string $owner)
  * @method array|null getAuthorization()
  * @method void setAuthorization(?array $authorization)
@@ -90,7 +85,6 @@ use OCP\IUserSession;
  * @method void setExpires(?DateTime $expires)
  * @method string|null getApplication()
  * @method void setApplication(?string $application)
- * @method string|null getOrganisation()
  * @method void setOrganisation(?string $organisation)
  * @method array|null getValidation()
  * @method void setValidation(?array $validation)
@@ -179,7 +173,7 @@ class ObjectEntity extends Entity implements JsonSerializable, ObjectEntityInter
 	 *
 	 * @var list<string>
 	 *
-	 * @spec openspec/changes/archiving-as-a-process-with-sign-off/specs/object-lifecycle/spec.md#requirement-a-preservation-regime-sits-between-active-and-transferred-req-aps-006
+	 * @spec openspec/specs/object-lifecycle/spec.md#requirement-a-preservation-regime-sits-between-active-and-transferred-req-aps-006
 	 */
 	public const PRESERVED_ARCHIVAL_STATUSES = ['semi_static', 'semi_statisch', 'gearchiveerd'];
 	use JsonFieldsTrait;
@@ -1116,7 +1110,7 @@ class ObjectEntity extends Entity implements JsonSerializable, ObjectEntityInter
 	 *
 	 * @return array<int, string>|null The property names, or null when not derived.
 	 *
-	 * @spec openspec/changes/modelling-field-access-editor/specs/row-field-level-security/spec.md
+	 * @spec openspec/specs/row-field-level-security/spec.md
 	 */
 	public function getReadOnlyProperties(): ?array {
 		return $this->readOnlyProperties;
@@ -1131,7 +1125,7 @@ class ObjectEntity extends Entity implements JsonSerializable, ObjectEntityInter
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/modelling-field-access-editor/specs/row-field-level-security/spec.md
+	 * @spec openspec/specs/row-field-level-security/spec.md
 	 */
 	public function setReadOnlyProperties(?array $properties): void {
 		$this->readOnlyProperties = $properties;
@@ -1142,7 +1136,7 @@ class ObjectEntity extends Entity implements JsonSerializable, ObjectEntityInter
 	 *
 	 * @return string|null
 	 *
-	 * @spec openspec/changes/modelling-composite-identity/specs/objects-crud/spec.md
+	 * @spec openspec/changes/archive/2026-12-05-modelling-composite-identity/specs/objects-crud/spec.md
 	 */
 	public function getIdentityKey(): ?string {
 		return $this->identityKey;
@@ -1157,7 +1151,7 @@ class ObjectEntity extends Entity implements JsonSerializable, ObjectEntityInter
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/modelling-composite-identity/specs/objects-crud/spec.md
+	 * @spec openspec/changes/archive/2026-12-05-modelling-composite-identity/specs/objects-crud/spec.md
 	 */
 	public function setIdentityKey(?string $key): void {
 		$this->identityKey = $key;
@@ -1168,7 +1162,7 @@ class ObjectEntity extends Entity implements JsonSerializable, ObjectEntityInter
 	 *
 	 * @return array<string, mixed>|null
 	 *
-	 * @spec openspec/changes/confidentiality-classification-primitive/specs/confidentiality-classification/spec.md
+	 * @spec openspec/specs/confidentiality-classification/spec.md
 	 */
 	public function getConfidentiality(): ?array {
 		return $this->confidentiality;
@@ -1183,7 +1177,7 @@ class ObjectEntity extends Entity implements JsonSerializable, ObjectEntityInter
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/confidentiality-classification-primitive/specs/confidentiality-classification/spec.md
+	 * @spec openspec/specs/confidentiality-classification/spec.md
 	 */
 	public function setConfidentiality(?array $confidentiality): void {
 		$this->confidentiality = $confidentiality;
@@ -1330,7 +1324,7 @@ class ObjectEntity extends Entity implements JsonSerializable, ObjectEntityInter
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/tables-bulk-jobs-and-file-search/design.md
+	 * @spec openspec/changes/archive/2026-12-05-tables-bulk-jobs-and-file-search/design.md
 	 */
 	public function setMatchedFile(?string $matchedFile): void {
 		$this->matchedFile = $matchedFile;
@@ -1345,7 +1339,7 @@ class ObjectEntity extends Entity implements JsonSerializable, ObjectEntityInter
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/archive-members-are-searchable/specs/text-extraction/spec.md#requirement-each-member-is-extracted-and-searchable-on-its-own-req-ams-002
+	 * @spec openspec/changes/archive/2026-12-05-archive-members-are-searchable/specs/text-extraction/spec.md#requirement-each-member-is-extracted-and-searchable-on-its-own-req-ams-002
 	 */
 	public function setMatchedFileId(?int $matchedFileId): void {
 		$this->matchedFileId = $matchedFileId;
@@ -1360,7 +1354,7 @@ class ObjectEntity extends Entity implements JsonSerializable, ObjectEntityInter
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/archive-members-are-searchable/specs/text-extraction/spec.md#requirement-each-member-is-extracted-and-searchable-on-its-own-req-ams-002
+	 * @spec openspec/changes/archive/2026-12-05-archive-members-are-searchable/specs/text-extraction/spec.md#requirement-each-member-is-extracted-and-searchable-on-its-own-req-ams-002
 	 */
 	public function setMatchedMember(?string $matchedMember): void {
 		$this->matchedMember = $matchedMember;
@@ -1381,6 +1375,17 @@ class ObjectEntity extends Entity implements JsonSerializable, ObjectEntityInter
 	public function setCan(?array $can): void {
 		$this->can = $can;
 	}//end setCan()
+
+	/**
+	 * What the reader may do with this object, as set by setCan(); null when nobody set it.
+	 *
+	 * @return array<string, bool>|null
+	 *
+	 * @spec openspec/changes/the-organisation-projection-is-writable/specs/organisation-projection/spec.md#requirement-only-an-organisations-administrator-may-write-it-req-orp-105
+	 */
+	public function getCan(): ?array {
+		return $this->can;
+	}//end getCan()
 
 	/**
 	 * Initialize the entity and define field types
@@ -1581,7 +1586,7 @@ class ObjectEntity extends Entity implements JsonSerializable, ObjectEntityInter
 		}
 
 		// Default to an empty array if $this->object is null.
-		$object['@self'] = $this->getObjectArray(object: $object ?? []);
+		$object['@self'] = $this->getObjectArray(object: $object);
 
 		// Check if name is empty and set uuid as fallback.
 		if (empty($object['@self']['name']) === true) {
@@ -1645,7 +1650,8 @@ class ObjectEntity extends Entity implements JsonSerializable, ObjectEntityInter
 			'id' => $this->uuid,
 			'slug' => $this->slug,
 			'name' => $this->name ?? $this->uuid,
-			'description' => $this->description ?? $this->id,
+			// No fallback: the row id is not a description, and showed as "1" on cards.
+			'description' => $this->description,
 			'summary' => $this->summary,
 			'image' => $this->image,
 			'uri' => $this->uri,
@@ -2018,37 +2024,84 @@ class ObjectEntity extends Entity implements JsonSerializable, ObjectEntityInter
 	 *
 	 * @return bool True when the caller must be refused.
 	 *
-	 * @spec openspec/changes/run-scoped-object-locking/specs/run-scoped-object-locking/spec.md#requirement-ownership-is-decided-by-one-predicate
+	 * @spec openspec/specs/run-scoped-object-locking/spec.md#requirement-ownership-is-decided-by-one-predicate
 	 */
 	public function isLockedBySomeoneElse(?string $userId, ?string $runUuid = null): bool {
 		if ($this->isLocked() === false) {
 			return false;
 		}
 
-		$lock = ($this->locked ?? []);
-		$kind = ($lock['kind'] ?? self::LOCK_KIND_USER);
-
-		if ($kind === self::LOCK_KIND_RUN) {
-			$holder = ($lock['runUuid'] ?? null);
-			if (is_string($holder) === false || trim($holder) === '') {
-				// Malformed run lock: admit nobody.
-				return true;
-			}
-
-			return ($runUuid === null || trim($runUuid) !== trim($holder));
+		$lock = (array)$this->locked;
+		if (self::isRunLock(lock: $lock) === true) {
+			return self::isRunLockHeldAgainst(lock: $lock, runUuid: $runUuid);
 		}
 
+		return $this->isUserLockHeldAgainst(userId: $userId, runUuid: $runUuid);
+	}//end isLockedBySomeoneElse()
+
+	/**
+	 * Whether the live USER lock is held against this caller.
+	 *
+	 * @param string|null $userId  The caller's user id, or null when anonymous.
+	 * @param string|null $runUuid The caller's flow-run uuid, when the caller is a run.
+	 *
+	 * @return bool True when the caller must be refused.
+	 */
+	private function isUserLockHeldAgainst(?string $userId, ?string $runUuid): bool {
 		// A USER lock and a caller acting for a run: different holders, so the
 		// lock is held against it. The kinds are compared BEFORE the user id
 		// because they are what distinguishes the holders — a run under
 		// `alice` matching a lock alice took is exactly the confusion that let
 		// a flow take over a person's lock.
-		if ($runUuid !== null && trim($runUuid) !== '') {
+		if (self::isBlank(value: $runUuid) === false) {
 			return true;
 		}
 
-		return (($lock['user'] ?? null) !== $userId);
-	}//end isLockedBySomeoneElse()
+		return (($this->locked['user'] ?? null) !== $userId);
+	}//end isUserLockHeldAgainst()
+
+	/**
+	 * Whether a lock payload is a RUN lock; a payload without a kind is a user lock.
+	 *
+	 * @param array<string, mixed> $lock The lock payload.
+	 *
+	 * @return bool
+	 */
+	private static function isRunLock(array $lock): bool {
+		return (($lock['kind'] ?? self::LOCK_KIND_USER) === self::LOCK_KIND_RUN);
+	}//end isRunLock()
+
+	/**
+	 * Whether a live RUN lock is held against a caller presenting this run uuid.
+	 *
+	 * Only the recorded run is admitted; a run lock that recorded no run uuid
+	 * admits nobody (a malformed lock fails closed).
+	 *
+	 * @param array<string, mixed> $lock    The live lock payload.
+	 * @param string|null          $runUuid The caller's flow-run uuid, if any.
+	 *
+	 * @return bool True when the caller must be refused.
+	 */
+	private static function isRunLockHeldAgainst(array $lock, ?string $runUuid): bool {
+		$holder = ($lock['runUuid'] ?? null);
+		if (is_string($holder) === false || trim($holder) === '') {
+			// Malformed run lock: admit nobody.
+			return true;
+		}
+
+		return ($runUuid === null || trim($runUuid) !== trim($holder));
+	}//end isRunLockHeldAgainst()
+
+	/**
+	 * Whether a value is null or only whitespace.
+	 *
+	 * @param string|null $value The value.
+	 *
+	 * @return bool
+	 */
+	private static function isBlank(?string $value): bool {
+		return ($value === null || trim($value) === '');
+	}//end isBlank()
 
 	/**
 	 * Describe the live lock's holder for a refusal message.
@@ -2059,18 +2112,29 @@ class ObjectEntity extends Entity implements JsonSerializable, ObjectEntityInter
 	 *
 	 * @return string|null The holder description, or null when not locked.
 	 *
-	 * @spec openspec/changes/run-scoped-object-locking/specs/run-scoped-object-locking/spec.md#requirement-a-lock-refuses-a-write-and-names-its-holder
+	 * @spec openspec/specs/run-scoped-object-locking/spec.md#requirement-a-lock-refuses-a-write-and-names-its-holder
 	 */
 	public function describeLockHolder(): ?string {
 		if ($this->isLocked() === false) {
 			return null;
 		}
 
-		$lock = ($this->locked ?? []);
-		if (($lock['kind'] ?? self::LOCK_KIND_USER) !== self::LOCK_KIND_RUN) {
+		$lock = (array)$this->locked;
+		if (self::isRunLock(lock: $lock) === false) {
 			return (string)($lock['user'] ?? 'another user');
 		}
 
+		return self::describeRunHolder(lock: $lock);
+	}//end describeLockHolder()
+
+	/**
+	 * Describe the flow run holding a live RUN lock, for a refusal message.
+	 *
+	 * @param array<string, mixed> $lock The live lock payload.
+	 *
+	 * @return string The holder description.
+	 */
+	private static function describeRunHolder(array $lock): string {
 		$run = trim((string)($lock['runUuid'] ?? ''));
 		if ($run === '') {
 			return 'a flow run that did not record its identity';
@@ -2082,7 +2146,7 @@ class ObjectEntity extends Entity implements JsonSerializable, ObjectEntityInter
 		}
 
 		return sprintf('flow run %s, running as %s', $run, $runAs);
-	}//end describeLockHolder()
+	}//end describeRunHolder()
 
 	/**
 	 * Get the flow run holding this object, when a run holds it.
@@ -2090,7 +2154,7 @@ class ObjectEntity extends Entity implements JsonSerializable, ObjectEntityInter
 	 * @return string|null The holding run's uuid, or null when the lock is a
 	 *                     user lock, malformed, expired or absent.
 	 *
-	 * @spec openspec/changes/run-scoped-object-locking/specs/run-scoped-object-locking/spec.md#requirement-a-lock-records-whether-a-run-or-a-person-holds-it
+	 * @spec openspec/specs/run-scoped-object-locking/spec.md#requirement-a-lock-records-whether-a-run-or-a-person-holds-it
 	 */
 	public function getLockedByRun(): ?string {
 		if ($this->isLocked() === false) {
@@ -2128,7 +2192,7 @@ class ObjectEntity extends Entity implements JsonSerializable, ObjectEntityInter
 	 *
 	 * @psalm-suppress PossiblyUnusedReturnValue
 	 *
-	 * @spec openspec/changes/run-scoped-object-locking/specs/run-scoped-object-locking/spec.md#requirement-ownership-is-decided-by-one-predicate
+	 * @spec openspec/specs/run-scoped-object-locking/spec.md#requirement-ownership-is-decided-by-one-predicate
 	 */
 	public function lock(
 		IUserSession $userSession,
@@ -2155,7 +2219,7 @@ class ObjectEntity extends Entity implements JsonSerializable, ObjectEntityInter
 	 *
 	 * @psalm-suppress PossiblyUnusedReturnValue
 	 *
-	 * @spec openspec/changes/run-scoped-object-locking/specs/run-scoped-object-locking/spec.md#requirement-ownership-is-decided-by-one-predicate
+	 * @spec openspec/specs/run-scoped-object-locking/spec.md#requirement-ownership-is-decided-by-one-predicate
 	 */
 	public function acquireLock(IUserSession $userSession, LockTerms $terms=new LockTerms()): bool {
 		return $this->acquireLockAs(ownerId: self::loggedInUid(userSession: $userSession), terms: $terms);
@@ -2178,7 +2242,7 @@ class ObjectEntity extends Entity implements JsonSerializable, ObjectEntityInter
 	 *
 	 * @psalm-suppress PossiblyUnusedReturnValue
 	 *
-	 * @spec openspec/changes/run-scoped-object-locking/specs/run-scoped-object-locking/spec.md#requirement-ownership-is-decided-by-one-predicate
+	 * @spec openspec/specs/run-scoped-object-locking/spec.md#requirement-ownership-is-decided-by-one-predicate
 	 */
 	public function acquireLockAs(string $ownerId, LockTerms $terms=new LockTerms()): bool {
 		if (trim($ownerId) === '') {
@@ -2306,7 +2370,7 @@ class ObjectEntity extends Entity implements JsonSerializable, ObjectEntityInter
 	 *
 	 * @SuppressWarnings(PHPMD.BooleanArgumentFlag) The break flag follows the established RBAC-bypass pattern.
 	 *
-	 * @spec openspec/changes/run-scoped-object-locking/specs/run-scoped-object-locking/spec.md#requirement-ownership-is-decided-by-one-predicate
+	 * @spec openspec/specs/run-scoped-object-locking/spec.md#requirement-ownership-is-decided-by-one-predicate
 	 */
 	public function unlock(IUserSession $userSession, ?string $runUuid = null, bool $break = false): bool {
 		if ($break === true) {
@@ -2375,28 +2439,36 @@ class ObjectEntity extends Entity implements JsonSerializable, ObjectEntityInter
 			return false;
 		}
 
-		// Check if lock has expired.
-		$now = new DateTime();
-
-		// Check if expiration key exists.
-		if (isset($this->locked['expiration']) === true) {
-			// New format with expiration.
-			$expiration = new DateTime($this->locked['expiration']);
-			return $now < $expiration;
+		$expiration = $this->lockExpiration();
+		if ($expiration === null) {
+			// If no expiration info, treat as permanently locked (until explicitly unlocked).
+			return true;
 		}
 
-		// Legacy format: calculate expiration from lockedAt + duration.
-		if (isset($this->locked['lockedAt']) === true && isset($this->locked['duration']) === true) {
-			$lockedAt = new DateTime($this->locked['lockedAt']);
-			$duration = (int)$this->locked['duration'];
-			$expiration = clone $lockedAt;
-			$expiration->add(new DateInterval('PT' . $duration . 'S'));
-			return $now < $expiration;
-		}
-
-		// If no expiration info, treat as permanently locked (until explicitly unlocked).
-		return true;
+		return new DateTime() < $expiration;
 	}//end isLocked()
+
+	/**
+	 * The moment the recorded lock expires, or null when it records none.
+	 *
+	 * The current format stores `expiration`; the legacy format stores
+	 * `lockedAt` plus a `duration` in seconds.
+	 *
+	 * @return DateTime|null The expiry, or null for a lock without expiry information.
+	 */
+	private function lockExpiration(): ?DateTime {
+		if (isset($this->locked['expiration']) === true) {
+			return new DateTime($this->locked['expiration']);
+		}
+
+		if (isset($this->locked['lockedAt']) === true && isset($this->locked['duration']) === true) {
+			$expiration = new DateTime($this->locked['lockedAt']);
+			$expiration->add(new DateInterval('PT' . (int)$this->locked['duration'] . 'S'));
+			return $expiration;
+		}
+
+		return null;
+	}//end lockExpiration()
 
 	/**
 	 * Get lock information
@@ -2508,7 +2580,7 @@ class ObjectEntity extends Entity implements JsonSerializable, ObjectEntityInter
 	 *
 	 * @return bool True when the object carries archive metadata.
 	 *
-	 * @spec openspec/changes/object-archive-state/specs/object-lifecycle/spec.md
+	 * @spec openspec/changes/archive/2026-12-05-object-archive-state/specs/object-lifecycle/spec.md
 	 */
 	public function isArchived(): bool {
 		return $this->archived !== null && $this->archived !== [];
@@ -2532,7 +2604,7 @@ class ObjectEntity extends Entity implements JsonSerializable, ObjectEntityInter
 	 *
 	 * @return bool True when the object's archival status is a preservation (semi-static) state.
 	 *
-	 * @spec openspec/changes/archiving-as-a-process-with-sign-off/specs/object-lifecycle/spec.md#requirement-a-preservation-regime-sits-between-active-and-transferred-req-aps-006
+	 * @spec openspec/specs/object-lifecycle/spec.md#requirement-a-preservation-regime-sits-between-active-and-transferred-req-aps-006
 	 */
 	public function isPreserved(): bool {
 		$status = ($this->getTmlo() ?? [])['archiefstatus'] ?? null;
@@ -2551,7 +2623,7 @@ class ObjectEntity extends Entity implements JsonSerializable, ObjectEntityInter
 	 *
 	 * @return bool True when the object carries freeze metadata.
 	 *
-	 * @spec openspec/changes/object-archive-state/specs/object-lifecycle/spec.md
+	 * @spec openspec/changes/archive/2026-12-05-object-archive-state/specs/object-lifecycle/spec.md
 	 */
 	public function isFrozen(): bool {
 		return $this->frozen !== null && $this->frozen !== [];
@@ -2565,7 +2637,7 @@ class ObjectEntity extends Entity implements JsonSerializable, ObjectEntityInter
 	 *
 	 * @return bool True for a stored `draft` status.
 	 *
-	 * @spec openspec/changes/form-destination-validator/specs/form-destination/spec.md#requirement-an-object-must-be-able-to-carry-the-explicit-lifecycle-status-draft
+	 * @spec openspec/specs/form-destination/spec.md#requirement-an-object-must-be-able-to-carry-the-explicit-lifecycle-status-draft
 	 */
 	public function isDraft(): bool {
 		return $this->status === self::STATUS_DRAFT;
@@ -2585,7 +2657,7 @@ class ObjectEntity extends Entity implements JsonSerializable, ObjectEntityInter
 	 *
 	 * @return static Returns the entity.
 	 *
-	 * @spec openspec/changes/object-archive-state/specs/object-lifecycle/spec.md
+	 * @spec openspec/changes/archive/2026-12-05-object-archive-state/specs/object-lifecycle/spec.md
 	 */
 	public function archive(IUserSession $userSession, ?string $reason = null): static {
 		$currentUser = $userSession->getUser();
@@ -2616,7 +2688,7 @@ class ObjectEntity extends Entity implements JsonSerializable, ObjectEntityInter
 	 *
 	 * @return static Returns the entity.
 	 *
-	 * @spec openspec/changes/object-archive-state/specs/object-lifecycle/spec.md
+	 * @spec openspec/changes/archive/2026-12-05-object-archive-state/specs/object-lifecycle/spec.md
 	 */
 	public function unarchive(): static {
 		$this->setArchived(null);
@@ -2638,7 +2710,7 @@ class ObjectEntity extends Entity implements JsonSerializable, ObjectEntityInter
 	 *
 	 * @return static Returns the entity.
 	 *
-	 * @spec openspec/changes/object-archive-state/specs/object-lifecycle/spec.md
+	 * @spec openspec/changes/archive/2026-12-05-object-archive-state/specs/object-lifecycle/spec.md
 	 */
 	public function freeze(IUserSession $userSession, ?string $reason = null): static {
 		return $this->freezeWith(userSession: $userSession, terms: new FreezeTerms(reason: $reason));
@@ -2655,7 +2727,7 @@ class ObjectEntity extends Entity implements JsonSerializable, ObjectEntityInter
 	 *
 	 * @return static Returns the entity.
 	 *
-	 * @spec openspec/changes/object-archive-state/specs/object-lifecycle/spec.md
+	 * @spec openspec/changes/archive/2026-12-05-object-archive-state/specs/object-lifecycle/spec.md
 	 */
 	public function freezeWith(IUserSession $userSession, FreezeTerms $terms): static {
 		$currentUser = $userSession->getUser();
@@ -2682,7 +2754,7 @@ class ObjectEntity extends Entity implements JsonSerializable, ObjectEntityInter
 	 *
 	 * @return static Returns the entity.
 	 *
-	 * @spec openspec/changes/object-archive-state/specs/object-lifecycle/spec.md
+	 * @spec openspec/changes/archive/2026-12-05-object-archive-state/specs/object-lifecycle/spec.md
 	 */
 	public function unfreeze(): static {
 		$this->setFrozen(null);

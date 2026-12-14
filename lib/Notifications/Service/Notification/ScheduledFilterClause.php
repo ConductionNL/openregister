@@ -70,6 +70,13 @@ final class ScheduledFilterClause {
 	public readonly DateTimeImmutable $now;
 
 	/**
+	 * The field's declared JSON Schema type, or null when the schema declares none.
+	 *
+	 * @var string|null
+	 */
+	public readonly ?string $declaredType;
+
+	/**
 	 * Read a leaf node against a target.
 	 *
 	 * @param array<string, mixed>  $node   The leaf node.
@@ -81,5 +88,6 @@ final class ScheduledFilterClause {
 		$this->operand  = ($node['operand'] ?? null);
 		$this->actual   = ($target->objectData[$this->field] ?? null);
 		$this->now      = $target->now;
+		$this->declaredType = ($target->types[$this->field] ?? null);
 	}//end __construct()
 }//end class

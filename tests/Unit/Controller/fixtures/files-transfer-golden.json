@@ -1043,9 +1043,84 @@
                 ]
             }
         ],
-        "status": 400,
+        "status": 423,
         "data": {
             "error": "File is locked by user-2"
+        }
+    },
+    "copy: service words it like a refusal": {
+        "calls": [
+            {
+                "objectService.setRegister": [
+                    "reg"
+                ]
+            },
+            {
+                "objectService.setSchema": [
+                    "sch"
+                ]
+            },
+            {
+                "restrictions.mayRead": 42
+            },
+            {
+                "access.readable": [
+                    "reg",
+                    "sch",
+                    "source-uuid"
+                ]
+            },
+            {
+                "objectService.setObject": [
+                    "source-uuid"
+                ]
+            },
+            {
+                "objectService.getObject": "source"
+            },
+            {
+                "request.getParams": true
+            },
+            {
+                "access.changeable": [
+                    "reg",
+                    "sch",
+                    "target-uuid",
+                    "addFiles"
+                ]
+            },
+            {
+                "writeGuard.assertWritable": "checked-target-uuid"
+            },
+            {
+                "objectService.setRegister": [
+                    "reg"
+                ]
+            },
+            {
+                "objectService.setSchema": [
+                    "sch"
+                ]
+            },
+            {
+                "objectService.setObject": [
+                    "target-uuid"
+                ]
+            },
+            {
+                "objectService.getObject": "target"
+            },
+            {
+                "fileService.copyFile": [
+                    "source-uuid",
+                    42,
+                    "target-uuid"
+                ]
+            }
+        ],
+        "status": 400,
+        "data": {
+            "error": "File 42 not found, File is locked by user-2"
         }
     },
     "copy: service fails otherwise": {
@@ -2294,6 +2369,85 @@
         "status": 423,
         "data": {
             "error": "File is locked by user-2"
+        }
+    },
+    "move: service words it like a refusal": {
+        "calls": [
+            {
+                "objectService.setRegister": [
+                    "reg"
+                ]
+            },
+            {
+                "objectService.setSchema": [
+                    "sch"
+                ]
+            },
+            {
+                "restrictions.mayRead": 42
+            },
+            {
+                "access.changeable": [
+                    "reg",
+                    "sch",
+                    "source-uuid",
+                    "deleteFiles"
+                ]
+            },
+            {
+                "writeGuard.assertWritable": "checked-source-uuid"
+            },
+            {
+                "objectService.setObject": [
+                    "source-uuid"
+                ]
+            },
+            {
+                "objectService.getObject": "source"
+            },
+            {
+                "request.getParams": true
+            },
+            {
+                "access.changeable": [
+                    "reg",
+                    "sch",
+                    "target-uuid",
+                    "addFiles"
+                ]
+            },
+            {
+                "writeGuard.assertWritable": "checked-target-uuid"
+            },
+            {
+                "objectService.setRegister": [
+                    "reg"
+                ]
+            },
+            {
+                "objectService.setSchema": [
+                    "sch"
+                ]
+            },
+            {
+                "objectService.setObject": [
+                    "target-uuid"
+                ]
+            },
+            {
+                "objectService.getObject": "target"
+            },
+            {
+                "fileService.moveFile": [
+                    "source-uuid",
+                    42,
+                    "target-uuid"
+                ]
+            }
+        ],
+        "status": 400,
+        "data": {
+            "error": "File 42 not found, File is locked by user-2"
         }
     },
     "move: service fails otherwise": {

@@ -28,8 +28,9 @@ the `authorization` block grants.
 ```json
 "x-openregister-action": {
   "publish": {
-    "label": { "nl": "Publiceren", "en": "Publish" },
+    "name": "Publish",
     "description": "Make the decision public from a date.",
+    "label": { "nl": "Publiceren", "en": "Publish" },
     "icon": "publish",
     "surfaces": ["header", "row", "bulk"],
     "inputs": {
@@ -45,7 +46,7 @@ the `authorization` block grants.
     "mode": "sync",
     "next": "stay",
     "steps": [
-      { "id": "date", "type": "openregister.set-fields", "config": { "fields": { "publicatiedatum": "{{inputs.from}}" } } }
+      { "id": "date", "type": "openregister.set-fields", "config": { "set": { "publicatiedatum": "{{inputs.from}}" } } }
     ]
   }
 }
@@ -53,7 +54,8 @@ the `authorization` block grants.
 
 | Key | Meaning |
 |---|---|
-| `label` | Shown to people; a string or a locale map. Defaults to the key. |
+| `name`, `description` | Required for the key to count as a declared verb. Without both, the schema's `authorization` block may not name the key, and a save or import that grants it is refused with "Invalid authorization action". |
+| `label` | Shown to people; a string or a locale map. Defaults to `name`, then the key. |
 | `surfaces` | Where a host offers it: `header`, `row`, `bulk`, `detail-menu`. Default `["header", "row"]`. |
 | `inputs` | A JSON Schema object, validated like an object. Defaults `@now`, `@user` and `@object.<path>` resolve at run time. |
 | `when` / `whenMessage` | JSONLogic over `{object, user, inputs}`, and the reason given when it does not hold. |
@@ -87,8 +89,8 @@ that schema's `authorization` grants it, or the schema has no `authorization` bl
 |---|---|---|
 | GET | `/api/objects/{register}/{schema}/{id}/actions` | the actions this person may run on the object |
 | GET | `/api/object-actions/{register}/{schema}` | the actions offered on the `bulk` surface |
-| POST | `/api/objects/{register}/{schema}/{id}/actions/{action}` | run on one object; body `{inputs}` |
-| POST | `/api/object-actions/{register}/{schema}/{action}` | run on a selection; body `{ids, inputs}` |
+| POST | `/api/objects/{register}/{schema}/{id}/actions/{key}` | run on one object; body `{inputs}` |
+| POST | `/api/object-actions/{register}/{schema}/{key}` | run on a selection; body `{ids, inputs}` |
 | GET | `/api/objects/{register}/{schema}/{id}/actions/history` | the object's action runs, newest first |
 
 The list merges the declared actions with the lifecycle transitions available from the object's current state, so a
@@ -153,7 +155,7 @@ history route as well. The declared-actions event still fires for every attempt,
 ## Related Features
 
 - [Workflow Automation](workflow-automation.md): lifecycle transitions (`x-openregister-lifecycle`)
-- [Workflow Operations](workflow-operations.md): flow runs and their operation
+- [Workflow Operations](./workflow-operations.md): flow runs and their operation
 - [Flows](flows.md): the built-in flow engine that runs a stored or inline flow
 - [Registers & Schemas](registers-and-schemas.md): where actions are declared
 - [Versioning & Audit](versioning-and-audit.md): the audit trail the runs write to

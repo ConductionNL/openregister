@@ -14,16 +14,13 @@ jest.mock('@nextcloud/axios', () => ({ __esModule: true, default: {} }))
 jest.mock('@nextcloud/router', () => ({ generateUrl: (p) => p }))
 
 /**
- * The values the editor emitted, without the native input events that bubble
- * up through its root element (the component declares no emits).
+ * The values the editor emitted.
  *
  * @param {object} wrapper The wrapper
  * @return {Array<object>} The emitted values
  */
 function emittedValues(wrapper) {
-	return (wrapper.emitted('input') ?? [])
-		.map(([payload]) => payload)
-		.filter((payload) => !(payload instanceof Event))
+	return (wrapper.emitted('input') ?? []).map(([payload]) => payload)
 }
 
 /**
@@ -63,7 +60,7 @@ describe('TranslationFieldEditor mounted', () => {
 		const chips = wrapper.findAll('.translation-status-chip')
 		expect(chips.map((c) => c.attributes('title'))).toEqual([
 			'Translation status: Approved (NL)',
-			'Translation status: Machine (AR)',
+			'Translation status: Machine translated (AR)',
 		])
 		expect(chips[0].classes()).toContain('translation-status-chip--approved')
 		expect(chips[0].find('.translation-status-chip__icon').text()).toBe('✓')
@@ -108,5 +105,14 @@ describe('TranslationFieldEditor mounted', () => {
 		const wrapper = mountEditor({ multiline: true })
 		await wrapper.findAll('textarea')[2].setValue('Long')
 		expect(emittedValues(wrapper)[0].en).toBe('Long')
+	})
+
+	it('hands a parent @input listener the value map, never a native input event', async () => {
+		const received = []
+		const wrapper = mount(TranslationFieldEditor, {
+			props: { value: { nl: 'Zaak' }, languages: ['nl', 'en'], onInput: (payload) => received.push(payload) },
+		})
+		await wrapper.findAll('input')[1].setValue('Case')
+		expect(received).toEqual([{ nl: 'Zaak', en: 'Case' }])
 	})
 })

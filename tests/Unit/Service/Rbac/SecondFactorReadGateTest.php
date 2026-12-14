@@ -34,6 +34,7 @@ use OCP\ISession;
 use OCP\IUser;
 use OCP\IUserManager;
 use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
@@ -43,6 +44,11 @@ use RuntimeException;
  * Unit tests for {@see SecondFactorReadGate}.
  */
 #[CoversClass(SecondFactorReadGate::class)]
+#[UsesClass(\OCA\OpenRegister\Db\JsonArrayColumn::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Register::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Schema::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Schema\ConfigurationEntryRules::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Schema\ConfigurationValidator::class)]
 final class SecondFactorReadGateTest extends TestCase {
 
 	/**
@@ -129,6 +135,15 @@ final class SecondFactorReadGateTest extends TestCase {
 
 		$this->assertSame("Reading register 'Register 2' requires a verified second factor", $refusal);
 	}//end testARegisterHoldingTheSchemaDeclaresIt()
+
+	public function testAnUnsavedSchemaIsNotLookedUpInTheRegisters(): void {
+		// Were the registers asked, their failure would require the factor.
+		$this->registersFail = true;
+		$schema = $this->schema(declares: false);
+		$schema->setId(null);
+
+		$this->assertNull($this->gate()->readRefusal($schema, 'bea'));
+	}//end testAnUnsavedSchemaIsNotLookedUpInTheRegisters()
 
 	public function testUnreadableRegistersRequireTheFactor(): void {
 		$this->registersFail = true;

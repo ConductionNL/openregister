@@ -6,7 +6,7 @@
  * SPDX-License-Identifier: EUPL-1.2
  * SPDX-FileCopyrightText: 2026 Conduction B.V.
  *
- * @spec openspec/changes/register-document-store/specs/file-actions/spec.md
+ * @spec openspec/specs/file-actions/spec.md
  */
 
 declare(strict_types=1);
@@ -52,6 +52,7 @@ use RuntimeException;
 #[CoversClass(DocumentStoreMove::class)]
 #[CoversClass(DocumentCopyRun::class)]
 #[CoversClass(DocumentMoveOutcome::class)]
+#[CoversClass(\OCA\OpenRegister\Service\File\DocumentCopyInto::class)]
 #[UsesClass(DocumentStoreMoveOptions::class)]
 #[UsesClass(DocumentStoreMovePlatform::class)]
 #[UsesClass(DocumentStore::class)]
@@ -59,6 +60,13 @@ use RuntimeException;
 #[UsesClass(DocumentReferenceMap::class)]
 #[UsesClass(DocumentMove::class)]
 #[UsesClass(Register::class)]
+#[UsesClass(\OCA\OpenRegister\Service\File\DocumentStreamHash::class)]
+#[UsesClass(\OCA\OpenRegister\Service\File\DocumentStoreMoveRecords::class)]
+#[UsesClass(\OCA\OpenRegister\Service\File\DocumentStoreMoveContent::class)]
+#[UsesClass(\OCA\OpenRegister\Service\File\DocumentMoveTarget::class)]
+#[\PHPUnit\Framework\Attributes\CoversClass(\OCA\OpenRegister\Service\File\DocumentColumnRewriter::class)]
+#[\PHPUnit\Framework\Attributes\CoversClass(\OCA\OpenRegister\Service\File\DocumentMoveLedger::class)]
+#[\PHPUnit\Framework\Attributes\CoversClass(\OCA\OpenRegister\Service\File\DocumentShareCarrier::class)]
 class DocumentStoreMoveTest extends TestCase {
 	use DocumentStoreMoveFixtureTrait;
 
@@ -101,6 +109,27 @@ class DocumentStoreMoveTest extends TestCase {
 		$this->assertSame([hash('sha256', 'v1'), hash('sha256', 'v2')], array_map(fn (DocumentMove $row) => $row->getSha256(), $versionRows));
 		$this->assertSame(2, $outcome->versions);
 	}//end testVersionsAreCarriedOldestFirst()
+
+	public function testTheDryRunNamesAnEarlierVersionThatCannotBeRead(): void {
+		$this->versionsByFile[101] = [self::version(time: 1700000000, bytes: 'v1'), self::version(time: 1710000000, bytes: null)];
+
+		$outcome = $this->move()->move(options: $this->options(dryRun: true))['outcomes'][0];
+
+		$this->assertCount(1, $outcome->refusals);
+		$this->assertStringContainsString('besluit.pdf: An earlier version cannot be read (saved 2024-03-09T16:00:00+00:00)', $outcome->refusals[0]);
+		$this->assertSame(2, $outcome->versions);
+		$this->assertSame([], $this->updates);
+	}//end testTheDryRunNamesAnEarlierVersionThatCannotBeRead()
+
+	public function testAnEarlierVersionThatCannotBeReadStopsTheRegisterWithItsTime(): void {
+		$this->versionsByFile[101] = [self::version(time: 1710000000, bytes: null)];
+		$this->objects->expects($this->never())->method('rewrite');
+
+		$outcome = $this->move()->move(options: $this->options())['outcomes'][0];
+
+		$this->assertSame(DocumentMoveOutcome::REFUSED, $outcome->state);
+		$this->assertStringContainsString('besluit.pdf: An earlier version cannot be read (saved 2024-03-09T16:00:00+00:00)', $outcome->refusals[0]);
+	}//end testAnEarlierVersionThatCannotBeReadStopsTheRegisterWithItsTime()
 
 	public function testATargetWithoutVersionsRefusesAVersionedRegister(): void {
 		$this->keepsVersions = false;
@@ -288,6 +317,28 @@ class DocumentStoreMoveTest extends TestCase {
 		$this->assertSame('Old', $this->config[DocumentStoreMove::MOVED_FROM_KEY]);
 	}//end testPurgeDeletesNothingWithAnUnmappedFile()
 
+	public function testPurgeNamesAnUnmappedFolderBeforeItsChildren(): void {
+		$this->move()->move(options: $this->options());
+		$inner = $this->fakeFile(id: 161, path: '/openregister/files/Open Registers/extra/inner.txt', bytes: 'inner');
+		$extra = $this->fakeFolder(id: 160, path: '/openregister/files/Open Registers/extra', children: [$inner]);
+		$after = $this->fakeFile(id: 162, path: '/openregister/files/Open Registers/after.txt', bytes: 'after');
+		$this->state[2]['children'] = array_merge($this->state[2]['children'], [$extra, $after]);
+		$this->state[2]['name'] = 'Old';
+		$this->config[DocumentStoreMove::MOVED_FROM_KEY] = 'Old';
+
+		$result = $this->move()->purge();
+
+		$this->assertFalse($result['deleted']);
+		$this->assertSame(
+			[
+				'/openregister/files/Open Registers/extra',
+				'/openregister/files/Open Registers/extra/inner.txt',
+				'/openregister/files/Open Registers/after.txt',
+			],
+			$result['unmapped']
+		);
+	}//end testPurgeNamesAnUnmappedFolderBeforeItsChildren()
+
 	public function testPurgeDeletesAFullyMappedTree(): void {
 		$this->move()->move(options: $this->options());
 		$this->state[2]['name'] = 'Old';
@@ -300,6 +351,24 @@ class DocumentStoreMoveTest extends TestCase {
 		$this->assertSame(['/openregister/files/Open Registers'], $this->deleted);
 		$this->assertArrayNotHasKey(DocumentStoreMove::MOVED_FROM_KEY, $this->config);
 	}//end testPurgeDeletesAFullyMappedTree()
+
+	/**
+	 * A moved-from path that names a file, not a folder, has nothing unmapped
+	 * under it: the file is deleted and the key dropped.
+	 */
+	public function testPurgeDeletesAMovedFromPathThatIsAFile(): void {
+		$old = $this->fakeFile(id: 170, path: '/openregister/files/Old.txt', bytes: 'old');
+		$this->state[1]['children'] = array_merge($this->state[1]['children'], [$old]);
+		$this->config[DocumentStoreMove::MOVED_FROM_KEY] = 'Old.txt';
+
+		$result = $this->move()->purge();
+
+		$this->assertTrue($result['deleted']);
+		$this->assertSame('Old.txt', $result['path']);
+		$this->assertSame([], $result['unmapped']);
+		$this->assertSame(['/openregister/files/Old.txt'], $this->deleted);
+		$this->assertArrayNotHasKey(DocumentStoreMove::MOVED_FROM_KEY, $this->config);
+	}//end testPurgeDeletesAMovedFromPathThatIsAFile()
 
 	public function testAFolderTheMoveDidNotMakeInTheTargetIsRefused(): void {
 		$this->state[3]['children'] = [$this->fakeFolder(id: 400, path: '/openregister/files/New store/Woo', storageId: 'local::/mnt/store/')];

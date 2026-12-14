@@ -35,7 +35,7 @@
  *
  * @link https://OpenRegister.app
  *
- * @spec openspec/changes/form-destination-validator/specs/form-destination/spec.md#requirement-a-submit-must-create-the-destination-in-one-request-and-return-its-reference
+ * @spec openspec/specs/form-destination/spec.md#requirement-a-submit-must-create-the-destination-in-one-request-and-return-its-reference
  */
 
 declare(strict_types=1);
@@ -54,7 +54,7 @@ use Psr\Log\LoggerInterface;
 /**
  * Find, remember and purge submit answers by key.
  *
- * @spec openspec/changes/form-destination-validator/specs/form-destination/spec.md#requirement-a-submit-must-create-the-destination-in-one-request-and-return-its-reference
+ * @spec openspec/specs/form-destination/spec.md#requirement-a-submit-must-create-the-destination-in-one-request-and-return-its-reference
  */
 class FormIdempotencyStore implements FormIdempotencyStoreInterface {
 	/**
@@ -80,6 +80,11 @@ class FormIdempotencyStore implements FormIdempotencyStoreInterface {
 	 * @var string
 	 */
 	public const FOLDER = 'form-submit-keys';
+
+	/**
+	 * The longest lock path Nextcloud's database locking provider can store (`file_locks.key`).
+	 */
+	private const LOCK_PATH_LENGTH = 64;
 
 	/**
 	 * How long an answer is repeated, in seconds.
@@ -122,7 +127,7 @@ class FormIdempotencyStore implements FormIdempotencyStoreInterface {
 	 *
 	 * @return string The binding.
 	 *
-	 * @spec openspec/changes/form-destination-validator/specs/form-destination/spec.md#requirement-a-submit-must-create-the-destination-in-one-request-and-return-its-reference
+	 * @spec openspec/specs/form-destination/spec.md#requirement-a-submit-must-create-the-destination-in-one-request-and-return-its-reference
 	 */
 	public function bindingFor(string $subject, array $payload): string {
 		return hash('sha256', $subject . "\0" . json_encode($this->canonical(value: $payload)));
@@ -138,7 +143,7 @@ class FormIdempotencyStore implements FormIdempotencyStoreInterface {
 	 *
 	 * @throws FormSubmitRefusedException 409 when a submit with this key is still running.
 	 *
-	 * @spec openspec/changes/form-destination-validator/specs/form-destination/spec.md#requirement-a-submit-must-create-the-destination-in-one-request-and-return-its-reference
+	 * @spec openspec/specs/form-destination/spec.md#requirement-a-submit-must-create-the-destination-in-one-request-and-return-its-reference
 	 */
 	public function reserve(string $scope, string $key): void {
 		$this->warnWhenReservationIsANoop();
@@ -158,7 +163,7 @@ class FormIdempotencyStore implements FormIdempotencyStoreInterface {
 	 *
 	 * @return bool True when a parallel retry with one key is not held back.
 	 *
-	 * @spec openspec/changes/form-destination-validator/specs/form-destination/spec.md#requirement-a-submit-must-create-the-destination-in-one-request-and-return-its-reference
+	 * @spec openspec/specs/form-destination/spec.md#requirement-a-submit-must-create-the-destination-in-one-request-and-return-its-reference
 	 */
 	public function reservationIsANoop(): bool {
 		return str_ends_with($this->locks::class, 'NoopLockingProvider') === true;
@@ -190,7 +195,7 @@ class FormIdempotencyStore implements FormIdempotencyStoreInterface {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/form-destination-validator/specs/form-destination/spec.md#requirement-a-submit-must-create-the-destination-in-one-request-and-return-its-reference
+	 * @spec openspec/specs/form-destination/spec.md#requirement-a-submit-must-create-the-destination-in-one-request-and-return-its-reference
 	 */
 	public function release(string $scope, string $key): void {
 		try {
@@ -210,7 +215,7 @@ class FormIdempotencyStore implements FormIdempotencyStoreInterface {
 	 *
 	 * @throws FormSubmitRefusedException 409 when the key was used by another subject or for another payload.
 	 *
-	 * @spec openspec/changes/form-destination-validator/specs/form-destination/spec.md#requirement-a-submit-must-create-the-destination-in-one-request-and-return-its-reference
+	 * @spec openspec/specs/form-destination/spec.md#requirement-a-submit-must-create-the-destination-in-one-request-and-return-its-reference
 	 */
 	public function answerFor(IdempotentRequest $request): ?array {
 		$entry = $this->liveEntry(scope: $request->scope, key: $request->key);
@@ -280,7 +285,7 @@ class FormIdempotencyStore implements FormIdempotencyStoreInterface {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/form-destination-validator/specs/form-destination/spec.md#requirement-a-submit-must-create-the-destination-in-one-request-and-return-its-reference
+	 * @spec openspec/specs/form-destination/spec.md#requirement-a-submit-must-create-the-destination-in-one-request-and-return-its-reference
 	 */
 	public function keep(IdempotentRequest $request, array $response): void {
 		$folder = $this->folder(create: true);
@@ -300,7 +305,7 @@ class FormIdempotencyStore implements FormIdempotencyStoreInterface {
 	 *
 	 * @return int How many were deleted, so a zero is a counted zero.
 	 *
-	 * @spec openspec/changes/form-destination-validator/specs/form-destination/spec.md#requirement-upload-tokens-must-hold-bytes-only-and-expire
+	 * @spec openspec/specs/form-destination/spec.md#requirement-upload-tokens-must-hold-bytes-only-and-expire
 	 */
 	public function purge(): int {
 		$folder = $this->folder(create: false);
@@ -377,15 +382,24 @@ class FormIdempotencyStore implements FormIdempotencyStoreInterface {
 	}//end canonical()
 
 	/**
-	 * The lock path for a scope and key: the file's own hash, under this app.
+	 * The lock path for a scope and key: the start of the file's own hash, under this app.
+	 *
+	 * Nextcloud's database locking provider (an instance without
+	 * memcache.locking) stores the path in `file_locks.key`, a 64-character
+	 * column; a longer path fails every reservation. The prefix plus 46 hex
+	 * characters (184 bits of the hash) is exactly {@see self::LOCK_PATH_LENGTH}.
 	 *
 	 * @param string $scope The form scope.
 	 * @param string $key   The key.
 	 *
-	 * @return string The lock path.
+	 * @return string The lock path, at most 64 characters.
+	 *
+	 * @spec openspec/specs/integration-time-tracker/spec.md
 	 */
 	private function lockPath(string $scope, string $key): string {
-		return 'openregister/form-submit-key/' . hash('sha256', $scope . "\0" . $key);
+		$prefix = 'openregister/idem/';
+
+		return $prefix . substr(hash('sha256', $scope . "\0" . $key), 0, (self::LOCK_PATH_LENGTH - strlen($prefix)));
 	}//end lockPath()
 
 	/**

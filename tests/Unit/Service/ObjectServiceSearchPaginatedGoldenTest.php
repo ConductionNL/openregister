@@ -45,6 +45,7 @@ use OCA\OpenRegister\Service\Object\RevertHandler;
 use OCA\OpenRegister\Service\Object\SaveObject;
 use OCA\OpenRegister\Service\Object\SaveObjects;
 use OCA\OpenRegister\Service\Object\SearchQueryHandler;
+use OCA\OpenRegister\Service\SearchMeasurement;
 use OCA\OpenRegister\Service\Object\UtilityHandler;
 use OCA\OpenRegister\Service\Object\ValidateObject;
 use OCA\OpenRegister\Service\Object\ValidationHandler;
@@ -103,9 +104,13 @@ use OCA\OpenRegister\Tests\Unit\Service\Object\Support\ObjectServiceFactory;
  * @uses \OCA\OpenRegister\Service\Object\Collaborators\ObjectStorageServices
  * @uses \OCA\OpenRegister\Service\Object\Collaborators\ObjectWriteServices
  * @uses \OCA\OpenRegister\Service\Object\PermissionCheckOptions
+ * @uses \OCA\OpenRegister\Service\Search\SearchSnippetAttacher
  *
  * @SuppressWarnings(PHPMD.CouplingBetweenObjects)
  * @SuppressWarnings(PHPMD.ExcessiveMethodLength)
+ * @uses \OCA\OpenRegister\Contract\ObjectSelection
+ * @uses \OCA\OpenRegister\Contract\SearchOptions
+ * @uses \OCA\OpenRegister\Service\SearchMeasurement
  */
 class ObjectServiceSearchPaginatedGoldenTest extends TestCase {
 
@@ -188,7 +193,7 @@ class ObjectServiceSearchPaginatedGoldenTest extends TestCase {
 		}
 
 		$expected = json_decode((string) file_get_contents(self::FIXTURE), true);
-		$this->assertSame(expected: $expected, actual: json_decode((string) json_encode($actual, JSON_UNESCAPED_SLASHES), true));
+		$this->assertSame($expected, json_decode((string) json_encode($actual, JSON_UNESCAPED_SLASHES), true));
 	}//end testScenariosMatchTheGolden()
 
 	/**
@@ -312,8 +317,8 @@ class ObjectServiceSearchPaginatedGoldenTest extends TestCase {
 			}
 		);
 		$searchQueryHandler->method('logSearchTrail')->willReturnCallback(
-			function (array $_query, int $_resultCount, int $_totalResults, float $_executionTime, string $_executionType = 'sync'): void {
-				$this->calls[] = ['trail' => $_query, 'count' => $_resultCount, 'total' => $_totalResults, 'type' => $_executionType, 'timeIsNonNegative' => $_executionTime >= 0];
+			function (array $_query, SearchMeasurement $_measured): void {
+				$this->calls[] = ['trail' => $_query, 'count' => $_measured->resultCount, 'total' => $_measured->totalResults, 'type' => $_measured->executionType, 'timeIsNonNegative' => $_measured->responseTime >= 0];
 			}
 		);
 

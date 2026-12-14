@@ -6,7 +6,7 @@
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
  * SPDX-License-Identifier: EUPL-1.2
  *
- * @spec openspec/changes/platform-provided-capabilities/specs/platform-provided-capabilities/spec.md#REQ-PPC-005
+ * @spec openspec/specs/platform-provided-capabilities/spec.md#REQ-PPC-005
  */
 
 declare(strict_types=1);
@@ -33,9 +33,9 @@ trait AdminFollowsGroups {
 	 */
 	private function adminFollowsGroups(Stub $groupManager): void {
 		$groupManager->method('isAdmin')->willReturnCallback(
-			function (string $uid) use ($groupManager): bool {
+			function (?string $uid) use ($groupManager): bool {
 				$user = $this->createStub(IUser::class);
-				$user->method('getUID')->willReturn($uid);
+				$user->method('getUID')->willReturn((string) $uid);
 
 				return in_array('admin', (array) $groupManager->getUserGroupIds($user), true);
 			}

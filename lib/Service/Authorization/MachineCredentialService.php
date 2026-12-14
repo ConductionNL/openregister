@@ -18,7 +18,7 @@
  *
  * @link https://OpenRegister.app
  *
- * @spec openspec/changes/scoped-api-tokens-machine-callers/specs/auth-system/spec.md#requirement-a-service-account-is-a-principal-owned-by-a-team-req-sat-004
+ * @spec openspec/specs/auth-system/spec.md#requirement-a-service-account-is-a-principal-owned-by-a-team-req-sat-004
  */
 
 declare(strict_types=1);
@@ -51,7 +51,7 @@ use OCP\Security\ISecureRandom;
  * second lock, for the ways in that do not need this password (single sign-on,
  * a reset).
  *
- * @spec openspec/changes/scoped-api-tokens-machine-callers/specs/auth-system/spec.md#requirement-a-service-account-is-a-principal-owned-by-a-team-req-sat-004
+ * @spec openspec/specs/auth-system/spec.md#requirement-a-service-account-is-a-principal-owned-by-a-team-req-sat-004
  */
 class MachineCredentialService {
 	/**
@@ -90,7 +90,7 @@ class MachineCredentialService {
 	 * @param IConfig       $config Keeps the marker and the account's details.
 	 * @param ISecureRandom $random Makes the password nobody learns.
 	 *
-	 * @spec openspec/changes/scoped-api-tokens-machine-callers/specs/auth-system/spec.md#requirement-a-service-account-is-a-principal-owned-by-a-team-req-sat-004
+	 * @spec openspec/specs/auth-system/spec.md#requirement-a-service-account-is-a-principal-owned-by-a-team-req-sat-004
 	 */
 	public function __construct(
 		private readonly IUserManager $users,
@@ -114,7 +114,7 @@ class MachineCredentialService {
 	 *
 	 * @throws InvalidArgumentException When a detail is missing or wrong, or the user id is taken.
 	 *
-	 * @spec openspec/changes/scoped-api-tokens-machine-callers/specs/auth-system/spec.md#requirement-a-service-account-is-a-principal-owned-by-a-team-req-sat-004
+	 * @spec openspec/specs/auth-system/spec.md#requirement-a-service-account-is-a-principal-owned-by-a-team-req-sat-004
 	 */
 	public function provision(ServiceAccountRequest $request, string $createdBy): array {
 		$this->assertComplete(request: $request);
@@ -154,7 +154,7 @@ class MachineCredentialService {
 	 *
 	 * @return bool True when the user carries the marker.
 	 *
-	 * @spec openspec/changes/scoped-api-tokens-machine-callers/specs/auth-system/spec.md#requirement-a-service-account-is-a-principal-owned-by-a-team-req-sat-004
+	 * @spec openspec/specs/auth-system/spec.md#requirement-a-service-account-is-a-principal-owned-by-a-team-req-sat-004
 	 */
 	public function isServiceAccount(string $uid): bool {
 		return $this->config->getUserValue($uid, self::APP, self::MARKER, '') === '1';
@@ -167,7 +167,7 @@ class MachineCredentialService {
 	 *
 	 * @return array<string, string> The account; empty when the user is not a service account.
 	 *
-	 * @spec openspec/changes/scoped-api-tokens-machine-callers/specs/auth-system/spec.md#requirement-a-service-account-is-a-principal-owned-by-a-team-req-sat-004
+	 * @spec openspec/specs/auth-system/spec.md#requirement-a-service-account-is-a-principal-owned-by-a-team-req-sat-004
 	 */
 	public function describe(string $uid): array {
 		if ($this->isServiceAccount(uid: $uid) === false) {
@@ -188,6 +188,20 @@ class MachineCredentialService {
 	}//end describe()
 
 	/**
+	 * The user ids of every service account on this instance.
+	 *
+	 * @return list<string> The user ids, sorted.
+	 *
+	 * @spec openspec/specs/auth-system/spec.md#requirement-an-administrator-provisions-lists-and-revokes-machine-credentials-with-a-named-owner-req-sat-007
+	 */
+	public function serviceAccounts(): array {
+		$uids = array_values(array_map('strval', $this->config->getUsersForUserValue(self::APP, self::MARKER, '1')));
+		sort($uids);
+
+		return $uids;
+	}//end serviceAccounts()
+
+	/**
 	 * The user id a name gives: the prefix, then the name in lower case with
 	 * anything but letters, digits and dashes turned into dashes.
 	 *
@@ -195,7 +209,7 @@ class MachineCredentialService {
 	 *
 	 * @return string The user id.
 	 *
-	 * @spec openspec/changes/scoped-api-tokens-machine-callers/specs/auth-system/spec.md#requirement-a-service-account-is-a-principal-owned-by-a-team-req-sat-004
+	 * @spec openspec/specs/auth-system/spec.md#requirement-a-service-account-is-a-principal-owned-by-a-team-req-sat-004
 	 */
 	public static function uidFor(string $name): string {
 		$slug = trim((string)preg_replace('/[^a-z0-9]+/', '-', strtolower(trim($name))), '-');

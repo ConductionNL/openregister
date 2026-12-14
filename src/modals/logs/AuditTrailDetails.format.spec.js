@@ -1,3 +1,4 @@
+import { showError, showSuccess } from '@nextcloud/dialogs'
 /**
  * How the audit trail details modal formats request data, field names and
  * field values, and copies the full entry to the clipboard.
@@ -7,7 +8,7 @@
  * @copyright 2026 Conduction B.V.
  */
 import AuditTrailDetails from './AuditTrailDetails.vue'
-
+jest.mock('@nextcloud/dialogs', () => ({ showError: jest.fn(), showInfo: jest.fn(), showSuccess: jest.fn() }))
 jest.mock('@nextcloud/l10n', () => ({
 	translate: (app, text) => text,
 	translatePlural: (app, one) => one,
@@ -70,7 +71,8 @@ describe('AuditTrailDetails.copyFullData', () => {
 
 	beforeEach(() => {
 		auditTrailStore.auditTrailItem = { id: 4, action: 'update' }
-		global.OC = { Notification: { showSuccess: jest.fn(), showError: jest.fn() } }
+		showSuccess.mockClear()
+		showError.mockClear()
 		Object.defineProperty(global.navigator, 'clipboard', {
 			value: { writeText: jest.fn() },
 			configurable: true,
@@ -87,14 +89,14 @@ describe('AuditTrailDetails.copyFullData', () => {
 		navigator.clipboard.writeText.mockResolvedValue()
 		await copyFullData.call(vm)
 		expect(navigator.clipboard.writeText).toHaveBeenCalledWith('{\n  "id": 4,\n  "action": "update"\n}')
-		expect(OC.Notification.showSuccess).toHaveBeenCalledWith('Full data copied to clipboard')
-		expect(OC.Notification.showError).not.toHaveBeenCalled()
+		expect(showSuccess).toHaveBeenCalledWith('Full data copied to clipboard')
+		expect(showError).not.toHaveBeenCalled()
 	})
 
 	it('reports the failure when the clipboard refuses', async () => {
 		navigator.clipboard.writeText.mockRejectedValue(new Error('denied'))
 		await copyFullData.call(vm)
-		expect(OC.Notification.showError).toHaveBeenCalledWith('Failed to copy data')
-		expect(OC.Notification.showSuccess).not.toHaveBeenCalled()
+		expect(showError).toHaveBeenCalledWith('Failed to copy data')
+		expect(showSuccess).not.toHaveBeenCalled()
 	})
 })

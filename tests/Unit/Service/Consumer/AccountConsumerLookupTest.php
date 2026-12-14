@@ -30,6 +30,8 @@ use RuntimeException;
 
 /**
  * @covers \OCA\OpenRegister\Service\Consumer\AccountConsumerLookup
+ * @uses \OCA\OpenRegister\Kernel\Contracts\Value\NamedIdentifier
+ * @uses \OCA\OpenRegister\Db\Consumer
  */
 final class AccountConsumerLookupTest extends TestCase {
 

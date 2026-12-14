@@ -15,7 +15,7 @@
  *
  * @link https://OpenRegister.app
  *
- * @spec openspec/changes/run-scoped-object-locking/specs/run-scoped-object-locking/spec.md#requirement-every-lock-a-run-holds-is-released-when-the-run-ends
+ * @spec openspec/specs/run-scoped-object-locking/spec.md#requirement-every-lock-a-run-holds-is-released-when-the-run-ends
  */
 
 declare(strict_types=1);
@@ -61,7 +61,7 @@ class RunObjectLockMapper extends QBMapper implements RunObjectLockMapperInterfa
 	 *
 	 * @throws DbException On any database failure other than the duplicate.
 	 *
-	 * @spec openspec/changes/run-scoped-object-locking/specs/run-scoped-object-locking/spec.md#requirement-every-lock-a-run-holds-is-released-when-the-run-ends
+	 * @spec openspec/specs/run-scoped-object-locking/spec.md#requirement-every-lock-a-run-holds-is-released-when-the-run-ends
 	 */
 	public function record(RunObjectLock $lock): void {
 		if ($this->insertUnlessRecorded(lock: $lock) === true) {
@@ -187,7 +187,7 @@ class RunObjectLockMapper extends QBMapper implements RunObjectLockMapperInterfa
 	 *
 	 * @return array<int, RunObjectLock> The orphaned locks.
 	 *
-	 * @spec openspec/changes/run-scoped-object-locking/specs/run-scoped-object-locking/spec.md#requirement-every-lock-a-run-holds-is-released-when-the-run-ends
+	 * @spec openspec/specs/run-scoped-object-locking/spec.md#requirement-every-lock-a-run-holds-is-released-when-the-run-ends
 	 */
 	public function findOrphaned(DateTime $now, int $limit = 100): array {
 		$byRun = $this->findNotHeldByAnActiveRun(limit: $limit);

@@ -8,7 +8,9 @@
  * table, not in a register, so the set writes it through the view service,
  * which validates its presentation and alert, and records its uuid. A view
  * belongs to one of the set's own accounts; public, others see it as well.
- * Remove deletes the views the record holds.
+ * The set writes a view as its owner, so it lands in the owner's active
+ * organisation as a view the owner saved would, not in the installing
+ * context's. Remove deletes the views the record holds.
  *
  * SPDX-License-Identifier: EUPL-1.2
  * SPDX-FileCopyrightText: 2026 Conduction B.V.
@@ -31,11 +33,8 @@ declare(strict_types=1);
 
 namespace OCA\OpenRegister\Search\Service\ExampleSet;
 
-use OCA\OpenRegister\Search\Db\ViewMapperInterface;
-use OCA\OpenRegister\Search\Service\ViewAudience;
-use OCA\OpenRegister\Search\Service\ViewDefinition;
-use OCA\OpenRegister\Search\Service\ViewEdit;
-use OCA\OpenRegister\Search\Service\ViewService;
+use OCA\OpenRegister\Kernel\Contracts\Search\ViewSeedInterface;
+use OCA\OpenRegister\Kernel\Contracts\ViewInterface;
 use OCA\OpenRegister\Service\ExampleSet\ExampleSetRow;
 use Psr\Container\ContainerInterface;
 use Throwable;
@@ -60,7 +59,7 @@ class ExampleSetViews extends ExampleSetEngineRows implements ExampleSetViewRows
 	/**
 	 * Constructor.
 	 *
-	 * @param ContainerInterface $container Hands out the view service and mapper on first use.
+	 * @param ContainerInterface $container Hands out Search's view writer on first use.
 	 *
 	 * @return void
 	 */
@@ -246,17 +245,16 @@ class ExampleSetViews extends ExampleSetEngineRows implements ExampleSetViewRows
 		$app = $row->app;
 		$key = $row->key;
 		$data = $row->data;
-		$uuid = self::uuidFor(app: $app, key: $key);
-		if ($this->exists(uuid: $uuid) === true) {
+		$uuid = ExampleSetViewIds::uuidFor(app: $app, key: $key);
+		if ($this->stored(uuid: $uuid) !== null) {
 			return $this->update(entry: ['uuid' => $uuid], row: $row);
 		}
 
 		try {
-			$view = $this->service()->create(
-				edit: $this->viewEdit(data: $data)
+			$this->owner()->run(
+				owner: (string) $data['owner'],
+				operation: fn () => $this->seeding()->seed(uuid: $uuid, data: $data)
 			);
-			$view->setUuid($uuid);
-			$this->mapper()->update($view);
 		} catch (Throwable $e) {
 			return ['error' => $e->getMessage(), 'entry' => null];
 		}
@@ -286,16 +284,25 @@ class ExampleSetViews extends ExampleSetEngineRows implements ExampleSetViewRows
 	 * @spec openspec/specs/example-sets/spec.md#requirement-a-seeded-view-keeps-its-uuid
 	 */
 	public function update(array $entry, ExampleSetRow $row): array {
-		$data = $row->data;
-		$uuid = (string) ($entry['uuid'] ?? '');
-		if ($this->exists(uuid: $uuid) === false) {
+		$data   = $row->data;
+		$uuid   = (string) ($entry['uuid'] ?? '');
+		$stored = $this->stored(uuid: $uuid);
+		if ($stored === null) {
 			return $this->write(row: $row);
 		}
 
+		$owner = (string) $data['owner'];
 		try {
-			$this->service()->revise(
-				id: $uuid,
-				edit: $this->viewEdit(data: $data)
+			if ($this->owner()->holds(view: $stored, owner: $owner) === false) {
+				// An earlier install wrote it in the installing context's organisation: write it again as its owner,
+				// under the same uuid, so the owner finds it and every link and menu entry naming it holds.
+				$this->seeding()->remove(uuid: $uuid);
+				return $this->write(row: $row);
+			}
+
+			$this->owner()->run(
+				owner: $owner,
+				operation: fn () => $this->seeding()->reseed(uuid: $uuid, data: $data)
 			);
 		} catch (Throwable $e) {
 			return ['error' => $e->getMessage(), 'entry' => null];
@@ -305,113 +312,15 @@ class ExampleSetViews extends ExampleSetEngineRows implements ExampleSetViewRows
 	}//end update()
 
 	/**
-	 * The edit a declared view's fields describe: its definition, its audience and its alert.
-	 *
-	 * A seeded view is never the owner's default.
-	 *
-	 * @param array<string, mixed> $data The row's filled fields.
-	 *
-	 * @return ViewEdit The edit.
-	 */
-	private function viewEdit(array $data): ViewEdit {
-		return new ViewEdit(
-			definition: new ViewDefinition(
-				name: (string) $data['name'],
-				description: (string) ($data['description'] ?? ''),
-				query: (array) ($data['query'] ?? []),
-				presentation: $this->optional(data: $data, field: 'presentation')
-			),
-			audience: new ViewAudience(
-				owner: (string) $data['owner'],
-				isPublic: ($data['isPublic'] ?? false) === true,
-				isDefault: false,
-				sharedWith: $this->shares(declared: ($data['sharedWith'] ?? []))
-			),
-			alert: $this->optional(data: $data, field: 'alert')
-		);
-	}//end viewEdit()
-
-	/**
-	 * The uuid a seeded view has: the same for the same app and key, on every instance and every install.
-	 *
-	 * @param string $app The app that ships the fragment.
-	 * @param string $key The view's key in the fragment.
-	 *
-	 * @return string
-	 *
-	 * @spec openspec/specs/example-sets/spec.md#requirement-a-seeded-view-keeps-its-uuid
-	 */
-	public static function uuidFor(string $app, string $key): string {
-		// NOSEMGREP: php.lang.security.weak-crypto.weak-crypto -- The hash only derives a stable identifier, not a security value.
-		$hash = md5('openregister-example-set-view:'.$app.'/'.$key);
-
-		return sprintf(
-			'%s-%s-4%s-8%s-%s',
-			substr($hash, 0, 8),
-			substr($hash, 8, 4),
-			substr($hash, 13, 3),
-			substr($hash, 17, 3),
-			substr($hash, 20, 12)
-		);
-	}//end uuidFor()
-
-	/**
-	 * Whether a view with this uuid exists.
+	 * The stored view with this uuid, whatever organisation holds it, or null.
 	 *
 	 * @param string $uuid The uuid.
 	 *
-	 * @return bool
+	 * @return ViewInterface|null
 	 */
-	private function exists(string $uuid): bool {
-		if ($uuid === '') {
-			return false;
-		}
-
-		try {
-			$this->mapper()->find(id: $uuid, _rbac: false, _multitenancy: false);
-		} catch (Throwable) {
-			return false;
-		}
-
-		return true;
-	}//end exists()
-
-	/**
-	 * An optional structured field of the view, or null when it is not declared.
-	 *
-	 * @param array<string, mixed> $data  The filled view fields.
-	 * @param string               $field The field.
-	 *
-	 * @return array<mixed>|null
-	 */
-	private function optional(array $data, string $field): ?array {
-		if (isset($data[$field]) === false) {
-			return null;
-		}
-
-		return (array) $data[$field];
-	}//end optional()
-
-	/**
-	 * The declared shares as the view stores them: `{user|group, mode}`.
-	 *
-	 * @param array<int, array<string, mixed>> $declared The checked shares.
-	 *
-	 * @return array<int, array<string, string>>
-	 */
-	private function shares(array $declared): array {
-		$out = [];
-		foreach ($declared as $share) {
-			$target = 'group';
-			if (isset($share['user']) === true) {
-				$target = 'user';
-			}
-
-			$out[]  = [$target => (string) $share[$target], 'mode' => (string) ($share['mode'] ?? 'read')];
-		}
-
-		return $out;
-	}//end shares()
+	private function stored(string $uuid): ?ViewInterface {
+		return $this->seeding()->stored(uuid: $uuid);
+	}//end stored()
 
 	/**
 	 * Whether a written view is no longer there.
@@ -423,13 +332,7 @@ class ExampleSetViews extends ExampleSetEngineRows implements ExampleSetViewRows
 	 * @spec openspec/specs/example-sets/spec.md#requirement-a-fragment-may-declare-saved-views-for-the-sets-own-accounts
 	 */
 	public function lost(array $entry): bool {
-		try {
-			$this->mapper()->find(id: (string) $entry['uuid'], _rbac: false, _multitenancy: false);
-		} catch (Throwable) {
-			return true;
-		}
-
-		return false;
+		return $this->stored(uuid: (string) $entry['uuid']) === null;
 	}//end lost()
 
 	/**
@@ -442,14 +345,14 @@ class ExampleSetViews extends ExampleSetEngineRows implements ExampleSetViewRows
 	 * @spec openspec/specs/example-sets/spec.md#requirement-remove-deletes-the-views-a-set-wrote
 	 */
 	public function revert(array $entry): string {
-		try {
-			$view = $this->mapper()->find(id: (string) $entry['uuid'], _rbac: false, _multitenancy: false);
-		} catch (Throwable) {
+		$uuid = (string) $entry['uuid'];
+		$view = $this->seeding()->stored(uuid: $uuid);
+		if ($view === null) {
 			return 'removed';
 		}
 
 		try {
-			$this->mapper()->delete($view);
+			$this->owner()->run(owner: $this->owner()->deleter(view: $view), operation: fn () => $this->seeding()->remove(uuid: $uuid));
 		} catch (Throwable) {
 			return 'failed';
 		}
@@ -458,20 +361,21 @@ class ExampleSetViews extends ExampleSetEngineRows implements ExampleSetViewRows
 	}//end revert()
 
 	/**
-	 * The view service.
+	 * The context a view is written in: as its owner.
 	 *
-	 * @return ViewService
+	 * @return ExampleSetViewOwner
 	 */
-	private function service(): ViewService {
-		return $this->container->get(ViewService::class);
-	}//end service()
+	private function owner(): ExampleSetViewOwner {
+		return new ExampleSetViewOwner(container: $this->container);
+	}//end owner()
 
 	/**
-	 * The view mapper.
+	 * Search's view writer, which builds the view edit and writes through the view service and store.
 	 *
-	 * @return ViewMapperInterface
+	 * @return ViewSeedInterface
 	 */
-	private function mapper(): ViewMapperInterface {
-		return $this->container->get(ViewMapperInterface::class);
-	}//end mapper()
+	private function seeding(): ViewSeedInterface {
+		return $this->container->get(ViewSeedInterface::class);
+	}//end seeding()
+
 }//end class

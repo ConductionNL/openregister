@@ -68,18 +68,19 @@ final class ObjectWriteConfigForm {
 	 * The form fields for `register`, `schema`.
 	 *
 	 * @return array<int, array<string, mixed>> The field descriptions.
+	 * @spec openspec/changes/archive/2026-11-30-server-hands-out-versioned-paths/tasks.md
 	 */
 	private function registerFields(): array {
 		return [
 			[
 				'key' => 'register', 'label' => $this->l10n->t('Register'), 'type' => 'select',
 				'help' => $this->l10n->t('The register the objects are written into.'),
-				'required' => true, 'optionsFrom' => '/apps/openregister/api/registers',
+				'required' => true, 'optionsFrom' => '/apps/openregister/api/v1/registers',
 			],
 			[
 				'key' => 'schema', 'label' => $this->l10n->t('Schema'), 'type' => 'select',
 				'help' => $this->l10n->t('The schema the objects are validated against. A slug is resolved within the chosen register only.'),
-				'required' => true, 'optionsFrom' => '/apps/openregister/api/schemas',
+				'required' => true, 'optionsFrom' => '/apps/openregister/api/v1/schemas',
 			],
 		];
 	}//end registerFields()

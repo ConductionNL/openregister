@@ -151,3 +151,43 @@ See ADR-076 for the general rule on where setup work belongs.
 - **WHEN** consecutive requests arrive within the cache lifetime
 - **THEN** the status MUST be served from cache
 - **AND** the appstore catalogue MUST NOT be iterated
+
+### Requirement: An update or delete event can run after the response with the state before the write
+
+When an instance defers object events (`defer_object_events=1`) and the request
+does not send `X-OpenRegister-Effects: sync`, an object's updated and deleted
+events MUST be handed to the same background job as its created event. The job
+re-reads the object by uuid, which gives only the state after the write, and a
+job argument is capped at 4,000 bytes, so the object as it was before the write
+(the old object of an update, the object a delete removed) MUST be kept in a
+table written inside the write's transaction, and the job argument MUST carry
+only its id. A write that rolls back MUST keep no snapshot and queue no job.
+
+The job MUST take the snapshot (read it and delete it), so each is used once,
+and MUST restore the acting user before it dispatches, as for the created event.
+A draft's events stay inline. When the snapshot cannot be kept (the table is not
+there yet, the insert fails) or the job cannot be queued after the commit, the
+event MUST be dispatched inline rather than lost.
+
+#### Scenario: A deferred update reaches its listeners with the old and the new object
+
+- **GIVEN** an instance with `defer_object_events=1`
+- **WHEN** an object's title is changed from "Oud" to "Nieuw"
+- **THEN** the response MUST NOT wait for the `ObjectUpdatedEvent` listeners
+- **AND** when the job runs, the listeners MUST receive the new object with
+  "Nieuw" and the old object with "Oud"
+- **AND** the snapshot row MUST be gone afterwards
+
+#### Scenario: A deferred delete reaches its listeners with the deleted object
+
+- **GIVEN** an instance with `defer_object_events=1`
+- **WHEN** an object is deleted
+- **THEN** when the job runs, the `ObjectDeletedEvent` listeners MUST receive
+  the object as it was, although it can no longer be read
+
+#### Scenario: A caller that waits gets the update event inline
+
+- **GIVEN** an instance with `defer_object_events=1`
+- **WHEN** an update is sent with `X-OpenRegister-Effects: sync`
+- **THEN** `ObjectUpdatedEvent` MUST be dispatched before the response
+- **AND** no snapshot MUST be kept

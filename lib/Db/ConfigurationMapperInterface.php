@@ -45,6 +45,8 @@ interface ConfigurationMapperInterface {
 	 *
 	 * @throws \OCP\AppFramework\Db\DoesNotExistException
 	 * @throws \OCP\AppFramework\Db\MultipleObjectsReturnedException
+	 *
+	 * @SuppressWarnings(PHPMD.BooleanArgumentFlag) An interface contract other apps implement and call by name.
 	 */
 	public function find(int $id, bool $_multitenancy = true): Configuration;
 
@@ -59,6 +61,8 @@ interface ConfigurationMapperInterface {
 	 * @return Configuration[]
 	 *
 	 * @psalm-return list<\OCA\OpenRegister\Db\Configuration>
+	 *
+	 * @SuppressWarnings(PHPMD.BooleanArgumentFlag) An interface contract other apps implement and call by name.
 	 */
 	public function findByApp(string $app, int $limit = 50, int $offset = 0, bool $systemLookup = false): array;
 
@@ -97,6 +101,8 @@ interface ConfigurationMapperInterface {
 	 * @param boolean $systemLookup When true, bypass the organisation filter.
 	 *
 	 * @return Configuration|null The configuration, or null if not found.
+	 *
+	 * @SuppressWarnings(PHPMD.BooleanArgumentFlag) An interface contract other apps implement and call by name.
 	 */
 	public function findBySourceUrl(string $sourceUrl, bool $systemLookup = false): ?Configuration;
 
@@ -183,6 +189,8 @@ interface ConfigurationMapperInterface {
 	 * @return Configuration[]
 	 *
 	 * @psalm-return list<\OCA\OpenRegister\Db\Configuration>
+	 *
+	 * @SuppressWarnings(PHPMD.BooleanArgumentFlag) An interface contract other apps implement and call by name.
 	 */
 	public function findAll(
 		?int $limit = null, ?int $offset = null, ?array $filters = [],
@@ -200,6 +208,8 @@ interface ConfigurationMapperInterface {
 	 * @psalm-return list<\OCA\OpenRegister\Db\Configuration>
 	 *
 	 * @spec exclude ADR-011 ListQuery variant of findAll(), no capability of its own
+	 *
+	 * @SuppressWarnings(PHPMD.BooleanArgumentFlag) An interface contract other apps implement and call by name.
 	 */
 	public function findListing(ListQuery $query, bool $_multitenancy = true): array;
 }//end interface

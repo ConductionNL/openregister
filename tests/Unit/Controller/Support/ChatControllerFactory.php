@@ -28,7 +28,7 @@ final class ChatControllerFactory {
 	 * @param IDBConnection $db Constructor argument.
 	 * @param LoggerInterface $logger Constructor argument.
 	 * @param IL10N $l10n Constructor argument.
-	 * @param string $userId Constructor argument.
+	 * @param string|null $userId Constructor argument.
 	 *
 	 * @return array<int, mixed>
 	 */
@@ -43,7 +43,7 @@ final class ChatControllerFactory {
 		\OCP\IDBConnection $db,
 		\Psr\Log\LoggerInterface $logger,
 		\OCP\IL10N $l10n,
-		string $userId,
+		?string $userId,
 	): array {
 		return [
 			$request,

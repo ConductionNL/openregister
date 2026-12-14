@@ -20,17 +20,19 @@
  *
  * @link https://OpenRegister.app
  *
- * @spec openspec/changes/platform-capability/specs/deep-link-registry/spec.md#requirement-the-instance-publishes-a-capability-block-with-one-block-per-claiming-app-req-pca-001
+ * @spec openspec/specs/deep-link-registry/spec.md#requirement-the-instance-publishes-a-capability-block-with-one-block-per-claiming-app-req-pca-001
  */
 
 declare(strict_types=1);
 
 namespace OCA\OpenRegister\Capabilities;
 
+use OCA\OpenRegister\Kernel\Contracts\Search\UnifiedSearchProviders;
+
 /**
  * The platform integration catalogue.
  *
- * @spec openspec/changes/platform-capability/specs/deep-link-registry/spec.md#requirement-the-instance-publishes-a-capability-block-with-one-block-per-claiming-app-req-pca-001
+ * @spec openspec/specs/deep-link-registry/spec.md#requirement-the-instance-publishes-a-capability-block-with-one-block-per-claiming-app-req-pca-001
  */
 final class PlatformIntegrations {
 
@@ -46,7 +48,7 @@ final class PlatformIntegrations {
 		'collaboration-resources' => null,
 		'comments-entity' => null,
 		'reference-provider' => \OCA\OpenRegister\Reference\ObjectReferenceProvider::class,
-		'search-provider' => \OCA\OpenRegister\Search\ObjectsProvider::class,
+		'search-provider' => UnifiedSearchProviders::OBJECTS,
 		'share-provider' => null,
 		'team-resource-provider' => null,
 		'user-migrator' => null,
@@ -57,7 +59,7 @@ final class PlatformIntegrations {
 	 *
 	 * @return array<string, bool> Integration name => on.
 	 *
-	 * @spec openspec/changes/platform-capability/specs/deep-link-registry/spec.md#requirement-the-instance-publishes-a-capability-block-with-one-block-per-claiming-app-req-pca-001
+	 * @spec openspec/specs/deep-link-registry/spec.md#requirement-the-instance-publishes-a-capability-block-with-one-block-per-claiming-app-req-pca-001
 	 */
 	public static function switches(): array {
 		return array_map(static fn (?string $implementation): bool => $implementation !== null, self::IMPLEMENTATIONS);
@@ -68,7 +70,7 @@ final class PlatformIntegrations {
 	 *
 	 * @return list<string> The names, in catalogue order.
 	 *
-	 * @spec openspec/changes/platform-capability/specs/deep-link-registry/spec.md#requirement-the-instance-publishes-a-capability-block-with-one-block-per-claiming-app-req-pca-001
+	 * @spec openspec/specs/deep-link-registry/spec.md#requirement-the-instance-publishes-a-capability-block-with-one-block-per-claiming-app-req-pca-001
 	 */
 	public static function enabled(): array {
 		return array_keys(array_filter(self::switches()));

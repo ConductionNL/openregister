@@ -267,7 +267,7 @@ class GenericActionAuthService {
 	 *
 	 * @throws \JsonException When the matrix cannot be encoded.
 	 *
-	 * @spec openspec/changes/flow-powerful-steps-need-a-right/specs/flow-engine/spec.md#requirement-the-action-rights-are-administered-and-published
+	 * @spec openspec/specs/flow-engine/spec.md#requirement-the-action-rights-are-administered-and-published
 	 */
 	public function addMissing(array $actions): array {
 		$existing = $this->getMatrix();
@@ -276,7 +276,7 @@ class GenericActionAuthService {
 			return [];
 		}
 
-		$this->setMatrix(array_merge($existing, $missing));
+		$this->setMatrix(matrix: array_merge($existing, $missing));
 		return array_map('strval', array_keys($missing));
 	}//end addMissing()
 

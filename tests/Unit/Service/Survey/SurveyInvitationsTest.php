@@ -14,7 +14,7 @@ declare(strict_types=1);
  * @author   Conduction Development Team <dev@conduction.nl>
  * @license  EUPL-1.2
  *
- * @spec openspec/changes/survey-object/specs/survey-object/spec.md#requirement-req-surv-004-an-invitation-is-fired-by-a-rule-with-a-delay-and-a-fatigue-limit
+ * @spec openspec/specs/survey-object/spec.md#requirement-req-surv-004-an-invitation-is-fired-by-a-rule-with-a-delay-and-a-fatigue-limit
  */
 
 namespace OCA\OpenRegister\Tests\Unit\Service\Survey;
@@ -37,6 +37,7 @@ use OCA\OpenRegister\Service\Survey\SurveyRules;
 use OCP\AppFramework\Utility\ITimeFactory;
 use OCP\IAppConfig;
 use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
@@ -45,9 +46,21 @@ use PHPUnit\Framework\TestCase;
  * SurveyInvitations against a frozen clock, a configurable fatigue limit and a recording write path.
  */
 #[CoversClass(SurveyInvitations::class)]
+#[CoversClass(\OCA\OpenRegister\Service\Survey\SurveyFatigueConfig::class)]
+#[CoversClass(\OCA\OpenRegister\Service\Survey\SurveyInvitationOutlets::class)]
 #[UsesClass(SurveyInvitationRequest::class)]
 #[UsesClass(SurveyRules::class)]
 #[UsesClass(FatigueLimit::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Survey\SurveyRecords::class)]
+#[UsesClass(\OCA\OpenRegister\Contract\ObjectFindTarget::class)]
+#[UsesClass(\OCA\OpenRegister\Contract\ObjectSaveOptions::class)]
+#[UsesClass(\OCA\OpenRegister\Contract\SaveActor::class)]
+#[UsesClass(\OCA\OpenRegister\Contract\SavePolicy::class)]
+#[UsesClass(\OCA\OpenRegister\Db\ObjectEntity::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Register::class)]
+#[UsesClass(\OCA\OpenRegister\Db\RegisterSchema::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Schema::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Survey\SurveyPlace::class)]
 class SurveyInvitationsTest extends TestCase {
 
 	/**
@@ -131,10 +144,8 @@ class SurveyInvitationsTest extends TestCase {
 
 		$this->invitations = new SurveyInvitations(
 			records: $this->records,
-			rules: new SurveyRules(),
-			objects: $this->objects,
-			links: $this->links,
-			appConfig: $appConfig,
+			fatigue: new \OCA\OpenRegister\Service\Survey\SurveyFatigueConfig(rules: new SurveyRules(), appConfig: $appConfig),
+			outlets: new \OCA\OpenRegister\Service\Survey\SurveyInvitationOutlets(objects: $this->objects, links: $this->links),
 			clock: $clock
 		);
 	}//end setUp()
@@ -332,9 +343,8 @@ class SurveyInvitationsTest extends TestCase {
 	 * @param string                  $reason  A fragment of the refusal.
 	 *
 	 * @return void
-	 *
-	 * @dataProvider unsendable
 	 */
+	#[DataProvider('unsendable')]
 	public function testAnUnsendableRequestIsRefusedBeforeAnyWrite(SurveyInvitationRequest $request, string $reason): void {
 		$this->links->expects($this->never())->method('mintObjectLink');
 
@@ -362,10 +372,8 @@ class SurveyInvitationsTest extends TestCase {
 
 		$invitations = new SurveyInvitations(
 			records: $records,
-			rules: new SurveyRules(),
-			objects: $this->objects,
-			links: $this->links,
-			appConfig: $this->createMock(IAppConfig::class),
+			fatigue: new \OCA\OpenRegister\Service\Survey\SurveyFatigueConfig(rules: new SurveyRules(), appConfig: $this->createMock(IAppConfig::class)),
+			outlets: new \OCA\OpenRegister\Service\Survey\SurveyInvitationOutlets(objects: $this->objects, links: $this->links),
 			clock: $clock
 		);
 

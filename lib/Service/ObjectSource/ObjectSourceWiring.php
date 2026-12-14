@@ -26,9 +26,11 @@ use OCA\OpenRegister\Service\Dbal\DatabaseIntrospectionService;
 use OCA\OpenRegister\Service\Dbal\DbalConnectionFactory;
 use OCA\OpenRegister\Service\Dbal\IntrospectionTools;
 use OCA\OpenRegister\Service\Dbal\SqlTypeMapper;
-use OCA\OpenRegister\Service\UserTaskListInterface;
+use OCA\OpenRegister\Kernel\Contracts\Core\TablesSchemaRetirementInterface;
+use OCA\OpenRegister\Kernel\Contracts\Core\UserTaskListInterface;
 use OCP\AppFramework\Bootstrap\IRegistrationContext;
 use Psr\Container\ContainerInterface;
+use OCA\OpenRegister\Kernel\Compat\DirectServiceAliases;
 
 /**
  * The wiring behind ObjectSourceRegistrar.
@@ -55,6 +57,7 @@ final class ObjectSourceWiring {
 	public const BINDINGS = [
 		TablesCatalogueInterface::class => TablesTableReader::class,
 		TablesSchemaReconcilerInterface::class => TablesSchemaSyncService::class,
+		TablesSchemaRetirementInterface::class => TablesSchemaSyncService::class,
 	];
 
 	/**
@@ -72,6 +75,7 @@ final class ObjectSourceWiring {
 		FilesObjectSourceProvider::class,
 		DeckObjectSourceProvider::class,
 		TalkObjectSourceProvider::class,
+		CommentNoteObjectSourceProvider::class,
 		FederatedObjectSourceProvider::class,
 		TablesObjectSourceProvider::class,
 		// Virtual registers (dbal-virtual-registers): external SQL databases over Doctrine DBAL.
@@ -119,11 +123,17 @@ final class ObjectSourceWiring {
 			'userSession'  => 'OCP\IUserSession',
 			'groupManager' => 'OCP\IGroupManager',
 		],
+		OrganisationPublication::class => [
+			'organisationMapper' => 'OCA\OpenRegister\Db\OrganisationMapperInterface',
+			'eventDispatcher'    => 'OCP\EventDispatcher\IEventDispatcher',
+			'logger'             => 'Psr\Log\LoggerInterface',
+		],
 		OrganisationObjectSourceProvider::class => [
 			'organisationMapper'  => 'OCA\OpenRegister\Db\OrganisationMapperInterface',
 			'actingUser'          => OrganisationActingUser::class,
 			'logger'              => 'Psr\Log\LoggerInterface',
 			'organisationService' => 'OCA\OpenRegister\Service\OrganisationService',
+			'publication'         => OrganisationPublication::class,
 		],
 		ContactsObjectSourceProvider::class => [
 			'contactsManager' => 'OCP\Contacts\IManager',
@@ -145,6 +155,13 @@ final class ObjectSourceWiring {
 			'app'         => OptionalAppBridge::class,
 			'userSession' => 'OCP\IUserSession',
 		],
+		CommentNoteObjectSourceProvider::class => [
+			'appManager'  => 'OCP\App\IAppManager',
+			'db'          => 'OCP\IDBConnection',
+			'userSession' => 'OCP\IUserSession',
+			'objects'     => \OCA\OpenRegister\Db\MagicMapper\MagicCrossTableReaderInterface::class,
+			'logger'      => 'Psr\Log\LoggerInterface',
+		],
 		// DBAL virtual registers: the connection factory only reads secrets, through the Core credential port.
 		DbalConnectionFactory::class => [
 			'credentialStore' => CredentialSecretReaderInterface::class,
@@ -159,12 +176,16 @@ final class ObjectSourceWiring {
 			'schemaMapper'   => \OCA\OpenRegister\Db\SchemaMapperInterface::class,
 			'logger'         => 'Psr\Log\LoggerInterface',
 		],
+		// The DBAL provider's read guards: the default read-only scope and SQL guard, and each
+		// source behind its own breaker, `source:{id}` (operate-load-shedding D-3).
+		DbalReadGuards::class => [
+			'breakers' => \OCA\OpenRegister\Kernel\Contracts\DependencyBreakerInterface::class,
+		],
 		DbalObjectSourceProvider::class => [
 			'sourceMapper'      => \OCA\OpenRegister\Db\SourceMapperInterface::class,
 			'connectionFactory' => DbalConnectionFactory::class,
 			'logger'            => 'Psr\Log\LoggerInterface',
-			// Each source behind its own breaker, `source:{id}` (operate-load-shedding D-3).
-			'breakers'          => \OCA\OpenRegister\Kernel\Contracts\DependencyBreakerInterface::class,
+			'guards'            => DbalReadGuards::class,
 		],
 		// Tables provider stack: a guarded reader (the sole Tables boundary), pure mappers, a schema-sync reconciler and the provider.
 		TablesUuidDeriver::class => [],
@@ -217,7 +238,7 @@ final class ObjectSourceWiring {
 		}
 
 		foreach (self::BINDINGS as $contract => $service) {
-			$context->registerServiceAlias($contract, $service);
+			DirectServiceAliases::alias(context: $context, alias: $contract, target: $service);
 		}
 	}//end register()
 
@@ -242,12 +263,16 @@ final class ObjectSourceWiring {
 	}//end build()
 
 	/**
-	 * Register the built-in object-source providers with the shared
-	 * ObjectSourceRegistry.
+	 * Install the loader that adds the built-in object-source providers to the
+	 * shared ObjectSourceRegistry.
 	 *
-	 * Runs in boot() (post-registration) because addProvider() needs the
-	 * registry instance. Guarded so one absent provider never takes the app
-	 * down — a failing provider simply won't serve its bound schemas.
+	 * Runs in boot() (post-registration) because it needs the registry
+	 * instance. boot() runs on every Nextcloud request, so the providers are
+	 * not built here: the loader runs on the registry's first read, and a
+	 * request that never reads it constructs none of them (building the
+	 * thirteen, the flow task service among them, cost ~20 ms per request).
+	 * Each provider is added independently so one absent provider never blocks
+	 * the others: a failing provider simply won't serve its bound schemas.
 	 *
 	 * @param mixed $server Server container (passed in from boot()).
 	 *
@@ -262,9 +287,24 @@ final class ObjectSourceWiring {
 			return;
 		}
 
-		// Register each built-in provider independently so one absent provider
-		// never blocks the others — a failing provider simply won't serve its
-		// bound schemas.
+		$registry->addLoader(
+			static function (ObjectSourceRegistry $registry) use ($server): void {
+				self::addBuiltinProviders(server: $server, registry: $registry);
+			}
+		);
+	}//end boot()
+
+	/**
+	 * Add every built-in provider to the registry, in order, skipping one that fails to resolve.
+	 *
+	 * @param mixed                $server   Server container (passed in from boot()).
+	 * @param ObjectSourceRegistry $registry The registry to add them to.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/changes/object-source-providers/tasks.md#5-caldav-vtodo-provider
+	 */
+	private static function addBuiltinProviders($server, ObjectSourceRegistry $registry): void {
 		foreach (self::BUILTIN_PROVIDERS as $providerClass) {
 			try {
 				$registry->addProvider($server->get($providerClass));
@@ -272,7 +312,7 @@ final class ObjectSourceWiring {
 				self::warnUnregistered(server: $server, message: '[ObjectSource] could not register ' . $providerClass . ': ' . $e->getMessage());
 			}
 		}
-	}//end boot()
+	}//end addBuiltinProviders()
 
 	/**
 	 * Log that a built-in provider could not be registered, when a logger can be resolved.

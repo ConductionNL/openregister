@@ -1,0 +1,2 @@
+- [x] kvk.json: departments in the board's wording, Thomas Akkerman without "mr."
+- [x] KvkCastTest::testTheCastCarriesTheTeamTodayLines

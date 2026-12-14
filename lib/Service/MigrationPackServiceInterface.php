@@ -27,6 +27,7 @@ use OCA\OpenRegister\Exception\BuiltinPackSlugLockedException;
 use OCA\OpenRegister\Exception\InvalidPackDefinitionException;
 use OCA\OpenRegister\Exception\PackChangedException;
 use OCA\OpenRegister\Exception\PackSlugExistsException;
+use OCA\OpenRegister\Kernel\Contracts\Configuration\BuiltinMigrationPacksInterface;
 use OCA\OpenRegister\Service\MigrationPack\MappingEngine;
 use OCA\OpenRegister\Service\MigrationPack\MigrationPackImportResult;
 use OCA\OpenRegister\Service\MigrationPack\PackRevision;
@@ -35,7 +36,7 @@ use OCP\AppFramework\Db\DoesNotExistException;
 /**
  * Stores, validates, previews and imports migration pack definitions.
  */
-interface MigrationPackServiceInterface {
+interface MigrationPackServiceInterface extends BuiltinMigrationPacksInterface {
 
 	/**
 	 * List every stored migration pack.
@@ -204,7 +205,7 @@ interface MigrationPackServiceInterface {
 	 *
 	 * @throws InvalidPackDefinitionException When the definition is structurally invalid.
 	 *
-	 * @spec openspec/changes/migration-pack-editor-ui/specs/migration-mapping-packs/spec.md#requirement-pack-changes-must-be-limited-to-administrators-and-logged
+	 * @spec openspec/changes/archive/2026-12-05-migration-pack-editor-ui/specs/migration-mapping-packs/spec.md#requirement-pack-changes-must-be-limited-to-administrators-and-logged
 	 */
 	public function importDefinition(array $definition, ?string $ownerUid = null): MigrationPackImportResult;
 }//end interface

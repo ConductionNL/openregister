@@ -23,7 +23,7 @@ declare(strict_types=1);
 
 // phpcs:disable CustomSniffs.Functions.NamedParameters.RequireNamedParameters -- PHPUnit assertion helpers use positional args.
 
-namespace Unit\Service\Schemas;
+namespace OCA\OpenRegister\Tests\Unit\Service\Schemas;
 
 use OCA\OpenRegister\Service\Schemas\PropertyVocabularyException;
 use OCA\OpenRegister\Service\Schemas\RequiredWhenDeclaration;
@@ -34,7 +34,7 @@ use PHPUnit\Framework\TestCase;
  * @covers \OCA\OpenRegister\Service\Schemas\RequiredWhenDeclaration
  * @uses   \OCA\OpenRegister\Service\Schemas\PropertyVocabularyException
  *
- * @spec openspec/changes/modelling-required-when-enforced/specs/object-lifecycle/spec.md
+ * @spec openspec/specs/object-lifecycle/spec.md
  */
 class RequiredWhenDeclarationTest extends TestCase {
 

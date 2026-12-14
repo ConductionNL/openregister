@@ -9,7 +9,7 @@
 
 declare(strict_types=1);
 
-namespace Unit\Service\Object;
+namespace OCA\OpenRegister\Tests\Unit\Service\Object;
 
 use OCA\OpenRegister\Db\MagicMapper;
 use OCA\OpenRegister\Db\ObjectEntity;
@@ -82,10 +82,27 @@ use Throwable;
  * @uses \OCA\OpenRegister\Service\Object\Permission\PermissionDerivedGrantServices
  * @uses \OCA\OpenRegister\Service\Object\Permission\PermissionGrantServices
  * @uses \OCA\OpenRegister\Service\Object\Permission\PermissionRuleServices
+ * @uses \OCA\OpenRegister\Service\Object\Permission\PermissionScopeServices
+ * @uses \OCA\OpenRegister\Service\Object\Permission\PermissionPartyServices
  * @uses \OCA\OpenRegister\Service\Rbac\DenyQuestion
  * @uses \OCA\OpenRegister\Service\Rbac\McpScope
  * @uses \OCA\OpenRegister\Db\SchemaMapper\SchemaAnnotation
  * @uses \OCA\OpenRegister\Service\Rbac\UndecidablePosture
+ * @uses \OCA\OpenRegister\Service\Authorization\AuthorizationBlock
+ * @uses \OCA\OpenRegister\Service\AppPrincipalContext
+ * @uses \OCA\OpenRegister\Service\Confidentiality\ConfidentialityReadGate
+ * @uses \OCA\OpenRegister\Service\ObjectAction\ObjectActionWriteElevation
+ * @uses \OCA\OpenRegister\Service\Rbac\AuthorizationRuleEvaluator
+ * @uses \OCA\OpenRegister\Service\Rbac\BreakGlassDeclaration
+ * @uses \OCA\OpenRegister\Service\Rbac\GrantLookup
+ * @uses \OCA\OpenRegister\Service\Rbac\PartyRoleSlotResolver
+ * @uses \OCA\OpenRegister\Service\Rbac\TokenGrantNarrower
+ * @uses   \OCA\OpenRegister\Kernel\Contracts\AdministratorCheck
+ * @uses \OCA\OpenRegister\Service\Rbac\NarrowedAuthorization
+ * @uses \OCA\OpenRegister\Service\Rbac\PartyRoleSlots
+ * @uses \OCA\OpenRegister\Db\MagicMapper\StatisticsScope
+ * @uses \OCA\OpenRegister\Kernel\Contracts\ListQuery
+ * @uses \OCA\OpenRegister\Notifications\Service\Notification\RuleReachRecorder
  */
 class PermissionHandlerDecisionFlowGoldenTest extends TestCase {
 
@@ -492,6 +509,50 @@ class PermissionHandlerDecisionFlowGoldenTest extends TestCase {
 		$open = $this->newHandler(['block' => ['update' => ['editors']]]);
 		$this->assertSame([], $open->getReadableByUsers($object), 'no read rule is still no targeted list');
 	}//end testAnOwnerOnlyReadTargetsTheOwnerAlone()
+
+	/**
+	 * A read open to every signed-in user has no targeted list, like `public`; a named group still targets.
+	 *
+	 * `authenticated` is not a Nextcloud group. Resolved as one it had no members, so the
+	 * list held the owner alone and a watcher who could read the object was dropped as
+	 * having lost read on the first notification.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/changes/archive/2026-12-05-notifications-new-notes-and-referrers/tasks.md
+	 */
+	public function testAnAuthenticatedReadIsABroadcastNotTheOwnerAlone(): void {
+		$object = $this->bulkObject('r', ['owner' => 'carol', 'schema' => '5']);
+
+		$authenticated = $this->newHandler(['block' => ['read' => ['authenticated']]]);
+		$this->assertSame([], $authenticated->getReadableByUsers($object));
+
+		$withGroup = $this->newHandler(['block' => ['read' => ['editors', 'authenticated']]]);
+		$this->assertSame([], $withGroup->getReadableByUsers($object), 'authenticated beside a group still admits every signed-in user');
+
+		$group = $this->newHandler(['block' => ['read' => ['editors']]]);
+		$this->assertSame(['alice', 'bob', 'carol'], $group->getReadableByUsers($object), 'control: a named group still targets its members and the owner');
+	}//end testAnAuthenticatedReadIsABroadcastNotTheOwnerAlone()
+
+	/**
+	 * Only a schema that resolves and names no reader groups reads as open.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/realtime-updates/spec.md
+	 */
+	public function testReadsAreOpenOnlyForAnUnrestrictedSchema(): void {
+		$object = $this->bulkObject('r', ['owner' => 'carol', 'schema' => '5']);
+
+		$this->assertTrue($this->newHandler(['block' => ['update' => ['editors']]])->readsAreOpen($object), 'no read rule');
+		$this->assertTrue($this->newHandler(['block' => ['read' => ['authenticated']]])->readsAreOpen($object), 'every signed-in user');
+		$this->assertFalse($this->newHandler(['block' => ['read' => ['editors']]])->readsAreOpen($object), 'a named group');
+		$this->assertFalse($this->newHandler(['block' => ['read' => ['@creator']]])->readsAreOpen($object), 'owner only');
+		$this->assertFalse($this->newHandler(['broken registers' => true])->readsAreOpen($object), 'unresolvable stays closed');
+
+		$noSchema = $this->bulkObject('r', ['owner' => 'carol', 'schema' => null]);
+		$this->assertFalse($this->newHandler(['block' => ['update' => ['editors']]])->readsAreOpen($noSchema), 'no schema');
+	}//end testReadsAreOpenOnlyForAnUnrestrictedSchema()
 
 	/**
 	 * Every case.

@@ -22,6 +22,7 @@ declare(strict_types=1);
 
 namespace OCA\OpenRegister\Listener;
 
+
 /**
  * The batch mode of NotifyPushListener, as the import path drives it.
  *
@@ -33,6 +34,18 @@ namespace OCA\OpenRegister\Listener;
  * @spec openspec/changes/add-live-updates/tasks.md#task-4
  */
 final class NotifyPushBatch implements NotifyPushBatchInterface {
+
+	/**
+	 * Constructor.
+	 *
+	 * @param CollectionHint $hint Sends the flushed collection hints to the recently active users.
+	 *
+	 * @spec openspec/specs/realtime-updates/spec.md
+	 */
+	public function __construct(
+		private readonly CollectionHint $hint=new CollectionHint(),
+	) {
+	}//end __construct()
 
 	/**
 	 * Enable or disable batch mode.
@@ -73,7 +86,7 @@ final class NotifyPushBatch implements NotifyPushBatchInterface {
 	}//end addBatchedCollection()
 
 	/**
-	 * Emit one collection event per accumulated (register, schema) pair and clear state.
+	 * Emit one collection event per accumulated (register, schema) pair, to each recently active user, and clear state.
 	 *
 	 * @param object $queue Resolved IQueue instance.
 	 *
@@ -82,6 +95,6 @@ final class NotifyPushBatch implements NotifyPushBatchInterface {
 	 * @spec openspec/specs/realtime-updates/spec.md
 	 */
 	public function flushBatch(object $queue): void {
-		NotifyPushListener::flushBatch(queue: $queue);
+		NotifyPushListener::flushBatch(queue: $queue, hint: $this->hint);
 	}//end flushBatch()
 }//end class

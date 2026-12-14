@@ -15,7 +15,7 @@
  *
  * @link https://OpenRegister.app
  *
- * @spec openspec/changes/migrate-run-between-versions/specs/flow-definition-versioning/spec.md
+ * @spec openspec/specs/flow-definition-versioning/spec.md
  */
 
 declare(strict_types=1);
@@ -29,7 +29,7 @@ use OCA\OpenRegister\Service\Flow\Timer\FlowTimerService;
  * The timer mapper and timer service FlowRunMigrationService moves a run's
  * open timers with.
  *
- * @spec openspec/changes/migrate-run-between-versions/specs/flow-definition-versioning/spec.md
+ * @spec openspec/specs/flow-definition-versioning/spec.md
  */
 final class FlowRunMigrationTimers {
 	/**
@@ -38,7 +38,7 @@ final class FlowRunMigrationTimers {
 	 * @param FlowTimerMapperInterface  $timers       Open timers of a run.
 	 * @param FlowTimerService $timerService Supersession.
 	 *
-	 * @spec openspec/changes/migrate-run-between-versions/specs/flow-definition-versioning/spec.md
+	 * @spec openspec/specs/flow-definition-versioning/spec.md
 	 */
 	public function __construct(
 		public readonly FlowTimerMapperInterface $timers,

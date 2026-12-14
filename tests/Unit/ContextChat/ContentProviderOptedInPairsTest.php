@@ -31,7 +31,7 @@ use OCA\OpenRegister\Db\Schema;
 use OCA\OpenRegister\Db\SchemaCatalog;
 use OCA\OpenRegister\Db\SchemaMapper;
 use OCA\OpenRegister\Mcp\Listener\ContextChatSubmissionListener;
-use OCA\OpenRegister\Service\DeepLinkRegistryService;
+use OCA\OpenRegister\Kernel\Contracts\Core\AppDeepLinksInterface;
 use OCP\IURLGenerator;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
@@ -63,7 +63,7 @@ class ContentProviderOptedInPairsTest extends TestCase {
 		$this->provider = new ContentProvider(
 			$this->createMock(ContextChatSubmissionListener::class),
 			new SchemaCatalog($this->registerMapper, $this->schemaMapper, $this->createMock(MagicMapper::class)),
-			new ContentProviderLinks($this->createMock(DeepLinkRegistryService::class), $this->createMock(IURLGenerator::class)),
+			new ContentProviderLinks($this->createMock(AppDeepLinksInterface::class), $this->createMock(IURLGenerator::class)),
 			$this->logger
 		);
 	}

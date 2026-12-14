@@ -48,8 +48,7 @@ use OCA\OpenRegister\Db\ObjectEntity;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindOptions;
 use OCA\OpenRegister\Service\CaseTokenIssuance;
 use OCA\OpenRegister\Service\CaseTokenService;
-use OCA\OpenRegister\Notifications\Service\Timeline\PublicTimeline;
-use OCA\OpenRegister\Notifications\Service\Timeline\PublicTimelineInterface;
+use OCA\OpenRegister\Kernel\Contracts\Notifications\ObjectTimelineInterface;
 use OCA\OpenRegister\Service\CaseTokenTarget;
 use OCP\IURLGenerator;
 use OCP\IUser;
@@ -312,9 +311,9 @@ class CaseTokenServiceTest extends TestCase {
 			'occurredAt' => '2026-05-04T09:12:00+02:00',
 		]];
 
-		$reader = $this->createMock(PublicTimeline::class);
+		$reader = $this->createMock(ObjectTimelineInterface::class);
 		$reader->expects($this->once())
-			->method('forObject')
+			->method('publicEntries')
 			->with(
 				$this->callback(static fn (ObjectEntity $object): bool => $object->getUuid() === 'obj-1'),
 				50
@@ -331,7 +330,7 @@ class CaseTokenServiceTest extends TestCase {
 			logger: $this->createMock(LoggerInterface::class),
 			container: $this->buildContainer([
 				'OCA\\OpenRegister\\Service\\ObjectService' => $this->buildObjectService(['title' => 'Public View']),
-				PublicTimelineInterface::class => $reader,
+				ObjectTimelineInterface::class => $reader,
 			]),
 		);
 
@@ -710,14 +709,14 @@ class CaseTokenServiceTest extends TestCase {
 				return ['title' => 'Plain object'];
 			}//end renderEntity()
 		};
-		$timeline = $this->createMock(PublicTimelineInterface::class);
+		$timeline = $this->createMock(ObjectTimelineInterface::class);
 		$timeline->expects($this->never())->method($this->anything());
 
 		$service = $this->resolvingService(
 			$this->buildContainer(
 				[
 					'OCA\\OpenRegister\\Service\\ObjectService' => $objectService,
-					PublicTimelineInterface::class => $timeline,
+					ObjectTimelineInterface::class => $timeline,
 				]
 			),
 			$this->createMock(LoggerInterface::class)

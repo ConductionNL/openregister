@@ -2,13 +2,13 @@
  * The Tables page's personal lenses as list query params
  * (record-star-follow-and-unread-on-screen, task 3.1).
  *
- * @spec openspec/changes/record-star-follow-and-unread-on-screen/tasks.md
+ * @spec openspec/changes/archive/2026-12-05-record-star-follow-and-unread-on-screen/tasks.md
  * @license EUPL-1.2
  * @copyright 2026 Conduction B.V.
  */
 import { lensSearchParams, TABLE_LENSES } from './personalLensQuery.js'
 
-const CLEARED = { page: 1, _watching: null, _recent: null, _unread: null }
+const CLEARED = { _page: 1, _watching: null, _recent: null, _unread: null }
 
 describe('lensSearchParams', () => {
 	it('offers Following, Recent and Unread in that order', () => {

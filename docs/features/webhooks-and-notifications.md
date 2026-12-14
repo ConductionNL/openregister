@@ -101,6 +101,23 @@ POST   /api/webhooks/{id}/retry/{logId}      Manually retry a failed delivery
 GET    /api/webhooks/events                  List all available event types
 ```
 
+### Webhooks a person owns
+
+Webhooks are not only for administrators. A person who holds the right `webhook.own` can make their own webhooks, for the records they can read. An administrator grants the right per group in **Administration settings, Access, Action rights**. Out of the box only the `admin` group holds it.
+
+An owned webhook is narrower than an administrator's:
+
+- It subscribes to object created, updated and deleted events only, and names at least one of them.
+- It names one register in `filters.register` and one or more schemas in `filters.schema`, all of which its owner can read.
+- It cannot set `interceptRequests` or `allowPrivateTargets`, and it never reaches the instance's own network: a loopback or private address is refused at delivery.
+- One person has at most 20 (the app config `webhookOwnerMax`).
+
+What it delivers is what its owner may see. The object is read again as the owner at delivery time, a property the owner cannot read is left out, the old object of an update is not sent, and a deleted object is sent as identifiers only. If the owner loses the right, is disabled or is deleted, their webhooks stop.
+
+The owner sees and manages only their own webhooks on the same page as the administrator, under **Integration, Webhooks**. Another person's webhook answers 404, and a person without the right gets 403 on the list.
+
+![A person's own webhook on the Webhooks page](owned-webhooks-owner-view.png)
+
 ## In-App Notifications
 
 OpenRegister integrates with Nextcloud's `INotificationManager` for user-facing in-app notifications:
@@ -125,6 +142,7 @@ Rules live on the schema under `configuration['x-openregister-notifications']`. 
 |----------------|-----------|
 | `created` | Object created. |
 | `updated` | Object updated. |
+| `deleted` | Object deleted, by a normal (soft) delete or a permanent one. Fires once per delete, at the moment of the delete, with the object as it was before it, so recipients and the subject are read from that. The dispatch context carries `soft`: true while the object can still be restored. A purge of an object that was soft-deleted earlier fires it again with `soft` false. |
 | `transition` | Object transitioned via the lifecycle state machine. Optional `trigger.action` filters to a specific action. |
 | `scheduled` | Periodic. Requires `trigger.intervalSec >= 60`. The 60s `ScheduledNotificationJob` iterates the schema, optionally narrowed by `trigger.filter` (flat equality, relative-date and inequality operators — see below), and dispatches **at most once per object per dedup fingerprint** until the watched fields change (see *Scheduled trigger filters & per-object dedup* below). |
 | `threshold` | Aggregation crossed a threshold. Requires `trigger.aggregation` (declared on the same schema), `trigger.op` ∈ `[gt, gte, lt, lte, eq, ne]`, and `trigger.value`. `AggregationThresholdListener` re-runs the aggregation on object-write events and dispatches once per below→above transition. |
@@ -504,4 +522,4 @@ browser closed there is only one source, so no suppression is needed.
 - [Event-Driven Architecture](event-driven-architecture.md) — all mutations dispatch events consumed by `WebhookEventListener`
 - [Workflow Automation](workflow-automation.md) — schema hooks also trigger on object events
 - [Real-Time Updates](realtime-updates.md) — SSE provides in-browser realtime (no polling)
-- [Access Control (RBAC)](access-control.md) — webhooks are organisation-scoped
+- [Access Control (RBAC)](../Features/access-control.md) — webhooks are organisation-scoped

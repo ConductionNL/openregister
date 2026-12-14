@@ -2,7 +2,7 @@
 	<NcAppContent>
 		<div class="viewContainer">
 			<QualityPageFrame
-				:title="t('openregister', 'Data Quality')"
+				:title="t('openregister', 'Data quality')"
 				:description="t('openregister', 'Review score distribution and the lowest-quality objects for a register and schema.')"
 				:selectDescription="t('openregister', 'Choose a register and schema above to see its quality statistics.')"
 				:empty="isEmpty"
@@ -141,7 +141,11 @@ export default {
 		 * @spec openspec/specs/mdm-frontend/spec.md
 		 */
 		histogram() {
-			return this.qualityStats.histogram ?? []
+			// The stats endpoint answers each tenth as `{min, max, count}`;
+			// the chart and the table draw the count.
+			return (this.qualityStats.histogram ?? []).map(
+				(bucket) => Number((bucket !== null && typeof bucket === 'object') ? (bucket.count ?? 0) : bucket),
+			)
 		},
 
 		/**

@@ -24,9 +24,11 @@ declare(strict_types=1);
 
 namespace OCA\OpenRegister\Service\Archival;
 
-use OCA\OpenRegister\Db\MagicMapperInterface;
+use OCA\OpenRegister\Db\MagicMapper\RelationBatchLookup;
 use OCA\OpenRegister\Db\ObjectEntity;
 use OCA\OpenRegister\Db\SchemaMapperInterface;
+use OCA\OpenRegister\Kernel\Contracts\Core\ObjectReaderInterface;
+use OCA\OpenRegister\Kernel\Contracts\RegisterSchemaRef;
 use Throwable;
 
 /**
@@ -70,13 +72,13 @@ class LinkedRetentionConflictFinder {
 	/**
 	 * Constructor.
 	 *
-	 * @param MagicMapperInterface        $objects    Reads linked records, outgoing in one batch, incoming per schema.
+	 * @param ObjectReaderInterface       $objects    Reads linked records, outgoing in one batch, incoming per schema.
 	 * @param SchemaMapperInterface       $schemas    Reads a linked record's archive configuration.
 	 * @param LegalHoldService            $holds      Says whether a retention block carries an active hold.
 	 * @param ArchiveActionDateCalculator $dates      Says which derivation methods follow a relation.
 	 */
 	public function __construct(
-		private readonly MagicMapperInterface $objects,
+		private readonly ObjectReaderInterface $objects,
 		private readonly SchemaMapperInterface $schemas,
 		private readonly LegalHoldService $holds,
 		private readonly ArchiveActionDateCalculator $dates,
@@ -137,23 +139,86 @@ class LinkedRetentionConflictFinder {
 		}
 
 		foreach ($referencing as $source) {
-			$found = $this->objects->findByRelationBatchInSchema(
-				$uuids,
-				(int) $source->schema->getId(),
-				$source->registerId,
-				$source->fieldName,
-				$source->additionalFieldNames
+			$found = $this->objects->findByRelationBatchIn(
+				ref: new RegisterSchemaRef(register: $source->registerId, schema: (int) $source->schema->getId()),
+				lookup: new RelationBatchLookup(uuids: $uuids, fieldName: $source->fieldName, additionalFieldNames: $source->additionalFieldNames)
 			);
 			foreach ($found as $linked) {
 				$this->archives[(string) $source->schema->getId()] = $source->schema->getArchive();
-				foreach (array_intersect($uuids, $this->relationUuids(object: $linked)) as $target) {
+				foreach (array_intersect($uuids, $this->pointedAt(linked: $linked, source: $source)) as $target) {
 					$byEntry[$target][(string) $linked->getUuid()] = $linked;
 				}
 			}
 		}
 
-		return array_map(static fn (array $links): array => array_values($links), $byEntry);
+		return $this->withFullRecords(byEntry: $byEntry, onList: $uuids);
 	}//end incomingLinks()
+
+	/**
+	 * The incoming links with each record read in full, in one batch.
+	 *
+	 * The row the relation query hands back is not the whole record: on a
+	 * magic table it comes without the retention block, and a link judged on
+	 * an empty retention reads as `linked-date-unknown` when it is in fact
+	 * kept permanently. The outgoing side already reads its links through
+	 * findMultiple(); the incoming side does the same, and keeps the row it
+	 * has for a record the batch does not return.
+	 *
+	 * @param array<string, array<string, ObjectEntity>> $byEntry The links, by entry uuid and then by link uuid.
+	 * @param array<int, string>                         $onList  The entries' uuids: links on the list are not read again.
+	 *
+	 * @return array<string, array<int, ObjectEntity>>
+	 *
+	 * @spec openspec/changes/retention-linked-destruction-conflict/specs/archival-destruction-workflow/spec.md#requirement-a-destruction-list-names-the-linked-records-its-entries-clash-with
+	 */
+	private function withFullRecords(array $byEntry, array $onList): array {
+		// A link on the list itself is dropped afterwards; it needs no read.
+		$uuids = array_diff_key($this->linkUuids(byEntry: $byEntry), array_fill_keys($onList, true));
+		$full  = $this->byUuid(records: $this->loaded(uuids: array_keys($uuids)));
+
+		$result = [];
+		foreach ($byEntry as $target => $links) {
+			foreach ($links as $uuid => $row) {
+				$result[$target][] = ($full[(string) $uuid] ?? $row);
+			}
+		}
+
+		return $result;
+	}//end withFullRecords()
+
+	/**
+	 * The uuids of every link, as keys.
+	 *
+	 * @param array<string, array<string, ObjectEntity>> $byEntry The links, by entry uuid and then by link uuid.
+	 *
+	 * @return array<string, bool>
+	 */
+	private function linkUuids(array $byEntry): array {
+		$uuids = [];
+		foreach ($byEntry as $links) {
+			foreach (array_keys($links) as $uuid) {
+				$uuids[(string) $uuid] = true;
+			}
+		}
+
+		return $uuids;
+	}//end linkUuids()
+
+	/**
+	 * Records keyed by their uuid.
+	 *
+	 * @param array<int, ObjectEntity> $records The records.
+	 *
+	 * @return array<string, ObjectEntity>
+	 */
+	private function byUuid(array $records): array {
+		$full = [];
+		foreach ($records as $record) {
+			$full[(string) $record->getUuid()] = $record;
+		}
+
+		return $full;
+	}//end byUuid()
 
 	/**
 	 * The records with the given uuids, in one batch.
@@ -167,7 +232,9 @@ class LinkedRetentionConflictFinder {
 			return [];
 		}
 
-		return $this->objects->findMultiple($uuids);
+		// Every stored column: the plain batch fills only the name, register,
+		// schema and data, and a conflict is decided on the retention block.
+		return $this->objects->findStoredAcrossAllMagicTables(uuids: $uuids);
 	}//end loaded()
 
 	/**
@@ -243,17 +310,40 @@ class LinkedRetentionConflictFinder {
 			return self::DERIVES_DATE;
 		}
 
-		$linkedDate = ($retention['archiefactiedatum'] ?? null);
+		return $this->dateKind(linkedDate: ($retention['archiefactiedatum'] ?? null), entryDate: $entryDate);
+	}//end kindOf()
+
+	/**
+	 * Which conflict the archive dates make: the link's date is unknown, or later than the entry's.
+	 *
+	 * @param mixed $linkedDate The linked record's archive date.
+	 * @param mixed $entryDate  The entry's archive date.
+	 *
+	 * @return string|null The kind, or null when the dates are no conflict.
+	 */
+	private function dateKind(mixed $linkedDate, mixed $entryDate): ?string {
 		if (is_string($linkedDate) === false || $linkedDate === '') {
 			return self::DATE_UNKNOWN;
 		}
 
-		if (is_string($entryDate) === true && $entryDate !== '' && strtotime($linkedDate) > strtotime($entryDate)) {
+		if ($this->outlives(linkedDate: $linkedDate, entryDate: $entryDate) === true) {
 			return self::KEPT_LONGER;
 		}
 
 		return null;
-	}//end kindOf()
+	}//end dateKind()
+
+	/**
+	 * Whether the linked record's archive date lies after the entry's known one.
+	 *
+	 * @param string $linkedDate The linked record's archive date.
+	 * @param mixed  $entryDate  The entry's archive date.
+	 *
+	 * @return bool
+	 */
+	private function outlives(string $linkedDate, mixed $entryDate): bool {
+		return is_string($entryDate) === true && $entryDate !== '' && strtotime($linkedDate) > strtotime($entryDate);
+	}//end outlives()
 
 	/**
 	 * Whether a linked record's schema derives its date through a relation that points at the entry.
@@ -275,7 +365,7 @@ class LinkedRetentionConflictFinder {
 			return false;
 		}
 
-		$value = (($linked->getObject() ?? [])[$relation] ?? null);
+		$value = ($linked->getObject()[$relation] ?? null);
 		$pointed = array_map('strval', (array) $value);
 
 		return in_array((string) $entry->getUuid(), $pointed, true);
@@ -303,6 +393,57 @@ class LinkedRetentionConflictFinder {
 
 		return $this->archives[$schemaId];
 	}//end archiveOf()
+
+	/**
+	 * The uuids a record found for a referencing schema points at.
+	 *
+	 * The batched query selects the record BY the referencing fields, and the
+	 * record it hands back does not always carry its relations column (a
+	 * magic-table row hydrated by that query comes back with it empty), so the
+	 * values of those same fields are read as well as the relations. Without
+	 * them a decision found because its `zaak` names the case was then matched
+	 * to no entry, and the list showed no conflict.
+	 *
+	 * @param ObjectEntity      $linked The record the query returned.
+	 * @param ReferencingSchema $source The schema and the fields it was found through.
+	 *
+	 * @return array<int, string>
+	 *
+	 * @spec openspec/changes/retention-linked-destruction-conflict/specs/archival-destruction-workflow/spec.md#requirement-a-destruction-list-names-the-linked-records-its-entries-clash-with
+	 */
+	private function pointedAt(ObjectEntity $linked, ReferencingSchema $source): array {
+		$uuids = array_fill_keys($this->relationUuids(object: $linked), true);
+		$data  = $linked->getObject();
+		foreach ([$source->fieldName, ...$source->additionalFieldNames] as $field) {
+			foreach ((array) ($data[$field] ?? []) as $value) {
+				$uuid = $this->referencedUuid(value: $value);
+				if ($uuid !== null) {
+					$uuids[$uuid] = true;
+				}
+			}
+		}
+
+		return array_keys($uuids);
+	}//end pointedAt()
+
+	/**
+	 * The uuid one field value references: the value itself, or the `uuid` or `id` of an object.
+	 *
+	 * @param mixed $value The field value.
+	 *
+	 * @return string|null The uuid, or null when the value names none.
+	 */
+	private function referencedUuid(mixed $value): ?string {
+		if (is_array($value) === true) {
+			$value = ($value['uuid'] ?? $value['id'] ?? null);
+		}
+
+		if (is_string($value) === true && $value !== '') {
+			return $value;
+		}
+
+		return null;
+	}//end referencedUuid()
 
 	/**
 	 * The uuids an object's relations column holds.

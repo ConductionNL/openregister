@@ -82,6 +82,11 @@ class GraphQLController extends Controller {
 	 * @spec openspec/specs/graphql-api/spec.md
 	 *
 	 * @spec openspec/changes/retrofit-2026-05-24-b-ctrl-graphql-rt-dash/tasks.md#task-1
+	 *
+	 * @no-admin-idor-exempt Guarded at resolve time: every resolver reads through the GraphQL context's PermissionHandler (schema-level RBAC,
+	 *   openspec graphql-api 'GraphQL must enforce schema-level RBAC via PermissionHandler') and row-level RBAC + multitenancy,
+	 *   with governed properties described only to callers who may read them; an anonymous caller gets what public read rules
+	 *   allow. Only type generation (SchemaGenerator::loadSchemas) reads schema definitions unscoped, which is schema metadata.
 	 */
 	#[AnonRateLimit(limit: 30, period: 60)]
 	#[UserRateLimit(limit: 240, period: 60)]
@@ -186,7 +191,7 @@ class GraphQLController extends Controller {
 	 *
 	 * @spec openspec/changes/retrofit-2026-05-24-b-ctrl-graphql-rt-dash/tasks.md#task-2
 	 *
-	 * @spec openspec/changes/api-explorer-in-the-app/tasks.md#task-1.2
+	 * @spec openspec/changes/archive/2026-12-05-api-explorer-in-the-app/tasks.md#task-1.2
 	 */
 	public function explorer(): TemplateResponse {
 		$response = new TemplateResponse(appName: AppIdentity::APP_ID, templateName: 'graphqlExplorer', params: []);
@@ -200,7 +205,7 @@ class GraphQLController extends Controller {
 	 *
 	 * @return ContentSecurityPolicy
 	 *
-	 * @spec openspec/changes/api-explorer-in-the-app/tasks.md#task-1.2
+	 * @spec openspec/changes/archive/2026-12-05-api-explorer-in-the-app/tasks.md#task-1.2
 	 */
 	private function explorerPolicy(): ContentSecurityPolicy {
 		$csp = new ContentSecurityPolicy();

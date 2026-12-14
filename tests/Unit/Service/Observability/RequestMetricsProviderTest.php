@@ -53,7 +53,7 @@ final class RequestMetricsProviderTest extends TestCase {
 
 		$metrics = $this->provider(store: $store)->metrics();
 
-		$this->assertSame(['requests_total', 'request_duration_seconds', 'errors_total'], array_map(static fn (MetricSample $m): string => $m->name, $metrics));
+		$this->assertSame(['requests_total', 'request_duration_seconds', 'errors_total', 'db_query_duration_seconds', 'db_slow_queries_total'], array_map(static fn (MetricSample $m): string => $m->name, $metrics));
 		$this->assertSame('counter', $metrics[0]->type);
 		$this->assertSame(
 			[
@@ -143,17 +143,113 @@ final class RequestMetricsProviderTest extends TestCase {
 		$logger->expects($this->once())->method('warning')->with($this->stringContains('request metrics unavailable'));
 
 		$metrics = $this->provider(store: $store, logger: $logger)->metrics();
-		$this->assertSame(['errors_total'], array_map(static fn (MetricSample $m): string => $m->name, $metrics));
+		$this->assertSame(['errors_total', 'db_query_duration_seconds', 'db_slow_queries_total'], array_map(static fn (MetricSample $m): string => $m->name, $metrics));
 
 		$broken = $this->createMock(RequestMetricsStore::class);
 		$broken->method('requestTotals')->willReturn([]);
 		$broken->method('bucketTotals')->willReturn([]);
 		$broken->method('errorTotals')->willThrowException(new RuntimeException('gone'));
 		$this->assertSame(
-			['requests_total', 'request_duration_seconds'],
+			['requests_total', 'request_duration_seconds', 'db_query_duration_seconds', 'db_slow_queries_total'],
 			array_map(static fn (MetricSample $m): string => $m->name, $this->provider(store: $broken)->metrics())
 		);
 	}//end testAFailingQueryDropsOnlyItsFamilies()
+
+	/**
+	 * The query histogram has a series per operation, cumulative, with the sum from the query rows.
+	 *
+	 * @return void
+	 */
+	public function testQueryHistogramPerOperation(): void {
+		$store = $this->createMock(RequestMetricsStore::class);
+		$store->method('dbQueryTotals')->willReturn(['select' => ['count' => 3, 'sumMs' => 1600]]);
+		$store->method('dbBucketTotals')->willReturn(
+			[
+				['operation' => 'select', 'bucket' => '50', 'count' => 2],
+				['operation' => 'select', 'bucket' => 'inf', 'count' => 1],
+			]
+		);
+		$store->method('dbSlowTotals')->willReturn(['select' => 1]);
+
+		$metrics = $this->provider(store: $store)->metrics();
+		$byName  = [];
+		foreach ($metrics as $metric) {
+			$byName[$metric->name] = $metric;
+		}
+
+		$histogram = $byName['db_query_duration_seconds'];
+		$this->assertSame('histogram', $histogram->type);
+		$select     = [];
+		$operations = [];
+		foreach ($histogram->samples as $point) {
+			$operations[$point['labels']['operation']] = true;
+			if ($point['labels']['operation'] !== 'select') {
+				continue;
+			}
+
+			$select[$point['labels']['le'] ?? $point['suffix']] = $point['value'];
+		}
+
+		$this->assertSame(['select', 'insert', 'update', 'delete'], array_keys($operations));
+		$this->assertSame(2, $select['0.05']);
+		$this->assertSame(2, $select['10.0']);
+		$this->assertSame(3, $select['+Inf']);
+		$this->assertSame(1.6, $select['_sum']);
+		$this->assertSame(3, $select['_count']);
+
+		$this->assertSame('counter', $byName['db_slow_queries_total']->type);
+		$this->assertSame(
+			[
+				['labels' => ['operation' => 'select'], 'value' => 1],
+				['labels' => ['operation' => 'insert'], 'value' => 0],
+				['labels' => ['operation' => 'update'], 'value' => 0],
+				['labels' => ['operation' => 'delete'], 'value' => 0],
+			],
+			$byName['db_slow_queries_total']->samples
+		);
+	}//end testQueryHistogramPerOperation()
+
+	/**
+	 * An operation outside the timed set gets its own series after the known ones;
+	 * a bound the recorder does not declare is dropped from the buckets.
+	 *
+	 * @return void
+	 */
+	public function testQueryHistogramKeepsAnUnknownOperationAndDropsAnUnknownBound(): void {
+		$store = $this->createMock(RequestMetricsStore::class);
+		$store->method('dbQueryTotals')->willReturn(['merge' => ['count' => 2, 'sumMs' => 500]]);
+		$store->method('dbBucketTotals')->willReturn(
+			[
+				['operation' => 'merge', 'bucket' => '50', 'count' => 1],
+				['operation' => 'merge', 'bucket' => '7', 'count' => 5],
+				['operation' => 'merge', 'bucket' => 'inf', 'count' => 1],
+			]
+		);
+		$store->method('dbSlowTotals')->willReturn([]);
+
+		$histogram = null;
+		foreach ($this->provider(store: $store)->metrics() as $metric) {
+			if ($metric->name === 'db_query_duration_seconds') {
+				$histogram = $metric;
+			}
+		}
+
+		$this->assertNotNull($histogram);
+		$merge      = [];
+		$operations = [];
+		foreach ($histogram->samples as $point) {
+			$operations[$point['labels']['operation']] = true;
+			if ($point['labels']['operation'] === 'merge') {
+				$merge[$point['labels']['le'] ?? $point['suffix']] = $point['value'];
+			}
+		}
+
+		$this->assertSame(['select', 'insert', 'update', 'delete', 'merge'], array_keys($operations));
+		$this->assertSame(1, $merge['0.05']);
+		$this->assertSame(2, $merge['+Inf']);
+		$this->assertSame(0.5, $merge['_sum']);
+		$this->assertSame(2, $merge['_count']);
+	}//end testQueryHistogramKeepsAnUnknownOperationAndDropsAnUnknownBound()
 
 	/**
 	 * The provider under test, over a small route table.

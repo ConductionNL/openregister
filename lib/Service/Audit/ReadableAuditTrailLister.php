@@ -43,11 +43,10 @@ declare(strict_types=1);
 namespace OCA\OpenRegister\Service\Audit;
 
 use OCA\OpenRegister\Db\AuditTrail;
-use OCA\OpenRegister\Db\AuditTrailMapper;
 use OCA\OpenRegister\Db\AuditTrailMapperInterface;
 use OCA\OpenRegister\Kernel\Contracts\ListQuery;
-use OCA\OpenRegister\Db\MagicMapperInterface;
 use OCA\OpenRegister\Db\ObjectEntity;
+use OCA\OpenRegister\Kernel\Contracts\Core\ObjectReaderInterface;
 use Throwable;
 
 /**
@@ -97,14 +96,14 @@ class ReadableAuditTrailLister implements ReadableAuditTrailListerInterface {
 	 * Constructor.
 	 *
 	 * @param AuditTrailMapperInterface        $auditTrailMapper Reads the candidate rows.
-	 * @param MagicMapperInterface             $objectMapper     Locates an entry's object across the magic tables.
+	 * @param ObjectReaderInterface            $objectMapper     Locates an entry's object across the magic tables.
 	 * @param ObjectHistoryForReaders $history          Reads each object and redacts its entries as its history does,
 	 *                                                  and holds the rule on who may see read entries.
 	 * @param ReadableAuditCursor     $cursors          Seals the raw-trail offset a client is handed.
 	 */
 	public function __construct(
 		private readonly AuditTrailMapperInterface $auditTrailMapper,
-		private readonly MagicMapperInterface $objectMapper,
+		private readonly ObjectReaderInterface $objectMapper,
 		private readonly ObjectHistoryForReaders $history,
 		private readonly ReadableAuditCursor $cursors,
 	) {
@@ -151,7 +150,7 @@ class ReadableAuditTrailLister implements ReadableAuditTrailListerInterface {
 	/**
 	 * The query a page is walked under.
 	 *
-	 * @param array       $filters Column filters, as `AuditTrailMapper::findAll()` takes them.
+	 * @param array       $filters Column filters, as `AuditTrailMapperInterface::findAll()` takes them.
 	 * @param string|null $search  Optional free-text term.
 	 *
 	 * @return AuditTrailQuery The query, to hand to {@see page()}.
@@ -198,6 +197,8 @@ class ReadableAuditTrailLister implements ReadableAuditTrailListerInterface {
 	 * @param ReadableTrailRun $run The walk, starting at its offset.
 	 *
 	 * @return bool Whether the trail ended (exhausted).
+	 *
+	 * @SuppressWarnings(PHPMD.CountInLoopExpression) The counted list changes on every pass, so the count cannot be hoisted.
 	 */
 	private function walk(ReadableTrailRun $run): bool {
 		$start = $run->offset;
@@ -247,7 +248,7 @@ class ReadableAuditTrailLister implements ReadableAuditTrailListerInterface {
 	private function appliedFilters(array $filters): array {
 		return array_intersect_key(
 			$this->history->readerColumns(columns: $filters),
-			array_flip(AuditTrailMapper::QUERY_COLUMNS)
+			array_flip(AuditTrailMapperInterface::QUERY_COLUMNS)
 		);
 	}//end appliedFilters()
 
@@ -281,13 +282,13 @@ class ReadableAuditTrailLister implements ReadableAuditTrailListerInterface {
 	 * @return int How many rows were walked.
 	 */
 	private function takeReadable(ReadableTrailRun $run, array $batch): int {
-		$readable = $this->readerRows(batch: $batch);
+		$readable = $this->readerBatch(batch: $batch);
 		$room = $run->room();
 		$consumed = 0;
 		$kept = 0;
 		foreach ($batch as $index => $entry) {
 			$consumed++;
-			$row = ($readable[$index] ?? null);
+			$row = $readable->row(index: $index);
 			if ($row !== null && $this->shows(run: $run, entry: $entry) === true && $this->matches(run: $run, row: $row) === true) {
 				$run->results[] = $row;
 				$kept++;
@@ -329,29 +330,35 @@ class ReadableAuditTrailLister implements ReadableAuditTrailListerInterface {
 	 * The rows of this batch the caller may read, redacted, by batch index.
 	 *
 	 * The objects are located in one cross-table lookup, and each object is
-	 * then read and its rows redacted once, however many rows point at it.
+	 * then read and its rows redacted once, however many rows point at it,
+	 * and only when the walk reaches one of its rows: a page that fills early
+	 * never redacts the objects behind it.
 	 * Soft-deleted objects are NOT included. An entry whose object is gone
 	 * stays on the admin surface, which is where the deletion itself is read.
 	 *
 	 * @param array<AuditTrail> $batch The candidate rows.
 	 *
-	 * @return array<int, array> The redacted readable rows, keyed by their index in the batch.
+	 * @return ReadableTrailBatch The batch's redacted readable rows, by batch index, on demand.
+	 *
+	 * @spec openspec/specs/audit-trail-immutable/spec.md#requirement-the-audit-trail-is-readable-within-a-callers-own-scope
 	 */
-	private function readerRows(array $batch): array {
+	private function readerBatch(array $batch): ReadableTrailBatch {
 		$groups = $this->indicesByObject(batch: $batch);
-		if ($groups === []) {
-			return [];
+		$located = [];
+		if ($groups !== []) {
+			foreach ($this->locate(uuids: array_keys($groups)) as $object) {
+				// The first object located under a uuid takes its rows, as before.
+				$located[(string)$object->getUuid()] ??= $object;
+			}
 		}
 
-		$rows = [];
-		foreach ($this->locate(uuids: array_keys($groups)) as $object) {
-			$indices = ($groups[(string)$object->getUuid()] ?? []);
-			unset($groups[(string)$object->getUuid()]);
-			$rows += $this->objectRows(object: $object, entries: array_intersect_key($batch, array_flip($indices)));
-		}
-
-		return $rows;
-	}//end readerRows()
+		return new ReadableTrailBatch(
+			batch: $batch,
+			groups: $groups,
+			located: $located,
+			redact: fn (mixed $object, array $entries): array => $this->objectRows(object: $object, entries: $entries)
+		);
+	}//end readerBatch()
 
 	/**
 	 * The live objects the batch points at, in one cross-table lookup.
@@ -362,7 +369,7 @@ class ReadableAuditTrailLister implements ReadableAuditTrailListerInterface {
 	 */
 	private function locate(array $uuids): array {
 		try {
-			return $this->objectMapper->findMultipleAcrossAllMagicTables(uuids: $uuids, includeDeleted: false);
+			return $this->objectMapper->findMultiple(ids: $uuids);
 		} catch (Throwable $e) {
 			// Fail closed: an unresolvable batch means nothing is readable,
 			// which hides rows rather than showing them.

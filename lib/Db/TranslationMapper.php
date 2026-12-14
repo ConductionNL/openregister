@@ -27,6 +27,7 @@ namespace OCA\OpenRegister\Db;
 
 use DateTime;
 use OCA\OpenRegister\Db\Translation\LanguageCoverageCheck;
+use OCA\OpenRegister\Kernel\Contracts\Core\TranslationRowStatusBatchInterface;
 use OCP\AppFramework\Db\DoesNotExistException;
 use OCP\AppFramework\Db\QBMapper;
 use OCP\DB\QueryBuilder\IQueryBuilder;
@@ -37,7 +38,11 @@ use OCP\IDBConnection;
  *
  * @template-extends QBMapper<Translation>
  */
-class TranslationMapper extends QBMapper implements TranslationMapperInterface, TranslationSourceLanguageBackfillInterface {
+class TranslationMapper extends QBMapper implements
+	TranslationMapperInterface,
+	TranslationSourceLanguageBackfillInterface,
+	TranslationRowStatusBatchInterface
+{
 	/**
 	 * Construct the mapper bound to the translations table.
 	 *
@@ -169,6 +174,38 @@ class TranslationMapper extends QBMapper implements TranslationMapperInterface, 
 	}//end rowStatus()
 
 	/**
+	 * The workflow status of every stored translation of the objects in one language.
+	 *
+	 * Reads the status column only, in chunks of 500 uuids.
+	 *
+	 * @param array<int, string> $objectUuids The object uuids.
+	 * @param string             $language    The language.
+	 *
+	 * @return array<string, array<string, string>> Status (draft when the row has none) by object uuid and property.
+	 *
+	 * @spec openspec/specs/i18n-source-of-truth/spec.md
+	 */
+	public function rowStatusesFor(array $objectUuids, string $language): array {
+		$statuses = [];
+		foreach (array_chunk(array_values(array_unique($objectUuids)), 500) as $chunk) {
+			$qb = $this->db->getQueryBuilder();
+			$qb->select('object_uuid', 'property', 'status')
+				->from('openregister_translations')
+				->where($qb->expr()->in('object_uuid', $qb->createNamedParameter($chunk, IQueryBuilder::PARAM_STR_ARRAY)))
+				->andWhere($qb->expr()->eq('language', $qb->createNamedParameter($language)));
+
+			$result = $qb->executeQuery();
+			while (($row = $result->fetch()) !== false) {
+				$statuses[(string) $row['object_uuid']][(string) $row['property']] ??= (string) ($row['status'] ?? Translation::STATUS_DRAFT);
+			}
+
+			$result->closeCursor();
+		}
+
+		return $statuses;
+	}//end rowStatusesFor()
+
+	/**
 	 * The one translation the query selects, or null when there is none.
 	 *
 	 * @param IQueryBuilder $qb The query.
@@ -240,6 +277,37 @@ class TranslationMapper extends QBMapper implements TranslationMapperInterface, 
 	}//end getCompletenessByObject()
 
 	/**
+	 * Per-language completeness counts for many objects, in one grouped query per 1000 uuids.
+	 *
+	 * Returns `[objectUuid => [language => count]]`, counted as getCompletenessByObject()
+	 * counts one object; an object without a translated slot is absent.
+	 *
+	 * @param list<string> $objectUuids UUIDs of the objects to count rows for.
+	 *
+	 * @return array<string, array<string, int>>
+	 *
+	 * @spec openspec/specs/register-i18n/spec.md
+	 */
+	public function getCompletenessByObjects(array $objectUuids): array {
+		$out = [];
+		foreach (array_chunk(array_values(array_unique($objectUuids)), 1000) as $chunk) {
+			$qb = $this->db->getQueryBuilder();
+			$qb->select('object_uuid', 'language')
+				->selectAlias($qb->createFunction('COUNT(*)'), 'count')
+				->from('openregister_translations')
+				->where($qb->expr()->in('object_uuid', $qb->createNamedParameter($chunk, IQueryBuilder::PARAM_STR_ARRAY)));
+			$this->whereValuePresent(qb: $qb);
+			$qb->groupBy('object_uuid', 'language');
+
+			foreach ($this->fetchRows(qb: $qb) as $row) {
+				$out[(string)$row['object_uuid']][(string)$row['language']] = (int)$row['count'];
+			}
+		}
+
+		return $out;
+	}//end getCompletenessByObjects()
+
+	/**
 	 * Search translations by content + optional filters.
 	 *
 	 * - `query`           — case-insensitive substring against `value`
@@ -264,7 +332,7 @@ class TranslationMapper extends QBMapper implements TranslationMapperInterface, 
 	 *
 	 * @spec openspec/changes/i18n-source-of-truth/tasks.md#phase-3
 	 */
-	public function search(TranslationFilter $filter, ?string $query = null, int $limit = 100, bool $isOutOfDate = false): array {
+	public function search(TranslationFilter $filter, ?string $query, int $limit, bool $isOutOfDate): array {
 		$qb = $this->db->getQueryBuilder();
 		$qb->select('*')
 			->from('openregister_translations')

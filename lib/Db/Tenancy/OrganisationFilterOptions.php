@@ -37,6 +37,8 @@ final class OrganisationFilterOptions {
 	 * @param bool   $allowNullOrg        Whether admins see rows without an organisation.
 	 * @param string $tableAlias          Optional table alias for the column.
 	 * @param bool   $multiTenancyEnabled Whether the filter applies at all.
+	 *
+	 * @SuppressWarnings(PHPMD.BooleanArgumentFlag) Parameter object: each flag is a named readonly field, the remedy this rule asks for.
 	 */
 	public function __construct(
 		public readonly string $columnName = 'organisation',

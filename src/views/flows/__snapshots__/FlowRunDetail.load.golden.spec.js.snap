@@ -131,26 +131,26 @@ exports[`FlowRunDetail.load reads the run, then its flow, versions, catalog, obj
 exports[`FlowRunDetail.load reads the run, then its flow, versions, catalog, objects and tasks 2`] = `
 [
   [
-    "/gen/apps/openregister/api/flow-runs/run-1",
+    "/gen/apps/openregister/api/v1/flow-runs/run-1",
   ],
   [
-    "/gen/apps/openregister/api/flows/flow-9",
+    "/gen/apps/openregister/api/v1/flows/flow-9",
     undefined,
   ],
   [
-    "/gen/apps/openregister/api/flows/flow-9/versions",
+    "/gen/apps/openregister/api/v1/flows/flow-9/versions",
     undefined,
   ],
   [
-    "/gen/apps/openregister/api/flow/node-catalog",
+    "/gen/apps/openregister/api/v1/flow/node-catalog",
     undefined,
   ],
   [
-    "/gen/apps/openregister/api/flow-runs/run-1/objects",
+    "/gen/apps/openregister/api/v1/flow-runs/run-1/objects",
     undefined,
   ],
   [
-    "/gen/apps/openregister/api/flow-tasks",
+    "/gen/apps/openregister/api/v1/flow-tasks",
     {
       "params": {
         "runUuid": "run-1",
@@ -191,9 +191,9 @@ exports[`FlowRunDetail.load skips the flow and versions for a run without a flow
 
 exports[`FlowRunDetail.load skips the flow and versions for a run without a flow 2`] = `
 [
-  "/gen/apps/openregister/api/flow-runs/run-1",
-  "/gen/apps/openregister/api/flow/node-catalog",
-  "/gen/apps/openregister/api/flow-runs/run-1/objects",
-  "/gen/apps/openregister/api/flow-tasks",
+  "/gen/apps/openregister/api/v1/flow-runs/run-1",
+  "/gen/apps/openregister/api/v1/flow/node-catalog",
+  "/gen/apps/openregister/api/v1/flow-runs/run-1/objects",
+  "/gen/apps/openregister/api/v1/flow-tasks",
 ]
 `;

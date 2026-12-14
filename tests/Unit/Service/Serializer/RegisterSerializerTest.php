@@ -24,7 +24,7 @@
 
 declare(strict_types=1);
 
-namespace Unit\Service\Serializer;
+namespace OCA\OpenRegister\Tests\Unit\Service\Serializer;
 
 use OCA\OpenRegister\Db\Register;
 use OCA\OpenRegister\Db\Schema;
@@ -259,7 +259,7 @@ class RegisterSerializerTest extends TestCase {
 			2 => [20 => ['total' => 0]],
 		];
 
-		$result = $this->serializer->serializePage([$registerA, $registerB], new RegisterListExtension(extend: ['schemas', '@self.stats'], schemaStatsByRegisterId: $stats));
+		$result = $this->serializer->serializePage([$registerA, $registerB], new RegisterListExtension(extend: ['schemas', '@self.stats'], statsByRegister: $stats));
 
 		$this->assertCount(2, $result);
 		$this->assertSame(3, $result[0]['schemas'][0]['stats']['objects']['total']);

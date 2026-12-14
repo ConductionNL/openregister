@@ -17,13 +17,14 @@
  *
  * @link https://www.OpenRegister.nl
  *
- * @spec openspec/changes/redaction-release-safeguards/specs/redaction-output-guarantee/spec.md#requirement-spreadsheets-and-slides-are-sanitised-like-documents-req-rrs-003
+ * @spec openspec/specs/redaction-output-guarantee/spec.md#requirement-spreadsheets-and-slides-are-sanitised-like-documents-req-rrs-003
  */
 
 declare(strict_types=1);
 
 namespace OCA\OpenRegister\Files\Service\File\Sanitizer;
 
+use DOMDocument;
 use DOMElement;
 use OCA\OpenRegister\Files\Service\File\SanitizationHiddenCounts;
 use OCA\OpenRegister\Files\Service\File\SanitizationReport;
@@ -37,7 +38,7 @@ use OCA\OpenRegister\Files\Service\File\SanitizationStructureCounts;
  * comments (classic and modern) and the comment author lists are removed,
  * as are custom XML parts, and the package metadata is scrubbed.
  *
- * @spec openspec/changes/redaction-release-safeguards/specs/redaction-output-guarantee/spec.md#requirement-spreadsheets-and-slides-are-sanitised-like-documents-req-rrs-003
+ * @spec openspec/specs/redaction-output-guarantee/spec.md#requirement-spreadsheets-and-slides-are-sanitised-like-documents-req-rrs-003
  */
 final class PptxSanitizer implements MetadataMaskingSanitizerInterface {
 
@@ -64,16 +65,24 @@ final class PptxSanitizer implements MetadataMaskingSanitizerInterface {
 	private readonly OoxmlCommonParts $common;
 
 	/**
+	 * Reads the package off disk.
+	 *
+	 * @var OoxmlPackageReader
+	 */
+	private readonly OoxmlPackageReader $reader;
+
+	/**
 	 * Constructor.
 	 *
 	 * @param string $sentinel The sentinel applied to scrubbed metadata.
 	 *
-	 * @spec openspec/changes/redaction-release-safeguards/specs/redaction-output-guarantee/spec.md#requirement-spreadsheets-and-slides-are-sanitised-like-documents-req-rrs-003
+	 * @spec openspec/specs/redaction-output-guarantee/spec.md#requirement-spreadsheets-and-slides-are-sanitised-like-documents-req-rrs-003
 	 */
 	public function __construct(
 		private readonly string $sentinel = 'DocuDesk Anonymisation',
 	) {
 		$this->common = new OoxmlCommonParts(surgery: new OfficePartSurgery(sentinel: $sentinel));
+		$this->reader = new OoxmlPackageReader();
 	}//end __construct()
 
 	/**
@@ -83,7 +92,7 @@ final class PptxSanitizer implements MetadataMaskingSanitizerInterface {
 	 *
 	 * @return bool True for the PPTX MIME type.
 	 *
-	 * @spec openspec/changes/redaction-release-safeguards/specs/redaction-output-guarantee/spec.md#requirement-spreadsheets-and-slides-are-sanitised-like-documents-req-rrs-003
+	 * @spec openspec/specs/redaction-output-guarantee/spec.md#requirement-spreadsheets-and-slides-are-sanitised-like-documents-req-rrs-003
 	 */
 	public function supports(string $mimeType): bool {
 		return $mimeType === self::MIME;
@@ -97,7 +106,7 @@ final class PptxSanitizer implements MetadataMaskingSanitizerInterface {
 	 *
 	 * @return SanitizationReport Per-category counts.
 	 *
-	 * @spec openspec/changes/redaction-release-safeguards/specs/redaction-output-guarantee/spec.md#requirement-spreadsheets-and-slides-are-sanitised-like-documents-req-rrs-003
+	 * @spec openspec/specs/redaction-output-guarantee/spec.md#requirement-spreadsheets-and-slides-are-sanitised-like-documents-req-rrs-003
 	 */
 	public function sanitize(string $sourcePath, string $destPath): SanitizationReport {
 		return $this->sanitizeMasked(sourcePath: $sourcePath, destPath: $destPath, mask: MetadataMask::none());
@@ -112,10 +121,10 @@ final class PptxSanitizer implements MetadataMaskingSanitizerInterface {
 	 *
 	 * @return SanitizationReport Per-category counts.
 	 *
-	 * @spec openspec/changes/redaction-release-safeguards/specs/redaction-output-guarantee/spec.md#requirement-a-value-inside-a-metadata-field-is-masked-and-unmaskable-fields-are-named-req-rrs-004
+	 * @spec openspec/specs/redaction-output-guarantee/spec.md#requirement-a-value-inside-a-metadata-field-is-masked-and-unmaskable-fields-are-named-req-rrs-004
 	 */
 	public function sanitizeMasked(string $sourcePath, string $destPath, MetadataMask $mask): SanitizationReport {
-		$package = OoxmlPackage::read(path: $sourcePath);
+		$package = $this->reader->read(path: $sourcePath);
 
 		$hiddenSlides = $this->removeHiddenSlides(package: $package);
 		$notes        = 0;
@@ -154,11 +163,40 @@ final class PptxSanitizer implements MetadataMaskingSanitizerInterface {
 			return 0;
 		}
 
+		$removed = $this->removeHiddenEntries(package: $package, presentation: $presentation);
+		if ($removed > 0) {
+			$package->putDom(name: self::PRESENTATION, dom: $presentation);
+		}
+
+		return $removed;
+	}//end removeHiddenSlides()
+
+	/**
+	 * The slide part each presentation relationship id points to.
+	 *
+	 * @param OoxmlPackage $package The package.
+	 *
+	 * @return array<string, string|null> Targets by relationship id.
+	 */
+	private function presentationTargets(OoxmlPackage $package): array {
 		$targets = [];
 		foreach ($package->relationships(part: self::PRESENTATION) as $relationship) {
 			$targets[$relationship['id']] = $relationship['target'];
 		}
 
+		return $targets;
+	}//end presentationTargets()
+
+	/**
+	 * Remove the hidden slides' list entries, relationships and parts from the presentation.
+	 *
+	 * @param OoxmlPackage $package      The package.
+	 * @param DOMDocument  $presentation The presentation part, changed in place.
+	 *
+	 * @return int The number of slides removed.
+	 */
+	private function removeHiddenEntries(OoxmlPackage $package, DOMDocument $presentation): int {
+		$targets = $this->presentationTargets(package: $package);
 		$removed = 0;
 		foreach (iterator_to_array($presentation->getElementsByTagNameNS(self::NS_P, 'sldId')) as $entry) {
 			assert($entry instanceof DOMElement);
@@ -174,12 +212,8 @@ final class PptxSanitizer implements MetadataMaskingSanitizerInterface {
 			$removed++;
 		}
 
-		if ($removed > 0) {
-			$package->putDom(name: self::PRESENTATION, dom: $presentation);
-		}
-
 		return $removed;
-	}//end removeHiddenSlides()
+	}//end removeHiddenEntries()
 
 	/**
 	 * Whether a slide is hidden from the show.
@@ -271,18 +305,44 @@ final class PptxSanitizer implements MetadataMaskingSanitizerInterface {
 	 * @return int The number of parts removed.
 	 */
 	private function removeRelated(OoxmlPackage $package, string $part, array $types): int {
-		$ids     = [];
-		$targets = [];
+		$related = self::relatedOfTypes(package: $package, part: $part, types: $types);
+		$package->removeRelationships(part: $part, ids: $related['ids']);
+
+		return self::removeUnreferenced(package: $package, targets: $related['targets']);
+	}//end removeRelated()
+
+	/**
+	 * The relationship ids and target parts of a part's relationships of the given types.
+	 *
+	 * @param OoxmlPackage       $package The package.
+	 * @param string             $part    The source part.
+	 * @param array<int, string> $types   Relationship types, by their last path segment.
+	 *
+	 * @return array{ids: array<int, string>, targets: array<int, string>}
+	 */
+	private static function relatedOfTypes(OoxmlPackage $package, string $part, array $types): array {
+		$related = ['ids' => [], 'targets' => []];
 		foreach ($package->relationships(part: $part) as $relationship) {
 			if (in_array(basename($relationship['type']), $types, true) === true) {
-				$ids[] = $relationship['id'];
+				$related['ids'][] = $relationship['id'];
 				if ($relationship['target'] !== null) {
-					$targets[] = $relationship['target'];
+					$related['targets'][] = $relationship['target'];
 				}
 			}
 		}
 
-		$package->removeRelationships(part: $part, ids: $ids);
+		return $related;
+	}//end relatedOfTypes()
+
+	/**
+	 * Remove each target part nothing references any more.
+	 *
+	 * @param OoxmlPackage       $package The package.
+	 * @param array<int, string> $targets The target parts, duplicates allowed.
+	 *
+	 * @return int The number of parts removed.
+	 */
+	private static function removeUnreferenced(OoxmlPackage $package, array $targets): int {
 		$removed = 0;
 		foreach (array_unique($targets) as $target) {
 			if ($package->has(name: $target) === true && $package->isReferenced(name: $target) === false) {
@@ -292,5 +352,5 @@ final class PptxSanitizer implements MetadataMaskingSanitizerInterface {
 		}
 
 		return $removed;
-	}//end removeRelated()
+	}//end removeUnreferenced()
 }//end class

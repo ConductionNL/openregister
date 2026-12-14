@@ -23,27 +23,14 @@ declare(strict_types=1);
 
 namespace OCA\OpenRegister\Service\Search;
 
-use OCA\OpenRegister\Db\ObjectEntity;
-use OCP\Search\SearchResultEntry;
+use OCA\OpenRegister\Kernel\Contracts\Core\SearchResultEntryFormatterInterface;
 
 /**
  * What the search providers (unified search and the schema-scoped AppHost
- * providers) use of ObjectSearchResultFormatter.
+ * providers) use of ObjectSearchResultFormatter. Both methods are declared by the Core port
+ * Kernel/Contracts/Core/SearchResultEntryFormatterInterface, which callers outside Core type against.
  *
  * @spec openspec/specs/unified-search-provider/spec.md
  */
-interface ObjectSearchResultFormatterInterface {
-
-	/**
-	 * Build a `SearchResultEntry` for one rendered search result row.
-	 *
-	 * @param array|ObjectEntity $result The rendered object data (already RBAC-filtered),
-	 *                                   or the entity itself (normalised internally)
-	 * @param string|null        $term   The search term (null/empty for filter-only browse)
-	 *
-	 * @return SearchResultEntry The formatted result entry
-	 *
-	 * @spec openspec/specs/unified-search-provider/spec.md
-	 */
-	public function format(array|ObjectEntity $result, ?string $term): SearchResultEntry;
+interface ObjectSearchResultFormatterInterface extends SearchResultEntryFormatterInterface {
 }//end interface

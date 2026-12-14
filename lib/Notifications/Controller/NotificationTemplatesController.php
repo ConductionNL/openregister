@@ -152,6 +152,9 @@ class NotificationTemplatesController extends Controller {
 	 * @return JSONResponse
 	 *
 	 * @spec openspec/specs/notificatie-engine/spec.md#requirement-every-platform-event-ships-an-editable-template-req-nrg-006
+	 *
+	 * @auth admin-only Nextcloud's default posture: this method carries no NoAdminRequired, PublicPage or
+	 *   AuthorizedAdminSetting attribute, so the security middleware refuses every non-administrator (403).
 	 */
 	public function update(string $event): JSONResponse {
 		$userId = $this->resolveUserId();

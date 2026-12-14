@@ -19,7 +19,7 @@
  *
  * @link https://OpenRegister.app
  *
- * @spec openspec/changes/anonymising-as-an-archival-outcome/specs/gdpr-data-subject-rights/spec.md#requirement-the-trail-keeps-the-act-and-loses-the-values-req-aao-006
+ * @spec openspec/specs/gdpr-data-subject-rights/spec.md#requirement-the-trail-keeps-the-act-and-loses-the-values-req-aao-006
  */
 
 declare(strict_types=1);
@@ -62,6 +62,8 @@ use Psr\Log\NullLogger;
 #[UsesClass(AnonymisedPayload::class)]
 #[UsesClass(AnonymisationRefusedException::class)]
 #[UsesClass(TargetWriteRun::class)]
+#[UsesClass(\OCA\OpenRegister\Db\AuditTrail\AuditTrailSealedForm::class)]
+#[UsesClass(\OCA\OpenRegister\Db\HydrationKey::class)]
 final class AuditTrailAnonymisationTargetTest extends TestCase {
 	use InMemoryAuditTableTrait;
 

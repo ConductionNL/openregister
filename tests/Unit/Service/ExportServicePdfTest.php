@@ -24,7 +24,7 @@
 
 declare(strict_types=1);
 
-namespace Unit\Service;
+namespace OCA\OpenRegister\Tests\Unit\Service;
 
 use OCA\OpenRegister\Service\PropertyAccessRequest;
 use OCA\OpenRegister\Service\SchemaProperty;
@@ -446,7 +446,7 @@ class ExportServicePdfTest extends TestCase {
 	/**
 	 * One record exports with each readable field's label and value, and a field the user may not read stays out.
 	 *
-	 * @spec openspec/changes/export-pdf-house-style/specs/export-pdf-format/spec.md#requirement-a-single-record-exports-as-a-pdf
+	 * @spec openspec/specs/export-pdf-format/spec.md#requirement-a-single-record-exports-as-a-pdf
 	 */
 	public function testARecordExportsItsReadableFieldsAndLeavesOutAHiddenOne(): void {
 		$schema = new Schema();

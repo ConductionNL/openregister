@@ -15,7 +15,7 @@
  *
  * @link https://OpenRegister.app
  *
- * @spec openspec/changes/flow-powerful-steps-need-a-right/specs/flow-engine/spec.md
+ * @spec openspec/specs/flow-engine/spec.md
  */
 
 declare(strict_types=1);
@@ -77,7 +77,7 @@ final class ActionRightsCatalogueTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/flow-powerful-steps-need-a-right/specs/flow-engine/spec.md#requirement-the-action-rights-are-administered-and-published
+	 * @spec openspec/specs/flow-engine/spec.md#requirement-the-action-rights-are-administered-and-published
 	 */
 	public function testItListsTheMatrixAndTheNodeRights(): void {
 		$this->matrix->method('getMatrix')->willReturn(['flow.create' => ['@authenticated'], 'object.correct' => ['admin']]);
@@ -107,7 +107,7 @@ final class ActionRightsCatalogueTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/flow-powerful-steps-need-a-right/specs/flow-engine/spec.md#requirement-the-action-rights-are-administered-and-published
+	 * @spec openspec/specs/flow-engine/spec.md#requirement-the-action-rights-are-administered-and-published
 	 */
 	public function testEachRightCarriesItsGroups(): void {
 		$this->matrix->method('getMatrix')->willReturn(['flow.create' => ['flow-authors']]);
@@ -128,7 +128,7 @@ final class ActionRightsCatalogueTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/flow-powerful-steps-need-a-right/specs/flow-engine/spec.md#requirement-the-action-rights-are-administered-and-published
+	 * @spec openspec/specs/flow-engine/spec.md#requirement-the-action-rights-are-administered-and-published
 	 */
 	public function testAWriteKeepsTheActionsItWasNotGiven(): void {
 		$this->matrix->method('getMatrix')->willReturn(['flow.create' => ['@authenticated'], 'object.correct' => ['admin']]);
@@ -151,7 +151,7 @@ final class ActionRightsCatalogueTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/flow-powerful-steps-need-a-right/specs/flow-engine/spec.md#requirement-the-action-rights-are-administered-and-published
+	 * @spec openspec/specs/flow-engine/spec.md#requirement-the-action-rights-are-administered-and-published
 	 */
 	public function testAnUnknownActionIsRefusedByName(): void {
 		$this->matrix->method('getMatrix')->willReturn(['flow.create' => ['@authenticated']]);
@@ -172,7 +172,7 @@ final class ActionRightsCatalogueTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/flow-powerful-steps-need-a-right/specs/flow-engine/spec.md#requirement-the-action-rights-are-administered-and-published
+	 * @spec openspec/specs/flow-engine/spec.md#requirement-the-action-rights-are-administered-and-published
 	 */
 	public function testAMalformedGroupListIsRefused(): void {
 		$this->matrix->method('getMatrix')->willReturn(['flow.create' => ['@authenticated']]);

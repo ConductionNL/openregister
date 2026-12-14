@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-namespace Unit\Service;
+namespace OCA\OpenRegister\Tests\Unit\Service;
 
 use OCA\OpenRegister\Db\Register;
 use OCA\OpenRegister\Db\RegisterMapper;
@@ -72,8 +72,8 @@ class AuthorizationAuditServiceTest extends TestCase {
 	public function testLogRegisterAuthorizationChangeIncludesAffectedCount(): void {
 		$this->mockUser('admin', 'Admin User');
 
-		$register = $this->createMock(Register::class);
-		$register->method('getSchemas')->willReturn([1, 2, 3]);
+		$register = new Register();
+		$register->setSchemas([1, 2, 3]);
 
 		$this->registerMapper->method('find')
 			->with(10)

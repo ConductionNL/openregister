@@ -176,4 +176,20 @@ class CodedValueRefusalsTest extends TestCase {
 		);
 
 	}//end testLeafOnLeafOnlyFieldFallsThroughToGroup()
+	/**
+	 * notInScheme names the value, the property and the scheme, and asks nothing of the vocabulary.
+	 *
+	 * @return void
+	 */
+	public function testNotInSchemeNamesValuePropertyAndScheme(): void {
+		$this->hierarchy->expects($this->never())->method('labelOf');
+		$this->lifecycle->expects($this->never())->method($this->anything());
+
+		$message = (new CodedValueRefusals($this->lifecycle, $this->hierarchy))->notInScheme($this->subject(leafOnly: false), 'paars');
+
+		$this->assertSame('The value "paars" on "kleur" is not a concept of the scheme kleuren.', $message);
+
+	}//end testNotInSchemeNamesValuePropertyAndScheme()
+
+
 }//end class

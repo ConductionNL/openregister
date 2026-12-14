@@ -75,6 +75,67 @@ class ExampleSetChangesBehaviourTest extends TestCase {
 		$this->assertSame('no cases case with [] to change', $resolved['refusal']);
 	}
 
+	/**
+	 * A planned object as the check pass hands it on: register, schema and its stand-in row.
+	 */
+	private static function planned(string $register, string $schema, array $data): array {
+		$id = 'f00d0000-0000-4000-8000-000000000001';
+
+		return ['register' => $register, 'schema' => $schema, 'row' => array_merge($data, ['id' => $id, 'uuid' => $id, ExampleSetValues::PLANNED => true])];
+	}//end planned()
+
+	public function testAChangeOnAnObjectAnEarlierFragmentDeclaresIsCheckedAgainstThatObject(): void {
+		$planned = [
+			self::planned('cases', 'case', ['title' => 'Inspectie', 'status' => 'new']),
+			self::planned('cases', 'other', ['title' => 'Inspectie']),
+		];
+
+		$resolved = $this->changes()->resolve(self::change(['set' => ['status' => 'open']]), ['planned' => $planned]);
+
+		$this->assertSame('', $resolved['refusal']);
+		$this->assertSame('open', $resolved['merged']['status']);
+		$this->assertSame('Inspectie', $resolved['merged']['title']);
+		$this->assertArrayNotHasKey(ExampleSetValues::PLANNED, $resolved['merged']);
+		$this->assertArrayNotHasKey('uuid', $resolved['merged']);
+	}
+
+	public function testTheInstanceWinsOverAPlannedObject(): void {
+		$this->store->seed(register: 'cases', schema: 'case', data: ['title' => 'Inspectie', 'status' => 'kept']);
+
+		$resolved = $this->changes()->resolve(
+			self::change(['set' => ['owner' => 'anna']]),
+			['planned' => [self::planned('cases', 'case', ['title' => 'Inspectie', 'status' => 'planned'])]]
+		);
+
+		$this->assertSame('', $resolved['refusal']);
+		$this->assertSame('kept', $resolved['merged']['status']);
+	}
+
+	public function testPlannedObjectsThatDoNotMatchStillRefuse(): void {
+		$planned = [self::planned('cases', 'case', ['title' => 'Ander']), self::planned('zaken', 'case', ['title' => 'Inspectie'])];
+
+		$resolved = $this->changes()->resolve(self::change(['set' => ['status' => 'open']]), ['planned' => $planned]);
+
+		$this->assertSame('no cases case with {"title":"Inspectie"} to change', $resolved['refusal']);
+	}
+
+	public function testTwoMatchingPlannedObjectsRefuseLikeTwoRows(): void {
+		$planned = [self::planned('cases', 'case', ['title' => 'Inspectie']), self::planned('cases', 'case', ['title' => 'Inspectie'])];
+
+		$resolved = $this->changes()->resolve(self::change(['set' => ['status' => 'open']]), ['planned' => $planned]);
+
+		$this->assertSame('2 cases case rows match {"title":"Inspectie"}; a change needs exactly one to change', $resolved['refusal']);
+	}
+
+	public function testAChangeByObjectKeyNeverFallsBackOnPlannedObjects(): void {
+		$resolved = $this->changes()->resolve(
+			self::change(['object' => 'case-9', 'set' => ['status' => 'open']]),
+			['objects' => [], 'planned' => [self::planned('cases', 'case', ['title' => 'Inspectie'])]]
+		);
+
+		$this->assertSame('object "case-9" is not written earlier in this fragment', $resolved['refusal']);
+	}
+
 	public function testAnObjectNotWrittenEarlierRefusesTheChange(): void {
 		$resolved = $this->changes()->resolve(self::change(['where' => [], 'object' => 'case-9', 'set' => ['status' => 'open']]), ['objects' => []]);
 

@@ -15,7 +15,7 @@
  * SPDX-License-Identifier: EUPL-1.2
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
  *
- * @spec openspec/changes/platform-team-resource-provider/specs/platform-team-resources/spec.md#requirement-a-teams-page-lists-the-objects-that-team-owns-req-ptr-001
+ * @spec openspec/specs/platform-team-resources/spec.md#requirement-a-teams-page-lists-the-objects-that-team-owns-req-ptr-001
  */
 
 declare(strict_types=1);
@@ -32,11 +32,13 @@ use OCA\OpenRegister\Kernel\Contracts\ObjectOperationsInterface;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindOptions;
 use OCA\OpenRegister\Reference\ObjectTeamResourceProvider;
 use OCA\OpenRegister\Service\Search\ObjectSearchResultFormatterInterface;
+use OCA\OpenRegister\Tests\Support\FunctionShadow;
 use OCP\IL10N;
 use OCP\Search\SearchResultEntry;
 use OCP\Teams\TeamResource;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
+use Psr\Container\ContainerInterface;
 use Psr\Log\LoggerInterface;
 use ReflectionClass;
 use ReflectionMethod;
@@ -57,6 +59,12 @@ use ReflectionMethod;
  * @uses   \OCA\OpenRegister\Kernel\Contracts\Value\ObjectSaveOptions
  * @uses   \OCA\OpenRegister\Kernel\Contracts\Value\SaveActor
  * @uses   \OCA\OpenRegister\Kernel\Contracts\Value\SavePolicy
+ * @uses \OCA\OpenRegister\Contract\ObjectFindOptions
+ * @uses \OCA\OpenRegister\Contract\ObjectSelection
+ * @uses \OCA\OpenRegister\Contract\SearchOptions
+ * @uses \OCA\OpenRegister\Db\MagicMapper
+ * @uses \OCA\OpenRegister\Reference\TeamResourceQuery
+ * @uses \OCA\OpenRegister\Reference\TeamResourceSlice
  */
 final class ObjectTeamResourceProviderTest extends TestCase {
 
@@ -101,6 +109,13 @@ final class ObjectTeamResourceProviderTest extends TestCase {
 	 * @var ObjectTeamResourceProvider
 	 */
 	private ObjectTeamResourceProvider $provider;
+
+	/**
+	 * The service ids the container handed out, in order.
+	 *
+	 * @var list<string>
+	 */
+	private array $resolved = [];
 
 	/**
 	 * Three schemas: 3 and 9 opted in under different properties, 5 declaring nothing.
@@ -161,9 +176,7 @@ final class ObjectTeamResourceProviderTest extends TestCase {
 		$l10n->method('t')->willReturnArgument(0);
 
 		$this->provider = new ObjectTeamResourceProvider(
-			objects: $this->objects,
-			catalog: $catalog,
-			formatter: $formatter,
+			container: $this->services(objects: $this->objects, catalog: $catalog, formatter: $formatter),
 			l10n: $l10n,
 			logger: $this->logger
 		);
@@ -215,6 +228,47 @@ final class ObjectTeamResourceProviderTest extends TestCase {
 	}//end ids()
 
 	/**
+	 * Drop the function overrides.
+	 *
+	 * @return void
+	 */
+	protected function tearDown(): void {
+		FunctionShadow::reset();
+		parent::tearDown();
+	}//end tearDown()
+
+	/**
+	 * An icon file that is not readable gives no icon, and is not opened.
+	 *
+	 * @return void
+	 */
+	public function testAnUnreadableIconGivesNoIcon(): void {
+		$opened = false;
+		FunctionShadow::override('is_readable', static fn (array $args, callable $real): bool => false);
+		FunctionShadow::override(
+			'file_get_contents',
+			static function (array $args, callable $real) use (&$opened): string|false {
+				$opened = true;
+				return $real(...$args);
+			}
+		);
+
+		$this->assertSame('', $this->provider->getIconSvg());
+		$this->assertFalse($opened);
+	}//end testAnUnreadableIconGivesNoIcon()
+
+	/**
+	 * An icon file that fails to read gives no icon rather than false.
+	 *
+	 * @return void
+	 */
+	public function testAnIconThatFailsToReadGivesNoIcon(): void {
+		FunctionShadow::override('file_get_contents', static fn (array $args, callable $real): false => false);
+
+		$this->assertSame('', $this->provider->getIconSvg());
+	}//end testAnIconThatFailsToReadGivesNoIcon()
+
+	/**
 	 * The provider names itself and carries the app icon.
 	 *
 	 * @return void
@@ -255,6 +309,38 @@ final class ObjectTeamResourceProviderTest extends TestCase {
 			)
 		);
 	}//end testTheCursorResumesAndCrossesIntoTheNextSchema()
+
+	/**
+	 * A cursor naming a schema that is no longer declared resumes at the start of the next declared schema.
+	 *
+	 * @return void
+	 */
+	public function testACursorOnAnUndeclaredSchemaStartsTheNextSchemaAtItsBeginning(): void {
+		$page = $this->provider->listPage(teamId: 'wijkteam', cursor: '5:2', limit: 2);
+
+		$this->assertSame(['d'], self::ids($page->resources));
+		$this->assertNull($page->nextCursor);
+		$this->assertSame(
+			[[9, 0, 2]],
+			array_map(
+				static fn (array $sent): array => [$sent['query']['@self']['schema'][0], $sent['query']['_offset'], $sent['query']['_limit']],
+				$this->queries
+			)
+		);
+	}//end testACursorOnAnUndeclaredSchemaStartsTheNextSchemaAtItsBeginning()
+
+	/**
+	 * A cursor past every declared schema lists nothing and ends the walk.
+	 *
+	 * @return void
+	 */
+	public function testACursorPastEverySchemaListsNothing(): void {
+		$page = $this->provider->listPage(teamId: 'wijkteam', cursor: '10:4');
+
+		$this->assertSame([], $page->resources);
+		$this->assertNull($page->nextCursor);
+		$this->assertSame([], $this->queries);
+	}//end testACursorPastEverySchemaListsNothing()
 
 	/**
 	 * A page ending exactly at a schema's last object points the cursor at the next schema.
@@ -393,6 +479,29 @@ final class ObjectTeamResourceProviderTest extends TestCase {
 	}//end testAFailingSchemaIsSkipped()
 
 	/**
+	 * A resource id is the entity's uuid, else the row's @self id, its own id or @self uuid, else empty.
+	 *
+	 * @return void
+	 */
+	public function testTheResourceIdIsReadFromAnEntityOrAnyRowShape(): void {
+		$entity = new \OCA\OpenRegister\Db\ObjectEntity();
+		$entity->setUuid('e-1');
+		$objects = $this->createMock(ObjectOperationsInterface::class);
+		$objects->method('searchObjectsPaginated')->willReturnCallback(
+			static function (array $query=[]) use ($entity): array {
+				if ($query['@self']['schema'] !== [3]) {
+					return ['results' => [], 'total' => 0];
+				}
+
+				$rows = [$entity, ['@self' => ['id' => 's-1', 'uuid' => 'u-x']], ['id' => 'p-1'], ['@self' => ['uuid' => 'u-1']], ['title' => 'no id']];
+				return ['results' => $rows, 'total' => count($rows)];
+			}
+		);
+
+		$this->assertSame(['e-1', 's-1', 'p-1', 'u-1', ''], self::ids($this->providerOver(objects: $objects)->getSharedWith(teamId: 'wijkteam')));
+	}//end testTheResourceIdIsReadFromAnEntityOrAnyRowShape()
+
+	/**
 	 * An object belongs to the teams its declared property names, and to no other.
 	 *
 	 * @return void
@@ -455,9 +564,7 @@ final class ObjectTeamResourceProviderTest extends TestCase {
 		$this->logger->expects($this->once())->method('error');
 
 		$provider = new ObjectTeamResourceProvider(
-			objects: $this->objects,
-			catalog: $catalog,
-			formatter: $this->createMock(ObjectSearchResultFormatterInterface::class),
+			container: $this->services(objects: $this->objects, catalog: $catalog, formatter: $this->createMock(ObjectSearchResultFormatterInterface::class)),
 			l10n: $this->createMock(IL10N::class),
 			logger: $this->logger
 		);
@@ -480,11 +587,82 @@ final class ObjectTeamResourceProviderTest extends TestCase {
 		$formatter->method('format')->willReturn(new SearchResultEntry('', 'Zaak', '', '/x'));
 
 		return new ObjectTeamResourceProvider(
-			objects: $objects,
-			catalog: $catalog,
-			formatter: $formatter,
+			container: $this->services(objects: $objects, catalog: $catalog, formatter: $formatter),
 			l10n: $this->createMock(IL10N::class),
 			logger: $this->logger
 		);
 	}//end providerOver()
+	/**
+	 * A container that hands out the given object services, counting each resolution.
+	 *
+	 * @param ObjectOperationsInterface            $objects   The object operations.
+	 * @param SchemaCatalogInterface               $catalog   The schema catalogue.
+	 * @param ObjectSearchResultFormatterInterface $formatter The result formatter.
+	 *
+	 * @return ContainerInterface The container.
+	 */
+	private function services(
+		ObjectOperationsInterface $objects,
+		SchemaCatalogInterface $catalog,
+		ObjectSearchResultFormatterInterface $formatter
+	): ContainerInterface {
+		$byId = [
+			ObjectOperationsInterface::class => $objects,
+			SchemaCatalogInterface::class => $catalog,
+			ObjectSearchResultFormatterInterface::class => $formatter,
+		];
+
+		$container = $this->createMock(ContainerInterface::class);
+		$container->method('get')->willReturnCallback(
+			function (string $id) use ($byId): object {
+				$this->resolved[] = $id;
+				return $byId[$id];
+			}
+		);
+
+		return $container;
+	}//end services()
+
+	/**
+	 * Building the provider and reading what the Teams capability reads resolves no object service.
+	 *
+	 * Nextcloud builds every team resource provider on every page render to read its id.
+	 *
+	 * @return void
+	 */
+	public function testBuildingTheProviderAndReadingItsIdResolvesNoObjectService(): void {
+		$this->resolved = [];
+
+		$provider = new ObjectTeamResourceProvider(
+			container: $this->services(
+				objects: $this->objects,
+				catalog: $this->createMock(SchemaCatalogInterface::class),
+				formatter: $this->createMock(ObjectSearchResultFormatterInterface::class)
+			),
+			l10n: $this->createMock(IL10N::class),
+			logger: $this->logger
+		);
+
+		$this->assertSame('openregister', $provider->getId());
+		$provider->getName();
+		$provider->getIconSvg();
+		$this->assertSame([], $this->resolved);
+	}//end testBuildingTheProviderAndReadingItsIdResolvesNoObjectService()
+
+	/**
+	 * Listing resolves each object service once, however many pages and lookups follow.
+	 *
+	 * @return void
+	 */
+	public function testListingResolvesEachObjectServiceOnce(): void {
+		$this->resolved = [];
+
+		$this->provider->getSharedWith(teamId: 'wijkteam');
+		$this->provider->getSharedWith(teamId: 'wijkteam');
+
+		$counts = array_count_values($this->resolved);
+		$this->assertSame(1, $counts[ObjectOperationsInterface::class]);
+		$this->assertSame(1, $counts[SchemaCatalogInterface::class]);
+		$this->assertSame(1, $counts[ObjectSearchResultFormatterInterface::class]);
+	}//end testListingResolvesEachObjectServiceOnce()
 }//end class
