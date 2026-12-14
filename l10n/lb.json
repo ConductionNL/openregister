@@ -109,6 +109,7 @@
         "Run not found": "Laf net fonnt",
         "Object not found.": "Objet net fonnt.",
         "This object has no case plan.": "Dësen Objet huet kee Fallplang.",
+        "Case-plan evaluation of object %s did not settle within %s passes (MAX_CASCADE_DEPTH); the plan was rolled back to its state before evaluation.": "D'Auswäertung vum Dossiersplang vum Objet %s ass bannent %s Duerchleef net zur Rou komm (MAX_CASCADE_DEPTH); de Plang gouf op säin Zoustand virun der Auswäertung zréckgesat.",
         "Verb '%s' denied: no acting identity.": "Aktioun '%s' refuséiert: keng handelend Identitéit.",
         "Verb '%s' denied: the caller holds none of the item's authorizations.": "Aktioun '%s' refuséiert: deen, deen opréift, huet keng vun den Autorisatioune vum Element.",
         "Verb '%s' denied: no authorization is declared for this item or its plan, so only an administrator may perform it.": "Aktioun '%s' refuséiert: fir dëst Element a säi Plang ass keng Autorisatioun festgeluecht, dofir dierf nëmmen en Administrateur se ausféieren.",

@@ -109,6 +109,7 @@
         "Run not found": "Ajoa ei löytynyt",
         "Object not found.": "Objektia ei löytynyt.",
         "This object has no case plan.": "Tällä objektilla ei ole asiasuunnitelmaa.",
+        "Case-plan evaluation of object %s did not settle within %s passes (MAX_CASCADE_DEPTH); the plan was rolled back to its state before evaluation.": "Objektin %s asiasuunnitelman arviointi ei vakiintunut %s kierroksen aikana (MAX_CASCADE_DEPTH); suunnitelma palautettiin arviointia edeltäneeseen tilaan.",
         "Verb '%s' denied: no acting identity.": "Toiminto '%s' estetty: ei toimivaa identiteettiä.",
         "Verb '%s' denied: the caller holds none of the item's authorizations.": "Toiminto '%s' estetty: kutsujalla ei ole yhtään kohteen valtuutuksista.",
         "Verb '%s' denied: no authorization is declared for this item or its plan, so only an administrator may perform it.": "Toiminto '%s' estetty: tälle kohteelle tai sen suunnitelmalle ei ole määritetty valtuutusta, joten vain ylläpitäjä saa suorittaa sen.",

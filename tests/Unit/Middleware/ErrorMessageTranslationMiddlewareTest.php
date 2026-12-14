@@ -49,6 +49,7 @@ class ErrorMessageTranslationMiddlewareTest extends TestCase {
 					'Party "%s" cannot be its own parent' => 'Partij "%s" kan niet haar eigen ouder zijn',
 					'This object already has a draft with the key "%s".' => 'Dit object heeft al een concept met de sleutel "%s".',
 					'Calendar %s not found for user' => 'Agenda %s niet gevonden voor de gebruiker',
+					'Case-plan evaluation of object %s did not settle within %s passes (MAX_CASCADE_DEPTH); the plan was rolled back to its state before evaluation.' => 'De evaluatie van het zaakplan van object %s kwam niet tot rust binnen %s rondes (MAX_CASCADE_DEPTH); het plan is teruggezet naar de toestand van vóór de evaluatie.',
 					'Object with id %s not found' => 'Object met id %s niet gevonden',
 					"Stage '%s' is not active; an ad-hoc item is attached to a live stage." => "Fase '%s' is niet actief; een ad-hocitem wordt aan een lopende fase gekoppeld.",
 					'No such flow: %s' => 'Deze flow bestaat niet: %s',
@@ -959,6 +960,33 @@ class ErrorMessageTranslationMiddlewareTest extends TestCase {
 			}
 		}
 	}//end testTheCasePlanStageRefusalsAreInEveryCatalogue()
+
+	/**
+	 * The 422 for a case plan that does not settle reads Dutch, keeping the object and the pass count, and is a key
+	 * in every backend locale (#1904).
+	 *
+	 * @return void
+	 */
+	public function testACasePlanCascadeBoundRefusalIsTranslated(): void {
+		$message = 'Case-plan evaluation of object abc did not settle within 32 passes (MAX_CASCADE_DEPTH); '
+			.'the plan was rolled back to its state before evaluation.';
+		$out     = $this->middleware()->afterController(null, 'x', new JSONResponse(['error' => $message], 422));
+		$this->assertSame(
+			'De evaluatie van het zaakplan van object abc kwam niet tot rust binnen 32 rondes (MAX_CASCADE_DEPTH); '
+				.'het plan is teruggezet naar de toestand van vóór de evaluatie.',
+			$out->getData()['error']
+		);
+
+		$key = 'Case-plan evaluation of object %s did not settle within %s passes (MAX_CASCADE_DEPTH); '
+			.'the plan was rolled back to its state before evaluation.';
+		foreach (glob(__DIR__ . '/../../../l10n/*.json') as $file) {
+			$translations = json_decode((string)file_get_contents($file), true)['translations'];
+			$this->assertArrayHasKey($key, $translations, basename($file));
+			if (basename($file) !== 'en.json') {
+				$this->assertNotSame($key, $translations[$key], basename($file));
+			}
+		}
+	}//end testACasePlanCascadeBoundRefusalIsTranslated()
 
 	/**
 	 * The schema, register and organisation management refusals (create, upload, delete,

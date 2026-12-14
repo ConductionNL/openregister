@@ -109,6 +109,7 @@
         "Run not found": "Execuziun betg chattada",
         "Object not found.": "Object betg chattà.",
         "This object has no case plan.": "Quest object n'ha nagin plan da cas.",
+        "Case-plan evaluation of object %s did not settle within %s passes (MAX_CASCADE_DEPTH); the plan was rolled back to its state before evaluation.": "L'evaluaziun dal plan da la fatschenta da l'object %s n'è betg sa stabilisada entaifer %s passadas (MAX_CASCADE_DEPTH); il plan è vegnì restituì al stadi avant l'evaluaziun.",
         "Verb '%s' denied: no acting identity.": "L'acziun '%s' refusada: nagina identitad che agescha.",
         "Verb '%s' denied: the caller holds none of the item's authorizations.": "L'acziun '%s' refusada: tgi che cloma n'ha nagina da las autorisaziuns da l'element.",
         "Verb '%s' denied: no authorization is declared for this item or its plan, so only an administrator may perform it.": "L'acziun '%s' refusada: per quest element u ses plan n'è declarada nagina autorisaziun, perquai mo in administratur la dastga exequir.",

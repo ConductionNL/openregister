@@ -109,6 +109,7 @@
         "Run not found": "Изпълнението не е намерено",
         "Object not found.": "Обектът не е намерен.",
         "This object has no case plan.": "Този обект няма план на случая.",
+        "Case-plan evaluation of object %s did not settle within %s passes (MAX_CASCADE_DEPTH); the plan was rolled back to its state before evaluation.": "Оценката на плана на преписката за обект %s не се стабилизира в рамките на %s преминавания (MAX_CASCADE_DEPTH); планът е върнат в състоянието си отпреди оценката.",
         "Verb '%s' denied: no acting identity.": "Действието '%s' е отказано: няма действаща идентичност.",
         "Verb '%s' denied: the caller holds none of the item's authorizations.": "Действието '%s' е отказано: извикващият няма нито едно от разрешенията на елемента.",
         "Verb '%s' denied: no authorization is declared for this item or its plan, so only an administrator may perform it.": "Действието '%s' е отказано: за този елемент и неговия план няма декларирано разрешение, затова само администратор може да го извърши.",

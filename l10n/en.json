@@ -109,6 +109,7 @@
         "Run not found": "Run not found",
         "Object not found.": "Object not found.",
         "This object has no case plan.": "This object has no case plan.",
+        "Case-plan evaluation of object %s did not settle within %s passes (MAX_CASCADE_DEPTH); the plan was rolled back to its state before evaluation.": "Case-plan evaluation of object %s did not settle within %s passes (MAX_CASCADE_DEPTH); the plan was rolled back to its state before evaluation.",
         "Verb '%s' denied: no acting identity.": "Verb '%s' denied: no acting identity.",
         "Verb '%s' denied: the caller holds none of the item's authorizations.": "Verb '%s' denied: the caller holds none of the item's authorizations.",
         "Verb '%s' denied: no authorization is declared for this item or its plan, so only an administrator may perform it.": "Verb '%s' denied: no authorization is declared for this item or its plan, so only an administrator may perform it.",

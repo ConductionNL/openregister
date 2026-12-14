@@ -109,6 +109,7 @@
         "Run not found": "Käivitust ei leitud",
         "Object not found.": "Objekti ei leitud.",
         "This object has no case plan.": "Sellel objektil pole juhtumi plaani.",
+        "Case-plan evaluation of object %s did not settle within %s passes (MAX_CASCADE_DEPTH); the plan was rolled back to its state before evaluation.": "Objekti %s menetlusplaani hindamine ei stabiliseerunud %s läbimise jooksul (MAX_CASCADE_DEPTH); plaan taastati hindamiseelsesse olekusse.",
         "Verb '%s' denied: no acting identity.": "Toiming '%s' keelatud: tegutsev identiteet puudub.",
         "Verb '%s' denied: the caller holds none of the item's authorizations.": "Toiming '%s' keelatud: pöördujal pole ühtegi selle üksuse volitust.",
         "Verb '%s' denied: no authorization is declared for this item or its plan, so only an administrator may perform it.": "Toiming '%s' keelatud: sellele üksusele ega selle plaanile pole volitust määratud, seega võib seda teha ainult administraator.",
