@@ -1,0 +1,1 @@
+2026-12-14T09:25:44Z cc-8 waits on integriq#4836 (passwork 3.2 seed) + #4838 merge and keepiq#2233 (declares passwork) before 3.2 Playwright; 1.2 external; 2.1c via .github#1058; other open changes externally blocked (build-integriq done)

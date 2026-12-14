@@ -1,1 +1,1 @@
-2026-12-14T08:52:09Z waits on a nextcloud-vue -dev release carrying #3571 (merged 08:45Z; RELEASE PLEASE queued), then bump launchpad#4345's pin and prove
+2026-12-14T09:28:36Z cc-8 waits on launchpad Code Quality run 49254458094 (branch perf/wsp4-nextcloud-vue-dev130, PR #4351 dev.130 pin); then read Workspace budget and merge #4351 if green
