@@ -18164,3 +18164,4 @@ MERGE PLEASE shillinq#3900
 - 2026-12-14T04:23:42Z cloud-worker-W3-o (cloud worker routine trig_01RSwLC6JXXXmWxiWLWKGPDH) HALTED per WORKER.md halt 13 Dec; no WORKER=, no leases held, nothing unpushed, no work started; routine still firing, pause it [skip ci]
 - 2026-12-14T04:24:12Z b-shillinq (cloud builder APP=shillinq clyde, routine trig_013xgBztksUYcqYEDVhSRb8X) HALTED per BUILDER-LANE.md halt 13 Dec; no WORKER=, no leases held, nothing unpushed, no work started; shillinq continues as build-shillinq in accounts/LANES.tsv; routine paused (enabled:false) by this run per accounts/HALT-2026-12-13.md [skip ci]
 - 2026-12-14T04:24:52Z TAKEN (ovf-n1, pool cb-8) shillinq REQ-REK-005 (c) audit-pack page + gated menu entry (#3865 #3867 #3876 merged). Lease xrepo-shillinq-rekenkamer-page. [skip ci]
+- 2026-12-14T04:24Z or-unit-U12 HALTED: halt notice in wave7/UNIT-LANE.md, no WORKER=, no unpushed work, no leases held [skip ci]
