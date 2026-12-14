@@ -756,3 +756,4 @@
 2026-12-14T18:00:21Z cc-8 end main-green-larpinq #1330 (PHPUnit golden); schema-l10n left
 2026-12-14T18:01:43Z cc-8 end main-green-larpinq schema-l10n not pushed (36-locale parity); run ends
 2026-12-14T18:02:57Z cc-5 start
+2026-12-14T18:17:24Z cc-5 end main-green-pipelinq pipelinq#5232 phpcs errors fixed
