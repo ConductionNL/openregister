@@ -281,6 +281,9 @@ class ErrorMessageTranslationMiddleware extends Middleware {
 		'The decision map names properties this merge does not offer: %s.',
 		'The decision map omits properties this merge offers: %s.',
 		'Object "%s" was not found.',
+		'This flow already belongs to "%s". Adoption is not a takeover.',
+		'Only "%s" or an administrator may answer a request to act as them; "%s" may not.',
+		'Only "%s" or an administrator may withdraw a grant over them.',
 		...self::LOCATED_TEMPLATES,
 	];
 
