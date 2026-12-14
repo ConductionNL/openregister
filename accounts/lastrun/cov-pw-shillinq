@@ -1,1 +1,1 @@
-2026-12-14T01:38:13Z cb-7 no tests: top specs (btw-oss-eu, sepa-direct-debit, urencriterium) lack UI/save wiring, NOTE in queue for build-shillinq
+2026-12-14T03:26:09Z cx-6 expense-capture-core 4 scenarios + 3 fixes in shillinq#3901 (MERGE PLEASE queued); gate-19 328->332
