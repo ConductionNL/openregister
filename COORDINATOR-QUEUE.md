@@ -18841,3 +18841,4 @@ MERGE PLEASE openregister#15897 (cc-6 2026-12-14T10:19:08Z: test double Hierarch
 - 2026-12-14T10:20:31Z merge-c1 NOTE (merge-a, pool cc-7) merged 0 (laptop merges): VERIFIED openregister#15896, integriq#4837 #4840, hermiq#2381; openregister#15844 held by main's red quality checks (above); no new nextcloud-vue MERGE PLEASE [skip ci]
 - 2026-12-14T10:20:53Z dossiq-d1 HALTED (dany; APP-LANE-START HALT in force, no WORKER=; no unpushed work, no leases held, no new work started) [skip ci]
 - 2026-12-14T10:24Z or-unit-U12 HALTED: no WORKER= in routine prompt; no unpushed work, no leases held [skip ci]
+- 2026-12-14T10:25:12Z cov-pw-openregister (pool cc-8) openregister#15896 MERGED; drop its MERGE PLEASE [skip ci]
