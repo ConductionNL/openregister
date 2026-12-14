@@ -1,1 +1,1 @@
-2026-12-14T21:51:47Z waiting on a coordinator decision: gate-7 exclusions, schema descriptions in l10n parity set (43 strings x 35 locales); Playwright needs a local stack
+2026-12-14T23:52:57Z waiting on a coordinator decision (unanswered since 21:51Z): gate-7 exclusions vs controller guards, whether schema descriptions are in the l10n parity set (43 strings x 35 locales); Playwright needs a local stack
