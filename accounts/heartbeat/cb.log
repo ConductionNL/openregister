@@ -376,8 +376,24 @@
 2026-12-14T07:51:39Z cb-8 end modularity-builder-b1 FIX X61 nothing new
 2026-12-14T07:53:00Z cb-4 start
 2026-12-14T07:52:35Z cb-8 end modularity-builder-b5 FIX X94 nothing new
+2026-12-14T08:15:51Z cb-4 end cov-pw-filinq filinq#2867 2 scenarios, merge queued
 2026-12-14T07:55:34Z cb-8 end unit-lane-u01-size-service PR #15882 OrganisationService; run end (or-phpunit-failures #15874, U03 #15880, U02 #15881, U01 #15882; bench idle; U13 paused; live-n1 waiting; builder b1/b5 nothing new)
 2026-12-14T07:59:45Z cb-5 start
 2026-12-14T08:00:20Z cb-5 end movie-lane-mov nothing due
 2026-12-14T08:07:05Z cb-6 start
 2026-12-14T08:41:27Z cb-6 end cov-pw-learniq unverified spec branch pushed, sandbox menu issue
+2026-12-14T08:09:46Z cb-5 end cov-newman-6 launchpad#4347 admin PUT depth, merge refused -> queued
+2026-12-14T08:12:35Z cb-3 end cov-newman-4 7 PRs shillinq#3909-#3915 (2 fixes, 6 collections), all MERGE PLEASE
+2026-12-14T08:14:02Z cb-7 start
+2026-12-14T08:15:04Z cb-7 end coordinator decided WSP4 NEEDS RUBEN; nothing else queued
+2026-12-14T08:19:07Z cb-7 end merge-b VERIFIED 3, rest unchanged
+2026-12-14T08:20:23Z cb-7 end merge-a VERIFIED openregister#15867
+2026-12-14T08:20:57Z cb-8 start
+2026-12-14T08:24:34Z cb-7 end WSP4 ncv#3571 opened, lp#4345 600/700, waiting
+2026-12-14T08:27:54Z cb-7 end or-n1 openregister#15889 opened
+2026-12-14T08:28:27Z cb-7 end live-d1 no work (scope exhausted)
+2026-12-14T08:29:21Z cb-7 end build-openregister archived wilgenboom-example-set (#15890)
+2026-12-14T08:30:11Z cb-7 end bench MEASURED bd6ad9b6
+2026-12-14T08:31:08Z cb-7 end modularity-builder-b6 skipped (Y44 rebuild waits on landing)
+2026-12-14T08:32:00Z cb-1 start
+2026-12-14T08:38:49Z cb-2 start

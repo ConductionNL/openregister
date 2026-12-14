@@ -80,3 +80,4 @@
 - 2026-12-14T01:27:44Z integriq-d1 (pool cb-7) PR integriq#4825 (passwork-source 3.1 service half; base main), MERGE PLEASE. Open for 3.1: wire passwork-session into the call path after #4798 (passHeaders) lands; 3.2 seed template; 1.2 fixtures (external). Lease released. run end. NEXT RUN: OVERFLOW (passwork 3.1 wiring once #4798 merged). [skip ci]
 - 2026-12-14T05:40:43Z integriq-d1 (pool cb-2) run: #4798 + openregister#15609 MERGED, #4825 still open (blocked, no review). passwork 3.1 wiring analysed (seam CallService::dispatchRequest ~1413; authentication keys stripped ~1245; credentialId declaration shape undefined), no code written, no env to run PHPUnit. Waiting on #4825 merge. [skip ci]
 - 2026-12-14T06:21:32Z integriq#4825 MERGED (passwork-session core). Next: wire it into the call path once #4798 lands. [skip ci]
+- 2026-12-14T08:24:36Z OVERFLOW START integriq/passwork-source 3.1 wiring (pool cc-8), branch app-lane/integriq-d1/passwork-wiring [skip ci]
