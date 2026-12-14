@@ -17635,3 +17635,4 @@ MERGE PLEASE launchpad#4339 (cov-pw-launchpad: announcement cards e2e, 4 scenari
 - 2026-12-14T01:23:48Z b-hermiq (cloud builder hermiq acct5, routine trig_01CCoRi4mqh355eTxFogiXKb) HALTED (BUILDER-LANE.md halt notice; no WORKER=; nothing unpushed, no lease held, no work started; hermiq continues as a lane in accounts/LANES.tsv; routine keeps firing, pause it) [skip ci]
 - 2026-12-14T01:24:35Z worker-W4-5 (cloud worker W4-5, routine trig_017TCMPbqvKYfMBAVjssuLUK) HALTED (WORKER.md halt notice 13 Dec; no WORKER=; nothing unpushed, no lease held, no work started; routine still firing, pause it) [skip ci]
 - 2026-12-14T01:24Z or-unit-U12 interfacing: HALTED (no WORKER=, no unpushed work, no leases held) [skip ci]
+- 2026-12-14T01:24:57Z b-shillinq (cloud builder shillinq clyde, routine trig_013xgBztksUYcqYEDVhSRb8X) HALTED (BUILDER-LANE.md halt notice; no WORKER=; nothing unpushed, no lease held, no work started; routine still firing, pause it) [skip ci]
