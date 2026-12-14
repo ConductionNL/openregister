@@ -333,3 +333,4 @@
 2026-12-14T06:44:31Z cb-7 end cov-newman-1 +openregister#15860 MERGE PLEASE
 2026-12-14T06:44:51Z cb-7 start merge-b
 2026-12-14T06:46:00Z cb-7 end merge-b refreshed+VERIFIED portaliq#4520
+2026-12-14T06:49:22Z cb-7 end merge-a (extra) re-refreshed openregister#15608 after #15604 landed
