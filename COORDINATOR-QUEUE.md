@@ -17530,6 +17530,7 @@ MERGE PLEASE launchpad#4339 (cov-pw-launchpad: announcement cards e2e, 4 scenari
 - 2026-12-14T00:47Z or-mod-builder B4 HALTED: wave5/BUILDER.md halt in effect (no WORKER=), nothing unpushed, no lease held [skip ci]
 - 2026-12-14T00:48:13Z or-unit-U01 size-service: PR 15794 files RegisterFilesShare, LinkUpdateRun, ConfidentialityRule php size>15 15.882% -> 15.838% [skip ci]
 - 2026-12-14T00:48:23Z helper-filinq-1 (cloud helper filinq 1 clyde, routine trig_017NRqdtNV5d6ZHj9TC9LfHU) HALTED (HELPER-LANE.md halt notice; no WORKER=; nothing unpushed, no lease held, no work started; filinq continues as build-filinq in accounts/LANES.tsv) [skip ci]
+- 2026-12-14T00:57:09Z integriq-n1 overflow (pool cx-8) humaniq#1540 MERGED (00:57Z); drop its MERGE PLEASE [skip ci]
 - 2026-12-14T00:49:09Z cov-unit-d3 HALTED [skip ci]
 - 2026-12-14T00:49:02Z or-unit-U02 size-other: PR 15795 files NotificationQueueFlushJob php size>15 15.882% -> 15.868% [skip ci]
 - 2026-12-14T00:49:16Z integrator-cloud (cloud openregister integrator clyde, routine trig_01EnLQcA4cxcamK8dYRbnQ9S) HALTED (INTEGRATOR-LANE.md halt notice; no WORKER=; nothing unpushed, no lease held, no tree built or merged; 4th consecutive hourly halt, routine still firing) [skip ci]
