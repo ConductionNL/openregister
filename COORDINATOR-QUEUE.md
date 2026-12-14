@@ -17504,5 +17504,6 @@ MERGE PLEASE launchpad#4339 (cov-pw-launchpad: announcement cards e2e, 4 scenari
 - 2026-12-14T00:39:12Z b-filinq HALTED: per BUILDER-LANE.md halt notice; no unpushed work, no leases held [skip ci]
 - 2026-12-14T00:40:04Z perf-2 HALTED (routine trig_01WWCC6uCgnT76hSZBUtGFNe 'cloud perf 2 openregister (acct5)', no WORKER=; nothing unpushed, no lease held, no new work started) [skip ci]
 - 2026-12-14T00:40:53Z or-unit-U02 size-other: PR 15789 files PublicTimeline, MessageHistoryHandler, LinkedEntityController php size>15 15.882% -> 15.839% [skip ci]
+- 2026-12-14T00:41:00Z b-integriq (cloud builder integriq clyde, routine trig_01Wkc2UKsesYTz4iFAkdJhSw) HALTED (BUILDER-LANE.md halt notice; no WORKER=; nothing unpushed, no lease held, no work started) [skip ci]
 - 2026-12-14T00:41:17Z live-d1 (cloud :40 routine trig_01BGs2K2VFQ6N36MC3NR36of) HALTED per LANES.md HALT 13 Dec; no WORKER=, no leases held, no unpushed work, no new work started. [skip ci]
 - 2026-12-14T00:41:38Z or-unit-U01 size-service: PR 15791 files lib/Service/Flow/Nodes/UserTaskConfigForm.php lib/Service/JsonLd/JsonLdContextService.php lib/Service/Exchange/InstanceSetEncryption.php size>15 lines 203 -> 0 [skip ci]
