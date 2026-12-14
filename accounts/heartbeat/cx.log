@@ -762,6 +762,8 @@
 2026-12-14T00:15:14Z cx-2 end integriq-n1 scope empty
 2026-12-14T00:15:28Z cx-3 end unit-lane-u01-size-service PR 15776
 2026-12-14T00:18:44Z cx-7 end unit-lane-u03-complexity PR 15777
+2026-12-14T00:28:51Z cx-5 end cov-pw-larpinq larpinq#1319 #1320 #1321 MERGE PLEASE, 6 scenarios
+2026-12-14T00:28:51Z cx-5 run end (~37 min): build-hermiq/build-keepiq waiting refreshed; cov-unit-openregister nothing measurable; env-conduction-shell-chrome-theme/env-thematiq-notifications waiting on design-system#1511/#1510; cov-pw-larpinq larpinq#1319 #1320 #1321 MERGE PLEASE (own merge refused by auto mode); no leases held
 2026-12-14T00:19:42Z cx-3 end unit-lane-u01-size-service PR 15778
 2026-12-14T00:19:50Z cx-7 end build-portaliq waiting (Q decisions, merges)
 2026-12-14T00:21:40Z cx-3 end unit-lane-u01-size-service PR 15779
