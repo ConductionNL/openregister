@@ -156,3 +156,4 @@ build-larpinq	20	app-lanes/prompts/build-lane.md	LANE=build-larpinq REPO=larpinq
 build-planninq	20	app-lanes/prompts/build-lane.md	LANE=build-planninq REPO=planninq	any
 build-versioniq	20	app-lanes/prompts/build-lane.md	LANE=build-versioniq REPO=versioniq	any
 or-phpunit-memory	10	app-lanes/prompts/or-phpunit-memory.md	LANE=or-phpunit-memory	opus
+WSP4	10	app-lanes/prompts/WSP4.md	LANE=WSP4	opus
