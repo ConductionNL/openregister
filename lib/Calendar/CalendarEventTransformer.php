@@ -210,15 +210,34 @@ class CalendarEventTransformer {
 			$properties['DESCRIPTION'] = [$description, []];
 		}
 
-		if (empty($calendarConfig['locationField']) === false) {
-			$locationValue = $objectData[$calendarConfig['locationField']] ?? null;
-			if (empty($locationValue) === false) {
-				$properties['LOCATION'] = [$locationValue, []];
-			}
+		$location = $this->configuredLocation(objectData: $objectData, calendarConfig: $calendarConfig);
+		if ($location !== null) {
+			$properties['LOCATION'] = [$location, []];
 		}
 
 		return $properties;
 	}//end optionalProperties()
+
+	/**
+	 * The object's location, when a location field is configured and the object fills it.
+	 *
+	 * @param array $objectData     The object data
+	 * @param array $calendarConfig The calendar provider configuration
+	 *
+	 * @return mixed The location value, or null.
+	 */
+	private function configuredLocation(array $objectData, array $calendarConfig): mixed {
+		if (empty($calendarConfig['locationField']) === true) {
+			return null;
+		}
+
+		$locationValue = ($objectData[$calendarConfig['locationField']] ?? null);
+		if (empty($locationValue) === true) {
+			return null;
+		}
+
+		return $locationValue;
+	}//end configuredLocation()
 
 	/**
 	 * Format a date value into iCalendar format
@@ -379,15 +398,28 @@ class CalendarEventTransformer {
 	 */
 	private function detectSourceTimezone(string $value): ?string {
 		$trimmed = trim($value);
+		$suffix  = $this->suffixTimezone(trimmed: $trimmed);
+		if ($suffix !== null) {
+			return $suffix;
+		}
 
+		return $this->parsedTimezone(trimmed: $trimmed);
+	}//end detectSourceTimezone()
+
+	/**
+	 * The timezone class a value's suffix names: `Z`, a `+hh:mm` offset or a bracketed Olson name.
+	 *
+	 * @param string $trimmed The trimmed source string
+	 *
+	 * @return string|null One of `'utc'|'offset'|'named'`, or null without such a suffix
+	 */
+	private function suffixTimezone(string $trimmed): ?string {
 		if (preg_match('/[Zz]$/', $trimmed) === 1) {
 			return 'utc';
 		}
 
 		if (preg_match('/([+-])(\d{2}):?(\d{2})$/', $trimmed, $matches) === 1) {
-			$hours = (int)$matches[2];
-			$minutes = (int)$matches[3];
-			if ($hours === 0 && $minutes === 0) {
+			if ((int)$matches[2] === 0 && (int)$matches[3] === 0) {
 				return 'utc';
 			}
 
@@ -400,24 +432,34 @@ class CalendarEventTransformer {
 			return 'named';
 		}
 
-		// A zone DateTime itself understands (`... Europe/Amsterdam`, `... CET`).
-		// An identifier keeps its name; an abbreviation is a fixed offset.
-		$parsed = date_parse($trimmed);
-		$zoneType = $parsed['zone_type'] ?? null;
-		if ($zoneType === 3) {
-			if (strtoupper((string)($parsed['tz_id'] ?? '')) === 'UTC') {
-				return 'utc';
-			}
+		return null;
+	}//end suffixTimezone()
 
-			return 'named';
-		}
-
+	/**
+	 * The timezone class of a zone DateTime itself understands (`... Europe/Amsterdam`, `... CET`):
+	 * an identifier keeps its name, an abbreviation is a fixed offset.
+	 *
+	 * @param string $trimmed The trimmed source string
+	 *
+	 * @return string|null One of `'utc'|'offset'|'named'`, or null without a zone
+	 */
+	private function parsedTimezone(string $trimmed): ?string {
+		$parsed   = date_parse($trimmed);
+		$zoneType = ($parsed['zone_type'] ?? null);
 		if ($zoneType === 2) {
 			return 'offset';
 		}
 
-		return null;
-	}//end detectSourceTimezone()
+		if ($zoneType !== 3) {
+			return null;
+		}
+
+		if (strtoupper((string)($parsed['tz_id'] ?? '')) === 'UTC') {
+			return 'utc';
+		}
+
+		return 'named';
+	}//end parsedTimezone()
 
 	/**
 	 * Build DTEND value from configuration
@@ -486,6 +528,18 @@ class CalendarEventTransformer {
 			return [$date->format('Ymd'), ['VALUE' => 'DATE']];
 		}
 
+		return $this->oneHourLater(date: $date, dtstartValue: $dtstartValue);
+	}//end defaultDtend()
+
+	/**
+	 * DTEND one hour after a timed start, in the start's own timezone class.
+	 *
+	 * @param DateTime $date         The parsed start
+	 * @param string   $dtstartValue The start value as given
+	 *
+	 * @return array [value, parameters]
+	 */
+	private function oneHourLater(DateTime $date, string $dtstartValue): array {
 		$date->add(new DateInterval('PT1H'));
 
 		// A named zone ends in the same zone as it starts.
@@ -497,8 +551,8 @@ class CalendarEventTransformer {
 		// information preserved (`c` is `Y-m-d\TH:i:sP`) so that
 		// `formatDateValue()` re-detects the same timezone class as the
 		// source value.
-		return $this->formatDateValue(value: $date->format('c'), allDay: $allDay);
-	}//end defaultDtend()
+		return $this->formatDateValue(value: $date->format('c'), allDay: false);
+	}//end oneHourLater()
 
 	/**
 	 * Interpolate a template string with object data
