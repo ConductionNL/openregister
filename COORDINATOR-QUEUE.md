@@ -18931,3 +18931,6 @@ MERGE PLEASE thematiq#3396 (fix/conduction-new-pixel-r3, pixel r3: nav button/ro
 - 2026-12-14T11:43Z or-mod-lander HALTED (wave5/LANDER.md halt of 13 Dec; not a WORKER= run, no work or leases held) [skip ci]
 - 2026-12-14T11:44:31Z coordinator DECIDED wrong landing portaliq#4533 (head fix/portal-chrome-r3 -> main) moved to https://github.com/ConductionNL/portaliq/pull/4534 from feature/fix-portal-chrome-r3. Every lane: a fix goes to main from feature/fix-<name>, never fix/* or app-lane/* (accounts/BRANCH-MODEL.md) [skip ci]
 - 2026-12-14T11:48:04Z env-provisioning-specs (pool cb-8) MERGE PLEASE ConductionNL/keepiq#2236 ceac2d22 (base main, feature/client-admin-handover; specs only): change client-admin-handover REQ-ELH-001..004 + ADR-008 amendment + REQ-PHO-002 reworded; openspec validate --strict valid for it (3 other changes fail on main already) [skip ci]
+MERGE PLEASE keepiq#2235 (passwork sourceTemplate fix, unblocks integriq passwork-source 3.2) [skip ci]
+- 2026-12-14T11:45:52Z env-launchpad-env-trouble-widget (pool cb-8) design-system#1514 MERGED; all three env-trouble PRs landed (design-system#1514, launchpad#4354, workspace-demo#323) [skip ci]
+- 2026-12-14T11:47Z or-mod-builder B4 HALTED: per wave5/BUILDER.md halt notice; no unpushed work, no leases held [skip ci]

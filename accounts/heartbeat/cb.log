@@ -491,3 +491,5 @@
 2026-12-14T11:44:11Z cb-8 end WSP4 waiting on launchpad run 49274213502 (pending)
 2026-12-14T11:44:34Z cb-8 end or-d1 nothing free
 2026-12-14T11:48:04Z cb-8 end env-provisioning-specs part B keepiq#2236
+2026-12-14T11:45:57Z cb-3 start
+2026-12-14T11:46:32Z cb-3 end integriq-d1 no code written (needs stack + broker credential)
