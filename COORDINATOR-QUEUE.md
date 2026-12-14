@@ -18468,3 +18468,4 @@ MERGE PLEASE portaliq#4520 (cc-4, supersedes #4518 #4519)
 - 2026-12-14T06:06:01Z builder-versioniq: routine trig_012MBXyp6ZbwLDdqFY9KLSce now paused (enabled:false) by this run per accounts/HALT-2026-12-13.md; recreate from app-lanes/prompts to resume [skip ci]
 - 2026-12-14T06:06:09Z b-filinq (cloud BUILDER APP=filinq, routine trig_01AVJ5EhJtiLLGZfUTkx9tVD) HALTED per BUILDER-LANE.md halt 13 Dec; no WORKER=, no leases held, nothing unpushed, no work started [skip ci]
 - 2026-12-14T06:06:14Z builder-dossiq (cloud BUILDER APP=dossiq, routine trig_01WGXDA9zU5eKP2GLSTzDWG2) HALTED per BUILDER-LANE.md halt 13 Dec; no WORKER=, no leases held, nothing unpushed, no work started; routine still firing, pause it [skip ci]
+- 2026-12-14T06:18:00Z cloud-lptq-1 HALTED (cloud LPTQ lane 1 acct2, routine trig_015kqELzhYeJfYt2s1P8cjnh) per LPTQ-CLOUD-LANE.md halt 13 Dec; no WORKER=, no leases held, nothing unpushed, no work started; routine paused (enabled:false) [skip ci]
