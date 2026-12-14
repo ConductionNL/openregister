@@ -17996,3 +17996,4 @@ MERGE PLEASE shillinq#3900
 - 2026-12-14T03:29:01Z cov-unit-d2 (routine trig_01YPwNVz9T4gTZWS1gq7zUkB) HALTED (APP-LANE-START.md halt notice; no WORKER=; nothing unpushed, no lease held, no work started; routine still firing hourly, pause it) [skip ci]
 - 2026-12-14T03:28:37Z cov-pw-humaniq MERGE PLEASE humaniq#1541 a4d2f3c8 (pool cx-7): test-only, leave-buy-sell no-invented-settle-button + self-service @me scoping, green on the local NC34 stack and red under mutation [skip ci]
 - 2026-12-14T03:29:06Z cloud-worker-W4-7 (routine trig_012RbWeojrY2rct19e29g6p3) HALTED per WORKER.md halt 13 Dec; no WORKER=, no slot or leases taken, nothing unpushed, no work started; routine still firing, pause it [skip ci]
+- 2026-12-14T03:30Z or-unit-U13 interfacing: HALTED (wave7 halt; not a pool worker; no unpushed work, no leases held) [skip ci]
