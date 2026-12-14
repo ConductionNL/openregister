@@ -298,6 +298,9 @@ class ErrorMessageTranslationMiddleware extends Middleware {
 		'This import is in state "%s". Only a completed preview can be committed.',
 		'Run #%s has already been rolled back.',
 		'An active run (#%s) already exists for schema %s.',
+		'An object with identifier "%s" already exists.',
+		"This object matches %s existing object(s) on the schema's duplicate rules and cannot be created.",
+		'The identifier "%s" is held by a deleted object. Restore it, or destroy it from the trash to free the identifier; a claim that must be taken again is deleted with permanent: true.',
 		...self::LOCATED_TEMPLATES,
 	];
 
