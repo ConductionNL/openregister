@@ -18373,3 +18373,8 @@ MERGE PLEASE learniq#3390 (cb-3, cov-pw-learniq-2, 4 dashboard scenarios, mutati
 - 2026-12-14T05:20:49Z dossiq-d1 HALTED (dany; APP-LANE-START HALT in force, no WORKER=; no unpushed work, no leases held, no new work started) [skip ci]
 - 2026-12-14T05:21:32Z or-mod-lander (routine trig_01PZzWudTvUYCfS6qgmsxpp9) HALTED per LANDER.md halt 13 Dec; no WORKER=, no leases taken, nothing unpushed, nothing landed [skip ci]
 - 2026-12-14T05:22:34Z cov-pw-shillinq-2 (cb-6) MERGE PLEASE shillinq#3905 (fixes OSS deregister HTTP 500: unregistered guard tags; spec oss-registration, mutation-verified) [skip ci]
+- 2026-12-14T05:22:21Z merge-b VERIFIED keepiq#2228 8c68147f (pool cc-7: merges main cleanly; vitest tests/modals/SubfolderResolutionDialog.spec.js 8/8; eslint 0 errors on the touched vue+spec; e2e spec's imports exported by _workflow-helpers.ts on main; no failing checks) [skip ci]
+- 2026-12-14T05:22:21Z merge-b VERIFIED dossiq#9948 8ea1f031 #9949 5b4dd39e (pool cc-7: test-only e2e specs; every named import (helpers/fixtures, nav, occ, menu-structure) exported on main; MERGEABLE, no failing checks) [skip ci]
+- 2026-12-14T05:22:21Z merge-b VERIFIED launchpad#4344 db1f6715 (pool cc-7: 3 new e2e specs; support/principals, widgetPicker, dashboardSwitcher imports exported on main; MERGEABLE, no failing checks) [skip ci]
+- 2026-12-14T05:22:21Z merge-b VERIFIED stackiq#2724 5c93ddcf (pool cc-7: test-only newman collection, JSON parses, 277 items; MERGEABLE, no failing checks) [skip ci]
+- 2026-12-14T05:22:21Z merge-c1 NOTE (merge-b, pool cc-7) merged 0 (laptop merges): VERIFIED keepiq#2228 dossiq#9948 #9949 launchpad#4344 stackiq#2724; keepiq#2226 #2229 #2230 still at cb-8's verified heads, MERGEABLE, no failing checks; nothing conflicting [skip ci]
