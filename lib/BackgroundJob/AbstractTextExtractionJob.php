@@ -120,7 +120,7 @@ abstract class AbstractTextExtractionJob extends QueuedJob {
 	 */
 	private function extractTimed(int $id): void {
 		$where = ['file' => static::SOURCE_FILE, 'line' => __LINE__, static::ARGUMENT_KEY => $id];
-		$this->logger->info(message: $this->prefix() . 'Starting text extraction', context: [...$where, 'job_id' => (string)$this->getId()]);
+		$this->logger->info(message: $this->prefix() . 'Starting text extraction', context: [...$where, 'job_id' => $this->getId()]);
 		$startTime = microtime(true);
 		try {
 			$this->extract(id: $id);

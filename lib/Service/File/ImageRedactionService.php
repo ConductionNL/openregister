@@ -31,6 +31,7 @@ use OCA\OpenRegister\Db\GdprEntity;
 use OCA\OpenRegister\Db\GdprEntityMapperInterface;
 use OCA\OpenRegister\Files\Db\AnonymisationLog;
 use OCA\OpenRegister\Files\Db\AnonymisationLogMapper;
+use OCA\OpenRegister\Files\Db\Chunk;
 use OCA\OpenRegister\Files\Db\ChunkSourceReaderInterface;
 use OCA\OpenRegister\Files\Db\EntityRelationMapperInterface;
 use OCA\OpenRegister\Files\Service\TextExtraction\EntityCategory;
@@ -944,12 +945,12 @@ class ImageRedactionService {
 	/**
 	 * The chunk id, organisation and OCR words of a file's metadata chunk.
 	 *
-	 * @param \OCA\OpenRegister\Files\Db\Chunk $chunk The metadata chunk (index -1); typed object so this file stays off lib/Files internals (H15).
+	 * @param Chunk $chunk The metadata chunk (index -1).
 	 *
 	 * @return array{chunkId: int, anchorChunkId: int, organisation: string|null, words: list<array{text: string, page: int|null,
 	 *     box: array{x: float, y: float, w: float, h: float}}>} The chunk and words.
 	 */
-	private function metadataChunkWords(object $chunk): array {
+	private function metadataChunkWords(Chunk $chunk): array {
 		$words = ($chunk->getPositionReference()['ocrWords'] ?? null);
 		if (is_array($words) === false) {
 			$words = [];

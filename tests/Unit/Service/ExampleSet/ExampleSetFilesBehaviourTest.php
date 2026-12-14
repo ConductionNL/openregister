@@ -309,26 +309,6 @@ class ExampleSetFilesBehaviourTest extends TestCase {
 		$this->assertSame('locked', $this->files()->deleteAttached(new AttachedFile('9', 'a.pdf'), 'obj-1'));
 	}
 	public function testTheOwnFilesAccountIsSetUpBeforeAnyOther(): void {
-		if (interface_exists(\OCP\Files\ISetupManager::class) === false) {
-			// NC 32/33 have no public ISetupManager: the account's folder is set up by its first use instead.
-			$account = $this->createMock(\OCP\IUser::class);
-			$account->method('getUID')->willReturn('owner');
-			$service = $this->createMock(FileService::class);
-			$service->method('getUser')->willReturn($account);
-			$folder = $this->createMock(\OCP\Files\Folder::class);
-			$folder->expects($this->once())->method('getStorage');
-			$root = $this->createMock(\OCP\Files\IRootFolder::class);
-			$root->expects($this->once())->method('getUserFolder')->with('owner')->willReturn($folder);
-			$container = $this->createMock(ContainerInterface::class);
-			$container->method('get')->willReturnMap([
-				[\OCA\OpenRegister\Kernel\Contracts\Core\FileAccountInterface::class, $service],
-				[\OCP\Files\IRootFolder::class, $root],
-			]);
-
-			(new ExampleSetFiles($container))->setUpOwnAccountFirst();
-			return;
-		}
-
 		$account = $this->createMock(\OCP\IUser::class);
 		$service = $this->createMock(FileService::class);
 		$service->method('getUser')->willReturn($account);

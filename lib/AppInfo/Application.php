@@ -254,12 +254,7 @@ class Application extends App implements IBootstrap {
 	 * @return IContainer|null The app container.
 	 */
 	private function aliasContainer(): ?IContainer {
-		// NC 32-34 declare App::$container untyped, so a constructor-less
-		// instance has it initialised to null and getContainer() would throw a
-		// TypeError on its IAppContainer return type; NC 35 types it and leaves
-		// it uninitialised. Both mean: no container.
-		$property = new ReflectionProperty(App::class, 'container');
-		if ($property->isInitialized($this) === false || $property->getValue($this) === null) {
+		if ((new ReflectionProperty(App::class, 'container'))->isInitialized($this) === false) {
 			return null;
 		}
 
