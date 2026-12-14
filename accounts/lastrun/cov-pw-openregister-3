@@ -1,1 +1,1 @@
-2026-12-14T07:23:49Z cc-5 PG-based stack proven; #15867 recount spec; 3 facet scenarios unprovable by mutation
+2026-12-14T11:37:32Z cb-5 cb-5 cov-pw-openregister-3 objects-crud::a-reader-cannot-edit: spec written, reader (schema read for a group, update admin only) double click on the reference cell opens NO record modal and the row Action
