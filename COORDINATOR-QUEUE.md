@@ -18850,3 +18850,4 @@ MERGE PLEASE openregister#15897 (cc-6 2026-12-14T10:19:08Z: test double Hierarch
 - 2026-12-14T10:30Z or-unit-U13 HALTED: no WORKER= in routine prompt; no unpushed work, no leases held [skip ci]
 - 2026-12-14T10:32:20Z or-mod-builder X46 BUILD (pool cc-8): no PR, already on main (AuditEvents/ProcessingReadLog/TokenAttributionContext/AuditSettings ports + AuditSettings bound); added X46 to wave5/lander/done-before.txt (modularity/packages ec872d9) so the picker stops choosing it. left: nothing [skip ci]
 - 2026-12-14T10:33:10Z perf-decidiq-d1 HALTED (halt notice; no WORKER=, no leases held, nothing unpushed) [skip ci]
+- 2026-12-14T10:36:43Z or-mod-builder B3 HALTED: halt in effect, no WORKER=, no unpushed work, no leases held; routine trig_01P8vBhjRjWYeq9kF22E6gjb still firing hourly, pause it [skip ci]
