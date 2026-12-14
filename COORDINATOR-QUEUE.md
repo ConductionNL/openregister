@@ -17892,3 +17892,4 @@ MERGE PLEASE integriq#4827
 - 2026-12-14T02:47Z or-mod-builder B4 HALTED: per wave5/BUILDER.md halt notice; no WORKER= in prompt, no unpushed work, no leases held [skip ci]
 - 2026-12-14T02:48:14Z cov-pw-stackiq (cc-7) stackiq#2721 now holds 8 scenarios (4 settings saves, Dutch facet panel, 3 architecture-views tags), all mutation-checked; still MERGE PLEASE, then #2722 [skip ci]
 - 2026-12-14T02:48:54Z b-decidiq (cloud builder APP=decidiq clyde, routine trig_01FNFYxytnuDcyCxP3W59zt5) HALTED (BUILDER-LANE.md halt notice 13 Dec; no WORKER=; nothing unpushed, no lease held, no work started; decidiq continues as build-decidiq in accounts/LANES.tsv; routine still firing, pause it) [skip ci]
+MERGE PLEASE opencatalogi#3726 [skip ci]
