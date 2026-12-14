@@ -1178,7 +1178,7 @@ Exception/RegistryLensException.php,0,Exception,Exception,Exception/RegistryLens
 Exception/RelatedRowFilterNotSupportedException.php,6,Exception,Exception,Exception/RelatedRowFilterNotSupportedException.php,0,,Kernel
 Exception/RepairRefusedException.php,14,Exception,Exception,Exception/RepairRefusedException.php,0,,Configuration
 Exception/SanitizationException.php,26,Exception,Exception,Exception/SanitizationException.php,4,,Files
-Exception/SchemaImportException.php,31,Exception,Exception,Exception/SchemaImportException.php,0,,Core
+Exception/SchemaImportException.php,31,Exception,Exception,Exception/SchemaImportException.php,0,,Kernel
 Exception/SchemaNotFoundException.php,9,Exception,Exception,Exception/SchemaNotFoundException.php,4,,Kernel
 Exception/SchemaNotInRegisterException.php,70,Exception,Exception,Exception/SchemaNotInRegisterException.php,0,,Kernel
 Exception/SchemaRunConcurrencyException.php,6,Exception,Exception,Exception/SchemaRunConcurrencyException.php,0,,Core

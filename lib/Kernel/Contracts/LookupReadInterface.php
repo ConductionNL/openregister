@@ -17,7 +17,7 @@
 
 declare(strict_types=1);
 
-namespace OCA\OpenRegister\Kernel\Contracts\Processes;
+namespace OCA\OpenRegister\Kernel\Contracts;
 
 /**
  * Marks the reads inside an operation as lookups.
