@@ -1,1 +1,1 @@
-2026-12-14T11:58:12Z cb-2 planninq#1627 merged into feature/test-coverage: 6 refusal checks in api-flows now assert problem+json bodies (mutation-checked); keepiq collections green (155+ assertions, serviceworker 404 expectations differ only because the bundle is built), planninq.postman_collection has 6 sandbox-only reds (sqlite JSON_CONTAINS, no files service)
+2026-12-14T12:59:28Z cc-2 dossiq#9956 merged: federation activity POST anon request, dossiq has no route left without anonymous call
