@@ -34,6 +34,26 @@ namespace OCA\OpenRegister\Service\Hinge;
 class HingeAnnotationValidator implements HingeAnnotationValidatorInterface {
 
 	/**
+	 * The message template of each finding code, filled with sprintf.
+	 *
+	 * @var array<string, string>
+	 */
+	private const MESSAGES = [
+		'lens-malformed' => 'Lens "%s" must be an object declaring through and property.',
+		'lens-missing-through' => 'Lens "%s" does not name the reference property to look through.',
+		'lens-unknown-through' => 'Lens "%s" looks through "%s", which this schema does not declare.',
+		'lens-missing-property' => 'Lens "%s" does not name the property to read.',
+		'lens-shadows-property' => 'Lens "%s" has the name of a stored property, which it would overwrite on every read.',
+		'list-column-unnamed' => 'A declared list column names no property.',
+		'list-column-unknown' => 'List column "%s" is not a property of this schema.',
+		'list-search-field-unnamed' => 'A declared search field names no property.',
+		'list-search-field-unknown' => 'Search field "%s" is not a property of this schema.',
+		'geo-inheritance-empty' => 'x-openregister-geo-inheritance must declare `from`: the reference properties to collect features through.',
+		'geo-inheritance-unnamed' => 'A geographic-inheritance source names no reference property.',
+		'geo-inheritance-unknown' => 'Geographic inheritance reads through "%s", which this schema does not declare.',
+	];
+
+	/**
 	 * Validate the lens, list and geographic-inheritance blocks of one schema.
 	 *
 	 * @param array $schema The schema shape: `properties` plus the three annotations.
@@ -43,27 +63,42 @@ class HingeAnnotationValidator implements HingeAnnotationValidatorInterface {
 	 * @spec openspec/specs/linked-entity-types/spec.md
 	 */
 	public function validate(array $schema): array {
-		$properties = ($schema['properties'] ?? []);
-		$propertyNames = [];
-		if (is_array($properties) === true) {
-			$propertyNames = array_map('strval', array_keys($properties));
-		}
+		$names = $this->propertyNamesOf(schema: $schema);
 
 		return array_merge(
-			$this->validateLenses(
-				lenses: ($schema['x-openregister-lenses'] ?? null),
-				propertyNames: $propertyNames
-			),
-			$this->validateList(
-				list: ($schema['x-openregister-list'] ?? null),
-				propertyNames: $propertyNames
-			),
-			$this->validateGeoInheritance(
-				geo: ($schema['x-openregister-geo-inheritance'] ?? null),
-				propertyNames: $propertyNames
-			)
+			$this->validateLenses(lenses: ($schema['x-openregister-lenses'] ?? null), propertyNames: $names),
+			$this->validateList(list: ($schema['x-openregister-list'] ?? null), propertyNames: $names),
+			$this->validateGeoInheritance(geo: ($schema['x-openregister-geo-inheritance'] ?? null), propertyNames: $names)
 		);
 	}//end validate()
+
+	/**
+	 * The names of the properties a schema declares, as strings.
+	 *
+	 * @param array $schema The schema shape.
+	 *
+	 * @return array<int, string> The property names, empty when `properties` is not a map.
+	 */
+	private function propertyNamesOf(array $schema): array {
+		$properties = ($schema['properties'] ?? []);
+		if (is_array($properties) === false) {
+			return [];
+		}
+
+		return array_map('strval', array_keys($properties));
+	}//end propertyNamesOf()
+
+	/**
+	 * One finding: a stable code and its message, filled with the offending names.
+	 *
+	 * @param string             $code  The machine-readable finding code, a key of MESSAGES.
+	 * @param array<int, string> $names The names the message template mentions, in order.
+	 *
+	 * @return array{code: string, message: string} The finding.
+	 */
+	private function finding(string $code, array $names=[]): array {
+		return ['code' => $code, 'message' => sprintf(self::MESSAGES[$code], ...$names)];
+	}//end finding()
 
 	/**
 	 * Check every lens names a reference property that exists and a field to read.
@@ -99,12 +134,7 @@ class HingeAnnotationValidator implements HingeAnnotationValidatorInterface {
 	 */
 	private function validateOneLens(DeclaredLens $lens, array $propertyNames): array {
 		if (is_array($lens->spec) === false) {
-			return [
-				[
-					'code' => 'lens-malformed',
-					'message' => sprintf('Lens "%s" must be an object declaring through and property.', $lens->name),
-				],
-			];
+			return [$this->finding(code: 'lens-malformed', names: [$lens->name])];
 		}
 
 		$findings = [
@@ -128,17 +158,11 @@ class HingeAnnotationValidator implements HingeAnnotationValidatorInterface {
 		$name = $lens->name;
 		$through = ($lens->spec['through'] ?? null);
 		if (is_string($through) === false || $through === '') {
-			return [
-				'code' => 'lens-missing-through',
-				'message' => sprintf('Lens "%s" does not name the reference property to look through.', $name),
-			];
+			return $this->finding(code: 'lens-missing-through', names: [$name]);
 		}
 
 		if (in_array($through, $propertyNames, true) === false) {
-			return [
-				'code' => 'lens-unknown-through',
-				'message' => sprintf('Lens "%s" looks through "%s", which this schema does not declare.', $name, $through),
-			];
+			return $this->finding(code: 'lens-unknown-through', names: [$name, $through]);
 		}
 
 		return null;
@@ -154,10 +178,7 @@ class HingeAnnotationValidator implements HingeAnnotationValidatorInterface {
 	 */
 	private function lensPropertyFinding(string $name, mixed $property): ?array {
 		if (is_string($property) === false || $property === '') {
-			return [
-				'code' => 'lens-missing-property',
-				'message' => sprintf('Lens "%s" does not name the property to read.', $name),
-			];
+			return $this->finding(code: 'lens-missing-property', names: [$name]);
 		}
 
 		return null;
@@ -173,10 +194,7 @@ class HingeAnnotationValidator implements HingeAnnotationValidatorInterface {
 	 */
 	private function lensShadowFinding(string $name, array $propertyNames): ?array {
 		if (in_array($name, $propertyNames, true) === true) {
-			return [
-				'code' => 'lens-shadows-property',
-				'message' => sprintf('Lens "%s" has the name of a stored property, which it would overwrite on every read.', $name),
-			];
+			return $this->finding(code: 'lens-shadows-property', names: [$name]);
 		}
 
 		return null;
@@ -237,17 +255,11 @@ class HingeAnnotationValidator implements HingeAnnotationValidatorInterface {
 		$property = $this->declaredName(entry: $column, key: 'property');
 
 		if (is_string($property) === false || $property === '') {
-			return [
-				'code' => 'list-column-unnamed',
-				'message' => 'A declared list column names no property.',
-			];
+			return $this->finding(code: 'list-column-unnamed');
 		}
 
 		if ($this->isKnown(name: $property, propertyNames: $propertyNames) === false) {
-			return [
-				'code' => 'list-column-unknown',
-				'message' => sprintf('List column "%s" is not a property of this schema.', $property),
-			];
+			return $this->finding(code: 'list-column-unknown', names: [$property]);
 		}
 
 		return null;
@@ -287,17 +299,11 @@ class HingeAnnotationValidator implements HingeAnnotationValidatorInterface {
 	 */
 	private function searchFieldFinding(mixed $field, array $propertyNames): ?array {
 		if (is_string($field) === false || $field === '') {
-			return [
-				'code' => 'list-search-field-unnamed',
-				'message' => 'A declared search field names no property.',
-			];
+			return $this->finding(code: 'list-search-field-unnamed');
 		}
 
 		if ($this->isKnown(name: $field, propertyNames: $propertyNames) === false) {
-			return [
-				'code' => 'list-search-field-unknown',
-				'message' => sprintf('Search field "%s" is not a property of this schema.', $field),
-			];
+			return $this->finding(code: 'list-search-field-unknown', names: [$field]);
 		}
 
 		return null;
@@ -318,12 +324,7 @@ class HingeAnnotationValidator implements HingeAnnotationValidatorInterface {
 
 		$sources = ($geo['from'] ?? null);
 		if (is_array($sources) === false) {
-			return [
-				[
-					'code' => 'geo-inheritance-empty',
-					'message' => 'x-openregister-geo-inheritance must declare `from`: the reference properties to collect features through.',
-				],
-			];
+			return [$this->finding(code: 'geo-inheritance-empty')];
 		}
 
 		return $this->geoSourceFindings(sources: $sources, propertyNames: $propertyNames);
@@ -361,17 +362,11 @@ class HingeAnnotationValidator implements HingeAnnotationValidatorInterface {
 		$through = $this->declaredName(entry: $source, key: 'through');
 
 		if (is_string($through) === false || $through === '') {
-			return [
-				'code' => 'geo-inheritance-unnamed',
-				'message' => 'A geographic-inheritance source names no reference property.',
-			];
+			return $this->finding(code: 'geo-inheritance-unnamed');
 		}
 
 		if (in_array($through, $propertyNames, true) === false) {
-			return [
-				'code' => 'geo-inheritance-unknown',
-				'message' => sprintf('Geographic inheritance reads through "%s", which this schema does not declare.', $through),
-			];
+			return $this->finding(code: 'geo-inheritance-unknown', names: [$through]);
 		}
 
 		return null;

@@ -29,6 +29,8 @@ namespace OCA\OpenRegister\Service\GraphQL;
 
 use DateTimeImmutable;
 use OCA\OpenRegister\Kernel\Contracts\Core\AuditEntry;
+use OCA\OpenRegister\Kernel\Contracts\Core\AuditActor;
+use OCA\OpenRegister\Kernel\Contracts\Core\AuditChange;
 use OCA\OpenRegister\Kernel\Contracts\Core\AuditEntryWriterInterface;
 use OCA\OpenRegister\Service\OrganisationServiceInterface;
 use OCP\IUserSession;
@@ -88,11 +90,9 @@ class AdminQueryAudit {
 	/**
 	 * Write an audit row for a run or a download.
 	 *
-	 * @param string               $action    `query.run` or `query.export`.
-	 * @param string               $query     The GraphQL document.
-	 * @param array<string, mixed> $variables The variables, read for their names only.
-	 * @param string|null          $operation The operation name.
-	 * @param array<string, mixed> $outcome   `rows`, `truncated`, `durationMs`, `outcome` and, for an export, `format`.
+	 * @param string               $action  `query.run` or `query.export`.
+	 * @param AdminQueryRequest    $request The document, its variables (read for their names only) and the operation name.
+	 * @param array<string, mixed> $outcome `rows`, `truncated`, `durationMs`, `outcome` and, for an export, `format`.
 	 *
 	 * @return void
 	 *
@@ -100,19 +100,23 @@ class AdminQueryAudit {
 	 *
 	 * @spec openspec/specs/admin-query-console/spec.md
 	 */
-	public function record(string $action, string $query, array $variables, ?string $operation, array $outcome): void {
+	public function record(string $action, AdminQueryRequest $request, array $outcome): void {
 		$user = $this->userSession->getUser();
 
 		$this->auditEntries->writeAuditEntries(
 			[
 				new AuditEntry(
 					uuid: (string) Uuid::v4(),
-					action: $action,
-					user: (string) $user?->getUID(),
-					userName: (string) $user?->getDisplayName(),
-					changed: $this->changed(query: $query, variables: $variables, operation: $operation, outcome: $outcome),
-					created: new DateTimeImmutable(),
-					organisationId: $this->activeOrganisationId()
+					change: new AuditChange(
+						action: $action,
+						changed: $this->changed(request: $request, outcome: $outcome),
+						created: new DateTimeImmutable(),
+					),
+					actor: new AuditActor(
+						user: (string) $user?->getUID(),
+						userName: (string) $user?->getDisplayName(),
+						organisationId: $this->activeOrganisationId(),
+					),
 				),
 			]
 		);
@@ -122,20 +126,18 @@ class AdminQueryAudit {
 	 * The `changed` payload: the query and its hash, the operation, the
 	 * variable names, and the run's outcome.
 	 *
-	 * @param string               $query     The GraphQL document.
-	 * @param array<string, mixed> $variables The variables, read for their names only.
-	 * @param string|null          $operation The operation name.
-	 * @param array<string, mixed> $outcome   The run outcome.
+	 * @param AdminQueryRequest    $request The document, its variables (read for their names only) and the operation name.
+	 * @param array<string, mixed> $outcome The run outcome.
 	 *
 	 * @return array<string, mixed> The payload.
 	 */
-	private function changed(string $query, array $variables, ?string $operation, array $outcome): array {
+	private function changed(AdminQueryRequest $request, array $outcome): array {
 		return array_merge(
 			[
-				'query' => mb_substr($query, 0, self::QUERY_CAP),
-				'queryHash' => hash('sha256', $query),
-				'operation' => $operation,
-				'variableNames' => array_values(array_map('strval', array_keys($variables))),
+				'query' => mb_substr($request->query, 0, self::QUERY_CAP),
+				'queryHash' => hash('sha256', $request->query),
+				'operation' => $request->operation,
+				'variableNames' => array_values(array_map('strval', array_keys($request->variables))),
 			],
 			$outcome
 		);

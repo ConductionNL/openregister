@@ -99,7 +99,7 @@ class MagicTableCommandsGoldenTest extends TestCase {
 		$all = array_map(static fn (array $row): Register => self::register(...$row), ($this->scenario['registers'] ?? [[1, 'r1', [11, 12]], [2, 'r2', [12]]]));
 		$mapper->method('findAll')->willReturnCallback(
 			function (mixed ...$args) use ($all): array {
-				$this->log[] = 'registers.findAll ' . json_encode(array_slice($args, -2));
+				$this->log[] = 'registers.findAll ' . json_encode(array_slice($args, -1));
 				return $all;
 			}
 		);

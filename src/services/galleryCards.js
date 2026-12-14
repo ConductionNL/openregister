@@ -25,6 +25,28 @@ export function cardSize(gallery) {
 	return Object.hasOwn(THUMBNAIL_SIZE, size) ? size : 'medium'
 }
 
+/** A file id: a whole number, or its digits as a string. */
+const FILE_ID = /^\d+$/
+
+/** The record file preview route; the record checks the reader's access. */
+const RECORD_PREVIEW_ROUTE = '/apps/openregister/api/v1/objects/{register}/{schema}/{id}/files/{fileId}/preview?width={edge}&height={edge}'
+
+/** Nextcloud's own preview service. */
+const CORE_PREVIEW_ROUTE = '/core/preview?fileId={fileId}&x={edge}&y={edge}&a=1'
+
+/**
+ * Where a record's files are served: its register, schema and id, or null
+ * when the record does not name all three.
+ *
+ * @param {object|null} record The record.
+ * @return {{register: (number|string), schema: (number|string), id: (number|string)}|null}
+ */
+function recordFileRoute(record) {
+	const self = record?.['@self'] ?? {}
+	const route = { register: self.register, schema: self.schema, id: self.id ?? record?.id }
+	return Object.values(route).every(Boolean) ? route : null
+}
+
 /**
  * A thumbnail of a file, not the full file.
  *
@@ -35,53 +57,112 @@ export function cardSize(gallery) {
  * from Nextcloud's preview service.
  *
  * @param {number|string} fileId The file id.
- * @param {string} size The card size.
- * @param {object|null} record The record the file is attached to, when known.
+ * @param {object} [cover] What the thumbnail is for.
+ * @param {string} [cover.size] The card size.
+ * @param {object|null} [cover.record] The record the file is attached to, when known.
  * @return {string}
  */
-export function previewUrl(fileId, size, record = null) {
+export function previewUrl(fileId, { size, record = null } = {}) {
 	const edge = THUMBNAIL_SIZE[size] ?? THUMBNAIL_SIZE.medium
-	const self = record?.['@self'] ?? {}
-	if (self.register && self.schema && (self.id ?? record?.id)) {
-		return generateUrl(
-			'/apps/openregister/api/v1/objects/{register}/{schema}/{id}/files/{fileId}/preview?width={edge}&height={edge}',
-			{ register: self.register, schema: self.schema, id: self.id ?? record.id, fileId, edge },
-		)
+	const route = recordFileRoute(record)
+	if (route) {
+		return generateUrl(RECORD_PREVIEW_ROUTE, { ...route, fileId, edge })
 	}
-	return generateUrl('/core/preview?fileId={fileId}&x={edge}&y={edge}&a=1', { fileId, edge })
+	return generateUrl(CORE_PREVIEW_ROUTE, { fileId, edge })
 }
+
+/**
+ * Whether a value is a file id itself.
+ *
+ * @param {unknown} value The value.
+ * @return {boolean}
+ */
+function isFileId(value) {
+	return typeof value === 'number' || (typeof value === 'string' && FILE_ID.test(value))
+}
+
+/**
+ * The first cover a list of values gives.
+ *
+ * @param {Array} values The values.
+ * @param {object} cover What the cover is for, as coverUrl takes it.
+ * @return {string|null}
+ */
+function firstCover(values, cover) {
+	for (const value of values) {
+		const url = coverUrl(value, cover)
+		if (url) return url
+	}
+	return null
+}
+
+/**
+ * The cover of a file object: its thumbnail when it carries a file id, else
+ * the first URL it is known by.
+ *
+ * @param {object} file The file object.
+ * @param {object} cover What the cover is for, as coverUrl takes it.
+ * @return {string|null}
+ */
+function fileCover(file, cover) {
+	if (FILE_ID.test(String(file.id ?? ''))) {
+		return previewUrl(file.id, cover)
+	}
+	return [file.downloadUrl, file.accessUrl, file.url].find(Boolean) ?? null
+}
+
+/**
+ * An image URL string as it is; a blank one has no cover.
+ *
+ * @param {string} url The string.
+ * @return {string|null}
+ */
+function urlCover(url) {
+	return url.trim() === '' ? null : url
+}
+
+/**
+ * Whether a value is a string.
+ *
+ * @param {unknown} value The value.
+ * @return {boolean}
+ */
+function isString(value) {
+	return typeof value === 'string'
+}
+
+/**
+ * Whether a value is an object (a list included).
+ *
+ * @param {unknown} value The value.
+ * @return {boolean}
+ */
+function isObject(value) {
+	return value !== null && typeof value === 'object'
+}
+
+/** Per kind of cover value, in order: whether a value is of that kind, and how it gives its cover. */
+const COVER_READERS = [
+	[Array.isArray, firstCover],
+	[isFileId, previewUrl],
+	[isString, urlCover],
+	[isObject, fileCover],
+]
 
 /**
  * The cover URL of a cover field value: a file (or the first of a list of
  * files) becomes a preview thumbnail; a file known only by its URL, or an
  * image URL string, is used as it is. Anything else has no cover.
  *
- * @param {*} value The cover field's value on the record.
- * @param {string} size The card size.
- * @param {object|null} record The record the value belongs to, when known.
+ * @param {unknown} value The cover field's value on the record.
+ * @param {object} [cover] What the cover is for.
+ * @param {string} [cover.size] The card size.
+ * @param {object|null} [cover.record] The record the value belongs to, when known.
  * @return {string|null}
  */
-export function coverUrl(value, size, record = null) {
-	if (Array.isArray(value)) {
-		for (const item of value) {
-			const url = coverUrl(item, size, record)
-			if (url) return url
-		}
-		return null
-	}
-	if (typeof value === 'number' || (typeof value === 'string' && /^\d+$/.test(value))) {
-		return previewUrl(value, size, record)
-	}
-	if (typeof value === 'string') {
-		return value.trim() === '' ? null : value
-	}
-	if (value && typeof value === 'object') {
-		if (value.id !== undefined && value.id !== null && /^\d+$/.test(String(value.id))) {
-			return previewUrl(value.id, size, record)
-		}
-		return value.downloadUrl || value.accessUrl || value.url || null
-	}
-	return null
+export function coverUrl(value, cover = {}) {
+	const reader = COVER_READERS.find(([accepts]) => accepts(value))
+	return reader ? reader[1](value, cover) : null
 }
 
 /**
@@ -89,36 +170,44 @@ export function coverUrl(value, size, record = null) {
  * when the view names no cover field or names the schema's own image field.
  *
  * @param {object} record The rendered record.
- * @param {object} gallery The view's `presentation.gallery`.
- * @param {object} schema The view's schema.
+ * @param {object} [view] The gallery view.
+ * @param {object} [view.gallery] The view's `presentation.gallery`.
+ * @param {object} [view.schema] The view's schema.
  * @return {string|null}
  */
-export function recordCover(record, gallery, schema) {
+export function recordCover(record, { gallery, schema } = {}) {
 	const field = gallery?.coverField
-	const imageField = schema?.configuration?.objectImageField
-	const size = cardSize(gallery)
-	if (field && record?.[field] !== undefined && record[field] !== null) {
-		const url = coverUrl(record[field], size, record)
-		if (url) return url
-	}
-	if (!field || field === imageField) {
-		return coverUrl(record?.['@self']?.image, size, record)
-	}
-	return null
+	const cover = { size: cardSize(gallery), record }
+	const fieldUrl = field ? coverUrl(record?.[field], cover) : null
+	if (fieldUrl) return fieldUrl
+	return usesOwnImage(field, schema) ? coverUrl(record?.['@self']?.image, cover) : null
+}
+
+/**
+ * Whether a gallery's cover falls back to the record's own image: it names no
+ * cover field, or names the schema's own image field.
+ *
+ * @param {string|undefined} field The view's cover field.
+ * @param {object} schema The view's schema.
+ * @return {boolean}
+ */
+function usesOwnImage(field, schema) {
+	return !field || field === schema?.configuration?.objectImageField
 }
 
 /**
  * The records as cards: each with its cover URL under COVER_KEY, absent when it has none.
  *
  * @param {Array<object>} records The rendered records.
- * @param {object} gallery The view's `presentation.gallery`.
- * @param {object} schema The view's schema.
+ * @param {object} [view] The gallery view.
+ * @param {object} [view.gallery] The view's `presentation.gallery`.
+ * @param {object} [view.schema] The view's schema.
  * @return {Array<object>}
  */
-export function galleryCards(records, gallery, schema) {
+export function galleryCards(records, view = {}) {
 	if (!Array.isArray(records)) return []
 	return records.map((record) => {
-		const cover = recordCover(record, gallery, schema)
+		const cover = recordCover(record, view)
 		const card = { ...record }
 		delete card[COVER_KEY]
 		if (cover) card[COVER_KEY] = cover

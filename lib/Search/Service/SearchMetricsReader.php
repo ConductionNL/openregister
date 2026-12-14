@@ -102,37 +102,37 @@ class SearchMetricsReader {
 	 * @spec openspec/specs/production-observability/spec.md
 	 */
 	public function searchStats(): array {
-		$stats = [];
-		foreach (self::SEARCH_TYPES as $label) {
-			$stats[$label] = [
-				'total' => 0,
-				'timed' => 0,
-				'sumMs' => 0.0,
-				'buckets' => array_fill_keys(self::DURATION_BUCKETS_MS, 0),
-			];
-		}
-
+		$stats = array_fill_keys(array_values(self::SEARCH_TYPES), self::statsOf(row: []));
 		foreach ($this->searchRows() as $row) {
 			$label = self::SEARCH_TYPES[(string) ($row['metric_type'] ?? '')] ?? null;
-			if ($label === null) {
-				continue;
+			if ($label !== null) {
+				$stats[$label] = self::statsOf(row: $row);
 			}
-
-			$buckets = [];
-			foreach (self::DURATION_BUCKETS_MS as $bound) {
-				$buckets[$bound] = (int) ($row['le_'.$bound] ?? 0);
-			}
-
-			$stats[$label] = [
-				'total' => (int) ($row['total'] ?? 0),
-				'timed' => (int) ($row['timed'] ?? 0),
-				'sumMs' => (float) ($row['sum_ms'] ?? 0),
-				'buckets' => $buckets,
-			];
 		}
 
 		return $stats;
 	}//end searchStats()
+
+	/**
+	 * The stats of one search type from its grouped row; an empty row reads as zeros.
+	 *
+	 * @param array<string, mixed> $row The grouped row.
+	 *
+	 * @return array{total: int, timed: int, sumMs: float, buckets: array<int, int>}
+	 */
+	private static function statsOf(array $row): array {
+		$buckets = [];
+		foreach (self::DURATION_BUCKETS_MS as $bound) {
+			$buckets[$bound] = (int) ($row['le_'.$bound] ?? 0);
+		}
+
+		return [
+			'total' => (int) ($row['total'] ?? 0),
+			'timed' => (int) ($row['timed'] ?? 0),
+			'sumMs' => (float) ($row['sum_ms'] ?? 0),
+			'buckets' => $buckets,
+		];
+	}//end statsOf()
 
 	/**
 	 * The embedding generations by outcome: `success` rows, and every other status as `failure`.
@@ -149,10 +149,17 @@ class SearchMetricsReader {
 			->where($qb->expr()->eq('metric_type', $qb->createNamedParameter(self::METRIC_EMBEDDING_GENERATED)))
 			->groupBy('status');
 
-		$result = $qb->executeQuery();
-		$rows   = $result->fetchAll();
-		$result->closeCursor();
+		return self::outcomeCounts(rows: self::fetchRows(qb: $qb));
+	}//end embeddingCounts()
 
+	/**
+	 * Sum status rows into `success` and, for every other status, `failure`.
+	 *
+	 * @param array<int, array<string, mixed>> $rows Rows of status and total.
+	 *
+	 * @return array{success: int, failure: int}
+	 */
+	private static function outcomeCounts(array $rows): array {
 		$counts = ['success' => 0, 'failure' => 0];
 		foreach ($rows as $row) {
 			$outcome = 'failure';
@@ -164,7 +171,7 @@ class SearchMetricsReader {
 		}
 
 		return $counts;
-	}//end embeddingCounts()
+	}//end outcomeCounts()
 
 	/**
 	 * The grouped search rows: one per recorded search metric type.
@@ -180,27 +187,43 @@ class SearchMetricsReader {
 			->selectAlias($qb->func()->count('*'), 'total')
 			->selectAlias($qb->createFunction('COUNT(duration_ms)'), 'timed')
 			->selectAlias($qb->createFunction('SUM(duration_ms)'), 'sum_ms');
+		self::selectBuckets(qb: $qb);
 
+		$qb->from(self::TABLE)
+			->where($qb->expr()->in('metric_type', $qb->createNamedParameter(array_keys(self::SEARCH_TYPES), IQueryBuilder::PARAM_STR_ARRAY)))
+			->groupBy('metric_type');
+
+		return self::fetchRows(qb: $qb);
+	}//end searchRows()
+
+	/**
+	 * Select one count per duration bucket: the searches that took at most its bound.
+	 *
+	 * @param IQueryBuilder $qb The search-rows query.
+	 *
+	 * @return void
+	 */
+	private static function selectBuckets(IQueryBuilder $qb): void {
 		foreach (self::DURATION_BUCKETS_MS as $bound) {
 			$qb->selectAlias(
 				$qb->createFunction('SUM(CASE WHEN duration_ms <= '.(int) $bound.' THEN 1 ELSE 0 END)'),
 				'le_'.$bound
 			);
 		}
+	}//end selectBuckets()
 
-		$qb->from(self::TABLE)
-			->where(
-				$qb->expr()->in(
-					'metric_type',
-					$qb->createNamedParameter(array_keys(self::SEARCH_TYPES), IQueryBuilder::PARAM_STR_ARRAY)
-				)
-			)
-			->groupBy('metric_type');
-
+	/**
+	 * Run a query and return all its rows, closing the cursor.
+	 *
+	 * @param IQueryBuilder $qb The query.
+	 *
+	 * @return array<int, array<string, mixed>> The rows.
+	 */
+	private static function fetchRows(IQueryBuilder $qb): array {
 		$result = $qb->executeQuery();
 		$rows   = $result->fetchAll();
 		$result->closeCursor();
 
 		return $rows;
-	}//end searchRows()
+	}//end fetchRows()
 }//end class

@@ -237,7 +237,12 @@ class ArchivalClassifyTest extends TestCase {
 		$this->objectMapper->expects($this->never())->method('update');
 		$this->audit->expects($this->never())->method('recordObjectEvent');
 
-		$this->assertSame(409, $this->controller->classify('o-1')->getStatus());
+		$response = $this->controller->classify('o-1');
+		$this->assertSame(409, $response->getStatus());
+		$this->assertSame(
+			['error' => 'This schema declares no archiving, so the record has no classification to set'],
+			$response->getData()
+		);
 		$this->assertSame(['archiefnominatie' => 'vernietigen'], $object->getRetention());
 	}
 

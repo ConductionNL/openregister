@@ -56,6 +56,7 @@ class ObjectSourceRegistrarTest extends TestCase {
 				'OCA\OpenRegister\Service\Dbal\DbalConnectionFactory',
 				'OCA\OpenRegister\Service\Dbal\SqlTypeMapper',
 				'OCA\OpenRegister\Service\Dbal\DatabaseIntrospectionService',
+				'OCA\OpenRegister\Service\ObjectSource\DbalReadGuards',
 				'OCA\OpenRegister\Service\ObjectSource\DbalObjectSourceProvider',
 				'OCA\OpenRegister\Service\ObjectSource\TablesUuidDeriver',
 				'OCA\OpenRegister\Service\ObjectSource\TablesTableReader',

@@ -93,12 +93,7 @@ class ReportRowReader {
 	public function pair(string $registerRef, string $schemaRef): array {
 		$register = $this->registers->find($registerRef);
 		if ($schemaRef === '') {
-			$schemaIds = array_values($register->getSchemas());
-			if (count($schemaIds) !== 1) {
-				throw new InvalidArgumentException('Name the `schema`; this register has '.count($schemaIds).' schemas');
-			}
-
-			$schemaRef = (string)$schemaIds[0];
+			$schemaRef = self::soleSchemaRef(register: $register);
 		}
 
 		$schema = (new SchemaRefInRegister(schemas: $this->schemas, registers: $this->registers))
@@ -106,6 +101,24 @@ class ReportRowReader {
 
 		return [$register, $schema];
 	}//end pair()
+
+	/**
+	 * The id of a register's only schema, for a pair that names none.
+	 *
+	 * @param Register $register The register.
+	 *
+	 * @return string
+	 *
+	 * @throws InvalidArgumentException When the register has none or several schemas.
+	 */
+	private static function soleSchemaRef(Register $register): string {
+		$schemaIds = array_values($register->getSchemas());
+		if (count($schemaIds) !== 1) {
+			throw new InvalidArgumentException('Name the `schema`; this register has '.count($schemaIds).' schemas');
+		}
+
+		return (string)$schemaIds[0];
+	}//end soleSchemaRef()
 
 	/**
 	 * The rendered objects matching a filter, page by page.
@@ -138,27 +151,54 @@ class ReportRowReader {
 				schema: $schema->getId()
 			);
 			$page = $this->objects->searchObjectsPaginated(query: $query, _rbac: true, _multitenancy: true);
-			$total = (int)($page['total'] ?? 0);
-			if ($total > self::ROW_CAP) {
-				throw new InvalidArgumentException(
-					sprintf('This figure reads at most %d objects and %d match; narrow the period or the filter', self::ROW_CAP, $total)
-				);
-			}
-
+			$total = self::cappedTotal(page: $page);
 			$rows = ($page['results'] ?? []);
-			foreach ($rows as $row) {
-				if (is_object($row) === true && method_exists($row, 'jsonSerialize') === true) {
-					$row = $row->jsonSerialize();
-				}
-
-				if (is_array($row) === true) {
-					yield $row;
-				}
+			foreach (self::rowArrays(rows: $rows) as $row) {
+				yield $row;
 			}
 
 			$offset += self::PAGE;
 		} while (count($rows) === self::PAGE && $offset < $total);
 	}//end rows()
+
+	/**
+	 * The number of objects a search page says match, refused above the cap.
+	 *
+	 * @param array<string, mixed> $page The search page.
+	 *
+	 * @return int
+	 *
+	 * @throws InvalidArgumentException When more objects match than one figure reads.
+	 */
+	private static function cappedTotal(array $page): int {
+		$total = (int)($page['total'] ?? 0);
+		if ($total > self::ROW_CAP) {
+			throw new InvalidArgumentException(
+				sprintf('This figure reads at most %d objects and %d match; narrow the period or the filter', self::ROW_CAP, $total)
+			);
+		}
+
+		return $total;
+	}//end cappedTotal()
+
+	/**
+	 * A page's results as arrays: serialisable objects rendered, anything else not an array dropped.
+	 *
+	 * @param iterable<mixed> $rows The page's results.
+	 *
+	 * @return Generator<int, array<string, mixed>>
+	 */
+	private static function rowArrays(iterable $rows): Generator {
+		foreach ($rows as $row) {
+			if (is_object($row) === true && method_exists($row, 'jsonSerialize') === true) {
+				$row = $row->jsonSerialize();
+			}
+
+			if (is_array($row) === true) {
+				yield $row;
+			}
+		}
+	}//end rowArrays()
 
 	/**
 	 * Refuse a schema or property the caller may not read.

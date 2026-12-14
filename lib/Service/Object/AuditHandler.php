@@ -47,6 +47,11 @@ use Psr\Log\LoggerInterface;
  */
 class AuditHandler {
 	/**
+	 * The filters passed on to the audit trail when they hold a value, in this order.
+	 */
+	private const PASSED_FILTERS = ['action', 'user', 'date_from', 'date_to'];
+
+	/**
 	 * Constructor
 	 *
 	 * @param AuditTrailMapperInterface $auditTrailMapper Audit trail mapper
@@ -78,6 +83,25 @@ class AuditHandler {
 	 * @spec openspec/specs/audit-trail-immutable/spec.md
 	 */
 	public function getLogs(string $uuid, array $filters = []): array {
+		$this->logRequest(uuid: $uuid, filters: $filters);
+
+		try {
+			return $this->fetchLogs(uuid: $uuid, filters: $filters);
+		} catch (\Exception $e) {
+			$this->logFailure(uuid: $uuid, exception: $e);
+			throw $e;
+		}//end try
+	}//end getLogs()
+
+	/**
+	 * Log that an object's audit trail is asked for.
+	 *
+	 * @param string $uuid    Object UUID
+	 * @param array  $filters Optional filters for logs
+	 *
+	 * @return void
+	 */
+	private function logRequest(string $uuid, array $filters): void {
 		$this->logger->debug(
 			message: '[AuditHandler] Getting logs for object',
 			context: [
@@ -87,38 +111,54 @@ class AuditHandler {
 				'filters' => $filters,
 			]
 		);
+	}//end logRequest()
 
-		try {
-			// Prepare filters for audit trail mapper.
-			$auditFilters = $this->prepareFilters(uuid: $uuid, filters: $filters);
+	/**
+	 * Fetch an object's audit trail, newest first, and log how many entries were found.
+	 *
+	 * @param string $uuid    Object UUID
+	 * @param array  $filters Optional filters for logs
+	 *
+	 * @return \OCA\OpenRegister\Db\AuditTrail[] Array of audit log entries
+	 *
+	 * @psalm-return array<\OCA\OpenRegister\Db\AuditTrail>
+	 */
+	private function fetchLogs(string $uuid, array $filters): array {
+		$auditFilters = $this->prepareFilters(uuid: $uuid, filters: $filters);
+		$logs         = $this->auditTrailMapper->findTrail(query: ListQuery::unbounded(filters: $auditFilters, sort: ['created' => 'DESC']));
 
-			// Fetch logs from mapper.
-			$logs = $this->auditTrailMapper->findTrail(query: ListQuery::unbounded(filters: $auditFilters, sort: ['created' => 'DESC']));
+		$this->logger->info(
+			message: '[AuditHandler] Logs retrieved successfully',
+			context: [
+				'file' => __FILE__,
+				'line' => __LINE__,
+				'uuid' => $uuid,
+				'log_count' => count($logs),
+			]
+		);
 
-			$this->logger->info(
-				message: '[AuditHandler] Logs retrieved successfully',
-				context: [
-					'file' => __FILE__,
-					'line' => __LINE__,
-					'uuid' => $uuid,
-					'log_count' => count($logs),
-				]
-			);
+		return $logs;
+	}//end fetchLogs()
 
-			return $logs;
-		} catch (\Exception $e) {
-			$this->logger->error(
-				message: '[AuditHandler] Failed to get logs',
-				context: [
-					'file' => __FILE__,
-					'line' => __LINE__,
-					'uuid' => $uuid,
-					'error' => $e->getMessage(),
-				]
-			);
-			throw $e;
-		}//end try
-	}//end getLogs()
+	/**
+	 * Log a failed audit trail read.
+	 *
+	 * @param string     $uuid      Object UUID
+	 * @param \Exception $exception The failure
+	 *
+	 * @return void
+	 */
+	private function logFailure(string $uuid, \Exception $exception): void {
+		$this->logger->error(
+			message: '[AuditHandler] Failed to get logs',
+			context: [
+				'file' => __FILE__,
+				'line' => __LINE__,
+				'uuid' => $uuid,
+				'error' => $exception->getMessage(),
+			]
+		);
+	}//end logFailure()
 
 	/**
 	 * Prepare filters for audit trail query
@@ -131,24 +171,12 @@ class AuditHandler {
 	 * @spec openspec/specs/audit-trail-immutable/spec.md#requirement-the-audit-trail-must-use-cryptographic-hash-chaining
 	 */
 	private function prepareFilters(string $uuid, array $filters): array {
-		// Start with object UUID filter.
+		// Start with object UUID filter, then the filters a caller may narrow by, when given.
 		$auditFilters = ['object_uuid' => $uuid];
-
-		// Add additional filters if provided.
-		if (empty($filters['action']) === false) {
-			$auditFilters['action'] = $filters['action'];
-		}
-
-		if (empty($filters['user']) === false) {
-			$auditFilters['user'] = $filters['user'];
-		}
-
-		if (empty($filters['date_from']) === false) {
-			$auditFilters['date_from'] = $filters['date_from'];
-		}
-
-		if (empty($filters['date_to']) === false) {
-			$auditFilters['date_to'] = $filters['date_to'];
+		foreach (self::PASSED_FILTERS as $key) {
+			if (empty($filters[$key]) === false) {
+				$auditFilters[$key] = $filters[$key];
+			}
 		}
 
 		// Add ordering.

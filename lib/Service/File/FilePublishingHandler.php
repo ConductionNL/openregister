@@ -165,17 +165,32 @@ class FilePublishingHandler {
 	 */
 	public function publishFile(ObjectEntity|string $object, string|int $file, ?DateTime $depublished=null): File {
 		$now = new DateTime();
-		if ($depublished !== null && $depublished <= $now) {
-			throw new Exception('A depublication date must lie in the future');
-		}
+		$depublished = $this->futureDepublicationInUtc(depublished: $depublished, now: $now);
+		$object      = $this->objectOf(object: $object);
 
-		if ($depublished !== null) {
-			// The column stores no offset: write the instant in UTC, so +01:00 midnight is not read back as UTC midnight.
-			$depublished = (clone $depublished)->setTimezone(new DateTimeZone('UTC'));
-		}
+		$fileNode = $this->publishableFileNode(object: $object, file: $file);
 
-		$object = $this->objectOf(object: $object);
+		$this->publishSealedWithWindow(
+			object: $object,
+			fileNode: $fileNode,
+			window: new PublicationWindow(published: $now, depublished: $depublished)
+		);
+		$this->debug(message: '[FilePublishingHandler] publishFile: Successfully published file: ' . $fileNode->getName());
+		$this->scheduleOriginalCustody(fileNode: $fileNode, object: $object);
+		return $fileNode;
+	}//end publishFile()
 
+	/**
+	 * Find the file to publish and refuse it when a party indicator, a restriction or the redaction verdict forbids publication.
+	 *
+	 * @param ObjectEntity $object The object the file belongs to.
+	 * @param string|int   $file   The file ID or path.
+	 *
+	 * @return File The file node that may be published.
+	 *
+	 * @throws Exception When the file is not found or may not be published.
+	 */
+	private function publishableFileNode(ObjectEntity $object, string|int $file): File {
 		// AN INDICATOR ON A PARTY IS EVALUATED WHERE THE ACT HAPPENS.
 		//
 		// Making a file on an object publicly readable IS the publication a
@@ -196,27 +211,62 @@ class FilePublishingHandler {
 		$this->assertNotRestricted(fileNode: $fileNode);
 		$this->assertRedactionVerdictPermits(fileNode: $fileNode);
 
-		// NO SEAL, NO PUBLICATION. The share is created inside the unit of work
-		// that records the file's digest and writes the `file.published` audit
-		// row, as its last step: when the digest or the audit row cannot be
-		// written the share is never created, and when the share cannot be
-		// created the digest and the audit row are rolled back with it.
+		return $fileNode;
+	}//end publishableFileNode()
+
+	/**
+	 * Refuse a depublication date that does not lie in the future, and return it in UTC.
+	 *
+	 * The column stores no offset: the instant is written in UTC, so +01:00
+	 * midnight is not read back as UTC midnight.
+	 *
+	 * @param DateTime|null $depublished When the publication ends, or null for no end.
+	 * @param DateTime      $now         The moment of publication.
+	 *
+	 * @return DateTime|null The depublication date in UTC, or null for no end.
+	 *
+	 * @throws Exception When the depublication date is not in the future.
+	 */
+	private function futureDepublicationInUtc(?DateTime $depublished, DateTime $now): ?DateTime {
+		if ($depublished === null) {
+			return null;
+		}
+
+		if ($depublished <= $now) {
+			throw new Exception('A depublication date must lie in the future');
+		}
+
+		return (clone $depublished)->setTimezone(new DateTimeZone('UTC'));
+	}//end futureDepublicationInUtc()
+
+	/**
+	 * Record the digest and the audit row, then write the window and create the share.
+	 *
+	 * NO SEAL, NO PUBLICATION. The share is created inside the unit of work
+	 * that records the file's digest and writes the `file.published` audit
+	 * row, as its last step: when the digest or the audit row cannot be
+	 * written the share is never created, and when the share cannot be
+	 * created the digest and the audit row are rolled back with it.
+	 *
+	 * @param ObjectEntity      $object   The object the file belongs to.
+	 * @param File              $fileNode The file to publish.
+	 * @param PublicationWindow $window   The publication window to record.
+	 *
+	 * @return void
+	 *
+	 * @throws Exception When sealing or sharing fails.
+	 */
+	private function publishSealedWithWindow(ObjectEntity $object, File $fileNode, PublicationWindow $window): void {
 		$this->publishedDigests->publishSealed(
 			object: $object,
 			file: $fileNode,
-			makePublic: function () use ($fileNode, $now, $depublished): void {
+			makePublic: function () use ($fileNode, $window): void {
 				// The window is written first: the share reads its expiration from it (REQ-FPW-102).
-				$this->fileMapper->setPublicationWindowForFile(
-					fileId: (int)$fileNode->getId(),
-					window: new PublicationWindow(published: $now, depublished: $depublished)
-				);
+				$this->fileMapper->setPublicationWindowForFile(fileId: (int)$fileNode->getId(), window: $window);
 				$this->createPublicShare(fileNode: $fileNode);
 			}
 		);
-		$this->debug(message: '[FilePublishingHandler] publishFile: Successfully published file: ' . $fileNode->getName());
-		$this->scheduleOriginalCustody(fileNode: $fileNode, object: $object);
-		return $fileNode;
-	}//end publishFile()
+	}//end publishSealedWithWindow()
 
 	/**
 	 * Schedule the deletion of a published redacted copy's original, when
@@ -345,16 +395,7 @@ class FilePublishingHandler {
 	 */
 	private function createPublicShare(File $fileNode): void {
 		try {
-			$openRegisterUser = $this->fileService->getUser();
-			$shareInfo = $this->fileMapper->publishFile(
-				request: new PublicShareRequest(
-					fileId: $fileNode->getId(),
-					sharedBy: $openRegisterUser->getUID(),
-					shareOwner: $openRegisterUser->getUID(),
-					depublished: $this->depublicationDate(fileId: (int)$fileNode->getId()),
-				)
-			);
-
+			$shareInfo = $this->fileMapper->publishFile(request: $this->publicShareRequest(fileNode: $fileNode));
 			$message = '[FilePublishingHandler] publishFile: Successfully created public share via FileMapper';
 			$this->debug(message: $message . " - ID: {$shareInfo['id']}, Token: {$shareInfo['token']}, URL: {$shareInfo['accessUrl']}");
 		} catch (Exception $e) {
@@ -362,6 +403,23 @@ class FilePublishingHandler {
 			throw new Exception('Failed to create share link: ' . $e->getMessage());
 		}
 	}//end createPublicShare()
+
+	/**
+	 * The request for a file's public share, owned by the OpenRegister user.
+	 *
+	 * @param File $fileNode The file.
+	 *
+	 * @return PublicShareRequest The share request.
+	 */
+	private function publicShareRequest(File $fileNode): PublicShareRequest {
+		$openRegisterUser = $this->fileService->getUser();
+		return new PublicShareRequest(
+			fileId: $fileNode->getId(),
+			sharedBy: $openRegisterUser->getUID(),
+			shareOwner: $openRegisterUser->getUID(),
+			depublished: $this->depublicationDate(fileId: (int)$fileNode->getId()),
+		);
+	}//end publicShareRequest()
 
 	/**
 	 * The end of the file's recorded publication window, which the public share

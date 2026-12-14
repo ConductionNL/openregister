@@ -17,7 +17,9 @@ use OCA\OpenRegister\Service\Object\Permission\PermissionDataServices;
 use OCA\OpenRegister\Service\Object\Permission\PermissionDenyServices;
 use OCA\OpenRegister\Service\Object\Permission\PermissionDerivedGrantServices;
 use OCA\OpenRegister\Service\Object\Permission\PermissionGrantServices;
+use OCA\OpenRegister\Service\Object\Permission\PermissionPartyServices;
 use OCA\OpenRegister\Service\Object\Permission\PermissionRuleServices;
+use OCA\OpenRegister\Service\Object\Permission\PermissionScopeServices;
 use OCA\OpenRegister\Service\Object\PermissionHandler;
 use OCA\OpenRegister\Service\ObjectAction\ObjectActionWriteElevation;
 use OCA\OpenRegister\Service\Rbac\DenyEnforcementMode;
@@ -115,12 +117,16 @@ final class PermissionHandlerFactory {
 			new PermissionRuleServices(
 				conditionMatcher: $conditionMatcher,
 				eventDispatcher: $eventDispatcher,
-				objectScopeResolver: $objectScopeResolver,
-				objectGrantResolver: $objectGrantResolver,
-				writeElevation: new ObjectActionWriteElevation(),
-				partyRoleSlots: $partyRoleSlots,
-				breakGlass: $breakGlass,
-				relationshipGrants: $relationshipGrants,
+				scopes: new PermissionScopeServices(
+					objectScopeResolver: $objectScopeResolver,
+					objectGrantResolver: $objectGrantResolver,
+					writeElevation: new ObjectActionWriteElevation(),
+				),
+				parties: new PermissionPartyServices(
+					partyRoleSlots: $partyRoleSlots,
+					breakGlass: $breakGlass,
+					relationshipGrants: $relationshipGrants,
+				),
 			),
 			new PermissionGrantServices(
 				deny: new PermissionDenyServices(

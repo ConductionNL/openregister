@@ -41,6 +41,7 @@ final class RelationScannerUnreadableSchemaTest extends TestCase {
 	public function testAnUnreadableSchemaEndsTheScanWithTheRelationsSoFar(): void {
 		$schema = $this->createMock(Schema::class);
 		$schema->method('getSchemaObject')->willReturn((object) ['properties' => []]);
+		$schema->method('getSchemaArray')->willReturn(['properties' => []]);
 		$schema->method('getProperties')->willThrowException(new RuntimeException('properties column unreadable'));
 
 		$relations = (new RelationScanner($this->createMock(IURLGenerator::class)))->scan(

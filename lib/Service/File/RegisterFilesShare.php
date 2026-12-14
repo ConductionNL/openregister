@@ -99,13 +99,25 @@ final class RegisterFilesShare {
 	 * @spec openspec/specs/file-actions/spec.md#requirement-a-registers-files-can-be-shared-into-files-without-widening-access
 	 */
 	public function reconcile(Register $register): array {
-		$setting = $this->policy->settingOf(configuration: $register->getConfiguration());
-		$folder  = $this->folders->getRegisterFolderById(register: $register);
+		$folder = $this->folders->getRegisterFolderById(register: $register);
 		if ($folder === null) {
 			return $this->result(state: self::REFUSED, reasons: ['the register has no folder']);
 		}
 
-		$ours = $this->ourShares(folder: $folder);
+		return $this->reconcileFolder(register: $register, folder: $folder);
+	}//end reconcile()
+
+	/**
+	 * Bring the shares of the register's folder in line with its setting and the current rules.
+	 *
+	 * @param Register $register The register.
+	 * @param Folder   $folder   Its folder.
+	 *
+	 * @return array{state: string, reasons: list<string>} What is true afterwards, and why a share was refused.
+	 */
+	private function reconcileFolder(Register $register, Folder $folder): array {
+		$setting = $this->policy->settingOf(configuration: $register->getConfiguration());
+		$ours    = $this->ourShares(folder: $folder);
 		if ($setting === null) {
 			$this->remove(shares: $ours);
 			return $this->result(state: self::OFF, reasons: []);
@@ -113,17 +125,27 @@ final class RegisterFilesShare {
 
 		$reasons = $this->refusals(register: $register, setting: $setting);
 		if ($reasons !== []) {
-			$this->remove(shares: $ours);
-			$this->logger->warning(
-				'[RegisterFilesShare] share into Files refused',
-				['register' => $register->getId(), 'group' => $setting['group'], 'reasons' => $reasons]
-			);
-			return $this->result(state: self::REFUSED, reasons: $reasons);
+			return $this->refuse(shares: $ours, context: ['register' => $register->getId(), 'group' => $setting['group'], 'reasons' => $reasons]);
 		}
 
 		$this->keepOne(folder: $folder, shares: $ours, setting: $setting);
 		return $this->result(state: self::SHARED, reasons: []);
-	}//end reconcile()
+	}//end reconcileFolder()
+
+	/**
+	 * Remove our shares and log why the setting was refused.
+	 *
+	 * @param list<IShare>                                                $shares  Our current group shares.
+	 * @param array{register: mixed, group: string, reasons: list<string>} $context The register, the group and the refusals.
+	 *
+	 * @return array{state: string, reasons: list<string>}
+	 */
+	private function refuse(array $shares, array $context): array {
+		$this->remove(shares: $shares);
+		$this->logger->warning('[RegisterFilesShare] share into Files refused', $context);
+
+		return $this->result(state: self::REFUSED, reasons: $context['reasons']);
+	}//end refuse()
 
 	/**
 	 * Why the setting may not be honoured: a missing group, or the policy's refusals.
@@ -138,6 +160,21 @@ final class RegisterFilesShare {
 			return ['group ' . $setting['group'] . ' does not exist'];
 		}
 
+		return $this->policy->refusals(
+			setting: $setting,
+			schemas: $this->authorizationBlocks(register: $register),
+			multitenancy: $this->isMultiTenancyEnabled()
+		);
+	}//end refusals()
+
+	/**
+	 * The authorization block of each of the register's schemas, by slug (or title, or id).
+	 *
+	 * @param Register $register The register.
+	 *
+	 * @return array<string, mixed>
+	 */
+	private function authorizationBlocks(Register $register): array {
 		$blocks = [];
 		$ids    = array_values(array_filter(array_map('strval', $register->getSchemas()), static fn (string $id): bool => $id !== ''));
 		foreach ($this->schemas->findMultiple(ids: $ids, _rbac: false, _multitenancy: false) as $schema) {
@@ -145,12 +182,8 @@ final class RegisterFilesShare {
 			$blocks[$label] = $schema->getAuthorization();
 		}
 
-		return $this->policy->refusals(
-			setting: $setting,
-			schemas: $blocks,
-			multitenancy: $this->isMultiTenancyEnabled()
-		);
-	}//end refusals()
+		return $blocks;
+	}//end authorizationBlocks()
 
 	/**
 	 * Whether multitenancy is on (the same app setting the settings page writes).
@@ -172,6 +205,20 @@ final class RegisterFilesShare {
 	 * @return void
 	 */
 	private function keepOne(Folder $folder, array $shares, array $setting): void {
+		if ($this->keepFirstMatch(shares: $shares, setting: $setting) === false) {
+			$this->createShare(folder: $folder, setting: $setting);
+		}
+	}//end keepOne()
+
+	/**
+	 * Keep the first share that matches the setting and remove every other one.
+	 *
+	 * @param list<IShare>                             $shares  Our current group shares.
+	 * @param array{group: string, permission: string} $setting The parsed setting.
+	 *
+	 * @return bool Whether a matching share was kept.
+	 */
+	private function keepFirstMatch(array $shares, array $setting): bool {
 		$permissions = self::permissionsFor(permission: $setting['permission']);
 		$kept        = false;
 		foreach ($shares as $share) {
@@ -183,23 +230,31 @@ final class RegisterFilesShare {
 			$this->remove(shares: [$share]);
 		}
 
-		if ($kept === true) {
-			return;
-		}
+		return $kept;
+	}//end keepFirstMatch()
 
+	/**
+	 * Share the register folder with the setting's group, owned by the document store account.
+	 *
+	 * @param Folder                                   $folder  The register folder.
+	 * @param array{group: string, permission: string} $setting The parsed setting.
+	 *
+	 * @return void
+	 */
+	private function createShare(Folder $folder, array $setting): void {
 		$share = $this->shareManager->newShare();
 		$share->setNode($folder);
 		$share->setShareType(IShare::TYPE_GROUP);
 		$share->setSharedWith($setting['group']);
 		$share->setSharedBy(DocumentStore::ACCOUNT);
 		$share->setShareOwner(DocumentStore::ACCOUNT);
-		$share->setPermissions($permissions);
+		$share->setPermissions(self::permissionsFor(permission: $setting['permission']));
 		$this->shareManager->createShare($share);
 		$this->logger->info(
 			'[RegisterFilesShare] register folder shared into Files',
 			['folder' => $folder->getId(), 'group' => $setting['group'], 'permission' => $setting['permission']]
 		);
-	}//end keepOne()
+	}//end createShare()
 
 	/**
 	 * The Nextcloud permission bits for a setting: read only, or read with edit (no re-share).

@@ -26,6 +26,22 @@ export function organisationOption(org) {
 }
 
 /**
+ * Whether an organisation option matches a search on its name or description,
+ * ignoring case: the local filter of the organisation select.
+ *
+ * @param {object} option The organisation option
+ * @param {string} search The search query
+ * @return {boolean|undefined} True on a match
+ */
+export function organisationMatches(option, search) {
+	const needle = search.toLowerCase()
+	return (
+		option.name?.toLowerCase().includes(needle)
+		|| option.description?.toLowerCase().includes(needle)
+	)
+}
+
+/**
  * The users an OCS users request returns, as NcSelect options.
  *
  * @param {string} url The OCS users URL

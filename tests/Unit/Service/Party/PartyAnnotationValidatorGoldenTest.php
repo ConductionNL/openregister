@@ -67,4 +67,18 @@ class PartyAnnotationValidatorGoldenTest extends TestCase {
 			$errors
 		);
 	}//end testNoDeclaredPropertiesSkipsTheNameCheck()
+
+	/**
+	 * A positive whole maxDepth is sound; zero or a fraction is refused.
+	 *
+	 * @return void
+	 */
+	public function testMaxDepthMustBeAPositiveInteger(): void {
+		$validator = new PartyAnnotationValidator();
+		$refused   = [['code' => 'party.invalid-max-depth', 'message' => 'x-openregister-party "maxDepth" must be a positive integer.']];
+
+		$this->assertSame([], $validator->validate(['x-openregister-party' => ['kind' => 'organisation', 'maxDepth' => 3]]));
+		$this->assertSame($refused, $validator->validate(['x-openregister-party' => ['kind' => 'organisation', 'maxDepth' => 0]]));
+		$this->assertSame($refused, $validator->validate(['x-openregister-party' => ['kind' => 'organisation', 'maxDepth' => 2.5]]));
+	}//end testMaxDepthMustBeAPositiveInteger()
 }//end class

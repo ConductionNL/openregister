@@ -27,7 +27,6 @@ use OCA\OpenRegister\BackgroundJob\ConfigurationJobHandlesInterface;
 use OCA\OpenRegister\Kernel\Contracts\RunRecordsInterface;
 use OCA\OpenRegister\Service\Exchange\EncryptedSetException;
 use OCA\OpenRegister\Service\Exchange\InstanceSetEncryption;
-use OCP\BackgroundJob\IJobList;
 use Throwable;
 
 /**
@@ -74,18 +73,12 @@ class InstanceSetJobs {
 	/**
 	 * Constructor.
 	 *
-	 * @param RunRecordsInterface    $records    The bulk job records.
-	 * @param IJobList               $jobList    The background job queue.
-	 * @param InstanceSetSerialiser  $serialiser Writes the set.
-	 * @param InstanceSetLoader      $loader     Loads the set.
-	 * @param InstanceSetEncryption|null $encryption Turns an encryption choice into what a job may carry.
+	 * @param RunRecordsInterface     $records  The bulk job records.
+	 * @param InstanceSetJobsServices $services The background job queue, the serialiser, the loader and the encryption.
 	 */
 	public function __construct(
 		private readonly RunRecordsInterface $records,
-		private readonly IJobList $jobList,
-		private readonly InstanceSetSerialiser $serialiser,
-		private readonly InstanceSetLoader $loader,
-		private readonly ?InstanceSetEncryption $encryption=null,
+		private readonly InstanceSetJobsServices $services,
 	) {
 	}//end __construct()
 
@@ -139,9 +132,10 @@ class InstanceSetJobs {
 		}
 
 		$selection = ['path' => $staged];
-		if ($this->encryption !== null && $this->encryption->isEncrypted(path: $staged) === true) {
+		if ($this->services->encryption !== null && $this->services->encryption->isEncrypted(path: $staged) === true) {
 			try {
-				$entry = $this->encryptionFor(block: $encryption, jobName: 'instance-'.$token, uid: $uid, header: $this->encryption->headerOf(path: $staged));
+				$header = $this->services->encryption->headerOf(path: $staged);
+				$entry  = $this->encryptionFor(block: $encryption, jobName: 'instance-'.$token, uid: $uid, header: $header);
 			} catch (EncryptedSetException $error) {
 				$entry = null;
 			}
@@ -261,7 +255,7 @@ class InstanceSetJobs {
 			]
 		);
 
-		$this->jobList->add(ConfigurationJobHandlesInterface::INSTANCE_SET_RUNNER, ['job_id' => $job['id']]);
+		$this->services->jobList->add(ConfigurationJobHandlesInterface::INSTANCE_SET_RUNNER, ['job_id' => $job['id']]);
 
 		return $job;
 	}//end queue()
@@ -299,10 +293,10 @@ class InstanceSetJobs {
 	 */
 	private function serialisedSet(bool $encrypted): array {
 		if ($encrypted === true) {
-			return $this->serialiser->serialiseEncrypted();
+			return $this->services->serialiser->serialiseEncrypted();
 		}
 
-		return $this->serialiser->serialise();
+		return $this->services->serialiser->serialise();
 	}//end serialisedSet()
 
 	/**
@@ -323,7 +317,7 @@ class InstanceSetJobs {
 		try {
 			$text  = $this->plainText(path: $path, entry: ($job['selection']['encryption'] ?? null));
 			$set   = json_decode($text, true, 512, JSON_THROW_ON_ERROR);
-			$rows = $this->loader->load(
+			$rows = $this->services->loader->load(
 				set: (array)$set,
 				progress: function (array $rows) use ($jobId): void {
 					$this->records->save($jobId, self::counts(rows: $rows));
@@ -354,11 +348,11 @@ class InstanceSetJobs {
 			return null;
 		}
 
-		if ($this->encryption === null) {
+		if ($this->services->encryption === null) {
 			throw new InvalidArgumentException('Encrypted instance sets are not available here.');
 		}
 
-		return $this->encryption->forJob(block: $block, jobName: $jobName, uid: $uid, fileHeader: $header);
+		return $this->services->encryption->forJob(block: $block, jobName: $jobName, uid: $uid, fileHeader: $header);
 	}//end encryptionFor()
 
 	/**
@@ -429,11 +423,11 @@ class InstanceSetJobs {
 	 * @return InstanceSetEncryption
 	 */
 	private function encryptionService(): InstanceSetEncryption {
-		if ($this->encryption === null) {
+		if ($this->services->encryption === null) {
 			throw new InvalidArgumentException('Encrypted instance sets are not available here.');
 		}
 
-		return $this->encryption;
+		return $this->services->encryption;
 	}//end encryptionService()
 
 	/**

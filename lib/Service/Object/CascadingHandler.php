@@ -27,6 +27,7 @@ use Psr\Log\LoggerInterface;
 use ReflectionClass;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectSaveOptions;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindTarget;
+use OCA\OpenRegister\Service\Object\SaveObject\ObjectSaveGuards;
 
 /**
  * Handles cascading object creation for inversedBy relationships.
@@ -128,8 +129,7 @@ class CascadingHandler {
 		try {
 			// The schema object needs the save handler's URL generator.
 			$urlGenerator = (new ReflectionClass($this->saveHandler))->getProperty('urlGenerator')->getValue($this->saveHandler);
-			$schemaObject = $schema->getSchemaObject($urlGenerator);
-			$properties   = json_decode(json_encode($schemaObject), associative: true)['properties'] ?? [];
+			$properties   = $schema->getSchemaArray($urlGenerator)['properties'] ?? [];
 		} catch (Exception $e) {
 			return [];
 		}
@@ -279,8 +279,7 @@ class CascadingHandler {
 		$createdObject = $this->saveHandler->saveObject(
 			data: self::withoutIdentity(objectData: $this->withInverse(objectData: $objectData, target: $target)),
 			options: new ObjectSaveOptions(target: new ObjectFindTarget(register: $target->register, schema: $schema)),
-			_rbac: true,
-			_multitenancy: true
+			guards: new ObjectSaveGuards(rbac: true, multitenancy: true)
 		);
 
 		return $this->trackCreated(createdObject: $createdObject);

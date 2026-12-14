@@ -6,7 +6,7 @@
  * @copyright 2026 Conduction B.V.
  */
 import { createPinia, setActivePinia } from 'pinia'
-import { useObjectStore } from './object.js'
+import { knownTypeSlugs, useObjectStore } from './object.js'
 import { useRegisterStore } from './register.js'
 import { useSchemaStore } from './schema.js'
 
@@ -119,6 +119,23 @@ describe('object store adapter', () => {
 		store.registerObjectType.mockClear()
 		await store.refreshObjectList({ register: 8, schema: 116 })
 		expect(store.registerObjectType).toHaveBeenCalledWith('8-116', 116, 8, { schemaSlug: 'meldingen' })
+	})
+
+	it('knownTypeSlugs takes the register/schema pair and names only the slugs the stores hold for it', () => {
+		const pinia = createPinia()
+		setActivePinia(pinia)
+		useRegisterStore(pinia).registerItem = { id: 27, slug: 'zaken' }
+		useSchemaStore(pinia).schemaItem = { id: 116, slug: 'meldingen' }
+		expect(knownTypeSlugs(pinia, { registerId: 27, schemaId: 116 })).toEqual({ registerSlug: 'zaken', schemaSlug: 'meldingen' })
+		expect(knownTypeSlugs(pinia, { registerId: 8, schemaId: 116 })).toEqual({ schemaSlug: 'meldingen' })
+	})
+
+	it('massDeleteObject keeps a numeric zero id and prefers the top-level id over @self', async () => {
+		select(1, 2)
+		const store = useObjectStore()
+		store.deleteObjects = jest.fn(async (type, ids) => ({ successfulIds: ids, failedIds: [] }))
+		await store.massDeleteObject([0, { id: 'top', '@self': { id: 'self' } }])
+		expect(store.deleteObjects).toHaveBeenCalledWith('1-2', ['0', 'top'])
 	})
 
 	it('refreshObjectList prefers the option ids and skips registering a known type', async () => {

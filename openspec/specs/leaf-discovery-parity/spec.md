@@ -73,4 +73,3 @@ apps.
 - **WHEN** the catalogue is built
 - **THEN** both leaves are present because their ids differ
 
-@e2e exclude discovery and parity are backend-and-build-gate concerns — covered by PHPUnit and the parity gate

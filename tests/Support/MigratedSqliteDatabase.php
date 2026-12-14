@@ -156,7 +156,7 @@ class MigratedSqliteDatabase {
 	 * @return IDBConnection
 	 */
 	public function idbConnection(): IDBConnection {
-		$db = self::mock(test: $this->test, class: IDBConnection::class, bridged: ['getQueryBuilder', 'escapeLikeParameter', 'getDatabasePlatform', 'tableExists', 'executeStatement', 'executeQuery']);
+		$db = self::mock(test: $this->test, class: IDBConnection::class, bridged: ['getQueryBuilder', 'escapeLikeParameter', 'getDatabasePlatform', 'tableExists', 'executeStatement', 'executeQuery', 'inTransaction', 'beginTransaction', 'commit', 'rollBack']);
 		$db->method('getQueryBuilder')->willReturnCallback(fn (): IQueryBuilder => $this->queryBuilder());
 		// Only the tables this database was created with exist.
 		$db->method('tableExists')->willReturnCallback(fn (string $table): bool => $this->connection->createSchemaManager()->tablesExist([self::unprefix($table)]));
@@ -165,6 +165,17 @@ class MigratedSqliteDatabase {
 		// Raw SQL with positional parameters, as a multi-row INSERT and its id read-back send it.
 		$db->method('executeStatement')->willReturnCallback(fn (string $sql, array $params = [], array $types = []): int => (int) $this->connection->executeStatement(self::unprefix($sql), $params, $types));
 		$db->method('executeQuery')->willReturnCallback(fn (string $sql, array $params = [], array $types = []): IResult => $this->result(rows: $this->connection->fetchAllAssociative(self::unprefix($sql), $params, $types)));
+		// Transactions run on the SQLite connection itself.
+		$db->method('inTransaction')->willReturnCallback(fn (): bool => $this->connection->isTransactionActive());
+		$db->method('beginTransaction')->willReturnCallback(function (): void {
+			$this->connection->beginTransaction();
+		});
+		$db->method('commit')->willReturnCallback(function (): void {
+			$this->connection->commit();
+		});
+		$db->method('rollBack')->willReturnCallback(function (): void {
+			$this->connection->rollBack();
+		});
 		// As Nextcloud's Connection::escapeLikeParameter().
 		$db->method('escapeLikeParameter')->willReturnCallback(fn (string $param): string => addcslashes($param, '\\_%'));
 

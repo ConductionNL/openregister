@@ -17,7 +17,7 @@
  *
  * Indexes:
  *  - (user_id) — owner lookup for delivery
- *  - (endpoint) — prune-on-410 + upsert lookup
+ *  - (endpoint, first 255 characters) — prune-on-410 + upsert lookup
  *
  * This is explicitly NOT an OpenRegister object/register (ADR-001): the rows
  * are transient cryptographic endpoints with no business meaning. Idempotent:
@@ -88,7 +88,8 @@ class Version1Date20260615130000 extends SimpleMigrationStep {
 
 		$table->setPrimaryKey(['id']);
 		$table->addIndex(['user_id'], 'idx_or_push_sub_user');
-		$table->addIndex(['endpoint'], 'idx_or_push_sub_endpoint');
+		// MySQL caps an InnoDB key at 3072 bytes; 1024 utf8mb4 characters is 4096.
+		$table->addIndex(['endpoint'], 'idx_or_push_sub_endpoint', [], ['lengths' => [255]]);
 
 		$output->info('Created openregister_push_subscriptions table');
 

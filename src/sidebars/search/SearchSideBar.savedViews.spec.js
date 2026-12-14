@@ -338,3 +338,24 @@ describe('SearchSideBar facet filters', () => {
 		expect(objectStore.loading).toBe(false)
 	})
 })
+
+describe('SearchSideBar view list order', () => {
+	it('lists favourites first, then by name, after the search filter', () => {
+		viewsStore.getAllViews = [
+			{ name: 'beta' },
+			{ name: 'alpha', description: 'find me' },
+			{ name: 'gamma', favoredBy: ['ann'] },
+			{ favoredBy: ['ann'], name: 'delta' },
+			{ name: undefined },
+		]
+		global.OC.getCurrentUser = () => ({ uid: 'ann' })
+		const vm = sidebar({ viewSearchQuery: '' })
+		expect(computed.filteredViews.call(vm).map((v) => v.name)).toEqual(['delta', 'gamma', undefined, 'alpha', 'beta'])
+
+		viewsStore.getAllViews = viewsStore.getAllViews.filter((view) => view.name)
+		vm.viewSearchQuery = 'FIND'
+		expect(computed.filteredViews.call(vm).map((v) => v.name)).toEqual(['alpha'])
+		delete viewsStore.getAllViews
+	})
+})
+

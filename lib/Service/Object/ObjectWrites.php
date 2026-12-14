@@ -28,6 +28,7 @@ use OCA\OpenRegister\Db\Schema;
 use OCA\OpenRegister\Kernel\Contracts\Core\ObjectWriterInterface;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectSaveOptions;
 use OCA\OpenRegister\Service\Merge\MasterRecomputeInterface;
+use OCA\OpenRegister\Service\Object\SaveObject\ObjectSaveGuards;
 use Opis\JsonSchema\ValidationResult;
 use UnexpectedValueException;
 
@@ -115,7 +116,7 @@ final class ObjectWrites implements ObjectWriterInterface {
 	 * @spec openspec/changes/functional-areas-depend-in-one-direction/specs/backend-modularity/spec.md#requirement-a-contract-is-called-and-implemented-by-the-right-ranks
 	 */
 	public function saveUnscoped(array $data, ObjectSaveOptions $options): ObjectEntity {
-		return $this->saver->saveObject(data: $data, options: $options, _rbac: false, _multitenancy: false);
+		return $this->saver->saveObject(data: $data, options: $options, guards: new ObjectSaveGuards(rbac: false, multitenancy: false));
 	}//end saveUnscoped()
 
 	/**

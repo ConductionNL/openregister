@@ -108,4 +108,17 @@ interface RuleRunMapperInterface {
 	 * @return Entity The inserted row, with its id.
 	 */
 	public function insert(Entity $entity): Entity;
+
+	/**
+	 * Insert many rows, in as few statements as the database allows.
+	 *
+	 * The rows get no ids back; callers that need the id use insert().
+	 *
+	 * @param array<int, RuleRun> $runs The rows to insert.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/flow-engine/spec.md
+	 */
+	public function insertAll(array $runs): void;
 }//end interface

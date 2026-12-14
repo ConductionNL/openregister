@@ -50,6 +50,7 @@ use Psr\Log\LoggerInterface;
  * Replies through NoteService, over an in-memory comments store.
  *
  * @covers \OCA\OpenRegister\Files\Service\NoteService
+ * @uses   \OCA\OpenRegister\Files\Service\NoteTimeline
  * @covers \OCA\OpenRegister\Files\Service\NoteReplies
  * @covers \OCA\OpenRegister\Exception\InvalidNoteParentException
  * @covers \OCA\OpenRegister\Kernel\Contracts\Value\NoteDraft
@@ -133,15 +134,17 @@ class NoteRepliesTest extends TestCase {
 		$this->service = new NoteService(
 			commentsManager: $manager,
 			accounts: new NoteAccounts(userSession: $session, userManager: $users),
-			visibility: new \OCA\OpenRegister\Notifications\Service\ObjectTimeline(
-				new TimelineVisibilityService(
-					new TimelineVisibilityPlatform($this->createMock(SchemaMapper::class), $session, $logger),
-					$this->createMock(PermissionHandler::class),
-					$this->createMock(AuditTrailMapper::class)
-				),
-				$this->createMock(\Psr\Container\ContainerInterface::class)
-			),
-			versions: $this->createMock(NoteVersionService::class)
+			versions: $this->createMock(NoteVersionService::class),
+			timeline: new \OCA\OpenRegister\Files\Service\NoteTimeline(
+				visibility: new \OCA\OpenRegister\Notifications\Service\ObjectTimeline(
+					new TimelineVisibilityService(
+						new TimelineVisibilityPlatform($this->createMock(SchemaMapper::class), $session, $logger),
+						$this->createMock(PermissionHandler::class),
+						$this->createMock(AuditTrailMapper::class)
+					),
+					$this->createMock(\Psr\Container\ContainerInterface::class)
+				)
+			)
 		);
 	}//end setUp()
 
