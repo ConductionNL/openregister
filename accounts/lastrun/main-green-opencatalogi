@@ -1,1 +1,1 @@
-2026-12-14T17:42:50Z cc-8 opencatalogi#3738 (jest, eslint, phpmd) + #3739 (quality on PRs); open: format, Hydra, Newman, PHPUnit, Playwright
+2026-12-14T19:58:28Z cb-8 opencatalogi#3741 PHPUnit 21/23 (MERGE PLEASE); left 2 CI-only PHPUnit reds, format, Hydra, Newman, Playwright
