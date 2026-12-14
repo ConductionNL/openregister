@@ -167,14 +167,7 @@ class ResponseGenerationHandler {
 	 * @spec openspec/specs/chat-ai/spec.md
 	 */
 	private function respond(array $turn, array $messageHistory): string {
-		$run = new ResponseRun(turn: $turn, messageHistory: $messageHistory);
-		$run->startTime = microtime(true);
-
-		$this->logGenerating(run: $run);
-		$this->loadTools(run: $run);
-
-		$run->llmConfig = $this->settingsService->getLLMSettingsOnly();
-		$run->provider = $this->chatProvider(llmConfig: $run->llmConfig, hasTools: empty($run->tools) === false);
+		$run = $this->prepareRun(turn: $turn, messageHistory: $messageHistory);
 
 		try {
 			return $this->generateWithProvider(
@@ -188,6 +181,29 @@ class ResponseGenerationHandler {
 			throw $this->generationFailure(run: $run, error: $e);
 		}
 	}//end respond()
+
+	/**
+	 * Start a run: its clock, the log line, the agent's tools, the LLM settings and the chat provider.
+	 *
+	 * @param array $turn           The turn's agent, user message, context, app context, tools and channel.
+	 * @param array $messageHistory The conversation so far.
+	 *
+	 * @return ResponseRun The prepared run.
+	 *
+	 * @throws Exception When no chat provider is configured.
+	 */
+	private function prepareRun(array $turn, array $messageHistory): ResponseRun {
+		$run = new ResponseRun(turn: $turn, messageHistory: $messageHistory);
+		$run->startTime = microtime(true);
+
+		$this->logGenerating(run: $run);
+		$this->loadTools(run: $run);
+
+		$run->llmConfig = $this->settingsService->getLLMSettingsOnly();
+		$run->provider = $this->chatProvider(llmConfig: $run->llmConfig, hasTools: empty($run->tools) === false);
+
+		return $run;
+	}//end prepareRun()
 
 	/**
 	 * Log the start of a response generation with the sizes of its inputs.
@@ -238,12 +254,7 @@ class ResponseGenerationHandler {
 			'config' => $this->buildChatConfig(llmConfig: $run->llmConfig, agent: $turn['agent']),
 			'messageHistory' => $this->conversation(
 				messageHistory: $run->messageHistory,
-				turn: [
-					'agent' => $turn['agent'],
-					'userMessage' => $turn['userMessage'],
-					'context' => $turn['context'],
-					'cnAiContext' => $turn['cnAiContext'],
-				]
+				turn: array_intersect_key($turn, array_flip(['agent', 'userMessage', 'context', 'cnAiContext']))
 			),
 			'tools' => $run->tools,
 			'channel' => $turn['channel'],
@@ -311,10 +322,7 @@ class ResponseGenerationHandler {
 	 * @spec openspec/specs/chat-ai/spec.md
 	 */
 	private function generateWithProvider(array $request, array $timings): string {
-		$request['functions'] = [];
-		if (empty($request['tools']) === false) {
-			$request['functions'] = $this->toolHandler->convertToolsToFunctions($request['tools']);
-		}
+		$request['functions'] = $this->functionsFor(tools: $request['tools']);
 
 		$llmStartTime = microtime(true);
 		$result = $this->runChat(request: $request);
@@ -325,14 +333,41 @@ class ResponseGenerationHandler {
 			timings: ['total' => microtime(true) - $timings['start'], 'tools' => $timings['tools'], 'llm' => $llmTime]
 		);
 
+		$this->recordUsage(chat: $result['chat'], llmTime: $llmTime);
+		return $result['response'];
+	}//end generateWithProvider()
+
+	/**
+	 * The function definitions of the agent's tools, none without tools.
+	 *
+	 * @param array $tools The agent's tools.
+	 *
+	 * @return array The function definitions.
+	 */
+	private function functionsFor(array $tools): array {
+		if (empty($tools) === true) {
+			return [];
+		}
+
+		return $this->toolHandler->convertToolsToFunctions($tools);
+	}//end functionsFor()
+
+	/**
+	 * Keep the usage of the last call: the token counts an Ollama chat reports, and the LLM time.
+	 *
+	 * @param mixed $chat    The chat that answered.
+	 * @param float $llmTime The seconds the LLM took.
+	 *
+	 * @return void
+	 */
+	private function recordUsage(mixed $chat, float $llmTime): void {
 		$this->lastUsage = [];
-		if ($result['chat'] instanceof OllamaChat) {
-			$this->lastUsage = $result['chat']->lastUsage;
+		if ($chat instanceof OllamaChat) {
+			$this->lastUsage = $chat->lastUsage;
 		}
 
 		$this->lastUsage['llmSeconds'] = round($llmTime, 2);
-		return $result['response'];
-	}//end generateWithProvider()
+	}//end recordUsage()
 
 	/**
 	 * The agent's enabled tools, filtered by the selected tools.
@@ -384,13 +419,7 @@ class ResponseGenerationHandler {
 
 		$this->logger->info(
 			message: '[ResponseGenerationHandler] Using chat provider',
-			context: [
-				'file' => __FILE__,
-				'line' => __LINE__,
-				'provider' => $chatProvider,
-				'llmConfig' => $llmConfig,
-				'hasTools' => $hasTools,
-			]
+			context: ['file' => __FILE__, 'line' => __LINE__, 'provider' => $chatProvider, 'llmConfig' => $llmConfig, 'hasTools' => $hasTools]
 		);
 		return $chatProvider;
 	}//end chatProvider()
@@ -655,15 +684,26 @@ class ResponseGenerationHandler {
 				'provider' => $request['provider'],
 				'model' => $request['config']->model,
 				'responseLength' => strlen($request['response']),
-				'timings' => [
-					'total' => round($timings['total'], 2) . 's',
-					'toolsLoading' => round($timings['tools'], 3) . 's',
-					'llmGeneration' => round($timings['llm'], 2) . 's',
-					'overhead' => round($timings['total'] - $timings['llm'] - $timings['tools'], 3) . 's',
-				],
+				'timings' => $this->timingLabels(timings: $timings),
 			]
 		);
 	}//end logPerformance()
+
+	/**
+	 * The timings of a run as logged: total, tool loading, LLM generation and the overhead left.
+	 *
+	 * @param array $timings Seconds: `total`, `tools` and `llm`.
+	 *
+	 * @return array<string, string> The labels.
+	 */
+	private function timingLabels(array $timings): array {
+		return [
+			'total' => round($timings['total'], 2) . 's',
+			'toolsLoading' => round($timings['tools'], 3) . 's',
+			'llmGeneration' => round($timings['llm'], 2) . 's',
+			'overhead' => round($timings['total'] - $timings['llm'] - $timings['tools'], 3) . 's',
+		];
+	}//end timingLabels()
 
 	/**
 	 * Invoke the active LLPhant chat instance, preferring streaming when a
@@ -750,15 +790,7 @@ class ResponseGenerationHandler {
 				return $this->streamChat(chat: $chat, request: $request);
 			} catch (MissingFeatureException $e) {
 				// Provider advertises streaming but cannot deliver — log + degrade.
-				$this->logger->info(
-					message: '[ResponseGenerationHandler] Streaming unavailable, falling back to blocking call',
-					context: [
-						'file' => __FILE__,
-						'line' => __LINE__,
-						'provider' => $request['provider'],
-						'error' => $e->getMessage(),
-					]
-				);
+				$this->logStreamingUnavailable(provider: $request['provider'], error: $e);
 			}
 		}
 
@@ -770,6 +802,21 @@ class ResponseGenerationHandler {
 		// streaming.
 		return $chat->generateChat($request['messageHistory']);
 	}//end invokeChat()
+
+	/**
+	 * Log that a provider could not stream and the call falls back to blocking.
+	 *
+	 * @param mixed                   $provider The chat provider.
+	 * @param MissingFeatureException $error    Why it could not stream.
+	 *
+	 * @return void
+	 */
+	private function logStreamingUnavailable(mixed $provider, MissingFeatureException $error): void {
+		$this->logger->info(
+			message: '[ResponseGenerationHandler] Streaming unavailable, falling back to blocking call',
+			context: ['file' => __FILE__, 'line' => __LINE__, 'provider' => $provider, 'error' => $error->getMessage()]
+		);
+	}//end logStreamingUnavailable()
 
 	/**
 	 * Reflect into LLPhant's chat instance to check whether any tools are
