@@ -600,3 +600,5 @@
 2026-12-14T11:59:28Z cc-3 end cov-pw-decidiq no new tests; remaining decidiq scenarios are API/drift, see lastrun
 2026-12-14T11:59:44Z cc-3 start cov-newman-1
 2026-12-14T12:01:42Z cc-3 end cov-newman-1 openregister#15909 merged (feature/test-coverage)
+2026-12-14T12:01:56Z cc-3 start cov-newman-1 (2nd pass)
+2026-12-14T12:11:05Z cc-3 end cov-newman-1 decidiq newman reds are sqlite/seed artefacts, nothing to fix
