@@ -19216,3 +19216,4 @@ MERGE PLEASE keepiq#2235 (passwork sourceTemplate fix, unblocks integriq passwor
 - 2026-12-14T16:33:12Z perf-decidiq-d1 HALTED (halt notice; no WORKER=, no leases held, nothing unpushed)
 - 2026-12-14T16:36Z or-mod-builder B3 HALTED: per wave5/BUILDER.md halt notice (13 Dec), no WORKER= in routine prompt; no work, no leases held [skip ci]
 - 2026-12-14T16:42Z or-unit-U14 interfacing: HALTED per UNIT-LANE.md halt (13 Dec); no WORKER=, no unpushed work, no leases held [skip ci]
+- 2026-12-14T16:43:30Z or-mod-lander HALTED per wave5/LANDER.md halt notice (13 Dec), no WORKER= in routine prompt; nothing landed, no unpushed work, no leases held [skip ci]
