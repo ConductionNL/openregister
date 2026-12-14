@@ -326,7 +326,7 @@ class LinkedEntityService implements LinkedEntityServiceInterface {
 
 		$schemas = $this->schemaMapper->findAll(filters: ['uuid' => $schemaUuid]);
 		if (empty($schemas) === true) {
-			throw new Exception("Schema not found: $schemaUuid");
+			throw new Exception(sprintf('Schema not found: %s', $schemaUuid));
 		}
 
 		$entity = $schemas[0];
@@ -707,7 +707,7 @@ class LinkedEntityService implements LinkedEntityServiceInterface {
 		$combined = array_unique(array_merge($legacy, $registered));
 		sort($combined);
 		throw new Exception(
-			"Invalid linked entity type '$type'. Valid types: " . implode(', ', $combined)
+			sprintf("Invalid linked entity type '%s'. Valid types: %s", $type, implode(', ', $combined))
 		);
 	}//end validateType()
 

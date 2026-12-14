@@ -167,12 +167,23 @@ class FolderManagementHandler implements FolderBindingCheckInterface, ManagedFol
 	 * @spec openspec/specs/file-actions/spec.md
 	 */
 	private function fileService(): ?FileAccountInterface {
-		if ($this->fileService !== null || $this->container === null) {
-			return $this->fileService;
+		if ($this->fileService === null && $this->container !== null) {
+			$this->resolveFileService(container: $this->container);
 		}
 
+		return $this->fileService;
+	}//end fileService()
+
+	/**
+	 * Take the file account from the container; a failure is logged and leaves it unset.
+	 *
+	 * @param ContainerInterface $container The container that answers the port.
+	 *
+	 * @return void
+	 */
+	private function resolveFileService(ContainerInterface $container): void {
 		try {
-			$resolved = $this->container->get(FileAccountInterface::class);
+			$resolved = $container->get(FileAccountInterface::class);
 			if (($resolved instanceof FileAccountInterface) === true) {
 				$this->setFileService(fileService: $resolved);
 			}
@@ -182,9 +193,7 @@ class FolderManagementHandler implements FolderBindingCheckInterface, ManagedFol
 				context: ['file' => __FILE__, 'line' => __LINE__]
 			);
 		}
-
-		return $this->fileService;
-	}//end fileService()
+	}//end resolveFileService()
 
 	/**
 	 * Creates a folder for an entity (Register or ObjectEntity).
@@ -216,18 +225,29 @@ class FolderManagementHandler implements FolderBindingCheckInterface, ManagedFol
 			// with the structured body. Do NOT downgrade to a logged null-return.
 			throw $e;
 		} catch (Exception $e) {
-			$this->logger->error(
-				message: '[FolderManagementHandler] Failed to create folder for entity: {message}',
-				context: [
-					'file' => __FILE__,
-					'line' => __LINE__,
-					'message' => $e->getMessage(),
-					'exception' => $e,
-				]
-			);
+			$this->logEntityFolderFailure(exception: $e);
 			return null;
 		}//end try
 	}//end createEntityFolder()
+
+	/**
+	 * Log why an entity's folder could not be created.
+	 *
+	 * @param Exception $exception The failure.
+	 *
+	 * @return void
+	 */
+	private function logEntityFolderFailure(Exception $exception): void {
+		$this->logger->error(
+			message: '[FolderManagementHandler] Failed to create folder for entity: {message}',
+			context: [
+				'file' => __FILE__,
+				'line' => __LINE__,
+				'message' => $exception->getMessage(),
+				'exception' => $exception,
+			]
+		);
+	}//end logEntityFolderFailure()
 
 	/**
 	 * Creates a folder for a Register and stores the folder ID.
@@ -256,35 +276,16 @@ class FolderManagementHandler implements FolderBindingCheckInterface, ManagedFol
 	 * @SuppressWarnings(PHPMD.UnusedFormalParameter) $currentUser stays for callers; nobody gets a share any more.
 	 */
 	public function createRegisterFolderById(Register $register, ?IUser $currentUser = null): Folder {
-		$folderProperty = $register->getFolder();
-
 		// Try to get existing folder by ID.
-		$existingFolder = $this->getExistingFolderFromProperty(folderProperty: $folderProperty);
+		$existingFolder = $this->existingRegisterFolder(folderProperty: $register->getFolder());
 		if ($existingFolder !== null) {
-			$this->logger->debug(
-				message: '[FolderManagementHandler] Register folder already exists with ID: ' . $folderProperty,
-				context: ['file' => __FILE__, 'line' => __LINE__]
-			);
 			return $existingFolder;
 		}
 
 		// Create the folder path and node.
 		$registerFolderName = $this->getRegisterFolderName(register: $register);
-		$folderPath = $this->documentRoot() . '/' . $registerFolderName;
-
-		$folderNode = $this->createFolderPath(folderPath: $folderPath);
-
-		// Store the folder ID instead of the path: one column, only while it still
-		// holds what was read above, so a folder another request recorded first stays.
-		$folderId = (string)$folderNode->getId();
-		$recorded = $this->folderRecorder->record(registerId: (int)$register->getId(), expected: $folderProperty, folderId: $folderId);
-		$register->setFolder($folderId);
-		if ($recorded === false) {
-			$this->logger->debug(
-				message: '[FolderManagementHandler] Register folder id was recorded by another request first; using folder ' . $folderId,
-				context: ['file' => __FILE__, 'line' => __LINE__, 'registerId' => $register->getId()]
-			);
-		}
+		$folderNode = $this->createFolderPath(folderPath: $this->documentRoot() . '/' . $registerFolderName);
+		$this->recordRegisterFolder(register: $register, folderNode: $folderNode);
 
 		$this->logger->debug(
 			message: '[FolderManagementHandler] Created register folder with ID: ' . $folderNode->getId(),
@@ -295,6 +296,48 @@ class FolderManagementHandler implements FolderBindingCheckInterface, ManagedFol
 		// has the right owner, and nobody gets a private copy or share of it.
 		return $folderNode;
 	}//end createRegisterFolderById()
+
+	/**
+	 * The register's folder when its stored id still names one.
+	 *
+	 * @param string|null $folderProperty The register's stored folder id.
+	 *
+	 * @return Folder|null The folder, or null when it has to be created.
+	 */
+	private function existingRegisterFolder(?string $folderProperty): ?Folder {
+		$existingFolder = $this->getExistingFolderFromProperty(folderProperty: $folderProperty);
+		if ($existingFolder !== null) {
+			$this->logger->debug(
+				message: '[FolderManagementHandler] Register folder already exists with ID: ' . $folderProperty,
+				context: ['file' => __FILE__, 'line' => __LINE__]
+			);
+		}
+
+		return $existingFolder;
+	}//end existingRegisterFolder()
+
+	/**
+	 * Store the folder ID on the register instead of the path.
+	 *
+	 * One column, only while it still holds what the register carries now, so a
+	 * folder another request recorded first stays.
+	 *
+	 * @param Register $register   The register, still carrying the folder id it was read with.
+	 * @param Folder   $folderNode The folder just created.
+	 *
+	 * @return void
+	 */
+	private function recordRegisterFolder(Register $register, Folder $folderNode): void {
+		$folderId = (string)$folderNode->getId();
+		$recorded = $this->folderRecorder->record(registerId: (int)$register->getId(), expected: $register->getFolder(), folderId: $folderId);
+		$register->setFolder($folderId);
+		if ($recorded === false) {
+			$this->logger->debug(
+				message: '[FolderManagementHandler] Register folder id was recorded by another request first; using folder ' . $folderId,
+				context: ['file' => __FILE__, 'line' => __LINE__, 'registerId' => $register->getId()]
+			);
+		}
+	}//end recordRegisterFolder()
 
 	/**
 	 * Creates a folder for an ObjectEntity nested under the register folder.
@@ -560,36 +603,64 @@ class FolderManagementHandler implements FolderBindingCheckInterface, ManagedFol
 	 * @spec openspec/specs/file-actions/spec.md
 	 */
 	public function deleteRegisterFolder(Register $register): bool {
-		$folderId = (string)($register->getFolder() ?? '');
-		if (ctype_digit($folderId) === false) {
-			return false;
-		}
-
-		if ($this->folderRecorder->isRecordedByAnotherRegister(folderId: $folderId, registerId: (int)$register->getId()) === true) {
-			$this->logger->info(
-				message: '[FolderManagementHandler] Kept folder ' . $folderId . ' of deleted register ' . $register->getId() . ': another register records it',
-				context: ['file' => __FILE__, 'line' => __LINE__]
-			);
-			return false;
-		}
-
-		$folder = $this->getNodeById(nodeId: (int)$folderId);
-		if ($folder instanceof Folder === false || $this->isRegisterFolderPath(path: $folder->getPath()) === false) {
-			$this->logger->warning(
-				message: '[FolderManagementHandler] Kept folder ' . $folderId . ' of deleted register ' . $register->getId() . ': it is not a register folder',
-				context: ['file' => __FILE__, 'line' => __LINE__]
-			);
+		$folder = $this->removableRegisterFolder(register: $register);
+		if ($folder === null) {
 			return false;
 		}
 
 		$folder->delete();
 		$this->logger->info(
-			message: '[FolderManagementHandler] Removed folder ' . $folderId . ' of deleted register ' . $register->getId(),
+			message: '[FolderManagementHandler] Removed folder ' . $register->getFolder() . ' of deleted register ' . $register->getId(),
 			context: ['file' => __FILE__, 'line' => __LINE__]
 		);
 
 		return true;
 	}//end deleteRegisterFolder()
+
+	/**
+	 * The folder a deleted register may remove: its recorded id, no other register's, inside the register tree.
+	 *
+	 * @param Register $register The register whose row was deleted.
+	 *
+	 * @return Folder|null The folder, or null when there is nothing this register may remove.
+	 */
+	private function removableRegisterFolder(Register $register): ?Folder {
+		$folderId = (string)($register->getFolder() ?? '');
+		if (ctype_digit($folderId) === false || $this->isKeptForAnotherRegister(register: $register, folderId: $folderId) === true) {
+			return null;
+		}
+
+		$folder = $this->getNodeById(nodeId: (int)$folderId);
+		if ($folder instanceof Folder === true && $this->isRegisterFolderPath(path: $folder->getPath()) === true) {
+			return $folder;
+		}
+
+		$this->logger->warning(
+			message: '[FolderManagementHandler] Kept folder ' . $folderId . ' of deleted register ' . $register->getId() . ': it is not a register folder',
+			context: ['file' => __FILE__, 'line' => __LINE__]
+		);
+		return null;
+	}//end removableRegisterFolder()
+
+	/**
+	 * Whether another register records the folder, so a deleted register keeps it.
+	 *
+	 * @param Register $register The register whose row was deleted.
+	 * @param string   $folderId Its recorded folder id.
+	 *
+	 * @return bool True when the folder stays.
+	 */
+	private function isKeptForAnotherRegister(Register $register, string $folderId): bool {
+		if ($this->folderRecorder->isRecordedByAnotherRegister(folderId: $folderId, registerId: (int)$register->getId()) === false) {
+			return false;
+		}
+
+		$this->logger->info(
+			message: '[FolderManagementHandler] Kept folder ' . $folderId . ' of deleted register ' . $register->getId() . ': another register records it',
+			context: ['file' => __FILE__, 'line' => __LINE__]
+		);
+		return true;
+	}//end isKeptForAnotherRegister()
 
 	/**
 	 * Get the object folder for an object entity.
@@ -725,27 +796,7 @@ class FolderManagementHandler implements FolderBindingCheckInterface, ManagedFol
 		$registerFolder = $this->createRegisterFolderById(register: $register, currentUser: $currentUser);
 
 		// Create object folder within the register folder.
-		$objectFolderName = $this->getObjectFolderName(objectEntity: $objectEntity);
-
-		try {
-			// Try to get existing folder first.
-			$objectFolder = $registerFolder->get($objectFolderName);
-			if ($objectFolder instanceof Folder === false) {
-				throw new Exception('Object folder ' . $objectFolderName . ' is a file, not a folder');
-			}
-
-			$this->logger->debug(
-				message: '[FolderManagementHandler] Object folder already exists: ' . $objectFolderName,
-				context: ['file' => __FILE__, 'line' => __LINE__]
-			);
-		} catch (NotFoundException) {
-			// Create new folder if it doesn't exist.
-			$objectFolder = $registerFolder->newFolder($objectFolderName);
-			$this->logger->debug(
-				message: '[FolderManagementHandler] Created object folder: ' . $objectFolderName,
-				context: ['file' => __FILE__, 'line' => __LINE__]
-			);
-		}
+		$objectFolder = $this->createObjectFolderInRegister(registerFolder: $registerFolder, objectEntity: $objectEntity);
 
 		$this->logger->debug(
 			message: '[FolderManagementHandler] Created object folder with ID: ' . $objectFolder->getId(),
@@ -779,37 +830,66 @@ class FolderManagementHandler implements FolderBindingCheckInterface, ManagedFol
 
 		// Check if folder exists and if not create it.
 		try {
-			// First, check if the root folder exists, and if not, create it and share it with the openregister group.
-			$root = $this->getOrCreateFolder(parent: $userFolder, path: $this->documentRoot());
-			if ($root['created'] === true && $this->groupManager->groupExists(self::APP_GROUP) === false) {
-				$this->groupManager->createGroup(self::APP_GROUP);
-			}
-
+			$this->ensureDocumentRoot(userFolder: $userFolder);
 			$folder = $this->getOrCreateFolder(parent: $userFolder, path: $folderPath);
-			$node = $folder['node'];
-			if ($folder['created'] === false) {
-				$this->logger->debug(
-					message: "[FolderManagementHandler] This folder already exists: $folderPath",
-					context: ['file' => __FILE__, 'line' => __LINE__]
-				);
-				return $node;
-			}
-
 			$this->logger->debug(
-				message: "[FolderManagementHandler] Created folder: $folderPath",
+				message: $this->folderPathOutcome(created: $folder['created'], folderPath: $folderPath),
 				context: ['file' => __FILE__, 'line' => __LINE__]
 			);
 
-			return $node;
+			return $folder['node'];
 		} catch (NotPermittedException $e) {
-			// End try.
-			$this->logger->error(
-				message: "[FolderManagementHandler] Can't create folder $folderPath: " . $e->getMessage(),
-				context: ['file' => __FILE__, 'line' => __LINE__]
-			);
-			throw new Exception("Can't create folder $folderPath");
-		}//end try
+			throw $this->folderPathRefused(folderPath: $folderPath, refusal: $e);
+		}
 	}//end createFolderPath()
+
+	/**
+	 * Log that Nextcloud refused a folder path and return the failure to throw.
+	 *
+	 * @param string                $folderPath The path.
+	 * @param NotPermittedException $refusal    Nextcloud's refusal.
+	 *
+	 * @return Exception The failure.
+	 */
+	private function folderPathRefused(string $folderPath, NotPermittedException $refusal): Exception {
+		$this->logger->error(
+			message: "[FolderManagementHandler] Can't create folder $folderPath: " . $refusal->getMessage(),
+			context: ['file' => __FILE__, 'line' => __LINE__]
+		);
+		return new Exception("Can't create folder $folderPath");
+	}//end folderPathRefused()
+
+	/**
+	 * The root folder: created when missing, together with the openregister group.
+	 *
+	 * @param Folder $userFolder The openregister account's home.
+	 *
+	 * @return void
+	 *
+	 * @throws NotPermittedException When Nextcloud refuses to create the root folder.
+	 */
+	private function ensureDocumentRoot(Folder $userFolder): void {
+		$root = $this->getOrCreateFolder(parent: $userFolder, path: $this->documentRoot());
+		if ($root['created'] === true && $this->groupManager->groupExists(self::APP_GROUP) === false) {
+			$this->groupManager->createGroup(self::APP_GROUP);
+		}
+	}//end ensureDocumentRoot()
+
+	/**
+	 * The debug line of a folder path: created, or already there.
+	 *
+	 * @param bool   $created    Whether the folder was just created.
+	 * @param string $folderPath The path.
+	 *
+	 * @return string The message.
+	 */
+	private function folderPathOutcome(bool $created, string $folderPath): string {
+		if ($created === true) {
+			return "[FolderManagementHandler] Created folder: $folderPath";
+		}
+
+		return "[FolderManagementHandler] This folder already exists: $folderPath";
+	}//end folderPathOutcome()
 
 	/**
 	 * Get a folder, creating it when it is missing; take one a concurrent request just created.
@@ -1299,16 +1379,7 @@ class FolderManagementHandler implements FolderBindingCheckInterface, ManagedFol
 	 * @throws FolderAccessDeniedException When there is no acting user, or the node is missing, not a folder or unreadable.
 	 */
 	private function readableBoundFolder(FolderBindRun $bind): Folder {
-		if ($bind->actingUser === null) {
-			throw $this->folderBindDenied(bind: $bind, reason: 'no acting user (default-deny when no IUser is present)');
-		}
-
-		$nodes = $this->findInActorMount(actingUser: $bind->actingUser, bind: $bind);
-		if (empty($nodes) === true) {
-			throw $this->folderBindDenied(bind: $bind, reason: 'not found in user folder mount');
-		}
-
-		$node = reset($nodes);
+		$node = $this->boundNodeInActorMount(bind: $bind);
 		if ($node instanceof Folder === false) {
 			throw $this->folderBindDenied(bind: $bind, reason: 'resolved node is not a Folder (file ID supplied?)');
 		}
@@ -1319,6 +1390,28 @@ class FolderManagementHandler implements FolderBindingCheckInterface, ManagedFol
 
 		return $node;
 	}//end readableBoundFolder()
+
+	/**
+	 * The bound node as the acting user's mount finds it.
+	 *
+	 * @param FolderBindRun $bind The bind under check.
+	 *
+	 * @return Node The first node with the bound id.
+	 *
+	 * @throws FolderAccessDeniedException When there is no acting user, or the node is not in the user's mount.
+	 */
+	private function boundNodeInActorMount(FolderBindRun $bind): Node {
+		if ($bind->actingUser === null) {
+			throw $this->folderBindDenied(bind: $bind, reason: 'no acting user (default-deny when no IUser is present)');
+		}
+
+		$nodes = $this->findInActorMount(actingUser: $bind->actingUser, bind: $bind);
+		if (empty($nodes) === true) {
+			throw $this->folderBindDenied(bind: $bind, reason: 'not found in user folder mount');
+		}
+
+		return reset($nodes);
+	}//end boundNodeInActorMount()
 
 	/**
 	 * The nodes the bound folder id resolves to in the acting user's own mount only.
@@ -1482,17 +1575,7 @@ class FolderManagementHandler implements FolderBindingCheckInterface, ManagedFol
 			return false;
 		}
 
-		try {
-			$mounts = $this->mountCache->getMountsForFileId((int)$folderId);
-		} catch (Exception $e) {
-			$this->logger->debug(
-				message: '[FolderManagementHandler] Managed-folder lookup failed for ' . $folderId . ': ' . $e->getMessage(),
-				context: ['file' => __FILE__, 'line' => __LINE__]
-			);
-			return false;
-		}
-
-		foreach ($mounts as $mount) {
+		foreach ($this->mountsOfFolder(folderId: $folderId) as $mount) {
 			if ($this->isManagedFolderPath(path: $mount->getPath()) === true) {
 				return true;
 			}
@@ -1500,6 +1583,25 @@ class FolderManagementHandler implements FolderBindingCheckInterface, ManagedFol
 
 		return false;
 	}//end isManagedFolder()
+
+	/**
+	 * The cached mounts of a folder id; none when the lookup fails.
+	 *
+	 * @param string $folderId The stored numeric folder ID.
+	 *
+	 * @return array The cached mounts.
+	 */
+	private function mountsOfFolder(string $folderId): array {
+		try {
+			return $this->mountCache->getMountsForFileId((int)$folderId);
+		} catch (Exception $e) {
+			$this->logger->debug(
+				message: '[FolderManagementHandler] Managed-folder lookup failed for ' . $folderId . ': ' . $e->getMessage(),
+				context: ['file' => __FILE__, 'line' => __LINE__]
+			);
+			return [];
+		}
+	}//end mountsOfFolder()
 
 	/**
 	 * Whether a node path lies inside an OpenRegister-managed folder tree.
@@ -1639,17 +1741,7 @@ class FolderManagementHandler implements FolderBindingCheckInterface, ManagedFol
 		$objectFolderName = $this->getObjectFolderName(objectEntity: $objectEntity);
 
 		try {
-			// Try to get existing folder first.
-			$objectFolder = $registerFolder->get($objectFolderName);
-			if ($objectFolder instanceof Folder === false) {
-				throw new Exception('Object folder ' . $objectFolderName . ' is a file, not a folder');
-			}
-
-			$this->logger->debug(
-				message: '[FolderManagementHandler] Object folder already exists: ' . $objectFolderName,
-				context: ['file' => __FILE__, 'line' => __LINE__]
-			);
-			return $objectFolder;
+			return $this->existingObjectFolder(registerFolder: $registerFolder, objectFolderName: $objectFolderName);
 		} catch (NotFoundException) {
 			// Create new folder if it doesn't exist.
 			$objectFolder = $registerFolder->newFolder($objectFolderName);
@@ -1660,6 +1752,30 @@ class FolderManagementHandler implements FolderBindingCheckInterface, ManagedFol
 			return $objectFolder;
 		}
 	}//end createObjectFolderInRegister()
+
+	/**
+	 * The object folder already in the register folder.
+	 *
+	 * @param Folder $registerFolder   The parent register folder.
+	 * @param string $objectFolderName The object folder's name.
+	 *
+	 * @return Folder The object folder.
+	 *
+	 * @throws NotFoundException When there is no such node yet.
+	 * @throws Exception         When the name is taken by a file.
+	 */
+	private function existingObjectFolder(Folder $registerFolder, string $objectFolderName): Folder {
+		$objectFolder = $registerFolder->get($objectFolderName);
+		if ($objectFolder instanceof Folder === false) {
+			throw new Exception('Object folder ' . $objectFolderName . ' is a file, not a folder');
+		}
+
+		$this->logger->debug(
+			message: '[FolderManagementHandler] Object folder already exists: ' . $objectFolderName,
+			context: ['file' => __FILE__, 'line' => __LINE__]
+		);
+		return $objectFolder;
+	}//end existingObjectFolder()
 
 	/**
 	 * Record an object's folder id as bookkeeping: one column, no lifecycle

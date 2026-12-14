@@ -307,6 +307,34 @@ class SchemasControllerTest extends TestCase {
 	}
 
 	/**
+	 * A gzip-accepting client still gets the list, uncompressed, when the
+	 * compression fails; the failed gzip answer is not kept.
+	 *
+	 * @spec openspec/specs/runtime-schema-api/spec.md#requirement-the-parameterless-schema-list-is-served-from-a-stamp-keyed-cache
+	 */
+	public function testIndexSendsTheListUncompressedWhenGzipFails(): void {
+		$stored = [];
+		$this->request->method('getParams')->willReturn([]);
+		$this->request->method('getHeader')->willReturnCallback(fn (string $name) => $name === 'Accept-Encoding' ? 'gzip' : '');
+		$this->keepListAnswersIn(stored: $stored);
+		$this->schemaMapper->method('listAnswerKey')->willReturn('list:k3');
+		$this->schemaMapper->method('findAll')->willReturn([]);
+		$this->schemaMapper->method('findAllExtendedBy')->willReturn([]);
+		\OCA\OpenRegister\Tests\Support\FunctionShadow::override('gzencode', static fn (array $args, callable $real): bool => false);
+
+		try {
+			$response = $this->controller->index();
+		} finally {
+			\OCA\OpenRegister\Tests\Support\FunctionShadow::reset();
+		}
+
+		$this->assertSame(200, $response->getStatus());
+		$this->assertSame('{"results":[]}', $response->render());
+		$this->assertArrayNotHasKey('Content-Encoding', $response->getHeaders());
+		$this->assertSame(['list:k3'], array_keys($stored));
+	}
+
+	/**
 	 * @spec openspec/specs/runtime-schema-api/spec.md#requirement-the-parameterless-schema-list-is-served-from-a-stamp-keyed-cache
 	 */
 	public function testIndexBuildsAParameterisedListAsBefore(): void {

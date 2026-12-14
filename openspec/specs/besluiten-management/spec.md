@@ -16,7 +16,7 @@ Implement formal decision management (besluiten) conforming to the ZGW BRC (Besl
 Decisions (besluiten) MUST be stored as OpenRegister objects with a dedicated schema conforming to the ZGW BRC data model.
 
 #### Scenario: Create a formal decision
-@e2e exclude a server-side rule (computation, validation, authorisation or storage) with no screen of its own
+@e2e exclude OpenRegister has no decision screen: decisions are a procedure configured in decidiq and dossiq (decision 182; the OpenRegister besluiten-management change was archived as superseded on 12 Nov 2026), so the browser tests live in those apps
 - GIVEN a case object `vergunning-1` in schema `vergunningen`
 - WHEN the user creates a decision (besluit) with:
   - `besluittype`: `omgevingsvergunning-verleend`
@@ -32,7 +32,7 @@ Decisions (besluiten) MUST be stored as OpenRegister objects with a dedicated sc
 - AND it MUST be linked to the case via a bidirectional reference
 
 #### Scenario: Create a rejection decision
-@e2e exclude a server-side rule (computation, validation, authorisation or storage) with no screen of its own
+@e2e exclude OpenRegister has no decision screen: decisions are a procedure configured in decidiq and dossiq (decision 182; the OpenRegister besluiten-management change was archived as superseded on 12 Nov 2026), so the browser tests live in those apps
 - GIVEN a case `vergunning-2` for which the application is denied
 - WHEN the user creates a decision with besluittype `omgevingsvergunning-geweigerd`
 - THEN the decision MUST store the rejection reasoning in `toelichting`
@@ -42,7 +42,7 @@ Decisions (besluiten) MUST be stored as OpenRegister objects with a dedicated sc
 Decision types (besluittypen) MUST be defined in a catalog schema, similar to zaaktype catalogs.
 
 #### Scenario: Define a decision type
-@e2e exclude a server-side rule (computation, validation, authorisation or storage) with no screen of its own
+@e2e exclude OpenRegister has no decision screen: decisions are a procedure configured in decidiq and dossiq (decision 182; the OpenRegister besluiten-management change was archived as superseded on 12 Nov 2026), so the browser tests live in those apps
 - GIVEN an admin configuring the besluittype catalog
 - WHEN they create a besluittype:
   - `omschrijving`: `Omgevingsvergunning verleend`
@@ -55,7 +55,7 @@ Decision types (besluittypen) MUST be defined in a catalog schema, similar to za
 The system MUST calculate and track the appeal period (bezwaartermijn) for each decision.
 
 #### Scenario: Calculate bezwaartermijn
-@e2e exclude a server-side rule (computation, validation, authorisation or storage) with no screen of its own
+@e2e exclude OpenRegister has no decision screen: decisions are a procedure configured in decidiq and dossiq (decision 182; the OpenRegister besluiten-management change was archived as superseded on 12 Nov 2026), so the browser tests live in those apps
 - GIVEN a decision with verzenddatum `2026-03-16` and besluittype reactietermijn `P42D`
 - WHEN the decision is created
 - THEN `uiterlijkeReactiedatum` MUST be automatically set to `2026-04-27`
@@ -80,7 +80,7 @@ Each decision MUST support one or more linked documents (the formal decision let
 Published decisions MUST be withdrawable with a formal withdrawal record.
 
 #### Scenario: Withdraw a decision
-@e2e exclude a server-side rule (computation, validation, authorisation or storage) with no screen of its own
+@e2e exclude OpenRegister has no decision screen: decisions are a procedure configured in decidiq and dossiq (decision 182; the OpenRegister besluiten-management change was archived as superseded on 12 Nov 2026), so the browser tests live in those apps
 - GIVEN a published decision `besluit-1` for vergunning `vergunning-1`
 - WHEN the user withdraws the decision with reason `Besluit ingetrokken wegens nieuwe informatie`
 - THEN the decision status MUST change to `ingetrokken`
@@ -92,7 +92,7 @@ Published decisions MUST be withdrawable with a formal withdrawal record.
 Decisions with `publicatieIndicatie: true` MUST be flagged for publication in external systems.
 
 #### Scenario: Mark decision for publication
-@e2e exclude a server-side rule (computation, validation, authorisation or storage) with no screen of its own
+@e2e exclude OpenRegister has no decision screen: decisions are a procedure configured in decidiq and dossiq (decision 182; the OpenRegister besluiten-management change was archived as superseded on 12 Nov 2026), so the browser tests live in those apps
 - GIVEN a decision with publicatieIndicatie true
 - WHEN the decision reaches status `gepubliceerd`
 - THEN the decision MUST be available via the public API
