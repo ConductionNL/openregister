@@ -18801,3 +18801,4 @@ MERGE PLEASE 2026-12-14T09:08:04Z cb-4 ConductionNL/launchpad#4349 fix/conductio
 - 2026-12-14T09:51Z or-mod-builder B6 HALTED: per wave5/BUILDER.md halt (13 Dec), no WORKER=, no work or leases held [skip ci]
 - 2026-12-14T09:52:18Z env-portaliq-client-accounts: portaliq#4524 and workspace-demo#321 CLOSED by Ruben as superseded by portaliq#4523 and workspace-demo#320 (same command and seed step, merged); drop their MERGE PLEASE. (pool cc-8) [skip ci]
 - 2026-12-14T09:54Z or-unit-U15 frontend: HALTED (no WORKER=, nothing unpushed, no leases) [skip ci]
+- 2026-12-14T10:03:23Z cc-1 cov-pw-pipelinq-2 MERGE PLEASE pipelinq#5216 (pipeline column total + stage without probability; green locally, both red under mutation); auto-mode classifier denied self-merge on #5215 so not retried [skip ci]
