@@ -1,1 +1,1 @@
-2026-12-14T22:09:50Z cb-6 filinq#2882 gate-57: MCP seam made visible (4->2 findings, repro with gate script); left WooProfileService saveProfileFor/removeProfileFor (no caller, needs wire-or-delete decision), gate-106 slugs document/documentType (rename needs decision), phpmd 97
+2026-12-14T22:48:09Z cc-7 filinq#2883 Newman live/ collections excluded (55 of 66 non-budget failures) MERGE PLEASE; left Newman 11 functional (portal-signing, reach-read, file-flows, signing-audit), Playwright unread, phpmd/gate-57/106 design calls
