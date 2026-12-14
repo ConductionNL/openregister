@@ -535,3 +535,4 @@
 2026-12-14T12:47:07Z cb-3 end build-learniq/build-portaliq nothing buildable (blocked)
 2026-12-14T12:52:48Z cb-8 end env-portal-tickets-r3 portaliq#4535 projector fix
 2026-12-14T12:53:15Z cb-4 start
+2026-12-14T13:07:05Z cb-4 end cov-newman-4 PR shillinq#3922 cbcr collection
