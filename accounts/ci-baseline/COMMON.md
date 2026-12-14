@@ -4,7 +4,7 @@ Every fleet app's full code-quality run on main (dispatched 14 Dec ~11:25Z) is r
 
 | Cause | Jobs | Lane | Status |
 |---|---|---|---|
-| composer install fails 3 times in CI | Security (composer), and every job that needs vendor/ (PHP Quality, PHPUnit) | ci-common-composer | open |
+| composer audit fails on guzzle 7.17.0 advisories (not an install failure) | Security (composer), Hydra gate-4 composer-audit | ci-common-composer | 16 PRs open, waits on merge + dispatch |
 | hydra-gates package does not check out at the pinned ref ("hydra-gates-ref ... does not contain") | Hydra Gates | ci-common-hydra-gates | open |
 | Newman: [budget]-only failures because the Newman job runs Nextcloud without a memory cache (first read as "an additional app fails to enable": that text is the step script echoed, the apps enable fine) | Integration Tests (Newman) | ci-common-additional-apps | fix in review: .github#1061 |
 | frontend-checks input names npm scripts that package.json lacks | Frontend Check (<script>) | ci-common-frontend-checks | open |
@@ -59,3 +59,11 @@ Jobs red in all 7 read apps: Security (composer), Hydra Gates, Frontend Check (f
 - Next, after Ruben merges .github#1061: dispatch code-quality.yml on main for pipelinq and keepiq, compare the "perf-budget: N request(s) ... M over budget" line, record the result here and set Status to fixed. Requests still over budget with a cache are per-app findings that belong to main-green-<app>.
 - Cause 3 above ("Newman budget assertions block") is this same cause.
 - Relation to cause 3's dispatch-multiplier finding: both hold. Dispatch runs use the strict 100 ms target, and a core GET at 321 ms fails even PR runs' 3x target. A memory cache is a precondition for any budget to mean something, so .github#1061 is needed whichever way the cause-3 scope question is decided.
+
+## composer
+Status: fix open (16 app PRs), waits on merge, then a dispatch on two apps.
+- The 'composer install fails 3 times' reading was wrong: `composer install did not succeed in 3 attempts` and `Dependency install FAILED for sibling app` occur only inside the printed step scripts (the `[36;1m` lines of the log), never as an emitted error. In dossiq and keepiq the PHP Quality jobs ran `composer install` fine and failed on their own findings (phpcs errors, psalm TaintedTimingComparison in keepiq, psalm exit 255 in dossiq).
+- Root cause of the red Security (composer) job: `composer audit` fails on guzzlehttp/guzzle 7.17.0 (and 7.15.2 in opencatalogi). Two PKSA advisories were published on 1 and 7 Dec. Fix and PRs: section 1 above (16 apps, lock-only, `composer audit --locked` clean).
+- Not covered by the guzzle fix: openregister and hermiq (openai-php/client), hermiq (smalot/pdfparser), integriq (azjezz/psl, masterminds/html5, pdepend). These go to main-green-<app>.
+- Result: not yet; after the PRs land, dispatch code-quality.yml on main for dossiq and keepiq and record Security (composer) here.
+
