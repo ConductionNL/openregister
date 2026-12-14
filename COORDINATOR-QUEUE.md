@@ -17455,3 +17455,4 @@ MERGE PLEASE launchpad#4339 (cov-pw-launchpad: announcement cards e2e, 4 scenari
 - 2026-12-14T00:33:55Z or-unit-U01 size-service: PR 15787 files lib/Service/PollLinkService.php lib/Service/Flow/Nodes/DecisionTableNode.php lib/Service/PropertyRbacHandler.php size>15 lines 219 -> 0 [skip ci]
 - 2026-12-14T00:34:22Z or-unit-U02 size-other: PR 15786 files PublishedDigestVerifyJob, EndpointLogMapper, ObjectMetricSource php size>15 15.882% -> 15.838% [skip ci]
 - 2026-12-14T00:34:47Z or-unit-U03 complexity: PR 15788 files PlatformShareRoutingListener, LastAdministratorGuard, AttachTargetFilter McCabe>5 lines 105 -> 0 [skip ci]
+- 2026-12-14T00:34:58Z cov-pw-d3 (cloud coverage lane, routine trig_01JVsj4bpwQHYLMncHrewEr6) HALTED (APP-LANE-START.md halt notice; no WORKER=; nothing unpushed, no lease held, no work started; routine still firing) [skip ci]
