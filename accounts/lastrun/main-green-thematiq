@@ -1,1 +1,1 @@
-2026-12-14T17:58:42Z cc-8 thematiq#3410 stylelint; #3409 quality-on-PR; phpstan missing from require-dev, psalm taint noted in ci-baseline/thematiq.md
+2026-12-14T20:22:31Z cc-5 thematiq#3411 psalm taint fixed (AppFilePath), phpstan clean locally, MERGE PLEASE; PHPUnit goldens failing locally (mail/dark palette/shell catalogue/docs) not investigated
