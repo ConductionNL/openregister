@@ -1,1 +1,1 @@
-2026-12-14T06:32:27Z keepiq#2229/#2226 merge state not checkable (keepiq not in this session's repo scope); passwork 3.1 waits on integriq#4798; rest live/external (cb-1)
+2026-12-14T08:42:51Z waits on keepiq#2233 and .github#1058 merging; rest of passwork-sync needs a real Passwork test vault (1.1) and boards (1.2); other keepiq changes live/external (cc-7)
