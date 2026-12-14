@@ -49,3 +49,16 @@ if (function_exists('OCA\\OpenRegister\\Controller\\file_get_contents') === fals
 		return FunctionShadow::call('file_get_contents', $args);
 	}
 }
+
+if (function_exists('OCA\\OpenRegister\\Controller\\gzencode') === false) {
+	/**
+	 * Shadow of \gzencode().
+	 *
+	 * @param mixed ...$args The arguments of the real call.
+	 *
+	 * @return mixed What the real function or the active override returns.
+	 */
+	function gzencode(mixed ...$args): mixed {
+		return FunctionShadow::call('gzencode', $args);
+	}
+}

@@ -108,6 +108,10 @@ use RuntimeException;
  *   is deliberately decomposed into small single-purpose guard methods so each
  *   security decision is independently auditable; the aggregate weighted method
  *   count is a by-product of that decomposition, not of tangled logic.
+ * @SuppressWarnings(PHPMD.TooManyPublicMethods)     Every public method is one operation of
+ *   CredentialBrokerInterface (or the field-aware/background sibling of one). rewriteInjectable()
+ *   took the count past ten; it must run behind the same private guards as resolveInjectableFor(),
+ *   so moving it to another class would mean exposing those guards.
  *
  * @spec openspec/specs/credential-broker/spec.md
  */
@@ -666,6 +670,53 @@ class CredentialBrokerService implements CredentialBrokerInterface {
 
 		return $this->injectableSecret(data: $data, credentialId: $request->credentialId);
 	}//end resolveInjectableFor()
+
+	/**
+	 * Replace the stored secret of an inject-only credential under the same id.
+	 *
+	 * Behind the same two guards as {@see resolveInjectableFor()}: an app that may read the
+	 * secret may write over it the value its upstream handed back (a refreshed session
+	 * token). Nothing else on the credential changes. Only a plain inject-only secret is
+	 * rewritten: a proxy credential, a token set or client secret, an outside-vault login
+	 * and a GitHub App key are refused. TRUSTED IN-PROCESS PATH only, like the read: this
+	 * method is not HTTP-routed.
+	 *
+	 * @param InjectableSecretRequest $request The credential, the calling app and the identities a sessionless caller asserts.
+	 * @param string                  $secret  The new secret.
+	 *
+	 * @return void
+	 *
+	 * @throws CredentialAccessDeniedException When a guard refuses, the credential is not a plain inject-only secret, or the write is refused.
+	 *
+	 * @spec openspec/changes/broker-rewrites-an-injectable-secret-in-place/specs/credential-broker/spec.md#requirement-an-allowed-app-rewrites-an-inject-only-secret-in-place
+	 */
+	public function rewriteInjectable(InjectableSecretRequest $request, #[\SensitiveParameter] string $secret): void {
+		$credential = $this->loadAdmittedCredential(
+			credentialId: $request->credentialId,
+			actingUserId: $request->actingUserId,
+			actingOrganisationId: $request->actingOrganisationId
+		);
+		$data = $credential->jsonSerialize();
+		$this->assertAppAllowed(data: $data, appId: $request->appId, credentialId: $request->credentialId);
+
+		$provider = $this->resolveProvider(data: $data, credentialId: $request->credentialId);
+		$kind     = $this->kindOf(provider: $provider);
+		$plain    = $this->isInjectOnly(provider: $provider);
+		$writer   = $this->outbound->secretWriter;
+		if ($plain === false || $writer === null || in_array($kind, [self::KIND_OUTSIDE_VAULT, self::KIND_GITHUB_APP], true) === true
+			|| $this->secretStaysInside(kind: $kind) === true
+		) {
+			$this->deny(reason: 'only a plain inject-only secret is rewritten in place', credentialId: $request->credentialId);
+		}
+
+		$writer->write(
+			uuid: (string)$credential->getUuid(),
+			secret: $secret,
+			scope: $this->scopeOf(data: $data),
+			owner: (string)($data['owner'] ?? ($data['@self']['owner'] ?? ''))
+		);
+		$this->outbound->logger->info('[CredentialBroker] secret rewritten in place by ' . $request->appId . ': ' . $request->credentialId);
+	}//end rewriteInjectable()
 
 	/**
 	 * Resolve every field of an inject-only credential, each with its sensitivity (#4009).

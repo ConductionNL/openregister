@@ -23,6 +23,7 @@ namespace OCA\OpenRegister\Service\Rbac;
 use OCA\OpenRegister\Kernel\Contracts\ReadRuleResolverInterface;
 use OCA\OpenRegister\Service\Audit\ReadRuleResolver;
 use OCP\AppFramework\Bootstrap\IRegistrationContext;
+use OCA\OpenRegister\Kernel\Compat\DirectServiceAliases;
 
 /**
  * The wiring behind RbacRegistrar.
@@ -63,7 +64,7 @@ final class RbacWiring {
 	 * @spec openspec/specs/audit-trail-immutable/spec.md#requirement-a-read-entry-names-the-access-rule-that-let-the-reader-see-the-object
 	 */
 	private static function registerReadRuleResolver(IRegistrationContext $context): void {
-		$context->registerServiceAlias(ReadRuleResolverInterface::class, ReadRuleResolver::class);
+		DirectServiceAliases::alias(context: $context, alias: ReadRuleResolverInterface::class, target: ReadRuleResolver::class);
 	}//end registerReadRuleResolver()
 
 	/**
