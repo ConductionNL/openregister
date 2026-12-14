@@ -2751,6 +2751,8 @@
         "Use default ranges (Last 7/30/90 days, Last year, Older)": "Користи подразумеване опсеге (последњих 7/30/90 дана, прошла година, старије)",
         "Use external storage (e.g. MongoDB) instead of the internal Nextcloud storage.": "Користите спољно складиште (нпр. MongoDB) уместо интерног Nextcloud складишта.",
         "Use filters to narrow down audit trail entries by register, schema, action type, user, date range, or object ID.": "Користите филтере да сузите уносе ревизијског трага по регистру, шеми, типу радње, кориснику, опсегу датума или ID-у објекта.",
+        "Parameter `%s` must be a string": "Параметар `%s` мора бити низ знакова",
+        "Parameter `%s` must be an array": "Параметар `%s` мора бити низ",
         "Use filters to narrow down deleted items by register, schema, deletion date, or user who deleted them.": "Користите филтере да сузите обрисане ставке по регистру, шеми, датуму брисања или кориснику који их је обрисао.",
         "A deny list is required: {\"deny\": {\"read\": [\"group\"]}}": "Потребна је листа забрана: {\"deny\": {\"read\": [\"group\"]}}",
         "dueAfter is not a valid instant": "dueAfter није важећи тренутак",
