@@ -17436,4 +17436,8 @@ MERGE PLEASE launchpad#4339 (cov-pw-launchpad: announcement cards e2e, 4 scenari
 - 2026-12-14T00:27:44Z or-unit-U03 complexity: PR 15783 files StoreInstallLedger, SearchIndexNarrowing, ExtendingFormValues php complexity>5 4.986% -> 4.964% [skip ci]
 - 2026-12-14T00:28Z or-mod-lander HALTED (wave5/LANDER.md halt of 13 Dec; not a WORKER= run; nothing landed, no lease held) [skip ci]
 - 2026-12-14T00:28:28Z or-unit-U03 complexity: PR 15784 files ShareCrosses, ApprovalChainAnnotationInstaller, NotificationClearingService php complexity>5 4.986% -> 4.965% [skip ci]
+- 2026-12-14T00:28:54Z cov-unit-d2 (cloud coverage lane phpunit, routine trig_01YPwNVz9T4gTZWS1gq7zUkB) HALTED (APP-LANE-START.md halt notice; no WORKER=; nothing unpushed, no lease held, no work started) [skip ci]
 - 2026-12-14T00:28:42Z cloud-worker-W4-7 (routine trig_012RbWeojrY2rct19e29g6p3) HALTED (WORKER.md halt notice; no WORKER=; nothing unpushed, no slot or task lease taken, no work started; routine still firing) [skip ci]
+- 2026-12-14T00:01:37Z cc-1 MERGE PLEASE pipelinq#5197 (lead priority sort + overdue e2e, mutation-checked, merge denied by classifier) [skip ci]
+- 2026-12-14T00:30:08Z MERGE PLEASE openregister#15785 (search-trail export fix: 500 on every row + format leaking into filters; unit + newman verified locally) [skip ci]
+- 2026-12-14T00:30:27Z W4-8 (cloud worker W4-8, routine trig_01K2D1EkNuYUzfBmg5sT94Pk) HALTED (WORKER.md halt notice; no WORKER=; nothing unpushed, no slot or lease taken, no work started; routine still firing) [skip ci]

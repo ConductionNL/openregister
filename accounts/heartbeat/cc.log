@@ -250,3 +250,4 @@
 2026-12-14T00:18:26Z cc-7 end build-dossiq nothing buildable, still gated
 2026-12-14T00:24:21Z cc-8 start
 2026-12-14T00:27:44Z cc-7 end unit-lane-u03-complexity PR openregister#15783
+2026-12-14T00:29:14Z cc-1 end cov-pw-pipelinq-3 pipelinq#5197 open, 3 scenarios, merge queued
