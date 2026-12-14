@@ -80,6 +80,14 @@ final class HierarchyOnlyAccess implements ObjectAccessInterface {
 		throw new LogicException('Not used by the saved views.');
 	}
 
+	public function matrixWithAppRows(Schema $schema, array $matrix): array {
+		throw new LogicException('Not used by the saved views.');
+	}
+
+	public function admitsUnconditionally(?string $userId, array $userGroups, ?string $objectOwner, ?array $authorization=null): bool {
+		throw new LogicException('Not used by the saved views.');
+	}
+
 	public function hierarchyParentOf(Schema $schema): ?string {
 		return AccessDeclarationValidators::hierarchyParentOf(schema: $schema);
 	}
