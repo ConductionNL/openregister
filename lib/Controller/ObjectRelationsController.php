@@ -275,13 +275,9 @@ class ObjectRelationsController extends Controller {
 	 * @return JSONResponse
 	 */
 	private function addLinkFor(ObjectRef $ref): JSONResponse {
-		$object = $this->readableObject(ref: $ref);
-		if ($object === null) {
-			return $this->access->notReadable();
-		}
-
-		if ($this->mayUpdate(object: $object) === false) {
-			return $this->notChangeable();
+		$object = $this->changeableObject(ref: $ref);
+		if ($object instanceof JSONResponse) {
+			return $object;
 		}
 
 		$target = $this->params->stringParam(name: 'target');
@@ -294,6 +290,26 @@ class ObjectRelationsController extends Controller {
 
 		return $this->addExternalLink(object: $object);
 	}//end addLinkFor()
+
+	/**
+	 * The object the route names when the caller may read and change it, else the refusal.
+	 *
+	 * @param ObjectRef $ref The object the route names.
+	 *
+	 * @return ObjectEntity|JSONResponse
+	 */
+	private function changeableObject(ObjectRef $ref): ObjectEntity|JSONResponse {
+		$object = $this->readableObject(ref: $ref);
+		if ($object === null) {
+			return $this->access->notReadable();
+		}
+
+		if ($this->mayUpdate(object: $object) === false) {
+			return $this->notChangeable();
+		}
+
+		return $object;
+	}//end changeableObject()
 
 	/**
 	 * Add an external address to an object.
@@ -461,13 +477,9 @@ class ObjectRelationsController extends Controller {
 	 * @return JSONResponse
 	 */
 	private function removeReferencesFor(ObjectRef $ref, string $anchor): JSONResponse {
-		$object = $this->readableObject(ref: $ref);
-		if ($object === null) {
-			return $this->access->notReadable();
-		}
-
-		if ($this->mayUpdate(object: $object) === false) {
-			return $this->notChangeable();
+		$object = $this->changeableObject(ref: $ref);
+		if ($object instanceof JSONResponse) {
+			return $object;
 		}
 
 		return new JSONResponse(
@@ -580,10 +592,7 @@ class ObjectRelationsController extends Controller {
 
 		$data = $this->request->getParam('object');
 		if (is_array($data) === false) {
-			return new JSONResponse(
-				data: ['error' => 'A derived object needs an "object" body to start from'],
-				statusCode: 422
-			);
+			return self::noObjectBody();
 		}
 
 		return $this->deriveFrom(
@@ -591,6 +600,18 @@ class ObjectRelationsController extends Controller {
 			data: $data
 		);
 	}//end deriveFor()
+
+	/**
+	 * The 422 for a derive without an `object` body.
+	 *
+	 * @return JSONResponse
+	 */
+	private static function noObjectBody(): JSONResponse {
+		return new JSONResponse(
+			data: ['error' => 'A derived object needs an "object" body to start from'],
+			statusCode: 422
+		);
+	}//end noObjectBody()
 
 	/**
 	 * Create the derived object and record where it came from.
@@ -603,23 +624,37 @@ class ObjectRelationsController extends Controller {
 	 * @spec openspec/specs/referential-integrity/spec.md
 	 */
 	private function deriveFrom(ObjectDerivation $derivation, array $data): JSONResponse {
-		$source = $derivation->source;
-		$link = $this->declaredLink(source: $source);
-		$applied = $this->relations->inherit(
-			inheritance: new ParentInheritance(parent: $source, childData: $data, inherits: $link['inherits'])
-		);
-		$created = $this->saveDerived(data: $applied['data'], derivation: $derivation);
+		$source      = $derivation->source;
+		$inheritance = $this->inheritance(source: $source, data: $data);
+		$created     = $this->saveDerived(data: $inheritance['applied']['data'], derivation: $derivation);
 		if ($created instanceof JSONResponse) {
 			return $created;
 		}
 
 		$row = $this->recordProvenance(
-			lineage: new DerivedLineage(source: $source, created: $created, inherited: $applied['inherited']),
-			link: $link
+			lineage: new DerivedLineage(source: $source, created: $created, inherited: $inheritance['applied']['inherited']),
+			link: $inheritance['link']
 		);
 
 		return $this->derivedAnswer(created: $created, row: $row);
 	}//end deriveFrom()
+
+	/**
+	 * The source's declared link and the data with what it passes down applied.
+	 *
+	 * @param ObjectEntity         $source The object the new one comes out of.
+	 * @param array<string, mixed> $data   The body the new object starts from.
+	 *
+	 * @return array{link: array, applied: array}
+	 */
+	private function inheritance(ObjectEntity $source, array $data): array {
+		$link    = $this->declaredLink(source: $source);
+		$applied = $this->relations->inherit(
+			inheritance: new ParentInheritance(parent: $source, childData: $data, inherits: $link['inherits'])
+		);
+
+		return ['link' => $link, 'applied' => $applied];
+	}//end inheritance()
 
 	/**
 	 * The answer to a derive: the created object and its provenance row.
