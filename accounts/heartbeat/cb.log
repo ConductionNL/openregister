@@ -588,3 +588,4 @@
 2026-12-14T14:43:06Z cb-8 end ci-consolidate ADR-141 PR .github#1060, waiting on merge
 2026-12-14T14:41:29Z cb-1 end cov-pw-shillinq-2 +1 scenario shillinq#3923 merged
 2026-12-14T14:43:24Z cb-8 start
+2026-12-14T14:43:55Z cb-7 end ci-baseline-common guzzle advisories: 16 PRs
