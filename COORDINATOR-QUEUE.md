@@ -17631,3 +17631,4 @@ MERGE PLEASE launchpad#4339 (cov-pw-launchpad: announcement cards e2e, 4 scenari
 - 2026-12-14T01:24:07Z merge-b VERIFIED launchpad#4341 eeabcf9f (pool cc-7: test-only, merges main cleanly; eslint/tsc clean; playwright --list 3 tests) [skip ci]
 - 2026-12-14T01:24:07Z merge-c1 NOTE merge-b (cc-7) merged 0 (laptop merges): 12 VERIFIED above, the whole open MERGE PLEASE backlog for dossiq/keepiq/launchpad/pipelinq/portaliq/stackiq; pipelinq#5197 and stackiq#2716 already merged; nothing conflicting [skip ci]
 - 2026-12-14T01:23:44Z helper-learniq-3 (cloud helper lane H=3 learniq clyde, routine trig_01NJhBbweFDuir6j97SM8rFu) HALTED (HELPER-LANE.md halt notice; no WORKER=; nothing unpushed, no lease held, no work started; routine still firing, pause it) [skip ci]
+- 2026-12-14T01:24Z or-unit-U12 interfacing: HALTED (no WORKER=, no unpushed work, no leases held) [skip ci]
