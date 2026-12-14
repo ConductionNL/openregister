@@ -908,3 +908,4 @@
 2026-12-14T23:46:12Z cc-8 end env-portal-pages-r3 portaliq#4576 eyebrow
 2026-12-14T23:49:00Z cc-3 start
 2026-12-14T23:49:12Z cc-7 end main-green-dossiq dossiq#9973, skips +2 remaining needs stubs/decision
+2026-12-14T23:50:20Z cc-3 end main-green-shillinq shillinq#3934 phpstan+phpcs fix; psalm/Newman/E2E remain
