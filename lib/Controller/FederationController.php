@@ -79,6 +79,23 @@ use OCA\OpenRegister\Kernel\Contracts\Core\SharedObjectPropertiesInterface;
 class FederationController extends Controller {
 
 	/**
+	 * The parameters a share create reads, in order, with the value an absent one takes.
+	 *
+	 * @var array<string, string|null>
+	 */
+	private const SHARE_PARAM_DEFAULTS = [
+		'scope'             => 'schema',
+		'register'          => null,
+		'schema'            => null,
+		'objectUri'         => null,
+		'queryFilter'       => null,
+		'permissions'       => 'read',
+		'sharedWith'        => null,
+		'remoteInstanceUrl' => null,
+		'crosses'           => null,
+	];
+
+	/**
 	 * Brute-force throttler action name for failed share-token presentations.
 	 *
 	 * Shared by every endpoint on this controller so a caller cannot spread
@@ -231,20 +248,8 @@ class FederationController extends Controller {
 	 */
 	#[NoAdminRequired]
 	public function createShare(): JSONResponse {
-		$params = [
-			'scope' => $this->request->getParam('scope', 'schema'),
-			'register' => $this->request->getParam('register'),
-			'schema' => $this->request->getParam('schema'),
-			'objectUri' => $this->request->getParam('objectUri'),
-			'queryFilter' => $this->request->getParam('queryFilter'),
-			'permissions' => $this->request->getParam('permissions', 'read'),
-			'sharedWith' => $this->request->getParam('sharedWith'),
-			'remoteInstanceUrl' => $this->request->getParam('remoteInstanceUrl'),
-			'crosses' => $this->request->getParam('crosses'),
-		];
-
 		try {
-			$share = $this->shareService->createOutgoingShare(params: $params);
+			$share = $this->shareService->createOutgoingShare(params: $this->shareParams());
 		} catch (\InvalidArgumentException $e) {
 			return new JSONResponse(data: ['error' => $e->getMessage()], statusCode: Http::STATUS_BAD_REQUEST);
 		} catch (NotAuthorizedException $e) {
@@ -258,6 +263,20 @@ class FederationController extends Controller {
 
 		return new JSONResponse(data: $share, statusCode: Http::STATUS_CREATED);
 	}//end createShare()
+
+	/**
+	 * The share a create request asks for, read from its parameters (`scope` defaults to `schema`, `permissions` to `read`).
+	 *
+	 * @return array<string, mixed> The share parameters for createOutgoingShare().
+	 */
+	private function shareParams(): array {
+		$params = [];
+		foreach (self::SHARE_PARAM_DEFAULTS as $name => $default) {
+			$params[$name] = $this->request->getParam($name, $default);
+		}
+
+		return $params;
+	}//end shareParams()
 
 	/**
 	 * Revoke a federated share.
