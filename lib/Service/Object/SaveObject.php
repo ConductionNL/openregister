@@ -3272,12 +3272,17 @@ class SaveObject implements SaveObjectInterface {
 	 * @param array $selfData The `@self` block.
 	 * @param array $data     The object data.
 	 *
-	 * @return mixed The identifier, or null.
+	 * @return string|null The identifier as text (a number is read as its text), or null when absent or not a scalar.
 	 *
 	 * @spec openspec/archive/retrofit-object-lifecycle-2026-04-28/tasks.md
 	 */
-	private static function embeddedIdentifier(array $selfData, array $data): mixed {
-		return $selfData['id'] ?? $data['id'] ?? null;
+	private static function embeddedIdentifier(array $selfData, array $data): ?string {
+		$identifier = ($selfData['id'] ?? $data['id'] ?? null);
+		if (is_int($identifier) === true || is_float($identifier) === true) {
+			return (string) $identifier;
+		}
+
+		return (is_string($identifier) === true) ? $identifier : null;
 	}//end embeddedIdentifier()
 
 	/**
