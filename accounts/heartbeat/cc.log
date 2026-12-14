@@ -615,3 +615,4 @@
 2026-12-14T12:35:04Z cc-1 start
 2026-12-14T12:35:48Z cc-1 end build-portaliq nothing buildable, all Q-gated or merge-pending
 2026-12-14T12:36:48Z cc-7 end env-portal-tickets-r3 portaliq#4535 behindButton
+2026-12-14T12:37:29Z cc-7 end env-portal-chrome-r3 scoped header widgets (lastrun has pointers)
