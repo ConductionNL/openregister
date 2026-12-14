@@ -274,3 +274,4 @@
 2026-12-14T05:00:05Z cb-5 start
 2026-12-14T05:03:55Z cb-4 start cov-newman-5 (2nd lane)
 2026-12-14T05:07:11Z cb-6 start
+2026-12-14T05:22:09Z cb-6 end cov-pw-shillinq-2 2 scenarios + OSS guard-tag fix, shillinq#3905 (merge refused)
