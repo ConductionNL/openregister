@@ -305,6 +305,8 @@ class ErrorMessageTranslationMiddleware extends Middleware {
 		'No importer registered for dialect "%s". Available: %s.',
 		\OCA\OpenRegister\Exception\SchemaImportException::UNKNOWN_REFERENCE_TEMPLATE,
 		\OCA\OpenRegister\Exception\SchemaImportException::UNDETECTABLE_DIALECT_TEMPLATE,
+		'changeNotice may be at most %s characters.',
+		'%s must be a whole number from %s to %s.',
 		\OCA\OpenRegister\Exception\ObjectStateMarker::ARCHIVED_TEMPLATE,
 		\OCA\OpenRegister\Exception\ObjectStateMarker::FROZEN_ON_STATE_TEMPLATE,
 		\OCA\OpenRegister\Exception\ObjectStateMarker::FROZEN_TEMPLATE,
