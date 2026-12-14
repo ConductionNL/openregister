@@ -18556,3 +18556,4 @@ MERGE PLEASE shillinq#3908 (cc-4, e2e test, 2026-12-14T07:08:30Z)
 - 2026-12-14T07:06:00Z cov-pw-d1 (cloud coverage lane playwright d1, routine trig_01VrhfmRUyKW9jpmbBLNGy68) HALTED again (APP-LANE-START.md halt notice; no WORKER=; nothing unpushed, no lease held, no new work started; routine still firing hourly at :05) [skip ci]
 - 2026-12-14T07:06:50Z or-mod-lander HALTED per LANDER.md halt (13 Dec): no WORKER=, no unpushed work, no leases held [skip ci]
 - 2026-12-14T07:07Z b-pipelinq HALTED: per BUILDER-LANE.md halt (13 Dec), no WORKER=, no unpushed work, no leases held [skip ci]
+- 2026-12-14T07:12:45Z cc-6 MERGE PLEASE learniq#3396 (ExamplePortalAccountRequest test, mutation-checked; own merge refused by auto-mode classifier) [skip ci]
