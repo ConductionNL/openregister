@@ -1,1 +1,1 @@
-2026-12-14T07:50:23Z cb-1 #1051 MERGE PLEASE, 2 scenarios + dialog fix
+2026-12-14T11:50:04Z cc-2 3 e2e scenarios in advisories.spec.ts (versioniq#1053, #1054 merged into feature/test-coverage), mutation-checked; most other security-advisory-correlation scenarios need the forge fixture (not runnable in sandbox)

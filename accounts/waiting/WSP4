@@ -1,1 +1,1 @@
-2026-12-14T11:22:34Z launchpad Code Quality run 49274213502 on main b1f94d0a (carries #4351 dev.130 + Workspace exception); then read the Workspace budget and finish
+2026-12-14T11:55:47Z cb-8 waits on launchpad main Code Quality 49279267860 (fb47b518, pending); 49274213502 was cancelled with 0 jobs (superseded by the newer main push)
