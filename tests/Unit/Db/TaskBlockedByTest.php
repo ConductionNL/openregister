@@ -30,6 +30,7 @@ use OCA\OpenRegister\Db\TaskInboxCriteria;
 use OCA\OpenRegister\Db\TaskMapper;
 use OCA\OpenRegister\Service\Task\TaskBuilder;
 use OCA\OpenRegister\Service\Task\TaskInboxService;
+use OCA\OpenRegister\Service\Task\TaskInboxRowFlags;
 use OCA\OpenRegister\Service\Task\TaskTemporalProjection;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\NullLogger;
@@ -56,6 +57,8 @@ use Psr\Log\NullLogger;
  * @uses \OCA\OpenRegister\Kernel\Contracts\ListQuery
  * @uses \OCA\OpenRegister\Service\Task\InboxListing
  * @uses \OCA\OpenRegister\Service\Task\TaskInboxPage
+ * @uses \OCA\OpenRegister\Service\Task\TaskInboxRowFlags
+ * @uses \OCA\OpenRegister\Service\Task\TaskInboxSubjectSources
  */
 class TaskBlockedByTest extends TestCase {
 	use FluentQueryBuilderTrait;
@@ -207,7 +210,7 @@ class TaskBlockedByTest extends TestCase {
 			->with(['task-visit', 'task-closed'])
 			->willReturn(['task-visit']);
 
-		$inbox = new TaskInboxService(tasks: $tasks, logger: new NullLogger(), objects: null, blockers: $blockers);
+		$inbox = new TaskInboxService(tasks: $tasks, logger: new NullLogger(), flags: new TaskInboxRowFlags(blockers: $blockers));
 		$rows = $inbox->inbox(criteria: new TaskInboxCriteria(audience: new TaskInboxAudience(uid: 'anna'), selection: new TaskInboxSelection(anchor: new TaskInboxAnchor(objectUuid: 'case-1'))))['results'];
 
 		$this->assertTrue($rows[0]['blocked']);
@@ -230,7 +233,7 @@ class TaskBlockedByTest extends TestCase {
 		$blockers = $this->createMock(TaskBlockerMapper::class);
 		$blockers->method('openBlockerUuids')->willReturn(['task-visit']);
 
-		$inbox = new TaskInboxService(tasks: $tasks, logger: new NullLogger(), objects: null, blockers: $blockers);
+		$inbox = new TaskInboxService(tasks: $tasks, logger: new NullLogger(), flags: new TaskInboxRowFlags(blockers: $blockers));
 
 		$this->assertTrue($inbox->enrich(task: $waiting)['blocked']);
 	}//end testASingleReadDerivesTheFlagToo()
@@ -263,7 +266,7 @@ class TaskBlockedByTest extends TestCase {
 		$blockers = $this->createMock(TaskBlockerMapper::class);
 		$blockers->method('openBlockerUuids')->willThrowException(new \RuntimeException('database went away'));
 
-		$inbox = new TaskInboxService(tasks: $tasks, logger: new NullLogger(), objects: null, blockers: $blockers);
+		$inbox = new TaskInboxService(tasks: $tasks, logger: new NullLogger(), flags: new TaskInboxRowFlags(blockers: $blockers));
 		$rows = $inbox->inbox(criteria: new TaskInboxCriteria(audience: new TaskInboxAudience(uid: 'anna'), selection: new TaskInboxSelection(anchor: new TaskInboxAnchor(objectUuid: 'case-1'))))['results'];
 
 		$this->assertFalse($rows[0]['blocked']);

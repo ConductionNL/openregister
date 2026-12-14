@@ -124,7 +124,7 @@ final class ExpiredObjectStoreTest extends TestCase {
 	public function testOnlyOptedInTablesAreSwept(): void {
 		$portal = new Register();
 		$portal->setSchemas([1, 2, 3, 4, 5]);
-		$this->registers->method('findAll')->with(null, null, [], [], [], false, false)->willReturn([$portal, 'not a register']);
+		$this->registers->method('findAll')->with([], false)->willReturn([$portal, 'not a register']);
 
 		$byId = [
 			1 => self::schema(1, ['action' => 'delete']),

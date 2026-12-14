@@ -51,29 +51,19 @@ class BaseImportHistory {
 	/**
 	 * Write every row of one history table onto its parent record.
 	 *
-	 * @param BaseTable                 $table   The history table.
-	 * @param array{parent: string, column: string} $entry The parent table and the link column to it.
-	 * @param BaseImportPass            $pass    The pass that imported the parent table.
-	 * @param string                    $source  The product the base came from.
-	 * @param string|null               $actorId The importing user.
-	 * @param string|null               $actorName The importing user's display name.
+	 * @param BaseHistoryWrite $write The history table, its parent table and link column, the product the
+	 *                                base came from and the importing user.
+	 * @param BaseImportPass   $pass  The pass that imported the parent table.
 	 *
 	 * @return array{table: string, parent: string, entries: int, skipped: int}
 	 *
 	 * @spec openspec/specs/data-import-export/spec.md#requirement-the-whole-base-import-screen-follows-its-board-req-wbb-001
 	 */
-	public function write(
-		BaseTable $table,
-		array $entry,
-		BaseImportPass $pass,
-		string $source,
-		?string $actorId=null,
-		?string $actorName=null
-	): array {
-		$outcome = ['table' => $table->name, 'parent' => $entry['parent'], 'entries' => 0, 'skipped' => 0];
-		foreach ($table->rows as $rowId => $values) {
-			$parentRow = (array) ($values[$entry['column']] ?? []);
-			$uuid      = $pass->uuidOf(table: $entry['parent'], rowId: (string) ($parentRow[0] ?? ''));
+	public function write(BaseHistoryWrite $write, BaseImportPass $pass): array {
+		$entry   = $write->entry;
+		$outcome = ['table' => $write->table->name, 'parent' => $entry['parent'], 'entries' => 0, 'skipped' => 0];
+		foreach ($write->table->rows as $rowId => $values) {
+			$uuid = $pass->uuidOf(table: $entry['parent'], rowId: $this->parentRowId(values: $values, column: $entry['column']));
 			if ($uuid === null) {
 				// The parent row was not imported (not in the export, refused, or past a trial's rows).
 				$outcome['skipped']++;
@@ -81,25 +71,60 @@ class BaseImportHistory {
 			}
 
 			unset($values[$entry['column']]);
-			try {
-				$this->trail->record(
-					objectUuid: $uuid,
-					action: self::ACTION,
-					context: [
-						'source' => $source,
-						'table' => $table->name,
-						'row' => (string) $rowId,
-						'values' => $values,
-						'importedBy' => $actorId,
-						'importedByName' => $actorName,
-					]
-				);
-				$outcome['entries']++;
-			} catch (Throwable) {
-				$outcome['skipped']++;
-			}
-		}//end foreach
+			$context = $this->contextOf(write: $write, row: ['row' => (string) $rowId, 'values' => $values]);
+			$outcome[$this->recordedAs(uuid: $uuid, context: $context)]++;
+		}
 
 		return $outcome;
 	}//end write()
+
+	/**
+	 * The parent row id a history row links to: the first id in its link column, '' without one.
+	 *
+	 * @param array<string, mixed> $values The history row's values.
+	 * @param string               $column The link column.
+	 *
+	 * @return string
+	 */
+	private function parentRowId(array $values, string $column): string {
+		$parentRow = (array) ($values[$column] ?? []);
+		return (string) ($parentRow[0] ?? '');
+	}//end parentRowId()
+
+	/**
+	 * The audit context of one history row.
+	 *
+	 * @param BaseHistoryWrite                                    $write The history table, the product and the importing user.
+	 * @param array{row: string, values: array<string, mixed>} $row   The row id and its values without the link column.
+	 *
+	 * @return array<string, mixed>
+	 */
+	private function contextOf(BaseHistoryWrite $write, array $row): array {
+		return [
+			'source' => $write->source,
+			'table' => $write->table->name,
+			'row' => $row['row'],
+			'values' => $row['values'],
+			'importedBy' => $write->actor?->getUID(),
+			'importedByName' => $write->actor?->getDisplayName(),
+		];
+	}//end contextOf()
+
+	/**
+	 * Record one history entry on the parent's audit trail.
+	 *
+	 * @param string               $uuid    The parent object.
+	 * @param array<string, mixed> $context The entry's context.
+	 *
+	 * @return string The outcome count it adds to: `entries` when written, `skipped` when the write failed.
+	 */
+	private function recordedAs(string $uuid, array $context): string {
+		try {
+			$this->trail->record(objectUuid: $uuid, action: self::ACTION, context: $context);
+		} catch (Throwable) {
+			return 'skipped';
+		}
+
+		return 'entries';
+	}//end recordedAs()
 }//end class

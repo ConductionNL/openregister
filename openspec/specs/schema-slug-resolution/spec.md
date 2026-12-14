@@ -74,4 +74,3 @@ The public schema route takes no register and is the path that misresolves today
 #### Scenario: Ambiguous slug, no register supplied
 - **WHEN** a slug matches schemas in more than one register and no register parameter was supplied
 - **THEN** the resolution is logged at debug level naming every candidate schema id, so the ambiguity leaves evidence instead of being silent
-- @e2e exclude a debug log line is not visible in a browser; covered by SchemasControllerAmbiguousSlugLogTest::testAnAmbiguousSlugLogsEveryCandidateIdAndStillAnswers

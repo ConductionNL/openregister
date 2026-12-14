@@ -102,7 +102,7 @@ fi
 # repository still carries the old name; the same install as the Newman seed
 # (tests/integration/ci/seed.sh). Skipped when a re-run finds it in place.
 if [ ! -d apps/integriq ]; then
-	git clone --quiet --depth 1 --branch development https://github.com/ConductionNL/openconnector.git apps/integriq
+	git clone --quiet --depth 1 --branch main https://github.com/ConductionNL/openconnector.git apps/integriq
 	composer install --working-dir=apps/integriq --no-dev --no-progress --prefer-dist --no-scripts \
 		--ignore-platform-req=ext-soap --ignore-platform-req=ext-xsl
 fi

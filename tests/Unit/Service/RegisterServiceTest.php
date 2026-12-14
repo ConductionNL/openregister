@@ -257,7 +257,7 @@ class RegisterServiceTest extends TestCase {
 		];
 
 		$this->registerMapper->expects($this->once())
-			->method('findAll')
+			->method('findListed')
 			->willReturn($registers);
 
 		$result = $this->service->findAll();
@@ -277,7 +277,7 @@ class RegisterServiceTest extends TestCase {
 		];
 
 		$this->registerMapper->expects($this->once())
-			->method('findAll')
+			->method('findListed')
 			->willReturn($registers);
 
 		$result = $this->service->findAll(
@@ -302,7 +302,7 @@ class RegisterServiceTest extends TestCase {
 		];
 
 		$this->registerMapper->expects($this->once())
-			->method('findAll')
+			->method('findListed')
 			->willReturn($registers);
 
 		$result = $this->service->findAll(_multitenancy: false);
@@ -317,7 +317,7 @@ class RegisterServiceTest extends TestCase {
 	 */
 	public function testFindAllReturnsEmptyArray(): void {
 		$this->registerMapper->expects($this->once())
-			->method('findAll')
+			->method('findListed')
 			->willReturn([]);
 
 		$result = $this->service->findAll();

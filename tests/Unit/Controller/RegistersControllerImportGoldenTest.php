@@ -200,6 +200,7 @@ class RegistersControllerImportGoldenTest extends TestCase {
 				'configResult' => ['registers' => [], 'schemas' => [20]],
 			],
 			'configuration explicit unknown type' => ['file' => $csv, 'params' => ['type' => 'yaml'], 'configResult' => $configResult],
+			'configuration explicit unknown type with pack' => ['file' => $csv, 'params' => ['type' => 'yaml', 'packId' => 'pack-a'], 'configResult' => $configResult],
 			'configuration objects not a list' => ['file' => $jsonConfig, 'configResult' => ['registers' => ['r'], 'schemas' => [], 'objects' => 'none']],
 			'row errors become a csv' => ['file' => $excel, 'summary' => ['Sheet' => ['errors' => [['row' => 2, 'error' => 'bad']]]]],
 			'import service throws' => ['file' => $excel, 'throw' => 'importFromExcel'],

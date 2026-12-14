@@ -136,6 +136,23 @@ final class DestroyRightServiceFailClosedTest extends TestCase {
 		$this->assertSame('User behandelaar-1 does not hold the destroy right on schema documenten.', $refusal?->getMessage());
 	}
 
+	public function testASessionThatEndsBeforeTheCheckHoldsNoRight(): void {
+		$user = $this->createMock(IUser::class);
+		$user->method('getUID')->willReturn('behandelaar-1');
+		$session = $this->createMock(IUserSession::class);
+		$session->method('getUser')->willReturnOnConsecutiveCalls($user, null);
+		$groups = $this->createMock(IGroupManager::class);
+		$groups->method('isAdmin')->willReturn(false);
+		$this->permissions->method('resolveAuthorization')->willReturn(['destroy' => ['archivarissen']]);
+		$this->permissions->expects($this->never())->method('hasPermission');
+
+		$refusal = (new DestroyRightService($this->permissions, new CallerContext($session, $groups), $this->logger))
+			->refusalFor($this->object(), $this->schema());
+
+		$this->assertSame('destroy-right-missing', $refusal?->getRule());
+		$this->assertSame(['archivarissen'], $refusal?->toResponseBody()['grantedTo']);
+	}
+
 	public function testASchemaWithoutSlugIsNamedByItsId(): void {
 		$schema = new Schema();
 		$schema->setId(42);

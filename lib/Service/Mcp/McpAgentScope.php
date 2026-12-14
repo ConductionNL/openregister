@@ -28,9 +28,9 @@ use InvalidArgumentException;
 use OCA\OpenRegister\Mcp\BuiltIn\ToolInvocationDigest;
 use OCA\OpenRegister\Mcp\Db\Agent;
 use OCA\OpenRegister\Kernel\Contracts\AgentMapperInterface;
+use OCA\OpenRegister\Kernel\Contracts\Core\ObjectGrantsInterface;
 use OCA\OpenRegister\Kernel\Contracts\Core\ToolCallAuditInterface;
 use OCA\OpenRegister\Service\Capability\ToolGrantResolver;
-use OCA\OpenRegister\Service\Rbac\OrganisationSpecialRightsInterface;
 use OCP\ICache;
 use OCP\ICacheFactory;
 use Psr\Log\LoggerInterface;
@@ -81,7 +81,7 @@ class McpAgentScope {
 	 * @param McpToolCatalogueInterface $toolsService The MCP tool catalogue
 	 * @param ICacheFactory $cacheFactory Cache factory
 	 * @param LoggerInterface $logger Logger
-	 * @param OrganisationSpecialRightsInterface $specialRights Reads agent_use from the agent's organisation
+	 * @param ObjectGrantsInterface $specialRights Reads agent_use from the agent's organisation (Core's grants port)
 	 * @param ToolCallAuditInterface $toolCallAudit Writes the refusal to the audit trail
 	 */
 	public function __construct(
@@ -90,7 +90,7 @@ class McpAgentScope {
 		private readonly McpToolCatalogueInterface $toolsService,
 		ICacheFactory $cacheFactory,
 		private readonly LoggerInterface $logger,
-		private readonly OrganisationSpecialRightsInterface $specialRights,
+		private readonly ObjectGrantsInterface $specialRights,
 		private readonly ToolCallAuditInterface $toolCallAudit,
 	) {
 		$this->cache = $cacheFactory->createDistributed(prefix: 'openregister_mcp_agent');
@@ -348,7 +348,7 @@ class McpAgentScope {
 		// Acting as an agent is running it (decision 239). Read on every call,
 		// like the grant, so narrowing agent_use narrows open sessions too.
 		if ($this->specialRights->mayUse(
-			right: OrganisationSpecialRightsInterface::AGENT_USE,
+			right: ObjectGrantsInterface::AGENT_USE,
 			userId: $userId,
 			organisationUuid: $agent->getOrganisation()
 		) === false

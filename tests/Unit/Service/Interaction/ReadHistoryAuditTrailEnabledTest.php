@@ -16,7 +16,7 @@ namespace OCA\OpenRegister\Tests\Unit\Service\Interaction;
 
 use OCA\OpenRegister\Db\AuditTrailMapperInterface;
 use OCA\OpenRegister\Service\Interaction\ReadHistoryService;
-use OCA\OpenRegister\Service\SettingsServiceInterface;
+use OCA\OpenRegister\Kernel\Contracts\AppSettingsInterface;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 use Psr\Container\ContainerInterface;
@@ -31,11 +31,11 @@ final class ReadHistoryAuditTrailEnabledTest extends TestCase {
 	/**
 	 * The service over a settings stub.
 	 *
-	 * @param SettingsServiceInterface $settings The settings.
+	 * @param AppSettingsInterface $settings The settings.
 	 *
 	 * @return ReadHistoryService
 	 */
-	private function service(SettingsServiceInterface $settings): ReadHistoryService {
+	private function service(AppSettingsInterface $settings): ReadHistoryService {
 		return new ReadHistoryService(
 			$this->createStub(AuditTrailMapperInterface::class),
 			$settings,
@@ -54,7 +54,7 @@ final class ReadHistoryAuditTrailEnabledTest extends TestCase {
 	 */
 	#[DataProvider('retentions')]
 	public function testOnlyALiteralFalseSwitchesTheTrailOff(array $retention, bool $enabled): void {
-		$settings = $this->createStub(SettingsServiceInterface::class);
+		$settings = $this->createStub(AppSettingsInterface::class);
 		$settings->method('getRetentionSettingsOnly')->willReturn($retention);
 
 		$this->assertSame($enabled, $this->service($settings)->isAuditTrailEnabled());
@@ -81,7 +81,7 @@ final class ReadHistoryAuditTrailEnabledTest extends TestCase {
 	 * @return void
 	 */
 	public function testUnreadableSettingsLeaveTheTrailOn(): void {
-		$settings = $this->createStub(SettingsServiceInterface::class);
+		$settings = $this->createStub(AppSettingsInterface::class);
 		$settings->method('getRetentionSettingsOnly')->willThrowException(new RuntimeException('no config'));
 
 		$this->assertTrue($this->service($settings)->isAuditTrailEnabled());

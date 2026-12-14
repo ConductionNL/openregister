@@ -44,6 +44,7 @@ use Psr\Log\LoggerInterface;
 #[UsesClass(ConfigPublishRequest::class)]
 #[UsesClass(FederatedConfigTransport::class)]
 #[UsesClass(\OCA\OpenRegister\Service\Config\BrokerIdentity::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Service\Config\FederatedConfigRuntime::class)]
 final class FederatedConfigPublishRepoTest extends TestCase {
 
 	/**
@@ -82,8 +83,7 @@ final class FederatedConfigPublishRepoTest extends TestCase {
 		$service = new FederatedConfigService(
 			new FederatedConfigTransport($broker, $signer, $this->createMock(IClientService::class)),
 			$registry,
-			$this->createMock(IAppConfig::class),
-			$this->createMock(LoggerInterface::class)
+			new \OCA\OpenRegister\Service\Config\FederatedConfigRuntime($this->createMock(IAppConfig::class), $this->createMock(LoggerInterface::class))
 		);
 		$service->publish('demo.type', ['x' => 1], $target, 'cred-1');
 	}//end publish()

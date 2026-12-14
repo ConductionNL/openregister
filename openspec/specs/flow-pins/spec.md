@@ -40,7 +40,6 @@ Because a pinned step is not dispatched, it SHALL neither stop, suspend nor fail
 - **WHEN** the flow runs
 - **THEN** the run completes using the pinned output
 
-@e2e exclude engine-level — covered by FlowEngineTest and live-verified on 8080;
 the authoring UI that captures pins is a separate change
 
 ### Requirement: An author keeps pinned step output on the draft (REQ-PIN-003)
@@ -75,4 +74,3 @@ of the document a live run walks: no live run reads them.
 - **GIVEN** a flow whose draft pins a step
 - **WHEN** a trigger runs the flow
 - **THEN** the step runs, because the document the run walks carries no pins
-- @e2e exclude engine-level; PHPUnit FlowDraftPinsTest::testTheDocumentALiveRunWalksCarriesNoPins

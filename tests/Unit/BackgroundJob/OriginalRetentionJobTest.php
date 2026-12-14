@@ -28,6 +28,8 @@ namespace OCA\OpenRegister\Tests\Unit\BackgroundJob;
 
 use DateTime;
 use OCA\OpenRegister\BackgroundJob\OriginalRetentionJob;
+use OCA\OpenRegister\BackgroundJob\OriginalRetentionReads;
+use OCA\OpenRegister\BackgroundJob\OriginalRetentionWrites;
 use OCA\OpenRegister\Kernel\Contracts\ObjectOperationsInterface;
 use OCA\OpenRegister\Db\ObjectEntity;
 use OCA\OpenRegister\Db\OriginalCustody;
@@ -49,6 +51,8 @@ use ReflectionMethod;
  * @covers \OCA\OpenRegister\BackgroundJob\OriginalRetentionJob
  * @uses   \OCA\OpenRegister\Db\OriginalCustody
  * @uses   \OCA\OpenRegister\Db\ObjectEntity
+ * @covers \OCA\OpenRegister\BackgroundJob\OriginalRetentionReads
+ * @covers \OCA\OpenRegister\BackgroundJob\OriginalRetentionWrites
  */
 class OriginalRetentionJobTest extends TestCase {
 
@@ -181,13 +185,8 @@ class OriginalRetentionJobTest extends TestCase {
 		});
 
 		$job = new OriginalRetentionJob(
-			time: $time,
-			custody: $mapper,
-			objects: $objects,
-			rootFolder: $root,
-			deleter: $deleter,
-			audit: $audit,
-			logger: $logger
+			reads: new OriginalRetentionReads(time: $time, custody: $mapper, objects: $objects, rootFolder: $root),
+			writes: new OriginalRetentionWrites(deleter: $deleter, audit: $audit, logger: $logger)
 		);
 		(new ReflectionMethod($job, 'run'))->invoke($job, null);
 	}//end runJob()

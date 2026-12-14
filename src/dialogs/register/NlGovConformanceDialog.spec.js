@@ -91,6 +91,16 @@ describe('groupRules', () => {
 		expect(groups[1].rules[0].findings).toEqual([])
 		expect(groupRules(null)).toEqual([])
 	})
+
+	it('keeps the findings of a rule and groups a rule without a result under an empty result', () => {
+		const findings = [{ path: '/a', message: 'm' }]
+		const groups = groupRules([{ id: 'n' }, { id: 'p', result: 'pass', findings }, { id: 'q', result: 'pass', findings: 'x' }])
+
+		expect(groups.map((group) => group.result)).toEqual(['pass', ''])
+		expect(groups[0].rules.map((rule) => rule.findings)).toEqual([findings, []])
+		expect(groups[1].rules[0]).toEqual({ id: 'n', findings: [] })
+		expect(groupRules('nope')).toEqual([])
+	})
 })
 
 describe('NlGovConformanceDialog', () => {

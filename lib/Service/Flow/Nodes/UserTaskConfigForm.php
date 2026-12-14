@@ -67,21 +67,48 @@ final class UserTaskConfigForm {
 	 * @spec openspec/specs/flow-task-forms/spec.md#requirement-a-field-that-cannot-be-rendered-is-refused-when-the-step-is-saved
 	 */
 	public function fields(): array {
+		return array_merge($this->taskFields(), $this->runFields(), $this->allFormFields());
+	}//end fields()
+
+	/**
+	 * What is asked, what it hangs on, and who may do it.
+	 *
+	 * @return array<int, array<string, mixed>> The field descriptions.
+	 */
+	private function taskFields(): array {
 		return array_merge(
 			$this->whatFields(),
 			$this->attachFields(),
 			$this->whoFields(),
 			$this->legacyCandidateFields(),
+			$this->roleFields(),
 			$this->routingFields(),
-			$this->whenFields(),
-			$this->timeoutFields(),
-			$this->continuationFields(),
+			$this->mandateFields()
+		);
+	}//end taskFields()
+
+	/**
+	 * When the task is due, what its expiry does, and how the flow continues.
+	 *
+	 * @return array<int, array<string, mixed>> The field descriptions.
+	 */
+	private function runFields(): array {
+		return array_merge($this->whenFields(), $this->timeoutFields(), $this->answerFields(), $this->continuationFields());
+	}//end runFields()
+
+	/**
+	 * What the performer fills in besides the outcome.
+	 *
+	 * @return array<int, array<string, mixed>> The field descriptions.
+	 */
+	private function allFormFields(): array {
+		return array_merge(
 			$this->formFields(),
 			$this->formSchemaFields(),
 			$this->formContentFields(),
 			$this->externalFormFields()
 		);
-	}//end fields()
+	}//end allFormFields()
 
 	/**
 	 * What the task is.
@@ -187,12 +214,24 @@ final class UserTaskConfigForm {
 				key: 'candidateGroups', label: $this->l10n->t('Candidate groups'), type: 'principal', help: $this->l10n->t(
 				'Kept for flows written before Candidates existed. Any member may claim the task.'
 			))),
+		];
+	}//end legacyCandidateFields()
+
+	/**
+	 * The candidate role: a role that resolves to a group of performers.
+	 *
+	 * @return array<int, array<string, mixed>> The field descriptions.
+	 *
+	 * @spec openspec/specs/flow-engine/spec.md#requirement-a-node-type-declares-its-own-form-and-its-own-run-log-actions
+	 */
+	private function roleFields(): array {
+		return [
 			$this->principalField(field: new NodeFormField(
 				key: 'candidateRole', label: $this->l10n->t('Candidate role'), type: 'principal', help: $this->l10n->t(
 				'A role that resolves to a group of performers.'
 			))),
 		];
-	}//end legacyCandidateFields()
+	}//end roleFields()
 
 	/**
 	 * How a performer is picked from the pool, and who gets it when nobody is.
@@ -211,12 +250,24 @@ final class UserTaskConfigForm {
 				key: 'routingFallback', label: $this->l10n->t('Fallback performer'), type: 'principal', help: $this->l10n->t(
 				'Who gets the task when the strategy finds nobody.'
 			))),
+		];
+	}//end routingFields()
+
+	/**
+	 * The mandate a delegate or stand-in must hold on the subject.
+	 *
+	 * @return array<int, array<string, mixed>> The field descriptions.
+	 *
+	 * @spec openspec/specs/flow-engine/spec.md#requirement-a-node-type-declares-its-own-form-and-its-own-run-log-actions
+	 */
+	private function mandateFields(): array {
+		return [
 			$this->field(field: new NodeFormField(
 				key: 'requiredMandate', label: $this->l10n->t('Required mandate'), type: 'text', help: $this->l10n->t(
 				'A catalogue permission a delegate or stand-in must hold on the subject. Empty: read access.'
 			))),
 		];
-	}//end routingFields()
+	}//end mandateFields()
 
 	/**
 	 * How urgent it is, and when.
@@ -251,11 +302,11 @@ final class UserTaskConfigForm {
 	}//end timeoutFields()
 
 	/**
-	 * How the flow continues once answered.
+	 * Where the answer is stored, and whether a rejection fails the step.
 	 *
 	 * @return array<int, array<string, mixed>> The field descriptions.
 	 */
-	private function continuationFields(): array {
+	private function answerFields(): array {
 		return [
 			$this->field(field: new NodeFormField(
 				key: 'outcomeKey', label: $this->l10n->t('Field to store the answer in'), type: 'text', help: $this->l10n->t(
@@ -265,6 +316,16 @@ final class UserTaskConfigForm {
 				key: 'failOnReject', label: $this->l10n->t('Treat a rejection as a failure'), type: 'boolean', help: $this->l10n->t(
 				'Off by default: being told "no" is usually the flow working, not breaking. Route on the outcome instead.'
 			))),
+		];
+	}//end answerFields()
+
+	/**
+	 * How the flow continues once answered or withdrawn.
+	 *
+	 * @return array<int, array<string, mixed>> The field descriptions.
+	 */
+	private function continuationFields(): array {
+		return [
 			$this->field(field: new NodeFormField(
 				key: 'failOnWithdraw', label: $this->l10n->t('Treat a withdrawn task as a failure'), type: 'boolean', help: $this->l10n->t(
 				'Off by default: a task that is cancelled without an answer continues the flow with "decided" false. On, the step fails instead.'

@@ -37,6 +37,7 @@ use OCA\OpenRegister\Kernel\Contracts\OrganisationObjectCountInterface;
 use OCP\AppFramework\Db\DoesNotExistException;
 use OCP\IConfig;
 use Psr\Container\ContainerInterface;
+use RuntimeException;
 use Throwable;
 
 /**
@@ -325,31 +326,55 @@ class ExampleSetInstance {
 		}
 
 		try {
-			$default = $this->container->get(DefaultOrganisationInterface::class)->ensureDefaultOrganisation();
-			if ($default instanceof Organisation === false) {
-				return 'its members could not join the default organisation: it is not an organisation entity';
-			}
-
+			$default = $this->defaultOrganisation();
 			if ((string) $default->getUuid() === (string) $created->getUuid()) {
 				return '';
 			}
 
-			$missing = array_filter($members, static fn (string $member): bool => $default->hasUser($member) === false);
-			if ($missing === []) {
-				return '';
-			}
-
-			foreach ($missing as $member) {
-				$default->addUser($member);
-			}
-
-			$this->mapper()->update(entity: $default);
+			$this->addMissingMembers(organisation: $default, members: $members);
 		} catch (Throwable $e) {
 			return 'its members could not join the default organisation: '.$e->getMessage();
 		}
 
 		return '';
 	}//end keepInDefault()
+
+	/**
+	 * The default organisation, ensured.
+	 *
+	 * @return Organisation
+	 *
+	 * @throws RuntimeException When the default organisation is not an organisation entity.
+	 */
+	private function defaultOrganisation(): Organisation {
+		$default = $this->container->get(DefaultOrganisationInterface::class)->ensureDefaultOrganisation();
+		if ($default instanceof Organisation === false) {
+			throw new RuntimeException('it is not an organisation entity');
+		}
+
+		return $default;
+	}//end defaultOrganisation()
+
+	/**
+	 * Add the accounts that are not yet members to an organisation, and store it when any was added.
+	 *
+	 * @param Organisation       $organisation The organisation.
+	 * @param array<int, string> $members      The accounts that must be members.
+	 *
+	 * @return void
+	 */
+	private function addMissingMembers(Organisation $organisation, array $members): void {
+		$missing = array_filter($members, static fn (string $member): bool => $organisation->hasUser($member) === false);
+		if ($missing === []) {
+			return;
+		}
+
+		foreach ($missing as $member) {
+			$organisation->addUser($member);
+		}
+
+		$this->mapper()->update(entity: $organisation);
+	}//end addMissingMembers()
 
 	/**
 	 * The declared organisation, with its quota and members, as it is created.
@@ -493,6 +518,17 @@ class ExampleSetInstance {
 			return $objects;
 		}
 
+		return $this->deleteEntity(organisation: $organisation);
+	}//end delete()
+
+	/**
+	 * Delete the organisation entity.
+	 *
+	 * @param Organisation $organisation The organisation.
+	 *
+	 * @return string `deleted`, or `failed` when the mapper refused.
+	 */
+	private function deleteEntity(Organisation $organisation): string {
 		try {
 			$this->mapper()->delete(entity: $organisation);
 		} catch (Throwable) {
@@ -500,7 +536,7 @@ class ExampleSetInstance {
 		}
 
 		return self::DELETED;
-	}//end delete()
+	}//end deleteEntity()
 
 	/**
 	 * The organisation with this uuid; `deleted` when the lookup says it does not exist, `failed` for any other error.

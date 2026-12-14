@@ -18,11 +18,13 @@
 
 namespace OCA\OpenRegister\Db;
 
+use OCA\OpenRegister\Db\Support\ConsumerRowsByName;
 use OCA\OpenRegister\Db\Support\SecretAtRest;
 use OCA\OpenRegister\Kernel\Contracts\ListQuery;
 use OCP\AppFramework\Db\Entity;
 use OCP\AppFramework\Db\QBMapper;
 use OCP\DB\QueryBuilder\IQueryBuilder;
+use OCP\ICacheFactory;
 use OCP\IDBConnection;
 use Symfony\Component\Uid\Uuid;
 
@@ -39,16 +41,26 @@ class ConsumerMapper extends QBMapper implements ConsumerMapperInterface {
 	use ColumnFiltersTrait;
 
 	/**
+	 * The rows by name (the issuer lookup), held across requests.
+	 *
+	 * @var ConsumerRowsByName
+	 */
+	private readonly ConsumerRowsByName $byName;
+
+	/**
 	 * ConsumerMapper constructor.
 	 *
-	 * @param IDBConnection     $db      The database connection
-	 * @param SecretAtRest|null $secrets Encrypts the secret configuration values at rest; null stores them as given
+	 * @param IDBConnection      $db           The database connection
+	 * @param SecretAtRest|null  $secrets      Encrypts the secret configuration values at rest; null stores them as given
+	 * @param ICacheFactory|null $cacheFactory Holds the rows by name across requests; null reads them every time
 	 */
 	public function __construct(
 		IDBConnection $db,
 		private readonly ?SecretAtRest $secrets = null,
+		?ICacheFactory $cacheFactory = null,
 	) {
 		parent::__construct(db: $db, tableName: 'openregister_consumers');
+		$this->byName = new ConsumerRowsByName(cacheFactory: $cacheFactory);
 	}//end __construct()
 
 	/**
@@ -61,6 +73,7 @@ class ConsumerMapper extends QBMapper implements ConsumerMapperInterface {
 	 * @spec openspec/specs/auth-system/spec.md
 	 */
 	public function insert(Entity $entity): Entity {
+		$this->byName->forget();
 		$this->sealConfiguration(entity: $entity);
 		try {
 			return parent::insert(entity: $entity);
@@ -79,6 +92,7 @@ class ConsumerMapper extends QBMapper implements ConsumerMapperInterface {
 	 * @spec openspec/specs/auth-system/spec.md
 	 */
 	public function update(Entity $entity): Entity {
+		$this->byName->forget();
 		$this->sealConfiguration(entity: $entity);
 		try {
 			return parent::update(entity: $entity);
@@ -86,6 +100,21 @@ class ConsumerMapper extends QBMapper implements ConsumerMapperInterface {
 			$this->openConfiguration(entity: $entity);
 		}
 	}//end update()
+
+	/**
+	 * Delete a consumer; the rows held by name are forgotten.
+	 *
+	 * @param Consumer $entity The consumer.
+	 *
+	 * @return Consumer The deleted consumer.
+	 *
+	 * @spec openspec/specs/auth-system/spec.md
+	 */
+	#[\Override]
+	public function delete(Entity $entity): Entity {
+		$this->byName->forget();
+		return parent::delete(entity: $entity);
+	}//end delete()
 
 	/**
 	 * Seal the secret values of a consumer's configuration before it is written.
@@ -163,8 +192,76 @@ class ConsumerMapper extends QBMapper implements ConsumerMapperInterface {
 	 * @spec exclude Persistence primitive: builds the ListQuery and delegates to findPage().
 	 */
 	public function findAll(?int $limit = null, ?int $offset = null, ?array $filters = []): array {
+		if (self::isIssuerLookup(page: [$limit, $offset], filters: ($filters ?? [])) === true) {
+			return $this->findByName(name: $filters['name']);
+		}
+
 		return $this->findPage(query: new ListQuery(limit: ($limit ?? ListQuery::UNBOUNDED), offset: $offset, filters: ($filters ?? [])));
 	}//end findAll()
+
+	/**
+	 * Whether a findAll() call is the issuer lookup: every row, filtered by name only.
+	 *
+	 * @param array{0: int|null, 1: int|null} $page    The limit and the offset.
+	 * @param array<string, mixed>            $filters The filters.
+	 *
+	 * @return bool True for the issuer lookup.
+	 */
+	private static function isIssuerLookup(array $page, array $filters): bool {
+		return [$page, array_keys($filters)] === [[null, null], ['name']] && is_string($filters['name']) === true;
+	}//end isIssuerLookup()
+
+	/**
+	 * The consumers with this name: the issuer lookup of every consumer-token request.
+	 *
+	 * The stored rows come from the cross-request cache when held there (their
+	 * secret values still sealed), and are opened like any other read.
+	 *
+	 * @param string $name The consumer name.
+	 *
+	 * @return Consumer[] The consumers with that name.
+	 *
+	 * @spec openspec/specs/auth-system/spec.md
+	 */
+	private function findByName(string $name): array {
+		// Inside a transaction the database is read directly and nothing is held.
+		$rows = $this->loadByName(name: $name, cached: $this->db->inTransaction() === false);
+
+		$consumers = [];
+		foreach ($rows as $row) {
+			$consumer = $this->mapRowToEntity(row: $row);
+			if ($consumer instanceof Consumer) {
+				$consumers[] = $consumer;
+			}
+		}
+
+		return $consumers;
+	}//end findByName()
+
+	/**
+	 * The stored rows of the consumers with this name, through the cache when asked.
+	 *
+	 * @param string $name   The consumer name.
+	 * @param bool   $cached Whether the cross-request cache may answer and hold them.
+	 *
+	 * @return array<int, array<string, mixed>> The rows as stored.
+	 *
+	 * @SuppressWarnings(PHPMD.BooleanArgumentFlag) Outside a transaction only, decided by the caller.
+	 */
+	private function loadByName(string $name, bool $cached): array {
+		if ($cached === true) {
+			return $this->byName->rows(name: $name, load: fn (): array => $this->loadByName(name: $name, cached: false));
+		}
+
+		$qb = $this->db->getQueryBuilder();
+		$qb->select('*')
+			->from('openregister_consumers')
+			->where($qb->expr()->eq('name', $qb->createNamedParameter($name)));
+		$result = $qb->executeQuery();
+		$rows   = $result->fetchAll();
+		$result->closeCursor();
+		return $rows;
+	}//end loadByName()
 
 	/**
 	 * One page of Consumers, narrowed by column filters.

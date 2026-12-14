@@ -28,6 +28,8 @@ use PHPUnit\Framework\TestCase;
 /**
  * @covers \OCA\OpenRegister\Service\Flow\MacroActionValidator
  * @uses \OCA\OpenRegister\Service\Flow\MacroActionBinding
+ * @uses \OCA\OpenRegister\Db\Flow\FlowSelection
+ * @uses \OCA\OpenRegister\Kernel\Contracts\ListQuery
  */
 class MacroActionValidatorDeclaredBehaviourTest extends TestCase {
 

@@ -41,7 +41,16 @@ use OCA\OpenRegister\Service\Rbac\InheritedGrantLister;
 use OCA\OpenRegister\Service\Rbac\ObjectAuthorizationWriter;
 use OCA\OpenRegister\Service\Rbac\ObjectGrantResolver;
 use OCA\OpenRegister\Service\Rbac\ObjectScopeResolver;
+use OCA\OpenRegister\Kernel\Contracts\Core\ObjectGrantsInterface;
+use OCA\OpenRegister\Service\Rbac\DefinitionWriteRightsInterface;
+use OCA\OpenRegister\Service\Rbac\GrantServices;
+use OCA\OpenRegister\Service\Rbac\ObjectGrantResolverInterface;
+use OCA\OpenRegister\Service\Rbac\ObjectGrants;
+use OCA\OpenRegister\Service\Rbac\ObjectOwnershipServiceInterface;
 use OCA\OpenRegister\Service\Rbac\ObjectSharingService;
+use OCA\OpenRegister\Service\Rbac\OrganisationSpecialRightsInterface;
+use OCA\OpenRegister\Service\Rbac\PermissionCatalogueInterface;
+use OCA\OpenRegister\Service\Rbac\TokenGrantValidator;
 use OCA\OpenRegister\Service\Rbac\OrganisationSpecialRights;
 use OCA\OpenRegister\Service\Rbac\ShareTimeWriter;
 use OCA\OpenRegister\Service\Sharing\AccessLinkMintGuard;
@@ -158,7 +167,7 @@ class ExampleSetAccessLinksAndGrantsTest extends ExampleSetTestCase {
 			AccessLinkMapperInterface::class => $mapper,
 			AccessLinkService::class    => $this->linkService(mapper: $mapper),
 			AccessLinkMintGuard::class  => $this->mintGuard(),
-			ObjectSharingService::class => $this->sharingService(session: $this->session),
+			ObjectGrantsInterface::class => $this->grantsPort(sharing: $this->sharingService(session: $this->session)),
 			IManager::class             => $this->shareManager(),
 		];
 	}//end setUp()
@@ -676,6 +685,8 @@ class ExampleSetAccessLinksAndGrantsTest extends ExampleSetTestCase {
 		$report = $this->installer->install(input: new ExampleSetInstallInput(plan: $plan, today: $this->today()));
 		$this->assertTrue($this->accounts->groupExists(gid: 'demo-staff'), 'the group is on the instance now');
 		$this->assertNotContains('demo-staff', $this->record->read(set: 'demo')['groups']);
+		$this->assertSame('kept', $report['groups']['demo-staff']);
+		$this->assertContains('group demo-staff: Nextcloud did not create it', $report['dropped']);
 		$this->assertSame('failed', $report['grants']['alpha/grant-staff']);
 		$this->assertStringContainsString('grant "grant-staff": shareWith "demo-staff" is no group of the set', implode("\n", $report['dropped']));
 		$this->assertSame([], $this->shares);
@@ -890,6 +901,27 @@ class ExampleSetAccessLinksAndGrantsTest extends ExampleSetTestCase {
 	}//end mintGuard()
 
 	/**
+	 * The object grants port over the real sharing service, the way Core binds it.
+	 *
+	 * @param ObjectSharingService $sharing The sharing service that holds the guard.
+	 *
+	 * @return ObjectGrantsInterface
+	 */
+	private function grantsPort(ObjectSharingService $sharing): ObjectGrantsInterface {
+		return new ObjectGrants(
+			services: new GrantServices(
+				ownership: $this->createMock(ObjectOwnershipServiceInterface::class),
+				sharing: $sharing,
+				grants: $this->createMock(ObjectGrantResolverInterface::class),
+				definitionRights: $this->createMock(DefinitionWriteRightsInterface::class),
+				catalogue: $this->createMock(PermissionCatalogueInterface::class)
+			),
+			tokens: $this->createMock(TokenGrantValidator::class),
+			specialRights: $this->createMock(OrganisationSpecialRightsInterface::class)
+		);
+	}//end grantsPort()
+
+	/**
 	 * The real sharing service with the real grant guard: the owner (or an administrator) may share.
 	 *
 	 * @param IUserSession $session The session.
@@ -913,7 +945,7 @@ class ExampleSetAccessLinksAndGrantsTest extends ExampleSetTestCase {
 		});
 
 		return new ObjectSharingService(
-			shares: new \OCA\OpenRegister\Service\Rbac\ObjectShareSurface(folders: $folders, shareManager: $this->shareManager(), sharerAccess: $this->createMock(\OCA\OpenRegister\Service\Rbac\SharerFolderAccess::class), shareTimes: $times),
+			shares: new \OCA\OpenRegister\Service\Rbac\ObjectShareSurface(folders: $folders, shareManager: $this->shareManager(), sharerAccess: $this->createMock(\OCA\OpenRegister\Service\Rbac\SharerFolderAccess::class), grants: new \OCA\OpenRegister\Service\Rbac\ObjectShareGrantParts(shareTimes: $times)),
 			records: new \OCA\OpenRegister\Service\Rbac\ObjectGrantRecords(authorizationWriter: $this->createMock(ObjectAuthorizationWriter::class), scopeResolver: new ObjectScopeResolver(), grantResolver: $this->createMock(ObjectGrantResolver::class), inheritedGrants: $this->createMock(InheritedGrantLister::class)),
 			context: new \OCA\OpenRegister\Service\Rbac\ObjectSharingContext(userSession: $session, groupManager: $groups, logger: new NullLogger()),
 			grantManage: new GrantManageGuard(new ObjectScopeResolver(), $this->createMock(OrganisationSpecialRights::class))

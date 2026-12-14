@@ -215,4 +215,21 @@ class AggregateReportPeriodsTest extends TestCase {
 			$filled
 		);
 	}//end testHourBucketsStartOnTheHourAndStepByOneHour()
+
+	public function testAnEmptySumBucketIsZeroAndALowerBoundAloneIsKept(): void {
+		$filled = AggregateReportPeriods::fillGaps(
+			groups: [],
+			gap: 'month',
+			range: ['from' => '2026-01-01T00:00:00Z', 'to' => '2026-02-01T00:00:00Z'],
+			metric: 'sum'
+		);
+
+		$this->assertSame([['key' => '2026-01-01T00:00:00Z', 'value' => 0]], $filled);
+		$this->assertSame(['gte' => '2026-01-01'], AggregateReportPeriods::createdRange(from: '2026-01-01', to: ''));
+	}//end testAnEmptySumBucketIsZeroAndALowerBoundAloneIsKept()
+
+	public function testAPeriodOfUnreadableDatesIsLabelledAsTheInterval(): void {
+		$this->assertSame('2026-13-45/2026-12-31', AggregateReportPeriods::periodLabel(from: '2026-13-45', to: '2026-12-31'));
+		$this->assertSame('2026-01-01/2026-02-15', AggregateReportPeriods::periodLabel(from: '2026-01-01', to: '2026-02-15'));
+	}//end testAPeriodOfUnreadableDatesIsLabelledAsTheInterval()
 }//end class

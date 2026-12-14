@@ -24,6 +24,7 @@ namespace OCA\OpenRegister\Tests\Unit\Service\Rbac;
 
 use OCA\OpenRegister\Exception\NotAuthorizedException;
 use OCA\OpenRegister\Service\Rbac\BreakGlassDeclaration;
+use OCA\OpenRegister\Service\Rbac\BreakGlassHistory;
 use OCA\OpenRegister\Service\Rbac\BreakGlassPolicy;
 use OCA\OpenRegister\Service\Rbac\BreakGlassTake;
 use PHPUnit\Framework\TestCase;
@@ -33,6 +34,7 @@ use PHPUnit\Framework\TestCase;
  *
  * @covers \OCA\OpenRegister\Service\Rbac\BreakGlassPolicy
  * @covers \OCA\OpenRegister\Service\Rbac\BreakGlassTake
+ * @covers \OCA\OpenRegister\Service\Rbac\BreakGlassHistory
  * @uses   \OCA\OpenRegister\Service\Rbac\BreakGlassDeclaration
  */
 class BreakGlassPolicyTest extends TestCase {
@@ -66,7 +68,7 @@ class BreakGlassPolicyTest extends TestCase {
 	 * @return void
 	 */
 	public function testAFirstTakeGrantsTheDeclaredPeriod(): void {
-		$take = (new BreakGlassPolicy())->take(declaration: self::fourHoursRead(), grantee: 'ana', priorTakes: [], now: self::NOW);
+		$take = (new BreakGlassPolicy())->take(declaration: self::fourHoursRead(), history: new BreakGlassHistory(grantee: 'ana', priorTakes: [], now: self::NOW));
 
 		$this->assertSame('ana', $take->grantee);
 		$this->assertSame(['read'], $take->verbs);
@@ -81,7 +83,7 @@ class BreakGlassPolicyTest extends TestCase {
 	 * @return void
 	 */
 	public function testItEndsByItself(): void {
-		$take = (new BreakGlassPolicy())->take(declaration: self::fourHoursRead(), grantee: 'ana', priorTakes: [], now: self::NOW);
+		$take = (new BreakGlassPolicy())->take(declaration: self::fourHoursRead(), history: new BreakGlassHistory(grantee: 'ana', priorTakes: [], now: self::NOW));
 
 		$this->assertTrue($take->grantsAt(verb: 'read', now: self::NOW));
 		$this->assertTrue($take->grantsAt(verb: 'read', now: self::NOW + 4 * self::HOUR - 60));
@@ -98,11 +100,11 @@ class BreakGlassPolicyTest extends TestCase {
 	 */
 	public function testWithoutALimitItCannotBeExtended(): void {
 		$policy = new BreakGlassPolicy();
-		$first = $policy->take(declaration: self::fourHoursRead(), grantee: 'ana', priorTakes: [], now: self::NOW);
+		$first = $policy->take(declaration: self::fourHoursRead(), history: new BreakGlassHistory(grantee: 'ana', priorTakes: [], now: self::NOW));
 
 		$this->expectException(NotAuthorizedException::class);
 		$this->expectExceptionMessage('cannot be extended beyond the administered limit');
-		$policy->take(declaration: self::fourHoursRead(), grantee: 'ana', priorTakes: [$first], now: self::NOW + 3 * self::HOUR);
+		$policy->take(declaration: self::fourHoursRead(), history: new BreakGlassHistory(grantee: 'ana', priorTakes: [$first], now: self::NOW + 3 * self::HOUR));
 	}//end testWithoutALimitItCannotBeExtended()
 
 	/**
@@ -111,17 +113,14 @@ class BreakGlassPolicyTest extends TestCase {
 	 * @return void
 	 */
 	public function testALimitBoundsTheWholeRun(): void {
-		$policy = new BreakGlassPolicy();
 		$limit = 6 * self::HOUR;
-		$first = $policy->take(declaration: self::fourHoursRead(), grantee: 'ana', priorTakes: [], now: self::NOW, limitSeconds: $limit);
+		$policy = new BreakGlassPolicy(limitSeconds: $limit);
+		$first = $policy->take(declaration: self::fourHoursRead(), history: new BreakGlassHistory(grantee: 'ana', priorTakes: [], now: self::NOW));
 
 		// Three hours in: four more would reach seven, the run stops at six.
 		$second = $policy->take(
 			declaration: self::fourHoursRead(),
-			grantee: 'ana',
-			priorTakes: [$first],
-			now: self::NOW + 3 * self::HOUR,
-			limitSeconds: $limit
+			history: new BreakGlassHistory(grantee: 'ana', priorTakes: [$first], now: self::NOW + 3 * self::HOUR)
 		);
 		$this->assertSame(self::NOW + 6 * self::HOUR, $second->until);
 		$this->assertSame(self::NOW, $second->chainStart);
@@ -130,10 +129,7 @@ class BreakGlassPolicyTest extends TestCase {
 		$this->expectException(NotAuthorizedException::class);
 		$policy->take(
 			declaration: self::fourHoursRead(),
-			grantee: 'ana',
-			priorTakes: [$second, $first],
-			now: self::NOW + 5 * self::HOUR,
-			limitSeconds: $limit
+			history: new BreakGlassHistory(grantee: 'ana', priorTakes: [$second, $first], now: self::NOW + 5 * self::HOUR)
 		);
 	}//end testALimitBoundsTheWholeRun()
 
@@ -143,12 +139,9 @@ class BreakGlassPolicyTest extends TestCase {
 	 * @return void
 	 */
 	public function testAShortLimitDoesNotShortenAFirstTake(): void {
-		$take = (new BreakGlassPolicy())->take(
+		$take = (new BreakGlassPolicy(limitSeconds: self::HOUR))->take(
 			declaration: self::fourHoursRead(),
-			grantee: 'ana',
-			priorTakes: [],
-			now: self::NOW,
-			limitSeconds: self::HOUR
+			history: new BreakGlassHistory(grantee: 'ana', priorTakes: [], now: self::NOW)
 		);
 
 		$this->assertSame(self::NOW + 4 * self::HOUR, $take->until);
@@ -161,10 +154,10 @@ class BreakGlassPolicyTest extends TestCase {
 	 */
 	public function testANewEmergencyAfterTheEndStartsANewRun(): void {
 		$policy = new BreakGlassPolicy();
-		$first = $policy->take(declaration: self::fourHoursRead(), grantee: 'ana', priorTakes: [], now: self::NOW);
+		$first = $policy->take(declaration: self::fourHoursRead(), history: new BreakGlassHistory(grantee: 'ana', priorTakes: [], now: self::NOW));
 
 		$later = self::NOW + 5 * self::HOUR;
-		$next = $policy->take(declaration: self::fourHoursRead(), grantee: 'ana', priorTakes: [$first], now: $later);
+		$next = $policy->take(declaration: self::fourHoursRead(), history: new BreakGlassHistory(grantee: 'ana', priorTakes: [$first], now: $later));
 
 		$this->assertSame($later, $next->chainStart);
 		$this->assertSame($later + 4 * self::HOUR, $next->until);
@@ -177,12 +170,12 @@ class BreakGlassPolicyTest extends TestCase {
 	 */
 	public function testAnotherGranteesTakeIsNotThisRun(): void {
 		$policy = new BreakGlassPolicy();
-		$bob = $policy->take(declaration: self::fourHoursRead(), grantee: 'bob', priorTakes: [], now: self::NOW);
+		$bob = $policy->take(declaration: self::fourHoursRead(), history: new BreakGlassHistory(grantee: 'bob', priorTakes: [], now: self::NOW));
 
-		$this->assertNull($policy->currentRun(priorTakes: [$bob], grantee: 'ana', now: self::NOW + 60));
-		$this->assertSame($bob, $policy->currentRun(priorTakes: [$bob, 'not a take'], grantee: 'bob', now: self::NOW + 60));
+		$this->assertNull($policy->currentRun(history: new BreakGlassHistory(grantee: 'ana', priorTakes: [$bob], now: self::NOW + 60)));
+		$this->assertSame($bob, $policy->currentRun(history: new BreakGlassHistory(grantee: 'bob', priorTakes: [$bob, 'not a take'], now: self::NOW + 60)));
 
-		$ana = $policy->take(declaration: self::fourHoursRead(), grantee: 'ana', priorTakes: [$bob], now: self::NOW + 60);
+		$ana = $policy->take(declaration: self::fourHoursRead(), history: new BreakGlassHistory(grantee: 'ana', priorTakes: [$bob], now: self::NOW + 60));
 		$this->assertSame(self::NOW + 60, $ana->chainStart);
 	}//end testAnotherGranteesTakeIsNotThisRun()
 

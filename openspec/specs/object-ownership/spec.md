@@ -17,14 +17,12 @@ answer to its owner, its owning group, administrators and invited principals onl
 - **GIVEN** a record declaring the `private` scope, owned by `alice`
 - **WHEN** `alice` updates it
 - **THEN** the update succeeds
-- @e2e exclude {owner admit path, covered by unit tests on the one resolver every path calls}
 
 #### Scenario: a stranger cannot edit a private record
 
 - **GIVEN** a record declaring the `private` scope, owned by `alice`
 - **WHEN** `mallory`, who is neither owner nor administrator nor invited, updates it
 - **THEN** the update is refused
-- @e2e exclude {owner admit path, covered by unit tests on the one resolver every path calls}
 
 ### Requirement: Ownership is derived from the authenticated actor and is never claimable (REQ-OWN-002)
 
@@ -40,20 +38,17 @@ restore rather than a claim.
 - **WHEN** a signed-in caller creates a record with `@self.owner` set to another user
 - **THEN** the create is refused with HTTP 403
 - **AND** no record is stored
-- @e2e exclude {asserted through the real creation path in SaveObjectOwnerClaimRefusalTest}
 
 #### Scenario: an update naming somebody else as owner is refused
 
 - **WHEN** a signed-in caller updates a record with `@self.owner` set to a third user
 - **THEN** the update is refused with HTTP 403
-- @e2e exclude {asserted through the real update path in SaveObjectOwnerClaimRefusalTest}
 
 #### Scenario: echoing the stored owner back is accepted
 
 - **GIVEN** a read that emitted `@self.owner`
 - **WHEN** the caller sends the same body back unchanged
 - **THEN** the write proceeds and the owner is unchanged
-- @e2e exclude {round-trip regression, covered by unit tests on the real update path}
 
 #### Scenario: a background write still restores an owner
 
@@ -74,7 +69,6 @@ refused.
 - **GIVEN** a private record owned by `alice` whose owning group is `redactie`
 - **WHEN** `bob`, a member of `redactie`, updates it
 - **THEN** the update succeeds
-- @e2e exclude {group admit path, covered by unit tests on the resolver and its predicate}
 
 #### Scenario: the record stays in the colleague's list
 
@@ -87,7 +81,6 @@ refused.
 
 - **WHEN** an owner names an owning group no instance group answers to
 - **THEN** the request is refused with HTTP 400
-- @e2e exclude {validation path, covered by unit tests}
 
 ### Requirement: A second person takes ownership themselves, and the handover is recorded and announced (REQ-OWN-004)
 
@@ -119,7 +112,6 @@ owner SHALL be notified, naming who took the record.
 - **WHEN** the owner claims their own record
 - **THEN** the response reports no change
 - **AND** no audit entry and no notification are produced
-- @e2e exclude {idempotence, covered by unit tests}
 
 ### Requirement: An owner is reassigned across many records in one action, and each is logged (REQ-OWN-005)
 
@@ -139,7 +131,6 @@ stopping the rest.
 
 - **WHEN** one of the named records does not exist
 - **THEN** it is reported in `failed` and the others still change hands
-- @e2e exclude {partial-failure path, covered by unit tests}
 
 #### Scenario: an ordinary caller cannot give a record away
 
@@ -167,13 +158,11 @@ terminate on a cyclic relation graph.
 - **GIVEN** a record owned by `alice` with a child record owned by `dave`
 - **WHEN** the record is reassigned with the cascade asked for
 - **THEN** the child is untouched
-- @e2e exclude {blast-radius assertion, covered by unit tests}
 
 #### Scenario: the cascade is off unless asked for
 
 - **WHEN** a handover is requested without the cascade
 - **THEN** no child is read and none is moved
-- @e2e exclude {default behaviour, covered by unit tests}
 
 ### Requirement: A group can hold the special right to manage a record's grants without owning the record (REQ-OWN-007)
 

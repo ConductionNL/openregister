@@ -30,6 +30,7 @@ namespace OCA\OpenRegister\Tests\Unit\Service\Integration\Providers;
 
 // phpcs:disable CustomSniffs.Functions.NamedParameters.RequireNamedParameters -- PHPUnit assertion helpers take positional args by convention; mirroring BrpPersonProviderTest.
 
+use OCA\OpenRegister\Service\Integration\Providers\ConnectorRouting;
 use OCA\OpenRegister\Exception\ProviderUnavailableException;
 use OCA\OpenRegister\Service\Integration\ExternalIntegrationRouter;
 use OCA\OpenRegister\Service\Integration\Providers\BrpPersonProvider;
@@ -81,9 +82,7 @@ class BrpPersonProviderFamilyTest extends TestCase {
 		$l10n->method('t')->willReturnArgument(0);
 
 		return new BrpPersonProvider(
-			router: $this->router,
-			appManager: $this->createMock(IAppManager::class),
-			l10n: $l10n,
+			routing: new ConnectorRouting(router: $this->router, appManager: $this->createMock(IAppManager::class), l10n: $l10n),
 			logger: $this->createMock(LoggerInterface::class),
 			config: $config,
 		);
@@ -294,6 +293,31 @@ class BrpPersonProviderFamilyTest extends TestCase {
 			$this->provider()->lookupFamily(bsn: self::RESIDENT, relations: ['partner', 'child'], sameAddressOnly: false)
 		);
 	}//end testDownSourceDegrades()
+
+	/**
+	 * A source that answers the resident but fails on the relatives degrades the whole answer.
+	 *
+	 * @return void
+	 */
+	public function testAFailedRelativesCallDegradesTheWholeAnswer(): void {
+		$resident = self::residentAnswer();
+		$this->router->method('callWithMeta')->willReturnCallback(
+			function ($provider, UpstreamRequest $request) use ($resident): array {
+				unset($provider);
+				$this->bodies[] = $request->options['body'];
+				if (count($this->bodies) === 1) {
+					return ['body' => $resident, 'meta' => ['correlationId' => 'corr-1', 'durationMs' => 120, 'status' => 200]];
+				}
+
+				throw new RuntimeException('connection reset');
+			}
+		);
+
+		$answer = $this->provider()->lookupFamily(bsn: self::RESIDENT, relations: ['partner', 'child'], sameAddressOnly: false);
+
+		$this->assertCount(2, $this->bodies);
+		$this->assertSame(['unavailable' => true, 'cause' => 'upstream-service-down', 'results' => [], 'total' => 0], $answer);
+	}//end testAFailedRelativesCallDegradesTheWholeAnswer()
 
 	/**
 	 * An unconfigured source degrades with its own cause.

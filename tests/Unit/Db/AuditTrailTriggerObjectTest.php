@@ -20,6 +20,7 @@ namespace OCA\OpenRegister\Tests\Unit\Db;
 
 use OCA\OpenRegister\Db\AuditTrail;
 use OCA\OpenRegister\Db\AuditTrail\AuditedChange;
+use OCA\OpenRegister\Db\AuditTrail\AuditedChangeDetails;
 use OCA\OpenRegister\Db\AuditTrail\AuditTrailFieldTypes;
 use OCA\OpenRegister\Db\AuditTrail\AuditTrailMapperServices;
 use OCA\OpenRegister\Db\AuditTrailMapper;
@@ -54,6 +55,7 @@ use Psr\Log\LoggerInterface;
  * @spec openspec/specs/deletion-audit-trail/spec.md#requirement-the-cascade-evidence-is-findable-and-lasts-as-long-as-the-recovery-window
  * @uses \OCA\OpenRegister\Service\Audit\ActingAgentAttribution
  * @uses \OCA\OpenRegister\Service\Audit\ActingAgentContext
+ * @uses   \OCA\OpenRegister\Db\AuditTrail\AuditedChangeDetails
  */
 class AuditTrailTriggerObjectTest extends TestCase {
 
@@ -84,7 +86,7 @@ class AuditTrailTriggerObjectTest extends TestCase {
 	}
 
 	private function build(?array $cascade): AuditTrail {
-		return $this->mapper()->buildEntry(change: new AuditedChange(old: self::object(), new: null, action: 'delete', cascadeContext: $cascade));
+		return $this->mapper()->buildEntry(change: new AuditedChange(old: self::object(), new: null, action: 'delete', details: new AuditedChangeDetails(cascadeContext: $cascade)));
 	}
 
 	public function testACascadeRowCarriesItsTriggerInTheColumn(): void {
