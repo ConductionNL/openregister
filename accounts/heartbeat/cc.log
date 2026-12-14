@@ -684,3 +684,10 @@
 2026-12-14T15:15:47Z cc-4 end main-green-integriq PR integriq#4847 phpcs
 2026-12-14T15:13:49Z cc-6 idle (remaining free lanes are externally blocked builds)
 2026-12-14T15:16:58Z cc-7 start
+2026-12-14T15:24:05Z cc-8 start
+2026-12-14T15:26:40Z cc-7 end merge-c VERIFIED 5, parked 1 major
+2026-12-14T15:31:49Z cc-7 end env-wizard-restart-ncvue nextcloud-vue#3573 MERGE PLEASE (part 1); part 2 open
+2026-12-14T15:35:06Z cc-1 start
+2026-12-14T15:41:59Z cc-2 start
+2026-12-14T15:42:47Z cc-2 end integriq-n1 no change, waiting
+2026-12-14T15:42:58Z cc-2 end ovf-d1 no change
