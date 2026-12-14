@@ -356,3 +356,4 @@
 2026-12-14T07:14:47Z cb-7 end coordinator release window none; measure request; 1 decision
 2026-12-14T07:18:18Z cb-7 end merge-a VERIFIED or#15858 #15860 #15862; integriq#4827 base->main
 2026-12-14T07:21:05Z cb-8 start
+2026-12-14T07:38:47Z cb-8 end or-phpunit-failures PRs or#15872 (A IResult NC32) or#15873 (B DMN XSD loader) or#15874 (C rest: container TypeError, getAppNamespace, contracts move, goldens); waiting on merge then dispatch code-quality.yml
