@@ -1,1 +1,1 @@
-2026-12-14T02:51:37Z cc-1 no PR: sync/mapping/job/run-modal specs describe screens not mounted (Flows replaced them), see app-lanes/log/cov-pw-integriq-2.md
+2026-12-14T04:18:36Z cb-6 no PR: rule-editor selects open empty lists (app defect), consumer/idp scenarios API-only, see app-lanes/log/cov-pw-integriq-2.md
