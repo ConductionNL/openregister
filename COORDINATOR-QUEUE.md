@@ -17326,3 +17326,4 @@ MERGE PLEASE launchpad#4339 (cov-pw-launchpad: announcement cards e2e, 4 scenari
 - 2026-12-13T23:48:22Z b-decidiq (cloud builder decidiq clyde, routine trig_01FNFYxytnuDcyCxP3W59zt5) HALTED (BUILDER-LANE.md halt notice; no WORKER=; nothing unpushed, no lease held, no work started) [skip ci]
 - 2026-12-13T23:48:56Z cov-unit-d3 HALTED [skip ci]
 - 2026-12-13T23:49:10Z or-unit-U01 size-service: PR 15765 files FormBodyValidator IdentifierSchemeMigrationService php size>15 15.882% -> 15.848% (PollLinkService leased and released untouched; pool cx-3) [skip ci]
+- 2026-12-14T00:03:00Z cov-pw-learniq (pool cc-3) learniq#3372 MERGE PLEASE (test-only: tests/e2e/grading-gradebook.spec.ts, 3 grading scenarios: gradebook of a class, empty group, spread preview; 3/3 green on cloud stack :8095, all red under source mutation; own merge refused by the session's classifier) [skip ci]

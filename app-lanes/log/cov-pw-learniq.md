@@ -1,0 +1,1 @@
+- 2026-12-14T00:03:00Z cov-pw-learniq cc-3: grading-gradebook.spec.ts (3 scenarios) learniq#3372, stack ready in ~12 min (cp /opt/nextcloud-34, composer-cloud.sh, npm builds, port 8095, PLAYWRIGHT_BROWSERS_PATH symlinks 1243->1255). Next: grading impact page, attendance register
