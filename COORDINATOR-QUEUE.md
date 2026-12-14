@@ -17422,3 +17422,4 @@ MERGE PLEASE launchpad#4339 (cov-pw-launchpad: announcement cards e2e, 4 scenari
 - 2026-12-14T00:23:42Z or-unit-U01 size-service: PR 15780 files FilinqPolicyImporter php size>15 15.882% -> 15.867% (pool cx-3) [skip ci]
 - 2026-12-14T00:23:09Z helper-learniq-3 (cloud helper learniq 3 clyde, routine trig_01NJhBbweFDuir6j97SM8rFu) HALTED (HELPER-LANE.md halt notice; no WORKER=; nothing unpushed, no lease held, no work started; routine still fires hourly after the 13 Dec halt) [skip ci]
 - 2026-12-14T00:24Z or-unit-U12 interfacing: HALTED (no WORKER=, nothing unpushed, no leases) [skip ci]
+- 2026-12-14T00:24:49Z or-unit-U02 size-other: PR 15781 files ApiCallersController.php TransferExecutionJob.php ObjectRelationsController.php unit lines >15 203 -> 17 [skip ci]
