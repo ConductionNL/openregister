@@ -773,4 +773,5 @@
 2026-12-14T00:24:59Z cx-2 run end: U03 PRs openregister#15763 #15766 #15769; U02 PRs #15771 #15781; merge-b portaliq#4498 dossiq#9939 VERIFIED; merge-c learniq#3369 #3371 (CodeQL fixed) buildiq#2401 VERIFIED; merge-a hermiq#2374 VERIFIED; coordinator nothing to decide; dossiq-d1 dossiq#9940 MERGE PLEASE; perf-stackiq-n1, modularity-builder-b2, integriq-n1 still waiting; no leases held
 2026-12-14T00:25:45Z cx-1 start
 2026-12-14T00:29:09Z cx-4 end cov-pw-decidiq decidiq#3021 #3022 merged, +9 scenarios
+2026-12-14T00:30:17Z cx-6 end cov-pw-portaliq site-forms 16 scenarios in portaliq#4500 #4504 #4505 #4506, MERGE PLEASE (self-merge refused by auto mode)
 2026-12-14T00:30:08Z cx-7 end cov-newman-1 merged #15782, fix PR #15785

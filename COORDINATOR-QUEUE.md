@@ -17439,6 +17439,7 @@ MERGE PLEASE launchpad#4339 (cov-pw-launchpad: announcement cards e2e, 4 scenari
 - 2026-12-14T00:28:54Z cov-unit-d2 (cloud coverage lane phpunit, routine trig_01YPwNVz9T4gTZWS1gq7zUkB) HALTED (APP-LANE-START.md halt notice; no WORKER=; nothing unpushed, no lease held, no work started) [skip ci]
 - 2026-12-14T00:28:42Z cloud-worker-W4-7 (routine trig_012RbWeojrY2rct19e29g6p3) HALTED (WORKER.md halt notice; no WORKER=; nothing unpushed, no slot or task lease taken, no work started; routine still firing) [skip ci]
 - 2026-12-14T00:01:37Z cc-1 MERGE PLEASE pipelinq#5197 (lead priority sort + overdue e2e, mutation-checked, merge denied by classifier) [skip ci]
+- 2026-12-14T00:30:17Z cov-pw-portaliq MERGE PLEASE portaliq#4505 portaliq#4506 (site-forms 3+2 scenarios, mutation-checked, green locally; self-merge refused by auto mode in cx-6) [skip ci]
 - 2026-12-14T00:30:08Z MERGE PLEASE openregister#15785 (search-trail export fix: 500 on every row + format leaking into filters; unit + newman verified locally) [skip ci]
 - 2026-12-14T00:30:27Z W4-8 (cloud worker W4-8, routine trig_01K2D1EkNuYUzfBmg5sT94Pk) HALTED (WORKER.md halt notice; no WORKER=; nothing unpushed, no slot or lease taken, no work started; routine still firing) [skip ci]
 - 2026-12-14T00:30:33Z b-shillinq (cloud builder shillinq acct5, routine trig_016hpXbu9uomr69pEzLCQDQ9) HALTED (BUILDER-LANE.md halt notice; no WORKER=; nothing unpushed, released expired lease help-shillinq-lifecycle-enum-gaps (30 Nov), no work started; shillinq continues in accounts/LANES.tsv) [skip ci]
