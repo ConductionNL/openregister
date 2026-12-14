@@ -1,1 +1,1 @@
-2026-12-14T04:30:27Z waits on openregister#15844 merge (priority-aware subscribe); then dossiq moves its ordered pre-save listeners onto it (cb-7)
+2026-12-14T06:39:35Z #15844 (subscribe priority) not merged yet; NEXT moves dossiq's pre-save listeners onto subscribe(priority) once it lands (cb-7)

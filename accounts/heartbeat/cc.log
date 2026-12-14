@@ -417,5 +417,9 @@
 2026-12-14T06:21:10Z cc-7 end merge-b VERIFIED 2
 2026-12-14T06:21:55Z cc-7 end dossiq-d1 scope empty
 2026-12-14T06:22:44Z cc-7 end build-openregister nothing buildable (18 changes scanned)
+2026-12-14T06:27:24Z cc-7 end build-portaliq #4520 team reader seats + invite form
 2026-12-14T06:24:09Z cc-8 start
 2026-12-14T06:24:46Z cc-8 end env-thematiq-notifications waiting for design-system#1510
+2026-12-14T06:35:17Z cc-1 start
+2026-12-14T06:39:48Z cc-7 end WSP4 launchpad#4345 proving run 49228713366 (waiting)
+2026-12-14T06:40:29Z cc-7 end merge-c nothing new
