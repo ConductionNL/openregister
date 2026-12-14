@@ -1,1 +1,1 @@
-2026-12-13T23:04:49Z cb-3 stack proven, no test (API-only scenarios; recipe in log)
+2026-12-14T01:29:09Z cb-4 3 PRs merged (filinq#2861 #2862 #2863), 14 scenarios, mutation-checked: my-documents lists, OCR settings section, Tesseract note

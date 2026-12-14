@@ -7,3 +7,4 @@
 - 2026-12-14T00:35:10Z cx-8: opened stackiq#2716 for cb-6's wizard-direction branch (MERGE PLEASE). Building the stack for more UI scenarios next.
 - 2026-12-14T00:48:06Z cx-8: stackiq#2717 MERGE PLEASE (test-only): catalog-ratings 12 scenarios covered (aggregate x2, submission/auth/author x5, public read x3, colleague edit/delete x2); 'The author edits their own review' left uncovered (no mutation turns it red: owner privilege is OpenRegister's). Stack notes as cb-6's (port 8095, chromium-1254 symlinks) held. Remaining UI-ish: gemma-faceted-search, architecture-views-editor, fe-settings-ui; catalog-ratings left: fragment merge, moderation queue, columns, merged-register gating (phpunit-level).
 - 2026-12-14T01:01:58Z cx-8: stackiq#2716 MERGED (wizard direction fix).
+- 2026-12-14T01:32:03Z cx-8: stackiq#2717 MERGED (12 catalog-ratings scenarios).
