@@ -84,6 +84,7 @@ use OCA\OpenRegister\Service\Schemas\SchemaCacheHandler;
 use OCA\OpenRegister\Service\Object\DeleteObject;
 use OCA\OpenRegister\Service\Object\DeleteRowRules;
 use OCA\OpenRegister\Service\Object\DeletionOptions;
+use OCA\OpenRegister\Service\Object\SaveObject\ObjectSaveGuards;
 use OCA\OpenRegister\Service\Object\DeletionRequest;
 use OCA\OpenRegister\Service\Object\DeletionGraph\ReadableDeletionAnalysis;
 use OCA\OpenRegister\Service\Object\GetObject;
@@ -3115,8 +3116,7 @@ class ObjectService implements ObjectOperationsInterface, ObjectServiceInterface
                 policy: self::savePolicyOf(options: $options),
                 actor: self::saveActorOf(options: $options)
             ),
-            _rbac: $options['_rbac'],
-            _multitenancy: $options['_multitenancy']
+            guards: new ObjectSaveGuards(rbac: $options['_rbac'], multitenancy: $options['_multitenancy'])
         );
     }//end persistObject()
 

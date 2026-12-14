@@ -4091,4 +4091,197 @@ class ErrorMessageTranslationMiddlewareTest extends TestCase {
 		}
 	}//end testTheObjectLockedRefusalIsTranslatedEverywhere()
 
+	/**
+	 * The standards-import refusals (invalid GGM intermediate, unregistered dialect, unknown reference,
+	 * undetectable upload dialect) read in the Dutch catalogue's words with their values in place, and each
+	 * is translated in every backend locale but English (#1904).
+	 *
+	 * @return void
+	 */
+	public function testTheSchemaImportRefusalsAreTranslatedEverywhere(): void {
+		$nl   = json_decode((string)file_get_contents(__DIR__ . '/../../../l10n/nl.json'), true)['translations'];
+		$l10n = $this->createMock(IL10N::class);
+		$l10n->method('t')->willReturnCallback(
+			static fn (string $text, array $parameters=[]): string => vsprintf(($nl[$text] ?? $text), $parameters)
+		);
+		$middleware = new ErrorMessageTranslationMiddleware(l10n: $l10n);
+
+		$ggm = 'GGM source is not a valid normalised GGM intermediate (missing "objecttypen").';
+		$out = $middleware->afterController(null, 'x', new JSONResponse(['error' => $ggm], 422));
+		$this->assertSame($nl[$ggm], $out->getData()['error']);
+
+		$cases = [
+			['No importer registered for dialect "%s". Available: %s.', ['rdf', 'ggm, schema-org'], 404],
+			[\OCA\OpenRegister\Exception\SchemaImportException::UNKNOWN_REFERENCE_TEMPLATE, ['ggm', 'Zaak'], 404],
+			[\OCA\OpenRegister\Exception\SchemaImportException::UNDETECTABLE_DIALECT_TEMPLATE, ['ggm, schema-org'], 422],
+		];
+		foreach ($cases as [$template, $values, $status]) {
+			$sent = vsprintf($template, $values);
+			$out  = $middleware->afterController(null, 'x', new JSONResponse(['error' => $sent], $status));
+			$this->assertSame(vsprintf($nl[$template], $values), $out->getData()['error']);
+			$this->assertNotSame($sent, $out->getData()['error']);
+		}
+
+		$this->assertSame(
+			sprintf(\OCA\OpenRegister\Exception\SchemaImportException::UNKNOWN_REFERENCE_TEMPLATE, 'ggm', 'Zaak'),
+			\OCA\OpenRegister\Exception\SchemaImportException::unknownReference(reference: 'Zaak', dialect: 'ggm')->getMessage()
+		);
+		$this->assertSame(
+			sprintf(\OCA\OpenRegister\Exception\SchemaImportException::UNDETECTABLE_DIALECT_TEMPLATE, 'ggm, schema-org'),
+			\OCA\OpenRegister\Exception\SchemaImportException::undetectableDialect(supported: ['ggm', 'schema-org'])->getMessage()
+		);
+
+		$files = glob(__DIR__ . '/../../../l10n/*.json');
+		$this->assertCount(37, $files);
+		foreach ([$ggm, ...array_column($cases, 0)] as $key) {
+			foreach ($files as $file) {
+				$translations = json_decode((string)file_get_contents($file), true)['translations'];
+				$this->assertArrayHasKey($key, $translations, basename($file));
+				if (basename($file) !== 'en.json') {
+					$this->assertNotSame($key, $translations[$key], basename($file));
+					$this->assertSame(substr_count($key, '%s'), substr_count($translations[$key], '%s'), basename($file));
+				}
+			}
+		}
+	}//end testTheSchemaImportRefusalsAreTranslatedEverywhere()
+
+	/**
+	 * The schema change-notice 400s and the load-shedding settings 400s read in the Dutch catalogue's words with
+	 * their values in place, the sentences the code builds are the catalogued ones, and each is translated in
+	 * every backend locale but English (#1904).
+	 *
+	 * @return void
+	 */
+	public function testTheChangeNoticeAndLoadSheddingRefusalsAreTranslatedEverywhere(): void {
+		$nl   = json_decode((string)file_get_contents(__DIR__ . '/../../../l10n/nl.json'), true)['translations'];
+		$l10n = $this->createMock(IL10N::class);
+		$l10n->method('t')->willReturnCallback(
+			static fn (string $text, array $parameters=[]): string => vsprintf(($nl[$text] ?? $text), $parameters)
+		);
+		$middleware = new ErrorMessageTranslationMiddleware(l10n: $l10n);
+
+		$cases = [
+			['changeNotice must be a text.', []],
+			['changeNotice may be at most %s characters.', ['2000']],
+			['pressureEnabled must be true or false.', []],
+			['%s must be a whole number from %s to %s.', ['breakerFailurePercent', '1', '100']],
+		];
+		foreach ($cases as [$key, $values]) {
+			$sent = vsprintf($key, $values);
+			$out  = $middleware->afterController(null, 'x', new JSONResponse(['error' => $sent], 400));
+			$this->assertSame(vsprintf($nl[$key], $values), $out->getData()['error']);
+			$this->assertNotSame($sent, $out->getData()['error']);
+		}
+
+		try {
+			\OCA\OpenRegister\Service\Schema\SchemaChangeNote::of(note: str_repeat('x', 100000));
+			$this->fail('An over-long change notice is refused.');
+		} catch (\InvalidArgumentException $e) {
+			$this->assertMatchesRegularExpression('/^changeNotice may be at most \d+ characters\.$/', $e->getMessage());
+		}
+
+		$files = glob(__DIR__ . '/../../../l10n/*.json');
+		$this->assertCount(37, $files);
+		foreach (array_column($cases, 0) as $key) {
+			foreach ($files as $file) {
+				$translations = json_decode((string)file_get_contents($file), true)['translations'];
+				$this->assertArrayHasKey($key, $translations, basename($file));
+				if (basename($file) !== 'en.json') {
+					$this->assertNotSame($key, $translations[$key], basename($file));
+					$this->assertSame(substr_count($key, '%s'), substr_count($translations[$key], '%s'), basename($file));
+				}
+			}
+		}
+	}//end testTheChangeNoticeAndLoadSheddingRefusalsAreTranslatedEverywhere()
+
+	/**
+	 * The lifecycle transition refusals (404 without a schema or lifecycle, 422 for an undeclared or disallowed
+	 * transition) read in the Dutch catalogue's words with their values in place, and each is translated in every
+	 * backend locale but English (#1904).
+	 *
+	 * @return void
+	 */
+	public function testTheLifecycleTransitionRefusalsAreTranslatedEverywhere(): void {
+		$nl   = json_decode((string)file_get_contents(__DIR__ . '/../../../l10n/nl.json'), true)['translations'];
+		$l10n = $this->createMock(IL10N::class);
+		$l10n->method('t')->willReturnCallback(
+			static fn (string $text, array $parameters=[]): string => vsprintf(($nl[$text] ?? $text), $parameters)
+		);
+		$middleware = new ErrorMessageTranslationMiddleware(l10n: $l10n);
+
+		$cases = [
+			['Object schema could not be resolved.', [], 404],
+			['Schema "%s" does not declare x-openregister-lifecycle.', ['zaak'], 404],
+			['Transition "%s" is not declared on this schema.', ['close'], 422],
+			['Transition "%s" is not allowed from current state "%s".', ['close', 'draft'], 422],
+			['Transition "%s" is not allowed from the current state.', ['close'], 422],
+		];
+		foreach ($cases as [$key, $values, $status]) {
+			$sent = vsprintf($key, $values);
+			$out  = $middleware->afterController(null, 'x', new JSONResponse(['error' => $sent], $status));
+			$this->assertSame(vsprintf($nl[$key], $values), $out->getData()['error'], $key);
+			$this->assertNotSame($sent, $out->getData()['error'], $key);
+		}
+
+		$files = glob(__DIR__ . '/../../../l10n/*.json');
+		$this->assertCount(37, $files);
+		foreach (array_column($cases, 0) as $key) {
+			foreach ($files as $file) {
+				$translations = json_decode((string)file_get_contents($file), true)['translations'];
+				$this->assertArrayHasKey($key, $translations, basename($file));
+				if (basename($file) !== 'en.json') {
+					$this->assertNotSame($key, $translations[$key], basename($file));
+					$this->assertSame(substr_count($key, '%s'), substr_count($translations[$key], '%s'), basename($file));
+				}
+			}
+		}
+	}//end testTheLifecycleTransitionRefusalsAreTranslatedEverywhere()
+
+	/**
+	 * The time-capture 400s read in the Dutch catalogue's words with their values in place, the duration refusal
+	 * the code builds is the catalogued template, and each is translated in every backend locale but English (#1904).
+	 *
+	 * @return void
+	 */
+	public function testTheTimeCaptureRefusalsAreTranslatedEverywhere(): void {
+		$nl   = json_decode((string)file_get_contents(__DIR__ . '/../../../l10n/nl.json'), true)['translations'];
+		$l10n = $this->createMock(IL10N::class);
+		$l10n->method('t')->willReturnCallback(
+			static fn (string $text, array $parameters=[]): string => vsprintf(($nl[$text] ?? $text), $parameters)
+		);
+		$middleware = new ErrorMessageTranslationMiddleware(l10n: $l10n);
+
+		$cases = [
+			['start is required (an ISO 8601 date-time)', []],
+			['start must be an ISO 8601 date-time', []],
+			['durationMinutes must be a whole number from %s to %s', ['1', '1440']],
+		];
+		foreach ($cases as [$key, $values]) {
+			$sent = vsprintf($key, $values);
+			$out  = $middleware->afterController(null, 'x', new JSONResponse(['error' => $sent], 400));
+			$this->assertSame(vsprintf($nl[$key], $values), $out->getData()['error'], $key);
+			$this->assertNotSame($sent, $out->getData()['error'], $key);
+		}
+
+		try {
+			\OCA\OpenRegister\Service\CapturedTime::fromFields(fields: ['start' => '2026-11-29T10:00:00Z', 'durationMinutes' => 0], taskName: 'x');
+			$this->fail('A zero duration is refused.');
+		} catch (\Exception $e) {
+			$this->assertMatchesRegularExpression('/^durationMinutes must be a whole number from 1 to \d+$/', $e->getMessage());
+		}
+
+		$files = glob(__DIR__ . '/../../../l10n/*.json');
+		$this->assertCount(37, $files);
+		foreach (array_column($cases, 0) as $key) {
+			foreach ($files as $file) {
+				$translations = json_decode((string)file_get_contents($file), true)['translations'];
+				$this->assertArrayHasKey($key, $translations, basename($file));
+				if (basename($file) !== 'en.json') {
+					$this->assertNotSame($key, $translations[$key], basename($file));
+					$this->assertSame(substr_count($key, '%s'), substr_count($translations[$key], '%s'), basename($file));
+				}
+			}
+		}
+	}//end testTheTimeCaptureRefusalsAreTranslatedEverywhere()
+
 }//end class

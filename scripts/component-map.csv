@@ -163,6 +163,7 @@ Command/RegisterFilesShareCommand.php,119,Command,Service,Service/Command/Regist
 Command/RotateFieldEncryptionKeyCommand.php,,Command,,,,,Core
 Controller/Support/ApplicationsControllerServices.php,,Controller,,,,,Configuration
 Controller/Support/ConnectionReporting.php,,Controller,,,,,Configuration
+Controller/Support/CrossTableTargets.php,,Controller,,,,,Core
 BulkAction/ExportSelectionAction.php,120,BulkAction,Configuration,Configuration/BulkAction/ExportSelectionAction.php,0,,Configuration
 BulkAction/ExportWholeSetAction.php,158,BulkAction,Configuration,Configuration/BulkAction/ExportWholeSetAction.php,0,173,Configuration
 BulkAction/RestorePriorValuesAction.php,163,BulkAction,Flows,Flows/BulkAction/RestorePriorValuesAction.php,0,,Processes
@@ -809,7 +810,7 @@ Db/JobRunMapper.php,121,Db,Configuration,Configuration/Db/JobRunMapper.php,0,,Co
 Db/JsonFieldsTrait.php,15,Db,Integrations,Integrations/Db/JsonFieldsTrait.php,0,,Kernel
 Db/LazySchemaCatalog.php,,Db,,,,,Core
 Db/LikeOperator.php,62,Db,Service,Service/Db/LikeOperator.php,0,,Core
-Db/LinkColumn.php,33,Db,Integrations,Integrations/Db/LinkColumn.php,0,,Core
+Db/LinkColumn.php,33,Db,Integrations,Integrations/Db/LinkColumn.php,0,,Kernel
 Db/MagicMapper.php,6709,Db,Service,Service/Db/MagicMapper.php,54,1,Core
 Db/CatalogueScope.php,,Db,,,,,Core
 Db/MagicMapper/ArrayElementFilter.php,58,Db,Service,Service/Db/MagicMapper/ArrayElementFilter.php,0,,Core
@@ -896,7 +897,7 @@ Db/Organisation.php,352,Db,Access,Access/Db/Organisation.php,187,60,Core
 Db/OrganisationMapper.php,600,Db,Access,Access/Db/OrganisationMapper.php,138,16,Core
 Db/OrganisationReadCache.php,,Db,,,,,Core
 Db/OrganisationMapperInterface.php,38,Db,Access,Access/Db/OrganisationMapperInterface.php,0,,Core
-Db/OutcomeFilter.php,17,Db,Service,Service/Db/OutcomeFilter.php,0,,Core
+Db/OutcomeFilter.php,17,Db,Service,Service/Db/OutcomeFilter.php,0,,Kernel
 Db/PhotoLink.php,45,Db,Integrations,Integrations/Db/PhotoLink.php,0,,Integrations
 Db/PhotoLinkMapper.php,23,Db,Integrations,Integrations/Db/PhotoLinkMapper.php,0,,Integrations
 Db/PollLink.php,51,Db,Integrations,Integrations/Db/PollLink.php,0,,Integrations
@@ -937,7 +938,7 @@ Db/SearchTrail.php,149,Db,Compliance,Compliance/Db/SearchTrail.php,0,,Compliance
 Db/SearchTrailMapper.php,570,Db,Compliance,Compliance/Db/SearchTrailMapper.php,0,32,Compliance
 Db/ForeignIdentifier.php,,Db,,,,,Core
 Db/ForeignIdentifierMapper.php,,Db,,,,,Core
-Db/SelectByColumnTrait.php,22,Db,Integrations,Integrations/Db/SelectByColumnTrait.php,0,,Core
+Db/SelectByColumnTrait.php,22,Db,Integrations,Integrations/Db/SelectByColumnTrait.php,0,,Kernel
 Db/Sequence.php,26,Db,Configuration,Configuration/Db/Sequence.php,0,,Processes
 Db/SequenceMapper.php,44,Db,Configuration,Configuration/Db/SequenceMapper.php,0,,Processes
 Db/SlugIdLookupTrait.php,51,Db,Db,Db/SlugIdLookupTrait.php,0,,Core
@@ -3130,6 +3131,7 @@ Service/Object/SaveObject/ObjectCreation.php,,Service,,,,,Core
 Service/Object/SaveObject/ObjectFileWrite.php,11,Service,Service,Service/Object/SaveObject/ObjectFileWrite.php,0,,Core
 Service/Object/SaveObject/ObjectSaveCall.php,15,Service,Service,Service/Object/SaveObject/ObjectSaveCall.php,0,,Core
 Service/Object/SaveObject/ObjectSaveFlags.php,15,Service,Service,Service/Object/SaveObject/ObjectSaveFlags.php,0,,Core
+Service/Object/SaveObject/ObjectSaveGuards.php,,Service,,,,,Core
 Service/Object/SaveObject/ObjectSlugBatch.php,104,Service,Service,Service/Object/SaveObject/ObjectSlugBatch.php,0,,Core
 Service/Object/SaveObject/ObjectSlugClientValue.php,27,Service,Service,Service/Object/SaveObject/ObjectSlugClientValue.php,0,,Core
 Service/Object/SaveObject/ObjectSlugHandler.php,143,Service,Service,Service/Object/SaveObject/ObjectSlugHandler.php,0,210,Core
@@ -3397,7 +3399,6 @@ Service/Rbac/UndecidablePosture.php,30,Service,Access,Access/Service/Rbac/Undeci
 Service/Rbac/UnknownRuleKeyFindings.php,91,Service,Service,Service/Rbac/UnknownRuleKeyFindings.php,0,,Core
 Service/Rbac/ViewShareListValidator.php,68,Service,Access,Access/Service/Rbac/ViewShareListValidator.php,0,,Core
 Service/Rbac/ViewShareResolver.php,148,Service,Access,Access/Service/Rbac/ViewShareResolver.php,0,187,Core
-Service/Rbac/ViewerReach.php,11,Service,Access,Access/Service/Rbac/ViewerReach.php,0,487,Core
 Service/Rbac/ViewerReachResolver.php,148,Service,Access,Access/Service/Rbac/ViewerReachResolver.php,2,191,Core
 Service/ReadOnlyStamp.php,40,Service,Service,Service/ReadOnlyStamp.php,0,,Core
 Service/RecordTemplate/RecordTemplateInput.php,71,Service,Configuration,Configuration/Service/RecordTemplate/RecordTemplateInput.php,0,,Configuration
@@ -4179,7 +4180,7 @@ Db/TranslationMapperInterface.php,,Db,,,,,Core
 Db/TranslationSlot.php,,Db,,,,,Core
 Db/TranslationSourceLanguageBackfillInterface.php,,Db,,,,,Core
 Db/TypedFieldsJson.php,,Db,,,,,Kernel
-Db/TypedFieldsJsonTrait.php,,Db,,,,,Core
+Db/TypedFieldsJsonTrait.php,,Db,,,,,Kernel
 Db/UsageMeasurement.php,,Db,,,,,Core
 Db/Verwerkingsactiviteit/VerwerkingsactiviteitFieldTypes.php,,Db,,,,,Compliance
 Db/VerwerkingsactiviteitMapperInterface.php,,Db,,,,,Compliance
@@ -4479,7 +4480,7 @@ Service/SharedMasterDataServiceInterface.php,,Service,,,,,Core
 Service/SharedSchemaDedupeServiceInterface.php,,Service,,,,,Configuration
 Service/SharedSchemaPlanRun.php,,Service,,,,,Configuration
 Service/SharedSchemaUse.php,,Service,,,,,Configuration
-Service/ShippedRegister.php,,Service,,,,,Core
+Service/ShippedRegister.php,,Service,,,,,Kernel
 Service/SkosNodeReader.php,,Service,,,,,Configuration
 Service/SourceLanguageLookup.php,,Service,,,,,Core
 Service/StoredEvent.php,,Service,,,,,Integrations
@@ -4610,6 +4611,7 @@ Controller/OperationsQueryController.php,,Controller,,,,,Core
 Search/Service/GraphQL/BoundedRun.php,,Search,,,,,Search
 Service/GraphQL/AdminQueryRunner.php,,Service,,,,,Search
 Service/GraphQL/AdminQueryAudit.php,,Service,,,,,Core
+Service/GraphQL/AdminQueryRequest.php,,Service,,,,,Core
 Service/GraphQL/AdminQueryExport.php,,Service,,,,,Core
 Exception/ReadOnlyQueryException.php,,Exception,,,,,Kernel
 Exception/NoTabularResultException.php,,Exception,,,,,Kernel
@@ -4696,6 +4698,7 @@ Repair/ImportRedactionPolicyRegister.php,14,Repair,Platform,Platform/Repair/Impo
 Service/RedactionPolicy/PolicyIndex.php,47,Service,Configuration,Configuration/Service/RedactionPolicy/PolicyIndex.php,0,,Configuration
 Service/RedactionPolicy/PolicyIndexCache.php,25,Service,Configuration,Configuration/Service/RedactionPolicy/PolicyIndexCache.php,0,,Configuration
 Service/RedactionPolicy/PolicyMatch.php,21,Service,Configuration,Configuration/Service/RedactionPolicy/PolicyMatch.php,0,,Configuration
+Service/RedactionPolicy/TermDetection.php,13,Service,Configuration,Configuration/Service/RedactionPolicy/TermDetection.php,0,,Configuration
 Service/RedactionPolicy/TermRule.php,101,Service,Configuration,Configuration/Service/RedactionPolicy/TermRule.php,0,,Configuration
 Service/RedactionPolicy/TermRuleMatcher.php,73,Service,Configuration,Configuration/Service/RedactionPolicy/TermRuleMatcher.php,0,,Configuration
 Service/RedactionPolicy/TermRuleSourceInterface.php,6,Service,Configuration,Configuration/Service/RedactionPolicy/TermRuleSourceInterface.php,0,,Configuration
@@ -4892,7 +4895,7 @@ Service/File/DocumentStoreObjects.php,193,Service,Service,Service/File/DocumentS
 Service/File/DocumentVersions.php,162,Service,Service,Service/File/DocumentVersions.php,0,,Core
 Command/DocumentStoreMoveCommand.php,231,Command,Service,Service/Command/DocumentStoreMoveCommand.php,0,,Core
 Controller/Settings/TranslationSettingsController.php,,Controller,,,,,Configuration
-Db/SchemaMapper/DiscardedAnnotations.php,,Db,,,,,Core
+Db/SchemaMapper/DiscardedAnnotations.php,,Db,,,,,Kernel
 Db/SchemaMapper/LifecycleAnnotationCheck.php,47,Db,,,0,,Processes
 Db/SchemaMapper/PositionedDeclarationCheck.php,19,Db,,,0,,Core
 Db/SchemaMapper/ProcessDeclarationRefusals.php,35,Db,,,0,,Processes
@@ -5327,6 +5330,7 @@ Service/File/ShareLinkRequest.php,,Service,,,,,Files
 Service/File/UpdateFileGuards.php,,Service,,,,,Files
 Service/File/UpdateFileLocator.php,,Service,,,,,Files
 Service/File/UploadMalwareCheck.php,153,Service,Service,Service/File/UploadMalwareCheck.php,0,,Files
+Service/File/UploadPlace.php,65,Service,Service,Service/File/UploadPlace.php,0,,Files
 Db/AuditTrail/RevertOptions.php,,Db,,,,,Core
 Db/AuditRecording/AuditTrailRecorder.php,,Db,,,,,Core
 Db/StoredMomentTrait.php,,Db,,,,,Processes
@@ -5757,6 +5761,8 @@ Kernel/Contracts/Core/FacetResultCacheClearerInterface.php,,Kernel,,,,,Core
 Kernel/Contracts/Core/SchemaCacheHandlerInterface.php,,Kernel,,,,,Core
 Kernel/Contracts/Core/ObjectReadAccessInterface.php,,Kernel,,,,,Core
 Kernel/Contracts/Core/ObjectGrantResolverInterface.php,,Kernel,,,,,Core
+Service/Rbac/GrantRequest.php,,Service,,,,,Kernel
+Service/Rbac/GrantTerms.php,,Service,,,,,Kernel
 Kernel/Contracts/Core/ObjectListingInterface.php,,Kernel,,,,,Core
 Search/Controller/GeoController.php,,Search,,,,,Search
 Controller/Support/AdminGroupMembership.php,,Controller,,,,,Compliance
@@ -5806,6 +5812,7 @@ Controller/Support/ManifestControllerServices.php,,Controller,,,,,Configuration
 Kernel/Contracts/Core/SemanticTypeResolverInterface.php,,Kernel,,,,,Core
 Kernel/Contracts/Core/AbsoluteIriCheckInterface.php,,Kernel,,,,,Core
 Command/Support/ApprovalRollbackRun.php,,Command,,,,,Processes
+Kernel/Contracts/Core/ProcessRevealAuditInterface.php,,Kernel,,,,,Core
 Kernel/Contracts/Core/TranslationProjectionInterface.php,,Kernel,,,,,Core
 Notifications/Service/NotificationStatistics.php,21,Notifications,Notifications,Notifications/Service/NotificationStatistics.php,0,,Notifications
 Search/Service/Aggregation/AggregationQueryRules.php,,Search,,,,,Kernel
@@ -5819,6 +5826,10 @@ Kernel/Contracts/Core/PersonalStateSectionInterface.php,,Kernel,,,,,Core
 Search/Service/ViewPersonalState.php,,Search,,,,,Search
 Service/File/FileOverwrite.php,,Service,,,,,Kernel
 Kernel/Contracts/Core/DocumentStoreInterface.php,,Kernel,,,,,Core
+Db/SchemaMapper/SchemaAnnotation.php,,Db,,,,,Kernel
+Db/SchemaMapper/AnnotationFaults.php,,Db,,,,,Kernel
+Service/Object/DraftAddress.php,,Service,,,,,Kernel
+Service/Object/OwnDraftSearch.php,,Service,,,,,Kernel
 Kernel/Contracts/Core/ShareExpiryInterface.php,,Kernel,,,,,Core
 Kernel/Contracts/Core/AccentFoldingStateInterface.php,,Kernel,,,,,Core
 Db/MagicMapper/AccentFoldingState.php,,Db,,,,,Core
@@ -5859,6 +5870,7 @@ Service/Integration/McpPost.php,,Service,,,,,Integrations
 Service/Object/ObjectCopyLinks.php,,Service,,,,,Core
 Service/Rbac/BreakGlassPeople.php,,Service,,,,,Core
 Service/Rbac/BreakGlassRuntime.php,,Service,,,,,Core
+Service/Rbac/BreakGlassAsk.php,,Service,,,,,Core
 Controller/Support/RegisterAccessAudit.php,,Controller,,,,,Kernel
 Service/Sharing/ShareGrantee.php,,Service,,,,,Kernel
 Search/Service/OData/ODataReadRules.php,,Search,,,,,Search
@@ -5891,7 +5903,7 @@ Listener/Support/ChangeGateRecords.php,,Listener,,,,,Processes
 Listener/Support/ChangeGateCaller.php,,Listener,,,,,Processes
 Listener/Support/ChangeGateDecision.php,,Listener,,,,,Processes
 Listener/Support/GatedWrite.php,,Listener,,,,,Processes
-Db/RegisterListing.php,,Db,,,,,Core
+Db/RegisterListing.php,,Db,,,,,Kernel
 Service/Confidentiality/ConfidentialityReadAsk.php,,Service,,,,,Core
 Service/File/PdfImageDecoder.php,,Service,,,,,Core
 Service/File/PdfImageUnreadableException.php,,Service,,,,,Core

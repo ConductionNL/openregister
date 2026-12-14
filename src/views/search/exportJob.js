@@ -50,13 +50,17 @@ export function exportSelection({ ids = [], query = null, allMatching = false })
 	if (!query || typeof query !== 'object') {
 		return null
 	}
-	const clean = {}
-	for (const [key, value] of Object.entries(query)) {
-		if (!PAGING_KEYS.includes(key)) {
-			clean[key] = value
-		}
-	}
-	return { query: clean }
+	return { query: withoutPaging(query) }
+}
+
+/**
+ * A list query without its paging keys, the other keys in their order.
+ *
+ * @param {object} query The page's list query
+ * @return {object} The query without paging
+ */
+function withoutPaging(query) {
+	return Object.fromEntries(Object.entries(query).filter(([key]) => !PAGING_KEYS.includes(key)))
 }
 
 /**
