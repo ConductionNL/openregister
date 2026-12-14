@@ -1,1 +1,1 @@
-2026-12-14T04:28:05Z cx-6 dossiq#9948 receipt-confirmation-card +3 (MERGE PLEASE); review-case-columns WIP branch (sandbox upload gate)
+2026-12-14T08:51:15Z cb-7 dossiq#9951 CT-14e +1 (MERGE PLEASE); stopped at case-types (54 uncovered); found CT-02e drift + extension-switches spec red; stack notes: port 8095, NEXTCLOUD_ROOT for occ, PLAYWRIGHT_BROWSERS_PATH with 1255->1243 symlinks
