@@ -465,6 +465,7 @@
 2026-12-14T07:48:22Z cc-8 end unit-lane-u13-interfacing paused (throttle)
 2026-12-14T07:48:30Z cc-7 end cov-newman-2 planninq#1623 (12 scenarios)
 2026-12-14T07:48:59Z cc-3 start
+2026-12-14T08:04:53Z cc-3 end cov-newman-1 #15884 merged
 2026-12-14T07:52:15Z cc-7 end cov-newman-3 versioniq#1052
 2026-12-14T07:54:31Z cc-7 run end: verified 12 PRs (merge-c 8, merge-a 4), fixed shillinq#3906 golden and openregister#14499 conflict, PRs planninq#1623 versioniq#1052
 2026-12-14T07:55:52Z cc-4 start
@@ -476,3 +477,9 @@
 2026-12-14T08:01:25Z cc-8 end unit-lane-u05-frontend no PR (stale baseline picks)
 2026-12-14T08:03:15Z cc-5 start
 2026-12-14T08:14:03Z cc-5 end cov-pw-openregister-2 5 scenarios, #15887 #15888 merged
+2026-12-14T08:04:14Z cc-8 end unit-lane-u03-complexity PR 15883
+2026-12-14T08:06:35Z cc-8 end unit-lane-u01-size-service PR 15885
+2026-12-14T08:07:46Z cc-8 end unit-lane-u02-size-other PR 15886
+2026-12-14T08:07:46Z cc-8 run end: PRs openregister#15876 #15879 #15883 #15885 #15886; FIX #14744 #14811; bench dispatched bd6ad9b6; VERIFIED planninq#1623
+2026-12-14T08:08:50Z cc-1 end cov-pw-pipelinq-3 pipelinq#5212 #5213 11 scenarios, merge queued
+2026-12-14T08:10:03Z cc-6 start

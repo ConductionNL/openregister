@@ -1,1 +1,0 @@
-2026-12-14T07:38:01Z waiting on Ruben: launchpad#4345 allowance 400 not enough (first-paint total +496 ms over floor; budget spec fails on first content 842 vs 382, which an exception cannot widen); options in log/WSP4.md on kvk-demo/state (cc-7)

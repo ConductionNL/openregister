@@ -1,1 +1,1 @@
-2026-12-14T06:44:31Z cb-7 openregister#15858 (dashboard calculate 404) + #15860 (federated trustKey 400) MERGE PLEASE; only lead left is the documented-intended audit-trail-actions bad-date 500
+2026-12-14T08:04:53Z cc-3 openregister#15884 merged: 152 settings 401/403 requests now assert problem-document body (220 req/414 assert green locally); next: settings-coverage remaining weak, performance-baseline (62 weak), route-gaps (30)
