@@ -28,6 +28,7 @@ let api: APIRequestContext
 let flatSchemaId = 0
 let datedSchemaId = 0
 let registerId = 0
+const savedViewIds: string[] = []
 
 /**
  * Open /tables on one schema of the seeded register and open the save form.
@@ -89,6 +90,9 @@ test.describe('the save form offers what the save validates', () => {
 	})
 
 	test.afterAll(async () => {
+		for (const id of savedViewIds) {
+			await api.delete(`${API}/v1/views/${id}`)
+		}
 		for (const schemaId of [flatSchemaId, datedSchemaId]) {
 			const res = await api.get(`${API}/objects/${registerId}/${schemaId}?_limit=50`)
 			for (const o of (await res.json().catch(() => ({}))).results ?? []) {
@@ -140,5 +144,36 @@ test.describe('the save form offers what the save validates', () => {
 		await expect(calendar.getByTestId('cn-view-presentation-end-date')).toBeVisible()
 		await expect(calendar).toContainText('End date field (optional)')
 		await expect(form.getByTestId('cn-view-presentation-kanban')).toHaveCount(0)
+	})
+
+	/**
+	 * @e2e saved-search-views::a-caseworker-saves-a-board-grouped-by-status
+	 */
+	test('a caseworker saves a board grouped by status and the Tables page draws one column per status value', async ({ page }) => {
+		await openSaveForm(page, datedSchemaId)
+		const form = page.locator('.saveViewForm')
+		await form.getByLabel('View name').fill(`Bord ${RUN}`)
+		await form.getByRole('radio', { name: 'Board' }).check({ force: true })
+		await form.getByTestId('cn-view-presentation-group').click()
+		await page.getByRole('option', { name: 'Status' }).click()
+
+		const saved = page.waitForResponse((res) => res.request().method() === 'POST' && /\/api\/(v1\/)?views\b/.test(res.url()))
+		await form.getByRole('button', { name: 'Save', exact: true }).click()
+		const response = await saved
+		expect(response.status(), await response.text().catch(() => '')).toBeLessThan(300)
+		const body = await response.json()
+		const viewId = String((body.view ?? body).id)
+		savedViewIds.push(viewId)
+
+		// Read back from the API: the presentation is a board grouped by status.
+		const read = await api.get(`${API}/v1/views/${viewId}`)
+		expect(read.ok(), await read.text()).toBeTruthy()
+		const readBody = await read.json()
+		const stored = readBody.view ?? readBody
+		expect(stored.presentation).toMatchObject({ viewType: 'kanban', kanban: { groupByField: 'status' } })
+
+		// The Tables page draws the saved view as a board, one column per status value.
+		await expect(page.locator('.cn-object-kanban__column')).toHaveCount(3, { timeout: 30_000 })
+		await expect(page.locator('table tbody tr')).toHaveCount(0)
 	})
 })
