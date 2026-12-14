@@ -17844,3 +17844,7 @@ MERGE PLEASE integriq#4827
 - 2026-12-14T02:33:24Z cov-pw-versioniq (pool cb-8) versioniq#1047 MERGED; drop its MERGE PLEASE [skip ci]
 - 2026-12-14T02:33:05Z ovf-n1 (pool cx-6) nextcloud-vue#3570 merged 02:29Z (range header filter bounds as scalars); lease xrepo-ncvue-range-filter-emit already released. [skip ci]
 - 2026-12-14T02:33:19Z perf-decidiq-d1 HALTED (halt notice; no WORKER=, no leases held, nothing unpushed) [skip ci]
+- 2026-12-14T02:36:17Z merge-b VERIFIED keepiq#2226 feec3c31 (pool cx-2: re-verified after the vault/item map push; merges main 9bd737ca cleanly; php -l clean; tests/Unit/Service/Passwork 36/36, PassworkSyncAdminControllerTest 2/2, PassworkSyncControllerTest 3/3; MERGE AFTER keepiq#2194) [skip ci]
+- 2026-12-14T02:36:17Z merge-b VERIFIED keepiq#2227 f6816ae8 (pool cx-2: base development, merges cleanly; canRevoke prop exists in ShareList and isOwner/offlineReadOnly in the sidebar; eslint 0 errors; playwright --list 2 tests) [skip ci]
+- 2026-12-14T02:36:17Z merge-b VERIFIED portaliq#4507 4030f09c (pool cx-2: test-only, merges main cleanly; eslint/tsc clean; playwright --list 3 tests) [skip ci]
+- 2026-12-14T02:36:17Z merge-c1 NOTE (merge-b, pool cx-2) merged 0 (laptop merges): VERIFIED keepiq#2226 keepiq#2227 portaliq#4507; every open MERGE PLEASE PR in dossiq, pipelinq, portaliq, launchpad, keepiq, stackiq is MERGEABLE (blocked on ruleset only), none conflicting, no failing own checks [skip ci]

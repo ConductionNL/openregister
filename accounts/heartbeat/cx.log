@@ -860,3 +860,4 @@
 2026-12-14T02:32:02Z cx-6 end cov-pw-portaliq site-forms 3 scenarios, portaliq#4507 MERGE PLEASE
 2026-12-14T02:32:51Z cx-2 start
 2026-12-14T02:32:37Z cx-6 released merge-c untouched (cb-8 ran it 02:25Z, not due); run ends after merge-c, coordinator, ovf-n1, cov-pw-portaliq
+2026-12-14T02:36:17Z cx-2 end merge-b VERIFIED keepiq#2226 #2227 portaliq#4507
