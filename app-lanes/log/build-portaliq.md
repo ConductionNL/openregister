@@ -1,2 +1,3 @@
 - 2026-12-13T23:35:20Z START client-environment-status-apps branch app-lane/build-portaliq/client-environment-status-apps PR portaliq#4498 (apps block; left: storage, back-ups, domain blocks, own-area page, health/maintenance placement)
 - 2026-12-13T23:38:33Z START client-environment-status-backups branch app-lane/build-portaliq/client-environment-status-backups PR portaliq#4499 (stacked on #4498; left: storage block, domain block, restore ticket, own-area page)
+- 2026-12-14T00:08:24Z START client-organisation-users branch app-lane/build-portaliq/client-organisation-users PR portaliq#4501 (ClientTeamRules: role gate, seat check, last-admin guard; left: wiring, team page, invitation, own card, env users)
