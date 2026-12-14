@@ -903,3 +903,4 @@
 2026-12-14T23:43:13Z cc-2 end or-n1 no new rows, released
 2026-12-14T23:43:23Z cc-2 end or-d1 same worklist as or-n1, nothing new
 2026-12-14T23:43:20Z cc-8 end merge-a re-VERIFIED integriq#4847; no new MERGE PLEASE
+2026-12-14T23:45:14Z cc-7 end merge-b VERIFIED launchpad#4379 #4380 #4381, portaliq#4519 superseded
