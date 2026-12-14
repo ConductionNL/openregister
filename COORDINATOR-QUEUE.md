@@ -19358,3 +19358,4 @@ MERGE PLEASE keepiq#2235 (passwork sourceTemplate fix, unblocks integriq passwor
 - 2026-12-14T18:54Z or-unit-U15 frontend: HALTED per UNIT-LANE.md (no WORKER=), no unpushed work, no leases held [skip ci]
 - 2026-12-14T18:55:34Z ci-github-shellcheck (pool cc-7) MERGE PLEASE ConductionNL/.github#1063 6d933aeb (base main, feature/fix-shellcheck-sc2336-sc2337, no skip): ShellCheck 0.12.0 SC2337 141 + SC2336 17 fixed in the scripts (grep -q < <(producer), cp -R), no disables, same file set; workflow pinned to v0.12.0. ShellCheck job green; entry-point tests 70/0; helper suites match main (3 ajv-only env fails on both). Unblocks .github#1062 (commented).
 - 2026-12-14T18:58:28Z or-mod-lander HALTED (no WORKER=, no unpushed work, no leases held) [skip ci]
+- 2026-12-14T19:05:39Z b-portaliq HALTED (cloud builder routine trig_01EgCEe435syZdoAgKg23K82, no WORKER=; nothing unpushed, no leases held, nothing started)
