@@ -254,11 +254,14 @@ class Application extends App implements IBootstrap {
 	 * @return IContainer|null The app container.
 	 */
 	private function aliasContainer(): ?IContainer {
-		if ((new ReflectionProperty(App::class, 'container'))->isInitialized($this) === false) {
+		// Read the property, not getContainer(): Nextcloud's App declares it untyped, so an instance built
+		// without its constructor holds null there and getContainer()'s IAppContainer return type throws.
+		$property = new ReflectionProperty(App::class, 'container');
+		if ($property->isInitialized($this) === false) {
 			return null;
 		}
 
-		$container = $this->getContainer();
+		$container = $property->getValue($this);
 		if ($container instanceof IContainer === false) {
 			return null;
 		}

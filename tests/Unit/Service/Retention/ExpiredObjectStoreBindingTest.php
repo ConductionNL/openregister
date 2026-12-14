@@ -32,7 +32,7 @@ use OCA\OpenRegister\Kernel\Contracts\Core\StoredFileWriterInterface;
 use OCA\OpenRegister\Service\FileService;
 use OCA\OpenRegister\Service\FileServiceInterface;
 use OCA\OpenRegister\Service\FilesServiceBindings;
-use OCA\OpenRegister\Service\ObjectFilesInterface;
+use OCA\OpenRegister\Kernel\Contracts\Core\ObjectFilesInterface;
 use OCA\OpenRegister\Service\Retention\ExpiredObjectStore;
 use OCA\OpenRegister\Service\Retention\ExpiredObjectStoreInterface;
 use PHPUnit\Framework\TestCase;

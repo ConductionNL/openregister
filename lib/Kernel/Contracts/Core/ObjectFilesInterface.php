@@ -6,8 +6,8 @@
  * SPDX-License-Identifier: EUPL-1.2
  * SPDX-FileCopyrightText: 2026 Conduction B.V.
  *
- * @category Service
- * @package  OCA\OpenRegister\Service
+ * @category Contract
+ * @package  OCA\OpenRegister\Kernel\Contracts\Core
  *
  * @author    Conduction Development Team <dev@conduction.nl>
  * @copyright 2026 Conduction B.V.
@@ -20,13 +20,13 @@
 
 declare(strict_types=1);
 
-namespace OCA\OpenRegister\Service;
-
-use OCA\OpenRegister\Kernel\Contracts\Core\StoredFileReaderInterface;
-use OCA\OpenRegister\Kernel\Contracts\Core\StoredFileWriterInterface;
+namespace OCA\OpenRegister\Kernel\Contracts\Core;
 
 /**
  * For callers that both read and write an object's files.
+ *
+ * Core resolves it (ServiceRegistrar) to the service behind the stored-file ports; the Files
+ * area's FileServiceInterface extends it, so it is a port either side may name.
  */
 interface ObjectFilesInterface extends StoredFileReaderInterface, StoredFileWriterInterface {
 }//end interface

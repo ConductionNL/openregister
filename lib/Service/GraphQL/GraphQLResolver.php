@@ -24,6 +24,7 @@
 
 namespace OCA\OpenRegister\Service\GraphQL;
 
+use OCA\OpenRegister\Kernel\Contracts\Core\GraphQLObjectResolverInterface;
 use OCA\OpenRegister\Kernel\Contracts\Core\PropertyWrite;
 use OCA\OpenRegister\Service\Object\TranslationScope;
 use GraphQL\Deferred;
@@ -59,7 +60,7 @@ use OCA\OpenRegister\Kernel\Contracts\Value\ObjectDeletion;
  * @SuppressWarnings(PHPMD.StaticAccess)
  * @SuppressWarnings(PHPMD.UnusedFormalParameter)
  */
-class GraphQLResolver {
+class GraphQLResolver implements GraphQLObjectResolverInterface {
 
 	/**
 	 * DataLoader buffer for batching relation UUIDs.
