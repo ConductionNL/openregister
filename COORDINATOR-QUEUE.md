@@ -18458,3 +18458,4 @@ MERGE PLEASE portaliq#4520 (cc-4, supersedes #4518 #4519)
 - 2026-12-14T06:00:05Z or-unit-U01 size-service: PR 15855 files lib/Service/Archival/DestructionDryRun.php lines>15 63 -> 0, php size>15 15.764% -> 15.754% (pool cb-8) [skip ci]
 - 2026-12-14T06:02:28Z b-versioniq HALTED (routine trig_015EdCjUearDn6CkAvA688yB 'cloud builder versioniq (clyde)'; per BUILDER-LANE.md halt 13 Dec; no WORKER=, no leases taken, nothing unpushed, no work started; routine still firing, pause it per accounts/HALT-2026-12-13.md) [skip ci]
 - 2026-12-14T06:03:26Z perf-pipelinq-d1 HALTED (no WORKER=, no unpushed work, no lease held; routine trig_01K5UqjZii14ZwgkoRnwSgcx now paused enabled:false by this run) [skip ci]
+- 2026-12-14T06:03:32Z measure-d1 COVERAGE 2026-12-14: Playwright covered 20.5% (was 19.6%), uncovered 25456, excluded 20178 (pool cc-8; delta in cov/DELTA-2026-12-14.md) [skip ci]
