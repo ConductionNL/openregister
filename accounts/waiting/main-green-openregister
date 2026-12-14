@@ -1,1 +1,0 @@
-2026-12-14T20:43:13Z cb-1 blocked: composer install fails in this container (Could not authenticate against github.com, both prefer-source and prefer-dist, COMPOSER_AUTH unset), so psalm/phpmd could not be re-run; next worker with COMPOSER_AUTH or a working stack continues with psalm taint crash + phpmd PDepend parse failure
