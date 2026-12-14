@@ -48,6 +48,7 @@ use ReflectionProperty;
  * @uses   \OCA\OpenRegister\Service\Search\SearchGrammar
  * @uses \OCA\OpenRegister\Db\MagicMapper\MagicSchemaColumns
  * @uses \OCA\OpenRegister\Db\MagicMapper\FieldOrder
+ * @uses \OCA\OpenRegister\AppInfo\ClassAliasMap
  */
 class CaseInsensitiveOrderingTest extends TestCase {
 

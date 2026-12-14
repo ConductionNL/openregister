@@ -26,6 +26,7 @@ use PHPUnit\Framework\TestCase;
 /**
  * @covers \OCA\OpenRegister\Db\RegistrySubscriptionMapper
  * @uses   \OCA\OpenRegister\Db\RegistrySubscription
+ * @uses \OCA\OpenRegister\AppInfo\ClassAliasMap
  */
 class RegistrySubscriptionMapperTest extends TestCase {
 	use RecordingQueryBuilderTrait;

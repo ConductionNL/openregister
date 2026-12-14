@@ -75,6 +75,7 @@ use RuntimeException;
  * @uses \OCA\OpenRegister\Service\SystemOperationContext
  * @uses \OCA\OpenRegister\Db\MagicMapper\DeferredChange
  * @uses \OCA\OpenRegister\Db\MagicMapper\DeferredEventQueue
+ * @uses \OCA\OpenRegister\AppInfo\ClassAliasMap
  */
 final class MagicMapperObjectEventsDirectTest extends TestCase {
 

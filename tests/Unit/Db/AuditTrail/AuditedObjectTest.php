@@ -38,6 +38,7 @@ use ReflectionMethod;
  * @covers \OCA\OpenRegister\Kernel\Contracts\Core\AuditedObject
  * @covers \OCA\OpenRegister\Db\AuditTrailMapper::stampTarget
  * @uses \OCA\OpenRegister\Db\AuditTrail
+ * @uses \OCA\OpenRegister\AppInfo\ClassAliasMap
  */
 class AuditedObjectTest extends TestCase {
 

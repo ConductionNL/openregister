@@ -87,6 +87,7 @@ use ReflectionProperty;
  * @uses \OCA\OpenRegister\Db\MagicMapper\EmptyTables
  * @uses   \OCA\OpenRegister\Db\MagicMapper\StatisticsScope
  * @uses   \OCA\OpenRegister\Kernel\Contracts\ListQuery
+ * @uses \OCA\OpenRegister\AppInfo\ClassAliasMap
  */
 class ConfiguredTablePrefixTest extends TestCase {
 	private const TABLE = 'nc_openregister_table_1_7';
