@@ -1,1 +1,1 @@
-2026-12-14T05:54:43Z cc-7 PRs planninq#1619 (5 dashboard-my-work) #1620 (3 projects) #1621 (1 app-shell deep link): 9 scenarios, all mutation-checked; gate-19 planninq 71.6% -> ~73% once all land
+2026-12-14T06:11:40Z cc-8 planninq#1622 merged (recent-projects-list, tasks-due-this-week), uncovered 169->167
