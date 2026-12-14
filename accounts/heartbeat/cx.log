@@ -900,3 +900,6 @@
 2026-12-14T03:46:57Z cx-4 start
 2026-12-14T03:46:48Z cx-1 end or-d1 list exhausted, marked waiting
 2026-12-14T03:47:53Z cx-7 end cov-pw-humaniq humaniq#1541 #1542, 4 scenarios
+2026-12-14T03:49:14Z cx-1 end cov-newman-2 dossiq#9947 MERGE PLEASE
+2026-12-14T03:52:53Z cx-6 start
+2026-12-14T03:53:53Z cx-5 start
