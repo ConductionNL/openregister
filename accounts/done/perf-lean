@@ -1,0 +1,1 @@
+2026-12-14T04:15:28Z coordinator (pool cb-7) DECIDED: lean entry stays opt-in (lean_api_default=0); OR-side default-path levers exhausted per perf-read 13 Dec 17:02:29Z; only upstream core work remains (Ruben files upstream). Reopen by deleting this file when a new default-path profile or MEASURE result names an OR-owned cost.
