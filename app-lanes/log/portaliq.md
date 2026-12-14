@@ -61,3 +61,33 @@ DONE
 - 2026-12-07T09:22:18Z START OVERFLOW openregister/unit-test-coverage (lib/Service/Rbac statement gaps left by dossiq-6: ExternalGrantGuard, DenyResolver, RelationshipGrantDeclaration, ObjectDenyWriter, MemberOfResolver, ObjectOwnershipService) branch app-lane/helper-portaliq-2/unit-test-coverage-service-rbac (lease overflow-openregister-unit-test-coverage-service-rbac-helper-portaliq-2). portaliq: nothing startable (submit-creates 4.3/5.5 + cosign T05 drains, loopback T5 coordinator); dossiq/shillinq all blocked.
 - 2026-12-07T09:31:47Z MERGED OVERFLOW openregister/unit-test-coverage openregister#13844 (a696219d) by helper-portaliq-2: lib/Service/Rbac statement gaps 20 -> 6 over 2,142 tests (GrantConstraints unencodable block read, GrantHolderCeiling throwing check withholds, holder grant without ceiling refused, cascade stops at a child without assign, anon may not name owning group, token session unreadable, renewals not a list, recipients not a list, register-narrowed entry on a register-less record); 11/11 mutations killed; 6 left unreachable (named in tasks.md). Lease overflow-openregister-unit-test-coverage-service-rbac-helper-portaliq-2 released.
 - 2026-12-07T10:31:59Z MERGED OVERFLOW openregister/unit-test-coverage openregister#13856 (d4c694a4) by helper-portaliq-2: the four lib/Service classes no unit test named (or-x14's 7 Dec stateless splits SchemaSlugRenamePlan, ExplicitRevealRules, NarrowedAuthorization, PersonalTokenActor) called by name; 65 tests, 12/13 hand mutants killed (survivor equivalent); Rbac+Schema 2,010 green; phpcs clean. portaliq: nothing startable (submit-creates 4.3/5.5 + cosign T05 drains, loopback T5 coordinator). [skip ci]
+
+## 2026-12-14T17:52:09Z cb-7 (main-green-portaliq)
+Main 3375147: full code-quality run 49339217594 still queued (runner backlog), so reproduced locally.
+- stylelint: 6 errors (rule-empty-line-before, BrandHeader.vue) fixed in portaliq#4560.
+- eslint 0 errors, check:specs exit 0 (the #4555 bundle worked).
+- check:schema-l10n: 120 uncovered vs baseline 0 (node scripts/check-schema-l10n.js --list); needs en identity + nl translation in l10n/source, then npm run l10n:build. NEXT.
+- phpcs: 21 errors (phpcbf fixes none), NEXT:
+  - root/portaliq/lib/Service/Cms/PortalRecordHeadLinks.php:123:37: Inline IF statements are not allowed
+  - root/portaliq/lib/Service/Cms/PortalShell.php:146:81: Inline IF statements are not allowed
+  - root/portaliq/lib/Service/Cms/PortalShell.php:754:3: Inline comments must start with a capital letter
+  - root/portaliq/lib/Service/Cms/PortalShell.php:757:3: Inline comments must start with a capital letter
+  - root/portaliq/lib/Service/Cms/PortalShell.php:759:3: Inline comments must start with a capital letter
+  - root/portaliq/lib/Service/Cms/PortalBlockLayout.php:240:52: Inline IF statements are not allowed
+  - root/portaliq/lib/Contribution/PortalBlockResolver.php:76:156: Line exceeds maximum limit of 150 characters; c
+  - root/portaliq/lib/Service/Cms/PortalSignInText.php:237:65: Inline IF statements are not allowed
+  - root/portaliq/lib/Service/Cms/PortalSignInText.php:264:66: Inline IF statements are not allowed
+  - root/portaliq/lib/Service/Cms/PortalSignInText.php:269:61: Inline IF statements are not allowed
+  - root/portaliq/lib/Contribution/PageChoice.php:260:44: Inline IF statements are not allowed
+  - root/portaliq/lib/Contribution/PageChoice.php:261:39: Inline IF statements are not allowed
+  - root/portaliq/lib/Contribution/PageChoice.php:275:10: Missing doc comment for function listed()
+  - root/portaliq/lib/Listener/ListenerRegistrar.php:89:3: Inline comments must start with a capital letter
+  - root/portaliq/lib/Contribution/PageMenuKeys.php:144:13: Line exceeds maximum limit of 150 characters; contains
+  - root/portaliq/lib/Contribution/PageMenuKeys.php:190:41: Inline IF statements are not allowed
+  - root/portaliq/lib/Service/OrderApprovalRule.php:103:37: All arguments in calls to internal code must use named
+  - root/portaliq/lib/Contribution/PortalNavigationCatalogue.php:185:90: Inline IF statements are not allowed
+  - root/portaliq/lib/Service/Cms/PortalBlockLayoutFacts.php:200:49: Inline IF statements are not allowed
+  - root/portaliq/lib/Controller/ContributionController.php:2029:220: Line exceeds maximum limit of 150 characters
+  - root/portaliq/lib/Controller/SessionController.php:438:38: Inline IF statements are not allowed
+- Not read yet: phpstan, psalm, phpmd, PHPUnit, vitest.
+- 2026-12-14T17:53:40Z cb-7: the 21 phpcs errors above are fixed in portaliq#4562 (2d4bafbb). Left for the next run: check:schema-l10n 120 uncovered; phpstan/psalm/phpmd/PHPUnit/vitest not read.

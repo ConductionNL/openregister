@@ -1,1 +1,1 @@
-2026-12-14T14:22:24Z cb-7 PR portaliq#4555 bundle (#4540 #4543 #4536-#4539 #4541), check:specs exit 0 locally
+2026-12-14T17:53:40Z cb-7 portaliq#4560 (stylelint) + #4562 (phpcs 21->0); left schema-l10n 120 (log portaliq.md)
