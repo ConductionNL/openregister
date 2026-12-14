@@ -1,1 +1,1 @@
-2026-12-14T23:00:56Z cb-5 shillinq#3933 gate-57 sendViaOpenconnector caller, MERGE PLEASE; emitApprovalApproved/Rejected listener still open
+2026-12-14T23:41:24Z cb-7 gate-57 approved/rejected: listener plan (OR TaskSequenceCompleted/RejectedEvent, schemaId scoping) in queue; no PR
