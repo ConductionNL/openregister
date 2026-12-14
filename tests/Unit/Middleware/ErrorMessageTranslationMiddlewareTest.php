@@ -3727,4 +3727,50 @@ class ErrorMessageTranslationMiddlewareTest extends TestCase {
 		}
 	}//end testTheImportCommitAndSchemaRunRefusalsAreTranslatedEverywhere()
 
+	/**
+	 * The external-table write refusals of a DBAL-backed register (unique, foreign-key, not-null, check, column type,
+	 * rejected write) read in the Dutch catalogue's words, and every one is a key in every backend locale, translated
+	 * everywhere but English (#1904).
+	 *
+	 * @return void
+	 */
+	public function testTheExternalTableWriteRefusalsAreTranslatedEverywhere(): void {
+		$nl   = json_decode((string)file_get_contents(__DIR__ . '/../../../l10n/nl.json'), true)['translations'];
+		$l10n = $this->createMock(IL10N::class);
+		$l10n->method('t')->willReturnCallback(
+			static fn (string $text, array $parameters=[]): string => vsprintf(($nl[$text] ?? $text), $parameters)
+		);
+		$middleware = new ErrorMessageTranslationMiddleware(l10n: $l10n);
+		$cases      = [
+			['23505', 409],
+			['23503', 409],
+			['23502', 422],
+			['23514', 422],
+			['22001', 422],
+			['08006', 502],
+		];
+		$keys       = [];
+		foreach ($cases as [$sqlState, $status]) {
+			$exception = \OCA\OpenRegister\Service\ObjectSource\DbalWriteException::fromSqlState($sqlState);
+			$this->assertSame($status, $exception->getStatusCode());
+			$key   = $exception->getMessage();
+			$keys[] = $key;
+			$out   = $middleware->afterController(null, 'x', new JSONResponse(['error' => $key], $status));
+			$this->assertSame($nl[$key], $out->getData()['error'], $key);
+			$this->assertNotSame($key, $out->getData()['error'], $key);
+		}
+
+		$files = glob(__DIR__ . '/../../../l10n/*.json');
+		$this->assertCount(37, $files);
+		foreach ($files as $file) {
+			$translations = json_decode((string)file_get_contents($file), true)['translations'];
+			foreach ($keys as $key) {
+				$this->assertArrayHasKey($key, $translations, basename($file));
+				if (basename($file) !== 'en.json') {
+					$this->assertNotSame($key, $translations[$key], basename($file) . ': ' . $key);
+				}
+			}
+		}
+	}//end testTheExternalTableWriteRefusalsAreTranslatedEverywhere()
+
 }//end class
