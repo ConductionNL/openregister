@@ -392,6 +392,7 @@
 2026-12-14T05:25:45Z cc-8 end perf-thematiq-d1 NOTE queued (runner session churn), waiting
 2026-12-14T05:25:55Z cc-7 end or-phpunit-memory PR #15847
 2026-12-14T05:35:06Z cc-1 start
+2026-12-14T05:59:51Z cc-1 end cov-unit-openregister stack recipe logged, no tests
 2026-12-14T05:42:03Z cc-2 start
 2026-12-14T05:43:51Z cc-2 end build-portaliq portaliq#4518 team reader
 2026-12-14T05:49:16Z cc-3 start
@@ -402,3 +403,13 @@
 2026-12-14T05:55:15Z cc-7 run end: merge-a (4 verified), merge-b (5 verified), or-phpunit-memory (#15847), cov-pw-planninq (#1619 #1620 #1621); or-d1 left (37-catalogue slice too big for the time left)
 2026-12-14T05:55:57Z cc-4 start
 2026-12-14T05:59:04Z cc-4 end build-portaliq portaliq#4520 team widget
+2026-12-14T06:00:39Z cc-8 end cov-pw-opencatalogi #3729 #3730 merged (16 scenarios)
+2026-12-14T06:03:15Z cc-5 start
+2026-12-14T06:03:53Z cc-5 end live-d1 scope exhausted, no work
+2026-12-14T06:03:32Z cc-8 end measure cov/measure-2026-12-14.json written
+2026-12-14T06:17:52Z cc-5 end cov-pw-learniq-3 learniq#3394 (+2 scenarios), MERGE PLEASE
+2026-12-14T06:10:04Z cc-6 start
+2026-12-14T06:10:27Z cc-6 end live-d1 no work (exhausted)
+2026-12-14T06:11:40Z cc-8 end cov-pw-planninq #1622 merged (2 scenarios); run end (bench idle, perf-thematiq-d1 NOTE, opencatalogi #3729 #3730, measure, planninq #1622)
+2026-12-14T06:13:40Z cc-6 end build-portaliq role/withdraw buttons pushed to portaliq#4520
+2026-12-14T06:17:02Z cc-7 start
