@@ -1,1 +1,1 @@
-2026-12-14T06:51:08Z cb-8 or-d1: #1904 slices openregister#15859 #15861 MERGED (SchemaImport, changeNotice, load-shedding); InvalidArgumentException 400 chains 2 levels deep fully covered
+2026-12-14T07:02:26Z cb-8 or-d1: #1904 slices openregister#15859 #15861 #15863 #15865 MERGED; 4xx InvalidArgument/Runtime pass-throughs covered to the scanned depth
