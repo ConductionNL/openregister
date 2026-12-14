@@ -370,7 +370,13 @@
 2026-12-14T04:34:47Z cc-1 start
 2026-12-14T04:35:41Z cc-8 end modularity-builder-b2 nothing (cc-7 rechecked 04:33)
 2026-12-14T04:42:05Z cc-2 start
+2026-12-14T04:54:18Z cc-2 end cov-pw-buildiq buildiq#2429 +2 scenarios, merge pending (stack setup ate most of the run)
 2026-12-14T04:49:00Z cc-3 start
 2026-12-14T04:48:31Z cc-7 end or-phpunit-memory #15845 + suite-build finding
 2026-12-14T04:52:51Z cc-3 end build-portaliq portaliq#4513 domain block merged
 2026-12-14T04:50:27Z cc-7 end merge-c VERIFIED 2
+2026-12-14T04:53:51Z cc-7 end merge-a VERIFIED 3
+2026-12-14T04:54:53Z cc-8 end cov-pw-portaliq 17 scenarios merged #4511 #4512 #4514 #4515
+2026-12-14T04:56:13Z cc-4 start
+2026-12-14T04:57:28Z cc-4 end env-conduction-signin-theme waiting for the SignIn board
+2026-12-14T04:58:12Z cc-4 end build-portaliq no build started (staff-only-app-menu-entry only live check left; client-organisation-users needs controller wiring + composer stack, not reached)
