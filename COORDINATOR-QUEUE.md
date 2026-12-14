@@ -17448,3 +17448,5 @@ MERGE PLEASE launchpad#4339 (cov-pw-launchpad: announcement cards e2e, 4 scenari
 - 2026-12-14T00:30Z or-unit-U13 interfacing HALTED: UNIT-LANE.md halt notice (no WORKER=), no unpushed work, no leases held [skip ci]
 - 2026-12-14T00:30:57Z helper-shillinq-2 (cloud helper lane H=2 APP=shillinq clyde, routine trig_01KJQDXVgUiHSneZMZFs3xzh) HALTED (HELPER-LANE.md halt notice; no WORKER=; nothing unpushed, no lease held, no work started; shillinq continues in accounts/LANES.tsv) [skip ci]
 - 2026-12-14T00:31:24Z b-planninq (cloud builder planninq clyde, routine trig_01BThPPkSHDEeuNt2y25x9m3) HALTED (BUILDER-LANE.md halt notice; no WORKER=; nothing unpushed, no lease held, no work started; planninq continues in accounts/LANES.tsv) [skip ci]
+- 2026-12-14T00:35:03Z merge-a VERIFIED openregister#15581 b36c193a (main merged in; main already narrows filtered VTODO lists, PR keeps its tests, 14 CalDavVtodo tests green) [skip ci]
+- 2026-12-14T00:35:03Z merge-a SUPERSEDED openregister#13640: with main merged in its diff against main is empty (every test already landed); close it, nothing to merge [skip ci]
