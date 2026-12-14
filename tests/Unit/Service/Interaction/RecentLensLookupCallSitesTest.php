@@ -53,7 +53,7 @@ class RecentLensLookupCallSitesTest extends TestCase {
 		'lib/Controller/ObjectsController.php' => ['foundForShow', 'grantedOnThisRecord'],
 		'lib/Controller/TmloController.php' => ['exportSingle'],
 		'lib/Controller/ObjectShareLinkController.php' => ['show'],
-		'lib/Controller/RecordPdfController.php' => ['show'],
+		'lib/Controller/RecordPdfController.php' => ['pdfDownload'],
 		'lib/Service/CaseTokenService.php' => ['resolve'],
 		'lib/Service/ObjectServiceMapperAdapter.php' => ['find'],
 	];
@@ -67,7 +67,7 @@ class RecentLensLookupCallSitesTest extends TestCase {
 		'lib/BackgroundJob/OriginalRetentionJob.php' => ['objectOf'],
 		'lib/BackgroundJob/SharerAccessSweepJob.php' => ['objectOf'],
 		'lib/Controller/BreakGlassController.php' => ['take'],
-		'lib/Controller/ContentReportController.php' => ['create'],
+		'lib/Controller/ContentReportController.php' => ['filingFor'],
 		'lib/Service/Portal/PortalPartyResolver.php' => ['resolveFromObject'],
 		'lib/Service/Object/SaveObject/InverseRelations.php' => ['relatedObject'],
 		'lib/Service/Edepot/MdtoContainment.php' => ['nameOf'],
