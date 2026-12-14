@@ -858,25 +858,55 @@ class DocumentProcessingHandler implements DocumentProcessingHandlerInterface {
 	 * @spec openspec/changes/archive/2026-12-05-redaction-release-safeguards/tasks.md#task-1.2
 	 */
 	private function burnedRows(int $fileId, array $regions): array {
-		$burned = [];
-		foreach ($regions as $region) {
-			$burned[(int)$region->relationId] = true;
+		$burned = $this->burnedRelationIds(regions: $regions);
+		if ($fileId <= 0 || $burned === []) {
+			return [];
 		}
 
 		$rows = [];
-		if ($fileId <= 0 || $burned === []) {
-			return $rows;
-		}
-
 		foreach ($this->redaction->entityRelationMapper->findEntitiesForFile($fileId) as $row) {
-			$value = (string)($row['entity_value'] ?? '');
-			if ($value !== '' && isset($burned[(int)($row['relation_id'] ?? 0)]) === true) {
-				$rows[] = ['entity_id' => (int)($row['entity_id'] ?? 0), 'entity_type' => (string)($row['entity_type'] ?? ''), 'entity_value' => $value];
+			$finding = $this->burnedFinding(row: $row, burned: $burned);
+			if ($finding !== null) {
+				$rows[] = $finding;
 			}
 		}
 
 		return $rows;
 	}//end burnedRows()
+
+	/**
+	 * The relation ids of the burned regions, as a set.
+	 *
+	 * @param list<\OCA\OpenRegister\Service\File\ImageRegion> $regions The burned regions.
+	 *
+	 * @return array<int, true> The relation ids, as keys.
+	 */
+	private function burnedRelationIds(array $regions): array {
+		$burned = [];
+		foreach ($regions as $region) {
+			$burned[(int)$region->relationId] = true;
+		}
+
+		return $burned;
+	}//end burnedRelationIds()
+
+	/**
+	 * One entity row as a burned finding, or null when it has no text value or
+	 * its relation was not burned.
+	 *
+	 * @param array<string, mixed> $row    The entity row of the file.
+	 * @param array<int, true>     $burned The burned relation ids.
+	 *
+	 * @return array{entity_id: int, entity_type: string, entity_value: string}|null The finding.
+	 */
+	private function burnedFinding(array $row, array $burned): ?array {
+		$value = (string)($row['entity_value'] ?? '');
+		if ($value === '' || isset($burned[(int)($row['relation_id'] ?? 0)]) === false) {
+			return null;
+		}
+
+		return ['entity_id' => (int)($row['entity_id'] ?? 0), 'entity_type' => (string)($row['entity_type'] ?? ''), 'entity_value' => $value];
+	}//end burnedFinding()
 
 	/**
 	 * Whether a file is redacted by burning its regions: a standalone image always,
@@ -1333,22 +1363,77 @@ class DocumentProcessingHandler implements DocumentProcessingHandlerInterface {
 	 * @return Folder|null The dossier folder, or null when unresolved.
 	 */
 	private function resolveFileFolder(Node $node, ?string $fileKey): ?Folder {
-		// Explicit, authoritative signal: the folder id.
-		if ($fileKey !== null && trim($fileKey) !== '' && ctype_digit(trim($fileKey)) === true) {
-			try {
-				$matches = $this->platform->rootFolder->getById((int)trim($fileKey));
-				foreach ($matches as $candidate) {
-					if ($candidate instanceof Folder) {
-						return $candidate;
-					}
-				}
-			} catch (Throwable $e) {
-				// Fall through to the parent-folder fallback below.
-				unset($e);
+		// Explicit, authoritative signal: the folder id; else the forgiving
+		// fallback: the file's parent folder IS the dossier.
+		return $this->folderByKey(fileKey: $fileKey) ?? $this->parentFolderOf(node: $node);
+	}//end resolveFileFolder()
+
+	/**
+	 * The folder an all-digit $fileKey names, or null when the key is not a
+	 * folder id, the lookup fails or no folder carries that id.
+	 *
+	 * @param string|null $fileKey Stable folder id, or null.
+	 *
+	 * @return Folder|null The folder, or null.
+	 */
+	private function folderByKey(?string $fileKey): ?Folder {
+		$folderId = $this->folderIdOf(fileKey: $fileKey);
+		if ($folderId === null) {
+			return null;
+		}
+
+		try {
+			return $this->firstFolder(nodes: $this->platform->rootFolder->getById($folderId));
+		} catch (Throwable $e) {
+			// The caller falls back to the parent folder.
+			unset($e);
+		}
+
+		return null;
+	}//end folderByKey()
+
+	/**
+	 * The folder id a $fileKey names: its trimmed digits, or null when it holds
+	 * anything else.
+	 *
+	 * @param string|null $fileKey Stable folder id, or null.
+	 *
+	 * @return int|null The folder id, or null.
+	 */
+	private function folderIdOf(?string $fileKey): ?int {
+		$key = trim((string)$fileKey);
+		if ($key === '' || ctype_digit($key) === false) {
+			return null;
+		}
+
+		return (int)$key;
+	}//end folderIdOf()
+
+	/**
+	 * The first folder among nodes.
+	 *
+	 * @param array<int, Node> $nodes The nodes a lookup returned.
+	 *
+	 * @return Folder|null The first folder, or null.
+	 */
+	private function firstFolder(array $nodes): ?Folder {
+		foreach ($nodes as $candidate) {
+			if ($candidate instanceof Folder) {
+				return $candidate;
 			}
 		}
 
-		// Forgiving fallback: the file's parent folder IS the dossier.
+		return null;
+	}//end firstFolder()
+
+	/**
+	 * The parent folder of a node, or null when it has none or cannot be read.
+	 *
+	 * @param Node $node The file being anonymised.
+	 *
+	 * @return Folder|null The parent folder, or null.
+	 */
+	private function parentFolderOf(Node $node): ?Folder {
 		try {
 			$parent = $node->getParent();
 			if ($parent instanceof Folder) {
@@ -1359,7 +1444,7 @@ class DocumentProcessingHandler implements DocumentProcessingHandlerInterface {
 		}
 
 		return null;
-	}//end resolveDossierFolder()
+	}//end parentFolderOf()
 
 	/**
 	 * Enumerate the descendant file ids of a dossier folder (recursive),
@@ -1374,18 +1459,7 @@ class DocumentProcessingHandler implements DocumentProcessingHandlerInterface {
 		$fileIds = [];
 		try {
 			foreach ($folder->getDirectoryListing() as $child) {
-				if ($child instanceof Folder) {
-					foreach ($this->collectDescendantFileIds(folder: $child) as $nestedId) {
-						$fileIds[] = $nestedId;
-					}
-
-					continue;
-				}
-
-				$childId = $child->getId();
-				if (is_int($childId) === true && $childId > 0) {
-					$fileIds[] = $childId;
-				}
+				$fileIds = array_merge($fileIds, $this->fileIdsUnder(node: $child));
 			}
 		} catch (Throwable $e) {
 			// Best-effort enumeration; partial/empty list degrades numbering
@@ -1395,6 +1469,27 @@ class DocumentProcessingHandler implements DocumentProcessingHandlerInterface {
 
 		return array_values(array_unique($fileIds));
 	}//end collectDescendantFileIds()
+
+	/**
+	 * The file ids a listing entry contributes: a sub-folder's descendants, a
+	 * file's own positive id, or nothing.
+	 *
+	 * @param Node $node The listing entry.
+	 *
+	 * @return array<int, int> The file ids.
+	 */
+	private function fileIdsUnder(Node $node): array {
+		if ($node instanceof Folder) {
+			return $this->collectDescendantFileIds(folder: $node);
+		}
+
+		$childId = $node->getId();
+		if (is_int($childId) === true && $childId > 0) {
+			return [$childId];
+		}
+
+		return [];
+	}//end fileIdsUnder()
 
 	/**
 	 * The mask forms of this run: the instance's own, with a profile's over them.
