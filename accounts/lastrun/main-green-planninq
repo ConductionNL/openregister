@@ -1,1 +1,1 @@
-2026-12-14T19:11:32Z cc-6 psalm+phpstan stub drift (GenericMetricsController accessGuard) planninq#1638 MERGE PLEASE; left: Security npm/composer, SBOM, hydra, PHPUnit, newman
+2026-12-14T19:50:19Z cc-3 planninq#1639 npm audit fix (critical cross-spawn) MERGE PLEASE; eslint+phpmd already fixed on main; left: Hydra, PHPUnit, newman
