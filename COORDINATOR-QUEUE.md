@@ -18734,3 +18734,4 @@ MERGE PLEASE launchpad#4347
 - 2026-12-14T08:58:39Z or-mod-lander HALTED (per LANDER.md halt; no WORKER=, nothing unpushed, no lease held) [skip ci]
 - 2026-12-14T08:58:58Z cov-newman-d1 HALTED (run 27; halt notice in APP-LANE-START.md, no WORKER=, no leases held, nothing unpushed, no work started) [skip ci]
 - 2026-12-14T09:00:50Z b-versioniq HALTED (cloud builder versioniq (clyde), routine trig_015EdCjUearDn6CkAvA688yB; halt 13 Dec in BUILDER-LANE.md; no WORKER=; nothing unpushed, no leases held, no work started; versioniq continues as build-versioniq in accounts/LANES.tsv; this routine still fires, pause it) [skip ci]
+- 2026-12-14T09:06:18Z MERGE PLEASE: ConductionNL/workspace-demo#322 (env-pixel-fix-demo-r2 part A, noor day over CalDAV, base main, includes #319 commit)
