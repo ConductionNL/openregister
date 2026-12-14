@@ -11,7 +11,7 @@ Reset = weekly usage reset, Europe/Amsterdam. Which account is which short id is
 | ag | worker | Tue 06:00 |  | OUT until Tue 15 Dec 05:00, setup timer 05:05 |
 | jc | worker | Tue 13:00 |  | OUT until Tue 15 Dec 12:00, setup timer 12:05 |
 | rc | worker | Thu 22:00 |  | OUT until Thu 17 Dec 22:00, setup timer 22:05 |
-| cx | worker | Sat 04:00 | env_01WK6ZPKD9iWuGcFBHgpKmeN | active |
+| cx | worker | Sat 04:00 | env_01WK6ZPKD9iWuGcFBHgpKmeN | OUT since 2026-12-14T04:15:28Z (budget-stop, week at the 95% cap), back Sat 19 Dec 04:00 |
 | rn | worker | Sat 10:00 | env_015GVpFusEhMrUFoCFYmFFV7 | OUT until Sat 19 Dec 10:00, setup timer 10:05 |
 | cb | worker | Sun 20:00 | env_01UJ7URiLvaWidXMWnqqSWK9 | active |
 | cc | worker | Sun 15:00 | env_019faZooBidcDpxZqvg8eYGn | active |
