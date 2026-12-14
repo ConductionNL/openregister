@@ -129,6 +129,7 @@ test.describe('register language list', () => {
 
 	/**
 	 * @e2e register-i18n::add-a-language-to-a-register
+	 * @e2e register-i18n::add-a-language-to-an-existing-register
 	 */
 	test('adding de stores nl, en, de and leaves the objects alone', async ({ page }) => {
 		const id = await seedRegister(['nl', 'en'], [Number(schemas[0])])
