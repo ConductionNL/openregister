@@ -4152,6 +4152,7 @@
         "The selectielijst category \"%s\" matches no selectielijst row.": "Categoria selectielijst \"%s\" nu corespunde niciunui rând din selectielijst.",
         "The selectielijst category in \"%s\" must be text.": "Categoria selectielijst din \"%s\" trebuie să fie text.",
         "File is locked by %s": "Fișierul este blocat de %s",
+        "Object is locked by %s": "Obiectul este blocat de %s",
         "Only a job that has stopped can be undone. This one is %s. Cancel it first, then undo what it managed to write.": "Doar o sarcină oprită poate fi anulată. Aceasta este %s. Anulați-o mai întâi, apoi anulați ce a apucat să scrie.",
         "The action %s is not reversible, so this job recorded nothing to go back to. Nothing was undone.": "Acțiunea %s nu este reversibilă, așa că această sarcină nu a înregistrat nimic la care să se revină. Nu s-a anulat nimic.",
         "This job is already being undone by job %s. Read that one rather than starting a second reversal over the same objects.": "Această sarcină este deja anulată de sarcina %s. Consultați-o pe aceea în loc să porniți o a doua anulare asupra acelorași obiecte.",

@@ -4155,6 +4155,7 @@
         "The selectielijst category \"%s\" matches no selectielijst row.": "Категорія selectielijst \"%s\" не відповідає жодному рядку selectielijst.",
         "The selectielijst category in \"%s\" must be text.": "Категорія selectielijst у \"%s\" має бути текстом.",
         "File is locked by %s": "Файл заблоковано користувачем %s",
+        "Object is locked by %s": "Об'єкт заблоковано: %s",
         "Only a job that has stopped can be undone. This one is %s. Cancel it first, then undo what it managed to write.": "Скасувати можна лише зупинене завдання. Це завдання: %s. Спершу скасуйте його, потім відкотіть те, що воно встигло записати.",
         "The action %s is not reversible, so this job recorded nothing to go back to. Nothing was undone.": "Дія %s незворотна, тому це завдання не записало нічого, до чого можна повернутися. Нічого не скасовано.",
         "This job is already being undone by job %s. Read that one rather than starting a second reversal over the same objects.": "Це завдання вже відкочує завдання %s. Перегляньте його замість запуску другого відкату тих самих об'єктів.",

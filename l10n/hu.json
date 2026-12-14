@@ -4149,6 +4149,7 @@
         "The selectielijst category \"%s\" matches no selectielijst row.": "A(z) \"%s\" selectielijst-kategória egyetlen selectielijst-sorra sem illik.",
         "The selectielijst category in \"%s\" must be text.": "A(z) \"%s\" mezőben a selectielijst-kategóriának szövegnek kell lennie.",
         "File is locked by %s": "A fájlt zárolta: %s",
+        "Object is locked by %s": "Az objektumot zárolta: %s",
         "Only a job that has stopped can be undone. This one is %s. Cancel it first, then undo what it managed to write.": "Csak leállított feladat vonható vissza. Ez a feladat: %s. Előbb szakítsa meg, majd vonja vissza, amit már kiírt.",
         "The action %s is not reversible, so this job recorded nothing to go back to. Nothing was undone.": "A(z) %s művelet nem visszafordítható, így ez a feladat semmit sem rögzített, amihez vissza lehetne térni. Semmi sem lett visszavonva.",
         "This job is already being undone by job %s. Read that one rather than starting a second reversal over the same objects.": "Ezt a feladatot már visszavonja a(z) %s feladat. Azt nézze meg ahelyett, hogy második visszavonást indítana ugyanazokra az objektumokra.",

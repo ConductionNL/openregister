@@ -4149,6 +4149,7 @@
         "The selectielijst category \"%s\" matches no selectielijst row.": "A categoria de selectielijst \"%s\" não corresponde a nenhuma linha da selectielijst.",
         "The selectielijst category in \"%s\" must be text.": "A categoria de selectielijst em \"%s\" tem de ser texto.",
         "File is locked by %s": "O ficheiro está bloqueado por %s",
+        "Object is locked by %s": "O objeto está bloqueado por %s",
         "Only a job that has stopped can be undone. This one is %s. Cancel it first, then undo what it managed to write.": "Só uma tarefa parada pode ser anulada. Esta está %s. Cancele-a primeiro e depois anule o que chegou a escrever.",
         "The action %s is not reversible, so this job recorded nothing to go back to. Nothing was undone.": "A ação %s não é reversível, por isso esta tarefa não registou nada a que voltar. Nada foi anulado.",
         "This job is already being undone by job %s. Read that one rather than starting a second reversal over the same objects.": "Esta tarefa já está a ser anulada pela tarefa %s. Consulte essa em vez de iniciar uma segunda reversão sobre os mesmos objetos.",

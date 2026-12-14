@@ -4149,6 +4149,7 @@
         "The selectielijst category \"%s\" matches no selectielijst row.": "Selectielijst-luokka \"%s\" ei vastaa mitään selectielijst-riviä.",
         "The selectielijst category in \"%s\" must be text.": "Selectielijst-luokan kentässä \"%s\" on oltava tekstiä.",
         "File is locked by %s": "Tiedoston on lukinnut %s",
+        "Object is locked by %s": "Objekti on lukittu: %s",
         "Only a job that has stopped can be undone. This one is %s. Cancel it first, then undo what it managed to write.": "Vain pysäytetyn työn voi perua. Tämä on %s. Peruuta se ensin ja peru sitten se, mitä se ehti kirjoittaa.",
         "The action %s is not reversible, so this job recorded nothing to go back to. Nothing was undone.": "Toiminto %s ei ole peruttavissa, joten tämä työ ei tallentanut mitään, mihin palata. Mitään ei peruttu.",
         "This job is already being undone by job %s. Read that one rather than starting a second reversal over the same objects.": "Työ %s perii jo tätä työtä. Lue se sen sijaan, että aloittaisit toisen peruutuksen samoille objekteille.",

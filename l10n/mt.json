@@ -4155,6 +4155,7 @@
         "The selectielijst category \"%s\" matches no selectielijst row.": "Il-kategorija tas-selectielijst \"%s\" ma taqbel ma' ebda ringiela tas-selectielijst.",
         "The selectielijst category in \"%s\" must be text.": "Il-kategorija tas-selectielijst f'\"%s\" għandha tkun test.",
         "File is locked by %s": "Il-fajl huwa msakkar minn %s",
+        "Object is locked by %s": "L-oġġett huwa mblukkat minn %s",
         "Only a job that has stopped can be undone. This one is %s. Cancel it first, then undo what it managed to write.": "Xogħol li waqaf biss jista' jitreġġa' lura. Dan huwa %s. L-ewwel ikkanċellah, imbagħad reġġa' lura dak li laħaq kiteb.",
         "The action %s is not reversible, so this job recorded nothing to go back to. Nothing was undone.": "L-azzjoni %s mhijiex riversibbli, għalhekk dan ix-xogħol ma rreġistra xejn biex tmur lura għalih. Xejn ma treġġa' lura.",
         "This job is already being undone by job %s. Read that one rather than starting a second reversal over the same objects.": "Dan ix-xogħol diġà qed jitreġġa' lura mix-xogħol %s. Aqra dak minflok tibda treġġigħ lura ieħor fuq l-istess oġġetti.",

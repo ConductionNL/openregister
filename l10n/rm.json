@@ -4149,6 +4149,7 @@
         "The selectielijst category \"%s\" matches no selectielijst row.": "La categoria da la selectielijst \"%s\" na correspunda a nagina lingia da la selectielijst.",
         "The selectielijst category in \"%s\" must be text.": "La categoria da la selectielijst en \"%s\" sto esser text.",
         "File is locked by %s": "La datoteca è bloccada da %s",
+        "Object is locked by %s": "L'object è bloccà da %s",
         "Only a job that has stopped can be undone. This one is %s. Cancel it first, then undo what it managed to write.": "Mo ina lavur fermada po vegnir revocada. Questa è %s. Interrumpai ella l'emprim e revocai lura quai ch'ella ha gia scrit.",
         "The action %s is not reversible, so this job recorded nothing to go back to. Nothing was undone.": "L'acziun %s n'è betg reversibla, perquai n'ha questa lavur registrà nagut per turnar. Nagut n'è vegnì revocà.",
         "This job is already being undone by job %s. Read that one rather than starting a second reversal over the same objects.": "Questa lavur vegn gia revocada da la lavur %s. Leggi quella empè da cumenzar ina segunda revocaziun dals medems objects.",

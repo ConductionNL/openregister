@@ -4149,6 +4149,7 @@
         "The selectielijst category \"%s\" matches no selectielijst row.": "Die Selectielijst-Kategorie \"%s\" passt zu keiner Zeile der Selectielijst.",
         "The selectielijst category in \"%s\" must be text.": "Die Selectielijst-Kategorie in \"%s\" muss Text sein.",
         "File is locked by %s": "Datei ist gesperrt von %s",
+        "Object is locked by %s": "Objekt ist gesperrt von %s",
         "Only a job that has stopped can be undone. This one is %s. Cancel it first, then undo what it managed to write.": "Nur ein beendeter Auftrag kann rückgängig gemacht werden. Dieser ist %s. Brechen Sie ihn zuerst ab und machen Sie dann rückgängig, was er geschrieben hat.",
         "The action %s is not reversible, so this job recorded nothing to go back to. Nothing was undone.": "Die Aktion %s ist nicht umkehrbar, daher hat dieser Auftrag nichts aufgezeichnet, zu dem zurückgekehrt werden kann. Nichts wurde rückgängig gemacht.",
         "This job is already being undone by job %s. Read that one rather than starting a second reversal over the same objects.": "Dieser Auftrag wird bereits durch Auftrag %s rückgängig gemacht. Sehen Sie sich diesen an, statt eine zweite Rückabwicklung über dieselben Objekte zu starten.",

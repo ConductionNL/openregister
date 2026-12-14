@@ -4149,6 +4149,7 @@
         "The selectielijst category \"%s\" matches no selectielijst row.": "Η κατηγορία selectielijst \"%s\" δεν αντιστοιχεί σε καμία γραμμή του selectielijst.",
         "The selectielijst category in \"%s\" must be text.": "Η κατηγορία selectielijst στο \"%s\" πρέπει να είναι κείμενο.",
         "File is locked by %s": "Το αρχείο είναι κλειδωμένο από %s",
+        "Object is locked by %s": "Το αντικείμενο είναι κλειδωμένο από %s",
         "Only a job that has stopped can be undone. This one is %s. Cancel it first, then undo what it managed to write.": "Μόνο μια σταματημένη εργασία μπορεί να αναιρεθεί. Αυτή είναι %s. Ακυρώστε την πρώτα και μετά αναιρέστε ό,τι πρόλαβε να γράψει.",
         "The action %s is not reversible, so this job recorded nothing to go back to. Nothing was undone.": "Η ενέργεια %s δεν είναι αναστρέψιμη, οπότε αυτή η εργασία δεν κατέγραψε τίποτα για επιστροφή. Τίποτα δεν αναιρέθηκε.",
         "This job is already being undone by job %s. Read that one rather than starting a second reversal over the same objects.": "Αυτή η εργασία αναιρείται ήδη από την εργασία %s. Δείτε εκείνη αντί να ξεκινήσετε δεύτερη αναίρεση στα ίδια αντικείμενα.",

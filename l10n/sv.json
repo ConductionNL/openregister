@@ -4149,6 +4149,7 @@
         "The selectielijst category \"%s\" matches no selectielijst row.": "Selectielijst-kategorin \"%s\" matchar ingen rad i selectielijst.",
         "The selectielijst category in \"%s\" must be text.": "Selectielijst-kategorin i \"%s\" måste vara text.",
         "File is locked by %s": "Filen är låst av %s",
+        "Object is locked by %s": "Objektet är låst av %s",
         "Only a job that has stopped can be undone. This one is %s. Cancel it first, then undo what it managed to write.": "Bara ett stoppat jobb kan ångras. Det här är %s. Avbryt det först och ångra sedan det det hann skriva.",
         "The action %s is not reversible, so this job recorded nothing to go back to. Nothing was undone.": "Åtgärden %s går inte att ångra, så det här jobbet registrerade inget att gå tillbaka till. Inget ångrades.",
         "This job is already being undone by job %s. Read that one rather than starting a second reversal over the same objects.": "Det här jobbet ångras redan av jobb %s. Läs det i stället för att starta en andra återställning över samma objekt.",

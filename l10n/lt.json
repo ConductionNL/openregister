@@ -4152,6 +4152,7 @@
         "The selectielijst category \"%s\" matches no selectielijst row.": "Selectielijst kategorija \"%s\" neatitinka jokios selectielijst eilutės.",
         "The selectielijst category in \"%s\" must be text.": "Selectielijst kategorija lauke \"%s\" turi būti tekstas.",
         "File is locked by %s": "Failą užrakino %s",
+        "Object is locked by %s": "Objektas užrakintas: %s",
         "Only a job that has stopped can be undone. This one is %s. Cancel it first, then undo what it managed to write.": "Atšaukti galima tik sustabdytą užduotį. Ši yra %s. Pirmiausia ją atšaukite, tada atšaukite tai, ką ji spėjo įrašyti.",
         "The action %s is not reversible, so this job recorded nothing to go back to. Nothing was undone.": "Veiksmas %s negrįžtamas, todėl ši užduotis neįrašė nieko, į ką būtų galima grįžti. Niekas neatšaukta.",
         "This job is already being undone by job %s. Read that one rather than starting a second reversal over the same objects.": "Šią užduotį jau atšaukia užduotis %s. Peržiūrėkite ją, užuot pradėję antrą tų pačių objektų atšaukimą.",
