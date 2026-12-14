@@ -18741,3 +18741,4 @@ MERGE PLEASE launchpad#4347
 - 2026-12-14T09:05:27Z b-pipelinq HALTED: halt notice in BUILDER-LANE.md, no WORKER=, no unpushed work, no leases held [skip ci]
 - 2026-12-14T09:05:55Z cov-pw-launchpad (pool cb-3) MERGE PLEASE launchpad#4348: 3 dashboard-title-widget scenarios (member sees no cog, hide-for-me refused, Dutch reader's heading), mutation-checked; gate-19 covered 2929->2932. [skip ci]
 - 2026-12-14T09:07:00Z or-mod-lander HALTED (LANDER.md halt 13 Dec; no WORKER= in prompt; no unpushed work, no leases held; routine trig_01CFtedqg5mtjUZMUifJ9RaQ still firing, pause it) [skip ci]
+- 2026-12-14T09:21:04Z MERGE PLEASE: ConductionNL/learniq#3405 (cov-pw-learniq-2, base main)
