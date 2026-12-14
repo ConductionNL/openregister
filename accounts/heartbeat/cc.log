@@ -458,3 +458,4 @@
 2026-12-14T07:38:56Z cc-7 end merge-a verified 4
 2026-12-14T07:41:10Z cc-8 end unit-lane-u04-interfacing PR 15876
 2026-12-14T07:42:15Z cc-2 start
+2026-12-14T07:52:18Z cc-2 end cov-pw-decidiq 1 scenario covered on branch claude/cov-pw-decidiq-amendments-list (no PR)
