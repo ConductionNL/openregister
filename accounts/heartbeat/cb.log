@@ -178,3 +178,4 @@
 2026-12-14T01:21:07Z cb-8 start
 2026-12-14T01:21:46Z cb-8 end perf-lean still waiting on Ruben (FOR-RUBEN 17:30:45Z)
 2026-12-14T01:21:46Z cb-8 end perf-read still waiting on Ruben (FOR-RUBEN 17:30:45Z)
+2026-12-14T01:24:51Z cb-8 end perf-thematiq-d1 re-measured locally, nothing left in thematiq; NOTE to bench (OCS-APIRequest header)
