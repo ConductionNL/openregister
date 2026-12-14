@@ -3482,7 +3482,7 @@ Service/ScheduledReportService.php,693,Service,Configuration,Configuration/Servi
 Service/Schema/MigrationPlanResult.php,30,Service,Service,Service/Schema/MigrationPlanResult.php,0,,Core
 Service/Schema/PropertyConversionService.php,132,Service,Service,Service/Schema/PropertyConversionService.php,0,,Core
 Service/Schema/PropertyDefinitionPair.php,26,Service,Service,Service/Schema/PropertyDefinitionPair.php,0,,Core
-Service/Schema/SchemaChangeSet.php,39,Service,Service,Service/Schema/SchemaChangeSet.php,0,431,Core
+Service/Schema/SchemaChangeSet.php,39,Service,Service,Service/Schema/SchemaChangeSet.php,0,431,Kernel
 Service/Schema/SchemaDiffRun.php,79,Service,Service,Service/Schema/SchemaDiffRun.php,0,,Core
 Service/Schema/SchemaDiffService.php,227,Service,Service,Service/Schema/SchemaDiffService.php,0,95,Core
 Service/Schema/SchemaMigrationPlanner.php,233,Service,Service,Service/Schema/SchemaMigrationPlanner.php,0,92,Core
@@ -5202,7 +5202,7 @@ Service/Lifecycle/TransitionActor.php,,Service,,,,,Kernel
 Service/Lifecycle/TransitionMove.php,,Service,,,,,Kernel
 Service/Flow/Timer/EscalationNotice.php,,Service,,,,,Processes
 Service/Flow/Timer/TimerFiring.php,,Service,,,,,Processes
-Service/Security/SafeFetchUrl.php,,Service,,,,,Core
+Service/Security/SafeFetchUrl.php,,Service,,,,,Kernel
 Service/Capability/ToolReachLevels.php,,Service,,,,,Integrations
 Db/AuditTrail/ObjectAuditEvent.php,,Db,,,,,Kernel
 Db/AuditTrail/ObjectAuditEventOptions.php,,Db,,,,,Kernel
@@ -5216,7 +5216,7 @@ Kernel/Contracts/AdminSettingDelegation.php,,Kernel,,,,,Kernel
 Kernel/Contracts/SystemAuditLineInterface.php,,Kernel,,,,,Kernel
 Controller/Support/SearchTrailControllerServices.php,,Controller,,,,,Compliance
 Controller/Support/XwikiLinksControllerServices.php,,Controller,,,,,Integrations
-Service/Configuration/AppSettingsAccess.php,,Service,,,,,Core
+Service/Configuration/AppSettingsAccess.php,,Service,,,,,Kernel
 BackgroundJob/Support/DeferredObjectEventActor.php,,BackgroundJob,,,,,Core
 BackgroundJob/Support/DeferredObjectEventLookup.php,,BackgroundJob,,,,,Core
 BackgroundJob/Support/DeferredObjectEventPlatform.php,,BackgroundJob,,,,,Core
@@ -5983,3 +5983,6 @@ Service/TimeCapture.php,,Service,,,,,Integrations
 Kernel/Contracts/Core/ObjectFilesInterface.php,,Kernel,,,,,Core
 Kernel/Contracts/Core/AccessLinkSubjectInterface.php,,Kernel,,,,,Core
 Service/Object/PermissionCheckOptions.php,,Service,,,,,Kernel
+Service/Schema/IncomingDefinition.php,,Service,,,,,Kernel
+Service/Schema/SchemaChangeRecord.php,,Service,,,,,Kernel
+Db/Schema/VocabularyEntries.php,,Db,,,,,Kernel
