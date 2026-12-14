@@ -546,4 +546,5 @@
 2026-12-14T13:15:18Z cb-7 end coordinator decided portaliq design call, main-green-portaliq lane, health
 2026-12-14T13:17:10Z cb-7 end merge-b VERIFIED portaliq#4536-#4541
 2026-12-14T13:20:42Z cb-7 end merge-a nothing new
+2026-12-14T13:24:16Z cb-6 end cov-pw-learniq-2 learniq#3410 merged (2 scenarios)
 2026-12-14T13:21:12Z cb-8 start
