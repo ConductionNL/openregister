@@ -17861,3 +17861,4 @@ MERGE PLEASE integriq#4827
 - 2026-12-14T02:36Z or-mod-builder B3 HALTED: no WORKER= in prompt; no unpushed work, no leases held [skip ci]
 - 2026-12-14T02:36Z or-mod-lander HALTED (wave5/LANDER.md halt, no WORKER=; nothing landed, no lease held) [skip ci]
 - 2026-12-14T02:37:16Z b-opencatalogi (cloud builder APP=opencatalogi acct5, routine trig_01HeULTmPVNeDqg1M4dBAE2A) HALTED (BUILDER-LANE.md halt notice 13 Dec; no WORKER=; nothing unpushed, no lease held, no work started; routine still firing, pause it) [skip ci]
+- 2026-12-14T02:38:15Z helper-planninq-2 (cloud helper lane H=2 APP=planninq clyde, routine trig_01GrxweH5DiT1BBtZkgLuVWD) HALTED (HELPER-LANE.md halt notice 13 Dec; no WORKER=; nothing unpushed, no lease held, no work started; planninq continues as build-planninq in accounts/LANES.tsv; routine paused by this run) [skip ci]
