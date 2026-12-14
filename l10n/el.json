@@ -1,5 +1,7 @@
 {
     "translations": {
+        "What crosses must be a list of: %s": "Αυτό που διαβιβάζεται πρέπει να είναι λίστα από: %s",
+        "Unknown part of an object to share; known parts are: %s": "Άγνωστο μέρος αντικειμένου προς κοινή χρήση· τα γνωστά μέρη είναι: %s",
         "A deny names a verb such as \"read\" for each list of principals": "Μια απαγόρευση ορίζει μια ενέργεια όπως \"read\" για κάθε λίστα υποκειμένων",
         "The deny of \"%s\" reaches the owner through \"%s\": a record keeps the person who manages it. Deny the groups or accounts to keep out instead.": "Η απαγόρευση για \"%s\" φτάνει στον κάτοχο μέσω \"%s\": μια εγγραφή διατηρεί το πρόσωπο που τη διαχειρίζεται. Απαγορεύστε αντ' αυτού τις ομάδες ή τους λογαριασμούς που πρέπει να μείνουν έξω.",
         "Could not read that expiry date": "Δεν ήταν δυνατή η ανάγνωση αυτής της ημερομηνίας λήξης",

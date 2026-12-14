@@ -1,5 +1,7 @@
 {
     "translations": {
+        "What crosses must be a list of: %s": "Perduodamas turinys turi būti sąrašas iš: %s",
+        "Unknown part of an object to share; known parts are: %s": "Nežinoma bendrinamo objekto dalis; žinomos dalys: %s",
         "A deny names a verb such as \"read\" for each list of principals": "Draudimas kiekvienam subjektų sąrašui nurodo veiksmą, pvz., \"read\"",
         "The deny of \"%s\" reaches the owner through \"%s\": a record keeps the person who manages it. Deny the groups or accounts to keep out instead.": "\"%s\" draudimas per \"%s\" paliečia savininką: įrašas išlaiko jį tvarkantį asmenį. Vietoj to uždrauskite grupes ar paskyras, kurias reikia palikti už ribų.",
         "Could not read that expiry date": "Nepavyko perskaityti šios galiojimo pabaigos datos",

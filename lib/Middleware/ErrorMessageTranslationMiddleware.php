@@ -335,6 +335,8 @@ class ErrorMessageTranslationMiddleware extends Middleware {
 		'The deny of "%s" must be a list of principals',
 		'The deny of "%s" names a principal that is not a name',
 		'The deny of "%s" reaches the owner through "%s": a record keeps the person who manages it. Deny the groups or accounts to keep out instead.',
+		'What crosses must be a list of: %s',
+		'Unknown part of an object to share; known parts are: %s',
 		'durationMinutes must be a whole number from %s to %s',
 		\OCA\OpenRegister\Exception\ObjectStateMarker::ARCHIVED_TEMPLATE,
 		\OCA\OpenRegister\Exception\ObjectStateMarker::FROZEN_ON_STATE_TEMPLATE,

@@ -1,5 +1,7 @@
 {
     "translations": {
+        "What crosses must be a list of: %s": "То, что передаётся, должно быть списком из: %s",
+        "Unknown part of an object to share; known parts are: %s": "Неизвестная часть объекта для общего доступа; известные части: %s",
         "A deny names a verb such as \"read\" for each list of principals": "Запрет называет действие, например \"read\", для каждого списка субъектов",
         "The deny of \"%s\" reaches the owner through \"%s\": a record keeps the person who manages it. Deny the groups or accounts to keep out instead.": "Запрет \"%s\" затрагивает владельца через \"%s\": запись сохраняет человека, который ею управляет. Вместо этого запретите группы или учётные записи, которые нужно не допускать.",
         "Could not read that expiry date": "Не удалось прочитать эту дату окончания срока",
