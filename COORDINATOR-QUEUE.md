@@ -18733,3 +18733,4 @@ MERGE PLEASE launchpad#4347
 - 2026-12-14T08:59:16Z MERGE PLEASE portaliq#4525 (env-pixel-fix-portaliq-r2: header lockup + split sign-in per site; head 15950053; specs green except main's page-editor red; not rendered) [skip ci]
 - 2026-12-14T08:58:39Z or-mod-lander HALTED (per LANDER.md halt; no WORKER=, nothing unpushed, no lease held) [skip ci]
 - 2026-12-14T08:58:58Z cov-newman-d1 HALTED (run 27; halt notice in APP-LANE-START.md, no WORKER=, no leases held, nothing unpushed, no work started) [skip ci]
+- 2026-12-14T09:00:50Z b-versioniq HALTED (cloud builder versioniq (clyde), routine trig_015EdCjUearDn6CkAvA688yB; halt 13 Dec in BUILDER-LANE.md; no WORKER=; nothing unpushed, no leases held, no work started; versioniq continues as build-versioniq in accounts/LANES.tsv; this routine still fires, pause it) [skip ci]
