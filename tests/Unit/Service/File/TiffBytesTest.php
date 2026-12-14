@@ -23,6 +23,7 @@ use PHPUnit\Framework\TestCase;
  * @spec openspec/specs/image-anonymisation/spec.md#requirement-decided-regions-are-burned-into-the-pixels-req-ais-003
  */
 #[CoversClass(TiffBytes::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Service\File\ImageRegionNotBurnableException::class)]
 final class TiffBytesTest extends TestCase {
 
 	public function testLittleEndianHeaderReadsLeastSignificantByteFirst(): void {

@@ -77,10 +77,6 @@ final class UserTaskAgentRequest {
 	 *
 	 * @return void
 	 *
-	 * @SuppressWarnings(PHPMD.StaticAccess) `PrincipalReference::listFrom()` is
-	 * a named constructor on a value object, which this rule cannot tell apart
-	 * from a static call into a service.
-	 *
 	 * @spec openspec/changes/flow-typed-principals/specs/flow-typed-principals/spec.md
 	 */
 	public function ask(UserTaskStep $step, Task $task): void {
@@ -88,44 +84,105 @@ final class UserTaskAgentRequest {
 			return;
 		}
 
-		$config  = $step->config;
-		$context = $step->context;
+		$event = self::event(step: $step, task: $task);
+		if ($event !== null) {
+			$this->events->dispatchTyped($event);
+		}
 
-		$agent = null;
-		foreach (PrincipalReference::listFrom(value: ($config['assignee'] ?? null)) as $reference) {
+	}//end ask()
+
+	/**
+	 * The event that asks the step's first agent assignee for its turn, or null when no assignee is an agent.
+	 *
+	 * @param UserTaskStep $step The step configuration and run context.
+	 * @param Task         $task The task just created.
+	 *
+	 * @return AgentRunRequestedEvent|null The event.
+	 */
+	private static function event(UserTaskStep $step, Task $task): ?AgentRunRequestedEvent {
+		$agent = self::firstAgent(assignee: ($step->config['assignee'] ?? null));
+		if ($agent === null) {
+			return null;
+		}
+
+		return new AgentRunRequestedEvent(
+			subject: self::subject(config: $step->config, task: $task),
+			instruction: self::instruction(config: $step->config, agent: $agent),
+			dispatch: self::dispatch(config: $step->config, context: $step->context)
+		);
+	}//end event()
+
+	/**
+	 * The first agent among a step's assignees, or null when none is an agent.
+	 *
+	 * @param mixed $assignee The step's `assignee` setting.
+	 *
+	 * @return PrincipalReference|null The agent.
+	 *
+	 * @SuppressWarnings(PHPMD.StaticAccess) `PrincipalReference::listFrom()` is
+	 * a named constructor on a value object, which this rule cannot tell apart
+	 * from a static call into a service.
+	 */
+	private static function firstAgent(mixed $assignee): ?PrincipalReference {
+		foreach (PrincipalReference::listFrom(value: $assignee) as $reference) {
 			if ($reference->type === AgentPrincipalResolver::TYPE) {
-				$agent = $reference;
-				break;
+				return $reference;
 			}
 		}
 
-		if ($agent === null) {
-			return;
-		}
+		return null;
+	}//end firstAgent()
 
-		$this->events->dispatchTyped(
-			new AgentRunRequestedEvent(
-				subject: new ObjectRef(
-					register: trim((string)($config['subjectRegister'] ?? '')),
-					schema: trim((string)($config['subjectSchema'] ?? '')),
-					id: (string)$task->getUuid()
-				),
-				instruction: new AgentRunInstruction(
-					agent: $agent->id,
-					skill: ($config['skill'] ?? null),
-					// A person gets fields to fill in; an agent gets a prompt. An
-					// agent asked nothing at all cannot know what the step wanted,
-					// so the title stands in rather than an empty string.
-					prompt: trim((string)($config['prompt'] ?? ($config['title'] ?? ''))),
-					resultField: trim((string)($config['outcomeKey'] ?? ''))
-				),
-				dispatch: new AgentRunDispatch(
-					requiresApproval: (bool)($config['requiresApproval'] ?? false),
-					mode: trim((string)($config['mode'] ?? 'task')),
-					flowName: trim((string)($context['flowName'] ?? ''))
-				)
-			)
+	/**
+	 * The object the agent works on: the task just created, in the step's subject register and schema.
+	 *
+	 * @param array<string, mixed> $config The step configuration.
+	 * @param Task                 $task   The task just created.
+	 *
+	 * @return ObjectRef The subject.
+	 */
+	private static function subject(array $config, Task $task): ObjectRef {
+		return new ObjectRef(
+			register: trim((string)($config['subjectRegister'] ?? '')),
+			schema: trim((string)($config['subjectSchema'] ?? '')),
+			id: (string)$task->getUuid()
 		);
+	}//end subject()
 
-	}//end ask()
+	/**
+	 * What the agent is asked to do.
+	 *
+	 * A person gets fields to fill in; an agent gets a prompt. An agent asked
+	 * nothing at all cannot know what the step wanted, so the title stands in
+	 * rather than an empty string.
+	 *
+	 * @param array<string, mixed> $config The step configuration.
+	 * @param PrincipalReference   $agent  The agent asked.
+	 *
+	 * @return AgentRunInstruction The instruction.
+	 */
+	private static function instruction(array $config, PrincipalReference $agent): AgentRunInstruction {
+		return new AgentRunInstruction(
+			agent: $agent->id,
+			skill: ($config['skill'] ?? null),
+			prompt: trim((string)($config['prompt'] ?? ($config['title'] ?? ''))),
+			resultField: trim((string)($config['outcomeKey'] ?? ''))
+		);
+	}//end instruction()
+
+	/**
+	 * How the run is released: approval, mode and the flow it belongs to.
+	 *
+	 * @param array<string, mixed> $config  The step configuration.
+	 * @param array<string, mixed> $context The run context.
+	 *
+	 * @return AgentRunDispatch The dispatch settings.
+	 */
+	private static function dispatch(array $config, array $context): AgentRunDispatch {
+		return new AgentRunDispatch(
+			requiresApproval: (bool)($config['requiresApproval'] ?? false),
+			mode: trim((string)($config['mode'] ?? 'task')),
+			flowName: trim((string)($context['flowName'] ?? ''))
+		);
+	}//end dispatch()
 }//end class

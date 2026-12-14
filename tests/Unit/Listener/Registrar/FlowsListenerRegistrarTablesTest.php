@@ -71,12 +71,33 @@ class FlowsListenerRegistrarTablesTest extends TestCase
         $this->assertSame(1, count(array_keys($wired, self::TABLE_DELETED.' -> '.TablesTableDeletedListener::class, true)));
     }
 
-    public function testWithoutTablesNothingListensForIt(): void
+    public function testWithoutTablesTheListenerIsWiredByNameWithoutLoadingTheEvent(): void
     {
-        $with    = $this->wired(tablesInstalled: true);
-        $without = $this->wired(tablesInstalled: false);
+        $asked = 0;
+        FunctionShadow::override(
+            'class_exists',
+            static function (array $args, callable $real) use (&$asked): bool {
+                if ($args[0] === self::TABLE_DELETED) {
+                    $asked++;
+                    return false;
+                }
 
-        $this->assertNotContains(self::TABLE_DELETED.' -> '.TablesTableDeletedListener::class, $without);
-        $this->assertSame(array_values(array_diff($with, [self::TABLE_DELETED.' -> '.TablesTableDeletedListener::class])), $without);
+                return $real(...$args);
+            }
+        );
+
+        $wired   = [];
+        $context = $this->createMock(IRegistrationContext::class);
+        $context->method('registerEventListener')->willReturnCallback(
+            static function (string $event, string $listener) use (&$wired): void {
+                $wired[] = $event.' -> '.$listener;
+            }
+        );
+
+        FlowsListenerRegistrar::register($context);
+
+        // Without Tables the event is never dispatched, so the listener never runs.
+        $this->assertSame(0, $asked, 'registration does not look up the Tables event class');
+        $this->assertContains(self::TABLE_DELETED.' -> '.TablesTableDeletedListener::class, $wired);
     }
 }
