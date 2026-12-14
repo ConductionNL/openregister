@@ -1,1 +1,1 @@
-2026-12-14T02:36:38Z cc-6 keepiq#2227 now 3 tests/5 scenarios, MERGE PLEASE (protected ref). Finding: received copy still shows the Share button in the sidebar though server refuses re-share (spec: recipient may not re-share) - UI gap, not fixed. Next: group sharing, share requests, delegation UI scenarios of user-sharing
+2026-12-14T04:30:44Z cx-5 keepiq#2228 (bug fix + 8 scenarios) #2230 (2 scenarios), MERGE PLEASE; next in secrets: owner-deletes, types, TOTP
