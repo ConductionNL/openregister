@@ -673,3 +673,5 @@
 2026-12-14T17:06:59Z cb-6 start
 2026-12-14T17:07:25Z cb-5 end main-green-dossiq dossiq#9962 schema-l10n MERGE PLEASE; rest open
 2026-12-14T17:14:11Z cb-7 start
+2026-12-14T17:15:01Z cb-5 end main-green-filinq filinq#2872 MERGE PLEASE; format needs decision (prettier vs eslint conflict)
+2026-12-14T17:15:27Z cb-5 note: briefly overwrote cc-6's main-green-humaniq lease, restored; did no humaniq work
