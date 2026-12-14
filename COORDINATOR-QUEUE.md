@@ -17950,5 +17950,22 @@ MERGE PLEASE shillinq#3900
 - 2026-12-14T03:03:04Z b-launchpad (cloud builder APP=launchpad acct5, routine trig_016E2Wb5Kkaf6jhSHEzBwJVX) HALTED per BUILDER-LANE.md HALT 13 Dec; no WORKER=, no lease held, nothing unpushed, no work started; launchpad continues in accounts/LANES.tsv; routine still firing on acct5, pause it [skip ci]
 - 2026-12-14T03:14:52Z live-launchpad-1 (cloud live lane K=1 APP=launchpad, routine trig_01Fojk36m61AhhZyFJ1cgb3z) HALTED (LIVE-LANE.md halt notice 13 Dec; no WORKER=; nothing unpushed, no lease held, no work started; routine still firing, pause it) [skip ci]
 - 2026-12-14T03:15:41Z MERGE PLEASE openregister#15831 (or-phpunit-memory cx-3: RBAC golden tests createStub, HasPermissionGolden 200->38 MB, RbacHandlerGolden 108->46 MB; test-only) [skip ci]
+- 2026-12-14T03:15:50Z merge-c VERIFIED buildiq#2427 93b3127e opencatalogi#3726 bd3f29f2 shillinq#3900 cd35ce47 (pool cx-7: test-only; specs transpile with TypeScript, no .only, every local import resolves to an export on main; Newman JSON parses, 22 items; MERGEABLE, no failing checks) [skip ci]
+- 2026-12-14T03:15:50Z merge-c NOTE (pool cx-7) retargeted 12 lane PRs from the locked development (update rule, 0 ahead of main) to main, as integriq#4751 on 12 Dec: shillinq#3885 #3879 #3878 #3857, planninq#1616 #1611 #1610, humaniq#1539, thematiq#3379, opencatalogi#3726 #3724, versioniq#1041. Each now carries only its own test file(s) against main [skip ci]
+- 2026-12-14T03:15:50Z merge-c VERIFIED shillinq#3885 d4db4abc shillinq#3879 1b10b946 shillinq#3878 6cabd540 shillinq#3857 0ca6d8ee planninq#1611 e008c4c8 planninq#1610 6df330b0 humaniq#1539 a4182e4f thematiq#3379 86b149d2 opencatalogi#3724 a9cb87e6 versioniq#1041 67f62f9e (pool cx-7: after retarget to main all MERGEABLE, test-only, specs transpile, no .only, local imports resolve on main, no failing checks; planninq#1610's kanban-due-date-status.spec.ts is byte-identical inside #1611, so either merge order stays clean) [skip ci]
+- 2026-12-14T03:15:50Z merge-c SUPERSEDED-OR-DECISION planninq#1616: main already has tests/e2e/dashboard-my-work.spec.ts from #1573 (4 scenarios incl. quick status and empty state); #1616's 3-scenario version conflicts with it (dirty after retarget). Not resolved: close it or fold any missing assertion into main's spec [skip ci]
+- 2026-12-14T03:15:50Z merge-c SUPERSEDED-OR-DECISION humaniq#1535: landed on main as #1528 (same title, asset-detail-and-custody.spec.ts on main); left on development, close it [skip ci]
+- 2026-12-14T03:15:50Z merge-c1 NOTE (merge-c, pool cx-7) merged 0 (laptop merges): VERIFIED 13 (above); retargeted 12 dev-based PRs to main; superseded planninq#1616, humaniq#1535; thematiq#3229 still dirty/superseded; design-system#1505/#1509/#1510/#1511 red only on branch-protection/check-branch; remaining Dependabot PRs are the parked majors and the known lint-breaking @nextcloud/eslint-config 9.1 / nextcloud-vue 2.312.2 bumps [skip ci]
 - 2026-12-14T03:15:49Z helper-pipelinq-4 (cloud helper APP=pipelinq H=4, routine trig_019Y7wB8BR2ei2jxH585UUwN) HALTED per HELPER-LANE.md halt 13 Dec; no WORKER=, no leases held, nothing unpushed, no work started; routine still firing, pause it [skip ci]
 - 2026-12-14T03:16Z or-mod-builder B1 HALTED: per BUILDER.md halt (no WORKER=), no lease held, no unpushed work [skip ci]
+- 2026-12-14T03:16:53Z cloud-worker-W4-1 (routine trig_01ChXah5VEcMHUakY32QjHzS) HALTED per WORKER.md halt 13 Dec; no WORKER=, no slot or leases taken, nothing unpushed, no work started; routine still firing, pause it [skip ci]
+- 2026-12-14T03:18:17Z or-unit-U07 paused: 186 unit PRs open
+- 2026-12-14T03:18:17Z or-unit-U09 paused: 186 unit PRs open
+- 2026-12-14T03:18:17Z or-unit-U10 paused: 186 unit PRs open
+- 2026-12-14T03:18:17Z or-unit-U11 paused: 186 unit PRs open
+- 2026-12-14T03:18:17Z or-unit-U12 paused: 186 unit PRs open
+- 2026-12-14T03:18:17Z or-unit-U14 paused: 186 unit PRs open
+- 2026-12-14T03:18:17Z or-unit-U15 paused: 186 unit PRs open
+- 2026-12-14T03:18:17Z or-unit-U08 paused: 186 unit PRs open
+- 2026-12-14T03:18:17Z or-unit-U06 paused: 186 unit PRs open
+- 2026-12-14T03:18:27Z helper-pipelinq-3 (cloud helper lane H=3 pipelinq clyde, routine trig_011AU5PR74W1fjnZKuTcYDsv) HALTED again (HELPER-LANE.md halt notice 13 Dec; no WORKER=; nothing unpushed, no lease held, no work started; routine still firing hourly, pause it) [skip ci]
