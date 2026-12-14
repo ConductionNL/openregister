@@ -664,4 +664,15 @@
 2026-12-14T16:48:39Z cb-8 end env-keepiq-share-sender 1.2-1.4+2.2 done, next 2.1
 2026-12-14T16:50:33Z cb-7 end new-unit-bounds .github#1062 openregister#15928 finished; run end
 2026-12-14T16:53:04Z cb-4 start
+2026-12-14T17:03:28Z cb-4 end main-green-buildiq PRs #2438 #2439 opened, rest open
 2026-12-14T16:59:55Z cb-5 start
+2026-12-14T17:04:02Z cb-5 end main-green-decidiq decidiq#3030 schema-l10n MERGE PLEASE; rest open
+2026-12-14T17:05:02Z cb-8 end merge-b dossiq dependabot x6 verified
+2026-12-14T17:05:27Z cb-5 end env-thematiq-hex-close waiting on design-system hex-close merge
+2026-12-14T17:06:36Z cb-4 end main-green-buildiq PRs 2438-2441 opened, rest open
+2026-12-14T17:06:59Z cb-6 start
+2026-12-14T17:07:25Z cb-5 end main-green-dossiq dossiq#9962 schema-l10n MERGE PLEASE; rest open
+2026-12-14T17:14:11Z cb-7 start
+2026-12-14T17:15:01Z cb-5 end main-green-filinq filinq#2872 MERGE PLEASE; format needs decision (prettier vs eslint conflict)
+2026-12-14T17:15:27Z cb-5 note: briefly overwrote cc-6's main-green-humaniq lease, restored; did no humaniq work
+2026-12-14T17:15:41Z cb-7 end coordinator note+decided+health written
