@@ -295,3 +295,4 @@
 2026-12-14T05:46:26Z cb-8 end or-phpunit-memory duplicate of #15847, closed #15851; shards measured under 2G
 2026-12-14T05:46:11Z cb-3 start
 2026-12-14T05:47:08Z cb-8 end merge-a VERIFIED openregister#15847
+2026-12-14T05:48:26Z cb-8 end merge-c VERIFIED shillinq#3905 planninq#1619
