@@ -1,1 +1,1 @@
-2026-12-14T01:39:22Z cb-2 cov-unit-openregister: not started; two prior passes (cb-4, cx-5) found nothing measurable without pcov, no new gaps file since; released for another worker
+2026-12-14T03:43:30Z cx-5 measured with pcov (route found: apt php8.3-pcov); bare local bootstrap skews gaps (DBAL stubs), next run measures inside NC34 copy; no PR

@@ -1,1 +1,1 @@
-2026-12-14T02:10:06Z cx-3 18 scenarios in 3 PRs (shillinq#3889 #3890 #3891), merges queued
+2026-12-14T03:45:06Z cb-1 stack up (NC34+OR+shillinq, sqlite, php -S) works; branch app-lane/cov-pw-shillinq-3/dunning-ladder-override-ui pushed (2 form tests + 1 fixme); finding: shillinq override form lacks required 'overrides' field so an override cannot be saved from the UI; 0 scenarios newly covered; next: dunning-run detail / btw-filing specs
