@@ -95,14 +95,14 @@ is written. When redaction cannot be established, the line SHALL be
 dropped and a counter SHALL record the drop.
 
 #### Scenario: a token never reaches the log
-@e2e exclude a server-side rule (computation, validation, authorisation or storage) with no screen of its own
+@e2e exclude a server log line; Nextcloud's log is not shown on a page
 
 - **GIVEN** a request carrying a bearer token that fails
 - **WHEN** the failure is logged
 - **THEN** the line names the organisation and holds no part of the token
 
 #### Scenario: an unredactable line is dropped and counted
-@e2e exclude a server-side rule (computation, validation, authorisation or storage) with no screen of its own
+@e2e exclude a server log line and an internal counter; neither is shown on a page
 
 - **GIVEN** a log payload the redactor cannot establish as clean
 - **WHEN** it is written

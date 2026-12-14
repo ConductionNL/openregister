@@ -65,8 +65,8 @@ class LeanPreflightTest extends TestCase {
 	public static function refusals(): array {
 		$base = self::config();
 		return [
-			'flag absent'       => [array_diff_key($base, [LeanPreflight::SYSTEM_FLAG => 1]), self::VERSION, 'localhost', self::BASE, 'flag off'],
-			'flag not true'     => [[LeanPreflight::SYSTEM_FLAG => 'yes'] + $base, self::VERSION, 'localhost', self::BASE, 'flag off'],
+			'flag absent'       => [array_diff_key($base, [LeanPreflight::SYSTEM_FLAG => 1]), self::VERSION, 'localhost', self::BASE, 'lean_boot off'],
+			'flag not true'     => [[LeanPreflight::SYSTEM_FLAG => 'yes'] + $base, self::VERSION, 'localhost', self::BASE, 'lean_boot off'],
 			'not installed'     => [['installed' => false] + $base, self::VERSION, 'localhost', self::BASE, 'not installed or in maintenance'],
 			'maintenance'       => [['maintenance' => true] + $base, self::VERSION, 'localhost', self::BASE, 'not installed or in maintenance'],
 			'other major'       => [['version' => '35.0.0.1'] + $base, [35, 0, 0, 1], 'localhost', self::BASE, 'unsupported Nextcloud version'],
