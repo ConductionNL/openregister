@@ -170,3 +170,4 @@ measure-redaction-residual-leak	12	app-lanes/prompts/measure-redaction-residual-
 measure-agent-budget-concurrency	12	app-lanes/prompts/measure-agent-budget-concurrency.md	LANE=measure-agent-budget-concurrency	opus
 env-pixel-fix-launchpad-r3	12	app-lanes/prompts/env-pixel-fix-launchpad-r3.md	LANE=env-pixel-fix-launchpad-r3	any
 env-pixel-fix-thematiq-r3	12	app-lanes/prompts/env-pixel-fix-thematiq-r3.md	LANE=env-pixel-fix-thematiq-r3	any
+env-provisioning-specs	20	app-lanes/prompts/env-provisioning-specs.md	LANE=env-provisioning-specs	opus
