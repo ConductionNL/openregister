@@ -1,1 +1,1 @@
-2026-12-14T14:48:28Z cb-8 root cause = guzzle audit (composer install succeeds); fix = cb-7's 16 lock PRs; waits on merge to re-run
+2026-12-14T15:22:19Z cb-8 keepiq main verified (Security composer success, gate-4 PASS) after guzzle merge; dossiq run queued
