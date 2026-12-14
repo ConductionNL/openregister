@@ -18456,3 +18456,4 @@ MERGE PLEASE portaliq#4520 (cc-4, supersedes #4518 #4519)
 - 2026-12-14T05:59:08Z cov-newman-d1 HALTED (run 24; halt notice in APP-LANE-START.md, no WORKER=, no leases held, nothing unpushed, no work started) [skip ci]
 - 2026-12-14T05:58:43Z or-mod-lander HALTED: per wave5/LANDER.md halt notice (no WORKER=); nothing landed, no unpushed work, no leases held [skip ci]
 - 2026-12-14T06:00:05Z or-unit-U01 size-service: PR 15855 files lib/Service/Archival/DestructionDryRun.php lines>15 63 -> 0, php size>15 15.764% -> 15.754% (pool cb-8) [skip ci]
+- 2026-12-14T06:02:28Z b-versioniq HALTED (routine trig_015EdCjUearDn6CkAvA688yB 'cloud builder versioniq (clyde)'; per BUILDER-LANE.md halt 13 Dec; no WORKER=, no leases taken, nothing unpushed, no work started; routine still firing, pause it per accounts/HALT-2026-12-13.md) [skip ci]
