@@ -868,3 +868,5 @@
 2026-12-14T23:48:04Z cb-8 end main-green-filinq filinq#2885 Playwright flow-operations password-confirm (8 tests) MERGE PLEASE; left Playwright 4 UI + suite timeout, Newman reach-read /final 404, phpmd design call
 2026-12-14T23:48:18Z cb-7 end main-green-hermiq plan only
 2026-12-14T23:48:18Z cb-7 run end: coordinator, merge-b, merge-a, merge-c x2, main-green-launchpad (6 PRs), main-green-shillinq (plan), main-green-thematiq (1 PR), main-green-hermiq (plan)
+2026-12-14T23:49:56Z cb-8 end main-green-launchpad launchpad#4385 gate-70 walkthrough-flows-stop 2->0 (view-only Flows stop in both tours) MERGE PLEASE; left gates 6-half, 7, 51 + ratchets/format
+2026-12-14T23:49:56Z cb-8 run end (3 lanes worked + 1 finished: stackiq 4 PRs, thematiq-hex-close done, filinq 1 PR, launchpad 1 PR)
