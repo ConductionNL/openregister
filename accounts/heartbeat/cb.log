@@ -430,6 +430,7 @@
 2026-12-14T09:38:50Z cb-2 start
 2026-12-14T10:12:04Z cb-2 end cov-pw-opencatalogi 7 scenarios via opencatalogi#3731-#3734 merged
 2026-12-14T09:46:07Z cb-3 start
+2026-12-14T10:14:00Z cb-3 end cov-pw-planninq 3 PRs merged (#1624 #1625 #1626), +7 scenarios; trailer without model id per system rule; sandbox note: disable NC bruteforce protection + serve on :8095 + link chromium-1243 as 1255
 2026-12-14T09:52:51Z cb-4 start
 2026-12-14T09:53:23Z cb-4 end live-n1 nothing to do, waiting
 2026-12-14T09:54:52Z cb-8 end or-d1 openregister#15892 #15893 #15894 MERGED

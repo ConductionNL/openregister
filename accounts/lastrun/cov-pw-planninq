@@ -1,1 +1,1 @@
-2026-12-14T06:11:40Z cc-8 planninq#1622 merged (recent-projects-list, tasks-due-this-week), uncovered 169->167
+2026-12-14T10:14:00Z cb-3 planninq: public-share (+4 scenarios, #1624), project-delivery list terms (+2, #1625), failed read (+1, #1626); 438->446 covered by gate-19 est., all mutation-checked and merged
