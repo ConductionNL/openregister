@@ -352,4 +352,8 @@
 2026-12-14T07:05:51Z cb-5 end env-thematiq-notifications PR thematiq#3393, finished
 2026-12-14T07:06:25Z cb-5 end (3 lanes finished: env-conduction-shell-chrome-theme thematiq#3391, env-conduction-signin-theme #3392, env-thematiq-notifications #3393; cov-unit-openregister released untouched)
 2026-12-14T07:07:02Z cb-6 start
-2026-12-14T07:22:57Z cb-6 end cov-pw-humaniq humaniq#1543 3 scenarios, merge queued
+2026-12-14T07:14:04Z cb-7 start
+2026-12-14T07:14:47Z cb-7 end coordinator release window none; measure request; 1 decision
+2026-12-14T07:18:18Z cb-7 end merge-a VERIFIED or#15858 #15860 #15862; integriq#4827 base->main
+2026-12-14T07:21:05Z cb-8 start
+2026-12-14T07:21:37Z cb-7 end merge-b retargeted keepiq#2173 #2227 pipelinq#5209 stackiq#2713 to main, VERIFIED; portaliq#4520
