@@ -4014,6 +4014,8 @@
         "This job wrote nothing, so there is nothing to undo.": "Tämä työ ei kirjoittanut mitään, joten perumista ei ole.",
         "An import job cannot be paused. Cancel it and run the import again.": "Tuontityötä ei voi keskeyttää. Peruuta se ja suorita tuonti uudelleen.",
         "Every member of this job has already been applied, so there is nothing to retry.": "Tämän työn jokainen osa on jo toteutettu, joten uudelleenyritettävää ei ole.",
+        "This instance stores at most %s bytes of undo data per bulk job, and this one would store more. Narrow the selection, write fewer properties, or ask an administrator to raise the ceiling.": "Tämä instanssi tallentaa enintään %s tavua kumoustietoja massatyötä kohden, ja tämä tallentaisi enemmän. Rajaa valintaa, kirjoita vähemmän ominaisuuksia tai pyydä ylläpitäjää nostamaan rajaa.",
+        "The action %s can be undone for %s seconds after it runs, and that window closed on %s.": "Toiminnon %s voi kumota %s sekunnin ajan suorituksesta, ja se aika päättyi %s.",
         "This selection holds no objects, so there is nothing to reindex.": "Tässä valinnassa ei ole objekteja, joten uudelleenindeksoitavaa ei ole.",
         "Send exactly one selection: a register and schema (with or without filters), or a list of object ids, not both.": "Lähetä täsmälleen yksi valinta: rekisteri ja skeema (suodattimilla tai ilman) tai luettelo objektien id:istä, ei molempia.",
         "Send exactly one selection: a register and schema (with or without filters), or a list of object ids.": "Lähetä täsmälleen yksi valinta: rekisteri ja skeema (suodattimilla tai ilman) tai luettelo objektien id:istä.",

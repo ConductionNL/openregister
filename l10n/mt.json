@@ -4020,6 +4020,8 @@
         "This job wrote nothing, so there is nothing to undo.": "Dan ix-xogħol ma kiteb xejn, għalhekk m'hemm xejn x'titħassar.",
         "An import job cannot be paused. Cancel it and run the import again.": "Xogħol ta' importazzjoni ma jistax jiġi mwaqqaf temporanjament. Ikkanċellah u erġa' ħaddem l-importazzjoni.",
         "Every member of this job has already been applied, so there is nothing to retry.": "Kull membru ta' dan ix-xogħol diġà ġie applikat, għalhekk m'hemm xejn x'terġa' tipprova.",
+        "This instance stores at most %s bytes of undo data per bulk job, and this one would store more. Narrow the selection, write fewer properties, or ask an administrator to raise the ceiling.": "Din l-istanza taħżen l-iktar %s bytes ta' dejta għat-tneħħija għal kull xogħol bl-ingrossa, u dan kien jaħżen aktar. Naqqas l-għażla, ikteb inqas proprjetajiet, jew itlob lil amministratur iżid il-limitu.",
+        "The action %s can be undone for %s seconds after it runs, and that window closed on %s.": "L-azzjoni %s tista' titneħħa għal %s sekondi wara li titħaddem, u dik it-tieqa għalqet fil-%s.",
         "This selection holds no objects, so there is nothing to reindex.": "Din l-għażla ma fiha l-ebda oġġett, għalhekk m'hemm xejn x'terġa' tindiċizza.",
         "Send exactly one selection: a register and schema (with or without filters), or a list of object ids, not both.": "Ibgħat eżattament għażla waħda: reġistru u skema (bil-filtri jew mingħajrhom), jew lista ta' id ta' oġġetti, mhux it-tnejn.",
         "Send exactly one selection: a register and schema (with or without filters), or a list of object ids.": "Ibgħat eżattament għażla waħda: reġistru u skema (bil-filtri jew mingħajrhom), jew lista ta' id ta' oġġetti.",

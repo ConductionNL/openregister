@@ -4017,6 +4017,8 @@
         "This job wrote nothing, so there is nothing to undo.": "Cette tâche n'a rien écrit, il n'y a donc rien à annuler.",
         "An import job cannot be paused. Cancel it and run the import again.": "Une tâche d'import ne peut pas être mise en pause. Annulez-la et relancez l'import.",
         "Every member of this job has already been applied, so there is nothing to retry.": "Chaque élément de cette tâche a déjà été appliqué, il n'y a donc rien à réessayer.",
+        "This instance stores at most %s bytes of undo data per bulk job, and this one would store more. Narrow the selection, write fewer properties, or ask an administrator to raise the ceiling.": "Cette instance stocke au plus %s octets de données d'annulation par tâche groupée, et celle-ci en stockerait davantage. Réduisez la sélection, écrivez moins de propriétés ou demandez à un administrateur de relever le plafond.",
+        "The action %s can be undone for %s seconds after it runs, and that window closed on %s.": "L'action %s peut être annulée pendant %s secondes après son exécution, et ce délai a expiré le %s.",
         "This selection holds no objects, so there is nothing to reindex.": "Cette sélection ne contient aucun objet, il n'y a donc rien à réindexer.",
         "Send exactly one selection: a register and schema (with or without filters), or a list of object ids, not both.": "Envoyez exactement une sélection : un registre et un schéma (avec ou sans filtres), ou une liste d'identifiants d'objets, pas les deux.",
         "Send exactly one selection: a register and schema (with or without filters), or a list of object ids.": "Envoyez exactement une sélection : un registre et un schéma (avec ou sans filtres), ou une liste d'identifiants d'objets.",

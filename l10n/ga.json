@@ -4023,6 +4023,8 @@
         "This job wrote nothing, so there is nothing to undo.": "Níor scríobh an jab seo aon rud, mar sin níl aon rud le cealú.",
         "An import job cannot be paused. Cancel it and run the import again.": "Ní féidir jab iompórtála a chur ar sos. Cealaigh é agus rith an iompórtáil arís.",
         "Every member of this job has already been applied, so there is nothing to retry.": "Cuireadh gach ball den jab seo i bhfeidhm cheana, mar sin níl aon rud le triail arís.",
+        "This instance stores at most %s bytes of undo data per bulk job, and this one would store more. Narrow the selection, write fewer properties, or ask an administrator to raise the ceiling.": "Ní stórálann an t-ásc seo níos mó ná %s beart de shonraí cealaithe in aghaidh an bhulc-jab, agus stórálfadh an ceann seo níos mó. Caolaigh an rogha, scríobh níos lú airíonna, nó iarr ar riarthóir an uasteorainn a ardú.",
+        "The action %s can be undone for %s seconds after it runs, and that window closed on %s.": "Is féidir an gníomh %s a chealú ar feadh %s soicind tar éis é a rith, agus dúnadh an fhuinneog sin ar %s.",
         "This selection holds no objects, so there is nothing to reindex.": "Níl aon réad sa roghnú seo, mar sin níl aon rud le hathinnéacsú.",
         "Send exactly one selection: a register and schema (with or without filters), or a list of object ids, not both.": "Seol roghnú amháin go díreach: clár agus scéimre (le scagairí nó gan iad), nó liosta d'aitheantais réad, ní an dá cheann.",
         "Send exactly one selection: a register and schema (with or without filters), or a list of object ids.": "Seol roghnú amháin go díreach: clár agus scéimre (le scagairí nó gan iad), nó liosta d'aitheantais réad.",

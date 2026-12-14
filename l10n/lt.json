@@ -4017,6 +4017,8 @@
         "This job wrote nothing, so there is nothing to undo.": "Ši užduotis nieko neįrašė, todėl nėra ką atšaukti.",
         "An import job cannot be paused. Cancel it and run the import again.": "Importavimo užduoties negalima pristabdyti. Atšaukite ją ir paleiskite importavimą iš naujo.",
         "Every member of this job has already been applied, so there is nothing to retry.": "Kiekvienas šios užduoties elementas jau pritaikytas, todėl nėra ką kartoti.",
+        "This instance stores at most %s bytes of undo data per bulk job, and this one would store more. Narrow the selection, write fewer properties, or ask an administrator to raise the ceiling.": "Šis egzempliorius vienam masiniam darbui saugo ne daugiau kaip %s baitų atšaukimo duomenų, o šis saugotų daugiau. Susiaurinkite pasirinkimą, rašykite mažiau savybių arba paprašykite administratoriaus padidinti ribą.",
+        "The action %s can be undone for %s seconds after it runs, and that window closed on %s.": "Veiksmą %s galima atšaukti per %s sekundžių po vykdymo, ir šis laikotarpis baigėsi %s.",
         "This selection holds no objects, so there is nothing to reindex.": "Šioje atrankoje nėra objektų, todėl nėra ką indeksuoti iš naujo.",
         "Send exactly one selection: a register and schema (with or without filters), or a list of object ids, not both.": "Siųskite lygiai vieną atranką: registrą ir schemą (su filtrais arba be jų) arba objektų id sąrašą, ne abu.",
         "Send exactly one selection: a register and schema (with or without filters), or a list of object ids.": "Siųskite lygiai vieną atranką: registrą ir schemą (su filtrais arba be jų) arba objektų id sąrašą.",

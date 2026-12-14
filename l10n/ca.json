@@ -4014,6 +4014,8 @@
         "This job wrote nothing, so there is nothing to undo.": "Aquesta tasca no ha escrit res, per tant no hi ha res a desfer.",
         "An import job cannot be paused. Cancel it and run the import again.": "Una tasca d'importació no es pot posar en pausa. Cancel·leu-la i torneu a executar la importació.",
         "Every member of this job has already been applied, so there is nothing to retry.": "Cada element d'aquesta tasca ja s'ha aplicat, per tant no hi ha res a reintentar.",
+        "This instance stores at most %s bytes of undo data per bulk job, and this one would store more. Narrow the selection, write fewer properties, or ask an administrator to raise the ceiling.": "Aquesta instància desa com a màxim %s bytes de dades per desfer per tasca massiva, i aquesta en desaria més. Redueix la selecció, escriu menys propietats o demana a un administrador que augmenti el límit.",
+        "The action %s can be undone for %s seconds after it runs, and that window closed on %s.": "L'acció %s es pot desfer durant %s segons després d'executar-se, i aquest termini es va tancar el %s.",
         "This selection holds no objects, so there is nothing to reindex.": "Aquesta selecció no conté objectes, per tant no hi ha res a reindexar.",
         "Send exactly one selection: a register and schema (with or without filters), or a list of object ids, not both.": "Envieu exactament una selecció: un registre i un esquema (amb filtres o sense), o una llista d'ids d'objectes, no totes dues.",
         "Send exactly one selection: a register and schema (with or without filters), or a list of object ids.": "Envieu exactament una selecció: un registre i un esquema (amb filtres o sense), o una llista d'ids d'objectes.",

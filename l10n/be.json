@@ -4020,6 +4020,8 @@
         "This job wrote nothing, so there is nothing to undo.": "Гэта заданне нічога не запісала, таму адмяняць няма чаго.",
         "An import job cannot be paused. Cancel it and run the import again.": "Заданне імпарту нельга прыпыніць. Скасуйце яго і запусціце імпарт нанава.",
         "Every member of this job has already been applied, so there is nothing to retry.": "Кожны элемент гэтага задання ўжо ўжыты, таму паўтараць няма чаго.",
+        "This instance stores at most %s bytes of undo data per bulk job, and this one would store more. Narrow the selection, write fewer properties, or ask an administrator to raise the ceiling.": "Гэты экзэмпляр захоўвае не больш за %s байтаў даных адмены на адно масавае заданне, а гэта захавала б больш. Звузьце выбарку, запісвайце менш уласцівасцей або папрасіце адміністратара павысіць мяжу.",
+        "The action %s can be undone for %s seconds after it runs, and that window closed on %s.": "Дзеянне %s можна адмяніць на працягу %s секунд пасля выканання, і гэта акно зачынілася %s.",
         "This selection holds no objects, so there is nothing to reindex.": "У гэтай выбарцы няма аб'ектаў, таму пераіндэксаваць няма чаго.",
         "Send exactly one selection: a register and schema (with or without filters), or a list of object ids, not both.": "Адпраўце роўна адну выбарку: рэестр і схему (з фільтрамі ці без) або спіс id аб'ектаў, але не абодва.",
         "Send exactly one selection: a register and schema (with or without filters), or a list of object ids.": "Адпраўце роўна адну выбарку: рэестр і схему (з фільтрамі ці без) або спіс id аб'ектаў.",

@@ -4020,6 +4020,8 @@
         "This job wrote nothing, so there is nothing to undo.": "To opravilo ni ničesar zapisalo, zato ni ničesar za razveljaviti.",
         "An import job cannot be paused. Cancel it and run the import again.": "Opravila uvoza ni mogoče začasno ustaviti. Prekličite ga in znova zaženite uvoz.",
         "Every member of this job has already been applied, so there is nothing to retry.": "Vsak del tega opravila je že uporabljen, zato ni ničesar za ponoviti.",
+        "This instance stores at most %s bytes of undo data per bulk job, and this one would store more. Narrow the selection, write fewer properties, or ask an administrator to raise the ceiling.": "Ta primerek hrani največ %s bajtov podatkov za razveljavitev na množično opravilo, to pa bi jih shranilo več. Zožite izbor, zapišite manj lastnosti ali prosite skrbnika, naj zviša mejo.",
+        "The action %s can be undone for %s seconds after it runs, and that window closed on %s.": "Dejanje %s je mogoče razveljaviti %s sekund po izvedbi, to okno pa se je zaprlo %s.",
         "This selection holds no objects, so there is nothing to reindex.": "Ta izbor ne vsebuje objektov, zato ni ničesar za ponovno indeksiranje.",
         "Send exactly one selection: a register and schema (with or without filters), or a list of object ids, not both.": "Pošljite natanko en izbor: register in shemo (s filtri ali brez) ali seznam id-jev objektov, ne obojega.",
         "Send exactly one selection: a register and schema (with or without filters), or a list of object ids.": "Pošljite natanko en izbor: register in shemo (s filtri ali brez) ali seznam id-jev objektov.",

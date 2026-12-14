@@ -4014,6 +4014,8 @@
         "This job wrote nothing, so there is nothing to undo.": "Ez a feladat semmit sem írt, így nincs mit visszavonni.",
         "An import job cannot be paused. Cancel it and run the import again.": "Egy importfeladat nem szüneteltethető. Szakítsa meg, és futtassa újra az importot.",
         "Every member of this job has already been applied, so there is nothing to retry.": "Ennek a feladatnak minden eleme már alkalmazva lett, így nincs mit újrapróbálni.",
+        "This instance stores at most %s bytes of undo data per bulk job, and this one would store more. Narrow the selection, write fewer properties, or ask an administrator to raise the ceiling.": "Ez a példány tömeges feladatonként legfeljebb %s bájt visszavonási adatot tárol, ez pedig többet tárolna. Szűkítsd a kijelölést, írj kevesebb tulajdonságot, vagy kérd meg a rendszergazdát, hogy emelje a korlátot.",
+        "The action %s can be undone for %s seconds after it runs, and that window closed on %s.": "A(z) %s művelet a futtatása után %s másodpercig vonható vissza, és ez az időablak ekkor zárult le: %s.",
         "This selection holds no objects, so there is nothing to reindex.": "Ez a kijelölés nem tartalmaz objektumokat, így nincs mit újraindexelni.",
         "Send exactly one selection: a register and schema (with or without filters), or a list of object ids, not both.": "Pontosan egy kijelölést küldjön: egy nyilvántartást és sémát (szűrőkkel vagy nélkülük), vagy objektumazonosítók listáját, nem mindkettőt.",
         "Send exactly one selection: a register and schema (with or without filters), or a list of object ids.": "Pontosan egy kijelölést küldjön: egy nyilvántartást és sémát (szűrőkkel vagy nélkülük), vagy objektumazonosítók listáját.",

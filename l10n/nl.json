@@ -4290,6 +4290,8 @@
         "This job wrote nothing, so there is nothing to undo.": "Deze taak heeft niets geschreven, dus er is niets terug te draaien.",
         "An import job cannot be paused. Cancel it and run the import again.": "Een importtaak kan niet worden gepauzeerd. Annuleer hem en voer de import opnieuw uit.",
         "Every member of this job has already been applied, so there is nothing to retry.": "Elk onderdeel van deze taak is al toegepast, dus er is niets opnieuw te proberen.",
+        "This instance stores at most %s bytes of undo data per bulk job, and this one would store more. Narrow the selection, write fewer properties, or ask an administrator to raise the ceiling.": "Deze installatie bewaart per bulktaak hoogstens %s bytes aan herstelgegevens, en deze taak zou er meer bewaren. Verklein de selectie, schrijf minder eigenschappen of vraag een beheerder de grens te verhogen.",
+        "The action %s can be undone for %s seconds after it runs, and that window closed on %s.": "De actie %s kan tot %s seconden na de uitvoering ongedaan worden gemaakt, en die termijn is verstreken op %s.",
         "This selection holds no objects, so there is nothing to reindex.": "Deze selectie bevat geen objecten, dus er is niets opnieuw te indexeren.",
         "Send exactly one selection: a register and schema (with or without filters), or a list of object ids, not both.": "Stuur precies één selectie: een register en schema (met of zonder filters), of een lijst met object-id's, niet allebei.",
         "Send exactly one selection: a register and schema (with or without filters), or a list of object ids.": "Stuur precies één selectie: een register en schema (met of zonder filters), of een lijst met object-id's.",

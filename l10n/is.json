@@ -4014,6 +4014,8 @@
         "This job wrote nothing, so there is nothing to undo.": "Þetta verk skrifaði ekkert, svo það er ekkert að afturkalla.",
         "An import job cannot be paused. Cancel it and run the import again.": "Ekki er hægt að gera hlé á innflutningsverki. Hættu við það og keyrðu innflutninginn aftur.",
         "Every member of this job has already been applied, so there is nothing to retry.": "Hver hluti þessa verks hefur þegar verið beittur, svo það er ekkert að reyna aftur.",
+        "This instance stores at most %s bytes of undo data per bulk job, and this one would store more. Narrow the selection, write fewer properties, or ask an administrator to raise the ceiling.": "Þetta tilvik geymir að hámarki %s bæti af afturköllunargögnum fyrir hvert fjöldaverk, og þetta myndi geyma meira. Þrengdu valið, skrifaðu færri eiginleika eða biddu stjórnanda að hækka þakið.",
+        "The action %s can be undone for %s seconds after it runs, and that window closed on %s.": "Hægt er að afturkalla aðgerðina %s í %s sekúndur eftir keyrslu, og sá gluggi lokaðist %s.",
         "This selection holds no objects, so there is nothing to reindex.": "Þetta úrval inniheldur enga hluti, svo það er ekkert að endurskrá.",
         "Send exactly one selection: a register and schema (with or without filters), or a list of object ids, not both.": "Sendu nákvæmlega eitt úrval: skrá og skema (með eða án sía) eða lista yfir auðkenni hluta, ekki hvort tveggja.",
         "Send exactly one selection: a register and schema (with or without filters), or a list of object ids.": "Sendu nákvæmlega eitt úrval: skrá og skema (með eða án sía) eða lista yfir auðkenni hluta.",

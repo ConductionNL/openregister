@@ -52,6 +52,7 @@ class ErrorMessageTranslationMiddlewareTest extends TestCase {
 					'Object with id %s not found' => 'Object met id %s niet gevonden',
 					"Stage '%s' is not active; an ad-hoc item is attached to a live stage." => "Fase '%s' is niet actief; een ad-hocitem wordt aan een lopende fase gekoppeld.",
 					'No such flow: %s' => 'Deze flow bestaat niet: %s',
+					'The action %s can be undone for %s seconds after it runs, and that window closed on %s.' => 'De actie %s kan tot %s seconden na de uitvoering ongedaan worden gemaakt, en die termijn is verstreken op %s.',
 					'No schema %s' => 'Geen schema %s',
 					"Verb '%s' denied: no acting identity." => "Handeling '%s' geweigerd: geen handelende identiteit.",
 					"The case cannot finish while required item '%s' is '%s'." => "De zaak kan niet worden afgerond zolang verplicht item '%s' '%s' is.",
@@ -1010,6 +1011,46 @@ class ErrorMessageTranslationMiddlewareTest extends TestCase {
 			}
 		}
 	}//end testTheSchemaRegisterAndOrganisationRefusalsAreInEveryCatalogue()
+
+	/**
+	 * A bulk job's closed undo window reads Dutch, keeping the action, window and moment (#1904).
+	 *
+	 * @return void
+	 */
+	public function testABulkJobUndoWindowRefusalIsTranslated(): void {
+		$message = 'The action set-status can be undone for 3600 seconds after it runs, and that window closed on 2026-12-14T01:00:00+00:00.';
+		$out     = $this->middleware()->afterController(null, 'x', new JSONResponse(['error' => $message, 'reason' => 'window-expired'], 422));
+		$this->assertSame(
+			'De actie set-status kan tot 3600 seconden na de uitvoering ongedaan worden gemaakt, en die termijn is verstreken op 2026-12-14T01:00:00+00:00.',
+			$out->getData()['error']
+		);
+		$this->assertSame('window-expired', $out->getData()['reason']);
+	}//end testABulkJobUndoWindowRefusalIsTranslated()
+
+	/**
+	 * The bulk job undo-ceiling and undo-window refusals are keys in every backend locale, translated everywhere
+	 * but English (#1904).
+	 *
+	 * @return void
+	 */
+	public function testTheBulkJobUndoRefusalsAreInEveryCatalogue(): void {
+		$keys  = [
+			'This instance stores at most %s bytes of undo data per bulk job, and this one would store more. '
+				.'Narrow the selection, write fewer properties, or ask an administrator to raise the ceiling.',
+			'The action %s can be undone for %s seconds after it runs, and that window closed on %s.',
+		];
+		$files = glob(__DIR__ . '/../../../l10n/*.json');
+		$this->assertCount(37, $files);
+		foreach ($files as $file) {
+			$translations = json_decode((string)file_get_contents($file), true)['translations'];
+			foreach ($keys as $key) {
+				$this->assertArrayHasKey($key, $translations, basename($file));
+				if (basename($file) !== 'en.json') {
+					$this->assertNotSame($key, $translations[$key], basename($file) . ': ' . $key);
+				}
+			}
+		}
+	}//end testTheBulkJobUndoRefusalsAreInEveryCatalogue()
 
 	/**
 	 * The object API refusals (create and update rights, key lookups, upserts, locks, copy,

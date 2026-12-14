@@ -4020,6 +4020,8 @@
         "This job wrote nothing, so there is nothing to undo.": "Це завдання нічого не записало, тому скасовувати нічого.",
         "An import job cannot be paused. Cancel it and run the import again.": "Завдання імпорту не можна призупинити. Скасуйте його та запустіть імпорт знову.",
         "Every member of this job has already been applied, so there is nothing to retry.": "Кожен елемент цього завдання вже застосовано, тому повторювати нічого.",
+        "This instance stores at most %s bytes of undo data per bulk job, and this one would store more. Narrow the selection, write fewer properties, or ask an administrator to raise the ceiling.": "Цей екземпляр зберігає не більше %s байтів даних скасування на одне масове завдання, а це зберегло б більше. Звузьте вибірку, записуйте менше властивостей або попросіть адміністратора підняти межу.",
+        "The action %s can be undone for %s seconds after it runs, and that window closed on %s.": "Дію %s можна скасувати протягом %s секунд після виконання, і це вікно закрилося %s.",
         "This selection holds no objects, so there is nothing to reindex.": "У цій вибірці немає об'єктів, тому переіндексовувати нічого.",
         "Send exactly one selection: a register and schema (with or without filters), or a list of object ids, not both.": "Надішліть рівно одну вибірку: реєстр і схему (з фільтрами чи без) або список id об'єктів, але не обидва.",
         "Send exactly one selection: a register and schema (with or without filters), or a list of object ids.": "Надішліть рівно одну вибірку: реєстр і схему (з фільтрами чи без) або список id об'єктів.",

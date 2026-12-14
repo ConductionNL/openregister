@@ -197,6 +197,9 @@ class ErrorMessageTranslationMiddleware extends Middleware {
 		'Only a paused job can be resumed. This one is %s.',
 		'Only a job that has stopped can be retried. This one is %s.',
 		'This instance allows at most %s objects in one bulk job, and this selection holds %s. Narrow the selection, or ask an administrator to raise the ceiling.',
+		'This instance stores at most %s bytes of undo data per bulk job, and this one would store more. '
+			.'Narrow the selection, write fewer properties, or ask an administrator to raise the ceiling.',
+		'The action %s can be undone for %s seconds after it runs, and that window closed on %s.',
 		'The action %s cannot be committed without a written reason. Nothing was modified.',
 		'The action %s refuses a selection spanning more than one schema version. This selection holds %s.',
 		'This selection holds more than %s objects, the most one reindex may take. Rebuild the whole index instead.',
