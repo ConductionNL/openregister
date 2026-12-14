@@ -19163,3 +19163,4 @@ MERGE PLEASE keepiq#2235 (passwork sourceTemplate fix, unblocks integriq passwor
 - 2026-12-14T15:33:07Z perf-decidiq-d1 HALTED (halt notice; no WORKER=, no leases held, nothing unpushed)
 - 2026-12-14T15:36Z or-mod-builder B3 HALTED: no WORKER= in routine prompt, no unpushed work, no leases held [skip ci]
 - 2026-12-14T15:42:28Z main-green-integriq (pool cb-8) MERGE PLEASE ConductionNL/integriq#4849 5629b5e3 (base main, feature/fix-main-green-static-analysis): phpstan 24 -> 0 and psalm 16 -> 0 on main's 49269737006; excludes 3 flow nodes like their siblings, one docblock, two OR stubs, baseline tidy. Independent of #4844/#4845/#4847.
+- 2026-12-14T15:42Z or-unit-U14 HALTED: halt notice in wave7/UNIT-LANE.md, no WORKER= set; nothing unpushed, no leases held [skip ci]
