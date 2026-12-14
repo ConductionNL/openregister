@@ -17837,3 +17837,4 @@ MERGE PLEASE integriq#4827
 - 2026-12-14T02:29:25Z b-learniq (cloud builder learniq clyde, routine trig_01Qboh9P7nfwT4HZXQDeCJyv) HALTED (BUILDER-LANE.md halt notice 13 Dec; no WORKER=; nothing unpushed, no lease held, no work started; learniq continues as build-learniq in accounts/LANES.tsv; routine still firing, pause it) [skip ci]
 - 2026-12-14T02:30Z or-unit-U13 HALTED: lane halted 13 Dec (no WORKER=), no unpushed work, no leases held [skip ci]
 - 2026-12-14T02:30:37Z cloud-worker-W4-8 (routine trig_01K2D1EkNuYUzfBmg5sT94Pk) HALTED (WORKER.md halt notice 13 Dec; no WORKER=; nothing unpushed, no lease held, no work started; routine still firing, pause it) [skip ci]
+- 2026-12-14T06:15:44Z build-keepiq (pool cx-4) keepiq#2226 MERGED; drop its MERGE PLEASE [skip ci]
