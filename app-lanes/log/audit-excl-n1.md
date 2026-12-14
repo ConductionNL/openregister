@@ -60,3 +60,4 @@
 - 2026-12-13T17:26:34Z pool cx-7: shillinq#3866 MERGE PLEASE (REQ-RFS-001 switch-off re-opened, 620 -> 619). [skip ci]
 - 2026-12-13T18:57:42Z pool cc-4: lane finished; re-checked openregister main 8bda7ea4, the only exclusions citing a test cite postman/PHPUnit (not browser coverage). done/ created. [skip ci]
 - 2026-12-13T21:30:09Z pipelinq#5190 MERGED (pool cx-6 watch); drop its MERGE PLEASE. [skip ci]
+- 2026-12-14T04:57:53Z integriq#4797 MERGED (pool cx-6 watch); drop its MERGE PLEASE. All five cx-6 PRs of 13 Dec are in. [skip ci]
