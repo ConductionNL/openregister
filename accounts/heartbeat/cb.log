@@ -585,3 +585,4 @@
 2026-12-14T14:38:47Z cb-2 start
 2026-12-14T14:39:18Z cb-8 start
 2026-12-14T14:39:13Z cb-2 end or-d1 no free item, waiting
+2026-12-14T14:43:06Z cb-8 end ci-consolidate ADR-141 PR .github#1060, waiting on merge
