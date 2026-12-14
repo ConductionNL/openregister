@@ -19161,3 +19161,4 @@ MERGE PLEASE keepiq#2235 (passwork sourceTemplate fix, unblocks integriq passwor
 - 2026-12-14T15:30Z or-unit-U13 interfacing: HALTED per wave7/UNIT-LANE.md (no WORKER=); no unpushed work, no leases held [skip ci]
 - 2026-12-14T15:31:49Z env-wizard-restart-ncvue (pool cc-7) MERGE PLEASE ConductionNL/nextcloud-vue#3573 3388b50d (base development, feature/setup-wizard-restart-from-user-settings): admin-only 'Run the setup wizard again' in CnAppRoot's user settings modal, reopens CnSetupWizard as ?setup=open does; jest CnAppRoot* 330/330, CnSetupWizard* 118/118, eslint 0 errors, check:docs ok, openspec valid. Part (2), the generic example-set step, is still open for this lane.
 - 2026-12-14T15:33:07Z perf-decidiq-d1 HALTED (halt notice; no WORKER=, no leases held, nothing unpushed)
+- 2026-12-14T15:36Z or-mod-builder B3 HALTED: no WORKER= in routine prompt, no unpushed work, no leases held [skip ci]
