@@ -680,3 +680,4 @@
 2026-12-14T15:10:35Z cc-6 end main-green-thematiq no-op, PR 3405 awaiting merge
 2026-12-14T15:11:40Z cc-6 end env-wizard-example-sets-c finished (already implemented on main in all five apps)
 2026-12-14T15:12:10Z cc-6 end env-wizard-example-sets-d finished (already implemented; versioniq has no demo data)
+2026-12-14T15:13:34Z cc-6 end env-thematiq-officeeu-files waiting (markup items need a decision, #3408 awaiting merge)
