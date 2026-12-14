@@ -330,6 +330,30 @@ final class VerwerkingsactiviteitenControllerA24GoldenTest extends TestCase {
 		$this->assertSame([$counts, $counts, $counts], array_column($admin['activities'], 'activity'));
 	}//end testTheAccountabilityReportIsTenantScoped()
 
+	public function testTheAccountabilityReportRefusesAnUnknownOrUnbuiltFormat(): void {
+		$this->assertSame(
+			[400, ['error' => 'Unknown export format "docx"; supported: json']],
+			$this->outcome($this->controller('root', true, null, ['format' => 'docx'])->accountability())
+		);
+		$this->assertSame(
+			[501, ['error' => 'The pdf export of the processing register is not available yet; request format=json']],
+			$this->outcome($this->controller('root', true, null, ['format' => 'PDF'])->accountability())
+		);
+		$this->assertSame(
+			[501, ['error' => 'The csv export of the processing register is not available yet; request format=json']],
+			$this->outcome($this->controller('root', true, null, ['format' => 'csv'])->accountability())
+		);
+		$this->assertSame([], $this->aggregated, 'A refused format reads nothing.');
+
+		$this->assertSame(3, $this->controller('root', true, null, ['format' => 'json'])->accountability()->getData()['count']);
+		$this->assertSame(3, $this->controller('root', true, null, ['format' => ' '])->accountability()->getData()['count']);
+		$this->assertSame(
+			[401, ['error' => 'Authentication required']],
+			$this->outcome($this->controller(null, false, null, ['format' => 'docx'])->accountability()),
+			'Authentication is checked before the format.'
+		);
+	}//end testTheAccountabilityReportRefusesAnUnknownOrUnbuiltFormat()
+
 	public function testAFailedAggregationReportsZeroCounts(): void {
 		$data = $this->controller('jan', false, 'org-a', [], true)->accountability()->getData();
 

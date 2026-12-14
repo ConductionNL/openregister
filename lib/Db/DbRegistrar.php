@@ -76,6 +76,8 @@ final class DbRegistrar {
 		\OCA\OpenRegister\Kernel\Contracts\Core\ToolCallAuditInterface::class => AuditTrailMapperInterface::class,
 		// The insert of one row a caller built itself (manual-entity recording), the same shared mapper.
 		\OCA\OpenRegister\Kernel\Contracts\Core\AuditRowInsertInterface::class => AuditTrailMapperInterface::class,
+		// The dashboard size recalculation's listing and re-save, the same shared mapper.
+		\OCA\OpenRegister\Kernel\Contracts\Core\AuditTrailResaveInterface::class => AuditTrailMapperInterface::class,
 		DelegationGrantMapperInterface::class => DelegationGrantMapper::class,
 		OrganisationScopeResolverInterface::class => MagicOrganizationHandler::class,
 		SchemaRunMapperInterface::class => SchemaRunMapper::class,
@@ -99,6 +101,7 @@ final class DbRegistrar {
 		MagicTableRowReaderInterface::class => MagicMapper::class,
 		\OCA\OpenRegister\Kernel\Contracts\Core\ObjectReaderInterface::class => MagicMapper::class,
 		\OCA\OpenRegister\Kernel\Contracts\Core\ObjectTablesInterface::class => MagicMapper::class,
+		\OCA\OpenRegister\Kernel\Contracts\Core\MagicTableResaveInterface::class => MagicMapper::class,
 		ObjectReadStateMapperInterface::class => ObjectReadStateMapper::class,
 		ObjectRelationMapperInterface::class => ObjectRelationMapper::class,
 		OrganisationMapperInterface::class => OrganisationMapper::class,
