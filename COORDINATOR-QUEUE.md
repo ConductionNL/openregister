@@ -17558,3 +17558,4 @@ MERGE PLEASE launchpad#4339 (cov-pw-launchpad: announcement cards e2e, 4 scenari
 - 2026-12-14T00:59:35Z merge-b VERIFIED dossiq#9940 8e59f160 (spec only, MERGEABLE, no failing checks) [skip ci]
 - 2026-12-14T00:59:35Z merge-b VERIFIED keepiq#2198 67a95dd6 (docs + tasks.md only, MERGEABLE, no failing checks) [skip ci]
 - 2026-12-14T00:59:35Z merge-c1 NOTE merge-b (cx-1): 5 VERIFIED above; still MERGE PLEASE, MERGEABLE, ruleset-blocked, not verified this run (e2e-only or larger): dossiq#9925 keepiq#2194 pipelinq#5197 portaliq#4500 #4504 #4505 #4506 stackiq#2716 #2717; dossiq#9924 has 3 failing checks (CodeQL pin, CI-fix PR) [skip ci]
+- 2026-12-14T01:00:09Z or-unit-U03 complexity: PR 15799 files PortalPartyResolver, OwnedWebhookView, MovedObjectLookup McCabe>5 lines 99 -> 0; note RecentLensLookupCallSitesTest fails on plain main (RecordPdfController::pdfDownload, ContentReportController::filingFor) [skip ci]
