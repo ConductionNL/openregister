@@ -61,6 +61,8 @@ class ErrorMessageTranslationMiddlewareTest extends TestCase {
 					'"%s" cannot be "%s" while "%s" is "%s". Allowed: %s.' => '"%s" kan niet "%s" zijn zolang "%s" "%s" is. Toegestaan: %s.',
 					'Required when %s' => 'Verplicht als %s',
 					'Unknown link kind: %s.' => 'Onbekende soort koppeling: %s.',
+					"'%s' is not a feed scope: use %s." => "'%s' is geen feedbereik: gebruik %s.",
+					'dueAfter is not a valid instant' => 'dueAfter is geen geldig tijdstip',
 					'You may not change these fields on this view: %s' => 'Je mag deze velden van deze weergave niet wijzigen: %s',
 					'Validation failed' => 'Validatie mislukt',
 					'User does not have permission to unlock this object' => 'Je hebt geen toestemming om dit object te ontgrendelen',
@@ -794,6 +796,45 @@ class ErrorMessageTranslationMiddlewareTest extends TestCase {
 			}
 		}
 	}//end testTheSyncMcpAndMalwareRefusalsAreInEveryCatalogue()
+
+	/**
+	 * The inbox due-window 400 and the calendar feed scope refusal read Dutch, the template keeping its values (#1904).
+	 *
+	 * @return void
+	 */
+	public function testADueWindowOrFeedScopeRefusalIsTranslated(): void {
+		$out = $this->middleware()->afterController(null, 'x', new JSONResponse(['error' => 'dueAfter is not a valid instant'], 400));
+		$this->assertSame('dueAfter is geen geldig tijdstip', $out->getData()['error']);
+
+		$out = $this->middleware()->afterController(null, 'x', new JSONResponse(['message' => "'week' is not a feed scope: use schema or view."], 400));
+		$this->assertSame("'week' is geen feedbereik: gebruik schema or view.", $out->getData()['message']);
+	}//end testADueWindowOrFeedScopeRefusalIsTranslated()
+
+	/**
+	 * The deny-list, due-window and feed-scope refusals are keys in every backend locale, translated everywhere
+	 * but English (#1904).
+	 *
+	 * @return void
+	 */
+	public function testTheDenyListDueWindowAndFeedScopeRefusalsAreInEveryCatalogue(): void {
+		$keys  = [
+			'A deny list is required: {"deny": {"read": ["group"]}}',
+			'dueAfter is not a valid instant',
+			'dueBefore is not a valid instant',
+			"'%s' is not a feed scope: use %s.",
+		];
+		$files = glob(__DIR__ . '/../../../l10n/*.json');
+		$this->assertCount(37, $files);
+		foreach ($files as $file) {
+			$translations = json_decode((string)file_get_contents($file), true)['translations'];
+			foreach ($keys as $key) {
+				$this->assertArrayHasKey($key, $translations, basename($file));
+				if (basename($file) !== 'en.json') {
+					$this->assertNotSame($key, $translations[$key], basename($file) . ': ' . $key);
+				}
+			}
+		}
+	}//end testTheDenyListDueWindowAndFeedScopeRefusalsAreInEveryCatalogue()
 
 	/**
 	 * The archival (destruction list, nomination, classification) and whole-base import
