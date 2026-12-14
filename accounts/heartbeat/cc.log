@@ -763,3 +763,4 @@
 2026-12-14T18:10:25Z cc-6 released main-green-buildiq: repo outside this session's GitHub scope (openregister/.github only)
 2026-12-14T18:10:57Z cc-6 idle: free lanes need repos outside this session's GitHub scope (main-green-*, fix-hex-fade); in-scope 10-band lanes waiting; openregister coverage lanes have recent logs showing remaining items not UI-reachable, no stack started
 2026-12-14T18:16:47Z cc-7 start
+2026-12-14T18:17:53Z cc-5 start main-green-decidiq
