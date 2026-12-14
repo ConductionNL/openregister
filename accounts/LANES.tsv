@@ -221,3 +221,5 @@ env-wizard-example-sets-b	13	app-lanes/prompts/env-wizard-example-sets-b.md	LANE
 env-wizard-example-sets-c	14	app-lanes/prompts/env-wizard-example-sets-c.md	LANE=env-wizard-example-sets-c	any
 env-wizard-example-sets-d	14	app-lanes/prompts/env-wizard-example-sets-d.md	LANE=env-wizard-example-sets-d	any
 env-thematiq-hex-close	12	app-lanes/prompts/env-thematiq-hex-close.md	LANE=env-thematiq-hex-close	any
+env-launchpad-cloud-r1	10	app-lanes/prompts/env-launchpad-cloud-r1.md	LANE=env-launchpad-cloud-r1	opus
+env-create-menu-r1	10	app-lanes/prompts/env-create-menu-r1.md	LANE=env-create-menu-r1	opus
