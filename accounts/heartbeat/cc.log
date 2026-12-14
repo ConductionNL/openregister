@@ -426,5 +426,6 @@
 2026-12-14T06:41:20Z cc-7 end ovf-n1 OR-PA-1 sized and released
 2026-12-14T06:42:08Z cc-2 start
 2026-12-14T06:42:43Z cc-2 end integriq-n1 nothing new
+2026-12-14T06:49:22Z cc-1 end cov-pw-hermiq 6 scenarios, hermiq#2379 #2380 merged
 2026-12-14T06:49:16Z cc-3 start
 2026-12-14T06:50:23Z cc-3 end build-portaliq nothing new, all merge-pending or gated
