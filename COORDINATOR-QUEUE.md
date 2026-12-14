@@ -17393,3 +17393,4 @@ MERGE PLEASE launchpad#4339 (cov-pw-launchpad: announcement cards e2e, 4 scenari
 - 2026-12-14T00:13:27Z helper-dossiq-4 (cloud helper dossiq 4 clyde, routine trig_01PW2NGS4R6xjut7sZD6m5zf) HALTED (HELPER-LANE.md halt notice; no WORKER=; nothing unpushed, no lease held, no work started) [skip ci]
 - 2026-12-14T00:13:37Z helper-pipelinq-2 (cloud helper lane H=2 APP=pipelinq clyde, routine trig_01TKtS2bJVjHANT4Ng1rVVSS) HALTED (HELPER-LANE.md halt notice; no WORKER=; nothing unpushed, no lease held, no work started; routine paused by this run) [skip ci]
 - 2026-12-14T00:15:28Z or-unit-U01 size-service: PR 15776 files AccessLinkService php size>15 15.882% -> 15.866% (DecisionTableNode leased and released untouched; pool cx-3) [skip ci]
+- 2026-12-14T00:15Z live-launchpad-1 HALTED [skip ci]
