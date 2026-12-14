@@ -1,0 +1,809 @@
+{
+    "summary": {
+        "perEntityType": {
+            "person": {
+                "occurrences": 44,
+                "residualText": 37,
+                "residualPdf": 37
+            },
+            "organisation": {
+                "occurrences": 16,
+                "residualText": 15,
+                "residualPdf": 15
+            }
+        },
+        "perVariant": {
+            "organisation\/abbreviation": {
+                "occurrences": 6,
+                "residualText": 6,
+                "residualPdf": 6
+            },
+            "organisation\/domain": {
+                "occurrences": 4,
+                "residualText": 3,
+                "residualPdf": 3
+            },
+            "organisation\/full": {
+                "occurrences": 6,
+                "residualText": 6,
+                "residualPdf": 6
+            },
+            "person\/email": {
+                "occurrences": 7,
+                "residualText": 0,
+                "residualPdf": 0
+            },
+            "person\/full": {
+                "occurrences": 7,
+                "residualText": 7,
+                "residualPdf": 7
+            },
+            "person\/initials": {
+                "occurrences": 6,
+                "residualText": 6,
+                "residualPdf": 6
+            },
+            "person\/possessive": {
+                "occurrences": 8,
+                "residualText": 8,
+                "residualPdf": 8
+            },
+            "person\/sentence_start": {
+                "occurrences": 7,
+                "residualText": 7,
+                "residualPdf": 7
+            },
+            "person\/split": {
+                "occurrences": 4,
+                "residualText": 4,
+                "residualPdf": 4
+            },
+            "person\/surname": {
+                "occurrences": 5,
+                "residualText": 5,
+                "residualPdf": 5
+            }
+        },
+        "letters": {
+            "letter-01": {
+                "redactedValues": 1,
+                "textVerdict": "clean",
+                "textResiduals": 5,
+                "pdfVerdict": "clean",
+                "pdfResiduals": 5
+            },
+            "letter-02": {
+                "redactedValues": 1,
+                "textVerdict": "clean",
+                "textResiduals": 6,
+                "pdfVerdict": "clean",
+                "pdfResiduals": 6
+            },
+            "letter-03": {
+                "redactedValues": 0,
+                "textVerdict": "unverifiable",
+                "textResiduals": 6,
+                "pdfVerdict": "unverifiable",
+                "pdfResiduals": 6
+            },
+            "letter-04": {
+                "redactedValues": 1,
+                "textVerdict": "clean",
+                "textResiduals": 5,
+                "pdfVerdict": "clean",
+                "pdfResiduals": 5
+            },
+            "letter-05": {
+                "redactedValues": 0,
+                "textVerdict": "unverifiable",
+                "textResiduals": 5,
+                "pdfVerdict": "unverifiable",
+                "pdfResiduals": 5
+            },
+            "letter-06": {
+                "redactedValues": 1,
+                "textVerdict": "clean",
+                "textResiduals": 5,
+                "pdfVerdict": "clean",
+                "pdfResiduals": 5
+            },
+            "letter-07": {
+                "redactedValues": 0,
+                "textVerdict": "unverifiable",
+                "textResiduals": 5,
+                "pdfVerdict": "unverifiable",
+                "pdfResiduals": 5
+            },
+            "letter-08": {
+                "redactedValues": 2,
+                "textVerdict": "clean",
+                "textResiduals": 3,
+                "pdfVerdict": "clean",
+                "pdfResiduals": 3
+            },
+            "letter-09": {
+                "redactedValues": 1,
+                "textVerdict": "clean",
+                "textResiduals": 4,
+                "pdfVerdict": "clean",
+                "pdfResiduals": 4
+            },
+            "letter-10": {
+                "redactedValues": 1,
+                "textVerdict": "clean",
+                "textResiduals": 8,
+                "pdfVerdict": "clean",
+                "pdfResiduals": 8
+            }
+        },
+        "totals": {
+            "occurrences": 60,
+            "residualText": 52,
+            "residualPdf": 52,
+            "lettersCleanButLeakingText": 7,
+            "lettersCleanButLeakingPdf": 7
+        }
+    },
+    "rows": [
+        {
+            "letter": "letter-01",
+            "start": 16,
+            "end": 36,
+            "text": "Johanna van der Berg",
+            "entity": "P1",
+            "type": "person",
+            "variant": "full",
+            "residual_text": true,
+            "residual_pdf": true
+        },
+        {
+            "letter": "letter-01",
+            "start": 101,
+            "end": 132,
+            "text": "Stichting Waterbeheer Lindeveld",
+            "entity": "O1",
+            "type": "organisation",
+            "variant": "full",
+            "residual_text": true,
+            "residual_pdf": true
+        },
+        {
+            "letter": "letter-01",
+            "start": 161,
+            "end": 173,
+            "text": "Van der Berg",
+            "entity": "P1",
+            "type": "person",
+            "variant": "sentence_start",
+            "residual_text": true,
+            "residual_pdf": true
+        },
+        {
+            "letter": "letter-01",
+            "start": 219,
+            "end": 250,
+            "text": "johanna.vanderberg@lindeveld.nl",
+            "entity": "P1",
+            "type": "person",
+            "variant": "email",
+            "residual_text": false,
+            "residual_pdf": false
+        },
+        {
+            "letter": "letter-01",
+            "start": 278,
+            "end": 290,
+            "text": "K. ten Hoeve",
+            "entity": "P4",
+            "type": "person",
+            "variant": "initials",
+            "residual_text": true,
+            "residual_pdf": true
+        },
+        {
+            "letter": "letter-01",
+            "start": 316,
+            "end": 319,
+            "text": "SWL",
+            "entity": "O1",
+            "type": "organisation",
+            "variant": "abbreviation",
+            "residual_text": true,
+            "residual_pdf": true
+        },
+        {
+            "letter": "letter-02",
+            "start": 4,
+            "end": 32,
+            "text": "Bouwbedrijf Kraaijeveld B.V.",
+            "entity": "O2",
+            "type": "organisation",
+            "variant": "full",
+            "residual_text": true,
+            "residual_pdf": true
+        },
+        {
+            "letter": "letter-02",
+            "start": 48,
+            "end": 61,
+            "text": "Mehmet Yılmaz",
+            "entity": "P2",
+            "type": "person",
+            "variant": "full",
+            "residual_text": true,
+            "residual_pdf": true
+        },
+        {
+            "letter": "letter-02",
+            "start": 76,
+            "end": 82,
+            "text": "Yılmaz",
+            "entity": "P2",
+            "type": "person",
+            "variant": "sentence_start",
+            "residual_text": true,
+            "residual_pdf": true
+        },
+        {
+            "letter": "letter-02",
+            "start": 89,
+            "end": 92,
+            "text": "SWL",
+            "entity": "O1",
+            "type": "organisation",
+            "variant": "abbreviation",
+            "residual_text": true,
+            "residual_pdf": true
+        },
+        {
+            "letter": "letter-02",
+            "start": 153,
+            "end": 159,
+            "text": "Yilmaz",
+            "entity": "P2",
+            "type": "person",
+            "variant": "surname",
+            "residual_text": true,
+            "residual_pdf": true
+        },
+        {
+            "letter": "letter-02",
+            "start": 204,
+            "end": 239,
+            "text": "k.tenhoeve@waterbeheer-lindeveld.nl",
+            "entity": "P4",
+            "type": "person",
+            "variant": "email",
+            "residual_text": false,
+            "residual_pdf": false
+        },
+        {
+            "letter": "letter-02",
+            "start": 256,
+            "end": 270,
+            "text": "Kees ten Hoeve",
+            "entity": "P4",
+            "type": "person",
+            "variant": "full",
+            "residual_text": true,
+            "residual_pdf": true
+        },
+        {
+            "letter": "letter-03",
+            "start": 28,
+            "end": 43,
+            "text": "J. van der Berg",
+            "entity": "P1",
+            "type": "person",
+            "variant": "initials",
+            "residual_text": true,
+            "residual_pdf": true
+        },
+        {
+            "letter": "letter-03",
+            "start": 55,
+            "end": 75,
+            "text": "Johanna van der\nBerg",
+            "entity": "P1",
+            "type": "person",
+            "variant": "split",
+            "residual_text": true,
+            "residual_pdf": true
+        },
+        {
+            "letter": "letter-03",
+            "start": 92,
+            "end": 106,
+            "text": "Kees ten Hoeve",
+            "entity": "P4",
+            "type": "person",
+            "variant": "full",
+            "residual_text": true,
+            "residual_pdf": true
+        },
+        {
+            "letter": "letter-03",
+            "start": 108,
+            "end": 111,
+            "text": "SWL",
+            "entity": "O1",
+            "type": "organisation",
+            "variant": "abbreviation",
+            "residual_text": true,
+            "residual_pdf": true
+        },
+        {
+            "letter": "letter-03",
+            "start": 115,
+            "end": 128,
+            "text": "Van der Bergs",
+            "entity": "P1",
+            "type": "person",
+            "variant": "possessive",
+            "residual_text": true,
+            "residual_pdf": true
+        },
+        {
+            "letter": "letter-03",
+            "start": 177,
+            "end": 181,
+            "text": "Berg",
+            "entity": "P1",
+            "type": "person",
+            "variant": "surname",
+            "residual_text": true,
+            "residual_pdf": true
+        },
+        {
+            "letter": "letter-04",
+            "start": 16,
+            "end": 29,
+            "text": "De Vries-Smit",
+            "entity": "P3",
+            "type": "person",
+            "variant": "sentence_start",
+            "residual_text": true,
+            "residual_pdf": true
+        },
+        {
+            "letter": "letter-04",
+            "start": 62,
+            "end": 90,
+            "text": "anneke.devriessmit@gmail.com",
+            "entity": "P3",
+            "type": "person",
+            "variant": "email",
+            "residual_text": false,
+            "residual_pdf": false
+        },
+        {
+            "letter": "letter-04",
+            "start": 92,
+            "end": 106,
+            "text": "De Vries-Smits",
+            "entity": "P3",
+            "type": "person",
+            "variant": "possessive",
+            "residual_text": true,
+            "residual_pdf": true
+        },
+        {
+            "letter": "letter-04",
+            "start": 165,
+            "end": 193,
+            "text": "Bouwbedrijf Kraaijeveld B.V.",
+            "entity": "O2",
+            "type": "organisation",
+            "variant": "full",
+            "residual_text": true,
+            "residual_pdf": true
+        },
+        {
+            "letter": "letter-04",
+            "start": 247,
+            "end": 256,
+            "text": "Ten Hoeve",
+            "entity": "P4",
+            "type": "person",
+            "variant": "sentence_start",
+            "residual_text": true,
+            "residual_pdf": true
+        },
+        {
+            "letter": "letter-04",
+            "start": 257,
+            "end": 288,
+            "text": "Stichting Waterbeheer Lindeveld",
+            "entity": "O1",
+            "type": "organisation",
+            "variant": "full",
+            "residual_text": true,
+            "residual_pdf": true
+        },
+        {
+            "letter": "letter-05",
+            "start": 42,
+            "end": 45,
+            "text": "BKV",
+            "entity": "O2",
+            "type": "organisation",
+            "variant": "abbreviation",
+            "residual_text": true,
+            "residual_pdf": true
+        },
+        {
+            "letter": "letter-05",
+            "start": 55,
+            "end": 75,
+            "text": "Anneke de Vries-Smit",
+            "entity": "P3",
+            "type": "person",
+            "variant": "full",
+            "residual_text": true,
+            "residual_pdf": true
+        },
+        {
+            "letter": "letter-05",
+            "start": 87,
+            "end": 107,
+            "text": "Johanna van der Berg",
+            "entity": "P1",
+            "type": "person",
+            "variant": "full",
+            "residual_text": true,
+            "residual_pdf": true
+        },
+        {
+            "letter": "letter-05",
+            "start": 143,
+            "end": 152,
+            "text": "M. Yılmaz",
+            "entity": "P2",
+            "type": "person",
+            "variant": "initials",
+            "residual_text": true,
+            "residual_pdf": true
+        },
+        {
+            "letter": "letter-05",
+            "start": 237,
+            "end": 256,
+            "text": "kraaijeveld-bouw.nl",
+            "entity": "O2",
+            "type": "organisation",
+            "variant": "domain",
+            "residual_text": true,
+            "residual_pdf": true
+        },
+        {
+            "letter": "letter-06",
+            "start": 13,
+            "end": 26,
+            "text": "Mehmet Yılmaz",
+            "entity": "P2",
+            "type": "person",
+            "variant": "full",
+            "residual_text": true,
+            "residual_pdf": true
+        },
+        {
+            "letter": "letter-06",
+            "start": 29,
+            "end": 36,
+            "text": "Yılmaz'",
+            "entity": "P2",
+            "type": "person",
+            "variant": "possessive",
+            "residual_text": true,
+            "residual_pdf": true
+        },
+        {
+            "letter": "letter-06",
+            "start": 81,
+            "end": 84,
+            "text": "BKV",
+            "entity": "O2",
+            "type": "organisation",
+            "variant": "abbreviation",
+            "residual_text": true,
+            "residual_pdf": true
+        },
+        {
+            "letter": "letter-06",
+            "start": 137,
+            "end": 153,
+            "text": "A. de Vries-Smit",
+            "entity": "P3",
+            "type": "person",
+            "variant": "initials",
+            "residual_text": true,
+            "residual_pdf": true
+        },
+        {
+            "letter": "letter-06",
+            "start": 182,
+            "end": 187,
+            "text": "Hoeve",
+            "entity": "P4",
+            "type": "person",
+            "variant": "surname",
+            "residual_text": true,
+            "residual_pdf": true
+        },
+        {
+            "letter": "letter-06",
+            "start": 192,
+            "end": 227,
+            "text": "k.tenhoeve@waterbeheer-lindeveld.nl",
+            "entity": "P4",
+            "type": "person",
+            "variant": "email",
+            "residual_text": false,
+            "residual_pdf": false
+        },
+        {
+            "letter": "letter-07",
+            "start": 34,
+            "end": 55,
+            "text": "Anneke de Vries-\nSmit",
+            "entity": "P3",
+            "type": "person",
+            "variant": "split",
+            "residual_text": true,
+            "residual_pdf": true
+        },
+        {
+            "letter": "letter-07",
+            "start": 61,
+            "end": 64,
+            "text": "SWL",
+            "entity": "O1",
+            "type": "organisation",
+            "variant": "abbreviation",
+            "residual_text": true,
+            "residual_pdf": true
+        },
+        {
+            "letter": "letter-07",
+            "start": 99,
+            "end": 104,
+            "text": "Vries",
+            "entity": "P3",
+            "type": "person",
+            "variant": "surname",
+            "residual_text": true,
+            "residual_pdf": true
+        },
+        {
+            "letter": "letter-07",
+            "start": 114,
+            "end": 127,
+            "text": "De Vries-Smit",
+            "entity": "P3",
+            "type": "person",
+            "variant": "sentence_start",
+            "residual_text": true,
+            "residual_pdf": true
+        },
+        {
+            "letter": "letter-07",
+            "start": 174,
+            "end": 188,
+            "text": "Kees ten\nHoeve",
+            "entity": "P4",
+            "type": "person",
+            "variant": "split",
+            "residual_text": true,
+            "residual_pdf": true
+        },
+        {
+            "letter": "letter-08",
+            "start": 12,
+            "end": 40,
+            "text": "m.yilmaz@kraaijeveld-bouw.nl",
+            "entity": "P2",
+            "type": "person",
+            "variant": "email",
+            "residual_text": false,
+            "residual_pdf": false
+        },
+        {
+            "letter": "letter-08",
+            "start": 46,
+            "end": 77,
+            "text": "johanna.vanderberg@lindeveld.nl",
+            "entity": "P1",
+            "type": "person",
+            "variant": "email",
+            "residual_text": false,
+            "residual_pdf": false
+        },
+        {
+            "letter": "letter-08",
+            "start": 93,
+            "end": 105,
+            "text": "Van der Berg",
+            "entity": "P1",
+            "type": "person",
+            "variant": "sentence_start",
+            "residual_text": true,
+            "residual_pdf": true
+        },
+        {
+            "letter": "letter-08",
+            "start": 115,
+            "end": 143,
+            "text": "Bouwbedrijf Kraaijeveld B.V.",
+            "entity": "O2",
+            "type": "organisation",
+            "variant": "full",
+            "residual_text": true,
+            "residual_pdf": true
+        },
+        {
+            "letter": "letter-08",
+            "start": 180,
+            "end": 193,
+            "text": "Mehmet\nYılmaz",
+            "entity": "P2",
+            "type": "person",
+            "variant": "split",
+            "residual_text": true,
+            "residual_pdf": true
+        },
+        {
+            "letter": "letter-09",
+            "start": 13,
+            "end": 22,
+            "text": "Ten Hoeve",
+            "entity": "P4",
+            "type": "person",
+            "variant": "sentence_start",
+            "residual_text": true,
+            "residual_pdf": true
+        },
+        {
+            "letter": "letter-09",
+            "start": 61,
+            "end": 71,
+            "text": "Ten Hoeves",
+            "entity": "P4",
+            "type": "person",
+            "variant": "possessive",
+            "residual_text": true,
+            "residual_pdf": true
+        },
+        {
+            "letter": "letter-09",
+            "start": 113,
+            "end": 126,
+            "text": "Van der Bergs",
+            "entity": "P1",
+            "type": "person",
+            "variant": "possessive",
+            "residual_text": true,
+            "residual_pdf": true
+        },
+        {
+            "letter": "letter-09",
+            "start": 164,
+            "end": 195,
+            "text": "Stichting Waterbeheer Lindeveld",
+            "entity": "O1",
+            "type": "organisation",
+            "variant": "full",
+            "residual_text": true,
+            "residual_pdf": true
+        },
+        {
+            "letter": "letter-09",
+            "start": 214,
+            "end": 238,
+            "text": "waterbeheer-lindeveld.nl",
+            "entity": "O1",
+            "type": "organisation",
+            "variant": "domain",
+            "residual_text": false,
+            "residual_pdf": false
+        },
+        {
+            "letter": "letter-10",
+            "start": 25,
+            "end": 40,
+            "text": "J. van der Berg",
+            "entity": "P1",
+            "type": "person",
+            "variant": "initials",
+            "residual_text": true,
+            "residual_pdf": true
+        },
+        {
+            "letter": "letter-10",
+            "start": 43,
+            "end": 49,
+            "text": "Yilmaz",
+            "entity": "P2",
+            "type": "person",
+            "variant": "surname",
+            "residual_text": true,
+            "residual_pdf": true
+        },
+        {
+            "letter": "letter-10",
+            "start": 52,
+            "end": 80,
+            "text": "anneke.devriessmit@gmail.com",
+            "entity": "P3",
+            "type": "person",
+            "variant": "email",
+            "residual_text": false,
+            "residual_pdf": false
+        },
+        {
+            "letter": "letter-10",
+            "start": 83,
+            "end": 95,
+            "text": "K. ten Hoeve",
+            "entity": "P4",
+            "type": "person",
+            "variant": "initials",
+            "residual_text": true,
+            "residual_pdf": true
+        },
+        {
+            "letter": "letter-10",
+            "start": 98,
+            "end": 122,
+            "text": "waterbeheer-lindeveld.nl",
+            "entity": "O1",
+            "type": "organisation",
+            "variant": "domain",
+            "residual_text": true,
+            "residual_pdf": true
+        },
+        {
+            "letter": "letter-10",
+            "start": 125,
+            "end": 144,
+            "text": "kraaijeveld-bouw.nl",
+            "entity": "O2",
+            "type": "organisation",
+            "variant": "domain",
+            "residual_text": true,
+            "residual_pdf": true
+        },
+        {
+            "letter": "letter-10",
+            "start": 146,
+            "end": 153,
+            "text": "Yılmaz'",
+            "entity": "P2",
+            "type": "person",
+            "variant": "possessive",
+            "residual_text": true,
+            "residual_pdf": true
+        },
+        {
+            "letter": "letter-10",
+            "start": 174,
+            "end": 188,
+            "text": "De Vries-Smits",
+            "entity": "P3",
+            "type": "person",
+            "variant": "possessive",
+            "residual_text": true,
+            "residual_pdf": true
+        },
+        {
+            "letter": "letter-10",
+            "start": 202,
+            "end": 212,
+            "text": "Ten Hoeves",
+            "entity": "P4",
+            "type": "person",
+            "variant": "possessive",
+            "residual_text": true,
+            "residual_pdf": true
+        }
+    ]
+}
