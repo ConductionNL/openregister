@@ -17360,3 +17360,4 @@ MERGE PLEASE launchpad#4339 (cov-pw-launchpad: announcement cards e2e, 4 scenari
 - 2026-12-14T00:01:17Z b-versioniq (cloud builder versioniq clyde, routine trig_015EdCjUearDn6CkAvA688yB) HALTED (BUILDER-LANE.md halt notice; no WORKER=; nothing unpushed, no lease held, no work started) [skip ci]
 - 2026-12-14T00:02:46Z helper-dossiq-5 (cloud helper lane H=5 dossiq clyde, routine trig_01195NAwjS5pPL8MHAmqJtXB) HALTED (HELPER-LANE.md halt notice; no WORKER=; nothing unpushed, no lease held, no work started) [skip ci]
 - 2026-12-14T00:02:45Z perf-pipelinq-d1 HALTED again (routine still firing at :02; no WORKER=, no unpushed work, no lease held) [skip ci]
+- 2026-12-14T00:03:31Z cov-pw-learniq (pool cc-3) learniq#3372 MERGE PLEASE (test-only: tests/e2e/grading-gradebook.spec.ts, 3 grading scenarios; 3/3 green on cloud stack, red under source mutation; own merge refused by the session's classifier) [skip ci]
