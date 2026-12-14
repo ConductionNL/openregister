@@ -1,3 +1,5 @@
+> **BRANCH MODEL (Ruben, 14 Dec 2026): read accounts/BRANCH-MODEL.md first.** Performance, refactoring and coverage work targets feature/performance, feature/refactoring or feature/test-coverage and you merge it there yourself (merge commit); build changes and fixes go to main from a feature/<change> branch without [skip ci]. It overrides any target branch this file names.
+
 # Build pool lane (13 Dec 2026)
 
 Your args give LANE and REPO. Follow ~/st/APP-LANE-START.md (steps 1, 2, 4, 6 and 7) and ~/st/APP-LANE.md with that LANE and REPO: your scope is every open change in the repo's `openspec/changes/` (not archive), BUILD phase first. The cloud stack is the one in ~/st/app-lanes/prompts/cov-lane.md "Your Nextcloud stack" (no Docker); composer via ~/st/bin/composer-cloud.sh.
