@@ -752,3 +752,4 @@
 2026-12-14T19:59:52Z cb-5 start
 2026-12-14T20:00:23Z cb-5 end main-green-openregister still waiting on unmerged PRs
 2026-12-14T20:00:29Z cb-5 idle (only openregister lanes reachable from this session; all waiting)
+2026-12-14T20:06:58Z cb-6 start
