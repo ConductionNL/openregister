@@ -1,1 +1,1 @@
-2026-12-13T22:36:50Z pick.py offers only FIX X49/X52/X61/X86/X94; X94 #14744 merges cleanly with main (mergeable, ruleset-blocked), last comment is a finished fix run 19:26Z; nothing to fix, waits on merge (checked by cx-2)
+2026-12-14T00:41:38Z pick.py offers only FIX X49; X49 and X94 PRs mergeable, ruleset-blocked, no new lander comment; waits on merge (checked by cx-7)
