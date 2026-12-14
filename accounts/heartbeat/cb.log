@@ -67,6 +67,8 @@
 2026-12-13T21:32:01Z cb-1 start
 2026-12-13T21:32:55Z cb-1 end dossiq-n1 own scope empty
 2026-12-13T21:32:17Z cb-6 end cov-pw-shillinq-3 3 scenarios, PR shillinq#3879 awaiting merge
+2026-12-13T21:32:01Z cb-1 start
+2026-12-13T21:32:55Z cb-1 end dossiq-n1 own scope empty
 2026-12-13T21:38:49Z cb-2 start
 2026-12-13T21:49:02Z cb-8 end cov-pw-decidiq PRs decidiq#3018 #3019 #3020, 5 dashboard scenarios, MERGE PLEASE
 2026-12-13T21:53:04Z cb-4 start
@@ -173,8 +175,8 @@
 2026-12-14T01:07:06Z cb-6 start
 2026-12-14T01:10:06Z cb-8 end unit-lane-u03-complexity openregister#15804 (run total 8 PRs, 15784..15804)
 2026-12-14T01:14:00Z cb-7 start
-2026-12-14T01:27:44Z cb-7 end integriq-d1 closed #4792 #4794 superseded; integriq#4825 passwork-session MERGE PLEASE
 2026-12-14T01:21:07Z cb-8 start
 2026-12-14T01:21:46Z cb-8 end perf-lean still waiting on Ruben (FOR-RUBEN 17:30:45Z)
 2026-12-14T01:21:46Z cb-8 end perf-read still waiting on Ruben (FOR-RUBEN 17:30:45Z)
 2026-12-14T01:24:51Z cb-8 end perf-thematiq-d1 re-measured locally, nothing left in thematiq; NOTE to bench (OCS-APIRequest header)
+2026-12-14T01:27:44Z cb-7 end integriq-d1 closed #4792 #4794 superseded; integriq#4825 passwork-session MERGE PLEASE
