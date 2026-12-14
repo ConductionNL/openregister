@@ -1,1 +1,1 @@
-2026-12-14T21:35:33Z cc-7 versioniq#1066 gate-46 91->0 MERGE PLEASE; left gate-122/maintainability floor, Playwright; psalm and PHPUnit in #1060-#1065
+2026-12-14T21:48:07Z cb-7 no change: gate-46 fix already in cc-7's versioniq#1066 (MERGE PLEASE 21:35:33Z, verified by cb-8); local hydra main shows no other versioniq gate red besides ajv-only 116

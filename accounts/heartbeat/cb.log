@@ -804,3 +804,5 @@
 2026-12-14T21:43:56Z cb-8 end merge-a VERIFIED hermiq#2395
 2026-12-14T21:45:05Z cb-8 end merge-b VERIFIED pipelinq#5235-5237
 2026-12-14T21:45:30Z cb-7 start main-green-versioniq
+2026-12-14T21:48:07Z cb-7 end main-green-versioniq duplicate of #1066, dropped
+2026-12-14T21:48:07Z cb-7 run end: coordinator, merge-b (7 VERIFIED), filinq#2880 #2881, opencatalogi#3742, hermiq#2396
