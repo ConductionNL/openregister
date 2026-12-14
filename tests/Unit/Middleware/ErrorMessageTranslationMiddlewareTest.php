@@ -4049,4 +4049,58 @@ class ErrorMessageTranslationMiddlewareTest extends TestCase {
 		}
 	}//end testTheObjectLockedRefusalIsTranslatedEverywhere()
 
+	/**
+	 * The standards-import refusals (invalid GGM intermediate, unregistered dialect, unknown reference,
+	 * undetectable upload dialect) read in the Dutch catalogue's words with their values in place, and each
+	 * is translated in every backend locale but English (#1904).
+	 *
+	 * @return void
+	 */
+	public function testTheSchemaImportRefusalsAreTranslatedEverywhere(): void {
+		$nl   = json_decode((string)file_get_contents(__DIR__ . '/../../../l10n/nl.json'), true)['translations'];
+		$l10n = $this->createMock(IL10N::class);
+		$l10n->method('t')->willReturnCallback(
+			static fn (string $text, array $parameters=[]): string => vsprintf(($nl[$text] ?? $text), $parameters)
+		);
+		$middleware = new ErrorMessageTranslationMiddleware(l10n: $l10n);
+
+		$ggm = 'GGM source is not a valid normalised GGM intermediate (missing "objecttypen").';
+		$out = $middleware->afterController(null, 'x', new JSONResponse(['error' => $ggm], 422));
+		$this->assertSame($nl[$ggm], $out->getData()['error']);
+
+		$cases = [
+			['No importer registered for dialect "%s". Available: %s.', ['rdf', 'ggm, schema-org'], 404],
+			[\OCA\OpenRegister\Exception\SchemaImportException::UNKNOWN_REFERENCE_TEMPLATE, ['ggm', 'Zaak'], 404],
+			[\OCA\OpenRegister\Exception\SchemaImportException::UNDETECTABLE_DIALECT_TEMPLATE, ['ggm, schema-org'], 422],
+		];
+		foreach ($cases as [$template, $values, $status]) {
+			$sent = vsprintf($template, $values);
+			$out  = $middleware->afterController(null, 'x', new JSONResponse(['error' => $sent], $status));
+			$this->assertSame(vsprintf($nl[$template], $values), $out->getData()['error']);
+			$this->assertNotSame($sent, $out->getData()['error']);
+		}
+
+		$this->assertSame(
+			sprintf(\OCA\OpenRegister\Exception\SchemaImportException::UNKNOWN_REFERENCE_TEMPLATE, 'ggm', 'Zaak'),
+			\OCA\OpenRegister\Exception\SchemaImportException::unknownReference(reference: 'Zaak', dialect: 'ggm')->getMessage()
+		);
+		$this->assertSame(
+			sprintf(\OCA\OpenRegister\Exception\SchemaImportException::UNDETECTABLE_DIALECT_TEMPLATE, 'ggm, schema-org'),
+			\OCA\OpenRegister\Exception\SchemaImportException::undetectableDialect(supported: ['ggm', 'schema-org'])->getMessage()
+		);
+
+		$files = glob(__DIR__ . '/../../../l10n/*.json');
+		$this->assertCount(37, $files);
+		foreach ([$ggm, ...array_column($cases, 0)] as $key) {
+			foreach ($files as $file) {
+				$translations = json_decode((string)file_get_contents($file), true)['translations'];
+				$this->assertArrayHasKey($key, $translations, basename($file));
+				if (basename($file) !== 'en.json') {
+					$this->assertNotSame($key, $translations[$key], basename($file));
+					$this->assertSame(substr_count($key, '%s'), substr_count($translations[$key], '%s'), basename($file));
+				}
+			}
+		}
+	}//end testTheSchemaImportRefusalsAreTranslatedEverywhere()
+
 }//end class
