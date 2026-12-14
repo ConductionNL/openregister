@@ -1,0 +1,1 @@
+2026-12-14T16:50:20Z cc-3 hermiq#2386 fixes stylelint+eslint; still red: format, check:specs (script missing), phpstan/psalm/phpmd, security (openai-php, pdfparser), phpunit, newman, playwright
