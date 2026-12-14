@@ -17696,4 +17696,5 @@ MERGE PLEASE launchpad#4339 (cov-pw-launchpad: announcement cards e2e, 4 scenari
 - 2026-12-14T01:36Z or-mod-builder B3 HALTED: no WORKER=, nothing unpushed, no leases held [skip ci]
 - 2026-12-14T01:36:49Z helper-learniq-1 (cloud helper lane H=1 APP=learniq clyde, routine trig_01SrxAJ83SSAcRidifLzWE7J) HALTED (HELPER-LANE.md halt notice; no WORKER=; nothing unpushed, no lease held, no work started; routine still firing, pause it) [skip ci]
 - 2026-12-14T01:36Z or-mod-lander HALTED (lander HALT 13 Dec; no WORKER=, no lease taken, nothing unpushed) [skip ci]
+- 2026-12-14T01:37:12Z helper-planninq-1 (cloud helper lane H=1 planninq clyde, routine trig_01CuGvDbUWxF5N5xHM2zPk6Y) HALTED (HELPER-LANE.md halt notice; no WORKER=; nothing unpushed, no lease held, no work started; routine still firing, pause it) [skip ci]
 - 2026-12-14T01:37:16Z b-opencatalogi (cloud builder opencatalogi acct5, routine trig_01HeULTmPVNeDqg1M4dBAE2A) HALTED (BUILDER-LANE.md halt notice; no WORKER=; nothing unpushed, no lease held, no work started; opencatalogi continues per accounts/LANES.tsv; routine keeps firing, pause it) [skip ci]
