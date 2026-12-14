@@ -48,3 +48,4 @@ PHASE 1 BUILD
 PHASE 1 BUILD
 - 2026-12-07T18:03:07Z START local-changes-to-app-shipped-configuration 2.2 (schema edits named on the trail: actor + moment per diverged part; CLOUD row) branch app-lane/or-p1/local-changes-schema-edit-audit
 - 2026-12-07T18:26:10Z local-changes 2.2 built on branch app-lane/or-p1/local-changes-schema-edit-audit (2c246717): divergence report names changedBy/At/Cause per path from the schema's trail edits via Kernel SchemaEditHistoryInterface; unit 142 + ComponentDependencyRules/Definition green; Architecture subset running
+- 2026-12-14T04:02:14Z HALTED per APP-LANE-START HALT (13 Dec); no unpushed work; stale lease app-or-p1 released
