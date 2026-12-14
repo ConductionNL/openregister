@@ -1,1 +1,1 @@
-2026-12-14T19:44:24Z cb-8 dossiq#9967 debt-ratchet eslint part (MERGE PLEASE); phpmd needs ZrcNested zaak filter (real bug, see COMMON.md), phpunit/psalm counters left
+2026-12-14T20:39:29Z cb-8 dossiq#9969 ZrcNested zaak scoping (phpmd at baseline) MERGE PLEASE; left: index scoping, phpunit.skips, psalm suppressions

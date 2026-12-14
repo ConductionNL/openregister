@@ -229,3 +229,4 @@ env-commercial-launchpad	7	app-lanes/prompts/env-commercial-launchpad.md	LANE=en
 fix-hex-fade	10	app-lanes/prompts/fix-hex-fade.md	LANE=fix-hex-fade	any
 ci-github-shellcheck	4	app-lanes/prompts/ci-github-shellcheck.md	LANE=ci-github-shellcheck	opus
 env-officeeu-polish-r1	5	app-lanes/prompts/env-officeeu-polish-r1.md	LANE=env-officeeu-polish-r1	any
+env-portal-header-lockup	6	app-lanes/prompts/env-portal-header-lockup.md	LANE=env-portal-header-lockup	any
