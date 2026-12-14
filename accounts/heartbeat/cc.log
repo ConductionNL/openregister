@@ -698,3 +698,4 @@
 2026-12-14T15:49:23Z cc-3 end build-keepiq nothing buildable, waiting file written
 2026-12-14T15:49:30Z cc-3 start build-openregister
 2026-12-14T15:50:07Z cc-3 end build-openregister nothing buildable
+2026-12-14T15:50:23Z cc-3 start cov-pw-dossiq
