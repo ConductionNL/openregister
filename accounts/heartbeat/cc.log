@@ -631,3 +631,7 @@
 2026-12-14T13:03:16Z cc-5 start
 2026-12-14T13:10:15Z cc-6 start
 2026-12-14T13:27:09Z cc-6 end cov-pw-integriq-3 found clear-credential defect, test on integriq branch, no merge
+2026-12-14T13:16:52Z cc-7 start
+2026-12-14T13:20:32Z cc-7 end merge-c VERIFIED 7 learniq dependabot PRs, no MERGE PLEASE pending
+2026-12-14T13:23:59Z cc-8 start
+2026-12-14T13:25:16Z cc-5 end cov-pw-openregister-3 17 zoeken-filteren scenarios, PRs 15912-15916 merged
