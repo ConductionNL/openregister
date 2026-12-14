@@ -1,1 +1,1 @@
-2026-12-14T17:39:05Z cc-1 eslint fixed planninq#1634; psalm/phpstan GenericMetricsController drift, phpmd unread
+2026-12-14T18:44:32Z cb-8 VERIFIED #1634 (eslint); planninq#1637 phpmd 3->0 MERGE PLEASE; left: psalm/phpstan OR drift, npm security, SBOM, hydra, PHPUnit
