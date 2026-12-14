@@ -148,14 +148,27 @@ class DeclaredProviderResolver {
 			return $this->state(status: self::STATUS_INVALID, origin: $origin, lane: '', entry: null);
 		}
 
+		return $this->laneState(identifier: $identifier, declaration: $declaration);
+	}//end resolve()
+
+	/**
+	 * The state of a valid declaration in its lane; only an admitted one carries its provider entry.
+	 *
+	 * @param string               $identifier  The identifier.
+	 * @param array<string, mixed> $declaration The valid declaration.
+	 *
+	 * @return array<string, mixed> The state.
+	 */
+	private function laneState(string $identifier, array $declaration): array {
+		$origin = $declaration['app'];
 		$status = $this->laneStatus(identifier: $identifier, declaration: $declaration);
-		if ($status !== self::STATUS_ADMITTED) {
-			return $this->state(status: $status, origin: $origin, lane: $declaration['lane'], entry: null);
+		$entry  = null;
+		if ($status === self::STATUS_ADMITTED) {
+			$entry = $this->providerEntry(declared: $declaration['entry'], origin: $origin);
 		}
 
-		$entry = $this->providerEntry(declared: $declaration['entry'], origin: $origin);
 		return $this->state(status: $status, origin: $origin, lane: $declaration['lane'], entry: $entry);
-	}//end resolve()
+	}//end laneState()
 
 	/**
 	 * The discovered declaration of an identifier, or null outside the declared space or when none.
@@ -206,25 +219,35 @@ class DeclaredProviderResolver {
 		$out = [];
 		foreach ($this->loader->all() as $identifier => $declaration) {
 			$identifier = (string) $identifier;
-			if ($declaration['valid'] !== true) {
-				continue;
+			if ($declaration['valid'] === true) {
+				$out[] = $this->listingRow(identifier: $identifier, declaration: $declaration);
 			}
-
-			$title = trim((string) ($declaration['entry']['title'] ?? ''));
-			if ($title === '') {
-				$title = $identifier;
-			}
-
-			$out[] = [
-				'identifier' => $identifier,
-				'title'      => $title,
-				'origin'     => $declaration['app'],
-				'status'     => $this->resolve(identifier: $identifier)['status'],
-			];
 		}
 
 		return $out;
 	}//end listing()
+
+	/**
+	 * One valid declaration as the provider listing shows it; the title falls back to the identifier.
+	 *
+	 * @param string               $identifier  The identifier.
+	 * @param array<string, mixed> $declaration The valid declaration.
+	 *
+	 * @return array{identifier: string, title: string, origin: string, status: string}
+	 */
+	private function listingRow(string $identifier, array $declaration): array {
+		$title = trim((string) ($declaration['entry']['title'] ?? ''));
+		if ($title === '') {
+			$title = $identifier;
+		}
+
+		return [
+			'identifier' => $identifier,
+			'title'      => $title,
+			'origin'     => $declaration['app'],
+			'status'     => $this->resolve(identifier: $identifier)['status'],
+		];
+	}//end listingRow()
 
 	/**
 	 * Every discovered declaration as an administrator reviews it: origin, status, host and rules.
@@ -259,9 +282,28 @@ class DeclaredProviderResolver {
 	private function reviewRow(string $identifier, array $declaration): array {
 		$entry   = $declaration['entry'];
 		$baseUrl = self::stringField(entry: $entry, key: 'baseUrl');
-		$title   = trim(self::stringField(entry: $entry, key: 'title'));
 		$valid   = $declaration['valid'] === true;
 		$lane    = $valid === true ? $declaration['lane'] : '';
+
+		return $this->reviewHead(identifier: $identifier, declaration: $declaration, lane: $lane) + [
+			'host'       => (string) (parse_url($baseUrl, PHP_URL_HOST) ?? ''),
+			'baseUrl'    => $baseUrl,
+			'allowRules' => $this->reviewRules(rules: ($entry['allowRules'] ?? [])),
+			'reason'     => $valid === true ? '' : $declaration['reason'],
+		];
+	}//end reviewRow()
+
+	/**
+	 * The first fields of a review row: who declared what, its status and lane.
+	 *
+	 * @param string               $identifier  The identifier.
+	 * @param array<string, mixed> $declaration The discovered declaration, valid or not.
+	 * @param string               $lane        Its lane; empty for an invalid one.
+	 *
+	 * @return array<string, mixed> Identifier, title, origin, status, lane and autoAdmitted.
+	 */
+	private function reviewHead(string $identifier, array $declaration, string $lane): array {
+		$title = trim(self::stringField(entry: $declaration['entry'], key: 'title'));
 
 		return [
 			'identifier'   => $identifier,
@@ -270,12 +312,8 @@ class DeclaredProviderResolver {
 			'status'       => $this->resolve(identifier: $identifier)['status'],
 			'lane'         => $lane,
 			'autoAdmitted' => $lane === DeclarationValidator::LANE_NARROWING,
-			'host'         => (string) (parse_url($baseUrl, PHP_URL_HOST) ?? ''),
-			'baseUrl'      => $baseUrl,
-			'allowRules'   => $this->reviewRules(rules: ($entry['allowRules'] ?? [])),
-			'reason'       => $valid === true ? '' : $declaration['reason'],
 		];
-	}//end reviewRow()
+	}//end reviewHead()
 
 	/**
 	 * A string field of a declared entry, '' when it is absent or not a string.
@@ -386,11 +424,7 @@ class DeclaredProviderResolver {
 	 * @return array<string, mixed>|null The decision, or null when none is on this digest.
 	 */
 	private function latestDecision(string $identifier, string $digest): ?array {
-		$onDigest = array_filter(
-			$this->approvals->decisionsFor(identifier: $identifier),
-			static fn (array $decision): bool => ($decision['declarationDigest'] ?? null) === $digest
-		);
-
+		$onDigest = $this->decisionsOnDigest(identifier: $identifier, digest: $digest);
 		$latest   = null;
 		$latestAt = '';
 		foreach ($onDigest as $decision) {
@@ -403,6 +437,21 @@ class DeclaredProviderResolver {
 
 		return $latest;
 	}//end latestDecision()
+
+	/**
+	 * The decisions taken on the given digest.
+	 *
+	 * @param string $identifier The identifier.
+	 * @param string $digest     The digest of the declared entry.
+	 *
+	 * @return array<int, array<string, mixed>> The decisions, keys kept.
+	 */
+	private function decisionsOnDigest(string $identifier, string $digest): array {
+		return array_filter(
+			$this->approvals->decisionsFor(identifier: $identifier),
+			static fn (array $decision): bool => ($decision['declarationDigest'] ?? null) === $digest
+		);
+	}//end decisionsOnDigest()
 
 	/**
 	 * The catalogue-shaped entry of an admitted declaration.
