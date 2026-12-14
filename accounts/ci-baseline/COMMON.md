@@ -111,3 +111,4 @@ Status: in progress (1 of the affected apps has a PR).
 - Vue Quality (eslint): fixed in planninq#1634 (tests/e2e/project-delivery-terms.spec.ts; MERGE PLEASE).
 - psalm + phpstan: lib/AppInfo/Application.php:311/318 pass `$accessGuard` to OCA\OpenRegister\AppHost\Controller\GenericMetricsController::__construct, which the openregister version used in CI does not accept (expects 4 args). Cross-app signature drift between openregister and planninq; needs a decision on which side moves. Other apps calling GenericMetricsController may show the same.
 - phpmd exit 2: not yet read. Security (composer): guzzle fixed in #1629 (merged); re-check after dispatch.
+- 2026-12-14T17:41Z cc-8: opencatalogi has the same skip (`&& (github.event_name != 'pull_request')`): fixed in opencatalogi#3739 (MERGE PLEASE).
