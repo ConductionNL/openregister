@@ -26,6 +26,7 @@ use OCA\OpenRegister\Middleware\Support\LeanGate;
 use OCA\OpenRegister\Middleware\Support\LeanListenerManifest;
 use OCA\OpenRegister\Middleware\Support\LeanMinimalPlan;
 use OCP\App\IAppManager;
+use OCP\AppFramework\App;
 use OCP\AppFramework\Controller;
 use OCP\AppFramework\Middleware;
 use OCP\EventDispatcher\IEventDispatcher;
@@ -134,9 +135,30 @@ class LeanListenerManifestMiddleware extends Middleware {
 		$appManager = $this->container->get(IAppManager::class);
 		$apps       = [];
 		foreach ($appManager->getEnabledApps() as $appId) {
-			$apps[substr($appManager->getAppNamespace($appId), strlen('OCA\\'))] = $appId;
+			$apps[substr(self::appNamespace(appManager: $appManager, appId: $appId), strlen('OCA\\'))] = $appId;
 		}
 
 		return $apps;
 	}//end namespaceApps()
+
+	/**
+	 * An app's namespace on every supported Nextcloud.
+	 *
+	 * IAppManager::getAppNamespace() exists from Nextcloud 34; on 32 and 33 calling it is a fatal
+	 * error, so those read it through App::buildAppNamespace(), which 34 deprecates in its favour.
+	 *
+	 * @param IAppManager $appManager The app manager.
+	 * @param string      $appId      The app id.
+	 *
+	 * @return string The namespace, starting with OCA\.
+	 *
+	 * @psalm-suppress DeprecatedMethod buildAppNamespace() is the only way on Nextcloud 32 and 33.
+	 */
+	private static function appNamespace(IAppManager $appManager, string $appId): string {
+		if (is_callable([$appManager, 'getAppNamespace']) === true) {
+			return $appManager->getAppNamespace($appId);
+		}
+
+		return App::buildAppNamespace($appId);
+	}//end appNamespace()
 }//end class

@@ -97,11 +97,19 @@ class FileVersioningHandlerGoldenTest extends TestCase {
 	 * interface) or as a class, which is the only way the handler's
 	 * class_exists() check lets the manager path run.
 	 *
+	 * Under a booted Nextcloud (the CI legs) the files_versions app is on the
+	 * autoloader and the real interface is already declared; declaring it again
+	 * is a fatal error, and the handler takes the interface as well as a class.
+	 *
 	 * @param string $kind `interface` or `class`.
 	 *
 	 * @return void
 	 */
 	private static function declareManager(string $kind): void {
+		if (interface_exists(self::MANAGER) === true || class_exists(self::MANAGER) === true) {
+			return;
+		}
+
 		eval('namespace OCA\Files_Versions\Versions; '.$kind.' IVersionManager {}');
 	}//end declareManager()
 
