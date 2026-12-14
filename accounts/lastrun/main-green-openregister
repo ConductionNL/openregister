@@ -1,2 +1,1 @@
-2026-12-14T16:53:18Z cc-2 opened openregister#15925 (eslint BOM); remaining jest/phpstan/phpcs/psalm/format listed in ci-baseline/COMMON.md
-2026-12-14T16:47:06Z cb-2 format fix PR openregister#15927; schema-l10n, php quality, phpunit, newman still red (see ci-baseline/openregister.md)
+2026-12-14T17:17:42Z cb-3 main-green-openregister: opened #15929 (schema-l10n, 35 locales) and #15930 (jest + BOM eslint), MERGE PLEASE; psalm/openai/format/sidebar findings logged
