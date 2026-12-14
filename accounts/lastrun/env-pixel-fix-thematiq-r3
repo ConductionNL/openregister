@@ -1,1 +1,1 @@
-2026-12-14T10:53:27Z cc-3 partial: thematiq#3396 items 1(copy)/2/3(empty hexes)/4/5 pushed 4ef040a, vitest green, not rendered (no docker); notif foot/heading + hexes round emblem open
+2026-12-14T10:58:52Z cc-4 env-pixel-fix-thematiq-r3 partial: thematiq#3396 vitest 3655 pass, stylelint clean, not rendered; foot/heading + emblem hexes still open (needs rendered demo)
