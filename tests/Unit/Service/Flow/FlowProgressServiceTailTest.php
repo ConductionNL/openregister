@@ -73,4 +73,33 @@ class FlowProgressServiceTailTest extends TestCase {
 		$this->assertSame(['check-docs'], array_column($report['steps'], 'nodeId'));
 		$this->assertSame('check-docs', $report['steps'][0]['name']);
 	}
+	public function testANodeWithoutAnIdIsSkippedAndANonStringTypeReadsAsAutomatic(): void {
+		$flow = new Flow();
+		$flow->setUuid('flow-1');
+		$flow->setOrganisation('org-a');
+		$flow->setNodes([['label' => 'No id'], 'not-a-node', ['id' => 'route', 'name' => 'Route', 'type' => ['x']]]);
+
+		$service = new FlowProgressService(
+			sources: new FlowProgressSources(
+				runs: $this->createMock(FlowRunMapperInterface::class),
+				steps: $this->createMock(FlowRunStepMapperInterface::class),
+				tasks: $this->createMock(TaskMapper::class)
+			),
+			temporal: new TaskTemporalProjection()
+		);
+
+		$period = new FlowProgressPeriod(
+			from: '2026-08-01T00:00:00+00:00',
+			to: '2026-10-30T00:00:00+00:00',
+			now: new DateTime('2026-10-30T00:00:00+00:00')
+		);
+		$report = $service->forFlow(flow: $flow, period: $period);
+
+		$this->assertSame(['route'], array_column($report['steps'], 'nodeId'));
+		$this->assertSame('Route', $report['steps'][0]['name']);
+		$this->assertNull($report['steps'][0]['type']);
+		$this->assertSame('automatic', $report['steps'][0]['kind']);
+		$numbers = array_intersect_key($report['steps'][0], array_flip(['open', 'done', 'overdue', 'executions', 'failed']));
+		$this->assertSame(['open' => 0, 'done' => 0, 'overdue' => 0, 'executions' => 0, 'failed' => 0], $numbers);
+	}
 }

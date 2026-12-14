@@ -139,19 +139,69 @@ class PdfTextReplacer {
 			// the input (REQ-ORTPR-005), so tagCountAfter trivially equals
 			// tagCountBefore — still measured for a truthful report even on
 			// this fast path.
-			return new PdfRedaction(
-				bytes: $pdfBytes,
-				structurePreservation: $this->measureNoOnStructurePreservation(pdfBytes: $pdfBytes, preserveStructure: $plan->preserveStructure)
-			);
+			return $this->unchangedRedaction(pdfBytes: $pdfBytes, plan: $plan);
 		}
 
-		$plan = new RedactionPlan(
+		$plan = self::longestFirstPlan(plan: $plan);
+		$doc  = $this->loadDocument(pdfBytes: $pdfBytes);
+		[$measurement, $stats] = $this->replaceMeasured(doc: $doc, plan: $plan);
+
+		$outputBytes = $this->serialise(doc: $doc);
+
+		// Attest the conservative `preserved` rule (design.md D1) and build
+		// the contracted result block (REQ-ORTPR-002/003). This never
+		// changes $outputBytes — preservation is measurement + honest
+		// degradation, not a repair the current stack can perform.
+		$structureResult = $measurement->attest(streamsModified: (int)($stats['streams_modified'] ?? 0));
+
+		// Validation: re-extract the output and collect any residual
+		// substitution-map keys. The residual needles go back to the caller,
+		// which writes the file and surfaces a warning.
+		$residualEntities = $this->validateOutput(output: new SerialisedPdf(bytes: $outputBytes, replaceStats: $stats), plan: $plan);
+		$this->logSuccess(replaceStats: $stats, substitutionCount: count($plan->substitutions));
+
+		return new PdfRedaction(bytes: $outputBytes, structurePreservation: $structureResult, residualEntities: $residualEntities);
+	}//end replaceInPdf()
+
+	/**
+	 * The result of a plan with nothing to substitute: the input bytes, with their structure measured.
+	 *
+	 * @param string        $pdfBytes The PDF, returned unchanged.
+	 * @param RedactionPlan $plan     The empty plan.
+	 *
+	 * @return PdfRedaction The unchanged redaction.
+	 */
+	private function unchangedRedaction(string $pdfBytes, RedactionPlan $plan): PdfRedaction {
+		return new PdfRedaction(
+			bytes: $pdfBytes,
+			structurePreservation: $this->measureNoOnStructurePreservation(pdfBytes: $pdfBytes, preserveStructure: $plan->preserveStructure)
+		);
+	}//end unchangedRedaction()
+
+	/**
+	 * The same plan with its substitutions ordered longest needle first.
+	 *
+	 * @param RedactionPlan $plan The caller's plan.
+	 *
+	 * @return RedactionPlan The plan to apply.
+	 */
+	private static function longestFirstPlan(RedactionPlan $plan): RedactionPlan {
+		return new RedactionPlan(
 			substitutions: self::longestFirst(substitutions: $plan->substitutions),
 			strict: $plan->strict,
 			preserveStructure: $plan->preserveStructure
 		);
-		$doc = $this->loadDocument(pdfBytes: $pdfBytes);
+	}//end longestFirstPlan()
 
+	/**
+	 * Replace the plan's text in a loaded document, measuring its structure tree before and after.
+	 *
+	 * @param PDFDoc        $doc  The loaded document; mutated in place.
+	 * @param RedactionPlan $plan The plan, longest needle first.
+	 *
+	 * @return array{0: StructureMeasurement, 1: array<string, mixed>} The measurement and the replace stats.
+	 */
+	private function replaceMeasured(PDFDoc $doc, RedactionPlan $plan): array {
 		// Measure BEFORE any mutation, reusing this same loaded $doc — no
 		// second parse (REQ-ORTPR-001; design.md "Risks" — the extra-parse
 		// cost is avoided by inspecting the object model already in memory).
@@ -172,22 +222,8 @@ class PdfTextReplacer {
 			structureIntactAfter: $this->structureInspector->isTagged(doc: $doc)
 		);
 
-		$outputBytes = $this->serialise(doc: $doc);
-
-		// Attest the conservative `preserved` rule (design.md D1) and build
-		// the contracted result block (REQ-ORTPR-002/003). This never
-		// changes $outputBytes — preservation is measurement + honest
-		// degradation, not a repair the current stack can perform.
-		$structureResult = $measurement->attest(streamsModified: (int)($stats['streams_modified'] ?? 0));
-
-		// Validation: re-extract the output and collect any residual
-		// substitution-map keys. The residual needles go back to the caller,
-		// which writes the file and surfaces a warning.
-		$residualEntities = $this->validateOutput(output: new SerialisedPdf(bytes: $outputBytes, replaceStats: $stats), plan: $plan);
-		$this->logSuccess(replaceStats: $stats, substitutionCount: count($plan->substitutions));
-
-		return new PdfRedaction(bytes: $outputBytes, structurePreservation: $structureResult, residualEntities: $residualEntities);
-	}//end replaceInPdf()
+		return [$measurement, $stats];
+	}//end replaceMeasured()
 
 	/**
 	 * Log the PII-free success line of a replace run.
@@ -256,24 +292,48 @@ class PdfTextReplacer {
 		try {
 			$doc = PdfPageTreeGuard::load(bytes: $pdfBytes);
 		} catch (Throwable $e) {
-			throw new PdfAnonymisationException(
-				reason: PdfAnonymisationException::REASON_INTERNAL_ERROR,
-				message: 'Failed to load PDF via SAPP',
-				diagnostic: ['stage' => 'load'],
-				previous: $e
-			);
+			throw self::loadFailure(message: 'Failed to load PDF via SAPP', previous: $e);
 		}
 
 		if ($doc === false) {
-			throw new PdfAnonymisationException(
-				reason: PdfAnonymisationException::REASON_INTERNAL_ERROR,
-				message: 'SAPP returned false on PDFDoc::from_string',
-				diagnostic: ['stage' => 'load']
-			);
+			throw self::loadFailure(message: 'SAPP returned false on PDFDoc::from_string');
 		}
 
 		return $doc;
 	}//end loadDocument()
+
+	/**
+	 * An internal-error refusal at the load stage.
+	 *
+	 * @param string         $message  What failed.
+	 * @param Throwable|null $previous The cause, when there is one.
+	 *
+	 * @return PdfAnonymisationException The refusal to throw.
+	 */
+	private static function loadFailure(string $message, ?Throwable $previous=null): PdfAnonymisationException {
+		return new PdfAnonymisationException(
+			reason: PdfAnonymisationException::REASON_INTERNAL_ERROR,
+			message: $message,
+			diagnostic: ['stage' => 'load'],
+			previous: $previous
+		);
+	}//end loadFailure()
+
+	/**
+	 * An internal-error refusal at a named stage.
+	 *
+	 * @param string $message What failed.
+	 * @param string $stage   The diagnostic stage.
+	 *
+	 * @return PdfAnonymisationException The refusal to throw.
+	 */
+	private static function internalError(string $message, string $stage): PdfAnonymisationException {
+		return new PdfAnonymisationException(
+			reason: PdfAnonymisationException::REASON_INTERNAL_ERROR,
+			message: $message,
+			diagnostic: ['stage' => $stage]
+		);
+	}//end internalError()
 
 	/**
 	 * Replace the substitution map's needles in every content stream.
@@ -484,21 +544,30 @@ class PdfTextReplacer {
 	private function logResidual(int $residualCount, array $replaceStats): void {
 		$this->logger->warning(
 			message: '[PdfTextReplacer] Partial anonymisation — residual entity text in output',
-			context: [
-				'stage' => 'validate.assert',
-				'residual_count' => $residualCount,
-				'streams_scanned' => ($replaceStats['streams_scanned'] ?? null),
-				'streams_modified' => ($replaceStats['streams_modified'] ?? null),
-				'tj_arrays_modified' => ($replaceStats['tj_arrays_modified'] ?? null),
-				'subset_font_fallbacks_used' => ($replaceStats['subset_font_fallbacks_used'] ?? null),
-				'font_encoding_misses' => count(($replaceStats['font_encoding_misses'] ?? [])),
-				'cid_split_mismatch' => count(($replaceStats['cid_split_mismatch'] ?? [])),
-				'encoding_dict_unhandled' => count(($replaceStats['encoding_dict_unhandled'] ?? [])),
-				'contents_array_pages' => count(($replaceStats['contents_array_pages'] ?? [])),
-				'rejected_substitutions' => count(($replaceStats['rejected_substitutions'] ?? [])),
-			]
+			context: ['stage' => 'validate.assert', 'residual_count' => $residualCount] + self::replaceStatsContext(replaceStats: $replaceStats)
 		);
 	}//end logResidual()
+
+	/**
+	 * The replace stats as log context: the stream counters and the size of each miss list.
+	 *
+	 * @param array<string, mixed> $replaceStats The stats from the replace step.
+	 *
+	 * @return array<string, int|null> The context entries.
+	 */
+	private static function replaceStatsContext(array $replaceStats): array {
+		return [
+			'streams_scanned' => ($replaceStats['streams_scanned'] ?? null),
+			'streams_modified' => ($replaceStats['streams_modified'] ?? null),
+			'tj_arrays_modified' => ($replaceStats['tj_arrays_modified'] ?? null),
+			'subset_font_fallbacks_used' => ($replaceStats['subset_font_fallbacks_used'] ?? null),
+			'font_encoding_misses' => count(($replaceStats['font_encoding_misses'] ?? [])),
+			'cid_split_mismatch' => count(($replaceStats['cid_split_mismatch'] ?? [])),
+			'encoding_dict_unhandled' => count(($replaceStats['encoding_dict_unhandled'] ?? [])),
+			'contents_array_pages' => count(($replaceStats['contents_array_pages'] ?? [])),
+			'rejected_substitutions' => count(($replaceStats['rejected_substitutions'] ?? [])),
+		];
+	}//end replaceStatsContext()
 
 	/**
 	 * Re-extract the text of the output PDF for the residual check.
@@ -513,20 +582,31 @@ class PdfTextReplacer {
 		try {
 			return $this->pdfExtractor->extractText(pdfBytes: $output->bytes);
 		} catch (Throwable $e) {
-			$this->logger->warning(
-				message: '[PdfTextReplacer] Post-replace re-extraction skipped — smalot/pdfparser could not parse SAPP output',
-				context: [
-					'stage' => 'validate.extract',
-					'parser_exception' => get_class($e),
-					'output_bytes' => strlen($output->bytes),
-					'streams_scanned' => ($output->replaceStats['streams_scanned'] ?? null),
-					'streams_modified' => ($output->replaceStats['streams_modified'] ?? null),
-				]
-			);
-
+			$this->logReExtractSkipped(error: $e, output: $output);
 			return null;
 		}
 	}//end reExtract()
+
+	/**
+	 * Log that the output could not be re-extracted, so validation was skipped.
+	 *
+	 * @param Throwable     $error  The parser failure.
+	 * @param SerialisedPdf $output The serialised output and its replace stats.
+	 *
+	 * @return void
+	 */
+	private function logReExtractSkipped(Throwable $error, SerialisedPdf $output): void {
+		$this->logger->warning(
+			message: '[PdfTextReplacer] Post-replace re-extraction skipped — smalot/pdfparser could not parse SAPP output',
+			context: [
+				'stage' => 'validate.extract',
+				'parser_exception' => get_class($error),
+				'output_bytes' => strlen($output->bytes),
+				'streams_scanned' => ($output->replaceStats['streams_scanned'] ?? null),
+				'streams_modified' => ($output->replaceStats['streams_modified'] ?? null),
+			]
+		);
+	}//end logReExtractSkipped()
 
 	/**
 	 * Refuse an output whose residual check could not run, in a strict run.
@@ -609,21 +689,8 @@ class PdfTextReplacer {
 	 * @SuppressWarnings(PHPMD.StaticAccess) sapp only offers document loading as a static factory.
 	 */
 	private function measureNoOnStructurePreservation(string $pdfBytes, ?bool $preserveStructure): StructurePreservation {
-		$tagCountBefore = 0;
-
-		try {
-			$doc = PdfPageTreeGuard::load(bytes: $pdfBytes);
-			if ($doc !== false) {
-				$tagCountBefore = $this->structureInspector->countStructElements(doc: $doc);
-			}
-		} catch (Throwable $e) {
-			// Measurement-only failure on a no-op call: fall back to 0
-			// rather than letting an inspection error mask the (successful)
-			// no-op — the caller still gets $pdfBytes back unchanged.
-			$tagCountBefore = 0;
-		}
-
-		$measurement = new StructureMeasurement(
+		$tagCountBefore = $this->structElementCount(pdfBytes: $pdfBytes);
+		$measurement    = new StructureMeasurement(
 			rawOption: $preserveStructure,
 			tagCountBefore: $tagCountBefore,
 			tagCountAfter: $tagCountBefore,
@@ -632,6 +699,29 @@ class PdfTextReplacer {
 
 		return $measurement->attest(streamsModified: 0);
 	}//end measureNoOpStructurePreservation()
+
+	/**
+	 * The structure elements of an unmodified PDF; 0 when it cannot be loaded or inspected.
+	 *
+	 * @param string $pdfBytes The PDF.
+	 *
+	 * @return int The element count.
+	 */
+	private function structElementCount(string $pdfBytes): int {
+		try {
+			$doc = PdfPageTreeGuard::load(bytes: $pdfBytes);
+			if ($doc !== false) {
+				return $this->structureInspector->countStructElements(doc: $doc);
+			}
+		} catch (Throwable $e) {
+			// Measurement-only failure on a no-op call: fall back to 0
+			// rather than letting an inspection error mask the (successful)
+			// no-op — the caller still gets $pdfBytes back unchanged.
+			return 0;
+		}
+
+		return 0;
+	}//end structElementCount()
 
 	/**
 	 * Strip the /Info dictionary and XMP metadata from PDF bytes.
@@ -654,21 +744,13 @@ class PdfTextReplacer {
 	public function sanitizeMetadata(string $pdfBytes, ?MetadataMask $mask = null): string {
 		$doc = PdfPageTreeGuard::load(bytes: $pdfBytes);
 		if ($doc === false) {
-			throw new PdfAnonymisationException(
-				reason: PdfAnonymisationException::REASON_INTERNAL_ERROR,
-				message: 'SAPP failed to reparse replaced PDF for metadata sanitisation',
-				diagnostic: ['stage' => 'sanitize.reparse']
-			);
+			throw self::internalError(message: 'SAPP failed to reparse replaced PDF for metadata sanitisation', stage: 'sanitize.reparse');
 		}
 
 		(new PdfMetadataSanitizer(logger: $this->logger))->sanitize(doc: $doc, mask: $mask);
 		$serialised = $doc->to_pdf_file_s(rebuild: true);
 		if ($serialised === false || $serialised === '') {
-			throw new PdfAnonymisationException(
-				reason: PdfAnonymisationException::REASON_INTERNAL_ERROR,
-				message: 'SAPP serialise after metadata sanitisation returned empty',
-				diagnostic: ['stage' => 'sanitize.serialise']
-			);
+			throw self::internalError(message: 'SAPP serialise after metadata sanitisation returned empty', stage: 'sanitize.serialise');
 		}
 
 		return $serialised;

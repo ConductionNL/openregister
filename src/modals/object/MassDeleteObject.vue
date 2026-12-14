@@ -114,30 +114,7 @@ export default {
 
 			objectStore
 				.massDeleteObject(this.selectedObjects.map((obj) => obj.id))
-				.then((result) => {
-					this.result = result
-					const deleted = result.successfulIds.length
-					const failed = result.failedIds.length
-					this.success = deleted > 0
-					this.successText = t('openregister', 'Objects deleted: {count}', {
-						count: deleted,
-					})
-					this.error = failed > 0
-						? t('openregister', 'Objects failed: {count}', { count: failed })
-						: false
-					if (deleted > 0) {
-						refreshObjectLists()
-					}
-					// With a failure the dialog stays open so the user sees both
-					// counts; it closes on its own only when every object went.
-					if (deleted > 0 && failed === 0) {
-						// Close immediately rather than after a 2s delay. The selection is
-						// already empty at this point, so leaving the dialog mounted let the
-						// template fall back to its "no objects selected" state — an empty
-						// delete confirmation the user had to dismiss by hand.
-						this.closeDialog()
-					}
-				})
+				.then((result) => this.applyDeleteResult(result))
 				.catch((error) => {
 					this.success = false
 					this.error =
@@ -150,6 +127,48 @@ export default {
 				.finally(() => {
 					this.loading = false
 				})
+		},
+
+		/**
+		 * Show the counts of a bulk delete and refresh or close accordingly.
+		 *
+		 * @param {{successfulIds: Array, failedIds: Array}} result The bulk delete result.
+		 * @spec exclude modal bulk-delete result display
+		 */
+		applyDeleteResult(result) {
+			this.result = result
+			const deleted = result.successfulIds.length
+			const failed = result.failedIds.length
+			this.success = deleted > 0
+			this.successText = t('openregister', 'Objects deleted: {count}', {
+				count: deleted,
+			})
+			this.error = failed > 0
+				? t('openregister', 'Objects failed: {count}', { count: failed })
+				: false
+			this.afterDelete(deleted, failed)
+		},
+
+		/**
+		 * Refresh the lists when anything went, and close when everything went.
+		 *
+		 * @param {number} deleted The number of objects deleted.
+		 * @param {number} failed The number of objects that failed.
+		 * @spec exclude modal bulk-delete follow-up
+		 */
+		afterDelete(deleted, failed) {
+			if (deleted > 0) {
+				refreshObjectLists()
+			}
+			// With a failure the dialog stays open so the user sees both
+			// counts; it closes on its own only when every object went.
+			if (deleted > 0 && failed === 0) {
+				// Close immediately rather than after a 2s delay. The selection is
+				// already empty at this point, so leaving the dialog mounted let the
+				// template fall back to its "no objects selected" state — an empty
+				// delete confirmation the user had to dismiss by hand.
+				this.closeDialog()
+			}
 		},
 	},
 }

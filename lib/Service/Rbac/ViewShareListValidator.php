@@ -53,6 +53,18 @@ class ViewShareListValidator {
 			return [['code' => 'share.not-a-list', 'message' => 'sharedWith must be a list of shares.']];
 		}
 
+		return $this->listFindings(sharedWith: $sharedWith, exists: $exists);
+	}//end findings()
+
+	/**
+	 * The findings of a share list, share by share.
+	 *
+	 * @param array<int|string, mixed> $sharedWith The declared share list.
+	 * @param array<string, callable>  $exists     Per kind (`group`, `user`), whether an id exists.
+	 *
+	 * @return array<int, array{code: string, message: string}> The findings; empty when the list may be stored.
+	 */
+	private function listFindings(array $sharedWith, array $exists): array {
 		// `$seen` carries across the list: two shares with one target is an
 		// authoring mistake whose winner depends on storage order.
 		$findings = [];
@@ -74,7 +86,7 @@ class ViewShareListValidator {
 		}
 
 		return $findings;
-	}//end findings()
+	}//end listFindings()
 
 	/**
 	 * The finding for a share whose mode is neither read nor write.

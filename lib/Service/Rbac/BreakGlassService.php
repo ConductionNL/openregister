@@ -140,7 +140,7 @@ class BreakGlassService {
 
 		$context = $take->toContext(reason: trim($reason));
 		$this->trail->createAuditTrailEntry(object: $object, action: self::TAKEN_ACTION, context: $context);
-		$this->announce(declaration: $declaration, object: $object, context: $context);
+		$this->announce(declaration: $declaration, subject: $this->noticeSubject(object: $object, context: $context));
 
 		return $context;
 	}//end take()
@@ -208,16 +208,17 @@ class BreakGlassService {
 	 * @spec openspec/changes/grants-that-follow-a-slot-a-relation-or-a-reason/specs/rbac-scopes/spec.md#requirement-emergency-self-granted-access-is-declared-bounded-and-announced-req-gsr-004
 	 */
 	public function grants(?string $userId, ObjectEntity $object, ?Schema $schema, string $verb): bool {
-		if ($this->mayAskFor(userId: $userId, schema: $schema, verb: $verb) === false) {
+		$ask = new BreakGlassAsk(userId: $userId, object: $object, schema: $schema, verb: $verb);
+		if ($this->mayAskFor(ask: $ask) === false) {
 			return false;
 		}
 
-		$current = $this->runningTake(object: $object, grantee: (string)$userId, verb: $verb);
+		$current = $this->runningTake(ask: $ask);
 		if ($current === null) {
 			return false;
 		}
 
-		$this->recordUse(object: $object, take: $current, verb: $verb);
+		$this->recordUse(ask: $ask, take: $current);
 
 		return true;
 	}//end grants()
@@ -228,20 +229,18 @@ class BreakGlassService {
 	 * The declaration as it stands now bounds the grant: narrowing or removing
 	 * it takes effect on every take still running.
 	 *
-	 * @param string|null $userId The caller.
-	 * @param Schema|null $schema The record's schema.
-	 * @param string      $verb   The verb asked for.
+	 * @param BreakGlassAsk $ask The caller, the record's schema and the verb asked for.
 	 *
 	 * @return bool True when the verb may be granted by break glass at all.
 	 */
-	private function mayAskFor(?string $userId, ?Schema $schema, string $verb): bool {
-		if ($this->refusedAsk(userId: $userId, verb: $verb) === true) {
+	private function mayAskFor(BreakGlassAsk $ask): bool {
+		if ($this->refusedAsk(userId: $ask->userId, verb: $ask->verb) === true) {
 			return false;
 		}
 
-		$declaration = BreakGlassDeclaration::fromSchema(schema: $schema);
+		$declaration = BreakGlassDeclaration::fromSchema(schema: $ask->schema);
 
-		return $declaration !== null && $declaration->grants(verb: $verb) === true;
+		return $declaration !== null && $declaration->grants(verb: $ask->verb) === true;
 	}//end mayAskFor()
 
 	/**
@@ -259,21 +258,19 @@ class BreakGlassService {
 	/**
 	 * The grantee's take on the record that holds the verb now, if any.
 	 *
-	 * @param ObjectEntity $object  The record.
-	 * @param string       $grantee The caller.
-	 * @param string       $verb    The verb asked for.
+	 * @param BreakGlassAsk $ask The record, the caller (the grantee) and the verb asked for.
 	 *
 	 * @return BreakGlassTake|null The running take; none for a record without a UUID.
 	 */
-	private function runningTake(ObjectEntity $object, string $grantee, string $verb): ?BreakGlassTake {
-		$uuid = (string)$object->getUuid();
+	private function runningTake(BreakGlassAsk $ask): ?BreakGlassTake {
+		$uuid = (string)$ask->object->getUuid();
 		if ($uuid === '') {
 			return null;
 		}
 
-		$history = $this->historyOn(objectUuid: $uuid, grantee: $grantee);
+		$history = $this->historyOn(objectUuid: $uuid, grantee: (string)$ask->userId);
 		$current = (new BreakGlassPolicy())->currentRun(history: $history);
-		if ($current === null || $current->grantsAt(verb: $verb, now: $history->now) === false) {
+		if ($current === null || $current->grantsAt(verb: $ask->verb, now: $history->now) === false) {
 			return null;
 		}
 
@@ -364,25 +361,24 @@ class BreakGlassService {
 	/**
 	 * Record a use of the grant on the chained trail, once per verb per take per request.
 	 *
-	 * @param ObjectEntity   $object The record.
-	 * @param BreakGlassTake $take   The take relied on.
-	 * @param string         $verb   The verb used.
+	 * @param BreakGlassAsk  $ask  The record and the verb used.
+	 * @param BreakGlassTake $take The take relied on.
 	 *
 	 * @return void
 	 */
-	private function recordUse(ObjectEntity $object, BreakGlassTake $take, string $verb): void {
-		$key = $object->getUuid() . '|' . $take->grantee . '|' . $verb . '|' . $take->takenAt;
+	private function recordUse(BreakGlassAsk $ask, BreakGlassTake $take): void {
+		$key = $ask->object->getUuid() . '|' . $take->grantee . '|' . $ask->verb . '|' . $take->takenAt;
 		if (isset($this->recordedUses[$key]) === true) {
 			return;
 		}
 
 		$this->recordedUses[$key] = true;
 		$this->trail->createAuditTrailEntry(
-			object: $object,
+			object: $ask->object,
 			action: self::USED_ACTION,
 			context: [
 				'grantee' => $take->grantee,
-				'verb' => $verb,
+				'verb' => $ask->verb,
 				'takenAt' => BreakGlassTake::moment(timestamp: $take->takenAt),
 				'until' => BreakGlassTake::moment(timestamp: $take->until),
 			],
@@ -413,39 +409,47 @@ class BreakGlassService {
 	 * notification failed would punish the person being helped.
 	 *
 	 * @param BreakGlassDeclaration $declaration The declaration naming the recipients.
-	 * @param ObjectEntity          $object      The record.
-	 * @param array<string, mixed>  $context     The take.
+	 * @param array<string, mixed>  $subject     The notice's subject parameters ({@see noticeSubject()}).
 	 *
 	 * @return void
 	 */
-	private function announce(BreakGlassDeclaration $declaration, ObjectEntity $object, array $context): void {
-		foreach ($this->recipients(declaration: $declaration, grantee: (string)$context['grantee']) as $recipient) {
+	private function announce(BreakGlassDeclaration $declaration, array $subject): void {
+		foreach ($this->recipients(declaration: $declaration, grantee: (string)$subject['grantee']) as $recipient) {
 			try {
 				$notification = $this->people->notifications->createNotification();
 				$notification->setApp(AppIdentity::APP_ID);
 				$notification->setUser($recipient);
 				$notification->setDateTime(new DateTime('@' . $this->runtime->clock->getTime()));
-				$notification->setObject('object', (string)$object->getUuid());
-				$notification->setSubject(
-					self::NOTIFICATION_SUBJECT,
-					[
-						'objectTitle' => ($object->getName() ?? (string)$object->getUuid()),
-						'objectUuid' => (string)$object->getUuid(),
-						'grantee' => $context['grantee'],
-						'verbs' => implode(', ', $context['verbs']),
-						'until' => $context['until'],
-						'reason' => $context['reason'],
-					]
-				);
+				$notification->setObject('object', $subject['objectUuid']);
+				$notification->setSubject(self::NOTIFICATION_SUBJECT, $subject);
 				$this->people->notifications->notify($notification);
 			} catch (Throwable $e) {
 				$this->runtime->logger->warning(
 					message: '[BreakGlassService] Could not tell a recipient about emergency access',
-					context: ['file' => __FILE__, 'line' => __LINE__, 'uuid' => $object->getUuid(), 'error' => $e->getMessage()]
+					context: ['file' => __FILE__, 'line' => __LINE__, 'uuid' => $subject['objectUuid'], 'error' => $e->getMessage()]
 				);
 			}//end try
 		}//end foreach
 	}//end announce()
+
+	/**
+	 * The subject parameters of the notice a take sends: the record and the take.
+	 *
+	 * @param ObjectEntity         $object  The record.
+	 * @param array<string, mixed> $context The take.
+	 *
+	 * @return array{objectTitle: string, objectUuid: string, grantee: mixed, verbs: string, until: mixed, reason: mixed} The parameters.
+	 */
+	private function noticeSubject(ObjectEntity $object, array $context): array {
+		return [
+			'objectTitle' => ($object->getName() ?? (string)$object->getUuid()),
+			'objectUuid' => (string)$object->getUuid(),
+			'grantee' => $context['grantee'],
+			'verbs' => implode(', ', $context['verbs']),
+			'until' => $context['until'],
+			'reason' => $context['reason'],
+		];
+	}//end noticeSubject()
 
 	/**
 	 * The declared users and the members of the declared groups, each once.

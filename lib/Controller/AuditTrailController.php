@@ -283,31 +283,37 @@ class AuditTrailController extends Controller {
 		// Get request parameters for filtering and pagination.
 		$params = $this->request->getParams();
 
-		// Extract pagination parameters: the plain key before its underscore twin.
-		$limit = ($this->firstIntParam(params: $params, keys: ['limit', '_limit']) ?? 20);
-		$offset = $this->firstIntParam(params: $params, keys: ['offset', '_offset']);
-		$page = $this->firstIntParam(params: $params, keys: ['page', '_page']);
-
-		// If we have a page but no offset, calculate the offset.
-		if ($page !== null && $offset === null) {
-			$offset = ($page - 1) * $limit;
-		}
-
-		// Extract search parameter.
-		$search = $params['search'] ?? $params['_search'] ?? null;
-
-		$sort = $this->buildSortFromParams(params: $params);
-		$filters = $this->buildFiltersFromParams(params: $params);
+		[$limit, $offset, $page] = $this->paginationFromParams(params: $params);
 
 		return [
 			'limit' => $limit,
 			'offset' => $offset,
 			'page' => $page,
-			'filters' => $filters,
-			'sort' => $sort,
-			'search' => $search,
+			'filters' => $this->buildFiltersFromParams(params: $params),
+			'sort' => $this->buildSortFromParams(params: $params),
+			'search' => $params['search'] ?? $params['_search'] ?? null,
 		];
 	}//end extractRequestParameters()
+
+	/**
+	 * Limit, offset and page of a request: the plain key before its underscore twin, limit 20 by
+	 * default, and a page without an offset turned into the offset of that page.
+	 *
+	 * @param array<string, mixed> $params The request parameters.
+	 *
+	 * @return array{0: int, 1: int|null, 2: int|null} [limit, offset, page]
+	 */
+	private function paginationFromParams(array $params): array {
+		$limit = ($this->firstIntParam(params: $params, keys: ['limit', '_limit']) ?? 20);
+		$offset = $this->firstIntParam(params: $params, keys: ['offset', '_offset']);
+		$page = $this->firstIntParam(params: $params, keys: ['page', '_page']);
+
+		if ($page !== null && $offset === null) {
+			$offset = ($page - 1) * $limit;
+		}
+
+		return [$limit, $offset, $page];
+	}//end paginationFromParams()
 
 	/**
 	 * A paging parameter as an int, read from its plain key before its underscore twin.
@@ -1165,12 +1171,35 @@ class AuditTrailController extends Controller {
 			return $refusal;
 		}
 
-		// Set the register and schema context first.
+		$object = $this->historyObjectAt(
+			ref: new ObjectRef(register: $register, schema: $schema, id: $id),
+			objectService: $objectService
+		);
+		if ($object instanceof JSONResponse) {
+			return $object;
+		}
+
+		return $this->logsPage(id: $id, objectService: $objectService);
+	}//end objectLogs()
+
+	/**
+	 * The object of a register/schema-scoped history route, or the error response.
+	 *
+	 * Sets the register and schema context first, fetches the object by ID/UUID only (no
+	 * register/schema filter yet) and answers 404 when it lives elsewhere.
+	 *
+	 * @param ObjectRef                 $ref           The register, schema and object id of the route.
+	 * @param ObjectOperationsInterface $objectService The object service.
+	 *
+	 * @return ObjectEntity|JSONResponse The object, or the error response.
+	 */
+	private function historyObjectAt(ObjectRef $ref, ObjectOperationsInterface $objectService): ObjectEntity|JSONResponse {
+		$register = (string)$ref->register;
+		$schema   = (string)$ref->schema;
 		$objectService->setRegister(register: $register);
 		$objectService->setSchema(schema: $schema);
 
-		// Fetch the object by ID/UUID only (no register/schema filter yet).
-		$object = $this->historyObject(id: $id, objectService: $objectService);
+		$object = $this->historyObject(id: $ref->id, objectService: $objectService);
 		if ($object instanceof JSONResponse) {
 			return $object;
 		}
@@ -1180,8 +1209,8 @@ class AuditTrailController extends Controller {
 			return new JSONResponse(data: ['message' => $msg], statusCode: 404);
 		}
 
-		return $this->logsPage(id: $id, objectService: $objectService);
-	}//end objectLogs()
+		return $object;
+	}//end historyObjectAt()
 
 	/**
 	 * The refusal when the caller's purpose does not cover the route's register and schema.

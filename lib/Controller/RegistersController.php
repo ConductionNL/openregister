@@ -376,18 +376,31 @@ class RegistersController extends Controller implements EnvelopedDefinitionContr
 			return $this->listedRegisters(params: $params);
 		}
 
+		$holding = $this->registersHolding(params: $params, wanted: $wanted);
+		$page    = $this->listPage(params: $params);
+
+		return array_slice($holding, ($page['offset'] ?? 0), $page['limit']);
+	}//end holdingListing()
+
+	/**
+	 * Every listed register, unpaged, that holds at least one of the wanted schemas.
+	 *
+	 * @param array<string, mixed> $params The list parameters; paging keys are ignored.
+	 * @param array<int, string>   $wanted The wanted schema ids.
+	 *
+	 * @return array<int, Register> The holding registers, in listing order.
+	 */
+	private function registersHolding(array $params, array $wanted): array {
 		$unpaged = $params;
 		unset($unpaged['_limit'], $unpaged['_page'], $unpaged['_offset']);
-		$holding = array_values(
+
+		return array_values(
 			array_filter(
 				$this->listedRegisters(params: $unpaged),
 				static fn (Register $register): bool => array_intersect(array_map('strval', array_filter($register->getSchemas(), 'is_scalar')), $wanted) !== []
 			)
 		);
-		$page = $this->listPage(params: $params);
-
-		return array_slice($holding, ($page['offset'] ?? 0), $page['limit']);
-	}//end holdingListing()
+	}//end registersHolding()
 
 	/**
 	 * The schema references a list request filters on, as strings, or null when it names none.
@@ -970,12 +983,8 @@ class RegistersController extends Controller implements EnvelopedDefinitionContr
 			return;
 		}
 
-		$gained = (new AddedGrants())->roleActionsAdded(
-			old: $this->roleDefinitions(configuration: $existing->getConfiguration()),
-			new: $definitions
-		);
-		$block  = ($document['authorization'] ?? $existing->getAuthorization());
-		foreach ($gained as $role => $actions) {
+		$block = ($document['authorization'] ?? $existing->getAuthorization());
+		foreach ($this->roleActionsGained(existing: $existing, definitions: $definitions) as $role => $actions) {
 			if (self::assignsRole(block: $block, role: $role) === true) {
 				$this->assertWithinCeiling(actions: $actions, schemas: $this->schemasDecidedBy(register: $existing), register: $existing);
 			}
@@ -983,6 +992,21 @@ class RegistersController extends Controller implements EnvelopedDefinitionContr
 			$this->assertOnOwnSchemaBlocks(register: $existing, role: $role, actions: $actions);
 		}
 	}//end assertRoleDefinitionsWithinCeiling()
+
+	/**
+	 * The actions each role gains when a register's role definitions are replaced.
+	 *
+	 * @param Register             $existing    The register as stored.
+	 * @param array<int, mixed>    $definitions The incoming role definitions.
+	 *
+	 * @return array<string, array<int, string>> The added actions per role.
+	 */
+	private function roleActionsGained(Register $existing, array $definitions): array {
+		return (new AddedGrants())->roleActionsAdded(
+			old: $this->roleDefinitions(configuration: $existing->getConfiguration()),
+			new: $definitions
+		);
+	}//end roleActionsGained()
 
 	/**
 	 * Throw unless the editor holds a role's gained actions on every schema whose own block assigns that role.
@@ -1867,19 +1891,35 @@ class RegistersController extends Controller implements EnvelopedDefinitionContr
 			return $options;
 		}
 
+		$pack = $this->migrationPackOrRefusal(type: $type, packId: $packId);
+		if ($pack instanceof JSONResponse) {
+			return $pack;
+		}
+
+		$options['pack'] = $pack;
+		return $options;
+	}//end readImportOptions()
+
+	/**
+	 * The migration pack an import names, or why it cannot be used.
+	 *
+	 * @param string $type   The import type, which must allow a pack.
+	 * @param mixed  $packId The requested pack slug (not blank).
+	 *
+	 * @return mixed|JSONResponse The pack definition, or a 400 refusal.
+	 */
+	private function migrationPackOrRefusal(string $type, mixed $packId): mixed {
 		$guidance = $this->packGuidance(type: $type);
 		if ($guidance !== null) {
 			return new JSONResponse(data: ['error' => $guidance], statusCode: 400);
 		}
 
 		try {
-			$options['pack'] = $this->services->registers->migrationPacks->definitionBySlug(packSlug: (string)$packId);
+			return $this->services->registers->migrationPacks->definitionBySlug(packSlug: (string)$packId);
 		} catch (DoesNotExistException $e) {
 			return new JSONResponse(data: ['error' => 'Migration pack "' . $packId . '" not found'], statusCode: 400);
 		}
-
-		return $options;
-	}//end readImportOptions()
+	}//end migrationPackOrRefusal()
 
 	/**
 	 * The guidance for a `packId` on an import type that takes no pack, or null.
@@ -2121,13 +2161,7 @@ class RegistersController extends Controller implements EnvelopedDefinitionContr
 			return $refusal;
 		}
 
-		$schema = $this->jsonImportSchema(schemaId: $this->jsonImportSchemaId(peek: $peek), register: $options['register']);
-		$scope = new ImportScope(
-			register: $options['register'],
-			schema: $schema,
-			currentUser: $this->userSession->getUser(),
-			registerSlug: (string)$options['id']
-		);
+		$scope = $this->jsonImportScope(options: $options, peek: $peek);
 
 		return $this->importer()->importFromJson(
 			request: $this->rowImportRequest(options: $options, scope: $scope),
@@ -2135,6 +2169,25 @@ class RegistersController extends Controller implements EnvelopedDefinitionContr
 			_multitenancy: true
 		);
 	}//end importJsonObjects()
+
+	/**
+	 * The scope of a JSON import: the target register, the schema the file names, and the caller.
+	 *
+	 * @param array<string, mixed> $options The import options (register, id).
+	 * @param mixed                $peek    The decoded file.
+	 *
+	 * @return ImportScope The scope.
+	 */
+	private function jsonImportScope(array $options, mixed $peek): ImportScope {
+		$schema = $this->jsonImportSchema(schemaId: $this->jsonImportSchemaId(peek: $peek), register: $options['register']);
+
+		return new ImportScope(
+			register: $options['register'],
+			schema: $schema,
+			currentUser: $this->userSession->getUser(),
+			registerSlug: (string)$options['id']
+		);
+	}//end jsonImportScope()
 
 	/**
 	 * Why a JSON file cannot be imported as objects, or null when it can.
@@ -2317,15 +2370,7 @@ class RegistersController extends Controller implements EnvelopedDefinitionContr
 	 */
 	private function storeBundle(array $options, array $bundle): array {
 		// A bundle imported here belongs to no stored configuration.
-		$result = $this->bundles->importBundle(
-			bundle: $bundle,
-			import: new BundleImport(
-				owner: $this->userSession->getUser()?->getUID(),
-				appId: $options['register']->getApplication(),
-				version: $this->request->getParam('version'),
-				force: $options['force']
-			)
-		);
+		$result = $this->bundles->importBundle(bundle: $bundle, import: $this->bundleImport(options: $options));
 
 		$summary = $this->configurationImportSummary(result: $result, register: $options['register']);
 
@@ -2335,6 +2380,22 @@ class RegistersController extends Controller implements EnvelopedDefinitionContr
 
 		return $summary;
 	}//end storeBundle()
+
+	/**
+	 * How a bundle is imported: by the caller, for the register's application, at the requested version.
+	 *
+	 * @param array<string, mixed> $options The import options (register, force).
+	 *
+	 * @return BundleImport The import settings.
+	 */
+	private function bundleImport(array $options): BundleImport {
+		return new BundleImport(
+			owner: $this->userSession->getUser()?->getUID(),
+			appId: $options['register']->getApplication(),
+			version: $this->request->getParam('version'),
+			force: $options['force']
+		);
+	}//end bundleImport()
 
 	/**
 	 * Refuse a bundle that reaches outside the register for a caller who is not an administrator.
@@ -2736,13 +2797,25 @@ class RegistersController extends Controller implements EnvelopedDefinitionContr
 			return [];
 		}
 
+		return self::totalsPerRegister(ids: $ids, perPair: $perPair);
+	}//end auditTotalsOfPage()
+
+	/**
+	 * The summed audit totals of each register on a page.
+	 *
+	 * @param array<int, int>                    $ids     The register ids.
+	 * @param array<string, array<int, mixed>>   $perPair The totals per register/schema pair, keyed by register id.
+	 *
+	 * @return array<int, mixed> The totals per register id.
+	 */
+	private static function totalsPerRegister(array $ids, array $perPair): array {
 		$totals = [];
 		foreach ($ids as $id) {
 			$totals[$id] = self::summedPairs(pairs: ($perPair[(string)$id] ?? []));
 		}
 
 		return $totals;
-	}//end auditTotalsOfPage()
+	}//end totalsPerRegister()
 
 	/**
 	 * The audit trail total and size of one register, summed over its register/schema pairs.
