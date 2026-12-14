@@ -1,1 +1,1 @@
-2026-12-14T03:55:41Z cc-8 openregister#15838 6 geo-metadata-kaart scenarios + 2 form fixes (MERGE PLEASE, own merge refused by auto mode)
+2026-12-14T06:01:12Z cb-4 stack + gate-19 route proven, uncovered refs in i18n/computed/mail are backend-only, no test written (log: app-lanes/log/cov-pw-openregister.md)

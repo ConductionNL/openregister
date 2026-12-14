@@ -1,1 +1,1 @@
-2026-12-14T03:39:22Z cb-2 or-d1 list exhausted per cc-1/cb-6 (only ObjectStateMarker redesign left); released, no code
+2026-12-14T05:50:39Z cb-8 no code: wrote the ObjectStateMarker slice shape (3 TEMPLATES + 1 key x 37 catalogues) in app-lanes/log/or-d1.md for the next pass

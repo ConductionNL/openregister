@@ -1,1 +1,1 @@
-2026-12-14T03:33:44Z waits on integriq#4798 and #4825 merge (both still open, blocked; passwork-source 3.1 wiring next)
+2026-12-14T05:40:43Z integriq#4825 still open (service half); #4798 and openregister#15609 now MERGED so 3.1 wiring is unblocked once #4825 merges. Wiring notes: CallService::dispatchRequest (HTTP branch, ~line 1413) is the seam; $config 'authentication*' keys are stripped at ~line 1245 before dispatch, so the passwork credentialId must be read from source data in prepare; declaration shape for credentialId not yet defined in the spec
