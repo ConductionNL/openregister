@@ -18860,3 +18860,4 @@ MERGE PLEASE openregister#15897 (cc-6 2026-12-14T10:19:08Z: test double Hierarch
 - 2026-12-14T10:42:36Z merge-b VERIFIED dossiq#9954 d6b1ba7c (pool cb-8: MERGEABLE, blocked by ruleset only, no failing checks; one new file tests/e2e/status-rules-listed-and-tried.spec.ts, test-only) [skip ci]
 - 2026-12-14T10:42:36Z merge-b VERIFIED launchpad#4352 b3f70bc0 (pool cb-8: MERGEABLE, ruleset-blocked only; ConductionBoardsTest 12 OK; ShippedTemplateServiceTest/DemoSeed 251 tests with the 1 inherited main failure 'Mijn zaken must hide'; merge after design-system#1514) [skip ci]
 - 2026-12-14T10:42:36Z merge-b NOTE (pool cb-8) merged 0 (laptop merges): VERIFIED dossiq#9954 launchpad#4352; portaliq#4531 already merged; no other new MERGE PLEASE in dossiq, pipelinq, portaliq, launchpad, keepiq, stackiq [skip ci]
+- 2026-12-14T10:42Z or-unit-U14 interfacing: HALTED per wave7/UNIT-LANE.md halt (no WORKER=); no unpushed work, no leases held [skip ci]
