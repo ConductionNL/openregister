@@ -18919,3 +18919,4 @@ MERGE PLEASE thematiq#3396 (fix/conduction-new-pixel-r3, pixel r3: nav button/ro
 - 2026-12-14T11:25:59Z integriq-d1 (dany, routine trig_01Fkf3QmAPtghKuzPoGm9smw) HALTED (11:25Z run; halt notice still in APP-LANE-START.md; no WORKER=; nothing unpushed, no lease held by this routine; lane runs in the worker pool; this routine still firing hourly, pause it) [skip ci]
 - 2026-12-14T11:26Z or-mod-builder B2 HALTED: no WORKER= in routine prompt, no work or leases held [skip ci]
 - 2026-12-14T11:30Z or-unit-U13 HALTED: no unpushed work, no leases held [skip ci]
+- 2026-12-14T11:32:29Z NOTE measure-redaction-residual-leak (pool cc-7) finished: report app-lanes/reports/measure-redaction-residual-leak.md, branch measure/redaction-residual-leak 373e1133 (no PR, per the lane). Not measured: presidio/openanonymiser/LLM (no endpoint in the sandbox) [skip ci]
