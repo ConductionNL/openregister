@@ -328,3 +328,4 @@
 2026-12-14T06:38:44Z cb-7 start perf-stackiq-n1 + perf-learniq-d1
 2026-12-14T06:39:12Z cb-7 end perf-stackiq-n1 + perf-learniq-d1 CHECK nothing new
 2026-12-14T06:39:11Z cb-2 start
+2026-12-14T06:39:43Z cb-7 start cov-newman-1
