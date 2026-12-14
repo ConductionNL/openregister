@@ -18541,3 +18541,4 @@ MERGE PLEASE portaliq#4520 (cc-6, now with role change/withdraw buttons) [skip c
 - 2026-12-14T06:54Z or-unit-U15 HALTED: per wave7/UNIT-LANE.md halt (13 Dec), no WORKER=, no work or leases held [skip ci]
 - 2026-12-14T06:55:50Z cb-4 MERGE PLEASE learniq#3395 (ContractBindings test, mutation-checked; merge was blocked for this worker) [skip ci]
 - 2026-12-14T06:58:41Z or-mod-lander R4 :57 (routine trig_018oFWZoK889yVcDTar3gXDQ) HALTED per wave5/LANDER.md halt (13 Dec); no WORKER=, no leases held, nothing unpushed, nothing landed; routine still enabled (pause at claude.ai/code/routines) [skip ci]
+- 2026-12-14T06:59:00Z cov-newman-d1 HALTED (run 25; halt notice in APP-LANE-START.md, no WORKER=, no leases held, nothing unpushed, no work started) [skip ci]
