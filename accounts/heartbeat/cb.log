@@ -422,3 +422,4 @@
 2026-12-14T09:19:25Z cb-7 end merge-b VERIFIED 6 PRs (dossiq x3, launchpad#4348, portaliq#4524 #4525)
 2026-12-14T09:19:49Z cb-7 restored cc-7's live merge-a lease (overwritten by mistake at 09:19Z; cb-7 did no merge-a work)
 2026-12-14T09:21:04Z cb-8 start
+2026-12-14T09:21:53Z cb-7 end integriq-d1 PR integriq#4838 MERGE PLEASE
