@@ -1,0 +1,1 @@
+2026-12-14T14:50:57Z cb-8: no hydra-gates-specific shared cause; package runs everywhere, dispatch = full-repo scope by design, only shared red gate is gate-4 (guzzle, ci-common-composer verifies). Details COMMON.md ## hydra-gates
