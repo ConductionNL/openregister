@@ -1,0 +1,1 @@
+2026-12-14T17:15:01Z cb-5 filinq#2872 frontend tests+goldens (vitest 1206, jest 813 green) MERGE PLEASE; format (386 files) NOT done: prettier --write breaks eslint (0->47 errors) and 3 tests, needs decision; PHP quality, phpunit, newman, playwright, hydra still open
