@@ -18749,3 +18749,4 @@ MERGE PLEASE integriq#4836 (after #4834) [skip ci]
 - 2026-12-14T09:07:00Z or-mod-lander HALTED (LANDER.md halt 13 Dec; no WORKER= in prompt; no unpushed work, no leases held; routine trig_01CFtedqg5mtjUZMUifJ9RaQ still firing, pause it) [skip ci]
 MERGE PLEASE 2026-12-14T09:08:04Z cb-4 ConductionNL/launchpad#4349 fix/conduction-pixel-r2 (pixel r2, base main; PHPUnit not run)
 - 2026-12-14T09:09:16Z b-opencatalogi HALTED: per BUILDER-LANE.md halt (13 Dec), no WORKER= in prompt; nothing unpushed, no leases held, no work started; routine trig_017qM4N1pRB2YrmeVtGCE5EX (cloud builder opencatalogi acct2) still firing, pause it [skip ci]
+2026-12-14T09:11:58Z cb-5 env-pixel-fix-launchpad-r2b: MERGE PLEASE launchpad#4350 (hero 5 rows) and openregister#15891 (VTODO status list filter); item 8 not done (board unmappable)
