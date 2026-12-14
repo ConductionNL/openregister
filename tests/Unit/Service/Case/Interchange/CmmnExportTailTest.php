@@ -16,6 +16,7 @@ namespace OCA\OpenRegister\Tests\Unit\Service\Case\Interchange;
 use DOMDocument;
 use DOMXPath;
 use OCA\OpenRegister\Service\Case\Interchange\CmmnExport;
+use OCA\OpenRegister\Service\Case\Interchange\CmmnPlanWriter;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 
@@ -23,6 +24,7 @@ use PHPUnit\Framework\TestCase;
  * A plan's non-row entries are skipped, the rows still export.
  */
 #[CoversClass(CmmnExport::class)]
+#[CoversClass(CmmnPlanWriter::class)]
 final class CmmnExportTailTest extends TestCase {
 
 	/**
