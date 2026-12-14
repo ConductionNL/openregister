@@ -227,6 +227,7 @@ class ErrorMessageTranslationMiddleware extends Middleware {
 		'Unknown trigger event "%s". The engine fires: %s.',
 		'Invalid chartType — expected one of: %s',
 		'Invalid visibility — expected one of: %s',
+		"'%s' is not a feed scope: use %s.",
 		'_cursor pages by UUID and cannot be combined with %s',
 		...self::LOCATED_TEMPLATES,
 	];
