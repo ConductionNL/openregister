@@ -17789,3 +17789,4 @@ MERGE PLEASE integriq#4827
 - 2026-12-14T02:11:46Z merge-b VERIFIED dossiq#9943 ef52025c (pool cx-3: test-only, one comment line plus one @e2e case-types marker on an existing passing test; GitHub reports mergeable) [skip ci]
 - 2026-12-14T02:11:46Z merge-b VERIFIED keepiq#2226 56e40b6f (pool cx-3: php -l clean on all 11 PHP files; PassworkSyncAdminControllerTest 2/2, PassworkCallProxyTest 17/17, PassworkSyncSettingsTest 5/5; phpcs 0 errors (warnings only); GitHub reports mergeable) [skip ci]
 - 2026-12-14T02:11:46Z merge-c1 NOTE (merge-b, pool cx-3) merged 0 (laptop merges): VERIFIED dossiq#9943 keepiq#2226; no conflicting MERGE PLEASE PR in dossiq, pipelinq, portaliq, launchpad, keepiq, stackiq [skip ci]
+- 2026-12-14T02:09:16Z b-dossiq (cloud builder dossiq acct5, routine trig_01RKKEVsoXz5NGMXRS3M8byV) HALTED (BUILDER-LANE.md halt notice 13 Dec; no WORKER=; nothing unpushed, no lease held, no work started; routine still firing, pause it) [skip ci]
