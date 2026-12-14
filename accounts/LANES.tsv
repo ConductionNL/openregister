@@ -172,12 +172,12 @@ env-pixel-fix-launchpad-r3	12	app-lanes/prompts/env-pixel-fix-launchpad-r3.md	LA
 env-pixel-fix-thematiq-r3	12	app-lanes/prompts/env-pixel-fix-thematiq-r3.md	LANE=env-pixel-fix-thematiq-r3	any
 env-provisioning-specs	20	app-lanes/prompts/env-provisioning-specs.md	LANE=env-provisioning-specs	opus
 env-kvk-fix	10	app-lanes/prompts/env-kvk-fix.md	LANE=env-kvk-fix	any
-env-keepiq-share-recipient	14	app-lanes/prompts/env-keepiq-share-recipient.md	LANE=env-keepiq-share-recipient	opus
-env-keepiq-share-sender	15	app-lanes/prompts/env-keepiq-share-sender.md	LANE=env-keepiq-share-sender	opus
+env-keepiq-share-recipient	7	app-lanes/prompts/env-keepiq-share-recipient.md	LANE=env-keepiq-share-recipient	opus
+env-keepiq-share-sender	7	app-lanes/prompts/env-keepiq-share-sender.md	LANE=env-keepiq-share-sender	opus
 env-portal-chrome-r3	12	app-lanes/prompts/env-portal-chrome-r3.md	LANE=env-portal-chrome-r3	opus
 env-portal-overview-r3	12	app-lanes/prompts/env-portal-overview-r3.md	LANE=env-portal-overview-r3	opus
-env-portal-tickets-r3	12	app-lanes/prompts/env-portal-tickets-r3.md	LANE=env-portal-tickets-r3	opus
-env-portal-pages-r3	13	app-lanes/prompts/env-portal-pages-r3.md	LANE=env-portal-pages-r3	opus
+env-portal-tickets-r3	6	app-lanes/prompts/env-portal-tickets-r3.md	LANE=env-portal-tickets-r3	opus
+env-portal-pages-r3	6	app-lanes/prompts/env-portal-pages-r3.md	LANE=env-portal-pages-r3	opus
 or-main-quality-green	10	app-lanes/prompts/or-main-quality-green.md	LANE=or-main-quality-green	opus
 branch-triage-or	25	app-lanes/prompts/branch-triage.md	LANE=branch-triage-or REPOS=openregister	any
 branch-triage-rest	25	app-lanes/prompts/branch-triage.md	LANE=branch-triage-rest REPOS=dossiq,launchpad,pipelinq,learniq,thematiq,portaliq,opencatalogi,hermiq,decidiq,shillinq,integriq,filinq,stackiq,planninq,versioniq	any
@@ -220,12 +220,12 @@ env-wizard-example-sets-a	12	app-lanes/prompts/env-wizard-example-sets-a.md	LANE
 env-wizard-example-sets-b	13	app-lanes/prompts/env-wizard-example-sets-b.md	LANE=env-wizard-example-sets-b	any
 env-wizard-example-sets-c	14	app-lanes/prompts/env-wizard-example-sets-c.md	LANE=env-wizard-example-sets-c	any
 env-wizard-example-sets-d	14	app-lanes/prompts/env-wizard-example-sets-d.md	LANE=env-wizard-example-sets-d	any
-env-thematiq-hex-close	12	app-lanes/prompts/env-thematiq-hex-close.md	LANE=env-thematiq-hex-close	any
-env-launchpad-cloud-r1	10	app-lanes/prompts/env-launchpad-cloud-r1.md	LANE=env-launchpad-cloud-r1	opus
-env-create-menu-r1	10	app-lanes/prompts/env-create-menu-r1.md	LANE=env-create-menu-r1	opus
-env-commercial-pipelinq	12	app-lanes/prompts/env-commercial-pipelinq.md	LANE=env-commercial-pipelinq	opus
-env-commercial-shillinq	12	app-lanes/prompts/env-commercial-shillinq.md	LANE=env-commercial-shillinq	opus
-env-commercial-launchpad	12	app-lanes/prompts/env-commercial-launchpad.md	LANE=env-commercial-launchpad	opus
+env-thematiq-hex-close	6	app-lanes/prompts/env-thematiq-hex-close.md	LANE=env-thematiq-hex-close	any
+env-launchpad-cloud-r1	5	app-lanes/prompts/env-launchpad-cloud-r1.md	LANE=env-launchpad-cloud-r1	opus
+env-create-menu-r1	5	app-lanes/prompts/env-create-menu-r1.md	LANE=env-create-menu-r1	opus
+env-commercial-pipelinq	7	app-lanes/prompts/env-commercial-pipelinq.md	LANE=env-commercial-pipelinq	opus
+env-commercial-shillinq	7	app-lanes/prompts/env-commercial-shillinq.md	LANE=env-commercial-shillinq	opus
+env-commercial-launchpad	7	app-lanes/prompts/env-commercial-launchpad.md	LANE=env-commercial-launchpad	opus
 fix-hex-fade	10	app-lanes/prompts/fix-hex-fade.md	LANE=fix-hex-fade	any
 ci-github-shellcheck	4	app-lanes/prompts/ci-github-shellcheck.md	LANE=ci-github-shellcheck	opus
-env-officeeu-polish-r1	12	app-lanes/prompts/env-officeeu-polish-r1.md	LANE=env-officeeu-polish-r1	any
+env-officeeu-polish-r1	5	app-lanes/prompts/env-officeeu-polish-r1.md	LANE=env-officeeu-polish-r1	any
