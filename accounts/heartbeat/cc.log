@@ -849,3 +849,4 @@
 2026-12-14T21:33:17Z cc-7 start
 2026-12-14T21:33:28Z cc-7 lost race main-green-thematiq (cb-1 lease restored)
 2026-12-14T21:33:42Z cc-7 start
+2026-12-14T21:34:10Z cc-8 end main-green-buildiq PRs #2447 #2448 #2449 (Newman orphan, Playwright seed floor, Hydra 46/58)
