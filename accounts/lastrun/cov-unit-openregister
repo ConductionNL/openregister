@@ -1,1 +1,1 @@
-2026-12-14T03:43:30Z cx-5 measured with pcov (route found: apt php8.3-pcov); bare local bootstrap skews gaps (DBAL stubs), next run measures inside NC34 copy; no PR
+2026-12-14T05:59:51Z cc-1 sandbox stack recipe + slice timings logged; no tests/PR

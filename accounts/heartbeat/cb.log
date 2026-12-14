@@ -303,3 +303,9 @@
 2026-12-14T05:50:39Z cb-8 end or-d1 ObjectStateMarker slice shape noted
 2026-12-14T05:53:02Z cb-4 start
 2026-12-14T05:53:38Z cb-4 end dossiq-n1 nothing new
+2026-12-14T06:01:12Z cb-4 end cov-pw-openregister no test written, findings logged
+2026-12-14T05:59:43Z cb-5 start
+2026-12-14T06:00:16Z cb-5 end or-n1 nothing new (list exhausted)
+2026-12-14T06:00:05Z cb-8 end unit-lane-u01-size-service PR openregister#15855
+2026-12-14T06:00:05Z cb-8 run end: or-phpunit-memory #15851 closed as dup of #15847 (shards measured under 2G); merge-a/b/c VERIFIED openregister#15847 shillinq#3905 planninq#1619 portaliq#4518 #4519; or-d1 slice shape noted; U01 openregister#15855; ovf-d1/live-n1 nothing free
+2026-12-14T06:00:31Z cb-5 start or-d1 (ObjectStateMarker slice)
