@@ -1,1 +1,1 @@
-2026-12-13T23:04:37Z cc-3 openregister avg-verwerkingsregister 4 scenarios merged (#15743); DSAR and cascade-delete UI scenarios blocked (see log); stack recipe in app-lanes/log/cov-pw-openregister-2.md
+2026-12-14T01:03:51Z cc-3 2 PRs merged (openregister#15798 + audit-entry-per-write), 4 scenarios
