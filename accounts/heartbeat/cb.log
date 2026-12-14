@@ -361,3 +361,6 @@
 2026-12-14T07:36:36Z cb-7 end or-phpunit-failures #15868 #15869 #15870 #15871 opened, MERGE PLEASE
 2026-12-14T07:32:07Z cb-1 start
 2026-12-14T07:42:00Z cb-7 end or-phpunit-failures +#15875 #15877 #15878 (7 PRs total)
+2026-12-14T07:38:53Z cb-2 start
+2026-12-14T07:39:59Z cb-8 end or-phpunit-failures #15874 MERGE PLEASE (rest of run 49227143874); dupes #15872 #15873 closed for cb-7's #15868 #15869
+2026-12-14T07:40:45Z cb-8 end bench idle (run 49235168859 in progress)
