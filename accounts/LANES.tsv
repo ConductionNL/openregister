@@ -178,3 +178,4 @@ env-portal-chrome-r3	12	app-lanes/prompts/env-portal-chrome-r3.md	LANE=env-porta
 env-portal-overview-r3	12	app-lanes/prompts/env-portal-overview-r3.md	LANE=env-portal-overview-r3	opus
 env-portal-tickets-r3	12	app-lanes/prompts/env-portal-tickets-r3.md	LANE=env-portal-tickets-r3	opus
 env-portal-pages-r3	13	app-lanes/prompts/env-portal-pages-r3.md	LANE=env-portal-pages-r3	opus
+or-main-quality-green	10	app-lanes/prompts/or-main-quality-green.md	LANE=or-main-quality-green	opus
