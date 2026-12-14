@@ -235,6 +235,11 @@ class ErrorMessageTranslationMiddleware extends Middleware {
 		"Result '%s' is not in the case's allowed set [%s].",
 		"The case cannot finish while required item '%s' is '%s'.",
 		"Plan item '%s' was moved concurrently out of '%s'; this transition was not applied.",
+		"'%s' is not a plan-item state.",
+		"No stage '%s' exists in this plan.",
+		"'%s' is not a stage; an ad-hoc item is attached to a stage or to the plan root.",
+		"Plan item '%s' is not enableable: it must be discretionary, available, under an active parent, with its entry criteria satisfied.",
+		"Stage '%s' is not active; an ad-hoc item is attached to a live stage.",
 		'_cursor pages by UUID and cannot be combined with %s',
 		...self::LOCATED_TEMPLATES,
 	];

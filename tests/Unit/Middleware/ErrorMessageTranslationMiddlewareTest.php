@@ -50,6 +50,7 @@ class ErrorMessageTranslationMiddlewareTest extends TestCase {
 					'This object already has a draft with the key "%s".' => 'Dit object heeft al een concept met de sleutel "%s".',
 					'Calendar %s not found for user' => 'Agenda %s niet gevonden voor de gebruiker',
 					'Object with id %s not found' => 'Object met id %s niet gevonden',
+					"Stage '%s' is not active; an ad-hoc item is attached to a live stage." => "Fase '%s' is niet actief; een ad-hocitem wordt aan een lopende fase gekoppeld.",
 					'No such flow: %s' => 'Deze flow bestaat niet: %s',
 					'No schema %s' => 'Geen schema %s',
 					"Verb '%s' denied: no acting identity." => "Handeling '%s' geweigerd: geen handelende identiteit.",
@@ -920,6 +921,43 @@ class ErrorMessageTranslationMiddlewareTest extends TestCase {
 			}
 		}
 	}//end testTheArchivalAndWholeBaseImportRefusalsAreInEveryCatalogue()
+
+	/**
+	 * A case plan stage refusal reads Dutch, keeping the stage key (#1904).
+	 *
+	 * @return void
+	 */
+	public function testACasePlanStageRefusalIsTranslated(): void {
+		$out = $this->middleware()->afterController(null, 'x', new JSONResponse(['error' => "Stage 'intake' is not active; an ad-hoc item is attached to a live stage."], 400));
+		$this->assertSame("Fase 'intake' is niet actief; een ad-hocitem wordt aan een lopende fase gekoppeld.", $out->getData()['error']);
+	}//end testACasePlanStageRefusalIsTranslated()
+
+	/**
+	 * The case plan state, stage and enable refusals are keys in every backend locale, translated everywhere but
+	 * English (#1904).
+	 *
+	 * @return void
+	 */
+	public function testTheCasePlanStageRefusalsAreInEveryCatalogue(): void {
+		$keys  = [
+			"'%s' is not a plan-item state.",
+			"No stage '%s' exists in this plan.",
+			"'%s' is not a stage; an ad-hoc item is attached to a stage or to the plan root.",
+			"Plan item '%s' is not enableable: it must be discretionary, available, under an active parent, with its entry criteria satisfied.",
+			"Stage '%s' is not active; an ad-hoc item is attached to a live stage.",
+		];
+		$files = glob(__DIR__ . '/../../../l10n/*.json');
+		$this->assertCount(37, $files);
+		foreach ($files as $file) {
+			$translations = json_decode((string)file_get_contents($file), true)['translations'];
+			foreach ($keys as $key) {
+				$this->assertArrayHasKey($key, $translations, basename($file));
+				if (basename($file) !== 'en.json') {
+					$this->assertNotSame($key, $translations[$key], basename($file) . ': ' . $key);
+				}
+			}
+		}
+	}//end testTheCasePlanStageRefusalsAreInEveryCatalogue()
 
 	/**
 	 * The schema, register and organisation management refusals (create, upload, delete,
