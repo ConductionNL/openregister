@@ -1,1 +1,2 @@
 - 2026-12-13T20:52:54Z START prospect-icp-settings branch app-lane/cov-pw-pipelinq-2/prospect-icp-settings; PR pipelinq#5193 (1 scenario + real route bug fix)
+- 2026-12-14T01:05:50Z cc-4 cov-pw-pipelinq-2 PR pipelinq#5198 opened (search-clients-by-name, view-organization-client-detail, view-person-client-detail); merge denied by auto-mode classifier, MERGE PLEASE queued. Stack notes: serve on :8095 (suite refuses :8080), PLAYWRIGHT_BROWSERS_PATH with symlinks 1255->1243.

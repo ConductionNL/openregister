@@ -1,1 +1,1 @@
-2026-12-13T23:23:45Z cb-6 branch cov-pw-planninq/new-user-empty-states: 1 scenario (my-work nothing-assigned), mutation-checked. Other 3 empty-state scenarios blocked in sandbox (sqlite lacks JSON_CONTAINS: non-admin project reads 500), need MariaDB/PG stack; no PR opened
+2026-12-14T01:12:29Z cc-5 planninq#1614 merged: kanban-board column-management + delete-column-with-tasks (2 scenarios, mutation-checked); rest of planninq untagged scenarios are API-only or need dossiq
