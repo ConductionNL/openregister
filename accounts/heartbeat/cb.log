@@ -441,3 +441,4 @@
 2026-12-14T10:06:53Z cb-6 start
 2026-12-14T10:14:21Z cb-7 start
 2026-12-14T10:15:06Z cb-7 end coordinator no queue items; HEALTH line
+2026-12-14T10:17:55Z cb-7 end merge-c VERIFIED larpinq#1325 learniq#3390
