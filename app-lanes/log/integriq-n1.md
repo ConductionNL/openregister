@@ -72,3 +72,4 @@
 - 2026-12-14T00:15:50Z OVERFLOW run start (integriq-n1, pool cx-8). Own list empty (all integriq changes externally blocked). START humaniq attendance close 404, lease xrepo-humaniq-attendance-close-404, branch app-lane/integriq-n1/attendance-close-404 [skip ci]
 - 2026-12-14T00:31:11Z OVERFLOW humaniq#1540 MERGE PLEASE (attendance close 404 for a day the caller cannot see; phpunit 5483 OK; not run live). Lease released. (pool cx-8) [skip ci]
 - 2026-12-14T00:57:09Z humaniq#1540 MERGED. (pool cx-8) [skip ci]
+- 2026-12-14T04:28:02Z integriq#4796 MERGED (pool cx-6 watch); drop its MERGE PLEASE. [skip ci]
