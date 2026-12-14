@@ -1,5 +1,12 @@
 {
     "translations": {
+        "sharedWith must be a list of entries.": "sharedWith muss eine Liste von Einträgen sein.",
+        "Share entry %s is not an object.": "Freigabeeintrag %s ist kein Objekt.",
+        "Share entry %s: id must be a non-empty name without commas.": "Freigabeeintrag %s: id muss ein nicht leerer Name ohne Kommas sein.",
+        "Share entry %s: type must be \"user\" or \"group\".": "Freigabeeintrag %s: type muss \"user\" oder \"group\" sein.",
+        "Share entry %s: permission must be \"read\" or \"run\".": "Freigabeeintrag %s: permission muss \"read\" oder \"run\" sein.",
+        "More than one decision table has the key \"%s\" (%s); the key must name exactly one.": "Mehr als eine Entscheidungstabelle hat den Schlüssel \"%s\" (%s); der Schlüssel muss genau eine bezeichnen.",
+        "A decision table with the key \"%s\" already exists; change the decision id or update that table.": "Eine Entscheidungstabelle mit dem Schlüssel \"%s\" existiert bereits; ändern Sie die Entscheidungs-ID oder aktualisieren Sie diese Tabelle.",
         "You do not have permission to transition object \"%s\".": "Sie haben keine Berechtigung, für das Objekt \"%s\" einen Übergang auszuführen.",
         "You do not have permission to read object \"%s\".": "Sie haben keine Berechtigung, das Objekt \"%s\" zu lesen.",
         "Transition \"%s\" does not accept input field(s): %s.": "Der Übergang \"%s\" akzeptiert diese Eingabefelder nicht: %s.",

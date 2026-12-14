@@ -1,5 +1,12 @@
 {
     "translations": {
+        "sharedWith must be a list of entries.": "sharedWith-arvon on oltava luettelo merkinnöistä.",
+        "Share entry %s is not an object.": "Jakomerkintä %s ei ole objekti.",
+        "Share entry %s: id must be a non-empty name without commas.": "Jakomerkintä %s: id:n on oltava ei-tyhjä nimi ilman pilkkuja.",
+        "Share entry %s: type must be \"user\" or \"group\".": "Jakomerkintä %s: type-arvon on oltava \"user\" tai \"group\".",
+        "Share entry %s: permission must be \"read\" or \"run\".": "Jakomerkintä %s: permission-arvon on oltava \"read\" tai \"run\".",
+        "More than one decision table has the key \"%s\" (%s); the key must name exactly one.": "Useammalla kuin yhdellä päätöstaululla on avain \"%s\" (%s); avaimen on nimettävä täsmälleen yksi.",
+        "A decision table with the key \"%s\" already exists; change the decision id or update that table.": "Päätöstaulu avaimella \"%s\" on jo olemassa; muuta päätöksen id:tä tai päivitä se taulu.",
         "You do not have permission to transition object \"%s\".": "Sinulla ei ole oikeutta tehdä siirtymää objektille \"%s\".",
         "You do not have permission to read object \"%s\".": "Sinulla ei ole oikeutta lukea objektia \"%s\".",
         "Transition \"%s\" does not accept input field(s): %s.": "Siirtymä \"%s\" ei hyväksy syötekenttiä: %s.",

@@ -1,5 +1,12 @@
 {
     "translations": {
+        "sharedWith must be a list of entries.": "sharedWith павінен быць спісам запісаў.",
+        "Share entry %s is not an object.": "Запіс абагульвання %s не з'яўляецца аб'ектам.",
+        "Share entry %s: id must be a non-empty name without commas.": "Запіс абагульвання %s: id павінен быць непустым імем без коскаў.",
+        "Share entry %s: type must be \"user\" or \"group\".": "Запіс абагульвання %s: type павінен быць \"user\" або \"group\".",
+        "Share entry %s: permission must be \"read\" or \"run\".": "Запіс абагульвання %s: permission павінен быць \"read\" або \"run\".",
+        "More than one decision table has the key \"%s\" (%s); the key must name exactly one.": "Больш чым адна табліца рашэнняў мае ключ \"%s\" (%s); ключ павінен называць роўна адну.",
+        "A decision table with the key \"%s\" already exists; change the decision id or update that table.": "Табліца рашэнняў з ключом \"%s\" ужо існуе; змяніце id рашэння або абнавіце тую табліцу.",
         "You do not have permission to transition object \"%s\".": "У Вас няма дазволу выконваць пераход для аб'екта \"%s\".",
         "You do not have permission to read object \"%s\".": "У Вас няма дазволу чытаць аб'ект \"%s\".",
         "Transition \"%s\" does not accept input field(s): %s.": "Пераход \"%s\" не прымае палі ўводу: %s.",

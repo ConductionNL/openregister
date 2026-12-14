@@ -1,5 +1,12 @@
 {
     "translations": {
+        "sharedWith must be a list of entries.": "Ní mór do sharedWith a bheith ina liosta iontrálacha.",
+        "Share entry %s is not an object.": "Ní réad é an iontráil chomhroinnte %s.",
+        "Share entry %s: id must be a non-empty name without commas.": "Iontráil chomhroinnte %s: ní mór do id a bheith ina ainm neamhfholamh gan camóga.",
+        "Share entry %s: type must be \"user\" or \"group\".": "Iontráil chomhroinnte %s: ní mór do type a bheith \"user\" nó \"group\".",
+        "Share entry %s: permission must be \"read\" or \"run\".": "Iontráil chomhroinnte %s: ní mór do permission a bheith \"read\" nó \"run\".",
+        "More than one decision table has the key \"%s\" (%s); the key must name exactly one.": "Tá an eochair \"%s\" ag níos mó ná tábla cinntí amháin (%s); ní mór don eochair tábla amháin go díreach a ainmniú.",
+        "A decision table with the key \"%s\" already exists; change the decision id or update that table.": "Tá tábla cinntí leis an eochair \"%s\" ann cheana; athraigh id an chinnidh nó nuashonraigh an tábla sin.",
         "You do not have permission to transition object \"%s\".": "Níl cead agat aistriú a dhéanamh ar an réad \"%s\".",
         "You do not have permission to read object \"%s\".": "Níl cead agat an réad \"%s\" a léamh.",
         "Transition \"%s\" does not accept input field(s): %s.": "Ní ghlacann an t-aistriú \"%s\" leis na réimsí ionchuir: %s.",
