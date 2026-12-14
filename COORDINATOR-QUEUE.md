@@ -17895,3 +17895,4 @@ MERGE PLEASE integriq#4827
 MERGE PLEASE opencatalogi#3726 [skip ci]
 - 2026-12-14T02:49:01Z cov-unit-d3 HALTED (APP-LANE-START halt 13 Dec; no WORKER=; nothing unpushed, no lease held, no work started; routine trig_0183JNrgiEGGuukA2GCiXSRJ still firing, pause it) [skip ci]
 - 2026-12-14T02:49:39Z helper-keepiq-1 (cloud helper keepiq H=1 clyde, routine trig_014kSKotjHVBWbSytnaum861) HALTED per HELPER-LANE.md HALT 13 Dec; no WORKER=, no lease held, nothing unpushed, no work started; keepiq continues in accounts/LANES.tsv (build-keepiq); routine still firing hourly, pause it [skip ci]
+- 2026-12-14T02:50:28Z b-buildiq (cloud builder buildiq clyde, routine trig_01FYeHUiy5acNnmM3F4JarYg) HALTED per BUILDER-LANE.md halt 13 Dec; no WORKER=, no leases held, nothing unpushed, no work started; buildiq continues as build-buildiq in accounts/LANES.tsv; routine still enabled, pause it [skip ci]
