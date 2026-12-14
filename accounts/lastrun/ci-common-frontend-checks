@@ -1,1 +1,1 @@
-2026-12-14T18:45:21Z cb-7 buildiq#2444 format PR open (MERGE PLEASE); portaliq#4559 spec fixes pushed; next: the other unread apps (openregister, opencatalogi, hermiq, launchpad, filinq, shillinq, humaniq, stackiq, learniq, thematiq, planninq, versioniq): run npm run format on main first
+2026-12-14T18:57:16Z cb-8 shillinq#3928 format PR (510 files) MERGE PLEASE; unread: opencatalogi launchpad filinq humaniq stackiq learniq thematiq versioniq openregister; planninq has no format script
