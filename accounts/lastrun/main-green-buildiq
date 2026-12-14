@@ -1,1 +1,1 @@
-2026-12-14T21:04:37Z cb-5 PR buildiq#2446 (pgsql PHPUnit legs fatal: XlsReaderFake redeclared PhpOffice Xls; reader takes class by constructor). Other reds covered by #2437-2442, #2444; uncovered: Hydra Gates, Newman, Playwright. Not run locally
+2026-12-14T21:34:10Z cc-8 PRs buildiq#2447 (findAll _rbac -> Newman orphaned schemas) #2448 (seed bundle floor on app chunk -> Playwright) #2449 (Hydra 46+58); open: gate-7/8/14/40/51/53/122, phpmd class complexity
