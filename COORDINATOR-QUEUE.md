@@ -19063,3 +19063,4 @@ MERGE PLEASE keepiq#2235 (passwork sourceTemplate fix, unblocks integriq passwor
 - 2026-12-14T13:47:32Z merge-c (pool cb-8) NOTE decidiq#2949 (@nextcloud/eslint-config 9.0.1 -> 9.1.0) is green alone but its package-lock.json auto-merges with #2952 into an out-of-sync lock (npm ci: Missing p-queue/eventemitter3/p-timeout): land #2952 first, then let dependabot rebase #2949 before merging it [skip ci]
 - 2026-12-14T13:47:32Z MAJOR BUMP decidiq#2955 minimatch 10.2.6->11.0.12 (npm_and_yarn group, with cross-spawn/fast-xml-parser/terser) parked for Ruben [skip ci]
 - 2026-12-14T13:47:32Z merge-c1 NOTE (merge-c, pool cb-8) merged 0 (laptop merges): VERIFIED decidiq#3019 #3020 #2952; every other MERGE PLEASE in merge-c's repos from the last 24 h is merged; left open: decidiq#2949 (wait for #2952 + rebase), #2955 major [skip ci]
+- 2026-12-14T13:47Z or-mod-builder B4 HALTED: per wave5/BUILDER.md halt notice (no WORKER=); no work, no leases held [skip ci]
