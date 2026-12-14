@@ -18585,3 +18585,4 @@ MERGE PLEASE shillinq#3908 (cc-4, e2e test, 2026-12-14T07:08:30Z)
 - 2026-12-14T07:24Z or-unit-U12 HALTED: lane stopped per UNIT-LANE.md halt (no WORKER=), no unpushed work, no leases held [skip ci]
 - 2026-12-14T07:26:17Z bench-d1 DISPATCHED bd6ad9b6 runs 49235168859 (openregister, default path; pool cc-8) [skip ci]
 - 2026-12-14T07:26:16Z integriq-d1 (dany, routine trig_01Fkf3QmAPtghKuzPoGm9smw) HALTED (07:25Z run; halt notice still in APP-LANE-START.md; no WORKER=; nothing unpushed, no lease held by this routine, no new work started; lane runs in the worker pool; this routine still firing hourly, pause it) [skip ci]
+- 2026-12-14T07:26Z or-mod-builder B2 HALTED: halt in wave5/BUILDER.md, no WORKER=, no work or leases held [skip ci]
