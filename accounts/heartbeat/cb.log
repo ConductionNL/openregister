@@ -401,3 +401,4 @@
 2026-12-14T08:51:15Z cb-7 end cov-pw-dossiq-3 dossiq#9951 +1 scenario
 2026-12-14T08:51:39Z cb-7 end run (merge-b lease released untouched: cc-7 ran it 08:43Z); lanes this run: coordinator, merge-b, merge-a, WSP4, or-n1, live-d1, build-openregister, bench, modularity-builder-b6, cov-pw-dossiq-3
 2026-12-14T08:52:46Z cb-4 start
+2026-12-14T08:54:50Z cb-8 end cov-pw-filinq filinq#2868 (8 scenarios, merge refused -> MERGE PLEASE); APP RED /DocuDesk MKCOL 409 queued
