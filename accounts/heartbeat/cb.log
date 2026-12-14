@@ -732,3 +732,4 @@
 2026-12-14T19:14:52Z cb-7 end coordinator no new decisions; HEALTH written
 2026-12-14T19:20:52Z cb-8 start
 2026-12-14T19:31:50Z cb-1 start
+2026-12-14T20:11:33Z cb-1 end main-green-openregister psalm crash + phpmd runtime found, phpcs green
