@@ -115,12 +115,7 @@ class EndpointLogMapper extends QBMapper implements EndpointLogMapperInterface {
 		$qb = $this->db->getQueryBuilder();
 		$qb->select($qb->createFunction('COUNT(*)'))
 			->from($this->getTableName())
-			->where(
-				$qb->expr()->in(
-					'endpoint_id',
-					$qb->createNamedParameter(array_values($endpointIds), IQueryBuilder::PARAM_INT_ARRAY)
-				)
-			);
+			->where($this->endpointIdIn(qb: $qb, endpointIds: $endpointIds));
 
 		$result = $qb->executeQuery();
 		$count  = (int) $result->fetchOne();
@@ -128,6 +123,21 @@ class EndpointLogMapper extends QBMapper implements EndpointLogMapperInterface {
 
 		return $count;
 	}//end countByEndpoints()
+
+	/**
+	 * The condition that matches the logs of any of the given endpoints.
+	 *
+	 * @param IQueryBuilder $qb          The query the condition is for; it binds the ids.
+	 * @param int[]         $endpointIds The endpoint ids, at least one.
+	 *
+	 * @return string The condition.
+	 */
+	private function endpointIdIn(IQueryBuilder $qb, array $endpointIds): string {
+		return $qb->expr()->in(
+			'endpoint_id',
+			$qb->createNamedParameter(array_values($endpointIds), IQueryBuilder::PARAM_INT_ARRAY)
+		);
+	}//end endpointIdIn()
 
 	/**
 	 * Find logs of any of the given endpoints, newest first
@@ -152,12 +162,7 @@ class EndpointLogMapper extends QBMapper implements EndpointLogMapperInterface {
 		// Step 2: Build SELECT query with endpoint ID filter.
 		$qb->select('*')
 			->from($this->getTableName())
-			->where(
-				$qb->expr()->in(
-					'endpoint_id',
-					$qb->createNamedParameter(array_values($endpointIds), IQueryBuilder::PARAM_INT_ARRAY)
-				)
-			)
+			->where($this->endpointIdIn(qb: $qb, endpointIds: $endpointIds))
 			->orderBy('created', 'DESC');
 
 		// Step 3: Apply pagination: a limit and an offset, each only when given.
@@ -266,9 +271,25 @@ class EndpointLogMapper extends QBMapper implements EndpointLogMapperInterface {
 	 * @psalm-return array{total: int, success: int, failed: int}
 	 */
 	public function getStatistics(?int $endpointId = null): array {
-		$qb = $this->db->getQueryBuilder();
+		$total   = $this->countLogs(endpointId: $endpointId);
+		$success = $this->countSuccessful(endpointId: $endpointId);
 
-		// Total logs.
+		return [
+			'total'   => $total,
+			'success' => $success,
+			'failed'  => $total - $success,
+		];
+	}//end getStatistics()
+
+	/**
+	 * Count the logs, of one endpoint or of all.
+	 *
+	 * @param int|null $endpointId The endpoint, null for all.
+	 *
+	 * @return int The number of logs.
+	 */
+	private function countLogs(?int $endpointId): int {
+		$qb = $this->db->getQueryBuilder();
 		$qb->select($qb->func()->count('*', 'total'))
 			->from($this->getTableName());
 
@@ -276,12 +297,17 @@ class EndpointLogMapper extends QBMapper implements EndpointLogMapperInterface {
 			$qb->where($qb->expr()->eq('endpoint_id', $qb->createNamedParameter($endpointId, IQueryBuilder::PARAM_INT)));
 		}
 
-		$result = $qb->executeQuery();
-		$row = $result->fetch();
-		$total = (int)($row['total'] ?? 0);
-		$result->closeCursor();
+		return $this->fetchCount(qb: $qb, alias: 'total');
+	}//end countLogs()
 
-		// Success logs.
+	/**
+	 * Count the logs with a 2xx status code, of one endpoint or of all.
+	 *
+	 * @param int|null $endpointId The endpoint, null for all.
+	 *
+	 * @return int The number of successful logs.
+	 */
+	private function countSuccessful(?int $endpointId): int {
 		$qb = $this->db->getQueryBuilder();
 		$qb->select($qb->func()->count('*', 'success'))
 			->from($this->getTableName())
@@ -292,18 +318,22 @@ class EndpointLogMapper extends QBMapper implements EndpointLogMapperInterface {
 			$qb->andWhere($qb->expr()->eq('endpoint_id', $qb->createNamedParameter($endpointId, IQueryBuilder::PARAM_INT)));
 		}
 
+		return $this->fetchCount(qb: $qb, alias: 'success');
+	}//end countSuccessful()
+
+	/**
+	 * Run a count query and read its one value.
+	 *
+	 * @param IQueryBuilder $qb    The count query.
+	 * @param string        $alias The alias of the counted column.
+	 *
+	 * @return int The count, 0 when the query returned no row.
+	 */
+	private function fetchCount(IQueryBuilder $qb, string $alias): int {
 		$result = $qb->executeQuery();
-		$row = $result->fetch();
-		$success = (int)($row['success'] ?? 0);
+		$row    = $result->fetch();
 		$result->closeCursor();
 
-		// Failed logs.
-		$failed = $total - $success;
-
-		return [
-			'total' => $total,
-			'success' => $success,
-			'failed' => $failed,
-		];
-	}//end getStatistics()
+		return (int)($row[$alias] ?? 0);
+	}//end fetchCount()
 }//end class

@@ -178,33 +178,66 @@ class ObjectMetricSource implements MetricSourceInterface {
 		// The register is read once, before the schema, so the schema slug is
 		// looked up inside it: two apps may carry a schema with the same slug.
 		// A missing register still fails after the schema, as it always did.
-		$named = (isset($source['register']) === true && $source['register'] !== '');
-		$register = null;
-		$registerError = null;
+		$named  = (isset($source['register']) === true && $source['register'] !== '');
+		$lookup = ['register' => null, 'error' => null];
 		if ($named === true) {
-			try {
-				$register = $this->lookups->registerMapper->find($source['register'], _rbac: false, _multitenancy: false);
-			} catch (Throwable $e) {
-				$registerError = $e;
-			}
+			$lookup = $this->lookUpRegister(registerRef: $source['register']);
 		}
 
-		$schemaId = (new SchemaRefInRegister(schemas: $this->lookups->schemaMapper))
-			->find(schemaRef: $source['schema'], register: $register, _rbac: false, _multitenancy: false)
+		$self = ['schema' => $this->schemaIdIn(schemaRef: $source['schema'], register: $lookup['register'])];
+		if ($named === true) {
+			if ($lookup['error'] !== null) {
+				throw $lookup['error'];
+			}
+
+			$self['register'] = $lookup['register']->getId();
+		}
+
+		return $this->withFilters(query: ['@self' => $self], filters: ($source['filter'] ?? []));
+	}//end buildBaseQuery()
+
+	/**
+	 * Read a register as the system; a failure is returned, not thrown, so the schema is still looked up first.
+	 *
+	 * @param mixed $registerRef The register id, uuid or slug from the source block.
+	 *
+	 * @return array{register: mixed, error: Throwable|null} The register (null when it failed) and the failure.
+	 */
+	private function lookUpRegister(mixed $registerRef): array {
+		try {
+			$register = $this->lookups->registerMapper->find($registerRef, _rbac: false, _multitenancy: false);
+			return ['register' => $register, 'error' => null];
+		} catch (Throwable $e) {
+			return ['register' => null, 'error' => $e];
+		}
+	}//end lookUpRegister()
+
+	/**
+	 * The numeric id of a schema, looked up inside the register when there is one.
+	 *
+	 * @param mixed $schemaRef The schema id, uuid or slug from the source block.
+	 * @param mixed $register  The register it belongs to, null for none.
+	 *
+	 * @return mixed The schema id.
+	 *
+	 * @throws \OCP\AppFramework\Db\DoesNotExistException When the schema slug is unknown.
+	 */
+	private function schemaIdIn(mixed $schemaRef, mixed $register): mixed {
+		return (new SchemaRefInRegister(schemas: $this->lookups->schemaMapper))
+			->find(schemaRef: $schemaRef, register: $register, _rbac: false, _multitenancy: false)
 			->getId();
+	}//end schemaIdIn()
 
-		$self = ['schema' => $schemaId];
-		if ($named === true) {
-			if ($registerError !== null) {
-				throw $registerError;
-			}
-
-			$self['register'] = $register->getId();
-		}
-
-		$query = ['@self' => $self];
-
-		foreach (($source['filter'] ?? []) as $fieldName => $ops) {
+	/**
+	 * Apply every filter of the source block to the query.
+	 *
+	 * @param array<string, mixed>                $query   The query so far.
+	 * @param array<string, array<string, mixed>> $filters Per field, operator => raw value.
+	 *
+	 * @return array<string, mixed> The query with the filters applied.
+	 */
+	private function withFilters(array $query, array $filters): array {
+		foreach ($filters as $fieldName => $ops) {
 			foreach ($ops as $operator => $value) {
 				$filter = new ObjectMetricFilter(field: (string)$fieldName, operator: (string)$operator, value: $value);
 				$query  = $this->applyFilter(query: $query, filter: $filter);
@@ -212,7 +245,7 @@ class ObjectMetricSource implements MetricSourceInterface {
 		}
 
 		return $query;
-	}//end buildBaseQuery()
+	}//end withFilters()
 
 	/**
 	 * Apply one filter operator into the MagicMapper query shape, resolving
@@ -236,8 +269,7 @@ class ObjectMetricSource implements MetricSourceInterface {
 		}
 
 		if (in_array($operator, self::RANGE_OPERATORS, true) === true) {
-			$query[$field] = ($query[$field] ?? []);
-			$query[$field][$operator] = $resolved;
+			$query[$field] = array_merge(($query[$field] ?? []), [$operator => $resolved]);
 		}
 
 		return $query;
@@ -389,18 +421,40 @@ class ObjectMetricSource implements MetricSourceInterface {
 
 		$facets = $this->objectService->getFacetsForObjects(query: $facetQuery);
 
-		// FacetHandler answers { "facets": { "<field>": { data: { buckets: [{value,count}] } } } }
-		// (a metadata field is listed as "_<field>"). Reading the top level instead found no
-		// node, so every grouped metric emitted no samples at all (#2308). The top-level
-		// shapes stay accepted for a facet layer that answers without the envelope.
+		return $this->bucketValues(buckets: $this->bucketsOf(facets: $facets, field: $field));
+	}//end facetValues()
+
+	/**
+	 * The buckets of one field in a facet answer.
+	 *
+	 * FacetHandler answers { "facets": { "<field>": { data: { buckets: [{value,count}] } } } }
+	 * (a metadata field is listed as "_<field>"). Reading the top level instead found no
+	 * node, so every grouped metric emitted no samples at all (#2308). The top-level
+	 * shapes stay accepted for a facet layer that answers without the envelope.
+	 *
+	 * @param array<string, mixed> $facets The facet answer.
+	 * @param string               $field  The faceted field.
+	 *
+	 * @return array<int, array<string, mixed>> The buckets, empty when the field has none.
+	 */
+	private function bucketsOf(array $facets, string $field): array {
 		$listed = $facets['facets'] ?? [];
 		if (is_array($listed) === false) {
 			$listed = [];
 		}
 
 		$node = $listed[$field] ?? $listed['_' . $field] ?? $facets['_' . $field] ?? $facets[$field] ?? null;
-		$buckets = $node['data']['buckets'] ?? $node['buckets'] ?? [];
+		return $node['data']['buckets'] ?? $node['buckets'] ?? [];
+	}//end bucketsOf()
 
+	/**
+	 * The non-empty values of facet buckets, as strings.
+	 *
+	 * @param array<int, array<string, mixed>> $buckets The buckets.
+	 *
+	 * @return array<int, string> Distinct values.
+	 */
+	private function bucketValues(array $buckets): array {
 		$values = [];
 		foreach ($buckets as $bucket) {
 			$value = $bucket['value'] ?? $bucket['key'] ?? null;
@@ -410,5 +464,5 @@ class ObjectMetricSource implements MetricSourceInterface {
 		}
 
 		return $values;
-	}//end facetValues()
+	}//end bucketValues()
 }//end class
