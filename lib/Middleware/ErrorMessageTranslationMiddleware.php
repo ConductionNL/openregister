@@ -311,6 +311,7 @@ class ErrorMessageTranslationMiddleware extends Middleware {
 		'Transition "%s" is not declared on this schema.',
 		'Transition "%s" is not allowed from current state "%s".',
 		'Transition "%s" is not allowed from the current state.',
+		'durationMinutes must be a whole number from %s to %s',
 		\OCA\OpenRegister\Exception\ObjectStateMarker::ARCHIVED_TEMPLATE,
 		\OCA\OpenRegister\Exception\ObjectStateMarker::FROZEN_ON_STATE_TEMPLATE,
 		\OCA\OpenRegister\Exception\ObjectStateMarker::FROZEN_TEMPLATE,
