@@ -750,3 +750,4 @@
 2026-12-14T19:53:02Z cb-7 released main-green-dossiq unworked (run at ~40 min; next item ZrcNestedController zaakUuid scoping is larger than the time left); run end: coordinator, merge-a, main-green-versioniq, main-green-pipelinq
 >>>>>>> d1aff2a81086ed6aea503b2e13a87054883e23de
 2026-12-14T19:58:28Z cb-8 end main-green-opencatalogi opencatalogi#3741
+2026-12-14T19:59:03Z cb-8 end merge-a VERIFIED hermiq#2392 (run ends: merge-c, main-green-dossiq, main-green-opencatalogi, merge-a)
