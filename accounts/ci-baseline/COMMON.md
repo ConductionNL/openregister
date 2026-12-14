@@ -91,3 +91,4 @@ Status: in progress (1 of the affected apps has a PR).
   - pipelinq (cb-8, 2026-12-14T15:09:49Z, not pushed): main is eslint 1 error / 262 warnings and vitest 840 files / 6254 passed. Two format:fix passes leave 1297 files changed and format clean, but eslint rises to 190 errors (run eslint --fix on the files with errors, as in larpinq). The post-format vitest run took over 10 minutes and was stopped, so budget a full run. Start fresh from main.
 - Next: integriq (134 files), larpinq (147), portaliq (335, after its bundle #4555 lands), pipelinq (1297), dossiq (1673), then the 13 unread apps. One PR per app.
 
+- 2026-12-14T15:57:57Z cb-8: .github#1061 merged 15:57Z (main 73806460). Dispatched code-quality.yml on main: pipelinq 49328432218, keepiq 49328439636 (both call quality.yml@main). Compare their 'perf-budget: N ... M over budget' line with 876/1491 (pipelinq) and set Status fixed if the Newman job passes or what remains is per-app route budgets.
