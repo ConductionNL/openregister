@@ -1,1 +1,1 @@
-2026-12-14T00:40:59Z cb-7 thematiq#3386 MERGE PLEASE: 5 frankendesk scenarios, mutation-checked; 64 frankendesk scenarios left
+2026-12-14T02:21:37Z cb-6 thematiq#3387 MERGED: 5 baarn-token-set scenarios (layout, texts, square menu, title+place, board order), all mutation-checked; baarn has ~30 left, most need launchpad/dossiq pages. Stack tip: PLAYWRIGHT_BROWSERS_PATH dir with chromium*-1255 symlinks to /opt/pw-browsers/*-1243 works
