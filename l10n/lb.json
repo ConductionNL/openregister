@@ -1,5 +1,8 @@
 {
     "translations": {
+        "A deny names a verb such as \"read\" for each list of principals": "Eng Spär nennt fir all Lëscht vu Prinzipaler eng Aktioun wéi \"read\"",
+        "The deny of \"%s\" reaches the owner through \"%s\": a record keeps the person who manages it. Deny the groups or accounts to keep out instead.": "D'Spär fir \"%s\" trëfft de Besëtzer iwwer \"%s\": e Rekord behält déi Persoun, déi en geréiert. Spär amplaz d'Gruppen oder Konten, déi dobaussen bleiwe sollen.",
+        "Could not read that expiry date": "Dësen Oflafdatum konnt net gelies ginn",
         "A service account needs a name.": "E Servicekont brauch en Numm.",
         "A service account needs an owner group.": "E Servicekont brauch eng Besëtzergrupp.",
         "A service account needs a contact name.": "E Servicekont brauch e Kontaktnumm.",

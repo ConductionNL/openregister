@@ -1,5 +1,8 @@
 {
     "translations": {
+        "A deny names a verb such as \"read\" for each list of principals": "Zákaz uvádí pro každý seznam subjektů akci, například \"read\"",
+        "The deny of \"%s\" reaches the owner through \"%s\": a record keeps the person who manages it. Deny the groups or accounts to keep out instead.": "Zákaz \"%s\" zasahuje vlastníka přes \"%s\": záznam si ponechává osobu, která jej spravuje. Zakažte místo toho skupiny nebo účty, které mají zůstat venku.",
+        "Could not read that expiry date": "Datum vypršení se nepodařilo přečíst",
         "A service account needs a name.": "Servisní účet potřebuje název.",
         "A service account needs an owner group.": "Servisní účet potřebuje vlastnickou skupinu.",
         "A service account needs a contact name.": "Servisní účet potřebuje jméno kontaktní osoby.",

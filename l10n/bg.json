@@ -1,5 +1,8 @@
 {
     "translations": {
+        "A deny names a verb such as \"read\" for each list of principals": "Забраната посочва действие, например \"read\", за всеки списък от субекти",
+        "The deny of \"%s\" reaches the owner through \"%s\": a record keeps the person who manages it. Deny the groups or accounts to keep out instead.": "Забраната за \"%s\" засяга собственика чрез \"%s\": записът запазва човека, който го управлява. Вместо това забранете групите или акаунтите, които трябва да останат отвън.",
+        "Could not read that expiry date": "Датата на изтичане не можа да бъде прочетена",
         "A service account needs a name.": "Служебният акаунт изисква име.",
         "A service account needs an owner group.": "Служебният акаунт изисква група собственик.",
         "A service account needs a contact name.": "Служебният акаунт изисква име за контакт.",

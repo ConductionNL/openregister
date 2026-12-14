@@ -1,5 +1,8 @@
 {
     "translations": {
+        "A deny names a verb such as \"read\" for each list of principals": "O interdicție numește o acțiune precum \"read\" pentru fiecare listă de principali",
+        "The deny of \"%s\" reaches the owner through \"%s\": a record keeps the person who manages it. Deny the groups or accounts to keep out instead.": "Interdicția pentru \"%s\" îl atinge pe proprietar prin \"%s\": o înregistrare păstrează persoana care o gestionează. Interziceți în schimb grupurile sau conturile care trebuie ținute afară.",
+        "Could not read that expiry date": "Data de expirare nu a putut fi citită",
         "A service account needs a name.": "Un cont de serviciu are nevoie de un nume.",
         "A service account needs an owner group.": "Un cont de serviciu are nevoie de un grup proprietar.",
         "A service account needs a contact name.": "Un cont de serviciu are nevoie de un nume de contact.",

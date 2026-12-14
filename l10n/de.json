@@ -1,5 +1,8 @@
 {
     "translations": {
+        "A deny names a verb such as \"read\" for each list of principals": "Eine Sperre nennt für jede Liste von Prinzipalen eine Aktion wie \"read\"",
+        "The deny of \"%s\" reaches the owner through \"%s\": a record keeps the person who manages it. Deny the groups or accounts to keep out instead.": "Die Sperre für \"%s\" trifft den Eigentümer über \"%s\": Ein Datensatz behält die Person, die ihn verwaltet. Sperren Sie stattdessen die Gruppen oder Konten, die draußen bleiben sollen.",
+        "Could not read that expiry date": "Dieses Ablaufdatum konnte nicht gelesen werden",
         "A service account needs a name.": "Ein Dienstkonto benötigt einen Namen.",
         "A service account needs an owner group.": "Ein Dienstkonto benötigt eine Eigentümergruppe.",
         "A service account needs a contact name.": "Ein Dienstkonto benötigt einen Kontaktnamen.",

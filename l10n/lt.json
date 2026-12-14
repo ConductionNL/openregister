@@ -1,5 +1,8 @@
 {
     "translations": {
+        "A deny names a verb such as \"read\" for each list of principals": "Draudimas kiekvienam subjektų sąrašui nurodo veiksmą, pvz., \"read\"",
+        "The deny of \"%s\" reaches the owner through \"%s\": a record keeps the person who manages it. Deny the groups or accounts to keep out instead.": "\"%s\" draudimas per \"%s\" paliečia savininką: įrašas išlaiko jį tvarkantį asmenį. Vietoj to uždrauskite grupes ar paskyras, kurias reikia palikti už ribų.",
+        "Could not read that expiry date": "Nepavyko perskaityti šios galiojimo pabaigos datos",
         "A service account needs a name.": "Paslaugos paskyrai reikia pavadinimo.",
         "A service account needs an owner group.": "Paslaugos paskyrai reikia savininkų grupės.",
         "A service account needs a contact name.": "Paslaugos paskyrai reikia kontaktinio asmens vardo.",
