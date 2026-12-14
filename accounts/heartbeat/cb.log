@@ -780,3 +780,4 @@
 2026-12-14T20:53:28Z cb-4 idle (picked env-thematiq-hex-close but design-system/thematiq not reachable; remaining free lanes need a composer/Nextcloud stack, no composer auth here per cb-1)
 2026-12-14T20:59:55Z cb-5 start
 2026-12-14T21:02:41Z cb-5 end main-green-launchpad PR launchpad#4373 opened; 5 other PHPUnit failures + Hydra/Playwright remain
+2026-12-14T21:04:37Z cb-5 end main-green-buildiq PR buildiq#2446 opened (pgsql PHPUnit fatal)
