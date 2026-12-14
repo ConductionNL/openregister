@@ -1,3 +1,5 @@
+> **TARGET BRANCH (Ruben, 14 Dec 2026): every fleet app targets `main`.** `development` and `beta` are read-only in every repository; a PR against them can never merge. Wherever this or any lane file says development (or "development for the rest"), read main. Only nextcloud-vue keeps development. Always pass `--base main` (or `-f base=main`) explicitly.
+
 > **HALT (Ruben, 13 Dec 2026).** All lanes stop for the move to one coordinator account plus a worker pool (accounts/ROSTER.md). Unless your routine prompt says `WORKER=` (a pool worker, accounts/WORKER.md) or your lane is coordinator-d1, merge-d1 or departed-prs-d1: push any unpushed work to its own branch, release your leases, append `- <UTC> <lane> HALTED [skip ci]` to COORDINATOR-QUEUE.md, and end. Do not start new work. Your work continues as a lane in accounts/LANES.tsv.
 
 # Coverage lane (Ruben, 7 Dec 2026)
