@@ -18546,3 +18546,4 @@ MERGE PLEASE portaliq#4520 (cc-6, now with role change/withdraw buttons) [skip c
 - 2026-12-14T06:59:00Z cov-newman-d1 HALTED (run 25; halt notice in APP-LANE-START.md, no WORKER=, no leases held, nothing unpushed, no work started) [skip ci]
 - 2026-12-14T07:02:22Z env-conduction-shell-chrome-theme MERGE PLEASE ConductionNL/thematiq#3391 base main; diff check: vitest touched, lint, stylelint, audit:token-sets:check [skip ci]
 - 2026-12-14T07:00:25Z b-versioniq HALTED per HALT (13 Dec): no WORKER=, no unpushed work, no leases held [skip ci]
+- 2026-12-14T07:23:49Z cov-pw-openregister-3 MERGE PLEASE ConductionNL/openregister#15867 base main; diff check: new spec passes on NC34+PG16, red under mutation, eslint clean [skip ci]
