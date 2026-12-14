@@ -1,1 +1,1 @@
-2026-12-14T22:41:15Z cb-1 blocked: session GitHub scope is openregister only (shillinq etc. out of scope); composer install via local route timed out at 500s, no COMPOSER_AUTH; no code change
+2026-12-14T22:47:04Z cb-3 main-green-openregister: blocked on composer, no code change
