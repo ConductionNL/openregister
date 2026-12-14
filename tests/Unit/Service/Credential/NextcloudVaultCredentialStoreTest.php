@@ -150,6 +150,53 @@ class NextcloudVaultCredentialStoreTest extends TestCase {
 	}
 
 	/**
+	 * A rewrite keyed by the owner lands in the OWNER's vault while someone else ('alice') is signed in.
+	 *
+	 * @spec openspec/changes/broker-rewrites-an-injectable-secret-in-place/specs/credential-broker/spec.md#scenario-a-personal-secret-rewritten-without-the-owners-session-lands-in-the-owners-vault
+	 */
+	public function testPutForOwnerWritesTheOwnersVault(): void {
+		$this->vault->expects($this->once())
+			->method('store')
+			->with('bob', 'openregister/credential/uuid-1', 'rotated');
+
+		$this->store->putForOwner('uuid-1', 'rotated', 'bob');
+	}
+
+	/**
+	 * Without any session the owner-keyed write still lands in the owner's vault, and reads back there.
+	 *
+	 * @spec openspec/changes/broker-rewrites-an-injectable-secret-in-place/specs/credential-broker/spec.md#scenario-a-personal-secret-rewritten-without-the-owners-session-lands-in-the-owners-vault
+	 */
+	public function testPutForOwnerWorksWithoutASessionAndReadsBack(): void {
+		$session = $this->createMock(IUserSession::class);
+		$session->method('getUser')->willReturn(null);
+		$store = new NextcloudVaultCredentialStore($this->vault, $session);
+
+		$held = [];
+		$this->vault->method('store')->willReturnCallback(function (string $uid, string $key, $value) use (&$held): void {
+			$held[$uid . '|' . $key] = $value;
+		});
+		$this->vault->method('retrieve')->willReturnCallback(function (string $uid, string $key) use (&$held) {
+			return ($held[$uid . '|' . $key] ?? null);
+		});
+
+		$store->putForOwner('uuid-1', 'rotated', 'bob');
+
+		$this->assertSame('rotated', $store->getForOwner('uuid-1', 'bob'));
+		$this->assertSame(['bob|openregister/credential/uuid-1'], array_keys($held));
+	}
+
+	/**
+	 * A blank owner is the system identity: an owner-keyed write refuses it.
+	 */
+	public function testPutForOwnerRefusesABlankOwner(): void {
+		$this->vault->expects($this->never())->method('store');
+		$this->expectException(CredentialAccessDeniedException::class);
+
+		$this->store->putForOwner('uuid-1', 'rotated', ' ');
+	}
+
+	/**
 	 * #2718: without a session user a personal credential fails closed instead of reading the system namespace.
 	 */
 	public function testPersonalScopeWithoutASessionFailsClosed(): void {

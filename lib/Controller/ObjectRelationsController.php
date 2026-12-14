@@ -1095,6 +1095,6 @@ class ObjectRelationsController extends Controller {
 	 * @spec openspec/specs/referential-integrity/spec.md
 	 */
 	private function notChangeable(): JSONResponse {
-		return new JSONResponse(data: ['error' => 'You may not change this object'], statusCode: 403);
+		return new JSONResponse(data: ['error' => 'You may not change this object.'], statusCode: 403);
 	}//end notChangeable()
 }//end class

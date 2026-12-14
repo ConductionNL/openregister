@@ -132,24 +132,13 @@ class DeclaredProviderLoader {
 			return [];
 		}
 
+		$outcomes     = $this->validateAll(appId: $appId, providers: $providers);
 		$declarations = [];
-		$fileError = '';
-		foreach ($providers as $key => $entry) {
-			$outcome = $this->validator->validate(
-				appId: $appId,
-				key: (string)$key,
-				entry: $entry,
-				catalogue: $this->catalogue->all()
-			);
-			if ($outcome['valid'] === false && $fileError === '') {
-				$fileError = 'entry "' . (string)$key . '": ' . $outcome['reason'];
-			}
-
-			if (is_array($entry) === true && str_starts_with((string)$key, $appId . ':') === true) {
-				$declarations[(string)$key] = ['app' => $appId, 'entry' => $entry] + $outcome;
-			}
+		foreach ($this->ownEntries(appId: $appId, providers: $providers) as $key => $entry) {
+			$declarations[$key] = ['app' => $appId, 'entry' => $entry] + $outcomes[$key];
 		}
 
+		$fileError = $this->firstError(outcomes: $outcomes);
 		if ($fileError === '') {
 			return $declarations;
 		}
@@ -157,6 +146,64 @@ class DeclaredProviderLoader {
 		$this->logger->warning('[DeclaredProviderLoader] declaration of app "' . $appId . '" admits nothing: ' . $fileError);
 		return $this->poisoned(declarations: $declarations);
 	}//end loadApp()
+
+	/**
+	 * The validation outcome of every entry an app declares, keyed like the entries.
+	 *
+	 * @param string       $appId     The app.
+	 * @param array<mixed> $providers The declared `providers` map.
+	 *
+	 * @return array<array-key, array{valid: bool, reason: string, lane: string}>
+	 */
+	private function validateAll(string $appId, array $providers): array {
+		$outcomes = [];
+		foreach ($providers as $key => $entry) {
+			$outcomes[$key] = $this->validator->validate(
+				appId: $appId,
+				key: (string)$key,
+				entry: $entry,
+				catalogue: $this->catalogue->all()
+			);
+		}
+
+		return $outcomes;
+	}//end validateAll()
+
+	/**
+	 * The entries in the app's own `<appId>:` namespace that are objects.
+	 *
+	 * @param string       $appId     The app.
+	 * @param array<mixed> $providers The declared `providers` map.
+	 *
+	 * @return array<string, array<string, mixed>>
+	 */
+	private function ownEntries(string $appId, array $providers): array {
+		$own = [];
+		foreach ($providers as $key => $entry) {
+			if (is_array($entry) === true && str_starts_with((string)$key, $appId . ':') === true) {
+				$own[(string)$key] = $entry;
+			}
+		}
+
+		return $own;
+	}//end ownEntries()
+
+	/**
+	 * Why the first invalid entry fails, or an empty text when every entry is valid.
+	 *
+	 * @param array<array-key, array{valid: bool, reason: string, lane: string}> $outcomes The outcomes per entry.
+	 *
+	 * @return string
+	 */
+	private function firstError(array $outcomes): string {
+		foreach ($outcomes as $key => $outcome) {
+			if ($outcome['valid'] === false) {
+				return 'entry "' . (string)$key . '": ' . $outcome['reason'];
+			}
+		}
+
+		return '';
+	}//end firstError()
 
 	/**
 	 * The declarations of a file with an invalid entry: none of them admits.
@@ -195,23 +242,39 @@ class DeclaredProviderLoader {
 			return null;
 		}
 
-		$raw = false;
-		if (is_readable($path) === true) {
-			$raw = file_get_contents($path);
-		}
-
-		$decoded = null;
-		if ($raw !== false) {
-			$decoded = json_decode($raw, true);
-		}
-
-		if (is_array($decoded) === false || is_array(($decoded['providers'] ?? null)) === false) {
+		$providers = ($this->decodedFile(path: $path)['providers'] ?? null);
+		if (is_array($providers) === false) {
 			$this->logger->warning('[DeclaredProviderLoader] declaration of app "' . $appId . '" is not readable provider JSON');
 			return null;
 		}
 
-		return $decoded['providers'];
+		return $providers;
 	}//end readProviders()
+
+	/**
+	 * A file's JSON object or array, or null when it cannot be read or decoded to one.
+	 *
+	 * @param string $path The file.
+	 *
+	 * @return array<mixed>|null
+	 */
+	private function decodedFile(string $path): ?array {
+		if (is_readable($path) === false) {
+			return null;
+		}
+
+		$raw = file_get_contents($path);
+		if ($raw === false) {
+			return null;
+		}
+
+		$decoded = json_decode($raw, true);
+		if (is_array($decoded) === false) {
+			return null;
+		}
+
+		return $decoded;
+	}//end decodedFile()
 
 	/**
 	 * The installed app ids, or none when the app manager cannot list them.

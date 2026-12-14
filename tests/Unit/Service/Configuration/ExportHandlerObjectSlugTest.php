@@ -28,6 +28,7 @@ use OCA\OpenRegister\Db\Register;
 use OCA\OpenRegister\Db\RegisterMapper;
 use OCA\OpenRegister\Db\Schema;
 use OCA\OpenRegister\Db\SchemaMapper;
+use OCA\OpenRegister\Kernel\Contracts\ConfigurationFlowTransferInterface;
 use OCA\OpenRegister\Service\Configuration\ExportHandler;
 use OCA\OpenRegister\Service\Configuration\ExportHandlerMappers;
 use PHPUnit\Framework\TestCase;
@@ -88,6 +89,7 @@ class ExportHandlerObjectSlugTest extends TestCase {
 				configurations: $this->createMock(ConfigurationMapper::class)
 			),
 			mappingMapper: $this->createMock(MappingMapper::class),
+			flowTransfer: $this->createMock(ConfigurationFlowTransferInterface::class),
 			logger: new NullLogger()
 		);
 

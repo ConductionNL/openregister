@@ -1089,7 +1089,7 @@ export default {
 				return
 			}
 			const row = this.draft.rows[index]
-			this.draft.rows = moveRow(this.draft.rows, index, delta)
+			this.draft.rows = moveRow(this.draft.rows, { index, delta })
 			// Keep focus on the moved row. At the top or bottom the pressed
 			// button is disabled, so its other move button takes focus.
 			const atEdge = to === 0 || to === this.draft.rows.length - 1

@@ -33,6 +33,7 @@ use OCA\OpenRegister\Service\Form\IdempotentAnswerStore;
 use OCA\OpenRegister\Service\Form\IdempotentRequest;
 use OCA\OpenRegister\Service\Integration\IdempotencyConflictException;
 use OCA\OpenRegister\Service\Integration\IntegrationCreateIdempotency;
+use OCA\OpenRegister\Service\Integration\IntegrationCreateRequest;
 use OCP\IUser;
 use OCP\IUserSession;
 use PHPUnit\Framework\TestCase;
@@ -125,8 +126,8 @@ class IntegrationCreateIdempotencyTest extends TestCase {
 			return ['id' => 'entry-' . $created];
 		};
 
-		$first = $service->run('k-1', 'time-tracker', $this->object(), ['minutes' => 30], $create);
-		$second = $service->run('k-1', 'time-tracker', $this->object(), ['minutes' => 30], $create);
+		$first = $service->run(new IntegrationCreateRequest('k-1', 'time-tracker', $this->object(), ['minutes' => 30]), $create);
+		$second = $service->run(new IntegrationCreateRequest('k-1', 'time-tracker', $this->object(), ['minutes' => 30]), $create);
 
 		$this->assertSame(1, $created);
 		$this->assertSame(['answer' => ['id' => 'entry-1'], 'replayed' => false], $first);
@@ -143,8 +144,8 @@ class IntegrationCreateIdempotencyTest extends TestCase {
 			return ['id' => 'entry-' . $created];
 		};
 
-		$service->run('', 'time-tracker', $this->object(), [], $create);
-		$result = $service->run('  ', 'time-tracker', $this->object(), [], $create);
+		$service->run(new IntegrationCreateRequest('', 'time-tracker', $this->object(), []), $create);
+		$result = $service->run(new IntegrationCreateRequest('  ', 'time-tracker', $this->object(), []), $create);
 
 		$this->assertSame(2, $created);
 		$this->assertFalse($result['replayed']);
@@ -153,19 +154,19 @@ class IntegrationCreateIdempotencyTest extends TestCase {
 
 	public function testAnotherPayloadUnderATakenKeyIsAConflict(): void {
 		$service = $this->service();
-		$service->run('k-1', 'time-tracker', $this->object(), ['minutes' => 30], fn (): array => ['id' => 'a']);
+		$service->run(new IntegrationCreateRequest('k-1', 'time-tracker', $this->object(), ['minutes' => 30]), fn (): array => ['id' => 'a']);
 
 		$this->expectException(IdempotencyConflictException::class);
-		$service->run('k-1', 'time-tracker', $this->object(), ['minutes' => 45], fn (): array => ['id' => 'b']);
+		$service->run(new IntegrationCreateRequest('k-1', 'time-tracker', $this->object(), ['minutes' => 45]), fn (): array => ['id' => 'b']);
 	}//end testAnotherPayloadUnderATakenKeyIsAConflict()
 
 	public function testAnotherUserUnderATakenKeyIsAConflict(): void {
 		$service = $this->service();
-		$service->run('k-1', 'time-tracker', $this->object(), ['minutes' => 30], fn (): array => ['id' => 'a']);
+		$service->run(new IntegrationCreateRequest('k-1', 'time-tracker', $this->object(), ['minutes' => 30]), fn (): array => ['id' => 'a']);
 
 		$this->uid = 'sanne';
 		try {
-			$service->run('k-1', 'time-tracker', $this->object(), ['minutes' => 30], fn (): array => ['id' => 'b']);
+			$service->run(new IntegrationCreateRequest('k-1', 'time-tracker', $this->object(), ['minutes' => 30]), fn (): array => ['id' => 'b']);
 			$this->fail('Another user must not get the first answer.');
 		} catch (IdempotencyConflictException $exception) {
 			$this->assertStringNotContainsString('daan', $exception->getMessage());
@@ -175,13 +176,13 @@ class IntegrationCreateIdempotencyTest extends TestCase {
 
 	public function testAnAnonymousCreateIsBoundToTheAnonymousMarkerNotToAUser(): void {
 		$anonymous = new IntegrationCreateIdempotency(new IdempotentAnswerStore($this->store()));
-		$anonymous->run('k-1', 'time-tracker', $this->object(), ['minutes' => 30], fn (): array => ['id' => 'a']);
+		$anonymous->run(new IntegrationCreateRequest('k-1', 'time-tracker', $this->object(), ['minutes' => 30]), fn (): array => ['id' => 'a']);
 
-		$replay = $anonymous->run('k-1', 'time-tracker', $this->object(), ['minutes' => 30], fn (): array => ['id' => 'b']);
+		$replay = $anonymous->run(new IntegrationCreateRequest('k-1', 'time-tracker', $this->object(), ['minutes' => 30]), fn (): array => ['id' => 'b']);
 		$this->assertSame(['answer' => ['id' => 'a'], 'replayed' => true], $replay);
 
 		$this->expectException(IdempotencyConflictException::class);
-		$this->service()->run('k-1', 'time-tracker', $this->object(), ['minutes' => 30], fn (): array => ['id' => 'c']);
+		$this->service()->run(new IntegrationCreateRequest('k-1', 'time-tracker', $this->object(), ['minutes' => 30]), fn (): array => ['id' => 'c']);
 	}//end testAnAnonymousCreateIsBoundToTheAnonymousMarkerNotToAUser()
 
 	public function testAKeyStillRunningIsAConflict(): void {
@@ -189,11 +190,8 @@ class IntegrationCreateIdempotencyTest extends TestCase {
 		$this->expectException(IdempotencyConflictException::class);
 
 		$service->run(
-			'k-1',
-			'time-tracker',
-			$this->object(),
-			[],
-			fn (): array => $service->run('k-1', 'time-tracker', $this->object(), [], fn (): array => ['id' => 'inner'])
+			new IntegrationCreateRequest('k-1', 'time-tracker', $this->object(), []),
+			fn (): array => $service->run(new IntegrationCreateRequest('k-1', 'time-tracker', $this->object(), []), fn (): array => ['id' => 'inner'])
 		);
 	}//end testAKeyStillRunningIsAConflict()
 
@@ -205,9 +203,9 @@ class IntegrationCreateIdempotencyTest extends TestCase {
 			return ['id' => 'entry-' . $created];
 		};
 
-		$service->run('k-1', 'time-tracker', $this->object('obj-1'), [], $create);
-		$service->run('k-1', 'time-tracker', $this->object('obj-2'), [], $create);
-		$service->run('k-1', 'deck', $this->object('obj-1'), [], $create);
+		$service->run(new IntegrationCreateRequest('k-1', 'time-tracker', $this->object('obj-1'), []), $create);
+		$service->run(new IntegrationCreateRequest('k-1', 'time-tracker', $this->object('obj-2'), []), $create);
+		$service->run(new IntegrationCreateRequest('k-1', 'deck', $this->object('obj-1'), []), $create);
 
 		$this->assertSame(3, $created);
 	}//end testTheSameKeyOnAnotherObjectOrIntegrationIsItsOwnCreate()
@@ -220,8 +218,8 @@ class IntegrationCreateIdempotencyTest extends TestCase {
 			return ['id' => 'entry-' . $created];
 		};
 
-		$service->run('k-1', 'time-tracker', $this->object(), [], $create);
-		$result = $service->run('k-1', 'time-tracker', $this->object(), [], $create);
+		$service->run(new IntegrationCreateRequest('k-1', 'time-tracker', $this->object(), []), $create);
+		$result = $service->run(new IntegrationCreateRequest('k-1', 'time-tracker', $this->object(), []), $create);
 
 		$this->assertSame(2, $created);
 		$this->assertSame(['answer' => ['id' => 'entry-2'], 'replayed' => false], $result);
@@ -230,7 +228,7 @@ class IntegrationCreateIdempotencyTest extends TestCase {
 	public function testAFailedCreateRemembersNothingAndReleasesTheKey(): void {
 		$service = $this->service();
 		try {
-			$service->run('k-1', 'time-tracker', $this->object(), [], function (): array {
+			$service->run(new IntegrationCreateRequest('k-1', 'time-tracker', $this->object(), []), function (): array {
 				throw new \RuntimeException('upstream down');
 			});
 		} catch (\RuntimeException) {
@@ -239,7 +237,7 @@ class IntegrationCreateIdempotencyTest extends TestCase {
 
 		$this->assertSame([], $this->entries);
 		$this->assertSame([], $this->reserved);
-		$result = $service->run('k-1', 'time-tracker', $this->object(), [], fn (): array => ['id' => 'retry']);
+		$result = $service->run(new IntegrationCreateRequest('k-1', 'time-tracker', $this->object(), []), fn (): array => ['id' => 'retry']);
 		$this->assertSame(['answer' => ['id' => 'retry'], 'replayed' => false], $result);
 	}//end testAFailedCreateRemembersNothingAndReleasesTheKey()
 }//end class

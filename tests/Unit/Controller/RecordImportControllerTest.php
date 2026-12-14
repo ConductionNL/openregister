@@ -60,6 +60,9 @@ use ReflectionMethod;
  * @uses   \OCA\OpenRegister\Db\Schema
  * @uses   \OCA\OpenRegister\Db\Register
  * @uses \OCA\OpenRegister\Controller\Support\RecordImportTargets
+ * @uses \OCA\OpenRegister\Controller\Support\RecordImportControllerServices
+ * @uses \OCA\OpenRegister\Controller\Support\RecordImportReading
+ * @uses \OCA\OpenRegister\Controller\Support\RecordImportOutcome
  */
 class RecordImportControllerTest extends TestCase {
 
@@ -248,13 +251,12 @@ class RecordImportControllerTest extends TestCase {
 		$controller = new RecordImportController(
 			'openregister',
 			$this->request(file: $this->upload(self::CSV, 'people.csv')),
-			new \OCA\OpenRegister\Controller\Support\RecordImportTargets(registers: $registers, schemas: $this->createMock(SchemaMapperInterface::class)),
-			new RecordFileReader(),
-			new ColumnMapper(),
-			$this->importer,
-			new FailedRowExport(new RecordFileReader()),
-			$this->progress,
-			$this->session('admin')
+			new \OCA\OpenRegister\Controller\Support\RecordImportControllerServices(
+				new \OCA\OpenRegister\Controller\Support\RecordImportTargets(registers: $registers, schemas: $this->createMock(SchemaMapperInterface::class)),
+				new \OCA\OpenRegister\Controller\Support\RecordImportReading(new RecordFileReader(), new ColumnMapper()),
+				new \OCA\OpenRegister\Controller\Support\RecordImportOutcome($this->importer, new FailedRowExport(new RecordFileReader()), $this->progress),
+				$this->session('admin')
+			)
 		);
 
 		$this->assertSame(404, $controller->mapping('9', '7')->getStatus());
@@ -340,13 +342,12 @@ class RecordImportControllerTest extends TestCase {
 		return new RecordImportController(
 			'openregister',
 			$request,
-			new \OCA\OpenRegister\Controller\Support\RecordImportTargets(registers: $registers, schemas: $schemas),
-			new RecordFileReader(),
-			new ColumnMapper(),
-			$this->importer,
-			new FailedRowExport(new RecordFileReader()),
-			$this->progress,
-			$this->session('admin')
+			new \OCA\OpenRegister\Controller\Support\RecordImportControllerServices(
+				new \OCA\OpenRegister\Controller\Support\RecordImportTargets(registers: $registers, schemas: $schemas),
+				new \OCA\OpenRegister\Controller\Support\RecordImportReading(new RecordFileReader(), new ColumnMapper()),
+				new \OCA\OpenRegister\Controller\Support\RecordImportOutcome($this->importer, new FailedRowExport(new RecordFileReader()), $this->progress),
+				$this->session('admin')
+			)
 		);
 	}
 

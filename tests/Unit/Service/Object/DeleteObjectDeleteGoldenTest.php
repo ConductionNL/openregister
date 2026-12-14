@@ -45,6 +45,10 @@ use Psr\Log\LoggerInterface;
  * organisation lookup answers only for that user. Set OR_GOLDEN_RECORD=1 to rewrite the fixture.
  *
  * @covers \OCA\OpenRegister\Service\Object\DeleteObject
+ * @uses \OCA\OpenRegister\Service\Object\DeletionStore
+ * @uses \OCA\OpenRegister\Service\Object\DeletionRecording
+ * @uses \OCA\OpenRegister\Service\Object\DeletionChecks
+ * @uses \OCA\OpenRegister\Service\Object\DeletionDelegates
  * @uses   \OCA\OpenRegister\Db\AuditTrail
  * @uses   \OCA\OpenRegister\Db\ObjectEntity
  * @uses   \OCA\OpenRegister\Db\Register
@@ -191,13 +195,19 @@ class DeleteObjectDeleteGoldenTest extends TestCase {
 
 		$logger = $this->loggerMock(calls: $calls);
 		$handler = new DeleteObject(
-			$this->mapperMock(calls: $calls, lookedUp: $lookedUp, stored: $stored, foundRegister: $foundRegister, foundSchema: $foundSchema, updateFails: $updateFails),
-			$this->cacheMock(calls: $calls, lookedUp: $lookedUp, stored: $stored, cacheFails: $cacheFails),
-			new \OCA\OpenRegister\Service\Object\AuditRecording($this->auditMapperMock(calls: $calls, lookedUp: $lookedUp, stored: $stored), $logger),
-			$this->settingsMock(audit: $audit),
-			new \OCA\OpenRegister\Service\Object\DeletionIntegrity($this->createMock(ReferentialIntegrityService::class), $this->createMock(IDBConnection::class)),
-			new \OCA\OpenRegister\Service\Object\DeletionAttribution($this->sessionMock(user: $user), $this->organisationsMock(calls: $calls, orgFails: $orgFails), $logger, $this->windowServiceMock(calls: $calls, window: $window)),
-			$this->fileServiceMock(calls: $calls, folder: $folder)
+			store: new \OCA\OpenRegister\Service\Object\DeletionStore(
+				objectEntityMapper: $this->mapperMock(calls: $calls, lookedUp: $lookedUp, stored: $stored, foundRegister: $foundRegister, foundSchema: $foundSchema, updateFails: $updateFails),
+				cacheHandler: $this->cacheMock(calls: $calls, lookedUp: $lookedUp, stored: $stored, cacheFails: $cacheFails),
+				fileService: $this->fileServiceMock(calls: $calls, folder: $folder)
+			),
+			recording: new \OCA\OpenRegister\Service\Object\DeletionRecording(
+				audit: new \OCA\OpenRegister\Service\Object\AuditRecording($this->auditMapperMock(calls: $calls, lookedUp: $lookedUp, stored: $stored), $logger),
+				settingsService: $this->settingsMock(audit: $audit),
+				attribution: new \OCA\OpenRegister\Service\Object\DeletionAttribution($this->sessionMock(user: $user), $this->organisationsMock(calls: $calls, orgFails: $orgFails), $logger, $this->windowServiceMock(calls: $calls, window: $window))
+			),
+			checks: new \OCA\OpenRegister\Service\Object\DeletionChecks(
+				integrity: new \OCA\OpenRegister\Service\Object\DeletionIntegrity($this->createMock(ReferentialIntegrityService::class), $this->createMock(IDBConnection::class))
+			)
 		);
 
 		$object = $input === 'entity' ? $stored : $input;

@@ -237,12 +237,8 @@ class FlowVersionService implements FlowVersionServiceInterface {
 		string|null $bump = null,
 		string|null $publishedBy = null,
 	): FlowVersion {
-		if (($options instanceof FlowPublishOptions) === false) {
-			$publishedBy ??= $options;
-			$options       = null;
-		}
-
-		if ($options === null || $bump !== null || $publishedBy !== null) {
+		$publishedBy ??= $this->positionalPublisher(options: $options);
+		if (($options instanceof FlowPublishOptions) === false || $bump !== null || $publishedBy !== null) {
 			$options = new FlowPublishOptions(publishedBy: $publishedBy, bump: $bump);
 		}
 
@@ -250,18 +246,46 @@ class FlowVersionService implements FlowVersionServiceInterface {
 		$run->graph = $this->graphOf(flow: $flow);
 		$run->hash = $this->pinPublishable(flow: $flow, graph: $run->graph);
 
+		return $this->commitPublish(run: $run);
+	}//end publish()
+
+	/**
+	 * The release's positional `$publishedBy`: what was passed in the options slot when it is not options.
+	 *
+	 * @param FlowPublishOptions|string|null $options The second argument of publish().
+	 *
+	 * @return string|null The publisher given by position, or null.
+	 */
+	private function positionalPublisher(FlowPublishOptions|string|null $options): ?string {
+		if ($options instanceof FlowPublishOptions) {
+			return null;
+		}
+
+		return $options;
+	}//end positionalPublisher()
+
+	/**
+	 * Run a publish in one transaction, rolling it back and logging when it fails.
+	 *
+	 * @param FlowPublishRun $run The publish.
+	 *
+	 * @throws Throwable When the transaction could not be committed.
+	 *
+	 * @return FlowVersion The now-published version.
+	 */
+	private function commitPublish(FlowPublishRun $run): FlowVersion {
 		$this->db->beginTransaction();
 
 		try {
 			$stored = $this->publishRun(run: $run);
 			$this->db->commit();
 		} catch (Throwable $e) {
-			$this->rollBackPublish(flow: $flow, failure: $e);
+			$this->rollBackPublish(flow: $run->flow, failure: $e);
 			throw $e;
 		}
 
 		return $stored;
-	}//end publish()
+	}//end commitPublish()
 
 	/**
 	 * Inside the transaction: deprecate the old published version and store the head as published.
@@ -372,29 +396,12 @@ class FlowVersionService implements FlowVersionServiceInterface {
 	 * @spec openspec/changes/shipped-flow-update-is-published/specs/flow-definition-versioning/spec.md#requirement-a-changed-shipped-flow-is-published-as-the-next-version
 	 */
 	public function publishShippedUpdate(Flow $flow): ?FlowVersion {
-		$flowId = (string)$flow->getUuid();
-		$published = $this->versions->findPublished(flowUuid: $flowId);
-		if ($published === null) {
+		$published = $this->versions->findPublished(flowUuid: (string)$flow->getUuid());
+		if ($published === null || $this->shippedUpdateHeld(flow: $flow, published: $published) === true) {
 			return null;
 		}
 
-		if ((string)($published->getPublishedBy() ?? '') !== '') {
-			$this->logger->info(
-				message: '[FlowVersionService] Flow "' . $flowId . '" has a version published by '
-					. $published->getPublishedBy() . '; the shipped update stays on the head until a person publishes it.'
-			);
-			return null;
-		}
-
-		if ($flow->getLifecycleStatus() !== FlowVersion::STATUS_PUBLISHED) {
-			$this->logger->info(
-				message: '[FlowVersionService] Flow "' . $flowId . '" has an open draft; the shipped update is not published over it.'
-			);
-			return null;
-		}
-
-		$canonical = $this->pin->canonicalise(flow: $this->graphOf(flow: $flow));
-		if ($canonical === null || $canonical['hash'] === $published->getDefinitionHash()) {
+		if ($this->headDiffersFrom(flow: $flow, published: $published) === false) {
 			return null;
 		}
 
@@ -403,6 +410,49 @@ class FlowVersionService implements FlowVersionServiceInterface {
 		return $this->publish(flow: $flow);
 
 	}//end publishShippedUpdate()
+
+	/**
+	 * Whether a person holds the flow, so a shipped update must wait on the head: they published
+	 * the live version, or they have a draft open. The reason is logged.
+	 *
+	 * @param Flow        $flow      The flow.
+	 * @param FlowVersion $published Its published version.
+	 *
+	 * @return bool True when the shipped update is not published.
+	 */
+	private function shippedUpdateHeld(Flow $flow, FlowVersion $published): bool {
+		$flowId = (string)$flow->getUuid();
+		if ((string)($published->getPublishedBy() ?? '') !== '') {
+			$this->logger->info(
+				message: '[FlowVersionService] Flow "' . $flowId . '" has a version published by '
+					. $published->getPublishedBy() . '; the shipped update stays on the head until a person publishes it.'
+			);
+			return true;
+		}
+
+		if ($flow->getLifecycleStatus() !== FlowVersion::STATUS_PUBLISHED) {
+			$this->logger->info(
+				message: '[FlowVersionService] Flow "' . $flowId . '" has an open draft; the shipped update is not published over it.'
+			);
+			return true;
+		}
+
+		return false;
+	}//end shippedUpdateHeld()
+
+	/**
+	 * Whether the head's graph is publishable and differs from the published version's.
+	 *
+	 * @param Flow        $flow      The flow.
+	 * @param FlowVersion $published Its published version.
+	 *
+	 * @return bool True when the head holds a different, canonicalisable graph.
+	 */
+	private function headDiffersFrom(Flow $flow, FlowVersion $published): bool {
+		$canonical = $this->pin->canonicalise(flow: $this->graphOf(flow: $flow));
+
+		return $canonical !== null && $canonical['hash'] !== $published->getDefinitionHash();
+	}//end headDiffersFrom()
 
 	/**
 	 * Copy the published graph into a new draft at version N+1.

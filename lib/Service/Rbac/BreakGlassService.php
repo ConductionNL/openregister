@@ -31,6 +31,7 @@ use OCA\OpenRegister\Db\Schema;
 use OCA\OpenRegister\Exception\NotAuthorizedException;
 use OCA\OpenRegister\Kernel\Contracts\AppIdentity;
 use OCA\OpenRegister\Kernel\Contracts\AuditRecordInterface;
+use OCP\IUser;
 use Throwable;
 
 /**
@@ -128,6 +129,32 @@ class BreakGlassService {
 	 * @spec openspec/changes/grants-that-follow-a-slot-a-relation-or-a-reason/specs/rbac-scopes/spec.md#requirement-emergency-self-granted-access-is-declared-bounded-and-announced-req-gsr-004
 	 */
 	public function take(ObjectEntity $object, Schema $schema, mixed $reason): array {
+		$declaration = $this->declarationOffered(schema: $schema);
+		$user        = $this->takingUser(declaration: $declaration, reason: $reason);
+
+		$grantee = $user->getUID();
+		$take    = (new BreakGlassPolicy(limitSeconds: $this->limitSeconds()))->take(
+			declaration: $declaration,
+			history: $this->historyOn(objectUuid: (string)$object->getUuid(), grantee: $grantee)
+		);
+
+		$context = $take->toContext(reason: trim($reason));
+		$this->trail->createAuditTrailEntry(object: $object, action: self::TAKEN_ACTION, context: $context);
+		$this->announce(declaration: $declaration, object: $object, context: $context);
+
+		return $context;
+	}//end take()
+
+	/**
+	 * The schema's break-glass declaration, refused when it offers none.
+	 *
+	 * @param Schema $schema The schema.
+	 *
+	 * @return BreakGlassDeclaration The declaration.
+	 *
+	 * @throws NotAuthorizedException When the schema declares no emergency access.
+	 */
+	private function declarationOffered(Schema $schema): BreakGlassDeclaration {
 		$declaration = BreakGlassDeclaration::fromSchema(schema: $schema);
 		if ($declaration === null) {
 			throw new NotAuthorizedException(
@@ -135,6 +162,21 @@ class BreakGlassService {
 			);
 		}
 
+		return $declaration;
+	}//end declarationOffered()
+
+	/**
+	 * The signed-in user taking emergency access, refused without a reason or the right groups.
+	 *
+	 * @param BreakGlassDeclaration $declaration The schema's declaration.
+	 * @param mixed                 $reason      Why; required.
+	 *
+	 * @return IUser The user.
+	 *
+	 * @throws NotAuthorizedException When nobody is signed in or the caller may not take it.
+	 * @throws InvalidArgumentException When no reason is given.
+	 */
+	private function takingUser(BreakGlassDeclaration $declaration, mixed $reason): IUser {
 		$user = $this->people->userSession->getUser();
 		if ($user === null) {
 			throw new NotAuthorizedException(message: 'Emergency access is taken by a signed-in user');
@@ -148,18 +190,8 @@ class BreakGlassService {
 			throw new NotAuthorizedException(message: 'You may not take emergency access on this schema');
 		}
 
-		$grantee = $user->getUID();
-		$take = (new BreakGlassPolicy(limitSeconds: $this->limitSeconds()))->take(
-			declaration: $declaration,
-			history: $this->historyOn(objectUuid: (string)$object->getUuid(), grantee: $grantee)
-		);
-
-		$context = $take->toContext(reason: trim($reason));
-		$this->trail->createAuditTrailEntry(object: $object, action: self::TAKEN_ACTION, context: $context);
-		$this->announce(declaration: $declaration, object: $object, context: $context);
-
-		return $context;
-	}//end take()
+		return $user;
+	}//end takingUser()
 
 	/**
 	 * Whether a break-glass grant admits this user to this verb on this record now.
@@ -176,25 +208,12 @@ class BreakGlassService {
 	 * @spec openspec/changes/grants-that-follow-a-slot-a-relation-or-a-reason/specs/rbac-scopes/spec.md#requirement-emergency-self-granted-access-is-declared-bounded-and-announced-req-gsr-004
 	 */
 	public function grants(?string $userId, ObjectEntity $object, ?Schema $schema, string $verb): bool {
-		if ($userId === null || $userId === '' || in_array($verb, BreakGlassDeclaration::REFUSED_VERBS, true) === true) {
+		if ($this->mayAskFor(userId: $userId, schema: $schema, verb: $verb) === false) {
 			return false;
 		}
 
-		// The declaration as it stands NOW bounds the grant: narrowing or
-		// removing it takes effect on every take still running.
-		$declaration = BreakGlassDeclaration::fromSchema(schema: $schema);
-		if ($declaration === null || $declaration->grants(verb: $verb) === false) {
-			return false;
-		}
-
-		$uuid = (string)$object->getUuid();
-		if ($uuid === '') {
-			return false;
-		}
-
-		$history = $this->historyOn(objectUuid: $uuid, grantee: $userId);
-		$current = (new BreakGlassPolicy())->currentRun(history: $history);
-		if ($current === null || $current->grantsAt(verb: $verb, now: $history->now) === false) {
+		$current = $this->runningTake(object: $object, grantee: (string)$userId, verb: $verb);
+		if ($current === null) {
 			return false;
 		}
 
@@ -202,6 +221,64 @@ class BreakGlassService {
 
 		return true;
 	}//end grants()
+
+	/**
+	 * Whether a signed-in caller asks for a verb the schema's declaration grants NOW.
+	 *
+	 * The declaration as it stands now bounds the grant: narrowing or removing
+	 * it takes effect on every take still running.
+	 *
+	 * @param string|null $userId The caller.
+	 * @param Schema|null $schema The record's schema.
+	 * @param string      $verb   The verb asked for.
+	 *
+	 * @return bool True when the verb may be granted by break glass at all.
+	 */
+	private function mayAskFor(?string $userId, ?Schema $schema, string $verb): bool {
+		if ($this->refusedAsk(userId: $userId, verb: $verb) === true) {
+			return false;
+		}
+
+		$declaration = BreakGlassDeclaration::fromSchema(schema: $schema);
+
+		return $declaration !== null && $declaration->grants(verb: $verb) === true;
+	}//end mayAskFor()
+
+	/**
+	 * Whether the ask is refused outright: nobody signed in, or a verb break glass never grants.
+	 *
+	 * @param string|null $userId The caller.
+	 * @param string      $verb   The verb asked for.
+	 *
+	 * @return bool True when refused.
+	 */
+	private function refusedAsk(?string $userId, string $verb): bool {
+		return $userId === null || $userId === '' || in_array($verb, BreakGlassDeclaration::REFUSED_VERBS, true) === true;
+	}//end refusedAsk()
+
+	/**
+	 * The grantee's take on the record that holds the verb now, if any.
+	 *
+	 * @param ObjectEntity $object  The record.
+	 * @param string       $grantee The caller.
+	 * @param string       $verb    The verb asked for.
+	 *
+	 * @return BreakGlassTake|null The running take; none for a record without a UUID.
+	 */
+	private function runningTake(ObjectEntity $object, string $grantee, string $verb): ?BreakGlassTake {
+		$uuid = (string)$object->getUuid();
+		if ($uuid === '') {
+			return null;
+		}
+
+		$history = $this->historyOn(objectUuid: $uuid, grantee: $grantee);
+		$current = (new BreakGlassPolicy())->currentRun(history: $history);
+		if ($current === null || $current->grantsAt(verb: $verb, now: $history->now) === false) {
+			return null;
+		}
+
+		return $current;
+	}//end runningTake()
 
 	/**
 	 * A grantee's takes on one record, as of now.
@@ -265,13 +342,24 @@ class BreakGlassService {
 			return null;
 		}
 
+		return $this->ownTake(row: $row);
+	}//end takeOf()
+
+	/**
+	 * The take a TAKEN row holds, only when the row's actor is its grantee.
+	 *
+	 * @param AuditRecordInterface $row One TAKEN trail row.
+	 *
+	 * @return BreakGlassTake|null The take.
+	 */
+	private function ownTake(AuditRecordInterface $row): ?BreakGlassTake {
 		$take = BreakGlassTake::fromContext(context: $row->getChanged());
 		if ($take === null || $take->grantee !== $row->getUser()) {
 			return null;
 		}
 
 		return $take;
-	}//end takeOf()
+	}//end ownTake()
 
 	/**
 	 * Record a use of the grant on the chained trail, once per verb per take per request.

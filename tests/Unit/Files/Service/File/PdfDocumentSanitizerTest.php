@@ -42,6 +42,7 @@ use Psr\Log\NullLogger;
  * @covers \OCA\OpenRegister\Files\Service\File\PdfSanitizationResult
  * @uses   \OCA\OpenRegister\Files\Service\File\Pdf\PdfMetadataSanitizer
  * @uses   \OCA\OpenRegister\Exception\SanitizationException
+ * @uses \OCA\OpenRegister\Files\Service\File\Pdf\PdfStripPass
  */
 class PdfDocumentSanitizerTest extends TestCase {
 
@@ -283,6 +284,24 @@ class PdfDocumentSanitizerTest extends TestCase {
 		$this->assertSame(1, $report->additionalActionsRemoved);
 
 	}//end testAFormFieldKeepsItsWidgetButLosesItsActions()
+
+	public function testAFormFieldWithoutAJavaScriptActionKeepsWhatItHas(): void {
+		$bytes = self::pdf(
+			[
+				1 => '<< /Type /Catalog /Pages 2 0 R /AcroForm << /Fields [ 11 0 R 13 0 R ] >> >>',
+				11 => '<< /Type /Annot /Subtype /Widget /FT /Tx /T (naam) /Rect [ 50 50 200 70 ] >>',
+				13 => '<< /Type /Annot /Subtype /Widget /FT /Btn /T (verstuur) /Rect [ 50 80 200 100 ] /A << /S /ResetForm >> >>',
+			] + self::onePage(pageExtra: '/Annots [ 11 0 R 13 0 R ]')
+		);
+
+		[$clean, $report] = $this->sanitizer()->sanitizeBytes(bytes: $bytes);
+
+		$this->assertMatchesRegularExpression('#/Annots\s*\[\s*11 0 R\s+13 0 R\s*\]#', $clean);
+		$this->assertStringContainsString('/ResetForm', $clean, 'an action that is not JavaScript was removed');
+		$this->assertSame(0, $report->javascriptRemoved);
+		$this->assertSame(0, $report->annotationsRemoved);
+
+	}//end testAFormFieldWithoutAJavaScriptActionKeepsWhatItHas()
 
 	public function testAnEncryptedPdfIsRefused(): void {
 		$bytes = self::pdf([1 => '<< /Type /Catalog /Pages 2 0 R >>', 8 => '<< /Filter /Standard /V 2 /R 3 >>'] + self::onePage(), '/Info 9 0 R /Encrypt 8 0 R');

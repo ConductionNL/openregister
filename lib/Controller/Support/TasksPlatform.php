@@ -28,6 +28,9 @@ use OCP\IUserSession;
 /**
  * The platform services of the tasks API.
  *
+ * Counts to Kernel (scripts/component-map.csv): it bundles two OCP services and
+ * depends on nothing else.
+ *
  * @spec openspec/specs/object-interactions/spec.md
  */
 final class TasksPlatform {

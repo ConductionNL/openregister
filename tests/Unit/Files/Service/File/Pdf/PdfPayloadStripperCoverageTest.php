@@ -38,6 +38,7 @@ use PHPUnit\Framework\TestCase;
  * @covers \OCA\OpenRegister\Files\Service\File\Pdf\PdfPayloadStripper
  * @uses   \OCA\OpenRegister\Files\Service\File\Pdf\PdfReachableSerialiser
  * @uses   \OCA\OpenRegister\Files\Service\File\Pdf\SerialisedPdf
+ * @uses \OCA\OpenRegister\Files\Service\File\Pdf\PdfStripPass
  */
 final class PdfPayloadStripperCoverageTest extends TestCase {
 

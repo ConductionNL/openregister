@@ -186,6 +186,22 @@ class OrganisationMapperBehaviourTest extends TestCase {
 		$this->assertContains('#3 delete(openregister_organisations, NULL)', $this->queryLog);
 	}
 
+	public function testUpdatingAnOrganisationWithoutAnIdLooksNothingUpAndAnnouncesNothing(): void {
+		$organisation = new Organisation();
+		$organisation->setName('Never stored');
+		$mapper = $this->mapper();
+
+		try {
+			$mapper->update($organisation);
+			$this->fail('an organisation without an id cannot be updated');
+		} catch (\InvalidArgumentException $e) {
+			$this->assertStringContainsString('no id', $e->getMessage());
+		}
+
+		$this->assertSame([], $this->queryLog, 'no previous state is looked up for a row that was never stored');
+		$this->assertSame([], $this->events);
+	}
+
 	public function testSaveInsertsANewOrganisationWithAGeneratedUuid(): void {
 		$organisation = new Organisation();
 		$organisation->setName('Fresh');

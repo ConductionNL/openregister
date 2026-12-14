@@ -131,26 +131,12 @@ class AggregationController extends Controller {
 	 * @spec openspec/specs/zoeken-filteren/spec.md#requirement-both-filter-spellings-mean-the-same-filter-on-object-search-and-the-aggregations
 	 */
 	private function resolveFilter(AggregationRun $run, string $action): array {
-		$bracket = (array)($this->request->getParam(FilterParams::FILTER_KEY, []));
-		$params = $this->request->getParams();
-		$controlParams = FilterParams::AGGREGATION_CONTROL_PARAMS[$action];
-
-		if ($bracket === []
-			&& FilterParams::hasBareCandidates(params: $params, controlParams: $controlParams) === false
-		) {
+		$request = $this->filterRequest(action: $action);
+		if ($request === null) {
 			return [];
 		}
 
-		$resolvedSchema = $run->schemaEntity;
-		if ($resolvedSchema === null) {
-			$resolvedSchema = $this->services->runner->findSchema(schemaRef: $run->schema, registerRef: $run->register);
-		}
-
-		$normalised = FilterParams::forAggregation(
-			request: new AggregationFilterRequest(bracket: $bracket, params: $params, controlParams: $controlParams),
-			properties: $resolvedSchema->getProperties()
-		);
-
+		$normalised = FilterParams::forAggregation(request: $request, properties: $this->filterProperties(run: $run));
 		FilterParams::warnUnknownKeys(
 			logger: $this->services->logger,
 			unknown: new UnknownFilterKeys(
@@ -162,6 +148,49 @@ class AggregationController extends Controller {
 
 		return $normalised['filter'];
 	}//end resolveFilter()
+
+	/**
+	 * The properties of the schema the filter is read against: the run's own,
+	 * else the register-scoped one `runAdhocByRef()` will resolve too.
+	 *
+	 * @param AggregationRun $run The register and schema references, and the schema when already resolved.
+	 *
+	 * @return array<string, mixed> The schema's properties.
+	 *
+	 * @throws RuntimeException When the schema cannot be resolved.
+	 */
+	private function filterProperties(AggregationRun $run): array {
+		$schema = $run->schemaEntity;
+		if ($schema === null) {
+			$schema = $this->services->runner->findSchema(schemaRef: $run->schema, registerRef: $run->register);
+		}
+
+		return $schema->getProperties();
+	}//end filterProperties()
+
+	/**
+	 * The request's filter spellings, or null when nothing in it could be a
+	 * filter (the common control-params-only request).
+	 *
+	 * @param string $action The controller action, keying its control params.
+	 *
+	 * @return AggregationFilterRequest|null The bracket map, the bare params and the action's control params.
+	 *
+	 * @SuppressWarnings(PHPMD.StaticAccess) FilterParams is a stateless helper over its arguments; there is nothing to inject.
+	 */
+	private function filterRequest(string $action): ?AggregationFilterRequest {
+		$bracket = (array)($this->request->getParam(FilterParams::FILTER_KEY, []));
+		$params = $this->request->getParams();
+		$controlParams = FilterParams::AGGREGATION_CONTROL_PARAMS[$action];
+
+		if ($bracket === []
+			&& FilterParams::hasBareCandidates(params: $params, controlParams: $controlParams) === false
+		) {
+			return null;
+		}
+
+		return new AggregationFilterRequest(bracket: $bracket, params: $params, controlParams: $controlParams);
+	}//end filterRequest()
 
 	/**
 	 * Run a named aggregation declared on the schema.
@@ -753,31 +782,61 @@ class AggregationController extends Controller {
 			return $spec;
 		}
 
-		$run = new AggregationRun(register: $register, schema: $schema);
+		$run = $this->filteredRun(register: $register, schema: $schema);
+		if ($run instanceof JSONResponse) {
+			return $run;
+		}
+
+		$result = $this->reportResult(run: $run, spec: $spec, interval: $this->seriesInterval());
+		if ($result instanceof JSONResponse) {
+			return $result;
+		}
+
+		return $this->withCacheHeader(result: $this->reportEnvelope(spec: $spec, result: $result));
+	}//end report()
+
+	/**
+	 * The report's run with the request's filter read onto it, or the 404 that refuses the filter.
+	 *
+	 * @param string $register Register reference.
+	 * @param string $schema   Schema reference.
+	 *
+	 * @return AggregationRun|JSONResponse The run, or the refusal.
+	 */
+	private function filteredRun(string $register, string $schema): AggregationRun|JSONResponse {
+		$run     = new AggregationRun(register: $register, schema: $schema);
 		$refused = $this->filterOrRefusal(run: $run, action: 'report');
 		if ($refused !== null) {
 			return $refused;
 		}
 
-		$interval = $this->seriesInterval();
-		$result = $this->reportResult(run: $run, spec: $spec, interval: $interval);
-		if ($result instanceof JSONResponse) {
-			return $result;
-		}
+		return $run;
+	}//end filteredRun()
 
-		$rows = $this->reportRows(result: $result, spec: $spec, series: $interval !== null);
+	/**
+	 * The report envelope: the rows that pass `having`, their total, the
+	 * metrics and field, and where the runner read them. A time series's rows
+	 * carry the trend column when it is asked for.
+	 *
+	 * @param AggregationReportSpec $spec   What the report asks for.
+	 * @param array<string, mixed>  $result The runner's envelope.
+	 *
+	 * @return array<string, mixed> The envelope, in response order.
+	 *
+	 * @SuppressWarnings(PHPMD.StaticAccess) AggregateReportEnvelope is a stateless helper over its arguments; there is nothing to inject.
+	 */
+	private function reportEnvelope(AggregationReportSpec $spec, array $result): array {
+		$rows = $this->reportRows(result: $result, spec: $spec, series: $this->seriesInterval() !== null);
 
-		return $this->withCacheHeader(
-			result: [
-				'results' => AggregateReportEnvelope::applyHaving(rows: $rows, having: $spec->having),
-				'total' => AggregateReportEnvelope::total(rows: $rows),
-				'metric' => implode(',', array_column($spec->entries, 'metric')),
-				'field' => $this->reportField(entries: $spec->entries),
-				'backend' => ($result['backend'] ?? null),
-				'cached' => ($result['cached'] ?? false),
-			]
-		);
-	}//end report()
+		return [
+			'results' => AggregateReportEnvelope::applyHaving(rows: $rows, having: $spec->having),
+			'total' => AggregateReportEnvelope::total(rows: $rows),
+			'metric' => implode(',', array_column($spec->entries, 'metric')),
+			'field' => $this->reportField(entries: $spec->entries),
+			'backend' => ($result['backend'] ?? null),
+			'cached' => ($result['cached'] ?? false),
+		];
+	}//end reportEnvelope()
 
 	/**
 	 * The group fields, metrics and `having` of a report request, or the 400 that refuses it.
@@ -965,28 +1024,13 @@ class AggregationController extends Controller {
 	 * AggregateReportPeriods is a stateless helper over its arguments; there is nothing to inject.
 	 */
 	private function reportSeries(AggregationRun $run, AggregationReportSpec $spec, string $interval): array|JSONResponse {
-		if (count($spec->groupFields) > 1 || count($spec->entries) > 1) {
-			return new JSONResponse(
-				['error' => 'a time series takes one date field in `groupBy` and one metric'],
-				Http::STATUS_BAD_REQUEST
-			);
+		$refusal = self::seriesRefusal(spec: $spec);
+		if ($refusal !== null) {
+			return $refusal;
 		}
 
-		$gap = strtolower($interval);
-		$range = $this->seriesRange(gap: $gap);
-		$query = $this->seriesQuery(
-			run: $run,
-			input: [
-				'field' => AggregateReportEnvelope::column(field: $spec->groupFields[0]),
-				'interval' => $interval,
-				'from' => $range['from'],
-				'to' => $range['to'],
-				'metric' => $spec->entries[0]['metric'],
-				'metricField' => $spec->entries[0]['field'],
-				'filter' => $run->filter,
-				'cumulative' => false,
-			]
-		);
+		$window = ['interval' => $interval, 'range' => $this->seriesRange(gap: strtolower($interval)), 'metric' => $spec->entries[0]['metric']];
+		$query  = $this->seriesQuery(run: $run, input: self::seriesInput(spec: $spec, window: $window) + ['filter' => $run->filter, 'cumulative' => false]);
 		if ($query instanceof JSONResponse) {
 			return $query;
 		}
@@ -996,16 +1040,71 @@ class AggregationController extends Controller {
 			return $result;
 		}
 
+		return self::filledSeries(result: $result, window: $window);
+	}//end reportSeries()
+
+	/**
+	 * The 400 that refuses a time series asking for more than one group field or metric.
+	 *
+	 * @param AggregationReportSpec $spec What the report asks for.
+	 *
+	 * @return JSONResponse|null The refusal, or null for one date field and one metric.
+	 */
+	private static function seriesRefusal(AggregationReportSpec $spec): ?JSONResponse {
+		if (count($spec->groupFields) > 1 || count($spec->entries) > 1) {
+			return new JSONResponse(
+				['error' => 'a time series takes one date field in `groupBy` and one metric'],
+				Http::STATUS_BAD_REQUEST
+			);
+		}
+
+		return null;
+	}//end seriesRefusal()
+
+	/**
+	 * The time-series request as the validator reads it, without the filter
+	 * and the cumulative flag that follow it.
+	 *
+	 * @param AggregationReportSpec                                                           $spec   One date field and one metric.
+	 * @param array{interval: string, range: array{from: string, to: string}, metric: string} $window The bucket width as sent, the range and the metric.
+	 *
+	 * @return array<string, mixed> The input, in validator order.
+	 *
+	 * @SuppressWarnings(PHPMD.StaticAccess) AggregateReportEnvelope is a stateless helper over its arguments; there is nothing to inject.
+	 */
+	private static function seriesInput(AggregationReportSpec $spec, array $window): array {
+		return [
+			'field' => AggregateReportEnvelope::column(field: $spec->groupFields[0]),
+			'interval' => $window['interval'],
+			'from' => $window['range']['from'],
+			'to' => $window['range']['to'],
+			'metric' => $window['metric'],
+			'metricField' => $spec->entries[0]['field'],
+		];
+	}//end seriesInput()
+
+	/**
+	 * The runner's envelope with every bucket of the range present and labelled.
+	 *
+	 * @param array<string, mixed>                                                            $result The runner's envelope.
+	 * @param array{interval: string, range: array{from: string, to: string}, metric: string} $window The bucket width as sent, the range and the metric.
+	 *
+	 * @return array<string, mixed> The envelope with filled, labelled buckets.
+	 *
+	 * @SuppressWarnings(PHPMD.StaticAccess) AggregateReportPeriods is a stateless helper over its arguments; there is nothing to inject.
+	 */
+	private static function filledSeries(array $result, array $window): array {
+		$gap    = strtolower($window['interval']);
 		$groups = AggregateReportPeriods::fillGaps(
 			groups: ($result['groups'] ?? []),
 			gap: $gap,
-			range: $range,
-			metric: $spec->entries[0]['metric']
+			range: $window['range'],
+			metric: $window['metric']
 		);
 		$result['groups'] = self::labelledBuckets(groups: $groups, gap: $gap);
 
 		return $result;
-	}//end reportSeries()
+	}//end filledSeries()
 
 	/**
 	 * The `from`/`to` range of a time series; the last twelve buckets when neither is sent.
@@ -1166,22 +1265,49 @@ class AggregationController extends Controller {
 			return $report;
 		}
 
-		$data = $report->getData();
+		$response = new JSONResponse(['type' => $type] + $this->chartData(type: $type, data: $report->getData()));
+
+		return self::withReportCacheHeaders(response: $response, report: $report);
+	}//end chart()
+
+	/**
+	 * The chart's labels and series, read from the report's rows.
+	 *
+	 * @param string               $type The chart type.
+	 * @param array<string, mixed> $data The report envelope.
+	 *
+	 * @return array<string, mixed> The chart data.
+	 *
+	 * @SuppressWarnings(PHPMD.StaticAccess) AggregateChartData is a stateless helper over its arguments; there is nothing to inject.
+	 * AggregateReportEnvelope is a stateless helper over its arguments; there is nothing to inject.
+	 */
+	private function chartData(string $type, array $data): array {
 		$groupFields = $this->parseGroupByParam();
-		$entries = $this->reportEntries(metrics: $this->parseMetricsParam());
-		$chart = AggregateChartData::fromRows(
+		$entries     = $this->reportEntries(metrics: $this->parseMetricsParam());
+
+		return AggregateChartData::fromRows(
 			type: $type,
 			rows: ($data['results'] ?? []),
 			labelColumn: $groupFields[0],
 			metricColumns: array_values(AggregateReportEnvelope::metricNames(metrics: $entries))
 		);
+	}//end chartData()
 
-		$response = new JSONResponse(['type' => $type] + $chart);
+	/**
+	 * The chart response with the report's `X-OR-Cache` header and its `X-Cache` spelling.
+	 *
+	 * @param JSONResponse $response The chart response.
+	 * @param JSONResponse $report   The report it was read from.
+	 *
+	 * @return JSONResponse The response, headers added.
+	 */
+	private static function withReportCacheHeaders(JSONResponse $response, JSONResponse $report): JSONResponse {
 		$cacheHeader = (string)($report->getHeaders()['X-OR-Cache'] ?? 'miss');
 		$response->addHeader('X-OR-Cache', $cacheHeader);
 		$response->addHeader('X-Cache', strtoupper($cacheHeader));
+
 		return $response;
-	}//end chart()
+	}//end withReportCacheHeaders()
 
 	/**
 	 * Period-over-period comparison: `GET /api/reports/compare`.
@@ -1234,14 +1360,40 @@ class AggregationController extends Controller {
 	 */
 	private function comparePeriods(AggregationRun $run, array $periods): JSONResponse {
 		$entries = $this->reportEntries(metrics: null);
-		$names = AggregateReportEnvelope::metricNames(metrics: $entries);
-		$column = (string)reset($names);
+		$names   = AggregateReportEnvelope::metricNames(metrics: $entries);
+		$column  = (string)reset($names);
 		$refused = $this->filterOrRefusal(run: $run, action: 'compare');
 		if ($refused !== null) {
 			return $refused;
 		}
 
-		$out = [];
+		$out = $this->periodValues(run: $run, periods: $periods);
+		if ($out instanceof JSONResponse) {
+			return $out;
+		}
+
+		$out['change'] = AggregateReportPeriods::change(current: $out['period1'][$column], previous: $out['period2'][$column]);
+		$out['metric'] = $entries[0]['metric'];
+		$out['field']  = $this->reportField(entries: $entries);
+
+		return new JSONResponse($out);
+	}//end comparePeriods()
+
+	/**
+	 * Each period with its label, range and the one metric's value, or the first refusal.
+	 *
+	 * @param AggregationRun                                 $run     The references and the filter.
+	 * @param array<string, array{from: string, to: string}> $periods `period1` and `period2`.
+	 *
+	 * @return array<string, array<string, mixed>>|JSONResponse The periods by name, or the refusal.
+	 *
+	 * @SuppressWarnings(PHPMD.StaticAccess) AggregateReportEnvelope and AggregateReportPeriods are stateless helpers; there is nothing to inject.
+	 */
+	private function periodValues(AggregationRun $run, array $periods): array|JSONResponse {
+		$entries = $this->reportEntries(metrics: null);
+		$names  = AggregateReportEnvelope::metricNames(metrics: $entries);
+		$column = (string)reset($names);
+		$out    = [];
 		foreach ($periods as $name => $period) {
 			$result = $this->periodResult(run: $run, entry: $entries[0], period: $period);
 			if ($result instanceof JSONResponse) {
@@ -1256,12 +1408,8 @@ class AggregationController extends Controller {
 			];
 		}
 
-		$out['change'] = AggregateReportPeriods::change(current: $out['period1'][$column], previous: $out['period2'][$column]);
-		$out['metric'] = $entries[0]['metric'];
-		$out['field'] = $this->reportField(entries: $entries);
-
-		return new JSONResponse($out);
-	}//end comparePeriods()
+		return $out;
+	}//end periodValues()
 
 	/**
 	 * The metric over the objects created in one period, or the refusal.

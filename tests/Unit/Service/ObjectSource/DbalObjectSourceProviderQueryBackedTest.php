@@ -23,6 +23,7 @@ declare(strict_types=1);
 
 namespace OCA\OpenRegister\Tests\Unit\Service\ObjectSource;
 
+use OCA\OpenRegister\Service\ObjectSource\DbalReadGuards;
 use Doctrine\DBAL\Connection;
 use Doctrine\DBAL\DriverManager;
 use OCA\OpenRegister\Db\Register;
@@ -161,7 +162,7 @@ class DbalObjectSourceProviderQueryBackedTest extends TestCase {
 			sourceMapper: $sourceMapper,
 			connectionFactory: new DbalConnectionFactory(credentialStore: $store, logger: new NullLogger()),
 			logger: new NullLogger(),
-			readScope: $scope
+			guards: new DbalReadGuards(readScope: $scope)
 		);
 	}//end provider()
 

@@ -198,6 +198,34 @@ describe('ConfigurationCard imported', () => {
 	})
 })
 
+describe('ConfigurationCard local and footer flags', () => {
+	it.each([
+		[{ isLocal: true }, true],
+		[{ isLocal: 'true' }, true],
+		[{ isLocal: false, sourceType: 'local' }, true],
+		[{ sourceType: 'manual' }, true],
+		[{ isLocal: 'false', sourceType: 'github' }, false],
+		[{ sourceType: 'url' }, false],
+		[{}, false],
+	])('reads %j as local: %s', (fields, expected) => {
+		expect(mountCard({ id: 11, title: 'F', ...fields }).vm.isLocalConfiguration).toBe(expected)
+	})
+
+	it.each([
+		[{}, false],
+		[{ organization: 'Conduction' }, true],
+		[{ stars: 3 }, true],
+		[{ stars: 0 }, false],
+		[{ app: 'a1' }, true],
+		[{ sourceType: 'url' }, true],
+		[{ localVersion: '1' }, true],
+		[{ remoteVersion: '2' }, true],
+		[{ githubRepo: 'me/repo' }, true],
+	])('reads %j as having footer metadata: %s', (fields, expected) => {
+		expect(mountCard({ id: 12, title: 'M', ...fields }).vm.hasMetadata).toBe(expected)
+	})
+})
+
 describe('ConfigurationCard discovered', () => {
 	it('offers import and the source when nothing is imported yet', async () => {
 		global.fetch.mockResolvedValue({ ok: true, json: async () => ({ results: [] }) })

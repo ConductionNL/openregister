@@ -131,6 +131,50 @@ export function libraryPluralEntries(bundle, english) {
 }
 
 /**
+ * The reader's two-letter language code: `nl_NL` and `nl-NL` both give `nl`,
+ * and no language at all gives `en`.
+ *
+ * @spec exclude UI plumbing: picks which third-party string catalogue to load; no OpenSpec requirement covers UI string catalogues.
+ * @return {string} The language code
+ */
+function readerLanguage() {
+	return (getLanguage() || 'en').split(/[-_]/)[0]
+}
+
+/**
+ * The reader's catalogue: the English one for an English reader, and for a
+ * language the library does not ship.
+ *
+ * @spec exclude UI plumbing: loads a third-party string catalogue; no OpenSpec requirement covers UI string catalogues.
+ * @param {function(string): Promise<object>} load Loads a catalogue by language code.
+ * @param {object} english The English catalogue.
+ * @return {Promise<object>} The catalogue to register
+ */
+function readerBundle(load, english) {
+	const lang = readerLanguage()
+	if (lang === 'en') {
+		return Promise.resolve(english)
+	}
+	return load(lang).catch(() => english)
+}
+
+/**
+ * Register a catalogue under the library's app id, with its plurals keyed the
+ * way `@nextcloud/l10n` looks them up.
+ *
+ * @spec exclude UI plumbing: registers a third-party string catalogue; no OpenSpec requirement covers UI string catalogues.
+ * @param {object} bundle The reader's catalogue.
+ * @param {object} english The English catalogue.
+ * @return {void}
+ */
+function registerCatalogue(bundle, english) {
+	register('nextcloud-vue', {
+		...bundle.translations,
+		...libraryPluralEntries(bundle, english),
+	})
+}
+
+/**
  * Register the library's catalogue for the reader's language, loading only
  * that language.
  *
@@ -151,16 +195,8 @@ export function libraryPluralEntries(bundle, english) {
  */
 export async function loadLibraryTranslations(load = loadCatalogue) {
 	try {
-		const lang = (getLanguage() || 'en').split(/[-_]/)[0]
 		const english = await load('en')
-		let bundle = english
-		if (lang !== 'en') {
-			bundle = await load(lang).catch(() => english)
-		}
-		register('nextcloud-vue', {
-			...bundle.translations,
-			...libraryPluralEntries(bundle, english),
-		})
+		registerCatalogue(await readerBundle(load, english), english)
 	} catch (e) {
 		// eslint-disable-next-line no-console
 		console.warn(

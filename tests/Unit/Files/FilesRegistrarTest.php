@@ -75,6 +75,7 @@ use OCA\OpenRegister\Files\Service\TextExtraction\EntityRecognitionHandler;
  * @uses \OCA\OpenRegister\Files\Service\NoteAccounts
  * @uses \OCA\OpenRegister\Files\Service\NoteLockService
  * @uses \OCA\OpenRegister\Service\FilesServiceBindings
+ * @uses \OCA\OpenRegister\Files\Service\NoteTimeline
  */
 class FilesRegistrarTest extends TestCase
 {

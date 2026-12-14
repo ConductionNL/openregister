@@ -31,6 +31,8 @@ use OCA\OpenRegister\Service\Settings\FileSettingsHandler;
 use OCA\OpenRegister\Service\Settings\LlmSettingsHandler;
 use OCA\OpenRegister\Service\Settings\ObjectRetentionHandler;
 use OCA\OpenRegister\Service\Settings\SearchBackendHandler;
+use OCA\OpenRegister\Service\Settings\SettingsOperationHandlers;
+use OCA\OpenRegister\Service\Settings\SettingsStoreHandlers;
 use OCA\OpenRegister\Service\SettingsService;
 use OCA\OpenRegister\Tests\Support\FunctionShadow;
 use OCP\ICacheFactory;
@@ -99,17 +101,21 @@ class SettingsServiceGapTest extends TestCase {
 		$this->configurationSettingsHandler = $this->createMock(ConfigurationSettingsHandler::class);
 
 		$this->service = new SettingsService(
-			$this->config,
-			$this->logger,
-			$db,
-			null,
-			null,
-			$this->searchBackendHandler,
-			$this->llmSettingsHandler,
-			$this->fileSettingsHandler,
-			$this->objectRetentionHandler,
-			$this->cacheSettingsHandler,
-			$this->configurationSettingsHandler
+			config: $this->config,
+			logger: $this->logger,
+			db: $db,
+			container: null,
+			stores: new SettingsStoreHandlers(
+				llm: $this->llmSettingsHandler,
+				file: $this->fileSettingsHandler,
+				retention: $this->objectRetentionHandler,
+				configuration: $this->configurationSettingsHandler
+			),
+			operations: new SettingsOperationHandlers(
+				validation: null,
+				searchBackend: $this->searchBackendHandler,
+				cache: $this->cacheSettingsHandler
+			)
 		);
 	}
 
