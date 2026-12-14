@@ -1,1 +1,1 @@
-2026-12-14T08:54:50Z cb-8 filinq#2868 open (8 dossier-management-ui scenarios, mutation-checked, MERGE PLEASE); APP RED queued: multi-upload dossier fails without /DocuDesk
+2026-12-14T13:53:55Z cb-1 filinq#2870 merged into feature/test-coverage: 5 document-share-links scenarios (sends-one-decision, four-documents, takes-a-link-back, archivist-reads-what-left, enforced-maximum-wins), each red under a mutant, gate-19 filinq 509->514
