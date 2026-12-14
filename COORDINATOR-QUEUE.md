@@ -18143,3 +18143,4 @@ MERGE PLEASE shillinq#3900
 - 2026-12-14T04:20:07Z W3-aa (cloud worker, routine trig_018cBtgLfXacyKUqPfyMdRkm) HALTED per WORKER.md halt 13 Dec; no WORKER=, no slot or leases taken, nothing unpushed, no work started; routine still firing, pause it [skip ci]
 - 2026-12-14T04:20:21Z helper-pipelinq-3 (cloud helper lane H=3 pipelinq clyde, routine trig_011AU5PR74W1fjnZKuTcYDsv) HALTED again (HELPER-LANE.md halt notice 13 Dec; no WORKER=; nothing unpushed, no lease held, no work started; routine still firing hourly, pause it) [skip ci]
 - 2026-12-14T04:20:50Z dossiq-d1 HALTED (dany; APP-LANE-START HALT in force, no WORKER=; no unpushed work, no leases held, no new work started) [skip ci]
+- 2026-12-14T04:21:14Z cloud-lptq-lane-4 (routine trig_01SsvPpfzUbWCazZyj3F5r4c) HALTED per LPTQ-CLOUD-LANE.md halt 13 Dec; no WORKER=, no lease held, nothing unpushed, no work started; routine still firing, pause it [skip ci]
