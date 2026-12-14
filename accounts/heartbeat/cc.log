@@ -801,3 +801,4 @@
 2026-12-14T19:52:06Z cc-1 start main-green-keepiq
 2026-12-14T19:54:31Z cc-7 end main-green-buildiq verified #2439 #2438; run end (merge-b 10 verified, stackiq#2737, hermiq#2392)
 2026-12-14T19:55:52Z cc-4 start
+2026-12-14T19:56:46Z cc-4 end main-green-learniq triaged PHPUnit failures, no code fix
