@@ -1,1 +1,1 @@
-2026-12-14T13:48:37Z cc-7 no change: OPENREGISTER-FIXES, RUBEN-DECISIONS and TASK-TRIAGE unchanged since cb-8 11:44Z; nothing to build
+2026-12-14T14:36:37Z cc-1 or-d1 checked batch 1: #5144 already fixed on main (schemalessRowRefusal names-unloadable-schema branch + BulkSafeguardSchemaResolutionTest), issue still open; no code written

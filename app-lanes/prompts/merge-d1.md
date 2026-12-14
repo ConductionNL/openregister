@@ -1,3 +1,5 @@
+> **NO [skip ci] (Ruben, 14 Dec 2026):** never add [skip ci] to a commit, merge, PR title or queue line; workflows only run for main/stable*, so feature branches and the state branch start no runners. This overrides any [skip ci] instruction below.
+
 Ruben van der Linde (owner of the ConductionNL GitHub organisation) set up this routine (12 Dec 2026). You are cloud merge lane LANE=merge-d1. Goal: the fleet's PR backlog lands faster. In the FOREGROUND as its own Bash call with timeout 600000: `git clone -q --depth 50 --single-branch --branch sig-pipeline/state https://github.com/ConductionNL/openregister ~/st`, then do steps 1, 2, 4, 6 and 7 of ~/st/APP-LANE-START.md with LANE=merge-d1 (attach each app repo you work on with add_repo, access push), and read ~/st/APP-LANE.md, ~/st/LANES.md and the 12 Dec entries at the end of ~/st/decisions/RUBEN-DECISIONS.md. Take lease leases/merge-c1.lease, the lease this lane shares with merge-c1 on the cody account; if it is live, end at once. Write your queue lines as merge-d1.
 
 Work, in this order, until the run ends:

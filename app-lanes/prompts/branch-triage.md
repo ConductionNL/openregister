@@ -1,3 +1,5 @@
+> **NO [skip ci] (Ruben, 14 Dec 2026):** never add [skip ci] to a commit, merge, PR title or queue line; workflows only run for main/stable*, so feature branches and the state branch start no runners. This overrides any [skip ci] instruction below.
+
 # Lane branch-triage (Ruben, 14 Dec 2026: no stale branches)
 
 Your args give LANE and REPOS. For each repo, accounts/triage/<repo>.txt lists branches that never had a PR but hold commits not on main. Decide each one, oldest first, and keep a log in app-lanes/log/<LANE>.md (one line per branch: branch, decision, reason).

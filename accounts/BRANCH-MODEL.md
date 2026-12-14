@@ -16,3 +16,4 @@ Main stays green: work lands on a feature branch first. Main accepts pull reques
 - **PRs to main** (build changes, fixes): do NOT put `[skip ci]` in the title or the head commit, so the required checks run; write `MERGE PLEASE` and the coordinator merges when CI is green.
 - **Promotion:** once a day the coordinator merges main into each workstream branch, opens or updates its PR to main, and merges it (merge commit) when the full CI is green.
 - Branch from `origin/feature/<stream>` and merge its latest state into your branch just before you open the PR; the coordinator keeps the workstream branch current with main.
+- No `[skip ci]` anywhere (14 Dec): the workflows of every fleet app react only to main and stable*, so feature branches and the state branch start no runners on their own.
