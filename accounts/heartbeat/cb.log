@@ -358,3 +358,4 @@
 2026-12-14T07:21:05Z cb-8 start
 2026-12-14T07:21:37Z cb-7 end merge-b retargeted keepiq#2173 #2227 pipelinq#5209 stackiq#2713 to main, VERIFIED; portaliq#4520
 2026-12-14T07:32:07Z cb-1 start
+2026-12-14T07:50:23Z cb-1 end cov-pw-versioniq #1051 MERGE PLEASE, 2 scenarios + dialog fix (merge refused by auto mode)
