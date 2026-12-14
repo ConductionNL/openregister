@@ -76,6 +76,19 @@ interface ExampleSetAdminServiceInterface {
 	public function status(string $set): ?array;
 
 	/**
+	 * The queued or running run of a set, or null when none is active; never hands out passwords.
+	 *
+	 * The occ commands ask this first, so a shell run never races a run an admin started over HTTP.
+	 *
+	 * @param string $set The set id.
+	 *
+	 * @return array<string, mixed>|null
+	 *
+	 * @spec openspec/changes/example-set-admin-http/specs/example-sets/spec.md#requirement-the-occ-commands-share-the-admin-runs
+	 */
+	public function activeRun(string $set): ?array;
+
+	/**
 	 * Perform the queued run of a set; the background job calls this.
 	 *
 	 * @param string $set The set id.

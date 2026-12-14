@@ -200,6 +200,25 @@ class ExampleSetAdminService implements ExampleSetAdminServiceInterface {
 	}//end status()
 
 	/**
+	 * The queued or running run of a set, or null when none is active; never hands out passwords.
+	 *
+	 * @param string $set The set id.
+	 *
+	 * @return array<string, mixed>|null
+	 *
+	 * @spec openspec/changes/example-set-admin-http/specs/example-sets/spec.md#requirement-the-occ-commands-share-the-admin-runs
+	 */
+	#[\Override]
+	public function activeRun(string $set): ?array {
+		$run = $this->readRun(set: $set);
+		if ($run === null || in_array(($run['state'] ?? ''), self::ACTIVE, true) === false) {
+			return null;
+		}
+
+		return $this->publicRun(run: $run);
+	}//end activeRun()
+
+	/**
 	 * Perform the queued run of a set; the background job calls this.
 	 *
 	 * @param string $set The set id.

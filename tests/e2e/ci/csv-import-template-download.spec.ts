@@ -87,7 +87,7 @@ test.describe('the CSV import template', () => {
 			`filename=${slug}_template.csv`,
 		)
 
-		const header = (await answer.text()).replace(/^﻿/, '').split('\n')[0]
+		const header = (await answer.text()).replace(/^\uFEFF/, '').split('\n')[0]
 		const columns = header.split(',').map((cell) => cell.replace(/^"|"$/g, ''))
 		const wanted = ['titel', 'omschrijving', 'status', 'locatie']
 		expect(

@@ -54,3 +54,22 @@ The passwords an install made for new accounts SHALL be stored encrypted with Ne
 - **WHEN** another app resolves `OCA\OpenRegister\Service\ExampleSet\ExampleSetAdminServiceInterface` and calls `start('install', 'zuiddrecht')`
 - **THEN** the run is queued exactly as the HTTP route queues it
 - @e2e exclude {in-process PHP contract; covered by ExampleSetAdminServiceTest}
+
+### Requirement: The occ commands share the admin runs
+
+The occ install (also with `--check`) and remove commands SHALL ask `ExampleSetAdminServiceInterface::activeRun()` first and SHALL exit 1, writing nothing, while a run of the same set is queued or running over HTTP. The list command SHALL show such a run next to its set.
+
+#### Scenario: a shell install while the wizard's install is queued
+
+- **GIVEN** an admin started an install of `zuiddrecht` from the wizard and it is still queued
+- **WHEN** someone runs `occ openregister:example-set:install zuiddrecht`
+- **THEN** the command prints that an install of `zuiddrecht` is queued from the web and exits 1
+- **AND** the queued run is the only install of the set
+- @e2e exclude {occ command; covered by ExampleSetCommandsAdminBusyTest}
+
+#### Scenario: the list shows a web run
+
+- **GIVEN** a removal of `kvk` is running over HTTP
+- **WHEN** someone runs `occ openregister:example-set:list`
+- **THEN** the `kvk` line ends its state with `remove running from the web`
+- @e2e exclude {occ command; covered by ExampleSetCommandsAdminBusyTest}
