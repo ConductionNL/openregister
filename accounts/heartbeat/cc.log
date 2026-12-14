@@ -388,3 +388,4 @@
 2026-12-14T05:22:21Z cc-7 end merge-b VERIFIED 5
 2026-12-14T05:24:10Z cc-8 start
 2026-12-14T05:24:56Z cc-8 end bench idle (nothing to dispatch or read)
+2026-12-14T05:25:45Z cc-8 end perf-thematiq-d1 NOTE queued (runner session churn), waiting
