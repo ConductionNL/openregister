@@ -1,1 +1,1 @@
-2026-12-14T01:56:16Z cb-3 cov-pw-humaniq no PR: stack builds (NC34 sqlite, php -S needs PHP_CLI_SERVER_WORKERS=2 to avoid 'database is locked'; playwright needs PLAYWRIGHT_BROWSERS_PATH with chromium-1255 symlinked to /opt/pw-browsers 1243); onboarding-wizard illegal-jump test passed but not red under mutation (RightToWorkGuard also refuses starten), dropped; asset-management mostly API/rule scenarios; next: hours-leaf UI scenarios or leave-buy-sell
+2026-12-14T03:47:53Z cx-7 humaniq#1541 + #1542: 4 scenarios (leave-buy-sell x2, pension-filing x2), mutation-checked
