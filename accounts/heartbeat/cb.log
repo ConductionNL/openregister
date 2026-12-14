@@ -427,4 +427,7 @@
 2026-12-14T09:28:30Z cb-7 end cov-newman-5 stackiq#2728 MERGE PLEASE, lane finished
 2026-12-14T09:28:43Z cb-7 run end: coordinator (HEALTH on unpicked cov lanes), merge-c VERIFIED filinq#2868 workspace-demo#319 #321, merge-b VERIFIED dossiq#9951-9953 launchpad#4348 portaliq#4524 #4525, integriq-d1 PR integriq#4838, env-pixel-fix-launchpad-r2b finished, cov-newman-5 stackiq#2728 + finished
 2026-12-14T09:32:00Z cb-1 start
-2026-12-14T09:53:50Z cb-1 end cov-pw-shillinq-2 5 scenarios shillinq#3917 MERGE PLEASE
+2026-12-14T09:38:50Z cb-2 start
+2026-12-14T09:46:07Z cb-3 start
+2026-12-14T09:52:51Z cb-4 start
+2026-12-14T09:53:23Z cb-4 end live-n1 nothing to do, waiting
