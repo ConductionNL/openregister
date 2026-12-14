@@ -262,3 +262,5 @@
 2026-12-14T04:39:13Z cb-2 end integriq-n1 nothing free, waiting
 2026-12-14T04:39:43Z cb-2 end ovf-n1 nothing free, waiting
 2026-12-14T04:46:15Z cb-1 start
+2026-12-14T04:46:08Z cb-3 start
+2026-12-14T04:46:51Z cb-1 lost lease race on cov-pw-integriq (cc-1 holds)
