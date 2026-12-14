@@ -863,3 +863,4 @@
 2026-12-14T21:56:43Z cc-4 end main-green-keepiq no new code, waiting on CI of #2242-#2244
 2026-12-14T22:04:14Z cc-5 start
 2026-12-14T22:06:01Z cc-5 end main-green-learniq learniq main-red triage: format/phpcs/phpstan/psalm/phpmd already have PRs 3415-3423 (no duplicate made); open: PHPUnit (tests vs other apps' APIs: RegisterFlowNodesEvent ctor, integriq event private answer(), unknown named params, ObjectEntity::hydrate null), Hydra Gates, Newman, Playwright
+2026-12-14T22:09:47Z cc-6 start
