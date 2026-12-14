@@ -207,6 +207,19 @@ jobs:
       enable-frontend: true
       enable-eslint: true
       enable-phpunit: true
+      # Four processes per leg instead of one. The unit suite is ~86k tests,
+      # and PHPUnit builds every TestCase object before the first test runs:
+      # measured with phpunit-unit-local.xml (PHP 8.3, PHPUnit 10.5) the process
+      # holds ~1.1 GB when the first test class finishes, ~13 KB per test,
+      # spread evenly over tests/Unit (no single data provider to blame). The
+      # legs have a 2 GB memory_limit, so after ~0.9 GB of normal growth they
+      # died with "Allowed memory size exhausted" at 22-33% of the suite
+      # (runs 49060492963, 49196744018), and fail-fast cancelled the rest.
+      # A shard builds only its own files' tests (~1/4 of that), so each
+      # process has the headroom back without raising memory_limit, and the
+      # shards run in parallel. Coverage shards are merged by the shared
+      # workflow's `PHPUnit shards` job before the coverage guard reads them.
+      phpunit-shards: 4
       # PHPUnit on every database Nextcloud supports that we can run in CI,
       # so a query that only works on PostgreSQL shows up before a customer
       # on MySQL or SQLite finds it.
