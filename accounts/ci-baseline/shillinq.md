@@ -1,0 +1,3 @@
+# main-green-shillinq
+- 2026-12-14T17:16:09Z cc-5: shillinq#3925 (feature/fix-main-green-vatreturn-checks, MERGE PLEASE) fixes Frontend Tests (vatReturnChecks sidebar.tabs), eslint (2 errors), phpcs (1 error), check:registers (baseline 98->97), format (prettier --write, 510 files, plus antfu fixpoint).
+- Still red after it, not fixed: PHP Quality psalm + phpstan (hundreds of errors against OpenRegister Kernel\Contracts\Value\* classes and saveObject/patchObject signatures that the OR version CI installs lacks: version mismatch, cross-repo), phpmd (not read), and the shared causes in COMMON.md.
