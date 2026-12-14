@@ -4,10 +4,10 @@
  "unit_reader": 2,
  "tolerance_lines": 50,
  "ceiling": {
-  "javascript": {"unit_complexity": [0.017612, 0.0, 0.0], "unit_interfacing": [0.025021, 0.000195, 0.0], "unit_size": [0.008839, 0.0, 0.0]},
+  "javascript": {"unit_complexity": [0.016434, 0.0, 0.0], "unit_interfacing": [0.024359, 0.000195, 0.0], "unit_size": [0.008834, 0.0, 0.0]},
   "php": {"unit_complexity": [0.049193, 0.000787, 0.0], "unit_interfacing": [0.10061, 0.008816, 0.000692], "unit_size": [0.157645, 0.008283, 0.000141]},
   "typescript": {"unit_complexity": [0.0, 0.0, 0.0], "unit_interfacing": [0.0, 0.0, 0.0], "unit_size": [0.0, 0.0, 0.0]},
-  "vue": {"unit_complexity": [0.00786, 0.0, 0.0], "unit_interfacing": [0.002195, 0.0, 0.0], "unit_size": [0.0171, 0.0, 0.0]}
+  "vue": {"unit_complexity": [0.007861, 0.0, 0.0], "unit_interfacing": [0.002195, 0.0, 0.0], "unit_size": [0.015757, 0.0, 0.0]}
  },
  "files": {
   "appinfo/class-aliases.php": {"c": [0, 0, 0], "i": [0, 0, 0], "lang": "php", "loc": 0, "s": [0, 0, 0], "sha": "7cc1747a1407"},
@@ -9285,8 +9285,8 @@
   "src/components/RbacTable.vue": {"c": [0, 0, 0], "i": [8, 0, 0], "lang": "vue", "loc": 76, "s": [0, 0, 0], "sha": "5c13710aff1e"},
   "src/components/RecordFileDropTarget.vue": {"c": [0, 0, 0], "i": [0, 0, 0], "lang": "vue", "loc": 39, "s": [0, 0, 0], "sha": "f2cc93fd913b"},
   "src/components/SchemaStatsBlock.vue": {"c": [0, 0, 0], "i": [0, 0, 0], "lang": "vue", "loc": 0, "s": [0, 0, 0], "sha": "e753040a450c"},
-  "src/components/WebhooksSidebar.vue": {"c": [0, 0, 0], "i": [0, 0, 0], "lang": "vue", "loc": 28, "s": [19, 0, 0], "sha": "917b7f0a7a49"},
-  "src/components/access-links/LinkJourneyForm.vue": {"c": [0, 0, 0], "i": [0, 0, 0], "lang": "vue", "loc": 47, "s": [19, 0, 0], "sha": "3215a47bd48f"},
+  "src/components/WebhooksSidebar.vue": {"c": [0, 0, 0], "i": [0, 0, 0], "lang": "vue", "loc": 19, "s": [0, 0, 0], "sha": "6ddae4fa0ac8"},
+  "src/components/access-links/LinkJourneyForm.vue": {"c": [0, 0, 0], "i": [0, 0, 0], "lang": "vue", "loc": 52, "s": [0, 0, 0], "sha": "70a545d29645"},
   "src/components/access-links/ObjectAccessLinks.vue": {"c": [0, 0, 0], "i": [0, 0, 0], "lang": "vue", "loc": 0, "s": [0, 0, 0], "sha": "1fe3ad6a5f02"},
   "src/components/access-links/SubjectAccessLinks.vue": {"c": [0, 0, 0], "i": [0, 0, 0], "lang": "vue", "loc": 171, "s": [0, 0, 0], "sha": "5359e6c8fe3e"},
   "src/components/access-links/refusalMessage.js": {"c": [0, 0, 0], "i": [0, 0, 0], "lang": "javascript", "loc": 4, "s": [0, 0, 0], "sha": "0f7a4d67d6e2"},
@@ -9881,7 +9881,7 @@
   "src/views/settings/sections/EdepotHostKeyConfiguration.vue": {"c": [0, 0, 0], "i": [0, 0, 0], "lang": "vue", "loc": 37, "s": [0, 0, 0], "sha": "b911f32e1807"},
   "src/views/settings/sections/ExportKeysConfiguration.vue": {"c": [0, 0, 0], "i": [0, 0, 0], "lang": "vue", "loc": 72, "s": [17, 0, 0], "sha": "ba825128839c"},
   "src/views/settings/sections/FederatedTrustConfiguration.vue": {"c": [0, 0, 0], "i": [0, 0, 0], "lang": "vue", "loc": 96, "s": [0, 0, 0], "sha": "4bf0bd571302"},
-  "src/views/settings/sections/FileConfiguration.vue": {"c": [0, 0, 0], "i": [0, 0, 0], "lang": "vue", "loc": 217, "s": [0, 0, 0], "sha": "e8f20c7cf644"},
+  "src/views/settings/sections/FileConfiguration.vue": {"c": [0, 0, 0], "i": [0, 0, 0], "lang": "vue", "loc": 217, "s": [0, 0, 0], "sha": "43e31807686a"},
   "src/views/settings/sections/FlowConfiguration.vue": {"c": [0, 0, 0], "i": [0, 0, 0], "lang": "vue", "loc": 25, "s": [0, 0, 0], "sha": "df3844fcea7e"},
   "src/views/settings/sections/IntegrationRegistry.vue": {"c": [0, 0, 0], "i": [0, 0, 0], "lang": "vue", "loc": 32, "s": [0, 0, 0], "sha": "7d451bac68ed"},
   "src/views/settings/sections/LabeledSelect.vue": {"c": [0, 0, 0], "i": [0, 0, 0], "lang": "vue", "loc": 0, "s": [0, 0, 0], "sha": "ba6375485711"},
@@ -9909,7 +9909,7 @@
   "src/views/settings/sections/StatisticsOverview.vue": {"c": [0, 0, 0], "i": [0, 0, 0], "lang": "vue", "loc": 216, "s": [0, 0, 0], "sha": "ad966ddd5e89"},
   "src/views/settings/sections/TranslationConfiguration.vue": {"c": [0, 0, 0], "i": [0, 0, 0], "lang": "vue", "loc": 47, "s": [0, 0, 0], "sha": "ba36138275ec"},
   "src/views/settings/sections/WorkingCalendars.vue": {"c": [0, 0, 0], "i": [0, 0, 0], "lang": "vue", "loc": 86, "s": [0, 0, 0], "sha": "31157fff23c8"},
-  "src/views/settings/sections/anonymisationDisclosure.js": {"c": [18, 0, 0], "i": [10, 0, 0], "lang": "javascript", "loc": 68, "s": [0, 0, 0], "sha": "5d54f6cac60a"},
+  "src/views/settings/sections/anonymisationDisclosure.js": {"c": [0, 0, 0], "i": [0, 0, 0], "lang": "javascript", "loc": 76, "s": [0, 0, 0], "sha": "0a589c911f77"},
   "src/views/settings/sections/maskForms.js": {"c": [0, 0, 0], "i": [0, 0, 0], "lang": "javascript", "loc": 51, "s": [0, 0, 0], "sha": "b285e69f4425"},
   "src/views/settings/sections/saveMessage.js": {"c": [0, 0, 0], "i": [0, 0, 0], "lang": "javascript", "loc": 6, "s": [0, 0, 0], "sha": "953395f0ae36"},
   "src/views/settings/sections/settingsSectionState.js": {"c": [0, 0, 0], "i": [0, 0, 0], "lang": "javascript", "loc": 21, "s": [0, 0, 0], "sha": "626eeb9678ce"},
