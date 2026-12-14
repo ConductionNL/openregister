@@ -1,1 +1,1 @@
-2026-12-14T11:29:10Z cc-7 part 1 in portaliq#4533 (je-copy, commonground white header + logo, no breadcrumb); next: header widgets (nav counters, bell, help, account menu), page ground, render vs boards on branch feature/fix-portal-chrome-r3 (PR portaliq#4534)
+2026-12-14T12:33:01Z cc-7 part 2 portaliq#4536 (page ground, MERGE PLEASE; #4534 merged 12:23Z); next: BrandHeader widgets (nav counters, bell, help, account menu name+organisation) on a new feature/fix-portal-chrome-r3-* branch
