@@ -341,6 +341,7 @@
 2026-12-14T06:49:36Z cb-7 start modularity-cycle-core-processes
 2026-12-14T07:01:33Z cb-7 end modularity-cycle-core-processes openregister#15864 (2 -> 0), done
 2026-12-14T06:51:08Z cb-8 end or-d1 #15859 #15861 merged
+2026-12-14T07:02:26Z cb-8 end or-d1 #15859 #15861 #15863 #15865 merged; run end (other free lanes are repos outside this session's scope)
 2026-12-14T06:53:08Z cb-4 start
 2026-12-14T06:54:12Z cb-4 end ovf-n1 3 pipelinq quote bug items already fixed on main; nothing built
 2026-12-14T06:55:50Z cb-4 end cov-unit-learniq learniq#3395 opened, merge blocked, queued MERGE PLEASE
