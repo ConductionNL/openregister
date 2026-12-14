@@ -1,1 +1,1 @@
-2026-12-14T02:03:46Z only live/external tasks remain (cc-5 rechecked: no openspec/changes commit in hermiq since 12 Dec)
+2026-12-14T04:24:35Z only live/external tasks left in hermiq openspec/changes (8 changes: live checks needing Anthropic/OpenAI accounts, AppAPI+Docker, a Windows test machine, the hydra repo); waits on a new hermiq openspec change on main (cb-7, main bbfe98f)
