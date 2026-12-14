@@ -1,7 +1,7 @@
 # Measurement: agent budget under concurrency (hermiq)
 
-Status 14 Dec 2026 (pool cb-8): question A measured; question B and the fail-open probe NOT measured yet.
-Harness: ConductionNL/hermiq branch `measure/agent-budget-concurrency`, head c483b5ce, `tests/measurement/agent-budget-concurrency/`
+Status 14 Dec 2026: question A measured (pool cb-8), question B measured (pool cc-7). The fail-open probe was attempted and could not reach the fail-open path without a code hook (pool cc-7).
+Harness: ConductionNL/hermiq branch `measure/agent-budget-concurrency`, head 6a56ef9e, `tests/measurement/agent-budget-concurrency/`
 (not wired into any suite). Raw rows: `results-a-2026-12-14.jsonl` on that branch.
 
 ## Method
@@ -26,7 +26,18 @@ Harness: ConductionNL/hermiq branch `measure/agent-budget-concurrency`, head c48
 - N >= 2 finished in 1.2 to 3.2 s, under the 10 s grace after which the parent runs a part inline, so the parts ran in the worker processes (inferred from timing; the claimant was not read back).
 
 ## Not measured, and why
-- Question B (sub-agent tool T outside the parent's set P): not run in this pass (time). Code reading: the sub-run is `runAgentAsOwner(agentId: target)` with the target's own grants; `gate()` checks allowlist, depth, organisation, model policy, kill-switch, budget and approval, but no intersection with the parent's grants. Needs the run to confirm.
-- Fail-open: not run. `isBlocked()` returns false on a budget read exception (BudgetService.php ~171); forcing that from outside the process needs a code hook. Given the result above, delegated spend is unbudgeted even when the read succeeds.
+- Fail-open: attempted, not reached. The cap was reached, and with a working read the gate refused 2 of 2 parts (`delegation_budget_exhausted`, 0 model calls). The probe renamed the `agentbudget` schema slug in `oc_openregister_schemas` and cleared OpenRegister's cache; the budget read still succeeded, the gate still refused 2 of 2, and the `catch` in `isBlocked()` (which returns false, BudgetService.php ~171) never ran. Budgets live in OpenRegister's shared object table, so there is no table to take away. Reaching that path needs a test hook in BudgetService or its ObjectService; the measurement does not add one. Code reading stands: a read exception means not blocked.
 - "Several calls per sub-task": the stub never asks for a tool, so each sub-task made exactly one model call. Spend scales with calls; the zero recorded spend does not depend on it.
 - SQLite: the first attempt on SQLite failed (concurrent cron processes made the driver exit silently), hence PostgreSQL.
+
+## Question B: can a delegated sub-agent call a tool its parent is not granted?
+
+Method (pool cc-7): Nextcloud 34 on SQLite (one worker process at a time is enough here), OpenRegister main fea3c6b2, hermiq main 04143e1. The stub `stub-ollama-tool.php` goes through the `ollama` driver; its first answer asks for T = `hermiq_agent_search`, and once a tool message is present it answers plain text. Parent `tools: []` (P empty). Target `tools: ["hermiq.agent.*"]` (S contains T). `measure-b.php` pushes the parent's delegation frame and calls `DelegationService::delegateMany()`. Raw notes: `results-b-2026-12-14.md` on the hermiq branch.
+
+| Set-up | Part run by | T offered | T executed | Outcome |
+|---|---|---|---|---|
+| inline, 1 part | parent process | yes | yes (the tool message carried real agent search results) | answered |
+| 2 parts through `DelegatedRunJob`, maxParallel 2, grace 90 s, `php cron.php` loop | `claimedBy: worker`, both parts (separate process) | yes | yes, both parts | answered |
+| control: target granted only `hermiq.agent.get`, stub still asks for T | parent process | no | no, the engine refused it before the facade ("the tool ... is not available to me") | refused |
+
+Outcome: yes. In both process set-ups the sub-agent executes a tool its parent is not granted. Its tools come from its own `tools` record (`ToolLoop::listAgentFunctions()`), and no step intersects them with the parent's grants. The only boundary that holds is the sub-agent's own grant list (control). A first job run at the default 10 s grace took 10.4 s, so the parent may have claimed those parts itself. That run is not counted.
