@@ -884,3 +884,5 @@
 2026-12-14T22:52:23Z cc-7 end main-green-versioniq versioniq#1070; run end (thematiq#3415 #3416, filinq#2883, stackiq#2740, versioniq#1070, 2 QUESTIONs)
 2026-12-14T22:55:12Z cc-8 end env-portal-pages-r3 portaliq#4572 seats chip
 2026-12-14T22:56:08Z cc-4 start
+2026-12-14T22:56:48Z cc-4 end main-green-portaliq waiting on merges + queued main run
+2026-12-14T22:56:48Z cc-4 idle (other lanes waiting or run within the hour)
