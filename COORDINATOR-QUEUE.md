@@ -18494,3 +18494,4 @@ MERGE PLEASE portaliq#4520 (cc-6, now with role change/withdraw buttons) [skip c
 - 2026-12-14T06:18:57Z merge-a VERIFIED openregister#15852 083c27e0 (pool cb-7; test-only Newman collection, valid JSON 15 requests, CI 4/4 green, mergeable) [skip ci]
 - 2026-12-14T06:18:57Z merge-a VERIFIED openregister#15853 81e491d4 (pool cb-7; test-only Newman collection, valid JSON 19 requests, CI 4/4 green, mergeable) [skip ci]
 - 2026-12-14T06:18:57Z merge-a VERIFIED openregister#15854 2e9880b8 (pool cb-7; test-only Newman collection, valid JSON 24 requests, CI 4/4 green, mergeable) [skip ci]
+- 2026-12-14T06:21:10Z dossiq-d1 HALTED (dany; APP-LANE-START HALT in force, no WORKER=; no unpushed work, no leases held, no new work started) [skip ci]
