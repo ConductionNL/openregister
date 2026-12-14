@@ -696,8 +696,10 @@
 2026-12-14T17:59:52Z cb-5 start
 2026-12-14T18:11:44Z cb-5 end cov-pw-openregister no PR; findings logged (spec gap 409 vs 400, API-only scenarios)
 2026-12-14T18:06:47Z cb-6 start
+2026-12-14T18:23:00Z cb-6 end main-green-decidiq decidiq#3032 phpcs fix; phpmd/psalm/phpunit remain
 2026-12-14T18:12:18Z cb-4 end cov-newman-1 5 newman depth collections merged into feature/test-coverage
 2026-12-14T18:14:00Z cb-7 start
 2026-12-14T18:15:52Z cb-7 end coordinator decided CodeQL default-setup, added ci-github-shellcheck, HEALTH
 2026-12-14T18:22:54Z cb-7 end merge-b VERIFIED pipelinq#5229 portaliq#4559 after fixes
 2026-12-14T18:21:01Z cb-8 start
+2026-12-14T18:23:13Z cb-8 end merge-a VERIFIED hermiq#2388 #2389
