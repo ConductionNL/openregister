@@ -317,3 +317,4 @@
 2026-12-14T06:13:51Z cb-7 start
 2026-12-14T06:14:37Z cb-7 end coordinator 1 QUESTION decided, health unchanged
 2026-12-14T06:14:48Z cb-7 start merge-a
+2026-12-14T06:35:50Z cb-7 end merge-a verified 6, refreshed 3 conflicting
