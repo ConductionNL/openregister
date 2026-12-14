@@ -762,3 +762,4 @@
 2026-12-14T20:24:00Z cb-8 end merge-a VERIFIED hermiq#2393 #2394
 2026-12-14T20:29:31Z cb-8 end main-green-versioniq #1062-#1065 PHPUnit reds covered
 2026-12-14T20:31:51Z cb-1 start
+2026-12-14T20:43:13Z cb-1 end main-green-openregister blocked composer github auth; other free lanes need repos outside this session's scope
