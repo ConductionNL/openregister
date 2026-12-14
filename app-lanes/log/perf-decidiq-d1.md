@@ -18,3 +18,4 @@
 - 2026-12-13T09:32:54Z perf-decidiq-d1 HALTED (no leases held, no unpushed work; perf slice DONE, #2970 merged) [skip ci]
 - 2026-12-13T13:13:51Z perf-decidiq-d1 (pool cx-5) lane closed in accounts/done (slice DONE since 08:33:30Z). [skip ci]
 - 2026-12-14T19:32:53Z perf-decidiq-d1 (dany, routine trig_01MNLwj2rWx2Ke8azpvk6pxK) HALTED (halt notice still in APP-LANE-START.md; no WORKER=; perf slice DONE, no unpushed work, no lease held)
+- 2026-12-14T20:32:51Z perf-decidiq-d1 (dany, routine trig_01MNLwj2rWx2Ke8azpvk6pxK) HALTED (halt notice still in APP-LANE-START.md; no WORKER=; perf slice DONE, no unpushed work, no lease held; routine left to its owner to pause)
