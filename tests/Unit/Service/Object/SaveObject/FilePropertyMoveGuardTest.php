@@ -21,7 +21,7 @@ use OCA\OpenRegister\Service\File\DocumentStoreMoveGuard;
 use OCA\OpenRegister\Service\File\DocumentStoreMoving;
 use OCA\OpenRegister\Service\Object\SaveObject\FilePropertyHandler;
 use OCA\OpenRegister\Service\Object\SaveObject\FileStoreRequest;
-use OCA\OpenRegister\Service\ObjectFilesInterface;
+use OCA\OpenRegister\Kernel\Contracts\Core\ObjectFilesInterface;
 use OCP\Files\File;
 use OCP\IAppConfig;
 use PHPUnit\Framework\TestCase;

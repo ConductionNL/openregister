@@ -341,7 +341,7 @@ use OCA\OpenRegister\Service\Sharing\AccessLinkServiceInterface;
 use OCA\OpenRegister\Kernel\Contracts\ObjectAccessLinksInterface;
 use OCA\OpenRegister\Service\Sharing\ObjectAccessLinks;
 use OCA\OpenRegister\Service\Sharing\AccessLinkSubject;
-use OCA\OpenRegister\Service\Sharing\AccessLinkSubjectInterface;
+use OCA\OpenRegister\Kernel\Contracts\Core\AccessLinkSubjectInterface;
 use OCA\OpenRegister\Service\Sharing\SharePrincipalDeriver;
 use OCA\OpenRegister\Service\Sharing\SharePrincipalDeriverInterface;
 use OCA\OpenRegister\Service\Survivorship\SourceRecordResolver;
@@ -693,6 +693,8 @@ final class CoreServiceBindings {
 		\OCA\OpenRegister\Kernel\Contracts\Core\ListenerDeferralInterface::class => ListenerDeferralService::class,
 		\OCA\OpenRegister\Kernel\Contracts\Core\ProcessRevealAuditInterface::class => ProcessRevealAudit::class,
 		\OCA\OpenRegister\Kernel\Contracts\Core\ActorForwardedRunInterface::class => \OCA\OpenRegister\BackgroundJob\ForwardedJobRunner::class,
+		// The GraphQL object reads and writes the generated schema (Search) resolves its fields with.
+		\OCA\OpenRegister\Kernel\Contracts\Core\GraphQLObjectResolverInterface::class => \OCA\OpenRegister\Service\GraphQL\GraphQLResolver::class,
 		\OCA\OpenRegister\Kernel\Contracts\ObjectExtractionDeferralInterface::class => ObjectExtractionDeferral::class,
 		\OCA\OpenRegister\Kernel\Contracts\Core\ObjectAccessInterface::class => \OCA\OpenRegister\Service\Object\PermissionHandler::class,
 		\OCA\OpenRegister\Kernel\Contracts\Core\PropertyAccessInterface::class => \OCA\OpenRegister\Service\PropertyRbacHandler::class,
