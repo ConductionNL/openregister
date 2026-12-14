@@ -705,5 +705,6 @@
 2026-12-14T15:55:57Z cc-4 start
 2026-12-14T15:56:42Z cc-4 end build-learniq nothing buildable (blocked)
 2026-12-14T15:57:01Z cc-4 end build-portaliq nothing buildable (blocked)
+2026-12-14T16:03:23Z cc-4 end cov-unit-learniq learniq#3413 merged (2 classes, 12 tests)
 2026-12-14T16:03:15Z cc-5 start
 2026-12-14T16:03:32Z cc-8 end env-example-sets-or-api PR openregister#15923, tasks 4 and 5b left
