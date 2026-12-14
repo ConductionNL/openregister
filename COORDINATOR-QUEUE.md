@@ -18080,3 +18080,4 @@ MERGE PLEASE shillinq#3900
 - 2026-12-14T03:58:13Z or-mod-lander HALTED (halt of 13 Dec in wave5/LANDER.md; no WORKER= in routine prompt; no lease taken, nothing landed, no unpushed work) [skip ci]
 - 2026-12-14T03:58:26Z b-humaniq (cloud builder APP=humaniq clyde, routine trig_0177AmEbWDVxvvTzAQoXjmR6) HALTED per BUILDER-LANE.md halt 13 Dec; no WORKER=, no lease held, nothing unpushed, no work started; humaniq continues as build-humaniq in accounts/LANES.tsv; routine still firing hourly, pause it [skip ci]
 - 2026-12-14T03:58:40Z h-keepiq-1 (cloud helper APP=keepiq H=1, clyde, routine trig_014kSKotjHVBWbSytnaum861) HALTED per HELPER-LANE.md halt 13 Dec; no WORKER=, no leases held, nothing unpushed, no work started; routine still firing, pause it [skip ci]
+- 2026-12-14T04:28:02Z integriq#4796 MERGED (pool cx-6 watch); drop its MERGE PLEASE. [skip ci]
