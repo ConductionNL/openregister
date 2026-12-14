@@ -1,1 +1,1 @@
-2026-12-14T05:26:22Z cb-7 portaliq#4516 now also has the role-change endpoint (MERGE PLEASE 49396e78); next: client-organisation-users invitation wiring
+2026-12-14T05:34:22Z cb-7 #4516 merged (REQ-COU-004); #4517 restore+maintenance-move pages MERGE PLEASE; next buildable: REQ-CES-013 overview tiles = new site widget (e.g. nlOwnTiles: per tile label/app:collection count via ownData.js, note, link, honest absence) registered in widgets/index.js+loaders.js+pageWidgetCatalogue, then tiles on both mijn sites; REQ-COU-003 waits on seat-limit QUESTION

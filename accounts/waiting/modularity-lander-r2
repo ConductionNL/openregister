@@ -1,2 +1,1 @@
-2026-12-14T05:26:35Z landing (land.sh squash-merges) refused by auto mode in pool sessions, as r1; waits on laptop/Ruben (cc-7)
-2026-12-14T05:26:05Z land.sh refused by auto mode in pool sessions (3 runs, not retried by cc-8); 180 open cloud/mod-U PRs queued; needs a session where landing is allowed (FOR-RUBEN 13 Dec)
+2026-12-14T05:29:38Z land.sh still refused by auto mode in pool sessions; 180 open cloud/mod-U* PRs queued (cb-7 recount); needs a session where landing is allowed
