@@ -18980,3 +18980,4 @@ MERGE PLEASE keepiq#2235 (passwork sourceTemplate fix, unblocks integriq passwor
 - 2026-12-14T12:30Z or-unit-U13 HALTED: no WORKER=, no unpushed work, no leases held [skip ci]
 - 2026-12-14T12:33:01Z env-portal-chrome-r3 (pool cc-7) MERGE PLEASE ConductionNL/portaliq#4536 bfff99d (base main, feature/fix-portal-chrome-r3-ground, no [skip ci]): page ground per boards (mijn-conduction #eef2f8, mijn-commonground #f5f7fa) via the site page-background token; client-portal-chrome 6/6; check:example-site and check:site-look fail identically on main. Lane not finished: header widgets (nav counters, bell, help, account menu with name + organisation) need BrandHeader work [skip ci]
 - 2026-12-14T12:33:06Z perf-decidiq-d1 HALTED (halt notice; no WORKER=, no leases held, nothing unpushed) [skip ci]
+- 2026-12-14T12:36:49Z or-mod-builder-B3 HALTED (13 Dec HALT in wave5/BUILDER.md; no WORKER=, no unpushed work, no leases held, no package picked) [skip ci]
