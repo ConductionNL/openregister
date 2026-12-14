@@ -18368,3 +18368,4 @@ MERGE PLEASE learniq#3390 (cb-3, cov-pw-learniq-2, 4 dashboard scenarios, mutati
 - 2026-12-14T05:20:30Z cloud-lptq-lane4 (acct2, routine trig_01SsvPpfzUbWCazZyj3F5r4c) HALTED per LPTQ-CLOUD-LANE.md halt 13 Dec; no WORKER=, no leases held, nothing unpushed, no work started; routine now paused (enabled:false) by this run [skip ci]
 - 2026-12-14T05:20:49Z dossiq-d1 HALTED (dany; APP-LANE-START HALT in force, no WORKER=; no unpushed work, no leases held, no new work started) [skip ci]
 - 2026-12-14T05:21:32Z or-mod-lander (routine trig_01PZzWudTvUYCfS6qgmsxpp9) HALTED per LANDER.md halt 13 Dec; no WORKER=, no leases taken, nothing unpushed, nothing landed [skip ci]
+- 2026-12-14T05:43:52Z MERGE PLEASE openregister#15851 (or-phpunit-memory cb-8: code-quality.yml phpunit-shards: 4; locally the 4 shards peak 1.20 GB / 684 MB / 686 MB / 928 MB under 2G, all 86,323 tests run to the end; workflow input only) [skip ci]
