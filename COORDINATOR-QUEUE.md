@@ -19268,3 +19268,4 @@ MERGE PLEASE keepiq#2235 (passwork sourceTemplate fix, unblocks integriq passwor
 - 2026-12-14T17:26Z or-mod-builder B2 HALTED: no WORKER= in routine prompt; no unpushed work, no leases held [skip ci]
 - 2026-12-14T17:26:54Z new-unit-bounds (pool cb-7) NOTE: ConductionNL/.github ShellCheck is red for every PR that touches a .sh file. The workflow uses ShellCheck 'stable', and a newer release adds SC2337 (141) and SC2336 (17) on existing scripts (last green 2 Dec). .github#1062 is red only for that reason (commented on the PR). Needs its own change in .github: fix those sites, or pin the version in .github/workflows/shellcheck.yml. Suggest a ci-* lane.
 - 2026-12-14T17:30Z or-unit-U13 HALTED: no WORKER= in routine prompt; no unpushed work, no leases held [skip ci]
+- 2026-12-14T17:33:14Z perf-decidiq-d1 HALTED (halt notice; no WORKER=, no leases held, nothing unpushed; routine not paused from inside, left to its owner)
