@@ -13,3 +13,6 @@ Stack proof repeated (NC34 sqlite, OR main, integriq main ff6ff5d, ci-seed green
 - consumer-management: the 24 uncovered are API/auth behaviour (Newman), except the subscriptions scenario whose test already exists but is marked test.fail (Product column shows an id, spec asks the name); its @e2e tag uses `consumer-s-` so gate-19 does not count it. Left as is: tagging an expected-failing test would inflate coverage.
 - idp-broker-configuration: 20 uncovered are login/stub-IdP/API behaviour, no UI page in the manifest.
 Next: fix the select-list defect in the app (then 3 modal scenarios become writable) or move the lane's remaining specs to Newman.
+
+## 2026-12-14T04:51:08Z cb-1 (pool) integriq#4831 open, MERGE PLEASE queued
+Three presence-only tests made real: synchronization-engine contracts-sub-page-mounts and logs-sub-page-mounts, rule-pipeline rule-detail-page-renders-for-an-existing-rule (now opens an existing rule, asserts its name). 3/3 green x2; rule detail and logs red under manifest mutants, contracts heading not manifest-driven. With integriq#4829 (source-management, 2 tests) all presence-only integriq tests of gate-19 are fixed except openconnector-frontend-vue-rewrite create-source-form (no-assertion). [skip ci]
