@@ -1,1 +1,1 @@
-2026-12-14T08:29:21Z waiting: 19 open changes, none buildable in the cloud (per-record-category-write 1.3 live only; rest as 06:22Z); re-check on new changes (cb-7)
+2026-12-14T11:33:09Z waiting: no new open changes since 08:29Z (openspec/changes count unchanged; only l10n/refactor commits) (cb-1)
