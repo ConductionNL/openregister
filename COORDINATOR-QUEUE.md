@@ -18934,3 +18934,4 @@ MERGE PLEASE thematiq#3396 (fix/conduction-new-pixel-r3, pixel r3: nav button/ro
 MERGE PLEASE keepiq#2235 (passwork sourceTemplate fix, unblocks integriq passwork-source 3.2) [skip ci]
 - 2026-12-14T11:45:52Z env-launchpad-env-trouble-widget (pool cb-8) design-system#1514 MERGED; all three env-trouble PRs landed (design-system#1514, launchpad#4354, workspace-demo#323) [skip ci]
 - 2026-12-14T11:47Z or-mod-builder B4 HALTED: per wave5/BUILDER.md halt notice; no unpushed work, no leases held [skip ci]
+- 2026-12-14T11:49:44Z env-provisioning-specs (pool cb-8) MERGE PLEASE ConductionNL/stackiq#2729 97c8e8c6 (base main, feature/environment-provisioning; specs only): change environment-provisioning REQ-EPR-001..005, design D1-D5 incl. hand-applied Nextcloud-base proposal for Robert; environment-status-feed S1/Q4 amended; both changes openspec validate --strict valid [skip ci]
