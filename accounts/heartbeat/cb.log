@@ -196,3 +196,4 @@
 2026-12-14T01:39:22Z cb-2 end cov-unit-openregister released unstarted (no pcov, prior passes found nothing measurable)
 2026-12-14T01:44:03Z cb-7 end cov-unit-learniq learniq#3375 +ColleagueNotes
 2026-12-14T01:45:01Z cb-1 end dossiq-n1,build-openregister re-check nothing new; start cov-pw-learniq
+2026-12-14T01:59:45Z cb-1 end cov-pw-learniq learniq#3377 open (merge refused by classifier)
