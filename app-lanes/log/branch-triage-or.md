@@ -1,0 +1,149 @@
+# branch-triage-or log
+2026-12-14 cc-6: scanned 143 branches (git cherry vs origin/main). 35 have no unique patch (all on main) and no open PR: delete candidates, NOT deleted (git push --delete got 403 from the proxy; gh api DELETE was refused by the auto-mode classifier).
+
+## delete candidates (fully on main)
+cloud/d06-aggregation-controller
+cloud/d06-contact-search
+cloud/d06-content-validator
+cloud/d06-dashboard-controller
+cloud/d06-json-scalar
+cloud/d06-nc-sender
+cloud/d06-subscription-mapper
+cloud/d06-threshold-listener
+cloud/d06-unsubscribe-headers
+cloud/d06-vector-storage
+cloud/d09-survivorship-date
+cloud/h02-anonymisation-plan
+cloud/k31-dialogs
+cloud/k39-table-states
+cloud/k41-tables
+cloud/m18-ctor
+cloud/n08-magic-sql
+cloud/perf-k2-list-facets-response-cache
+cloud/q08-wip
+cloud/q10-wip
+cloud/q17-flow-service
+cloud/q18-wide-entry
+cloud/q35-notification-ops
+cloud/q44-report-render-run
+cloud/q44-run-request-objects
+cloud/s10-files-units
+cloud/s29-delete-cascade
+cloud/s34-tree-catalog
+cloud/t09-notification-services
+cloud/t15-draft-expiry
+cloud/t17-zero-services
+cloud/t19-store-services
+cloud/t20-store
+cloud/v11-derived-groups
+cloud/v11-lapse-window
+
+## still have unique commits (need port or delete decision): branch commits uniq last-commit
+cloud/b-shillinq-or-create-keeps-stamped-fields 1 1 2026-12-08
+cloud/b12-read-cache-bundles 1 1 2026-11-07
+cloud/c02-kernel-context 2 2 2026-11-09
+cloud/c02-rbac-contracts 4 4 2026-11-09
+cloud/c02-service-contracts 4 4 2026-11-09
+cloud/c02-tenancy-audit-contracts 3 3 2026-11-09
+cloud/c03-webhook-interception-contract 1 1 2026-11-09
+cloud/c06-support-units 1 1 2026-11-10
+cloud/c09-search-contracts 3 2 2026-11-09
+cloud/c11-deep-link-registry-contract 1 1 2026-11-09
+cloud/c11-kernel-leaf-dtos 3 3 2026-11-09
+cloud/c11-mcp-tool-contracts 6 2 2026-11-09
+cloud/c15-batch-status 3 2 2026-11-09
+cloud/c17-action-auth-contract 3 2 2026-11-09
+cloud/c17-apphost-mcp-twig-contracts 3 2 2026-11-09
+cloud/c17-listener-repair-contracts 3 2 2026-11-09
+cloud/d02-link-pickers 2 1 2026-11-10
+cloud/d11-view-steps 13 13 2026-11-10
+cloud/e11-integration-providers 2 2 2026-11-08
+cloud/g03-agent-limits 4 4 2026-11-08
+cloud/h02-archival-methods 2 2 2026-11-08
+cloud/h03-wip 1 1 2026-11-08
+cloud/h18-wip-engine-ctors 1 1 2026-11-08
+cloud/h18-wip-timer-units 1 1 2026-11-08
+cloud/k01a1-contracts-1 2 2 2026-11-09
+cloud/k01a2-contracts-access 2 2 2026-11-09
+cloud/k01a2-contracts-core 2 2 2026-11-09
+cloud/k01a3-access-contracts 1 1 2026-11-09
+cloud/k01a3-entity-contracts 1 1 2026-11-09
+cloud/k01a3-service-contracts 2 2 2026-11-09
+cloud/k02a1-processes-contracts 2 2 2026-11-09
+cloud/k02a1-rules-contracts 1 1 2026-11-09
+cloud/k02a2-flow-party-contracts 2 1 2026-11-09
+cloud/k02a2-lifecycle-form-task-contracts 1 1 2026-11-09
+cloud/k02a3-calc-refresher-contract 1 1 2026-11-09
+cloud/k02a3-kernel-contracts 2 2 2026-11-09
+cloud/k02a3-party-contracts 1 1 2026-11-09
+cloud/k02a3-processes-contracts 2 2 2026-11-09
+cloud/k03coma-archival-edepot-gdpr 1 1 2026-11-09
+cloud/k03coma-audit-hardening 1 1 2026-11-09
+cloud/k03cona-access-contracts 1 1 2026-11-09
+cloud/k03cona-config-contracts 1 1 2026-11-09
+cloud/k03inta-credential-contracts 2 1 2026-11-09
+cloud/k03inta-integration-contracts 1 1 2026-11-09
+cloud/k06-event-read-interfaces 4 3 2026-11-09
+cloud/k13-phpmd-coupling 1 1 2026-11-09
+cloud/k13-phpmd-coupling-main 1 1 2026-11-09
+cloud/k16-render-mappers-dup 2 2 2026-11-09
+cloud/k23-edepot-phpmd 1 1 2026-11-09
+cloud/k27-condition-matcher-coupling 1 1 2026-11-09
+cloud/k29-schema-interfacing 2 1 2026-11-09
+cloud/k30-work 12 2 2026-11-09
+cloud/k34-delete-view-spec-fix 2 2 2026-11-09
+cloud/k34-followup-fixes 3 3 2026-11-09
+cloud/k34-list-loading-spec-fix 1 1 2026-11-09
+cloud/k34-schema-relation-golden-fix 2 2 2026-11-09
+cloud/k35-live-spec 1 1 2026-11-09
+cloud/k35-object-details-format 2 2 2026-11-09
+cloud/k36-dialogs 16 14 2026-11-09
+cloud/k40-labeled-select 4 1 2026-11-09
+cloud/k40-page-shell 2 1 2026-11-09
+cloud/m08-chunk-batch 1 1 2026-11-09
+cloud/m29-flow-actions-auth 1 1 2026-11-09
+cloud/mod-U03-complexity-leafdesc-webhook-exampleset 1 1 2026-12-12
+cloud/mod-U04-credential-broker-services 1 1 2026-12-12
+cloud/mod-U04-event-credential-param-objects 1 1 2026-12-12
+cloud/mod-U04-interfacing-credential-mcptool-fileservice 1 1 2026-12-13
+cloud/mod-U13-detector-register-params 1 1 2026-12-12
+cloud/mod-X93-translation-store 1 1 2026-12-10
+cloud/n08-fix-records-queries 1 1 2026-11-09
+cloud/n19-fix-oas-response-repair 1 1 2026-11-09
+cloud/or-05-notes-for-named-groups 1 1 2026-12-05
+cloud/or-issues-26-docs 1 1 2026-12-08
+cloud/osh-dependency-scope 1 1 2026-11-10
+cloud/perf-2-active-organisation-parallel 1 1 2026-11-25
+cloud/perf-2-mdi-lazy-catalogue 1 1 2026-11-25
+cloud/perf-k2-dashboard-grid-at-once 1 1 2026-11-29
+cloud/perf-k2-packet-size-on-first-bulk 1 1 2026-11-29
+cloud/perf-k2-registers-first-paint 1 1 2026-11-28
+cloud/pipelinq-1-nc-note-source 2 2 2026-12-03
+cloud/q07-identifier-push-runs 9 8 2026-11-09
+cloud/q07-proxy-merge-flow-runs 5 4 2026-11-09
+cloud/q07-save-listener-runs 9 8 2026-11-09
+cloud/q07-schema-service-runs 7 6 2026-11-09
+cloud/q08-matrix 7 6 2026-11-09
+cloud/q13-action-gate 3 3 2026-11-09
+cloud/q26-tokenset-aggregate 3 2 2026-11-09
+cloud/q27-linked-entity 1 1 2026-11-09
+cloud/q39-concept-repository-catalog 3 1 2026-11-09
+cloud/r03-wip 2 2 2026-11-09
+cloud/r11-more-job-runtimes 2 1 2026-11-09
+cloud/r11-tenant-records 2 1 2026-11-09
+cloud/r11-wip-integration 9 2 2026-11-09
+cloud/r15-linked-app-access 1 1 2026-11-09
+cloud/r18-calculation-units 8 1 2026-11-09
+cloud/r38-ctors 3 3 2026-11-09
+cloud/r38-interfacing 3 3 2026-11-09
+cloud/r38-toolgrantset 2 2 2026-11-09
+cloud/s06-search-scope 5 4 2026-11-09
+cloud/t01-ncsender-ctor 2 1 2026-11-10
+cloud/t04-wip 1 1 2026-11-09
+cloud/t14-handoff-routes 1 1 2026-11-10
+cloud/t17-talk-gateway-linkage-fix 1 1 2026-11-09
+cloud/t35-weak-guards 11 11 2026-11-09
+cloud/u04b-aggregation-create-stacked 4 1 2026-11-10
+cloud/v01-integration 10 1 2026-11-10
+cloud/v07-provider-set 1 1 2026-11-10
+cloud/v09-small-units 1 1 2026-11-10

@@ -606,5 +606,6 @@
 2026-12-14T12:02:50Z cc-5 start
 2026-12-14T12:03:43Z cc-5 end dossiq-n1 own scope empty, nothing built
 2026-12-14T12:09:54Z cc-6 start
+2026-12-14T12:23:28Z cc-6 end branch-triage-or deletion blocked, list logged
 2026-12-14T12:16:48Z cc-7 start
 2026-12-14T12:23:58Z cc-7 end merge-a VERIFIED 6 integriq dependabot bumps, closed integriq#4783
