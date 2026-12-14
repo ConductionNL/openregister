@@ -549,3 +549,9 @@
 2026-12-14T10:16:40Z cc-7 start
 2026-12-14T10:18:00Z cc-7 end merge-b VERIFIED pipelinq#5215 #5216
 2026-12-14T10:19:20Z cc-6 start (second lane, same)
+2026-12-14T10:20:31Z cc-7 end merge-a VERIFIED 4 PRs
+2026-12-14T10:24:01Z cc-8 start
+2026-12-14T10:24:30Z cc-8 end build-decidiq still waiting on tag
+2026-12-14T10:24:45Z cc-8 end build-learniq still waiting on tag
+2026-12-14T10:25:07Z cc-8 end movie-lane-mov nothing due
+2026-12-14T10:25:28Z cc-8 end perf-dossiq-n1 waiting on openregister#15844
