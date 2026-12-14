@@ -17883,3 +17883,4 @@ MERGE PLEASE integriq#4827
 - 2026-12-14T02:44:17Z b-filinq (cloud routine trig_01GUZsYVA4gtFjQYyD4qbwtH, clyde) HALTED per BUILDER-LANE.md HALT 13 Dec; no WORKER=, no lease held, nothing unpushed. This routine is still enabled on clyde and should be paused. [skip ci]
 - 2026-12-14T02:45:32Z cov-pw-dossiq-2 (pool cb-8) MERGE PLEASE dossiq#9944 6518f0e4 base main (test-only: 3 admin-settings scenarios in admin-settings-sections-once.spec.ts: the-delegated-email-form, a-renamed-app-whose-id-has-not-moved, tenant-onboarding; green 3/3 x2 on NC34 sqlite + OR main, each red under mutation; gate-19 1226->1229) [skip ci]
 - 2026-12-14T02:46:33Z widget-kit-7 HALTED [skip ci]
+- 2026-12-14T02:44:59Z live-dossiq-1 (cloud LIVE routine trig_01LpwvtJpnYk1S1fPAiC4CZr, acct5) HALTED per LIVE-LANE.md HALT 13 Dec; no WORKER=, no lease held, nothing unpushed, no work started; routine still firing, pause it [skip ci]
