@@ -48,6 +48,41 @@ class DmnExportSchemaTest extends TestCase {
 	}//end schema()
 
 	/**
+	 * Resolve external entities to the vendored schema files only.
+	 *
+	 * Nextcloud's bootstrap installs an entity loader that returns null for
+	 * everything, so under the server (CI) even DMN13.xsd itself and its
+	 * xsd:import of DMNDI13.xsd / DI.xsd / DC.xsd fail to load. This loader
+	 * serves those four files from schema/ and refuses everything else, so no
+	 * resolution ever touches the network.
+	 *
+	 * @return callable(): void Puts the previous loader back.
+	 */
+	private static function resolveVendoredSchemasOnly(): callable {
+		$previous = null;
+		if (function_exists('libxml_get_external_entity_loader') === true) {
+			$previous = libxml_get_external_entity_loader();
+		}
+
+		libxml_set_external_entity_loader(
+			static function (?string $publicId, string $systemId, array $context): ?string {
+				$path = parse_url($systemId, PHP_URL_PATH);
+				$name = basename(is_string($path) === true ? $path : $systemId);
+				if (array_key_exists($name, self::CHECKSUMS) === true) {
+					return self::schema(name: $name);
+				}
+
+				return null;
+			}
+		);
+
+		return static function () use ($previous): void {
+			libxml_set_external_entity_loader($previous);
+		};
+
+	}//end resolveVendoredSchemasOnly()
+
+	/**
 	 * The schema set on disk is the one the provenance note names.
 	 *
 	 * @return void
@@ -73,7 +108,13 @@ class DmnExportSchemaTest extends TestCase {
 
 		$previous = libxml_use_internal_errors(true);
 		libxml_clear_errors();
-		$valid  = $doc->schemaValidate(self::schema(name: 'DMN13.xsd'), LIBXML_NONET);
+		$restore = self::resolveVendoredSchemasOnly();
+		try {
+			$valid = $doc->schemaValidate(self::schema(name: 'DMN13.xsd'), LIBXML_NONET);
+		} finally {
+			$restore();
+		}
+
 		$errors = array_map(static fn ($error): string => trim($error->message) . ' (line ' . $error->line . ')', libxml_get_errors());
 		libxml_clear_errors();
 		libxml_use_internal_errors($previous);
