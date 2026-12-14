@@ -282,9 +282,11 @@ class SaveObjectSystemOwnerTest extends TestCase {
 		return $method->invoke(
 			$this->handler,
 			$entity,
-			new Schema(),
-			new ObjectPayload(data: ['title' => 'Federated addition'], selfData: $selfData),
-			$flags
+			new \OCA\OpenRegister\Service\Object\SaveObject\ObjectCreation(
+				schema: new Schema(),
+				payload: new ObjectPayload(data: ['title' => 'Federated addition'], selfData: $selfData),
+				flags: $flags
+			)
 		);
 	}//end prepareSessionlessCreate()
 

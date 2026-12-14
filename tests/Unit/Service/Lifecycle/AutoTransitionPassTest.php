@@ -34,6 +34,7 @@ use OCA\OpenRegister\Service\Lifecycle\AutoTransitionSubject;
 use OCA\OpenRegister\Service\Lifecycle\AutoTransitionPass;
 use OCA\OpenRegister\Service\Lifecycle\CarriedLineage;
 use OCA\OpenRegister\Service\Lifecycle\AutoTransitionRunner;
+use OCA\OpenRegister\Tests\Support\FunctionShadow;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
@@ -439,6 +440,40 @@ class AutoTransitionPassTest extends TestCase {
 		$this->assertTrue($this->lastQueueOnly, 'It must be routed to the job, whatever its declared mode.');
 		$this->assertSame('stap-1', $this->state['obj-1'], 'Nothing is applied in the request.');
 	}//end testAMoveRecordedOutsideAnyBoundaryIsQueuedNotApplied()
+
+	/**
+	 * Several moves recorded outside a boundary hook ONE end-of-request flush,
+	 * not one per recorded object, and that hook queues the moves.
+	 *
+	 * @return void
+	 */
+	public function testMovesRecordedOutsideABoundaryHookOneFlush(): void {
+		$this->wireStateMachine();
+		$this->state['obj-1'] = 'stap-1';
+		$this->moves = ['stap-1' => 'stap-2'];
+		$hooks = [];
+		FunctionShadow::override(
+			'register_shutdown_function',
+			static function (array $args, callable $real) use (&$hooks): void {
+				$hooks[] = $args[0];
+			}
+		);
+
+		try {
+			$this->pass->record(ref: new ObjectRef(register: '1', schema: '2', id: 'obj-1'), previous: []);
+			$this->pass->record(ref: new ObjectRef(register: '1', schema: '2', id: 'obj-1'), previous: []);
+		} finally {
+			FunctionShadow::reset();
+		}
+
+		$this->assertCount(1, $hooks);
+		$this->assertSame([], $this->fired, 'Recording alone must apply nothing.');
+
+		($hooks[0])();
+
+		$this->assertSame(['naar-stap-2'], $this->fired);
+		$this->assertTrue($this->lastQueueOnly);
+	}//end testMovesRecordedOutsideABoundaryHookOneFlush()
 
 	/**
 	 * @return void

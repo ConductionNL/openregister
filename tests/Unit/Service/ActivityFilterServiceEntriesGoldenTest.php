@@ -30,7 +30,7 @@ namespace OCA\OpenRegister\Tests\Unit\Service;
 // phpcs:disable CustomSniffs.Functions.NamedParameters.RequireNamedParameters -- PHPUnit positional assertions.
 
 use OCA\OpenRegister\Service\ActivityFilter;
-use OCA\OpenRegister\Service\ActivityEntriesOptions;
+use OCA\OpenRegister\Kernel\Contracts\Notifications\ActivityEntriesOptions;
 use OCA\OpenRegister\Service\ActivityFilterService;
 use OCP\IUserSession;
 use OCA\OpenRegister\Service\LinkServiceRuntime;

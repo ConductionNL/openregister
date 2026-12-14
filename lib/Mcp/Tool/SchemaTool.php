@@ -248,24 +248,51 @@ class SchemaTool extends AbstractTool {
 		$schema = $this->schemaMapper->find(id: $id);
 
 		return $this->formatSuccess(
-			data: [
-				'id' => $schema->getId(),
-				'uuid' => $schema->getUuid(),
-				'title' => $schema->getTitle(),
-				'description' => $schema->getDescription(),
-				'version' => $schema->getVersion(),
-				'properties' => $schema->getProperties(),
-				'required' => $schema->getRequired(),
-				'allOf' => $schema->getAllOf(),
-				'oneOf' => $schema->getOneOf(),
-				'anyOf' => $schema->getAnyOf(),
-				'organisation' => $schema->getOrganisation(),
-				'created' => $schema->getCreated()?->format('Y-m-d H:i:s'),
-				'updated' => $schema->getUpdated()?->format('Y-m-d H:i:s'),
-			],
+			data: array_merge(self::identityOf(schema: $schema), self::definitionOf(schema: $schema)),
 			message: 'Schema retrieved successfully'
 		);
 	}//end getSchema()
+
+	/**
+	 * A schema's ids, title, description and version, as get_schema answers them.
+	 *
+	 * @param Schema $schema The schema.
+	 *
+	 * @return array<string, mixed>
+	 *
+	 * @spec openspec/specs/object-lifecycle/spec.md
+	 */
+	private static function identityOf(Schema $schema): array {
+		return [
+			'id' => $schema->getId(),
+			'uuid' => $schema->getUuid(),
+			'title' => $schema->getTitle(),
+			'description' => $schema->getDescription(),
+			'version' => $schema->getVersion(),
+		];
+	}//end identityOf()
+
+	/**
+	 * A schema's definition, organisation and timestamps, as get_schema answers them.
+	 *
+	 * @param Schema $schema The schema.
+	 *
+	 * @return array<string, mixed>
+	 *
+	 * @spec openspec/specs/object-lifecycle/spec.md
+	 */
+	private static function definitionOf(Schema $schema): array {
+		return [
+			'properties' => $schema->getProperties(),
+			'required' => $schema->getRequired(),
+			'allOf' => $schema->getAllOf(),
+			'oneOf' => $schema->getOneOf(),
+			'anyOf' => $schema->getAnyOf(),
+			'organisation' => $schema->getOrganisation(),
+			'created' => $schema->getCreated()?->format('Y-m-d H:i:s'),
+			'updated' => $schema->getUpdated()?->format('Y-m-d H:i:s'),
+		];
+	}//end definitionOf()
 
 	/**
 	 * Create a new schema
@@ -353,16 +380,31 @@ class SchemaTool extends AbstractTool {
 		}
 
 		$schema = $this->schemaMapper->update(entity: $schema);
-
-		if ($changeSet !== null) {
-			$this->schemaVersioning?->recordChange(
-				schemaId: (int)$schema->getId(),
-				record: new SchemaChangeRecord(changeSet: $changeSet, acknowledged: false, version: $schema->getVersion(), origin: 'agent tool')
-			);
-		}
+		$this->recordAgentChange(schema: $schema, changeSet: $changeSet);
 
 		return $this->writtenResult(schema: $schema, message: 'Schema updated successfully');
 	}//end applyUpdate()
+
+	/**
+	 * Record a classified definition change on the updated schema's history.
+	 *
+	 * @param Schema               $schema    The schema as stored after the update.
+	 * @param SchemaChangeSet|null $changeSet The change set, or null when nothing was classified.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/schema-migration/spec.md
+	 */
+	private function recordAgentChange(Schema $schema, ?SchemaChangeSet $changeSet): void {
+		if ($changeSet === null) {
+			return;
+		}
+
+		$this->schemaVersioning?->recordChange(
+			schemaId: (int)$schema->getId(),
+			record: new SchemaChangeRecord(changeSet: $changeSet, acknowledged: false, version: $schema->getVersion(), origin: 'agent tool')
+		);
+	}//end recordAgentChange()
 
 	/**
 	 * Classify a definition change against the stored schema and bump its version.
@@ -386,12 +428,7 @@ class SchemaTool extends AbstractTool {
 
 		$changeSet = $this->schemaVersioning->classify(
 			existing: $schema,
-			incoming: new IncomingDefinition(
-				definition: [
-					'properties' => ($properties ?? $schema->getProperties()),
-					'required' => ($required ?? $schema->getRequired()),
-				]
-			)
+			incoming: self::incomingDefinition(schema: $schema, changes: $changes)
 		);
 		if ($changeSet->hasChanges() === true) {
 			$schema->setVersion($this->schemaVersioning->nextVersion(existing: $schema, changeSet: $changeSet));
@@ -399,6 +436,25 @@ class SchemaTool extends AbstractTool {
 
 		return $changeSet;
 	}//end classifyAndBump()
+
+	/**
+	 * The definition an update brings: its properties and required list, the stored ones where it keeps them.
+	 *
+	 * @param Schema                    $schema  The stored schema, not yet changed.
+	 * @param array<string, mixed|null> $changes The new `properties` and `required`, each null to keep it.
+	 *
+	 * @return IncomingDefinition
+	 *
+	 * @spec openspec/specs/schema-migration/spec.md
+	 */
+	private static function incomingDefinition(Schema $schema, array $changes): IncomingDefinition {
+		return new IncomingDefinition(
+			definition: [
+				'properties' => ($changes['properties'] ?? $schema->getProperties()),
+				'required' => ($changes['required'] ?? $schema->getRequired()),
+			]
+		);
+	}//end incomingDefinition()
 
 	/**
 	 * Delete a schema

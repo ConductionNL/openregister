@@ -126,6 +126,13 @@ class SelectiveImportTest extends TestCase {
 	private \Closure $onImport;
 
 	/**
+	 * Extra rows the import returns under `registers`, after the registers it imported.
+	 *
+	 * @var array<int, mixed>
+	 */
+	private array $extraRegisterRows = [];
+
+	/**
 	 * The configuration mapper double.
 	 *
 	 * @var ConfigurationMapper&MockObject
@@ -215,6 +222,7 @@ class SelectiveImportTest extends TestCase {
 					$result['objects'][] = $object;
 				}
 
+				array_push($result['registers'], ...$this->extraRegisterRows);
 				return $result;
 			}
 		);
@@ -408,4 +416,20 @@ class SelectiveImportTest extends TestCase {
 		$this->assertSame(['schemas' => [['slug' => 'case', 'paths' => ['authorization']]]], $result['keptLocal'], 'an earlier import is not reported');
 		$this->assertSame(['take', 'import', 'take'], $this->steps, 'the list is emptied before the import and read after it');
 	}//end testTheReimportReportsWhatTheGuardKeptLocal()
+	/**
+	 * Only saved entities are tracked: a row that is not an entity, one without
+	 * an id and an id already tracked add nothing.
+	 *
+	 * @return void
+	 */
+	public function testOnlyNewSavedEntitiesAreTracked(): void {
+		$this->configuration->setRegisters([10]);
+		$this->extraRegisterRows = [['id' => 99], new Register(), 'demo'];
+
+		$this->service([self::remote()])->importConfigurationWithSelection(configuration: $this->configuration, selection: []);
+
+		$this->assertSame([10], $this->configuration->getRegisters());
+		$this->assertSame([5, 11, 12], $this->configuration->getSchemas());
+
+	}//end testOnlyNewSavedEntitiesAreTracked()
 }//end class

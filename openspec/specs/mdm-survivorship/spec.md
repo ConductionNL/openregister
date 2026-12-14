@@ -71,7 +71,6 @@ malformed record or override entry is skipped.
 - **WHEN** the override map holds a value for an attribute that a `gold` source would otherwise win
 - **THEN** the golden record for that attribute MUST hold the override value
 - **AND** the provenance entry MUST be marked a manual override recording the actor (and rationale when supplied), not a trust tier
-- @e2e exclude resolver rule; the screen that sets an override is the 'Setting an override recomputes the golden record' scenario; asserted by SurvivorshipResolverTest::testOverrideWinsOverTheTierSelectedValue
 
 #### Scenario: Override populates an attribute no source supplies
 - **WHEN** the override map holds a value for an attribute that no linked source supplies

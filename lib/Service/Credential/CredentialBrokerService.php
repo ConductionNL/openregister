@@ -108,6 +108,10 @@ use RuntimeException;
  *   is deliberately decomposed into small single-purpose guard methods so each
  *   security decision is independently auditable; the aggregate weighted method
  *   count is a by-product of that decomposition, not of tangled logic.
+ * @SuppressWarnings(PHPMD.TooManyPublicMethods)     Every public method is one operation of
+ *   CredentialBrokerInterface (or the field-aware/background sibling of one). rewriteInjectable()
+ *   took the count past ten; it must run behind the same private guards as resolveInjectableFor(),
+ *   so moving it to another class would mean exposing those guards.
  *
  * @spec openspec/specs/credential-broker/spec.md
  */
@@ -459,7 +463,7 @@ class CredentialBrokerService implements CredentialBrokerInterface {
 			$this->deny(reason: 'client-credentials provider has no usable token exchange', credentialId: $run->credentialId);
 		}
 
-		$secret = $this->sources->credentialStore->get($run->credentialId, $run->scope);
+		$secret = $this->secretOf(credentialId: $run->credentialId, scope: $run->scope, data: $run->data);
 		if ($secret === null || $secret === '') {
 			$this->deny(reason: 'no client secret stored for credential', credentialId: $run->credentialId);
 		}
@@ -499,7 +503,7 @@ class CredentialBrokerService implements CredentialBrokerInterface {
 		$clientId = trim((string)($run->data['clientId'] ?? ''));
 		$store    = $this->sources->credentialStore;
 		if ($clientId === '' && $store instanceof CredentialFieldReader) {
-			$fields   = ($store->getFields($run->credentialId, $run->scope) ?? []);
+			$fields   = ($this->fieldsOf(credentialId: $run->credentialId, scope: $run->scope, data: $run->data) ?? []);
 			$clientId = trim((string)($fields[CredentialFieldReader::FIELD_LOGIN]['value'] ?? ''));
 		}
 
@@ -668,6 +672,53 @@ class CredentialBrokerService implements CredentialBrokerInterface {
 	}//end resolveInjectableFor()
 
 	/**
+	 * Replace the stored secret of an inject-only credential under the same id.
+	 *
+	 * Behind the same two guards as {@see resolveInjectableFor()}: an app that may read the
+	 * secret may write over it the value its upstream handed back (a refreshed session
+	 * token). Nothing else on the credential changes. Only a plain inject-only secret is
+	 * rewritten: a proxy credential, a token set or client secret, an outside-vault login
+	 * and a GitHub App key are refused. TRUSTED IN-PROCESS PATH only, like the read: this
+	 * method is not HTTP-routed.
+	 *
+	 * @param InjectableSecretRequest $request The credential, the calling app and the identities a sessionless caller asserts.
+	 * @param string                  $secret  The new secret.
+	 *
+	 * @return void
+	 *
+	 * @throws CredentialAccessDeniedException When a guard refuses, the credential is not a plain inject-only secret, or the write is refused.
+	 *
+	 * @spec openspec/specs/credential-broker/spec.md#requirement-an-allowed-app-rewrites-an-inject-only-secret-in-place
+	 */
+	public function rewriteInjectable(InjectableSecretRequest $request, #[\SensitiveParameter] string $secret): void {
+		$credential = $this->loadAdmittedCredential(
+			credentialId: $request->credentialId,
+			actingUserId: $request->actingUserId,
+			actingOrganisationId: $request->actingOrganisationId
+		);
+		$data = $credential->jsonSerialize();
+		$this->assertAppAllowed(data: $data, appId: $request->appId, credentialId: $request->credentialId);
+
+		$provider = $this->resolveProvider(data: $data, credentialId: $request->credentialId);
+		$kind     = $this->kindOf(provider: $provider);
+		$plain    = $this->isInjectOnly(provider: $provider);
+		$writer   = $this->outbound->secretWriter;
+		if ($plain === false || $writer === null || in_array($kind, [self::KIND_OUTSIDE_VAULT, self::KIND_GITHUB_APP], true) === true
+			|| $this->secretStaysInside(kind: $kind) === true
+		) {
+			$this->deny(reason: 'only a plain inject-only secret is rewritten in place', credentialId: $request->credentialId);
+		}
+
+		$writer->write(
+			uuid: (string)$credential->getUuid(),
+			secret: $secret,
+			scope: $this->scopeOf(data: $data),
+			owner: (string)($data['owner'] ?? ($data['@self']['owner'] ?? ''))
+		);
+		$this->outbound->logger->info('[CredentialBroker] secret rewritten in place by ' . $request->appId . ': ' . $request->credentialId);
+	}//end rewriteInjectable()
+
+	/**
 	 * Resolve every field of an inject-only credential, each with its sensitivity (#4009).
 	 *
 	 * The field-aware sibling of {@see resolveInjectableFor()}, behind the same two guards
@@ -718,10 +769,8 @@ class CredentialBrokerService implements CredentialBrokerInterface {
 			return null;
 		}
 
-		// answersOneField() answered false, so the store reads fields.
-		$store = $this->sources->credentialStore;
-		assert($store instanceof CredentialFieldReader);
-		$fields = $store->getFields($request->credentialId, $this->scopeOf(data: $data));
+		// AnswersOneField() answered false, so the store reads fields.
+		$fields = $this->fieldsOf(credentialId: $request->credentialId, scope: $this->scopeOf(data: $data), data: $data);
 		if ($fields === null || $fields === []) {
 			$this->deny(reason: 'no secret stored for inject-only credential', credentialId: $request->credentialId);
 		}
@@ -811,6 +860,53 @@ class CredentialBrokerService implements CredentialBrokerInterface {
 	}//end injectableSecret()
 
 	/**
+	 * The stored secret of an admitted credential.
+	 *
+	 * A personal secret sits in its OWNER's vault. A call admitted through a share runs
+	 * as the recipient, so a store keyed by user is asked for the owner's entry; a store
+	 * keyed by credential alone answers the plain read. Only called after admission.
+	 *
+	 * @param string               $credentialId The credential uuid.
+	 * @param string               $scope        The credential scope.
+	 * @param array<string, mixed> $data         The admitted credential's data.
+	 *
+	 * @return string|null The secret, or null when nothing is stored.
+	 */
+	private function secretOf(string $credentialId, string $scope, array $data): ?string {
+		$store = $this->sources->credentialStore;
+		$owner = (string)($data['owner'] ?? ($data['@self']['owner'] ?? ''));
+		if ($scope !== self::SCOPE_ORGANISATION && $owner !== '' && $store instanceof OwnerVaultSecretReader) {
+			return $store->getForOwner(uuid: $credentialId, ownerUid: $owner);
+		}
+
+		return $store->get($credentialId, $scope);
+	}//end secretOf()
+
+	/**
+	 * The stored fields of an admitted credential, read like secretOf(): a personal
+	 * credential's from its owner's vault where the store keys by user.
+	 *
+	 * @param string               $credentialId The credential uuid.
+	 * @param string               $scope        The credential scope.
+	 * @param array<string, mixed> $data         The admitted credential's data.
+	 *
+	 * @return array<string, array{value: string, secret: bool}>|null The fields, or null when nothing is stored.
+	 */
+	private function fieldsOf(string $credentialId, string $scope, array $data): ?array {
+		$store = $this->sources->credentialStore;
+		$owner = (string)($data['owner'] ?? ($data['@self']['owner'] ?? ''));
+		if ($scope !== self::SCOPE_ORGANISATION && $owner !== '' && $store instanceof OwnerVaultSecretReader) {
+			return $store->getFieldsForOwner(uuid: $credentialId, ownerUid: $owner);
+		}
+
+		if ($store instanceof CredentialFieldReader === false) {
+			return null;
+		}
+
+		return $store->getFields($credentialId, $scope);
+	}//end fieldsOf()
+
+	/**
 	 * The secret as held: read from the outside vault for an outside credential, else from the custody leaf.
 	 *
 	 * @param array<string, mixed> $data         The admitted credential's data.
@@ -823,7 +919,7 @@ class CredentialBrokerService implements CredentialBrokerInterface {
 			return $this->outsideSecret(data: $data, credentialId: $credentialId);
 		}
 
-		$secret = $this->sources->credentialStore->get($credentialId, $this->scopeOf(data: $data));
+		$secret = $this->secretOf(credentialId: $credentialId, scope: $this->scopeOf(data: $data), data: $data);
 		if ($secret === null) {
 			return null;
 		}
@@ -1843,7 +1939,7 @@ class CredentialBrokerService implements CredentialBrokerInterface {
 		}
 
 		if ($this->kindOf(provider: $provider) !== self::KIND_OAUTH2_SET) {
-			$secret = $this->sources->credentialStore->get($credentialId, $scope);
+			$secret = $this->secretOf(credentialId: $credentialId, scope: $scope, data: $data);
 			if ($secret === null) {
 				$this->deny(reason: 'no secret stored for credential', credentialId: $credentialId);
 			}

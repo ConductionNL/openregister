@@ -265,6 +265,22 @@ class NotificationPreferenceServiceTest extends TestCase {
 	}//end testGetEffectiveForUserListsMemberOrganisationsOnly()
 
 	/**
+	 * A reader who belongs to no organisation gets only the active organisation's
+	 * schemas: the unscoped read is not consulted, so even an unowned row stays out.
+	 *
+	 * @return void
+	 */
+	public function testGetEffectiveForUserWithoutMembershipsListsTheActiveRowsOnly(): void {
+		$own = $this->heldSchema(id: 1, slug: 'lead', organisation: 'org-default', key: 'newLead');
+		$unowned = $this->heldSchema(id: 2, slug: 'shared', organisation: null, key: 'sharedThing');
+		$service = $this->serviceForMember(active: [$own], all: [$own, $unowned], members: []);
+
+		$entries = $service->getEffectiveForUser('daan');
+
+		$this->assertSame(['newLead'], array_column($entries, 'notification'));
+	}//end testGetEffectiveForUserWithoutMembershipsListsTheActiveRowsOnly()
+
+	/**
 	 * Without a membership reader the list stays the active organisation's.
 	 *
 	 * @return void

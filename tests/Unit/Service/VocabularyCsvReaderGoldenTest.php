@@ -14,6 +14,7 @@ namespace OCA\OpenRegister\Tests\Unit\Service;
 
 use InvalidArgumentException;
 use OCA\OpenRegister\Service\VocabularyCsvReader;
+use OCA\OpenRegister\Tests\Support\FunctionShadow;
 use PHPUnit\Framework\TestCase;
 use TypeError;
 
@@ -29,6 +30,7 @@ final class VocabularyCsvReaderGoldenTest extends TestCase {
 	private array $files = [];
 
 	protected function tearDown(): void {
+		FunctionShadow::reset();
 		foreach ($this->files as $file) {
 			@unlink($file);
 		}
@@ -138,6 +140,15 @@ final class VocabularyCsvReaderGoldenTest extends TestCase {
 		$this->expectException(InvalidArgumentException::class);
 		$this->expectExceptionMessage('CSV value-list file not found: ' . $missing);
 		(new VocabularyCsvReader())->conceptNodes($missing);
+	}
+
+	public function testAFileThatCannotBeOpenedIsRefused(): void {
+		// Present but unopenable (permissions, a lock): refused by name, not read as empty.
+		$file = $this->csv("uri,notation\n");
+		FunctionShadow::override('fopen', static fn (array $args, callable $real): bool => false);
+		$this->expectException(InvalidArgumentException::class);
+		$this->expectExceptionMessage('Unable to open CSV value-list file: ' . $file);
+		(new VocabularyCsvReader())->conceptNodes($file);
 	}
 
 	public function testDirectoryIsRefusedAsMissing(): void {

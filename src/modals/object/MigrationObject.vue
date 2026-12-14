@@ -467,6 +467,16 @@ async function postMigration(request) {
 	return result
 }
 
+/**
+ * Per wizard step, whether it is complete so "next" may leave it: step 1
+ * needs a selection, step 2 a target register and schema. The mapping step
+ * (3) and the report (4) have no "next".
+ */
+const STEP_COMPLETE = {
+	1: (vm) => vm.selectedObjects.length > 0,
+	2: (vm) => Boolean(vm.targetRegister && vm.targetSchema),
+}
+
 export default {
 	name: 'MigrationObject',
 	components: {
@@ -590,10 +600,9 @@ export default {
 		 * @spec exclude Wizard forward-navigation guard across migration steps; UI step plumbing.
 		 */
 		nextStep() {
-			if (this.step === 1 && this.selectedObjects.length > 0) {
-				this.step = 2
-			} else if (this.step === 2 && this.targetRegister && this.targetSchema) {
-				this.step = 3
+			const canLeave = STEP_COMPLETE[this.step]
+			if (canLeave && canLeave(this)) {
+				this.step++
 			}
 		},
 
@@ -699,7 +708,15 @@ export default {
 
 			// Make sure our mapping is up to date before sending
 			this.convertUIToMapping()
+			await this.submitMigration()
+		},
 
+		/**
+		 * Send the migration and show its report, or the failure.
+		 *
+		 * @return {Promise<void>}
+		 */
+		async submitMigration() {
 			this.loading = true
 			try {
 				this.migrationResult = await postMigration(this.migrationRequest())

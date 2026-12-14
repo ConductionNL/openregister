@@ -72,6 +72,7 @@ use RuntimeException;
  * @uses \OCA\OpenRegister\Event\EntityRelationDecisionUpdatedEvent
  * @uses \OCA\OpenRegister\Db\Flow\FlowSelection
  * @uses \OCA\OpenRegister\Service\Flow\FlowPublishOptions
+ * @uses   \OCA\OpenRegister\Db\AuditTrail\AuditedChangeDetails
  */
 class KernelContractMethodsDirectTest extends TestCase {
 

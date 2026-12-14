@@ -34,6 +34,7 @@ final class PropertyDefaultsNoPropertiesTest extends TestCase {
 	public function testASchemaObjectWithoutAPropertiesMapFillsNothing(): void {
 		$schema = $this->createMock(Schema::class);
 		$schema->method('getSchemaObject')->willReturn((object) ['type' => 'object', 'properties' => 'none']);
+		$schema->method('getSchemaArray')->willReturn(['type' => 'object', 'properties' => 'none']);
 		$hydration = $this->createMock(MetadataHydrationHandler::class);
 		$hydration->expects($this->never())->method($this->anything());
 

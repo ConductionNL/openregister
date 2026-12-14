@@ -69,6 +69,16 @@ class AnonymisationBackendService implements AnonymisationBackendServiceInterfac
 	private const EXAPP_LIGHT = 'openanonymiser_light';
 
 	/**
+	 * AppAPI's PublicFunctions class, named as a string: AppAPI is an optional app.
+	 */
+	private const APPAPI_PUBLIC_FUNCTIONS = 'OCA\\AppAPI\\PublicFunctions';
+
+	/**
+	 * Probe errors under which an installed OpenAnonymiser ExApp still counts as configured.
+	 */
+	private const EXAPP_CONFIGURED_ERRORS = [null, ProbeResult::ERROR_HTTP_5XX, ProbeResult::ERROR_HTTP_4XX];
+
+	/**
 	 * The cached probe result of each backend.
 	 *
 	 * @var ProbeResultCache
@@ -341,21 +351,30 @@ class AnonymisationBackendService implements AnonymisationBackendServiceInterfac
 	 * @return ProbeResult The fresh probe result.
 	 */
 	private function freshProbe(string $method): ProbeResult {
-		switch ($method) {
-			case BackendState::METHOD_REGEX:
-				return new ProbeResult(reachable: true, latencyMs: 0, error: null, probedAt: $this->now());
-			case BackendState::METHOD_OPENANONYMISER:
-				return $this->detectOpenAnonymiser();
-			case BackendState::METHOD_PRESIDIO:
-				return $this->probePresidio();
-			case BackendState::METHOD_HYBRID:
-				return $this->probeHybrid();
-			case BackendState::METHOD_LLM:
-			default:
-				// LLM is deferred: report not-configured. Unknown methods behave the same.
-				return $this->unreachable(error: ProbeResult::ERROR_NOT_CONFIGURED);
-		}//end switch
+		$probes = [
+			BackendState::METHOD_REGEX          => $this->reachableNow(...),
+			BackendState::METHOD_OPENANONYMISER => $this->detectOpenAnonymiser(...),
+			BackendState::METHOD_PRESIDIO       => $this->probePresidio(...),
+			BackendState::METHOD_HYBRID         => $this->probeHybrid(...),
+		];
+
+		$probe = ($probes[$method] ?? null);
+		if ($probe === null) {
+			// LLM is deferred: report not-configured. Unknown methods behave the same.
+			return $this->unreachable(error: ProbeResult::ERROR_NOT_CONFIGURED);
+		}
+
+		return $probe();
 	}//end freshProbe()
+
+	/**
+	 * A reachable probe result without latency, stamped now.
+	 *
+	 * @return ProbeResult The reachable result.
+	 */
+	private function reachableNow(): ProbeResult {
+		return new ProbeResult(reachable: true, latencyMs: 0, error: null, probedAt: $this->now());
+	}//end reachableNow()
 
 	/**
 	 * Detect the OpenAnonymiser ExApp via AppAPI / IAppManager.
@@ -374,16 +393,28 @@ class AnonymisationBackendService implements AnonymisationBackendServiceInterfac
 		$fullEnabled = $this->appManager->isEnabledForUser(self::EXAPP_FULL);
 		$lightEnabled = $this->appManager->isEnabledForUser(self::EXAPP_LIGHT);
 
-		if ($fullEnabled === true || $lightEnabled === true) {
-			if ($fullEnabled === true && $lightEnabled === true) {
-				$this->logger->debug('[AnonymisationBackendService] both OpenAnonymiser variants enabled; using full, light also-detected');
-			}
-
-			return new ProbeResult(reachable: true, latencyMs: 0, error: null, probedAt: $this->now());
+		if ($fullEnabled !== true && $lightEnabled !== true) {
+			return $this->unreachable(error: $this->exAppAbsenceError());
 		}
 
-		return $this->unreachable(error: $this->exAppAbsenceError());
+		$this->noteBothVariants(fullEnabled: $fullEnabled, lightEnabled: $lightEnabled);
+
+		return $this->reachableNow();
 	}//end detectOpenAnonymiser()
+
+	/**
+	 * Log, at debug level, that both OpenAnonymiser variants are enabled and full is used.
+	 *
+	 * @param bool $fullEnabled  Whether the full variant is enabled.
+	 * @param bool $lightEnabled Whether the light variant is enabled.
+	 *
+	 * @return void
+	 */
+	private function noteBothVariants(bool $fullEnabled, bool $lightEnabled): void {
+		if ($fullEnabled === true && $lightEnabled === true) {
+			$this->logger->debug('[AnonymisationBackendService] both OpenAnonymiser variants enabled; using full, light also-detected');
+		}
+	}//end noteBothVariants()
 
 	/**
 	 * Why no OpenAnonymiser variant is enabled: installed-but-disabled, or not installed.
@@ -458,34 +489,13 @@ class AnonymisationBackendService implements AnonymisationBackendServiceInterfac
 	 * only after class_exists(); constructor injection would fail on every instance without AppAPI.
 	 */
 	private function sendToExApp(AnonymiserCall $call): ?array {
-		$appId = $this->resolveActiveExAppId();
+		$appId = $this->reachableExAppId();
 		if ($appId === null) {
 			return null;
 		}
 
-		// Avoid a compile-time dependency on the optional AppAPI app.
-		$publicFunctionsClass = 'OCA\\AppAPI\\PublicFunctions';
-		if (class_exists($publicFunctionsClass) === false) {
-			$this->logger->warning('[AnonymisationBackendService] AppAPI PublicFunctions unavailable; cannot reach ExApp');
-			return null;
-		}
-
 		try {
-			// phpcs:ignore CustomSniffs.Nextcloud.NoServiceLocator.GlobalContainerLookup -- Optional AppAPI PublicFunctions: guarded by class_exists and try/catch, absent unless the ExApp stack is installed.
-			$publicFunctions = Server::get($publicFunctionsClass);
-			$response = $publicFunctions->exAppRequest($appId, $call->route, null, $call->method, $call->params);
-
-			if (is_array($response) === true) {
-				// ExAppRequest returns an array only to signal an error.
-				$this->logger->error('[AnonymisationBackendService] ExApp request error: ' . ($response['error'] ?? 'unknown'));
-				return null;
-			}
-
-			if (($response instanceof IResponse) === false) {
-				return null;
-			}
-
-			return $this->decodeExAppResponse(response: $response, appId: $appId);
+			return $this->requestExApp(appId: $appId, call: $call);
 		} catch (AnalyzeRequestRejectedException $e) {
 			throw $e;
 		} catch (Throwable $e) {
@@ -493,6 +503,66 @@ class AnonymisationBackendService implements AnonymisationBackendServiceInterfac
 			return null;
 		}//end try
 	}//end sendToExApp()
+
+	/**
+	 * The active ExApp id when AppAPI can reach it, else null.
+	 *
+	 * @return string|null The ExApp id, or null without an enabled ExApp or without AppAPI's PublicFunctions.
+	 */
+	private function reachableExAppId(): ?string {
+		$appId = $this->resolveActiveExAppId();
+		if ($appId === null || $this->publicFunctionsAvailable() === false) {
+			return null;
+		}
+
+		return $appId;
+	}//end reachableExAppId()
+
+	/**
+	 * Whether AppAPI's PublicFunctions class exists; logs a warning when it does not.
+	 *
+	 * Checked by name to avoid a compile-time dependency on the optional AppAPI app.
+	 *
+	 * @return bool True when the ExApp can be reached through AppAPI.
+	 */
+	private function publicFunctionsAvailable(): bool {
+		if (class_exists(self::APPAPI_PUBLIC_FUNCTIONS) === false) {
+			$this->logger->warning('[AnonymisationBackendService] AppAPI PublicFunctions unavailable; cannot reach ExApp');
+			return false;
+		}
+
+		return true;
+	}//end publicFunctionsAvailable()
+
+	/**
+	 * Ask the ExApp through AppAPI's PublicFunctions and decode what it answers.
+	 *
+	 * @param string         $appId The active ExApp id.
+	 * @param AnonymiserCall $call  The route, body parameters and HTTP method.
+	 *
+	 * @return array<string, mixed>|null Decoded JSON response, or null on an error answer.
+	 *
+	 * @throws AnalyzeRequestRejectedException When the ExApp answers 4xx.
+	 *
+	 * @SuppressWarnings(PHPMD.StaticAccess) AppAPI's PublicFunctions is resolved at call time, see sendToExApp().
+	 */
+	private function requestExApp(string $appId, AnonymiserCall $call): ?array {
+		// phpcs:ignore CustomSniffs.Nextcloud.NoServiceLocator.GlobalContainerLookup -- Optional AppAPI PublicFunctions: guarded by class_exists and try/catch, absent unless the ExApp stack is installed.
+		$publicFunctions = Server::get(self::APPAPI_PUBLIC_FUNCTIONS);
+		$response = $publicFunctions->exAppRequest($appId, $call->route, null, $call->method, $call->params);
+
+		if (is_array($response) === true) {
+			// ExAppRequest returns an array only to signal an error.
+			$this->logger->error('[AnonymisationBackendService] ExApp request error: ' . ($response['error'] ?? 'unknown'));
+			return null;
+		}
+
+		if (($response instanceof IResponse) === false) {
+			return null;
+		}
+
+		return $this->decodeExAppResponse(response: $response, appId: $appId);
+	}//end requestExApp()
 
 	/**
 	 * Decode an ExApp response, or refuse it when the ExApp rejected the request.
@@ -513,17 +583,9 @@ class AnonymisationBackendService implements AnonymisationBackendServiceInterfac
 	 * @spec openspec/specs/app-connections/spec.md
 	 */
 	private function decodeExAppResponse(IResponse $response, string $appId): ?array {
+		$this->refuseRequestError(response: $response);
+
 		$status = $response->getStatusCode();
-		if (AnalyzeRequestRejectedException::isRequestError(status: $status) === true) {
-			$body = $response->getBody();
-			$detail = '';
-			if (is_string($body) === true) {
-				$detail = $body;
-			}
-
-			throw new AnalyzeRequestRejectedException(service: 'OpenAnonymiser', status: $status, detail: $detail);
-		}
-
 		if ($status < 200 || $status >= 300) {
 			$this->logger->error('[AnonymisationBackendService] ExApp ' . $appId . ' returned HTTP ' . $status);
 			return null;
@@ -536,6 +598,32 @@ class AnonymisationBackendService implements AnonymisationBackendServiceInterfac
 
 		return null;
 	}//end decodeExAppResponse()
+
+	/**
+	 * Throw when the ExApp answered 4xx: it was reached and refused the request.
+	 *
+	 * @param IResponse $response The ExApp response.
+	 *
+	 * @return void
+	 *
+	 * @throws AnalyzeRequestRejectedException When the ExApp answers 4xx.
+	 *
+	 * @SuppressWarnings(PHPMD.StaticAccess) The exception's own status predicate.
+	 */
+	private function refuseRequestError(IResponse $response): void {
+		$status = $response->getStatusCode();
+		if (AnalyzeRequestRejectedException::isRequestError(status: $status) === false) {
+			return;
+		}
+
+		$body = $response->getBody();
+		$detail = '';
+		if (is_string($body) === true) {
+			$detail = $body;
+		}
+
+		throw new AnalyzeRequestRejectedException(service: 'OpenAnonymiser', status: $status, detail: $detail);
+	}//end refuseRequestError()
 
 	/**
 	 * Probe the configured Presidio endpoint over HTTP.
@@ -755,22 +843,22 @@ class AnonymisationBackendService implements AnonymisationBackendServiceInterfac
 	 * @return bool True when the backend is configured.
 	 */
 	private function isConfigured(string $method, ProbeResult $probe): bool {
-		switch ($method) {
-			case BackendState::METHOD_REGEX:
-				return true;
-			case BackendState::METHOD_OPENANONYMISER:
-				// An installed ExApp counts as configured; "not configured" maps to absent/AppAPI errors.
-				return ($probe->error === null
-					|| $probe->error === ProbeResult::ERROR_HTTP_5XX
-					|| $probe->error === ProbeResult::ERROR_HTTP_4XX);
+		if ($method === BackendState::METHOD_REGEX) {
+			return true;
+		}
 
-			case BackendState::METHOD_PRESIDIO:
-				// Configured when an endpoint is set (i.e. the probe was not skipped as not-configured).
-				return ($probe->error !== ProbeResult::ERROR_NOT_CONFIGURED);
-			case BackendState::METHOD_LLM:
-			default:
-				return false;
-		}//end switch
+		if ($method === BackendState::METHOD_OPENANONYMISER) {
+			// An installed ExApp counts as configured; "not configured" maps to absent/AppAPI errors.
+			return in_array($probe->error, self::EXAPP_CONFIGURED_ERRORS, true);
+		}
+
+		if ($method === BackendState::METHOD_PRESIDIO) {
+			// Configured when an endpoint is set (i.e. the probe was not skipped as not-configured).
+			return ($probe->error !== ProbeResult::ERROR_NOT_CONFIGURED);
+		}
+
+		// LLM is deferred and hybrid or unknown methods carry no configuration of their own.
+		return false;
 	}//end isConfigured()
 
 	/**

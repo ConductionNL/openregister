@@ -175,11 +175,12 @@ class ChatController extends Controller implements ChatFamilyControllerInterface
 	 *
 	 * @param IRequest $request HTTP request object
 	 * @param ChatControllerServices $services The chat controller services.
-	 * @param string $userId Current user ID for chat context
+	 * @param string|null $userId Current user ID for chat context; null for an anonymous request,
+	 *                            which the security middleware refuses with a 401 before any action runs
 	 *
 	 * @return void
 	 */
-	public function __construct(IRequest $request, ChatControllerServices $services, string $userId) {
+	public function __construct(IRequest $request, ChatControllerServices $services, ?string $userId) {
 		// Call parent constructor to initialize base controller.
 		parent::__construct(appName: AppIdentity::APP_ID, request: $request);
 
@@ -194,7 +195,7 @@ class ChatController extends Controller implements ChatFamilyControllerInterface
 		$this->db = $services->platform->db;
 		$this->logger = $services->platform->logger;
 		$this->l10n = $services->platform->l10n;
-		$this->userId = $userId;
+		$this->userId = (string)$userId;
 	}//end __construct()
 
 	/**

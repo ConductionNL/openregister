@@ -33,7 +33,9 @@ use OCA\OpenRegister\Kernel\Contracts\ActiveOrganisationReaderInterface;
 use OCA\OpenRegister\Kernel\Contracts\DefaultOrganisationInterface;
 use OCA\OpenRegister\Kernel\Contracts\Processes\FlowDefinitionsInterface;
 use OCA\OpenRegister\Service\Flow\FlowCaller;
+use OCA\OpenRegister\Service\Flow\FlowDefinitionVersions;
 use OCA\OpenRegister\Service\Flow\FlowDefinitions;
+use OCA\OpenRegister\Service\Flow\FlowNewOwnership;
 use OCA\OpenRegister\Service\ExampleSet\ExampleSetFlows;
 use OCA\OpenRegister\Service\ExampleSet\ExampleSetRow;
 use OCA\OpenRegister\Service\Flow\FlowService;
@@ -50,6 +52,14 @@ use RuntimeException;
  * @uses \OCA\OpenRegister\Service\ExampleSet\ExampleSetFlowRunCheck
  * @uses \OCA\OpenRegister\Service\ExampleSet\ExampleSetFlowRuns
  * @uses \OCA\OpenRegister\Service\ExampleSet\ExampleSetRow
+ * @uses \OCA\OpenRegister\Db\Flow\FlowJson
+ * @uses \OCA\OpenRegister\Db\TypedFieldsJson
+ * @uses \OCA\OpenRegister\Service\Flow\FlowDefinitions
+ * @uses \OCA\OpenRegister\Service\Flow\FlowDefinitionVersions
+ * @uses \OCA\OpenRegister\Service\Flow\FlowNewOwnership
+ * @uses \OCA\OpenRegister\Db\Flow\FlowSelection
+ * @uses \OCA\OpenRegister\Kernel\Contracts\ListQuery
+ * @uses \OCA\OpenRegister\Service\Flow\FlowPublishOptions
  */
 class ExampleSetFlowsGoldenTest extends TestCase {
 	private const FIXTURE = __DIR__.'/fixtures/example-set-flows-golden.json';
@@ -108,11 +118,12 @@ class ExampleSetFlowsGoldenTest extends TestCase {
 			FlowDefinitionsInterface::class => new FlowDefinitions(
 				mapper: $this->flowMapper(),
 				flows: $this->flowService(),
-				versions: $this->versions(),
-				published: $this->createMock(FlowVersionMapperInterface::class),
-				caller: $this->createMock(FlowCaller::class),
-				active: $this->activeOrganisation(),
-				defaults: $this->createMock(DefaultOrganisationInterface::class)
+				versions: new FlowDefinitionVersions(service: $this->versions(), published: $this->createMock(FlowVersionMapperInterface::class)),
+				owners: new FlowNewOwnership(
+					caller: $this->createMock(FlowCaller::class),
+					active: $this->activeOrganisation(),
+					defaults: $this->createMock(DefaultOrganisationInterface::class)
+				)
 			),
 		];
 		$container = $this->createMock(ContainerInterface::class);

@@ -216,4 +216,25 @@ class PrincipalReachServiceDegradedSourcesTest extends TestCase {
 		);
 		$this->assertSame(1, $listing['bySource']['derived']);
 	}//end testDerivedGrantsAreListed()
+
+	/**
+	 * A schema on which the principal holds no verb adds nothing and is never asked for provenance.
+	 *
+	 * @return void
+	 */
+	public function testASchemaWithoutPermittedActionsAddsNoEntry(): void {
+		$schema = new Schema();
+		$schema->setId(7);
+		$this->schemas->method('findAll')->willReturn([$schema]);
+		$this->permissions->method('permittedActionsFor')->willReturn([]);
+		$this->permissions->expects($this->never())->method('provenanceFor');
+		$this->derived->method('grantsFor')->willReturn([]);
+		$this->delegations->method('findHeldBy')->willReturn([]);
+
+		$listing = $this->list();
+
+		$this->assertSame([], $listing['entries']);
+		$this->assertSame(0, $listing['bySource']['authorization']);
+		$this->assertSame([], $this->logged);
+	}//end testASchemaWithoutPermittedActionsAddsNoEntry()
 }//end class

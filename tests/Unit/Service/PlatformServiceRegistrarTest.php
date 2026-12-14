@@ -21,6 +21,7 @@ use ReflectionClass;
  * @covers \OCA\OpenRegister\Service\PlatformServiceRegistrar
  * @covers \OCA\OpenRegister\Service\PlatformServiceBindings
  * @uses   \OCA\OpenRegister\Db\DbRegistrar
+ * @uses \OCA\OpenRegister\Db\ServiceAliases
  */
 final class PlatformServiceRegistrarTest extends TestCase {
 

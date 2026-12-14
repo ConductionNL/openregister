@@ -149,13 +149,19 @@ final class FileStoragePortsTest extends TestCase {
 		$logger = $this->createMock(LoggerInterface::class);
 
 		$handler = new DeleteObject(
-			$mapper,
-			$this->createMock(CacheHandler::class),
-			new AuditRecording($this->createMock(AuditTrailMapper::class), $logger),
-			$settings,
-			new DeletionIntegrity($this->createMock(ReferentialIntegrityService::class), $this->createMock(IDBConnection::class)),
-			new DeletionAttribution($this->createMock(IUserSession::class), $this->createMock(OrganisationMapper::class), $logger),
-			$folders
+			store: new \OCA\OpenRegister\Service\Object\DeletionStore(
+				objectEntityMapper: $mapper,
+				cacheHandler: $this->createMock(CacheHandler::class),
+				fileService: $folders
+			),
+			recording: new \OCA\OpenRegister\Service\Object\DeletionRecording(
+				audit: new AuditRecording($this->createMock(AuditTrailMapper::class), $logger),
+				settingsService: $settings,
+				attribution: new DeletionAttribution($this->createMock(IUserSession::class), $this->createMock(OrganisationMapper::class), $logger)
+			),
+			checks: new \OCA\OpenRegister\Service\Object\DeletionChecks(
+				integrity: new DeletionIntegrity($this->createMock(ReferentialIntegrityService::class), $this->createMock(IDBConnection::class))
+			)
 		);
 
 		$register = new Register();

@@ -184,6 +184,43 @@ class DeclarationValidator {
 	 * @return string|null The problem.
 	 */
 	private function shapeError(string $appId, string $key, array $entry): ?string {
+		return self::firstError(
+			errors: [
+				$this->fieldsError(entry: $entry),
+				$this->identifierError(appId: $appId, key: $key, entry: $entry),
+				$this->titleError(title: ($entry['title'] ?? null)),
+				$this->baseUrlError(value: ($entry['baseUrl'] ?? null)),
+				$this->authSchemeError(scheme: ($entry['authScheme'] ?? null)),
+				$this->rulesError(rules: ($entry['allowRules'] ?? null)),
+			]
+		);
+	}//end shapeError()
+
+	/**
+	 * The first of a series of checks that found a problem, or null when none did.
+	 *
+	 * @param array<int, string|null> $errors The outcome of each check, in order.
+	 *
+	 * @return string|null The first problem.
+	 */
+	private static function firstError(array $errors): ?string {
+		foreach ($errors as $error) {
+			if ($error !== null) {
+				return $error;
+			}
+		}
+
+		return null;
+	}//end firstError()
+
+	/**
+	 * The problem with the entry's own fields: an `inject_only` flag or a field it may not carry.
+	 *
+	 * @param array<string, mixed> $entry The entry.
+	 *
+	 * @return string|null The problem.
+	 */
+	private function fieldsError(array $entry): ?string {
 		if (($entry['inject_only'] ?? false) === true) {
 			return 'a declared provider cannot be inject_only';
 		}
@@ -193,26 +230,38 @@ class DeclarationValidator {
 			return 'unknown field "' . (string)reset($unknown) . '"';
 		}
 
-		$identifierError = $this->identifierError(appId: $appId, key: $key, entry: $entry);
-		if ($identifierError !== null) {
-			return $identifierError;
-		}
+		return null;
+	}//end fieldsError()
 
-		if (is_string($entry['title'] ?? null) === false || trim($entry['title']) === '') {
+	/**
+	 * The problem with the title, or null when it is a non-blank string.
+	 *
+	 * @param mixed $title The title.
+	 *
+	 * @return string|null The problem.
+	 */
+	private function titleError(mixed $title): ?string {
+		if (is_string($title) === false || trim($title) === '') {
 			return 'the entry has no title';
 		}
 
-		if ($this->isHttpsBaseUrl(value: ($entry['baseUrl'] ?? null)) === false) {
+		return null;
+	}//end titleError()
+
+	/**
+	 * The problem with the baseUrl, or null when it can serve as a host-lock.
+	 *
+	 * @param mixed $value The baseUrl.
+	 *
+	 * @return string|null The problem.
+	 */
+	private function baseUrlError(mixed $value): ?string {
+		if ($this->isHttpsBaseUrl(value: $value) === false) {
 			return 'the entry has no https baseUrl';
 		}
 
-		$authError = $this->authSchemeError(scheme: ($entry['authScheme'] ?? null));
-		if ($authError !== null) {
-			return $authError;
-		}
-
-		return $this->rulesError(rules: ($entry['allowRules'] ?? null));
-	}//end shapeError()
+		return null;
+	}//end baseUrlError()
 
 	/**
 	 * Whether the identifier is `<appId>:<localId>` for the declaring app, matching its key.
@@ -229,7 +278,18 @@ class DeclarationValidator {
 			return 'the identifier must equal its key';
 		}
 
-		$prefix = $appId . ':';
+		return $this->namespaceError(identifier: $identifier, prefix: $appId . ':');
+	}//end identifierError()
+
+	/**
+	 * The problem with an identifier's namespace and local id, or null when it is `<prefix><localId>`.
+	 *
+	 * @param string $identifier The identifier.
+	 * @param string $prefix     The declaring app's id and a colon.
+	 *
+	 * @return string|null The problem.
+	 */
+	private function namespaceError(string $identifier, string $prefix): ?string {
 		if (str_starts_with($identifier, $prefix) === false) {
 			return 'the identifier must be namespaced as "' . $prefix . '<localId>"';
 		}
@@ -239,7 +299,7 @@ class DeclarationValidator {
 		}
 
 		return null;
-	}//end identifierError()
+	}//end namespaceError()
 
 	/**
 	 * Whether a value is an absolute https URL with a host and no credentials, query or fragment.
@@ -269,20 +329,52 @@ class DeclarationValidator {
 	 * @return string|null The problem.
 	 */
 	private function authSchemeError(mixed $scheme): ?string {
-		if (is_array($scheme) === false || array_diff(array_keys($scheme), self::AUTH_FIELDS) !== []) {
+		if (self::carriesOnly(value: $scheme, fields: self::AUTH_FIELDS) === false) {
 			return 'the authScheme must carry only a header and a template';
 		}
 
-		$header = ($scheme['header'] ?? null);
-		$template = ($scheme['template'] ?? null);
-		if (is_string($header) === false || preg_match('/^[A-Za-z0-9-]+$/D', $header) !== 1
-			|| is_string($template) === false || str_contains($template, '{secret}') === false
+		if (self::isHeaderName(value: ($scheme['header'] ?? null)) === false
+			|| self::isSecretTemplate(value: ($scheme['template'] ?? null)) === false
 		) {
 			return 'the authScheme must name a header and a template carrying {secret}';
 		}
 
 		return null;
 	}//end authSchemeError()
+
+	/**
+	 * Whether a value is an object carrying no field outside the given ones.
+	 *
+	 * @param mixed              $value  The value.
+	 * @param array<int, string> $fields The fields it may carry.
+	 *
+	 * @return bool True when it is an array of only those fields.
+	 */
+	private static function carriesOnly(mixed $value, array $fields): bool {
+		return is_array($value) === true && array_diff(array_keys($value), $fields) === [];
+	}//end carriesOnly()
+
+	/**
+	 * Whether a value is an HTTP header name: letters, digits and dashes.
+	 *
+	 * @param mixed $value The header.
+	 *
+	 * @return bool True when usable as a header name.
+	 */
+	private static function isHeaderName(mixed $value): bool {
+		return is_string($value) === true && preg_match('/^[A-Za-z0-9-]+$/D', $value) === 1;
+	}//end isHeaderName()
+
+	/**
+	 * Whether a value is a template carrying the `{secret}` placeholder.
+	 *
+	 * @param mixed $value The template.
+	 *
+	 * @return bool True when it carries the placeholder.
+	 */
+	private static function isSecretTemplate(mixed $value): bool {
+		return is_string($value) === true && str_contains($value, '{secret}') === true;
+	}//end isSecretTemplate()
 
 	/**
 	 * The problem with an allow-rule list, or null when every rule is sound.
@@ -292,7 +384,7 @@ class DeclarationValidator {
 	 * @return string|null The problem.
 	 */
 	private function rulesError(mixed $rules): ?string {
-		if (is_array($rules) === false || $rules === [] || array_is_list($rules) === false) {
+		if (self::isNonEmptyList(value: $rules) === false) {
 			return 'the entry has no allowRules';
 		}
 
@@ -307,6 +399,17 @@ class DeclarationValidator {
 	}//end rulesError()
 
 	/**
+	 * Whether a value is a non-empty list.
+	 *
+	 * @param mixed $value The value.
+	 *
+	 * @return bool True for a non-empty list.
+	 */
+	private static function isNonEmptyList(mixed $value): bool {
+		return is_array($value) === true && $value !== [] && array_is_list($value) === true;
+	}//end isNonEmptyList()
+
+	/**
 	 * The problem with one allow-rule, or null when it is sound.
 	 *
 	 * @param mixed $rule The allow-rule.
@@ -314,22 +417,42 @@ class DeclarationValidator {
 	 * @return string|null The problem.
 	 */
 	private function ruleError(mixed $rule): ?string {
-		if (is_array($rule) === false || array_diff(array_keys($rule), self::RULE_FIELDS) !== []) {
+		if (self::carriesOnly(value: $rule, fields: self::RULE_FIELDS) === false) {
 			return 'an allow-rule may carry only a method and a pathPattern';
 		}
 
-		$method = ($rule['method'] ?? null);
-		if (is_string($method) === false || preg_match('/^[A-Z]+$/D', $method) !== 1) {
+		if (self::isUpperCaseMethod(value: ($rule['method'] ?? null)) === false) {
 			return 'an allow-rule must name an upper-case method';
 		}
 
-		$pattern = ($rule['pathPattern'] ?? null);
-		if (is_string($pattern) === false || $pattern === '' || $pattern[0] !== '/') {
+		if (self::isRootedPattern(value: ($rule['pathPattern'] ?? null)) === false) {
 			return 'an allow-rule must carry a /-rooted pathPattern';
 		}
 
 		return null;
 	}//end ruleError()
+
+	/**
+	 * Whether a value is an upper-case HTTP method.
+	 *
+	 * @param mixed $value The method.
+	 *
+	 * @return bool True for an upper-case word.
+	 */
+	private static function isUpperCaseMethod(mixed $value): bool {
+		return is_string($value) === true && preg_match('/^[A-Z]+$/D', $value) === 1;
+	}//end isUpperCaseMethod()
+
+	/**
+	 * Whether a value is a path pattern rooted at `/`.
+	 *
+	 * @param mixed $value The pattern.
+	 *
+	 * @return bool True for a non-empty string starting with `/`.
+	 */
+	private static function isRootedPattern(mixed $value): bool {
+		return is_string($value) === true && $value !== '' && $value[0] === '/';
+	}//end isRootedPattern()
 
 	/**
 	 * An invalid outcome.

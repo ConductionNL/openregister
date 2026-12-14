@@ -56,6 +56,7 @@ use Psr\Log\LoggerInterface;
  * @uses \OCA\OpenRegister\Controller\Support\FederatedConfigControllerServices
  * @uses \OCA\OpenRegister\Service\Config\FederatedConfigTransport
  * @uses \OCA\OpenRegister\Service\Settings\SettingsAuditTrail
+ * @uses \OCA\OpenRegister\Service\Config\FederatedConfigRuntime
  */
 class FederatedConfigControllerTrustGateTest extends TestCase {
 
@@ -415,8 +416,7 @@ class FederatedConfigControllerTrustGateTest extends TestCase {
 				$this->createMock(\OCP\Http\Client\IClientService::class)
 			),
 			$this->createMock(\OCA\OpenRegister\Service\Config\ShareableConfigTypeRegistry::class),
-			$appConfig,
-			$this->createMock(\Psr\Log\LoggerInterface::class)
+			new \OCA\OpenRegister\Service\Config\FederatedConfigRuntime($appConfig, $this->createMock(\Psr\Log\LoggerInterface::class))
 		);
 		$this->request->method('getParam')->willReturnCallback(
 			static fn (string $name, mixed $default = null): mixed => match ($name) {

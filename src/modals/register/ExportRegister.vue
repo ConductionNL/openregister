@@ -148,20 +148,31 @@ function requestExport(slugs, format) {
  * @return {Promise<string>} The message
  */
 async function exportFailureMessage(error) {
-	let data = error.response?.data
-	if (data && typeof data.text === 'function') {
-		try {
-			data = JSON.parse(await data.text())
-		} catch {
-			data = null
-		}
-	}
+	const data = await failureBody(error.response?.data)
 	return (
 		data?.message
 		|| data?.error
 		|| error.message
 		|| t('openregister', 'Failed to export objects')
 	)
+}
+
+/**
+ * A failed response's body as an object: a Blob body is read as JSON (null
+ * when it is not JSON), any other body is returned as it is.
+ *
+ * @param {object|Blob|undefined} data The response body
+ * @return {Promise<object|null|undefined>} The body
+ */
+async function failureBody(data) {
+	if (!data || typeof data.text !== 'function') {
+		return data
+	}
+	try {
+		return JSON.parse(await data.text())
+	} catch {
+		return null
+	}
 }
 
 export default {

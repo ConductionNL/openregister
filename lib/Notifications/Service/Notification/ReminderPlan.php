@@ -181,14 +181,57 @@ final class ReminderPlan {
 			return new ReminderDecision(kind: ReminderDecision::NO_ANCHOR, progress: $stored);
 		}
 
-		$fingerprint = sha1(trim((string)$anchorValue));
-		$progress    = $stored;
-		$rearmed     = false;
-		if ($stored === null || ($stored->fingerprint !== $fingerprint && $stored->stopped === null)) {
-			$progress = new ReminderProgress(fingerprint: $fingerprint);
-			$rearmed  = ($stored !== null);
+		$progress = self::progressFor(stored: $stored, fingerprint: sha1(trim((string)$anchorValue)));
+		$rearmed  = self::rearmed(stored: $stored, progress: $progress);
+		$settled  = $this->settled(progress: $progress, rearmed: $rearmed);
+		if ($settled !== null) {
+			return $settled;
 		}
 
+		$dueAt = $this->moment(anchor: $anchor, sequence: $progress->sent, calendar: $calendar);
+
+		return new ReminderDecision(kind: self::kindAt(now: $now, dueAt: $dueAt), progress: $progress, rearmed: $rearmed, dueAt: $dueAt);
+	}//end decide()
+
+	/**
+	 * The progress a decision starts from: the stored one, or a fresh one armed from this anchor value.
+	 *
+	 * A changed anchor value re-arms the reminder unless it was stopped; a stopped reminder stays stopped.
+	 *
+	 * @param ReminderProgress|null $stored      The progress on the rule's dedupe row, if any.
+	 * @param string                $fingerprint The fingerprint of the current anchor value.
+	 *
+	 * @return ReminderProgress The progress.
+	 */
+	private static function progressFor(?ReminderProgress $stored, string $fingerprint): ReminderProgress {
+		if ($stored !== null && ($stored->fingerprint === $fingerprint || $stored->stopped !== null)) {
+			return $stored;
+		}
+
+		return new ReminderProgress(fingerprint: $fingerprint);
+	}//end progressFor()
+
+	/**
+	 * Whether the decision starts the count over: a stored progress was replaced by a fresh one.
+	 *
+	 * @param ReminderProgress|null $stored   The progress on the rule's dedupe row, if any.
+	 * @param ReminderProgress      $progress The progress the decision starts from.
+	 *
+	 * @return bool True when the reminder was re-armed.
+	 */
+	private static function rearmed(?ReminderProgress $stored, ReminderProgress $progress): bool {
+		return $stored !== null && $progress !== $stored;
+	}//end rearmed()
+
+	/**
+	 * The decision for a reminder that sends nothing more: stopped, or every reminder sent; null otherwise.
+	 *
+	 * @param ReminderProgress $progress The progress.
+	 * @param bool             $rearmed  Whether the reminder was re-armed.
+	 *
+	 * @return ReminderDecision|null The decision.
+	 */
+	private function settled(ReminderProgress $progress, bool $rearmed): ?ReminderDecision {
 		if ($progress->stopped !== null) {
 			return new ReminderDecision(kind: ReminderDecision::STOPPED, progress: $progress);
 		}
@@ -197,14 +240,24 @@ final class ReminderPlan {
 			return new ReminderDecision(kind: ReminderDecision::DONE, progress: $progress, rearmed: $rearmed);
 		}
 
-		$dueAt = $this->moment(anchor: $anchor, sequence: $progress->sent, calendar: $calendar);
-		$kind  = ReminderDecision::WAIT;
+		return null;
+	}//end settled()
+
+	/**
+	 * Whether the next reminder is due now or still waits.
+	 *
+	 * @param DateTimeImmutable $now   The sweep's moment.
+	 * @param DateTimeImmutable $dueAt When the next reminder is due.
+	 *
+	 * @return string {@see ReminderDecision::DUE} or {@see ReminderDecision::WAIT}.
+	 */
+	private static function kindAt(DateTimeImmutable $now, DateTimeImmutable $dueAt): string {
 		if ($now >= $dueAt) {
-			$kind = ReminderDecision::DUE;
+			return ReminderDecision::DUE;
 		}
 
-		return new ReminderDecision(kind: $kind, progress: $progress, rearmed: $rearmed, dueAt: $dueAt);
-	}//end decide()
+		return ReminderDecision::WAIT;
+	}//end kindAt()
 
 	/**
 	 * Add one `{value, unit}` amount through the timers' calculator.
@@ -242,19 +295,20 @@ final class ReminderPlan {
 			return null;
 		}
 
-		$zone = new DateTimeZone('UTC');
-		if ($calendar !== null) {
-			$zone = new DateTimeZone($calendar->getTimezone());
-		}
+		return self::parsed(value: trim($value), zone: self::zoneOf(calendar: $calendar));
+	}//end date()
 
-		$value = trim($value);
+	/**
+	 * A trimmed date or date-time read in the zone, or null when it is none.
+	 *
+	 * @param string       $value The trimmed value.
+	 * @param DateTimeZone $zone  The zone.
+	 *
+	 * @return DateTimeImmutable|null The date.
+	 */
+	private static function parsed(string $value, DateTimeZone $zone): ?DateTimeImmutable {
 		if (preg_match('/^\d{4}-\d{2}-\d{2}$/', $value) === 1) {
-			$date = DateTimeImmutable::createFromFormat('!Y-m-d', $value, $zone);
-			if ($date === false || $date->format('Y-m-d') !== $value) {
-				return null;
-			}
-
-			return $date;
+			return self::dateOnly(value: $value, zone: $zone);
 		}
 
 		try {
@@ -262,5 +316,37 @@ final class ReminderPlan {
 		} catch (Exception) {
 			return null;
 		}
-	}//end date()
+	}//end parsed()
+
+	/**
+	 * The zone a date without a time is read in: the calendar's, or UTC without a calendar.
+	 *
+	 * @param BusinessCalendarInterface|null $calendar The calendar.
+	 *
+	 * @return DateTimeZone The zone.
+	 */
+	private static function zoneOf(?BusinessCalendarInterface $calendar): DateTimeZone {
+		if ($calendar === null) {
+			return new DateTimeZone('UTC');
+		}
+
+		return new DateTimeZone($calendar->getTimezone());
+	}//end zoneOf()
+
+	/**
+	 * A `Y-m-d` date at midnight in the zone, or null when it is no real date.
+	 *
+	 * @param string       $value The trimmed `Y-m-d` value.
+	 * @param DateTimeZone $zone  The zone.
+	 *
+	 * @return DateTimeImmutable|null The date.
+	 */
+	private static function dateOnly(string $value, DateTimeZone $zone): ?DateTimeImmutable {
+		$date = DateTimeImmutable::createFromFormat('!Y-m-d', $value, $zone);
+		if ($date === false || $date->format('Y-m-d') !== $value) {
+			return null;
+		}
+
+		return $date;
+	}//end dateOnly()
 }//end class

@@ -32,7 +32,6 @@ previous owner.
   carries
 - **THEN** the stored flow's `owner` MUST be that user's uid, and the
   adoption MUST be audited
-- @e2e exclude API-layer seam — covered by `FlowControllerTest` (contract)
   and `FlowAdoptionTest` (service)
 
 #### Scenario: Adoption is not a takeover
@@ -41,7 +40,6 @@ previous owner.
 - **WHEN** a caller posts to its adopt action
 - **THEN** the request MUST be refused with reason `already-owned` and the
   owner MUST be unchanged
-- @e2e exclude API-layer refusal — covered by `FlowAdoptionTest`
 
 #### Scenario: An adopted and enabled flow dispatches
 
@@ -57,7 +55,6 @@ previous owner.
 - **WHEN** a caller with no session, or without the `flow.update` right,
   posts to a flow's adopt action
 - **THEN** the request MUST be refused (401 / 403) and no owner written
-- @e2e exclude auth posture — covered by `FlowControllerTest`
 
 ### Requirement: Every non-exit node continues somewhere (REQ-FS-010)
 
