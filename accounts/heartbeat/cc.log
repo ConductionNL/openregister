@@ -888,3 +888,4 @@
 2026-12-14T22:56:48Z cc-4 idle (other lanes waiting or run within the hour)
 2026-12-14T23:00:11Z cc-8 end env-thematiq-hex-close thematiq#3420
 2026-12-14T23:03:11Z cc-5 start
+2026-12-14T23:02:52Z cc-8 end run (4 lanes: pages-r3 x2, merge-a, decidiq, hex-close)

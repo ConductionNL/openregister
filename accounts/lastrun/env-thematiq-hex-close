@@ -1,1 +1,1 @@
-2026-12-14T23:00:11Z cc-8 thematiq#3420 NcModal hex close; left: nc-vue/launchpad dialogs not using NcModal close (CnSupportDialog), maybe a generic hook class in nextcloud-vue
+2026-12-14T23:02:52Z cc-8 thematiq#3420 hex close for NcModal + CnDialogHeader (Support dialog); left: check launchpad's own dialogs, then finished after render
