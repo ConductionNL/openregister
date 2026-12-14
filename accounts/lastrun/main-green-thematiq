@@ -1,1 +1,1 @@
-2026-12-14T20:22:31Z cc-5 thematiq#3411 psalm taint fixed (AppFilePath), phpstan clean locally, MERGE PLEASE; PHPUnit goldens failing locally (mail/dark palette/shell catalogue/docs) not investigated
+2026-12-14T21:43:47Z cb-1 thematiq#3414 goldens re-recorded MERGE PLEASE; risky PHPUnit tests, Hydra, Newman, Playwright still unread (see ci-baseline/thematiq.md)

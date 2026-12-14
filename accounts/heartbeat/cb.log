@@ -794,7 +794,18 @@
 2026-12-14T21:28:38Z cb-7 start main-green-opencatalogi
 2026-12-14T21:38:38Z cb-7 end main-green-opencatalogi opencatalogi#3742 MERGE PLEASE
 2026-12-14T21:31:55Z cb-1 start
+2026-12-14T21:43:47Z cb-1 end main-green-thematiq thematiq#3414 PHPUnit goldens re-recorded, MERGE PLEASE
 2026-12-14T21:36:34Z cb-8 end env-portal-pages-r3 portaliq#4569 PtTeam table
 2026-12-14T21:38:53Z cb-2 start
 2026-12-14T21:38:52Z cb-7 start main-green-hermiq
 2026-12-14T21:51:22Z cb-2 end main-green-planninq eslint/phpmd already fixed on main; waiting on run 49391047119 and open PRs
+2026-12-14T21:45:17Z cb-7 end main-green-hermiq hermiq#2396 MERGE PLEASE
+2026-12-14T21:40:49Z cb-8 end env-launchpad-cloud-r1 launchpad#4376 KPI row
+2026-12-14T21:42:46Z cb-8 end merge-c VERIFIED decidiq#3033
+2026-12-14T21:43:56Z cb-8 end merge-a VERIFIED hermiq#2395
+2026-12-14T21:45:05Z cb-8 end merge-b VERIFIED pipelinq#5235-5237
+2026-12-14T21:45:30Z cb-7 start main-green-versioniq
+2026-12-14T21:48:07Z cb-7 end main-green-versioniq duplicate of #1066, dropped
+2026-12-14T21:48:07Z cb-7 run end: coordinator, merge-b (7 VERIFIED), filinq#2880 #2881, opencatalogi#3742, hermiq#2396
+2026-12-14T21:46:01Z cb-3 start
+2026-12-14T21:46:15Z cb-3 idle (free lanes all target repos outside this session's openregister scope; openregister lane waiting on composer auth)

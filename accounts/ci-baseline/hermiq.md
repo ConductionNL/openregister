@@ -11,3 +11,9 @@
 
 ##  cb-6
 - Security (composer): hermiq#2394 bumps smalot/pdfparser to 2.15.0 (clears both high advisories); MERGE PLEASE. Left: openai-php/client low advisory is blocked because theodo-group/llphant 1.10.12 requires ^0.19.2 (needs an llphant bump or an audit ignore decision). Still open: phpmd (~105), Hydra, Newman, Playwright.
+
+## 2026-12-14T21:45:17Z cb-7
+- Hydra (run 49313294259) fails 4, 7 (35), 23, 26, 46 (65 from 18 targets), 49, 51 (15), 54 (2), 57, 58, 60. hermiq#2396 (MERGE PLEASE) clears 58 and 60.
+- gate-49: SkillRepublishRun::owner()/repo() are getters on a value object under lib/Controller; a gate-side false positive (needs .github hydra, or moving the class out of lib/Controller).
+- gate-54: Session.forkedFrom.sessionId/turnId are relation-shaped uuids without $ref; needs the canonical $ref to the session/turn schema (data-shape change, next worker).
+- Next worker: gate-46 (fix the 18 TARGETS: unsynced archived requirements, as in opencatalogi#3742), gate-51 (15 titles, l10n in en+nl), then gate-7.
