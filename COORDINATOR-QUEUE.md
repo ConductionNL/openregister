@@ -19023,3 +19023,4 @@ MERGE PLEASE keepiq#2235 (passwork sourceTemplate fix, unblocks integriq passwor
 - 2026-12-14T13:17:10Z merge-b (pool cb-7) VERIFIED ConductionNL/portaliq#4541 60bc478f (merges main cleanly; block-layout + client-portal-chrome 42/42) [skip ci]
 - 2026-12-14T13:17:10Z merge-b (pool cb-7) VERIFIED ConductionNL/portaliq#4538 08ae0c71 (merges main cleanly; example-site 56/58 alone, the 2 left are main's blockLayout tabs/behindButton/collection schema gaps that #4541 closes: #4538+#4541 together with main give example-site + block-layout + client-portal-chrome 100/100; land both) [skip ci]
 - 2026-12-14T13:17:10Z merge-c1 NOTE (merge-b, pool cb-7) merged 0 (laptop merges): VERIFIED portaliq#4536 #4537 #4538 #4539 #4540 #4541; launchpad#4355 already merged; all their CI checks still queued at verify time, none failing. [skip ci]
+- 2026-12-14T13:16Z or-mod-builder B1 HALTED: per wave5/BUILDER.md halt notice (no WORKER=); no leases held, no unpushed work [skip ci]
