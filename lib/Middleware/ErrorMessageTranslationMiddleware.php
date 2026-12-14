@@ -284,6 +284,15 @@ class ErrorMessageTranslationMiddleware extends Middleware {
 		'This flow already belongs to "%s". Adoption is not a takeover.',
 		'Only "%s" or an administrator may answer a request to act as them; "%s" may not.',
 		'Only "%s" or an administrator may withdraw a grant over them.',
+		'no draft set "%s"',
+		'draft set "%s" holds no pending value to approve',
+		'this instance requires an approver other than the author, and "%s" wrote this set',
+		'No installed app offers the seed "%s".',
+		'deployment "%s" changed no value, so there is nothing to restore',
+		'no deployment "%s"',
+		'draft set "%s" would change nothing',
+		'"%s" already follows the bundle "%s"; unbind it before binding it to "%s"',
+		'this instance requires an approver other than the author, and "%s" is both',
 		...self::LOCATED_TEMPLATES,
 	];
 
