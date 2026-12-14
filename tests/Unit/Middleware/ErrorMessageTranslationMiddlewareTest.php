@@ -4237,4 +4237,51 @@ class ErrorMessageTranslationMiddlewareTest extends TestCase {
 		}
 	}//end testTheLifecycleTransitionRefusalsAreTranslatedEverywhere()
 
+	/**
+	 * The time-capture 400s read in the Dutch catalogue's words with their values in place, the duration refusal
+	 * the code builds is the catalogued template, and each is translated in every backend locale but English (#1904).
+	 *
+	 * @return void
+	 */
+	public function testTheTimeCaptureRefusalsAreTranslatedEverywhere(): void {
+		$nl   = json_decode((string)file_get_contents(__DIR__ . '/../../../l10n/nl.json'), true)['translations'];
+		$l10n = $this->createMock(IL10N::class);
+		$l10n->method('t')->willReturnCallback(
+			static fn (string $text, array $parameters=[]): string => vsprintf(($nl[$text] ?? $text), $parameters)
+		);
+		$middleware = new ErrorMessageTranslationMiddleware(l10n: $l10n);
+
+		$cases = [
+			['start is required (an ISO 8601 date-time)', []],
+			['start must be an ISO 8601 date-time', []],
+			['durationMinutes must be a whole number from %s to %s', ['1', '1440']],
+		];
+		foreach ($cases as [$key, $values]) {
+			$sent = vsprintf($key, $values);
+			$out  = $middleware->afterController(null, 'x', new JSONResponse(['error' => $sent], 400));
+			$this->assertSame(vsprintf($nl[$key], $values), $out->getData()['error'], $key);
+			$this->assertNotSame($sent, $out->getData()['error'], $key);
+		}
+
+		try {
+			\OCA\OpenRegister\Service\CapturedTime::fromFields(fields: ['start' => '2026-11-29T10:00:00Z', 'durationMinutes' => 0], taskName: 'x');
+			$this->fail('A zero duration is refused.');
+		} catch (\Exception $e) {
+			$this->assertMatchesRegularExpression('/^durationMinutes must be a whole number from 1 to \d+$/', $e->getMessage());
+		}
+
+		$files = glob(__DIR__ . '/../../../l10n/*.json');
+		$this->assertCount(37, $files);
+		foreach (array_column($cases, 0) as $key) {
+			foreach ($files as $file) {
+				$translations = json_decode((string)file_get_contents($file), true)['translations'];
+				$this->assertArrayHasKey($key, $translations, basename($file));
+				if (basename($file) !== 'en.json') {
+					$this->assertNotSame($key, $translations[$key], basename($file));
+					$this->assertSame(substr_count($key, '%s'), substr_count($translations[$key], '%s'), basename($file));
+				}
+			}
+		}
+	}//end testTheTimeCaptureRefusalsAreTranslatedEverywhere()
+
 }//end class
