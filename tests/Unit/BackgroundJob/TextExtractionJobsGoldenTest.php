@@ -86,6 +86,11 @@ class TextExtractionJobsGoldenTest extends TestCase {
 			$logger->method($level)->willReturnCallback(function (string $message, array $context = []) use ($level, &$seen) {
 				$context['file'] = basename((string)($context['file'] ?? ''));
 				unset($context['line'], $context['trace']);
+				// Job::getId() is an int on Nextcloud 32 and a string from 33, so the golden records it as a string.
+				if (array_key_exists('job_id', $context) === true) {
+					$context['job_id'] = (string)$context['job_id'];
+				}
+
 				if (isset($context['processing_time_ms']) === true) {
 					$context['processing_time_ms'] = is_float($context['processing_time_ms']) ? 'float' : 'other';
 				}

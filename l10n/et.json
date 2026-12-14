@@ -2751,6 +2751,8 @@
         "Use default ranges (Last 7/30/90 days, Last year, Older)": "Kasuta vaikimisi vahemikke (viimased 7/30/90 päeva, viimane aasta, vanemad)",
         "Use external storage (e.g. MongoDB) instead of the internal Nextcloud storage.": "Kasuta sisemise Nextcloudi salvestusruumi asemel välist salvestusruumi (nt MongoDB).",
         "Use filters to narrow down audit trail entries by register, schema, action type, user, date range, or object ID.": "Kasuta filtreid auditijälje kirjete kitsendamiseks registri, skeemi, toimingu tüübi, kasutaja, kuupäevavahemiku või objekti ID järgi.",
+        "Parameter `%s` must be a string": "Parameeter `%s` peab olema string",
+        "Parameter `%s` must be an array": "Parameeter `%s` peab olema massiiv",
         "Use filters to narrow down deleted items by register, schema, deletion date, or user who deleted them.": "Kasuta filtreid kustutatud üksuste kitsendamiseks registri, skeemi, kustutamiskuupäeva või neid kustutanud kasutaja järgi.",
         "A deny list is required: {\"deny\": {\"read\": [\"group\"]}}": "Keeldude loend on kohustuslik: {\"deny\": {\"read\": [\"group\"]}}",
         "dueAfter is not a valid instant": "dueAfter ei ole kehtiv ajahetk",

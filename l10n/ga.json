@@ -2751,6 +2751,8 @@
         "Use default ranges (Last 7/30/90 days, Last year, Older)": "Úsáid raonta réamhshocraithe (7/30/90 lá deireanacha, an bhliain seo caite, níos sine)",
         "Use external storage (e.g. MongoDB) instead of the internal Nextcloud storage.": "Úsáid stóráil sheachtrach (m.sh. MongoDB) in ionad stóráil inmheánach Nextcloud.",
         "Use filters to narrow down audit trail entries by register, schema, action type, user, date range, or object ID.": "Úsáid scagairí chun iontrálacha rian iniúchta a chúngú de réir cláir, scéimre, cineáil gnímh, úsáideora, raoin dáta nó ID réid.",
+        "Parameter `%s` must be a string": "Caithfidh an paraiméadar `%s` a bheith ina theaghrán",
+        "Parameter `%s` must be an array": "Caithfidh an paraiméadar `%s` a bheith ina eagar",
         "Use filters to narrow down deleted items by register, schema, deletion date, or user who deleted them.": "Úsáid scagairí chun míreanna scriosta a chúngú de réir cláir, scéimre, dáta scriosta nó an úsáideora a scrios iad.",
         "A deny list is required: {\"deny\": {\"read\": [\"group\"]}}": "Tá liosta diúltaithe ag teastáil: {\"deny\": {\"read\": [\"group\"]}}",
         "dueAfter is not a valid instant": "Ní meandar bailí é dueAfter",
