@@ -19270,3 +19270,4 @@ MERGE PLEASE keepiq#2235 (passwork sourceTemplate fix, unblocks integriq passwor
 - 2026-12-14T17:30Z or-unit-U13 HALTED: no WORKER= in routine prompt; no unpushed work, no leases held [skip ci]
 - 2026-12-14T17:33:14Z perf-decidiq-d1 HALTED (halt notice; no WORKER=, no leases held, nothing unpushed; routine not paused from inside, left to its owner)
 - 2026-12-14T17:34:59Z ci-consolidate NOTE ADR-141 merged (.github#1060); lane unblocked for step 2.
+- 2026-12-14T17:36:41Z ci-common-frontend-checks (pool cc-7) MERGE PLEASE ConductionNL/pipelinq#5230 ae4d72d6 (base main, feature/fix-format-prettier, no skip): format check red on main = 1297 never-formatted files; npm run format:fix (no config change) + eslint --fix on 139 files (wrapped layout rules); 19 source-reading vitest specs fold whitespace via tests/vitest/support/foldSource.js (8 source mutations still go red). prettier clean, eslint 0 errors / 262 warnings (main 1/262), vitest 6254 passed as on main
