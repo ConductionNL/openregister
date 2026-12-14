@@ -311,3 +311,4 @@
 2026-12-14T06:00:31Z cb-5 start or-d1 (ObjectStateMarker slice)
 2026-12-14T06:03:45Z cb-1 end cov-pw-pipelinq pipelinq#5210 open, 3 scenarios, merge queued
 2026-12-14T06:07:07Z cb-6 start
+2026-12-14T06:07:51Z cb-6 end or-n1 exhausted, released untouched
