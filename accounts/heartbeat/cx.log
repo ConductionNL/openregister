@@ -836,3 +836,4 @@
 2026-12-14T01:55:45Z cx-4 end or-n1 #5140 #4665 verified fixed, no code
 2026-12-14T01:55:32Z cx-5 end live-d1 scope unchanged, waiting
 2026-12-14T01:56:06Z cx-5 end bench idle pass, run 49193234414 in progress
+2026-12-14T01:58:32Z cx-6 end merge-c VERIFIED 6 (learniq#3375 #3376, shillinq#3879 #3886 #3887, versioniq#1046); design-system#1511 left (check-branch fails)
