@@ -17399,3 +17399,4 @@ MERGE PLEASE launchpad#4339 (cov-pw-launchpad: announcement cards e2e, 4 scenari
 - 2026-12-14T00:16Z or-mod-builder B1 HALTED: per wave5/BUILDER.md halt (13 Dec), no WORKER= in prompt; no unpushed work, no leases held [skip ci]
 - 2026-12-14T00:17:09Z b-portaliq (cloud builder portaliq clyde, routine trig_01Hdd6JUKHGccNUVWgRtRHgw) HALTED (BUILDER-LANE.md halt notice; no WORKER=; nothing unpushed, no lease held, no work started; portaliq continues as lane build-portaliq in accounts/LANES.tsv) [skip ci]
 - 2026-12-14T00:17:22Z cloud-worker-W4-1 (routine trig_01ChXah5VEcMHUakY32QjHzS) HALTED (WORKER.md halt notice; no WORKER=; nothing unpushed, no slot or task lease taken, no work started; routine still firing) [skip ci]
+- 2026-12-14T00:19:03Z cov-pw-larpinq MERGE PLEASE ConductionNL/larpinq#1321 base main (pool cx-5): first-time-setup admin re-import scenario, local NC34 1 passed x3, red under mutation (reloadSettings skipped), eslint clean [skip ci]
