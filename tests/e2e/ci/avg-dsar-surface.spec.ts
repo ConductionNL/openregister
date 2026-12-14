@@ -12,7 +12,8 @@
  * activities nor inquire the processing log, and the register and its
  * accountability report show them none of an administrator's activities.
  * Without a session or with a bogus bearer token the processing-log
- * endpoints answer 401 and disclose nothing.
+ * endpoints answer 401 and disclose nothing. A processing activity whose legal
+ * basis is not one of the six Art. 6(1) grounds is refused with the grounds.
  *
  * @e2e avg-verwerkingsregister::dsar-endpoints-are-admin-gated
  * @e2e avg-verwerkingsregister::inzage-requires-a-subject
@@ -20,6 +21,7 @@
  * @e2e avg-verwerkingsregister::entity-statistics
  * @e2e avg-verwerkingsregister::non-privileged-user-is-denied
  * @e2e avg-verwerkingsregister::unauthenticated-access-is-rejected
+ * @e2e avg-verwerkingsregister::legal-basis-outside-the-art-6-grounds-is-rejected
  */
 import type { APIRequestContext } from '@playwright/test'
 
@@ -202,5 +204,21 @@ test.describe('AVG data-subject rights surface', () => {
 		} finally {
 			await anonymous.dispose()
 		}
+	})
+
+	test('a legal basis outside the six Art. 6 grounds is refused', async ({ request }) => {
+		const name = `Zonder grondslag ${RUN}`
+		const res = await request.post(`${AVG}/processing-activities`, {
+			headers: JSON_HEADERS,
+			data: { name, purpose: 'Toezicht', legalBasis: 'because-we-want-to', retentionPeriod: 'P1Y', status: 'concept' },
+		})
+		expect(res.status(), 'the save is refused').toBe(422)
+		const error = String((await res.json()).error)
+		expect(error, 'the error names the field and the value').toContain('legalBasis "because-we-want-to"')
+		for (const ground of ['consent', 'contract', 'legal_obligation', 'vital_interests', 'public_task', 'legitimate_interest']) {
+			expect(error, `the error lists ${ground}`).toContain(ground)
+		}
+		const list = await request.get(`${AVG}/processing-activities`)
+		expect(await list.text(), 'nothing was stored').not.toContain(name)
 	})
 })
