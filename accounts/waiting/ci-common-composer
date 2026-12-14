@@ -1,1 +1,1 @@
-2026-12-14T14:48:28Z waits on the guzzle lock PRs merging (dossiq#9959 keepiq#2238 first); then dispatch code-quality on both mains and confirm Security (composer)
+2026-12-14T15:22:19Z dossiq main code-quality run 49313137324 (Security composer + Hydra gate-4) still queued
