@@ -5980,3 +5980,4 @@ Service/Aggregation/NamedAggregationRef.php,,Service,,,,,Kernel
 Db/SchemaMapper/AdvisoryAnnotationRule.php,,Db,,,,,Kernel
 Kernel/Contracts/Core/GraphQLObjectResolverInterface.php,,Kernel,,,,,Kernel
 Listener/Support/HeldChange.php,,Listener,,,,,Processes
+Service/TimeCapture.php,,Service,,,,,Integrations
