@@ -267,3 +267,4 @@
 2026-12-14T00:48:49Z cc-3 start
 2026-12-14T01:04:07Z cc-3 end cov-pw-openregister-2 2 PRs merged, 4 scenarios
 2026-12-14T01:05:50Z cc-4 end cov-pw-pipelinq-2 pipelinq#5198 opened (3 scenarios), merge queued
+2026-12-14T01:06:40Z cc-2 start cov-newman-5
