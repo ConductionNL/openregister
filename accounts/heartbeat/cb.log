@@ -369,3 +369,4 @@
 2026-12-14T07:46:45Z cb-8 end unit-lane-u03-complexity PR #15880 TransitionEngine
 2026-12-14T07:49:37Z cb-8 end unit-lane-u02-size-other PR #15881 AuditTrailController
 2026-12-14T07:50:06Z cb-8 end unit-lane-u13-interfacing paused (106 unit PRs open)
+2026-12-14T07:50:40Z cb-7 end-run lanes: coordinator (release window none, MEASURE REQUEST bd6ad9b6, 1 DECIDED), merge-a x2, merge-b (5 PRs moved off development onto main), or-phpunit-failures (#15868-#15871 + verified cb-8's #15874; 3 dupes closed); live-n1 waiting refreshed; rest waiting or 50-band stack lanes
