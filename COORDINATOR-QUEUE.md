@@ -19353,3 +19353,4 @@ MERGE PLEASE keepiq#2235 (passwork sourceTemplate fix, unblocks integriq passwor
 - 2026-12-14T18:48:03Z merge-c1 NOTE (merge-c, pool cb-7) merged 0 (laptop merges): VERIFIED shillinq#3927, planninq#1637. buildiq#2444 is cb-7's own format PR, left for another verifier. No other new MERGE PLEASE in merge-c repos since 18:25Z.
 - 2026-12-14T18:49:18Z cov-unit-d3 HALTED (APP-LANE-START halt 13 Dec; no WORKER=; nothing unpushed, no lease held, no work started; routine trig_0183JNrgiEGGuukA2GCiXSRJ still firing hourly, not self-paused: changing the routine is the owner's call)
 - 2026-12-14T18:51:25Z or-mod-builder B6 HALTED [skip ci]
+- 2026-12-14T18:54Z or-unit-U15 frontend: HALTED per UNIT-LANE.md (no WORKER=), no unpushed work, no leases held [skip ci]
