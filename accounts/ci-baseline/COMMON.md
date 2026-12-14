@@ -66,6 +66,7 @@ Status: fix open (16 app PRs), waits on merge, then a dispatch on two apps.
 - Root cause of the red Security (composer) job: `composer audit` fails on guzzlehttp/guzzle 7.17.0 (and 7.15.2 in opencatalogi). Two PKSA advisories were published on 1 and 7 Dec. Fix and PRs: section 1 above (16 apps, lock-only, `composer audit --locked` clean).
 - Not covered by the guzzle fix: openregister and hermiq (openai-php/client), hermiq (smalot/pdfparser), integriq (azjezz/psl, masterminds/html5, pdepend). These go to main-green-<app>.
 - Result: not yet; after the PRs land, dispatch code-quality.yml on main for dossiq and keepiq and record Security (composer) here.
+- cb-8 (14:48Z, same lane in parallel, same conclusion; also read pipelinq 49269722661, hermiq 49269808673, openregister 49269708579): composer install completes in all of them. pipelinq's PHPUnit (stable35) installs and then dies on a fatal in its test double `FakeRefundTransitionEngine::transition()`, which no longer matches OpenRegister's interface. That is per-app work (main-green-pipelinq). merge-b VERIFIED dossiq#9959 pipelinq#5223 keepiq#2238 portaliq#4556 at 14:44Z.
 
 
 ## composer
