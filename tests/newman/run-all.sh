@@ -158,6 +158,7 @@ DOMAIN_ORDER=(
     "organisation-from-property"
     "webhook-lifecycle"
     "webhook-depth"
+    "api-discovery-depth"
     "flow-dry-run"
 )
 
@@ -368,6 +369,7 @@ declare -A DOMAIN_COLLECTIONS=(
     # Webhook lifecycle: CRUD, a logged test delivery (refused by the loopback guard), stats, delete.
     [webhook-lifecycle]="$REPO_ROOT/tests/integration/openregister-webhook-lifecycle.postman_collection.json"
     [webhook-depth]="$REPO_ROOT/tests/integration/openregister-webhook-depth.postman_collection.json"
+    [api-discovery-depth]="$REPO_ROOT/tests/integration/openregister-api-discovery-depth.postman_collection.json"
 )
 
 echo -e "${BLUE}━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━${NC}"
