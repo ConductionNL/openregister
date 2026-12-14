@@ -15,3 +15,4 @@
 - 2026-12-14T14:16:16Z laptop merge stopped after 12:54:19Z (no merges for 80 min, clean VERIFIED PRs waiting, e.g. decidiq#3019 #3020 #2952). Restart it on the laptop (gm profile).
 - 2026-12-14T14:54:17Z RESOLVED: the laptop merge stall above ended by itself at 14:44Z; nothing to do.
 - 2026-12-14T15:15:25Z coordinator accepted ConductionNL/.github#1060 (ADR-141, docs only) and #1061 (Newman job gets APCu; budgets untouched); both are ruleset-blocked for pool workers, so they wait on your or the laptop merge. Overrule in COORDINATOR-QUEUE.md if you want otherwise.
+- 2026-12-14T16:15:31Z branch deletes decided by branch-triage-or/-rest cannot run in the cloud sandbox (403); the list is accounts/triage/DELETE-PENDING.txt (one line per branch, with reason). Run the deletes from the laptop when convenient; nothing waits on it.
