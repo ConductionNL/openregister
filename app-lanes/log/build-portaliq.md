@@ -3,3 +3,4 @@
 - 2026-12-14T00:08:24Z START client-organisation-users branch app-lane/build-portaliq/client-organisation-users PR portaliq#4501 (ClientTeamRules: role gate, seat check, last-admin guard; left: wiring, team page, invitation, own card, env users)
 - 2026-12-14T00:09:24Z START client-plan-order branch app-lane/build-portaliq/client-plan-order PR portaliq#4502 (OrderApprovalRule; left: catalogue, forms, order page, tickets)
 - 2026-12-14T00:11:45Z START client-support-contract branch app-lane/build-portaliq/client-support-contract PR portaliq#4503 (DocumentFolders grouping, task 8 only; rest waits on pipelinq/shillinq task 0)
+- 2026-12-14T04:28:23Z START client-environment-status-usage branch app-lane/build-portaliq/client-environment-status-usage (cc-8; storage and users block nlOwnUsage, REQ-CES-006; contracted side optional while Q4 is open)

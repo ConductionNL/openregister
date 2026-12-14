@@ -6,3 +6,10 @@ Findings on integriq main 6eb7222 (gate-19 report: 296 covered / 1480 uncovered)
 - flow-orchestration editor scenarios ("an untouched flow offers nothing to save", Discard, step-list editor, Move up) describe a step-list editor; the live flow page is a canvas with Save shown on a freshly loaded flow, so the first of those would fail against the app as it is. Spec vs app drift, not written as tests.
 - source-management: the three UI scenarios are covered; the other 21 are API/seed behaviour (Newman, not Playwright).
 Next for this lane: rule-editor-ui, consumer-management UI and idp-broker-configuration are the reachable UI specs; check the page exists in the manifest before writing.
+
+## 2026-12-14T04:27Z cb-6 (pool) no PR: remaining reachable rule-editor-ui / consumer-management scenarios blocked
+Stack proof repeated (NC34 sqlite, OR main, integriq main ff6ff5d, ci-seed green, php -S on 8095; PLAYWRIGHT_BROWSERS_PATH with 1255 symlinks to 1243 works).
+- rule-editor-ui closed-vocabularies / stored-type / error-fields: the new-rule editor's Timing/Action/Type selects still open an EMPTY list on main (opened by keyboard the floating nc-select__dropdown has zero options), same app defect noted in tests/e2e/rule-editor-modal.spec.ts. Not written as tests. Auto-append / prune rows scenarios describe EditRule.vue, not mounted.
+- consumer-management: the 24 uncovered are API/auth behaviour (Newman), except the subscriptions scenario whose test already exists but is marked test.fail (Product column shows an id, spec asks the name); its @e2e tag uses `consumer-s-` so gate-19 does not count it. Left as is: tagging an expected-failing test would inflate coverage.
+- idp-broker-configuration: 20 uncovered are login/stub-IdP/API behaviour, no UI page in the manifest.
+Next: fix the select-list defect in the app (then 3 modal scenarios become writable) or move the lane's remaining specs to Newman.
