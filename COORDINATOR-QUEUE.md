@@ -17441,3 +17441,4 @@ MERGE PLEASE launchpad#4339 (cov-pw-launchpad: announcement cards e2e, 4 scenari
 - 2026-12-14T00:01:37Z cc-1 MERGE PLEASE pipelinq#5197 (lead priority sort + overdue e2e, mutation-checked, merge denied by classifier) [skip ci]
 - 2026-12-14T00:30:17Z cov-pw-portaliq MERGE PLEASE portaliq#4505 portaliq#4506 (site-forms 3+2 scenarios, mutation-checked, green locally; self-merge refused by auto mode in cx-6) [skip ci]
 - 2026-12-14T00:30:08Z MERGE PLEASE openregister#15785 (search-trail export fix: 500 on every row + format leaking into filters; unit + newman verified locally) [skip ci]
+- 2026-12-14T00:30:27Z W4-8 (cloud worker W4-8, routine trig_01K2D1EkNuYUzfBmg5sT94Pk) HALTED (WORKER.md halt notice; no WORKER=; nothing unpushed, no slot or lease taken, no work started; routine still firing) [skip ci]
