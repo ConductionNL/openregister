@@ -297,4 +297,28 @@ class TaskSubstitutionTest extends TestCase {
 		$this->assertFalse($substitution->isAbsent(uid: 'nobody'));
 		$this->assertNull($substitution->absenceOf(uid: 'nobody'));
 	}//end testAnUnknownUserIsNotAbsent()
+
+	/**
+	 * Without a user manager nobody is absent, and the coordinator is never asked.
+	 *
+	 * @return void
+	 */
+	public function testWithoutAUserManagerNobodyIsAbsent(): void {
+		$this->availability->expects($this->never())->method('isEnabled');
+		$substitution = new TaskSubstitution(availability: $this->availability);
+
+		$this->assertFalse($substitution->isAbsent(uid: 'anna'));
+	}//end testWithoutAUserManagerNobodyIsAbsent()
+
+	/**
+	 * An empty uid is never absent, and the coordinator is never asked.
+	 *
+	 * @return void
+	 */
+	public function testAnEmptyUidIsNotAbsent(): void {
+		$this->availability->expects($this->never())->method('isEnabled');
+		$substitution = new TaskSubstitution(availability: $this->availability, users: $this->users);
+
+		$this->assertNull($substitution->absenceOf(uid: ''));
+	}//end testAnEmptyUidIsNotAbsent()
 }//end class

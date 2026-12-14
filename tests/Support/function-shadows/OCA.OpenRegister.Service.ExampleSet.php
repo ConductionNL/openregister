@@ -36,3 +36,16 @@ if (function_exists('OCA\\OpenRegister\\Service\\ExampleSet\\glob') === false) {
 		return FunctionShadow::call('glob', $args);
 	}
 }
+
+if (function_exists('OCA\\OpenRegister\\Service\\ExampleSet\\interface_exists') === false) {
+	/**
+	 * Shadow of \interface_exists().
+	 *
+	 * @param mixed ...$args The call's arguments.
+	 *
+	 * @return mixed
+	 */
+	function interface_exists(mixed ...$args): mixed {
+		return FunctionShadow::call('interface_exists', $args);
+	}
+}

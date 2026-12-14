@@ -9,7 +9,7 @@
  */
 import { getCurrentUser } from '@nextcloud/auth'
 import axios from '@nextcloud/axios'
-import EditWebhook, { OWNED_WEBHOOK_EVENTS } from './EditWebhook.vue'
+import EditWebhook, { OWNED_WEBHOOK_EVENTS, ownedScopeComplete } from './EditWebhook.vue'
 
 jest.mock('@nextcloud/auth', () => ({ getCurrentUser: jest.fn() }))
 jest.mock('@nextcloud/axios', () => ({ __esModule: true, default: { get: jest.fn(), post: jest.fn() } }))
@@ -147,5 +147,16 @@ describe('EditWebhook for an administrator', () => {
 		getCurrentUser.mockReturnValue(null)
 
 		expect(modal().ownerView).toBe(false)
+	})
+})
+
+describe('ownedScopeComplete', () => {
+	it('needs an event, a register and a schema', () => {
+		const full = { events: ['e'], filters: { register: 1, schema: [2] } }
+		expect(ownedScopeComplete(full)).toBe(true)
+		expect(ownedScopeComplete({ ...full, events: [] })).toBe(false)
+		expect(ownedScopeComplete({ ...full, filters: { schema: [2] } })).toBe(false)
+		expect(ownedScopeComplete({ ...full, filters: { register: 1, schema: 2 } })).toBe(false)
+		expect(ownedScopeComplete(null)).toBe(false)
 	})
 })

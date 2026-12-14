@@ -60,6 +60,8 @@ use RuntimeException;
  * @uses \OCA\OpenRegister\Service\Rbac\AuditEntryRecorder
  * @uses   \OCA\OpenRegister\Kernel\Contracts\Core\AuditEntry
  * @uses   \OCA\OpenRegister\Kernel\Contracts\Core\PlacedAuditEntry
+ * @uses \OCA\OpenRegister\Kernel\Contracts\Core\AuditActor
+ * @uses \OCA\OpenRegister\Kernel\Contracts\Core\AuditChange
  */
 class AuditRowWriteFailureGoldenTest extends TestCase {
 

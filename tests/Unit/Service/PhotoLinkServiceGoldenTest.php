@@ -73,13 +73,17 @@ class PhotoLinkServiceGoldenTest extends TestCase {
 	 *
 	 * @return object
 	 */
-	private function album(int $id, string $title, mixed $lastAdded = 0): object {
-		return new class($id, $title, $lastAdded) {
-			public function __construct(private int $id, private string $title, private mixed $lastAdded) {
+	private function album(int $id, string $title, mixed $lastAdded = 0, string $owner = 'alice'): object {
+		return new class($id, $title, $lastAdded, $owner) {
+			public function __construct(private int $id, private string $title, private mixed $lastAdded, private string $owner) {
 			}
 
 			public function getId(): int {
 				return $this->id;
+			}
+
+			public function getUserId(): string {
+				return $this->owner;
 			}
 
 			public function getTitle(): string {
@@ -199,6 +203,33 @@ class PhotoLinkServiceGoldenTest extends TestCase {
 		$this->assertNull($link->getLastEdited());
 		$this->assertSame(0, $link->getPhotoCount());
 	}//end testAZeroLastAddedPhotoLeavesNoLastEdited()
+
+	public function testAnAlbumWhoseOwnerCannotBeReadIs404AndNotLinked(): void {
+		$album = new class {
+			public function getId(): int {
+				return 9;
+			}
+
+			public function getUserId(): string {
+				throw new RuntimeException('owner unknown');
+			}
+
+			public function getTitle(): string {
+				return 'A';
+			}
+		};
+		$albums = $this->albums(['get' => $album, 'files' => []]);
+		$this->mapper->expects($this->never())->method('insert');
+
+		try {
+			$this->service($albums)->linkAlbum($this->target(), 9);
+			$this->fail('An album without a readable owner must not link.');
+		} catch (\Exception $e) {
+			$this->assertSame(['Photos album not found', 404], [$e->getMessage(), $e->getCode()]);
+		}
+
+		$this->assertSame(['get:9'], $albums->calls);
+	}//end testAnAlbumWhoseOwnerCannotBeReadIs404AndNotLinked()
 
 	public function testAMissingAlbumIs404(): void {
 		$this->expectExceptionMessage('Photos album not found');

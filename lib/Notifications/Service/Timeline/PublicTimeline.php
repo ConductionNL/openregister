@@ -98,31 +98,14 @@ class PublicTimeline implements PublicTimelineInterface {
 	 * @spec openspec/specs/public-access-links/spec.md#requirement-a-link-never-sees-past-the-objects-own-rules-req-abl-004
 	 */
 	public function forObject(ObjectEntity $object, int $limit = 50): array {
-		$records = $this->records(object: $object, limit: $limit);
-
-		$projected = [];
-		$noteIdsWithARecord = [];
-		foreach ($records as $record) {
-			$commentId = $record['commentId'] ?? null;
-			if ($commentId !== null) {
-				$noteIdsWithARecord[(string)$commentId] = true;
-			}
-
-			// A withdrawn record still claims its note, so the note does not come back on its own.
-			if (($record['withdrawn'] ?? null) !== null) {
-				continue;
-			}
-
-			$projected[] = $this->fromRecord(row: $record);
-		}
-
-		foreach ($this->notesOf(object: $object, limit: $limit) as $note) {
-			if (isset($noteIdsWithARecord[(string)($note['id'] ?? '')]) === true) {
-				continue;
-			}
-
-			$projected[] = $this->fromNote(note: $note);
-		}
+		$records   = $this->records(object: $object, limit: $limit);
+		$projected = array_merge(
+			$this->projectRecords(records: $records),
+			$this->unclaimedNotes(
+				notes: $this->notesOf(object: $object, limit: $limit),
+				claimed: $this->claimedNoteIds(records: $records)
+			)
+		);
 
 		usort(
 			$projected,
@@ -131,6 +114,65 @@ class PublicTimeline implements PublicTimelineInterface {
 
 		return array_slice($projected, 0, $limit);
 	}//end forObject()
+
+	/**
+	 * The ids of the notes a record already stands for, withdrawn records included.
+	 *
+	 * @param array<int, array<string, mixed>> $records The record rows.
+	 *
+	 * @return array<string, true> Note id => true.
+	 */
+	private function claimedNoteIds(array $records): array {
+		$claimed = [];
+		foreach ($records as $record) {
+			$commentId = $record['commentId'] ?? null;
+			if ($commentId !== null) {
+				$claimed[(string)$commentId] = true;
+			}
+		}
+
+		return $claimed;
+	}//end claimedNoteIds()
+
+	/**
+	 * The records that are not withdrawn, projected to the whitelist.
+	 *
+	 * A withdrawn record still claims its note ({@see self::claimedNoteIds()}), so the note does
+	 * not come back on its own.
+	 *
+	 * @param array<int, array<string, mixed>> $records The record rows.
+	 *
+	 * @return array<int, array<string, mixed>> The projected entries.
+	 */
+	private function projectRecords(array $records): array {
+		$projected = [];
+		foreach ($records as $record) {
+			if (($record['withdrawn'] ?? null) === null) {
+				$projected[] = $this->fromRecord(row: $record);
+			}
+		}
+
+		return $projected;
+	}//end projectRecords()
+
+	/**
+	 * The notes no record stands for, projected to the whitelist.
+	 *
+	 * @param array<int, array<string, mixed>> $notes   The public notes.
+	 * @param array<string, true>              $claimed The note ids a record already stands for.
+	 *
+	 * @return array<int, array<string, mixed>> The projected entries.
+	 */
+	private function unclaimedNotes(array $notes, array $claimed): array {
+		$projected = [];
+		foreach ($notes as $note) {
+			if (isset($claimed[(string)($note['id'] ?? '')]) === false) {
+				$projected[] = $this->fromNote(note: $note);
+			}
+		}
+
+		return $projected;
+	}//end unclaimedNotes()
 
 	/**
 	 * When an entry happened, as a number that sorts.
@@ -163,14 +205,7 @@ class PublicTimeline implements PublicTimelineInterface {
 	 */
 	private function records(ObjectEntity $object, int $limit): array {
 		try {
-			$entries = $this->entries->listForObject(
-				object: $object,
-				query: new ListQuery(
-					limit: $limit,
-					offset: 0,
-					filters: ['visibility' => TimelineVisibilityService::PUBLIC_ENTRY, 'withdrawn' => true]
-				)
-			);
+			$entries = $this->entries->listForObject(object: $object, query: $this->publicRecordsQuery(limit: $limit));
 		} catch (Throwable $failure) {
 			$this->logger->warning(
 				'[PublicTimeline] Could not read the public timeline records: ' . $failure->getMessage()
@@ -187,6 +222,21 @@ class PublicTimeline implements PublicTimelineInterface {
 	}//end records()
 
 	/**
+	 * The query for the public records, withdrawn ones included so they can claim their note.
+	 *
+	 * @param integer $limit How many at most.
+	 *
+	 * @return ListQuery The query.
+	 */
+	private function publicRecordsQuery(int $limit): ListQuery {
+		return new ListQuery(
+			limit: $limit,
+			offset: 0,
+			filters: ['visibility' => TimelineVisibilityService::PUBLIC_ENTRY, 'withdrawn' => true]
+		);
+	}//end publicRecordsQuery()
+
+	/**
 	 * The object's public notes.
 	 *
 	 * @param ObjectEntity $object The object.
@@ -196,13 +246,7 @@ class PublicTimeline implements PublicTimelineInterface {
 	 */
 	private function notesOf(ObjectEntity $object, int $limit): array {
 		try {
-			return $this->notes->listNotes(
-				query: new ObjectNotesQuery(
-					objectUuid: (string)$object->getUuid(),
-					page: new ListQuery(limit: $limit, offset: 0),
-					visibility: TimelineVisibilityService::PUBLIC_ENTRY
-				)
-			);
+			return $this->notes->listNotes(query: $this->publicNotesQuery(object: $object, limit: $limit));
 		} catch (Throwable $failure) {
 			$this->logger->warning(
 				'[PublicTimeline] Could not read the public notes: ' . $failure->getMessage()
@@ -210,6 +254,22 @@ class PublicTimeline implements PublicTimelineInterface {
 			return [];
 		}
 	}//end notesOf()
+
+	/**
+	 * The query for the object's public notes.
+	 *
+	 * @param ObjectEntity $object The object.
+	 * @param integer      $limit  How many at most.
+	 *
+	 * @return ObjectNotesQuery The query.
+	 */
+	private function publicNotesQuery(ObjectEntity $object, int $limit): ObjectNotesQuery {
+		return new ObjectNotesQuery(
+			objectUuid: (string)$object->getUuid(),
+			page: new ListQuery(limit: $limit, offset: 0),
+			visibility: TimelineVisibilityService::PUBLIC_ENTRY
+		);
+	}//end publicNotesQuery()
 
 	/**
 	 * One record, cut down to the whitelist.

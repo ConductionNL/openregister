@@ -14,26 +14,45 @@
  * @copyright 2026 Conduction B.V.
  */
 
+// The slug field each side of a register/schema pair is registered under.
+const SLUG_KEYS = { register: 'registerSlug', schema: 'schemaSlug' }
+
 /**
  * The slugs of a register/schema pair that the given register and schema
  * items carry, when they are that pair.
  *
- * @param {object|null} registerItem The register the register store holds.
- * @param {object|null} schemaItem The schema the schema store holds.
- * @param {string|number} registerId The register id of the pair.
- * @param {string|number} schemaId The schema id of the pair.
+ * @param {{register?: object|null, schema?: object|null}} items The register the register store holds and the schema the schema store holds.
+ * @param {{register: string|number, schema: string|number}} pair The register and schema ids of the pair.
  * @return {{registerSlug?: string, schemaSlug?: string}} The slugs known.
  * @spec openspec/changes/archive/2026-12-11-object-page-shares-its-context-reads/tasks.md
  */
-export function slugsOfPair(registerItem, schemaItem, registerId, schemaId) {
+export function slugsOfPair(items, pair) {
 	const slugs = {}
-	if (registerItem?.slug && String(registerItem.id) === String(registerId)) {
-		slugs.registerSlug = registerItem.slug
-	}
-	if (schemaItem?.slug && String(schemaItem.id) === String(schemaId)) {
-		slugs.schemaSlug = schemaItem.slug
+	for (const [side, key] of Object.entries(SLUG_KEYS)) {
+		const item = items?.[side]
+		if (item?.slug && String(item.id) === String(pair[side])) {
+			slugs[key] = item.slug
+		}
 	}
 	return slugs
+}
+
+/**
+ * The known slugs a registered type lacks.
+ *
+ * @param {object} config The type's registry entry.
+ * @param {{registerSlug?: string, schemaSlug?: string}} known The slugs the stores know.
+ * @return {{registerSlug?: string, schemaSlug?: string}} The slugs to add.
+ * @spec openspec/changes/archive/2026-12-11-object-page-shares-its-context-reads/tasks.md
+ */
+function missingSlugs(config, known) {
+	const missing = {}
+	for (const key of Object.values(SLUG_KEYS)) {
+		if (!config[key] && known[key]) {
+			missing[key] = known[key]
+		}
+	}
+	return missing
 }
 
 /**
@@ -42,29 +61,21 @@ export function slugsOfPair(registerItem, schemaItem, registerId, schemaId) {
  * Slugs a type already has are kept.
  *
  * @param {object} objectStore The package object store.
- * @param {string} type The type key.
- * @param {string|number} schemaId The schema id.
- * @param {string|number} registerId The register id.
- * @param {{registerSlug?: string, schemaSlug?: string}} known The slugs the stores know (slugsOfPair).
+ * @param {{type: string, register: string|number, schema: string|number, slugs: object}} wanted The type key, its register and schema ids, and the slugs the stores know (slugsOfPair).
  * @return {void}
  * @spec openspec/changes/archive/2026-12-11-object-page-shares-its-context-reads/tasks.md
  */
-export function ensureTypeWithSlugs(objectStore, type, schemaId, registerId, known) {
+export function ensureTypeWithSlugs(objectStore, wanted) {
+	const { type, register, schema, slugs } = wanted
 	const config = objectStore.objectTypeRegistry?.[type]
 	if (!config) {
 		if (!objectStore.objectTypes?.includes(type)) {
-			objectStore.registerObjectType(type, schemaId, registerId, known)
+			objectStore.registerObjectType(type, schema, register, slugs)
 		}
 		return
 	}
 
-	const missing = {}
-	if (!config.registerSlug && known.registerSlug) {
-		missing.registerSlug = known.registerSlug
-	}
-	if (!config.schemaSlug && known.schemaSlug) {
-		missing.schemaSlug = known.schemaSlug
-	}
+	const missing = missingSlugs(config, slugs)
 	if (Object.keys(missing).length > 0) {
 		objectStore.objectTypeRegistry[type] = { ...config, ...missing }
 	}

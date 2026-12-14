@@ -23,6 +23,7 @@ namespace OCA\OpenRegister\Tests\Unit\Service\File;
 // phpcs:disable PEAR.Commenting.FunctionComment.Missing -- arrange/act/assert PHPUnit conventions.
 // phpcs:disable CustomSniffs.Functions.NamedParameters.RequireNamedParameters -- PHPUnit positional assertions.
 use OCA\OpenRegister\Service\File\ExAppJsonRequester;
+use OCA\OpenRegister\Tests\Support\FunctionShadow;
 use OCP\Http\Client\IResponse;
 use PHPUnit\Framework\TestCase;
 use RuntimeException;
@@ -40,10 +41,17 @@ final class ExAppJsonRequesterTest extends TestCase {
 		return $response;
 	}//end response()
 
+	protected function tearDown(): void {
+		FunctionShadow::reset();
+		parent::tearDown();
+	}//end tearDown()
+
 	public function testWithoutAppApiTheRequestFailsAndSaysSo(): void {
-		if (class_exists(ExAppJsonRequester::PUBLIC_FUNCTIONS) === true) {
-			$this->markTestSkipped('AppAPI is installed here.');
-		}
+		// Absent even when another test in this process aliased a stand-in for it.
+		FunctionShadow::override(
+			'class_exists',
+			static fn (array $args, callable $real): bool => $args[0] !== ExAppJsonRequester::PUBLIC_FUNCTIONS && $real(...$args) === true
+		);
 
 		$this->expectException(RuntimeException::class);
 		$this->expectExceptionMessage('AppAPI is not available, so anonymiq cannot be reached.');

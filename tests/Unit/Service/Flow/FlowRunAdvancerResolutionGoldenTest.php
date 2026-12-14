@@ -32,7 +32,7 @@ use OCA\OpenRegister\Service\Flow\FlowRunPass;
 use OCA\OpenRegister\Service\Flow\FlowRunServiceInterface;
 use OCA\OpenRegister\Service\Flow\FlowStreamAdvance;
 use OCA\OpenRegister\Service\Rbac\ProcessRevealAuditInterface;
-use OCA\OpenRegister\Service\Rbac\RevealingProcess;
+use OCA\OpenRegister\Kernel\Contracts\Core\RevealingProcess;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
@@ -47,7 +47,7 @@ use stdClass;
  * @uses   \OCA\OpenRegister\Service\Flow\FlowRunOrigin
  * @uses   \OCA\OpenRegister\Service\Flow\FlowRunPass
  * @uses   \OCA\OpenRegister\Service\Flow\FlowStreamAdvance
- * @uses   \OCA\OpenRegister\Service\Rbac\RevealingProcess
+ * @uses   \OCA\OpenRegister\Kernel\Contracts\Core\RevealingProcess
  * @uses   \OCA\OpenRegister\Service\Flow\FlowItemOptions
  * @uses   \OCA\OpenRegister\Service\Flow\FlowItemShape
  * @uses   \OCA\OpenRegister\Service\Flow\FlowItems

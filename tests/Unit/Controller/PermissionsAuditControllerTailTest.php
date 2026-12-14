@@ -68,4 +68,36 @@ final class PermissionsAuditControllerTailTest extends TestCase {
 		$this->assertSame(503, $response->getStatus());
 		$this->assertSame(['error' => 'The matrix export is not available.'], $response->getData());
 	}
+
+	public function testARegisterFilterThatResolvesToNoRegisterEntityLooksSchemasUpEverywhere(): void {
+		$user = $this->createMock(IUser::class);
+		$user->method('getUID')->willReturn('admin');
+		$session = $this->createMock(IUserSession::class);
+		$session->method('getUser')->willReturn($user);
+		$groups = $this->createMock(IGroupManager::class);
+		$groups->method('isAdmin')->willReturn(true);
+		$groups->method('isInGroup')->willReturn(true);
+
+		$scope = $this->createMock(PermissionReportScope::class);
+		$scope->method('registers')->with('zaken')->willReturn(['zaken']);
+		$scope->expects($this->once())->method('schemas')->with('zaak', null)->willReturn([]);
+		$audit = $this->createMock(ScopeAudit::class);
+		$audit->expects($this->once())->method('rows')->with(['zaken'], [])->willReturn([]);
+
+		$controller = PermissionsAuditControllerFactory::create(
+			appName: 'openregister',
+			request: $this->createMock(IRequest::class),
+			catalogue: $this->createMock(PermissionCatalogue::class),
+			enforcement: $this->createMock(DenyEnforcementMode::class),
+			denyResolver: $this->createMock(DenyResolver::class),
+			scope: $scope,
+			audit: $audit,
+			adminGate: new AdminGate(userSession: $session, groupManager: $groups)
+		);
+
+		$response = $controller->scopeAudit(register: 'zaken', schema: 'zaak');
+
+		$this->assertSame(200, $response->getStatus());
+		$this->assertSame(0, $response->getData()['schemaCount']);
+	}
 }

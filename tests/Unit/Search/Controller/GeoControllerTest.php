@@ -45,6 +45,13 @@ use PHPUnit\Framework\TestCase;
 
 /**
  * @covers \OCA\OpenRegister\Search\Controller\GeoController
+ * @uses \OCA\OpenRegister\Search\Service\Geo\FeatureShape
+ * @uses \OCA\OpenRegister\Search\Service\Geo\GeoFeatureCollectionBuilder
+ * @uses \OCA\OpenRegister\Search\Service\Geo\GeoResponseCrs
+ * @uses \OCA\OpenRegister\Search\Service\Geo\GeoResponseCrsFactory
+ * @uses \OCA\OpenRegister\Search\Service\Geo\GetFeatureRequest
+ * @uses \OCA\OpenRegister\Search\Service\Geo\RdCrsTransformer
+ * @uses \OCA\OpenRegister\Search\Service\Geo\SpatialFilter
  */
 class GeoControllerTest extends TestCase {
 
@@ -80,7 +87,7 @@ class GeoControllerTest extends TestCase {
 	): GeoController {
 		$this->request = $this->createMock(IRequest::class);
 		$this->listing = $this->createMock(ObjectListingInterface::class);
-		$this->listing->method('scopedListing')->willReturn(
+		$this->listing->method('renderScopedListing')->willReturn(
 			new JSONResponse(['results' => $scopedResults, 'total' => count($scopedResults)])
 		);
 
@@ -139,7 +146,7 @@ class GeoControllerTest extends TestCase {
 		$controller = $this->controller($this->scopedRows());
 		$this->request->method('getParams')->willReturn([]);
 		$service = $this->service();
-		$this->listing->expects($this->exactly(2))->method('scopedListing')->with('reg', 'sch', $service);
+		$this->listing->expects($this->exactly(2))->method('renderScopedListing')->with('reg', 'sch', $service);
 
 		$controller->geoJson('reg', 'sch', $service);
 		$controller->wfs('reg', 'sch', $service);
@@ -159,7 +166,7 @@ class GeoControllerTest extends TestCase {
 	public function testAListingThatIsNotJsonYieldsNoFeatures(): void {
 		$controller = $this->controller([]);
 		$this->listing = $this->createMock(ObjectListingInterface::class);
-		$this->listing->method('scopedListing')->willReturn(new \OCP\AppFramework\Http\Response());
+		$this->listing->method('renderScopedListing')->willReturn(new \OCP\AppFramework\Http\Response());
 		$controller = new GeoController($this->request, $this->listing, null, new GeoFeatureCollectionBuilder());
 		$this->request->method('getParams')->willReturn([]);
 
@@ -230,7 +237,7 @@ class GeoControllerTest extends TestCase {
 	public function testAnUnsupportedCrsIsRefusedWith406BeforeAnyRowIsRead(): void {
 		foreach (['geoJson', 'wfs'] as $endpoint) {
 			$controller = $this->controllerAskedFor('EPSG:3857');
-			$this->listing->expects($this->never())->method('scopedListing');
+			$this->listing->expects($this->never())->method('renderScopedListing');
 
 			$response = $controller->$endpoint('1', '2', $this->service());
 
@@ -289,7 +296,7 @@ class GeoControllerTest extends TestCase {
 
 		$controller = $this->controller($this->scopedRows(), $parser, $applier);
 		$service = $this->service();
-		$this->listing->expects($this->once())->method('scopedListing')
+		$this->listing->expects($this->once())->method('renderScopedListing')
 			->with('reg', 'sch', $service, ['geometry', 'property']);
 		$this->request->method('getParams')->willReturn(['geometry' => ['within' => []], 'property' => 'locatie']);
 
@@ -331,7 +338,7 @@ class GeoControllerTest extends TestCase {
 		$this->request->method('getParams')->willReturn([]);
 		$listing = $this->createMock(ObjectListingInterface::class);
 		$answer = new \OCP\AppFramework\Http\Response();
-		$listing->method('scopedListing')->willReturn($answer);
+		$listing->method('renderScopedListing')->willReturn($answer);
 
 		$controller = new GeoController($this->request, $listing, new SpatialFilter(parser: $parser, applier: $applier), null);
 

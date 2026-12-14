@@ -32,6 +32,7 @@ use DateTime;
 use DateTimeZone;
 use OCA\OpenRegister\Controller\Support\FlowLifecycleRefusalTrait;
 use OCA\OpenRegister\Controller\Support\FlowRunControllerServices;
+use OCA\OpenRegister\Controller\Support\FlowRunPlatform;
 use OCA\OpenRegister\Db\AuditFlowAttributionInterface;
 use OCA\OpenRegister\Db\AuditTrail;
 use OCA\OpenRegister\Db\FlowActivityWindow;
@@ -60,9 +61,7 @@ use OCP\AppFramework\Http;
 use OCP\AppFramework\Http\Attribute\NoAdminRequired;
 use OCP\AppFramework\Http\Attribute\NoCSRFRequired;
 use OCP\AppFramework\Http\JSONResponse;
-use OCP\IGroupManager;
 use OCP\IRequest;
-use OCP\IUserSession;
 use Throwable;
 
 /**
@@ -98,6 +97,20 @@ use Throwable;
  * several controllers would move the shared run guard into a second place.
  */
 class FlowRunController extends Controller {
+	/**
+	 * The 404 of a signal by key that no suspended run waits for.
+	 *
+	 * @var string
+	 */
+	private const NO_RUN_FOR_KEY = 'No suspended run is waiting for this key. The signal was not stored.';
+
+	/**
+	 * The 409 of a signal by key that several suspended runs carry.
+	 *
+	 * @var string
+	 */
+	private const AMBIGUOUS_KEY = 'More than one suspended run carries this key. Nothing was signalled; address the run by its uuid instead.';
+
 	use FlowLifecycleRefusalTrait;
 
 	/**
@@ -122,11 +135,12 @@ class FlowRunController extends Controller {
 	private readonly FlowLocatorInterface $resolvers;
 
 	/**
-	 * Attributes a retried run to the caller.
+	 * The session that attributes a retried run to the caller, and the group
+	 * manager that distinguishes an administrator.
 	 *
-	 * @var IUserSession
+	 * @var FlowRunPlatform
 	 */
-	private readonly IUserSession $userSession;
+	private readonly FlowRunPlatform $platform;
 
 	/**
 	 * Scopes the active-runs list to the caller's tenant.
@@ -141,13 +155,6 @@ class FlowRunController extends Controller {
 	 * @var FlowRunnableGuardInterface
 	 */
 	private readonly FlowRunnableGuardInterface $guard;
-
-	/**
-	 * Distinguishes an administrator, who gets
-	 *
-	 * @var ?IGroupManager
-	 */
-	private readonly ?IGroupManager $groupManager;
 
 	/**
 	 * Reads which flows the caller owns, from the
@@ -184,10 +191,9 @@ class FlowRunController extends Controller {
 		$this->mapper = $services->runs->mapper;
 		$this->runner = $services->runs->runner;
 		$this->resolvers = $services->runs->resolvers;
-		$this->userSession = $services->platform->userSession;
+		$this->platform = $services->platform;
 		$this->organisationService = $services->access->organisationService;
 		$this->guard = $services->access->guard;
-		$this->groupManager = $services->platform->groupManager;
 		$this->flowOwnership = $services->access->flowOwnership;
 		$this->auditTrails = $services->runs->auditTrails;
 		$this->signalService = $services->access->signalService;
@@ -214,10 +220,7 @@ class FlowRunController extends Controller {
 	#[NoAdminRequired]
 	#[NoCSRFRequired]
 	public function index(): JSONResponse {
-		$window = new FlowRunListing(
-			limit: min(200, max(1, (int)$this->request->getParam('limit', 50))),
-			offset: max(0, (int)$this->request->getParam('offset', 0))
-		);
+		$window = $this->pagingWindow();
 
 		// Scope the history. Until this landed the endpoint returned EVERY run on
 		// the instance to any authenticated caller — including each run's log,
@@ -239,6 +242,18 @@ class FlowRunController extends Controller {
 
 		return $this->historyPage(runs: $runs, window: $listing);
 	}//end index()
+
+	/**
+	 * The paging window the request asks for: 1 to 200 rows (default 50) from a non-negative offset.
+	 *
+	 * @return FlowRunListing The window.
+	 */
+	private function pagingWindow(): FlowRunListing {
+		return new FlowRunListing(
+			limit: min(200, max(1, (int)$this->request->getParam('limit', 50))),
+			offset: max(0, (int)$this->request->getParam('offset', 0))
+		);
+	}//end pagingWindow()
 
 	/**
 	 * The history listing the request asks for, within the paging window.
@@ -361,25 +376,32 @@ class FlowRunController extends Controller {
 			return $this->badSince();
 		}
 
-		if ($since === null) {
-			$since = (new DateTime('-7 days'))->setTimezone(new DateTimeZone('UTC'));
-		}
-
-		$flowIds = array_slice($this->flowIdsParam(), 0, 200);
-		$sinceText = $since->format(DateTime::ATOM);
+		$since ??= (new DateTime('-7 days'))->setTimezone(new DateTimeZone('UTC'));
 
 		$scope = $this->summaryScope();
 		if ($scope === null) {
-			return new JSONResponse(['results' => (object) [], 'since' => $sinceText]);
+			return new JSONResponse(['results' => (object) [], 'since' => $since->format(DateTime::ATOM)]);
 		}
 
+		return $this->summaryFor(viewer: $scope, since: $since);
+	}//end summary()
+
+	/**
+	 * The per-flow activity a viewer may see since a moment, for at most 200 asked flows.
+	 *
+	 * @param FlowRunViewer $viewer The caller's scope.
+	 * @param DateTime      $since  The start of the window.
+	 *
+	 * @return JSONResponse `{results, since}`.
+	 */
+	private function summaryFor(FlowRunViewer $viewer, DateTime $since): JSONResponse {
 		$summary = $this->mapper->summarizeByFlow(
-			window: new FlowActivityWindow(flowIds: $flowIds, since: $since),
-			viewer: $scope
+			window: new FlowActivityWindow(flowIds: array_slice($this->flowIdsParam(), 0, 200), since: $since),
+			viewer: $viewer
 		);
 
-		return new JSONResponse(['results' => (object) $summary, 'since' => $sinceText]);
-	}//end summary()
+		return new JSONResponse(['results' => (object) $summary, 'since' => $since->format(DateTime::ATOM)]);
+	}//end summaryFor()
 
 	/**
 	 * Whom the summary is scoped to: nobody for an administrator, else the caller and the flows they own.
@@ -597,22 +619,32 @@ class FlowRunController extends Controller {
 			);
 		}
 
-		$limit = $this->pageLimit();
 		$organisation = $this->activeOrganisation();
-
 		if ($organisation === null) {
-			return new JSONResponse(['results' => [], 'total' => 0, 'limit' => $limit]);
+			return new JSONResponse(['results' => [], 'total' => 0, 'limit' => $this->pageLimit()]);
 		}
 
+		return $this->completedPage(organisation: $organisation, subject: $subject);
+
+	}//end completedForSubject()
+
+	/**
+	 * One page of the completed runs on a subject within an organisation.
+	 *
+	 * @param string $organisation The active organisation uuid.
+	 * @param string $subject      The subject object uuid.
+	 *
+	 * @return JSONResponse The page.
+	 */
+	private function completedPage(string $organisation, string $subject): JSONResponse {
 		$runs = $this->mapper->findCompletedForSubject(
 			scope: new FlowRunSubjectScope(organisation: $organisation, subject: $subject),
-			limit: $limit
+			limit: $this->pageLimit()
 		);
 		$total = $this->mapper->countCompletedForSubject(organisation: $organisation, subject: $subject);
 
 		return $this->page(runs: $runs, total: $total);
-
-	}//end completedForSubject()
+	}//end completedPage()
 
 	/**
 	 * The bounded page size for the two case-widget reads, capped at 50.
@@ -709,7 +741,6 @@ class FlowRunController extends Controller {
 	 */
 	private function summarise(FlowRun $run): array {
 		$flowId = (string)$run->getFlowId();
-		$created = $run->getCreated();
 
 		return [
 			'uuid' => $run->getUuid(),
@@ -718,18 +749,42 @@ class FlowRunController extends Controller {
 			'status' => $run->getStatus(),
 			'trigger' => $run->getTrigger(),
 			'startedBy' => $run->getTriggeredBy(),
-			'subject' => [
-				'uuid' => $run->getSubjectUuid(),
-				'register' => $run->getSubjectRegister(),
-				'schema' => $run->getSubjectSchema(),
-			],
+			'subject' => self::subjectOf(run: $run),
 			'step' => $this->currentStep(run: $run),
-			'resumeAt' => $run->getResumeAt()?->format('c'),
-			'created' => $created?->format('c'),
-			'updated' => $run->getUpdated()?->format('c'),
+			...self::momentsOf(run: $run),
 		];
 
 	}//end summarise()
+
+	/**
+	 * The object a run acts on, as its summary row names it.
+	 *
+	 * @param FlowRun $run The run.
+	 *
+	 * @return array{uuid: ?string, register: mixed, schema: mixed} The subject.
+	 */
+	private static function subjectOf(FlowRun $run): array {
+		return [
+			'uuid' => $run->getSubjectUuid(),
+			'register' => $run->getSubjectRegister(),
+			'schema' => $run->getSubjectSchema(),
+		];
+	}//end subjectOf()
+
+	/**
+	 * When a run resumes, was created and was last updated, as ISO 8601 or null.
+	 *
+	 * @param FlowRun $run The run.
+	 *
+	 * @return array{resumeAt: ?string, created: ?string, updated: ?string} The moments.
+	 */
+	private static function momentsOf(FlowRun $run): array {
+		return [
+			'resumeAt' => $run->getResumeAt()?->format('c'),
+			'created' => $run->getCreated()?->format('c'),
+			'updated' => $run->getUpdated()?->format('c'),
+		];
+	}//end momentsOf()
 
 	/**
 	 * The flow's human name, falling back to its id.
@@ -836,6 +891,18 @@ class FlowRunController extends Controller {
 			return $this->noSuchRun();
 		}
 
+		return $this->objectsOf(run: $run, uuid: $uuid);
+	}//end objects()
+
+	/**
+	 * The objects a visible run touched, per node; 503 when no audit trail is wired.
+	 *
+	 * @param FlowRun $run  The visible run.
+	 * @param string  $uuid The run uuid as asked.
+	 *
+	 * @return JSONResponse `{run, flowId, nodes}`, or 503.
+	 */
+	private function objectsOf(FlowRun $run, string $uuid): JSONResponse {
 		if ($this->auditTrails === null) {
 			return new JSONResponse(['error' => 'Audit trail unavailable'], Http::STATUS_SERVICE_UNAVAILABLE);
 		}
@@ -851,7 +918,7 @@ class FlowRunController extends Controller {
 				'nodes' => $this->touchedObjectsByNode(audits: $this->auditTrails, runUuid: $uuid),
 			]
 		);
-	}//end objects()
+	}//end objectsOf()
 
 	/**
 	 * The objects a run wrote, grouped per flow node, in step order.
@@ -956,10 +1023,30 @@ class FlowRunController extends Controller {
 			return $run;
 		}
 
+		$new = $this->retryAsCaller(run: $run);
+		if ($new instanceof JSONResponse) {
+			return $new;
+		}
+
+		if ($new === null) {
+			return self::notRetriable(run: $run);
+		}
+
+		return new JSONResponse($new->jsonSerialize(), Http::STATUS_CREATED);
+	}//end retry()
+
+	/**
+	 * Queue the retry of a finished run as the caller.
+	 *
+	 * @param FlowRun $run The source run.
+	 *
+	 * @return FlowRun|JSONResponse|null The new run, the refusal, or null when the source is not terminal.
+	 */
+	private function retryAsCaller(FlowRun $run): FlowRun|JSONResponse|null {
 		try {
 			// Acts as the caller: a run-share recipient retrying the owner's run
 			// must not get a run with the owner's rights.
-			$new = $this->runner->retry(run: $run, retriedBy: $this->callerUid());
+			return $this->runner->retry(run: $run, retriedBy: $this->callerUid());
 		} catch (FlowLifecycleRefusedInterface $refused) {
 			// A retry queues a real (non-test) run, so a flow with no published
 			// version refuses it. Uncaught, that was an HTML 500 hiding the reason.
@@ -967,18 +1054,23 @@ class FlowRunController extends Controller {
 		} catch (FlowDeadEndInterface | FlowUnattributedInterface $refused) {
 			return new JSONResponse(['error' => $refused->getMessage()], Http::STATUS_CONFLICT);
 		}
+	}//end retryAsCaller()
 
-		if ($new === null) {
-			// The source is not terminal — queued, running, or suspended. Retry
-			// is for finished runs; the others are already progressing.
-			return new JSONResponse(
-				['error' => 'Only a finished run can be retried; this one is ' . $run->getStatus() . '.'],
-				Http::STATUS_CONFLICT
-			);
-		}
-
-		return new JSONResponse($new->jsonSerialize(), Http::STATUS_CREATED);
-	}//end retry()
+	/**
+	 * The 409 for a source that is not terminal.
+	 *
+	 * Queued, running and suspended runs are already progressing; retry is for finished runs.
+	 *
+	 * @param FlowRun $run The source run.
+	 *
+	 * @return JSONResponse The conflict, naming the run's status.
+	 */
+	private static function notRetriable(FlowRun $run): JSONResponse {
+		return new JSONResponse(
+			['error' => 'Only a finished run can be retried; this one is ' . $run->getStatus() . '.'],
+			Http::STATUS_CONFLICT
+		);
+	}//end notRetriable()
 
 	/**
 	 * Tell a suspended run that the thing it was waiting for has happened.
@@ -1067,10 +1159,29 @@ class FlowRunController extends Controller {
 			return $refusal;
 		}
 
-		$payload = $this->request->getParams();
-		// Routing artefacts, not part of what the signaller is telling the run.
-		unset($payload['key'], $payload['_route']);
+		return $this->answerSignal(run: $run, payload: $this->signalPayload());
+	}//end signalByKey()
 
+	/**
+	 * What the signaller tells the run: the request parameters without the routing artefacts.
+	 *
+	 * @return array<string, mixed> The payload.
+	 */
+	private function signalPayload(): array {
+		$payload = $this->request->getParams();
+		unset($payload['key'], $payload['_route']);
+		return $payload;
+	}//end signalPayload()
+
+	/**
+	 * Hand a signal to a suspended run as the caller.
+	 *
+	 * @param FlowRun              $run     The run waiting for the key.
+	 * @param array<string, mixed> $payload The signal's payload.
+	 *
+	 * @return JSONResponse The signalled run, or the refusal.
+	 */
+	private function answerSignal(FlowRun $run, array $payload): JSONResponse {
 		// Same seam as resume() and as every PHP consumer: one guard.
 		try {
 			$signalled = $this->signals()->answer(run: $run, signal: new RunSignal(payload: $payload, actorUid: $this->callerUid()));
@@ -1079,7 +1190,7 @@ class FlowRunController extends Controller {
 		}
 
 		return new JSONResponse($signalled->jsonSerialize());
-	}//end signalByKey()
+	}//end answerSignal()
 
 	/**
 	 * The one suspended run waiting for a correlation key.
@@ -1089,28 +1200,44 @@ class FlowRunController extends Controller {
 	 * @return FlowRun|JSONResponse The run, 404 when none waits, 409 when more than one does.
 	 */
 	private function soleSuspendedRun(string $key): FlowRun|JSONResponse {
-		$key = trim($key);
-		$matches = [];
-		if ($key !== '') {
-			$matches = $this->mapper->findSuspendedByCorrelationKey(correlationKey: $key);
-		}
-
+		$matches = $this->suspendedByKey(key: trim($key));
 		if ($matches === []) {
-			return new JSONResponse(
-				['error' => 'No suspended run is waiting for this key. The signal was not stored.'],
-				Http::STATUS_NOT_FOUND
-			);
+			return self::keyRefusal(message: self::NO_RUN_FOR_KEY, status: Http::STATUS_NOT_FOUND);
 		}
 
 		if (count($matches) > 1) {
-			return new JSONResponse(
-				['error' => 'More than one suspended run carries this key. Nothing was signalled; address the run by its uuid instead.'],
-				Http::STATUS_CONFLICT
-			);
+			return self::keyRefusal(message: self::AMBIGUOUS_KEY, status: Http::STATUS_CONFLICT);
 		}
 
 		return $matches[0];
 	}//end soleSuspendedRun()
+
+	/**
+	 * The suspended runs waiting for a trimmed correlation key; none for a blank key.
+	 *
+	 * @param string $key The trimmed key.
+	 *
+	 * @return array<int, FlowRun> The waiting runs.
+	 */
+	private function suspendedByKey(string $key): array {
+		if ($key === '') {
+			return [];
+		}
+
+		return $this->mapper->findSuspendedByCorrelationKey(correlationKey: $key);
+	}//end suspendedByKey()
+
+	/**
+	 * A refusal of a signal by key.
+	 *
+	 * @param string $message Why nothing was signalled.
+	 * @param int    $status  404 when no run waits, 409 when several do.
+	 *
+	 * @return JSONResponse The refusal.
+	 */
+	private static function keyRefusal(string $message, int $status): JSONResponse {
+		return new JSONResponse(['error' => $message], $status);
+	}//end keyRefusal()
 
 	/**
 	 * Resolve a run the caller may run, or the answer that refuses it.
@@ -1206,7 +1333,7 @@ class FlowRunController extends Controller {
 		return ($this->signalService ?? (new FlowRunSignals(
 			mapper: $this->mapper,
 			runner: $this->runner,
-			groupManager: $this->groupManager
+			groupManager: $this->platform->groupManager
 		))->seam());
 	}//end signals()
 
@@ -1216,7 +1343,7 @@ class FlowRunController extends Controller {
 	 * @return string|null
 	 */
 	private function callerUid(): ?string {
-		$user = $this->userSession->getUser();
+		$user = $this->platform->userSession->getUser();
 		if ($user === null) {
 			return null;
 		}
@@ -1237,7 +1364,7 @@ class FlowRunController extends Controller {
 	 * @return boolean
 	 */
 	private function isAdmin(): bool {
-		if ($this->groupManager === null) {
+		if ($this->platform->groupManager === null) {
 			return false;
 		}
 
@@ -1246,7 +1373,7 @@ class FlowRunController extends Controller {
 			return false;
 		}
 
-		return $this->groupManager->isAdmin($uid);
+		return $this->platform->groupManager->isAdmin($uid);
 	}//end isAdmin()
 
 	/**

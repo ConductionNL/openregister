@@ -47,6 +47,9 @@ use RuntimeException;
 /**
  * @covers \OCA\OpenRegister\Controller\AutomationRecordsController
  * @uses   \OCA\OpenRegister\Db\AutomationRecordFilter
+ * @uses   \OCA\OpenRegister\Db\AutomationRecordPage
+ * @uses   \OCA\OpenRegister\Db\AutomationRecordScope
+ * @uses   \OCA\OpenRegister\Db\AutomationRecordWindow
  * @uses   \OCA\OpenRegister\Db\AutomationRecord
  * @uses   \OCA\OpenRegister\Service\AutomationOutcome
  */

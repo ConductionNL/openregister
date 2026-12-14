@@ -128,16 +128,23 @@ class FlowRunAuthorization implements FlowRunAuthorizationInterface {
 			return self::UNDECIDABLE;
 		}
 
-		try {
-			$user = $this->access->currentUser();
-		} catch (Throwable $e) {
-			return self::UNDECIDABLE;
+		$user = $this->signedInUser(access: $this->access);
+		if (is_string($user) === true) {
+			return $user;
 		}
 
-		if ($user === null) {
-			return self::NO_SESSION;
-		}
+		return $this->verdictForSignedIn(user: $user, flow: $flow);
+	}//end verdictFor()
 
+	/**
+	 * The verdict for a signed-in caller: an unowned flow is refused before anything else.
+	 *
+	 * @param IUser $user The signed-in user.
+	 * @param Flow  $flow The flow being run.
+	 *
+	 * @return string The verdict.
+	 */
+	private function verdictForSignedIn(IUser $user, Flow $flow): string {
 		// 🔴 THE UNOWNED CHECK COMES BEFORE THE ADMIN BYPASS, and the order is
 		// the whole of it. An unowned flow must be refused even to an
 		// administrator, because the engine will not dispatch one either —
@@ -151,7 +158,28 @@ class FlowRunAuthorization implements FlowRunAuthorizationInterface {
 		}
 
 		return $this->verdictForOwnedFlow(owner: $owner, user: $user, flow: $flow);
-	}//end verdictFor()
+	}//end verdictForSignedIn()
+
+	/**
+	 * The signed-in user, or the verdict when there is none (NO_SESSION) or it cannot be told (UNDECIDABLE).
+	 *
+	 * @param FlowAccess $access The access seam.
+	 *
+	 * @return IUser|string The user, or the verdict.
+	 */
+	private function signedInUser(FlowAccess $access): IUser|string {
+		try {
+			$user = $access->currentUser();
+		} catch (Throwable $e) {
+			return self::UNDECIDABLE;
+		}
+
+		if ($user === null) {
+			return self::NO_SESSION;
+		}
+
+		return $user;
+	}//end signedInUser()
 
 	/**
 	 * The verdict once the flow is known to have an owner and a caller.
@@ -241,30 +269,49 @@ class FlowRunAuthorization implements FlowRunAuthorizationInterface {
 	 * @spec openspec/changes/shared-credentials-and-flows/specs/flow-sharing/spec.md
 	 */
 	public function viewer(): ?FlowViewer {
-		$nobody = new FlowViewer(uid: '', groupIds: [], seesUnowned: false);
 		if ($this->access === null) {
-			return $nobody;
+			return self::nobody();
 		}
 
 		try {
-			$user = $this->access->currentUser();
-			if ($user === null) {
-				return $nobody;
-			}
-
-			if ($this->access->callerIsAdmin() === true) {
-				return null;
-			}
-
-			return new FlowViewer(
-				uid: $user->getUID(),
-				groupIds: $this->access->groupIdsOf(user: $user),
-				seesUnowned: $this->access->may(user: $user, action: self::RIGHT)
-			);
+			return $this->viewerOf(access: $this->access, user: $this->access->currentUser());
 		} catch (Throwable $e) {
-			return $nobody;
+			return self::nobody();
 		}
 	}//end viewer()
+
+	/**
+	 * The viewer that sees nothing: no uid, no groups, no unowned flows.
+	 *
+	 * @return FlowViewer
+	 */
+	private static function nobody(): FlowViewer {
+		return new FlowViewer(uid: '', groupIds: [], seesUnowned: false);
+	}//end nobody()
+
+	/**
+	 * The viewer of a signed-in caller: null (every flow) for an administrator, else their uid, groups and right.
+	 *
+	 * @param FlowAccess $access The access seam.
+	 * @param IUser|null $user   The signed-in user, or null.
+	 *
+	 * @return FlowViewer|null
+	 */
+	private function viewerOf(FlowAccess $access, ?IUser $user): ?FlowViewer {
+		if ($user === null) {
+			return self::nobody();
+		}
+
+		if ($access->callerIsAdmin() === true) {
+			return null;
+		}
+
+		return new FlowViewer(
+			uid: $user->getUID(),
+			groupIds: $access->groupIdsOf(user: $user),
+			seesUnowned: $access->may(user: $user, action: self::RIGHT)
+		);
+	}//end viewerOf()
 
 	/**
 	 * Whether this caller may run this flow.

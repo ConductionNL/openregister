@@ -63,6 +63,7 @@ use ReflectionMethod;
  * @uses   \OCA\OpenRegister\Db\WebhookLog
  * @uses   \OCA\OpenRegister\Db\QueryPage
  * @uses \OCA\OpenRegister\Db\TypedFieldsJson
+ * @uses   \OCA\OpenRegister\Notifications\Db\Watcher
  */
 class SharedDbMethodsGoldenTest extends TestCase {
 	use RecordingQueryBuilderTrait;
@@ -147,6 +148,28 @@ class SharedDbMethodsGoldenTest extends TestCase {
 			$this->queryLog
 		);
 	}//end testDeleteByObjectRemovesTheRowsOfOneObject()
+
+	public function testAUsersWatchersAreReadOldestFirst(): void {
+		$mapper = new WatcherMapper($this->connection());
+		$this->queuedRows = [[['id' => 7, 'user_id' => 'anja'], ['id' => 9, 'user_id' => 'anja']]];
+
+		$found = $mapper->findByUser('anja');
+
+		$this->assertSame([7, 9], array_map(static fn ($watcher): int => $watcher->getId(), $found));
+		$this->assertSame('anja', $found[0]->getUserId());
+		$this->assertSame(
+			[
+				'#1 select(*)',
+				'#1 from(' . $this->tableOf($mapper) . ', NULL)',
+				'#1 param :p1 = anja, 2',
+				'#1 expr.eq(user_id, :p1, NULL)',
+				'#1 where(eq(user_id, :p1, NULL))',
+				'#1 orderBy(id, ASC)',
+				'#1 executeQuery()',
+			],
+			$this->queryLog
+		);
+	}//end testAUsersWatchersAreReadOldestFirst()
 
 	public function testTimestampsAreIsoOrNull(): void {
 		foreach ([new Organisation(), new Configuration(), new Application(), new View()] as $entity) {

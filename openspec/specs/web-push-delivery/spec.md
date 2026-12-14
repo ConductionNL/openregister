@@ -57,7 +57,6 @@ The `WebPushService` SHALL, given a recipient uid and a notification payload, lo
 
 - **WHEN** `WebPushService` is asked to deliver a payload to a recipient with two active subscriptions (e.g. desktop + laptop)
 - **THEN** it POSTs the aes128gcm-encrypted, VAPID-signed payload to both endpoints
-- @e2e exclude needs a browser push service (FCM or Mozilla autopush) to deliver a push, which the e2e stack has no route to; the Service Worker code is asserted in jest
 
 #### Scenario: Prune a gone subscription
 
@@ -89,13 +88,11 @@ When the `web-push` channel is active for a recipient AND a Nextcloud tab is ope
 
 - **WHEN** a `web-push` rule fires for a recipient with at least one open Nextcloud tab who would otherwise also get a plain popup
 - **THEN** the engine suppresses the plain popup (documented mechanism — shared notification tag / foreground-client flag) and the recipient sees only the rich web-push notification
-- @e2e exclude needs a browser push service (FCM or Mozilla autopush) to deliver a push, which the e2e stack has no route to; the Service Worker code is asserted in jest
 
 #### Scenario: No tab open — no suppression
 
 - **WHEN** a `web-push` rule fires for a recipient with no open tab
 - **THEN** only the background web-push is delivered and no suppression logic runs
-- @e2e exclude needs a browser push service (FCM or Mozilla autopush) to deliver a push, which the e2e stack has no route to; the Service Worker code is asserted in jest
 
 ### Requirement: Web Push REST endpoints
 
@@ -126,7 +123,6 @@ OpenRegister SHALL register an always-loaded frontend script via `BeforeTemplate
 
 - **WHEN** the Service Worker receives a `push` event while all Nextcloud tabs are closed
 - **THEN** it calls `registration.showNotification` with the payload's title, body, icon, badge, actions, tag, and data
-- @e2e exclude needs a browser push service (FCM or Mozilla autopush) to deliver a push, which the e2e stack has no route to; the Service Worker code is asserted in jest
 
 #### Scenario: notificationclick opens the action's deeplink
 
@@ -142,13 +138,11 @@ OpenRegister SHALL serve, per `originApp`, a cached PNG icon composed of the app
 
 - **WHEN** the hex-icon endpoint is requested for `originApp=pipelinq`
 - **THEN** it returns a cached PNG showing pipelinq's white glyph on the cobalt hexagon, plus a monochrome badge, keyed by `pipelinq`
-- @e2e exclude Service Worker rendering of a delivered push: needs a browser push service (FCM or Mozilla autopush) to deliver a push, which the e2e stack has no route to; the Service Worker code is asserted in jest
 
 #### Scenario: Render is cached
 
 - **WHEN** the same originApp icon is requested twice
 - **THEN** the second request is served from cache rather than recomposited
-- @e2e exclude Service Worker cache internals of a delivered push: needs a browser push service (FCM or Mozilla autopush) to deliver a push, which the e2e stack has no route to; the Service Worker code is asserted in jest
 
 ### Requirement: Browser-support degradation
 
@@ -174,4 +168,3 @@ OpenRegister SHALL provide an admin settings panel showing VAPID status, the pub
 - **WHEN** a user enables the "Enable browser notifications" toggle
 - **THEN** the client requests push permission (gesture-driven), subscribes, and POSTs the subscription; disabling the toggle DELETEs it
 
-- @e2e exclude subscribing needs a browser push service (FCM) to hand out an endpoint, which the e2e stack has no route to; the toggle's subscribe and unsubscribe calls are asserted in jest

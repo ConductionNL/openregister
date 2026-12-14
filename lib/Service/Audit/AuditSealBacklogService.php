@@ -140,42 +140,78 @@ class AuditSealBacklogService implements AuditSealBacklogInterface {
 	 */
 	private function sealWindowsAfter(int $afterId, int $maxRows, ?int $deadline, ?callable $onWindow): array {
 		$counters = ['rowsSealed' => 0, 'windowsProcessed' => 0, 'windowsAbandoned' => 0, 'stoppedBy' => 'drained'];
-
+		$onWindow ??= static fn (array $counters): null => null;
 		while (true) {
-			$stop = $this->capReached(sealed: $counters['rowsSealed'], maxRows: $maxRows, deadline: $deadline);
-			if ($stop !== null) {
-				$counters['stoppedBy'] = $stop;
+			if ($this->stopsHere(maxRows: $maxRows, deadline: $deadline, counters: $counters) === true) {
 				return $counters;
 			}
 
-			$window = self::cutWindow(
-				ids: $this->cursor->unsealedIdsAfter(
-					afterId: $afterId,
-					limit: min(self::MAX_WINDOW_ROWS, ($maxRows - $counters['rowsSealed']))
-				)
-			);
-			if ($window === []) {
+			$window = $this->nextWindow(afterId: $afterId, remaining: ($maxRows - $counters['rowsSealed']));
+			if ($window === [] || $this->sealWindow(window: $window, counters: $counters) === false) {
 				return $counters;
 			}
 
-			$sealed = $this->sealer->sealRows(ids: $window);
-			if ($sealed === 0) {
-				// The window's rows were unsealed a moment ago, so nothing sealed
-				// means the seal lock was busy. Abandon this window, not the
-				// backlog: the next pass starts from the same oldest row.
-				$counters['windowsAbandoned']++;
-				$counters['stoppedBy'] = 'lock';
-				return $counters;
-			}
-
-			$counters['rowsSealed'] += $sealed;
-			$counters['windowsProcessed']++;
 			$afterId = max($window);
-			if ($onWindow !== null) {
-				$onWindow($counters);
-			}
+			$onWindow($counters);
 		}//end while
 	}//end sealWindowsAfter()
+
+	/**
+	 * Whether a cap stops the pass now; records which one in stoppedBy.
+	 *
+	 * @param int                  $maxRows  Most rows to seal in the pass.
+	 * @param int|null             $deadline The unix time to stop at, or null.
+	 * @param array<string, mixed> $counters The pass counters.
+	 *
+	 * @return bool
+	 */
+	private function stopsHere(int $maxRows, ?int $deadline, array &$counters): bool {
+		$stop = $this->capReached(sealed: $counters['rowsSealed'], maxRows: $maxRows, deadline: $deadline);
+		if ($stop === null) {
+			return false;
+		}
+
+		$counters['stoppedBy'] = $stop;
+		return true;
+	}//end stopsHere()
+
+	/**
+	 * The next window of unsealed row ids, empty when the backlog is drained.
+	 *
+	 * @param int $afterId   The id the window starts after.
+	 * @param int $remaining Rows the pass may still seal.
+	 *
+	 * @return list<int>
+	 */
+	private function nextWindow(int $afterId, int $remaining): array {
+		return self::cutWindow(
+			ids: $this->cursor->unsealedIdsAfter(afterId: $afterId, limit: min(self::MAX_WINDOW_ROWS, $remaining))
+		);
+	}//end nextWindow()
+
+	/**
+	 * Seal one window and count it; false when the seal lock was busy.
+	 *
+	 * @param list<int>            $window   The row ids.
+	 * @param array<string, mixed> $counters The pass counters.
+	 *
+	 * @return bool Whether the window was sealed.
+	 */
+	private function sealWindow(array $window, array &$counters): bool {
+		$sealed = $this->sealer->sealRows(ids: $window);
+		if ($sealed === 0) {
+			// The window's rows were unsealed a moment ago, so nothing sealed
+			// means the seal lock was busy. Abandon this window, not the
+			// backlog: the next pass starts from the same oldest row.
+			$counters['windowsAbandoned']++;
+			$counters['stoppedBy'] = 'lock';
+			return false;
+		}
+
+		$counters['rowsSealed'] += $sealed;
+		$counters['windowsProcessed']++;
+		return true;
+	}//end sealWindow()
 
 	/**
 	 * Which cap stops the pass now, if any.

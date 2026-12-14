@@ -80,6 +80,9 @@ class MigrationController extends Controller {
 	 * @return JSONResponse Migration report.
 	 *
 	 * @spec openspec/changes/retrofit-2026-05-24-b-ctrl-misc/tasks.md#task-7
+	 *
+	 * @auth admin-only Nextcloud's default posture: this method carries no NoAdminRequired, PublicPage or
+	 *   AuthorizedAdminSetting attribute, so the security middleware refuses every non-administrator (403).
 	 */
 	public function migrate(): JSONResponse {
 		try {

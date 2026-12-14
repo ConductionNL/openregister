@@ -83,6 +83,41 @@ function isMailLinked(schema) {
 /** The most matches shown per kind of item. */
 export const PER_KIND = 5
 
+/**
+ * The search state of the tab: the typed words, the matches per schema id,
+ * and the words of the last finished search (for "nothing matches").
+ *
+ * @return {object} Fresh search state
+ */
+function searchState() {
+	return {
+		term: '',
+		searchResults: {},
+		searchingAll: false,
+		searchedTerm: '',
+		searchRun: 0,
+	}
+}
+
+/**
+ * The connect and create state of the tab: lookups, the object being
+ * connected (shown as the row's busy line), handler display names by user id
+ * ('' while being read), and the create-object dialog.
+ *
+ * @return {object} Fresh connect state
+ */
+function connectState() {
+	return {
+		registerCache: {},
+		creating: {},
+		linking: null,
+		names: {},
+		envelopeCache: {},
+		createDialog: { show: false, schema: null, data: {} },
+		createSaving: false,
+	}
+}
+
 export default {
 	name: 'ActionsTab',
 	components: {
@@ -99,23 +134,8 @@ export default {
 		return {
 			schemas: [],
 			loading: true,
-			// The typed words, the matches per schema id, and the words of the
-			// last finished search (for "nothing matches").
-			term: '',
-			searchResults: {},
-			searchingAll: false,
-			searchedTerm: '',
-			searchRun: 0,
-			registerCache: {},
-			creating: {},
-			// The object being connected, shown as the row's busy line.
-			linking: null,
-			// Display names of handlers by user id, '' while being read.
-			names: {},
-			envelopeCache: {},
-			// Create-object dialog state.
-			createDialog: { show: false, schema: null, data: {} },
-			createSaving: false,
+			...searchState(),
+			...connectState(),
 		}
 	},
 

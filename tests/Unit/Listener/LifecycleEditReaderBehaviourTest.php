@@ -94,6 +94,33 @@ class LifecycleEditReaderBehaviourTest extends TestCase {
 		$this->assertNull($reader->declarationOf($this->object('7')));
 	}
 
+	public function testAnEmptyOrNonArrayEdgesBlockDeclaresAPlainLifecycle(): void {
+		$mapper = $this->createMock(SchemaMapperInterface::class);
+		$mapper->method('find')->willReturnOnConsecutiveCalls(
+			$this->schema(['x-openregister-lifecycle' => ['field' => 'status', 'edges' => []]]),
+			$this->schema(['x-openregister-lifecycle' => ['field' => 'status', 'edges' => 'caseType']])
+		);
+		$reader = $this->reader($mapper);
+
+		foreach ([[], 'caseType'] as $edges) {
+			$declaration = $reader->declarationOf($this->object('7'));
+			$this->assertNotNull($declaration);
+			$this->assertNull($declaration->edgesRefusal);
+			$this->assertSame(['field' => 'status', 'edges' => $edges], $declaration->annotation);
+		}
+	}
+
+	public function testAnEdgesBlockWithoutAResolverRefusesWithNoDefinition(): void {
+		$mapper = $this->createMock(SchemaMapperInterface::class);
+		$mapper->method('find')->willReturn($this->schema(['x-openregister-lifecycle' => ['field' => 'status', 'edges' => ['definition' => 'caseType']]]));
+
+		$declaration = $this->reader($mapper)->declarationOf($this->object('7'));
+
+		$this->assertNotNull($declaration);
+		$this->assertSame(\OCA\OpenRegister\Service\Lifecycle\LifecycleEdgeResolver::NO_DEFINITION, $declaration->edgesRefusal);
+		$this->assertSame([], $declaration->annotation['transitions']);
+	}
+
 	public function testAnObjectWithoutSchemaIsNotLookedUp(): void {
 		$mapper = $this->createMock(SchemaMapperInterface::class);
 		$mapper->expects($this->never())->method('find');

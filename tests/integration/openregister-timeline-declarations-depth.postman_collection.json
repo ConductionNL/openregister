@@ -1,0 +1,2425 @@
+{
+	"info": {
+		"name": "openregister-timeline-declarations-depth",
+		"description": "Depth for /api/timeline kinds, reference-patterns, text-blocks and search guard: validation messages, upsert in place, withdraw 404, admin and anonymous refusals. Seeds and removes its own declarations.",
+		"schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+	},
+	"item": [
+		{
+			"name": "00 setup",
+			"item": [
+				{
+					"name": "create non-admin user",
+					"protocolProfileBehavior": {
+						"disableCookies": true
+					},
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "OCS-APIRequest",
+								"value": "true"
+							},
+							{
+								"key": "Accept",
+								"value": "application/json"
+							},
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"url": "{{base_url}}/ocs/v2.php/cloud/users?format=json",
+						"body": {
+							"mode": "raw",
+							"raw": "{\"userid\": \"{{mp_user}}\", \"password\": \"{{mp_pass}}\"}"
+						},
+						"auth": {
+							"type": "basic",
+							"basic": [
+								{
+									"key": "username",
+									"value": "{{admin_user}}"
+								},
+								{
+									"key": "password",
+									"value": "{{admin_pass}}"
+								}
+							]
+						}
+					},
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test(\"created or already there\", function(){ pm.expect([200,102]).to.include(pm.response.json().ocs.meta.statuscode); });"
+								]
+							}
+						}
+					]
+				},
+				{
+					"name": "clean leftover kind",
+					"protocolProfileBehavior": {
+						"disableCookies": true
+					},
+					"request": {
+						"method": "DELETE",
+						"header": [
+							{
+								"key": "OCS-APIRequest",
+								"value": "true"
+							},
+							{
+								"key": "Accept",
+								"value": "application/json"
+							}
+						],
+						"url": "{{base_url}}/index.php/apps/openregister/api/timeline/kinds/depth-kind",
+						"auth": {
+							"type": "basic",
+							"basic": [
+								{
+									"key": "username",
+									"value": "{{admin_user}}"
+								},
+								{
+									"key": "password",
+									"value": "{{admin_pass}}"
+								}
+							]
+						}
+					},
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test(\"200 or 404\", function(){ pm.expect([200,404]).to.include(pm.response.code); });"
+								]
+							}
+						}
+					]
+				},
+				{
+					"name": "clean leftover pattern",
+					"protocolProfileBehavior": {
+						"disableCookies": true
+					},
+					"request": {
+						"method": "DELETE",
+						"header": [
+							{
+								"key": "OCS-APIRequest",
+								"value": "true"
+							},
+							{
+								"key": "Accept",
+								"value": "application/json"
+							}
+						],
+						"url": "{{base_url}}/index.php/apps/openregister/api/timeline/reference-patterns/depth-pat",
+						"auth": {
+							"type": "basic",
+							"basic": [
+								{
+									"key": "username",
+									"value": "{{admin_user}}"
+								},
+								{
+									"key": "password",
+									"value": "{{admin_pass}}"
+								}
+							]
+						}
+					},
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test(\"200 or 404\", function(){ pm.expect([200,404]).to.include(pm.response.code); });"
+								]
+							}
+						}
+					]
+				},
+				{
+					"name": "clean leftover block",
+					"protocolProfileBehavior": {
+						"disableCookies": true
+					},
+					"request": {
+						"method": "DELETE",
+						"header": [
+							{
+								"key": "OCS-APIRequest",
+								"value": "true"
+							},
+							{
+								"key": "Accept",
+								"value": "application/json"
+							}
+						],
+						"url": "{{base_url}}/index.php/apps/openregister/api/timeline/text-blocks/depth-blk",
+						"auth": {
+							"type": "basic",
+							"basic": [
+								{
+									"key": "username",
+									"value": "{{admin_user}}"
+								},
+								{
+									"key": "password",
+									"value": "{{admin_pass}}"
+								}
+							]
+						}
+					},
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test(\"200 or 404\", function(){ pm.expect([200,404]).to.include(pm.response.code); });"
+								]
+							}
+						}
+					]
+				}
+			]
+		},
+		{
+			"name": "01 kinds",
+			"item": [
+				{
+					"name": "list kinds as admin: results array",
+					"protocolProfileBehavior": {
+						"disableCookies": true
+					},
+					"request": {
+						"method": "GET",
+						"header": [
+							{
+								"key": "OCS-APIRequest",
+								"value": "true"
+							},
+							{
+								"key": "Accept",
+								"value": "application/json"
+							}
+						],
+						"url": "{{base_url}}/index.php/apps/openregister/api/timeline/kinds",
+						"auth": {
+							"type": "basic",
+							"basic": [
+								{
+									"key": "username",
+									"value": "{{admin_user}}"
+								},
+								{
+									"key": "password",
+									"value": "{{admin_pass}}"
+								}
+							]
+						}
+					},
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test(\"status 200\", function(){ pm.response.to.have.status(200); });",
+									"pm.test(\"results is an array\", function(){ pm.expect(pm.response.json().results).to.be.an(\"array\"); });"
+								]
+							}
+						}
+					]
+				},
+				{
+					"name": "list kinds as non-admin is allowed",
+					"protocolProfileBehavior": {
+						"disableCookies": true
+					},
+					"request": {
+						"method": "GET",
+						"header": [
+							{
+								"key": "OCS-APIRequest",
+								"value": "true"
+							},
+							{
+								"key": "Accept",
+								"value": "application/json"
+							}
+						],
+						"url": "{{base_url}}/index.php/apps/openregister/api/timeline/kinds",
+						"auth": {
+							"type": "basic",
+							"basic": [
+								{
+									"key": "username",
+									"value": "{{mp_user}}"
+								},
+								{
+									"key": "password",
+									"value": "{{mp_pass}}"
+								}
+							]
+						}
+					},
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test(\"status 200\", function(){ pm.response.to.have.status(200); });",
+									"pm.test(\"results is an array\", function(){ pm.expect(pm.response.json().results).to.be.an(\"array\"); });"
+								]
+							}
+						}
+					]
+				},
+				{
+					"name": "list kinds anonymous is refused",
+					"protocolProfileBehavior": {
+						"disableCookies": true
+					},
+					"request": {
+						"method": "GET",
+						"header": [
+							{
+								"key": "OCS-APIRequest",
+								"value": "true"
+							},
+							{
+								"key": "Accept",
+								"value": "application/json"
+							}
+						],
+						"url": "{{base_url}}/index.php/apps/openregister/api/timeline/kinds",
+						"auth": {
+							"type": "noauth"
+						}
+					},
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test(\"status 401\", function(){ pm.response.to.have.status(401); });",
+									"pm.test(\"not logged in\", function(){ pm.expect(pm.response.json().message).to.eql(\"Current user is not logged in\"); });"
+								]
+							}
+						}
+					]
+				},
+				{
+					"name": "declare a kind without a slug is a 400",
+					"protocolProfileBehavior": {
+						"disableCookies": true
+					},
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "OCS-APIRequest",
+								"value": "true"
+							},
+							{
+								"key": "Accept",
+								"value": "application/json"
+							},
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"url": "{{base_url}}/index.php/apps/openregister/api/timeline/kinds",
+						"body": {
+							"mode": "raw",
+							"raw": "{}"
+						},
+						"auth": {
+							"type": "basic",
+							"basic": [
+								{
+									"key": "username",
+									"value": "{{admin_user}}"
+								},
+								{
+									"key": "password",
+									"value": "{{admin_pass}}"
+								}
+							]
+						}
+					},
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test(\"status 400\", function(){ pm.response.to.have.status(400); });",
+									"var j = pm.response.json();",
+									"pm.test(\"validation names the field\", function(){ pm.expect(j.message).to.eql(\"A kind needs a slug\"); pm.expect(j.errors).to.have.property(\"slug\", \"A kind needs a slug\"); });"
+								]
+							}
+						}
+					]
+				},
+				{
+					"name": "declare a kind as non-admin is refused",
+					"protocolProfileBehavior": {
+						"disableCookies": true
+					},
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "OCS-APIRequest",
+								"value": "true"
+							},
+							{
+								"key": "Accept",
+								"value": "application/json"
+							},
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"url": "{{base_url}}/index.php/apps/openregister/api/timeline/kinds",
+						"body": {
+							"mode": "raw",
+							"raw": "{\"slug\": \" Depth-Kind \", \"title\": \"Depth kind\", \"description\": \"d\", \"properties\": {\"channel\": {\"type\": \"string\", \"enum\": [\"phone\", \"mail\"]}}, \"required\": [\"channel\"]}"
+						},
+						"auth": {
+							"type": "basic",
+							"basic": [
+								{
+									"key": "username",
+									"value": "{{mp_user}}"
+								},
+								{
+									"key": "password",
+									"value": "{{mp_pass}}"
+								}
+							]
+						}
+					},
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test(\"status 403\", function(){ pm.response.to.have.status(403); });",
+									"pm.test(\"admin setting refusal\", function(){ pm.expect(pm.response.json().message).to.include(\"must be an admin\"); });"
+								]
+							}
+						}
+					]
+				},
+				{
+					"name": "declare a kind anonymous is refused",
+					"protocolProfileBehavior": {
+						"disableCookies": true
+					},
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "OCS-APIRequest",
+								"value": "true"
+							},
+							{
+								"key": "Accept",
+								"value": "application/json"
+							},
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"url": "{{base_url}}/index.php/apps/openregister/api/timeline/kinds",
+						"body": {
+							"mode": "raw",
+							"raw": "{\"slug\": \" Depth-Kind \", \"title\": \"Depth kind\", \"description\": \"d\", \"properties\": {\"channel\": {\"type\": \"string\", \"enum\": [\"phone\", \"mail\"]}}, \"required\": [\"channel\"]}"
+						},
+						"auth": {
+							"type": "noauth"
+						}
+					},
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test(\"status 401\", function(){ pm.response.to.have.status(401); });"
+								]
+							}
+						}
+					]
+				},
+				{
+					"name": "declare a kind normalises the slug",
+					"protocolProfileBehavior": {
+						"disableCookies": true
+					},
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "OCS-APIRequest",
+								"value": "true"
+							},
+							{
+								"key": "Accept",
+								"value": "application/json"
+							},
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"url": "{{base_url}}/index.php/apps/openregister/api/timeline/kinds",
+						"body": {
+							"mode": "raw",
+							"raw": "{\"slug\": \" Depth-Kind \", \"title\": \"Depth kind\", \"description\": \"d\", \"properties\": {\"channel\": {\"type\": \"string\", \"enum\": [\"phone\", \"mail\"]}}, \"required\": [\"channel\"]}"
+						},
+						"auth": {
+							"type": "basic",
+							"basic": [
+								{
+									"key": "username",
+									"value": "{{admin_user}}"
+								},
+								{
+									"key": "password",
+									"value": "{{admin_pass}}"
+								}
+							]
+						}
+					},
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test(\"status 200\", function(){ pm.response.to.have.status(200); });",
+									"var j = pm.response.json();",
+									"pm.collectionVariables.set(\"kind_uuid\", j.id);",
+									"pm.test(\"body shape\", function(){ pm.expect(j.slug).to.eql(\"depth-kind\"); pm.expect(j.title).to.eql(\"Depth kind\"); pm.expect(j.required).to.eql([\"channel\"]); pm.expect(j.properties.channel.enum).to.eql([\"phone\",\"mail\"]); pm.expect(j.followUp).to.eql(false); pm.expect(j.id).to.be.a(\"string\").and.not.empty; });"
+								]
+							}
+						}
+					]
+				},
+				{
+					"name": "the declared kind is in the list",
+					"protocolProfileBehavior": {
+						"disableCookies": true
+					},
+					"request": {
+						"method": "GET",
+						"header": [
+							{
+								"key": "OCS-APIRequest",
+								"value": "true"
+							},
+							{
+								"key": "Accept",
+								"value": "application/json"
+							}
+						],
+						"url": "{{base_url}}/index.php/apps/openregister/api/timeline/kinds",
+						"auth": {
+							"type": "basic",
+							"basic": [
+								{
+									"key": "username",
+									"value": "{{admin_user}}"
+								},
+								{
+									"key": "password",
+									"value": "{{admin_pass}}"
+								}
+							]
+						}
+					},
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test(\"status 200\", function(){ pm.response.to.have.status(200); });",
+									"pm.test(\"listed once with its fields\", function(){ var m = pm.response.json().results.filter(function(x){ return x.slug === \"depth-kind\"; }); pm.expect(m).to.have.lengthOf(1); pm.expect(m[0].title).to.eql(\"Depth kind\"); });"
+								]
+							}
+						}
+					]
+				},
+				{
+					"name": "declaring the same slug again updates in place",
+					"protocolProfileBehavior": {
+						"disableCookies": true
+					},
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "OCS-APIRequest",
+								"value": "true"
+							},
+							{
+								"key": "Accept",
+								"value": "application/json"
+							},
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"url": "{{base_url}}/index.php/apps/openregister/api/timeline/kinds",
+						"body": {
+							"mode": "raw",
+							"raw": "{\"slug\": \"depth-kind\", \"title\": \"Depth kind 2\"}"
+						},
+						"auth": {
+							"type": "basic",
+							"basic": [
+								{
+									"key": "username",
+									"value": "{{admin_user}}"
+								},
+								{
+									"key": "password",
+									"value": "{{admin_pass}}"
+								}
+							]
+						}
+					},
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test(\"status 200\", function(){ pm.response.to.have.status(200); });",
+									"pm.test(\"same id, new title\", function(){ var j = pm.response.json(); pm.expect(j.id).to.eql(pm.collectionVariables.get(\"kind_uuid\")); pm.expect(j.title).to.eql(\"Depth kind 2\"); });"
+								]
+							}
+						}
+					]
+				},
+				{
+					"name": "the list still holds one row for the slug",
+					"protocolProfileBehavior": {
+						"disableCookies": true
+					},
+					"request": {
+						"method": "GET",
+						"header": [
+							{
+								"key": "OCS-APIRequest",
+								"value": "true"
+							},
+							{
+								"key": "Accept",
+								"value": "application/json"
+							}
+						],
+						"url": "{{base_url}}/index.php/apps/openregister/api/timeline/kinds",
+						"auth": {
+							"type": "basic",
+							"basic": [
+								{
+									"key": "username",
+									"value": "{{admin_user}}"
+								},
+								{
+									"key": "password",
+									"value": "{{admin_pass}}"
+								}
+							]
+						}
+					},
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test(\"status 200\", function(){ pm.response.to.have.status(200); });",
+									"pm.test(\"no duplicate\", function(){ var m = pm.response.json().results.filter(function(x){ return x.slug === \"depth-kind\"; }); pm.expect(m).to.have.lengthOf(1); pm.expect(m[0].title).to.eql(\"Depth kind 2\"); });"
+								]
+							}
+						}
+					]
+				},
+				{
+					"name": "withdraw a kind as non-admin is refused",
+					"protocolProfileBehavior": {
+						"disableCookies": true
+					},
+					"request": {
+						"method": "DELETE",
+						"header": [
+							{
+								"key": "OCS-APIRequest",
+								"value": "true"
+							},
+							{
+								"key": "Accept",
+								"value": "application/json"
+							}
+						],
+						"url": "{{base_url}}/index.php/apps/openregister/api/timeline/kinds/depth-kind",
+						"auth": {
+							"type": "basic",
+							"basic": [
+								{
+									"key": "username",
+									"value": "{{mp_user}}"
+								},
+								{
+									"key": "password",
+									"value": "{{mp_pass}}"
+								}
+							]
+						}
+					},
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test(\"status 403\", function(){ pm.response.to.have.status(403); });",
+									"pm.test(\"admin setting refusal\", function(){ pm.expect(pm.response.json().message).to.include(\"must be an admin\"); });"
+								]
+							}
+						}
+					]
+				},
+				{
+					"name": "withdraw a kind anonymous is refused",
+					"protocolProfileBehavior": {
+						"disableCookies": true
+					},
+					"request": {
+						"method": "DELETE",
+						"header": [
+							{
+								"key": "OCS-APIRequest",
+								"value": "true"
+							},
+							{
+								"key": "Accept",
+								"value": "application/json"
+							}
+						],
+						"url": "{{base_url}}/index.php/apps/openregister/api/timeline/kinds/depth-kind",
+						"auth": {
+							"type": "noauth"
+						}
+					},
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test(\"status 401\", function(){ pm.response.to.have.status(401); });"
+								]
+							}
+						}
+					]
+				},
+				{
+					"name": "withdraw a kind",
+					"protocolProfileBehavior": {
+						"disableCookies": true
+					},
+					"request": {
+						"method": "DELETE",
+						"header": [
+							{
+								"key": "OCS-APIRequest",
+								"value": "true"
+							},
+							{
+								"key": "Accept",
+								"value": "application/json"
+							}
+						],
+						"url": "{{base_url}}/index.php/apps/openregister/api/timeline/kinds/depth-kind",
+						"auth": {
+							"type": "basic",
+							"basic": [
+								{
+									"key": "username",
+									"value": "{{admin_user}}"
+								},
+								{
+									"key": "password",
+									"value": "{{admin_pass}}"
+								}
+							]
+						}
+					},
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test(\"status 200\", function(){ pm.response.to.have.status(200); });",
+									"pm.test(\"withdrawn\", function(){ pm.expect(pm.response.json()).to.eql({withdrawn: true}); });"
+								]
+							}
+						}
+					]
+				},
+				{
+					"name": "withdraw it again is a 404",
+					"protocolProfileBehavior": {
+						"disableCookies": true
+					},
+					"request": {
+						"method": "DELETE",
+						"header": [
+							{
+								"key": "OCS-APIRequest",
+								"value": "true"
+							},
+							{
+								"key": "Accept",
+								"value": "application/json"
+							}
+						],
+						"url": "{{base_url}}/index.php/apps/openregister/api/timeline/kinds/depth-kind",
+						"auth": {
+							"type": "basic",
+							"basic": [
+								{
+									"key": "username",
+									"value": "{{admin_user}}"
+								},
+								{
+									"key": "password",
+									"value": "{{admin_pass}}"
+								}
+							]
+						}
+					},
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test(\"status 404\", function(){ pm.response.to.have.status(404); });",
+									"pm.test(\"message\", function(){ pm.expect(pm.response.json().message).to.eql(\"No such entry kind\"); });"
+								]
+							}
+						}
+					]
+				},
+				{
+					"name": "the kind is gone from the list",
+					"protocolProfileBehavior": {
+						"disableCookies": true
+					},
+					"request": {
+						"method": "GET",
+						"header": [
+							{
+								"key": "OCS-APIRequest",
+								"value": "true"
+							},
+							{
+								"key": "Accept",
+								"value": "application/json"
+							}
+						],
+						"url": "{{base_url}}/index.php/apps/openregister/api/timeline/kinds",
+						"auth": {
+							"type": "basic",
+							"basic": [
+								{
+									"key": "username",
+									"value": "{{admin_user}}"
+								},
+								{
+									"key": "password",
+									"value": "{{admin_pass}}"
+								}
+							]
+						}
+					},
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test(\"status 200\", function(){ pm.response.to.have.status(200); });",
+									"pm.test(\"absent\", function(){ pm.expect(pm.response.json().results.filter(function(x){ return x.slug === \"depth-kind\"; })).to.have.lengthOf(0); });"
+								]
+							}
+						}
+					]
+				}
+			]
+		},
+		{
+			"name": "02 reference patterns",
+			"item": [
+				{
+					"name": "list reference patterns as admin: results array",
+					"protocolProfileBehavior": {
+						"disableCookies": true
+					},
+					"request": {
+						"method": "GET",
+						"header": [
+							{
+								"key": "OCS-APIRequest",
+								"value": "true"
+							},
+							{
+								"key": "Accept",
+								"value": "application/json"
+							}
+						],
+						"url": "{{base_url}}/index.php/apps/openregister/api/timeline/reference-patterns",
+						"auth": {
+							"type": "basic",
+							"basic": [
+								{
+									"key": "username",
+									"value": "{{admin_user}}"
+								},
+								{
+									"key": "password",
+									"value": "{{admin_pass}}"
+								}
+							]
+						}
+					},
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test(\"status 200\", function(){ pm.response.to.have.status(200); });",
+									"pm.test(\"results is an array\", function(){ pm.expect(pm.response.json().results).to.be.an(\"array\"); });"
+								]
+							}
+						}
+					]
+				},
+				{
+					"name": "list reference patterns as non-admin is allowed",
+					"protocolProfileBehavior": {
+						"disableCookies": true
+					},
+					"request": {
+						"method": "GET",
+						"header": [
+							{
+								"key": "OCS-APIRequest",
+								"value": "true"
+							},
+							{
+								"key": "Accept",
+								"value": "application/json"
+							}
+						],
+						"url": "{{base_url}}/index.php/apps/openregister/api/timeline/reference-patterns",
+						"auth": {
+							"type": "basic",
+							"basic": [
+								{
+									"key": "username",
+									"value": "{{mp_user}}"
+								},
+								{
+									"key": "password",
+									"value": "{{mp_pass}}"
+								}
+							]
+						}
+					},
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test(\"status 200\", function(){ pm.response.to.have.status(200); });",
+									"pm.test(\"results is an array\", function(){ pm.expect(pm.response.json().results).to.be.an(\"array\"); });"
+								]
+							}
+						}
+					]
+				},
+				{
+					"name": "list reference patterns anonymous is refused",
+					"protocolProfileBehavior": {
+						"disableCookies": true
+					},
+					"request": {
+						"method": "GET",
+						"header": [
+							{
+								"key": "OCS-APIRequest",
+								"value": "true"
+							},
+							{
+								"key": "Accept",
+								"value": "application/json"
+							}
+						],
+						"url": "{{base_url}}/index.php/apps/openregister/api/timeline/reference-patterns",
+						"auth": {
+							"type": "noauth"
+						}
+					},
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test(\"status 401\", function(){ pm.response.to.have.status(401); });",
+									"pm.test(\"not logged in\", function(){ pm.expect(pm.response.json().message).to.eql(\"Current user is not logged in\"); });"
+								]
+							}
+						}
+					]
+				},
+				{
+					"name": "declare a pattern without a slug is a 400",
+					"protocolProfileBehavior": {
+						"disableCookies": true
+					},
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "OCS-APIRequest",
+								"value": "true"
+							},
+							{
+								"key": "Accept",
+								"value": "application/json"
+							},
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"url": "{{base_url}}/index.php/apps/openregister/api/timeline/reference-patterns",
+						"body": {
+							"mode": "raw",
+							"raw": "{}"
+						},
+						"auth": {
+							"type": "basic",
+							"basic": [
+								{
+									"key": "username",
+									"value": "{{admin_user}}"
+								},
+								{
+									"key": "password",
+									"value": "{{admin_pass}}"
+								}
+							]
+						}
+					},
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test(\"status 400\", function(){ pm.response.to.have.status(400); });",
+									"var j = pm.response.json();",
+									"pm.test(\"validation names the field\", function(){ pm.expect(j.message).to.eql(\"A reference pattern needs a slug\"); pm.expect(j.errors).to.have.property(\"slug\", \"A reference pattern needs a slug\"); });"
+								]
+							}
+						}
+					]
+				},
+				{
+					"name": "declare a pattern without an expression is a 400",
+					"protocolProfileBehavior": {
+						"disableCookies": true
+					},
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "OCS-APIRequest",
+								"value": "true"
+							},
+							{
+								"key": "Accept",
+								"value": "application/json"
+							},
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"url": "{{base_url}}/index.php/apps/openregister/api/timeline/reference-patterns",
+						"body": {
+							"mode": "raw",
+							"raw": "{\"slug\": \"depth-pat\"}"
+						},
+						"auth": {
+							"type": "basic",
+							"basic": [
+								{
+									"key": "username",
+									"value": "{{admin_user}}"
+								},
+								{
+									"key": "password",
+									"value": "{{admin_pass}}"
+								}
+							]
+						}
+					},
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test(\"status 400\", function(){ pm.response.to.have.status(400); });",
+									"var j = pm.response.json();",
+									"pm.test(\"validation names the field\", function(){ pm.expect(j.message).to.eql(\"A reference pattern needs an expression\"); pm.expect(j.errors).to.have.property(\"pattern\", \"A reference pattern needs an expression\"); });"
+								]
+							}
+						}
+					]
+				},
+				{
+					"name": "declare a pattern with an unusable expression is a 400",
+					"protocolProfileBehavior": {
+						"disableCookies": true
+					},
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "OCS-APIRequest",
+								"value": "true"
+							},
+							{
+								"key": "Accept",
+								"value": "application/json"
+							},
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"url": "{{base_url}}/index.php/apps/openregister/api/timeline/reference-patterns",
+						"body": {
+							"mode": "raw",
+							"raw": "{\"slug\": \"depth-pat\", \"pattern\": \"([\"}"
+						},
+						"auth": {
+							"type": "basic",
+							"basic": [
+								{
+									"key": "username",
+									"value": "{{admin_user}}"
+								},
+								{
+									"key": "password",
+									"value": "{{admin_pass}}"
+								}
+							]
+						}
+					},
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test(\"status 400\", function(){ pm.response.to.have.status(400); });",
+									"var j = pm.response.json();",
+									"pm.test(\"validation names the field\", function(){ pm.expect(j.message).to.eql(\"That expression is not a usable pattern\"); pm.expect(j.errors).to.have.property(\"pattern\", \"That expression is not a usable pattern\"); });"
+								]
+							}
+						}
+					]
+				},
+				{
+					"name": "declare a pattern as non-admin is refused",
+					"protocolProfileBehavior": {
+						"disableCookies": true
+					},
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "OCS-APIRequest",
+								"value": "true"
+							},
+							{
+								"key": "Accept",
+								"value": "application/json"
+							},
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"url": "{{base_url}}/index.php/apps/openregister/api/timeline/reference-patterns",
+						"body": {
+							"mode": "raw",
+							"raw": "{\"slug\": \"Depth-Pat\", \"pattern\": \"/ZAAK-[0-9]+/\", \"title\": \"Zaak\"}"
+						},
+						"auth": {
+							"type": "basic",
+							"basic": [
+								{
+									"key": "username",
+									"value": "{{mp_user}}"
+								},
+								{
+									"key": "password",
+									"value": "{{mp_pass}}"
+								}
+							]
+						}
+					},
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test(\"status 403\", function(){ pm.response.to.have.status(403); });",
+									"pm.test(\"admin setting refusal\", function(){ pm.expect(pm.response.json().message).to.include(\"must be an admin\"); });"
+								]
+							}
+						}
+					]
+				},
+				{
+					"name": "declare a pattern anonymous is refused",
+					"protocolProfileBehavior": {
+						"disableCookies": true
+					},
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "OCS-APIRequest",
+								"value": "true"
+							},
+							{
+								"key": "Accept",
+								"value": "application/json"
+							},
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"url": "{{base_url}}/index.php/apps/openregister/api/timeline/reference-patterns",
+						"body": {
+							"mode": "raw",
+							"raw": "{\"slug\": \"Depth-Pat\", \"pattern\": \"/ZAAK-[0-9]+/\", \"title\": \"Zaak\"}"
+						},
+						"auth": {
+							"type": "noauth"
+						}
+					},
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test(\"status 401\", function(){ pm.response.to.have.status(401); });"
+								]
+							}
+						}
+					]
+				},
+				{
+					"name": "declare a pattern",
+					"protocolProfileBehavior": {
+						"disableCookies": true
+					},
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "OCS-APIRequest",
+								"value": "true"
+							},
+							{
+								"key": "Accept",
+								"value": "application/json"
+							},
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"url": "{{base_url}}/index.php/apps/openregister/api/timeline/reference-patterns",
+						"body": {
+							"mode": "raw",
+							"raw": "{\"slug\": \"Depth-Pat\", \"pattern\": \"/ZAAK-[0-9]+/\", \"title\": \"Zaak\"}"
+						},
+						"auth": {
+							"type": "basic",
+							"basic": [
+								{
+									"key": "username",
+									"value": "{{admin_user}}"
+								},
+								{
+									"key": "password",
+									"value": "{{admin_pass}}"
+								}
+							]
+						}
+					},
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test(\"status 200\", function(){ pm.response.to.have.status(200); });",
+									"var j = pm.response.json();",
+									"pm.collectionVariables.set(\"pat_uuid\", j.id);",
+									"pm.test(\"body shape\", function(){ pm.expect(j.slug).to.eql(\"depth-pat\"); pm.expect(j.pattern).to.eql(\"/ZAAK-[0-9]+/\"); pm.expect(j.title).to.eql(\"Zaak\"); pm.expect(j.enabled).to.eql(true); });"
+								]
+							}
+						}
+					]
+				},
+				{
+					"name": "redeclaring the slug updates in place",
+					"protocolProfileBehavior": {
+						"disableCookies": true
+					},
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "OCS-APIRequest",
+								"value": "true"
+							},
+							{
+								"key": "Accept",
+								"value": "application/json"
+							},
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"url": "{{base_url}}/index.php/apps/openregister/api/timeline/reference-patterns",
+						"body": {
+							"mode": "raw",
+							"raw": "{\"slug\": \"Depth-Pat\", \"pattern\": \"/ZAAK-[0-9]+/\", \"title\": \"Zaak 2\"}"
+						},
+						"auth": {
+							"type": "basic",
+							"basic": [
+								{
+									"key": "username",
+									"value": "{{admin_user}}"
+								},
+								{
+									"key": "password",
+									"value": "{{admin_pass}}"
+								}
+							]
+						}
+					},
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test(\"status 200\", function(){ pm.response.to.have.status(200); });",
+									"pm.test(\"same id\", function(){ var j = pm.response.json(); pm.expect(j.id).to.eql(pm.collectionVariables.get(\"pat_uuid\")); pm.expect(j.title).to.eql(\"Zaak 2\"); });"
+								]
+							}
+						}
+					]
+				},
+				{
+					"name": "the pattern is listed once",
+					"protocolProfileBehavior": {
+						"disableCookies": true
+					},
+					"request": {
+						"method": "GET",
+						"header": [
+							{
+								"key": "OCS-APIRequest",
+								"value": "true"
+							},
+							{
+								"key": "Accept",
+								"value": "application/json"
+							}
+						],
+						"url": "{{base_url}}/index.php/apps/openregister/api/timeline/reference-patterns",
+						"auth": {
+							"type": "basic",
+							"basic": [
+								{
+									"key": "username",
+									"value": "{{admin_user}}"
+								},
+								{
+									"key": "password",
+									"value": "{{admin_pass}}"
+								}
+							]
+						}
+					},
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test(\"status 200\", function(){ pm.response.to.have.status(200); });",
+									"pm.test(\"one row\", function(){ var m = pm.response.json().results.filter(function(x){ return x.slug === \"depth-pat\"; }); pm.expect(m).to.have.lengthOf(1); pm.expect(m[0].title).to.eql(\"Zaak 2\"); });"
+								]
+							}
+						}
+					]
+				},
+				{
+					"name": "withdraw a pattern as non-admin is refused",
+					"protocolProfileBehavior": {
+						"disableCookies": true
+					},
+					"request": {
+						"method": "DELETE",
+						"header": [
+							{
+								"key": "OCS-APIRequest",
+								"value": "true"
+							},
+							{
+								"key": "Accept",
+								"value": "application/json"
+							}
+						],
+						"url": "{{base_url}}/index.php/apps/openregister/api/timeline/reference-patterns/depth-pat",
+						"auth": {
+							"type": "basic",
+							"basic": [
+								{
+									"key": "username",
+									"value": "{{mp_user}}"
+								},
+								{
+									"key": "password",
+									"value": "{{mp_pass}}"
+								}
+							]
+						}
+					},
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test(\"status 403\", function(){ pm.response.to.have.status(403); });",
+									"pm.test(\"admin setting refusal\", function(){ pm.expect(pm.response.json().message).to.include(\"must be an admin\"); });"
+								]
+							}
+						}
+					]
+				},
+				{
+					"name": "withdraw a pattern anonymous is refused",
+					"protocolProfileBehavior": {
+						"disableCookies": true
+					},
+					"request": {
+						"method": "DELETE",
+						"header": [
+							{
+								"key": "OCS-APIRequest",
+								"value": "true"
+							},
+							{
+								"key": "Accept",
+								"value": "application/json"
+							}
+						],
+						"url": "{{base_url}}/index.php/apps/openregister/api/timeline/reference-patterns/depth-pat",
+						"auth": {
+							"type": "noauth"
+						}
+					},
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test(\"status 401\", function(){ pm.response.to.have.status(401); });"
+								]
+							}
+						}
+					]
+				},
+				{
+					"name": "withdraw a pattern",
+					"protocolProfileBehavior": {
+						"disableCookies": true
+					},
+					"request": {
+						"method": "DELETE",
+						"header": [
+							{
+								"key": "OCS-APIRequest",
+								"value": "true"
+							},
+							{
+								"key": "Accept",
+								"value": "application/json"
+							}
+						],
+						"url": "{{base_url}}/index.php/apps/openregister/api/timeline/reference-patterns/depth-pat",
+						"auth": {
+							"type": "basic",
+							"basic": [
+								{
+									"key": "username",
+									"value": "{{admin_user}}"
+								},
+								{
+									"key": "password",
+									"value": "{{admin_pass}}"
+								}
+							]
+						}
+					},
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test(\"status 200\", function(){ pm.response.to.have.status(200); });",
+									"pm.test(\"withdrawn\", function(){ pm.expect(pm.response.json()).to.eql({withdrawn: true}); });"
+								]
+							}
+						}
+					]
+				},
+				{
+					"name": "withdraw it again is a 404",
+					"protocolProfileBehavior": {
+						"disableCookies": true
+					},
+					"request": {
+						"method": "DELETE",
+						"header": [
+							{
+								"key": "OCS-APIRequest",
+								"value": "true"
+							},
+							{
+								"key": "Accept",
+								"value": "application/json"
+							}
+						],
+						"url": "{{base_url}}/index.php/apps/openregister/api/timeline/reference-patterns/depth-pat",
+						"auth": {
+							"type": "basic",
+							"basic": [
+								{
+									"key": "username",
+									"value": "{{admin_user}}"
+								},
+								{
+									"key": "password",
+									"value": "{{admin_pass}}"
+								}
+							]
+						}
+					},
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test(\"status 404\", function(){ pm.response.to.have.status(404); });",
+									"pm.test(\"message\", function(){ pm.expect(pm.response.json().message).to.eql(\"No such reference pattern\"); });"
+								]
+							}
+						}
+					]
+				}
+			]
+		},
+		{
+			"name": "03 text blocks",
+			"item": [
+				{
+					"name": "list text blocks as admin: results array",
+					"protocolProfileBehavior": {
+						"disableCookies": true
+					},
+					"request": {
+						"method": "GET",
+						"header": [
+							{
+								"key": "OCS-APIRequest",
+								"value": "true"
+							},
+							{
+								"key": "Accept",
+								"value": "application/json"
+							}
+						],
+						"url": "{{base_url}}/index.php/apps/openregister/api/timeline/text-blocks",
+						"auth": {
+							"type": "basic",
+							"basic": [
+								{
+									"key": "username",
+									"value": "{{admin_user}}"
+								},
+								{
+									"key": "password",
+									"value": "{{admin_pass}}"
+								}
+							]
+						}
+					},
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test(\"status 200\", function(){ pm.response.to.have.status(200); });",
+									"pm.test(\"results is an array\", function(){ pm.expect(pm.response.json().results).to.be.an(\"array\"); });"
+								]
+							}
+						}
+					]
+				},
+				{
+					"name": "list text blocks as non-admin is allowed",
+					"protocolProfileBehavior": {
+						"disableCookies": true
+					},
+					"request": {
+						"method": "GET",
+						"header": [
+							{
+								"key": "OCS-APIRequest",
+								"value": "true"
+							},
+							{
+								"key": "Accept",
+								"value": "application/json"
+							}
+						],
+						"url": "{{base_url}}/index.php/apps/openregister/api/timeline/text-blocks",
+						"auth": {
+							"type": "basic",
+							"basic": [
+								{
+									"key": "username",
+									"value": "{{mp_user}}"
+								},
+								{
+									"key": "password",
+									"value": "{{mp_pass}}"
+								}
+							]
+						}
+					},
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test(\"status 200\", function(){ pm.response.to.have.status(200); });",
+									"pm.test(\"results is an array\", function(){ pm.expect(pm.response.json().results).to.be.an(\"array\"); });"
+								]
+							}
+						}
+					]
+				},
+				{
+					"name": "list text blocks anonymous is refused",
+					"protocolProfileBehavior": {
+						"disableCookies": true
+					},
+					"request": {
+						"method": "GET",
+						"header": [
+							{
+								"key": "OCS-APIRequest",
+								"value": "true"
+							},
+							{
+								"key": "Accept",
+								"value": "application/json"
+							}
+						],
+						"url": "{{base_url}}/index.php/apps/openregister/api/timeline/text-blocks",
+						"auth": {
+							"type": "noauth"
+						}
+					},
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test(\"status 401\", function(){ pm.response.to.have.status(401); });",
+									"pm.test(\"not logged in\", function(){ pm.expect(pm.response.json().message).to.eql(\"Current user is not logged in\"); });"
+								]
+							}
+						}
+					]
+				},
+				{
+					"name": "declare a block without a slug is a 400",
+					"protocolProfileBehavior": {
+						"disableCookies": true
+					},
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "OCS-APIRequest",
+								"value": "true"
+							},
+							{
+								"key": "Accept",
+								"value": "application/json"
+							},
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"url": "{{base_url}}/index.php/apps/openregister/api/timeline/text-blocks",
+						"body": {
+							"mode": "raw",
+							"raw": "{}"
+						},
+						"auth": {
+							"type": "basic",
+							"basic": [
+								{
+									"key": "username",
+									"value": "{{admin_user}}"
+								},
+								{
+									"key": "password",
+									"value": "{{admin_pass}}"
+								}
+							]
+						}
+					},
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test(\"status 400\", function(){ pm.response.to.have.status(400); });",
+									"var j = pm.response.json();",
+									"pm.test(\"validation names the field\", function(){ pm.expect(j.message).to.eql(\"A text block needs a slug\"); pm.expect(j.errors).to.have.property(\"slug\", \"A text block needs a slug\"); });"
+								]
+							}
+						}
+					]
+				},
+				{
+					"name": "declare a block without a body is a 400",
+					"protocolProfileBehavior": {
+						"disableCookies": true
+					},
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "OCS-APIRequest",
+								"value": "true"
+							},
+							{
+								"key": "Accept",
+								"value": "application/json"
+							},
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"url": "{{base_url}}/index.php/apps/openregister/api/timeline/text-blocks",
+						"body": {
+							"mode": "raw",
+							"raw": "{\"slug\": \"depth-blk\"}"
+						},
+						"auth": {
+							"type": "basic",
+							"basic": [
+								{
+									"key": "username",
+									"value": "{{admin_user}}"
+								},
+								{
+									"key": "password",
+									"value": "{{admin_pass}}"
+								}
+							]
+						}
+					},
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test(\"status 400\", function(){ pm.response.to.have.status(400); });",
+									"var j = pm.response.json();",
+									"pm.test(\"validation names the field\", function(){ pm.expect(j.message).to.eql(\"A text block needs a body\"); pm.expect(j.errors).to.have.property(\"body\", \"A text block needs a body\"); });"
+								]
+							}
+						}
+					]
+				},
+				{
+					"name": "declare a block with a blank body is a 400",
+					"protocolProfileBehavior": {
+						"disableCookies": true
+					},
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "OCS-APIRequest",
+								"value": "true"
+							},
+							{
+								"key": "Accept",
+								"value": "application/json"
+							},
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"url": "{{base_url}}/index.php/apps/openregister/api/timeline/text-blocks",
+						"body": {
+							"mode": "raw",
+							"raw": "{\"slug\": \"depth-blk\", \"body\": \"   \"}"
+						},
+						"auth": {
+							"type": "basic",
+							"basic": [
+								{
+									"key": "username",
+									"value": "{{admin_user}}"
+								},
+								{
+									"key": "password",
+									"value": "{{admin_pass}}"
+								}
+							]
+						}
+					},
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test(\"status 400\", function(){ pm.response.to.have.status(400); });",
+									"var j = pm.response.json();",
+									"pm.test(\"validation names the field\", function(){ pm.expect(j.message).to.eql(\"A text block needs a body\"); pm.expect(j.errors).to.have.property(\"body\", \"A text block needs a body\"); });"
+								]
+							}
+						}
+					]
+				},
+				{
+					"name": "declare a block as non-admin is refused",
+					"protocolProfileBehavior": {
+						"disableCookies": true
+					},
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "OCS-APIRequest",
+								"value": "true"
+							},
+							{
+								"key": "Accept",
+								"value": "application/json"
+							},
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"url": "{{base_url}}/index.php/apps/openregister/api/timeline/text-blocks",
+						"body": {
+							"mode": "raw",
+							"raw": "{\"slug\": \"depth-blk\", \"body\": \"Hello\", \"title\": \"T\"}"
+						},
+						"auth": {
+							"type": "basic",
+							"basic": [
+								{
+									"key": "username",
+									"value": "{{mp_user}}"
+								},
+								{
+									"key": "password",
+									"value": "{{mp_pass}}"
+								}
+							]
+						}
+					},
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test(\"status 403\", function(){ pm.response.to.have.status(403); });",
+									"pm.test(\"admin setting refusal\", function(){ pm.expect(pm.response.json().message).to.include(\"must be an admin\"); });"
+								]
+							}
+						}
+					]
+				},
+				{
+					"name": "declare a block anonymous is refused",
+					"protocolProfileBehavior": {
+						"disableCookies": true
+					},
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "OCS-APIRequest",
+								"value": "true"
+							},
+							{
+								"key": "Accept",
+								"value": "application/json"
+							},
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"url": "{{base_url}}/index.php/apps/openregister/api/timeline/text-blocks",
+						"body": {
+							"mode": "raw",
+							"raw": "{\"slug\": \"depth-blk\", \"body\": \"Hello\", \"title\": \"T\"}"
+						},
+						"auth": {
+							"type": "noauth"
+						}
+					},
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test(\"status 401\", function(){ pm.response.to.have.status(401); });"
+								]
+							}
+						}
+					]
+				},
+				{
+					"name": "declare a block",
+					"protocolProfileBehavior": {
+						"disableCookies": true
+					},
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "OCS-APIRequest",
+								"value": "true"
+							},
+							{
+								"key": "Accept",
+								"value": "application/json"
+							},
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"url": "{{base_url}}/index.php/apps/openregister/api/timeline/text-blocks",
+						"body": {
+							"mode": "raw",
+							"raw": "{\"slug\": \"depth-blk\", \"body\": \"Hello\", \"title\": \"T\"}"
+						},
+						"auth": {
+							"type": "basic",
+							"basic": [
+								{
+									"key": "username",
+									"value": "{{admin_user}}"
+								},
+								{
+									"key": "password",
+									"value": "{{admin_pass}}"
+								}
+							]
+						}
+					},
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test(\"status 200\", function(){ pm.response.to.have.status(200); });",
+									"var j = pm.response.json();",
+									"pm.collectionVariables.set(\"blk_uuid\", j.id);",
+									"pm.test(\"body shape\", function(){ pm.expect(j.slug).to.eql(\"depth-blk\"); pm.expect(j.body).to.eql(\"Hello\"); pm.expect(j.title).to.eql(\"T\"); pm.expect(j).to.include.keys(\"register\",\"schema\",\"groupId\",\"created\",\"updated\"); });"
+								]
+							}
+						}
+					]
+				},
+				{
+					"name": "redeclaring the slug updates in place",
+					"protocolProfileBehavior": {
+						"disableCookies": true
+					},
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "OCS-APIRequest",
+								"value": "true"
+							},
+							{
+								"key": "Accept",
+								"value": "application/json"
+							},
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"url": "{{base_url}}/index.php/apps/openregister/api/timeline/text-blocks",
+						"body": {
+							"mode": "raw",
+							"raw": "{\"slug\": \"depth-blk\", \"body\": \"Hello again\", \"title\": \"T\"}"
+						},
+						"auth": {
+							"type": "basic",
+							"basic": [
+								{
+									"key": "username",
+									"value": "{{admin_user}}"
+								},
+								{
+									"key": "password",
+									"value": "{{admin_pass}}"
+								}
+							]
+						}
+					},
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test(\"status 200\", function(){ pm.response.to.have.status(200); });",
+									"pm.test(\"same id, new body\", function(){ var j = pm.response.json(); pm.expect(j.id).to.eql(pm.collectionVariables.get(\"blk_uuid\")); pm.expect(j.body).to.eql(\"Hello again\"); });"
+								]
+							}
+						}
+					]
+				},
+				{
+					"name": "the block is listed once",
+					"protocolProfileBehavior": {
+						"disableCookies": true
+					},
+					"request": {
+						"method": "GET",
+						"header": [
+							{
+								"key": "OCS-APIRequest",
+								"value": "true"
+							},
+							{
+								"key": "Accept",
+								"value": "application/json"
+							}
+						],
+						"url": "{{base_url}}/index.php/apps/openregister/api/timeline/text-blocks",
+						"auth": {
+							"type": "basic",
+							"basic": [
+								{
+									"key": "username",
+									"value": "{{admin_user}}"
+								},
+								{
+									"key": "password",
+									"value": "{{admin_pass}}"
+								}
+							]
+						}
+					},
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test(\"status 200\", function(){ pm.response.to.have.status(200); });",
+									"pm.test(\"one row\", function(){ var m = pm.response.json().results.filter(function(x){ return x.slug === \"depth-blk\"; }); pm.expect(m).to.have.lengthOf(1); pm.expect(m[0].body).to.eql(\"Hello again\"); });"
+								]
+							}
+						}
+					]
+				},
+				{
+					"name": "withdraw a block as non-admin is refused",
+					"protocolProfileBehavior": {
+						"disableCookies": true
+					},
+					"request": {
+						"method": "DELETE",
+						"header": [
+							{
+								"key": "OCS-APIRequest",
+								"value": "true"
+							},
+							{
+								"key": "Accept",
+								"value": "application/json"
+							}
+						],
+						"url": "{{base_url}}/index.php/apps/openregister/api/timeline/text-blocks/depth-blk",
+						"auth": {
+							"type": "basic",
+							"basic": [
+								{
+									"key": "username",
+									"value": "{{mp_user}}"
+								},
+								{
+									"key": "password",
+									"value": "{{mp_pass}}"
+								}
+							]
+						}
+					},
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test(\"status 403\", function(){ pm.response.to.have.status(403); });",
+									"pm.test(\"admin setting refusal\", function(){ pm.expect(pm.response.json().message).to.include(\"must be an admin\"); });"
+								]
+							}
+						}
+					]
+				},
+				{
+					"name": "withdraw a block anonymous is refused",
+					"protocolProfileBehavior": {
+						"disableCookies": true
+					},
+					"request": {
+						"method": "DELETE",
+						"header": [
+							{
+								"key": "OCS-APIRequest",
+								"value": "true"
+							},
+							{
+								"key": "Accept",
+								"value": "application/json"
+							}
+						],
+						"url": "{{base_url}}/index.php/apps/openregister/api/timeline/text-blocks/depth-blk",
+						"auth": {
+							"type": "noauth"
+						}
+					},
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test(\"status 401\", function(){ pm.response.to.have.status(401); });"
+								]
+							}
+						}
+					]
+				},
+				{
+					"name": "withdraw a block",
+					"protocolProfileBehavior": {
+						"disableCookies": true
+					},
+					"request": {
+						"method": "DELETE",
+						"header": [
+							{
+								"key": "OCS-APIRequest",
+								"value": "true"
+							},
+							{
+								"key": "Accept",
+								"value": "application/json"
+							}
+						],
+						"url": "{{base_url}}/index.php/apps/openregister/api/timeline/text-blocks/depth-blk",
+						"auth": {
+							"type": "basic",
+							"basic": [
+								{
+									"key": "username",
+									"value": "{{admin_user}}"
+								},
+								{
+									"key": "password",
+									"value": "{{admin_pass}}"
+								}
+							]
+						}
+					},
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test(\"status 200\", function(){ pm.response.to.have.status(200); });",
+									"pm.test(\"withdrawn\", function(){ pm.expect(pm.response.json()).to.eql({withdrawn: true}); });"
+								]
+							}
+						}
+					]
+				},
+				{
+					"name": "withdraw it again is a 404",
+					"protocolProfileBehavior": {
+						"disableCookies": true
+					},
+					"request": {
+						"method": "DELETE",
+						"header": [
+							{
+								"key": "OCS-APIRequest",
+								"value": "true"
+							},
+							{
+								"key": "Accept",
+								"value": "application/json"
+							}
+						],
+						"url": "{{base_url}}/index.php/apps/openregister/api/timeline/text-blocks/depth-blk",
+						"auth": {
+							"type": "basic",
+							"basic": [
+								{
+									"key": "username",
+									"value": "{{admin_user}}"
+								},
+								{
+									"key": "password",
+									"value": "{{admin_pass}}"
+								}
+							]
+						}
+					},
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test(\"status 404\", function(){ pm.response.to.have.status(404); });",
+									"pm.test(\"message\", function(){ pm.expect(pm.response.json().message).to.eql(\"No such text block\"); });"
+								]
+							}
+						}
+					]
+				}
+			]
+		},
+		{
+			"name": "04 search",
+			"item": [
+				{
+					"name": "search without a term is a 400",
+					"protocolProfileBehavior": {
+						"disableCookies": true
+					},
+					"request": {
+						"method": "GET",
+						"header": [
+							{
+								"key": "OCS-APIRequest",
+								"value": "true"
+							},
+							{
+								"key": "Accept",
+								"value": "application/json"
+							}
+						],
+						"url": "{{base_url}}/index.php/apps/openregister/api/timeline/search",
+						"auth": {
+							"type": "basic",
+							"basic": [
+								{
+									"key": "username",
+									"value": "{{admin_user}}"
+								},
+								{
+									"key": "password",
+									"value": "{{admin_pass}}"
+								}
+							]
+						}
+					},
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test(\"status 400\", function(){ pm.response.to.have.status(400); });",
+									"pm.test(\"says a term is needed\", function(){ pm.expect(pm.response.json().message).to.eql(\"A search needs a term\"); });"
+								]
+							}
+						}
+					]
+				},
+				{
+					"name": "search anonymous is refused",
+					"protocolProfileBehavior": {
+						"disableCookies": true
+					},
+					"request": {
+						"method": "GET",
+						"header": [
+							{
+								"key": "OCS-APIRequest",
+								"value": "true"
+							},
+							{
+								"key": "Accept",
+								"value": "application/json"
+							}
+						],
+						"url": "{{base_url}}/index.php/apps/openregister/api/timeline/search?q=x",
+						"auth": {
+							"type": "noauth"
+						}
+					},
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test(\"status 401\", function(){ pm.response.to.have.status(401); });"
+								]
+							}
+						}
+					]
+				}
+			]
+		}
+	],
+	"variable": [
+		{
+			"key": "base_url",
+			"value": "http://localhost:8080"
+		},
+		{
+			"key": "admin_user",
+			"value": "admin"
+		},
+		{
+			"key": "admin_pass",
+			"value": "admin"
+		},
+		{
+			"key": "mp_user",
+			"value": "mpdepth"
+		},
+		{
+			"key": "mp_pass",
+			"value": "Mpdepth-Pass-2026!x"
+		},
+		{
+			"key": "kind_uuid",
+			"value": ""
+		},
+		{
+			"key": "pat_uuid",
+			"value": ""
+		},
+		{
+			"key": "blk_uuid",
+			"value": ""
+		}
+	]
+}

@@ -1,7 +1,9 @@
 <?php
 
-// Every unversioned API route is also served under /api/v1/; see ApiPathAliases.
-return \OCA\OpenRegister\Middleware\Support\ApiPathAliases::withVersionedAliases([
+// Every unversioned API route is also served under /api/v1/, by the same route
+// (/api{action}/...); see ApiPathAliases::withVersionedPaths(). Readers that list
+// paths use ApiPathAliases::expanded() on this declaration.
+return \OCA\OpenRegister\Middleware\Support\ApiPathAliases::withVersionedPaths([
     'resources' => [
         'Registers' => ['url' => 'api/registers'],
         'Schemas' => ['url' => 'api/schemas'],
@@ -2458,6 +2460,13 @@ return \OCA\OpenRegister\Middleware\Support\ApiPathAliases::withVersionedAliases
 		['name' => 'archival#assignReviewer', 'url' => '/api/archival/destruction-lists/{id}/entries/{entryId}/reviewer', 'verb' => 'PUT', 'requirements' => ['id' => '[^/]+', 'entryId' => '[^/]+']],
 		['name' => 'archival#decideEntry', 'url' => '/api/archival/destruction-lists/{id}/entries/{entryId}/decision', 'verb' => 'POST', 'requirements' => ['id' => '[^/]+', 'entryId' => '[^/]+']],
 		['name' => 'archival#myPendingReviews', 'url' => '/api/archival/reviews/pending', 'verb' => 'GET'],
+		// Per-record-category-write (#2030): an archivist sets one record's selectielijst category.
+		[
+			'name' => 'archivalClassification#update',
+			'url' => '/api/archival/objects/{id}/classification',
+			'verb' => 'PUT',
+			'requirements' => ['id' => '[^/]+'],
+		],
 		['name' => 'archival#recomputeNomination', 'url' => '/api/archival/objects/{id}/nomination/recompute', 'verb' => 'POST', 'requirements' => ['id' => '[^/]+']],
 		['name' => 'archival#classify', 'url' => '/api/archival/objects/{id}/classification', 'verb' => 'PUT', 'requirements' => ['id' => '[^/]+']],
 		['name' => 'archivalOverview#overview', 'url' => '/api/archival/overview', 'verb' => 'GET'],

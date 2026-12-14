@@ -160,14 +160,36 @@ export function hourOptions() {
  * @spec openspec/changes/archive/2026-12-05-connections-daily-report-mail/tasks.md#task-4.1
  */
 export function parseAddresses(text) {
-	const seen = []
-	for (const part of String(text ?? '').split(/[\s,;]+/)) {
-		const address = part.trim()
-		if (address !== '' && address !== ADMINS_TOKEN && !seen.includes(address)) {
-			seen.push(address)
-		}
+	const addresses = String(text ?? '')
+		.split(/[\s,;]+/)
+		.map((part) => part.trim())
+		.filter((address) => address !== '' && address !== ADMINS_TOKEN)
+	return [...new Set(addresses)]
+}
+
+/**
+ * The connection-health report among the administrator's scheduled reports.
+ *
+ * @param {object|undefined} response The list answer.
+ * @return {object|null} The report, or null when there is none.
+ */
+function connectionReportOf(response) {
+	const results = response?.data?.results ?? []
+	return results.find((r) => r.kind === CONNECTION_HEALTH_KIND) ?? null
+}
+
+/**
+ * The recipient fields of the form, read from a stored report.
+ *
+ * @param {object} report The stored report.
+ * @return {{allAdministrators: boolean, otherAddresses: string}} Whether every administrator receives it, and the other addresses as typed.
+ */
+function recipientFields(report) {
+	const recipients = Array.isArray(report.recipients) ? report.recipients : []
+	return {
+		allAdministrators: recipients.includes(ADMINS_TOKEN),
+		otherAddresses: recipients.filter((r) => r !== ADMINS_TOKEN).join(', '),
 	}
-	return seen
 }
 
 /**
@@ -243,10 +265,7 @@ export default {
 			this.error = ''
 			try {
 				const response = await axios.get(generateUrl(API))
-				const results = response?.data?.results ?? []
-				this.applyReport(
-					results.find((r) => r.kind === CONNECTION_HEALTH_KIND) ?? null,
-				)
+				this.applyReport(connectionReportOf(response))
 			} catch (e) {
 				this.error = this.messageOf(
 					e,
@@ -269,13 +288,9 @@ export default {
 			if (report === null) {
 				return
 			}
-			const recipients = Array.isArray(report.recipients)
-				? report.recipients
-				: []
-			this.allAdministrators = recipients.includes(ADMINS_TOKEN)
-			this.otherAddresses = recipients
-				.filter((r) => r !== ADMINS_TOKEN)
-				.join(', ')
+			const { allAdministrators, otherAddresses } = recipientFields(report)
+			this.allAdministrators = allAdministrators
+			this.otherAddresses = otherAddresses
 			this.hour =
 				this.hourOptions[report.scheduleHour]
 				?? this.hourOptions[DEFAULT_HOUR]

@@ -96,27 +96,21 @@ class BaseImportFiles {
 	 */
 	public function attach(BaseTable $table, array $uuids, string $exportPath): array {
 		$outcome = ['files' => 0, 'bytes' => 0, 'skipped' => []];
-		$columns = array_filter($table->columns, static fn (BaseColumn $column): bool => $column->type === BaseColumn::TYPE_FILE);
-		if ($columns === [] || $uuids === []) {
+		if ($uuids === [] || self::fileColumns(table: $table) === []) {
 			return $outcome;
 		}
 
 		$archive = $this->archive(path: $exportPath);
 		try {
-			foreach ($uuids as $rowId => $uuid) {
-				foreach ($columns as $column) {
-					$cell = ($table->rows[(string) $rowId][$column->name] ?? null);
-					foreach (BaseAttachments::listOf(cell: $cell) as $file) {
-						$written = $this->writeOne(file: $file, uuid: $uuid, archive: $archive);
-						if (is_int($written) === true) {
-							$outcome['files']++;
-							$outcome['bytes'] += $written;
-							continue;
-						}
-
-						$outcome['skipped'][] = ['row' => (string) $rowId, 'file' => $file['name']] + $written;
-					}
+			foreach (self::attachments(table: $table, uuids: $uuids) as $attachment) {
+				$written = $this->writeOne(file: $attachment['file'], uuid: $attachment['uuid'], archive: $archive);
+				if (is_int($written) === true) {
+					$outcome['files']++;
+					$outcome['bytes'] += $written;
+					continue;
 				}
+
+				$outcome['skipped'][] = ['row' => $attachment['row'], 'file' => $attachment['file']['name']] + $written;
 			}
 		} finally {
 			$archive?->close();
@@ -124,6 +118,37 @@ class BaseImportFiles {
 
 		return $outcome;
 	}//end attach()
+
+	/**
+	 * The attachment columns of a table.
+	 *
+	 * @param BaseTable $table The source table.
+	 *
+	 * @return array<int, BaseColumn>
+	 */
+	private static function fileColumns(BaseTable $table): array {
+		return array_filter($table->columns, static fn (BaseColumn $column): bool => $column->type === BaseColumn::TYPE_FILE);
+	}//end fileColumns()
+
+	/**
+	 * Every attachment of the given rows, row by row and column by column, with the object its row became.
+	 *
+	 * @param BaseTable             $table The source table.
+	 * @param array<string, string> $uuids The uuid of each created object by source row id.
+	 *
+	 * @return iterable<array{row: string, uuid: string, file: array{name: string, size: int, mime: string, url: string, entry: string}}>
+	 */
+	private static function attachments(BaseTable $table, array $uuids): iterable {
+		$columns = self::fileColumns(table: $table);
+		foreach ($uuids as $rowId => $uuid) {
+			$row = ($table->rows[(string) $rowId] ?? []);
+			foreach ($columns as $column) {
+				foreach (BaseAttachments::listOf(cell: ($row[$column->name] ?? null)) as $file) {
+					yield ['row' => (string) $rowId, 'uuid' => $uuid, 'file' => $file];
+				}
+			}
+		}
+	}//end attachments()
 
 	/**
 	 * The attachments of a table: how many and how many bytes the export declares.
@@ -149,29 +174,50 @@ class BaseImportFiles {
 	 */
 	private function writeOne(array $file, string $uuid, ?ZipArchive $archive): int|array {
 		if ($file['size'] > self::MAX_BYTES) {
-			return ['reason' => self::TOO_LARGE, 'message' => 'The file is larger than '.self::MAX_BYTES.' bytes.'];
+			return self::tooLarge();
 		}
 
 		try {
 			$bytes = $this->bytes(file: $file, archive: $archive);
 			if (strlen($bytes) > self::MAX_BYTES) {
-				return ['reason' => self::TOO_LARGE, 'message' => 'The file is larger than '.self::MAX_BYTES.' bytes.'];
+				return self::tooLarge();
 			}
 
-			if ($this->malwareCheck === null) {
-				throw new RuntimeException('No malware scanner is available, so no file is accepted.');
-			}
-
-			$verdict = $this->malwareCheck->scanBytes(fileName: $file['name'], bytes: $bytes);
+			$scanner = $this->scanner();
+			$verdict = $scanner->scanBytes(fileName: $file['name'], bytes: $bytes);
 			$object  = $this->objects->findSilent(id: $uuid, _rbac: false, _multitenancy: false);
 			$stored  = $this->files->writeObjectFile(object: $object, fileName: $file['name'], content: $bytes);
-			$this->malwareCheck->record(fileId: (int) $stored->getId(), verdict: $verdict);
+			$scanner->record(fileId: (int) $stored->getId(), verdict: $verdict);
 		} catch (Throwable $error) {
 			return ['reason' => self::NOT_WRITTEN, 'message' => $error->getMessage()];
 		}
 
 		return strlen($bytes);
 	}//end writeOne()
+
+	/**
+	 * Why a file larger than MAX_BYTES was skipped.
+	 *
+	 * @return array{reason: string, message: string}
+	 */
+	private static function tooLarge(): array {
+		return ['reason' => self::TOO_LARGE, 'message' => 'The file is larger than '.self::MAX_BYTES.' bytes.'];
+	}//end tooLarge()
+
+	/**
+	 * The malware scanner every file passes before it is written.
+	 *
+	 * @return UploadMalwareCheckInterface
+	 *
+	 * @throws RuntimeException When none is available, so no file is accepted.
+	 */
+	private function scanner(): UploadMalwareCheckInterface {
+		if ($this->malwareCheck === null) {
+			throw new RuntimeException('No malware scanner is available, so no file is accepted.');
+		}
+
+		return $this->malwareCheck;
+	}//end scanner()
 
 	/**
 	 * The bytes of an attachment: from the archive when it holds the entry, else from its URL.
@@ -184,11 +230,9 @@ class BaseImportFiles {
 	 * @throws RuntimeException When neither holds it.
 	 */
 	private function bytes(array $file, ?ZipArchive $archive): string {
-		if ($file['entry'] !== '' && $archive !== null) {
-			$bytes = $this->entry(archive: $archive, name: $file['entry']);
-			if ($bytes !== null) {
-				return $bytes;
-			}
+		$bytes = $this->fromArchive(file: $file, archive: $archive);
+		if ($bytes !== null) {
+			return $bytes;
 		}
 
 		if ($file['url'] !== '') {
@@ -199,6 +243,22 @@ class BaseImportFiles {
 	}//end bytes()
 
 	/**
+	 * The bytes of an attachment the archive holds, or null when there is no archive, no entry or no such entry.
+	 *
+	 * @param array{name: string, size: int, mime: string, url: string, entry: string} $file    The attachment.
+	 * @param ZipArchive|null                                                          $archive The export archive.
+	 *
+	 * @return string|null
+	 */
+	private function fromArchive(array $file, ZipArchive|null $archive): string|null {
+		if ($file['entry'] === '' || $archive === null) {
+			return null;
+		}
+
+		return $this->entry(archive: $archive, name: $file['entry']);
+	}//end fromArchive()
+
+	/**
 	 * An archive entry by name, found at any depth (an export keeps files under a folder of its own).
 	 *
 	 * @param ZipArchive $archive The archive.
@@ -206,22 +266,38 @@ class BaseImportFiles {
 	 *
 	 * @return string|null The bytes, or null when the archive does not hold it.
 	 */
-	private function entry(ZipArchive $archive, string $name): ?string {
-		$name = basename($name);
+	private function entry(ZipArchive $archive, string $name): string|null {
+		$index = self::indexOf(archive: $archive, name: basename($name));
+		if ($index === null) {
+			return null;
+		}
+
+		$bytes = $archive->getFromIndex($index);
+		if ($bytes === false) {
+			return null;
+		}
+
+		return $bytes;
+	}//end entry()
+
+	/**
+	 * The index of the first file entry with this base name, at any depth.
+	 *
+	 * @param ZipArchive $archive The archive.
+	 * @param string     $name    The base name.
+	 *
+	 * @return int|null The index, or null when the archive holds no such file.
+	 */
+	private static function indexOf(ZipArchive $archive, string $name): int|null {
 		for ($index = 0; $index < $archive->numFiles; $index++) {
 			$path = (string) $archive->getNameIndex($index);
 			if (str_ends_with($path, '/') === false && basename($path) === $name) {
-				$bytes = $archive->getFromIndex($index);
-				if ($bytes === false) {
-					return null;
-				}
-
-				return $bytes;
+				return $index;
 			}
 		}
 
 		return null;
-	}//end entry()
+	}//end indexOf()
 
 	/**
 	 * The export as an archive, or null when it is a single JSON document.

@@ -24,7 +24,6 @@ SHALL be named on the console as unobserved rather than silently omitted.
 - **GIVEN** a job registered outside the recorded path
 - **WHEN** the console is read
 - **THEN** the job is listed as unobserved, with no runs
-- @e2e exclude {registration edge case, covered by unit tests}
 
 ### Requirement: A run is started again from the console, once (REQ-AOC-002)
 
@@ -137,4 +136,3 @@ versions, and the licence.
 
 - **GIVEN** an administrator on the instance facts page
 - **THEN** the running version and build are named
-- @e2e exclude {static render, covered by component tests}

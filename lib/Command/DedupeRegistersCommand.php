@@ -132,7 +132,7 @@ class DedupeRegistersCommand extends Command {
 
 		self::announceDryRun(run: $run, output: $output);
 
-		$registers = $this->registerMapper->findAll(_rbac: false, _multitenancy: false);
+		$registers = $this->registerMapper->findAll(_multitenancy: false);
 
 		foreach ($this->groupBySlug(registers: $registers) as $group) {
 			$output->writeln($this->dedupeGroup(group: $group, run: $run));
