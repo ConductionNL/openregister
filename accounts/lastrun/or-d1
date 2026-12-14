@@ -1,1 +1,1 @@
-2026-12-14T03:28:32Z cb-6 openregister#15832 MERGED: 5 DbalWriteException 4xx sentences in 37 catalogues (#1904)
+2026-12-14T03:34:19Z cb-6 openregister#15832 #15833 MERGED (#1904 slices); ObjectStateMarker sentences need a composed-sentence redesign
