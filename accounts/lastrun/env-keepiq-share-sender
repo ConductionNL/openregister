@@ -1,1 +1,1 @@
-2026-12-14T13:54:01Z cc-8 partial: keepiq feature/keepiq-share-sender @5c95a9e (no PR yet): task 1.1 LinkShareSenderSettings (D4 config, 3 tests) + passphrase_delivery column/entity (Version001027, migration test); left of 1.1: accept+validate the field and map the expiry choice on create; NEXT 1.2-1.4. psalm not installed in the keepiq vendor here
+2026-12-14T14:47:23Z cb-7 task 1.1 done @2d2a37b; NEXT 1.2 (needs audit read + recipient events, see queue line)
