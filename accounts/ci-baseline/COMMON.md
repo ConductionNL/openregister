@@ -86,5 +86,6 @@ Status: in progress (1 of the affected apps has a PR).
   - decidiq#3029 4b63528a: 95 files; eslint at main's 1 pre-existing error; vitest 3462 passed; two source-reading specs fold whitespace.
   - larpinq#1328 d9c99dae (cb-8, 2026-12-14T14:58:53Z): 147 files; eslint --fix on 6 files (vue/new-line-between-multi-line-property, antfu/top-level-function); second pass for 3 files; objectTabs.golden.json EventRoster templateRenderSha256 re-recorded (whitespace inside a wrapped :aria-label binding only). eslint 0/6 as on main; vitest 933 passed as on main.
   - integriq: covered by cb-2's integriq#4841 (eslint + prettier fix), open.
+  - pipelinq (cb-8, 2026-12-14T15:09:49Z, not pushed): main is eslint 1 error / 262 warnings and vitest 840 files / 6254 passed. Two format:fix passes leave 1297 files changed and format clean, but eslint rises to 190 errors (run eslint --fix on the files with errors, as in larpinq). The post-format vitest run took over 10 minutes and was stopped, so budget a full run. Start fresh from main.
 - Next: integriq (134 files), larpinq (147), portaliq (335, after its bundle #4555 lands), pipelinq (1297), dossiq (1673), then the 13 unread apps. One PR per app.
 

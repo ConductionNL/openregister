@@ -585,6 +585,7 @@
 2026-12-14T14:38:47Z cb-2 start
 2026-12-14T14:39:18Z cb-8 start
 2026-12-14T14:39:13Z cb-2 end or-d1 no free item, waiting
+2026-12-14T15:06:58Z cb-2 end cov-pw-pipelinq-2 11 scenarios, pipelinq#5224-5227 merged to feature/test-coverage
 2026-12-14T14:43:06Z cb-8 end ci-consolidate ADR-141 PR .github#1060, waiting on merge
 2026-12-14T14:41:29Z cb-1 end cov-pw-shillinq-2 +1 scenario shillinq#3923 merged
 2026-12-14T14:43:24Z cb-8 start
@@ -611,5 +612,9 @@
 2026-12-14T14:59:05Z cb-8 start
 2026-12-14T14:59:44Z cb-5 start
 2026-12-14T15:00:12Z cb-5 end dossiq-d1 no new work
+2026-12-14T15:08:52Z cb-5 end cov-newman-1 openregister#15920
 2026-12-14T15:07:02Z cb-6 start
 2026-12-14T15:16:13Z cb-6 end env-wizard-example-sets-b stackiq PR 2732; 4 apps left
+2026-12-14T15:09:49Z cb-8 end ci-common-frontend-checks pipelinq handed off (notes)
+2026-12-14T15:13:53Z cb-7 start
+2026-12-14T15:15:34Z cb-7 end coordinator decided .github#1060 #1061 + budget-scope question

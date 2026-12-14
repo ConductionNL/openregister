@@ -670,7 +670,16 @@
 2026-12-14T14:53:11Z cc-7 end env-keepiq-share-recipient keepiq @ebe7c87 done page + steps + phone layout (no PR yet)
 2026-12-14T14:53:18Z cc-7 run end: no further free lane worth starting at 38 min (portal lanes wait on portaliq#4555)
 2026-12-14T14:48:49Z cc-3 start
+2026-12-14T15:08:30Z cc-3 end env-thematiq-officeeu-files PR thematiq#3408, partial
 2026-12-14T14:55:50Z cc-4 start
+2026-12-14T15:11:24Z cc-4 end main-green-integriq PR integriq#4846
 2026-12-14T14:58:36Z cc-8 end WSP4 proof run 49285436103 red (Workspace +646/600, fc +1091/700); decision queued
 2026-12-14T15:02:56Z cc-5 start
 2026-12-14T15:03:21Z cc-5 idle
+2026-12-14T15:10:02Z cc-6 start
+2026-12-14T15:10:35Z cc-6 end main-green-thematiq no-op, PR 3405 awaiting merge
+2026-12-14T15:11:40Z cc-6 end env-wizard-example-sets-c finished (already implemented on main in all five apps)
+2026-12-14T15:12:10Z cc-6 end env-wizard-example-sets-d finished (already implemented; versioniq has no demo data)
+2026-12-14T15:13:34Z cc-6 end env-thematiq-officeeu-files waiting (markup items need a decision, #3408 awaiting merge)
+2026-12-14T15:15:47Z cc-4 end main-green-integriq PR integriq#4847 phpcs
+2026-12-14T15:13:49Z cc-6 idle (remaining free lanes are externally blocked builds)
