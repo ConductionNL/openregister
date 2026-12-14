@@ -14,3 +14,8 @@
 ##  cc-6 (pool)
 - tests/Unit/Search slice with pcov ran to 2013/2107 then fataled: HierarchyOnlyAccess lacked matrixWithAppRows/admitsUnconditionally. Fixed in openregister#15897 (MERGE PLEASE). Slice then OK (2107 tests, 77 s with pcov). Any slice that loads tests/Unit/Service/Support/HierarchyOnlyAccess died before this.
 - Per-slice clover shows big files at 0% because their tests live in other slices: union slices before choosing targets. NEXT: run slices per top-level tests/Unit dir in parallel with --coverage-php, merge, take lowest-covered files.
+
+## 2026-12-14T10:32:59Z cc-6 (pool, second pass)
+- Method that works in ~15 min wall on 4 cores: one phpunit process per tests/Unit/<dir> and per tests/Unit/Service/<subdir> (162 slices, `phpunit-unit-local.xml <dir> --coverage-php`), plus tests/Unit/Service/*Test.php and tests/Unit/*Test.php in 4 chunks via a temp phpunit xml (placed INSIDE the repo, relative bootstrap path; delete after). Top-level Service files are NOT in any subdir slice: forgetting them makes ~every lib/Service/*.php look untested.
+- Merge with CodeCoverage::merge() over the .php files. CAUTION: my merged numbers still showed ExportKeyService, MalwareScanGate, RequestAlertEvaluator at 0 although tests/Unit/Service/{Exchange,File,Observability} pass and reference them (small slices wrote 'coverage report done [00:00.010]'), so either those tests are risky/no-assert and never reach the class, or pcov data is lost for some slices. Check one with --coverage-text before writing tests against the list.
+- No new tests this pass. openregister#15897 (test double fatal) is the only change.

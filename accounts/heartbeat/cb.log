@@ -440,6 +440,10 @@
 2026-12-14T10:16:30Z cb-4 end cov-pw-learniq-3 1 scenario PR learniq#3406, merge queued
 2026-12-14T10:01:08Z cb-8 end or-d1 openregister#15895 MERGED; run done (#15892 #15893 #15894 #15895)
 2026-12-14T10:06:53Z cb-6 start
+2026-12-14T10:19:39Z cb-6 end modularity-cycle-core-search PR 15899 opened, 0 refs against order
 2026-12-14T10:14:21Z cb-7 start
 2026-12-14T10:15:06Z cb-7 end coordinator no queue items; HEALTH line
 2026-12-14T10:17:55Z cb-7 end merge-c VERIFIED larpinq#1325 learniq#3390
+2026-12-14T10:20:57Z cb-8 start
+2026-12-14T10:32:06Z cb-1 start
+2026-12-14T10:33:00Z cb-1 end or-n1 verified-exhausted, no code
