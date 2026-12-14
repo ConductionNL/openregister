@@ -256,7 +256,7 @@ const PAGES = {
 }
 
 const RECORDED =
-	/^(refresh(?!Action)|retry|show|view|edit|test|toggle(?!Sidebar|Sort|Action)|delete)/
+	/^(refresh(?!Action)|retry(?!Entry)|show|view(?!ErrorEntry)|edit|test|toggle(?!Sidebar|Sort|Action)|delete)/
 const calls = []
 
 /**
