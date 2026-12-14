@@ -1,1 +1,1 @@
-2026-12-14T07:06:25Z cb-5 released untouched: stack-bound (see app-lanes/log/cov-unit-openregister.md); no tests, no PR
+2026-12-14T10:19:08Z cc-6 fixed phpunit-fatal test double (openregister#15897); no coverage tests yet
