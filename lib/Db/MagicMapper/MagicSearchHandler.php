@@ -716,20 +716,28 @@ class MagicSearchHandler {
 	 * @param array    $query The search query.
 	 * @param int|null $limit The normalised row limit, null for unlimited.
 	 *
-	 * @return mixed The offset as given, the page's offset, or null
+	 * A negative offset (`_offset=-1`, or `_page=0`) starts at the first row:
+	 * Doctrine refuses a negative OFFSET with an exception, which reached the
+	 * caller as an HTML 500 on every list that passes `_offset` through.
+	 *
+	 * @return int|null The offset, at least 0, or null when none was asked for
 	 *
 	 * @phpstan-param array<string, mixed> $query
 	 *
 	 * @psalm-param array<string, mixed> $query
 	 */
-	private function pageOffset(array $query, ?int $limit): mixed {
+	private function pageOffset(array $query, ?int $limit): ?int {
 		$offset = $query['_offset'] ?? null;
 		$page = $query['_page'] ?? null;
-		if ($page === null || $offset !== null || $limit === null) {
-			return $offset;
+		if ($offset !== null) {
+			return max(0, (int)$offset);
 		}
 
-		return ((int)$page - 1) * $limit;
+		if ($page === null || $limit === null) {
+			return null;
+		}
+
+		return max(0, ((int)$page - 1) * $limit);
 	}//end pageOffset()
 
 	/**
