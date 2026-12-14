@@ -5,9 +5,9 @@ Every fleet app's full code-quality run on main (dispatched 14 Dec ~11:25Z) is r
 | Cause | Jobs | Lane | Status |
 |---|---|---|---|
 | composer audit fails on guzzle 7.17.0 advisories (not an install failure) | Security (composer), Hydra gate-4 composer-audit | ci-common-composer | 16 PRs open, waits on merge + dispatch |
-| hydra-gates package does not check out at the pinned ref ("hydra-gates-ref ... does not contain") | Hydra Gates | ci-common-hydra-gates | open |
+| hydra-gates package does not check out at the pinned ref ("hydra-gates-ref ... does not contain"); cb-7 14:48Z: this text is only the echoed step script, the gates ran (see the hydra-gates note below) | Hydra Gates | ci-common-hydra-gates | open |
 | Newman: [budget]-only failures because the Newman job runs Nextcloud without a memory cache (first read as "an additional app fails to enable": that text is the step script echoed, the apps enable fine) | Integration Tests (Newman) | ci-common-additional-apps | fix in review: .github#1061 |
-| frontend-checks input names npm scripts that package.json lacks | Frontend Check (<script>) | ci-common-frontend-checks | open |
+| frontend-checks input names npm scripts that package.json lacks; cb-7 14:48Z: this text is only the echoed step script, `format` ran and found unformatted files (see the frontend-checks note below) | Frontend Check (<script>) | ci-common-frontend-checks | open |
 
 Each lane: append its root cause, fix (PR) and the re-run result under its own heading below, then set Status to fixed.
 # Shared causes of the red full code-quality runs on main (lane ci-baseline-common)
@@ -67,3 +67,17 @@ Status: fix open (16 app PRs), waits on merge, then a dispatch on two apps.
 - Not covered by the guzzle fix: openregister and hermiq (openai-php/client), hermiq (smalot/pdfparser), integriq (azjezz/psl, masterminds/html5, pdepend). These go to main-green-<app>.
 - Result: not yet; after the PRs land, dispatch code-quality.yml on main for dossiq and keepiq and record Security (composer) here.
 - cb-8 (14:48Z, same lane in parallel, same conclusion; also read pipelinq 49269722661, hermiq 49269808673, openregister 49269708579): composer install completes in all of them. pipelinq's PHPUnit (stable35) installs and then dies on a fatal in its test double `FakeRefundTransitionEngine::transition()`, which no longer matches OpenRegister's interface. That is per-app work (main-green-pipelinq). merge-b VERIFIED dossiq#9959 pipelinq#5223 keepiq#2238 portaliq#4556 at 14:44Z.
+
+
+## composer
+- 2026-12-14T14:48:28Z cb-8. Read the 14 Dec dispatched main runs: pipelinq 49269722661, dossiq 49269715696, keepiq 49269787286, hermiq 49269808673, openregister 49269708579. In every one, `composer install` completes ("Generating optimized autoload files"). Security (composer) fails afterwards in `composer audit`, on guzzlehttp/guzzle 7.17.0 (PKSA advisories of 1 and 7 Dec, affected <7.17.4). hermiq also reports openai-php/client and smalot/pdfparser; openregister reports openai-php/client.
+- The jobs that "need vendor/" do get it. pipelinq PHP Quality (phpstan, phpcs) installs and then fails on its own findings. pipelinq's PHPUnit (stable35) installs and then dies on a fatal in the test double `FakeRefundTransitionEngine::transition()`, which no longer matches OpenRegister's interface. That is per-app work (main-green-pipelinq), not a composer failure.
+- Root cause = section 1. The fix is the 16 per-app lock PRs listed there (cb-7, feature/fix-guzzle-advisories, MERGE PLEASE 14:40Z). merge-b VERIFIED dossiq#9959 pipelinq#5223 keepiq#2238 portaliq#4556 at 14:44Z (lock-only, content-hash unchanged, audit clean). No .github change is needed.
+- Left after guzzle, per app (main-green-<app>): openregister and hermiq openai-php/client 0.19.2; hermiq smalot/pdfparser; integriq azjezz/psl, masterminds/html5, pdepend 3.0.0.
+- Next, once dossiq#9959 and keepiq#2238 are merged: dispatch code-quality.yml on main in dossiq and keepiq, confirm Security (composer) passes, record it here and set Status to fixed.
+
+## Note for ci-common-hydra-gates and ci-common-frontend-checks (cb-7, 14 Dec 14:48Z)
+In the 7 runs read (dossiq, larpinq, pipelinq, keepiq, portaliq, decidiq, integriq), the texts the table names ('hydra-gates-ref ... does not contain', 'the hydra-gates checkout ... has no', 'npm script ... does not exist in package.json') appear ONLY inside the printed step scripts (the log lines that start with the `[36;1m` colour code). None of them is an emitted error. The emitted errors are:
+- Hydra Gates: `N Hydra gate(s) failed` with named `[gate-N] ... FAIL` lines, so the package checked out and ran. keepiq has 8 (gate-4 composer-audit = the guzzle cause; gates 13, 16, 25, 26, 40, 82 and the code-metrics gate are keepiq's own findings); dossiq has 25. The run also warns that `hydra-gates-ref='main'` cannot apply coverage enforcement. What is shared is gate-4, fixed by the guzzle PRs; the rest is per-app work for main-green-<app>, unless a gate fails identically in every app.
+- Frontend Check (format): `prettier --check` exits 1 with `Code style issues found in N files` (dossiq 1673, pipelinq 1297, portaliq 335, larpinq 147, integriq 134, decidiq 95). The script exists. The shared trigger is that the repos were never formatted with @nextcloud/prettier-config. The fix is one `prettier --write` commit per app over its `format` glob, with no config change.
+
