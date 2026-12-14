@@ -839,3 +839,4 @@
 2026-12-14T01:58:32Z cx-6 end merge-c VERIFIED 6 (learniq#3375 #3376, shillinq#3879 #3886 #3887, versioniq#1046); design-system#1511 left (check-branch fails)
 2026-12-14T01:59:20Z cx-6 end coordinator 2 DECISIONs (bench memcache, or-mod map-only reclassification refused); ovf-n1 unblocked
 2026-12-14T02:02:35Z cx-5 end perf-dossiq-n1 live profile, NEXT filtered listener subscriptions, no PR
+2026-12-14T02:03:23Z cx-5 end perf-dossiq-n1 QUESTION queued (priority-aware ObjectEventSubscription), no PR
