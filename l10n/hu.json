@@ -138,6 +138,8 @@
         "This object has no case plan.": "Ennek az objektumnak nincs ügyterve.",
         "Case-plan evaluation of object %s did not settle within %s passes (MAX_CASCADE_DEPTH); the plan was rolled back to its state before evaluation.": "A(z) %s objektum ügytervének kiértékelése nem állt be %s menet alatt (MAX_CASCADE_DEPTH); a terv visszaállt a kiértékelés előtti állapotára.",
         "Verb '%s' denied: no acting identity.": "A(z) '%s' művelet elutasítva: nincs eljáró identitás.",
+        "Verb '%s' denied: role '%s' cannot be resolved because no group backend is available.": "A(z) '%s' művelet elutasítva: a(z) '%s' szerepkör nem oldható fel, mert nincs elérhető csoport-háttérrendszer.",
+        "Verb '%s' denied: role '%s' does not resolve to any group.": "A(z) '%s' művelet elutasítva: a(z) '%s' szerepkör egyetlen csoportnak sem felel meg.",
         "Verb '%s' denied: the caller holds none of the item's authorizations.": "A(z) '%s' művelet elutasítva: a hívó nem rendelkezik az elem egyik jogosultságával sem.",
         "Verb '%s' denied: no authorization is declared for this item or its plan, so only an administrator may perform it.": "A(z) '%s' művelet elutasítva: ehhez az elemhez és tervéhez nincs jogosultság megadva, így csak rendszergazda hajthatja végre.",
         "Verb 'list-items' denied: listing plan items across cases is an administrator's read.": "A 'list-items' művelet elutasítva: tervelemek listázása több ügyen át csak rendszergazdának engedélyezett.",

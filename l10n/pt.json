@@ -138,6 +138,8 @@
         "This object has no case plan.": "Este objeto não tem plano de processo.",
         "Case-plan evaluation of object %s did not settle within %s passes (MAX_CASCADE_DEPTH); the plan was rolled back to its state before evaluation.": "A avaliação do plano do processo do objeto %s não estabilizou em %s passagens (MAX_CASCADE_DEPTH); o plano foi reposto no estado anterior à avaliação.",
         "Verb '%s' denied: no acting identity.": "Ação '%s' recusada: nenhuma identidade atuante.",
+        "Verb '%s' denied: role '%s' cannot be resolved because no group backend is available.": "Ação '%s' recusada: a função '%s' não pode ser resolvida porque não há nenhum backend de grupos disponível.",
+        "Verb '%s' denied: role '%s' does not resolve to any group.": "Ação '%s' recusada: a função '%s' não corresponde a nenhum grupo.",
         "Verb '%s' denied: the caller holds none of the item's authorizations.": "Ação '%s' recusada: quem chama não tem nenhuma das autorizações do item.",
         "Verb '%s' denied: no authorization is declared for this item or its plan, so only an administrator may perform it.": "Ação '%s' recusada: não há autorização declarada para este item nem para o seu plano, por isso só um administrador a pode executar.",
         "Verb 'list-items' denied: listing plan items across cases is an administrator's read.": "Ação 'list-items' recusada: listar itens de plano de vários processos é uma leitura reservada a administradores.",

@@ -138,6 +138,8 @@
         "This object has no case plan.": "Este objeto no tiene plan de expediente.",
         "Case-plan evaluation of object %s did not settle within %s passes (MAX_CASCADE_DEPTH); the plan was rolled back to its state before evaluation.": "La evaluación del plan del expediente del objeto %s no se estabilizó en %s pasadas (MAX_CASCADE_DEPTH); el plan se revirtió a su estado anterior a la evaluación.",
         "Verb '%s' denied: no acting identity.": "Acción '%s' denegada: no hay identidad actuante.",
+        "Verb '%s' denied: role '%s' cannot be resolved because no group backend is available.": "Acción '%s' denegada: el rol '%s' no se puede resolver porque no hay ningún backend de grupos disponible.",
+        "Verb '%s' denied: role '%s' does not resolve to any group.": "Acción '%s' denegada: el rol '%s' no corresponde a ningún grupo.",
         "Verb '%s' denied: the caller holds none of the item's authorizations.": "Acción '%s' denegada: quien llama no tiene ninguna de las autorizaciones del elemento.",
         "Verb '%s' denied: no authorization is declared for this item or its plan, so only an administrator may perform it.": "Acción '%s' denegada: no hay ninguna autorización declarada para este elemento ni para su plan, así que solo un administrador puede realizarla.",
         "Verb 'list-items' denied: listing plan items across cases is an administrator's read.": "Acción 'list-items' denegada: listar elementos de plan de varios expedientes es una lectura reservada a administradores.",

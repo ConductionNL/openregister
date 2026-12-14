@@ -138,6 +138,8 @@
         "This object has no case plan.": "Овој објект нема план на предмет.",
         "Case-plan evaluation of object %s did not settle within %s passes (MAX_CASCADE_DEPTH); the plan was rolled back to its state before evaluation.": "Евалуацијата на планот на предметот за објектот %s не се стабилизираше во %s поминувања (MAX_CASCADE_DEPTH); планот е вратен во состојбата пред евалуацијата.",
         "Verb '%s' denied: no acting identity.": "Дејството '%s' е одбиено: нема идентитет што дејствува.",
+        "Verb '%s' denied: role '%s' cannot be resolved because no group backend is available.": "Дејството '%s' е одбиено: улогата '%s' не може да се разреши бидејќи нема достапен позадински систем за групи.",
+        "Verb '%s' denied: role '%s' does not resolve to any group.": "Дејството '%s' е одбиено: улогата '%s' не одговара на ниедна група.",
         "Verb '%s' denied: the caller holds none of the item's authorizations.": "Дејството '%s' е одбиено: повикувачот нема ниедно од овластувањата на ставката.",
         "Verb '%s' denied: no authorization is declared for this item or its plan, so only an administrator may perform it.": "Дејството '%s' е одбиено: за оваа ставка и нејзиниот план нема декларирано овластување, па може да го изврши само администратор.",
         "Verb 'list-items' denied: listing plan items across cases is an administrator's read.": "Дејството 'list-items' е одбиено: прегледот на ставки од планот низ повеќе предмети е резервиран за администратор.",

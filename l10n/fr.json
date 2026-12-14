@@ -138,6 +138,8 @@
         "This object has no case plan.": "Cet objet n'a pas de plan de dossier.",
         "Case-plan evaluation of object %s did not settle within %s passes (MAX_CASCADE_DEPTH); the plan was rolled back to its state before evaluation.": "L'évaluation du plan de dossier de l'objet %s ne s'est pas stabilisée en %s passes (MAX_CASCADE_DEPTH) ; le plan a été ramené à son état d'avant l'évaluation.",
         "Verb '%s' denied: no acting identity.": "Action '%s' refusée : aucune identité agissante.",
+        "Verb '%s' denied: role '%s' cannot be resolved because no group backend is available.": "Action '%s' refusée : le rôle '%s' ne peut pas être résolu car aucun backend de groupes n'est disponible.",
+        "Verb '%s' denied: role '%s' does not resolve to any group.": "Action '%s' refusée : le rôle '%s' ne correspond à aucun groupe.",
         "Verb '%s' denied: the caller holds none of the item's authorizations.": "Action '%s' refusée : l'appelant ne détient aucune des autorisations de l'élément.",
         "Verb '%s' denied: no authorization is declared for this item or its plan, so only an administrator may perform it.": "Action '%s' refusée : aucune autorisation n'est déclarée pour cet élément ni pour son plan, seul un administrateur peut donc l'effectuer.",
         "Verb 'list-items' denied: listing plan items across cases is an administrator's read.": "Action 'list-items' refusée : lister les éléments de plan de plusieurs dossiers est réservé à un administrateur.",

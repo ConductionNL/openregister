@@ -138,6 +138,8 @@
         "This object has no case plan.": "Tento objekt nemá plán případu.",
         "Case-plan evaluation of object %s did not settle within %s passes (MAX_CASCADE_DEPTH); the plan was rolled back to its state before evaluation.": "Vyhodnocení plánu případu objektu %s se neustálilo během %s průchodů (MAX_CASCADE_DEPTH); plán byl vrácen do stavu před vyhodnocením.",
         "Verb '%s' denied: no acting identity.": "Akce '%s' zamítnuta: žádná jednající identita.",
+        "Verb '%s' denied: role '%s' cannot be resolved because no group backend is available.": "Akce '%s' zamítnuta: roli '%s' nelze vyhodnotit, protože není k dispozici žádný backend skupin.",
+        "Verb '%s' denied: role '%s' does not resolve to any group.": "Akce '%s' zamítnuta: role '%s' neodpovídá žádné skupině.",
         "Verb '%s' denied: the caller holds none of the item's authorizations.": "Akce '%s' zamítnuta: volající nemá žádné z oprávnění této položky.",
         "Verb '%s' denied: no authorization is declared for this item or its plan, so only an administrator may perform it.": "Akce '%s' zamítnuta: pro tuto položku ani její plán není deklarováno žádné oprávnění, takže ji smí provést jen správce.",
         "Verb 'list-items' denied: listing plan items across cases is an administrator's read.": "Akce 'list-items' zamítnuta: výpis položek plánu napříč případy je vyhrazen správci.",

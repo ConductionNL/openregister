@@ -138,6 +138,8 @@
         "This object has no case plan.": "Dieses Objekt hat keinen Fallplan.",
         "Case-plan evaluation of object %s did not settle within %s passes (MAX_CASCADE_DEPTH); the plan was rolled back to its state before evaluation.": "Die Fallplan-Auswertung von Objekt %s kam nicht innerhalb von %s Durchläufen zur Ruhe (MAX_CASCADE_DEPTH); der Plan wurde auf seinen Zustand vor der Auswertung zurückgesetzt.",
         "Verb '%s' denied: no acting identity.": "Aktion '%s' verweigert: keine handelnde Identität.",
+        "Verb '%s' denied: role '%s' cannot be resolved because no group backend is available.": "Aktion '%s' verweigert: Rolle '%s' kann nicht aufgelöst werden, weil kein Gruppen-Backend verfügbar ist.",
+        "Verb '%s' denied: role '%s' does not resolve to any group.": "Aktion '%s' verweigert: Rolle '%s' verweist auf keine Gruppe.",
         "Verb '%s' denied: the caller holds none of the item's authorizations.": "Aktion '%s' verweigert: der Aufrufer hat keine der Berechtigungen dieses Elements.",
         "Verb '%s' denied: no authorization is declared for this item or its plan, so only an administrator may perform it.": "Aktion '%s' verweigert: für dieses Element und seinen Plan ist keine Berechtigung festgelegt, daher darf nur ein Administrator sie ausführen.",
         "Verb 'list-items' denied: listing plan items across cases is an administrator's read.": "Aktion 'list-items' verweigert: Planelemente fallübergreifend abzurufen ist Administratoren vorbehalten.",

@@ -138,6 +138,8 @@
         "This object has no case plan.": "Ta predmet nima načrta zadeve.",
         "Case-plan evaluation of object %s did not settle within %s passes (MAX_CASCADE_DEPTH); the plan was rolled back to its state before evaluation.": "Vrednotenje načrta zadeve za objekt %s se ni ustalilo v %s prehodih (MAX_CASCADE_DEPTH); načrt je bil povrnjen v stanje pred vrednotenjem.",
         "Verb '%s' denied: no acting identity.": "Dejanje '%s' zavrnjeno: ni delujoče identitete.",
+        "Verb '%s' denied: role '%s' cannot be resolved because no group backend is available.": "Dejanje '%s' zavrnjeno: vloge '%s' ni mogoče razrešiti, ker ni na voljo nobenega zalednega sistema skupin.",
+        "Verb '%s' denied: role '%s' does not resolve to any group.": "Dejanje '%s' zavrnjeno: vloga '%s' ne ustreza nobeni skupini.",
         "Verb '%s' denied: the caller holds none of the item's authorizations.": "Dejanje '%s' zavrnjeno: klicatelj nima nobenega od pooblastil tega elementa.",
         "Verb '%s' denied: no authorization is declared for this item or its plan, so only an administrator may perform it.": "Dejanje '%s' zavrnjeno: za ta element in njegov načrt ni določeno nobeno pooblastilo, zato ga lahko izvede samo skrbnik.",
         "Verb 'list-items' denied: listing plan items across cases is an administrator's read.": "Dejanje 'list-items' zavrnjeno: izpis elementov načrta prek več zadev je pridržan skrbniku.",
