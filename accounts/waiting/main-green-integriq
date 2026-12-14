@@ -1,1 +1,1 @@
-2026-12-14T12:45:40Z waiting on integriq#4841 merge (eslint+prettier fix); still red after it: phpstan/psalm (openregister classes unknown), phpcs, phpmd, composer advisory feed, hydra gates 4,10,22,46,53,101,119
+2026-12-14T14:52:39Z waits on integriq#4844 and #4841 merging; next: the 4 OR-layout PHPUnit failures listed in app-lanes/log/main-green-integriq.md (can be worked now by a worker with a NC+OR stack)

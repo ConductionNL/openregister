@@ -1,1 +1,1 @@
-2026-12-14T12:45:40Z cb-2 PR integriq#4841 eslint+format fixed; php quality + hydra gates remain
+2026-12-14T14:52:39Z cb-8 PR integriq#4844 (DBAL View test); 4 PHPUnit failures left, analysed in log
