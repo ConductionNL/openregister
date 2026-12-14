@@ -1230,8 +1230,33 @@ class FileService implements FileServiceInterface, FileHandlerSupportInterface, 
 	 * @return string The share link, or the reason no share was made.
 	 */
 	private function shareLink(ShareLinkRequest $request): string {
-		$path = trim(string: $request->path, characters: '/');
+		$path    = trim(string: $request->path, characters: '/');
+		$refusal = $this->userFolderRefusal(path: $path);
+		if ($refusal !== null) {
+			return $refusal;
+		}
 
+		try {
+			$file = $this->rootFolder->get($path);
+		} catch (NotFoundException $e) {
+			return $this->fileNotFound(path: $path);
+		}
+
+		// @TODO: Check ownership to prevent "File not found" errors - hack for NextCloud rights issues.
+		$this->checkOwnership(file: $file);
+
+		$shareData = ['path' => $path, 'file' => $file, 'shareType' => $request->shareType, 'permissions' => $request->permissions()];
+		return $this->shareAndLink(shareData: $shareData, path: $path);
+	}//end shareLink()
+
+	/**
+	 * The reason no share link can be made when the OpenRegister user folder is missing, logged; null when it exists.
+	 *
+	 * @param string $path The path (from root) the link was asked for.
+	 *
+	 * @return string|null The reason, or null.
+	 */
+	private function userFolderRefusal(string $path): ?string {
 		try {
 			$this->assertOpenRegisterUserFolder();
 		} catch (Exception) {
@@ -1240,43 +1265,45 @@ class FileService implements FileServiceInterface, FileHandlerSupportInterface, 
 			return "OpenRegister user folder couldn't be found.";
 		}
 
-		try {
-			$file = $this->rootFolder->get($path);
-		} catch (NotFoundException $e) {
-			$this->logger->error(
-				message: "[FileService] Can't create share link for $path because file doesn't exist.",
-				context: [
-					'file' => __FILE__,
-					'line' => __LINE__,
-				]
-			);
-			return 'File not found at ' . $path;
-		}
+		return null;
+	}//end userFolderRefusal()
 
-		// @TODO: Check ownership to prevent "File not found" errors - hack for NextCloud rights issues.
-		$this->checkOwnership(file: $file);
+	/**
+	 * The answer for a share link to a path that does not exist, logged.
+	 *
+	 * @param string $path The path (from root).
+	 *
+	 * @return string The reason no share was made.
+	 */
+	private function fileNotFound(string $path): string {
+		$this->logger->error(
+			message: "[FileService] Can't create share link for $path because file doesn't exist.",
+			context: ['file' => __FILE__, 'line' => __LINE__]
+		);
+		return 'File not found at '.$path;
+	}//end fileNotFound()
 
+	/**
+	 * Create the share and return its link; a failure is logged and rethrown without its detail.
+	 *
+	 * @param array<string, mixed> $shareData The path, file, share type and permissions.
+	 * @param string               $path      The path (from root), for the log.
+	 *
+	 * @throws Exception If creating the share fails.
+	 *
+	 * @return string The share link.
+	 */
+	private function shareAndLink(array $shareData, string $path): string {
 		try {
-			$share = $this->createShare(
-				shareData: [
-					'path' => $path,
-					'file' => $file,
-					'shareType' => $request->shareType,
-					'permissions' => $request->permissions(),
-				]
-			);
-			return $this->getShareLink(share: $share);
+			return $this->getShareLink(share: $this->createShare(shareData: $shareData));
 		} catch (Exception $exception) {
 			$this->logger->error(
-				message: "[FileService] Can't create share link for $path: " . $exception->getMessage(),
-				context: [
-					'file' => __FILE__,
-					'line' => __LINE__,
-				]
+				message: "[FileService] Can't create share link for $path: ".$exception->getMessage(),
+				context: ['file' => __FILE__, 'line' => __LINE__]
 			);
 			throw new Exception('Can\'t create share link.');
 		}
-	}//end shareLink()
+	}//end shareAndLink()
 
 	/**
 	 * Creates a new folder in NextCloud, unless it already exists.
