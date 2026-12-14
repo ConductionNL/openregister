@@ -123,6 +123,23 @@ class OasMetaSchemaCheck {
 	 * @return array<int, array{path: string, message: string}>|null The violations, or null.
 	 */
 	private function remembered(ICache $cache, string $key): ?array {
+		$stored = self::storedString(cache: $cache, key: $key);
+		if ($stored === null) {
+			return null;
+		}
+
+		return self::errorList(stored: $stored);
+	}//end remembered()
+
+	/**
+	 * The cached text under a key; null when the cache fails or holds no text.
+	 *
+	 * @param ICache $cache The cache.
+	 * @param string $key   The key.
+	 *
+	 * @return string|null The stored text.
+	 */
+	private static function storedString(ICache $cache, string $key): ?string {
 		try {
 			$stored = $cache->get($key);
 		} catch (Throwable) {
@@ -133,19 +150,56 @@ class OasMetaSchemaCheck {
 			return null;
 		}
 
+		return $stored;
+	}//end storedString()
+
+	/**
+	 * A remembered verdict read back: a list of errors with a path and a message each.
+	 *
+	 * @param string $stored The stored JSON.
+	 *
+	 * @return list<array{path: string, message: string}>|null The errors, or null when it is not such a list.
+	 */
+	private static function errorList(string $stored): ?array {
 		$errors = json_decode($stored, true);
 		if (is_array($errors) === false || array_is_list($errors) === false) {
 			return null;
 		}
 
-		foreach ($errors as $error) {
-			if (is_array($error) === false || is_string($error['path'] ?? null) === false || is_string($error['message'] ?? null) === false) {
-				return null;
-			}
+		if (self::allErrors(errors: $errors) === false) {
+			return null;
 		}
 
 		return $errors;
-	}//end remembered()
+	}//end errorList()
+
+	/**
+	 * Whether every entry of a list is an error with a text path and message.
+	 *
+	 * @param list<mixed> $errors The entries.
+	 *
+	 * @return bool True when all are errors.
+	 */
+	private static function allErrors(array $errors): bool {
+		foreach ($errors as $error) {
+			if (self::isError(error: $error) === false) {
+				return false;
+			}
+		}
+
+		return true;
+	}//end allErrors()
+
+	/**
+	 * Whether one entry is an error with a text path and message.
+	 *
+	 * @param mixed $error The entry.
+	 *
+	 * @return bool True for an error.
+	 */
+	private static function isError(mixed $error): bool {
+		return is_array($error) === true && is_string($error['path'] ?? null) === true && is_string($error['message'] ?? null) === true;
+	}//end isError()
 
 	/**
 	 * Remember a verdict; a cache that refuses it is ignored.
@@ -171,10 +225,9 @@ class OasMetaSchemaCheck {
 	 */
 	private function cache(): ?ICache {
 		if ($this->cache === null) {
+			// Settled before asking, so a factory that fails is not asked again.
 			$this->cache = false;
-			if ($this->cacheFactory !== null && $this->cacheFactory->isAvailable() === true) {
-				$this->cache = $this->cacheFactory->createDistributed(self::CACHE_PREFIX);
-			}
+			$this->cache = $this->availableCache();
 		}
 
 		if ($this->cache === false) {
@@ -183,4 +236,17 @@ class OasMetaSchemaCheck {
 
 		return $this->cache;
 	}//end cache()
+
+	/**
+	 * The distributed cache, or false when there is no factory or no cache available.
+	 *
+	 * @return ICache|false The cache.
+	 */
+	private function availableCache(): ICache|false {
+		if ($this->cacheFactory !== null && $this->cacheFactory->isAvailable() === true) {
+			return $this->cacheFactory->createDistributed(self::CACHE_PREFIX);
+		}
+
+		return false;
+	}//end availableCache()
 }//end class
