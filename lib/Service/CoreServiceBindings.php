@@ -357,7 +357,7 @@ use OCA\OpenRegister\Service\Vectorization\Strategies\FileVectorizationStrategyI
 use OCA\OpenRegister\Service\Vectorization\Strategies\ObjectVectorizationStrategy;
 use OCA\OpenRegister\Service\Vectorization\Strategies\ObjectVectorizationStrategyInterface;
 use OCA\OpenRegister\Service\View\ViewObjectQuery;
-use OCA\OpenRegister\Service\View\ViewObjectQueryInterface;
+use OCA\OpenRegister\Kernel\Contracts\Core\ViewObjectQueryInterface;
 use OCA\OpenRegister\Service\Vocabulary\CodedOptionsBuilder;
 use OCA\OpenRegister\Service\Vocabulary\CodedOptionsBuilderInterface;
 use OCA\OpenRegister\Service\Vocabulary\CodedValueGuard;
