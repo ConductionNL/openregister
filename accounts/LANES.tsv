@@ -230,3 +230,4 @@ fix-hex-fade	10	app-lanes/prompts/fix-hex-fade.md	LANE=fix-hex-fade	any
 ci-github-shellcheck	4	app-lanes/prompts/ci-github-shellcheck.md	LANE=ci-github-shellcheck	opus
 env-officeeu-polish-r1	5	app-lanes/prompts/env-officeeu-polish-r1.md	LANE=env-officeeu-polish-r1	any
 env-portal-header-lockup	6	app-lanes/prompts/env-portal-header-lockup.md	LANE=env-portal-header-lockup	any
+or-fix-source-list-filters	10	app-lanes/prompts/or-fix-source-list-filters.md	LANE=or-fix-source-list-filters	any
