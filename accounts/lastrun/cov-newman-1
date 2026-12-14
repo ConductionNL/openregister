@@ -1,1 +1,1 @@
-2026-12-14T12:11:05Z cc-3 decidiq newman run on sqlite stack: remaining reds are sandbox (JSON_UNQUOTE on sqlite, unseeded example data), no real gap found; openregister#15909 (earlier this run) merged; next: openregister collections performance-baseline/route-gaps depth, larpinq
+2026-12-14T15:08:52Z cb-5 openregister#15920 merged into feature/test-coverage: sources sync/connection guard collection (27 req, mutation-checked); stack (NC34 sqlite, php -S) works, newman installed globally
