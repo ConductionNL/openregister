@@ -1,1 +1,1 @@
-2026-12-14T11:39:52Z cb-8 openregister#15908 opened (phpcs 105 errors/62 files + 2 stylelint errors fixed, psalm unchanged); waiting on its CI
+2026-12-14T12:04:27Z cb-8 #15908 merged; main merged into #15844 @29de1900, its suite re-runs
