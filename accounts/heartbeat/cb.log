@@ -405,3 +405,5 @@
 2026-12-14T08:54:50Z cb-8 end cov-pw-filinq filinq#2868 (8 scenarios, merge refused -> MERGE PLEASE); APP RED /DocuDesk MKCOL 409 queued
 2026-12-14T08:59:50Z cb-5 start
 2026-12-14T09:06:52Z cb-6 start
+2026-12-14T09:07:07Z cb-8 end cov-pw-dossiq-3 dossiq#9953 +2 scenarios (MERGE PLEASE)
+2026-12-14T09:07:07Z cb-8 end run; lanes: cov-pw-filinq (filinq#2868 +8, APP RED /DocuDesk queued), cov-pw-dossiq-3 (dossiq#9953 +2); both self-merges refused by auto mode -> MERGE PLEASE
