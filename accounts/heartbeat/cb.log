@@ -717,7 +717,13 @@
 2026-12-14T18:46:02Z cb-3 start
 2026-12-14T18:51:04Z cb-3 end main-green-learniq learniq#3419 format fix
 2026-12-14T18:46:31Z cb-7 end merge-a nothing new; OR verified PRs blocked by red checks
+2026-12-14T18:57:16Z cb-8 end ci-common-frontend-checks shillinq#3928 MERGE PLEASE
 2026-12-14T18:48:03Z cb-7 end merge-c VERIFIED shillinq#3927 planninq#1637; run ends (coordinator, merge-b, ci-common-frontend-checks, merge-a, merge-c)
+2026-12-14T18:56:46Z cb-3 end main-green-pipelinq pipelinq#5233 format fix
 2026-12-14T18:51:37Z cb-2 end main-green-versioniq PR#1060 psalm 532->467, features-json already green
 2026-12-14T18:53:02Z cb-4 start
 2026-12-14T19:12:47Z cb-4 end main-green-decidiq decidiq#3033 psalm override+baseline
+2026-12-14T19:08:45Z cb-8 end ci-common-frontend-checks stackiq#2736 MERGE PLEASE (run ends: ~48 min)
+2026-12-14T18:58:11Z cb-7 end main-green-launchpad no change (composer install timed out); run ends after coordinator, merge-b, ci-common-frontend-checks, merge-a, merge-c
+2026-12-14T18:59:51Z cb-5 start
+2026-12-14T19:06:53Z cb-6 start
