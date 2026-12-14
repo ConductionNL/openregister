@@ -67,7 +67,7 @@ ORDER = ["Kernel", "Core", "Processes", "Configuration", "Compliance", "Integrat
 # The components outside lib/ and the patterns they add, after the csv-derived ones. Every pattern
 # names a file type, so no pattern puts a PHP file and a frontend file in one component.
 EXTRA = {
-    "Platform": [".*/appinfo/[^/]*[.]php", ".*/templates/.*[.]php"],
+    "Platform": [".*/appinfo/[^/]*[.]php", ".*/templates/.*[.]php", ".*/lean[.]php"],
     "Frontend": [".*/src/.*[.](js|mjs|cjs|jsx|ts|tsx|vue|css|scss)", ".*/js/[^/]*[.](js|mjs)", ".*/css/.*[.]css"],
     "CodeRunner": [".*/exapps/.*[.](js|mjs|cjs|ts)"],
 }

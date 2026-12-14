@@ -40,6 +40,7 @@ use PHPUnit\Framework\TestCase;
  * @uses \OCA\OpenRegister\Service\ObjectAction\ObjectActionEntry
  * @uses \OCA\OpenRegister\Service\ObjectAction\ObjectActionInputSchema
  * @uses \OCA\OpenRegister\Service\ObjectAction\ObjectActionSelfAssignShape
+ * @uses \OCA\OpenRegister\Kernel\Contracts\Core\ReservedPermissionNames
  * @uses \OCA\OpenRegister\Service\ObjectAction\SchemaRules
  * @uses \OCA\OpenRegister\Service\Flow\FlowExpression
  * @uses \OCA\OpenRegister\Service\Flow\FlowExpressionDataOptions

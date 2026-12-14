@@ -72,7 +72,7 @@ use Psr\Log\NullLogger;
  * @uses \OCA\OpenRegister\Service\Query\RelatedRowField
  * @uses \OCA\OpenRegister\Service\Query\RelatedRowBoundCondition
  * @uses \OCA\OpenRegister\Db\MagicMapper\AliasedRows
- * @uses \OCA\OpenRegister\Db\Schema\PropertyAuthorization
+ * @uses \OCA\OpenRegister\Kernel\Contracts\PropertyAuthorization
  * @uses \OCA\OpenRegister\Kernel\Contracts\ListQuery
  * @uses \OCA\OpenRegister\Service\Query\RelatedRowApplyRun
  * @uses \OCA\OpenRegister\Service\Query\RelatedRowBlockField

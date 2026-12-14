@@ -122,6 +122,7 @@ use ZipArchive;
  * @uses \OCA\OpenRegister\Files\Service\TextExtraction\EntityRecognitionStores
  * @uses \OCA\OpenRegister\Files\Service\TextExtraction\PatternSet\JurisdictionPatternSets
  * @uses \OCA\OpenRegister\Kernel\Contracts\ListQuery
+ * @uses \OCA\OpenRegister\Service\File\ArchiveLevel
  */
 class ArchiveMemberExtractionTest extends TestCase {
 
@@ -440,6 +441,23 @@ class ArchiveMemberExtractionTest extends TestCase {
 		$this->assertSame(['type' => 'application/zip', 'status' => 'complete', 'members' => 3, 'unread' => []], $report);
 		$this->assertSame('completed', $this->extractionStatus()['extractionStatus']);
 	}//end testEachMemberGetsItsOwnChunks()
+
+	public function testAMemberOfOnlyControlCharactersIsNotIndexed(): void {
+		$this->extract(
+			mimeType: 'application/zip',
+			bytes: (string) file_get_contents(
+				$this->zip(
+					[
+						'leeg.txt'     => "\x01\x02\x07",
+						'notities.txt' => 'De hoorzitting is op dinsdag.',
+					]
+				)
+			)
+		);
+
+		$this->assertSame(['notities.txt'], array_keys($this->memberTexts()));
+		$this->assertSame(2, $this->metadataChunk()->getPositionReference()['archive']['members'], 'the member was read, only not indexed');
+	}//end testAMemberOfOnlyControlCharactersIsNotIndexed()
 
 	public function testAnEncryptedMemberMakesThePartialStatus(): void {
 		$this->extract(

@@ -31,6 +31,7 @@ declare(strict_types=1);
 namespace OCA\OpenRegister\ContextChat;
 
 use OCA\OpenRegister\Kernel\Contracts\ListQuery;
+use OCA\OpenRegister\Db\ObjectEntity;
 use OCA\OpenRegister\Db\Register;
 use OCA\OpenRegister\Db\RegisterSchema;
 use OCA\OpenRegister\Db\Schema;
@@ -113,33 +114,83 @@ class ContentProvider implements IContentProvider, ContentProviderInterface {
 	 * @spec openspec/specs/context-chat-provider/spec.md#requirement-getitemurl-and-initial-import-reuse-existing-openregister-infrastructure
 	 */
 	public function getItemUrl(string $id): string {
+		$object = $this->findObjectForUrl(id: $id);
+		if ($object === null) {
+			return $this->objectRoute(registerId: 0, schemaId: 0, id: $id);
+		}
+
+		return $this->deepLinkUrl(object: $object) ?? $this->objectRoute(
+			registerId: (int)$object->getRegister(),
+			schemaId: (int)$object->getSchema(),
+			id: $object->getUuid()
+		);
+	}//end getItemUrl()
+
+	/**
+	 * The URL an app claimed for the object's (register, schema) pair, or null when none did.
+	 *
+	 * @param ObjectEntity $object The object.
+	 *
+	 * @return string|null The deep link, or null.
+	 */
+	private function deepLinkUrl(ObjectEntity $object): ?string {
+		$registerId = (int)$object->getRegister();
+		$schemaId = (int)$object->getSchema();
+
+		return $this->links->deepLinkRegistry->resolveUrl(
+			registerId: $registerId,
+			schemaId: $schemaId,
+			objectData: self::deepLinkData(object: $object, registerId: $registerId, schemaId: $schemaId)
+		);
+	}//end deepLinkUrl()
+
+	/**
+	 * Load an object by uuid, unfiltered by RBAC or tenancy, or null (logged) when it cannot be found.
+	 *
+	 * @param string $id The object's uuid.
+	 *
+	 * @return ObjectEntity|null The object, or null.
+	 */
+	private function findObjectForUrl(string $id): ?ObjectEntity {
 		try {
-			$object = $this->catalog->tables()->find(
+			return $this->catalog->tables()->find(
 				identifier: $id,
 				includeDeleted: false,
 				_rbac: false,
 				_multitenancy: false
 			);
 		} catch (Throwable $e) {
-			$this->logger->debug(
-				message: '[ContentProvider] getItemUrl: object not found, falling back to generic route',
-				context: [
-					'file' => __FILE__,
-					'line' => __LINE__,
-					'id' => $id,
-					'error' => $e->getMessage(),
-				]
-			);
-			return $this->links->urlGenerator->linkToRoute(
-				'openregister.objects.show',
-				['register' => 0, 'schema' => 0, 'id' => $id]
-			);
-		}//end try
+			$this->logObjectNotFound(id: $id, error: $e);
+			return null;
+		}
+	}//end findObjectForUrl()
 
-		$registerId = (int)$object->getRegister();
-		$schemaId = (int)$object->getSchema();
+	/**
+	 * Log that getItemUrl() falls back to the generic route because the object was not found.
+	 *
+	 * @param string    $id    The object's uuid.
+	 * @param Throwable $error Why the lookup failed.
+	 *
+	 * @return void
+	 */
+	private function logObjectNotFound(string $id, Throwable $error): void {
+		$this->logger->debug(
+			message: '[ContentProvider] getItemUrl: object not found, falling back to generic route',
+			context: ['file' => __FILE__, 'line' => __LINE__, 'id' => $id, 'error' => $error->getMessage()]
+		);
+	}//end logObjectNotFound()
 
-		$flatData = array_merge(
+	/**
+	 * The object's data flattened with its identity, as the deep-link resolver reads it.
+	 *
+	 * @param ObjectEntity $object     The object.
+	 * @param int          $registerId Its register id.
+	 * @param int          $schemaId   Its schema id.
+	 *
+	 * @return array<string, mixed> The object data plus id, uuid, register and schema.
+	 */
+	private static function deepLinkData(ObjectEntity $object, int $registerId, int $schemaId): array {
+		return array_merge(
 			($object->getObject() ?? []),
 			[
 				'id' => $object->getUuid(),
@@ -148,21 +199,23 @@ class ContentProvider implements IContentProvider, ContentProviderInterface {
 				'schema' => $schemaId,
 			]
 		);
+	}//end deepLinkData()
 
-		$url = $this->links->deepLinkRegistry->resolveUrl(
-			registerId: $registerId,
-			schemaId: $schemaId,
-			objectData: $flatData
-		);
-		if ($url !== null) {
-			return $url;
-		}
-
+	/**
+	 * The generic `openregister.objects.show` URL of an object.
+	 *
+	 * @param int         $registerId The register id (0 when unknown).
+	 * @param int         $schemaId   The schema id (0 when unknown).
+	 * @param string|null $id         The object's uuid.
+	 *
+	 * @return string The URL.
+	 */
+	private function objectRoute(int $registerId, int $schemaId, ?string $id): string {
 		return $this->links->urlGenerator->linkToRoute(
 			'openregister.objects.show',
-			['register' => $registerId, 'schema' => $schemaId, 'id' => $object->getUuid()]
+			['register' => $registerId, 'schema' => $schemaId, 'id' => $id]
 		);
-	}//end getItemUrl()
+	}//end objectRoute()
 
 	/**
 	 * Walk every opted-in (register, schema) pair and submit each qualifying
@@ -193,31 +246,53 @@ class ContentProvider implements IContentProvider, ContentProviderInterface {
 
 		foreach ($this->resolveOptedInPairs(registerId: $registerId, schemaId: $schemaId) as $pair) {
 			[$register, $schema] = $pair;
-
-			$offset = 0;
-			do {
-				$batch = $this->catalog->tables()->findAllInRegisterSchemaTable(
-					table: new RegisterSchema(register: $register, schema: $schema),
-					listing: new ListQuery(limit: self::BATCH_SIZE, offset: $offset)
-				);
-
-				// Counted once per page, not re-counted by the loop condition.
-				// $batch is replaced wholesale on every iteration and never
-				// mutated below, so this is the same value the condition read.
-				$batchSize = count($batch);
-
-				foreach ($batch as $object) {
-					if ($this->submissionListener->submitIfEligible(object: $object, schema: $schema) === true) {
-						$submitted++;
-					}
-				}
-
-				$offset += self::BATCH_SIZE;
-			} while ($batchSize === self::BATCH_SIZE);
-		}//end foreach
+			$submitted += $this->reindexPair(register: $register, schema: $schema);
+		}
 
 		return $submitted;
 	}//end reindex()
+
+	/**
+	 * Submit the eligible objects of one (register, schema) pair, one batch at a time.
+	 *
+	 * @param Register $register The register.
+	 * @param Schema   $schema   The opted-in schema.
+	 *
+	 * @return int Number of objects submitted.
+	 */
+	private function reindexPair(Register $register, Schema $schema): int {
+		$submitted = 0;
+		$offset = 0;
+		do {
+			$batch = $this->catalog->tables()->findAllInRegisterSchemaTable(
+				table: new RegisterSchema(register: $register, schema: $schema),
+				listing: new ListQuery(limit: self::BATCH_SIZE, offset: $offset)
+			);
+			$submitted += $this->submitBatch(batch: $batch, schema: $schema);
+			$offset += self::BATCH_SIZE;
+		} while (count($batch) === self::BATCH_SIZE);
+
+		return $submitted;
+	}//end reindexPair()
+
+	/**
+	 * Submit each eligible object of one batch.
+	 *
+	 * @param ObjectEntity[] $batch  The objects.
+	 * @param Schema         $schema Their schema.
+	 *
+	 * @return int Number of objects submitted.
+	 */
+	private function submitBatch(array $batch, Schema $schema): int {
+		$submitted = 0;
+		foreach ($batch as $object) {
+			if ($this->submissionListener->submitIfEligible(object: $object, schema: $schema) === true) {
+				$submitted++;
+			}
+		}
+
+		return $submitted;
+	}//end submitBatch()
 
 	/**
 	 * Resolve every opted-in (register, schema) pair, optionally narrowed to

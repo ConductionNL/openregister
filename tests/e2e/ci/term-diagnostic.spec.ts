@@ -29,6 +29,7 @@ test.describe('term diagnostic', () => {
 	test.setTimeout(120_000)
 
 	// @e2e term-engine-diagnostic::an-administrator-tries-a-date
+	// @e2e flow-business-timers::the-working-of-a-term-across-easter-is-printed
 	test('a deep link opens the calendar with the term, and the walk names the skipped days', async ({ page }) => {
 		await page.goto(PAGE, { waitUntil: 'domcontentloaded' })
 
@@ -44,8 +45,10 @@ test.describe('term diagnostic', () => {
 		await expect(result, 'two business days across Easter end on Wednesday').toContainText('2026-04-08')
 
 		const walk = panel.locator('[data-testid="term-diagnostic-walk"] li')
-		await expect(walk.filter({ hasText: '2026-04-06' }), 'Easter Monday is named by its rule').toContainText('Tweede Paasdag')
+		await expect(walk.filter({ hasText: '2026-04-03' }), 'Good Friday is named by its rule').toContainText('Goede Vrijdag')
 		await expect(walk.filter({ hasText: '2026-04-04' }), 'Saturday is weekend').toContainText(/Weekend/)
+		await expect(walk.filter({ hasText: '2026-04-05' }), 'Sunday is weekend').toContainText(/Weekend/)
+		await expect(walk.filter({ hasText: '2026-04-06' }), 'Easter Monday is named by its rule').toContainText('Tweede Paasdag')
 		await expect(walk.filter({ hasText: '2026-04-07' }), 'Tuesday is counted').toContainText(/Working day/)
 	})
 })

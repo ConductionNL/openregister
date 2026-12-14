@@ -38,8 +38,8 @@ declare(strict_types=1);
 namespace OCA\OpenRegister\Search\BackgroundJob;
 
 use OCA\OpenRegister\Kernel\Contracts\Core\ActorForwardedRunInterface;
+use OCA\OpenRegister\Kernel\Contracts\Core\RevealingProcess;
 use OCA\OpenRegister\Search\BackgroundJob\Support\AggregationThresholdServices;
-use OCA\OpenRegister\Service\Rbac\RevealingProcess;
 use OCP\AppFramework\Utility\ITimeFactory;
 use OCP\BackgroundJob\QueuedJob;
 use Psr\Log\LoggerInterface;

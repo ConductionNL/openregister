@@ -187,4 +187,14 @@ describe('useAttachmentDrag edges', () => {
 		observerCallback([{ addedNodes: [el] }])
 		expect(add).toHaveBeenCalledTimes(1)
 	})
+
+
+	it('walks a live NodeList as the browser hands it over', () => {
+		host()
+		const wrap = document.createElement('div')
+		wrap.appendChild(attachment())
+		wrap.appendChild(document.createTextNode('x'))
+		observerCallback([{ addedNodes: wrap.childNodes }])
+		expect(wrap.firstChild.getAttribute('draggable')).toBe('true')
+	})
 })

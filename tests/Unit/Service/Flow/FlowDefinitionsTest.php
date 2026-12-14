@@ -17,7 +17,9 @@ use OCA\OpenRegister\Db\FlowVersion;
 use OCA\OpenRegister\Db\FlowVersionMapperInterface;
 use OCA\OpenRegister\Db\Organisation;
 use OCA\OpenRegister\Service\Flow\FlowCaller;
+use OCA\OpenRegister\Service\Flow\FlowDefinitionVersions;
 use OCA\OpenRegister\Service\Flow\FlowDefinitions;
+use OCA\OpenRegister\Service\Flow\FlowNewOwnership;
 use OCA\OpenRegister\Service\Flow\FlowNodeRightRefused;
 use OCA\OpenRegister\Service\Flow\FlowServiceInterface;
 use OCA\OpenRegister\Service\Flow\FlowVersionServiceInterface;
@@ -30,6 +32,8 @@ use RuntimeException;
 
 /**
  * @covers \OCA\OpenRegister\Service\Flow\FlowDefinitions
+ * @uses \OCA\OpenRegister\Service\Flow\FlowDefinitionVersions
+ * @uses \OCA\OpenRegister\Service\Flow\FlowNewOwnership
  * @uses \OCA\OpenRegister\Db\Flow
  * @uses \OCA\OpenRegister\Db\Flow\FlowJson
  * @uses \OCA\OpenRegister\Db\Organisation
@@ -98,11 +102,12 @@ final class FlowDefinitionsTest extends TestCase {
 		$this->definitions   = new FlowDefinitions(
 			mapper: $this->mapper,
 			flows: $this->flows,
-			versions: $this->versions,
-			published: $this->published,
-			caller: $this->caller,
-			active: $this->active,
-			defaults: $this->defaults
+			versions: new FlowDefinitionVersions(service: $this->versions, published: $this->published),
+			owners: new FlowNewOwnership(
+				caller: $this->caller,
+				active: $this->active,
+				defaults: $this->defaults
+			)
 		);
 	}//end setUp()
 

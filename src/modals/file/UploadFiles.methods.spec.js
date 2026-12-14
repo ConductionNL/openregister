@@ -218,3 +218,32 @@ describe('upload files watchers', () => {
 		expect(ctx.loading).toBe(false)
 	})
 })
+
+describe('upload files outcome of one upload', () => {
+	it('marks a file uploaded with the store\'s answer', () => {
+		const ctx = modal()
+		const file = { status: 'uploading' }
+
+		expect(ctx.uploadOutcome(file, { id: 1 })).toEqual([true, { id: 1 }])
+		expect(file.status).toBe('uploaded')
+	})
+
+	it('marks a file the store refused failed with the reason it kept', () => {
+		const ctx = modal()
+		const file = { status: 'uploading' }
+		objectStore.filesError = { message: 'refused' }
+
+		expect(ctx.uploadOutcome(file, null)).toEqual([false, { message: 'refused' }])
+		expect(file.status).toBe('failed')
+		delete objectStore.filesError
+	})
+
+	it('marks a file failed with the error', () => {
+		const ctx = modal()
+		const file = { status: 'uploading' }
+		const error = new Error('offline')
+
+		expect(ctx.uploadFailed(file, error)).toEqual([false, error])
+		expect(file.status).toBe('failed')
+	})
+})

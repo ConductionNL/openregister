@@ -184,4 +184,40 @@ final class AdoptOrganisationlessRowsTest extends TestCase {
 		$tester->execute(['--apply' => true, '--dry-run' => true]);
 		$this->assertSame([], $written);
 	}//end testDryRunWinsOverApply()
+
+	/**
+	 * Tables that cannot be listed give one warning and no summary.
+	 *
+	 * @return void
+	 */
+	public function testAnUnlistableSelectionWarnsOnceAndStops(): void {
+		$selection = $this->createMock(MagicTableSelection::class);
+		$selection->method('registers')->willThrowException(new RuntimeException('no db'));
+		$adoption = $this->createMock(OrganisationlessRowAdoption::class);
+		$adoption->expects($this->never())->method('count');
+		$output = $this->createMock(IOutput::class);
+		$output->expects($this->once())->method('warning')->with('Could not list the object tables: no db');
+		$output->expects($this->never())->method('info');
+
+		(new AdoptOrganisationlessRows(selection: $selection, adoption: $adoption, logger: $this->createMock(LoggerInterface::class)))->run($output);
+	}//end testAnUnlistableSelectionWarnsOnceAndStops()
+
+	/**
+	 * Tables without org-less rows say nothing at all.
+	 *
+	 * @return void
+	 */
+	public function testNoOrganisationlessRowsSaysNothing(): void {
+		$selection = $this->createMock(MagicTableSelection::class);
+		$selection->method('registers')->willReturn([]);
+		$selection->method('schemas')->willReturn([]);
+		$selection->method('tables')->willReturn([self::target(registerOrg: 'org-a', schemaOrg: null, table: 'done')]);
+		$adoption = $this->createMock(OrganisationlessRowAdoption::class);
+		$adoption->method('count')->willReturn(0);
+		$output = $this->createMock(IOutput::class);
+		$output->expects($this->never())->method('warning');
+		$output->expects($this->never())->method('info');
+
+		(new AdoptOrganisationlessRows(selection: $selection, adoption: $adoption, logger: $this->createMock(LoggerInterface::class)))->run($output);
+	}//end testNoOrganisationlessRowsSaysNothing()
 }//end class

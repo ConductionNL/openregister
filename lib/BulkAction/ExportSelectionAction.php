@@ -201,8 +201,24 @@ class ExportSelectionAction implements SelectionExportActionInterface {
 			return BulkActionResult::failed($e->getMessage());
 		}
 
-		$schema = $this->schemaFor(schemaId: $step->object->getSchema());
-		$refusal = $this->rightService->refusalForUid(schema: $schema, userId: $step->actor->getUID(), object: $step->object);
+		return $this->exportAs(step: $step, actor: $step->actor, filename: $filename);
+	}//end apply()
+
+	/**
+	 * Write the row as this actor into the checked file, or say why it was not written.
+	 *
+	 * @param BulkStep $step     The member, rehearsal or commit.
+	 * @param IUser    $actor    The user the job runs as.
+	 * @param string   $filename The job's file, with its extension.
+	 *
+	 * @return BulkActionResult What happened, or what would happen.
+	 *
+	 * @SuppressWarnings(PHPMD.StaticAccess) BulkActionResult's named
+	 *     constructors are its only constructor.
+	 */
+	private function exportAs(BulkStep $step, IUser $actor, string $filename): BulkActionResult {
+		$schema  = $this->schemaFor(schemaId: $step->object->getSchema());
+		$refusal = $this->rightService->refusalForUid(schema: $schema, userId: $actor->getUID(), object: $step->object);
 		if ($refusal !== null) {
 			return BulkActionResult::refused($refusal->getRule());
 		}
@@ -221,13 +237,13 @@ class ExportSelectionAction implements SelectionExportActionInterface {
 		}
 
 		try {
-			$this->appendWhenUnlocked(profile: $profile, actor: $step->actor, filename: $filename, line: $line);
+			$this->appendWhenUnlocked(profile: $profile, actor: $actor, filename: $filename, line: $line);
 		} catch (Throwable $e) {
 			return BulkActionResult::failed('The row could not be written: ' . $e->getMessage());
 		}
 
 		return BulkActionResult::applied('Written to ' . self::FOLDER . '/' . $filename);
-	}//end apply()
+	}//end exportAs()
 
 	/**
 	 * The file name the job's parameters carry, checked.
@@ -257,7 +273,7 @@ class ExportSelectionAction implements SelectionExportActionInterface {
 	 * @return Schema|null The schema, or null when there is none or it cannot be read.
 	 */
 	private function schemaFor(?string $schemaId): ?Schema {
-		if ($schemaId === null || is_numeric($schemaId) === false) {
+		if (is_numeric($schemaId) === false) {
 			return null;
 		}
 
@@ -335,16 +351,7 @@ class ExportSelectionAction implements SelectionExportActionInterface {
 	 * @throws LockedException  When someone else holds the file (a reader, a sync client).
 	 */
 	private function append(ExportProfile $profile, IUser $actor, string $filename, string $line): void {
-		$userFolder = $this->rootFolder->getUserFolder(userId: $actor->getUID());
-		if ($userFolder->nodeExists(path: self::FOLDER) === false) {
-			$userFolder->newFolder(path: self::FOLDER);
-		}
-
-		$folder = $userFolder->get(path: self::FOLDER);
-		if ($folder instanceof Folder === false) {
-			throw new RuntimeException('The path ' . self::FOLDER . ' in your files is not a folder.');
-		}
-
+		$folder = $this->exportFolder(actor: $actor);
 		if ($folder->nodeExists(path: $filename) === false) {
 			$folder->newFile(path: $filename, content: $this->writer->csvOpeningFor(profile: $profile));
 		}
@@ -362,4 +369,27 @@ class ExportSelectionAction implements SelectionExportActionInterface {
 		fwrite($handle, $line);
 		fclose($handle);
 	}//end append()
+
+	/**
+	 * The actor's export folder, created when it is missing.
+	 *
+	 * @param IUser $actor The user the job runs as.
+	 *
+	 * @return Folder
+	 *
+	 * @throws RuntimeException When the export path is there but is not a folder.
+	 */
+	private function exportFolder(IUser $actor): Folder {
+		$userFolder = $this->rootFolder->getUserFolder(userId: $actor->getUID());
+		if ($userFolder->nodeExists(path: self::FOLDER) === false) {
+			$userFolder->newFolder(path: self::FOLDER);
+		}
+
+		$folder = $userFolder->get(path: self::FOLDER);
+		if ($folder instanceof Folder === false) {
+			throw new RuntimeException('The path ' . self::FOLDER . ' in your files is not a folder.');
+		}
+
+		return $folder;
+	}//end exportFolder()
 }//end class

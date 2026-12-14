@@ -48,6 +48,7 @@ use OCA\OpenRegister\Files\Service\File\PreviewSize;
 use OCA\OpenRegister\Files\Service\File\ShareUrlBuilder;
 use OCA\OpenRegister\Files\Service\File\ShareUrlBuilderInterface;
 use OCA\OpenRegister\Kernel\Contracts\Core\FileAccountInterface;
+use OCA\OpenRegister\Kernel\Contracts\Core\ImageBurnerInterface;
 use OCA\OpenRegister\Service\FileWriterInterface;
 use OCA\OpenRegister\Kernel\Contracts\Core\StoredFileWriterInterface;
 use OCA\OpenRegister\Kernel\Contracts\Core\ObjectFilesArchiveInterface;
@@ -58,6 +59,9 @@ use OCA\OpenRegister\Kernel\Contracts\Core\RegisterFolderRecordsInterface;
 use OCA\OpenRegister\Kernel\Contracts\Core\ShareLinkUrlInterface;
 use OCA\OpenRegister\Tests\Unit\AppHost\RecordingRegistrationContext;
 use PHPUnit\Framework\TestCase;
+use OCA\OpenRegister\Kernel\Contracts\PdfPageImagesInterface;
+use OCA\OpenRegister\Service\File\PdfImageBurner;
+use OCA\OpenRegister\Service\File\ImageBurner;
 use OCA\OpenRegister\Files\Service\NoteVersionService;
 use OCA\OpenRegister\Kernel\Contracts\AudienceGroupCheckInterface;
 use OCA\OpenRegister\Kernel\Contracts\EntryClosureCheckInterface;
@@ -75,6 +79,7 @@ use OCA\OpenRegister\Files\Service\TextExtraction\EntityRecognitionHandler;
  * @uses \OCA\OpenRegister\Files\Service\NoteAccounts
  * @uses \OCA\OpenRegister\Files\Service\NoteLockService
  * @uses \OCA\OpenRegister\Service\FilesServiceBindings
+ * @uses \OCA\OpenRegister\Files\Service\NoteTimeline
  */
 class FilesRegistrarTest extends TestCase
 {
@@ -89,8 +94,11 @@ class FilesRegistrarTest extends TestCase
             $expected[] = ['alias' => $contract, 'target' => $service];
         }
 
-        $this->assertCount(48, $expected);
+        $this->assertCount(51, $expected);
         $this->assertSame(ObjectFileAccess::class, FilesRegistrar::BINDINGS[ObjectFileRightsInterface::class]);
+        // The image burners count to Files, so Files binds the Kernel page-images port (X94).
+        $this->assertSame(PdfImageBurner::class, FilesRegistrar::BINDINGS[PdfPageImagesInterface::class]);
+        $this->assertSame(ImageBurner::class, FilesRegistrar::BINDINGS[ImageBurnerInterface::class]);
 
         // FileService's own contracts follow, from the Files map next to the service.
         foreach (FilesServiceBindings::BINDINGS as $contract => $service) {

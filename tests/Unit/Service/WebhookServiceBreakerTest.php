@@ -68,6 +68,9 @@ require_once __DIR__ . '/Resilience/FakeMemcache.php';
  * @uses   \OCA\OpenRegister\Db\WebhookLog
  * @uses   \OCA\OpenRegister\Service\Resilience\BreakerRegistry
  * @uses   \OCA\OpenRegister\Service\Resilience\BreakerThresholds
+ * @uses   \OCA\OpenRegister\Service\Resilience\BreakerTrip
+ * @uses   \OCA\OpenRegister\Service\Resilience\BreakerBackoff
+ * @uses   \OCA\OpenRegister\Service\Resilience\BreakerWindow
  * @uses   \OCA\OpenRegister\Service\Resilience\CircuitBreaker
  * @uses   \OCA\OpenRegister\Service\Resilience\DependencyBreaker
  * @uses   \OCA\OpenRegister\Service\Resilience\DependencyUnavailableException
@@ -75,6 +78,7 @@ require_once __DIR__ . '/Resilience/FakeMemcache.php';
  * @uses   \OCA\OpenRegister\Db\Support\SecretAtRest
  * @uses \OCA\OpenRegister\Db\Support\SealedSecret
  * @uses \OCA\OpenRegister\Service\Resilience\BreakerKeys
+ * @uses \OCA\OpenRegister\Kernel\Contracts\ListQuery
  */
 class WebhookServiceBreakerTest extends TestCase {
 

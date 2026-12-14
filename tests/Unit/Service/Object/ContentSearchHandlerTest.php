@@ -26,6 +26,7 @@ use OCA\OpenRegister\Files\Db\FileMapper;
 use OCA\OpenRegister\Db\MagicMapper;
 use OCA\OpenRegister\Db\ObjectEntity;
 use OCA\OpenRegister\Kernel\Contracts\KeywordChunkSearch;
+use OCA\OpenRegister\Service\Object\ContentSearchGuards;
 use OCA\OpenRegister\Service\Object\ContentSearchHandler;
 use OCA\OpenRegister\Service\Object\ContentSearchWidening;
 use OCA\OpenRegister\Service\Object\MetadataArmPage;
@@ -469,8 +470,7 @@ class ContentSearchHandlerTest extends TestCase {
 
 		$this->handler->widen(
 			widening: new ContentSearchWidening(query: ['_search' => 'q', '_registers' => [4], '_schemas' => [9, 10], '_page' => 3, '_limit' => 5, '_content_search' => true, '_facetable' => true], page: new MetadataArmPage(results: [], total: 10, limit: 5, offset: 10), activeOrgUuid: 'org-1'),
-			_rbac: false,
-			_multitenancy: false
+			guards: new ContentSearchGuards(rbac: false, multitenancy: false)
 		);
 	}//end testTheOverlapProbeIsTheSameQueryRestrictedToTheCandidatesWithoutPaging()
 
@@ -916,6 +916,6 @@ class ContentSearchHandlerTest extends TestCase {
 		$this->handler->widen(widening: new ContentSearchWidening(query: ['_search' => 'a'], page: new MetadataArmPage(results: [], total: 0, limit: 5)));
 		$this->handler->widen(widening: new ContentSearchWidening(query: ['_search' => 'a'], page: new MetadataArmPage(results: [], total: 0, limit: 5)));
 		$this->handler->widen(widening: new ContentSearchWidening(query: ['_search' => 'b'], page: new MetadataArmPage(results: [], total: 0, limit: 5)));
-		$this->handler->widen(widening: new ContentSearchWidening(query: ['_search' => 'a'], page: new MetadataArmPage(results: [], total: 0, limit: 5)), _rbac: false);
+		$this->handler->widen(widening: new ContentSearchWidening(query: ['_search' => 'a'], page: new MetadataArmPage(results: [], total: 0, limit: 5)), guards: new ContentSearchGuards(rbac: false));
 	}//end testTheCandidateMemoIsKeyedOnTermAndGuardFlags()
 }//end class

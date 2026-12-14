@@ -269,6 +269,38 @@ class RetentionRowScannerGoldenTest extends TestCase {
 	}
 
 	/**
+	 * A register whose schema list cannot be read is left out of the preload; the
+	 * other registers' schemas are still read in the one bulk query.
+	 *
+	 * @spec openspec/specs/upgrade-performance/spec.md#requirement-reading-many-schemas-by-id-loads-them-in-one-query
+	 *
+	 * @return void
+	 */
+	public function testARegisterWhoseSchemaListThrowsIsLeftOutOfThePreload(): void {
+		// Throws on the preload's read, answers on the walk's.
+		$unstable = new class () extends Register {
+			private int $reads = 0;
+
+			public function getSchemas(): array {
+				$this->reads++;
+				if ($this->reads === 1) {
+					throw new \RuntimeException('schema list unreadable');
+				}
+
+				return [6];
+			}
+		};
+		$unstable->setId(7);
+		$listed = new Register();
+		$listed->setId(8);
+		$listed->setSchemas([1, 4]);
+
+		$this->scanner([$unstable, $listed])->scan(static fn (ObjectEntity $object): bool => true, 10);
+
+		$this->assertSame([[1, 4]], $this->preloaded);
+	}
+
+	/**
 	 * Only the tables the probe says hold a retention row are paged; the answer is the same.
 	 *
 	 * @spec openspec/specs/upgrade-performance/spec.md#requirement-the-retention-scan-reads-only-the-tables-that-hold-a-retention-row

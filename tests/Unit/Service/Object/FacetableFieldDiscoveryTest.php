@@ -33,7 +33,7 @@ use Psr\Log\NullLogger;
  * @covers \OCA\OpenRegister\Service\Object\FacetableFieldDiscovery
  * @uses   \OCA\OpenRegister\Db\Schema
  * @uses   \OCA\OpenRegister\Service\Rbac\AggregateVisibility
- * @uses   \OCA\OpenRegister\Db\Schema\PropertyAuthorization
+ * @uses   \OCA\OpenRegister\Kernel\Contracts\PropertyAuthorization
  * @uses   \OCA\OpenRegister\Search\Service\Search\PropertySearchProfile
  */
 final class FacetableFieldDiscoveryTest extends TestCase {
@@ -94,4 +94,28 @@ final class FacetableFieldDiscoveryTest extends TestCase {
 			$fields['searchable_fields']['status']
 		);
 	}//end testTheSearchProfileGivesTheSameAnswerAsBefore()
+
+	/**
+	 * A schema that cannot be read is logged under its own id, not 'unknown'.
+	 *
+	 * @return void
+	 */
+	public function testAFailureIsLoggedWithTheSchemaId(): void {
+		$profile = $this->createMock(originalClassName: PropertySearchProfileInterface::class);
+		$profile->method('declaredBy')->willThrowException(exception: new \RuntimeException(message: 'unreadable'));
+
+		$logged = [];
+		$logger = $this->createMock(originalClassName: \Psr\Log\LoggerInterface::class);
+		$logger->method('error')->willReturnCallback(
+			static function (string|\Stringable $message, array $context = []) use (&$logged): void {
+				$logged[] = $context;
+			}
+		);
+
+		(new FacetableFieldDiscovery(logger: $logger, searchProfile: $profile, propertyRbac: null))->fieldsOf(schemas: [self::schema()]);
+
+		$this->assertCount(expectedCount: 1, haystack: $logged);
+		$this->assertSame(expected: 4, actual: $logged[0]['schemaId']);
+		$this->assertSame(expected: 'unreadable', actual: $logged[0]['error']);
+	}//end testAFailureIsLoggedWithTheSchemaId()
 }//end class

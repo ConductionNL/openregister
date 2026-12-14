@@ -83,7 +83,6 @@ same as before.
 - **GIVEN** the every-pair read fails
 - **WHEN** an administrator reads `GET /api/dashboard`
 - **THEN** each register's totals SHALL come from the grouped read per register, and the instance totals and orphans from their own counts
-- @e2e exclude {covered by DashboardServiceAuditPairTotalsTest}
 
 ### Requirement: The object charts read their schemas in one query and count each table once per panels read
 
@@ -104,7 +103,6 @@ The chart answers SHALL be the same as before.
 - **GIVEN** a pair whose count fails
 - **WHEN** both object charts are read in one window
 - **THEN** that pair SHALL be in neither chart
-- @e2e exclude {covered by MagicStatisticsHandlerPairWalkTest}
 
 ### Requirement: The dashboard walks count their tables in a few statements
 
@@ -114,7 +112,7 @@ query as its own count (filters, RBAC and multi-tenancy included). A table whose
 count cannot be combined, or whose statement fails, SHALL be counted on its own
 with the failure handling of before. The answers SHALL be the same as before.
 
-#### Scenario: a fleet install
+#### Scenario: A fleet install counts its tables in a few statements
 - **GIVEN** 573 register/schema tables
 - **WHEN** an administrator reads `GET /api/dashboard` or `GET /api/dashboard/panels`
 - **THEN** the tables SHALL be counted in 6 statements, not 573
@@ -125,7 +123,6 @@ with the failure handling of before. The answers SHALL be the same as before.
 - **GIVEN** a chunk whose combined statement fails
 - **WHEN** the walk counts it
 - **THEN** each table of that chunk SHALL be counted on its own
-- @e2e exclude {covered by UnionCountsTest and MagicStatisticsHandlerBatchedCountsTest}
 
 ### Requirement: The dashboard reads its chart and statistics panels in one request
 
@@ -150,13 +147,11 @@ read its panels through this one request.
 - **WHEN** the dashboard reads its panels
 - **THEN** that panel SHALL answer 500 with its error
 - **AND** the other six panels SHALL answer 200 with their data
-- @e2e exclude {covered by DashboardControllerTest::testGetPanelsKeepsAFailingPanelToItself}
 
 #### Scenario: a non-admin asks for the panels
 - **GIVEN** a signed-in user who is not an administrator
 - **WHEN** they request `GET /api/dashboard/panels`
 - **THEN** the answer SHALL be 403 and no panel SHALL be computed
-- @e2e exclude {covered by DashboardControllerTest::testAnalyticsEndpointsRejectNonAdmin}
 
 ### Requirement: The dashboard's search-trail reads go out together
 
@@ -253,7 +248,6 @@ The answers SHALL be the same as before.
 - **GIVEN** the unfiltered count statement fails
 - **WHEN** the walk counts its tables
 - **THEN** every table SHALL be counted with its filters, as before
-- @e2e exclude {covered by EmptyTablesTest and MagicStatisticsHandlerEmptyTablesTest}
 
 <!-- Added by change dashboard-read-schema-stats-only (archived 2026-12-06). -->
 
@@ -266,7 +260,7 @@ unchanged. The dashboard store SHALL read `_schemas=stats` and put back each sch
 from the schema list with its `stats`; when a register lists a schema the list does
 not hold, or a read fails, it SHALL read the full answer.
 
-#### Scenario: a fleet install
+#### Scenario: A fleet install carries schema ids with their statistics
 - **GIVEN** 32 registers listing 405 schema entries
 - **WHEN** the dashboard store loads its registers
 - **THEN** the answer SHALL carry each schema as `{ id, stats }`
@@ -277,7 +271,6 @@ not hold, or a read fails, it SHALL read the full answer.
 - **GIVEN** a register lists a schema id that the schema list does not hold
 - **WHEN** the dashboard store loads its registers
 - **THEN** it SHALL read the full answer and hold it as before
-- @e2e exclude {covered by dashboardSchemaJoin.spec.js}
 
 <!-- Added by change or-dashboard-schema-rows-in-batches (archived 2026-12-06). -->
 
@@ -293,7 +286,6 @@ the table SHALL keep at least the rows it showed. Leaving the page SHALL stop th
 - **WHEN** an administrator opens the dashboard
 - **THEN** the table SHALL show 24 rows with the answer
 - **AND** it SHALL hold all 378 rows after the idle-time batches
-- @e2e exclude {batching is a timing property; covered by DashboardIndex.methods.spec.js and the live long-task measurement}
 
 <!-- Added by change register-detail-schema-cards-in-batches (archived 2026-12-06). -->
 
@@ -309,10 +301,58 @@ SHALL stop the batches.
 - **WHEN** an administrator opens its page
 - **THEN** 24 cards SHALL mount with the page
 - **AND** the other cards SHALL mount in idle-time batches of 24 until all 198 show
-- @e2e exclude {batching is a timing property; covered by renderInBatches.spec.js, RegisterDetail.logic.spec.js and the live long-task measurement}
 
 #### Scenario: the schema list refreshes
 - **GIVEN** the page shows 60 cards
 - **WHEN** the schema list is read again
 - **THEN** the page SHALL keep showing at least those 60 cards
-- @e2e exclude {covered by RegisterDetail.logic.spec.js}
+
+### Requirement: The dashboard MUST expose a registers-with-schemas data feed
+
+`DashboardController::index` (`@NoAdminRequired`, `@NoCSRFRequired`) MUST return
+every register together with its schemas and per-schema statistics, optionally
+filtered by register or schema.
+
+#### Scenario: List registers with schemas and stats
+- **GIVEN** a request to the dashboard index feed
+- **WHEN** `DashboardController::index` calls `DashboardService::getRegistersWithSchemas` (passing optional `registerId` / `schemaId`)
+- **THEN** the response MUST be `{registers: [...]}` where each register carries its `schemas[]` and a `stats` block (objects / logs / files / webhookLogs totals and sizes)
+- **AND** pagination and routing params (`id`, `_route`, `limit`, `offset`, `page`) MUST be stripped before the service call
+- **AND** on failure the response MUST be `{error: <message>}` with HTTP status 500
+
+### Requirement: The dashboard MUST expose an on-demand size-calculation trigger
+
+`DashboardController::calculate` (`@NoAdminRequired`, `@NoCSRFRequired`) MUST
+recompute object and log storage sizes, optionally scoped to a register or
+schema.
+
+#### Scenario: Trigger size calculation
+- **GIVEN** a request with optional `registerId` / `schemaId`
+- **WHEN** `DashboardController::calculate` calls `DashboardService::calculate`
+- **THEN** the response MUST contain the calculation result (status, scope, results, summary) with HTTP status 200
+- **AND** on failure the response MUST be `{status: 'error', message: <message>, timestamp: <ISO-8601>}` with HTTP status 500
+
+### Requirement: The dashboard MUST expose audit and object chart & statistics feeds
+
+`DashboardController` MUST expose the fixed widget data feeds that drive the
+dashboard charts and sidebar statistics. Each feed (`@NoAdminRequired`,
+`@NoCSRFRequired`) accepts optional `registerId` / `schemaId` filters and maps
+any exception to `{error: <message>}` with HTTP status 500.
+
+#### Scenario: Audit-trail action chart over a date range
+- **GIVEN** a request with optional `from` / `till` (`Y-m-d`) and scope filters
+- **WHEN** `getAuditTrailActionChart` calls `DashboardService::getAuditTrailActionChartData`
+- **THEN** the response MUST be a chart shape `{labels: [...], series: [{name, data: [...]}]}`
+
+#### Scenario: Object distribution charts
+- **GIVEN** a request with optional scope filters
+- **WHEN** `getObjectsByRegisterChart`, `getObjectsBySchemaChart`, or `getObjectsBySizeChart` is called
+- **THEN** each MUST return `{labels: [...], series: [...]}`
+- **AND** `getObjectsBySizeChart` labels MUST be the fixed size buckets (`0-1 KB`, `1-10 KB`, `10-100 KB`, `100 KB-1 MB`, `> 1 MB`)
+
+#### Scenario: Audit statistics and most-active objects over a look-back window
+- **GIVEN** a request with optional scope filters and a `hours` look-back (default 24)
+- **WHEN** `getAuditTrailStatistics`, `getAuditTrailActionDistribution`, or `getMostActiveObjects` is called
+- **THEN** `getAuditTrailStatistics` MUST return action totals `{total, creates, updates, deletes, reads}`
+- **AND** `getAuditTrailActionDistribution` MUST return `{actions: [{name, count}]}`
+- **AND** `getMostActiveObjects` MUST return `{objects: [{id, name, count}]}` limited by the optional `limit` (default 10), logging the error context on failure before returning HTTP 500

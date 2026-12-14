@@ -26,7 +26,6 @@ namespace OCA\OpenRegister\Tests\Unit\Command;
 use OCA\OpenRegister\Command\RematerialiseCalculationsCommand;
 use OCA\OpenRegister\Command\Support\RematerialiseEvaluation;
 use OCA\OpenRegister\Command\Support\RematerialiseStorage;
-use OCA\OpenRegister\Db\SchemaCatalog;
 use OCA\OpenRegister\Db\MagicMapper;
 use OCA\OpenRegister\Db\ObjectEntity;
 use OCA\OpenRegister\Db\Register;
@@ -34,7 +33,7 @@ use OCA\OpenRegister\Db\RegisterMapper;
 use OCA\OpenRegister\Db\Schema;
 use OCA\OpenRegister\Db\SchemaMapper;
 use OCA\OpenRegister\Exception\NotAuthorizedException;
-use OCA\OpenRegister\Service\Aggregation\AggregationRunner;
+use OCA\OpenRegister\Kernel\Contracts\Core\AdhocAggregationInterface;
 use OCA\OpenRegister\Service\Calculation\ReferringObject;
 use OCA\OpenRegister\Service\Calculation\AggregateReferenceResolver;
 use OCA\OpenRegister\Service\Calculation\CalculationEvaluator;
@@ -125,7 +124,7 @@ class RematerialiseWritesCalculatedValuesTest extends TestCase {
 		);
 
 		$command = new RematerialiseCalculationsCommand(
-			new RematerialiseStorage(new SchemaCatalog($registers, $schemas, $magic), $objects),
+			new RematerialiseStorage($registers, $schemas, $magic, $objects),
 			new RematerialiseEvaluation($evaluator, $this->createMock(ReferenceResolver::class), ($aggregates ?? $this->createMock(AggregateReferenceResolver::class))),
 			new SchemaTypeConverter()
 		);
@@ -194,7 +193,7 @@ class RematerialiseWritesCalculatedValuesTest extends TestCase {
 		);
 
 		// The runner's gate as AggregationRunner::runAdhoc() applies it to a null session user.
-		$runner = $this->createMock(AggregationRunner::class);
+		$runner = $this->createMock(AdhocAggregationInterface::class);
 		$runner->method('runAdhocByRef')->willReturnCallback(
 			static function (string $registerRef, string $schemaRef, $query, bool $bypassRbac = false): array {
 				if ($bypassRbac === false) {
@@ -207,7 +206,7 @@ class RematerialiseWritesCalculatedValuesTest extends TestCase {
 		$resolver = new AggregateReferenceResolver(aggregationRunner: $runner, logger: $this->createMock(LoggerInterface::class));
 		$this->assertSame(['completed' => 4], $resolver->resolveAll(referrer: new ReferringObject(payload: [], register: '5'), aggregates: $schema->getConfiguration()['x-openregister-aggregate-refs']));
 
-		$broken = $this->createMock(AggregationRunner::class);
+		$broken = $this->createMock(AdhocAggregationInterface::class);
 		$broken->method('runAdhocByRef')->willThrowException(new RuntimeException('database went away'));
 		$code = $this->run1(
 			schema: $schema,

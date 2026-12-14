@@ -46,7 +46,6 @@ The search sidebar MUST let a signed-in user favorite a view, automatically appl
 - **AND** after a successful response `viewsStore.fetchViews` MUST refresh the list and a confirmation notification MUST be shown
 
 #### Scenario: Favoriting requires an authenticated user
-@e2e exclude unauthenticated context redirects to /login before the SPA mounts — not reachable in a browser session; covered by Jest unit tests
 - **GIVEN** no current user is available from `OC.getCurrentUser()`
 - **WHEN** `toggleFavorite(view)` runs
 - **THEN** a "must be logged in" notification MUST be shown
@@ -192,7 +191,6 @@ A member with `write` SHALL be able to update the view's `query`,
 - **GIVEN** a member with `write`
 - **WHEN** the member sends `sharedWith` with a second group
 - **THEN** the response is 403 and `sharedWith` is unchanged
-- @e2e exclude {guard, covered by controller unit tests}
 
 ### Requirement: Updating a view is refused on the fields the caller may not change
 
@@ -212,7 +210,6 @@ A view that cannot be read SHALL deny rather than fall through.
 - **GIVEN** a view owned by another user, shared to a group the caller is in with mode `write`
 - **WHEN** the caller saves it with a different `name`
 - **THEN** the save is refused with 403 naming `name`, and the stored view is unchanged
-- @e2e exclude {asserted over the real controller in tests/Unit/Controller/ViewUpdateJudgedByChangeTest.php}
 
 #### Scenario: a write member cannot change who sees the view
 
@@ -226,7 +223,6 @@ A view that cannot be read SHALL deny rather than fall through.
 - **GIVEN** a view shared to the caller's group with mode `read`
 - **WHEN** the caller saves any change at all
 - **THEN** the save is refused with 403
-- @e2e exclude {as above}
 
 #### Scenario: the owner changes everything
 
@@ -254,28 +250,24 @@ make.
 - **GIVEN** a view shared with the caller in mode `write`, and a body carrying `name`, `description`, `isPublic`, `isDefault` and `query` exactly as `EditView.vue` sends them
 - **WHEN** only `query` differs from the stored view
 - **THEN** the save succeeds and the four unchanged fields are not refused
-- @e2e exclude {the modal body shape is asserted in tests/Unit/Controller/ViewUpdateJudgedByChangeTest.php}
 
 #### Scenario: one changed forbidden field among four unchanged ones is still refused
 
 - **GIVEN** the same caller and body
 - **WHEN** `query` differs and `name` also differs
 - **THEN** the save is refused with 403 naming `name` only
-- @e2e exclude {as above}
 
 #### Scenario: a reordered share list is not a change
 
 - **GIVEN** a view whose `sharedWith` holds two shares, and a `write` member
 - **WHEN** they save the same two shares in the opposite order
 - **THEN** the save is not refused on `sharedWith`
-- @e2e exclude {value comparison is a unit test on the diff helper}
 
 #### Scenario: a pagination key on the body refuses nothing
 
 - **GIVEN** a `write` member saving an unchanged view with `_limit` on the body
 - **WHEN** the endpoint judges the change
 - **THEN** nothing is refused
-- @e2e exclude {as above}
 
 ### Requirement: REQ-QTYPE-001 A saved view can back a read-only record type
 
@@ -286,14 +278,12 @@ A schema that declares `x-openregister-view: {"view": "<view id or uuid>"}` SHAL
 - **GIVEN** a view "active permits" over schema `permit` filtering `status=active`, and a schema `active-permit` backed by it
 - **WHEN** a client lists objects of `active-permit`
 - **THEN** the result holds exactly the active permits
-- @e2e exclude {the query hand-over to the source table is asserted in tests/Unit/Service/ViewBackedTypeTest.php testTheTypeListsWhatTheQueryFinds; live-check recipe in the PR}
 
 #### Scenario: the type is read-only
 
 - **GIVEN** the same schema
 - **WHEN** a client posts an object to it
 - **THEN** the API answers 405
-- @e2e exclude {asserted through ObjectService in tests/Unit/Service/ViewBackedTypeTest.php testCreatingAnObjectOfTheTypeIsRefusedAs405}
 
 ### Requirement: Alert recipients must be able to read the view
 
@@ -321,7 +311,6 @@ SHALL NOT be judged again. A refusal SHALL answer 403 with
 - GIVEN an alert the owner set up for `user:owner` and `finance`
 - WHEN a write member saves it with a new threshold and the same recipients
 - THEN the save succeeds
-- @e2e exclude {API rule: recipients already stored are not re-judged; asserted in tests/Unit/Service/Rbac/AlertRecipientsGoldenTest.php testAWriteMemberMayAddOnlyThemselves (the stored `user:stored` is not refused); API checks belong in Newman}
 
 ### Requirement: Only the owner or an administrator deletes a view
 
@@ -336,21 +325,18 @@ remain.
 - **GIVEN** a public view owned by A
 - **WHEN** user B sends `DELETE /api/views/{id}`
 - **THEN** the response is 404 and the view still exists
-- @e2e exclude {guard, covered by ViewServiceTest::testDeleteThrowsForPublicViewOfOtherUser}
 
 #### Scenario: a write member cannot delete a shared view
 
 - **GIVEN** a view owned by A shared `write` with group `desk`, and B in `desk`
 - **WHEN** B sends `DELETE /api/views/{id}`
 - **THEN** the response is 404 and the view still exists
-- @e2e exclude {guard, covered by ViewServiceTest::testDeleteThrowsForWriteMemberOfSharedView}
 
 #### Scenario: the owner deletes
 
 - **GIVEN** a view owned by A
 - **WHEN** A sends `DELETE /api/views/{id}`
 - **THEN** the response is 204 and the view is gone
-- @e2e exclude {covered by ViewServiceTest::testDeleteRemovesView}
 
 ### Requirement: A view read can be written back unchanged
 
@@ -365,14 +351,12 @@ before the access checks run nor move the write onto another view.
 - **GIVEN** a view owned by A
 - **WHEN** A sends `GET /api/views/{id}` and then `PUT /api/views/{id}` with that response's view as the body, integer `id` included
 - **THEN** the response is 200 and the view is saved
-- @e2e exclude {route merge, covered by ViewsControllerRouteIdTest::testABodyIdOfTheStoredIntegerStillWritesTheRoutedView}
 
 #### Scenario: a body naming another view does not move the write
 
 - **GIVEN** views 7 and 9, and a caller who reaches both
 - **WHEN** the caller sends `PUT /api/views/7` with `id` 9 in the body
 - **THEN** view 7 is the one checked and saved, and view 9 is untouched
-- @e2e exclude {route merge, covered by ViewsControllerRouteIdTest::testABodyNamingAnotherViewStillWritesTheRoutedView}
 
 ### Requirement: A view can be shared with users in read or write mode
 
@@ -387,21 +371,18 @@ owner or an administrator changes `sharedWith`, as for groups.
 - **GIVEN** a view owned by A with `sharedWith: [{ user: "fatma", mode: "read" }]`
 - **WHEN** fatma lists views
 - **THEN** the view is returned with `@self.access` `read`
-- @e2e exclude {covered by ViewShareResolver and controller unit tests}
 
 #### Scenario: a user share in write mode may update the query, not the audience
 
 - **GIVEN** the same view shared `{ user: "fatma", mode: "write" }`
 - **WHEN** fatma PATCHes `query`, then PATCHes `sharedWith`
 - **THEN** the first succeeds and the second is 403
-- @e2e exclude {guard, covered by controller unit tests}
 
 #### Scenario: an unknown user is refused
 
 - **GIVEN** the owner
 - **WHEN** the owner PATCHes `sharedWith: [{ user: "nobody", mode: "read" }]`
 - **THEN** the response is 400 naming the entry and `sharedWith` is unchanged
-- @e2e exclude {validation, covered by ViewShareResolver unit tests}
 
 ### Requirement: Listing views never includes another user's private view (REQ-VIEW-LIST-01)
 Listing views SHALL return only the caller's own views, views shared with the caller or a group they belong to, and public views. This SHALL hold for an administrator too. An administrator's access to another user's view by id is not changed by this requirement.
@@ -425,14 +406,12 @@ property of that schema. `coverField` SHALL default to the schema's
 - **GIVEN** the schema `panden` with an image property `foto` set as its `objectImageField`
 - **WHEN** a caseworker saves a view with `viewType` `gallery`, `titleField` `adres` and card fields `bouwjaar` and `gebruiksdoel`
 - **THEN** the view reads back with that presentation and `coverField` `foto`
-- @e2e exclude {specified only; task 2.3 adds the editor path to tests/e2e/gallery-view.spec.ts}
 
 #### Scenario: A text field cannot be the cover
 
 - **GIVEN** the same schema
 - **WHEN** a client saves a gallery view with `coverField` `adres`
 - **THEN** the save is refused with a validation error naming `coverField`
-- @e2e exclude {specified only; task 1.1 adds the validation test}
 
 ### Requirement: The search page renders a gallery view as cards
 
@@ -446,7 +425,6 @@ cover or the viewer may not read it, and SHALL open the record when a card is ch
 - **WHEN** a caseworker opens the view
 - **THEN** the page shows cards with photos for the buildings that have one and the schema icon for the rest
 - **AND** choosing a card opens that building's detail page
-- @e2e exclude {specified only; task 2.1 adds tests/e2e/gallery-view.spec.ts}
 
 ### Requirement: A view may declare a count alert
 
@@ -477,7 +455,6 @@ crosses the threshold in the declared direction, SHALL then hold state
 - **GIVEN** a view with `gte 20` evaluated every 15 minutes and a count of 23 for two hours
 - **WHEN** eight sweeps run
 - **THEN** the recipients receive one notification and the view reads `fired` with last count 23
-- @e2e exclude {proposal only; task 3.1 adds tests/e2e/ci/view-alert.spec.ts when the field ships in nextcloud-vue}
 
 #### Scenario: the crossing reaches each named person once
 
@@ -485,14 +462,12 @@ crosses the threshold in the declared direction, SHALL then hold state
 - **WHEN** the count crosses the threshold
 - **THEN** alice and bob each receive one notification naming the view, the count and the threshold
 - **AND** a recipient this server does not have, or a channel nothing delivers, is named in the log rather than skipped in silence
-- @e2e exclude {delivery, covered by ViewAlertCrossedListenerTest; task 3.1 adds the e2e when the field ships in nextcloud-vue}
 
 #### Scenario: the alert re-arms when the backlog clears
 
 - **GIVEN** the same view in state `fired`
 - **WHEN** a sweep counts 12
 - **THEN** the view reads `armed` and the next count of 21 fires again
-- @e2e exclude {state machine, covered by sweep unit tests}
 
 #### Scenario: the count is the view's own rows
 
@@ -500,7 +475,6 @@ crosses the threshold in the declared direction, SHALL then hold state
 - **WHEN** a sweep runs
 - **THEN** it counts the rows the view's registers, schemas, filters and search terms name, as the owner, and nothing fires
 - **AND** a view that names no register and no schema is not counted, and its state is left as it was
-- @e2e exclude {count path, covered by ViewAlertCountsTheViewQueryTest over the real ObjectService}
 
 ### Requirement: The alert sweep is bounded
 
@@ -513,7 +487,6 @@ SHALL count rather than list.
 - **GIVEN** 1,000 views with alerts due at once and a cap of 200
 - **WHEN** five passes run
 - **THEN** every view is evaluated exactly once and no pass exceeds the cap
-- @e2e exclude {bounded sweep, covered by unit tests}
 
 ### Requirement: A saved view can present hierarchical records as a tree
 
@@ -526,14 +499,12 @@ refuse a tree view on a schema without a hierarchy.
 - **GIVEN** the schema `afdelingen` with `x-openregister-hierarchy` whose parent is `bovenliggendeAfdeling`
 - **WHEN** a functional administrator saves a view with `viewType` `tree` and label field `naam`
 - **THEN** the view reads back with that presentation
-- @e2e exclude {specified only; task 2.1 adds tests/e2e/tree-view.spec.ts}
 
 #### Scenario: A flat schema cannot be a tree
 
 - **GIVEN** the schema `meldingen` without a hierarchy
 - **WHEN** a client saves a tree view on it
 - **THEN** the save is refused with a validation error naming the missing hierarchy
-- @e2e exclude {specified only; task 1.1 adds the validation test}
 
 ### Requirement: The tree loads one level at a time with child counts
 
@@ -548,7 +519,6 @@ list SHALL return `@self.childCount` for a schema with a hierarchy when asked wi
 - **WHEN** a user opens the tree view and then the directorate `Ruimte`
 - **THEN** the first screen shows 4 directorates with their team counts
 - **AND** opening `Ruimte` shows its teams, loaded by that one request
-- @e2e exclude {specified only; task 2.1 adds tests/e2e/tree-view.spec.ts}
 
 ### Requirement: A record under an unreadable parent stays visible
 
@@ -560,7 +530,6 @@ record at the top level marked as having a hidden parent.
 - **GIVEN** a team the user may read under a directorate the user may not read
 - **WHEN** the user opens the tree view
 - **THEN** the team appears at the top level with a note that its parent is hidden
-- @e2e exclude {specified only; task 1.3 adds the API test}
 
 ### Requirement: A user moves through the tree and opens a record from it
 
@@ -571,14 +540,12 @@ A tree view SHALL let a user open and close branches with the mouse and with the
 - **WHEN** a user opens `Ruimte` and chooses `Vergunningen`
 - **THEN** the record page of `Vergunningen` opens
 - **AND** going back shows the tree with `Ruimte` still open
-- @e2e exclude {specified only; task 2.1 adds tests/e2e/tree-view.spec.ts}
 
 #### Scenario: A keyboard user browses the same tree
 - **GIVEN** the same tree with focus on `Ruimte`
 - **WHEN** the user presses the right arrow, the down arrow and Enter
 - **THEN** `Ruimte` opens, focus moves to its first team, and that team's record page opens
 - **AND** the left arrow on an open branch closes it
-- @e2e exclude {specified only; task 2.2 drives the tree by keyboard in tests/e2e/tree-view.spec.ts}
 
 ### Requirement: The view editor sets a view's presentation (REQ-VIEW-PRES-06)
 
@@ -590,7 +557,6 @@ The save form and the edit modal of a saved view on the Tables page SHALL let th
 - **WHEN** the user picks the view type Board
 - **THEN** the form offers `groupByField` with optional `cardFields` and `columnOrder`
 - **AND** for the view type Calendar it offers `dateField` with optional `endDateField`
-- @e2e exclude {specified only; covered by the nextcloud-vue component test of the picker}
 
 #### Scenario: a caseworker saves a board grouped by status
 
@@ -598,21 +564,18 @@ The save form and the edit modal of a saved view on the Tables page SHALL let th
 - **WHEN** the caseworker opens the save form, picks the view type Board and the group field `status`, and saves
 - **THEN** the saved view reads back with `presentation.viewType` `kanban` and `presentation.kanban.groupByField` `status`
 - **AND** the Tables page draws the view as a board with one column per status value
-- @e2e exclude {specified only; covered by tests/e2e/ci/saved-view-presentation-picker.spec.ts (archived change saved-view-presentation-picker, task 3.1)}
 
 #### Scenario: a schema without a date cannot be a calendar
 
 - **GIVEN** a schema with no property of format `date` or `date-time`
 - **WHEN** the user opens the save form
 - **THEN** the Calendar choice is disabled and says the schema has no date field
-- @e2e exclude {specified only; covered by the nextcloud-vue component test of the picker}
 
 #### Scenario: a refused field stays on screen
 
 - **GIVEN** an edit modal for a calendar view whose `dateField` was removed from the schema since
 - **WHEN** the user saves
 - **THEN** the modal stays open with the save's message under the date field picker
-- @e2e exclude {specified only; task 3.1 covers it in the same e2e file}
 
 ### Requirement: The Tables page switches the open view's presentation (REQ-VIEW-PRES-07)
 
@@ -623,11 +586,9 @@ The Tables page SHALL show the open view's presentation and SHALL let the user s
 - **GIVEN** a view owned by the user, presented as a table, on a schema with a date field `ontvangstdatum`
 - **WHEN** the user switches it to Calendar and picks `ontvangstdatum`
 - **THEN** the page draws the calendar and the view reads back with `presentation.viewType` `calendar`
-- @e2e exclude {specified only; task 3.1 covers it}
 
 #### Scenario: a shared view is not changed by a reader
 
 - **GIVEN** a public view the user may read but not edit
 - **WHEN** the user switches it to Board
 - **THEN** the page draws the board, the view's stored presentation is unchanged, and the page offers "Save as new view"
-- @e2e exclude {specified only; task 3.1 covers it}
