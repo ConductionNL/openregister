@@ -32,6 +32,7 @@ use OCA\OpenRegister\Db\SchemaMapperInterface;
 use OCA\OpenRegister\Notifications\BackgroundJob\ScheduledNotificationDelivery;
 use OCA\OpenRegister\Notifications\BackgroundJob\ScheduledNotificationJob;
 use OCA\OpenRegister\Notifications\BackgroundJob\ScheduledObjectSources;
+use OCA\OpenRegister\Notifications\BackgroundJob\ScheduledScanTables;
 use OCA\OpenRegister\Notifications\Db\DedupeSighting;
 use OCA\OpenRegister\Notifications\Db\NotificationDedupeState;
 use OCA\OpenRegister\Notifications\Db\NotificationDedupeStateMapper;
@@ -46,8 +47,6 @@ use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 use RuntimeException;
-use OCA\OpenRegister\Db\SchemaCatalog;
-use OCA\OpenRegister\Db\RegisterMapperInterface;
 use OCA\OpenRegister\Service\Flow\Timer\BusinessTime;
 use OCA\OpenRegister\Kernel\Contracts\BusinessTimeInterface;
 use OCA\OpenRegister\Service\Flow\Timer\SlaCalculator;
@@ -199,6 +198,25 @@ class ScheduledNotificationJobBehaviourTest extends TestCase
         $this->runJob();
 
     }//end testCacheWriteFailureDoesNotUndoTheDispatch()
+
+
+    /**
+     * The sweep reads every object without caller scoping: under webcron the job
+     * runs in an anonymous web request, where RBAC and multitenancy hid every row.
+     */
+    public function testTheSweepReadsObjectsWithoutCallerScoping(): void
+    {
+        $this->schemaMapper->method('findAll')->willReturn([$this->schema(rules: $this->rule())]);
+        $this->appConfig->method('getValueString')->willReturnArgument(2);
+        $this->stateCache->method('get')->willReturn(null);
+
+        $this->objectMapper->expects($this->once())->method('findBySchema')
+            ->with(7, null, null, ['_rbac' => false, '_multitenancy' => false])
+            ->willReturn([]);
+
+        $this->runJob();
+
+    }//end testTheSweepReadsObjectsWithoutCallerScoping()
 
 
     public function testStringLastFireTimeInTheFutureIsNotDue(): void
@@ -455,7 +473,7 @@ class ScheduledNotificationJobBehaviourTest extends TestCase
     {
         $job = new ScheduledNotificationJob(
             $this->createMock(ITimeFactory::class),
-            new ScheduledObjectSources(new SchemaCatalog(registers: $this->createMock(RegisterMapperInterface::class), schemas: $this->schemaMapper, tables: $this->objectMapper), new ScheduledFilterEvaluator(logger: $this->logger), businessTime: $businessTime),
+            new ScheduledObjectSources(new ScheduledScanTables($this->schemaMapper, $this->objectMapper), new ScheduledFilterEvaluator(logger: $this->logger), businessTime: $businessTime),
             new ScheduledNotificationDelivery($this->dispatcher, $this->dedupeMapper, $this->appConfig, $this->logger),
             $this->cacheFactory
         );

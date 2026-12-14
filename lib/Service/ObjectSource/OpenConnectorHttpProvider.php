@@ -115,24 +115,64 @@ class OpenConnectorHttpProvider implements ObjectSourceProvider {
 	 * @spec openspec/changes/external-register-view-leaf/specs/object-source-providers/spec.md
 	 */
 	public function find(SourcedTable $source, string $id): ?ObjectEntity {
-		$config   = $source->config;
-		$template = trim((string)($config['find'] ?? ''));
-		if (trim($id) === '' || $template === '') {
-			return null;
-		}
-
-		$body = $this->get(config: $config, path: str_replace('{key}', rawurlencode($id), $template), query: []);
-		if (is_array($body) === false || $body === []) {
-			return null;
-		}
-
-		$record = $this->mapped(config: $config, raw: $body);
+		$config = $source->config;
+		$record = $this->foundRecord(config: $config, key: $id);
 		if ($record === null) {
 			return null;
 		}
 
 		return $source->binding()->toEntity(uuid: $this->recordId(config: $config, record: $record, fallback: $id), data: $record);
 	}//end find()
+
+	/**
+	 * The mapped record the source finds by key; null when absent or unavailable.
+	 *
+	 * @param array<string, mixed> $config The object-source config.
+	 * @param string               $key    The key the source finds the record by.
+	 *
+	 * @return array<string, mixed>|null
+	 */
+	private function foundRecord(array $config, string $key): ?array {
+		$path = self::findPath(config: $config, key: $key);
+		if ($path === null) {
+			return null;
+		}
+
+		$body = $this->get(config: $config, path: $path, query: []);
+		if ($body === null || $body === []) {
+			return null;
+		}
+
+		return $this->mapped(config: $config, raw: $body);
+	}//end foundRecord()
+
+	/**
+	 * The declared `find` path with the key filled in; null without a key or a declared path.
+	 *
+	 * @param array<string, mixed> $config The object-source config.
+	 * @param string               $key    The key, encoded into the path as given.
+	 *
+	 * @return string|null
+	 */
+	private static function findPath(array $config, string $key): ?string {
+		$template = trim((string)($config['find'] ?? ''));
+		if (trim($key) === '' || $template === '') {
+			return null;
+		}
+
+		return str_replace('{key}', rawurlencode($key), $template);
+	}//end findPath()
+
+	/**
+	 * The configured OpenConnector source id; empty when none is configured.
+	 *
+	 * @param array<string, mixed> $config The object-source config.
+	 *
+	 * @return string
+	 */
+	private static function sourceId(array $config): string {
+		return trim((string)($config['source'] ?? ''));
+	}//end sourceId()
 
 	/**
 	 * One read by key, told apart the way the leaf's degrade contract needs it.
@@ -157,36 +197,49 @@ class OpenConnectorHttpProvider implements ObjectSourceProvider {
 	 */
 	public function lookup(array $config, string $key): array {
 		$key      = trim($key);
-		$sourceId = trim((string)($config['source'] ?? ''));
-		$template = trim((string)($config['find'] ?? ''));
-		if ($key === '' || $sourceId === '' || $template === '') {
-			return self::flags(key: $key, configured: false, answered: false);
+		$sourceId = self::sourceId(config: $config);
+		$path     = self::findPath(config: $config, key: $key);
+		if ($sourceId === '' || $path === null) {
+			return self::flags(key: $key, changed: ['configured' => false, 'answered' => false]);
 		}
 
 		try {
 			$body = $this->router->call(
 				provider: new ConfiguredSourceUpstream(sourceId: $sourceId),
-				request: new UpstreamRequest(method: 'GET', path: str_replace('{key}', rawurlencode($key), $template), options: ['query' => []])
+				request: new UpstreamRequest(method: 'GET', path: $path, options: ['query' => []])
 			);
 		} catch (ProviderUnavailableException $e) {
 			$this->logger->warning('[ObjectSource:openconnector-http] lookup failed: ' . $e->getMessage(), ['source' => $sourceId]);
 			return self::failed(key: $key, cause: $e->getCause());
 		} catch (Throwable $e) {
 			$this->logger->warning('[ObjectSource:openconnector-http] lookup failed: ' . $e->getMessage(), ['source' => $sourceId]);
-			return self::flags(key: $key, answered: false);
+			return self::flags(key: $key, changed: ['answered' => false]);
 		}
 
+		return $this->answered(config: $config, key: $key, body: $body);
+	}//end lookup()
+
+	/**
+	 * The lookup of a source that answered: no record, a mapped record, or a mapping that cannot run.
+	 *
+	 * @param array<string, mixed> $config The object-source config.
+	 * @param string               $key    The key.
+	 * @param array<mixed>         $body   The decoded answer.
+	 *
+	 * @return array{key:string,appInstalled:bool,configured:bool,answered:bool,refused:bool,record:array<string,mixed>|null}
+	 */
+	private function answered(array $config, string $key, array $body): array {
 		if ($body === []) {
 			return self::flags(key: $key);
 		}
 
 		$record = $this->mapped(config: $config, raw: $body);
 		if ($record === null) {
-			return self::flags(key: $key, configured: false);
+			return self::flags(key: $key, changed: ['configured' => false]);
 		}
 
-		return self::flags(key: $key, record: $record);
-	}//end lookup()
+		return self::flags(key: $key, changed: ['record' => $record]);
+	}//end answered()
 
 	/**
 	 * The lookup a router failure leaves, by its cause.
@@ -200,44 +253,37 @@ class OpenConnectorHttpProvider implements ObjectSourceProvider {
 	 */
 	public static function failed(string $key, string $cause): array {
 		return match ($cause) {
-			ProviderUnavailableException::CAUSE_OPENCONNECTOR_DOWN => self::flags(key: $key, installed: false, answered: false),
-			ProviderUnavailableException::CAUSE_OPENCONNECTOR_SOURCE_MISSING => self::flags(key: $key, configured: false, answered: false),
+			ProviderUnavailableException::CAUSE_OPENCONNECTOR_DOWN => self::flags(key: $key, changed: ['appInstalled' => false, 'answered' => false]),
+			ProviderUnavailableException::CAUSE_OPENCONNECTOR_SOURCE_MISSING => self::flags(key: $key, changed: ['configured' => false, 'answered' => false]),
 			// The register answered and said no to us: not an outage.
-			ProviderUnavailableException::CAUSE_PROVIDER_AUTH => self::flags(key: $key, refused: true),
-			default => self::flags(key: $key, answered: false),
+			ProviderUnavailableException::CAUSE_PROVIDER_AUTH => self::flags(key: $key, changed: ['refused' => true]),
+			default => self::flags(key: $key, changed: ['answered' => false]),
 		};
 	}//end failed()
 
 	/**
 	 * A lookup: by default a configured source that answered without a record.
 	 *
-	 * @param string                    $key        The key.
-	 * @param bool                      $installed  Whether the connector app is there.
-	 * @param bool                      $configured Whether the source and its mapping can be used.
-	 * @param bool                      $answered   Whether the register answered.
-	 * @param bool                      $refused    Whether it answered no.
-	 * @param array<string, mixed>|null $record     The mapped record.
+	 * @param string               $key     The key.
+	 * @param array<string, mixed> $changed The fields that differ from that default: `appInstalled`
+	 *                                      (the connector app is there), `configured` (the source and
+	 *                                      its mapping can be used), `answered` (the register answered),
+	 *                                      `refused` (it answered no) and `record` (the mapped record).
 	 *
 	 * @return array{key:string,appInstalled:bool,configured:bool,answered:bool,refused:bool,record:array<string,mixed>|null}
-	 *
-	 * @SuppressWarnings(PHPMD.BooleanArgumentFlag) The flags are the outcome row's fields, not behaviour switches.
 	 */
-	private static function flags(
-		string $key,
-		bool $installed=true,
-		bool $configured=true,
-		bool $answered=true,
-		bool $refused=false,
-		?array $record=null,
-	): array {
-		return [
-			'key' => $key,
-			'appInstalled' => $installed,
-			'configured' => $configured,
-			'answered' => $answered,
-			'refused' => $refused,
-			'record' => $record,
-		];
+	private static function flags(string $key, array $changed=[]): array {
+		return array_merge(
+			[
+				'key' => $key,
+				'appInstalled' => true,
+				'configured' => true,
+				'answered' => true,
+				'refused' => false,
+				'record' => null,
+			],
+			$changed
+		);
 	}//end flags()
 
 	/**
@@ -312,13 +358,7 @@ class OpenConnectorHttpProvider implements ObjectSourceProvider {
 	public static function rows(array $body, string $path): array {
 		$node = $body;
 		if (array_is_list($body) === false) {
-			foreach (explode('.', $path) as $segment) {
-				if (is_array($node) === false || array_key_exists($segment, $node) === false) {
-					return [];
-				}
-
-				$node = $node[$segment];
-			}
+			$node = self::atPath(node: $body, path: $path);
 		}
 
 		if (is_array($node) === false) {
@@ -327,6 +367,26 @@ class OpenConnectorHttpProvider implements ObjectSourceProvider {
 
 		return array_filter($node, 'is_array');
 	}//end rows()
+
+	/**
+	 * The value at a dot path; null when a segment is missing.
+	 *
+	 * @param array<mixed> $node The decoded body.
+	 * @param string       $path The dot path.
+	 *
+	 * @return mixed
+	 */
+	private static function atPath(array $node, string $path): mixed {
+		foreach (explode('.', $path) as $segment) {
+			if (is_array($node) === false || array_key_exists($segment, $node) === false) {
+				return null;
+			}
+
+			$node = $node[$segment];
+		}
+
+		return $node;
+	}//end atPath()
 
 	/**
 	 * GET a path at the configured source; null when the read fails.
@@ -338,7 +398,7 @@ class OpenConnectorHttpProvider implements ObjectSourceProvider {
 	 * @return array<mixed>|null
 	 */
 	private function get(array $config, string $path, array $query): ?array {
-		$sourceId = trim((string)($config['source'] ?? ''));
+		$sourceId = self::sourceId(config: $config);
 		if ($sourceId === '') {
 			$this->logger->info('[ObjectSource:openconnector-http] no source configured for a sourced schema');
 			return null;

@@ -97,13 +97,25 @@ final class CalendarBlackouts {
 		$day  = $moment->format('Y-m-d');
 		$kind = trim($kind);
 		foreach ($this->periods as $period) {
-			if ($day >= $period['from'] && $day <= $period['to'] && in_array($kind, $period['refuses'], true) === true) {
+			if (self::spans(period: $period, day: $day) === true && in_array($kind, $period['refuses'], true) === true) {
 				return $period;
 			}
 		}
 
 		return null;
 	}//end refusing()
+
+	/**
+	 * Whether a period runs over a day; both ends count.
+	 *
+	 * @param array{name: string, from: string, to: string, refuses: array<int, string>} $period The period.
+	 * @param string                                                                     $day    The day, `Y-m-d`.
+	 *
+	 * @return bool
+	 */
+	private static function spans(array $period, string $day): bool {
+		return $day >= $period['from'] && $day <= $period['to'];
+	}//end spans()
 
 	/**
 	 * One validated period.
@@ -120,33 +132,92 @@ final class CalendarBlackouts {
 			throw $this->invalid(index: $index, why: 'is not an object');
 		}
 
+		$name  = $this->validName(index: $index, period: $period);
+		$range = $this->validRange(index: $index, period: $period);
+		$kinds = $this->validKinds(index: $index, refuses: ($period['refuses'] ?? null));
+
+		return ['name' => $name, 'from' => $range['from'], 'to' => $range['to'], 'refuses' => $kinds];
+	}//end validPeriod()
+
+	/**
+	 * A period's trimmed, non-empty name.
+	 *
+	 * @param int                  $index  Its position, for messages.
+	 * @param array<array-key, mixed> $period The declared period.
+	 *
+	 * @return string
+	 *
+	 * @throws FlowTimerValidationException When it has none.
+	 */
+	private function validName(int $index, array $period): string {
 		$name = trim((string) ($period['name'] ?? ''));
 		if ($name === '') {
 			throw $this->invalid(index: $index, why: 'has no name');
 		}
 
+		return $name;
+	}//end validName()
+
+	/**
+	 * A period's first and last day, the last not before the first.
+	 *
+	 * @param int                  $index  Its position, for messages.
+	 * @param array<array-key, mixed> $period The declared period.
+	 *
+	 * @return array{from: string, to: string}
+	 *
+	 * @throws FlowTimerValidationException When a date is malformed or the period ends before it starts.
+	 */
+	private function validRange(int $index, array $period): array {
 		$from = $this->validDate(index: $index, value: ($period['from'] ?? null), field: 'from');
 		$to   = $this->validDate(index: $index, value: ($period['to'] ?? null), field: 'to');
 		if ($to < $from) {
 			throw $this->invalid(index: $index, why: sprintf("ends (%s) before it starts (%s)", $to, $from));
 		}
 
-		$refuses = ($period['refuses'] ?? null);
+		return ['from' => $from, 'to' => $to];
+	}//end validRange()
+
+	/**
+	 * The distinct kinds of booking a period refuses; at least one.
+	 *
+	 * @param int   $index   Its position, for messages.
+	 * @param mixed $refuses The declared `refuses` list.
+	 *
+	 * @return array<int, string>
+	 *
+	 * @throws FlowTimerValidationException When it names none or one is not a non-empty string.
+	 */
+	private function validKinds(int $index, mixed $refuses): array {
 		if (is_array($refuses) === false || $refuses === []) {
 			throw $this->invalid(index: $index, why: 'names no kind of booking it refuses; a blackout that refuses nothing is not a blackout');
 		}
 
 		$kinds = [];
 		foreach ($refuses as $kind) {
-			if (is_string($kind) === false || trim($kind) === '') {
-				throw $this->invalid(index: $index, why: 'refuses a kind that is not a non-empty string');
-			}
-
-			$kinds[] = trim($kind);
+			$kinds[] = $this->validKind(index: $index, kind: $kind);
 		}
 
-		return ['name' => $name, 'from' => $from, 'to' => $to, 'refuses' => array_values(array_unique($kinds))];
-	}//end validPeriod()
+		return array_values(array_unique($kinds));
+	}//end validKinds()
+
+	/**
+	 * One refused kind, trimmed.
+	 *
+	 * @param int   $index Its position, for messages.
+	 * @param mixed $kind  The declared kind.
+	 *
+	 * @return string
+	 *
+	 * @throws FlowTimerValidationException When it is not a non-empty string.
+	 */
+	private function validKind(int $index, mixed $kind): string {
+		if (is_string($kind) === false || trim($kind) === '') {
+			throw $this->invalid(index: $index, why: 'refuses a kind that is not a non-empty string');
+		}
+
+		return trim($kind);
+	}//end validKind()
 
 	/**
 	 * A Y-m-d date that exists.

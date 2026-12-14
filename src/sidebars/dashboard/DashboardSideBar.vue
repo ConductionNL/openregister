@@ -67,6 +67,7 @@ import StatisticsScopeFilter from '../StatisticsScopeFilter.vue'
 import StatisticsTotalsTable from './StatisticsTotalsTable.vue'
 import { dashboardScope } from '../dashboardScope.js'
 import { scopeListLoader } from '../scopeListLoader.js'
+import { scopeCounts } from './scopeCounts.js'
 
 export default {
 	name: 'DashboardSideBar',
@@ -138,30 +139,14 @@ export default {
 		 * @return {Array<object>} The rows
 		 */
 		registerCountRows() {
-			if (dashboardStore.registers.length > 0) {
-				return [
-					{
-						label: t('openregister', 'Registers'),
-						count: this.filteredRegisters.length,
-					},
-					{ label: t('openregister', 'Schemas'), count: this.totalSchemas },
-				]
-			}
-			// The Dashboard reads the totals only: count from the register and
-			// schema lists, in the scope the totals were read for.
-			const register = registerStore.registerItem
-			let schemas = schemaStore.schemaList?.length || 0
-			if (schemaStore.schemaItem) {
-				schemas = 1
-			} else if (register) {
-				schemas = register.schemas?.length || 0
-			}
+			// The Dashboard may read the totals only: then count from the
+			// register and schema lists.
+			const counts = dashboardStore.registers.length > 0
+				? { registers: this.filteredRegisters.length, schemas: this.totalSchemas }
+				: scopeCounts(registerStore, schemaStore)
 			return [
-				{
-					label: t('openregister', 'Registers'),
-					count: register ? 1 : (registerStore.registerList?.length || 0),
-				},
-				{ label: t('openregister', 'Schemas'), count: schemas },
+				{ label: t('openregister', 'Registers'), count: counts.registers },
+				{ label: t('openregister', 'Schemas'), count: counts.schemas },
 			]
 		},
 

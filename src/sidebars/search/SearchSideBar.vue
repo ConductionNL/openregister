@@ -574,6 +574,30 @@ const INITIAL_STATE = {
 }
 
 /**
+ * Sort order of two views by whether they are favourites: favourites first,
+ * 0 when both or neither are.
+ *
+ * @param {boolean} aFavorited Whether the first view is a favourite
+ * @param {boolean} bFavorited Whether the second view is a favourite
+ * @return {number} -1, 1 or 0
+ */
+function favouritesFirst(aFavorited, bFavorited) {
+	if (Boolean(aFavorited) === Boolean(bFavorited)) return 0
+	return aFavorited ? -1 : 1
+}
+
+/**
+ * Sort order of two views by name.
+ *
+ * @param {object} a The first view
+ * @param {object} b The second view
+ * @return {number} The comparison
+ */
+function byViewName(a, b) {
+	return (a.name || '').localeCompare(b.name || '')
+}
+
+/**
  * An NcSelect options bag for a multi-select that returns only the IDs.
  *
  * @param {Array<object>} options The options, each with a value and a title
@@ -588,6 +612,21 @@ function pickerOptions(options) {
 			return option.title || option.label || ''
 		},
 	}
+}
+
+/**
+ * The schema properties marked `facetable`, which the sidebar's Filters
+ * section shows as one select each. The list request asks their facets
+ * (`_facets=a,b`) so each select offers the values present, with counts.
+ *
+ * @spec openspec/specs/zoeken-filteren/spec.md#requirement-faceted-search-with-configurable-facets
+ * @param {object|undefined} schema The selected schema
+ * @return {string[]} The facetable property names
+ */
+function facetableNames(schema) {
+	return Object.entries(schema?.properties || {})
+		.filter(([, property]) => property?.facetable === true)
+		.map(([name]) => name)
 }
 
 /**
@@ -906,16 +945,7 @@ export default {
 			}
 
 			// Sort: favorited views first, then by name
-			return views.sort((a, b) => {
-				const aFavorited = this.isFavorited(a)
-				const bFavorited = this.isFavorited(b)
-
-				if (aFavorited && !bFavorited) return -1
-				if (!aFavorited && bFavorited) return 1
-
-				// Both favorited or both not favorited - sort by name
-				return (a.name || '').localeCompare(b.name || '')
-			})
+			return views.sort((a, b) => favouritesFirst(this.isFavorited(a), this.isFavorited(b)) || byViewName(a, b))
 		},
 
 		/**
@@ -1351,9 +1381,11 @@ export default {
 			} else {
 				registerStore.setRegisterItem(null)
 			}
+			let facets = []
 			if (schemaId) {
 				const schema = schemaStore.schemaList.find((s) => s.id === schemaId)
 				if (schema) schemaStore.setSchemaItem(schema)
+				facets = facetableNames(schema)
 			} else {
 				schemaStore.setSchemaItem(null)
 			}
@@ -1371,6 +1403,9 @@ export default {
 				// The reader's update right per row, which decides where the
 				// records list offers an in-place editor (REQ-RFCE-002).
 				_extend: ['@self.can'],
+				// The Filters section asks one question per facetable property and
+				// draws its options from the facets of this same list request.
+				...(facets.length > 0 ? { _facets: facets.join(',') } : {}),
 			})
 			objectStore.refetchSearchCollection()
 		},

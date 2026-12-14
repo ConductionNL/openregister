@@ -12,19 +12,16 @@ TBD - created by archiving change export-pdf-format. Update Purpose after archiv
 - **THEN** `ExportService::exportToPdf()` returns bytes beginning with the `%PDF` magic header
 - **AND** the document is A4 landscape with a title section naming the register and schema, the export timestamp, and "12" as the object count
 - **AND** the table contains one row per object with columns `id`, `titel`, `status`, `locatie` matching the same header set `getHeaders()` produces for CSV/Excel
-- @e2e exclude the PDF is produced by an office server (Collabora or Euro-Office) and the e2e stack has none; the dialog's PDF path without one is covered by export-pdf-dialog.spec.ts; PHPUnit ExportServicePdfTest::testExportToPdfProducesValidPdfMagicBytes and ::testBuildPdfSectionIncludesTitleTimestampAndObjectCount
 
 #### Scenario: Column selection and property-RBAC parity with CSV/Excel
 - **GIVEN** a schema property is hidden via `hideOnCollection: true` or denied by `PropertyRbacHandler::canReadProperty()` for the current user
 - **WHEN** the same register/schema is exported to `pdf`, `csv`, and `excel` for that user
 - **THEN** the hidden/denied property SHALL be absent from all three outputs' header sets identically
-- @e2e exclude needs a rendered PDF, which needs an office server the e2e stack does not run; PHPUnit ExportServicePdfTest::testBuildPdfSectionOmitsHiddenOnCollectionProperties and ::testBuildPdfSectionOmitsPropertyDeniedByRbac
 
 #### Scenario: Empty result set still yields a valid PDF
 - **GIVEN** a schema with zero matching objects for the given filters
 - **WHEN** the user exports that schema to `format=pdf`
 - **THEN** the system returns a well-formed PDF (`%PDF`-prefixed) containing the header section, an object count of 0, and a table with only the header row
-- @e2e exclude needs a rendered PDF, which needs an office server the e2e stack does not run; PHPUnit ExportServicePdfTest::testExportToPdfEmptyResultSetStillYieldsValidPdf
 
 #### Scenario: Register-level export without a schema renders one section per schema
 - **GIVEN** register `zaken-register` has schemas `zaak` and `besluit`
@@ -39,14 +36,12 @@ A PDF is laid out by the office server from one document holding every row, unli
 - **GIVEN** a schema with 4,000 matching objects
 - **WHEN** the user requests `format=pdf`
 - **THEN** the export proceeds and returns a valid PDF
-- @e2e exclude needs 4,000 objects and an office server, neither of which the e2e stack holds; PHPUnit ExportServicePdfTest::testGuardPdfRowCapAllowsExactlyAtCap
 
 #### Scenario: Export request over the cap is rejected with 400
 - **GIVEN** a schema with 6,000 matching objects
 - **WHEN** the user requests `format=pdf` via `GET /api/objects/{register}/{schema}/export`
 - **THEN** the controller returns HTTP 400 with a JSON body containing `error`, the actual row count (6000), and the configured limit (5000)
 - **AND** no document is built or converted (the guard runs immediately after the object fetch)
-- @e2e exclude needs 6,000 seeded objects; the cap is checked after the office-server check, so the e2e stack (no office server) answers 501 first; PHPUnit ExportServicePdfTest::testGuardPdfRowCapThrowsWhenOverCap, ::testExportToPdfShortCircuitsBeforeRenderingWhenOverCap and RegisterDownloadsTest::testATooLargePdfIsRefusedWithTheCounts
 
 #### Scenario: Row cap applies to combined multi-schema register export
 - **GIVEN** a register-level PDF export (no schema specified) whose schemas' object counts sum to more than 5,000
@@ -68,7 +63,6 @@ openregister SHALL NOT render PDFs itself. It SHALL write the export (and a dash
 - **GIVEN** richdocuments or Euro-Office registers a provider for ODT to PDF
 - **WHEN** the user requests a PDF export
 - **THEN** the PDF is the provider's conversion of an ODT holding the export table, so text in any script keeps its characters
-- @e2e exclude needs Collabora (richdocuments) or Euro-Office running beside Nextcloud, which the e2e stack does not run; PHPUnit ExportServicePdfTest::testRenderRowsToPdfConvertsAnOdtOfTheRows
 
 ### Requirement: PDF format is wired into the objects and register export endpoints
 `ObjectsController::export()` (`GET /api/objects/{register}/{schema}/export`) and `RegistersController::export()` (`GET /api/registers/{id}/export`) SHALL accept `format=pdf` alongside their existing `csv`/`excel`/`json`/`configuration` values, returning a `DataDownloadResponse` with `Content-Type: application/pdf` and a `.pdf` filename following the same `{register}_{schema}_{timestamp}` naming convention already used for `.csv`/`.xlsx` downloads. `RegistersController::export()`'s `pdf` case SHALL require an explicit `schema` query parameter and return HTTP 400 when absent, mirroring the existing `csv` case's single-schema requirement. `RegistersController::importTemplate()` SHALL NOT gain a `pdf` option — it downloads a blank, re-importable header-only template, and PDF cannot round-trip back through the import endpoint the way its existing `xlsx`/`csv` outputs do.
@@ -115,7 +109,6 @@ NOT fail the export.
 - **GIVEN** an instance without thematiq
 - **WHEN** the same export runs
 - **THEN** the file has the current layout and the export succeeds
-- @e2e exclude {specified only; covered by the unchanged-output test in task 2.3}
 
 ### Requirement: A single record exports as a PDF
 
@@ -128,10 +121,8 @@ export does.
 - **GIVEN** a case `Z-2026-0042` with the fields `omschrijving`, `status` and `startdatum`
 - **WHEN** a caseworker chooses "Export as PDF" on the record page
 - **THEN** the browser saves a PDF that shows the three fields with their labels and values
-- @e2e exclude {specified only; task 2.4 adds the record export test}
 
 #### Scenario: A hidden field stays out of the PDF
 - **GIVEN** a case whose `bsn` field the caseworker may not read
 - **WHEN** the caseworker exports the case as a PDF
 - **THEN** the PDF does not contain the `bsn` field or its value
-- @e2e exclude {specified only; task 2.4 adds the record export test}

@@ -461,7 +461,8 @@ that "cannot run on this instance" because it needs the `flow-code-runner` ExApp
 rather than as a config it cannot read. Install the runner as an ExApp through
 AppAPI and enable it (the runner and its install steps are in
 `exapps/flow-code-runner/`); the step appears in the palette once its health check
-answers. The step's run record keeps what ran: the `source` and its SHA-256
+answers. Pin the published image by its digest: runner 1.0.0 is
+`ghcr.io/conductionnl/flow-code-runner:1.0.0@sha256:c73680922452ace32caa1f4c1c717c68ef2a388c8c82a30539afc11daa6f4dc3`. The step's run record keeps what ran: the `source` and its SHA-256
 `sourceHash`, the mode, the runner's duration and item counts, and the runner's
 log lines (also when the run failed), beside the items in and out every step
 records.

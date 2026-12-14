@@ -15,20 +15,49 @@
 /**
  * The leaf endpoint path for a key, or null when there is no key to look up.
  *
- * @param {string} register The register of the sourced schema.
- * @param {string} schema The sourced schema.
- * @param {string|number|null|undefined} key The host's key value.
+ * @param {{register: string, schema: string, key: (string|number|null|undefined)}} lookup
+ *   The register and sourced schema, and the host's key value.
  * @param {boolean} refresh Whether to bypass the cache.
  * @return {string|null} The path under the app, or null.
  */
-export function externalRegisterUrl(register, schema, key, refresh) {
-	const value = key === null || key === undefined ? '' : String(key).trim()
+export function externalRegisterUrl({ register, schema, key }, refresh) {
+	const value = keyText(key)
 	if (value === '' || !register || !schema) {
 		return null
 	}
 	const path = '/apps/openregister/api/v1/external-register/'
 		+ [register, schema, value].map(encodeURIComponent).join('/')
 	return refresh ? path + '?refresh=1' : path
+}
+
+/**
+ * A key value as trimmed text; '' for null or undefined.
+ *
+ * @param {string|number|null|undefined} key The key value.
+ * @return {string} The text.
+ */
+function keyText(key) {
+	return key === null || key === undefined ? '' : String(key).trim()
+}
+
+/**
+ * The sentence per state that has one; any other state but `ok` and ''
+ * did not get an answer.
+ *
+ * @param {(app: string, text: string) => string} t The translate function.
+ * @return {object} The sentence per state.
+ */
+function stateSentences(t) {
+	const unavailable = t('openregister', 'This register is not available here yet. An administrator can set it up.')
+	return {
+		ok: '',
+		'': '',
+		'no-key': t('openregister', 'There is nothing to look up yet.'),
+		'not-found': t('openregister', 'The register holds no record for this key.'),
+		'source-absent': unavailable,
+		'not-configured': unavailable,
+		refused: t('openregister', 'The register refused this request.'),
+	}
 }
 
 /**
@@ -39,22 +68,10 @@ export function externalRegisterUrl(register, schema, key, refresh) {
  * @return {string} The sentence.
  */
 export function externalRegisterMessage(state, t) {
-	switch (state) {
-	case 'ok':
-	case '':
-		return ''
-	case 'no-key':
-		return t('openregister', 'There is nothing to look up yet.')
-	case 'not-found':
-		return t('openregister', 'The register holds no record for this key.')
-	case 'source-absent':
-	case 'not-configured':
-		return t('openregister', 'This register is not available here yet. An administrator can set it up.')
-	case 'refused':
-		return t('openregister', 'The register refused this request.')
-	default:
-		return t('openregister', 'The register did not answer. Try again later.')
-	}
+	const sentences = stateSentences(t)
+	return Object.hasOwn(sentences, state)
+		? sentences[state]
+		: t('openregister', 'The register did not answer. Try again later.')
 }
 
 /**
@@ -69,13 +86,35 @@ export function externalRegisterFields(record, display) {
 	if (!record || typeof record !== 'object' || Array.isArray(record)) {
 		return []
 	}
-	const names = Array.isArray(display) && display.length
-		? display.filter((name) => typeof name === 'string' && name !== '')
-		: Object.keys(record).filter((name) => !name.startsWith('@') && !name.startsWith('_') && isShown(record[name]))
-	return names
+	return fieldNames(record, display)
 		.map((name) => ({ name, value: valueAt(record, name) }))
 		.filter((field) => field.value !== undefined)
 		.map(({ name, value }) => ({ name, value: textOf(value) }))
+}
+
+/**
+ * The names of the fields to show: the named ones, else every own scalar
+ * field that is not metadata (`@` or `_`).
+ *
+ * @param {object} record The record.
+ * @param {Array<string>} display The fields to show; all when empty.
+ * @return {Array<string>} The names.
+ */
+function fieldNames(record, display) {
+	if (Array.isArray(display) && display.length) {
+		return display.filter((name) => typeof name === 'string' && name !== '')
+	}
+	return Object.keys(record).filter((name) => !isMetadata(name) && isShown(record[name]))
+}
+
+/**
+ * Whether a field name is metadata, not data.
+ *
+ * @param {string} name The field name.
+ * @return {boolean}
+ */
+function isMetadata(name) {
+	return name.startsWith('@') || name.startsWith('_')
 }
 
 /**

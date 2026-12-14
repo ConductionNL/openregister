@@ -30,6 +30,7 @@ use OCA\OpenRegister\Files\Db\AnonymisationLog;
 use OCA\OpenRegister\Files\Db\AnonymisationLogMapper;
 use OCA\OpenRegister\Files\Service\File\DocumentProcessingHandler;
 use OCA\OpenRegister\Files\Service\File\DocumentProcessingPlatform;
+use OCA\OpenRegister\Files\Service\File\DocumentRedactionRecords;
 use OCA\OpenRegister\Files\Service\File\DocumentRedactionServices;
 use OCA\OpenRegister\Files\Service\File\OfficeDocumentSanitizer;
 use OCA\OpenRegister\Service\FileService;
@@ -75,6 +76,8 @@ use ZipArchive;
  * @uses   \OCA\OpenRegister\Service\Anonymisation\RedactionRegionCutter
  * @uses   \OCA\OpenRegister\Files\Service\File\DocumentProcessingPlatform
  * @uses   \OCA\OpenRegister\Files\Service\File\DocumentRedactionServices
+ * @uses   \OCA\OpenRegister\Files\Service\File\DocumentRedactionFormats
+ * @uses   \OCA\OpenRegister\Files\Service\File\DocumentRedactionRecords
  * @uses   \OCA\OpenRegister\Files\Service\File\DocumentReplacement
  * @uses   \OCA\OpenRegister\Files\Service\File\PlaceholderIdTranslator
  * @uses   \OCA\OpenRegister\Files\Service\File\PlaceholderLookup
@@ -244,7 +247,9 @@ class AnonymiseSpreadsheetTest extends TestCase {
 			redaction: new DocumentRedactionServices(
 				entityRelationMapper: $mapper,
 				sanitizer: new OfficeDocumentSanitizer(rootFolder: $rootFolder, tempManager: $tempManager, logger: $this->createMock(LoggerInterface::class)),
-				anonymisationLogs: $logMapper
+				records: new DocumentRedactionRecords(
+					anonymisationLogs: $logMapper
+				)
 			),
 			logger: $this->createMock(LoggerInterface::class)
 		);

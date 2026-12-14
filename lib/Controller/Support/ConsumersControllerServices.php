@@ -23,8 +23,7 @@ declare(strict_types=1);
 namespace OCA\OpenRegister\Controller\Support;
 
 use OCA\OpenRegister\Db\ConsumerMapperInterface;
-use OCA\OpenRegister\Service\Rbac\PermissionCatalogueInterface;
-use OCA\OpenRegister\Service\Rbac\TokenGrantValidator;
+use OCA\OpenRegister\Kernel\Contracts\Core\ObjectGrantsInterface;
 use OCP\IL10N;
 use OCP\IUserSession;
 
@@ -39,15 +38,13 @@ final class ConsumersControllerServices {
 	 *
 	 * @param ConsumerMapperInterface $consumerMapper The consumer database mapper
 	 * @param IL10N                   $l10n           The localization service
-	 * @param TokenGrantValidator     $grantValidator Refuses a token grant that cannot be issued
-	 * @param PermissionCatalogueInterface $catalogue The verbs this instance knows
+	 * @param ObjectGrantsInterface   $grants         The verbs this instance knows, and why a token grant cannot be issued
 	 * @param IUserSession|null       $userSession    Who is changing a consumer, for the recorded renewal
 	 */
 	public function __construct(
 		public readonly ConsumerMapperInterface $consumerMapper,
 		public readonly IL10N $l10n,
-		public readonly TokenGrantValidator $grantValidator,
-		public readonly PermissionCatalogueInterface $catalogue,
+		public readonly ObjectGrantsInterface $grants,
 		public readonly ?IUserSession $userSession = null,
 	) {
 	}//end __construct()

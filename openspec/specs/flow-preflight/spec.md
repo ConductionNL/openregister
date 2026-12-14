@@ -47,7 +47,6 @@ legitimately half-connected, and refusing a draft would make the editor unusable
 - **GIVEN** a flow edge whose type is `explode`
 - **WHEN** the flow is saved
 - **THEN** the save is refused, because no app can own an unnamespaced type
-- @e2e exclude {a save-path guard for flow documents stored as register objects; the native editor keeps a half-done draft and shows the same preflight through Check and a refused publish (browser-tested on a repeat step in tests/e2e/ci/flow-repeat-step-checks.spec.ts), so this rule's own input is asserted in PHPUnit. PHPUnit FlowNodePreflightTest::testAnUnnamespacedTypeIsRefused}
 
 #### Scenario: An ordinary object is not treated as a flow
 
@@ -83,7 +82,6 @@ optional app stays a warning.
 - **GIVEN** an edge of type `openregister.route` whose config declares `routes[]`
 - **WHEN** the flow is saved
 - **THEN** the save is refused, naming the edge and the node's own message
-- @e2e exclude {a save-path guard for flow documents stored as register objects; the native editor keeps a half-done draft and shows the same preflight through Check and a refused publish (browser-tested on a repeat step in tests/e2e/ci/flow-repeat-step-checks.spec.ts), so this rule's own input is asserted in PHPUnit. PHPUnit FlowNodeConfigDialectTest::testTheWrongDialectIsRefusedEvenThoughTheTypeResolves and ::testTheSaveIsRefusedNamingBothEdges}
 
 #### Scenario: The same edge in the correct dialect saves
 
@@ -91,11 +89,9 @@ optional app stays a warning.
 - **WHEN** the flow is saved
 - **THEN** nothing blocks and nothing warns
 
-@e2e exclude backend save-path guard — covered by FlowNodeConfigDialectTest,
 which uses the REAL RouterNode and SetFieldsNode with the config from
 hydra-analyze-verdicts verbatim, with a positive control in the corrected dialect
 
-@e2e exclude backend save-path guard — covered by FlowNodePreflightTest,
 FlowNodePreflightListenerTest and FlowNodePreflightRegressionTest, the last of
 which replays or#2247 (the `hydra-file-findings` graph verbatim against a registry
 holding every node an or#2244 instance had) through the real FlowNodeRegistry,
@@ -163,7 +159,6 @@ repository's flow lint, in place of a hand-maintained table per repository.
 - **GIVEN** an edge of type `openregister.stop` whose config declares `status` and `reason`
 - **WHEN** the flow is saved
 - **THEN** the save is refused, naming both keys and the keys the node does read
-- @e2e exclude {a save-path guard for flow documents stored as register objects; the native editor keeps a half-done draft and shows the same preflight through Check and a refused publish (browser-tested on a repeat step in tests/e2e/ci/flow-repeat-step-checks.spec.ts), so this rule's own input is asserted in PHPUnit. PHPUnit FlowNodeConfigVocabularyTest::testAStopStepInTheWrongDialectIsRefused and ::testTheSaveIsRefusedForABogusStopConfig}
 
 #### Scenario: The same step in the node's own dialect saves
 
@@ -184,21 +179,18 @@ repository's flow lint, in place of a hand-maintained table per repository.
 - **GIVEN** an edge whose config carries `$why` and `$comment` beside valid keys
 - **WHEN** the flow is saved
 - **THEN** nothing blocks and nothing warns
-- @e2e exclude {$why/$comment annotations are written in flow documents, not in the editor's forms; PHPUnit FlowNodeConfigVocabularyTest::testAnnotationKeysAreTolerated}
 
 #### Scenario: A node that declares no vocabulary is not checked
 
 - **GIVEN** a registered node that does not implement `IFlowNodeConfigKeys`
 - **WHEN** a flow gives one of its edges arbitrary config keys
 - **THEN** nothing blocks, because OpenRegister cannot know that node's vocabulary
-- @e2e exclude {needs a registered node without IFlowNodeConfigKeys, which no installed app ships; PHPUnit FlowNodeConfigVocabularyTest::testANodeThatDeclaresNoVocabularyIsSkipped}
 
 #### Scenario: A buried non-default onError policy is refused
 
 - **GIVEN** an edge whose config declares `onError: "continue"`
 - **WHEN** the flow is saved
 - **THEN** the save is refused, saying the policy belongs on the edge beside `type`
-- @e2e exclude {a save-path guard for flow documents stored as register objects; the native editor keeps a half-done draft and shows the same preflight through Check and a refused publish (browser-tested on a repeat step in tests/e2e/ci/flow-repeat-step-checks.spec.ts), so this rule's own input is asserted in PHPUnit (the editor sets onError on the edge). PHPUnit FlowNodeConfigVocabularyTest::testABuriedNonDefaultOnErrorPolicyIsRefused}
 
 #### Scenario: A buried default onError policy only warns
 
@@ -206,7 +198,6 @@ repository's flow lint, in place of a hand-maintained table per repository.
 - **WHEN** the flow is saved
 - **THEN** the object is stored and a warning naming the edge is logged
 
-@e2e exclude backend save-path guard — covered by FlowNodeConfigVocabularyTest,
 which drives the REAL nodes through the REAL registry and preflight in both
 directions: the four bogus configs measured in hydra#489 are refused, and every
 one of the ten live hydra flow documents still saves. It additionally ratchets
@@ -235,7 +226,6 @@ when the body does not describe a flow graph at all. It SHALL use the same
 - **WHEN** it is posted to the validate endpoint
 - **THEN** the response is 400
 
-@e2e exclude read-only backend endpoint — covered by FlowControllerTest
 
 ### Requirement: A condition written on an edge is reported, because no router reads it (REQ-PF-005)
 
@@ -253,4 +243,3 @@ sequence-flow conditions on its edges.
 - **THEN** the report has no blocking finding for it
 - **AND** its warnings include `edge-condition-unread` for step `e2`, naming node `check`
 
-@e2e exclude backend preflight finding — covered by FlowEdgeConditionsTest

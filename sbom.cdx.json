@@ -634,10 +634,10 @@
       ]
     },
     {
-      "bom-ref": "laravel/serializable-closure-2.1.0.0",
+      "bom-ref": "laravel/serializable-closure-2.2.0.0",
       "type": "library",
       "name": "serializable-closure",
-      "version": "v2.1.0",
+      "version": "v2.2.0",
       "group": "laravel",
       "description": "Laravel Serializable Closure provides an easy and secure way to serialize closures in PHP.",
       "author": "Taylor Otwell, Nuno Maduro",
@@ -648,17 +648,17 @@
           }
         }
       ],
-      "purl": "pkg:composer/laravel/serializable-closure@v2.1.0",
+      "purl": "pkg:composer/laravel/serializable-closure@v2.2.0",
       "externalReferences": [
         {
           "type": "distribution",
-          "url": "https://api.github.com/repos/laravel/serializable-closure/zipball/2d5869a838bbcf37e0d8b0568fc41914e81374b5",
-          "comment": "dist reference: 2d5869a838bbcf37e0d8b0568fc41914e81374b5"
+          "url": "https://api.github.com/repos/laravel/serializable-closure/zipball/2bfb44e8af009b553ed2c060c94b0bc3c67b4769",
+          "comment": "dist reference: 2bfb44e8af009b553ed2c060c94b0bc3c67b4769"
         },
         {
           "type": "vcs",
           "url": "https://github.com/laravel/serializable-closure.git",
-          "comment": "source reference: 2d5869a838bbcf37e0d8b0568fc41914e81374b5"
+          "comment": "source reference: 2bfb44e8af009b553ed2c060c94b0bc3c67b4769"
         },
         {
           "type": "issue-tracker",
@@ -674,11 +674,11 @@
       "properties": [
         {
           "name": "cdx:composer:package:distReference",
-          "value": "2d5869a838bbcf37e0d8b0568fc41914e81374b5"
+          "value": "2bfb44e8af009b553ed2c060c94b0bc3c67b4769"
         },
         {
           "name": "cdx:composer:package:sourceReference",
-          "value": "2d5869a838bbcf37e0d8b0568fc41914e81374b5"
+          "value": "2bfb44e8af009b553ed2c060c94b0bc3c67b4769"
         },
         {
           "name": "cdx:composer:package:type",
@@ -3486,10 +3486,10 @@
       ]
     },
     {
-      "bom-ref": "zbateson/mail-mime-parser-3.0.9.0",
+      "bom-ref": "zbateson/mail-mime-parser-3.0.10.0",
       "type": "library",
       "name": "mail-mime-parser",
-      "version": "3.0.9",
+      "version": "3.0.10",
       "group": "zbateson",
       "description": "MIME email message parser",
       "author": "Zaahid Bateson, Contributors",
@@ -3500,7 +3500,7 @@
           }
         }
       ],
-      "purl": "pkg:composer/zbateson/mail-mime-parser@3.0.9",
+      "purl": "pkg:composer/zbateson/mail-mime-parser@3.0.10",
       "externalReferences": [
         {
           "type": "distribution",
@@ -3726,8 +3726,8 @@
       "type": "library",
       "name": "parser",
       "group": "@babel",
-      "version": "7.29.15",
-      "bom-ref": "openregister@1.0.0|@babel/parser@7.29.15",
+      "version": "7.29.18",
+      "bom-ref": "openregister@1.0.0|@babel/parser@7.29.18",
       "licenses": [
         {
           "license": {
@@ -3735,15 +3735,15 @@
           }
         }
       ],
-      "purl": "pkg:npm/%40babel/parser@7.29.15",
+      "purl": "pkg:npm/%40babel/parser@7.29.18",
       "externalReferences": [
         {
-          "url": "https://registry.npmjs.org/@babel/parser/-/parser-7.29.15.tgz",
+          "url": "https://registry.npmjs.org/@babel/parser/-/parser-7.29.18.tgz",
           "type": "distribution",
           "hashes": [
             {
               "alg": "SHA-512",
-              "content": "469296ca2b07a0ff35b70b520a0984d36894d119cf72ad433796c111ba5478fae303d437c1786e7e7089aeb6b23e9a1989ea85877cf2650ab0b522b480671c44"
+              "content": "e0545e16585880d58c3f44ed25a44a75a68044a6a423a1b2ea3e3b78e5f97c4a950cedd4c9fb5ac4cf6f1d6bc62e059c5fcf2c609f30fb7a1f1ee053aeba570c"
             }
           ],
           "comment": "as detected from npm-ls property \"resolved\" and property \"integrity\""
@@ -3753,42 +3753,6 @@
         {
           "name": "cdx:npm:package:path",
           "value": "node_modules/@babel/parser"
-        }
-      ],
-      "components": [
-        {
-          "type": "library",
-          "name": "types",
-          "group": "@babel",
-          "version": "7.29.15",
-          "bom-ref": "openregister@1.0.0|@babel/parser@7.29.15|@babel/types@7.29.15",
-          "licenses": [
-            {
-              "license": {
-                "id": "MIT"
-              }
-            }
-          ],
-          "purl": "pkg:npm/%40babel/types@7.29.15",
-          "externalReferences": [
-            {
-              "url": "https://registry.npmjs.org/@babel/types/-/types-7.29.15.tgz",
-              "type": "distribution",
-              "hashes": [
-                {
-                  "alg": "SHA-512",
-                  "content": "fd72a92836a42fffcb67ae9bab55ec64eb30baa788e4c66a3cb0eed7ca375dd914d5f349edb74fb7382773864d4be6c11875741491bc8e36fc4b0702de735541"
-                }
-              ],
-              "comment": "as detected from npm-ls property \"resolved\" and property \"integrity\""
-            }
-          ],
-          "properties": [
-            {
-              "name": "cdx:npm:package:path",
-              "value": "node_modules/@babel/parser/node_modules/@babel/types"
-            }
-          ]
         }
       ]
     },
@@ -3823,6 +3787,40 @@
         {
           "name": "cdx:npm:package:path",
           "value": "node_modules/@babel/runtime"
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "name": "types",
+      "group": "@babel",
+      "version": "7.29.18",
+      "bom-ref": "openregister@1.0.0|@babel/types@7.29.18",
+      "licenses": [
+        {
+          "license": {
+            "id": "MIT"
+          }
+        }
+      ],
+      "purl": "pkg:npm/%40babel/types@7.29.18",
+      "externalReferences": [
+        {
+          "url": "https://registry.npmjs.org/@babel/types/-/types-7.29.18.tgz",
+          "type": "distribution",
+          "hashes": [
+            {
+              "alg": "SHA-512",
+              "content": "984ec29da0f0f1de9865e002bbd37a395008fd72741b842658605f4348c2fb550ebd985e0303deca02e10d9d6c09c7bd951e2afcdb827dae2be89aacf3a32072"
+            }
+          ],
+          "comment": "as detected from npm-ls property \"resolved\" and property \"integrity\""
+        }
+      ],
+      "properties": [
+        {
+          "name": "cdx:npm:package:path",
+          "value": "node_modules/@babel/types"
         }
       ]
     },
@@ -27812,8 +27810,8 @@
     {
       "type": "library",
       "name": "vue-codemirror6",
-      "version": "1.8.2",
-      "bom-ref": "openregister@1.0.0|vue-codemirror6@1.8.2",
+      "version": "1.9.0",
+      "bom-ref": "openregister@1.0.0|vue-codemirror6@1.9.0",
       "licenses": [
         {
           "license": {
@@ -27821,15 +27819,15 @@
           }
         }
       ],
-      "purl": "pkg:npm/vue-codemirror6@1.8.2",
+      "purl": "pkg:npm/vue-codemirror6@1.9.0",
       "externalReferences": [
         {
-          "url": "https://registry.npmjs.org/vue-codemirror6/-/vue-codemirror6-1.8.2.tgz",
+          "url": "https://registry.npmjs.org/vue-codemirror6/-/vue-codemirror6-1.9.0.tgz",
           "type": "distribution",
           "hashes": [
             {
               "alg": "SHA-512",
-              "content": "05b3fd35b26fa344c77933327f1bae08984c4c4f8c03fd5e7c17af9675421b57a9c20d9ab9f474c320cd135e2fab59805a6f625e183241d3dd8ddf281c24557d"
+              "content": "6fa37f3037dac2cd19475ceecb255eda1f65c57f40114283466878118c3a33ecb0b98aceafae6b385d80646a38c7e05bb18866eda8722bd850bf8ddd57d550a1"
             }
           ],
           "comment": "as detected from npm-ls property \"resolved\" and property \"integrity\""
@@ -29103,7 +29101,7 @@
       "ref": "jwadhams/json-logic-php-1.5.1.0"
     },
     {
-      "ref": "laravel/serializable-closure-2.1.0.0"
+      "ref": "laravel/serializable-closure-2.2.0.0"
     },
     {
       "ref": "maennchen/zipstream-php-3.2.2.0"
@@ -29163,7 +29161,7 @@
     {
       "ref": "php-di/php-di-7.1.1.0",
       "dependsOn": [
-        "laravel/serializable-closure-2.1.0.0",
+        "laravel/serializable-closure-2.2.0.0",
         "php-di/invoker-2.3.7.0",
         "psr/container-2.0.2.0"
       ]
@@ -29369,7 +29367,7 @@
       ]
     },
     {
-      "ref": "zbateson/mail-mime-parser-3.0.9.0",
+      "ref": "zbateson/mail-mime-parser-3.0.10.0",
       "dependsOn": [
         "guzzlehttp/psr7-2.13.6.0",
         "php-di/php-di-7.1.1.0",
@@ -29416,7 +29414,7 @@
         "twig/twig-3.31.1.0",
         "web-token/jwt-library-4.3.1.0",
         "webonyx/graphql-php-15.52.5.0",
-        "zbateson/mail-mime-parser-3.0.9.0"
+        "zbateson/mail-mime-parser-3.0.10.0"
       ]
     }
   ]

@@ -108,6 +108,9 @@ class ObjectOwnershipController extends Controller {
 	 * @NoAdminRequired
 	 *
 	 * @spec openspec/specs/object-ownership/spec.md
+	 *
+	 * @no-admin-idor-exempt ObjectSharingEndpoint::resolve answers 404 for a record the caller cannot read (RBAC + multitenancy on the
+	 *   lookup); show returns only that readable record's owner and owner group.
 	 */
 	#[NoAdminRequired]
 	public function show(string $register, string $schema, string $id): JSONResponse {
@@ -165,6 +168,9 @@ class ObjectOwnershipController extends Controller {
 	 * @NoAdminRequired
 	 *
 	 * @spec openspec/specs/object-ownership/spec.md
+	 *
+	 * @no-admin-idor-exempt ObjectSharingEndpoint::resolve answers 404 for an unreadable record; ObjectOwnershipService::setOwnerGroupFor
+	 *   then refuses unless requireMayNameOwnerGroup admits the caller (NotAuthorizedException, 403).
 	 */
 	#[NoAdminRequired]
 	public function setOwnerGroup(string $register, string $schema, string $id): JSONResponse {

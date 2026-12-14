@@ -28,14 +28,22 @@ export function subjectLineText(messages, mailbox, connected) {
 	if (messages > 0) parts.push(n('openregister', '%n message', '%n messages', messages))
 	if (mailbox) parts.push(mailbox)
 	const first = (connected || [])[0]
-	if (first) {
-		const name = sentenceName(first.kind || first.schema || '')
-		const number = objectIdentifier(first)
-		parts.push(number
-			? t('openregister', 'connected to {name} #{number}', { name, number })
-			: t('openregister', 'connected to {name}', { name }))
-	}
+	if (first) parts.push(connectionText(first))
 	return parts.join(' · ')
+}
+
+/**
+ * The part of the line that names the connected item: its kind, and its number when it has one.
+ *
+ * @param {object} item The first connected item.
+ * @return {string}
+ */
+function connectionText(item) {
+	const name = sentenceName(item.kind || item.schema || '')
+	const number = objectIdentifier(item)
+	return number
+		? t('openregister', 'connected to {name} #{number}', { name, number })
+		: t('openregister', 'connected to {name}', { name })
 }
 
 /**

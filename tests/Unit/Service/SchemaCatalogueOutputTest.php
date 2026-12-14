@@ -36,7 +36,7 @@ use PHPUnit\Framework\TestCase;
  * @covers \OCA\OpenRegister\Service\Configuration\ImportedSchemaComparison
  * @uses   \OCA\OpenRegister\Db\Register
  * @uses   \OCA\OpenRegister\Db\Schema
- * @uses   \OCA\OpenRegister\Db\Schema\PropertyAuthorization
+ * @uses   \OCA\OpenRegister\Kernel\Contracts\PropertyAuthorization
  * @uses   \OCA\OpenRegister\Service\JsonLd\JsonLdContextSource
  * @uses   \OCA\OpenRegister\Service\JsonLd\JsonLdRouteSlug
  * @uses   \OCA\OpenRegister\Service\OasSources

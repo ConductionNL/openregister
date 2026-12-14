@@ -99,16 +99,21 @@ class MagicMapperStoredRowsTest extends TestCase {
 		$this->assertSame([], $this->makeMapper(converts: false)->findStoredAcrossAllMagicTables(['u-1']));
 	}//end testARowThatDoesNotConvertIsLeftOut()
 
-	private function makeMapper(bool $converts = true): MagicMapper {
+	public function testWithoutMagicTablesNothingIsRead(): void {
+		$this->assertSame([], $this->makeMapper(withTables: false)->findStoredAcrossAllMagicTables(['u-1']));
+		$this->assertSame([], $this->converted, 'no row is fetched or converted');
+	}//end testWithoutMagicTablesNothingIsRead()
+
+	private function makeMapper(bool $converts = true, bool $withTables = true): MagicMapper {
 		$this->queuedRows = [[self::ROW]];
 		$db = $this->createMock(IDBConnection::class);
 		$db->method('getDatabasePlatform')->willReturn($this->createMock(PostgreSQLPlatform::class));
 		$db->method('getQueryBuilder')->willReturnCallback(fn () => $this->recordingBuilder());
 		$db->method('prepare')->willReturnCallback(
-			function (string $sql): IPreparedStatement {
+			function (string $sql) use ($withTables): IPreparedStatement {
 				$rows = [['_source_table' => 'oc_openregister_table_9101_9201', 'found_uuid' => 'u-1']];
 				if (str_contains($sql, 'information_schema') === true) {
-					$rows = [['table_name' => 'oc_openregister_table_9101_9201']];
+					$rows = ($withTables === true ? [['table_name' => 'oc_openregister_table_9101_9201']] : []);
 				}
 
 				$result = $this->createMock(IResult::class);

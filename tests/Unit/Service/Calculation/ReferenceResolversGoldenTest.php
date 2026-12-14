@@ -27,7 +27,7 @@ namespace OCA\OpenRegister\Tests\Unit\Service\Calculation;
 use OCA\OpenRegister\Db\ObjectEntity;
 use OCA\OpenRegister\Db\OrganisationMapper;
 use OCA\OpenRegister\Search\Service\Aggregation\AggregationQuery;
-use OCA\OpenRegister\Service\Aggregation\AggregationRunner;
+use OCA\OpenRegister\Kernel\Contracts\Core\AdhocAggregationInterface;
 use OCA\OpenRegister\Service\Calculation\ReferringObject;
 use OCA\OpenRegister\Service\Calculation\AggregateReferenceResolver;
 use OCA\OpenRegister\Service\Calculation\DependencyCycleFinder;
@@ -56,7 +56,7 @@ class ReferenceResolversGoldenTest extends TestCase {
 	/**
 	 * The aggregation runner the aggregate resolver folds through.
 	 *
-	 * @var AggregationRunner&MockObject
+	 * @var AdhocAggregationInterface&MockObject
 	 */
 	private $runner;
 
@@ -99,7 +99,7 @@ class ReferenceResolversGoldenTest extends TestCase {
 			new ReferenceTenantGuard($organisations, $shared, $logger),
 			$logger
 		);
-		$this->runner = $this->createMock(AggregationRunner::class);
+		$this->runner = $this->createMock(AdhocAggregationInterface::class);
 		$this->aggregates = new AggregateReferenceResolver($this->runner, $logger);
 
 	}//end setUp()

@@ -26,6 +26,8 @@ declare(strict_types=1);
 namespace OCA\OpenRegister\Tests\Unit\Controller;
 
 use OCA\OpenRegister\Controller\RedactionReviewMarkController;
+use OCA\OpenRegister\Controller\Support\RedactionReviewCaller;
+use OCA\OpenRegister\Controller\Support\RedactionReviewMarkServices;
 use OCA\OpenRegister\Db\EntityRelationMapper;
 use OCA\OpenRegister\Db\RedactionReviewMark;
 use OCA\OpenRegister\Db\RedactionReviewMarkMapper;
@@ -44,6 +46,8 @@ use PHPUnit\Framework\TestCase;
  * Only a signed-in person who can read the file sets a review mark.
  *
  * @covers \OCA\OpenRegister\Controller\RedactionReviewMarkController
+ * @covers \OCA\OpenRegister\Controller\Support\RedactionReviewCaller
+ * @covers \OCA\OpenRegister\Controller\Support\RedactionReviewMarkServices
  * @covers \OCA\OpenRegister\Db\RedactionReviewMark
  * @uses   \OCA\OpenRegister\Files\Service\File\CallerFileAccess
  * @uses   \OCA\OpenRegister\Service\Anonymisation\RedactionRunFingerprint
@@ -96,11 +100,12 @@ class ReviewMarkControllerTest extends TestCase {
 		return new RedactionReviewMarkController(
 			appName: 'openregister',
 			request: $this->createMock(IRequest::class),
-			userSession: $userSession,
-			session: $session,
-			fileAccess: new CallerFileAccess(fileReadScope: null, userSession: $userSession, rootFolder: $root),
-			relations: $relations,
-			marks: $marks
+			caller: new RedactionReviewCaller(userSession: $userSession, session: $session),
+			services: new RedactionReviewMarkServices(
+				fileAccess: new CallerFileAccess(fileReadScope: null, userSession: $userSession, rootFolder: $root),
+				relations: $relations,
+				marks: $marks
+			)
 		);
 	}//end controller()
 

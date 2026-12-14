@@ -50,6 +50,7 @@ use ReflectionMethod;
  * @uses \OCA\OpenRegister\Service\Search\SearchGrammar
  * @uses   \OCA\OpenRegister\Db\MagicMapper\EncryptedOrderRefusal
  * @uses   \OCA\OpenRegister\Support\OrderParameter
+ * @uses \OCA\OpenRegister\Db\MagicMapper\FieldOrder
  */
 class MagicSearchHandlerResultOrderGoldenTest extends TestCase {
 

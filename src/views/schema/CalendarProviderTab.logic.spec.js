@@ -111,6 +111,25 @@ describe('CalendarProviderTab loading and saving', () => {
 		expect(vm.localConfig.color).toBe('#ff0000')
 	})
 
+	it('replaces empty stored settings by their default and drops unknown ones', () => {
+		const vm = tab(null)
+
+		vm.loadConfig({ configuration: { calendarProvider: { color: '', enabled: 0, dtstart: 'start', legacy: 'x' } } })
+
+		expect(vm.localConfig).toEqual({
+			enabled: false,
+			displayName: '',
+			color: '#0082C9',
+			dtstart: 'start',
+			dtend: null,
+			titleTemplate: '',
+			descriptionTemplate: '',
+			locationField: null,
+			allDay: null,
+		})
+		expect(Object.keys(vm.localConfig).at(-1)).toBe('allDay')
+	})
+
 	it('reloads the provider whenever the schema prop changes', () => {
 		const vm = tab(null)
 

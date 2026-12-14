@@ -87,4 +87,34 @@ describe('BulkRecomputeDialog', () => {
 		await flushPromises()
 		expect(wrapper.find('[data-testid="bulk-recompute-refusal"]').text()).toBe('Register or schema not found')
 	})
+
+	it('falls back to the error\'s own message, and the endpoint\'s message wins', async () => {
+		axios.post.mockRejectedValueOnce(new Error('Network Error'))
+		const wrapper = mount(BulkRecomputeDialog, { props: { register: 3, schema: 7, ids: ['a'] } })
+		await flushPromises()
+		expect(wrapper.vm.refusal).toBe('Network Error')
+		expect(wrapper.vm.busy).toBe(false)
+
+		axios.post.mockRejectedValueOnce({ response: { data: { message: 'Too many', error: 'ignored' } } })
+		await wrapper.vm.run(true)
+		expect(wrapper.vm.refusal).toBe('Too many')
+
+		axios.post.mockRejectedValueOnce({})
+		await wrapper.vm.run(true)
+		expect(wrapper.vm.refusal).toBe('')
+	})
+
+	it('posts the ids as strings and tells the page about a queued real run', async () => {
+		axios.post.mockResolvedValueOnce({ status: 200, data: { touched: 1 } })
+		const wrapper = mount(BulkRecomputeDialog, { props: { register: 3, schema: 7, ids: [1, 2] } })
+		await flushPromises()
+		expect(axios.post).toHaveBeenCalledWith(URL, { ids: ['1', '2'], dryRun: true })
+		expect(wrapper.emitted('done')).toBeUndefined()
+
+		axios.post.mockResolvedValueOnce({ status: 202, data: { run: { queued: true } } })
+		await wrapper.vm.apply()
+		expect(wrapper.vm.phase).toBe('queued')
+		expect(wrapper.vm.counts).toBeNull()
+		expect(wrapper.emitted('done')).toEqual([[{ run: { queued: true } }]])
+	})
 })

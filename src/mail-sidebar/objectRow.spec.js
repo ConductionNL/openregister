@@ -43,6 +43,14 @@ describe('objectStatus', () => {
 		expect(objectStatus({ status: 'c19074a7-44e2-4aeb-88dc-ccd989e36cd7' })).toBe('')
 		expect(objectStatus(null)).toBe('')
 	})
+
+	it('falls through an unnamed status object and skipped labels to the next readable one', () => {
+		expect(objectStatus({ status: { name: '' }, statusName: 'closed' })).toBe('closed')
+		expect(objectStatus({ status: { name: 7 }, statusLabel: 'open' })).toBe('open')
+		expect(objectStatus({ statusLabel: 'c19074a7-44e2-4aeb-88dc-ccd989e36cd7', statusName: 'closed' })).toBe('closed')
+		expect(objectStatus({ statusLabel: '', statusPublicLabel: 'Received' })).toBe('Received')
+		expect(objectStatus({ status: { name: '' } })).toBe('')
+	})
 })
 
 describe('objectHandler', () => {

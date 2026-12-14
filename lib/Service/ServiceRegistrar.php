@@ -32,9 +32,16 @@ use OCA\OpenRegister\Service\File\FolderManagementHandler;
 use OCA\OpenRegister\Service\File\ObjectFileReader;
 use OCA\OpenRegister\Service\Object\CacheHandler;
 use OCA\OpenRegister\Service\Object\CacheHandlerInterface;
+use OCA\OpenRegister\Service\Object\DeferredFileAccessRegistrar;
 use OCA\OpenRegister\Service\Object\CacheHandlerRuntime;
 use OCA\OpenRegister\Service\Object\CacheHandlerStores;
 use OCA\OpenRegister\Service\Object\CacheNameScopeSources;
+use OCA\OpenRegister\Service\Object\Collaborators\ObjectAccessServices;
+use OCA\OpenRegister\Service\Object\Collaborators\ObjectPlatformServices;
+use OCA\OpenRegister\Service\Object\Collaborators\ObjectQueryServices;
+use OCA\OpenRegister\Service\Object\Collaborators\ObjectWriteServices;
+use OCA\OpenRegister\Service\Organisation\OrganisationPlatformServices;
+use OCA\OpenRegister\Service\Organisation\OrganisationUserServices;
 use OCA\OpenRegister\Service\SchemaImport\DialectDetector;
 use OCA\OpenRegister\Service\SchemaImport\SchemaImportService;
 use OCA\OpenRegister\Service\SchemaImport\ThreeWayMerge;
@@ -69,6 +76,7 @@ final class ServiceRegistrar {
 		self::registerSeams(context: $context);
 		self::registerUserAndOrganisation(context: $context);
 		self::registerObjectServices(context: $context);
+		DeferredFileAccessRegistrar::register(context: $context);
 	}//end register()
 
 	/**
@@ -194,9 +202,30 @@ final class ServiceRegistrar {
 	private static function registerObjectServices(IRegistrationContext $context): void {
 		$context->registerService(CacheHandler::class, self::buildCacheHandler(...));
 
+		// The write bundle is built on first use: a read request never constructs the save, removal and history handlers.
+		$context->registerService(ObjectService::class, self::buildObjectService(...));
+
 		// FolderManagementHandler without FileService to break circular dependency.
 		$context->registerService(FolderManagementHandler::class, self::buildFolderManagementHandler(...));
 	}//end registerObjectServices()
+
+	/**
+	 * Build the ObjectService with its write bundle deferred until a write property is first used.
+	 *
+	 * @param ContainerInterface $container The container.
+	 *
+	 * @return ObjectService
+	 *
+	 * @spec openspec/architecture/adr-015-lean-api-entry-point.md
+	 */
+	private static function buildObjectService(ContainerInterface $container): ObjectService {
+		return new ObjectService(
+			write: static fn (): ObjectWriteServices => $container->get(ObjectWriteServices::class),
+			query: $container->get(ObjectQueryServices::class),
+			access: $container->get(ObjectAccessServices::class),
+			platform: $container->get(ObjectPlatformServices::class)
+		);
+	}//end buildObjectService()
 
 	/**
 	 * Build the RegisterSlugResolver service.
@@ -222,16 +251,42 @@ final class ServiceRegistrar {
 	private static function buildOrganisationService(ContainerInterface $container): OrganisationServiceInterface {
 			return new OrganisationService(
 				organisationMapper: $container->get(OrganisationMapperInterface::class),
-				userSession: $container->get('OCP\IUserSession'),
-				session: $container->get('OCP\ISession'),
-				config: $container->get('OCP\IConfig'),
-				appConfig: $container->get('OCP\IAppConfig'),
-				groupManager: $container->get('OCP\IGroupManager'),
-				userManager: $container->get('OCP\IUserManager'),
-				logger: $container->get('Psr\Log\LoggerInterface'),
-				settingsService: null
+				users: self::buildOrganisationUserServices(container: $container),
+				platform: self::buildOrganisationPlatformServices(container: $container)
 			);
 	}//end buildOrganisationService()
+
+	/**
+	 * Build the user and session services of the OrganisationService.
+	 *
+	 * @param ContainerInterface $container The container.
+	 *
+	 * @return OrganisationUserServices
+	 */
+	private static function buildOrganisationUserServices(ContainerInterface $container): OrganisationUserServices {
+		return new OrganisationUserServices(
+			userSession: $container->get('OCP\IUserSession'),
+			session: $container->get('OCP\ISession'),
+			groupManager: $container->get('OCP\IGroupManager'),
+			userManager: $container->get('OCP\IUserManager')
+		);
+	}//end buildOrganisationUserServices()
+
+	/**
+	 * Build the configuration and logging services of the OrganisationService.
+	 *
+	 * @param ContainerInterface $container The container.
+	 *
+	 * @return OrganisationPlatformServices
+	 */
+	private static function buildOrganisationPlatformServices(ContainerInterface $container): OrganisationPlatformServices {
+		return new OrganisationPlatformServices(
+			config: $container->get('OCP\IConfig'),
+			appConfig: $container->get('OCP\IAppConfig'),
+			logger: $container->get('Psr\Log\LoggerInterface'),
+			settingsService: null
+		);
+	}//end buildOrganisationPlatformServices()
 
 	/**
 	 * Build the CacheHandler service.

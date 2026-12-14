@@ -32,6 +32,7 @@ use OCA\OpenRegister\Service\RedactionPolicy\PolicyIndex;
 use OCA\OpenRegister\Service\RedactionPolicy\PolicyIndexCache;
 use OCA\OpenRegister\Service\RedactionPolicy\PolicyMatch;
 use OCA\OpenRegister\Service\RedactionPolicy\TermRule;
+use OCA\OpenRegister\Service\RedactionPolicy\TermDetection;
 use OCA\OpenRegister\Service\RedactionPolicy\TermRuleMatcher;
 use OCA\OpenRegister\Service\RedactionPolicy\TermRuleSourceInterface;
 use OCA\OpenRegister\Service\RedactionPolicy\TextFolder;
@@ -44,6 +45,7 @@ use Psr\Clock\ClockInterface;
 #[CoversClass(PolicyIndex::class)]
 #[CoversClass(PolicyIndexCache::class)]
 #[CoversClass(PolicyMatch::class)]
+#[CoversClass(TermDetection::class)]
 #[CoversClass(TextFolder::class)]
 final class TermRuleMatcherTest extends TestCase {
 
@@ -74,41 +76,41 @@ final class TermRuleMatcherTest extends TestCase {
 	public function testExactDoesNotMatchVariants(): void {
 		$index = self::index([self::rule('a', 'never', 'exact', 'Gemeente Voorbeeldstad', ['entityType' => 'ORGANIZATION'])]);
 
-		$match = $this->matcher->match($index, 'Gemeente Voorbeeldstad', 'ORGANIZATION');
+		$match = $this->matcher->match($index, new TermDetection('Gemeente Voorbeeldstad', 'ORGANIZATION'));
 		$this->assertSame('a', $match->rule->uuid);
 		$this->assertSame(PolicyMatch::DECISION_RELEASE, $match->decision());
 
-		$this->assertNull($this->matcher->match($index, 'gemeente voorbeeldstad', 'ORGANIZATION'));
-		$this->assertNull($this->matcher->match($index, 'Gemeente Voorbeeldstad ', 'ORGANIZATION'));
-		$this->assertNull($this->matcher->match($index, 'Gemeente Voorbeeldstad', 'PERSON'), 'another entity type');
+		$this->assertNull($this->matcher->match($index, new TermDetection('gemeente voorbeeldstad', 'ORGANIZATION')));
+		$this->assertNull($this->matcher->match($index, new TermDetection('Gemeente Voorbeeldstad ', 'ORGANIZATION')));
+		$this->assertNull($this->matcher->match($index, new TermDetection('Gemeente Voorbeeldstad', 'PERSON')), 'another entity type');
 	}
 
 	public function testNormalizedFoldsCaseAndAccents(): void {
 		$index = self::index([self::rule('a', 'always', 'normalized', 'beschermde getuige a')]);
 
-		$this->assertSame(PolicyMatch::DECISION_REDACT, $this->matcher->match($index, 'Beschermde Getuige A', 'PERSON')->decision());
-		$this->assertNotNull($this->matcher->match($index, ' BESCHERMDE GETUIGE A ', 'OTHER'));
+		$this->assertSame(PolicyMatch::DECISION_REDACT, $this->matcher->match($index, new TermDetection('Beschermde Getuige A', 'PERSON'))->decision());
+		$this->assertNotNull($this->matcher->match($index, new TermDetection(' BESCHERMDE GETUIGE A ', 'OTHER')));
 
 		$accented = self::index([self::rule('b', 'always', 'normalized', 'Zoë Müller')]);
-		$this->assertNotNull($this->matcher->match($accented, 'ZOË MÜLLER', 'PERSON'));
+		$this->assertNotNull($this->matcher->match($accented, new TermDetection('ZOË MÜLLER', 'PERSON')));
 		if (class_exists(\Transliterator::class) === true) {
 			// Accents fold with intl; without it only case does.
-			$this->assertNotNull($this->matcher->match($accented, 'zoe muller', 'PERSON'));
+			$this->assertNotNull($this->matcher->match($accented, new TermDetection('zoe muller', 'PERSON')));
 		}
 
-		$this->assertNull($this->matcher->match($accented, 'zoe mulder', 'PERSON'));
+		$this->assertNull($this->matcher->match($accented, new TermDetection('zoe mulder', 'PERSON')));
 	}
 
 	public function testBsnMatchesOnlyAResolvedBsn(): void {
 		$index = self::index([self::rule('a', 'always', 'bsn', '123456782')]);
 
-		$this->assertNotNull($this->matcher->match($index, 'whatever', 'BSN', ['bsn' => '123456782']));
-		$this->assertNull($this->matcher->match($index, '123456782', 'BSN'), 'the text alone is not a resolved bsn');
-		$this->assertNull($this->matcher->match($index, 'x', 'BSN', ['bsn' => '111222333']));
+		$this->assertNotNull($this->matcher->match($index, new TermDetection('whatever', 'BSN', ['bsn' => '123456782'])));
+		$this->assertNull($this->matcher->match($index, new TermDetection('123456782', 'BSN')), 'the text alone is not a resolved bsn');
+		$this->assertNull($this->matcher->match($index, new TermDetection('x', 'BSN', ['bsn' => '111222333'])));
 
 		$any = self::index([self::rule('b', 'always', 'kvk', '*')]);
-		$this->assertNotNull($this->matcher->match($any, 'x', 'ORGANIZATION', ['kvk' => '12345678']));
-		$this->assertNull($this->matcher->match($any, 'x', 'ORGANIZATION', ['bsn' => '123456782']));
+		$this->assertNotNull($this->matcher->match($any, new TermDetection('x', 'ORGANIZATION', ['kvk' => '12345678'])));
+		$this->assertNull($this->matcher->match($any, new TermDetection('x', 'ORGANIZATION', ['bsn' => '123456782'])));
 	}
 
 	public function testAlwaysWinsAndBothAreAudited(): void {
@@ -117,7 +119,7 @@ final class TermRuleMatcherTest extends TestCase {
 			self::rule('z-always', 'always', 'normalized', 'p. de boer', ['bases' => ['5.1.2e']]),
 		]);
 
-		$match = $this->matcher->match($index, 'P. de Boer', 'PERSON');
+		$match = $this->matcher->match($index, new TermDetection('P. de Boer', 'PERSON'));
 
 		$this->assertSame('z-always', $match->rule->uuid, 'always wins even with the higher uuid');
 		$this->assertSame(PolicyMatch::DECISION_REDACT, $match->decision());
@@ -132,7 +134,7 @@ final class TermRuleMatcherTest extends TestCase {
 			self::rule('b', 'always', 'exact', 'X'),
 		]);
 
-		$match = $this->matcher->match($index, 'X', 'PERSON');
+		$match = $this->matcher->match($index, new TermDetection('X', 'PERSON'));
 
 		$this->assertSame('a', $match->rule->uuid);
 		$this->assertSame(['a', 'b', 'c'], $match->matchedUuids());
@@ -147,10 +149,10 @@ final class TermRuleMatcherTest extends TestCase {
 			self::rule('regex', 'always', 'regex', '.*'),
 		]);
 
-		$this->assertNull($this->matcher->match($index, 'X', 'PERSON'));
+		$this->assertNull($this->matcher->match($index, new TermDetection('X', 'PERSON')));
 
 		$open = self::index([self::rule('open', 'always', 'exact', 'X', ['validFrom' => '2026-11-01', 'validUntil' => '2026-12-01'])]);
-		$this->assertSame('open', $this->matcher->match($open, 'X', 'PERSON')->rule->uuid);
+		$this->assertSame('open', $this->matcher->match($open, new TermDetection('X', 'PERSON'))->rule->uuid);
 	}
 
 	public function testARequestScopedRuleAppliesToItsRequestOnly(): void {
@@ -159,21 +161,21 @@ final class TermRuleMatcherTest extends TestCase {
 			self::rule('b', 'always', 'exact', 'P. de Boer', ['scope' => 'request']),
 		]);
 
-		$this->assertSame('a', $this->matcher->match($index, 'P. de Boer', 'PERSON', [], 'woo-2026-118')->rule->uuid);
-		$this->assertNull($this->matcher->match($index, 'P. de Boer', 'PERSON', [], 'woo-2026-119'));
-		$this->assertNull($this->matcher->match($index, 'P. de Boer', 'PERSON'));
+		$this->assertSame('a', $this->matcher->match($index, new TermDetection('P. de Boer', 'PERSON', [], 'woo-2026-118'))->rule->uuid);
+		$this->assertNull($this->matcher->match($index, new TermDetection('P. de Boer', 'PERSON', [], 'woo-2026-119')));
+		$this->assertNull($this->matcher->match($index, new TermDetection('P. de Boer', 'PERSON')));
 	}
 
 	public function testALocalOverrideSwitchesOffABaseRule(): void {
 		$base     = ['@self' => ['uuid' => 'a', 'slug' => 'base-x'], 'layer' => 'base'] + self::rule('a', 'always', 'exact', 'X');
 		$override = ['@self' => ['uuid' => 'b'], 'layer' => 'local', 'overrides' => 'base-x', 'active' => false];
 
-		$this->assertNotNull($this->matcher->match(self::index([$base]), 'X', 'PERSON'));
-		$this->assertNull($this->matcher->match(self::index([$base, $override]), 'X', 'PERSON'));
+		$this->assertNotNull($this->matcher->match(self::index([$base]), new TermDetection('X', 'PERSON')));
+		$this->assertNull($this->matcher->match(self::index([$base, $override]), new TermDetection('X', 'PERSON')));
 
 		// A base object cannot switch another base object off.
 		$baseOverride = ['layer' => 'base'] + $override;
-		$this->assertNotNull($this->matcher->match(self::index([$base, $baseOverride]), 'X', 'PERSON'));
+		$this->assertNotNull($this->matcher->match(self::index([$base, $baseOverride]), new TermDetection('X', 'PERSON')));
 	}
 
 	public function testAMissedAlwaysTermIsFoundInTheText(): void {
@@ -205,12 +207,12 @@ final class TermRuleMatcherTest extends TestCase {
 		$cache = new PolicyIndexCache($source, $clock);
 
 		for ($entity = 0; $entity < 50; $entity++) {
-			$this->assertNotNull($this->matcher->match($cache->index(), 'X', 'PERSON'));
+			$this->assertNotNull($this->matcher->match($cache->index(), new TermDetection('X', 'PERSON')));
 		}
 
 		// A change to a termRule invalidates the index: the next run reads once more.
 		$cache->invalidate();
-		$this->assertNotNull($this->matcher->match($cache->index(), 'X', 'PERSON'));
+		$this->assertNotNull($this->matcher->match($cache->index(), new TermDetection('X', 'PERSON')));
 		$this->assertSame($cache->index(), $cache->index());
 	}
 }

@@ -20,10 +20,12 @@ declare(strict_types=1);
 namespace OCA\OpenRegister\Tests\Unit\Db;
 
 use OCA\OpenRegister\Db\OrganisationMapper;
+use OCA\OpenRegister\Db\RegisterListing;
 use OCA\OpenRegister\Db\RegisterMapper;
 use OCA\OpenRegister\Db\RegisterMapperServices;
 use OCA\OpenRegister\Db\SchemaMapper;
 use OCA\OpenRegister\Db\Tenancy\TenancyServices;
+use OCA\OpenRegister\Kernel\Contracts\ListQuery;
 use OCP\EventDispatcher\IEventDispatcher;
 use OCP\IAppConfig;
 use OCP\IDBConnection;
@@ -41,12 +43,14 @@ use Psr\Log\LoggerInterface;
  * @uses   \OCA\OpenRegister\Service\OrganisationContext
  * @uses   \OCA\OpenRegister\Db\MappingMapper
  * @uses   \OCA\OpenRegister\Db\RegisterLookup
+ * @uses   \OCA\OpenRegister\Db\RegisterListing
  * @uses   \OCA\OpenRegister\Db\RegisterMapperServices
  * @uses   \OCA\OpenRegister\Db\Tenancy\OrganisationFilterOptions
  * @uses   \OCA\OpenRegister\Db\Tenancy\TenancyServices
  * @uses   \OCA\OpenRegister\Db\Tenancy\OrganisationFilterTrait
  * @uses   \OCA\OpenRegister\Db\Tenancy\TenancyIdentityTrait
  * @uses \OCA\OpenRegister\Kernel\Contracts\ListQuery
+ * @uses \OCA\OpenRegister\Db\MagicMapper\MagicCatalogueCache
  */
 final class RegisterMapperFullListMemoTest extends TestCase {
 	use RecordingQueryBuilderTrait;
@@ -71,7 +75,7 @@ final class RegisterMapperFullListMemoTest extends TestCase {
 		$this->queuedRows = [self::rows()];
 
 		$first = $mapper->findAll(_multitenancy: false);
-		$second = $mapper->findAll(_rbac: false, _multitenancy: false);
+		$second = $mapper->findAll(_multitenancy: false);
 
 		$this->assertSame(1, $this->executedQueries());
 		$this->assertSame([3, 4], self::ids($first));
@@ -92,11 +96,11 @@ final class RegisterMapperFullListMemoTest extends TestCase {
 		$mapper = $this->makeMapper();
 		$this->queuedRows = [self::rows(), self::rows(), self::rows(), self::rows(), [], self::rows()];
 
-		$mapper->findAll(limit: 5, _multitenancy: false);
-		$mapper->findAll(limit: 5, _multitenancy: false);
-		$mapper->findAll(offset: 2, _multitenancy: false);
+		$mapper->findListed(new RegisterListing(query: new ListQuery(limit: 5, offset: 0), multitenancy: false));
+		$mapper->findListed(new RegisterListing(query: new ListQuery(limit: 5, offset: 0), multitenancy: false));
+		$mapper->findListed(new RegisterListing(query: new ListQuery(limit: ListQuery::UNBOUNDED, offset: 2), multitenancy: false));
 		$mapper->findAll(filters: ['slug' => 'three'], _multitenancy: false);
-		$mapper->findAll(searchConditions: ['slug = :s'], searchParams: ['s' => 'x'], _multitenancy: false);
+		$mapper->findListed(new RegisterListing(searchConditions: ['slug = :s'], searchParams: ['s' => 'x'], multitenancy: false));
 		$every = $mapper->findAll(_multitenancy: false);
 
 		$this->assertSame(6, $this->executedQueries());
@@ -115,6 +119,47 @@ final class RegisterMapperFullListMemoTest extends TestCase {
 		$this->assertSame([3, 4], self::ids($unscoped));
 		$this->assertSame([5], self::ids($scoped));
 	}//end testTheOrganisationScopesAreReadApart()
+
+	public function testAListingAndFindAllShareTheRememberedList(): void {
+		$mapper = $this->makeMapper();
+		$this->queuedRows = [self::rows()];
+
+		$listed = $mapper->findListed(new RegisterListing(multitenancy: false));
+		$all = $mapper->findAll(_multitenancy: false);
+
+		$this->assertSame(1, $this->executedQueries());
+		$this->assertSame([3, 4], self::ids($listed));
+		$this->assertSame([3, 4], self::ids($all));
+	}//end testAListingAndFindAllShareTheRememberedList()
+
+	public function testAFilteredFindAllRunsTheSameQueryAsItsListing(): void {
+		$mapper = $this->makeMapper();
+		$this->queuedRows = [self::rows(), self::rows()];
+
+		$mapper->findAll(filters: ['slug' => 'three'], _multitenancy: false);
+		$viaFindAll = $this->queryLog;
+		$this->queryLog = [];
+		$mapper->findListed(
+			new RegisterListing(
+				query: new ListQuery(limit: ListQuery::UNBOUNDED, offset: 0, filters: ['slug' => 'three']),
+				multitenancy: false
+			)
+		);
+
+		$this->assertSame(self::numberless($viaFindAll), self::numberless($this->queryLog));
+		$this->assertNotEmpty($viaFindAll);
+	}//end testAFilteredFindAllRunsTheSameQueryAsItsListing()
+
+	/**
+	 * The query log without the builder and placeholder numbers, which count up per query.
+	 *
+	 * @param list<string> $log The recorded calls.
+	 *
+	 * @return list<string> The same calls, numberless.
+	 */
+	private static function numberless(array $log): array {
+		return array_map(static fn (string $line): string => (string) preg_replace(['/^#\d+/', '/:p\d+/'], ['#', ':p'], $line), $log);
+	}//end numberless()
 
 	public function testClearingARegisterReadsTheListAgain(): void {
 		$mapper = $this->makeMapper();

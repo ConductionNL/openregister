@@ -43,11 +43,7 @@ interface McpToolCallerInterface {
 	/**
 	 * Call one tool.
 	 *
-	 * @param string               $serverUrl    The MCP endpoint (http or https).
-	 * @param string               $toolName     The tool to call.
-	 * @param array<string, mixed> $arguments    The tool's arguments.
-	 * @param string|null          $credentialId A credential broker credential that authenticates the call, or null for none.
-	 * @param string|null          $actingUserId The user the credential resolves as when no session exists.
+	 * @param McpToolCall $call The server, the credential it is called with, the tool and its arguments.
 	 *
 	 * @return array{content: list<mixed>, structuredContent: mixed, isError: bool} The tool's result.
 	 *
@@ -55,11 +51,5 @@ interface McpToolCallerInterface {
 	 *
 	 * @spec openspec/specs/flow-mcp/spec.md#requirement-a-flow-step-calls-a-tool-on-an-external-mcp-server-req-fmcp-002
 	 */
-	public function callTool(
-		string $serverUrl,
-		string $toolName,
-		array $arguments,
-		?string $credentialId=null,
-		?string $actingUserId=null,
-	): array;
+	public function callTool(McpToolCall $call): array;
 }//end interface
