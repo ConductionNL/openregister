@@ -79,6 +79,7 @@ class ErrorMessageTranslationMiddlewareTest extends TestCase {
 
 				$nl = [
 					'You may not change this object.' => 'Je mag dit object niet wijzigen.',
+					'The audit sink status requires the admin group' => 'De status van de auditbestemming vraagt de beheerdersgroep',
 					'A subject needs uuid, register and schema.' => 'Een subject heeft uuid, register en schema nodig.',
 					'You are not among the readers of this survey' => 'Je hoort niet bij de lezers van deze enquête',
 					'Objects must be in the same register' => 'Objecten moeten in hetzelfde register staan',
@@ -3427,6 +3428,47 @@ class ErrorMessageTranslationMiddlewareTest extends TestCase {
 			}
 		}
 	}//end testTheUrnExportAndUploadRefusalsAreInEveryCatalogue()
+
+	/**
+	 * The 403 AuditSinkController answers a non-admin reads Dutch through the middleware (#1904).
+	 *
+	 * @return void
+	 */
+	public function testAnAuditSinkRefusalIsTranslated(): void {
+		$out = $this->middleware()->afterController(null, 'x', new JSONResponse(['error' => 'The audit sink status requires the admin group'], 403));
+		$this->assertSame('De status van de auditbestemming vraagt de beheerdersgroep', $out->getData()['error']);
+	}//end testAnAuditSinkRefusalIsTranslated()
+
+	/**
+	 * The audit sink, instance set, disclosure contact, registry subscription, survivorship,
+	 * breaker and selectielijst refusals (4xx) are keys in every backend locale, translated
+	 * everywhere but English (#1904).
+	 *
+	 * @return void
+	 */
+	public function testTheAdminBreakerAndSelectielijstRefusalsAreInEveryCatalogue(): void {
+		$keys  = [
+			'The audit sink status requires the admin group',
+			'Only administrators may serialise or load an instance set',
+			'No responsible disclosure contact is administered on this instance.',
+			'No object is subscribed to this registry/identity.',
+			'An "attribute" is required.',
+			'No breaker with that key.',
+			'Not a selectielijst URL this server resolves',
+			'The selectielijst row could not be read',
+		];
+		$files = glob(__DIR__ . '/../../../l10n/*.json');
+		$this->assertCount(37, $files);
+		foreach ($files as $file) {
+			$translations = json_decode((string)file_get_contents($file), true)['translations'];
+			foreach ($keys as $key) {
+				$this->assertArrayHasKey($key, $translations, basename($file));
+				if (basename($file) !== 'en.json') {
+					$this->assertNotSame($key, $translations[$key], basename($file) . ': ' . $key);
+				}
+			}
+		}
+	}//end testTheAdminBreakerAndSelectielijstRefusalsAreInEveryCatalogue()
 
 	/**
 	 * The 400 FlowNodeRunController returns for an incomplete subject reads Dutch (#1904).
