@@ -539,4 +539,5 @@
 2026-12-14T09:49:05Z cc-3 start
 2026-12-14T09:50:45Z cc-3 end merge-a VERIFIED integriq#4837 #4838 #4839
 2026-12-14T09:56:02Z cc-4 start
+2026-12-14T10:03:23Z cc-1 end cov-pw-pipelinq-2 pipelinq#5215 #5216 opened, 7 scenarios, merge denied by classifier
 2026-12-14T10:03:02Z cc-5 start
