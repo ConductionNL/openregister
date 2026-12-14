@@ -716,3 +716,5 @@
 2026-12-14T16:10:06Z cc-6 start
 2026-12-14T16:10:28Z cc-6 end env-wizard-example-sets-b finished: stackiq#2732 keepiq#2239 integriq#4851 open, thematiq+opencatalogi need none
 2026-12-14T16:10:48Z cc-6 idle after env-wizard-example-sets-b finished (dossiq-n1 re-waited, only coverage/triage lanes left)
+2026-12-14T16:17:07Z cc-7 start
+2026-12-14T16:23:59Z cc-8 start

@@ -1,1 +1,1 @@
-2026-12-14T10:14:00Z cb-3 planninq: public-share (+4 scenarios, #1624), project-delivery list terms (+2, #1625), failed read (+1, #1626); 438->446 covered by gate-19 est., all mutation-checked and merged
+2026-12-14T16:19:23Z cb-3 planninq: +6 scenarios in 4 PRs merged to feature/test-coverage (#1630 backlog sort, #1631 due-soonest, #1632 capacity by project x3, #1633 dependency move/delete x2); gate-19 74.3%->~75% est, all mutation-checked
