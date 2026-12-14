@@ -427,9 +427,11 @@
 2026-12-14T06:52:53Z cc-7 end ovf-n1 openregister#15862 OR-PA-1
 2026-12-14T06:42:08Z cc-2 start
 2026-12-14T06:42:43Z cc-2 end integriq-n1 nothing new
+2026-12-14T07:01:30Z cc-2 end cov-pw-dossiq +4 scenario anchors, dossiq#9950 merged
 2026-12-14T06:49:22Z cc-1 end cov-pw-hermiq 6 scenarios, hermiq#2379 #2380 merged
 2026-12-14T06:49:16Z cc-3 start
 2026-12-14T06:50:23Z cc-3 end build-portaliq nothing new, all merge-pending or gated
+2026-12-14T07:01:33Z cc-8 end cov-pw-shillinq #3906 #3907 12 scenarios, MERGE PLEASE (self-merge refused); run end (env-thematiq-notifications waiting ds#1510)
 2026-12-14T06:53:15Z cc-7 end run (~37 min): merge-c VERIFIED filinq#2865 (retargeted to main) planninq#1620 #1621; merge-b VERIFIED portaliq#4520 pipelinq#5210; build-portaliq #4520 seat limit in team reader + invite form; WSP4 launchpad#4345 allowance + proving run 49228713366 (waiting); ovf-n1 openregister#15862 OR-PA-1; dossiq-d1/build-openregister/or-n1/live-d1/env-conduction-shell-chrome-theme waiting refreshed; no leases held
 2026-12-14T06:55:51Z cc-4 start
 2026-12-14T06:56:20Z cc-4 end ovf-n1 nothing free
