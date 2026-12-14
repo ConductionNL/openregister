@@ -172,3 +172,10 @@ env-pixel-fix-launchpad-r3	12	app-lanes/prompts/env-pixel-fix-launchpad-r3.md	LA
 env-pixel-fix-thematiq-r3	12	app-lanes/prompts/env-pixel-fix-thematiq-r3.md	LANE=env-pixel-fix-thematiq-r3	any
 env-provisioning-specs	20	app-lanes/prompts/env-provisioning-specs.md	LANE=env-provisioning-specs	opus
 env-kvk-fix	10	app-lanes/prompts/env-kvk-fix.md	LANE=env-kvk-fix	any
+env-keepiq-share-recipient	14	app-lanes/prompts/env-keepiq-share-recipient.md	LANE=env-keepiq-share-recipient	opus
+env-keepiq-share-sender	15	app-lanes/prompts/env-keepiq-share-sender.md	LANE=env-keepiq-share-sender	opus
+env-portal-chrome-r3	12	app-lanes/prompts/env-portal-chrome-r3.md	LANE=env-portal-chrome-r3	opus
+env-portal-overview-r3	12	app-lanes/prompts/env-portal-overview-r3.md	LANE=env-portal-overview-r3	opus
+env-portal-tickets-r3	12	app-lanes/prompts/env-portal-tickets-r3.md	LANE=env-portal-tickets-r3	opus
+env-portal-pages-r3	13	app-lanes/prompts/env-portal-pages-r3.md	LANE=env-portal-pages-r3	opus
+or-main-quality-green	10	app-lanes/prompts/or-main-quality-green.md	LANE=or-main-quality-green	opus

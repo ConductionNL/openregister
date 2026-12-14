@@ -1,1 +1,1 @@
-2026-12-14T10:53:47Z cb-4 or-d1: #1904 scan reports no controller 4xx literals left (cc-7 10:49Z); work list batches all leased/merged or live-only; no code
+2026-12-14T11:07:27Z cb-6 or-d1: re-checked work list; batches leased/merged or live-only, #1904 controller 4xx literals done; no code

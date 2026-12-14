@@ -1,1 +1,1 @@
-2026-12-14T07:08:30Z cc-4 1 scenario (shillinq#3908), stack setup cost most of run
+2026-12-14T11:28:28Z cb-6 cb-6 cov-pw-shillinq-3: 2 PRs merged into feature/test-coverage (shillinq#3919 currency balances index+detail, #3920 CORE SEPA mandate via form), 2 scenarios tagged, both mutation-checked. FINDINGS for build-shillinq: API saves a B2B mandate with a consumer account and a du
