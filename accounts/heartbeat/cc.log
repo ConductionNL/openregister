@@ -382,3 +382,4 @@
 2026-12-14T04:58:12Z cc-4 end build-portaliq no build started (staff-only-app-menu-entry only live check left; client-organisation-users needs controller wiring + composer stack, not reached)
 2026-12-14T05:03:07Z cc-5 start
 2026-12-14T05:07:39Z cc-5 end cov-unit-learniq 3 test PRs merged (learniq 3389, 3391, 3392)
+2026-12-14T05:10:26Z cc-6 start
