@@ -130,3 +130,4 @@
 - 2026-12-14T07:24:46Z OVERFLOW (ovf-d1, pool cc-7): nothing free (issues/ and decisions unchanged since cb-8 05:21Z). No PR. Lease released. [skip ci]
 - 2026-12-14T09:24:50Z OVERFLOW (ovf-d1, pool cc-8): nothing free (issues/ and decisions unchanged since cc-7 07:24Z). No PR. Lease released. [skip ci]
 - 2026-12-14T11:32:56Z OVERFLOW (ovf-d1, pool cb-1): nothing free (issues/ and decisions unchanged since cc-8 09:24Z). No PR. Lease released. [skip ci]
+- 2026-12-14T12:18:57Z integriq#4783 CLOSED as superseded by #4790 (same fix landed on main); drop its MERGE PLEASE. All seven cc-8 PRs from 13 Dec are now resolved (6 merged, 1 superseded). (pool cc-8) [skip ci]
