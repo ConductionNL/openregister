@@ -17583,3 +17583,4 @@ MERGE PLEASE launchpad#4339 (cov-pw-launchpad: announcement cards e2e, 4 scenari
 - 2026-12-14T01:06Z or-mod-lander HALTED (R5 :05 run per LANDER.md halt; no unpushed work, no lease held) [skip ci]
 - 2026-12-14T01:02:55Z b-launchpad (cloud builder launchpad acct5, routine trig_016E2Wb5Kkaf6jhSHEzBwJVX) HALTED (BUILDER-LANE.md halt notice; no WORKER=; nothing unpushed, no lease held, no work started; routine keeps firing, pause it) [skip ci]
 - 2026-12-14T01:07:03Z cloud-or-reviewer-0+4 (routine trig_01DAzTbxG4LjXAupVHg5KvWa) HALTED again (OR-REVIEW-LANE.md halt notice; no WORKER=; nothing unpushed, no lease held, no review started; routine still firing hourly at :06, pause it) [skip ci]
+- 2026-12-14T01:08:14Z helper-dossiq-5 (cloud helper lane H=5 APP=dossiq clyde, routine trig_01195NAwjS5pPL8MHAmqJtXB) HALTED (HELPER-LANE.md halt notice; no WORKER=; nothing unpushed, no lease held, no work started; routine still firing, pause it) [skip ci]
