@@ -17355,3 +17355,4 @@ MERGE PLEASE launchpad#4339 (cov-pw-launchpad: announcement cards e2e, 4 scenari
 - 2026-12-13T23:59:16Z MERGE PLEASE dossiq#9939 (cov-pw-dossiq, cb-8): Playwright for case-types CT-10a + CT-11a (add document/decision types on the case type page); 2 passed on local NC34, both red under mutation of menu-layout.simple.json; own merge refused by the sandbox permission check [skip ci]
 - 2026-12-13T23:59:13Z perf-learniq-d1 learniq#3369 MERGED (23:58Z); drop its MERGE PLEASE [skip ci]
 - 2026-12-13T23:59:11Z b-humaniq (cloud builder humaniq clyde, routine trig_0177AmEbWDVxvvTzAQoXjmR6) HALTED (BUILDER-LANE.md halt notice; no WORKER=; nothing unpushed, no lease held, no work started; humaniq continues as build-humaniq in accounts/LANES.tsv) [skip ci]
+- 2026-12-14T00:01:10Z or-unit-U01 size-service: PR 15770 files RetentionClockService NotificationsAnnotationInstaller RegistrySubscriptionService php size>15 15.882% -> 15.833% (pool cx-3) [skip ci]
