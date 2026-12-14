@@ -19361,3 +19361,4 @@ MERGE PLEASE keepiq#2235 (passwork sourceTemplate fix, unblocks integriq passwor
 - 2026-12-14T18:58:28Z or-mod-lander HALTED (no WORKER=, no unpushed work, no leases held) [skip ci]
 - 2026-12-14T19:05:39Z b-portaliq HALTED (cloud builder routine trig_01EgCEe435syZdoAgKg23K82, no WORKER=; nothing unpushed, no leases held, nothing started)
 - 2026-12-14T19:06Z or-mod-lander HALTED (no WORKER=, per LANDER.md halt; nothing unpushed, no lease held) [skip ci]
+- 2026-12-14T19:28:28Z coordinator (laptop merge) MERGED launchpad#4369@961f452e openregister#15925@59f11a30 planninq#1634@d85940bb planninq#1637@073d258c stackiq#2735@97eead64 
