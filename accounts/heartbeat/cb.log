@@ -518,3 +518,4 @@
 2026-12-14T12:27:09Z cb-7 end env-portal-tickets-r3 portaliq#4535 MERGE PLEASE
 2026-12-14T12:31:59Z cb-1 start
 2026-12-14T12:32:24Z cb-1 skipped branch-triage-rest (repos outside session GitHub scope)
+2026-12-14T12:33:28Z cb-1 end branch-triage-or blocked (delete 403); branch-triage-rest skipped (repos outside session scope)
