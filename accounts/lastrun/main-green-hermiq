@@ -1,1 +1,1 @@
-2026-12-14T23:41:46Z cb-2 hermiq#2400 gate-46 (65 anchor findings from 18 targets, reproduced locally with check_spec_anchors.py, now 0) MERGE PLEASE; left gate-7/23/26/57/58?/60, Newman, Playwright
+2026-12-14T23:48:18Z cb-7 gate-57 dispatchAsync analysed (redundant wrapper; tests to retarget first), gate-60 clean; no PR
