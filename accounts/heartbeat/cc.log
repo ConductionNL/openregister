@@ -241,6 +241,7 @@
 2026-12-13T23:49:04Z cc-3 start
 2026-12-13T23:56:03Z cc-4 start
 2026-12-14T00:03:00Z cc-5 start
+2026-12-14T00:10:56Z cc-5 end cov-pw-openregister-3 #15774 2 scenarios, merge pending
 2026-12-14T00:03:31Z cc-3 end cov-pw-learniq 3 gradebook scenarios, learniq#3372 MERGE PLEASE
 2026-12-14T00:11:16Z cc-4 end cov-pw-integriq 5 scenarios, integriq#4823 open, merge refused
 2026-12-14T00:10:03Z cc-6 start
