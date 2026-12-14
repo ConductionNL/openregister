@@ -1,5 +1,8 @@
 {
     "translations": {
+        "A deny names a verb such as \"read\" for each list of principals": "A tiltás minden résztvevőlistához egy műveletet nevez meg, például \"read\"",
+        "The deny of \"%s\" reaches the owner through \"%s\": a record keeps the person who manages it. Deny the groups or accounts to keep out instead.": "A(z) \"%s\" tiltása a(z) \"%s\" révén a tulajdonost is érinti: egy rekord megtartja az őt kezelő személyt. Ehelyett a kizárandó csoportokat vagy fiókokat tiltsa.",
+        "Could not read that expiry date": "Ez a lejárati dátum nem olvasható",
         "A service account needs a name.": "A szolgáltatásfióknak név kell.",
         "A service account needs an owner group.": "A szolgáltatásfióknak tulajdonoscsoport kell.",
         "A service account needs a contact name.": "A szolgáltatásfióknak kapcsolattartó neve kell.",

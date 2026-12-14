@@ -1,5 +1,8 @@
 {
     "translations": {
+        "A deny names a verb such as \"read\" for each list of principals": "Een weigering noemt per lijst met principals een handeling zoals \"read\"",
+        "The deny of \"%s\" reaches the owner through \"%s\": a record keeps the person who manages it. Deny the groups or accounts to keep out instead.": "De weigering van \"%s\" raakt de eigenaar via \"%s\": een record behoudt de persoon die het beheert. Weiger in plaats daarvan de groepen of accounts die buiten moeten blijven.",
+        "Could not read that expiry date": "Die vervaldatum kon niet worden gelezen",
         "A service account needs a name.": "Een serviceaccount heeft een naam nodig.",
         "A service account needs an owner group.": "Een serviceaccount heeft een eigenaarsgroep nodig.",
         "A service account needs a contact name.": "Een serviceaccount heeft een contactnaam nodig.",

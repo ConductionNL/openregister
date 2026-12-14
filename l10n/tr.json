@@ -1,5 +1,8 @@
 {
     "translations": {
+        "A deny names a verb such as \"read\" for each list of principals": "Bir engelleme, her özne listesi için \"read\" gibi bir eylem belirtir",
+        "The deny of \"%s\" reaches the owner through \"%s\": a record keeps the person who manages it. Deny the groups or accounts to keep out instead.": "\"%s\" engellemesi \"%s\" üzerinden sahibe ulaşıyor: bir kayıt onu yöneten kişiyi tutar. Bunun yerine dışarıda tutulacak grupları veya hesapları engelleyin.",
+        "Could not read that expiry date": "Bu son kullanma tarihi okunamadı",
         "A service account needs a name.": "Bir hizmet hesabının adı olmalıdır.",
         "A service account needs an owner group.": "Bir hizmet hesabının sahip grubu olmalıdır.",
         "A service account needs a contact name.": "Bir hizmet hesabının iletişim kişisi adı olmalıdır.",

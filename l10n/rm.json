@@ -1,5 +1,8 @@
 {
     "translations": {
+        "A deny names a verb such as \"read\" for each list of principals": "In scumond numna per mintga glista da principals ina acziun sco \"read\"",
+        "The deny of \"%s\" reaches the owner through \"%s\": a record keeps the person who manages it. Deny the groups or accounts to keep out instead.": "Il scumond da \"%s\" tanscha il possessur via \"%s\": in register mantegna la persuna che l'administrescha. Scumandai empè las gruppas u ils contos che duain restar dadora.",
+        "Could not read that expiry date": "I n'è betg stà pussaivel da leger quella data da scadenza",
         "A service account needs a name.": "In conto da servetsch dovra in num.",
         "A service account needs an owner group.": "In conto da servetsch dovra ina gruppa da possessur.",
         "A service account needs a contact name.": "In conto da servetsch dovra in num da contact.",

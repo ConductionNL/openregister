@@ -1,5 +1,8 @@
 {
     "translations": {
+        "A deny names a verb such as \"read\" for each list of principals": "Aizliegums katram subjektu sarakstam nosauc darbību, piemēram, \"read\"",
+        "The deny of \"%s\" reaches the owner through \"%s\": a record keeps the person who manages it. Deny the groups or accounts to keep out instead.": "\"%s\" aizliegums caur \"%s\" skar īpašnieku: ieraksts patur personu, kas to pārvalda. Tā vietā aizliedz grupas vai kontus, kas jātur ārpusē.",
+        "Could not read that expiry date": "Šo derīguma beigu datumu nevarēja nolasīt",
         "A service account needs a name.": "Pakalpojuma kontam vajag nosaukumu.",
         "A service account needs an owner group.": "Pakalpojuma kontam vajag īpašnieku grupu.",
         "A service account needs a contact name.": "Pakalpojuma kontam vajag kontaktpersonas vārdu.",

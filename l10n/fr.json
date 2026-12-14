@@ -1,5 +1,8 @@
 {
     "translations": {
+        "A deny names a verb such as \"read\" for each list of principals": "Un refus nomme une action telle que \"read\" pour chaque liste de principaux",
+        "The deny of \"%s\" reaches the owner through \"%s\": a record keeps the person who manages it. Deny the groups or accounts to keep out instead.": "Le refus de \"%s\" atteint le propriétaire via \"%s\" : un enregistrement conserve la personne qui le gère. Refusez plutôt les groupes ou comptes à tenir à l'écart.",
+        "Could not read that expiry date": "Impossible de lire cette date d'expiration",
         "A service account needs a name.": "Un compte de service doit avoir un nom.",
         "A service account needs an owner group.": "Un compte de service doit avoir un groupe propriétaire.",
         "A service account needs a contact name.": "Un compte de service doit avoir un nom de contact.",

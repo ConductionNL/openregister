@@ -1,5 +1,8 @@
 {
     "translations": {
+        "A deny names a verb such as \"read\" for each list of principals": "Et afslag angiver en handling som \"read\" for hver liste over principaler",
+        "The deny of \"%s\" reaches the owner through \"%s\": a record keeps the person who manages it. Deny the groups or accounts to keep out instead.": "Afslaget for \"%s\" rammer ejeren via \"%s\": en post beholder den person, der administrerer den. Afvis i stedet de grupper eller konti, der skal holdes ude.",
+        "Could not read that expiry date": "Udløbsdatoen kunne ikke læses",
         "A service account needs a name.": "En servicekonto skal have et navn.",
         "A service account needs an owner group.": "En servicekonto skal have en ejergruppe.",
         "A service account needs a contact name.": "En servicekonto skal have et kontaktnavn.",

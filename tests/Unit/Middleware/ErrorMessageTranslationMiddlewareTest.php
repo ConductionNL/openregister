@@ -4489,4 +4489,50 @@ class ErrorMessageTranslationMiddlewareTest extends TestCase {
 		}
 	}//end testTheServiceAccountIdentifierMigrationAndSearchConfigRefusalsAreTranslatedEverywhere()
 
+	/**
+	 * The object deny-list 400s and the link-expiry 400 the sharing endpoint answers in `message` read in the Dutch
+	 * catalogue's words with their values in place, and each is translated in every backend locale but English (#1904).
+	 *
+	 * @return void
+	 */
+	public function testTheDenyListAndLinkExpiryRefusalsAreTranslatedEverywhere(): void {
+		$nl   = json_decode((string)file_get_contents(__DIR__ . '/../../../l10n/nl.json'), true)['translations'];
+		$l10n = $this->createMock(IL10N::class);
+		$l10n->method('t')->willReturnCallback(
+			static fn (string $text, array $parameters=[]): string => vsprintf(($nl[$text] ?? $text), $parameters)
+		);
+		$middleware = new ErrorMessageTranslationMiddleware(l10n: $l10n);
+
+		$cases = [
+			['A deny names a verb such as "read" for each list of principals', []],
+			['The deny of "%s" must be a list of principals', ['read']],
+			['The deny of "%s" names a principal that is not a name', ['update']],
+			['The deny of "%s" reaches the owner through "%s": a record keeps the person who manages it. Deny the groups or accounts to keep out instead.', ['read', 'behandelaars']],
+			['Could not read that expiry date', []],
+		];
+		foreach ($cases as [$key, $values]) {
+			$sent = vsprintf($key, $values);
+			$out  = $middleware->afterController(null, 'x', new JSONResponse(['message' => $sent], 400));
+			$this->assertSame(vsprintf($nl[$key], $values), $out->getData()['message'], $key);
+			$this->assertNotSame($sent, $out->getData()['message'], $key);
+		}
+
+		$files = glob(__DIR__ . '/../../../l10n/*.json');
+		$this->assertCount(37, $files);
+		foreach (array_column($cases, 0) as $key) {
+			if (str_contains($key, '%s') === true) {
+				$this->assertContains($key, ErrorMessageTranslationMiddleware::TEMPLATES, $key);
+			}
+
+			foreach ($files as $file) {
+				$translations = json_decode((string)file_get_contents($file), true)['translations'];
+				$this->assertArrayHasKey($key, $translations, basename($file));
+				if (basename($file) !== 'en.json') {
+					$this->assertNotSame($key, $translations[$key], basename($file));
+					$this->assertSame(substr_count($key, '%s'), substr_count($translations[$key], '%s'), basename($file));
+				}
+			}
+		}
+	}//end testTheDenyListAndLinkExpiryRefusalsAreTranslatedEverywhere()
+
 }//end class
