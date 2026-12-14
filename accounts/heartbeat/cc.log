@@ -530,6 +530,7 @@
 2026-12-14T09:39:11Z cc-8 end perf-portaliq-n1 CHECK nothing new
 2026-12-14T09:39:23Z cc-8 end perf-learniq-d1+perf-stackiq-n1 CHECK nothing new
 2026-12-14T09:39:41Z cc-8 restored cc-7's live cov-pw-integriq lease (cc-8 overwrote it by mistake at 09:41Z; no work done under it)
+2026-12-14T10:03:25Z cc-8 end cov-pw-openregister openregister#15896 +5 scenarios
 2026-12-14T09:42:17Z cc-7 end cov-pw-integriq integriq#4839 +2 scenarios MERGE PLEASE
 2026-12-14T09:42:12Z cc-2 start
 2026-12-14T09:53:08Z cc-2 end cov-pw-pipelinq stack up, 3 scenarios checked, none coverable honestly (spec/app mismatch); see lastrun
@@ -539,3 +540,6 @@
 2026-12-14T09:50:45Z cc-3 end merge-a VERIFIED integriq#4837 #4838 #4839
 2026-12-14T09:56:02Z cc-4 start
 2026-12-14T10:10:26Z cc-4 end cov-pw-larpinq PR larpinq#1325 open, merge queued
+2026-12-14T10:03:23Z cc-1 end cov-pw-pipelinq-2 pipelinq#5215 #5216 opened, 7 scenarios, merge denied by classifier
+2026-12-14T10:03:02Z cc-5 start
+2026-12-14T10:10:06Z cc-6 start

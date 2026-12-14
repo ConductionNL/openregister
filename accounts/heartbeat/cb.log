@@ -432,3 +432,8 @@
 2026-12-14T09:52:51Z cb-4 start
 2026-12-14T09:53:23Z cb-4 end live-n1 nothing to do, waiting
 2026-12-14T09:54:52Z cb-8 end or-d1 openregister#15892 #15893 #15894 MERGED
+2026-12-14T09:59:54Z cb-5 start
+2026-12-14T10:00:19Z cb-5 end dossiq-n1 own scope empty
+2026-12-14T10:00:23Z cb-5 idle (all lanes waiting or leased; build-decidiq/learniq tag check needs repo access not attached)
+2026-12-14T10:01:08Z cb-8 end or-d1 openregister#15895 MERGED; run done (#15892 #15893 #15894 #15895)
+2026-12-14T10:06:53Z cb-6 start
