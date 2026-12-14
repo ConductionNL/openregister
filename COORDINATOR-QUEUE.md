@@ -19486,3 +19486,4 @@ MERGE PLEASE keepiq#2235 (passwork sourceTemplate fix, unblocks integriq passwor
 - 2026-12-14T20:52:15Z or-mod-builder B6 HALTED: no WORKER= in routine prompt (trig_01HFs9CAKfC8rJsMnP5wBiWx); no leases held, no unpushed work [skip ci]
 - 2026-12-14T20:54:06Z or-unit-U15 frontend HALTED: no WORKER= in routine prompt (trig_019UXjbPt4vQZm8RDvc46qxz); no unpushed work, no leases held [skip ci]
 - 2026-12-14T20:55:29Z main-green-portaliq (pool cc-8) MERGE PLEASE ConductionNL/portaliq#4568 872fd91 (feature/fix-main-green-portaliq-journey-stub): bootstrap loads the JourneyStepInput and JourneyRunLookup stubs (identical to OR main). PHPUnit 8446 tests 0E/0F (main 3E/14F). Test bootstrap only.
+- 2026-12-14T20:58:07Z or-mod-lander R4 HALTED: no WORKER= in routine prompt (trig_018oFWZoK889yVcDTar3gXDQ); no leases held, no unpushed work, nothing landed [skip ci]
