@@ -65,6 +65,7 @@ class ErrorMessageTranslationMiddleware extends Middleware {
 	public const TEMPLATES = [
 		'Schema "%s" does not offer emergency access',
 		'Party "%s" cannot be its own parent',
+		'A draft key is lower-case letters and digits joined by single hyphens, at most %s characters.',
 		'Object "%s" is not a party: its schema declares no party model',
 		'The conversation with UUID %s does not exist',
 		'The agent with UUID %s does not exist',
@@ -226,6 +227,14 @@ class ErrorMessageTranslationMiddleware extends Middleware {
 		'Unknown trigger event "%s". The engine fires: %s.',
 		'Invalid chartType — expected one of: %s',
 		'Invalid visibility — expected one of: %s',
+		"'%s' is not a feed scope: use %s.",
+		"Verb '%s' denied: no acting identity.",
+		"Verb '%s' denied: the caller holds none of the item's authorizations.",
+		"Verb '%s' denied: no authorization is declared for this item or its plan, so only an administrator may perform it.",
+		"Item key '%s' already exists in this plan.",
+		"Result '%s' is not in the case's allowed set [%s].",
+		"The case cannot finish while required item '%s' is '%s'.",
+		"Plan item '%s' was moved concurrently out of '%s'; this transition was not applied.",
 		'_cursor pages by UUID and cannot be combined with %s',
 		...self::LOCATED_TEMPLATES,
 	];
