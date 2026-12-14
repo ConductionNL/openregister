@@ -188,7 +188,6 @@ thin-kernel-interfaces	25	app-lanes/prompts/thin-kernel-interfaces.md	LANE=thin-
 main-green-integriq	6	app-lanes/prompts/main-green.md	LANE=main-green-integriq REPO=integriq	any
 main-green-thematiq	6	app-lanes/prompts/main-green.md	LANE=main-green-thematiq REPO=thematiq	any
 main-green-portaliq	5	app-lanes/prompts/main-green.md	LANE=main-green-portaliq REPO=portaliq	any
-ci-baseline-common	4	app-lanes/prompts/ci-baseline-common.md	LANE=ci-baseline-common	opus
 ci-consolidate	8	app-lanes/prompts/ci-consolidate.md	LANE=ci-consolidate	opus
 main-green-openregister	6	app-lanes/prompts/main-green.md	LANE=main-green-openregister REPO=openregister	any
 main-green-dossiq	6	app-lanes/prompts/main-green.md	LANE=main-green-dossiq REPO=dossiq	any
@@ -207,3 +206,7 @@ main-green-launchpad	6	app-lanes/prompts/main-green.md	LANE=main-green-launchpad
 main-green-larpinq	6	app-lanes/prompts/main-green.md	LANE=main-green-larpinq REPO=larpinq	any
 main-green-planninq	6	app-lanes/prompts/main-green.md	LANE=main-green-planninq REPO=planninq	any
 main-green-versioniq	6	app-lanes/prompts/main-green.md	LANE=main-green-versioniq REPO=versioniq	any
+ci-common-composer	4	app-lanes/prompts/ci-common-composer.md	LANE=ci-common-composer	opus
+ci-common-hydra-gates	4	app-lanes/prompts/ci-common-hydra-gates.md	LANE=ci-common-hydra-gates	opus
+ci-common-additional-apps	4	app-lanes/prompts/ci-common-additional-apps.md	LANE=ci-common-additional-apps	opus
+ci-common-frontend-checks	4	app-lanes/prompts/ci-common-frontend-checks.md	LANE=ci-common-frontend-checks	opus
