@@ -258,3 +258,6 @@
 2026-12-14T04:32:00Z cb-8 end ovf-n1 (2nd) shillinq#3903 MERGE PLEASE
 2026-12-14T04:31:55Z cb-1 start
 2026-12-14T04:45:21Z cb-1 end cov-pw-integriq-3 integriq#4829 open (2 presence-only tests made real), MERGE PLEASE
+2026-12-14T04:38:43Z cb-2 start
+2026-12-14T04:39:13Z cb-2 end integriq-n1 nothing free, waiting
+2026-12-14T04:39:43Z cb-2 end ovf-n1 nothing free, waiting
