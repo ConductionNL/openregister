@@ -435,11 +435,13 @@ export default {
 							date,
 						}),
 				],
+
 				deprovisioning: [
 					'deprovisionedAt',
 					(date) =>
 						t('openregister', 'Being removed since {date}', { date }),
 				],
+
 				retained: [
 					'retainedAt',
 					(date) => t('openregister', 'Retained since {date}', { date }),

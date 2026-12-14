@@ -22,10 +22,11 @@ import { createApp } from 'vue'
 // cards: this module is part of the script Nextcloud loads on every page, and
 // a static import put the card's whole tree (NcButton, vue-router and Vue's
 // devtools layer among it) in front of every page.
-const loadCard = () =>
-	import(
+function loadCard() {
+	return import(
 		/* webpackChunkName: "external-register-card" */ './ExternalRegisterCard.vue'
 	)
+}
 const ExternalRegisterCard = lazyComponent(loadCard, 'ExternalRegisterCard')
 
 /**

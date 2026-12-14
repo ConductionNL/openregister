@@ -576,6 +576,7 @@ export default {
 					'openregister',
 					'Your Fireworks AI API key. Get one at',
 				),
+
 				href: 'https://fireworks.ai',
 				linkText: 'fireworks.ai',
 			}

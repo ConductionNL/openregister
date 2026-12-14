@@ -17,8 +17,9 @@ const manifest = JSON.parse(
 	fs.readFileSync(path.join(ROOT, 'src/manifest.json'), 'utf8'),
 )
 const page = manifest.pages.find((candidate) => candidate.id === 'exports')
-const column = (key) =>
-	page.config.columns.find((candidate) => candidate.key === key)
+function column(key) {
+	return page.config.columns.find((candidate) => candidate.key === key)
+}
 
 describe('exports area', () => {
 	it('lists the runs from the exports endpoint, which does the scoping', () => {

@@ -307,10 +307,12 @@ export default {
 					'openregister',
 					'No text in the source language.',
 				),
+
 				'target-slot-already-filled': t(
 					'openregister',
 					'Already has a text in the target language.',
 				),
+
 				'encrypted-at-rest': t(
 					'openregister',
 					'Stored encrypted, so it is not sent for translation.',

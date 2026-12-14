@@ -90,8 +90,9 @@ function mockModule(name) {
 }
 
 const computedCall = (key, ctx) => ObjectDetails.computed[key].call(ctx)
-const methodCall = (key, ctx, ...args) =>
-	ObjectDetails.methods[key].call(ctx, ...args)
+function methodCall(key, ctx, ...args) {
+	return ObjectDetails.methods[key].call(ctx, ...args)
+}
 
 /**
  * A pagination state with the given limits and current pages.

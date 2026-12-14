@@ -266,10 +266,9 @@ import {
 									{{ file.config.description || 'No description' }}
 								</p>
 								<span class="filePath">{{ file.path }}</span>
-								<!-- eslint-disable-next-line vue/no-bare-strings-in-template -- the version prefix, not prose -->
-								<span class="fileVersion"
-									>v{{ file.config.version }}</span
-								>
+								<span class="fileVersion">{{
+									'v' + file.config.version
+								}}</span>
 							</div>
 						</div>
 					</div>

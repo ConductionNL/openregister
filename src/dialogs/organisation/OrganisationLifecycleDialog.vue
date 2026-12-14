@@ -70,9 +70,11 @@ export default {
 				suspend: t('openregister', 'Suspend {organisation}?', {
 					organisation: name,
 				}),
+
 				activate: t('openregister', 'Reactivate {organisation}?', {
 					organisation: name,
 				}),
+
 				deprovision: t('openregister', 'Remove {organisation}?', {
 					organisation: name,
 				}),
@@ -90,10 +92,12 @@ export default {
 					'openregister',
 					'Members can no longer use this organisation and its API is blocked. Its data stays and it can be reactivated later.',
 				),
+
 				activate: t(
 					'openregister',
 					'Members can use this organisation and its API again.',
 				),
+
 				deprovision: t(
 					'openregister',
 					'Access ends at once and the data of the organisation is deleted when its retention period is over. This cannot be undone.',

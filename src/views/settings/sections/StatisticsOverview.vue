@@ -545,6 +545,7 @@ export default {
 					t('openregister', 'Count'),
 					t('openregister', 'Size'),
 				],
+
 				rows: TOTAL_ROWS.map((row) => this.totalRow(row)),
 			}
 		},

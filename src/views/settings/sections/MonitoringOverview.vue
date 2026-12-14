@@ -357,6 +357,7 @@ export default {
 					outcome: exceeded
 						? this.t('openregister', 'Exceeded')
 						: this.t('openregister', 'Within threshold'),
+
 					tone: exceeded ? 'bad' : 'good',
 				}
 			}

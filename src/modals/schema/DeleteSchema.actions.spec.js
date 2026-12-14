@@ -47,8 +47,11 @@ function dialog() {
 	return vm
 }
 
-const flush = () =>
-	new Promise((resolve) => jest.requireActual('timers').setImmediate(resolve))
+function flush() {
+	return new Promise((resolve) =>
+		jest.requireActual('timers').setImmediate(resolve),
+	)
+}
 
 beforeEach(() => {
 	jest.clearAllMocks()

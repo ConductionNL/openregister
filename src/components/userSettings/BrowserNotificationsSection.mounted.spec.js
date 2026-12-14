@@ -71,8 +71,9 @@ async function toggle(wrapper, on) {
 	await flushPromises()
 }
 
-const byTestId = (wrapper, id) =>
-	wrapper.find(`[data-testid="browser-notifications-${id}"]`)
+function byTestId(wrapper, id) {
+	return wrapper.find(`[data-testid="browser-notifications-${id}"]`)
+}
 
 afterEach(() => {
 	delete window.navigator.serviceWorker

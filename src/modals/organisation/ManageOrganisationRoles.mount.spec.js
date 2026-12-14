@@ -132,8 +132,9 @@ async function open() {
 
 const select = (wrapper) => wrapper.findComponent({ name: 'NcSelect' })
 const notes = (wrapper) => wrapper.findAllComponents({ name: 'NcNoteCard' })
-const chips = (wrapper) =>
-	wrapper.findAll('.role-chip .role-name').map((chip) => chip.text())
+function chips(wrapper) {
+	return wrapper.findAll('.role-chip .role-name').map((chip) => chip.text())
+}
 
 /**
  * The Save Roles button.

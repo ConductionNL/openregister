@@ -53,6 +53,7 @@ export default {
 					'openregister',
 					'e.g., lib/settings/config.json',
 				),
+
 				filePathHint: t(
 					'openregister',
 					'Path where the configuration file will be saved in the repository',

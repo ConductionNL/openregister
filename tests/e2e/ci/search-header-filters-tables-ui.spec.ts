@@ -162,10 +162,11 @@ async function apply(
 	await sent
 }
 
-const titlesWhere = (keep: (row: (typeof SUBSIDIES)[number]) => boolean): string[] =>
-	SUBSIDIES.filter(keep)
+function titlesWhere(keep: (row: (typeof SUBSIDIES)[number]) => boolean): string[] {
+	return SUBSIDIES.filter(keep)
 		.map((row) => row.title)
 		.sort()
+}
 
 test.describe.configure({ mode: 'serial' })
 

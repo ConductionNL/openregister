@@ -63,11 +63,12 @@ const TARGET = { register: 'zaken', schema: 'vergunning', id: 'v-1' }
  * @param {object} wrapper The wrapper.
  * @return {object} The button.
  */
-const save = (wrapper) =>
-	wrapper
+function save(wrapper) {
+	return wrapper
 		.findAll('button')
 		.filter((b) => b.text() === 'Save')
 		.at(0)
+}
 
 beforeEach(() => jest.resetAllMocks())
 

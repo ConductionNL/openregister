@@ -344,6 +344,7 @@ export default {
 				run: () => {
 					this.sharingFile = file
 				},
+
 				hidden: !file.objectUuid,
 			}
 		},

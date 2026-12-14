@@ -193,6 +193,7 @@ export default {
 		PhoneOutline,
 		Pound,
 	},
+
 	mixins: [mailMessageTab('loadEntities')],
 	emits: ['search'],
 

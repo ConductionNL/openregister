@@ -127,8 +127,9 @@ async function mountModal() {
  * @param {object} wrapper The wrapper.
  * @return {object}
  */
-const formProps = (wrapper) =>
-	wrapper.findComponent({ name: 'CnSchemaFormDialog' }).vm.$attrs
+function formProps(wrapper) {
+	return wrapper.findComponent({ name: 'CnSchemaFormDialog' }).vm.$attrs
+}
 
 describe('EditSchema', () => {
 	let errorSpy

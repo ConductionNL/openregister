@@ -2537,6 +2537,7 @@ export default {
 				url: generateUrl(
 					`/apps/openregister/api/objects/${registerId}/${schemaId}/${objectId}?_translations=all`,
 				),
+
 				keys,
 			}
 		},

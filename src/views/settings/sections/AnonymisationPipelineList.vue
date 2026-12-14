@@ -131,6 +131,7 @@ export default {
 					'openregister',
 					'PDF metadata sanitiser',
 				),
+
 				'docx-sanitiser': t('openregister', 'DOCX sanitiser'),
 				'odt-sanitiser': t('openregister', 'ODT sanitiser'),
 			}

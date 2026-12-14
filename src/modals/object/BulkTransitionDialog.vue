@@ -281,6 +281,7 @@ export default {
 					action: this.picked.key,
 					data: filledInputs(this.inputs, this.data),
 				},
+
 				selection: { ids: this.ids.map(String) },
 				register: Number(this.register),
 				schema: Number(this.schema),

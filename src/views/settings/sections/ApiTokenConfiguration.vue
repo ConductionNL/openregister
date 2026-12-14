@@ -538,6 +538,7 @@ export default {
 					this.t('openregister', 'GitHub token'),
 					this.t('openregister', 'GitHub personal access token'),
 				],
+
 				gitlab: [
 					this.t('openregister', 'GitLab token'),
 					this.t('openregister', 'GitLab personal access token'),

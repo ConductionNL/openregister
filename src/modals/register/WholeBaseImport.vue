@@ -700,6 +700,7 @@ export default {
 				rows: this.rows
 					.reduce((sum, row) => sum + row.rows, 0)
 					.toLocaleString(),
+
 				links: this.plan?.proposal?.relations?.length || 0,
 			}
 		},
