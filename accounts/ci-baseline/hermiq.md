@@ -18,3 +18,8 @@
 - gate-54: Session.forkedFrom.sessionId/turnId are relation-shaped uuids without $ref; needs the canonical $ref to the session/turn schema (data-shape change, next worker).
 - Next worker: gate-46 (fix the 18 TARGETS: unsynced archived requirements, as in opencatalogi#3742), gate-51 (15 titles, l10n in en+nl), then gate-7.
 - 2026-12-14T21:59:30Z cb-7: Spec Validation (validate) red on main too: tests/chat-session-start.spec.js 'Chat.vue keeps the reason on the page, next to the agent list' (startWithAgent must clear and set this.startError via sessionStartErrorMessage). Not touched by #2396. Next worker.
+
+## 2026-12-14T22:02:17Z cb-5
+- Spec Validation: hermiq#2397 re-points tests/chat-session-start.spec.js at startSession() (startWithAgent was split) and allows the new-project field between the error card and AgentSelector. MERGE PLEASE.
+- Hydra gate-51: hermiq#2398 (stacked on #2397's commit) gives the 15 register properties a title/description and adds the en/nl backend l10n entries; check_schema_property_meta.py clean. MERGE PLEASE.
+- Still open: gate-46 (18 targets), gate-7, gate-49 (false positive), gate-54 ($ref on Session.forkedFrom ids), phpmd, psalm, phpstan, Newman, Playwright.
