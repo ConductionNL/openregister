@@ -28,6 +28,26 @@ use RuntimeException;
 class ErrorMessageTranslationMiddlewareTest extends TestCase {
 
 	/**
+	 * The case plan validation and sentry refusals (#1904).
+	 *
+	 * @var list<string>
+	 */
+	private const CASE_PLAN_VALIDATION_KEYS = [
+		"%s must be an object.",
+		"%s needs a `key` of letters, digits, `_`, `.` or `-` (max 128).",
+		"%s repeats item key '%s'; keys are unique within a plan.",
+		"'%s'.repetition must be {\"max\": N} with N >= 1.",
+		"%s must be a list of group ids, `user:<uid>` or `role:<name>` entries.",
+		"%s criteria must be a list of sentries.",
+		"%s has an if-part that is not a valid expression.",
+		"%s must be an object with an on-part and/or an if-part.",
+		"%s has neither an on-part nor an if-part.",
+		"%s has an on-part without an event.",
+		"%s names plan-item event '%s' without naming the item.",
+		"%s names event '%s', which is not in the event catalog.",
+	];
+
+	/**
 	 * The refusals CaseDefinitionNode throws (#1904).
 	 *
 	 * @var list<string>
@@ -3335,5 +3355,59 @@ class ErrorMessageTranslationMiddlewareTest extends TestCase {
 			}
 		}
 	}//end testTheCaseDefinitionNodeRefusalsAreInEveryCatalogue()
+
+	/**
+	 * Each case plan validation and sentry refusal, built with a real label, reads in the Dutch catalogue's words
+	 * with its values in place: no earlier template claims it (#1904).
+	 *
+	 * @return void
+	 */
+	public function testTheCasePlanValidationRefusalsRoundTripThroughTheDutchCatalogue(): void {
+		$nl   = json_decode((string)file_get_contents(__DIR__ . '/../../../l10n/nl.json'), true)['translations'];
+		$l10n = $this->createMock(IL10N::class);
+		$l10n->method('t')->willReturnCallback(
+			static fn (string $text, array $parameters=[]): string => vsprintf(($nl[$text] ?? $text), $parameters)
+		);
+		$middleware = new ErrorMessageTranslationMiddleware(l10n: $l10n);
+		$cases      = [
+			["%s must be an object.", ["items[0].children[1]"]],
+			["%s needs a `key` of letters, digits, `_`, `.` or `-` (max 128).", ["items[2]"]],
+			["%s repeats item key '%s'; keys are unique within a plan.", ["items[3]", "review"]],
+			["'%s'.repetition must be {\"max\": N} with N >= 1.", ["review"]],
+			["%s must be a list of group ids, `user:<uid>` or `role:<name>` entries.", ["'review'.authorization"]],
+			["%s criteria must be a list of sentries.", ["'review' entry"]],
+			["%s has an if-part that is not a valid expression.", ["'review' entry sentry #1"]],
+			["%s must be an object with an on-part and/or an if-part.", ["'review' exit sentry #2"]],
+			["%s has neither an on-part nor an if-part.", ["'review' entry sentry #1"]],
+			["%s has an on-part without an event.", ["'review' entry sentry #1"]],
+			["%s names plan-item event '%s' without naming the item.", ["'review' entry sentry #1", "complete"]],
+			["%s names event '%s', which is not in the event catalog.", ["'review' entry sentry #1", "exploded"]],
+		];
+		$this->assertCount(count(self::CASE_PLAN_VALIDATION_KEYS), $cases);
+		foreach ($cases as [$key, $values]) {
+			$out = $middleware->afterController(null, 'x', new JSONResponse(['error' => vsprintf($key, $values)], 400));
+			$this->assertSame(vsprintf($nl[$key], $values), $out->getData()['error'], $key);
+		}
+	}//end testTheCasePlanValidationRefusalsRoundTripThroughTheDutchCatalogue()
+
+	/**
+	 * The case plan validation and sentry refusals are keys in every backend locale, translated everywhere but
+	 * English (#1904).
+	 *
+	 * @return void
+	 */
+	public function testTheCasePlanValidationRefusalsAreInEveryCatalogue(): void {
+		$files = glob(__DIR__ . '/../../../l10n/*.json');
+		$this->assertCount(37, $files);
+		foreach ($files as $file) {
+			$translations = json_decode((string)file_get_contents($file), true)['translations'];
+			foreach (self::CASE_PLAN_VALIDATION_KEYS as $key) {
+				$this->assertArrayHasKey($key, $translations, basename($file));
+				if (basename($file) !== 'en.json') {
+					$this->assertNotSame($key, $translations[$key], basename($file) . ': ' . $key);
+				}
+			}
+		}
+	}//end testTheCasePlanValidationRefusalsAreInEveryCatalogue()
 
 }//end class
