@@ -19,3 +19,8 @@ Read dispatch run 49269764465 (83acc28c; main's push runs since are queued/cance
 - Goldens: the kvk part of the golden drift is a regression, not stale recordings. #3402 + #3410 removed all three duplicated kvk start-page tokens (heading-2 size/line-height, signin-button-color). thematiq#3416 restores them and re-records the 4 shipped-set goldens + dark/kvk.css + kvk token docs; supersedes #3414.
 - Local recipe: bin/composer-cloud.sh works for thematiq (vendor cached ~/w/vendor-thematiq-1cd0fa478fec); apt-get install php8.3-pcov gives the coverage driver to reproduce risky tests.
 - Still open: format, phpstan (not in require-dev), psalm (#3411), Hydra Gates, Newman, Playwright 8/8.
+
+## 2026-12-14T23:10Z cb-4
+- format: `prettier --check` flags 27 files on main (26 CSS: css/workplace-login.css, src/setupWizard.css, tests/compdiff/gallery/*.css, ...; 1 JS). Running prettier --write on the CSS makes 72 vitest tests fail (they match CSS source text with regexes, e.g. baarnTokenSet, conductionNew*, admin-panels), so the CSS cannot just be reformatted: either the tests must parse CSS instead of matching text, or the CSS formatting must be done together with fixing them. Not done.
+- Branch feature/fix-main-green-format (no PR): only tests/vitest/conductionNewSignIn.spec.js formatted (vitest otherwise unchanged vs main). Prettier 26 CSS files remain.
+- Other: vitest on main has 1 failing test (golden, covered by #3416); stylelint 1 error on main (covered by #3410).
