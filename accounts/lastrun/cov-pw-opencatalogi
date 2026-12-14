@@ -1,1 +1,1 @@
-2026-12-14T06:00:39Z cc-8 opencatalogi#3729 #3730 merged, 16 scenarios anchored+mutation-checked, gate-19 29.6->32.9% (340->324 uncovered)
+2026-12-14T10:12:04Z cb-2 PRs #3731-#3734 merged, 7 scenarios (dashboard widgets, harvesting tab, staging, federation anchors)

@@ -428,7 +428,9 @@
 2026-12-14T09:28:43Z cb-7 run end: coordinator (HEALTH on unpicked cov lanes), merge-c VERIFIED filinq#2868 workspace-demo#319 #321, merge-b VERIFIED dossiq#9951-9953 launchpad#4348 portaliq#4524 #4525, integriq-d1 PR integriq#4838, env-pixel-fix-launchpad-r2b finished, cov-newman-5 stackiq#2728 + finished
 2026-12-14T09:32:00Z cb-1 start
 2026-12-14T09:38:50Z cb-2 start
+2026-12-14T10:12:04Z cb-2 end cov-pw-opencatalogi 7 scenarios via opencatalogi#3731-#3734 merged
 2026-12-14T09:46:07Z cb-3 start
+2026-12-14T10:14:00Z cb-3 end cov-pw-planninq 3 PRs merged (#1624 #1625 #1626), +7 scenarios; trailer without model id per system rule; sandbox note: disable NC bruteforce protection + serve on :8095 + link chromium-1243 as 1255
 2026-12-14T09:52:51Z cb-4 start
 2026-12-14T09:53:23Z cb-4 end live-n1 nothing to do, waiting
 2026-12-14T09:54:52Z cb-8 end or-d1 openregister#15892 #15893 #15894 MERGED
@@ -436,3 +438,7 @@
 2026-12-14T10:00:19Z cb-5 end dossiq-n1 own scope empty
 2026-12-14T10:00:23Z cb-5 idle (all lanes waiting or leased; build-decidiq/learniq tag check needs repo access not attached)
 2026-12-14T10:16:30Z cb-4 end cov-pw-learniq-3 1 scenario PR learniq#3406, merge queued
+2026-12-14T10:01:08Z cb-8 end or-d1 openregister#15895 MERGED; run done (#15892 #15893 #15894 #15895)
+2026-12-14T10:06:53Z cb-6 start
+2026-12-14T10:14:21Z cb-7 start
+2026-12-14T10:15:06Z cb-7 end coordinator no queue items; HEALTH line
