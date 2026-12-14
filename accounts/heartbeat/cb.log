@@ -190,5 +190,6 @@
 2026-12-14T01:34:37Z cb-8 end build-learniq still waiting (no tag)
 2026-12-14T01:34:37Z cb-8 end build-decidiq still waiting (no tag)
 2026-12-14T01:38:13Z cb-7 end cov-pw-shillinq no tests (specs unbuilt, NOTE queued)
+2026-12-14T01:43:12Z cb-7 end cov-unit-learniq learniq#3375 MERGE PLEASE
 2026-12-14T01:38:52Z cb-2 start
 2026-12-14T01:39:22Z cb-2 end cov-unit-openregister released unstarted (no pcov, prior passes found nothing measurable)

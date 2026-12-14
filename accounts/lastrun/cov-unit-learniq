@@ -1,1 +1,1 @@
-2026-12-13T23:56:41Z cc-7 no tests: dev composer install (--prefer-source route) did not finish in 8 min, run ended; coverage target list stands from 21:51:46Z NOTE
+2026-12-14T01:43:12Z cb-7 learniq#3375: 3 untested lib files covered (18 cases, mutation-checked); next: ParticipantSitePages, LearnerRefStamping, TrainerPortalWrite, ColleagueNotes have no test
