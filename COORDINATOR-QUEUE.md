@@ -19105,3 +19105,4 @@ MERGE PLEASE keepiq#2235 (passwork sourceTemplate fix, unblocks integriq passwor
 - 2026-12-14T14:43:23Z MAJOR BUMP buildiq#2366 gridstack 13.2.0->14.1.1 parked for Ruben [skip ci]
 - 2026-12-14T14:43:23Z MAJOR BUMP planninq#1596 minimatch 10.2.6->11.0.12 (npm_and_yarn group, with cross-spawn/fast-xml-parser/http-proxy-middleware/terser) parked for Ruben [skip ci]
 - 2026-12-14T14:43:23Z MAJOR BUMP larpinq#1297 minimatch 10.2.6->11.0.12 (npm_and_yarn group of 7) parked for Ruben [skip ci]
+- 2026-12-14T14:43:36Z or-mod-lander R3 HALTED (halt notice; no WORKER=, no leases held, nothing unpushed, landed nothing) [skip ci]
