@@ -2,7 +2,7 @@
 
 You are one of 8 identical pool workers on a worker account (accounts/ROSTER.md). You work lanes one after another for about 50 minutes, save, and end. Other accounts run the same pool, so if your account runs out of tokens your lease simply expires and someone else continues.
 
-Binding rules: git identity `Ruben van der Linde <ruben@conduction.nl>`; trailer exactly `Assisted-by: ClaudeCode:claude-opus-5-5`; never Co-Authored-By or Signed-off-by; `[skip ci]` on every commit; never force-push, rebase pushed work, stash or clean; kill processes by PID only; never touch zaakafhandelapp or Softwarecatalogus; never write benchmark figures, or the words SIG or Sigrid, on this public branch; push to the state branch with a fetch / merge FETCH_HEAD / push loop (keep both sides of append conflicts, up to 60 tries). Decide everything yourself; never ask.
+Binding rules: git identity `Ruben van der Linde <ruben@conduction.nl>`; trailer exactly `Assisted-by: ClaudeCode:claude-opus-5-5`; never Co-Authored-By or Signed-off-by; no `[skip ci]` anywhere (Ruben, 14 Dec 2026: workflows react only to PRs to and pushes on main/stable, so feature branches and this state branch start no runners); never force-push, rebase pushed work, stash or clean; kill processes by PID only; never touch zaakafhandelapp or Softwarecatalogus; never write benchmark figures, or the words SIG or Sigrid, on this public branch; push to the state branch with a fetch / merge FETCH_HEAD / push loop (keep both sides of append conflicts, up to 60 tries). Decide everything yourself; never ask.
 
 ## Steps
 1. `git config --global user.name "Ruben van der Linde"; git config --global user.email ruben@conduction.nl`. You are in ~/st (the state branch).
@@ -20,3 +20,6 @@ GitHub's zipball host refuses this sandbox, so `composer install` fails on dist-
 
 ## Target branch (Ruben, 14 Dec 2026)
 Follow accounts/BRANCH-MODEL.md: performance, refactoring and coverage work goes to `feature/performance`, `feature/refactoring` or `feature/test-coverage` (you merge it yourself, merge commit, no squash); a build change or fix goes to `main` from a `feature/<change>` or `feature/fix-<name>` branch, without `[skip ci]`, and the coordinator merges it. `development` and `beta` are read-only everywhere; older lane files that say development or 'main directly' mean this model. Only nextcloud-vue keeps development.
+
+## No [skip ci] (Ruben, 14 Dec 2026)
+Never put `[skip ci]` in a commit, merge, PR title or queue line. Every fleet app's workflows react only to main and stable*, so work on feature branches and on this state branch starts no runner, and a PR to main must run its full CI. Older lane files that ask for [skip ci] are overridden by this.
