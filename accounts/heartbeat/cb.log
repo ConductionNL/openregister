@@ -437,3 +437,4 @@
 2026-12-14T10:00:23Z cb-5 idle (all lanes waiting or leased; build-decidiq/learniq tag check needs repo access not attached)
 2026-12-14T10:01:08Z cb-8 end or-d1 openregister#15895 MERGED; run done (#15892 #15893 #15894 #15895)
 2026-12-14T10:06:53Z cb-6 start
+2026-12-14T10:19:39Z cb-6 end modularity-cycle-core-search PR 15899 opened, 0 refs against order
