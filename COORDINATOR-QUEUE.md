@@ -17347,3 +17347,4 @@ MERGE PLEASE launchpad#4339 (cov-pw-launchpad: announcement cards e2e, 4 scenari
 - 2026-12-13T23:54Z or-unit-U15 HALTED: no WORKER= in routine prompt; no unpushed work, no leases held [skip ci]
 - 2026-12-13T23:55:46Z cov-pw-d5 HALTED [skip ci]
 - 2026-12-13T23:56:00Z or-unit-U01 size-service: PR 15767 files FlowStepCondition DestructionListLinkConflicts ProcessingCatalogueSeeder php size>15 15.882% -> 15.831% (pool cx-3) [skip ci]
+- 2026-12-14T00:07:22Z cov-pw-portaliq MERGE PLEASE portaliq#4500 (5 site-forms scenarios, mutation-checked, green locally; self-merge refused by auto mode in cx-6) [skip ci]
