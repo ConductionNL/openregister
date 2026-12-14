@@ -285,6 +285,7 @@
 2026-12-14T02:00:44Z cc-8 end cov-pw-dossiq +2 case-types scenarios (dossiq#9942 merged, #9943 MERGE PLEASE)
 2026-12-14T01:52:34Z cc-2 end cov-pw-pipelinq-3 pipelinq#5201 merged (4 scenarios)
 2026-12-14T01:48:47Z cc-3 start
+2026-12-14T02:10:08Z cc-3 end cov-pw-integriq +4 scenarios integriq#4827 MERGE PLEASE
 2026-12-14T01:55:53Z cc-4 start
 2026-12-14T02:01:21Z cc-8 end merge-a VERIFIED hermiq#2376
 2026-12-14T02:02:25Z cc-8 rechecked env-conduction-shell-chrome-theme, env-thematiq-notifications: design-system#1510/#1511 still open, waiting renewed
@@ -293,3 +294,5 @@
 2026-12-14T02:03:20Z cc-8 end cov-pw-dossiq second pass (CT-06b -> newman note); run ends
 2026-12-14T02:02:56Z cc-5 start
 2026-12-14T02:03:46Z cc-5 end build-hermiq nothing buildable
+2026-12-14T02:10:16Z cc-6 start
+2026-12-14T02:13:25Z cc-4 end cov-pw-larpinq larpinq#1322 override-requirement spec, merge queued

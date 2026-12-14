@@ -1,1 +1,1 @@
-2026-12-14T00:22:16Z waits on merge of openregister#15729 (mergeable, blocked on review; checked by cx-7), then one read of the next main Code Quality run
+2026-12-14T02:12:01Z waits on Code Quality run 49196744018 (dispatched by cx-7 on main a3848dee, includes #15729 merged 02:00Z; push events no longer start Code Quality on main): read it once when finished
