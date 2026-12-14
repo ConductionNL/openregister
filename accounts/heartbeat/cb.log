@@ -309,6 +309,7 @@
 2026-12-14T06:00:05Z cb-8 end unit-lane-u01-size-service PR openregister#15855
 2026-12-14T06:00:05Z cb-8 run end: or-phpunit-memory #15851 closed as dup of #15847 (shards measured under 2G); merge-a/b/c VERIFIED openregister#15847 shillinq#3905 planninq#1619 portaliq#4518 #4519; or-d1 slice shape noted; U01 openregister#15855; ovf-d1/live-n1 nothing free
 2026-12-14T06:00:31Z cb-5 start or-d1 (ObjectStateMarker slice)
+2026-12-14T06:18:02Z cb-5 end or-d1 openregister#15856 merged (4 keys x 37 catalogues, 3 TEMPLATES; middleware test 127 green)
 2026-12-14T06:03:45Z cb-1 end cov-pw-pipelinq pipelinq#5210 open, 3 scenarios, merge queued
 2026-12-14T06:07:07Z cb-6 start
 2026-12-14T06:07:51Z cb-6 end or-n1 exhausted, released untouched
