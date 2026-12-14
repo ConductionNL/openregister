@@ -1,0 +1,7 @@
+# Lane ci-consolidate (Ruben, 14 Dec 2026: collapse + central sync)
+
+Every fleet app carries ~12 copied workflow files with their own triggers; a fleet-wide change (14 Dec: merge-hygiene, mirror, backport to main/stable only) took 20 PRs and the copies drift (openregister pinned an old branch-protection, planninq lacked merge-hygiene). Ruben chose: collapse + central sync.
+1. ADR first: in ConductionNL/.github write an ADR (its openspec ADR format) "App workflows: three thin callers plus a central orchestrator, synced from one canonical set". Cover: each app keeps ~3 callers (ci.yml: PRs to and pushes on main/stable* only; release.yml; mirror.yml: main/stable* and tags), one central reusable orchestrator in .github that decides which jobs run (quality, hygiene, CodeQL, l10n, docs, packages, branch protection), the canonical caller set under .github (e.g. templates/app-workflows/), and a sync workflow that opens one PR per app (from feature/workflow-sync) whenever the set changes. Required check names on main must stay stable or be migrated in the same step (rulesets require `branch-protection / check-branch` and the quality checks). PR from feature/<name>; Ruben merges .github.
+2. After the ADR is merged: build the orchestrator, the canonical set and the sync workflow in .github (PRs, Ruben merges), then let the sync open the app PRs (MERGE PLEASE; the coordinator merges when the change itself is clean).
+3. Say the lane is finished when all 20 apps run on the synced callers.
+Rules: accounts/WORKER.md, accounts/BRANCH-MODEL.md. No [skip ci].
