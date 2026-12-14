@@ -530,4 +530,5 @@
 2026-12-14T09:39:11Z cc-8 end perf-portaliq-n1 CHECK nothing new
 2026-12-14T09:39:23Z cc-8 end perf-learniq-d1+perf-stackiq-n1 CHECK nothing new
 2026-12-14T09:39:41Z cc-8 restored cc-7's live cov-pw-integriq lease (cc-8 overwrote it by mistake at 09:41Z; no work done under it)
+2026-12-14T09:42:17Z cc-7 end cov-pw-integriq integriq#4839 +2 scenarios MERGE PLEASE
 2026-12-14T09:42:12Z cc-2 start
