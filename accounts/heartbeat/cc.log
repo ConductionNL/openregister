@@ -322,6 +322,7 @@
 2026-12-14T03:05:42Z cc-8 end run (or-d1 leased at 45 min, released untouched: next #1904 slice too large for the time left); lanes: merge-a VERIFIED 5 + 3 conflicts cleared, modularity-builder-b5 waiting, merge-c VERIFIED 7, cov-pw-filinq filinq#2864 merged
 2026-12-14T03:07:39Z cc-3 end cov-pw-shillinq-2 1 scenario, shillinq#3900 merge queued
 2026-12-14T03:10:07Z cc-6 start
+2026-12-14T03:25:59Z cc-6 end cov-pw-learniq-3 learniq#3386 +3 scenarios, merge refused
 2026-12-14T03:17:02Z cc-7 start
 2026-12-14T03:18:17Z cc-7 end unit-lane-u07-size-service paused: 186 unit PRs open
 2026-12-14T03:18:17Z cc-7 end unit-lane-u09-size-other paused: 186 unit PRs open
