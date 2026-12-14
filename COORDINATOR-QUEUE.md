@@ -18949,3 +18949,4 @@ MERGE PLEASE keepiq#2235 (passwork sourceTemplate fix, unblocks integriq passwor
 - 2026-12-14T12:05:47Z b-dossiq HALTED: no WORKER= in routine prompt; no unpushed work, no leases held; routine trig_01WGXDA9zU5eKP2GLSTzDWG2 (cloud builder dossiq acct2) still firing, pause it [skip ci]
 - 2026-12-14T12:06:19Z cov-pw-d1 (cloud coverage lane playwright d1, routine trig_01VrhfmRUyKW9jpmbBLNGy68) HALTED again (APP-LANE-START.md halt notice; no WORKER=; nothing unpushed, no lease held, no new work started; routine still firing hourly at :05) [skip ci]
 - 2026-12-14T12:06:52Z b-opencatalogi HALTED (BUILDER-LANE halt 13 Dec; no WORKER= in routine prompt; nothing unpushed, no lease held, no work started; routine trig_017qM4N1pRB2YrmeVtGCE5EX still firing, pause it) [skip ci]
+- 2026-12-14T12:06Z or-mod-lander HALTED per LANDER.md halt (no WORKER=), nothing unpushed, no lease held [skip ci]
