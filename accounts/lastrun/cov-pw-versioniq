@@ -1,1 +1,1 @@
-2026-12-13T23:51:53Z cx-7 versioniq#1042 #1043 #1044 #1045 merged: 19 scenarios, playwright covered 145 -> 164, plus advisory-interval UI crash fix
+2026-12-14T01:59:25Z cb-8 versioniq#1046 + #1047 (MERGE PLEASE): 11 scenarios (version-pinning 6, changelog-visibility 5), mutation-checked
