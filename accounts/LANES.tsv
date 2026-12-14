@@ -185,3 +185,5 @@ estimator-fit	25	app-lanes/prompts/estimator-fit.md	LANE=estimator-fit	opus
 new-unit-bounds	25	app-lanes/prompts/new-unit-bounds.md	LANE=new-unit-bounds	opus
 routes-attribute-routing	25	app-lanes/prompts/routes-attribute-routing.md	LANE=routes-attribute-routing	opus
 thin-kernel-interfaces	25	app-lanes/prompts/thin-kernel-interfaces.md	LANE=thin-kernel-interfaces	opus
+main-green-integriq	5	app-lanes/prompts/main-green.md	LANE=main-green-integriq REPO=integriq	any
+main-green-thematiq	5	app-lanes/prompts/main-green.md	LANE=main-green-thematiq REPO=thematiq	any
