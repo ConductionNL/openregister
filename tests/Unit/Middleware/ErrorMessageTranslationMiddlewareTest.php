@@ -3529,4 +3529,42 @@ class ErrorMessageTranslationMiddlewareTest extends TestCase {
 		}
 	}//end testTheMergeRefusalsAreTranslatedEverywhere()
 
+	/**
+	 * The flow adoption refusals (no signed-in user, owned by someone else) and the delegation consent refusals
+	 * (answering or withdrawing on someone else's behalf) read in the Dutch catalogue's words with their values in
+	 * place, and every one is a key in every backend locale, translated everywhere but English (#1904).
+	 *
+	 * @return void
+	 */
+	public function testTheAdoptionAndDelegationConsentRefusalsAreTranslatedEverywhere(): void {
+		$nl   = json_decode((string)file_get_contents(__DIR__ . '/../../../l10n/nl.json'), true)['translations'];
+		$l10n = $this->createMock(IL10N::class);
+		$l10n->method('t')->willReturnCallback(
+			static fn (string $text, array $parameters=[]): string => vsprintf(($nl[$text] ?? $text), $parameters)
+		);
+		$middleware = new ErrorMessageTranslationMiddleware(l10n: $l10n);
+		$cases      = [
+			['Adopting a flow makes YOU its owner, so it needs a signed-in user.', [], 409],
+			['This flow already belongs to "%s". Adoption is not a takeover.', ['bob'], 409],
+			['Only "%s" or an administrator may answer a request to act as them; "%s" may not.', ['alice', 'mallory'], 403],
+			['Only "%s" or an administrator may withdraw a grant over them.', ['alice'], 403],
+		];
+		foreach ($cases as [$key, $values, $status]) {
+			$out = $middleware->afterController(null, 'x', new JSONResponse(['error' => vsprintf($key, $values)], $status));
+			$this->assertSame(vsprintf($nl[$key], $values), $out->getData()['error'], $key);
+		}
+
+		$files = glob(__DIR__ . '/../../../l10n/*.json');
+		$this->assertCount(37, $files);
+		foreach ($files as $file) {
+			$translations = json_decode((string)file_get_contents($file), true)['translations'];
+			foreach (array_column($cases, 0) as $key) {
+				$this->assertArrayHasKey($key, $translations, basename($file));
+				if (basename($file) !== 'en.json') {
+					$this->assertNotSame($key, $translations[$key], basename($file) . ': ' . $key);
+				}
+			}
+		}
+	}//end testTheAdoptionAndDelegationConsentRefusalsAreTranslatedEverywhere()
+
 }//end class
