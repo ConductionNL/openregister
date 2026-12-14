@@ -19092,3 +19092,4 @@ MERGE PLEASE keepiq#2235 (passwork sourceTemplate fix, unblocks integriq passwor
 - 2026-12-14T14:30Z or-unit-U13 interfacing: HALTED per UNIT-LANE.md halt (13 Dec), no work in flight, no leases held [skip ci]
 - 2026-12-14T14:32:53Z perf-decidiq-d1 HALTED (halt notice; no WORKER=, no leases held, nothing unpushed)
 - 2026-12-14T14:36:08Z merge-b (pool cb-7) VERIFIED ConductionNL/portaliq#4555 2ff2c096: validate (check:specs) green on CI, lint-check and check-branch green; first portaliq PR without main's validate reds. Land it first; #4544-#4551 then merge main in. [skip ci]
+- 2026-12-14T14:36Z or-mod-builder B3 HALTED: per wave5/BUILDER.md halt (13 Dec 2026); no unpushed work, no leases held [skip ci]
