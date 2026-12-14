@@ -27,6 +27,7 @@ namespace OCA\OpenRegister\Controller;
 
 use OCA\OpenRegister\Service\Export\SpreadsheetCell;
 use DateTime;
+use DateTimeInterface;
 use OCA\OpenRegister\Controller\Support\AdministratorOnlyGate;
 use OCA\OpenRegister\Controller\Support\AuditorOrAdminGate;
 use OCA\OpenRegister\Kernel\Contracts\AuditorGroupInterface;
@@ -76,21 +77,24 @@ class SearchTrailController extends Controller {
 		'total_results' => 'getTotalResults',
 		'response_time' => 'getResponseTime',
 		'execution_type' => 'getExecutionType',
-		'user_id' => 'getUserId',
+		'user_id' => 'getUser',
 		'user_agent' => 'getUserAgent',
 		'ip_address' => 'getIpAddress',
-		'session_id' => 'getSessionId',
+		'session_id' => 'getSession',
 		'created' => 'getCreated',
-		'updated' => 'getUpdated',
 	];
 
 	/**
 	 * Export columns added when metadata is requested.
 	 */
 	private const EXPORT_METADATA_COLUMNS = [
-		'search_parameters' => 'getSearchParameters',
-		'result_metadata' => 'getResultMetadata',
+		'search_parameters' => 'getQueryParameters',
 	];
+
+	/**
+	 * Request keys that shape the export file, never a column filter.
+	 */
+	private const EXPORT_KEYS = ['format', 'includeMetadata'];
 
 	/**
 	 * The search trail service
@@ -922,7 +926,7 @@ class SearchTrailController extends Controller {
 	 */
 	private function exportQuery(array $params): array {
 		return [
-			'filters' => $params['filters'],
+			'filters' => array_diff_key($params['filters'], array_flip(self::EXPORT_KEYS)),
 			'search' => $params['search'],
 			'from' => $params['from'],
 			'to' => $params['to'],
@@ -949,7 +953,7 @@ class SearchTrailController extends Controller {
 		foreach ($trails as $trail) {
 			$row = [];
 			foreach ($columns as $column => $getter) {
-				$row[$column] = $trail->$getter();
+				$row[$column] = self::exportCell(value: $trail->$getter());
 			}
 
 			$exportData[] = $row;
@@ -957,6 +961,21 @@ class SearchTrailController extends Controller {
 
 		return $exportData;
 	}//end exportRows()
+
+	/**
+	 * An export cell: a date as ISO 8601, anything else as it is.
+	 *
+	 * @param mixed $value The value the trail holds.
+	 *
+	 * @return mixed The cell.
+	 */
+	private static function exportCell(mixed $value): mixed {
+		if ($value instanceof DateTimeInterface) {
+			return $value->format(DateTimeInterface::ATOM);
+		}
+
+		return $value;
+	}//end exportCell()
 
 	/**
 	 * The export file of the rows: content, filename, content type and size.
