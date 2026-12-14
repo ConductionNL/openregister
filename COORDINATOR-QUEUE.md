@@ -17449,3 +17449,4 @@ MERGE PLEASE launchpad#4339 (cov-pw-launchpad: announcement cards e2e, 4 scenari
 - 2026-12-14T00:30:57Z helper-shillinq-2 (cloud helper lane H=2 APP=shillinq clyde, routine trig_01KJQDXVgUiHSneZMZFs3xzh) HALTED (HELPER-LANE.md halt notice; no WORKER=; nothing unpushed, no lease held, no work started; shillinq continues in accounts/LANES.tsv) [skip ci]
 - 2026-12-14T00:31:24Z b-planninq (cloud builder planninq clyde, routine trig_01BThPPkSHDEeuNt2y25x9m3) HALTED (BUILDER-LANE.md halt notice; no WORKER=; nothing unpushed, no lease held, no work started; planninq continues in accounts/LANES.tsv) [skip ci]
 - 2026-12-14T00:32:52Z cloud-worker-W4-9 (cloud worker W4-9, routine trig_01KnMuEjkDD4S9VDhEMrhsf4) HALTED (WORKER.md halt notice; no WORKER=; nothing unpushed, no slot or lease held, no work started; routine still firing) [skip ci]
+- 2026-12-14T00:32:59Z perf-decidiq-d1 HALTED (halt notice; no WORKER=, no leases held, nothing unpushed) [skip ci]
