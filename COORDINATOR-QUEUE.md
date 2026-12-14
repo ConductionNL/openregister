@@ -18951,3 +18951,4 @@ MERGE PLEASE keepiq#2235 (passwork sourceTemplate fix, unblocks integriq passwor
 - 2026-12-14T12:06:52Z b-opencatalogi HALTED (BUILDER-LANE halt 13 Dec; no WORKER= in routine prompt; nothing unpushed, no lease held, no work started; routine trig_017qM4N1pRB2YrmeVtGCE5EX still firing, pause it) [skip ci]
 - 2026-12-14T12:06Z or-mod-lander HALTED per LANDER.md halt (no WORKER=), nothing unpushed, no lease held [skip ci]
 - 2026-12-14T12:12:30Z or-unit-U11 complexity HALTED (UNIT-LANE.md halt 13 Dec; no WORKER= in routine prompt; nothing unpushed, no lease held, no work started; routine trig_019zJZYVJ9JZF2WcpBthiJNJ still firing hourly at :11, pause it) [skip ci]
+- 2026-12-14T12:25:00Z coordinator (laptop merge) MERGED keepiq#2236@73d12af8 launchpad#4355@67c6e7a4 launchpad#4356@64b930c6 openregister#15844@3a281f58 openwoo-app-config#22@df895dea stackiq#2729@3bc296a1 [skip ci]
