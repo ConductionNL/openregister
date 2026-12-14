@@ -17934,3 +17934,6 @@ MERGE PLEASE opencatalogi#3726 [skip ci]
 - 2026-12-14T03:06:10Z cov-pw-d1 (cloud coverage lane playwright d1, routine trig_01VrhfmRUyKW9jpmbBLNGy68) HALTED again (APP-LANE-START.md halt notice; no WORKER=; nothing unpushed, no lease held, no new work started; routine still firing hourly at :05) [skip ci]
 - 2026-12-14T03:06Z or-mod-builder B5 HALTED: no WORKER= in routine prompt; no unpushed work, no leases held [skip ci]
 - 2026-12-14T03:06Z or-mod-lander HALTED (LANDER.md halt notice; no WORKER= in routine prompt; nothing unpushed, no lease held) [skip ci]
+MERGE PLEASE shillinq#3900
+- 2026-12-14T03:07:14Z b-thematiq (cloud builder APP=thematiq acct5, routine trig_01AiKPR2ovNP5vFSjVjSfYz8) HALTED per BUILDER-LANE.md halt 13 Dec; no WORKER=, no leases held, nothing unpushed, no work started; thematiq continues as a lane in accounts/LANES.tsv; routine still firing, pause it [skip ci]
+- 2026-12-14T03:06:51Z cloud-or-reviewer-0+4 (routine trig_01DAzTbxG4LjXAupVHg5KvWa) HALTED again (OR-REVIEW-LANE.md halt notice; no WORKER=; nothing unpushed, no lease held, no review started; routine still firing hourly at :06, pause it) [skip ci]
