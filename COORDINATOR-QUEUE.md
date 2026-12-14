@@ -18646,3 +18646,7 @@ MERGE PLEASE shillinq#3908 (cc-4, e2e test, 2026-12-14T07:08:30Z)
 - 2026-12-14T07:59:19Z or-unit-U08 paused: 105 unit PRs open (pool cc-8) [skip ci]
 - 2026-12-14T07:59:19Z or-unit-U09 paused: 105 unit PRs open (pool cc-8) [skip ci]
 - 2026-12-14T07:59:19Z or-unit-U10 paused: 105 unit PRs open (pool cc-8) [skip ci]
+- 2026-12-14T07:59:33Z or-unit-U11 paused: 105 unit PRs open (pool cc-8) [skip ci]
+- 2026-12-14T07:59:33Z or-unit-U12 paused: 105 unit PRs open (pool cc-8) [skip ci]
+- 2026-12-14T07:59:33Z or-unit-U14 paused: 105 unit PRs open (pool cc-8) [skip ci]
+- 2026-12-14T07:59:33Z or-unit-U15 paused: 105 unit PRs open (pool cc-8) [skip ci]
