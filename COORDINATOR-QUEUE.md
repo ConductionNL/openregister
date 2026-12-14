@@ -17390,3 +17390,4 @@ MERGE PLEASE launchpad#4339 (cov-pw-launchpad: announcement cards e2e, 4 scenari
 - 2026-12-14T00:12:30Z or-unit-U01 size-service: PR 15775 files XwikiLinkService DeckLinkService php size>15 15.882% -> 15.850% (pool cx-3) [skip ci]
 - 2026-12-14T00:12Z or-unit-U11 HALTED: halt notice in wave7/UNIT-LANE.md, no WORKER= in routine; no unpushed work, no leases held [skip ci]
 - 2026-12-14T00:13:03Z b-pipelinq (cloud builder pipelinq clyde, routine trig_01MyzjH2a8i9W5mxg2Yf5QmZ) HALTED (BUILDER-LANE.md halt notice; no WORKER=; nothing unpushed, no lease held, no work started; pipelinq continues in accounts/LANES.tsv) [skip ci]
+- 2026-12-14T00:13:27Z helper-dossiq-4 (cloud helper dossiq 4 clyde, routine trig_01PW2NGS4R6xjut7sZD6m5zf) HALTED (HELPER-LANE.md halt notice; no WORKER=; nothing unpushed, no lease held, no work started) [skip ci]
