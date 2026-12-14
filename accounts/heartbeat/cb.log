@@ -220,3 +220,4 @@
 2026-12-14T02:53:07Z cb-4 start
 2026-12-14T02:54:18Z cb-4 end env-conduction-signin-theme waiting for the SignIn board
 2026-12-14T02:53:45Z cb-8 end cov-pw-dossiq-2 dossiq#9944 +7 admin-settings scenarios
+2026-12-14T03:06:25Z cb-4 end cov-unit-learniq 5 learniq test PRs merged (#3381-#3385)
