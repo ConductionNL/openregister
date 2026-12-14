@@ -47,3 +47,4 @@
 - 2026-12-13T21:32:55Z pool dossiq-n1 (cb-1): own scope empty; nothing built. [skip ci]
 - 2026-12-13T21:35:40Z pool dossiq-n1 (cc-1): own scope empty (DOSSIQ-FIXES built, PRODUCT GAPS 1-5 merged, no new NOTE/decision); nothing built. [skip ci]
 - 2026-12-14T07:58:35Z pool dossiq-n1 (cc-8): own scope empty (DOSSIQ-FIXES, RUBEN-DECISIONS and TASK-TRIAGE unchanged since 05:50Z; the DASH-V1-001b NOTE was done 11 Dec by dossiq#9514/nextcloud-vue#3480); nothing built. [skip ci]
+- 2026-12-14T12:03:43Z pool dossiq-n1 (cc-5): own scope empty (DOSSIQ-FIXES built, PRODUCT GAPS 1-5 merged, no new NOTE/decision); nothing built. [skip ci]
