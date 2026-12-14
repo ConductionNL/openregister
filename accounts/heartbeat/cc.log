@@ -515,3 +515,4 @@
 2026-12-14T09:11:28Z cc-6 end integriq-n1 no change (#2114 already on main)
 2026-12-14T09:11:46Z cc-6 idle (build-portaliq Q-gated/merge-pending, integriq-d1 needs full stack and just released, rest cov lanes need stack)
 2026-12-14T09:17:01Z cc-7 start
+2026-12-14T09:25:31Z cc-7 end merge-a VERIFIED integriq#4834 #4835 #4836 openregister#15891
