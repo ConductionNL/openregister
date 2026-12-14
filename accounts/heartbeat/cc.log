@@ -538,6 +538,13 @@
 2026-12-14T09:52:44Z cc-7 end run (merge-a, cov-pw-integriq, cov-pw-integriq-2)
 2026-12-14T09:49:05Z cc-3 start
 2026-12-14T09:50:45Z cc-3 end merge-a VERIFIED integriq#4837 #4838 #4839
+2026-12-14T10:13:04Z cc-3 end cov-pw-hermiq hermiq#2381
 2026-12-14T09:56:02Z cc-4 start
+2026-12-14T10:10:26Z cc-4 end cov-pw-larpinq PR larpinq#1325 open, merge queued
 2026-12-14T10:03:23Z cc-1 end cov-pw-pipelinq-2 pipelinq#5215 #5216 opened, 7 scenarios, merge denied by classifier
 2026-12-14T10:03:02Z cc-5 start
+2026-12-14T10:10:06Z cc-6 start
+2026-12-14T10:19:08Z cc-6 end cov-unit-openregister fixed fatal test double openregister#15897
+2026-12-14T10:16:40Z cc-7 start
+2026-12-14T10:18:00Z cc-7 end merge-b VERIFIED pipelinq#5215 #5216
+2026-12-14T10:19:20Z cc-6 start (second lane, same)
