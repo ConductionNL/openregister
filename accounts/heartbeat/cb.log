@@ -576,3 +576,4 @@
 2026-12-14T14:14:06Z cb-7 start
 2026-12-14T14:16:16Z cb-7 end coordinator portaliq deadlock decided, laptop-merge stall flagged
 2026-12-14T14:21:18Z cb-8 start
+2026-12-14T14:38:55Z cb-8 end merge-a VERIFIED integriq#4806 #4807, hermiq#2343 lint-red commented
