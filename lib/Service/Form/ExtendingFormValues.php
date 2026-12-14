@@ -96,18 +96,13 @@ final class ExtendingFormValues {
 	 * @return self|null
 	 */
 	private static function fromValues(mixed $values, array $properties): ?self {
-		if (is_array($values) === false || ($values['mode'] ?? null) !== self::MODE_ARRAY) {
+		$keys = self::declaredKeys(values: $values);
+		if ($keys === null || self::isArrayProperty(property: ($properties[$keys[0]] ?? null)) === false) {
 			return null;
 		}
 
-		$arrayKey = (string)($values['arrayKey'] ?? '');
-		$nameKey  = (string)($values['nameKey'] ?? '');
-		$valueKey = (string)($values['valueKey'] ?? '');
-		$target   = ($properties[$arrayKey] ?? null);
-		if ($nameKey === '' || $valueKey === '' || is_array($target) === false || ($target['type'] ?? null) !== 'array') {
-			return null;
-		}
-
+		[$arrayKey, $nameKey, $valueKey] = $keys;
+		$target    = $properties[$arrayKey];
 		$valueType = ($target['items']['properties'][$valueKey]['type'] ?? null);
 
 		return new self(
@@ -118,6 +113,37 @@ final class ExtendingFormValues {
 			properties: $properties
 		);
 	}//end fromValues()
+
+	/**
+	 * The array, name and value keys of an array-mode `values` block, or null when it declares none.
+	 *
+	 * @param mixed $values The `values` block.
+	 *
+	 * @return array{0: string, 1: string, 2: string}|null
+	 */
+	private static function declaredKeys(mixed $values): ?array {
+		if (is_array($values) === false || ($values['mode'] ?? null) !== self::MODE_ARRAY) {
+			return null;
+		}
+
+		$keys = [(string)($values['arrayKey'] ?? ''), (string)($values['nameKey'] ?? ''), (string)($values['valueKey'] ?? '')];
+		if (in_array('', [$keys[1], $keys[2]], true) === true) {
+			return null;
+		}
+
+		return $keys;
+	}//end declaredKeys()
+
+	/**
+	 * Whether a schema property is declared an array.
+	 *
+	 * @param mixed $property The property definition.
+	 *
+	 * @return bool
+	 */
+	private static function isArrayProperty(mixed $property): bool {
+		return is_array($property) === true && ($property['type'] ?? null) === 'array';
+	}//end isArrayProperty()
 
 	/**
 	 * Whether a form field naming this property may land as an entry.
@@ -214,6 +240,17 @@ final class ExtendingFormValues {
 			return $value;
 		}
 
+		return self::asText(value: $value);
+	}//end stored()
+
+	/**
+	 * A non-string answer as text: booleans as 'true'/'false', other scalars cast, the rest as JSON.
+	 *
+	 * @param mixed $value The answer, not a string and not null.
+	 *
+	 * @return string
+	 */
+	private static function asText(mixed $value): string {
 		if ($value === true) {
 			return 'true';
 		}
@@ -227,5 +264,5 @@ final class ExtendingFormValues {
 		}
 
 		return (string)json_encode($value);
-	}//end stored()
+	}//end asText()
 }//end class
