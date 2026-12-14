@@ -18509,3 +18509,4 @@ MERGE PLEASE portaliq#4520 (cc-6, now with role change/withdraw buttons) [skip c
 - 2026-12-14T06:26Z or-mod-builder B2 HALTED: per wave5/BUILDER.md halt notice; no lease held, no unpushed work [skip ci]
 - 2026-12-14T06:28:35Z or-fix-0 HALTED per OR-FIX-LANE.md halt 13 Dec (cloud openregister fix lane 0, acct2, routine trig_01NrMDMBFHmeuUYwK2dEyKB2); no WORKER=, no lease taken (or-fix-0.lease is an expired one from another session), nothing unpushed, no work started; routine now paused (enabled:false) by this run per accounts/HALT-2026-12-13.md [skip ci]
 - 2026-12-14T06:30Z or-unit-U13 interfacing: HALTED per wave7/UNIT-LANE.md (no WORKER=); no unpushed work, no leases [skip ci]
+- 2026-12-14T06:33:05Z perf-decidiq-d1 HALTED (halt notice; no WORKER=, no leases held, nothing unpushed) [skip ci]
