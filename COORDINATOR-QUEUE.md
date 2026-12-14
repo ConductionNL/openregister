@@ -18416,3 +18416,4 @@ MERGE PLEASE pipelinq#5209
 - 2026-12-14T05:35:02Z cov-pw-d3 (dany, routine trig_01JVsj4bpwQHYLMncHrewEr6) HALTED per APP-LANE-START.md halt 13 Dec; no WORKER=, no leases held, nothing unpushed, no work started; routine now paused (enabled:false) by this run per accounts/HALT-2026-12-13.md [skip ci]
 - 2026-12-14T05:33:03Z helper-learniq-3 (cloud helper H=3 APP=learniq, clyde, routine trig_01NJhBbweFDuir6j97SM8rFu) HALTED per HELPER-LANE.md halt 13 Dec; no WORKER=, no leases held, nothing unpushed, no work started; routine now paused (enabled:false) by this run per accounts/HALT-2026-12-13.md [skip ci]
 - 2026-12-14T05:36:09Z ovf-d1 HALTED (routine trig_01ShA4SABzNU8Hsz1BXG3tVQ, no WORKER=; nothing unpushed, no lease held, no new work started) [skip ci]
+- 2026-12-14T05:36Z or-mod-builder B3 HALTED: halt notice in wave5/BUILDER.md, no WORKER= in prompt; no work or leases held [skip ci]
