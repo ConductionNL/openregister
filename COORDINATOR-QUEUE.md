@@ -18412,3 +18412,4 @@ MERGE PLEASE pipelinq#5209
 - 2026-12-14T05:31:58Z lptq-lane-10 (cloud LPTQ lane 10 acct2, routine trig_01MfdUibx21ttuZib9HxK94v) HALTED per LPTQ-CLOUD-LANE.md halt 13 Dec; no WORKER=; nothing unpushed, no lease held, no work started; second halted firing, routine still firing, pause it [skip ci]
 - 2026-12-14T05:33:14Z perf-decidiq-d1 HALTED (halt notice; no WORKER=, no leases held, nothing unpushed) [skip ci]
 - 2026-12-14T05:33:40Z W3-e (cloud worker W3-e, routine trig_01BVsJxHJHo6u5s7ZzhaHNGH) HALTED per WORKER.md halt 13 Dec; no WORKER=, no slot or leases taken, nothing unpushed, no work started; routine now paused (enabled:false) by this run per accounts/HALT-2026-12-13.md [skip ci]
+- 2026-12-14T05:35:02Z cov-pw-d3 (dany, routine trig_01JVsj4bpwQHYLMncHrewEr6) HALTED per APP-LANE-START.md halt 13 Dec; no WORKER=, no leases held, nothing unpushed, no work started; routine now paused (enabled:false) by this run per accounts/HALT-2026-12-13.md [skip ci]
