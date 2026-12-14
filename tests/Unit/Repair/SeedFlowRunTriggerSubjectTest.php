@@ -316,13 +316,15 @@ final class SeedFlowRunTriggerSubjectTest extends TestCase {
 	}//end testItReportsHowManyItSeeded()
 
 	/**
-	 * A page never selects the run's large JSON columns.
+	 * Every page selects exactly the columns the step reads, writes, or the mapper needs on update.
+	 *
+	 * An exact list, so neither `*` nor a large JSON column (`log`, `context`, `items`, ...) can be added without this test going red.
 	 *
 	 * @return void
 	 *
 	 * @spec openspec/specs/flow-run-subjects/spec.md
 	 */
-	public function testPagesAreReadWithoutTheLargeJsonColumns(): void {
+	public function testPagesSelectExactlyTheColumnsTheStepNeeds(): void {
 		$first = [];
 		for ($i = 0; $i < 500; $i++) {
 			$first[] = $this->aRun('run-' . $i, 'obj-' . $i);
@@ -332,27 +334,12 @@ final class SeedFlowRunTriggerSubjectTest extends TestCase {
 
 		$this->assertCount(2, $this->columns, 'every page is read with an explicit column list');
 		foreach ($this->columns as $columns) {
-			$this->assertNotContains('*', $columns);
-			foreach (['log', 'context', 'items', 'marking', 'place_items'] as $large) {
-				$this->assertNotContains($large, $columns);
-			}
+			$this->assertEqualsCanonicalizing(
+				['id', 'uuid', 'status', 'subjects', 'subject_uuid', 'subject_register', 'subject_schema'],
+				$columns
+			);
 		}
-	}//end testPagesAreReadWithoutTheLargeJsonColumns()
-
-	/**
-	 * A page carries every column the step reads, writes, or the mapper needs on update.
-	 *
-	 * @return void
-	 *
-	 * @spec openspec/specs/flow-run-subjects/spec.md
-	 */
-	public function testPagesCarryWhatTheStepReadsAndWrites(): void {
-		$this->step([[]])->run($this->upgradeOutput());
-
-		foreach (['id', 'uuid', 'status', 'subjects', 'subject_uuid', 'subject_register', 'subject_schema'] as $needed) {
-			$this->assertContains($needed, $this->columns[0]);
-		}
-	}//end testPagesCarryWhatTheStepReadsAndWrites()
+	}//end testPagesSelectExactlyTheColumnsTheStepNeeds()
 
 	/**
 	 * A run hydrated from those columns alone is updated in `subjects` only.
