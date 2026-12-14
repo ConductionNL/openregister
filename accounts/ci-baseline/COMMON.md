@@ -78,3 +78,11 @@ In the 7 runs read (dossiq, larpinq, pipelinq, keepiq, portaliq, decidiq, integr
 - Why every run is red: on `workflow_dispatch` the job says `SCOPE: full-repo. workflow_dispatch has no diff base, so every gate is run against the entire tree rather than refused`. Ratchet gates (gate-122 "this change adds or makes worse", gate-16 "changed method(s) missing @spec", gate-25/26 "new ...") therefore report the app's whole existing debt, not a regression. This is by design: the dispatch run is the strictest audit, as with the Newman budget in cause 3. Changing it would weaken the check, so .github is not changed.
 - Failing gates per app: dossiq 25, pipelinq 24, portaliq 14, hermiq 11, integriq 9, keepiq 8 (91 in total). The only gate red in all six is gate-4 composer-audit, which is the guzzle cause (composer row and section 1, fixed by the 16 lock PRs). Next most common: gate-46 spec-anchor-existence and gate-122 in 5 of 6; gate-7, 16, 26, 49, 51, 58, 60, 101 and 119 in 4 of 6. These are per-app findings for main-green-<app>; each app's list is in its Hydra Gates job log.
 - Lane result: there is no hydra-gates-specific shared cause to fix. The shared part (gate-4) is verified by ci-common-composer's dispatch once the guzzle PRs land. Lane finished.
+
+## frontend-checks
+Status: in progress (1 of the affected apps has a PR).
+- Root cause: see the note above. `format` runs `prettier --check` over repos that were never formatted with @nextcloud/prettier-config. The 'npm script ... does not exist' text is the echoed step script.
+- Fix per app (cb-7, 2026-12-14T14:53:44Z): branch feature/fix-format-prettier, `npm run format:fix` with no config change, then three checks: eslint must not get worse, vitest must stay green, and source-reading tests that match exact layout must fold whitespace (they must stay red under a mutation). Also watch for antfu/top-level-function on arrows the formatter wraps.
+  - decidiq#3029 4b63528a: 95 files; eslint at main's 1 pre-existing error; vitest 3462 passed; two source-reading specs fold whitespace.
+- Next: integriq (134 files), larpinq (147), portaliq (335, after its bundle #4555 lands), pipelinq (1297), dossiq (1673), then the 13 unread apps. One PR per app.
+
