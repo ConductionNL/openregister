@@ -768,6 +768,10 @@
 2026-12-14T18:24:13Z cc-8 start
 2026-12-14T18:25:54Z cc-8 end ci-common-additional-apps keepiq post-fix run inconclusive (slow runner), waits on pipelinq dispatch
 2026-12-14T18:35:08Z cc-1 start
+2026-12-14T18:48:59Z cc-1 end main-green-humaniq PR #1555 psalm+features.json, waits on CI/merge
 2026-12-14T18:37:09Z cc-5 end main-green-buildiq buildiq#2443 eslint; format blocked by eslint/prettier conflict
 2026-12-14T18:41:54Z cc-2 start
 2026-12-14T18:44:10Z cc-2 end main-green-hermiq format PR opened
+2026-12-14T18:48:58Z cc-3 start
+2026-12-14T18:49:28Z cc-1 start main-green-larpinq
+2026-12-14T18:50:25Z cc-1 end main-green-larpinq notes only, no new PR
