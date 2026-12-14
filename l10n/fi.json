@@ -1,5 +1,10 @@
 {
     "translations": {
+        "The object id does not match the table's composite key shape.": "Objektin tunniste ei vastaa taulun yhdistelmäavaimen muotoa.",
+        "A constraint on the external table was violated.": "Ulkoisen taulun rajoitetta rikottiin.",
+        "Property \"%s\" is not a column of the external table.": "Ominaisuus \"%s\" ei ole ulkoisen taulun sarake.",
+        "Property \"%s\" must be a scalar value.": "Ominaisuuden \"%s\" on oltava skalaariarvo.",
+        "Composite-key inserts must supply every key column; \"%s\" is missing.": "Yhdistelmäavaimella tehtävien lisäysten on annettava jokainen avainsarake; \"%s\" puuttuu.",
         "Name a policy (move, copy or drop) for the schemas the transfer reaches: %s": "Nimeä käytäntö (move, copy tai drop) skeemoille, joihin siirto ulottuu: %s",
         "These objects belong to another organisation than the one the transfer leaves and cannot be moved; copy or drop them: %s": "Nämä objektit kuuluvat eri organisaatiolle kuin se, josta siirto lähtee, eikä niitä voi siirtää; kopioi tai jätä ne pois: %s",
         "The transfer reaches an object you may not read: %s": "Siirto ulottuu objektiin, jota et saa lukea: %s",

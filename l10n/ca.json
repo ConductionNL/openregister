@@ -1,5 +1,10 @@
 {
     "translations": {
+        "The object id does not match the table's composite key shape.": "L'identificador de l'objecte no coincideix amb la forma de la clau composta de la taula.",
+        "A constraint on the external table was violated.": "S'ha violat una restricció de la taula externa.",
+        "Property \"%s\" is not a column of the external table.": "La propietat \"%s\" no és una columna de la taula externa.",
+        "Property \"%s\" must be a scalar value.": "La propietat \"%s\" ha de ser un valor escalar.",
+        "Composite-key inserts must supply every key column; \"%s\" is missing.": "Les insercions amb clau composta han d'incloure totes les columnes de la clau; falta \"%s\".",
         "Name a policy (move, copy or drop) for the schemas the transfer reaches: %s": "Indiqueu una política (move, copy o drop) per als esquemes als quals arriba la transferència: %s",
         "These objects belong to another organisation than the one the transfer leaves and cannot be moved; copy or drop them: %s": "Aquests objectes pertanyen a una organització diferent de la que deixa la transferència i no es poden moure; copieu-los o descarteu-los: %s",
         "The transfer reaches an object you may not read: %s": "La transferència arriba a un objecte que no podeu llegir: %s",

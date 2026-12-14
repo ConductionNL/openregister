@@ -1,5 +1,10 @@
 {
     "translations": {
+        "The object id does not match the table's composite key shape.": "The object id does not match the table's composite key shape.",
+        "A constraint on the external table was violated.": "A constraint on the external table was violated.",
+        "Property \"%s\" is not a column of the external table.": "Property \"%s\" is not a column of the external table.",
+        "Property \"%s\" must be a scalar value.": "Property \"%s\" must be a scalar value.",
+        "Composite-key inserts must supply every key column; \"%s\" is missing.": "Composite-key inserts must supply every key column; \"%s\" is missing.",
         "Name a policy (move, copy or drop) for the schemas the transfer reaches: %s": "Name a policy (move, copy or drop) for the schemas the transfer reaches: %s",
         "These objects belong to another organisation than the one the transfer leaves and cannot be moved; copy or drop them: %s": "These objects belong to another organisation than the one the transfer leaves and cannot be moved; copy or drop them: %s",
         "The transfer reaches an object you may not read: %s": "The transfer reaches an object you may not read: %s",

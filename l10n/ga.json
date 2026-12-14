@@ -1,5 +1,10 @@
 {
     "translations": {
+        "The object id does not match the table's composite key shape.": "Ní hionann aitheantas an réada agus cruth eochair chomhchodach an tábla.",
+        "A constraint on the external table was violated.": "Sáraíodh srian ar an tábla seachtrach.",
+        "Property \"%s\" is not a column of the external table.": "Ní colún den tábla seachtrach é an t-airí \"%s\".",
+        "Property \"%s\" must be a scalar value.": "Caithfidh luach scálach a bheith ag an airí \"%s\".",
+        "Composite-key inserts must supply every key column; \"%s\" is missing.": "Ní mór do chur isteach le heochair chomhchodach gach colún eochrach a sholáthar; tá \"%s\" ar iarraidh.",
         "Name a policy (move, copy or drop) for the schemas the transfer reaches: %s": "Ainmnigh beartas (move, copy nó drop) do na scéimeanna a shroicheann an t-aistriú: %s",
         "These objects belong to another organisation than the one the transfer leaves and cannot be moved; copy or drop them: %s": "Is le heagraíocht eile seachas an ceann a fhágann an t-aistriú na réada seo agus ní féidir iad a bhogadh; cóipeáil nó fág ar lár iad: %s",
         "The transfer reaches an object you may not read: %s": "Sroicheann an t-aistriú réad nach bhfuil cead agat a léamh: %s",

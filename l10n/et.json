@@ -1,5 +1,10 @@
 {
     "translations": {
+        "The object id does not match the table's composite key shape.": "Objekti ID ei vasta tabeli liitvõtme kujule.",
+        "A constraint on the external table was violated.": "Välise tabeli piirangut rikuti.",
+        "Property \"%s\" is not a column of the external table.": "Atribuut \"%s\" ei ole välise tabeli veerg.",
+        "Property \"%s\" must be a scalar value.": "Atribuudi \"%s\" väärtus peab olema skalaar.",
+        "Composite-key inserts must supply every key column; \"%s\" is missing.": "Liitvõtmega lisamised peavad andma iga võtmeveeru; \"%s\" puudub.",
         "Name a policy (move, copy or drop) for the schemas the transfer reaches: %s": "Määrake poliitika (move, copy või drop) skeemidele, milleni ülekanne ulatub: %s",
         "These objects belong to another organisation than the one the transfer leaves and cannot be moved; copy or drop them: %s": "Need objektid kuuluvad teisele organisatsioonile kui see, millest ülekanne lahkub, ja neid ei saa teisaldada; kopeerige need või jätke välja: %s",
         "The transfer reaches an object you may not read: %s": "Ülekanne ulatub objektini, mida teil pole lubatud lugeda: %s",

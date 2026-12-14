@@ -1,5 +1,10 @@
 {
     "translations": {
+        "The object id does not match the table's composite key shape.": "ID objektu neodpovídá tvaru složeného klíče tabulky.",
+        "A constraint on the external table was violated.": "Bylo porušeno omezení externí tabulky.",
+        "Property \"%s\" is not a column of the external table.": "Vlastnost \"%s\" není sloupcem externí tabulky.",
+        "Property \"%s\" must be a scalar value.": "Vlastnost \"%s\" musí mít skalární hodnotu.",
+        "Composite-key inserts must supply every key column; \"%s\" is missing.": "Vložení se složeným klíčem musí obsahovat každý sloupec klíče; chybí \"%s\".",
         "Name a policy (move, copy or drop) for the schemas the transfer reaches: %s": "Uveďte zásadu (move, copy nebo drop) pro schémata, kam přenos dosáhne: %s",
         "These objects belong to another organisation than the one the transfer leaves and cannot be moved; copy or drop them: %s": "Tyto objekty patří jiné organizaci než té, kterou přenos opouští, a nelze je přesunout; zkopírujte je nebo je vynechte: %s",
         "The transfer reaches an object you may not read: %s": "Přenos dosáhne objektu, který nesmíte číst: %s",
