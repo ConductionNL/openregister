@@ -51,6 +51,7 @@ use Psr\Log\LoggerInterface;
  * @uses   \OCA\OpenRegister\Service\Object\AuditRecording
  * @uses   \OCA\OpenRegister\Service\Rbac\GrantAuditEntry
  * @uses   \OCA\OpenRegister\Service\Rbac\SpecialRightChange
+ * @uses \OCA\OpenRegister\AppInfo\ClassAliasMap
  */
 class GrantChangeAuditorTest extends TestCase {
 

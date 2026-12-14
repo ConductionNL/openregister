@@ -59,6 +59,7 @@ use RuntimeException;
  * @uses \OCA\OpenRegister\Service\Object\SaveObject\SaveObjectTenancy
  * @uses \OCA\OpenRegister\Service\RecordUpdate
  * @uses \OCA\OpenRegister\Service\DeclaredRow
+ * @uses \OCA\OpenRegister\AppInfo\ClassAliasMap
  */
 final class SaveObjectSoftPathsDirectTest extends TestCase {
 

@@ -106,6 +106,7 @@ use OCA\OpenRegister\Tests\Support\BuildsStateFieldRuleResolver;
  * @uses   \OCA\OpenRegister\Kernel\Contracts\AdministratorCheck
  * @uses \OCA\OpenRegister\Service\Rbac\ExplicitRevealRules
  * @uses \OCA\OpenRegister\Service\Object\LanguageMetaSubject
+ * @uses \OCA\OpenRegister\AppInfo\ClassAliasMap
  */
 class RenderObjectWriteOnlyRedactionTest extends TestCase {
 	use BuildsStateFieldRuleResolver;

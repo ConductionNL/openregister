@@ -34,6 +34,7 @@ use RuntimeException;
  * @covers \OCA\OpenRegister\Service\Object\RetentionDestruction
  * @uses   \OCA\OpenRegister\Exception\CustomValidationException
  * @uses   \OCA\OpenRegister\Exception\ValidationException
+ * @uses \OCA\OpenRegister\AppInfo\ClassAliasMap
  */
 class SampleValidationErrorsTest extends TestCase {
 

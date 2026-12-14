@@ -41,6 +41,7 @@ use ZipArchive;
  * @uses   \OCA\OpenRegister\Service\File\ArchiveListing
  * @uses   \OCA\OpenRegister\Service\File\ArchiveWalk
  * @uses \OCA\OpenRegister\Service\File\ArchiveLevel
+ * @uses \OCA\OpenRegister\AppInfo\ClassAliasMap
  */
 class ArchiveMemberEnumeratorTempTest extends TestCase {
 

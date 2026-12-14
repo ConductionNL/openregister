@@ -37,6 +37,7 @@ use Psr\Log\LoggerInterface;
  *
  * @spec openspec/specs/faceting-configuration/spec.md#requirement-multi-layered-facet-caching
  */
+#[UsesClass(\OCA\OpenRegister\AppInfo\ClassAliasMap::class)]
 #[CoversClass(ListFacetCache::class)]
 #[UsesClass(FacetResponseCache::class)]
 class ListFacetCacheTest extends TestCase {

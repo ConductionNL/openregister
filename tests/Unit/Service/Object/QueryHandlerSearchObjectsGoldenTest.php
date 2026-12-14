@@ -70,6 +70,7 @@ use OCA\OpenRegister\Service\Object\QueryRefinements;
  * @uses   \OCA\OpenRegister\Db\Schema
  * @uses   \OCA\OpenRegister\Kernel\Contracts\PropertyAuthorization
  * @uses \OCA\OpenRegister\Service\Object\ContentSearchGuards
+ * @uses \OCA\OpenRegister\AppInfo\ClassAliasMap
  */
 class QueryHandlerSearchObjectsGoldenTest extends TestCase {
 

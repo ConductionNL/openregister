@@ -209,6 +209,7 @@ use OCA\OpenRegister\Service\Object\SaveObject\ObjectSaveGuards;
  * @uses \OCA\OpenRegister\Contract\SavePolicy
  * @uses \OCA\OpenRegister\Service\Object\SaveObject\ObjectCreation
  * @uses   \OCA\OpenRegister\Db\AuditTrail\AuditedChangeDetails
+ * @uses \OCA\OpenRegister\Service\Object\SaveObject\ObjectSaveGuards
  */
 final class SaveObjectUpdatePathTest extends TestCase {
 

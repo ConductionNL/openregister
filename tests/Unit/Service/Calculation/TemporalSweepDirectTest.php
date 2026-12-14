@@ -55,6 +55,7 @@ use RuntimeException;
 /**
  * refresh() and sweep() called by name.
  */
+#[UsesClass(\OCA\OpenRegister\AppInfo\ClassAliasMap::class)]
 #[CoversClass(TemporalObjectRefresher::class)]
 #[CoversClass(TemporalSchemaSweeper::class)]
 #[UsesClass(\OCA\OpenRegister\Contract\BulkBatchDefaults::class)]

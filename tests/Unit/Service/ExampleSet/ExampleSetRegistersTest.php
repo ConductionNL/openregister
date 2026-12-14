@@ -37,6 +37,8 @@ use OCA\OpenRegister\Kernel\Contracts\Value\ObjectDeletion;
  * @uses \OCA\OpenRegister\Service\ShippedRegister
  * @uses \OCA\OpenRegister\Contract\ObjectDeletion
  * @uses \OCA\OpenRegister\Contract\ObjectFindTarget
+ * @uses \OCA\OpenRegister\AppInfo\ClassAliasMap
+ * @uses \OCA\OpenRegister\Db\AuditRecording\AuditTrailRecorder
  */
 class ExampleSetRegistersTest extends TestCase {
 	/**

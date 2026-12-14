@@ -46,6 +46,7 @@ use RuntimeException;
  * @uses   \OCA\OpenRegister\Db\MagicMapper\MagicListRequest
  * @uses   \OCA\OpenRegister\Kernel\Contracts\ListQuery
  * @uses   \OCA\OpenRegister\Support\QueryLimit
+ * @uses \OCA\OpenRegister\AppInfo\ClassAliasMap
  */
 class SelectielijstImportServiceStoredTest extends TestCase {
 

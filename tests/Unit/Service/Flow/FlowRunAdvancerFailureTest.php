@@ -47,6 +47,7 @@ use stdClass;
 /**
  * A failing pass is logged and swallowed for the worker, rethrown for a synchronous caller.
  */
+#[UsesClass(\OCA\OpenRegister\AppInfo\ClassAliasMap::class)]
 #[CoversClass(FlowRunAdvancer::class)]
 #[UsesClass(FlowExecution::class)]
 #[UsesClass(FlowRun::class)]

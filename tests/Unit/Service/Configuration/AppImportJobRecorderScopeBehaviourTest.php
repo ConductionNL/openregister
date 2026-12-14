@@ -33,6 +33,7 @@ use OCA\OpenRegister\Service\Configuration\FinishedImportJob;
  * @covers \OCA\OpenRegister\Service\Configuration\AppImportJobRecorder
  * @uses   \OCA\OpenRegister\Kernel\Contracts\Core\AuditedObject
  * @uses \OCA\OpenRegister\Service\Configuration\FinishedImportJob
+ * @uses \OCA\OpenRegister\AppInfo\ClassAliasMap
  */
 class AppImportJobRecorderScopeBehaviourTest extends TestCase
 {

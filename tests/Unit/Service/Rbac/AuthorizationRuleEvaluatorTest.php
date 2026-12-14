@@ -37,6 +37,7 @@ use ReflectionMethod;
 
 /**
  * @covers \OCA\OpenRegister\Service\Rbac\AuthorizationRuleEvaluator
+ * @uses \OCA\OpenRegister\AppInfo\ClassAliasMap
  */
 class AuthorizationRuleEvaluatorTest extends TestCase {
 

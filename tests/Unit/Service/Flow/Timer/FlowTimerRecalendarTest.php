@@ -98,6 +98,7 @@ use Psr\Log\NullLogger;
  * @uses   \OCA\OpenRegister\Kernel\Contracts\TimerChange
  * @uses   \OCA\OpenRegister\Kernel\Contracts\TimerSubjectRef
  * @covers \OCA\OpenRegister\Service\Flow\Timer\TimerSuccession
+ * @uses \OCA\OpenRegister\AppInfo\ClassAliasMap
  */
 class FlowTimerRecalendarTest extends TestCase {
 

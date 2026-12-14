@@ -40,6 +40,7 @@ use Psr\Log\LoggerInterface;
  * @uses \OCA\OpenRegister\Service\Configuration\SchemaImportSteps
  * @uses \OCA\OpenRegister\Service\Configuration\ShippedSchemaBaseline
  * @uses \OCA\OpenRegister\Service\Configuration\ShippedRegisterBaseline
+ * @uses \OCA\OpenRegister\Service\Configuration\ImportHandlerServices
  */
 class LocalConfigurationFileTest extends TestCase {
 

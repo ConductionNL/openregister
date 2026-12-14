@@ -23,6 +23,7 @@ use PHPUnit\Framework\TestCase;
 /**
  * @covers \OCA\OpenRegister\Service\Object\RelationAddressRewrite
  * @uses \OCA\OpenRegister\Db\ObjectRelation
+ * @uses \OCA\OpenRegister\AppInfo\ClassAliasMap
  */
 final class RelationAddressRewriteTest extends TestCase {
 

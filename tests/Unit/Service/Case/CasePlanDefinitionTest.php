@@ -49,6 +49,7 @@ use PHPUnit\Framework\TestCase;
  * @uses \OCA\OpenRegister\Service\Case\CasePlanPlacement
  * @uses \OCA\OpenRegister\Service\Case\CasePlanProvenance
  * @uses \OCA\OpenRegister\Service\Flow\FlowExpressionOperators
+ * @uses \OCA\OpenRegister\AppInfo\ClassAliasMap
  */
 class CasePlanDefinitionTest extends TestCase {
 

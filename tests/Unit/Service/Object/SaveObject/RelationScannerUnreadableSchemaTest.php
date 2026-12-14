@@ -32,6 +32,7 @@ use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use RuntimeException;
 
+#[UsesClass(\OCA\OpenRegister\AppInfo\ClassAliasMap::class)]
 #[CoversClass(RelationScanner::class)]
 #[UsesClass(RelationScanRun::class)]
 #[UsesClass(RelationScanLevel::class)]

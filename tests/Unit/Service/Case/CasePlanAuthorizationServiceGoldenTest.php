@@ -46,6 +46,7 @@ use OCA\OpenRegister\Service\Case\CasePlanAct;
  * @uses \OCA\OpenRegister\Exception\CaseAccessDeniedException
  * @uses \OCA\OpenRegister\Service\Case\CasePlanAct
  * @uses \OCA\OpenRegister\Service\Task\Authorization\FailClosedGroups
+ * @uses \OCA\OpenRegister\AppInfo\ClassAliasMap
  */
 final class CasePlanAuthorizationServiceGoldenTest extends TestCase {
 

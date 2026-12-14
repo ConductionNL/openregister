@@ -74,6 +74,7 @@ use ReflectionProperty;
  * @uses \OCA\OpenRegister\Service\Object\MagicNameLoadRun
  * @uses \OCA\OpenRegister\Service\Object\NameTableQuery
  * @uses \OCA\OpenRegister\Service\Object\NameVisibilityRun
+ * @uses \OCA\OpenRegister\AppInfo\ClassAliasMap
  */
 class CacheHandlerMultipleNamesGoldenTest extends TestCase {
 

@@ -25,6 +25,7 @@ use Psr\Log\NullLogger;
  * @uses \OCA\OpenRegister\Db\Schema\ConfigurationEntryRules
  * @uses \OCA\OpenRegister\Db\Schema\ConfigurationValidator
  * @uses \OCA\OpenRegister\Db\Schema\ObjectSourceDeclaration
+ * @uses \OCA\OpenRegister\AppInfo\ClassAliasMap
  */
 class ObjectSourcePagingTest extends TestCase {
 	public function testANegativeOffsetCountsAsZero(): void {

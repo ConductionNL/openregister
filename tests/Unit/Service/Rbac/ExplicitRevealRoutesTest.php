@@ -105,6 +105,7 @@ use ReflectionClass;
  * @uses   \OCA\OpenRegister\Service\Sharing\AccessLinkReaderFilters
  * @uses \OCA\OpenRegister\Files\Service\Sharing\AccessLinkReaderSources
  * @uses \OCA\OpenRegister\Service\Rbac\ExplicitRevealRules
+ * @uses \OCA\OpenRegister\AppInfo\ClassAliasMap
  */
 class ExplicitRevealRoutesTest extends TestCase {
 

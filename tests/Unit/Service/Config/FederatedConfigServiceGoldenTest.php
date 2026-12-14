@@ -53,6 +53,7 @@ use Psr\Log\LoggerInterface;
  * @uses \OCA\OpenRegister\Service\Config\GitHubApiBase
  * @uses \OCA\OpenRegister\Service\Config\GitHubReadAccess
  * @covers \OCA\OpenRegister\Service\Config\FederatedConfigRuntime
+ * @uses \OCA\OpenRegister\Service\Config\GitHubApiCall
  */
 class FederatedConfigServiceGoldenTest extends TestCase {
 	private const FIXTURE = __DIR__ . '/fixtures/federated-config-service-golden.json';

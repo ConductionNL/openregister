@@ -17,6 +17,7 @@ use PHPUnit\Framework\TestCase;
  * The order and grouping of the faults a classification block produces.
  *
  * @covers \OCA\OpenRegister\Service\Rbac\ClassificationDeclarationValidator
+ * @uses \OCA\OpenRegister\AppInfo\ClassAliasMap
  */
 final class ClassificationDeclarationValidatorEdgesTest extends TestCase {
 

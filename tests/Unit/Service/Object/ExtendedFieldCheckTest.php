@@ -21,6 +21,7 @@ use PHPUnit\Framework\TestCase;
  * @uses \OCA\OpenRegister\Formats\ExtendedFieldTypeValidator
  * @uses \OCA\OpenRegister\Formats\FormattedProperty
  * @uses \OCA\OpenRegister\Exception\CustomValidationException
+ * @uses \OCA\OpenRegister\AppInfo\ClassAliasMap
  */
 class ExtendedFieldCheckTest extends TestCase {
 

@@ -57,6 +57,7 @@ use ReflectionMethod;
  * @uses \OCA\OpenRegister\Service\Object\ValidationSchemaSource
  * @uses \OCA\OpenRegister\Service\OrganisationContext
  * @uses \OCA\OpenRegister\Service\SystemOperationContext
+ * @uses \OCA\OpenRegister\AppInfo\ClassAliasMap
  */
 class UniqueFieldPerOrganisationTest extends TestCase {
 

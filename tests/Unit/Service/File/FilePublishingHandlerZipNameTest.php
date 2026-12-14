@@ -40,6 +40,7 @@ use Psr\Log\NullLogger;
  * @covers \OCA\OpenRegister\Service\File\FilePublishingHandler
  * @uses   \OCA\OpenRegister\Db\ObjectEntity
  * @uses \OCA\OpenRegister\Db\FileDigest
+ * @uses \OCA\OpenRegister\AppInfo\ClassAliasMap
  */
 class FilePublishingHandlerZipNameTest extends TestCase {
 	use PassThroughDigestsTrait;

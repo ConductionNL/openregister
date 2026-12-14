@@ -50,6 +50,7 @@ use OCA\OpenRegister\Kernel\Contracts\Value\ObjectPatch;
  * @uses \OCA\OpenRegister\Contract\ObjectFindOptions
  * @uses \OCA\OpenRegister\Contract\ObjectFindTarget
  * @uses \OCA\OpenRegister\Contract\ObjectPatch
+ * @uses \OCA\OpenRegister\AppInfo\ClassAliasMap
  */
 class CaseAnchorAndWriterTest extends TestCase {
 

@@ -50,6 +50,7 @@ use OCA\OpenRegister\Db\MagicMapperInterface;
  * @uses \OCA\OpenRegister\Db\MagicMapper\StatisticsScope
  * @uses \OCA\OpenRegister\Kernel\Contracts\ListQuery
  * @uses   \OCA\OpenRegister\Db\AuditTrailMapper
+ * @uses \OCA\OpenRegister\AppInfo\ClassAliasMap
  */
 class ReferentialIntegrityAuditLogGoldenTest extends TestCase {
 

@@ -28,6 +28,7 @@ use RuntimeException;
  * @uses \OCA\OpenRegister\Kernel\Contracts\Core\AuditEntry
  * @uses \OCA\OpenRegister\Kernel\Contracts\Core\AuditActor
  * @uses \OCA\OpenRegister\Kernel\Contracts\Core\AuditChange
+ * @uses \OCA\OpenRegister\AppInfo\ClassAliasMap
  */
 class OperatorActionAuditTest extends TestCase {
 

@@ -18,6 +18,7 @@ use TypeError;
  * Objects in configuration data become arrays at any depth.
  *
  * @covers \OCA\OpenRegister\Service\Configuration\ArrayStructure
+ * @uses \OCA\OpenRegister\AppInfo\ClassAliasMap
  */
 class ArrayStructureTest extends TestCase {
 

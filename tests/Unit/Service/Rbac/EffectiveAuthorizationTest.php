@@ -35,6 +35,7 @@ use PHPUnit\Framework\TestCase;
  * @uses   \OCA\OpenRegister\Service\Rbac\RoleBlockExpander
  * @uses \OCA\OpenRegister\Db\JsonArrayColumn
  * @uses   \OCA\OpenRegister\Db\JsonArrayColumn
+ * @uses \OCA\OpenRegister\AppInfo\ClassAliasMap
  */
 class EffectiveAuthorizationTest extends TestCase {
 

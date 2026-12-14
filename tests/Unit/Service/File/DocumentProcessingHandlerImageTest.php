@@ -78,6 +78,7 @@ use Psr\Log\LoggerInterface;
  * @uses \OCA\OpenRegister\Service\Anonymisation\RedactionVerdictStore
  * @uses \OCA\OpenRegister\Files\Service\File\DocumentRedactionFormats
  * @uses \OCA\OpenRegister\Files\Service\File\DocumentRedactionRecords
+ * @uses \OCA\OpenRegister\AppInfo\ClassAliasMap
  */
 final class DocumentProcessingHandlerImageTest extends TestCase {
 

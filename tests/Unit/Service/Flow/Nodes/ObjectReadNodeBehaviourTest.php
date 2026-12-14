@@ -64,6 +64,7 @@ use OCA\OpenRegister\Service\Flow\Nodes\FlowNodePresentation;
  * @uses \OCA\OpenRegister\Service\Flow\Nodes\FlowNodePresentation
  * @uses \OCA\OpenRegister\Service\Flow\Nodes\NodeInvocation
  * @uses \OCA\OpenRegister\Service\Flow\Nodes\ObjectReadRun
+ * @uses \OCA\OpenRegister\AppInfo\ClassAliasMap
  */
 class ObjectReadNodeBehaviourTest extends TestCase {
 

@@ -47,6 +47,7 @@ use Psr\Log\LoggerInterface;
  * @uses \OCA\OpenRegister\Service\Rbac\ShareGrantAttributes
  * @uses \OCA\OpenRegister\Service\Rbac\StoredFolderShares
  * @uses \OCA\OpenRegister\Contract\ObjectFindOptions
+ * @uses \OCA\OpenRegister\AppInfo\ClassAliasMap
  */
 class RemoteGrantObjectReaderTest extends TestCase {
 

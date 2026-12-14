@@ -35,6 +35,7 @@ use PHPUnit\Framework\TestCase;
  * Blackout periods of one working calendar.
  *
  * @covers \OCA\OpenRegister\Service\Flow\Timer\CalendarBlackouts
+ * @uses \OCA\OpenRegister\AppInfo\ClassAliasMap
  */
 final class CalendarBlackoutsDirectTest extends TestCase {
 

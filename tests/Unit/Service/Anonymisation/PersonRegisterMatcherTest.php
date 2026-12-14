@@ -33,6 +33,7 @@ use Psr\Log\LoggerInterface;
 /**
  * The persons register matcher.
  */
+#[UsesClass(\OCA\OpenRegister\AppInfo\ClassAliasMap::class)]
 #[CoversClass(PersonRegisterMatcher::class)]
 #[CoversClass(PersonRegisterRun::class)]
 #[CoversClass(RegisterNameReader::class)]

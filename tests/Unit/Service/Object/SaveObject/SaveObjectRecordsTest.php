@@ -37,6 +37,7 @@ use ReflectionProperty;
  * @uses \OCA\OpenRegister\Service\TmloService
  * @uses   \OCA\OpenRegister\Db\JsonArrayColumn
  * @uses   \OCA\OpenRegister\Db\Register
+ * @uses \OCA\OpenRegister\AppInfo\ClassAliasMap
  */
 class SaveObjectRecordsTest extends TestCase {
 

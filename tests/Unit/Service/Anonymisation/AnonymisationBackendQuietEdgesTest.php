@@ -56,6 +56,7 @@ use RuntimeException;
  * @uses \OCA\OpenRegister\Service\Anonymisation\DetectorMeasurement
  * @uses \OCA\OpenRegister\Service\Anonymisation\DetectorEvaluationStore
  * @uses \OCA\OpenRegister\Service\Anonymisation\DetectorVersion
+ * @uses \OCA\OpenRegister\AppInfo\ClassAliasMap
  */
 class AnonymisationBackendQuietEdgesTest extends TestCase {
 

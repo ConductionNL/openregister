@@ -40,6 +40,7 @@ use PHPUnit\Framework\TestCase;
  *
  * @spec openspec/specs/file-actions/spec.md
  */
+#[UsesClass(\OCA\OpenRegister\AppInfo\ClassAliasMap::class)]
 #[CoversClass(DocumentMoveLedger::class)]
 #[UsesClass(DocumentCopyRun::class)]
 #[UsesClass(DocumentMoveOutcome::class)]

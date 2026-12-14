@@ -26,6 +26,7 @@ use PHPUnit\Framework\TestCase;
 /**
  * Only array entries of a bundle are installed.
  */
+#[UsesClass(\OCA\OpenRegister\AppInfo\ClassAliasMap::class)]
 #[CoversClass(GenericObjectShareableConfigType::class)]
 #[UsesClass(ShareableTypeIdentity::class)]
 #[UsesClass(ObjectEntity::class)]

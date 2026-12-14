@@ -32,6 +32,7 @@ use Psr\Log\NullLogger;
  * @uses \OCA\OpenRegister\Service\Object\SaveObject\RelationCascadeHandler
  * @uses \OCA\OpenRegister\Db\SchemaCatalog
  * @uses \OCA\OpenRegister\Service\Object\SaveObject\EntityLookup
+ * @uses \OCA\OpenRegister\AppInfo\ClassAliasMap
  */
 class RelationCascadeHandlerSchemaReferenceTest extends TestCase {
 

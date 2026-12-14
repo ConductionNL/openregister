@@ -39,6 +39,7 @@ use PHPUnit\Framework\TestCase;
  * @uses \OCA\OpenRegister\Db\AuditTrail\AuditTrailCriteria
  * @uses \OCA\OpenRegister\Service\Audit\AuditTrailExport
  * @uses \OCA\OpenRegister\Service\Audit\AuditTrailQuery
+ * @uses \OCA\OpenRegister\AppInfo\ClassAliasMap
  */
 class AuditTrailPageServiceTest extends TestCase {
 
