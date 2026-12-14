@@ -1,1 +1,1 @@
-2026-12-14T15:46:35Z cb-8 PRs integriq#4849 (phpstan+psalm 0) #4850 (phpmd 91->76); 76 phpmd left
+2026-12-14T18:04:47Z cc-8 integriq#4841 made mergeable (main merged in, format+eslint clean); #4847 VERIFIED earlier, blocked on checks; phpmd 76 left
