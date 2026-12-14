@@ -749,3 +749,4 @@
 =======
 2026-12-14T19:53:02Z cb-7 released main-green-dossiq unworked (run at ~40 min; next item ZrcNestedController zaakUuid scoping is larger than the time left); run end: coordinator, merge-a, main-green-versioniq, main-green-pipelinq
 >>>>>>> d1aff2a81086ed6aea503b2e13a87054883e23de
+2026-12-14T20:18:56Z cb-4 end cov-pw-openregister 3 scenarios covered, #15949 #15951 merged
