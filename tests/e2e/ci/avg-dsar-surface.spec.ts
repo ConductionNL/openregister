@@ -14,6 +14,7 @@
  * Without a session or with a bogus bearer token the processing-log
  * endpoints answer 401 and disclose nothing. A processing activity whose legal
  * basis is not one of the six Art. 6(1) grounds is refused with the grounds.
+ * Not even an administrator can write to or delete from the processing log.
  *
  * @e2e avg-verwerkingsregister::dsar-endpoints-are-admin-gated
  * @e2e avg-verwerkingsregister::inzage-requires-a-subject
@@ -22,6 +23,7 @@
  * @e2e avg-verwerkingsregister::non-privileged-user-is-denied
  * @e2e avg-verwerkingsregister::unauthenticated-access-is-rejected
  * @e2e avg-verwerkingsregister::legal-basis-outside-the-art-6-grounds-is-rejected
+ * @e2e avg-verwerkingsregister::entries-cannot-be-modified-or-deleted-via-the-app
  */
 import type { APIRequestContext } from '@playwright/test'
 
@@ -220,5 +222,26 @@ test.describe('AVG data-subject rights surface', () => {
 		}
 		const list = await request.get(`${AVG}/processing-activities`)
 		expect(await list.text(), 'nothing was stored').not.toContain(name)
+	})
+
+	test('not even an administrator can change or delete processing-log entries', async ({ request }) => {
+		const before = await request.get(`${AVG}/verwerkingen`)
+		expect(before.status(), 'the administrator may read the log').toBe(200)
+		const count = (await before.json()).count
+		const attempts: Array<[string, string]> = [
+			['POST', `${AVG}/verwerkingen`],
+			['PUT', `${AVG}/verwerkingen`],
+			['PATCH', `${AVG}/verwerkingen`],
+			['DELETE', `${AVG}/verwerkingen`],
+			['PUT', `${AVG}/verwerkingen/1`],
+			['PATCH', `${AVG}/verwerkingen/1`],
+			['DELETE', `${AVG}/verwerkingen/1`],
+		]
+		for (const [method, url] of attempts) {
+			const res = await request.fetch(url, { method, headers: JSON_HEADERS, data: { action: 'gewist' } })
+			expect([404, 405], `${method} ${url} has no route`).toContain(res.status())
+		}
+		const after = await request.get(`${AVG}/verwerkingen`)
+		expect((await after.json()).count, 'the log still holds every entry').toBeGreaterThanOrEqual(count)
 	})
 })
