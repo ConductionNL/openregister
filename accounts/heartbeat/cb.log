@@ -397,3 +397,5 @@
 2026-12-14T08:31:08Z cb-7 end modularity-builder-b6 skipped (Y44 rebuild waits on landing)
 2026-12-14T08:32:00Z cb-1 start
 2026-12-14T08:38:49Z cb-2 start
+2026-12-14T08:45:59Z cb-3 start
+2026-12-14T08:51:15Z cb-7 end cov-pw-dossiq-3 dossiq#9951 +1 scenario
