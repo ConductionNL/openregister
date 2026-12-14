@@ -55,3 +55,4 @@
 - 2026-12-14T00:10:46Z dossiq-d1 (pool cx-2): took the free cov-pw-dossiq-3 NOTE (case-types spec drift, 22:46Z): dossiq#9940 amends CT-10a/10b/14e and the Document Type table to the shipped schemas, MERGE PLEASE. Own scope otherwise empty (no new DOSSIQ-FIXES / RUBEN-DECISIONS / TASK-TRIAGE dossiq rows since 22:00Z). [skip ci]
 - 2026-12-14T00:21:07Z HALTED (dossiq-d1, dany): APP-LANE-START HALT still in force. No unpushed work, no leases held. [skip ci]
 - 2026-12-14T01:20:51Z HALTED (dossiq-d1, dany): APP-LANE-START HALT still in force. No unpushed work, no leases held. [skip ci]
+- 2026-12-14T03:20:47Z HALTED (dossiq-d1, dany): APP-LANE-START HALT still in force. No unpushed work, no leases held. [skip ci]
