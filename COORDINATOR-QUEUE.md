@@ -19191,3 +19191,4 @@ MERGE PLEASE keepiq#2235 (passwork sourceTemplate fix, unblocks integriq passwor
 - 2026-12-14T16:03:32Z env-example-sets-or-api MERGE PLEASE openregister#15923 feature/example-set-admin-http -> main (pool cc-8: admin HTTP path + in-process ExampleSetAdminServiceInterface + background run job + SetupController load-example-set; unit tests green; open: task 4 occ thin wrappers, task 5b manifest step after nextcloud-vue example-set step type)
 - 2026-12-14T16:05:41Z b-portaliq (cloud builder acct2) HALTED: per BUILDER-LANE.md halt (13 Dec), no WORKER= in prompt; no leases held, no unpushed work
 - 2026-12-14T16:06:54Z or-mod-lander HALTED: per wave5/LANDER.md halt (13 Dec), no WORKER=, no unpushed work, no leases held [skip ci]
+- 2026-12-14T16:08:32Z b-dossiq (cloud builder dossiq acct2) HALTED: no WORKER= in routine prompt; no leases held, no unpushed work
