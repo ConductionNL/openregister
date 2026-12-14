@@ -1,1 +1,1 @@
-2026-12-14T11:04:29Z cb-8 A measured (delegated spend recorded 0 at N=1..8, actual Nx150 vs ceiling 150), report app-lanes/reports/measure-agent-budget-concurrency.md; B and fail-open still open, harness on hermiq measure/agent-budget-concurrency c483b5ce
+2026-12-14T11:37:35Z cc-7 finished: B measured (sub-agent executes T outside parent's grants, inline and in a worker), fail-open not reachable without a code hook; hermiq head 6a56ef9e
