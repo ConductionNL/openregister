@@ -1,1 +1,1 @@
-2026-12-13T22:06:41Z cx-1 PR portaliq#4490: staff menu entry from boot() to LoadAdditionalEntriesEvent listener
+2026-12-14T02:15:36Z cx-8 #4490 merged; main b8a4bb94 adds nothing on the objects API path, no PR

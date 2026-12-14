@@ -1,1 +1,1 @@
-2026-12-14T00:12:31Z waits on the lander: pick.py offers only FIX X49/X52/(X61/X86/X94); #14414 #14419 #14424 #14426 #14356 #14499 #14652 #14744 all MERGEABLE, ruleset-blocked, last comment a finished fix run (checked by cx-2)
+2026-12-14T02:17:05Z waits on the laptop merge: #14414 #14419 #14424 #14426 #14356 #14499 #14652 #14744 all MERGEABLE, ruleset-blocked (cx-4 recheck)
