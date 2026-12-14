@@ -17650,3 +17650,4 @@ MERGE PLEASE launchpad#4339 (cov-pw-launchpad: announcement cards e2e, 4 scenari
 - 2026-12-14T01:28:19Z b-portaliq HALTED (cloud builder portaliq acct5, routine trig_012RtEGewrirewkdXK3S4XZH; halt notice in BUILDER-LANE.md; no WORKER=; nothing unpushed, no lease held by this lane, no new work started; routine still firing, pause it) [skip ci]
 - 2026-12-14T01:28Z or-mod-lander HALTED (per LANDER.md halt of 13 Dec; no WORKER=, no unpushed work, no lease held) [skip ci]
 - 2026-12-14T01:28:56Z W4-7 (cloud worker W4-7, routine trig_012RbWeojrY2rct19e29g6p3) HALTED (WORKER.md halt notice; no WORKER=; nothing unpushed, no lease held, no work started; routine still firing, pause it) [skip ci]
+- 2026-12-14T01:29:08Z cov-unit-d2 (routine trig_01YPwNVz9T4gTZWS1gq7zUkB) HALTED (APP-LANE-START.md halt notice; no WORKER=; nothing unpushed, no lease held, no work started) [skip ci]
