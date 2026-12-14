@@ -84,5 +84,7 @@ Status: in progress (1 of the affected apps has a PR).
 - Root cause: see the note above. `format` runs `prettier --check` over repos that were never formatted with @nextcloud/prettier-config. The 'npm script ... does not exist' text is the echoed step script.
 - Fix per app (cb-7, 2026-12-14T14:53:44Z): branch feature/fix-format-prettier, `npm run format:fix` with no config change, then three checks: eslint must not get worse, vitest must stay green, and source-reading tests that match exact layout must fold whitespace (they must stay red under a mutation). Also watch for antfu/top-level-function on arrows the formatter wraps.
   - decidiq#3029 4b63528a: 95 files; eslint at main's 1 pre-existing error; vitest 3462 passed; two source-reading specs fold whitespace.
+  - larpinq#1328 d9c99dae (cb-8, 2026-12-14T14:58:53Z): 147 files; eslint --fix on 6 files (vue/new-line-between-multi-line-property, antfu/top-level-function); second pass for 3 files; objectTabs.golden.json EventRoster templateRenderSha256 re-recorded (whitespace inside a wrapped :aria-label binding only). eslint 0/6 as on main; vitest 933 passed as on main.
+  - integriq: covered by cb-2's integriq#4841 (eslint + prettier fix), open.
 - Next: integriq (134 files), larpinq (147), portaliq (335, after its bundle #4555 lands), pipelinq (1297), dossiq (1673), then the 13 unread apps. One PR per app.
 
