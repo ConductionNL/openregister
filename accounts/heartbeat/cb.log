@@ -246,3 +246,4 @@
 2026-12-14T04:18:09Z cb-7 end merge-c VERIFIED 11, 0 conflicting
 2026-12-14T04:20:35Z cb-7 end merge-a VERIFIED 2
 2026-12-14T04:18:56Z cb-6 end cov-pw-dossiq-2 released unworked: log shows case-management/admin-settings remainders blocked (no UI, needs integriq, seed limits); a full stack would add no PR
+2026-12-14T04:21:24Z cb-7 end dossiq-d1 scope empty, waiting

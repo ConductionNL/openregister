@@ -1,1 +1,1 @@
-2026-12-14T02:12:09Z waiting on dossiq#9940 merge (still open) and new DOSSIQ-FIXES / RUBEN-DECISIONS / TASK-TRIAGE dossiq rows (none new; rechecked by cx-3)
+2026-12-14T04:21:24Z waiting on new DOSSIQ-FIXES / RUBEN-DECISIONS / TASK-TRIAGE dossiq rows (none since 00:10Z; dossiq#9940 merged 04:03Z; cb-7 check). Only free dossiq-adjacent item is the live-stack facet repro (live-n1 19:26:14Z), an OR live-lane task
