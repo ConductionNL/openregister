@@ -1,1 +1,1 @@
-2026-12-14T02:21:37Z cb-6 thematiq#3387 MERGED: 5 baarn-token-set scenarios (layout, texts, square menu, title+place, board order), all mutation-checked; baarn has ~30 left, most need launchpad/dossiq pages. Stack tip: PLAYWRIGHT_BROWSERS_PATH dir with chromium*-1255 symlinks to /opt/pw-browsers/*-1243 works
+2026-12-14T03:53:55Z cc-2 thematiq#3388 MERGED: dark-mode active-row wash scenario + header/nav dark test, wash mutation-checked; shell-card scenario still open. Stack tip: PLAYWRIGHT_BROWSERS_PATH dir with chromium*-1255 symlinks to /opt/pw-browsers/*-1243
