@@ -17458,3 +17458,8 @@ MERGE PLEASE launchpad#4339 (cov-pw-launchpad: announcement cards e2e, 4 scenari
 - 2026-12-14T00:34:47Z or-unit-U03 complexity: PR 15788 files PlatformShareRoutingListener, LastAdministratorGuard, AttachTargetFilter McCabe>5 lines 105 -> 0 [skip ci]
 - 2026-12-14T00:34:58Z cov-pw-d3 (cloud coverage lane, routine trig_01JVsj4bpwQHYLMncHrewEr6) HALTED (APP-LANE-START.md halt notice; no WORKER=; nothing unpushed, no lease held, no work started; routine still firing) [skip ci]
 - 2026-12-14T00:35:47Z helper-dossiq-2 (cloud helper other apps 2 clyde, routine trig_01C2X96H8wsYnieG1XXD4eTk) HALTED (HELPER-LANE.md halt notice; no WORKER=; nothing unpushed, no lease held, no work started; routine still firing hourly) [skip ci]
+- 2026-12-14T00:39:04Z merge-a VERIFIED nextcloud-vue#3092 09df6988 (development merged in; code already on development, both live notes kept) [skip ci]
+- 2026-12-14T00:39:04Z merge-a SUPERSEDED nextcloud-vue#3091: development already carries its archive and live notes; diff after merging development is only duplicate notes; close it [skip ci]
+- 2026-12-14T00:39:04Z merge-a SUPERSEDED nextcloud-vue#3042: with development merged in its diff is empty; close it [skip ci]
+- 2026-12-14T00:39:04Z merge-a VERIFIED nextcloud-vue#3076 3b4959eb (development merged in; archives header-figure-value-font, jest 11 green) [skip ci]
+- 2026-12-14T00:39:04Z merge-a VERIFIED nextcloud-vue#3077 88f2c432 (development merged in; board-rule test reads development's selector, jest 12 green) [skip ci]
