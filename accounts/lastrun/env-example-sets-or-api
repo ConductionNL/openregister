@@ -1,1 +1,1 @@
-2026-12-14T16:03:32Z cc-8 PR openregister#15923 opened (service, routes, job, wizard actions); next: task 4 occ commands as thin wrappers on the same branch, task 5b after ncvue step
+2026-12-14T16:04:00Z cc-8 PR openregister#15923 open; task 4 (occ list/install/remove as thin wrappers over ExampleSetAdminService; update ExampleSetListCommandBehaviourTest + ExampleSetCommandsTest) not started, needs a full run on feature/example-set-admin-http; 5b waits on ncvue example-set step
