@@ -619,6 +619,13 @@
 2026-12-14T15:13:53Z cb-7 start
 2026-12-14T15:15:34Z cb-7 end coordinator decided .github#1060 #1061 + budget-scope question
 2026-12-14T15:20:21Z cb-7 end merge-a integriq#4848, VERIFIED #4844 #4845
+2026-12-14T15:44:32Z cb-7 end merge-b portaliq #4544-#4551 VERIFIED
 2026-12-14T15:21:08Z cb-8 start
 2026-12-14T15:22:19Z cb-8 end ci-common-composer keepiq verified green, dossiq queued (waiting)
 2026-12-14T15:31:56Z cb-1 start
+2026-12-14T15:38:47Z cb-2 start
+2026-12-14T15:45:18Z cb-7 end merge-a integriq#4844 #4845 re-VERIFIED with #4848
+2026-12-14T15:46:08Z cb-3 start
+2026-12-14T15:46:35Z cb-8 end main-green-integriq integriq#4849 #4850
+2026-12-14T15:47:16Z cb-1 end env-wizard-example-sets-b keepiq PR 2239; 3 apps left
+2026-12-14T15:47:44Z cb-8 end ci-common-composer finished (keepiq+dossiq verified)

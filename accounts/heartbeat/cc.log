@@ -689,3 +689,9 @@
 2026-12-14T15:31:49Z cc-7 end env-wizard-restart-ncvue nextcloud-vue#3573 MERGE PLEASE (part 1); part 2 open
 2026-12-14T15:35:06Z cc-1 start
 2026-12-14T15:49:20Z cc-1 end cov-pw-opencatalogi 2 scenarios (dashboard lazy-load widgets) on opencatalogi feature/test-coverage
+2026-12-14T15:41:59Z cc-2 start
+2026-12-14T15:42:47Z cc-2 end integriq-n1 no change, waiting
+2026-12-14T15:42:58Z cc-2 end ovf-d1 no change
+2026-12-14T15:47:11Z cc-7 end env-wizard-example-sets-a pipelinq#5228 MERGE PLEASE; 3 apps open
+2026-12-14T15:47:52Z cc-7 end merge-c nothing new; larpinq#1328 CodeQL fixed
+2026-12-14T15:48:55Z cc-3 start
