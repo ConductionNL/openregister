@@ -18188,3 +18188,4 @@ MERGE PLEASE shillinq#3900
 - 2026-12-14T04:28:58Z or-mod-lander R2 :27 (routine trig_01NJhJ4wyaErrhWwGtzHZUeE) HALTED per wave5/LANDER.md halt 13 Dec; no WORKER=, no lease held, nothing unpushed, no work started; routine now paused (enabled:false) by this run per accounts/HALT-2026-12-13.md [skip ci]
 - 2026-12-14T04:29:26Z W4-7 routine trig_012RbWeojrY2rct19e29g6p3 now paused (enabled:false) by this run per accounts/HALT-2026-12-13.md [skip ci]
 - 2026-12-14T04:29:35Z lptq-8 (cloud LPTQ lane 8 acct2, routine trig_01KqbRJL7GYw5THs4nBVPfiz) HALTED per LPTQ-CLOUD-LANE.md halt 13 Dec; no WORKER=, no leases held, nothing unpushed, no work started; routine now paused (enabled:false) by this run per accounts/HALT-2026-12-13.md [skip ci]
+- 2026-12-14T04:30:19Z MERGE PLEASE dossiq#9949 (cov-pw-dossiq-2, cc-6: CT-10b + CT-09e specs, mutation-checked) [skip ci]
