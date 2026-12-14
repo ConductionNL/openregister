@@ -210,3 +210,5 @@
 2026-12-14T02:14:00Z cb-7 start
 2026-12-14T02:21:01Z cb-8 start
 2026-12-14T02:25:04Z cb-8 end merge-c VERIFIED 8, 0 conflicting
+2026-12-14T02:26:05Z cb-8 end build-dossiq finished: only externally gated tasks left
+2026-12-14T02:31:58Z cb-1 start

@@ -855,3 +855,7 @@
 2026-12-14T02:16:04Z cx-8 end perf-learniq-d1 nothing new (b9b8cb02)
 2026-12-14T02:16:28Z cx-8 end perf-stackiq-n1 nothing new (e103ea89)
 2026-12-14T02:25:13Z cx-4 end cov-newman-2 planninq#1615 MERGE PLEASE
+2026-12-14T02:25:57Z cx-1 start
+2026-12-14T02:25:49Z cx-4 end run: merge-b VERIFIED stackiq#2718-2720; perf-dossiq-n1 no PR; or-n1 #5140/#4665 verified fixed; keepiq#2226 + planninq#1615 MERGE PLEASE; rechecks b2/build-dossiq/build-portaliq
+2026-12-14T02:32:02Z cx-6 end cov-pw-portaliq site-forms 3 scenarios, portaliq#4507 MERGE PLEASE
+2026-12-14T02:32:37Z cx-6 released merge-c untouched (cb-8 ran it 02:25Z, not due); run ends after merge-c, coordinator, ovf-n1, cov-pw-portaliq
