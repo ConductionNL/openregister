@@ -1,1 +1,1 @@
-2026-12-14T16:50:20Z cc-3 hermiq#2386 fixes stylelint+eslint; still red: format, check:specs (script missing), phpstan/psalm/phpmd, security (openai-php, pdfparser), phpunit, newman, playwright
+2026-12-14T17:39:59Z cb-2 hermiq#2387 check:specs fixed (chat-session-start spec); format (409 files), phpstan/phpmd/psalm, E2E still open
