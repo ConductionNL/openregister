@@ -85,7 +85,7 @@ class CreateMissingRegisterFolders implements IRepairStep {
 			$provisioner = $this->container->get(RegisterFolderProvisioningInterface::class);
 			// Every register, whatever organisation owns it: occ upgrade has no
 			// active organisation, and the write is bookkeeping, not an edit.
-			$registers = $registerMapper->findAll(_rbac: false, _multitenancy: false);
+			$registers = $registerMapper->findAll(_multitenancy: false);
 		} catch (Throwable $e) {
 			$this->reportSkipped(error: $e, output: $output);
 			return;
