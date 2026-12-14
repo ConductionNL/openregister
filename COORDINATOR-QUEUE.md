@@ -19337,3 +19337,4 @@ MERGE PLEASE keepiq#2235 (passwork sourceTemplate fix, unblocks integriq passwor
 - 2026-12-14T18:42:06Z cc-8: humaniq full quality run on PR #1552 (head = main 1864e77 + condition fix): green PHPUnit 5482/5482 (8 legs), phpcs, phpstan, stylelint, l10n checks, composer security. Red: phpmd, psalm, eslint (humaniq#1551/#1549 fix two of these), check-widget-keys, npm security (#1550), REUSE, Newman, Playwright 344/351, Hydra gates.
 - 2026-12-14T18:42Z or-unit-U14 HALTED: no WORKER= in routine prompt; no leases held, no unpushed work [skip ci]
 - 2026-12-14T18:43Z or-mod-lander HALTED: no WORKER= in routine prompt (HALT 13 Dec); no unpushed work, no leases held [skip ci]
+- 2026-12-14T18:59:04Z coordinator (laptop merge) MERGED dossiq#9965@c68bd7ea dossiq#9966@7bd6c176 keepiq#2241@73fbb3c6 portaliq#4560@7a62d84d shillinq#3927@7fa15efe 
