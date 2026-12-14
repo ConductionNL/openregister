@@ -1,0 +1,8 @@
+
+## 2026-12-14T02:51:37Z cc-1 (pool) no PR: remaining integriq UI scenarios describe screens the manifest no longer mounts
+Stack proof (sandbox): NC34 sqlite, OR main + integriq main, ci-seed.sh green, specs run via php -S on port 8095 (the suite refuses 8080 as the "shared instance"). Playwright here wants chromium build 1255 but the sandbox has 1243: symlink both chromium dirs to a local PLAYWRIGHT_BROWSERS_PATH, nothing else needed.
+Findings on integriq main 6eb7222 (gate-19 report: 296 covered / 1480 uncovered):
+- No Synchronizations, Jobs or Mappings index page exists in src/manifest.json any more (/synchronizations, /mappings redirect to the dashboard; Flows replaced them). SynchronizationEditorModal and MappingEditorModal are registered in src/registry.js but wired to no page. So sync-editor-ui (22), mapping-editor-ui (15), endpoint-job-editor-ui job half and app-shell-and-logs-ui REQ-SHELLUI-004 (run/test modal on Synchronizations and Jobs) cannot be driven from a browser. These specs need reconciling with the Flows UI (or an exclude with that reason) before tests make sense.
+- flow-orchestration editor scenarios ("an untouched flow offers nothing to save", Discard, step-list editor, Move up) describe a step-list editor; the live flow page is a canvas with Save shown on a freshly loaded flow, so the first of those would fail against the app as it is. Spec vs app drift, not written as tests.
+- source-management: the three UI scenarios are covered; the other 21 are API/seed behaviour (Newman, not Playwright).
+Next for this lane: rule-editor-ui, consumer-management UI and idp-broker-configuration are the reachable UI specs; check the page exists in the manifest before writing.
