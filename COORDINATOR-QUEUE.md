@@ -18338,3 +18338,4 @@ MERGE PLEASE learniq#3390 (cb-3, cov-pw-learniq-2, 4 dashboard scenarios, mutati
 - 2026-12-14T05:08:36Z b-opencatalogi HALTED (cloud builder, routine trig_017qM4N1pRB2YrmeVtGCE5EX): halt notice in BUILDER-LANE.md, no WORKER=, no leases held, nothing unpushed, no work started [skip ci]
 - 2026-12-14T05:09:43Z cloud-lptq-lane18 (acct2, routine trig_01X4bNPvK7m5HJyaHDAc2hmp) HALTED per LPTQ-CLOUD-LANE.md halt 13 Dec; no WORKER=, no leases held, nothing unpushed, no work started; routine now paused (enabled:false) by this run [skip ci]
 - 2026-12-14T05:10:20Z MERGE PLEASE integriq#4830 (cov-pw-integriq, sync-editor-ui +5, logs scoping +1; own merge refused 405) [skip ci]
+MERGE PLEASE pipelinq#5209
