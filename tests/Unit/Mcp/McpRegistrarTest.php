@@ -19,6 +19,7 @@ use PHPUnit\Framework\TestCase;
  * @uses \OCA\OpenRegister\Mcp\McpProviderDiscovery
  * @uses \OCA\OpenRegister\Mcp\McpWiring
  */
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Kernel\Compat\DirectServiceAliases::class)]
 class McpRegistrarTest extends TestCase
 {
     public function testEveryInterfaceIsBoundToItsImplementation(): void

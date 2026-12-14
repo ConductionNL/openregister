@@ -73,6 +73,8 @@ use Symfony\Component\Console\Tester\CommandTester;
 #[UsesClass(\OCA\OpenRegister\Formats\IdentifierFormats::class)]
 #[UsesClass(\OCA\OpenRegister\Formats\LicensePlateNlFormat::class)]
 #[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Files\Db\FileSourceOrder::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Files\Service\TextExtraction\EntityRecognitionPeople::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Files\Service\TextExtraction\EntityRecognitionRules::class)]
 final class EvaluateDetectorCommandTest extends TestCase {
 	use InMemoryAppConfigTrait;
 

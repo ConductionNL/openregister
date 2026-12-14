@@ -36,6 +36,7 @@ use RuntimeException;
  * @uses \OCA\OpenRegister\AppHost\Observability\ObservabilityProbes
  * @uses \OCA\OpenRegister\AppHost\Scheduling\ScheduleManifest
  */
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\AppInfo\ClassAliasMap::class)]
 class BundledManifestReadGoldenTest extends TestCase
 {
 

@@ -34,6 +34,7 @@ use PHPUnit\Framework\TestCase;
  *
  * @covers \OCA\OpenRegister\AppHost\Observability\StorageHealthChecks
  */
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\AppInfo\ClassAliasMap::class)]
 class StorageHealthChecksTest extends TestCase {
 
 	private function checks(?IDBConnection $db = null, ?ITempManager $temp = null): StorageHealthChecks {
