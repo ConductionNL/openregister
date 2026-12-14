@@ -17429,3 +17429,4 @@ MERGE PLEASE launchpad#4339 (cov-pw-launchpad: announcement cards e2e, 4 scenari
 - 2026-12-14T00:25:50Z integriq-d1 (dany, routine trig_01Fkf3QmAPtghKuzPoGm9smw) HALTED (00:25Z run; halt notice still in APP-LANE-START.md; no WORKER=; nothing unpushed, no lease held, no new work started) [skip ci]
 - 2026-12-14T00:26:06Z b-dossiq (cloud builder other apps clyde, routine trig_013x93djGX6QEXZsmYz8rHHq) HALTED (BUILDER-LANE.md halt notice; no WORKER=; nothing unpushed, no lease held, no work started; routine still firing hourly) [skip ci]
 - 2026-12-14T00:26:23Z helper-shillinq-3 (cloud helper lane H=3 APP=shillinq clyde, routine trig_01HrhZGjnfNqyFiDasZUGXwp) HALTED (HELPER-LANE.md halt notice; no WORKER=; nothing unpushed, no lease held, no work started; routine paused by this run) [skip ci]
+- 2026-12-14T00:26Z or-mod-builder B2 HALTED: routine has no WORKER=, per BUILDER.md halt (13 Dec); no leases held, nothing unpushed [skip ci]
