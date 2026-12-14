@@ -1,1 +1,1 @@
-2026-12-14T10:47:59Z cb-7 dossiq#9954 #9955 MERGE PLEASE: 4 status-transition-engine scenarios (Rules tab list/unknown kind/try, refusal sentence on the case page), gate-19 covered 1265 -> 1269
+2026-12-14T16:04:06Z cc-3 dossiq#9961 case-types translation counts merged into feature/test-coverage (+1 scenario); rest of case-types is spec drift or API-level
