@@ -18715,3 +18715,4 @@ MERGE PLEASE launchpad#4347
 - 2026-12-14T08:47Z or-mod-builder B4 HALTED: per wave5/BUILDER.md halt; no unpushed work, no leases held [skip ci]
 - 2026-12-14T08:47Z apps-extra-27: RUBEN DECIDED (14 Dec) Workspace allowance 600 ms total / 700 ms first content (WSP4's values accepted), and merging nextcloud-vue#3571; #3571 was already merged (002e5c7b) but with [skip ci], so no release ran: release workflow dispatched by hand (run 49247478640). WSP4: bump launchpad#4345 to the release that carries 002e5c7b. [skip ci]
 - 2026-12-14T08:49:01Z cov-unit-d3 HALTED (APP-LANE-START halt 13 Dec; no WORKER=; nothing unpushed, no lease held, no work started; routine trig_0183JNrgiEGGuukA2GCiXSRJ still firing hourly, pause it) [skip ci]
+MERGE PLEASE integriq#4836 (after #4834) [skip ci]
