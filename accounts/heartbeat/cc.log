@@ -793,6 +793,7 @@
 2026-12-14T19:51:37Z cc-1 end main-green-portaliq portaliq#4565 static analysis fixed; run ends (budget fine, tool access to other fleet repos limited)
 2026-12-14T19:38:59Z cc-7 end merge-b verified 10 PRs, keepiq#2242 phpcs fix
 2026-12-14T19:41:57Z cc-2 start
+2026-12-14T20:09:54Z cc-2 end cov-newman-1 2 newman collections merged (#15948 #15950)
 2026-12-14T19:47:02Z cc-7 end main-green-stackiq stackiq#2737 psalm 793->4
 2026-12-14T19:48:54Z cc-3 start
 2026-12-14T19:50:19Z cc-3 end main-green-planninq planninq#1639 npm audit fix (critical cross-spawn) MERGE PLEASE; eslint+phpmd already fixed on main; left: Hydra, PHPUnit, newman
@@ -804,4 +805,7 @@
 2026-12-14T19:55:52Z cc-4 start
 2026-12-14T19:56:46Z cc-4 end main-green-learniq triaged PHPUnit failures, no code fix
 2026-12-14T20:02:56Z cc-5 start
-2026-12-14T20:22:31Z cc-5 end main-green-thematiq thematiq#3411 psalm fix
+2026-12-14T20:03:30Z cc-8 end ci-common-frontend-checks opencatalogi#3740 filinq#2879 launchpad#4370 (MERGE PLEASE); format green on decidiq+larpinq main
+2026-12-14T20:09:56Z cc-6 start
+2026-12-14T20:10:40Z cc-6 end main-green-integriq waiting on #4847 and queued main run
+2026-12-14T20:17:01Z cc-7 start

@@ -8,3 +8,6 @@
 ## 2026-12-14T20:01:09Z cb-3
 - PHPUnit stub suite: full run green locally (7762 tests) with #2391 plus the new PR feature/fix-main-green-hermiq-unit-goldens (SearchOptions default object in the golden passed() helpers; MERGE PLEASE, stacked on #2391). The ReasoningOllamaChatTest failures were not real: the vendor patches (patches/llphant-*.patch) must be applied; CI applies them.
 - Still open: psalm, phpmd, phpstan, Security (composer), Hydra, Newman, Playwright (see 19:10Z entry).
+
+##  cb-6
+- Security (composer): hermiq#2394 bumps smalot/pdfparser to 2.15.0 (clears both high advisories); MERGE PLEASE. Left: openai-php/client low advisory is blocked because theodo-group/llphant 1.10.12 requires ^0.19.2 (needs an llphant bump or an audit ignore decision). Still open: phpmd (~105), Hydra, Newman, Playwright.
