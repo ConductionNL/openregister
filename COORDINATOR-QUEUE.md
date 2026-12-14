@@ -17974,3 +17974,4 @@ MERGE PLEASE shillinq#3900
 - 2026-12-14T03:20:30Z MERGE PLEASE planninq#1617 (cov-pw-planninq cx-3: render-the-dashboard-page e2e, locally green, mutation-checked) [skip ci]
 - 2026-12-14T03:20:47Z dossiq-d1 HALTED (dany; APP-LANE-START HALT in force, no WORKER=; no unpushed work, no leases held, no new work started) [skip ci]
 - 2026-12-14T03:21:18Z helper-learniq-1 (cloud helper lane H=1 learniq clyde, routine trig_01SrxAJ83SSAcRidifLzWE7J) HALTED per HELPER-LANE.md halt 13 Dec; no WORKER=, no lease held, nothing unpushed, no work started; routine still firing hourly, pause it [skip ci]
+- 2026-12-14T03:42:09Z cx-8 MERGE PLEASE versioniq#1049 (cov-pw-versioniq, 7 external-sources scenarios, mutation-checked, locally green; merge refused by auto mode in pool session) [skip ci]
