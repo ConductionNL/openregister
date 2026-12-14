@@ -869,3 +869,20 @@
 2026-12-14T22:23:47Z cc-8 start
 2026-12-14T22:28:39Z cc-7 end merge-b duplicate of cb-7's concurrent run (launchpad#4370 conflict fix identical tree, cb-7 pushed first); nothing of mine pushed
 2026-12-14T22:34:56Z cc-1 start
+2026-12-14T22:39:48Z cc-8 end env-portal-pages-r3 portaliq#4571 own-row marker
+2026-12-14T22:42:07Z cc-2 start
+2026-12-14T22:46:32Z cc-2 end main-green-dossiq dossiq#9971 eslint prune MERGE PLEASE
+2026-12-14T22:45:32Z cc-7 end main-green-thematiq #3416 kvk regression fix + #3415 risky tests
+2026-12-14T22:48:09Z cc-7 end main-green-filinq filinq#2883 Newman live collections
+2026-12-14T22:48:45Z cc-3 start
+2026-12-14T22:48:43Z cc-7 end env-officeeu-polish-r1 QUESTION written (item 5 hook decision), waiting
+2026-12-14T22:50:16Z cc-3 end main-green-launchpad PR launchpad#4378 gate-58
+2026-12-14T22:49:02Z cc-8 end merge-a VERIFIED integriq#4853 #4854
+2026-12-14T22:49:46Z cc-7 end main-green-stackiq stackiq#2740 phpcs; run end
+2026-12-14T22:50:10Z cc-7 end env-portal-tickets-r3 QUESTION written, waiting
+2026-12-14T22:51:36Z cc-8 end main-green-decidiq lint 0 errors; waits on 4 PRs
+2026-12-14T22:52:23Z cc-7 end main-green-versioniq versioniq#1070; run end (thematiq#3415 #3416, filinq#2883, stackiq#2740, versioniq#1070, 2 QUESTIONs)
+2026-12-14T22:55:12Z cc-8 end env-portal-pages-r3 portaliq#4572 seats chip
+2026-12-14T22:56:08Z cc-4 start
+2026-12-14T22:56:48Z cc-4 end main-green-portaliq waiting on merges + queued main run
+2026-12-14T22:56:48Z cc-4 idle (other lanes waiting or run within the hour)

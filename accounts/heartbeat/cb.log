@@ -827,6 +827,18 @@
 2026-12-14T22:26:44Z cb-7 end env-launchpad-cloud-r1 launchpad#4377 item 4
 2026-12-14T22:29:39Z cb-7 end main-green-opencatalogi #3743 MERGE PLEASE
 2026-12-14T22:32:02Z cb-1 start
+2026-12-14T22:41:15Z cb-1 end main-green-openregister blocked (composer install timeout/no auth); repo-scope limits pool to openregister lanes
 2026-12-14T22:34:04Z cb-7 end main-green-versioniq #1068 #1069
 2026-12-14T22:38:50Z cb-2 start
 2026-12-14T22:57:02Z cb-2 end main-green-hermiq hermiq#2399 gates 49+54
+2026-12-14T22:39:09Z cb-8 end main-green-integriq #4853 #4854, #4847 merged up
+2026-12-14T22:41:57Z cb-8 end merge-c VERIFIED versioniq#1068 opencatalogi#3743
+2026-12-14T22:45:30Z cb-7 end main-green-shillinq #3932
+2026-12-14T22:45:36Z cb-8 end merge-b VERIFIED portaliq#4570 #4571 launchpad#4377
+2026-12-14T22:45:54Z cb-3 start
+2026-12-14T22:46:08Z cb-7 end main-green-shillinq gate-57 direction noted
+2026-12-14T22:46:08Z cb-7 run end: coordinator, merge-c (9 VERIFIED), merge-a (hermiq#2396), merge-b (launchpad#4370 unblocked, portaliq#4570), launchpad#4377, opencatalogi#3743, versioniq#1068 #1069, shillinq#3932
+2026-12-14T22:47:04Z cb-3 end main-green-openregister blocked on composer, no code; other free lanes waiting or out of scope
+2026-12-14T22:53:12Z cb-4 start
+2026-12-14T22:56:04Z cb-8 end main-green-learniq #3424-#3429
+2026-12-14T22:56:19Z cb-8 run end: ci-common-frontend-checks (waiting, runner backlog), main-green-integriq (#4853 #4854, #4847 merged up, psl QUESTION), merge-c (VERIFIED versioniq#1068 opencatalogi#3743), merge-b (VERIFIED portaliq#4570 #4571 launchpad#4377), main-green-learniq (#3424-#3429)
