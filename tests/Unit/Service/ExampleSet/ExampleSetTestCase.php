@@ -375,6 +375,8 @@ abstract class ExampleSetTestCase extends TestCase {
 		$container       = $this->createMock(ContainerInterface::class);
 		$container->method('get')->willReturnCallback(fn (string $id): object => match ($id) {
 			\OCA\OpenRegister\Service\ObjectFilesInterface::class => $this->fileService(),
+			\OCA\OpenRegister\Kernel\Contracts\Core\StoredFileReaderInterface::class => $this->fileService(),
+			\OCA\OpenRegister\Kernel\Contracts\Core\StoredFileWriterInterface::class => $this->fileService(),
 			\OCA\OpenRegister\Kernel\Contracts\Core\FileAccountInterface::class => $this->fileService(),
 			OrganisationMapperInterface::class => $this->organisationMapper(),
 			OrganisationObjectCountInterface::class => $this->organisationObjectCounter(),
