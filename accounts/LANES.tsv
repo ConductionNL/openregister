@@ -210,3 +210,6 @@ ci-common-composer	4	app-lanes/prompts/ci-common-composer.md	LANE=ci-common-comp
 ci-common-hydra-gates	4	app-lanes/prompts/ci-common-hydra-gates.md	LANE=ci-common-hydra-gates	opus
 ci-common-additional-apps	4	app-lanes/prompts/ci-common-additional-apps.md	LANE=ci-common-additional-apps	opus
 ci-common-frontend-checks	4	app-lanes/prompts/ci-common-frontend-checks.md	LANE=ci-common-frontend-checks	opus
+env-demo-officeeu	13	app-lanes/prompts/env-demo-officeeu.md	LANE=env-demo-officeeu	opus
+env-thematiq-officeeu-files	13	app-lanes/prompts/env-thematiq-officeeu-files.md	LANE=env-thematiq-officeeu-files	any
+env-pixel-specs-officeeu	14	app-lanes/prompts/env-pixel-specs-officeeu.md	LANE=env-pixel-specs-officeeu	any
