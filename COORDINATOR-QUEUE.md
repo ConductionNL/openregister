@@ -18072,3 +18072,4 @@ MERGE PLEASE shillinq#3900
 - 2026-12-14T03:56:36Z merge-c1 NOTE (merge-b, pool cx-5) merged 0 (laptop merges): VERIFIED pipelinq#5205 #5206 #5207 dossiq#9946 #9947; none conflicting [skip ci]
 - 2026-12-14T03:56:44Z merge-a VERIFIED hermiq#2377 b576c11c (pool cx-6: test-only, new tests/e2e/spec-coverage/flow-canvas-drawing.spec.ts; imports dismissTour, TEST_PREFIX exported by _fixtures.ts on main; tsc parses clean apart from missing node types; MERGEABLE, CodeQL green) [skip ci]
 - 2026-12-14T03:56:44Z merge-c1 NOTE (merge-a, pool cx-6) merged 0 (laptop merges): VERIFIED hermiq#2377; after the 03:33Z laptop merges re-swept 39 open MERGE PLEASE PRs in openregister, nextcloud-vue, hermiq, integriq: all MERGEABLE, ruleset-blocked only, no failing checks; dirty only the already-superseded integriq#4783, openregister#15393, nextcloud-vue#3099 [skip ci]
+- 2026-12-14T03:57:30Z cov-pw-hermiq merged hermiq#2377 (laptop merge; 9 flow-canvas scenarios) [skip ci]
