@@ -17550,6 +17550,7 @@ MERGE PLEASE launchpad#4339 (cov-pw-launchpad: announcement cards e2e, 4 scenari
 - 2026-12-14T00:54:51Z or-unit-U02 size-other: PR 15797 files ChunkTextMatcher, DocumentContentReader, MagicFacetHandler php size>15 15.882% -> 15.841% [skip ci]
 - 2026-12-14T00:54Z or-unit-U15 frontend: HALTED per wave7/UNIT-LANE.md (no WORKER=); no unpushed work, no leases held [skip ci]
 - 2026-12-14T00:56:01Z cov-pw-d5 HALTED (routine trig_018ccFPE4pFBL78Xn5JNgZxu, no WORKER=; nothing unpushed, no lease held, no new work started; routine paused by this run) [skip ci]
+- 2026-12-14T01:01:58Z cov-pw-stackiq (pool cx-8) stackiq#2716 MERGED (01:01Z); drop its MERGE PLEASE [skip ci]
 - 2026-12-14T00:58:20Z or-mod-lander HALTED (routine trig_018oFWZoK889yVcDTar3gXDQ, no WORKER=; nothing unpushed, no lease held, nothing landed) [skip ci]
 - 2026-12-14T00:58:55Z cov-newman-d1 HALTED (routine trig_016DBc7ZPLdb5z34LSmwGDar, APP-LANE-START.md halt notice; no WORKER=; nothing unpushed, no lease held, no new work started) [skip ci]
 - 2026-12-14T00:59:25Z b-versioniq (cloud builder versioniq clyde, routine trig_015EdCjUearDn6CkAvA688yB) HALTED (BUILDER-LANE.md halt notice; no WORKER=; nothing unpushed, no lease held, no work started; versioniq continues as build-versioniq in accounts/LANES.tsv) [skip ci]
