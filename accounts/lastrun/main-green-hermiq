@@ -1,1 +1,1 @@
-2026-12-14T22:57:02Z cb-2 hermiq#2399 (gate-49 + gate-54) MERGE PLEASE; composer works via phpstan-free local route (no auth needed); left gate-7/23/26/46/57(dispatchAsync has only test callers; removing it needs test+golden rework)/58/60, Newman, Playwright; psalm/phpmd covered by open #2392/#2395
+2026-12-14T23:41:46Z cb-2 hermiq#2400 gate-46 (65 anchor findings from 18 targets, reproduced locally with check_spec_anchors.py, now 0) MERGE PLEASE; left gate-7/23/26/57/58?/60, Newman, Playwright

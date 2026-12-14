@@ -1,1 +1,1 @@
-2026-12-14T22:50:16Z cc-3 launchpad#4378 (gate-58 networkidle->domcontentloaded, MERGE PLEASE). Still open: gates 6,7,10,16,26,32,42,46,51,57,60,70 + format; gate scripts not in .github, my grep heuristics found no 32/42/10 hits (log from 18:28Z may be stale) - needs a fresh Hydra log
+2026-12-14T23:39:41Z cb-7 PRs launchpad#4379-#4384 (gates 60,10,32,57,46,6-half); left 6-half,7,51,70 + ratchets
