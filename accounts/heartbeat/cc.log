@@ -796,3 +796,4 @@
 2026-12-14T19:48:54Z cc-3 start
 2026-12-14T19:50:19Z cc-3 end main-green-planninq planninq#1639 npm audit fix (critical cross-spawn) MERGE PLEASE; eslint+phpmd already fixed on main; left: Hydra, PHPUnit, newman
 2026-12-14T19:50:56Z cc-7 end main-green-hermiq hermiq#2392 psalm+phpstan
+2026-12-14T19:50:56Z cc-3 end main-green-decidiq triage only: open PRs #3030 l10n, #3032 phpcs, #3033 psalm cover those jobs; unclaimed and large: phpmd (hundreds of CouplingBetweenObjects/StaticAccess hits across lib/Controller, lib/Flow), eslint (~30 files in src/components), format, Hydra gates, PHPUnit, Newman; no code changed
