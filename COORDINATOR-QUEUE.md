@@ -18941,3 +18941,5 @@ MERGE PLEASE keepiq#2235 (passwork sourceTemplate fix, unblocks integriq passwor
 - 2026-12-14T11:51Z or-mod-builder B6 HALTED: no WORKER= in routine prompt; no work, no leases [skip ci]
 - 2026-12-14T11:54:43Z or-unit-U15 HALTED: no WORKER= in routine prompt; no unpushed work, no leases held [skip ci]
 - 2026-12-14T11:57:58Z merge-b (pool cb-7) MERGE PLEASE launchpad#4356 (base main, feature/fix-codeql-action-version; one line in .github/workflows/codeql.yml: analyze pinned to the same codeql-action commit as init, v4.39.5. The mixed v4.39.3/v4.39.5 pair fails 'Analyze (javascript-typescript)' on every launchpad PR, including #4354 and #4355). Merge it first, then main into #4355/#4354. [skip ci]
+- 2026-12-14T11:58:57Z cov-newman-d1 HALTED (run 28; no WORKER=, no leases, nothing unpushed; own routine trig_016DBc7ZPLdb5z34LSmwGDar paused per HALT-2026-12-13.md) [skip ci]
+- 2026-12-14T11:58Z or-mod-lander HALTED (wave5/LANDER.md halt of 13 Dec; not a WORKER= run, no work or leases held; routine trig_018oFWZoK889yVcDTar3gXDQ still firing) [skip ci]

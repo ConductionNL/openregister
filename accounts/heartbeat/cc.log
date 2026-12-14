@@ -597,3 +597,7 @@
 2026-12-14T11:50:04Z cc-2 end cov-pw-versioniq 3 scenarios, versioniq#1053 #1054 merged
 2026-12-14T11:55:57Z cc-4 start
 2026-12-14T11:56:38Z cc-4 end live-n1 nothing actionable, waiting refreshed
+2026-12-14T11:59:28Z cc-3 end cov-pw-decidiq no new tests; remaining decidiq scenarios are API/drift, see lastrun
+2026-12-14T11:59:44Z cc-3 start cov-newman-1
+2026-12-14T12:01:42Z cc-3 end cov-newman-1 openregister#15909 merged (feature/test-coverage)
+2026-12-14T12:02:50Z cc-5 start

@@ -1,1 +1,1 @@
-2026-12-14T08:14:03Z cc-5 5 scenarios in 3 e2e specs (openregister#15887, #15888 merged), mutation-checked; found export ignores @self.owner filter (not covered); CSV import cannot run on sqlite
+2026-12-14T12:01:53Z cb-5 no test: register-i18n UI scenarios already tagged or not UI-reachable (status chips never wired, no side-by-side); findings in log
