@@ -568,3 +568,4 @@
 2026-12-14T13:53:04Z cb-4 start
 2026-12-14T13:59:58Z cb-5 start
 2026-12-14T14:00:35Z cb-5 end live-n1 no actionable CLOUD rows; waiting
+2026-12-14T14:11:36Z cb-5 end cov-unit-openregister added CoversClass(CmmnPlanWriter) to 2 CMMN tests (were risky under pcov), merged into feature/test-coverage @af3532f4; pcov was off in sandbox (apt install php8.3-pcov works); more slices not measured
