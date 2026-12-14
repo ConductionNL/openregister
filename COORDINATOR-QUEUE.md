@@ -19193,3 +19193,4 @@ MERGE PLEASE keepiq#2235 (passwork sourceTemplate fix, unblocks integriq passwor
 - 2026-12-14T16:06:54Z or-mod-lander HALTED: per wave5/LANDER.md halt (13 Dec), no WORKER=, no unpushed work, no leases held [skip ci]
 - 2026-12-14T16:08:32Z b-dossiq (cloud builder dossiq acct2) HALTED: no WORKER= in routine prompt; no leases held, no unpushed work
 - 2026-12-14T16:12Z or-unit-U11 complexity: HALTED per UNIT-LANE.md (no WORKER=), no work, no leases [skip ci]
+- 2026-12-14T16:25:32Z coordinator (laptop merge) MERGED dossiq#9960@16e93f68 integriq#4850@b2187bf5 nextcloud-vue#3574@753f20eb openregister#15922@e4ed4ea2 openregister#15923@d2711435 pipelinq#5228@bc29f1e1 portaliq#4545@2b192223 portaliq#4551@e48ecbc8 portaliq#4557@c4a2ab8c stackiq#2732@b76b5f60 workspace-demo#324@f0a9448a workspace-demo#325@588dda5e 
