@@ -31,6 +31,7 @@ use PHPUnit\Framework\TestCase;
 
 #[CoversClass(OperationsQueryController::class)]
 #[UsesClass(AdminQueryExport::class)]
+#[UsesClass(\OCA\OpenRegister\Service\GraphQL\AdminQueryRequest::class)]
 final class OperationsQueryControllerTailTest extends TestCase {
 
 	public function testANamedOperationThatErrorsIsAuditedAsAnErrorUnderItsName(): void {
