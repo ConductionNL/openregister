@@ -109,6 +109,7 @@
         "Run not found": "Níor aimsíodh an rith",
         "Object not found.": "Níor aimsíodh an réad.",
         "This object has no case plan.": "Níl plean cáis ag an réad seo.",
+        "Case-plan evaluation of object %s did not settle within %s passes (MAX_CASCADE_DEPTH); the plan was rolled back to its state before evaluation.": "Níor shocraigh meastóireacht phlean cáis an réada %s laistigh de %s pas (MAX_CASCADE_DEPTH); cuireadh an plean ar ais chuig a staid roimh an meastóireacht.",
         "Verb '%s' denied: no acting identity.": "Diúltaíodh don ghníomh '%s': níl aon aitheantas gníomhach ann.",
         "Verb '%s' denied: the caller holds none of the item's authorizations.": "Diúltaíodh don ghníomh '%s': níl aon cheann d'údaruithe na míre ag an nglaoiteoir.",
         "Verb '%s' denied: no authorization is declared for this item or its plan, so only an administrator may perform it.": "Diúltaíodh don ghníomh '%s': níl aon údarú dearbhaithe don mhír seo ná dá plean, mar sin ní féidir ach le riarthóir é a dhéanamh.",

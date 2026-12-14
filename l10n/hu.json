@@ -109,6 +109,7 @@
         "Run not found": "A futtatás nem található",
         "Object not found.": "Az objektum nem található.",
         "This object has no case plan.": "Ennek az objektumnak nincs ügyterve.",
+        "Case-plan evaluation of object %s did not settle within %s passes (MAX_CASCADE_DEPTH); the plan was rolled back to its state before evaluation.": "A(z) %s objektum ügytervének kiértékelése nem állt be %s menet alatt (MAX_CASCADE_DEPTH); a terv visszaállt a kiértékelés előtti állapotára.",
         "Verb '%s' denied: no acting identity.": "A(z) '%s' művelet elutasítva: nincs eljáró identitás.",
         "Verb '%s' denied: the caller holds none of the item's authorizations.": "A(z) '%s' művelet elutasítva: a hívó nem rendelkezik az elem egyik jogosultságával sem.",
         "Verb '%s' denied: no authorization is declared for this item or its plan, so only an administrator may perform it.": "A(z) '%s' művelet elutasítva: ehhez az elemhez és tervéhez nincs jogosultság megadva, így csak rendszergazda hajthatja végre.",

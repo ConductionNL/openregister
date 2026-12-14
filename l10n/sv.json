@@ -109,6 +109,7 @@
         "Run not found": "Körningen hittades inte",
         "Object not found.": "Objektet hittades inte.",
         "This object has no case plan.": "Det här objektet har ingen ärendeplan.",
+        "Case-plan evaluation of object %s did not settle within %s passes (MAX_CASCADE_DEPTH); the plan was rolled back to its state before evaluation.": "Utvärderingen av ärendeplanen för objekt %s stabiliserades inte inom %s pass (MAX_CASCADE_DEPTH); planen återställdes till sitt tillstånd före utvärderingen.",
         "Verb '%s' denied: no acting identity.": "Åtgärden '%s' nekad: ingen agerande identitet.",
         "Verb '%s' denied: the caller holds none of the item's authorizations.": "Åtgärden '%s' nekad: anroparen har ingen av objektets behörigheter.",
         "Verb '%s' denied: no authorization is declared for this item or its plan, so only an administrator may perform it.": "Åtgärden '%s' nekad: ingen behörighet är angiven för det här objektet eller dess plan, så bara en administratör får utföra den.",

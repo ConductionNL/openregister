@@ -109,6 +109,7 @@
         "Run not found": "Keyrsla fannst ekki",
         "Object not found.": "Hlutur fannst ekki.",
         "This object has no case plan.": "Þessi hlutur hefur enga málsáætlun.",
+        "Case-plan evaluation of object %s did not settle within %s passes (MAX_CASCADE_DEPTH); the plan was rolled back to its state before evaluation.": "Mat á málsáætlun hlutar %s náði ekki jafnvægi innan %s umferða (MAX_CASCADE_DEPTH); áætluninni var skilað í stöðuna fyrir matið.",
         "Verb '%s' denied: no acting identity.": "Aðgerðinni '%s' hafnað: ekkert gerandaauðkenni.",
         "Verb '%s' denied: the caller holds none of the item's authorizations.": "Aðgerðinni '%s' hafnað: kallandinn hefur engar af heimildum atriðisins.",
         "Verb '%s' denied: no authorization is declared for this item or its plan, so only an administrator may perform it.": "Aðgerðinni '%s' hafnað: engin heimild er skráð fyrir þetta atriði eða áætlun þess, svo aðeins stjórnandi má framkvæma hana.",

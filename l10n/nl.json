@@ -109,6 +109,7 @@
         "Run not found": "Uitvoering niet gevonden",
         "Object not found.": "Object niet gevonden.",
         "This object has no case plan.": "Dit object heeft geen zaakplan.",
+        "Case-plan evaluation of object %s did not settle within %s passes (MAX_CASCADE_DEPTH); the plan was rolled back to its state before evaluation.": "De evaluatie van het zaakplan van object %s kwam niet tot rust binnen %s rondes (MAX_CASCADE_DEPTH); het plan is teruggezet naar de toestand van vóór de evaluatie.",
         "Verb '%s' denied: no acting identity.": "Handeling '%s' geweigerd: geen handelende identiteit.",
         "Verb '%s' denied: the caller holds none of the item's authorizations.": "Handeling '%s' geweigerd: de aanroeper heeft geen van de autorisaties van dit item.",
         "Verb '%s' denied: no authorization is declared for this item or its plan, so only an administrator may perform it.": "Handeling '%s' geweigerd: voor dit item en zijn plan is geen autorisatie vastgelegd, dus alleen een beheerder mag deze uitvoeren.",

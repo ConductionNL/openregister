@@ -109,6 +109,7 @@
         "Run not found": "Ekzekutimi nuk u gjet",
         "Object not found.": "Objekti nuk u gjet.",
         "This object has no case plan.": "Ky objekt nuk ka plan çështjeje.",
+        "Case-plan evaluation of object %s did not settle within %s passes (MAX_CASCADE_DEPTH); the plan was rolled back to its state before evaluation.": "Vlerësimi i planit të çështjes për objektin %s nuk u stabilizua brenda %s kalimeve (MAX_CASCADE_DEPTH); plani u kthye në gjendjen para vlerësimit.",
         "Verb '%s' denied: no acting identity.": "Veprimi '%s' u refuzua: nuk ka identitet që vepron.",
         "Verb '%s' denied: the caller holds none of the item's authorizations.": "Veprimi '%s' u refuzua: thirrësi nuk ka asnjë nga autorizimet e elementit.",
         "Verb '%s' denied: no authorization is declared for this item or its plan, so only an administrator may perform it.": "Veprimi '%s' u refuzua: për këtë element dhe planin e tij nuk është deklaruar asnjë autorizim, ndaj vetëm një administrator mund ta kryejë.",

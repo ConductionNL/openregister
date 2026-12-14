@@ -109,6 +109,7 @@
         "Run not found": "Nie znaleziono przebiegu",
         "Object not found.": "Nie znaleziono obiektu.",
         "This object has no case plan.": "Ten obiekt nie ma planu sprawy.",
+        "Case-plan evaluation of object %s did not settle within %s passes (MAX_CASCADE_DEPTH); the plan was rolled back to its state before evaluation.": "Ocena planu sprawy obiektu %s nie ustabilizowała się w ciągu %s przebiegów (MAX_CASCADE_DEPTH); plan przywrócono do stanu sprzed oceny.",
         "Verb '%s' denied: no acting identity.": "Czynność '%s' odrzucona: brak działającej tożsamości.",
         "Verb '%s' denied: the caller holds none of the item's authorizations.": "Czynność '%s' odrzucona: wywołujący nie ma żadnego z uprawnień tego elementu.",
         "Verb '%s' denied: no authorization is declared for this item or its plan, so only an administrator may perform it.": "Czynność '%s' odrzucona: dla tego elementu ani jego planu nie zadeklarowano uprawnień, więc może ją wykonać tylko administrator.",

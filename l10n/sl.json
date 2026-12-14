@@ -109,6 +109,7 @@
         "Run not found": "Izvajanja ni mogoče najti",
         "Object not found.": "Predmeta ni mogoče najti.",
         "This object has no case plan.": "Ta predmet nima načrta zadeve.",
+        "Case-plan evaluation of object %s did not settle within %s passes (MAX_CASCADE_DEPTH); the plan was rolled back to its state before evaluation.": "Vrednotenje načrta zadeve za objekt %s se ni ustalilo v %s prehodih (MAX_CASCADE_DEPTH); načrt je bil povrnjen v stanje pred vrednotenjem.",
         "Verb '%s' denied: no acting identity.": "Dejanje '%s' zavrnjeno: ni delujoče identitete.",
         "Verb '%s' denied: the caller holds none of the item's authorizations.": "Dejanje '%s' zavrnjeno: klicatelj nima nobenega od pooblastil tega elementa.",
         "Verb '%s' denied: no authorization is declared for this item or its plan, so only an administrator may perform it.": "Dejanje '%s' zavrnjeno: za ta element in njegov načrt ni določeno nobeno pooblastilo, zato ga lahko izvede samo skrbnik.",

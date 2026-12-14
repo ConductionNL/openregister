@@ -109,6 +109,7 @@
         "Run not found": "Izvođenje nije pronađeno",
         "Object not found.": "Objekt nije pronađen.",
         "This object has no case plan.": "Ovaj objekt nema plan predmeta.",
+        "Case-plan evaluation of object %s did not settle within %s passes (MAX_CASCADE_DEPTH); the plan was rolled back to its state before evaluation.": "Evaluacija plana predmeta za objekt %s nije se stabilizirala unutar %s prolaza (MAX_CASCADE_DEPTH); plan je vraćen u stanje prije evaluacije.",
         "Verb '%s' denied: no acting identity.": "Radnja '%s' odbijena: nema identiteta koji djeluje.",
         "Verb '%s' denied: the caller holds none of the item's authorizations.": "Radnja '%s' odbijena: pozivatelj nema nijedno od ovlaštenja ove stavke.",
         "Verb '%s' denied: no authorization is declared for this item or its plan, so only an administrator may perform it.": "Radnja '%s' odbijena: za ovu stavku ni njezin plan nije navedeno ovlaštenje, pa je smije izvesti samo administrator.",

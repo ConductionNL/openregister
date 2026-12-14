@@ -109,6 +109,7 @@
         "Run not found": "Běh nenalezen",
         "Object not found.": "Objekt nenalezen.",
         "This object has no case plan.": "Tento objekt nemá plán případu.",
+        "Case-plan evaluation of object %s did not settle within %s passes (MAX_CASCADE_DEPTH); the plan was rolled back to its state before evaluation.": "Vyhodnocení plánu případu objektu %s se neustálilo během %s průchodů (MAX_CASCADE_DEPTH); plán byl vrácen do stavu před vyhodnocením.",
         "Verb '%s' denied: no acting identity.": "Akce '%s' zamítnuta: žádná jednající identita.",
         "Verb '%s' denied: the caller holds none of the item's authorizations.": "Akce '%s' zamítnuta: volající nemá žádné z oprávnění této položky.",
         "Verb '%s' denied: no authorization is declared for this item or its plan, so only an administrator may perform it.": "Akce '%s' zamítnuta: pro tuto položku ani její plán není deklarováno žádné oprávnění, takže ji smí provést jen správce.",

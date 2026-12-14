@@ -109,6 +109,7 @@
         "Run not found": "Запуск не знойдзены",
         "Object not found.": "Аб'ект не знойдзены.",
         "This object has no case plan.": "У гэтага аб'екта няма плана справы.",
+        "Case-plan evaluation of object %s did not settle within %s passes (MAX_CASCADE_DEPTH); the plan was rolled back to its state before evaluation.": "Вылічэнне плана справы для аб'екта %s не стабілізавалася за %s праходаў (MAX_CASCADE_DEPTH); план вернуты да стану перад вылічэннем.",
         "Verb '%s' denied: no acting identity.": "Дзеянне '%s' адхілена: няма асобы, што дзейнічае.",
         "Verb '%s' denied: the caller holds none of the item's authorizations.": "Дзеянне '%s' адхілена: у таго, хто выклікае, няма ніводнага з дазволаў элемента.",
         "Verb '%s' denied: no authorization is declared for this item or its plan, so only an administrator may perform it.": "Дзеянне '%s' адхілена: для гэтага элемента і яго плана не зададзена дазволаў, таму выканаць яго можа толькі адміністратар.",

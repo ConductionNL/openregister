@@ -109,6 +109,7 @@
         "Run not found": "Exécution introuvable",
         "Object not found.": "Objet introuvable.",
         "This object has no case plan.": "Cet objet n'a pas de plan de dossier.",
+        "Case-plan evaluation of object %s did not settle within %s passes (MAX_CASCADE_DEPTH); the plan was rolled back to its state before evaluation.": "L'évaluation du plan de dossier de l'objet %s ne s'est pas stabilisée en %s passes (MAX_CASCADE_DEPTH) ; le plan a été ramené à son état d'avant l'évaluation.",
         "Verb '%s' denied: no acting identity.": "Action '%s' refusée : aucune identité agissante.",
         "Verb '%s' denied: the caller holds none of the item's authorizations.": "Action '%s' refusée : l'appelant ne détient aucune des autorisations de l'élément.",
         "Verb '%s' denied: no authorization is declared for this item or its plan, so only an administrator may perform it.": "Action '%s' refusée : aucune autorisation n'est déclarée pour cet élément ni pour son plan, seul un administrateur peut donc l'effectuer.",

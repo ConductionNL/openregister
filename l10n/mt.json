@@ -109,6 +109,7 @@
         "Run not found": "It-tħaddim ma nstabx",
         "Object not found.": "L-oġġett ma nstabx.",
         "This object has no case plan.": "Dan l-oġġett m'għandux pjan tal-każ.",
+        "Case-plan evaluation of object %s did not settle within %s passes (MAX_CASCADE_DEPTH); the plan was rolled back to its state before evaluation.": "L-evalwazzjoni tal-pjan tal-każ tal-oġġett %s ma stabilizzatx f'%s passaġġi (MAX_CASCADE_DEPTH); il-pjan reġa' lura għall-istat ta' qabel l-evalwazzjoni.",
         "Verb '%s' denied: no acting identity.": "L-azzjoni '%s' ġiet miċħuda: m'hemm l-ebda identità li qed taġixxi.",
         "Verb '%s' denied: the caller holds none of the item's authorizations.": "L-azzjoni '%s' ġiet miċħuda: min qed isejjaħ m'għandu l-ebda waħda mill-awtorizzazzjonijiet tal-oġġett.",
         "Verb '%s' denied: no authorization is declared for this item or its plan, so only an administrator may perform it.": "L-azzjoni '%s' ġiet miċħuda: l-ebda awtorizzazzjoni ma hi ddikjarata għal dan l-oġġett jew il-pjan tiegħu, għalhekk amministratur biss jista' jwettaqha.",

@@ -109,6 +109,7 @@
         "Run not found": "Ejecución no encontrada",
         "Object not found.": "Objeto no encontrado.",
         "This object has no case plan.": "Este objeto no tiene plan de expediente.",
+        "Case-plan evaluation of object %s did not settle within %s passes (MAX_CASCADE_DEPTH); the plan was rolled back to its state before evaluation.": "La evaluación del plan del expediente del objeto %s no se estabilizó en %s pasadas (MAX_CASCADE_DEPTH); el plan se revirtió a su estado anterior a la evaluación.",
         "Verb '%s' denied: no acting identity.": "Acción '%s' denegada: no hay identidad actuante.",
         "Verb '%s' denied: the caller holds none of the item's authorizations.": "Acción '%s' denegada: quien llama no tiene ninguna de las autorizaciones del elemento.",
         "Verb '%s' denied: no authorization is declared for this item or its plan, so only an administrator may perform it.": "Acción '%s' denegada: no hay ninguna autorización declarada para este elemento ni para su plan, así que solo un administrador puede realizarla.",

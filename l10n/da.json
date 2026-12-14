@@ -109,6 +109,7 @@
         "Run not found": "Kørslen blev ikke fundet",
         "Object not found.": "Objektet blev ikke fundet.",
         "This object has no case plan.": "Dette objekt har ingen sagsplan.",
+        "Case-plan evaluation of object %s did not settle within %s passes (MAX_CASCADE_DEPTH); the plan was rolled back to its state before evaluation.": "Evalueringen af sagsplanen for objekt %s faldt ikke til ro inden for %s gennemløb (MAX_CASCADE_DEPTH); planen blev rullet tilbage til tilstanden før evalueringen.",
         "Verb '%s' denied: no acting identity.": "Handlingen '%s' afvist: ingen handlende identitet.",
         "Verb '%s' denied: the caller holds none of the item's authorizations.": "Handlingen '%s' afvist: kalderen har ingen af elementets autorisationer.",
         "Verb '%s' denied: no authorization is declared for this item or its plan, so only an administrator may perform it.": "Handlingen '%s' afvist: der er ikke angivet nogen autorisation for dette element eller dets plan, så kun en administrator må udføre den.",

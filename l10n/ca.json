@@ -109,6 +109,7 @@
         "Run not found": "No s'ha trobat l'execució",
         "Object not found.": "No s'ha trobat l'objecte.",
         "This object has no case plan.": "Aquest objecte no té cap pla d'expedient.",
+        "Case-plan evaluation of object %s did not settle within %s passes (MAX_CASCADE_DEPTH); the plan was rolled back to its state before evaluation.": "L'avaluació del pla de l'expedient de l'objecte %s no s'ha estabilitzat en %s passades (MAX_CASCADE_DEPTH); el pla s'ha revertit a l'estat d'abans de l'avaluació.",
         "Verb '%s' denied: no acting identity.": "Acció '%s' denegada: no hi ha cap identitat actuant.",
         "Verb '%s' denied: the caller holds none of the item's authorizations.": "Acció '%s' denegada: qui fa la crida no té cap de les autoritzacions de l'element.",
         "Verb '%s' denied: no authorization is declared for this item or its plan, so only an administrator may perform it.": "Acció '%s' denegada: no hi ha cap autorització declarada per a aquest element ni per al seu pla, així que només un administrador la pot fer.",

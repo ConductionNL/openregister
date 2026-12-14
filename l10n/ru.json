@@ -109,6 +109,7 @@
         "Run not found": "Запуск не найден",
         "Object not found.": "Объект не найден.",
         "This object has no case plan.": "У этого объекта нет плана дела.",
+        "Case-plan evaluation of object %s did not settle within %s passes (MAX_CASCADE_DEPTH); the plan was rolled back to its state before evaluation.": "Вычисление плана дела для объекта %s не стабилизировалось за %s проходов (MAX_CASCADE_DEPTH); план откатен к состоянию до вычисления.",
         "Verb '%s' denied: no acting identity.": "Действие '%s' отклонено: нет действующей идентичности.",
         "Verb '%s' denied: the caller holds none of the item's authorizations.": "Действие '%s' отклонено: у вызывающего нет ни одного из разрешений элемента.",
         "Verb '%s' denied: no authorization is declared for this item or its plan, so only an administrator may perform it.": "Действие '%s' отклонено: для этого элемента и его плана не задано разрешений, поэтому выполнить его может только администратор.",
