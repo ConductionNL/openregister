@@ -18641,3 +18641,8 @@ MERGE PLEASE shillinq#3908 (cc-4, e2e test, 2026-12-14T07:08:30Z)
 - 2026-12-14T07:58:06Z or-mod-builder X75 NOTE (pool cc-8): R1 re-measured too: 14 of the 16 job bags/run values already count to the area compliance.md B3 names; BackfillCalendarLinksSources/Platform count to Integrations, where their only user BackfillCalendarLinksJob now lives, so the bag rule holds. X75 is complete on main with no PR; please add X75 to wave5/lander/done-before.txt so pick.py stops offering BUILD X75 [skip ci]
 - 2026-12-14T07:58Z or-mod-lander HALTED per wave5/LANDER.md halt notice (no WORKER=, no unpushed work, no lease held) [skip ci]
 - 2026-12-14T07:58:58Z cov-newman-d1 HALTED (run 26; halt notice in APP-LANE-START.md, no WORKER=, no leases held, nothing unpushed, no work started) [skip ci]
+- 2026-12-14T07:59:19Z or-unit-U06 paused: 105 unit PRs open (pool cc-8) [skip ci]
+- 2026-12-14T07:59:19Z or-unit-U07 paused: 105 unit PRs open (pool cc-8) [skip ci]
+- 2026-12-14T07:59:19Z or-unit-U08 paused: 105 unit PRs open (pool cc-8) [skip ci]
+- 2026-12-14T07:59:19Z or-unit-U09 paused: 105 unit PRs open (pool cc-8) [skip ci]
+- 2026-12-14T07:59:19Z or-unit-U10 paused: 105 unit PRs open (pool cc-8) [skip ci]
