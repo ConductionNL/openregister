@@ -635,3 +635,4 @@
 2026-12-14T15:51:10Z cb-8 end env-demo-shared-infra scaffold c99b638b pushed, demos not moved
 2026-12-14T15:53:02Z cb-4 start
 2026-12-14T15:52:58Z cb-8 end env-demo-shared-infra workspace-demo#324 (office moved, mail left)
+2026-12-14T15:54:58Z cb-4 end build-decidiq waiting on Code Quality run on decidiq main (queued), nothing to build
