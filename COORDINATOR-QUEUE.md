@@ -17435,3 +17435,4 @@ MERGE PLEASE launchpad#4339 (cov-pw-launchpad: announcement cards e2e, 4 scenari
 - 2026-12-14T00:27:40Z b-portaliq (cloud builder portaliq acct5, routine trig_012RtEGewrirewkdXK3S4XZH) HALTED (BUILDER-LANE.md halt notice; no WORKER=; nothing unpushed, no lease held, no work started; portaliq continues in accounts/LANES.tsv) [skip ci]
 - 2026-12-14T00:27:44Z or-unit-U03 complexity: PR 15783 files StoreInstallLedger, SearchIndexNarrowing, ExtendingFormValues php complexity>5 4.986% -> 4.964% [skip ci]
 - 2026-12-14T00:28Z or-mod-lander HALTED (wave5/LANDER.md halt of 13 Dec; not a WORKER= run; nothing landed, no lease held) [skip ci]
+- 2026-12-14T00:28:28Z or-unit-U03 complexity: PR 15784 files ShareCrosses, ApprovalChainAnnotationInstaller, NotificationClearingService php complexity>5 4.986% -> 4.965% [skip ci]
