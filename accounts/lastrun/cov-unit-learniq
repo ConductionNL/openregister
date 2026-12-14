@@ -1,1 +1,1 @@
-2026-12-14T07:12:45Z cc-6 learniq#3396 ExamplePortalAccountRequest test (5 cases, mutation-checked), MERGE PLEASE queued; next untested: OccupyingSubjectChoices, EnrolmentForecastRun, UploadedPackage
+2026-12-14T10:48:27Z cb-3 learniq#3407 OccupyingSubjectChoices (3) + UploadedPackage (5) tests, mutation-checked, merged into feature/test-coverage; EnrolmentForecastRun is a data holder, skip; next untested: scan lib for unreferenced classes
