@@ -7,3 +7,9 @@ Read dispatch run 49269764465 (83acc28c; main's push runs since are queued/cance
 - phpstan: exit 127 = ./vendor/bin/phpstan missing. thematiq's composer.json has a phpstan script and phpstan.neon but no phpstan/phpstan in require-dev (opencatalogi has ^2.0). Fix: composer require --dev phpstan/phpstan:^2.0 (lock update; dist-only package, see WORKER.md composer note) and then fix or baseline what phpstan reports. Not done: needs a real phpstan run.
 - psalm: taint findings TaintedSSRF/TaintedFile at TokenSetFontAuditService.php:158 and :260, TokenSetVocabularyAuditService.php:686 (and more). Needs reading whether the path/URL is really user-controlled; fix by validating the source (not by suppressing).
 - Not read yet: Hydra gates list, PHPUnit shard failures, Newman, Playwright.
+
+## 2026-12-14T21:43:47Z cb-1
+- PHPUnit shards (read on #3409 head): the only failures are the two golden tests CssParserDeclarationsGoldenTest and DarkPaletteRepairGoldenTest (stale recordings after the kvk/officeeu token set changes); 7-8 risky tests per shard are not failures themselves but failOnRisky=true is set, so they also turn the shard red: RestrictedSetRequestPathTest, RijkshuisstijlReplacementKeepsAppliedInstancesTest, ConverterComponentRepairTest, ShippedTokenSetAuditSummaryTest (cause not read).
+- thematiq#3414 (MERGE PLEASE): goldens re-recorded, both tests fail on main and pass on the branch locally.
+- Local recipe without GitHub auth: composer install fails; get phpunit from https://phar.phpunit.de/phpunit-10.5.phar (-L), clone nextcloud-deps/ocp at the locked tag into vendor/nextcloud/ocp, psr/log into vendor/psr/log, preload Psr\Log with auto_prepend_file; run single test files.
+- Still open on thematiq: #3409 (quality on PRs), #3411 (psalm taint), risky tests above, format (shared cause 2), Hydra Gates, Newman, Playwright 8/8 (not read).

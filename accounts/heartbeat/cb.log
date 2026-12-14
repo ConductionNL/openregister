@@ -793,3 +793,4 @@
 2026-12-14T21:28:26Z cb-7 end main-green-filinq (extra) filinq#2881 BatchDocumentJob acting user MERGE PLEASE
 2026-12-14T21:28:38Z cb-7 start main-green-opencatalogi
 2026-12-14T21:31:55Z cb-1 start
+2026-12-14T21:43:47Z cb-1 end main-green-thematiq thematiq#3414 PHPUnit goldens re-recorded, MERGE PLEASE
