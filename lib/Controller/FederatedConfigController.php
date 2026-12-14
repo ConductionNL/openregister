@@ -482,6 +482,10 @@ class FederatedConfigController extends Controller {
 
 		$trustKey = trim((string)$this->request->getParam('trustKey', ''));
 		if ($trustKey !== '') {
+			if (self::isPublisherKey(key: $trustKey) === false) {
+				return new JSONResponse(['error' => 'Invalid key'], Http::STATUS_BAD_REQUEST);
+			}
+
 			$this->service->trustPublisherKey(publicKey: $trustKey);
 			return new JSONResponse($this->recordTrustChange(before: $before));
 		}
@@ -499,6 +503,22 @@ class FederatedConfigController extends Controller {
 
 		return new JSONResponse($this->recordTrustChange(before: $before));
 	}//end setTrust()
+
+	/**
+	 * Whether a value is a publisher key BundleSigner can verify with: base64 of an Ed25519 public key.
+	 *
+	 * A value that is not one can never match a bundle's key, yet a non-empty trusted-keys list
+	 * switches signature enforcement on, so a typo would refuse every bundle; and a comma would
+	 * store it as two keys. Neither is a trust decision anyone made, so it is refused up front.
+	 *
+	 * @param string $key The trimmed `trustKey` the caller sent.
+	 *
+	 * @return boolean Whether it is a base64 Ed25519 public key.
+	 */
+	private static function isPublisherKey(string $key): bool {
+		$raw = base64_decode($key, true);
+		return $raw !== false && strlen($raw) === SODIUM_CRYPTO_SIGN_PUBLICKEYBYTES && base64_encode($raw) === $key;
+	}//end isPublisherKey()
 
 	/**
 	 * Put a trust-configuration change in the log and on the audit trail.
