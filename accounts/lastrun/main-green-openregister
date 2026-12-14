@@ -1,1 +1,1 @@
-2026-12-14T17:49:42Z cc-3 still waiting on #15929 #15930 merge and coordinator decisions; no new work possible
+2026-12-14T20:11:55Z cb-1 psalm 7.16.0 crashes in taint stage (and OOMs at 2G), phpmd runs 20+ min, phpcs green; notes in ci-baseline/openregister.md; CI still queued
