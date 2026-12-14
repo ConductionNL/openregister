@@ -732,3 +732,4 @@
 2026-12-14T16:55:50Z cc-4 start
 2026-12-14T16:57:05Z cc-4 end main-green-pipelinq pipelinq#5229 eslint fix; PHP quality jobs remain
 2026-12-14T17:03:03Z cc-5 start
+2026-12-14T17:16:09Z cc-5 end main-green-shillinq shillinq#3925 opened (frontend/eslint/phpcs/registers/format); psalm/phpstan/phpmd remain
