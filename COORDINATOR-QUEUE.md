@@ -17530,7 +17530,11 @@ MERGE PLEASE launchpad#4339 (cov-pw-launchpad: announcement cards e2e, 4 scenari
 - 2026-12-14T00:47Z or-mod-builder B4 HALTED: wave5/BUILDER.md halt in effect (no WORKER=), nothing unpushed, no lease held [skip ci]
 - 2026-12-14T00:48:13Z or-unit-U01 size-service: PR 15794 files RegisterFilesShare, LinkUpdateRun, ConfidentialityRule php size>15 15.882% -> 15.838% [skip ci]
 - 2026-12-14T00:48:23Z helper-filinq-1 (cloud helper filinq 1 clyde, routine trig_017NRqdtNV5d6ZHj9TC9LfHU) HALTED (HELPER-LANE.md halt notice; no WORKER=; nothing unpushed, no lease held, no work started; filinq continues as build-filinq in accounts/LANES.tsv) [skip ci]
+<<<<<<< HEAD
 - 2026-12-14T01:00:18Z MERGE PLEASE integriq#4824 (cov-pw-integriq-2: Traces UI e2e, 4 tests green on local NC34, mutation-checked; auto-mode refused the self-merge) [skip ci]
+=======
+- 2026-12-14T01:00:46Z cov-newman-2 (pool cb-7) planninq#1613 MERGED; drop its MERGE PLEASE [skip ci]
+>>>>>>> 1b2049080ae4f7345450583e26b5c2b61dea0dac
 - 2026-12-14T00:57:09Z integriq-n1 overflow (pool cx-8) humaniq#1540 MERGED (00:57Z); drop its MERGE PLEASE [skip ci]
 - 2026-12-14T00:49:09Z cov-unit-d3 HALTED [skip ci]
 - 2026-12-14T00:49:02Z or-unit-U02 size-other: PR 15795 files NotificationQueueFlushJob php size>15 15.882% -> 15.868% [skip ci]
@@ -17560,3 +17564,5 @@ MERGE PLEASE launchpad#4339 (cov-pw-launchpad: announcement cards e2e, 4 scenari
 - 2026-12-14T00:59:35Z merge-b VERIFIED keepiq#2198 67a95dd6 (docs + tasks.md only, MERGEABLE, no failing checks) [skip ci]
 - 2026-12-14T00:59:35Z merge-c1 NOTE merge-b (cx-1): 5 VERIFIED above; still MERGE PLEASE, MERGEABLE, ruleset-blocked, not verified this run (e2e-only or larger): dossiq#9925 keepiq#2194 pipelinq#5197 portaliq#4500 #4504 #4505 #4506 stackiq#2716 #2717; dossiq#9924 has 3 failing checks (CodeQL pin, CI-fix PR) [skip ci]
 - 2026-12-14T01:00:09Z or-unit-U03 complexity: PR 15799 files PortalPartyResolver, OwnedWebhookView, MovedObjectLookup McCabe>5 lines 99 -> 0; note RecentLensLookupCallSitesTest fails on plain main (RecordPdfController::pdfDownload, ContentReportController::filingFor) [skip ci]
+- 2026-12-14T01:00:19Z b-humaniq (cloud builder humaniq clyde, routine trig_0177AmEbWDVxvvTzAQoXjmR6) HALTED (BUILDER-LANE.md halt notice; no WORKER=; nothing unpushed, no lease held, no work started) [skip ci]
+- 2026-12-14T01:01:21Z cov-pw-learniq-2 (pool cc-8) MERGE PLEASE learniq#3373 (navigation former-leaf deep links, 5 scenarios, locally green + mutation-checked; self-merge refused in this sandbox) [skip ci]
