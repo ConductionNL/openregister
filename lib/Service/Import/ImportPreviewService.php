@@ -127,23 +127,39 @@ class ImportPreviewService implements ImportPreviewServiceInterface {
 	 * @spec openspec/changes/import-preview-and-conflict-policy/specs/data-import-export/spec.md
 	 */
 	public function createPreview(array $params, ?IUser $currentUser = null): ImportPreview {
-		$filePath = ImportSourceCheck::requireFile(params: $params);
-		$sourceName = (string)($params['sourceName'] ?? basename($filePath));
-		$format = $this->sourceFormat(params: $params, sourceName: $sourceName);
+		$source = $this->sourceOf(params: $params);
 		$settings = $this->previewSettings(params: $params);
 
 		return $this->store->previewMapper->createFromArray(
 			data: [
 				...$settings,
-				'sourceName' => $sourceName,
-				'sourceFormat' => $format,
-				'sourceHash' => $this->store->reader->hash(filePath: $filePath),
-				'sourcePath' => $filePath,
+				...$source,
 				'state' => ImportPreview::STATE_PENDING,
 				'createdBy' => $currentUser?->getUID(),
 			]
 		);
 	}//end createPreview()
+
+	/**
+	 * The source fields of a new preview: its name, format, hash and path.
+	 *
+	 * @param array<string, mixed> $params The preview parameters.
+	 *
+	 * @return array{sourceName: string, sourceFormat: string, sourceHash: string, sourcePath: string}
+	 *
+	 * @throws InvalidArgumentException When the file is missing or its format is unknown.
+	 */
+	private function sourceOf(array $params): array {
+		$filePath = ImportSourceCheck::requireFile(params: $params);
+		$sourceName = (string)($params['sourceName'] ?? basename($filePath));
+
+		return [
+			'sourceName' => $sourceName,
+			'sourceFormat' => $this->sourceFormat(params: $params, sourceName: $sourceName),
+			'sourceHash' => $this->store->reader->hash(filePath: $filePath),
+			'sourcePath' => $filePath,
+		];
+	}//end sourceOf()
 
 	/**
 	 * The checked destination and matching settings of a new preview.
@@ -258,19 +274,7 @@ class ImportPreviewService implements ImportPreviewServiceInterface {
 		$this->store->previewMapper->persist(preview: $preview);
 
 		try {
-			$run = $this->previewRun(preview: $preview);
-			$rows = $this->store->reader->read(
-				filePath: (string)$preview->getSourcePath(),
-				format: (string)$preview->getSourceFormat()
-			);
-
-			$this->restartCounts(preview: $preview, total: count($rows));
-			$this->decideRows(run: $run, rows: $rows);
-
-			$preview->setState(ImportPreview::STATE_PREVIEWED);
-			$preview->setReport($this->buildReport(preview: $preview));
-
-			return $this->store->previewMapper->persist(preview: $preview);
+			return $this->decideAll(preview: $preview);
 		} catch (Throwable $exception) {
 			$this->markFailed(preview: $preview, exception: $exception);
 
@@ -282,6 +286,31 @@ class ImportPreviewService implements ImportPreviewServiceInterface {
 			$this->releaseSource(preview: $preview);
 		}//end try
 	}//end runPreview()
+
+	/**
+	 * Read the source, decide every row, and store the preview as previewed with its report.
+	 *
+	 * @param ImportPreview $preview The preview, in state previewing.
+	 *
+	 * @return ImportPreview The preview, in state previewed.
+	 *
+	 * @throws InvalidArgumentException When the source can no longer be read.
+	 */
+	private function decideAll(ImportPreview $preview): ImportPreview {
+		$run = $this->previewRun(preview: $preview);
+		$rows = $this->store->reader->read(
+			filePath: (string)$preview->getSourcePath(),
+			format: (string)$preview->getSourceFormat()
+		);
+
+		$this->restartCounts(preview: $preview, total: count($rows));
+		$this->decideRows(run: $run, rows: $rows);
+
+		$preview->setState(ImportPreview::STATE_PREVIEWED);
+		$preview->setReport($this->buildReport(preview: $preview));
+
+		return $this->store->previewMapper->persist(preview: $preview);
+	}//end decideAll()
 
 	/**
 	 * The run a preview decides its rows in: its register, schema and column mapping.
@@ -590,15 +619,7 @@ class ImportPreviewService implements ImportPreviewServiceInterface {
 	 * @return bool True when every row got its outcome, false when the batch must be walked row by row.
 	 */
 	private function saveBatch(ImportRun $run, array $batch): bool {
-		$destination = $run->destination;
-		$result = $this->targets->objectService->saveObjects(
-			objects: ImportRowPayload::payloadsOf(batch: $batch),
-			options: new BulkSaveOptions(
-				defaults: new BulkBatchDefaults(register: $destination->register, schema: $destination->schema),
-				validation: false,
-				events: false
-			)
-		);
+		$result = $this->bulkSave(run: $run, batch: $batch);
 
 		$refused = $this->refusalsIn(batch: $batch, invalid: ($result['invalid'] ?? []));
 		if ($refused === null) {
@@ -610,6 +631,26 @@ class ImportPreviewService implements ImportPreviewServiceInterface {
 
 		return true;
 	}//end saveBatch()
+
+	/**
+	 * Save a batch's payloads in one call, without validation or events.
+	 *
+	 * @param ImportRun                    $run   The run, for its destination.
+	 * @param array<int, ImportPreviewRow> $batch The rows to write.
+	 *
+	 * @return array The bulk save result.
+	 */
+	private function bulkSave(ImportRun $run, array $batch): array {
+		$destination = $run->destination;
+		return $this->targets->objectService->saveObjects(
+			objects: ImportRowPayload::payloadsOf(batch: $batch),
+			options: new BulkSaveOptions(
+				defaults: new BulkBatchDefaults(register: $destination->register, schema: $destination->schema),
+				validation: false,
+				events: false
+			)
+		);
+	}//end bulkSave()
 
 	/**
 	 * The refused rows of a bulk save, each carrying the reason it was refused.
@@ -827,14 +868,13 @@ class ImportPreviewService implements ImportPreviewServiceInterface {
 	 *               candidates: array<int, string>, payload: array<string, mixed>} The decision.
 	 */
 	private function decideValidObject(array $object, ImportRun $run, ?Provenance $provenance=null): array {
-		$preview = $run->preview;
 		try {
 			$candidates = $this->candidatesOf(object: $object, run: $run, provenance: $provenance);
 		} catch (MatchLookupFailedException $exception) {
 			return ImportRowPayload::refusal(reason: $exception->getMessage(), payload: $object);
 		}
 
-		$decision = ConflictPolicy::decide(policy: (string)$preview->getPolicy(), candidates: $candidates);
+		$decision = ConflictPolicy::decide(policy: (string)$run->preview->getPolicy(), candidates: $candidates);
 
 		return [
 			'decision' => $decision['decision'],
@@ -862,23 +902,36 @@ class ImportPreviewService implements ImportPreviewServiceInterface {
 	 * @spec openspec/specs/data-import-export/spec.md#requirement-a-migration-record-is-matched-on-its-provenance
 	 */
 	private function candidatesOf(array $object, ImportRun $run, ?Provenance $provenance): array {
-		$matchKey = ($run->preview->getMatchKey() ?? []);
 		if ($provenance !== null && $provenance->matchable === false) {
 			return [];
 		}
 
-		if ($matchKey === [Provenance::MATCH_KEY]) {
+		if (($run->preview->getMatchKey() ?? []) === [Provenance::MATCH_KEY]) {
 			return $this->provenanceCandidates(run: $run, provenance: $provenance);
 		}
 
+		return $this->keyCandidates(object: $object, run: $run);
+	}//end candidatesOf()
+
+	/**
+	 * The objects a row matches on the preview's declared match key, in the destination table.
+	 *
+	 * @param array<string, mixed> $object The transformed, valid object.
+	 * @param ImportRun            $run    The preview and its destination.
+	 *
+	 * @return array<int, string> The matching uuids.
+	 *
+	 * @throws MatchLookupFailedException When the lookup cannot run.
+	 */
+	private function keyCandidates(array $object, ImportRun $run): array {
 		return $this->matching->matchResolver->matchesOf(
 			query: new MatchQuery(
 				object: $object,
-				matchKey: $matchKey,
+				matchKey: ($run->preview->getMatchKey() ?? []),
 				table: new RegisterSchema(register: $run->destination->register, schema: $run->destination->schema)
 			)
 		);
-	}//end candidatesOf()
+	}//end keyCandidates()
 
 	/**
 	 * The candidates the provenance ledger names for a row matched on @provenance.
