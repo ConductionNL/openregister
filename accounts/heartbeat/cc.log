@@ -346,3 +346,4 @@
 2026-12-14T03:48:46Z cc-3 start
 2026-12-14T03:48:41Z cc-7 end modularity-lander-r1 refused by auto mode (merge script), main green
 2026-12-14T03:48:41Z cc-7 end run (~36 min): unit U06-U15 paused (186 open); cov-pw-hermiq hermiq#2377 MERGE PLEASE (9 flow-canvas scenarios); merge-c VERIFIED 8 + learniq#3386 anchor fix; build-decidiq/build-learniq/dossiq-n1/build-openregister/live-n1 waiting refreshed; lander refused by auto mode; no leases held
+2026-12-14T03:55:52Z cc-4 start
