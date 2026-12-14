@@ -19,14 +19,12 @@ The system SHALL automatically populate TMLO metadata when an object is created 
 5. Calculate `archiefactiedatum` from `bewaarTermijn` if both the retention period is set and no explicit archiefactiedatum is provided
 
 #### Scenario: Auto-populate with schema defaults
-@e2e exclude a server-side rule (computation, validation, authorisation or storage) with no screen of its own
 
 - **WHEN** an object is created in a TMLO-enabled register
 - **THEN** the TmloService SHALL populate the `tmlo` field with schema-level defaults
 - **THEN** the `archiefstatus` SHALL be set to `actief`
 
 #### Scenario: Calculate archiefactiedatum from bewaarTermijn
-@e2e exclude a server-side rule (computation, validation, authorisation or storage) with no screen of its own
 
 - **WHEN** an object is created with `tmlo.bewaarTermijn = "P7Y"` and no archiefactiedatum
 - **THEN** the `archiefactiedatum` SHALL be calculated as creation date + 7 years
@@ -47,7 +45,7 @@ The system SHALL provide a `TmloService` class that encapsulates all TMLO-relate
 - Querying objects by archival status
 
 #### Scenario: TmloService is injectable via DI
-@e2e exclude a server-side rule (computation, validation, authorisation or storage) with no screen of its own
+@e2e exclude dependency-injection wiring; no behaviour a page can show
 
 - **WHEN** a controller or service needs TMLO functionality
 - **THEN** `TmloService` SHALL be available via Nextcloud's dependency injection container

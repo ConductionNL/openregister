@@ -145,12 +145,12 @@ The behavior described above is a property of OpenRegister's render pipeline, no
 Any consumer that today reads the full file-metadata object structure on a show response without specifying `_extend` SHALL receive integers instead of objects after this change. This MUST be documented prominently.
 
 #### Scenario: CHANGELOG entry
-@e2e exclude a server-side rule (computation, validation, authorisation or storage) with no screen of its own
+@e2e exclude a CHANGELOG text requirement; documentation, no behaviour in a page
 - **WHEN** the openregister CHANGELOG is updated for this release
 - **THEN** the entry SHALL clearly state: `@self.files` no longer contains full file metadata by default. Add `_extend[]=@self.files` (or `_extend[]=_files`) to opt in.
 
 #### Scenario: opencatalogi documentation updated
-@e2e exclude a server-side rule (computation, validation, authorisation or storage) with no screen of its own
+@e2e exclude documentation in another app (opencatalogi) and its public API pass-through; no OpenRegister page shows it
 - **WHEN** the opencatalogi public-facing documentation for `/publications/{catalogSlug}/{id}` and `/publications/{catalogSlug}` is updated
 - **THEN** the documentation SHALL describe the new default (file IDs), the opt-in syntax (both `_extend[]=@self.files` and `_extend[]=_files`), and the perf warning for list+extend
 - **AND** opencatalogi's public reads SHALL pass the contract through unchanged: its public extend allowlist SHALL read `_files` as `@self.files`, and its empty-value pruning SHALL keep `@self.files: []`
@@ -163,7 +163,7 @@ This change SHALL NOT modify the behavior of related but separate file-handling 
 - Any dedicated attachments endpoint such as `PublicationsController::attachments()` in opencatalogi.
 
 #### Scenario: renderFileProperties continues to hydrate file properties
-@e2e exclude a server-side rule (computation, validation, authorisation or storage) with no screen of its own
+@e2e exclude the shape of the object API response (file ids replaced by file objects); no page renders that payload as such
 - **GIVEN** an object whose schema declares a property of type `file`
 - **WHEN** `renderEntity` is invoked (with or without extend)
 - **THEN** `renderFileProperties` SHALL still replace file IDs in that property with full file objects, exactly as today

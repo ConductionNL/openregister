@@ -31,7 +31,7 @@ A dedicated API endpoint MUST return an overview of all processing activities re
 - **THEN** the system MUST return only processing activities for that organisation
 
 #### Scenario: Empty verwerkingsregister
-@e2e exclude a server-side rule (computation, validation, authorisation or storage) with no screen of its own
+@e2e exclude an HTTP contract with no screen of its own; Playwright tests the UI only, the API check is Newman's job
 - **WHEN** no audit trail entries have a `processingActivityId` set
 - **THEN** the endpoint MUST return an empty JSON array `[]`
 
@@ -119,19 +119,19 @@ Beyond the audit-trail-derived read views, the system MUST expose `Verwerkingsac
 - **AND** an unmatched identifier MUST return HTTP 404 with `{error, identifier}`
 
 #### Scenario: A non-admin sees their active organisation's activities only
-@e2e exclude a server-side rule (computation, validation, authorisation or storage) with no screen of its own
+@e2e exclude an HTTP contract with no screen of its own; Playwright tests the UI only, the API check is Newman's job
 - **GIVEN** activities of organisations `A` and `B`, and a non-admin member of both whose active organisation is `A`
 - **WHEN** they list the activities, or read one of `B` by id, uuid or code
 - **THEN** the list holds only the activities of `A`, and the read of `B`'s activity is HTTP 404
 
 #### Scenario: A non-admin without an active organisation sees no activity
-@e2e exclude a server-side rule (computation, validation, authorisation or storage) with no screen of its own
+@e2e exclude an HTTP contract with no screen of its own; Playwright tests the UI only, the API check is Newman's job
 - **GIVEN** a non-admin with no active organisation
 - **WHEN** they list the activities or read one
 - **THEN** the list is `{count: 0, results: []}` and the read is HTTP 404
 
 #### Scenario: Writes are admin-gated
-@e2e exclude a server-side rule (computation, validation, authorisation or storage) with no screen of its own
+@e2e exclude an HTTP contract with no screen of its own; Playwright tests the UI only, the API check is Newman's job
 - **GIVEN** a non-admin authenticated user
 - **WHEN** they call `create`, `update`, or `destroy`
 - **THEN** the response MUST be HTTP 403 with `{error}` before any persistence
