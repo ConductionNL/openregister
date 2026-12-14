@@ -2738,6 +2738,7 @@ export default {
 		transition: none;
 	}
 }
+
 .backend-disclosure {
 	margin-top: 12px;
 	padding: 8px 12px;

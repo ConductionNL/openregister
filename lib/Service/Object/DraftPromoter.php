@@ -190,7 +190,9 @@ class DraftPromoter {
 		$conflicts = [];
 		foreach ($delta as $field => $value) {
 			$field = (string)$field;
-			if (self::holds(data: $live, field: $field, value: $value) === true || self::unchangedSinceBase(base: $base, live: $live, field: $field) === true) {
+			if (self::holds(data: $live, field: $field, value: $value) === true
+				|| self::unchangedSinceBase(base: $base, live: $live, field: $field) === true
+			) {
 				continue;
 			}
 

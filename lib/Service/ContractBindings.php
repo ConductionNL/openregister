@@ -174,7 +174,8 @@ final class ContractBindings {
 		DeploymentPreviewServiceInterface::class => DeploymentPreviewService::class,
 		DeploymentServiceInterface::class => DeploymentService::class,
 		\OCA\OpenRegister\Kernel\Contracts\PromotionLandingInterface::class => \OCA\OpenRegister\Service\ConfigurationDeployment\PromotionLanding::class,
-		\OCA\OpenRegister\Kernel\Contracts\Configuration\SeedDirectoryInterface::class => \OCA\OpenRegister\Service\Configuration\SeedDirectoryImporter::class,
+		\OCA\OpenRegister\Kernel\Contracts\Configuration\SeedDirectoryInterface::class
+			=> \OCA\OpenRegister\Service\Configuration\SeedDirectoryImporter::class,
 		ShippedBaselineResetServiceInterface::class => ShippedBaselineResetService::class,
 		ShippedConflictServiceInterface::class => ShippedConflictService::class,
 		MaintenanceModeServiceInterface::class => MaintenanceModeService::class,

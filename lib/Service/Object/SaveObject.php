@@ -5033,7 +5033,11 @@ class SaveObject implements SaveObjectInterface {
 	private function saveStreamedObject(StreamRun $run, array $data, ObjectFindTarget $target): ObjectEntity {
 		$this->previewing = $run->dryRun;
 		try {
-			return $this->saveObject(data: $data, options: new ObjectSaveOptions(target: $target), guards: new ObjectSaveGuards(persist: $run->dryRun === false));
+			return $this->saveObject(
+				data: $data,
+				options: new ObjectSaveOptions(target: $target),
+				guards: new ObjectSaveGuards(persist: $run->dryRun === false)
+			);
 		} finally {
 			$this->previewing = false;
 		}

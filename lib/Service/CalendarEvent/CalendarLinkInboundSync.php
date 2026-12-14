@@ -76,7 +76,11 @@ class CalendarLinkInboundSync {
 	public function refresh(InboundCalendarObject $object, InboundCalendarObject $source): int {
 		$rows = $this->rowsFor(object: $source);
 		// Parse only when there is a row to refresh.
-		$vevent = $rows === [] ? null : $this->veventOf(object: $object);
+		$vevent = null;
+		if ($rows !== []) {
+			$vevent = $this->veventOf(object: $object);
+		}
+
 		if ($vevent === null) {
 			return 0;
 		}

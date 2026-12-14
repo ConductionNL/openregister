@@ -192,7 +192,11 @@ class BulkJobExecutor {
 	private function previewRow(BulkJobPass $pass, string $uuid): array {
 		$object = $pass->object(uuid: $uuid);
 		$result = $this->rehearse(pass: $pass, object: $object);
-		$version = ($object === null) ? null : $this->schemaVersionOf(object: $object);
+		$version = null;
+		if ($object !== null) {
+			$version = $this->schemaVersionOf(object: $object);
+		}
+
 		$plan = $this->reversalPlanOf(pass: $pass, object: $object);
 
 		return [

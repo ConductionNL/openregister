@@ -1067,7 +1067,8 @@ class AuditTrailMapper extends QBMapper implements AuditTrailMapperInterface, Au
 		?string $action = null,
 		?array $cascadeContext = null,
 	): AuditTrail {
-		return $this->recordChange(change: new AuditedChange(old: $old, new: $new, action: $action, details: new AuditedChangeDetails(cascadeContext: $cascadeContext)));
+		$details = new AuditedChangeDetails(cascadeContext: $cascadeContext);
+		return $this->recordChange(change: new AuditedChange(old: $old, new: $new, action: $action, details: $details));
 	}//end createAuditTrail()
 
 	/**

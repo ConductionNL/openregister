@@ -71,7 +71,8 @@ class FormBodyValidationListener implements IEventListener {
 	 *
 	 * @var string
 	 */
-	private const UNREADABLE_MESSAGE = 'The object could not be checked against the form rules, so it was not saved: its schema or register could not be read.';
+	private const UNREADABLE_MESSAGE = 'The object could not be checked against the form rules, so it was not saved:'
+		.' its schema or register could not be read.';
 
 	/**
 	 * Constructor.

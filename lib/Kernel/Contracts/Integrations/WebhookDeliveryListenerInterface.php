@@ -28,7 +28,8 @@ use OCP\EventDispatcher\IEventListener;
 /**
  * Delivers object, register, schema, lock, unlock and revert events to the webhooks that subscribe to them.
  *
- * The ordered listener list (Processes) registers this contract in ListenerRegistrar::registerWebhookAndGraphQlListeners() and FlowsListenerRegistrar::registerTriggerListeners().
+ * The ordered listener list (Processes) registers this contract in
+ * ListenerRegistrar::registerWebhookAndGraphQlListeners() and FlowsListenerRegistrar::registerTriggerListeners().
  * Integrations implements it and aliases it to WebhookEventListener in its own bindings,
  * so the listener runs at the same place in the order without the list
  * naming a class of a higher area.
