@@ -1,1 +1,1 @@
-2026-12-14T05:25:45Z cc-8 read run 49193234414: no thematiq-specific memory cost; session churn is runner-side (k6 cookie reset), NOTE queued
+2026-12-14T07:27:08Z cc-8 CHECK: thematiq main 3f42dba1, boot/listener/middleware changes are cheap or lighter; nothing to fix
