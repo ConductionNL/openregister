@@ -68,6 +68,13 @@ final class SeedFlowRunTriggerSubjectTest extends TestCase {
 	private array $pages = [];
 
 	/**
+	 * The column lists the mapper was asked to select, one per page.
+	 *
+	 * @var array<int, array<int, string>>
+	 */
+	private array $columns = [];
+
+	/**
 	 * A run that fired on an object.
 	 *
 	 * @param string $uuid     The run uuid.
@@ -115,9 +122,15 @@ final class SeedFlowRunTriggerSubjectTest extends TestCase {
 					?string $flowId = null,
 					?string $status = null,
 					int $limit = 50,
-					int $offset = 0
+					int $offset = 0,
+					?string $requesterUid = null,
+					array $ownedFlowIds = [],
+					?\DateTime $since = null,
+					array $flowIds = [],
+					array $columns = ['*']
 				) use ($pages): array {
 					$this->pages[] = [$limit, $offset];
+					$this->columns[] = $columns;
 					$index = 0;
 					if ($limit > 0) {
 						$index = intdiv($offset, $limit);
@@ -301,4 +314,69 @@ final class SeedFlowRunTriggerSubjectTest extends TestCase {
 
 		$this->assertStringContainsString('1 run(s)', implode(' ', $this->said));
 	}//end testItReportsHowManyItSeeded()
+	/**
+	 * A page never selects the run's large JSON columns.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/flow-run-subjects/spec.md
+	 */
+	public function testPagesAreReadWithoutTheLargeJsonColumns(): void {
+		$first = [];
+		for ($i = 0; $i < 500; $i++) {
+			$first[] = $this->aRun('run-' . $i, 'obj-' . $i);
+		}
+
+		$this->step([$first, []])->run($this->upgradeOutput());
+
+		$this->assertCount(2, $this->columns, 'every page is read with an explicit column list');
+		foreach ($this->columns as $columns) {
+			$this->assertNotContains('*', $columns);
+			foreach (['log', 'context', 'items', 'marking', 'place_items'] as $large) {
+				$this->assertNotContains($large, $columns);
+			}
+		}
+	}//end testPagesAreReadWithoutTheLargeJsonColumns()
+
+	/**
+	 * A page carries every column the step reads, writes, or the mapper needs on update.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/flow-run-subjects/spec.md
+	 */
+	public function testPagesCarryWhatTheStepReadsAndWrites(): void {
+		$this->step([[]])->run($this->upgradeOutput());
+
+		foreach (['id', 'uuid', 'status', 'subjects', 'subject_uuid', 'subject_register', 'subject_schema'] as $needed) {
+			$this->assertContains($needed, $this->columns[0]);
+		}
+	}//end testPagesCarryWhatTheStepReadsAndWrites()
+
+	/**
+	 * A run hydrated from those columns alone is updated in `subjects` only.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/flow-run-subjects/spec.md
+	 */
+	public function testAPartialRunIsUpdatedInSubjectsOnly(): void {
+		$run = FlowRun::fromRow(
+			[
+				'id' => 7,
+				'uuid' => 'run-7',
+				'status' => 'completed',
+				'subjects' => null,
+				'subject_uuid' => 'obj-7',
+				'subject_register' => '3',
+				'subject_schema' => '9',
+			]
+		);
+
+		$this->step([[$run]])->run($this->upgradeOutput());
+
+		$this->assertCount(1, $this->stored);
+		$this->assertSame(['subjects'], array_keys($this->stored[0]->getUpdatedFields()));
+		$this->assertSame('obj-7', $this->stored[0]->getSubjects()['trigger']['uuid']);
+	}//end testAPartialRunIsUpdatedInSubjectsOnly()
 }//end class
