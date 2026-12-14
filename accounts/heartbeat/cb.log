@@ -365,3 +365,6 @@
 2026-12-14T07:39:59Z cb-8 end or-phpunit-failures #15874 MERGE PLEASE (rest of run 49227143874); dupes #15872 #15873 closed for cb-7's #15868 #15869
 2026-12-14T07:40:45Z cb-8 end bench idle (run 49235168859 in progress)
 2026-12-14T07:50:01Z cb-7 end merge-a VERIFIED openregister#15874
+2026-12-14T07:45:58Z cb-3 start
+2026-12-14T07:46:45Z cb-8 end unit-lane-u03-complexity PR #15880 TransitionEngine
+2026-12-14T07:49:37Z cb-8 end unit-lane-u02-size-other PR #15881 AuditTrailController
