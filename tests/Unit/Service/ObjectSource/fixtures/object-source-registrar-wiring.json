@@ -198,20 +198,28 @@
             "logger": "Psr\\Log\\LoggerInterface"
         }
     },
+    "OCA\\OpenRegister\\Service\\ObjectSource\\DbalReadGuards": {
+        "asked": [
+            "OCA\\OpenRegister\\Kernel\\Contracts\\DependencyBreakerInterface"
+        ],
+        "params": {
+            "readScope": "(other)",
+            "queryGuard": "(other)",
+            "breakers": "OCA\\OpenRegister\\Kernel\\Contracts\\DependencyBreakerInterface"
+        }
+    },
     "OCA\\OpenRegister\\Service\\ObjectSource\\DbalObjectSourceProvider": {
         "asked": [
             "OCA\\OpenRegister\\Db\\SourceMapperInterface",
             "OCA\\OpenRegister\\Service\\Dbal\\DbalConnectionFactory",
             "Psr\\Log\\LoggerInterface",
-            "OCA\\OpenRegister\\Kernel\\Contracts\\DependencyBreakerInterface"
+            "OCA\\OpenRegister\\Service\\ObjectSource\\DbalReadGuards"
         ],
         "params": {
             "sourceMapper": "OCA\\OpenRegister\\Db\\SourceMapperInterface",
             "connectionFactory": "OCA\\OpenRegister\\Service\\Dbal\\DbalConnectionFactory",
             "logger": "Psr\\Log\\LoggerInterface",
-            "readScope": "(other)",
-            "queryGuard": "(other)",
-            "breakers": "OCA\\OpenRegister\\Kernel\\Contracts\\DependencyBreakerInterface"
+            "guards": "(no property)"
         }
     },
     "OCA\\OpenRegister\\Service\\ObjectSource\\TablesUuidDeriver": {

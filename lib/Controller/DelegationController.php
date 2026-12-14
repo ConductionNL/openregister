@@ -173,19 +173,33 @@ class DelegationController extends Controller {
 	 * @NoAdminRequired
 	 *
 	 * @spec openspec/specs/delegation-grants/spec.md
+	 *
+	 * @no-admin-idor-exempt Session-scoped: the three lists are the session user's own grants; actingAs another user goes through
+	 *   grantsOverUser(), which refuses 403 unless the caller is an administrator.
 	 */
 	#[NoAdminRequired]
 	public function index(): JSONResponse {
 		$caller = $this->callerUid();
 		if ($caller === null) {
-			return new JSONResponse(['error' => 'Not signed in.'], Http::STATUS_UNAUTHORIZED);
+			return $this->notSignedIn();
 		}
 
-		$overUser = trim((string)($this->request->getParams()['actingAs'] ?? ''));
+		$overUser = $this->actingAsParam();
 		if ($overUser !== '' && $overUser !== $caller) {
 			return $this->grantsOverUser(caller: $caller, actingAs: $overUser);
 		}
 
+		return $this->ownGrants(caller: $caller);
+	}//end index()
+
+	/**
+	 * The caller's own three lists: awaiting their answer, over them, held by them.
+	 *
+	 * @param string $caller The signed-in user.
+	 *
+	 * @return JSONResponse
+	 */
+	private function ownGrants(string $caller): JSONResponse {
 		return new JSONResponse(
 			[
 				'awaitingMyAnswer' => $this->describeAll(grants: $this->grants->findAwaitingAnswerBy(actingAs: $caller)),
@@ -193,7 +207,7 @@ class DelegationController extends Controller {
 				'heldByMe' => $this->describeAll(grants: $this->grants->findHeldBy(principal: $caller)),
 			]
 		);
-	}//end index()
+	}//end ownGrants()
 
 	/**
 	 * Every grant over one user, for an administrator auditing who may act as them.
@@ -239,10 +253,10 @@ class DelegationController extends Controller {
 	public function request(): JSONResponse {
 		$caller = $this->callerUid();
 		if ($caller === null) {
-			return new JSONResponse(['error' => 'Not signed in.'], Http::STATUS_UNAUTHORIZED);
+			return $this->notSignedIn();
 		}
 
-		$actingAs = trim((string)($this->request->getParams()['actingAs'] ?? ''));
+		$actingAs = $this->actingAsParam();
 
 		if ($this->mayRequestOver(caller: $caller, actingAs: $actingAs) === false) {
 			// ONE response for two different facts, deliberately. See
@@ -273,15 +287,8 @@ class DelegationController extends Controller {
 	 * @return JSONResponse 201 with the request, or 400 for a meaningless one
 	 */
 	private function storedRequest(string $caller, string $actingAs): JSONResponse {
-		$body = $this->request->getParams();
-
 		try {
-			$grant = $this->consent->request(
-				principal: $caller,
-				actingAs: $actingAs,
-				scope: (array)($body['scope'] ?? []),
-				reason: (string)($body['reason'] ?? '')
-			);
+			$grant = $this->askConsent(caller: $caller, actingAs: $actingAs);
 		} catch (InvalidArgumentException $e) {
 			return new JSONResponse(['error' => $e->getMessage()], Http::STATUS_BAD_REQUEST);
 		}
@@ -290,6 +297,27 @@ class DelegationController extends Controller {
 
 		return new JSONResponse($this->consent->describe($grant), Http::STATUS_CREATED);
 	}//end storedRequest()
+
+	/**
+	 * Store the request with the scope and reason from the body.
+	 *
+	 * @param string $caller   The principal asking.
+	 * @param string $actingAs The user to act as.
+	 *
+	 * @return DelegationGrant The stored request.
+	 *
+	 * @throws InvalidArgumentException When the scope or reason is not accepted.
+	 */
+	private function askConsent(string $caller, string $actingAs): DelegationGrant {
+		$body = $this->request->getParams();
+
+		return $this->consent->request(
+			principal: $caller,
+			actingAs: $actingAs,
+			scope: (array)($body['scope'] ?? []),
+			reason: (string)($body['reason'] ?? '')
+		);
+	}//end askConsent()
 
 	/**
 	 * Allow or deny a request to act as you.
@@ -304,34 +332,16 @@ class DelegationController extends Controller {
 	 */
 	#[NoAdminRequired]
 	public function answer(string $uuid): JSONResponse {
-		$caller = $this->callerUid();
-		if ($caller === null) {
-			return new JSONResponse(['error' => 'Not signed in.'], Http::STATUS_UNAUTHORIZED);
+		$grant = $this->grantFor(uuid: $uuid, missing: 'No such delegation request.');
+		if ($grant instanceof JSONResponse) {
+			return $grant;
 		}
 
-		$grant = $this->load(uuid: $uuid);
-		if ($grant === null) {
-			return new JSONResponse(['error' => 'No such delegation request.'], Http::STATUS_NOT_FOUND);
-		}
+		$allow = (bool)($this->request->getParams()['allow'] ?? false);
 
-		$body = $this->request->getParams();
-
-		try {
-			$answered = $this->consent->answer(
-				grant: $grant,
-				caller: $this->consent->caller(uid: $caller, isAdmin: $this->isAdmin(uid: $caller)),
-				allow: ((bool)($body['allow'] ?? false))
-			);
-		} catch (InvalidArgumentException $e) {
-			// 403, not 400. Being told "you may not answer this" is an
-			// authorization outcome, and reporting it as a malformed request
-			// sends the reader to their payload.
-			return new JSONResponse(['error' => $e->getMessage()], Http::STATUS_FORBIDDEN);
-		}
-
-		$this->notifier->answered(grant: $answered);
-
-		return new JSONResponse($this->consent->describe($answered));
+		return $this->settled(
+			act: fn (mixed $caller): DelegationGrant => $this->consent->answer(grant: $grant, caller: $caller, allow: $allow)
+		);
 	}//end answer()
 
 	/**
@@ -347,29 +357,60 @@ class DelegationController extends Controller {
 	 */
 	#[NoAdminRequired]
 	public function revoke(string $uuid): JSONResponse {
-		$caller = $this->callerUid();
-		if ($caller === null) {
-			return new JSONResponse(['error' => 'Not signed in.'], Http::STATUS_UNAUTHORIZED);
+		$grant = $this->grantFor(uuid: $uuid, missing: 'No such delegation.');
+		if ($grant instanceof JSONResponse) {
+			return $grant;
+		}
+
+		return $this->settled(
+			act: fn (mixed $caller): DelegationGrant => $this->consent->revoke(grant: $grant, caller: $caller)
+		);
+	}//end revoke()
+
+	/**
+	 * The grant a signed-in caller names, or the 401/404 answer when there is none.
+	 *
+	 * @param string $uuid    The grant's uuid.
+	 * @param string $missing The error when no grant has that uuid.
+	 *
+	 * @return DelegationGrant|JSONResponse
+	 */
+	private function grantFor(string $uuid, string $missing): DelegationGrant|JSONResponse {
+		if ($this->callerUid() === null) {
+			return $this->notSignedIn();
 		}
 
 		$grant = $this->load(uuid: $uuid);
 		if ($grant === null) {
-			return new JSONResponse(['error' => 'No such delegation.'], Http::STATUS_NOT_FOUND);
+			return new JSONResponse(['error' => $missing], Http::STATUS_NOT_FOUND);
 		}
 
+		return $grant;
+	}//end grantFor()
+
+	/**
+	 * Run one consent step (answer or revoke) as the caller and tell the grant's parties.
+	 *
+	 * @param callable $act (caller context): DelegationGrant, the consent step.
+	 *
+	 * @return JSONResponse
+	 */
+	private function settled(callable $act): JSONResponse {
+		$caller = (string)$this->callerUid();
+
 		try {
-			$revoked = $this->consent->revoke(
-				grant: $grant,
-				caller: $this->consent->caller(uid: $caller, isAdmin: $this->isAdmin(uid: $caller))
-			);
+			$settled = $act($this->consent->caller(uid: $caller, isAdmin: $this->isAdmin(uid: $caller)));
 		} catch (InvalidArgumentException $e) {
+			// 403, not 400. Being told "you may not answer this" is an
+			// authorization outcome, and reporting it as a malformed request
+			// sends the reader to their payload.
 			return new JSONResponse(['error' => $e->getMessage()], Http::STATUS_FORBIDDEN);
 		}
 
-		$this->notifier->answered(grant: $revoked);
+		$this->notifier->answered(grant: $settled);
 
-		return new JSONResponse($this->consent->describe($revoked));
-	}//end revoke()
+		return new JSONResponse($this->consent->describe($settled));
+	}//end settled()
 
 	/**
 	 * May `$caller` raise a consent request naming `$actingAs`?
@@ -425,8 +466,25 @@ class DelegationController extends Controller {
 	 * @return bool True when an organisation of the caller lists the account; false when the tenancy is unreadable
 	 */
 	private function sharesAnOrganisation(string $caller, string $actingAs): bool {
+		foreach ($this->callerOrganisations(caller: $caller) as $organisation) {
+			if (in_array($actingAs, (array)($organisation->getUsers() ?? []), true) === true) {
+				return true;
+			}
+		}
+
+		return false;
+	}//end sharesAnOrganisation()
+
+	/**
+	 * The caller's organisations; none when they cannot be read.
+	 *
+	 * @param string $caller The signed-in user, for the log line.
+	 *
+	 * @return array<mixed>
+	 */
+	private function callerOrganisations(string $caller): array {
 		try {
-			$organisations = $this->organisations->getUserOrganisations();
+			return $this->organisations->getUserOrganisations();
 		} catch (Throwable $e) {
 			// Fail CLOSED. An unreadable tenancy is not "no restriction" — that
 			// is the fail-open shape this subsystem has already been bitten by,
@@ -437,17 +495,27 @@ class DelegationController extends Controller {
 				context: ['file' => __FILE__, 'line' => __LINE__, 'caller' => $caller]
 			);
 
-			return false;
+			return [];
 		}
+	}//end callerOrganisations()
 
-		foreach ($organisations as $organisation) {
-			if (in_array($actingAs, (array)($organisation->getUsers() ?? []), true) === true) {
-				return true;
-			}
-		}
+	/**
+	 * The 401 answer for a request without a session.
+	 *
+	 * @return JSONResponse
+	 */
+	private function notSignedIn(): JSONResponse {
+		return new JSONResponse(['error' => 'Not signed in.'], Http::STATUS_UNAUTHORIZED);
+	}//end notSignedIn()
 
-		return false;
-	}//end sharesAnOrganisation()
+	/**
+	 * The trimmed `actingAs` request parameter, '' when absent.
+	 *
+	 * @return string
+	 */
+	private function actingAsParam(): string {
+		return trim((string)($this->request->getParams()['actingAs'] ?? ''));
+	}//end actingAsParam()
 
 	/**
 	 * The caller's uid, or null when there is no session.

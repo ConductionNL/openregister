@@ -98,32 +98,58 @@ class GenericDeepLinkRegistrationListener implements IEventListener {
 		}
 
 		foreach ($this->loadDeepLinks() as $link) {
-			$registerSlug = ($link['registerSlug'] ?? '');
-			$schemaSlug = ($link['schemaSlug'] ?? '');
-			$urlTemplate = ($link['urlTemplate'] ?? '');
-
-			if ($registerSlug === '' || $schemaSlug === '' || $urlTemplate === '') {
-				continue;
+			if (self::isComplete(link: $link) === true) {
+				$event->getRegistry()->add(registration: $this->registrationFor(link: $link));
 			}
-
-			$displayName = ($link['displayName'] ?? null);
-			if (is_string($displayName) === false) {
-				$displayName = null;
-			}
-
-			$registration = new DeepLinkRegistration(
-				appId: $this->appId,
-				registerSlug: (string)$registerSlug,
-				schemaSlug: (string)$schemaSlug,
-				urlTemplate: (string)$urlTemplate,
-				icon: (string)($link['icon'] ?? ''),
-				displayName: $displayName
-			);
-			$event->getRegistry()->add(
-				registration: $registration->withFileUrlTemplate(fileUrlTemplate: self::optionalText(link: $link, key: 'fileUrlTemplate'))
-			);
-		}//end foreach
+		}
 	}//end handle()
+
+	/**
+	 * Whether a manifest entry names a register slug, a schema slug and a URL
+	 * template; an entry without one of them registers nothing.
+	 *
+	 * @param array<string, mixed> $link One `deepLinks` entry of the manifest.
+	 *
+	 * @return bool
+	 *
+	 * @spec openspec/specs/deep-link-registry/spec.md#requirement-a-file-hit-opens-in-the-app-that-registered-a-file-route
+	 */
+	private static function isComplete(array $link): bool {
+		foreach (['registerSlug', 'schemaSlug', 'urlTemplate'] as $required) {
+			if (($link[$required] ?? '') === '') {
+				return false;
+			}
+		}
+
+		return true;
+	}//end isComplete()
+
+	/**
+	 * The registration a complete manifest entry asks for.
+	 *
+	 * @param array<string, mixed> $link One complete `deepLinks` entry of the manifest.
+	 *
+	 * @return DeepLinkRegistration
+	 *
+	 * @spec openspec/specs/deep-link-registry/spec.md#requirement-a-file-hit-opens-in-the-app-that-registered-a-file-route
+	 */
+	private function registrationFor(array $link): DeepLinkRegistration {
+		$displayName = ($link['displayName'] ?? null);
+		if (is_string($displayName) === false) {
+			$displayName = null;
+		}
+
+		$registration = new DeepLinkRegistration(
+			appId: $this->appId,
+			registerSlug: (string)$link['registerSlug'],
+			schemaSlug: (string)$link['schemaSlug'],
+			urlTemplate: (string)$link['urlTemplate'],
+			icon: (string)($link['icon'] ?? ''),
+			displayName: $displayName
+		);
+
+		return $registration->withFileUrlTemplate(fileUrlTemplate: self::optionalText(link: $link, key: 'fileUrlTemplate'));
+	}//end registrationFor()
 
 	/**
 	 * Load the `deepLinks` array from the leaf app's manifest. Overridable hook.
@@ -150,21 +176,43 @@ class GenericDeepLinkRegistrationListener implements IEventListener {
 		}
 
 		$cache = $this->cache();
-		$key   = $this->cacheKey(manifestPath: $manifestPath);
-		if ($cache !== null && $key !== null) {
-			$cached = $cache->get($key);
-			if (is_array($cached) === true) {
-				return $cached;
-			}
+		if ($cache === null) {
+			return ($this->readDeepLinks(manifestPath: $manifestPath) ?? []);
+		}
+
+		return $this->cachedOrRead(cache: $cache, manifestPath: $manifestPath);
+	}//end loadDeepLinks()
+
+	/**
+	 * The cached deep-link list of a manifest, or the manifest read and cached.
+	 * Without a cache key (the manifest vanished) it is read uncached; an
+	 * unreadable manifest is not cached, so its warning is logged again.
+	 *
+	 * @param ICache $cache        The local cache.
+	 * @param string $manifestPath The readable manifest path.
+	 *
+	 * @return array<int, array<string, mixed>>
+	 *
+	 * @spec openspec/changes/notification-links-in-releases-and-case-insensitive-order/specs/deep-link-registry/spec.md#requirement-the-registry-must-fill-itself-in-a-process-that-never-booted-openregister
+	 */
+	private function cachedOrRead(ICache $cache, string $manifestPath): array {
+		$key = $this->cacheKey(manifestPath: $manifestPath);
+		if ($key === null) {
+			return ($this->readDeepLinks(manifestPath: $manifestPath) ?? []);
+		}
+
+		$cached = $cache->get($key);
+		if (is_array($cached) === true) {
+			return $cached;
 		}
 
 		$entries = $this->readDeepLinks(manifestPath: $manifestPath);
-		if ($entries !== null && $cache !== null && $key !== null) {
+		if ($entries !== null) {
 			$cache->set($key, $entries, self::CACHE_TTL);
 		}
 
 		return ($entries ?? []);
-	}//end loadDeepLinks()
+	}//end cachedOrRead()
 
 	/**
 	 * The manifest's deep-link entries; null when the manifest cannot be read

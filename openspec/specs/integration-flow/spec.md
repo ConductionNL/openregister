@@ -81,5 +81,4 @@ Linking and unlinking a Flow operation SHALL be admin-only (NC Flow operations a
 - **WHEN** the user asks to link or unlink a Flow operation on an object
 - **THEN** the system MUST answer HTTP 403
 
-`@e2e exclude HTTP status of a direct API call: the UI gives a non-admin no link or unlink control to press (asserted in the browser by non-admin-user-sees-a-read-only-flow-tab); the 403 is an API check, Newman's job, and FlowLinkServiceTest asserts the refusal`
 

@@ -34,6 +34,8 @@ use OCA\OpenRegister\Files\Db\Chunk;
 use OCA\OpenRegister\Files\Db\ChunkMapper;
 use OCA\OpenRegister\Files\Service\TextExtraction\ChunkEntityScan;
 use OCA\OpenRegister\Files\Service\TextExtraction\EntityRecognitionHandler;
+use OCA\OpenRegister\Files\Service\TextExtraction\EntityRecognitionRules;
+use OCA\OpenRegister\Files\Service\TextExtraction\EntityRecognitionPeople;
 use OCA\OpenRegister\Files\Service\TextExtraction\EntityRecognitionStores;
 use OCA\OpenRegister\Service\Anonymisation\AnonymisationBackendService;
 use OCA\OpenRegister\Service\Anonymisation\OfficialsDirectory;
@@ -119,9 +121,10 @@ class EntityRecognitionCapacityTest extends TestCase {
 				anonymiser: $this->createMock(AnonymisationBackendService::class)
 			),
 			logger: $this->createMock(LoggerInterface::class),
-			fileSettings: $settings,
-			officials: $officials,
-			personRegisters: $registers
+			rules: new EntityRecognitionRules(
+				fileSettings: $settings,
+				people: new EntityRecognitionPeople(officials: $officials, personRegisters: $registers)
+			)
 		);
 	}//end handler()
 

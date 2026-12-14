@@ -2,7 +2,7 @@ import axios from '@nextcloud/axios'
 import { flushPromises, mount } from '@vue/test-utils'
 import ImportRegister from './ImportRegister.vue'
 import WholeBaseImport from './WholeBaseImport.vue'
-import { canRollBack, isFinished, jobProgress, jobTables, planRows, policyFor, readableSize, tableOutcomes, viewCount } from './wholeBase.js'
+import { BASE_PRODUCTS, canRollBack, isFinished, jobProgress, jobTables, planRows, policyFor, readableSize, tableOutcomes, viewCount } from './wholeBase.js'
 
 // The "Whole base" option of the import screen (REQ-IPC-006, task 8.4), as its board draws it (REQ-WBB-001).
 
@@ -134,6 +134,28 @@ describe('WholeBaseImport', () => {
 		Object.defineProperty(input.element, 'files', { value: [file] })
 		await input.trigger('change')
 	}
+
+	it('starts on the first product with an empty form, no plan and no job', () => {
+		const wrapper = mount(WholeBaseImport)
+		expect(wrapper.vm.$data).toEqual({
+			product: BASE_PRODUCTS[0].id,
+			file: null,
+			address: 'https://app.nocodb.com',
+			baseId: '',
+			token: '',
+			plan: null,
+			readAt: null,
+			updateExisting: true,
+			takeViews: true,
+			scope: 'all',
+			job: null,
+			startedAt: null,
+			confirmingRollback: false,
+			busy: false,
+			error: null,
+			timer: null,
+		})
+	})
 
 	it('offers the board\'s product tiles and sends the file tile to the one-file import', async () => {
 		const wrapper = mount(WholeBaseImport)

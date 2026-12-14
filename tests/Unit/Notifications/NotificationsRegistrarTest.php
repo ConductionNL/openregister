@@ -40,6 +40,7 @@ use Psr\Log\LoggerInterface;
  * @uses \OCA\OpenRegister\Notifications\NotificationsWiring
  * @uses   \OCA\OpenRegister\Notifications\Service\Notification\RuleReachRecorder
  * @uses \OCA\OpenRegister\Notification\NotifierRegistrar
+ * @uses \OCA\OpenRegister\Notifications\Service\ObjectTimeline
  */
 final class NotificationsRegistrarTest extends TestCase {
 

@@ -69,6 +69,7 @@ use Psr\Container\ContainerInterface;
  * @uses \OCA\OpenRegister\Db\RegisterSchema
  * @uses \OCA\OpenRegister\Db\SoftDeletion
  * @uses \OCA\OpenRegister\Db\ObjectEntity
+ * @uses \OCA\OpenRegister\Controller\Support\LazyObjectTransfer
  */
 class ObjectsControllerGlobalListGoldenTest extends TestCase {
 	private const FIXTURE = __DIR__ . '/fixtures/objects-global-list-golden.json';

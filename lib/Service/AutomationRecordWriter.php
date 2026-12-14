@@ -113,15 +113,17 @@ class AutomationRecordWriter implements NotificationRunRecorderInterface {
 	 * @spec openspec/changes/automation-run-records/design.md
 	 */
 	public function recordNotificationRun(NotificationRun $run): void {
-		$record = self::draft(kind: AutomationRecord::KIND_NOTIFICATION, key: $run->key, name: $run->name, object: $run->object);
-		$record->setEventId($run->eventId);
-		$record->setOutcome($run->outcome);
-		$record->setReason($run->reason);
-		if ($run->message !== null) {
-			$record->setMessage($run->message);
+		$subject = $run->subject;
+		$result  = $run->result;
+		$record  = self::draft(kind: AutomationRecord::KIND_NOTIFICATION, key: $subject->key, name: $subject->name, object: $subject->object);
+		$record->setEventId($subject->eventId);
+		$record->setOutcome($result->outcome);
+		$record->setReason($result->reason);
+		if ($result->message !== null) {
+			$record->setMessage($result->message);
 		}
 
-		$record->setChannels($run->channels);
+		$record->setChannels($result->channels);
 		$this->write(record: $record);
 	}//end recordNotificationRun()
 }//end class

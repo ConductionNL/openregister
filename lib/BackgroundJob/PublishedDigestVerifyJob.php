@@ -98,14 +98,8 @@ class PublishedDigestVerifyJob extends TimedJob {
 		$counts = ['checked' => 0, 'changed' => 0];
 		$afterId = 0;
 		do {
-			$page = $this->digests->findOpenAfter(afterId: $afterId, limit: self::PAGE_SIZE);
-			foreach ($page as $record) {
-				$afterId = (int)$record->getId();
-				$counts['checked']++;
-				if ($this->check(record: $record) === false) {
-					$counts['changed']++;
-				}
-			}
+			$page    = $this->digests->findOpenAfter(afterId: $afterId, limit: self::PAGE_SIZE);
+			$afterId = $this->checkPage(page: $page, counts: $counts);
 		} while (count($page) === self::PAGE_SIZE);
 
 		$this->logger->info(
@@ -115,6 +109,27 @@ class PublishedDigestVerifyJob extends TimedJob {
 	}//end run()
 
 	/**
+	 * Check one page of records and count what was checked and what changed.
+	 *
+	 * @param FileDigest[]                         $page   The open records of this page.
+	 * @param array{checked: int, changed: int} $counts The running totals, updated in place.
+	 *
+	 * @return int The id of the last record on the page, 0 when the page is empty.
+	 */
+	private function checkPage(array $page, array &$counts): int {
+		$lastId = 0;
+		foreach ($page as $record) {
+			$lastId = (int)$record->getId();
+			$counts['checked']++;
+			if ($this->check(record: $record) === false) {
+				$counts['changed']++;
+			}
+		}
+
+		return $lastId;
+	}//end checkPage()
+
+	/**
 	 * Check one record; report it when the file changed or cannot be read.
 	 *
 	 * @param FileDigest $record The open record.
@@ -122,26 +137,41 @@ class PublishedDigestVerifyJob extends TimedJob {
 	 * @return bool Whether the file is identical.
 	 */
 	private function check(FileDigest $record): bool {
+		$problem = $this->findProblem(record: $record);
+		if ($problem === null) {
+			return true;
+		}
+
+		$this->report(record: $record, current: $problem['current'], reason: $problem['reason']);
+		return false;
+	}//end check()
+
+	/**
+	 * Verify one record against its file.
+	 *
+	 * @param FileDigest $record The open record.
+	 *
+	 * @return array{current: string, reason: string}|null The digest the file has now and why it
+	 *                                                     does not match; null when it is identical.
+	 */
+	private function findProblem(FileDigest $record): ?array {
 		try {
 			$file = $this->root->getFirstNodeById((int)$record->getFileId());
 			if ($file instanceof File === false) {
-				$this->report(record: $record, current: '', reason: 'the file is gone');
-				return false;
+				return ['current' => '', 'reason' => 'the file is gone'];
 			}
 
 			$result = $this->service->verify(record: $record, file: $file);
 		} catch (Throwable $e) {
-			$this->report(record: $record, current: '', reason: 'the file cannot be read: ' . $e->getMessage());
-			return false;
+			return ['current' => '', 'reason' => 'the file cannot be read: '.$e->getMessage()];
 		}
 
 		if ($result['verdict'] === PublishedDigestService::IDENTICAL) {
-			return true;
+			return null;
 		}
 
-		$this->report(record: $record, current: $result['current'], reason: 'the bytes changed since publication');
-		return false;
-	}//end check()
+		return ['current' => $result['current'], 'reason' => 'the bytes changed since publication'];
+	}//end findProblem()
 
 	/**
 	 * Log the mismatch for operations, mark its record for the console and write its audit row.
@@ -156,34 +186,68 @@ class PublishedDigestVerifyJob extends TimedJob {
 	 */
 	private function report(FileDigest $record, string $current, string $reason): void {
 		$this->logger->error(
-			message: '[PublishedDigestVerifyJob] A published file no longer matches its digest: ' . $reason,
+			message: '[PublishedDigestVerifyJob] A published file no longer matches its digest: '.$reason,
 			context: ['fileId' => $record->getFileId(), 'objectUuid' => $record->getObjectUuid(), 'recorded' => $record->getSha256(), 'current' => $current]
 		);
 
+		$this->flagForConsole(record: $record, current: $current);
+		$this->writeAuditRow(record: $record, current: $current);
+	}//end report()
+
+	/**
+	 * Mark the record for the operations console; a failure is logged, never thrown.
+	 *
+	 * @param FileDigest $record  The open record.
+	 * @param string     $current The digest the file has now, '' when it has none.
+	 *
+	 * @return void
+	 */
+	private function flagForConsole(FileDigest $record, string $current): void {
 		try {
 			$this->service->flagMismatch(record: $record, current: $current);
 		} catch (Throwable $e) {
 			$this->logger->error(
-				message: '[PublishedDigestVerifyJob] The mismatch could not be marked for the operations console: ' . $e->getMessage(),
+				message: '[PublishedDigestVerifyJob] The mismatch could not be marked for the operations console: '.$e->getMessage(),
 				context: ['fileId' => $record->getFileId()]
 			);
 		}
+	}//end flagForConsole()
 
+	/**
+	 * Write the mismatch to the audit trail of the object the file belongs to; a failure is logged, never thrown.
+	 *
+	 * @param FileDigest $record  The open record.
+	 * @param string     $current The digest the file has now, '' when it has none.
+	 *
+	 * @return void
+	 */
+	private function writeAuditRow(FileDigest $record, string $current): void {
 		try {
-			$object = $this->objects->findAcrossAllSources(
-				identifier: (string)$record->getObjectUuid(),
-				includeDeleted: true,
-				_rbac: false,
-				_multitenancy: false
-			)['object'];
+			$object = $this->findOwner(record: $record);
 			if ($object instanceof ObjectEntity === true) {
 				$this->service->recordMismatch(object: $object, record: $record, current: $current);
 			}
 		} catch (Throwable $e) {
 			$this->logger->error(
-				message: '[PublishedDigestVerifyJob] The mismatch could not be written to the audit trail: ' . $e->getMessage(),
+				message: '[PublishedDigestVerifyJob] The mismatch could not be written to the audit trail: '.$e->getMessage(),
 				context: ['fileId' => $record->getFileId()]
 			);
 		}
-	}//end report()
+	}//end writeAuditRow()
+
+	/**
+	 * Find the object a file belongs to, as the system and including deleted objects.
+	 *
+	 * @param FileDigest $record The open record.
+	 *
+	 * @return mixed The object, or whatever the finder returns when there is none.
+	 */
+	private function findOwner(FileDigest $record): mixed {
+		return $this->objects->findAcrossAllSources(
+			identifier: (string)$record->getObjectUuid(),
+			includeDeleted: true,
+			_rbac: false,
+			_multitenancy: false
+		)['object'];
+	}//end findOwner()
 }//end class

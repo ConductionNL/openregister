@@ -49,7 +49,6 @@ the canvas, not as an unlaid-out graph.
 - **AND** the imported flow's nodes and edges MUST be semantically identical
   to the original (same types, configs, joins and wiring; canvas positions
   preserved via DI)
-- @e2e exclude covered by a PHPUnit round-trip test asserting on the document,
   with XSD validation in the same test
 
 #### Scenario: A failing end is an error end event
@@ -57,7 +56,6 @@ the canvas, not as an unlaid-out graph.
 - **GIVEN** a flow whose end node carries `config.error: true`
 - **WHEN** it is exported
 - **THEN** that node MUST serialise as an error end event, not a plain one
-- @e2e exclude covered by exporter unit tests
 
 #### Scenario: Export requires only read access
 
@@ -66,7 +64,6 @@ the canvas, not as an unlaid-out graph.
 - **THEN** it MUST succeed
 - **AND** a user without read access MUST receive the same refusal the flow
   read endpoint gives
-- @e2e exclude covered by controller tests against the rights matrix
 
 ### Requirement: BPMN import accepts a documented subset and reports every loss
 
@@ -117,7 +114,6 @@ constructs.
   kind
 - **AND** with `strict=true` the same file MUST create no flow and return the
   same entries as errors
-- @e2e exclude covered by importer unit tests over fixture files
 
 #### Scenario: A task with no engine type imports honestly
 
@@ -127,7 +123,6 @@ constructs.
 - **THEN** the created node MUST have no `type`
 - **AND** the report MUST list it as needing a type
 - **AND** running the flow MUST be refused exactly as for any typeless node
-- @e2e exclude covered by importer unit tests
 
 #### Scenario: A file chosen in the browser imports as a multipart upload
 
@@ -135,7 +130,6 @@ constructs.
 - **WHEN** it is imported
 - **THEN** a flow MUST be created and the report returned, exactly as for a raw body
 - **AND** an upload that failed in transit MUST answer 400 with `malformed: false`
-- @e2e exclude covered by FlowControllerTest over a real temporary upload file
 
 #### Scenario: Diagram positions survive, and absence is laid out
 
@@ -144,7 +138,6 @@ constructs.
 - **THEN** the first flow's nodes MUST sit at the DI positions
 - **AND** the second MUST receive an automatic layout with no two nodes
   overlapping, rather than a pile at the origin
-- @e2e exclude covered by importer unit tests asserting on stored positions
 
 #### Scenario: An invalid file is refused before mapping
 
@@ -153,7 +146,6 @@ constructs.
 - **THEN** no flow MUST be created
 - **AND** the response MUST name the first schema violation, with its element
   and its line
-- @e2e exclude covered by importer unit tests
 
 #### Scenario: Malformed and unsupported are two different answers
 
@@ -201,7 +193,6 @@ a vendored schema reddens by file name.
 - **GIVEN** the vendored schema set and its recorded checksums
 - **WHEN** any of the five files is changed
 - **THEN** the checksum test MUST fail naming that file
-- @e2e exclude covered by BpmnSchemaProvenanceTest
 
 #### Scenario: Validation reads the vendored set where the host blocks entity loading
 
@@ -212,7 +203,6 @@ a vendored schema reddens by file name.
   reached from it
 - **AND** it MUST NOT read any other file and MUST NOT reach the network
 - **AND** the resolver in force before the call MUST be in force after it
-- @e2e exclude covered by BpmnSchemaResolutionTest
 
 #### Scenario: The attribution the files cannot carry is recorded beside them
 
@@ -221,7 +211,6 @@ a vendored schema reddens by file name.
 - **THEN** it MUST carry the source URL, the fetch date, the version, a
   SHA-256 per file, the specification's copyright line and its licence
   reference
-- @e2e exclude covered by BpmnSchemaProvenanceTest
 
 ### Requirement: BPMN is an interchange boundary, never an execution semantic
 

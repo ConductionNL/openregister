@@ -261,6 +261,48 @@ class RegisterCalendarTest extends TestCase {
 		$this->assertSame('u-1', (string)$byFileName[0]->UID);
 	}
 
+	public function testARegisterListingTheSchemaIdAsTextIsSearched(): void {
+		$register = new Register();
+		$register->setSchemas(['42']);
+		$this->registerMapper->method('findAll')->willReturn([$register]);
+		$this->magicMapper->expects($this->once())->method('findAllInRegisterSchemaTable')->willReturn([new ObjectEntity()]);
+		$this->transformer->method('transform')->willReturn(['id' => 'e1', 'objects' => [['SUMMARY' => ['Zitting', []]]]]);
+
+		$this->assertCount(1, $this->calendar->search('', [], ['types' => []]));
+	}
+
+	public function testAFailingRegisterLookupIsLoggedAndAnsweredEmpty(): void {
+		$this->registerMapper->method('findAll')->willThrowException(new \RuntimeException('db gone'));
+		$this->magicMapper->expects($this->never())->method('findAllInRegisterSchemaTable');
+		$this->logger->expects($this->once())->method('warning')->with(
+			'[RegisterCalendar] Failed to find registers for schema 42: db gone',
+			$this->callback(static fn (array $context): bool => ($context['exception'] ?? null) instanceof \RuntimeException)
+		);
+
+		$this->assertSame([], $this->calendar->search('', [], ['types' => []]));
+	}
+
+	public function testAFailingRegisterIsLoggedAndTheOthersStillAnswer(): void {
+		$broken = new Register();
+		$broken->setId(5);
+		$broken->setSchemas([42]);
+		$working = new Register();
+		$working->setId(6);
+		$working->setSchemas([42]);
+		$this->registerMapper->method('findAll')->willReturn([$broken, $working]);
+		$this->magicMapper->method('findAllInRegisterSchemaTable')->willReturnOnConsecutiveCalls(
+			$this->throwException(new \RuntimeException('table missing')),
+			[new ObjectEntity()]
+		);
+		$this->transformer->method('transform')->willReturn(['id' => 'e1', 'objects' => [['SUMMARY' => ['Zitting', []]]]]);
+		$this->logger->expects($this->once())->method('warning')->with(
+			'[RegisterCalendar] Failed to query register 5: table missing',
+			$this->callback(static fn (array $context): bool => ($context['exception'] ?? null) instanceof \RuntimeException)
+		);
+
+		$this->assertCount(1, $this->calendar->search('', [], ['types' => []]));
+	}
+
 	private function sources(): RegisterCalendarSources {
 		return new RegisterCalendarSources(
 			new SchemaCatalog($this->registerMapper, $this->createMock(SchemaMapper::class), $this->magicMapper),

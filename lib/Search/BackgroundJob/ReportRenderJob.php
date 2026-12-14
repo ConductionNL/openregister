@@ -38,6 +38,7 @@ use OCA\OpenRegister\Db\MagicMapper\MagicTableRowReaderInterface;
 use OCA\OpenRegister\Db\ObjectEntity;
 use OCA\OpenRegister\Db\Register;
 use OCA\OpenRegister\Db\RegisterSchema;
+use OCA\OpenRegister\Db\Schema;
 use OCA\OpenRegister\Search\BackgroundJob\Support\DashboardRenderRun;
 use OCA\OpenRegister\Search\BackgroundJob\Support\ReportRenderDelivery;
 use OCA\OpenRegister\Search\BackgroundJob\Support\ReportRenderPlatform;
@@ -606,6 +607,23 @@ class ReportRenderJob extends TimedJob {
 	 * @psalm-return list<ObjectEntity>
 	 */
 	private function loadDashboards(Register $register): array {
+		$dashboards = [];
+		foreach ($this->dashboardSchemas(register: $register) as $schema) {
+			$dashboards = [...$dashboards, ...$this->dashboardsOfSchema(register: $register, schema: $schema)];
+		}
+
+		return $dashboards;
+	}//end loadDashboards()
+
+	/**
+	 * The schemas of the reports register, read without RBAC or multitenancy.
+	 * An empty list is logged: the register then holds no dashboards.
+	 *
+	 * @param Register $register Reports register.
+	 *
+	 * @return Schema[]
+	 */
+	private function dashboardSchemas(Register $register): array {
 		$schemas = $this->sources->schemaMapper->findMultiple(
 			ids: $register->getSchemas(),
 			_rbac: false,
@@ -615,47 +633,40 @@ class ReportRenderJob extends TimedJob {
 		if (empty($schemas) === true) {
 			$this->platform->logger->warning(
 				message: '[ReportRenderJob] Reports register has no resolvable schemas',
-				context: [
-					'file' => __FILE__,
-					'line' => __LINE__,
-					'registerId' => $register->getId(),
-					'schemaRefs' => $register->getSchemas(),
-				]
+				context: ['file' => __FILE__, 'line' => __LINE__, 'registerId' => $register->getId(), 'schemaRefs' => $register->getSchemas()]
 			);
 			return [];
 		}
 
-		$dashboards = [];
-		foreach ($schemas as $schema) {
-			try {
-				$found = $this->objectMapper->findAllInRegisterSchemaTable(
-					table: new RegisterSchema(register: $register, schema: $schema),
-					listing: new ListQuery(
-						limit: self::DASHBOARD_SCAN_LIMIT,
-						offset: 0,
-						// Reserved query params — see the class docblock.
-						filters: ['_rbac' => false, '_multitenancy' => false]
-					)
-				);
-			} catch (\Throwable $e) {
-				$this->platform->logger->warning(
-					message: '[ReportRenderJob] Failed to enumerate dashboards for schema',
-					context: [
-						'registerId' => $register->getId(),
-						'schemaId' => $schema->getId(),
-						'error' => $e->getMessage(),
-					]
-				);
-				continue;
-			}//end try
+		return $schemas;
+	}//end dashboardSchemas()
 
-			foreach ($found as $entity) {
-				$dashboards[] = $entity;
-			}
-		}//end foreach
-
-		return $dashboards;
-	}//end loadDashboards()
+	/**
+	 * The dashboards in one register+schema table; a table that cannot be read
+	 * is logged and yields none, so one broken schema does not stop the run.
+	 *
+	 * @param Register $register Reports register.
+	 * @param Schema   $schema   One of its schemas.
+	 *
+	 * @return ObjectEntity[]
+	 *
+	 * @psalm-return list<ObjectEntity>
+	 */
+	private function dashboardsOfSchema(Register $register, Schema $schema): array {
+		try {
+			return $this->objectMapper->findAllInRegisterSchemaTable(
+				table: new RegisterSchema(register: $register, schema: $schema),
+				// Reserved query params — see the class docblock.
+				listing: new ListQuery(limit: self::DASHBOARD_SCAN_LIMIT, offset: 0, filters: ['_rbac' => false, '_multitenancy' => false])
+			);
+		} catch (\Throwable $e) {
+			$this->platform->logger->warning(
+				message: '[ReportRenderJob] Failed to enumerate dashboards for schema',
+				context: ['registerId' => $register->getId(), 'schemaId' => $schema->getId(), 'error' => $e->getMessage()]
+			);
+			return [];
+		}
+	}//end dashboardsOfSchema()
 
 	/**
 	 * Slugify a title for a folder path.

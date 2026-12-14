@@ -147,10 +147,7 @@ class ImportJobTrackerTest extends TestCase {
 
 		$runner = new ImportPreviewRunner(
 			$this->createMock(ITimeFactory::class),
-			$finder,
-			$service,
-			$this->createMock(LoggerInterface::class),
-			$this->tracker
+			new \OCA\OpenRegister\BackgroundJob\Support\ImportPreviewJobServices($finder, $service, $this->createMock(LoggerInterface::class), $this->tracker)
 		);
 		(new ReflectionMethod(ImportPreviewRunner::class, 'run'))->invoke($runner, ['preview_id' => 4]);
 

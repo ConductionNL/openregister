@@ -135,7 +135,7 @@ class UnknownMetadataConditionsCommand extends Command {
 	 */
 	private function reportRegisters(OutputInterface $output): int {
 		$found = 0;
-		foreach ($this->registerMapper->findAll(_rbac: false, _multitenancy: false) as $register) {
+		foreach ($this->registerMapper->findAll(_multitenancy: false) as $register) {
 			foreach (self::registerFindings(register: $register) as $finding) {
 				$output->writeln(sprintf('register %s: %s', (string)$register->getId(), $finding));
 				$found++;

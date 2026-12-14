@@ -23,6 +23,7 @@ declare(strict_types=1);
 namespace OCA\OpenRegister\Tests\Unit\Service\Security;
 
 use OCA\OpenRegister\Service\Security\OutboundAddressGuard;
+use OCA\OpenRegister\Tests\Support\FunctionShadow;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 
@@ -200,4 +201,48 @@ class OutboundAddressGuardTest extends TestCase {
 		$this->assertSame([], $this->guard->addressesOf('no-such-host.invalid'));
 
 	}//end testAddressesOfIsEmptyForAnUnresolvableName()
+
+
+	/**
+	 * A name's AAAA answers are added after its A answers; an answer without
+	 * an ipv6 field is skipped.
+	 *
+	 * @return void
+	 */
+	public function testAddressesOfAddsEachAaaaAnswer(): void {
+		FunctionShadow::override('gethostbynamel', static fn (array $args, callable $real): mixed => ['93.184.216.34']);
+		FunctionShadow::override(
+			'dns_get_record',
+			static fn (array $args, callable $real): mixed => [['ipv6' => 'fd00::1'], ['type' => 'AAAA'], ['ipv6' => '2606:2800::1']]
+		);
+
+		try {
+			$this->assertSame(['93.184.216.34', 'fd00::1', '2606:2800::1'], $this->guard->addressesOf('dual.example.org'));
+		} finally {
+			FunctionShadow::reset();
+		}
+
+	}//end testAddressesOfAddsEachAaaaAnswer()
+
+
+	/**
+	 * A failed AAAA lookup is no answer: the A answers stand alone, and a
+	 * name with neither yields nothing.
+	 *
+	 * @return void
+	 */
+	public function testAFailedAaaaLookupKeepsTheAAnswers(): void {
+		FunctionShadow::override('dns_get_record', static fn (array $args, callable $real): mixed => false);
+
+		try {
+			FunctionShadow::override('gethostbynamel', static fn (array $args, callable $real): mixed => ['93.184.216.34']);
+			$this->assertSame(['93.184.216.34'], $this->guard->addressesOf('v4only.example.org'));
+
+			FunctionShadow::override('gethostbynamel', static fn (array $args, callable $real): mixed => false);
+			$this->assertSame([], $this->guard->addressesOf('nowhere.example.org'));
+		} finally {
+			FunctionShadow::reset();
+		}
+
+	}//end testAFailedAaaaLookupKeepsTheAAnswers()
 }//end class

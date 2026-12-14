@@ -27,6 +27,8 @@ use DateTime;
 use DateTimeImmutable;
 use Exception;
 use OCA\OpenRegister\Kernel\Contracts\Core\AuditEntry;
+use OCA\OpenRegister\Kernel\Contracts\Core\AuditActor;
+use OCA\OpenRegister\Kernel\Contracts\Core\AuditChange;
 use OCA\OpenRegister\Kernel\Contracts\Core\AuditEntryWriterInterface;
 use OCA\OpenRegister\Db\ProcessingLogMapperInterface;
 use OCP\BackgroundJob\TimedJob;
@@ -235,11 +237,12 @@ class ProcessingLogRetentionJob extends TimedJob {
 	private function purgeRow(ProcessingLogPrune $prune): AuditEntry {
 		return new AuditEntry(
 			uuid: Uuid::v4()->toRfc4122(),
-			action: self::ACTION_PRUNED,
-			user: 'system',
-			userName: 'System',
-			changed: $prune->recorded(),
-			created: DateTimeImmutable::createFromInterface($this->time->getDateTime())
+			change: new AuditChange(
+				action: self::ACTION_PRUNED,
+				changed: $prune->recorded(),
+				created: DateTimeImmutable::createFromInterface($this->time->getDateTime()),
+			),
+			actor: new AuditActor(user: 'system', userName: 'System'),
 		);
 	}//end purgeRow()
 }//end class

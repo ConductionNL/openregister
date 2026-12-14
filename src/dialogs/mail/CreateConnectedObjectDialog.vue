@@ -176,28 +176,137 @@ export function isRelation(def) {
 }
 
 /**
- * The choices of a relation property: the related objects by name, keeping
- * the current value even when it is not among them.
+ * Whether a field value is empty: null, undefined or ''.
  *
- * @param {Array<object>} objects The related objects.
- * @param {object} filter The property's `x-relation-filter`; `IS NULL` keeps objects without the field.
+ * @param {string|number|boolean|null|undefined} value The field value.
+ * @return {boolean}
+ */
+function isBlank(value) {
+	return value === null || value === undefined || value === ''
+}
+
+// The `x-relation-filter` values that test for presence instead of naming a value.
+const PRESENCE_TESTS = new Map([
+	['IS NULL', isBlank],
+	['IS NOT NULL', (value) => !isBlank(value)],
+])
+
+/**
+ * Whether a related object passes a relation filter. A field the object does
+ * not carry passes a value test.
+ *
+ * @param {object} object The related object.
+ * @param {object} filter The property's `x-relation-filter`.
+ * @return {boolean}
+ */
+function matchesRelationFilter(object, filter) {
+	return Object.entries(filter || {}).every(([field, wanted]) => {
+		const test = PRESENCE_TESTS.get(wanted)
+		if (test) return test(object[field])
+		return object[field] === undefined || object[field] === wanted
+	})
+}
+
+/**
+ * The id of a related object, from the object or its `@self` block.
+ *
+ * @param {object} object The related object.
+ * @return {string|number|undefined}
+ */
+function relatedIdOf(object) {
+	return object.id ?? object['@self']?.id
+}
+
+/**
+ * A related object as a choice: its id, labelled by its name or title.
+ *
+ * @param {object} object The related object.
+ * @return {{value: string, label: string}}
+ */
+function relationOptionOf(object) {
+	const value = String(relatedIdOf(object) ?? object.uuid ?? '')
+	return { value, label: String(relatedNameOf(object) || value) }
+}
+
+/**
+ * The name of a related object: its name, title or `@self` name.
+ *
+ * @param {object} object The related object.
+ * @return {string|undefined}
+ */
+function relatedNameOf(object) {
+	return object.name || object.title || object['@self']?.name
+}
+
+/**
+ * The choices with the current value in front when it is not among them.
+ *
+ * @param {Array<{value: string, label: string}>} options The choices.
  * @param {string} current The current value.
  * @return {Array<{value: string, label: string}>}
  */
-export function relationOptions(objects, filter, current) {
-	const keep = (object) => Object.entries(filter || {}).every(([field, wanted]) => {
-		if (wanted === 'IS NULL') return object[field] === null || object[field] === undefined || object[field] === ''
-		if (wanted === 'IS NOT NULL') return object[field] !== null && object[field] !== undefined && object[field] !== ''
-		return object[field] === undefined || object[field] === wanted
-	})
-	const options = objects.filter((object) => keep(object) || (object.id ?? object['@self']?.id) === current).map((object) => {
-		const value = String(object.id ?? object['@self']?.id ?? object.uuid ?? '')
-		return { value, label: String(object.name || object.title || object['@self']?.name || value) }
-	}).filter((option) => option.value !== '')
+function withCurrentOption(options, current) {
 	if (current && !options.some((option) => option.value === current)) {
 		options.unshift({ value: current, label: current })
 	}
 	return options
+}
+
+/**
+ * The choices of a relation property: the related objects by name, keeping
+ * the current value even when it is not among them.
+ *
+ * @param {Array<object>} objects The related objects.
+ * @param {object} [choice] What is chosen from.
+ * @param {object} [choice.filter] The property's `x-relation-filter`; `IS NULL` keeps objects without the field.
+ * @param {string} [choice.current] The current value.
+ * @return {Array<{value: string, label: string}>}
+ */
+export function relationOptions(objects, { filter = {}, current = '' } = {}) {
+	const options = objects
+		.filter((object) => matchesRelationFilter(object, filter) || relatedIdOf(object) === current)
+		.map(relationOptionOf)
+		.filter((option) => option.value !== '')
+	return withCurrentOption(options, current)
+}
+
+/**
+ * The query of a relation read: the page size and every value test of the
+ * filter (presence tests are applied on the answer).
+ *
+ * @param {object} filter The property's `x-relation-filter`.
+ * @return {object}
+ */
+export function relationQuery(filter) {
+	const params = { _limit: 100 }
+	for (const [field, wanted] of Object.entries(filter)) {
+		if (!PRESENCE_TESTS.has(wanted)) params[field] = wanted
+	}
+	return params
+}
+
+/**
+ * Read the choices of one relation field from the register. A failed read
+ * keeps the current value as the only choice.
+ *
+ * @param {object} vm The dialog: its schema, register and initial data.
+ * @param {string} key The relation field.
+ * @return {Promise<Array<{value: string, label: string}>>}
+ */
+async function readRelationOptions(vm, key) {
+	const def = vm.schema.properties[key]
+	const filter = def['x-relation-filter'] || {}
+	const current = currentOf(vm, key)
+	try {
+		const response = await axios.get(
+			generateUrl('/apps/openregister/api/v1/objects/{register}/{schema}', { register: vm.register.id, schema: def.$ref }),
+			{ params: relationQuery(filter) },
+		)
+		const objects = Array.isArray(response.data?.results) ? response.data.results : []
+		return relationOptions(objects, { filter, current })
+	} catch {
+		return relationOptions([], { current })
+	}
 }
 
 /**
@@ -245,10 +354,43 @@ export function loadingOptions(current) {
  */
 export function groupOptions(groups, current) {
 	const options = (groups || []).map((group) => ({ value: group.id, label: group.label || group.id }))
-	if (current && !options.some((option) => option.value === current)) {
-		options.unshift({ value: current, label: current })
-	}
-	return options
+	return withCurrentOption(options, current)
+}
+
+/**
+ * A string that is not empty, else null.
+ *
+ * @param {string|undefined} value The candidate label.
+ * @return {string|null}
+ */
+function filledString(value) {
+	return typeof value === 'string' && value !== '' ? value : null
+}
+
+/**
+ * The label of an enum value from a label map (`x-enum-labels`, or an object
+ * `enumLabels`), else null.
+ *
+ * @param {object} def The property definition.
+ * @param {string|number|boolean} value The enum value.
+ * @return {string|null}
+ */
+function mappedEnumLabel(def, value) {
+	const map = def['x-enum-labels'] || def.enumLabels
+	return map && !Array.isArray(map) ? filledString(map[value]) : null
+}
+
+/**
+ * The label of an enum value from the `enumNames` (or array `enumLabels`)
+ * list parallel to `enum`, else null.
+ *
+ * @param {object} def The property definition.
+ * @param {number} index The value's place in `enum`.
+ * @return {string|null}
+ */
+function listedEnumLabel(def, index) {
+	const list = [def.enumNames, def.enumLabels].find((candidate) => Array.isArray(candidate))
+	return list ? filledString(list[index]) : null
 }
 
 /**
@@ -256,16 +398,86 @@ export function groupOptions(groups, current) {
  * the `enumNames` / `enumLabels` list parallel to `enum`, else the value.
  *
  * @param {object} def The property definition.
- * @param {*} value The enum value.
  * @param {number} index The value's place in `enum`.
  * @return {string}
  */
-export function enumLabel(def, value, index) {
-	const map = def['x-enum-labels'] || def.enumLabels
-	if (map && !Array.isArray(map) && typeof map[value] === 'string' && map[value] !== '') return map[value]
-	const list = Array.isArray(def.enumNames) ? def.enumNames : (Array.isArray(def.enumLabels) ? def.enumLabels : null)
-	if (list && typeof list[index] === 'string' && list[index] !== '') return list[index]
-	return String(value)
+export function enumLabel(def, index) {
+	const value = def.enum[index]
+	return mappedEnumLabel(def, value) || listedEnumLabel(def, index) || String(value)
+}
+
+/**
+ * The enum choices of a property, labelled through the dialog's catalogues.
+ *
+ * @param {object} vm The dialog (for translateLabel).
+ * @param {object} def The property definition.
+ * @return {Array<{value: string|number|boolean, label: string}>}
+ */
+function enumOptions(vm, def) {
+	return (Array.isArray(def.enum) ? def.enum : []).map((value, index) => ({
+		value,
+		label: vm.translateLabel(enumLabel(def, index)),
+	}))
+}
+
+/**
+ * The schema definition of a template field, or {} when the schema has none.
+ *
+ * @param {object} vm The dialog (its schema).
+ * @param {string} key The field.
+ * @return {object}
+ */
+function propertyOf(vm, key) {
+	return vm.schema?.properties?.[key] || {}
+}
+
+/**
+ * The current value of a template field as a string.
+ *
+ * @param {object} vm The dialog (its initial data).
+ * @param {string} key The field.
+ * @return {string}
+ */
+function currentOf(vm, key) {
+	return String(vm.initialData[key] ?? '')
+}
+
+/**
+ * The choices of a group field: the groups once read, else "Loading…".
+ *
+ * @param {object} vm The dialog: its groups and initial data.
+ * @param {string} key The field.
+ * @return {Array<{value: string, label: string}>}
+ */
+function groupFieldOptions(vm, key) {
+	return vm.groupsLoaded ? groupOptions(vm.groups, currentOf(vm, key)) : loadingOptions(currentOf(vm, key))
+}
+
+/**
+ * The choices of a relation field: the related objects once read, else "Loading…".
+ *
+ * @param {object} vm The dialog: its relations and initial data.
+ * @param {string} key The field.
+ * @return {Array<{value: string, label: string}>}
+ */
+function relationFieldOptions(vm, key) {
+	return vm.relations[key] || loadingOptions(currentOf(vm, key))
+}
+
+/**
+ * The choices of one template field: its enum values, else the related
+ * objects of a relation; a group field offers the groups. Choices still
+ * loading show the current value under "Loading…".
+ *
+ * @param {object} vm The dialog: its schema, initial data, relations and groups.
+ * @param {string} key The field.
+ * @return {Array<{value: string|number|boolean, label: string}>}
+ */
+function fieldOptions(vm, key) {
+	const def = propertyOf(vm, key)
+	if (isGroup(def)) return groupFieldOptions(vm, key)
+	const options = enumOptions(vm, def)
+	return options.length > 0 || !isRelation(def) ? options : relationFieldOptions(vm, key)
 }
 
 export default {
@@ -348,25 +560,15 @@ export default {
 		 */
 		fields() {
 			const props = this.schema?.properties || {}
+			const required = this.schema?.required || []
 			return inSchemaOrder(Object.keys(this.initialData).map((key) => {
 				const def = props[key] || {}
-				const current = String(this.initialData[key] ?? '')
-				let options = (Array.isArray(def.enum) ? def.enum : []).map((value, index) => ({
-					value,
-					label: this.translateLabel(enumLabel(def, value, index)),
-				}))
-				if (options.length === 0 && isRelation(def)) {
-					options = this.relations[key] || loadingOptions(current)
-				}
-				if (isGroup(def)) {
-					options = this.groupsLoaded ? groupOptions(this.groups, current) : loadingOptions(current)
-				}
 				return {
 					key,
 					label: def.title ? this.translateLabel(def.title) : this.humanize(key),
 					control: this.controlFor(key, def),
-					options,
-					required: (this.schema?.required || []).includes(key),
+					options: fieldOptions(this, key),
+					required: required.includes(key),
 				}
 			}), props)
 		},
@@ -514,26 +716,11 @@ export default {
 		 */
 		async loadRelations() {
 			const props = this.schema?.properties || {}
-			const registerId = this.register?.id
-			if (!registerId) return
-			await Promise.all(Object.keys(this.initialData).filter((key) => isRelation(props[key] || {})).map(async (key) => {
-				const def = props[key]
-				const filter = def['x-relation-filter'] || {}
-				const params = { _limit: 100 }
-				for (const [field, wanted] of Object.entries(filter)) {
-					if (wanted !== 'IS NULL' && wanted !== 'IS NOT NULL') params[field] = wanted
-				}
-				try {
-					const response = await axios.get(
-						generateUrl('/apps/openregister/api/v1/objects/{register}/{schema}', { register: registerId, schema: def.$ref }),
-						{ params },
-					)
-					const objects = Array.isArray(response.data?.results) ? response.data.results : []
-					this.relations = { ...this.relations, [key]: relationOptions(objects, filter, String(this.initialData[key] ?? '')) }
-				} catch {
-					// The current value stays the only choice.
-					this.relations = { ...this.relations, [key]: relationOptions([], {}, String(this.initialData[key] ?? '')) }
-				}
+			if (!this.register?.id) return
+			const keys = Object.keys(this.initialData).filter((key) => isRelation(props[key] || {}))
+			await Promise.all(keys.map(async (key) => {
+				const options = await readRelationOptions(this, key)
+				this.relations = { ...this.relations, [key]: options }
 			}))
 		},
 

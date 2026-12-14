@@ -102,7 +102,7 @@ class RegisterFilesShareJobTest extends TestCase {
 		$missing = $this->register(id: 3, configuration: ['filesShare' => ['group' => 'team']]);
 
 		$registers = $this->createMock(RegisterMapperInterface::class);
-		$registers->expects($this->once())->method('findAll')->with(null, null, [], [], [], false, false)
+		$registers->expects($this->once())->method('findAll')->with([], false)
 			->willReturn([$plain, $failing, $missing]);
 
 		$asked   = [];

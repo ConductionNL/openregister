@@ -237,14 +237,27 @@ final class DestructionListRun {
 		$this->objectWriter->update($listObject);
 
 		$this->listData = $listData;
-		$this->copies   = new DestructionCopies(
+		$this->openCopies(organisation: $listObject->getOrganisation());
+		return $listObject;
+	}//end claimList()
+
+	/**
+	 * Prepare the copies of this run for the list's organisation.
+	 *
+	 * @param string|null $organisation The organisation that owns the list.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/data-import-export/spec.md#requirement-the-copy-before-a-destruction-can-be-required-to-be-encrypted
+	 */
+	private function openCopies(?string $organisation): void {
+		$this->copies = new DestructionCopies(
 			settings: $this->settings,
 			writer: $this->copyWriter,
 			sealers: fn (): mixed => $this->container->get(ExportKeySealersInterface::class),
-			organisation: $listObject->getOrganisation()
+			organisation: $organisation
 		);
-		return $listObject;
-	}//end claimList()
+	}//end openCopies()
 
 	/**
 	 * Destroy one list entry, unless it has no uuid or a decision withholds it.
@@ -365,22 +378,47 @@ final class DestructionListRun {
 		// marked, audited or deleted (import-preview-and-conflict-policy D-4).
 		$copy = $this->copy(object: $object);
 
+		self::markDestroyed(object: $object);
+		$this->audit(object: $object, objRef: $objRef, copy: $copy);
+		$this->deletePermanently(uuid: (string)$uuid, object: $object);
+		$this->count['destroyed']++;
+	}//end destroyObject()
+
+	/**
+	 * Set an object's archive status to destroyed, before it is audited.
+	 *
+	 * @param ObjectEntity $object The object.
+	 *
+	 * @return void
+	 */
+	private static function markDestroyed(ObjectEntity $object): void {
 		$retention = $object->getRetention() ?? [];
 		$retention['archiefstatus'] = RecordStateInterface::DESTROYED;
 		$object->setRetention($retention);
-		$this->audit(object: $object, objRef: $objRef, copy: $copy);
+	}//end markDestroyed()
 
-		// Permanent: an approved destruction destroys the record and its files
-		// (REQ-004); a tombstone would keep both until the instance purge date.
+	/**
+	 * Delete an object for good, with its files.
+	 *
+	 * Permanent: an approved destruction destroys the record and its files
+	 * (REQ-004); a tombstone would keep both until the instance purge date.
+	 *
+	 * @param string       $uuid   The object's uuid.
+	 * @param ObjectEntity $object The object, for its register and schema.
+	 *
+	 * @return void
+	 *
+	 * @throws Exception When the deletion fails.
+	 */
+	private function deletePermanently(string $uuid, ObjectEntity $object): void {
 		$this->destruction->delete(
 			new ObjectDeletion(
-				uuid: (string)$uuid,
+				uuid: $uuid,
 				target: new ObjectFindTarget(register: $object->getRegister(), schema: $object->getSchema()),
 				permanent: true
 			)
 		);
-		$this->count['destroyed']++;
-	}//end destroyObject()
+	}//end deletePermanently()
 
 	/**
 	 * Write the restorable copy of an object to the configured copy location.
@@ -442,6 +480,26 @@ final class DestructionListRun {
 	 * @spec openspec/specs/data-import-export/spec.md#requirement-the-copy-before-a-destruction-can-be-required-to-be-encrypted
 	 */
 	private function finish(ObjectEntity $listObject): void {
+		$this->recordOutcome();
+		$this->saveCertificate();
+		$listObject->setObject($this->listData);
+		$this->objectWriter->update($listObject);
+
+		if ($this->count['held'] > 0) {
+			$this->notifySkippedHolds();
+		}
+
+		$this->logDone();
+	}//end finish()
+
+	/**
+	 * Write the executed status, the counters and any copy refusal onto the list data.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/data-import-export/spec.md#requirement-the-copy-before-a-destruction-can-be-required-to-be-encrypted
+	 */
+	private function recordOutcome(): void {
 		$this->listData['status']           = 'executed';
 		$this->listData['executedAt']       = (new DateTime())->format('c');
 		$this->listData['destroyedCount']   = $this->count['destroyed'];
@@ -453,17 +511,7 @@ final class DestructionListRun {
 			// The report names why the copies were refused (exchange-encrypted-instance-export D-6).
 			$this->listData['copyRefusal'] = $refusal;
 		}
-
-		$this->saveCertificate();
-		$listObject->setObject($this->listData);
-		$this->objectWriter->update($listObject);
-
-		if ($this->count['held'] > 0) {
-			$this->notifySkippedHolds();
-		}
-
-		$this->logDone();
-	}//end finish()
+	}//end recordOutcome()
 
 	/**
 	 * Generate the destruction certificate and save it when an archival register is configured.
@@ -481,6 +529,17 @@ final class DestructionListRun {
 			return;
 		}
 
+		$this->storeCertificate(certificate: $certificate);
+	}//end saveCertificate()
+
+	/**
+	 * Save the certificate in the archival register and note its uuid on the list; a failure is logged.
+	 *
+	 * @param array<string, mixed> $certificate The destruction certificate.
+	 *
+	 * @return void
+	 */
+	private function storeCertificate(array $certificate): void {
 		try {
 			$register  = $this->settings['archivalRegister'];
 			$schema    = $this->settings['destructionListSchema'];
@@ -490,7 +549,7 @@ final class DestructionListRun {
 		} catch (Exception $e) {
 			$this->logger->warning('[DestructionExecutionJob] Certificate save error: '.$e->getMessage());
 		}
-	}//end saveCertificate()
+	}//end storeCertificate()
 
 	/**
 	 * Log the outcome counters.

@@ -131,6 +131,21 @@ describe('EditableCell', () => {
 		expect(axios.patch).toHaveBeenCalledWith(expect.any(String), { count: 42 })
 	})
 
+	it('sends an empty number field as null, a decimal as a number and unparsable text as typed', async () => {
+		axios.patch.mockResolvedValue({ data: {} })
+		const sent = async (type, draft) => {
+			axios.patch.mockClear()
+			const c = ctx({ editing: true, draft, property: { type }, field: 'n', value: 1, shown: 1 })
+			await method('save', c)
+			return axios.patch.mock.calls[0][1].n
+		}
+		expect(await sent('integer', '  ')).toBeNull()
+		expect(await sent('number', '2.5')).toBe(2.5)
+		expect(await sent('integer', '2.5')).toBe(2)
+		expect(await sent('integer', 'abc')).toBe('abc')
+		expect(await sent('string', '42')).toBe('42')
+	})
+
 	it('shows the refusal and keeps the old value', async () => {
 		axios.patch.mockRejectedValue({
 			response: { data: { message: 'reference is frozen in state closed' } },

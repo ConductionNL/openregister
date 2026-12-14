@@ -119,16 +119,7 @@ final class ReferenceFacetConfig {
 
 		$entries = [];
 		foreach ($fields as $name => $config) {
-			if (is_int($name) === true) {
-				$name   = $config;
-				$config = [];
-			}
-
-			$field = '';
-			if (is_string($name) === true) {
-				$field = trim($name);
-			}
-
+			[$field, $config] = self::namedField(name: $name, config: $config);
 			if ($field === '') {
 				throw new InvalidArgumentException(sprintf('%s names a field that is not a name.', $path));
 			}
@@ -138,6 +129,27 @@ final class ReferenceFacetConfig {
 
 		return $entries;
 	}//end entriesFor()
+
+	/**
+	 * One block entry as [field name, configuration]: a list item is a bare name without configuration.
+	 *
+	 * @param int|string $name   The entry key.
+	 * @param mixed      $config The entry value.
+	 *
+	 * @return array{0: string, 1: mixed} The trimmed field name ('' when it is no name) and its configuration.
+	 */
+	private static function namedField(int|string $name, mixed $config): array {
+		if (is_int($name) === true) {
+			$name   = $config;
+			$config = [];
+		}
+
+		if (is_string($name) === false) {
+			return ['', $config];
+		}
+
+		return [trim($name), $config];
+	}//end namedField()
 
 	/**
 	 * One facet's configuration, refusing a type other than terms.
@@ -150,31 +162,61 @@ final class ReferenceFacetConfig {
 	 * @throws InvalidArgumentException When it asks for another type or is malformed.
 	 */
 	private static function config(mixed $config, string $path): array {
+		$config = self::asObject(config: $config, path: $path);
+		self::assertTerms(type: ($config['type'] ?? self::TYPE_TERMS), path: $path);
+
+		$config['type'] = self::TYPE_TERMS;
+		return $config;
+	}//end config()
+
+	/**
+	 * A facet configuration as an object: nothing is `{}`, a type name is `{type}`.
+	 *
+	 * @param mixed  $config The configuration: a type name, an object with `type`, or nothing.
+	 * @param string $path   The facet path, for the message.
+	 *
+	 * @return array<mixed> The configuration.
+	 *
+	 * @throws InvalidArgumentException When it is neither.
+	 */
+	private static function asObject(mixed $config, string $path): array {
 		if ($config === null || $config === '') {
-			$config = [];
+			return [];
 		}
 
 		if (is_string($config) === true) {
-			$config = ['type' => $config];
+			return ['type' => $config];
 		}
 
 		if (is_array($config) === false) {
 			throw new InvalidArgumentException(sprintf('%s must be a facet type or an object with one.', $path));
 		}
 
-		$type = ($config['type'] ?? self::TYPE_TERMS);
-		if ($type !== self::TYPE_TERMS) {
-			$named = get_debug_type($type);
-			if (is_scalar($type) === true) {
-				$named = (string)$type;
-			}
+		return $config;
+	}//end asObject()
 
-			throw new InvalidArgumentException(
-				sprintf('%s: a facet through a reference counts terms; \'%s\' is not supported.', $path, $named)
-			);
+	/**
+	 * Refuse a facet type other than terms.
+	 *
+	 * @param mixed  $type The configured type.
+	 * @param string $path The facet path, for the message.
+	 *
+	 * @return void
+	 *
+	 * @throws InvalidArgumentException When it asks for another type.
+	 */
+	private static function assertTerms(mixed $type, string $path): void {
+		if ($type === self::TYPE_TERMS) {
+			return;
 		}
 
-		$config['type'] = self::TYPE_TERMS;
-		return $config;
-	}//end config()
+		$named = get_debug_type($type);
+		if (is_scalar($type) === true) {
+			$named = (string)$type;
+		}
+
+		throw new InvalidArgumentException(
+			sprintf('%s: a facet through a reference counts terms; \'%s\' is not supported.', $path, $named)
+		);
+	}//end assertTerms()
 }//end class

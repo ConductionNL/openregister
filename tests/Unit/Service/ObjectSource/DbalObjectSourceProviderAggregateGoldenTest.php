@@ -11,6 +11,9 @@ declare(strict_types=1);
 
 namespace OCA\OpenRegister\Tests\Unit\Service\ObjectSource;
 
+use OCA\OpenRegister\Service\ObjectSource\DbalObjectRef;
+use OCA\OpenRegister\Service\ObjectSource\DbalMetricRequest;
+use OCA\OpenRegister\Service\ObjectSource\DbalAggregationShape;
 use Doctrine\DBAL\Connection;
 use Doctrine\DBAL\DriverManager;
 use Doctrine\DBAL\Platforms\AbstractPlatform;
@@ -50,6 +53,7 @@ use Psr\Log\AbstractLogger;
  * @SuppressWarnings(PHPMD.ExcessiveMethodLength)
  * @uses \OCA\OpenRegister\Service\Dbal\ReadOnlyQueryGuard
  * @uses \OCA\OpenRegister\Service\Dbal\ReadOnlyReadScope
+ * @uses   \OCA\OpenRegister\Service\ObjectSource\DbalTarget
  */
 class DbalObjectSourceProviderAggregateGoldenTest extends TestCase {
 
@@ -200,15 +204,18 @@ class DbalObjectSourceProviderAggregateGoldenTest extends TestCase {
 		$register->setId(1);
 
 		try {
-			$answer = $provider->aggregate(
-				register: $register,
-				schema: $schema,
-				metric: $setup['metric'],
-				field: ($setup['field'] ?? null),
-				filter: ($setup['filter'] ?? []),
-				groupBy: ($setup['groupBy'] ?? null),
-				dateBucket: ($setup['dateBucket'] ?? null),
-				config: array_merge(['sourceId' => '9', 'table' => 'facts', 'idColumn' => 'id'], ($setup['config'] ?? []))
+			$answer = $provider->aggregateMetric(
+				ref: new DbalObjectRef(
+					register: $register,
+					schema: $schema,
+					config: array_merge(['sourceId' => '9', 'table' => 'facts', 'idColumn' => 'id'], ($setup['config'] ?? []))
+				),
+				request: new DbalMetricRequest(
+					metric: $setup['metric'],
+					field: ($setup['field'] ?? null),
+					filter: ($setup['filter'] ?? []),
+					shape: new DbalAggregationShape(groupBy: ($setup['groupBy'] ?? null), dateBucket: ($setup['dateBucket'] ?? null))
+				)
 			);
 		} catch (\Throwable $e) {
 			$status = method_exists($e, 'getStatusCode') === true ? $e->getStatusCode() : null;

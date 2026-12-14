@@ -55,6 +55,7 @@ class ContractIsALeafTest extends TestCase {
 		'ObjectSaveOptions.php',
 		'ObjectSelection.php',
 		'ObjectServiceInterface.php',
+		'ObjectTaskFields.php',
 		'ObjectTaskReaderInterface.php',
 		'ObjectTaskRecord.php',
 		'ObjectValidationVerdict.php',

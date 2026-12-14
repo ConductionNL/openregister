@@ -13,6 +13,9 @@
  * The backup and the loads run as background jobs. The spec advances them by
  * calling Nextcloud's cron.php between polls, and gives up after two minutes.
  *
+ * @e2e data-import-export::an-administrator-exports-a-register-encrypted
+ * @e2e data-import-export::a-wrong-passphrase-writes-nothing
+ *
  * HERMETIC BY CONSTRUCTION. Its register and schema carry a run suffix and are
  * removed at the end; the loads recreate only what the backup holds.
  */
@@ -97,6 +100,8 @@ test.describe('an encrypted instance export', () => {
 		await admin.dispose()
 	})
 
+	// @e2e data-import-export::an-administrator-exports-a-register-encrypted
+	// @e2e data-import-export::a-wrong-passphrase-writes-nothing
 	test('is unreadable without its passphrase and loads only with it', async ({ page }) => {
 		test.setTimeout(300_000)
 
