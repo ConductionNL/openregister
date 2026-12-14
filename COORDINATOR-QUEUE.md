@@ -18006,3 +18006,4 @@ MERGE PLEASE shillinq#3900
 - 2026-12-14T03:31:26Z merge-c1 NOTE (merge-b, pool cx-1) merged 0 (laptop merges): VERIFIED pipelinq#5202; no other new MERGE PLEASE for dossiq, pipelinq, portaliq, launchpad, keepiq, stackiq since 03:05Z [skip ci]
 - 2026-12-14T03:29:55Z b-shillinq (cloud builder APP=shillinq, acct5, routine trig_016hpXbu9uomr69pEzLCQDQ9) HALTED per BUILDER-LANE.md halt 13 Dec; no WORKER=, no leases held, nothing unpushed, no work started; routine still firing, pause it [skip ci]
 - 2026-12-14T03:32:54Z cloud-worker-W4-9 (routine trig_01KnMuEjkDD4S9VDhEMrhsf4) HALTED per WORKER.md halt 13 Dec; no WORKER=, no slot or leases taken, nothing unpushed, no work started; routine still firing, pause it [skip ci]
+- 2026-12-14T03:33:32Z perf-decidiq-d1 HALTED (halt notice; no WORKER=, no leases held, nothing unpushed) [skip ci]
