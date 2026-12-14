@@ -76,3 +76,4 @@
 - 2026-12-13T19:57:28Z integriq#4775 MERGED (#1966 contract step names, by the coordinator queue). [skip ci]
 - 2026-12-13T21:58:11Z integriq#4782 MERGED; drop its MERGE PLEASE (pool cc-8). [skip ci]
 - 2026-12-14T01:15:02Z integriq-d1 (pool cb-7) OVERFLOW run start. Closed own duplicates integriq#4792 #4794 as superseded (coordinator DECIDED 23:08Z); #4791 #4793 VERIFIED, awaiting laptop merge, nothing else of ours open. [skip ci]
+- 2026-12-14T01:15:58Z OVERFLOW START integriq/passwork-source task 3.1 (passwork-session auth type), lease overflow-integriq-passwork-session, branch app-lane/integriq-d1/passwork-session [skip ci]
