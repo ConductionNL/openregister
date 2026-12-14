@@ -104,24 +104,34 @@ class NotificationsAnnotationInstaller implements IEventListener, NotificationsA
 		$schemaSlug = (string)($schema->getSlug() ?? $schema->getId());
 
 		foreach ($notifications as $name => $spec) {
-			$hook = self::persistentHook(spec: $spec);
-			if ($hook === null) {
-				continue;
-			}
-
-			if ($this->mayWriteWebhooks() === false) {
-				$this->logger->warning(
-					sprintf('[NotificationsAnnotationInstaller] skipped Webhook for "%s": only an administrator installs webhooks', (string)$name)
-				);
-				continue;
-			}
-
-			$this->upsertWebhook(
-				webhookName: sprintf('or-notif-%s-%s', $schemaSlug, (string)$name),
-				hookSpec: $hook
-			);
-		}//end foreach
+			$this->installNotification(schemaSlug: $schemaSlug, name: (string)$name, spec: $spec);
+		}
 	}//end installSchema()
+
+	/**
+	 * Upsert the Webhook of one declared notification, when it declares a persistent one and this save may write it.
+	 *
+	 * @param string $schemaSlug The schema's slug, or its id.
+	 * @param string $name       The notification's name.
+	 * @param mixed  $spec       The declared notification.
+	 *
+	 * @return void
+	 */
+	private function installNotification(string $schemaSlug, string $name, mixed $spec): void {
+		$hook = self::persistentHook(spec: $spec);
+		if ($hook === null) {
+			return;
+		}
+
+		if ($this->mayWriteWebhooks() === false) {
+			$this->logger->warning(
+				sprintf('[NotificationsAnnotationInstaller] skipped Webhook for "%s": only an administrator installs webhooks', $name)
+			);
+			return;
+		}
+
+		$this->upsertWebhook(webhookName: sprintf('or-notif-%s-%s', $schemaSlug, $name), hookSpec: $hook);
+	}//end installNotification()
 
 	/**
 	 * The persistent webhook a notification declares: on the webhook channel, marked persistent, with a valid URL.
@@ -179,28 +189,55 @@ class NotificationsAnnotationInstaller implements IEventListener, NotificationsA
 	 */
 	private function upsertWebhook(string $webhookName, array $hookSpec): void {
 		try {
-			$existing = $this->findByName(name: $webhookName);
-			$payload = $this->webhookPayload(webhookName: $webhookName, hookSpec: $hookSpec);
-
-			if ($existing === null) {
-				$payload['uuid'] = (string)\Symfony\Component\Uid\Uuid::v4();
-				$this->webhooks->subscribe(definition: $payload);
-				$this->logger->info(
-					sprintf('[NotificationsAnnotationInstaller] created Webhook "%s"', $webhookName)
-				);
-				return;
-			}
-
-			$this->webhooks->resubscribe(webhookId: (int) $existing['id'], definition: $payload);
-			$this->logger->info(
-				sprintf('[NotificationsAnnotationInstaller] updated Webhook "%s"', $webhookName)
-			);
+			$this->writeWebhook(webhookName: $webhookName, hookSpec: $hookSpec);
 		} catch (\Throwable $e) {
 			$this->logger->warning(
 				sprintf('[NotificationsAnnotationInstaller] upsert "%s" failed: %s', $webhookName, $e->getMessage())
 			);
-		}//end try
+		}
 	}//end upsertWebhook()
+
+	/**
+	 * Create the Webhook row, or update the one that already carries this name.
+	 *
+	 * @param string               $webhookName The row's unique name.
+	 * @param array<string, mixed> $hookSpec    The `webhook` sub-document of the annotation.
+	 *
+	 * @return void
+	 *
+	 * @throws \Throwable When the row cannot be read or written.
+	 */
+	private function writeWebhook(string $webhookName, array $hookSpec): void {
+		$existing = $this->findByName(name: $webhookName);
+		$payload  = $this->webhookPayload(webhookName: $webhookName, hookSpec: $hookSpec);
+		if ($existing === null) {
+			$this->createWebhook(webhookName: $webhookName, payload: $payload);
+			return;
+		}
+
+		$this->webhooks->resubscribe(webhookId: (int) $existing['id'], definition: $payload);
+		$this->logger->info(
+			sprintf('[NotificationsAnnotationInstaller] updated Webhook "%s"', $webhookName)
+		);
+	}//end writeWebhook()
+
+	/**
+	 * Create a new Webhook row under a fresh uuid.
+	 *
+	 * @param string               $webhookName The row's unique name.
+	 * @param array<string, mixed> $payload     The row's fields.
+	 *
+	 * @return void
+	 *
+	 * @SuppressWarnings(PHPMD.StaticAccess)
+	 */
+	private function createWebhook(string $webhookName, array $payload): void {
+		$payload['uuid'] = (string)\Symfony\Component\Uid\Uuid::v4();
+		$this->webhooks->subscribe(definition: $payload);
+		$this->logger->info(
+			sprintf('[NotificationsAnnotationInstaller] created Webhook "%s"', $webhookName)
+		);
+	}//end createWebhook()
 
 	/**
 	 * The Webhook row's fields for one notification's `webhook` spec.
@@ -212,32 +249,52 @@ class NotificationsAnnotationInstaller implements IEventListener, NotificationsA
 	 */
 	private function webhookPayload(string $webhookName, array $hookSpec): array {
 		$events = (array)($hookSpec['events'] ?? ['ObjectUpdatedEvent', 'ObjectTransitionedEvent']);
-		$headers = (array)($hookSpec['headers'] ?? []);
-		$secret = ($hookSpec['secret'] ?? null);
-
-		$headersEncoded = null;
-		if (count($headers) > 0) {
-			$headersEncoded = json_encode($headers);
-		}
-
-		$secretValue = null;
-		if (is_string($secret) === true && $secret !== '') {
-			$secretValue = $secret;
-		}
 
 		return [
 			'name' => $webhookName,
 			'url' => (string)$hookSpec['url'],
 			'method' => strtoupper((string)($hookSpec['method'] ?? 'POST')),
 			'events' => json_encode($events),
-			'headers' => $headersEncoded,
-			'secret' => $secretValue,
+			'headers' => self::encodedHeaders(hookSpec: $hookSpec),
+			'secret' => self::secretOf(hookSpec: $hookSpec),
 			'enabled' => true,
 			'retryPolicy' => 'exponential',
 			'maxRetries' => 5,
 			'timeout' => 5,
 		];
 	}//end webhookPayload()
+
+	/**
+	 * The spec's headers as JSON, or null when it declares none.
+	 *
+	 * @param array<string, mixed> $hookSpec The `webhook` sub-document of the annotation.
+	 *
+	 * @return string|false|null The encoded headers.
+	 */
+	private static function encodedHeaders(array $hookSpec): string|false|null {
+		$headers = (array)($hookSpec['headers'] ?? []);
+		if (count($headers) > 0) {
+			return json_encode($headers);
+		}
+
+		return null;
+	}//end encodedHeaders()
+
+	/**
+	 * The spec's secret, or null when it is not a non-empty string.
+	 *
+	 * @param array<string, mixed> $hookSpec The `webhook` sub-document of the annotation.
+	 *
+	 * @return string|null The secret.
+	 */
+	private static function secretOf(array $hookSpec): ?string {
+		$secret = ($hookSpec['secret'] ?? null);
+		if (is_string($secret) === true && $secret !== '') {
+			return $secret;
+		}
+
+		return null;
+	}//end secretOf()
 
 	/**
 	 * Look up an existing Webhook row by its unique name.
