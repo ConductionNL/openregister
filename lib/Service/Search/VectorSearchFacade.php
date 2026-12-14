@@ -26,12 +26,12 @@ declare(strict_types=1);
 
 namespace OCA\OpenRegister\Service\Search;
 
+use OCA\OpenRegister\Kernel\Contracts\AppSettingsInterface;
 use OCA\OpenRegister\Kernel\Contracts\ChunkMapperInterface;
 use OCA\OpenRegister\Kernel\Contracts\KeywordChunkSearch;
 use OCA\OpenRegister\Search\Service\Vectorization\HybridSearchRequest;
 use OCA\OpenRegister\Search\Service\Vectorization\SemanticSearchRequest;
 use OCA\OpenRegister\Search\Service\VectorizationServiceInterface;
-use OCA\OpenRegister\Service\SettingsServiceInterface;
 use Psr\Log\LoggerInterface;
 use Throwable;
 
@@ -58,14 +58,14 @@ class VectorSearchFacade {
 	 * @param VectorizationServiceInterface $vectors  Semantic and hybrid search, and embeddings.
 	 * @param VectorResultFilter       $filter   Keeps the rows the caller may open, inside the views.
 	 * @param ChunkMapperInterface     $chunks   The keyword arm of hybrid search.
-	 * @param SettingsServiceInterface $settings Whether an embedding provider is configured.
+	 * @param AppSettingsInterface     $settings Whether an embedding provider is configured.
 	 * @param LoggerInterface          $logger   Logs why the facade reports itself unavailable.
 	 */
 	public function __construct(
 		private readonly VectorizationServiceInterface $vectors,
 		private readonly VectorResultFilter $filter,
 		private readonly ChunkMapperInterface $chunks,
-		private readonly SettingsServiceInterface $settings,
+		private readonly AppSettingsInterface $settings,
 		private readonly LoggerInterface $logger,
 	) {
 	}//end __construct()
