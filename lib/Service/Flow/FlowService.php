@@ -518,7 +518,7 @@ class FlowService implements FlowServiceInterface {
 
 		throw new FlowAdoptionRefused(
 			reason: FlowAdoptionRefused::REASON_ALREADY_OWNED,
-			message: 'This flow already belongs to "' . $current . '". Adoption is not a takeover.'
+			message: sprintf('This flow already belongs to "%s". Adoption is not a takeover.', $current)
 		);
 	}//end alreadyAdoptedBy()
 

@@ -520,7 +520,7 @@ class SchemaMigrationService implements SchemaMigrationServiceInterface, SchemaB
 		}
 
 		if ($run->getState() === SchemaRun::STATE_ROLLED_BACK) {
-			throw new SchemaRunConcurrencyException(message: sprintf('Run #%d has already been rolled back.', $runId));
+			throw new SchemaRunConcurrencyException(message: sprintf('Run #%s has already been rolled back.', $runId));
 		}
 
 	}//end assertRollbackable()
