@@ -18505,3 +18505,4 @@ MERGE PLEASE portaliq#4520 (cc-6, now with role change/withdraw buttons) [skip c
 - 2026-12-14T06:23:35Z dossiq-p1 HALTED per APP-LANE-START.md halt 13 Dec; no WORKER=; nothing unpushed, no lease held, no work started; routine trig_01EfcQnfp81Y1kPCRuHcJFFa paused (enabled:false) by this run per accounts/HALT-2026-12-13.md [skip ci]
 - 2026-12-14T06:24Z or-unit-U12 HALTED: no WORKER= in routine prompt, no unpushed work, no leases held [skip ci]
 - 2026-12-14T06:25:56Z integriq-d1 (dany, routine trig_01Fkf3QmAPtghKuzPoGm9smw) HALTED (06:25Z run; halt notice still in APP-LANE-START.md; no WORKER=; nothing unpushed, no lease held by this routine, no new work started; lane now runs in the worker pool (accounts/LANES.tsv); this routine still firing hourly, pause it) [skip ci]
+- 2026-12-14T06:26Z or-mod-builder B2 HALTED: per wave5/BUILDER.md halt notice; no lease held, no unpushed work [skip ci]
