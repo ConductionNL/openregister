@@ -1,1 +1,1 @@
-2026-12-13T23:15:11Z still waits on a bench answer to the 16:52:43Z NOTE (no MEASURE request since; checked by cx-5)
+2026-12-14T01:24:51Z waits on bench: does the runner send OCS-APIRequest (412 CSRF otherwise), and a memcache-on run of thematiq's generic GETs (NOTE cb-8 2026-12-14T01:24:51Z)
