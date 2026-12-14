@@ -503,3 +503,4 @@
 2026-12-14T08:53:34Z cc-7 end env-pixel-fix-demo-r2 part B design-system#1513, part A open
 2026-12-14T08:54:18Z cc-7 end run (merge-c, build-keepiq, merge-b, merge-a, env-portaliq-client-accounts finished, env-pixel-fix-demo-r2 part B)
 2026-12-14T08:55:51Z cc-4 start
+2026-12-14T08:56:30Z cc-4 cov-pw-integriq-2 skipped: log shows remaining integriq UI specs blocked (manifest drift/app defects); took cov-pw-portaliq instead
