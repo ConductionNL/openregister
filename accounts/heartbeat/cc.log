@@ -448,3 +448,4 @@
 2026-12-14T07:25:20Z cc-8 end perf-portaliq-n1 CHECK main 0ab89169, nothing new
 2026-12-14T07:25:24Z cc-5 end run (~25 min): cov-pw-openregister-3 #15867 MERGE PLEASE; no lease held
 2026-12-14T07:25:32Z cc-7 end perf-learniq-d1 main unchanged
+2026-12-14T07:26:17Z cc-8 end bench dispatched bd6ad9b6 run 49235168859
