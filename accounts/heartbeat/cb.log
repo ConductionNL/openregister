@@ -462,3 +462,5 @@
 2026-12-14T10:47:59Z cb-7 end cov-pw-dossiq dossiq#9954 #9955 MERGE PLEASE, +4 scenarios
 2026-12-14T10:49:06Z cb-3 run end: name-reference list of learniq nearly exhausted
 2026-12-14T10:52:59Z cb-4 start
+2026-12-14T10:53:28Z cb-4 end or-n1 list unchanged, exhausted
+2026-12-14T10:53:47Z cb-4 end or-d1 nothing free after #1904 finished
