@@ -12,3 +12,8 @@ Source: main push run 49313201778 (806e74bb, 14 Dec 14:47Z). Shared causes (guzz
   - OPEN, need a decision: gate-7 no-admin-idor (10 NoAdminRequired methods without a guard in the method body), gate-57 orphaned-write-capability (ConsentDecisionAgent::recordConsentDecision, CorrespondenceService::generateIntoFiles, WooProfileService::saveProfileFor/removeProfileFor: agent/MCP tools reached by attribute discovery, not by a direct call), gate-106 cross-app-schema-slug (`document` owned by dossiq/opencatalogi, `documentType` by dossiq: a rename is a data migration).
 - PHP Quality (phpmd): 97 findings (28 StaticAccess, 20 CouplingBetweenObjects, 12 ExcessiveClassComplexity, ...). Same design call as integriq's 76.
 - Not touched: Frontend Tests/test:unit/test (cb-5's filinq#2872), format (ci-common-frontend-checks), Newman, Playwright.
+
+## 2026-12-14T21:27:22Z cb-7
+- #2874 #2875 #2876 #2877 #2878 (and cb-5's #2872) never had a MERGE PLEASE queue line; written now.
+- gate-7 no-admin-idor: filinq#2880. Nine of the 10 were guarded in the service (OpenRegister RBAC/multitenancy defaults, signAll's signer check) and are now tagged exempt with the reason. The tenth, generateBatch, had a real hole in its queued path (job without a session user), fixed in the same PR.
+- Still open: gate-57 orphaned-write-capability (methods reached by attribute discovery: a gate-side limit, needs a .github hydra change, not app code), gate-106 cross-app-schema-slug (renaming 'document'/'documentType' is a data migration: park), phpmd 97 (design call, same as integriq).

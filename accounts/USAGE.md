@@ -1,9 +1,9 @@
-# Account usage (2026-12-14T21:07Z, from /usage on the laptop every 15 minutes)
+# Account usage (2026-12-14T21:22Z, from /usage on the laptop every 15 minutes)
 
 | short | 5h window % | 5h resets | week % | week resets |
 |---|---|---|---|---|
 | ag | ? |  | 100 | Dec 15, 5am  |
-| cb | 6 | Dec 15, 2am  | 40 | Dec 20, 8pm  |
+| cb | 7 | Dec 15, 2am  | 40 | Dec 20, 8pm  |
 | cc | ? |  | 41 | Dec 20, 3pm  |
 | cx | 0 |  | 100 | Dec 19, 4am  |
 | dd | 4 | Dec 14, 10:40pm  | 98 | Dec 19, 7pm  |
