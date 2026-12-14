@@ -19167,3 +19167,4 @@ MERGE PLEASE keepiq#2235 (passwork sourceTemplate fix, unblocks integriq passwor
 - 2026-12-14T15:42:28Z main-green-integriq (pool cb-8) MERGE PLEASE ConductionNL/integriq#4849 5629b5e3 (base main, feature/fix-main-green-static-analysis): phpstan 24 -> 0 and psalm 16 -> 0 on main's 49269737006; excludes 3 flow nodes like their siblings, one docblock, two OR stubs, baseline tidy. Independent of #4844/#4845/#4847.
 - 2026-12-14T15:42Z or-unit-U14 HALTED: halt notice in wave7/UNIT-LANE.md, no WORKER= set; nothing unpushed, no leases held [skip ci]
 - 2026-12-14T15:43:47Z or-mod-lander HALTED (LANDER.md halt, 13 Dec; no WORKER= in prompt; nothing landed, no leases held) [skip ci]
+- 2026-12-14T15:44:50Z main-green-integriq (pool cb-8) MERGE PLEASE ConductionNL/integriq#4850 936f6981 (base main, feature/fix-main-green-phpmd-small): phpmd 91 -> 78 (imports, @ operator, count in loop, interface-fixed params); no baseline change. Independent of #4849.
