@@ -1,5 +1,17 @@
 {
     "translations": {
+        "A service account needs a name.": "In conto da servetsch dovra in num.",
+        "A service account needs an owner group.": "In conto da servetsch dovra ina gruppa da possessur.",
+        "A service account needs a contact name.": "In conto da servetsch dovra in num da contact.",
+        "A service account needs a contact e-mail.": "In conto da servetsch dovra in e-mail da contact.",
+        "A service account needs a purpose.": "In conto da servetsch dovra in intent.",
+        "A user \"%s\" already exists.": "L'utilisader \"%s\" exista gia.",
+        "The user \"%s\" could not be created.": "I n'è betg stà pussaivel da crear l'utilisader \"%s\".",
+        "The owner group \"%s\" does not exist.": "La gruppa da possessur \"%s\" n'exista betg.",
+        "\"%s\" is not a generated identifier.": "\"%s\" n'è betg in identificatur generà.",
+        "The previous format is not usable: %s": "Il format precedent n'è betg utilisabel: %s",
+        "Schema %s has no property \"%s\".": "Il schema %s n'ha nagina caracteristica \"%s\".",
+        "Unknown text search configuration for %s. Known: %s.": "Configuraziun da tschertga da text nunenconuschenta per %s. Enconuschentas: %s.",
         "sharedWith must be a list of entries.": "sharedWith sto esser ina glista d'endataziuns.",
         "Share entry %s is not an object.": "L'endataziun da cundivisiun %s n'è betg in object.",
         "Share entry %s: id must be a non-empty name without commas.": "Endataziun da cundivisiun %s: id sto esser in num betg vid senza commas.",

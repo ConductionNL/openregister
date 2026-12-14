@@ -1,5 +1,17 @@
 {
     "translations": {
+        "A service account needs a name.": "Сервісному обліковому запису потрібна назва.",
+        "A service account needs an owner group.": "Сервісному обліковому запису потрібна група-власник.",
+        "A service account needs a contact name.": "Сервісному обліковому запису потрібне ім'я контактної особи.",
+        "A service account needs a contact e-mail.": "Сервісному обліковому запису потрібен контактний e-mail.",
+        "A service account needs a purpose.": "Сервісному обліковому запису потрібна мета.",
+        "A user \"%s\" already exists.": "Користувач \"%s\" уже існує.",
+        "The user \"%s\" could not be created.": "Не вдалося створити користувача \"%s\".",
+        "The owner group \"%s\" does not exist.": "Група-власник \"%s\" не існує.",
+        "\"%s\" is not a generated identifier.": "\"%s\" не є згенерованим ідентифікатором.",
+        "The previous format is not usable: %s": "Попередній формат непридатний: %s",
+        "Schema %s has no property \"%s\".": "Схема %s не має властивості \"%s\".",
+        "Unknown text search configuration for %s. Known: %s.": "Невідома конфігурація текстового пошуку для %s. Відомі: %s.",
         "sharedWith must be a list of entries.": "sharedWith має бути списком записів.",
         "Share entry %s is not an object.": "Запис спільного доступу %s не є об'єктом.",
         "Share entry %s: id must be a non-empty name without commas.": "Запис спільного доступу %s: id має бути непорожньою назвою без ком.",

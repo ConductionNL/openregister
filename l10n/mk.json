@@ -1,5 +1,17 @@
 {
     "translations": {
+        "A service account needs a name.": "На сервисната сметка ѝ треба име.",
+        "A service account needs an owner group.": "На сервисната сметка ѝ треба група сопственик.",
+        "A service account needs a contact name.": "На сервисната сметка ѝ треба име за контакт.",
+        "A service account needs a contact e-mail.": "На сервисната сметка ѝ треба е-пошта за контакт.",
+        "A service account needs a purpose.": "На сервисната сметка ѝ треба цел.",
+        "A user \"%s\" already exists.": "Корисникот \"%s\" веќе постои.",
+        "The user \"%s\" could not be created.": "Корисникот \"%s\" не можеше да се креира.",
+        "The owner group \"%s\" does not exist.": "Групата сопственик \"%s\" не постои.",
+        "\"%s\" is not a generated identifier.": "\"%s\" не е генериран идентификатор.",
+        "The previous format is not usable: %s": "Претходниот формат не е употреблив: %s",
+        "Schema %s has no property \"%s\".": "Шемата %s нема својство \"%s\".",
+        "Unknown text search configuration for %s. Known: %s.": "Непозната конфигурација за текстуално пребарување за %s. Познати: %s.",
         "sharedWith must be a list of entries.": "sharedWith мора да биде листа од записи.",
         "Share entry %s is not an object.": "Записот за споделување %s не е објект.",
         "Share entry %s: id must be a non-empty name without commas.": "Запис за споделување %s: id мора да биде непразно име без запирки.",

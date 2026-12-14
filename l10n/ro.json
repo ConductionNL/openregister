@@ -1,5 +1,17 @@
 {
     "translations": {
+        "A service account needs a name.": "Un cont de serviciu are nevoie de un nume.",
+        "A service account needs an owner group.": "Un cont de serviciu are nevoie de un grup proprietar.",
+        "A service account needs a contact name.": "Un cont de serviciu are nevoie de un nume de contact.",
+        "A service account needs a contact e-mail.": "Un cont de serviciu are nevoie de un e-mail de contact.",
+        "A service account needs a purpose.": "Un cont de serviciu are nevoie de un scop.",
+        "A user \"%s\" already exists.": "Utilizatorul \"%s\" există deja.",
+        "The user \"%s\" could not be created.": "Utilizatorul \"%s\" nu a putut fi creat.",
+        "The owner group \"%s\" does not exist.": "Grupul proprietar \"%s\" nu există.",
+        "\"%s\" is not a generated identifier.": "\"%s\" nu este un identificator generat.",
+        "The previous format is not usable: %s": "Formatul anterior nu poate fi folosit: %s",
+        "Schema %s has no property \"%s\".": "Schema %s nu are proprietatea \"%s\".",
+        "Unknown text search configuration for %s. Known: %s.": "Configurație de căutare text necunoscută pentru %s. Cunoscute: %s.",
         "sharedWith must be a list of entries.": "sharedWith trebuie să fie o listă de intrări.",
         "Share entry %s is not an object.": "Intrarea de partajare %s nu este un obiect.",
         "Share entry %s: id must be a non-empty name without commas.": "Intrarea de partajare %s: id trebuie să fie un nume nevid fără virgule.",

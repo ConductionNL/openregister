@@ -1,5 +1,17 @@
 {
     "translations": {
+        "A service account needs a name.": "En tjenestekonto trenger et navn.",
+        "A service account needs an owner group.": "En tjenestekonto trenger en eiergruppe.",
+        "A service account needs a contact name.": "En tjenestekonto trenger et kontaktnavn.",
+        "A service account needs a contact e-mail.": "En tjenestekonto trenger en kontakt-e-post.",
+        "A service account needs a purpose.": "En tjenestekonto trenger et formål.",
+        "A user \"%s\" already exists.": "Brukeren \"%s\" finnes allerede.",
+        "The user \"%s\" could not be created.": "Brukeren \"%s\" kunne ikke opprettes.",
+        "The owner group \"%s\" does not exist.": "Eiergruppen \"%s\" finnes ikke.",
+        "\"%s\" is not a generated identifier.": "\"%s\" er ikke en generert identifikator.",
+        "The previous format is not usable: %s": "Det forrige formatet kan ikke brukes: %s",
+        "Schema %s has no property \"%s\".": "Skjema %s har ingen egenskap \"%s\".",
+        "Unknown text search configuration for %s. Known: %s.": "Ukjent tekstsøkkonfigurasjon for %s. Kjente: %s.",
         "sharedWith must be a list of entries.": "sharedWith må være en liste over oppføringer.",
         "Share entry %s is not an object.": "Delingsoppføring %s er ikke et objekt.",
         "Share entry %s: id must be a non-empty name without commas.": "Delingsoppføring %s: id må være et ikke-tomt navn uten komma.",

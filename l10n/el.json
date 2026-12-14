@@ -1,5 +1,17 @@
 {
     "translations": {
+        "A service account needs a name.": "Ένας λογαριασμός υπηρεσίας χρειάζεται όνομα.",
+        "A service account needs an owner group.": "Ένας λογαριασμός υπηρεσίας χρειάζεται ομάδα κατόχου.",
+        "A service account needs a contact name.": "Ένας λογαριασμός υπηρεσίας χρειάζεται όνομα επαφής.",
+        "A service account needs a contact e-mail.": "Ένας λογαριασμός υπηρεσίας χρειάζεται email επαφής.",
+        "A service account needs a purpose.": "Ένας λογαριασμός υπηρεσίας χρειάζεται σκοπό.",
+        "A user \"%s\" already exists.": "Ο χρήστης \"%s\" υπάρχει ήδη.",
+        "The user \"%s\" could not be created.": "Δεν ήταν δυνατή η δημιουργία του χρήστη \"%s\".",
+        "The owner group \"%s\" does not exist.": "Η ομάδα κατόχου \"%s\" δεν υπάρχει.",
+        "\"%s\" is not a generated identifier.": "Το \"%s\" δεν είναι παραγόμενο αναγνωριστικό.",
+        "The previous format is not usable: %s": "Η προηγούμενη μορφή δεν είναι χρησιμοποιήσιμη: %s",
+        "Schema %s has no property \"%s\".": "Το σχήμα %s δεν έχει ιδιότητα \"%s\".",
+        "Unknown text search configuration for %s. Known: %s.": "Άγνωστη ρύθμιση αναζήτησης κειμένου για %s. Γνωστές: %s.",
         "sharedWith must be a list of entries.": "Το sharedWith πρέπει να είναι λίστα καταχωρίσεων.",
         "Share entry %s is not an object.": "Η καταχώριση κοινής χρήσης %s δεν είναι αντικείμενο.",
         "Share entry %s: id must be a non-empty name without commas.": "Καταχώριση κοινής χρήσης %s: το id πρέπει να είναι μη κενό όνομα χωρίς κόμματα.",

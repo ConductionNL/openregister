@@ -1,5 +1,17 @@
 {
     "translations": {
+        "A service account needs a name.": "Teenusekontol peab olema nimi.",
+        "A service account needs an owner group.": "Teenusekontol peab olema omanikgrupp.",
+        "A service account needs a contact name.": "Teenusekontol peab olema kontaktisiku nimi.",
+        "A service account needs a contact e-mail.": "Teenusekontol peab olema kontakti e-posti aadress.",
+        "A service account needs a purpose.": "Teenusekontol peab olema eesmärk.",
+        "A user \"%s\" already exists.": "Kasutaja \"%s\" on juba olemas.",
+        "The user \"%s\" could not be created.": "Kasutajat \"%s\" ei õnnestunud luua.",
+        "The owner group \"%s\" does not exist.": "Omanikgruppi \"%s\" ei ole olemas.",
+        "\"%s\" is not a generated identifier.": "\"%s\" ei ole genereeritud identifikaator.",
+        "The previous format is not usable: %s": "Eelmine vorming ei ole kasutatav: %s",
+        "Schema %s has no property \"%s\".": "Skeemil %s ei ole omadust \"%s\".",
+        "Unknown text search configuration for %s. Known: %s.": "Tundmatu tekstiotsingu konfiguratsioon: %s. Tuntud: %s.",
         "sharedWith must be a list of entries.": "sharedWith peab olema kirjete loend.",
         "Share entry %s is not an object.": "Jagamiskirje %s ei ole objekt.",
         "Share entry %s: id must be a non-empty name without commas.": "Jagamiskirje %s: id peab olema komadeta mittetühi nimi.",

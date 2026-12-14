@@ -1,5 +1,17 @@
 {
     "translations": {
+        "A service account needs a name.": "Storitveni račun potrebuje ime.",
+        "A service account needs an owner group.": "Storitveni račun potrebuje skupino lastnikov.",
+        "A service account needs a contact name.": "Storitveni račun potrebuje ime kontaktne osebe.",
+        "A service account needs a contact e-mail.": "Storitveni račun potrebuje kontaktni e-poštni naslov.",
+        "A service account needs a purpose.": "Storitveni račun potrebuje namen.",
+        "A user \"%s\" already exists.": "Uporabnik \"%s\" že obstaja.",
+        "The user \"%s\" could not be created.": "Uporabnika \"%s\" ni bilo mogoče ustvariti.",
+        "The owner group \"%s\" does not exist.": "Skupina lastnikov \"%s\" ne obstaja.",
+        "\"%s\" is not a generated identifier.": "\"%s\" ni generiran identifikator.",
+        "The previous format is not usable: %s": "Prejšnja oblika ni uporabna: %s",
+        "Schema %s has no property \"%s\".": "Shema %s nima lastnosti \"%s\".",
+        "Unknown text search configuration for %s. Known: %s.": "Neznana nastavitev besedilnega iskanja za %s. Znane: %s.",
         "sharedWith must be a list of entries.": "sharedWith mora biti seznam vnosov.",
         "Share entry %s is not an object.": "Vnos deljenja %s ni predmet.",
         "Share entry %s: id must be a non-empty name without commas.": "Vnos deljenja %s: id mora biti neprazno ime brez vejic.",

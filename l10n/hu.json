@@ -1,5 +1,17 @@
 {
     "translations": {
+        "A service account needs a name.": "A szolgáltatásfióknak név kell.",
+        "A service account needs an owner group.": "A szolgáltatásfióknak tulajdonoscsoport kell.",
+        "A service account needs a contact name.": "A szolgáltatásfióknak kapcsolattartó neve kell.",
+        "A service account needs a contact e-mail.": "A szolgáltatásfióknak kapcsolattartási e-mail-cím kell.",
+        "A service account needs a purpose.": "A szolgáltatásfióknak cél kell.",
+        "A user \"%s\" already exists.": "A(z) \"%s\" felhasználó már létezik.",
+        "The user \"%s\" could not be created.": "A(z) \"%s\" felhasználót nem sikerült létrehozni.",
+        "The owner group \"%s\" does not exist.": "A(z) \"%s\" tulajdonoscsoport nem létezik.",
+        "\"%s\" is not a generated identifier.": "A(z) \"%s\" nem generált azonosító.",
+        "The previous format is not usable: %s": "Az előző formátum nem használható: %s",
+        "Schema %s has no property \"%s\".": "A(z) %s séma nem rendelkezik \"%s\" tulajdonsággal.",
+        "Unknown text search configuration for %s. Known: %s.": "Ismeretlen szöveges keresési konfiguráció ehhez: %s. Ismertek: %s.",
         "sharedWith must be a list of entries.": "A sharedWith értékének bejegyzések listájának kell lennie.",
         "Share entry %s is not an object.": "A(z) %s. megosztási bejegyzés nem objektum.",
         "Share entry %s: id must be a non-empty name without commas.": "%s. megosztási bejegyzés: az id csak nem üres, vessző nélküli név lehet.",
