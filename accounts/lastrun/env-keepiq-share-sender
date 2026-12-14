@@ -1,1 +1,1 @@
-2026-12-14T13:41:00Z cb-7 partial: openspec keepiq-share-sender on feature/keepiq-share-sender @c0d23805 (valid strict); NEXT backend tasks 1.1-1.4
+2026-12-14T13:54:01Z cc-8 partial: keepiq feature/keepiq-share-sender @5c95a9e (no PR yet): task 1.1 LinkShareSenderSettings (D4 config, 3 tests) + passphrase_delivery column/entity (Version001027, migration test); left of 1.1: accept+validate the field and map the expiry choice on create; NEXT 1.2-1.4. psalm not installed in the keepiq vendor here

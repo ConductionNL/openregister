@@ -649,3 +649,4 @@
 2026-12-14T13:49:04Z cc-3 start
 2026-12-14T13:52:59Z cc-3 end cov-pw-dossiq-2 no PR, remaining dashboard scenarios are drift or API-only (see lastrun)
 2026-12-14T13:50:23Z cc-8 end env-portal-pages-r3 PR portaliq#4551
+2026-12-14T13:54:01Z cc-8 end env-keepiq-share-sender partial @5c95a9e; run ends (portaliq#4548 #4550 #4551)
