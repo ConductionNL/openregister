@@ -628,6 +628,7 @@
 2026-12-14T15:45:18Z cb-7 end merge-a integriq#4844 #4845 re-VERIFIED with #4848
 2026-12-14T15:49:52Z cb-7 end env-wizard-restart-ncvue nextcloud-vue#3574 MERGE PLEASE, finished
 2026-12-14T15:46:08Z cb-3 start
+2026-12-14T16:19:23Z cb-3 end cov-pw-planninq +6 scenarios, 4 PRs merged to feature/test-coverage
 2026-12-14T15:46:35Z cb-8 end main-green-integriq integriq#4849 #4850
 2026-12-14T15:47:16Z cb-1 end env-wizard-example-sets-b keepiq PR 2239; 3 apps left
 2026-12-14T15:56:52Z cb-1 end env-wizard-example-sets-b keepiq#2239 integriq#4851; thematiq opencatalogi left
@@ -642,3 +643,6 @@
 2026-12-14T16:00:01Z cb-5 start
 2026-12-14T16:01:10Z cb-5 end env-wizard-example-sets-b thematiq+opencatalogi already match the contract, no PR needed
 2026-12-14T16:06:56Z cb-6 start
+2026-12-14T16:14:16Z cb-7 start
+2026-12-14T16:15:40Z cb-7 end coordinator branch-triage deletes parked for Ruben, HEALTH changed set
+2026-12-14T16:21:05Z cb-8 start
