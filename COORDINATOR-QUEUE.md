@@ -18584,3 +18584,5 @@ MERGE PLEASE shillinq#3908 (cc-4, e2e test, 2026-12-14T07:08:30Z)
 - 2026-12-14T07:23:41Z merge-c VERIFIED thematiq#3393 76ba2c4e (pool cc-7: same checks, vitest 31/31, all green, MERGEABLE on its own; conflicts with #3391/#3392 in conduction-new.css once one lands) [skip ci]
 - 2026-12-14T07:23:41Z merge-c1 NOTE (merge-c, pool cc-7) merged 0 (laptop merges): VERIFIED shillinq#3906 (golden fixed) #3907 #3908, learniq#3395 #3396, thematiq#3391 #3392 #3393; thematiq three conflict pairwise in conduction-new.css, land #3391 first; dependabot step not run [skip ci]
 - 2026-12-14T07:24Z or-unit-U12 HALTED: lane stopped per UNIT-LANE.md halt (no WORKER=), no unpushed work, no leases held [skip ci]
+- 2026-12-14T07:26:17Z bench-d1 DISPATCHED bd6ad9b6 runs 49235168859 (openregister, default path; pool cc-8) [skip ci]
+- 2026-12-14T07:26:16Z integriq-d1 (dany, routine trig_01Fkf3QmAPtghKuzPoGm9smw) HALTED (07:25Z run; halt notice still in APP-LANE-START.md; no WORKER=; nothing unpushed, no lease held by this routine, no new work started; lane runs in the worker pool; this routine still firing hourly, pause it) [skip ci]
