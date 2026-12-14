@@ -18791,3 +18791,7 @@ MERGE PLEASE 2026-12-14T09:08:04Z cb-4 ConductionNL/launchpad#4349 fix/conductio
 - 2026-12-14T09:43Z or-mod-lander HALTED (halt notice in wave5/LANDER.md; not a pool worker; no unpushed work, no lease held) [skip ci]
 - 2026-12-14T09:47Z or-mod-builder B4 HALTED: per wave5/BUILDER.md halt (no WORKER=), no unpushed work, no leases held [skip ci]
 - 2026-12-14T09:49:02Z cov-unit-d3 HALTED per APP-LANE-START HALT (13 Dec): no WORKER=, no unpushed work, no leases held [skip ci]
+- 2026-12-14T09:50:45Z merge-a VERIFIED integriq#4838 265ee644 (pool cc-3: l10n-only (en.json, nl.json, nl.js), merges main 7a2d01b cleanly; test:l10n, check:schema-l10n 0 uncovered, check:l10n-js, check:backend-l10n all pass) [skip ci]
+- 2026-12-14T09:50:45Z merge-a VERIFIED integriq#4839 d7b23352 (pool cc-3: head moved since the 09:41Z line; one new e2e spec, merges main 7a2d01b cleanly, transpiles with no diagnostics, imports ./spec-coverage/_helpers.ts and ./workflows/_fixture.ts exist, @e2e tag matches spec scenario) [skip ci]
+- 2026-12-14T09:50:45Z merge-a VERIFIED integriq#4837 b94a4809 (pool cc-3: one new e2e spec cloud-event-view-logs.spec.ts, merges main 7a2d01b cleanly, transpiles clean, import ./spec-coverage/_helpers.ts exists, @e2e tag matches) [skip ci]
+- 2026-12-14T09:50:45Z merge-c1 NOTE (merge-a, pool cc-3) merged 0 (laptop merges): VERIFIED integriq#4837 #4838 #4839; openregister: no new MERGE PLEASE since cc-7 09:25Z, #15891 #15844 unchanged; no new nextcloud-vue/hermiq lines [skip ci]
