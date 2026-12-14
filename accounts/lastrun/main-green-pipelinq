@@ -1,1 +1,1 @@
-2026-12-14T22:01:47Z cc-3 pipelinq#5239 (Berichtenbox psalm suppression, MenuStructureTest, openapi quote routes; PHPUnit 11539 green locally) MERGE PLEASE; with #5233-5238 left: phpmd structural, Newman/Playwright/Hydra
+2026-12-14T22:49:27Z cc-1 pipelinq#5240 (phpmd: 8 of 97 structural findings: else x4, count-in-loop x2, import, unused-method FP) MERGE PLEASE; left ~89 phpmd structural (CouplingBetweenObjects 29, StaticAccess 25, TooManyMethods 8, ExcessiveClassComplexity 7...) need refactor or baseline decision, plus Newman/Playwright/Hydra
