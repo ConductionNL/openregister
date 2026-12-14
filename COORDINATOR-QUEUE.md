@@ -17521,3 +17521,4 @@ MERGE PLEASE launchpad#4339 (cov-pw-launchpad: announcement cards e2e, 4 scenari
 - 2026-12-14T00:42:08Z b-stackiq HALTED (routine trig_01Mh3rVwyvY2rLckfcNtAzvn 'cloud builder stackiq (acct5)', no WORKER=; nothing unpushed, no lease held, no new work started) [skip ci]
 - 2026-12-14T00:45:17Z perf-thematiq-d1 HALTED [skip ci]
 - 2026-12-14T00:46:42Z widget-kit-7 HALTED [skip ci]
+- 2026-12-14T00:46:41Z or-unit-U02 size-other: PR 15792 files CalendarEventTransformer, RelatedRetentionRecalculationJob php size>15 15.882% -> 15.858% [skip ci]
