@@ -38,6 +38,7 @@ use OCA\OpenRegister\Files\Service\File\CallerFileAccess;
 use OCA\OpenRegister\Files\Service\File\ChunkTextMatcher;
 use OCA\OpenRegister\Files\Service\File\FileChangeScope;
 use OCA\OpenRegister\Files\Service\File\ManualEntityCatalogue;
+use OCA\OpenRegister\Files\Service\File\ManualEntityContext;
 use OCA\OpenRegister\Files\Service\File\ManualEntityRecording;
 use OCA\OpenRegister\Files\Service\File\ManualEntityRequest;
 use OCA\OpenRegister\Files\Service\File\ManualEntityService;
@@ -128,7 +129,7 @@ final class ObjectFileWriteRulesTest extends TestCase {
 				fileOwners: $this->owners(object: $object),
 				objectFileAccess: $access
 			),
-			logger: $this->createMock(LoggerInterface::class)
+			context: new ManualEntityContext(logger: $this->createMock(LoggerInterface::class))
 		);
 	}//end service()
 

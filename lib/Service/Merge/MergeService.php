@@ -249,19 +249,8 @@ class MergeService implements ObjectMergerInterface {
 	 * @spec openspec/specs/mdm-merge/spec.md#requirement-a-merge-preview-offers-the-choice-per-property-and-execution-applies-the-choice-req-dmd-001
 	 */
 	public function previewMerge(string $from, string $into): array {
-		if ($from === $into) {
-			throw new RuntimeException('Cannot merge an object into itself.');
-		}
-
-		$fromObject = $this->loadReadable(uuid: $from);
-		$intoObject = $this->loadReadable(uuid: $into);
-
-		$schema = $this->loadSchema(object: $intoObject);
-		$config = $this->getMergeConfig(schema: $schema);
-
-		$pair = new MergePair(fromObject: $fromObject, intoObject: $intoObject, schema: $schema, config: $config);
-		$this->guardFullyReadable(pair: $pair);
-
+		$pair       = $this->previewPair(from: $from, into: $into);
+		$config     = $pair->config;
 		$resolution = $this->recomputeSurvivor(pair: $pair);
 
 		$now = new DateTimeImmutable();
@@ -276,6 +265,32 @@ class MergeService implements ObjectMergerInterface {
 			'references' => $this->referencePreview(from: $from, into: $into),
 		];
 	}//end previewMerge()
+
+	/**
+	 * The pair a preview reads: both objects readable to the caller, under the survivor's schema.
+	 *
+	 * @param string $from UUID of the object that would be merged away.
+	 * @param string $into UUID of the object that would survive.
+	 *
+	 * @return MergePair The pair.
+	 *
+	 * @throws RuntimeException                When an object is merged into itself or cannot be read.
+	 * @throws MergeNotFullyReadableException When either object carries an unreadable property.
+	 */
+	private function previewPair(string $from, string $into): MergePair {
+		if ($from === $into) {
+			throw new RuntimeException('Cannot merge an object into itself.');
+		}
+
+		$fromObject = $this->loadReadable(uuid: $from);
+		$intoObject = $this->loadReadable(uuid: $into);
+		$schema     = $this->loadSchema(object: $intoObject);
+
+		$pair = new MergePair(fromObject: $fromObject, intoObject: $intoObject, schema: $schema, config: $this->getMergeConfig(schema: $schema));
+		$this->guardFullyReadable(pair: $pair);
+
+		return $pair;
+	}//end previewPair()
 
 	/**
 	 * The references a merge would move, by schema and count; none without a relinker.
@@ -327,13 +342,25 @@ class MergeService implements ObjectMergerInterface {
 		$savedOperation = $this->persistOperation(run: $run, decisions: $decisions);
 		$this->announceMerge(run: $run, operation: $savedOperation);
 
+		return $this->mergeResult(run: $run, savedOperation: $savedOperation);
+	}//end merge()
+
+	/**
+	 * What a merge answers: the saved operation with its id and the references it moved and skipped.
+	 *
+	 * @param MergeRun     $run            The merge.
+	 * @param ObjectEntity $savedOperation The saved operation.
+	 *
+	 * @return array<string, mixed> The operation data.
+	 */
+	private function mergeResult(MergeRun $run, ObjectEntity $savedOperation): array {
 		$operationData       = $savedOperation->getObject();
 		$operationData['id'] = $savedOperation->getUuid();
 		$operationData['references'] = $run->movedReferences;
 		$operationData['skippedReferences'] = $run->skippedReferences;
 
 		return $operationData;
-	}//end merge()
+	}//end mergeResult()
 
 	/**
 	 * The relinker's plan without the survivor's own fields: the merge saves the
@@ -409,10 +436,21 @@ class MergeService implements ObjectMergerInterface {
 
 		$run->snapshot['referenceMoves'] = $result['applied'];
 		$run->skippedReferences = $result['skipped'];
+		$run->movedReferences   = $this->writtenReferences(plan: $plan, applied: $result['applied']);
+	}//end relinkReferences()
 
+	/**
+	 * The planned reference moves the relinker actually wrote.
+	 *
+	 * @param ReferenceRelinkPlan             $plan    The plan.
+	 * @param array<int, array<string, mixed>> $applied The applied moves: object and path.
+	 *
+	 * @return array<int, mixed> The written moves as references.
+	 */
+	private function writtenReferences(ReferenceRelinkPlan $plan, array $applied): array {
 		$written = [];
-		foreach ($result['applied'] as $applied) {
-			$written[$applied['object'] . "\0" . $applied['path']] = true;
+		foreach ($applied as $move) {
+			$written[$move['object'] . "\0" . $move['path']] = true;
 		}
 
 		$moved = array_values(
@@ -421,8 +459,9 @@ class MergeService implements ObjectMergerInterface {
 				static fn (ReferenceMove $move): bool => isset($written[$move->objectUuid . "\0" . $move->path]) === true
 			)
 		);
-		$run->movedReferences = (new ReferenceRelinkPlan(moves: $moved, cap: $plan->cap))->references();
-	}//end relinkReferences()
+
+		return (new ReferenceRelinkPlan(moves: $moved, cap: $plan->cap))->references();
+	}//end writtenReferences()
 
 	/**
 	 * Load and guard both objects, refuse a merge that may not run, and snapshot the pair.
@@ -528,22 +567,14 @@ class MergeService implements ObjectMergerInterface {
 	 * @SuppressWarnings(PHPMD.StaticAccess) ReadOnlyStamp::run() is a scope frame like WriteCause; there is no instance to inject.
 	 */
 	private function markMerged(MergeRun $run): void {
-		$fromObject = $run->pair->fromObject;
-		$run->fromData[$run->setting(key: 'statusField', default: self::DEFAULT_STATUS_FIELD)] = $run->setting(
-			key: 'mergedStatus',
-			default: self::DEFAULT_MERGED_STATUS
-		);
+		$fromObject  = $run->pair->fromObject;
+		$statusField = $run->setting(key: 'statusField', default: self::DEFAULT_STATUS_FIELD);
+		$run->fromData[$statusField] = $run->setting(key: 'mergedStatus', default: self::DEFAULT_MERGED_STATUS);
 		$fromObject->setObject($run->fromData);
 		ReadOnlyStamp::run(
 			uuid: (string)$fromObject->getUuid(),
-			properties: [$run->setting(key: 'statusField', default: self::DEFAULT_STATUS_FIELD)],
-			operation: fn () => $this->objectService->saveObject(
-				object: $fromObject,
-				options: new ObjectSaveOptions(
-					target: new ObjectFindTarget(register: $fromObject->getRegister(), schema: $fromObject->getSchema()),
-					uuid: $fromObject->getUuid()
-				)
-			)
+			properties: [$statusField],
+			operation: fn () => $this->saveInPlace(object: $fromObject)
 		);
 	}//end markMerged()
 
@@ -606,14 +637,7 @@ class MergeService implements ObjectMergerInterface {
 	 */
 	private function survivorPayload(MergeRun $run): array {
 		$survivorshipConfig = $this->getSurvivorshipConfig(schema: $run->pair->schema);
-		$resolution         = $this->resolver->resolve(
-			request: new GoldenRecordRequest(
-				sourceRecords: $this->survivorSources(pair: $run->pair, intoData: $run->intoData),
-				config: $survivorshipConfig,
-				trust: $this->survivorTrust(pair: $run->pair),
-				overrides: $run->overrides
-			)
-		);
+		$resolution         = $this->resolveSurvivor(run: $run, survivorshipConfig: $survivorshipConfig);
 
 		foreach (($run->overrides ?? []) as $property => $override) {
 			$run->intoData[$property] = $override['value'];
@@ -630,6 +654,25 @@ class MergeService implements ObjectMergerInterface {
 	}//end survivorPayload()
 
 	/**
+	 * The golden record and provenance the resolver makes of both objects' sources.
+	 *
+	 * @param MergeRun             $run                The merge.
+	 * @param array<string, mixed> $survivorshipConfig The `x-openregister-survivorship` block.
+	 *
+	 * @return array<string, mixed> The resolution.
+	 */
+	private function resolveSurvivor(MergeRun $run, array $survivorshipConfig): array {
+		return $this->resolver->resolve(
+			request: new GoldenRecordRequest(
+				sourceRecords: $this->survivorSources(pair: $run->pair, intoData: $run->intoData),
+				config: $survivorshipConfig,
+				trust: $this->survivorTrust(pair: $run->pair),
+				overrides: $run->overrides
+			)
+		);
+	}//end resolveSurvivor()
+
+	/**
 	 * Persist the merge-operation row with the pre-merge snapshot.
 	 *
 	 * The decisions go ON the operation row, so a reversal and an audit both
@@ -643,6 +686,23 @@ class MergeService implements ObjectMergerInterface {
 	 * @spec openspec/changes/mdm-merge-engine/tasks.md#4.3
 	 */
 	private function persistOperation(MergeRun $run, ?array $decisions): ObjectEntity {
+		return $this->objectService->saveObject(
+			object: $this->operationRecord(run: $run, decisions: $decisions),
+			options: new ObjectSaveOptions(
+				target: new ObjectFindTarget(register: self::MERGE_REGISTER, schema: self::MERGE_SCHEMA)
+			)
+		);
+	}//end persistOperation()
+
+	/**
+	 * The merge-operation row: both uuids, the reason, the snapshot and any decisions.
+	 *
+	 * @param MergeRun                  $run       The merge.
+	 * @param array<string, mixed>|null $decisions Per-property choices, or null.
+	 *
+	 * @return array<string, mixed> The row.
+	 */
+	private function operationRecord(MergeRun $run, ?array $decisions): array {
 		$mergeOperation = [
 			'mergedIntoUuid' => $run->instruction->into,
 			'mergedFromUuids' => [$run->instruction->from],
@@ -655,13 +715,8 @@ class MergeService implements ObjectMergerInterface {
 			$mergeOperation['fieldDecisions'] = $decisions;
 		}
 
-		return $this->objectService->saveObject(
-			object: $mergeOperation,
-			options: new ObjectSaveOptions(
-				target: new ObjectFindTarget(register: self::MERGE_REGISTER, schema: self::MERGE_SCHEMA)
-			)
-		);
-	}//end persistOperation()
+		return $mergeOperation;
+	}//end operationRecord()
 
 	/**
 	 * Log the merge and dispatch the propagation event (no app-specific sync queue).
@@ -957,28 +1012,43 @@ class MergeService implements ObjectMergerInterface {
 	 * @return bool False when the object is gone or the field was edited since the merge.
 	 */
 	private function putReferenceBack(array $move): bool {
-		$objectUuid = (string)$move['object'];
-		$path       = (string)$move['path'];
-		$entity = $this->findForWrite(uuid: $objectUuid);
+		$entity = $this->findForWrite(uuid: (string)$move['object']);
 		if ($entity === null) {
 			return false;
 		}
 
 		$data = $entity->getObject();
-		if (($data[$path] ?? null) !== ($move['after'] ?? null)) {
-			$this->logger->info(
-				sprintf('Merge reversal kept "%s" on "%s": it was edited after the merge.', $path, $objectUuid)
-			);
+		if ($this->isEditedSinceMerge(data: $data, move: $move) === true) {
 			return false;
 		}
 
 		$data = self::normaliseRoundTripDates(data: $data);
-		$data[$path] = ($move['before'] ?? null);
+		$data[(string)$move['path']] = ($move['before'] ?? null);
 		$entity->setObject($data);
 		$this->saveInPlace(object: $entity);
 
 		return true;
 	}//end putReferenceBack()
+
+	/**
+	 * Whether the moved field no longer holds what the merge wrote; logged, since the reversal keeps it.
+	 *
+	 * @param array<string, mixed> $data The object's current data.
+	 * @param array<string, mixed> $move The snapshot move: object, path, before and after.
+	 *
+	 * @return bool True when the field was edited after the merge.
+	 */
+	private function isEditedSinceMerge(array $data, array $move): bool {
+		$path = (string)$move['path'];
+		if (($data[$path] ?? null) === ($move['after'] ?? null)) {
+			return false;
+		}
+
+		$this->logger->info(
+			sprintf('Merge reversal kept "%s" on "%s": it was edited after the merge.', $path, (string)$move['object'])
+		);
+		return true;
+	}//end isEditedSinceMerge()
 
 	/**
 	 * Determine whether a `mergeOperation` is still reversible: `reversible`
@@ -1077,17 +1147,25 @@ class MergeService implements ObjectMergerInterface {
 			$objects[$uuid] = $data;
 		}
 
-		$schema = $this->loadSchema(object: $from);
-		$config = $this->getMergeConfig(schema: $schema);
-		$sourceLinkField = (string)($config['sourceLinkField'] ?? '');
+		return ['objects' => $objects, 'sourceLinks' => $this->snapshotSourceLinks(from: $from)];
+	}//end buildSnapshot()
 
-		$sourceLinks = [];
-		if ($sourceLinkField !== '') {
-			$sourceLinks = $this->sourceLinksOf(from: $from, sourceLinkField: $sourceLinkField);
+	/**
+	 * The losing object's source links for the snapshot; none when its schema has no source-link field.
+	 *
+	 * @param ObjectEntity $from The object being merged away.
+	 *
+	 * @return array<int|string, mixed> The source links.
+	 */
+	private function snapshotSourceLinks(ObjectEntity $from): array {
+		$config          = $this->getMergeConfig(schema: $this->loadSchema(object: $from));
+		$sourceLinkField = (string)($config['sourceLinkField'] ?? '');
+		if ($sourceLinkField === '') {
+			return [];
 		}
 
-		return ['objects' => $objects, 'sourceLinks' => $sourceLinks];
-	}//end buildSnapshot()
+		return $this->sourceLinksOf(from: $from, sourceLinkField: $sourceLinkField);
+	}//end snapshotSourceLinks()
 
 	/**
 	 * Map each source record the losing object links in `sourceLinkField` to that object's uuid.
@@ -1153,15 +1231,10 @@ class MergeService implements ObjectMergerInterface {
 	 * @spec openspec/changes/mdm-merge-engine/tasks.md#4.3
 	 */
 	private function relinkSourceRecords(MergePair $pair): array {
-		$fromData        = $pair->fromObject->getObject();
 		$intoData        = $pair->intoObject->getObject();
 		$sourceLinkField = (string)($pair->config['sourceLinkField'] ?? '');
-		if ($sourceLinkField === '') {
-			return ['intoData' => $intoData, 'count' => 0];
-		}
-
-		$fromSources = ($fromData[$sourceLinkField] ?? []);
-		if (is_array($fromSources) === false) {
+		$fromSources     = $this->loserSourceLinks(pair: $pair, sourceLinkField: $sourceLinkField);
+		if ($fromSources === null) {
 			return ['intoData' => $intoData, 'count' => 0];
 		}
 
@@ -1175,6 +1248,27 @@ class MergeService implements ObjectMergerInterface {
 
 		return ['intoData' => $intoData, 'count' => count($fromSources)];
 	}//end relinkSourceRecords()
+
+	/**
+	 * The losing object's source links, or null when there is no source-link field or it holds no list.
+	 *
+	 * @param MergePair $pair            The pair.
+	 * @param string    $sourceLinkField The merge config's source-link field.
+	 *
+	 * @return array<int|string, mixed>|null The links.
+	 */
+	private function loserSourceLinks(MergePair $pair, string $sourceLinkField): ?array {
+		if ($sourceLinkField === '') {
+			return null;
+		}
+
+		$fromSources = ($pair->fromObject->getObject()[$sourceLinkField] ?? []);
+		if (is_array($fromSources) === false) {
+			return null;
+		}
+
+		return $fromSources;
+	}//end loserSourceLinks()
 
 	/**
 	 * Reverse-FK relink: rewrite each of the losing master's source objects'
@@ -1193,30 +1287,46 @@ class MergeService implements ObjectMergerInterface {
 	 * @spec openspec/changes/archive/2026-10-05-mdm-reverse-fk-source-resolution/tasks.md#3.2
 	 */
 	private function relinkReverseFk(MergeRun $run): array {
-		$descriptor = $this->sourceRecordResolver->reverseFkDescriptor(
-			config: $this->getSurvivorshipConfig(schema: $run->pair->schema)
-		);
+		$survivorshipConfig = $this->getSurvivorshipConfig(schema: $run->pair->schema);
+		$descriptor         = $this->sourceRecordResolver->reverseFkDescriptor(config: $survivorshipConfig);
 		if ($descriptor === null) {
 			return [];
 		}
 
-		$referenceField = $descriptor['referenceField'];
-		$moves          = [];
+		$moves = [];
 		foreach ($this->heldReverseFkSources(run: $run, descriptor: $descriptor) as $object) {
-			$data = self::normaliseRoundTripDates(data: $object->getObject());
-			$data[$referenceField] = $run->instruction->into;
-			$object->setObject($data);
-			if ($this->saveMovedSource(object: $object) === true) {
-				$moves[] = [
-					'sourceUuid' => (string)$object->getUuid(),
-					'referenceField' => $referenceField,
-					'prior' => $run->instruction->from,
-				];
+			$move = $this->repointSource(run: $run, object: $object, referenceField: $descriptor['referenceField']);
+			if ($move !== null) {
+				$moves[] = $move;
 			}
 		}
 
 		return $moves;
 	}//end relinkReverseFk()
+
+	/**
+	 * Point one source object's back-reference at the survivor and save it.
+	 *
+	 * @param MergeRun     $run            The merge.
+	 * @param ObjectEntity $object         The source object.
+	 * @param string       $referenceField Its back-reference field.
+	 *
+	 * @return array{sourceUuid: string, referenceField: string, prior: string}|null The move, or null when the save failed.
+	 */
+	private function repointSource(MergeRun $run, ObjectEntity $object, string $referenceField): ?array {
+		$data = self::normaliseRoundTripDates(data: $object->getObject());
+		$data[$referenceField] = $run->instruction->into;
+		$object->setObject($data);
+		if ($this->saveMovedSource(object: $object) === false) {
+			return null;
+		}
+
+		return [
+			'sourceUuid' => (string)$object->getUuid(),
+			'referenceField' => $referenceField,
+			'prior' => $run->instruction->from,
+		];
+	}//end repointSource()
 
 	/**
 	 * The reverse-FK sources whose back-reference still holds the losing master.
@@ -1268,19 +1378,8 @@ class MergeService implements ObjectMergerInterface {
 	 * @return array<int, mixed>
 	 */
 	private function reverseFkSources(MergeRun $run, array $descriptor): array {
-		$fromUuid       = $run->instruction->from;
-		$sourceRegister = $descriptor['sourceRegister'];
-		if ($sourceRegister === '') {
-			$sourceRegister = (string)$run->pair->fromObject->getRegister();
-		}
-
-		$filters = [
-			'schema' => $this->sourceRecordResolver->schemaQueryFilter(ref: $descriptor['sourceSchema'], register: $sourceRegister),
-			$descriptor['referenceField'] => $fromUuid,
-		];
-		if ($sourceRegister !== '') {
-			$filters['register'] = $sourceRegister;
-		}
+		$fromUuid = $run->instruction->from;
+		$filters  = $this->reverseFkFilters(run: $run, descriptor: $descriptor);
 
 		try {
 			return $this->objectService->findAll(['filters' => $filters], _rbac: true, _multitenancy: true);
@@ -1291,6 +1390,31 @@ class MergeService implements ObjectMergerInterface {
 			return [];
 		}
 	}//end reverseFkSources()
+
+	/**
+	 * The filters that find the losing master's source objects: their schema, register and back-reference.
+	 *
+	 * @param MergeRun                                                                    $run        The merge.
+	 * @param array{sourceSchema: string, referenceField: string, sourceRegister: string} $descriptor The reverse-FK descriptor.
+	 *
+	 * @return array<string, mixed> The filters.
+	 */
+	private function reverseFkFilters(MergeRun $run, array $descriptor): array {
+		$sourceRegister = $descriptor['sourceRegister'];
+		if ($sourceRegister === '') {
+			$sourceRegister = (string)$run->pair->fromObject->getRegister();
+		}
+
+		$filters = [
+			'schema' => $this->sourceRecordResolver->schemaQueryFilter(ref: $descriptor['sourceSchema'], register: $sourceRegister),
+			$descriptor['referenceField'] => $run->instruction->from,
+		];
+		if ($sourceRegister !== '') {
+			$filters['register'] = $sourceRegister;
+		}
+
+		return $filters;
+	}//end reverseFkFilters()
 
 	/**
 	 * Persist a source object whose reverse-FK field now points at the surviving master;
@@ -1408,19 +1532,27 @@ class MergeService implements ObjectMergerInterface {
 
 		return array_merge(
 			$this->sourceRecordResolver->resolveSources(
-				master: new MasterRecord(data: $intoData, uuid: (string)$pair->intoObject->getUuid(), register: (string)$pair->intoObject->getRegister()),
+				master: self::masterRecordOf(object: $pair->intoObject, data: $intoData),
 				config: $survivorshipConfig
 			),
 			$this->sourceRecordResolver->resolveSources(
-				master: new MasterRecord(
-					data: $pair->fromObject->getObject(),
-					uuid: (string)$pair->fromObject->getUuid(),
-					register: (string)$pair->fromObject->getRegister()
-				),
+				master: self::masterRecordOf(object: $pair->fromObject, data: $pair->fromObject->getObject()),
 				config: $survivorshipConfig
 			)
 		);
 	}//end survivorSources()
+
+	/**
+	 * A master as the source resolver reads it: its data, uuid and register.
+	 *
+	 * @param ObjectEntity         $object The master object.
+	 * @param array<string, mixed> $data   The data to resolve from.
+	 *
+	 * @return MasterRecord The master.
+	 */
+	private static function masterRecordOf(ObjectEntity $object, array $data): MasterRecord {
+		return new MasterRecord(data: $data, uuid: (string)$object->getUuid(), register: (string)$object->getRegister());
+	}//end masterRecordOf()
 
 	/**
 	 * The trust lookup the resolver ranks the pair's source records with.
@@ -1460,23 +1592,35 @@ class MergeService implements ObjectMergerInterface {
 	 */
 	private function restoreObjectState(string $uuid, array $state): void {
 		try {
-			$entity = $this->findForWrite(uuid: $uuid);
-			if ($entity === null) {
-				return;
-			}
-
-			$entity->setObject($state);
-			ReadOnlyStamp::run(
-				uuid: (string)$entity->getUuid(),
-				properties: $this->engineFields(schema: $this->loadSchema(object: $entity)),
-				operation: fn (): ObjectEntity => $this->saveInPlace(object: $entity)
-			);
+			$this->writeObjectState(uuid: $uuid, state: $state);
 		} catch (Throwable $e) {
 			$this->logger->warning(
 				sprintf('Merge reversal could not restore object "%s": %s', $uuid, $e->getMessage())
 			);
 		}
 	}//end restoreObjectState()
+
+	/**
+	 * Write a pre-merge state back onto an object that still exists, stamped by the engine.
+	 *
+	 * @param string               $uuid  The object.
+	 * @param array<string, mixed> $state Its pre-merge data.
+	 *
+	 * @return void
+	 */
+	private function writeObjectState(string $uuid, array $state): void {
+		$entity = $this->findForWrite(uuid: $uuid);
+		if ($entity === null) {
+			return;
+		}
+
+		$entity->setObject($state);
+		ReadOnlyStamp::run(
+			uuid: (string)$entity->getUuid(),
+			properties: $this->engineFields(schema: $this->loadSchema(object: $entity)),
+			operation: fn (): ObjectEntity => $this->saveInPlace(object: $entity)
+		);
+	}//end writeObjectState()
 
 	/**
 	 * Best-effort restoration of one source-record's owner link. Unresolvable
@@ -1609,17 +1753,10 @@ class MergeService implements ObjectMergerInterface {
 			return;
 		}
 
-		$unreadable = array_merge(
-			$this->unreadablePropertiesOf(object: $pair->fromObject, schema: $schema),
-			$this->unreadablePropertiesOf(object: $pair->intoObject, schema: $schema)
-		);
-
-		$unreadable = array_values(array_unique($unreadable));
+		$unreadable = $this->unreadableInPair(pair: $pair, schema: $schema);
 		if (count($unreadable) === 0) {
 			return;
 		}
-
-		sort($unreadable, SORT_STRING);
 
 		// Recorded on BOTH objects: a supervisor looking at either record has
 		// to be able to see that somebody tried to merge it and was refused,
@@ -1628,13 +1765,30 @@ class MergeService implements ObjectMergerInterface {
 		$this->auditAttemptedMerge(pair: $pair, properties: $unreadable);
 
 		throw new MergeNotFullyReadableException(
-			message: sprintf(
-				'This merge touches properties you may not read: %s.',
-				implode(', ', $unreadable)
-			),
+			message: sprintf('This merge touches properties you may not read: %s.', implode(', ', $unreadable)),
 			properties: $unreadable
 		);
 	}//end guardFullyReadable()
+
+	/**
+	 * The properties either object of the pair carries that the caller may not read, sorted and unique.
+	 *
+	 * @param MergePair $pair   The pair.
+	 * @param Schema    $schema The schema both are read under.
+	 *
+	 * @return array<int, string> Property names, never values.
+	 */
+	private function unreadableInPair(MergePair $pair, Schema $schema): array {
+		$unreadable = array_merge(
+			$this->unreadablePropertiesOf(object: $pair->fromObject, schema: $schema),
+			$this->unreadablePropertiesOf(object: $pair->intoObject, schema: $schema)
+		);
+
+		$unreadable = array_values(array_unique($unreadable));
+		sort($unreadable, SORT_STRING);
+
+		return $unreadable;
+	}//end unreadableInPair()
 
 	/**
 	 * The properties one object carries that the caller may not read.
@@ -1652,7 +1806,19 @@ class MergeService implements ObjectMergerInterface {
 			return [];
 		}
 
-		$data = $raw->getObject();
+		return $this->unreadablePropertiesOfRaw(raw: $raw, schema: $schema);
+	}//end unreadablePropertiesOf()
+
+	/**
+	 * The properties an unrendered object carries that the caller may not read.
+	 *
+	 * @param ObjectEntity $raw    The object as stored, unrendered.
+	 * @param Schema       $schema The schema it is read under.
+	 *
+	 * @return array<int, string> Property names, never values.
+	 */
+	private function unreadablePropertiesOfRaw(ObjectEntity $raw, Schema $schema): array {
+		$data   = $raw->getObject();
 		$record = $raw->getMatchEnvelope();
 
 		$unreadable = [];
@@ -1666,7 +1832,7 @@ class MergeService implements ObjectMergerInterface {
 		}
 
 		return $unreadable;
-	}//end unreadablePropertiesOf()
+	}//end unreadablePropertiesOfRaw()
 
 	/**
 	 * The non-empty string keys of a payload, in order.
@@ -1737,19 +1903,31 @@ class MergeService implements ObjectMergerInterface {
 		];
 
 		foreach ([$pair->fromObject, $pair->intoObject] as $subject) {
-			try {
-				$this->auditTrailMapper->recordObjectEvent(
-					event: new ObjectAuditEvent(
-						object: $subject,
-						action: self::MERGE_REFUSED_ACTION,
-						context: $context
-					)
-				);
-			} catch (Throwable $e) {
-				$this->logger->warning('[MergeService] attempted-merge audit failed: ' . $e->getMessage());
-			}
+			$this->auditRefusalOn(subject: $subject, context: $context);
 		}
 	}//end auditAttemptedMerge()
+
+	/**
+	 * Record the refused merge on one object; a failing audit is logged, never thrown.
+	 *
+	 * @param ObjectEntity         $subject The object.
+	 * @param array<string, mixed> $context Both uuids and the refused properties.
+	 *
+	 * @return void
+	 */
+	private function auditRefusalOn(ObjectEntity $subject, array $context): void {
+		try {
+			$this->auditTrailMapper->recordObjectEvent(
+				event: new ObjectAuditEvent(
+					object: $subject,
+					action: self::MERGE_REFUSED_ACTION,
+					context: $context
+				)
+			);
+		} catch (Throwable $e) {
+			$this->logger->warning('[MergeService] attempted-merge audit failed: ' . $e->getMessage());
+		}
+	}//end auditRefusalOn()
 
 	/**
 	 * Build the per-property choice a reviewer is offered.
@@ -1843,28 +2021,40 @@ class MergeService implements ObjectMergerInterface {
 		return array_values(
 			array_unique(
 				array_filter(
-					[
-						// IDENTITY IS NOT A CHOICE, and this is not theoretical:
-						// `ObjectEntity::getObject()` prepends `id => uuid` to
-						// EVERY payload it returns, so without this the preview
-						// asked a reviewer which record's identity should
-						// survive, and every decision map that sensibly ignored
-						// the question was refused as incomplete. The survivor's
-						// identity is decided by which object is `into`.
-						'id',
-						'uuid',
-						'@self',
-						(string)($config['statusField'] ?? self::DEFAULT_STATUS_FIELD),
-						(string)($config['sourceLinkField'] ?? ''),
-						(string)($survivorshipConfig['sourceLinkField'] ?? ''),
-						(string)($survivorshipConfig['goldenRecordField'] ?? 'goldenRecord'),
-						(string)($survivorshipConfig['provenanceField'] ?? 'attributeProvenance'),
-					],
+					self::machineryCandidates(config: $config, survivorshipConfig: $survivorshipConfig),
 					static fn (string $field): bool => ($field !== '')
 				)
 			)
 		);
 	}//end machineryFields()
+
+	/**
+	 * Every field the engine writes, as configured; an unconfigured one is ''.
+	 *
+	 * @param array<string, mixed> $config             The `x-openregister-merge` block.
+	 * @param array<string, mixed> $survivorshipConfig The `x-openregister-survivorship` block.
+	 *
+	 * @return array<int, string> The fields, possibly repeated or empty.
+	 */
+	private static function machineryCandidates(array $config, array $survivorshipConfig): array {
+		return [
+			// IDENTITY IS NOT A CHOICE, and this is not theoretical:
+			// `ObjectEntity::getObject()` prepends `id => uuid` to
+			// EVERY payload it returns, so without this the preview
+			// asked a reviewer which record's identity should
+			// survive, and every decision map that sensibly ignored
+			// the question was refused as incomplete. The survivor's
+			// identity is decided by which object is `into`.
+			'id',
+			'uuid',
+			'@self',
+			(string)($config['statusField'] ?? self::DEFAULT_STATUS_FIELD),
+			(string)($config['sourceLinkField'] ?? ''),
+			(string)($survivorshipConfig['sourceLinkField'] ?? ''),
+			(string)($survivorshipConfig['goldenRecordField'] ?? 'goldenRecord'),
+			(string)($survivorshipConfig['provenanceField'] ?? 'attributeProvenance'),
+		];
+	}//end machineryCandidates()
 
 	/**
 	 * Refuse a decision map that does not describe the preview it claims to
@@ -1887,24 +2077,37 @@ class MergeService implements ObjectMergerInterface {
 	 * @spec openspec/specs/mdm-merge/spec.md#requirement-a-merge-preview-offers-the-choice-per-property-and-execution-applies-the-choice-req-dmd-001
 	 */
 	private function refuseMismatchedDecisions(array $choices, MergeDecision $decision): void {
-		$unknown = array_values(array_diff(array_keys($decision->decisions), array_keys($choices)));
-		if (count($unknown) > 0) {
-			sort($unknown, SORT_STRING);
-			throw new MergeDecisionException(
-				message: 'The decision map names properties this merge does not offer: ' . implode(', ', $unknown) . '.',
-				properties: $unknown
-			);
+		self::refuseProperties(
+			properties: array_values(array_diff(array_keys($decision->decisions), array_keys($choices))),
+			problem: 'The decision map names properties this merge does not offer: '
+		);
+		self::refuseProperties(
+			properties: array_values(array_diff(array_keys($choices), array_keys($decision->decisions))),
+			problem: 'The decision map omits properties this merge offers: '
+		);
+	}//end refuseMismatchedDecisions()
+
+	/**
+	 * Refuse the decision map when it disagrees with the preview on any property, naming them sorted.
+	 *
+	 * @param array<int, string> $properties The properties it disagrees on.
+	 * @param string             $problem    The message, up to the list of properties.
+	 *
+	 * @return void
+	 *
+	 * @throws MergeDecisionException When there is any such property.
+	 */
+	private static function refuseProperties(array $properties, string $problem): void {
+		if (count($properties) === 0) {
+			return;
 		}
 
-		$missing = array_values(array_diff(array_keys($choices), array_keys($decision->decisions)));
-		if (count($missing) > 0) {
-			sort($missing, SORT_STRING);
-			throw new MergeDecisionException(
-				message: 'The decision map omits properties this merge offers: ' . implode(', ', $missing) . '.',
-				properties: $missing
-			);
-		}
-	}//end refuseMismatchedDecisions()
+		sort($properties, SORT_STRING);
+		throw new MergeDecisionException(
+			message: $problem . implode(', ', $properties) . '.',
+			properties: $properties
+		);
+	}//end refuseProperties()
 
 	/**
 	 * Turn a decision map that describes the preview into resolver overrides.

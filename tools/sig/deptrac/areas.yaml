@@ -4240,6 +4240,8 @@ deptrac:
         - type: directory
           value: 'lib/Service/Form/JourneyStepCommit[.]php$'
         - type: directory
+          value: 'lib/Service/Form/JourneyStepContext[.]php$'
+        - type: directory
           value: 'lib/Service/Form/JourneyStepInput[.]php$'
         - type: directory
           value: 'lib/Service/Form/MappedField[.]php$'
@@ -5110,7 +5112,11 @@ deptrac:
         - type: directory
           value: 'lib/Service/Import/BaseSetReaderInterface[.]php$'
         - type: directory
+          value: 'lib/Service/Import/BaseStagedImport[.]php$'
+        - type: directory
           value: 'lib/Service/Import/BaseTable[.]php$'
+        - type: directory
+          value: 'lib/Service/Import/BaseTableStep[.]php$'
         - type: directory
           value: 'lib/Service/Import/BaseViewNames[.]php$'
         - type: directory
@@ -5739,6 +5745,8 @@ deptrac:
           value: 'lib/Service/Rbac/AuditRowWriter[.]php$'
         - type: directory
           value: 'lib/Service/Retention/ExpiredObjectSweeper[.]php$'
+        - type: directory
+          value: 'lib/Service/Retention/ExpiredTableSweep[.]php$'
         - type: directory
           value: 'lib/Service/Schemas/ArchivalDeclarationValidators[.]php$'
         - type: directory

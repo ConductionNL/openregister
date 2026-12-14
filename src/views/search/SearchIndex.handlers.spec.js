@@ -209,6 +209,17 @@ describe('SearchIndex list handlers', () => {
 		expect(mockObjectStore.refetchSearchCollection).toHaveBeenCalledTimes(4)
 	})
 
+	it('applies a column-header filter beside the filters already set, and clears it again', () => {
+		mockObjectStore.searchParams = { register: 1, schema: 2, filters: { wijk: ['centrum'] } }
+		methodCall('handleColumnFilter', {}, { key: 'status', values: ['open'] })
+		expect(mockObjectStore.updateSearchParams).toHaveBeenLastCalledWith({ filters: { wijk: ['centrum'], status: ['open'] } })
+
+		mockObjectStore.searchParams = { register: 1, schema: 2, filters: { wijk: ['centrum'], status: ['open'] } }
+		methodCall('handleColumnFilter', {}, { key: 'status', values: [] })
+		expect(mockObjectStore.updateSearchParams).toHaveBeenLastCalledWith({ filters: { wijk: ['centrum'] } })
+		expect(mockObjectStore.refetchSearchCollection).toHaveBeenCalledTimes(2)
+	})
+
 	it('applies a personal lens to the search from the first page', () => {
 		methodCall('handleLensChange', { personalLenses: ['watching', 'recent', 'unread'] }, 1)
 		expect(mockObjectStore.updateSearchParams).toHaveBeenCalledWith({ _page: 1, _watching: true, _recent: null, _unread: null })
