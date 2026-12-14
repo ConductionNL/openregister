@@ -277,6 +277,35 @@ class ErrorMessageTranslationMiddleware extends Middleware {
 		'Case-plan evaluation of object %s did not settle within %s passes (MAX_CASCADE_DEPTH); '
 			.'the plan was rolled back to its state before evaluation.',
 		'_cursor pages by UUID and cannot be combined with %s',
+		'"%s" is referenced from more than %s places. Merge it with a bulk job instead.',
+		'This merge touches properties you may not read: %s.',
+		'A decision must name "from" or "into"; these did not: %s.',
+		'The decision map names properties this merge does not offer: %s.',
+		'The decision map omits properties this merge offers: %s.',
+		'Object "%s" was not found.',
+		'This flow already belongs to "%s". Adoption is not a takeover.',
+		'Only "%s" or an administrator may answer a request to act as them; "%s" may not.',
+		'Only "%s" or an administrator may withdraw a grant over them.',
+		'no draft set "%s"',
+		'draft set "%s" holds no pending value to approve',
+		'this instance requires an approver other than the author, and "%s" wrote this set',
+		'No installed app offers the seed "%s".',
+		'deployment "%s" changed no value, so there is nothing to restore',
+		'no deployment "%s"',
+		'draft set "%s" would change nothing',
+		'"%s" already follows the bundle "%s"; unbind it before binding it to "%s"',
+		'this instance requires an approver other than the author, and "%s" is both',
+		'Schema not found: %s',
+		"Invalid linked entity type '%s'. Valid types: %s",
+		'This import is in state "%s". Only a completed preview can be committed.',
+		'Run #%s has already been rolled back.',
+		'An active run (#%s) already exists for schema %s.',
+		'An object with identifier "%s" already exists.',
+		"This object matches %s existing object(s) on the schema's duplicate rules and cannot be created.",
+		'The identifier "%s" is held by a deleted object. Restore it, or destroy it from the trash to free the identifier; a claim that must be taken again is deleted with permanent: true.',
+		\OCA\OpenRegister\Exception\ObjectStateMarker::ARCHIVED_TEMPLATE,
+		\OCA\OpenRegister\Exception\ObjectStateMarker::FROZEN_ON_STATE_TEMPLATE,
+		\OCA\OpenRegister\Exception\ObjectStateMarker::FROZEN_TEMPLATE,
 		...self::LOCATED_TEMPLATES,
 	];
 
@@ -493,6 +522,10 @@ class ErrorMessageTranslationMiddleware extends Middleware {
 	 */
 	private function translatedSentence(int|string $key, string $sentence): string {
 		if (in_array($key, self::MESSAGE_MEMBERS, true) === true) {
+			if (self::isMachineCode(member: (string)$key, value: $sentence) === true) {
+				return $sentence;
+			}
+
 			return $this->translated(message: $sentence);
 		}
 
@@ -508,13 +541,29 @@ class ErrorMessageTranslationMiddleware extends Middleware {
 	 */
 	private function translatedFinding(array $finding): array {
 		foreach (self::MESSAGE_MEMBERS as $member) {
-			if (is_string($finding[$member] ?? null) === true) {
+			if (is_string($finding[$member] ?? null) === true && self::isMachineCode(member: $member, value: $finding[$member]) === false) {
 				$finding[$member] = $this->translated(message: $finding[$member]);
 			}
 		}
 
 		return $finding;
 	}//end translatedFinding()
+
+	/**
+	 * Whether an `error` member carries a machine code (`unknown`, `four-eyes`, `not-locked`) rather than a sentence.
+	 *
+	 * A code is what a client branches on, so it stays as written even when the catalogue happens to hold the same
+	 * word: DeploymentRefusedException answers `{"error": "unknown", "message": "..."}`, and translating the code
+	 * turned a Dutch caller's 404 into `{"error": "onbekend"}` (#1904).
+	 *
+	 * @param string $member The message member.
+	 * @param string $value  Its value.
+	 *
+	 * @return bool True for an all-lower-case code in `error`.
+	 */
+	private static function isMachineCode(string $member, string $value): bool {
+		return $member === 'error' && preg_match('/^[a-z0-9]+(?:[_-][a-z0-9]+)*$/', $value) === 1;
+	}//end isMachineCode()
 
 	/**
 	 * The summary a guard joins from its findings ("property: message." each, space-separated), or null.

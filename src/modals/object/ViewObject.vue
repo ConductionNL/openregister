@@ -1146,6 +1146,11 @@ const BLANK_VALUES = {
  * @return {unknown}
  */
 function blankValueFor(property) {
+	// A geometry not drawn yet is null, not `{}`: the server refuses an empty
+	// object as an invalid geometry (geo-metadata-kaart, REQ-GEOMAP-001).
+	if (editorFor(property) === 'geometry') {
+		return null
+	}
 	return Object.hasOwn(BLANK_VALUES, property.type)
 		? BLANK_VALUES[property.type]()
 		: null
@@ -3023,13 +3028,19 @@ export default {
 		/**
 		 * Start editing a property inline when its type allows it (same as
 		 * EditObject.vue); free-form properties outside the schema always can.
+		 * A `geo:*` property is an object, but has its own editor (the
+		 * geometry editor), so it is edited inline too.
 		 *
 		 * @param {string} key The property
-		 * @spec exclude UI plumbing — inline edit selection
+		 * @spec openspec/specs/geo-metadata-kaart/spec.md#requirement-req-geomap-001-a-geometry-is-validated-on-save
 		 */
 		editInline(key) {
 			const schemaProperty = this.currentSchema?.properties?.[key]
-			if (!schemaProperty || INLINE_TYPES.includes(schemaProperty.type)) {
+			if (
+				!schemaProperty
+				|| INLINE_TYPES.includes(schemaProperty.type)
+				|| editorFor(schemaProperty, this.registerLanguages) === 'geometry'
+			) {
 				this.selectProperty(key)
 				return
 			}
