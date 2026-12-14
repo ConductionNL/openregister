@@ -1,1 +1,1 @@
-2026-12-14T01:12:29Z cc-5 planninq#1614 merged: kanban-board column-management + delete-column-with-tasks (2 scenarios, mutation-checked); rest of planninq untagged scenarios are API-only or need dossiq
+2026-12-14T03:20:30Z cx-3 PR planninq#1617 1 scenario (render-the-dashboard-page), MERGE PLEASE queued
