@@ -4194,4 +4194,47 @@ class ErrorMessageTranslationMiddlewareTest extends TestCase {
 		}
 	}//end testTheChangeNoticeAndLoadSheddingRefusalsAreTranslatedEverywhere()
 
+	/**
+	 * The lifecycle transition refusals (404 without a schema or lifecycle, 422 for an undeclared or disallowed
+	 * transition) read in the Dutch catalogue's words with their values in place, and each is translated in every
+	 * backend locale but English (#1904).
+	 *
+	 * @return void
+	 */
+	public function testTheLifecycleTransitionRefusalsAreTranslatedEverywhere(): void {
+		$nl   = json_decode((string)file_get_contents(__DIR__ . '/../../../l10n/nl.json'), true)['translations'];
+		$l10n = $this->createMock(IL10N::class);
+		$l10n->method('t')->willReturnCallback(
+			static fn (string $text, array $parameters=[]): string => vsprintf(($nl[$text] ?? $text), $parameters)
+		);
+		$middleware = new ErrorMessageTranslationMiddleware(l10n: $l10n);
+
+		$cases = [
+			['Object schema could not be resolved.', [], 404],
+			['Schema "%s" does not declare x-openregister-lifecycle.', ['zaak'], 404],
+			['Transition "%s" is not declared on this schema.', ['close'], 422],
+			['Transition "%s" is not allowed from current state "%s".', ['close', 'draft'], 422],
+			['Transition "%s" is not allowed from the current state.', ['close'], 422],
+		];
+		foreach ($cases as [$key, $values, $status]) {
+			$sent = vsprintf($key, $values);
+			$out  = $middleware->afterController(null, 'x', new JSONResponse(['error' => $sent], $status));
+			$this->assertSame(vsprintf($nl[$key], $values), $out->getData()['error'], $key);
+			$this->assertNotSame($sent, $out->getData()['error'], $key);
+		}
+
+		$files = glob(__DIR__ . '/../../../l10n/*.json');
+		$this->assertCount(37, $files);
+		foreach (array_column($cases, 0) as $key) {
+			foreach ($files as $file) {
+				$translations = json_decode((string)file_get_contents($file), true)['translations'];
+				$this->assertArrayHasKey($key, $translations, basename($file));
+				if (basename($file) !== 'en.json') {
+					$this->assertNotSame($key, $translations[$key], basename($file));
+					$this->assertSame(substr_count($key, '%s'), substr_count($translations[$key], '%s'), basename($file));
+				}
+			}
+		}
+	}//end testTheLifecycleTransitionRefusalsAreTranslatedEverywhere()
+
 }//end class
