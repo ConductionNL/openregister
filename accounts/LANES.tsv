@@ -157,3 +157,4 @@ build-planninq	20	app-lanes/prompts/build-lane.md	LANE=build-planninq REPO=plann
 build-versioniq	20	app-lanes/prompts/build-lane.md	LANE=build-versioniq REPO=versioniq	any
 or-phpunit-memory	10	app-lanes/prompts/or-phpunit-memory.md	LANE=or-phpunit-memory	opus
 WSP4	10	app-lanes/prompts/WSP4.md	LANE=WSP4	opus
+modularity-cycle-core-processes	25	app-lanes/prompts/modularity-cycle-core-processes.md	LANE=modularity-cycle-core-processes (one PR, base main)
