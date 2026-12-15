@@ -1166,3 +1166,7 @@
 2026-12-15T09:45:40Z cb-8 end env-portal-tickets-r3 Hoort bij portal half: portaliq#4613, pipelinq#5266 updated
 2026-12-15T09:46:06Z cb-3 start
 2026-12-15T09:48:41Z cb-3 end main-green-integriq integriq#4858 gate-101 demo data, MERGE PLEASE
+2026-12-15T09:46:18Z cb-7 end estimator-fit step1 control ok, step2 partial (cloud/estimator-fit); run end
+2026-12-15T09:47:12Z cb-7 end merge-a queue clean
+2026-12-15T09:47:12Z cb-7 end run (3 lanes: main-green-versioniq versioniq#1087-#1096, estimator-fit step1+partial step2 on cloud/estimator-fit, merge-a clean)
+2026-12-15T09:48:29Z cb-8 end env-portal-tickets-r3 Hoort bij agreement row: pipelinq#5266, portaliq#4613
