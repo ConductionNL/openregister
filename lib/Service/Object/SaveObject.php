@@ -3766,22 +3766,11 @@ class SaveObject implements SaveObjectInterface {
 
 		// If not persisting, return the prepared object. A dry run says what the write would have been.
 		if ($call->flags->persist === false) {
-			if ($this->previewing === true) {
-				$this->lastSaveOutcome = 'created';
-			}
-
-			return $preparedObject;
+			return $this->unsavedCreation(preparedObject: $preparedObject);
 		}
 
 		// Save the object to database FIRST (so it gets an ID).
-		\OCA\OpenRegister\Service\WritePhaseProbe::mark('sv:pre-insert');
-		$savedEntity = $this->unifiedObjectMapper->insert(
-			entity: $preparedObject,
-			register: $call->register,
-			schema: $call->schema,
-			failIfExists: $call->flags->failIfExists
-		);
-		\OCA\OpenRegister\Service\WritePhaseProbe::mark('sv:INSERT');
+		$savedEntity = $this->insertCreated(call: $call, preparedObject: $preparedObject);
 
 		// Capture the MAPPER's verdict for this row NOW: file-property processing
 		// and inverse-relation maintenance below write OTHER objects, after which
@@ -3797,13 +3786,7 @@ class SaveObject implements SaveObjectInterface {
 
 		$this->auditCreation(call: $call, savedEntity: $savedEntity, writeAction: $mapperWriteAction);
 
-		// Bidirectional relations. Skipped in silent mode (cascaded sub-objects):
-		// the parent handles the relationship, and cascadeSingleObject already set
-		// the inversedBy property before saving.
-		if ($call->flags->silent === false) {
-			$this->inverseRelations()->update(saved: $savedEntity, write: new InverseRelationWrite(register: $call->register, schema: $call->schema));
-			\OCA\OpenRegister\Service\WritePhaseProbe::mark('sv:INVERSE-RELATIONS');
-		}
+		$this->updateInverseRelationsOfCreated(call: $call, savedEntity: $savedEntity);
 
 		// Published last, from the verdict captured right after THIS row's insert,
 		// so the cascade and inverse-relation saves above cannot be mistaken for it.
@@ -3814,6 +3797,67 @@ class SaveObject implements SaveObjectInterface {
 
 		return $savedEntity;
 	}//end handleObjectCreation()
+
+	/**
+	 * A create that is not persisted: the prepared object, and on a dry run the outcome it would have had.
+	 *
+	 * @param ObjectEntity $preparedObject The prepared, unsaved object.
+	 *
+	 * @return ObjectEntity The same object.
+	 */
+	private function unsavedCreation(ObjectEntity $preparedObject): ObjectEntity {
+		if ($this->previewing === true) {
+			$this->lastSaveOutcome = 'created';
+		}
+
+		return $preparedObject;
+	}//end unsavedCreation()
+
+	/**
+	 * Insert a prepared new object.
+	 *
+	 * @param ObjectSaveCall $call           The save call.
+	 * @param ObjectEntity   $preparedObject The prepared object.
+	 *
+	 * @return ObjectEntity The inserted object, with its id.
+	 *
+	 * @SuppressWarnings(PHPMD.StaticAccess) WritePhaseProbe is a process-wide diagnostics probe, a no-op unless armed.
+	 */
+	private function insertCreated(ObjectSaveCall $call, ObjectEntity $preparedObject): ObjectEntity {
+		\OCA\OpenRegister\Service\WritePhaseProbe::mark('sv:pre-insert');
+		$savedEntity = $this->unifiedObjectMapper->insert(
+			entity: $preparedObject,
+			register: $call->register,
+			schema: $call->schema,
+			failIfExists: $call->flags->failIfExists
+		);
+		\OCA\OpenRegister\Service\WritePhaseProbe::mark('sv:INSERT');
+
+		return $savedEntity;
+	}//end insertCreated()
+
+	/**
+	 * Maintain the bidirectional relations of a created object.
+	 *
+	 * Skipped in silent mode (cascaded sub-objects): the parent handles the
+	 * relationship, and cascadeSingleObject already set the inversedBy property
+	 * before saving.
+	 *
+	 * @param ObjectSaveCall $call        The save call.
+	 * @param ObjectEntity   $savedEntity The created object.
+	 *
+	 * @return void
+	 *
+	 * @SuppressWarnings(PHPMD.StaticAccess) WritePhaseProbe is a process-wide diagnostics probe, a no-op unless armed.
+	 */
+	private function updateInverseRelationsOfCreated(ObjectSaveCall $call, ObjectEntity $savedEntity): void {
+		if ($call->flags->silent === true) {
+			return;
+		}
+
+		$this->inverseRelations()->update(saved: $savedEntity, write: new InverseRelationWrite(register: $call->register, schema: $call->schema));
+		\OCA\OpenRegister\Service\WritePhaseProbe::mark('sv:INVERSE-RELATIONS');
+	}//end updateInverseRelationsOfCreated()
 
 	/**
 	 * A new object entity for a create, prepared and with its archival metadata, not yet persisted.
