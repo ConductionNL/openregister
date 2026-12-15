@@ -895,3 +895,5 @@
 2026-12-15T00:47:04Z cb-3 end main-green-integriq still waiting on #4847/#4853/#4854 merge
 2026-12-15T00:49:59Z cb-8 start merge-c
 2026-12-15T00:52:15Z cb-8 end merge-c VERIFIED humaniq#1556 shillinq#3884
+2026-12-15T00:52:56Z cb-8 main-green-decidiq still waiting on #3030-#3034
+2026-12-15T00:53:02Z cb-8 end run: env-portal-data-r5 portaliq#4579 (merged), merge-b, merge-c VERIFIED humaniq#1556 shillinq#3884

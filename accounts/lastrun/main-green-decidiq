@@ -1,1 +1,1 @@
-2026-12-14T22:51:36Z cc-8 decidiq lint exits 0 on main; PRs 3030-3034 await merge; phpmd breakdown 89 (43 coupling) in queue
+2026-12-15T00:52:56Z cb-8 checked: #3030-#3034 still open/blocked, main still red (phpcs, phpmd, psalm, PHPUnit, Newman, schema-l10n); nothing to do until they land
