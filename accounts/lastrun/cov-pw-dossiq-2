@@ -1,1 +1,1 @@
-2026-12-15T18:55:55Z cb-2 dossiq#feature/test-coverage b695c609 merged: set-a-due-date-on-a-task (2 tests, mutation-checked); delete-a-task has no UI, number scenario needs engine number
+2026-12-15T21:12:14Z cb-4 dossiq feature/test-coverage df79d046 merged: DASH-032c covered + spec amended, DASH-032d excluded; progress strip blocked on nc-vue reachedField
