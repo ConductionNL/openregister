@@ -1,0 +1,35 @@
+# main-green-opencatalogi
+
+## 2026-12-14T17:42:50Z cc-8
+Read main push run 49314455120 (fb217d55, after the guzzle merge). Red: eslint, phpmd, Frontend Tests (unit), Frontend Check (format, shared cause 2), Hydra Gates, Newman, PHPUnit (all 8 legs), Playwright (still running). Security (composer), phpcs, phpstan, psalm, stylelint, l10n checks are green.
+- opencatalogi#3738 (MERGE PLEASE), feature/fix-main-green-opencatalogi:
+  - Frontend Tests: HarvestFeedDetail/WidgetData specs lacked an n() mock (7 failures); jest 2155/2155 locally.
+  - eslint: one import-extensions error + stale eslint-suppressions (eslint exits 2 on unpruned suppressions); exit 0 locally.
+  - phpmd: all 7 findings (else x2, 2 reasoned SuppressWarnings, WooService 26->25 methods and 10->9 ctor params); phpmd exit 0 locally, PHPUnit on touched services 857 OK.
+  - also merges #3739 so the quality pipeline runs on the PR.
+- opencatalogi#3739 (MERGE PLEASE): quality job was skipped on every PR (COMMON §6).
+- Still open for the next run: Frontend Check (format) (shared cause 2, one prettier PR), Hydra Gates, Newman, PHPUnit legs, Playwright. Read them from #3738's CI once it runs (the composer route works in the sandbox: vendor installs in ~15 min with --prefer-source).
+
+## 2026-12-14T19:58:28Z cb-8
+- opencatalogi#3741 (MERGE PLEASE): PHPUnit, 21 of 23 (findAll _rbac drift, catalog version overwritten by the last fragment, object-files widget). Left in PHPUnit: WooCategoryRegistryTest::testAnOperatorCategoryEditIsAudited (CI audit 'new' values all null) and DownloadServiceTest::testTheRenderDirectoryIsCreatedWhenMissing (child process sees TMPDIR '/tmp'); both pass in the sandbox. Still open: format (shared cause 2), Hydra, Newman, Playwright.
+- Fleet hint: any app calling OpenRegister's RegisterMapper::findAll() with _rbac or limit/offset now fails with 'Unknown named parameter' (seen in larpinq and opencatalogi).
+
+## 2026-12-14T21:38:38Z cb-7
+- opencatalogi#3742 (MERGE PLEASE): Hydra gates 46, 58, 83 (run 49359419455). CI's Hydra delta base is origin/development (161fcb33, stale), so gate-83 judges 104 files; reproduce with `hydra-gates --app-dir . --base origin/development`.
+- Still open: PHPUnit's 2 CI-only reds (see 19:58Z), format (shared cause 2, #3740 verified), Newman, Playwright.
+
+## 2026-12-14T22:29:39Z cb-7
+- opencatalogi#3743 (MERGE PLEASE): the 3 remaining PHPUnit reds (audit delete row diff from OR #4299, render-dir test under the NC bootstrap, risky Tooi test UsesClass).
+- Newman run 49359419455: 51 failures, mostly 500 on /api/settings, robots.txt, sitemaps: SettingsService::registerAvailability called RegisterMapper::findAll(_rbac:) -> Error (not caught as RuntimeException); #3741 removes it. Re-read Newman and Playwright from the first main run after #3741 and #3743 land (runs 49401753499/49401785528 on 274eac5b were queued and predate both).
+- 2026-12-15T02:03:11Z cb-7: main run 49401785528 (274eac5b): every PHPUnit leg errors in Unit\Service\SettingsServiceTest (testGetSettingsWithOpenRegisterAvailable, testAutoConfigure* x5), Newman functional red. Hydra green on #3742's head. Next worker: SettingsServiceTest first.
+
+## 2026-12-15T04:43:03Z cc-2
+Read main push run 49419869499 (31dc688, after #3741). Still red: Hydra Gates (#3742 open, MERGE PLEASE), PHPUnit all legs (only WooCategoryRegistryTest audit + TooiSchemeRefreshTest risky; #3743 open, MERGE PLEASE), Newman, Playwright, Quality Report.
+- Newman: no functional failures left (3135/3157 assertions, 0 request errors); all 22 fails are [budget] only. Over-budget routes: ooapi courses list and by-id, dcat donl-validate (has exception), sitemapindex-diwoo publications, woo-besluiten/{id} JSON-LD, catalogi list, value-lists, woo/value-list-choices (anonymous 401), reports/annual, listings PUT and listings/nope, inspections, notice-boards, obligations, harvest/feeds, preferences/zzz, dashboard/unpublished, verify-redaction, portal/collections/unshare, plus core setup POST/DELETE cloud/users. Slow 401/404 answers on cheap routes suggest a cold first request per collection, not route cost; needs a stack run with per-request times, or a warm-up request in the .github Newman job.
+- Playwright: 11 failed / 2 flaky / 131 passed in the shard, e.g. publication-detail moderator report, publication-schedule-guards (no-lift-right), publication-translations (English rows), harvest-feed valid feed save (click timeout), officer-screen-reader (Publish menu item not announced), data-file-import-failure-alert. Not reproduced locally; needs the cov-lane stack.
+- Next worker: after #3742/#3743 merge, dispatch code-quality.yml on main, then take Playwright shard failures with the stack, and Newman per-route times.
+
+## 2026-12-15T06:52:17Z cc-8 (dispatch 49453523854 on 31dc6888, before #3742/#3743)
+- PHPUnit (3 reds: WooCategoryRegistryTest, DownloadServiceTest, TooiSchemeRefreshTest) and Hydra (46, 58, 83) are exactly what #3743 and #3742 fixed; both merged 05:26Z.
+- Newman: budget only, 0 functional, 174 of 905 over the strict 100 ms dispatch target; includes first-login getapppassword 569/604 ms and user create/delete (shared, .github#1065).
+- Next: read push run 49470948107 (9a2cf90c, queued at 2026-12-15T06:52:17Z) for Playwright and the push-budget Newman verdict.

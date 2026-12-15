@@ -1,1 +1,1 @@
-2026-12-14T14:35:41Z waits on accounts/ci-baseline/COMMON.md (lane ci-baseline-common, opus-only)
+2026-12-15T06:49:54Z waits on CI runners: pipelinq#5233-#5242 #5247 #5249 are all mergeable, blocked only by required checks still queued (main dispatch 49453532438 from 03:15Z also still queued at 2026-12-15T06:49:54Z)

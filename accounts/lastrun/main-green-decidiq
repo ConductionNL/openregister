@@ -1,0 +1,1 @@
+2026-12-15T05:34:35Z cb-8 opened decidiq#3042 (PHPUnit bootstrap: Doctrine stubs loaded before base.php shadowed real dbal; 6 errors in every leg; pure-unit suite 6761 OK locally); MERGE PLEASE queued; left: phpmd, Hydra, Newman, psalm/phpcs/schema-l10n via #3030-3033

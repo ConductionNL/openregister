@@ -1,1 +1,1 @@
-2026-12-14T15:00:12Z cb-5 dossiq-d1: no new work (recheck)
+2026-12-15T06:57:30Z cc-4 sonnet: gaps 1 (custody from<=until, test exists) and 2 (externalApplication disables acts) already in main; gaps 3-5 are UI work needing the live stack, not started

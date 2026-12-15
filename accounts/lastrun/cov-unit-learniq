@@ -1,1 +1,1 @@
-2026-12-14T10:49:06Z cb-3 learniq#3407 OccupyingSubjectChoices + UploadedPackage tests merged into feature/test-coverage; by name only ParticipantSitePages (313 lines, partial) is left besides interfaces and the EnrolmentForecastRun data holder
+2026-12-15T06:33:22Z ag-1 learniq#3434 merged to feature/test-coverage: PaperQuery + RowValues tests (9 cases, mutation-checked); remaining untested are mostly DTOs/contract bindings

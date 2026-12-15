@@ -1,1 +1,1 @@
-2026-12-14T11:50:04Z cc-2 3 e2e scenarios in advisories.spec.ts (versioniq#1053, #1054 merged into feature/test-coverage), mutation-checked; most other security-advisory-correlation scenarios need the forge fixture (not runnable in sandbox)
+2026-12-15T02:46:37Z cb-2 1 scenario covered (versioniq PR 1077 merged into feature/test-coverage); most remaining pat/release specs need the forge fixture (docker), not available in sandbox

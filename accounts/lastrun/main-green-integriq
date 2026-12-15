@@ -1,1 +1,1 @@
-2026-12-14T15:15:47Z cc-4 PR integriq#4847 (phpcs 26 errors); phpstan/psalm/phpmd remain
+2026-12-15T05:41:02Z cb-2 main-green-integriq open PRs cover phpcs/phpmd/phpunit; hydra-gate findings noted, none fixed

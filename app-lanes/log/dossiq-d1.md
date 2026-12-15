@@ -67,3 +67,5 @@
 - 2026-12-14T11:20:59Z HALTED (dossiq-d1, dany): APP-LANE-START HALT still in force. No unpushed work, no leases held. [skip ci]
 - 2026-12-14T12:21:06Z HALTED (dossiq-d1, dany): APP-LANE-START HALT still in force. No unpushed work, no leases held. [skip ci]
 - 2026-12-14T14:21:12Z HALTED (dossiq-d1, dany): APP-LANE-START HALT still in force. No unpushed work, no leases held. [skip ci]
+- 2026-12-14T15:21:14Z HALTED (dossiq-d1, dany): APP-LANE-START HALT still in force. No unpushed work, no leases held.
+- 2026-12-14T16:21:06Z HALTED (dossiq-d1, dany): APP-LANE-START HALT still in force. No unpushed work, no leases held.

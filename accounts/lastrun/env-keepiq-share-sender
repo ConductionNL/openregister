@@ -1,1 +1,1 @@
-2026-12-14T14:47:23Z cb-7 task 1.1 done @2d2a37b; NEXT 1.2 (needs audit read + recipient events, see queue line)
+2026-12-15T05:36:44Z cb-7 keepiq feature/keepiq-share-sender @15e69514: createLinkShare takes the dialog's choices (passphrase encrypts, never sent; sentChoices forwards expiry/delivery/recipient/environment/note; store spec +3, vitest 2905 pass, 2 fail = code-quality-promotion.spec.js workflow tests, untouched). NEXT 2.1: src/dialogs/ShareLinkDialog.vue itself + strings in all 37 locales, then 2.3, 3.x, PR

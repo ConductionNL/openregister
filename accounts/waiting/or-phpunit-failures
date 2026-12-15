@@ -1,1 +1,1 @@
-2026-12-14T13:29:04Z cc-7 run 49253091937 was CANCELLED (12:20Z, superseded); no completed code-quality run on main since the fixes: 49269708579 (dispatch 10:53Z, queued), 49279684310 (push, queued), 49284973043 (push 3a281f58, pending). Read the first of these once it completes; no new dispatch
+2026-12-14T18:57:16Z code-quality run 49269708579 (dispatch) on main to complete: still queued (cc-7 2026-12-14T18:57:16Z)

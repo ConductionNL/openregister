@@ -1,0 +1,42 @@
+2026-12-15T05:25:48Z ag-1 start
+2026-12-15T05:26:22Z ag-1 end dossiq-d1 scope empty
+2026-12-15T05:30:08Z ag-1 end cov-unit-learniq learniq#3432 merged
+2026-12-15T05:32:42Z ag-3 start
+2026-12-15T05:33:45Z ag-3 end main-green-thematiq waiting on merges
+2026-12-15T05:33:54Z ag-3 idle (all fix/build lanes blocked on merges or checked empty within the last hour)
+2026-12-15T05:46:18Z ag-4 start
+2026-12-15T05:47:07Z ag-5 start
+2026-12-15T05:47:07Z ag-4 end main-green-keepiq no-op, waiting on merges
+2026-12-15T05:47:16Z ag-4 idle (all 10/20-band lanes checked by others, nothing actionable)
+2026-12-15T05:47:44Z ag-5 idle (10-band lanes rechecked by others in last hours, inputs unchanged; remaining lanes leased/waiting on merges)
+2026-12-15T05:49:56Z ag-2 start
+2026-12-15T05:54:51Z ag-6 start
+2026-12-15T05:55:21Z ag-6 end integriq-n1 no change (list already on main)
+2026-12-15T05:55:37Z ag-6 end ovf-d1 looked only, no change; run ends
+2026-12-15T06:02:18Z ag-2 end lint-main-hermiq already green; done
+2026-12-15T06:03:22Z ag-2 end lint-main-decidiq already green; done
+2026-12-15T06:30:22Z ag-1 start
+2026-12-15T06:33:22Z ag-1 end cov-unit-learniq learniq#3434 merged (2 classes, 9 tests)
+2026-12-15T06:35:54Z ag-1 end cov-unit-openregister no untested logic classes left
+2026-12-15T06:33:51Z ag-7 start
+2026-12-15T06:34:21Z ag-8 start
+2026-12-15T06:37:25Z ag-2 start
+2026-12-15T06:37:46Z ag-2 end ovf-n1 nothing free, waiting file written
+2026-12-15T06:38:04Z ag-1 idle (only full-stack newman/playwright coverage lanes remain; left for workers with a stack budget)
+2026-12-15T06:38:04Z ag-3 start
+2026-12-15T06:38:01Z ag-2 idle (remaining priority-10 lanes all reported nothing free within the last 3h; no free band-20+ lane for sonnet)
+2026-12-15T06:38:55Z ag-3 end build-keepiq nothing buildable; no other free band lane for sonnet
+2026-12-15T06:40:13Z ag-4 start
+2026-12-15T06:41:00Z ag-4 end cov-pw-pipelinq-3 blocked: /opt/nextcloud-34 missing, download.nextcloud.com 403 in env env_019SSJUysNgTxqYoFhLBzNSK
+2026-12-15T06:48:00Z ag-5 start
+2026-12-15T06:48:28Z ag-5 end integriq-d1 rechecked, nothing buildable; fix-hex-fade still waits on design-system#1522
+2026-12-15T06:51:04Z ag-7 end env-officeeu-concept-r1 workspace-demo#331 + launchpad#4398, finished
+2026-12-15T06:54:51Z ag-7 end env-portal-tickets-r3 portaliq#4595 head button; left term words, Hoort bij, render
+2026-12-15T06:55:39Z ag-6 start
+2026-12-15T06:56:57Z ag-6 end main-green-dossiq dossiq#9980 PHPUnit @uses fix
+2026-12-15T06:56:23Z ag-7 end env-portal-tickets-r3 portaliq#4595 #4596; left Hoort bij, Volgers, render
+2026-12-15T06:56:55Z ag-8 end env-portal-pages-r3 portaliq#4597 reinstall fills portal logo
+2026-12-15T06:57:30Z ag-6 end integriq-n1 no change
+2026-12-15T06:58:22Z ag-8 end env-portal-tickets-r3 portaliq#4598 commonground tabs
+2026-12-15T06:59:45Z ag-8 end env-commercial-pipelinq pipelinq#5260 lostReason schema; run end (portaliq#4597, #4598, pipelinq#5260)
+2026-12-15T07:01:16Z ag-7 start

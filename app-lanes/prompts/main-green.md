@@ -9,3 +9,6 @@ Your args give LANE and REPO. Main's full code-quality run on REPO is red; promo
 3. Open a PR to main WITHOUT `[skip ci]` in the title or head commit, so the full CI runs on it, and write `MERGE PLEASE`; the coordinator merges it when CI is green. Several independent failures may go in separate PRs.
 4. When main's next full run is green (the coordinator dispatches one after your merge), say the lane is finished.
 Rules: accounts/WORKER.md and accounts/BRANCH-MODEL.md.
+
+## PR-only checks count too (14 Dec)
+Some workflows run only on pull requests (pull-request-lint-check.yaml = eslint over the whole repo as `lint-check`, exporter-e2e and others), so their red never shows on main but blocks every PR to main as 'new red'. Run them against main as well (e.g. `npm run lint` with the same config) and fix their errors on main like any other main red.

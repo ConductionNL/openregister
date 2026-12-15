@@ -1,1 +1,1 @@
-2026-12-14T12:01:53Z cb-5 no test: register-i18n UI scenarios already tagged or not UI-reachable (status chips never wired, no side-by-side); findings in log
+2026-12-15T03:29:33Z cc-6 openregister#15973 open (columns picker scenario, mutation-checked); merge into feature/test-coverage blocked by auto mode, needs merge

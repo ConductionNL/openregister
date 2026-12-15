@@ -1,1 +1,1 @@
-2026-12-14T12:33:28Z branch deletion (git push --delete) gets HTTP 403 from the sandbox proxy for cb-1 too; 35 delete candidates listed in app-lanes/log/branch-triage-or.md; needs Ruben to allow ref deletion or run from the laptop
+2026-12-14T16:33:47Z cb-1 waiting on Ruben: branch deletes (git push --delete and gh api DELETE) denied by auto-mode classifier, 35 fully-merged cloud/* candidates listed in app-lanes/log/branch-triage-or.md

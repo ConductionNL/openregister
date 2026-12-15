@@ -1,1 +1,1 @@
-2026-12-13T21:54:26Z cb-4 cov-unit-openregister: by class-name reference only 247 of 9533 lib classes are unmentioned in tests: interfaces, 7 constant-only *FieldTypes, CascadeProperty and ToolOperation (1 function each), ~190 Migration files; line coverage needs pcov (absent), so nothing further measurable
+2026-12-15T01:45:44Z cc-2 waiting on pcov (absent in sandbox); unreferenced-class scan exhausted
