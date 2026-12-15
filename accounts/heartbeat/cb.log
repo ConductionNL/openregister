@@ -989,3 +989,4 @@
 2026-12-15T04:13:46Z cb-7 start
 2026-12-15T04:14:56Z cb-7 end coordinator 3 decisions, health unchanged
 2026-12-15T04:20:59Z cb-8 start
+2026-12-15T04:25:21Z cb-8 end merge-c verified 7, fixed shillinq#3930
