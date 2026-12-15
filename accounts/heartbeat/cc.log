@@ -1147,3 +1147,4 @@
 2026-12-15T08:47:59Z cc-8 end env-demo-shared-infra workspace-demo#332, finished
 2026-12-15T08:48:54Z cc-3 start
 2026-12-15T08:49:41Z cc-3 end main-green-stackiq released unstarted (PRs still open)
+2026-12-15T08:49:57Z cc-3 idle (priority 10 lanes rechecked by others with no new input; stackiq waiting on PR merges; 50-band stack builds not started this short run)
