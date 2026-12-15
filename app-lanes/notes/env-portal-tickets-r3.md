@@ -52,3 +52,7 @@ portaliq#4535 (feature/fix-portal-tickets-r3, 893eae70): portal.blockLayout entr
 - pipelinq#5257 (stacked on #5255): ticket 'agreement' summary from slaStatus (no policy id, breach events, escalation level), listener in memory like handlerName; the SLA sweeper saves via saveObject so it stays fresh. Column 'Afspraak' render meter + ticket card.
 - portaliq#4593: generic render 'meter' (table + card). Merge before pipelinq#5257.
 - Left for the lane: the term words on the card ('Afspraak: oplossing binnen 2 dagen' from agreement.kind + duration, e.g. a fieldConfigs template or a meter label option), 'Hoort bij' (environment + contract links: needs a stackiq/contract relation on the ticket), 'Nummer' row, head button 'Zet op opgelost' (polish), and the render check. Note: #4586 and #4590 both add a 'detail' blockLayout entry for clientRequests on mijn-conduction (aside vs Details/fieldOrder); when both land, merge them into one entry.
+
+## Storingen en onderhoud (cc-8, 2026-12-15T07:40:36Z)
+- portaliq#4605: aside notes may carry a live public widget (blockNotes[].widget); mijn-commonground 'Storingen en onderhoud' shows nlOwnHealth summary. Planned maintenance as a live line needs a stackiq collection of planned windows (none exists); the note links to /mijn/stackiq/clientEnvironments meanwhile.
+- Left: measured 'Eerste antwoord' (Reactietijden deze maand: needs a pipelinq per-client monthly first-response figure), Hoort bij (environment + contract relation on the ticket), Volgers, render.

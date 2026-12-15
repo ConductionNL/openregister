@@ -50,6 +50,7 @@
 2026-12-15T07:33:21Z ag-2 end cov-unit-learniq 3 test classes merged (a34fd7a); NC download blocked, playwright lanes waiting
 2026-12-15T07:29:59Z ag-8 end merge-b verified 15 PRs, fixed portaliq#4600 spec
 2026-12-15T07:36:18Z ag-8 end env-keepiq-share-recipient PR keepiq#2253, finished
+2026-12-15T07:39:57Z ag-8 end env-launchpad-cloud-r1 round5 c/d/e PR launchpad#4399; (a) left
 2026-12-15T07:38:22Z ag-3 start
 2026-12-15T07:38:59Z ag-3 end live-n1 nothing buildable (sparql on hold)
 2026-12-15T07:38:59Z ag-3 idle (all other free lanes waiting/blocked: no NC stack, build waits on merges)
