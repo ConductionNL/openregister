@@ -1280,7 +1280,9 @@
 2026-12-15T14:01:27Z cb-5 end env-green-thematiq-phpunit thematiq#3446 stable35 risky-test fix; no further lane (fresh shell, ~14:20Z)
 2026-12-15T14:01:39Z cb-5 note: previous end line's '~14:20Z' is wrong, run ended 14:01Z after one lane; stopped early (shorter than the 45-minute rule)
 2026-12-15T14:06:55Z cb-6 start
+2026-12-15T14:22:34Z cb-6 end cov-pw-portaliq 3 scenarios covered (965->970 incl. branch), pushed to feature/test-coverage
 2026-12-15T14:14:10Z cb-7 start
 2026-12-15T14:14:35Z cb-7 end env-green-launchpad-frontend waiting on #4405/#4409 merge
 2026-12-15T14:21:07Z cb-8 start
 2026-12-15T14:21:58Z cb-8 end ovf-d1 nothing free
+2026-12-15T14:32:09Z cb-1 start
