@@ -1,1 +1,1 @@
-2026-12-15T14:48:39Z ag-5 stack blocked, no work done
+2026-12-15T20:07:05Z cc-4 shillinq#3958 merged to feature/test-coverage: 5 API tests (VAT lifecycle guards, mutation-checked). Stack recipe works: needs SHILLINQ_E2E_ALLOW_SHARED_INSTANCE=http://localhost:8080 and a PLAYWRIGHT_BROWSERS_PATH dir with chromium-1255 symlinks to /opt/pw-browsers chromium-1243. Submit needs SBR config (503). Next: more bookkeeping-vat-btw-filing scenarios
