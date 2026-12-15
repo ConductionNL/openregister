@@ -330,7 +330,7 @@ export default {
 
 			const merged = await this.run(draft, () => readDraft(this.target, draft.key))
 			if (merged !== undefined) {
-				this.comparisons = { ...this.comparisons, [draft.key]: compareRows(draft.changedFields, this.published, merged) }
+				this.comparisons = { ...this.comparisons, [draft.key]: compareRows(draft.changedFields, { published: this.published, merged }) }
 			}
 		},
 
@@ -344,7 +344,7 @@ export default {
 		 */
 		async promote(draft, force) {
 			this.conflicts = { ...this.conflicts, [draft.key]: null }
-			const saved = await this.run(draft, () => promoteDraft(this.target, draft.key, force)
+			const saved = await this.run(draft, () => promoteDraft(this.target, { key: draft.key, force })
 				.catch((err) => this.keepConflict(draft, err)))
 			if (saved !== undefined) {
 				this.drafts = this.drafts.filter((d) => d.key !== draft.key)

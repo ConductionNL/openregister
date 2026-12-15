@@ -1547,12 +1547,15 @@ describe('the key/value rows', () => {
 describe('the API helpers', () => {
 	it('send the definition in an envelope, never as a bare body', async () => {
 		axios.put.mockResolvedValue({ data: { id: 5 } })
-		await updatePack(5, { id: 'slug' })
+		await updatePack(5, { definition: { id: 'slug' } })
 		expect(axios.put).toHaveBeenCalledWith(
 			'/apps/openregister/api/v1/migration-packs/5',
 			{ definition: { id: 'slug' } },
 		)
-		await updatePack(5, { id: 'slug' }, '2026-10-12T10:00:00+00:00')
+		await updatePack(5, {
+			definition: { id: 'slug' },
+			expectedUpdatedAt: '2026-10-12T10:00:00+00:00',
+		})
 		expect(axios.put).toHaveBeenLastCalledWith(
 			'/apps/openregister/api/v1/migration-packs/5',
 			{
@@ -1572,10 +1575,10 @@ describe('the API helpers', () => {
 						data: { error: 'Administrator privileges required' },
 					},
 				},
-				'x',
+				{ fallback: 'x' },
 			).message,
 		).toBe('Only administrators can change migration packs.')
-		expect(explainError({}, 'Fallback')).toMatchObject({
+		expect(explainError({}, { fallback: 'Fallback' })).toMatchObject({
 			message: 'Fallback',
 			details: [],
 			status: 0,
@@ -1592,7 +1595,7 @@ describe('the API helpers', () => {
 						},
 					},
 				},
-				'x',
+				{ fallback: 'x' },
 			),
 		).toEqual({
 			message: 'The pack is not valid.',
@@ -1604,7 +1607,7 @@ describe('the API helpers', () => {
 
 	it('read the slug, never the wording, of an error', () => {
 		const explain = (status, data, texts) =>
-			explainError({ response: { status, data } }, 'Fallback', texts)
+			explainError({ response: { status, data } }, { fallback: 'Fallback', texts })
 		expect(explain(404, { message: 'x', error: 'pack-not-found' }).message).toBe(
 			'This migration pack does not exist.',
 		)
