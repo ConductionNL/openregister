@@ -471,3 +471,4 @@
 2026-12-15T21:56:05Z ag-1 end cov-pw-larpinq 4 scenarios merged, uncovered 178->174
 2026-12-15T22:01:57Z ag-7 start
 2026-12-15T22:02:30Z ag-7 end coordinator no decisions due; health unchanged
+2026-12-15T22:04:19Z ag-6 end cov-pw-buildiq app-nav-entries 11 scenarios merged buildiq#2464
