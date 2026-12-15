@@ -273,7 +273,7 @@ final class ComplianceServiceBindings {
 		\OCA\OpenRegister\Kernel\Contracts\Core\ObjectTrailReaderInterface::class => \OCA\OpenRegister\Service\Audit\ObjectTrailReader::class,
 		\OCA\OpenRegister\Service\TenantKeyRotationInterface::class => \OCA\OpenRegister\Service\TenantKeyService::class,
 		\OCA\OpenRegister\Service\TmloServiceInterface::class => \OCA\OpenRegister\Service\TmloService::class,
-		\OCA\OpenRegister\Service\SchemaTeardownInterface::class => \OCA\OpenRegister\Service\SchemaDeletionService::class,
+		\OCA\OpenRegister\Kernel\Contracts\Core\SchemaTeardownInterface::class => \OCA\OpenRegister\Service\SchemaDeletionService::class,
 		AnonymisationInterface::class                  => AnonymisationBackendService::class,
 		SftpTransportInterface::class                  => SftpTransport::class,
 		SubjectExportServiceInterface::class           => SubjectExportService::class,

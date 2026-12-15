@@ -23,7 +23,7 @@ namespace OCA\OpenRegister\Tests\Unit\Service;
 // phpcs:disable PEAR.Commenting.FunctionComment.Missing -- arrange/act/assert PHPUnit conventions.
 
 use OCA\OpenRegister\Service\SchemaDeletionService;
-use OCA\OpenRegister\Service\SchemaTeardownInterface;
+use OCA\OpenRegister\Kernel\Contracts\Core\SchemaTeardownInterface;
 use PHPUnit\Framework\TestCase;
 use ReflectionMethod;
 
