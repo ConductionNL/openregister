@@ -15,5 +15,5 @@ openspec/changes/commercial-dashboard-data/tasks.md has 3 open tasks:
 2. lead.lostReason: enum + free text (lostReasonNote), additive register.d fragment after
    lead-closed-at (lead 1.18.0, no 'format' on existing properties), asked in a dialog on the lose
    transition; strings in all 37 locales (l10n parity gate); reopen clears both.
-3. Conduction example set: won/lost leads with wonAt/closedAt/lostReason and stage data
+3. DONE in pipelinq#5254 (cc-7): conduction.d/20-closed-leads.json; tick it in tasks.md after #5252 and #5254 merge.
    (lib/Settings/example-sets/), so LpCommercial 'Gewonnen deze maand' and 'Gewonnen en verloren' show data.
