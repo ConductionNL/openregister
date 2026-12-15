@@ -1200,3 +1200,4 @@
 2026-12-15T10:49:00Z cc-3 start
 2026-12-15T10:49:57Z cc-3 end live-d1 no change; lost ovf-n1 lease race to ag-5; run ended early (remaining lanes are 50-band stack builds)
 2026-12-15T10:55:59Z cc-4 start
+2026-12-15T10:57:07Z cc-4 end main-green-opencatalogi read-only triage, findings logged; no fix (stack needed)
