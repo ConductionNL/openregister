@@ -1139,3 +1139,4 @@
 2026-12-15T08:53:41Z cb-4 end main-green-larpinq waiting on larpinq PRs 1332-1334, no code change
 2026-12-15T08:54:01Z cb-4 end main-green-pipelinq waiting on PRs, no code change
 2026-12-15T08:54:08Z cb-4 idle: remaining main-green lanes wait on queued CI runs and merges; ended
+2026-12-15T08:55:10Z cb-7 end merge-b VERIFIED 5 (2 fixes, 1 merge-up)
