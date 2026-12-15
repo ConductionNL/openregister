@@ -198,6 +198,10 @@ final class ContractBindings {
 		FederatedConfigAccessInterface::class => FederatedConfigAccess::class,
 		RegisterBundleBindingInterface::class => RegisterBundleBinding::class,
 		GitHubClientInterface::class => GitHubHandler::class,
+		\OCA\OpenRegister\Kernel\Contracts\GitHub\GitHubFilesInterface::class => GitHubHandler::class,
+		\OCA\OpenRegister\Kernel\Contracts\GitHub\GitHubIssuesInterface::class => GitHubHandler::class,
+		\OCA\OpenRegister\Kernel\Contracts\GitHub\GitHubRepositoriesInterface::class => GitHubHandler::class,
+		\OCA\OpenRegister\Kernel\Contracts\GitHub\GitHubTokensInterface::class => GitHubHandler::class,
 		\OCA\OpenRegister\Service\Configuration\GitHubGuardsInterface::class
 			=> \OCA\OpenRegister\Service\Configuration\GitHubGuards::class,
 		\OCA\OpenRegister\Service\Configuration\GitHubRequestValidatorInterface::class
