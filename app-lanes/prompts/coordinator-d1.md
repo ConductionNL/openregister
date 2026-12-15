@@ -5,7 +5,7 @@ Ruben van der Linde (owner of the ConductionNL GitHub organisation) set up this 
 LAPTOP DUTIES NOW IN THE CLOUD (Ruben, 13 Dec 2026: all work runs in cloud lanes; the laptop keeps crashing):
 1. **Daily release window,** on your first run after 07:00Z each day.
    - Collect every 'RELEASE WINDOW <repo> <why>' line since the last 'coordinator RELEASE WINDOW done' line.
-   - Per app, do ONE CI-running push to its main: merge the queued PR the line names, or push an empty commit 'chore(release): release window' WITHOUT [skip ci], with the trailer Assisted-by only. A line asking to dispatch a named workflow is handled by dispatching it on main.
+   - Per app, do ONE CI-running push to its main: merge the queued PR the line names, or push an empty commit 'chore(release): release window' WITHOUT [skip ci], with no AI trailer. A line asking to dispatch a named workflow is handled by dispatching it on main.
    - Never push to locked development or beta, or to stable*.
    - Then append '- <UTC> coordinator RELEASE WINDOW done: <what ran> [skip ci]'.
 2. **RELEASE PLEASE.** For nextcloud-vue, dispatch release.yml on development. For an app, answer with a handled line pointing to the release window. A stable npm or App Store release is Ruben's call: park it with him.

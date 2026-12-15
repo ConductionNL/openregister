@@ -1,1 +1,1 @@
-2026-12-15T20:29:08Z cb-8 PR 16138 merged to feature/refactoring: MagicSearchHandler 8->1, FederationController 1->0 units above McCabe 5
+2026-12-15T21:33:49Z cc-8 PR 16167 merged to feature/refactoring: ViewShareResolver, MagicTableIndexer, InstanceSetJobs 9->0 units above McCabe 5 (outside MagicMapper and migrations few remain)

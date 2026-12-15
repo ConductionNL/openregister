@@ -21,7 +21,7 @@ Why: between 12 Nov and 11 Dec feature build lanes added 48% of their new unit l
 
 ## Rules
 
-- Branch `cloud/new-unit-bounds` in each repo; Conventional Commits, trailer `Assisted-by: ClaudeCode:claude-opus-5-5`, never Co-Authored-By or Signed-off-by, `[skip ci]` per WORKER.md. Each PR body ends with a `MERGE PLEASE` line.
+- Branch `cloud/new-unit-bounds` in each repo; Conventional Commits, trailer `no AI trailer`, never Co-Authored-By or Signed-off-by, `[skip ci]` per WORKER.md. Each PR body ends with a `MERGE PLEASE` line.
 - Never write the scanner vendor's or its platform's name in new branch names, commits, PR titles or bodies; say "the external maintainability scan". Existing identifiers stay as they are.
 - Run only the touched tests and the diff check; no full suite, no Playwright.
 - When both PRs are open: append `- <utc> new-unit-bounds: PRs <n>, <n>; current units that the rule would flag: <n> [skip ci]` to COORDINATOR-QUEUE.md on sig-pipeline/state, then create `accounts/done/new-unit-bounds`.

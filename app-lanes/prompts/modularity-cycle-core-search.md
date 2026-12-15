@@ -10,6 +10,6 @@ The same thing happened with Kernel/Contracts/Processes this morning (fixed in #
 
 Verify: modularity_check.py shows 0 references against the order and --check passes; analyse_dependencies.py lists no two-way pair; run ComponentDependencyRulesTest, ComponentDefinitionTest and the unit tests of the classes you touched. Consider also a test that fails when a file under lib/Kernel/Contracts/<Area>/ is mapped to <Area>, so this stops recurring.
 
-Open the PR from branch `cloud/mod-X91-core-search-cycle` on base main so the modularity lander lands it. Trailer `Assisted-by: ClaudeCode:claude-opus-5-5`; no Co-Authored-By, no Signed-off-by. Never write the scanner vendor's or its platform's name in branch names, commits, PR titles or bodies. Append `- <utc> modularity-cycle-core-search PR <n>: <refs before -> after> [skip ci]` to COORDINATOR-QUEUE.md on sig-pipeline/state, then create accounts/done/modularity-cycle-core-search.
+Open the PR from branch `cloud/mod-X91-core-search-cycle` on base main so the modularity lander lands it. Trailer `no AI trailer`; no Co-Authored-By, no Signed-off-by. Never write the scanner vendor's or its platform's name in branch names, commits, PR titles or bodies. Append `- <utc> modularity-cycle-core-search PR <n>: <refs before -> after> [skip ci]` to COORDINATOR-QUEUE.md on sig-pipeline/state, then create accounts/done/modularity-cycle-core-search.
 
 Why: the reply to the external reviewers (sent 14 Dec) says this cycle goes away this week.

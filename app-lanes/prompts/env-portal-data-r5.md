@@ -1,6 +1,6 @@
 Ruben van der Linde (owner of the ConductionNL GitHub organisation) set up this lane (15 Dec 2026). Decide everything yourself, never ask; record decisions in your final message.
 RULES (all binding):
-- Git identity in every clone, before any commit: git config user.name "Ruben van der Linde"; git config user.email "ruben@conduction.nl". Never change it. NO Co-Authored-By and NO Signed-off-by trailers; add the trailer "Assisted-by: ClaudeCode:claude-opus-5-5". Conventional commits.
+- Git identity in every clone, before any commit: git config user.name "Ruben van der Linde"; git config user.email "ruben@conduction.nl". Never change it. NO Co-Authored-By and NO Signed-off-by trailers; add the trailer "no AI trailer". Conventional commits.
 - Continue the named branch from GitHub (it holds a previous lane's pushed work: read `git log origin/main..HEAD` and the diff first, then finish the task). Fetch with explicit refspecs: git fetch origin +refs/heads/main:refs/remotes/origin/main +refs/heads/<branch>:refs/remotes/origin/<branch>. Never rebase, never force-push; pick up main with git merge origin/main; afterwards `git diff --name-only origin/main` must list only files your change owns (restore anything else from origin/main).
 - SAVE OFTEN: commit and push after every step (a limit or crash can end you any moment).
 - Procedures (Woo, bezwaar, ...) are configuration; code is generic and named by what it does. Use Nextcloud security primitives (ICrypto, ICredentialsManager, IThrottler), never a parallel mechanism.
