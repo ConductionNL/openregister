@@ -140,3 +140,12 @@
 2026-12-15T23:31:33Z jc-2 end build-openregister nothing buildable (externally blocked)
 2026-12-15T23:31:10Z jc-7 end unit-lane-u11-complexity PR 16231 merged
 2026-12-15T23:50:27Z jc-2 end cov-pw-planninq planninq#1659 merged (+1 scenario)
+2026-12-15T23:33:22Z jc-7 end unit-lane-u07-size-service PR 16234 merged
+2026-12-15T23:33:33Z jc-8 end unit-lane-u01-size-service PR 16235 merged to feature/refactoring: ImportHandler resolveSeedSchema/resolveExternal* below 15 lines (file 1090 -> 992 lines in long units)
+2026-12-15T23:35:39Z jc-7 end unit-lane-u08-size-other PR 16236 merged
+2026-12-15T23:36:44Z jc-3 start
+2026-12-15T23:38:02Z jc-7 end unit-lane-u02-size-other PR 16238 merged
+2026-12-15T23:38:49Z jc-7 end unit-lane-u09-size-other no PR (run time up; MagicSearchHandler::splitRowColumns 23 lines needs a 2-param split, left for next run); throttle is moot (0 open cloud/mod-U PRs, lanes merge to feature/refactoring themselves)
+2026-12-15T23:39:53Z jc-6 end cov-pw-keepiq 15 scenarios merged, mutation-checked
+2026-12-15T23:44:16Z jc-4 start
+2026-12-15T23:45:08Z jc-4 end main-green-pipelinq waiting on merges of open fix PRs

@@ -1,1 +1,1 @@
-2026-12-15T21:38:11Z jc-3 no-change: #1652 open, only budget/E2E-timeout reds left
+2026-12-15T23:41:27Z ag-4 main-green-planninq: no code change; #1652 waits on merge, remaining reds are Newman [budget]-only on OR/NC-core routes and E2E timeout
