@@ -25,6 +25,12 @@ namespace OCA\OpenRegister\Db;
 use OCA\OpenRegister\Db\MagicMapper\MagicAccessPredicateInterface;
 use OCA\OpenRegister\Db\MagicMapper\MagicColumnDriftInterface;
 use OCA\OpenRegister\Db\MagicMapper\MagicCrossTableReaderInterface;
+use OCA\OpenRegister\Db\MagicMapper\MagicFolderLookupInterface;
+use OCA\OpenRegister\Db\MagicMapper\MagicIdentifierLookupInterface;
+use OCA\OpenRegister\Db\MagicMapper\MagicMultiTableSearchInterface;
+use OCA\OpenRegister\Db\MagicMapper\MagicTrashListingInterface;
+use OCA\OpenRegister\Db\MagicMapper\MagicTrashPageInterface;
+use OCA\OpenRegister\Db\MagicMapper\MagicUuidReaderInterface;
 use OCA\OpenRegister\Db\MagicMapper\MagicObjectDeletionInterface;
 use OCA\OpenRegister\Db\MagicMapper\MagicObjectFinderInterface;
 use OCA\OpenRegister\Db\MagicMapper\MagicObjectLockInterface;
@@ -85,6 +91,12 @@ final class DbRegistrar {
 		MagicAccessPredicateInterface::class => MagicMapper::class,
 		MagicColumnDriftInterface::class => MagicMapper::class,
 		MagicCrossTableReaderInterface::class => MagicMapper::class,
+		MagicFolderLookupInterface::class => MagicMapper::class,
+		MagicIdentifierLookupInterface::class => MagicMapper::class,
+		MagicMultiTableSearchInterface::class => MagicMapper::class,
+		MagicTrashListingInterface::class => MagicMapper::class,
+		MagicTrashPageInterface::class => MagicMapper::class,
+		MagicUuidReaderInterface::class => MagicMapper::class,
 		MagicMapperInterface::class => MagicMapper::class,
 		MagicObjectDeletionInterface::class => MagicMapper::class,
 		MagicObjectFinderInterface::class => MagicMapper::class,
