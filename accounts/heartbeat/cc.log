@@ -960,3 +960,10 @@
 2026-12-15T01:42:45Z cc-7 end env-commercial-shillinq spec+schema pushed, job/writers/example set next
 2026-12-15T01:42:07Z cc-2 start
 2026-12-15T01:42:36Z cc-8 end env-portal-tickets-r3 portaliq#4583
+2026-12-15T01:45:44Z cc-2 end cov-unit-openregister #15962 merged (bindings test); class scan exhausted
+2026-12-15T01:46:45Z cc-8 end env-keepiq-share-recipient @45d6449 (2.2 SecretReveal)
+2026-12-15T01:46:45Z cc-8 end run: env-launchpad-cloud-r1 (launchpad#4390, R4-4 traced to demo seed), main-green-portaliq (portaliq#4581), env-portal-tickets-r3 (portaliq#4583), env-keepiq-share-recipient (2.2 pushed); stopped to keep context in budget
+2026-12-15T01:48:46Z cc-3 start
+2026-12-15T01:49:58Z cc-3 end main-green-stackiq waiting on merge of #2739/#2733 and main run
+2026-12-15T01:50:25Z cc-3 end main-green-learniq waiting on merge queue; remaining main-green lanes same state, stopping
+2026-12-15T01:55:57Z cc-4 start
