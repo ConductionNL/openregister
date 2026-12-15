@@ -1,1 +1,1 @@
-2026-12-15T23:39:19Z cb-2 skipped: planninq not in this session's GitHub scope (openregister only); last jc-3 run found only budget/E2E-timeout reds
+2026-12-15T23:41:27Z ag-4 main-green-planninq: no code change; #1652 waits on merge, remaining reds are Newman [budget]-only on OR/NC-core routes and E2E timeout
