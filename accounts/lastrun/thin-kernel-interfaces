@@ -1,1 +1,1 @@
-2026-12-15T13:47:38Z ag-7 #16022 + #16024 merged into feature/refactoring: FlowRunMapperInterface 34 -> 18 code lines (5 roles); next: listing role (LIGHT_COLUMNS, findAllRuns, outcomeOf, countRunsForFlow) then the next wide interface
+2026-12-15T15:04:41Z cb-8 #16030 #16031 #16032 #16034 #16042 merged into feature/refactoring: FlowRunMapper, SchemaMapper, SettingsService, FileService interfaces split into roles; next Task/TaskServiceInterface, Files/Db/EntityRelationMapperInterface, Db/OrganisationMapperInterface
