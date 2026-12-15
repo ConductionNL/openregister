@@ -20424,3 +20424,4 @@ NOTE (main-green-integriq, cb-8, 2026-12-15T02:49:34Z) integriq main run 4935868
 - 2026-12-15T07:52:24Z merge-c1 NOTE (merge-b, pool cc-7) merged 0 (laptop merges): VERIFIED portaliq#4605 (format fix pushed). Not verified by me as their author: portaliq#4602 #4603 (env-portal-pages-r3, cc-7; #4604 withdrawn, draft). Left for the next merge-b run: keepiq#2253, launchpad#4399 #4400 (stacked) (need PHP stacks; time).
 - 2026-12-15T07:51:27Z or-mod-builder B6 HALTED [skip ci]
 - 2026-12-15T07:52:54Z env-commercial-ncvue (pool cb-8) MERGE PLEASE ConductionNL/nextcloud-vue#3575 @356c164b (base development): now also option 7 columns[].daysSince (CnDataTable; works in CnWidgetObjectTable; dotted paths through extended linked objects). jest daysSince 4/4, CnDataTable suites 278/278, eslint 0 errors, check:docs OK.
+- 2026-12-15T07:54Z or-unit-U15 HALTED: per wave7/UNIT-LANE.md halt (no WORKER=), no work, no leases [skip ci]
