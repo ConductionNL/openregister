@@ -1359,13 +1359,8 @@ class ImportHandler {
 	 * @spec openspec/specs/data-import-export/spec.md
 	 */
 	private function importMapping(ImportRun $run, array $data): ?Mapping {
-		$slug = $data['slug'] ?? $data['name'] ?? null;
-
+		$slug = $this->importedMappingSlug(data: $data);
 		if ($slug === null) {
-			$this->logger->warning(
-				message: '[ImportHandler] Mapping has no slug or name — skipping',
-				context: ['file' => __FILE__, 'line' => __LINE__]
-			);
 			return null;
 		}
 
@@ -1386,6 +1381,25 @@ class ImportHandler {
 			data: $data
 		);
 	}//end importMapping()
+
+	/**
+	 * The slug an imported mapping is matched on: its slug, else its name. Logs a warning when it has neither.
+	 *
+	 * @param array<string, mixed> $data The mapping data.
+	 *
+	 * @return mixed The slug, or null when the mapping is skipped.
+	 */
+	private function importedMappingSlug(array $data): mixed {
+		$slug = $data['slug'] ?? $data['name'] ?? null;
+		if ($slug === null) {
+			$this->logger->warning(
+				message: '[ImportHandler] Mapping has no slug or name — skipping',
+				context: ['file' => __FILE__, 'line' => __LINE__]
+			);
+		}
+
+		return $slug;
+	}//end importedMappingSlug()
 
 	/**
 	 * A mapping's data associated with the run's configuration, and with the version it is written
@@ -1616,15 +1630,29 @@ class ImportHandler {
 			return null;
 		}
 
+		return $this->newestOwnUnlinkedSchema(slug: $slug, appId: (string)$appId);
+	}//end findOwnUnlinkedSchema()
+
+	/**
+	 * The newest schema with exactly this slug that the app owns and that no configuration links.
+	 *
+	 * @param string $slug  The slug being imported.
+	 * @param string $appId The importing application id.
+	 *
+	 * @return Schema|null The row to adopt, or null.
+	 *
+	 * @spec openspec/specs/schema-import/spec.md#requirement-an-import-adopts-its-apps-own-unlinked-schema
+	 */
+	private function newestOwnUnlinkedSchema(string $slug, string $appId): ?Schema {
 		$best = null;
 		foreach ($this->schemasWithExactSlug(slug: $slug) as $candidate) {
-			if ($this->isOwnUnlinkedSchema(candidate: $candidate, appId: (string)$appId) === true) {
+			if ($this->isOwnUnlinkedSchema(candidate: $candidate, appId: $appId) === true) {
 				$best = self::newerSchema(best: $best, candidate: $candidate);
 			}
 		}
 
 		return $best;
-	}//end findOwnUnlinkedSchema()
+	}//end newestOwnUnlinkedSchema()
 
 	/**
 	 * The schema rows whose slug is exactly this one (at most 50), or none when the lookup fails.
@@ -4078,15 +4106,29 @@ class ImportHandler {
 			return $schema;
 		}
 
+		return $this->lookUpListedSchema(slug: $rawSchema, register: $register);
+	}//end listedSchema()
+
+	/**
+	 * Look a listed schema slug up in the register in context, remembering a hit for the rest of the import.
+	 *
+	 * @param string        $slug     The listed slug.
+	 * @param Register|null $register The register in context.
+	 *
+	 * @return Schema|null The schema, or null when the lookup fails.
+	 *
+	 * @spec openspec/specs/data-import-export/spec.md
+	 */
+	private function lookUpListedSchema(string $slug, ?Register $register): ?Schema {
 		try {
-			$schema = $this->schemaInRegister(schemaRef: $rawSchema, register: $register, _rbac: false);
+			$schema = $this->schemaInRegister(schemaRef: $slug, register: $register, _rbac: false);
 		} catch (\Throwable $e) {
 			return null;
 		}
 
-		$this->schemasMap[$rawSchema] = $schema;
+		$this->schemasMap[$slug] = $schema;
 		return $schema;
-	}//end listedSchema()
+	}//end lookUpListedSchema()
 
 	/**
 	 * Whether a listed register or schema reference is a slug a mapper lookup can take: a non-empty string.
@@ -4094,6 +4136,9 @@ class ImportHandler {
 	 * @param mixed $raw The raw reference.
 	 *
 	 * @return bool True for a non-empty string.
+	 *
+	 * @phpstan-assert-if-true non-empty-string $raw
+	 * @psalm-assert-if-true non-empty-string $raw
 	 */
 	private function isLookupSlug(mixed $raw): bool {
 		return is_string($raw) === true && $raw !== '';
@@ -4709,7 +4754,7 @@ class ImportHandler {
 			return $schemaObject;
 		}
 
-		if (is_string($rawSchema) === false || $rawSchema === '') {
+		if ($this->isLookupSlug(raw: $rawSchema) === false) {
 			return null;
 		}
 
@@ -5986,9 +6031,23 @@ class ImportHandler {
 			return null;
 		}
 
+		return $this->firstLiveSuffixedSeed(
+			candidate: $candidate,
+			table: new RegisterSchema(register: $register, schema: $object->schema)
+		);
+	}//end findSuffixedSeed()
+
+	/**
+	 * The first live object in the table stored under a suffixed variant of the candidate slug.
+	 *
+	 * @param string         $candidate The slug the seed would have had before its suffix.
+	 * @param RegisterSchema $table     The register and schema it is imported into.
+	 *
+	 * @return ObjectEntity|null The object, or null when none is stored under a suffixed variant.
+	 */
+	private function firstLiveSuffixedSeed(string $candidate, RegisterSchema $table): ?ObjectEntity {
 		// `<base>-` of a suffixed variant, the base being cut to fit the column.
 		$prefix = substr($this->slugHandler->withSuffix(slug: $candidate, stamp: '00000000000000'), 0, -14);
-		$table  = new RegisterSchema(register: $register, schema: $object->schema);
 		foreach ($this->routingMapper->findSlugsByPrefix(table: $table, prefix: $prefix) as $match) {
 			if ($this->slugHandler->isSuffixOf(slug: $match['slug'], candidate: $candidate) === false) {
 				continue;
@@ -6001,7 +6060,7 @@ class ImportHandler {
 		}
 
 		return null;
-	}//end findSuffixedSeed()
+	}//end firstLiveSuffixedSeed()
 
 	/**
 	 * The slug a uuid-less seed would have been stored under before its suffix, when its schema suffixes slugs.
