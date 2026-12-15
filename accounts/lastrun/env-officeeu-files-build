@@ -1,1 +1,1 @@
-2026-12-15T07:38:45Z ag-7 thematiq#3437 header_style dark + thematiq#3438 EU footer line queued; left: 2.1 officeeu names light+dark after the render, items (2) sidebar order/Nieuw/hide Markering+Mapboom, (3) content bar chips/sort/toggle, (4) rows
+2026-12-15T07:44:37Z cc-8 thematiq#3439 Files sidebar hides Tags + folder tree (set CSS); open: 2.1 officeeu header_style dark after #3437 render, (3) content bar (recommendations strip selector unmeasured, filter chips/sort/view toggle), (4) rows share chips/presence
