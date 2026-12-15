@@ -1,1 +1,1 @@
-2026-12-15T02:26:38Z cb-7 humaniq#1559 gate-7 statements guard; close() left
+2026-12-15T04:43:06Z cb-8 humaniq#1560 MERGE PLEASE (Newman store 500s: OC_App::registerAutoloading gone on NC35); gates 22/53 traced to vendored schema (.github#1019)
