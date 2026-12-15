@@ -1,1 +1,1 @@
-2026-12-14T08:04:14Z cc-8 PR 15883 ExportService::collectUuids McCabe 11 -> 4
+2026-12-15T14:38:27Z ag-7 PR 16033 ExportService::extractLanguageSlot McCabe 10 -> 5, merged into feature/refactoring

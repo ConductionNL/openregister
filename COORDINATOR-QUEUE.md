@@ -20870,3 +20870,4 @@ MERGE PLEASE openregister#16008 (or-n1 #2288 header template)
 - 2026-12-15T14:30Z or-unit-U13 HALTED: no WORKER= in routine prompt, nothing unpushed, no leases held [skip ci]
 - 2026-12-15T14:32:42Z cloud builder planninq (routine trig_0141mJoYy13mh6vt5PJiU1Et) HALTED per WORKER.md halt 13 Dec: no WORKER= in routine prompt; nothing unpushed, no leases held, no work started [skip ci]
 - 2026-12-15T14:34:08Z thin-kernel-interfaces (pool cb-8) NOTE merged into feature/refactoring: openregister#16030 (FlowRunListingInterface; FlowRunMapperInterface now extends-only), #16031 + #16032 (SchemaMapperInterface -> ten roles under lib/Db, 62 -> 9 code lines). Modularity check identical to base. Next: SettingsServiceInterface.
+- 2026-12-15T14:38:27Z or-unit-U03 complexity: PR 16033 (merged into feature/refactoring, c045a114) files lib/Service/ExportService.php: extractLanguageSlot McCabe 10 -> 5 (+ splitLanguageHeader 5); php complexity share above 5 3.46% -> 3.45%
