@@ -1,1 +1,1 @@
-2026-12-15T15:29:33Z ag-8 stackiq#2764 #2765 #2766 #2767 MERGE PLEASE (phpmd StaticAccess 6 of 7 + ListQuery bug)
+2026-12-15T15:35:15Z ag-8 stackiq#2764-#2769 MERGE PLEASE (phpmd StaticAccess 6 of 7, ListQuery bug, Cmdb golden, gate-16 23->13)
