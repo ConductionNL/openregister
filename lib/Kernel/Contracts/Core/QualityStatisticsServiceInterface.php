@@ -7,7 +7,7 @@
  * SPDX-FileCopyrightText: 2026 Conduction B.V.
  *
  * @category Service
- * @package  OCA\OpenRegister\Service\Quality
+ * @package  OCA\OpenRegister\Kernel\Contracts\Core
  *
  * @author    Conduction Development Team <info@conduction.nl>
  * @copyright 2026 Conduction B.V.
@@ -18,9 +18,11 @@
 
 declare(strict_types=1);
 
-namespace OCA\OpenRegister\Service\Quality;
+namespace OCA\OpenRegister\Kernel\Contracts\Core;
 
 use OCA\OpenRegister\Db\Schema;
+use OCA\OpenRegister\Service\Quality\QualityListingRequest;
+use OCA\OpenRegister\Service\Quality\QualityListingWindow;
 
 /**
  * Quality statistics and the lowest-quality listing for a register and schema, as the quality API reads them.
@@ -35,7 +37,7 @@ interface QualityStatisticsServiceInterface {
 	 *
 	 * @var int
 	 */
-	public const DEFAULT_LIMIT = 20;
+	public const DEFAULT_LIMIT = QualityListingWindow::DEFAULT_LIMIT;
 
 	/**
 	 * Compute quality statistics for a register/schema.
