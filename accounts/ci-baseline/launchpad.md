@@ -16,3 +16,4 @@ Ran gate-7 locally (python3 check_no_admin_idor.py from ConductionNL/.github hyd
 - DashboardApiController::computePath is a REAL gap: returns the slug path for any uuid with no view check. Fix = findByUuid + canViewDashboard, empty path when not visible; needs DashboardApiControllerComputePathTest updated (mock permissionService + dashboardService).
 - 2026-12-15T00:39:43Z cc-7: launchpad#4388 closes the computePath gap. gate-7 left: identity spelling ($this->context->userId not in the gate's _SESSION_IDENTITY_RE / _IDENTITY_CONSULTED_RE) for show/byPath/schedule/computePath; Preferences/AnalyticsOptOut as cc-4 described.
 2026-12-15T05:57:15Z cc-4 gate-42 fixed in launchpad#4397 (bookmarks fixture renamed); gate-7 and gate-26 still open
+2026-12-15T08:12:00Z cc-6 note: launchpad#4401 clears gate-7 except computePath (#4388). Left: gate-26 visual-coverage, format decision.
