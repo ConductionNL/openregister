@@ -1511,6 +1511,7 @@
 2026-12-15T21:50:54Z cb-8 end unit-lane-u10-complexity PR 16176 merged (unionPageInFull 14 -> 2)
 2026-12-15T21:53:07Z cb-8 end unit-lane-u01-size-service PR 16177 merged; run end
 2026-12-15T21:52:55Z cb-4 start
+2026-12-15T22:22:54Z cb-4 end cov-pw-pipelinq-3 5 scenarios merged (pipelinq#5297,#5299,#5300,#5301), mutation-checked
 2026-12-15T21:59:40Z cb-5 start
 2026-12-15T22:06:47Z cb-6 start
 2026-12-15T22:05:52Z cb-5 end cov-newman-4 PR shillinq#3974 send routes collection
