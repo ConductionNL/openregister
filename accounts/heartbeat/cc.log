@@ -1198,3 +1198,4 @@
 2026-12-15T10:41:21Z cc-8 end run (estimator-fit counting landed on cloud/estimator-fit; ci-common-e2e rechecked, still waiting on .github#1064)
 2026-12-15T10:42:01Z cc-2 start
 2026-12-15T10:49:00Z cc-3 start
+2026-12-15T10:49:57Z cc-3 end live-d1 no change; lost ovf-n1 lease race to ag-5; run ended early (remaining lanes are 50-band stack builds)
