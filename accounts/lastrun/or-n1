@@ -1,1 +1,1 @@
-2026-12-15T01:57:06Z cc-4 verified on main, no code: #4259 #3452 #4054 #4299 fixed; #2492 permanenceOf strict === true is deliberate (test pins string/1 refusal), not loosened; #562 #2727 #4311 #959 #11363 #2724 need live DB checks, not done. Other free lanes are repos outside this session's access
+2026-12-15T04:40:22Z cb-2 batch 12 verified on main (#562 #2727 #4311 #11363 fixed), no code

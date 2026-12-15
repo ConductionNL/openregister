@@ -1,1 +1,1 @@
-2026-12-15T01:49:58Z waits on merge of stackiq#2739 (format, green except CodeQL) and #2733, then main run 49436846741 (queued since 01:17Z)
+2026-12-15T04:35:50Z waits on merge of stackiq#2733-2745 and branch feature/fix-main-green-stackiq-phpmd (pushed, no PR yet); remaining phpmd structural violations need a refactor/baseline decision

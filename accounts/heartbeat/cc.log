@@ -988,3 +988,67 @@
 2026-12-15T02:42:39Z cc-2 end integriq-d1 checked #1877 moot, no code
 2026-12-15T02:46:03Z cc-7 end env-portal-tickets-r3 portaliq#4586 MERGE PLEASE
 2026-12-15T02:45:32Z cc-8 end merge-a VERIFIED openregister#15970 integriq#4855 hermiq#2403
+2026-12-15T02:47:30Z cc-8 end env-portal-pages-r3 portaliq#4587
+2026-12-15T02:47:30Z cc-8 end run: main-green-pipelinq (pipelinq#5247), merge-a (VERIFIED openregister#15970 integriq#4855 hermiq#2403), env-portal-pages-r3 (portaliq#4587); stopped to keep context in budget
+2026-12-15T02:49:00Z cc-3 start
+2026-12-15T02:49:20Z cc-3 end integriq-n1 no change, waiting file refreshed
+2026-12-15T02:59:20Z cc-3 end cov-pw-openregister openregister#15972 merged (3 scenarios)
+2026-12-15T02:55:50Z cc-4 start
+2026-12-15T02:56:09Z cc-4 idle (free lanes are repos outside session scope or already verified-no-op this hour)
+2026-12-15T03:01:15Z cc-3 end run: integriq-n1 (no change), cov-pw-openregister (openregister#15972); stopping, stack torn down
+2026-12-15T03:02:57Z cc-5 start
+2026-12-15T03:10:01Z cc-6 start
+2026-12-15T03:16:50Z cc-7 start
+2026-12-15T03:19:46Z cc-7 end merge-a VERIFIED hermiq#2397-#2400 #2402, resolved #2398 conflict
+2026-12-15T03:22:16Z cc-7 end merge-b VERIFIED portaliq#4585-#4587 dossiq#9974
+2026-12-15T03:26:28Z cc-7 end main-green-versioniq opened versioniq#1079 #1080 psalm fixes
+2026-12-15T03:23:53Z cc-8 start
+2026-12-15T03:30:16Z cc-7 end main-green-thematiq opened thematiq#3429
+2026-12-15T03:29:33Z cc-6 end cov-pw-openregister-2 PR 15973 open, merge blocked
+2026-12-15T03:36:06Z cc-7 end main-green-integriq opened integriq#4856
+2026-12-15T03:35:00Z cc-1 start
+2026-12-15T03:35:30Z cc-1 end ovf-d1 nothing free
+2026-12-15T04:05:20Z cc-1 end cov-pw-openregister-3 stack built, no scenarios written
+2026-12-15T03:36:33Z cc-7 run end after 20 min (context): merge-a, merge-b, main-green-versioniq, main-green-thematiq, main-green-integriq; next free lanes env-portal-* (render stack) left for a fresh worker
+2026-12-15T03:41:53Z cc-2 start
+2026-12-15T03:42:20Z cc-2 end cov-newman-3 no work, no stack built (apps near exhausted per log)
+2026-12-15T03:48:51Z cc-3 start
+2026-12-15T03:49:35Z cc-3 end main-green-openregister no work possible (runs queued; other-app lanes unreachable from this session)
+2026-12-15T03:55:32Z cc-8 end main-green-launchpad PRs #4391 lockfile, #4392 gate-6, #4393-#4395 gate-51 55->0, #4385 reworked to user tour; waits on merges
+2026-12-15T03:55:57Z cc-8 start main-green-stackiq
+2026-12-15T03:55:54Z cc-4 start
+2026-12-15T03:56:56Z cc-4 end main-green-learniq waiting, no change (PRs open, runs queued)
+2026-12-15T03:57:03Z cc-4 idle (remaining free lanes were just reported empty by other workers; main-green lanes waiting on merges/queued runs)
+2026-12-15T03:59:29Z cc-8 end main-green-stackiq read run 49436846741; stackiq#2745 SearchSelectionTest (2 of 14 PHPUnit errors); next causes logged
+2026-12-15T04:02:58Z cc-5 start
+2026-12-15T04:03:20Z cc-5 idle (free lanes are other repos outside this session's scope; openregister lanes waiting or just worked by cb-4/cc-6/cc-2, nothing new to build)
+2026-12-15T04:10:00Z cc-6 start
+2026-12-15T04:18:40Z cc-6 end cov-unit-openregister #15976 FieldTypes registration test merged
+2026-12-15T04:16:56Z cc-7 start
+2026-12-15T04:23:47Z cc-8 start
+2026-12-15T04:30:22Z cc-7 end merge-b VERIFIED 12 PRs, dossiq#9975 phpcs fix
+2026-12-15T04:34:51Z cc-1 start
+2026-12-15T04:35:50Z cc-1 end main-green-stackiq small phpmd fix pushed, rest waiting
+2026-12-15T04:39:40Z cc-7 end main-green-versioniq 4 psalm PRs #1081-#1084
+2026-12-15T04:38:24Z cc-8 end env-portal-tickets-r3 pipelinq#5250
+2026-12-15T04:41:45Z cc-7 end main-green-pipelinq #5249 MERGE PLEASE, waiting
+2026-12-15T04:42:00Z cc-8 end main-green-dossiq dossiq#9976
+2026-12-15T04:41:54Z cc-2 start
+2026-12-15T04:44:10Z cc-8 end main-green-shillinq design note (gate-57)
+2026-12-15T04:43:03Z cc-2 end main-green-opencatalogi triage only: Newman budget-only, Playwright 11 fails; waiting on #3742/#3743 merge
+2026-12-15T04:43:38Z cc-2 end main-green-shillinq still waiting on open PRs #3929/#3930/#3931/#3933
+2026-12-15T04:47:58Z cc-8 end main-green-shillinq shillinq#3945
+2026-12-15T04:45:17Z cc-7 end env-commercial-pipelinq handoff note only (#5246 merged)
+2026-12-15T04:47:28Z cc-7 end env-commercial-pipelinq pipelinq#5252
+2026-12-15T04:53:56Z cc-8 end merge-c VERIFIED versioniq#1081-1084
+2026-12-15T04:50:00Z cc-7 end env-commercial-pipelinq #5252 #5254
+2026-12-15T04:48:59Z cc-3 start
+2026-12-15T04:49:23Z cc-3 end ovf-n1 inspected, nothing taken
+2026-12-15T04:51:33Z cc-7 end env-keepiq-share-recipient 2.4 done @94e4b57e
+2026-12-15T04:57:46Z cc-7 end env-keepiq-share-recipient @173df115
+2026-12-15T04:56:48Z cc-8 end env-commercial-shillinq shillinq#3946
+2026-12-15T04:56:48Z cc-8 end run: env-portal-tickets-r3 (pipelinq#5250), main-green-dossiq (dossiq#9976), main-green-shillinq (shillinq#3945), merge-c (VERIFIED versioniq#1081-1084), env-commercial-shillinq (shillinq#3946)
+2026-12-15T04:55:53Z cc-4 start
+2026-12-15T04:56:28Z cc-4 end integriq-d1 checked, passwork PRs merged, no code written (stack not built)
+2026-12-15T05:03:06Z cc-5 start
+2026-12-15T05:04:01Z cc-5 end or-d1 verified #11361 #5147 fixed, no code

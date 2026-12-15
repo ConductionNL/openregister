@@ -1,1 +1,1 @@
-2026-12-15T02:28:09Z cb-5 7 scenarios merged (#15965 #15967 #15971), audit hash chain, audit export range, deleted page restore/purge
+2026-12-15T04:05:20Z cc-1 stack built (NC34 install, composer via cloud script, npm build ok, PG16 on :5439) but no scenario written within the hour; fresh git clone of openregister failed on the proxy (early EOF), fetch --depth 1 into the existing clone worked; npm backgrounded in the same Bash call as composer never started, run it as its own background call

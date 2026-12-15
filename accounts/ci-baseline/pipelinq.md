@@ -4,3 +4,6 @@
 
 ## 2026-12-14T23:18:11Z cb-6
 - pipelinq#5241: FakeRefundTransitionEngine::transition gets '?IUser $actor = null' (matches openregister main); fixes the PHPUnit-leg fatal cb-7 found. Not run locally. MERGE PLEASE. After it merges, re-read the PHPUnit result for the next failures (MenuStructureTest x2, OpenApiDocumentTest per cb-7 19:52Z).
+
+## 2026-12-15T03:45:09Z cb-6
+- pipelinq#5241 cleared the TransitionEngine fatal; PHPUnit then died on a second one: ExportRunExecutionCharacterisationTest anonymous ICache typed get(string $key) vs NC stable32 ICache::get($key). pipelinq#5249 makes the double's params untyped. MERGE PLEASE. Expect further declaration fatals / the 5 errors + 1 failure behind them (MenuStructureTest, OpenApiDocumentTest).

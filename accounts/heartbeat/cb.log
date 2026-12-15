@@ -945,6 +945,71 @@
 2026-12-15T02:34:31Z cb-1 end main-green-larpinq larpinq#1333 schema-l10n fix, MERGE PLEASE
 2026-12-15T02:35:02Z cb-1 end main-green-buildiq nothing new; main run queued, fix PRs open
 2026-12-15T02:38:52Z cb-2 start
-2026-12-15T02:43:22Z cb-8 end main-green-planninq 2 PRs MERGE PLEASE (#1643 #1644)
-2026-12-15T02:45:31Z cb-8 end main-green-planninq 2 PRs MERGE PLEASE (#1643 #1644)
+2026-12-15T02:46:37Z cb-2 end cov-pw-versioniq 1 scenario (PR 1077); forge-fixture specs blocked in sandbox
 2026-12-15T02:46:05Z cb-3 start
+2026-12-15T02:46:30Z cb-3 end dossiq-d1 no new work
+2026-12-15T02:46:41Z cb-3 idle (priority 10-25 lanes empty/waiting; 50-band needs full Nextcloud stack, other repos not attached)
+2026-12-15T02:43:22Z cb-8 end main-green-planninq 2 PRs MERGE PLEASE (#1643 #1644)
+2026-12-15T02:48:06Z cb-8 end merge-b launchpad#4370 #4380 #4381 VERIFIED after main merge
+2026-12-15T02:49:34Z cb-8 end main-green-integriq PHPUnit root cause NOTE (viewColumns on NC DBAL), no PR
+2026-12-15T02:49:55Z cb-8 run end: 4 lanes (main-green-filinq, main-green-planninq, merge-b, main-green-integriq); remaining free lanes are portal pixel builds just pushed by cc-7/cc-8
+2026-12-15T02:52:53Z cb-4 start
+2026-12-15T03:00:01Z cb-5 start
+2026-12-15T02:59:49Z cb-4 end cov-pw-openregister-3 no tests added, stack built, spec already covered
+2026-12-15T03:02:58Z cb-5 end main-green-decidiq no code change, waiting on PR merges; phpmd debt noted
+2026-12-15T03:06:54Z cb-6 start
+2026-12-15T03:07:59Z cb-6 end or-n1 verified 3 issues fixed on main, no code
+2026-12-15T03:13:48Z cb-7 start
+2026-12-15T03:14:54Z cb-7 end coordinator 2 decisions (dossiq ratchet/forms answers lane, integriq viewColumns)
+2026-12-15T03:22:35Z cb-7 end merge-c 13 VERIFIED, queue clear
+2026-12-15T03:21:02Z cb-8 start
+2026-12-15T03:22:57Z cb-8 end main-green-versioniq versioniq#1078 MERGE PLEASE: budget exceptions for the 3 password-confirmed PUTs that were Newman's only red (4 [budget], 0 functional) on main; other reds covered by #1062-1075, CI on those still queued
+2026-12-15T03:29:14Z cb-7 end main-green-keepiq keepiq#2247 #2248 #2249 MERGE PLEASE
+2026-12-15T03:29:25Z cb-8 end main-green-hermiq hermiq#2404 MERGE PLEASE fixes gate-26 (SharedSession named in its e2e test; local gates 10->9 failed). Still open, no PR: gate-7 (35 methods), gate-23 (TenantKillSwitch/TenantRegistrar; ADR-001 lacks 'Gate 23 rules:'+Sunset lines, needs a decision), gate-122, Newman 56 [budget] over 300ms across many routes (0 functional)
+2026-12-15T03:30:20Z cb-7 end env-launchpad-cloud-r1 waiting on launchpad#4387 OR#15952 workspace-demo#328
+2026-12-15T03:30:59Z cb-8 end main-green-openregister no new fix: last completed main run 49269708579 (14 Dec 10:53Z) is stale (PHPUnit fatal on HierarchyOnlyAccess already fixed on main 59f11a30; Newman 1093/6558 over a 100 ms dispatch target, pre-.github#1061 cache). Fresh dispatch 49453528120 + push run 49371869959 still queued
+2026-12-15T03:32:01Z cb-7 end env-portal-tickets-r3 decision + plan, no code
+2026-12-15T03:32:02Z cb-1 start
+2026-12-15T03:44:10Z cb-1 end fix-dossiq-forms-answers dossiq#9975 opened (local phpunit unavailable)
+2026-12-15T03:32:45Z cb-7 end env-portal-tickets-r3 timeline source decided, no code
+2026-12-15T03:33:24Z cb-8 end env-portal-pages-r3 portaliq#4588 PtTeam head (h1+lede) MERGE PLEASE; left: PtTeam account card/Meldingen/Organisatie cards and side menu need generic widgets; plus cc-8's list (document-list widget, env/users data heads, PtInvoices, PtOrder)
+2026-12-15T03:33:19Z cb-7 end env-portal-tickets-r3 pointers for statusChanges listener; run ends
+2026-12-15T03:37:18Z cb-8 end env-commercial-ncvue nextcloud-vue#3575 option 1/8 (CnStatWidget comparePrevious) MERGE PLEASE; options 2-8 open, notes in app-lanes/notes/env-commercial-ncvue.md
+2026-12-15T03:38:47Z cb-2 start
+2026-12-15T03:39:23Z cb-2 end main-green-portaliq still waiting on open PRs 4581/4564/4567/4568/4573
+2026-12-15T03:40:55Z cb-8 end env-commercial-ncvue nextcloud-vue#3575 (opt 1) + #3576 (opt 8) MERGE PLEASE; options 2-7 open, notes in app-lanes/notes/env-commercial-ncvue.md
+2026-12-15T03:45:58Z cb-3 start
+2026-12-15T03:46:22Z cb-3 end live-n1,or-n1 no actionable rows, idle
+2026-12-15T03:52:52Z cb-4 start
+2026-12-15T04:01:27Z cb-4 end cov-pw-openregister-3 #15974 merged; main-green-versioniq skipped (repo out of session scope)
+2026-12-15T03:59:57Z cb-5 start
+2026-12-15T04:06:56Z cb-6 start
+2026-12-15T04:07:59Z cb-6 end main-green-stackiq phpmd triaged (refactor-sized), no code change
+2026-12-15T04:07:16Z cb-5 end cov-newman-1 #15975 open, merge blocked by classifier
+2026-12-15T04:13:46Z cb-7 start
+2026-12-15T04:14:56Z cb-7 end coordinator 3 decisions, health unchanged
+2026-12-15T04:20:59Z cb-8 start
+2026-12-15T04:25:21Z cb-8 end merge-c verified 7, fixed shillinq#3930
+2026-12-15T04:36:01Z cb-7 end merge-a 4 VERIFIED
+2026-12-15T04:32:03Z cb-1 start
+2026-12-15T04:33:23Z cb-1 end or-d1 verified #4706 #4665 already fixed, no code change; main-green-humaniq skipped (repo out of session scope)
+2026-12-15T04:34:28Z cb-8 end env-portal-pages-r3 portaliq#4589 MERGE PLEASE
+2026-12-15T04:39:39Z cb-7 end main-green-filinq filinq#2890 phpmd 97->78
+2026-12-15T04:38:56Z cb-2 start
+2026-12-15T04:39:40Z cb-2 end main-green-shillinq skipped (repo out of session scope)
+2026-12-15T04:41:26Z cb-7 end main-green-larpinq larpinq#1334
+2026-12-15T04:40:22Z cb-2 end or-n1 batch 12 verified on main, no code; main-green-shillinq skipped (repo out of session scope)
+2026-12-15T04:43:12Z cb-7 end main-green-buildiq buildiq#2452
+2026-12-15T04:43:06Z cb-8 end main-green-humaniq humaniq#1560 MERGE PLEASE
+2026-12-15T04:44:05Z cb-7 run end: coordinator, merge-a, main-green-filinq, main-green-larpinq, main-green-buildiq; lost env-portal-pages-r3 to cb-8
+2026-12-15T04:46:02Z cb-3 start
+2026-12-15T04:47:15Z cb-3 end main-green-planninq planninq#1645 MERGE PLEASE
+2026-12-15T04:47:39Z cb-3 end live-d1 nothing actionable
+2026-12-15T04:47:50Z cb-3 idle (remaining free lanes were all checked empty within the last hours)
+2026-12-15T04:52:31Z cb-8 end env-portal-tickets-r3 pipelinq#5251 #5253 #5255
+2026-12-15T04:53:02Z cb-4 start
+2026-12-15T04:53:32Z cb-4 end dossiq-n1 scope empty, nothing built
+2026-12-15T04:53:41Z cb-4 idle (remaining free lanes in the 10-band were all checked empty in the last 2h; no new inputs)
+2026-12-15T04:54:15Z cb-8 end merge-b verified 5
+2026-12-15T04:56:29Z cb-8 end env-portal-tickets-r3 portaliq#4590 + pipelinq heads updated
+2026-12-15T05:00:01Z cb-5 start
