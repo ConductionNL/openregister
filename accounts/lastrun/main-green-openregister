@@ -1,1 +1,1 @@
-2026-12-15T00:06:53Z cb-3 psalm: taint crash cause found (runTaintAnalysis default), branch feature/fix-main-green-psalm-taint pushed; ~6.5k real psalm errors remain, needs MissingOverride decision
+2026-12-15T00:34:27Z cc-6 openregister#15958 psalm taint crash off + 5981 #[\Override] via psalm --alter, MERGE PLEASE; left: ~500 other psalm errors, phpmd, phpstan, PHPUnit, Newman, Playwright

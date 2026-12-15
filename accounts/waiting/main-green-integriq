@@ -1,1 +1,1 @@
-2026-12-14T22:39:09Z waiting on integriq#4847 (main merged in, 38308ab) #4853 (composer audit) #4854 (phpmd 79->75) and the psl QUESTION; left: phpmd 47 StaticAccess + complexity, PHPUnit, Playwright, Newman, Hydra
+2026-12-15T00:47:04Z waiting on integriq#4847 #4853 #4854 merge (PRs open, CI running; #4854 golden-fixture fix already in c70b240); left after merge: phpmd 47 StaticAccess + complexity, PHPUnit DbalDatabaseConnectionTest, Playwright, Newman, Hydra
