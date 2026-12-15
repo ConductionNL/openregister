@@ -1,0 +1,1 @@
+2026-12-15T11:20:48Z ag-7 launchpad#4404 MERGE PLEASE (NC32 install fix + 3 test drifts; PHPUnit green locally on NC32 sqlite/pg, NC35)
