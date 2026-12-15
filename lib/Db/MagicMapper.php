@@ -5906,9 +5906,7 @@ class MagicMapper extends AbstractObjectMapper implements MagicMapperInterface, 
 	 * @SuppressWarnings(PHPMD.StaticAccess) Symfony Uid only offers Uuid generation as a static factory.
 	 */
 	public function findAcross(MagicIdentifierFind $find, bool $_rbac=true, bool $_multitenancy=true): array {
-		$identifier      = $find->identifier;
-		$includeDeleted  = $find->includeDeleted;
-		$registerIdScope = $find->registerIdScope;
+		$identifier = $find->identifier;
 
 		$this->logger->debug(
 			message: '[MagicMapper] findAcrossAllMagicTables: Starting search',
@@ -5919,10 +5917,7 @@ class MagicMapper extends AbstractObjectMapper implements MagicMapperInterface, 
 			]
 		);
 
-		$template = new MagicCrossTableHit(identifier: $identifier);
-		$template->includeDeleted = $includeDeleted;
-		$template->rbac           = $_rbac;
-		$template->multitenancy   = $_multitenancy;
+		$template = $this->crossTableTemplate(find: $find, access: ['rbac' => $_rbac, 'multitenancy' => $_multitenancy]);
 
 		// Two phases instead of one `SELECT *` per magic table (an N+1 of ~1,000
 		// queries on a live instance). LOCATE: one UNION ALL per chunk of
@@ -5933,9 +5928,8 @@ class MagicMapper extends AbstractObjectMapper implements MagicMapperInterface, 
 		// A uuid-shaped identifier is first looked for in the _uuid column of every
 		// table, so a row whose slug or uri merely equals another row's uuid can
 		// never answer for it, whichever chunk it sits in.
-		$candidates = $this->liveMagicTablesInScope(registerIdScope: $registerIdScope);
-		$isUuid     = Uuid::isValid((string)$identifier);
-		if ($isUuid === true) {
+		$candidates = $this->liveMagicTablesInScope(registerIdScope: $find->registerIdScope);
+		if (Uuid::isValid((string)$identifier) === true) {
 			$hinted = $this->findAtRememberedTable(identifier: (string)$identifier, candidates: $candidates, template: $template);
 			if ($hinted !== null) {
 				return $hinted;
@@ -5943,42 +5937,94 @@ class MagicMapper extends AbstractObjectMapper implements MagicMapperInterface, 
 		}
 
 		// The object index answers in one probe once it is complete; the scan
-		// below only runs while it is still being filled (or is switched off).
-		$indexed = $this->findThroughObjectIndex(candidates: $candidates, template: $template, registerIdScope: $registerIdScope);
-		if ($indexed['answered'] === true) {
-			$found = ($indexed['found'] ?? null);
-			if ($found === null) {
-				throw new DoesNotExistException("Object with identifier '$identifier' not found in the object index");
-			}
-
-			if ($isUuid === true) {
-				$this->rememberTableOf(identifier: (string)$identifier, found: $found);
-			}
-
-			return $found;
+		// only runs while it is still being filled (or is switched off).
+		$indexed = $this->findThroughObjectIndex(candidates: $candidates, template: $template, registerIdScope: $find->registerIdScope);
+		$found   = ($indexed['found'] ?? null);
+		$where   = 'the object index';
+		if ($indexed['answered'] === false) {
+			$found = $this->scanMagicTables(candidates: $candidates, template: $template);
+			$where = 'any magic table';
 		}
 
-		$passes = [false];
-		if ($isUuid === true) {
-			$passes = [true, false];
+		if ($found === null) {
+			throw new DoesNotExistException("Object with identifier '$identifier' not found in $where");
 		}
 
-		foreach ($passes as $uuidOnly) {
+		return $this->rememberUuidHit(identifier: (string)$identifier, found: $found);
+	}//end findAcross()
+
+	/**
+	 * The lookup template of a cross-table find: its identifier and flags, no hit yet.
+	 *
+	 * @param MagicIdentifierFind                       $find   The lookup.
+	 * @param array{rbac: bool, multitenancy: bool}     $access Whether RBAC and multitenancy filtering apply.
+	 *
+	 * @return MagicCrossTableHit The template every hit is cloned from.
+	 */
+	private function crossTableTemplate(MagicIdentifierFind $find, array $access): MagicCrossTableHit {
+		$template = new MagicCrossTableHit(identifier: $find->identifier);
+		$template->includeDeleted = $find->includeDeleted;
+		$template->rbac           = $access['rbac'];
+		$template->multitenancy   = $access['multitenancy'];
+		return $template;
+	}//end crossTableTemplate()
+
+	/**
+	 * Scan every candidate table, MAGIC_TABLE_SCAN_CHUNK_SIZE at a time; a uuid is looked for in the
+	 * _uuid columns of all of them before any other column is tried.
+	 *
+	 * @param array<string, array{registerId: int|string, schemaId: int|string}> $candidates The live tables in scope.
+	 * @param MagicCrossTableHit                                                 $template   The identifier and flags of the lookup.
+	 *
+	 * @return array{object: ObjectEntity, register: Register|null, schema: Schema|null}|null The first readable hit, or null.
+	 */
+	private function scanMagicTables(array $candidates, MagicCrossTableHit $template): ?array {
+		foreach ($this->identifierPasses(identifier: (string)$template->identifier) as $uuidOnly) {
 			foreach (array_chunk($candidates, self::MAGIC_TABLE_SCAN_CHUNK_SIZE, true) as $chunk) {
 				$found = $this->findInMagicTableChunk(chunk: $chunk, template: $template, uuidOnly: $uuidOnly);
 				if ($found !== null) {
-					if ($isUuid === true) {
-						$this->rememberTableOf(identifier: (string)$identifier, found: $found);
-					}
-
 					return $found;
 				}
 			}
 		}
 
-		// Not found in any magic table.
-		throw new DoesNotExistException("Object with identifier '$identifier' not found in any magic table");
-	}//end findAcross()
+		return null;
+	}//end scanMagicTables()
+
+	/**
+	 * The passes of a cross-table lookup: a uuid first by the _uuid column only, then by every column.
+	 *
+	 * @param string $identifier The identifier looked up.
+	 *
+	 * @return bool[] Per pass, whether it matches the _uuid column only.
+	 *
+	 * @SuppressWarnings(PHPMD.StaticAccess) Symfony Uid only offers Uuid validation as a static method.
+	 */
+	private function identifierPasses(string $identifier): array {
+		if (Uuid::isValid($identifier) === true) {
+			return [true, false];
+		}
+
+		return [false];
+	}//end identifierPasses()
+
+	/**
+	 * Remember the table a uuid was found in, so the next lookup of it probes that table first.
+	 *
+	 * @param string                                                                   $identifier The identifier looked up.
+	 * @param array{object: ObjectEntity, register: Register|null, schema: Schema|null} $found      The answer.
+	 *
+	 * @return array{object: ObjectEntity, register: Register|null, schema: Schema|null} The same answer.
+	 *
+	 * @SuppressWarnings(PHPMD.StaticAccess) Symfony Uid only offers Uuid validation as a static method.
+	 */
+	private function rememberUuidHit(string $identifier, array $found): array {
+		if (Uuid::isValid($identifier) === true) {
+			$this->rememberTableOf(identifier: $identifier, found: $found);
+		}
+
+		return $found;
+	}//end rememberUuidHit()
 
 	/**
 	 * Look a uuid up in the one table it was last found in, or null to scan every table.
@@ -6153,30 +6199,21 @@ class MagicMapper extends AbstractObjectMapper implements MagicMapperInterface, 
 	 */
 	private function findThroughObjectIndex(array $candidates, MagicCrossTableHit $template, ?int $registerIdScope): array {
 		$identifier = (string)$template->identifier;
-		$index      = $this->objectIndex();
-		if ($index === null || is_numeric($identifier) === true || $index->isReadable() === false) {
+		$index      = $this->readableObjectIndex(identifier: $identifier);
+		if ($index === null) {
 			return ['answered' => false];
 		}
 
-		$passes = [false];
-		if (Uuid::isValid($identifier) === true) {
-			$passes = [true, false];
-		}
-
 		try {
-			foreach ($passes as $uuidOnly) {
+			foreach ($this->identifierPasses(identifier: $identifier) as $uuidOnly) {
 				$tables = $index->locate(
 					identifier: $identifier,
 					includeDeleted: $template->includeDeleted,
 					registerIdScope: $registerIdScope,
 					uuidOnly: $uuidOnly
 				);
-				foreach ($tables as $table) {
-					if (isset($candidates[$table]) === false) {
-						continue;
-					}
-
-					$found = $this->findInMagicTableChunk(chunk: [$table => $candidates[$table]], template: $template, uuidOnly: $uuidOnly);
+				foreach ($this->candidatesIn(tables: $tables, candidates: $candidates) as $table => $candidate) {
+					$found = $this->findInMagicTableChunk(chunk: [$table => $candidate], template: $template, uuidOnly: $uuidOnly);
 					if ($found !== null) {
 						return ['answered' => true, 'found' => $found];
 					}
@@ -6189,6 +6226,42 @@ class MagicMapper extends AbstractObjectMapper implements MagicMapperInterface, 
 
 		return ['answered' => true, 'found' => null];
 	}//end findThroughObjectIndex()
+
+	/**
+	 * The object index when it can answer a lookup of this identifier: it is enabled, complete and
+	 * the identifier is not a bare numeric id (which matches each table's own `_id`, not indexed).
+	 *
+	 * @param string $identifier The identifier looked up.
+	 *
+	 * @return ObjectIndexMapper|null The index, or null to scan instead.
+	 */
+	private function readableObjectIndex(string $identifier): ?ObjectIndexMapper {
+		$index = $this->objectIndex();
+		if ($index === null || is_numeric($identifier) === true || $index->isReadable() === false) {
+			return null;
+		}
+
+		return $index;
+	}//end readableObjectIndex()
+
+	/**
+	 * The candidate tables among the tables the index named, in the index's order.
+	 *
+	 * @param string[]                                                           $tables     The tables the index named.
+	 * @param array<string, array{registerId: int|string, schemaId: int|string}> $candidates The live tables in scope.
+	 *
+	 * @return array<string, array{registerId: int|string, schemaId: int|string}> The named tables that are in scope.
+	 */
+	private function candidatesIn(array $tables, array $candidates): array {
+		$inScope = [];
+		foreach ($tables as $table) {
+			if (isset($candidates[$table]) === true) {
+				$inScope[$table] = $candidates[$table];
+			}
+		}
+
+		return $inScope;
+	}//end candidatesIn()
 
 	/**
 	 * The live (non-orphaned) magic tables, keyed by unprefixed table name, narrowed to one register when named.
@@ -10452,19 +10525,7 @@ class MagicMapper extends AbstractObjectMapper implements MagicMapperInterface, 
 	 * @spec openspec/changes/archive/2026-12-10-a-search-reads-only-its-page-in-full/tasks.md#task-1.5
 	 */
 	private function primeTableExistenceForPairs(array $registerSchemaPairs): void {
-		$prefix = $this->getTablePrefix();
-		$wanted = [];
-		foreach ($registerSchemaPairs as $pair) {
-			$register = ($pair['register'] ?? null);
-			$schema   = ($pair['schema'] ?? null);
-			if ($register instanceof Register && $schema instanceof Schema) {
-				$tableName = $this->getTableNameForRegisterSchema(register: $register, schema: $schema);
-				if (isset($this->tableExistsMemo[$tableName]) === false) {
-					$wanted[strtolower($prefix . $tableName)] = $tableName;
-				}
-			}
-		}
-
+		$wanted = $this->unprimedTablesOfPairs(registerSchemaPairs: $registerSchemaPairs);
 		if (count($wanted) < 2) {
 			return;
 		}
@@ -10475,16 +10536,7 @@ class MagicMapper extends AbstractObjectMapper implements MagicMapperInterface, 
 			}
 
 			foreach (array_chunk($wanted, self::CATALOGUE_PRIME_CHUNK, true) as $chunk) {
-				$sql  = 'SELECT table_name AS tbl FROM information_schema.tables WHERE table_name IN ('
-					. implode(', ', array_fill(0, count($chunk), '?')) . ') AND ' . $this->catalogueScope();
-				$stmt = $this->db->prepare($sql);
-				$stmt->execute(array_keys($chunk));
-				while (($row = $stmt->fetch()) !== false) {
-					$found = strtolower((string)($row['tbl'] ?? $row['TBL'] ?? ''));
-					if (isset($chunk[$found]) === true) {
-						$this->tableExistsMemo[$chunk[$found]] = true;
-					}
-				}
+				$this->markExistingTables(chunk: $chunk);
 			}
 		} catch (\Throwable $e) {
 			// The one-table path still answers every question; it only costs more queries.
@@ -10494,6 +10546,63 @@ class MagicMapper extends AbstractObjectMapper implements MagicMapperInterface, 
 			);
 		}//end try
 	}//end primeTableExistenceForPairs()
+
+	/**
+	 * The tables of the given pairs whose existence is not known yet.
+	 *
+	 * @param array<int, array{register?: Register|null, schema?: Schema|null}> $registerSchemaPairs The pairs.
+	 *
+	 * @return array<string, string> Unprimed table names, keyed by their lower-cased prefixed name.
+	 */
+	private function unprimedTablesOfPairs(array $registerSchemaPairs): array {
+		$prefix = $this->getTablePrefix();
+		$wanted = [];
+		foreach ($registerSchemaPairs as $pair) {
+			$tableName = $this->tableNameOfPair(pair: $pair);
+			if ($tableName !== null && isset($this->tableExistsMemo[$tableName]) === false) {
+				$wanted[strtolower($prefix . $tableName)] = $tableName;
+			}
+		}
+
+		return $wanted;
+	}//end unprimedTablesOfPairs()
+
+	/**
+	 * The magic table name of a register/schema pair, or null when either half is missing.
+	 *
+	 * @param array{register?: Register|null, schema?: Schema|null} $pair The pair.
+	 *
+	 * @return string|null The unprefixed table name.
+	 */
+	private function tableNameOfPair(array $pair): ?string {
+		$register = ($pair['register'] ?? null);
+		$schema   = ($pair['schema'] ?? null);
+		if ($register instanceof Register && $schema instanceof Schema) {
+			return $this->getTableNameForRegisterSchema(register: $register, schema: $schema);
+		}
+
+		return null;
+	}//end tableNameOfPair()
+
+	/**
+	 * Record which tables of one chunk exist, with one information_schema.tables read.
+	 *
+	 * @param array<string, string> $chunk Table names keyed by their lower-cased prefixed name.
+	 *
+	 * @return void
+	 */
+	private function markExistingTables(array $chunk): void {
+		$sql  = 'SELECT table_name AS tbl FROM information_schema.tables WHERE table_name IN ('
+			. implode(', ', array_fill(0, count($chunk), '?')) . ') AND ' . $this->catalogueScope();
+		$stmt = $this->db->prepare($sql);
+		$stmt->execute(array_keys($chunk));
+		while (($row = $stmt->fetch()) !== false) {
+			$found = strtolower((string)($row['tbl'] ?? $row['TBL'] ?? ''));
+			if (isset($chunk[$found]) === true) {
+				$this->tableExistsMemo[$chunk[$found]] = true;
+			}
+		}
+	}//end markExistingTables()
 
 	/**
 	 * The pairs of a plain text search whose tables hold at least one row.
@@ -12442,65 +12551,113 @@ class MagicMapper extends AbstractObjectMapper implements MagicMapperInterface, 
 	/**
 	 * Get simple facets.
 	 *
-	 * Routes to the correct faceting method based on query parameters.
+	 * Routes to the correct faceting method based on query parameters: several schemas over one or
+	 * more registers facet as a union, one register and one schema facet their own table.
 	 *
 	 * @param array $query Search query containing register, schema, and _facets configuration.
 	 *
 	 * @return array Facets data.
-	 *
-	 * @SuppressWarnings(PHPMD.CyclomaticComplexity)
-	 * @SuppressWarnings(PHPMD.NPathComplexity)
 	 */
 	public function getSimpleFacets(array $query = []): array {
-		$registerId = $query['@self']['register'] ?? $query['_register'] ?? $query['register'] ?? null;
-		$schemaIds = $query['@self']['schemas'] ?? $query['_schemas'] ?? null;
-		$schemaId = $query['@self']['schema'] ?? $query['_schema'] ?? $query['schema'] ?? null;
-		$registerIds = $query['@self']['registers'] ?? $query['_registers'] ?? null;
-
-		// Multi-schema faceting.
-		if ($schemaIds !== null && is_array($schemaIds) === true
-			&& ($registerId !== null
-			|| ($registerIds !== null
-			&& is_array($registerIds) === true
-			&& count($registerIds) > 0))
-		) {
-			$allRegisterIds = [(int)$registerId];
-			if ($registerIds !== null && is_array($registerIds) === true && count($registerIds) > 0) {
-				$allRegisterIds = array_map('intval', $registerIds);
-			}
-
-			$registerSchemaPairs = $this->facetRegisterSchemaPairs(
-				registers: $this->facetRegisters(registerIds: $allRegisterIds),
-				schemaIds: array_map('intval', $schemaIds)
-			);
-			if (empty($registerSchemaPairs) === true) {
-				return [];
-			}
-
-			return $this->getSimpleFacetsUnion(query: $query, registerSchemaPairs: $registerSchemaPairs);
+		$schemaIds = $this->facetQueryParam(query: $query, keys: ['schemas', '_schemas']);
+		$registerIds = $this->facetRequestRegisterIds(query: $query);
+		if (is_array($schemaIds) === true && $registerIds !== null) {
+			return $this->getMultiSchemaFacets(query: $query, registerIds: $registerIds);
 		}
 
-		// Single schema faceting.
+		$registerId = $this->facetQueryParam(query: $query, keys: ['register', '_register', 'register']);
+		$schemaId = $this->facetQueryParam(query: $query, keys: ['schema', '_schema', 'schema']);
 		if ($registerId !== null && $schemaId !== null) {
-			try {
-				$register = $this->registerMapper->find((int)$registerId, _multitenancy: false, _rbac: false);
-				$schema = $this->schemaMapper->find((int)$schemaId, _multitenancy: false, _rbac: false);
-
-				return $this->getSimpleFacetsFromRegisterSchemaTable(
-					table: new RegisterSchema(register: $register, schema: $schema),
-					query: $query
-				);
-			} catch (\Exception $e) {
-				$this->logger->warning(
-					message: '[MagicMapper] Failed to resolve register/schema for facets',
-					context: ['file' => __FILE__, 'line' => __LINE__, 'error' => $e->getMessage()]
-				);
-				return [];
-			}
+			return $this->getSingleSchemaFacets(query: $query, ids: [(int)$registerId, (int)$schemaId]);
 		}
 
 		return [];
 	}//end getSimpleFacets()
+
+	/**
+	 * One facet request parameter: `@self[<first key>]`, then each further key at the top level.
+	 *
+	 * @param array    $query The facet request.
+	 * @param string[] $keys  The `@self` key first, then the top-level keys in order of precedence.
+	 *
+	 * @return mixed The first value that is set, or null.
+	 */
+	private function facetQueryParam(array $query, array $keys): mixed {
+		$value = $query['@self'][$keys[0]] ?? null;
+		foreach (array_slice($keys, 1) as $key) {
+			$value = $value ?? $query[$key] ?? null;
+		}
+
+		return $value;
+	}//end facetQueryParam()
+
+	/**
+	 * The register ids a multi-schema facet request spans: its non-empty `registers` list, else its single
+	 * register, else null.
+	 *
+	 * @param array $query The facet request.
+	 *
+	 * @return int[]|null The register ids, or null when the request names no register.
+	 */
+	private function facetRequestRegisterIds(array $query): ?array {
+		$registerIds = $this->facetQueryParam(query: $query, keys: ['registers', '_registers']);
+		if (is_array($registerIds) === true && count($registerIds) > 0) {
+			return array_map('intval', $registerIds);
+		}
+
+		$registerId = $this->facetQueryParam(query: $query, keys: ['register', '_register', 'register']);
+		if ($registerId === null) {
+			return null;
+		}
+
+		return [(int)$registerId];
+	}//end facetRequestRegisterIds()
+
+	/**
+	 * Facets over several schemas in one or more registers, as one union.
+	 *
+	 * @param array $query       The facet request; its schema list names the schemas.
+	 * @param int[] $registerIds The registers to facet over.
+	 *
+	 * @return array Facets data, empty when no register holds one of the schemas.
+	 */
+	private function getMultiSchemaFacets(array $query, array $registerIds): array {
+		$schemaIds = $this->facetQueryParam(query: $query, keys: ['schemas', '_schemas']);
+		$registerSchemaPairs = $this->facetRegisterSchemaPairs(
+			registers: $this->facetRegisters(registerIds: $registerIds),
+			schemaIds: array_map('intval', $schemaIds)
+		);
+		if (empty($registerSchemaPairs) === true) {
+			return [];
+		}
+
+		return $this->getSimpleFacetsUnion(query: $query, registerSchemaPairs: $registerSchemaPairs);
+	}//end getMultiSchemaFacets()
+
+	/**
+	 * Facets over one register and schema table; any failure to resolve or facet it is logged and yields none.
+	 *
+	 * @param array $query The facet request.
+	 * @param int[] $ids   The register id and the schema id.
+	 *
+	 * @return array Facets data.
+	 */
+	private function getSingleSchemaFacets(array $query, array $ids): array {
+		try {
+			$table = new RegisterSchema(
+				register: $this->registerMapper->find($ids[0], _multitenancy: false, _rbac: false),
+				schema: $this->schemaMapper->find($ids[1], _multitenancy: false, _rbac: false)
+			);
+
+			return $this->getSimpleFacetsFromRegisterSchemaTable(table: $table, query: $query);
+		} catch (\Exception $e) {
+			$this->logger->warning(
+				message: '[MagicMapper] Failed to resolve register/schema for facets',
+				context: ['file' => __FILE__, 'line' => __LINE__, 'error' => $e->getMessage()]
+			);
+			return [];
+		}
+	}//end getSingleSchemaFacets()
 
 	/**
 	 * The registers of a multi-schema facet request, keyed by id; a register that cannot be found is skipped.

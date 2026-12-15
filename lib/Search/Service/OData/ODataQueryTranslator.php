@@ -310,6 +310,19 @@ final class ODataQueryTranslator {
 	}//end isMetadata()
 
 	/**
+	 * Whether `$select` may name this: a property of the entity set or a metadata column.
+	 *
+	 * @param string $name The OData name.
+	 *
+	 * @return bool
+	 *
+	 * @spec openspec/specs/rapportage-bi-export/spec.md#requirement-the-system-must-provide-an-odata-v4-endpoint-for-external-bi-tool-integration
+	 */
+	public function isSelectable(string $name): bool {
+		return in_array($name, $this->properties, true) === true || $this->isMetadata(name: $name) === true;
+	}//end isSelectable()
+
+	/**
 	 * Comparisons joined by `and`.
 	 *
 	 * @return list<array{0: string, 1: string, 2: string|int|float|bool}>
