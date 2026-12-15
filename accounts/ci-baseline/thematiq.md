@@ -29,3 +29,9 @@ Read dispatch run 49269764465 (83acc28c; main's push runs since are queued/cance
 - thematiq#3423: prettier on the 11 unformatted files no spec reads (format 27 -> 16).
 - The 16 left: css/admin-panels.css, app-menu.css, brand-stripe.css, header-workplace.css, systems/high-contrast/theme.css, token-overrides/{baarn,conduction-new,frankendesk,kvk,officeeu,rijkshuisstijl,zuiddrecht,zuidwaard}.css, workplace-layout.css, workplace-login.css, src/setupWizard.css. Formatting them fails 72 tests in 26 vitest specs (kvk*, baarnTokenSet, frankendeskWorkplace, conductionNew*, headerBell, officeeu/rijkshuisstijlTokenSet, setupWizardCss, workplaceLayout, admin-panels, firstPaintCardOptions, textFieldFocusRing). Next step: per spec, read declarations through a CSS parser (postcss is in node_modules) instead of regexes over source text, then format that spec's CSS.
 - Local recipe: npm ci + npx vitest run (~40 s); bin/composer-cloud.sh vendor cached.
+
+## 2026-12-15T00:16:50Z cb-4
+- thematiq#3425 (MERGE PLEASE): the remaining 16 CSS files formatted (format check clean with #3423). Specs read CSS through tests/vitest/helpers/cssSource.js (undoes prettier wrapping, no value changes); a few expectations take the formatted spelling; frankendesk.css duplicate caption rule merged for stylelint. vitest 3661/3662.
+- phpstan: clean on main (phpstan/phpstan is in require-dev now; 0 errors locally).
+- NOT mine, fails on main too: vitest textFieldFocusRing 'no set sheet carries a focused field outline or shadow' flags css/token-overrides/officeeu.css body#body-login .input-field__input:focus (outline 0, box-shadow, from 7e097a8). Needs an officeeu decision (own ring like conduction-new via OWN_FIELD_RING, or drop the ring).
+- Still open: psalm (#3411), Hydra Gates, Newman, Playwright 8/8.
