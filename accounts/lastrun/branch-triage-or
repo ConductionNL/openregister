@@ -1,1 +1,1 @@
-2026-12-15T22:40:21Z cb-8 ported 2 small branches (merged #16184 perf, #16189 cov), fix PR #16192 to main from n19, 5 superseded to DELETE-PENDING
+2026-12-15T22:46:32Z cb-3 decided kernel-contract set = port in waves, no delete; lane open
