@@ -982,25 +982,33 @@ class TransitionEngine implements LifecycleTransitionInterface, LifecycleActions
 			_multitenancy: ($request->asSystem === false)
 		));
 		if ($saved === null) {
-			$this->logger->error(
-				sprintf(
-					'Lifecycle provider "%s" applied action "%s" but object "%s" could not be re-read.',
-					$tag,
-					$request->action,
-					$objectId
-				)
-			);
-			throw new LifecycleProviderException(
-				message: sprintf(
-					'Lifecycle provider "%s" applied action "%s" but the object could not be read back.',
-					$tag,
-					$request->action
-				)
-			);
+			throw $this->unreadableAfterProvider(tag: $tag, request: $request);
 		}
 
 		return $saved;
 	}//end reReadAfterProvider()
+
+	/**
+	 * Logs that the object could not be re-read after the provider's write, and the exception to throw for it.
+	 *
+	 * @param string            $tag     The `provider` DI tag off the annotation.
+	 * @param TransitionRequest $request The object and the action.
+	 *
+	 * @return LifecycleProviderException The refusal the caller throws.
+	 */
+	private function unreadableAfterProvider(string $tag, TransitionRequest $request): LifecycleProviderException {
+		$this->logger->error(
+			sprintf(
+				'Lifecycle provider "%s" applied action "%s" but object "%s" could not be re-read.',
+				$tag,
+				$request->action,
+				(string)$request->object->getUuid()
+			)
+		);
+		return new LifecycleProviderException(
+			message: sprintf('Lifecycle provider "%s" applied action "%s" but the object could not be read back.', $tag, $request->action)
+		);
+	}//end unreadableAfterProvider()
 
 	/**
 	 * The state a provider moved the object into, for the transitioned event.
