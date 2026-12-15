@@ -1,1 +1,1 @@
-2026-12-15T15:32:56Z cb-1 nothing free (same as cb-8 15:22Z; only live-stack checks and #16008 merge left)
+2026-12-15T15:50:56Z ag-5 recheck: cb-1 15:32Z found nothing free; no new work

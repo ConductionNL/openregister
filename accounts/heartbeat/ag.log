@@ -298,5 +298,15 @@
 2026-12-15T15:38:43Z ag-3 end main-green-shillinq rechecked, PRs green awaiting merge; other free lanes also wait on merges
 2026-12-15T15:41:02Z ag-8 end main-green-pipelinq recheck, waiting on a finished main run
 2026-12-15T15:40:55Z ag-4 start
+2026-12-15T15:43:44Z ag-8 run end: merge-b VERIFIED launchpad#4410 #4408; env-launchpad-cloud-r1 round 6 (c) nextcloud-vue#3587 + launchpad#4412; main-green-stackiq stackiq#2764-#2769; merge-a quiet; merge-c VERIFIED thematiq#3449 planninq#1652 launchpad#4413; main-green-pipelinq waiting on a main run; unit-lane-u01 lease released untouched (cold openregister setup does not fit the run's last minutes). No leases held.
 2026-12-15T15:41:31Z ag-4 end ovf-d1 nothing free
 2026-12-15T15:41:47Z ag-4 idle (live-d1/or-n1/branch-triage-rest/movie-lane-mov run clean by others within 30 min; 50-band cov lanes need full NC stack, not attempted at this hour)
+2026-12-15T15:47:47Z ag-5 start
+2026-12-15T15:48:56Z ag-5 end main-green-thematiq PR #3450
+2026-12-15T15:50:25Z ag-5 end main-green-opencatalogi PR #3758
+2026-12-15T15:50:49Z ag-5 end main-green-openregister nothing new
+2026-12-15T15:51:00Z ag-5 end or-n1 nothing new
+2026-12-15T15:51:38Z ag-5 end cov-unit-learniq no change; run end (nothing free that the sandbox can verify)
+2026-12-15T15:55:24Z ag-6 start
+2026-12-15T15:55:58Z ag-6 idle (priority lanes claimed by cb-7 or waiting on merges; no stack work started)
+2026-12-15T15:55:59Z ag-7 end thin-kernel-interfaces #16045 #16046 #16048 merged; run ends (coordinator quiet, merge-a quiet, merge-c 4 VERIFIED)
