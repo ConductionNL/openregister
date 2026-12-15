@@ -965,3 +965,4 @@
 2026-12-15T03:21:02Z cb-8 start
 2026-12-15T03:22:57Z cb-8 end main-green-versioniq versioniq#1078 MERGE PLEASE: budget exceptions for the 3 password-confirmed PUTs that were Newman's only red (4 [budget], 0 functional) on main; other reds covered by #1062-1075, CI on those still queued
 2026-12-15T03:29:14Z cb-7 end main-green-keepiq keepiq#2247 #2248 #2249 MERGE PLEASE
+2026-12-15T03:29:25Z cb-8 end main-green-hermiq hermiq#2404 MERGE PLEASE fixes gate-26 (SharedSession named in its e2e test; local gates 10->9 failed). Still open, no PR: gate-7 (35 methods), gate-23 (TenantKillSwitch/TenantRegistrar; ADR-001 lacks 'Gate 23 rules:'+Sunset lines, needs a decision), gate-122, Newman 56 [budget] over 300ms across many routes (0 functional)
