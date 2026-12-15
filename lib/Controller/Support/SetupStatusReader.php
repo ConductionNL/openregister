@@ -25,6 +25,7 @@ declare(strict_types=1);
 namespace OCA\OpenRegister\Controller\Support;
 
 use OCA\OpenRegister\Kernel\Contracts\AppIdentity;
+use OCA\OpenRegister\Kernel\Contracts\ExampleSetListingInterface;
 use OCA\OpenRegister\Service\DemoDataServiceInterface;
 use OCP\IAppConfig;
 
@@ -55,12 +56,14 @@ final class SetupStatusReader {
 	/**
 	 * Constructor.
 	 *
-	 * @param IAppConfig               $appConfig       App configuration.
-	 * @param DemoDataServiceInterface $demoDataService The example datasets on offer.
+	 * @param IAppConfig                           $appConfig       App configuration.
+	 * @param DemoDataServiceInterface             $demoDataService The example datasets on offer.
+	 * @param ExampleSetListingInterface|null      $exampleSets     The story example sets the enabled apps ship.
 	 */
 	public function __construct(
 		private readonly IAppConfig $appConfig,
 		private readonly DemoDataServiceInterface $demoDataService,
+		private readonly ?ExampleSetListingInterface $exampleSets=null,
 	) {
 	}//end __construct()
 
@@ -68,7 +71,7 @@ final class SetupStatusReader {
 	 * The status document: version, completed, the datasets the choice step
 	 * offers and the per-step done flags.
 	 *
-	 * @return array{version: int, completed: true, datasets: array, steps: array<string, array{done: bool}>}
+	 * @return array{version: int, completed: true, datasets: array, exampleSets: array, steps: array<string, array{done: bool}>}
 	 *
 	 * @spec openspec/specs/first-time-setup/spec.md
 	 */
@@ -83,6 +86,10 @@ final class SetupStatusReader {
 			// `optionsSource: datasets` and no options of its own, so a
 			// dataset missing from this list is a dataset nobody can pick.
 			'datasets'  => $this->demoDataService->listChoices(),
+			// The story example sets the enabled apps ship, loaded or not,
+			// with their last run, for the wizard's example-set step. Same
+			// source as SetupController::status(), so page and endpoint agree.
+			'exampleSets' => ($this->exampleSets?->sets() ?? []),
 			'steps'     => [
 				'welcome'   => ['done' => true],
 				'demo-data' => ['done' => ($demoDecided === true || $picked !== '')],

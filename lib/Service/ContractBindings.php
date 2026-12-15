@@ -255,6 +255,7 @@ final class ContractBindings {
 		\OCA\OpenRegister\Service\ExampleSet\ExampleSetCatalogueInterface::class => \OCA\OpenRegister\Service\ExampleSet\ExampleSetCatalogue::class,
 		\OCA\OpenRegister\Service\ExampleSet\ExampleSetDailyMarksInterface::class => \OCA\OpenRegister\Service\ExampleSet\ExampleSetDailyRefresh::class,
 		\OCA\OpenRegister\Service\ExampleSet\ExampleSetAdminServiceInterface::class => \OCA\OpenRegister\Service\ExampleSet\ExampleSetAdminService::class,
+		\OCA\OpenRegister\Kernel\Contracts\ExampleSetListingInterface::class => \OCA\OpenRegister\Service\ExampleSet\ExampleSetAdminService::class,
 		ExampleSetTimelineRowsInterface::class => ExampleSetTimelineEntries::class,
 		ExampleSetViewRowsInterface::class => ExampleSetViews::class,
 		ConfigurationServiceInterface::class => ConfigurationService::class,
