@@ -343,7 +343,6 @@
 2026-12-14T06:51:08Z cb-8 end or-d1 #15859 #15861 merged
 2026-12-14T06:53:08Z cb-4 start
 2026-12-14T07:02:26Z cb-8 end or-d1 #15859 #15861 #15863 #15865 merged; run end (other free lanes are repos outside this session's scope)
-2026-12-14T06:53:08Z cb-4 start
 2026-12-14T06:54:12Z cb-4 end ovf-n1 3 pipelinq quote bug items already fixed on main; nothing built
 2026-12-14T06:55:50Z cb-4 end cov-unit-learniq learniq#3395 opened, merge blocked, queued MERGE PLEASE
 2026-12-14T06:59:49Z cb-5 start
@@ -880,3 +879,5 @@
 2026-12-15T00:15:51Z cb-6 end cov-pw-openregister-3 openregister#15957 merged (1 scenario); stopped early, remaining specs API-only
 2026-12-15T00:18:31Z cb-7 end merge-a re-VERIFIED hermiq#2390
 2026-12-15T00:23:29Z cb-7 end merge-c VERIFIED versioniq#1072, re-VERIFIED filinq#2879 versioniq#1067
+2026-12-15T00:21:41Z cb-4 end main-green-hermiq findings only: gate-57 orphan dispatchAsync, gate-23/26/7 notes; budget ok
+2026-12-15T00:21:06Z cb-8 start
