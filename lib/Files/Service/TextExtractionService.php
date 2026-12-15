@@ -147,6 +147,14 @@ class TextExtractionService implements TextExtractionServiceInterface {
 	private const FIXED_SIZE = 'FIXED_SIZE';
 
 	/**
+	 * The separators recursive chunking tries, in order of preference:
+	 * paragraphs, lines, sentences, clauses, words.
+	 *
+	 * @var string[]
+	 */
+	private const CHUNK_SEPARATORS = ["\n\n", "\n", '. ', '! ', '? ', '; ', ', ', ' '];
+
+	/**
 	 * Constructor
 	 *
 	 * @param TextExtractionSources  $sources     The file stores and the object mappers.
@@ -2115,6 +2123,23 @@ class TextExtractionService implements TextExtractionServiceInterface {
 	 * @return string Cleaned text safe for database storage
 	 */
 	private function sanitizeText(string $text): string {
+		$text = $this->toValidUtf8(text: $text);
+
+		// Normalize whitespace.
+		$text = preg_replace('/\s+/u', ' ', $this->stripUnstorableCharacters(text: $text));
+
+		// Trim.
+		return trim($text);
+	}//end sanitizeText()
+
+	/**
+	 * Drop NULL bytes and invalid UTF-8 sequences.
+	 *
+	 * @param string $text Raw extracted text
+	 *
+	 * @return string The text as valid UTF-8
+	 */
+	private function toValidUtf8(string $text): string {
 		// Remove NULL bytes.
 		$text = str_replace("\0", '', $text);
 
@@ -2124,22 +2149,24 @@ class TextExtractionService implements TextExtractionServiceInterface {
 		}
 
 		// Remove invalid UTF-8 sequences.
-		$text = mb_convert_encoding($text, 'UTF-8', 'UTF-8');
+		return mb_convert_encoding($text, 'UTF-8', 'UTF-8');
+	}//end toValidUtf8()
 
+	/**
+	 * Remove control characters and replace characters outside the BMP.
+	 *
+	 * @param string $text Valid UTF-8 text
+	 *
+	 * @return string The text without characters MySQL/MariaDB (utf8mb3) can't store
+	 */
+	private function stripUnstorableCharacters(string $text): string {
 		// Replace problematic characters that MySQL/MariaDB can't handle.
-		// These include characters outside the Basic Multilingual Plane (BMP).
 		$text = preg_replace('/[\x00-\x08\x0B\x0C\x0E-\x1F\x7F]/u', '', $text);
 
 		// Replace 4-byte UTF-8 characters (emoji, etc.) with a space if using utf8mb3.
 		// This prevents "Incorrect string value" errors.
-		$text = preg_replace('/[\x{10000}-\x{10FFFF}]/u', ' ', $text);
-
-		// Normalize whitespace.
-		$text = preg_replace('/\s+/u', ' ', $text);
-
-		// Trim.
-		return trim($text);
-	}//end sanitizeText()
+		return preg_replace('/[\x{10000}-\x{10FFFF}]/u', ' ', $text);
+	}//end stripUnstorableCharacters()
 
 	/**
 	 * Extract text from PDF file using Smalot PdfParser
@@ -2574,24 +2601,7 @@ class TextExtractionService implements TextExtractionServiceInterface {
 			return $this->wholeTextChunk(text: $text);
 		}
 
-		// Define separators in order of preference.
-		$separators = [
-			"\n\n",
-			// Paragraphs.
-			"\n",
-			// Lines.
-			'. ',
-			// Sentences.
-			'! ',
-			'? ',
-			'; ',
-			', ',
-			// Clauses.
-			' ',
-			// Words.
-		];
-
-		return $this->recursiveSplit(text: $text, level: new SplitLevel(separators: $separators, sizing: $sizing));
+		return $this->recursiveSplit(text: $text, level: new SplitLevel(separators: self::CHUNK_SEPARATORS, sizing: $sizing));
 	}//end chunkRecursive()
 
 	/**
