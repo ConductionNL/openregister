@@ -1514,4 +1514,5 @@
 2026-12-15T21:59:40Z cb-5 start
 2026-12-15T22:06:47Z cb-6 start
 2026-12-15T22:05:52Z cb-5 end cov-newman-4 PR shillinq#3974 send routes collection
+2026-12-15T22:18:05Z cb-6 end cov-pw-shillinq-3 no UI-reachable scenarios in 3 specs, findings logged
 2026-12-15T22:13:55Z cb-7 start

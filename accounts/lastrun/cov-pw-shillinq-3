@@ -1,1 +1,1 @@
-2026-12-15T20:29:43Z cb-6 7 scenarios of bookkeeping-vat-btw-filing covered (shillinq PRs 3959-3962), next spec bookkeeping-credit-control-dunning
+2026-12-15T22:18:05Z cb-6 no UI-reachable scenarios left in dunning, portal-contribution, btw-oss-eu; gaps logged (DunningRun immutability not enforced)
