@@ -6,8 +6,8 @@
  * SPDX-License-Identifier: EUPL-1.2
  * SPDX-FileCopyrightText: 2026 Conduction B.V.
  *
- * @category Service
- * @package  OCA\OpenRegister\Service\Quality
+ * @category Kernel
+ * @package  OCA\OpenRegister\Kernel\Contracts\Core
  *
  * @author    Conduction Development Team <info@conduction.nl>
  * @copyright 2026 Conduction B.V.
@@ -18,15 +18,15 @@
 
 declare(strict_types=1);
 
-namespace OCA\OpenRegister\Service\Quality;
+namespace OCA\OpenRegister\Kernel\Contracts\Core;
 
 use DateTimeImmutable;
 
 /**
  * Scores an object payload against declarative quality rules, as the save listener asks for it.
  *
- * Declares only what callers outside lib/Service use; the container binds it
- * to {@see QualityScorer} in ContractBindings.
+ * Core port: declares only what callers outside Core use; the container binds it
+ * to QualityScorer in CoreServiceBindings.
  */
 interface QualityScorerInterface {
 
