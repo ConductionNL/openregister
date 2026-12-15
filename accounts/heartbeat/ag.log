@@ -134,3 +134,4 @@
 2026-12-15T10:02:01Z ag-7 start
 2026-12-15T10:09:02Z ag-8 start
 2026-12-15T10:09:49Z ag-8 end coordinator nothing new; HEALTH set empty
+2026-12-15T10:11:47Z ag-8 end merge-a re-VERIFIED ncvue#3584
