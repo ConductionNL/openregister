@@ -1,1 +1,1 @@
-2026-12-15T04:35:50Z waits on merge of stackiq#2733-2745 and branch feature/fix-main-green-stackiq-phpmd (pushed, no PR yet); remaining phpmd structural violations need a refactor/baseline decision
+2026-12-15T06:49:04Z waits on merge of stackiq#2747-#2753 (#2747 phpunit fatal, #2748 newman seed, #2749 spdx, #2750 stub spec, #2751 icons, #2752 view ref, #2753 idor) plus #2739 format, then a fresh main dispatch

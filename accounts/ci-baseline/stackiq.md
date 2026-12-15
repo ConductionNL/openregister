@@ -20,3 +20,4 @@
 - stackiq#2750 (cc-8): gate-46, the 91 anchors were all OpenRegister stubs; @spec exclude.
 - stackiq#2751 (cc-8): gate-60, 5 unregistered icons.
 - stackiq#2752 (cc-8): gate-54 view-version.view $ref. #2751 also clears gate-55. Left for decisions/bigger work: gate-106 (slug 'environment' also integriq's: rename = data migration), gate-7 (14 NoAdminRequired methods to judge), 16/25/26/101/122 (full-scope ratchet debt), 61 (2 listeners), phpmd structural, maintainability floor.
+- stackiq#2753 (cc-8): gate-7 14->9 (exemptions with reasons). Next worker: the 9 left (CatalogExport::export, ClaimedUsage accept/decline, EntryConfirmation::confirm, Environment releasePlan/planRelease/health, Facet::getFacets, ViewDocument::createViewDocument).
