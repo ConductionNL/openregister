@@ -1,1 +1,1 @@
-2026-12-15T20:08:30Z jc-7 PR 16130 merged to feature/refactoring: relation store actions take one object (relationCache.js 3+ param units 4 -> 0)
+2026-12-15T20:52:06Z cc-8 no PR: picker's frontend picks are stale-baseline (already fixed on feature/refactoring); 0 frontend units >15 lines remain, see COORDINATOR-QUEUE
