@@ -1146,3 +1146,4 @@
 2026-12-15T08:47:22Z cc-7 end env-portal-tickets-r3 released unstarted (run end)
 2026-12-15T08:47:59Z cc-8 end env-demo-shared-infra workspace-demo#332, finished
 2026-12-15T08:48:54Z cc-3 start
+2026-12-15T08:49:41Z cc-3 end main-green-stackiq released unstarted (PRs still open)
