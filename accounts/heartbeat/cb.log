@@ -1044,4 +1044,9 @@
 2026-12-15T06:04:39Z cb-5 end lint-main-planninq already green
 2026-12-15T06:05:44Z cb-5 end lint-main-shillinq already green
 2026-12-15T06:06:52Z cb-6 start
+<<<<<<< HEAD
 2026-12-15T06:10:19Z cb-6 end env-dossiq-issues PRs dossiq#9978 workspace-demo#329
+=======
+2026-12-15T06:07:55Z cb-5 end main-green-hermiq hermiq#2408 gate-7 21->11
+2026-12-15T06:08:16Z cb-5 idle (only live/overflow lanes needing a full Nextcloud stack remain for a sonnet worker; released live-n1 untouched)
+>>>>>>> e1dbc227947f9b3f140cb2017850bfed46d82d2d
