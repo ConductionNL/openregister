@@ -3754,12 +3754,32 @@ class ObjectsController extends Controller implements
 			);
 		} catch (DoesNotExistException $e) {
 			// A miss stays the miss it was: thrown when the read threw, null when it answered null.
-			return $this->grantedOnThisRecord(show: $show, read: $read) ?? throw $e;
+			return $this->scopedGrantFor(show: $show, read: $read) ?? throw $e;
 		}
 
-		return $found ?? $this->grantedOnThisRecord(show: $show, read: $read);
+		return $found ?? $this->scopedGrantFor(show: $show, read: $read);
 	}//end foundForShow()
 
+
+	/**
+	 * The record a scoped read did not find but the caller holds a grant on, or null.
+	 *
+	 * Unscoped reads already saw every record, so only a scoped read looks further.
+	 *
+	 * @param ObjectShow        $show The object asked for.
+	 * @param ObjectReadOptions $read The caller's render options and scope.
+	 *
+	 * @return ObjectEntity|null The granted record, or null.
+	 *
+	 * @spec openspec/archive/retrofit-annotate-openregister-2026-04-23/tasks.md
+	 */
+	private function scopedGrantFor(ObjectShow $show, ObjectReadOptions $read): ?ObjectEntity {
+		if ($read->scoped !== true) {
+			return null;
+		}
+
+		return $this->grantedOnThisRecord(show: $show, read: $read);
+	}//end scopedGrantFor()
 
 	/**
 	 * The object, when a grant that holds for this one record lets the caller read it.
@@ -4870,7 +4890,9 @@ class ObjectsController extends Controller implements
 	 *
 	 * @param array<string, mixed> $resolved The resolved register and schema.
 	 *
-	 * @return bool True when it can run.
+	 * @return bool True when the upsert can run.
+	 *
+	 * @spec openspec/specs/objects-crud/spec.md
 	 */
 	private function upsertOnKeyAvailable(array $resolved): bool {
 		return $this->services->transfer->get()->upsertOnKeyHandler !== null
