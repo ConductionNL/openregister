@@ -1,1 +1,1 @@
-2026-12-15T15:35:15Z ag-8 stackiq#2764-#2769 MERGE PLEASE (phpmd StaticAccess 6 of 7, ListQuery bug, Cmdb golden, gate-16 23->13)
+2026-12-15T17:54:17Z jc-5 stackiq#2771 (MERGE PLEASE, draft): gate-7 last 9 NoAdminRequired methods exempted with reasons; left: phpmd structural, gates 106/16/25/26/61/101/122, Newman, Playwright

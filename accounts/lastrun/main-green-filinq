@@ -1,1 +1,1 @@
-2026-12-15T15:39:42Z cb-2 waiting: filinq#2876-2879 still open, nothing to fix
+2026-12-15T17:41:30Z ag-3 rechecked: no new main run since 12:45Z, open fix PRs unmerged, remaining reds are design calls (phpmd 97, gate-106, gate-57)
