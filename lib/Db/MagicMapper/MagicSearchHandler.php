@@ -1132,9 +1132,13 @@ class MagicSearchHandler {
 		$counts = $this->childCountsOrNone(
 			count: fn (): array => $this->childCountsOf(
 				uuids: array_values(array_filter(array_map(static fn (ObjectEntity $object): string => (string)$object->getUuid(), $objects))),
-				parentColumn: $this->sanitizeColumnName(name: $parent),
-				query: array_intersect_key($query, array_flip(self::CHILD_COUNT_CONTEXT)),
-				table: new MagicReadTable(schema: $schema, registerId: $tableSearch->table->register->getId(), tableName: $tableSearch->tableName)
+				count: new ChildCountQuery(
+					filtered: $this->buildFilteredQuery(
+						query: array_intersect_key($query, array_flip(self::CHILD_COUNT_CONTEXT)),
+						table: new MagicReadTable(schema: $schema, registerId: $tableSearch->table->register->getId(), tableName: $tableSearch->tableName)
+					),
+					parentColumn: $this->sanitizeColumnName(name: $parent)
+				)
 			),
 			tableName: $tableSearch->tableName
 		);
@@ -1170,20 +1174,18 @@ class MagicSearchHandler {
 	/**
 	 * The number of readable children per parent uuid, in one grouped query.
 	 *
-	 * @param array<int, string>   $uuids        The parents.
-	 * @param string               $parentColumn The parent column.
-	 * @param array<string, mixed> $query        The access and lifecycle parameters.
-	 * @param MagicReadTable       $table        The table.
+	 * @param array<int, string> $uuids The parents.
+	 * @param ChildCountQuery    $count The table's filtered read and the parent column.
 	 *
 	 * @return array<string, int> Parent uuid => child count, parents without children absent.
 	 */
-	private function childCountsOf(array $uuids, string $parentColumn, array $query, MagicReadTable $table): array {
+	private function childCountsOf(array $uuids, ChildCountQuery $count): array {
 		if ($uuids === []) {
 			return [];
 		}
 
-		$qb     = $this->buildFilteredQuery(query: $query, table: $table);
-		$column = 't.' . $this->quoteIdentifier(name: $parentColumn, isPostgres: $this->isPostgresPlatform());
+		$qb     = $count->filtered;
+		$column = 't.' . $this->quoteIdentifier(name: $count->parentColumn, isPostgres: $this->isPostgresPlatform());
 		$qb->select($qb->createFunction($column . ' AS parent_uuid'), $qb->createFunction('COUNT(*) AS child_count'))
 			->andWhere($qb->expr()->in($qb->createFunction($column), $qb->createNamedParameter($uuids, IQueryBuilder::PARAM_STR_ARRAY)))
 			->groupBy($qb->createFunction($column));
@@ -6595,7 +6597,7 @@ class MagicSearchHandler {
 
 		$metadataColumn = $this->metadataSortColumn(field: $term->field);
 		if ($metadataColumn !== null) {
-			$this->addMetadataOrder(qb: $term->qb, column: $metadataColumn, direction: $term->direction);
+			$this->addMetadataOrder(term: $term, column: $metadataColumn);
 			return true;
 		}
 
@@ -6603,7 +6605,7 @@ class MagicSearchHandler {
 			return true;
 		}
 
-		return $this->applyReferenceOrder(qb: $term->qb, sort: $sort, field: $term->field, direction: $term->direction);
+		return $this->applyReferenceOrder(sort: $sort, term: $term);
 	}//end applyFieldOrder()
 
 	/**
@@ -6809,10 +6811,8 @@ class MagicSearchHandler {
 	 * 400) a key it cannot follow rather than letting the order do nothing
 	 * (#3676).
 	 *
-	 * @param IQueryBuilder $qb        The query.
-	 * @param SortRequest   $sort      The requested order and its schema.
-	 * @param string        $field     The order key.
-	 * @param string        $direction ASC or DESC.
+	 * @param SortRequest $sort The requested order and its schema.
+	 * @param FieldOrder  $term The query, the order key and its direction (ASC or DESC).
 	 *
 	 * @return bool True when the key was a reference path and its order was added.
 	 *
@@ -6820,7 +6820,8 @@ class MagicSearchHandler {
 	 *
 	 * @spec openspec/specs/zoeken-filteren/spec.md#requirement-ordering-on-a-field-of-a-referenced-object
 	 */
-	private function applyReferenceOrder(IQueryBuilder $qb, SortRequest $sort, string $field, string $direction): bool {
+	private function applyReferenceOrder(SortRequest $sort, FieldOrder $term): bool {
+		$field = $term->field;
 		if (str_contains($field, '.') === false || str_starts_with($field, '@') === true) {
 			return false;
 		}
@@ -6838,7 +6839,7 @@ class MagicSearchHandler {
 
 		$sort->referenceAliases++;
 		$expression = ($sort->referenceOrder)($property, $referencedField, 'ro'.$sort->referenceAliases);
-		$qb->addOrderBy($qb->createFunction($expression), $direction);
+		$term->qb->addOrderBy($term->qb->createFunction($expression), $term->direction);
 
 		return true;
 	}//end applyReferenceOrder()
@@ -7111,18 +7112,17 @@ class MagicSearchHandler {
 	 * paging stable; every other metadata column keeps its single native term
 	 * (REQ-CIO-001).
 	 *
-	 * @param IQueryBuilder $qb        Query builder to add the order to.
-	 * @param string        $column    The metadata column, with its leading underscore.
-	 * @param string        $direction The sort direction, ASC or DESC.
+	 * @param FieldOrder $term   The query to add the order to, and the sort direction (ASC or DESC).
+	 * @param string     $column The metadata column, with its leading underscore.
 	 *
 	 * @return void
 	 *
 	 * @spec openspec/specs/zoeken-filteren/spec.md#requirement-ordering-on-a-string-property-ignores-letter-case-on-every-supported-database-req-cio-001
 	 */
-	private function addMetadataOrder(IQueryBuilder $qb, string $column, string $direction): void {
-		$qb->addOrderBy($this->metadataSortExpression(qb: $qb, column: $column), $direction);
+	private function addMetadataOrder(FieldOrder $term, string $column): void {
+		$term->qb->addOrderBy($this->metadataSortExpression(qb: $term->qb, column: $column), $term->direction);
 		if (in_array($column, self::STRING_METADATA_SORT_COLUMNS, true) === true) {
-			$qb->addOrderBy('t.'.$column, $direction);
+			$term->qb->addOrderBy('t.'.$column, $term->direction);
 		}
 	}//end addMetadataOrder()
 
