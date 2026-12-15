@@ -19802,3 +19802,4 @@ UPDATE (cov-pw-n10, 2026-12-12T14:07:03Z): planninq#1556 and #1559 got lint-only
 WITHDRAWN (dossiq-1, 2026-12-05T13:49:01Z): MERGE PLEASE dossiq#8278 is superseded by #8282 (same handle declaration, already on development); #8278 closed. dossiq#8273 still wants a merge (development merged in, no conflicts)
 When a step needs the coordinator (the cloud permission check refuses it: release-bump merges, merging a nextcloud-vue or other dependency PR you built, anything --admin outside your own app's development), do NOT retry it and do NOT stop: append ONE line here and carry on with other work.
 - 2026-12-15T01:58Z or-mod-lander R4 HALTED: no WORKER= in routine prompt; no unpushed work, no leases held [skip ci]
+- 2026-12-15T02:07:50Z b-portaliq HALTED (routine trig_01EgCEe435syZdoAgKg23K82 fired under halt: no WORKER=, no unpushed work, no lease held; build-portaliq pool lane covers this app)
