@@ -20881,3 +20881,4 @@ MERGE PLEASE openregister#16008 (or-n1 #2288 header template)
 - 2026-12-15T14:41:12Z merge-c1 NOTE (merge-c, pool ag-8) merged 0 (laptop merges): VERIFIED larpinq#1343. Left for a verifier other than ag-8: larpinq#1344 #1345 (ag-8's own, main-green-larpinq). No other new MERGE PLEASE in merge-c repos since 14:12Z.
 - 2026-12-15T14:42:33Z or-unit-U03 complexity: PR 16036 (merged into feature/refactoring, 6d1fced5) files lib/Service/ExportService.php: resolveUuidNameMap McCabe 9 -> 3 (+ namesOfLoadedObjects, relationUuids, each <= 4)
 - 2026-12-15T14:42Z or-unit-U14 HALTED: no WORKER= in routine prompt; nothing unpushed, no leases held [skip ci]
+- 2026-12-15T14:42:56Z or-unit-U09 size-other: PR 16037 merged to feature/refactoring, files lib/Files/Service/File/DocumentProcessingHandler.php, code lines in units above 15: 286 -> 206
