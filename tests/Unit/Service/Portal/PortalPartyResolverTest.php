@@ -39,6 +39,7 @@ use PHPUnit\Framework\TestCase;
  * @uses \OCA\OpenRegister\Service\Portal\PortalCase
  * @uses \OCA\OpenRegister\Service\Portal\PortalSubjectClaims
  * @uses \OCA\OpenRegister\Db\ObjectEntity
+ * @uses \OCA\OpenRegister\Kernel\Contracts\ListQuery
  */
 class PortalPartyResolverTest extends TestCase {
 
