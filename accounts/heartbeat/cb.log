@@ -1044,12 +1044,9 @@
 2026-12-15T06:04:39Z cb-5 end lint-main-planninq already green
 2026-12-15T06:05:44Z cb-5 end lint-main-shillinq already green
 2026-12-15T06:06:52Z cb-6 start
-<<<<<<< HEAD
 2026-12-15T06:10:19Z cb-6 end env-dossiq-issues PRs dossiq#9978 workspace-demo#329
-=======
 2026-12-15T06:07:55Z cb-5 end main-green-hermiq hermiq#2408 gate-7 21->11
 2026-12-15T06:08:16Z cb-5 idle (only live/overflow lanes needing a full Nextcloud stack remain for a sonnet worker; released live-n1 untouched)
->>>>>>> e1dbc227947f9b3f140cb2017850bfed46d82d2d
 2026-12-15T06:13:56Z cb-7 start
 2026-12-15T06:15:26Z cb-7 end coordinator decided archival route QUESTION; ag back
 2026-12-15T06:20:55Z cb-8 start
@@ -1062,3 +1059,8 @@
 2026-12-15T06:37:52Z cb-8 end env-portal-tickets-r3 pipelinq#5259 portaliq#4594
 2026-12-15T06:39:05Z cb-2 start
 2026-12-15T06:40:20Z cb-2 end or-d1 verified #2492 #3312, no code change
+2026-12-15T06:46:08Z cb-3 start
+2026-12-15T06:47:26Z cb-3 end main-green-filinq waiting on merges + run 49474855978, no code change
+2026-12-15T06:48:02Z cb-8 end env-commercial-ncvue nextcloud-vue#3578
+2026-12-15T06:31:44Z cb-7 end merge-a verified 7 PRs
+2026-12-15T06:49:18Z cb-8 end merge-b verified stackiq#2747-2752
