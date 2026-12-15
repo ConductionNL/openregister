@@ -1513,7 +1513,23 @@
 2026-12-15T21:36:06Z cc-7 end unit-lane-u03-complexity PR 16168 merged (3 units below McCabe 5)
 2026-12-15T21:38:54Z cc-7 end unit-lane-u12-interfacing PR 16171 merged
 2026-12-15T21:41:45Z cc-2 start
+2026-12-15T21:59:22Z cc-2 end cov-pw-openregister-2 3 PRs merged to feature/test-coverage (lock notice, sidebar toggle, document-store, field-access); schema-rename needs cron
 2026-12-15T21:42:33Z cc-8 end conduction-style-colours thematiq#3474 MERGE PLEASE
 2026-12-15T21:42:44Z cc-7 end unit-lane-u14-interfacing PR 16174 merged
 2026-12-15T21:44:18Z cc-1 end main-green-pipelinq no finished main run yet, fix PRs still open, waiting file written
 2026-12-15T21:46:23Z cc-8 end conduction-style-rules lost lease race to cb-8 (thematiq#3475 covers it); my duplicate not pushed
+2026-12-15T21:47:47Z cc-8 end conduction-style-stackiq plan written (app-lanes/notes), no PR
+2026-12-15T21:49:00Z cc-3 start
+2026-12-15T21:49:41Z cc-7 end main-green-filinq filinq#2898 MERGE PLEASE (gate-57)
+2026-12-15T21:50:33Z cc-8 end conduction-style-zuiddrecht thematiq#3478 MERGE PLEASE
+2026-12-15T21:50:34Z cc-7 end conduction-style-ncvue scoped only (notes in lastrun), released for a full run
+2026-12-15T21:51:14Z cc-8 end perf-learniq-d1 recheck, still waiting; routes-attribute-routing recheck (.github#1068/#1069 open)
+2026-12-15T21:51:35Z cc-8 end perf-portaliq-n1 recheck, waiting
+2026-12-15T21:52:00Z cc-7 overwrote cb-8's live unit-lane-u10-complexity lease by mistake (stale picker listing), restored it to cb-8 1797375761 within 2 min, did no work on the lane
+2026-12-15T21:56:01Z cc-4 start
+2026-12-15T21:56:36Z cc-8 end unit-lane-u11-complexity PR 16180 merged to feature/refactoring: OrganisationService, KvkMockRegister, GraphQLRequestGuard 7->0 units above McCabe 5
+2026-12-15T21:58:49Z cc-8 end unit-lane-u06-size-service PR 16181 merged to feature/refactoring: FlowRunAdvancer::advance 34->19 lines; lib/Service has 3 units >30 left
+2026-12-15T22:01:05Z cc-8 end unit-lane-u07-size-service PR 16183 merged to feature/refactoring: SaveObject::handleObjectCreation 31->18 lines
+2026-12-15T22:01:05Z cc-8 run end: U03 #16167, U11 #16180, U06 #16181, U07 #16183 merged; thematiq #3474 #3478 MERGE PLEASE; stackiq plan notes
+2026-12-15T22:02:54Z cc-5 start
+2026-12-15T22:09:51Z cc-6 start
