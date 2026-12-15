@@ -25,3 +25,9 @@
 - Still open: gate-46 (18 targets), gate-7, gate-49 (false positive), gate-54 ($ref on Session.forkedFrom ids), phpmd, psalm, phpstan, Newman, Playwright.
 - 2026-12-14T23:41:46Z cb-2: gate-46 fixed in hermiq#2400 (stub @spec tags removed, others re-pointed). MERGE PLEASE. Still open: gate-7, 23, 26, 57, phpmd/psalm/phpstan PRs pending, Newman, Playwright.
 - 2026-12-14T23:56:43Z cc-7: gate-54 in hermiq#2401 ($ref on Session.forkedFrom ids, register 0.86.3). Still open: gate-7, 23, 26, 49 (false positive), Newman, Playwright.
+- 2026-12-15T00:21:41Z cb-4: ran the Hydra gates locally on main 0b8e181 (vendor/bin/hydra-gates --app-dir . ; composer-cloud works). Findings for the next worker:
+  - gate-57: AsyncStageDispatchService::dispatchAsync (positional wrapper) has no production caller, only tests/Unit/Service/AsyncStageDispatchServiceTest.php and a comment in HermiqFlowNodeCharacterisationTest; the production path is dispatchStageAsync(StageRequest). Real orphan: remove the wrapper and move its tests to dispatchStageAsync (or wire it to a caller).
+  - gate-23: app-local Tenant classes lib/Service/TenantKillSwitch.php and lib/Tenant/TenantRegistrar.php (consume OR Organisation + TenantLifecycleService), and openspec/architecture/adr-001-agent-boundary.md names no sunset date / no 'Gate 23 rules:' line. Architecture decision, not mechanical.
+  - gate-26: src/views/SharedSession.vue has no visual baseline (tests/e2e/visual).
+  - gate-7: 35 NoAdminRequired methods without a guard in the body (needs per-method read).
+  - gate-22 / gate-53 only fail locally (ajv not installed here), not a finding.
