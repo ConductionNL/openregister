@@ -591,26 +591,7 @@ class TransitionEngine implements LifecycleTransitionInterface, LifecycleActions
 		$spec = $this->declaredStaticTransition(run: $run);
 		$targetState = (string)($spec['to'] ?? '');
 
-		// Validate the payload against the transition's `inputs` allowlist and
-		// merge the accepted values BEFORE flipping the lifecycle field, so the
-		// status write always wins and both land in the same save.
-		$objectData = $this->withAcceptedInputs(
-			objectData: $objectData,
-			inputs: (array)($spec['inputs'] ?? []),
-			submission: new TransitionSubmission(action: $action, data: $request->data)
-		);
-
-		// Mutate the lifecycle field. The validator listener will re-check
-		// the transition on save; the guard (if any) will run there too.
-		$objectData[$field] = $targetState;
-
-		// The read decoded every string-typed value that holds JSON text; put the
-		// ones this transition did not touch back as text before the save validates.
-		$objectData = $this->withStringTypesRestored(
-			object: $object,
-			objectData: $objectData,
-			touched: array_merge((array)$request->data, [$field => $targetState])
-		);
+		$objectData = $this->staticMoveData(run: $run, spec: $spec, objectData: $objectData);
 
 		$saved = $this->saveTransitionedData(request: $request, objectData: $objectData);
 
@@ -625,6 +606,46 @@ class TransitionEngine implements LifecycleTransitionInterface, LifecycleActions
 
 		return $saved;
 	}//end applyToSubject()
+
+	/**
+	 * The object data a static move saves: accepted inputs, then the lifecycle field.
+	 *
+	 * The payload is validated against the transition's `inputs` allowlist and
+	 * the accepted values are merged BEFORE the lifecycle field flips, so the
+	 * status write always wins and both land in the same save. The validator
+	 * listener re-checks the transition on save; the guard (if any) runs there
+	 * too. The read decoded every string-typed value that holds JSON text; the
+	 * ones this transition did not touch go back as text before the save validates.
+	 *
+	 * @param TransitionRun        $run        The object, the action and its payload, and the annotation.
+	 * @param array<string, mixed> $spec       The declared static transition.
+	 * @param array<string, mixed> $objectData The object's current data.
+	 *
+	 * @return array<string, mixed> The data to save.
+	 *
+	 * @throws InvalidTransitionInputException When the payload holds a key the transition's inputs do not name.
+	 *
+	 * @spec openspec/specs/object-lifecycle/spec.md
+	 */
+	private function staticMoveData(TransitionRun $run, array $spec, array $objectData): array {
+		$request     = $run->request;
+		$field       = $run->field();
+		$targetState = (string)($spec['to'] ?? '');
+
+		$objectData = $this->withAcceptedInputs(
+			objectData: $objectData,
+			inputs: (array)($spec['inputs'] ?? []),
+			submission: new TransitionSubmission(action: $request->action, data: $request->data)
+		);
+
+		$objectData[$field] = $targetState;
+
+		return $this->withStringTypesRestored(
+			object: $request->object,
+			objectData: $objectData,
+			touched: array_merge((array)$request->data, [$field => $targetState])
+		);
+	}//end staticMoveData()
 
 	/**
 	 * The declared static transition for the action, refused when the schema does
