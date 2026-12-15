@@ -1114,5 +1114,62 @@
 2026-12-15T07:40:36Z cc-8 end env-portal-tickets-r3 portaliq#4605 Storingen en onderhoud
 2026-12-15T07:40:52Z cc-8 start merge-c
 2026-12-15T07:41:57Z cc-2 start
+2026-12-15T07:47:51Z cc-2 end cov-pw-openregister-2 no PR: @self.owner import contradicts security strip; error CSV API-only
 2026-12-15T07:44:37Z cc-8 end env-officeeu-files-build thematiq#3439
 2026-12-15T07:44:49Z cc-8 start env-launchpad-cloud-r1
+2026-12-15T07:51:12Z cc-7 end main-green-decidiq 3 PRs + .github#1066
+2026-12-15T07:48:25Z cc-8 end env-launchpad-cloud-r1 launchpad#4400
+2026-12-15T07:48:57Z cc-3 start
+2026-12-15T07:48:44Z cc-8 start env-portal-pages-r3
+2026-12-15T07:49:08Z cc-8 end run: portaliq#4605, thematiq#3439, launchpad#4400 queued; env-portal-pages-r3 released unstarted
+2026-12-15T07:50:39Z cc-3 end main-green-keepiq keepiq#2254 (gate-82 throttle)
+2026-12-15T07:52:24Z cc-7 end merge-b VERIFIED portaliq#4605
+2026-12-15T07:56:04Z cc-4 start
+2026-12-15T07:56:28Z cc-4 end main-green-openregister waiting on PR merges, no work
+2026-12-15T07:56:43Z cc-4 end no-work: free lanes wait on PR merges; session GitHub scope limited to openregister
+2026-12-15T08:03:14Z cc-5 start
+2026-12-15T08:05:22Z cc-5 end main-green-openregister PR 15989 opened (stale tests/Db)
+2026-12-15T08:05:42Z cc-5 end or-d1 no new work
+2026-12-15T08:09:57Z cc-6 start
+2026-12-15T08:12:00Z cc-6 end main-green-launchpad launchpad#4401 gate-7
+2026-12-15T08:16:57Z cc-7 start
+2026-12-15T08:24:12Z cc-8 start
+2026-12-15T08:40:19Z cc-7 end main-green-hermiq 6 PRs hermiq#2409-#2414 MERGE PLEASE
+2026-12-15T08:32:34Z cc-8 end ci-consolidate lost lease race to cb-7 (#1067); 2b material pushed to .github feature/app-workflow-sync-bootstrap
+2026-12-15T08:35:11Z cc-1 start
+2026-12-15T08:35:45Z cc-1 end or-d1 no new work; remaining lanes need repos/stacks outside this sandbox
+2026-12-15T08:40:30Z cc-8 end merge-c verified 7 dependabot, parked 4
+2026-12-15T08:42:29Z cc-2 start
+2026-12-15T08:43:24Z cc-2 end ovf-n1 nothing free
+2026-12-15T08:43:37Z cc-2 idle: every sonnet-eligible lane in the 10-band is empty or waiting
+2026-12-15T08:46:39Z cc-7 end env-commercial-ncvue nextcloud-vue#3583, lane finished
+2026-12-15T08:47:22Z cc-7 end env-portal-tickets-r3 released unstarted (run end)
+2026-12-15T08:47:59Z cc-8 end env-demo-shared-infra workspace-demo#332, finished
+2026-12-15T08:48:54Z cc-3 start
+2026-12-15T08:49:41Z cc-3 end main-green-stackiq released unstarted (PRs still open)
+2026-12-15T08:49:57Z cc-3 idle (priority 10 lanes rechecked by others with no new input; stackiq waiting on PR merges; 50-band stack builds not started this short run)
+2026-12-15T08:50:08Z cc-8 end main-green-filinq filinq#2892
+2026-12-15T08:50:08Z cc-8 run end: ci-consolidate (lost race, 2b material on .github feature/app-workflow-sync-bootstrap), merge-c (7 verified, 4 parked), env-demo-shared-infra (workspace-demo#332, finished), main-green-filinq (filinq#2892)
+2026-12-15T08:55:52Z cc-4 start
+2026-12-15T08:57:19Z cc-4 end main-green-planninq waiting on planninq#1638/1639/1640/1645 merge, no new PR needed
+2026-12-15T08:57:42Z cc-4 idle (remaining free lanes are all waiting on coordinator merges or finished-state rechecks)
+2026-12-15T09:02:59Z cc-5 start
+2026-12-15T09:03:49Z cc-5 idle (only free lanes target repos outside session scope or wait on unmerged PRs openregister#15982-15989)
+2026-12-15T09:10:01Z cc-6 start
+2026-12-15T09:27:33Z cc-6 end main-green-buildiq buildiq#2458 phpmd fix opened; rest waits on open PRs
+2026-12-15T09:16:56Z cc-7 start
+2026-12-15T09:22:35Z cc-7 end merge-b VERIFIED 8 PRs (keepiq#2257 launchpad#4402 pipelinq#5262-5264 portaliq#4608-4610)
+2026-12-15T09:24:07Z cc-8 start
+2026-12-15T09:23:56Z cc-7 end dossiq-d1 gaps 3-5 already on main, no change
+2026-12-15T09:26:17Z cc-7 end movie-lane-mov daily watch ok 14/14, docs ok
+2026-12-15T09:24:38Z cc-8 end dossiq-n1 own scope empty
+2026-12-15T09:25:18Z cc-8 end env-thematiq-officeeu-files done (remainder owned by env-officeeu-polish-r2)
+2026-12-15T09:28:21Z cc-7 end build-portaliq PR portaliq#4611 (archive 2 finished changes)
+2026-12-15T09:28:23Z cc-6 end integriq-d1 inputs unchanged, no change
+2026-12-15T09:34:58Z cc-1 start
+2026-12-15T09:36:50Z cc-1 end or-n1 batches 14/17/18 verified fixed on main, #3287 open, no code
+2026-12-15T09:37:53Z cc-1 end ovf-d1 nothing codeable, remaining items live/external-gated
+2026-12-15T09:41:52Z cc-2 start
+2026-12-15T09:43:28Z cc-2 end main-green-integriq PR integriq#4857 gate-46 anchors, psl advisory parked
+2026-12-15T09:49:01Z cc-3 start
+2026-12-15T09:49:26Z cc-3 end cov-pw-openregister exhausted, marked done

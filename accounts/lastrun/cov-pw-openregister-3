@@ -1,1 +1,1 @@
-2026-12-15T04:05:20Z cc-1 stack built (NC34 install, composer via cloud script, npm build ok, PG16 on :5439) but no scenario written within the hour; fresh git clone of openregister failed on the proxy (early EOF), fetch --depth 1 into the existing clone worked; npm backgrounded in the same Bash call as composer never started, run it as its own background call
+2026-12-15T08:14:55Z cb-3 PR openregister#15991 merged into feature/test-coverage: file label editor spec plus NaN label fix

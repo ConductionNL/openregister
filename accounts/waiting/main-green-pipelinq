@@ -1,1 +1,1 @@
-2026-12-15T06:49:54Z waits on CI runners: pipelinq#5233-#5242 #5247 #5249 are all mergeable, blocked only by required checks still queued (main dispatch 49453532438 from 03:15Z also still queued at 2026-12-15T06:49:54Z)
+2026-12-15T08:54:01Z waiting on merge of ~12 pipelinq fix PRs (5234-5242, 5247, 5249); main Code Quality run queued since 05:42Z

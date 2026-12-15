@@ -1,1 +1,1 @@
-2026-12-14T13:29:04Z cc-7 waiting: run 49253091937 cancelled; code-quality 49269708579/49279684310/49284973043 on main still queued
+2026-12-15T08:27:52Z cb-8 last finished run 49269708579 (jobs re-run 14 Dec ~16:00Z): every PHPUnit shard ended in a PHP fatal, HierarchyOnlyAccess lacked matrixWithAppRows/admitsUnconditionally; main a1c27bc4 has both, so that fatal is gone. Newer main runs still queued (no runner), waiting

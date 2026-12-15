@@ -1,1 +1,1 @@
-2026-12-15T06:35:54Z ag-1 nothing worth testing left by class-reference scan of lib/Service,Db,Helper,Util (only interfaces, constant field-type maps, one readonly DTO)
+2026-12-15T09:03:15Z cb-5 openregister#fix tests merged into feature/test-coverage: SetupStatusReaderTest (4 failures->0) and AppEventWebhookListenerPortTest (mutation-checked); remaining Controller/Repair/Db errors are Doctrine Connection::getDatabasePlatform undefined in this sandbox's unit bootstrap (noted, not fixed)

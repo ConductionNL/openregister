@@ -1,1 +1,1 @@
-2026-12-14T17:34:59Z cb-8 ADR-141 merged (.github#1060); step 2 free
+2026-12-15T08:32:34Z cc-8 2a in .github#1067 (cb-7); 2b material on .github branch feature/app-workflow-sync-bootstrap @b9096b27: bootstrap of workflow-sync.yml from each app's files, all legs (scorecard, docs, backport, triage, specs, extra-checks), PR opening; dry run: 17/20 apps render, openregister/thematiq/versioniq need hand migration
