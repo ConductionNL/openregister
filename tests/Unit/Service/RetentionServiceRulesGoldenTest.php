@@ -42,7 +42,7 @@ use OCA\OpenRegister\Service\Archival\SelectielijstResolver;
 use OCA\OpenRegister\Service\RetentionRules;
 use OCA\OpenRegister\Service\RetentionService;
 use OCA\OpenRegister\Service\RetentionStores;
-use OCA\OpenRegister\Service\Settings\ArchivalSettingsReaderInterface;
+use OCA\OpenRegister\Kernel\Contracts\Compliance\ArchivalSettingsInterface;
 use OCP\IUser;
 use OCP\IUserSession;
 use PHPUnit\Framework\Attributes\DataProvider;
@@ -79,9 +79,9 @@ class RetentionServiceRulesGoldenTest extends TestCase {
 	/**
 	 * Settings mock.
 	 *
-	 * @var ArchivalSettingsReaderInterface&MockObject
+	 * @var ArchivalSettingsInterface&MockObject
 	 */
-	private ArchivalSettingsReaderInterface&MockObject $settings;
+	private ArchivalSettingsInterface&MockObject $settings;
 
 	/**
 	 * Session mock.
@@ -121,7 +121,7 @@ class RetentionServiceRulesGoldenTest extends TestCase {
 		$this->objectMapper   = $this->createMock(MagicMapper::class);
 		$this->schemaMapper   = $this->createMock(SchemaMapperInterface::class);
 		$this->registerMapper = $this->createMock(RegisterMapperInterface::class);
-		$this->settings       = $this->createMock(ArchivalSettingsReaderInterface::class);
+		$this->settings       = $this->createMock(ArchivalSettingsInterface::class);
 		$this->userSession    = $this->createMock(IUserSession::class);
 		$this->rowScanner     = $this->createMock(RetentionRowScanner::class);
 		$logger = $this->createMock(LoggerInterface::class);

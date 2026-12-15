@@ -29,7 +29,6 @@ use OCA\OpenRegister\Kernel\Contracts\Compliance\ArchivalSettingsInterface;
 use OCA\OpenRegister\Service\Party\PartySchemaCatalogueInterface;
 use OCA\OpenRegister\Service\Party\PartyService;
 use OCA\OpenRegister\Service\Party\TrustedPartyReaderInterface;
-use OCA\OpenRegister\Service\Settings\ArchivalSettingsReaderInterface;
 use OCA\OpenRegister\Service\Settings\ObjectRetentionHandler;
 use OCA\OpenRegister\Service\Settings\RetentionSettingsReaderInterface;
 use PHPUnit\Framework\Attributes\DataProvider;
@@ -56,7 +55,6 @@ final class A18InterfaceBindingsTest extends TestCase {
 	 */
 	private const INTERFACES = [
 		ArchivalSettingsInterface::class => ObjectRetentionHandler::class,
-		ArchivalSettingsReaderInterface::class => ObjectRetentionHandler::class,
 		PartySchemaCatalogueInterface::class => PartyService::class,
 		RetentionSettingsReaderInterface::class => ObjectRetentionHandler::class,
 		RetentionSettingsInterface::class => ObjectRetentionHandler::class,

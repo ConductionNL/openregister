@@ -36,7 +36,7 @@ use OCA\OpenRegister\Service\Archival\SelectielijstResolver;
 use OCA\OpenRegister\Service\RetentionRules;
 use OCA\OpenRegister\Service\RetentionService;
 use OCA\OpenRegister\Service\RetentionStores;
-use OCA\OpenRegister\Service\Settings\ArchivalSettingsReaderInterface;
+use OCA\OpenRegister\Kernel\Contracts\Compliance\ArchivalSettingsInterface;
 use OCP\IUserSession;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
@@ -59,7 +59,7 @@ class RetentionServiceLinkConflictsTest extends TestCase {
 	 * @return RetentionService
 	 */
 	private function service(?DestructionListLinkConflicts $linkConflicts): RetentionService {
-		$settings = $this->createMock(ArchivalSettingsReaderInterface::class);
+		$settings = $this->createMock(ArchivalSettingsInterface::class);
 		$settings->method('getArchivalSettingsOnly')->willReturn(['destructionListRegister' => 3, 'destructionListSchema' => 7]);
 
 		return new RetentionService(
