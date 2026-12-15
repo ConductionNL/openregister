@@ -1470,3 +1470,4 @@
 2026-12-15T20:21:20Z cb-8 end main-green-openregister still waiting on merges
 2026-12-15T20:29:08Z cb-8 end unit-lane-u03-complexity PR 16138 merged (9->1 units above McCabe 5)
 2026-12-15T20:31:49Z cb-1 start
+2026-12-15T20:43:45Z cb-1 end cov-pw-learniq +3 dashboard scenarios anchored (learniq PR 3444); budget: only one small spec done, stack cost most of run
