@@ -329,10 +329,9 @@ export default {
 					return
 				}
 				this.result = null
-				this.runError = explainError(
-					error,
-					t('openregister', 'The test could not run.'),
-				)
+				this.runError = explainError(error, {
+					fallback: t('openregister', 'The test could not run.'),
+				})
 			} finally {
 				if (sequence === this.runSequence) {
 					this.running = false
