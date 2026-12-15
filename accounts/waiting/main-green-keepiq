@@ -1,1 +1,1 @@
-2026-12-15T08:03:41Z cc-5 keepiq repo outside this session's GitHub scope (openregister, .github only); still waits on keepiq#2243-2252 merge
+2026-12-15T10:11:14Z cc-6 keepiq: fix PRs #2243-2255 still open (main unchanged since 00:44Z); gate-16/25/26/122 need hydra-gates logs or a running NC, not reachable here; waits on merges + fresh main run
