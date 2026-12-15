@@ -153,3 +153,4 @@
 - 2026-12-15T07:33:16Z or-d1 (pool cb-1): no new work (issues/decisions/TASK-TRIAGE unchanged since 07:07Z). Lease released.
 - 2026-12-15T07:41:05Z or-d1 (pool cb-2): no new work (inputs unchanged since 07:33Z). Lease released.
 - 2026-12-15T08:01:42Z or-d1 (pool cb-5): no new work (log shows batches verified/merged; inputs unchanged). Lease released.
+2026-12-15T08:05:42Z cc-5 or-d1: no new work (log: batches verified/merged, inputs unchanged since cb-5 08:01Z). Lease released.
