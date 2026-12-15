@@ -1,1 +1,1 @@
-2026-12-15T07:50:18Z cb-8: render/measure on the laptop. Open items need measured NC34 selectors (recommendations strip, content-bar filter chips/sort/view toggle as core draws them, row share chips/presence); thematiq#3436 #3437 #3438 #3439 still open (merge + RENDER CHECK queued by cc-8)
+2026-12-15T10:12:15Z ag-8 recheck: thematiq#3436 #3437 #3438 #3439 still open; still waits on their merge + a laptop render/measure of NC34 selectors

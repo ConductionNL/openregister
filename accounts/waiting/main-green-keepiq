@@ -1,1 +1,1 @@
-2026-12-15T05:47:07Z waits on merge of keepiq#2243-2252 (all open, CI queued; main Code Quality run 49453500333 queued since 03:15Z)
+2026-12-15T10:11:14Z cc-6 keepiq: fix PRs #2243-2255 still open (main unchanged since 00:44Z); gate-16/25/26/122 need hydra-gates logs or a running NC, not reachable here; waits on merges + fresh main run

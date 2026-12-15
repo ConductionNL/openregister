@@ -1,1 +1,1 @@
-2026-12-15T07:33:21Z ag-2 learniq: +3 test classes merged into feature/test-coverage, only DTO/binding files left for unit axis
+2026-12-15T08:39:10Z ag-3 learniq: no pcov in sandbox (apt php8.3-pcov not found), cannot measure; last run says only DTO/binding files left; no change
