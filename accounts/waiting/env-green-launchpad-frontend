@@ -1,0 +1,1 @@
+2026-12-15T11:35:48Z waits on merge of launchpad#4405/#4370 (format/eslint/vitest fixed in PRs) and main's pending Code Quality run 49528923197; Newman/E2E shards need a full NC stack, not reproduced
