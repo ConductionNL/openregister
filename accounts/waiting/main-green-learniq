@@ -1,1 +1,1 @@
-2026-12-15T19:09:49Z waiting on learniq main run 49605122190 and merges of #3420-#3429
+2026-12-15T21:39:51Z waiting on merge of learniq#3424-#3429 (re-VERIFIED after main merge) #3420 #3448 (psalm, needs VERIFIED); then phpmd (259 findings) and Hydra gates remain
