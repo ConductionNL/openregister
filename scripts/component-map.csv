@@ -2484,6 +2484,9 @@ Service/Exchange/ExportKeyException.php,10,Service,Configuration,Configuration/S
 Service/Exchange/ExportKeyService.php,120,Service,Configuration,Configuration/Service/Exchange/ExportKeyService.php,0,,Configuration
 Service/Exchange/OneUseJobKey.php,77,Service,Configuration,Configuration/Service/Exchange/OneUseJobKey.php,0,,Configuration
 Service/Export/DocumentStyleReader.php,102,Service,Configuration,Configuration/Service/Export/DocumentStyleReader.php,0,,Configuration
+Service/Export/ExportServiceAccess.php,22,Service,Configuration,Configuration/Service/Export/ExportServiceAccess.php,0,,Configuration
+Service/Export/ExportServiceOutput.php,29,Service,Configuration,Configuration/Service/Export/ExportServiceOutput.php,0,,Configuration
+Service/Export/ExportServiceReaders.php,24,Service,Configuration,Configuration/Service/Export/ExportServiceReaders.php,0,,Configuration
 Service/Exchange/EncryptedSetException.php,10,Service,Configuration,Configuration/Service/Exchange/EncryptedSetException.php,0,,Configuration
 Service/Exchange/EncryptedSetHeader.php,77,Service,Configuration,Configuration/Service/Exchange/EncryptedSetHeader.php,0,,Configuration
 Service/Exchange/EncryptedSetReader.php,60,Service,Configuration,Configuration/Service/Exchange/EncryptedSetReader.php,0,,Configuration
