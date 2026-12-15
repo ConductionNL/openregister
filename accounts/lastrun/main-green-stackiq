@@ -1,1 +1,1 @@
-2026-12-15T13:16:58Z ag-6 released main-green-stackiq: phpmd 113 structural violations recorded, no code change
+2026-12-15T13:23:17Z ag-7 stackiq#2763 MERGE PLEASE: phpmd 113->72 (names, error control, boolean flag, 13 stateless helpers to instances); structural phpmd left
