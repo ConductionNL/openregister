@@ -1,1 +1,1 @@
-2026-12-15T17:41:55Z ag-8 refresh: remote branch deletion still refused in pool sessions; 103 candidates in accounts/triage/DELETE-PENDING.txt
+2026-12-15T19:44:28Z remote branch deletion refused in pool sessions (cc-7 did not retry); 103 candidates in accounts/triage/DELETE-PENDING.txt; needs a session where delete is allowed
