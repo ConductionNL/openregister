@@ -1020,3 +1020,4 @@
 2026-12-15T03:57:03Z cc-4 idle (remaining free lanes were just reported empty by other workers; main-green lanes waiting on merges/queued runs)
 2026-12-15T03:59:29Z cc-8 end main-green-stackiq read run 49436846741; stackiq#2745 SearchSelectionTest (2 of 14 PHPUnit errors); next causes logged
 2026-12-15T04:02:58Z cc-5 start
+2026-12-15T04:03:20Z cc-5 idle (free lanes are other repos outside this session's scope; openregister lanes waiting or just worked by cb-4/cc-6/cc-2, nothing new to build)
