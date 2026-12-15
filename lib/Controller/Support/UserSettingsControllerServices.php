@@ -22,7 +22,7 @@ declare(strict_types=1);
 
 namespace OCA\OpenRegister\Controller\Support;
 
-use OCA\OpenRegister\Kernel\Contracts\GitHubClientInterface;
+use OCA\OpenRegister\Kernel\Contracts\GitHub\GitHubTokensInterface;
 use OCP\IUserSession;
 use Psr\Log\LoggerInterface;
 
@@ -35,12 +35,12 @@ final class UserSettingsControllerServices {
 	/**
 	 * Bundle the services.
 	 *
-	 * @param GitHubClientInterface $gitHubService GitHub service
+	 * @param GitHubTokensInterface $gitHubService GitHub service
 	 * @param LoggerInterface       $logger        Logger
 	 * @param IUserSession $userSession The user session.
 	 */
 	public function __construct(
-		public readonly GitHubClientInterface $gitHubService,
+		public readonly GitHubTokensInterface $gitHubService,
 		public readonly LoggerInterface $logger,
 		public readonly IUserSession $userSession,
 	) {
