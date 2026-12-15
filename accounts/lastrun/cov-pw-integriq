@@ -1,1 +1,1 @@
-2026-12-14T14:03:40Z cc-5 no stack built; reviewed log, remaining scenarios unreachable in UI (no mounted manifest page); marked waiting, no PR
+2026-12-15T20:11:48Z cb-1 +2 scenarios (rule-editor-ui closed vocabularies, error-fields-only-for-error) pushed to integriq feature/test-coverage 8e0b789; mutants red

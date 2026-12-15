@@ -1,1 +1,1 @@
-2026-12-14T16:04:06Z cc-3 dossiq#9961 case-types translation counts merged into feature/test-coverage (+1 scenario); rest of case-types is spec drift or API-level
+2026-12-15T20:59:57Z jc-2 fixed 2 stale dossiq specs (#9994, #9995 merged); triage of ~13 more reds in app-lanes/log/cov-pw-dossiq.md

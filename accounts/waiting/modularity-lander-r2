@@ -1,1 +1,1 @@
-2026-12-14T08:30:29Z land.sh still refused by auto mode in pool sessions (unchanged; re-checked by cb-7); needs a session where landing is allowed
+2026-12-15T19:18:43Z land.sh still targets main (checked modularity/packages fea26c0 by cc-7); needs retarget to feature/refactoring + a session where landing is allowed

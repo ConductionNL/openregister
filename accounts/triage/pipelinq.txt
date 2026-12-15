@@ -1,8 +1,0 @@
-cloud/b-dossiq-help-archive-kcc-report
-cloud/b-humaniq-help-billing-hours-live-in-humaniq
-cloud/b-pipelinq-help-lead-owner-unassigned
-cloud/b-pipelinq-help-website-forms-submit-into-tickets
-cloud/live-pipelinq-board-card-close-date
-cloud/live-pipelinq-connection-audit-head
-cloud/live-pipelinq-contacts-head
-cloud/live-pipelinq-setup-status-state

@@ -12,6 +12,9 @@ Your args give LANE, AXIS (playwright, phpunit or newman) and APPS. Do steps 1, 
 - Ruben authorised this lane (7 Dec 2026) to merge its own locally verified test PRs into the app's main, every commit and merge with [skip ci].
 - Finished: when your APPS have no uncovered scenario (or file, or route without depth) left for your AXIS, say so; the worker then marks the lane done.
 
+## No Nextcloud in this environment? Install it yourself (Ruben, 15 Dec 2026)
+If `/opt/nextcloud-34/occ` is missing, the account's environment has no setup script yet. Never idle for that: run `bash ~/st/accounts/ENV-INSTALL.sh > /tmp/env-install.log 2>&1` (as its own Bash call, timeout 600000; it is idempotent and takes about 5 to 10 minutes: PHP 8.3, Nextcloud 34 at /opt/nextcloud-34, Chromium, gitleaks), check its last line, then take the stack or coverage lane as normal. pcov missing is not a reason to idle either: run the tests without coverage and say so.
+
 ## Your Nextcloud stack (cloud sandbox: no Docker, no NC34+PG16 container)
 COVERAGE-LANE.md's "own NC34+PG16 stack" means, in this sandbox: follow the Stack steps of ~/st/LIVE-LANE.md exactly (`cp -a /opt/nextcloud-34 ~/nextcloud`, `occ maintenance:install --database sqlite`, OpenRegister from main and your app symlinked into apps/ after `npm ci && npm run build`, served with `php -S localhost:8080 ~/st/bin/php-s-router.php`, pcov off). Composer: use `~/st/bin/composer-cloud.sh` (or the route in accounts/WORKER.md), never wait more than 10 minutes on a plain `composer install`. Playwright: `PLAYWRIGHT_BASE_URL=http://localhost:8080`, Chromium from the environment (set PLAYWRIGHT_BROWSERS_PATH to where `npx playwright install` put it). The app's own e2e seed script (tests/e2e/ci-seed.sh or similar) runs from the Nextcloud root. A red caused by the sandbox (sqlite, php -S) is noted, not fixed. Proven by cov-pw-d4 and cov-pw-hermiq on 13 Dec.
 

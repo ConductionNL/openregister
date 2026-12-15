@@ -1,1 +1,1 @@
-2026-12-15T07:33:21Z ag-2 learniq: +3 test classes merged into feature/test-coverage, only DTO/binding files left for unit axis
+2026-12-15T20:31:37Z jc-1 learniq phpunit at ceiling (99.3%): PR learniq#3443 merged into feature/test-coverage (PupilNotes, PreWriteListenerRouter); the rest is pcov multi-line artefacts, empty const loops (ApiPathAliases), absent lib/Settings register, unreachable method_exists guards

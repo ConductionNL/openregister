@@ -1,1 +1,5 @@
+<<<<<<< HEAD
 2026-12-15T21:21:25Z cb-8 Workspace budget GREEN on launchpad#4403 (run 49497858606 shard 8); MERGE PLEASE queued, DONE after merge
+=======
+2026-12-15T19:25:04Z cc-8 recheck: launchpad#4403 Code Quality 49497858606 PHP jobs running since 19:24Z, e2e/budget not reached yet
+>>>>>>> 532d62edaf8f8bade29a0a37fd9e8574ab770dca

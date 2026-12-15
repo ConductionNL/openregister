@@ -1,1 +1,1 @@
-2026-12-14T09:39:11Z waiting on a portaliq main change touching lib/ listeners, middleware or boot (cc-8: main 3ad2777 checked, 0ab89169..3ad2777 adds an occ command, team routes/services and site json only)
+2026-12-15T19:35:44Z jc-7 recheck: main moved but nothing under lib/ listeners/middleware/boot; waits on such a change

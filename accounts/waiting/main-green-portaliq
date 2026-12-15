@@ -1,1 +1,1 @@
-2026-12-15T07:47:48Z fix PRs 4564 4567 4568 4581 (+4570/4573 overlap) open, waiting on coordinator merge and main run 49474468927
+2026-12-15T20:35:31Z open main-green PRs portaliq#4621 #4622 #4623 #4581 #4573 #4568 #4567 #4564 await merge; no completed code-quality run on main (all cancelled/queued)

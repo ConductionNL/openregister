@@ -1,1 +1,1 @@
-2026-12-15T06:51:00Z waits on merge of shillinq#3950 (Newman seed gate) plus the earlier fix PRs, then a main run to read Newman's real collection results
+2026-12-15T19:42:24Z waiting on main code-quality run 49613233317 (a7240f11, queued) and #3952

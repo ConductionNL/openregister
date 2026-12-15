@@ -1,1 +1,1 @@
-2026-12-15T06:49:04Z waits on merge of stackiq#2747-#2753 (#2747 phpunit fatal, #2748 newman seed, #2749 spdx, #2750 stub spec, #2751 icons, #2752 view ref, #2753 idor) plus #2739 format, then a fresh main dispatch
+2026-12-15T20:19:19Z waits on stackiq main run 49625528245 (19:18Z, queued for runners) and stackiq#2771 (open); #2770 merged

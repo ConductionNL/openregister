@@ -1,1 +1,1 @@
-2026-12-14T07:59:33Z cc-8 paused: 105 unit PRs open (limit 40), no own open PR
+2026-12-15T20:32:27Z jc-7 PR 16141 merged to feature/refactoring: ImageRedactionService private chunk helpers 3 -> 2 params (3+ param units 6 -> 3)

@@ -1,1 +1,1 @@
-2026-12-15T07:41:41Z PRs #4847 #4856 #4855 #4854 still open (CI/merge pending); remaining hydra gates need running NC or a decision, see ci-baseline/integriq.md
+2026-12-15T20:53:37Z integriq#4857-#4863 still open, unchanged; main de8eae2b, no new runs besides skipped Backport (ag-4)

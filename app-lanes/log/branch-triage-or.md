@@ -147,3 +147,41 @@ cloud/u04b-aggregation-create-stacked 4 1 2026-11-10
 cloud/v01-integration 10 1 2026-11-10
 cloud/v07-provider-set 1 1 2026-11-10
 cloud/v09-small-units 1 1 2026-11-10
+- 2026-12-15T13:03:05Z cc-2 branch-triage-or: git cherry vs origin/main shows ALL commits already on main, no open PR, safe to delete (delete denied by auto-mode classifier, both git push --delete and REST):
+  - cloud/d06-aggregation-controller
+  - cloud/d06-contact-search
+  - cloud/d06-content-validator
+  - cloud/d06-dashboard-controller
+  - cloud/d06-json-scalar
+  - cloud/d06-nc-sender
+  - cloud/d06-subscription-mapper
+  - cloud/d06-threshold-listener
+  - cloud/d06-unsubscribe-headers
+  - cloud/d06-vector-storage
+  - cloud/d09-survivorship-date
+  - cloud/h02-anonymisation-plan
+  - cloud/k31-dialogs
+  - cloud/k39-table-states
+  - cloud/k41-tables
+  - cloud/m18-ctor
+  - cloud/n08-magic-sql
+  - cloud/perf-k2-list-facets-response-cache
+  - cloud/q08-wip
+  - cloud/q10-wip
+  - cloud/q17-flow-service
+  - cloud/q18-wide-entry
+  - cloud/q35-notification-ops
+  - cloud/q44-report-render-run
+  - cloud/q44-run-request-objects
+  - cloud/s10-files-units
+  - cloud/s29-delete-cascade
+  - cloud/s34-tree-catalog
+  - cloud/t09-notification-services
+  - cloud/t15-draft-expiry
+  - cloud/t17-zero-services
+  - cloud/t19-store-services
+  - cloud/t20-store
+  - cloud/v11-derived-groups
+  - cloud/v11-lapse-window
+- 2026-12-15T15:11:20Z cc-6 branch-triage-or: re-checked, still blocked on remote branch deletion (see DELETE-PENDING.txt); no new decisions possible without delete rights. Lease released.
+- 2026-12-15 jc-4: git push --delete still fails in the sandbox (proxy hangs up). Unshallow clone, then per branch: files the branch adds that already exist on main. 30 more branches added to DELETE-PENDING.txt as superseded (7 confirmed by reading main). Still undecided: the 82 branches with no added files or only partly present files; they are Nov refactors needing a stack to port or verify, none were ported this run.

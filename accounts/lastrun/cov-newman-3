@@ -1,1 +1,1 @@
-2026-12-15T03:42:20Z cc-2 no work done: newman-3 apps (buildiq, versioniq, pipelinq) were reported near exhausted by the last runs (cc-7, cb-2); no stack built, lease released
+2026-12-15T18:54:09Z cc-2 pipelinq#5276 + buildiq#2460 merged into feature/test-coverage (48+17 requests, mutation-checked); versioniq has no route without depth

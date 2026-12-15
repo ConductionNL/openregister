@@ -1,1 +1,1 @@
-2026-12-14T08:01:25Z cc-8 no PR: all frontend picks are stale baseline rows (already fixed on main)
+2026-12-15T20:13:00Z jc-7 PR 16132 merged to feature/refactoring: quality store actions 3+ param units 7 -> 0 (next frontend picks: src/services/rules.js, translations.js, listFilter.js; the picker's vue list is stale, scan units directly)

@@ -1,1 +1,1 @@
-2026-12-14T13:24:16Z cb-6 learniq#3410 course-licence-metadata.spec.ts (2 scenarios, merged into feature/test-coverage)
+2026-12-15T19:06:10Z cc-3 learniq playwright dashboard spec: 3 scenarios covered, mutation-checked, merged into learniq feature/test-coverage (#3441, #3442). Stack: needs PLAYWRIGHT_BROWSERS_PATH symlink 1255->1243 and LEARNIQ_E2E_ALLOW_SHARED_INSTANCE=http://localhost:8080; guardian/engagement-config menu scenarios are not reachable on the corporate seed (menu hidden by segment/structure)

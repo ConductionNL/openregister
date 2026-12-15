@@ -1,1 +1,1 @@
-2026-12-15T06:30:20Z waits on Ruben's merge of ConductionNL/.github#1065 (empty skeleton for Newman test users), then a main dispatch for keepiq and thematiq to confirm
+2026-12-15T20:17:49Z runner backlog: keepiq code-quality 49605870720 (eda369b6) still queued, thematiq 49607854016 cancelled, newer thematiq 49614122009 (18:22Z) queued; when one completes read its Newman job and compare with ## newman, then done

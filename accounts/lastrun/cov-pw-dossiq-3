@@ -1,1 +1,1 @@
-2026-12-14T13:54:39Z cc-2 dossiq#9958 merged into feature/test-coverage: task-management start-a-task (Pick up on pooled task), mutation-checked. reject-invalid-transition-complete-an-available-task is drift (Finish completes an available task). Stack: setup script ~12 min, :8095. Left: kanban, templates, dependencies.
+2026-12-15T21:06:36Z cc-4 dossiq#9996 + #9997 merged into feature/test-coverage (my-work assigned cases, admin-settings access)

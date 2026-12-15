@@ -1,1 +1,1 @@
-2026-12-14T07:59:33Z cc-8 paused: 105 unit PRs open (limit 40), no own open PR
+2026-12-15T20:30:44Z jc-7 PR 16140 merged to feature/refactoring: ExportService::getHeaders 3 -> 2 params (takes ExportRequest); skipped ExportAuditRecorder (planninq calls recordCompleted/recordRefused) and ImageRedactionService ctor (11 params, many test constructions: next candidate)

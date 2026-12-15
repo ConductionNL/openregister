@@ -11,3 +11,6 @@ humaniq#1557 (MERGE PLEASE): gate-46 (stub @spec -> exclude form), gate-51 (Leav
 
 ## 2026-12-15T02:26:38Z cb-7
 - gate-7: humaniq#1559 fixes ThirdPartyReportController::statements (real gap: no administration check). AttendanceClockController::close left: the record is read asCaller and the sluiten transition keeps OR's update check; making the gate see it needs either a gate-side recognition of RecordStore asCaller reads or a real controller-level rule (only own day or editor), which is a product call on who may close a day.
+
+## 2026-12-15T13:28:55Z cb-7
+- Main run 49517323793 (08089788): red eslint, phpmd, check:l10n, check:schema-l10n (all in humaniq#1565), PHPUnit NC32/33 pgsql (one test, fixed in humaniq#1566), Hydra Gates, Newman, Playwright (stack-bound, as before).
