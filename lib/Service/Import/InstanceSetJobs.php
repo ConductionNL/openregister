@@ -132,7 +132,7 @@ class InstanceSetJobs {
 		}
 
 		$selection = ['path' => $staged];
-		if ($this->services->encryption !== null && $this->services->encryption->isEncrypted(path: $staged) === true) {
+		if ($this->isEncryptedFile(path: $staged) === true) {
 			try {
 				$header = $this->services->encryption->headerOf(path: $staged);
 				$entry  = $this->encryptionFor(block: $encryption, jobName: 'instance-'.$token, uid: $uid, header: $header);
@@ -150,6 +150,17 @@ class InstanceSetJobs {
 
 		return $this->queue(action: self::ACTION_LOAD, uid: $uid, selection: $selection);
 	}//end queueLoad()
+
+	/**
+	 * Whether this instance has set encryption and the staged file is an encrypted set.
+	 *
+	 * @param string $path The staged file.
+	 *
+	 * @return bool
+	 */
+	private function isEncryptedFile(string $path): bool {
+		return $this->services->encryption !== null && $this->services->encryption->isEncrypted(path: $path) === true;
+	}//end isEncryptedFile()
 
 	/**
 	 * Run a queued instance set job to its end.
@@ -222,7 +233,7 @@ class InstanceSetJobs {
 	 */
 	public function setFileOf(int $id): string {
 		$job = $this->records->find($id);
-		if ($job === null || $job['action'] !== self::ACTION_SERIALISE || $job['state'] !== RunRecordsInterface::STATE_COMPLETED) {
+		if (self::isCompletedSerialisation(job: $job) === false) {
 			throw new InvalidArgumentException('This job has not written an instance set.');
 		}
 
@@ -233,6 +244,17 @@ class InstanceSetJobs {
 
 		return $path;
 	}//end setFileOf()
+
+	/**
+	 * Whether a job record is a serialisation that ran to its end.
+	 *
+	 * @param array<string, mixed>|null $job The job record, or null when there is none.
+	 *
+	 * @return bool
+	 */
+	private static function isCompletedSerialisation(?array $job): bool {
+		return $job !== null && $job['action'] === self::ACTION_SERIALISE && $job['state'] === RunRecordsInterface::STATE_COMPLETED;
+	}//end isCompletedSerialisation()
 
 	/**
 	 * Create the running job record and queue its runner.
@@ -344,7 +366,7 @@ class InstanceSetJobs {
 	 * @return array<string, string>|null The entry.
 	 */
 	private function encryptionFor(mixed $block, string $jobName, string $uid, mixed $header): ?array {
-		if ($block === null || $block === '' || $block === []) {
+		if (in_array($block, [null, '', []], true) === true) {
 			return null;
 		}
 
