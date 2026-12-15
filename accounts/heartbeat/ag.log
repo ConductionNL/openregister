@@ -200,3 +200,7 @@
 2026-12-15T12:19:43Z ag-1 start
 2026-12-15T12:20:54Z ag-1 end main-green-keepiq nothing new, fix PRs await merge
 2026-12-15T12:21:15Z ag-1 idle: all 8/10/20-band lanes waiting or no new work; coverage lanes blocked by sandbox (no pcov, no NC stack) per recent lastrun notes
+2026-12-15T12:25:29Z ag-7 end or-n1 #5146 verified done; open-issue cross-ref list for a close sweep
+2026-12-15T12:27:07Z ag-2 start
+2026-12-15T12:27:38Z ag-2 end main-green-keepiq no new fix, waiting on merges
+2026-12-15T12:27:58Z ag-2 end session: main-green lanes (keepiq, decidiq) blocked on open fix PRs awaiting merge; no new fix possible without a full local stack

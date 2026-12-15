@@ -1,1 +1,1 @@
-2026-12-15T12:20:54Z ag-1 no new fix: psalm stub already on main (190dff8), remaining reds covered by open PRs #2243-#2255 awaiting merge; main runs queued
+2026-12-15T12:27:38Z ag-2 no new fix; waits on merges of #2243-#2255 and queued main run
