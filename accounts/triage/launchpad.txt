@@ -1,9 +1,6 @@
 cloud/b-launchpad-e2e-specs-2
-cloud/b-launchpad-help-review37-widget-remove
-cloud/b-launchpad-kiosk-tab-cards
 cloud/b-launchpad-tile-text-colour-e2e
 cloud/e2e-launchpad-live-data-tile-widget-draft
-cloud/e2e-launchpad-no-navigation-panel
 cloud/e2e-launchpad-role-feature-permissions-upgrade
 cloud/live-launchpad-e2e-coverage-batch
 cloud/live-launchpad-first-paint-page-width
