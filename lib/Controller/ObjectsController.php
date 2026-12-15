@@ -3744,7 +3744,6 @@ class ObjectsController extends Controller implements
 	 * @spec openspec/archive/retrofit-annotate-openregister-2026-04-23/tasks.md
 	 */
 	private function foundForShow(ObjectShow $show, ObjectReadOptions $read): ?ObjectEntity {
-		$miss = null;
 		try {
 			$found = $this->objectService->find(
 				id: $show->id,
@@ -3753,36 +3752,13 @@ class ObjectsController extends Controller implements
 				_multitenancy: $read->scoped
 			);
 		} catch (DoesNotExistException $e) {
-			$found = null;
-			$miss  = $e;
+			// A miss stays the miss it was: thrown when the read threw, null when it answered null.
+			return $this->grantedOnThisRecord(show: $show, read: $read) ?? throw $e;
 		}
 
-		$found = $this->orGrantedOnThisRecord(found: $found, show: $show, read: $read);
-
-		// A miss stays the miss it was: thrown when the read threw, null when it answered null.
-		if ($found === null && $miss !== null) {
-			throw $miss;
-		}
-
-		return $found;
+		return $found ?? $this->grantedOnThisRecord(show: $show, read: $read);
 	}//end foundForShow()
 
-	/**
-	 * The object found, or on a scoped miss the row a record-level grant opens to the caller.
-	 *
-	 * @param ObjectEntity|null $found The object the scoped read answered.
-	 * @param ObjectShow        $show  The show being answered.
-	 * @param ObjectReadOptions $read  The read options.
-	 *
-	 * @return ObjectEntity|null The object, or null.
-	 */
-	private function orGrantedOnThisRecord(?ObjectEntity $found, ObjectShow $show, ObjectReadOptions $read): ?ObjectEntity {
-		if ($found !== null || $read->scoped === false) {
-			return $found;
-		}
-
-		return $this->grantedOnThisRecord(show: $show, read: $read);
-	}//end orGrantedOnThisRecord()
 
 	/**
 	 * The object, when a grant that holds for this one record lets the caller read it.
@@ -3808,7 +3784,7 @@ class ObjectsController extends Controller implements
 	 * @SuppressWarnings(PHPMD.StaticAccess) BreakGlassDeclaration is a stateless helper over its arguments; there is nothing to inject.
 	 */
 	private function grantedOnThisRecord(ObjectShow $show, ObjectReadOptions $read): ?ObjectEntity {
-		$schema = $this->recordGrantSchema(show: $show);
+		$schema = $this->recordGrantSchema(show: $show, read: $read);
 		if ($schema === null) {
 			return null;
 		}
@@ -3830,13 +3806,18 @@ class ObjectsController extends Controller implements
 	}//end grantedOnThisRecord()
 
 	/**
-	 * The schema of a show when it declares record-level grants, or null.
+	 * The schema of a scoped show when it declares record-level grants, or null.
 	 *
-	 * @param ObjectShow $show The show being answered.
+	 * @param ObjectShow        $show The show being answered.
+	 * @param ObjectReadOptions $read The read options: an unscoped read has no grants to consult.
 	 *
 	 * @return Schema|null The schema.
 	 */
-	private function recordGrantSchema(ObjectShow $show): ?Schema {
+	private function recordGrantSchema(ObjectShow $show, ObjectReadOptions $read): ?Schema {
+		if ($read->scoped === false) {
+			return null;
+		}
+
 		$schema = ($show->resolved['schemaEntity'] ?? null);
 		if (($schema instanceof Schema) === false || $this->recordGrantsDeclared(schema: $schema) === false) {
 			return null;
@@ -7282,28 +7263,11 @@ class ObjectsController extends Controller implements
 	private function mergeAccessRefusal(ObjectRef $source, string $targetId): ?JSONResponse {
 		$sourceObject = $this->presenceObject(ref: $source);
 		$target = $this->presenceObject(ref: new ObjectRef(register: $source->register, schema: $source->schema, id: $targetId));
-		if ($sourceObject === null || $target === null) {
+		if (in_array(null, [$sourceObject, $target], true) === true) {
 			return new JSONResponse(data: ['error' => 'Object not found'], statusCode: 404);
 		}
 
 		$schemaEntity = $this->schemaInRegister(schemaRef: $source->schema, register: $this->registerOrNull(registerRef: $source->register));
-		if ($this->mayMerge(schemaEntity: $schemaEntity, sourceObject: $sourceObject, target: $target) === false) {
-			return new JSONResponse(data: ['error' => 'You may not merge these objects.'], statusCode: 403);
-		}
-
-		return null;
-	}//end mergeAccessRefusal()
-
-	/**
-	 * Whether the caller may update the merge target and delete the merged source; both are asked.
-	 *
-	 * @param Schema       $schemaEntity The schema of both objects.
-	 * @param ObjectEntity $sourceObject The object merged away.
-	 * @param ObjectEntity $target       The object merged into.
-	 *
-	 * @return bool True when both are allowed.
-	 */
-	private function mayMerge(Schema $schemaEntity, ObjectEntity $sourceObject, ObjectEntity $target): bool {
 		$permissions = $this->container->get(\OCA\OpenRegister\Service\Object\PermissionHandlerInterface::class);
 		$mayUpdateTarget = $permissions->hasPermission(
 			ask: (new PermissionAsk(schema: $schemaEntity, action: 'update'))
@@ -7315,9 +7279,13 @@ class ObjectsController extends Controller implements
 				->askedBy(userId: null, objectOwner: $sourceObject->getOwner())
 				->about(object: $sourceObject, register: null)
 		);
+		if (in_array(false, [$mayUpdateTarget, $mayDeleteSource], true) === true) {
+			return new JSONResponse(data: ['error' => 'You may not merge these objects.'], statusCode: 403);
+		}
 
-		return $mayUpdateTarget === true && $mayDeleteSource === true;
-	}//end mayMerge()
+		return null;
+	}//end mergeAccessRefusal()
+
 
 	/**
 	 * What a merge request is missing.
