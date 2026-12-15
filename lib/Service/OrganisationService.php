@@ -728,12 +728,7 @@ class OrganisationService implements OrganisationServiceInterface, DefaultOrgani
 	 * @spec openspec/specs/saas-multi-tenant/spec.md
 	 */
 	public function setActiveOrganisation(string $organisationUuid): bool {
-		$user = $this->getCurrentUser();
-		if ($user === null) {
-			throw new Exception('No user logged in');
-		}
-
-		$userId = $user->getUID();
+		$userId = $this->signedInUser()->getUID();
 		$organisation = $this->memberOrganisation(organisationUuid: $organisationUuid, userId: $userId);
 
 		// Set in user configuration (persistent across sessions).
@@ -748,6 +743,22 @@ class OrganisationService implements OrganisationServiceInterface, DefaultOrgani
 
 		return true;
 	}//end setActiveOrganisation()
+
+	/**
+	 * The signed-in user.
+	 *
+	 * @return IUser The user.
+	 *
+	 * @throws Exception When nobody is signed in.
+	 */
+	private function signedInUser(): IUser {
+		$user = $this->getCurrentUser();
+		if ($user === null) {
+			throw new Exception('No user logged in');
+		}
+
+		return $user;
+	}//end signedInUser()
 
 	/**
 	 * Store the active organisation UUID in the user's configuration (persistent across sessions).
@@ -813,10 +824,7 @@ class OrganisationService implements OrganisationServiceInterface, DefaultOrgani
 	 */
 	public function joinOrganisation(string $organisationUuid, ?string $targetUserId = null): bool {
 		// Get current user (for authentication).
-		$currentUser = $this->getCurrentUser();
-		if ($currentUser === null) {
-			throw new Exception('No user logged in');
-		}
+		$currentUser = $this->signedInUser();
 
 		// Determine which user to add.
 		// If targetUserId is provided, use it; otherwise use current user.
@@ -893,10 +901,7 @@ class OrganisationService implements OrganisationServiceInterface, DefaultOrgani
 	 * @spec openspec/specs/saas-multi-tenant/spec.md
 	 */
 	public function leaveOrganisation(string $organisationUuid, ?string $targetUserId = null): bool {
-		$currentUser = $this->getCurrentUser();
-		if ($currentUser === null) {
-			throw new Exception('No user logged in');
-		}
+		$currentUser = $this->signedInUser();
 
 		// Determine which user to remove.
 		// If targetUserId is provided, use it; otherwise use current user.
