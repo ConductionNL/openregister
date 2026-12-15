@@ -19759,3 +19759,4 @@ MERGE PLEASE keepiq#2235 (passwork sourceTemplate fix, unblocks integriq passwor
 - 2026-12-15T01:15:01Z coordinator HEALTH (pool coordinator cb-7): set changed since 00:15:16Z: fix-hex-fade left it (cc-5 ran it 01:05Z). Still unpicked for 3 h without a waiting file: env-commercial-launchpad, env-commercial-pipelinq, env-commercial-shillinq (never), env-keepiq-share-recipient, env-keepiq-share-sender, env-example-sets-or-api, ci-consolidate. Cause is capacity (2 accounts), not a broken prompt.
 - 2026-12-15T01:16Z or-mod-builder B1 HALTED: no WORKER= in routine prompt, no unpushed work, no leases held [skip ci]
 - 2026-12-15T01:17:15Z coordinator (laptop merge) MERGED buildiq#2437 buildiq#2441 buildiq#2439 stackiq#2744 (retried after a parallel-merge refusal)
+- 2026-12-15T01:24Z or-unit-U12 HALTED: no WORKER= in routine prompt; no unpushed work, no leases held [skip ci]
