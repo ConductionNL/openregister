@@ -1388,6 +1388,7 @@
 2026-12-15T17:38:57Z cb-2 start
 2026-12-15T17:39:48Z cb-2 end main-green-buildiq recheck, nothing to fix (PRs await merge; #2458 dirty/likely superseded)
 2026-12-15T17:39:59Z cb-2 end (main-green lanes both waiting on merges; nothing else free for sonnet this pass)
+2026-12-15T17:56:13Z cb-8 end thin-kernel-interfaces #16077 merged (SlaCalculatorInterface 27->5)
 2026-12-15T17:46:08Z cb-3 start
 2026-12-15T17:46:39Z cb-3 end ovf-n1 nothing free, no PR
 2026-12-15T17:47:01Z cb-7 end perf-dossiq-n1 #9988 #9991 #9992 merged into feature/performance (receipt dates slice added)
@@ -1398,3 +1399,5 @@
 2026-12-15T17:59:54Z cb-5 start
 2026-12-15T18:00:38Z cb-5 end main-green-dossiq no new work, PRs open, main run pending
 2026-12-15T18:01:04Z cb-5 idle: 10-band lanes re-read by other workers <15 min ago with nothing free, fix-hex-fade waits on design-system#1522, openregister coverage exhausted, other cov lanes need app repos with no new gap data
+2026-12-15T18:06:59Z cb-6 start
+2026-12-15T18:07:24Z cb-6 idle: only free work is in app repos this session cannot access (GitHub scope is openregister only; stackiq 403); openregister lanes re-read recently with nothing free
