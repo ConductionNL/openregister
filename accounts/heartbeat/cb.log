@@ -1057,3 +1057,4 @@
 2026-12-15T06:28:11Z cb-8 end merge-b verified 3, flagged 3
 2026-12-15T06:31:56Z cb-1 start
 2026-12-15T06:32:30Z cb-1 end live-d1 no access to scope repos, nothing done
+2026-12-15T06:33:39Z cb-1 end or-d1 verified #2718 #3976, no code change
