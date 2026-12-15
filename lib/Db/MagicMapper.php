@@ -11626,29 +11626,8 @@ class MagicMapper extends AbstractObjectMapper implements MagicMapperInterface, 
 		}
 
 		if ($oldEntity === null) {
-			try {
-				$oldEntity = $this->find(
-					identifier: $entity->getUuid(),
-					register: $register,
-					schema: $schema,
-					includeDeleted: false,
-					_rbac: false,
-					_multitenancy: false
-				);
-			} catch (\Exception $e) {
-				$this->logger->warning(
-					message: '[MagicMapper] Could not read the stored object before an update; the update is refused',
-					context: [
-						'file' => __FILE__,
-						'line' => __LINE__,
-						'entityId' => $entity->getId(),
-						'entityUuid' => $entity->getUuid(),
-						'exception' => get_class($e),
-					]
-				);
-				throw new ObjectLookupFailedException(message: 'The stored object could not be read, so it was not updated.', previous: $e);
-			}//end try
-		}//end if
+			$oldEntity = $this->storedBeforeUpdate(entity: $entity, registerAndSchema: [$register, $schema]);
+		}
 
 		if ($register === null || $schema === null) {
 			throw new Exception('Cannot update object without register and schema context');
@@ -11661,34 +11640,87 @@ class MagicMapper extends AbstractObjectMapper implements MagicMapperInterface, 
 			oldEntity: $oldEntity
 		);
 
+		$this->dispatchUpdated(
+			written: new MagicObjectChange(entity: $updatedEntity, oldEntity: $oldEntity),
+			table: new RegisterSchema(register: $register, schema: $schema)
+		);
+
+		return $updatedEntity;
+	}//end updateChange()
+
+	/**
+	 * Read the object as stored before an update; an update without it is refused.
+	 *
+	 * @param ObjectEntity $entity            The object about to be written.
+	 * @param array        $registerAndSchema The register and schema to read it from ([Register|null, Schema|null]).
+	 *
+	 * @return ObjectEntity The object as stored.
+	 * @throws ObjectLookupFailedException If the stored object cannot be read.
+	 *
+	 * @spec openspec/specs/object-lifecycle/spec.md
+	 */
+	private function storedBeforeUpdate(ObjectEntity $entity, array $registerAndSchema): ObjectEntity {
+		try {
+			return $this->find(
+				identifier: $entity->getUuid(),
+				register: $registerAndSchema[0],
+				schema: $registerAndSchema[1],
+				includeDeleted: false,
+				_rbac: false,
+				_multitenancy: false
+			);
+		} catch (\Exception $e) {
+			$this->logger->warning(
+				message: '[MagicMapper] Could not read the stored object before an update; the update is refused',
+				context: [
+					'file' => __FILE__,
+					'line' => __LINE__,
+					'entityId' => $entity->getId(),
+					'entityUuid' => $entity->getUuid(),
+					'exception' => get_class($e),
+				]
+			);
+			throw new ObjectLookupFailedException(message: 'The stored object could not be read, so it was not updated.', previous: $e);
+		}//end try
+	}//end storedBeforeUpdate()
+
+	/**
+	 * Dispatch ObjectUpdatedEvent for a written object, inline or deferred to the commit.
+	 *
+	 * @param MagicObjectChange $written The object as written and as it was stored before.
+	 * @param RegisterSchema    $table   The register and schema it was written to.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/object-lifecycle/spec.md
+	 */
+	private function dispatchUpdated(MagicObjectChange $written, RegisterSchema $table): void {
 		$this->logger->debug(
 			message: '[MagicMapper] Dispatching ObjectUpdatedEvent',
 			context: [
 				'file' => __FILE__,
 				'line' => __LINE__,
-				'entityUuid' => $updatedEntity->getUuid(),
+				'entityUuid' => $written->entity->getUuid(),
 			]
 		);
 		if ($this->suppressLifecycleEvents() === false) {
 			$gate   = new ObjectEventGate(events: $this->eventDispatcher);
-			$inline = static fn () => $gate->updated(new: $updatedEntity, old: $oldEntity);
+			$inline = static fn () => $gate->updated(new: $written->entity, old: $written->oldEntity);
 			if ($this->deferredChangeEvents()->updated(
-				new: $updatedEntity,
-				old: $oldEntity,
-				table: new RegisterSchema(register: $register, schema: $schema),
+				new: $written->entity,
+				old: $written->oldEntity,
+				table: $table,
 				inline: $inline
 			) === false
 			) {
 				$inline();
 			} else {
-				$this->freshenFacetsAfterCommit(object: $updatedEntity);
+				$this->freshenFacetsAfterCommit(object: $written->entity);
 			}
 		} else {
-			$this->freshenFacetsAfterCommit(object: $updatedEntity);
+			$this->freshenFacetsAfterCommit(object: $written->entity);
 		}
-
-		return $updatedEntity;
-	}//end updateChange()
+	}//end dispatchUpdated()
 
 	/**
 	 * The deferral of updated and deleted events (see DeferredChangeEvents).
