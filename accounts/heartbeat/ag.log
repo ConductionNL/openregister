@@ -515,3 +515,4 @@
 2026-12-15T23:27:20Z ag-2 start
 2026-12-15T23:28:07Z ag-8 end unit-lane-u12-interfacing PR 16225 closed as duplicate: U13 #16222 landed applyAccessControlToQuery 6->3 params first; follow-up 3->2 (TableFilterRun+ReadPosture) open for a later run
 2026-12-15T23:34:51Z ag-3 start
+2026-12-15T23:48:25Z ag-3 end cov-pw-portaliq 2 scenarios site-resident-menu, portaliq#4632 open (self-merge refused)
