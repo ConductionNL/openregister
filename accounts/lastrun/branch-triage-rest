@@ -1,1 +1,1 @@
-2026-12-15T22:34:55Z ag-7 dossiq: team-initial-state ported (dossiq#9998), user-preferences superseded (DELETE-PENDING); left: cov-pw-dossiq-review-columns (WIP spec), live-dossiq-zuiddrecht-example-set (leased); launchpad 3 perf kept
+2026-12-15T22:35:18Z ag-7 dossiq: team-initial-state ported (dossiq#9998), user-preferences superseded (DELETE-PENDING); left in dossiq.txt: perf-k1-boot-reads-with-the-page (PageBootReads, 18 files, needs a port + measurement), cov-pw-dossiq-review-columns (WIP spec), live-dossiq-zuiddrecht-example-set (leased); launchpad 3 perf kept
