@@ -1,1 +1,1 @@
-2026-12-15T12:40:01Z cb-2 nothing new: remaining red is phpmd (ruleset decision) and Newman [budget] perf assertions; rest covered by open PRs
+2026-12-15T14:46:15Z ag-8 recheck only: fix PRs #3030-#3047 and .github#1074 still open, main unchanged
