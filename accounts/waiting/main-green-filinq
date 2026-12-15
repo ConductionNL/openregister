@@ -1,1 +1,1 @@
-2026-12-15T19:42:55Z waiting on queued main run 49605858167 and coordinator bypass-merging filinq#2873
+2026-12-15T21:49:41Z waiting on merge of filinq#2873 (bypass), then #2876-#2879 and #2898 (gate-57), and main's next code-quality run

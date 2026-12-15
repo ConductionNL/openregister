@@ -8,3 +8,4 @@
 
 # main-green-decidiq (cb-8, 2026-12-15T19:54:23Z)
 - PHPUnit full-server run unblocked by decidiq#3042 (13ccb71). Hidden backlog: 57 errors + 27 failures, grouped in COORDINATOR-QUEUE 2026-12-15T19:54:23Z. Fix them as test corrections in follow-up PRs (do not skip).
+- 2026-12-15T22:11:52Z jc-6: full-server PHPUnit reproduced locally (copy decidiq into nextcloud/apps, not a symlink, merge #3042: 57 errors + 27 failures). Cause 1: tests store relations in object data but the real ObjectEntity serialises its own empty @self.relations; fix #3048 (ArchivalDossierServiceTest). Same pattern likely in other listener/service tests; remaining classes: OpenRegisterApprovalFlowGatewayCoverageTest 9, ConsultationResponseDocumentServiceTest 4, DecidiqToolProviderIntegrationTest 4, VoteBreakdownServiceTest 3, QuorumDeclarativeTest 3, many listener tests.
