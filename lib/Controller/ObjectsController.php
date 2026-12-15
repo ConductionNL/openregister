@@ -1586,8 +1586,8 @@ class ObjectsController extends Controller implements
 	 * @spec openspec/archive/retrofit-annotate-openregister-2026-04-23/tasks.md
 	 */
 	private function crossTableTargets(array $params, array $urlPath): ?array {
-		$schemasList   = $this->listedTargets(params: $params, key: 'schemas', default: $urlPath['schema']);
-		$registersList = $this->listedTargets(params: $params, key: 'registers', default: $urlPath['register']);
+		$schemasList   = $this->listedTargets(listed: ($params['schemas'] ?? null), default: $urlPath['schema']);
+		$registersList = $this->listedTargets(listed: ($params['registers'] ?? null), default: $urlPath['register']);
 		if (count($schemasList) <= 1 && count($registersList) <= 1) {
 			return null;
 		}
@@ -1599,22 +1599,19 @@ class ObjectsController extends Controller implements
 	}//end crossTableTargets()
 
 	/**
-	 * The targets a request lists under one parameter; empty when it lists none.
+	 * The targets a request lists under one parameter (`schemas` or `registers`); empty when it lists none.
 	 *
-	 * @param array  $params  The request parameters.
-	 * @param string $key     The parameter (`schemas` or `registers`).
+	 * @param mixed  $listed  The parameter's value, null when absent.
 	 * @param string $default The URL path's target, the multi-value default.
-	 *
-	 * @psalm-param array<string, mixed> $params
 	 *
 	 * @return array The listed targets.
 	 */
-	private function listedTargets(array $params, string $key, string $default): array {
-		if (($params[$key] ?? null) === null) {
+	private function listedTargets(mixed $listed, string $default): array {
+		if ($listed === null) {
 			return [];
 		}
 
-		return (new ObjectRequestParams())->multiValue(param: $params[$key], defaultValue: $default);
+		return (new ObjectRequestParams())->multiValue(param: $listed, defaultValue: $default);
 	}//end listedTargets()
 
 	/**
