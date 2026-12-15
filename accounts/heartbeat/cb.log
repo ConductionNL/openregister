@@ -1412,3 +1412,6 @@
 2026-12-15T18:37:23Z cb-8 run end (main-green-opencatalogi: opencatalogi#3760 MERGE PLEASE; unit-lane-u11-complexity: openregister#16089 merged to feature/refactoring; or-n1 and u15 checked, nothing new)
 2026-12-15T18:39:02Z cb-2 start
 2026-12-15T18:46:06Z cb-3 start
+2026-12-15T18:45:48Z cb-7 end main-green-integriq recheck, nothing new
+2026-12-15T18:46:00Z cb-7 end main-green-larpinq: #1344 #1345 merged, main Code Quality queued
+2026-12-15T18:46:00Z cb-7 run end (env-portal-pages-r3: portaliq#4604 ready + MERGE PLEASE; main-green-integriq recheck; main-green-larpinq waits on queued main run)
