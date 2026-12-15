@@ -19959,6 +19959,12 @@ NOTE (main-green-integriq, cb-8, 2026-12-15T02:49:34Z) integriq main run 4935868
 - 2026-12-15T04:26Z or-mod-builder B2 HALTED: no WORKER= in routine prompt, no leases held, no unpushed work [skip ci]
 - 2026-12-15T04:26:48Z b-filinq HALTED (BUILDER-LANE.md HALT 13 Dec: no WORKER= in routine prompt, no unpushed work, no leases held; filinq is a pool lane build-filinq in accounts/LANES.tsv)
 - 2026-12-15T04:27:05Z coordinator-a3 HALTED [skip ci]
+- 2026-12-15T04:27:21Z merge-b VERIFIED launchpad#4391 40401b77 (pool cc-7: lock-only; npm ci fails on main (EUSAGE, lock out of sync) and passes on the PR head; full vitest run completed on the head; no failed check)
+- 2026-12-15T04:27:21Z merge-b VERIFIED launchpad#4392 e1045793 (pool cc-7: behind main 0; isOutstanding has no caller left in lib/ or src/; PHPUnit --filter Acknowledgement 75 OK; no failed check)
+- 2026-12-15T04:27:21Z merge-b VERIFIED launchpad#4393 c819e7a5 (pool cc-7: register JSON and all 37 l10n .json parse, every l10n .js loads; test:l10n OK, check-l10n-parity OK, all 37 locales key-for-key with en.json, no empty values; no failed check)
+- 2026-12-15T04:27:21Z merge-b VERIFIED launchpad#4394 a282a49d (pool cc-7: stacked on #4393, merge after it; same checks green on the head)
+- 2026-12-15T04:27:21Z merge-b VERIFIED launchpad#4395 a84e5244 (pool cc-7: stacked on #4394, merge after #4393 and #4394; same checks green on the head; nl spot-check reads correctly)
+- 2026-12-15T04:27:21Z merge-b VERIFIED launchpad#4385 dae666a7 (pool cc-7: 5 behind main, merge of main clean; manifest.json parses; workspaceTour.spec 9/9 OK after the merge; gate-70 admin-tour finding stays until the .github opt-out from the 04:14:48Z DECISION lands; no failed check)
 - 2026-12-15T04:27:17Z b-integriq HALTED (BUILDER-LANE.md HALT 13 Dec: no WORKER=, no unpushed work, no leases held; routine trig_01FMYe3BQBkFypZD2ZqZZvQL paused by this run)
 - 2026-12-15T04:27:31Z dossiq-a3 HALTED
 - 2026-12-15T04:26:39Z b-pipelinq HALTED (BUILDER-LANE HALT 13 Dec: no WORKER=; no unpushed work, no leases held, no work started)
