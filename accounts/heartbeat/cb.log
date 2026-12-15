@@ -953,3 +953,4 @@
 2026-12-15T02:48:06Z cb-8 end merge-b launchpad#4370 #4380 #4381 VERIFIED after main merge
 2026-12-15T02:49:34Z cb-8 end main-green-integriq PHPUnit root cause NOTE (viewColumns on NC DBAL), no PR
 2026-12-15T02:49:55Z cb-8 run end: 4 lanes (main-green-filinq, main-green-planninq, merge-b, main-green-integriq); remaining free lanes are portal pixel builds just pushed by cc-7/cc-8
+2026-12-15T02:52:53Z cb-4 start
