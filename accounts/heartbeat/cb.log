@@ -1326,3 +1326,7 @@
 2026-12-15T15:46:35Z cb-3 skipped branch-triage-rest (no access to dossiq/launchpad)
 2026-12-15T15:52:27Z cb-3 end cov-pw-openregister-3 stack up, no UI scenarios left in checked specs, no tests written
 2026-12-15T15:50:42Z cb-7 end env-green-thematiq-quality thematiq#3451 opened (gate-46)
+2026-12-15T15:52:25Z cb-7 end env-green-thematiq-quality thematiq#3451 #3452 opened
+2026-12-15T15:53:10Z cb-4 start
+2026-12-15T15:53:42Z cb-4 end env-green-launchpad-php waiting on merge of launchpad#4406
+2026-12-15T15:53:52Z cb-4 idle (priority-1/2 lanes just worked by cb-7/ag-5 or waiting on merges; main-green lanes waiting)
