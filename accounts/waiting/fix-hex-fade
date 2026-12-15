@@ -1,2 +1,1 @@
-2026-12-15T20:22:52Z design-system#1522 merge (check-branch rerun on 22f06122)
-2026-12-15T20:21:51Z design-system#1522 MERGE PLEASE: all CI green except branch-protection/check-branch (feature/* -> main refused by design-system's default development model, see FOR-RUBEN 14 Dec 04:23Z); lane finishes when it lands
+2026-12-15T20:31:05Z design-system#1522 (VERIFIED, MERGE PLEASE queued; CI queued) to merge; jc-7 recheck
