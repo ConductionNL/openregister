@@ -65,6 +65,7 @@ use Psr\Log\NullLogger;
  * @uses \OCA\OpenRegister\Service\Task\TaskState
  * @uses \OCA\OpenRegister\Service\Task\TaskTables
  * @uses \OCA\OpenRegister\Kernel\Contracts\Value\TaskActorRef
+ * @uses \OCA\OpenRegister\Service\Task\TaskGuards
  */
 class TaskServiceSubstitutionTest extends TestCase {
 

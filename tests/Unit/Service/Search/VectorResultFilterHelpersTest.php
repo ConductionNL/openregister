@@ -16,6 +16,14 @@ use PHPUnit\Framework\TestCase;
 
 /**
  * @covers \OCA\OpenRegister\Service\Search\VectorResultFilter
+ * @uses \OCA\OpenRegister\Contract\BulkBatchDefaults
+ * @uses \OCA\OpenRegister\Contract\BulkSaveOptions
+ * @uses \OCA\OpenRegister\Contract\ObjectFindTarget
+ * @uses \OCA\OpenRegister\Contract\ObjectSaveOptions
+ * @uses \OCA\OpenRegister\Contract\ObjectSelection
+ * @uses \OCA\OpenRegister\Contract\SaveActor
+ * @uses \OCA\OpenRegister\Contract\SavePolicy
+ * @uses \OCA\OpenRegister\Contract\SearchOptions
  */
 final class VectorResultFilterHelpersTest extends TestCase {
 
