@@ -1196,3 +1196,4 @@
 2026-12-15T10:34:58Z cc-1 start
 2026-12-15T10:41:03Z cc-8 end estimator-fit counting landed on cloud/estimator-fit (coupling call-level, ScanUnitReader), list written; interfacing + PRs next
 2026-12-15T10:41:21Z cc-8 end run (estimator-fit counting landed on cloud/estimator-fit; ci-common-e2e rechecked, still waiting on .github#1064)
+2026-12-15T10:42:01Z cc-2 start
