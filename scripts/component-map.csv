@@ -3589,6 +3589,14 @@ Service/Settings/SettingsStoreHandlers.php,,Service,Configuration,Configuration/
 Service/Settings/ValidationOperationsHandler.php,99,Service,Configuration,Configuration/Service/Settings/ValidationOperationsHandler.php,0,,Configuration
 Service/SettingsService.php,538,Service,Configuration,Configuration/Service/SettingsService.php,3,11,Configuration
 Service/SettingsServiceInterface.php,47,Service,Service,Service/SettingsServiceInterface.php,0,,Core
+Service/SettingsCacheInterface.php,0,Service,Service,Service/SettingsCacheInterface.php,0,,Core
+Service/SettingsDeckDefaultsInterface.php,0,Service,Service,Service/SettingsDeckDefaultsInterface.php,0,,Core
+Service/SettingsLlmAndFilesInterface.php,0,Service,Service,Service/SettingsLlmAndFilesInterface.php,0,,Core
+Service/SettingsMultitenancyInterface.php,0,Service,Service,Service/SettingsMultitenancyInterface.php,0,,Core
+Service/SettingsObjectLifecycleInterface.php,0,Service,Service,Service/SettingsObjectLifecycleInterface.php,0,,Core
+Service/SettingsRbacOrganisationInterface.php,0,Service,Service,Service/SettingsRbacOrganisationInterface.php,0,,Core
+Service/SettingsSystemInfoInterface.php,0,Service,Service,Service/SettingsSystemInfoInterface.php,0,,Core
+Service/SettingsValidationInterface.php,0,Service,Service,Service/SettingsValidationInterface.php,0,,Core
 Service/ShareDraft.php,63,Service,Integrations,Integrations/Service/ShareDraft.php,0,,Integrations
 Service/ShareLinkService.php,323,Service,Integrations,Integrations/Service/ShareLinkService.php,0,,Integrations
 Service/SharedMasterDataService.php,178,Service,Access,Access/Service/SharedMasterDataService.php,0,140,Core
