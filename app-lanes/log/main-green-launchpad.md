@@ -12,3 +12,6 @@ Baseline: dispatch 49269822540 (main fb27a763, 10:54Z), re-read on main 138c64d8
 - launchpad#4393 -> #4394 -> #4395 (stacked, merge in order) gate-51 55 -> 0 (56 new strings in all 36 required locales).
 - Checked on main 8079c1c: eslint 0 errors, check:manifest/check:schema-l10n/stylelint 0 errors, ShippedTemplateServiceTest now passes (17/17).
 - Left: gate-7 (NoAdminRequired methods, see cc-4 triage / #4388), ratchets 16/26/122/123, Newman/Playwright not read (main runs 49438665301/49453508699 still queued). Open MERGE PLEASE PRs: #4370 #4373 #4378-#4385 #4387 #4388 #4391-#4395.
+
+## 2026-12-15T11:39:20Z cc-8 (PR watch)
+- New main red seen on #4391 run 49455396932 (lock-only PR): phpmd 3 in lib/Service/ShippedTemplateService.php (ExcessiveClassComplexity 63>50; StaticAccess WidgetTexts in withLanguages:468 and readTranslations:502). No fix PR yet; next lane run.
