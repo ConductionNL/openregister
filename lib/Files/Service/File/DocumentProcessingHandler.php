@@ -2152,18 +2152,10 @@ class DocumentProcessingHandler implements DocumentProcessingHandlerInterface {
 			$modifiedContent = str_ireplace((string)$original, $replacement, $modifiedContent);
 		}
 
-		$this->removeExistingOutput(job: $job);
-		$newFile = $job->node->getParent()->newFile(path: $job->outputName, content: $modifiedContent);
-
+		$newFile = $this->writeReplacedOutput(job: $job, content: $modifiedContent);
 		$this->logger->debug(
 			message: '[DocumentProcessingHandler] Words replaced in text document',
-			context: [
-				'file' => __FILE__,
-				'line' => __LINE__,
-				'originalFile' => $job->node->getPath(),
-				'outputFile' => $newFile->getPath(),
-				'replacements' => count($job->replacements),
-			]
+			context: self::replacedContext(job: $job, newFile: $newFile)
 		);
 
 		return $newFile;
@@ -2213,22 +2205,46 @@ class DocumentProcessingHandler implements DocumentProcessingHandlerInterface {
 		$this->markStepRan(step: PipelineSteps::PDF_METADATA_SANITISER);
 		$this->reportUnmaskablePdfFields(mask: $job->metadataMask());
 
-		$this->removeExistingOutput(job: $job);
-		$newFile = $job->node->getParent()->newFile(path: $job->outputName, content: $replacedBytes);
-
+		$newFile = $this->writeReplacedOutput(job: $job, content: $replacedBytes);
 		$this->logger->info(
 			message: '[DocumentProcessingHandler] PDF anonymised via SAPP',
-			context: [
-				'file' => __FILE__,
-				'line' => __LINE__,
-				'originalFile' => $job->node->getPath(),
-				'outputFile' => $newFile->getPath(),
-				'replacements' => count($job->replacements),
-			]
+			context: self::replacedContext(job: $job, newFile: $newFile)
 		);
 
 		return $newFile;
 	}//end replaceWordsInPdfDocument()
+
+	/**
+	 * Write a job's output next to its source, replacing an earlier output of the same name.
+	 *
+	 * @param DocumentReplacement $job     The replacement job.
+	 * @param string              $content The output content.
+	 *
+	 * @return File The written output.
+	 */
+	private function writeReplacedOutput(DocumentReplacement $job, string $content): File {
+		$this->removeExistingOutput(job: $job);
+
+		return $job->node->getParent()->newFile(path: $job->outputName, content: $content);
+	}//end writeReplacedOutput()
+
+	/**
+	 * The log context of a written replacement: source, output and how many replacements it carried.
+	 *
+	 * @param DocumentReplacement $job     The replacement job.
+	 * @param File                $newFile The written output.
+	 *
+	 * @return array<string, mixed> The log context.
+	 */
+	private static function replacedContext(DocumentReplacement $job, File $newFile): array {
+		return [
+			'file' => __FILE__,
+			'line' => __LINE__,
+			'originalFile' => $job->node->getPath(),
+			'outputFile' => $newFile->getPath(),
+			'replacements' => count($job->replacements),
+		];
+	}//end replacedContext()
 
 	/**
 	 * Replace the run's text in its PDF and record the structure measurement and the residual entities.
@@ -2251,14 +2267,7 @@ class DocumentProcessingHandler implements DocumentProcessingHandlerInterface {
 		// Best-effort: replaceInPdf returns the residual needles so the file
 		// is still produced with a warning. It throws before anything is
 		// written when a strict run's output cannot be re-read.
-		$redaction = $replacer->replaceInPdf(
-			pdfBytes: $content,
-			plan: new RedactionPlan(
-				substitutions: $job->replacements,
-				strict: $job->isStrict(),
-				preserveStructure: $job->preserveStructure()
-			)
-		);
+		$redaction = $replacer->replaceInPdf(pdfBytes: $content, plan: self::redactionPlanFor(job: $job));
 
 		// Expose the `structurePreservation` result block (REQ-ORTPR-003).
 		// `PdfMetadataSanitizer::sanitize()` below strips ONLY /Info + XMP —
@@ -2269,15 +2278,42 @@ class DocumentProcessingHandler implements DocumentProcessingHandlerInterface {
 		$this->lastStructure = $redaction->structurePreservation;
 		$this->markStepRan(step: PipelineSteps::PDF_TEXT_REPLACER);
 
-		if (empty($redaction->residualEntities) === false) {
-			$this->lastResidualEntities = $this->residualEntityRecords(
-				needles: $redaction->residualEntities,
-				replacements: $job->replacements
-			);
-		}
+		$this->rememberResidualEntities(residual: $redaction->residualEntities, job: $job);
 
 		return $redaction->bytes;
 	}//end replacePdfText()
+
+	/**
+	 * The redaction plan of a replacement job: its substitutions, strictness and structure preservation.
+	 *
+	 * @param DocumentReplacement $job The replacement job.
+	 *
+	 * @return RedactionPlan The plan.
+	 */
+	private static function redactionPlanFor(DocumentReplacement $job): RedactionPlan {
+		return new RedactionPlan(
+			substitutions: $job->replacements,
+			strict: $job->isStrict(),
+			preserveStructure: $job->preserveStructure()
+		);
+	}//end redactionPlanFor()
+
+	/**
+	 * Remember the needles a best-effort run could not replace, as residual entity records.
+	 *
+	 * @param array<int, string>  $residual The residual needles.
+	 * @param DocumentReplacement $job      The replacement job.
+	 *
+	 * @return void
+	 */
+	private function rememberResidualEntities(array $residual, DocumentReplacement $job): void {
+		if (empty($residual) === false) {
+			$this->lastResidualEntities = $this->residualEntityRecords(
+				needles: $residual,
+				replacements: $job->replacements
+			);
+		}
+	}//end rememberResidualEntities()
 
 	/**
 	 * Refuse PDFs that cannot be anonymised by byte replacement.
@@ -2333,23 +2369,33 @@ class DocumentProcessingHandler implements DocumentProcessingHandlerInterface {
 		try {
 			return (new PdfExtractor(logger: $this->logger))->extractText(pdfBytes: $content);
 		} catch (\Throwable $e) {
-			if (preg_match('/secured|encrypt/i', $e->getMessage()) === 1) {
-				throw new PdfAnonymisationException(
-					reason: PdfAnonymisationException::REASON_ENCRYPTED_PDF,
-					message: 'PDF is encrypted; decryption is out of scope (v1)',
-					diagnostic: ['stage' => 'input.encryption_probe'],
-					previous: $e
-				);
-			}
-
-			throw new PdfAnonymisationException(
-				reason: PdfAnonymisationException::REASON_INTERNAL_ERROR,
-				message: 'smalot/pdfparser failed on input PDF',
-				diagnostic: ['stage' => 'input.text_layer_probe'],
-				previous: $e
-			);
-		}//end try
+			throw self::pdfReadFailure(e: $e);
+		}
 	}//end extractPdfText()
+
+	/**
+	 * The anonymisation failure for a PDF the parser could not read: encrypted, or otherwise unreadable.
+	 *
+	 * @param \Throwable $e What the parser threw.
+	 *
+	 * @return PdfAnonymisationException The failure to throw.
+	 */
+	private static function pdfReadFailure(\Throwable $e): PdfAnonymisationException {
+		[$reason, $message, $stage] = [
+			PdfAnonymisationException::REASON_INTERNAL_ERROR,
+			'smalot/pdfparser failed on input PDF',
+			'input.text_layer_probe',
+		];
+		if (preg_match('/secured|encrypt/i', $e->getMessage()) === 1) {
+			[$reason, $message, $stage] = [
+				PdfAnonymisationException::REASON_ENCRYPTED_PDF,
+				'PDF is encrypted; decryption is out of scope (v1)',
+				'input.encryption_probe',
+			];
+		}
+
+		return new PdfAnonymisationException(reason: $reason, message: $message, diagnostic: ['stage' => $stage], previous: $e);
+	}//end pdfReadFailure()
 
 	/**
 	 * Map residual needles back to entity records via the placeholder map.
