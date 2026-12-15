@@ -1,1 +1,1 @@
-2026-12-15T00:01:36Z cb-5 keepiq#2245 openapi documents 3 setup routes (OpenApiDocumentTest); still red in keepiq PHPUnit: ShareSaveVersionLockTest decline-before-suspend (got declined), ApplicationWriteVersionLockTest sqlite 'database is locked' x5, risky PassworkSyncAdminControllerTest; PRs 2242-2244 open, CI red on psalm/phpmd/Hydra/npm-security
+2026-12-15T00:58:48Z cb-3 keepiq#2246 MERGE PLEASE (ShareSaveVersionLockTest decline-while-suspended: test aligned with spec); #2242 merged
