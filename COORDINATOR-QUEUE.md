@@ -21111,3 +21111,4 @@ MERGE PLEASE openregister#16008 (or-n1 #2288 header template)
 - 2026-12-15T18:42:26Z cloud worker W1-p (routine trig_01DJJKN7erwJXiCbuC3nzcqY) HALTED per WORKER.md halt 13 Dec: no WORKER= in routine prompt; nothing unpushed, no leases held, no work started [skip ci]
 - 2026-12-15T18:45:12Z or-unit-U08 size-other (pool cc-8): PR 16099 ViewsController (lines in units >15: 52 -> 0), merged into feature/refactoring
 - 2026-12-15T18:48:05Z or-unit-U02 size-other (pool cc-8): PR 16100 DocumentProcessingHandler (lines in units >15: 206 -> 126), merged into feature/refactoring
+- 2026-12-15T18:48:55Z main-green-openregister (cb-7 follow-up) MERGE PLEASE moves: ConductionNL/openregister#16019 head now bc7e2c5d (the cascading-UUID Service test also runs as admin: with the leaked user gone it was refused as Anonymous).
