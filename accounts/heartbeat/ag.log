@@ -122,5 +122,7 @@
 2026-12-15T09:38:47Z ag-3 end main-green-thematiq waiting on merges
 2026-12-15T09:39:28Z ag-3 end or-n1 verify-only batch 19-23
 2026-12-15T09:40:04Z ag-3 end ovf-d1 nothing codeable
+2026-12-15T09:40:37Z ag-3 end cov-pw-keepiq blocked: no Nextcloud server available in ag environment (download.nextcloud.com 403)
+2026-12-15T09:40:37Z ag-3 idle
 2026-12-15T09:40:24Z ag-4 start
 2026-12-15T09:41:12Z ag-4 end cov-pw-dossiq-2 blocked: no NC34 in sandbox (download host 403)
