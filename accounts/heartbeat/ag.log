@@ -210,3 +210,4 @@
 2026-12-15T12:40:20Z ag-8 end branch-triage-rest shillinq#3954 MERGE PLEASE, 3 deletes pending, versioniq kept
 2026-12-15T12:40:43Z ag-4 start
 2026-12-15T12:41:29Z ag-4 idle: no free lane without an NC34 stack (download.nextcloud.com 403 on ag env, /opt/nextcloud-34 absent); fix/build lanes cleared by other workers within the last hours
+2026-12-15T12:43:56Z ag-8 end branch-triage-rest versioniq#1097 MERGE PLEASE; run end
