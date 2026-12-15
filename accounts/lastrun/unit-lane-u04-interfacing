@@ -1,1 +1,1 @@
-2026-12-15T15:56:42Z cb-8 round 2 no PR: listSearchPredicate/applyChildCounts only narrow 4->3 (no band gain); next real targets need new 2-param objects (see 15:55Z queue line). Round 1: #16047 merged
+2026-12-15T18:57:35Z cc-7 PR 16104 merged to feature/refactoring: MagicSearchHandler new units over 2 params fixed (3 units); + U10 follow-up 16092
