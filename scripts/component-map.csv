@@ -4133,7 +4133,10 @@ Db/ImportPreviewRowMapperInterface.php,,Db,,,,,Configuration
 Db/Integration/IntegrationIdIndexInterface.php,,Db,,,,,Core
 Db/JobRun/JobRunFieldTypes.php,,Db,,,,,Configuration
 Db/JobRunFilter.php,,Db,,,,,Configuration
+Db/JobRunCountsInterface.php,,Db,,,,,Configuration
+Db/JobRunListingInterface.php,,Db,,,,,Configuration
 Db/JobRunMapperInterface.php,,Db,,,,,Configuration
+Db/JobRunWriterInterface.php,,Db,,,,,Configuration
 Db/JsonArrayColumn.php,,Db,,,,,Kernel
 Db/LikeOperatorInterface.php,,Db,,,,,Core
 Db/LikeOperators.php,,Db,,,,,Core
