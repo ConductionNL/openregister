@@ -1,1 +1,1 @@
-2026-12-14T16:33:47Z cb-1 waiting on Ruben: branch deletes (git push --delete and gh api DELETE) denied by auto-mode classifier, 35 fully-merged cloud/* candidates listed in app-lanes/log/branch-triage-or.md
+2026-12-15T09:39:45Z remote branch delete refused in sandbox; needs laptop/coordinator (accounts/triage/DELETE-PENDING.txt)
