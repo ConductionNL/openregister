@@ -2909,32 +2909,19 @@ class SaveObject implements SaveObjectInterface {
 	 * @spec openspec/archive/retrofit-object-lifecycle-2026-04-28/tasks.md
 	 */
 	private function refuseExistingWhenInsertOnly(ObjectSaveCall $call, ObjectEntity $existingObject): void {
+		$context = ['file' => __FILE__, 'line' => __LINE__, 'uuid' => $call->uuid, 'objectId' => $existingObject->getId()];
 		if ($call->flags->failIfExists === true) {
 			$this->logger->debug(
 				message: '[SaveObject] Existing object found and failIfExists is set, refusing the write',
-				context: [
-					'file' => __FILE__,
-					'line' => __LINE__,
-					'uuid' => $call->uuid,
-					'objectId' => $existingObject->getId(),
-				]
+				context: $context
 			);
-
 			throw new ObjectExistsException(
 				message: sprintf('An object with identifier "%s" already exists.', (string)$call->uuid),
 				uuid: (string)$call->uuid
 			);
 		}
 
-		$this->logger->debug(
-			message: '[SaveObject] Existing object found, proceeding with UPDATE',
-			context: [
-				'file' => __FILE__,
-				'line' => __LINE__,
-				'uuid' => $call->uuid,
-				'objectId' => $existingObject->getId(),
-			]
-		);
+		$this->logger->debug(message: '[SaveObject] Existing object found, proceeding with UPDATE', context: $context);
 	}//end refuseExistingWhenInsertOnly()
 
 	/**
