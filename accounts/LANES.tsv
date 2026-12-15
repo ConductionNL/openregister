@@ -244,3 +244,4 @@ lint-main-shillinq	5	app-lanes/prompts/lint-main.md	LANE=lint-main-shillinq REPO
 lint-main-buildiq	5	app-lanes/prompts/lint-main.md	LANE=lint-main-buildiq REPO=buildiq	any
 lint-main-decidiq	5	app-lanes/prompts/lint-main.md	LANE=lint-main-decidiq REPO=decidiq	any
 lint-main-integriq	5	app-lanes/prompts/lint-main.md	LANE=lint-main-integriq REPO=integriq	any
+env-dossiq-issues	5	app-lanes/prompts/env-dossiq-issues.md	LANE=env-dossiq-issues	any
