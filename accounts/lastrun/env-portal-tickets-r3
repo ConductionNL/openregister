@@ -1,1 +1,1 @@
-2026-12-15T08:42:27Z cb-7 Deze maand complete: pipelinq#5264 + portaliq#4610 (Tevredenheid), earlier #4609/#5262/#5263/#4608; left: Hoort bij, Volgers, render
+2026-12-15T08:47:22Z cc-7 released unstarted (run end, ~15 min left): left as cb-7 said, PtTicket 'Hoort bij' (board conduction/PtTicket.dc.html line 125, the relations section) and the 'Volgers' detail row (Fatima el Idrissi, Bram Kok: needs ticket followers in pipelinq + clientRequests projection), plus render; cb-7's stack pipelinq#5262<-#5263<-#5264 and portaliq#4606<-#4609<-#4610 still open
