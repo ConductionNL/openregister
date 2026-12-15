@@ -56,6 +56,7 @@ use RuntimeException;
  * @uses   \OCA\OpenRegister\Service\Party\PartyHolding
  * @uses   \OCA\OpenRegister\Service\PersonLinkRef
  * @uses \OCA\OpenRegister\AppInfo\ClassAliasMap
+ * @uses \OCA\OpenRegister\Contract\ObjectFindOptions
  */
 class ExampleSetPartiesBehaviourTest extends TestCase {
 

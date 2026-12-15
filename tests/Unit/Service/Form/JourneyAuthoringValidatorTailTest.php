@@ -41,6 +41,7 @@ use PHPUnit\Framework\TestCase;
 #[UsesClass(\OCA\OpenRegister\Service\Form\JourneyRepeatingWriteCheck::class)]
 #[UsesClass(\OCA\OpenRegister\Service\Form\MappedField::class)]
 #[UsesClass(LocalConditionEvaluator::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Service\Form\JourneyStepContext::class)]
 class JourneyAuthoringValidatorTailTest extends TestCase {
 
 	/**

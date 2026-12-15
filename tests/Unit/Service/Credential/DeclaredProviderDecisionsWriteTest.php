@@ -39,6 +39,8 @@ use RuntimeException;
  * @uses   \OCA\OpenRegister\Service\Credential\DeclaredProviderDecisionRefused
  * @uses   \OCA\OpenRegister\Contract\ObjectSaveOptions
  * @uses   \OCA\OpenRegister\Contract\ObjectFindTarget
+ * @uses \OCA\OpenRegister\Contract\SaveActor
+ * @uses \OCA\OpenRegister\Contract\SavePolicy
  */
 class DeclaredProviderDecisionsWriteTest extends TestCase {
 
