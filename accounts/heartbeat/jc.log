@@ -52,6 +52,7 @@
 2026-12-15T19:44:11Z jc-4 start
 2026-12-15T19:54:02Z jc-5 start
 2026-12-15T19:57:41Z jc-6 start
+2026-12-15T20:32:35Z jc-6 end cov-pw-hermiq hermiq#2430 merged, edit-then-accept covered
 2026-12-15T20:05:08Z jc-7 start
 2026-12-15T20:06:28Z jc-3 end cov-pw-portaliq portaliq#4624-4628 merged to feature/test-coverage, 11 scenarios tagged, mutation-checked
 2026-12-15T20:08:30Z jc-7 end unit-lane-u15-frontend PR 16130 merged (relationCache 3+ param units 4 -> 0)
@@ -62,8 +63,21 @@
 2026-12-15T20:15:39Z jc-8 end unit-lane-u04-interfacing blocked: composer install refused by auto mode in this session, released
 2026-12-15T20:16:05Z jc-5 end cov-pw-opencatalogi 7 scenarios merged into feature/test-coverage (opencatalogi#3761-#3765)
 2026-12-15T20:23:02Z jc-1 start
+2026-12-15T20:31:37Z jc-1 end cov-unit-learniq PR 3443 merged; lane finished at ceiling
 2026-12-15T20:27:19Z jc-7 end unit-lane-u13-interfacing PR 16136 merged (TransitionEngine 3+ param units 12 -> 8)
 2026-12-15T20:27:58Z jc-7 end modularity-lander-r1 nothing to land
 2026-12-15T20:30:31Z jc-2 start
 2026-12-15T20:30:44Z jc-7 end unit-lane-u12-interfacing PR 16140 merged (ExportService getHeaders 3 -> 2 params)
 2026-12-15T20:59:57Z jc-2 end cov-pw-dossiq 2 specs fixed+merged, 31 admin green, triage logged
+2026-12-15T20:32:27Z jc-7 end unit-lane-u14-interfacing PR 16141 merged (ImageRedactionService 3+ param units 6 -> 3)
+2026-12-15T20:44:22Z jc-1 end cov-pw-versioniq +5 scenarios (versioniq#1099, #1100 merged into feature/test-coverage)
+2026-12-15T20:36:30Z jc-7 end modularity-builder-b1 Y71 1/n #16143 merged
+2026-12-15T20:37:09Z jc-3 start
+2026-12-15T20:40:02Z jc-7 end modularity-builder-b2 Y72 1/n #16149 merged
+2026-12-15T20:41:59Z jc-7 end unit-lane-u08-size-other PR 16151 merged (FederationController units above 15 lines 3 -> 1)
+2026-12-15T20:41:59Z jc-7 run end: 8 PRs merged to feature/refactoring (16130 16132 16136 16140 16141 16143 16149 16151)
+2026-12-15T20:43:23Z jc-4 start
+2026-12-15T20:47:11Z jc-4 end cov-unit-openregister exhausted, marked done (see lastrun)
+2026-12-15T20:48:59Z jc-1 end cov-pw-versioniq +1 SPDX SBOM scenario (versioniq#1101 merged)
+2026-12-15T20:54:07Z jc-5 start
+2026-12-15T20:58:14Z jc-6 start
