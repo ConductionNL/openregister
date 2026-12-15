@@ -4479,7 +4479,7 @@ Service/ProtectedCarryForward.php,,Service,,,,,Core
 Service/ProtectedPropertyRead.php,,Service,,,,,Core
 Service/RateLimitResetInterface.php,,Service,,,,,Core
 Service/ReadCaptureRun.php,,Service,,,,,Compliance
-Service/RecordUpdate.php,,Service,,,,,Core
+Service/RecordUpdate.php,,Service,,,,,Kernel
 Service/RegisterDescriptorServiceInterface.php,,Service,,,,,Core
 Service/RegisterImportCall.php,,Service,,,,,Configuration
 Service/RegisterImportDocument.php,,Service,,,,,Configuration
