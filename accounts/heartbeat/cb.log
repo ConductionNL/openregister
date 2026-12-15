@@ -1372,3 +1372,4 @@
 2026-12-15T16:59:50Z cb-5 start
 2026-12-15T17:06:49Z cb-6 start
 2026-12-15T17:07:51Z cb-6 end main-green-thematiq no new fix, waiting on merges
+2026-12-15T17:08:16Z cb-6 idle (20-band lanes all rechecked nothing free; coverage stack build not started this run)
