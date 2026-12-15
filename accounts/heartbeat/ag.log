@@ -49,3 +49,4 @@
 2026-12-15T07:26:40Z ag-7 end env-officeeu-files-build thematiq#3437 queued
 2026-12-15T07:33:21Z ag-2 end cov-unit-learniq 3 test classes merged (a34fd7a); NC download blocked, playwright lanes waiting
 2026-12-15T07:29:59Z ag-8 end merge-b verified 15 PRs, fixed portaliq#4600 spec
+2026-12-15T07:36:18Z ag-8 end env-keepiq-share-recipient PR keepiq#2253, finished

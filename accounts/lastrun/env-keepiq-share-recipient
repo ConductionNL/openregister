@@ -1,1 +1,1 @@
-2026-12-15T04:57:46Z cc-7 @173df115: 2.4 nl done, phpmd fixed, check:strict otherwise inherited reds only; 2.2 portal half blocked on portal-handover 4.1; next hydra gates, 3.2, PR
+2026-12-15T07:36:18Z ag-8 PR keepiq#2253 @5de5ae51 opened (3.1 verified, prettier fixed); left: portal SecretReveal (portal-handover 4.1), archive, render
