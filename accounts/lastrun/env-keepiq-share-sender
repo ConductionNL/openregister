@@ -1,1 +1,1 @@
-2026-12-15T07:49:33Z cb-8 keepiq feature/keepiq-share-sender @0e15ae5: ShareLinkDialog built (fields, env via handover directory, previews, passphrase), 'what we see' panel; 19 strings x37; vitest green except inherited 2; left: pipelinq contact source (QUESTION queued), call-now banner, 3.1/3.2, PR
+2026-12-15T08:28:48Z ag-7 keepiq contact event+endpoint @9d90418, pipelinq#5261 listener; next: dialog picker, call-now banner, 3.1/3.2, PR
