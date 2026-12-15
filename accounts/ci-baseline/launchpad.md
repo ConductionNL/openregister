@@ -7,6 +7,7 @@ Checked locally on current main (npm 11 `npx -y npm@11 ci --ignore-scripts`; com
 - Not touched: PHPUnit DB legs (PR #4373 open), Newman, Playwright shards (need the stack).
 - Main code-quality runs since 21:27Z are cancelled/queued by concurrency; no fresh completed run exists.
 
+2026-12-15T02:19:35Z cc-3 note: launchpad#4378 head 8627d43 Hydra run shows gate-58 cleared; remaining FAIL gates 6,7,10,26,32,42,46,51,57,60,70 (gate-16 now passes/absent). Gate logs only in /tmp of runner; next worker: read job 152134711601 log.
 ## cc-4 gate-7 notes (2026-12-14T23:58:05Z) — no code change pushed
 Ran gate-7 locally (python3 check_no_admin_idor.py from ConductionNL/.github hydra-gates/scripts/lib over lib/**/*Controller.php): 7 hits on main 035a5b9.
 - PreferencesController getPreference/setPreference: only the caller's own user values, key is sanitised; flagged because `(new PreferenceKey())->safe(key:)` is a collaborator call without identity. Cheapest honest fix: `@no-admin-idor-exempt <reason>` in the docblock (reason required), or move sanitising into a same-class pure helper.

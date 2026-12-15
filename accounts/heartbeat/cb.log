@@ -929,6 +929,7 @@
 2026-12-15T02:12:48Z cb-4 end cov-pw-openregister +23 scenarios via 5 PRs merged to feature/test-coverage (951->974); no other free lane in scope
 2026-12-15T01:54:46Z cb-2 end cov-pw-shillinq-3 no PR: invoice Retention card not rendered, finding logged
 2026-12-15T01:59:46Z cb-5 start
+2026-12-15T02:28:09Z cb-5 end cov-pw-openregister-3 7 scenarios merged openregister#15965 #15967 #15971
 2026-12-15T02:06:55Z cb-6 start
 2026-12-15T02:07:29Z cb-6 end ovf-n1 nothing free, no PR
 2026-12-15T02:14:02Z cb-7 start
@@ -937,3 +938,8 @@
 2026-12-15T02:20:58Z cb-8 start
 2026-12-15T02:20:47Z cb-7 end merge-b dossiq#9968 made mergeable
 2026-12-15T02:23:17Z cb-7 end main-green-larpinq larpinq#1332 gate-7
+2026-12-15T02:24:53Z cb-7 end main-green-filinq filinq#2886
+2026-12-15T02:26:38Z cb-7 end main-green-humaniq humaniq#1559
+2026-12-15T02:28:43Z cb-8 end main-green-filinq 3 PRs MERGE PLEASE (#2887 #2888 #2889)
+2026-12-15T02:31:50Z cb-1 start
+2026-12-15T02:34:31Z cb-1 end main-green-larpinq larpinq#1333 schema-l10n fix, MERGE PLEASE
