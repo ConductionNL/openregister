@@ -47,3 +47,6 @@ Reproduced locally on main 59f11a30 (composer-local route, PHP 8.3.37):
 
 # main-green-openregister (cb-5, 2026-12-15T13:01:40Z)
 - Duplicate classification route fixed in openregister#16012 (MERGE PLEASE): removed the dead archival#classify registration; ArchivalController::classify stays unrouted for its unit test. Still open: PHPUnit Api Tests exit 255, tests/Service stale, phpmd/psalm after #15958.
+
+# main-green-openregister (cb-6, 2026-12-15T13:08:21Z)
+- openregister#16014 (MERGE PLEASE): PHPUnit Api Tests exit 255 cause: tests/Api/AuthorizationExceptionApiTest imported OCP\Test\TestCase (not in Nextcloud), PHPUnit died loading the suite; now extends PHPUnit\Framework\TestCase. Still open: tests/Service stale, phpmd/psalm after #15958.
