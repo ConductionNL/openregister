@@ -1520,6 +1520,7 @@
 2026-12-15T21:46:23Z cc-8 end conduction-style-rules lost lease race to cb-8 (thematiq#3475 covers it); my duplicate not pushed
 2026-12-15T21:47:47Z cc-8 end conduction-style-stackiq plan written (app-lanes/notes), no PR
 2026-12-15T21:49:00Z cc-3 start
+2026-12-15T22:17:22Z cc-3 end cov-pw-integriq +4 scenarios pushed (feature/test-coverage c55ab4a)
 2026-12-15T21:49:41Z cc-7 end main-green-filinq filinq#2898 MERGE PLEASE (gate-57)
 2026-12-15T21:50:33Z cc-8 end conduction-style-zuiddrecht thematiq#3478 MERGE PLEASE
 2026-12-15T21:50:34Z cc-7 end conduction-style-ncvue scoped only (notes in lastrun), released for a full run
@@ -1532,3 +1533,6 @@
 2026-12-15T22:01:05Z cc-8 end unit-lane-u07-size-service PR 16183 merged to feature/refactoring: SaveObject::handleObjectCreation 31->18 lines
 2026-12-15T22:01:05Z cc-8 run end: U03 #16167, U11 #16180, U06 #16181, U07 #16183 merged; thematiq #3474 #3478 MERGE PLEASE; stackiq plan notes
 2026-12-15T22:02:54Z cc-5 start
+2026-12-15T22:09:51Z cc-6 start
+2026-12-15T22:10:28Z cc-6 end movie-lane-mov nothing new
+2026-12-15T22:17:01Z cc-7 start
