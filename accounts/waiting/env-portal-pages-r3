@@ -1,1 +1,1 @@
-2026-12-15T12:40:33Z waits on stackiq#2761 merge (then mark portaliq#4604 ready, conflicts cleared at 3c20d0f2); rest waits on data/decisions in other repos (app-lanes/log/env-portal-pages-r3.md)
+2026-12-15T14:41:46Z waits on stackiq#2761 merge (rechecked 2026-12-15T14:41:46Z by cc-7: not on stackiq main); then mark portaliq#4604 ready

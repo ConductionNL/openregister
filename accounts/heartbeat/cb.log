@@ -1292,3 +1292,14 @@
 2026-12-15T14:40:06Z cb-2 end movie-lane-mov nothing new
 2026-12-15T14:39:30Z cb-7 end env-keepiq-share-sender keepiq#2260, finished
 2026-12-15T14:56:58Z cb-2 end cov-pw-planninq +3 scenarios planninq
+2026-12-15T14:40:26Z cb-7 end merge-a nothing new
+2026-12-15T14:46:04Z cb-3 start
+2026-12-15T14:46:55Z cb-3 end ovf-d1 nothing free
+2026-12-15T14:53:51Z cb-3 end cov-pw-openregister-3 stack ok, no UI-coverable scenario found in register-i18n/computed-fields; no code
+2026-12-15T14:50:14Z cb-7 end env-officeeu-files-build thematiq#3448, finished
+2026-12-15T14:50:39Z cb-7 correction env-officeeu-files-build: #3448 closed as duplicate of #3447, not finished
+2026-12-15T14:52:57Z cb-4 start
+2026-12-15T14:53:40Z cb-4 end main-green-hermiq waiting on hermiq PR merges, nothing new
+2026-12-15T14:54:15Z cb-4 end main-green-learniq waiting on learniq PR merges, nothing new
+2026-12-15T14:54:15Z cb-4 start-next budget 13/69 ok
+2026-12-15T14:54:32Z cb-4 end ovf-d1 nothing free
