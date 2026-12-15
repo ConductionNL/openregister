@@ -1334,3 +1334,5 @@
 2026-12-15T15:56:10Z cb-8 end ovf-d1 nothing free
 2026-12-15T15:56:42Z cb-8 end unit-lane-u04-interfacing round 2 no PR; run end
 2026-12-15T15:59:46Z cb-5 start
+2026-12-15T16:01:44Z cb-5 end env-green-thematiq-quality format green on main, no change; Newman/Playwright blocked by no Nextcloud stack
+2026-12-15T16:01:44Z cb-5 idle (other free lanes are cov-* needing the blocked Nextcloud stack)
