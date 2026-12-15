@@ -1,1 +1,1 @@
-2026-12-15T18:37:50Z jc-7 PR 16091 merged to feature/refactoring: buildPdfSection 27 -> 11 lines + header escaping test
+2026-12-15T19:53:09Z cb-8 PR 16123 merged to feature/refactoring: AggregationRunner::narrowJoinedFilter under 15 lines (log extracted) + characterisation test
