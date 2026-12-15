@@ -1254,3 +1254,4 @@
 2026-12-15T12:51:46Z cc-7 end ovf-n1 nothing free
 2026-12-15T12:52:37Z cc-7 end run (8 lanes: merge-a x2, merge-b x2, merge-c, env-officeeu-files-build, build-portaliq, env-portal-pages-r3; rechecks main-green-integriq/hermiq/learniq, ovf-n1)
 2026-12-15T12:55:49Z cc-4 start
+2026-12-15T12:56:26Z cc-4 end main-green-stackiq released, no repo access
