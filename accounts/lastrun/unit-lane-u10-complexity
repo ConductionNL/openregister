@@ -1,1 +1,1 @@
-2026-12-15T18:35:25Z cc-7 PRs 16083 16085 16088 merged to feature/refactoring: ExportService 3->0, ObjectsController 14->10, MagicMapper 62->60 units above McCabe 5
+2026-12-15T18:41:51Z cc-8 PRs 16094 16096 merged to feature/refactoring: PermissionHandler ccn>5 lines 154->0, ImportHandler 133->76
