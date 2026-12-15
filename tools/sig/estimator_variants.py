@@ -1,6 +1,6 @@
 """Counting variants for estimator-fit, run against a snapshot.
 usage: python3 variants.py <tool.py> <app> <out.json>"""
-import importlib.util, json, sys, os, pickle
+import importlib.util, json, sys, os, pickle, re
 spec = importlib.util.spec_from_file_location("sig", sys.argv[1]); sig = importlib.util.module_from_spec(spec); spec.loader.exec_module(sig)
 app, out = sys.argv[2], sys.argv[3]
 liz, why = sig.load_lizard()
@@ -47,6 +47,58 @@ class SpanAndFile(FileLevel):
         base = super().units(rel, lang, code)
         return [dict(u, nloc=u["end"] - u["start"] + 1) if u["lang"] in self.langs and u["name"] != "<file>" else u for u in base]
 
+class NullCoalesce(SpanAndFile):
+    """span_lines + file units, and each `??` / `??=` in a PHP unit counts as one more branch (lizard counts none)."""
+    def units(self, rel, lang, code):
+        base = super().units(rel, lang, code)
+        if lang != "php":
+            return base
+        lines = code.split("\n")
+        out = []
+        for u in base:
+            if u["name"] == "<file>":
+                out.append(u); continue
+            body = "\n".join(lines[u["start"] - 1:u["end"]])
+            out.append(dict(u, ccn=u["ccn"] + body.count("??")))
+        return out
+
+def php_signature_params(lines, start):
+    """Parameters of the PHP function starting at line `start`, counted from source: the
+    `$names` at parenthesis depth 1 of its parameter list (lizard drops some, such as an
+    attributed or nullable promoted parameter)."""
+    text = "\n".join(lines[start - 1:start + 60])
+    m = re.search(r"\bfunction\b[^(]*\(", text)
+    if not m:
+        return None
+    depth, i, names, buf = 1, m.end(), 0, ""
+    while i < len(text) and depth:
+        ch = text[i]
+        if ch in "([{":
+            depth += 1
+        elif ch in ")]}":
+            depth -= 1
+        elif ch == "$" and depth == 1 and re.match(r"\$\w", text[i:i + 2]) and not re.search(r"=\s*[^,]*$", buf):
+            names += 1
+        if ch == ",":
+            buf = ""
+        else:
+            buf += ch
+        i += 1
+    return names
+
+class SourceParams(NullCoalesce):
+    """NullCoalesce, and PHP parameters counted from the signature source."""
+    def units(self, rel, lang, code):
+        base = super().units(rel, lang, code)
+        if lang != "php":
+            return base
+        lines = code.split("\n")
+        out = []
+        for u in base:
+            n = php_signature_params(lines, u["start"]) if u["name"] != "<file>" else None
+            out.append(dict(u, params=max(n, u["params"])) if n is not None else u)
+        return out
+
 variants = {
     "baseline": Caching(liz),
     "file_unit_php": FileLevel(liz, {"php"}),
@@ -55,6 +107,8 @@ variants = {
     "span_lines_php": SpanLines(liz, {"php"}),
     "span_lines_all": SpanLines(liz, {"php", "javascript", "typescript", "vue"}),
     "span_lines_and_file_unit_php": SpanAndFile(liz, {"php"}),
+    "span_file_nullcoalesce_php": NullCoalesce(liz, {"php"}),
+    "span_file_nullcoalesce_srcparams_php": SourceParams(liz, {"php"}),
 }
 only = set(os.environ.get("VARIANTS", "").split(",")) - {""}
 if only:

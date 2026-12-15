@@ -44,6 +44,8 @@ scope for Vue is the first scope difference to test.
 | unit lines = signature to closing brace, PHP | 4.59 | 5.25 | 5.02 | 4.43 to 4.49 | 34.6% / 7.6% / 1.1% |
 | same, all languages | 4.55 | 5.25 | 5.02 | 4.42 to 4.48 | 34.6% / 7.6% / 1.1% |
 | signature-to-brace + file-level unit, PHP | 4.50 | 5.29 | 5.10 | 4.43 to 4.48 | 36.6% / 10.8% / 3.3% |
+| + each `??` / `??=` one more branch, PHP | 4.50 | **4.94** | 5.10 | 4.36 to 4.42 | 36.6% / 10.8% / 3.3% |
+| + PHP parameters counted from the signature source | 4.50 | 4.94 | 5.10 | 4.36 to 4.42 | 36.6% / 10.8% / 3.3% |
 
 File-level unit = the file's code lines minus the code lines of its lizard
 units, McCabe 1, no parameters (as the scan lists `routes.php`,
@@ -71,12 +73,32 @@ Findings so far:
   and some attribute or array syntax. Harmless for the profiles, but the
   names in worst-unit lists are wrong.
 
-Still unexplained: unit complexity (5.25 to 5.31 against 4.9) and unit
-interfacing (5.0 to 5.1 against 4.5). Neither file-level units nor line
-counting moves them, so the next suspects are how the risk profile is
-weighted (lines of the unit as now, versus the share of all code including
-code outside units) and the rating interpolation between band limits.
+- **lizard does not count `??` as a decision point** (probe: `$a ?? 1` gives
+  McCabe 1; `?:` and `catch` count, a whole `match` counts once whatever its
+  arms). `c14c238` has 12,068 `??` inside PHP units against a lizard McCabe
+  total of 87,611. Counting each `??`/`??=` as a branch, as McCabe's
+  definition does for a short-circuit operator, moves unit complexity from
+  5.29 to 4.94 (scan 4.9), residual 0.04. `match` arms (212 `match`
+  expressions) are not counted per arm yet.
+- lizard drops some PHP parameters (probe: an attributed, nullable promoted
+  constructor parameter is lost even from `long_name`). Counting the
+  `$names` of the signature from source changes nothing on `c14c238`, so it is
+  not the interfacing gap.
 
-Next: risk-profile denominator and weighting; Vue duplication scope (script only); unit lines from signature to
+Best combination so far (signature-to-brace lines, file-level units, `??`
+as a branch, PHP only): unit size 4.50 (scan 4.4, residual +0.10), unit
+complexity 4.94 (4.9, +0.04), unit interfacing 5.10 (4.5, +0.60, open),
+overall 4.36 to 4.42 (4.2). Each change follows a documented counting rule
+(physical unit lines, McCabe decision points, file-level code as a unit);
+nothing is tuned.
+
+Still unexplained: unit interfacing (+0.6). The risk profile share is
+already relative to unit lines; a total-volume denominator would only raise
+the ratings. Next suspects: the interfacing bands themselves (parameters
+above 2 / 4 / 6 with the scan's v18.1 limits), Vue/JS parameter counting
+(Vue 5.47), and the volume weighting across languages.
+
+Next: interfacing bands and per-language weighting; `match` arms; Vue
+duplication scope (script only); unit lines from signature to
 closing brace instead of code lines; whole Vue component and JS module-level
 code as units; then the rating interpolation itself.
