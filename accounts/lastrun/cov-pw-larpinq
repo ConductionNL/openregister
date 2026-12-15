@@ -1,1 +1,1 @@
-2026-12-15T11:56:39Z cc-4 no new work: larpinq remaining specs still unimplemented UI/API-only per 3 earlier runs (not rechecked, no stack built); lane left open
+2026-12-15T19:26:19Z jc-6 4 larpinq scenarios (#1346-#1348 + items form) merged into feature/test-coverage, mutation-checked; gate-19 uncovered 182->178

@@ -1,1 +1,1 @@
-2026-12-15T15:51:38Z ag-5 learniq: the lib files no test names are DTOs, interfaces and wiring (CohortContactHours, RowValues...), no pcov/phpunit in sandbox to prove a mutation; no change
+2026-12-15T19:24:12Z jc-1 learniq phpunit lane: nothing untested but DTOs/interfaces (ag-2, ag-5 same); no change. jc env has no /opt/nextcloud-34 so all remaining free lanes (playwright/newman) are stack-blocked
