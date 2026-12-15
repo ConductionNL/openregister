@@ -1519,3 +1519,4 @@
 2026-12-15T21:46:23Z cc-8 end conduction-style-rules lost lease race to cb-8 (thematiq#3475 covers it); my duplicate not pushed
 2026-12-15T21:47:47Z cc-8 end conduction-style-stackiq plan written (app-lanes/notes), no PR
 2026-12-15T21:49:00Z cc-3 start
+2026-12-15T22:17:22Z cc-3 end cov-pw-integriq +4 scenarios pushed (feature/test-coverage c55ab4a)
