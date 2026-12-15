@@ -1,1 +1,1 @@
-2026-12-14T22:29:39Z cb-7 opencatalogi#3743 PHPUnit tail MERGE PLEASE; Newman 500s traced to #3741's fix; waits on merges + next run
+2026-12-15T00:33:15Z cb-1 opencatalogi#3743: pushed 15b3b76 fixing 'Unknown named parameter $_rbac' (SettingsServiceTest x7, SettingsReadGoldenTest x12); other red: Newman, Hydra Gates not examined

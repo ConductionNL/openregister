@@ -1,1 +1,1 @@
-2026-12-14T23:15:05Z cb-7 coordinator pass: DECIDED integriq psl (accept, scoped ignore), officeeu item 5 (build no-op slot), portal-tickets (generic stepped form), portaliq#4573 superseded by #4570, launchpad#4370 stands
+2026-12-15T00:15:16Z cb-7 coordinator pass: DECIDED dossiq baseline (correct + stubs), launchpad gate-70 (user tour only); HEALTH +env-commercial-*
