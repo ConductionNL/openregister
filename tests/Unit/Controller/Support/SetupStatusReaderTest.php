@@ -73,6 +73,12 @@ class SetupStatusReaderTest extends TestCase {
 			new SetupControllerServices($appConfig, $this->createMock(LoggerInterface::class), $demo)
 		);
 
-		$this->assertSame($controller->status()->getData(), (new SetupStatusReader($appConfig, $demo))->read());
+		// The endpoint adds the example sets on top of the shared document; none
+		// are wired in here, so it answers an empty list.
+		$answer = $controller->status()->getData();
+		$this->assertSame([], $answer['exampleSets']);
+		unset($answer['exampleSets']);
+
+		$this->assertSame($answer, (new SetupStatusReader($appConfig, $demo))->read());
 	}
 }
