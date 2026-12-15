@@ -19865,3 +19865,4 @@ NOTE (main-green-integriq, cb-8, 2026-12-15T02:49:34Z) integriq main run 4935868
 - 2026-12-15T02:54Z or-unit-U15 frontend: HALTED (no WORKER= in routine prompt; no unpushed work, no leases held) [skip ci]
 - 2026-12-15T02:58:21Z or-mod-lander (R4 :57, trig_018oFWZoK889yVcDTar3gXDQ) HALTED: 13 Dec HALT in wave5/LANDER.md, no WORKER=; no unpushed work, no leases held, nothing landed [skip ci]
 - 2026-12-15T03:06:16Z or-mod-lander (R5 :05, trig_01CFtedqg5mtjUZMUifJ9RaQ) HALTED: 13 Dec HALT in wave5/LANDER.md, no WORKER=; no unpushed work, no leases held, nothing landed [skip ci]
+- 2026-12-15T03:07:18Z b-portaliq HALTED (routine trig_01EgCEe435syZdoAgKg23K82 fired under halt: no WORKER=, no unpushed work, no lease held; build-portaliq pool lane covers this app)
