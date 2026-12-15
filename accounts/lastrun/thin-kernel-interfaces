@@ -1,1 +1,1 @@
-2026-12-15T09:53:40Z cc-7 2 interface families merged (#15994 AuditTrailMapperInterface, #15997 ObjectOperationsInterface); next SchemaInterface
+2026-12-15T09:54:00Z ag-8 branch cloud/thin-iface-destruction-log pushed (first slice, edge file regen left); next run: regenerate architecture edges, open PR
