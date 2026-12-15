@@ -1,1 +1,1 @@
-2026-12-15T12:49:09Z cb-8 recheck: no new finished main run; 49541730730 pending
+2026-12-15T19:38:37Z cb-8 run 49541730730 still pending (runner queue). Reproduced all PHPUnit failures of 49371869959 locally: open PRs #15982 #15983 #15984 #15985 #15986 #16012|#16052 #16080 fix all but ExampleSetStepRuns map -> opened #16110 (stacked on #15985). #16052 and #16012 conflict in routes.php; #16052 also removes the RecordCategoryWrite Compliance->Core edges. Waiting on merges, then one main run.
