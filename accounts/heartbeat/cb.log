@@ -907,3 +907,4 @@
 2026-12-15T01:15:01Z cb-7 end coordinator nothing to decide; HEALTH -fix-hex-fade
 2026-12-15T01:20:51Z cb-8 start
 2026-12-15T01:31:49Z cb-1 start
+2026-12-15T01:42:03Z cb-1 end cov-newman-1 2 newman depth collections merged (#15960 #15961)
