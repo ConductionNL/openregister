@@ -610,11 +610,6 @@ class TransitionEngine implements LifecycleTransitionInterface, LifecycleActions
 	 * @spec openspec/specs/object-lifecycle/spec.md
 	 */
 	private function applyToSubject(TransitionRun $run): ObjectEntity {
-		$request = $run->request;
-		$object = $request->object;
-		$action = $request->action;
-
-		$field = $run->field();
 		$transitions = (array)($run->annotation['transitions'] ?? []);
 
 		// Static transitions take precedence; a delegating mode answers only
@@ -626,7 +621,23 @@ class TransitionEngine implements LifecycleTransitionInterface, LifecycleActions
 			}
 		}
 
-		$objectData = $object->getObject();
+		return $this->applyStaticTransition(run: $run);
+	}//end applyToSubject()
+
+	/**
+	 * Apply the declared static transition: write its target state, save, and announce the move.
+	 *
+	 * @param TransitionRun $run The object, the action, its payload and path, and the lifecycle annotation.
+	 *
+	 * @return ObjectEntity The saved object after the transition.
+	 *
+	 * @spec openspec/specs/object-lifecycle/spec.md
+	 */
+	private function applyStaticTransition(TransitionRun $run): ObjectEntity {
+		$request = $run->request;
+		$field = $run->field();
+
+		$objectData = $request->object->getObject();
 		$currentValue = (string)($objectData[$field] ?? '');
 		$spec = $this->declaredStaticTransition(run: $run);
 		$targetState = (string)($spec['to'] ?? '');
@@ -638,14 +649,14 @@ class TransitionEngine implements LifecycleTransitionInterface, LifecycleActions
 		$this->dispatchTransitioned(
 			object: $saved,
 			move: new TransitionMove(
-				action: $action,
+				action: $request->action,
 				from: $currentValue,
 				to: $targetState
 			)
 		);
 
 		return $saved;
-	}//end applyToSubject()
+	}//end applyStaticTransition()
 
 	/**
 	 * The object data a static move saves: accepted inputs, then the lifecycle field.
@@ -2238,33 +2249,39 @@ class TransitionEngine implements LifecycleTransitionInterface, LifecycleActions
 		// field may be a path (`parent.child`): its parent is then accepted,
 		// holding only its declared children.
 		$unknown = $this->inputPaths->undeclared(declared: $declared, data: $data);
-		if ($unknown !== []) {
-			throw new InvalidTransitionInputException(
-				message: sprintf(
-					'Transition "%s" does not accept input field(s): %s.',
-					$action,
-					'"'.implode('", "', $unknown).'"'
-				),
-				fields: $unknown
-			);
-		}
+		self::refuseInputFields(action: $action, refusal: 'does not accept input field(s)', fields: $unknown);
 
 		// Reject when a required input is absent or empty-string.
 		$missing = $this->collectMissingRequiredInputs(declared: $declared, data: $data);
-		if ($missing !== []) {
-			throw new InvalidTransitionInputException(
-				message: sprintf(
-					'Transition "%s" is missing required input field(s): %s.',
-					$action,
-					'"'.implode('", "', $missing).'"'
-				),
-				fields: $missing
-			);
-		}
+		self::refuseInputFields(action: $action, refusal: 'is missing required input field(s)', fields: $missing);
 
 		// Everything present is declared — merge it all.
 		return $data;
 	}//end acceptInputs()
+
+	/**
+	 * Refuse a transition's payload naming the fields at fault, when there are any.
+	 *
+	 * @param string       $action  The transition, named in the refusal.
+	 * @param string       $refusal What is wrong with the fields.
+	 * @param list<string> $fields  The fields at fault; none means no refusal.
+	 *
+	 * @return void
+	 *
+	 * @throws InvalidTransitionInputException When there are fields at fault.
+	 *
+	 * @spec openspec/specs/object-lifecycle/spec.md#requirement-a-transition-may-declare-inputs-bounding-the-payload-it-accepts
+	 */
+	private static function refuseInputFields(string $action, string $refusal, array $fields): void {
+		if ($fields === []) {
+			return;
+		}
+
+		throw new InvalidTransitionInputException(
+			message: sprintf('Transition "%s" %s: %s.', $action, $refusal, '"'.implode('", "', $fields).'"'),
+			fields: $fields
+		);
+	}//end refuseInputFields()
 
 
 	/**
