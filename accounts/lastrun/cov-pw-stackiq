@@ -1,1 +1,1 @@
-2026-12-15T10:14:39Z cc-1 stackiq pw: 7 scenarios anchored (#2758 #2760 merged into feature/test-coverage), fix PR #2759 to main, gate-19 41.4 -> 42.0
+2026-12-15T18:55:20Z ag-6 sandbox lacks NC stack/pcov; remaining free lanes need it; no change
