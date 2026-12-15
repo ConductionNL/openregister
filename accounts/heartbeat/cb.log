@@ -949,3 +949,4 @@
 2026-12-15T02:45:31Z cb-8 end main-green-planninq 2 PRs MERGE PLEASE (#1643 #1644)
 2026-12-15T02:46:05Z cb-3 start
 2026-12-15T02:46:30Z cb-3 end dossiq-d1 no new work
+2026-12-15T02:46:41Z cb-3 idle (priority 10-25 lanes empty/waiting; 50-band needs full Nextcloud stack, other repos not attached)
