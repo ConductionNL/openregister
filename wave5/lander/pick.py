@@ -5,7 +5,8 @@ Usage: pick.py [EXCLUDED_IDS...]   prints `FIX <id>` (open PRs the lander skippe
 (dependencies done, not built yet) or `NONE`. EXCLUDED_IDS are packages another builder leases.
 Uses only the REST API (the GraphQL endpoint is refused in the cloud). A package is done when it
 is in wave5/lander/done-before.txt (everything done up to 11 Dec) or has a merged PR on a
-cloud/mod-<id>- branch among the 300 most recently closed PRs, and has no open PR. Run from an openregister checkout with origin/modularity/packages fetched.
+cloud/mod-<id>- branch (among the 300 most recently closed PRs, else found by the search API's
+`head:` prefix match, asked only for a candidate and its dependencies), and has no open PR. Run from an openregister checkout with origin/modularity/packages fetched.
 """
 import json, re, subprocess, sys
 
@@ -55,6 +56,21 @@ for p in api(f'repos/{REPO}/pulls?state=closed&sort=updated&direction=desc&per_p
         done.add(x)
 done -= set(openprs)
 
+searched = {}
+
+
+def is_done(x):
+    """Done as above; the 300-PR window misses older merges, so ask the search API for the rest."""
+    if x in done:
+        return True
+    if x in openprs:
+        return False
+    if x not in searched:
+        out = sh('gh', 'api', '-X', 'GET', 'search/issues', '-f',
+                 f'q=repo:{REPO} is:pr is:merged head:cloud/mod-{x}-', '-q', '.total_count')
+        searched[x] = out.strip().isdigit() and int(out.strip()) > 0
+    return searched[x]
+
 skipped = set()
 for x, nums in openprs.items():
     for n in nums:
@@ -64,8 +80,8 @@ for x in sorted(skipped, key=lambda k: (rnd.get(k, 999), k)):
     if x not in leased:
         print('FIX', x); sys.exit(0)
 for x in sorted(rnd, key=lambda k: (rnd[k], k)):
-    if x in done or x in leased or x in openprs:
+    if x in leased or x in openprs or is_done(x):
         continue
-    if all(d in done for d in deps.get(x, [])):
+    if all(is_done(d) for d in deps.get(x, [])):
         print('BUILD', x); sys.exit(0)
 print('NONE')
