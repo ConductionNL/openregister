@@ -1,1 +1,1 @@
-2026-12-15T18:13:25Z waits on first post-merge main runs (.github#1064 merged 17:40Z): dossiq 49607150895 / shillinq 49605294132 E2E job; then read upload errors gone and touch done
+2026-12-15T18:13:36Z .github#1064 merged 17:40Z; dossiq main push run 49607150895 (17:49Z, 7df641a9) and shillinq 49605294132 (17:40:19Z, d1a9775a) still queued for runners; when completed check the E2E job for 'Uploads are refused until files_antivirus', then done
