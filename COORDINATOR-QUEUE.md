@@ -20231,3 +20231,5 @@ NOTE (main-green-integriq, cb-8, 2026-12-15T02:49:34Z) integriq main run 4935868
 - 2026-12-15T05:59:15Z W1-y (cloud worker routine trig_019aRsVr7GEwH1a5ye3MAGEj) HALTED per WORKER.md halt 13 Dec: no WORKER= in routine prompt; no slot claimed, no leases held, nothing unpushed, no work started; routine paused (enabled:false) by this run [skip ci]
 - 2026-12-15T06:02:00Z hermiq#2407 gate-7 partial (14 of 35) MERGE PLEASE (main-green-hermiq, ag-2)
 - 2026-12-15T06:06Z or-mod-lander HALTED (no WORKER=, no leases held, nothing unpushed) [skip ci]
+- 2026-12-15T06:10:19Z dossiq#9978 Issue case type + conduction example set MERGE PLEASE (env-dossiq-issues, cb-6)
+- 2026-12-15T06:10:19Z workspace-demo#329 conduction demo installs dossiq conduction set, DOSSIQ_REF pinned to dossiq#9978 head; repin to main after #9978 merges MERGE PLEASE (env-dossiq-issues, cb-6)
