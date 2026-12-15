@@ -390,7 +390,7 @@ export default {
 						register.title !== 'System Totals'
 						&& register.title !== 'Orphaned Items',
 				),
-				this.activeFilters,
+				{ filters: this.activeFilters },
 			)
 			return this.sortKey
 				? sortSchemas(registers, this.sortKey, this.sortOrder)

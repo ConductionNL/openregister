@@ -27,7 +27,7 @@ describe('record PDF export', () => {
 		}))
 		const saveFn = jest.fn()
 
-		await expect(downloadRecordPdf(ADDRESS, fetchFn, saveFn)).resolves.toEqual({ ok: true, message: null })
+		await expect(downloadRecordPdf(ADDRESS, { fetchFn, saveFn })).resolves.toEqual({ ok: true, message: null })
 
 		expect(fetchFn).toHaveBeenCalledWith(recordPdfUrl(ADDRESS), { headers: { requesttoken: 'tok' } })
 		expect(saveFn).toHaveBeenCalledWith(blob, 'Z-2026-0042.pdf')
@@ -35,7 +35,7 @@ describe('record PDF export', () => {
 
 	it('falls back to the record id for the file name', async () => {
 		const saveFn = jest.fn()
-		await downloadRecordPdf(ADDRESS, async () => ({ ok: true, blob: async () => ({}), headers: { get: () => null } }), saveFn)
+		await downloadRecordPdf(ADDRESS, { fetchFn: async () => ({ ok: true, blob: async () => ({}), headers: { get: () => null } }), saveFn })
 		expect(saveFn).toHaveBeenCalledWith({}, 'uuid/42.pdf')
 	})
 
@@ -44,9 +44,9 @@ describe('record PDF export', () => {
 		const refused = async () => ({ ok: false, status: 403, json: async () => ({ message: 'You may not export this schema.' }) })
 		const bare = async () => ({ ok: false, status: 501, json: async () => { throw new Error('not json') } })
 
-		await expect(downloadRecordPdf(ADDRESS, refused, saveFn)).resolves.toEqual({ ok: false, message: 'You may not export this schema.' })
-		await expect(downloadRecordPdf(ADDRESS, bare, saveFn)).resolves.toEqual({ ok: false, message: 'HTTP 501' })
-		await expect(downloadRecordPdf(ADDRESS, async () => { throw new Error('offline') }, saveFn)).resolves.toEqual({ ok: false, message: 'offline' })
+		await expect(downloadRecordPdf(ADDRESS, { fetchFn: refused, saveFn })).resolves.toEqual({ ok: false, message: 'You may not export this schema.' })
+		await expect(downloadRecordPdf(ADDRESS, { fetchFn: bare, saveFn })).resolves.toEqual({ ok: false, message: 'HTTP 501' })
+		await expect(downloadRecordPdf(ADDRESS, { fetchFn: async () => { throw new Error('offline') }, saveFn })).resolves.toEqual({ ok: false, message: 'offline' })
 		expect(saveFn).not.toHaveBeenCalled()
 	})
 })
