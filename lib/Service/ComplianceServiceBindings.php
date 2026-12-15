@@ -125,6 +125,11 @@ use OCA\OpenRegister\Service\Edepot\TransferListService;
 use OCA\OpenRegister\Service\Edepot\TransferListServiceInterface;
 use OCA\OpenRegister\Service\Edepot\TransferRecordService;
 use OCA\OpenRegister\Service\Edepot\TransferRecordServiceInterface;
+use OCA\OpenRegister\Service\Edepot\TransferConnections;
+use OCA\OpenRegister\Service\Archival\SelectionListSeeder;
+use OCA\OpenRegister\Kernel\Contracts\Compliance\AnonymisationInterface;
+use OCA\OpenRegister\Kernel\Contracts\Compliance\ArchiveTransferConnectionsInterface;
+use OCA\OpenRegister\Kernel\Contracts\Compliance\SelectionListSeedingInterface;
 use OCA\OpenRegister\Service\Edepot\TransferRecordStoreInterface;
 use OCA\OpenRegister\Service\Edepot\Transport\OpenConnectorTransport;
 use OCA\OpenRegister\Service\Edepot\Transport\OpenConnectorTransportInterface;
@@ -256,6 +261,9 @@ final class ComplianceServiceBindings {
 		TransferRecordServiceInterface::class          => TransferRecordService::class,
 		TransferListRunInterface::class                => TransferListService::class,
 		TransferRecordStoreInterface::class            => TransferRecordService::class,
+		ArchiveTransferConnectionsInterface::class     => TransferConnections::class,
+		SelectionListSeedingInterface::class           => SelectionListSeeder::class,
+		AnonymisationInterface::class                  => AnonymisationBackendService::class,
 		SftpTransportInterface::class                  => SftpTransport::class,
 		SubjectExportServiceInterface::class           => SubjectExportService::class,
 		CaseAccessControlInterface::class              => CaseAccessControl::class,
