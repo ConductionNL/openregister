@@ -454,3 +454,4 @@
 2026-12-15T21:26:25Z ag-2 start
 2026-12-15T21:27:00Z ag-7 end build-portaliq portaliq#4615 +2 archived
 2026-12-15T21:27:00Z ag-7 end run: env-portal-pages-r3 (portaliq#4629, then waiting on #4592/#4629), build-portaliq (#4615 +2 archived)
+2026-12-15T21:47:08Z ag-2 end cov-pw-planninq +4 scenarios merged (planninq#1654-#1657), 3 blocked by sandbox/spec drift, logged
