@@ -111,3 +111,8 @@ launchpad cloud/b-launchpad-tile-text-colour-e2e superseded: e2e change already 
 launchpad cloud/e2e-launchpad-live-data-tile-widget-draft superseded: e2e change already on main in another form (branch-triage-rest cc-7)
 launchpad cloud/e2e-launchpad-role-feature-permissions-upgrade superseded: e2e change already on main in another form (branch-triage-rest cc-7)
 launchpad cloud/live-launchpad-e2e-coverage-batch superseded: e2e change already on main in another form (branch-triage-rest cc-7)
+dossiq cloud/live-dossiq-e2e-changed-surfaces superseded: same e2e fix already on main (branch-triage-rest cc-7)
+dossiq cloud/live-dossiq-e2e-checklist-per-status superseded: same e2e fix already on main (branch-triage-rest cc-7)
+dossiq cloud/live-dossiq-e2e-custody-and-handover superseded: same e2e fix already on main (branch-triage-rest cc-7)
+dossiq cloud/live-dossiq-e2e-dashboard-tiles superseded: same e2e fix already on main (branch-triage-rest cc-7)
+dossiq cloud/live-dossiq-woo-blind-review-logs-in superseded: same e2e fix already on main (branch-triage-rest cc-7)
