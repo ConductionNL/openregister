@@ -111,9 +111,15 @@
 2026-12-15T22:24:03Z jc-5 end fix-shillinq-default-sort shillinq#3977 opened, MERGE PLEASE queued
 2026-12-15T22:18:24Z jc-2 end cov-pw-launchpad 9 scenarios in launchpad#4419 #4420, merged into feature/test-coverage
 2026-12-15T22:22:40Z jc-1 start
+2026-12-15T22:44:21Z jc-1 end cov-pw-learniq stack built, attendance-closing branch pushed unverified (sandbox: OR transitions api unresolvable)
 2026-12-15T22:29:48Z jc-2 start
 2026-12-15T22:31:22Z jc-2 end main-green-humaniq PR #1572 eslint fix; other reds pending
 2026-12-15T22:36:26Z jc-3 start
 2026-12-15T22:37:27Z jc-7 end thin-kernel-interfaces openregister#16190 (merge blocked for worker, queued)
 2026-12-15T22:42:36Z jc-8 end thin-kernel-interfaces openregister#16193 SearchTrailMapperInterface 26 -> 9 merged into feature/refactoring; #16190 (ConversationMapper, jc-7) still awaits merge; next fleet-free: RegisterMapperInterface/Db mappers (EntityRelationMapper skipped: Core-typed)
 2026-12-15T23:03:25Z jc-5 fix-shillinq-default-sort done: #3977 merged
+2026-12-15T22:44:17Z jc-4 start
+2026-12-15T22:54:03Z jc-5 start
+2026-12-15T22:55:49Z jc-4 end branch-triage-rest no actionable branches left without a stack; waiting file written
+2026-12-15T22:56:06Z jc-4 idle (branch-triage-or needs a stack and is worked in waves by others; nothing else cheap free)
+2026-12-15T22:57:59Z jc-6 start
