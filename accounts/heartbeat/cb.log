@@ -1142,5 +1142,8 @@
 2026-12-15T08:55:10Z cb-7 end merge-b VERIFIED 5 (2 fixes, 1 merge-up)
 2026-12-15T08:55:39Z cb-7 end run (5 lanes: merge-b x2, ci-common-e2e wait, ci-consolidate .github#1067, env-portal-tickets-r3 x3)
 2026-12-15T08:59:58Z cb-5 start
+2026-12-15T09:03:15Z cb-5 end cov-unit-openregister 2 stale tests fixed, merged feature/test-coverage; DBAL-stub errors remain (sandbox)
 2026-12-15T09:07:09Z cb-6 start
 2026-12-15T09:07:24Z cb-6 idle (free lanes target repos outside session scope or are recently rechecked/waiting on unmerged PRs)
+2026-12-15T09:14:06Z cb-7 start
+2026-12-15T09:20:53Z cb-8 start
