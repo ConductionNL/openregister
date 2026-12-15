@@ -39,3 +39,10 @@ Read dispatch run 49269764465 (83acc28c; main's push runs since are queued/cance
 ## 2026-12-15T00:41:52Z cb-2
 - thematiq#3426 (MERGE PLEASE): vitest textFieldFocusRing red on main fixed: officeeu sign-in field ring is now a 1px outline at offset 0 with box-shadow none, officeeu registered in OWN_FIELD_RING, officeeuTokenSet updated; vitest 3662/3662. Possible small conflict with #3425 in officeeu.css (formatting).
 - Still open: psalm (#3411), Hydra Gates, Newman, Playwright 8/8.
+
+## 2026-12-15T01:17:00Z cc-6
+- Reproduced two Hydra gates locally with the package from ConductionNL/.github (hydra-gates/scripts/lib/check_initial_state.py and check_spec_anchors.py; run them on the tracked files, no stack needed).
+- thematiq#3427 (MERGE PLEASE): gate-10 initial-state, 3 DOM reads gone (email panel keeps the saved state from the thematiq:email-theming event, dark-logo form keeps savedMode in script, a name clash in js/admin.js userLocale); checker 0 findings, vitest specs adjusted.
+- thematiq#3428 (MERGE PLEASE): gate-46 spec-anchor-existence, 5 targets repointed or given a scenario; checker 0 findings.
+- vitest on main also fails filesDetailsSlot (js/files-details-slot.js not in the tree; main merged #3422 without it) and textFieldFocusRing (#3426 fixes the latter).
+- Still open: gate-122 maintainability ratchet (5 units), psalm (#3411), Newman and Playwright (need a live stack: theming page budget, action-colour-unset button colour), the files-details-slot module.
