@@ -38,3 +38,8 @@ New PRs, MERGE PLEASE, each passes its gate locally with the .github hydra-gates
 - #1337 gate-46: 48 dangling anchors -> platform-baseline REQ-PLB-007, stubs' OpenRegister spec refs made prose, one @e2e to the living dashboard scenario.
 - #1338 gate-106: item/skill/event fragments name the base's larping_* slug.
 Left: 22/53 shared vendored schema; 101 and 122 are diff-scoped on the push diff (from #1332's change).
+- 2026-12-15T11:53:15Z cc-8, later in the same run:
+  - #1339 gate-101: 3 attendance, 3 history-entry and 2 more world-map demo objects; the world-maps seed tests now expect 3 maps. MERGE IT FIRST: gate-101 is diff-scoped, so #1335 and #1338 (they touch lib/Settings) stay red on it until it lands.
+  - #1340 gate-122: shared characterObjects.js (character + world list read, PATCH), outcomeOf(), staffInvites refusal(). Main's delta base is origin/development (3d9d1824); locally 9 -> 3 findings. The 3 left are Vue dialog boilerplate clones (RemoveSkillDialog vs RunsheetDownload/RejectCharacter/OverrideRequirement dialogs) and need a shared dialog shell.
+  - #1341 Playwright: newApi() (tests/e2e/workflows/fixtures.ts) carried the stored admin session, so creating a user answered 403 'Password confirmation is required' (world-maps, xp-batch-award, failing in beforeAll). It now uses basic auth with an empty storage state.
+  - Still open: the 20 other Playwright reds (6 ADR-124 performance budgets at 7-11 s, and functional specs care-erasure, email-participants, help-desk, character-player-picker, store bundle, approval/refund, crud-persistence character/skill, event-messages, plots, payments reminder, rulebook, setting-management); 3 Newman [budget] on OpenRegister object routes; gate-122's 3 Vue clones; the shared gates 22/53.
