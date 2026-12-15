@@ -53,4 +53,18 @@ final class ReadPosture
 		public readonly bool $multitenancyExplicit,
 	) {
 	}//end __construct()
+
+	/**
+	 * The posture of a single-object read: no request asks for multitenancy explicitly there.
+	 *
+	 * @param bool $rbac         Whether RBAC filtering is on.
+	 * @param bool $multitenancy Whether the organisation filter is on, before a public schema lifts it.
+	 *
+	 * @return self
+	 *
+	 * @SuppressWarnings(PHPMD.BooleanArgumentFlag) The flags are the posture itself.
+	 */
+	public static function singleRead(bool $rbac = true, bool $multitenancy = true): self {
+		return new self(rbac: $rbac, multitenancy: $multitenancy, multitenancyExplicit: false);
+	}//end singleRead()
 }//end class

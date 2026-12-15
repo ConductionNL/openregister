@@ -269,10 +269,7 @@ class MagicSearchHandlerPublicReadOrganisationTest extends TestCase {
 		$organisation = $this->organisationHandler();
 		$organisation->expects($this->once())->method('applyOrganizationFilter');
 
-		$this->searchHandler(organisation: $organisation)->applyAccessControlToQuery(
-			qb: $this->queryBuilder(),
-			schema: $this->schema(read: ['public', 'authenticated'], inherit: false)
-		);
+		$this->searchHandler(organisation: $organisation)->applyAccessControlToQuery(run: \OCA\OpenRegister\Db\MagicMapper\TableFilterRun::forRead(qb: $this->queryBuilder(), table: new \OCA\OpenRegister\Db\MagicMapper\MagicReadTable(schema: $this->schema(read: ['public', 'authenticated'], inherit: false))), posture: \OCA\OpenRegister\Db\MagicMapper\ReadPosture::singleRead());
 
 	}//end testSingleObjectReadKeepsTheOrganisationFilterWhenPublicIsNotInherited()
 
@@ -288,10 +285,7 @@ class MagicSearchHandlerPublicReadOrganisationTest extends TestCase {
 		$organisation = $this->organisationHandler();
 		$organisation->expects($this->never())->method('applyOrganizationFilter');
 
-		$this->searchHandler(organisation: $organisation)->applyAccessControlToQuery(
-			qb: $this->queryBuilder(),
-			schema: $this->schema(read: ['public', 'authenticated'], inherit: false)
-		);
+		$this->searchHandler(organisation: $organisation)->applyAccessControlToQuery(run: \OCA\OpenRegister\Db\MagicMapper\TableFilterRun::forRead(qb: $this->queryBuilder(), table: new \OCA\OpenRegister\Db\MagicMapper\MagicReadTable(schema: $this->schema(read: ['public', 'authenticated'], inherit: false))), posture: \OCA\OpenRegister\Db\MagicMapper\ReadPosture::singleRead());
 
 	}//end testSingleObjectReadDropsTheOrganisationFilterForAnonymous()
 
@@ -307,10 +301,7 @@ class MagicSearchHandlerPublicReadOrganisationTest extends TestCase {
 		$organisation = $this->organisationHandler();
 		$organisation->expects($this->once())->method('applyOrganizationFilter');
 
-		$this->searchHandler(organisation: $organisation)->applyAccessControlToQuery(
-			qb: $this->queryBuilder(),
-			schema: $this->schema(read: ['public', 'authenticated'], inherit: true)
-		);
+		$this->searchHandler(organisation: $organisation)->applyAccessControlToQuery(run: \OCA\OpenRegister\Db\MagicMapper\TableFilterRun::forRead(qb: $this->queryBuilder(), table: new \OCA\OpenRegister\Db\MagicMapper\MagicReadTable(schema: $this->schema(read: ['public', 'authenticated'], inherit: true))), posture: \OCA\OpenRegister\Db\MagicMapper\ReadPosture::singleRead());
 
 	}//end testSingleObjectReadKeepsTheOrganisationFilterWhenAnUnmarkedPublicIsInherited()
 
@@ -326,10 +317,7 @@ class MagicSearchHandlerPublicReadOrganisationTest extends TestCase {
 		$organisation = $this->organisationHandler();
 		$organisation->expects($this->never())->method('applyOrganizationFilter');
 
-		$this->searchHandler(organisation: $organisation)->applyAccessControlToQuery(
-			qb: $this->queryBuilder(),
-			schema: $this->schema(read: [['group' => 'public', 'crossOrganisation' => true], 'authenticated'], inherit: true)
-		);
+		$this->searchHandler(organisation: $organisation)->applyAccessControlToQuery(run: \OCA\OpenRegister\Db\MagicMapper\TableFilterRun::forRead(qb: $this->queryBuilder(), table: new \OCA\OpenRegister\Db\MagicMapper\MagicReadTable(schema: $this->schema(read: [['group' => 'public', 'crossOrganisation' => true], 'authenticated'], inherit: true))), posture: \OCA\OpenRegister\Db\MagicMapper\ReadPosture::singleRead());
 
 	}//end testSingleObjectReadDropsTheOrganisationFilterWhenAMarkedPublicIsInherited()
 

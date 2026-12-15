@@ -549,7 +549,10 @@ class MagicMapperFindAcrossAllMagicTablesTest extends TestCase {
 		// MagicMapperFindAcrossAllMagicTablesAccessControlTest.
 		$searchHandler = $this->createMock(\OCA\OpenRegister\Db\MagicMapper\MagicSearchHandler::class);
 		$searchHandler->method('applyAccessControlToQuery')->willReturnCallback(
-			static function (IQueryBuilder $qb, Schema $schema, bool $_rbac = true, bool $_multitenancy = true): void {
+			static function (\OCA\OpenRegister\Db\MagicMapper\TableFilterRun $run, \OCA\OpenRegister\Db\MagicMapper\ReadPosture $posture): void {
+				$schema = $run->schema();
+				$_rbac = $posture->rbac;
+				$_multitenancy = $posture->multitenancy;
 				// No-op: the fake DB driver already answers the verification
 				// query with the same row it located, so "no filtering
 				// applied" reproduces the pre-fix pass-through behaviour

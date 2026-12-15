@@ -390,12 +390,7 @@ class OrganisationContextTenancyTest extends TestCase {
 			read: function () use ($read, $query): array {
 				$qb = $this->db->getQueryBuilder();
 				$qb->select('t._uuid')->from('t', 't');
-				$this->searchHandler()->applyAccessControlToQuery(
-					qb: $qb,
-					schema: $this->schema(read: $read),
-					_rbac: ($query['_rbac'] ?? true),
-					_multitenancy: ($query['_multitenancy'] ?? true)
-				);
+				$this->searchHandler()->applyAccessControlToQuery(run: \OCA\OpenRegister\Db\MagicMapper\TableFilterRun::forRead(qb: $qb, table: new \OCA\OpenRegister\Db\MagicMapper\MagicReadTable(schema: $this->schema(read: $read))), posture: \OCA\OpenRegister\Db\MagicMapper\ReadPosture::singleRead(rbac: ($query['_rbac'] ?? true), multitenancy: ($query['_multitenancy'] ?? true)));
 				return $this->uuids(qb: $qb);
 			}
 		);

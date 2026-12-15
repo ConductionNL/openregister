@@ -356,8 +356,8 @@ class MagicSearchHandlerAccessConditionsGoldenTest extends TestCase {
 		$this->assertNotContains("\"level\" IN ('open')", $scoped);
 
 		$this->filterCalls = [];
-		$handler->applyAccessControlToQuery(qb: $this->queryBuilder(), schema: $this->schema(), _rbac: false, _multitenancy: false, tableName: 'oc_t');
-		$handler->applyAccessControlToQuery(qb: $this->queryBuilder(), schema: $this->schema(), _rbac: true, _multitenancy: false, tableName: 'oc_t');
+		$handler->applyAccessControlToQuery(run: \OCA\OpenRegister\Db\MagicMapper\TableFilterRun::forRead(qb: $this->queryBuilder(), table: new \OCA\OpenRegister\Db\MagicMapper\MagicReadTable(schema: $this->schema(), tableName: 'oc_t')), posture: \OCA\OpenRegister\Db\MagicMapper\ReadPosture::singleRead(rbac: false, multitenancy: false));
+		$handler->applyAccessControlToQuery(run: \OCA\OpenRegister\Db\MagicMapper\TableFilterRun::forRead(qb: $this->queryBuilder(), table: new \OCA\OpenRegister\Db\MagicMapper\MagicReadTable(schema: $this->schema(), tableName: 'oc_t')), posture: \OCA\OpenRegister\Db\MagicMapper\ReadPosture::singleRead(rbac: true, multitenancy: false));
 		$this->assertSame(['administrator classification oc_t', 'rbac filters oc_t'], $this->filterCalls);
 	}//end testAnUnscopedReadCarriesTheAdministratorClassification()
 }//end class

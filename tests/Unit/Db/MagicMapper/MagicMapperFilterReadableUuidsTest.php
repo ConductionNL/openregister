@@ -124,7 +124,11 @@ class MagicMapperFilterReadableUuidsTest extends TestCase {
 		$this->tableHandler->method('getTableNameForRegisterSchema')->willReturn('openregister_table_26_961');
 
 		$this->searchHandler->method('applyAccessControlToQuery')->willReturnCallback(
-			function (IQueryBuilder $qb, Schema $schema, bool $_rbac = true, bool $_multitenancy = true, ?int $registerId = null): void {
+			function (\OCA\OpenRegister\Db\MagicMapper\TableFilterRun $run, \OCA\OpenRegister\Db\MagicMapper\ReadPosture $posture): void {
+				$schema = $run->schema();
+				$_rbac = $posture->rbac;
+				$_multitenancy = $posture->multitenancy;
+				$registerId = $run->table->registerId;
 				$this->accessControlCalls[] = [
 					'schemaId' => $schema->getId(),
 					'_rbac' => $_rbac,

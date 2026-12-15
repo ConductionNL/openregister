@@ -465,10 +465,7 @@ class MagicSearchHandlerPublicReadBranchTest extends TestCase {
 		$qb->expr()->expects($this->atLeastOnce())->method('orX');
 		$qb->expects($this->atLeastOnce())->method('andWhere');
 
-		$this->searchHandler(organisation: $organisation)->applyAccessControlToQuery(
-			qb: $qb,
-			schema: $this->schema(read: [self::PUBLIC_OPEN_MARKED, self::TEAM_RULE], inherit: true)
-		);
+		$this->searchHandler(organisation: $organisation)->applyAccessControlToQuery(run: \OCA\OpenRegister\Db\MagicMapper\TableFilterRun::forRead(qb: $qb, table: new \OCA\OpenRegister\Db\MagicMapper\MagicReadTable(schema: $this->schema(read: [self::PUBLIC_OPEN_MARKED, self::TEAM_RULE], inherit: true))), posture: \OCA\OpenRegister\Db\MagicMapper\ReadPosture::singleRead());
 
 	}//end testSingleObjectReadByATeamMemberKeepsTheFilterWithACrossOrganisationBranch()
 
@@ -500,10 +497,7 @@ class MagicSearchHandlerPublicReadBranchTest extends TestCase {
 		$organisation->expects($this->once())->method('applyOrganizationFilter');
 		$organisation->expects($this->never())->method('resolveOrganizationScope');
 
-		$this->searchHandler(organisation: $organisation)->applyAccessControlToQuery(
-			qb: $this->queryBuilder(),
-			schema: $this->schema(read: [self::TEAM_RULE], inherit: true)
-		);
+		$this->searchHandler(organisation: $organisation)->applyAccessControlToQuery(run: \OCA\OpenRegister\Db\MagicMapper\TableFilterRun::forRead(qb: $this->queryBuilder(), table: new \OCA\OpenRegister\Db\MagicMapper\MagicReadTable(schema: $this->schema(read: [self::TEAM_RULE], inherit: true))), posture: \OCA\OpenRegister\Db\MagicMapper\ReadPosture::singleRead());
 
 	}//end testSingleObjectReadWithoutAPublicRuleAppliesThePlainFilter()
 

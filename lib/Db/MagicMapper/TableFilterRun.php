@@ -56,6 +56,18 @@ final class TableFilterRun
 	}//end __construct()
 
 	/**
+	 * A run over one table with no request filters: the access-control check of a single read.
+	 *
+	 * @param IQueryBuilder  $qb    The query builder, with FROM alias `t`.
+	 * @param MagicReadTable $table The table being read.
+	 *
+	 * @return self
+	 */
+	public static function forRead(IQueryBuilder $qb, MagicReadTable $table): self {
+		return new self(qb: $qb, query: [], table: $table);
+	}//end forRead()
+
+	/**
 	 * The schema of the table being read.
 	 *
 	 * @return Schema

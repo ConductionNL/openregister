@@ -297,7 +297,12 @@ class MagicMapperFindInTableGoldenTest extends TestCase {
 
 		$search = $this->createMock(MagicSearchHandler::class);
 		$search->method('applyAccessControlToQuery')->willReturnCallback(
-			function (IQueryBuilder $qb, Schema $schema, bool $_rbac = true, bool $_multitenancy = true, ?int $registerId = null, ?string $tableName = null): void {
+			function (\OCA\OpenRegister\Db\MagicMapper\TableFilterRun $run, \OCA\OpenRegister\Db\MagicMapper\ReadPosture $posture): void {
+				$schema = $run->schema();
+				$_rbac = $posture->rbac;
+				$_multitenancy = $posture->multitenancy;
+				$registerId = $run->table->registerId;
+				$tableName = $run->table->tableName;
 				$this->events[] = ['accessControl' => [$schema->getId(), $_rbac, $_multitenancy, $registerId, $tableName]];
 			}
 		);

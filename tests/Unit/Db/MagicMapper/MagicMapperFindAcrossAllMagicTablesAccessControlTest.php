@@ -481,7 +481,10 @@ class MagicMapperFindAcrossAllMagicTablesAccessControlTest extends TestCase {
 
 		$searchHandler = $this->createMock(MagicSearchHandler::class);
 		$searchHandler->method('applyAccessControlToQuery')->willReturnCallback(
-			function (IQueryBuilder $qb, Schema $schema, bool $_rbac = true, bool $_multitenancy = true): void {
+			function (\OCA\OpenRegister\Db\MagicMapper\TableFilterRun $run, \OCA\OpenRegister\Db\MagicMapper\ReadPosture $posture): void {
+				$schema = $run->schema();
+				$_rbac = $posture->rbac;
+				$_multitenancy = $posture->multitenancy;
 				// Recorded for assertion; the fake DB driver (not this seam)
 				// decides allow/deny for this test — see makeQueryBuilder().
 				$this->accessControlCalls[] = [

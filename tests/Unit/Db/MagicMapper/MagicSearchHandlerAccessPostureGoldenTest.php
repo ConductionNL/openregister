@@ -356,14 +356,7 @@ final class MagicSearchHandlerAccessPostureGoldenTest extends TestCase {
 	public function testTheSingleObjectPostureIsPinned(): void {
 		$recorded = $this->record(
 			static function (MagicSearchHandler $handler, array $query, Schema $schema): void {
-				$handler->applyAccessControlToQuery(
-					qb: (new \ReflectionProperty($handler, 'db'))->getValue($handler)->getQueryBuilder(),
-					schema: $schema,
-					_rbac: (($query['_rbac'] ?? true) === true),
-					_multitenancy: (($query['_multitenancy'] ?? true) === true),
-					registerId: 3,
-					tableName: 'openregister_table_1_5'
-				);
+				$handler->applyAccessControlToQuery(run: \OCA\OpenRegister\Db\MagicMapper\TableFilterRun::forRead(qb: (new \ReflectionProperty($handler, 'db'))->getValue($handler)->getQueryBuilder(), table: new \OCA\OpenRegister\Db\MagicMapper\MagicReadTable(schema: $schema, registerId: 3, tableName: 'openregister_table_1_5')), posture: \OCA\OpenRegister\Db\MagicMapper\ReadPosture::singleRead(rbac: (($query['_rbac'] ?? true) === true), multitenancy: (($query['_multitenancy'] ?? true) === true)));
 			}
 		);
 

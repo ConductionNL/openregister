@@ -89,7 +89,10 @@ class MagicMapperFindInRegisterSchemaTableAccessControlTest extends TestCase {
 		// the seam was consulted (or NOT consulted, in the bypass case) with
 		// the expected _rbac / _multitenancy arguments.
 		$this->searchHandler->method('applyAccessControlToQuery')->willReturnCallback(
-			function (IQueryBuilder $qb, Schema $schema, bool $_rbac = true, bool $_multitenancy = true): void {
+			function (\OCA\OpenRegister\Db\MagicMapper\TableFilterRun $run, \OCA\OpenRegister\Db\MagicMapper\ReadPosture $posture): void {
+				$schema = $run->schema();
+				$_rbac = $posture->rbac;
+				$_multitenancy = $posture->multitenancy;
 				$this->accessControlCalls[] = [
 					'schemaId' => $schema->getId(),
 					'_rbac' => $_rbac,
