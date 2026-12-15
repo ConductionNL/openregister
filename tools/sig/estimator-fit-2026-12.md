@@ -98,7 +98,73 @@ the ratings. Next suspects: the interfacing bands themselves (parameters
 above 2 / 4 / 6 with the scan's v18.1 limits), Vue/JS parameter counting
 (Vue 5.47), and the volume weighting across languages.
 
-Next: interfacing bands and per-language weighting; `match` arms; Vue
-duplication scope (script only); unit lines from signature to
-closing brace instead of code lines; whole Vue component and JS module-level
-code as units; then the rating interpolation itself.
+### Unit interfacing: what it is not (15 Dec, second run)
+
+With the best combination above, the PHP parameter profile (share of unit
+lines in units with more than 2 / 4 / 6 parameters) is 5.3% / 0.35% / 0.13%.
+The scan's 4.5 would need about 12.5% / 2.5% / 0.6% under our caps, so roughly
+2.4x the volume above 2 parameters. Tested on `c14c238`, none closes it:
+
+| variant (on top of the best combination) | >2 / >4 / >6 |
+|---|---|
+| as is | 5.29% / 0.35% / 0.13% |
+| without file-level units | 6.44% / 0.43% / 0.15% |
+| weighted by unit count, not lines | 8.47% / 0.32% / 0.08% |
+| docblock and attribute lines added to each unit | 7.07% / 0.47% / 0.17% |
+| closure parameters and `use` variables folded into the method | 7.09% / 0.58% / 0.18% |
+| closure `use` variables only | 5.53% / 0.43% / 0.16% |
+| widest closure as the unit's width | 5.43% / 0.39% / 0.13% |
+| `lib/Migration/` out of scope | unchanged (no units there) |
+
+Also checked: lizard finds 37,429 of the 37,598 named PHP functions (the 169
+it misses are interface declarations, which the scan also treats as
+file-level code); `AggregationRunner::__construct` has 14 parameters in both.
+No language reaches 4.5 on its own (JavaScript >2 is 3.6%, Vue 0.4%), so no
+volume weighting across languages explains it either. Left: the interfacing
+star caps themselves (only the 4-star limits are published; 5 to 2 stars are
+derived) or a parameter count the scan applies that we have not found. Not
+tuned, open.
+
+### Module coupling: the scan's fan-in is call-level (15 Dec, second run)
+
+Our tool counts a module's fan-in as the number of other files that import or
+name it. The scan's own top list contradicts that on every module it names:
+
+| module | scan fan-in | files naming it (ours) | call-level, `props --const` |
+|---|---|---|---|
+| `ObjectRef.php` | 179 | 115 | **179** (179 `new ObjectRef(` sites in 69 files) |
+| `ObjectEntity.php` | 60 | 724 | **60** (19 `new`, 17 constants, 1 static call, 23 calls through typed properties) |
+| `AbstractTool.php` | 59 | 5 | 57 (the `$this->` and `parent::` calls of its 5 subclasses; 59 when calls to methods the subclass overrides are counted too) |
+| `CasePlanTree.php` | 23 | 10 | 4 (16 with typed parameters and `$x = new` locals) |
+
+So fan-in counts incoming invocations, and the scan resolves a call's target
+from declared types only as far as a property type or a `new` tells it.
+`ObjectEntity` shows that calls through typed parameters and calls to magic
+(`__call`) accessors are not counted: counting them gives 1,375 and 1,773.
+`CasePlanTree` is the one miss (it is mostly reached through parameters and
+`(new CasePlanTree(...))->settings()`).
+
+Harness `tools/sig/estimator_fanin.py` (tests in `test_estimator_fanin.py`),
+PHP under `lib/` only, coupling profile (module lines with fan-in above
+10 / 20 / 50) and rating, scan 4.4, ours 5.05 (file importers):
+
+| fan-in counting | >10 / >20 / >50 | coupling |
+|---|---|---|
+| files that name the module (current) | 2.90% / 0.99% / 0.54% | 5.05 |
+| call sites: `new`, static, inherited, typed properties | 5.70% / 1.00% / 0.17% | 4.73 |
+| same, plus class constant references | 7.80% / 1.86% / 0.58% | **4.33** |
+| call sites incl. typed parameters and locals | 6.78% / 1.38% / 0.52% | 4.58 |
+| same, plus constants | 9.08% / 2.26% / 0.65% | 3.77 |
+| same, plus magic accessor calls | 8.07% / 2.42% / 1.07% | 4.21 |
+
+The variant that reproduces two of the four named fan-ins exactly
+(`props --const`) gives 4.33 against the scan's 4.4: residual -0.07, from
++0.65. Not yet in `check_sig_maintainability.py`. Scope caveat: the scan rates
+coupling over every module (also `appinfo/`, templates, JS, Vue); we rate PHP
+under `lib/` only. Adding the other modules (mostly fan-in 0) would raise the
+rating a little, so the residual is a lower bound.
+
+Next: land call-level fan-in (`props --const`) in `php_dependencies`/`structure`
+of `check_sig_maintainability.py` with a test, then rerun the whole fit;
+interfacing caps; `match` arms; Vue duplication scope (script only); whole Vue
+component and JS module-level code as units; the rating interpolation itself.

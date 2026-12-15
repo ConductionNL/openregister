@@ -114,8 +114,18 @@ only = set(os.environ.get("VARIANTS", "").split(",")) - {""}
 if only:
     variants = {k: v for k, v in variants.items() if k in only}
 res = {}
+_profile = sig.profile
+_rows = {}
+def _capture(rows, key, limits, kind=None):
+    if key == "params":
+        _rows[rows[0]["lang"] if rows else "?"] = rows
+    return _profile(rows, key, limits, kind) if kind is not None else _profile(rows, key, limits)
+sig.profile = _capture
 for name, reader in variants.items():
+    _rows.clear()
     r = sig.build_report(app, liz, None, reader=reader)
+    if os.environ.get("DUMP"):
+        pickle.dump(dict(_rows), open(os.environ["DUMP"] + "." + name + ".pkl", "wb"))
     rt = r["rating"]["properties"]
     res[name] = {p: rt[p]["rating"] for p in ("unit_size", "unit_complexity", "unit_interfacing")}
     res[name]["overall"] = r["rating"]["overall"]["range"]
