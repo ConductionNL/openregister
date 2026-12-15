@@ -24,3 +24,6 @@
 
 ## 2026-12-15T17:54:17Z jc-5
 - stackiq#2771: gate-7 (no-admin-idor) last 9 methods exempted with reasons (service/RBAC checks named). Not gate-verified locally. Left: phpmd structural, gates 106/16/25/26/61/101/122, Newman, Playwright.
+
+## 2026-12-15T18:11:19Z cc-6
+- stackiq#2771 (gate-7, last 9 methods, docblock-only) was still a draft, so its PR CI was skipped: marked ready for review so the full CI runs. gate-61 on the dispatch is diff-scoped against origin/development and the log does not name the two listeners, so nothing to fix from here until a PR run names them.
