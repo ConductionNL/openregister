@@ -1200,3 +1200,4 @@
 2026-12-15T10:59:53Z cb-5 start
 2026-12-15T11:01:09Z cb-1 end main-green-launchpad format branch feature/fix-main-green-format pushed, 18 specs left
 2026-12-15T11:07:01Z cb-6 start
+2026-12-15T11:31:32Z cb-6 end env-green-thematiq-phpunit PR thematiq#3441
