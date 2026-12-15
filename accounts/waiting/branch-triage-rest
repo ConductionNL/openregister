@@ -1,1 +1,1 @@
-2026-12-15T20:22:01Z rechecked by cb-8: remaining items unchanged: pending deletes (refused in the sandbox), launchpad perf branches kept for a perf lane, dossiq coverage/perf WIP kept
+2026-12-15T22:55:49Z waiting on perf/coverage lanes with a stack: remaining dossiq (3) and launchpad (2) branches all KEPT with reasons in app-lanes/log/branch-triage-rest.md; other repos have no triage files
