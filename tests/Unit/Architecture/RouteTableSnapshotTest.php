@@ -41,11 +41,8 @@ namespace OCA\OpenRegister\Tests\Unit\Architecture;
 // phpcs:disable PEAR.Commenting.FunctionComment.Missing -- arrange/act/assert PHPUnit conventions.
 // phpcs:disable CustomSniffs.Functions.NamedParameters.RequireNamedParameters -- PHPUnit positional assertions.
 
-use OCA\OpenRegister\Middleware\Support\ApiPathAliases;
-use OCP\AppFramework\Http\Attribute\Route as RouteAttribute;
+use OCA\OpenRegister\Tests\Unit\Support\DeclaredRoutes;
 use PHPUnit\Framework\TestCase;
-use ReflectionAttribute;
-use ReflectionClass;
 
 class RouteTableSnapshotTest extends TestCase {
 
@@ -81,32 +78,18 @@ class RouteTableSnapshotTest extends TestCase {
 	}
 
 	/**
-	 * Attribute routes the way OC\Route\Router::getAttributeRoutes() collects
-	 * them: only lib/Controller/*Controller.php, not recursive.
+	 * Attribute routes as Nextcloud collects them (see DeclaredRoutes).
 	 *
 	 * @return list<array<string, mixed>>
 	 */
 	private function attributeRoutes(): array {
-		$dir   = dirname(__DIR__, 3) . '/lib/Controller';
-		$files = glob($dir . '/*Controller.php') ?: [];
-		$rows  = [];
-		foreach ($files as $file) {
-			// Only a file that names a routing attribute can declare one; the
-			// others need not be loaded for this question.
-			if (preg_match('/#\[\s*\\\\?(?:[A-Za-z0-9_]+\\\\)*(?:FrontpageRoute|ApiRoute|Route)\s*\(/', (string) file_get_contents($file)) !== 1) {
-				continue;
+		$rows = [];
+		foreach (DeclaredRoutes::attributeRoutes() as $found) {
+			$prefix = '';
+			if ($found['type'] === 'ocs') {
+				$prefix = 'ocs.';
 			}
-
-			$class = new ReflectionClass('OCA\\OpenRegister\\Controller\\' . basename($file, '.php'));
-			foreach ($class->getMethods() as $method) {
-				foreach ($method->getAttributes(RouteAttribute::class, ReflectionAttribute::IS_INSTANCEOF) as $attribute) {
-					$route         = $attribute->newInstance();
-					$array         = $route->toArray();
-					$array['name'] = substr($class->getShortName(), 0, -10) . '#' . $method->getName();
-					$type          = $route->getType();
-					$rows[]        = $this->row($array, $type, $type === 'ocs' ? 'ocs.' : '', 'lib/Controller/' . basename($file));
-				}
-			}
+			$rows[] = $this->row($found['route'], $found['type'], $prefix, $found['source']);
 		}
 
 		return $rows;
