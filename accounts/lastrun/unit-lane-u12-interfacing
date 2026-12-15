@@ -1,1 +1,1 @@
-2026-12-15T20:25:02Z cc-7 PR 16134 merged to feature/refactoring: ExportService ctor 8p -> 3 bundles; next run: pick with --exclude FileService SchemaMapper RenderObject CredentialBrokerService RegisterService ExportService
+2026-12-15T20:30:44Z jc-7 PR 16140 merged to feature/refactoring: ExportService::getHeaders 3 -> 2 params (takes ExportRequest); skipped ExportAuditRecorder (planninq calls recordCompleted/recordRefused) and ImageRedactionService ctor (11 params, many test constructions: next candidate)
