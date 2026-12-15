@@ -97,3 +97,5 @@
 2026-12-15T08:40:24Z ag-4 start
 2026-12-15T08:40:08Z ag-8 end merge-a VERIFIED or#15992 ncvue#3581
 2026-12-15T08:42:31Z ag-4 end or-n1 verified #3593, no code
+2026-12-15T08:47:26Z ag-5 start
+2026-12-15T08:48:14Z ag-5 end cov-pw-integriq-3 no NC34 stack available; nothing built
