@@ -207,3 +207,4 @@
 2026-12-15T12:34:34Z ag-8 end env-example-sets-or-api PR openregister#16006 MERGE PLEASE, lane finished
 2026-12-15T12:38:02Z ag-3 start
 2026-12-15T12:38:37Z ag-3 idle: 8/10/20-band lanes waiting or verified; coverage lanes blocked (no /opt/nextcloud-34 in env ag)
+2026-12-15T12:40:20Z ag-8 end branch-triage-rest shillinq#3954 MERGE PLEASE, 3 deletes pending, versioniq kept

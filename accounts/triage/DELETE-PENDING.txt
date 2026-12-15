@@ -37,3 +37,7 @@ openregister cloud/v11-lapse-window fully on main (git cherry), no open PR (bran
 decidiq cloud/demo-ministry-decidiq-ncvue-dev main already on ncvue 2.312-dev, superseded; was 1dde8e8021b2f9c5feeb4e014cd595bc6b85dc97
 decidiq cloud/perf-k1-lean-linked-sheet WIP whose production build ran out of memory, ncvue ^2.237 long outdated, abandoned; was 206eff1d73713b33f0bddd7337dab762548be898
 integriq cloud/b-integriq-help-form-submission-registration-targets-stuf-nnp 17 of 18 added IdP lines already on main, superseded; was 525b69a97012edb58504d56638418ae6aa5ce2a6
+shillinq cloud/b-shillinq-ncvue-2266 superseded: main pins nextcloud-vue ^2.312 (branch-triage-rest ag-8)
+stackiq cloud/b-stackiq-contract-supplier-manifest superseded: main has ct-supplier (ContractSupplierPanel) (branch-triage-rest ag-8)
+stackiq cloud/b-stackiq-shared-org-pages superseded: change archived on main 10 Dec via register.d (branch-triage-rest ag-8)
+shillinq cloud/b-shillinq-help-period-close-administration carried into feature/fix-period-close-administration (shillinq#3954); delete once that merges (branch-triage-rest ag-8)
