@@ -1542,3 +1542,4 @@
 2026-12-15T22:31:20Z cc-7 end perf-dossiq-n1 PR openregister#16187 queued
 2026-12-15T22:32:03Z cc-7 end perf-stackiq-n1+perf-thematiq-d1 rechecks, nothing new
 2026-12-15T22:34:55Z cc-1 start
+2026-12-15T22:36:18Z cc-1 end cov-newman-2 no tests written, stack not built
