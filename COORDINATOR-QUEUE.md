@@ -19753,3 +19753,4 @@ MERGE PLEASE keepiq#2235 (passwork sourceTemplate fix, unblocks integriq passwor
 - 2026-12-15T00:54Z or-unit-U15 HALTED: no WORKER= in routine prompt, no leases held, no unpushed work [skip ci]
 - 2026-12-15T00:58Z or-mod-lander HALTED: no WORKER= in routine prompt, no unpushed work, no leases held [skip ci]
 - 2026-12-15T01:05:46Z b-portaliq HALTED (routine trig_01EgCEe435syZdoAgKg23K82 fired under halt: no WORKER=, no unpushed work, no lease held; build-portaliq pool lane covers this app)
+- 2026-12-15T01:06Z or-mod-lander HALTED: per LANDER.md halt banner (no WORKER=), nothing unpushed, no leases held [skip ci]
