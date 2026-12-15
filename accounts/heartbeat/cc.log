@@ -928,3 +928,4 @@
 2026-12-15T00:24:03Z cc-8 start
 2026-12-15T00:24:18Z cc-7 end ci-common-frontend-checks finished: opencatalogi main format green, Status fixed
 2026-12-15T00:34:51Z cc-1 start
+2026-12-15T00:40:00Z cc-1 skip main-green-launchpad (repo not in this session's GitHub scope)
