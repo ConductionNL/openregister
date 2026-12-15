@@ -1318,3 +1318,4 @@
 2026-12-15T15:32:13Z cb-1 start
 2026-12-15T15:32:56Z cb-1 end or-n1 nothing free
 2026-12-15T15:33:03Z cb-1 idle (remaining free lanes need repos outside this session's GitHub scope, or are exhausted)
+2026-12-15T15:36:07Z cb-7 end perf-dossiq-n1 dossiq#9991 opened (stacked on #9988)
