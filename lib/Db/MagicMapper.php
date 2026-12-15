@@ -10088,51 +10088,75 @@ class MagicMapper extends AbstractObjectMapper implements MagicMapperInterface, 
 	 */
 	private function getAllMagicMapperTables(): array {
 		try {
-			$platform = $this->db->getDatabasePlatform();
-			$isPostgres = stripos($platform::class, 'PostgreSQL') !== false;
-
-			$prefix = $this->getTablePrefix();
-			$tablePattern = $prefix . 'openregister_table_%';
-
-			$sql = 'SELECT table_name FROM information_schema.tables
-                    WHERE table_schema = DATABASE()
-                    AND table_name LIKE ?';
-			if ($isPostgres === true) {
-				$sql = 'SELECT table_name FROM information_schema.tables
-                        WHERE table_schema = current_schema()
-                        AND table_name LIKE ?';
-			}
-
-			if (SqliteCatalogue::appliesTo(db: $this->db) === true) {
-				return array_map(
-					static fn (array $row): string => substr($row['table_name'], strlen($prefix)),
-					(new SqliteCatalogue(db: $this->db))->tablesLike(pattern: $tablePattern)
-				);
-			}
-
-			$stmt = $this->db->prepare($sql);
-			$stmt->execute([$tablePattern]);
-			$tables = [];
-
-			while (($row = $stmt->fetch()) !== false) {
-				// Remove the configured prefix to get the table name for query builder.
-				$tableName = $row['table_name'];
-				if (str_starts_with($tableName, $prefix) === true) {
-					$tableName = substr($tableName, strlen($prefix));
-				}
-
-				$tables[] = $tableName;
-			}
-
-			return $tables;
+			return $this->magicTableNames(prefix: $this->getTablePrefix());
 		} catch (Exception $e) {
 			$this->logger->error(
 				message: '[MagicMapper] Failed to get magic mapper tables',
 				context: ['file' => __FILE__, 'line' => __LINE__, 'error' => $e->getMessage()]
 			);
 			return [];
-		}//end try
+		}
 	}//end getAllMagicMapperTables()
+
+	/**
+	 * The magic table names the database catalogue holds, without the configured prefix.
+	 *
+	 * @param string $prefix The configured table prefix.
+	 *
+	 * @return string[] Table names for the query builder
+	 */
+	private function magicTableNames(string $prefix): array {
+		$tablePattern = $prefix.'openregister_table_%';
+		if (SqliteCatalogue::appliesTo(db: $this->db) === true) {
+			return array_map(
+				static fn (array $row): string => substr($row['table_name'], strlen($prefix)),
+				(new SqliteCatalogue(db: $this->db))->tablesLike(pattern: $tablePattern)
+			);
+		}
+
+		$stmt = $this->db->prepare($this->tableCatalogueSql());
+		$stmt->execute([$tablePattern]);
+		$tables = [];
+		while (($row = $stmt->fetch()) !== false) {
+			$tables[] = $this->withoutTablePrefix(tableName: $row['table_name'], prefix: $prefix);
+		}
+
+		return $tables;
+	}//end magicTableNames()
+
+	/**
+	 * The information_schema query that lists tables LIKE a pattern in the current database or schema.
+	 *
+	 * @return string SQL with one placeholder for the pattern
+	 */
+	private function tableCatalogueSql(): string {
+		$platform = $this->db->getDatabasePlatform();
+		if (stripos($platform::class, 'PostgreSQL') !== false) {
+			return 'SELECT table_name FROM information_schema.tables
+                    WHERE table_schema = current_schema()
+                    AND table_name LIKE ?';
+		}
+
+		return 'SELECT table_name FROM information_schema.tables
+                WHERE table_schema = DATABASE()
+                AND table_name LIKE ?';
+	}//end tableCatalogueSql()
+
+	/**
+	 * A table name without the configured prefix, for the query builder.
+	 *
+	 * @param string $tableName The table name as the catalogue lists it.
+	 * @param string $prefix    The configured table prefix.
+	 *
+	 * @return string
+	 */
+	private function withoutTablePrefix(string $tableName, string $prefix): string {
+		if (str_starts_with($tableName, $prefix) === true) {
+			return substr($tableName, strlen($prefix));
+		}
+
+		return $tableName;
+	}//end withoutTablePrefix()
 
 	/**
 	 * Get all register/schema pairs that have magic tables in the database.
