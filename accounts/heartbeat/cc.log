@@ -1257,3 +1257,4 @@
 2026-12-15T12:55:49Z cc-4 start
 2026-12-15T12:56:26Z cc-4 end main-green-stackiq released, no repo access
 2026-12-15T12:56:36Z cc-4 idle (session scope openregister/.github only; openregister lanes waiting/leased/done; cov lanes not started this run)
+2026-12-15T13:01:17Z cc-8 end unit-lane-u02-size-other PR 16010 merged into feature/refactoring; run end (estimator-fit done, measure, dossiq#9988, U01 #16009, U02 #16010)
