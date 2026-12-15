@@ -1169,10 +1169,12 @@
 2026-12-15T09:34:58Z cc-1 start
 2026-12-15T09:36:50Z cc-1 end or-n1 batches 14/17/18 verified fixed on main, #3287 open, no code
 2026-12-15T09:37:53Z cc-1 end ovf-d1 nothing codeable, remaining items live/external-gated
+2026-12-15T10:14:39Z cc-1 end cov-pw-stackiq 7 scenarios anchored, stackiq#2760 #2758 merged, #2759 MERGE PLEASE
 2026-12-15T09:41:52Z cc-2 start
 2026-12-15T09:43:28Z cc-2 end main-green-integriq PR integriq#4857 gate-46 anchors, psl advisory parked
 2026-12-15T09:49:01Z cc-3 start
 2026-12-15T09:49:26Z cc-3 end cov-pw-openregister exhausted, marked done
+2026-12-15T10:08:52Z cc-3 end cov-pw-filinq +3 scenarios, filinq#2893
 2026-12-15T09:51:21Z cc-8 end routes-attribute-routing .github#1068 MERGE PLEASE, OR#15995 #15996 merged
 2026-12-15T09:53:00Z cc-8 end main-green-decidiq waits on merges; gate 51 sized
 2026-12-15T09:53:40Z cc-7 end thin-kernel-interfaces merged openregister#15994 #15997 into feature/refactoring
@@ -1181,3 +1183,14 @@
 2026-12-15T09:58:03Z cc-8 end run: dossiq-n1 empty, env-thematiq-officeeu-files done, routes-attribute-routing (.github#1068 #1069, OR#15995 #15996), main-green-decidiq waits
 2026-12-15T10:02:57Z cc-5 start
 2026-12-15T10:03:27Z cc-5 end live-n1 nothing actionable, only stack-build rows
+2026-12-15T10:14:46Z cc-5 end cov-pw-hermiq 2 scenarios (skill rollback) merged to feature/test-coverage
+2026-12-15T10:10:11Z cc-6 start
+2026-12-15T10:11:14Z cc-6 end main-green-keepiq waiting on keepiq fix-PR merges
+2026-12-15T10:14:03Z cc-4 end cov-pw-dossiq-3 2 PRs merged to feature/test-coverage (one duplicate)
+2026-12-15T10:15:12Z cc-5 start cov-pw-integriq
+2026-12-15T10:15:19Z cc-5 end cov-pw-integriq released unstarted (session budget); NEXT per last log entry
+2026-12-15T10:17:04Z cc-7 start
+2026-12-15T10:24:06Z cc-8 start
+2026-12-15T10:33:10Z cc-7 end main-green-integriq 3 integriq PRs + 4 shared .github PRs
+2026-12-15T10:33:31Z cc-7 end ci-common-e2e recheck, #1064 still open; run ends
+2026-12-15T10:34:58Z cc-1 start

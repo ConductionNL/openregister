@@ -1,1 +1,1 @@
-2026-12-15T07:41:41Z PRs #4847 #4856 #4855 #4854 still open (CI/merge pending); remaining hydra gates need running NC or a decision, see ci-baseline/integriq.md
+2026-12-15T10:33:10Z waits on merge of integriq#4859 #4860 #4861 (+#4847 #4856 #4858) and .github#1070-#1073 (Ruben), then a main run

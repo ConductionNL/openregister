@@ -1,1 +1,1 @@
-2026-12-14T13:34:57Z cb-5 stackiq: +12 scenarios anchored, repaired 2 entry-wizard specs, gate-19 40.6->41.4, merged to feature/test-coverage
+2026-12-15T10:14:39Z cc-1 stackiq pw: 7 scenarios anchored (#2758 #2760 merged into feature/test-coverage), fix PR #2759 to main, gate-19 41.4 -> 42.0
