@@ -184,7 +184,7 @@ class ApiPathAliasesTest extends TestCase {
 	 * @return void
 	 */
 	public function testTheShippedRoutesHaveVersionedAliases(): void {
-		$declared = ApiPathAliases::expanded(routes: require dirname(__DIR__, 4).'/appinfo/routes.php');
+		$declared = \OCA\OpenRegister\Tests\Unit\Support\DeclaredRoutes::expanded();
 		$byKey    = [];
 		foreach ($declared['routes'] as $route) {
 			$byKey[$route['verb'].' '.$route['url']] = $route;

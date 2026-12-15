@@ -190,7 +190,7 @@ class CaseControllerTest extends TestCase {
 	 * @return void
 	 */
 	public function testCmmnIsExportOnly(): void {
-		$routes = \OCA\OpenRegister\Middleware\Support\ApiPathAliases::expanded(routes: include __DIR__ . '/../../../appinfo/routes.php');
+		$routes = \OCA\OpenRegister\Tests\Unit\Support\DeclaredRoutes::expanded();
 		$cmmn   = [];
 		foreach (($routes['routes'] ?? []) as $route) {
 			$text = (string)($route['url'] ?? '') . ' ' . (string)($route['name'] ?? '');

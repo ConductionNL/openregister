@@ -259,7 +259,7 @@ class ObjectsControllerValidateSampleTest extends TestCase {
 	}
 
 	public function testTheRouteIsDeclaredBeforeTheObjectWildcardThatWouldSwallowIt(): void {
-		$routes = \OCA\OpenRegister\Middleware\Support\ApiPathAliases::expanded(routes: require dirname(__DIR__, 3).'/appinfo/routes.php')['routes'];
+		$routes = \OCA\OpenRegister\Tests\Unit\Support\DeclaredRoutes::expanded()['routes'];
 		$index = static fn (string $name, string $url, string $verb): ?int => array_key_first(array_filter(
 			$routes,
 			static fn (array $route): bool => ($route['name'] ?? '') === $name && ($route['url'] ?? '') === $url && ($route['verb'] ?? '') === $verb
