@@ -961,3 +961,5 @@
 2026-12-15T01:42:07Z cc-2 start
 2026-12-15T01:42:36Z cc-8 end env-portal-tickets-r3 portaliq#4583
 2026-12-15T01:45:44Z cc-2 end cov-unit-openregister #15962 merged (bindings test); class scan exhausted
+2026-12-15T01:46:45Z cc-8 end env-keepiq-share-recipient @45d6449 (2.2 SecretReveal)
+2026-12-15T01:46:45Z cc-8 end run: env-launchpad-cloud-r1 (launchpad#4390, R4-4 traced to demo seed), main-green-portaliq (portaliq#4581), env-portal-tickets-r3 (portaliq#4583), env-keepiq-share-recipient (2.2 pushed); stopped to keep context in budget
