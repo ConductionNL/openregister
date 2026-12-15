@@ -1,2 +1,4 @@
 - 2026-12-15T12:21:43Z cb-7 START feature/fix-portal-overview-r4 (portaliq): item 3 done at 5f95a289 (withOwnCollectionWords + je texts on mijn-conduction/mijn-commonground). No Docker in this sandbox: no render.
 - 2026-12-15T12:30:04Z cb-7 stackiq#2762 opened; portaliq feature/fix-portal-overview-r4 at 3257eb13 (items 1,2-caption,3,5,6) under full verification
+- 2026-12-15T12:45:23Z cb-7 PR portaliq#4616 at b524e187 (items 1,2-caption,3,5,6,7); stackiq#2762 merged. LEFT: uptime + nextUpdate sources (stackiq derived fields), ticket category names (pipelinq), Afspraak meter, date wrap; render on the laptop.
+- 2026-12-15T12:47:50Z cb-7 portaliq#4616 merged; waiting file removed

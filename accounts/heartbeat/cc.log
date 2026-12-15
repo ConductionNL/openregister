@@ -1236,6 +1236,7 @@
 2026-12-15T12:25:13Z cc-8 end build-openregister nothing buildable at bddaa8f9
 2026-12-15T12:30:38Z cc-8 end estimator-fit PRs openregister#16005 .github#1075, done
 2026-12-15T12:32:10Z cc-8 end measure covered 20.9% (was 20.5%)
+2026-12-15T12:46:19Z cc-8 end perf-dossiq-n1 dossiq#9988 MERGE PLEASE
 2026-12-15T12:34:23Z cc-7 end env-officeeu-files-build thematiq#3445 MERGE PLEASE
 2026-12-15T12:34:58Z cc-1 start
 2026-12-15T12:34:53Z cc-7 end main-green-integriq still waiting
@@ -1245,3 +1246,18 @@
 2026-12-15T12:42:04Z cc-2 start
 2026-12-15T12:42:37Z cc-2 end or-d1 no new work
 2026-12-15T13:03:05Z cc-2 end branch-triage-or blocked on delete
+2026-12-15T12:44:39Z cc-7 end merge-c VERIFIED 3, 1 superseded
+2026-12-15T12:46:25Z cc-7 end merge-a VERIFIED openregister#16005
+2026-12-15T12:59:41Z cc-8 end unit-lane-u01-size-service PR 16009 merged into feature/refactoring
+2026-12-15T12:48:55Z cc-3 start
+2026-12-15T12:49:43Z cc-7 end merge-b VERIFIED portaliq#4616
+2026-12-15T12:50:08Z cc-7 end main-green-hermiq still waiting
+2026-12-15T12:51:17Z cc-7 end main-green-learniq #3421 #3423 superseded
+2026-12-15T12:51:46Z cc-7 end ovf-n1 nothing free
+2026-12-15T12:52:37Z cc-7 end run (8 lanes: merge-a x2, merge-b x2, merge-c, env-officeeu-files-build, build-portaliq, env-portal-pages-r3; rechecks main-green-integriq/hermiq/learniq, ovf-n1)
+2026-12-15T12:55:49Z cc-4 start
+2026-12-15T12:56:26Z cc-4 end main-green-stackiq released, no repo access
+2026-12-15T12:56:36Z cc-4 idle (session scope openregister/.github only; openregister lanes waiting/leased/done; cov lanes not started this run)
+2026-12-15T13:01:17Z cc-8 end unit-lane-u02-size-other PR 16010 merged into feature/refactoring; run end (estimator-fit done, measure, dossiq#9988, U01 #16009, U02 #16010)
+2026-12-15T13:01:44Z cc-8 end modularity-builder-b4 pick NONE
+2026-12-15T13:02:49Z cc-8 end unit-lane-u01-size-service PR 16013; run end

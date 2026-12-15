@@ -41,3 +41,5 @@ shillinq cloud/b-shillinq-ncvue-2266 superseded: main pins nextcloud-vue ^2.312 
 stackiq cloud/b-stackiq-contract-supplier-manifest superseded: main has ct-supplier (ContractSupplierPanel) (branch-triage-rest ag-8)
 stackiq cloud/b-stackiq-shared-org-pages superseded: change archived on main 10 Dec via register.d (branch-triage-rest ag-8)
 shillinq cloud/b-shillinq-help-period-close-administration carried into feature/fix-period-close-administration (shillinq#3954); delete once that merges (branch-triage-rest ag-8)
+versioniq cloud/b-versioniq-help-e2e-tab-labels carried into feature/fix-install-dependency-check (versioniq#1097); delete once that merges (branch-triage-rest ag-8)
+planninq cloud/b-planninq-board-load superseded: board-load-roles e2e on main, change archived (branch-triage-rest ag-8)
