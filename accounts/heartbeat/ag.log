@@ -290,3 +290,5 @@
 2026-12-15T15:20:12Z ag-1 start
 2026-12-15T15:22:24Z ag-1 end cov-pw-decidiq blocked: no NC stack, download.nextcloud.com 403 in ag env
 2026-12-15T15:24:27Z ag-8 end merge-a quiet
+2026-12-15T15:26:37Z ag-2 start
+2026-12-15T15:27:27Z ag-2 end cov-pw-humaniq blocked: no Nextcloud in env (/opt/nextcloud-34 absent, download.nextcloud.com 403)

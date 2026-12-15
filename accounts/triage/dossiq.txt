@@ -1,11 +1,5 @@
 cloud/b-dossiq-perf-team-initial-state
 cloud/b-dossiq-perf-user-preferences-initial-state
-cloud/b-portaliq-dq-issues-16
 cloud/cov-pw-dossiq-review-columns
-cloud/live-dossiq-e2e-changed-surfaces
-cloud/live-dossiq-e2e-checklist-per-status
-cloud/live-dossiq-e2e-custody-and-handover
-cloud/live-dossiq-e2e-dashboard-tiles
-cloud/live-dossiq-woo-blind-review-logs-in
 cloud/live-dossiq-zuiddrecht-example-set
 cloud/perf-k1-boot-reads-with-the-page
