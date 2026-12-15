@@ -102,3 +102,5 @@
 2026-12-15T08:54:31Z ag-6 start
 2026-12-15T08:55:14Z ag-6 end cov-pw-learniq-3 no NC stack possible (download.nextcloud.com 403, no /opt/nextcloud-34); nothing built
 2026-12-15T09:01:34Z ag-7 start
+2026-12-15T09:09:06Z ag-8 start
+2026-12-15T09:10:00Z ag-8 end coordinator release-please deferred, health unchanged
