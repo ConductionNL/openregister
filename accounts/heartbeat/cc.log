@@ -1403,3 +1403,9 @@
 2026-12-15T17:35:10Z cc-8 end modularity-builder-b5 X76 PR 16073 merged
 2026-12-15T17:35:36Z cc-1 end live-n1 nothing doable; only stack-build/blocked rows
 2026-12-15T17:37:51Z cc-8 start main-green-stackiq
+2026-12-15T17:41:54Z cc-2 start
+2026-12-15T17:42:38Z cc-2 end main-green-pipelinq no change: run queued, all reds have open PRs
+2026-12-15T17:48:43Z cc-3 start
+2026-12-15T17:49:14Z cc-3 end or-n1 nothing free
+2026-12-15T17:49:27Z cc-8 end main-green-stackiq stackiq#2770 PHPUnit reds
+2026-12-15T17:49:39Z cc-8 start unit-lane-u02-size-other

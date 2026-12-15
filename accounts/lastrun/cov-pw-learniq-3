@@ -1,1 +1,1 @@
-2026-12-15T08:55:14Z ag-6 env-blocked: no /opt/nextcloud-34 in this environment and download.nextcloud.com, github releases and codeload are refused by the proxy (403), so no NC stack can be built; no stack-based lane (cov-pw, cov-newman) can run on account ag until the environment allows the host or ships the tarball
+2026-12-15T17:50:10Z jc-1 env-blocked: no /opt/nextcloud-34 and no pcov in this environment; stack-based cov lanes cannot run
