@@ -1241,3 +1241,4 @@
 2026-12-15T12:34:53Z cc-7 end main-green-integriq still waiting
 2026-12-15T12:36:16Z cc-1 end or-n1 verified batch 27/28 (8 fixed on main), open gaps #1372 #4473 #1470
 2026-12-15T12:36:50Z cc-7 end build-portaliq portaliq#4615 MERGE PLEASE
+2026-12-15T12:40:33Z cc-7 end env-portal-pages-r3 #4604 conflict cleared, waits stackiq#2761
