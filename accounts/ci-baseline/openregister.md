@@ -44,3 +44,12 @@ Reproduced locally on main 59f11a30 (composer-local route, PHP 8.3.37):
 
 # main-green-openregister (cc-2, 2026-12-15T10:59:39Z)
 - openregister#16002 (MERGE PLEASE): FilesCreateFromUrlTest::testTheCeilingStopsTheReadNotTheWrite pins the ceiling to 1 MiB via FunctionShadow ini_get (the NC container ceiling is ~1 GiB; the memory exhaustion cb-5 saw after #15987). 11 tests pass locally. Still open: PHPUnit Api Tests exit 255, tests/Service stale, duplicate classification route decision, phpmd/psalm after #15958.
+
+# main-green-openregister (cb-5, 2026-12-15T13:01:40Z)
+- Duplicate classification route fixed in openregister#16012 (MERGE PLEASE): removed the dead archival#classify registration; ArchivalController::classify stays unrouted for its unit test. Still open: PHPUnit Api Tests exit 255, tests/Service stale, phpmd/psalm after #15958.
+
+# main-green-openregister (cb-6, 2026-12-15T13:08:21Z)
+- openregister#16014 (MERGE PLEASE): PHPUnit Api Tests exit 255 cause: tests/Api/AuthorizationExceptionApiTest imported OCP\Test\TestCase (not in Nextcloud), PHPUnit died loading the suite; now extends PHPUnit\Framework\TestCase. Still open: tests/Service stale, phpmd/psalm after #15958.
+
+# main-green-openregister (cc-6, 2026-12-15T13:13:39Z)
+- phpmd UnusedPrivateMethod in AppHost/ObservabilityWiring.php (healthController, metricsController, readinessController) is a false positive: the methods are reached through the string map at lines 70-72 and called dynamically. Do not delete them; suppress with @SuppressWarnings(PHPMD.UnusedPrivateMethod) or leave to the baseline. The other 7 UnusedPrivateMethod hits were not checked. No code change this run.

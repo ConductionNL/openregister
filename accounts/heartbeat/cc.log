@@ -1245,11 +1245,25 @@
 2026-12-15T12:40:33Z cc-7 end env-portal-pages-r3 #4604 conflict cleared, waits stackiq#2761
 2026-12-15T12:42:04Z cc-2 start
 2026-12-15T12:42:37Z cc-2 end or-d1 no new work
+2026-12-15T13:03:05Z cc-2 end branch-triage-or blocked on delete
 2026-12-15T12:44:39Z cc-7 end merge-c VERIFIED 3, 1 superseded
 2026-12-15T12:46:25Z cc-7 end merge-a VERIFIED openregister#16005
+2026-12-15T12:59:41Z cc-8 end unit-lane-u01-size-service PR 16009 merged into feature/refactoring
 2026-12-15T12:48:55Z cc-3 start
+2026-12-15T13:06:53Z cc-3 end env-portal-overview-r4 pipelinq#5268
 2026-12-15T12:49:43Z cc-7 end merge-b VERIFIED portaliq#4616
 2026-12-15T12:50:08Z cc-7 end main-green-hermiq still waiting
 2026-12-15T12:51:17Z cc-7 end main-green-learniq #3421 #3423 superseded
 2026-12-15T12:51:46Z cc-7 end ovf-n1 nothing free
 2026-12-15T12:52:37Z cc-7 end run (8 lanes: merge-a x2, merge-b x2, merge-c, env-officeeu-files-build, build-portaliq, env-portal-pages-r3; rechecks main-green-integriq/hermiq/learniq, ovf-n1)
+2026-12-15T12:55:49Z cc-4 start
+2026-12-15T12:56:26Z cc-4 end main-green-stackiq released, no repo access
+2026-12-15T12:56:36Z cc-4 idle (session scope openregister/.github only; openregister lanes waiting/leased/done; cov lanes not started this run)
+2026-12-15T13:01:17Z cc-8 end unit-lane-u02-size-other PR 16010 merged into feature/refactoring; run end (estimator-fit done, measure, dossiq#9988, U01 #16009, U02 #16010)
+2026-12-15T13:01:44Z cc-8 end modularity-builder-b4 pick NONE
+2026-12-15T13:02:49Z cc-8 end unit-lane-u01-size-service PR 16013; run end
+2026-12-15T13:03:18Z cc-5 start
+2026-12-15T13:10:03Z cc-6 start
+2026-12-15T13:12:46Z cc-6 end env-portal-overview-r4 portaliq#4617
+2026-12-15T13:13:02Z cc-6 start main-green-openregister
+2026-12-15T13:13:39Z cc-6 end main-green-openregister no change (phpmd false positives noted)
