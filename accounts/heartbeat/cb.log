@@ -1456,3 +1456,7 @@
 2026-12-15T19:53:47Z cb-8 lost race for unit-lane-u06-size-service (cc-8 held it since 19:52Z); restored cc-8's lease
 2026-12-15T19:55:25Z cb-8 end unit-lane-u07-size-service #16124 merged
 2026-12-15T19:57:23Z cb-8 end merge-a verified 9 openregister PRs
+2026-12-15T19:58:04Z cb-8 released merge-c unworked (run near its end; jc-7 ran it at 19:34Z)
+2026-12-15T19:58:04Z cb-8 run end: or-phpunit-failures (all main PHPUnit reds have fix PRs, verified), merge-a VERIFIED 9 openregister PRs, Y05 2/2 #16116, U14 #16119, U01 #16123, U07 #16124 merged to feature/refactoring; buildiq/filinq quality-on-PR deadlock noted
+2026-12-15T19:59:47Z cb-5 start
+2026-12-15T20:06:52Z cb-6 start
