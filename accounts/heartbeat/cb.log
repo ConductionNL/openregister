@@ -1160,3 +1160,4 @@
 2026-12-15T09:39:10Z cb-8 end env-portal-tickets-r3 Hoort bij environment source: pipelinq#5266
 2026-12-15T09:39:28Z cb-2 end live-n1 nothing actionable
 2026-12-15T09:39:45Z cb-2 skipped branch-triage lanes: deletes refused in sandbox, set waiting
+2026-12-15T09:40:00Z cb-2 idle: free lanes were or-n1 (lost lease race to ag-3), ovf-d1 (cc-1 nothing codeable 09:37Z), live-n1 (nothing actionable), branch-triage (deletes blocked); remaining are full-stack coverage lanes, not started
