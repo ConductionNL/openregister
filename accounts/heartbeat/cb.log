@@ -1031,3 +1031,4 @@
 2026-12-15T05:41:02Z cb-2 end main-green-integriq analysed, notes written, waiting on open PRs
 2026-12-15T05:46:09Z cb-3 start
 2026-12-15T05:46:48Z cb-3 end main-green-portaliq waiting on merges of #4564 #4567 #4568 #4573 #4581
+2026-12-15T05:46:59Z cb-3 idle (remaining free lanes only waiting on merges; rechecked main-green-portaliq, keepiq, integriq-n1)
