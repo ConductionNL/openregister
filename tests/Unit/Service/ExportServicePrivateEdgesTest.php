@@ -160,7 +160,7 @@ class ExportServicePrivateEdgesTest extends TestCase {
 
 		self::assertSame(
 			['A' => 'id', 'B' => 'title_de', 'C' => 'title_fr', 'D' => 'code'],
-			self::call($service, 'getHeaders', $schema, null)
+			self::call($service, 'getHeaders', new ExportRequest(schema: $schema))
 		);
 	}//end testATranslatablePropertyGetsAColumnPerLanguage()
 
