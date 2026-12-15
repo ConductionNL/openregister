@@ -1,1 +1,1 @@
-2026-12-15T20:35:55Z ag-2 env-install ok, stack ok, no tests written
+2026-12-15T23:20:18Z cc-2 ported cov-pw-humaniq: 14 playwright scenarios (goals-okr, review cycle, related widgets, approval queue, comp adjustment, normfunctie) merged as humaniq#1573 #1574 #1575 into feature/test-coverage; finding: the detail page's Propose does not stamp proposedBy so self-approval passes; stray branch feature/cov-pw-humaniq-org-chart left (delete refused)

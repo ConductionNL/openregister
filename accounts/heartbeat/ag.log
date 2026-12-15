@@ -501,8 +501,13 @@
 2026-12-15T22:44:37Z ag-8 end modularity-builder-b1 Y07 merged (#16194); run end
 2026-12-15T22:45:33Z ag-8 end modularity-builder-b2 Y09 released untouched (run time); run end
 2026-12-15T22:47:26Z ag-5 start
+2026-12-15T23:16:00Z ag-5 end cov-pw-dossiq spec dossiq#10001 opened, flagged reds triaged
 2026-12-15T22:54:33Z ag-6 start
 2026-12-15T22:54:58Z ag-6 end main-green-integriq waiting, PRs open; dossiq-d1/integriq-n1 unchanged
 2026-12-15T23:02:11Z ag-7 start
 2026-12-15T23:03:36Z ag-3 end cov-newman-6 portaliq guardian seeded news/event/RSVP paths pushed to feature/test-coverage
 2026-12-15T23:07:47Z ag-7 end merge-c VERIFIED decidiq#3049-#3057
+2026-12-15T23:12:10Z ag-8 start
+2026-12-15T23:14:41Z ag-4 end cov-pw-integriq-3 tag-only branch pushed, stack blocked on integriq composer ext-soap
+2026-12-15T23:18:53Z ag-5 end cov-pw-dossiq #10001 merged, mutation-checked
+2026-12-15T23:19:42Z ag-1 start

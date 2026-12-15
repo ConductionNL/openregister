@@ -1,1 +1,1 @@
-2026-12-15T21:19:54Z waiting on the laptop merge of thematiq#3426 (373e0bc8, VERIFIED) then a main code-quality run; #3427/#3428 are superseded (coordinator 19:04Z)
+2026-12-15T23:22:04Z waiting on main code-quality run 49668912063 (28f2c3d3, #3481 re-recorded goldens + shell catalogue = fix for the PHPUnit shard 1/6 reds of run 49661613009); #3426 merged 22:18Z; other jobs queued on runners
