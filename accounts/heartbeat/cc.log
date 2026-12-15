@@ -1464,6 +1464,7 @@
 2026-12-15T19:48:03Z cc-7 NOTE overwrote cc-8's live pool-unit-lane-u11-complexity lease by mistake (race), restored it to cc-8 1797368402 at once; did no work on the lane
 2026-12-15T19:48:50Z cc-3 start
 2026-12-15T19:49:03Z cc-8 end unit-lane-u11-complexity PR 16115 merged to feature/refactoring
+2026-12-15T20:09:19Z cc-3 end cov-pw-pipelinq-2 3 scenarios, pipelinq#5279 merged
 2026-12-15T19:51:30Z cc-8 end unit-lane-u10-complexity PR 16120 merged to feature/refactoring
 2026-12-15T19:55:43Z cc-4 start
 2026-12-15T19:56:39Z cc-4 end main-green-decidiq waiting on merges
