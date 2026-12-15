@@ -164,7 +164,21 @@ coupling over every module (also `appinfo/`, templates, JS, Vue); we rate PHP
 under `lib/` only. Adding the other modules (mostly fan-in 0) would raise the
 rating a little, so the residual is a lower bound.
 
-Next: land call-level fan-in (`props --const`) in `php_dependencies`/`structure`
-of `check_sig_maintainability.py` with a test, then rerun the whole fit;
-interfacing caps; `match` arms; Vue duplication scope (script only); whole Vue
-component and JS module-level code as units; the rating interpolation itself.
+**Landed (15 Dec, cc-8):** `check_sig_maintainability.py` now counts PHP
+module fan-in per call site by default (`php_call_fan_in`, mode `props`, class
+constants counted; `structure(..., fan_in=...)`, the report marks
+`"fan_in": "call sites"`). Full `report` on `c14c238` (lizard 1.24.3, jscpd
+4.0.5): module coupling 4.19 (scan 4.4, was 5.03), profile 8.12% / 1.94% /
+0.61%. The harness's 4.33 differs only in scope (it walks every file under
+`lib/`, the report only the measured ones). Residual -0.21, from +0.63.
+`rating-calibration.json` is not recomputed yet: that waits until the unit
+counting changes are landed too, so the offsets move once.
+Top fan-in now: `ObjectOperationsInterface.php` 325 (calls through typed
+properties resolve to the interface that declares the method),
+`SchemaMapperInterface.php` 235, `ListQuery.php` 180, `ObjectRef.php` 179.
+
+Next: land the unit counting (signature-to-brace lines, file-level units, `??`
+as a branch) as the default with tests, then recompute
+`rating-calibration.json`; interfacing caps; `match` arms; Vue duplication
+scope (script only); whole Vue component and JS module-level code as units;
+the rating interpolation itself.
