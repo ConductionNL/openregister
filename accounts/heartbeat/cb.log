@@ -1068,3 +1068,4 @@
 2026-12-15T06:53:12Z cb-4 start
 2026-12-15T06:53:22Z cb-8 end merge-a no change; run ends (ci-common-e2e, merge-b x2, env-officeeu-files-build, env-portal-tickets-r3, env-commercial-ncvue, main-green-dossiq, merge-a)
 2026-12-15T06:53:51Z cb-4 end main-green-humaniq waiting on humaniq#1560 merge
+2026-12-15T06:54:12Z cb-4 end main-green-planninq waiting on merges; run ends (remaining lanes need heavy stacks, handing to next worker)
