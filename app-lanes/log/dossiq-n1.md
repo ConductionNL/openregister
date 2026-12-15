@@ -51,3 +51,4 @@
 - 2026-12-15T02:37:19Z pool dossiq-n1 (cc-1): own scope empty (DOSSIQ-FIXES, RUBEN-DECISIONS, TASK-TRIAGE unchanged in substance since 12:03Z); nothing built.
 - 2026-12-15T04:53:32Z pool dossiq-n1 (cb-4): own scope empty (inputs unchanged in content since 02:37Z); nothing built.
 - 2026-12-15T07:40:47Z pool dossiq-n1 (cb-2): own scope empty (DOSSIQ-FIXES built, PRODUCT GAPS 1-5 merged, inputs unchanged since 04:53Z); nothing built.
+- 2026-12-15T08:46:48Z pool dossiq-n1 (cb-3): own scope empty (inputs unchanged since 07:40Z); nothing built.
