@@ -1,0 +1,4 @@
+
+## ag-7 2026-12-15T08:20:17Z (no code)
+- #4604 (commonground PtEnvironment data line) needs a record context: recordHeads only draw when ContributionPage.recordPage.heading === 'record' and a record is open. The generic way is stackiq declaring a record page for clientEnvironments like pipelinq's PortalQuotes::recordPage() (['id' => 'environment', 'menu' => false, 'record' => ['collection' => 'clientEnvironments', 'titleFields' => ['host'], 'heading' => 'record'], 'blocks' => [['type' => 'detail', 'collection' => 'clientEnvironments']]]). Check first that /mijn/stackiq/clientEnvironments (linked by #4600/#4605) still resolves once stackiq declares pages: needs a render, so not done unrendered.
+- Others still need data/decisions: PtTeam Organisatie + SSO (pipelinq organisation data), app switches (a stackiq client action), PtOrder 'Wie mag dit?' (no approval rule), cg PtUsers (workplace user data).
