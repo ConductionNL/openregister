@@ -186,3 +186,4 @@
 2026-12-15T11:41:23Z ag-4 end main-green-thematiq waiting on merges
 2026-12-15T11:41:33Z ag-4 idle (free lanes all report nothing codeable; thematiq waits on merges)
 2026-12-15T11:48:08Z ag-5 start
+2026-12-15T11:48:24Z ag-5 idle (only 50-band cov lanes free; all need /opt/nextcloud-34 absent in this sandbox, or pcov missing)
