@@ -413,12 +413,11 @@ export const useQualityStore = defineStore('quality', {
 		/**
 		 * Fetch the lowest-quality object listing (paginated).
 		 *
-		 * @param {string|number} register Register reference.
-		 * @param {string|number} schema   Schema reference.
+		 * @param {{register: string|number, schema: string|number}} scope Register and schema references.
 		 * @param {object} params { limit, offset, qualityStatus, sort, order }
 		 * @spec openspec/specs/mdm-frontend/spec.md#requirement-data-quality-dashboard
 		 */
-		async fetchLowQualityObjects(register, schema, params = {}) {
+		async fetchLowQualityObjects({ register, schema }, params = {}) {
 			if (!register || !schema) return { items: [], total: 0 }
 			return readScopedPage(this, { ...LOW_QUALITY_LISTING, register, schema, params })
 		},
@@ -426,12 +425,11 @@ export const useQualityStore = defineStore('quality', {
 		/**
 		 * Fetch duplicate-candidate pairs (paginated, read-only).
 		 *
-		 * @param {string|number} register Register reference.
-		 * @param {string|number} schema   Schema reference.
+		 * @param {{register: string|number, schema: string|number}} scope Register and schema references.
 		 * @param {object} params { limit, offset, threshold }
 		 * @spec openspec/specs/mdm-frontend/spec.md#requirement-duplicate-candidates-view-read-only
 		 */
-		async fetchDuplicates(register, schema, params = {}) {
+		async fetchDuplicates({ register, schema }, params = {}) {
 			if (!register || !schema) return { items: [], total: 0 }
 			return readScopedPage(this, { ...DUPLICATES_LISTING, register, schema, params })
 		},
@@ -442,12 +440,11 @@ export const useQualityStore = defineStore('quality', {
 		 * endpoint (ADR-022 — reuses the generic object list, does not
 		 * re-implement object fetching).
 		 *
-		 * @param {string|number} register Register reference.
-		 * @param {string|number} schema   Schema reference.
+		 * @param {{register: string|number, schema: string|number}} scope Register and schema references.
 		 * @param {object} params { limit, offset, sort, order }
 		 * @spec openspec/specs/mdm-frontend/spec.md#requirement-master-entity-list-with-golden-record-detail
 		 */
-		async fetchMasterEntities(register, schema, params = {}) {
+		async fetchMasterEntities({ register, schema }, params = {}) {
 			if (!register || !schema) return { results: [], total: 0 }
 			return whileLoading(this, {
 				failure: 'Failed to fetch master entities',
@@ -470,12 +467,11 @@ export const useQualityStore = defineStore('quality', {
 		 * Fetch a single master entity's golden record (including its
 		 * materialised `attributeProvenance` map) for the detail panel.
 		 *
-		 * @param {string|number} register Register reference.
-		 * @param {string|number} schema   Schema reference.
-		 * @param {string|number} id       Object id/uuid.
+		 * @param {{register: string|number, schema: string|number, id: string|number}} object
+		 *     Register and schema references and the object id/uuid.
 		 * @spec openspec/specs/mdm-frontend/spec.md#requirement-master-entity-list-with-golden-record-detail
 		 */
-		async fetchGoldenRecord(register, schema, id) {
+		async fetchGoldenRecord({ register, schema, id }) {
 			if (!register || !schema || !id) return null
 			return sendRequest(this, {
 				failure: 'Failed to fetch golden record',
@@ -534,12 +530,12 @@ export const useQualityStore = defineStore('quality', {
 		 * survivor, and persist a `mergeOperation` row. Thin wrapper over the
 		 * merge engine's execute endpoint.
 		 *
-		 * @param {string|number} from   Merged-away object id.
-		 * @param {string|number} into   Surviving object id.
-		 * @param {string}        reason Steward-supplied merge reason.
+		 * @param {{from: string|number, into: string|number, reason: string}} merge
+		 *     The merged-away object id, the surviving object id and the
+		 *     steward-supplied merge reason.
 		 * @spec openspec/specs/mdm-merge-ui/spec.md#requirement-merge-wizard-captures-a-reason-and-executes-an-auditable-merge
 		 */
-		async executeMerge(from, into, reason) {
+		async executeMerge({ from, into, reason }) {
 			return sendRequest(this, {
 				failure: 'Failed to execute merge',
 				tag: '[quality.executeMerge]',
@@ -600,13 +596,13 @@ export const useQualityStore = defineStore('quality', {
 		 * (#E). The endpoint triggers a recompute server-side; the caller is
 		 * responsible for refreshing the golden record afterwards.
 		 *
-		 * @param {string|number} id        Master object id/uuid.
-		 * @param {string} attribute        Attribute name to override.
-		 * @param {unknown} value                 Winning value to pin.
-		 * @param {string} [rationale]      Optional steward rationale.
+		 * @param {string|number} id Master object id/uuid.
+		 * @param {{attribute: string, value: unknown, rationale?: string}} override
+		 *     The attribute name to override, the winning value to pin and an
+		 *     optional steward rationale.
 		 * @spec openspec/specs/mdm-conflict-resolution-ui/spec.md#scenario-setattributeoverride-posts-to-the-override-endpoint
 		 */
-		async setAttributeOverride(id, attribute, value, rationale) {
+		async setAttributeOverride(id, { attribute, value, rationale }) {
 			return sendRequest(this, {
 				failure: 'Failed to set the attribute override',
 				tag: '[quality.setAttributeOverride]',
@@ -668,12 +664,11 @@ export const useQualityStore = defineStore('quality', {
 		 * master object and therefore would not otherwise trigger a
 		 * recompute of this object's golden record (design.md).
 		 *
-		 * @param {string|number} register Register reference.
-		 * @param {string|number} schema   Schema reference.
-		 * @param {string|number} id       Master object id/uuid.
+		 * @param {{register: string|number, schema: string|number, id: string|number}} object
+		 *     Register and schema references and the object id/uuid.
 		 * @spec openspec/specs/mdm-conflict-resolution-ui/spec.md#scenario-persistent-choice-writes-a-trust-configuration-row
 		 */
-		async touchObject(register, schema, id) {
+		async touchObject({ register, schema, id }) {
 			return sendRequest(this, {
 				failure: 'Failed to recompute the master object',
 				tag: '[quality.touchObject]',

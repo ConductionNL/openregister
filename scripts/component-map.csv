@@ -800,7 +800,7 @@ Db/GdprEntity.php,52,Db,Compliance,Compliance/Db/GdprEntity.php,9,372,Compliance
 Db/GdprEntityMapper.php,55,Db,Compliance,Compliance/Db/GdprEntityMapper.php,10,370,Compliance
 Db/HandoffQueueEntry.php,62,Db,Integrations,Integrations/Db/HandoffQueueEntry.php,0,,Integrations
 Db/HandoffQueueEntryMapper.php,48,Db,Integrations,Integrations/Db/HandoffQueueEntryMapper.php,0,,Integrations
-Db/HydrateBySettersTrait.php,15,Db,Core,Core/Db/HydrateBySettersTrait.php,0,,Core
+Db/HydrateBySettersTrait.php,15,Db,Core,Core/Db/HydrateBySettersTrait.php,0,,Kernel
 Db/HydrateEmptyJsonAsNullTrait.php,19,Db,Service,Service/Db/HydrateEmptyJsonAsNullTrait.php,0,,Kernel
 Db/HydrateKnownFieldsTrait.php,15,Db,Work,Work/Db/HydrateKnownFieldsTrait.php,0,,Processes
 Db/IdCursor.php,14,Db,Flows,Flows/Db/IdCursor.php,0,,Processes
@@ -2387,7 +2387,7 @@ Service/Deletion/DeletionWindow.php,42,Service,Service,Service/Deletion/Deletion
 Service/Deletion/DeletionWindowService.php,135,Service,Service,Service/Deletion/DeletionWindowService.php,1,209,Core
 Service/Deletion/DestroyRightService.php,102,Service,Service,Service/Deletion/DestroyRightService.php,0,270,Core
 Service/Deletion/DestructionRecorder.php,68,Service,Service,Service/Deletion/DestructionRecorder.php,1,331,Core
-Service/Deletion/DestructionRefusedException.php,32,Service,Service,Service/Deletion/DestructionRefusedException.php,0,443,Core
+Service/Deletion/DestructionRefusedException.php,32,Service,Service,Service/Deletion/DestructionRefusedException.php,0,443,Kernel
 Service/Deletion/DestructionScope.php,26,Service,Service,Service/Deletion/DestructionScope.php,0,,Core
 Service/Deletion/DestructionScopeReader.php,38,Service,Service,Service/Deletion/DestructionScopeReader.php,0,,Core
 Service/Deletion/DestructionScopeService.php,175,Service,Service,Service/Deletion/DestructionScopeService.php,1,141,Core
@@ -2484,6 +2484,9 @@ Service/Exchange/ExportKeyException.php,10,Service,Configuration,Configuration/S
 Service/Exchange/ExportKeyService.php,120,Service,Configuration,Configuration/Service/Exchange/ExportKeyService.php,0,,Configuration
 Service/Exchange/OneUseJobKey.php,77,Service,Configuration,Configuration/Service/Exchange/OneUseJobKey.php,0,,Configuration
 Service/Export/DocumentStyleReader.php,102,Service,Configuration,Configuration/Service/Export/DocumentStyleReader.php,0,,Configuration
+Service/Export/ExportServiceAccess.php,22,Service,Configuration,Configuration/Service/Export/ExportServiceAccess.php,0,,Configuration
+Service/Export/ExportServiceOutput.php,29,Service,Configuration,Configuration/Service/Export/ExportServiceOutput.php,0,,Configuration
+Service/Export/ExportServiceReaders.php,24,Service,Configuration,Configuration/Service/Export/ExportServiceReaders.php,0,,Configuration
 Service/Exchange/EncryptedSetException.php,10,Service,Configuration,Configuration/Service/Exchange/EncryptedSetException.php,0,,Configuration
 Service/Exchange/EncryptedSetHeader.php,77,Service,Configuration,Configuration/Service/Exchange/EncryptedSetHeader.php,0,,Configuration
 Service/Exchange/EncryptedSetReader.php,60,Service,Configuration,Configuration/Service/Exchange/EncryptedSetReader.php,0,,Configuration
@@ -4005,12 +4008,12 @@ BackgroundJob/AuditExportDelivery.php,,BackgroundJob,,,,,Compliance
 BackgroundJob/AuditExportSource.php,,BackgroundJob,,,,,Compliance
 BackgroundJob/CalendarLinkBackfillRun.php,,BackgroundJob,,,,,Integrations
 BackgroundJob/CalendarRecomputeJobInterface.php,,BackgroundJob,,,,,Processes
-BackgroundJob/ConfiguredJobRuntime.php,,BackgroundJob,,,,,Core
+BackgroundJob/ConfiguredJobRuntime.php,,BackgroundJob,,,,,Kernel
 BackgroundJob/DestructionExecutionJobInterface.php,,BackgroundJob,,,,,Compliance
 BackgroundJob/FlowRunRecoveryServices.php,,BackgroundJob,,,,,Processes
 BackgroundJob/FlowRunWorkerServices.php,,BackgroundJob,,,,,Processes
 BackgroundJob/JobHandles.php,,BackgroundJob,,,,,Core
-BackgroundJob/JobRuntime.php,,BackgroundJob,,,,,Core
+BackgroundJob/JobRuntime.php,,BackgroundJob,,,,,Kernel
 BackgroundJob/ProcessingLogPrune.php,,BackgroundJob,,,,,Compliance
 BackgroundJob/RecomputeTimersForCalendarJobServices.php,,BackgroundJob,,,,,Processes
 BackgroundJob/RecordedJobRuntime.php,,BackgroundJob,,,,,Core
@@ -4063,7 +4066,7 @@ Db/ApiCallRecordMapperInterface.php,,Db,,,,,Integrations
 Db/ApplicationMapperInterface.php,,Db,,,,,Configuration
 Db/AuditFlowAttributionInterface.php,,Db,,,,,Processes
 Db/AuditTrailPageQueryInterface.php,,Db,,,,,Compliance
-Db/AuditTrail/ActionLookupOptions.php,,Db,,,,,Core
+Db/AuditTrail/ActionLookupOptions.php,,Db,,,,,Kernel
 Db/BookmarkLinkMapperInterface.php,,Db,,,,,Integrations
 Db/BulkJobMapperInterface.php,,Db,,,,,Processes
 Db/BulkJobMemberMapperInterface.php,,Db,,,,,Processes
@@ -4191,7 +4194,7 @@ Db/SearchTrailMapperInterface.php,,Db,,,,,Compliance
 Db/SearchTrailOutcome.php,,Db,,,,,Compliance
 Db/SequenceMapperInterface.php,,Db,,,,,Processes
 Db/SoftDeletion.php,,Db,,,,,Kernel
-Db/SourceMapperInterface.php,,Db,,,,,Kernel
+Db/SourceMapperInterface.php,,Db,,,,,Integrations
 Db/StateChangePeriod.php,,Db,,,,,Core
 Db/StateHistory/TrackedProperty.php,,Db,,,,,Core
 Db/StateHistoryMapperInterface.php,,Db,,,,,Core
@@ -4508,7 +4511,7 @@ Service/SchemaProperty.php,,Service,,,,,Core
 Service/SchemaSplitRun.php,,Service,,,,,Configuration
 Service/SchemaTeardownGuard.php,,Service,,,,,Compliance
 Service/SchemaTeardownInterface.php,,Service,,,,,Core
-Service/SchemaTeardownOverride.php,,Service,,,,,Core
+Service/SchemaTeardownOverride.php,,Service,,,,,Kernel
 Service/SearchMeasurement.php,,Service,,,,,Core
 Service/SearchPeriod.php,,Service,,,,,Compliance
 Service/SearchTrailActivityInsights.php,,Service,,,,,Compliance
@@ -6052,3 +6055,9 @@ Db/FlowRunWriterInterface.php,0,Db,Flows,Flows/Db/FlowRunWriterInterface.php,0,,
 Db/FlowRunWorkQueueInterface.php,41,Db,Flows,Flows/Db/FlowRunWorkQueueInterface.php,0,,Processes
 Db/MagicMapper/PatternedTermRun.php,,Db,,,,,Core
 Db/MagicMapper/SearchedProperty.php,,Db,,,,,Core
+Kernel/Contracts/Core/ConnectedSourcesInterface.php,,Kernel,,,,,Core
+Db/ConnectedSources.php,,Db,,,,,Integrations
+Controller/Support/SessionPrincipal.php,,Controller,,,,,Kernel
+Service/Object/CorrectionTarget.php,,Service,,,,,Kernel
+Service/Deletion/RecordDestructionCommand.php,,Service,,,,,Kernel
+Kernel/Contracts/Core/CorrectionTargetsInterface.php,,Kernel,,,,,Kernel

@@ -148,15 +148,15 @@ describe('GoldenRecordDetail', () => {
 		wrapper.vm.showConflictResolution = true
 		await wrapper.vm.handleConflictsResolved()
 		expect(wrapper.vm.showConflictResolution).toBe(false)
-		expect(qualityStore.fetchGoldenRecord).toHaveBeenLastCalledWith('r1', 's1', 'm1')
+		expect(qualityStore.fetchGoldenRecord).toHaveBeenLastCalledWith({ register: 'r1', schema: 's1', id: 'm1' })
 		await wrapper.setProps({ object: { id: 'm2', register: 'r2', schema: 's2' } })
 		await wrapper.vm.handleConflictsResolved()
-		expect(qualityStore.fetchGoldenRecord).toHaveBeenLastCalledWith('r2', 's2', 'm2')
+		expect(qualityStore.fetchGoldenRecord).toHaveBeenLastCalledWith({ register: 'r2', schema: 's2', id: 'm2' })
 		qualityStore.selectedRegister = 'r3'
 		qualityStore.selectedSchema = 's3'
 		await wrapper.setProps({ object: { id: 'm3' } })
 		await wrapper.vm.handleConflictsResolved()
-		expect(qualityStore.fetchGoldenRecord).toHaveBeenLastCalledWith('r3', 's3', 'm3')
+		expect(qualityStore.fetchGoldenRecord).toHaveBeenLastCalledWith({ register: 'r3', schema: 's3', id: 'm3' })
 	})
 
 	it('does not refetch without a register, schema or id', async () => {
