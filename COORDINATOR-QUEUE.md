@@ -19970,3 +19970,11 @@ NOTE (main-green-integriq, cb-8, 2026-12-15T02:49:34Z) integriq main run 4935868
 - 2026-12-15T04:29:48Z merge-b VERIFIED portaliq#4588 77bdceb5 (pool cc-7: config only, the /team h1 and lede in nl+en of mijn-conduction.json; JSON parses; team-page 1/1, page-heads 7/7, heading-eyebrow 3/3, block-layout 42/42; behind main 0; no failed check)
 - 2026-12-15T04:29:48Z merge-b VERIFIED stackiq#2745 59951aeb (pool cc-7: test-only; both Contract stubs byte-identical to OpenRegister main lib/Contract; SearchSelectionTest 12/12, full unit suite 5402 OK (45 skipped); behind main 0; no failed check)
 - 2026-12-15T04:29:48Z merge-b VERIFIED dossiq#9975 7d2bd7ad (pool cc-7: the PR added one phpcs error in lib/ (inline IF, line 138), which the PHP Quality leg would fail on; fixed on the branch with a plain if, new commit 7d2bd7ad, no force-push. phpcs on lib/Listener/FormSubmittedListener.php clean, php -l clean, FormSubmittedListenerTest 8/8 OK; behind main 0)
+- 2026-12-15T04:28:01Z integriq-a3 HALTED (04:27Z run; HALT 13 Dec in APP-LANE-START.md; no WORKER=, no unpushed work, no leases held; routine trig_01PYhT4DgB3RMj66ehDN5WCk paused by this run)
+- 2026-12-15T04:26:39Z b-pipelinq HALTED (BUILDER-LANE HALT 13 Dec: no WORKER=; no unpushed work, no leases held, no work started)
+- 2026-12-15T04:28:13Z b-larpinq HALTED (BUILDER-LANE.md HALT 13 Dec: no WORKER= in routine prompt, no unpushed work, no leases held; larpinq continues as pool lane build-larpinq in accounts/LANES.tsv)
+- 2026-12-15T04:28:25Z or-builder-1 HALTED (OR-BUILD-LANE HALT 13 Dec: no WORKER=; no unpushed work, no leases held, no work started) [skip ci]
+- 2026-12-15T04:28:28Z b-dossiq (routine trig_0192ZHuq3KaeRETv5nK6CqWy, acct3) HALTED (BUILDER-LANE.md HALT 13 Dec: no WORKER= in routine prompt, no unpushed work, no leases held; dossiq is pool lane build-dossiq in accounts/LANES.tsv)
+- 2026-12-15T04:29:16Z or-fix-3 HALTED (OR-FIX-LANE.md HALT 13 Dec: no WORKER= in routine prompt, no unpushed work, no lease held) [skip ci]
+- 2026-12-15T04:29:26Z or-fix-1 HALTED (OR-FIX-LANE HALT 13 Dec: no WORKER=; no unpushed work, no leases held) [skip ci]
+- 2026-12-15T04:29:33Z or-fix-7 HALTED: no WORKER= in routine prompt (trig_01HJNXLctpdYLrTunEZGsAxC), no lease held (or-fix-7.lease is a stale 11 Dec one, expired), no unpushed work [skip ci]
