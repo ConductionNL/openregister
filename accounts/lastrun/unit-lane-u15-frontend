@@ -1,1 +1,1 @@
-2026-12-14T07:59:33Z cc-8 paused: 105 unit PRs open (limit 40), no own open PR
+2026-12-15T14:58:45Z cc-8 no PR: picker's vue files (MachineCredentials, RecordsTreeView, DependenciesSection, MassDeleteObject) are already within the unit bounds; relationCache.js's remaining 3-4 param units are the public store actions fetch/unlink/get/_url(register, schema, id[, ref]) called across components, which need a parameter-object change of their own (all callers in src/)

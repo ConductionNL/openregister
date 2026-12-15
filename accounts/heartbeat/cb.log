@@ -1303,3 +1303,9 @@
 2026-12-15T14:54:15Z cb-4 end main-green-learniq waiting on learniq PR merges, nothing new
 2026-12-15T14:54:15Z cb-4 start-next budget 13/69 ok
 2026-12-15T14:54:32Z cb-4 end ovf-d1 nothing free
+2026-12-15T14:59:51Z cb-5 start
+2026-12-15T15:00:19Z cb-5 end ovf-d1 nothing free
+2026-12-15T15:00:42Z cb-5 idle (build lanes waiting on externals, branch-triage-rest all remaining kept with reasons, coverage lanes need a full NC stack not started this run)
+2026-12-15T15:04:41Z cb-8 end thin-kernel-interfaces 5 PRs merged (#16030 #16031 #16032 #16034 #16042)
+2026-12-15T15:06:57Z cb-6 start
+2026-12-15T15:08:09Z cb-6 end ovf-d1 batch 26 docs already satisfied, no PR

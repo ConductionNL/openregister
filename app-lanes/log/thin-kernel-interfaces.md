@@ -130,3 +130,4 @@ First PR suggestion: introduce the interfaces + extends, retype only the single-
 - NEXT: FlowRunListingInterface (LIGHT_COLUMNS, findAllRuns, outcomeOf, countRunsForFlow) leaves FlowRunMapperInterface an empty extends list; then the next wide interface, largest first.
 - 2026-12-15T14:34:08Z cb-8: #16030 #16031 #16032 merged into feature/refactoring (FlowRun listing role; SchemaMapperInterface ten roles).
 - 2026-12-15T14:51:18Z cb-8: #16034 merged (SettingsServiceInterface eight roles); FileServiceInterface split in verification.
+- 2026-12-15T15:04:41Z cb-8: #16042 merged (FileServiceInterface four roles). Run total: 5 merged PRs. Lease released.
