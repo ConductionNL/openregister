@@ -47,4 +47,22 @@
 2026-12-15T07:26:18Z ag-2 start
 2026-12-15T07:27:19Z ag-2 release cov-pw-learniq-2 (no NC stack), take cov-unit-learniq
 2026-12-15T07:26:40Z ag-7 end env-officeeu-files-build thematiq#3437 queued
+2026-12-15T07:33:21Z ag-2 end cov-unit-learniq 3 test classes merged (a34fd7a); NC download blocked, playwright lanes waiting
 2026-12-15T07:29:59Z ag-8 end merge-b verified 15 PRs, fixed portaliq#4600 spec
+2026-12-15T07:36:18Z ag-8 end env-keepiq-share-recipient PR keepiq#2253, finished
+2026-12-15T07:39:57Z ag-8 end env-launchpad-cloud-r1 round5 c/d/e PR launchpad#4399; (a) left
+2026-12-15T07:38:22Z ag-3 start
+2026-12-15T07:38:59Z ag-3 end live-n1 nothing buildable (sparql on hold)
+2026-12-15T07:38:59Z ag-3 idle (all other free lanes waiting/blocked: no NC stack, build waits on merges)
+2026-12-15T07:38:45Z ag-7 end env-officeeu-files-build thematiq#3438 queued
+2026-12-15T07:39:16Z ag-7 end run: portaliq#4599, thematiq#3437, thematiq#3438 queued
+2026-12-15T07:46:53Z ag-8 end merge-c verified 4 PRs
+2026-12-15T07:40:52Z ag-4 start
+2026-12-15T07:41:41Z ag-4 end main-green-integriq no change, waiting on merges
+2026-12-15T07:41:59Z ag-4 end live-d1 no change, nothing stack-doable
+2026-12-15T07:41:59Z ag-4 idle
+2026-12-15T07:47:48Z ag-8 end merge-a verified integriq#4856
+2026-12-15T07:47:11Z ag-5 start
+2026-12-15T07:47:48Z ag-5 lane-waiting main-green-portaliq
+2026-12-15T07:48:12Z ag-8 end run: merge-b 15 VERIFIED (+portaliq#4600 spec fix), keepiq#2253 PR (share-recipient finished), launchpad#4399 PR (cloud-r1 round 5 c/d/e), merge-c 4 VERIFIED, merge-a 1 VERIFIED
+2026-12-15T07:48:05Z ag-5 idle (fix lanes waiting on merges, build/cov lanes at ceiling or leased)
