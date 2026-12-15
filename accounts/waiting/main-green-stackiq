@@ -1,1 +1,1 @@
-2026-12-15T01:49:58Z waits on merge of stackiq#2739 (format, green except CodeQL) and #2733, then main run 49436846741 (queued since 01:17Z)
+2026-12-15T03:59:29Z waits on merge of stackiq#2745 #2739 #2733 and main run 49453550149 (queued); PHPUnit causes 1-4 in the lane log are workable meanwhile
