@@ -909,12 +909,26 @@ class SaveObjectHandlersIntegrationTest extends TestCase {
 			'child' => ['name' => 'nested child'],
 		];
 
-		[$resultObject, $resultUuid] = $this->cascadingHandler->handlePreValidationCascading(
-			$object,
-			$cascadeSchema,
-			null,
-			$this->testRegister->getId()
-		);
+		// The cascade writes the nested child through the RBAC-checked save, so it
+		// runs as a user who may create; the job itself has no session user.
+		$userSession = \OC::$server->get(\OCP\IUserSession::class);
+		$previous = $userSession->getUser();
+		$admin = \OC::$server->get(\OCP\IUserManager::class)->get('admin');
+		if ($admin === null) {
+			$this->markTestSkipped('no admin user on this instance');
+		}
+
+		$userSession->setUser($admin);
+		try {
+			[$resultObject, $resultUuid] = $this->cascadingHandler->handlePreValidationCascading(
+				$object,
+				$cascadeSchema,
+				null,
+				$this->testRegister->getId()
+			);
+		} finally {
+			$userSession->setUser($previous);
+		}
 
 		// UUID should have been generated.
 		$this->assertNotNull($resultUuid);
