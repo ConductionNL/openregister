@@ -250,6 +250,7 @@ Controller/ArchivalController.php,698,Controller,Compliance,Compliance/Controlle
 Controller/ArchivalClassificationController.php,,Controller,,,,,Compliance
 Controller/ArchivalHeldBackController.php,,Controller,,,,,Compliance
 Controller/ArchivalOverviewController.php,,Controller,,,,,Compliance
+Controller/ArchivalClassificationController.php,,Controller,,,,,Compliance
 Controller/AuditQueryController.php,109,Controller,Compliance,Compliance/Controller/AuditQueryController.php,0,,Compliance
 Controller/AuditSinkController.php,70,Controller,Compliance,Compliance/Controller/AuditSinkController.php,0,,Compliance
 Controller/AuditReportController.php,,Controller,,,,,Compliance
@@ -1244,8 +1245,6 @@ Files/Db/Chunk.php,76,Files,Files,Files/Db/Chunk.php,7,,Files
 Files/Db/ChunkMapper.php,292,Files,Files,Files/Db/ChunkMapper.php,14,59,Files
 Files/Db/ChunkRelationCarryOver.php,,Files,,,,,Files
 Files/Db/DetectionMethod.php,11,Files,Files,Files/Db/DetectionMethod.php,0,,Files
-Files/Db/EntityRelationDecisionLinkInterface.php,,Files,,,,,Files
-Files/Db/EntityRelationDecisionMetadataInterface.php,,Files,,,,,Files
 Files/Db/EntityRelationLookupInterface.php,,Files,,,,,Files
 Files/Db/EntityRelationMapperInterface.php,28,Files,Files,Files/Db/EntityRelationMapperInterface.php,0,,Files
 Files/Db/EntityRelationRedactionReadsInterface.php,,Files,,,,,Files

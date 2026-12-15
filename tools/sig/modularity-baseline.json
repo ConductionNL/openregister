@@ -1,8 +1,5 @@
 {
- "against_order": [
-  "lib/Service/Aggregation/AggregationRunner.php -> lib/Kernel/Contracts/Search/AggregationCacheInterface.php",
-  "lib/Service/GraphQL/ListAggregations.php -> lib/Kernel/Contracts/Search/TimeseriesRequestValidatorInterface.php"
- ],
+ "against_order": [],
  "exposed_files": [
   "lib/AppHost/AppHostRegistrar.php",
   "lib/AppHost/FeatureToggleRegistrar.php",
@@ -382,6 +379,7 @@
   "lib/Kernel/Contracts/AdministratorCheck.php",
   "lib/Kernel/Contracts/AgentInterface.php",
   "lib/Kernel/Contracts/AgentMapperInterface.php",
+  "lib/Kernel/Contracts/AggregationCacheInterface.php",
   "lib/Kernel/Contracts/AlwaysMatchOverrideInterface.php",
   "lib/Kernel/Contracts/AnonymisationMethodsInterface.php",
   "lib/Kernel/Contracts/AppContainerFinderInterface.php",
@@ -583,6 +581,7 @@
   "lib/Kernel/Contracts/Core/SchemaEvolutionInterface.php",
   "lib/Kernel/Contracts/Core/SchemaFormDependentsInterface.php",
   "lib/Kernel/Contracts/Core/SchemaLookupInterface.php",
+  "lib/Kernel/Contracts/Core/SchemaReferenceResolverInterface.php",
   "lib/Kernel/Contracts/Core/SchemaRenameWarningsInterface.php",
   "lib/Kernel/Contracts/Core/SearchResultEntryFormatterInterface.php",
   "lib/Kernel/Contracts/Core/SearchTrailRecorderInterface.php",
@@ -608,8 +607,10 @@
   "lib/Kernel/Contracts/Core/UnreadCountsInterface.php",
   "lib/Kernel/Contracts/Core/UserCalendarEventsInterface.php",
   "lib/Kernel/Contracts/Core/UserTaskListInterface.php",
+  "lib/Kernel/Contracts/Core/VectorizationStrategyInterface.php",
   "lib/Kernel/Contracts/Core/ViewAlertsInterface.php",
   "lib/Kernel/Contracts/Core/ViewFinderInterface.php",
+  "lib/Kernel/Contracts/Core/ViewObjectQueryInterface.php",
   "lib/Kernel/Contracts/Core/ViewerReach.php",
   "lib/Kernel/Contracts/Core/ViewerReachInterface.php",
   "lib/Kernel/Contracts/Core/WriteElevationInterface.php",
@@ -818,7 +819,6 @@
   "lib/Kernel/Contracts/SchemaReadCheckInterface.php",
   "lib/Kernel/Contracts/SchemaReadRightInterface.php",
   "lib/Kernel/Contracts/SchemaWriteRightsInterface.php",
-  "lib/Kernel/Contracts/Search/AggregationCacheInterface.php",
   "lib/Kernel/Contracts/Search/EmbeddingAdministrationInterface.php",
   "lib/Kernel/Contracts/Search/EmbeddingProbe.php",
   "lib/Kernel/Contracts/Search/FileScopeInterface.php",
@@ -829,7 +829,6 @@
   "lib/Kernel/Contracts/Search/SearchBackendSettingsInterface.php",
   "lib/Kernel/Contracts/Search/SearchJobHandlesInterface.php",
   "lib/Kernel/Contracts/Search/SearchScopesInterface.php",
-  "lib/Kernel/Contracts/Search/TimeseriesRequestValidatorInterface.php",
   "lib/Kernel/Contracts/Search/UnifiedSearchProviders.php",
   "lib/Kernel/Contracts/Search/VectorIndexInterface.php",
   "lib/Kernel/Contracts/Search/VectorSearchInterface.php",
@@ -858,6 +857,7 @@
   "lib/Kernel/Contracts/TimerAnchorMove.php",
   "lib/Kernel/Contracts/TimerChange.php",
   "lib/Kernel/Contracts/TimerSubjectRef.php",
+  "lib/Kernel/Contracts/TimeseriesRequestValidatorInterface.php",
   "lib/Kernel/Contracts/TwigSandboxFilters.php",
   "lib/Kernel/Contracts/UnavailableServiceExceptionInterface.php",
   "lib/Kernel/Contracts/UploadMalwareCheckInterface.php",
@@ -1005,7 +1005,6 @@
   "lib/Service/ApiVersion/ApiVersionNegotiationInterface.php",
   "lib/Service/AppConfigurationImporterInterface.php",
   "lib/Service/AppPrincipalContext.php",
-  "lib/Service/Archival/RecordCategoryWrite.php",
   "lib/Service/Archival/SelectionListSeeder.php",
   "lib/Service/Audit/AccessLinkUseRecorder.php",
   "lib/Service/Audit/AuditAggregationServiceInterface.php",
@@ -1152,7 +1151,6 @@
   "lib/Service/Object/PermissionHandlerInterface.php",
   "lib/Service/Object/PlannedAccountsCheck.php",
   "lib/Service/Object/SaveObject/ObjectSlugHandler.php",
-  "lib/Service/Object/SaveObject/RelationCascadeHandler.php",
   "lib/Service/Object/SaveObject/SlugRequest.php",
   "lib/Service/Object/ServerFilledProperty.php",
   "lib/Service/Object/TransitionGate.php",
@@ -1285,9 +1283,7 @@
   "lib/Service/UrnServiceInterface.php",
   "lib/Service/Vectorization/Strategies/FileVectorizationStrategyInterface.php",
   "lib/Service/Vectorization/Strategies/ObjectVectorizationStrategyInterface.php",
-  "lib/Service/Vectorization/Strategies/VectorizationStrategyInterface.php",
   "lib/Service/View/ViewAlert.php",
-  "lib/Service/View/ViewObjectQueryInterface.php",
   "lib/Service/WriteCause.php",
   "lib/Service/WritePhase.php",
   "lib/Support/AggregationFilterRequest.php",
@@ -1304,16 +1300,16 @@
   "lib/Support/UnknownFilterKeys.php"
  ],
  "exposed_loc": {
-  "Compliance": 2000,
+  "Compliance": 1933,
   "Configuration": 541,
-  "Core": 20135,
+  "Core": 19831,
   "Files": 286,
   "Integrations": 2211,
-  "Kernel": 13288,
+  "Kernel": 13310,
   "Notifications": 1215,
   "Platform": 0,
   "Processes": 691,
-  "Search": 422
+  "Search": 400
  },
  "kernel_files": [
   "lib/BulkAction/BulkActionInterface.php",
@@ -1621,6 +1617,7 @@
   "lib/Kernel/Contracts/AdministratorCheck.php",
   "lib/Kernel/Contracts/AgentInterface.php",
   "lib/Kernel/Contracts/AgentMapperInterface.php",
+  "lib/Kernel/Contracts/AggregationCacheInterface.php",
   "lib/Kernel/Contracts/AlwaysMatchOverrideInterface.php",
   "lib/Kernel/Contracts/AnonymisationMethodsInterface.php",
   "lib/Kernel/Contracts/AppContainerFinderInterface.php",
@@ -1840,6 +1837,7 @@
   "lib/Kernel/Contracts/TimerAnchorMove.php",
   "lib/Kernel/Contracts/TimerChange.php",
   "lib/Kernel/Contracts/TimerSubjectRef.php",
+  "lib/Kernel/Contracts/TimeseriesRequestValidatorInterface.php",
   "lib/Kernel/Contracts/TwigSandboxFilters.php",
   "lib/Kernel/Contracts/UnavailableServiceExceptionInterface.php",
   "lib/Kernel/Contracts/UploadMalwareCheckInterface.php",
@@ -2018,7 +2016,7 @@
   "lib/Support/RouteUrlTemplate.php",
   "lib/Support/UnknownFilterKeys.php"
  ],
- "kernel_loc": 15395,
- "total_loc": 570729,
- "violation_degree": 0.0032
+ "kernel_loc": 15417,
+ "total_loc": 570786,
+ "violation_degree": 0.0029
 }

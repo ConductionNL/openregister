@@ -22,7 +22,6 @@ declare(strict_types=1);
 
 namespace OCA\OpenRegister\Files\Db;
 
-use OCA\OpenRegister\Db\EntityRelation;
 use OCP\AppFramework\Db\Entity;
 
 /**
@@ -81,7 +80,7 @@ interface EntityRelationWritesInterface {
 	 *
 	 * @param array<int, array<string, mixed>> $rows Rows to insert.
 	 *
-	 * @return EntityRelation[] The inserted entities with their generated ids,
+	 * @return \OCA\OpenRegister\Db\EntityRelation[] The inserted entities with their generated ids,
 	 *                          in the same order as the input.
 	 *
 	 * @throws \Throwable Any DB error is re-thrown verbatim so the caller's
@@ -129,36 +128,36 @@ interface EntityRelationWritesInterface {
 	/**
 	 * Insert through the mapper (QBMapper).
 	 *
-	 * @param EntityRelation $entity The entity.
+	 * @param \OCA\OpenRegister\Db\EntityRelation $entity The entity.
 	 *
-	 * @return EntityRelation The stored entity.
+	 * @return \OCA\OpenRegister\Db\EntityRelation The stored entity.
 	 */
 	public function insert(Entity $entity): Entity;
 
 	/**
 	 * Update through the mapper (QBMapper).
 	 *
-	 * @param EntityRelation $entity The entity.
+	 * @param \OCA\OpenRegister\Db\EntityRelation $entity The entity.
 	 *
-	 * @return EntityRelation The stored entity.
+	 * @return \OCA\OpenRegister\Db\EntityRelation The stored entity.
 	 */
 	public function update(Entity $entity): Entity;
 
 	/**
 	 * Delete through the mapper (QBMapper).
 	 *
-	 * @param EntityRelation $entity The entity.
+	 * @param \OCA\OpenRegister\Db\EntityRelation $entity The entity.
 	 *
-	 * @return EntityRelation The stored entity.
+	 * @return \OCA\OpenRegister\Db\EntityRelation The stored entity.
 	 */
 	public function delete(Entity $entity): Entity;
 
 	/**
 	 * InsertOrUpdate through the mapper (QBMapper).
 	 *
-	 * @param EntityRelation $entity The entity.
+	 * @param \OCA\OpenRegister\Db\EntityRelation $entity The entity.
 	 *
-	 * @return EntityRelation The stored entity.
+	 * @return \OCA\OpenRegister\Db\EntityRelation The stored entity.
 	 */
 	public function insertOrUpdate(Entity $entity): Entity;
 }//end interface

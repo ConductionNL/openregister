@@ -21,6 +21,7 @@ declare(strict_types=1);
 
 namespace OCA\OpenRegister\Service\Archival;
 
+use OCA\OpenRegister\Kernel\Contracts\Compliance\SelectionListSeedingInterface;
 use OCA\OpenRegister\Kernel\Contracts\ListQuery;
 use OCA\OpenRegister\Db\MagicMapper\MagicListRequest;
 use OCA\OpenRegister\Db\ObjectEntity;
@@ -51,7 +52,7 @@ use OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindTarget;
  * @SuppressWarnings(PHPMD.CouplingBetweenObjects) The register, the schema, the
  *              settings that name both, the reader and the save path.
  */
-class SelectionListSeeder {
+class SelectionListSeeder implements SelectionListSeedingInterface {
 
 	/**
 	 * How many stored rows are read to match against.
