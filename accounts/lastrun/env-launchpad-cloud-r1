@@ -1,1 +1,1 @@
-2026-12-15T00:53:04Z cc-8 R4-2 hero inset: ruled out wrapper/content/root padding (notes), no code; R4-2 + R4-4 left
+2026-12-15T01:27:02Z cc-8 R4-2 launchpad#4390; R4-4 traced to missing stackiq environment_staff_groups in the demo seed (workspace-demo)
