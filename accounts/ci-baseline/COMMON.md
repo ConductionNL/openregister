@@ -211,3 +211,6 @@ Seed bundle gate in the Newman job (cc-8, 06:51Z survey of 18 apps): an app whos
 
 ## vendored manifest schema (cc-7, 2026-12-15T10:27Z)
 - Gates 22/53 'VENDORED SCHEMA BEHIND' (integriq, humaniq, larpinq, likely every app with `connectors` or newer keys): the nightly hydra-gates-schema-sync follows npm `latest` (2.312.2, schema 2.219.0, no `connectors`), so its open .github#1019 would not clear it. Fleet apps pin the -dev line (schema 2.249.0). .github#1072 vendors 2.249.0 and makes the sync follow the newer of `latest`/`dev`; integriq manifest 1 violation -> PASS, manifest suites pass. One tightening: a page kind now requires `config` (may surface in an app; that is the library's own rule). Waits on Ruben's merge; #1019/#970 obsolete after it.
+
+## lazy nav groups in Playwright (cc-7, 2026-12-15T10:31Z)
+- nextcloud-vue 2.312 dev line: CnAppNav renders a group's children only while the group is open (`renderedChildren(item)`), and NcAppNavigationSettings' list only after the first click. Any e2e spec asserting `[data-testid="cn-nav-entry-<Leaf>"]` (or `<Group> <Leaf>`) attached without opening the group now fails with 'element(s) not found'. Pattern fix: integriq#4861 (open the manifest's routeless groups in beforeEach). main-green lanes: check Playwright 'cn-nav-entry' failures against this before anything else.
