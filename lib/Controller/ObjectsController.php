@@ -168,6 +168,7 @@ use Psr\Container\NotFoundExceptionInterface;
 use Psr\Log\LoggerInterface;
 use Symfony\Component\Uid\Uuid;
 use OCA\OpenRegister\Service\Object\PermissionAsk;
+use OCA\OpenRegister\Service\Object\PermissionHandlerInterface;
 use OCA\OpenRegister\Kernel\Contracts\Value\LockRequest;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectDeletion;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindTarget;
@@ -4467,12 +4468,12 @@ class ObjectsController extends Controller implements
 	/**
 	 * Why a sample for a new object may not be validated, or null when the caller may create one.
 	 *
-	 * @param \OCA\OpenRegister\Service\Object\PermissionHandlerInterface $permissions  The permission handler.
+	 * @param PermissionHandlerInterface $permissions  The permission handler.
 	 * @param mixed                      $schemaEntity The schema the sample is for.
 	 *
 	 * @return JSONResponse|null The 403, or null.
 	 */
-	private static function sampleCreateRefusal(\OCA\OpenRegister\Service\Object\PermissionHandlerInterface $permissions, mixed $schemaEntity): ?JSONResponse {
+	private static function sampleCreateRefusal(PermissionHandlerInterface $permissions, mixed $schemaEntity): ?JSONResponse {
 		if ($permissions->hasPermission(ask: new PermissionAsk(schema: $schemaEntity, action: 'create')) === true) {
 			return null;
 		}
