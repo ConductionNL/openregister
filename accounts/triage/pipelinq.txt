@@ -1,2 +1,0 @@
-cloud/b-pipelinq-help-lead-owner-unassigned
-cloud/live-pipelinq-connection-audit-head
