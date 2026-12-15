@@ -1054,3 +1054,4 @@
 2026-12-15T06:15:26Z cb-7 end coordinator decided archival route QUESTION; ag back
 2026-12-15T06:20:55Z cb-8 start
 2026-12-15T06:24:03Z cb-8 end ci-common-e2e .github#1064 opened (shared upload-scanner); per-app e2e rows written
+2026-12-15T06:28:11Z cb-8 end merge-b verified 3, flagged 3
