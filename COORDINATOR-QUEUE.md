@@ -20128,3 +20128,4 @@ NOTE (main-green-integriq, cb-8, 2026-12-15T02:49:34Z) integriq main run 4935868
 - 2026-12-15T05:27:23Z b-filinq (cloud builder, routine trig_01YHgHPmG8SQ39WSN7wXhPfN) HALTED: no WORKER= in routine prompt; no unpushed work, no leases held
 - 2026-12-15T05:27:28Z b-pipelinq (routine trig_01YbeqmMeURJXJsLRZLWYQmW, acct3) HALTED (BUILDER-LANE.md HALT 13 Dec: no WORKER= in routine prompt; no unpushed work, no leases held, no work started; routine left enabled for its owner); pipelinq continues as pool lane build-pipelinq in accounts/LANES.tsv
 - 2026-12-15T05:30:18Z cov-pw-3 HALTED (routine trig_01FeGJGFR46Axtraen1keyHM; halt 13 Dec still in APP-LANE-START.md, no WORKER=; no unpushed work, no leases held; routine paused (enabled:false) by this run)
+- 2026-12-15T05:30Z or-unit-U13 HALTED: per UNIT-LANE.md halt (13 Dec 2026), no WORKER= in prompt; no unpushed work, no leases held [skip ci]
