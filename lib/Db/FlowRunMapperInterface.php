@@ -22,15 +22,13 @@ declare(strict_types=1);
 
 namespace OCA\OpenRegister\Db;
 
-use DateTime;
-use OCP\AppFramework\Db\Entity;
-
 /**
  * Every public method of FlowRunMapper. Callers depend on this interface, not on the class.
  */
 interface FlowRunMapperInterface extends
 	FlowRunWorkQueueInterface, FlowRunRetentionInterface, FlowRunActivityInterface,
-	FlowRunProgressWindowInterface, FlowRunActiveRunsInterface, FlowRunSubjectHistoryInterface
+	FlowRunProgressWindowInterface, FlowRunActiveRunsInterface, FlowRunSubjectHistoryInterface,
+	FlowRunLookupInterface, FlowRunWriterInterface
 {
 
 	/**
@@ -51,74 +49,6 @@ interface FlowRunMapperInterface extends
 		'triggered_by', 'run_as', 'credential_identity', 'trigger', 'organisation', 'error',
 		'resume_at', 'parent_run_uuid', 'correlation_key', 'created', 'updated',
 	];
-
-	/**
-	 * Update, announcing terminality.
-	 *
-	 * This is the ONE choke point every terminal status write passes — the
-	 * engine's persist, the worker's failure paths and the stale-run reaper
-	 * all land here — so the terminal event is dispatched from it rather
-	 * than from each of those sites, where a new failure path could forget
-	 * it. The event can therefore fire more than once for one run; its
-	 * listeners are idempotent by contract (see the event's docblock).
-	 *
-	 * Dispatched AFTER the row is persisted: a listener that reads the run
-	 * back must see the terminal status it was told about.
-	 *
-	 * @param FlowRun $entity The run to update.
-	 *
-	 * @return FlowRun The updated run.
-	 *
-	 * @spec openspec/specs/flow-tasks/spec.md#requirement-a-task-that-has-become-moot-is-terminated-not-orphaned
-	 */
-	public function update(Entity $entity): FlowRun;
-
-	/**
-	 * Find a run by its public uuid.
-	 *
-	 * @param string $uuid The run uuid.
-	 *
-	 * @return FlowRun The run.
-	 *
-	 * @throws \OCP\AppFramework\Db\DoesNotExistException When no such run exists.
-	 *
-	 * @spec openspec/specs/flow-runs/spec.md
-	 */
-	public function findByUuid(string $uuid): FlowRun;
-
-	/**
-	 * The suspended runs carrying a correlation key, capped at two.
-	 *
-	 * Two is all a fail-closed resolution needs (flow-approval-consolidation
-	 * design D-7): zero is "not found", one is the addressee, and a second
-	 * row already proves ambiguity, which refuses without caring whether a
-	 * third exists. Only SUSPENDED runs are consulted, on the
-	 * (status, correlation_key) index.
-	 *
-	 * @param string $correlationKey The business key.
-	 *
-	 * @return array<int, FlowRun> Zero, one or two suspended runs.
-	 *
-	 * @spec openspec/specs/flow-approval-consolidation/spec.md#requirement-the-signal-node-keeps-machine-to-machine-work-and-gains-a-correlation-key
-	 */
-	public function findSuspendedByCorrelationKey(string $correlationKey): array;
-
-	/**
-	 * Read one run FOR UPDATE — the critical section's lock.
-	 *
-	 * Must be called inside a transaction; the lock lives exactly as long as
-	 * that transaction. Everything FlowRunCommit writes is computed from the
-	 * row this returns, never from a value read before the lock was taken.
-	 *
-	 * @param string $uuid The run uuid.
-	 *
-	 * @return FlowRun The locked run.
-	 *
-	 * @throws \OCP\AppFramework\Db\DoesNotExistException When there is no such run.
-	 *
-	 * @spec openspec/specs/flow-parallel-streams/spec.md#requirement-a-marking-must-be-written-as-a-delta-never-as-a-whole-overwrite
-	 */
-	public function lockByUuid(string $uuid): FlowRun;
 
 	/**
 	 * List runs, newest first.
@@ -173,49 +103,6 @@ interface FlowRunMapperInterface extends
 	public function outcomeOf(FlowRun $run): string;
 
 	/**
-	 * Find one run by uuid, but only if this caller may see it.
-	 *
-	 * Returns null both when the run does not exist and when it exists but is
-	 * not the caller's, so the caller cannot distinguish the two — the absence
-	 * of a run and the absence of permission look identical from outside, which
-	 * is what stops the endpoint being a probe for which runs exist.
-	 *
-	 * @param string        $uuid   The run uuid.
-	 * @param FlowRunViewer $viewer The caller and the flows they own; a null requester is an administrator.
-	 *
-	 * @return FlowRun|null The run, or null when it does not exist or is not visible.
-	 *
-	 * @spec openspec/specs/flow-object-attribution/spec.md
-	 */
-	public function findByUuidVisibleTo(string $uuid, FlowRunViewer $viewer): ?FlowRun;
-
-	/**
-	 * Mark a running run as still alive.
-	 *
-	 * The stale reaper fails any run left `running` with an `updated` older than
-	 * its threshold, on the stated premise that "a pass that is still going has
-	 * touched its row far more recently than this". Nothing made that true:
-	 * `updated` was written once when the run entered `running` and not again
-	 * until it finished, so the reaper was not measuring liveness at all — it was
-	 * measuring how long the run had been going. Any walk longer than the
-	 * threshold was failed underneath a healthy executor, which then carried on
-	 * and completed. Measured on the dev instance at low load: a run started
-	 * 09:00:56 was marked abandoned 09:20:03 and went on to import every record.
-	 *
-	 * This is the write that makes the premise true. It is deliberately a narrow
-	 * UPDATE rather than an entity save: the executor holds a FlowRun loaded
-	 * before the walk, and persisting that would write back its whole stale row.
-	 *
-	 * @param string $uuid The run uuid.
-	 * @param DateTime $when The moment to record.
-	 *
-	 * @return boolean Whether a running row was updated.
-	 *
-	 * @spec openspec/specs/flow-stale-runs/spec.md
-	 */
-	public function touch(string $uuid, DateTime $when): bool;
-
-	/**
 	 * How many runs this flow has EVER had, terminal ones included.
 	 *
 	 * {@see hasActiveRun} answers a different question — whether a run is going
@@ -235,47 +122,4 @@ interface FlowRunMapperInterface extends
 	 */
 	public function countRunsForFlow(string $flowId): int;
 
-	/**
-	 * Pin every still-movable run of a flow that has no version yet.
-	 *
-	 * The upgrade path. Deliberately scoped to `flow_version IS NULL` so it is
-	 * idempotent — a second pass matches nothing — and to ACTIVE runs, so a
-	 * terminal run from before versioning keeps its null rather than being
-	 * told, retrospectively, that it executed version 1.
-	 *
-	 * @param string  $flowUuid The flow.
-	 * @param integer $version  The version to pin.
-	 *
-	 * @return integer The number of runs pinned.
-	 *
-	 * @spec openspec/specs/flow-definition-versioning/spec.md
-	 */
-	public function pinUnversionedActive(string $flowUuid, int $version): int;
-
-	/**
-	 * Insert through the mapper (QBMapper).
-	 *
-	 * @param FlowRun $entity The entity.
-	 *
-	 * @return FlowRun The stored entity.
-	 */
-	public function insert(Entity $entity): Entity;
-
-	/**
-	 * Delete through the mapper (QBMapper).
-	 *
-	 * @param FlowRun $entity The entity.
-	 *
-	 * @return FlowRun The stored entity.
-	 */
-	public function delete(Entity $entity): Entity;
-
-	/**
-	 * InsertOrUpdate through the mapper (QBMapper).
-	 *
-	 * @param FlowRun $entity The entity.
-	 *
-	 * @return FlowRun The stored entity.
-	 */
-	public function insertOrUpdate(Entity $entity): Entity;
 }//end interface

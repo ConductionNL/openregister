@@ -33,7 +33,7 @@ namespace OCA\OpenRegister\Service\Flow;
 
 use OCA\OpenRegister\Kernel\Contracts\ObjectRef;
 use OCA\OpenRegister\Db\FlowRun;
-use OCA\OpenRegister\Db\FlowRunMapperInterface;
+use OCA\OpenRegister\Db\FlowRunWriterInterface;
 use OCA\OpenRegister\Service\Rbac\ProcessRevealAuditInterface;
 use OCA\OpenRegister\Kernel\Contracts\Core\RevealingProcess;
 use Psr\Log\LoggerInterface;
@@ -70,12 +70,12 @@ class FlowRunAdvancer implements FlowRunAdvancerInterface {
 	/**
 	 * Constructor.
 	 *
-	 * @param FlowRunMapperInterface $mapper    Persists a run that cannot proceed.
+	 * @param FlowRunWriterInterface $mapper    Persists a run that cannot proceed.
 	 * @param FlowExecution          $execution Resolves the flow and its subject, executes the run and logs.
 	 * @param ProcessRevealAuditInterface|null $processAudit Records, once per pass, that the run revealed audited values.
 	 */
 	public function __construct(
-		private readonly FlowRunMapperInterface $mapper,
+		private readonly FlowRunWriterInterface $mapper,
 		FlowExecution $execution,
 		private readonly ?ProcessRevealAuditInterface $processAudit = null,
 	) {
