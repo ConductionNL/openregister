@@ -1194,3 +1194,4 @@
 2026-12-15T10:33:10Z cc-7 end main-green-integriq 3 integriq PRs + 4 shared .github PRs
 2026-12-15T10:33:31Z cc-7 end ci-common-e2e recheck, #1064 still open; run ends
 2026-12-15T10:34:58Z cc-1 start
+2026-12-15T11:17:50Z cc-1 end cov-pw-openregister-3 PR #16003 open (merge blocked)
