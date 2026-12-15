@@ -1152,3 +1152,4 @@
 2026-12-15T08:50:08Z cc-8 run end: ci-consolidate (lost race, 2b material on .github feature/app-workflow-sync-bootstrap), merge-c (7 verified, 4 parked), env-demo-shared-infra (workspace-demo#332, finished), main-green-filinq (filinq#2892)
 2026-12-15T08:55:52Z cc-4 start
 2026-12-15T08:57:19Z cc-4 end main-green-planninq waiting on planninq#1638/1639/1640/1645 merge, no new PR needed
+2026-12-15T08:57:42Z cc-4 idle (remaining free lanes are all waiting on coordinator merges or finished-state rechecks)
