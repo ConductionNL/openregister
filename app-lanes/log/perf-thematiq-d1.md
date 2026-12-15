@@ -76,3 +76,4 @@
 - 2026-12-14T10:25:51Z perf-thematiq-d1 CHECK run (pool cc-8): thematiq main 3f42dba1 -> 83acc28c (4 commits: conduction-new CSS, sign-in/notifications boards, e2e/vitest); no lib/ or appinfo change, nothing new per request. No PR. [skip ci]
 - 2026-12-15T13:25:27Z cc-8 CHECK: thematiq main 73d5acb6, since 83acc28c a Files-details injection on themed Files pages (TemplateResponse only, not the objects API); nothing to fix
 - 2026-12-15T16:23:36Z perf-thematiq-d1 (pool cb-8) CHECK: thematiq main unchanged at 73d5acb6 since cc-8 13:25Z; nothing new on the objects API path, no PR
+- 2026-12-15T19:39:21Z perf-thematiq-d1 (pool cb-8) CHECK: thematiq main 73d5acb6 -> bae7628f; lib/ changes: TokenSetLayers adds one getTokenSetMeta lookup for the full-bleed shell layer (themed page CSS build only), Settings/Admin publishes one more initial-state key (admin page only). Nothing on the generic GET / objects API path, no PR
