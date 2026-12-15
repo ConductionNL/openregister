@@ -21226,3 +21226,4 @@ QUESTION perf-read-n1/perf-create-n1 (perf-dossiq-n1, 2026-12-15T19:29:53Z): Ope
 - 2026-12-15T20:30:58Z merge-c1 NOTE (merge-b, pool ag-7) merged 0: queued + VERIFIED keepiq#2245. Other open merge-b PRs without VERIFIED at head keep their holds (keepiq#2243, launchpad#4397, portaliq#4586) or are dependabot (launchpad#3966).
 - 2026-12-15T20:29:08Z or-unit-U03 complexity: PR 16138 merged to feature/refactoring, files MagicSearchHandler.php FederationController.php, units above McCabe 5: 9 -> 1
 - 2026-12-15T20:30:44Z or-unit-U12 interfacing: PR 16140 file lib/Service/ExportService.php; units above 2 params 5 -> 4 (merged to feature/refactoring). NOTE: tests/Unit/Kernel/ConfigurationFileCallersPortsTest 'export office conversion' fails on feature/refactoring (ExportService ctor port)
+- 2026-12-15T20:32:27Z or-unit-U14 interfacing: PR 16141 file lib/Service/File/ImageRedactionService.php; units above 2 params 6 -> 3 (merged to feature/refactoring)
