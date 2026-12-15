@@ -1,1 +1,1 @@
-2026-12-15T08:33:44Z cb-8 5b blocked: ncvue schema (dev.131) refuses step type example-sets; opened nextcloud-vue#3581; waiting on a release with #3581+#3578
+2026-12-15T12:13:23Z ag-8 unblocked (dev.132 out); 5b needs SetupController contract work (sets[], dryRun, remove, name), NOTE in queue; nothing built

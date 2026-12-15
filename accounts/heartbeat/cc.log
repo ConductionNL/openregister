@@ -1224,3 +1224,10 @@
 2026-12-15T11:56:43Z cc-8 end main-green-larpinq +#1342 dialog mixin; run end
 2026-12-15T11:59:01Z cc-7 end merge-b VERIFIED 22 PRs, 5 conflicts cleared, 1 own red fixed
 2026-12-15T12:00:10Z cc-7 end main-green-decidiq phpmd sized (89 findings), no fix; run ends at ~50 min
+2026-12-15T12:02:54Z cc-5 start
+2026-12-15T12:03:28Z cc-5 end integriq-n1 no change, list exhausted
+2026-12-15T12:03:45Z cc-5 idle: remaining sonnet-eligible lanes are verification-only overflow (or-n1 through batch 27, live-n1 ran 12:00Z) or waiting; ending
+2026-12-15T12:09:58Z cc-6 start
+2026-12-15T12:10:57Z cc-6 end or-n1 verified #3582 #3579; open #2288 #1546 #2479
+2026-12-15T12:16:57Z cc-7 start
+2026-12-15T12:19:11Z cc-7 end merge-a VERIFIED openregister#16002; queue clear
