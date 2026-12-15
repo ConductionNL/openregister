@@ -44,3 +44,6 @@
 2026-12-15T07:19:31Z ag-1 start
 2026-12-15T07:19:30Z ag-7 end env-portal-pages-r3 portaliq#4599 queued
 2026-12-15T07:20:19Z ag-1 end cov-newman-6 blocked: no Nextcloud 34 available (proxy 403 on download.nextcloud.com, /opt/nextcloud-34 absent)
+2026-12-15T07:26:18Z ag-2 start
+2026-12-15T07:27:19Z ag-2 release cov-pw-learniq-2 (no NC stack), take cov-unit-learniq
+2026-12-15T07:26:40Z ag-7 end env-officeeu-files-build thematiq#3437 queued
