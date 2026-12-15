@@ -1407,3 +1407,4 @@
 2026-12-15T18:31:56Z cb-1 start
 2026-12-15T18:32:49Z cb-1 end main-green-portaliq waiting on #4620/#4621 merge
 2026-12-15T18:33:04Z cb-1 idle (or-n1 waits on openregister#16008, integriq-n1 waits, main-green-portaliq waits on #4620/#4621; coverage lanes blocked: no /opt/nextcloud-34 in this cb environment)
+2026-12-15T18:35:47Z cb-8 end unit-lane-u11-complexity PR 16089 merged (MagicSearchHandler 202 -> 133)
