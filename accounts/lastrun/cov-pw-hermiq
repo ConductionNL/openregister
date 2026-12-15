@@ -1,1 +1,1 @@
-2026-12-15T19:10:07Z cc-4 hermiq#2427 merged into feature/test-coverage: 5 skills-catalog authoring-form scenarios (skill-authoring-form.spec.ts), 2x green, 3 bundle mutations red. NEXT: skills-catalog save-as-skill modal prefill (Chat.vue), edit-then-accept in skill-self-improvement. Edit reachable by right-click row menu; stack notes as earlier (HERMIQ_E2E_ALLOW_SHARED_INSTANCE, 1259->1243 symlinks).
+2026-12-15T22:22:21Z cc-6 hermiq uncovered 995->985, 2 PRs merged, more dead-ref specs to move

@@ -1,1 +1,1 @@
-2026-12-15T15:58:02Z cc-2 +3 proctoring flag scenarios (learniq 6812555 into feature/test-coverage, mutation-checked)
+2026-12-15T20:43:45Z cb-1 +3 dashboard scenario anchors (learniq PR 3444 into feature/test-coverage, mutation-checked; stack built OK, People manage-list test red on sandbox)

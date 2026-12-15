@@ -1,1 +1,1 @@
-2026-12-15T19:29:53Z ag-8 block move blocked on OR slot proxy ignoring stopPropagation; QUESTION queued
+2026-12-15T22:31:20Z cc-7 PR openregister#16187 (proxy slot honours stopPropagation) MERGE PLEASE queued; block move waits on its merge

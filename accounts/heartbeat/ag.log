@@ -405,3 +405,89 @@
 2026-12-15T19:28:48Z ag-8 end perf-dossiq-n1 block-move file map logged
 2026-12-15T19:29:53Z ag-8 end perf-dossiq-n1 waiting on OR stopPropagation fix (QUESTION queued)
 2026-12-15T19:33:05Z ag-8 end unit-lane-u13-interfacing no PR (remaining hotspots are public legacy shims)
+2026-12-15T19:52:14Z ag-1 start
+2026-12-15T19:53:15Z ag-1 end movie-lane-mov nothing new
+2026-12-15T19:54:08Z ag-1 blocked: environment network refuses download.nextcloud.com (HTTP 403), Nextcloud 34 cannot be installed; no stack lane possible
+2026-12-15T19:55:49Z ag-6 start
+2026-12-15T19:56:11Z ag-6 idle: only candidates left need Nextcloud stack (env ag lacks download.nextcloud.com, see waiting/env-ag-nextcloud-download); main-green-decidiq waiting on merges
+2026-12-15T20:01:54Z ag-7 start
+2026-12-15T20:03:12Z ag-7 end coordinator 4 decisions, health unchanged
+2026-12-15T20:08:38Z ag-7 end merge-b VERIFIED 5
+2026-12-15T20:09:20Z ag-7 end perf-thematiq-d1 unchanged
+2026-12-15T20:09:20Z ag-8 start
+2026-12-15T20:19:48Z ag-1 start
+2026-12-15T20:19:32Z ag-7 end modularity-builder-b4 Y69 PR 16133 merged
+2026-12-15T20:33:03Z ag-1 end cov-newman-4 shillinq#3963 batch route fix + success-paths-27
+2026-12-15T20:21:35Z ag-7 end merge-a VERIFIED 2
+2026-12-15T20:22:52Z ag-7 end fix-hex-fade #1522 re-verified, waiting on merge
+2026-12-15T20:23:15Z ag-7 end env-green-thematiq-phpunit waiting on queued main run
+2026-12-15T20:26:45Z ag-7 end merge-c VERIFIED 2
+2026-12-15T20:28:35Z ag-7 end main-green-opencatalogi 4 PRs queued+verified
+2026-12-15T20:27:27Z ag-2 start
+2026-12-15T20:30:58Z ag-7 end merge-b keepiq#2245
+2026-12-15T20:35:55Z ag-2 end cov-pw-humaniq stack proven, existing CAO spec red locally (unseeded CAOs), no PR
+2026-12-15T20:35:21Z ag-7 end unit-lane-u11-complexity PR 16142
+2026-12-15T20:37:17Z ag-7 end unit-lane-u10-complexity PR 16145
+2026-12-15T20:37:43Z ag-3 start
+2026-12-15T20:56:20Z ag-3 end cov-pw-openregister-3 2 PRs merged (16158, 16159), 5 scenarios
+2026-12-15T20:39:03Z ag-7 end unit-lane-u01-size-service PR 16148
+2026-12-15T20:40:42Z ag-4 start
+2026-12-15T20:41:43Z ag-7 end unit-lane-u06-size-service PR 16150
+2026-12-15T20:42:48Z ag-8 end modularity-builder-b3 Y68 5 slices merged to feature/refactoring (#16135 #16139 #16144 #16147 #16152, -318 exposed lines), rest of Y68 left
+2026-12-15T20:44:59Z ag-7 end unit-lane-u02-size-other PR 16154
+2026-12-15T20:46:24Z ag-7 end unit-lane-u09-size-other PR 16155
+2026-12-15T20:46:42Z ag-7 run end (coordinator 4 decisions; merge-b/a/c VERIFIED 10 incl. main merged into integriq#4857 learniq#3420 versioniq#1098 keepiq#2245 design-system#1522; opencatalogi#3756-#3760 queued; openregister feature/refactoring #16133 #16142 #16145 #16148 #16150 #16154 #16155)
+2026-12-15T20:46:55Z ag-8 end thin-kernel-interfaces 1 interface merged into feature/refactoring (#16156 PropertySearchProfileInterface 28 -> 8); skipped constants-only SyncRecordStatusInterface, ThrottledSurfacesInterface; 97 left
+2026-12-15T20:48:04Z ag-5 start
+2026-12-15T20:48:54Z ag-5 end main-green-larpinq waiting on merges #1335-#1342
+2026-12-15T20:49:07Z ag-5 end main-green-keepiq waiting on merges (#2243-#2268)
+2026-12-15T20:53:37Z ag-4 end main-green-integriq waiting on merges #4857-#4863
+2026-12-15T20:58:13Z ag-4 end cov-newman-1 env installed only, no code
+2026-12-15T20:54:26Z ag-6 start
+2026-12-15T21:01:27Z ag-6 end main-green-keepiq keepiq#2270 opened
+2026-12-15T21:01:26Z ag-7 start
+2026-12-15T21:09:16Z ag-8 start
+2026-12-15T21:17:51Z ag-8 end modularity-builder-b6 Y78 merged PR 16164
+2026-12-15T21:19:50Z ag-1 start
+2026-12-15T21:23:39Z ag-7 end env-portal-pages-r3 portaliq#4629
+2026-12-15T21:24:24Z ag-8 end unit-lane-u05-frontend PR 16165 merged
+2026-12-15T21:24:53Z ag-7 end env-portal-pages-r3 (2) waiting on portaliq#4592 #4629
+2026-12-15T21:26:25Z ag-2 start
+2026-12-15T21:27:00Z ag-7 end build-portaliq portaliq#4615 +2 archived
+2026-12-15T21:27:00Z ag-7 end run: env-portal-pages-r3 (portaliq#4629, then waiting on #4592/#4629), build-portaliq (#4615 +2 archived)
+2026-12-15T21:47:08Z ag-2 end cov-pw-planninq +4 scenarios merged (planninq#1654-#1657), 3 blocked by sandbox/spec drift, logged
+2026-12-15T21:29:18Z ag-8 end build-keepiq nothing buildable (waits on keepiq#2269 and externals)
+2026-12-15T21:35:43Z ag-3 start
+2026-12-15T21:36:20Z ag-3 end build-learniq nothing buildable
+2026-12-15T21:50:46Z ag-3 end cov-pw-portaliq 2 thin scenarios strengthened, merged
+2026-12-15T21:40:01Z ag-8 end unit-lane-u03-complexity PR 16172 merged
+2026-12-15T21:43:13Z ag-8 end merge-c nothing new
+2026-12-15T21:41:01Z ag-4 start
+2026-12-15T21:41:38Z ag-4 end build-portaliq nothing buildable, gated
+2026-12-15T21:53:53Z ag-4 end cov-pw-shillinq-2 shillinq#3973 findAll fix + 3 dunning scenarios
+2026-12-15T21:43:57Z ag-8 end conduction-style-ncvue located X1 cause, no PR (needs render); run end
+2026-12-15T21:47:25Z ag-5 start
+2026-12-15T21:54:32Z ag-6 start
+2026-12-15T21:56:05Z ag-1 end cov-pw-larpinq 4 scenarios merged, uncovered 178->174
+2026-12-15T22:01:57Z ag-7 start
+2026-12-15T22:02:30Z ag-7 end coordinator no decisions due; health unchanged
+2026-12-15T22:04:19Z ag-6 end cov-pw-buildiq app-nav-entries 11 scenarios merged buildiq#2464
+2026-12-15T22:04:31Z ag-7 end merge-a VERIFIED openregister#16170
+2026-12-15T22:12:28Z ag-7 end merge-c VERIFIED 10, fixed shillinq#3973 phpcs
+2026-12-15T22:08:56Z ag-8 start
+2026-12-15T22:10:46Z ag-5 end cov-pw-pipelinq 2 scenarios merged (pipelinq#5298), gaps logged
+2026-12-15T22:15:23Z ag-8 end merge-b verified 1, updated portaliq#4564
+2026-12-15T22:18:24Z ag-8 end conduction-style-ncvue item 3 in nextcloud-vue#3593, lane done
+2026-12-15T22:19:13Z ag-8 end ci-common-e2e confirmed, done
+2026-12-15T22:19:49Z ag-1 start
+2026-12-15T22:20:36Z ag-1 end main-green-dossiq waiting on merges of open fix PRs
+2026-12-15T22:20:17Z ag-7 end branch-triage-or +10 delete-pending, 68 classified
+2026-12-15T22:20:36Z ag-8 end ci-common-newman confirmed, done
+2026-12-15T22:21:17Z ag-1 end movie-lane-mov nothing new
+2026-12-15T22:24:47Z ag-7 end main-green-stackiq stackiq#2774 MERGE PLEASE (PHPUnit red)
+2026-12-15T22:26:31Z ag-7 end merge-a VERIFIED nextcloud-vue#3593
+2026-12-15T22:27:27Z ag-2 start
+2026-12-15T22:27:43Z ag-2 end env-green-launchpad-frontend waiting on launchpad#4417 merge
+2026-12-15T22:28:09Z ag-8 end modularity-builder-b3 Y82 merged (#16185)
+2026-12-15T22:29:45Z ag-8 end modularity-builder-b5 Y84 merged (#16186)
+2026-12-15T22:31:46Z ag-8 end modularity-builder-b4 Y86 merged (#16188)

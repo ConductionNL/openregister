@@ -6,9 +6,10 @@
 st=${STATE_DIR:-$(cd "$(dirname "$0")/.." && pwd)}; cd $st || exit 1
 git fetch -q origin sig-pipeline/state && git merge -q --no-edit FETCH_HEAD >/dev/null 2>&1
 max=${1:-40}; n=0; log=$(mktemp); export NNR="$st/bin/no-new-red.sh"
-# Only refs that are still open, Ruben's and not draft: one search call instead of one view per queued ref.
-src() { comm -12 <(grep -E "^- 2026-12-1[3-9]T.*(MERGE PLEASE|VERIFIED)" COORDINATOR-QUEUE.md | grep -oE "\b[a-z-]+#[0-9]+" | sort -u) \
-  <(gh api --paginate -X GET search/issues -f q='is:pr is:open draft:false author:rubenvdlinde org:ConductionNL' -f per_page=100 --jq '.items[]|"\(.repository_url|split("/")|last)#\(.number)"' | sort -u); }
+queued() { grep -E "^- 2026-12-1[3-9]T.*(MERGE PLEASE|VERIFIED)" COORDINATOR-QUEUE.md | grep -oE "\b[a-z-]+#[0-9]+" | sort -u; }
+# Only refs that are still open, Ruben's and not draft, from one search call. The search API allows 30 calls a
+# minute for the whole account (every worker shares it); when it refuses, check every queued ref one by one.
+src() { open=$(gh api --paginate -X GET search/issues -f q='is:pr is:open draft:false author:rubenvdlinde org:ConductionNL' -f per_page=100 --jq '.items[]|"\(.repository_url|split("/")|last)#\(.number)"' 2>/dev/null | sort -u); if [ -n "$open" ]; then comm -12 <(queued) <(echo "$open"); else queued | tail -300; fi; }
 check() { ref=$1; log=$2; max=$3
   repo=${ref%#*}; num=${ref#*#}
   case "$repo" in zaakafhandelapp|softwarecatalogus|Softwarecatalogus) return;; esac
@@ -35,7 +36,7 @@ if [ "$m" -gt 0 ]; then
   echo "- $(date -u +%Y-%m-%dT%H:%M:%SZ) coordinator (pool merge) MERGED $(grep ^MERGED $log | awk '{printf "%s@%s ", $2, $3}')" >> COORDINATOR-QUEUE.md
   git add COORDINATOR-QUEUE.md && git commit -qm "chore(state): pool merge round
 
-Assisted-by: ClaudeCode:claude-opus-5-5"
+"
   for i in $(seq 1 60); do git fetch -q origin sig-pipeline/state; git merge -q --no-edit FETCH_HEAD >/dev/null 2>&1 || { sed -i '/^<<<<<<< /d;/^=======$/d;/^>>>>>>> /d' COORDINATOR-QUEUE.md; git add -A; git commit -qm "Merge sig-pipeline/state"; }; git push -q origin HEAD:sig-pipeline/state 2>/dev/null && break; done
 fi
 echo "merged $m, skipped $s"; grep ^skip $log | cut -d' ' -f3- | sort | uniq -c | sort -rn | head -5

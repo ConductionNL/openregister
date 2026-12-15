@@ -1,1 +1,1 @@
-2026-12-15T18:12:11Z ag-6 no completed code-quality run on stackiq main (all superseded/cancelled; run 49607862934 pending); cc-6 stackiq#2771 just marked ready; nothing to fix without a result
+2026-12-15T22:24:47Z ag-7 PHPUnit red fixed in stackiq#2774 (MERGE PLEASE); psalm/phpmd/eslint/format/hydra/newman/e2e reds of run 49625528245 still open for the next worker

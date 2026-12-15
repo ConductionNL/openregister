@@ -1,1 +1,1 @@
-2026-12-15T14:56:09Z ag-6 no Nextcloud stack possible: /opt/nextcloud-34 missing in this environment and download.nextcloud.com blocked by the agent proxy (403); nothing built
+2026-12-15T22:17:59Z jc-5 cov-pw-shillinq: shillinq#3975 + #3976 merged to feature/test-coverage (7 scenarios, 1 manifest sort fix); findings logged, lane fix-shillinq-default-sort added

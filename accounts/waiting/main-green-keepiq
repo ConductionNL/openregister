@@ -1,1 +1,1 @@
-2026-12-15T18:46:18Z keepiq#2259 still open (blocked, merge rule; rechecked cb-7); main now eda369b6 (17:43Z), its Code Quality run 49605870720 still pending
+2026-12-15T21:01:27Z keepiq#2270 open (PHPUnit fix, MERGE PLEASE); then main's next full run

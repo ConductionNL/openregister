@@ -1,1 +1,1 @@
-2026-12-15T14:57:23Z cc-3 1 scenario (woo-transparency::not-approved) in opencatalogi#3757, MERGE PLEASE (own merge refused); UI does not render on sqlite stack, only API scenarios verifiable
+2026-12-15T22:21:54Z cc-5 4 scenarios merged (#3766, #3767): mass-object-actions item-can-be-removed, already-published-counted, past-date-rejected, lock-applies-to-selection; each mutation-checked

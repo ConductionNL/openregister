@@ -1,1 +1,1 @@
-2026-12-15T17:57:32Z cc-7 X83 already done (#14719, pick.py window stale); Y05 1/2 #16078 merged to feature/refactoring, slice 2 left (ArchivalSettingsReaderInterface removal)
+2026-12-15T21:03:59Z cc-8 Y74 1/2 PR 16162 merged to feature/refactoring: ThrottledSurfaces literal + QualityAuditEvaluator to Compliance (Core exposed -200)

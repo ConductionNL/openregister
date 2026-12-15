@@ -1,1 +1,1 @@
-2026-12-15T18:49:42Z cc-8 no PR: relationCache.js flags are store-action signatures (register, schema, id, ...) called across components (wide caller change), DependenciesSection.vue already within bounds (stale pick)
+2026-12-15T21:24:24Z ag-8 PR 16165 merged to feature/refactoring: recordPdf.js, rules.js, listFilter.js to 0/0/0 (next frontend picks: draftsApi.js, migrationPacks.js, translations.js, dashboardPreload.js; picker's vue list is stale, rank by ratchet --full)

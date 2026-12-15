@@ -1,1 +1,1 @@
-2026-12-15T18:49:02Z cb-7 openregister#16049 (X61) merged into feature/refactoring (b1631579) with the decided 2 baseline edges + regenerated component definitions; 6 Compliance->Core edges on feature/refactoring flagged
+2026-12-15T21:07:06Z cc-8 Y75 1/2 PR 16163 merged to feature/refactoring: ExternalGrantLapseNotifierInterface to Kernel/Contracts/Core

@@ -1,1 +1,1 @@
-2026-12-15T14:56:58Z cb-2 planninq +3 scenarios (boards-index x2, portfolio-landing) merged into feature/test-coverage, mutation-checked; uncovered 147->144
+2026-12-15T21:47:08Z ag-2 4 planninq scenarios merged into feature/test-coverage (gate-19 uncovered 143->139); bulk-assign, member-delete, chips, backlog-drag left with reasons in app-lanes/log

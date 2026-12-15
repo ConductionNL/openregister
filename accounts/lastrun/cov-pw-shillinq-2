@@ -1,1 +1,1 @@
-2026-12-15T14:48:39Z ag-5 stack blocked, no work done
+2026-12-15T21:53:53Z ag-4 shillinq#3973 (fix main, MERGE PLEASE): findAll ObjectEntity bug broke Next run + daily job; 3 dunning scenarios covered (long-overdue starts at stage 1, override wins, paid drops out). Stack recipe: ENV-INSTALL.sh, ci-seed.sh from NC root (PLAYWRIGHT_BASE_URL, NC_ADMIN_USER/PASS=admin), PLAYWRIGHT_BROWSERS_PATH dir with chromium-1255 symlinks. Next: dunning scenarios needing the job itself (stage-1 fires day 0, stage-3 14-dagen-brief, templates) or VAT lists

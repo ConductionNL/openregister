@@ -1,1 +1,1 @@
-2026-12-15T18:57:35Z cc-7 PR 16104 merged to feature/refactoring: MagicSearchHandler new units over 2 params fixed (3 units); + U10 follow-up 16092
+2026-12-15T20:56:48Z cc-8 PR 16160 merged to feature/refactoring: MagicSearchHandler::metadataPathConditions 4 -> 2 params (NestedPathTarget)

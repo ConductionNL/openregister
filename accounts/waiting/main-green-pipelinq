@@ -1,1 +1,1 @@
-2026-12-15T17:42:38Z cc-2 recheck: main code-quality run 49543666842 (8d5c2fe4) still queued since 12:48Z; all reds have open PRs #5233-#5249; nothing new to fix
+2026-12-15T21:44:18Z cc-1 recheck: main runs 49543666842 queued since 12:48Z and 49605851812 pending since 17:43Z, main still bf2b8510; fix PRs 5233-5249, 5282-5284 open and unmerged, nothing new to fix

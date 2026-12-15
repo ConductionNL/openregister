@@ -1,1 +1,1 @@
-2026-12-15T15:27:27Z ag-2 env blocked: no /opt/nextcloud-34, download.nextcloud.com 403 (php lacks bcmath/gmp too); stack cannot be built
+2026-12-15T20:35:55Z ag-2 env-install ok, stack ok, no tests written

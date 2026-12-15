@@ -1,1 +1,1 @@
-2026-12-15T17:41:30Z waiting on coordinator merging open fix PRs (2876-2879, 2882, 2884); rest are design calls
+2026-12-15T21:49:41Z waiting on merge of filinq#2873 (bypass), then #2876-#2879 and #2898 (gate-57), and main's next code-quality run

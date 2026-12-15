@@ -1,1 +1,1 @@
-2026-12-15T18:37:23Z cb-8 no PR: same picks as 14:58Z (vue files within bounds); relationCache.js fetch/unlink/get(register, schema, id[, ref]) still needs a cross-component parameter-object change
+2026-12-15T20:52:06Z cc-8 no PR: picker's frontend picks are stale-baseline (already fixed on feature/refactoring); 0 frontend units >15 lines remain, see COORDINATOR-QUEUE

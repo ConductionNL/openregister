@@ -1,1 +1,1 @@
-2026-12-15T17:41:30Z ag-3 rechecked: no new main run since 12:45Z, open fix PRs unmerged, remaining reds are design calls (phpmd 97, gate-106, gate-57)
+2026-12-15T21:49:41Z cc-7 filinq#2898 opened (gate-57 orphaned write capabilities routed); main run 49605858167 red on gates 1/16/51/54/57/60/106, phpmd, format, E2E, Newman

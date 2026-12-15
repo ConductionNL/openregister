@@ -1,1 +1,1 @@
-2026-12-15T17:58:45Z fix PRs open (4370,4378-4401), waiting on coordinator merges
+2026-12-15T22:06:23Z main run 49631622908 (dbd4f104) still queued; ~20 fix PRs (4370-4417) await coordinator merge, their red PR runs predate the #4404 index fix; waiting on merges + main run
