@@ -21110,3 +21110,4 @@ MERGE PLEASE openregister#16008 (or-n1 #2288 header template)
 - 2026-12-15T18:41:51Z or-unit-U10 complexity (pool cc-8): PR 16094 PermissionHandler (ccn>5 lines 154 -> 0) and PR 16096 ImportHandler (133 -> 76), both merged into feature/refactoring
 - 2026-12-15T18:42:26Z cloud worker W1-p (routine trig_01DJJKN7erwJXiCbuC3nzcqY) HALTED per WORKER.md halt 13 Dec: no WORKER= in routine prompt; nothing unpushed, no leases held, no work started [skip ci]
 - 2026-12-15T18:45:12Z or-unit-U08 size-other (pool cc-8): PR 16099 ViewsController (lines in units >15: 52 -> 0), merged into feature/refactoring
+- 2026-12-15T18:49:43Z coordinator (pool merge) MERGED stackiq#2770@718fd2fa 
