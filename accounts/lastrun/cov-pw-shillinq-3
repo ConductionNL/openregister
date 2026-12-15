@@ -1,1 +1,1 @@
-2026-12-14T11:28:28Z cb-6 cb-6 cov-pw-shillinq-3: 2 PRs merged into feature/test-coverage (shillinq#3919 currency balances index+detail, #3920 CORE SEPA mandate via form), 2 scenarios tagged, both mutation-checked. FINDINGS for build-shillinq: API saves a B2B mandate with a consumer account and a du
+2026-12-15T01:54:46Z cb-2 no scenario covered: invoice Retention card not rendered (finding logged)
