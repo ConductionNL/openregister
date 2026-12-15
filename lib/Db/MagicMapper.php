@@ -55,6 +55,7 @@ use OCA\OpenRegister\Db\MagicMapper\BulkUpsertCommand;
 use OCA\OpenRegister\Db\MagicMapper\RbacAccessCall;
 use OCA\OpenRegister\Db\MagicMapper\RbacFilterCall;
 use OCA\OpenRegister\Db\MagicMapper\MagicReadTable;
+use OCA\OpenRegister\Db\MagicMapper\ReadPosture;
 use OCA\OpenRegister\Db\MagicMapper\StatisticsScope;
 use OCA\OpenRegister\Kernel\Contracts\ListQuery;
 use OCA\OpenRegister\Kernel\Contracts\PropertySearchProfileInterface;
@@ -5111,11 +5112,8 @@ class MagicMapper extends AbstractObjectMapper implements MagicMapperInterface, 
 		if ($_rbac === true || OrganisationContext::multitenancy(requested: $_multitenancy) === true) {
 			$this->searchHandler->applyAccessControlToQuery(
 				qb: $qb,
-				schema: $schema,
-				_rbac: $_rbac,
-				_multitenancy: $_multitenancy,
-				registerId: $register->getId(),
-				tableName: $lookup->tableName
+				table: new MagicReadTable(schema: $schema, registerId: $register->getId(), tableName: $lookup->tableName),
+				posture: new ReadPosture(rbac: $_rbac, multitenancy: $_multitenancy, multitenancyExplicit: false)
 			);
 		} else if ($this->rbacHandler !== null) {
 			// An administrator's read skips both filters, yet a scale that binds administrators still narrows it.
@@ -6381,11 +6379,8 @@ class MagicMapper extends AbstractObjectMapper implements MagicMapperInterface, 
 
 		$this->searchHandler->applyAccessControlToQuery(
 			qb: $accessQb,
-			schema: $hit->schema,
-			_rbac: $hit->rbac,
-			_multitenancy: $hit->multitenancy,
-			registerId: $hit->register?->getId(),
-			tableName: $hit->tableName
+			table: new MagicReadTable(schema: $hit->schema, registerId: $hit->register?->getId(), tableName: $hit->tableName),
+			posture: new ReadPosture(rbac: $hit->rbac, multitenancy: $hit->multitenancy, multitenancyExplicit: false)
 		);
 
 		$accessResult = $accessQb->executeQuery();
@@ -7611,11 +7606,8 @@ class MagicMapper extends AbstractObjectMapper implements MagicMapperInterface, 
 
 		$this->searchHandler->applyAccessControlToQuery(
 			qb: $qb,
-			schema: $schema,
-			_rbac: $_rbac,
-			_multitenancy: $_multitenancy,
-			registerId: $table['registerId'],
-			tableName: self::TABLE_PREFIX . $table['registerId'] . '_' . $table['schemaId']
+			table: new MagicReadTable(schema: $schema, registerId: $table['registerId'], tableName: self::TABLE_PREFIX . $table['registerId'] . '_' . $table['schemaId']),
+			posture: new ReadPosture(rbac: $_rbac, multitenancy: $_multitenancy, multitenancyExplicit: false)
 		);
 
 		return true;
@@ -11227,11 +11219,8 @@ class MagicMapper extends AbstractObjectMapper implements MagicMapperInterface, 
 
 				$this->searchHandler->applyAccessControlToQuery(
 					qb: $qb,
-					schema: $schema,
-					_rbac: true,
-					_multitenancy: true,
-					registerId: $registerId,
-					tableName: $tableName
+					table: new MagicReadTable(schema: $schema, registerId: $registerId, tableName: $tableName),
+					posture: new ReadPosture(rbac: true, multitenancy: true, multitenancyExplicit: false)
 				);
 
 				$result = $qb->executeQuery();

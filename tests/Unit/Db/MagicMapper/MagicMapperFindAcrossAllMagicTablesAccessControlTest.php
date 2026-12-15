@@ -35,6 +35,8 @@ declare(strict_types=1);
 namespace OCA\OpenRegister\Tests\Unit\Db\MagicMapper;
 
 use Doctrine\DBAL\Platforms\PostgreSQLPlatform;
+use OCA\OpenRegister\Db\MagicMapper\ReadPosture;
+use OCA\OpenRegister\Db\MagicMapper\MagicReadTable;
 use OCA\OpenRegister\Db\MagicMapper;
 use OCA\OpenRegister\Db\MagicMapper\MagicIdentifierFind;
 use OCA\OpenRegister\Db\MagicMapper\MagicMapperIdentity;
@@ -481,7 +483,10 @@ class MagicMapperFindAcrossAllMagicTablesAccessControlTest extends TestCase {
 
 		$searchHandler = $this->createMock(MagicSearchHandler::class);
 		$searchHandler->method('applyAccessControlToQuery')->willReturnCallback(
-			function (IQueryBuilder $qb, Schema $schema, bool $_rbac = true, bool $_multitenancy = true): void {
+			function (IQueryBuilder $qb, MagicReadTable $table, ReadPosture $posture): void {
+				$schema = $table->schema;
+				$_rbac = $posture->rbac;
+				$_multitenancy = $posture->multitenancy;
 				// Recorded for assertion; the fake DB driver (not this seam)
 				// decides allow/deny for this test — see makeQueryBuilder().
 				$this->accessControlCalls[] = [

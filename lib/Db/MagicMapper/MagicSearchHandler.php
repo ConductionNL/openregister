@@ -1301,38 +1301,28 @@ class MagicSearchHandler {
 	 * org filter for schemas that grant `public` read, and the RBAC filter then
 	 * grants the read — matching the list path exactly.
 	 *
-	 * @param IQueryBuilder $qb Query builder (must use FROM alias `t`).
-	 * @param Schema $schema Schema for access-control rules.
-	 * @param bool $_rbac Whether to apply RBAC filtering.
-	 * @param bool $_multitenancy Whether to apply multitenancy filtering.
-	 * @param int|null $registerId The register of the table being read, for shared master data.
-	 * @param string|null $tableName The bare magic table being read, so a `_status` column it could not be
-	 *                               given is left out of the draft predicate. Null keeps the predicate.
+	 * @param IQueryBuilder  $qb      Query builder (must use FROM alias `t`).
+	 * @param MagicReadTable $table   The schema for the access-control rules, the register of the table being
+	 *                                read (for shared master data) and the bare magic table, so a `_status`
+	 *                                column it could not be given is left out of the draft predicate.
+	 * @param ReadPosture    $posture Whether RBAC and multitenancy filtering apply; its multitenancyExplicit
+	 *                                is not read, a single-object read never asks for it explicitly.
 	 *
 	 * @return void
-	 *
-	 * @SuppressWarnings(PHPMD.BooleanArgumentFlag) Flags mirror the search-path posture.
 	 */
-	public function applyAccessControlToQuery(
-		IQueryBuilder $qb,
-		Schema $schema,
-		bool $_rbac = true,
-		bool $_multitenancy = true,
-		?int $registerId = null,
-		?string $tableName = null,
-	): void {
+	public function applyAccessControlToQuery(IQueryBuilder $qb, MagicReadTable $table, ReadPosture $posture): void {
 		// Mirror the list path: public schemas bypass multitenancy by default.
 		// No explicit multitenancy request exists on the single-object read path,
 		// so multitenancyExplicit is always false here.
 		$resolvedMultitenancy = $this->resolveMultitenancyFlag(
-			_multitenancy: $_multitenancy,
+			_multitenancy: $posture->multitenancy,
 			multitenancyExplicit: false,
-			schema: $schema
+			schema: $table->schema
 		);
 
 		$this->applyAccessControlFilters(
-			run: new TableFilterRun(qb: $qb, query: [], table: new MagicReadTable(schema: $schema, registerId: $registerId, tableName: $tableName)),
-			posture: new ReadPosture(rbac: $_rbac, multitenancy: $resolvedMultitenancy, multitenancyExplicit: false)
+			run: new TableFilterRun(qb: $qb, query: [], table: $table),
+			posture: new ReadPosture(rbac: $posture->rbac, multitenancy: $resolvedMultitenancy, multitenancyExplicit: false)
 		);
 	}//end applyAccessControlToQuery()
 
