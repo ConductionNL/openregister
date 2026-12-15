@@ -226,11 +226,10 @@ export default {
 		 */
 		orderedSchemas() {
 			return sortSchemas(
-				filterRows(
-					schemaStore.schemaList,
-					this.activeFilters,
-					schemaFilterValue,
-				),
+				filterRows(schemaStore.schemaList, {
+					filters: this.activeFilters,
+					read: schemaFilterValue,
+				}),
 				this.sortKey,
 				this.sortOrder,
 			)
