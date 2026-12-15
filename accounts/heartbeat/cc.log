@@ -1148,3 +1148,5 @@
 2026-12-15T08:48:54Z cc-3 start
 2026-12-15T08:49:41Z cc-3 end main-green-stackiq released unstarted (PRs still open)
 2026-12-15T08:49:57Z cc-3 idle (priority 10 lanes rechecked by others with no new input; stackiq waiting on PR merges; 50-band stack builds not started this short run)
+2026-12-15T08:50:08Z cc-8 end main-green-filinq filinq#2892
+2026-12-15T08:50:08Z cc-8 run end: ci-consolidate (lost race, 2b material on .github feature/app-workflow-sync-bootstrap), merge-c (7 verified, 4 parked), env-demo-shared-infra (workspace-demo#332, finished), main-green-filinq (filinq#2892)
