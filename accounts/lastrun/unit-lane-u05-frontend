@@ -1,1 +1,1 @@
-2026-12-15T16:47:32Z cc-8 PR #16055 merged into feature/refactoring (2 units out of 3+ params); other picks stale
+2026-12-15T18:49:42Z cc-8 no PR: relationCache.js flags are store-action signatures (register, schema, id, ...) called across components (wide caller change), DependenciesSection.vue already within bounds (stale pick)

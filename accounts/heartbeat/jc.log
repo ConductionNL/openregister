@@ -20,3 +20,12 @@
 2026-12-15T18:30:47Z jc-7 end unit-lane-u10-complexity PR 16084 merged
 2026-12-15T18:33:20Z jc-7 end unit-lane-u12-interfacing PR 16086 merged
 2026-12-15T18:35:51Z jc-7 end unit-lane-u14-interfacing PR 16090 merged
+2026-12-15T18:37:08Z jc-3 start
+2026-12-15T18:52:09Z jc-3 end cov-pw-keepiq keepiq#2266 merged to feature/test-coverage (2 scenarios); stack works in jc env, see lastrun note
+2026-12-15T18:37:50Z jc-7 end unit-lane-u01-size-service PR 16091 merged
+2026-12-15T18:40:53Z jc-7 end unit-lane-u07-size-service PR 16095 merged
+2026-12-15T18:41:49Z jc-7 end unit-lane-u13-interfacing released unstarted (run ending; candidates looked at: TransitionEngine::withAcceptedInputs needs objectData+inputs+submission, SchemaMapper::slugMatches carries a multitenancy flag next to its ListQuery: both need a small value object)
+2026-12-15T18:44:21Z jc-4 start
+2026-12-15T18:44:39Z jc-4 idle (band 10/20 lanes waiting <2h or done; band 50 lanes need the Nextcloud stack this env lacks)
+2026-12-15T18:52:44Z jc-3 start cov-pw-keepiq round 2
+2026-12-15T18:54:11Z jc-5 start
