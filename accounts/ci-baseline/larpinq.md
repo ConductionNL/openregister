@@ -29,3 +29,12 @@ Red jobs: Hydra Gates, check:schema-l10n, Newman, Playwright (Quality Report agg
 
 ## 2026-12-15T06:49:49Z cc-3 (read only, no code change)
 Open fix PRs, all CI still queued at 06:5xZ: #1332 (gate-7 idor), #1333 (schema-l10n), #1334 (settings foldout e2e). #1333's Hydra Gates is red only on gate-7 because the branch lacks #1332's commit; it clears once #1332 is merged into main and #1333 is updated. Left after these: Playwright perf/functional specs (need a local stack) and shared gate-22/53 (vendored schema behind). Waiting on CI and the coordinator's merges.
+
+## 2026-12-15T11:43:51Z cc-8 (main push run 49517476034, 8da19794, after #1332/#1334)
+Red: Hydra Gates (22, 46, 51, 53, 60, 101, 106, 122), check:schema-l10n (#1333 open), Newman (3 [budget] on OpenRegister object routes at the 300 ms push target, 0 functional), Playwright still running at 11:2xZ.
+New PRs, MERGE PLEASE, each passes its gate locally with the .github hydra-gates package:
+- #1335 gate-51: descriptions on 5 attendance properties + 4 new strings in all locales. STACKED ON #1333 (merge #1333 first).
+- #1336 gate-60: registerIcons(appIcons) explicit in main.js; the gate then found 3 manifest icons missing from icons.js (BankTransfer, CardAccountDetailsOutline, FormatListBulletedType: rendered blank), added. Vitest 933/933.
+- #1337 gate-46: 48 dangling anchors -> platform-baseline REQ-PLB-007, stubs' OpenRegister spec refs made prose, one @e2e to the living dashboard scenario.
+- #1338 gate-106: item/skill/event fragments name the base's larping_* slug.
+Left: 22/53 shared vendored schema; 101 and 122 are diff-scoped on the push diff (from #1332's change).
