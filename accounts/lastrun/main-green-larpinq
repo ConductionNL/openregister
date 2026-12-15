@@ -1,1 +1,1 @@
-2026-12-14T21:51:47Z cb-2 read ci-baseline/larpinq.md: remaining reds are decisions or 35-locale translation; no code change
+2026-12-15T02:23:17Z cb-7 gate-7 fixed in larpinq#1332; decision: schema l10n stays in parity, translation is next
