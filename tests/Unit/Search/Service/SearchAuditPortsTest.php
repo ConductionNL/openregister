@@ -26,6 +26,7 @@ use OCA\OpenRegister\Kernel\Contracts\Core\Audit\EventRecorderInterface;
 use OCA\OpenRegister\Kernel\Contracts\Core\ObjectAccessInterface;
 use OCA\OpenRegister\Kernel\Contracts\Core\PropertyAccessInterface;
 use OCA\OpenRegister\Search\Service\DashboardAuditReads;
+use OCA\OpenRegister\Search\Service\DashboardMappers;
 use OCA\OpenRegister\Search\Service\DashboardScope;
 use OCA\OpenRegister\Search\Service\GraphQL\GraphQLAccessServices;
 use OCA\OpenRegister\Search\Service\Quality\DedupOverrideAudit;
@@ -52,6 +53,7 @@ class SearchAuditPortsTest extends TestCase {
 	public function testTheSearchCallersTypeAgainstThePorts(): void {
 		$expected = [
 			DashboardAuditReads::class   => AuditReaderInterface::class,
+			DashboardMappers::class      => AuditReaderInterface::class,
 			GraphQLAccessServices::class => AuditReaderInterface::class,
 			DedupOverrideAudit::class    => EventRecorderInterface::class,
 		];

@@ -4850,7 +4850,7 @@ Search/Service/Quality/TextGroupFinder.php,,Search,,,,,Search
 Search/Service/Quality/TextGroups.php,,Search,,,,,Search
 Search/Service/Quality/NearDuplicateScope.php,,Search,,,,,Search
 Search/Service/Quality/ObjectTextSimilarity.php,,Search,,,,,Search
-Service/Quality/TextSignature.php,,Service,,,,,Core
+Service/Quality/TextSignature.php,,Service,,,,,Kernel
 Service/Quality/TextSignatureStore.php,,Service,,,,,Core
 BackgroundJob/PublishedDigestVerifyJob.php,,BackgroundJob,,,,,Files
 Db/CalendarLinkDuplicates.php,,Db,,,,,Integrations
