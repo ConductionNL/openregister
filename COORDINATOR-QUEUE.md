@@ -19968,3 +19968,4 @@ NOTE (main-green-integriq, cb-8, 2026-12-15T02:49:34Z) integriq main run 4935868
 - 2026-12-15T04:27:17Z b-integriq HALTED (BUILDER-LANE.md HALT 13 Dec: no WORKER=, no unpushed work, no leases held; routine trig_01FMYe3BQBkFypZD2ZqZZvQL paused by this run)
 - 2026-12-15T04:27:31Z dossiq-a3 HALTED
 - 2026-12-15T04:26:39Z b-pipelinq HALTED (BUILDER-LANE HALT 13 Dec: no WORKER=; no unpushed work, no leases held, no work started)
+- 2026-12-15T04:28:13Z b-larpinq HALTED (BUILDER-LANE.md HALT 13 Dec: no WORKER= in routine prompt, no unpushed work, no leases held; larpinq continues as pool lane build-larpinq in accounts/LANES.tsv)
