@@ -1353,30 +1353,8 @@ class ExportService implements ObjectExporterInterface, TablePdfRendererInterfac
 			return [];
 		}
 
-		$uuidToNameMap = [];
-
-		// Pre-seed name map from already-loaded objects (saves DB lookups for self-references).
-		foreach ($objects as $object) {
-			$uuid = $object->getUuid();
-			$name = $object->getName();
-			if ($uuid !== null && $name !== null) {
-				$uuidToNameMap[$uuid] = $name;
-			}
-		}
-
-		// Collect all UUIDs from relation columns across all objects.
-		$allUuids = [];
-		foreach ($objects as $object) {
-			$objectData = $object->getObject();
-			foreach ($nameColumns as $sourceProperty) {
-				$value = $objectData[$sourceProperty] ?? null;
-				if ($value === null) {
-					continue;
-				}
-
-				$this->collectUuids(value: $value, allUuids: $allUuids);
-			}
-		}
+		$uuidToNameMap = $this->namesOfLoadedObjects(objects: $objects);
+		$allUuids      = $this->relationUuids(objects: $objects, nameColumns: $nameColumns);
 
 		// Only resolve UUIDs not already in the pre-seeded map.
 		$uniqueUuids = array_unique($allUuids);
@@ -1389,6 +1367,49 @@ class ExportService implements ObjectExporterInterface, TablePdfRendererInterfac
 
 		return $uuidToNameMap;
 	}//end resolveUuidNameMap()
+
+	/**
+	 * Map the UUID of every already-loaded object to its name, so self-references need no lookup.
+	 *
+	 * @param ObjectEntity[] $objects The full set of exported objects.
+	 *
+	 * @return array<string, string> Map of UUID to name, for objects that have both.
+	 */
+	private function namesOfLoadedObjects(array $objects): array {
+		$names = [];
+		foreach ($objects as $object) {
+			$uuid = $object->getUuid();
+			$name = $object->getName();
+			if ($uuid !== null && $name !== null) {
+				$names[$uuid] = $name;
+			}
+		}
+
+		return $names;
+	}//end namesOfLoadedObjects()
+
+	/**
+	 * Collect every UUID referenced from the relation columns of the exported objects.
+	 *
+	 * @param ObjectEntity[] $objects     The full set of exported objects.
+	 * @param array          $nameColumns Map of column letter to source property name.
+	 *
+	 * @return string[] The referenced UUIDs, duplicates included.
+	 */
+	private function relationUuids(array $objects, array $nameColumns): array {
+		$allUuids = [];
+		foreach ($objects as $object) {
+			$objectData = $object->getObject();
+			foreach ($nameColumns as $sourceProperty) {
+				$value = $objectData[$sourceProperty] ?? null;
+				if ($value !== null) {
+					$this->collectUuids(value: $value, allUuids: $allUuids);
+				}
+			}
+		}
+
+		return $allUuids;
+	}//end relationUuids()
 
 	/**
 	 * The table of one section: its objects, columns and resolved relation names.
