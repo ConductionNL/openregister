@@ -1520,3 +1520,4 @@
 2026-12-15T21:47:47Z cc-8 end conduction-style-stackiq plan written (app-lanes/notes), no PR
 2026-12-15T21:49:00Z cc-3 start
 2026-12-15T21:49:41Z cc-7 end main-green-filinq filinq#2898 MERGE PLEASE (gate-57)
+2026-12-15T21:50:34Z cc-7 end conduction-style-ncvue scoped only (notes in lastrun), released for a full run
