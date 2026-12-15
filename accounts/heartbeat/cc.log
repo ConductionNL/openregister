@@ -1186,3 +1186,4 @@
 2026-12-15T10:11:14Z cc-6 end main-green-keepiq waiting on keepiq fix-PR merges
 2026-12-15T10:14:03Z cc-4 end cov-pw-dossiq-3 2 PRs merged to feature/test-coverage (one duplicate)
 2026-12-15T10:15:12Z cc-5 start cov-pw-integriq
+2026-12-15T10:15:19Z cc-5 end cov-pw-integriq released unstarted (session budget); NEXT per last log entry
