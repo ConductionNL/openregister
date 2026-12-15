@@ -371,3 +371,4 @@
 2026-12-15T18:21:12Z ag-1 idle: only 50-band lanes free; /opt/nextcloud-34 missing and download.nextcloud.com 403 via proxy, no stack possible
 2026-12-15T18:22:17Z ag-7 end env-green-thematiq-phpunit thematiq#3467 MERGE PLEASE, waiting on main run
 2026-12-15T18:22:48Z ag-7 end main-green-versioniq waiting on merges + queued main run
+2026-12-15T18:27:22Z ag-8 end perf-dossiq-n1 order recorded, no PR
