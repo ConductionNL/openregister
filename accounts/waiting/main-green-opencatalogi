@@ -1,1 +1,1 @@
-2026-12-15T20:28:35Z opencatalogi#3759 #3756 #3758 #3760 merge, then main's code-quality run
+2026-12-15T22:33:05Z waiting on main run 49643226593 (Newman, E2E, PHPUnit legs still running); only red so far is Hydra Gates maintainability-floor unit_complexity, open fix PRs 3760/3757/3680
