@@ -1,1 +1,1 @@
-2026-12-15T03:02:58Z PRs #3030 #3032 #3033 #3034 still open/blocked awaiting coordinator merge; after them phpmd (hundreds of CouplingBetweenObjects/StaticAccess hits, a refactor), PHPUnit legs, Newman and Hydra Gates remain red with no PR yet
+2026-12-15T05:34:35Z merge of decidiq#3042 (+#3030-3034) and the next full main run

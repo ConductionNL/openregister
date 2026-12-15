@@ -235,3 +235,6 @@ env-portal-data-r5	5	app-lanes/prompts/env-portal-data-r5.md	LANE=env-portal-dat
 env-commercial-ncvue	7	app-lanes/prompts/env-commercial-ncvue.md	LANE=env-commercial-ncvue	opus
 env-demo-stackiq-staff-groups	10	app-lanes/prompts/env-demo-stackiq-staff-groups.md	LANE=env-demo-stackiq-staff-groups	any
 fix-dossiq-forms-answers	10	app-lanes/prompts/fix-dossiq-forms-answers.md	LANE=fix-dossiq-forms-answers	any
+env-officeeu-polish-r2	5	app-lanes/prompts/env-officeeu-polish-r2.md	LANE=env-officeeu-polish-r2	opus
+env-officeeu-concept-r1	5	app-lanes/prompts/env-officeeu-concept-r1.md	LANE=env-officeeu-concept-r1	opus
+env-officeeu-files-build	5	app-lanes/prompts/env-officeeu-files-build.md	LANE=env-officeeu-files-build	opus
