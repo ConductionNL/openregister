@@ -138,6 +138,16 @@ class SchemaMapper extends QBMapper implements SchemaMapperInterface {
 	private const MAX_IN_LIST_SIZE = 1000;
 
 	/**
+	 * The warning recorded per dropped configuration key, by why it was dropped; unknown keys first.
+	 *
+	 * @var array<string, string>
+	 */
+	private const DROPPED_KEY_MESSAGES = [
+		'unknown' => 'The configuration key "%s" is not a declared x-openregister-* key and was dropped.',
+		'refused' => 'The value of configuration key "%s" was invalid, so it was dropped or only partly kept.',
+	];
+
+	/**
 	 * App configuration for multi-tenancy settings
 	 *
 	 * Used by MultiTenancyTrait to check multi-tenancy status.
@@ -1849,7 +1859,7 @@ class SchemaMapper extends QBMapper implements SchemaMapperInterface {
 			$rows[$id] = $row;
 		}
 
-		return $this->schemasInProbeOrder(probes: $probes, entities: $entities, rows: $rows);
+		return $this->schemasInProbeOrder(probes: $probes, found: [$entities, $rows]);
 	}//end cachedSchemasWithIds()
 
 	/**
@@ -1904,15 +1914,18 @@ class SchemaMapper extends QBMapper implements SchemaMapperInterface {
 	/**
 	 * The schemas in the probe's row order: a kept entity as is, a row hydrated and kept; a row gone is left out.
 	 *
-	 * @param list<array<string, mixed>>                     $probes   The probe rows.
-	 * @param array<int|string, Schema>                      $entities The entities the row cache kept.
-	 * @param array<int|string, array<string, mixed>|null> $rows     The rows, null where none was found.
+	 * @param list<array<string, mixed>> $probes The probe rows.
+	 * @param array                      $found  The entities the row cache kept, and the rows (null where none was found),
+	 *                                           as cachedEntitiesAndRows() pairs them.
+	 *
+	 * @phpstan-param array{0: array<int|string, Schema>, 1: array<int|string, array<string, mixed>|null>} $found
 	 *
 	 * @return array<int|string, Schema>
 	 *
 	 * @spec openspec/changes/object-write-sub-500ms/tasks.md
 	 */
-	private function schemasInProbeOrder(array $probes, array $entities, array $rows): array {
+	private function schemasInProbeOrder(array $probes, array $found): array {
+		[$entities, $rows] = $found;
 		$schemas = [];
 		foreach ($probes as $probe) {
 			$id = $probe['id'];
@@ -2747,7 +2760,7 @@ class SchemaMapper extends QBMapper implements SchemaMapperInterface {
 
 		$this->warnUnknownAnnotationKeys(slug: $slug, unknown: $unknown);
 		$this->warnRefusedConfigurationKeys(slug: $slug, refused: $refused);
-		$this->recordDroppedConfigurationKeys(schema: $schema, unknown: $unknown, refused: $refused);
+		$this->recordDroppedConfigurationKeys(schema: $schema, dropped: ['unknown' => $unknown, 'refused' => $refused]);
 	}//end logDroppedAnnotationKeys()
 
 	/**
@@ -2803,29 +2816,24 @@ class SchemaMapper extends QBMapper implements SchemaMapperInterface {
 	 * An import answered 'Import successful' with no warning while a key it sent
 	 * was dropped or only partly kept; only the log said so (openregister#3985).
 	 *
-	 * @param Schema       $schema  Schema being saved.
-	 * @param list<string> $unknown The undeclared x-openregister-* keys that were dropped.
-	 * @param list<string> $refused The known keys whose value was dropped or only partly kept.
+	 * @param Schema                                            $schema  Schema being saved.
+	 * @param array{unknown: list<string>, refused: list<string>} $dropped The undeclared x-openregister-* keys that were
+	 *                                                                     dropped, and the known keys whose value was
+	 *                                                                     dropped or only partly kept.
 	 *
 	 * @return void
 	 *
 	 * @spec openspec/specs/annotation-validation-surfacing/spec.md#requirement-a-dropped-configuration-key-is-named-in-the-warnings-of-a-save-and-an-import
 	 */
-	private function recordDroppedConfigurationKeys(Schema $schema, array $unknown, array $refused): void {
-		foreach ($unknown as $key) {
-			$this->discarded?->record(
-				family: 'configuration',
-				schema: $schema,
-				errors: [['message' => sprintf('The configuration key "%s" is not a declared x-openregister-* key and was dropped.', $key)]]
-			);
-		}
-
-		foreach ($refused as $key) {
-			$this->discarded?->record(
-				family: 'configuration',
-				schema: $schema,
-				errors: [['message' => sprintf('The value of configuration key "%s" was invalid, so it was dropped or only partly kept.', $key)]]
-			);
+	private function recordDroppedConfigurationKeys(Schema $schema, array $dropped): void {
+		foreach (self::DROPPED_KEY_MESSAGES as $kind => $template) {
+			foreach ($dropped[$kind] as $key) {
+				$this->discarded?->record(
+					family: 'configuration',
+					schema: $schema,
+					errors: [['message' => sprintf($template, $key)]]
+				);
+			}
 		}
 	}//end recordDroppedConfigurationKeys()
 
