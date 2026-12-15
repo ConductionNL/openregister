@@ -216,3 +216,4 @@
 2026-12-15T12:48:11Z ag-5 end or-d1 no new work; remaining lanes blocked/leased
 2026-12-15T12:52:00Z ag-8 end branch-triage-rest planninq superseded; run end
 2026-12-15T12:55:45Z ag-6 start
+2026-12-15T13:16:58Z ag-6 end main-green-stackiq phpmd red measured (113 structural), PRs awaiting merge; no pushable fix
