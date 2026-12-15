@@ -42,6 +42,8 @@ use RuntimeException;
 
 /**
  * @covers \OCA\OpenRegister\Service\Observability\RequestAlertEvaluator
+ * @uses \OCA\OpenRegister\Service\Observability\AdministratorAlerter
+ * @uses \OCA\OpenRegister\Service\Observability\RequestAlert
  */
 final class RequestAlertEvaluatorTest extends TestCase {
 

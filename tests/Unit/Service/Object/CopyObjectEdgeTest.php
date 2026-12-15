@@ -58,6 +58,10 @@ use RuntimeException;
  * @uses   \OCA\OpenRegister\Contract\SavePolicy
  * @uses \OCA\OpenRegister\Service\Object\ObjectCopyLinks
  * @uses \OCA\OpenRegister\AppInfo\ClassAliasMap
+ * @uses \OCA\OpenRegister\Contract\BulkBatchDefaults
+ * @uses \OCA\OpenRegister\Contract\BulkSaveOptions
+ * @uses \OCA\OpenRegister\Contract\ObjectSelection
+ * @uses \OCA\OpenRegister\Contract\SearchOptions
  */
 class CopyObjectEdgeTest extends TestCase {
 
