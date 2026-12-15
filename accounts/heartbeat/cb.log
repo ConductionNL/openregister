@@ -1014,3 +1014,4 @@
 2026-12-15T04:56:29Z cb-8 end env-portal-tickets-r3 portaliq#4590 + pipelinq heads updated
 2026-12-15T05:00:01Z cb-5 start
 2026-12-15T05:06:54Z cb-6 start
+2026-12-15T05:07:18Z cb-6 idle (free sonnet lanes need repos outside session scope; openregister lanes or-n1/or-d1/main-green-openregister have no new work)
