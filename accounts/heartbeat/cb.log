@@ -1444,6 +1444,7 @@
 2026-12-15T19:42:55Z cb-8 end main-green-filinq waiting on #2873 + queued run
 2026-12-15T19:43:19Z cb-8 end movie-lane-mov nothing new
 2026-12-15T19:43:47Z cb-8 end main-green-pipelinq runs still queued
+2026-12-15T20:10:46Z cb-2 end cov-pw-pipelinq 8 product-catalog scenarios merged (pipelinq#5277 #5278 #5280)
 2026-12-15T19:45:54Z cb-3 start
 2026-12-15T19:53:54Z cb-3 end cov-newman-1 two newman depth collections merged (#16117 #16121); #16004 MERGE PLEASE queued
 2026-12-15T19:48:19Z cb-7 end modularity-builder-b5 Y66 6 slices merged (#16106-#16114)
@@ -1462,3 +1463,4 @@
 2026-12-15T19:59:47Z cb-5 start
 2026-12-15T20:09:31Z cb-5 end cov-pw-openregister-2 no test added (referenceType not UI-reachable; launchpad/workspace-demo lanes out of session repo scope)
 2026-12-15T20:06:52Z cb-6 start
+2026-12-15T20:12:02Z cb-1 end cov-pw-integriq +2 rule-editor-ui scenarios on integriq feature/test-coverage
