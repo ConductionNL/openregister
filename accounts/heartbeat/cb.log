@@ -1103,3 +1103,4 @@
 2026-12-15T07:59:46Z cb-5 start
 2026-12-15T08:01:24Z cb-5 end main-green-openregister PR #15987 Newman double-load fix
 2026-12-15T08:01:31Z cb-5 pick or-d1
+2026-12-15T08:01:42Z cb-5 end or-d1 no new work; remaining free lanes live in repos outside this session's scope
