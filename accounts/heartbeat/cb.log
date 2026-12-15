@@ -1095,3 +1095,4 @@
 2026-12-15T07:41:26Z cb-2 end build-openregister nothing buildable; run ends, pool lanes all report empty scope
 2026-12-15T07:46:00Z cb-3 start
 2026-12-15T07:49:33Z cb-8 end env-keepiq-share-sender dialog built @0e15ae5
+2026-12-15T07:50:18Z cb-8 end env-officeeu-files-build waiting (needs render/measure)
