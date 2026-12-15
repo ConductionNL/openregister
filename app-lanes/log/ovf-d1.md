@@ -139,3 +139,4 @@
 2026-12-15T15:00:19Z OVERFLOW (ovf-d1, pool cb-5): nothing free (issues/ and decisions unchanged since cb-3 14:46Z). No PR. Lease released.
 2026-12-15T15:10:20Z OVERFLOW (ovf-d1, pool cc-6): nothing free (issue batches worked/verified on main, decisions and pw-local-4 items done, unchanged since cb-5 15:00Z). No PR. Lease released.
 2026-12-15T15:17:27Z OVERFLOW (ovf-d1, pool cc-7): nothing free (issues/ and decisions unchanged since cc-6 15:10Z). No PR. Lease released.
+2026-12-15T15:41:31Z OVERFLOW (ovf-d1, pool ag-4): nothing free (issues/ and decisions unchanged since cc-7 15:17Z). No PR. Lease released.
