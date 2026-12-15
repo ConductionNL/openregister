@@ -49,8 +49,8 @@ class RecentLensLookupCallSitesTest extends TestCase {
 	 * @var array<string, array<int, string>>
 	 */
 	private const OPENED = [
-		// grantedOnThisRecord is foundForShow's grant fallback: the same person opening the record.
-		'lib/Controller/ObjectsController.php' => ['foundForShow', 'grantedOnThisRecord'],
+		// rowWithoutRules is grantedOnThisRecord's read, foundForShow's grant fallback: the same person opening the record.
+		'lib/Controller/ObjectsController.php' => ['foundForShow', 'rowWithoutRules'],
 		'lib/Controller/TmloController.php' => ['exportSingle'],
 		'lib/Controller/ObjectShareLinkController.php' => ['show'],
 		// pdfDownload is show's download step (split out in #15218).

@@ -61,6 +61,8 @@ use OCA\OpenRegister\Service\Archival\DestructionListRepository;
 use OCA\OpenRegister\Service\Archival\DestructionListRepositoryInterface;
 use OCA\OpenRegister\Service\Archival\DestructionReviewReminderInterface;
 use OCA\OpenRegister\Service\Archival\DestructionReviewService;
+use OCA\OpenRegister\Service\Archival\DestructionReviewEntriesInterface;
+use OCA\OpenRegister\Service\Archival\DestructionReviewRecordingInterface;
 use OCA\OpenRegister\Service\Archival\DestructionReviewServiceInterface;
 use OCA\OpenRegister\Service\Archival\DestructionService;
 use OCA\OpenRegister\Service\Archival\DestructionServiceInterface;
@@ -245,6 +247,8 @@ final class ComplianceServiceBindings {
 		ErasureRunnerInterface::class                  => ErasureRunner::class,
 		CorrectionServiceInterface::class              => CorrectionService::class,
 		DestructionListRepositoryInterface::class      => DestructionListRepository::class,
+		DestructionReviewEntriesInterface::class       => DestructionReviewService::class,
+		DestructionReviewRecordingInterface::class     => DestructionReviewService::class,
 		DestructionReviewServiceInterface::class       => DestructionReviewService::class,
 		DestructionReviewReminderInterface::class      => DestructionReviewService::class,
 		LegalHoldServiceInterface::class               => LegalHoldService::class,

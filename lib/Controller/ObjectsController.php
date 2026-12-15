@@ -398,24 +398,7 @@ class ObjectsController extends Controller implements
 			return null;
 		}
 
-		$registerIdScope = null;
-		if (is_numeric($show->resolved['register']) === true) {
-			$registerIdScope = (int)$show->resolved['register'];
-		}
-
-		try {
-			$magicMapper = $this->container->get(\OCA\OpenRegister\Db\MagicMapperInterface::class);
-			$context = $magicMapper->findAcrossAllSources(
-				identifier: $show->id,
-				includeDeleted: true,
-				_rbac: $read->scoped,
-				_multitenancy: $read->scoped,
-				registerIdScope: $registerIdScope
-			);
-		} catch (\Throwable $e) {
-			return null;
-		}
-
+		$context = $this->trashedContext(show: $show, read: $read);
 		$deleted = ($context['object'] ?? null);
 		if (($deleted instanceof ObjectEntity) === false || $deleted->isSoftDeleted() === false) {
 			return null;
@@ -426,6 +409,35 @@ class ObjectsController extends Controller implements
 			schema: ($context['schema'] ?? null)
 		);
 	}//end deletedRefusal()
+
+	/**
+	 * The object asked for, looked up across every source with deleted rows
+	 * included, under the caller's own posture and the register in the URL.
+	 *
+	 * @param ObjectShow        $show The identifier and the register named in the URL.
+	 * @param ObjectReadOptions $read The caller's own RBAC and tenancy posture.
+	 *
+	 * @return array<string, mixed> The lookup context, or an empty array when it cannot be read.
+	 */
+	private function trashedContext(ObjectShow $show, ObjectReadOptions $read): array {
+		$registerIdScope = null;
+		if (is_numeric($show->resolved['register']) === true) {
+			$registerIdScope = (int)$show->resolved['register'];
+		}
+
+		try {
+			$magicMapper = $this->container->get(\OCA\OpenRegister\Db\MagicMapperInterface::class);
+			return $magicMapper->findAcrossAllSources(
+				identifier: $show->id,
+				includeDeleted: true,
+				_rbac: $read->scoped,
+				_multitenancy: $read->scoped,
+				registerIdScope: $registerIdScope
+			);
+		} catch (\Throwable $e) {
+			return [];
+		}
+	}//end trashedContext()
 
 	/**
 	 * Check if the current user is in the admin group.
@@ -3704,24 +3716,11 @@ class ObjectsController extends Controller implements
 	 */
 	private function grantedOnThisRecord(ObjectShow $show, ObjectReadOptions $read): ?ObjectEntity {
 		$schema = ($show->resolved['schemaEntity'] ?? null);
-		if (($schema instanceof Schema) === false
-			|| (\OCA\OpenRegister\Service\Rbac\BreakGlassDeclaration::fromSchema(schema: $schema) === null
-			&& $this->relationshipGrantsDeclared() === false)
-		) {
+		if (($schema instanceof Schema) === false || $this->recordGrantsDeclared(schema: $schema) === false) {
 			return null;
 		}
 
-		try {
-			$row = $this->objectService->find(
-				id: $show->id,
-				options: new ObjectFindOptions(register: $show->path[0], schema: $show->path[1], extend: $read->extend, render: false),
-				_rbac: false,
-				_multitenancy: true
-			);
-		} catch (DoesNotExistException $e) {
-			return null;
-		}
-
+		$row = $this->rowWithoutRules(show: $show, read: $read);
 		if ($row === null) {
 			return null;
 		}
@@ -3736,6 +3735,43 @@ class ObjectsController extends Controller implements
 
 		return null;
 	}//end grantedOnThisRecord()
+
+	/**
+	 * Whether a grant on the record itself can apply: the schema declares
+	 * break glass, or some relationship schema declares relationship grants.
+	 * Without either there is no second query.
+	 *
+	 * @param Schema $schema The schema of the object asked for.
+	 *
+	 * @return bool True when a record grant is declared.
+	 *
+	 * @SuppressWarnings(PHPMD.StaticAccess) BreakGlassDeclaration is a stateless helper over its arguments; there is nothing to inject.
+	 */
+	private function recordGrantsDeclared(Schema $schema): bool {
+		return \OCA\OpenRegister\Service\Rbac\BreakGlassDeclaration::fromSchema(schema: $schema) !== null
+			|| $this->relationshipGrantsDeclared() === true;
+	}//end recordGrantsDeclared()
+
+	/**
+	 * The object read again inside the caller's organisations, without the rules.
+	 *
+	 * @param ObjectShow        $show The object asked for.
+	 * @param ObjectReadOptions $read The caller's render options.
+	 *
+	 * @return ObjectEntity|null The row, or null when it does not exist.
+	 */
+	private function rowWithoutRules(ObjectShow $show, ObjectReadOptions $read): ?ObjectEntity {
+		try {
+			return $this->objectService->find(
+				id: $show->id,
+				options: new ObjectFindOptions(register: $show->path[0], schema: $show->path[1], extend: $read->extend, render: false),
+				_rbac: false,
+				_multitenancy: true
+			);
+		} catch (DoesNotExistException $e) {
+			return null;
+		}
+	}//end rowWithoutRules()
 
 	/**
 	 * Whether some schema declares relationship grants; false when the resolver is unavailable.
