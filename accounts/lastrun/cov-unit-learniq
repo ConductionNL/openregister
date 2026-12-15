@@ -1,1 +1,1 @@
-2026-12-15T05:30:08Z ag-1 learniq#3432 (SignUpWrite, SigningKeyChange tests, mutation-checked) merged into feature/test-coverage; EnrolmentForecastRun and EdciCredentialSource are property-only DTOs, no behaviour to test; ParticipantSitePages already tested
+2026-12-15T06:33:22Z ag-1 learniq#3434 merged to feature/test-coverage: PaperQuery + RowValues tests (9 cases, mutation-checked); remaining untested are mostly DTOs/contract bindings
