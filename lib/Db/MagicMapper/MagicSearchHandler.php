@@ -849,7 +849,7 @@ class MagicSearchHandler {
 		}
 
 		$column = 't.' . $this->quoteIdentifier(name: $this->sanitizeColumnName(name: $parent), isPostgres: $this->isPostgresPlatform());
-		$hidden = $this->rootScopeHiddenParents(column: $column, query: $query, tableSearch: $tableSearch);
+		$hidden = $this->rootScopeHiddenParents(scope: new HierarchyParentScope(column: $column, tableSearch: $tableSearch), query: $query);
 		$this->addRootScope(qb: $qb, column: $column, hidden: $hidden);
 
 		return $hidden;
@@ -862,25 +862,24 @@ class MagicSearchHandler {
 	 * answer depends on the table, the access context and the caller. A failed
 	 * read is not memoised and hides nothing.
 	 *
-	 * @param string               $column      The quoted parent column.
-	 * @param array<string, mixed> $query       The page's query.
-	 * @param TableSearch          $tableSearch The table read.
+	 * @param HierarchyParentScope $scope The quoted parent column and the table read.
+	 * @param array<string, mixed> $query The page's query.
 	 *
 	 * @return array<int, string> The hidden parent uuids.
 	 *
 	 * @spec openspec/changes/records-tree-view/specs/saved-search-views/spec.md#requirement-a-record-under-an-unreadable-parent-stays-visible
 	 */
-	private function rootScopeHiddenParents(string $column, array $query, TableSearch $tableSearch): array {
+	private function rootScopeHiddenParents(HierarchyParentScope $scope, array $query): array {
 		$context = array_intersect_key($query, array_flip(self::CHILD_COUNT_CONTEXT));
 		$keyed   = $context;
 		ksort($keyed);
-		$memoKey = json_encode([$tableSearch->tableName, $column, $keyed, $this->rbacHandler->getCurrentUserId()]);
+		$memoKey = json_encode([$scope->tableSearch->tableName, $scope->column, $keyed, $this->rbacHandler->getCurrentUserId()]);
 		$memoised = $this->memoisedHiddenParents(memoKey: $memoKey);
 		if ($memoised !== null) {
 			return $memoised;
 		}
 
-		$hidden = $this->readHiddenParents(column: $column, context: $context, tableSearch: $tableSearch);
+		$hidden = $this->readHiddenParents(scope: $scope, context: $context);
 		if ($memoKey !== false && $hidden !== null) {
 			$this->hiddenParentsMemo = ['key' => $memoKey, 'hidden' => $hidden];
 		}
@@ -906,27 +905,18 @@ class MagicSearchHandler {
 	/**
 	 * The readable records whose parent the caller may not read; null when they could not be read.
 	 *
-	 * @param string               $column      The quoted parent column.
-	 * @param array<string, mixed> $context     The access context of the query.
-	 * @param TableSearch          $tableSearch The table being searched.
+	 * @param HierarchyParentScope $scope   The quoted parent column and the table being searched.
+	 * @param array<string, mixed> $context The access context of the query.
 	 *
 	 * @return array<int, mixed>|null The hidden parents, or null on a failed read (logged).
 	 */
-	private function readHiddenParents(string $column, array $context, TableSearch $tableSearch): ?array {
+	private function readHiddenParents(HierarchyParentScope $scope, array $context): ?array {
 		try {
-			return $this->hiddenParentsOf(
-				column: $column,
-				query: $context,
-				table: new MagicReadTable(
-					schema: $tableSearch->table->schema,
-					registerId: $tableSearch->table->register->getId(),
-					tableName: $tableSearch->tableName
-				)
-			);
+			return $this->hiddenParentsOf(scope: $scope, query: $context);
 		} catch (\Throwable $e) {
 			$this->logger->warning(
 				message: '[MagicSearchHandler] Hidden parents could not be read; the root page holds only records without a parent',
-				context: ['file' => __FILE__, 'line' => __LINE__, 'table' => $tableSearch->tableName, 'exception' => $e->getMessage()]
+				context: ['file' => __FILE__, 'line' => __LINE__, 'table' => $scope->tableSearch->tableName, 'exception' => $e->getMessage()]
 			);
 			return null;
 		}
@@ -958,17 +948,16 @@ class MagicSearchHandler {
 	 * Two reads on the list's access path: the distinct parents the readable
 	 * records point at, then which of those are themselves readable.
 	 *
-	 * @param string               $column The quoted parent column, `t.`-prefixed.
-	 * @param array<string, mixed> $query  The access and lifecycle parameters.
-	 * @param MagicReadTable       $table  The table.
+	 * @param HierarchyParentScope $scope The quoted parent column and the table.
+	 * @param array<string, mixed> $query The access and lifecycle parameters.
 	 *
 	 * @return array<int, string> The hidden parent uuids.
 	 */
-	private function hiddenParentsOf(string $column, array $query, MagicReadTable $table): array {
-		$named = $this->buildFilteredQuery(query: $query, table: $table);
-		$named->select($named->createFunction($column . ' AS parent_uuid'))
-			->andWhere($named->expr()->isNotNull($named->createFunction($column)))
-			->groupBy($named->createFunction($column));
+	private function hiddenParentsOf(HierarchyParentScope $scope, array $query): array {
+		$named = $this->buildFilteredQuery(query: $query, table: $scope->readTable());
+		$named->select($named->createFunction($scope->column . ' AS parent_uuid'))
+			->andWhere($named->expr()->isNotNull($named->createFunction($scope->column)))
+			->groupBy($named->createFunction($scope->column));
 		$referenced = self::uuidSet(result: $named->executeQuery(), column: 'parent_uuid');
 		if ($referenced === []) {
 			return [];
@@ -976,7 +965,7 @@ class MagicSearchHandler {
 
 		$readable = $this->readableAmong(
 			uuids: array_map('strval', array_keys($referenced)),
-			scoped: fn (): IQueryBuilder => $this->buildFilteredQuery(query: $query, table: $table)
+			scoped: fn (): IQueryBuilder => $this->buildFilteredQuery(query: $query, table: $scope->readTable())
 		);
 
 		return array_values(array_map('strval', array_keys(array_diff_key($referenced, $readable))));
