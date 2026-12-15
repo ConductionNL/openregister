@@ -1,1 +1,1 @@
-2026-12-15T21:56:36Z cc-8 PR 16180 merged to feature/refactoring: OrganisationService, KvkMockRegister, GraphQLRequestGuard 7->0 units above McCabe 5
+2026-12-15T23:31:10Z jc-7 PR 16231 merged to feature/refactoring: MagicMapper::pairsWithRows McCabe 10 -> 5
