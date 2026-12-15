@@ -1291,6 +1291,7 @@
 2026-12-15T14:39:24Z cb-2 end main-green-integriq waiting on merge of integriq#4857-4862
 2026-12-15T14:40:06Z cb-2 end movie-lane-mov nothing new
 2026-12-15T14:39:30Z cb-7 end env-keepiq-share-sender keepiq#2260, finished
+2026-12-15T14:56:58Z cb-2 end cov-pw-planninq +3 scenarios planninq
 2026-12-15T14:40:26Z cb-7 end merge-a nothing new
 2026-12-15T14:46:04Z cb-3 start
 2026-12-15T14:46:55Z cb-3 end ovf-d1 nothing free
