@@ -1534,3 +1534,4 @@
 2026-12-15T22:43:37Z cb-7 end main-green-decidiq Quorum analysis noted; run ends
 2026-12-15T22:45:58Z cb-3 start
 2026-12-15T22:46:32Z cb-3 end branch-triage-or kernel-contract decision logged
+2026-12-15T22:59:04Z cb-3 end cov-pw-openregister-3 no scenarios covered, findings logged
