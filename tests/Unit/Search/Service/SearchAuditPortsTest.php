@@ -1,7 +1,7 @@
 <?php
 
 /**
- * Search reaches the audit trail through Core's audit role ports, which Core's own map binds.
+ * Search reaches the audit trail and the GraphQL access checks through Core's ports, which Core's own maps bind.
  *
  * SPDX-License-Identifier: EUPL-1.2
  * SPDX-FileCopyrightText: 2026 Conduction B.V.
@@ -23,10 +23,15 @@ use OCA\OpenRegister\Db\ObjectEntity;
 use OCA\OpenRegister\Db\DbRegistrar;
 use OCA\OpenRegister\Kernel\Contracts\Core\Audit\AuditReaderInterface;
 use OCA\OpenRegister\Kernel\Contracts\Core\Audit\EventRecorderInterface;
+use OCA\OpenRegister\Kernel\Contracts\Core\ObjectAccessInterface;
+use OCA\OpenRegister\Kernel\Contracts\Core\PropertyAccessInterface;
 use OCA\OpenRegister\Search\Service\DashboardAuditReads;
 use OCA\OpenRegister\Search\Service\DashboardScope;
 use OCA\OpenRegister\Search\Service\GraphQL\GraphQLAccessServices;
 use OCA\OpenRegister\Search\Service\Quality\DedupOverrideAudit;
+use OCA\OpenRegister\Service\CoreServiceBindings;
+use OCA\OpenRegister\Service\Object\PermissionHandler;
+use OCA\OpenRegister\Service\PropertyRbacHandler;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\NullLogger;
 use ReflectionClass;
@@ -81,4 +86,24 @@ class SearchAuditPortsTest extends TestCase {
 		$audit = new DedupOverrideAudit(auditTrailMapper: $recorder, logger: new NullLogger());
 		$audit->auditTrailMapper->recordObjectEvent(event: new ObjectAuditEvent(object: new ObjectEntity(), action: 'dedup.override'));
 	}//end testTheOverrideAuditTakesTheEventPortAlone()
+	public function testTheGraphQLAccessServicesHoldCoresAccessPorts(): void {
+		$this->assertSame(PermissionHandler::class, CoreServiceBindings::BINDINGS[ObjectAccessInterface::class] ?? null);
+		$this->assertSame(PropertyRbacHandler::class, CoreServiceBindings::BINDINGS[PropertyAccessInterface::class] ?? null);
+
+		$types = [];
+		foreach ((new ReflectionClass(GraphQLAccessServices::class))->getConstructor()?->getParameters() ?? [] as $parameter) {
+			$type = $parameter->getType();
+			$this->assertInstanceOf(ReflectionNamedType::class, $type);
+			$types[$parameter->getName()] = $type->getName();
+		}
+
+		$this->assertSame(
+			[
+				'permissionHandler' => ObjectAccessInterface::class,
+				'propertyRbac'      => PropertyAccessInterface::class,
+				'auditTrailMapper'  => AuditReaderInterface::class,
+			],
+			$types
+		);
+	}//end testTheGraphQLAccessServicesHoldCoresAccessPorts()
 }//end class
