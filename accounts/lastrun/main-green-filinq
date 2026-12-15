@@ -1,1 +1,1 @@
-2026-12-15T02:28:43Z cb-8 filinq#2887 eslint+5 jest goldens, #2888 7 vitest, #2889 PHPUnit PHP8.4 closure name: MERGE PLEASE; left phpmd 97 design findings, Newman [budget] only (cause 3), Hydra/format have open PRs #2876-2879/#2882, Playwright pending
+2026-12-15T04:39:39Z cb-7 filinq#2890 phpmd 97->78 (mechanical), MERGE PLEASE; 78 structural left
