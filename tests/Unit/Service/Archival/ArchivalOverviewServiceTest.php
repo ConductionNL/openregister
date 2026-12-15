@@ -29,7 +29,7 @@ use OCA\OpenRegister\Service\Archival\DestructionReviewService;
 use OCA\OpenRegister\Service\Archival\SelectielijstImportService;
 use OCA\OpenRegister\Service\Edepot\TransferRecordService;
 use OCA\OpenRegister\Service\RetentionService;
-use OCA\OpenRegister\Service\Settings\ArchivalSettingsReaderInterface;
+use OCA\OpenRegister\Kernel\Contracts\Compliance\ArchivalSettingsInterface;
 use OCP\IL10N;
 use OCP\IUser;
 use OCP\IUserManager;
@@ -47,7 +47,7 @@ class ArchivalOverviewServiceTest extends TestCase {
 
 	private SelectielijstImportService&MockObject $selectielijst;
 
-	private ArchivalSettingsReaderInterface&MockObject $settings;
+	private ArchivalSettingsInterface&MockObject $settings;
 
 	private DestructionListCreator&MockObject $creator;
 
@@ -60,7 +60,7 @@ class ArchivalOverviewServiceTest extends TestCase {
 		$this->retention = $this->createMock(RetentionService::class);
 		$this->transfers = $this->createMock(TransferRecordService::class);
 		$this->selectielijst = $this->createMock(SelectielijstImportService::class);
-		$this->settings = $this->createMock(ArchivalSettingsReaderInterface::class);
+		$this->settings = $this->createMock(ArchivalSettingsInterface::class);
 		$this->creator = $this->createMock(DestructionListCreator::class);
 
 		$pieter = $this->createMock(IUser::class);

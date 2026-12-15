@@ -20,7 +20,7 @@ final class SelectielijstControllerFactory {
 	 *
 	 * @param IRequest $request Constructor argument.
 	 * @param SelectielijstImportServiceInterface $selectielijst Constructor argument.
-	 * @param ArchivalSettingsReaderInterface $settingsHandler Constructor argument.
+	 * @param ArchivalSettingsInterface $settingsHandler Constructor argument.
 	 * @param ControllerSession $session Constructor argument.
 	 *
 	 * @return array<int, mixed>
@@ -28,7 +28,7 @@ final class SelectielijstControllerFactory {
 	public static function args(
 		\OCP\IRequest $request,
 		\OCA\OpenRegister\Service\Archival\SelectielijstImportServiceInterface $selectielijst,
-		\OCA\OpenRegister\Service\Settings\ArchivalSettingsReaderInterface $settingsHandler,
+		\OCA\OpenRegister\Kernel\Contracts\Compliance\ArchivalSettingsInterface $settingsHandler,
 		\OCA\OpenRegister\Controller\Support\ControllerSession $session,
 	): array {
 		return [
