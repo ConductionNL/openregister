@@ -121,11 +121,11 @@ class ImportHandlerSchemaVersioningWiringTest extends TestCase {
 			)
 		);
 
-		$seeder = $this->createMock(\OCA\OpenRegister\Service\Archival\SelectionListSeeder::class);
+		$seeder = $this->createMock(\OCA\OpenRegister\Kernel\Contracts\Compliance\SelectionListSeedingInterface::class);
 		$container = $this->createMock(ContainerInterface::class);
 		$container->method('get')->willReturnCallback(
 			static function (string $id) use ($seeder): object {
-				if ($id === \OCA\OpenRegister\Service\Archival\SelectionListSeeder::class) {
+				if ($id === \OCA\OpenRegister\Kernel\Contracts\Compliance\SelectionListSeedingInterface::class) {
 					return $seeder;
 				}
 

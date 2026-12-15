@@ -673,6 +673,7 @@ final class CoreServiceBindings {
 		SurvivorshipResolverInterface::class => SurvivorshipResolver::class,
 		TrustTierResolverInterface::class => TrustTierResolver::class,
 		TenantLifecycleServiceInterface::class => TenantLifecycleService::class,
+		TenantTransitionsInterface::class => TenantLifecycleService::class,
 		TenantLogRedactorInterface::class => TenantLogRedactor::class,
 		UrnServiceInterface::class => UrnService::class,
 		FileVectorizationStrategyInterface::class => FileVectorizationStrategy::class,
