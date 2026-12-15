@@ -601,7 +601,7 @@ Controller/Support/RenderedObjectUuids.php,54,Controller,Service,Service/Control
 Controller/Support/RetentionControllerServices.php,11,Controller,Compliance,Compliance/Controller/Support/RetentionControllerServices.php,0,,Compliance
 Controller/Support/RetentionDomain.php,16,Controller,Compliance,Compliance/Controller/Support/RetentionDomain.php,0,,Compliance
 Controller/Support/RetentionMappers.php,14,Controller,Compliance,Compliance/Controller/Support/RetentionMappers.php,0,,Compliance
-Controller/Support/RetentionPlatform.php,14,Controller,Compliance,Compliance/Controller/Support/RetentionPlatform.php,0,,Core
+Controller/Support/RetentionPlatform.php,14,Controller,Compliance,Compliance/Controller/Support/RetentionPlatform.php,0,,Kernel
 Controller/Support/RulesControllerServices.php,12,Controller,Flows,Flows/Controller/Support/RulesControllerServices.php,0,,Processes
 Controller/Support/RulesDomain.php,16,Controller,Flows,Flows/Controller/Support/RulesDomain.php,0,,Processes
 Controller/Support/RulesMappers.php,12,Controller,Flows,Flows/Controller/Support/RulesMappers.php,0,,Processes
@@ -4507,7 +4507,6 @@ Service/SchemaObjectTally.php,,Service,,,,,Core
 Service/SchemaProperty.php,,Service,,,,,Core
 Service/SchemaSplitRun.php,,Service,,,,,Configuration
 Service/SchemaTeardownGuard.php,,Service,,,,,Compliance
-Service/SchemaTeardownInterface.php,,Service,,,,,Core
 Service/SchemaTeardownOverride.php,,Service,,,,,Kernel
 Service/SearchMeasurement.php,,Service,,,,,Core
 Service/SearchPeriod.php,,Service,,,,,Compliance
@@ -4534,7 +4533,7 @@ Service/SkosNodeReader.php,,Service,,,,,Configuration
 Service/SourceLanguageLookup.php,,Service,,,,,Core
 Service/StoredEvent.php,,Service,,,,,Integrations
 Service/StoredTask.php,,Service,,,,,Processes
-Service/TableDeletionOptions.php,,Service,,,,,Core
+Service/TableDeletionOptions.php,,Service,,,,,Kernel
 Service/TableDeletionRun.php,,Service,,,,,Compliance
 Service/TableObjectRef.php,,Service,,,,,Compliance
 Service/TalkLinkServiceInterface.php,,Service,,,,,Integrations
