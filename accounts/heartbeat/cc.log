@@ -1418,3 +1418,15 @@
 2026-12-15T18:10:13Z cc-5 end cov-pw-openregister-2 openregister#16079 merged (note markdown escaping spec, mutation-checked)
 2026-12-15T18:09:51Z cc-6 start
 2026-12-15T18:11:19Z cc-6 end main-green-stackiq #2771 ready for review, no further fix available
+2026-12-15T18:16:46Z cc-7 start
+2026-12-15T18:19:40Z cc-7 end integriq-n1 OVERFLOW openregister#16080 MERGE PLEASE
+2026-12-15T18:22:54Z cc-7 end main-green-humaniq humaniq#1571 MERGE PLEASE
+2026-12-15T18:24:06Z cc-8 start
+2026-12-15T18:24:42Z cc-8 end ovf-n1 nothing free, waiting file written
+2026-12-15T18:25:19Z cc-8 end integriq-n1 nothing free
+2026-12-15T18:34:52Z cc-1 start
+2026-12-15T18:35:25Z cc-7 end unit-lane-u10-complexity PRs 16083 16085 16088 merged
+2026-12-15T18:35:56Z cc-1 end integriq-n1 no workable slice (already landed / externally blocked)
+2026-12-15T18:41:53Z cc-2 start
+2026-12-15T18:41:51Z cc-8 end unit-lane-u10-complexity PRs 16094 16096 merged
+2026-12-15T18:42:58Z cc-8 end perf-dossiq-n1 guard map completed (2 check rows), no PR

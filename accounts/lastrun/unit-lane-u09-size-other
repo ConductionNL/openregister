@@ -1,1 +1,1 @@
-2026-12-15T14:43:01Z cc-8 PR 16037 merged to feature/refactoring: DocumentProcessingHandler units above 15 lines 286 -> 206 code lines
+2026-12-15T18:28:32Z jc-7 PR 16081 merged to feature/refactoring: FederationController write-target units under 15 lines

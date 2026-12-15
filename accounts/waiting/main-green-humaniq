@@ -1,1 +1,1 @@
-2026-12-15T16:10:40Z waits on humaniq#1565 #1566 #1567 merge (checks clean, blocked on coordinator merge), then main's next run
+2026-12-15T18:22:54Z waits on humaniq#1568-#1571 merge, then main's next full run (49608223543 still queued)
