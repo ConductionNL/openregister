@@ -637,8 +637,8 @@ class OrganisationService implements OrganisationServiceInterface, DefaultOrgani
 	 * @return Organisation|null The active organisation or null.
 	 */
 	private function activeOrganisationOfUser(string $userId, ?array $preloadedOrgs): ?Organisation {
-		$memo = $this->activeOrganisations[$userId] ?? null;
-		if ($memo !== null && (time() - $memo[1]) < self::MEMO_SECONDS) {
+		$memo = $this->freshMemo(userId: $userId);
+		if ($memo !== null) {
 			return $memo[0];
 		}
 
@@ -650,6 +650,18 @@ class OrganisationService implements OrganisationServiceInterface, DefaultOrgani
 		}
 
 		// Cache miss or expired - fetch from database.
+		return $this->loadActiveOrganisation(userId: $userId, preloadedOrgs: $preloadedOrgs);
+	}//end activeOrganisationOfUser()
+
+	/**
+	 * A user's active organisation from the database, cached in the session when there is one.
+	 *
+	 * @param string     $userId        The user.
+	 * @param array|null $preloadedOrgs Pre-loaded organisations to avoid extra queries.
+	 *
+	 * @return Organisation|null The active organisation or null.
+	 */
+	private function loadActiveOrganisation(string $userId, ?array $preloadedOrgs): ?Organisation {
 		$organisation = $this->fetchActiveOrganisationFromDatabase(userId: $userId, preloadedOrgs: $preloadedOrgs);
 
 		// Cache the result if we have an organisation.
@@ -658,7 +670,23 @@ class OrganisationService implements OrganisationServiceInterface, DefaultOrgani
 		}
 
 		return $organisation;
-	}//end activeOrganisationOfUser()
+	}//end loadActiveOrganisation()
+
+	/**
+	 * The request memo of a user's active organisation, while it is younger than MEMO_SECONDS.
+	 *
+	 * @param string $userId The user.
+	 *
+	 * @return array{0: Organisation|null, 1: int}|null The memo (organisation, time), or null when absent or stale.
+	 */
+	private function freshMemo(string $userId): ?array {
+		$memo = $this->activeOrganisations[$userId] ?? null;
+		if ($memo === null || (time() - $memo[1]) >= self::MEMO_SECONDS) {
+			return null;
+		}
+
+		return $memo;
+	}//end freshMemo()
 
 	/**
 	 * The user's active organisation from the session cache, when it is there and not expired.
@@ -707,14 +735,27 @@ class OrganisationService implements OrganisationServiceInterface, DefaultOrgani
 			$organisation = null;
 		}
 
-		if ($organisation !== null && $organisation->isActive() === false) {
-			$organisation = null;
-		}
+		$organisation = self::activeOrNull(organisation: $organisation);
 
 		$this->contextOrganisations[$uuid] = $organisation;
 
 		return $organisation;
 	}//end findContextOrganisation()
+
+	/**
+	 * The organisation when it is active, else null.
+	 *
+	 * @param Organisation|null $organisation The organisation, or null.
+	 *
+	 * @return Organisation|null
+	 */
+	private static function activeOrNull(?Organisation $organisation): ?Organisation {
+		if ($organisation === null || $organisation->isActive() === false) {
+			return null;
+		}
+
+		return $organisation;
+	}//end activeOrNull()
 
 	/**
 	 * Set the active organisation for the current user
@@ -994,13 +1035,22 @@ class OrganisationService implements OrganisationServiceInterface, DefaultOrgani
 			return;
 		}
 
-		$user = $this->getCurrentUser();
-		if ($user !== null && $this->users->groupManager->isAdmin($user->getUID()) === true) {
+		if ($this->callerIsAdmin() === true) {
 			return;
 		}
 
 		throw new OrganisationSlugConflictException(slug: (string)$slug);
 	}//end refuseReservedSlug()
+
+	/**
+	 * Whether the signed-in caller is an administrator.
+	 *
+	 * @return bool
+	 */
+	private function callerIsAdmin(): bool {
+		$user = $this->getCurrentUser();
+		return $user !== null && $this->users->groupManager->isAdmin($user->getUID()) === true;
+	}//end callerIsAdmin()
 
 	/**
 	 * Generate a URL-friendly slug from a name
