@@ -1,1 +1,1 @@
-2026-12-15T17:35:10Z cc-8 X76 BUILD: PR 16073 merged into feature/refactoring (thin ConfigurationServiceRegistrar over ConfigurationServiceFactories; exposed lines -420 on the base measure); X76 has nothing left
+2026-12-15T19:48:19Z cb-7 Y66 6 slices merged to feature/refactoring (#16106 #16107 #16108 #16111 #16112 #16114); left SchemaGenerator rbac, ViewMapper, RecordedQueuedJob, ViewAlert

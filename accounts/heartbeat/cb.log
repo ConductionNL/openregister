@@ -1441,3 +1441,16 @@
 2026-12-15T19:40:32Z cb-8 end unit-lane-u12-interfacing no PR, compat shims noted
 2026-12-15T19:41:53Z cb-8 end main-green-buildiq waiting on #2442 bypass merge
 2026-12-15T19:42:24Z cb-8 end main-green-shillinq waiting on queued run 49613233317
+2026-12-15T19:42:55Z cb-8 end main-green-filinq waiting on #2873 + queued run
+2026-12-15T19:43:19Z cb-8 end movie-lane-mov nothing new
+2026-12-15T19:43:47Z cb-8 end main-green-pipelinq runs still queued
+2026-12-15T19:45:54Z cb-3 start
+2026-12-15T19:53:54Z cb-3 end cov-newman-1 two newman depth collections merged (#16117 #16121); #16004 MERGE PLEASE queued
+2026-12-15T19:48:19Z cb-7 end modularity-builder-b5 Y66 6 slices merged (#16106-#16114)
+2026-12-15T19:48:32Z cb-7 start modularity-builder-b2
+2026-12-15T19:49:08Z cb-8 end modularity-builder-b1 Y05 2/2 #16116 merged
+2026-12-15T19:51:08Z cb-8 end unit-lane-u14-interfacing #16119 merged
+2026-12-15T19:52:17Z cb-7 end modularity-builder-b2 Y67 #16118 #16122 merged; run end
+2026-12-15T19:52:51Z cb-4 start
+2026-12-15T19:53:09Z cb-8 end unit-lane-u01-size-service #16123 merged
+2026-12-15T19:53:47Z cb-8 lost race for unit-lane-u06-size-service (cc-8 held it since 19:52Z); restored cc-8's lease

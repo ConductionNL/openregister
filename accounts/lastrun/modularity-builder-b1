@@ -1,1 +1,1 @@
-2026-12-15T17:57:32Z cc-7 X83 already done (#14719, pick.py window stale); Y05 1/2 #16078 merged to feature/refactoring, slice 2 left (ArchivalSettingsReaderInterface removal)
+2026-12-15T19:49:08Z cb-8 Y05 2/2 #16116 merged to feature/refactoring (ArchivalSettingsReaderInterface alias removed; one more exposed file gone); Y05 left: nothing
