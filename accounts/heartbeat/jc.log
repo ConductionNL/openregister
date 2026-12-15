@@ -91,3 +91,7 @@
 2026-12-15T21:34:24Z jc-6 end cov-pw-stackiq 3 scenarios, stackiq#2772 merged
 2026-12-15T21:37:09Z jc-3 start
 2026-12-15T21:38:11Z jc-3 end main-green-planninq waiting (no fixable item)
+2026-12-15T21:44:22Z jc-4 start
+2026-12-15T21:45:51Z jc-8 end main-green-learniq #3449 MERGE PLEASE, #3448 VERIFIED; run end
+2026-12-15T21:45:46Z jc-4 end no-lane: only 50-band coverage lanes free for sonnet; ran ENV-INSTALL.sh (php 8.4.28, NC34, gitleaks ok; apt errors, nginx.conf missing, playwright install failed but /opt/pw-browsers/chromium exists); stack build for cov lane not started this run
+2026-12-15T21:53:40Z jc-8 end conduction-style-zuiddrecht thematiq#3479 MERGE PLEASE; run end
