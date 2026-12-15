@@ -3,10 +3,10 @@
 /**
  * Object Source Error Middleware
  *
- * Maps a {@see DbalObjectSourceException} thrown anywhere in a request against
- * an object-source-backed schema (find, list, count) onto the HTTP status the
- * failure semantics spec requires: 503 when the external database is
- * unreachable, 502 when it returned an upstream error — never a bare 500.
+ * Maps an external-database failure (ExternalDatabaseFailureInterface) thrown
+ * anywhere in a request against an object-source-backed schema (find, list,
+ * count) onto the HTTP status the failure semantics spec requires: 503 when
+ * the external database is unreachable, 502 when it returned an upstream error — never a bare 500.
  * Every other exception is rethrown untouched so existing error handling is
  * unaffected.
  *
@@ -30,8 +30,7 @@ declare(strict_types=1);
 namespace OCA\OpenRegister\Middleware;
 
 use Exception;
-use OCA\OpenRegister\Service\ObjectSource\DbalObjectSourceException;
-use OCA\OpenRegister\Service\ObjectSource\DbalWriteException;
+use OCA\OpenRegister\Kernel\Contracts\Core\ExternalDatabaseFailureInterface;
 use OCP\AppFramework\Controller;
 use OCP\AppFramework\Http\JSONResponse;
 use OCP\AppFramework\Http\Response;
@@ -57,7 +56,7 @@ class ObjectSourceErrorMiddleware extends Middleware {
 	}//end __construct()
 
 	/**
-	 * Map DbalObjectSourceException onto its declared HTTP status.
+	 * Map an external-database failure onto its declared HTTP status.
 	 *
 	 * The exception's message is non-sensitive by contract (the provider never
 	 * embeds credentials or SQL in it), so it is safe to return to the client.
@@ -68,7 +67,7 @@ class ObjectSourceErrorMiddleware extends Middleware {
 	 *
 	 * @return Response The 502/503 response for external-database failures.
 	 *
-	 * @throws Exception Rethrows every exception that is not a DbalObjectSourceException.
+	 * @throws Exception Rethrows every exception that is not an external-database failure.
 	 *
 	 * @spec openspec/specs/dbal-virtual-registers/spec.md
 	 */
@@ -87,14 +86,10 @@ class ObjectSourceErrorMiddleware extends Middleware {
 	 * @throws Exception Rethrows every exception that is not an external-database failure.
 	 */
 	private function renderOrRethrow(Exception $exception, string $where): JSONResponse {
-		// Sanitized write failures (constraint violations etc., dbal-virtual-
-		// registers-crud): render the carried 4xx/5xx status; log the wrapped
-		// driver exception server-side.
-		if ($exception instanceof DbalWriteException === true) {
-			return $this->render(exception: $exception, where: $where);
-		}
-
-		if ($exception instanceof DbalObjectSourceException === false) {
+		// Sanitized read (502/503) and write (constraint violations etc.,
+		// dbal-virtual-registers-crud) failures: render the carried 4xx/5xx
+		// status; log the wrapped driver exception server-side.
+		if ($exception instanceof ExternalDatabaseFailureInterface === false) {
 			throw $exception;
 		}
 
@@ -104,19 +99,15 @@ class ObjectSourceErrorMiddleware extends Middleware {
 	/**
 	 * Log an external-database failure and render its sanitized message with its status.
 	 *
-	 * @param DbalWriteException|DbalObjectSourceException $exception The failure: a write or a read.
+	 * @param ExternalDatabaseFailureInterface $exception The failure: a write or a read.
 	 * @param string $where The controller and method that were executing, as `Class::method`.
 	 *
 	 * @return JSONResponse The error, with the failure's status.
 	 *
 	 * @spec openspec/specs/dbal-virtual-registers/spec.md
 	 */
-	private function render(DbalWriteException|DbalObjectSourceException $exception, string $where): JSONResponse {
-		$operation = 'read';
-		if ($exception instanceof DbalWriteException === true) {
-			$operation = 'write';
-		}
-
+	private function render(ExternalDatabaseFailureInterface $exception, string $where): JSONResponse {
+		$operation = $exception->operation();
 		$status = $exception->getStatusCode();
 		$format = '[ObjectSourceErrorMiddleware] external database %s failed (%d) in %s: %s';
 		$message = sprintf($format, $operation, $status, $where, $exception->getMessage());
