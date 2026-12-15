@@ -1,1 +1,1 @@
-2026-12-15T19:47:32Z cc-7 PR 16113 merged to feature/refactoring: ContextChatSubmissionListener handle 7->4, deferEvent 8->5 (no unit above McCabe 5 left)
+2026-12-15T20:29:08Z cb-8 PR 16138 merged to feature/refactoring: MagicSearchHandler 8->1, FederationController 1->0 units above McCabe 5
