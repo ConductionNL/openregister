@@ -40,3 +40,9 @@ Portal detail prints the "Layout of contributed blocks" config as one table row 
 The Applications page is a different layout (faceted catalog index, clipped h2, icon-only toolbar, floating org switcher) from board stackiq/SkApplications. Bring it to the board.
 
 When your PR is open: MERGE PLEASE line, touch accounts/done/$LANE, end.
+
+## PART=rules2 (thematiq, follow-up after #3474/#3475 were rendered on the laptop demo, 15 Dec 23:00Z)
+Rendered result: audit/design-2026-12-15/render-after-3474-3475/ (files.png, notifications.png). Text colours are now right (p/h2 #0A172F, muted #4B5563). Still wrong:
+1. Notifications panel (notifications.png): the message column is about 50 px wide, so "Configuration "Flow Timers" was updated" wraps every few letters; the relative time sits between icon and close button in a monospace font and takes the width. The rule from #3475 still does not match the notifications app markup: read the real DOM of the notifications app (NC 34, `.notification` and its children) and lay it out icon | subject + message (fills) | time + close, with the app's own font.
+2. Files table header (files.png): Name, Size and Modified are painted as three separate light-blue blocks with gaps. One continuous header row, or no fill at all, per the set; the global `th` background rule is the cause (theme.css).
+Verify by rendering if you can (accounts/WORKER.md stack steps), else say so; the coordinator re-renders on the laptop.
