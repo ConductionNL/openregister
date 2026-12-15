@@ -45,3 +45,6 @@
 ## 2026-12-15T09:03:15Z cb-5 (pool)
 - Fixed stale SetupStatusReaderTest (exampleSets key) and AppEventWebhookListenerPortTest (alias moved to IntegrationRegistrar), merged into feature/test-coverage. Controller 4 failures -> 0, Event 1 -> 0.
 - Open: 17 Controller errors (BulkAtomicSaveTest setNestTransactionsWithSavepoints, SourcesController*/Repair getDatabasePlatform) come from a Doctrine\DBAL\Connection without those methods being loaded although vendor dbal 3.10.7 has them: some test bootstrap stub shadows it; check phpunit bootstrap for a Connection stub.
+## 2026-12-15T17:32:13Z ag-2 (pool)
+- Root cause of the Doctrine reds: tests/bootstrap-unit-local.php guarded its eval stubs with class_exists(..., false), so a constants-only Connection stub shadowed vendor dbal. Guards now autoload. Controller 11698 tests green (was 17 errors), Db 9704 green (was 723 errors), Repair 552 green. Also fixed two EntityRecognition test files for the EntityRecognitionRules constructor: Files 1954 green. openregister#16072 merged into feature/test-coverage.
+- NEXT: re-run Service/ObjectSource and Service/Dbal, Event, Search, Kernel dirs with phpunit-unit-local.xml for remaining reds; then pick 0% files.

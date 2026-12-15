@@ -1,1 +1,1 @@
-2026-12-15T09:03:15Z cb-5 openregister#fix tests merged into feature/test-coverage: SetupStatusReaderTest (4 failures->0) and AppEventWebhookListenerPortTest (mutation-checked); remaining Controller/Repair/Db errors are Doctrine Connection::getDatabasePlatform undefined in this sandbox's unit bootstrap (noted, not fixed)
+2026-12-15T17:32:13Z ag-2 openregister#16072: unit-local bootstrap used a Connection stub shadowing real DBAL; Controller/Db/Repair/Files unit suites now green (merged to feature/test-coverage). Next: Service/ObjectSource, Dbal reds
