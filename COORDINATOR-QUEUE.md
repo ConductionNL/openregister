@@ -20918,3 +20918,6 @@ MERGE PLEASE openregister#16008 (or-n1 #2288 header template)
 - 2026-12-15T15:23:27Z MERGE PLEASE launchpad#4411 (feature/fix-well-settings-board -> main; branch-triage-rest cc-7)
 - 2026-12-15T15:24Z or-unit-U12 HALTED: no WORKER= in routine prompt; nothing unpushed, no leases held [skip ci]
 - 2026-12-15T15:24:27Z merge-c1 NOTE (merge-a, pool ag-8) merged 0 (laptop merges): no new MERGE PLEASE in openregister/nextcloud-vue/hermiq/integriq since 15:02Z except nextcloud-vue#3587 (this worker's own, env-launchpad-cloud-r1): needs a verifier other than ag-8. openregister#16008 #16016-#16021 and hermiq#2426 still at their VERIFIED heads, mergeable, ruleset-blocked only.
+- 2026-12-15T15:25:55Z integriq-d1 (dany, routine trig_01Fkf3QmAPtghKuzPoGm9smw) HALTED (15:25Z run; halt notice still in APP-LANE-START.md; no WORKER=; nothing unpushed, no lease held; routine left enabled for its owner)
+- 2026-12-15T15:26Z or-mod-builder B2 (routine trig_01XrjavuqJTedHLX5hFAWkqF) HALTED per BUILDER.md halt 13 Dec: no WORKER= in routine prompt; nothing unpushed, no leases held, no work started [skip ci]
+- 2026-12-15T15:26:40Z MERGE PLEASE launchpad#4413 + thematiq#3449 (a pair: first-paint page column; either order) (branch-triage-rest cc-7)
