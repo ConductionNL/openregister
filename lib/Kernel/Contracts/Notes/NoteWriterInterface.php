@@ -1,7 +1,7 @@
 <?php
 
 /**
- * NoteWriterInterface: Write, rewrite, lock and delete single notes.
+ * NoteWriterInterface: Write and rewrite single notes.
  *
  * SPDX-License-Identifier: EUPL-1.2
  * SPDX-FileCopyrightText: 2026 Conduction B.V.
@@ -30,7 +30,7 @@ use OCA\OpenRegister\Kernel\Contracts\Value\NoteDraft;
 use OCA\OpenRegister\Kernel\Contracts\Value\NoteEdit;
 
 /**
- * Write, rewrite, lock and delete single notes.
+ * Write and rewrite single notes.
  *
  * One role of NoteService; NoteServiceInterface extends every role.
  */
@@ -115,34 +115,4 @@ interface NoteWriterInterface {
 	 * @spec openspec/specs/file-actions/spec.md
 	 */
 	public function editNote(int $noteId, NoteEdit $edit): array;
-
-	/**
-	 * Lock a note: from now on nobody can edit or delete it. There is no unlock.
-	 *
-	 * Locking an already locked note changes nothing and answers it as it is.
-	 *
-	 * @param int  $noteId    The note to lock.
-	 * @param bool $mayManage Whether the caller manages the object the note hangs on.
-	 *
-	 * @throws Exception If no user is logged in or the note does not exist.
-	 * @throws NoteEditForbiddenException If the caller is neither the author nor a manager of the object.
-	 *
-	 * @return array<string, mixed> The locked note.
-	 *
-	 * @spec openspec/changes/archive/2026-12-05-notes-leaf-rich-text-lock-export/specs/object-interactions/spec.md#requirement-a-note-can-be-locked-and-a-locked-note-is-immutable
-	 */
-	public function lockNote(int $noteId, bool $mayManage): array;
-
-	/**
-	 * Delete a note by its ID.
-	 *
-	 * @param int $noteId The ID of the note to delete
-	 *
-	 * @return void
-	 *
-	 * @throws Exception If the note is not found
-	 *
-	 * @spec openspec/changes/retrofit-2026-05-24-b-svc-report-import-link/tasks.md#task-9
-	 */
-	public function deleteNote(int $noteId): void;
 }//end interface

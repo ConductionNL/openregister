@@ -24,11 +24,12 @@ namespace OCA\OpenRegister\Kernel\Contracts;
 
 use OCA\OpenRegister\Kernel\Contracts\Notes\NoteAuditInterface;
 use OCA\OpenRegister\Kernel\Contracts\Notes\NoteCleanupInterface;
+use OCA\OpenRegister\Kernel\Contracts\Notes\NoteLockInterface;
 use OCA\OpenRegister\Kernel\Contracts\Notes\NoteReaderInterface;
 use OCA\OpenRegister\Kernel\Contracts\Notes\NoteWriterInterface;
 
 /**
  * Every public method of NoteService. Callers depend on the thinnest role that covers their use.
  */
-interface NoteServiceInterface extends NoteReaderInterface, NoteWriterInterface, NoteAuditInterface, NoteCleanupInterface {
+interface NoteServiceInterface extends NoteReaderInterface, NoteWriterInterface, NoteLockInterface, NoteAuditInterface, NoteCleanupInterface {
 }//end interface

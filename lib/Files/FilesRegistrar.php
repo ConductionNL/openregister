@@ -92,6 +92,7 @@ use OCA\OpenRegister\Kernel\Contracts\DocumentProcessingHandlerInterface;
 use OCA\OpenRegister\Kernel\Contracts\NoteServiceInterface;
 use OCA\OpenRegister\Kernel\Contracts\Notes\NoteAuditInterface;
 use OCA\OpenRegister\Kernel\Contracts\Notes\NoteCleanupInterface;
+use OCA\OpenRegister\Kernel\Contracts\Notes\NoteLockInterface;
 use OCA\OpenRegister\Kernel\Contracts\Notes\NoteReaderInterface;
 use OCA\OpenRegister\Kernel\Contracts\Notes\NoteWriterInterface;
 use OCA\OpenRegister\Kernel\Contracts\PdfPageImagesInterface;
@@ -170,6 +171,7 @@ final class FilesRegistrar
         NoteServiceInterface::class               => NoteService::class,
         NoteAuditInterface::class                 => NoteService::class,
         NoteCleanupInterface::class               => NoteService::class,
+        NoteLockInterface::class                  => NoteService::class,
         NoteReaderInterface::class                => NoteService::class,
         NoteWriterInterface::class                => NoteService::class,
         ObjectFileCopierInterface::class          => CopyFiles::class,
