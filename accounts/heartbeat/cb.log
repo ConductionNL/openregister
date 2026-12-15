@@ -1018,4 +1018,14 @@
 2026-12-15T05:14:16Z cb-7 start
 2026-12-15T05:15:39Z cb-7 end coordinator 2 decisions + health
 2026-12-15T05:17:12Z cb-7 end merge-a VERIFIED ncvue#3577
+2026-12-15T05:23:20Z cb-7 end merge-b VERIFIED 7
 2026-12-15T05:20:56Z cb-8 start
+2026-12-15T05:29:23Z cb-7 end env-portal-pages-r3 portaliq#4592 MERGE PLEASE
+2026-12-15T05:32:30Z cb-7 end main-green-keepiq #2251 #2252
+2026-12-15T05:32:07Z cb-1 start
+2026-12-15T05:34:24Z cb-7 end main-green-hermiq #2406
+2026-12-15T05:34:35Z cb-8 end main-green-decidiq opened decidiq#3042 (PHPUnit bootstrap fix), waiting on merge
+2026-12-15T05:36:44Z cb-7 end env-keepiq-share-sender store choices @15e69514
+2026-12-15T05:35:03Z cb-8 end env-launchpad-cloud-r1 still waiting (openregister#15952 open)
+2026-12-15T05:38:54Z cb-2 start
+2026-12-15T05:41:02Z cb-2 end main-green-integriq analysed, notes written, waiting on open PRs
