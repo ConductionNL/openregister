@@ -1,1 +1,1 @@
-2026-12-15T23:46:11Z cc-8 shillinq#3980 (format, 3 files) MERGE PLEASE; main run 49667082008 queued
+2026-12-15T23:46:41Z cb-7 shillinq#3981 (phpmd 90->81: value-object StaticAccess exceptions + LongVariable); left: TooManyMethods 22, StaticAccess 23, class length/complexity 16, coupling 8, ShortMethodName of() 6, LongClassName 4, BooleanArgumentFlag 2
