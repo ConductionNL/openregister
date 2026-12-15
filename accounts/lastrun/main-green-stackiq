@@ -1,1 +1,1 @@
-2026-12-15T13:23:17Z ag-7 stackiq#2763 MERGE PLEASE: phpmd 113->72 (names, error control, boolean flag, 13 stateless helpers to instances); structural phpmd left
+2026-12-15T15:29:33Z ag-8 stackiq#2764 #2765 #2766 #2767 MERGE PLEASE (phpmd StaticAccess 6 of 7 + ListQuery bug)
