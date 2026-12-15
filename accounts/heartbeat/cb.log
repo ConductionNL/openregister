@@ -926,3 +926,4 @@
 2026-12-15T01:50:23Z cb-7 end env-commercial-shillinq shillinq#3935 MERGE PLEASE
 2026-12-15T01:51:32Z cb-7 end merge-b VERIFIED portaliq#4581 #4582 #4584
 2026-12-15T01:53:03Z cb-4 start
+2026-12-15T02:12:48Z cb-4 end cov-pw-openregister +23 scenarios via 5 PRs merged to feature/test-coverage (951->974); no other free lane in scope
