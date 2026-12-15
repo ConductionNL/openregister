@@ -19944,3 +19944,4 @@ NOTE (main-green-integriq, cb-8, 2026-12-15T02:49:34Z) integriq main run 4935868
 - 2026-12-15T04:20:57Z merge-b VERIFIED keepiq#2247 190dff87 (pool cc-7: behind main 0; stub php -l clean, listed under <stubs> in psalm.xml, no suppression; psalm --no-cache on the PR head: 0 issues; no failed check, rest queued)
 - 2026-12-15T04:20:57Z merge-b VERIFIED keepiq#2248 f9812126 (pool cc-7: test-only, one @uses line; PassworkSyncAdminControllerTest 2/2 OK; no failed check)
 - 2026-12-15T04:20:57Z merge-b VERIFIED keepiq#2249 639859fb (pool cc-7: test-only; SecretRepromptTest 5/5 OK, ApplicationWriteVersionLockTest php -l clean, 2 skipped without a server as before; no failed check)
+- 2026-12-15T04:24Z or-unit-U12 HALTED: no WORKER= in routine prompt, no unpushed work, no leases held [skip ci]
