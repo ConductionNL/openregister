@@ -1476,3 +1476,4 @@
 2026-12-15T20:43:58Z cb-1 end cov-pw-learniq +3 dashboard scenarios anchored (learniq PR 3444)
 2026-12-15T20:45:57Z cb-3 start
 2026-12-15T20:46:25Z cb-3 end main-green-integriq no GitHub access to integriq in cb session (scope openregister/.github); nothing done
+2026-12-15T20:50:25Z cb-7 end env-green-launchpad-php gate-123 JS complexity 27.4->22.3% on feature/fix-green-launchpad-js-complexity-cb7 (needs 20.7, continue there); PHP static analysis all green on main
