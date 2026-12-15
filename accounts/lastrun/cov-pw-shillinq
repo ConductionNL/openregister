@@ -1,1 +1,1 @@
-2026-12-15T20:15:15Z cc-5 FINDING: VATReturnDetail renders only KPIs+Details, not the manifest 'sections' (Declarations/Lines), so from-list-to-detail cannot be covered until the app renders them. compares-periods already covered on feature/test-coverage. Lists are scoped by administrationId=ADM-001. Next: bookkeeping-credit-control-dunning.
+2026-12-15T22:17:59Z jc-5 cov-pw-shillinq: shillinq#3975 + #3976 merged to feature/test-coverage (7 scenarios, 1 manifest sort fix); findings logged, lane fix-shillinq-default-sort added
