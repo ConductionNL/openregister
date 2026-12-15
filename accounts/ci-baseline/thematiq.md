@@ -46,3 +46,8 @@ Read dispatch run 49269764465 (83acc28c; main's push runs since are queued/cance
 - thematiq#3428 (MERGE PLEASE): gate-46 spec-anchor-existence, 5 targets repointed or given a scenario; checker 0 findings.
 - vitest on main also fails filesDetailsSlot (js/files-details-slot.js not in the tree; main merged #3422 without it) and textFieldFocusRing (#3426 fixes the latter).
 - Still open: gate-122 maintainability ratchet (5 units), psalm (#3411), Newman and Playwright (need a live stack: theming page budget, action-colour-unset button colour), the files-details-slot module.
+
+## 2026-12-15T03:30:16Z cc-7
+- thematiq#3429 (MERGE PLEASE): the missing js/files-details-slot.js (ignored by /js/*), so filesDetailsSlot vitest is green with it; vitest on main + #3426 + #3429 should be fully green.
+- Main's code-quality runs since 14 Dec 10:54Z are queued or cancelled (49453554624 queued at 03:15Z); PR runs skip quality, so the open PRs' green checks say nothing about PHPUnit/quality.
+- Still open: gate-122 maintainability ratchet (5 units, a refactor), psalm (#3411), Newman and Playwright (need a live stack).
