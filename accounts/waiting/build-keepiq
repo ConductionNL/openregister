@@ -1,1 +1,1 @@
-2026-12-15T21:29:18Z ag-8 recheck: nothing buildable in keepiq; client-admin-handover waits on keepiq#2269 merge (cc-8), handover-receipt 2.1 is portaliq's, portability 1.1 waits on CXP Proposed Standard (fidoalliance.org not reachable from this sandbox), rest needs boards/real vault/macOS
+2026-12-15T23:31:09Z keepiq#2269 merge (client-admin-handover); rest needs boards/real vault/macOS/CXP standard
