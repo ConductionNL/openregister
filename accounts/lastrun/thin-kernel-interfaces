@@ -1,1 +1,1 @@
-2026-12-15T16:58:19Z cc-7 #16053 PermissionCatalogueInterface 44->8, #16054 FederatedConfigServiceInterface 40->10, #16056 MagicCrossTableReaderInterface 40->11, #16059 FileMapperInterface 35->11, #16062 SaveObjectInterface 32->13 merged into feature/refactoring; 112 interfaces above 15 lines left
+2026-12-15T17:35:20Z ag-7 #16063 ObjectReader 39->12, #16065 OrganisationService 34->12, #16068 TenantLifecycle 31->8, #16070 DestructionReview 31->8, #16071 ObjectAccess 31->9, #16074 CredentialBroker 30->8 merged into feature/refactoring; 106 left
