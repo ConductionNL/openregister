@@ -1080,5 +1080,11 @@
 2026-12-15T07:20:14Z cb-7 end merge-c VERIFIED 4
 2026-12-15T07:22:16Z cb-7 end env-portal-tickets-r3 portaliq#4600
 2026-12-15T07:21:06Z cb-8 start
+2026-12-15T07:32:10Z cb-8 end main-green-dossiq dossiq#9985 three PHPUnit test fixes
 2026-12-15T07:23:44Z cb-7 end env-portal-pages-r3 portaliq#4601
 2026-12-15T07:26:53Z cb-7 end env-commercial-shillinq blocked on OR month placeholders (plan queued)
+2026-12-15T07:31:56Z cb-1 start
+2026-12-15T07:32:29Z cb-1 end ovf-d1 nothing free
+2026-12-15T07:32:59Z cb-1 end main-green-dossiq no new work, waits on #9985 merge
+2026-12-15T07:33:16Z cb-1 end or-d1 no new work
+2026-12-15T07:33:29Z cb-1 idle: remaining free lanes (live-n1, live-d1, dossiq-n1, integriq-d1, dossiq-d1, integriq-n1) were rechecked unchanged within the last 90 min; nothing buildable

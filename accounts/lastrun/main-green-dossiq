@@ -1,1 +1,1 @@
-2026-12-15T07:11:31Z cc-6 dossiq#9984 (phpmd ElseExpression in BelplanRoutingService; MERGE PLEASE). Remaining phpmd = structural: CouplingBetweenObjects x10 (14>13), ExcessiveClassComplexity x6, BooleanArgumentFlag x5; psalm/phpstan/eslint covered by 9976/9983; PHPUnit/Newman/e2e/Hydra not touched; 12 PRs 9972-9983 still unmerged, main CI run queued since 03:15Z
+2026-12-15T07:32:59Z cb-1 no new work: cb-8 pushed dossiq#9985 a minute earlier (open, blocked on CI); remaining reds (CaseTypeRights x13, phpmd structural, Hydra, e2e) need that merge plus a fresh main run first

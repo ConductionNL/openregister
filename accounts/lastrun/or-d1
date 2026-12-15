@@ -1,1 +1,1 @@
-2026-12-15T07:07:28Z cb-6 or-d1 no new work: batches 1-10 of OPENREGISTER-FIXES already verified on main by earlier passes; GitHub scope here is openregister only, so other-repo lanes skipped
+2026-12-15T07:33:16Z cb-1 no new work: batches 1-10 verified on main, openregister CLOUD rows only blocked/external; issues/decisions/TASK-TRIAGE unchanged since cb-6 07:07Z

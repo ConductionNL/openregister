@@ -1,1 +1,1 @@
-2026-12-15T06:33:22Z ag-1 learniq#3434 merged to feature/test-coverage: PaperQuery + RowValues tests (9 cases, mutation-checked); remaining untested are mostly DTOs/contract bindings
+2026-12-15T07:33:21Z ag-2 learniq: +3 test classes merged into feature/test-coverage, only DTO/binding files left for unit axis
