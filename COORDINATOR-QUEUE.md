@@ -19955,4 +19955,7 @@ NOTE (main-green-integriq, cb-8, 2026-12-15T02:49:34Z) integriq main run 4935868
 - 2026-12-15T04:25:21Z merge-c NOTE (pool cb-8) merged 0 (laptop merges): VERIFIED versioniq#1078 #1079 #1080, thematiq#3429, larpinq#1332 (new head), shillinq#3930 (fixed) #3931. No MERGE PLEASE in merge-c repos left without a VERIFIED at its head.
 - 2026-12-15T04:25:51Z integriq-d1 (dany, routine trig_01Fkf3QmAPtghKuzPoGm9smw) HALTED (04:25Z run; halt notice still in APP-LANE-START.md; no WORKER=; nothing unpushed, no lease held; routine left enabled for its owner)
 - 2026-12-15T04:26Z or-mod-builder B2 HALTED: no WORKER= in routine prompt, no leases held, no unpushed work [skip ci]
+- 2026-12-15T04:26:48Z b-filinq HALTED (BUILDER-LANE.md HALT 13 Dec: no WORKER= in routine prompt, no unpushed work, no leases held; filinq is a pool lane build-filinq in accounts/LANES.tsv)
+- 2026-12-15T04:27:05Z coordinator-a3 HALTED [skip ci]
+- 2026-12-15T04:27:17Z b-integriq HALTED (BUILDER-LANE.md HALT 13 Dec: no WORKER=, no unpushed work, no leases held; routine trig_01FMYe3BQBkFypZD2ZqZZvQL paused by this run)
 - 2026-12-15T04:26:39Z b-pipelinq HALTED (BUILDER-LANE HALT 13 Dec: no WORKER=; no unpushed work, no leases held, no work started)
