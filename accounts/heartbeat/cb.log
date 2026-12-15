@@ -1528,3 +1528,10 @@
 2026-12-15T22:38:49Z cb-2 start
 2026-12-15T22:39:10Z cb-2 end or-n1 blocked on #16008
 2026-12-15T22:46:49Z cb-2 end cov-newman-1 archival-workflow-depth merged (#16197)
+2026-12-15T22:40:21Z cb-8 end branch-triage-or 2 ported+merged, fix PR #16192, 5 superseded
+2026-12-15T22:42:01Z cb-7 end main-green-decidiq decidiq#3049-#3057 (8 PRs): full-server PHPUnit 46E+24F -> 0E+2F
+2026-12-15T22:42:57Z cb-7 end branch-triage-rest 1 launchpad branch to DELETE-PENDING; 2 launchpad + 3 dossiq left (perf re-apply/WIP/leased)
+2026-12-15T22:43:17Z cb-7 branch-triage-or released without change: only the kernel-contract set (pending one decision) and stack-sized refactors left, cb-8 worked it at 22:40Z
+2026-12-15T22:43:37Z cb-7 end main-green-decidiq Quorum analysis noted; run ends
+2026-12-15T22:45:58Z cb-3 start
+2026-12-15T22:46:32Z cb-3 end branch-triage-or kernel-contract decision logged
