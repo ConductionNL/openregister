@@ -134,15 +134,15 @@ function relationList(data, arraysOnly) {
  * Post to a relation endpoint, then refetch the object's relations.
  *
  * @param {object} store The relation store.
- * @param {{url: string, payload: object, object: Array}} request The endpoint,
- *     the body and the register, schema and id to refetch.
+ * @param {{url: string, payload: object, object: {register: string, schema: string, id: string|number}}} request
+ *     The endpoint, the body and the object to refetch.
  * @return {Promise<object>} The answer body of the post.
  *
  * @spec openspec/changes/retrofit-2026-05-24-data-integrity-relations/tasks.md#task-4
  */
 export async function postAndRefetch(store, request) {
 	const response = await axios.post(request.url, request.payload)
-	await store.fetch(...request.object)
+	await store.fetch(request.object)
 	return response.data
 }
 
@@ -175,20 +175,32 @@ export function relationState(flag) {
 }
 
 /**
+ * The cache key of an object's relations.
+ *
+ * @param {{register: string, schema: string, id: string|number}} object The object.
+ * @return {string} The key, `register:schema:id`.
+ *
+ * @spec openspec/changes/retrofit-2026-05-24-data-integrity-relations/tasks.md#task-4
+ */
+export function objectKey({ register, schema, id }) {
+	return `${register}:${schema}:${id}`
+}
+
+/**
  * A store action that posts a payload to an object's relation endpoint and
  * refetches the object's relations.
  *
  * @param {string} suffix The path after the relation segment, e.g. `/link`.
- * @return {function(string, string, string, object): Promise<Array>} The action.
+ * @return {function({register: string, schema: string, id: string|number}, object): Promise<Array>} The action.
  *
  * @spec openspec/changes/retrofit-2026-05-24-data-integrity-relations/tasks.md#task-4
  */
 export function postAction(suffix) {
-	return async function (register, schema, id, payload) {
+	return async function (object, payload) {
 		return postAndRefetch(this, {
-			url: this._url({ register, schema, id }, suffix),
+			url: this._url(object, suffix),
 			payload,
-			object: [register, schema, id],
+			object,
 		})
 	}
 }
@@ -220,16 +232,14 @@ export function relationActions(relation) {
 		/**
 		 * Fetch and cache the relations of an object.
 		 *
-		 * @param {string} register The register.
-		 * @param {string} schema The schema.
-		 * @param {string|number} id The object id.
+		 * @param {{register: string, schema: string, id: string|number}} object The object.
 		 * @return {Promise<Array>} The cached list.
 		 * @spec openspec/changes/retrofit-2026-05-24-data-integrity-relations/tasks.md#task-4
 		 */
-		async fetch(register, schema, id) {
+		async fetch(object) {
 			return loadRelations(this, {
-				url: this._url({ register, schema, id }),
-				key: `${register}:${schema}:${id}`,
+				url: this._url(object),
+				key: objectKey(object),
 				flag: relation.flag,
 				arraysOnly: relation.arraysOnly,
 			})
@@ -237,33 +247,27 @@ export function relationActions(relation) {
 		/**
 		 * Unlink one relation and prune it from the object's cached list.
 		 *
-		 * @param {string} register The register.
-		 * @param {string} schema The schema.
-		 * @param {string|number} id The object id.
+		 * @param {{register: string, schema: string, id: string|number}} object The object.
 		 * @param {string} ref The reference of the relation to unlink.
 		 * @return {Array} The pruned list.
 		 * @spec openspec/changes/retrofit-2026-05-24-data-integrity-relations/tasks.md#task-4
 		 */
-		async unlink(register, schema, id, ref) {
-			await axios.delete(
-				this._url({ register, schema, id }, '/' + encodeURIComponent(ref)),
-			)
+		async unlink(object, ref) {
+			await axios.delete(this._url(object, '/' + encodeURIComponent(ref)))
 			return pruneRelations(this, {
-				key: `${register}:${schema}:${id}`,
+				key: objectKey(object),
 				keep: (item) => relation.refOf(item) !== ref,
 			})
 		},
 		/**
 		 * The cached relations of an object.
 		 *
-		 * @param {string} register The register.
-		 * @param {string} schema The schema.
-		 * @param {string|number} id The object id.
+		 * @param {{register: string, schema: string, id: string|number}} object The object.
 		 * @return {Array} The cached list, or an empty list.
 		 * @spec openspec/changes/retrofit-2026-05-24-data-integrity-relations/tasks.md#task-4
 		 */
-		get(register, schema, id) {
-			return this.byObject[`${register}:${schema}:${id}`] || []
+		get(object) {
+			return this.byObject[objectKey(object)] || []
 		},
 	}
 }
