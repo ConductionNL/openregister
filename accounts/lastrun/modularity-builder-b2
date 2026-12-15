@@ -1,1 +1,1 @@
-2026-12-15T19:52:17Z cb-7 Y67 2 slices merged to feature/refactoring (#16118 #16122)
+2026-12-15T20:40:02Z jc-7 Y72 1/n #16149 merged to feature/refactoring (ActionScope, AuditedChange, RegisterAuditEvent, RevertOptions counted to Kernel); Y72 left: port-based refs + PurposeRefusal/SlugBackfill/SharedMasterDataRefusal (name Core types)
