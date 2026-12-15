@@ -238,7 +238,7 @@ use OCA\OpenRegister\Service\Rbac\ExplicitRevealInterface;
 use OCA\OpenRegister\Service\Rbac\ExplicitRevealTrailMasker;
 use OCA\OpenRegister\Kernel\Contracts\Core\ExplicitRevealTrailMaskerInterface;
 use OCA\OpenRegister\Service\Rbac\ExternalGrantLapseNotifier;
-use OCA\OpenRegister\Service\Rbac\ExternalGrantLapseNotifierInterface;
+use OCA\OpenRegister\Kernel\Contracts\Core\ExternalGrantLapseNotifierInterface;
 use OCA\OpenRegister\Service\Rbac\GrantChangeAuditor;
 use OCA\OpenRegister\Service\Rbac\GrantChangeAuditorInterface;
 use OCA\OpenRegister\Service\Rbac\MandateEvidence;
