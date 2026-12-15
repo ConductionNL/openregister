@@ -52,6 +52,7 @@ final class ProcessesMapperBindings {
 		FlowClaimMapperInterface::class           => FlowClaimMapper::class,
 		FlowDefinitionMapperInterface::class      => FlowDefinitionMapper::class,
 		FlowMapperInterface::class                => FlowMapper::class,
+		FlowRunActivityInterface::class           => FlowRunMapper::class,
 		FlowRunMapperInterface::class             => FlowRunMapper::class,
 		FlowRunStepMapperInterface::class         => FlowRunStepMapper::class,
 		FlowStateMapperInterface::class           => FlowStateMapper::class,

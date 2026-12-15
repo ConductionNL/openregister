@@ -5993,5 +5993,6 @@ Service/Object/GroupRuleRequest.php,,Service,,,,,Kernel
 Service/Rbac/TokenGrantIssue.php,,Service,,,,,Kernel
 Kernel/Contracts/Core/ViewObjectQueryInterface.php,,Kernel,,,,,Kernel
 Kernel/Contracts/Core/VectorizationStrategyInterface.php,,Kernel,,,,,Kernel
+Db/FlowRunActivityInterface.php,41,Db,Flows,Flows/Db/FlowRunActivityInterface.php,0,,Processes
 Db/FlowRunRetentionInterface.php,41,Db,Flows,Flows/Db/FlowRunRetentionInterface.php,0,,Processes
 Db/FlowRunWorkQueueInterface.php,41,Db,Flows,Flows/Db/FlowRunWorkQueueInterface.php,0,,Processes
