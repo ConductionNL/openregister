@@ -118,13 +118,13 @@ class TransitionEngineStringTypesTest extends TestCase {
 		$permission = $this->createMock(PermissionHandler::class);
 		$permission->method('hasPermission')->willReturn(true);
 
-		return new TransitionEngine(
+		return new TransitionEngine(new \OCA\OpenRegister\Service\Lifecycle\TransitionEngineServices(
 			new TransitionSubjects($objects, new SchemaCatalog($this->createMock(RegisterMapper::class), $schemas, $this->createMock(MagicMapperInterface::class))),
 			new TransitionDispatch($this->createMock(IEventDispatcher::class), new LifecycleWriteBoundary(new LifecycleActionContext()), $this->createMock(LifecycleActionProviderRegistry::class)),
 			new TransitionPlatform($this->createMock(IUserSession::class), $appConfig, $this->createMock(LoggerInterface::class)),
 			$permission,
 			($double ?? ($restorer === true ? new SchemaTypeConverter() : null))
-		);
+		));
 	}//end engine()
 
 	/**

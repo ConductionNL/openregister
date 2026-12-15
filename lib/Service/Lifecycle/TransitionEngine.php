@@ -180,23 +180,33 @@ class TransitionEngine implements LifecycleTransitionInterface, LifecycleActions
 	private readonly ?LifecycleEdgeVerdicts $edgeVerdicts;
 
 	/**
+	 * The access guard every transition passes.
+	 *
+	 * @var ObjectAccessInterface
+	 */
+	private readonly ObjectAccessInterface $permissionHandler;
+
+	/**
+	 * Puts decoded string-typed values back as text before the save.
+	 *
+	 * @var StringTypedValuesRestorerInterface|null
+	 */
+	private readonly ?StringTypedValuesRestorerInterface $stringTypes;
+
+	/**
 	 * Constructor.
 	 *
-	 * @param TransitionSubjects                      $subjects          The object service and the schema catalog.
-	 * @param TransitionDispatch                      $dispatch          The event dispatcher, the write boundary and the action providers.
-	 * @param TransitionPlatform                      $platform          The caller's session, the app config and the logger.
-	 * @param ObjectAccessInterface                   $permissionHandler The access guard every transition passes.
-	 * @param StringTypedValuesRestorerInterface|null $stringTypes       Puts decoded string-typed values back as text before the save.
+	 * @param TransitionEngineServices $services The subjects, the dispatch, the platform, the access guard
+	 *                                           and the string-type restorer.
 	 *
 	 * @spec openspec/specs/object-lifecycle/spec.md
 	 */
-	public function __construct(
-		TransitionSubjects $subjects,
-		TransitionDispatch $dispatch,
-		TransitionPlatform $platform,
-		private readonly ObjectAccessInterface $permissionHandler,
-		private readonly ?StringTypedValuesRestorerInterface $stringTypes=null,
-	) {
+	public function __construct(TransitionEngineServices $services) {
+		$subjects = $services->subjects;
+		$dispatch = $services->dispatch;
+		$platform = $services->platform;
+		$this->permissionHandler = $services->permissionHandler;
+		$this->stringTypes = $services->stringTypes;
 		$this->objectService = $subjects->objectService;
 		$this->schemaMapper = $subjects->catalog->schemas();
 		$this->userSession = $platform->userSession;
@@ -1068,7 +1078,6 @@ class TransitionEngine implements LifecycleTransitionInterface, LifecycleActions
 		// Only callers with `read` permission on the object can enumerate
 		// available actions — the response would otherwise leak the
 		// object's current lifecycle state to anyone who could guess the id.
-		$callerId = $this->userSession->getUser()?->getUID();
 		$this->assertMayReadActions(schema: $schema, object: $object, objectId: $objectId);
 
 		$annotation = $this->lifecycleAnnotationFor(schema: $schema, object: $object);
@@ -1095,7 +1104,7 @@ class TransitionEngine implements LifecycleTransitionInterface, LifecycleActions
 		$data = $object->getObject();
 		$available = $this->staticActions(transitions: $transitions, currentValue: (string)($data[$field] ?? ''));
 
-		return $this->withEdgeVerdicts(annotation: $annotation, available: $available, object: $data, userId: (string)$callerId);
+		return $this->withEdgeVerdicts(annotation: $annotation, available: $available, object: $data);
 	}//end availableActions()
 
 	/**
@@ -1242,19 +1251,19 @@ class TransitionEngine implements LifecycleTransitionInterface, LifecycleActions
 	 *
 	 * @param array<string, mixed>       $annotation The lifecycle annotation as it applies to the object.
 	 * @param list<array<string, mixed>> $available  The moves as listed.
-	 * @param array<string, mixed>       $object     The object payload.
-	 * @param string                     $userId     The reader.
+	 * @param array<string, mixed>       $object     The object payload; the reader is the session user.
 	 *
 	 * @return list<array<string, mixed>>
 	 *
 	 * @spec openspec/specs/object-lifecycle/spec.md
 	 */
-	private function withEdgeVerdicts(array $annotation, array $available, array $object, string $userId): array {
+	private function withEdgeVerdicts(array $annotation, array $available, array $object): array {
 		if (isset($annotation['edges']) === false || $this->edgeVerdicts === null) {
 			return $available;
 		}
 
 		$declared = $this->declaredInputsByEdge(annotation: $annotation);
+		$userId   = (string)$this->userSession->getUser()?->getUID();
 		$question = (new LifecycleEdgeQuestion(object: $object, userId: $userId))->withDeclared(declared: $declared);
 
 		return $this->edgeVerdicts->mark(available: $available, question: $question);

@@ -1018,7 +1018,7 @@ class FilesController extends Controller {
 		}
 
 		foreach ($page['results'] as $index => $file) {
-			$url = $this->officeUrlOf(route: $route, file: $file, office: $this->officeSessionService);
+			$url = $this->officeUrlOf(route: $route, file: $file);
 			if ($url !== null) {
 				$page['results'][$index]['officeUrl'] = $url;
 			}
@@ -1030,14 +1030,14 @@ class FilesController extends Controller {
 	/**
 	 * The Nextcloud Office page of one listed file, or null when Office does not open it.
 	 *
-	 * @param FileObjectRoute      $route  The object the file belongs to.
-	 * @param mixed                $file   The formatted file.
-	 * @param OfficeSessionService $office Builds the Office page URL.
+	 * @param FileObjectRoute $route The object the file belongs to.
+	 * @param mixed           $file  The formatted file.
 	 *
 	 * @return string|null
 	 */
-	private function officeUrlOf(FileObjectRoute $route, mixed $file, OfficeSessionService $office): ?string {
-		if (is_array($file) === false) {
+	private function officeUrlOf(FileObjectRoute $route, mixed $file): ?string {
+		$office = $this->officeSessionService;
+		if ($office === null || is_array($file) === false) {
 			return null;
 		}
 
