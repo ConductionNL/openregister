@@ -26,6 +26,7 @@ declare(strict_types=1);
 namespace OCA\OpenRegister\Tests\Unit\Db\MagicMapper;
 
 use OCA\OpenRegister\Db\MagicMapper;
+use OCA\OpenRegister\Db\MagicMapper\ReadPosture;
 use OCA\OpenRegister\Db\MagicMapper\MagicOrganizationHandler;
 use OCA\OpenRegister\Db\MagicMapper\MagicRbacHandler;
 use OCA\OpenRegister\Db\MagicMapper\MagicReadTable;
@@ -467,7 +468,8 @@ class MagicSearchHandlerPublicReadBranchTest extends TestCase {
 
 		$this->searchHandler(organisation: $organisation)->applyAccessControlToQuery(
 			qb: $qb,
-			schema: $this->schema(read: [self::PUBLIC_OPEN_MARKED, self::TEAM_RULE], inherit: true)
+			table: new MagicReadTable(schema: $this->schema(read: [self::PUBLIC_OPEN_MARKED, self::TEAM_RULE], inherit: true)),
+			posture: new ReadPosture(rbac: true, multitenancy: true, multitenancyExplicit: false)
 		);
 
 	}//end testSingleObjectReadByATeamMemberKeepsTheFilterWithACrossOrganisationBranch()
@@ -502,7 +504,8 @@ class MagicSearchHandlerPublicReadBranchTest extends TestCase {
 
 		$this->searchHandler(organisation: $organisation)->applyAccessControlToQuery(
 			qb: $this->queryBuilder(),
-			schema: $this->schema(read: [self::TEAM_RULE], inherit: true)
+			table: new MagicReadTable(schema: $this->schema(read: [self::TEAM_RULE], inherit: true)),
+			posture: new ReadPosture(rbac: true, multitenancy: true, multitenancyExplicit: false)
 		);
 
 	}//end testSingleObjectReadWithoutAPublicRuleAppliesThePlainFilter()
