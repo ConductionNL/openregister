@@ -261,3 +261,4 @@
 2026-12-15T14:28:05Z ag-1 end branch-triage-rest dossiq+launchpad+thematiq triaged, launchpad#4410 opened
 2026-12-15T14:27:11Z ag-2 start
 2026-12-15T14:27:51Z ag-2 end integriq-d1 checked, nothing buildable
+2026-12-15T14:28:07Z ag-2 idle (all sonnet-eligible lanes waiting on merges/external; integriq-d1 checked, nothing buildable)
