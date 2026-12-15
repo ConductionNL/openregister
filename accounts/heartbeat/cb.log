@@ -1340,3 +1340,4 @@
 2026-12-15T16:08:49Z cb-6 end main-green-openregister audit-ignore blocked by classifier, nothing else free in scope
 2026-12-15T16:14:02Z cb-7 start
 2026-12-15T16:20:56Z cb-8 start
+2026-12-15T16:21:38Z cb-8 end main-green-versioniq waiting on merge of versioniq#1062-#1098
