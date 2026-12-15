@@ -115,3 +115,4 @@
 2026-12-15T22:31:22Z jc-2 end main-green-humaniq PR #1572 eslint fix; other reds pending
 2026-12-15T22:36:26Z jc-3 start
 2026-12-15T22:37:27Z jc-7 end thin-kernel-interfaces openregister#16190 (merge blocked for worker, queued)
+2026-12-15T22:42:36Z jc-8 end thin-kernel-interfaces openregister#16193 SearchTrailMapperInterface 26 -> 9 merged into feature/refactoring; #16190 (ConversationMapper, jc-7) still awaits merge; next fleet-free: RegisterMapperInterface/Db mappers (EntityRelationMapper skipped: Core-typed)
