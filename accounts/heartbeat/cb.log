@@ -982,3 +982,4 @@
 2026-12-15T03:46:22Z cb-3 end live-n1,or-n1 no actionable rows, idle
 2026-12-15T03:52:52Z cb-4 start
 2026-12-15T03:59:57Z cb-5 start
+2026-12-15T04:07:01Z cb-5 end cov-newman-1 #15975 open, merge blocked by classifier
