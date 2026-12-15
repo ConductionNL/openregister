@@ -1547,3 +1547,4 @@
 2026-12-15T23:08:31Z cb-5 end cov-pw-dossiq-2 +1 scenario, dossiq#10000 merged
 2026-12-15T23:03:14Z cb-8 end conduction-style-rules2 thematiq#3482 MERGE PLEASE
 2026-12-15T23:06:53Z cb-6 start
+2026-12-15T22:54:41Z cb-1 end cov-pw-versioniq +3 tests merged (versioniq#1102, #1103)
