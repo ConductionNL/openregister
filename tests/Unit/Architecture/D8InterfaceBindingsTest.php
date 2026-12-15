@@ -64,7 +64,7 @@ final class D8InterfaceBindingsTest extends TestCase {
 			['Notifications/Service/ExampleSet/ExampleSetTimelineEntries.php'],
 		],
 		'OCA\OpenRegister\Service\Quality\QualityScorer' => ['OCA\OpenRegister\Kernel\Contracts\Core\QualityScorerInterface', []],
-		'OCA\OpenRegister\Service\Quality\QualityStatisticsService' => ['OCA\OpenRegister\Service\Quality\QualityStatisticsServiceInterface', []],
+		'OCA\OpenRegister\Service\Quality\QualityStatisticsService' => ['OCA\OpenRegister\Kernel\Contracts\Core\QualityStatisticsServiceInterface', []],
 		'OCA\OpenRegister\Service\Relation\ObjectRelationService' => ['OCA\OpenRegister\Service\Relation\ObjectRelationServiceInterface', []],
 		'OCA\OpenRegister\Service\Relation\RelationGraphService' => ['OCA\OpenRegister\Service\Relation\RelationGraphServiceInterface', []],
 		'OCA\OpenRegister\Service\Schema\PropertyConversionService' => ['OCA\OpenRegister\Service\Schema\PropertyConversionServiceInterface', []],

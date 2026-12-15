@@ -215,7 +215,7 @@ use OCA\OpenRegister\Service\Organisation\OrganisationLifecycleAuditor;
 use OCA\OpenRegister\Service\Quality\QualityScorer;
 use OCA\OpenRegister\Kernel\Contracts\Core\QualityScorerInterface;
 use OCA\OpenRegister\Service\Quality\QualityStatisticsService;
-use OCA\OpenRegister\Service\Quality\QualityStatisticsServiceInterface;
+use OCA\OpenRegister\Kernel\Contracts\Core\QualityStatisticsServiceInterface;
 use OCA\OpenRegister\Service\Quality\UniqueHintWarnings;
 use OCA\OpenRegister\Service\Quality\UniqueHintWarningsInterface;
 use OCA\OpenRegister\Service\Rbac\AccessReviewGate;

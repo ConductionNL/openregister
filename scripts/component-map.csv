@@ -436,7 +436,7 @@ Controller/Support/ArchivalNomination.php,12,Controller,Compliance,Compliance/Co
 Controller/Support/AuditTrailControllerServices.php,12,Controller,Compliance,Compliance/Controller/Support/AuditTrailControllerServices.php,0,,Compliance
 Controller/Support/AuditTrailLog.php,16,Controller,Compliance,Compliance/Controller/Support/AuditTrailLog.php,0,,Compliance
 Controller/Support/AuditTrailMappers.php,10,Controller,Compliance,Compliance/Controller/Support/AuditTrailMappers.php,0,,Compliance
-Controller/Support/AuditTrailPlatform.php,12,Controller,Compliance,Compliance/Controller/Support/AuditTrailPlatform.php,0,,Core
+Controller/Support/AuditTrailPlatform.php,12,Controller,Compliance,Compliance/Controller/Support/AuditTrailPlatform.php,0,,Kernel
 Controller/Support/AuditTrailReaders.php,12,Controller,Compliance,Compliance/Controller/Support/AuditTrailReaders.php,0,,Compliance
 Controller/Support/BulkControllerServices.php,10,Controller,Access,Access/Controller/Support/BulkControllerServices.php,0,,Core
 Controller/Support/BulkJobsControllerServices.php,10,Controller,Flows,Flows/Controller/Support/BulkJobsControllerServices.php,0,,Processes
@@ -6060,3 +6060,6 @@ Controller/Support/SessionPrincipal.php,,Controller,,,,,Kernel
 Service/Object/CorrectionTarget.php,,Service,,,,,Kernel
 Service/Deletion/RecordDestructionCommand.php,,Service,,,,,Kernel
 Kernel/Contracts/Core/CorrectionTargetsInterface.php,,Kernel,,,,,Kernel
+Service/Quality/QualityListingRequest.php,,Service,,,,,Kernel
+Service/Quality/QualityListingWindow.php,,Service,,,,,Kernel
+Service/Sharing/AccessLinkUse.php,,Service,,,,,Kernel
