@@ -35,7 +35,10 @@ use OCA\OpenRegister\Db\MagicMapper\MagicObjectDeletionInterface;
 use OCA\OpenRegister\Db\MagicMapper\MagicObjectFinderInterface;
 use OCA\OpenRegister\Db\MagicMapper\MagicObjectLockInterface;
 use OCA\OpenRegister\Db\MagicMapper\MagicObjectSearchInterface;
-use OCA\OpenRegister\Db\MagicMapper\MagicObjectWriterInterface;
+use OCA\OpenRegister\Db\MagicMapper\MagicBulkWriterInterface;
+use OCA\OpenRegister\Db\MagicMapper\MagicEntityWriterInterface;
+use OCA\OpenRegister\Db\MagicMapper\MagicObjectEntityWriterInterface;
+use OCA\OpenRegister\Db\MagicMapper\MagicTableRowWriterInterface;
 use OCA\OpenRegister\Db\MagicMapper\MagicRelationReaderInterface;
 use OCA\OpenRegister\Db\MagicMapper\MagicSlugStoreInterface;
 use OCA\OpenRegister\Db\MagicMapper\MagicStatisticsInterface;
@@ -83,7 +86,10 @@ final class A03InterfaceBindingsTest extends TestCase {
 		MagicObjectFinderInterface::class,
 		MagicObjectLockInterface::class,
 		MagicObjectSearchInterface::class,
-		MagicObjectWriterInterface::class,
+		MagicBulkWriterInterface::class,
+		MagicEntityWriterInterface::class,
+		MagicObjectEntityWriterInterface::class,
+		MagicTableRowWriterInterface::class,
 		MagicRelationReaderInterface::class,
 		MagicSlugStoreInterface::class,
 		MagicStatisticsInterface::class,

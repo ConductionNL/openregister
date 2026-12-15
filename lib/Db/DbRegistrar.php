@@ -36,6 +36,10 @@ use OCA\OpenRegister\Db\MagicMapper\MagicObjectFinderInterface;
 use OCA\OpenRegister\Db\MagicMapper\MagicObjectLockInterface;
 use OCA\OpenRegister\Db\MagicMapper\MagicObjectSearchInterface;
 use OCA\OpenRegister\Db\MagicMapper\MagicObjectWriterInterface;
+use OCA\OpenRegister\Db\MagicMapper\MagicBulkWriterInterface;
+use OCA\OpenRegister\Db\MagicMapper\MagicEntityWriterInterface;
+use OCA\OpenRegister\Db\MagicMapper\MagicObjectEntityWriterInterface;
+use OCA\OpenRegister\Db\MagicMapper\MagicTableRowWriterInterface;
 use OCA\OpenRegister\Db\MagicMapper\MagicOrganizationHandler;
 use OCA\OpenRegister\Db\MagicMapper\MagicRbacHandler;
 use OCA\OpenRegister\Db\MagicMapper\MagicRelationReaderInterface;
@@ -108,6 +112,10 @@ final class DbRegistrar {
 		MagicObjectLockInterface::class => MagicMapper::class,
 		MagicObjectSearchInterface::class => MagicMapper::class,
 		MagicObjectWriterInterface::class => MagicMapper::class,
+		MagicBulkWriterInterface::class => MagicMapper::class,
+		MagicEntityWriterInterface::class => MagicMapper::class,
+		MagicObjectEntityWriterInterface::class => MagicMapper::class,
+		MagicTableRowWriterInterface::class => MagicMapper::class,
 		MagicRelationReaderInterface::class => MagicMapper::class,
 		MagicSlugStoreInterface::class => MagicMapper::class,
 		MagicStatisticsInterface::class => MagicMapper::class,
