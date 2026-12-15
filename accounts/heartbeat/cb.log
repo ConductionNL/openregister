@@ -1534,6 +1534,7 @@
 2026-12-15T22:43:37Z cb-7 end main-green-decidiq Quorum analysis noted; run ends
 2026-12-15T22:45:58Z cb-3 start
 2026-12-15T22:46:32Z cb-3 end branch-triage-or kernel-contract decision logged
+2026-12-15T22:59:04Z cb-3 end cov-pw-openregister-3 no scenarios covered, findings logged
 2026-12-15T22:48:28Z cb-8 end unit-lane-u02-size-other PRs 16196+16199 merged
 2026-12-15T22:50:36Z cb-8 end unit-lane-u09-size-other PR 16200 merged
 2026-12-15T22:52:46Z cb-8 end unit-lane-u15-frontend PR 16201 merged
