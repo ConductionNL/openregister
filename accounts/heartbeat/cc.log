@@ -1008,6 +1008,7 @@
 2026-12-15T03:36:06Z cc-7 end main-green-integriq opened integriq#4856
 2026-12-15T03:35:00Z cc-1 start
 2026-12-15T03:35:30Z cc-1 end ovf-d1 nothing free
+2026-12-15T04:05:20Z cc-1 end cov-pw-openregister-3 stack built, no scenarios written
 2026-12-15T03:36:33Z cc-7 run end after 20 min (context): merge-a, merge-b, main-green-versioniq, main-green-thematiq, main-green-integriq; next free lanes env-portal-* (render stack) left for a fresh worker
 2026-12-15T03:41:53Z cc-2 start
 2026-12-15T03:42:20Z cc-2 end cov-newman-3 no work, no stack built (apps near exhausted per log)
