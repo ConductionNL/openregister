@@ -1,1 +1,1 @@
-2026-12-15T16:17:39Z all main reds have open PRs (#15927..#16021) awaiting merge; openai-php audit-ignore refused by auto-mode classifier twice, needs laptop
+2026-12-15T18:20:04Z still waits on the coordinator merging #15927..#16021 (all 19 open, unmerged at 2026-12-15T18:20:04Z; no main code-quality run completed since 14 Dec 19:23Z) and on the laptop for the openai-php audit-ignore

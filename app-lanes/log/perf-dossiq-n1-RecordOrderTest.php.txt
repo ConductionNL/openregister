@@ -1,0 +1,17 @@
+<?php
+use OCA\Dossiq\AppInfo\Application;
+use OCP\AppFramework\Bootstrap\IRegistrationContext;
+use PHPUnit\Framework\TestCase;
+final class RecordOrderTest extends TestCase {
+	public function testRecord(): void {
+		$calls = [];
+		$ctx = $this->createMock(IRegistrationContext::class);
+		$ctx->method('registerEventListener')->willReturnCallback(function ($event, $listener, $priority = 0) use (&$calls) { $calls[] = [$event, $listener, $priority]; });
+		(new \OCA\Dossiq\AppInfo\Registrar\PlatformHookRegistrar())->register(context: $ctx);
+		(new \OCA\Dossiq\AppInfo\Registrar\WiringRegistrar())->register(context: $ctx);
+		$out = [];
+		foreach ($calls as $i => [$e, $l, $p]) { $out[] = sprintf("%d\t%d\t%s\t%s", $i, $p, substr(strrchr($e, '\\'), 1), $l); }
+		file_put_contents(getenv('REC_OUT'), implode("\n", $out) . "\n");
+		$this->assertNotEmpty($calls);
+	}
+}
