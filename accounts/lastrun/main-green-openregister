@@ -1,1 +1,1 @@
-2026-12-15T00:34:27Z cc-6 openregister#15958 psalm taint crash off + 5981 #[\Override] via psalm --alter, MERGE PLEASE; left: ~500 other psalm errors, phpmd, phpstan, PHPUnit, Newman, Playwright
+2026-12-15T01:03:37Z cc-3 psalm triage only: 602 errors classified in app-lanes/log, #15958 CI still queued
