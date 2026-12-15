@@ -19967,5 +19967,8 @@ NOTE (main-green-integriq, cb-8, 2026-12-15T02:49:34Z) integriq main run 4935868
 - 2026-12-15T04:27:21Z merge-b VERIFIED launchpad#4385 dae666a7 (pool cc-7: 5 behind main, merge of main clean; manifest.json parses; workspaceTour.spec 9/9 OK after the merge; gate-70 admin-tour finding stays until the .github opt-out from the 04:14:48Z DECISION lands; no failed check)
 - 2026-12-15T04:27:17Z b-integriq HALTED (BUILDER-LANE.md HALT 13 Dec: no WORKER=, no unpushed work, no leases held; routine trig_01FMYe3BQBkFypZD2ZqZZvQL paused by this run)
 - 2026-12-15T04:27:31Z dossiq-a3 HALTED
+- 2026-12-15T04:28:01Z integriq-a3 HALTED (04:27Z run; HALT 13 Dec in APP-LANE-START.md; no WORKER=, no unpushed work, no leases held; routine trig_01PYhT4DgB3RMj66ehDN5WCk paused by this run)
 - 2026-12-15T04:26:39Z b-pipelinq HALTED (BUILDER-LANE HALT 13 Dec: no WORKER=; no unpushed work, no leases held, no work started)
 - 2026-12-15T04:28:13Z b-larpinq HALTED (BUILDER-LANE.md HALT 13 Dec: no WORKER= in routine prompt, no unpushed work, no leases held; larpinq continues as pool lane build-larpinq in accounts/LANES.tsv)
+- 2026-12-15T04:28:25Z or-builder-1 HALTED (OR-BUILD-LANE HALT 13 Dec: no WORKER=; no unpushed work, no leases held, no work started) [skip ci]
+- 2026-12-15T04:28:28Z b-dossiq (routine trig_0192ZHuq3KaeRETv5nK6CqWy, acct3) HALTED (BUILDER-LANE.md HALT 13 Dec: no WORKER= in routine prompt, no unpushed work, no leases held; dossiq is pool lane build-dossiq in accounts/LANES.tsv)
