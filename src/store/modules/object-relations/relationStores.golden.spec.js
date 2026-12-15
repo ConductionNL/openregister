@@ -170,8 +170,8 @@ describe.each(STORES)(
 			expect({
 				hit: store.get('r', 's', 7),
 				miss: store.get('r', 's', 8),
-				url: store._url('r', 's', 7),
-				suffixed: store._url('r', 's', 7, '/x'),
+				url: store._url({ register: 'r', schema: 's', id: 7 }),
+				suffixed: store._url({ register: 'r', schema: 's', id: 7 }, '/x'),
 			}).toMatchSnapshot()
 		})
 	},
