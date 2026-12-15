@@ -1474,3 +1474,5 @@
 2026-12-15T20:39:14Z cb-8 end unit-lane-u11-complexity PR 16146 merged
 2026-12-15T20:42:38Z cb-8 end unit-lane-u07-size-service PR 16153 merged
 2026-12-15T20:43:58Z cb-1 end cov-pw-learniq +3 dashboard scenarios anchored (learniq PR 3444)
+2026-12-15T20:45:57Z cb-3 start
+2026-12-15T20:46:25Z cb-3 end main-green-integriq no GitHub access to integriq in cb session (scope openregister/.github); nothing done
