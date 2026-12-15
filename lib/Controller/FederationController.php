@@ -875,6 +875,28 @@ class FederationController extends Controller {
 			return new JSONResponse(data: ['error' => 'Invalid share or read-only'], statusCode: Http::STATUS_FORBIDDEN);
 		}
 
+		$target = $this->lookedUpWriteTarget(share: $share, id: $id);
+		if ($target instanceof JSONResponse) {
+			return $target;
+		}
+
+		// The recipient is a principal: a deny on the write verb refuses it, as it would refuse a local caller.
+		if ($this->remoteRecipients->refuses(share: $share, object: $target, verb: $verb) === true) {
+			return new JSONResponse(data: ['error' => 'Not permitted for this recipient'], statusCode: Http::STATUS_FORBIDDEN);
+		}
+
+		return ['share' => $share, 'uuid' => (string) $target->getUuid()];
+	}//end writableTarget()
+
+	/**
+	 * The object a write addresses when the share reaches it, else a 404 (not reached, or no uuid) or a 500 (lookup failed).
+	 *
+	 * @param FederatedShare $share The writable share being served.
+	 * @param string         $id    The object id/uuid taken from the URL.
+	 *
+	 * @return ObjectEntity|JSONResponse The object, or the 404 or 500 response.
+	 */
+	private function lookedUpWriteTarget(FederatedShare $share, string $id): ObjectEntity|JSONResponse {
 		try {
 			$target = $this->reachableEntity(share: $share, id: $id);
 		} catch (Throwable $e) {
@@ -883,18 +905,12 @@ class FederationController extends Controller {
 		}
 
 		// The write names the object the guard checked by its uuid; one without a uuid is not written.
-		$uuid = (string) ($target?->getUuid() ?? '');
-		if ($uuid === '') {
+		if ($target === null || (string) ($target->getUuid() ?? '') === '') {
 			return new JSONResponse(data: ['error' => 'Not found'], statusCode: Http::STATUS_NOT_FOUND);
 		}
 
-		// The recipient is a principal: a deny on the write verb refuses it, as it would refuse a local caller.
-		if ($target !== null && $this->remoteRecipients->refuses(share: $share, object: $target, verb: $verb) === true) {
-			return new JSONResponse(data: ['error' => 'Not permitted for this recipient'], statusCode: Http::STATUS_FORBIDDEN);
-		}
-
-		return ['share' => $share, 'uuid' => $uuid];
-	}//end writableTarget()
+		return $target;
+	}//end lookedUpWriteTarget()
 
 	/**
 	 * The object a single-object call addresses, rendered, when the share reaches it.
@@ -944,17 +960,7 @@ class FederationController extends Controller {
 			return null;
 		}
 
-		try {
-			$entity = WriteCause::asLookup(fn () => $this->objectService->find(
-				id: $id,
-				options: new ObjectFindOptions(register: $share->getRegister(), schema: $share->getSchema()),
-				_rbac: false,
-				_multitenancy: false
-			));
-		} catch (DoesNotExistException $e) {
-			return null;
-		}
-
+		$entity = $this->findInShare(share: $share, id: $id);
 		if ($entity === null
 			|| $this->queryCoversObject(share: $share, entity: $entity) === false
 			|| $this->applyShareVisibility(objects: [$entity], share: $share) === []
@@ -964,6 +970,31 @@ class FederationController extends Controller {
 
 		return $entity;
 	}//end reachableEntity()
+
+	/**
+	 * The stored object with this id in the share's register and schema, without access control, or null.
+	 *
+	 * @param FederatedShare $share The share being served.
+	 * @param string         $id    The object id/uuid taken from the URL.
+	 *
+	 * @return ObjectEntity|null The object, or null when it does not exist.
+	 *
+	 * @throws Throwable When the lookup itself fails.
+	 *
+	 * @SuppressWarnings(PHPMD.StaticAccess) WriteCause::asLookup() is the ambient audit-cause frame; there is no instance to inject.
+	 */
+	private function findInShare(FederatedShare $share, string $id): ?ObjectEntity {
+		try {
+			return WriteCause::asLookup(fn () => $this->objectService->find(
+				id: $id,
+				options: new ObjectFindOptions(register: $share->getRegister(), schema: $share->getSchema()),
+				_rbac: false,
+				_multitenancy: false
+			));
+		} catch (DoesNotExistException $e) {
+			return null;
+		}
+	}//end findInShare()
 
 	/**
 	 * Whether a query-scope share's filter selects the record being addressed.
