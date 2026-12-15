@@ -21,7 +21,7 @@ declare(strict_types=1);
 namespace OCA\OpenRegister\Tests\Unit\Event;
 
 use OCA\OpenRegister\Kernel\Contracts\AppEventWebhookListenerInterface;
-use OCA\OpenRegister\Listener\Registrar\FlowsListenerRegistrar;
+use OCA\OpenRegister\Service\Integration\IntegrationRegistrar;
 use OCA\OpenRegister\Listener\WebhookEventListener;
 use OCP\AppFramework\Bootstrap\IRegistrationContext;
 use OCP\EventDispatcher\IEventListener;
@@ -29,9 +29,9 @@ use PHPUnit\Framework\TestCase;
 
 /**
  * Pins that the webhook listener implements the Kernel port and that the
- * Processes registrar binds the port to it, and only it.
+ * Integrations registrar binds the port to it, and only it.
  *
- * @covers \OCA\OpenRegister\Listener\Registrar\FlowsListenerRegistrar
+ * @covers \OCA\OpenRegister\Service\Integration\IntegrationRegistrar
  * @uses \OCA\OpenRegister\AppInfo\ClassAliasMap
  * @uses \OCA\OpenRegister\ContextChat\ContextChatRegistrar
  */
@@ -48,11 +48,11 @@ final class AppEventWebhookListenerPortTest extends TestCase {
 	}//end testTheWebhookListenerImplementsThePort()
 
 	/**
-	 * The Processes registrar aliases the port to the webhook listener, once.
+	 * The Integrations registrar aliases the port to the webhook listener, once.
 	 *
 	 * @return void
 	 */
-	public function testTheProcessesRegistrarBindsThePort(): void {
+	public function testTheIntegrationsRegistrarBindsThePort(): void {
 		$aliases = [];
 		$context = $this->createMock(IRegistrationContext::class);
 		$context->method('registerServiceAlias')->willReturnCallback(
@@ -61,8 +61,15 @@ final class AppEventWebhookListenerPortTest extends TestCase {
 			}
 		);
 
-		FlowsListenerRegistrar::register(context: $context);
+		IntegrationRegistrar::register(context: $context);
 
-		self::assertSame([[AppEventWebhookListenerInterface::class, WebhookEventListener::class]], $aliases);
-	}//end testTheProcessesRegistrarBindsThePort()
+		$portAliases = array_values(
+			array_filter(
+				$aliases,
+				static fn (array $pair): bool => $pair[0] === AppEventWebhookListenerInterface::class
+			)
+		);
+
+		self::assertSame([[AppEventWebhookListenerInterface::class, WebhookEventListener::class]], $portAliases);
+	}//end testTheIntegrationsRegistrarBindsThePort()
 }//end class
