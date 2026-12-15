@@ -1,1 +1,1 @@
-2026-12-15T08:49:41Z waits on merge of stackiq#2747-#2753 and #2739 (all still open at 08:55Z), then a fresh main dispatch
+2026-12-15T10:53:59Z fix PRs stackiq#2733 #2739 #2747-#2753 open awaiting merge; phpmd red uncovered (no readable violations in log)
