@@ -1,1 +1,1 @@
-2026-12-15T02:46:37Z cb-2 1 scenario covered (versioniq PR 1077 merged into feature/test-coverage); most remaining pat/release specs need the forge fixture (docker), not available in sandbox
+2026-12-15T20:48:59Z jc-1 versioniq +6 scenarios total this run (#1099, #1100, #1101 merged into feature/test-coverage, all mutation-checked); remaining uncovered need the App Store or a forge fixture, or are API-only (Newman)

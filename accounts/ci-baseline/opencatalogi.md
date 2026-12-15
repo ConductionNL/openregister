@@ -28,3 +28,34 @@ Read main push run 49419869499 (31dc688, after #3741). Still red: Hydra Gates (#
 - Newman: no functional failures left (3135/3157 assertions, 0 request errors); all 22 fails are [budget] only. Over-budget routes: ooapi courses list and by-id, dcat donl-validate (has exception), sitemapindex-diwoo publications, woo-besluiten/{id} JSON-LD, catalogi list, value-lists, woo/value-list-choices (anonymous 401), reports/annual, listings PUT and listings/nope, inspections, notice-boards, obligations, harvest/feeds, preferences/zzz, dashboard/unpublished, verify-redaction, portal/collections/unshare, plus core setup POST/DELETE cloud/users. Slow 401/404 answers on cheap routes suggest a cold first request per collection, not route cost; needs a stack run with per-request times, or a warm-up request in the .github Newman job.
 - Playwright: 11 failed / 2 flaky / 131 passed in the shard, e.g. publication-detail moderator report, publication-schedule-guards (no-lift-right), publication-translations (English rows), harvest-feed valid feed save (click timeout), officer-screen-reader (Publish menu item not announced), data-file-import-failure-alert. Not reproduced locally; needs the cov-lane stack.
 - Next worker: after #3742/#3743 merge, dispatch code-quality.yml on main, then take Playwright shard failures with the stack, and Newman per-route times.
+
+## 2026-12-15T06:52:17Z cc-8 (dispatch 49453523854 on 31dc6888, before #3742/#3743)
+- PHPUnit (3 reds: WooCategoryRegistryTest, DownloadServiceTest, TooiSchemeRefreshTest) and Hydra (46, 58, 83) are exactly what #3743 and #3742 fixed; both merged 05:26Z.
+- Newman: budget only, 0 functional, 174 of 905 over the strict 100 ms dispatch target; includes first-login getapppassword 569/604 ms and user create/delete (shared, .github#1065).
+- Next: read push run 49470948107 (9a2cf90c, queued at 2026-12-15T06:52:17Z) for Playwright and the push-budget Newman verdict.
+
+## 2026-12-15T10:57:07Z cc-4
+Read main push run 49470957723 (9a2cf90c, after #3742/#3743 merged). Red jobs: Hydra Gates, Newman, Playwright, PHPUnit (pgsql), Quality Report. No fix pushed this run (needs the cov-lane stack; not built).
+- Hydra Gates: all gates PASS except the maintainability floor: unit_complexity 4.90 -> 4.87 below the committed floor (unit_size 4.69->4.68, unit_interfacing 4.86->4.85 also dipped). Fix = reduce complexity in the methods recently added/changed, not lowering the floor.
+- PHPUnit: tests run; the failing step is the coverage gate: current 96.89% (31015/32011) vs committed fail-safe floor 99.35%, 2.46% below. Uncovered classes include ErrorReportController, ErrorReportIntake, ModeratorRecipients (new ErrorReport code). Fix = tests for those classes (or check whether the 99.35% floor is stale).
+- Playwright: 183/195 pass, 14 skipped, 177 did not run (a run-wide stop, plus failures in app-chrome settings foldout, data-file-import-failure-alert, federation-directory non-admin Sync now). One log line: PHP built-in server failed to come up on :8080 in this job.
+- Newman: not read this run.
+- Next worker: coverage gate first (add tests for the ErrorReport classes), then the unit_complexity method, then Playwright with the stack.
+
+## 2026-12-15T11:34:39Z ag-7
+- opencatalogi#3755 (MERGE PLEASE): the coverage guard red was a measurement mismatch, not lost tests. Floor 99.35 came from pcov + phpunit-unit.xml (excludes lib/Migration/ and AppInfo/Application.php); CI's phpunit.xml counted both (893 + 104 statements). phpunit.xml now excludes the same paths. Measured on NC 35 + OpenRegister main with pcov (apt-get install php8.3-pcov works in the sandbox): 96.88% before (CI figure reproduced), 99.74% after.
+- Same PR: e2e app-chrome settings foldout opens the foldout first (CnAppNav renders its list lazily).
+- Still open: maintainability floor (unit_complexity), Playwright data-file-import-failure-alert and federation-directory Sync now, Newman budgets.
+
+## 2026-12-15T13:45:52Z ag-4
+- opencatalogi#3756 (MERGE PLEASE): the only function newly above complexity 10 since the floor commit (lizard over the lib/src diff) was src/services/metadataSuggestions.js aiSummaryLabel (11); split into two helpers, vitest 11/11, eslint clean. Not proof the rating is back at the floor; CI's estimator decides.
+- Still open: #3755 merge, Playwright data-file-import-failure-alert and federation-directory Sync now, Newman [budget]s (need the cov-lane stack).
+
+## 2026-12-15T15:50:25Z ag-5
+- Playwright on main run 49470957723: data-file-import-failure-alert failed with 'Could not open input file: occ' (specs ran php occ from the app dir). opencatalogi#3758 (MERGE PLEASE) passes cwd = server root; same call in woo-national-output-assurance fixed. Not run locally.
+- Still open: federation-directory 'no Sync now' (Actions button click timeout), other Playwright reds, Newman budgets, maintainability floor (#3756), #3755 merge.
+
+## 2026-12-15T18:25:40Z cb-8
+- Waiting PRs (18:20Z): #3755 merged; #3756, #3758, #3759 open. In both #3756 and #3758, Hydra Gates fails only on gate-4 composer-audit, the fpdi advisory that #3759 fixes. So #3756's complexity split clears the maintainability floor. #3758 is also red on Security (composer), the same fpdi advisory. They go green once #3759 lands and they merge main.
+- Newman on #3759 (job 152757007806): 0 functional, 7 [budget]. On #3756 (152624949840): 19 [budget]. The only deterministic row is dcat/donl-validate at 994-1037 ms against 600: StandardsVersionService fetched docs.geostandaarden.nl on every request. opencatalogi#3760 (MERGE PLEASE) caches the published version for 6 h (15 min when unreadable); unit tests are mutation-checked, and phpcs/psalm/phpstan/phpmd are clean.
+- The other [budget] rows are cold first requests and near-line routes that vary between runs: dashboard/unpublished admin 327-420 ms (later calls to the same route 115-180 ms), obligations, harvest/feeds, preferences, inspections and notice-boards at 270-440 ms. OOAPI-003 asks for a literal {{firstCourseId}} because the seeded hva-onderwijs courses list is empty. Needs a stack.

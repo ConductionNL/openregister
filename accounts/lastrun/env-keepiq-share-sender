@@ -1,1 +1,1 @@
-2026-12-15T01:48:41Z cb-8 keepiq feature/keepiq-share-sender @339aee47: 2.1 prerequisites done (GET /api/v1/link-share-defaults + openapi, generateSharePassphrase, store fetchLinkShareDefaults; PHPUnit link-share/openapi 203 OK, vitest 13/13, eslint clean). NEXT 2.1: src/dialogs/ShareLinkDialog.vue itself + its strings in all 37 locales, then 2.3, 3.x, PR
+2026-12-15T14:39:30Z cb-7 keepiq#2260 portal invite + archive; lane finished

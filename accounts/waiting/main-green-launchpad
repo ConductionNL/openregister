@@ -1,1 +1,1 @@
-2026-12-15T03:55:32Z waits on merge of launchpad#4391 #4392 #4393->#4394->#4395 (stacked) #4385 #4384 and the rest of the open MERGE PLEASE PRs, then main's next full run; gate-70 admin-tour question queued
+2026-12-15T20:03:29Z fix PRs still open (4370,4378-4403,4417), pending main run 49631622908; waiting on coordinator merges

@@ -1,1 +1,1 @@
-2026-12-14T12:15:14Z cc-4 2 scenarios (workplace-layout a-long-role, every-other-shipped-set-keeps-nextclouds-bar), thematiq#3399 #3400 merged into feature/test-coverage, mutation-checked; found rijkshuisstijl wears workplace bar contrary to spec text; stack setup works (NC34 from /opt, playwright needs chromium-1255 symlink to 1243)
+2026-12-15T19:36:18Z jc-5 10 thematiq admin-settings/a11y scenarios merged into feature/test-coverage (#3468-#3471), mutation-checked; gate-19 uncovered 909->899; NC34 download works again (200), stack lanes unblocked in this env

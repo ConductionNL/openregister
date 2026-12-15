@@ -1,1 +1,1 @@
-2026-12-14T14:04:27Z cc-1 buildiq schema-designer-ui (7 scenarios, buildiq#2433 #2434) and application-detail-ui (open-the-register, add-a-schema-inline, #2435) merged into feature/test-coverage; all red under mutation
+2026-12-15T20:12:48Z cc-1 version-lifecycle-ui release-promotes/owner-only-for-editor/edit-hidden-for-viewer (buildiq#2461), Open app split button primary/chevron/view/archived-hidden (#2462), application-detail-overview default-7d/KPI grid/activity timeline/empty state (#2463): 11 scenarios merged into feature/test-coverage, all red under mutation

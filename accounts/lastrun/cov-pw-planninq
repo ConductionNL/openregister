@@ -1,1 +1,1 @@
-2026-12-14T16:19:23Z cb-3 planninq: +6 scenarios in 4 PRs merged to feature/test-coverage (#1630 backlog sort, #1631 due-soonest, #1632 capacity by project x3, #1633 dependency move/delete x2); gate-19 74.3%->~75% est, all mutation-checked
+2026-12-15T19:54:59Z cc-2 +1 scenario (links-are-named-and-removed) planninq#1653 merged; 2 others blocked (sandbox lock, no failing proof)

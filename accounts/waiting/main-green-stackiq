@@ -1,1 +1,1 @@
-2026-12-15T04:35:50Z waits on merge of stackiq#2733-2745 and branch feature/fix-main-green-stackiq-phpmd (pushed, no PR yet); remaining phpmd structural violations need a refactor/baseline decision
+2026-12-15T20:19:19Z waits on stackiq main run 49625528245 (19:18Z, queued for runners) and stackiq#2771 (open); #2770 merged

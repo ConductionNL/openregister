@@ -1,1 +1,1 @@
-2026-12-15T04:18:40Z cc-6 openregister#15976 merged to feature/test-coverage: FieldTypesRegistrationTest over 40 FieldTypes classes (property-existence mutation checked); remaining unreferenced lib files are interfaces and constant holders
+2026-12-15T20:47:11Z jc-4 cov-unit-openregister: re-checked gaps fc628bb6: remaining lines are unreachable without refactor (DBAL DriverManager never throws on valid params, new Client() HTTP in ConfigurationController, Imagick absent in sandbox, static VAPID::createVapidKeys catch); no test written

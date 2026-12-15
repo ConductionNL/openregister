@@ -1,1 +1,1 @@
-2026-12-15T04:43:12Z cb-7 buildiq#2452 psalm 2->0 + phpmd unused params, MERGE PLEASE; Newman wizard 401 after 1.9s noted
+2026-12-15T19:41:53Z cb-8 main 4e763bda failures all covered by open PRs; all blocked by the PR-skipped quality job until #2442 is bypass-merged (queued NOTE)

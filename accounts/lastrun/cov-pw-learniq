@@ -1,1 +1,1 @@
-2026-12-14T13:20:16Z cb-6 learniq#3409 course-package-share-blockers.spec.ts (3 course-management scenarios, merged into feature/test-coverage; red under 2 gate mutations)
+2026-12-15T20:43:45Z cb-1 +3 dashboard scenario anchors (learniq PR 3444 into feature/test-coverage, mutation-checked; stack built OK, People manage-list test red on sandbox)

@@ -1,1 +1,1 @@
-2026-12-15T04:43:12Z merges of buildiq#2444 #2446-#2449 #2452, then main's next full run (49453465916 queued); next: 401-after-1.9s on POST applications/wizard, 3 class-complexity findings
+2026-12-15T19:41:53Z waiting on coordinator bypass-merging buildiq#2442, then #2444 #2446-#2449

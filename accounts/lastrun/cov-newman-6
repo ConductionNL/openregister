@@ -1,1 +1,1 @@
-2026-12-14T13:08:16Z cc-3 launchpad settings-depth #4358/#4360/#4361 merged into feature/test-coverage (131 assertions, 11 mutations red)
+2026-12-15T20:46:13Z cc-1 portaliq guardian routes: new portaliq-api-guardian collection (43 req, 82 assertions, green twice on NC34 sqlite, 2 mutations red) pushed to portaliq feature/test-coverage (2fab4ae). Seeded guardian happy paths (events/news/threads) still open: need a guardian-child link dev-login does not give. humaniq, filinq, opencatalogi, launchpad done earlier

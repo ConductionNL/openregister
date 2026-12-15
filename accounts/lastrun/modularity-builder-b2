@@ -1,1 +1,1 @@
-2026-12-14T10:54:37Z cc-8 X46 already on main (done-before updated); X58 built: openregister#15906
+2026-12-15T20:40:02Z jc-7 Y72 1/n #16149 merged to feature/refactoring (ActionScope, AuditedChange, RegisterAuditEvent, RevertOptions counted to Kernel); Y72 left: port-based refs + PurposeRefusal/SlugBackfill/SharedMasterDataRefusal (name Core types)

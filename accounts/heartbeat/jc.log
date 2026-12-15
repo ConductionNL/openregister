@@ -1,0 +1,81 @@
+2026-12-15T17:49:13Z jc-1 start
+2026-12-15T17:49:52Z jc-1 end or-d1 no new work
+2026-12-15T17:50:10Z jc-1 idle (priority-10 lanes: inputs unchanged; cov lanes need NC34 tarball/pcov absent in env)
+2026-12-15T17:52:46Z jc-5 start
+2026-12-15T17:54:17Z jc-5 end main-green-stackiq stackiq#2771 gate-7 remaining 9
+2026-12-15T17:58:22Z jc-6 start
+2026-12-15T17:58:52Z jc-6 end main-green-launchpad rechecked, waiting on merges; stackiq in progress by jc-5, nothing else free for sonnet
+2026-12-15T18:05:29Z jc-7 start
+2026-12-15T18:09:04Z jc-7 end merge-c VERIFIED filinq#2879 shillinq#3955 #3956
+2026-12-15T18:16:05Z jc-7 end env-launchpad-cloud-r1 launchpad#4416 MERGE PLEASE, finished
+2026-12-15T18:12:32Z jc-8 start
+2026-12-15T18:13:25Z jc-8 end ci-common-e2e #1064 merged, waiting on queued main runs
+2026-12-15T18:18:09Z jc-7 end fix-hex-fade design-system#1522 queued
+2026-12-15T18:23:00Z jc-1 start
+2026-12-15T18:23:29Z jc-1 idle (10/20-band waiting or done; 50-band stack lanes blocked: env lacks /opt/nextcloud-34 and pcov, 30-band opus-only)
+2026-12-15T18:23:13Z jc-7 end perf-dossiq-n1 order audit logged
+2026-12-15T18:28:32Z jc-7 end unit-lane-u09-size-other PR 16081 merged to feature/refactoring
+2026-12-15T18:29:41Z jc-2 start
+2026-12-15T18:30:02Z jc-2 idle (only 50-band stack lanes left; env has no /opt/nextcloud-34)
+2026-12-15T18:30:47Z jc-7 end unit-lane-u10-complexity PR 16084 merged
+2026-12-15T18:33:20Z jc-7 end unit-lane-u12-interfacing PR 16086 merged
+2026-12-15T18:35:51Z jc-7 end unit-lane-u14-interfacing PR 16090 merged
+2026-12-15T18:37:08Z jc-3 start
+2026-12-15T18:52:09Z jc-3 end cov-pw-keepiq keepiq#2266 merged to feature/test-coverage (2 scenarios); stack works in jc env, see lastrun note
+2026-12-15T18:37:50Z jc-7 end unit-lane-u01-size-service PR 16091 merged
+2026-12-15T18:40:53Z jc-7 end unit-lane-u07-size-service PR 16095 merged
+2026-12-15T18:41:49Z jc-7 end unit-lane-u13-interfacing released unstarted (run ending; candidates looked at: TransitionEngine::withAcceptedInputs needs objectData+inputs+submission, SchemaMapper::slugMatches carries a multitenancy flag next to its ListQuery: both need a small value object)
+2026-12-15T18:44:21Z jc-4 start
+2026-12-15T18:44:39Z jc-4 idle (band 10/20 lanes waiting <2h or done; band 50 lanes need the Nextcloud stack this env lacks)
+2026-12-15T18:52:44Z jc-3 start cov-pw-keepiq round 2
+2026-12-15T19:10:09Z jc-3 end cov-pw-keepiq keepiq#2266 #2267 merged (5 scenarios)
+2026-12-15T18:54:11Z jc-5 start
+2026-12-15T19:36:18Z jc-5 end cov-pw-thematiq 10 scenarios merged (thematiq#3468-3471), uncovered 909->899; NC download reachable again
+2026-12-15T18:58:30Z jc-6 start
+2026-12-15T19:05:02Z jc-7 start
+2026-12-15T19:09:29Z jc-7 end merge-a VERIFIED openregister#16016 #16019
+2026-12-15T19:12:08Z jc-8 start
+2026-12-15T19:13:34Z jc-7 end integriq-d1 keepiq#2268 MERGE PLEASE
+2026-12-15T19:03:04Z jc-8 end thin-kernel-interfaces 6 role splits merged (#16082-#16103), 98 left
+2026-12-15T19:23:23Z jc-1 start
+2026-12-15T19:24:12Z jc-1 idle (only stack-blocked 50-band lanes free; no /opt/nextcloud-34 in jc env)
+2026-12-15T19:26:19Z jc-6 end cov-pw-larpinq 4 scenarios merged
+2026-12-15T19:29:49Z jc-2 start
+2026-12-15T19:47:38Z jc-2 end cov-pw-launchpad #4418 merged, 6 scenarios
+2026-12-15T19:32:36Z jc-7 end main-green-hermiq hermiq#2429 MERGE PLEASE
+2026-12-15T19:34:29Z jc-7 end merge-c VERIFIED versioniq#1097 decidiq#3042 planninq#1640
+2026-12-15T19:35:15Z jc-7 end main-green-planninq NOTE #1652 E2E reds
+2026-12-15T19:36:02Z jc-7 end perf-stackiq-n1 nothing new (listener diff behaviour-neutral)
+2026-12-15T19:36:55Z jc-3 start
+2026-12-15T19:37:34Z jc-7 end unit-lane-u12-interfacing released untouched (run at ~40 min; picks are public multi-caller APIs: SchemaMapper::findAll 8p, RenderObject::renderEntity 12p, FileService::addFile 10p, or TransitionEngine ctor 5p needing a Services bundle; too large for the time left)
+2026-12-15T19:37:53Z jc-7 end unit-lane-u12-interfacing released again untouched: TransitionEngine ctor (5p) would mean folding permissionHandler/stringTypes into a bundle across ~12 test files plus DI, more than this run had left; next picker run can take it
+2026-12-15T19:44:11Z jc-4 start
+2026-12-15T19:54:02Z jc-5 start
+2026-12-15T19:57:41Z jc-6 start
+2026-12-15T20:32:35Z jc-6 end cov-pw-hermiq hermiq#2430 merged, edit-then-accept covered
+2026-12-15T20:05:08Z jc-7 start
+2026-12-15T20:06:28Z jc-3 end cov-pw-portaliq portaliq#4624-4628 merged to feature/test-coverage, 11 scenarios tagged, mutation-checked
+2026-12-15T20:08:30Z jc-7 end unit-lane-u15-frontend PR 16130 merged (relationCache 3+ param units 4 -> 0)
+2026-12-15T20:10:31Z jc-8 end modularity-builder-b6 X89 built and merged (PR 16131 into feature/refactoring): Core reads sources via Core port ConnectedSourcesInterface, SourceMapperInterface rowed to Integrations
+2026-12-15T20:12:01Z jc-8 start
+2026-12-15T20:13:00Z jc-7 end unit-lane-u05-frontend PR 16132 merged (quality.js 3+ param units 7 -> 0)
+2026-12-15T20:13:54Z jc-4 end branch-triage-or +30 superseded branches in DELETE-PENDING (push --delete still refused)
+2026-12-15T20:15:39Z jc-8 end unit-lane-u04-interfacing blocked: composer install refused by auto mode in this session, released
+2026-12-15T20:16:05Z jc-5 end cov-pw-opencatalogi 7 scenarios merged into feature/test-coverage (opencatalogi#3761-#3765)
+2026-12-15T20:23:02Z jc-1 start
+2026-12-15T20:31:37Z jc-1 end cov-unit-learniq PR 3443 merged; lane finished at ceiling
+2026-12-15T20:27:19Z jc-7 end unit-lane-u13-interfacing PR 16136 merged (TransitionEngine 3+ param units 12 -> 8)
+2026-12-15T20:27:58Z jc-7 end modularity-lander-r1 nothing to land
+2026-12-15T20:30:31Z jc-2 start
+2026-12-15T20:30:44Z jc-7 end unit-lane-u12-interfacing PR 16140 merged (ExportService getHeaders 3 -> 2 params)
+2026-12-15T20:32:27Z jc-7 end unit-lane-u14-interfacing PR 16141 merged (ImageRedactionService 3+ param units 6 -> 3)
+2026-12-15T20:44:22Z jc-1 end cov-pw-versioniq +5 scenarios (versioniq#1099, #1100 merged into feature/test-coverage)
+2026-12-15T20:36:30Z jc-7 end modularity-builder-b1 Y71 1/n #16143 merged
+2026-12-15T20:37:09Z jc-3 start
+2026-12-15T20:40:02Z jc-7 end modularity-builder-b2 Y72 1/n #16149 merged
+2026-12-15T20:41:59Z jc-7 end unit-lane-u08-size-other PR 16151 merged (FederationController units above 15 lines 3 -> 1)
+2026-12-15T20:41:59Z jc-7 run end: 8 PRs merged to feature/refactoring (16130 16132 16136 16140 16141 16143 16149 16151)
+2026-12-15T20:43:23Z jc-4 start
+2026-12-15T20:47:11Z jc-4 end cov-unit-openregister exhausted, marked done (see lastrun)
+2026-12-15T20:48:59Z jc-1 end cov-pw-versioniq +1 SPDX SBOM scenario (versioniq#1101 merged)
+2026-12-15T20:54:07Z jc-5 start

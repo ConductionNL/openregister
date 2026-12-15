@@ -1,1 +1,1 @@
-2026-12-14T16:33:47Z cb-1 waiting on Ruben: branch deletes (git push --delete and gh api DELETE) denied by auto-mode classifier, 35 fully-merged cloud/* candidates listed in app-lanes/log/branch-triage-or.md
+2026-12-15T20:13:54Z waiting on Ruben: remote branch deletion (DELETE-PENDING.txt) and porting of the remaining Nov refactor branches needs a stack

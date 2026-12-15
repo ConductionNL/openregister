@@ -1,1 +1,1 @@
-2026-12-15T03:30:59Z waits on code-quality run 49453528120 (dispatch on main 59f11a30, queued) and merge of #15927 #15929 #15930 #15958 #15959
+2026-12-15T20:21:20Z still waits on the coordinator merging #15927..#16021 (20 open, unmerged; PR CI has ~30 jobs queued; main code-quality runs since 14 Dec 19:23Z still queued/pending/cancelled) and on the laptop for the openai-php audit-ignore

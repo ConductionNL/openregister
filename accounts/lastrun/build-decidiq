@@ -1,1 +1,1 @@
-2026-12-14T15:54:58Z cb-4 waiting: Code Quality run on decidiq main queued, no wcag artefact yet; nothing buildable
+2026-12-15T10:40:55Z cb-8 finished: only externally blocked tasks left (a11y audit tests wait on a main Code Quality run)

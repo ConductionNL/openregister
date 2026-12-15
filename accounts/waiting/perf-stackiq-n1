@@ -1,1 +1,1 @@
-2026-12-14T09:39:23Z waiting on a stackiq main change on the objects API path (cc-8: main 010965b, release bump/ci/tests only since 62edd59)
+2026-12-15T19:36:02Z jc-7 recheck: stackiq main 408b82a7, listener diff behaviour-neutral; waits on a stackiq main change on the objects API path

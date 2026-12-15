@@ -131,3 +131,13 @@
 - 2026-12-14T09:24:50Z OVERFLOW (ovf-d1, pool cc-8): nothing free (issues/ and decisions unchanged since cc-7 07:24Z). No PR. Lease released. [skip ci]
 - 2026-12-14T11:32:56Z OVERFLOW (ovf-d1, pool cb-1): nothing free (issues/ and decisions unchanged since cc-8 09:24Z). No PR. Lease released. [skip ci]
 - 2026-12-14T12:18:57Z integriq#4783 CLOSED as superseded by #4790 (same fix landed on main); drop its MERGE PLEASE. All seven cc-8 PRs from 13 Dec are now resolved (6 merged, 1 superseded). (pool cc-8) [skip ci]
+- 2026-12-15T07:32:29Z OVERFLOW (ovf-d1, pool cb-1): nothing free (issues/ and decisions unchanged since 14 Dec 11:32Z; pw-local-4 pipelinq items need a live check, repo outside scope). No PR. Lease released.
+- 2026-12-15T09:33:59Z OVERFLOW (ovf-d1, pool cb-1): nothing free (issues/ and decisions unchanged since 07:32Z; pw-local-4 items all merged). No PR. Lease released.
+- 2026-12-15T09:37:53Z OVERFLOW run (ovf-d1, pool cc-1): archive scan openregister: no change with all tasks ticked; pw-local-4 pipelinq quote items all fixed on main (lineCount send guard 97-quotes, quote-line-name objectNameField, quoteLinesLockedWhenSent spec); RUBEN-DECISIONS build items done earlier. Remaining 1-task changes (per-record-category-write 1.3, example-set-admin-http 5b, notification-links 6.4) wait on a live stack/nextcloud-vue/.github#832. No code this run. No leases held.
+- 2026-12-15T14:21:58Z OVERFLOW (ovf-d1, pool cb-8): nothing free (issues/ and decisions unchanged since cc-1 09:37Z; pw-local-4 items merged). No PR. Lease released.
+- 2026-12-15T14:46:55Z OVERFLOW (ovf-d1, pool cb-3): nothing free (issues/ and decisions unchanged since cb-8 14:21Z). No PR. Lease released.
+2026-12-15T15:00:19Z OVERFLOW (ovf-d1, pool cb-5): nothing free (issues/ and decisions unchanged since cb-3 14:46Z). No PR. Lease released.
+2026-12-15T15:10:20Z OVERFLOW (ovf-d1, pool cc-6): nothing free (issue batches worked/verified on main, decisions and pw-local-4 items done, unchanged since cb-5 15:00Z). No PR. Lease released.
+2026-12-15T15:17:27Z OVERFLOW (ovf-d1, pool cc-7): nothing free (issues/ and decisions unchanged since cc-6 15:10Z). No PR. Lease released.
+2026-12-15T15:41:31Z OVERFLOW (ovf-d1, pool ag-4): nothing free (issues/ and decisions unchanged since cc-7 15:17Z). No PR. Lease released.
+- 2026-12-15T15:56:10Z OVERFLOW (ovf-d1, pool cb-8): nothing free (issues/ and decisions unchanged since cc-7 15:17Z). No PR. No leases held.
