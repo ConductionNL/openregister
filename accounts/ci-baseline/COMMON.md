@@ -214,3 +214,6 @@ Seed bundle gate in the Newman job (cc-8, 06:51Z survey of 18 apps): an app whos
 
 ## lazy nav groups in Playwright (cc-7, 2026-12-15T10:31Z)
 - nextcloud-vue 2.312 dev line: CnAppNav renders a group's children only while the group is open (`renderedChildren(item)`), and NcAppNavigationSettings' list only after the first click. Any e2e spec asserting `[data-testid="cn-nav-entry-<Leaf>"]` (or `<Group> <Leaf>`) attached without opening the group now fails with 'element(s) not found'. Pattern fix: integriq#4861 (open the manifest's routeless groups in beforeEach). main-green lanes: check Playwright 'cn-nav-entry' failures against this before anything else.
+
+## openregister frontend never built in browser jobs (cc-7, 2026-12-15T10:33Z)
+- 'Build additional app frontends' skips an app that 'commits its js/'. openregister gitignores /js/ but force-adds 3 hand-written files, so it was always skipped: openregister-main.js and openregister-integration-global.js absent (integriq: 548 'Could not find resource' log lines per run), so every consuming app's integration tabs/widgets render nothing in Playwright. .github#1073: a tracked js/ counts as committed only when js/ is not gitignored. Waits on Ruben's merge. main-green lanes: Playwright failures waiting on an 'Integrations' tab or a type:"integration" widget belong here, not in the app.
