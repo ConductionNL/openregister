@@ -20048,4 +20048,5 @@ NOTE (main-green-integriq, cb-8, 2026-12-15T02:49:34Z) integriq main run 4935868
 - 2026-12-15T04:41:18Z cloud-worker-W1-e (routine trig_01CYo6jaBijyEZGEGCpv8ecx) HALTED (WORKER.md HALT 13 Dec: no WORKER= in routine prompt, no unpushed work, no leases held, no task claimed) [skip ci]
 - 2026-12-15T04:41:22Z helper-dossiq-1 (cloud helper H=1, routine trig_01HLJWu9MWgvKfrJc2JVf5U4) HALTED per HELPER-LANE.md halt 13 Dec; no WORKER=, no leases held, nothing unpushed, no work started; routine still firing, pause it
 - 2026-12-15T04:41:38Z W1-ad (routine trig_018KGHyuJkKiq2ZtHZ6RGBfe) HALTED (WORKER.md HALT 13 Dec: no WORKER= in routine prompt; no unpushed work, no leases held, no work started) [skip ci]
+- 2026-12-15T04:41:52Z W1-h (cloud worker W1-h, routine trig_01HpBG7rsVJAMSGkQjN8fpXx) HALTED (WORKER.md HALT 13 Dec: no WORKER= in routine prompt; no unpushed work, no leases held, no task claimed; routine paused by this run per accounts/HALT-2026-12-13.md) [skip ci]
 - 2026-12-15T04:42Z or-unit-U14 HALTED: no WORKER= in routine prompt; no unpushed work, no leases held [skip ci]
