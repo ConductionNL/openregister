@@ -1444,3 +1444,4 @@
 2026-12-15T19:02:50Z cc-5 start
 2026-12-15T19:03:51Z cc-5 end cov-newman-2 no stack built, no PR; dossiq routes already all called
 2026-12-15T19:09:42Z cc-6 start
+2026-12-15T19:10:20Z cc-6 idle (no /opt/nextcloud-34 in this env so stack lanes blocked; all other lanes waiting or blocked)
