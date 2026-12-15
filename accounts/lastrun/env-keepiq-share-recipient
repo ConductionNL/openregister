@@ -1,1 +1,1 @@
-2026-12-14T16:39:17Z cb-7 keepiq feat/keepiq-share-recipient @01b44d9 (no PR): band + 3 trust cards (2.1 done), their 12 strings in all 37 locales (test:l10n full parity, check:l10n-js OK); vitest LinkShareAccess 28/28, full vitest 7722 + 2 inherited reds. NEXT 2.2: extract the field rows (reveal/copy, view CSS incl. the 720px block) into a shared component, then countdown, Hide now, confirm checkbox; 3.x gates + PR
+2026-12-15T07:36:18Z ag-8 PR keepiq#2253 @5de5ae51 opened (3.1 verified, prettier fixed); left: portal SecretReveal (portal-handover 4.1), archive, render

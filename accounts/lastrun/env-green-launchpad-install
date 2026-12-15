@@ -1,0 +1,1 @@
+2026-12-15T13:35:32Z cb-8 launchpad#4404 merged (be8da045); main 9b5a7280 verified on NC32 + MariaDB 10.11: app:enable OK (28 tables, widget_placements PK=PRIMARY), full PHPUnit 7910 OK / 4 env skips. Main CI has not run since (runs cancelled/queued)

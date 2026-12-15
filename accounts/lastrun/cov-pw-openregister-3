@@ -1,1 +1,1 @@
-2026-12-14T19:44:29Z cb-6 PR openregister#15947 merged to feature/test-coverage: flow-tasks::a-rejection-without-a-comment-is-refused, mutation-checked
+2026-12-15T15:52:27Z cb-3 stack rebuilt again (~7 min, vendor cached in ~/w); gate-19 re-run on feature/test-coverage: remaining uncovered scenarios in objects-crud, file-actions, form-destination, geo/mail checked are all API/backend (Newman or exclude-with-reason), no UI scenario left to test in those specs. Move to Newman axis (cov-newman-1) or a rewrite of vague excludes

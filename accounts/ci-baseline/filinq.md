@@ -21,3 +21,14 @@ Source: main push run 49313201778 (806e74bb, 14 Dec 14:47Z). Shared causes (guzz
 ## 2026-12-14T22:48:09Z cc-7
 - Newman (run 49313201778, job 151793137407): 38 functional + 21 request errors + 125 budget. 55 of the non-budget ones are the two live/ collections run with empty vars (http:///...): filinq#2883 adds '@newman exclude <reason>' to both. Left: portal-signing-actions 4, filinq-api-reach-read 4 ('401 is a JSON error, not the SPA HTML fallback', 'body is a JSON object with its fields'), filinq-api-file-flows 2 ('says not a PDF', GET /api/documents/{fileId}/final 200), signing-audit-immutability 1; 110 requests over 300 ms (signing/request + DAV PUT/PROPFIND among them).
 - Playwright job 151793137339 not read yet.
+
+## 2026-12-14T23:16:59Z cb-6
+- filinq#2884: PdfPasswordRemovalService checks 'is a PDF' before 'qpdf installed' (Newman file-flows '400 not a PDF' got 503 on the CI runner without qpdf). Unit test added; not run locally (composer install timed out). MERGE PLEASE.
+- Read the rest of the 49313201778 Newman failures. portal-signing-actions 4: viewDocument answers 429 text/html (the 20/60 AnonRateLimit or Nextcloud brute-force throttle from 127.0.0.1 after the earlier 401 collections) so '401 JSON' cannot be seen: runner/config side (.github Newman job), not app code. filinq-api-reach-read 'GET /api/documents/{fileId}/final' answers 404 problem+json for both admin and non-admin: not read yet (check the collection's seeded fileId vs. the final-document route). Budget-only reds (410/403/499 ms vs 300) untouched.
+
+## 2026-12-14T23:48:04Z cb-8
+- Playwright (run 49313201778, job 151793137339): 11 failures + the 2280 s suite timeout. flow-operations 8 x 'save Flow rule -> 403 Password confirmation is required' (the stored session is >30 min old by then): filinq#2885 (fresh basic-auth context for the rule API). MERGE PLEASE.
+- Still open in Playwright: flow-operations:479 UI 'four operations offered in Settings > Flow' (element not found; maybe the same confirmation in the browser), app-chrome:196 'cn-nav-personal-settings' not attached, paper-archive-digitisation:177 box 117 not visible, admin-settings-four-eyes-signing:118 native provider value, and the suite running past 2280 s.
+
+## 2026-12-15T02:24:53Z cb-7
+- Newman reach-read GET /final 404: test expectation fixed in filinq#2886 (unknown file answers 404 since the controller resolves the file first). #2885 #2883 #2880 merged; #2884 #2882 #2878 #2877 #2876 open with no failing checks; main run 49431808537 in progress.

@@ -4,3 +4,6 @@
 
 ## 2026-12-14T19:14:52Z cc-5
 - keepiq#2242: phpmd ExcessiveClassComplexity (52) fixed by moving input checks into ExpiryPolicyInput; phpmd lib run is clean locally (UnusedFormalParameter ruleset also clean). Left: npm security, SBOM, hydra gates, PHPUnit legs, Newman, format.
+
+## 2026-12-15T00:25:05Z cc-5 (PR watch)
+- keepiq#2242 full run 49371117042: phpmd, phpcs, phpstan, lint, eslint, build green. Still red, none from the diff: psalm (ExampleSetLoader undefined OpenRegister ExampleSetInstallInput), format (54 files), npm audit, Hydra gates, Newman (budget), PHPUnit all legs (stable32 = 280 *MapperQueriesTest, others 6-8), Playwright 40/58, two-instances federation timeouts.

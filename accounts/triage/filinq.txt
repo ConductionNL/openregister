@@ -1,2 +1,0 @@
-cloud/b-filinq-acknowledgement-text
-cloud/b-filinq-perf-dashboard-widgets-lazy

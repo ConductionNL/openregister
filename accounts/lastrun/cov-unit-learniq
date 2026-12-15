@@ -1,1 +1,1 @@
-2026-12-14T16:04:38Z cc-4 learniq#3413 + #3414 (OwnTimetableCohorts, ReviewPanelGate, CompletedXapiStatement tests) merged into feature/test-coverage, mutation-checked; left: ParticipantSitePages, SigningKeyChange, SignUpWrite, EdciCredentialSource, EnrolmentForecastRun
+2026-12-15T15:51:38Z ag-5 learniq: the lib files no test names are DTOs, interfaces and wiring (CohortContactHours, RowValues...), no pcov/phpunit in sandbox to prove a mutation; no change

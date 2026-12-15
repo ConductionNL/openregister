@@ -1,1 +1,1 @@
-2026-12-14T07:41:10Z cc-8 PR 15876 EntityRecognitionHandler ctor bundled (8->4 params)
+2026-12-15T15:56:42Z cb-8 round 2 no PR: listSearchPredicate/applyChildCounts only narrow 4->3 (no band gain); next real targets need new 2-param objects (see 15:55Z queue line). Round 1: #16047 merged

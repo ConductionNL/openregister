@@ -1,1 +1,1 @@
-2026-12-14T22:46:32Z cc-2 dossiq#9971 (stale eslint suppressions) MERGE PLEASE; schema-l10n and format already green on main; remaining: phpunit.skips design call, phpcs/phpstan/Hydra/Playwright unread
+2026-12-15T11:35:52Z ag-1 no new work: dossiq PRs #9967-9985 open, main run pending

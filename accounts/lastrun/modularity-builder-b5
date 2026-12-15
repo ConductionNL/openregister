@@ -1,1 +1,1 @@
-2026-12-14T07:52:35Z cb-8 FIX X94 #14744 already fixed 07:34Z, nothing new
+2026-12-15T13:54:40Z cc-8 X61 BUILD re-measured: already complete on feature/refactoring (WebhookEventListener, LeafScriptListener, HandoffQueueDrainListener reached via Kernel/Contracts/Integrations ports bound in IntegrationsListenerBindings); the brief's registrar-slot design would ADD 2 forbidden edges Processes->Integrations (testNoComponentEdgeBeyondTheBaseline), so no PR; asked lander to mark X61 done

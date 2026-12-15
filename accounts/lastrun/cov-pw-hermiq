@@ -1,1 +1,1 @@
-2026-12-14T14:01:40Z cb-3 hermiq skills-marketplace: 3 scenarios covered (PRs #2383 #2384 merged to feature/test-coverage); stack setup works (needs PLAYWRIGHT_BROWSERS_PATH symlink 1259->1243, E2E_ALLOW_SHARED_INSTANCE=origin); NEXT: remaining skills-marketplace UI scenarios need curator/bundle fixtures
+2026-12-15T13:48:55Z ag-5 no-stack: /opt/nextcloud-34 missing and download.nextcloud.com blocked by proxy (403); no Nextcloud possible in this env

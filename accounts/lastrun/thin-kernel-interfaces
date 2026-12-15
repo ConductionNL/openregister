@@ -1,0 +1,1 @@
+2026-12-15T15:55:59Z ag-7 #16045 #16046 #16048 merged into feature/refactoring: EntityRelationMapperInterface 41->27 (fixed own edge regression), OrganisationMapperInterface 38->11; next PermissionCatalogueInterface, FederatedConfigServiceInterface, MagicCrossTableReaderInterface

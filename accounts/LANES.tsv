@@ -165,7 +165,7 @@ env-pixel-fix-portaliq-r2	14	app-lanes/prompts/env-pixel-fix-portaliq-r2.md	LANE
 env-pixel-fix-demo-r2	14	app-lanes/prompts/env-pixel-fix-demo-r2.md	LANE=env-pixel-fix-demo-r2	any
 env-pixel-fix-launchpad-r2b	14	app-lanes/prompts/env-pixel-fix-launchpad-r2b.md	LANE=env-pixel-fix-launchpad-r2b	any
 modularity-cycle-core-search	25	app-lanes/prompts/modularity-cycle-core-search.md	LANE=modularity-cycle-core-search (one PR, base main)
-env-launchpad-env-trouble-widget	14	app-lanes/prompts/env-launchpad-env-trouble-widget.md	LANE=env-launchpad-env-trouble-widget	any
+env-launchpad-env-trouble-widget	6	app-lanes/prompts/env-launchpad-env-trouble-widget.md	LANE=env-launchpad-env-trouble-widget	any
 measure-redaction-residual-leak	12	app-lanes/prompts/measure-redaction-residual-leak.md	LANE=measure-redaction-residual-leak	opus
 measure-agent-budget-concurrency	12	app-lanes/prompts/measure-agent-budget-concurrency.md	LANE=measure-agent-budget-concurrency	opus
 env-pixel-fix-launchpad-r3	12	app-lanes/prompts/env-pixel-fix-launchpad-r3.md	LANE=env-pixel-fix-launchpad-r3	any
@@ -186,7 +186,7 @@ new-unit-bounds	25	app-lanes/prompts/new-unit-bounds.md	LANE=new-unit-bounds	opu
 routes-attribute-routing	25	app-lanes/prompts/routes-attribute-routing.md	LANE=routes-attribute-routing	opus
 thin-kernel-interfaces	25	app-lanes/prompts/thin-kernel-interfaces.md	LANE=thin-kernel-interfaces	opus
 main-green-integriq	6	app-lanes/prompts/main-green.md	LANE=main-green-integriq REPO=integriq	any
-main-green-thematiq	6	app-lanes/prompts/main-green.md	LANE=main-green-thematiq REPO=thematiq	any
+main-green-thematiq	2	app-lanes/prompts/main-green.md	LANE=main-green-thematiq REPO=thematiq	any
 main-green-portaliq	6	app-lanes/prompts/main-green.md	LANE=main-green-portaliq REPO=portaliq	any
 ci-consolidate	8	app-lanes/prompts/ci-consolidate.md	LANE=ci-consolidate	opus
 main-green-openregister	6	app-lanes/prompts/main-green.md	LANE=main-green-openregister REPO=openregister	any
@@ -202,7 +202,7 @@ main-green-opencatalogi	6	app-lanes/prompts/main-green.md	LANE=main-green-openca
 main-green-buildiq	6	app-lanes/prompts/main-green.md	LANE=main-green-buildiq REPO=buildiq	any
 main-green-hermiq	6	app-lanes/prompts/main-green.md	LANE=main-green-hermiq REPO=hermiq	any
 main-green-stackiq	6	app-lanes/prompts/main-green.md	LANE=main-green-stackiq REPO=stackiq	any
-main-green-launchpad	6	app-lanes/prompts/main-green.md	LANE=main-green-launchpad REPO=launchpad	any
+main-green-launchpad	2	app-lanes/prompts/main-green.md	LANE=main-green-launchpad REPO=launchpad	any
 main-green-larpinq	6	app-lanes/prompts/main-green.md	LANE=main-green-larpinq REPO=larpinq	any
 main-green-planninq	6	app-lanes/prompts/main-green.md	LANE=main-green-planninq REPO=planninq	any
 main-green-versioniq	6	app-lanes/prompts/main-green.md	LANE=main-green-versioniq REPO=versioniq	any
@@ -221,7 +221,7 @@ env-wizard-example-sets-b	13	app-lanes/prompts/env-wizard-example-sets-b.md	LANE
 env-wizard-example-sets-c	14	app-lanes/prompts/env-wizard-example-sets-c.md	LANE=env-wizard-example-sets-c	any
 env-wizard-example-sets-d	14	app-lanes/prompts/env-wizard-example-sets-d.md	LANE=env-wizard-example-sets-d	any
 env-thematiq-hex-close	6	app-lanes/prompts/env-thematiq-hex-close.md	LANE=env-thematiq-hex-close	any
-env-launchpad-cloud-r1	5	app-lanes/prompts/env-launchpad-cloud-r1.md	LANE=env-launchpad-cloud-r1	opus
+env-launchpad-cloud-r1	2	app-lanes/prompts/env-launchpad-cloud-r1.md	LANE=env-launchpad-cloud-r1	opus
 env-create-menu-r1	5	app-lanes/prompts/env-create-menu-r1.md	LANE=env-create-menu-r1	opus
 env-commercial-pipelinq	7	app-lanes/prompts/env-commercial-pipelinq.md	LANE=env-commercial-pipelinq	opus
 env-commercial-shillinq	7	app-lanes/prompts/env-commercial-shillinq.md	LANE=env-commercial-shillinq	opus
@@ -231,3 +231,26 @@ ci-github-shellcheck	4	app-lanes/prompts/ci-github-shellcheck.md	LANE=ci-github-
 env-officeeu-polish-r1	5	app-lanes/prompts/env-officeeu-polish-r1.md	LANE=env-officeeu-polish-r1	any
 env-portal-header-lockup	6	app-lanes/prompts/env-portal-header-lockup.md	LANE=env-portal-header-lockup	any
 or-fix-source-list-filters	10	app-lanes/prompts/or-fix-source-list-filters.md	LANE=or-fix-source-list-filters	any
+env-portal-data-r5	5	app-lanes/prompts/env-portal-data-r5.md	LANE=env-portal-data-r5	opus
+env-commercial-ncvue	7	app-lanes/prompts/env-commercial-ncvue.md	LANE=env-commercial-ncvue	opus
+env-demo-stackiq-staff-groups	10	app-lanes/prompts/env-demo-stackiq-staff-groups.md	LANE=env-demo-stackiq-staff-groups	any
+fix-dossiq-forms-answers	10	app-lanes/prompts/fix-dossiq-forms-answers.md	LANE=fix-dossiq-forms-answers	any
+env-officeeu-polish-r2	5	app-lanes/prompts/env-officeeu-polish-r2.md	LANE=env-officeeu-polish-r2	opus
+env-officeeu-concept-r1	5	app-lanes/prompts/env-officeeu-concept-r1.md	LANE=env-officeeu-concept-r1	opus
+env-officeeu-files-build	5	app-lanes/prompts/env-officeeu-files-build.md	LANE=env-officeeu-files-build	opus
+lint-main-hermiq	5	app-lanes/prompts/lint-main.md	LANE=lint-main-hermiq REPO=hermiq	any
+lint-main-planninq	5	app-lanes/prompts/lint-main.md	LANE=lint-main-planninq REPO=planninq	any
+lint-main-shillinq	5	app-lanes/prompts/lint-main.md	LANE=lint-main-shillinq REPO=shillinq	any
+lint-main-buildiq	5	app-lanes/prompts/lint-main.md	LANE=lint-main-buildiq REPO=buildiq	any
+lint-main-decidiq	5	app-lanes/prompts/lint-main.md	LANE=lint-main-decidiq REPO=decidiq	any
+lint-main-integriq	5	app-lanes/prompts/lint-main.md	LANE=lint-main-integriq REPO=integriq	any
+env-dossiq-issues	5	app-lanes/prompts/env-dossiq-issues.md	LANE=env-dossiq-issues	any
+ci-common-e2e	4	app-lanes/prompts/ci-common-e2e.md	LANE=ci-common-e2e	opus
+ci-common-newman	4	app-lanes/prompts/ci-common-newman.md	LANE=ci-common-newman	opus
+env-merge-conflicts-1215	3	app-lanes/prompts/env-merge-conflicts-1215.md	LANE=env-merge-conflicts-1215	any
+env-green-launchpad-install	1	app-lanes/prompts/env-green-launchpad-install.md	LANE=env-green-launchpad-install REPO=launchpad	any
+env-green-launchpad-php	1	app-lanes/prompts/env-green-launchpad-php.md	LANE=env-green-launchpad-php REPO=launchpad	any
+env-green-launchpad-frontend	1	app-lanes/prompts/env-green-launchpad-frontend.md	LANE=env-green-launchpad-frontend REPO=launchpad	any
+env-green-thematiq-phpunit	1	app-lanes/prompts/env-green-thematiq-phpunit.md	LANE=env-green-thematiq-phpunit REPO=thematiq	any
+env-green-thematiq-quality	1	app-lanes/prompts/env-green-thematiq-quality.md	LANE=env-green-thematiq-quality REPO=thematiq	any
+env-portal-overview-r4	2	app-lanes/prompts/env-portal-overview-r4.md	LANE=env-portal-overview-r4	any

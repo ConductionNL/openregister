@@ -1,1 +1,1 @@
-2026-12-14T11:10:45Z cb-4 shillinq#3918 merged into feature/test-coverage: 5 scenarios (period-close index, CoA index+detail, customers list, draft invoice send); gate-19 2285->2280 uncovered; mutation-checked
+2026-12-15T14:56:09Z ag-6 no Nextcloud stack possible: /opt/nextcloud-34 missing in this environment and download.nextcloud.com blocked by the agent proxy (403); nothing built

@@ -1,1 +1,1 @@
-2026-12-14T14:03:40Z cc-5 no stack built; reviewed log, remaining scenarios unreachable in UI (no mounted manifest page); marked waiting, no PR
+2026-12-15T13:14:28Z cb-3 +10 scenarios integriq feature/test-coverage 18914d4; gate-19 327 -> 337

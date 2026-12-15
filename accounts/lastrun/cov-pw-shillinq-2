@@ -1,1 +1,1 @@
-2026-12-14T14:41:29Z cb-1 shillinq#3923 +1 scenario (sepa a-file-that-fails-the-xsd-is-not-stored), mutation-checked red, merged into feature/test-coverage. Most remaining shillinq specs (oss, dunning, sepa, portal) are backend; UI scenarios are few. Stack ~6 min: pwb symlink 1243->1255, port 8095.
+2026-12-15T14:48:39Z ag-5 stack blocked, no work done

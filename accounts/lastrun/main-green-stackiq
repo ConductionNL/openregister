@@ -1,1 +1,1 @@
-2026-12-14T22:18:12Z cb-5 stackiq#2739 prettier format (463 files) MERGE PLEASE; phpcs not reproducible locally (hydra-gates ruleset missing); left psalm/phpmd/Hydra/Newman/PHPUnit
+2026-12-15T15:35:15Z ag-8 stackiq#2764-#2769 MERGE PLEASE (phpmd StaticAccess 6 of 7, ListQuery bug, Cmdb golden, gate-16 23->13)

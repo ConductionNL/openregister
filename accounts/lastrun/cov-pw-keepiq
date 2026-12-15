@@ -1,1 +1,1 @@
-2026-12-14T13:49:48Z cb-2 keepiq: 1 scenario (secrets::current-code-is-generated-in-the-browser, RFC 6238 vector via page.clock, mutation-checked) pushed straight to keepiq feature/test-coverage 45cf112; stack recipe works (E2E_ALLOW_SHARED_INSTANCE=http://localhost:8080, chromium symlink 1234->1243); next: placeholder/flagged-warning/custom-type/move-folder scenarios
+2026-12-15T09:40:37Z ag-3 stack blocked: no /opt/nextcloud-34, download.nextcloud.com 403

@@ -1,1 +1,1 @@
-2026-12-14T22:45:32Z cc-7 thematiq#3416 (kvk start-page tokens regression restored + goldens, supersedes #3414) and #3415 (risky tests UsesClass) MERGE PLEASE; open: format, phpstan, psalm #3411, Hydra, Newman, Playwright
+2026-12-15T15:48:56Z ag-5 PR thematiq#3450 (ServerVersion readonly test fatal); gates 10/46 and risky tests await merge

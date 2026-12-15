@@ -1,1 +1,1 @@
-2026-12-14T14:35:50Z waits on integriq#4843 CI + merge (passwork 3.2); then 4.1 strings check and 4.2 archive once 1.2/2.1c are settled
+2026-12-15T14:49:12Z waits on UserController (port/beta-user-api) landing and #2167 wire-or-delete decision; two checks 15 Dec found no code

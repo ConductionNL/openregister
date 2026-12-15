@@ -1,1 +1,1 @@
-2026-12-14T12:01:17Z cb-2 no change: versioniq collections have no status-only requests; pipelinq's weak requests (pipelinq.postman_collection, 38 of 62) need the CRM register seed, which cannot run on the sandbox's sqlite (workflow comment), so no unverified edits; next: run it on a pg stack or pick pipelinq reach-read (4 weak), route-gaps (3), api (3)
+2026-12-15T10:02:07Z cb-4 PR ConductionNL/pipelinq#5267 opened (seeded happy-path newman, 19 assertions, mutation-checked), merge into feature/test-coverage blocked by auto mode; awaiting merge

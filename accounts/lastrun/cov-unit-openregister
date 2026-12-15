@@ -1,1 +1,1 @@
-2026-12-14T20:50:26Z cc-3 cov-unit-openregister: stack ok (composer-cloud), no pcov, no unreferenced lib class left beyond interfaces/constants/migrations; no test written
+2026-12-15T09:03:15Z cb-5 openregister#fix tests merged into feature/test-coverage: SetupStatusReaderTest (4 failures->0) and AppEventWebhookListenerPortTest (mutation-checked); remaining Controller/Repair/Db errors are Doctrine Connection::getDatabasePlatform undefined in this sandbox's unit bootstrap (noted, not fixed)

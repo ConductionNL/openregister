@@ -1,1 +1,1 @@
-2026-12-14T16:35:53Z session cc-1 only has access to openregister (git proxy 403 for other repos incl. decidiq); branch-triage-rest cannot run here
+2026-12-15T15:46:35Z cb-3 repos dossiq/launchpad not attached to this session (scope openregister only); remaining branches are WIP/leased perf+coverage

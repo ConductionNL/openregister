@@ -1,1 +1,1 @@
-2026-12-14T19:32:39Z cb-6 PR openregister#15946 merged to feature/test-coverage: flow-tasks::a-group-task-has-no-assignee-until-someone-claims-it, mutation-checked
+2026-12-15T13:59:17Z cc-2 openregister#16025 (view-group-share-visibility.spec.ts: saved-search-views a-department-sees-its-view-with-its-columns + a-non-member-does-not-see-it, removed their two openspec excludes) and #16026 (record-follow-failed.spec.ts: object-interactions a-failed-follow-does-not-pretend + following-a-record-whose-schema-notifies-nobody-says-so), both merged into feature/test-

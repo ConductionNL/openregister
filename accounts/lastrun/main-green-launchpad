@@ -1,1 +1,1 @@
-2026-12-14T22:20:11Z cb-4 checked launchpad main: lint/vitest/phpcs/phpmd/psalm/phpstan green; format PR #4370 approach breaks eslint+Views tests (needs decision); Hydra gate list in ci-baseline/launchpad.md
+2026-12-15T15:56:54Z cc-4 main-green-launchpad: all causes covered by open PRs, waiting on merges
