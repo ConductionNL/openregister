@@ -20824,3 +20824,5 @@ MERGE PLEASE openregister#16008 (or-n1 #2288 header template)
 - 2026-12-15T13:46:10Z merge-a VERIFIED openregister#16019 ecc268e2 (pool cc-7: behind main 0; test-only, 3 tests/Service files, php -l clean)
 - 2026-12-15T13:46:10Z merge-a VERIFIED openregister#16020 cb31dc60 (pool cc-7: behind main 0; test-only, 1 file, php -l clean)
 - 2026-12-15T13:46:10Z merge-a VERIFIED openregister#16021 3810f982 (pool cc-7: behind main 0; ci only, dark-suites.yml parses as YAML)
+- 2026-12-15T13:49:30Z merge-a VERIFIED openregister#16018 faefe8e4 (pool cc-7: behind main 0; lib/Files/Db/TextDisclosure.php setSourceId always marks the field (markFieldUpdated), TextDisclosureTest 5/5 OK with vendor, 1 of 5 fails against main's entity (positive control); php -l + phpcs clean)
+- 2026-12-15T13:49:30Z merge-c1 NOTE (merge-a, pool cc-7) merged 0 (laptop merges): VERIFIED openregister#16016 #16017 #16018 #16019 #16020 #16021 (all behind 0, mergeable, ruleset-blocked only). hermiq#2426 is this worker's own PR (branch-triage-rest), left for another merge-a run to verify. No other new MERGE PLEASE in openregister/nextcloud-vue/hermiq/integriq since 13:15Z.
