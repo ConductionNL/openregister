@@ -1369,10 +1369,7 @@ class ImportHandler {
 			return null;
 		}
 
-		// Associate mapping with the configuration, and settle the version the
-		// mapping is written with: its own, else the configuration's, else 0.0.1.
-		$data['configurations'] = [$run->configuration->getUuid()];
-		$data['version'] = $data['version'] ?? $run->version ?? '0.0.1';
+		$data = self::mappingWithRunDefaults(run: $run, data: $data);
 
 		$existingMapping = $this->existingMappingFor(run: $run, slug: $slug);
 		if ($existingMapping === null) {
@@ -1389,6 +1386,22 @@ class ImportHandler {
 			data: $data
 		);
 	}//end importMapping()
+
+	/**
+	 * A mapping's data associated with the run's configuration, and with the version it is written
+	 * with: its own, else the configuration's, else 0.0.1.
+	 *
+	 * @param ImportRun            $run  The import.
+	 * @param array<string, mixed> $data The mapping data.
+	 *
+	 * @return array<string, mixed> The data to write.
+	 */
+	private static function mappingWithRunDefaults(ImportRun $run, array $data): array {
+		$data['configurations'] = [$run->configuration->getUuid()];
+		$data['version'] = $data['version'] ?? $run->version ?? '0.0.1';
+
+		return $data;
+	}//end mappingWithRunDefaults()
 
 	/**
 	 * The mapping this configuration imported before under the slug, null when there is none.
@@ -1598,33 +1611,66 @@ class ImportHandler {
 	 * @spec openspec/specs/schema-import/spec.md#requirement-an-import-adopts-its-apps-own-unlinked-schema
 	 */
 	private function findOwnUnlinkedSchema(string $slug, ?string $appId): ?Schema {
-		if ($appId === null || $appId === '' || $slug === '') {
-			return null;
-		}
-
-		try {
-			$candidates = $this->schemaMapper->findBySlug(slug: $slug, query: new ListQuery(limit: 50), _rbac: false);
-		} catch (\Throwable $e) {
+		// Without an app id (null or '') or a slug there is nothing to adopt.
+		if ((string)$appId === '' || $slug === '') {
 			return null;
 		}
 
 		$best = null;
-		foreach ($candidates as $candidate) {
-			if ($candidate->getApplication() !== $appId || $candidate->getSlug() !== $slug) {
-				continue;
-			}
-
-			if ($this->registerMapper->getAllRegisterIdsWithSchema((int)$candidate->getId()) !== []) {
-				continue;
-			}
-
-			if ($best === null || version_compare((string)($candidate->getVersion() ?? '0'), (string)($best->getVersion() ?? '0')) > 0) {
-				$best = $candidate;
+		foreach ($this->schemasWithExactSlug(slug: $slug) as $candidate) {
+			if ($this->isOwnUnlinkedSchema(candidate: $candidate, appId: (string)$appId) === true) {
+				$best = self::newerSchema(best: $best, candidate: $candidate);
 			}
 		}
 
 		return $best;
 	}//end findOwnUnlinkedSchema()
+
+	/**
+	 * The schema rows whose slug is exactly this one (at most 50), or none when the lookup fails.
+	 *
+	 * @param string $slug The schema slug.
+	 *
+	 * @return Schema[] The rows, without RBAC.
+	 */
+	private function schemasWithExactSlug(string $slug): array {
+		try {
+			$candidates = $this->schemaMapper->findBySlug(slug: $slug, query: new ListQuery(limit: 50), _rbac: false);
+		} catch (\Throwable $e) {
+			return [];
+		}
+
+		return array_values(array_filter($candidates, static fn (Schema $candidate): bool => $candidate->getSlug() === $slug));
+	}//end schemasWithExactSlug()
+
+	/**
+	 * Whether a schema row belongs to the importing app and no register lists it.
+	 *
+	 * @param Schema $candidate The schema row.
+	 * @param string $appId     The importing application id.
+	 *
+	 * @return bool True when the row may be adopted.
+	 */
+	private function isOwnUnlinkedSchema(Schema $candidate, string $appId): bool {
+		return $candidate->getApplication() === $appId
+			&& $this->registerMapper->getAllRegisterIdsWithSchema((int)$candidate->getId()) === [];
+	}//end isOwnUnlinkedSchema()
+
+	/**
+	 * The higher-versioned of two schema rows; the first one found wins a tie.
+	 *
+	 * @param Schema|null $best      The best row so far.
+	 * @param Schema      $candidate The next row.
+	 *
+	 * @return Schema The row to keep.
+	 */
+	private static function newerSchema(?Schema $best, Schema $candidate): Schema {
+		if ($best === null || version_compare((string)($candidate->getVersion() ?? '0'), (string)($best->getVersion() ?? '0')) > 0) {
+			return $candidate;
+		}
+
+		return $best;
+	}//end newerSchema()
 
 	/**
 	 * Application-scoped fallback: resolve via
@@ -3436,11 +3482,8 @@ class ImportHandler {
 	 * @spec openspec/specs/data-import-export/spec.md
 	 */
 	private function importFlowComponents(ImportRun $run): void {
-		if ($this->flowTransfer === null) {
-			return;
-		}
-
-		if (($run->data['components']['flows'] ?? null) === null || is_array($run->data['components']['flows']) === false) {
+		$flows = $run->data['components']['flows'] ?? null;
+		if ($this->flowTransfer === null || is_array($flows) === false) {
 			return;
 		}
 
@@ -3449,16 +3492,12 @@ class ImportHandler {
 			context: [
 				'file' => __FILE__,
 				'line' => __LINE__,
-				'totalFlows' => count($run->data['components']['flows']),
+				'totalFlows' => count($flows),
 			]
 		);
 
-		foreach ($run->data['components']['flows'] as $key => $flowData) {
-			if (isset($flowData['uuid']) === false && is_string($key) === true) {
-				$flowData['uuid'] = $key;
-			}
-
-			$this->importFlowComponent(run: $run, component: new ImportComponent(key: $key, data: $flowData));
+		foreach ($flows as $key => $flowData) {
+			$this->importFlowComponent(run: $run, component: new ImportComponent(key: $key, data: self::flowWithKeyUuid(key: $key, flowData: $flowData)));
 		}
 
 		$this->logger->debug(
@@ -3466,6 +3505,22 @@ class ImportHandler {
 			context: ['file' => __FILE__, 'line' => __LINE__, 'importedCount' => count($run->result['flows'] ?? [])]
 		);
 	}//end importFlowComponents()
+
+	/**
+	 * A flow's data with its map key as uuid when it carries none and the key is a string.
+	 *
+	 * @param int|string $key      The flow's key in the components map.
+	 * @param mixed      $flowData The flow's data.
+	 *
+	 * @return mixed The flow's data.
+	 */
+	private static function flowWithKeyUuid(int|string $key, mixed $flowData): mixed {
+		if (isset($flowData['uuid']) === false && is_string($key) === true) {
+			$flowData['uuid'] = $key;
+		}
+
+		return $flowData;
+	}//end flowWithKeyUuid()
 
 	/**
 	 * Import one flow, logging and skipping it when it fails.
