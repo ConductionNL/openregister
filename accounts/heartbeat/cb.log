@@ -1277,3 +1277,4 @@
 2026-12-15T13:58:07Z cb-8 end main-green-humaniq humaniq#1567 gate-7 fix
 2026-12-15T13:58:07Z cb-8 run end (supersedes 13:49 line): env-green-launchpad-install finished, launchpad#4406 fixed+verified, humaniq#1567 gate-7
 2026-12-15T14:00:04Z cb-5 start
+2026-12-15T14:01:27Z cb-5 end env-green-thematiq-phpunit thematiq#3446 stable35 risky-test fix; no further lane (fresh shell, ~14:20Z)
