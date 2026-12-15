@@ -5291,10 +5291,12 @@ class MagicSearchHandler {
 
 		// One value: the array contains it; several: it contains ANY of them (OR logic).
 		// jsonArrayContains uses COALESCE to handle NULL values and avoid type cast issues with QueryBuilder.
-		return self::anyValueCondition(
+		return self::anyOf(
 			qb: $field->qb,
-			values: $this->asList(value: $value),
-			condition: fn (mixed $one): string => $this->jsonArrayContains(field: $field, json: (string) json_encode([$one]))
+			conditions: self::perValue(
+				values: $this->asList(value: $value),
+				condition: fn (mixed $one): string => $this->jsonArrayContains(field: $field, json: (string) json_encode([$one]))
+			)
 		);
 	}//end jsonArrayCondition()
 
@@ -5317,13 +5319,12 @@ class MagicSearchHandler {
 	}//end jsonArrayContainment()
 
 	/**
-	 * One condition for a single value, or an OR of one condition per value.
+	 * One condition per filter value; a single value gives the condition of the list's first entry.
 	 *
-	 * @param IQueryBuilder $qb        The query builder, for the OR expression.
-	 * @param array         $values    The filter values.
-	 * @param callable      $condition Builds the condition for one value.
+	 * @param array    $values    The filter values.
+	 * @param callable $condition Builds the condition for one value.
 	 *
-	 * @return string|ICompositeExpression The condition
+	 * @return list<string> The conditions, in value order.
 	 *
 	 * @phpstan-param array<mixed> $values
 	 * @phpstan-param callable(mixed): string $condition
@@ -5331,18 +5332,34 @@ class MagicSearchHandler {
 	 * @psalm-param array<mixed> $values
 	 * @psalm-param callable(mixed): string $condition
 	 */
-	private static function anyValueCondition(IQueryBuilder $qb, array $values, callable $condition): string|ICompositeExpression {
+	private static function perValue(array $values, callable $condition): array {
 		if (count($values) === 1) {
-			return $condition($values[0] ?? null);
+			return [$condition($values[0] ?? null)];
+		}
+
+		return array_map($condition, array_values($values));
+	}//end perValue()
+
+	/**
+	 * The one condition, or an OR of the conditions.
+	 *
+	 * @param IQueryBuilder $qb         The query builder, for the OR expression.
+	 * @param list<string>  $conditions The conditions.
+	 *
+	 * @return string|ICompositeExpression The condition
+	 */
+	private static function anyOf(IQueryBuilder $qb, array $conditions): string|ICompositeExpression {
+		if (count($conditions) === 1) {
+			return $conditions[0];
 		}
 
 		$orConditions = $qb->expr()->orX();
-		foreach ($values as $one) {
-			$orConditions->add($condition($one));
+		foreach ($conditions as $one) {
+			$orConditions->add($one);
 		}
 
 		return $orConditions;
-	}//end anyValueCondition()
+	}//end anyOf()
 
 	/**
 	 * Whether the field's JSON array contains the one-entry JSON array: PostgreSQL's
@@ -5484,10 +5501,12 @@ class MagicSearchHandler {
 		$colCast = self::columnAsText(field: $field);
 
 		// One value: a direct match; several: a match on ANY of them (OR logic).
-		return self::anyValueCondition(
+		return self::anyOf(
 			qb: $qb,
-			values: $this->asList(value: $value),
-			condition: static fn (mixed $one): string => self::objectValueMatch(qb: $qb, match: [$colCast, $one])
+			conditions: self::perValue(
+				values: $this->asList(value: $value),
+				condition: static fn (mixed $one): string => self::objectValueMatch(qb: $qb, match: [$colCast, $one])
+			)
 		);
 	}//end jsonObjectCondition()
 
@@ -6105,7 +6124,7 @@ class MagicSearchHandler {
 		$searchPattern   = $qb->createNamedParameter('%' . mb_strtolower($run->term()) . '%');
 		$searchTermParam = $qb->createNamedParameter($run->term());
 		$predicates      = array_merge(
-			$this->propertySearchPredicates(run: $run, pattern: $searchPattern),
+			$this->propertySearchPredicates(search: new PatternedTermRun(run: $run, pattern: $searchPattern)),
 			$this->metadataSearchPredicates(qb: $qb, pattern: $searchPattern, folding: $run->scope->folding),
 			$this->fuzzyNamePredicates(run: $run, termParam: $searchTermParam),
 			$this->stemmedSearchPredicates(run: $run, termParam: $searchTermParam)
@@ -6126,18 +6145,18 @@ class MagicSearchHandler {
 	 * UNION path already read the declaration; without it here an identifier
 	 * declaring `exact` answered to half an identifier on a plain term.
 	 *
-	 * @param SearchTermRun      $run     The search: filter pass and leaf scope.
-	 * @param IParameter|string $pattern The bound `%term%` parameter.
+	 * @param PatternedTermRun $search The search with its bound `%term%` parameter.
 	 *
 	 * @return list<string|\Stringable> The predicates, in property order
 	 *
 	 * @spec openspec/specs/zoeken-filteren/spec.md
 	 * @spec openspec/specs/zoeken-filteren/spec.md
 	 */
-	private function propertySearchPredicates(SearchTermRun $run, IParameter|string $pattern): array {
+	private function propertySearchPredicates(PatternedTermRun $search): array {
 		$predicates = [];
-		foreach ($run->scope->schema->getProperties() as $field => $propertyConfig) {
-			$predicate = $this->propertySearchPredicate(run: $run, field: (string)$field, propertyConfig: $propertyConfig, pattern: $pattern);
+		foreach ($search->run->scope->schema->getProperties() as $field => $propertyConfig) {
+			$property  = new SearchedProperty(field: (string)$field, config: $propertyConfig);
+			$predicate = $this->propertySearchPredicate(search: $search, property: $property);
 			if ($predicate !== null) {
 				$predicates[] = $predicate;
 			}
@@ -6149,65 +6168,68 @@ class MagicSearchHandler {
 	/**
 	 * The search predicate of one property, or null when the property is not searched.
 	 *
-	 * @param SearchTermRun      $run            The search: filter pass and leaf scope.
-	 * @param string             $field          The property name.
-	 * @param mixed              $propertyConfig The property's schema declaration.
-	 * @param IParameter|string $pattern        The bound `%term%` parameter.
+	 * @param PatternedTermRun $search   The search with its bound `%term%` parameter.
+	 * @param SearchedProperty $property The property and its schema declaration.
 	 *
 	 * @return string|\Stringable|null The predicate
 	 *
 	 * @spec openspec/specs/zoeken-filteren/spec.md
 	 */
-	private function propertySearchPredicate(
-		SearchTermRun $run,
-		string $field,
-		mixed $propertyConfig,
-		IParameter|string $pattern
-	): string|\Stringable|null {
-		$qb             = $run->qb();
-		$propertyConfig = self::withPartyAddressMatch(schema: $run->scope->schema, field: $field, property: $propertyConfig);
-		if (is_array($propertyConfig) === true && $this->isListSearchable(property: $propertyConfig) === true) {
-			return $qb->createFunction($this->listSearchPredicate(run: $run, field: $field, property: $propertyConfig, pattern: $pattern));
+	private function propertySearchPredicate(PatternedTermRun $search, SearchedProperty $property): string|\Stringable|null {
+		$run    = $search->run;
+		$field  = $property->field;
+		$config = self::withPartyAddressMatch(schema: $run->scope->schema, field: $field, property: $property->config);
+		if (is_array($config) === true && $this->isListSearchable(property: $config) === true) {
+			return $run->qb()->createFunction($this->listSearchPredicate(run: $run, field: $field, property: $config, pattern: $search->pattern));
 		}
 
-		return $this->substringSearchPredicate(run: $run, field: $field, propertyConfig: $propertyConfig, pattern: $pattern);
+		return $this->substringSearchPredicate(search: $search, property: new SearchedProperty(field: $field, config: $config));
 	}//end propertySearchPredicate()
 
 	/**
 	 * The substring (or declared match type) predicate of one property, or null when it is not substring-searchable.
 	 *
-	 * @param SearchTermRun      $run            The search: filter pass and leaf scope.
-	 * @param string             $field          The property name.
-	 * @param mixed              $propertyConfig The property's schema declaration.
-	 * @param IParameter|string $pattern        The bound `%term%` parameter.
+	 * @param PatternedTermRun $search   The search with its bound `%term%` parameter.
+	 * @param SearchedProperty $property The property and its schema declaration.
 	 *
 	 * @return string|\Stringable|null The predicate
 	 *
 	 * @spec openspec/specs/zoeken-filteren/spec.md
 	 */
-	private function substringSearchPredicate(
-		SearchTermRun $run,
-		string $field,
-		mixed $propertyConfig,
-		IParameter|string $pattern
-	): string|\Stringable|null {
-		if ($this->isSubstringSearchable(propertyConfig: $propertyConfig) === false) {
+	private function substringSearchPredicate(PatternedTermRun $search, SearchedProperty $property): string|\Stringable|null {
+		if ($this->isSubstringSearchable(propertyConfig: $property->config) === false) {
 			return null;
 		}
 
-		$qb            = $run->qb();
-		$columnPattern = $this->substringColumnPattern(run: $run, propertyConfig: $propertyConfig, pattern: $pattern);
+		$run           = $search->run;
+		$columnPattern = $this->substringColumnPattern(run: $run, propertyConfig: $property->config, pattern: $search->pattern);
 
 		// Quote the column to handle reserved words (e.g., 'case', 'status').
 		// Without quoting, LOWER(t.case) raises a PostgreSQL syntax error.
-		$quotedCol = $this->quoteIdentifier(name: $this->sanitizeColumnName(name: $field), isPostgres: $run->scope->isPostgres);
-		if ($run->scope->folding !== null) {
-			$folded = $run->scope->folding->match(quotedColumn: "t.{$quotedCol}", quotedPattern: (string)$columnPattern, nullSafe: false);
-			return $qb->createFunction($folded);
+		$quotedCol = $this->quoteIdentifier(name: $this->sanitizeColumnName(name: $property->field), isPostgres: $run->scope->isPostgres);
+
+		return $this->columnMatches(search: new PatternedTermRun(run: $run, pattern: $columnPattern), quotedColumn: "t.{$quotedCol}");
+	}//end substringSearchPredicate()
+
+	/**
+	 * A column compared with the search's pattern: accent-folded where the platform folds, else lowercased LIKE.
+	 *
+	 * @param PatternedTermRun $search       The search with the column's pattern.
+	 * @param string           $quotedColumn The quoted, table-qualified column.
+	 *
+	 * @return string|\Stringable The predicate.
+	 *
+	 * @spec openspec/specs/zoeken-filteren/spec.md
+	 */
+	private function columnMatches(PatternedTermRun $search, string $quotedColumn): string|\Stringable {
+		$qb      = $search->run->qb();
+		$folding = $search->run->scope->folding;
+		if ($folding !== null) {
+			return $qb->createFunction($folding->match(quotedColumn: $quotedColumn, quotedPattern: (string)$search->pattern, nullSafe: false));
 		}
 
-		return $qb->expr()->like($qb->createFunction("LOWER(t.{$quotedCol})"), $columnPattern);
-	}//end substringSearchPredicate()
+		return $qb->expr()->like($qb->createFunction("LOWER({$quotedColumn})"), $search->pattern);
+	}//end columnMatches()
 
 	/**
 	 * A party schema's address list, read as a declared full-text list when it declares no

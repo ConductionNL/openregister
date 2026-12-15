@@ -6046,3 +6046,5 @@ Db/FlowRunRetentionInterface.php,41,Db,Flows,Flows/Db/FlowRunRetentionInterface.
 Db/FlowRunSubjectHistoryInterface.php,0,Db,Flows,Flows/Db/FlowRunSubjectHistoryInterface.php,0,,Processes
 Db/FlowRunWriterInterface.php,0,Db,Flows,Flows/Db/FlowRunWriterInterface.php,0,,Processes
 Db/FlowRunWorkQueueInterface.php,41,Db,Flows,Flows/Db/FlowRunWorkQueueInterface.php,0,,Processes
+Db/MagicMapper/PatternedTermRun.php,,Db,,,,,Core
+Db/MagicMapper/SearchedProperty.php,,Db,,,,,Core
