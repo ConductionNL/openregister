@@ -57,3 +57,6 @@ portaliq#4535 (feature/fix-portal-tickets-r3, 893eae70): portal.blockLayout entr
 - portaliq#4605: aside notes may carry a live public widget (blockNotes[].widget); mijn-commonground 'Storingen en onderhoud' shows nlOwnHealth summary. Planned maintenance as a live line needs a stackiq collection of planned windows (none exists); the note links to /mijn/stackiq/clientEnvironments meanwhile.
 - Left: measured 'Eerste antwoord' (Reactietijden deze maand: needs a pipelinq per-client monthly first-response figure), Hoort bij (environment + contract relation on the ticket), Volgers, render.
 - (cc-8, 2026-12-15T07:48:25Z) For a live 'Gepland' line: stackiq already contributes a portal collection `clientMaintenance` (schema maintenanceWindow, lib/Portal/PortalContributionProvider.php:178). A second note widget (or an nlOwn* widget over clientMaintenance) can show the next window; portaliq#4605's `widget` option takes one widget per note.
+
+## Gepland onderhoud (cb-8, 2026-12-15T08:26:21Z)
+- portaliq#4607 (stacked on #4605): nlOwnMaintenance widget + note widget list; mijn-commonground 'Storingen en onderhoud' now has both live lines. Left: measured 'Eerste antwoord' (Reactietijden deze maand, needs a pipelinq per-client monthly first-response figure), Hoort bij (environment + contract relation on the ticket), Volgers, render.

@@ -1112,3 +1112,4 @@
 2026-12-15T08:24:07Z cb-7 end merge-b VERIFIED 5 PRs (portaliq label fix pushed)
 2026-12-15T08:21:01Z cb-8 start
 2026-12-15T08:24:41Z cb-7 end ci-common-e2e waiting on .github#1064
+2026-12-15T08:26:21Z cb-8 end env-portal-tickets-r3 portaliq#4607 planned maintenance line
