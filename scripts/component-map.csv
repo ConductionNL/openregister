@@ -6066,3 +6066,4 @@ Service/Quality/QualityListingWindow.php,,Service,,,,,Kernel
 Service/Sharing/AccessLinkUse.php,,Service,,,,,Kernel
 Search/Service/Vectorization/HybridSearchRequest.php,,Search,,,,,Kernel
 Search/Service/Vectorization/SemanticSearchRequest.php,,Search,,,,,Kernel
+Search/Service/Vectorization/Handlers/ChunkVectorSourceInterface.php,,Search,,,,,Kernel
