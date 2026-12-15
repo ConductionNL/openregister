@@ -1236,3 +1236,4 @@
 2026-12-15T12:45:23Z cb-7 end env-portal-overview-r4 portaliq#4616 + stackiq#2762 (merged); items 2-data and 4 left
 2026-12-15T12:45:59Z cb-3 start
 2026-12-15T12:46:13Z cb-8 end env-launchpad-cloud-r1 round 6 PRs launchpad#4407 nextcloud-vue#3586
+2026-12-15T13:14:28Z cb-3 end cov-pw-integriq +10 scenarios on integriq feature/test-coverage (18914d4), gate-19 327 -> 337
