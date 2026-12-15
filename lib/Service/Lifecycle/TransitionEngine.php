@@ -538,19 +538,21 @@ class TransitionEngine implements LifecycleTransitionInterface, LifecycleActions
 	 * write are restored, so an input the caller sent keeps its own validation.
 	 * Without a schema (or without the restorer) the data is left as it is, and the refusal stays loud.
 	 *
-	 * @param ObjectEntity         $object     The object as it was read.
+	 * @param TransitionRun        $run        The transition: its object as read, the caller's inputs and the lifecycle field.
 	 * @param array<string, mixed> $objectData The data about to be saved.
-	 * @param array<string, mixed> $touched    The keys this transition writes.
 	 *
 	 * @return array<string, mixed> The data to save.
 	 *
 	 * @spec openspec/specs/schema-driven-read-coercion/spec.md
 	 */
-	private function withStringTypesRestored(ObjectEntity $object, array $objectData, array $touched): array {
-		$schema = $this->loadSchema(object: $object);
+	private function withStringTypesRestored(TransitionRun $run, array $objectData): array {
+		$schema = $this->loadSchema(object: $run->request->object);
 		if ($schema === null || $this->stringTypes === null) {
 			return $objectData;
 		}
+
+		// The keys this transition writes: the caller's inputs and the lifecycle field.
+		$touched = array_merge((array)$run->request->data, [$run->field() => true]);
 
 		return $this->stringTypes->restoreStringTypedValues(
 			data: $objectData,
@@ -641,11 +643,7 @@ class TransitionEngine implements LifecycleTransitionInterface, LifecycleActions
 
 		$objectData[$field] = $targetState;
 
-		return $this->withStringTypesRestored(
-			object: $request->object,
-			objectData: $objectData,
-			touched: array_merge((array)$request->data, [$field => $targetState])
-		);
+		return $this->withStringTypesRestored(run: $run, objectData: $objectData);
 	}//end staticMoveData()
 
 	/**
