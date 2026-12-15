@@ -1126,3 +1126,4 @@
 2026-12-15T08:34:18Z cb-7 end env-portal-tickets-r3 pipelinq#5262
 2026-12-15T08:36:33Z cb-7 end env-portal-tickets-r3 portaliq#4608 pipelinq#5263
 2026-12-15T08:38:47Z cb-2 start
+2026-12-15T08:46:10Z cb-2 end cov-pw-openregister no PR; remaining scenarios API/component-level
