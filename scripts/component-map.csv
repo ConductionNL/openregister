@@ -5323,7 +5323,7 @@ Service/MigrationPack/MigrationPackDefinitions.php,,Service,,,,,Configuration
 Service/Resilience/OutboundBreaker.php,,Service,,,,,Platform
 Repair/Support/SequenceMigrationRun.php,,Repair,,,,,Processes
 Service/Audit/ObjectTrailReader.php,,Service,,,,,Compliance
-Db/AuditTrail/ActionScope.php,,Db,,,,,Core
+Db/AuditTrail/ActionScope.php,,Db,,,,,Kernel
 Command/Support/PurgeSwitches.php,,Command,,,,,Core
 Command/Support/RematerialiseEvaluation.php,,Command,,,,,Processes
 Command/Support/RematerialiseStorage.php,,Command,,,,,Processes
@@ -5335,10 +5335,10 @@ BackgroundJob/Support/ViewAlertCheck.php,,BackgroundJob,,,,,Search
 BackgroundJob/Support/ViewAlertSweepSources.php,,BackgroundJob,,,,,Search
 BackgroundJob/Support/ViewAlertSweepPlatform.php,,BackgroundJob,,,,,Search
 Controller/Support/ProcessingLogControllerServices.php,,Controller,,,,,Compliance
-Db/AuditTrail/AuditedChange.php,,Db,,,,,Core
+Db/AuditTrail/AuditedChange.php,,Db,,,,,Kernel
 Db/AuditTrail/AuditedChangeDetails.php,,Db,,,,,Kernel
 Db/AuditTrail/HardeningChange.php,,Db,,,,,Core
-Db/AuditTrail/RegisterAuditEvent.php,,Db,,,,,Core
+Db/AuditTrail/RegisterAuditEvent.php,,Db,,,,,Kernel
 Db/AuditTrail/AuditedObject.php,,Db,,,,,Kernel
 Db/AuditTrail/SlugBackfill.php,,Db,,,,,Core
 Search/Service/ExampleSet/ExampleSetViewRowsInterface.php,,Search,,,,,Configuration
@@ -5388,7 +5388,7 @@ Service/File/UpdateFileGuards.php,,Service,,,,,Files
 Service/File/UpdateFileLocator.php,,Service,,,,,Files
 Service/File/UploadMalwareCheck.php,153,Service,Service,Service/File/UploadMalwareCheck.php,0,,Files
 Service/File/UploadPlace.php,65,Service,Service,Service/File/UploadPlace.php,0,,Files
-Db/AuditTrail/RevertOptions.php,,Db,,,,,Core
+Db/AuditTrail/RevertOptions.php,,Db,,,,,Kernel
 Db/AuditRecording/AuditTrailRecorder.php,,Db,,,,,Core
 Db/StoredMomentTrait.php,,Db,,,,,Processes
 Service/ObjectAction/ObjectActionElevationAttribution.php,,Service,,,,,Processes
