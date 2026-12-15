@@ -19978,6 +19978,7 @@ NOTE (main-green-integriq, cb-8, 2026-12-15T02:49:34Z) integriq main run 4935868
 - 2026-12-15T04:28:13Z b-larpinq HALTED (BUILDER-LANE.md HALT 13 Dec: no WORKER= in routine prompt, no unpushed work, no leases held; larpinq continues as pool lane build-larpinq in accounts/LANES.tsv)
 - 2026-12-15T04:28:25Z or-builder-1 HALTED (OR-BUILD-LANE HALT 13 Dec: no WORKER=; no unpushed work, no leases held, no work started) [skip ci]
 - 2026-12-15T04:28:28Z b-dossiq (routine trig_0192ZHuq3KaeRETv5nK6CqWy, acct3) HALTED (BUILDER-LANE.md HALT 13 Dec: no WORKER= in routine prompt, no unpushed work, no leases held; dossiq is pool lane build-dossiq in accounts/LANES.tsv)
+- 2026-12-15T04:37:03Z cloud-worker-W1-x HALTED (WORKER.md HALT 13 Dec: no WORKER= in routine prompt, no unpushed work, no leases held, no work started)
 - 2026-12-15T04:29:16Z or-fix-3 HALTED (OR-FIX-LANE.md HALT 13 Dec: no WORKER= in routine prompt, no unpushed work, no lease held) [skip ci]
 - 2026-12-15T04:29:26Z or-fix-1 HALTED (OR-FIX-LANE HALT 13 Dec: no WORKER=; no unpushed work, no leases held) [skip ci]
 - 2026-12-15T04:29:35Z or-fix-5 HALTED (OR-FIX-LANE.md HALT 13 Dec: no WORKER= in routine prompt, no unpushed work, no lease held; stale or-fix-5 lease from 11 Dec left untouched) [skip ci]
@@ -20016,3 +20017,5 @@ NOTE (main-green-integriq, cb-8, 2026-12-15T02:49:34Z) integriq main run 4935868
 - 2026-12-15T04:37:09Z builder-learniq (routine trig_01HihnCfBo25MYAviEGRpgqq) HALTED: no WORKER= in routine prompt, no unpushed work, no leases held [skip ci]
 - 2026-12-15T04:37:33Z cloud-builder-pipelinq (routine trig_01XHn2cTemER99nUJw6MMrjW) HALTED: HALT 13 Dec, no WORKER= in routine prompt, no slot or lease claimed, no unpushed work; pipelinq continues as pool lane build-pipelinq in accounts/LANES.tsv [skip ci]
 - 2026-12-15T04:37:45Z W1-t (routine trig_01RYYmrw54oT9h8GvEP9uvxV) HALTED (WORKER.md HALT 13 Dec: no WORKER= in routine prompt; no unpushed work, no leases held, no work started) [skip ci]
+- 2026-12-15T04:36:32Z cloud-builder-dossiq (routine trig_01RdbfqCaTGbwGjXxTAFEG4v) HALTED: WORKER.md HALT 13 Dec, no WORKER= in routine prompt, no unpushed work, no leases held; dossiq continues as pool lane build-dossiq in accounts/LANES.tsv [skip ci]
+- 2026-12-15T04:37:12Z cloud-worker-W1-i HALTED (WORKER.md HALT 13 Dec: no WORKER= in routine prompt; no slot claimed, no leases held, no unpushed work) [skip ci]
