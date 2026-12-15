@@ -1500,3 +1500,5 @@
 2026-12-15T21:37:42Z cb-8 end unit-lane-u13-interfacing PR 16169 merged (MagicSearchHandler 3 units to 2 params)
 2026-12-15T21:38:48Z cb-2 start
 2026-12-15T21:38:28Z cb-8 end merge-a merged 0, nothing dirty
+2026-12-15T21:43:54Z cb-7 end conduction-style-portaliq PR portaliq#4630
+2026-12-15T21:44:21Z cb-7 run-end (3 lanes worked + merge-c; left conduction-style-stackiq unleased: Applications rebuild on CnListPage needs a full run)
