@@ -375,3 +375,4 @@
 2026-12-15T18:27:09Z ag-2 start
 2026-12-15T18:27:36Z ag-2 idle (only 50-band coverage lanes free; all need /opt/nextcloud-34, absent, download.nextcloud.com 403 in ag env)
 2026-12-15T18:32:16Z ag-8 end merge-c VERIFIED humaniq#1571
+2026-12-15T18:33:44Z ag-7 end unit-lane-u03-complexity #16087 merged (TransitionEngine McCabe>5 1->0)
