@@ -1576,6 +1576,8 @@ OC.L10N.register(
     "Example" : "Shembull",
     "Example data" : "Të dhëna shembull",
     "Example data fills the lists, detail pages and dashboards so you can see the app working straight away. Each card has its own Load button. Pick \"None\" on a production install." : "Të dhënat shembull mbushin listat, faqet e detajeve dhe panelet, që ta shihni aplikacionin duke punuar menjëherë. Çdo kartë ka butonin e vet \"Ngarko\". Zgjidhni \"Asnjë\" në një instalim prodhimi.",
+    "Example sets" : "Grupe shembujsh",
+    "Example sets are complete stories that span several apps. Check a set first to see what it would write. Leave them off on a production install." : "Grupet e shembujve janë histori të plota që përfshijnë disa aplikacione. Kontrolloni fillimisht një grup për të parë çfarë do të shkruante. Mos i ngarkoni në një instalim prodhimi.",
     "Example value" : "Vlera shembull",
     "Example value for this property" : "Vlera shembull për këtë pronë",
     "Examples" : "Shembuj",

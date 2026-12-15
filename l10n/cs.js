@@ -1576,6 +1576,8 @@ OC.L10N.register(
     "Example" : "Příklad",
     "Example data" : "Ukázková data",
     "Example data fills the lists, detail pages and dashboards so you can see the app working straight away. Each card has its own Load button. Pick \"None\" on a production install." : "Ukázková data naplní seznamy, stránky s podrobnostmi a nástěnky, takže aplikaci uvidíte hned v provozu. Každá karta má vlastní tlačítko \"Načíst\". Na produkční instalaci zvolte \"Žádná\".",
+    "Example sets" : "Ukázkové sady",
+    "Example sets are complete stories that span several apps. Check a set first to see what it would write. Leave them off on a production install." : "Ukázkové sady jsou ucelené příběhy napříč několika aplikacemi. Nejprve sadu zkontrolujte, abyste viděli, co by zapsala. Na produkční instalaci je nenačítejte.",
     "Example value" : "Příkladová hodnota",
     "Example value for this property" : "Příkladová hodnota pro tuto vlastnost",
     "Examples" : "Příklady",

@@ -179,9 +179,11 @@ class SetupController extends Controller {
 	 */
 	private function steps(bool $demoAnswered): array {
 		return [
-			'welcome'   => ['done' => true],
-			'demo-data' => ['done' => $demoAnswered],
-			'done'      => ['done' => true],
+			'welcome'      => ['done' => true],
+			'demo-data'    => ['done' => $demoAnswered],
+			// Optional: answered by loading or skipping a set, like the dataset step.
+			'example-sets' => ['done' => $demoAnswered],
+			'done'         => ['done' => true],
 		];
 
 	}//end steps()

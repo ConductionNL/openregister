@@ -1576,6 +1576,8 @@ OC.L10N.register(
     "Example" : "Piemērs",
     "Example data" : "Paraugdati",
     "Example data fills the lists, detail pages and dashboards so you can see the app working straight away. Each card has its own Load button. Pick \"None\" on a production install." : "Paraugdati aizpilda sarakstus, detalizētās lapas un informācijas paneļus, tāpēc lietotni uzreiz redzēsi darbībā. Katrai kartītei ir sava poga \"Ielādēt\". Ražošanas instalācijā izvēlies \"Nav\".",
+    "Example sets" : "Piemēru kopas",
+    "Example sets are complete stories that span several apps. Check a set first to see what it would write. Leave them off on a production install." : "Piemēru kopas ir pilnīgi stāsti, kas aptver vairākas lietotnes. Vispirms pārbaudiet kopu, lai redzētu, ko tā ierakstītu. Neielādējiet tās ražošanas instalācijā.",
     "Example value" : "Piemēra vērtība",
     "Example value for this property" : "Piemēra vērtība šai īpašībai",
     "Examples" : "Piemēri",

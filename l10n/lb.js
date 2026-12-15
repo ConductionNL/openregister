@@ -1576,6 +1576,8 @@ OC.L10N.register(
     "Example" : "Beispill",
     "Example data" : "Beispilldaten",
     "Example data fills the lists, detail pages and dashboards so you can see the app working straight away. Each card has its own Load button. Pick \"None\" on a production install." : "Beispilldate fëllen d’Lëschten, d’Detailsäiten an d’Dashboards, sou datt Dir d’App direkt am Betrib gesitt. All Kaart huet hiren eegene Knäppchen \"Lueden\". Wielt \"Keng\" bei enger Produktiounsinstallatioun.",
+    "Example sets" : "Beispillsets",
+    "Example sets are complete stories that span several apps. Check a set first to see what it would write. Leave them off on a production install." : "Beispillsets sinn komplett Geschichten iwwer e puer Apps. Kontrolléier e Set fir d’éischt, fir ze gesinn, wat en schreiwe géif. Lued se net op eng Produktiounsinstallatioun.",
     "Example value" : "Beispillwäert",
     "Example value for this property" : "Beispillwäert fir dës Eegenschaft",
     "Examples" : "Beispiller",
