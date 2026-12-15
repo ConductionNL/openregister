@@ -1015,3 +1015,6 @@
 2026-12-15T05:00:01Z cb-5 start
 2026-12-15T05:06:54Z cb-6 start
 2026-12-15T05:07:18Z cb-6 idle (free sonnet lanes need repos outside session scope; openregister lanes or-n1/or-d1/main-green-openregister have no new work)
+2026-12-15T05:14:16Z cb-7 start
+2026-12-15T05:15:39Z cb-7 end coordinator 2 decisions + health
+2026-12-15T05:17:12Z cb-7 end merge-a VERIFIED ncvue#3577
