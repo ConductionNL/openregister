@@ -1,1 +1,1 @@
-2026-12-15T20:11:48Z cb-1 +2 scenarios (rule-editor-ui closed vocabularies, error-fields-only-for-error) pushed to integriq feature/test-coverage 8e0b789; mutants red
+2026-12-15T22:17:22Z cc-3 +4 scenarios on integriq feature/test-coverage (endpoint-edit-modal, flow-draft-isolation, flow-step-reorder), mutation-checked

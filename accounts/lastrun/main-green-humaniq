@@ -1,1 +1,1 @@
-2026-12-15T18:22:54Z cc-7 humaniq#1571 (sidebar built-in tabs, record-audit-history e2e) MERGE PLEASE
+2026-12-15T22:31:22Z jc-2 humaniq#1572 (eslint unused status helper) MERGE PLEASE; main run 49631819757 still red on gates 16/22/53/122, PHPUnit and E2E (CAO pages, dashboard budget), not yet analysed

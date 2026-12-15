@@ -1,1 +1,1 @@
-2026-12-15T20:15:48Z jc-5 7 scenarios merged (#3761-#3765), 5 PRs, mutation-checked
+2026-12-15T22:21:54Z cc-5 4 scenarios merged (#3766, #3767): mass-object-actions item-can-be-removed, already-published-counted, past-date-rejected, lock-applies-to-selection; each mutation-checked

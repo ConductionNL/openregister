@@ -1,1 +1,1 @@
-2026-12-15T20:13:54Z jc-4 delete-pending list extended to 30 more superseded branches; remote delete still refused; ~78 Nov refactor branches remain
+2026-12-15T22:20:17Z ag-7 10 more branches to DELETE-PENDING (line-presence check); remaining 68 classified in the log; remote delete refused by permission check
