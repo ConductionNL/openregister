@@ -1,1 +1,1 @@
-2026-12-15T08:26:51Z waits on data/decisions in other repos and a render (stackiq clientEnvironments record page, pipelinq organisation data, PtOrder approval rule), see app-lanes/log/env-portal-pages-r3.md
+2026-12-15T10:36:41Z waits on stackiq#2761 merge (then finish portaliq#4604); rest waits on data/decisions in other repos (see app-lanes/log/env-portal-pages-r3.md)
