@@ -1,1 +1,1 @@
-2026-12-15T14:27:51Z ag-2 checked: batch 3 (#2106 #2107 #967) and #960 already on main; batch 1 needs UserController (not on main, port/beta-user-api); #2167 needs decision. No code.
+2026-12-15T14:49:12Z cc-3 checked again via ag-1/ag-2 logs: blocked on UserController + #2167 decision, no code
