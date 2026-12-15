@@ -24,3 +24,4 @@
 - Hydra gate-51: hermiq#2398 (stacked on #2397's commit) gives the 15 register properties a title/description and adds the en/nl backend l10n entries; check_schema_property_meta.py clean. MERGE PLEASE.
 - Still open: gate-46 (18 targets), gate-7, gate-49 (false positive), gate-54 ($ref on Session.forkedFrom ids), phpmd, psalm, phpstan, Newman, Playwright.
 - 2026-12-14T23:41:46Z cb-2: gate-46 fixed in hermiq#2400 (stub @spec tags removed, others re-pointed). MERGE PLEASE. Still open: gate-7, 23, 26, 57, phpmd/psalm/phpstan PRs pending, Newman, Playwright.
+- 2026-12-14T23:56:43Z cc-7: gate-54 in hermiq#2401 ($ref on Session.forkedFrom ids, register 0.86.3). Still open: gate-7, 23, 26, 49 (false positive), Newman, Playwright.

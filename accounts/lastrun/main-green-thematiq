@@ -1,1 +1,1 @@
-2026-12-14T23:01:08Z cb-4 format blocked on CSS-regex tests, notes in ci-baseline/thematiq.md
+2026-12-14T23:46:47Z cb-7 thematiq#3423 format 27->16 (safe subset); remaining 16 need regex specs to parse CSS (ci-baseline/thematiq.md)

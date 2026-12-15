@@ -24,3 +24,8 @@ Read dispatch run 49269764465 (83acc28c; main's push runs since are queued/cance
 - format: `prettier --check` flags 27 files on main (26 CSS: css/workplace-login.css, src/setupWizard.css, tests/compdiff/gallery/*.css, ...; 1 JS). Running prettier --write on the CSS makes 72 vitest tests fail (they match CSS source text with regexes, e.g. baarnTokenSet, conductionNew*, admin-panels), so the CSS cannot just be reformatted: either the tests must parse CSS instead of matching text, or the CSS formatting must be done together with fixing them. Not done.
 - Branch feature/fix-main-green-format (no PR): only tests/vitest/conductionNewSignIn.spec.js formatted (vitest otherwise unchanged vs main). Prettier 26 CSS files remain.
 - Other: vitest on main has 1 failing test (golden, covered by #3416); stylelint 1 error on main (covered by #3410).
+
+## 2026-12-14T23:46:47Z cb-7
+- thematiq#3423: prettier on the 11 unformatted files no spec reads (format 27 -> 16).
+- The 16 left: css/admin-panels.css, app-menu.css, brand-stripe.css, header-workplace.css, systems/high-contrast/theme.css, token-overrides/{baarn,conduction-new,frankendesk,kvk,officeeu,rijkshuisstijl,zuiddrecht,zuidwaard}.css, workplace-layout.css, workplace-login.css, src/setupWizard.css. Formatting them fails 72 tests in 26 vitest specs (kvk*, baarnTokenSet, frankendeskWorkplace, conductionNew*, headerBell, officeeu/rijkshuisstijlTokenSet, setupWizardCss, workplaceLayout, admin-panels, firstPaintCardOptions, textFieldFocusRing). Next step: per spec, read declarations through a CSS parser (postcss is in node_modules) instead of regexes over source text, then format that spec's CSS.
+- Local recipe: npm ci + npx vitest run (~40 s); bin/composer-cloud.sh vendor cached.
