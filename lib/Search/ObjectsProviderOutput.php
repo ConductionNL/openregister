@@ -23,7 +23,7 @@ declare(strict_types=1);
 namespace OCA\OpenRegister\Search;
 
 use OCA\OpenRegister\Kernel\Contracts\Core\SearchResultEntryFormatterInterface;
-use OCA\OpenRegister\Service\Search\SearchResultDeclarations;
+use OCA\OpenRegister\Kernel\Contracts\Core\SearchResultOrderDateInterface;
 use OCP\IL10N;
 use Psr\Log\LoggerInterface;
 
@@ -39,8 +39,8 @@ final class ObjectsProviderOutput {
 	 * @param IL10N                               $l10n            The localization service.
 	 * @param SearchResultEntryFormatterInterface $resultFormatter Shared result-formatting service.
 	 * @param LoggerInterface                     $logger          Logger for debugging search operations.
-	 * @param SearchResultDeclarations|null       $declarations    What each schema declares a result shows;
-	 *                                                             its ordering date breaks relevance ties.
+	 * @param SearchResultOrderDateInterface|null $declarations    The ordering date each schema declares (Core port);
+	 *                                                             it breaks relevance ties.
 	 *
 	 * @spec openspec/specs/zoeken-filteren/spec.md
 	 */
@@ -48,7 +48,7 @@ final class ObjectsProviderOutput {
 		public readonly IL10N $l10n,
 		public readonly SearchResultEntryFormatterInterface $resultFormatter,
 		public readonly LoggerInterface $logger,
-		public readonly ?SearchResultDeclarations $declarations = null,
+		public readonly ?SearchResultOrderDateInterface $declarations = null,
 	) {
 	}//end __construct()
 }//end class
