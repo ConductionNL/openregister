@@ -455,6 +455,7 @@
 2026-12-15T21:26:25Z ag-2 start
 2026-12-15T21:27:00Z ag-7 end build-portaliq portaliq#4615 +2 archived
 2026-12-15T21:27:00Z ag-7 end run: env-portal-pages-r3 (portaliq#4629, then waiting on #4592/#4629), build-portaliq (#4615 +2 archived)
+2026-12-15T21:47:08Z ag-2 end cov-pw-planninq +4 scenarios merged (planninq#1654-#1657), 3 blocked by sandbox/spec drift, logged
 2026-12-15T21:29:18Z ag-8 end build-keepiq nothing buildable (waits on keepiq#2269 and externals)
 2026-12-15T21:35:43Z ag-3 start
 2026-12-15T21:36:20Z ag-3 end build-learniq nothing buildable
@@ -468,3 +469,9 @@
 2026-12-15T21:47:25Z ag-5 start
 2026-12-15T21:54:32Z ag-6 start
 2026-12-15T21:56:05Z ag-1 end cov-pw-larpinq 4 scenarios merged, uncovered 178->174
+2026-12-15T22:01:57Z ag-7 start
+2026-12-15T22:02:30Z ag-7 end coordinator no decisions due; health unchanged
+2026-12-15T22:04:19Z ag-6 end cov-pw-buildiq app-nav-entries 11 scenarios merged buildiq#2464
+2026-12-15T22:04:31Z ag-7 end merge-a VERIFIED openregister#16170
+2026-12-15T22:08:56Z ag-8 start
+2026-12-15T22:10:46Z ag-5 end cov-pw-pipelinq 2 scenarios merged (pipelinq#5298), gaps logged
