@@ -8,3 +8,6 @@ Main run 49374920347 (783fb87, after #1555): psalm, phpstan, phpmd, all PHPUnit 
 
 ## cc-2 2026-12-14T21:49:41Z
 humaniq#1557 (MERGE PLEASE): gate-46 (stub @spec -> exclude form), gate-51 (LeaveRequest.decisions[] descriptions), gate-60 (7 icons registered in src/icons.js); verified locally with run-hydra-gates.sh --full. Still open: gate-7 (AttendanceClockController::close, ThirdPartyReportController::statements need a per-object ownership check, not a 401 preamble), gate-16, gate-22/53 (need ajv, vendored schema behind), gate-122, Playwright specs.
+
+## 2026-12-15T02:26:38Z cb-7
+- gate-7: humaniq#1559 fixes ThirdPartyReportController::statements (real gap: no administration check). AttendanceClockController::close left: the record is read asCaller and the sluiten transition keeps OR's update check; making the gate see it needs either a gate-side recognition of RecordStore asCaller reads or a real controller-level rule (only own day or editor), which is a product call on who may close a day.
