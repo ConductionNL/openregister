@@ -956,3 +956,4 @@
 2026-12-15T02:52:53Z cb-4 start
 2026-12-15T03:00:01Z cb-5 start
 2026-12-15T02:59:49Z cb-4 end cov-pw-openregister-3 no tests added, stack built, spec already covered
+2026-12-15T03:02:58Z cb-5 end main-green-decidiq no code change, waiting on PR merges; phpmd debt noted
