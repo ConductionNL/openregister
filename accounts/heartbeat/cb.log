@@ -1193,3 +1193,4 @@
 2026-12-15T10:42:07Z cb-8 end run (~35 min): env-portal-tickets-r3 notes fixed, build-decidiq finished, env-example-sets-or-api still waits on a ncvue -dev release; nothing else free for this run
 2026-12-15T10:43:33Z cb-8 end thin-kernel-interfaces plan for FlowRunMapperInterface split (research), no code; run end (~25 min, rest of the free lanes are waiting or leased)
 2026-12-15T10:46:05Z cb-3 start
+2026-12-15T10:46:25Z cb-3 end integriq-n1 no change (batches target read-only development; needs retargeting to main by coordinator); run ended early, other free lanes are cov-only
