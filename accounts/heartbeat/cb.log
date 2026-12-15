@@ -1148,3 +1148,10 @@
 2026-12-15T09:14:06Z cb-7 start
 2026-12-15T09:20:53Z cb-8 start
 2026-12-15T09:35:31Z cb-8 end env-portal-tickets-r3 Volgers: pipelinq#5265, portaliq#4612
+2026-12-15T09:31:53Z cb-1 start
+2026-12-15T09:32:57Z cb-1 end or-n1 batch 16 verified fixed, no code
+2026-12-15T09:33:39Z cb-1 end main-green-dossiq waiting on queued CI
+2026-12-15T09:33:59Z cb-1 end ovf-d1 nothing free
+2026-12-15T09:34:26Z cb-1 end dossiq-d1 scope empty; waiting files for dossiq-d1 integriq-d1 dossiq-n1
+2026-12-15T09:35:02Z cb-1 end build-learniq nothing to build (5.2 waits a release)
+2026-12-15T09:35:27Z cb-1 end build-keepiq, build-openregister nothing buildable (waiting files refreshed)
