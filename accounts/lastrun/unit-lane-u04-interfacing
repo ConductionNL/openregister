@@ -1,1 +1,1 @@
-2026-12-15T15:55:49Z cb-8 PR #16047 merged into feature/refactoring (MagicSearchHandler childCountsOf/applyReferenceOrder/addMetadataOrder to 2 params; php interfacing>2 9.773%->9.764%)
+2026-12-15T15:56:42Z cb-8 round 2 no PR: listSearchPredicate/applyChildCounts only narrow 4->3 (no band gain); next real targets need new 2-param objects (see 15:55Z queue line). Round 1: #16047 merged
