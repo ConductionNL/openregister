@@ -29,3 +29,9 @@
 - Not reachable in the UI: PublicationCard (long-summary-truncated) is imported by no view; menu/page management has no manifest route (/pages, /menus), so those retrofit scenarios stay.
 - Stack from scratch took about 6 minutes: ENV-INSTALL.sh, cp -a /opt/nextcloud-34, composer-cloud.sh for OR + opencatalogi, npm ci/build both, serve on 8095, ci-seed.sh with PLAYWRIGHT_BASE_URL=http://localhost:8095; wrapper sets OPENCATALOGI_E2E_ALLOW_SHARED_INSTANCE=http://localhost:8095, PLAYWRIGHT_BROWSERS_PATH with chromium-1243 linked as -1234.
 - Next: dashboard 'another catalogue's draft stays hidden' (second user), first-time-onboarding scenarios, woo-transparency (25) needs the batch review chain.
+
+## 2026-12-15T22:21:54Z cc-5 (pool) run
+- MERGED into feature/test-coverage: opencatalogi#3766 (mass-publish dialog: item can be removed, already-published counted, past day not selectable) and #3767 (mass lock applies to the selection, read back from OpenRegister). Each green locally, red under a mutation of the built bundle (min date removed, warning hidden, remove control off, lock sent for the first object only).
+- Not covered, reasons: dashboard 'another catalogue's draft stays hidden' (read right on the publication schema is 'authenticated', so no user is kept out of a catalogue; needs a schema-authorization change), first-time-onboarding config-check gate scenarios (the step no longer exists, spec is stale), mass delete 'title reflects the count' (title is 'Delete items', the list names the items), mass validate (one of two fixtures reported 'Failed to validate' in the sandbox; not understood).
+- Saved-searches UI scenarios need portaliq installed (resident pages live there).
+- Stack from scratch took about 10 minutes (ENV present: cp -a /opt/nextcloud-34, composer-cloud.sh, npm ci/build, ci-seed.sh on :8095).

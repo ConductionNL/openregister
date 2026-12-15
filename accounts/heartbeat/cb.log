@@ -1497,6 +1497,7 @@
 2026-12-15T21:12:14Z cb-4 end cov-pw-dossiq-2 DASH-032c covered (dossiq df79d046), strip finding logged
 2026-12-15T21:39:51Z cb-7 end main-green-learniq PR learniq#3448 psalm green locally; #3424-#3429 refreshed+VERIFIED
 2026-12-15T21:31:50Z cb-1 start
+2026-12-15T22:09:29Z cb-1 end env-core-apps-conformance spec runs green-baseline, root cause of Talk bullet contrast found, Part 2 pending
 2026-12-15T21:37:42Z cb-8 end unit-lane-u13-interfacing PR 16169 merged (MagicSearchHandler 3 units to 2 params)
 2026-12-15T21:38:48Z cb-2 start
 2026-12-15T21:38:28Z cb-8 end merge-a merged 0, nothing dirty
@@ -1511,9 +1512,23 @@
 2026-12-15T21:50:54Z cb-8 end unit-lane-u10-complexity PR 16176 merged (unionPageInFull 14 -> 2)
 2026-12-15T21:53:07Z cb-8 end unit-lane-u01-size-service PR 16177 merged; run end
 2026-12-15T21:52:55Z cb-4 start
+2026-12-15T22:22:54Z cb-4 end cov-pw-pipelinq-3 5 scenarios merged (pipelinq#5297,#5299,#5300,#5301), mutation-checked
 2026-12-15T21:59:40Z cb-5 start
 2026-12-15T22:06:47Z cb-6 start
 2026-12-15T22:05:52Z cb-5 end cov-newman-4 PR shillinq#3974 send routes collection
 2026-12-15T22:18:05Z cb-6 end cov-pw-shillinq-3 no UI-reachable scenarios in 3 specs, findings logged
 2026-12-15T22:13:55Z cb-7 start
 2026-12-15T22:21:01Z cb-8 start
+2026-12-15T22:31:44Z cb-1 start
+2026-12-15T22:32:20Z cb-1 end main-green-versioniq recheck, nothing to fix (main run queued, fix PRs open)
+2026-12-15T22:33:05Z cb-1 end main-green-opencatalogi only Hydra maintainability-floor red so far, not fixed
+2026-12-15T22:34:38Z cb-1 end main-green-stackiq opened stackiq#2775
+2026-12-15T22:35:29Z cb-1 end ovf-n1 nothing cleanly free
+2026-12-15T22:35:39Z cb-1 skipped, ag-1 logged next watch after 2026-12-16T03:37Z
+2026-12-15T22:38:49Z cb-2 start
+2026-12-15T22:39:10Z cb-2 end or-n1 blocked on #16008
+2026-12-15T22:40:21Z cb-8 end branch-triage-or 2 ported+merged, fix PR #16192, 5 superseded
+2026-12-15T22:42:01Z cb-7 end main-green-decidiq decidiq#3049-#3057 (8 PRs): full-server PHPUnit 46E+24F -> 0E+2F
+2026-12-15T22:42:57Z cb-7 end branch-triage-rest 1 launchpad branch to DELETE-PENDING; 2 launchpad + 3 dossiq left (perf re-apply/WIP/leased)
+2026-12-15T22:43:17Z cb-7 branch-triage-or released without change: only the kernel-contract set (pending one decision) and stack-sized refactors left, cb-8 worked it at 22:40Z
+2026-12-15T22:43:37Z cb-7 end main-green-decidiq Quorum analysis noted; run ends
