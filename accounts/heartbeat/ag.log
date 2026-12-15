@@ -223,3 +223,8 @@
 2026-12-15T13:15:59Z ag-8 end merge-c VERIFIED 11 PRs (larpinq x9, decidiq x2)
 2026-12-15T13:20:08Z ag-1 start
 2026-12-15T13:20:45Z ag-1 idle (priority lanes covered/waiting; coverage lanes blocked in this sandbox: no /opt/nextcloud-34, no pcov)
+2026-12-15T13:23:17Z ag-7 end main-green-stackiq stackiq#2763 phpmd 113->72 MERGE PLEASE
+2026-12-15T13:27:01Z ag-2 start
+2026-12-15T13:27:31Z ag-2 idle: band 6/10/20 lanes waiting on merges or nothing buildable; band-50 coverage stacks not started
+2026-12-15T13:31:09Z ag-8 end env-portal-overview-r4 portaliq#4618 pipelinq#5269
+2026-12-15T13:32:32Z ag-8 end main-green-filinq scoped gate-106 rename; waits on merges

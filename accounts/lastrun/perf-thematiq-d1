@@ -1,1 +1,1 @@
-2026-12-14T10:25:51Z cc-8 CHECK: thematiq main 83acc28c, CSS/spec-only changes; nothing to fix
+2026-12-15T13:25:27Z cc-8 CHECK: thematiq main 73d5acb6, since 83acc28c a Files-details injection on themed Files pages (TemplateResponse only, not the objects API); nothing to fix

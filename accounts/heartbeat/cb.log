@@ -1256,3 +1256,12 @@
 2026-12-15T13:21:00Z cb-8 start
 2026-12-15T13:21:24Z cb-7 end main-green-openregister opened openregister#16017
 2026-12-15T13:35:32Z cb-8 end env-green-launchpad-install done: launchpad#4404 merged (be8da045); main 9b5a7280 verified on NC32 + MariaDB 10.11: app:enable OK (28 tables, widget_placements PK=PRIMARY), full PHPUnit 7910 OK / 4 env skips. Main CI has not run since (runs cancelled/queued)
+2026-12-15T13:22:08Z cb-7 end or-d1 no new work, marked waiting
+2026-12-15T13:24:32Z cb-7 end main-green-openregister opened openregister#16018
+2026-12-15T13:26:28Z cb-7 end main-green-openregister opened openregister#16019 #16020
+2026-12-15T13:27:11Z cb-7 end main-green-openregister opened openregister#16021 (activity app in dark-suites)
+2026-12-15T13:28:55Z cb-7 end main-green-humaniq humaniq#1566
+2026-12-15T13:30:16Z cb-7 end main-green-planninq refreshed 4 PRs
+2026-12-15T13:30:27Z cb-7 run end: merge-a, merge-b, main-green-openregister (openregister#16016-#16021), or-d1 waiting, main-green-humaniq (humaniq#1566), main-green-planninq (4 PRs refreshed)
+2026-12-15T13:31:56Z cb-1 start
+2026-12-15T13:32:38Z cb-1 end main-green-pipelinq waiting on merges and pending main run; remaining main-green lanes are waiting on the same merge queue, ending

@@ -1272,3 +1272,9 @@
 2026-12-15T13:20:55Z cc-5 end run (cov-pw-openregister-2: PR openregister#16015; Agents soft-refresh scenario stale, noted)
 2026-12-15T13:17:45Z cc-7 end live-d1 scope unchanged, waiting
 2026-12-15T13:18:56Z cc-7 end or-n1 verified 4 open items done on main, waiting
+2026-12-15T13:23:55Z cc-8 start
+2026-12-15T13:25:27Z cc-8 end perf-portaliq-n1 CHECK: portaliq main d4ec8f19, nothing new on the objects API path since 3ad2777 (keepiq-event listeners call_user_func, middleware docblock, one service alias, CMS/site json, register json no duplicate keys)
+2026-12-15T13:25:27Z cc-8 end perf-learniq-d1 CHECK: learniq main 8d575f80, since e8e9806 only #[Override] attributes and an instanceof guard in a flow-nodes listener; nothing on the objects API path
+2026-12-15T13:25:27Z cc-8 end perf-stackiq-n1 CHECK: stackiq main 7af42ec5, since 010965b #[Override] attributes and a match() refactor in ModuleComponentListener (same early-return); nothing to fix
+2026-12-15T13:25:27Z cc-8 end perf-thematiq-d1 CHECK: thematiq main 73d5acb6, since 83acc28c a Files-details injection on themed Files pages (TemplateResponse only, not the objects API); nothing to fix
+2026-12-15T13:35:11Z cc-1 start
