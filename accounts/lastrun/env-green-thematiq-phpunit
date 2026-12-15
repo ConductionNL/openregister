@@ -1,1 +1,1 @@
-2026-12-15T14:01:27Z cb-5 thematiq#3446 MERGE PLEASE (stable35 risky tests: 2 UsesClass); PHPUnit otherwise green on main
+2026-12-15T18:22:17Z ag-7 thematiq#3467 MERGE PLEASE (kvk/rijkshuisstijl declaration golden); #3446 #3450 already on main; waits on the next main run
