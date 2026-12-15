@@ -6043,18 +6043,49 @@ class MagicMapper extends AbstractObjectMapper implements MagicMapperInterface, 
 	 * @spec openspec/specs/magic-table-reads/spec.md
 	 */
 	private function findAtRememberedTable(string $identifier, array $candidates, MagicCrossTableHit $template): ?array {
-		$table = $this->locationCache()?->get(self::LOCATION_KEY_PREFIX . $identifier);
-		if (is_string($table) === false || isset($candidates[$table]) === false) {
+		$table = $this->rememberedCandidateTable(identifier: $identifier, candidates: $candidates);
+		if ($table === null) {
 			return null;
 		}
 
 		$found = $this->findInMagicTableChunk(chunk: [$table => $candidates[$table]], template: $template);
-		if (($found['object'] ?? null) instanceof ObjectEntity === false || $found['object']->getUuid() !== $identifier) {
+		if ($this->foundObjectHasUuid(found: $found, identifier: $identifier) === false) {
 			return null;
 		}
 
 		return $found;
 	}//end findAtRememberedTable()
+
+	/**
+	 * The table the location cache remembers for an identifier, when it is one of the candidates.
+	 *
+	 * @param string $identifier The UUID looked up.
+	 * @param array  $candidates The candidate tables, keyed by table name.
+	 *
+	 * @return string|null The remembered table, or null.
+	 */
+	private function rememberedCandidateTable(string $identifier, array $candidates): ?string {
+		$table = $this->locationCache()?->get(self::LOCATION_KEY_PREFIX . $identifier);
+		if (is_string($table) === false || isset($candidates[$table]) === false) {
+			return null;
+		}
+
+		return $table;
+	}//end rememberedCandidateTable()
+
+	/**
+	 * Whether a table lookup found the object with this UUID.
+	 *
+	 * @param array|null $found      The lookup result, with its `object`.
+	 * @param string     $identifier The UUID looked up.
+	 *
+	 * @return bool True when the found object carries the UUID.
+	 */
+	private function foundObjectHasUuid(?array $found, string $identifier): bool {
+		$object = $found['object'] ?? null;
+
+		return $object instanceof ObjectEntity && $object->getUuid() === $identifier;
+	}//end foundObjectHasUuid()
 
 	/**
 	 * Remember the table a uuid was found in.
@@ -6085,19 +6116,42 @@ class MagicMapper extends AbstractObjectMapper implements MagicMapperInterface, 
 	 */
 	private function locationCache(): ?\OCP\ICache {
 		if ($this->locationCache === false) {
-			$this->locationCache = null;
-			try {
-				$factory = $this->container->get(ICacheFactory::class);
-				if ($factory instanceof ICacheFactory === true && $factory->isAvailable() === true) {
-					$this->locationCache = $factory->createDistributed('openregister_magic_location');
-				}
-			} catch (\Throwable $e) {
-				$this->locationCache = null;
-			}
+			$this->locationCache = $this->createLocationCache();
 		}
 
 		return $this->locationCache;
 	}//end locationCache()
+
+	/**
+	 * The distributed cache for remembered object locations, or null when none is available.
+	 *
+	 * @return \OCP\ICache|null The cache.
+	 */
+	private function createLocationCache(): ?\OCP\ICache {
+		try {
+			$factory = $this->container->get(ICacheFactory::class);
+			if ($this->isAvailableCacheFactory(factory: $factory) === false) {
+				return null;
+			}
+
+			return $factory->createDistributed('openregister_magic_location');
+		} catch (\Throwable $e) {
+			return null;
+		}
+	}//end createLocationCache()
+
+	/**
+	 * Whether the container gave a cache factory that has a cache available.
+	 *
+	 * @param mixed $factory What the container returned for ICacheFactory.
+	 *
+	 * @return bool True for an available factory.
+	 *
+	 * @psalm-assert-if-true ICacheFactory $factory
+	 */
+	private function isAvailableCacheFactory(mixed $factory): bool {
+		return $factory instanceof ICacheFactory && $factory->isAvailable() === true;
+	}//end isAvailableCacheFactory()
 
 	/**
 	 * The object index, or null when it cannot be resolved (a unit test without it).
