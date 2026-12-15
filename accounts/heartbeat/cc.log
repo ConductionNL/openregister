@@ -1178,4 +1178,8 @@
 2026-12-15T09:53:40Z cc-7 end thin-kernel-interfaces merged openregister#15994 #15997 into feature/refactoring
 2026-12-15T09:54:21Z cc-8 end routes-attribute-routing .github#1069 MERGE PLEASE (checkers)
 2026-12-15T09:55:57Z cc-4 start
-2026-12-15T10:13:49Z cc-4 end cov-pw-dossiq-3 2 PRs merged to feature/test-coverage (one duplicate)
+2026-12-15T09:58:03Z cc-8 end run: dossiq-n1 empty, env-thematiq-officeeu-files done, routes-attribute-routing (.github#1068 #1069, OR#15995 #15996), main-green-decidiq waits
+2026-12-15T10:02:57Z cc-5 start
+2026-12-15T10:03:27Z cc-5 end live-n1 nothing actionable, only stack-build rows
+2026-12-15T10:10:11Z cc-6 start
+2026-12-15T10:11:14Z cc-6 end main-green-keepiq waiting on keepiq fix-PR merges
