@@ -21,3 +21,4 @@ Read main push run 49314455120 (fb217d55, after the guzzle merge). Red: eslint, 
 ## 2026-12-14T22:29:39Z cb-7
 - opencatalogi#3743 (MERGE PLEASE): the 3 remaining PHPUnit reds (audit delete row diff from OR #4299, render-dir test under the NC bootstrap, risky Tooi test UsesClass).
 - Newman run 49359419455: 51 failures, mostly 500 on /api/settings, robots.txt, sitemaps: SettingsService::registerAvailability called RegisterMapper::findAll(_rbac:) -> Error (not caught as RuntimeException); #3741 removes it. Re-read Newman and Playwright from the first main run after #3741 and #3743 land (runs 49401753499/49401785528 on 274eac5b were queued and predate both).
+- 2026-12-15T02:03:11Z cb-7: main run 49401785528 (274eac5b): every PHPUnit leg errors in Unit\Service\SettingsServiceTest (testGetSettingsWithOpenRegisterAvailable, testAutoConfigure* x5), Newman functional red. Hydra green on #3742's head. Next worker: SettingsServiceTest first.
