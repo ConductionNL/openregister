@@ -857,6 +857,7 @@ Db/MagicMapper/MagicTableDdl.php,27,Db,Service,Service/Db/MagicMapper/MagicTable
 Db/MagicMapper/MagicTableHandler.php,337,Db,Service,Service/Db/MagicMapper/MagicTableHandler.php,0,,Core
 Db/MagicMapper/MagicTableIndexRun.php,19,Db,Service,Service/Db/MagicMapper/MagicTableIndexRun.php,0,,Core
 Db/MagicMapper/MagicUnionArm.php,30,Db,Service,Service/Db/MagicMapper/MagicUnionArm.php,0,,Core
+Db/MagicMapper/UnionPageLayout.php,179,Db,Service,Service/Db/MagicMapper/UnionPageLayout.php,0,,Core
 Db/MagicMapper/MagicUpsertChunkRun.php,78,Db,Service,Service/Db/MagicMapper/MagicUpsertChunkRun.php,0,,Core
 Db/MagicMapper/MultiSchemaSearch.php,32,Db,Service,Service/Db/MagicMapper/MultiSchemaSearch.php,0,,Core
 Db/MagicMapper/NestedPathFilter.php,154,Db,Service,Service/Db/MagicMapper/NestedPathFilter.php,0,,Core
