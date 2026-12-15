@@ -41,3 +41,6 @@ Reproduced locally on main 59f11a30 (composer-local route, PHP 8.3.37):
 
 # main-green-openregister (cc-5, 2026-12-15T08:05:22Z)
 - openregister#15989 (MERGE PLEASE): stale tests/Db fixed statically (RegisterMapperIntegrationTest findAll/findListed signatures, ObjectSharerAccessIntegrationTest createLink LinkInvitation); php -l clean, no live NC here so the PR's live-NC job is the check. Not touched: 'PHPUnit Api Tests (live NC)' exit 255, 'PHPUnit Service Tests (live NC)' stale tests/Service, duplicate classification route decision.
+
+# main-green-openregister (cc-2, 2026-12-15T10:59:39Z)
+- openregister#16002 (MERGE PLEASE): FilesCreateFromUrlTest::testTheCeilingStopsTheReadNotTheWrite pins the ceiling to 1 MiB via FunctionShadow ini_get (the NC container ceiling is ~1 GiB; the memory exhaustion cb-5 saw after #15987). 11 tests pass locally. Still open: PHPUnit Api Tests exit 255, tests/Service stale, duplicate classification route decision, phpmd/psalm after #15958.

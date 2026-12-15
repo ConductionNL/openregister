@@ -33,3 +33,11 @@ Read main push run 49419869499 (31dc688, after #3741). Still red: Hydra Gates (#
 - PHPUnit (3 reds: WooCategoryRegistryTest, DownloadServiceTest, TooiSchemeRefreshTest) and Hydra (46, 58, 83) are exactly what #3743 and #3742 fixed; both merged 05:26Z.
 - Newman: budget only, 0 functional, 174 of 905 over the strict 100 ms dispatch target; includes first-login getapppassword 569/604 ms and user create/delete (shared, .github#1065).
 - Next: read push run 49470948107 (9a2cf90c, queued at 2026-12-15T06:52:17Z) for Playwright and the push-budget Newman verdict.
+
+## 2026-12-15T10:57:07Z cc-4
+Read main push run 49470957723 (9a2cf90c, after #3742/#3743 merged). Red jobs: Hydra Gates, Newman, Playwright, PHPUnit (pgsql), Quality Report. No fix pushed this run (needs the cov-lane stack; not built).
+- Hydra Gates: all gates PASS except the maintainability floor: unit_complexity 4.90 -> 4.87 below the committed floor (unit_size 4.69->4.68, unit_interfacing 4.86->4.85 also dipped). Fix = reduce complexity in the methods recently added/changed, not lowering the floor.
+- PHPUnit: tests run; the failing step is the coverage gate: current 96.89% (31015/32011) vs committed fail-safe floor 99.35%, 2.46% below. Uncovered classes include ErrorReportController, ErrorReportIntake, ModeratorRecipients (new ErrorReport code). Fix = tests for those classes (or check whether the 99.35% floor is stale).
+- Playwright: 183/195 pass, 14 skipped, 177 did not run (a run-wide stop, plus failures in app-chrome settings foldout, data-file-import-failure-alert, federation-directory non-admin Sync now). One log line: PHP built-in server failed to come up on :8080 in this job.
+- Newman: not read this run.
+- Next worker: coverage gate first (add tests for the ErrorReport classes), then the unit_complexity method, then Playwright with the stack.

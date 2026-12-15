@@ -186,7 +186,7 @@ new-unit-bounds	25	app-lanes/prompts/new-unit-bounds.md	LANE=new-unit-bounds	opu
 routes-attribute-routing	25	app-lanes/prompts/routes-attribute-routing.md	LANE=routes-attribute-routing	opus
 thin-kernel-interfaces	25	app-lanes/prompts/thin-kernel-interfaces.md	LANE=thin-kernel-interfaces	opus
 main-green-integriq	6	app-lanes/prompts/main-green.md	LANE=main-green-integriq REPO=integriq	any
-main-green-thematiq	6	app-lanes/prompts/main-green.md	LANE=main-green-thematiq REPO=thematiq	any
+main-green-thematiq	2	app-lanes/prompts/main-green.md	LANE=main-green-thematiq REPO=thematiq	any
 main-green-portaliq	6	app-lanes/prompts/main-green.md	LANE=main-green-portaliq REPO=portaliq	any
 ci-consolidate	8	app-lanes/prompts/ci-consolidate.md	LANE=ci-consolidate	opus
 main-green-openregister	6	app-lanes/prompts/main-green.md	LANE=main-green-openregister REPO=openregister	any
@@ -202,7 +202,7 @@ main-green-opencatalogi	6	app-lanes/prompts/main-green.md	LANE=main-green-openca
 main-green-buildiq	6	app-lanes/prompts/main-green.md	LANE=main-green-buildiq REPO=buildiq	any
 main-green-hermiq	6	app-lanes/prompts/main-green.md	LANE=main-green-hermiq REPO=hermiq	any
 main-green-stackiq	6	app-lanes/prompts/main-green.md	LANE=main-green-stackiq REPO=stackiq	any
-main-green-launchpad	6	app-lanes/prompts/main-green.md	LANE=main-green-launchpad REPO=launchpad	any
+main-green-launchpad	2	app-lanes/prompts/main-green.md	LANE=main-green-launchpad REPO=launchpad	any
 main-green-larpinq	6	app-lanes/prompts/main-green.md	LANE=main-green-larpinq REPO=larpinq	any
 main-green-planninq	6	app-lanes/prompts/main-green.md	LANE=main-green-planninq REPO=planninq	any
 main-green-versioniq	6	app-lanes/prompts/main-green.md	LANE=main-green-versioniq REPO=versioniq	any
@@ -247,3 +247,9 @@ lint-main-integriq	5	app-lanes/prompts/lint-main.md	LANE=lint-main-integriq REPO
 env-dossiq-issues	5	app-lanes/prompts/env-dossiq-issues.md	LANE=env-dossiq-issues	any
 ci-common-e2e	4	app-lanes/prompts/ci-common-e2e.md	LANE=ci-common-e2e	opus
 ci-common-newman	4	app-lanes/prompts/ci-common-newman.md	LANE=ci-common-newman	opus
+env-merge-conflicts-1215	3	app-lanes/prompts/env-merge-conflicts-1215.md	LANE=env-merge-conflicts-1215	any
+env-green-launchpad-install	1	app-lanes/prompts/env-green-launchpad-install.md	LANE=env-green-launchpad-install REPO=launchpad	any
+env-green-launchpad-php	1	app-lanes/prompts/env-green-launchpad-php.md	LANE=env-green-launchpad-php REPO=launchpad	any
+env-green-launchpad-frontend	1	app-lanes/prompts/env-green-launchpad-frontend.md	LANE=env-green-launchpad-frontend REPO=launchpad	any
+env-green-thematiq-phpunit	1	app-lanes/prompts/env-green-thematiq-phpunit.md	LANE=env-green-thematiq-phpunit REPO=thematiq	any
+env-green-thematiq-quality	1	app-lanes/prompts/env-green-thematiq-quality.md	LANE=env-green-thematiq-quality REPO=thematiq	any

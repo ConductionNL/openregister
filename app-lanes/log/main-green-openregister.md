@@ -15,3 +15,10 @@ Local psalm 7 (6G, no cache) on the taint-off branch: 602 errors, no crash. Brea
 
 ## 2026-12-15T01:24:54Z cb-6 (phpstan)
 phpstan 2.4.0 locally on main: 8 errors, none in the baselines' scope (breakObjectLock missing on ObjectOperationsInterface, 4 redundant ?? / is_array, TaskNotificationRules payload type, method_exists getAppNamespace, instanceOfStorage string). All cleared in openregister#15959 (phpstan No errors; 320 related unit tests green). Two baseline entries (nc34 file) with reasons because NC 32/33 support needs them. Still unread: phpmd, PHPUnit legs, Newman, Playwright, Hydra gates. Local recipe: composer-local route + phpstan.phar 2.4.0 from the GitHub release works (CI queue is stalled, so local is the only signal).
+
+## 2026-12-15T10:39:37Z cb-6 (phpmd read)
+- keepiq not reachable from this session (GitHub scope: openregister and .github only), so took this lane instead.
+- phpmd on main a1c27bc4 with CI config (phpmd.xml + phpmd.baseline.xml, 4G, ~20 min runtime): 1069 violations. By rule: CouplingBetweenObjects 293, StaticAccess 222, ExcessiveClassComplexity 209, TooManyMethods 183, ExcessiveClassLength 33, TooManyPublicMethods 32, BooleanArgumentFlag 24, UnusedPrivateMethod 10, ElseExpression 7, CountInLoopExpression 7, ShortVariable 6, TooManyFields 4, UnusedLocalVariable 2, ShortMethodName 2, MissingImport 2. The unusedparams ruleset (second phpmd call) not run.
+- Structural rules (coupling, complexity, method count, static access) are about 900 of it: not fixable per lane run; needs a decision (re-record phpmd.baseline.xml vs refactor). Small fixable set: 10 UnusedPrivateMethod (3 in AppHost/ObservabilityWiring.php 354/371/389, check for reflection/DI use first), UnusedLocalVariable GenericStoreService.php:454, 7 CountInLoopExpression, 7 ElseExpression. Nothing changed this run.
+- Local recipe worked: composer-local route (phpstan removed), install --prefer-source takes ~4 min; full output saved nowhere (re-run).
+- Still unread: PHPUnit legs, Newman, Playwright, Hydra gates.
