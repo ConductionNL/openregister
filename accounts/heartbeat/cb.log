@@ -1196,3 +1196,4 @@
 2026-12-15T10:46:25Z cb-3 end integriq-n1 no change (batches target read-only development; needs retargeting to main by coordinator); run ended early, other free lanes are cov-only
 2026-12-15T10:53:02Z cb-4 start
 2026-12-15T10:54:02Z cb-2 end env-merge-conflicts-1215 12 PRs resolved and queued
+2026-12-15T10:53:59Z cb-4 end main-green-stackiq waiting on merges (9 PRs open)
