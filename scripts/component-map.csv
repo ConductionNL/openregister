@@ -934,6 +934,10 @@ Db/SchemaChangelog.php,41,Db,Service,Service/Db/SchemaChangelog.php,0,,Core
 Db/SchemaChangelogMapper.php,37,Db,Service,Service/Db/SchemaChangelogMapper.php,0,411,Core
 Db/SchemaMapper.php,2293,Db,Db,Db/SchemaMapper.php,842,4,Core
 Db/SchemaMapperInterface.php,40,Db,Service,Service/Db/SchemaMapperInterface.php,0,,Kernel
+Db/SchemaFinderInterface.php,0,Db,Service,Service/Db/SchemaFinderInterface.php,0,,Kernel
+Db/SchemaListingInterface.php,0,Db,Service,Service/Db/SchemaListingInterface.php,0,,Kernel
+Db/SchemaSlugLookupInterface.php,0,Db,Service,Service/Db/SchemaSlugLookupInterface.php,0,,Kernel
+Db/SchemaWriterInterface.php,0,Db,Service,Service/Db/SchemaWriterInterface.php,0,,Kernel
 Db/SchemaAnnotationGuardInterface.php,0,Db,Service,Service/Db/SchemaAnnotationGuardInterface.php,0,,Kernel
 Db/SchemaIdSetsInterface.php,0,Db,Service,Service/Db/SchemaIdSetsInterface.php,0,,Kernel
 Db/SchemaListAnswerCacheInterface.php,0,Db,Service,Service/Db/SchemaListAnswerCacheInterface.php,0,,Kernel
