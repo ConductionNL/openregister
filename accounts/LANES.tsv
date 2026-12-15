@@ -262,3 +262,4 @@ conduction-style-portaliq	10	app-lanes/prompts/conduction-style.md	LANE=conducti
 conduction-style-stackiq	10	app-lanes/prompts/conduction-style.md	LANE=conduction-style-stackiq PART=stackiq	opus
 conduction-style-zuiddrecht	10	app-lanes/prompts/conduction-style.md	LANE=conduction-style-zuiddrecht PART=zuiddrecht	opus
 fix-shillinq-default-sort	10	app-lanes/prompts/fix-shillinq-default-sort.md	LANE=fix-shillinq-default-sort REPO=shillinq	any
+conduction-style-rules2	10	app-lanes/prompts/conduction-style.md	LANE=conduction-style-rules2 PART=rules2	opus

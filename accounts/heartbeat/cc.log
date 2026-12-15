@@ -1529,6 +1529,7 @@
 2026-12-15T21:52:00Z cc-7 overwrote cb-8's live unit-lane-u10-complexity lease by mistake (stale picker listing), restored it to cb-8 1797375761 within 2 min, did no work on the lane
 2026-12-15T21:56:01Z cc-4 start
 2026-12-15T21:56:36Z cc-8 end unit-lane-u11-complexity PR 16180 merged to feature/refactoring: OrganisationService, KvkMockRegister, GraphQLRequestGuard 7->0 units above McCabe 5
+2026-12-15T22:37:38Z cc-4 end env-core-apps-conformance bubble-text contrast fixed, 19->9 failing pages on conduction-new, pushed 477029d, no PR yet
 2026-12-15T21:58:49Z cc-8 end unit-lane-u06-size-service PR 16181 merged to feature/refactoring: FlowRunAdvancer::advance 34->19 lines; lib/Service has 3 units >30 left
 2026-12-15T22:01:05Z cc-8 end unit-lane-u07-size-service PR 16183 merged to feature/refactoring: SaveObject::handleObjectCreation 31->18 lines
 2026-12-15T22:01:05Z cc-8 run end: U03 #16167, U11 #16180, U06 #16181, U07 #16183 merged; thematiq #3474 #3478 MERGE PLEASE; stackiq plan notes
@@ -1543,3 +1544,16 @@
 2026-12-15T22:32:03Z cc-7 end perf-stackiq-n1+perf-thematiq-d1 rechecks, nothing new
 2026-12-15T22:34:55Z cc-1 start
 2026-12-15T22:36:18Z cc-1 end cov-newman-2 no tests written, stack not built
+2026-12-15T22:37:49Z cc-7 end unit-lane-u08-size-other PR 16191 merged
+2026-12-15T22:39:31Z cc-7 end merge-c VERIFIED shillinq#3974 #3977
+2026-12-15T22:42:02Z cc-2 start
+2026-12-15T22:42:10Z cc-7 end merge-b VERIFIED 3, dossiq#9998 fixed
+2026-12-15T22:45:22Z cc-7 end unit-lane-u09-size-other PR 16195 merged
+2026-12-15T22:48:56Z cc-3 start
+2026-12-15T22:55:52Z cc-4 start
+2026-12-15T22:56:31Z cc-4 end branch-triage-or delete still 403, no new decisions, lane open
+2026-12-15T22:57:46Z cc-8 end env-green-thematiq-phpunit thematiq#3481 MERGE PLEASE (goldens + shell catalogue stale after #3474/#3475/#3478)
+2026-12-15T22:57:58Z cc-8 start coordinator
+2026-12-15T22:59:13Z cc-8 end coordinator 1 DECISION (launchpad#4370), health unchanged
+2026-12-15T22:59:37Z cc-8 run end: thematiq#3481 MERGE PLEASE (5 goldens + shell catalogue re-recorded); coordinator DECISION launchpad#4370; remaining free lanes need a fresh OR clone, left for the next run
+2026-12-15T23:03:02Z cc-5 start

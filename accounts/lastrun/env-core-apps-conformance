@@ -1,1 +1,1 @@
-2026-12-15T22:09:29Z cb-1 Part 1 spec working with stock-set baseline; Talk list-item contrast root cause (--color-text-light white in every set) found; Part 2 pending
+2026-12-15T22:37:38Z cc-4 env-core-apps-conformance bubble-text contrast fixed, 19->9 failing pages on conduction-new, pushed 477029d, no PR yet
