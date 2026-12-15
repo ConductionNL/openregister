@@ -1,1 +1,1 @@
-2026-12-15T04:34:27Z psalm file-by-file: versioniq#1079 #1080 #1081 open, waiting on merge; next NcscAdvisoryFeed, InstallerService
+2026-12-15T04:36:27Z psalm file-by-file: versioniq#1079 #1080 #1081 #1082 open, waiting on merge; next InstallerService (13, #1071 touches it), AdvisoryService 11, AppStoreSource 8, ReleaseEventDetector 8
