@@ -1455,6 +1455,7 @@
 2026-12-15T19:34:48Z cc-7 end unit-lane-u13-interfacing PR 16109 merged to feature/refactoring
 2026-12-15T19:41:38Z cc-8 end env-portal-overview-r4 portaliq#4620 VERIFIED 5bf27e60, waits on render
 2026-12-15T19:35:12Z cc-1 start
+2026-12-15T20:12:48Z cc-1 end cov-pw-buildiq version-lifecycle-ui release-promotes/owner-only-for-editor/edit-hidden-for-viewer (buildiq#2461), Open app split button primary/chevron/view/archived-hidden (#2462), application-detail-overview default-7d/KPI grid/activity timeline/empty state (#2463): 1
 2026-12-15T19:40:54Z cc-7 end merge-b VERIFIED 3, portaliq#4623 MERGE PLEASE
 2026-12-15T19:41:49Z cc-2 start
 2026-12-15T19:44:17Z cc-8 end movie-lane-mov nothing new (cb-8 19:43Z)
@@ -1470,3 +1471,4 @@
 2026-12-15T19:56:39Z cc-4 end main-green-decidiq waiting on merges
 2026-12-15T20:07:05Z cc-4 end cov-pw-shillinq-2 shillinq#3958 merged, 5 tests
 2026-12-15T20:09:45Z cc-6 start
+2026-12-15T20:12:34Z cc-3 end cov-pw-pipelinq-3 1 scenario, pipelinq#5281 merged
