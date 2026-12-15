@@ -1,2 +1,1 @@
-2026-12-15T21:25:02Z no cloud/mod-* PRs to land and land.sh still targets main; waits on a retarget to feature/refactoring or new cloud/mod-* PRs (checked cc-7)
-2026-12-15T21:24:49Z land.sh still targets main (modularity/packages still fea26c0, checked by cc-8); needs retarget to feature/refactoring + a session where landing is allowed
+2026-12-15T23:26:38Z new cloud/mod-* PRs to land
