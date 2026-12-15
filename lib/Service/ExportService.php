@@ -1680,31 +1680,47 @@ class ExportService implements ObjectExporterInterface, TablePdfRendererInterfac
 	 * @return string|null The language slot value, or null if not present.
 	 */
 	private function extractLanguageSlot(array $objectData, string $header): ?string {
-		$underscore = strrpos($header, '_');
-		if ($underscore === false || $underscore === 0) {
+		$pair = $this->splitLanguageHeader(header: $header);
+		if ($pair === null) {
 			return null;
 		}
 
-		$field = substr($header, 0, $underscore);
-		$long = substr($header, $underscore + 1);
-		if ($field === '' || $long === ''
-			|| preg_match('/^[a-zA-Z][a-zA-Z0-9-]{0,15}$/D', $long) !== 1
-		) {
+		$value = $objectData[$pair['field']] ?? null;
+		if (is_array($value) === false) {
 			return null;
 		}
 
-		$value = $objectData[$field] ?? null;
-		if (is_array($value) === false || isset($value[$long]) === false) {
-			return null;
-		}
-
-		$slotValue = $value[$long];
+		$slotValue = $value[$pair['lang']] ?? null;
 		if (is_scalar($slotValue) === true) {
 			return (string)$slotValue;
 		}
 
 		return null;
 	}//end extractLanguageSlot()
+
+	/**
+	 * Split a `field_lang` header into its field and language code.
+	 *
+	 * The language code follows the last underscore and is a BCP-47-like tag of
+	 * at most 16 characters; the field before it must not be empty.
+	 *
+	 * @param string $header The header name (field_lang).
+	 *
+	 * @return array{field: string, lang: string}|null The pair, or null when the header has none.
+	 */
+	private function splitLanguageHeader(string $header): ?array {
+		$underscore = strrpos($header, '_');
+		if ($underscore === false || $underscore === 0) {
+			return null;
+		}
+
+		$lang = substr($header, $underscore + 1);
+		if (preg_match('/^[a-zA-Z][a-zA-Z0-9-]{0,15}$/D', $lang) !== 1) {
+			return null;
+		}
+
+		return ['field' => substr($header, 0, $underscore), 'lang' => $lang];
+	}//end splitLanguageHeader()
 
 	/**
 	 * Convert a value to a string representation
