@@ -1,1 +1,1 @@
-2026-12-15T20:52:48Z cb-2 cov-pw-integriq-3 +1 scenario (integriq#4864 merged into feature/test-coverage)
+2026-12-15T22:52:06Z ag-4 stack built to OpenRegister only (integriq composer install failed: ext-soap missing in lock platform check; use --ignore-platform-req=ext-soap); pushed integriq branch feature/cov-pw-integriq-3-ag4 (tag a-partner-moves-to-a-new-key on existing test), unverified, no PR. Next: composer --ignore-platform-reqs, run consumer-credentials.spec.ts, mutate revoke, PR to feature/test-coverage

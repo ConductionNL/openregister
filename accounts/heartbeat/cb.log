@@ -1527,6 +1527,7 @@
 2026-12-15T22:35:39Z cb-1 skipped, ag-1 logged next watch after 2026-12-16T03:37Z
 2026-12-15T22:38:49Z cb-2 start
 2026-12-15T22:39:10Z cb-2 end or-n1 blocked on #16008
+2026-12-15T22:46:49Z cb-2 end cov-newman-1 archival-workflow-depth merged (#16197)
 2026-12-15T22:40:21Z cb-8 end branch-triage-or 2 ported+merged, fix PR #16192, 5 superseded
 2026-12-15T22:42:01Z cb-7 end main-green-decidiq decidiq#3049-#3057 (8 PRs): full-server PHPUnit 46E+24F -> 0E+2F
 2026-12-15T22:42:57Z cb-7 end branch-triage-rest 1 launchpad branch to DELETE-PENDING; 2 launchpad + 3 dossiq left (perf re-apply/WIP/leased)
@@ -1534,3 +1535,18 @@
 2026-12-15T22:43:37Z cb-7 end main-green-decidiq Quorum analysis noted; run ends
 2026-12-15T22:45:58Z cb-3 start
 2026-12-15T22:46:32Z cb-3 end branch-triage-or kernel-contract decision logged
+2026-12-15T22:59:04Z cb-3 end cov-pw-openregister-3 no scenarios covered, findings logged
+2026-12-15T22:48:28Z cb-8 end unit-lane-u02-size-other PRs 16196+16199 merged
+2026-12-15T22:50:36Z cb-8 end unit-lane-u09-size-other PR 16200 merged
+2026-12-15T22:52:46Z cb-8 end unit-lane-u15-frontend PR 16201 merged
+2026-12-15T22:52:58Z cb-4 start
+2026-12-15T23:13:13Z cb-4 end cov-pw-openregister-2 2 specs merged (#16204, #16219), 26 scenarios
+2026-12-15T22:56:01Z cb-8 end unit-lane-u04-interfacing PR 16202 merged
+2026-12-15T22:57:22Z cb-8 end merge-a VERIFIED openregister#16187
+2026-12-15T22:59:44Z cb-5 start
+2026-12-15T23:00:16Z cb-5 end branch-triage-or blocked, released
+2026-12-15T23:08:31Z cb-5 end cov-pw-dossiq-2 +1 scenario, dossiq#10000 merged
+2026-12-15T23:03:14Z cb-8 end conduction-style-rules2 thematiq#3482 MERGE PLEASE
+2026-12-15T23:06:53Z cb-6 start
+2026-12-15T22:54:41Z cb-1 end cov-pw-versioniq +3 tests merged (versioniq#1102, #1103)
+2026-12-15T23:13:41Z cb-7 start
