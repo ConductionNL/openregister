@@ -1,1 +1,1 @@
-2026-12-15T09:27:33Z cc-6 buildiq#2458 (phpmd ExcessiveClassComplexity x3, new); other reds (format, PHPUnit XLS fatal, Newman, e2e seed, hydra) already have open PRs awaiting merge
+2026-12-15T09:31:01Z ag-8 PRs buildiq#2455 (gate 51) #2456 (gates 7/8) #2457 #2459 (phpmd); waiting on merges
