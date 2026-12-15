@@ -22,6 +22,12 @@ Rules for every part:
 3. Double orange focus frame (1 px border + 2 px outline) on inputs and the whole Text editor: one focus indicator, AA-visible.
 4. Global `th` background (theme.css about line 936) paints the Files table header as three blocks; NcSelect shows a second empty bordered box (textbox border rule hitting `.vs__search`).
 
+5. (found in the Zuiddrecht pass, same shared theme.css) `.button-vue:not(.action-button) { padding: 8px 16px }` breaks icon-over-label NcButtons: sidebar tabs clipped in Tasks and Talk, Talk's conversation-type tiles overlap.
+6. The global `:focus-visible` ring (theme.css + workplace-layout.css) hits `div.ProseMirror[contenteditable]`: 2 px blue lines down both sides of the Notes/Text editor, and a ring around the header logo on phone.
+
+## PART=zuiddrecht (thematiq, Zuiddrecht set only)
+Zuiddrecht tokens map navigation badges and the active entry to the red accent (`--nldesign-component-navigation-badge-background-color` in css/token-overrides/zuiddrecht.css, navigation-active-soft.css): every counter in Notes, Contacts, Tasks, Talk, Deck and Tables reads as an alert. Use the set's neutral/primary badge per its tokens. Details: audit/design-2026-12-15/zuiddrecht/office.md.
+
 ## PART=ncvue (nextcloud-vue, base development)
 1. The sidebar toggle (`.app-navigation-toggle-wrapper`, absolute, opaque) covers the first letters of every page title in all apps: CnPageHeader / CnDetailPage / CnListPage start the h1 under it.
 2. CnDataTable: `table-layout: fixed` plus `.cn-table-col--title { max-width: 200px }` cuts title and client columns while one-word chip columns get 143 px each. Size columns by content.
