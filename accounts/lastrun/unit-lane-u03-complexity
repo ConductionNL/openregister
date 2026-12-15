@@ -1,1 +1,1 @@
-2026-12-15T21:36:06Z cc-7 PR 16168 merged to feature/refactoring: ObjectMembership::change, AttachNodeHandler::attach, MetadataHydrationHandler::objectName below McCabe 5 (complexity 3.16% -> 3.14%)
+2026-12-15T21:40:01Z ag-8 PR 16172 merged to feature/refactoring: RecordCategoryWrite 43->0, ViewObjectQuery 41->0 lines above McCabe 5 (next small picks: ViewShareResolver, FlowRunAdvancer, RelativeTimeCalendarCheck; the picker lists stale big files, rank by ratchet --full)
