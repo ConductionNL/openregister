@@ -1,1 +1,1 @@
-2026-12-15T13:24:32Z cb-7 opened openregister#16016 #16017 #16018 (tests/Service stale call sites, stale assertions, TextDisclosure source id 0 bug)
+2026-12-15T13:26:28Z cb-7 opened openregister#16016-#16020 (tests/Service: stale call sites, stale assertions, TextDisclosure source-id-0 bug, session user leak, labelled counters)
