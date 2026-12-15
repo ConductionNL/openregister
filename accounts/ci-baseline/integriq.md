@@ -8,3 +8,6 @@
 - integriq#4857: gate-46 four stale @spec anchors (IBabsAgendaItemNode, CallService) repointed to the archived change folders. MERGE PLEASE.
 - Security (composer): only azjezz/psl 4.3.0 (PKSA-m8t6-hj2n-hhkz, fixed in 6.4.0, which needs PHP 8.4+). Held by php-soap/engine, ext-soap-engine, wsdl and veewee/xml (^3||^4), required by integriq's own SOAP clients. Not fixable by lock update; needs upstream php-soap psl 6 support or a decision on the PHP 8.3 floor / audit ignore. Parked.
 - Not looked at: gate-10 (3 DOM reads), gate-16 (2 methods), gate-101 (3 schemas), gate-119, gate-122, gate-123, gate-22/53 (vendored schema behind), open PRs #4847 #4856 still waiting.
+## 2026-12-15T09:48:41Z cb-3 (sonnet)
+- integriq#4858: gate-101 demo-data-coverage, 3 schemas (organisation_identifier_binding, publication_category_binding, publication_delivery_package) now have 3 demo objects each (generate_mock_register.py --keep, 9 objects added, none changed; checker reports no FAIL over 95 schemas). MERGE PLEASE.
+- Still open: gate-10 (3 DOM reads), gate-16 (2 methods; needs the push's diff range to reproduce), gate-119, gate-22/53 (vendored schema), gate-122/123, phpmd/phpcs/PHPUnit PRs #4847 #4854 #4856.
