@@ -79,3 +79,4 @@
 2026-12-15T20:47:11Z jc-4 end cov-unit-openregister exhausted, marked done (see lastrun)
 2026-12-15T20:48:59Z jc-1 end cov-pw-versioniq +1 SPDX SBOM scenario (versioniq#1101 merged)
 2026-12-15T20:54:07Z jc-5 start
+2026-12-15T21:13:46Z jc-5 end cov-pw-learniq-2 4 scenarios, PRs learniq#3446 #3447; QTI export action bug found
