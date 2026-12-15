@@ -76,7 +76,7 @@ require_once __DIR__ . '/stubs/IntegriqStubs.php';
 // vendor/ for runtime, so the autoloader can't find these. Defining the
 // classes here is sufficient: only the constants are read; behaviour is
 // never invoked from tests.
-if (class_exists('Doctrine\\DBAL\\ParameterType', false) === false) {
+if (class_exists('Doctrine\\DBAL\\ParameterType') === false) {
 	eval(
 		'namespace Doctrine\\DBAL {
             class ParameterType {
@@ -102,7 +102,7 @@ if (class_exists('Doctrine\\DBAL\\ParameterType', false) === false) {
 	);
 }
 
-if (class_exists('Doctrine\\DBAL\\Types\\Types', false) === false) {
+if (class_exists('Doctrine\\DBAL\\Types\\Types') === false) {
 	eval(
 		'namespace Doctrine\\DBAL\\Types {
             class Types {
@@ -138,7 +138,7 @@ if (class_exists('Doctrine\\DBAL\\Types\\Types', false) === false) {
 
 // OCP\DB\QueryBuilder\IExpressionBuilder uses constant references from Doctrine's ExpressionBuilder.
 // Without this stub, PHPUnit cannot create mocks of IExpressionBuilder in local tests.
-if (class_exists('Doctrine\\DBAL\\Query\\Expression\\ExpressionBuilder', false) === false) {
+if (class_exists('Doctrine\\DBAL\\Query\\Expression\\ExpressionBuilder') === false) {
 	eval(
 		'namespace Doctrine\\DBAL\\Query\\Expression {
             class ExpressionBuilder {
