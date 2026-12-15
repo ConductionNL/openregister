@@ -1270,3 +1270,5 @@
 2026-12-15T13:13:39Z cc-6 end main-green-openregister no change (phpmd false positives noted)
 2026-12-15T13:17:05Z cc-7 start
 2026-12-15T13:20:55Z cc-5 end run (cov-pw-openregister-2: PR openregister#16015; Agents soft-refresh scenario stale, noted)
+2026-12-15T13:17:45Z cc-7 end live-d1 scope unchanged, waiting
+2026-12-15T13:18:56Z cc-7 end or-n1 verified 4 open items done on main, waiting
