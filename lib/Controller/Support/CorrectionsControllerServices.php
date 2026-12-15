@@ -23,7 +23,7 @@ declare(strict_types=1);
 namespace OCA\OpenRegister\Controller\Support;
 
 use OCA\OpenRegister\Service\Object\CorrectionServiceInterface;
-use OCA\OpenRegister\Service\Object\CorrectionTargetsInterface;
+use OCA\OpenRegister\Kernel\Contracts\Core\CorrectionTargetsInterface;
 use OCP\IUserSession;
 
 /**

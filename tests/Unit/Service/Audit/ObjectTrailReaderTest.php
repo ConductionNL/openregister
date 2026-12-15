@@ -23,10 +23,10 @@ namespace OCA\OpenRegister\Tests\Unit\Service\Audit;
 use DateTime;
 use OCA\OpenRegister\Db\AuditTrail;
 use OCA\OpenRegister\Db\AuditTrail\ActionLookupOptions;
-use OCA\OpenRegister\Db\AuditTrailMapperInterface;
+use OCA\OpenRegister\Kernel\Contracts\Core\Audit\ObjectActionsInterface;
 use OCA\OpenRegister\Kernel\Contracts\Core\ObjectTrailReaderInterface;
 use OCA\OpenRegister\Service\Audit\ObjectTrailReader;
-use OCA\OpenRegister\Service\ContractBindings;
+use OCA\OpenRegister\Service\ComplianceServiceBindings;
 use OCP\DB\Exception as DBException;
 use PHPUnit\Framework\TestCase;
 
@@ -52,7 +52,7 @@ class ObjectTrailReaderTest extends TestCase {
 		$undated = new AuditTrail();
 		$undated->setAction('create');
 
-		$mapper = $this->createMock(AuditTrailMapperInterface::class);
+		$mapper = $this->createMock(ObjectActionsInterface::class);
 		$mapper->expects($this->once())->method('findObjectActions')->with(
 			'object-1',
 			$this->callback(static fn (ActionLookupOptions $options): bool => $options->actions === [] && $options->limit === 7)
@@ -77,7 +77,7 @@ class ObjectTrailReaderTest extends TestCase {
 	 * @return void
 	 */
 	public function testAFailedReadIsThrown(): void {
-		$mapper = $this->createMock(AuditTrailMapperInterface::class);
+		$mapper = $this->createMock(ObjectActionsInterface::class);
 		$mapper->method('findObjectActions')->willThrowException(new DBException('down'));
 
 		$this->expectException(DBException::class);
@@ -90,7 +90,19 @@ class ObjectTrailReaderTest extends TestCase {
 	 * @return void
 	 */
 	public function testThePortIsBoundToTheReader(): void {
-		$this->assertSame(ObjectTrailReader::class, ContractBindings::BINDINGS[ObjectTrailReaderInterface::class]);
-		$this->assertInstanceOf(ObjectTrailReaderInterface::class, new ObjectTrailReader(mapper: $this->createMock(AuditTrailMapperInterface::class)));
+		$this->assertSame(ObjectTrailReader::class, ComplianceServiceBindings::BINDINGS[ObjectTrailReaderInterface::class]);
+		$this->assertInstanceOf(ObjectTrailReaderInterface::class, new ObjectTrailReader(mapper: $this->createMock(ObjectActionsInterface::class)));
 	}//end testThePortIsBoundToTheReader()
+
+	/**
+	 * The reader's trail port is bound to the shared audit trail mapper.
+	 *
+	 * @return void
+	 */
+	public function testTheTrailPortIsBoundToTheMapper(): void {
+		$this->assertSame(
+			\OCA\OpenRegister\Db\AuditTrailMapperInterface::class,
+			\OCA\OpenRegister\Db\DbRegistrar::BINDINGS[ObjectActionsInterface::class] ?? null
+		);
+	}//end testTheTrailPortIsBoundToTheMapper()
 }//end class
