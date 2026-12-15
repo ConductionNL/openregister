@@ -1,1 +1,1 @@
-2026-12-15T21:49:33Z jc-7 3 interfaces merged into feature/refactoring (#16166 NoteServiceInterface 28 -> 10, #16173 EntityEventsInterface 26 -> 9, #16175 GitHubClientInterface 25 -> 9); 94 left; next fleet-free: EntityRelationMapperInterface, ConversationMapperInterface, SearchTrailMapperInterface
+2026-12-15T22:37:27Z jc-7 openregister#16190 ConversationMapperInterface 26 -> 11 (awaiting merge into feature/refactoring; self-merge blocked); EntityRelationMapperInterface skipped (Core-typed rest); next: SearchTrailMapperInterface
