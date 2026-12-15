@@ -979,14 +979,7 @@ class TransitionEngine implements LifecycleTransitionInterface, LifecycleActions
 		// available actions — the response would otherwise leak the
 		// object's current lifecycle state to anyone who could guess the id.
 		$callerId = $this->userSession->getUser()?->getUID();
-		if ($this->mayReadActions(schema: $schema, object: $object) === false) {
-			throw new NotAuthorizedException(
-				message: sprintf(
-					'You do not have permission to read object "%s".',
-					$objectId
-				)
-			);
-		}
+		$this->assertMayReadActions(schema: $schema, object: $object, objectId: $objectId);
 
 		$annotation = $this->lifecycleAnnotationFor(schema: $schema, object: $object);
 		if ($annotation === null) {
@@ -1010,9 +1003,51 @@ class TransitionEngine implements LifecycleTransitionInterface, LifecycleActions
 		}
 
 		$data = $object->getObject();
-		$currentValue = (string)($data[$field] ?? '');
+		$available = $this->staticActions(transitions: $transitions, currentValue: (string)($data[$field] ?? ''));
 
-		// An edge's label may be a per-language map: publish the reader's text.
+		return $this->withEdgeVerdicts(annotation: $annotation, available: $available, object: $data, userId: (string)$callerId);
+	}//end availableActions()
+
+	/**
+	 * Refuse a caller without `read` permission on the object.
+	 *
+	 * The actions response would otherwise leak the object's current
+	 * lifecycle state to anyone who could guess the id.
+	 *
+	 * @param Schema       $schema   The object's schema.
+	 * @param ObjectEntity $object   The object.
+	 * @param string       $objectId The id the caller asked for, as named in the refusal.
+	 *
+	 * @return void
+	 *
+	 * @throws NotAuthorizedException When the session user may not read the object.
+	 *
+	 * @spec openspec/specs/object-lifecycle/spec.md
+	 */
+	private function assertMayReadActions(Schema $schema, ObjectEntity $object, string $objectId): void {
+		if ($this->mayReadActions(schema: $schema, object: $object) === false) {
+			throw new NotAuthorizedException(
+				message: sprintf(
+					'You do not have permission to read object "%s".',
+					$objectId
+				)
+			);
+		}
+	}//end assertMayReadActions()
+
+	/**
+	 * The static-map actions whose `from` holds the current value, in declaration order.
+	 *
+	 * An edge's label may be a per-language map: the reader's text is published.
+	 *
+	 * @param array<array-key, mixed> $transitions  The annotation's static `transitions` map.
+	 * @param string                  $currentValue The lifecycle field's current value.
+	 *
+	 * @return list<array<string, mixed>> One published item per available action.
+	 *
+	 * @spec openspec/specs/object-lifecycle/spec.md
+	 */
+	private function staticActions(array $transitions, string $currentValue): array {
 		$language  = (string)($this->l10nFactory?->findLanguage(appId: 'openregister') ?? '');
 		$available = [];
 		foreach ($transitions as $action => $spec) {
@@ -1028,8 +1063,8 @@ class TransitionEngine implements LifecycleTransitionInterface, LifecycleActions
 			$available[] = ['action' => (string)$action] + $this->staticActionItem(spec: $spec, language: $language);
 		}
 
-		return $this->withEdgeVerdicts(annotation: $annotation, available: $available, object: $data, userId: (string)$callerId);
-	}//end availableActions()
+		return $available;
+	}//end staticActions()
 
 	/**
 	 * Whether the session user may read the object (RBAC), and so enumerate its actions.
@@ -2181,24 +2216,7 @@ class TransitionEngine implements LifecycleTransitionInterface, LifecycleActions
 			$this->acceptInputs(inputs: [], submission: new TransitionSubmission(action: $request->action, data: $request->data));
 		}
 
-		$candidates = $this->graphCandidates(object: $request->object, graph: $graph->block, field: $field);
-
-		$match = null;
-		foreach ($candidates as $candidate) {
-			if ($candidate['published']['action'] === $request->action) {
-				$match = $candidate;
-				break;
-			}
-		}
-
-		if ($match === null) {
-			// An action that is not offered takes no payload either: an
-			// undeclared key is answered as before, ahead of the refusal.
-			$this->resolveTransitionInputs(inputs: [], data: $request->data, action: $request->action);
-			throw new RuntimeException(
-				sprintf('Transition "%s" is not allowed from the current state.', $request->action)
-			);
-		}
+		$match = $this->offeredGraphCandidate(request: $request, graph: $graph);
 
 		// The form's values and the move are written in ONE save; the
 		// move's own write comes last so it always wins.
@@ -2208,25 +2226,7 @@ class TransitionEngine implements LifecycleTransitionInterface, LifecycleActions
 		$objectData = array_merge($objectData, $accepted, $match['write']);
 		$targetState = (string)($objectData[$field] ?? '');
 
-		// Snapshot the session user at the transition boundary and forward it
-		// explicitly to the save path, mirroring the static-mode contract.
-		$actingUser = $this->userSession->getUser();
-
-		// Name the move for the listeners and the audit trail, so a reopen is
-		// recorded as a reopen rather than as an anonymous status change.
-		$saved = $this->writeBoundary->declaringAction(
-			request: $request,
-			write: fn (): ObjectEntity => $this->objectService->saveObject(
-				object: $objectData,
-				options: new ObjectSaveOptions(
-					target: new ObjectFindTarget(register: $request->object->getRegister(), schema: $request->object->getSchema()),
-					uuid: $request->object->getUuid(),
-					actor: new SaveActor(currentUser: $actingUser)
-				),
-				_rbac: ($request->asSystem === false),
-				_multitenancy: ($request->asSystem === false)
-			)
-		);
+		$saved = $this->saveGraphMove(request: $request, objectData: $objectData);
 
 		$this->dispatchTransitioned(
 			object: $saved,
@@ -2239,6 +2239,71 @@ class TransitionEngine implements LifecycleTransitionInterface, LifecycleActions
 
 		return $saved;
 	}//end applyGraphTransition()
+
+	/**
+	 * The current graph candidate whose published action is the requested one.
+	 *
+	 * Re-runs the SAME derivation as `availableActions()`. An action that is
+	 * not offered takes no payload either: an undeclared key is answered as
+	 * before, ahead of the refusal.
+	 *
+	 * @param TransitionRequest   $request The requested action, its payload and the object.
+	 * @param LifecycleGraphBlock $graph   The `graph` block and the lifecycle field it drives.
+	 *
+	 * @return array<string, mixed> The matching candidate (`published`, `form`, `write`).
+	 *
+	 * @throws RuntimeException When the action is not a current candidate.
+	 * @throws InvalidTransitionInputException When `$data` holds a key no form names.
+	 *
+	 * @spec openspec/specs/object-lifecycle/spec.md
+	 */
+	private function offeredGraphCandidate(TransitionRequest $request, LifecycleGraphBlock $graph): array {
+		$candidates = $this->graphCandidates(object: $request->object, graph: $graph->block, field: $graph->field);
+		foreach ($candidates as $candidate) {
+			if ($candidate['published']['action'] === $request->action) {
+				return $candidate;
+			}
+		}
+
+		$this->resolveTransitionInputs(inputs: [], data: $request->data, action: $request->action);
+		throw new RuntimeException(
+			sprintf('Transition "%s" is not allowed from the current state.', $request->action)
+		);
+	}//end offeredGraphCandidate()
+
+	/**
+	 * Save a graph move through the unchanged ObjectService path.
+	 *
+	 * Snapshots the session user at the transition boundary and forwards it
+	 * explicitly to the save path, mirroring the static-mode contract, and
+	 * names the move for the listeners and the audit trail, so a reopen is
+	 * recorded as a reopen rather than as an anonymous status change. On the
+	 * system path the save skips RBAC and the organisation filter.
+	 *
+	 * @param TransitionRequest    $request    The requested action and the object.
+	 * @param array<string, mixed> $objectData The object data with the move written.
+	 *
+	 * @return ObjectEntity The saved object.
+	 *
+	 * @spec openspec/specs/object-lifecycle/spec.md
+	 */
+	private function saveGraphMove(TransitionRequest $request, array $objectData): ObjectEntity {
+		$actingUser = $this->userSession->getUser();
+
+		return $this->writeBoundary->declaringAction(
+			request: $request,
+			write: fn (): ObjectEntity => $this->objectService->saveObject(
+				object: $objectData,
+				options: new ObjectSaveOptions(
+					target: new ObjectFindTarget(register: $request->object->getRegister(), schema: $request->object->getSchema()),
+					uuid: $request->object->getUuid(),
+					actor: new SaveActor(currentUser: $actingUser)
+				),
+				_rbac: ($request->asSystem === false),
+				_multitenancy: ($request->asSystem === false)
+			)
+		);
+	}//end saveGraphMove()
 
 	/**
 	 * Load the schema referenced by an object, returning null on failure.
