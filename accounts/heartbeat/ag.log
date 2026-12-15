@@ -457,3 +457,4 @@
 2026-12-15T21:27:00Z ag-7 end run: env-portal-pages-r3 (portaliq#4629, then waiting on #4592/#4629), build-portaliq (#4615 +2 archived)
 2026-12-15T21:29:18Z ag-8 end build-keepiq nothing buildable (waits on keepiq#2269 and externals)
 2026-12-15T21:35:43Z ag-3 start
+2026-12-15T21:36:20Z ag-3 end build-learniq nothing buildable
