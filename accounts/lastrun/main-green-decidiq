@@ -1,3 +1,1 @@
-2026-12-14T19:12:47Z cb-4 decidiq#3033 psalm: #[Override] x14 + stale baseline entries removed (MERGE PLEASE); remaining psalm: 64 UnusedMethod, 49 UnusedProperty, ~12 type errors, UndefinedClass for openregister classes (needs OR on psalm path); phpmd/PHPUnit/Newman not read; #3030 #3031 #3032 pending
-2026-12-14T20:55:54Z cb-4 decidiq#3033 CI: phpmd, Hydra Gates, psalm still red (all pre-existing on main); psalm remaining = UnusedMethod/UnusedProperty ~110, UndefinedClass openregister, few type errors
-2026-12-14T20:49:00Z cc-7 PR decidiq#3034 (FlowSend uid fixture, 3 PHPUnit failures); left: bootstrap DBAL errors, job-registered test, 31 risky, phpmd, Hydra, Newman
+2026-12-15T00:52:56Z cb-8 checked: #3030-#3034 still open/blocked, main still red (phpcs, phpmd, psalm, PHPUnit, Newman, schema-l10n); nothing to do until they land

@@ -14,3 +14,12 @@ Reproduced locally on main 59f11a30 (composer-local route, PHP 8.3.37):
 
 # main-green-openregister (cb-3, 2026-12-14T22:47:04Z)
 - No code change. Still blocked on the stack: no COMPOSER_AUTH and composer cannot fetch from github.com in this sandbox, so psalm (taint-stage crash TaintFlowResolution.php:3026, psalm.xml has no taint setting; CI runs plain psalm via enable-psalm) and phpmd (PDepend parse exception) cannot be reproduced. Needs a worker with COMPOSER_AUTH, or a pinned psalm version bump tried through a PR so CI reproduces it.
+
+# main-green-openregister (cb-3, 2026-12-15T00:06:53Z)
+- Composer route in WORKER.md works now (composer-local, prefer-source): vendor installs, psalm/phpcs/phpmd run locally.
+- psalm taint crash cause: psalm 7 has runTaintAnalysis=true by default (Config.php), no CLI flag needed; crashes at TaintFlowResolution::passesConversion ('Undefined array key -2'), also in 7.18.0 (7.24+/7.30/7.39 conflict with locked phpunit 10 via psalm/plugin-phpunit). Fix pushed on branch feature/fix-main-green-psalm-taint (openregister b6cba52d, psalm.xml runTaintAnalysis="false"), no PR yet.
+- With taint off psalm 7.16 completes (--threads=4 --memory-limit=10G, ~8 min) but reports ~6.5k errors: MissingOverrideAttribute 5981, InvalidOperand 238, UndefinedThisPropertyFetch 108, LessSpecificImplementedReturnType 52, FalsableReturnStatement 26, InvalidPropertyAssignmentValue 23, InaccessibleProperty 23, UnusedBaselineEntry 17. So psalm stays red until a decision: suppress MissingOverrideAttribute in psalm.xml or regenerate the baseline, or add #[\Override] (5981 sites). Not decided here.
+
+# main-green-openregister (cc-6, 2026-12-15T00:34:27Z)
+- openregister#15958 (MERGE PLEASE): psalm.xml runTaintAnalysis=false (psalm 7 taint-stage crash) + 5981 #[\Override] added with `psalm --alter --issues=MissingOverrideAttribute` (threads=1, ~200 s, 2079 files, php -l clean). Decision taken: fix the sites instead of suppressing the issue.
+- Next: after merge rerun psalm (--threads=4 --memory-limit=10G) for the remaining classes (InvalidOperand 238, UndefinedThisPropertyFetch 108, LessSpecificImplementedReturnType 52, FalsableReturnStatement 26, InvalidPropertyAssignmentValue 23, InaccessibleProperty 23, UnusedBaselineEntry 17); then phpmd, phpstan, PHPUnit, Newman, Playwright.

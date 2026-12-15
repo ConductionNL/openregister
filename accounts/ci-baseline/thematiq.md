@@ -19,3 +19,30 @@ Read dispatch run 49269764465 (83acc28c; main's push runs since are queued/cance
 - Goldens: the kvk part of the golden drift is a regression, not stale recordings. #3402 + #3410 removed all three duplicated kvk start-page tokens (heading-2 size/line-height, signin-button-color). thematiq#3416 restores them and re-records the 4 shipped-set goldens + dark/kvk.css + kvk token docs; supersedes #3414.
 - Local recipe: bin/composer-cloud.sh works for thematiq (vendor cached ~/w/vendor-thematiq-1cd0fa478fec); apt-get install php8.3-pcov gives the coverage driver to reproduce risky tests.
 - Still open: format, phpstan (not in require-dev), psalm (#3411), Hydra Gates, Newman, Playwright 8/8.
+
+## 2026-12-14T23:10Z cb-4
+- format: `prettier --check` flags 27 files on main (26 CSS: css/workplace-login.css, src/setupWizard.css, tests/compdiff/gallery/*.css, ...; 1 JS). Running prettier --write on the CSS makes 72 vitest tests fail (they match CSS source text with regexes, e.g. baarnTokenSet, conductionNew*, admin-panels), so the CSS cannot just be reformatted: either the tests must parse CSS instead of matching text, or the CSS formatting must be done together with fixing them. Not done.
+- Branch feature/fix-main-green-format (no PR): only tests/vitest/conductionNewSignIn.spec.js formatted (vitest otherwise unchanged vs main). Prettier 26 CSS files remain.
+- Other: vitest on main has 1 failing test (golden, covered by #3416); stylelint 1 error on main (covered by #3410).
+
+## 2026-12-14T23:46:47Z cb-7
+- thematiq#3423: prettier on the 11 unformatted files no spec reads (format 27 -> 16).
+- The 16 left: css/admin-panels.css, app-menu.css, brand-stripe.css, header-workplace.css, systems/high-contrast/theme.css, token-overrides/{baarn,conduction-new,frankendesk,kvk,officeeu,rijkshuisstijl,zuiddrecht,zuidwaard}.css, workplace-layout.css, workplace-login.css, src/setupWizard.css. Formatting them fails 72 tests in 26 vitest specs (kvk*, baarnTokenSet, frankendeskWorkplace, conductionNew*, headerBell, officeeu/rijkshuisstijlTokenSet, setupWizardCss, workplaceLayout, admin-panels, firstPaintCardOptions, textFieldFocusRing). Next step: per spec, read declarations through a CSS parser (postcss is in node_modules) instead of regexes over source text, then format that spec's CSS.
+- Local recipe: npm ci + npx vitest run (~40 s); bin/composer-cloud.sh vendor cached.
+
+## 2026-12-15T00:16:50Z cb-4
+- thematiq#3425 (MERGE PLEASE): the remaining 16 CSS files formatted (format check clean with #3423). Specs read CSS through tests/vitest/helpers/cssSource.js (undoes prettier wrapping, no value changes); a few expectations take the formatted spelling; frankendesk.css duplicate caption rule merged for stylelint. vitest 3661/3662.
+- phpstan: clean on main (phpstan/phpstan is in require-dev now; 0 errors locally).
+- NOT mine, fails on main too: vitest textFieldFocusRing 'no set sheet carries a focused field outline or shadow' flags css/token-overrides/officeeu.css body#body-login .input-field__input:focus (outline 0, box-shadow, from 7e097a8). Needs an officeeu decision (own ring like conduction-new via OWN_FIELD_RING, or drop the ring).
+- Still open: psalm (#3411), Hydra Gates, Newman, Playwright 8/8.
+
+## 2026-12-15T00:41:52Z cb-2
+- thematiq#3426 (MERGE PLEASE): vitest textFieldFocusRing red on main fixed: officeeu sign-in field ring is now a 1px outline at offset 0 with box-shadow none, officeeu registered in OWN_FIELD_RING, officeeuTokenSet updated; vitest 3662/3662. Possible small conflict with #3425 in officeeu.css (formatting).
+- Still open: psalm (#3411), Hydra Gates, Newman, Playwright 8/8.
+
+## 2026-12-15T01:17:00Z cc-6
+- Reproduced two Hydra gates locally with the package from ConductionNL/.github (hydra-gates/scripts/lib/check_initial_state.py and check_spec_anchors.py; run them on the tracked files, no stack needed).
+- thematiq#3427 (MERGE PLEASE): gate-10 initial-state, 3 DOM reads gone (email panel keeps the saved state from the thematiq:email-theming event, dark-logo form keeps savedMode in script, a name clash in js/admin.js userLocale); checker 0 findings, vitest specs adjusted.
+- thematiq#3428 (MERGE PLEASE): gate-46 spec-anchor-existence, 5 targets repointed or given a scenario; checker 0 findings.
+- vitest on main also fails filesDetailsSlot (js/files-details-slot.js not in the tree; main merged #3422 without it) and textFieldFocusRing (#3426 fixes the latter).
+- Still open: gate-122 maintainability ratchet (5 units), psalm (#3411), Newman and Playwright (need a live stack: theming page budget, action-colour-unset button colour), the files-details-slot module.

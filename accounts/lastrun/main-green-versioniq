@@ -1,1 +1,1 @@
-2026-12-14T22:34:04Z cb-7 versioniq#1068 (Hydra 122) + #1069 (psalm NcscDocument) MERGE PLEASE; psalm ~436 left, Newman budget-only
+2026-12-15T00:54:24Z cb-4 no new fix: 14 main-green PRs already open, 1063/1064/1066 have red checks (not investigated), waiting on merge

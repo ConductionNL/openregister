@@ -1,1 +1,1 @@
-2026-12-14T22:49:46Z cc-7 stackiq#2740 phpcs (the one error) MERGE PLEASE; left psalm/phpmd/Hydra/Newman/PHPUnit/Playwright
+2026-12-15T01:49:58Z cc-3 PRs 2740-2744 merged; 2739/2733 open and mergeable-blocked only on CodeQL; main run 49436846741 queued 30+ min; nothing to fix until it reports

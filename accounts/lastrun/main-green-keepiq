@@ -1,1 +1,1 @@
-2026-12-14T21:56:43Z cc-4 no new code: keepiq#2242 #2243 #2244 open with CI still queued; left: PHPUnit legs, Newman, SBOM, Hydra gates once those merge
+2026-12-15T00:58:48Z cb-3 keepiq#2246 MERGE PLEASE (ShareSaveVersionLockTest decline-while-suspended: test aligned with spec); #2242 merged

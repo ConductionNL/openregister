@@ -1,1 +1,1 @@
-2026-12-14T22:48:09Z cc-7 filinq#2883 Newman live/ collections excluded (55 of 66 non-budget failures) MERGE PLEASE; left Newman 11 functional (portal-signing, reach-read, file-flows, signing-audit), Playwright unread, phpmd/gate-57/106 design calls
+2026-12-14T23:48:04Z cb-8 filinq#2885 Playwright flow-operations password-confirm (8 tests) MERGE PLEASE; left Playwright 4 UI + suite timeout, Newman reach-read /final 404, phpmd design call

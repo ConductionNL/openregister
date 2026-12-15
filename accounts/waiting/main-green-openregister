@@ -1,1 +1,1 @@
-2026-12-14T22:47:04Z cb-3 blocked: composer unusable (no COMPOSER_AUTH), psalm/phpmd not reproducible; no code
+2026-12-15T01:24:54Z waits on merge of openregister#15958 #15959 #15929 #15930 #15927 (CI queued); unread: phpmd, PHPUnit legs, Newman, Playwright, Hydra gates

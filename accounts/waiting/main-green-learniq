@@ -1,0 +1,1 @@
+2026-12-15T01:50:25Z waits on merge of learniq#3415-3429 (11+ fix PRs open, all mergeable-state clean of failures per cc-1/cc-3 read) and main run 49359300983 (queued since 18:22Z); composer install also lacks COMPOSER_AUTH in cc sandbox

@@ -1,1 +1,1 @@
-2026-12-14T17:35:44Z waits on merge of stackiq#2733 and its CI; then psalm/phpmd/PHPUnit/Hydra remain
+2026-12-15T01:49:58Z waits on merge of stackiq#2739 (format, green except CodeQL) and #2733, then main run 49436846741 (queued since 01:17Z)

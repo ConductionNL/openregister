@@ -1,1 +1,1 @@
-2026-12-14T11:22:55Z cc-7 or-n1: work files unchanged since 09:36Z, list exhausted (cb-4 10:53Z); waiting file written; no code
+2026-12-15T01:57:06Z cc-4 verified on main, no code: #4259 #3452 #4054 #4299 fixed; #2492 permanenceOf strict === true is deliberate (test pins string/1 refusal), not loosened; #562 #2727 #4311 #959 #11363 #2724 need live DB checks, not done. Other free lanes are repos outside this session's access

@@ -1,1 +1,1 @@
-2026-12-14T22:39:09Z cb-8 integriq#4853 (html5/pdepend advisories) #4854 (phpmd -4) MERGE PLEASE; #4847 brought up to main; psl needs PHP 8.4 (QUESTION)
+2026-12-15T00:47:04Z cb-3 integriq#4847/#4853/#4854 still open, CI running; no new fix possible without cloning big repo, lane waits

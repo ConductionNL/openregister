@@ -1,1 +1,1 @@
-2026-12-14T22:06:01Z cc-5 learniq main-red triage: format/phpcs/phpstan/psalm/phpmd already have PRs 3415-3423 (no duplicate made); open: PHPUnit (tests vs other apps' APIs: RegisterFlowNodesEvent ctor, integriq event private answer(), unknown named params, ObjectEntity::hydrate null), Hydra Gates, Newman, Playwright
+2026-12-15T01:50:25Z cc-3 15 fix PRs already open on learniq, main run queued 7h; nothing new to fix without composer auth; waiting on coordinator merge

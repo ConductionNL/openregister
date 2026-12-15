@@ -880,3 +880,96 @@
 2026-12-14T22:49:02Z cc-8 end merge-a VERIFIED integriq#4853 #4854
 2026-12-14T22:49:46Z cc-7 end main-green-stackiq stackiq#2740 phpcs; run end
 2026-12-14T22:50:10Z cc-7 end env-portal-tickets-r3 QUESTION written, waiting
+2026-12-14T22:51:36Z cc-8 end main-green-decidiq lint 0 errors; waits on 4 PRs
+2026-12-14T22:52:23Z cc-7 end main-green-versioniq versioniq#1070; run end (thematiq#3415 #3416, filinq#2883, stackiq#2740, versioniq#1070, 2 QUESTIONs)
+2026-12-14T22:55:12Z cc-8 end env-portal-pages-r3 portaliq#4572 seats chip
+2026-12-14T22:56:08Z cc-4 start
+2026-12-14T22:56:48Z cc-4 end main-green-portaliq waiting on merges + queued main run
+2026-12-14T22:56:48Z cc-4 idle (other lanes waiting or run within the hour)
+2026-12-14T23:00:11Z cc-8 end env-thematiq-hex-close thematiq#3420
+2026-12-14T23:03:11Z cc-5 start
+2026-12-14T23:02:52Z cc-8 end run (4 lanes: pages-r3 x2, merge-a, decidiq, hex-close)
+2026-12-14T23:07:23Z cc-5 end main-green-dossiq dossiq#9972 partial
+2026-12-14T23:06:34Z cc-8 end merge-c VERIFIED thematiq#3415 #3416; run end
+2026-12-14T23:10:03Z cc-6 start
+2026-12-14T23:27:03Z cc-6 end cov-pw-openregister-2 4 PRs merged, 5 flow-tasks scenarios
+2026-12-14T23:16:49Z cc-7 start
+2026-12-14T23:24:00Z cc-8 start
+2026-12-14T23:35:03Z cc-1 start
+2026-12-14T23:44:51Z cc-1 end main-green-learniq blocked on composer auth, no code change
+2026-12-14T23:36:32Z cc-7 end env-officeeu-polish-r1 thematiq#3422 opened, item 4 RENDER CHECK queued, finished
+2026-12-14T23:41:35Z cc-8 end env-portal-tickets-r3 portaliq#4575 (PtRequest stepped form); PtTicket next
+2026-12-14T23:41:59Z cc-2 start
+2026-12-14T23:43:13Z cc-2 end or-n1 no new rows, released
+2026-12-14T23:43:23Z cc-2 end or-d1 same worklist as or-n1, nothing new
+2026-12-14T23:43:20Z cc-8 end merge-a re-VERIFIED integriq#4847; no new MERGE PLEASE
+2026-12-14T23:47:20Z cc-2 end cov-unit-openregister setup only, no tests written
+2026-12-14T23:45:14Z cc-7 end merge-b VERIFIED launchpad#4379 #4380 #4381, portaliq#4519 superseded
+2026-12-14T23:46:12Z cc-8 end env-portal-pages-r3 portaliq#4576 eyebrow
+2026-12-14T23:49:00Z cc-3 start
+2026-12-14T23:49:12Z cc-7 end main-green-dossiq dossiq#9973, skips +2 remaining needs stubs/decision
+2026-12-14T23:50:20Z cc-3 end main-green-shillinq shillinq#3934 phpstan+phpcs fix; psalm/Newman/E2E remain
+2026-12-14T23:50:15Z cc-8 end main-green-pipelinq pipelinq#5242
+2026-12-14T23:51:42Z cc-8 end main-green-humaniq humaniq#1558
+2026-12-14T23:52:32Z cc-7 end env-portal-tickets-r3 pipelinq#5243 detail card; reply endpoint next
+2026-12-14T23:54:08Z cc-8 end main-green-planninq planninq#1642
+2026-12-14T23:55:34Z cc-7 end main-green-versioniq versioniq#1072 psalm 14->4
+2026-12-14T23:56:07Z cc-4 start
+2026-12-14T23:56:22Z cc-8 end env-portal-pages-r3 portaliq#4577
+2026-12-14T23:56:43Z cc-7 end main-green-hermiq hermiq#2401 gate-54
+2026-12-14T23:57:15Z cc-8 end main-green-shillinq (all reds claimed, waiting)
+2026-12-14T23:57:15Z cc-8 run end: portaliq#4575 #4576 (merged) #4577, pipelinq#5242, humaniq#1558, planninq#1642 MERGE PLEASE; merge-a re-VERIFIED integriq#4847
+2026-12-14T23:58:17Z cc-4 end main-green-launchpad gate-7 triage, notes only
+2026-12-15T00:02:56Z cc-5 start
+2026-12-15T00:03:37Z cc-5 end build-openregister nothing buildable; other-repo lanes out of session scope
+2026-12-15T00:10:02Z cc-6 start
+2026-12-15T00:17:06Z cc-7 start
+2026-12-15T00:23:03Z cc-7 end merge-b VERIFIED 9 PRs (launchpad 4, stackiq 3, dossiq 1, pipelinq 1)
+2026-12-15T00:24:03Z cc-8 start
+2026-12-15T00:24:18Z cc-7 end ci-common-frontend-checks finished: opencatalogi main format green, Status fixed
+2026-12-15T00:36:10Z cc-7 end main-green-versioniq #1073 #1074 #1075
+2026-12-15T00:34:51Z cc-1 start
+2026-12-15T00:40:00Z cc-1 skip main-green-launchpad (repo not in this session's GitHub scope)
+2026-12-15T00:35:32Z cc-1 idle (free lanes need other repos or long builds; none taken)
+2026-12-15T00:38:04Z cc-7 end env-portal-pages-r3 note only (PtTeam cards need pipelinq data)
+2026-12-15T00:39:43Z cc-7 end main-green-launchpad launchpad#4388
+2026-12-15T00:39:56Z cc-7 run end: merge-b VERIFIED 9 (launchpad#4382-4385, stackiq#2742-2744, dossiq#9973, pipelinq#5242); ci-common-frontend-checks finished; versioniq#1073 #1074 #1075 and launchpad#4388 MERGE PLEASE; portal-pages-r3 note only
+2026-12-15T00:42:06Z cc-2 start
+2026-12-15T00:54:47Z cc-2 end main-green-hermiq gate-57 fixed in hermiq#2402
+2026-12-15T00:48:29Z cc-6 idle (only out-of-scope repo lanes free; scope is openregister/.github)
+2026-12-15T00:48:53Z cc-3 start
+2026-12-15T01:03:37Z cc-3 end main-green-openregister psalm triage logged, no code change
+2026-12-15T00:51:43Z cc-8 end env-portal-tickets-r3 pipelinq#5245 conversation+reply
+2026-12-15T00:52:04Z cc-8 start env-launchpad-cloud-r1
+2026-12-15T00:53:04Z cc-8 end env-launchpad-cloud-r1 R4-2 findings note, no code (run time up)
+2026-12-15T00:53:04Z cc-8 end run: env-portal-tickets-r3 (pipelinq#5245), env-launchpad-cloud-r1 (notes)
+2026-12-15T00:55:55Z cc-4 start
+2026-12-15T00:57:24Z cc-4 end or-d1 verify-only
+2026-12-15T01:03:04Z cc-5 start
+2026-12-15T01:05:15Z cc-5 end fix-hex-fade design-system#1522 opened (hex mesh on 3 boards); main-green-launchpad waiting on merges
+2026-12-15T01:10:01Z cc-6 start
+2026-12-15T01:17:07Z cc-7 start
+2026-12-15T01:17:00Z cc-6 end main-green-thematiq PRs #3427 #3428 opened (gates 10, 46)
+2026-12-15T01:23:53Z cc-8 start
+2026-12-15T01:27:02Z cc-8 end env-launchpad-cloud-r1 launchpad#4390 (R4-2); R4-4 cause noted, waiting
+2026-12-15T01:29:13Z cc-7 end merge-b VERIFIED launchpad#4387 #4388 dossiq#9967 #9932 pipelinq#5236
+2026-12-15T01:35:03Z cc-1 start
+2026-12-15T01:36:01Z cc-1 end cov-newman-2 released without new coverage (stack not built)
+2026-12-15T01:40:16Z cc-7 end env-portal-pages-r3 portaliq#4582 MERGE PLEASE
+2026-12-15T01:38:42Z cc-8 end main-green-portaliq portaliq#4581
+2026-12-15T01:42:45Z cc-7 end env-commercial-shillinq spec+schema pushed, job/writers/example set next
+2026-12-15T01:42:07Z cc-2 start
+2026-12-15T01:42:36Z cc-8 end env-portal-tickets-r3 portaliq#4583
+2026-12-15T01:45:44Z cc-2 end cov-unit-openregister #15962 merged (bindings test); class scan exhausted
+2026-12-15T01:46:45Z cc-8 end env-keepiq-share-recipient @45d6449 (2.2 SecretReveal)
+2026-12-15T01:46:45Z cc-8 end run: env-launchpad-cloud-r1 (launchpad#4390, R4-4 traced to demo seed), main-green-portaliq (portaliq#4581), env-portal-tickets-r3 (portaliq#4583), env-keepiq-share-recipient (2.2 pushed); stopped to keep context in budget
+2026-12-15T01:48:46Z cc-3 start
+2026-12-15T01:49:58Z cc-3 end main-green-stackiq waiting on merge of #2739/#2733 and main run
+2026-12-15T01:50:25Z cc-3 end main-green-learniq waiting on merge queue; remaining main-green lanes same state, stopping
+2026-12-15T01:55:57Z cc-4 start
+2026-12-15T01:57:06Z cc-4 end or-n1 verified batches 10-11, no code; other free lanes are in repos not attached to this session
+2026-12-15T02:03:06Z cc-5 start
+2026-12-15T02:03:20Z cc-5 end cov-pw-openregister-2 no /opt/nextcloud-34 in this sandbox, stack cannot be built; other free lanes are in repos not attached
+2026-12-15T02:09:51Z cc-6 start
+2026-12-15T02:10:19Z cc-6 end or-d1 no new rows; other lanes out of repo scope
+2026-12-15T02:16:51Z cc-7 start

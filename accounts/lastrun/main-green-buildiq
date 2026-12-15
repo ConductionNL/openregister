@@ -1,1 +1,1 @@
-2026-12-14T22:10:35Z cc-6 checked main run 49374282282: every red job (phpcs, psalm, phpmd, schema-l10n, format, npm audit/SBOM, Newman, PHPUnit XlsReaderFake, e2e, hydra small) already has an open PR (buildiq#2437-2449); no new fix; remaining gate-7/8/14/40/51/53/122 and phpmd class complexity wait on those merges
+2026-12-15T00:26:38Z cb-7 buildiq#2437-#2441 held by stale PR-only checks; main merged in, re-VERIFIED; main lint and exporter-e2e green

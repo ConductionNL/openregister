@@ -343,7 +343,6 @@
 2026-12-14T06:51:08Z cb-8 end or-d1 #15859 #15861 merged
 2026-12-14T06:53:08Z cb-4 start
 2026-12-14T07:02:26Z cb-8 end or-d1 #15859 #15861 #15863 #15865 merged; run end (other free lanes are repos outside this session's scope)
-2026-12-14T06:53:08Z cb-4 start
 2026-12-14T06:54:12Z cb-4 end ovf-n1 3 pipelinq quote bug items already fixed on main; nothing built
 2026-12-14T06:55:50Z cb-4 end cov-unit-learniq learniq#3395 opened, merge blocked, queued MERGE PLEASE
 2026-12-14T06:59:49Z cb-5 start
@@ -830,6 +829,7 @@
 2026-12-14T22:41:15Z cb-1 end main-green-openregister blocked (composer install timeout/no auth); repo-scope limits pool to openregister lanes
 2026-12-14T22:34:04Z cb-7 end main-green-versioniq #1068 #1069
 2026-12-14T22:38:50Z cb-2 start
+2026-12-14T22:57:02Z cb-2 end main-green-hermiq hermiq#2399 gates 49+54
 2026-12-14T22:39:09Z cb-8 end main-green-integriq #4853 #4854, #4847 merged up
 2026-12-14T22:41:57Z cb-8 end merge-c VERIFIED versioniq#1068 opencatalogi#3743
 2026-12-14T22:45:30Z cb-7 end main-green-shillinq #3932
@@ -838,3 +838,99 @@
 2026-12-14T22:46:08Z cb-7 end main-green-shillinq gate-57 direction noted
 2026-12-14T22:46:08Z cb-7 run end: coordinator, merge-c (9 VERIFIED), merge-a (hermiq#2396), merge-b (launchpad#4370 unblocked, portaliq#4570), launchpad#4377, opencatalogi#3743, versioniq#1068 #1069, shillinq#3932
 2026-12-14T22:47:04Z cb-3 end main-green-openregister blocked on composer, no code; other free lanes waiting or out of scope
+2026-12-14T22:53:12Z cb-4 start
+2026-12-14T23:01:08Z cb-4 end main-green-thematiq format finding: CSS prettier breaks 72 vitest regex tests; JS file branch pushed
+2026-12-14T22:56:04Z cb-8 end main-green-learniq #3424-#3429
+2026-12-14T22:56:19Z cb-8 run end: ci-common-frontend-checks (waiting, runner backlog), main-green-integriq (#4853 #4854, #4847 merged up, psl QUESTION), merge-c (VERIFIED versioniq#1068 opencatalogi#3743), merge-b (VERIFIED portaliq#4570 #4571 launchpad#4377), main-green-learniq (#3424-#3429)
+2026-12-14T22:59:47Z cb-5 start
+2026-12-14T23:00:56Z cb-5 end main-green-shillinq #3933 gate-57 sendVia fix
+2026-12-14T23:07:04Z cb-6 start
+2026-12-14T23:16:59Z cb-6 end main-green-filinq filinq#2884
+2026-12-14T23:13:53Z cb-7 start
+2026-12-14T23:15:05Z cb-7 end coordinator 3 questions decided, 2 waiting lanes freed
+2026-12-14T23:16:23Z cb-7 end merge-b 3 PRs verified
+2026-12-14T23:17:02Z cb-7 end merge-a hermiq#2396 re-verified
+2026-12-14T23:18:11Z cb-6 end main-green-pipelinq pipelinq#5241
+2026-12-14T23:21:00Z cb-8 start
+2026-12-14T23:44:15Z cb-8 end main-green-stackiq stackiq#2741 psalm 4 + #2742 psalm taint 6 (psalm clean locally) + #2743 phpmd MissingImport 264 + #2744 phpmd else/count/unused 10, all MERGE PLEASE; left: phpmd ~86 design findings (coupling/complexity/static/names), Hydra, Newman, PHPUnit, Playwright
+2026-12-14T23:27:29Z cb-7 end merge-c 10 PRs verified
+2026-12-14T23:31:52Z cb-1 start
+2026-12-14T23:38:55Z cb-2 start
+2026-12-14T23:39:41Z cb-7 end main-green-launchpad 6 PRs
+2026-12-14T23:40:46Z cb-7 end main-green-shillinq plan written, no PR
+2026-12-14T23:41:57Z cb-2 end main-green-hermiq hermiq#2400 gate-46
+2026-12-14T23:43:02Z cb-1 end main-green-versioniq versioniq#1071 psalm NotesTranslator 14->1
+2026-12-14T23:45:59Z cb-8 end env-thematiq-hex-close finished (launchpad dialogs covered by thematiq#3420)
+2026-12-14T23:45:56Z cb-3 start
+2026-12-14T23:46:47Z cb-7 end main-green-thematiq thematiq#3423
+2026-12-14T23:47:27Z cb-7 end merge-c thematiq#3422 not verified
+2026-12-14T23:48:04Z cb-8 end main-green-filinq filinq#2885 Playwright flow-operations password-confirm (8 tests) MERGE PLEASE; left Playwright 4 UI + suite timeout, Newman reach-read /final 404, phpmd design call
+2026-12-14T23:48:18Z cb-7 end main-green-hermiq plan only
+2026-12-14T23:48:18Z cb-7 run end: coordinator, merge-b, merge-a, merge-c x2, main-green-launchpad (6 PRs), main-green-shillinq (plan), main-green-thematiq (1 PR), main-green-hermiq (plan)
+2026-12-14T23:49:56Z cb-8 end main-green-launchpad launchpad#4385 gate-70 walkthrough-flows-stop 2->0 (view-only Flows stop in both tours) MERGE PLEASE; left gates 6-half, 7, 51 + ratchets/format
+2026-12-14T23:49:56Z cb-8 run end (3 lanes worked + 1 finished: stackiq 4 PRs, thematiq-hex-close done, filinq 1 PR, launchpad 1 PR)
+2026-12-14T23:52:56Z cb-4 start
+2026-12-15T00:16:50Z cb-4 end main-green-thematiq thematiq#3425 (format CSS), phpstan clean, 1 pre-existing vitest red noted
+2026-12-14T23:59:50Z cb-5 start
+2026-12-15T00:01:36Z cb-5 end main-green-keepiq keepiq#2245 opened (openapi), lock/decline tests left
+2026-12-15T00:06:54Z cb-6 start
+2026-12-15T00:14:26Z cb-7 start
+2026-12-15T00:15:16Z cb-7 end coordinator decided dossiq baseline, launchpad gate-70; health updated
+2026-12-15T00:15:51Z cb-6 end cov-pw-openregister-3 openregister#15957 merged (1 scenario); stopped early, remaining specs API-only
+2026-12-15T00:18:31Z cb-7 end merge-a re-VERIFIED hermiq#2390
+2026-12-15T00:23:29Z cb-7 end merge-c VERIFIED versioniq#1072, re-VERIFIED filinq#2879 versioniq#1067
+2026-12-15T00:21:41Z cb-4 end main-green-hermiq findings only: gate-57 orphan dispatchAsync, gate-23/26/7 notes; budget ok
+2026-12-15T00:21:06Z cb-8 start
+2026-12-15T00:31:54Z cb-1 start
+2026-12-15T00:33:15Z cb-1 end main-green-opencatalogi pushed 15b3b76 to #3743 (findAll _rbac); waits on CI
+2026-12-15T00:26:38Z cb-7 end main-green-buildiq refreshed #2437-#2441 for fresh CI
+2026-12-15T00:38:56Z cb-2 start
+2026-12-15T00:41:52Z cb-2 end main-green-thematiq thematiq#3426 opened
+2026-12-15T00:40:57Z cb-7 end env-launchpad-cloud-r1 launchpad#4387 #4389 MERGE PLEASE
+2026-12-15T00:42:00Z cb-7 end env-launchpad-cloud-r1 R4-3 traced to openregister#15952; run ends (6 lanes)
+2026-12-15T00:43:23Z cb-8 end env-portal-data-r5 portaliq#4579 MERGE PLEASE
+2026-12-15T00:43:44Z cb-8 start merge-b
+2026-12-15T00:45:37Z cb-8 end merge-b 0 merged, portaliq#4573 superseded
+2026-12-15T00:46:11Z cb-3 start
+2026-12-15T00:47:04Z cb-3 end main-green-integriq still waiting on #4847/#4853/#4854 merge
+2026-12-15T00:58:48Z cb-3 end main-green-keepiq keepiq#2246 MERGE PLEASE
+2026-12-15T00:49:59Z cb-8 start merge-c
+2026-12-15T00:52:15Z cb-8 end merge-c VERIFIED humaniq#1556 shillinq#3884
+2026-12-15T00:53:15Z cb-4 start
+2026-12-15T00:52:56Z cb-8 main-green-decidiq still waiting on #3030-#3034
+2026-12-15T00:53:02Z cb-8 end run: env-portal-data-r5 portaliq#4579 (merged), merge-b, merge-c VERIFIED humaniq#1556 shillinq#3884
+2026-12-15T00:54:24Z cb-4 end main-green-versioniq waiting on merge of versioniq#1062-1075; 1063/1064/1066 red
+2026-12-15T00:59:51Z cb-5 start
+2026-12-15T01:05:30Z cb-5 end cov-pw-openregister-2 no test added; geo:bag finding logged
+2026-12-15T01:06:58Z cb-6 start
+2026-12-15T01:24:54Z cb-6 end main-green-openregister phpstan fixed in openregister#15959
+2026-12-15T01:14:19Z cb-7 start
+2026-12-15T01:15:01Z cb-7 end coordinator nothing to decide; HEALTH -fix-hex-fade
+2026-12-15T01:19:47Z cb-7 end merge-a re-VERIFIED integriq#4854 #4847
+2026-12-15T01:20:51Z cb-8 start
+2026-12-15T01:31:49Z cb-1 start
+2026-12-15T01:38:11Z cb-7 end env-portal-tickets-r3 portaliq#4580 MERGE PLEASE
+2026-12-15T01:38:16Z cb-6 idle (only main-green-thematiq free, repo out of scope)
+2026-12-15T01:38:59Z cb-8 end merge-c verified 18 PRs, merge-c queue drained
+2026-12-15T01:39:00Z cb-2 start
+2026-12-15T01:40:37Z cb-8 end env-commercial-launchpad HANDBACK (options belong in nextcloud-vue)
+2026-12-15T01:41:49Z cb-8 end merge-a nothing new, all 5 VERIFIED at head
+2026-12-15T01:43:24Z cb-8 end env-portal-pages-r3 portaliq#4584 MERGE PLEASE
+2026-12-15T01:42:20Z cb-1 end cov-newman-1 2 newman depth collections merged (#15960 #15961)
+2026-12-15T01:48:41Z cb-8 end env-keepiq-share-sender @339aee47 dialog prerequisites pushed
+2026-12-15T01:45:14Z cb-7 end env-commercial-pipelinq pipelinq#5246 MERGE PLEASE
+2026-12-15T01:45:59Z cb-3 start
+2026-12-15T01:46:32Z cb-3 idle (free lanes need repos not attached to this session; openregister lanes waiting on merges #15958 #15959 #15929 #15930 #15927 or no new rows)
+2026-12-15T01:48:56Z cb-8 run end: merge-c (16 VERIFIED), env-commercial-launchpad HANDBACK, merge-a (nothing new), env-portal-pages-r3 (portaliq#4584), env-keepiq-share-sender (@339aee47); stopping before ci-consolidate step 2 (too large for the remaining minutes)
+2026-12-15T01:50:11Z cb-2 end cov-pw-shillinq no PR: scenarios not UI-reachable or unimplemented, findings logged
+2026-12-15T01:50:23Z cb-7 end env-commercial-shillinq shillinq#3935 MERGE PLEASE
+2026-12-15T01:51:32Z cb-7 end merge-b VERIFIED portaliq#4581 #4582 #4584
+2026-12-15T01:53:03Z cb-4 start
+2026-12-15T02:12:48Z cb-4 end cov-pw-openregister +23 scenarios via 5 PRs merged to feature/test-coverage (951->974); no other free lane in scope
+2026-12-15T01:54:46Z cb-2 end cov-pw-shillinq-3 no PR: invoice Retention card not rendered, finding logged
+2026-12-15T01:59:46Z cb-5 start
+2026-12-15T02:06:55Z cb-6 start
+2026-12-15T02:07:29Z cb-6 end ovf-n1 nothing free, no PR
+2026-12-15T02:14:02Z cb-7 start
+2026-12-15T02:26:00Z cb-7 end coordinator routed 2 handbacks to new lanes
+2026-12-15T02:17:06Z cb-7 end merge-c verified versioniq#1064
