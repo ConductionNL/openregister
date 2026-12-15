@@ -642,7 +642,7 @@ class TransitionEngine implements LifecycleTransitionInterface, LifecycleActions
 		$spec = $this->declaredStaticTransition(run: $run);
 		$targetState = (string)($spec['to'] ?? '');
 
-		$objectData = $this->staticMoveData(run: $run, spec: $spec, objectData: $objectData);
+		$objectData = $this->staticMoveData(run: $run, spec: $spec);
 
 		$saved = $this->saveTransitionedData(request: $request, objectData: $objectData);
 
@@ -668,9 +668,9 @@ class TransitionEngine implements LifecycleTransitionInterface, LifecycleActions
 	 * too. The read decoded every string-typed value that holds JSON text; the
 	 * ones this transition did not touch go back as text before the save validates.
 	 *
-	 * @param TransitionRun        $run        The object, the action and its payload, and the annotation.
-	 * @param array<string, mixed> $spec       The declared static transition.
-	 * @param array<string, mixed> $objectData The object's current data.
+	 * @param TransitionRun        $run  The object (whose current data the move starts from), the action and its
+	 *                                   payload, and the annotation.
+	 * @param array<string, mixed> $spec The declared static transition.
 	 *
 	 * @return array<string, mixed> The data to save.
 	 *
@@ -678,13 +678,13 @@ class TransitionEngine implements LifecycleTransitionInterface, LifecycleActions
 	 *
 	 * @spec openspec/specs/object-lifecycle/spec.md
 	 */
-	private function staticMoveData(TransitionRun $run, array $spec, array $objectData): array {
+	private function staticMoveData(TransitionRun $run, array $spec): array {
 		$request     = $run->request;
 		$field       = $run->field();
 		$targetState = (string)($spec['to'] ?? '');
 
 		$objectData = $this->withAcceptedInputs(
-			objectData: $objectData,
+			objectData: $request->object->getObject(),
 			inputs: (array)($spec['inputs'] ?? []),
 			submission: new TransitionSubmission(action: $request->action, data: $request->data)
 		);
@@ -1523,16 +1523,27 @@ class TransitionEngine implements LifecycleTransitionInterface, LifecycleActions
 	 * @spec openspec/specs/object-lifecycle/spec.md
 	 */
 	private function graphSiblings(ObjectEntity $object, array $graph): array {
-		$data        = $object->getObject();
-		$parentValue = (string)($data[(string)($graph['parentFrom'] ?? '')] ?? '');
-
 		// No parent reference → nothing to scope the graph to.
-		if ($parentValue === '') {
+		if (self::parentValueOf(graph: $graph, object: $object) === '') {
 			return [];
 		}
 
-		return $this->fetchOrderedSiblings(graph: $graph, parentValue: $parentValue, register: (string)$object->getRegister());
+		return $this->fetchOrderedSiblings(graph: $graph, object: $object);
 	}//end graphSiblings()
+
+	/**
+	 * The object's parent reference, read from the field the graph's `parentFrom` names; empty when absent.
+	 *
+	 * @param array<string, mixed> $graph  The `graph` block off the lifecycle annotation.
+	 * @param ObjectEntity         $object The transitioning object.
+	 *
+	 * @return string The parent reference.
+	 *
+	 * @spec openspec/specs/object-lifecycle/spec.md
+	 */
+	private static function parentValueOf(array $graph, ObjectEntity $object): string {
+		return (string)($object->getObject()[(string)($graph['parentFrom'] ?? '')] ?? '');
+	}//end parentValueOf()
 
 	/**
 	 * The index of the sibling with this uuid; null for an empty or unknown uuid.
@@ -1573,7 +1584,7 @@ class TransitionEngine implements LifecycleTransitionInterface, LifecycleActions
 		}
 
 		$ordered = [];
-		foreach (self::graphTargets(siblings: $at['siblings'], currentIndex: $at['index'], allowed: $at['allowed']) as $target) {
+		foreach (self::graphTargets(at: $at) as $target) {
 			$ordered[] = $this->graphMoveCandidate(at: $at, sibling: $target);
 		}
 
@@ -1653,15 +1664,17 @@ class TransitionEngine implements LifecycleTransitionInterface, LifecycleActions
 	/**
 	 * The siblings `allowedMoves` permits from the current one; empty for an unknown policy.
 	 *
-	 * @param list<ObjectEntity> $siblings The ordered siblings.
-	 * @param int $currentIndex The current sibling's index.
-	 * @param string $allowed The `allowedMoves` policy.
+	 * @param array<string, mixed> $at The located current sibling: the ordered `siblings`, the current
+	 *                                 sibling's `index` and the `allowed` (`allowedMoves`) policy.
 	 *
 	 * @return list<ObjectEntity>
 	 *
 	 * @spec openspec/specs/object-lifecycle/spec.md
 	 */
-	private static function graphTargets(array $siblings, int $currentIndex, string $allowed): array {
+	private static function graphTargets(array $at): array {
+		$siblings     = $at['siblings'];
+		$currentIndex = $at['index'];
+		$allowed      = $at['allowed'];
 		if ($allowed === 'any') {
 			return array_values(array_filter($siblings, static fn (int $i): bool => $i !== $currentIndex, ARRAY_FILTER_USE_KEY));
 		}
@@ -1779,17 +1792,17 @@ class TransitionEngine implements LifecycleTransitionInterface, LifecycleActions
 	 * with a deterministic UUID tiebreak so derivation never depends on
 	 * database row order.
 	 *
-	 * @param array<string, mixed> $graph       The `graph` block off the annotation.
-	 * @param string               $parentValue The resolved parent reference.
-	 * @param string               $register    The transitioning object's register, which holds the siblings.
+	 * @param array<string, mixed> $graph  The `graph` block off the annotation.
+	 * @param ObjectEntity         $object The transitioning object: its parent reference and its register,
+	 *                                     which holds the siblings.
 	 *
 	 * @return array<int, ObjectEntity> The ordered sibling entities (0-indexed, re-keyed).
 	 *
 	 * @spec openspec/specs/object-lifecycle/spec.md
 	 * @spec openspec/specs/object-lifecycle/spec.md
 	 */
-	private function fetchOrderedSiblings(array $graph, string $parentValue, string $register = ''): array {
-		$query = self::siblingQuery(graph: $graph, parentValue: $parentValue, register: $register);
+	private function fetchOrderedSiblings(array $graph, ObjectEntity $object): array {
+		$query = self::siblingQuery(graph: $graph, object: $object);
 		if ($query === null) {
 			return [];
 		}
@@ -1809,34 +1822,34 @@ class TransitionEngine implements LifecycleTransitionInterface, LifecycleActions
 	 * schema alone names no object table, so without the register the read
 	 * found no siblings on a real instance and the graph offered nothing.
 	 *
-	 * @param array<string, mixed> $graph       The `graph` block off the annotation.
-	 * @param string               $parentValue The resolved parent reference.
-	 * @param string               $register    The transitioning object's register; empty leaves the read unscoped.
+	 * @param array<string, mixed> $graph  The `graph` block off the annotation.
+	 * @param ObjectEntity         $object The transitioning object: its parent reference, and its register
+	 *                                     (none leaves the read unscoped).
 	 *
 	 * @return array<string, mixed>|null The findAll config.
 	 *
 	 * @spec openspec/specs/object-lifecycle/spec.md
 	 * @spec openspec/specs/object-lifecycle/spec.md
 	 */
-	private static function siblingQuery(array $graph, string $parentValue, string $register = ''): array|null {
+	private static function siblingQuery(array $graph, ObjectEntity $object): array|null {
 		$schemaSlug = (string)($graph['schema'] ?? '');
 		$parentField = (string)($graph['parentField'] ?? '');
-		$orderField = (string)($graph['orderField'] ?? '');
 		if ($schemaSlug === '' || $parentField === '') {
 			return null;
 		}
 
 		$filters = [
 			'schema' => $schemaSlug,
-			$parentField => $parentValue,
+			$parentField => self::parentValueOf(graph: $graph, object: $object),
 		];
+		$register = (string)$object->getRegister();
 		if ($register !== '') {
 			$filters = ['register' => $register] + $filters;
 		}
 
 		return [
 			'filters' => $filters,
-			'sort' => [$orderField => 'ASC'],
+			'sort' => [(string)($graph['orderField'] ?? '') => 'ASC'],
 		];
 	}//end siblingQuery()
 

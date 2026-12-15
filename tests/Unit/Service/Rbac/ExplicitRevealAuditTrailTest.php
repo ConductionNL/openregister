@@ -181,7 +181,9 @@ class ExplicitRevealAuditTrailTest extends TestCase {
 
 		return new LogService(
 			$trails,
-			new SchemaCatalog($this->createMock(RegisterMapper::class), $schemas, $this->createMock(MagicMapper::class))
+			new SchemaCatalog($this->createMock(RegisterMapper::class), $schemas, $this->createMock(MagicMapper::class)),
+			new \OCA\OpenRegister\Service\Rbac\ExplicitRevealTrailMasker(schemaMapper: $schemas),
+			new \OCA\OpenRegister\Service\LogExportFormatter()
 		);
 	}//end logService()
 

@@ -73,9 +73,12 @@ class AuditTrailExportJobTest extends TestCase {
 			->with(new AuditTrailCriteria(['actor' => 'anna'], null), AuditTrailExportJob::JOB_LIMIT)
 			->willReturn(['results' => [$this->row(12), $this->row(11)], 'truncated' => false]);
 
-		$logService = new LogService(
+		$schemaMapper = $this->createMock(SchemaMapper::class);
+		$logService   = new LogService(
 			$this->createMock(AuditTrailMapper::class),
-			new SchemaCatalog($this->createMock(RegisterMapper::class), $this->createMock(SchemaMapper::class), $this->createMock(MagicMapper::class))
+			new SchemaCatalog($this->createMock(RegisterMapper::class), $schemaMapper, $this->createMock(MagicMapper::class)),
+			new \OCA\OpenRegister\Service\Rbac\ExplicitRevealTrailMasker(schemaMapper: $schemaMapper),
+			new \OCA\OpenRegister\Service\LogExportFormatter()
 		);
 
 		$written = [];

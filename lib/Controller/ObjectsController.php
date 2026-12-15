@@ -3616,33 +3616,12 @@ class ObjectsController extends Controller implements
 	 * @return JSONResponse The object, or the refusal.
 	 *
 	 * @spec openspec/archive/retrofit-annotate-openregister-2026-04-23/tasks.md
-	 *
-	 * @SuppressWarnings(PHPMD.StaticAccess) DraftVersionRead is a stateless helper over its arguments; there is nothing to inject.
 	 */
 	private function shownObject(ObjectShow $show): JSONResponse {
 		$read = new ObjectReadOptions(params: $this->request->getParams(), admin: $this->isCurrentUserAdmin());
 
 		try {
-			$objectEntity = $this->foundForShow(show: $show, read: $read);
-			if ($objectEntity === null) {
-				return ($this->movedShow(show: $show, read: $read) ?? $this->absentObject(show: $show, read: $read));
-			}
-
-			$moved = $this->movedShowOfFound(show: $show, entity: $objectEntity, read: $read);
-			if ($moved !== null) {
-				return $moved;
-			}
-
-			if ($this->livesElsewhere(show: $show, entity: $objectEntity) === true) {
-				return new JSONResponse(data: ['error' => 'Not Found'], statusCode: 404);
-			}
-
-			$version = trim((string)$this->request->getParam('version', ''));
-			if (DraftVersionRead::namesADraft(version: $version) === true) {
-				return $this->draftShow(show: $show, read: $read, object: $objectEntity, version: $version);
-			}
-
-			return $this->renderedShow(shown: new ShownEntity(show: $show, entity: $objectEntity, extend: $read->extend), read: $read);
+			return $this->shownOrAbsent(show: $show, read: $read);
 		} catch (DoesNotExistException $exception) {
 			// A soft-deleted object surfaces here too: the refusal names the trash
 			// and its window rather than a bare "Not Found".
@@ -3653,6 +3632,60 @@ class ObjectsController extends Controller implements
 			return $this->ambiguousIdentifierResponse(id: $show->id);
 		}
 	}//end shownObject()
+
+	/**
+	 * The object for show(), or the refusal for an object that is absent or moved.
+	 *
+	 * @param ObjectShow        $show The object asked for and its resolved scope.
+	 * @param ObjectReadOptions $read The caller's render options and scope.
+	 *
+	 * @return JSONResponse The object, or the refusal.
+	 *
+	 * @throws DoesNotExistException          When the read throws a miss.
+	 * @throws NotAuthorizedException         When the caller may not read the object.
+	 * @throws MultipleObjectsReturnedException When the identifier is ambiguous.
+	 *
+	 * @spec openspec/archive/retrofit-annotate-openregister-2026-04-23/tasks.md
+	 */
+	private function shownOrAbsent(ObjectShow $show, ObjectReadOptions $read): JSONResponse {
+		$objectEntity = $this->foundForShow(show: $show, read: $read);
+		if ($objectEntity === null) {
+			return ($this->movedShow(show: $show, read: $read) ?? $this->absentObject(show: $show, read: $read));
+		}
+
+		return $this->shownFound(shown: new ShownEntity(show: $show, entity: $objectEntity, extend: $read->extend), read: $read);
+	}//end shownOrAbsent()
+
+	/**
+	 * The response for an object show() found: moved, outside this path, a draft, or the rendered object.
+	 *
+	 * @param ShownEntity       $shown The object asked for and the object as found.
+	 * @param ObjectReadOptions $read  The caller's render options and scope.
+	 *
+	 * @return JSONResponse The object, or the refusal.
+	 *
+	 * @spec openspec/archive/retrofit-annotate-openregister-2026-04-23/tasks.md
+	 *
+	 * @SuppressWarnings(PHPMD.StaticAccess) DraftVersionRead is a stateless helper over its arguments; there is nothing to inject.
+	 */
+	private function shownFound(ShownEntity $shown, ObjectReadOptions $read): JSONResponse {
+		$show  = $shown->show;
+		$moved = $this->movedShowOfFound(show: $show, entity: $shown->entity, read: $read);
+		if ($moved !== null) {
+			return $moved;
+		}
+
+		if ($this->livesElsewhere(show: $show, entity: $shown->entity) === true) {
+			return new JSONResponse(data: ['error' => 'Not Found'], statusCode: 404);
+		}
+
+		$version = trim((string)$this->request->getParam('version', ''));
+		if (DraftVersionRead::namesADraft(version: $version) === true) {
+			return $this->draftShow(show: $show, read: $read, object: $shown->entity, version: $version);
+		}
+
+		return $this->renderedShow(shown: $shown, read: $read);
+	}//end shownFound()
 
 	/**
 	 * The object at a draft version: the draft's delta merged onto the live data, rendered the same way.

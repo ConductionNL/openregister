@@ -975,15 +975,25 @@ class FederationController extends Controller {
 		}
 
 		$entity = $this->findInShare(share: $share, id: $id);
-		if ($entity === null
-			|| $this->queryCoversObject(share: $share, entity: $entity) === false
-			|| $this->applyShareVisibility(objects: [$entity], share: $share) === []
-		) {
+		if ($entity === null || $this->shareShows(share: $share, entity: $entity) === false) {
 			return null;
 		}
 
 		return $entity;
 	}//end reachableEntity()
+
+	/**
+	 * Whether a share's query covers a stored object and its visibility keeps it.
+	 *
+	 * @param FederatedShare $share  The share being served.
+	 * @param ObjectEntity   $entity The stored object.
+	 *
+	 * @return bool True when the share shows the object.
+	 */
+	private function shareShows(FederatedShare $share, ObjectEntity $entity): bool {
+		return $this->queryCoversObject(share: $share, entity: $entity) === true
+			&& $this->applyShareVisibility(objects: [$entity], share: $share) !== [];
+	}//end shareShows()
 
 	/**
 	 * The stored object with this id in the share's register and schema, without access control, or null.
