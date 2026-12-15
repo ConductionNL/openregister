@@ -15,3 +15,5 @@
 - Green now: psalm, phpstan, phpcs, eslint, stylelint, security, l10n, frontend tests.
 - PHPUnit (all 8 legs): PHP fatal in tests/Unit/AppInfo/ApplicationBootAndRegisterTest.php:97 (getContainer return type ContainerInterface vs IAppContainer on stable32-35). Fixed in stackiq#2747.
 - Still red: Frontend Check format (#2739/#2736 open), phpmd (structural, see cb-6), Hydra Gates, Newman (below), Playwright (running).
+- stackiq#2748 (cc-8): Newman seed bundle-gate fix (Newman job builds no frontend).
+- stackiq#2749 (cc-8): gate-1 spdx @copyright on 27 files. Other Hydra reds on the dispatch (full scope): 7 no-admin-idor 14, 16 spec-coverage 23, 25 contract 3, 26 visual 3, 46 spec-anchor 91 (15 targets), 54, 55 (4), 60 icon (1), 61 (2), 101 demo-data 19 schemas, 106 slug 'environment' also claimed by integriq, 122 ratchet 52, maintainability floor.
