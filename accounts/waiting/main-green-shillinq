@@ -1,1 +1,1 @@
-2026-12-15T13:34:24Z ag-8 recheck: shillinq#3945 #3950 #3952 #3953 still open (VERIFIED, laptop merge), main run pending; waits on their merge and a main run
+2026-12-15T15:38:43Z waits on coordinator merge of shillinq#3945 #3950 #3952 #3953 (all CI green) and a main run
