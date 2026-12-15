@@ -186,9 +186,13 @@ use OCA\OpenRegister\Service\Object\RevertHandlerInterface;
 use OCA\OpenRegister\Service\Object\RunLockRegistry;
 use OCA\OpenRegister\Service\Object\RunLockReleaseInterface;
 use OCA\OpenRegister\Service\Object\SaveObject;
+use OCA\OpenRegister\Service\Object\SaveObjectCascadeInterface;
+use OCA\OpenRegister\Service\Object\SaveObjectDefaultsInterface;
 use OCA\OpenRegister\Service\Object\SaveObjectInterface;
 use OCA\OpenRegister\Service\Object\SaveObjectRelatedUpdateGuardInterface;
 use OCA\OpenRegister\Service\Object\SaveObjectRelationScannerInterface;
+use OCA\OpenRegister\Service\Object\SaveObjectRunStateInterface;
+use OCA\OpenRegister\Service\Object\SaveObjectStreamingInterface;
 use OCA\OpenRegister\Service\Object\SaveObjectUpdaterInterface;
 use OCA\OpenRegister\Service\Object\SaveObjectWriterInterface;
 use OCA\OpenRegister\Service\Object\SaveObject\ObjectSlugHandler;
@@ -405,6 +409,10 @@ final class CoreServiceBindings {
 		DocumentStoreInterface::class => File\DocumentStore::class,
 		\OCA\OpenRegister\Kernel\Contracts\Core\FolderBindingCheckInterface::class => File\FolderManagementHandler::class,
 		\OCA\OpenRegister\Kernel\Contracts\Core\ManagedFoldersInterface::class => File\FolderManagementHandler::class,
+		\OCA\OpenRegister\Kernel\Contracts\Core\ManagedNodesInterface::class => File\FolderManagementHandler::class,
+		\OCA\OpenRegister\Kernel\Contracts\Core\ManagedObjectFoldersInterface::class => File\FolderManagementHandler::class,
+		\OCA\OpenRegister\Kernel\Contracts\Core\ManagedRegisterFoldersInterface::class => File\FolderManagementHandler::class,
+		\OCA\OpenRegister\Kernel\Contracts\Core\ManagedFolderRootInterface::class => File\FolderManagementHandler::class,
 		Organisation\PromotionPackageReaderInterface::class => Organisation\PromotionPackageReader::class,
 		\OCA\OpenRegister\Kernel\Contracts\SchemaReadRightInterface::class => \OCA\OpenRegister\Service\Object\SchemaReadRight::class,
 		\OCA\OpenRegister\Kernel\Contracts\ActiveOrganisationReaderInterface::class => ActiveOrganisationReader::class,
@@ -541,9 +549,13 @@ final class CoreServiceBindings {
 		RevertHandlerInterface::class => RevertHandler::class,
 		RunLockReleaseInterface::class => RunLockRegistry::class,
 		ObjectSlugTargetInterface::class => ObjectSlugHandler::class,
+		SaveObjectCascadeInterface::class => SaveObject::class,
+		SaveObjectDefaultsInterface::class => SaveObject::class,
 		SaveObjectInterface::class => SaveObject::class,
 		SaveObjectRelatedUpdateGuardInterface::class => SaveObject::class,
 		SaveObjectRelationScannerInterface::class => SaveObject::class,
+		SaveObjectRunStateInterface::class => SaveObject::class,
+		SaveObjectStreamingInterface::class => SaveObject::class,
 		SaveObjectUpdaterInterface::class => SaveObject::class,
 		SaveObjectWriterInterface::class => SaveObject::class,
 		SchemaTypeConverterInterface::class => SchemaTypeConverter::class,
@@ -558,6 +570,11 @@ final class CoreServiceBindings {
 		ObjectHandlerAccessInterface::class => ObjectService::class,
 		ObjectStreamingSaveInterface::class => ObjectService::class,
 		OrganisationEditAuditorInterface::class => OrganisationLifecycleAuditor::class,
+		OrganisationAccessInterface::class => OrganisationService::class,
+		OrganisationActiveContextInterface::class => OrganisationService::class,
+		OrganisationDefaultsInterface::class => OrganisationService::class,
+		OrganisationJoinInterface::class => OrganisationService::class,
+		OrganisationSystemUserInterface::class => OrganisationService::class,
 		OrganisationServiceInterface::class => OrganisationService::class,
 		DefaultOrganisationInterface::class => OrganisationService::class,
 		ShellBootReadsInterface::class => ShellBootReads::class,
@@ -660,6 +677,7 @@ final class CoreServiceBindings {
 		SurvivorshipResolverInterface::class => SurvivorshipResolver::class,
 		TrustTierResolverInterface::class => TrustTierResolver::class,
 		TenantLifecycleServiceInterface::class => TenantLifecycleService::class,
+		TenantTransitionsInterface::class => TenantLifecycleService::class,
 		TenantLogRedactorInterface::class => TenantLogRedactor::class,
 		UrnServiceInterface::class => UrnService::class,
 		FileVectorizationStrategyInterface::class => FileVectorizationStrategy::class,
@@ -701,12 +719,19 @@ final class CoreServiceBindings {
 		\OCA\OpenRegister\Kernel\Contracts\Core\GraphQLObjectResolverInterface::class => \OCA\OpenRegister\Service\GraphQL\GraphQLResolver::class,
 		\OCA\OpenRegister\Kernel\Contracts\ObjectExtractionDeferralInterface::class => ObjectExtractionDeferral::class,
 		\OCA\OpenRegister\Kernel\Contracts\Core\ObjectAccessInterface::class => \OCA\OpenRegister\Service\Object\PermissionHandler::class,
+		\OCA\OpenRegister\Kernel\Contracts\Core\ObjectAuthorizationRulesInterface::class => \OCA\OpenRegister\Service\Object\PermissionHandler::class,
+		\OCA\OpenRegister\Kernel\Contracts\Core\ObjectPermissionCacheInterface::class => \OCA\OpenRegister\Service\Object\PermissionHandler::class,
+		\OCA\OpenRegister\Kernel\Contracts\Core\ObjectPermissionCheckInterface::class => \OCA\OpenRegister\Service\Object\PermissionHandler::class,
+		\OCA\OpenRegister\Kernel\Contracts\Core\ObjectReadDecisionsInterface::class => \OCA\OpenRegister\Service\Object\PermissionHandler::class,
 		\OCA\OpenRegister\Kernel\Contracts\Core\PropertyAccessInterface::class => \OCA\OpenRegister\Service\PropertyRbacHandler::class,
 		\OCA\OpenRegister\Kernel\Contracts\Core\ObjectGrantsInterface::class => \OCA\OpenRegister\Service\Rbac\ObjectGrants::class,
 		\OCA\OpenRegister\Kernel\Contracts\Core\ViewerReachInterface::class => ViewerReachResolver::class,
 		\OCA\OpenRegister\Kernel\Contracts\Core\RevealInterface::class => \OCA\OpenRegister\Service\Rbac\ExplicitReveal::class,
 		\OCA\OpenRegister\Kernel\Contracts\Core\RequestSecurityInterface::class => SecurityService::class,
 		\OCA\OpenRegister\Kernel\Contracts\Core\TenancyInterface::class => OrganisationService::class,
+		\OCA\OpenRegister\Kernel\Contracts\Core\TenancyActiveOrganisationInterface::class => OrganisationService::class,
+		\OCA\OpenRegister\Kernel\Contracts\Core\TenancyMembershipInterface::class => OrganisationService::class,
+		\OCA\OpenRegister\Kernel\Contracts\Core\TenancyLookupInterface::class => OrganisationService::class,
 		\OCA\OpenRegister\Kernel\Contracts\Core\SchemaLookupInterface::class => RegisterScopedSchemaResolver::class,
 		\OCA\OpenRegister\Kernel\Contracts\Core\SchemaEvolutionInterface::class => \OCA\OpenRegister\Service\Schema\SchemaEvolution::class,
 		\OCA\OpenRegister\Kernel\Contracts\Core\ApiVersionsInterface::class => \OCA\OpenRegister\Service\ApiVersion\ApiVersions::class,

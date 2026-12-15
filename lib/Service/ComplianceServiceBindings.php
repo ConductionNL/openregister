@@ -61,6 +61,8 @@ use OCA\OpenRegister\Service\Archival\DestructionListRepository;
 use OCA\OpenRegister\Service\Archival\DestructionListRepositoryInterface;
 use OCA\OpenRegister\Service\Archival\DestructionReviewReminderInterface;
 use OCA\OpenRegister\Service\Archival\DestructionReviewService;
+use OCA\OpenRegister\Service\Archival\DestructionReviewEntriesInterface;
+use OCA\OpenRegister\Service\Archival\DestructionReviewRecordingInterface;
 use OCA\OpenRegister\Service\Archival\DestructionReviewServiceInterface;
 use OCA\OpenRegister\Service\Archival\DestructionService;
 use OCA\OpenRegister\Service\Archival\DestructionServiceInterface;
@@ -245,6 +247,8 @@ final class ComplianceServiceBindings {
 		ErasureRunnerInterface::class                  => ErasureRunner::class,
 		CorrectionServiceInterface::class              => CorrectionService::class,
 		DestructionListRepositoryInterface::class      => DestructionListRepository::class,
+		DestructionReviewEntriesInterface::class       => DestructionReviewService::class,
+		DestructionReviewRecordingInterface::class     => DestructionReviewService::class,
 		DestructionReviewServiceInterface::class       => DestructionReviewService::class,
 		DestructionReviewReminderInterface::class      => DestructionReviewService::class,
 		LegalHoldServiceInterface::class               => LegalHoldService::class,
@@ -263,6 +267,13 @@ final class ComplianceServiceBindings {
 		TransferRecordStoreInterface::class            => TransferRecordService::class,
 		ArchiveTransferConnectionsInterface::class     => TransferConnections::class,
 		SelectionListSeedingInterface::class           => SelectionListSeeder::class,
+		// Compliance services behind Core and Compliance ports, bound by their own area (wave 6 Y05).
+		\OCA\OpenRegister\Kernel\Contracts\Core\AccessLinkUseRecorderInterface::class => \OCA\OpenRegister\Service\Audit\AccessLinkUseRecorder::class,
+		\OCA\OpenRegister\Kernel\Contracts\Core\SchemaAccessChangeLogInterface::class => \OCA\OpenRegister\Service\AuthorizationAuditService::class,
+		\OCA\OpenRegister\Kernel\Contracts\Core\ObjectTrailReaderInterface::class => \OCA\OpenRegister\Service\Audit\ObjectTrailReader::class,
+		\OCA\OpenRegister\Service\TenantKeyRotationInterface::class => \OCA\OpenRegister\Service\TenantKeyService::class,
+		\OCA\OpenRegister\Service\TmloServiceInterface::class => \OCA\OpenRegister\Service\TmloService::class,
+		\OCA\OpenRegister\Service\SchemaTeardownInterface::class => \OCA\OpenRegister\Service\SchemaDeletionService::class,
 		AnonymisationInterface::class                  => AnonymisationBackendService::class,
 		SftpTransportInterface::class                  => SftpTransport::class,
 		SubjectExportServiceInterface::class           => SubjectExportService::class,

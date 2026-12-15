@@ -2205,19 +2205,22 @@ class ObjectService implements ObjectOperationsInterface, ObjectServiceInterface
         // Prepare configuration and set context.
         $config = $this->prepareFindAllConfig(config: $config);
 
-        // Render via renderEntities, which batch-preloads ALL related objects in
+        // Render via renderRows, which batch-preloads ALL related objects in
         // one query before the per-row render (optimize-object-render-hot-path).
         // A previous code path pre-resolved registers/schemas and looped
         // renderEntity() per row, causing an N+1 on any `?_extend=` list.
-        // renderEntities() performs the identical per-row renderEntity() rendering,
+        // renderRows() performs the identical per-row renderEntity() rendering,
         // only with the relation/file caches pre-warmed, so output is unchanged;
         // registers/schemas were a pre-resolution optimization renderEntity()
         // reproduces internally, not a correctness input.
-        return $this->read->renderHandler->renderEntities(
+        // The selection keeps findAll()'s mapping as it was: `unset` reaches the filter slot.
+        $selection = RenderSelection::fromQuery(
+            query: ['_filter' => ($config['unset'] ?? null), '_fields' => ($config['fields'] ?? null)],
+            extend: ($config['extend'] ?? [])
+        );
+        return $this->read->renderHandler->renderRows(
             entities: $this->loadFindAllRows(config: $config, access: $access),
-            _extend: ($config['extend'] ?? []),
-            _filter: ($config['unset'] ?? null),
-            _fields: ($config['fields'] ?? null),
+            selection: $selection,
             _rbac: $access->rbac,
             _multitenancy: $access->multitenancy
         );
@@ -6500,9 +6503,9 @@ class ObjectService implements ObjectOperationsInterface, ObjectServiceInterface
         // list answered the raw keys while a single read answered the objects.
         $extend = ($query['_extend'] ?? []);
         if (empty($extend) === false) {
-            $page['results'] = $this->read->renderHandler->renderEntities(
+            $page['results'] = $this->read->renderHandler->renderRows(
                 entities: $page['results'],
-                _extend: $extend,
+                selection: RenderSelection::fromQuery(query: [], extend: $extend),
                 _rbac: $_rbac
             );
         }

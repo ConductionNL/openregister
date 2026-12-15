@@ -159,6 +159,12 @@ final class IntegrationWiring {
 		CredentialSecretReaderInterface::class => CredentialStore::class,
 		\OCA\OpenRegister\Kernel\Contracts\Integrations\CredentialBrokerInterface::class
 			=> \OCA\OpenRegister\Service\Credential\CredentialBrokerService::class,
+		\OCA\OpenRegister\Kernel\Contracts\Integrations\CredentialBrokerInjectionInterface::class
+			=> \OCA\OpenRegister\Service\Credential\CredentialBrokerService::class,
+		\OCA\OpenRegister\Kernel\Contracts\Integrations\CredentialBrokerRequestInterface::class
+			=> \OCA\OpenRegister\Service\Credential\CredentialBrokerService::class,
+		\OCA\OpenRegister\Kernel\Contracts\Integrations\CredentialBrokerStoreInterface::class
+			=> \OCA\OpenRegister\Service\Credential\CredentialBrokerService::class,
 		EmailServiceInterface::class => EmailService::class,
 		OutboundMailLinkRecorderInterface::class => OutboundMailLinkWriter::class,
 		IntegrationCatalogueInterface::class => IntegrationRegistry::class,

@@ -16,6 +16,7 @@ namespace OCA\OpenRegister\Tests\Unit\Service\Settings;
 
 use OCA\OpenRegister\Files\Service\FileSettingRules;
 use OCA\OpenRegister\Kernel\Contracts\Core\TenancyInterface;
+use OCA\OpenRegister\Service\Audit\AuditSettings;
 use OCA\OpenRegister\Service\Audit\SecuritySettingAnnouncer;
 use OCA\OpenRegister\Service\Audit\SecuritySettingRegistry;
 use OCA\OpenRegister\Service\Rbac\SettingsChangeAuditor;
@@ -126,7 +127,11 @@ class OwnSettingsChangeRecorderTest extends TestCase {
 	private function recorder(?SecuritySettingAnnouncer $announcer = null): OwnSettingsChangeRecorder {
 		return new OwnSettingsChangeRecorder(
 			$this->appConfig,
-			new SettingsAuditTrail($this->auditor, new SecuritySettingRegistry($this->appConfig), $announcer),
+			new SettingsAuditTrail(
+				$this->auditor,
+				new AuditSettings($this->createMock(SecuritySettingAnnouncer::class), new SecuritySettingRegistry($this->appConfig)),
+				$announcer === null ? null : new AuditSettings($announcer, new SecuritySettingRegistry($this->appConfig))
+			),
 			$this->createMock(LoggerInterface::class)
 		);
 	}//end recorder()
@@ -294,7 +299,7 @@ class OwnSettingsChangeRecorderTest extends TestCase {
 		$auditor->method('recordUpdate')->willThrowException(new \RuntimeException('database gone'));
 		$recorder = new OwnSettingsChangeRecorder(
 			$this->appConfig,
-			new SettingsAuditTrail($auditor, new SecuritySettingRegistry($this->appConfig)),
+			new SettingsAuditTrail($auditor, new AuditSettings($this->createMock(SecuritySettingAnnouncer::class), new SecuritySettingRegistry($this->appConfig))),
 			$this->createMock(LoggerInterface::class)
 		);
 

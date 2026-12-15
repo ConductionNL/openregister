@@ -25,6 +25,12 @@ namespace OCA\OpenRegister\Db;
 use OCA\OpenRegister\Db\MagicMapper\MagicAccessPredicateInterface;
 use OCA\OpenRegister\Db\MagicMapper\MagicColumnDriftInterface;
 use OCA\OpenRegister\Db\MagicMapper\MagicCrossTableReaderInterface;
+use OCA\OpenRegister\Db\MagicMapper\MagicFolderLookupInterface;
+use OCA\OpenRegister\Db\MagicMapper\MagicIdentifierLookupInterface;
+use OCA\OpenRegister\Db\MagicMapper\MagicMultiTableSearchInterface;
+use OCA\OpenRegister\Db\MagicMapper\MagicTrashListingInterface;
+use OCA\OpenRegister\Db\MagicMapper\MagicTrashPageInterface;
+use OCA\OpenRegister\Db\MagicMapper\MagicUuidReaderInterface;
 use OCA\OpenRegister\Db\MagicMapper\MagicObjectDeletionInterface;
 use OCA\OpenRegister\Db\MagicMapper\MagicObjectFinderInterface;
 use OCA\OpenRegister\Db\MagicMapper\MagicObjectLockInterface;
@@ -39,6 +45,11 @@ use OCA\OpenRegister\Db\MagicMapper\MagicTableHandler;
 use OCA\OpenRegister\Db\MagicMapper\MagicTableHandlerInterface;
 use OCA\OpenRegister\Db\MagicMapper\MagicTableLocatorInterface;
 use OCA\OpenRegister\Db\MagicMapper\MagicTableMaintenanceInterface;
+use OCA\OpenRegister\Db\MagicMapper\MagicMetadataColumnRepairInterface;
+use OCA\OpenRegister\Db\MagicMapper\MagicQueryAccessInterface;
+use OCA\OpenRegister\Db\MagicMapper\MagicTableCacheInterface;
+use OCA\OpenRegister\Db\MagicMapper\MagicTableIndexesInterface;
+use OCA\OpenRegister\Db\MagicMapper\MagicTableLifecycleInterface;
 use OCA\OpenRegister\Db\MagicMapper\MagicTableRowReaderInterface;
 use OCA\OpenRegister\Db\MagicMapper\OrganisationScopeResolverInterface;
 use OCA\OpenRegister\Db\MagicMapper\RelatedRowRbacInterface;
@@ -85,6 +96,12 @@ final class DbRegistrar {
 		MagicAccessPredicateInterface::class => MagicMapper::class,
 		MagicColumnDriftInterface::class => MagicMapper::class,
 		MagicCrossTableReaderInterface::class => MagicMapper::class,
+		MagicFolderLookupInterface::class => MagicMapper::class,
+		MagicIdentifierLookupInterface::class => MagicMapper::class,
+		MagicMultiTableSearchInterface::class => MagicMapper::class,
+		MagicTrashListingInterface::class => MagicMapper::class,
+		MagicTrashPageInterface::class => MagicMapper::class,
+		MagicUuidReaderInterface::class => MagicMapper::class,
 		MagicMapperInterface::class => MagicMapper::class,
 		MagicObjectDeletionInterface::class => MagicMapper::class,
 		MagicObjectFinderInterface::class => MagicMapper::class,
@@ -98,8 +115,20 @@ final class DbRegistrar {
 		MagicTableLocatorInterface::class => MagicMapper::class,
 		\OCA\OpenRegister\Kernel\Contracts\RegisterSchemaPairsInterface::class => MagicMapper::class,
 		MagicTableMaintenanceInterface::class => MagicMapper::class,
+		MagicMetadataColumnRepairInterface::class => MagicMapper::class,
+		MagicQueryAccessInterface::class => MagicMapper::class,
+		MagicTableCacheInterface::class => MagicMapper::class,
+		MagicTableIndexesInterface::class => MagicMapper::class,
+		MagicTableLifecycleInterface::class => MagicMapper::class,
 		MagicTableRowReaderInterface::class => MagicMapper::class,
 		\OCA\OpenRegister\Kernel\Contracts\Core\ObjectReaderInterface::class => MagicMapper::class,
+		\OCA\OpenRegister\Kernel\Contracts\Core\ObjectReaderBatchInterface::class => MagicMapper::class,
+		\OCA\OpenRegister\Kernel\Contracts\Core\ObjectReaderCountInterface::class => MagicMapper::class,
+		\OCA\OpenRegister\Kernel\Contracts\Core\ObjectReaderFindInterface::class => MagicMapper::class,
+		\OCA\OpenRegister\Kernel\Contracts\Core\ObjectReaderListingInterface::class => MagicMapper::class,
+		\OCA\OpenRegister\Kernel\Contracts\Core\ObjectReaderSeenInterface::class => MagicMapper::class,
+		\OCA\OpenRegister\Kernel\Contracts\Core\ObjectReaderTableFindInterface::class => MagicMapper::class,
+		\OCA\OpenRegister\Kernel\Contracts\Core\ObjectReaderTranslatableInterface::class => MagicMapper::class,
 		\OCA\OpenRegister\Kernel\Contracts\Core\ObjectTablesInterface::class => MagicMapper::class,
 		\OCA\OpenRegister\Kernel\Contracts\Core\MagicTableResaveInterface::class => MagicMapper::class,
 		ObjectReadStateMapperInterface::class => ObjectReadStateMapper::class,

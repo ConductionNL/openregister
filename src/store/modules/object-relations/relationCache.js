@@ -186,7 +186,7 @@ export function relationState(flag) {
 export function postAction(suffix) {
 	return async function (register, schema, id, payload) {
 		return postAndRefetch(this, {
-			url: this._url(register, schema, id, suffix),
+			url: this._url({ register, schema, id }, suffix),
 			payload,
 			object: [register, schema, id],
 		})
@@ -209,14 +209,12 @@ export function relationActions(relation) {
 		/**
 		 * The relation endpoint URL of an object, with an optional path suffix.
 		 *
-		 * @param {string} register The register.
-		 * @param {string} schema The schema.
-		 * @param {string|number} id The object id.
+		 * @param {{register: string, schema: string, id: string|number}} object The object.
 		 * @param {string} suffix The path after the relation segment.
 		 * @return {string} The URL.
 		 * @spec openspec/changes/retrofit-2026-05-24-data-integrity-relations/tasks.md#task-4
 		 */
-		_url(register, schema, id, suffix = '') {
+		_url({ register, schema, id }, suffix = '') {
 			return relationUrl(relation.kind, { register, schema, id, suffix })
 		},
 		/**
@@ -230,7 +228,7 @@ export function relationActions(relation) {
 		 */
 		async fetch(register, schema, id) {
 			return loadRelations(this, {
-				url: this._url(register, schema, id),
+				url: this._url({ register, schema, id }),
 				key: `${register}:${schema}:${id}`,
 				flag: relation.flag,
 				arraysOnly: relation.arraysOnly,
@@ -248,7 +246,7 @@ export function relationActions(relation) {
 		 */
 		async unlink(register, schema, id, ref) {
 			await axios.delete(
-				this._url(register, schema, id, '/' + encodeURIComponent(ref)),
+				this._url({ register, schema, id }, '/' + encodeURIComponent(ref)),
 			)
 			return pruneRelations(this, {
 				key: `${register}:${schema}:${id}`,

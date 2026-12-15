@@ -6043,18 +6043,49 @@ class MagicMapper extends AbstractObjectMapper implements MagicMapperInterface, 
 	 * @spec openspec/specs/magic-table-reads/spec.md
 	 */
 	private function findAtRememberedTable(string $identifier, array $candidates, MagicCrossTableHit $template): ?array {
-		$table = $this->locationCache()?->get(self::LOCATION_KEY_PREFIX . $identifier);
-		if (is_string($table) === false || isset($candidates[$table]) === false) {
+		$table = $this->rememberedCandidateTable(identifier: $identifier, candidates: $candidates);
+		if ($table === null) {
 			return null;
 		}
 
 		$found = $this->findInMagicTableChunk(chunk: [$table => $candidates[$table]], template: $template);
-		if (($found['object'] ?? null) instanceof ObjectEntity === false || $found['object']->getUuid() !== $identifier) {
+		if ($this->foundObjectHasUuid(found: $found, identifier: $identifier) === false) {
 			return null;
 		}
 
 		return $found;
 	}//end findAtRememberedTable()
+
+	/**
+	 * The table the location cache remembers for an identifier, when it is one of the candidates.
+	 *
+	 * @param string $identifier The UUID looked up.
+	 * @param array  $candidates The candidate tables, keyed by table name.
+	 *
+	 * @return string|null The remembered table, or null.
+	 */
+	private function rememberedCandidateTable(string $identifier, array $candidates): ?string {
+		$table = $this->locationCache()?->get(self::LOCATION_KEY_PREFIX . $identifier);
+		if (is_string($table) === false || isset($candidates[$table]) === false) {
+			return null;
+		}
+
+		return $table;
+	}//end rememberedCandidateTable()
+
+	/**
+	 * Whether a table lookup found the object with this UUID.
+	 *
+	 * @param array|null $found      The lookup result, with its `object`.
+	 * @param string     $identifier The UUID looked up.
+	 *
+	 * @return bool True when the found object carries the UUID.
+	 */
+	private function foundObjectHasUuid(?array $found, string $identifier): bool {
+		$object = $found['object'] ?? null;
+
+		return $object instanceof ObjectEntity && $object->getUuid() === $identifier;
+	}//end foundObjectHasUuid()
 
 	/**
 	 * Remember the table a uuid was found in.
@@ -6085,19 +6116,42 @@ class MagicMapper extends AbstractObjectMapper implements MagicMapperInterface, 
 	 */
 	private function locationCache(): ?\OCP\ICache {
 		if ($this->locationCache === false) {
-			$this->locationCache = null;
-			try {
-				$factory = $this->container->get(ICacheFactory::class);
-				if ($factory instanceof ICacheFactory === true && $factory->isAvailable() === true) {
-					$this->locationCache = $factory->createDistributed('openregister_magic_location');
-				}
-			} catch (\Throwable $e) {
-				$this->locationCache = null;
-			}
+			$this->locationCache = $this->createLocationCache();
 		}
 
 		return $this->locationCache;
 	}//end locationCache()
+
+	/**
+	 * The distributed cache for remembered object locations, or null when none is available.
+	 *
+	 * @return \OCP\ICache|null The cache.
+	 */
+	private function createLocationCache(): ?\OCP\ICache {
+		try {
+			$factory = $this->container->get(ICacheFactory::class);
+			if ($this->isAvailableCacheFactory(factory: $factory) === false) {
+				return null;
+			}
+
+			return $factory->createDistributed('openregister_magic_location');
+		} catch (\Throwable $e) {
+			return null;
+		}
+	}//end createLocationCache()
+
+	/**
+	 * Whether the container gave a cache factory that has a cache available.
+	 *
+	 * @param mixed $factory What the container returned for ICacheFactory.
+	 *
+	 * @return bool True for an available factory.
+	 *
+	 * @psalm-assert-if-true ICacheFactory $factory
+	 */
+	private function isAvailableCacheFactory(mixed $factory): bool {
+		return $factory instanceof ICacheFactory && $factory->isAvailable() === true;
+	}//end isAvailableCacheFactory()
 
 	/**
 	 * The object index, or null when it cannot be resolved (a unit test without it).
@@ -11626,29 +11680,8 @@ class MagicMapper extends AbstractObjectMapper implements MagicMapperInterface, 
 		}
 
 		if ($oldEntity === null) {
-			try {
-				$oldEntity = $this->find(
-					identifier: $entity->getUuid(),
-					register: $register,
-					schema: $schema,
-					includeDeleted: false,
-					_rbac: false,
-					_multitenancy: false
-				);
-			} catch (\Exception $e) {
-				$this->logger->warning(
-					message: '[MagicMapper] Could not read the stored object before an update; the update is refused',
-					context: [
-						'file' => __FILE__,
-						'line' => __LINE__,
-						'entityId' => $entity->getId(),
-						'entityUuid' => $entity->getUuid(),
-						'exception' => get_class($e),
-					]
-				);
-				throw new ObjectLookupFailedException(message: 'The stored object could not be read, so it was not updated.', previous: $e);
-			}//end try
-		}//end if
+			$oldEntity = $this->storedBeforeUpdate(entity: $entity, registerAndSchema: [$register, $schema]);
+		}
 
 		if ($register === null || $schema === null) {
 			throw new Exception('Cannot update object without register and schema context');
@@ -11661,34 +11694,87 @@ class MagicMapper extends AbstractObjectMapper implements MagicMapperInterface, 
 			oldEntity: $oldEntity
 		);
 
+		$this->dispatchUpdated(
+			written: new MagicObjectChange(entity: $updatedEntity, oldEntity: $oldEntity),
+			table: new RegisterSchema(register: $register, schema: $schema)
+		);
+
+		return $updatedEntity;
+	}//end updateChange()
+
+	/**
+	 * Read the object as stored before an update; an update without it is refused.
+	 *
+	 * @param ObjectEntity $entity            The object about to be written.
+	 * @param array        $registerAndSchema The register and schema to read it from ([Register|null, Schema|null]).
+	 *
+	 * @return ObjectEntity The object as stored.
+	 * @throws ObjectLookupFailedException If the stored object cannot be read.
+	 *
+	 * @spec openspec/specs/object-lifecycle/spec.md
+	 */
+	private function storedBeforeUpdate(ObjectEntity $entity, array $registerAndSchema): ObjectEntity {
+		try {
+			return $this->find(
+				identifier: $entity->getUuid(),
+				register: $registerAndSchema[0],
+				schema: $registerAndSchema[1],
+				includeDeleted: false,
+				_rbac: false,
+				_multitenancy: false
+			);
+		} catch (\Exception $e) {
+			$this->logger->warning(
+				message: '[MagicMapper] Could not read the stored object before an update; the update is refused',
+				context: [
+					'file' => __FILE__,
+					'line' => __LINE__,
+					'entityId' => $entity->getId(),
+					'entityUuid' => $entity->getUuid(),
+					'exception' => get_class($e),
+				]
+			);
+			throw new ObjectLookupFailedException(message: 'The stored object could not be read, so it was not updated.', previous: $e);
+		}//end try
+	}//end storedBeforeUpdate()
+
+	/**
+	 * Dispatch ObjectUpdatedEvent for a written object, inline or deferred to the commit.
+	 *
+	 * @param MagicObjectChange $written The object as written and as it was stored before.
+	 * @param RegisterSchema    $table   The register and schema it was written to.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/object-lifecycle/spec.md
+	 */
+	private function dispatchUpdated(MagicObjectChange $written, RegisterSchema $table): void {
 		$this->logger->debug(
 			message: '[MagicMapper] Dispatching ObjectUpdatedEvent',
 			context: [
 				'file' => __FILE__,
 				'line' => __LINE__,
-				'entityUuid' => $updatedEntity->getUuid(),
+				'entityUuid' => $written->entity->getUuid(),
 			]
 		);
 		if ($this->suppressLifecycleEvents() === false) {
 			$gate   = new ObjectEventGate(events: $this->eventDispatcher);
-			$inline = static fn () => $gate->updated(new: $updatedEntity, old: $oldEntity);
+			$inline = static fn () => $gate->updated(new: $written->entity, old: $written->oldEntity);
 			if ($this->deferredChangeEvents()->updated(
-				new: $updatedEntity,
-				old: $oldEntity,
-				table: new RegisterSchema(register: $register, schema: $schema),
+				new: $written->entity,
+				old: $written->oldEntity,
+				table: $table,
 				inline: $inline
 			) === false
 			) {
 				$inline();
 			} else {
-				$this->freshenFacetsAfterCommit(object: $updatedEntity);
+				$this->freshenFacetsAfterCommit(object: $written->entity);
 			}
 		} else {
-			$this->freshenFacetsAfterCommit(object: $updatedEntity);
+			$this->freshenFacetsAfterCommit(object: $written->entity);
 		}
-
-		return $updatedEntity;
-	}//end updateChange()
+	}//end dispatchUpdated()
 
 	/**
 	 * The deferral of updated and deleted events (see DeferredChangeEvents).
