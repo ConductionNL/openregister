@@ -1121,3 +1121,7 @@
 2026-12-15T08:32:06Z cb-1 start
 2026-12-15T08:32:34Z cb-1 end dossiq-d1 rechecked, no change
 2026-12-15T08:32:34Z cb-1 idle (other free lanes rechecked empty within the last 2h)
+2026-12-15T08:33:44Z cb-8 end env-example-sets-or-api nextcloud-vue#3581 (schema), waiting on release
+2026-12-15T08:33:53Z cb-8 end run: env-portal-tickets-r3 (portaliq#4607), env-portal-pages-r3 (waiting), or-phpunit-failures (waiting), WSP4 (launchpad#4403), env-example-sets-or-api (nextcloud-vue#3581); stopped to keep context in budget
+2026-12-15T08:34:18Z cb-7 end env-portal-tickets-r3 pipelinq#5262
+2026-12-15T08:36:33Z cb-7 end env-portal-tickets-r3 portaliq#4608 pipelinq#5263
