@@ -1,1 +1,1 @@
-2026-12-15T09:54:21Z cc-8 .github#1068 + #1069 MERGE PLEASE (gates 5/14/25/57 read attribute routes); openregister#15995 snapshot test + #15996 DeclaredRoutes merged to feature/refactoring
+2026-12-15T09:58:03Z cc-8 .github#1068 + #1069 MERGE PLEASE (gates 5/14/25/30/57 + signature floor read attribute routes); openregister#15995 snapshot test + #15996 DeclaredRoutes merged to feature/refactoring; batches wait on the two merges
