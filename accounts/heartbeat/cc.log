@@ -1520,3 +1520,8 @@
 2026-12-15T21:47:47Z cc-8 end conduction-style-stackiq plan written (app-lanes/notes), no PR
 2026-12-15T21:49:00Z cc-3 start
 2026-12-15T21:49:41Z cc-7 end main-green-filinq filinq#2898 MERGE PLEASE (gate-57)
+2026-12-15T21:50:33Z cc-8 end conduction-style-zuiddrecht thematiq#3478 MERGE PLEASE
+2026-12-15T21:50:34Z cc-7 end conduction-style-ncvue scoped only (notes in lastrun), released for a full run
+2026-12-15T21:51:14Z cc-8 end perf-learniq-d1 recheck, still waiting; routes-attribute-routing recheck (.github#1068/#1069 open)
+2026-12-15T21:51:35Z cc-8 end perf-portaliq-n1 recheck, waiting
+2026-12-15T21:52:00Z cc-7 overwrote cb-8's live unit-lane-u10-complexity lease by mistake (stale picker listing), restored it to cb-8 1797375761 within 2 min, did no work on the lane
