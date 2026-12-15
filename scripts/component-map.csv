@@ -2229,7 +2229,8 @@ Service/Configuration/AppImport.php,18,Service,Configuration,Configuration/Servi
 Service/Configuration/AppImportJobRecorder.php,136,Service,Configuration,Configuration/Service/Configuration/AppImportJobRecorder.php,0,211,Configuration
 Service/Configuration/AttributionFormatter.php,44,Service,Configuration,Configuration/Service/Configuration/AttributionFormatter.php,0,,Configuration
 Service/Configuration/CacheHandler.php,39,Service,Configuration,Configuration/Service/Configuration/CacheHandler.php,0,,Configuration
-Service/Configuration/ConfigurationServiceRegistrar.php,360,Service,Configuration,Configuration/Service/Configuration/ConfigurationServiceRegistrar.php,0,,Configuration
+Service/Configuration/ConfigurationServiceFactories.php,362,Service,Configuration,Configuration/Service/Configuration/ConfigurationServiceFactories.php,0,,Configuration
+Service/Configuration/ConfigurationServiceRegistrar.php,16,Service,Configuration,Configuration/Service/Configuration/ConfigurationServiceRegistrar.php,0,,Configuration
 Service/Configuration/DescriptorConfigIds.php,32,Service,Configuration,Configuration/Service/Configuration/DescriptorConfigIds.php,0,435,Configuration
 Service/Configuration/ExportHandler.php,293,Service,Configuration,Configuration/Service/Configuration/ExportHandler.php,0,,Configuration
 Service/Configuration/ExportSlugMaps.php,29,Service,Configuration,Configuration/Service/Configuration/ExportSlugMaps.php,0,,Configuration
