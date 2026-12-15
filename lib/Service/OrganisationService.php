@@ -35,6 +35,7 @@ use OCA\OpenRegister\Service\Organisation\OrganisationPlatformServices;
 use OCA\OpenRegister\Service\Organisation\OrganisationUserServices;
 use OCA\OpenRegister\Service\Rbac\OrganisationSpecialRightsInterface;
 use OCP\AppFramework\Db\DoesNotExistException;
+use OCP\IGroup;
 use OCP\IUser;
 use RuntimeException;
 use Symfony\Component\Uid\Uuid;
@@ -727,12 +728,7 @@ class OrganisationService implements OrganisationServiceInterface, DefaultOrgani
 	 * @spec openspec/specs/saas-multi-tenant/spec.md
 	 */
 	public function setActiveOrganisation(string $organisationUuid): bool {
-		$user = $this->getCurrentUser();
-		if ($user === null) {
-			throw new Exception('No user logged in');
-		}
-
-		$userId = $user->getUID();
+		$userId = $this->signedInUser()->getUID();
 		$organisation = $this->memberOrganisation(organisationUuid: $organisationUuid, userId: $userId);
 
 		// Set in user configuration (persistent across sessions).
@@ -747,6 +743,22 @@ class OrganisationService implements OrganisationServiceInterface, DefaultOrgani
 
 		return true;
 	}//end setActiveOrganisation()
+
+	/**
+	 * The signed-in user.
+	 *
+	 * @return IUser The user.
+	 *
+	 * @throws Exception When nobody is signed in.
+	 */
+	private function signedInUser(): IUser {
+		$user = $this->getCurrentUser();
+		if ($user === null) {
+			throw new Exception('No user logged in');
+		}
+
+		return $user;
+	}//end signedInUser()
 
 	/**
 	 * Store the active organisation UUID in the user's configuration (persistent across sessions).
@@ -812,10 +824,7 @@ class OrganisationService implements OrganisationServiceInterface, DefaultOrgani
 	 */
 	public function joinOrganisation(string $organisationUuid, ?string $targetUserId = null): bool {
 		// Get current user (for authentication).
-		$currentUser = $this->getCurrentUser();
-		if ($currentUser === null) {
-			throw new Exception('No user logged in');
-		}
+		$currentUser = $this->signedInUser();
 
 		// Determine which user to add.
 		// If targetUserId is provided, use it; otherwise use current user.
@@ -892,10 +901,7 @@ class OrganisationService implements OrganisationServiceInterface, DefaultOrgani
 	 * @spec openspec/specs/saas-multi-tenant/spec.md
 	 */
 	public function leaveOrganisation(string $organisationUuid, ?string $targetUserId = null): bool {
-		$currentUser = $this->getCurrentUser();
-		if ($currentUser === null) {
-			throw new Exception('No user logged in');
-		}
+		$currentUser = $this->signedInUser();
 
 		// Determine which user to remove.
 		// If targetUserId is provided, use it; otherwise use current user.
@@ -1526,12 +1532,8 @@ class OrganisationService implements OrganisationServiceInterface, DefaultOrgani
 	 * @psalm-return array<string>
 	 */
 	private function getAdminGroupUsers(): array {
-		$adminGroup = $this->users->groupManager->get('admin');
+		$adminGroup = $this->adminGroup();
 		if ($adminGroup === null) {
-			$this->platform->logger->warning(
-				message: '[OrganisationService] Admin group not found',
-				context: ['file' => __FILE__, 'line' => __LINE__]
-			);
 			return [];
 		}
 
@@ -1542,6 +1544,23 @@ class OrganisationService implements OrganisationServiceInterface, DefaultOrgani
 			$adminGroup->getUsers()
 		);
 	}//end getAdminGroupUsers()
+
+	/**
+	 * The admin group, or null (logged as a warning) when the instance has none.
+	 *
+	 * @return IGroup|null The admin group.
+	 */
+	private function adminGroup(): ?IGroup {
+		$adminGroup = $this->users->groupManager->get('admin');
+		if ($adminGroup === null) {
+			$this->platform->logger->warning(
+				message: '[OrganisationService] Admin group not found',
+				context: ['file' => __FILE__, 'line' => __LINE__]
+			);
+		}
+
+		return $adminGroup;
+	}//end adminGroup()
 
 	/**
 	 * Add all admin group users to an organisation
@@ -1556,8 +1575,21 @@ class OrganisationService implements OrganisationServiceInterface, DefaultOrgani
 			$organisation->addUser($adminUserId);
 		}
 
-		$isDefaultOrg = $this->forgetDefaultCacheWhenDefault(organisation: $organisation);
+		$this->forgetDefaultCacheAndLogAdmins(organisation: $organisation, adminUsers: $adminUsers);
 
+		return $organisation;
+	}//end addAdminUsersToOrganisation()
+
+	/**
+	 * Clear the default organisation cache when this is the default, and log the admins added.
+	 *
+	 * @param Organisation $organisation The organisation the admins joined.
+	 * @param string[]     $adminUsers   The admin user ids added.
+	 *
+	 * @return void
+	 */
+	private function forgetDefaultCacheAndLogAdmins(Organisation $organisation, array $adminUsers): void {
+		$isDefaultOrg = $this->forgetDefaultCacheWhenDefault(organisation: $organisation);
 		$this->platform->logger->info(
 			message: '[OrganisationService] Added admin users to organisation',
 			context: ['file' => __FILE__, 'line' => __LINE__] + self::organisationFields(organisation: $organisation) + [
@@ -1566,9 +1598,7 @@ class OrganisationService implements OrganisationServiceInterface, DefaultOrgani
 				'clearedCache' => $isDefaultOrg,
 			]
 		);
-
-		return $organisation;
-	}//end addAdminUsersToOrganisation()
+	}//end forgetDefaultCacheAndLogAdmins()
 
 	/**
 	 * Clear the default organisation cache when the given organisation is the configured default.
