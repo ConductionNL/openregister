@@ -1512,3 +1512,4 @@
 2026-12-15T21:36:06Z cc-7 end unit-lane-u03-complexity PR 16168 merged (3 units below McCabe 5)
 2026-12-15T21:38:54Z cc-7 end unit-lane-u12-interfacing PR 16171 merged
 2026-12-15T21:41:45Z cc-2 start
+2026-12-15T21:59:22Z cc-2 end cov-pw-openregister-2 3 PRs merged to feature/test-coverage (lock notice, sidebar toggle, document-store, field-access); schema-rename needs cron
