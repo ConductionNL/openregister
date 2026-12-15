@@ -1338,3 +1338,19 @@
 2026-12-15T16:01:44Z cb-5 idle (other free lanes are cov-* needing the blocked Nextcloud stack)
 2026-12-15T16:06:59Z cb-6 start
 2026-12-15T16:08:49Z cb-6 end main-green-openregister audit-ignore blocked by classifier, nothing else free in scope
+2026-12-15T16:14:02Z cb-7 start
+2026-12-15T16:20:56Z cb-8 start
+2026-12-15T16:21:38Z cb-8 end main-green-versioniq waiting on merge of versioniq#1062-#1098
+2026-12-15T16:21:55Z cb-8 end ci-consolidate waiting on .github#1067
+2026-12-15T16:22:20Z cb-8 end dossiq-d1 recheck, inputs unchanged
+2026-12-15T16:22:29Z cb-8 end dossiq-n1 recheck, inputs unchanged
+2026-12-15T16:22:51Z cb-8 end movie-lane-mov nothing new
+2026-12-15T16:23:08Z cb-8 end live-d1 recheck, inputs unchanged
+2026-12-15T16:23:08Z cb-8 end or-n1 recheck, inputs unchanged
+2026-12-15T16:23:08Z cb-8 end ovf-d1 recheck, inputs unchanged
+2026-12-15T16:23:36Z cb-8 end perf-learniq-d1 unchanged
+2026-12-15T16:23:36Z cb-8 end perf-portaliq-n1 unchanged
+2026-12-15T16:23:36Z cb-8 end perf-stackiq-n1 unchanged
+2026-12-15T16:23:36Z cb-8 end perf-thematiq-d1 unchanged
+2026-12-15T16:23:57Z cb-8 end modularity-lander-r2 blocked, waiting renewed
+2026-12-15T16:24:09Z cb-8 idle: nothing else free (fix/perf lanes rechecked unchanged, 40-band lanes wait on the lander); run end after main-green-versioniq, ci-consolidate, dossiq-d1/n1, movie-lane-mov, live-d1, or-n1, ovf-d1, 4 perf rechecks, modularity lanes
