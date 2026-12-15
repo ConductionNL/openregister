@@ -49,6 +49,8 @@ use Psr\Log\LoggerInterface;
  * @uses \OCA\OpenRegister\Files\Service\TextExtraction\OpenAnonymiserTransport
  * @uses \OCA\OpenRegister\Service\Anonymisation\AnonymiserCall
  * @uses \OCA\OpenRegister\Service\TextExtraction\EntityRecognitionBackends
+ * @uses \OCA\OpenRegister\Files\Service\TextExtraction\EntityRecognitionPeople
+ * @uses \OCA\OpenRegister\Files\Service\TextExtraction\EntityRecognitionRules
  */
 class OpenAnonymiserEntityTypeListTest extends TestCase {
 

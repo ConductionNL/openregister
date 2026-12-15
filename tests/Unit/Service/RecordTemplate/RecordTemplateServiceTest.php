@@ -70,6 +70,7 @@ use Psr\Log\NullLogger;
  * @uses \OCA\OpenRegister\Service\RecordTemplate\TemplateListOptions
  * @uses \OCA\OpenRegister\Service\RecordTemplate\TemplateChange
  * @uses \OCA\OpenRegister\Service\Object\PermissionAsk
+ * @uses \OCA\OpenRegister\Service\Object\PermissionCheckOptions
  */
 class RecordTemplateServiceTest extends TestCase {
 
