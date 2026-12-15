@@ -116,3 +116,5 @@ dossiq cloud/live-dossiq-e2e-checklist-per-status superseded: same e2e fix alrea
 dossiq cloud/live-dossiq-e2e-custody-and-handover superseded: same e2e fix already on main (branch-triage-rest cc-7)
 dossiq cloud/live-dossiq-e2e-dashboard-tiles superseded: same e2e fix already on main (branch-triage-rest cc-7)
 dossiq cloud/live-dossiq-woo-blind-review-logs-in superseded: same e2e fix already on main (branch-triage-rest cc-7)
+thematiq cloud/live-launchpad-first-paint-page-column landed via thematiq#3449 (branch-triage-rest cc-7)
+hermiq cloud/b-hermiq-help-agent-data-migration hermiq#2426 MERGED 2026-12-15T18:02:26Z: delete the cloud branch and feature/fix-agent-data-migration-owner now (branch-triage-rest cc-7)
