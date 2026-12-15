@@ -322,3 +322,4 @@
 2026-12-15T16:38:33Z ag-3 end cov-pw-thematiq blocked: no Nextcloud 34 in env, download.nextcloud.com 403
 2026-12-15T16:40:55Z ag-4 start
 2026-12-15T16:41:17Z ag-4 idle (no free lane: fix/merge lanes leased or waiting on open PRs; cov lanes need NC34, download.nextcloud.com 403 on ag env)
+2026-12-15T16:50:30Z ag-2 end live-n1 quiet; slow git (fetch ~8min) cost most of the run
