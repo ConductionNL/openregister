@@ -254,3 +254,4 @@ env-green-launchpad-frontend	1	app-lanes/prompts/env-green-launchpad-frontend.md
 env-green-thematiq-phpunit	1	app-lanes/prompts/env-green-thematiq-phpunit.md	LANE=env-green-thematiq-phpunit REPO=thematiq	any
 env-green-thematiq-quality	1	app-lanes/prompts/env-green-thematiq-quality.md	LANE=env-green-thematiq-quality REPO=thematiq	any
 env-portal-overview-r4	2	app-lanes/prompts/env-portal-overview-r4.md	LANE=env-portal-overview-r4	any
+env-core-apps-conformance	2	app-lanes/prompts/env-core-apps-conformance.md	LANE=env-core-apps-conformance	any
