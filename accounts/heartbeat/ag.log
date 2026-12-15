@@ -409,3 +409,4 @@
 2026-12-15T19:53:15Z ag-1 end movie-lane-mov nothing new
 2026-12-15T19:54:08Z ag-1 blocked: environment network refuses download.nextcloud.com (HTTP 403), Nextcloud 34 cannot be installed; no stack lane possible
 2026-12-15T19:55:49Z ag-6 start
+2026-12-15T19:56:11Z ag-6 idle: only candidates left need Nextcloud stack (env ag lacks download.nextcloud.com, see waiting/env-ag-nextcloud-download); main-green-decidiq waiting on merges
