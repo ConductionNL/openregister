@@ -1553,3 +1553,4 @@
 2026-12-15T23:13:41Z cb-7 start
 2026-12-15T23:20:57Z cb-8 start
 2026-12-15T23:22:04Z cb-8 end main-green-thematiq waiting: fix #3481 on main, run pending
+2026-12-15T23:22:21Z cb-8 integriq-d1 still waiting (.github#1058 open); taking unit-lane-u14-interfacing
