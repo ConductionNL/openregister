@@ -19975,3 +19975,4 @@ NOTE (main-green-integriq, cb-8, 2026-12-15T02:49:34Z) integriq main run 4935868
 - 2026-12-15T04:29:16Z or-fix-3 HALTED (OR-FIX-LANE.md HALT 13 Dec: no WORKER= in routine prompt, no unpushed work, no lease held) [skip ci]
 - 2026-12-15T04:29:26Z or-fix-1 HALTED (OR-FIX-LANE HALT 13 Dec: no WORKER=; no unpushed work, no leases held) [skip ci]
 - 2026-12-15T04:29:37Z b-portaliq HALTED (BUILDER-LANE HALT 13 Dec: no WORKER=; no unpushed work, no leases held, no work started; portaliq continues as pool lane build-portaliq)
+- 2026-12-15T04:29:33Z or-fix-7 HALTED: no WORKER= in routine prompt (trig_01HJNXLctpdYLrTunEZGsAxC), no lease held (or-fix-7.lease is a stale 11 Dec one, expired), no unpushed work [skip ci]
