@@ -1035,3 +1035,5 @@
 2026-12-15T05:46:59Z cb-3 idle (remaining free lanes only waiting on merges; rechecked main-green-portaliq, keepiq, integriq-n1)
 2026-12-15T05:32:45Z cb-5 end cov-pw-openregister 3 PRs merged into feature/test-coverage (#15979 #15980 #15981)
 2026-12-15T05:50:52Z cb-5 end cov-pw-openregister 3 PRs merged into feature/test-coverage (#15979 #15980 #15981)
+2026-12-15T05:52:52Z cb-4 start
+2026-12-15T05:53:10Z cb-4 idle (10-40 bands waiting/leased with unchanged inputs; 50-band stack build not started this run)
