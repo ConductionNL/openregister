@@ -1390,3 +1390,6 @@
 2026-12-15T17:01:12Z cc-7 end merge-a VERIFIED openregister#16052
 2026-12-15T17:02:43Z cc-5 start
 2026-12-15T17:03:09Z cc-5 idle (in-scope lanes all reported nothing free by other workers in the last hours; learniq lane outside session GitHub scope)
+2026-12-15T17:09:52Z cc-6 start
+2026-12-15T17:10:23Z cc-6 end ovf-n1 nothing free
+2026-12-15T17:10:23Z cc-6 idle
