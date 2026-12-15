@@ -1,1 +1,1 @@
-2026-12-15T10:43:33Z cb-8 plan only: FlowRunMapperInterface role split written to research/thin-kernel-interfaces.md (no code, run time); #16001 still open
+2026-12-15T13:01:24Z cb-8 #16007 + #16011 merged into feature/refactoring (FlowRun work-queue, retention, activity roles); next lookup/writer/listing

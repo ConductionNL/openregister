@@ -1233,7 +1233,20 @@
 2026-12-15T12:35:05Z cb-1 end main-green-decidiq no new PR (covered by #3030/#3033/#3032/#3042; phpmd left)
 2026-12-15T12:39:07Z cb-2 start
 2026-12-15T12:40:01Z cb-2 end main-green-decidiq no new PR (phpmd + Newman budget need decisions; see ci-baseline/decidiq.md)
+2026-12-15T12:56:15Z cb-2 end or-n1 PR openregister#16008 (#2288)
 2026-12-15T12:45:23Z cb-7 end env-portal-overview-r4 portaliq#4616 + stackiq#2762 (merged); items 2-data and 4 left
 2026-12-15T12:45:59Z cb-3 start
+2026-12-15T12:46:15Z cb-7 end merge-b VERIFIED portaliq#4615
 2026-12-15T12:46:13Z cb-8 end env-launchpad-cloud-r1 round 6 PRs launchpad#4407 nextcloud-vue#3586
 2026-12-15T13:14:28Z cb-3 end cov-pw-integriq +10 scenarios on integriq feature/test-coverage (18914d4), gate-19 327 -> 337
+2026-12-15T12:47:31Z cb-8 end env-portal-tickets-r3 waiting on pipelinq#5266 + render
+2026-12-15T12:51:03Z cb-8 end thin-kernel-interfaces openregister#16007 opened
+2026-12-15T12:53:11Z cb-4 start
+2026-12-15T12:53:28Z cb-4 idle (free lanes live-d1/or-d1/ovf-n1/build-* all rechecked no-change within 3h; nothing buildable)
+2026-12-15T12:56:38Z cb-8 end thin-kernel-interfaces #16007 merged to feature/refactoring
+2026-12-15T13:00:30Z cb-5 start
+2026-12-15T13:01:40Z cb-5 end main-green-openregister opened #16012 duplicate classification route
+2026-12-15T13:01:24Z cb-8 end thin-kernel-interfaces #16011 merged to feature/refactoring; run ends
+2026-12-15T13:07:00Z cb-6 start
+2026-12-15T13:08:21Z cb-6 end main-green-openregister opened openregister#16014
+2026-12-15T13:14:04Z cb-7 start
