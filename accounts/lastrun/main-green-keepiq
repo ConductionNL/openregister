@@ -1,1 +1,1 @@
-2026-12-15T05:47:07Z ag-4 no-op, PRs open awaiting coordinator merge
+2026-12-15T07:50:39Z cc-3 keepiq#2254 gate-82 throttle PR; other reds already have open PRs (2243-2252), hydra gates 16/25/26/40/102/122, Newman, E2E remain
