@@ -2,3 +2,4 @@
 - 2026-12-15T12:30:04Z cb-7 stackiq#2762 opened; portaliq feature/fix-portal-overview-r4 at 3257eb13 (items 1,2-caption,3,5,6) under full verification
 - 2026-12-15T12:45:23Z cb-7 PR portaliq#4616 at b524e187 (items 1,2-caption,3,5,6,7); stackiq#2762 merged. LEFT: uptime + nextUpdate sources (stackiq derived fields), ticket category names (pipelinq), Afspraak meter, date wrap; render on the laptop.
 - 2026-12-15T12:47:50Z cb-7 portaliq#4616 merged; waiting file removed
+- 2026-12-15T13:06:53Z cc-3 pipelinq#5268 opened (je copy, category labels; full phpunit equals main baseline). LEFT: Afspraak meter (demo tickets probably lack slaStatus), uptime + nextUpdate stackiq sources, date wrap in portaliq; need the demo stack to render.
