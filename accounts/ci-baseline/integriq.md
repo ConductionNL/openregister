@@ -25,3 +25,4 @@
 - Shard 2 still unread in depth: perf budget (ADR-124, likely shared), synced-from-leaf, source-destruction-purge.
 - 10:33Z cc-7: shard 2 synced-from-leaf (Integrations tab never appears) = openregister bundle never built in CI, shared, .github#1073. Still unread: source-destruction-purge, sync-editor-bridge-types (2), synchronization-workflow, perf budget specs (ADR-124).
 - 2026-12-15T13:09:38Z cc-7: #4860 Newman run confirms the jwks fix. New intermittent red: integriq-mcp-proxy tool limit (clock-aligned 60 s window straddled by the two schemas calls) -> integriq#4862 (MERGE PLEASE). #4859 CI: gate-46 PASS; all other reds identical to main.
+- 2026-12-15T13:32:40Z cc-7: #4861 VERIFIED by its own Playwright shard 1 (348 passed; all 8 app-chrome specs green; only objecten-api-facade, also red on main). Still unread on main: objecten-api-facade (shard 1).
