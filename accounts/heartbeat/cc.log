@@ -1017,3 +1017,4 @@
 2026-12-15T03:55:57Z cc-8 start main-green-stackiq
 2026-12-15T03:55:54Z cc-4 start
 2026-12-15T03:56:56Z cc-4 end main-green-learniq waiting, no change (PRs open, runs queued)
+2026-12-15T03:57:03Z cc-4 idle (remaining free lanes were just reported empty by other workers; main-green lanes waiting on merges/queued runs)
