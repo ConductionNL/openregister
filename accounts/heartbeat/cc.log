@@ -1262,3 +1262,4 @@
 2026-12-15T13:01:44Z cc-8 end modularity-builder-b4 pick NONE
 2026-12-15T13:02:49Z cc-8 end unit-lane-u01-size-service PR 16013; run end
 2026-12-15T13:03:18Z cc-5 start
+2026-12-15T13:17:14Z cc-5 end cov-pw-openregister-2 PR openregister#16015 Sources soft-refresh e2e, mutation-checked
