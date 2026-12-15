@@ -1,1 +1,1 @@
-2026-12-15T08:28:26Z cb-7 step 2a in .github#1067 (orchestrator, templates, renderer, report-only sync); next 2b: remaining concerns + PR opening + dossiq pilot workflow-sync.yml
+2026-12-15T08:32:34Z cc-8 2a in .github#1067 (cb-7); 2b material on .github branch feature/app-workflow-sync-bootstrap @b9096b27: bootstrap of workflow-sync.yml from each app's files, all legs (scorecard, docs, backport, triage, specs, extra-checks), PR opening; dry run: 17/20 apps render, openregister/thematiq/versioniq need hand migration
