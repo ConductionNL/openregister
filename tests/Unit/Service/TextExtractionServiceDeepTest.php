@@ -436,6 +436,30 @@ class TextExtractionServiceDeepTest extends TestCase {
 	}//end testChunkDocumentRecursive()
 
 	/**
+	 * chunkDocument() logs its start with the text length and the resolved settings, in this order.
+	 *
+	 * @return void
+	 */
+	public function testChunkDocumentLogsItsStart(): void {
+		$started = [];
+		$this->logger->method('debug')->willReturnCallback(
+			static function (string|\Stringable $message, array $context = []) use (&$started): void {
+				if ((string) $message === '[TextExtractionService] Chunking document') {
+					unset($context['file'], $context['line']);
+					$started[] = $context;
+				}
+			}
+		);
+
+		$this->service->chunkDocument('Short text.', ['chunk_size' => 500, 'chunk_overlap' => 50]);
+
+		$this->assertSame(
+			expected: [['text_length' => 11, 'chunk_size' => 500, 'chunk_overlap' => 50, 'strategy' => 'RECURSIVE_CHARACTER']],
+			actual: $started
+		);
+	}//end testChunkDocumentLogsItsStart()
+
+	/**
 	 * Test chunkDocument with fixed size strategy
 	 *
 	 * @return void
