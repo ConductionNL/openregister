@@ -461,3 +461,4 @@
 2026-12-15T21:40:01Z ag-8 end unit-lane-u03-complexity PR 16172 merged
 2026-12-15T21:41:01Z ag-4 start
 2026-12-15T21:41:38Z ag-4 end build-portaliq nothing buildable, gated
+2026-12-15T21:53:53Z ag-4 end cov-pw-shillinq-2 shillinq#3973 findAll fix + 3 dunning scenarios
