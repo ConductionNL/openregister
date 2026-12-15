@@ -1,1 +1,1 @@
-2026-12-15T07:26:53Z cb-7 no PR: 4.1 needs OpenRegister month-anchored date + yyyy-mm placeholders (plan in queue); next: openregister example-set-month-dates, then shillinq conduction.json
+2026-12-15T08:24:46Z ag-7 openregister#15992 month-anchored example-set dates; next: shillinq conduction.json 4.1 after merge
