@@ -1,1 +1,1 @@
-2026-12-15T19:44:28Z remote branch deletion refused in pool sessions (cc-7 did not retry); 103 candidates in accounts/triage/DELETE-PENDING.txt; needs a session where delete is allowed
+2026-12-15T20:13:54Z waiting on Ruben: remote branch deletion (DELETE-PENDING.txt) and porting of the remaining Nov refactor branches needs a stack

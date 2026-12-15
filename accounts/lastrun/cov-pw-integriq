@@ -1,1 +1,1 @@
-2026-12-15T13:14:28Z cb-3 +10 scenarios integriq feature/test-coverage 18914d4; gate-19 327 -> 337
+2026-12-15T20:11:48Z cb-1 +2 scenarios (rule-editor-ui closed vocabularies, error-fields-only-for-error) pushed to integriq feature/test-coverage 8e0b789; mutants red
