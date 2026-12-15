@@ -28,6 +28,7 @@ declare(strict_types=1);
 
 namespace OCA\OpenRegister\Service\Lifecycle;
 
+use OCA\OpenRegister\Lifecycle\LifecycleActionProviderInterface;
 use OCA\OpenRegister\Db\ObjectEntity;
 use OCA\OpenRegister\Db\Schema;
 use OCA\OpenRegister\Db\SchemaMapperInterface;
@@ -846,17 +847,8 @@ class TransitionEngine implements LifecycleTransitionInterface, LifecycleActions
 	private function executeProvider(string $tag, TransitionRequest $request): array {
 		$provider = $this->providerRegistry->resolve(tag: $tag);
 
-		$actingUser = $this->userSession->getUser();
-		$objectId = (string)$request->object->getUuid();
-		$before = $request->object->getObject();
-
 		try {
-			return $provider->execute(
-				object: $before,
-				userId: (string)($actingUser?->getUID() ?? ''),
-				action: $request->action,
-				data: $request->data
-			);
+			return $this->runProvider(provider: $provider, request: $request);
 		} catch (RuntimeException $e) {
 			// THE APP SPEAKING, in the vocabulary the interface documents, so
 			// nothing is wrapped and nothing is reclassified. An ordinary
@@ -871,16 +863,7 @@ class TransitionEngine implements LifecycleTransitionInterface, LifecycleActions
 			// the provider failed in a way it never planned for, and reporting
 			// that as 422 would tell a handler the move was considered and
 			// declined when it was never considered at all.
-			$this->logger->error(
-				sprintf(
-					'Lifecycle provider "%s" failed to apply action "%s" to object "%s": %s',
-					$tag,
-					$request->action,
-					$objectId,
-					$e->getMessage()
-				),
-				['exception' => $e]
-			);
+			$this->logProviderFailure(call: ['tag' => $tag, 'request' => $request], failure: $e);
 			throw new LifecycleProviderException(
 				message: sprintf('Lifecycle provider "%s" could not apply action "%s".', $tag, $request->action),
 				code: 0,
@@ -888,6 +871,46 @@ class TransitionEngine implements LifecycleTransitionInterface, LifecycleActions
 			);
 		}//end try
 	}//end executeProvider()
+
+	/**
+	 * Run the provider as the session user.
+	 *
+	 * @param LifecycleActionProviderInterface $provider The provider tagged on the annotation.
+	 * @param TransitionRequest  $request  The object, the action and the payload.
+	 *
+	 * @return array<string, mixed> The provider's report.
+	 */
+	private function runProvider(LifecycleActionProviderInterface $provider, TransitionRequest $request): array {
+		$actingUser = $this->userSession->getUser();
+
+		return $provider->execute(
+			object: $request->object->getObject(),
+			userId: (string)($actingUser?->getUID() ?? ''),
+			action: $request->action,
+			data: $request->data
+		);
+	}//end runProvider()
+
+	/**
+	 * Log a provider that failed in a way it never planned for.
+	 *
+	 * @param array{tag: string, request: TransitionRequest} $call    The provider's tag and the request it was given.
+	 * @param Throwable                                      $failure What it threw.
+	 *
+	 * @return void
+	 */
+	private function logProviderFailure(array $call, Throwable $failure): void {
+		$this->logger->error(
+			sprintf(
+				'Lifecycle provider "%s" failed to apply action "%s" to object "%s": %s',
+				$call['tag'],
+				$call['request']->action,
+				(string)$call['request']->object->getUuid(),
+				$failure->getMessage()
+			),
+			['exception' => $failure]
+		);
+	}//end logProviderFailure()
 
 	/**
 	 * The object re-read after the provider's write, on the request's path.
