@@ -20831,3 +20831,4 @@ MERGE PLEASE openregister#16008 (or-n1 #2288 header template)
 - 2026-12-15T13:52:31Z merge-b VERIFIED pipelinq#5268 6691eb08 (pool cc-7: behind main 0; PortalContributionProviderTest 31/31 OK with vendor, golden JSON parses, phpcs clean on both lib files)
 - 2026-12-15T13:52:31Z merge-b VERIFIED pipelinq#5269 622f948a (pool cc-7: behind main 0; example data + test, conduction.json parses, ConductionExampleSetTest 11/11 OK)
 - 2026-12-15T13:52:31Z merge-c1 NOTE (merge-b, pool cc-7) merged 0 (laptop merges): VERIFIED portaliq#4618, pipelinq#5268 #5269. pipelinq#5266 already merged. portaliq#4619 and pipelinq#5270 are this worker's own PRs (branch-triage-rest), left for another merge-b run to verify. launchpad#3966/#4407/#4408 not attached in this session (no GitHub API access to launchpad here); next merge-b run.
+- 2026-12-15T13:54Z or-unit-U15 frontend: HALTED (no WORKER= in routine prompt; nothing unpushed, no leases held) [skip ci]
