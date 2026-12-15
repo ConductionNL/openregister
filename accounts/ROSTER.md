@@ -8,7 +8,7 @@ Reset = weekly usage reset, Europe/Amsterdam. Which account is which short id is
 |---|---|---|---|---|
 | gm | COORDINATOR (since Mon 14 Dec, main laptop profile) | Mon 05:00 |  | coordinating |
 | dd | worker from Sat 19 Dec | Sat 19:00 | env_01HbHFeemLQ4fW6LujbcA5tj | OUT until Sat 19 Dec 19:00 (94% of its week); pool dd-1..8 exist DISABLED, enable after the reset in a ~/.claude-dd window |
-| ag | worker | Tue 06:00 |  | OUT until Tue 15 Dec 05:00, setup timer 05:05 |
+| ag | worker | Tue 06:00 | env_019SSJUysNgTxqYoFhLBzNSK | active (pool ag-1..8 created 15 Dec 05:22-05:23Z) |
 | jc | worker | Tue 13:00 |  | OUT until Tue 15 Dec 12:00, setup timer 12:05 |
 | rc | worker | Thu 22:00 |  | OUT until Thu 17 Dec 22:00, setup timer 22:05 |
 | cx | worker | Sat 04:00 | env_01WK6ZPKD9iWuGcFBHgpKmeN | OUT since 2026-12-14T04:15:28Z (budget-stop, week at the 95% cap), back Sat 19 Dec 04:00 |
