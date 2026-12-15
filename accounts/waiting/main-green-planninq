@@ -1,1 +1,1 @@
-2026-12-15T15:31:38Z waits on planninq#1652 CI + merge (combined #1635/#1638/#1639/#1640; cc-7)
+2026-12-15T17:32:42Z planninq#1652 open, CI: Newman red on budget-only (shared, .github#1065 awaiting merge), E2E cancelled; nothing to fix, waits on merge
