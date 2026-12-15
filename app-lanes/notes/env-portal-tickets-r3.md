@@ -42,3 +42,4 @@ portaliq#4535 (feature/fix-portal-tickets-r3, 893eae70): portal.blockLayout entr
 
 ## Priority (cb-8, 2026-12-15T04:46:27Z)
 - pipelinq#5251 (stacked on #5250): priority projected on clientRequests only, with design record openspec/changes/client-request-priority. Next: Behandelaar first name (derived provider), portaliq side-column layout, Zet op opgelost.
+- pipelinq#5253 (stacked on #5251): handlerName (Behandelaar) via TicketHandlerNameListener. Next: portaliq side column (Details: Nummer/Prioriteit/Behandelaar; Afspraak; Tijdlijn; Hoort bij) in both site JSONs, and Zet op opgelost (client-safe update action on status).
