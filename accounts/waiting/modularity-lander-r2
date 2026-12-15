@@ -1,1 +1,1 @@
-2026-12-15T16:23:57Z land.sh squash-merges to main (lander text) vs branch model feature/refactoring, and was refused by auto mode in pool sessions; not retried by cb-8 (a 30-min background run does not fit). Needs a session where landing is allowed and land.sh retargeted to feature/refactoring
+2026-12-15T19:18:43Z land.sh still targets main (checked modularity/packages fea26c0 by cc-7); needs retarget to feature/refactoring + a session where landing is allowed

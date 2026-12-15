@@ -1,1 +1,1 @@
-2026-12-15T16:56:47Z cc-4 recheck: main unchanged since 10:20Z, PRs #2386-#2414 unmerged; logged phpcs finding
+2026-12-15T19:32:36Z jc-7 hermiq#2429 psalm MERGE PLEASE (with cb-5's #2428 phpcs+phpstan)

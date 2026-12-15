@@ -18,6 +18,12 @@ Binding rules: git identity `Ruben van der Linde <ruben@conduction.nl>`; trailer
 ## Composer in the cloud sandbox (13 Dec 2026)
 GitHub's zipball host refuses this sandbox, so `composer install` fails on dist-only packages (phpstan/phpstan). Standard route, lock file untouched: `cp composer.json composer-local.json; cp composer.lock composer-local.lock`, remove phpstan/phpstan from both, then `COMPOSER=composer-local.json composer install --prefer-source --no-scripts --no-interaction`. PHPUnit, phpcs and psalm then run normally; for phpstan download its phar from the GitHub release if needed. Never commit the -local files. If `COMPOSER_AUTH` is set in the environment, plain `composer install` works and this route is not needed.
 
+## No Nextcloud in this environment? Install it yourself (Ruben, 15 Dec 2026)
+If `/opt/nextcloud-34/occ` is missing, the account's environment has no setup script yet. Never idle for that: run `bash ~/st/accounts/ENV-INSTALL.sh > /tmp/env-install.log 2>&1` (as its own Bash call, timeout 600000; it is idempotent and takes about 5 to 10 minutes: PHP 8.3, Nextcloud 34 at /opt/nextcloud-34, Chromium, gitleaks), check its last line, then take the stack or coverage lane as normal. pcov missing is not a reason to idle either: run the tests without coverage and say so.
+
+## Never create routines or check-ins (Ruben, 15 Dec 2026)
+Never create, update or run a routine, reminder or scheduled check-in (no RemoteTrigger create/update/run, no "re-check later", no ScheduleWakeup). The pool routines already run every hour; a later check is just a `accounts/waiting/<lane>` file that the next worker reads. One-time check-ins started extra sessions on the account's tokens and pushed the pool routines off the first page of the routine list (ag, 15 Dec: 17 'Re-check …' routines in one day). If you need to look again later, write the waiting file and end.
+
 ## Target branch (Ruben, 14 Dec 2026)
 Follow accounts/BRANCH-MODEL.md: performance, refactoring and coverage work goes to `feature/performance`, `feature/refactoring` or `feature/test-coverage` (you merge it yourself, merge commit, no squash); a build change or fix goes to `main` from a `feature/<change>` or `feature/fix-<name>` branch, without `[skip ci]`, and the coordinator merges it. `development` and `beta` are read-only everywhere; older lane files that say development or 'main directly' mean this model. Only nextcloud-vue keeps development.
 
