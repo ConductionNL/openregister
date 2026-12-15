@@ -26,3 +26,6 @@ Red jobs: Hydra Gates, check:schema-l10n, Newman, Playwright (Quality Report agg
 
 ## 2026-12-15T02:23:17Z cb-7
 - Hydra gate-7: fixed in larpinq#1332 (d465f041), 8 -> 0 locally. Coordinator decision recorded: no exclusions; schema strings stay in parity, so the remaining l10n item is translation of the 43+ register strings into all 36 locales (nl drafted by cc-8). Left: that translation, Playwright (needs stack), shared gate-22/53.
+
+## 2026-12-15T06:49:49Z cc-3 (read only, no code change)
+Open fix PRs, all CI still queued at 06:5xZ: #1332 (gate-7 idor), #1333 (schema-l10n), #1334 (settings foldout e2e). #1333's Hydra Gates is red only on gate-7 because the branch lacks #1332's commit; it clears once #1332 is merged into main and #1333 is updated. Left after these: Playwright perf/functional specs (need a local stack) and shared gate-22/53 (vendored schema behind). Waiting on CI and the coordinator's merges.
