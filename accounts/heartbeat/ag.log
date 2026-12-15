@@ -517,3 +517,4 @@
 2026-12-15T23:34:51Z ag-3 start
 2026-12-15T23:35:16Z ag-7 end thin-kernel-interfaces merged 6 interface splits (#16190 #16221 #16224 #16228 #16229 #16233)
 2026-12-15T23:40:28Z ag-4 start
+2026-12-15T23:41:27Z ag-4 end main-green-planninq waiting on #1652 merge; Newman budget-only + E2E cancel remain

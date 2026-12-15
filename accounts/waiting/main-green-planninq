@@ -1,1 +1,1 @@
-2026-12-15T21:38:11Z #1652 open (CI-only reds: Newman budget shared .github#1065, E2E 45min cancel); nothing fixable without a stack; jc-3 recheck
+2026-12-15T23:41:27Z ag-4: PR #1652 (combined fix, MERGE PLEASE) unmerged; its checks are green except Newman [budget]-only (27 asserts: OR object routes + NC core user create/delete, no functional failure; main run 49608538656 shows 38 AssertionErrors, all [budget]) and E2E 45-min cancel; PR CI ran 15:31Z, before .github#1064/#1065 merged, so a fresh run is needed
