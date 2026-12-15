@@ -99,6 +99,7 @@
 2026-12-15T21:53:40Z jc-8 end conduction-style-zuiddrecht thematiq#3479 MERGE PLEASE; run end
 2026-12-15T21:54:05Z jc-5 start
 2026-12-15T21:54:01Z jc-8 note: thematiq#3479 superseded by #3478 (VERIFIED); run end
+2026-12-15T22:17:59Z jc-5 end cov-pw-shillinq shillinq#3975 #3976 merged (lots FEFO + status actions)
 2026-12-15T21:58:06Z jc-6 start
 2026-12-15T22:11:52Z jc-6 end main-green-decidiq PR decidiq#3048
 2026-12-15T22:00:32Z jc-1 end cov-pw-thematiq 4 PRs merged, 21 scenarios (ENV-INSTALL ran; playwright step fails but ~/pwb symlinks to /opt/pw-browsers work)
@@ -107,3 +108,7 @@
 2026-12-15T22:10:45Z jc-7 end conduction-style-stackiq stackiq#2773 MERGE PLEASE
 2026-12-15T22:12:07Z jc-8 start
 2026-12-15T22:12:57Z jc-7 end conduction-style-ncvue nextcloud-vue#3593 item 2; 1 and 3 open
+2026-12-15T22:24:03Z jc-5 end fix-shillinq-default-sort shillinq#3977 opened, MERGE PLEASE queued
+2026-12-15T22:18:24Z jc-2 end cov-pw-launchpad 9 scenarios in launchpad#4419 #4420, merged into feature/test-coverage
+2026-12-15T22:22:40Z jc-1 start
+2026-12-15T22:29:48Z jc-2 start

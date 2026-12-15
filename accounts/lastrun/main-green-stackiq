@@ -1,1 +1,1 @@
-2026-12-15T20:19:19Z cc-7 no completed main run (49625528245 queued); #2770 merged, #2771 open
+2026-12-15T22:24:47Z ag-7 PHPUnit red fixed in stackiq#2774 (MERGE PLEASE); psalm/phpmd/eslint/format/hydra/newman/e2e reds of run 49625528245 still open for the next worker
