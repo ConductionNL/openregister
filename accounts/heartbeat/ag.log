@@ -273,3 +273,4 @@
 2026-12-15T14:42:33Z ag-7 end unit-lane-u03-complexity PR 16036 merged into feature/refactoring; run end, no leases held
 2026-12-15T14:45:46Z ag-8 end env-officeeu-files-build thematiq#3447 MERGE PLEASE
 2026-12-15T14:46:15Z ag-8 end main-green-decidiq recheck, still waiting on merges
+2026-12-15T14:46:51Z ag-7 run end (main-green-larpinq: larpinq#1343 + .github#1076; coordinator; merge-c 4 VERIFIED; merge-b 5 VERIFIED + launchpad#4409 fix; integriq-n1/live-n1 nothing buildable; U03 PRs 16033 16036 16039). No leases held.
