@@ -1120,7 +1120,11 @@ class MagicSearchHandler {
 	 */
 	private function applyChildCounts(array $objects, array $query, TableSearch $tableSearch): void {
 		$schema = $tableSearch->table->schema;
-		$parent = $this->childCountParentOf(objects: $objects, query: $query, schema: $schema);
+		if ($objects === []) {
+			return;
+		}
+
+		$parent = $this->childCountParentOf(query: $query, schema: $schema);
 		if ($parent === null) {
 			return;
 		}
@@ -1138,6 +1142,18 @@ class MagicSearchHandler {
 			),
 			tableName: $tableSearch->tableName
 		);
+		self::setChildCounts(objects: $objects, counts: $counts);
+	}//end applyChildCounts()
+
+	/**
+	 * Set each object's child count from the counts per uuid; nothing when the counts could not be read.
+	 *
+	 * @param array<int, ObjectEntity>  $objects The page.
+	 * @param array<string, int>|null   $counts  The counts per parent uuid, or null.
+	 *
+	 * @return void
+	 */
+	private static function setChildCounts(array $objects, ?array $counts): void {
 		if ($counts === null) {
 			return;
 		}
@@ -1145,22 +1161,21 @@ class MagicSearchHandler {
 		foreach ($objects as $object) {
 			$object->setChildCount((int)($counts[(string)$object->getUuid()] ?? 0));
 		}
-	}//end applyChildCounts()
+	}//end setChildCounts()
 
 	/**
 	 * The hierarchy parent property to count children under, or null when no count is due
 	 *
-	 * A count is due on a non-empty page whose query sets `_childCount=true`
-	 * for a schema that declares `x-openregister-hierarchy`.
+	 * A count is due when the query sets `_childCount=true` for a schema
+	 * that declares `x-openregister-hierarchy`.
 	 *
-	 * @param array<int, ObjectEntity> $objects The page.
-	 * @param array<string, mixed>     $query   The page's query.
-	 * @param Schema                   $schema  The schema read.
+	 * @param array<string, mixed> $query  The page's query.
+	 * @param Schema               $schema The schema read.
 	 *
 	 * @return string|null The parent property
 	 */
-	private function childCountParentOf(array $objects, array $query, Schema $schema): ?string {
-		if ($objects === [] || $this->isExplicitlyTrue(value: ($query['_childCount'] ?? null)) === false) {
+	private function childCountParentOf(array $query, Schema $schema): ?string {
+		if ($this->isExplicitlyTrue(value: ($query['_childCount'] ?? null)) === false) {
 			return null;
 		}
 
