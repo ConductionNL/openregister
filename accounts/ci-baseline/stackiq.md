@@ -15,3 +15,4 @@
 - Green now: psalm, phpstan, phpcs, eslint, stylelint, security, l10n, frontend tests.
 - PHPUnit (all 8 legs): PHP fatal in tests/Unit/AppInfo/ApplicationBootAndRegisterTest.php:97 (getContainer return type ContainerInterface vs IAppContainer on stable32-35). Fixed in stackiq#2747.
 - Still red: Frontend Check format (#2739/#2736 open), phpmd (structural, see cb-6), Hydra Gates, Newman (below), Playwright (running).
+- stackiq#2748 (cc-8): Newman seed bundle-gate fix (Newman job builds no frontend).
