@@ -38,19 +38,37 @@ export function exportFileName(schema, now = new Date()) {
  * when the user selected all matching rows or ticked nothing.
  *
  * @param {object} options The selection
- * @param {Array<string|number>} options.ids The ticked row ids
- * @param {object|null} options.query The page's list query
- * @param {boolean} options.allMatching Whether "Select all N matching" is on
+ * @param {Array<string|number>} [options.ids] The ticked row ids
+ * @param {object|null} [options.query] The page's list query
+ * @param {boolean} [options.allMatching] Whether "Select all N matching" is on
  * @return {{ids: Array<string>}|{query: object}|null} The selection, or null when there is none
  */
-export function exportSelection({ ids = [], query = null, allMatching = false }) {
-	if (!allMatching && ids.length > 0) {
+export function exportSelection({ ids, query, allMatching }) {
+	if (usesTickedIds(ids, allMatching)) {
 		return { ids: ids.map(String) }
 	}
-	if (!query || typeof query !== 'object') {
-		return null
-	}
-	return { query: withoutPaging(query) }
+	return isListQuery(query) ? { query: withoutPaging(query) } : null
+}
+
+/**
+ * Whether the job exports the ticked rows rather than the page's query.
+ *
+ * @param {Array<string|number>} [ids] The ticked row ids
+ * @param {boolean} [allMatching] Whether "Select all N matching" is on
+ * @return {boolean} True when rows are ticked and "all matching" is off
+ */
+function usesTickedIds(ids = [], allMatching = false) {
+	return !allMatching && ids.length > 0
+}
+
+/**
+ * Whether a list query was given.
+ *
+ * @param {object|null} query The page's list query
+ * @return {boolean} True for an object
+ */
+function isListQuery(query) {
+	return Boolean(query) && typeof query === 'object'
 }
 
 /**
