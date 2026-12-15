@@ -1176,5 +1176,7 @@
 2026-12-15T09:56:15Z cb-8 end env-portal-tickets-r3 Hoort bij apart section: portaliq#4613 650227f6
 2026-12-15T09:57:20Z cb-8 end env-portal-tickets-r3 hexagon marks: portaliq#4613 a74a5632; run end (~37 min)
 2026-12-15T09:59:47Z cb-5 start
+2026-12-15T10:24:34Z cb-5 end cov-pw-openregister-2 3 PRs merged to feature/test-coverage (admin-list-views, 6 scenarios)
 2026-12-15T10:07:02Z cb-6 start
 2026-12-15T10:14:07Z cb-7 start
+2026-12-15T10:21:06Z cb-8 start
