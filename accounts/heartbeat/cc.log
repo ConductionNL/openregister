@@ -1012,3 +1012,4 @@
 2026-12-15T03:41:53Z cc-2 start
 2026-12-15T03:42:20Z cc-2 end cov-newman-3 no work, no stack built (apps near exhausted per log)
 2026-12-15T03:48:51Z cc-3 start
+2026-12-15T03:49:35Z cc-3 end main-green-openregister no work possible (runs queued; other-app lanes unreachable from this session)
