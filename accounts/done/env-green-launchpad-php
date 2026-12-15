@@ -1,0 +1,1 @@
+2026-12-15T21:03:38Z cc-5 no PHP-static-analysis red left: cb-7 (21:02Z) reported all green on main dbd4f104, which is still main's head; its code-quality run is pending, no failing job to fix. Remaining red is JS complexity (cb-7 branch).
