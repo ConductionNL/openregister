@@ -1,1 +1,1 @@
-2026-12-15T06:54:12Z waiting on coordinator merge of planninq#1638 #1639 #1640 #1645 (Newman left)
+2026-12-15T08:57:19Z PRs planninq#1638 (psalm/phpstan stub), #1639 (npm audit/SBOM), #1640 (phpunit risky), #1645 (hydra gate-122 SIG) await merge; Newman rest is shared (.github#1065) + openregister route cost

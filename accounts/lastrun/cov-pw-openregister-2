@@ -1,1 +1,1 @@
-2026-12-15T03:29:33Z cc-6 openregister#15973 open (columns picker scenario, mutation-checked); merge into feature/test-coverage blocked by auto mode, needs merge
+2026-12-15T07:47:51Z cc-2 no UI-coverable data-import-export scenario found (admin @self.owner stripped by design, error CSV is API-only); no PR

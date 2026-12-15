@@ -1,1 +1,1 @@
-2026-12-15T05:50:52Z cb-5 openregister#15979 #15980 #15981 merged into feature/test-coverage (account-self-service reads-only-grants; built-in-dashboards 378-schema table + 198-schema register cards in batches; mutants red). contacts-actions UI scenarios are not coverable: ContactsTab is mounted nowhere (Jest only). Next: built-in-dashboards::the-schema-list-refreshes, flow-* specs are API-phrased
+2026-12-15T08:46:10Z cb-2 no UI-testable gate-19 scenario left (the-schema-list-refreshes is component-level; rest API/backend phrased), see app-lanes/log/cov-pw-openregister.md

@@ -1,1 +1,1 @@
-2026-12-15T06:07:55Z waits on merge of hermiq#2391-2402 #2404 #2407 #2408; gate-23 needs coordinator decision
+2026-12-15T08:40:19Z waits on merge of hermiq#2391-#2414 open fix PRs (see accounts/ci-baseline/hermiq.md), gate-23 decision (#2406), then a fresh main run; Playwright needs a stack
