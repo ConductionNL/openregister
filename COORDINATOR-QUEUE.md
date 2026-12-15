@@ -19956,3 +19956,4 @@ NOTE (main-green-integriq, cb-8, 2026-12-15T02:49:34Z) integriq main run 4935868
 - 2026-12-15T04:25:51Z integriq-d1 (dany, routine trig_01Fkf3QmAPtghKuzPoGm9smw) HALTED (04:25Z run; halt notice still in APP-LANE-START.md; no WORKER=; nothing unpushed, no lease held; routine left enabled for its owner)
 - 2026-12-15T04:26Z or-mod-builder B2 HALTED: no WORKER= in routine prompt, no leases held, no unpushed work [skip ci]
 - 2026-12-15T04:26:48Z b-filinq HALTED (BUILDER-LANE.md HALT 13 Dec: no WORKER= in routine prompt, no unpushed work, no leases held; filinq is a pool lane build-filinq in accounts/LANES.tsv)
+- 2026-12-15T04:27:05Z coordinator-a3 HALTED [skip ci]
