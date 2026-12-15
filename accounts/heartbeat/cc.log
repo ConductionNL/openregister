@@ -1580,3 +1580,4 @@
 2026-12-15T23:46:11Z cc-8 end main-green-shillinq shillinq#3980 format fix MERGE PLEASE
 2026-12-15T23:48:50Z cc-3 start
 2026-12-15T23:50:06Z cc-8 end merge-a openregister conflicts triaged (#15393, #13640)
+2026-12-15T23:51:55Z cc-8 end merge-c shillinq#3952 de-conflicted, #3981 verified
