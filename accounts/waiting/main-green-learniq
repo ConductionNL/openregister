@@ -1,1 +1,1 @@
-2026-12-15T21:46:17Z waiting on merges of learniq#3424-#3429 #3420 (cb-7 re-VERIFIED; #3422 superseded per cb-7), #3448 (psalm, VERIFIED by jc-8), #3449 (settings-tab test, needs VERIFIED); then phpmd (259 findings) and Hydra gates remain
+2026-12-15T23:47:14Z waiting on merges of learniq#3420 #3424 #3448 (still open/blocked; #3425-#3429 and #3449 merged; checked cb-7); then phpmd (259 findings) and Hydra gates remain
