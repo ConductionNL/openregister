@@ -3844,7 +3844,7 @@ class MagicSearchHandler {
 		$conditions = [];
 		foreach ($paths as $path) {
 			$column     = $this->quoteIdentifier(name: '_' . $path['root'], isPostgres: $run->isPostgres);
-			$conditions = array_merge($conditions, $this->metadataPathConditions(path: $path, column: $column, bind: $quote, isPostgres: $run->isPostgres));
+			$conditions = array_merge($conditions, $this->metadataPathConditions(path: $path, root: new NestedPathTarget(expression: $column, bind: $quote, isPostgres: $run->isPostgres)));
 		}
 
 		foreach ($metadataFilters as $field => $value) {
@@ -4649,7 +4649,7 @@ class MagicSearchHandler {
 		$isPostgres = $paths !== [] && $this->isPostgresPlatform();
 		foreach ($paths as $path) {
 			$column = "t._{$path['root']}";
-			$this->andWhereEach(qb: $qb, conditions: $this->metadataPathConditions(path: $path, column: $column, bind: $bind, isPostgres: $isPostgres));
+			$this->andWhereEach(qb: $qb, conditions: $this->metadataPathConditions(path: $path, root: new NestedPathTarget(expression: $column, bind: $bind, isPostgres: $isPostgres)));
 		}
 
 		foreach ($filters as $field => $value) {
@@ -4897,24 +4897,22 @@ class MagicSearchHandler {
 	 * value becomes a named parameter or a quoted literal. A path that is not a
 	 * plain name matches nothing.
 	 *
-	 * @param array<string, mixed> $path       The path filter: `root`, `path` and `value`.
-	 * @param string               $column     The column as the query writes it (qualified or quoted).
-	 * @param callable             $bind       Value to SQL: fn(string $value): string.
-	 * @param bool                 $isPostgres Whether the platform is PostgreSQL.
+	 * @param array<string, mixed> $path The path filter: `root`, `path` and `value`.
+	 * @param NestedPathTarget     $root The metadata column as the query writes it (qualified or quoted),
+	 *                                   its value binder and the platform.
 	 *
 	 * @return list<string|\Stringable> The conditions
 	 *
 	 * @spec openspec/specs/zoeken-filteren/spec.md#requirement-a-self-filter-can-name-a-field-inside-the-archival-metadata
 	 */
-	private function metadataPathConditions(array $path, string $column, callable $bind, bool $isPostgres): array {
-		$root       = new NestedPathTarget(expression: $column, bind: $bind, isPostgres: $isPostgres);
+	private function metadataPathConditions(array $path, NestedPathTarget $root): array {
 		$expression = $this->nestedPaths->expression(column: $root, path: $path['path']);
 		if ($expression === null) {
 			return ['1 = 0'];
 		}
 
 		return $this->nestedPathCriterionConditions(
-			target: new NestedPathTarget(expression: $expression, bind: $bind, isPostgres: $isPostgres),
+			target: new NestedPathTarget(expression: $expression, bind: $root->bind(...), isPostgres: $root->isPostgres),
 			value: $path['value']
 		);
 	}//end metadataPathConditions()
