@@ -1,1 +1,1 @@
-2026-12-15T19:49:08Z cb-8 Y05 2/2 #16116 merged to feature/refactoring (ArchivalSettingsReaderInterface alias removed; one more exposed file gone); Y05 left: nothing
+2026-12-15T20:36:30Z jc-7 Y71 1/n #16143 merged to feature/refactoring (SearchMeasurement, HardeningChange counted to Kernel); Y71 left: AbstractRetentionJob, AuditTrailMapperInterface, MagicMapperInterface ports
