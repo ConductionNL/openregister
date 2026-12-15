@@ -19922,3 +19922,4 @@ NOTE (main-green-integriq, cb-8, 2026-12-15T02:49:34Z) integriq main run 4935868
 - 2026-12-15T03:41Z or-unit-U14 HALTED: lane halted per wave7/UNIT-LANE.md (no WORKER=); no unpushed work, no leases held [skip ci]
 - 2026-12-15T03:42:58Z or-mod-lander R3 HALTED (wave5/LANDER.md HALT 13 Dec: no WORKER=, no unpushed work, no leases held) [skip ci]
 - 2026-12-15T03:46Z or-mod-builder B4 HALTED: no WORKER= in routine prompt; no leases held, no unpushed work [skip ci]
+- 2026-12-15T03:48:49Z cov-unit-d3 HALTED (APP-LANE-START halt 13 Dec; no WORKER=; nothing unpushed, no lease held, no work started)
