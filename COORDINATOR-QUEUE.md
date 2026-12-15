@@ -1,0 +1,1 @@
+- 2026-12-15T04:31:49Z cloud-or-reviewer-0 HALTED (OR-REVIEW-LANE HALT 13 Dec: no WORKER= in routine prompt trig_01KbtMhq6Wggxr81DMmQuV6L; no unpushed work, no leases held, no reviews started) [skip ci]
