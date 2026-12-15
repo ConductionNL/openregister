@@ -1,1 +1,1 @@
-2026-12-15T20:12:34Z cc-3 merged pipelinq#5281: contactmomenten search scenario, mutation-checked
+2026-12-15T22:22:54Z cb-4 merged pipelinq#5297 #5299 #5300 #5301 into feature/test-coverage: 5 scenarios (pipeline: request card, request drag; lead-management: owner picker, source unset; client-management: name max length), all mutation-checked. Rest of pipeline/lead-management uncovered scenarios have no UI (filters, funnel, probability field, past-date warning, delete-with-active-leads warning) or drift from the spec (default pipeline names)
