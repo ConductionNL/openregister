@@ -75,3 +75,4 @@
 - 2026-12-14T04:28:02Z integriq#4796 MERGED (pool cx-6 watch); drop its MERGE PLEASE. [skip ci]
 - 2026-12-14T08:50:19Z cc-3 integriq-n1 own list rechecked: batches 1-3 already on main (PageWindow clamp, requireAction lastContact, EgressGuard in CallService, SOAP loader, no PKCS7_NOVERIFY); #2718-#2720 closed unmerged; no change. [skip ci]
 - 2026-12-14T09:11:28Z integriq-n1 (pool cc-6) own list rechecked: #2114 already on main (MailIntakeService _rbac:false); no change. [skip ci]
+- 2026-12-15T16:35:13Z OVERFLOW (integriq-n1, pool cc-8): own list rechecked (decisions 5/6 platform-connector-set-sharing and course-marketplace both archived; nothing else changed). openregister#16052 MERGE PLEASE (duplicate archival classification route). Lease released.

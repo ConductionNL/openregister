@@ -1,1 +1,1 @@
-2026-12-15T14:02:05Z cc-8 PR 16028 merged to feature/refactoring: TransitionEngine::executeProvider() 45 lines -> run + failure-log helpers
+2026-12-15T16:51:14Z cc-8 PR #16057 merged to feature/refactoring: PermissionHandler provenanceFor/derivedGroupsFor under 30 lines

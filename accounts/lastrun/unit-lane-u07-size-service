@@ -1,1 +1,1 @@
-2026-12-15T14:04:06Z cc-8 PR 16029 merged to feature/refactoring: ImportHandler::findAppConfiguration() 30 -> 10 code lines (+15, +12 helpers)
+2026-12-15T16:54:13Z cc-8 PR #16061 merged to feature/refactoring: SaveObject two units under 30 lines
