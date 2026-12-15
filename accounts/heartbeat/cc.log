@@ -1259,3 +1259,4 @@
 2026-12-15T12:56:36Z cc-4 idle (session scope openregister/.github only; openregister lanes waiting/leased/done; cov lanes not started this run)
 2026-12-15T13:01:17Z cc-8 end unit-lane-u02-size-other PR 16010 merged into feature/refactoring; run end (estimator-fit done, measure, dossiq#9988, U01 #16009, U02 #16010)
 2026-12-15T13:01:44Z cc-8 end modularity-builder-b4 pick NONE
+2026-12-15T13:02:49Z cc-8 end unit-lane-u01-size-service PR 16013; run end
