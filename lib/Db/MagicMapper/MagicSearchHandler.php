@@ -729,17 +729,28 @@ class MagicSearchHandler {
 	 */
 	private function pageOffset(array $query, ?int $limit): ?int {
 		$offset = $query['_offset'] ?? null;
-		$page = $query['_page'] ?? null;
 		if ($offset !== null) {
 			return max(0, (int)$offset);
 		}
 
+		return self::offsetOfPage(page: ($query['_page'] ?? null), limit: $limit);
+	}//end pageOffset()
+
+	/**
+	 * The row offset of a 1-based page, or null when the page or the limit is absent
+	 *
+	 * @param mixed    $page  The requested `_page`.
+	 * @param int|null $limit The page size.
+	 *
+	 * @return int|null The offset, never negative
+	 */
+	private static function offsetOfPage(mixed $page, ?int $limit): ?int {
 		if ($page === null || $limit === null) {
 			return null;
 		}
 
 		return max(0, ((int)$page - 1) * $limit);
-	}//end pageOffset()
+	}//end offsetOfPage()
 
 	/**
 	 * The trimmed `_search` term of a query, or null when it is absent or blank
@@ -1109,11 +1120,7 @@ class MagicSearchHandler {
 	 */
 	private function applyChildCounts(array $objects, array $query, TableSearch $tableSearch): void {
 		$schema = $tableSearch->table->schema;
-		if ($objects === [] || $this->isExplicitlyTrue(value: ($query['_childCount'] ?? null)) === false) {
-			return;
-		}
-
-		$parent = AccessDeclarationValidators::hierarchyParentOf(schema: $schema);
+		$parent = $this->childCountParentOf(objects: $objects, query: $query, schema: $schema);
 		if ($parent === null) {
 			return;
 		}
@@ -1139,6 +1146,26 @@ class MagicSearchHandler {
 			$object->setChildCount((int)($counts[(string)$object->getUuid()] ?? 0));
 		}
 	}//end applyChildCounts()
+
+	/**
+	 * The hierarchy parent property to count children under, or null when no count is due
+	 *
+	 * A count is due on a non-empty page whose query sets `_childCount=true`
+	 * for a schema that declares `x-openregister-hierarchy`.
+	 *
+	 * @param array<int, ObjectEntity> $objects The page.
+	 * @param array<string, mixed>     $query   The page's query.
+	 * @param Schema                   $schema  The schema read.
+	 *
+	 * @return string|null The parent property
+	 */
+	private function childCountParentOf(array $objects, array $query, Schema $schema): ?string {
+		if ($objects === [] || $this->isExplicitlyTrue(value: ($query['_childCount'] ?? null)) === false) {
+			return null;
+		}
+
+		return AccessDeclarationValidators::hierarchyParentOf(schema: $schema);
+	}//end childCountParentOf()
 
 	/**
 	 * Run the child count, or log why it could not be read and answer null.
@@ -2725,11 +2752,7 @@ class MagicSearchHandler {
 	 * @spec openspec/changes/search-accent-insensitive/specs/zoeken-filteren/spec.md#requirement-accent-folding-is-visible-to-administrators-and-can-be-bypassed
 	 */
 	private function stemmingConfiguration(bool $isPostgres, array $query = []): ?string {
-		if ($isPostgres === false || $this->textSearch === null) {
-			return null;
-		}
-
-		if (SearchFolding::requestsExact(value: ($query['_accents'] ?? null)) === true) {
+		if ($this->stemmingSuppressed(isPostgres: $isPostgres, query: $query) === true) {
 			return null;
 		}
 
@@ -2740,6 +2763,26 @@ class MagicSearchHandler {
 
 		return $config;
 	}//end stemmingConfiguration()
+
+	/**
+	 * Whether a search skips stemming: not PostgreSQL, no text search configured, or exact accents asked
+	 *
+	 * @param bool  $isPostgres Whether the database is PostgreSQL.
+	 * @param array $query      The search query.
+	 *
+	 * @return bool True when no stemming configuration applies
+	 *
+	 * @phpstan-param array<string, mixed> $query
+	 *
+	 * @psalm-param array<string, mixed> $query
+	 */
+	private function stemmingSuppressed(bool $isPostgres, array $query): bool {
+		if ($isPostgres === false || $this->textSearch === null) {
+			return true;
+		}
+
+		return SearchFolding::requestsExact(value: ($query['_accents'] ?? null)) === true;
+	}//end stemmingSuppressed()
 
 	/**
 	 * Build the SQL for one literal term across every searchable column.
@@ -3089,7 +3132,7 @@ class MagicSearchHandler {
 	 * @throws ConditionGroupException When the tree is malformed (with its node path).
 	 */
 	private function conditionGroupOf(mixed $where): ?ConditionGroup {
-		if ($where === null || $where === '' || $where === []) {
+		if (in_array($where, [null, '', []], true) === true) {
 			return null;
 		}
 
@@ -3117,20 +3160,34 @@ class MagicSearchHandler {
 	 */
 	private function refuseUnknownLeaves(ConditionGroup $group, ?array $properties): void {
 		foreach ($group->leaves() as $leaf) {
-			if (str_starts_with($leaf->field, '@') === true) {
-				throw new ConditionGroupException(message: 'A _where leaf on a metadata column is not supported yet: ' . $leaf->field, path: $leaf->path);
-			}
-
-			$root = explode('.', $leaf->field)[0];
-			if (isset($properties[$root]) === false) {
-				throw new ConditionGroupException(message: 'The schema does not declare the property ' . $root, path: $leaf->path);
-			}
-
-			if (($properties[$root]['x-openregister-encrypted'] ?? false) === true) {
-				throw new ConditionGroupException(message: 'The property ' . $root . ' is encrypted and cannot be filtered', path: $leaf->path);
-			}
+			$this->refuseUnknownLeaf(leaf: $leaf, properties: $properties);
 		}
 	}//end refuseUnknownLeaves()
+
+	/**
+	 * Refuse one `_where` leaf the schema cannot answer (see refuseUnknownLeaves())
+	 *
+	 * @param ConditionLeaf             $leaf       The leaf.
+	 * @param array<string, mixed>|null $properties The schema's declared properties.
+	 *
+	 * @return void
+	 *
+	 * @throws ConditionGroupException When the leaf is refused.
+	 */
+	private function refuseUnknownLeaf(ConditionLeaf $leaf, ?array $properties): void {
+		if (str_starts_with($leaf->field, '@') === true) {
+			throw new ConditionGroupException(message: 'A _where leaf on a metadata column is not supported yet: ' . $leaf->field, path: $leaf->path);
+		}
+
+		$root = explode('.', $leaf->field)[0];
+		if (isset($properties[$root]) === false) {
+			throw new ConditionGroupException(message: 'The schema does not declare the property ' . $root, path: $leaf->path);
+		}
+
+		if (($properties[$root]['x-openregister-encrypted'] ?? false) === true) {
+			throw new ConditionGroupException(message: 'The property ' . $root . ' is encrypted and cannot be filtered', path: $leaf->path);
+		}
+	}//end refuseUnknownLeaf()
 
 	/**
 	 * Apply the `_where` tree on the QueryBuilder path as one expression.
@@ -6257,11 +6314,9 @@ class MagicSearchHandler {
 	 * @spec openspec/specs/zoeken-filteren/spec.md
 	 */
 	private function isListSearchable(array $property): bool {
-		$declared = ($property['matchType'] ?? null);
 		if (self::isListProperty(property: $property) === false
 			|| $this->searchProfile === null
-			|| is_string($declared) === false
-			|| trim($declared) === ''
+			|| self::declaresMatchType(property: $property) === false
 			|| $this->searchProfile->participatesInFreeText(property: $property) === false
 		) {
 			return false;
@@ -6273,6 +6328,23 @@ class MagicSearchHandler {
 			true
 		);
 	}//end isListSearchable()
+
+	/**
+	 * Whether a property declares a non-blank `matchType`
+	 *
+	 * @param array $property The property definition.
+	 *
+	 * @return bool True when `matchType` is a non-blank string
+	 *
+	 * @phpstan-param array<string, mixed> $property
+	 *
+	 * @psalm-param array<string, mixed> $property
+	 */
+	private static function declaresMatchType(array $property): bool {
+		$declared = ($property['matchType'] ?? null);
+
+		return is_string($declared) === true && trim($declared) !== '';
+	}//end declaresMatchType()
 
 	/**
 	 * One list property's predicate on the plain substring path, over its JSON text.
@@ -6799,18 +6871,15 @@ class MagicSearchHandler {
 	 * @spec openspec/specs/zoeken-filteren/spec.md
 	 */
 	private function applyRankedEnumOrder(FieldOrder $term, mixed $propertyConfig): bool {
-		if (is_array($propertyConfig) === false
-			|| ($propertyConfig['x-enum-ranked'] ?? false) !== true
-			|| is_array($propertyConfig['enum'] ?? null) === false
-			|| $propertyConfig['enum'] === []
-		) {
+		$enum = self::rankedEnumOf(propertyConfig: $propertyConfig);
+		if ($enum === null) {
 			return false;
 		}
 
 		$qb = $term->qb;
 		$column = $qb->getColumnName($this->sanitizeColumnName(name: $term->field), 't');
 		$whens = [];
-		foreach (array_values($propertyConfig['enum']) as $position => $value) {
+		foreach ($enum as $position => $value) {
 			$whens[] = 'WHEN '.$qb->createNamedParameter((string) $value).' THEN '.$position;
 		}
 
@@ -6821,6 +6890,37 @@ class MagicSearchHandler {
 
 		return true;
 	}//end applyRankedEnumOrder()
+
+	/**
+	 * The ranked enum of a property, in rank order, or null when it is not a non-empty ranked enum
+	 *
+	 * @param mixed $propertyConfig The property definition.
+	 *
+	 * @return list<mixed>|null The enum values
+	 */
+	private static function rankedEnumOf(mixed $propertyConfig): ?array {
+		if (self::isRankedEnumConfig(propertyConfig: $propertyConfig) === false) {
+			return null;
+		}
+
+		$enum = ($propertyConfig['enum'] ?? null);
+		if (is_array($enum) === false || $enum === []) {
+			return null;
+		}
+
+		return array_values($enum);
+	}//end rankedEnumOf()
+
+	/**
+	 * Whether a property definition is marked `x-enum-ranked`
+	 *
+	 * @param mixed $propertyConfig The property definition.
+	 *
+	 * @return bool True when it is an array with `x-enum-ranked` set to true
+	 */
+	private static function isRankedEnumConfig(mixed $propertyConfig): bool {
+		return is_array($propertyConfig) === true && ($propertyConfig['x-enum-ranked'] ?? false) === true;
+	}//end isRankedEnumConfig()
 
 	/**
 	 * Order by the value a person sees of a translatable property.
