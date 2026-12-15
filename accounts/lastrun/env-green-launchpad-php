@@ -1,1 +1,1 @@
-2026-12-15T13:49:56Z cb-8 launchpad#4406 e53145d: added the missing @spec on new WidgetTexts::languageOf (lint:spec-annotations was red on the PR, green on main); with main 9b5a728 merged in: check:strict ALL CHECKS PASSED (lint, spec-annotations, licenses, phpcs, phpmd, psalm, phpstan 2.4.0, test:all), hydra gates --scope-to-diff 40/40 applicable green, composer audit clean, PHPUnit 7910 OK on NC32+MariaDB; waits on merge
+2026-12-15T15:53:42Z cb-4 PR launchpad#4406 verified and open (blocked on merge); no new work
