@@ -247,3 +247,4 @@ lint-main-integriq	5	app-lanes/prompts/lint-main.md	LANE=lint-main-integriq REPO
 env-dossiq-issues	5	app-lanes/prompts/env-dossiq-issues.md	LANE=env-dossiq-issues	any
 ci-common-e2e	4	app-lanes/prompts/ci-common-e2e.md	LANE=ci-common-e2e	opus
 ci-common-newman	4	app-lanes/prompts/ci-common-newman.md	LANE=ci-common-newman	opus
+env-merge-conflicts-1215	3	app-lanes/prompts/env-merge-conflicts-1215.md	LANE=env-merge-conflicts-1215	any
