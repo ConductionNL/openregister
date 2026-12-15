@@ -1016,3 +1016,4 @@
 2026-12-15T03:55:32Z cc-8 end main-green-launchpad PRs #4391 lockfile, #4392 gate-6, #4393-#4395 gate-51 55->0, #4385 reworked to user tour; waits on merges
 2026-12-15T03:55:57Z cc-8 start main-green-stackiq
 2026-12-15T03:55:54Z cc-4 start
+2026-12-15T03:56:56Z cc-4 end main-green-learniq waiting, no change (PRs open, runs queued)
