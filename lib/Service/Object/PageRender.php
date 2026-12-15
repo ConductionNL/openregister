@@ -23,7 +23,7 @@
 namespace OCA\OpenRegister\Service\Object;
 
 /**
- * The render options one RenderObject::renderEntities() call applies to every row of a page.
+ * The render options one RenderObject::renderRows() call applies to every row of a page.
  *
  * @spec openspec/archive/retrofit-object-lifecycle-2026-04-28/tasks.md
  */
