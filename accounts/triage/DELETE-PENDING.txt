@@ -94,3 +94,8 @@ dossiq cloud/b-filinq-perf-dossiq-ncvue-2269 nextcloud-vue bump long passed (bra
 dossiq cloud/b-shillinq-dep-portal-fee-channel portal fee pay action raises it in shillinq (#7113, #7308) (branch-triage-rest ag-1)
 dossiq cloud/live-dossiq-e2e-every-term-on-the-working-calendar TermEndRoll class no longer exists on main (term clock reworked, #8922) (branch-triage-rest ag-1)
 dossiq cloud/live-dossiq-term-signal-from-declared termSignalFrom declared on main (99-case-term-signal-from.json, #7357) (branch-triage-rest ag-1)
+launchpad cloud/b-launchpad-e2e-kiosk-build-card all 4 added lines on main (kiosk Build card spec) (branch-triage-rest ag-1)
+launchpad cloud/b-launchpad-help-59-demo-data 137 of 141 added lines on main (AdminTable, #3752) (branch-triage-rest ag-1)
+launchpad cloud/lptq-analytics-cards Analytics cards framed on main (#285x) (branch-triage-rest ag-1)
+launchpad cloud/lptq-e2e-kiosk-publish all 70 added lines on main (#2817) (branch-triage-rest ag-1)
+launchpad cloud/perf-k1-ncvue-2251 nextcloud-vue bump long passed, main on 2.251.3+ (branch-triage-rest ag-1)
