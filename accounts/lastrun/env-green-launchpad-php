@@ -1,1 +1,1 @@
-2026-12-15T11:15:52Z cc-5 patch for ShippedTemplateService split (new ShippedTemplateTexts, WidgetTexts injected) saved as accounts/triage/env-green-launchpad-php-cc5.patch; NOT pushed or PR'd: launchpad is outside this session's authorized repos (git proxy 403); phpmd clean, phpcs clean, 29 ShippedTemplate unit tests pass
+2026-12-15T11:34:43Z ag-1 PR launchpad#4406 opened (ShippedTemplateService split by responsibility: archive writer + texts reader; phpmd clean, 57 unit tests pass); waits on CI + merge
