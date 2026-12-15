@@ -1576,6 +1576,8 @@ OC.L10N.register(
     "Example" : "Pavyzdys",
     "Example data" : "Pavyzdiniai duomenys",
     "Example data fills the lists, detail pages and dashboards so you can see the app working straight away. Each card has its own Load button. Pick \"None\" on a production install." : "Pavyzdiniai duomenys užpildo sąrašus, detalių puslapius ir skydelius, todėl programėlę iškart pamatysite veikiančią. Kiekviena kortelė turi savo mygtuką \"Įkelti\". Gamybinėje diegtyje pasirinkite \"Nėra\".",
+    "Example sets" : "Pavyzdžių rinkiniai",
+    "Example sets are complete stories that span several apps. Check a set first to see what it would write. Leave them off on a production install." : "Pavyzdžių rinkiniai yra išbaigtos istorijos, apimančios kelias programas. Pirmiausia patikrinkite rinkinį, kad pamatytumėte, ką jis įrašytų. Gamybinėje diegtyje jų neįkelkite.",
     "Example value" : "Pavyzdinė reikšmė",
     "Example value for this property" : "Šios savybės pavyzdinė reikšmė",
     "Examples" : "Pavyzdžiai",

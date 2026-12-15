@@ -84,9 +84,11 @@ final class SetupStatusReader {
 			// dataset missing from this list is a dataset nobody can pick.
 			'datasets'  => $this->demoDataService->listChoices(),
 			'steps'     => [
-				'welcome'   => ['done' => true],
-				'demo-data' => ['done' => ($demoDecided === true || $picked !== '')],
-				'done'      => ['done' => true],
+				'welcome'      => ['done' => true],
+				'demo-data'    => ['done' => ($demoDecided === true || $picked !== '')],
+				// Optional: answered by loading or skipping a set, like the dataset step.
+				'example-sets' => ['done' => ($demoDecided === true || $picked !== '')],
+				'done'         => ['done' => true],
 			],
 		];
 	}//end read()

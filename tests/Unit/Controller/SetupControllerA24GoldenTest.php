@@ -149,6 +149,7 @@ class SetupControllerA24GoldenTest extends TestCase {
 				'steps' => [
 					'welcome' => ['done' => true],
 					'demo-data' => ['done' => true],
+					'example-sets' => ['done' => true],
 					'done' => ['done' => true],
 				],
 			],

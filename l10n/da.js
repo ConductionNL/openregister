@@ -1576,6 +1576,8 @@ OC.L10N.register(
     "Example" : "Eksempel",
     "Example data" : "Eksempeldata",
     "Example data fills the lists, detail pages and dashboards so you can see the app working straight away. Each card has its own Load button. Pick \"None\" on a production install." : "Eksempeldata fylder lister, detaljesider og dashboards, så du med det samme ser appen virke. Hvert kort har sin egen \"Indlæs\"-knap. Vælg \"Ingen\" på en produktionsinstallation.",
+    "Example sets" : "Eksempelsæt",
+    "Example sets are complete stories that span several apps. Check a set first to see what it would write. Leave them off on a production install." : "Eksempelsæt er hele historier, der går på tværs af flere apps. Tjek først et sæt for at se, hvad det vil skrive. Lad dem være på en produktionsinstallation.",
     "Example value" : "Eksempelværdi",
     "Example value for this property" : "Eksempelværdi for denne egenskab",
     "Examples" : "Eksempler",
