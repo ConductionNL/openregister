@@ -91,9 +91,11 @@ final class SetupStatusReader {
 			// source as SetupController::status(), so page and endpoint agree.
 			'exampleSets' => ($this->exampleSets?->sets() ?? []),
 			'steps'     => [
-				'welcome'   => ['done' => true],
-				'demo-data' => ['done' => ($demoDecided === true || $picked !== '')],
-				'done'      => ['done' => true],
+				'welcome'      => ['done' => true],
+				'demo-data'    => ['done' => ($demoDecided === true || $picked !== '')],
+				// Optional: answered by loading or skipping a set, like the dataset step.
+				'example-sets' => ['done' => ($demoDecided === true || $picked !== '')],
+				'done'         => ['done' => true],
 			],
 		];
 	}//end read()

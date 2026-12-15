@@ -1576,6 +1576,8 @@ OC.L10N.register(
     "Example" : "Esimerkki",
     "Example data" : "Esimerkkitiedot",
     "Example data fills the lists, detail pages and dashboards so you can see the app working straight away. Each card has its own Load button. Pick \"None\" on a production install." : "Esimerkkitiedot täyttävät luettelot, tietosivut ja koontinäytöt, joten näet sovelluksen heti toiminnassa. Jokaisessa kortissa on oma \"Lataa\"-painike. Valitse tuotantoasennuksessa \"Ei mitään\".",
+    "Example sets" : "Esimerkkisarjat",
+    "Example sets are complete stories that span several apps. Check a set first to see what it would write. Leave them off on a production install." : "Esimerkkisarjat ovat kokonaisia tarinoita, jotka ulottuvat useaan sovellukseen. Tarkista sarja ensin nähdäksesi, mitä se kirjoittaisi. Älä lataa niitä tuotantoasennukseen.",
     "Example value" : "Esimerkkiarvo",
     "Example value for this property" : "Esimerkkiarvo tälle ominaisuudelle",
     "Examples" : "Esimerkit",

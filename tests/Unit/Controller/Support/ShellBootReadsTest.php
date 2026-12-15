@@ -204,7 +204,7 @@ class ShellBootReadsTest extends TestCase {
 				'completed'   => true,
 				'datasets'    => [['id' => 'gemeente', 'label' => 'Gemeente']],
 				'exampleSets' => [],
-				'steps'       => ['welcome' => ['done' => true], 'demo-data' => ['done' => true], 'done' => ['done' => true]],
+				'steps'       => ['welcome' => ['done' => true], 'demo-data' => ['done' => true], 'example-sets' => ['done' => true], 'done' => ['done' => true]],
 			],
 			$this->provided['setup_status']
 		);
