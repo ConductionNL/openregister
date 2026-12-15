@@ -1,1 +1,1 @@
-2026-12-15T00:52:56Z cb-8 checked: #3030-#3034 still open/blocked, main still red (phpcs, phpmd, psalm, PHPUnit, Newman, schema-l10n); nothing to do until they land
+2026-12-15T03:02:58Z cb-5 checked main run 49357832921: PRs 3030-3034 still blocked; remaining reds phpmd (large refactor debt), PHPUnit, Newman, Hydra Gates have no PR; no code changed
