@@ -96,6 +96,10 @@ final class DbRegistrar {
 		\OCA\OpenRegister\Kernel\Contracts\Core\AuditRowInsertInterface::class => AuditTrailMapperInterface::class,
 		// The dashboard size recalculation's listing and re-save, the same shared mapper.
 		\OCA\OpenRegister\Kernel\Contracts\Core\AuditTrailResaveInterface::class => AuditTrailMapperInterface::class,
+		// The audit trail's read roles together (dashboard statistics, GraphQL), the same shared mapper.
+		\OCA\OpenRegister\Kernel\Contracts\Core\Audit\AuditReaderInterface::class => AuditTrailMapperInterface::class,
+		// The one-event writes (a duplicate-block override), the same shared mapper.
+		\OCA\OpenRegister\Kernel\Contracts\Core\Audit\EventRecorderInterface::class => AuditTrailMapperInterface::class,
 		DelegationGrantMapperInterface::class => DelegationGrantMapper::class,
 		OrganisationScopeResolverInterface::class => MagicOrganizationHandler::class,
 		SchemaRunMapperInterface::class => SchemaRunMapper::class,
