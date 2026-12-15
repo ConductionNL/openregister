@@ -47,3 +47,4 @@
 2026-12-15T07:26:18Z ag-2 start
 2026-12-15T07:27:19Z ag-2 release cov-pw-learniq-2 (no NC stack), take cov-unit-learniq
 2026-12-15T07:26:40Z ag-7 end env-officeeu-files-build thematiq#3437 queued
+2026-12-15T07:33:21Z ag-2 end cov-unit-learniq 3 test classes merged (a34fd7a); NC download blocked, playwright lanes waiting
