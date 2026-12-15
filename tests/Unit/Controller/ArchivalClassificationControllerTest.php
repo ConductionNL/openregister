@@ -62,6 +62,7 @@ use RuntimeException;
  * @uses \OCA\OpenRegister\Kernel\Contracts\ListQuery
  * @uses \OCA\OpenRegister\Service\Archival\ClassificationOverride
  * @uses \OCA\OpenRegister\Service\RecordUpdate
+ * @uses \OCA\OpenRegister\Exception\ObjectStateWriteException
  */
 class ArchivalClassificationControllerTest extends TestCase {
 

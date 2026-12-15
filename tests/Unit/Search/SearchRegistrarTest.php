@@ -43,6 +43,7 @@ use Psr\Log\LoggerInterface;
  * @uses   \OCA\OpenRegister\Search\Service\VectorizationService
  * @uses \OCA\OpenRegister\Search\SearchWiring
  * @uses \OCA\OpenRegister\Search\SearchProviderRegistrar
+ * @uses \OCA\OpenRegister\Kernel\Compat\DirectServiceAliases
  */
 final class SearchRegistrarTest extends TestCase {
 
