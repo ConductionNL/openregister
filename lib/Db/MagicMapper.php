@@ -45,6 +45,7 @@ use OCA\OpenRegister\Db\MagicMapper\DeletedFilter;
 use OCA\OpenRegister\Db\MagicMapper\EmptyTables;
 use OCA\OpenRegister\Db\MagicMapper\SqliteCatalogue;
 use OCA\OpenRegister\Db\MagicMapper\DeletedMarkerTally;
+use OCA\OpenRegister\Db\MagicMapper\DeletedScanTable;
 use OCA\OpenRegister\Db\MagicMapper\RegistryLens;
 use OCA\OpenRegister\Db\MagicMapper\DeferredChangeEvents;
 use OCA\OpenRegister\Db\MagicMapper\DeferredEventQueue;
@@ -7082,8 +7083,6 @@ class MagicMapper extends AbstractObjectMapper implements MagicMapperInterface, 
 	 * @spec openspec/specs/deletion-audit-trail/spec.md#requirement-trash-scans-pass-by-tables-without-rows
 	 */
 	private function deletedItemsAcross(array $access, DeletedFilter $filter): array {
-		$_rbac = $access['rbac'];
-		$_multitenancy = $access['multitenancy'];
 		$deletedCol = 't.' . self::METADATA_PREFIX . 'deleted';
 		$updatedCol = self::METADATA_PREFIX . 'updated';
 
@@ -7110,7 +7109,7 @@ class MagicMapper extends AbstractObjectMapper implements MagicMapperInterface, 
 					->where($qb->expr()->isNotNull($deletedCol))
 					->orderBy('t.' . $updatedCol, 'DESC');
 
-				if ($this->scopeDeletedScanToCaller(qb: $qb, table: $info, _rbac: $_rbac, _multitenancy: $_multitenancy) === false) {
+				if ($this->scopeDeletedScanToCaller(qb: $qb, scan: new DeletedScanTable(table: $info, access: $access)) === false) {
 					continue;
 				}
 
@@ -7439,10 +7438,8 @@ class MagicMapper extends AbstractObjectMapper implements MagicMapperInterface, 
 
 			try {
 				$total += $this->countDeletedInTable(
-					bareTableName: substr($fullTableName, strlen($this->getTablePrefix())),
-					table: $info,
-					filter: $filter,
-					access: ['rbac' => $_rbac, 'multitenancy' => $_multitenancy]
+					scan: new DeletedScanTable(table: $info, access: ['rbac' => $_rbac, 'multitenancy' => $_multitenancy]),
+					filter: $filter
 				);
 			} catch (\Exception $e) {
 				continue;
@@ -7485,9 +7482,7 @@ class MagicMapper extends AbstractObjectMapper implements MagicMapperInterface, 
 
 			try {
 				$markers = $this->deletedMarkersInTable(
-					bareTableName: substr($fullTableName, strlen($this->getTablePrefix())),
-					table: $info,
-					access: ['rbac' => $_rbac, 'multitenancy' => $_multitenancy]
+					scan: new DeletedScanTable(table: $info, access: ['rbac' => $_rbac, 'multitenancy' => $_multitenancy])
 				);
 			} catch (\Exception $e) {
 				continue;
@@ -7504,20 +7499,18 @@ class MagicMapper extends AbstractObjectMapper implements MagicMapperInterface, 
 	/**
 	 * The deleted markers of one magic table's rows the caller may read; none when the table cannot be narrowed.
 	 *
-	 * @param string                                $bareTableName The table without the prefix.
-	 * @param array{registerId: int, schemaId: int} $table         The table's register and schema.
-	 * @param array{rbac: bool, multitenancy: bool} $access        Whether to apply RBAC and multitenancy.
+	 * @param DeletedScanTable $scan The table, its register and schema, and the caller's access flags.
 	 *
 	 * @return list<mixed> The `_deleted` markers, one per deleted row.
 	 *
 	 * @spec openspec/specs/deletion-audit-trail/spec.md#requirement-trash-statistics-count-every-window-in-one-walk
 	 */
-	private function deletedMarkersInTable(string $bareTableName, array $table, array $access): array {
+	private function deletedMarkersInTable(DeletedScanTable $scan): array {
 		$deletedCol = 't.' . self::METADATA_PREFIX . 'deleted';
 		$qb = $this->db->getQueryBuilder();
-		$qb->select($deletedCol)->from($bareTableName, 't')->where($qb->expr()->isNotNull($deletedCol));
+		$qb->select($deletedCol)->from($scan->bareName(), 't')->where($qb->expr()->isNotNull($deletedCol));
 
-		if ($this->scopeDeletedScanToCaller(qb: $qb, table: $table, _rbac: $access['rbac'], _multitenancy: $access['multitenancy']) === false) {
+		if ($this->scopeDeletedScanToCaller(qb: $qb, scan: $scan) === false) {
 			return [];
 		}
 
@@ -7537,14 +7530,12 @@ class MagicMapper extends AbstractObjectMapper implements MagicMapperInterface, 
 	 * Without a deletion window this is a COUNT(*). With one, the markers are
 	 * read and compared exactly as the listing compares them.
 	 *
-	 * @param string                                $bareTableName The table without the prefix.
-	 * @param array{registerId: int, schemaId: int} $table         The table's register and schema.
-	 * @param DeletedFilter                         $filter        The filter.
-	 * @param array{rbac: bool, multitenancy: bool} $access        Whether to apply RBAC and the organisation boundary.
+	 * @param DeletedScanTable $scan   The table, its register and schema, and the caller's access flags.
+	 * @param DeletedFilter    $filter The filter.
 	 *
 	 * @return int The count; 0 when the table must be skipped.
 	 */
-	private function countDeletedInTable(string $bareTableName, array $table, DeletedFilter $filter, array $access): int {
+	private function countDeletedInTable(DeletedScanTable $scan, DeletedFilter $filter): int {
 		$deletedCol = 't.' . self::METADATA_PREFIX . 'deleted';
 		$qb = $this->db->getQueryBuilder();
 		// Build the COUNT expression only when counting: a marker read selects the column itself.
@@ -7555,9 +7546,9 @@ class MagicMapper extends AbstractObjectMapper implements MagicMapperInterface, 
 
 		$qb->select($selection);
 
-		$qb->from($bareTableName, 't')->where($qb->expr()->isNotNull($deletedCol));
+		$qb->from($scan->bareName(), 't')->where($qb->expr()->isNotNull($deletedCol));
 
-		if ($this->scopeDeletedScanToCaller(qb: $qb, table: $table, _rbac: $access['rbac'], _multitenancy: $access['multitenancy']) === false) {
+		if ($this->scopeDeletedScanToCaller(qb: $qb, scan: $scan) === false) {
 			return 0;
 		}
 
@@ -7585,10 +7576,8 @@ class MagicMapper extends AbstractObjectMapper implements MagicMapperInterface, 
 	 * Delegates to the list path's own access control, so the trash and the
 	 * object list cannot disagree about who sees a row.
 	 *
-	 * @param IQueryBuilder $qb The scan, already reading the table as alias `t`.
-	 * @param array{registerId: int, schemaId: int} $table The table's register and schema.
-	 * @param bool $_rbac Apply the schema's read rules.
-	 * @param bool $_multitenancy Apply the organisation boundary.
+	 * @param IQueryBuilder    $qb   The scan, already reading the table as alias `t`.
+	 * @param DeletedScanTable $scan The table's register and schema, and whether the read rules and the organisation boundary apply.
 	 *
 	 * @return bool False when the table must be skipped because its schema cannot be resolved.
 	 *
@@ -7596,12 +7585,10 @@ class MagicMapper extends AbstractObjectMapper implements MagicMapperInterface, 
 	 *
 	 * @SuppressWarnings(PHPMD.StaticAccess) OrganisationContext is a request-wide stack of organisation scopes, shared by design.
 	 */
-	private function scopeDeletedScanToCaller(
-		IQueryBuilder $qb,
-		array $table,
-		bool $_rbac,
-		bool $_multitenancy,
-	): bool {
+	private function scopeDeletedScanToCaller(IQueryBuilder $qb, DeletedScanTable $scan): bool {
+		$table         = $scan->table;
+		$_rbac         = $scan->rbac();
+		$_multitenancy = $scan->multitenancy();
 		if ($_rbac === false && OrganisationContext::multitenancy(requested: $_multitenancy) === false) {
 			return true;
 		}
