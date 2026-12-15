@@ -1435,14 +1435,7 @@ class TransitionEngine implements LifecycleTransitionInterface, LifecycleActions
 		$field = $graph->field;
 		$graph = $graph->block;
 		$data  = $object->getObject();
-		$parentValue = (string)($data[(string)($graph['parentFrom'] ?? '')] ?? '');
-
-		// No parent reference → nothing to scope the graph to.
-		if ($parentValue === '') {
-			return [];
-		}
-
-		$siblings = $this->fetchOrderedSiblings(graph: $graph, parentValue: $parentValue, register: (string)$object->getRegister());
+		$siblings = $this->graphSiblings(object: $object, graph: $graph);
 		if ($siblings === []) {
 			return [];
 		}
@@ -1472,6 +1465,28 @@ class TransitionEngine implements LifecycleTransitionInterface, LifecycleActions
 			]
 		);
 	}//end graphCandidates()
+
+	/**
+	 * The ordered siblings under the object's parent, or none when it has no parent reference.
+	 *
+	 * @param ObjectEntity         $object The transitioning object.
+	 * @param array<string, mixed> $graph  The `graph` block off the lifecycle annotation.
+	 *
+	 * @return array<int, ObjectEntity> The ordered siblings, empty when there is nothing to scope the graph to.
+	 *
+	 * @spec openspec/specs/object-lifecycle/spec.md
+	 */
+	private function graphSiblings(ObjectEntity $object, array $graph): array {
+		$data        = $object->getObject();
+		$parentValue = (string)($data[(string)($graph['parentFrom'] ?? '')] ?? '');
+
+		// No parent reference → nothing to scope the graph to.
+		if ($parentValue === '') {
+			return [];
+		}
+
+		return $this->fetchOrderedSiblings(graph: $graph, parentValue: $parentValue, register: (string)$object->getRegister());
+	}//end graphSiblings()
 
 	/**
 	 * The index of the sibling with this uuid; null for an empty or unknown uuid.
