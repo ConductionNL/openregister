@@ -6072,9 +6072,7 @@ class ImportHandler {
 	private function suffixedSeedCandidate(SeedDataObject $object): ?string {
 		$objectData = $object->data;
 		$schema = $object->schema;
-		$suffixOn = ((($schema->getConfiguration() ?? [])['objectSlugSuffix'] ?? false) === true);
-		$managed = ($this->slugHandler !== null && $this->slugHandler->isManaged(schema: $schema) === true);
-		if ($managed === false || $this->routingMapper === null || $suffixOn === false) {
+		if ($this->managesSuffixedSeedSlugs(schema: $schema) === false) {
 			return null;
 		}
 
@@ -6084,6 +6082,21 @@ class ImportHandler {
 				schema: $schema
 			);
 	}//end suffixedSeedCandidate()
+
+	/**
+	 * Whether a seed's slug in this schema may carry a suffix: the schema suffixes slugs, its slugs are
+	 * managed and objects can be looked up.
+	 *
+	 * @param Schema $schema The schema the seed is imported into.
+	 *
+	 * @return bool
+	 */
+	private function managesSuffixedSeedSlugs(Schema $schema): bool {
+		$suffixOn = ((($schema->getConfiguration() ?? [])['objectSlugSuffix'] ?? false) === true);
+		$managed = ($this->slugHandler !== null && $this->slugHandler->isManaged(schema: $schema) === true);
+
+		return $managed === true && $this->routingMapper !== null && $suffixOn === true;
+	}//end managesSuffixedSeedSlugs()
 
 	/**
 	 * The live object with this uuid in a register's schema table, whatever the caller may see.
@@ -6868,8 +6881,25 @@ class ImportHandler {
 		}
 
 		$known = ($this->seedObjectUuids[(string)$schema->getId()][$slug] ?? null);
-		if ($known !== null || $this->routingMapper === null || $object->register === null) {
+		if ($known !== null) {
 			return $known;
+		}
+
+		return $this->storedSeedReferenceUuid(object: $object, schema: $schema, slug: $slug);
+	}//end seedReferenceUuid()
+
+	/**
+	 * The uuid of a stored object a seed reference names, or null when there is no store or no such object.
+	 *
+	 * @param SeedDataObject $object The seed object holding the reference (its register is searched).
+	 * @param Schema         $schema The referenced schema.
+	 * @param string         $slug   The referenced object's slug.
+	 *
+	 * @return string|null The uuid.
+	 */
+	private function storedSeedReferenceUuid(SeedDataObject $object, Schema $schema, string $slug): ?string {
+		if ($this->routingMapper === null || $object->register === null) {
+			return null;
 		}
 
 		try {
@@ -6886,7 +6916,7 @@ class ImportHandler {
 		}
 
 		return (string)$found->getUuid();
-	}//end seedReferenceUuid()
+	}//end storedSeedReferenceUuid()
 
 	/**
 	 * The schema a seed reference points to: one imported in this run first, else the stored one.
