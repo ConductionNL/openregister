@@ -1763,34 +1763,50 @@ class AggregationRunner implements AggregationRunnerInterface, AdhocAggregationI
 		$run->groupFields = $this->resolveGroupFields(groupBy: $run->getGroupBy());
 		$run->joinConsumed = false;
 
-		$joinSpec = ($run->getJoinArg() ?? []);
-		$through = (string)($joinSpec['through'] ?? '');
-		$qualified = $this->joinQualifiedGroupFields(groupFields: $run->groupFields, through: $through);
+		$qualified = $this->joinQualifiedGroupFields(groupFields: $run->groupFields, through: (string)(($run->getJoinArg() ?? [])['through'] ?? ''));
 		if ($qualified === []) {
 			return $rows;
 		}
 
-		$onMap = $this->joinedProjectionKeyMap(joinSpec: $joinSpec, qualified: $qualified[0]);
-
-		$parentKey = (string)array_key_first($onMap);
-		$joinedRows = $this->loadJoinedRowsForProjection(
-			joinSpec: $joinSpec,
-			bypassRbac: $run->bypassRbac
-		);
-
-		foreach ($qualified as $groupField) {
-			$projection = new JoinedColumnProjection(
-				parentKey: $parentKey,
-				joinedKey: (string)$onMap[$parentKey],
-				sourceField: substr($groupField, (strlen($through) + 1)),
-				column: $groupField
-			);
+		$projections = $this->joinedColumnProjections(joinSpec: ($run->getJoinArg() ?? []), qualified: $qualified);
+		$joinedRows = $this->loadJoinedRowsForProjection(joinSpec: ($run->getJoinArg() ?? []), bypassRbac: $run->bypassRbac);
+		foreach ($projections as $projection) {
 			$rows = $projection->stamp(rows: $rows, joinedRows: $joinedRows);
 		}
 
 		$run->joinConsumed = true;
 		return $rows;
 	}//end projectJoinedGroupFields()
+
+	/**
+	 * One projection per join-qualified group field: the joined field it reads, stamped under the qualified name.
+	 *
+	 * @param array<string, mixed> $joinSpec  The join spec (`through`, `on`, ...).
+	 * @param array<int, string>   $qualified The join-qualified group fields, at least one.
+	 *
+	 * @return array<int, JoinedColumnProjection> The projections, in group-field order.
+	 *
+	 * @throws RuntimeException When the join spec has no usable key map.
+	 *
+	 * @spec openspec/specs/aggregation-api/spec.md
+	 */
+	private function joinedColumnProjections(array $joinSpec, array $qualified): array {
+		$prefix = strlen((string)($joinSpec['through'] ?? '')) + 1;
+		$onMap = $this->joinedProjectionKeyMap(joinSpec: $joinSpec, qualified: $qualified[0]);
+		$parentKey = (string)array_key_first($onMap);
+
+		$projections = [];
+		foreach ($qualified as $groupField) {
+			$projections[] = new JoinedColumnProjection(
+				parentKey: $parentKey,
+				joinedKey: (string)$onMap[$parentKey],
+				sourceField: substr($groupField, $prefix),
+				column: $groupField
+			);
+		}
+
+		return $projections;
+	}//end joinedColumnProjections()
 
 	/**
 	 * The group fields qualified by the join's `through` schema (`Through.field`).

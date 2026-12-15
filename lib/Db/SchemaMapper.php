@@ -983,7 +983,7 @@ class SchemaMapper extends QBMapper implements SchemaMapperInterface {
 			return null;
 		}
 
-		$key = self::scopedKey(kind: 'slug', identifier: $slug, ids: $ids);
+		$key = self::slugKey(slug: $slug, ids: $ids);
 		if (isset($this->memo->scoped[$key]) === true) {
 			return $this->memo->scoped[$key];
 		}
@@ -1264,7 +1264,7 @@ class SchemaMapper extends QBMapper implements SchemaMapperInterface {
 			return null;
 		}
 
-		$key = self::scopedKey(kind: 'id', identifier: $id, ids: $ids);
+		$key = self::idKey(identifier: $id, ids: $ids);
 		if (isset($this->memo->scoped[$key]) === true) {
 			return $this->memo->scoped[$key];
 		}
@@ -1291,7 +1291,7 @@ class SchemaMapper extends QBMapper implements SchemaMapperInterface {
 
 		$schema = $this->firstInIdsByArms(id: $id, ids: $ids);
 		if ($schema !== null) {
-			$this->memo->scoped[self::scopedKey(kind: 'id', identifier: $id, ids: $ids)] = $schema;
+			$this->memo->scoped[self::idKey(identifier: $id, ids: $ids)] = $schema;
 			$this->rememberPrimaryKeyHit(id: $id, schema: $schema);
 		}
 
@@ -1631,26 +1631,41 @@ class SchemaMapper extends QBMapper implements SchemaMapperInterface {
 	}//end forgetRequestLoads()
 
 	/**
-	 * The memo key of a register-scoped lookup.
+	 * The memo key of a register-scoped lookup by slug (slugs match case-insensitively).
 	 *
-	 * @param string          $kind       Which lookup: `slug` or `id`.
-	 * @param int|string      $identifier The identifier asked for.
+	 * @param string          $slug The slug asked for.
+	 * @param array<int, int> $ids  The candidate schema ids.
+	 *
+	 * @return string The key.
+	 */
+	private static function slugKey(string $slug, array $ids): string {
+		return 'slug:' . strtolower($slug) . ':' . self::idsKey(ids: $ids);
+	}//end slugKey()
+
+	/**
+	 * The memo key of a register-scoped lookup by id or uuid (kept as asked).
+	 *
+	 * @param int|string      $identifier The id or uuid asked for.
 	 * @param array<int, int> $ids        The candidate schema ids.
 	 *
 	 * @return string The key.
 	 */
-	private static function scopedKey(string $kind, string|int $identifier, array $ids): string {
+	private static function idKey(string|int $identifier, array $ids): string {
+		return 'id:' . (string)$identifier . ':' . self::idsKey(ids: $ids);
+	}//end idKey()
+
+	/**
+	 * The candidate ids of a scoped memo key, deduplicated and sorted.
+	 *
+	 * @param array<int, int> $ids The candidate schema ids.
+	 *
+	 * @return string The ids part of the key.
+	 */
+	private static function idsKey(array $ids): string {
 		$ids = array_values(array_unique($ids));
 		sort($ids);
-
-		// Slugs match case-insensitively; an id or uuid is kept as asked.
-		$identifier = (string)$identifier;
-		if ($kind === 'slug') {
-			$identifier = strtolower($identifier);
-		}
-
-		return $kind . ':' . $identifier . ':' . implode(',', $ids);
-	}//end scopedKey()
+		return implode(',', $ids);
+	}//end idsKey()
 
 	/**
 	 * Finds multiple schemas by id
