@@ -28,7 +28,10 @@ use OCP\AppFramework\Db\Entity;
 /**
  * Every public method of FlowRunMapper. Callers depend on this interface, not on the class.
  */
-interface FlowRunMapperInterface extends FlowRunWorkQueueInterface, FlowRunRetentionInterface, FlowRunActivityInterface, FlowRunProgressWindowInterface, FlowRunActiveRunsInterface, FlowRunSubjectHistoryInterface {
+interface FlowRunMapperInterface extends
+	FlowRunWorkQueueInterface, FlowRunRetentionInterface, FlowRunActivityInterface,
+	FlowRunProgressWindowInterface, FlowRunActiveRunsInterface, FlowRunSubjectHistoryInterface
+{
 
 	/**
 	 * The columns a list of runs reads: all but the working state.
