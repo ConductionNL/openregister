@@ -50,3 +50,7 @@
 2026-12-15T19:37:34Z jc-7 end unit-lane-u12-interfacing released untouched (run at ~40 min; picks are public multi-caller APIs: SchemaMapper::findAll 8p, RenderObject::renderEntity 12p, FileService::addFile 10p, or TransitionEngine ctor 5p needing a Services bundle; too large for the time left)
 2026-12-15T19:37:53Z jc-7 end unit-lane-u12-interfacing released again untouched: TransitionEngine ctor (5p) would mean folding permissionHandler/stringTypes into a bundle across ~12 test files plus DI, more than this run had left; next picker run can take it
 2026-12-15T19:44:11Z jc-4 start
+2026-12-15T19:54:02Z jc-5 start
+2026-12-15T19:57:41Z jc-6 start
+2026-12-15T20:05:08Z jc-7 start
+2026-12-15T20:06:28Z jc-3 end cov-pw-portaliq portaliq#4624-4628 merged to feature/test-coverage, 11 scenarios tagged, mutation-checked
