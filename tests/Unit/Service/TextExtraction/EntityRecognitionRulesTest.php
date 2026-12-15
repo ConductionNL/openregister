@@ -19,6 +19,7 @@ use OCA\OpenRegister\Kernel\Contracts\Files\RedactionSettingsInterface;
 use OCA\OpenRegister\Service\Anonymisation\OfficialsDirectory;
 use OCA\OpenRegister\Service\Anonymisation\PersonRegisterMatcher;
 use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 
 /**
@@ -26,6 +27,7 @@ use PHPUnit\Framework\TestCase;
  */
 #[CoversClass(EntityRecognitionRules::class)]
 #[CoversClass(EntityRecognitionPeople::class)]
+#[UsesClass(JurisdictionPatternSets::class)]
 final class EntityRecognitionRulesTest extends TestCase {
 
 	public function testTheDefaultsAreTheOldOptionalDefaults(): void {

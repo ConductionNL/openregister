@@ -291,7 +291,7 @@ class FillCalendarTimeZones implements IRepairStep {
 	private function warnUnfilled(ObjectEntity $calendar, Throwable $failure): void {
 		$this->logger->warning(
 			'[FillCalendarTimeZones] Working calendar not given a time zone: ' . $failure->getMessage(),
-			['calendar' => $calendar->getUuid(), 'slug' => ($calendar->getObject()['slug'] ?? null)]
+			['calendar' => $calendar->getUuid(), 'register' => $calendar->getRegister(), 'schema' => $calendar->getSchema()]
 		);
 	}//end warnUnfilled()
 }//end class

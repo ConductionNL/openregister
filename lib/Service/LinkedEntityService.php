@@ -464,7 +464,7 @@ class LinkedEntityService implements LinkedEntityServiceInterface {
 	 */
 	private function readableObjects(Schema $schema, array $objects, LinkedEntityLookup $lookup): array {
 		$readable = [];
-		foreach ($this->groupByRegister(objects: $objects) as $rows) {
+		foreach ($this->bucketRowsByRegister(objects: $objects) as $rows) {
 			array_push($readable, ...$this->readableRows(schema: $schema, rows: $rows));
 		}
 
@@ -486,14 +486,14 @@ class LinkedEntityService implements LinkedEntityServiceInterface {
 	 *
 	 * @return array<int, ObjectEntity[]> Register id to its rows
 	 */
-	private function groupByRegister(array $objects): array {
+	private function bucketRowsByRegister(array $objects): array {
 		$byRegister = [];
 		foreach ($objects as $object) {
 			$byRegister[(int)$object->getRegister()][] = $object;
 		}
 
 		return $byRegister;
-	}//end groupByRegister()
+	}//end bucketRowsByRegister()
 
 	/**
 	 * The rows of one register the caller may read, in their original order.
