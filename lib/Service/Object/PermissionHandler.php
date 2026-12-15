@@ -2106,34 +2106,41 @@ class PermissionHandler implements PermissionHandlerInterface, ObjectAccessInter
 	 * @spec openspec/specs/rbac-scopes/spec.md
 	 */
 	private function logRefusal(PermissionCheck $check): void {
-		$authorization = $check->authorization;
-		$action = $check->action;
-		$userId = $check->userId;
-		$userGroups = $check->userGroups;
-		$schema = $check->schema;
-		$object = $check->object;
-		$rule = null;
-		$reason = 'no authorization block names this verb';
-		if (is_array($authorization) === true && isset($authorization[$action]) === true) {
-			$rule = $authorization[$action];
-			$reason = 'the rule for this verb does not name this caller';
-		}
+		[$rule, $reason] = self::refusalRule(check: $check);
 
 		$this->data->logger->info(
 			message: '[PermissionHandler] Action refused; the rule that decided it is named below',
 			context: [
 				'file' => __FILE__,
 				'line' => __LINE__,
-				'schemaId' => $schema->getId(),
-				'objectUuid' => $object?->getUuid(),
-				'action' => $action,
-				'userId' => $userId,
-				'principals' => $userGroups,
+				'schemaId' => $check->schema->getId(),
+				'objectUuid' => $check->object?->getUuid(),
+				'action' => $check->action,
+				'userId' => $check->userId,
+				'principals' => $check->userGroups,
 				'rule' => $rule,
 				'reason' => $reason,
 			]
 		);
 	}//end logRefusal()
+
+	/**
+	 * The rule a refusal names, and why: the verb's entry list, or null when no block names the verb.
+	 *
+	 * @param PermissionCheck $check The refused check: its cascaded block and verb.
+	 *
+	 * @return array{0: mixed, 1: string} The rule (or null) and the reason.
+	 *
+	 * @spec openspec/specs/rbac-scopes/spec.md
+	 */
+	private static function refusalRule(PermissionCheck $check): array {
+		$authorization = $check->authorization;
+		if (is_array($authorization) === true && isset($authorization[$check->action]) === true) {
+			return [$authorization[$check->action], 'the rule for this verb does not name this caller'];
+		}
+
+		return [null, 'no authorization block names this verb'];
+	}//end refusalRule()
 
 	/**
 	 * The deny rule that is allowed to change this answer, or null.
