@@ -177,8 +177,24 @@ Top fan-in now: `ObjectOperationsInterface.php` 325 (calls through typed
 properties resolve to the interface that declares the method),
 `SchemaMapperInterface.php` 235, `ListQuery.php` 180, `ObjectRef.php` 179.
 
-Next: land the unit counting (signature-to-brace lines, file-level units, `??`
-as a branch) as the default with tests, then recompute
-`rating-calibration.json`; interfacing caps; `match` arms; Vue duplication
-scope (script only); whole Vue component and JS module-level code as units;
-the rating interpolation itself.
+**Landed (15 Dec, cc-8): unit counting.** `ScanUnitReader` (PHP only:
+signature-to-brace unit lines, file-level code as one unit, `??` / `??=` as a
+decision point) is the reader of `build_report`; the unit ratchet keeps the
+plain `UnitReader`, so `unit-baseline.json` stays comparable. Tests:
+`test_scan_unit_reader.py`. `rating-calibration.json` recomputed.
+
+Fitted model on `c14c238` (`report`, lizard 1.24.3, jscpd 4.0.5):
+
+| property | scan | before the fit | fitted | residual |
+|---|---|---|---|---|
+| duplication | 5.4 | 4.98 | 4.98 | -0.42 (open: Vue scope) |
+| unit size | 4.4 | 5.05 | 4.50 | +0.10 |
+| unit complexity | 4.9 | 5.27 | 4.94 | +0.04 |
+| unit interfacing | 4.5 | 4.98 | 5.10 | +0.60 (open) |
+| module coupling | 4.4 | 5.03 | 4.19 | -0.21 |
+| maintainability (p = 1 / -1) | 4.2 | 4.58 / 4.50 | 4.31 / 4.24 | +0.11 / +0.04 |
+
+Next: interfacing (caps, or a parameter count not yet found); Vue duplication
+scope (script only) for the duplication residual; `match` arms; whole Vue
+component and JS module-level code as units; then steps 5 (worst units on
+current main) and 6 (port to the fleet gate).

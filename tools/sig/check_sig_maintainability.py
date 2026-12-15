@@ -485,6 +485,34 @@ class UnitReader:
         return out
 
 
+
+class ScanUnitReader(UnitReader):
+    """UnitReader with the PHP unit counting of the external maintainability scan,
+    as fitted on the reference snapshot (tools/sig/estimator-fit-2026-12.md):
+      * a unit's size is every line from its signature to its closing brace
+        (blank and comment lines inside the body included), not lizard's code lines;
+      * the file's code outside every unit is one more unit, named "<file>",
+        McCabe 1, no parameters (the scan lists appinfo/routes.php and interface
+        files as units);
+      * each `??` or `??=` is one more decision point (lizard counts none; McCabe
+        counts a short-circuit operator).
+    The unit ratchet keeps the plain UnitReader, so its baseline stays comparable."""
+
+    def units(self, rel, lang, code):
+        base = super().units(rel, lang, code)
+        if lang != "php":
+            return base
+        lines = code.split("\n")
+        out = []
+        for u in base:
+            body = "\n".join(lines[u["start"] - 1:u["end"]])
+            out.append(dict(u, nloc=u["end"] - u["start"] + 1, ccn=u["ccn"] + body.count("??")))
+        rest = len(code_lines(code, lang)) - sum(u["nloc"] for u in base)
+        if rest > 0:
+            out.append({"file": rel, "lang": lang, "name": "<file>", "start": 1, "end": len(lines),
+                        "nloc": rest, "ccn": 1, "params": 0})
+        return out
+
 def read_text(path):
     with open(path, encoding="utf-8", errors="replace") as fh:
         return fh.read()
@@ -1101,12 +1129,12 @@ def structure(app, files, deps, prof=PROFILES[DEFAULT_PROFILE], fan_in=None):
 
 def build_report(app, lizard, jscpd, profile_name=DEFAULT_PROFILE, reader=None):
     """The risk profile of one app. `jscpd` None skips the jscpd cross-check
-    (duplication_jscpd is then None); `reader` replaces the plain UnitReader,
-    for a caller that caches units."""
+    (duplication_jscpd is then None); `reader` replaces the ScanUnitReader,
+    for a caller that caches units or counts differently."""
     prof = PROFILES[profile_name]
     scope = Scope(app)
     files = production_files(app, scope)
-    reader = reader or UnitReader(lizard)
+    reader = reader or ScanUnitReader(lizard)
     units = []
     for rel, lang in sorted(files.items()):
         units.extend(reader.units(rel, lang, read_text(os.path.join(app, rel))))
