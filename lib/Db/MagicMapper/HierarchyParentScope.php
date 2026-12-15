@@ -33,6 +33,8 @@ namespace OCA\OpenRegister\Db\MagicMapper;
  * @license   EUPL-1.2 https://joinup.ec.europa.eu/collection/eupl/eupl-text-eupl-12
  * @version   GIT: <git_id>
  * @link      https://www.OpenRegister.app
+ *
+ * @spec openspec/changes/records-tree-view/specs/saved-search-views/spec.md#requirement-a-record-under-an-unreadable-parent-stays-visible
  */
 final class HierarchyParentScope
 {
@@ -53,6 +55,8 @@ final class HierarchyParentScope
 	 * The table as the filtered-query builder reads it.
 	 *
 	 * @return MagicReadTable
+	 *
+	 * @spec openspec/changes/records-tree-view/specs/saved-search-views/spec.md#requirement-a-record-under-an-unreadable-parent-stays-visible
 	 */
 	public function readTable(): MagicReadTable {
 		return new MagicReadTable(

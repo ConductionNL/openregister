@@ -954,12 +954,10 @@ class MagicSearchHandler {
 	 * @return array<int, string> The hidden parent uuids.
 	 */
 	private function hiddenParentsOf(HierarchyParentScope $scope, array $query): array {
-		$column = $scope->column;
-		$table  = $scope->readTable();
-		$named  = $this->buildFilteredQuery(query: $query, table: $table);
-		$named->select($named->createFunction($column . ' AS parent_uuid'))
-			->andWhere($named->expr()->isNotNull($named->createFunction($column)))
-			->groupBy($named->createFunction($column));
+		$named = $this->buildFilteredQuery(query: $query, table: $scope->readTable());
+		$named->select($named->createFunction($scope->column . ' AS parent_uuid'))
+			->andWhere($named->expr()->isNotNull($named->createFunction($scope->column)))
+			->groupBy($named->createFunction($scope->column));
 		$referenced = self::uuidSet(result: $named->executeQuery(), column: 'parent_uuid');
 		if ($referenced === []) {
 			return [];
@@ -967,7 +965,7 @@ class MagicSearchHandler {
 
 		$readable = $this->readableAmong(
 			uuids: array_map('strval', array_keys($referenced)),
-			scoped: fn (): IQueryBuilder => $this->buildFilteredQuery(query: $query, table: $table)
+			scoped: fn (): IQueryBuilder => $this->buildFilteredQuery(query: $query, table: $scope->readTable())
 		);
 
 		return array_values(array_map('strval', array_keys(array_diff_key($referenced, $readable))));
