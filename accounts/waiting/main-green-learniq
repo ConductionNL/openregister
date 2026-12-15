@@ -1,1 +1,1 @@
-2026-12-15T21:39:51Z waiting on merge of learniq#3424-#3429 (re-VERIFIED after main merge) #3420 #3448 (psalm, needs VERIFIED); then phpmd (259 findings) and Hydra gates remain
+2026-12-15T21:45:51Z waiting on merges of learniq#3448 #3449 and #3420 #3422 #3424-#3429, then a main code-quality run (phpmd and Hydra Gates reds not yet worked)
