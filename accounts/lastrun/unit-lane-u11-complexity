@@ -1,1 +1,1 @@
-2026-12-15T20:35:21Z ag-7 PR 16142 merged to feature/refactoring: ObjectsController foundForShow/upsertPreconditionRefusal below McCabe 5
+2026-12-15T20:39:14Z cb-8 PR 16146 merged to feature/refactoring: ObjectsController 9->2 units above McCabe 5 (lock/breakLock left)

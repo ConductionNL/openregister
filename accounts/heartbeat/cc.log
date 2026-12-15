@@ -1471,6 +1471,7 @@
 2026-12-15T19:56:39Z cc-4 end main-green-decidiq waiting on merges
 2026-12-15T20:07:05Z cc-4 end cov-pw-shillinq-2 shillinq#3958 merged, 5 tests
 2026-12-15T20:09:45Z cc-6 start
+2026-12-15T20:36:34Z cc-6 end cov-pw-decidiq 32 e2e tests on decidiq feature/test-coverage (9d17cd4)
 2026-12-15T20:12:34Z cc-3 end cov-pw-pipelinq-3 1 scenario, pipelinq#5281 merged
 2026-12-15T20:15:15Z cc-5 end cov-pw-shillinq no PR: compares-periods already covered; from-list-to-detail blocked by app gap (detail page lacks declarations/lines tables)
 2026-12-15T20:16:52Z cc-7 start
@@ -1481,3 +1482,23 @@
 2026-12-15T20:27:31Z cc-7 end unit-lane-u03-complexity openregister#16137 merged (shownObject 8 -> 4)
 2026-12-15T20:34:45Z cc-1 start
 2026-12-15T20:35:31Z cc-1 end main-green-portaliq waiting on open PRs, no completed main run to read
+2026-12-15T20:46:13Z cc-1 end cov-newman-6 portaliq-api-guardian collection merged into feature/test-coverage
+2026-12-15T20:41:46Z cc-2 start
+2026-12-15T20:55:51Z cc-2 end cov-newman-2 msproject+board import flows merged into planninq feature/test-coverage
+2026-12-15T20:48:52Z cc-3 start
+2026-12-15T20:49:12Z cc-3 end main-green-keepiq waiting on #2259 / queued main run
+2026-12-15T20:50:34Z cc-8 end modularity-builder-b5 Y70 1/2 PR 16157 merged
+2026-12-15T20:51:29Z cc-3 idle after main-green-keepiq (only coverage lanes left; week 80%, stopped to save budget)
+2026-12-15T20:52:06Z cc-8 end unit-lane-u15-frontend no PR (stale picker baseline, frontend size axis exhausted)
+2026-12-15T20:55:41Z cc-4 start
+2026-12-15T21:04:10Z cc-4 end cov-pw-dossiq-3 dossiq#9996 merged (my-work assigned cases)
+2026-12-15T20:56:48Z cc-8 end unit-lane-u04-interfacing PR 16160 merged
+2026-12-15T21:00:13Z cc-8 end modularity-builder-b4 Y73 1/2 PR 16161 merged
+2026-12-15T21:03:07Z cc-5 fix-hex-fade finished (design-system#1522 merged)
+2026-12-15T21:02:51Z cc-5 start
+2026-12-15T21:03:38Z cc-5 end env-green-launchpad-php done, nothing to fix (PHP static analysis green on main dbd4f104)
+2026-12-15T21:03:59Z cc-8 end modularity-builder-b1 Y74 1/2 PR 16162 merged
+2026-12-15T21:06:36Z cc-4 end cov-pw-dossiq-3 dossiq#9996 and #9997 merged
+2026-12-15T21:07:06Z cc-8 end modularity-builder-b2 Y75 1/2 PR 16163 merged; run done (4 PRs merged: 16157 16160 16161 16162 16163)
+2026-12-15T21:10:00Z cc-6 start
+2026-12-15T21:10:26Z cc-6 released main-green-thematiq (thematiq repo outside this session's GitHub scope; lease dropped, lane untouched)

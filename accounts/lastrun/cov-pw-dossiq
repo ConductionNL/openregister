@@ -1,1 +1,1 @@
-2026-12-15T15:27:38Z cb-4 cov-pw-dossiq: +2 portal-contribution scenarios (dossiq#9989 merged into feature/test-coverage, mutation-checked); findings in app-lanes/log/cov-pw-dossiq.md
+2026-12-15T20:59:57Z jc-2 fixed 2 stale dossiq specs (#9994, #9995 merged); triage of ~13 more reds in app-lanes/log/cov-pw-dossiq.md
