@@ -1,1 +1,1 @@
-2026-12-15T06:54:50Z cc-8 buildiq#2454 (Newman store-unconfigured), wizard-401 lead closed
+2026-12-15T09:27:33Z cc-6 buildiq#2458 (phpmd ExcessiveClassComplexity x3, new); other reds (format, PHPUnit XLS fatal, Newman, e2e seed, hydra) already have open PRs awaiting merge
