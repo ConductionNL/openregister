@@ -1,1 +1,1 @@
-2026-12-15T02:46:37Z cb-2 1 scenario covered (versioniq PR 1077 merged into feature/test-coverage); most remaining pat/release specs need the forge fixture (docker), not available in sandbox
+2026-12-15T16:51:53Z cb-1 versioniq gate-19 uncovered 203 -> 198 (48.7 -> 50.0%): 5 spec tags merged into feature/test-coverage, plus a new mutation-checked UI test (clear artifact cache) and the offline-badge annotation. Remaining annotated-but-untagged ones already count. jobs.spec default-level tests time out in beforeEach on sqlite.

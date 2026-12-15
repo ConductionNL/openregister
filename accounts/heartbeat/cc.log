@@ -1375,5 +1375,9 @@
 2026-12-15T16:34:57Z cc-1 start
 2026-12-15T16:35:46Z cc-1 end dossiq-d1 scope empty
 2026-12-15T16:35:58Z cc-1 idle (dossiq-d1/n1, live, or-n1, ovf, movie rechecked empty by cb within the last 15 min; cov-pw-thematiq stack build not started)
+2026-12-15T16:43:42Z cc-8 end merge-c VERIFIED learniq#3437-#3439
 2026-12-15T16:41:57Z cc-2 start
 2026-12-15T16:53:27Z cc-2 end cov-newman-1 2 PRs merged, 38 newman depth requests, floor 1286
+2026-12-15T16:47:32Z cc-8 end unit-lane-u05-frontend #16055 merged to feature/refactoring
+2026-12-15T16:48:48Z cc-3 start
+2026-12-15T16:51:14Z cc-8 end unit-lane-u06-size-service #16057 merged to feature/refactoring

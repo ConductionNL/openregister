@@ -1,1 +1,1 @@
-2026-12-15T14:46:15Z ag-8 recheck: decidiq#3030-#3047 and .github#1074 still open, main still e94e9c31 (last run 49453470897 failure); remaining red phpmd ruleset decision + Newman budget
+2026-12-15T16:46:54Z open fix PRs #3030-#3047 awaiting merge; phpmd and Newman budget need a decision
