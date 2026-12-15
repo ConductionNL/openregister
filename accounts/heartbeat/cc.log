@@ -1216,3 +1216,4 @@
 2026-12-15T11:43:19Z cc-2 end live-n1 released untouched
 2026-12-15T11:49:06Z cc-3 start
 2026-12-15T11:49:38Z cc-3 end main-green-portaliq waiting on runners/PR merges
+2026-12-15T11:49:48Z cc-3 idle (main-green-portaliq waits on runners/merges; remaining free lanes report nothing codeable; cov lanes need absent Nextcloud stack)
