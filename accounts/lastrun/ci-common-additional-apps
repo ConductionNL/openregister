@@ -1,1 +1,1 @@
-2026-12-14T18:25:54Z cc-8 .github#1061 live; keepiq post-fix dispatch red on [budget] only, runner 1.5x slower overall so inconclusive; waits on pipelinq dispatch
+2026-12-14T20:33:18Z cb-7 FINISHED: cache fix confirmed on pipelinq 49328432218 (core cloud/user 321 -> 114-116 ms); remaining reds are pipelinq route/bootstrap cost (main-green-pipelinq) and cause 3

@@ -1,1 +1,1 @@
-2026-12-14T17:05:27Z cb-5 waiting env-thematiq-hex-close (design branch unmerged)
+2026-12-14T23:45:59Z cb-8 launchpad's own dialogs checked: all 31 use CnDialog (CnDialogHeader .cn-dialog-header__close / NcDialog .modal-container__close), none draws its own close button (TitleConfigureWindow is a non-modal popover with Cancel/Apply only); thematiq#3420 (merged) covers them; nothing left to build, render is the coordinator's

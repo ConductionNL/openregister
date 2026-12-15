@@ -95,3 +95,6 @@ Main 3375147: full code-quality run 49339217594 still queued (runner backlog), s
 ## 2026-12-14T18:51:02Z cc-3 (main-green-portaliq)
 - check:schema-l10n 120 uncovered -> 0: en identity + nl translation in l10n/source, l10n:build; portaliq#4564 (MERGE PLEASE). check:l10n-js and check:backend-l10n pass.
 - Still unread: phpstan, psalm, phpmd, PHPUnit, vitest, Hydra gates (portaliq-specific). Latest main runs 49360190898/49360131505 were cancelled.
+- 2026-12-14T20:52:41Z cc-3: portaliq#4564 CI: PHP Quality (phpmd) red on existing lib/ code (CouplingBetweenObjects, CyclomaticComplexity, NPath, StaticAccess in lib/Contribution/*, NotificationDispatchJob), not in the diff. Next run: fix phpmd in its own PR.
+- 2026-12-15T00:17:06Z cc-3: portaliq main-green remaining Hydra gates (seen on #4564): gate-1 (5 @copyright), 7, 26, 40, 46, 49, 51 (307 schema titles), 58, 60, 119; plus phpmd (lib/Contribution). All app-specific; none in #4564.
+- 2026-12-15T00:19:58Z cc-3: portaliq main Frontend Build RED: VueCompilerError parse error in src/site/components/chrome/HeaderTools.vue (3:8, expected ","). Highest priority next run, before phpmd/hydra gates.

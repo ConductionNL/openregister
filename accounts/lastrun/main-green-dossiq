@@ -1,1 +1,1 @@
-2026-12-14T18:57:16Z cc-4 dossiq: schema-l10n green; debt-ratchet red (4 counters, see ci-baseline/COMMON.md); no PR; lane still open
+2026-12-14T23:49:12Z cc-7 dossiq#9973 phpunit.skips 9->8 MERGE PLEASE; baseline stale since c5d87245, +1 skip needs a decision

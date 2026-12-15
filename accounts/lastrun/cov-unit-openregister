@@ -1,1 +1,1 @@
-2026-12-14T18:32:20Z cb-3 openregister#15940 #15943 + Service PR merged to feature/test-coverage: risky tests Db 223->1, Controller 267->7, Service Object/Flow 276/140->13; 2 stale Verwerkingsactiviteit tests repaired
+2026-12-14T23:47:20Z cc-2 stopped early: composer vendor built via bin/composer-cloud.sh (36s) on feature/test-coverage clone; unreferenced-lib-class scan too slow in python regex, use rg -l per basename or a word set; no pcov in sandbox, so pick files by tests-never-mention-class and verify by mutation. no tests written

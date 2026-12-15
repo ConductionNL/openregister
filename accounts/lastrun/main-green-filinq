@@ -1,1 +1,1 @@
-2026-12-14T19:03:45Z cc-8 filinq#2874 phpcs, #2875 phpunit risky, #2876-#2878 hydra gates 1/60/51/54; open: phpmd 97, gates 7/57/106
+2026-12-14T23:48:04Z cb-8 filinq#2885 Playwright flow-operations password-confirm (8 tests) MERGE PLEASE; left Playwright 4 UI + suite timeout, Newman reach-read /final 404, phpmd design call

@@ -1,0 +1,1 @@
+2026-12-15T00:24:18Z cc-7: root cause per-app unformatted code under prettier --check, fixed by per-app format PRs; confirmed by dispatch on decidiq, larpinq, opencatalogi main (Frontend Check (format) success); Status fixed in accounts/ci-baseline/COMMON.md. Lane finished.

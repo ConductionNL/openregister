@@ -1,1 +1,1 @@
-2026-12-14T18:04:47Z cc-8 integriq#4841 made mergeable (main merged in, format+eslint clean); #4847 VERIFIED earlier, blocked on checks; phpmd 76 left
+2026-12-14T22:39:09Z cb-8 integriq#4853 (html5/pdepend advisories) #4854 (phpmd -4) MERGE PLEASE; #4847 brought up to main; psl needs PHP 8.4 (QUESTION)

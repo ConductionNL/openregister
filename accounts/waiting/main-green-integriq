@@ -1,1 +1,1 @@
-2026-12-14T18:04:47Z waits on merge of integriq#4841 #4847 #4852; then phpmd's 76 findings need a design call
+2026-12-14T22:39:09Z waiting on integriq#4847 (main merged in, 38308ab) #4853 (composer audit) #4854 (phpmd 79->75) and the psl QUESTION; left: phpmd 47 StaticAccess + complexity, PHPUnit, Playwright, Newman, Hydra

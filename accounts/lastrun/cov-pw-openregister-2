@@ -1,1 +1,1 @@
-2026-12-14T17:52:29Z cc-2 PR openregister#15935 merged to feature/test-coverage: flow-tasks::a-task-page mutation-checked (a-titleless-task-still-displays not UI-reachable: user-task step refuses publish without a title); MariaDB stack recipe in app-lanes/log/cov-pw-openregister.md
+2026-12-14T23:27:03Z cc-6 openregister#15953 #15954 #15955 #15956 merged into feature/test-coverage: 5 flow-tasks scenarios, mutation-checked

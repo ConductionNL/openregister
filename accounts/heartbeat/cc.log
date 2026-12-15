@@ -787,3 +787,143 @@
 2026-12-14T19:09:57Z cc-6 start
 2026-12-14T19:11:32Z cc-6 end main-green-planninq planninq#1638 stub drift fix
 2026-12-14T19:10:51Z cc-8 end main-green-hermiq hermiq#2391 SearchOptions fix; 4 unit failures left
+2026-12-14T19:16:58Z cc-7 start
+2026-12-14T19:24:00Z cc-8 start
+2026-12-14T19:34:59Z cc-1 start
+2026-12-14T19:51:37Z cc-1 end main-green-portaliq portaliq#4565 static analysis fixed; run ends (budget fine, tool access to other fleet repos limited)
+2026-12-14T19:38:59Z cc-7 end merge-b verified 10 PRs, keepiq#2242 phpcs fix
+2026-12-14T19:41:57Z cc-2 start
+2026-12-14T20:09:54Z cc-2 end cov-newman-1 2 newman collections merged (#15948 #15950)
+2026-12-14T19:47:02Z cc-7 end main-green-stackiq stackiq#2737 psalm 793->4
+2026-12-14T19:48:54Z cc-3 start
+2026-12-14T19:50:19Z cc-3 end main-green-planninq planninq#1639 npm audit fix (critical cross-spawn) MERGE PLEASE; eslint+phpmd already fixed on main; left: Hydra, PHPUnit, newman
+2026-12-14T19:50:56Z cc-7 end main-green-hermiq hermiq#2392 psalm+phpstan
+2026-12-14T19:50:56Z cc-3 end main-green-decidiq triage only: open PRs #3030 l10n, #3032 phpcs, #3033 psalm cover those jobs; unclaimed and large: phpmd (hundreds of CouplingBetweenObjects/StaticAccess hits across lib/Controller, lib/Flow), eslint (~30 files in src/components), format, Hydra gates, PHPUnit, Newman; no code changed
+2026-12-14T19:52:06Z cc-1 start main-green-keepiq
+2026-12-14T19:59:15Z cc-1 end main-green-keepiq keepiq#2243 npm critical fixed; run ends
+2026-12-14T19:54:31Z cc-7 end main-green-buildiq verified #2439 #2438; run end (merge-b 10 verified, stackiq#2737, hermiq#2392)
+2026-12-14T19:55:52Z cc-4 start
+2026-12-14T19:56:46Z cc-4 end main-green-learniq triaged PHPUnit failures, no code fix
+2026-12-14T20:02:56Z cc-5 start
+2026-12-14T20:03:30Z cc-8 end ci-common-frontend-checks opencatalogi#3740 filinq#2879 launchpad#4370 (MERGE PLEASE); format green on decidiq+larpinq main
+2026-12-14T20:09:56Z cc-6 start
+2026-12-14T20:10:40Z cc-6 end main-green-integriq waiting on #4847 and queued main run
+2026-12-14T20:17:01Z cc-7 start
+2026-12-14T20:02:56Z cc-5 start
+2026-12-14T20:22:44Z cc-5 end main-green-thematiq thematiq#3411 psalm fix
+2026-12-14T20:23:55Z cc-8 start
+2026-12-14T20:34:49Z cc-1 start
+2026-12-14T20:36:36Z cc-1 end main-green-shillinq PR shillinq#3930 phpunit xsd fixture
+2026-12-14T20:41:29Z cc-8 end main-green-dossiq dossiq#9968 #9970 opened (phpmd+psalm ratchet under baseline)
+2026-12-14T20:41:54Z cc-2 start
+2026-12-14T20:43:25Z cc-2 end env-officeeu-polish-r1 partial item 4 pushed (80dfeb9); item 5 open
+2026-12-14T20:45:16Z cc-7 end merge-c VERIFIED 14 PRs; main merged into buildiq#2444 and shillinq#3928
+2026-12-14T20:45:57Z cc-7 end merge-a nothing new since 20:24Z
+2026-12-14T20:49:00Z cc-7 end main-green-decidiq PR #3034 MERGE PLEASE
+2026-12-14T20:46:52Z cc-8 end env-portal-header-lockup portaliq#4566 MERGE PLEASE (finished)
+2026-12-14T20:48:00Z cc-8 end env-portal-tickets-r3 scoped (PtRequest is a wizard; render needed), waiting
+2026-12-14T20:48:48Z cc-3 start
+2026-12-14T20:50:26Z cc-3 end cov-unit-openregister no tests added (no pcov, nothing unreferenced)
+2026-12-14T20:50:26Z cc-3 idle (remaining lanes need other repos out of scope or are waiting)
+2026-12-14T20:53:28Z cc-8 end main-green-portaliq portaliq#4567 + PHPUnit intake-draft cluster read (17 reds, lead in COMMON.md)
+2026-12-14T20:55:47Z cc-4 start
+2026-12-14T20:55:29Z cc-8 end main-green-portaliq #4567 #4568 MERGE PLEASE (PHPUnit green locally)
+2026-12-14T20:57:54Z cc-4 end main-green-humaniq humaniq#1556 MERGE PLEASE (Newman seed + networkidle); Hydra/Playwright reds noted
+2026-12-14T20:58:33Z cc-4 end main-green-larpinq triage notes only (Playwright/Newman/Hydra need stack or decisions)
+2026-12-14T20:59:00Z cc-8 end main-green-pipelinq pipelinq#5238
+2026-12-14T20:59:00Z cc-8 run end (4 lanes: main-green-dossiq, env-portal-header-lockup finished, env-portal-tickets-r3 scoped, main-green-portaliq, main-green-pipelinq)
+2026-12-14T21:02:54Z cc-5 start
+2026-12-14T21:09:52Z cc-6 start
+2026-12-14T21:17:48Z cc-6 end main-green-keepiq keepiq#2244 format fix
+2026-12-14T21:17:03Z cc-7 start
+2026-12-14T21:17:57Z cc-7 end merge-c VERIFIED decidiq#3034
+2026-12-14T21:18:09Z cc-7 start
+2026-12-14T21:18:55Z cc-7 end merge-a VERIFIED openregister#15952
+2026-12-14T21:19:07Z cc-7 start
+2026-12-14T21:23:59Z cc-8 start
+2026-12-14T21:26:49Z cc-7 end env-launchpad-cloud-r1 launchpad#4374 (item 3/e)
+2026-12-14T21:27:08Z cc-7 start
+2026-12-14T21:31:10Z cc-7 end env-launchpad-cloud-r1 #4374 #4375, waiting
+2026-12-14T21:31:19Z cc-7 start
+2026-12-14T21:33:01Z cc-7 end main-green-hermiq hermiq#2395
+2026-12-14T21:33:17Z cc-7 start
+2026-12-14T21:33:28Z cc-7 lost race main-green-thematiq (cb-1 lease restored)
+2026-12-14T21:33:42Z cc-7 start
+2026-12-14T21:34:10Z cc-8 end main-green-buildiq PRs #2447 #2448 #2449 (Newman orphan, Playwright seed floor, Hydra 46/58)
+2026-12-14T21:34:22Z cc-8 start
+2026-12-14T21:35:04Z cc-1 start
+2026-12-14T21:35:52Z cc-1 end main-green-stackiq no fix this run, red jobs mapped (psalm/phpcs/phpmd 124/format/newman), see lastrun
+2026-12-14T21:35:33Z cc-7 end main-green-versioniq versioniq#1066
+2026-12-14T21:41:58Z cc-2 start
+2026-12-14T21:49:41Z cc-2 end main-green-humaniq humaniq#1557 hydra gates 46/51/60
+2026-12-14T21:48:44Z cc-3 start
+2026-12-14T22:01:47Z cc-3 end main-green-pipelinq pipelinq#5239 (Berichtenbox psalm suppression, MenuStructureTest, openapi quote routes; PHPUnit 11539 green locally) MERGE PLEASE; with #5233-5238 left: phpmd structural, Newman/Playwright/Hydra
+2026-12-14T21:50:03Z cc-8 end main-green-shillinq PR shillinq#3931 (Hydra 14/46/102)
+2026-12-14T21:55:54Z cc-4 start
+2026-12-14T21:56:43Z cc-4 end main-green-keepiq no new code, waiting on CI of #2242-#2244
+2026-12-14T22:04:14Z cc-5 start
+2026-12-14T22:06:01Z cc-5 end main-green-learniq learniq main-red triage: format/phpcs/phpstan/psalm/phpmd already have PRs 3415-3423 (no duplicate made); open: PHPUnit (tests vs other apps' APIs: RegisterFlowNodesEvent ctor, integriq event private answer(), unknown named params, ObjectEntity::hydrate null), Hydra Gates, Newman, Playwright
+2026-12-14T22:09:47Z cc-6 start
+2026-12-14T22:10:35Z cc-6 end main-green-buildiq all red jobs covered by open PRs, waiting on merges
+2026-12-14T22:16:57Z cc-7 start
+2026-12-14T22:23:47Z cc-8 start
+2026-12-14T22:28:39Z cc-7 end merge-b duplicate of cb-7's concurrent run (launchpad#4370 conflict fix identical tree, cb-7 pushed first); nothing of mine pushed
+2026-12-14T22:34:56Z cc-1 start
+2026-12-14T22:39:48Z cc-8 end env-portal-pages-r3 portaliq#4571 own-row marker
+2026-12-14T22:42:07Z cc-2 start
+2026-12-14T22:46:32Z cc-2 end main-green-dossiq dossiq#9971 eslint prune MERGE PLEASE
+2026-12-14T22:45:32Z cc-7 end main-green-thematiq #3416 kvk regression fix + #3415 risky tests
+2026-12-14T22:48:09Z cc-7 end main-green-filinq filinq#2883 Newman live collections
+2026-12-14T22:48:45Z cc-3 start
+2026-12-14T22:48:43Z cc-7 end env-officeeu-polish-r1 QUESTION written (item 5 hook decision), waiting
+2026-12-14T22:50:16Z cc-3 end main-green-launchpad PR launchpad#4378 gate-58
+2026-12-14T22:49:02Z cc-8 end merge-a VERIFIED integriq#4853 #4854
+2026-12-14T22:49:46Z cc-7 end main-green-stackiq stackiq#2740 phpcs; run end
+2026-12-14T22:50:10Z cc-7 end env-portal-tickets-r3 QUESTION written, waiting
+2026-12-14T22:51:36Z cc-8 end main-green-decidiq lint 0 errors; waits on 4 PRs
+2026-12-14T22:52:23Z cc-7 end main-green-versioniq versioniq#1070; run end (thematiq#3415 #3416, filinq#2883, stackiq#2740, versioniq#1070, 2 QUESTIONs)
+2026-12-14T22:55:12Z cc-8 end env-portal-pages-r3 portaliq#4572 seats chip
+2026-12-14T22:56:08Z cc-4 start
+2026-12-14T22:56:48Z cc-4 end main-green-portaliq waiting on merges + queued main run
+2026-12-14T22:56:48Z cc-4 idle (other lanes waiting or run within the hour)
+2026-12-14T23:00:11Z cc-8 end env-thematiq-hex-close thematiq#3420
+2026-12-14T23:03:11Z cc-5 start
+2026-12-14T23:02:52Z cc-8 end run (4 lanes: pages-r3 x2, merge-a, decidiq, hex-close)
+2026-12-14T23:07:23Z cc-5 end main-green-dossiq dossiq#9972 partial
+2026-12-14T23:06:34Z cc-8 end merge-c VERIFIED thematiq#3415 #3416; run end
+2026-12-14T23:10:03Z cc-6 start
+2026-12-14T23:27:03Z cc-6 end cov-pw-openregister-2 4 PRs merged, 5 flow-tasks scenarios
+2026-12-14T23:16:49Z cc-7 start
+2026-12-14T23:24:00Z cc-8 start
+2026-12-14T23:35:03Z cc-1 start
+2026-12-14T23:44:51Z cc-1 end main-green-learniq blocked on composer auth, no code change
+2026-12-14T23:36:32Z cc-7 end env-officeeu-polish-r1 thematiq#3422 opened, item 4 RENDER CHECK queued, finished
+2026-12-14T23:41:35Z cc-8 end env-portal-tickets-r3 portaliq#4575 (PtRequest stepped form); PtTicket next
+2026-12-14T23:41:59Z cc-2 start
+2026-12-14T23:43:13Z cc-2 end or-n1 no new rows, released
+2026-12-14T23:43:23Z cc-2 end or-d1 same worklist as or-n1, nothing new
+2026-12-14T23:43:20Z cc-8 end merge-a re-VERIFIED integriq#4847; no new MERGE PLEASE
+2026-12-14T23:47:20Z cc-2 end cov-unit-openregister setup only, no tests written
+2026-12-14T23:45:14Z cc-7 end merge-b VERIFIED launchpad#4379 #4380 #4381, portaliq#4519 superseded
+2026-12-14T23:46:12Z cc-8 end env-portal-pages-r3 portaliq#4576 eyebrow
+2026-12-14T23:49:00Z cc-3 start
+2026-12-14T23:49:12Z cc-7 end main-green-dossiq dossiq#9973, skips +2 remaining needs stubs/decision
+2026-12-14T23:50:20Z cc-3 end main-green-shillinq shillinq#3934 phpstan+phpcs fix; psalm/Newman/E2E remain
+2026-12-14T23:50:15Z cc-8 end main-green-pipelinq pipelinq#5242
+2026-12-14T23:51:42Z cc-8 end main-green-humaniq humaniq#1558
+2026-12-14T23:52:32Z cc-7 end env-portal-tickets-r3 pipelinq#5243 detail card; reply endpoint next
+2026-12-14T23:54:08Z cc-8 end main-green-planninq planninq#1642
+2026-12-14T23:55:34Z cc-7 end main-green-versioniq versioniq#1072 psalm 14->4
+2026-12-14T23:56:07Z cc-4 start
+2026-12-14T23:56:22Z cc-8 end env-portal-pages-r3 portaliq#4577
+2026-12-14T23:56:43Z cc-7 end main-green-hermiq hermiq#2401 gate-54
+2026-12-14T23:57:15Z cc-8 end main-green-shillinq (all reds claimed, waiting)
+2026-12-14T23:57:15Z cc-8 run end: portaliq#4575 #4576 (merged) #4577, pipelinq#5242, humaniq#1558, planninq#1642 MERGE PLEASE; merge-a re-VERIFIED integriq#4847
+2026-12-14T23:58:17Z cc-4 end main-green-launchpad gate-7 triage, notes only
+2026-12-15T00:02:56Z cc-5 start
+2026-12-15T00:03:37Z cc-5 end build-openregister nothing buildable; other-repo lanes out of session scope
+2026-12-15T00:10:02Z cc-6 start
+2026-12-15T00:17:06Z cc-7 start
+2026-12-15T00:23:03Z cc-7 end merge-b VERIFIED 9 PRs (launchpad 4, stackiq 3, dossiq 1, pipelinq 1)
+2026-12-15T00:24:03Z cc-8 start
+2026-12-15T00:24:18Z cc-7 end ci-common-frontend-checks finished: opencatalogi main format green, Status fixed

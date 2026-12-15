@@ -1,1 +1,1 @@
-2026-12-14T18:11:44Z cb-5 no PR: objects-crud required/nested scenarios not UI-coverable (spec gap 409 vs 400; nested field not editable); findings in app-lanes/log/cov-pw-openregister.md
+2026-12-14T20:18:56Z cb-4 PRs openregister#15949 #15951 merged to feature/test-coverage: admin-list-views registers-card stand-ins, saved-search-views board save + refused calendar field (mutation-checked); remaining scenarios API-phrased

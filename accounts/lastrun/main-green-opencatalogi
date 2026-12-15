@@ -1,1 +1,1 @@
-2026-12-14T17:42:50Z cc-8 opencatalogi#3738 (jest, eslint, phpmd) + #3739 (quality on PRs); open: format, Hydra, Newman, PHPUnit, Playwright
+2026-12-14T22:29:39Z cb-7 opencatalogi#3743 PHPUnit tail MERGE PLEASE; Newman 500s traced to #3741's fix; waits on merges + next run

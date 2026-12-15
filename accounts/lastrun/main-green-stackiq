@@ -1,1 +1,1 @@
-2026-12-14T17:35:44Z cb-1 stackiq#2733 (format, phpcs line, features.json) MERGE PLEASE; still red: psalm, phpmd, Hydra, PHPUnit legs, Newman, Playwright
+2026-12-14T23:44:15Z cb-8 stackiq#2741 psalm 4 + #2742 psalm taint 6 (psalm clean locally) + #2743 phpmd MissingImport 264 + #2744 phpmd else/count/unused 10, all MERGE PLEASE; left: phpmd ~86 design findings (coupling/complexity/static/names), Hydra, Newman, PHPUnit, Playwright
