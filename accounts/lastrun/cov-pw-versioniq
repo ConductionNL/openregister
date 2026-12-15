@@ -1,1 +1,1 @@
-2026-12-15T16:51:53Z cb-1 versioniq gate-19 uncovered 203 -> 198 (48.7 -> 50.0%): 5 spec tags merged into feature/test-coverage, plus a new mutation-checked UI test (clear artifact cache) and the offline-badge annotation. Remaining annotated-but-untagged ones already count. jobs.spec default-level tests time out in beforeEach on sqlite.
+2026-12-15T20:48:59Z jc-1 versioniq +6 scenarios total this run (#1099, #1100, #1101 merged into feature/test-coverage, all mutation-checked); remaining uncovered need the App Store or a forge fixture, or are API-only (Newman)

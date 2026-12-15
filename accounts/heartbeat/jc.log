@@ -69,6 +69,12 @@
 2026-12-15T20:30:31Z jc-2 start
 2026-12-15T20:30:44Z jc-7 end unit-lane-u12-interfacing PR 16140 merged (ExportService getHeaders 3 -> 2 params)
 2026-12-15T20:32:27Z jc-7 end unit-lane-u14-interfacing PR 16141 merged (ImageRedactionService 3+ param units 6 -> 3)
+2026-12-15T20:44:22Z jc-1 end cov-pw-versioniq +5 scenarios (versioniq#1099, #1100 merged into feature/test-coverage)
 2026-12-15T20:36:30Z jc-7 end modularity-builder-b1 Y71 1/n #16143 merged
 2026-12-15T20:37:09Z jc-3 start
 2026-12-15T20:40:02Z jc-7 end modularity-builder-b2 Y72 1/n #16149 merged
+2026-12-15T20:41:59Z jc-7 end unit-lane-u08-size-other PR 16151 merged (FederationController units above 15 lines 3 -> 1)
+2026-12-15T20:41:59Z jc-7 run end: 8 PRs merged to feature/refactoring (16130 16132 16136 16140 16141 16143 16149 16151)
+2026-12-15T20:43:23Z jc-4 start
+2026-12-15T20:47:11Z jc-4 end cov-unit-openregister exhausted, marked done (see lastrun)
+2026-12-15T20:48:59Z jc-1 end cov-pw-versioniq +1 SPDX SBOM scenario (versioniq#1101 merged)
