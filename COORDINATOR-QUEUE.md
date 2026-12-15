@@ -20819,3 +20819,8 @@ MERGE PLEASE openregister#16008 (or-n1 #2288 header template)
 - 2026-12-15T13:43:26Z cloud worker W1-p (routine trig_01DJJKN7erwJXiCbuC3nzcqY) HALTED per WORKER.md halt 13 Dec: no WORKER= in routine prompt; nothing unpushed, no leases held, no work started [skip ci]
 - 2026-12-15T13:42Z or-unit-U14 HALTED: no WORKER= in routine prompt, no unpushed work, no leases held [skip ci]
 - 2026-12-15T13:44:57Z branch-triage-rest (pool cc-7) MERGE PLEASE ConductionNL/pipelinq#5270 b77a7041e (base main, feature/fix-contacts-head): Contacts page head as board PqContacten (title, Download, primary New contact); manifest-only + contacts e2e; carried from cloud/live-pipelinq-contacts-head, not re-checked live.
+- 2026-12-15T13:46:10Z merge-a VERIFIED openregister#16016 2ee9b591 (pool cc-7: behind main 0, mergeable, blocked by rulesets only; test-only, 12 tests/Service files, php -l clean on all 12; live-NC integration tests, not runnable in the sandbox, its PR CI runs them)
+- 2026-12-15T13:46:10Z merge-a VERIFIED openregister#16017 98087d2c (pool cc-7: behind main 0; test-only, 3 tests/Service files, php -l clean)
+- 2026-12-15T13:46:10Z merge-a VERIFIED openregister#16019 ecc268e2 (pool cc-7: behind main 0; test-only, 3 tests/Service files, php -l clean)
+- 2026-12-15T13:46:10Z merge-a VERIFIED openregister#16020 cb31dc60 (pool cc-7: behind main 0; test-only, 1 file, php -l clean)
+- 2026-12-15T13:46:10Z merge-a VERIFIED openregister#16021 3810f982 (pool cc-7: behind main 0; ci only, dark-suites.yml parses as YAML)
