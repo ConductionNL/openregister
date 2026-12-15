@@ -35,6 +35,9 @@ use OCA\OpenRegister\Db\MagicMapper\MagicObjectDeletionInterface;
 use OCA\OpenRegister\Db\MagicMapper\MagicObjectFinderInterface;
 use OCA\OpenRegister\Db\MagicMapper\MagicObjectLockInterface;
 use OCA\OpenRegister\Db\MagicMapper\MagicObjectSearchInterface;
+use OCA\OpenRegister\Db\MagicMapper\MagicFacetsInterface;
+use OCA\OpenRegister\Db\MagicMapper\MagicSearchCountsInterface;
+use OCA\OpenRegister\Db\MagicMapper\MagicSearchListingInterface;
 use OCA\OpenRegister\Db\MagicMapper\MagicObjectWriterInterface;
 use OCA\OpenRegister\Db\MagicMapper\MagicBulkWriterInterface;
 use OCA\OpenRegister\Db\MagicMapper\MagicEntityWriterInterface;
@@ -111,6 +114,9 @@ final class DbRegistrar {
 		MagicObjectFinderInterface::class => MagicMapper::class,
 		MagicObjectLockInterface::class => MagicMapper::class,
 		MagicObjectSearchInterface::class => MagicMapper::class,
+		MagicFacetsInterface::class => MagicMapper::class,
+		MagicSearchCountsInterface::class => MagicMapper::class,
+		MagicSearchListingInterface::class => MagicMapper::class,
 		MagicObjectWriterInterface::class => MagicMapper::class,
 		MagicBulkWriterInterface::class => MagicMapper::class,
 		MagicEntityWriterInterface::class => MagicMapper::class,
