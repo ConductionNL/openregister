@@ -1,0 +1,543 @@
+{
+	"info": {
+		"name": "OpenRegister API: reach depth",
+		"description": "Newman depth for read routes that earlier collections reach only for their status: shared-with-me objects, source types, store items, token grants, eligible transfers, hardening held-grants, notification rule reach, vectorize stats, operations dependencies, readiness, redaction policy layers, OAS conformance, the Woo compliance report (400 paths), search trail panels, OData and openapi.json. Every request asserts the body shape; none changes data.",
+		"schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+	},
+	"event": [
+		{
+			"listen": "prerequest",
+			"script": {
+				"type": "text/javascript",
+				"exec": [
+					"pm.request.headers.upsert({ key: 'OCS-APIRequest', value: 'true' });"
+				]
+			}
+		}
+	],
+	"auth": {
+		"type": "basic",
+		"basic": [
+			{
+				"key": "username",
+				"value": "{{admin_user}}",
+				"type": "string"
+			},
+			{
+				"key": "password",
+				"value": "{{admin_password}}",
+				"type": "string"
+			}
+		]
+	},
+	"variable": [
+		{
+			"key": "base_url",
+			"value": "http://localhost:8080"
+		},
+		{
+			"key": "admin_user",
+			"value": "admin"
+		},
+		{
+			"key": "admin_password",
+			"value": "admin"
+		}
+	],
+	"item": [
+		{
+			"name": "shared-with-me objects: results and a matching total",
+			"event": [
+				{
+					"listen": "test",
+					"script": {
+						"type": "text/javascript",
+						"exec": [
+							"pm.test('answers 200', function () { pm.response.to.have.status(200); });",
+							"pm.test('results array and numeric total equal to its length', function () { const b = pm.response.json(); pm.expect(b.results).to.be.an('array'); pm.expect(b.total).to.eql(b.results.length); });"
+						]
+					}
+				}
+			],
+			"request": {
+				"method": "GET",
+				"header": [
+					{
+						"key": "OCS-APIRequest",
+						"value": "true"
+					},
+					{
+						"key": "Accept",
+						"value": "application/json"
+					}
+				],
+				"url": "{{base_url}}/index.php/apps/openregister/api/shared-with-me/objects"
+			}
+		},
+		{
+			"name": "source types: every type carries a display name and a config schema",
+			"event": [
+				{
+					"listen": "test",
+					"script": {
+						"type": "text/javascript",
+						"exec": [
+							"pm.test('answers 200', function () { pm.response.to.have.status(200); });",
+							"pm.test('rest-api is offered with an object config schema', function () { const r = pm.response.json().results; pm.expect(r).to.be.an('array').that.is.not.empty; const t = r.filter(function (x) { return x.type === 'rest-api'; })[0]; pm.expect(t).to.be.an('object'); pm.expect(t.displayName).to.be.a('string').that.is.not.empty; pm.expect(t.configSchema.type).to.eql('object'); });"
+						]
+					}
+				}
+			],
+			"request": {
+				"method": "GET",
+				"header": [
+					{
+						"key": "OCS-APIRequest",
+						"value": "true"
+					},
+					{
+						"key": "Accept",
+						"value": "application/json"
+					}
+				],
+				"url": "{{base_url}}/index.php/apps/openregister/api/sources/types"
+			}
+		},
+		{
+			"name": "store items: outcome, kinds and their names",
+			"event": [
+				{
+					"listen": "test",
+					"script": {
+						"type": "text/javascript",
+						"exec": [
+							"pm.test('answers 200', function () { pm.response.to.have.status(200); });",
+							"pm.test('outcome ok and every kind has a display name', function () { const b = pm.response.json(); pm.expect(b.outcome).to.eql('ok'); pm.expect(b.kinds).to.be.an('array').that.is.not.empty; b.kinds.forEach(function (k) { pm.expect(b.kindNames[k], k).to.be.a('string').that.is.not.empty; }); pm.expect(b.cards).to.be.an('array'); pm.expect(b.installed).to.be.an('array'); });"
+						]
+					}
+				}
+			],
+			"request": {
+				"method": "GET",
+				"header": [
+					{
+						"key": "OCS-APIRequest",
+						"value": "true"
+					},
+					{
+						"key": "Accept",
+						"value": "application/json"
+					}
+				],
+				"url": "{{base_url}}/index.php/apps/openregister/api/store/items"
+			}
+		},
+		{
+			"name": "token grants: a results array",
+			"event": [
+				{
+					"listen": "test",
+					"script": {
+						"type": "text/javascript",
+						"exec": [
+							"pm.test('answers 200', function () { pm.response.to.have.status(200); });",
+							"pm.test('results is an array', function () { pm.expect(pm.response.json().results).to.be.an('array'); });"
+						]
+					}
+				}
+			],
+			"request": {
+				"method": "GET",
+				"header": [
+					{
+						"key": "OCS-APIRequest",
+						"value": "true"
+					},
+					{
+						"key": "Accept",
+						"value": "application/json"
+					}
+				],
+				"url": "{{base_url}}/index.php/apps/openregister/api/tokens/grants"
+			}
+		},
+		{
+			"name": "transfers eligible: total matches results and availability is a flag",
+			"event": [
+				{
+					"listen": "test",
+					"script": {
+						"type": "text/javascript",
+						"exec": [
+							"pm.test('answers 200', function () { pm.response.to.have.status(200); });",
+							"pm.test('results, total and available', function () { const b = pm.response.json(); pm.expect(b.results).to.be.an('array'); pm.expect(b.total).to.eql(b.results.length); pm.expect(b.available).to.be.a('boolean'); });"
+						]
+					}
+				}
+			],
+			"request": {
+				"method": "GET",
+				"header": [
+					{
+						"key": "OCS-APIRequest",
+						"value": "true"
+					},
+					{
+						"key": "Accept",
+						"value": "application/json"
+					}
+				],
+				"url": "{{base_url}}/index.php/apps/openregister/api/transfers/eligible"
+			}
+		},
+		{
+			"name": "hardening held-grants: threshold and a heldGrants object",
+			"event": [
+				{
+					"listen": "test",
+					"script": {
+						"type": "text/javascript",
+						"exec": [
+							"pm.test('answers 200', function () { pm.response.to.have.status(200); });",
+							"pm.test('numeric threshold and object heldGrants', function () { const b = pm.response.json(); pm.expect(b.threshold).to.be.a('number'); pm.expect(b.heldGrants).to.be.an('object'); });"
+						]
+					}
+				}
+			],
+			"request": {
+				"method": "GET",
+				"header": [
+					{
+						"key": "OCS-APIRequest",
+						"value": "true"
+					},
+					{
+						"key": "Accept",
+						"value": "application/json"
+					}
+				],
+				"url": "{{base_url}}/index.php/apps/openregister/api/hardening/held-grants"
+			}
+		},
+		{
+			"name": "notification rule reach: counters and the needsAPerson flag",
+			"event": [
+				{
+					"listen": "test",
+					"script": {
+						"type": "text/javascript",
+						"exec": [
+							"pm.test('answers 200', function () { pm.response.to.have.status(200); });",
+							"pm.test('shape of the reach report', function () { const b = pm.response.json(); pm.expect(b.rulesReachingNobody).to.be.an('array'); pm.expect(b.ruleCount).to.be.a('number'); pm.expect(b.occurrences).to.be.a('number'); pm.expect(b.needsAPerson).to.eql(b.rulesReachingNobody.length > 0); pm.expect(b.ruleCount).to.be.at.least(b.rulesReachingNobody.length); });"
+						]
+					}
+				}
+			],
+			"request": {
+				"method": "GET",
+				"header": [
+					{
+						"key": "OCS-APIRequest",
+						"value": "true"
+					},
+					{
+						"key": "Accept",
+						"value": "application/json"
+					}
+				],
+				"url": "{{base_url}}/index.php/apps/openregister/api/notification-rule-reach"
+			}
+		},
+		{
+			"name": "vectorize stats: success and a stats block",
+			"event": [
+				{
+					"listen": "test",
+					"script": {
+						"type": "text/javascript",
+						"exec": [
+							"pm.test('answers 200', function () { pm.response.to.have.status(200); });",
+							"pm.test('success true and a non-negative object total', function () { const b = pm.response.json(); pm.expect(b.success).to.eql(true); pm.expect(b.stats.total_objects).to.be.a('number').that.is.at.least(0); });"
+						]
+					}
+				}
+			],
+			"request": {
+				"method": "GET",
+				"header": [
+					{
+						"key": "OCS-APIRequest",
+						"value": "true"
+					},
+					{
+						"key": "Accept",
+						"value": "application/json"
+					}
+				],
+				"url": "{{base_url}}/index.php/apps/openregister/api/objects/vectorize/stats"
+			}
+		},
+		{
+			"name": "operations dependencies: pressure block and the shared flag",
+			"event": [
+				{
+					"listen": "test",
+					"script": {
+						"type": "text/javascript",
+						"exec": [
+							"pm.test('answers 200', function () { pm.response.to.have.status(200); });",
+							"pm.test('dependencies array, shared flag and a pressure block', function () { const b = pm.response.json(); pm.expect(b.dependencies).to.be.an('array'); pm.expect(b.shared).to.be.a('boolean'); ['requests','slow','errors'].forEach(function (k) { pm.expect(b.pressure[k], k).to.be.a('number'); }); pm.expect(b.pressure.underPressure).to.be.a('boolean'); pm.expect(b.pressure.enabled).to.be.a('boolean'); });"
+						]
+					}
+				}
+			],
+			"request": {
+				"method": "GET",
+				"header": [
+					{
+						"key": "OCS-APIRequest",
+						"value": "true"
+					},
+					{
+						"key": "Accept",
+						"value": "application/json"
+					}
+				],
+				"url": "{{base_url}}/index.php/apps/openregister/api/operations/dependencies"
+			}
+		},
+		{
+			"name": "ready: the readiness probe answers true",
+			"event": [
+				{
+					"listen": "test",
+					"script": {
+						"type": "text/javascript",
+						"exec": [
+							"pm.test('answers 200', function () { pm.response.to.have.status(200); });",
+							"pm.test('ready is true', function () { pm.expect(pm.response.json().ready).to.eql(true); });"
+						]
+					}
+				}
+			],
+			"request": {
+				"method": "GET",
+				"header": [
+					{
+						"key": "OCS-APIRequest",
+						"value": "true"
+					},
+					{
+						"key": "Accept",
+						"value": "application/json"
+					}
+				],
+				"url": "{{base_url}}/index.php/apps/openregister/api/ready"
+			}
+		},
+		{
+			"name": "redaction policy layers: base pattern set and an empty local layer",
+			"event": [
+				{
+					"listen": "test",
+					"script": {
+						"type": "text/javascript",
+						"exec": [
+							"pm.test('answers 200', function () { pm.response.to.have.status(200); });",
+							"pm.test('the base layer names its pattern set and entity types', function () { const p = pm.response.json().base.patternSet; pm.expect(p.name).to.be.a('string').that.is.not.empty; pm.expect(p.version).to.match(/^\\d+\\.\\d+\\.\\d+$/); pm.expect(p.entityTypes).to.be.an('array').that.is.not.empty; });",
+							"pm.test('the local layer lists what is switched off', function () { const l = pm.response.json().local; pm.expect(l.termRules).to.be.a('number'); pm.expect(l.patterns).to.be.a('number'); pm.expect(l.switchedOff).to.be.an('array'); });"
+						]
+					}
+				}
+			],
+			"request": {
+				"method": "GET",
+				"header": [
+					{
+						"key": "OCS-APIRequest",
+						"value": "true"
+					},
+					{
+						"key": "Accept",
+						"value": "application/json"
+					}
+				],
+				"url": "{{base_url}}/index.php/apps/openregister/api/redaction-policy/layers"
+			}
+		},
+		{
+			"name": "OAS conformance: every rule has an id, a title and a pass or fail result",
+			"event": [
+				{
+					"listen": "test",
+					"script": {
+						"type": "text/javascript",
+						"exec": [
+							"pm.test('answers 200', function () { pm.response.to.have.status(200); });",
+							"pm.test('ruleset version and rule rows', function () { const b = pm.response.json(); pm.expect(b.ruleset).to.be.a('string'); pm.expect(b.rules).to.be.an('array').that.is.not.empty; b.rules.forEach(function (r) { pm.expect(r.id).to.be.a('string'); pm.expect(r.title).to.be.a('string'); pm.expect(r.findings).to.be.an('array'); pm.expect(['pass','fail','not-probed','deviation','manual']).to.include(r.result); }); });"
+						]
+					}
+				}
+			],
+			"request": {
+				"method": "GET",
+				"header": [
+					{
+						"key": "OCS-APIRequest",
+						"value": "true"
+					},
+					{
+						"key": "Accept",
+						"value": "application/json"
+					}
+				],
+				"url": "{{base_url}}/index.php/apps/openregister/api/registers/oas/conformance"
+			}
+		},
+		{
+			"name": "woo compliance report without parameters -> 400 naming register and year",
+			"event": [
+				{
+					"listen": "test",
+					"script": {
+						"type": "text/javascript",
+						"exec": [
+							"pm.test('answers 400', function () { pm.response.to.have.status(400); });",
+							"pm.test('the refusal names register and year', function () { const b = pm.response.json(); pm.expect(b.status).to.eql(400); pm.expect(b.detail).to.include('register'); pm.expect(b.detail).to.include('year'); });"
+						]
+					}
+				}
+			],
+			"request": {
+				"method": "GET",
+				"header": [
+					{
+						"key": "OCS-APIRequest",
+						"value": "true"
+					},
+					{
+						"key": "Accept",
+						"value": "application/json"
+					}
+				],
+				"url": "{{base_url}}/index.php/apps/openregister/api/reports/woo-compliance"
+			}
+		},
+		{
+			"name": "woo compliance report with a malformed year -> 400",
+			"event": [
+				{
+					"listen": "test",
+					"script": {
+						"type": "text/javascript",
+						"exec": [
+							"pm.test('answers 400', function () { pm.response.to.have.status(400); });",
+							"pm.test('the refusal asks for YYYY', function () { pm.expect(pm.response.json().detail).to.include('YYYY'); });"
+						]
+					}
+				}
+			],
+			"request": {
+				"method": "GET",
+				"header": [
+					{
+						"key": "OCS-APIRequest",
+						"value": "true"
+					},
+					{
+						"key": "Accept",
+						"value": "application/json"
+					}
+				],
+				"url": "{{base_url}}/index.php/apps/openregister/api/reports/woo-compliance?register=1&year=20x6"
+			}
+		},
+		{
+			"name": "search trail panels: statistics panel carries the search counters",
+			"event": [
+				{
+					"listen": "test",
+					"script": {
+						"type": "text/javascript",
+						"exec": [
+							"pm.test('answers 200', function () { pm.response.to.have.status(200); });",
+							"pm.test('statistics panel answered 200 with numeric counters', function () { const s = pm.response.json().statistics; pm.expect(s.status).to.eql(200); ['total_searches','total_results','unique_search_terms','unique_users'].forEach(function (k) { pm.expect(s.data[k], k).to.be.a('number'); }); });"
+						]
+					}
+				}
+			],
+			"request": {
+				"method": "GET",
+				"header": [
+					{
+						"key": "OCS-APIRequest",
+						"value": "true"
+					},
+					{
+						"key": "Accept",
+						"value": "application/json"
+					}
+				],
+				"url": "{{base_url}}/index.php/apps/openregister/api/search-trails/panels"
+			}
+		},
+		{
+			"name": "OData service document: an @odata.context and entity-set rows",
+			"event": [
+				{
+					"listen": "test",
+					"script": {
+						"type": "text/javascript",
+						"exec": [
+							"pm.test('answers 200', function () { pm.response.to.have.status(200); });",
+							"pm.test('context points at $metadata and rows are entity sets', function () { const b = pm.response.json(); pm.expect(b['@odata.context']).to.match(/\\/api\\/odata\\/\\$metadata$/); pm.expect(b.value).to.be.an('array'); b.value.forEach(function (v) { pm.expect(v.kind).to.eql('EntitySet'); pm.expect(v.name).to.be.a('string'); pm.expect(v.url).to.be.a('string'); }); });"
+						]
+					}
+				}
+			],
+			"request": {
+				"method": "GET",
+				"header": [
+					{
+						"key": "OCS-APIRequest",
+						"value": "true"
+					},
+					{
+						"key": "Accept",
+						"value": "application/json"
+					}
+				],
+				"url": "{{base_url}}/index.php/apps/openregister/api/odata"
+			}
+		},
+		{
+			"name": "openapi.json: an OpenAPI 3 document with info and paths",
+			"event": [
+				{
+					"listen": "test",
+					"script": {
+						"type": "text/javascript",
+						"exec": [
+							"pm.test('answers 200', function () { pm.response.to.have.status(200); });",
+							"pm.test('version 3.0.x, titled, with paths', function () { const b = pm.response.json(); pm.expect(b.openapi).to.match(/^3\\.0\\./); pm.expect(b.info.title).to.be.a('string').that.is.not.empty; pm.expect(b.paths).to.be.an('object'); });"
+						]
+					}
+				}
+			],
+			"request": {
+				"method": "GET",
+				"header": [
+					{
+						"key": "OCS-APIRequest",
+						"value": "true"
+					},
+					{
+						"key": "Accept",
+						"value": "application/json"
+					}
+				],
+				"url": "{{base_url}}/index.php/apps/openregister/api/openapi.json"
+			}
+		}
+	]
+}
