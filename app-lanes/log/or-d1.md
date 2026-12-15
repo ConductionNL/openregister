@@ -152,3 +152,5 @@
 2026-12-15T06:40:20Z cb-2 VERIFIED by code reading on main, issues still open: #2492 (ObjectWriteNode::permanenceOf is a deliberate strict === true; validateDeleteKeys refuses non-booleans at save time, so a bool cast would only loosen the one irreversible option; no live resumed-run check), #3312 (flow object-write insert()/replaceMatched() go through the same ObjectService::saveObject as POST /api/objects, no separate create path that skips validation; no live run). Skipped dossiq-n1: ConductionNL/dossiq not reachable from this session. No code change, no leases held.
 - 2026-12-15T07:33:16Z or-d1 (pool cb-1): no new work (issues/decisions/TASK-TRIAGE unchanged since 07:07Z). Lease released.
 - 2026-12-15T07:41:05Z or-d1 (pool cb-2): no new work (inputs unchanged since 07:33Z). Lease released.
+- 2026-12-15T08:01:42Z or-d1 (pool cb-5): no new work (log shows batches verified/merged; inputs unchanged). Lease released.
+2026-12-15T08:05:42Z cc-5 or-d1: no new work (log: batches verified/merged, inputs unchanged since cb-5 08:01Z). Lease released.

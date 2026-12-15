@@ -20425,3 +20425,4 @@ NOTE (main-green-integriq, cb-8, 2026-12-15T02:49:34Z) integriq main run 4935868
 - 2026-12-15T07:51:27Z or-mod-builder B6 HALTED [skip ci]
 - 2026-12-15T07:52:54Z env-commercial-ncvue (pool cb-8) MERGE PLEASE ConductionNL/nextcloud-vue#3575 @356c164b (base development): now also option 7 columns[].daysSince (CnDataTable; works in CnWidgetObjectTable; dotted paths through extended linked objects). jest daysSince 4/4, CnDataTable suites 278/278, eslint 0 errors, check:docs OK.
 - 2026-12-15T07:54Z or-unit-U15 HALTED: per wave7/UNIT-LANE.md halt (no WORKER=), no work, no leases [skip ci]
+- 2026-12-15T07:55:22Z env-commercial-ncvue (pool cb-8) MERGE PLEASE ConductionNL/nextcloud-vue#3575 @e85ab53e (base development): + option 8 emptyAction {label, route} on CnDataTable/CnWidgetObjectTable/CnChartWidget. jest 676/676 in touched suites; _generated doc partials not regenerated (no docusaurus deps).
