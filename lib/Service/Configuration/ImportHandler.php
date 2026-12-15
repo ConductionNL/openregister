@@ -1146,28 +1146,52 @@ class ImportHandler {
 				_rbac: false,
 				_multitenancy: false
 			);
-			$this->logger->debug(
-				message: '[ImportHandler] Found existing register during import',
-				context: [
-					'file' => __FILE__,
-					'line' => __LINE__,
-					'slug' => $data['slug'],
-					'registerId' => $existingRegister->getId(),
-					'application' => $existingRegister->getApplication(),
-				]
-			);
+			$this->logFoundRegister(slug: (string) $data['slug'], register: $existingRegister);
 			return $existingRegister;
 		} catch (\OCP\AppFramework\Db\DoesNotExistException $e) {
-			$this->logger->debug(
-				message: "[ImportHandler] Register '{$data['slug']}' not found, will create new one",
-				context: ['file' => __FILE__, 'line' => __LINE__, 'appId' => $options->appId]
-			);
+			$this->logRegisterNotFound(slug: (string) $data['slug'], appId: $options->appId);
 		} catch (\OCP\AppFramework\Db\MultipleObjectsReturnedException $e) {
 			$this->duplicates->refuseRegister(slug: $data['slug'], source: ImportDuplicates::source(appId: $options->appId, version: $options->version));
 		}//end try
 
 		return null;
 	}//end findRegisterForImport()
+
+	/**
+	 * Log that an import found its register already installed.
+	 *
+	 * @param string   $slug     The register slug from the import data.
+	 * @param Register $register The existing register.
+	 *
+	 * @return void
+	 */
+	private function logFoundRegister(string $slug, Register $register): void {
+		$this->logger->debug(
+			message: '[ImportHandler] Found existing register during import',
+			context: [
+				'file' => __FILE__,
+				'line' => __LINE__,
+				'slug' => $slug,
+				'registerId' => $register->getId(),
+				'application' => $register->getApplication(),
+			]
+		);
+	}//end logFoundRegister()
+
+	/**
+	 * Log that an import's register is not installed yet and will be created.
+	 *
+	 * @param string      $slug  The register slug from the import data.
+	 * @param string|null $appId The importing app, if any.
+	 *
+	 * @return void
+	 */
+	private function logRegisterNotFound(string $slug, ?string $appId): void {
+		$this->logger->debug(
+			message: "[ImportHandler] Register '{$slug}' not found, will create new one",
+			context: ['file' => __FILE__, 'line' => __LINE__, 'appId' => $appId]
+		);
+	}//end logRegisterNotFound()
 
 	/**
 	 * Whether the stored register's version is at or above the incoming one.
@@ -3124,26 +3148,52 @@ class ImportHandler {
 	 * @spec openspec/specs/data-import-export/spec.md
 	 */
 	private function createSchemaWithoutReferences(ImportRun $run, ImportComponent $component): bool {
-		$savedSchemasMap = $this->schemasMap;
-		$this->schemasMap = [];
-		$schema = null;
-
-		try {
-			$schema = $this->importSchemaComponent(run: $run, component: $component);
-		} catch (Exception $e) {
-			$component->error = $e;
-			$this->rejectedSchemas->record(run: $run, rejection: $component);
-		} finally {
-			// Restore on every path — success, rejection, or an \Error escaping this loop entirely.
-			$this->schemasMap = $savedSchemasMap;
-		}
-
+		$schema = $this->importSchemaWithEmptyMap(run: $run, component: $component);
 		if ($schema === null) {
 			return false;
 		}
 
 		$this->schemasMap[$schema->getSlug()] = $schema;
 		$run->result['schemas'][] = $schema;
+		$this->logSchemaCreatedWithoutReferences(component: $component, schema: $schema);
+		return true;
+	}//end createSchemaWithoutReferences()
+
+	/**
+	 * Import one schema component with an empty schemas map, so it resolves no
+	 * references to schemas of this import; the map is restored on every path.
+	 * A rejected component is recorded and yields null.
+	 *
+	 * @param ImportRun       $run       The import run.
+	 * @param ImportComponent $component The schema component.
+	 *
+	 * @return Schema|null The created schema, or null when it was rejected.
+	 */
+	private function importSchemaWithEmptyMap(ImportRun $run, ImportComponent $component): ?Schema {
+		$savedSchemasMap = $this->schemasMap;
+		$this->schemasMap = [];
+
+		try {
+			return $this->importSchemaComponent(run: $run, component: $component);
+		} catch (Exception $e) {
+			$component->error = $e;
+			$this->rejectedSchemas->record(run: $run, rejection: $component);
+			return null;
+		} finally {
+			// Restore on every path — success, rejection, or an \Error escaping this loop entirely.
+			$this->schemasMap = $savedSchemasMap;
+		}
+	}//end importSchemaWithEmptyMap()
+
+	/**
+	 * Log a schema created in pass 1 (without references).
+	 *
+	 * @param ImportComponent $component The schema component.
+	 * @param Schema          $schema    The created schema.
+	 *
+	 * @return void
+	 */
+	private function logSchemaCreatedWithoutReferences(ImportComponent $component, Schema $schema): void {
 		$this->logger->debug(
 			message: '[ImportHandler] Successfully created schema (Pass 1)',
 			context: [
@@ -3154,8 +3204,7 @@ class ImportHandler {
 				'schemaId' => $schema->getId(),
 			]
 		);
-		return true;
-	}//end createSchemaWithoutReferences()
+	}//end logSchemaCreatedWithoutReferences()
 
 	/**
 	 * Import one schema component without forcing, scoped to the ids its registers declare.
@@ -6528,30 +6577,55 @@ class ImportHandler {
 		}
 
 		try {
-			$this->logger->debug(
-				message: '[ImportHandler] Pre-creating magic mapper table for schema before importing seed objects',
-				context: [
-					'file' => __FILE__,
-					'line' => __LINE__,
-					'schema_id' => $seed->schema->getId(),
-					'schema_slug' => $seed->schemaSlug,
-					'register_id' => $seed->targetRegisterId,
-				]
-			);
+			$this->logSeedTablePrecreate(seed: $seed);
 			$this->magicMapper->ensureTableForRegisterSchema(register: $seed->targetRegister, schema: $seed->schema);
 		} catch (\Exception $e) {
-			$this->logger->warning(
-				message: '[ImportHandler] Failed to pre-create magic mapper table',
-				context: [
-					'file' => __FILE__,
-					'line' => __LINE__,
-					'schema_slug' => $seed->schemaSlug,
-					'register_id' => $seed->targetRegisterId,
-					'error' => $e->getMessage(),
-				]
-			);
+			$this->logSeedTableFailure(seed: $seed, error: $e);
 		}
 	}//end ensureSeedObjectTable()
+
+	/**
+	 * Log that the magic mapper table of a seed's schema is pre-created
+	 * before its objects are imported.
+	 *
+	 * @param SeedImport $seed The seed import.
+	 *
+	 * @return void
+	 */
+	private function logSeedTablePrecreate(SeedImport $seed): void {
+		$this->logger->debug(
+			message: '[ImportHandler] Pre-creating magic mapper table for schema before importing seed objects',
+			context: [
+				'file' => __FILE__,
+				'line' => __LINE__,
+				'schema_id' => $seed->schema->getId(),
+				'schema_slug' => $seed->schemaSlug,
+				'register_id' => $seed->targetRegisterId,
+			]
+		);
+	}//end logSeedTablePrecreate()
+
+	/**
+	 * Log that the magic mapper table of a seed's schema could not be
+	 * pre-created; the import goes on without it.
+	 *
+	 * @param SeedImport $seed  The seed import.
+	 * @param \Exception $error What went wrong.
+	 *
+	 * @return void
+	 */
+	private function logSeedTableFailure(SeedImport $seed, \Exception $error): void {
+		$this->logger->warning(
+			message: '[ImportHandler] Failed to pre-create magic mapper table',
+			context: [
+				'file' => __FILE__,
+				'line' => __LINE__,
+				'schema_slug' => $seed->schemaSlug,
+				'register_id' => $seed->targetRegisterId,
+				'error' => $error->getMessage(),
+			]
+		);
+	}//end logSeedTableFailure()
 
 	/**
 	 * Import one seed object, skipping it with a warning when it fails.
