@@ -94,3 +94,4 @@
 - 2026-12-15T09:39:28Z run (pool cb-2): own CLOUD rows re-read; only stack-build items remain. No PR, no leases held.
 2026-12-15T10:27:25Z run (pool ag-2): own CLOUD rows re-read; only stack-build items remain. No PR, no leases held.
 2026-12-15T12:00:28Z cb-5 live-n1 own CLOUD rows re-read; only stack-build items remain (same as cb-2, ag-2). No PR, no leases held.
+- 2026-12-15T12:10:27Z run (pool ag-8): own CLOUD rows blocked; overflow issue batches LAUNCHPAD/NCVUE all worked (open ones are SudoThijn's, Refs). No PR, no leases held.
