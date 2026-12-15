@@ -73,6 +73,7 @@
 2026-12-15T20:44:22Z jc-1 end cov-pw-versioniq +5 scenarios (versioniq#1099, #1100 merged into feature/test-coverage)
 2026-12-15T20:36:30Z jc-7 end modularity-builder-b1 Y71 1/n #16143 merged
 2026-12-15T20:37:09Z jc-3 start
+2026-12-15T20:52:09Z jc-3 end cov-pw-learniq-3 +3 scenarios learniq#3445; stack ~10min via ENV-INSTALL; next parent-conferences/learning-plan UI scenarios
 2026-12-15T20:40:02Z jc-7 end modularity-builder-b2 Y72 1/n #16149 merged
 2026-12-15T20:41:59Z jc-7 end unit-lane-u08-size-other PR 16151 merged (FederationController units above 15 lines 3 -> 1)
 2026-12-15T20:41:59Z jc-7 run end: 8 PRs merged to feature/refactoring (16130 16132 16136 16140 16141 16143 16149 16151)
@@ -81,3 +82,4 @@
 2026-12-15T20:48:59Z jc-1 end cov-pw-versioniq +1 SPDX SBOM scenario (versioniq#1101 merged)
 2026-12-15T20:54:07Z jc-5 start
 2026-12-15T20:58:14Z jc-6 start
+2026-12-15T21:04:50Z jc-7 start
