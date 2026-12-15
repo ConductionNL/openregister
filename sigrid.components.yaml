@@ -3109,6 +3109,7 @@ components:
       - ".*/lib/Exception/(ProviderUnavailableException)[.]php"
       - ".*/lib/Federation/[^/]*"
       - ".*/lib/Listener/(BrokerSessionNonceListener|CalendarObjectChangedListener|CalendarObjectDeletedListener|HandoffDeclarationChecksListener|HandoffQueueDrainListener|IntegrationsListenerBindings|LeafScriptListener|MailMessageLinksListener|OwnedWebhooksEndWithOwnerListener|SourceFetcherRegistrationListener|WebhookEventListener|WebhookRequestInterceptionListener)[.]php"
+      - ".*/lib/Listener/Registrar/IntegrationsListenerRegistrar[.]php"
       - ".*/lib/Mcp/[^/]*"
       - ".*/lib/Mcp/Attribute/[^/]*"
       - ".*/lib/Mcp/BuiltIn/AbstractBuiltInToolProvider[.]php"
