@@ -1,1 +1,1 @@
-2026-12-15T10:40:46Z ag-7 keepiq#2256 merged; next: 3.2 archive, portal invite, 'Wat de link toont' decision
+2026-12-15T10:44:13Z ag-8 no change: picked up at the end of a run; 3.2 (merge delta into openspec/specs/link-sharing + archive) waits on 3.1 being ticked and should go with/after keepiq-share-recipient's archive (same spec); 'Wat de link toont' + portal invite still open
