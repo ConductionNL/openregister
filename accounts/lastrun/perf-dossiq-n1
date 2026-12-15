@@ -1,1 +1,1 @@
-2026-12-15T19:28:07Z ag-8 dossiq#9993 merged: PrioritisedSubscription takes per-listener schemas (null = unfiltered); block-move order finding on FrozenRecord logged
+2026-12-15T19:28:48Z ag-8 file map for the pre-save block move logged (after dossiq#9993 merged)
