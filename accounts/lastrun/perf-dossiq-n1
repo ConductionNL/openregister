@@ -1,1 +1,1 @@
-2026-12-15T17:47:01Z cb-7 dossiq#9988 #9991 #9992 merged into feature/performance; 1000 forget not narrowable; left: priority-0 pre-save order audit
+2026-12-15T18:42:58Z cc-8 guard audit: PagesSeenGuard (woo_assessment_schema, raw/suffix match) and CaseRequesterProjection (case_schema) confirmed; map complete, block move next

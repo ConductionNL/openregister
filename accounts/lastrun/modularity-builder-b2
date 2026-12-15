@@ -1,1 +1,1 @@
-2026-12-15T15:56:13Z cc-8 merged #15906 (X58) + #15899 (X91) into feature/refactoring; X61 built as #16049 (unmerged: 2 registrar-slot edges need a coordinator decision)
+2026-12-15T18:49:02Z cb-7 openregister#16049 (X61) merged into feature/refactoring (b1631579) with the decided 2 baseline edges + regenerated component definitions; 6 Compliance->Core edges on feature/refactoring flagged

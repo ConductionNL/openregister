@@ -1,1 +1,1 @@
-2026-12-15T16:02:44Z ag-7 recheck: thematiq#3446 still open (checks green, blocked on review); waits on its merge
+2026-12-15T18:22:17Z thematiq#3467 merge and the next main Code Quality run (PHPUnit shards + coverage green)
