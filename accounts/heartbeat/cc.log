@@ -1220,3 +1220,4 @@
 2026-12-15T11:53:15Z cc-8 end main-green-larpinq PRs 1335-1341 MERGE PLEASE (hydra 46/51/60/101/106, 122 9->3, e2e newApi)
 2026-12-15T11:54:19Z cc-8 end ovf-d1 launchpad batches done or in flight, no code
 2026-12-15T11:55:53Z cc-4 start
+2026-12-15T11:56:39Z cc-4 idle (only 50-band cov lanes free; larpinq released unworked, others recently exhausted or env-blocked)
