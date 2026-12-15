@@ -54,3 +54,8 @@ Read main push run 49470957723 (9a2cf90c, after #3742/#3743 merged). Red jobs: H
 ## 2026-12-15T15:50:25Z ag-5
 - Playwright on main run 49470957723: data-file-import-failure-alert failed with 'Could not open input file: occ' (specs ran php occ from the app dir). opencatalogi#3758 (MERGE PLEASE) passes cwd = server root; same call in woo-national-output-assurance fixed. Not run locally.
 - Still open: federation-directory 'no Sync now' (Actions button click timeout), other Playwright reds, Newman budgets, maintainability floor (#3756), #3755 merge.
+
+## 2026-12-15T18:25:40Z cb-8
+- Waiting PRs (18:20Z): #3755 merged; #3756, #3758, #3759 open. In both #3756 and #3758, Hydra Gates fails only on gate-4 composer-audit, the fpdi advisory that #3759 fixes. So #3756's complexity split clears the maintainability floor. #3758 is also red on Security (composer), the same fpdi advisory. They go green once #3759 lands and they merge main.
+- Newman on #3759 (job 152757007806): 0 functional, 7 [budget]. On #3756 (152624949840): 19 [budget]. The only deterministic row is dcat/donl-validate at 994-1037 ms against 600: StandardsVersionService fetched docs.geostandaarden.nl on every request. opencatalogi#3760 (MERGE PLEASE) caches the published version for 6 h (15 min when unreadable); unit tests are mutation-checked, and phpcs/psalm/phpstan/phpmd are clean.
+- The other [budget] rows are cold first requests and near-line routes that vary between runs: dashboard/unpublished admin 327-420 ms (later calls to the same route 115-180 ms), obligations, harvest/feeds, preferences, inspections and notice-boards at 270-440 ms. OOAPI-003 asks for a literal {{firstCourseId}} because the seeded hva-onderwijs courses list is empty. Needs a stack.
