@@ -975,6 +975,7 @@
 2026-12-15T02:16:51Z cc-7 start
 2026-12-15T02:23:46Z cc-8 start
 2026-12-15T02:23:36Z cc-7 end merge-a VERIFIED openregister#15958 #15959
+2026-12-15T02:34:40Z cc-8 end main-green-pipelinq pipelinq#5247 (5 hydra gates)
 2026-12-15T02:30:43Z cc-7 end main-green-dossiq dossiq#9974 MERGE PLEASE
 2026-12-15T02:34:29Z cc-7 end main-green-shillinq queued 5 PRs, #3931 conflict fixed
 2026-12-15T02:35:02Z cc-1 start
@@ -986,3 +987,4 @@
 2026-12-15T02:43:40Z cc-7 end merge-c VERIFIED shillinq#3929 #3933 #3934, #3930 held
 2026-12-15T02:42:39Z cc-2 end integriq-d1 checked #1877 moot, no code
 2026-12-15T02:46:03Z cc-7 end env-portal-tickets-r3 portaliq#4586 MERGE PLEASE
+2026-12-15T02:45:32Z cc-8 end merge-a VERIFIED openregister#15970 integriq#4855 hermiq#2403
