@@ -4191,7 +4191,7 @@ Db/SearchTrailMapperInterface.php,,Db,,,,,Compliance
 Db/SearchTrailOutcome.php,,Db,,,,,Compliance
 Db/SequenceMapperInterface.php,,Db,,,,,Processes
 Db/SoftDeletion.php,,Db,,,,,Kernel
-Db/SourceMapperInterface.php,,Db,,,,,Kernel
+Db/SourceMapperInterface.php,,Db,,,,,Integrations
 Db/StateChangePeriod.php,,Db,,,,,Core
 Db/StateHistory/TrackedProperty.php,,Db,,,,,Core
 Db/StateHistoryMapperInterface.php,,Db,,,,,Core
@@ -6052,3 +6052,5 @@ Db/FlowRunWriterInterface.php,0,Db,Flows,Flows/Db/FlowRunWriterInterface.php,0,,
 Db/FlowRunWorkQueueInterface.php,41,Db,Flows,Flows/Db/FlowRunWorkQueueInterface.php,0,,Processes
 Db/MagicMapper/PatternedTermRun.php,,Db,,,,,Core
 Db/MagicMapper/SearchedProperty.php,,Db,,,,,Core
+Kernel/Contracts/Core/ConnectedSourcesInterface.php,,Kernel,,,,,Core
+Db/ConnectedSources.php,,Db,,,,,Integrations
