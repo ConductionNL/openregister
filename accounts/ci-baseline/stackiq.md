@@ -10,3 +10,8 @@
 ## 2026-12-15T04:07:59Z cb-6
 - phpmd (job 152195615661, run 49436846741): exit 2 = real structural violations, not a config error: ~30+ rule hits such as CouplingBetweenObjects (ListenerRegistrar 35, AangebodenGebruikService 19, EnvironmentReportController 18), TooManyMethods (CmdbImportController 28, StackiqEventListener 30), ExcessiveMethodLength ListenerRegistrar::register 102 lines, StaticAccess in 5 listeners/services, CyclomaticComplexity ContactpersonenController::convertToUser 11, ErrorControlOperator ClearDisallowedDependentValues:232, long names in Kernel/Contracts. Needs a refactor lane (or ruleset baseline decision), not a one-line fix. Not started.
 - Still failing on main besides: Hydra Gates, Frontend Check format (#2739/#2736 pending merge), Playwright, Newman, 8 PHPUnit legs (#2745 covers 2 of 14 errors).
+
+## 2026-12-15 cc-8 (dispatch 49453550149 on 30be9167)
+- Green now: psalm, phpstan, phpcs, eslint, stylelint, security, l10n, frontend tests.
+- PHPUnit (all 8 legs): PHP fatal in tests/Unit/AppInfo/ApplicationBootAndRegisterTest.php:97 (getContainer return type ContainerInterface vs IAppContainer on stable32-35). Fixed in stackiq#2747.
+- Still red: Frontend Check format (#2739/#2736 open), phpmd (structural, see cb-6), Hydra Gates, Newman (below), Playwright (running).
