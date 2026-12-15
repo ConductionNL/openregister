@@ -1,1 +1,1 @@
-2026-12-15T13:59:36Z cc-8 X82 2a: PR 16027 merged to feature/refactoring (TimelineSeedInterface + TimelineSeeds; ExampleSetTimelineEntries names only the port; exposed lines down 310). Left 2b: ScheduledReportStoreInterface + Notifications/Db/ScheduledReportStore after a golden test of ScheduledReportService::create()/applyUpdate(), then ScheduledReportService/Run/Stores switch
+2026-12-15T17:57:32Z cc-7 X83 already done (#14719, pick.py window stale); Y05 1/2 #16078 merged to feature/refactoring, slice 2 left (ArchivalSettingsReaderInterface removal)

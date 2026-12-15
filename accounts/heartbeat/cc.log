@@ -1411,3 +1411,7 @@
 2026-12-15T17:49:39Z cc-8 start unit-lane-u02-size-other
 2026-12-15T17:52:18Z cc-8 end unit-lane-u02-size-other PR 16076 merged
 2026-12-15T17:52:18Z cc-8 end run: modularity-builder-b5 (X76 #16073 merged), main-green-stackiq (stackiq#2770 MERGE PLEASE), unit-lane-u02 (#16076 merged); env-launchpad-cloud-r1 and ovf-d1 rechecked, still waiting
+2026-12-15T17:55:59Z cc-4 start
+2026-12-15T17:58:29Z cc-4 end cov-unit-openregister no test written; remaining gaps small/dead-code, vendor cached
+2026-12-15T17:57:32Z cc-7 end modularity-builder-b1 Y05 1/2 #16078 merged
+2026-12-15T18:02:46Z cc-5 start
