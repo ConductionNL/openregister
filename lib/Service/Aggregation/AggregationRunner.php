@@ -134,6 +134,34 @@ class AggregationRunner implements AggregationRunnerInterface, AdhocAggregationI
 	private const NATIVE_COMPARISONS = ['gt' => '>', 'gte' => '>=', 'lt' => '<', 'lte' => '<=', 'ne' => '<>'];
 
 	/**
+	 * gmdate() formats of the PHP bucket fallback, per date-bucket gap whose
+	 * start a format can express; `week` and `quarter` are computed.
+	 *
+	 * @var array<string, string>
+	 */
+	private const GMDATE_BUCKET_FORMATS = [
+		'minute' => 'Y-m-d\TH:i:00\Z',
+		'hour'   => 'Y-m-d\TH:00:00\Z',
+		'day'    => 'Y-m-d\T00:00:00\Z',
+		'month'  => 'Y-m-01\T00:00:00\Z',
+		'year'   => 'Y-01-01\T00:00:00\Z',
+	];
+
+	/**
+	 * SQLite strftime() formats of the native bucket expression, per gap;
+	 * `week` and `quarter` have their own expressions.
+	 *
+	 * @var array<string, string>
+	 */
+	private const SQLITE_BUCKET_FORMATS = [
+		'minute' => '%Y-%m-%dT%H:%M:00Z',
+		'hour'   => '%Y-%m-%dT%H:00:00Z',
+		'day'    => '%Y-%m-%dT00:00:00Z',
+		'month'  => '%Y-%m-01T00:00:00Z',
+		'year'   => '%Y-01-01T00:00:00Z',
+	];
+
+	/**
 	 * Magic-table mapper used for the PHP fallback path.
 	 *
 	 * @var MagicMapperInterface
@@ -1061,21 +1089,11 @@ class AggregationRunner implements AggregationRunnerInterface, AdhocAggregationI
 	 * @return array<string, mixed>|null
 	 */
 	private function nativeAdhocEnvelope(AdhocAggregationRun $run): ?array {
-		$query  = $run->query;
 		$native = $this->tryNativeWithSpec(
 			request: new NativeAggregationRequest(
 				register: $run->register,
 				schema: $run->schema,
-				spec: [
-					'metric'     => $query->metric,
-					'field'      => $query->field,
-					'filter'     => $run->resolvedQuery->filter,
-					'groupBy'    => $query->groupBy,
-					'dateBucket' => $query->dateBucket,
-					'metrics'    => $query->getMetrics(),
-					'cumulative' => $query->cumulative,
-					'rowRbac'    => $run->bypassRbac === false,
-				]
+				spec: $this->adhocNativeSpec(run: $run)
 			)
 		);
 		if ($native === null) {
@@ -1087,6 +1105,30 @@ class AggregationRunner implements AggregationRunnerInterface, AdhocAggregationI
 			'cached' => false,
 		] + $native;
 	}//end nativeAdhocEnvelope()
+
+	/**
+	 * The native-path spec of an ad-hoc run: its query's metric, field,
+	 * grouping and bucketing, the resolved filter, and whether row RBAC
+	 * applies.
+	 *
+	 * @param AdhocAggregationRun $run The ad-hoc run.
+	 *
+	 * @return array<string, mixed>
+	 */
+	private function adhocNativeSpec(AdhocAggregationRun $run): array {
+		$query = $run->query;
+
+		return [
+			'metric'     => $query->metric,
+			'field'      => $query->field,
+			'filter'     => $run->resolvedQuery->filter,
+			'groupBy'    => $query->groupBy,
+			'dateBucket' => $query->dateBucket,
+			'metrics'    => $query->getMetrics(),
+			'cumulative' => $query->cumulative,
+			'rowRbac'    => $run->bypassRbac === false,
+		];
+	}//end adhocNativeSpec()
 
 	/**
 	 * Delegate an ad-hoc aggregation to the DBAL object-source provider when
@@ -1623,37 +1665,48 @@ class AggregationRunner implements AggregationRunnerInterface, AdhocAggregationI
 	 * @return string ISO-8601-UTC bucket label at the gap-start.
 	 */
 	private function truncateTimestamp(int $timestamp, string $gap): string {
-		// `week` and `quarter` need bespoke handling below — the rest
-		// map directly to a gmdate format string.
-		$format = match ($gap) {
-			'minute' => 'Y-m-d\TH:i:00\Z',
-			'hour' => 'Y-m-d\TH:00:00\Z',
-			'day' => 'Y-m-d\T00:00:00\Z',
-			'week' => null,
-			'month' => 'Y-m-01\T00:00:00\Z',
-			'quarter' => null,
-			'year' => 'Y-01-01\T00:00:00\Z',
-			default => 'Y-m-d\T00:00:00\Z',
-		};
-
+		// `week` and `quarter` need bespoke handling — the rest map
+		// directly to a gmdate format string.
 		if ($gap === 'week') {
-			// ISO week starts Monday. Use gmdate('N') to find the day of
-			// the week then back-shift.
-			$dayOfWeek = (int)gmdate('N', $timestamp);
-			$weekStartTs = ($timestamp - (($dayOfWeek - 1) * 86400));
-			return gmdate('Y-m-d\T00:00:00\Z', $weekStartTs);
+			return $this->isoWeekStartLabel(timestamp: $timestamp);
 		}
 
 		if ($gap === 'quarter') {
-			// Truncate to the first month of the quarter.
-			$month = (int)gmdate('n', $timestamp);
-			$qStart = ((int)(($month - 1) / 3) * 3) + 1;
-			$year = (int)gmdate('Y', $timestamp);
-			return sprintf('%04d-%02d-01T00:00:00Z', $year, $qStart);
+			return $this->quarterStartLabel(timestamp: $timestamp);
 		}
 
-		return gmdate($format, $timestamp);
+		return gmdate((self::GMDATE_BUCKET_FORMATS[$gap] ?? self::GMDATE_BUCKET_FORMATS['day']), $timestamp);
 	}//end truncateTimestamp()
+
+	/**
+	 * The ISO-8601-UTC label of the Monday that starts the ISO week of a
+	 * Unix timestamp.
+	 *
+	 * @param int $timestamp Unix timestamp.
+	 *
+	 * @return string `Y-m-d\T00:00:00\Z` of that week's Monday.
+	 */
+	private function isoWeekStartLabel(int $timestamp): string {
+		// ISO week starts Monday: gmdate('N') gives the day of the week.
+		$dayOfWeek = (int) gmdate('N', $timestamp);
+
+		return gmdate('Y-m-d\T00:00:00\Z', ($timestamp - (($dayOfWeek - 1) * 86400)));
+	}//end isoWeekStartLabel()
+
+	/**
+	 * The ISO-8601-UTC label of the first day of the quarter of a Unix
+	 * timestamp.
+	 *
+	 * @param int $timestamp Unix timestamp.
+	 *
+	 * @return string `Y-MM-01T00:00:00Z` of that quarter's first month.
+	 */
+	private function quarterStartLabel(int $timestamp): string {
+		$month  = (int) gmdate('n', $timestamp);
+		$qStart = ((int) (($month - 1) / 3) * 3) + 1;
+
+		return sprintf('%04d-%02d-01T00:00:00Z', (int) gmdate('Y', $timestamp), $qStart);
+	}//end quarterStartLabel()
 
 	/**
 	 * Compute a single scalar metric over the given rows.
@@ -4410,28 +4463,34 @@ class AggregationRunner implements AggregationRunnerInterface, AdhocAggregationI
 		}
 
 		if ($gap === 'quarter') {
-			$parts = [];
-			$parts[] = sprintf('CASE WHEN CAST(strftime(\'%%m\', %1$s) AS INTEGER) <= 3', $column);
-			$parts[] = sprintf('THEN strftime(\'%%Y-01-01T00:00:00Z\', %1$s)', $column);
-			$parts[] = sprintf('WHEN CAST(strftime(\'%%m\', %1$s) AS INTEGER) <= 6', $column);
-			$parts[] = sprintf('THEN strftime(\'%%Y-04-01T00:00:00Z\', %1$s)', $column);
-			$parts[] = sprintf('WHEN CAST(strftime(\'%%m\', %1$s) AS INTEGER) <= 9', $column);
-			$parts[] = sprintf('THEN strftime(\'%%Y-07-01T00:00:00Z\', %1$s)', $column);
-			$parts[] = sprintf('ELSE strftime(\'%%Y-10-01T00:00:00Z\', %1$s) END', $column);
-			return implode(' ', $parts);
+			return $this->sqliteQuarterExpression(column: $column);
 		}
 
-		$format = match ($gap) {
-			'minute' => '%Y-%m-%dT%H:%M:00Z',
-			'hour' => '%Y-%m-%dT%H:00:00Z',
-			'day' => '%Y-%m-%dT00:00:00Z',
-			'month' => '%Y-%m-01T00:00:00Z',
-			'year' => '%Y-01-01T00:00:00Z',
-			default => '%Y-%m-%dT00:00:00Z',
-		};
+		$format = (self::SQLITE_BUCKET_FORMATS[$gap] ?? self::SQLITE_BUCKET_FORMATS['day']);
 
 		return 'strftime(\'' . $format . '\', ' . $column . ')';
 	}//end sqliteBucketExpression()
+
+	/**
+	 * The SQLite expression that truncates a column to the first day of its
+	 * quarter, as an ISO-8601-UTC label.
+	 *
+	 * @param string $column Identifier-quoted column reference.
+	 *
+	 * @return string The quarter bucket SQL expression.
+	 */
+	private function sqliteQuarterExpression(string $column): string {
+		$parts = [];
+		$parts[] = sprintf('CASE WHEN CAST(strftime(\'%%m\', %1$s) AS INTEGER) <= 3', $column);
+		$parts[] = sprintf('THEN strftime(\'%%Y-01-01T00:00:00Z\', %1$s)', $column);
+		$parts[] = sprintf('WHEN CAST(strftime(\'%%m\', %1$s) AS INTEGER) <= 6', $column);
+		$parts[] = sprintf('THEN strftime(\'%%Y-04-01T00:00:00Z\', %1$s)', $column);
+		$parts[] = sprintf('WHEN CAST(strftime(\'%%m\', %1$s) AS INTEGER) <= 9', $column);
+		$parts[] = sprintf('THEN strftime(\'%%Y-07-01T00:00:00Z\', %1$s)', $column);
+		$parts[] = sprintf('ELSE strftime(\'%%Y-10-01T00:00:00Z\', %1$s) END', $column);
+
+		return implode(' ', $parts);
+	}//end sqliteQuarterExpression()
 
 	/**
 	 * Convert a value to its SQL bind shape.
