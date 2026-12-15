@@ -17,7 +17,7 @@ Repo ConductionNL/openregister, base `main`, own clone.
 
 ## Rules
 
-- Branches `cloud/thin-iface-<name>`; Conventional Commits, trailer `Assisted-by: ClaudeCode:claude-opus-5-5`, never Co-Authored-By or Signed-off-by, `[skip ci]` per WORKER.md. Each PR body ends with a `MERGE PLEASE` line and states code lines of the interface before and after. Never write the scanner vendor's or its platform's name in branch names, commits, PR titles or bodies.
+- Branches `cloud/thin-iface-<name>`; Conventional Commits, trailer `no AI trailer`, never Co-Authored-By or Signed-off-by, `[skip ci]` per WORKER.md. Each PR body ends with a `MERGE PLEASE` line and states code lines of the interface before and after. Never write the scanner vendor's or its platform's name in branch names, commits, PR titles or bodies.
 - New units meet the five-star bounds (WORKER.md, 14 Dec).
 - Per PR: diff check, ComponentDefinitionTest, ComponentDependencyRulesTest, the unit tests of the touched classes; no full suite, no Playwright.
 - Work largest first and keep going; after each 10 merged interfaces append `- <utc> thin-kernel-interfaces: <n> wide interfaces left [skip ci]` to COORDINATOR-QUEUE.md on sig-pipeline/state. When none above 15 lines are left outside the published contracts, create `accounts/done/thin-kernel-interfaces`.

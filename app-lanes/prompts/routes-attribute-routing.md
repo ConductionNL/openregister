@@ -17,7 +17,7 @@ Repo ConductionNL/openregister, base `main`, own clone.
 
 ## Rules
 
-- Branches `cloud/routes-attr-<n>`; Conventional Commits, trailer `Assisted-by: ClaudeCode:claude-opus-5-5`, never Co-Authored-By or Signed-off-by, `[skip ci]` per WORKER.md. Each PR body ends with a `MERGE PLEASE` line. Never write the scanner vendor's or its platform's name in branch names, commits, PR titles or bodies.
+- Branches `cloud/routes-attr-<n>`; Conventional Commits, trailer `no AI trailer`, never Co-Authored-By or Signed-off-by, `[skip ci]` per WORKER.md. Each PR body ends with a `MERGE PLEASE` line. Never write the scanner vendor's or its platform's name in branch names, commits, PR titles or bodies.
 - Check for a parallel fix first (`git log origin/main -5 -- appinfo/routes.php`); other lanes add routes daily, so rebase each batch's snapshot on current main (merge main in, never force-push).
 - Per PR: diff check, the route-table test, the controller unit tests of the moved group; no full suite, no Playwright.
 - When done: append `- <utc> routes-attribute-routing: routes.php <lines before> -> <after>, PRs <list> [skip ci]` to COORDINATOR-QUEUE.md on sig-pipeline/state, then create `accounts/done/routes-attribute-routing`. If you stop before the end, write `accounts/waiting/routes-attribute-routing` with the next controller group.
