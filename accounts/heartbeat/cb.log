@@ -967,3 +967,4 @@
 2026-12-15T03:29:14Z cb-7 end main-green-keepiq keepiq#2247 #2248 #2249 MERGE PLEASE
 2026-12-15T03:29:25Z cb-8 end main-green-hermiq hermiq#2404 MERGE PLEASE fixes gate-26 (SharedSession named in its e2e test; local gates 10->9 failed). Still open, no PR: gate-7 (35 methods), gate-23 (TenantKillSwitch/TenantRegistrar; ADR-001 lacks 'Gate 23 rules:'+Sunset lines, needs a decision), gate-122, Newman 56 [budget] over 300ms across many routes (0 functional)
 2026-12-15T03:30:20Z cb-7 end env-launchpad-cloud-r1 waiting on launchpad#4387 OR#15952 workspace-demo#328
+2026-12-15T03:30:59Z cb-8 end main-green-openregister no new fix: last completed main run 49269708579 (14 Dec 10:53Z) is stale (PHPUnit fatal on HierarchyOnlyAccess already fixed on main 59f11a30; Newman 1093/6558 over a 100 ms dispatch target, pre-.github#1061 cache). Fresh dispatch 49453528120 + push run 49371869959 still queued
