@@ -39,6 +39,7 @@ use OCA\OpenRegister\Service\Anonymisation\AnonymiserRequestInterface;
 use OCA\OpenRegister\Service\Anonymisation\TextDisclosureRecorder;
 use OCA\OpenRegister\Service\SettingsServiceInterface;
 use OCA\OpenRegister\Service\TextExtraction\EntityRecognitionBackends;
+use OCA\OpenRegister\Files\Service\TextExtraction\EntityRecognitionRules;
 use OCA\OpenRegister\Tests\Support\FunctionShadow;
 use OCP\Http\Client\IClient;
 use OCP\Http\Client\IClientService;
@@ -96,7 +97,7 @@ class EntityRecognitionUnrunBranchesTest extends TestCase {
 				disclosureRecorder: $recorder
 			),
 			logger: $this->logger,
-			policy: $policy
+			rules: new EntityRecognitionRules(policy: $policy)
 		);
 	}//end handler()
 
