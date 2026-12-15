@@ -4862,35 +4862,60 @@ class ImportHandler {
 	private function findAppConfiguration(AppImport $import): ?Configuration {
 		$sourceUrl = ($import->extension()['sourceUrl'] ?? null);
 		if ($sourceUrl !== null) {
-			try {
-				$configuration = $this->configurationMapper->findBySourceUrl($sourceUrl, systemLookup: true);
-				if ($configuration !== null) {
-					$this->logger->debug(
-						message: '[ImportHandler] Found existing configuration by sourceUrl',
-						context: [
-							'file' => __FILE__,
-							'line' => __LINE__,
-							'sourceUrl' => $sourceUrl,
-							'configurationId' => $configuration->getId(),
-							'currentVersion' => $configuration->getVersion(),
-						]
-					);
-					return $configuration;
-				}
-			} catch (Exception $e) {
-				// No configuration found by sourceUrl.
-				$this->logger->debug(
-					message: '[ImportHandler] No configuration found by source URL',
-					context: [
-						'sourceUrl' => $sourceUrl,
-						'exception' => $e->getMessage(),
-					]
-				);
+			$configuration = $this->findConfigurationBySourceUrl(sourceUrl: $sourceUrl);
+			if ($configuration !== null) {
+				return $configuration;
 			}
-		}//end if
+		}
 
 		return $this->findAppConfigurationByApp(import: $import);
 	}//end findAppConfiguration()
+
+	/**
+	 * The Configuration imported from this source URL, or null when there is none.
+	 *
+	 * @param mixed $sourceUrl The `sourceUrl` of the app's configuration extension.
+	 *
+	 * @return Configuration|null
+	 */
+	private function findConfigurationBySourceUrl(mixed $sourceUrl): ?Configuration {
+		try {
+			$configuration = $this->configurationMapper->findBySourceUrl($sourceUrl, systemLookup: true);
+			if ($configuration !== null) {
+				$this->logFoundBySourceUrl(configuration: $configuration, sourceUrl: $sourceUrl);
+			}
+
+			return $configuration;
+		} catch (Exception $e) {
+			// No configuration found by sourceUrl.
+			$this->logger->debug(
+				message: '[ImportHandler] No configuration found by source URL',
+				context: ['sourceUrl' => $sourceUrl, 'exception' => $e->getMessage()]
+			);
+			return null;
+		}
+	}//end findConfigurationBySourceUrl()
+
+	/**
+	 * Log the Configuration an app import found by its source URL.
+	 *
+	 * @param Configuration $configuration The configuration found.
+	 * @param mixed         $sourceUrl     The source URL it was found by.
+	 *
+	 * @return void
+	 */
+	private function logFoundBySourceUrl(Configuration $configuration, mixed $sourceUrl): void {
+		$this->logger->debug(
+			message: '[ImportHandler] Found existing configuration by sourceUrl',
+			context: [
+				'file' => __FILE__,
+				'line' => __LINE__,
+				'sourceUrl' => $sourceUrl,
+				'configurationId' => $configuration->getId(),
+				'currentVersion' => $configuration->getVersion(),
+			]
+		);
+	}//end logFoundBySourceUrl()
 
 	/**
 	 * Find the most recent Configuration of the importing app.
