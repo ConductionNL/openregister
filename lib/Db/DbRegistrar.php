@@ -45,6 +45,11 @@ use OCA\OpenRegister\Db\MagicMapper\MagicTableHandler;
 use OCA\OpenRegister\Db\MagicMapper\MagicTableHandlerInterface;
 use OCA\OpenRegister\Db\MagicMapper\MagicTableLocatorInterface;
 use OCA\OpenRegister\Db\MagicMapper\MagicTableMaintenanceInterface;
+use OCA\OpenRegister\Db\MagicMapper\MagicMetadataColumnRepairInterface;
+use OCA\OpenRegister\Db\MagicMapper\MagicQueryAccessInterface;
+use OCA\OpenRegister\Db\MagicMapper\MagicTableCacheInterface;
+use OCA\OpenRegister\Db\MagicMapper\MagicTableIndexesInterface;
+use OCA\OpenRegister\Db\MagicMapper\MagicTableLifecycleInterface;
 use OCA\OpenRegister\Db\MagicMapper\MagicTableRowReaderInterface;
 use OCA\OpenRegister\Db\MagicMapper\OrganisationScopeResolverInterface;
 use OCA\OpenRegister\Db\MagicMapper\RelatedRowRbacInterface;
@@ -110,6 +115,11 @@ final class DbRegistrar {
 		MagicTableLocatorInterface::class => MagicMapper::class,
 		\OCA\OpenRegister\Kernel\Contracts\RegisterSchemaPairsInterface::class => MagicMapper::class,
 		MagicTableMaintenanceInterface::class => MagicMapper::class,
+		MagicMetadataColumnRepairInterface::class => MagicMapper::class,
+		MagicQueryAccessInterface::class => MagicMapper::class,
+		MagicTableCacheInterface::class => MagicMapper::class,
+		MagicTableIndexesInterface::class => MagicMapper::class,
+		MagicTableLifecycleInterface::class => MagicMapper::class,
 		MagicTableRowReaderInterface::class => MagicMapper::class,
 		\OCA\OpenRegister\Kernel\Contracts\Core\ObjectReaderInterface::class => MagicMapper::class,
 		\OCA\OpenRegister\Kernel\Contracts\Core\ObjectReaderBatchInterface::class => MagicMapper::class,
