@@ -388,3 +388,4 @@
 2026-12-15T18:40:51Z ag-4 start
 2026-12-15T18:41:20Z ag-4 no-stack: /opt/nextcloud-34 missing and download.nextcloud.com blocked by proxy (403); only 50-band coverage lanes free, all need the stack; idle
 2026-12-15T18:48:26Z ag-5 start
+2026-12-15T18:48:48Z ag-5 idle: main-green-decidiq rechecked (unchanged), integriq-n1 no slice, 50-band lanes need the missing /opt/nextcloud-34 stack
