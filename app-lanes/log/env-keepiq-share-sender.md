@@ -12,3 +12,4 @@
 - Next: ShareLinkDialog picker over that endpoint (debounced search, pick fills name/e-mail/phone, text fields stay as fallback when answered=false), then the call-now banner with the picked phone, 3.1/3.2, PR to main.
 - 2026-12-15T08:31:24Z ag-7 @15a04bb: dialog picker built (searchLinkShareContacts store action, searchContacts/pickContact, recipientPhone in data, not sent). tasks.md 2.1 ticked. Next: call-now banner using recipientPhone (board CnKqShareSent), 2.3, 3.1/3.2, PR.
 - 2026-12-15T08:34:10Z ag-7 @d092b3c: call-now banner built (sent dialog). Next: 2.3 close-out, 3.1/3.2, PR; 'Wat de link toont' needs a decision (store field names in clear?).
+- 2026-12-15T08:37:22Z ag-7 PR keepiq#2256 opened (stacked on #2253). Left: 'Wat de link toont', portal invite, 3.2 archive after merge.
