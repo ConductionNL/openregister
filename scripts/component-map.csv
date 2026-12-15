@@ -1747,7 +1747,7 @@ Notifications/Service/Notification/RateLimiterInterface.php,6,Notifications,Noti
 Notifications/Service/Notification/ReadableRecipients.php,46,Notifications,Notifications,Notifications/Service/Notification/ReadableRecipients.php,0,,Notifications
 Notifications/Service/Notification/RecipientAudience.php,10,Notifications,Notifications,Notifications/Service/Notification/RecipientAudience.php,0,,Notifications
 Notifications/Service/Notification/RecipientDelivery.php,15,Notifications,Notifications,Notifications/Service/Notification/RecipientDelivery.php,0,,Notifications
-Notifications/Service/Notification/RecipientResolverInterface.php,7,Notifications,Notifications,Notifications/Service/Notification/RecipientResolverInterface.php,26,491,Notifications
+Notifications/Service/Notification/RecipientResolverInterface.php,7,Notifications,Notifications,Notifications/Service/Notification/RecipientResolverInterface.php,26,491,Kernel
 Notifications/Service/Notification/RecipientSource.php,13,Notifications,Notifications,Notifications/Service/Notification/RecipientSource.php,0,,Notifications
 Notifications/Service/Notification/ReferrerRecipients.php,125,Notifications,Notifications,Notifications/Service/Notification/ReferrerRecipients.php,0,,Notifications
 Notifications/Service/Notification/ReferrersRecipientValidator.php,48,Notifications,Notifications,Notifications/Service/Notification/ReferrersRecipientValidator.php,0,,Notifications
