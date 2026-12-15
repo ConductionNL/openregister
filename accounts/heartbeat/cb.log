@@ -901,3 +901,4 @@
 2026-12-15T00:53:02Z cb-8 end run: env-portal-data-r5 portaliq#4579 (merged), merge-b, merge-c VERIFIED humaniq#1556 shillinq#3884
 2026-12-15T00:54:24Z cb-4 end main-green-versioniq waiting on merge of versioniq#1062-1075; 1063/1064/1066 red
 2026-12-15T00:59:51Z cb-5 start
+2026-12-15T01:05:30Z cb-5 end cov-pw-openregister-2 no test added; geo:bag finding logged
