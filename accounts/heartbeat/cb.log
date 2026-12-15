@@ -1210,3 +1210,4 @@
 2026-12-15T11:29:03Z cb-7 end main-green-pipelinq queued #5239 #5240 #5247, #5241 superseded
 2026-12-15T11:30:14Z cb-7 end-run: coordinator, merge-c, merge-a, main-green-filinq, main-green-pipelinq done; lost main-green-buildiq and main-green-shillinq lease races to ag-8
 2026-12-15T11:31:59Z cb-1 start
+2026-12-15T11:31:55Z cb-6 start env-green-thematiq-quality
