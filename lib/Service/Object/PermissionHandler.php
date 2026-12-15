@@ -2276,7 +2276,46 @@ class PermissionHandler implements PermissionHandlerInterface, ObjectAccessInter
 			return array_fill_keys($request->actions, ['source' => 'unresolvable', 'granted' => false]);
 		}
 
-		$blocks = $this->provenanceBlocks(schema: $request->schema, object: $request->object);
+		$resolver = new ProvenanceResolver(denyResolver: $this->denyResolver(), principals: $principals);
+
+		return $resolver->forActions(actions: $request->actions, options: $this->provenanceOptions(request: $request, cascaded: $cascaded));
+	}//end provenanceFor()
+
+	/**
+	 * What the provenance of a request is read from: the object's own blocks, the
+	 * deny per action, the enforcement mode, the held slots and the relationships.
+	 *
+	 * @param ProvenanceRequest $request  The schema, the actions, the caller (null for the session user) and the optional row.
+	 * @param array|null        $cascaded The resolved authorization cascade.
+	 *
+	 * @return ProvenanceOptions The options.
+	 *
+	 * @spec openspec/specs/rbac-scopes/spec.md
+	 */
+	private function provenanceOptions(ProvenanceRequest $request, ?array $cascaded): ProvenanceOptions {
+		$userId = $this->callerId(userId: $request->userId);
+
+		return new ProvenanceOptions(
+			blocks: $this->provenanceBlocks(schema: $request->schema, object: $request->object),
+			denials: $this->provenanceDenials(request: $request, cascaded: $cascaded),
+			enforced: $this->denyEnforcementMode()->enforces(),
+			heldSlots: $this->provenanceHeldSlots(request: $request, userId: $userId),
+			relationships: $this->provenanceRelationships(request: $request, userId: $userId)
+		);
+	}//end provenanceOptions()
+
+	/**
+	 * The deny that removes each requested action from the caller, keyed by action.
+	 *
+	 * @param ProvenanceRequest $request  The schema, the actions, the caller (null for the session user) and the optional row.
+	 * @param array|null        $cascaded The resolved authorization cascade.
+	 *
+	 * @return array<string, array|null> The denial per action, null where nothing denies it.
+	 *
+	 * @spec openspec/specs/rbac-scopes/spec.md
+	 */
+	private function provenanceDenials(ProvenanceRequest $request, ?array $cascaded): array {
+		$userId  = $this->callerId(userId: $request->userId);
 		$denials = [];
 		foreach ($request->actions as $action) {
 			$denials[$action] = $this->denialFor(
@@ -2285,20 +2324,8 @@ class PermissionHandler implements PermissionHandlerInterface, ObjectAccessInter
 			);
 		}
 
-		$resolver = new ProvenanceResolver(denyResolver: $this->denyResolver(), principals: $principals);
-		$enforced = $this->denyEnforcementMode()->enforces();
-
-		return $resolver->forActions(
-			actions: $request->actions,
-			options: new ProvenanceOptions(
-				blocks: $blocks,
-				denials: $denials,
-				enforced: $enforced,
-				heldSlots: $this->provenanceHeldSlots(request: $request, userId: $userId),
-				relationships: $this->provenanceRelationships(request: $request, userId: $userId)
-			)
-		);
-	}//end provenanceFor()
+		return $denials;
+	}//end provenanceDenials()
 
 	/**
 	 * The slots the caller occupies on the provenance object.
