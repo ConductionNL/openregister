@@ -1,1 +1,1 @@
-2026-12-15T22:20:59Z ag-8 recheck: stackiq main still 408b82a7; waits on a stackiq main change on the objects API path
+2026-12-15T22:32:03Z stackiq main to move past 408b82a7 with a change on the objects API path (cc-7 recheck: unchanged)
