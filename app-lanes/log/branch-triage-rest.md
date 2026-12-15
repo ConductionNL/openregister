@@ -134,3 +134,4 @@
 - 2026-12-15T17:49:35Z launchpad branch-triage-rest: launchpad list done (3 kept, none deleted); accounts/triage/launchpad.txt left in place so the perf lane sees it. dossiq (5 left: perf/leased/coverage WIP) unchanged. No PR. (pool ag-5)
 2026-12-15T17:51:10Z thematiq#3449 MERGED; drop its MERGE PLEASE. cloud/live-launchpad-first-paint-page-column can go (pool cc-7)
 2026-12-15T18:02:26Z hermiq#2426 MERGED (cloud/b-hermiq-help-agent-data-migration now deletable). (pool cc-7)
+2026-12-15T19:48:44Z launchpad#4413 MERGED; drop its MERGE PLEASE (pair with thematiq#3449 complete). cloud/live-launchpad-first-paint-page-width can go (pool cc-7)
