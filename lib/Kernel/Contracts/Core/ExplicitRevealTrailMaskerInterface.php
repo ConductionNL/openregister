@@ -1,13 +1,13 @@
 <?php
 
 /**
- * ExplicitRevealTrailMaskerInterface: what callers outside the component use of ExplicitRevealTrailMasker.
+ * Core port: what callers outside Core use of ExplicitRevealTrailMasker.
  *
  * SPDX-License-Identifier: EUPL-1.2
  * SPDX-FileCopyrightText: 2026 Conduction B.V.
  *
- * @category Service
- * @package  OCA\OpenRegister\Service\Rbac
+ * @category Kernel
+ * @package  OCA\OpenRegister\Kernel\Contracts\Core
  *
  * @author    Conduction Development Team <info@conduction.nl>
  * @copyright 2026 Conduction B.V.
@@ -20,7 +20,7 @@
 
 declare(strict_types=1);
 
-namespace OCA\OpenRegister\Service\Rbac;
+namespace OCA\OpenRegister\Kernel\Contracts\Core;
 
 /**
  * The explicit-reveal masking the audit trail endpoints apply.
