@@ -1383,3 +1383,4 @@
 2026-12-15T17:24:57Z cb-8 end env-launchpad-cloud-r1 waiting on merges
 2026-12-15T17:32:02Z cb-1 start
 2026-12-15T17:32:42Z cb-1 end main-green-planninq waiting on #1652 merge / .github#1065
+2026-12-15T17:33:09Z cb-1 idle: only waiting lanes left (main-green-planninq #1652, env-portal-overview-r4 #4618/#5269 unmerged); 10-band lanes report nothing free
