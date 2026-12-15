@@ -31,3 +31,4 @@ Reproduced locally on main 59f11a30 (composer-local route, PHP 8.3.37):
 - 2026-12-15T05:48:18Z cb-8: SetupStatusReaderTest fixed in openregister#15983 (reader now carries exampleSets via Kernel port ExampleSetListingInterface).
 - 2026-12-15T05:49:40Z cb-8: Processing* goldens/scope tests fixed in openregister#15984.
 - 2026-12-15T05:51:13Z cb-8: ComponentDefinitionTest + 3 Remainder edges fixed in openregister#15985. Open: RecordCategoryWrite Compliance->Core edges and the duplicate classification route (archival#classify vs archivalClassification#update) need a decision.
+- 2026-12-15T05:52:21Z cb-8: LogContextPii, CoverageMetadataListsBuiltClasses, AggregatePathsAskPermission fixed in openregister#15986.
