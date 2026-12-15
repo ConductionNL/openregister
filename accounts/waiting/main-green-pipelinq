@@ -1,1 +1,1 @@
-2026-12-15T04:41:45Z waits on pipelinq#5233-#5242 #5247 #5249 merges and a completed main code-quality run (49453532438 queued)
+2026-12-15T06:49:54Z waits on CI runners: pipelinq#5233-#5242 #5247 #5249 are all mergeable, blocked only by required checks still queued (main dispatch 49453532438 from 03:15Z also still queued at 2026-12-15T06:49:54Z)
