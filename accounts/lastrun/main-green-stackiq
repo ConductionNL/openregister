@@ -1,1 +1,1 @@
-2026-12-15T04:07:59Z cb-6 read phpmd job; structural violations, needs refactor; logged in ci-baseline/stackiq.md
+2026-12-15T04:35:50Z cc-1 pushed stackiq branch feature/fix-main-green-stackiq-phpmd (ErrorControlOperator fix); rest of phpmd needs refactor
