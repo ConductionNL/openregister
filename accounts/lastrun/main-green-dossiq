@@ -1,1 +1,1 @@
-2026-12-15T06:56:57Z ag-6 dossiq#9980 PHPUnit @uses fix (18 test classes) MERGE PLEASE; remaining: ApplicationTest getContainer TypeError, null-userId TypeErrors, sibling OpenRegister vendor lookup, Newman, e2e, Hydra gates
+2026-12-15T06:59:05Z cc-4 dossiq#9981 (test-only IUser mock stubs, MERGE PLEASE, not run locally); remaining: ApplicationTest x2, CaseTypeRightsEnforcedAccessTest x13 (sibling openregister vendor), RoleActsTest, StubApiDriftTest, Newman, e2e
