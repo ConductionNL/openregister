@@ -115,6 +115,7 @@ use OCA\OpenRegister\Db\MagicMapper\MagicTableSql;
 use OCA\OpenRegister\Db\MagicMapper\MagicTableTarget;
 use OCA\OpenRegister\Db\MagicMapper\MagicTableIndexRun;
 use OCA\OpenRegister\Db\MagicMapper\MagicUnionArm;
+use OCA\OpenRegister\Db\MagicMapper\UnionPageLayout;
 use OCA\OpenRegister\Db\MagicMapper\MagicUnionBatch;
 use OCA\OpenRegister\Db\MagicMapper\MagicIdentifierFind;
 use OCA\OpenRegister\Db\MagicMapper\MagicPaginatedSearch;
@@ -2618,54 +2619,36 @@ class MagicMapper extends AbstractObjectMapper implements MagicMapperInterface, 
 	 * @spec openspec/changes/archive/2026-12-10-a-search-reads-only-its-page-in-full/tasks.md#task-1.3
 	 */
 	private function unionPageInFull(array $rows, array $batches, array $query): array {
-		$pairs   = [];
-		$columns = [];
-		foreach ($batches as $index => $batch) {
-			$columns[$index] = $this->collectAllPropertyColumns(registerSchemaPairs: $batch);
-			if (count($columns[$index]) > self::UNION_PROPERTY_COLUMN_BUDGET) {
-				$columns[$index] = null;
-			}
-
-			foreach ($batch as $pair) {
-				if (($pair['register'] ?? null) === null || ($pair['schema'] ?? null) === null) {
-					continue;
-				}
-
-				$pairs[$this->unionPairKey(registerId: $pair['register']->getId(), schemaId: $pair['schema']->getId())] = [$pair, $index];
-			}
+		$layout = $this->unionPageLayout(batches: $batches);
+		$full   = [];
+		foreach ($layout->wantedIds(rows: $rows) as $index => $idsByPair) {
+			$full += $this->unionRowsById(pairs: $layout->pairs, idsByPair: $idsByPair, columns: $layout->columns[$index], query: $query);
 		}
 
-		$wanted = [];
-		foreach ($rows as $row) {
-			$key = $this->unionPairKey(registerId: $row['_union_register_id'] ?? null, schemaId: $row['_union_schema_id'] ?? null);
-			if (isset($pairs[$key]) === true && $columns[$pairs[$key][1]] !== null) {
-				$wanted[$pairs[$key][1]][$key][] = (int) ($row['_id'] ?? 0);
-			}
-		}
-
-		$full = [];
-		foreach ($wanted as $index => $idsByPair) {
-			$full += $this->unionRowsById(pairs: $pairs, idsByPair: $idsByPair, columns: $columns[$index], query: $query);
-		}
-
-		$page = [];
-		foreach ($rows as $row) {
-			$key = $this->unionPairKey(registerId: $row['_union_register_id'] ?? null, schemaId: $row['_union_schema_id'] ?? null);
-			if (isset($pairs[$key]) === false || $columns[$pairs[$key][1]] === null) {
-				$page[] = $row;
-				continue;
-			}
-
-			$read = ($full[$key][(string) ($row['_id'] ?? '')] ?? null);
-			if ($read === null) {
-				continue;
-			}
-
-			$page[] = $this->unionRowInFull(read: $read, picked: $row, columns: $columns[$pairs[$key][1]]);
-		}//end foreach
-
-		return $page;
+		return $layout->pageInFull(rows: $rows, full: $full);
 	}//end unionPageInFull()
+
+	/**
+	 * The pairs and property supersets of a union page's batches; a superset over the column budget is null.
+	 *
+	 * @param array<int, array<int, array>> $batches The register+schema pairs of each batch.
+	 *
+	 * @return UnionPageLayout The layout.
+	 */
+	private function unionPageLayout(array $batches): UnionPageLayout {
+		$layout = new UnionPageLayout();
+		foreach ($batches as $index => $batch) {
+			$columns = $this->collectAllPropertyColumns(registerSchemaPairs: $batch);
+			if (count($columns) > self::UNION_PROPERTY_COLUMN_BUDGET) {
+				$columns = null;
+			}
+
+			$layout->columns[$index] = $columns;
+			$layout->addPairs(index: $index, batch: $batch);
+		}
+
+		return $layout;
+	}//end unionPageLayout()
 
 	/**
 	 * The key of one register+schema pair in a union page.
@@ -2676,7 +2659,7 @@ class MagicMapper extends AbstractObjectMapper implements MagicMapperInterface, 
 	 * @return string The key.
 	 */
 	private function unionPairKey(mixed $registerId, mixed $schemaId): string {
-		return (string) $registerId . ':' . (string) $schemaId;
+		return UnionPageLayout::key(registerId: $registerId, schemaId: $schemaId);
 	}//end unionPairKey()
 
 	/**
@@ -2737,33 +2720,6 @@ class MagicMapper extends AbstractObjectMapper implements MagicMapperInterface, 
 		return $byPair;
 	}//end unionRowsById()
 
-	/**
-	 * One row of a page as the wide union arm projected it.
-	 *
-	 * @param array                $read    The row as re-read from its table.
-	 * @param array                $picked  The row as picked for the page (its score).
-	 * @param array<string, mixed> $columns The batch's property superset.
-	 *
-	 * @return array The row: metadata, the superset in order, then the arm's register, schema and score.
-	 *
-	 * @SuppressWarnings(PHPMD.StaticAccess) MagicMetadataColumns::ALL is a constant list.
-	 */
-	private function unionRowInFull(array $read, array $picked, array $columns): array {
-		$row = [];
-		foreach (array_keys(MagicMetadataColumns::ALL) as $metaCol) {
-			$row[$metaCol] = ($read[$metaCol] ?? null);
-		}
-
-		foreach (array_keys($columns) as $columnName) {
-			$row[$columnName] = ($read[$columnName] ?? null);
-		}
-
-		$row['_union_register_id'] = ($picked['_union_register_id'] ?? null);
-		$row['_union_schema_id']   = ($picked['_union_schema_id'] ?? null);
-		$row['_search_score']      = ($picked['_search_score'] ?? null);
-
-		return $row;
-	}//end unionRowInFull()
 
 	/**
 	 * The property column superset every union arm projects, or null for a
