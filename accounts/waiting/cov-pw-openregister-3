@@ -1,1 +1,1 @@
-2026-12-15T15:52:27Z cb-3 playwright-openregister uncovered list is API-only; needs Newman or excludes review
+2026-12-15T23:39:54Z cb-2 only API-phrased scenarios left for playwright (see log); register-i18n admin UI spec text needs check
