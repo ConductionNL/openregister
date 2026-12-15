@@ -1,1 +1,1 @@
-2026-12-15T18:24:42Z cc-8 nothing free (issues/decisions unchanged since cb-3 17:46Z). No PR.
+2026-12-15T22:35:29Z cb-1 not worked: issue batches carry many or-issues leases, no clean free batch found without a full triage

@@ -8,3 +8,10 @@
 
 # main-green-decidiq (cb-8, 2026-12-15T19:54:23Z)
 - PHPUnit full-server run unblocked by decidiq#3042 (13ccb71). Hidden backlog: 57 errors + 27 failures, grouped in COORDINATOR-QUEUE 2026-12-15T19:54:23Z. Fix them as test corrections in follow-up PRs (do not skip).
+- 2026-12-15T22:11:52Z jc-6: full-server PHPUnit reproduced locally (copy decidiq into nextcloud/apps, not a symlink, merge #3042: 57 errors + 27 failures). Cause 1: tests store relations in object data but the real ObjectEntity serialises its own empty @self.relations; fix #3048 (ArchivalDossierServiceTest). Same pattern likely in other listener/service tests; remaining classes: OpenRegisterApprovalFlowGatewayCoverageTest 9, ConsultationResponseDocumentServiceTest 4, DecidiqToolProviderIntegrationTest 4, VoteBreakdownServiceTest 3, QuorumDeclarativeTest 3, many listener tests.
+- 2026-12-15T22:34Z cb-7: full-server repro with OpenRegister main installed+enabled AND decidiq enabled (`occ app:enable decidiq` imports the register; without it QuorumDeclarativeTest fails 'Register not found', an env red only). With #3042/#3048/#3034 merged locally: 46 errors + 24 failures. New PRs (all MERGE PLEASE, pure-unit stays green on each):
+  - #3049 WrittenResolutionDeadlineJobTest: simplexml_load_file() is refused under base.php's libxml loader -> string parse (1 error).
+  - #3050 null-object OR events (OR's events take a non-null ObjectEntity): plain Event instead (23 errors).
+  - #3051 registrar tests read OR's ObjectEventSubscription registry via tests/Support/ObjectSubscriptions::with() (16 failures).
+  - #3052 vote ballot doubles setRelations() like #3048 (4 failures).
+  Left after all of these: OpenRegisterApprovalFlowGateway(Coverage)Test 11 (mocks return anonymous classes/stdClass where OR declares Flow/FlowRun/Task return types; SchemaMapper ctor), ConsultationResponseDocumentServiceTest 4 ('Files backend is unavailable'), DecidiqToolProviderIntegrationTest 4 (IMcpToolProvider::decidiq alias not resolvable), SigningRoundServiceTest 2, PositionPrincipalResolverTest 1 (RegisterPrincipalResolversEvent ctor args), FlowNodeRegistrarTest 1.

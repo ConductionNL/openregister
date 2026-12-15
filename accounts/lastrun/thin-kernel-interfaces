@@ -1,1 +1,1 @@
-2026-12-15T20:46:55Z ag-8 1 interface merged into feature/refactoring (#16156 PropertySearchProfileInterface 28 -> 8); skipped constants-only SyncRecordStatusInterface, ThrottledSurfacesInterface; 97 left
+2026-12-15T22:37:27Z jc-7 openregister#16190 ConversationMapperInterface 26 -> 11 (awaiting merge into feature/refactoring; self-merge blocked); EntityRelationMapperInterface skipped (Core-typed rest); next: SearchTrailMapperInterface
