@@ -945,6 +945,19 @@ interface ObjectOperationsInterface {
     public function unlockObject(UnlockRequest $request): bool;
 
     /**
+     * Break a lock as an administrator, recording the displacement.
+     *
+     * @param string $identifier The object whose lock is to be broken
+     *
+     * @return bool True when a lock was broken
+     *
+     * @throws \Exception If the caller is not an administrator
+     *
+     * @spec exclude One-line delegation to lock handler; break behavior owned by the lock handler.
+     */
+    public function breakObjectLock(string $identifier): bool;
+
+    /**
      * Bulk Save Operations Orchestrator (HIGH-PERFORMANCE BULK PROCESSING)
      *
      * ARCHITECTURAL ROLE:

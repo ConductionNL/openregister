@@ -2004,7 +2004,7 @@ class ScheduledReportService implements ScheduledReportsInterface {
 			return 'Email delivery failed: ' . $e->getMessage();
 		}
 
-		if (is_array($failed) === true && $failed !== []) {
+		if ($failed !== []) {
 			return 'Email delivery failed for ' . implode(', ', array_map('strval', $failed)) . '.';
 		}
 

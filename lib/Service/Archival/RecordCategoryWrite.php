@@ -82,14 +82,14 @@ class RecordCategoryWrite {
 			return $this->refused(status: 404, error: 'Record not found');
 		}
 
-		$archive  = ($schema->getArchive() ?? []);
+		$archive  = $schema->getArchive();
 		$override = new ClassificationOverride();
 		$property = $override->propertyOf(archive: $archive, configuration: ($schema->getConfiguration() ?? []));
 		if (($archive['enabled'] ?? false) !== true || $property === null) {
 			return $this->refused(status: 409, error: 'This schema lets no record set its own category');
 		}
 
-		$previous = ($object->getObject() ?? []);
+		$previous = $object->getObject();
 		$object->setObject(array_merge($previous, [$property => $category]));
 
 		try {
