@@ -1,1 +1,1 @@
-2026-12-14T14:35:41Z waits on accounts/ci-baseline/COMMON.md (lane ci-baseline-common, opus-only)
+2026-12-14T23:44:51Z cc-1 blocked: composer install cannot authenticate to github.com (no COMPOSER_AUTH); PHPUnit failures not reproducible, no code change

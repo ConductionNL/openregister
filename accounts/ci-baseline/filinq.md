@@ -1,0 +1,31 @@
+# filinq main-green (lane main-green-filinq)
+
+Source: main push run 49313201778 (806e74bb, 14 Dec 14:47Z). Shared causes (guzzle, quality-on-PR condition, format, Newman cache) are in COMMON.md and not repeated here.
+
+## 2026-12-14T19:03:45Z cc-8
+- PHP Quality (phpcs): 1 error, `\OCP\Server::get()` in PolicyCrudService::isOfSchema. Fixed in filinq#2874 (injected ?ContainerInterface + unit test). MERGE PLEASE.
+- PHPUnit (every leg): no failing test; 84 risky tests under beStrictAboutCoverageMetadata + failOnRisky. Fixed in filinq#2875 (@uses lines in 50 test docblocks; NOT #[UsesClass] attributes, which would make PHPUnit 10 drop the files' @covers/@dataProvider annotations). Local pcov run: 9746 tests, 0 risky, default + 2 random orders. MERGE PLEASE.
+- Hydra Gates (reproduced locally: `bash .github/hydra-gates/bin/hydra-gates --app-dir <app> --full`, logs in /tmp/hydra-gates.*):
+  - gate-1 spdx (SubfolderPlacement @copyright) + gate-60 icon-vocabulary (9 register icons not in src/icons.js): filinq#2876.
+  - gate-51 schema-property-titles (16 nested props; 21 strings added to l10n/source en+nl, nl.js rebuilt, check:schema-l10n stays 0): filinq#2877.
+  - gate-54 relation-dialect (relatedCases items had x-external-register AND a dead $ref 'case'): filinq#2878.
+  - OPEN, need a decision: gate-7 no-admin-idor (10 NoAdminRequired methods without a guard in the method body), gate-57 orphaned-write-capability (ConsentDecisionAgent::recordConsentDecision, CorrespondenceService::generateIntoFiles, WooProfileService::saveProfileFor/removeProfileFor: agent/MCP tools reached by attribute discovery, not by a direct call), gate-106 cross-app-schema-slug (`document` owned by dossiq/opencatalogi, `documentType` by dossiq: a rename is a data migration).
+- PHP Quality (phpmd): 97 findings (28 StaticAccess, 20 CouplingBetweenObjects, 12 ExcessiveClassComplexity, ...). Same design call as integriq's 76.
+- Not touched: Frontend Tests/test:unit/test (cb-5's filinq#2872), format (ci-common-frontend-checks), Newman, Playwright.
+
+## 2026-12-14T21:27:22Z cb-7
+- #2874 #2875 #2876 #2877 #2878 (and cb-5's #2872) never had a MERGE PLEASE queue line; written now.
+- gate-7 no-admin-idor: filinq#2880. Nine of the 10 were guarded in the service (OpenRegister RBAC/multitenancy defaults, signAll's signer check) and are now tagged exempt with the reason. The tenth, generateBatch, had a real hole in its queued path (job without a session user), fixed in the same PR.
+- Still open: gate-57 orphaned-write-capability (methods reached by attribute discovery: a gate-side limit, needs a .github hydra change, not app code), gate-106 cross-app-schema-slug (renaming 'document'/'documentType' is a data migration: park), phpmd 97 (design call, same as integriq).
+
+## 2026-12-14T22:48:09Z cc-7
+- Newman (run 49313201778, job 151793137407): 38 functional + 21 request errors + 125 budget. 55 of the non-budget ones are the two live/ collections run with empty vars (http:///...): filinq#2883 adds '@newman exclude <reason>' to both. Left: portal-signing-actions 4, filinq-api-reach-read 4 ('401 is a JSON error, not the SPA HTML fallback', 'body is a JSON object with its fields'), filinq-api-file-flows 2 ('says not a PDF', GET /api/documents/{fileId}/final 200), signing-audit-immutability 1; 110 requests over 300 ms (signing/request + DAV PUT/PROPFIND among them).
+- Playwright job 151793137339 not read yet.
+
+## 2026-12-14T23:16:59Z cb-6
+- filinq#2884: PdfPasswordRemovalService checks 'is a PDF' before 'qpdf installed' (Newman file-flows '400 not a PDF' got 503 on the CI runner without qpdf). Unit test added; not run locally (composer install timed out). MERGE PLEASE.
+- Read the rest of the 49313201778 Newman failures. portal-signing-actions 4: viewDocument answers 429 text/html (the 20/60 AnonRateLimit or Nextcloud brute-force throttle from 127.0.0.1 after the earlier 401 collections) so '401 JSON' cannot be seen: runner/config side (.github Newman job), not app code. filinq-api-reach-read 'GET /api/documents/{fileId}/final' answers 404 problem+json for both admin and non-admin: not read yet (check the collection's seeded fileId vs. the final-document route). Budget-only reds (410/403/499 ms vs 300) untouched.
+
+## 2026-12-14T23:48:04Z cb-8
+- Playwright (run 49313201778, job 151793137339): 11 failures + the 2280 s suite timeout. flow-operations 8 x 'save Flow rule -> 403 Password confirmation is required' (the stored session is >30 min old by then): filinq#2885 (fresh basic-auth context for the rule API). MERGE PLEASE.
+- Still open in Playwright: flow-operations:479 UI 'four operations offered in Settings > Flow' (element not found; maybe the same confirmation in the browser), app-chrome:196 'cn-nav-personal-settings' not attached, paper-archive-digitisation:177 box 117 not visible, admin-settings-four-eyes-signing:118 native provider value, and the suite running past 2280 s.

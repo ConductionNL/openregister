@@ -1,1 +1,1 @@
-2026-12-14T17:04:02Z cb-5 decidiq#3030 schema-l10n (34 locales translated, parity green) MERGE PLEASE; other decidiq red jobs (eslint, format, PHP quality, guzzle #3028) open
+2026-12-15T00:52:56Z cb-8 checked: #3030-#3034 still open/blocked, main still red (phpcs, phpmd, psalm, PHPUnit, Newman, schema-l10n); nothing to do until they land

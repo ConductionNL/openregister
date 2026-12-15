@@ -1,1 +1,1 @@
-2026-12-14T15:46:35Z merge of integriq#4844 #4845 #4847 #4849 #4850; then phpmd's 76 StaticAccess/Coupling/complexity findings need a design call
+2026-12-15T00:47:04Z waiting on integriq#4847 #4853 #4854 merge (PRs open, CI running; #4854 golden-fixture fix already in c70b240); left after merge: phpmd 47 StaticAccess + complexity, PHPUnit DbalDatabaseConnectionTest, Playwright, Newman, Hydra
