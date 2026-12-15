@@ -36,3 +36,6 @@
 - RULE: PHPUnit 10 ignores @uses/@covers annotations once any #[Covers...] attribute exists in the file; use #[UsesClass] there. A test is risky for whichever class first triggers ClassAliasMap loading, so single-file runs show 1 risky that full runs do not.
 - Sandbox only: Service/Case CmmnExportTest (CMMN11.xsd external entity) fails.
 - NEXT: re-run the remaining Service dirs (Archival, Audit, Config, Configuration, ...) plus tests/Unit/{Command,Event,Search,...} for leftover risky, then pick real 0% files from a union clover.
+
+## 2026-12-15T08:08:48Z ag-6 (pool)
+- pcov risky-test sweep of Service/**: 119 tests got declared uses, merged as openregister#15988 and #15990 into feature/test-coverage; open: Object 1 failure (ExactMultipleOfKeywordEdgesTest, 18-digit compare), ObjectSource 51 errors, Dbal 24 errors (sandbox?); not yet swept: tests/Unit outside Service (Command, Event, Search...)
