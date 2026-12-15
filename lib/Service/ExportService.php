@@ -817,7 +817,7 @@ class ExportService implements ObjectExporterInterface, TablePdfRendererInterfac
 	 */
 	private function buildPdfSection(ExportRequest $request, array $objects): string {
 		$table = $this->exportTable(
-			headers: $this->getHeaders(schema: $request->schema, currentUser: $request->currentUser, leftOut: $request->personalPropertiesLeftOut()),
+			headers: $this->getHeaders(request: $request, leftOut: $request->personalPropertiesLeftOut()),
 			objects: $objects
 		);
 
@@ -1049,7 +1049,7 @@ class ExportService implements ObjectExporterInterface, TablePdfRendererInterfac
 		$sheet = $spreadsheet->createSheet();
 		$sheet->setTitle(SheetTitle::for(spreadsheet: $spreadsheet, slug: $request->schema?->getSlug()));
 
-		foreach ($this->getHeaders(schema: $request->schema, currentUser: $request->currentUser) as $col => $header) {
+		foreach ($this->getHeaders(request: $request) as $col => $header) {
 			SpreadsheetCell::set(sheet: $sheet, coordinate: $col . '1', value: $header);
 		}
 
@@ -1137,7 +1137,7 @@ class ExportService implements ObjectExporterInterface, TablePdfRendererInterfac
 		$sheet = $spreadsheet->createSheet();
 		$sheet->setTitle(SheetTitle::for(spreadsheet: $spreadsheet, slug: $request->schema?->getSlug()));
 
-		$headers = $this->getHeaders(schema: $request->schema, currentUser: $request->currentUser, leftOut: $request->personalPropertiesLeftOut());
+		$headers = $this->getHeaders(request: $request, leftOut: $request->personalPropertiesLeftOut());
 		foreach ($headers as $col => $header) {
 			SpreadsheetCell::set(sheet: $sheet, coordinate: $col . '1', value: $header);
 		}
@@ -1561,8 +1561,7 @@ class ExportService implements ObjectExporterInterface, TablePdfRendererInterfac
 	 * companion _propertyName columns immediately after each relation column.
 	 * These companion columns will contain human-readable names resolved from UUIDs.
 	 *
-	 * @param Schema|null $schema Optional schema to export
-	 * @param IUser|null $currentUser Current user for permission checks
+	 * @param ExportRequest      $request The export: its optional schema, and the current user for permission checks.
 	 * @param array<int, string> $leftOut The property names left out as personal data.
 	 *
 	 * @return (int|string)[]
@@ -1577,7 +1576,8 @@ class ExportService implements ObjectExporterInterface, TablePdfRendererInterfac
 	 *
 	 * @SuppressWarnings(PHPMD.StaticAccess) ExplicitReveal's rules are pure functions.
 	 */
-	private function getHeaders(?Schema $schema = null, ?IUser $currentUser = null, array $leftOut = []): array {
+	private function getHeaders(ExportRequest $request, array $leftOut = []): array {
+		$schema = $request->schema;
 		// The export's explicit-reveal columns read masked, as on every other route.
 		$this->maskedColumns = array_fill_keys(ExplicitReveal::explicitProperties(schema: $schema), true);
 
@@ -1588,7 +1588,7 @@ class ExportService implements ObjectExporterInterface, TablePdfRendererInterfac
 		}
 
 		// REQUIREMENT: Add @self metadata fields only if user is admin.
-		if ($this->isUserAdmin(user: $currentUser) === true) {
+		if ($this->isUserAdmin(user: $request->currentUser) === true) {
 			$names = array_merge($names, self::adminMetadataColumns());
 		}
 
