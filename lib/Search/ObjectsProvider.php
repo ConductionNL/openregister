@@ -1365,7 +1365,7 @@ class ObjectsProvider implements IFilteringProvider {
 			return null;
 		}
 
-		return $this->output->declarations->forSchema(schemaId: $schemaId)?->orderDate(object: $row);
+		return $this->output->declarations->orderDate(schemaId: $schemaId, object: $row);
 	}//end declaredOrderDate()
 
 	/**
