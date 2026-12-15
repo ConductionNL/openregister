@@ -70,3 +70,5 @@ learniq cloud/live-learniq-an-invited-trainer-may-activate-a-placement supersede
 learniq cloud/live-learniq-perf-chunk-waterfall measured, not for merge (branch-triage-rest cc-7)
 learniq cloud/live-learniq-perf-lazy-registry measured, not the lever (branch-triage-rest cc-7)
 hermiq cloud/b-hermiq-help-agent-data-migration carried into feature/fix-agent-data-migration-owner (hermiq#2426); delete once that merges (branch-triage-rest cc-7)
+portaliq cloud/live-learniq-dep-action-draft-label carried into feature/action-draft-label (portaliq#4619); delete once that merges (branch-triage-rest cc-7)
+learniq cloud/live-learniq-trainer-saves-an-assessment-for-later carried into feature/trainer-form-draft-label (learniq#3440); delete once that merges (branch-triage-rest cc-7)
