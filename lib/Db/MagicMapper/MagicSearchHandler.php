@@ -1221,7 +1221,17 @@ class MagicSearchHandler {
 			->andWhere($qb->expr()->in($qb->createFunction($column), $qb->createNamedParameter($uuids, IQueryBuilder::PARAM_STR_ARRAY)))
 			->groupBy($qb->createFunction($column));
 
-		$result = $qb->executeQuery();
+		return self::countsByParent(result: $qb->executeQuery());
+	}//end childCountsOf()
+
+	/**
+	 * The grouped child-count rows as parent uuid => count; closes the cursor.
+	 *
+	 * @param IResult $result The grouped query's result.
+	 *
+	 * @return array<string, int> Parent uuid => child count.
+	 */
+	private static function countsByParent(IResult $result): array {
 		$counts = [];
 		foreach ($result->fetchAll() as $row) {
 			$counts[(string)$row['parent_uuid']] = (int)$row['child_count'];
@@ -1230,7 +1240,7 @@ class MagicSearchHandler {
 		$result->closeCursor();
 
 		return $counts;
-	}//end childCountsOf()
+	}//end countsByParent()
 
 	/**
 	 * Count the rows with no organisation that match a query, ignoring RBAC and any active organisation context.
