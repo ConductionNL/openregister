@@ -1,1 +1,1 @@
-2026-12-15T21:14:31Z cb-7 no new fix: PRs 3426-3428 all checks green, awaiting merge; main code-quality runs queued (runner backlog)
+2026-12-15T23:22:04Z cb-8 no new fix: PHPUnit shard1/6 golden reds already fixed on main by #3481 (28f2c3d3); its run 49668912063 pending on runners

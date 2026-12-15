@@ -1552,3 +1552,4 @@
 2026-12-15T22:54:41Z cb-1 end cov-pw-versioniq +3 tests merged (versioniq#1102, #1103)
 2026-12-15T23:13:41Z cb-7 start
 2026-12-15T23:20:57Z cb-8 start
+2026-12-15T23:22:04Z cb-8 end main-green-thematiq waiting: fix #3481 on main, run pending
