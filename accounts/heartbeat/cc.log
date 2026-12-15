@@ -1089,3 +1089,4 @@
 2026-12-15T06:49:04Z cc-8 end main-green-stackiq stackiq#2747-#2753
 2026-12-15T06:49:54Z cc-8 end main-green-pipelinq waiting on queued CI
 2026-12-15T06:49:49Z cc-3 end main-green-larpinq read-only recheck, PRs 1332/1333/1334 waiting on CI/merge
+2026-12-15T06:51:00Z cc-8 end main-green-shillinq shillinq#3950

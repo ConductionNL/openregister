@@ -1,1 +1,1 @@
-2026-12-15T04:47:58Z waits on merge of shillinq#3926 #3929-#3931 #3933 #3934 #3945 and main run 49453545805
+2026-12-15T06:51:00Z waits on merge of shillinq#3950 (Newman seed gate) plus the earlier fix PRs, then a main run to read Newman's real collection results
