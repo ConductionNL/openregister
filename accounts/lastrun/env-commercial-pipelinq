@@ -1,1 +1,1 @@
-2026-12-15T06:59:45Z ag-8 pipelinq#5260 lostReason schema (lead 1.18.0) MERGE PLEASE; left: lose-transition dialog asking reason+note, strings in 37 locales, reason on example set's lost lead (conduction.d/20-closed-leads.json), then tick tasks.md
+2026-12-15T08:24:51Z ag-8 pipelinq#5260 complete (lost-reason dialog, strings, example data); lane finished
