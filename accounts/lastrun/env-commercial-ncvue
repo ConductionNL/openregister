@@ -1,1 +1,1 @@
-2026-12-15T08:29:43Z ag-8 nextcloud-vue#3579 option 6 (gauge segments + target mark); also VERIFIED #3575 with regenerated partials; open: options 2-5 (CnChartWidget)
+2026-12-15T08:33:29Z ag-8 nextcloud-vue#3579 (option 6) and #3580 (option 5) MERGE PLEASE; open: options 2-4 (CnChartWidget ApexCharts: two sources stacked, previous-year line, per-category reference lines)
