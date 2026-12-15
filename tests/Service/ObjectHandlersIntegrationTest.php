@@ -674,11 +674,25 @@ class ObjectHandlersIntegrationTest extends TestCase {
 	 * Test buildSearchQuery with metadata fields.
 	 */
 	public function testBuildSearchQueryMetadataFields(): void {
-		$result = $this->searchQueryHandler->buildSearchQuery(
-			['organisation' => 'test-org', 'owner' => 'admin'],
-			null,
-			null
-		);
+		// An anonymous caller's owner filter is dropped on purpose (SearchLenses,
+		// row-field-level-security), so the metadata move is read as a logged-in user.
+		$userSession = \OC::$server->get(\OCP\IUserSession::class);
+		$previous = $userSession->getUser();
+		$admin = \OC::$server->get(\OCP\IUserManager::class)->get('admin');
+		if ($admin === null) {
+			$this->markTestSkipped('no admin user on this instance');
+		}
+
+		$userSession->setUser($admin);
+		try {
+			$result = $this->searchQueryHandler->buildSearchQuery(
+				['organisation' => 'test-org', 'owner' => 'admin'],
+				null,
+				null
+			);
+		} finally {
+			$userSession->setUser($previous);
+		}
 
 		$this->assertArrayHasKey('@self', $result);
 		$this->assertEquals('test-org', $result['@self']['organisation']);
