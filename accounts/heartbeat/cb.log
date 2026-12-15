@@ -890,9 +890,6 @@
 2026-12-15T00:42:00Z cb-7 end env-launchpad-cloud-r1 R4-3 traced to openregister#15952; run ends (6 lanes)
 2026-12-15T00:43:23Z cb-8 end env-portal-data-r5 portaliq#4579 MERGE PLEASE
 2026-12-15T00:43:44Z cb-8 start merge-b
-<<<<<<< HEAD
 2026-12-15T00:45:37Z cb-8 end merge-b 0 merged, portaliq#4573 superseded
-=======
 2026-12-15T00:46:11Z cb-3 start
 2026-12-15T00:47:04Z cb-3 end main-green-integriq still waiting on #4847/#4853/#4854 merge
->>>>>>> 988bfa316a5e144786f9072189e9c2db093c384d
