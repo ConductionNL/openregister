@@ -1,1 +1,1 @@
-2026-12-15T10:11:14Z cc-6 no new fix possible: gate-16/25/26/122 need gate logs/running NC; fix PRs await merge
+2026-12-15T12:20:54Z ag-1 no new fix: psalm stub already on main (190dff8), remaining reds covered by open PRs #2243-#2255 awaiting merge; main runs queued
