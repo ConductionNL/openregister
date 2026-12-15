@@ -1459,3 +1459,4 @@
 2026-12-15T19:58:04Z cb-8 released merge-c unworked (run near its end; jc-7 ran it at 19:34Z)
 2026-12-15T19:58:04Z cb-8 run end: or-phpunit-failures (all main PHPUnit reds have fix PRs, verified), merge-a VERIFIED 9 openregister PRs, Y05 2/2 #16116, U14 #16119, U01 #16123, U07 #16124 merged to feature/refactoring; buildiq/filinq quality-on-PR deadlock noted
 2026-12-15T19:59:47Z cb-5 start
+2026-12-15T20:09:31Z cb-5 end cov-pw-openregister-2 no test added (referenceType not UI-reachable; launchpad/workspace-demo lanes out of session repo scope)
