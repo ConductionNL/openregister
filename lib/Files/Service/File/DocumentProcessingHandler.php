@@ -1013,17 +1013,8 @@ class DocumentProcessingHandler implements DocumentProcessingHandlerInterface {
 	 */
 	private function burnEmbeddedImages(File $source, File $output): void {
 		$images = $this->redaction->formats->images;
-		if ($images === null) {
-			return;
-		}
-
-		if ((string)$source->getMimeType() === 'application/pdf') {
-			// A scan with an OCR text layer takes the text path; its findings are placed on the page image here.
-			$images->locateTextFindings(file: $source);
-		}
-
-		$regions = $images->decidedRegions(file: $source);
-		if ($regions === []) {
+		$regions = $this->regionsToBurn(source: $source);
+		if ($images === null || $regions === []) {
 			return;
 		}
 
@@ -1042,6 +1033,29 @@ class DocumentProcessingHandler implements DocumentProcessingHandlerInterface {
 		$output->putContent($burned);
 		$this->markStepRan(step: PipelineSteps::IMAGE_BURNER);
 	}//end burnEmbeddedImages()
+
+	/**
+	 * The decided regions to burn into a file's embedded images, after placing a scan's text findings.
+	 *
+	 * @param File $source The file the regions were decided on.
+	 *
+	 * @return array The decided regions; empty when there is no image redactor or nothing to burn.
+	 *
+	 * @spec openspec/specs/image-anonymisation/spec.md#requirement-a-scans-ocr-text-layer-places-its-findings-on-the-page-image-req-ais-006
+	 */
+	private function regionsToBurn(File $source): array {
+		$images = $this->redaction->formats->images;
+		if ($images === null) {
+			return [];
+		}
+
+		if ((string)$source->getMimeType() === 'application/pdf') {
+			// A scan with an OCR text layer takes the text path; its findings are placed on the page image here.
+			$images->locateTextFindings(file: $source);
+		}
+
+		return $images->decidedRegions(file: $source);
+	}//end regionsToBurn()
 
 	/**
 	 * Reset any report/residuals/placeholder-map/structure-result from a
@@ -1109,6 +1123,19 @@ class DocumentProcessingHandler implements DocumentProcessingHandlerInterface {
 			$replacements[$needle] = $this->placeholderFor(entity: $entity, lookup: $lookup);
 		}
 
+		return self::longestFirst(replacements: $replacements);
+	}//end replacementsFor()
+
+	/**
+	 * A replacement map ordered longest needle first, equal lengths bytewise.
+	 *
+	 * The comparator is untyped because PHP turns numeric needles ("2026", a BSN) into int keys.
+	 *
+	 * @param array<string, string> $replacements Needle to placeholder.
+	 *
+	 * @return array<string, string> The same map, longest needle first.
+	 */
+	private static function longestFirst(array $replacements): array {
 		uksort(
 			$replacements,
 			static function ($left, $right): int {
@@ -1119,7 +1146,7 @@ class DocumentProcessingHandler implements DocumentProcessingHandlerInterface {
 		);
 
 		return $replacements;
-	}//end replacementsFor()
+	}//end longestFirst()
 
 	/**
 	 * The placeholder for one entity, its TYPE label localised (Decision 6).
@@ -1229,18 +1256,8 @@ class DocumentProcessingHandler implements DocumentProcessingHandlerInterface {
 	 * @SuppressWarnings(PHPMD.StaticAccess) PlaceholderText is a stateless helper over its arguments; there is nothing to inject.
 	 */
 	private function groundsByValue(int $fileId): array {
-		try {
-			$rows = $this->redaction->entityRelationMapper->findEntitiesForAnonymization($fileId);
-		} catch (Throwable $e) {
-			$this->logger->warning(
-				'DocumentProcessingHandler: reading the exception grounds failed, placeholders carry none',
-				['fileId' => $fileId, 'error' => $e->getMessage()]
-			);
-			return [];
-		}
-
 		$grounds = [];
-		foreach ($rows as $row) {
+		foreach ($this->groundRows(fileId: $fileId) as $row) {
 			$value = trim((string) ($row['entity_value'] ?? ''));
 			$rowGrounds = PlaceholderText::groundsOf(bases: ($row['bases'] ?? null));
 			if ($value === '' || $rowGrounds === []) {
@@ -1252,6 +1269,25 @@ class DocumentProcessingHandler implements DocumentProcessingHandlerInterface {
 
 		return $grounds;
 	}//end groundsByValue()
+
+	/**
+	 * The entity rows of a file that carry exception grounds, or none when reading them fails.
+	 *
+	 * @param int $fileId The file being anonymised.
+	 *
+	 * @return array The entity-relation rows; empty on a read failure, which is logged.
+	 */
+	private function groundRows(int $fileId): array {
+		try {
+			return $this->redaction->entityRelationMapper->findEntitiesForAnonymization($fileId);
+		} catch (Throwable $e) {
+			$this->logger->warning(
+				'DocumentProcessingHandler: reading the exception grounds failed, placeholders carry none',
+				['fileId' => $fileId, 'error' => $e->getMessage()]
+			);
+			return [];
+		}
+	}//end groundRows()
 
 	/**
 	 * The output name of an anonymised copy: `<name>_anonymized.<ext>`.
@@ -1356,12 +1392,8 @@ class DocumentProcessingHandler implements DocumentProcessingHandlerInterface {
 
 		$rows = $this->redaction->entityRelationMapper->findEntityIdsByValueForFiles(fileIds: $fileIds);
 
-		// PII-free diagnostic (ADR-005): ids/counts only, never value → number.
-		$this->logger->debug(
-			message: '[DocumentProcessingHandler] Recomputed per-dossier placeholder numbering',
-			context: [
-				'file' => __FILE__,
-				'line' => __LINE__,
+		$this->logDossierNumbering(
+			counts: [
 				'dossier_key' => $fileKey,
 				'folder_id' => $folder->getId(),
 				'file_count' => count($fileIds),
@@ -1371,6 +1403,20 @@ class DocumentProcessingHandler implements DocumentProcessingHandlerInterface {
 
 		return PlaceholderIdTranslator::forDossier(rows: $rows);
 	}//end recomputeDossierTranslator()
+
+	/**
+	 * Log a per-dossier renumbering. PII-free diagnostic (ADR-005): ids/counts only, never value → number.
+	 *
+	 * @param array<string, mixed> $counts The dossier key, folder id and file and row counts.
+	 *
+	 * @return void
+	 */
+	private function logDossierNumbering(array $counts): void {
+		$this->logger->debug(
+			message: '[DocumentProcessingHandler] Recomputed per-dossier placeholder numbering',
+			context: array_merge(['file' => __FILE__, 'line' => __LINE__], $counts)
+		);
+	}//end logDossierNumbering()
 
 	/**
 	 * Resolve the dossier folder for per-dossier numbering: prefer the
@@ -1983,15 +2029,7 @@ class DocumentProcessingHandler implements DocumentProcessingHandlerInterface {
 		try {
 			return $this->replaceInWordCopy(job: $job, tempFile: $tempFile);
 		} catch (\Throwable $e) {
-			$this->logger->error(
-				message: '[DocumentProcessingHandler] Failed to replace words in Word document: ' . $e->getMessage(),
-				context: [
-					'file' => __FILE__,
-					'line' => __LINE__,
-					'exception' => $e,
-				]
-			);
-			throw new Exception('Failed to replace words in Word document: ' . $e->getMessage(), 0, $e);
+			throw $this->wordReplaceFailure(cause: $e);
 		} finally {
 			if (file_exists($tempFile) === true) {
 				// NOSEMGREP: php.lang.security.unlink-use.unlink-use -- The path is the tempnam() file this method created.
@@ -1999,6 +2037,25 @@ class DocumentProcessingHandler implements DocumentProcessingHandlerInterface {
 			}
 		}//end try
 	}//end replaceWordsInWordDocument()
+
+	/**
+	 * Log a failed Word replacement and wrap it in the exception the caller throws.
+	 *
+	 * @param \Throwable $cause What went wrong.
+	 *
+	 * @return Exception The exception to throw, with $cause as its previous.
+	 */
+	private function wordReplaceFailure(\Throwable $cause): Exception {
+		$this->logger->error(
+			message: '[DocumentProcessingHandler] Failed to replace words in Word document: ' . $cause->getMessage(),
+			context: [
+				'file' => __FILE__,
+				'line' => __LINE__,
+				'exception' => $cause,
+			]
+		);
+		return new Exception('Failed to replace words in Word document: ' . $cause->getMessage(), 0, $cause);
+	}//end wordReplaceFailure()
 
 	/**
 	 * Fill a local copy with the run's source, replace its words and save it as the run's output.
@@ -2011,11 +2068,7 @@ class DocumentProcessingHandler implements DocumentProcessingHandlerInterface {
 	 * @throws Exception If the source cannot be copied.
 	 */
 	private function replaceInWordCopy(DocumentReplacement $job, string $tempFile): File {
-		if ($job->sanitizedSourcePath() === null) {
-			$this->copyNodeTo(node: $job->node, target: $tempFile);
-		} elseif (copy($job->sanitizedSourcePath(), $tempFile) === false) {
-			throw new Exception('Failed to copy sanitised source for processing');
-		}
+		$this->fillLocalCopy(job: $job, tempFile: $tempFile);
 
 		(new DocxTextReplacer())->replaceInFile(path: $tempFile, replacements: $job->replacements);
 
@@ -2037,6 +2090,24 @@ class DocumentProcessingHandler implements DocumentProcessingHandlerInterface {
 
 		return $newFile;
 	}//end replaceInWordCopy()
+
+	/**
+	 * Fill a local copy with the run's source: the sanitised copy when there is one, else the node itself.
+	 *
+	 * @param DocumentReplacement $job      The run.
+	 * @param string              $tempFile The local copy to fill.
+	 *
+	 * @return void
+	 *
+	 * @throws Exception If the sanitised source cannot be copied.
+	 */
+	private function fillLocalCopy(DocumentReplacement $job, string $tempFile): void {
+		if ($job->sanitizedSourcePath() === null) {
+			$this->copyNodeTo(node: $job->node, target: $tempFile);
+		} elseif (copy($job->sanitizedSourcePath(), $tempFile) === false) {
+			throw new Exception('Failed to copy sanitised source for processing');
+		}
+	}//end fillLocalCopy()
 
 	/**
 	 * Copy a file node's bytes into a local file.
