@@ -19915,3 +19915,4 @@ NOTE (main-green-integriq, cb-8, 2026-12-15T02:49:34Z) integriq main run 4935868
 - 2026-12-15T03:33:24Z env-portal-pages-r3 (pool cb-8) MERGE PLEASE portaliq#4588: /team head as PtTeam draws it (h1 Account en team, lede). Left on PtTeam: account card, Meldingen switches, Organisatie list + SSO status, side menu (need generic widgets)
 - 2026-12-15T03:36:00Z or-mod-builder B3 HALTED (wave5/BUILDER.md HALT 13 Dec: no WORKER=, no unpushed work, no leases held) [skip ci]
 - 2026-12-15T03:37:18Z env-commercial-ncvue (pool cb-8) MERGE PLEASE nextcloud-vue#3575 (option 1/8: CnStatWidget comparePrevious); no RELEASE PLEASE yet, 7 options left
+- 2026-12-15T03:40:55Z env-commercial-ncvue (pool cb-8) MERGE PLEASE nextcloud-vue#3576 (option 8/8: emptyAction on chart and table empty states); 6 options left
