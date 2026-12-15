@@ -1023,6 +1023,7 @@
 2026-12-15T05:29:23Z cb-7 end env-portal-pages-r3 portaliq#4592 MERGE PLEASE
 2026-12-15T05:32:30Z cb-7 end main-green-keepiq #2251 #2252
 2026-12-15T05:32:07Z cb-1 start
+2026-12-15T05:52:55Z cb-1 end cov-pw-humaniq 7 scenarios merged, 3 findings
 2026-12-15T05:34:24Z cb-7 end main-green-hermiq #2406
 2026-12-15T05:34:35Z cb-8 end main-green-decidiq opened decidiq#3042 (PHPUnit bootstrap fix), waiting on merge
 2026-12-15T05:36:44Z cb-7 end env-keepiq-share-sender store choices @15e69514
@@ -1032,3 +1033,21 @@
 2026-12-15T05:46:09Z cb-3 start
 2026-12-15T05:46:48Z cb-3 end main-green-portaliq waiting on merges of #4564 #4567 #4568 #4573 #4581
 2026-12-15T05:46:59Z cb-3 idle (remaining free lanes only waiting on merges; rechecked main-green-portaliq, keepiq, integriq-n1)
+2026-12-15T05:32:45Z cb-5 end cov-pw-openregister 3 PRs merged into feature/test-coverage (#15979 #15980 #15981)
+2026-12-15T05:50:52Z cb-5 end cov-pw-openregister 3 PRs merged into feature/test-coverage (#15979 #15980 #15981)
+2026-12-15T05:52:52Z cb-4 start
+2026-12-15T05:53:10Z cb-4 idle (10-40 bands waiting/leased with unchanged inputs; 50-band stack build not started this run)
+2026-12-15T05:53:39Z cb-8 end main-green-openregister 5 PRs (#15982-#15986) for main's PHPUnit reds, route question queued
+2026-12-15T05:57:52Z cb-8 end env-officeeu-concept-r1 part C thematiq#3432; A and B open
+2026-12-15T06:00:05Z cb-5 start
+2026-12-15T06:02:58Z cb-5 end lint-main-buildiq already green
+2026-12-15T06:04:39Z cb-5 end lint-main-planninq already green
+2026-12-15T06:05:44Z cb-5 end lint-main-shillinq already green
+2026-12-15T06:06:52Z cb-6 start
+<<<<<<< HEAD
+2026-12-15T06:10:19Z cb-6 end env-dossiq-issues PRs dossiq#9978 workspace-demo#329
+=======
+2026-12-15T06:07:55Z cb-5 end main-green-hermiq hermiq#2408 gate-7 21->11
+2026-12-15T06:08:16Z cb-5 idle (only live/overflow lanes needing a full Nextcloud stack remain for a sonnet worker; released live-n1 untouched)
+>>>>>>> e1dbc227947f9b3f140cb2017850bfed46d82d2d
+2026-12-15T06:13:56Z cb-7 start

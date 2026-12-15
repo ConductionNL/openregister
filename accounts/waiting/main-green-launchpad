@@ -1,1 +1,1 @@
-2026-12-15T03:55:32Z waits on merge of launchpad#4391 #4392 #4393->#4394->#4395 (stacked) #4385 #4384 and the rest of the open MERGE PLEASE PRs, then main's next full run; gate-70 admin-tour question queued
+2026-12-15T06:06:01Z fix PRs launchpad#4378-4397 open for gates 6,10,32,42,46,51,57,58,60,70; gate-7 and gate-26 still open (cc-4 working, see ci-baseline/launchpad.md); waiting on coordinator merge

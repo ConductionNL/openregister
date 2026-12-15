@@ -165,7 +165,7 @@ env-pixel-fix-portaliq-r2	14	app-lanes/prompts/env-pixel-fix-portaliq-r2.md	LANE
 env-pixel-fix-demo-r2	14	app-lanes/prompts/env-pixel-fix-demo-r2.md	LANE=env-pixel-fix-demo-r2	any
 env-pixel-fix-launchpad-r2b	14	app-lanes/prompts/env-pixel-fix-launchpad-r2b.md	LANE=env-pixel-fix-launchpad-r2b	any
 modularity-cycle-core-search	25	app-lanes/prompts/modularity-cycle-core-search.md	LANE=modularity-cycle-core-search (one PR, base main)
-env-launchpad-env-trouble-widget	14	app-lanes/prompts/env-launchpad-env-trouble-widget.md	LANE=env-launchpad-env-trouble-widget	any
+env-launchpad-env-trouble-widget	6	app-lanes/prompts/env-launchpad-env-trouble-widget.md	LANE=env-launchpad-env-trouble-widget	any
 measure-redaction-residual-leak	12	app-lanes/prompts/measure-redaction-residual-leak.md	LANE=measure-redaction-residual-leak	opus
 measure-agent-budget-concurrency	12	app-lanes/prompts/measure-agent-budget-concurrency.md	LANE=measure-agent-budget-concurrency	opus
 env-pixel-fix-launchpad-r3	12	app-lanes/prompts/env-pixel-fix-launchpad-r3.md	LANE=env-pixel-fix-launchpad-r3	any
@@ -236,3 +236,14 @@ env-commercial-ncvue	7	app-lanes/prompts/env-commercial-ncvue.md	LANE=env-commer
 env-demo-stackiq-staff-groups	10	app-lanes/prompts/env-demo-stackiq-staff-groups.md	LANE=env-demo-stackiq-staff-groups	any
 fix-dossiq-forms-answers	10	app-lanes/prompts/fix-dossiq-forms-answers.md	LANE=fix-dossiq-forms-answers	any
 env-officeeu-polish-r2	5	app-lanes/prompts/env-officeeu-polish-r2.md	LANE=env-officeeu-polish-r2	opus
+env-officeeu-concept-r1	5	app-lanes/prompts/env-officeeu-concept-r1.md	LANE=env-officeeu-concept-r1	opus
+env-officeeu-files-build	5	app-lanes/prompts/env-officeeu-files-build.md	LANE=env-officeeu-files-build	opus
+lint-main-hermiq	5	app-lanes/prompts/lint-main.md	LANE=lint-main-hermiq REPO=hermiq	any
+lint-main-planninq	5	app-lanes/prompts/lint-main.md	LANE=lint-main-planninq REPO=planninq	any
+lint-main-shillinq	5	app-lanes/prompts/lint-main.md	LANE=lint-main-shillinq REPO=shillinq	any
+lint-main-buildiq	5	app-lanes/prompts/lint-main.md	LANE=lint-main-buildiq REPO=buildiq	any
+lint-main-decidiq	5	app-lanes/prompts/lint-main.md	LANE=lint-main-decidiq REPO=decidiq	any
+lint-main-integriq	5	app-lanes/prompts/lint-main.md	LANE=lint-main-integriq REPO=integriq	any
+env-dossiq-issues	5	app-lanes/prompts/env-dossiq-issues.md	LANE=env-dossiq-issues	any
+ci-common-e2e	4	app-lanes/prompts/ci-common-e2e.md	LANE=ci-common-e2e	opus
+ci-common-newman	4	app-lanes/prompts/ci-common-newman.md	LANE=ci-common-newman	opus
