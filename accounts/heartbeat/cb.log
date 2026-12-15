@@ -1506,3 +1506,4 @@
 2026-12-15T21:45:51Z cb-3 start
 2026-12-15T21:45:47Z cb-8 end merge-b VERIFIED portaliq#4630 #4615 launchpad#4403
 2026-12-15T21:46:49Z cb-8 end conduction-style-ncvue no code, X2 cause recorded in lastrun
+2026-12-15T22:15:59Z cb-3 end cov-pw-integriq-2 +6 scenarios integriq feature/test-coverage 04b807a
