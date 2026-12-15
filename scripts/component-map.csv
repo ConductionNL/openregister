@@ -934,6 +934,12 @@ Db/SchemaChangelog.php,41,Db,Service,Service/Db/SchemaChangelog.php,0,,Core
 Db/SchemaChangelogMapper.php,37,Db,Service,Service/Db/SchemaChangelogMapper.php,0,411,Core
 Db/SchemaMapper.php,2293,Db,Db,Db/SchemaMapper.php,842,4,Core
 Db/SchemaMapperInterface.php,40,Db,Service,Service/Db/SchemaMapperInterface.php,0,,Kernel
+Db/SchemaAnnotationGuardInterface.php,0,Db,Service,Service/Db/SchemaAnnotationGuardInterface.php,0,,Kernel
+Db/SchemaIdSetsInterface.php,0,Db,Service,Service/Db/SchemaIdSetsInterface.php,0,,Kernel
+Db/SchemaListAnswerCacheInterface.php,0,Db,Service,Service/Db/SchemaListAnswerCacheInterface.php,0,,Kernel
+Db/SchemaPreloadInterface.php,0,Db,Service,Service/Db/SchemaPreloadInterface.php,0,,Kernel
+Db/SchemaRelationsInterface.php,0,Db,Service,Service/Db/SchemaRelationsInterface.php,0,,Kernel
+Db/SchemaSlugMapsInterface.php,0,Db,Service,Service/Db/SchemaSlugMapsInterface.php,0,,Kernel
 Db/SchemaPropertyInheritance.php,243,Db,Db,Db/SchemaPropertyInheritance.php,0,,Core
 Db/SchemaRun.php,82,Db,Service,Service/Db/SchemaRun.php,0,,Core
 Db/SchemaRunEntry.php,44,Db,Service,Service/Db/SchemaRunEntry.php,0,,Core

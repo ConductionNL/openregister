@@ -29,37 +29,10 @@ use OCP\AppFramework\Db\Entity;
 /**
  * Every public method of SchemaMapper. Callers depend on this interface, not on the class.
  */
-interface SchemaMapperInterface {
-
-	/**
-	 * Load the schemas with the given ids in one query, for find() without the organisation filter.
-	 *
-	 * A caller about to call find($id, _multitenancy: false) for many ids asks
-	 * this first; each of those finds is then answered from the request's find
-	 * cache. Ids already cached, unknown ids and fewer than two ids read nothing.
-	 *
-	 * @param array<int, int|string> $ids The ids.
-	 *
-	 * @return void
-	 *
-	 * @spec openspec/specs/upgrade-performance/spec.md#requirement-a-search-across-every-table-loads-its-registers-and-schemas-in-one-query-each
-	 */
-	public function preloadUnfiltered(array $ids): void;
-
-	/**
-	 * Load the schemas with the given ids in one query, for find() with the organisation filter.
-	 *
-	 * A caller about to call find($id) for many ids asks this first; each of those finds is
-	 * then answered from the request's find cache. Ids the organisation filter refuses, unknown
-	 * ids, ids already cached and fewer than two ids are not read: find() treats them as before.
-	 *
-	 * @param array<int, int|string> $ids The ids.
-	 *
-	 * @return void
-	 *
-	 * @spec openspec/specs/rapportage-bi-export/spec.md#requirement-the-odata-service-and-metadata-documents-read-the-schemas-in-one-query
-	 */
-	public function preloadFiltered(array $ids): void;
+interface SchemaMapperInterface extends
+	SchemaListAnswerCacheInterface, SchemaIdSetsInterface, SchemaRelationsInterface,
+	SchemaSlugMapsInterface, SchemaAnnotationGuardInterface, SchemaPreloadInterface
+{
 
 	/**
 	 * Finds a schema by id, with optional extension for statistics
@@ -216,21 +189,6 @@ interface SchemaMapperInterface {
 	public function findAllByIdentifier(string $identifier, int $limit = 100): array;
 
 	/**
-	 * Clear the request-scoped find cache for a specific schema
-	 *
-	 * Used by the runtime-schema-api CRUD path to drop the in-memory
-	 * cache entry after a mutation, so the next find() call re-reads
-	 * from the database. Clears every cache key that referenced the
-	 * given schema (by id, uuid, slug) across both RBAC/multi-tenancy
-	 * flag combinations.
-	 *
-	 * @param int $schemaId The schema ID to drop from the find cache.
-	 *
-	 * @return void
-	 */
-	public function clearFindCache(int $schemaId): void;
-
-	/**
 	 * Finds multiple schemas by id
 	 *
 	 * @param array $ids The ids of the schemas
@@ -264,20 +222,6 @@ interface SchemaMapperInterface {
 	 * @psalm-return array<Entity&Schema>
 	 */
 	public function findMultipleOptimized(array $ids): array;
-
-	/**
-	 * Which of the given schema ids exist, without reading the schemas.
-	 *
-	 * Like findMultipleOptimized(), no organisation or RBAC filter applies: it answers
-	 * which ids a register's list still resolves, for callers that need only the ids.
-	 *
-	 * @param array<int, mixed> $ids The schema ids.
-	 *
-	 * @return array<int, int> The existing ids, keyed by themselves.
-	 *
-	 * @spec openspec/specs/register-service-extensions/spec.md#requirement-the-registers-boot-read-carries-schema-ids-with-their-object-totals
-	 */
-	public function existingIds(array $ids): array;
 
 	/**
 	 * Finds schemas by slug
@@ -438,33 +382,6 @@ interface SchemaMapperInterface {
 	public function updateEventCount(int $schemaId): int;
 
 	/**
-	 * The advisory annotations the last schema save logged and ignored, one entry per family.
-	 *
-	 * @return list<array{family: string, schema: string, messages: list<string>}> The ignored annotations.
-	 *
-	 * @spec openspec/specs/annotation-validation-surfacing/spec.md
-	 */
-	public function discardedAnnotations(): array;
-
-	/**
-	 * From now on a notification url action that cannot be linked to only warns on save.
-	 *
-	 * @return bool Whether it already did.
-	 *
-	 * @spec openspec/specs/notificatie-engine/spec.md
-	 */
-	public function warnOnUnlinkableNotificationActions(): bool;
-
-	/**
-	 * From now on a notification url action that cannot be linked to refuses the save, as it does by default.
-	 *
-	 * @return void
-	 *
-	 * @spec openspec/specs/notificatie-engine/spec.md
-	 */
-	public function refuseUnlinkableNotificationActions(): void;
-
-	/**
 	 * Updates a schema from an array
 	 *
 	 * @param int $id The id of the schema to update
@@ -511,189 +428,6 @@ interface SchemaMapperInterface {
 	public function delete(Entity $entity, bool $force = false): Schema;
 
 	/**
-	 * Get the number of registers associated with each schema
-	 *
-	 * This method returns an associative array where the key is the schema ID
-	 * and the value is the number of registers that reference that schema.
-	 *
-	 * @phpstan-return array<int,int>  Associative array of schema ID => register count
-	 *
-	 * @psalm-return array<int, int>
-	 * @return int[]
-	 */
-	public function getRegisterCountPerSchema(): array;
-
-	/**
-	 * Get all schema ID to slug mappings
-	 *
-	 * @return array<string,string> Array mapping schema IDs to their slugs
-	 */
-	public function getIdToSlugMap(): array;
-
-	/**
-	 * Get all schema slug to ID mappings
-	 *
-	 * @return array<string,string> Array mapping schema slugs to their IDs
-	 */
-	public function getSlugToIdMap(): array;
-
-	/**
-	 * Resolve a bounded set of schema slugs to their primary-key ids.
-	 *
-	 * Deliberately NOT `getSlugToIdMap()`: that materialises every schema row
-	 * on the instance (1931 on the reference instance) to answer a question
-	 * about a handful of slugs. Filtered event subscription runs this on the
-	 * object write path, so it must be bounded by the caller's declaration
-	 * rather than by the size of the instance.
-	 *
-	 * A slug is not unique across apps — the same `decision` slug can exist in
-	 * two registers — so each slug maps to a LIST of ids and the caller narrows
-	 * further (typically by register). Matching is case-insensitive, mirroring
-	 * {@see find()}; keys come back lower-cased.
-	 *
-	 * @param array<int,string> $slugs Schema slugs to resolve.
-	 *
-	 * @return array<string,array<int,string>> Lower-cased slug => matching ids.
-	 *                                         Empty when $slugs is empty.
-	 *
-	 * @spec openspec/specs/event-driven-architecture/spec.md
-	 */
-	public function findIdsBySlugs(array $slugs): array;
-
-	/**
-	 * Find schemas that have properties referencing the given schema
-	 *
-	 * This method searches through all schemas to find ones that have properties
-	 * with $ref pointing to the target schema, indicating a relationship.
-	 *
-	 * @param Schema|int|string $schema The target schema to find references to
-	 *
-	 * @throws \OCP\AppFramework\Db\DoesNotExistException If the target schema does not exist
-	 * @throws \OCP\AppFramework\Db\MultipleObjectsReturnedException If multiple target schemas are found
-	 * @throws \OCP\DB\Exception If a database error occurs
-	 *
-	 * @return Schema[]
-	 *
-	 * @psalm-return list<\OCA\OpenRegister\Db\Schema>
-	 *
-	 * @spec openspec/specs/rbac-scopes/spec.md
-	 */
-	public function getRelated(Schema|int|string $schema): array;
-
-	/**
-	 * Recursively check if properties contain a reference to the target schema
-	 *
-	 * This method searches through properties recursively to find $ref values
-	 * that match the target schema's ID, files: UUID, rbac: or slug.
-	 *
-	 * @param array  $properties The properties array to search through
-	 * @param Schema $target     The schema whose id, uuid or slug a reference names
-	 *
-	 * @return bool True if a reference to the target schema is found
-	 *
-	 * @SuppressWarnings(PHPMD.CyclomaticComplexity)
-	 * @SuppressWarnings(PHPMD.NPathComplexity)      Recursive reference checking requires many conditions
-	 */
-	public function hasReferenceToSchema(array $properties, Schema $target): bool;
-
-	/**
-	 * Get property source metadata for a schema
-	 *
-	 * Returns metadata about each property indicating whether it's native (defined in this schema)
-	 * or inherited (from a parent schema via allOf). For inherited properties, shows the source schema.
-	 *
-	 * @param Schema $schema The schema to analyze
-	 *
-	 * @return array<string, array<string, string|null>> Property metadata keyed by property name
-	 *
-	 * @psalm-return array<string,
-	 *     array{source: 'native'|'inherited', inheritedFrom: string|null}>
-	 */
-	public function getPropertySourceMetadata(Schema $schema): array;
-
-	/**
-	 * Find schemas that compose with a given schema
-	 *
-	 * Returns an array of schema UUIDs for schemas that reference the given schema
-	 * in their allOf, oneOf, or anyOf composition patterns.
-	 *
-	 * @param Schema|int|string $schema The schema, or its ID, UUID or slug to look it up by.
-	 *
-	 * @return array Array of schema UUIDs that compose with this schema
-	 *
-	 * @psalm-return list{0?: mixed,...}
-	 *
-	 * @SuppressWarnings(PHPMD.CyclomaticComplexity)
-	 * @SuppressWarnings(PHPMD.NPathComplexity)      Schema composition search requires many conditional checks
-	 */
-	public function findExtendedBy(Schema|int|string $schema): array;
-
-	/**
-	 * Find all schema extension relationships in a single query
-	 *
-	 * Scans all schemas for allOf/oneOf/anyOf references and builds a reverse map
-	 * of which schemas extend which. Replaces N individual findExtendedBy() calls
-	 * with 1 query.
-	 *
-	 * @return array<int, string[]> Map of targetSchemaId => [extendingSchemaUuid, ...]
-	 */
-	public function findAllExtendedBy(): array;
-
-	/**
-	 * Return the IDs of all schemas whose `searchable` flag is false.
-	 *
-	 * Used by the unified search provider to exclude opted-out schemas from
-	 * Nextcloud unified search inside the query (rather than post-filtering a
-	 * result page, which would leak counts and break pagination). The lookup
-	 * is intentionally RBAC/tenant-agnostic: it only answers "which schemas
-	 * declared themselves non-searchable", the access filtering happens in the
-	 * object search itself.
-	 *
-	 * @return int[] List of schema IDs with `searchable = false`.
-	 *
-	 * @psalm-return   list<int>
-	 * @phpstan-return array<int, int>
-	 *
-	 * @spec openspec/specs/unified-search-provider/spec.md
-	 */
-	public function findNonSearchableIds(): array;
-
-	/**
-	 * Return the IDs of all schemas whose `searchable` flag is true (default).
-	 *
-	 * The unified search provider passes this allow-list as the `@self.schema`
-	 * IN-filter so that only searchable schemas contribute results, applied
-	 * inside the query.
-	 *
-	 * @return int[] List of schema IDs with `searchable = true`.
-	 *
-	 * @psalm-return   list<int>
-	 * @phpstan-return array<int, int>
-	 *
-	 * @spec openspec/specs/unified-search-provider/spec.md
-	 */
-	public function findSearchableIds(): array;
-
-	/**
-	 * Return the IDs of all schemas whose `smartPickerEnabled` flag is true.
-	 *
-	 * Consulted by a schema-scoped `AbstractSchemaReferenceProvider`/
-	 * `AbstractSchemaSearchProvider` instance to gate its own functionality
-	 * per-instance (a schema-scoped provider only ever concerns one schema),
-	 * mirroring `findSearchableIds()`'s pattern for the unified search
-	 * provider's opt-out. Unlike `searchable`, no consumer currently needs
-	 * the inverse "disabled ids" list.
-	 *
-	 * @return int[] List of schema IDs with `smartPickerEnabled = true`.
-	 *
-	 * @psalm-return   list<int>
-	 * @phpstan-return array<int, int>
-	 *
-	 * @spec openspec/changes/schema-scoped-smart-picker/design.md#d2a
-	 */
-	public function findSmartPickerEnabledIds(): array;
-
-	/**
 	 * InsertOrUpdate through the mapper (QBMapper).
 	 *
 	 * @param Schema $entity The entity.
@@ -702,37 +436,4 @@ interface SchemaMapperInterface {
 	 */
 	public function insertOrUpdate(Entity $entity): Entity;
 
-	/**
-	 * The cache key of the parameterless list for one kind of caller, or null when it must not be cached.
-	 *
-	 * @param string $caller The kind of caller the answer is built for.
-	 *
-	 * @return string|null The key, or null without a cache or when a row carries no stamp.
-	 *
-	 * @spec openspec/specs/runtime-schema-api/spec.md#requirement-the-parameterless-schema-list-is-served-from-a-stamp-keyed-cache
-	 */
-	public function listAnswerKey(string $caller): ?string;
-
-	/**
-	 * The encoded answer kept under a key from listAnswerKey(), or null.
-	 *
-	 * @param string $key The key (a variant suffix such as `:gzip` may follow it).
-	 *
-	 * @return string|null The kept answer.
-	 *
-	 * @spec openspec/specs/runtime-schema-api/spec.md#requirement-the-parameterless-schema-list-is-served-from-a-stamp-keyed-cache
-	 */
-	public function cachedListAnswer(string $key): ?string;
-
-	/**
-	 * Keep an encoded answer under a key from listAnswerKey().
-	 *
-	 * @param string $key     The key (a variant suffix such as `:gzip` may follow it).
-	 * @param string $encoded The encoded answer.
-	 *
-	 * @return void
-	 *
-	 * @spec openspec/specs/runtime-schema-api/spec.md#requirement-the-parameterless-schema-list-is-served-from-a-stamp-keyed-cache
-	 */
-	public function keepListAnswer(string $key, string $encoded): void;
 }//end interface
