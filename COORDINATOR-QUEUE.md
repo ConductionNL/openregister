@@ -20531,3 +20531,4 @@ NOTE (main-green-integriq, cb-8, 2026-12-15T02:49:34Z) integriq main run 4935868
 - 2026-12-15T09:24Z or-unit-U12 HALTED: lane stopped per wave7 HALT (13 Dec), no WORKER= in routine; no work, no leases held [skip ci]
 - 2026-12-15T09:25:47Z integriq-d1 (dany, routine trig_01Fkf3QmAPtghKuzPoGm9smw) HALTED (09:25Z run; halt notice still in APP-LANE-START.md; no WORKER=; nothing unpushed, no lease held; routine left enabled for its owner)
 - 2026-12-15T09:26:12Z cloud worker W1-j (routine trig_01WdTyaEG9tBZVB74KopvkNt) HALTED per WORKER.md halt 13 Dec: no WORKER= in routine prompt; nothing unpushed, no leases held, no work started [skip ci]
+- 2026-12-15T09:26:38Z or-mod-builder B2 HALTED (13 Dec HALT in wave5/BUILDER.md, no WORKER=): no leases held, no unpushed work, no new work started [skip ci]
