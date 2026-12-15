@@ -441,4 +441,5 @@
 2026-12-15T20:48:54Z ag-5 end main-green-larpinq waiting on merges #1335-#1342
 2026-12-15T20:49:07Z ag-5 end main-green-keepiq waiting on merges (#2243-#2268)
 2026-12-15T20:53:37Z ag-4 end main-green-integriq waiting on merges #4857-#4863
+2026-12-15T20:58:13Z ag-4 end cov-newman-1 env installed only, no code
 2026-12-15T20:54:26Z ag-6 start
