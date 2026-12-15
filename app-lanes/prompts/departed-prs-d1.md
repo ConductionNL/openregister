@@ -37,7 +37,7 @@ C. **Every other PR, in fleet apps, .github, hydra and nextcloud-vue:**
 **Logging:** one queue line per PR: '- <UTC> departed-prs-d1 <repo>#<n> MERGED <sha> | CLOSED <reason> | RETARGETED [skip ci]'. When the work list is empty, add '- <UTC> departed-prs-d1 DONE <merged n, closed n> [skip ci]'. Push with the fetch/merge/push loop.
 
 **Rules:**
-- Trailer exactly 'Assisted-by: ClaudeCode:claude-opus-5-5'; never Co-Authored-By or Signed-off-by.
+- Trailer exactly 'no AI trailer'; never Co-Authored-By or Signed-off-by.
 - Never force-push, rebase, git stash or git clean.
 - Never write SIG or Sigrid.
 - Never touch zaakafhandelapp or Softwarecatalogus, or openregister #9880 #10464 #10466 #10280 #10281 #11622.
