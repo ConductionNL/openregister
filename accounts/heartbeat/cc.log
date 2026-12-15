@@ -1337,3 +1337,4 @@
 2026-12-15T15:04:42Z cc-5 end branch-triage-rest pipelinq 2 brought in (#5274 #5275), pipelinq list done
 2026-12-15T15:05:04Z cc-5 idle (only 50-band coverage lanes left; stack build not started this run, ovf-d1/branch-triage-or/movie waiting)
 2026-12-15T15:09:49Z cc-6 start
+2026-12-15T15:10:20Z cc-6 end ovf-d1 nothing free
