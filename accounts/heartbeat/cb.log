@@ -1159,3 +1159,4 @@
 2026-12-15T09:38:47Z cb-2 start
 2026-12-15T09:39:10Z cb-8 end env-portal-tickets-r3 Hoort bij environment source: pipelinq#5266
 2026-12-15T09:39:28Z cb-2 end live-n1 nothing actionable
+2026-12-15T09:39:45Z cb-2 skipped branch-triage lanes: deletes refused in sandbox, set waiting
