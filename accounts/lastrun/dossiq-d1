@@ -1,1 +1,1 @@
-2026-12-15T06:57:30Z cc-4 sonnet: gaps 1 (custody from<=until, test exists) and 2 (externalApplication disables acts) already in main; gaps 3-5 are UI work needing the live stack, not started
+2026-12-15T08:32:34Z cb-1 rechecked: DOSSIQ-FIXES batches built, product gaps 1-2 on main, gaps 3-5 need the live stack; no inputs changed since cc-4/cb-2 runs; no change
