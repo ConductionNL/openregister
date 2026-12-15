@@ -1,1 +1,1 @@
-2026-12-15T02:46:37Z cb-2 1 scenario covered (versioniq PR 1077 merged into feature/test-coverage); most remaining pat/release specs need the forge fixture (docker), not available in sandbox
+2026-12-15T16:48:45Z cb-1 versioniq: 5 auto-update-policies scenarios tagged with already-passing e2e tests, merged into feature/test-coverage (6c6b906). Not tagged: jobs.spec 'default at patch/none' (beforeEach timeouts on sandbox), 14 scenarios without a UI test.
