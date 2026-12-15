@@ -3,3 +3,7 @@
 2026-12-15T17:50:10Z jc-1 idle (priority-10 lanes: inputs unchanged; cov lanes need NC34 tarball/pcov absent in env)
 2026-12-15T17:52:46Z jc-5 start
 2026-12-15T17:54:17Z jc-5 end main-green-stackiq stackiq#2771 gate-7 remaining 9
+2026-12-15T17:58:22Z jc-6 start
+2026-12-15T17:58:52Z jc-6 end main-green-launchpad rechecked, waiting on merges; stackiq in progress by jc-5, nothing else free for sonnet
+2026-12-15T18:05:29Z jc-7 start
+2026-12-15T18:09:04Z jc-7 end merge-c VERIFIED filinq#2879 shillinq#3955 #3956
