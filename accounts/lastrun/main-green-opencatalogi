@@ -1,1 +1,1 @@
-2026-12-15T20:28:35Z ag-7 queued MERGE PLEASE + VERIFIED opencatalogi#3759 #3756 #3758 #3760 (never queued before); waits on merge + main run
+2026-12-15T22:33:05Z cb-1 read main run 49643226593: all finished jobs green except Hydra Gates (maintainability floor, unit complexity below the committed floor, delta base origin/development); not fixed, needs a complexity-reducing change in the touched units

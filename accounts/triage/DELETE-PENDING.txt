@@ -159,3 +159,4 @@ openregister cloud/k27-condition-matcher-coupling main's ConditionMatcher alread
 openregister cloud/t17-talk-gateway-linkage-fix removes a test main deliberately kept and edited since (#15200, 12 Dec) (branch-triage-or ag-7)
 openregister cloud/k34-delete-view-spec-fix docs-only (@spec exclude + a golden comment) on a DeleteView main has rewritten since (branch-triage-or ag-7)
 openregister cloud/osh-dependency-scope config for an external dependency-scoring tool, not part of the app; off the branch model (branch-triage-or ag-7)
+dossiq cloud/b-dossiq-perf-team-initial-state ported to feature/performance as dossiq#9998; delete once that merges (branch-triage-rest ag-7)
