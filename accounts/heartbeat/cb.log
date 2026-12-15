@@ -933,3 +933,4 @@
 2026-12-15T02:07:29Z cb-6 end ovf-n1 nothing free, no PR
 2026-12-15T02:14:02Z cb-7 start
 2026-12-15T02:26:00Z cb-7 end coordinator routed 2 handbacks to new lanes
+2026-12-15T02:17:06Z cb-7 end merge-c verified versioniq#1064
