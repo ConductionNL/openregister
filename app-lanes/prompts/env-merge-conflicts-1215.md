@@ -18,5 +18,5 @@ TASK (coordinator, 15 Dec 11:45 CET): the laptop admin-merged about 40 hand-back
 4. pipelinq#5265 (followers), pipelinq#5266 (relations)
 5. portaliq#4613 (relations, after pipelinq#5266)
 6. launchpad#4400 (Omgevingen KPI, stacked on #4399, which is merged): ConductionBoardsTest must stay green (seed = template minus the listed keys)
-7. keepiq#2256 (share sender, stacked on #2257 recipient, which is merged): l10n/*.js|json conflict everywhere; take main's l10n files, re-add the sender's own strings in every locale the way the repo generates them (read its l10n scripts), and resolve lib/ and src/ by hand; vitest + PHPUnit for LinkShare*.
+7. keepiq#2256: DONE (resolved by its own lane, merged 15 Dec 11:50 CET), skip.
 If a PR turns out to be fully contained in main already, close it with a comment naming the commit on main that carries it.

@@ -1,1 +1,1 @@
-2026-12-15T10:33:31Z cc-7 recheck: .github#1064 still open (not merged); still waits on Ruben's merge
+2026-12-15T10:41:21Z cc-8 recheck: ConductionNL/.github#1064 still open (not merged); waits on Ruben merging it, then dispatch code-quality on dossiq/shillinq main and confirm, then touch done
