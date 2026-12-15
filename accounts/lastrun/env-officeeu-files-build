@@ -1,1 +1,1 @@
-2026-12-15T07:39:16Z ag-7 released unstarted (run end); open: 2.1 officeeu names light+dark after the #3437 render, (2) sidebar needs a generic set option for hidden Files views (tags, folder tree) and '+ Nieuw' placement, (3) content bar, (4) rows
+2026-12-15T07:44:37Z cc-8 thematiq#3439 Files sidebar hides Tags + folder tree (set CSS); open: 2.1 officeeu header_style dark after #3437 render, (3) content bar (recommendations strip selector unmeasured, filter chips/sort/view toggle), (4) rows share chips/presence
