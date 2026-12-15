@@ -421,16 +421,13 @@ class FederationController extends Controller {
 	public function objects(string $shareToken): JSONResponse {
 		$share = $this->resolveAcceptedShare(shareToken: $shareToken);
 		if ($share === null) {
-			return new JSONResponse(data: ['error' => 'Invalid, unaccepted or revoked share'], statusCode: Http::STATUS_FORBIDDEN);
+			return self::shareRefused();
 		}
 
 		try {
 			$objects = $this->servedPage(share: $share);
 		} catch (Throwable $e) {
-			return $this->serverError(
-				log: '[Federation] serve objects failed: ' . get_class($e) . ': ' . $e->getMessage() . ' @ ' . $e->getFile() . ':' . $e->getLine(),
-				error: 'Could not read shared objects'
-			);
+			return $this->serverError(log: '[Federation] serve objects failed: ' . self::failureOf(error: $e), error: 'Could not read shared objects');
 		}
 
 		$objects = $this->applyShareVisibility(objects: $objects, share: $share);
@@ -471,6 +468,26 @@ class FederationController extends Controller {
 	}//end pageConfig()
 
 	/**
+	 * A failure as logged: its class, message and where it was thrown.
+	 *
+	 * @param Throwable $error The failure.
+	 *
+	 * @return string `<class>: <message> @ <file>:<line>`.
+	 */
+	private static function failureOf(Throwable $error): string {
+		return get_class($error) . ': ' . $error->getMessage() . ' @ ' . $error->getFile() . ':' . $error->getLine();
+	}//end failureOf()
+
+	/**
+	 * The 403 for a share token that is invalid, not accepted or revoked.
+	 *
+	 * @return JSONResponse The 403 response.
+	 */
+	private static function shareRefused(): JSONResponse {
+		return new JSONResponse(data: ['error' => 'Invalid, unaccepted or revoked share'], statusCode: Http::STATUS_FORBIDDEN);
+	}//end shareRefused()
+
+	/**
 	 * Log a failure and answer it with a 500.
 	 *
 	 * @param string $log   The message for the error log.
@@ -500,14 +517,13 @@ class FederationController extends Controller {
 	public function object(string $shareToken, string $id): JSONResponse {
 		$share = $this->resolveAcceptedShare(shareToken: $shareToken);
 		if ($share === null) {
-			return new JSONResponse(data: ['error' => 'Invalid, unaccepted or revoked share'], statusCode: Http::STATUS_FORBIDDEN);
+			return self::shareRefused();
 		}
 
 		try {
 			$visible = $this->reachableObject(share: $share, id: $id);
 		} catch (Throwable $e) {
-			$this->logger->error('[Federation] serve object failed: ' . $e->getMessage());
-			return new JSONResponse(data: ['error' => 'Could not read shared object'], statusCode: Http::STATUS_INTERNAL_SERVER_ERROR);
+			return $this->serverError(log: '[Federation] serve object failed: ' . $e->getMessage(), error: 'Could not read shared object');
 		}
 
 		if ($visible === null) {
@@ -1154,7 +1170,7 @@ class FederationController extends Controller {
 	public function meta(string $shareToken): JSONResponse {
 		$share = $this->resolveAcceptedShare(shareToken: $shareToken);
 		if ($share === null) {
-			return new JSONResponse(data: ['error' => 'Invalid, unaccepted or revoked share'], statusCode: Http::STATUS_FORBIDDEN);
+			return self::shareRefused();
 		}
 
 		return new JSONResponse(
