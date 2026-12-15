@@ -1,1 +1,9 @@
+<<<<<<< HEAD
+<<<<<<< HEAD
+2026-12-15T21:21:25Z launchpad#4403 merge (Workspace budget proven green)
+=======
+2026-12-15T19:25:04Z launchpad#4403 (0331415d) Code Quality run 49497858606 moving slowly: PHP jobs picked up a runner 19:24Z, e2e/budget jobs not created yet
+>>>>>>> 532d62edaf8f8bade29a0a37fd9e8574ab770dca
+=======
 2026-12-15T21:23:45Z launchpad#4403 merge (Workspace budget proven green)
+>>>>>>> d395c5ca921b683363b3a8d64ea1e8cf409343f2
