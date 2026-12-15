@@ -1941,12 +1941,9 @@ class ObjectsController extends Controller implements
 	private function fullyRenderedRows(array $results, array $listing): array {
 		$query = $listing['query'];
 
-		return $this->container->get(\OCA\OpenRegister\Service\Object\RenderObjectInterface::class)->renderEntities(
+		return $this->container->get(\OCA\OpenRegister\Service\Object\RenderObjectInterface::class)->renderRows(
 			entities: $results,
-			_extend: $listing['extend'],
-			_filter: ($query['_filter'] ?? null),
-			_fields: ($query['_fields'] ?? null),
-			_unset: ($query['_unset'] ?? null),
+			selection: \OCA\OpenRegister\Kernel\Contracts\RenderSelection::fromQuery(query: $query, extend: $listing['extend']),
 			_rbac: $listing['rbac'],
 			_multitenancy: $listing['multi']
 		);

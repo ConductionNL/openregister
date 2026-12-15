@@ -247,9 +247,9 @@ class QueryHandlerSearchObjectsGoldenTest extends TestCase {
 		);
 
 		$render = $this->createMock(RenderObject::class);
-		$render->method('renderEntities')->willReturnCallback(
-			function (array $entities, array|string|null $_extend = [], array|string|null $_filter = null, array|string|null $_fields = null, array|string|null $_unset = null, bool $_rbac = true, bool $_multitenancy = true): array {
-				$this->calls[] = ['render' => array_map(fn ($o) => $o->getUuid(), $entities), 'extend' => $_extend, 'filter' => $_filter, 'fields' => $_fields, 'unset' => $_unset, 'rbac' => $_rbac, 'multitenancy' => $_multitenancy];
+		$render->method('renderRows')->willReturnCallback(
+			function (array $entities, \OCA\OpenRegister\Kernel\Contracts\RenderSelection $selection, bool $_rbac = true, bool $_multitenancy = true): array {
+				$this->calls[] = ['render' => array_map(fn ($o) => $o->getUuid(), $entities), 'extend' => $selection->extend, 'filter' => $selection->filter, 'fields' => $selection->fields, 'unset' => $selection->unset, 'rbac' => $_rbac, 'multitenancy' => $_multitenancy];
 				return array_map(fn ($o) => ['rendered' => $o->getUuid()], $entities);
 			}
 		);
