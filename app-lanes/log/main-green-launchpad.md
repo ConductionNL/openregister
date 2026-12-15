@@ -5,3 +5,10 @@ Baseline: dispatch 49269822540 (main fb27a763, 10:54Z), re-read on main 138c64d8
 - Fixed in launchpad#4367 (feature/fix-main-green-launchpad fc530dbb): phpcs 1 -> 0 errors, phpstan 1 -> 0, psalm 2 (+2 taint in DemoSeedService::translation, new since #4366) -> 0, phpmd 4 -> 0 (AnnouncementCategoryTexts split, $x rename, two reasoned suppressions), eslint 1 -> 0, vitest 1 failing file -> 598/598.
 - Shared, not touched: Security (composer, launchpad#4365), format (COMMON 2), Newman (COMMON 3), PHPUnit legs (COMMON 4).
 - Left: PHPUnit Unit has 1 failure locally on main too: ShippedTemplateServiceTest::testAShippedTemplateRendersAsInstalled ('Mijn zaken must hide when its register is not here'); Hydra Gates and Playwright shards not read yet. Note: npm ci with npm 10.9 says package-lock.json misses @noble/hashes@2.5.0 (CI's npm install passes); not changed.
+
+## 2026-12-15T03:53:17Z cc-8
+- launchpad#4391 lockfile: npm ci on main refused package-lock.json (Missing @noble/hashes@2.5.0, optional peer of jsdom/whatwg-url/@exodus/bytes); lock-only regen, npm ci OK, vitest 5585/5585.
+- launchpad#4392 gate-6 second half: AcknowledgementService::isOutstanding removed (no prod caller), its 4 REQ-ACK tests ported to getPending. With #4384, gate-6 -> 0.
+- launchpad#4393 -> #4394 -> #4395 (stacked, merge in order) gate-51 55 -> 0 (56 new strings in all 36 required locales).
+- Checked on main 8079c1c: eslint 0 errors, check:manifest/check:schema-l10n/stylelint 0 errors, ShippedTemplateServiceTest now passes (17/17).
+- Left: gate-7 (NoAdminRequired methods, see cc-4 triage / #4388), ratchets 16/26/122/123, Newman/Playwright not read (main runs 49438665301/49453508699 still queued). Open MERGE PLEASE PRs: #4370 #4373 #4378-#4385 #4387 #4388 #4391-#4395.
