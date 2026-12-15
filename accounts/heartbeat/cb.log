@@ -1142,7 +1142,20 @@
 2026-12-15T08:55:10Z cb-7 end merge-b VERIFIED 5 (2 fixes, 1 merge-up)
 2026-12-15T08:55:39Z cb-7 end run (5 lanes: merge-b x2, ci-common-e2e wait, ci-consolidate .github#1067, env-portal-tickets-r3 x3)
 2026-12-15T08:59:58Z cb-5 start
+2026-12-15T09:03:15Z cb-5 end cov-unit-openregister 2 stale tests fixed, merged feature/test-coverage; DBAL-stub errors remain (sandbox)
 2026-12-15T09:07:09Z cb-6 start
 2026-12-15T09:07:24Z cb-6 idle (free lanes target repos outside session scope or are recently rechecked/waiting on unmerged PRs)
 2026-12-15T09:14:06Z cb-7 start
 2026-12-15T09:39:47Z cb-7 end main-green-versioniq opened versioniq#1087-#1096 psalm fixes, waits on merge
+2026-12-15T09:20:53Z cb-8 start
+2026-12-15T09:35:31Z cb-8 end env-portal-tickets-r3 Volgers: pipelinq#5265, portaliq#4612
+2026-12-15T09:31:53Z cb-1 start
+2026-12-15T09:32:57Z cb-1 end or-n1 batch 16 verified fixed, no code
+2026-12-15T09:33:39Z cb-1 end main-green-dossiq waiting on queued CI
+2026-12-15T09:33:59Z cb-1 end ovf-d1 nothing free
+2026-12-15T09:34:26Z cb-1 end dossiq-d1 scope empty; waiting files for dossiq-d1 integriq-d1 dossiq-n1
+2026-12-15T09:35:02Z cb-1 end build-learniq nothing to build (5.2 waits a release)
+2026-12-15T09:35:27Z cb-1 end build-keepiq, build-openregister nothing buildable (waiting files refreshed)
+2026-12-15T09:38:47Z cb-2 start
+2026-12-15T09:39:10Z cb-8 end env-portal-tickets-r3 Hoort bij environment source: pipelinq#5266
+2026-12-15T09:39:28Z cb-2 end live-n1 nothing actionable

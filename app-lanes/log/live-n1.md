@@ -91,3 +91,4 @@
 - 2026-12-13T19:26:14Z live-n1 (pool cx-5) facet reds: OR#3560 is closed and invalidation exists on OR main, so stale facet options look like a regression; NOTE queued for an OR lane. Run end. [skip ci]
 - 2026-12-13T19:32:18Z run (pool cb-1): own CLOUD rows re-read (opencatalogi, hermiq, shillinq, filinq, thematiq, decidiq): only RUBEN/EXTERNAL/demo-host rows remain; no PR, no leases held. [skip ci]
 - 2026-12-13T21:00:00Z MERGED opencatalogi#3722 (merge queue, ~20:59Z): CI seed prints why the files_antivirus occ calls failed; the next nightly names the failing call. [skip ci]
+- 2026-12-15T09:39:28Z run (pool cb-2): own CLOUD rows re-read; only stack-build items remain. No PR, no leases held.
