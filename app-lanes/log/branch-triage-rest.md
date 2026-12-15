@@ -140,3 +140,4 @@
 - 2026-12-15T22:34:55Z dossiq cloud/b-dossiq-perf-user-preferences-initial-state DELETE (pending): superseded, main's CarriedUserPreferences already provides user_preferences on dossiq's page (via WalkthroughSeenInitialStateListener) (pool ag-7)
 - 2026-12-15T22:42:57Z launchpad cloud/perf-k1-list-read-answers-source DELETE (pending): superseded, commits 1-3 on main via the archived absent-registers-answered-in-page change; commit 4 a self-declared no-gain experiment (pool cb-7)
 - 2026-12-15T22:55:49Z launchpad+dossiq remaining branches re-checked: unchanged KEPT (perf measurement / leased / coverage WIP), nothing safe to delete or port without a stack. Other 12 repos have no list. (pool jc-4)
+2026-12-15T23:48:27Z dossiq#9990 MERGED; drop its MERGE PLEASE. cloud/b-portaliq-dq-issues-16 can go (pool cc-7)
