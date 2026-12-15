@@ -1297,3 +1297,5 @@
 2026-12-15T14:03:06Z cc-5 start
 2026-12-15T14:03:37Z cc-5 end dossiq-d1 scope empty, waiting refreshed
 2026-12-15T14:03:48Z cc-5 end dossiq-n1 scope empty
+2026-12-15T14:04:06Z cc-8 end unit-lane-u07-size-service PR 16029 merged
+2026-12-15T14:04:06Z cc-8 run end (lanes: perf-portaliq-n1/learniq-d1/stackiq-n1/thematiq-d1 CHECK nothing on objects API path; u13 PR 16023; b5 X61 already done; b1 X82 2a PR 16027; u06 PR 16028; u07 PR 16029). No leases held.
