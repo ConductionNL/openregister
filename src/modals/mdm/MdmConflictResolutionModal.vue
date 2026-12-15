@@ -431,12 +431,11 @@ export default {
 					const outcome = this.outcomes[conflict.attribute] ?? 'persistent'
 
 					if (outcome === 'one-off') {
-						await qualityStore.setAttributeOverride(
-							this.object.id,
-							conflict.attribute,
-							winner.value,
-							this.rationale || undefined,
-						)
+						await qualityStore.setAttributeOverride(this.object.id, {
+							attribute: conflict.attribute,
+							value: winner.value,
+							rationale: this.rationale || undefined,
+						})
 						continue
 					}
 
@@ -458,11 +457,11 @@ export default {
 						?? this.object?.schema
 						?? this.resolveEntityType()
 					if (register && schema) {
-						await qualityStore.touchObject(
+						await qualityStore.touchObject({
 							register,
 							schema,
-							this.object.id,
-						)
+							id: this.object.id,
+						})
 					}
 				}
 
