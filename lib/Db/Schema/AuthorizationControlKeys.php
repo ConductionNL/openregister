@@ -22,7 +22,7 @@ use OCA\OpenRegister\Db\Schema;
 use OCA\OpenRegister\Exception\InvalidAuthorizationRuleException;
 use OCA\OpenRegister\Service\Rbac\ExplicitRevealInterface;
 use OCA\OpenRegister\Service\Rbac\ObjectScopeResolverInterface;
-use OCA\OpenRegister\Service\Rbac\PermissionCatalogueInterface;
+use OCA\OpenRegister\Service\Rbac\PermissionVocabularyInterface;
 use OCA\OpenRegister\Service\Rbac\UndecidablePosture;
 
 /**
@@ -101,7 +101,7 @@ final class AuthorizationControlKeys {
 	private function unvalidatedKeys(): array {
 		return array_values(
 			array_diff(
-				PermissionCatalogueInterface::CONTROL_KEYS,
+				PermissionVocabularyInterface::CONTROL_KEYS,
 				[ObjectScopeResolverInterface::SCOPE_KEY, Schema::ROLES_KEY, ExplicitRevealInterface::KEY, UndecidablePosture::KEY]
 			)
 		);
