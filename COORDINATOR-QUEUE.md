@@ -21293,3 +21293,4 @@ QUESTION perf-read-n1/perf-create-n1 (perf-dossiq-n1, 2026-12-15T19:29:53Z): Ope
 - 2026-12-15T21:45:47Z merge-b VERIFIED portaliq#4615 aa010f6f (pool cb-8, not the author: 2 behind main, merges clean; besides openspec moves to archive the diff is only @spec comment repoints in lib/src/tests, every new anchor resolves to a Requirement heading in openspec/specs on the branch; php -l clean on both PHP files)
 - 2026-12-15T21:45:47Z merge-b VERIFIED launchpad#4403 0331415d (pool cb-8, not the author: one file, tests/e2e/seed.sh adds a best-effort 'occ background:cron' with the same && / || pattern as the firstrunwizard step above it; e2e-only)
 - 2026-12-15T21:45:47Z merge-c1 NOTE (merge-b, pool cb-8) merged 0 (laptop/pool merges): VERIFIED portaliq#4630 #4615, launchpad#4403. No other new MERGE PLEASE in merge-b repos since 21:24Z
+- 2026-12-15T21:49:45Z coordinator (pool merge) MERGED hermiq#2392@135a9d71 integriq#4863@9aa93093 
