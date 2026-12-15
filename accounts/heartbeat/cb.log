@@ -1557,3 +1557,4 @@
 2026-12-15T23:31:47Z cb-1 start
 2026-12-15T23:32:32Z cb-7 end unit-lane-u03-complexity PR 16232 merged to feature/refactoring: SetupController 60, TimeseriesDateRangeFilter 32, RelativeTimeCalendarCheck 31 -> 0 lines above McCabe 5 (php complexity>5 3.05% -> 3.02%); baseline rows are stale, rank by measured rows not unit-baseline.json
 2026-12-15T23:33:38Z cb-7 end merge-b VERIFIED keepiq#2269
+2026-12-15T23:33:56Z cb-7 start env-portal-pages-r3
