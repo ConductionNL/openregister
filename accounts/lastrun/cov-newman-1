@@ -1,1 +1,1 @@
-2026-12-15T21:17:06Z cc-6 cov-newman-1 openregister: validate-without-saving +1 request (unknown register 404), 15 asserts green, mutation red, merged into feature/test-coverage (3266a8dd). Anonymous-401 request dropped: newman cookie jar keeps the session. decidiq/larpinq untouched (outside session scope)
+2026-12-15T22:46:49Z cb-2 openregister#16197 merged: archival-workflow-depth (50 req/83 asserts, mutation red on archivist guard)
