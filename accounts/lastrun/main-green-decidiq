@@ -1,1 +1,1 @@
-2026-12-15T09:53:00Z cc-8 nothing merged since 07:51; gate 51 traced to 999-relations-are-declared.json items (queue NOTE), not built (needs 36 locales, conflicts with #3030)
+2026-12-15T11:55:06Z cb-4 gate-6 orphan-auth fixed in decidiq#3046 (MERGE PLEASE); gate-57 (createInState, signMailEntry test-only callers) and gates 7/16/51/55/61/122, phpmd, Newman, PHPUnit left
