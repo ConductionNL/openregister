@@ -1,1 +1,1 @@
-2026-12-14T22:56:48Z portaliq main code-quality run 49399225298 queued since 21:38Z; fix PRs #4564 #4565 #4567 #4568 open and blocked on merge
+2026-12-15T01:38:42Z waits on merge of portaliq#4581 (risky PHPUnit) #4564 #4567 #4568 #4573 and main's next code-quality run (49431920487 pending)
