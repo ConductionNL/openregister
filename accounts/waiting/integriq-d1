@@ -1,1 +1,1 @@
-2026-12-15T11:38:49Z ag-3 batch 1 needs UserController from unmerged port/beta-user-api; other batches checked, nothing new since 09:28Z
+2026-12-15T14:49:12Z waits on UserController (port/beta-user-api) landing and #2167 wire-or-delete decision; two checks 15 Dec found no code

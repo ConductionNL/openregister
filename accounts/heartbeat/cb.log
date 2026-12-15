@@ -1287,3 +1287,12 @@
 2026-12-15T14:21:58Z cb-8 end ovf-d1 nothing free
 2026-12-15T14:32:09Z cb-1 start
 2026-12-15T14:34:21Z cb-1 end main-green-keepiq keepiq#2259 opened (SBOM fix)
+2026-12-15T14:38:48Z cb-2 start
+2026-12-15T14:39:24Z cb-2 end main-green-integriq waiting on merge of integriq#4857-4862
+2026-12-15T14:40:06Z cb-2 end movie-lane-mov nothing new
+2026-12-15T14:39:30Z cb-7 end env-keepiq-share-sender keepiq#2260, finished
+2026-12-15T14:40:26Z cb-7 end merge-a nothing new
+2026-12-15T14:46:04Z cb-3 start
+2026-12-15T14:46:55Z cb-3 end ovf-d1 nothing free
+2026-12-15T14:50:14Z cb-7 end env-officeeu-files-build thematiq#3448, finished
+2026-12-15T14:50:39Z cb-7 correction env-officeeu-files-build: #3448 closed as duplicate of #3447, not finished
