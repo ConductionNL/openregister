@@ -1543,3 +1543,4 @@
 2026-12-15T22:57:22Z cb-8 end merge-a VERIFIED openregister#16187
 2026-12-15T22:59:44Z cb-5 start
 2026-12-15T23:00:16Z cb-5 end branch-triage-or blocked, released
+2026-12-15T23:08:31Z cb-5 end cov-pw-dossiq-2 +1 scenario, dossiq#10000 merged
