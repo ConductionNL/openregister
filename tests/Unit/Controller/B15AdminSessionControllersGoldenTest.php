@@ -153,7 +153,7 @@ final class B15AdminSessionControllersGoldenTest extends TestCase {
 			// A final bundle: built from mocked collaborators instead of doubled.
 			return new \OCA\OpenRegister\Service\Settings\SettingsAuditTrail(
 				$this->createMock(\OCA\OpenRegister\Service\Rbac\SettingsChangeAuditor::class),
-				$this->createMock(\OCA\OpenRegister\Service\Audit\SecuritySettingRegistry::class)
+				$this->createMock(\OCA\OpenRegister\Kernel\Contracts\Compliance\AuditSettingsInterface::class)
 			);
 		}
 
