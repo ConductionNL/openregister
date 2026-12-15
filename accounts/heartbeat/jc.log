@@ -108,5 +108,6 @@
 2026-12-15T22:10:45Z jc-7 end conduction-style-stackiq stackiq#2773 MERGE PLEASE
 2026-12-15T22:12:07Z jc-8 start
 2026-12-15T22:12:57Z jc-7 end conduction-style-ncvue nextcloud-vue#3593 item 2; 1 and 3 open
+2026-12-15T22:24:03Z jc-5 end fix-shillinq-default-sort shillinq#3977 opened, MERGE PLEASE queued
 2026-12-15T22:18:24Z jc-2 end cov-pw-launchpad 9 scenarios in launchpad#4419 #4420, merged into feature/test-coverage
 2026-12-15T22:22:40Z jc-1 start
