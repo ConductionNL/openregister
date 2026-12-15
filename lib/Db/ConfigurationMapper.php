@@ -24,7 +24,7 @@ namespace OCA\OpenRegister\Db;
 
 use DateTime;
 use OCA\OpenRegister\Db\Tenancy\TenancyServices;
-use OCA\OpenRegister\Kernel\Contracts\EntityEventsInterface;
+use OCA\OpenRegister\Kernel\Contracts\EntityEvents\AppEntityEventsInterface;
 use OCA\OpenRegister\Kernel\Contracts\ListQuery;
 use OCA\OpenRegister\Service\OrganisationServiceInterface;
 use OCP\AppFramework\Db\DoesNotExistException;
@@ -89,22 +89,22 @@ class ConfigurationMapper extends QBMapper implements ConfigurationMapperInterfa
 	/**
 	 * Announces configuration events
 	 *
-	 * @var EntityEventsInterface
+	 * @var AppEntityEventsInterface
 	 */
-	private EntityEventsInterface $entityEvents;
+	private AppEntityEventsInterface $entityEvents;
 
 	/**
 	 * Constructor
 	 *
 	 * @param IDBConnection    $db              Database connection
 	 * @param TenancyServices  $tenancy         Organisation mapper, user session and groups for multi-tenancy and RBAC
-	 * @param EntityEventsInterface $entityEvents Announces configuration events
+	 * @param AppEntityEventsInterface $entityEvents Announces configuration events
 	 */
 	public function __construct(
 		IDBConnection $db,
 		// REMOVED: Services should not be in mappers.
 		TenancyServices $tenancy,
-		EntityEventsInterface $entityEvents,
+		AppEntityEventsInterface $entityEvents,
 	) {
 		parent::__construct(db: $db, tableName: 'openregister_configurations', entityClass: Configuration::class);
 		// REMOVED: Services should not be in mappers.

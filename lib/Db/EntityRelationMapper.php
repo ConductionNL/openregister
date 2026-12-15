@@ -27,7 +27,7 @@ use OCA\OpenRegister\Exception\CustomValidationException;
 use OCA\OpenRegister\Exception\DecisionConflictException;
 use OCA\OpenRegister\Files\Db\EntityMention;
 use OCA\OpenRegister\Files\Db\EntityRelationMapperInterface;
-use OCA\OpenRegister\Kernel\Contracts\EntityEventsInterface;
+use OCA\OpenRegister\Kernel\Contracts\EntityEvents\RecordEventsInterface;
 use OCA\OpenRegister\Kernel\Contracts\EntityRelationInterface;
 use OCA\OpenRegister\Kernel\Contracts\RelationDecisionUpdate;
 use OCA\OpenRegister\Kernel\Contracts\Core\RetainedAuditRowInterface;
@@ -127,7 +127,7 @@ class EntityRelationMapper extends QBMapper implements EntityRelationMapperInter
 	 * @param IDBConnection $db Database connection.
 	 * @param RetainedAuditRowInterface $auditTrailMapper Core's audit-row port (used by updateDecisionMetadata).
 	 * @param IUserSession $userSession Session user lookup for audit-trail actor.
-	 * @param EntityEventsInterface $entityEvents Announces the decision-metadata write to listeners
+	 * @param RecordEventsInterface $entityEvents Announces the decision-metadata write to listeners
 	 *                                           (used by updateDecisionMetadata).
 	 * @param LoggerInterface $logger Structured log sink.
 	 */
@@ -135,7 +135,7 @@ class EntityRelationMapper extends QBMapper implements EntityRelationMapperInter
 		IDBConnection $db,
 		private readonly RetainedAuditRowInterface $auditTrailMapper,
 		private readonly IUserSession $userSession,
-		private readonly EntityEventsInterface $entityEvents,
+		private readonly RecordEventsInterface $entityEvents,
 		private readonly LoggerInterface $logger,
 	) {
 		parent::__construct(db: $db, tableName: 'openregister_entity_relations', entityClass: EntityRelation::class);

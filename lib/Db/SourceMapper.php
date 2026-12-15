@@ -24,7 +24,7 @@
 namespace OCA\OpenRegister\Db;
 
 use DateTime;
-use OCA\OpenRegister\Kernel\Contracts\EntityEventsInterface;
+use OCA\OpenRegister\Kernel\Contracts\EntityEvents\SourceEventsInterface;
 use OCA\OpenRegister\Kernel\Contracts\ListQuery;
 use OCA\OpenRegister\Db\Tenancy\TenancyServices;
 use OCP\AppFramework\Db\Entity;
@@ -74,9 +74,9 @@ class SourceMapper extends QBMapper implements SourceMapperInterface {
 	/**
 	 * Announces source events
 	 *
-	 * @var EntityEventsInterface
+	 * @var SourceEventsInterface
 	 */
-	private EntityEventsInterface $entityEvents;
+	private SourceEventsInterface $entityEvents;
 
 	/**
 	 * Organisation mapper for multi-tenancy
@@ -97,13 +97,13 @@ class SourceMapper extends QBMapper implements SourceMapperInterface {
 	 *
 	 * @param IDBConnection $db Database connection
 	 * @param TenancyServices $tenancy Organisation mapper, session and groups
-	 * @param EntityEventsInterface $entityEvents Announces source events
+	 * @param SourceEventsInterface $entityEvents Announces source events
 	 * @param IAppConfig $appConfig App configuration
 	 */
 	public function __construct(
 		IDBConnection $db,
 		TenancyServices $tenancy,
-		EntityEventsInterface $entityEvents,
+		SourceEventsInterface $entityEvents,
 		IAppConfig $appConfig,
 	) {
 		parent::__construct(db: $db, tableName: 'openregister_sources', entityClass: Source::class);
