@@ -1,1 +1,1 @@
-2026-12-15T18:16:31Z main stackiq run 49607862934 (39f5e98d) pending; stackiq#2770 #2771 open, blocked on checks/merge
+2026-12-15T20:19:19Z waits on stackiq main run 49625528245 (19:18Z, queued for runners) and stackiq#2771 (open); #2770 merged
