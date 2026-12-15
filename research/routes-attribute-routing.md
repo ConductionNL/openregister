@@ -56,3 +56,11 @@ before the first batch, or each batch breaks a handful of them.
 builds the effective table as Nextcloud 32 does (attributes, then routes.php), compares name / verb /
 URL / requirements / defaults / postfix with a snapshot of main, and fails when an order-dependent
 pair is reversed or split over two attribute files.
+
+## Done so far (15 Dec, cc-8)
+- .github#1068 (MERGE PLEASE): gates 5 and 14 read attribute routes.
+- openregister#15995 merged: RouteTableSnapshotTest + snapshot. #15996 merged: DeclaredRoutes::expanded() for 31 tests.
+- .github#1069 (MERGE PLEASE after #1068): contract coverage + orphaned write read attributes.
+- Next: .github follow-up for the remaining checkers (csrf callers, throttling,
+  sig_file_floor, gate 30); then batch 1 = a self-contained lib/Controller group with no order pairs
+  (e.g. setup#*, exampleSet#*), moved with the folded /api{action} URL, snapshot test green.

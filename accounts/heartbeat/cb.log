@@ -1163,3 +1163,12 @@
 2026-12-15T09:39:45Z cb-2 skipped branch-triage lanes: deletes refused in sandbox, set waiting
 2026-12-15T09:40:00Z cb-2 idle: free lanes were or-n1 (lost lease race to ag-3), ovf-d1 (cc-1 nothing codeable 09:37Z), live-n1 (nothing actionable), branch-triage (deletes blocked); remaining are full-stack coverage lanes, not started
 2026-12-15T09:40:25Z cb-7 start estimator-fit
+2026-12-15T09:45:40Z cb-8 end env-portal-tickets-r3 Hoort bij portal half: portaliq#4613, pipelinq#5266 updated
+2026-12-15T09:46:06Z cb-3 start
+2026-12-15T09:48:41Z cb-3 end main-green-integriq integriq#4858 gate-101 demo data, MERGE PLEASE
+2026-12-15T09:46:18Z cb-7 end estimator-fit step1 control ok, step2 partial (cloud/estimator-fit); run end
+2026-12-15T09:47:12Z cb-7 end merge-a queue clean
+2026-12-15T09:47:12Z cb-7 end run (3 lanes: main-green-versioniq versioniq#1087-#1096, estimator-fit step1+partial step2 on cloud/estimator-fit, merge-a clean)
+2026-12-15T09:48:29Z cb-8 end env-portal-tickets-r3 Hoort bij agreement row: pipelinq#5266, portaliq#4613
+2026-12-15T09:52:57Z cb-4 start
+2026-12-15T09:53:36Z cb-8 end merge-b verified 3

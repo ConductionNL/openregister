@@ -1,0 +1,1 @@
+2026-12-15T09:54:21Z waits on ConductionNL/.github#1068 then #1069 merge (gates must read attributes before routes move). Next: remaining checkers (csrf callers, throttling, sig_file_floor, gate 30), then batch 1 (setup#*, exampleSet#*). See research/routes-attribute-routing.md

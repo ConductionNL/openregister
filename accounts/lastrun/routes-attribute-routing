@@ -1,1 +1,1 @@
-2026-12-15T09:32:49Z ag-8 step 1 survey written to app-lanes/log/routes-attribute-routing.md (constraints: FrontpageRoute not ApiRoute, version-alias wrapper, 4 runtime readers, ~40 tests, 8 gate helpers); next: .github gates PR
+2026-12-15T09:54:21Z cc-8 .github#1068 + #1069 MERGE PLEASE (gates 5/14/25/57 read attribute routes); openregister#15995 snapshot test + #15996 DeclaredRoutes merged to feature/refactoring
