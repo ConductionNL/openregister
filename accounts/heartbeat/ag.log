@@ -29,3 +29,4 @@
 2026-12-15T06:40:13Z ag-4 start
 2026-12-15T06:41:00Z ag-4 end cov-pw-pipelinq-3 blocked: /opt/nextcloud-34 missing, download.nextcloud.com 403 in env env_019SSJUysNgTxqYoFhLBzNSK
 2026-12-15T06:48:00Z ag-5 start
+2026-12-15T06:48:28Z ag-5 end integriq-d1 rechecked, nothing buildable; fix-hex-fade still waits on design-system#1522
