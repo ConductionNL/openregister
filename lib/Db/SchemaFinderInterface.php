@@ -82,12 +82,7 @@ interface SchemaFinderInterface {
 	 * @SuppressWarnings(PHPMD.BooleanArgumentFlag) Flags control security filtering behavior
 	 */
 	public function findBySlug(
-		string $slug,
-		ListQuery|int|null $query = null,
-		bool|int $_rbac = true,
-		bool $_multitenancy = true,
-		bool $positionalTenancy = true,
-		int $limit = 10,
-		int $offset = 0,
+		string $slug, ListQuery|int|null $query = null, bool|int $_rbac = true, bool $_multitenancy = true,
+		bool $positionalTenancy = true, int $limit = 10, int $offset = 0
 	): array;
 }//end interface
