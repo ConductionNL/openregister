@@ -317,3 +317,8 @@
 2026-12-15T16:19:39Z ag-1 start
 2026-12-15T16:20:44Z ag-1 end main-green-opencatalogi opened opencatalogi#3759 (fpdi advisory)
 2026-12-15T16:26:40Z ag-2 start
+2026-12-15T16:38:53Z ag-7 end coordinator+merge-a+merge-c+main-green-portaliq+merge-a+merge-b: 2 decisions, VERIFIED ncv#3587 OR#15983 thematiq#3451 #3452 #3432 versioniq#1098 dossiq#9990, new portaliq#4620 #4621
+2026-12-15T16:37:59Z ag-3 start
+2026-12-15T16:38:33Z ag-3 end cov-pw-thematiq blocked: no Nextcloud 34 in env, download.nextcloud.com 403
+2026-12-15T16:40:55Z ag-4 start
+2026-12-15T16:41:17Z ag-4 idle (no free lane: fix/merge lanes leased or waiting on open PRs; cov lanes need NC34, download.nextcloud.com 403 on ag env)
