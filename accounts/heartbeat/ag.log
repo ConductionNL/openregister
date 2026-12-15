@@ -61,5 +61,8 @@
 2026-12-15T07:41:41Z ag-4 end main-green-integriq no change, waiting on merges
 2026-12-15T07:41:59Z ag-4 end live-d1 no change, nothing stack-doable
 2026-12-15T07:41:59Z ag-4 idle
+2026-12-15T07:47:48Z ag-8 end merge-a verified integriq#4856
 2026-12-15T07:47:11Z ag-5 start
 2026-12-15T07:47:48Z ag-5 lane-waiting main-green-portaliq
+2026-12-15T07:48:12Z ag-8 end run: merge-b 15 VERIFIED (+portaliq#4600 spec fix), keepiq#2253 PR (share-recipient finished), launchpad#4399 PR (cloud-r1 round 5 c/d/e), merge-c 4 VERIFIED, merge-a 1 VERIFIED
+2026-12-15T07:48:05Z ag-5 idle (fix lanes waiting on merges, build/cov lanes at ceiling or leased)
