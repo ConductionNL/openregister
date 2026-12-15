@@ -20942,3 +20942,4 @@ MERGE PLEASE openregister#16008 (or-n1 #2288 header template)
 - 2026-12-15T15:39:44Z merge-b VERIFIED stackiq#2767 e605fdc1 (pool cb-7: behind 0; checked against openregister main lib/Kernel/Contracts/ListQuery.php: UNBOUNDED const and named limit ctor exist; stub at tests/Stubs/OpenRegister/Kernel/Contracts is loaded by bootstrap-unit.php's map (test:unit config); php -l/phpcs/phpmd clean; CronjobSettings 13 OK under phpunit-unit.xml)
 - 2026-12-15T15:39:44Z merge-b VERIFIED stackiq#2768 5a3fe6e7 (pool cb-7: behind 0; test-only; Cmdb|PackDefinition 582 OK, 42 skipped as on main)
 - 2026-12-15T15:39:44Z merge-b VERIFIED stackiq#2769 217b9d67 (pool cb-7: behind 0; docblock @spec tags only (+ one Vue comment); php -l clean)
+- 2026-12-15T15:42:26Z cloud worker W1-p (routine trig_01DJJKN7erwJXiCbuC3nzcqY) HALTED per WORKER.md halt 13 Dec: no WORKER= in routine prompt; nothing unpushed, no leases held, no work started [skip ci]
