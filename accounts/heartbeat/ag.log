@@ -110,3 +110,5 @@
 2026-12-15T09:20:42Z ag-1 end integriq-d1 no change; remaining free lanes recently rechecked empty
 2026-12-15T09:20:53Z ag-7 end merge-a VERIFIED 8 PRs (nc-vue 6, OR 2)
 2026-12-15T09:22:24Z ag-7 end run: merge-a VERIFIED 8 PRs; env-portal-tickets-r3 lease race lost to cb-8; ci-consolidate waiting on .github#1067; or-n1 batch 3 already on main
+2026-12-15T09:26:56Z ag-2 start
+2026-12-15T09:27:50Z ag-2 end dossiq-n1 no PR: gaps 2,3 and #603 already on main; 1,4,5 unchecked
