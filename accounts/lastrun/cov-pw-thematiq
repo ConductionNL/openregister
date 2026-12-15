@@ -1,1 +1,1 @@
-2026-12-15T19:36:18Z jc-5 10 thematiq admin-settings/a11y scenarios merged into feature/test-coverage (#3468-#3471), mutation-checked; gate-19 uncovered 909->899; NC34 download works again (200), stack lanes unblocked in this env
+2026-12-15T22:00:32Z jc-1 cov-pw-thematiq: thematiq#3472, #3473, #3476, #3477 merged into feature/test-coverage, 21 scenarios (custom-token-sets DTCG upload diagnostics/version/picker, upload outcomes, token editor home, session preview), all mutation-checked red
