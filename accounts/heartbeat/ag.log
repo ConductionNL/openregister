@@ -230,3 +230,4 @@
 2026-12-15T13:32:32Z ag-8 end main-green-filinq scoped gate-106 rename; waits on merges
 2026-12-15T13:38:16Z ag-3 start
 2026-12-15T13:41:37Z ag-4 start
+2026-12-15T13:42:15Z ag-4 end main-green-thematiq recheck, waits on merges + queued main run
