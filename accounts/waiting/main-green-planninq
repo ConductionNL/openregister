@@ -1,1 +1,1 @@
-2026-12-15T17:32:42Z planninq#1652 open, CI: Newman red on budget-only (shared, .github#1065 awaiting merge), E2E cancelled; nothing to fix, waits on merge
+2026-12-15T19:35:15Z waiting on main run 49608538656 to tell whether #1652's 9 E2E reds are main's, and on #1652's merge
