@@ -239,3 +239,4 @@
 2026-12-15T13:47:38Z ag-7 end thin-kernel-interfaces #16022 #16024 merged (FlowRunMapperInterface 34->18)
 2026-12-15T13:47:38Z ag-7 run end: main-green-stackiq stackiq#2763 MERGE PLEASE (phpmd 113->72); thin-kernel-interfaces #16022 #16024 merged into feature/refactoring
 2026-12-15T13:48:19Z ag-5 start
+2026-12-15T13:48:55Z ag-5 end cov-pw-hermiq no stack possible (env lacks /opt/nextcloud-34, nextcloud download host blocked)

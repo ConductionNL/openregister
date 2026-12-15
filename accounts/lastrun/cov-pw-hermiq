@@ -1,1 +1,1 @@
-2026-12-15T10:14:46Z cc-5 hermiq skill-self-improvement: tests/e2e/spec-coverage/skill-rollback.spec.ts merged to feature/test-coverage (2 scenarios: rolling-back-restores-content-as-a-new-version, rollback-leaves-non-versioned-fields-alone), 2x gree
+2026-12-15T13:48:55Z ag-5 no-stack: /opt/nextcloud-34 missing and download.nextcloud.com blocked by proxy (403); no Nextcloud possible in this env
