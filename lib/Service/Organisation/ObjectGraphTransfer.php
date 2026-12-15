@@ -400,7 +400,13 @@ class ObjectGraphTransfer {
 				continue;
 			}
 
-			$objects[] = $this->read(ref: ['uuid' => (string)$node['uuid'], 'register' => (string)($node['register'] ?? ''), 'schema' => (string)$node['schema']]);
+			$objects[] = $this->read(
+				ref: [
+					'uuid'     => (string)$node['uuid'],
+					'register' => (string)($node['register'] ?? ''),
+					'schema'   => (string)$node['schema'],
+				]
+			);
 		}
 
 		return $objects;

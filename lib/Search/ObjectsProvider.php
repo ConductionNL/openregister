@@ -831,7 +831,10 @@ class ObjectsProvider implements IFilteringProvider {
 			return null;
 		}
 
-		$schemaIds = ($schemaId === null) ? [] : [$schemaId];
+		$schemaIds = [];
+		if ($schemaId !== null) {
+			$schemaIds = [$schemaId];
+		}
 
 		return $this->target(
 			arm: ['chunks' => [null], 'schema' => ($schemaId ?? $schema), 'schemaIds' => $schemaIds, 'filesOnly' => $scopes->filesOnly],

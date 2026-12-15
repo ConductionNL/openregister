@@ -714,7 +714,8 @@ class SchemaDerivedToolProvider implements IMcpToolProvider {
 	 * REST PATCH route does; writing the arguments alone would replace the
 	 * object and fail on every required property the call left out.
 	 *
-	 * @param DerivedToolCall $call The target schema, its register and the tool arguments; arguments: must contain `id`; the rest is the properties to change.
+	 * @param DerivedToolCall $call The target schema, its register and the tool arguments; arguments: must contain `id`;
+	 *                              the rest is the properties to change.
 	 *
 	 * @return array<string, mixed> Serialized updated object.
 	 *

@@ -1576,6 +1576,8 @@ OC.L10N.register(
     "Example" : "Exempel",
     "Example data" : "Datas d’exempel",
     "Example data fills the lists, detail pages and dashboards so you can see the app working straight away. Each card has its own Load button. Pick \"None\" on a production install." : "Las datas d’exempel emplenischan las glistas, las paginas da detagls e las tablas da controlla, uschè che Vus vesais immediatamain l’applicaziun funcziunar. Mintga carta ha ses agen buttun \"Chargiar\". Tschernai \"Nagina\" sin ina installaziun da producziun.",
+    "Example sets" : "Unitads d'exempel",
+    "Example sets are complete stories that span several apps. Check a set first to see what it would write. Leave them off on a production install." : "Unitads d'exempel èn istorgias cumplettas che cumpiglian pliras apps. Controllescha l'emprim ina unitad per vesair tge ch'ella scrivess. Na las chargia betg sin ina installaziun da producziun.",
     "Example value" : "Valur d'exempel",
     "Example value for this property" : "Valur d'exempel per questa caracteristica",
     "Examples" : "Exempels",

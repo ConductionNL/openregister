@@ -1576,6 +1576,8 @@ OC.L10N.register(
     "Example" : "Пример",
     "Example data" : "Примероци од податоци",
     "Example data fills the lists, detail pages and dashboards so you can see the app working straight away. Each card has its own Load button. Pick \"None\" on a production install." : "Примероците од податоци ги полнат списоците, страниците со детали и таблите, за да ја видите апликацијата како работи веднаш. Секоја картичка има свое копче \"Вчитај\". Изберете \"Ништо\" на продукциска инсталација.",
+    "Example sets" : "Примерни збирки",
+    "Example sets are complete stories that span several apps. Check a set first to see what it would write. Leave them off on a production install." : "Примерните збирки се целосни приказни што опфаќаат неколку апликации. Прво проверете ја збирката за да видите што би запишала. Не ги вчитувајте на продукциска инсталација.",
     "Example value" : "Примерна вредност",
     "Example value for this property" : "Примерна вредност за ова својство",
     "Examples" : "Примери",

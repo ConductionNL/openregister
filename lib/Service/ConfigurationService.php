@@ -673,7 +673,10 @@ class ConfigurationService implements ConfigurationServiceInterface {
 			);
 			throw $e;
 		} catch (Exception $e) {
-			$this->logger->error(message: '[ConfigurationService] Unexpected error checking remote version: ' . $e->getMessage(), context: $this->logContext());
+			$this->logger->error(
+				message: '[ConfigurationService] Unexpected error checking remote version: '.$e->getMessage(),
+				context: $this->logContext()
+			);
 			return null;
 		}//end try
 	}//end checkVersionAt()
@@ -728,13 +731,19 @@ class ConfigurationService implements ConfigurationServiceInterface {
 	 */
 	private function remoteSourceUrl(Configuration $configuration): ?string {
 		if ($configuration->isRemoteSource() === false) {
-			$this->logger->info(message: '[ConfigurationService] Configuration is not from a remote source, skipping version check', context: $this->logContext());
+			$this->logger->info(
+				message: '[ConfigurationService] Configuration is not from a remote source, skipping version check',
+				context: $this->logContext()
+			);
 			return null;
 		}
 
 		$sourceUrl = $configuration->getSourceUrl();
 		if (empty($sourceUrl) === true) {
-			$this->logger->warning(message: '[ConfigurationService] Configuration has no source URL, cannot check remote version', context: $this->logContext());
+			$this->logger->warning(
+				message: '[ConfigurationService] Configuration has no source URL, cannot check remote version',
+				context: $this->logContext()
+			);
 			return null;
 		}
 

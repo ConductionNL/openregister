@@ -1487,7 +1487,12 @@ class FilesController extends Controller {
 		);
 		$this->urlSource()->remember(fileId: (int)$file->getId(), fetched: $fetched);
 		$this->dispatchFileAdded(object: $object, file: $file);
-		$this->guards->access->fileAuditHandler?->logFileAction(object: $object, fileId: (int)$file->getId(), action: 'file.fetched', data: $fetched->metadata());
+		$this->guards->access->fileAuditHandler?->logFileAction(
+			object: $object,
+			fileId: (int)$file->getId(),
+			action: 'file.fetched',
+			data: $fetched->metadata()
+		);
 
 		$formatted = $this->withProvenance(formatted: $this->fileService->formatFile($file), fetched: $fetched);
 		return new JSONResponse(data: $this->recordedCheck(file: $file, verdict: $verdict)->withVerdict(formatted: $formatted, verdict: $verdict));

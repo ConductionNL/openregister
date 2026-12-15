@@ -1576,6 +1576,8 @@ OC.L10N.register(
     "Example" : "Näide",
     "Example data" : "Näidisandmed",
     "Example data fills the lists, detail pages and dashboards so you can see the app working straight away. Each card has its own Load button. Pick \"None\" on a production install." : "Näidisandmed täidavad loendid, detailvaated ja töölauad, nii et näed rakendust kohe töötamas. Igal kaardil on oma nupp \"Laadi\". Tootmispaigalduses vali \"Puudub\".",
+    "Example sets" : "Näidiskomplektid",
+    "Example sets are complete stories that span several apps. Check a set first to see what it would write. Leave them off on a production install." : "Näidiskomplektid on terviklikud lood, mis hõlmavad mitut rakendust. Kontrolli komplekti enne, et näha, mida see kirjutaks. Ära laadi neid tootmispaigaldusse.",
     "Example value" : "Näidisväärtus",
     "Example value for this property" : "Selle atribuudi näidisväärtus",
     "Examples" : "Näited",

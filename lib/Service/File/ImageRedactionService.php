@@ -153,7 +153,8 @@ class ImageRedactionService {
 	 * The chunk a detection is stored on: the OCR chunk when it holds words, else, for a
 	 * born-digital PDF with page images, the file's anchor chunk; null when neither applies.
 	 *
-	 * @param array{chunkId: int|null, anchorChunkId: int|null, organisation: string|null, words: list<mixed>} $ocr      The file's OCR words, from ocrWordsOf().
+	 * @param array{chunkId: int|null, anchorChunkId: int|null, organisation: string|null, words: list<mixed>} $ocr      The file's OCR words,
+	 *                                                                                                         from ocrWordsOf().
 	 * @param string                                                                                         $mimeType The file's MIME type.
 	 * @param array{images?: array<int, string>, standalone?: string, reason?: string}                       $pages    The images, from pagesOf().
 	 *

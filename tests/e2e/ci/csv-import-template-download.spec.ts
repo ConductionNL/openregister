@@ -72,7 +72,7 @@ test.describe('the CSV import template', () => {
 		expect(answer.headers()['content-type']).toContain('text/csv')
 		expect(answer.headers()['content-disposition']).toContain(`filename=${slug}_template.csv`)
 
-		const header = (await answer.text()).replace(/^﻿/, '').split('\n')[0]
+		const header = (await answer.text()).replace(/^\uFEFF/, '').split('\n')[0]
 		const columns = header.split(',').map((cell) => cell.replace(/^"|"$/g, ''))
 		const wanted = ['titel', 'omschrijving', 'status', 'locatie']
 		expect(columns.filter((c) => wanted.includes(c)), 'the properties, in declaration order').toEqual(wanted)

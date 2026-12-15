@@ -304,7 +304,11 @@ class FlowWebhookController extends Controller {
 			return $this->services->deliveries->caches->createDistributed('openregister-flow-hooks')->get($deliveryKey);
 		}
 
-		$found = $this->services->deliveries->durable->remembered(scope: self::DELIVERY_SCOPE, key: $deliveryKey, binding: self::deliveryBinding(token: $token));
+		$found = $this->services->deliveries->durable->remembered(
+			scope: self::DELIVERY_SCOPE,
+			key: $deliveryKey,
+			binding: self::deliveryBinding(token: $token)
+		);
 		return ($found['answer']['runId'] ?? null);
 	}//end rememberedRunId()
 

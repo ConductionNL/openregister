@@ -160,7 +160,7 @@ class AdoptLeafOrganisationsCommand extends Command {
 			);
 
 		foreach (self::OPTIONS as [$name, $mode, $description, $default]) {
-			$this->addOption($name, null, $mode, $description, $default);
+			$this->addOption(name: $name, shortcut: null, mode: $mode, description: $description, default: $default);
 		}
 	}//end configure()
 

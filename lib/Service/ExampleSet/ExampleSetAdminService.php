@@ -1,0 +1,380 @@
+<?php
+
+/**
+ * OpenRegister Example Set Admin Service
+ *
+ * Starts a check, install or removal of an example set as a background run and
+ * reports its state. The installer acts as cast accounts only from occ or a
+ * background job, and a web request has a signed-in admin, so a run never
+ * happens inside the request that asked for it.
+ *
+ * SPDX-License-Identifier: EUPL-1.2
+ * SPDX-FileCopyrightText: 2026 Conduction B.V.
+ *
+ * @category Service
+ * @package  OCA\OpenRegister\Service\ExampleSet
+ *
+ * @author    Conduction Development Team <info@conduction.nl>
+ * @copyright 2026 Conduction B.V.
+ * @license   EUPL-1.2 https://joinup.ec.europa.eu/collection/eupl/eupl-text-eupl-12
+ *
+ * @version GIT: <git_id>
+ *
+ * @link https://www.OpenRegister.nl
+ *
+ * @spec openspec/changes/example-set-admin-http/specs/example-sets/spec.md#requirement-an-administrator-can-run-an-example-set-over-http
+ */
+
+declare(strict_types=1);
+
+namespace OCA\OpenRegister\Service\ExampleSet;
+
+use OCA\OpenRegister\BackgroundJob\ExampleSetRunJob;
+use OCA\OpenRegister\Kernel\Contracts\AppIdentity;
+use OCA\OpenRegister\Kernel\Contracts\ExampleSetInstallInput;
+use OCA\OpenRegister\Kernel\Contracts\ExampleSetInstallerInterface;
+use Throwable;
+
+/**
+ * One run record per set in app config; at most one run of a set is queued or running.
+ *
+ * @spec openspec/changes/example-set-admin-http/specs/example-sets/spec.md#requirement-an-administrator-can-run-an-example-set-over-http
+ *
+ * @SuppressWarnings(PHPMD.CouplingBetweenObjects) The service joins the catalogue, installer, remover, lock and job list by design.
+ */
+class ExampleSetAdminService implements ExampleSetAdminServiceInterface {
+	/**
+	 * App-config key prefix of a set's run record.
+	 *
+	 * @var string
+	 */
+	public const RUN_KEY_PREFIX = 'example_set_run_';
+
+	/**
+	 * Run states that hold the set.
+	 *
+	 * @var array<int, string>
+	 */
+	private const ACTIVE = ['queued', 'running'];
+
+	/**
+	 * Constructor.
+	 *
+	 * @param ExampleSetCatalogueInterface $catalogue Lists the sets and gathers a plan.
+	 * @param ExampleSetRecordInterface    $record    Says whether a set is loaded.
+	 * @param ExampleSetInstallerInterface $installer Checks and installs a plan.
+	 * @param ExampleSetRemoverInterface   $remover   Removes a set.
+	 * @param ExampleSetAdminRuntime       $runtime   App config, job list, lock, crypto, clock and logger.
+	 *
+	 * @return void
+	 */
+	public function __construct(
+		private readonly ExampleSetCatalogueInterface $catalogue,
+		private readonly ExampleSetRecordInterface $record,
+		private readonly ExampleSetInstallerInterface $installer,
+		private readonly ExampleSetRemoverInterface $remover,
+		private readonly ExampleSetAdminRuntime $runtime,
+	) {
+	}//end __construct()
+
+	/**
+	 * Every set an enabled app ships, with its apps, whether it is loaded and its last run.
+	 *
+	 * @return array<int, array{id: string, apps: array<int, string>, loaded: bool, run: array<string, mixed>|null}>
+	 *
+	 * @spec openspec/changes/example-set-admin-http/specs/example-sets/spec.md#requirement-an-administrator-can-run-an-example-set-over-http
+	 */
+	#[\Override]
+	public function sets(): array {
+		$sets = [];
+		foreach ($this->catalogue->sets() as $set => $apps) {
+			$set    = (string) $set;
+			$sets[] = [
+				'id'     => $set,
+				'apps'   => $apps,
+				'loaded' => ($this->record->isEmpty(record: $this->record->read(set: $set)) === false),
+				'run'    => $this->publicRun(run: $this->readRun(set: $set)),
+			];
+		}
+
+		return $sets;
+	}//end sets()
+
+	/**
+	 * Queue one run of one set, unless a run of that set is queued or running.
+	 *
+	 * The set's lock is held while the record is read and written, so two
+	 * requests at once cannot both queue, and an occ run that holds the set
+	 * makes this one busy.
+	 *
+	 * @param string             $action  One of ACTIONS.
+	 * @param string             $set     The set id.
+	 * @param array<int, string> $adopt   Existing account ids an install may use (install and check only).
+	 * @param bool               $refresh Rewrite objects the set already holds (install only).
+	 *
+	 * @return array{outcome: string, message: string, run: array<string, mixed>|null}
+	 *
+	 * @spec openspec/changes/example-set-admin-http/specs/example-sets/spec.md#requirement-one-run-of-a-set-at-a-time-over-http
+	 *
+	 * @SuppressWarnings(PHPMD.BooleanArgumentFlag) refresh is the occ --refresh option of an install, carried into the run record.
+	 */
+	#[\Override]
+	public function start(string $action, string $set, array $adopt=[], bool $refresh=false): array {
+		if (in_array($action, self::ACTIONS, true) === false) {
+			return ['outcome' => 'unknown-action', 'message' => 'No example-set run is called "'.$action.'".', 'run' => null];
+		}
+
+		if (array_key_exists($set, $this->catalogue->sets()) === false) {
+			return ['outcome' => 'unknown-set', 'message' => 'No enabled app ships an example set "'.$set.'".', 'run' => null];
+		}
+
+		if ($this->runtime->lock->hold(set: $set) === false) {
+			return ['outcome' => 'busy', 'message' => $this->runtime->lock->busy(set: $set), 'run' => $this->publicRun(run: $this->readRun(set: $set))];
+		}
+
+		try {
+			return $this->queue(action: $action, set: $set, adopt: $adopt, refresh: $refresh);
+		} finally {
+			$this->runtime->lock->release(set: $set);
+		}
+	}//end start()
+
+	/**
+	 * Write the queued record and add the job, the set held.
+	 *
+	 * @param string             $action  The run.
+	 * @param string             $set     The set id.
+	 * @param array<int, string> $adopt   Adopted account ids.
+	 * @param bool               $refresh Whether an install refreshes.
+	 *
+	 * @return array{outcome: string, message: string, run: array<string, mixed>|null}
+	 */
+	private function queue(string $action, string $set, array $adopt, bool $refresh): array {
+		$held = $this->readRun(set: $set);
+		if ($held !== null && in_array(($held['state'] ?? ''), self::ACTIVE, true) === true) {
+			return [
+				'outcome' => 'busy',
+				'message' => 'A '.$held['action'].' of set "'.$set.'" is '.$held['state'].', so this one was not started.',
+				'run'     => $this->publicRun(run: $held),
+			];
+		}
+
+		$run = [
+			'set'      => $set,
+			'action'   => $action,
+			'state'    => 'queued',
+			'adopt'    => array_values(array_filter(array_map('strval', $adopt), static fn (string $uid): bool => $uid !== '')),
+			'refresh'  => $refresh,
+			'queuedAt' => $this->runtime->time->getTime(),
+		];
+		$this->writeRun(run: $run);
+		$this->runtime->jobs->add(ExampleSetRunJob::class, ['set' => $set]);
+
+		return ['outcome' => 'queued', 'message' => 'The '.$action.' of set "'.$set.'" is queued.', 'run' => $this->publicRun(run: $run)];
+	}//end queue()
+
+	/**
+	 * The last run of a set; the first read after an install hands out its new passwords and forgets them.
+	 *
+	 * @param string $set The set id.
+	 *
+	 * @return array<string, mixed>|null
+	 *
+	 * @spec openspec/changes/example-set-admin-http/specs/example-sets/spec.md#requirement-new-passwords-are-shown-once
+	 */
+	#[\Override]
+	public function status(string $set): ?array {
+		$run = $this->readRun(set: $set);
+		if ($run === null) {
+			return null;
+		}
+
+		$public = $this->publicRun(run: $run);
+		if (isset($run['passwords']) === true) {
+			$public['passwords'] = $this->decryptPasswords(sealed: (string) $run['passwords']);
+			unset($run['passwords']);
+			$this->writeRun(run: $run);
+		}
+
+		return $public;
+	}//end status()
+
+	/**
+	 * The queued or running run of a set, or null when none is active; never hands out passwords.
+	 *
+	 * @param string $set The set id.
+	 *
+	 * @return array<string, mixed>|null
+	 *
+	 * @spec openspec/changes/example-set-admin-http/specs/example-sets/spec.md#requirement-the-occ-commands-share-the-admin-runs
+	 */
+	#[\Override]
+	public function activeRun(string $set): ?array {
+		$run = $this->readRun(set: $set);
+		if ($run === null || in_array(($run['state'] ?? ''), self::ACTIVE, true) === false) {
+			return null;
+		}
+
+		return $this->publicRun(run: $run);
+	}//end activeRun()
+
+	/**
+	 * Perform the queued run of a set; the background job calls this.
+	 *
+	 * @param string $set The set id.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/changes/example-set-admin-http/specs/example-sets/spec.md#requirement-an-administrator-can-run-an-example-set-over-http
+	 */
+	#[\Override]
+	public function runQueued(string $set): void {
+		$run = $this->readRun(set: $set);
+		if ($run === null || ($run['state'] ?? '') !== 'queued') {
+			return;
+		}
+
+		$run['state']     = 'running';
+		$run['startedAt'] = $this->runtime->time->getTime();
+		$this->writeRun(run: $run);
+
+		try {
+			$run = $this->perform(run: $run);
+		} catch (Throwable $e) {
+			$this->runtime->logger->error(
+				'[ExampleSetAdminService] The '.$run['action'].' of an example set failed',
+				['app' => AppIdentity::APP_ID, 'set' => $set, 'exception' => $e->getMessage()]
+			);
+			$run['state']   = 'failed';
+			$run['ok']      = false;
+			$run['message'] = $e->getMessage();
+		}
+
+		$run['finishedAt'] = $this->runtime->time->getTime();
+		$this->writeRun(run: $run);
+	}//end runQueued()
+
+	/**
+	 * Run the check, install or removal and fold its result into the run.
+	 *
+	 * @param array<string, mixed> $run The running record.
+	 *
+	 * @return array<string, mixed> The finished record.
+	 */
+	private function perform(array $run): array {
+		$set = (string) $run['set'];
+		if ($run['action'] === 'remove') {
+			$result = $this->remover->remove(set: $set);
+			return $this->finished(run: $run, result: $result, ok: ($result['failed'] === []));
+		}
+
+		$plan  = $this->catalogue->gather(set: $set);
+		$adopt = (array) ($run['adopt'] ?? []);
+		if ($run['action'] === 'check') {
+			$result = $this->installer->check(input: new ExampleSetInstallInput(plan: $plan, adopt: $adopt));
+			return $this->finished(run: $run, result: $result, ok: ($result['refusals'] === []));
+		}
+
+		$plan['refresh'] = (($run['refresh'] ?? false) === true);
+		$result          = $this->installer->install(input: new ExampleSetInstallInput(plan: $plan, adopt: $adopt));
+		$passwords       = (array) ($result['passwords'] ?? []);
+		unset($result['passwords']);
+		$run = $this->finished(run: $run, result: $result, ok: ($result['refusals'] === [] && ($result['ok'] ?? false) === true));
+		if ($passwords !== []) {
+			$run['passwords']    = $this->runtime->crypto->encrypt(json_encode($passwords, JSON_THROW_ON_ERROR));
+			$run['newAccounts'] = array_keys($passwords);
+		}
+
+		return $run;
+	}//end perform()
+
+	/**
+	 * A run record marked done.
+	 *
+	 * @param array<string, mixed> $run    The running record.
+	 * @param array<string, mixed> $result What the installer or remover reported.
+	 * @param bool                 $ok     Whether the run did everything it set out to.
+	 *
+	 * @return array<string, mixed>
+	 */
+	private function finished(array $run, array $result, bool $ok): array {
+		$run['state']  = 'done';
+		$run['ok']     = $ok;
+		$run['result'] = $result;
+		return $run;
+	}//end finished()
+
+	/**
+	 * Decrypt the sealed passwords; a password that cannot be read is reported as lost, never guessed.
+	 *
+	 * @param string $sealed The ICrypto ciphertext.
+	 *
+	 * @return array<string, string> Password by account id.
+	 */
+	private function decryptPasswords(string $sealed): array {
+		try {
+			$passwords = json_decode($this->runtime->crypto->decrypt($sealed), true, 4, JSON_THROW_ON_ERROR);
+		} catch (Throwable $e) {
+			$this->runtime->logger->warning(
+				'[ExampleSetAdminService] The new passwords of an example set could not be read',
+				['app' => AppIdentity::APP_ID, 'exception' => $e->getMessage()]
+			);
+			return [];
+		}
+
+		return array_map('strval', (array) $passwords);
+	}//end decryptPasswords()
+
+	/**
+	 * A run as a caller sees it: never the sealed passwords.
+	 *
+	 * @param array<string, mixed>|null $run The stored run.
+	 *
+	 * @return array<string, mixed>|null
+	 */
+	private function publicRun(?array $run): ?array {
+		if ($run === null) {
+			return null;
+		}
+
+		$run['passwordsWaiting'] = isset($run['passwords']);
+		unset($run['passwords']);
+		return $run;
+	}//end publicRun()
+
+	/**
+	 * The stored run of a set.
+	 *
+	 * @param string $set The set id.
+	 *
+	 * @return array<string, mixed>|null
+	 */
+	private function readRun(string $set): ?array {
+		$raw = $this->runtime->appConfig->getValueString(AppIdentity::APP_ID, self::RUN_KEY_PREFIX.$set, '');
+		if ($raw === '') {
+			return null;
+		}
+
+		$run = json_decode($raw, true);
+		if (is_array($run) === false) {
+			return null;
+		}
+
+		return $run;
+	}//end readRun()
+
+	/**
+	 * Store the run of a set.
+	 *
+	 * @param array<string, mixed> $run The run.
+	 *
+	 * @return void
+	 */
+	private function writeRun(array $run): void {
+		$this->runtime->appConfig->setValueString(
+			AppIdentity::APP_ID,
+			self::RUN_KEY_PREFIX.$run['set'],
+			json_encode($run, JSON_THROW_ON_ERROR)
+		);
+	}//end writeRun()
+}//end class

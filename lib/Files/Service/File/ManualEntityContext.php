@@ -35,7 +35,8 @@ final class ManualEntityContext {
 	/**
 	 * Bundle the collaborators.
 	 *
-	 * @param LoggerInterface                          $logger             Structured log sink for write-access failures and forensic context on rollback paths.
+	 * @param LoggerInterface                          $logger             Structured log sink for write-access failures and
+	 *                                                                     forensic context on rollback paths.
 	 * @param EntityOrganisationResolverInterface|null $entityOrganisation The organisation a new entity belongs to.
 	 * @param PersonCapacity|null                      $personCapacity     The capacity suggestion for a marked person (REQ-DKP-001).
 	 *

@@ -364,12 +364,12 @@ class ObjectExportController extends Controller {
 	 * For services whose absence refuses the export: a container that throws and
 	 * one that answers with something other than the service end the same way.
 	 *
-	 * @template T of object
-	 *
 	 * @param class-string<T> $class   The service class.
 	 * @param string          $failure The log message when it cannot be resolved.
 	 *
 	 * @return T|null The service.
+	 *
+	 * @template T of object
 	 */
 	private function refusingService(string $class, string $failure): ?object {
 		try {
