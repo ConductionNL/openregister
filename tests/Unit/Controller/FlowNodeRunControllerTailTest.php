@@ -56,6 +56,7 @@ use PHPUnit\Framework\TestCase;
 #[UsesClass(\OCA\OpenRegister\Db\ObjectEntity::class)]
 #[UsesClass(\OCA\OpenRegister\Db\Schema::class)]
 #[UsesClass(\OCA\OpenRegister\Service\Object\PermissionCheckOptions::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Contract\ObjectFindOptions::class)]
 final class FlowNodeRunControllerTailTest extends TestCase {
 
 	public function testAnAnonymousCallerIsAskedAboutAsNobodyAndRefused(): void {

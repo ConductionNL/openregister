@@ -38,6 +38,10 @@ use Psr\Log\NullLogger;
  * Pins that DashboardSizes is built from the two Core ports alone and re-saves through them.
  */
 #[CoversClass(DashboardSizes::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Db\AuditTrail::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Kernel\Contracts\ListQuery::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Search\Service\DashboardScope::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Search\Service\SizeTally::class)]
 final class DashboardSizesThroughPortsTest extends TestCase {
 
 	/**

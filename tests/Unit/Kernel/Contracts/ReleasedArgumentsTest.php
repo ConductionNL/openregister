@@ -30,6 +30,10 @@ use OCP\IDBConnection;
 #[UsesClass(LeafDescriptor::class)]
 #[UsesClass(FlowMapper::class)]
 #[UsesClass(ListQuery::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Service\Integration\LeafAvailability::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Service\Integration\LeafIdentity::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Service\Integration\LeafRendering::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Db\Flow\FlowSelection::class)]
 class ReleasedArgumentsTest extends TestCase {
 
 	private const DEFAULTS = ['first' => null, 'second' => 2, 'third' => []];
