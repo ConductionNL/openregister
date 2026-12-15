@@ -1144,3 +1144,4 @@
 2026-12-15T08:43:37Z cc-2 idle: every sonnet-eligible lane in the 10-band is empty or waiting
 2026-12-15T08:46:39Z cc-7 end env-commercial-ncvue nextcloud-vue#3583, lane finished
 2026-12-15T08:47:22Z cc-7 end env-portal-tickets-r3 released unstarted (run end)
+2026-12-15T08:47:59Z cc-8 end env-demo-shared-infra workspace-demo#332, finished
