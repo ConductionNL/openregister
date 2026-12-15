@@ -136,7 +136,7 @@ use OCA\OpenRegister\Service\Object\CacheHandlerInterface;
 use OCA\OpenRegister\Service\Object\ConflictReport;
 use OCA\OpenRegister\Service\Object\ConflictReportInterface;
 use OCA\OpenRegister\Service\Object\CorrectionTargets;
-use OCA\OpenRegister\Service\Object\CorrectionTargetsInterface;
+use OCA\OpenRegister\Kernel\Contracts\Core\CorrectionTargetsInterface;
 use OCA\OpenRegister\Service\Object\DraftActivation;
 use OCA\OpenRegister\Service\Object\DraftActivationInterface;
 use OCA\OpenRegister\Service\Object\DraftExpiry;
