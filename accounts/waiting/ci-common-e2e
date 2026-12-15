@@ -1,1 +1,2 @@
+2026-12-15T08:24:35Z still waits on Ruben merging ConductionNL/.github#1064 (open at 08:24Z); then dispatch code-quality on dossiq/shillinq main and confirm, then touch done
 2026-12-15T08:24:41Z waits on Ruben merging ConductionNL/.github#1064 (shared upload-scanner fix; open, all own checks green, only 'Mirror to Codeberg' red); then dispatch code-quality on dossiq/shillinq main and confirm, then touch done
