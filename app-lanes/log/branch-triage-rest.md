@@ -119,3 +119,5 @@
 2026-12-15T15:25:05Z launchpad cloud/e2e-launchpad-live-data-tile-widget-draft DELETE (pending): superseded, main's live-data-tile-widget.spec.ts saves the edit-mode draft (saveEditDraft, l.281) (pool cc-7)
 2026-12-15T15:25:05Z launchpad cloud/e2e-launchpad-role-feature-permissions-upgrade DELETE (pending): superseded, main's servedVisible() already reads an absent placement as hidden (pool cc-7)
 2026-12-15T15:25:05Z launchpad cloud/live-launchpad-e2e-coverage-batch DELETE (pending): superseded, main's service-health-ping.spec.ts uses the Check availability switch (l.351ff) (pool cc-7)
+2026-12-15T15:26:40Z launchpad cloud/live-launchpad-first-paint-page-width BROUGHT IN: 7b68091d cherry-picked clean as feature/fix-first-paint-page-column, launchpad#4413 to main, MERGE PLEASE; vitest 2/2; delete the cloud branch after merge (pool cc-7)
+2026-12-15T15:26:40Z thematiq cloud/live-launchpad-first-paint-page-column BROUGHT IN: 3b3bf38 as feature/fix-first-paint-page-column (kvk.css conflict resolved), thematiq#3449 to main, MERGE PLEASE, pairs with launchpad#4413; vitest 6/6; delete the cloud branch after merge. thematiq list done. (pool cc-7)
