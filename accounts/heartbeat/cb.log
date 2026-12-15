@@ -1359,3 +1359,4 @@
 2026-12-15T16:38:44Z cb-2 start
 2026-12-15T16:46:14Z cb-3 start
 2026-12-15T16:46:54Z cb-3 end main-green-decidiq recheck only, waiting on open PRs
+2026-12-15T16:48:04Z cb-3 end dossiq-n1 recheck, no PR; gaps 1,3-5 open for a worker with a stack
