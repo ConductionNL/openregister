@@ -186,9 +186,13 @@ use OCA\OpenRegister\Service\Object\RevertHandlerInterface;
 use OCA\OpenRegister\Service\Object\RunLockRegistry;
 use OCA\OpenRegister\Service\Object\RunLockReleaseInterface;
 use OCA\OpenRegister\Service\Object\SaveObject;
+use OCA\OpenRegister\Service\Object\SaveObjectCascadeInterface;
+use OCA\OpenRegister\Service\Object\SaveObjectDefaultsInterface;
 use OCA\OpenRegister\Service\Object\SaveObjectInterface;
 use OCA\OpenRegister\Service\Object\SaveObjectRelatedUpdateGuardInterface;
 use OCA\OpenRegister\Service\Object\SaveObjectRelationScannerInterface;
+use OCA\OpenRegister\Service\Object\SaveObjectRunStateInterface;
+use OCA\OpenRegister\Service\Object\SaveObjectStreamingInterface;
 use OCA\OpenRegister\Service\Object\SaveObjectUpdaterInterface;
 use OCA\OpenRegister\Service\Object\SaveObjectWriterInterface;
 use OCA\OpenRegister\Service\Object\SaveObject\ObjectSlugHandler;
@@ -541,9 +545,13 @@ final class CoreServiceBindings {
 		RevertHandlerInterface::class => RevertHandler::class,
 		RunLockReleaseInterface::class => RunLockRegistry::class,
 		ObjectSlugTargetInterface::class => ObjectSlugHandler::class,
+		SaveObjectCascadeInterface::class => SaveObject::class,
+		SaveObjectDefaultsInterface::class => SaveObject::class,
 		SaveObjectInterface::class => SaveObject::class,
 		SaveObjectRelatedUpdateGuardInterface::class => SaveObject::class,
 		SaveObjectRelationScannerInterface::class => SaveObject::class,
+		SaveObjectRunStateInterface::class => SaveObject::class,
+		SaveObjectStreamingInterface::class => SaveObject::class,
 		SaveObjectUpdaterInterface::class => SaveObject::class,
 		SaveObjectWriterInterface::class => SaveObject::class,
 		SchemaTypeConverterInterface::class => SchemaTypeConverter::class,
