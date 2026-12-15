@@ -1,1 +1,1 @@
-2026-12-15T03:30:59Z cb-8 no new fix: last completed main run 49269708579 (14 Dec 10:53Z) is stale (PHPUnit fatal on HierarchyOnlyAccess already fixed on main 59f11a30; Newman 1093/6558 over a 100 ms dispatch target, pre-.github#1061 cache). Fresh dispatch 49453528120 + push run 49371869959 still queued
+2026-12-15T03:49:35Z cc-3 no new fix: main code-quality dispatch 49453528120 and push run 49371869959 still queued; versioniq lane skipped, repo not attached to this session

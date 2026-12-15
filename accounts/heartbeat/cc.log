@@ -1005,6 +1005,20 @@
 2026-12-15T03:23:53Z cc-8 start
 2026-12-15T03:30:16Z cc-7 end main-green-thematiq opened thematiq#3429
 2026-12-15T03:29:33Z cc-6 end cov-pw-openregister-2 PR 15973 open, merge blocked
+2026-12-15T03:36:06Z cc-7 end main-green-integriq opened integriq#4856
 2026-12-15T03:35:00Z cc-1 start
 2026-12-15T03:35:30Z cc-1 end ovf-d1 nothing free
 2026-12-15T04:05:20Z cc-1 end cov-pw-openregister-3 stack built, no scenarios written
+2026-12-15T03:36:33Z cc-7 run end after 20 min (context): merge-a, merge-b, main-green-versioniq, main-green-thematiq, main-green-integriq; next free lanes env-portal-* (render stack) left for a fresh worker
+2026-12-15T03:41:53Z cc-2 start
+2026-12-15T03:42:20Z cc-2 end cov-newman-3 no work, no stack built (apps near exhausted per log)
+2026-12-15T03:48:51Z cc-3 start
+2026-12-15T03:49:35Z cc-3 end main-green-openregister no work possible (runs queued; other-app lanes unreachable from this session)
+2026-12-15T03:55:32Z cc-8 end main-green-launchpad PRs #4391 lockfile, #4392 gate-6, #4393-#4395 gate-51 55->0, #4385 reworked to user tour; waits on merges
+2026-12-15T03:55:57Z cc-8 start main-green-stackiq
+2026-12-15T03:55:54Z cc-4 start
+2026-12-15T03:56:56Z cc-4 end main-green-learniq waiting, no change (PRs open, runs queued)
+2026-12-15T03:57:03Z cc-4 idle (remaining free lanes were just reported empty by other workers; main-green lanes waiting on merges/queued runs)
+2026-12-15T03:59:29Z cc-8 end main-green-stackiq read run 49436846741; stackiq#2745 SearchSelectionTest (2 of 14 PHPUnit errors); next causes logged
+2026-12-15T04:02:58Z cc-5 start
+2026-12-15T04:03:20Z cc-5 idle (free lanes are other repos outside this session's scope; openregister lanes waiting or just worked by cb-4/cc-6/cc-2, nothing new to build)

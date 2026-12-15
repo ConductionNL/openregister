@@ -1,1 +1,1 @@
-2026-12-15T01:05:15Z cc-5 waits on launchpad#4388 and other launchpad main-green PRs: CI queued, merge pending
+2026-12-15T03:55:32Z waits on merge of launchpad#4391 #4392 #4393->#4394->#4395 (stacked) #4385 #4384 and the rest of the open MERGE PLEASE PRs, then main's next full run; gate-70 admin-tour question queued

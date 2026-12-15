@@ -970,6 +970,16 @@
 2026-12-15T03:30:59Z cb-8 end main-green-openregister no new fix: last completed main run 49269708579 (14 Dec 10:53Z) is stale (PHPUnit fatal on HierarchyOnlyAccess already fixed on main 59f11a30; Newman 1093/6558 over a 100 ms dispatch target, pre-.github#1061 cache). Fresh dispatch 49453528120 + push run 49371869959 still queued
 2026-12-15T03:32:01Z cb-7 end env-portal-tickets-r3 decision + plan, no code
 2026-12-15T03:32:02Z cb-1 start
+2026-12-15T03:44:10Z cb-1 end fix-dossiq-forms-answers dossiq#9975 opened (local phpunit unavailable)
 2026-12-15T03:32:45Z cb-7 end env-portal-tickets-r3 timeline source decided, no code
 2026-12-15T03:33:24Z cb-8 end env-portal-pages-r3 portaliq#4588 PtTeam head (h1+lede) MERGE PLEASE; left: PtTeam account card/Meldingen/Organisatie cards and side menu need generic widgets; plus cc-8's list (document-list widget, env/users data heads, PtInvoices, PtOrder)
 2026-12-15T03:33:19Z cb-7 end env-portal-tickets-r3 pointers for statusChanges listener; run ends
+2026-12-15T03:37:18Z cb-8 end env-commercial-ncvue nextcloud-vue#3575 option 1/8 (CnStatWidget comparePrevious) MERGE PLEASE; options 2-8 open, notes in app-lanes/notes/env-commercial-ncvue.md
+2026-12-15T03:38:47Z cb-2 start
+2026-12-15T03:39:23Z cb-2 end main-green-portaliq still waiting on open PRs 4581/4564/4567/4568/4573
+2026-12-15T03:40:55Z cb-8 end env-commercial-ncvue nextcloud-vue#3575 (opt 1) + #3576 (opt 8) MERGE PLEASE; options 2-7 open, notes in app-lanes/notes/env-commercial-ncvue.md
+2026-12-15T03:45:58Z cb-3 start
+2026-12-15T03:46:22Z cb-3 end live-n1,or-n1 no actionable rows, idle
+2026-12-15T03:52:52Z cb-4 start
+2026-12-15T04:01:27Z cb-4 end cov-pw-openregister-3 #15974 merged; main-green-versioniq skipped (repo out of session scope)
+2026-12-15T03:59:57Z cb-5 start
