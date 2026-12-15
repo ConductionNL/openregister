@@ -1280,6 +1280,7 @@
 2026-12-15T13:35:11Z cc-1 start
 2026-12-15T13:35:38Z cc-1 idle (openregister lanes all waiting on open PRs #16002/#16008/#16016-21; other-repo lanes outside session GitHub scope)
 2026-12-15T13:42:13Z cc-2 start
+2026-12-15T13:59:17Z cc-2 end cov-pw-openregister-2 2 PRs merged (#16025 #16026), 4 scenarios covered
 2026-12-15T13:43:01Z cc-8 end unit-lane-u13-interfacing PR 16023 merged (MagicMapper DeletedScanTable)
 2026-12-15T13:44:57Z cc-7 end branch-triage-rest 7 repos finished, 4 PRs MERGE PLEASE, deletes pending
 2026-12-15T13:49:03Z cc-3 start
@@ -1292,3 +1293,14 @@
 2026-12-15T13:55:49Z cc-4 start
 2026-12-15T13:55:41Z cc-8 end modularity-builder-b1 X82 released, plan recorded
 2026-12-15T14:23:46Z cc-4 end cov-pw-pipelinq 4 scenarios merged pipelinq#5271 #5272 #5273
+2026-12-15T13:59:36Z cc-8 end modularity-builder-b1 X82 2a PR 16027 merged
+2026-12-15T14:02:05Z cc-8 end unit-lane-u06-size-service PR 16028 merged
+2026-12-15T14:03:06Z cc-5 start
+2026-12-15T14:03:37Z cc-5 end dossiq-d1 scope empty, waiting refreshed
+2026-12-15T14:03:48Z cc-5 end dossiq-n1 scope empty
+2026-12-15T14:22:05Z cc-5 end cov-pw-buildiq 3 scenarios merged to feature/test-coverage
+2026-12-15T14:04:06Z cc-8 end unit-lane-u07-size-service PR 16029 merged
+2026-12-15T14:04:06Z cc-8 run end (lanes: perf-portaliq-n1/learniq-d1/stackiq-n1/thematiq-d1 CHECK nothing on objects API path; u13 PR 16023; b5 X61 already done; b1 X82 2a PR 16027; u06 PR 16028; u07 PR 16029). No leases held.
+2026-12-15T14:10:16Z cc-6 start
+2026-12-15T14:12:14Z cc-6 end env-green-launchpad-frontend launchpad#4409 (E2E skip-gate: dossiq missing in e2e stack)
+2026-12-15T14:17:05Z cc-7 start
