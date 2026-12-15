@@ -1,1 +1,1 @@
-2026-12-15T17:32:13Z ag-2 openregister#16072: unit-local bootstrap used a Connection stub shadowing real DBAL; Controller/Db/Repair/Files unit suites now green (merged to feature/test-coverage). Next: Service/ObjectSource, Dbal reds
+2026-12-15T17:42:18Z ag-2 cov-unit-openregister: no known reds left in Controller/Db/Repair/Files/ObjectSource/Dbal/Event/Search/Kernel/Command; next is pcov 0% files
