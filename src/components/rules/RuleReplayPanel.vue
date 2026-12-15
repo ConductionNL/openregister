@@ -201,7 +201,7 @@ export default {
 		 * @return {Promise<void>}
 		 */
 		async previewReplay() {
-			const data = await replayRule(this.schema, this.ruleId, this.replayPayload())
+			const data = await replayRule({ schema: this.schema, ruleId: this.ruleId }, this.replayPayload())
 			if (data.ok === false) {
 				this.refusal = data.error
 				return
