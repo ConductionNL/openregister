@@ -1084,6 +1084,7 @@
 2026-12-15T06:35:22Z cc-1 idle
 2026-12-15T06:36:28Z cc-8 end env-officeeu-polish-r2 workspace-demo#330 + thematiq#3436, lane done
 2026-12-15T06:42:11Z cc-2 start
+2026-12-15T06:49:33Z cc-2 end cov-newman-4 2 PRs shillinq#3948 #3949 (cbcr figures + return routes)
 2026-12-15T06:48:49Z cc-3 start
 2026-12-15T06:49:04Z cc-8 end main-green-stackiq stackiq#2747-#2753
 2026-12-15T06:49:49Z cc-3 end main-green-larpinq read-only recheck, PRs 1332/1333/1334 waiting on CI/merge
