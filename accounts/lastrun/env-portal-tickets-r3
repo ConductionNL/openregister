@@ -1,1 +1,1 @@
-2026-12-15T06:54:51Z ag-7 portaliq#4595 head button 'Zet op opgelost' (generic record-head row action), MERGE PLEASE; left: term words, Hoort bij (needs pipelinq projection of app/environment/contract), Volgers (no field), render
+2026-12-15T06:56:23Z ag-7 portaliq#4595 (head 'Zet op opgelost') + #4596 (meter term words), MERGE PLEASE; left: Hoort bij (pipelinq must project app version, environment and contract article on clientRequests, then a portal card), Volgers (no field), render
