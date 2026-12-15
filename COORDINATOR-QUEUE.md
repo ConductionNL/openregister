@@ -21172,3 +21172,4 @@ QUESTION perf-read-n1/perf-create-n1 (perf-dossiq-n1, 2026-12-15T19:29:53Z): Ope
 - 2026-12-15T19:49:03Z or-unit-U11 complexity: PR 16115 merged to feature/refactoring (06af3024), files lib/Service/Configuration/ImportHandler.php, units above McCabe 5 in the file 4 -> 2 (suffixedSeedCandidate, seedReferenceUuid split)
 - 2026-12-15T19:49:08Z or-mod-builder Y05 BUILD: PRs 16116 (merged into feature/refactoring, merge commit), left: nothing
 - 2026-12-15T19:51:08Z or-unit-U14 interfacing: PR 16119 files lib/Service/Credential/CredentialBrokerService.php php interfacing above 4 down, above 6 down (merged into feature/refactoring)
+- 2026-12-15T19:51:30Z or-unit-U10 complexity: PR 16120 merged to feature/refactoring (d427349b), files lib/Service/Configuration/ImportHandler.php ImportRun.php, ImportHandler units above McCabe 5: 2 -> 0
