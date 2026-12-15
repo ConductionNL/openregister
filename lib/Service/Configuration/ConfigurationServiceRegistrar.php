@@ -35,6 +35,8 @@ use OCP\AppFramework\Bootstrap\IRegistrationContext;
  * ConfigurationServiceFactories.
  *
  * Application::register() calls register() once.
+ *
+ * @spec openspec/specs/configuration-deployment/spec.md
  */
 final class ConfigurationServiceRegistrar {
 
@@ -45,7 +47,7 @@ final class ConfigurationServiceRegistrar {
 	 *
 	 * @return void
 	 *
-	 * @SuppressWarnings(PHPMD.StaticAccess) The factory list and the component listener registrar are static; there is no instance to inject at registration time.
+	 * @SuppressWarnings(PHPMD.StaticAccess) The factory list and the listener registrar are static: nothing to inject at registration.
 	 *
 	 * @spec openspec/archive/retrofit-b2b-crossrefs-2026-04-28/tasks.md
 	 */

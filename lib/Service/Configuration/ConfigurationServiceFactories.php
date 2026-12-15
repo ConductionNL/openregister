@@ -89,7 +89,10 @@ use Psr\Log\LoggerInterface;
  * the registrar held them itself.
  *
  * @SuppressWarnings(PHPMD.CouplingBetweenObjects) A factory list names every service it builds.
+ *
+ * @spec openspec/specs/configuration-deployment/spec.md
  * @SuppressWarnings(PHPMD.ExcessiveClassComplexity) One small factory per service.
+ * @SuppressWarnings(PHPMD.TooManyMethods) One small factory per service; the registrar held the same 29 before them.
  */
 final class ConfigurationServiceFactories {
 	/**

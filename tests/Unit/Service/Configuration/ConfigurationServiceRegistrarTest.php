@@ -170,8 +170,8 @@ class ConfigurationServiceRegistrarTest extends TestCase {
 
 		$factories = ConfigurationServiceFactories::all();
 
-		$this->assertSame(array_column($factories, 0), $context->services);
-		$this->assertCount(21, $factories);
-		$this->assertSame($factories[2][1], $factories[3][1]);
+		$this->assertSame(expected: array_column(array: $factories, column_key: 0), actual: $context->services);
+		$this->assertCount(expectedCount: 21, haystack: $factories);
+		$this->assertSame(expected: $factories[2][1], actual: $factories[3][1]);
 	}//end testRegistersTheFactoryListUnchanged()
 }//end class
