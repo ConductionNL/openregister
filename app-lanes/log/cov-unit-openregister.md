@@ -48,3 +48,6 @@
 ## 2026-12-15T17:32:13Z ag-2 (pool)
 - Root cause of the Doctrine reds: tests/bootstrap-unit-local.php guarded its eval stubs with class_exists(..., false), so a constants-only Connection stub shadowed vendor dbal. Guards now autoload. Controller 11698 tests green (was 17 errors), Db 9704 green (was 723 errors), Repair 552 green. Also fixed two EntityRecognition test files for the EntityRecognitionRules constructor: Files 1954 green. openregister#16072 merged into feature/test-coverage.
 - NEXT: re-run Service/ObjectSource and Service/Dbal, Event, Search, Kernel dirs with phpunit-unit-local.xml for remaining reds; then pick 0% files.
+## 2026-12-15T17:42:18Z ag-2 (pool), later
+- After #16072 these dirs run green with phpunit-unit-local.xml: Service/ObjectSource 516, Service/Dbal 109, Event 430, Search 2107, Kernel 529, Command 580 (their earlier reds were the same Connection stub). The whole suite in one run exceeds 10 minutes in this sandbox: run it per directory.
+- NEXT: measure pcov per directory and pick real 0% lib files; no known reds left in the dirs above.
