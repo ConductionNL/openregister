@@ -128,3 +128,4 @@
 2026-12-15T15:29:11Z dossiq cloud/live-dossiq-e2e-dashboard-tiles DELETE (pending): superseded, main has taskRows() on .cn-tasks-widget__row (l.254) (pool cc-7)
 2026-12-15T15:29:11Z dossiq cloud/live-dossiq-woo-blind-review-logs-in DELETE (pending): superseded, main's woo-blind-review.spec.ts logs the second reviewer in via captureStorageState and opens the Files tab (l.479ff) (pool cc-7)
 2026-12-15T15:29:11Z dossiq cloud/cov-pw-dossiq-review-columns KEPT, OPEN: review-case-columns-hidden.spec.ts not on main; WIP Playwright spec for a coverage lane with a live stack (pool cc-7)
+2026-12-15T17:51:10Z thematiq#3449 MERGED; drop its MERGE PLEASE. cloud/live-launchpad-first-paint-page-column can go (pool cc-7)
