@@ -19,3 +19,4 @@
 - stackiq#2749 (cc-8): gate-1 spdx @copyright on 27 files. Other Hydra reds on the dispatch (full scope): 7 no-admin-idor 14, 16 spec-coverage 23, 25 contract 3, 26 visual 3, 46 spec-anchor 91 (15 targets), 54, 55 (4), 60 icon (1), 61 (2), 101 demo-data 19 schemas, 106 slug 'environment' also claimed by integriq, 122 ratchet 52, maintainability floor.
 - stackiq#2750 (cc-8): gate-46, the 91 anchors were all OpenRegister stubs; @spec exclude.
 - stackiq#2751 (cc-8): gate-60, 5 unregistered icons.
+- stackiq#2752 (cc-8): gate-54 view-version.view $ref. #2751 also clears gate-55. Left for decisions/bigger work: gate-106 (slug 'environment' also integriq's: rename = data migration), gate-7 (14 NoAdminRequired methods to judge), 16/25/26/101/122 (full-scope ratchet debt), 61 (2 listeners), phpmd structural, maintainability floor.
