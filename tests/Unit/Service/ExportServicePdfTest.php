@@ -48,6 +48,7 @@ use OCP\IUserManager;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use ReflectionClass;
+use OCA\OpenRegister\Service\Export\ExportTable;
 use ReflectionMethod;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectExportRequest;
 
@@ -807,4 +808,17 @@ class ExportServicePdfTest extends TestCase {
 		$this->assertStringNotContainsString('geheim', $html);
 		$this->assertStringNotContainsString('Filters:', $html);
 	}
+	/**
+	 * A column header is escaped in the PDF table like every cell value.
+	 *
+	 * @return void
+	 */
+	public function testPdfTableEscapesItsHeaders(): void {
+		$method = new ReflectionMethod(ExportService::class, 'pdfTableHtml');
+		$method->setAccessible(true);
+
+		$html = $method->invoke($this->service, new ExportTable(objects: [], headers: ['A' => 'Name <b>', 'B' => 'R&D'], nameColumns: [], uuidToNameMap: []));
+
+		$this->assertSame('<table><thead><tr><th>Name &lt;b&gt;</th><th>R&amp;D</th></tr></thead><tbody></tbody></table>', $html);
+	}//end testPdfTableEscapesItsHeaders()
 }//end class
