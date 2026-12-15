@@ -1,1 +1,1 @@
-2026-12-15T12:52:37Z cc-7 not started: picker (feature/refactoring) offers MagicMapper, MagicSearchHandler, ObjectsController, SchemaMapper, FileService, RenderObject; each needs a full run, too big for the 10 min left
+2026-12-15T15:55:49Z cb-8 PR #16047 merged into feature/refactoring (MagicSearchHandler childCountsOf/applyReferenceOrder/addMetadataOrder to 2 params; php interfacing>2 9.773%->9.764%)
