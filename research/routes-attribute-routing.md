@@ -33,9 +33,8 @@ Measured on openregister main a1c27bc4 / feature/refactoring e2bc93ed, against n
    `resources` into plain routes. An attribute must spell the folded URL itself, and every reader of
    `ApiPathAliases::expanded()` (OpenAPI/route parity) must also read attributes.
 4. Fleet gates: .github#1068 teaches gates 5 and 14 and the routed-controller table to read attributes
-   (control pair proves the old runner passed an unguarded attribute-routed method). Still
-   routes.php-only: check_contract_coverage, check_csrf_callers, check_public_endpoint_throttling,
-   check_orphaned_write_capability, sig_file_floor, gates 25/30 (next PR on .github).
+   (control pair proves the old runner passed an unguarded attribute-routed method); .github#1069 does
+   the same for gates 25, 30, 57 and sig_file_floor.
 
 ## Alternative worth a coordinator look
 Splitting routes.php into per-group files under appinfo/routes/ (routes.php = `array_merge` of
@@ -56,3 +55,11 @@ before the first batch, or each batch breaks a handful of them.
 builds the effective table as Nextcloud 32 does (attributes, then routes.php), compares name / verb /
 URL / requirements / defaults / postfix with a snapshot of main, and fails when an order-dependent
 pair is reversed or split over two attribute files.
+
+## Done so far (15 Dec, cc-8)
+- .github#1068 (MERGE PLEASE): gates 5 and 14 read attribute routes.
+- openregister#15995 merged: RouteTableSnapshotTest + snapshot. #15996 merged: DeclaredRoutes::expanded() for 31 tests.
+- .github#1069 (MERGE PLEASE after #1068): gates 25, 30, 57 and sig_file_floor read attributes. check_csrf_callers and
+  check_public_endpoint_throttling do not parse routes.php. Gap left: an app with NO routes.php gets NOT APPLICABLE.
+- Next, once #1068 and #1069 are merged: batch 1 = a self-contained lib/Controller group with no order pairs
+  (e.g. setup#*, exampleSet#*), moved with the folded /api{action} URL, snapshot test green.

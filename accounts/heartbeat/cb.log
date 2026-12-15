@@ -1146,6 +1146,7 @@
 2026-12-15T09:07:09Z cb-6 start
 2026-12-15T09:07:24Z cb-6 idle (free lanes target repos outside session scope or are recently rechecked/waiting on unmerged PRs)
 2026-12-15T09:14:06Z cb-7 start
+2026-12-15T09:39:47Z cb-7 end main-green-versioniq opened versioniq#1087-#1096 psalm fixes, waits on merge
 2026-12-15T09:20:53Z cb-8 start
 2026-12-15T09:35:31Z cb-8 end env-portal-tickets-r3 Volgers: pipelinq#5265, portaliq#4612
 2026-12-15T09:31:53Z cb-1 start
@@ -1155,3 +1156,25 @@
 2026-12-15T09:34:26Z cb-1 end dossiq-d1 scope empty; waiting files for dossiq-d1 integriq-d1 dossiq-n1
 2026-12-15T09:35:02Z cb-1 end build-learniq nothing to build (5.2 waits a release)
 2026-12-15T09:35:27Z cb-1 end build-keepiq, build-openregister nothing buildable (waiting files refreshed)
+2026-12-15T09:41:43Z cb-1 end cov-pw-learniq-2 stack verified working, no spec written
+2026-12-15T09:38:47Z cb-2 start
+2026-12-15T09:39:10Z cb-8 end env-portal-tickets-r3 Hoort bij environment source: pipelinq#5266
+2026-12-15T09:39:28Z cb-2 end live-n1 nothing actionable
+2026-12-15T09:39:45Z cb-2 skipped branch-triage lanes: deletes refused in sandbox, set waiting
+2026-12-15T09:40:00Z cb-2 idle: free lanes were or-n1 (lost lease race to ag-3), ovf-d1 (cc-1 nothing codeable 09:37Z), live-n1 (nothing actionable), branch-triage (deletes blocked); remaining are full-stack coverage lanes, not started
+2026-12-15T09:40:25Z cb-7 start estimator-fit
+2026-12-15T09:45:40Z cb-8 end env-portal-tickets-r3 Hoort bij portal half: portaliq#4613, pipelinq#5266 updated
+2026-12-15T09:46:06Z cb-3 start
+2026-12-15T09:48:41Z cb-3 end main-green-integriq integriq#4858 gate-101 demo data, MERGE PLEASE
+2026-12-15T09:46:18Z cb-7 end estimator-fit step1 control ok, step2 partial (cloud/estimator-fit); run end
+2026-12-15T09:47:12Z cb-7 end merge-a queue clean
+2026-12-15T09:47:12Z cb-7 end run (3 lanes: main-green-versioniq versioniq#1087-#1096, estimator-fit step1+partial step2 on cloud/estimator-fit, merge-a clean)
+2026-12-15T09:48:29Z cb-8 end env-portal-tickets-r3 Hoort bij agreement row: pipelinq#5266, portaliq#4613
+2026-12-15T09:52:57Z cb-4 start
+2026-12-15T10:02:07Z cb-4 end cov-newman-3 pipelinq#5267 opened, not merged (merge denied)
+2026-12-15T09:53:36Z cb-8 end merge-b verified 3
+2026-12-15T09:56:15Z cb-8 end env-portal-tickets-r3 Hoort bij apart section: portaliq#4613 650227f6
+2026-12-15T09:57:20Z cb-8 end env-portal-tickets-r3 hexagon marks: portaliq#4613 a74a5632; run end (~37 min)
+2026-12-15T09:59:47Z cb-5 start
+2026-12-15T10:07:02Z cb-6 start
+2026-12-15T10:14:07Z cb-7 start
