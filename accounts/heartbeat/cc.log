@@ -1475,3 +1475,4 @@
 2026-12-15T20:15:15Z cc-5 end cov-pw-shillinq no PR: compares-periods already covered; from-list-to-detail blocked by app gap (detail page lacks declarations/lines tables)
 2026-12-15T20:16:52Z cc-7 start
 2026-12-15T20:17:49Z cc-7 end ci-common-newman waiting on queued main runs (also refreshed ci-common-e2e waiting)
+2026-12-15T20:19:02Z cc-7 end main-green-dossiq closed superseded #9972, rest waiting
