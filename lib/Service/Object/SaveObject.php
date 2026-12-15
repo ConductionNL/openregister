@@ -715,6 +715,7 @@ class SaveObject implements SaveObjectInterface {
 	 *
 	 * @spec openspec/archive/retrofit-object-lifecycle-2026-04-28/tasks.md
 	 */
+	#[\Override]
 	public function getCreatedSubObjects(): array {
 		return $this->cascade()->createdSubObjects;
 	}//end getCreatedSubObjects()
@@ -729,6 +730,7 @@ class SaveObject implements SaveObjectInterface {
 	 *
 	 * @spec openspec/archive/retrofit-object-lifecycle-2026-04-28/tasks.md
 	 */
+	#[\Override]
 	public function clearCreatedSubObjects(): void {
 		$this->cascade()->createdSubObjects = [];
 	}//end clearCreatedSubObjects()
@@ -747,6 +749,7 @@ class SaveObject implements SaveObjectInterface {
 	 *
 	 * @spec openspec/archive/retrofit-object-lifecycle-2026-04-28/tasks.md
 	 */
+	#[\Override]
 	public function clearAllCaches(): void {
 		$this->cascade()->createdSubObjects = [];
 		$this->lookups()->clear();
@@ -973,6 +976,7 @@ class SaveObject implements SaveObjectInterface {
 	 *
 	 * @spec openspec/archive/retrofit-object-lifecycle-2026-04-28/tasks.md
 	 */
+	#[\Override]
 	public function trackCreatedSubObject(string $uuid, array $objectData): void {
 		$this->cascade()->createdSubObjects[$uuid] = $objectData;
 	}//end trackCreatedSubObject()
@@ -1017,6 +1021,7 @@ class SaveObject implements SaveObjectInterface {
 	 *
 	 * @spec openspec/archive/retrofit-object-lifecycle-2026-04-28/tasks.md
 	 */
+	#[\Override]
 	public function scanForRelations(array $data, string $prefix = '', ?Schema $schema = null): array {
 		return $this->relationScanner()->scan(data: $data, scan: new RelationScanRun(prefix: $prefix, schema: $schema));
 	}//end scanForRelations()
@@ -1062,6 +1067,7 @@ class SaveObject implements SaveObjectInterface {
 	 *
 	 * @spec openspec/archive/retrofit-object-lifecycle-2026-04-28/tasks.md
 	 */
+	#[\Override]
 	public function hydrateObjectMetadata(ObjectEntity $entity, Schema $schema): void {
 		$field = ($schema->getConfiguration()['objectImageField'] ?? null);
 		$objectData = $entity->getObject();
@@ -1090,6 +1096,7 @@ class SaveObject implements SaveObjectInterface {
 	 *
 	 * @spec openspec/archive/retrofit-object-lifecycle-2026-04-28/tasks.md
 	 */
+	#[\Override]
 	public function applyAlwaysDefaults(Schema $schema, array $data): array {
 		return $this->propertyDefaults()->always(schema: $schema, data: $data);
 	}//end applyAlwaysDefaults()
@@ -1121,6 +1128,7 @@ class SaveObject implements SaveObjectInterface {
 	 *
 	 * @spec openspec/specs/object-lifecycle/spec.md
 	 */
+	#[\Override]
 	public function applyExpressionDefaults(Schema $schema, array $data): array {
 		if ($this->runtime->container === null) {
 			return $data;
@@ -1161,6 +1169,7 @@ class SaveObject implements SaveObjectInterface {
 	 *
 	 * @spec openspec/specs/object-lifecycle/spec.md
 	 */
+	#[\Override]
 	public function seedLifecycleFieldOnCreate(Schema $schema, array $data): array {
 		return (new LifecycleSeed(mapper: $this->unifiedObjectMapper, logger: $this->logger))->apply(schema: $schema, data: $data);
 	}//end seedLifecycleFieldOnCreate()
@@ -1179,6 +1188,7 @@ class SaveObject implements SaveObjectInterface {
 	 *
 	 * @spec openspec/archive/retrofit-object-lifecycle-2026-04-28/tasks.md
 	 */
+	#[\Override]
 	public function applyPropertyDefaults(Schema $schema, array $data): array {
 		return $this->propertyDefaults()->applying(schema: $schema, data: $data);
 	}//end applyPropertyDefaults()
@@ -2116,6 +2126,7 @@ class SaveObject implements SaveObjectInterface {
 	 *
 	 * @spec openspec/archive/retrofit-object-lifecycle-2026-04-28/tasks.md
 	 */
+	#[\Override]
 	public function saveObject(array $data, ObjectSaveOptions $options, ObjectSaveGuards $guards = new ObjectSaveGuards()): ObjectEntity {
 		$schema = $options->target->schema;
 		if ($schema === null) {
@@ -3086,6 +3097,7 @@ class SaveObject implements SaveObjectInterface {
 	 *
 	 * @spec openspec/specs/rbac-scopes/spec.md
 	 */
+	#[\Override]
 	public function enterCascadeScope(bool $_rbac): void {
 		$this->cascade()->cascadeScopes[] = $_rbac;
 	}//end enterCascadeScope()
@@ -3097,6 +3109,7 @@ class SaveObject implements SaveObjectInterface {
 	 *
 	 * @spec openspec/specs/rbac-scopes/spec.md
 	 */
+	#[\Override]
 	public function leaveCascadeScope(): void {
 		array_pop($this->cascade()->cascadeScopes);
 	}//end leaveCascadeScope()
@@ -3118,6 +3131,7 @@ class SaveObject implements SaveObjectInterface {
 	 *
 	 * @spec openspec/specs/rbac-scopes/spec.md
 	 */
+	#[\Override]
 	public function assertMayCascadeCreate(Schema $schema, ?string $register = null): void {
 		$this->permissionHandler->checkPermission(
 			schema: $schema,
@@ -3139,6 +3153,7 @@ class SaveObject implements SaveObjectInterface {
 	 * @spec openspec/specs/rbac-scopes/spec.md
 	 * @spec openspec/specs/organisation-tenancy-scope/spec.md#requirement-req-ots-004-reads-admit-the-default-organisations-shipped-configuration
 	 */
+	#[\Override]
 	public function assertMayUpdateRelated(ObjectEntity $target): void {
 		$register = $target->getRegister();
 		if ($register !== null) {
@@ -4388,6 +4403,7 @@ class SaveObject implements SaveObjectInterface {
 	 *
 	 * @spec openspec/specs/object-lifecycle/spec.md#requirement-bulk-save-must-apply-the-same-slug-rules-as-a-single-save
 	 */
+	#[\Override]
 	public function getSlugHandler(): ObjectSlugHandler {
 		return $this->slugHandler;
 	}//end getSlugHandler()
@@ -4881,6 +4897,7 @@ class SaveObject implements SaveObjectInterface {
 	 *
 	 * @spec openspec/archive/retrofit-annotate-openregister-2026-04-23/tasks.md
 	 */
+	#[\Override]
 	public function clearReferenceValidationCache(): void {
 		$this->referenceExistence()->forget();
 	}//end clearReferenceValidationCache()
@@ -4949,6 +4966,7 @@ class SaveObject implements SaveObjectInterface {
 	 *
 	 * @spec openspec/archive/retrofit-annotate-openregister-2026-04-23/tasks.md
 	 */
+	#[\Override]
 	public function saveObjectsStreaming(StreamingSave $save): BatchOperationStatus {
 		$status = ($save->status ?? new BatchOperationStatus());
 		$status->start();
@@ -5416,6 +5434,7 @@ class SaveObject implements SaveObjectInterface {
 	 *
 	 * @spec openspec/archive/retrofit-object-lifecycle-2026-04-28/tasks.md
 	 */
+	#[\Override]
 	public function updateObject(
 		StoredObjectUpdate $update,
 		ObjectUpdateOptions $options = new ObjectUpdateOptions(),

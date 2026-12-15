@@ -87,6 +87,7 @@ class ExportAuditRecorder implements ExportAuditRecorderInterface {
 	 *
 	 * @spec openspec/specs/data-import-export/spec.md
 	 */
+	#[\Override]
 	public function recordCompleted(
 		string $profile,
 		int $rowCount,
@@ -114,6 +115,7 @@ class ExportAuditRecorder implements ExportAuditRecorderInterface {
 	 *
 	 * @spec openspec/specs/data-import-export/spec.md
 	 */
+	#[\Override]
 	public function recordRefused(
 		string $profile,
 		string $rule,

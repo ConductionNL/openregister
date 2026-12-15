@@ -96,6 +96,7 @@ class SealAuditBacklogJob extends TimedJob {
 	 *
 	 * @spec openspec/specs/audit-hash-chain/spec.md#requirement-the-scheduled-seal-job-shall-be-hard-bounded-per-invocation
 	 */
+	#[\Override]
 	protected function run($argument): void {
 		try {
 			$this->drainAndReport();

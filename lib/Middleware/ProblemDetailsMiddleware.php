@@ -118,6 +118,7 @@ class ProblemDetailsMiddleware extends Middleware {
 	 *
 	 * @spec openspec/specs/openapi-generation/spec.md
 	 */
+	#[\Override]
 	public function afterController($controller, $methodName, Response $response): Response {
 		if ($response instanceof JSONResponse === false || $this->qualifies(response: $response) === false) {
 			return $response;

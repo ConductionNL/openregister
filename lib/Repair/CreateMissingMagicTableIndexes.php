@@ -84,6 +84,7 @@ class CreateMissingMagicTableIndexes implements IRepairStep {
 	 *
 	 * @spec openspec/specs/zoeken-filteren/spec.md
 	 */
+	#[\Override]
 	public function getName(): string {
 		return 'Create the indexes existing object tables are missing';
 	}//end getName()
@@ -97,6 +98,7 @@ class CreateMissingMagicTableIndexes implements IRepairStep {
 	 *
 	 * @spec openspec/specs/zoeken-filteren/spec.md
 	 */
+	#[\Override]
 	public function run(IOutput $output): void {
 		if ($this->appConfig->getValueString('openregister', self::DONE_KEY, '') === self::INDEX_SET) {
 			return;

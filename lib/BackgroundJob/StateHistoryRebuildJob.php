@@ -153,6 +153,7 @@ class StateHistoryRebuildJob extends TimedJob {
 	 *
 	 * @spec openspec/changes/search-over-history-and-an-administered-dictionary/specs/zoeken-filteren/spec.md
 	 */
+	#[\Override]
 	protected function run($argument): void {
 		try {
 			if ($this->appConfig->getValueBool('openregister', self::FLAG, false) === false) {

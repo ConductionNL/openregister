@@ -91,6 +91,7 @@ class StateDeleteGuardListener implements IEventListener {
 	 *
 	 * @spec openspec/specs/object-lifecycle/spec.md#requirement-a-lifecycle-state-may-refuse-delete
 	 */
+	#[\Override]
 	public function handle(Event $event): void {
 		// The retention machinery destroys on the date, as for a locked or an
 		// archived object: evidence is kept for its term, not for ever.

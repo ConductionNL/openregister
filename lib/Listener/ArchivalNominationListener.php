@@ -69,6 +69,7 @@ class ArchivalNominationListener implements IEventListener {
 	 *
 	 * @spec openspec/specs/retention-management/spec.md
 	 */
+	#[\Override]
 	public function handle(Event $event): void {
 		if (($event instanceof ObjectTransitionedEvent) === false) {
 			return;

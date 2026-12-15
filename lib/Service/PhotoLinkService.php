@@ -98,6 +98,7 @@ class PhotoLinkService implements PhotoLinkServiceInterface {
 	 *
 	 * @return bool
 	 */
+	#[\Override]
 	public function isPhotosAvailable(): bool {
 		return $this->runtime->appManager()->isEnabledForUser(self::REQUIRED_APP);
 	}//end isPhotosAvailable()
@@ -139,6 +140,7 @@ class PhotoLinkService implements PhotoLinkServiceInterface {
 	 *
 	 * @spec exclude ADR-019 Tier-2 integration link-service facade; the link-album contract is owned by the integration-photos capability.
 	 */
+	#[\Override]
 	public function linkAlbum(LinkTarget $target, int $albumId): PhotoLink {
 		$uid = $this->runtime->requireUid();
 
@@ -203,6 +205,7 @@ class PhotoLinkService implements PhotoLinkServiceInterface {
 	 *
 	 * @spec exclude ADR-019 Tier-2 integration link-service facade; the create-and-link-album contract is owned by the integration-photos capability.
 	 */
+	#[\Override]
 	public function createAndLinkAlbum(LinkTarget $target, string $name): PhotoLink {
 		$uid = $this->runtime->requireUid();
 
@@ -252,6 +255,7 @@ class PhotoLinkService implements PhotoLinkServiceInterface {
 	 *
 	 * @spec exclude ADR-019 Tier-2 integration link-service facade; the unlink-album contract is owned by the integration-photos capability.
 	 */
+	#[\Override]
 	public function unlinkAlbum(string $objectUuid, int $albumId): void {
 		$this->runtime->requireUid();
 
@@ -271,6 +275,7 @@ class PhotoLinkService implements PhotoLinkServiceInterface {
 	 *
 	 * @spec exclude ADR-019 Tier-2 integration link-service facade; the linked-albums listing contract is owned by the integration-photos capability.
 	 */
+	#[\Override]
 	public function getLinkedAlbums(string $objectUuid): array {
 		$links = $this->photoLinkMapper->findByObjectUuid($objectUuid);
 		$refreshAs = null;
@@ -328,6 +333,7 @@ class PhotoLinkService implements PhotoLinkServiceInterface {
 	 *
 	 * @spec exclude ADR-019 Tier-2 integration link-service facade; the picker-source contract is owned by the integration-photos capability.
 	 */
+	#[\Override]
 	public function getAvailableAlbums(?string $search = null): array {
 		$mapper = $this->getAlbumMapper();
 		$uid = $this->runtime->userSession()->getUser()?->getUID();

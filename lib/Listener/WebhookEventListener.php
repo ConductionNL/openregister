@@ -173,6 +173,7 @@ class WebhookEventListener implements IEventListener, AppEventWebhookListenerInt
 	 * @spec openspec/specs/event-driven-architecture/spec.md#requirement-event-listener-isolation-must-prevent-cascading-failures
 	 * @spec openspec/changes/unit-test-coverage/specs/unit-test-coverage/spec.md#requirement-test-all-backgroundjob-command-cron-and-listener-classes
 	 */
+	#[\Override]
 	public function handle(Event $event): void {
 		$eventClass = get_class($event);
 

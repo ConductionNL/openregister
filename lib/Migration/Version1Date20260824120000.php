@@ -88,6 +88,7 @@ class Version1Date20260824120000 extends SimpleMigrationStep {
 	 *
 	 * @spec openspec/specs/delegated-identity/spec.md
 	 */
+	#[\Override]
 	public function changeSchema(IOutput $output, Closure $schemaClosure, array $options): ?ISchemaWrapper {
 		/* @var ISchemaWrapper $schema The schema wrapper. */
 		$schema = $schemaClosure();
@@ -136,6 +137,7 @@ class Version1Date20260824120000 extends SimpleMigrationStep {
 	 *
 	 * @spec openspec/specs/delegated-identity/spec.md
 	 */
+	#[\Override]
 	public function postSchemaChange(IOutput $output, Closure $schemaClosure, array $options): void {
 		// Raw SQL, not the query builder. `set()` would need the second argument
 		// wrapped to be read as a COLUMN rather than a bound literal, and the

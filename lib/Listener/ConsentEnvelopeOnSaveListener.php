@@ -95,6 +95,7 @@ class ConsentEnvelopeOnSaveListener implements IEventListener {
 	 *
 	 * @spec openspec/specs/consent-evidence-envelope/spec.md
 	 */
+	#[\Override]
 	public function handle(Event $event): void {
 		if ($event instanceof ObjectCreatingEvent) {
 			$this->evaluate(event: $event, newObject: $event->getObject());

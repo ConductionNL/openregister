@@ -138,6 +138,7 @@ class ManifestService implements ManifestServiceInterface {
 	 *
 	 * @spec openspec/specs/openregister-app-manifest/spec.md#req-or-man-013
 	 */
+	#[\Override]
 	public function getEnrichedManifest(array $manifest): array {
 		// 1. No currentUserSchema declared → return unchanged.
 		$schemaSlug = ($manifest['currentUserSchema'] ?? null);

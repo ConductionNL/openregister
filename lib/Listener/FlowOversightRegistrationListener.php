@@ -62,6 +62,7 @@ class FlowOversightRegistrationListener implements IEventListener {
 	 *
 	 * @spec openspec/changes/flow-engine-unification/specs/flow-oversight/spec.md
 	 */
+	#[\Override]
 	public function handle(Event $event): void {
 		if (($event instanceof RegisterFlowOversightEvent) === false) {
 			return;

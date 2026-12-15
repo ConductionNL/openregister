@@ -714,6 +714,7 @@ class Flow extends Entity implements JsonSerializable {
 	 *
 	 * @spec openspec/changes/flow-engine-unification/specs/flow-storage/spec.md
 	 */
+	#[\Override]
 	public function jsonSerialize(): array {
 		return (new FlowJson())->serialise(fieldTypes: $this->getFieldTypes(), values: get_object_vars($this));
 	}//end jsonSerialize()

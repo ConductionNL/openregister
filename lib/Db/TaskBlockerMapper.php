@@ -64,6 +64,7 @@ class TaskBlockerMapper extends QBMapper implements TaskBlockerMapperInterface {
 	 *
 	 * @spec openspec/specs/flow-tasks/spec.md#requirement-a-task-may-wait-on-another-task-and-waits-out-of-sight
 	 */
+	#[\Override]
 	public function openBlockerUuids(array $uuids): array {
 		$uuids = array_values(array_unique(array_filter($uuids, static fn (string $uuid): bool => $uuid !== '')));
 		if ($uuids === []) {
@@ -106,6 +107,7 @@ class TaskBlockerMapper extends QBMapper implements TaskBlockerMapperInterface {
 	 *
 	 * @spec openspec/specs/flow-tasks/spec.md#requirement-a-task-may-wait-on-another-task-and-waits-out-of-sight
 	 */
+	#[\Override]
 	public function findOpenBlockedBy(string $blockerUuid): array {
 		$qb = $this->db->getQueryBuilder();
 		$qb->select('*')

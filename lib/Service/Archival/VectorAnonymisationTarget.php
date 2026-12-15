@@ -65,6 +65,7 @@ final class VectorAnonymisationTarget implements AnonymisationTarget {
 	 *
 	 * @spec openspec/specs/retention-management/spec.md#requirement-anonymising-reaches-every-derived-copy-or-does-nothing-req-aao-003
 	 */
+	#[\Override]
 	public function name(): string {
 		return 'the semantic search vectors';
 	}//end name()
@@ -78,6 +79,7 @@ final class VectorAnonymisationTarget implements AnonymisationTarget {
 	 *
 	 * @spec openspec/specs/retention-management/spec.md#requirement-anonymising-reaches-every-derived-copy-or-does-nothing-req-aao-003
 	 */
+	#[\Override]
 	public function prepare(AnonymisationPlan $plan): void {
 		$qb = $this->db->getQueryBuilder();
 		$qb->select($qb->func()->count('*', 'vectors'))->from(self::TABLE);
@@ -97,6 +99,7 @@ final class VectorAnonymisationTarget implements AnonymisationTarget {
 	 *
 	 * @spec openspec/specs/retention-management/spec.md#requirement-anonymising-reaches-every-derived-copy-or-does-nothing-req-aao-003
 	 */
+	#[\Override]
 	public function apply(AnonymisationPlan $plan): void {
 		$qb = $this->db->getQueryBuilder();
 		$qb->delete(self::TABLE);

@@ -80,6 +80,7 @@ class MandateEvidence implements MandateEvidenceInterface {
 	 *
 	 * @spec openspec/changes/archive/2026-12-05-tasks-delegation-and-substitution/specs/flow-tasks/spec.md#requirement-a-task-may-name-the-mandate-its-performer-needs
 	 */
+	#[\Override]
 	public function isGrantable(string $verb): bool {
 		return $this->catalogue?->isGrantable(verb: $verb) === true;
 	}//end isGrantable()
@@ -97,6 +98,7 @@ class MandateEvidence implements MandateEvidenceInterface {
 	 *
 	 * @spec openspec/changes/archive/2026-12-05-tasks-delegation-and-substitution/specs/flow-tasks/spec.md#requirement-a-delegate-must-hold-the-tasks-mandate
 	 */
+	#[\Override]
 	public function evidence(string $verb, string $uid, ?string $objectUuid, ?int $registerId, ?int $schemaId): ?array {
 		if ($this->isAnswerable(verb: $verb) === false) {
 			return null;

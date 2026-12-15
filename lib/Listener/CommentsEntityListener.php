@@ -99,6 +99,7 @@ class CommentsEntityListener implements IEventListener {
 	 * @spec openspec/specs/object-interactions/spec.md
 	 * @spec openspec/changes/platform-comments-entity/tasks.md#task-1.1
 	 */
+	#[\Override]
 	public function handle(Event $event): void {
 		if (($event instanceof CommentsEntityEvent) === false) {
 			return;

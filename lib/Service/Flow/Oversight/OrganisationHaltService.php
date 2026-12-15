@@ -90,6 +90,7 @@ class OrganisationHaltService implements OrganisationHaltServiceInterface {
 	 *
 	 * @spec openspec/changes/organisation-capability-halt/specs/flow-engine/spec.md
 	 */
+	#[\Override]
 	public function engage(HaltRequest $request): array {
 		$request = $request->trimmed();
 		$user = $this->session->getUser();
@@ -138,6 +139,7 @@ class OrganisationHaltService implements OrganisationHaltServiceInterface {
 	 *
 	 * @spec openspec/changes/organisation-capability-halt/specs/flow-engine/spec.md
 	 */
+	#[\Override]
 	public function release(string $id): bool {
 		if ($this->session->getUser() === null) {
 			throw new InvalidArgumentException('Releasing a halt needs an actor, and there is no session.');
@@ -202,6 +204,7 @@ class OrganisationHaltService implements OrganisationHaltServiceInterface {
 	 *
 	 * @spec openspec/changes/organisation-capability-halt/specs/flow-engine/spec.md
 	 */
+	#[\Override]
 	public function list(?string $organisation=null): array {
 		$raw = $this->records->appConfig->getValueString('openregister', self::CONFIG_KEY, '[]');
 		$decoded = json_decode($raw, true);

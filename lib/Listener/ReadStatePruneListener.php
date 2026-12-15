@@ -74,6 +74,7 @@ final class ReadStatePruneListener implements IEventListener {
 	 * @SuppressWarnings(PHPMD.UnusedPrivateMethod) Called by the HandlesObjectDeletion trait.
 	 * @SuppressWarnings(PHPMD.UnusedFormalParameter) HandlesObjectDeletion calls this hook with the object and its uuid; pruning needs the uuid only.
 	 */
+	#[\Override]
 	private function onObjectDeleted(ObjectEntity $object, string $uuid): void {
 		$this->readState->cleanupForObject(objectUuid: $uuid);
 
@@ -94,6 +95,7 @@ final class ReadStatePruneListener implements IEventListener {
 	 *
 	 * @SuppressWarnings(PHPMD.UnusedPrivateMethod) Called by the HandlesObjectDeletion trait.
 	 */
+	#[\Override]
 	private function onDeletionFailure(\Throwable $error): void {
 		$this->logger->debug(
 			sprintf('[ReadStatePruneListener] prune skipped: %s', $error->getMessage())

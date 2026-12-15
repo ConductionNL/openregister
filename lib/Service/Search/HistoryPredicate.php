@@ -108,6 +108,7 @@ final class HistoryPredicate implements HistoryPredicateInterface, JsonSerializa
 	 *
 	 * @spec openspec/changes/search-over-history-and-an-administered-dictionary/specs/zoeken-filteren/spec.md
 	 */
+	#[\Override]
 	public function narrows(): bool {
 		return ($this->wasEver !== [] || $this->changedBetween !== []);
 	}//end narrows()
@@ -143,6 +144,7 @@ final class HistoryPredicate implements HistoryPredicateInterface, JsonSerializa
 	 *
 	 * @spec openspec/changes/search-over-history-and-an-administered-dictionary/specs/zoeken-filteren/spec.md
 	 */
+	#[\Override]
 	public function properties(): array {
 		return array_values(array_unique(array_merge(array_keys($this->wasEver), array_keys($this->changedBetween))));
 	}//end properties()
@@ -174,6 +176,7 @@ final class HistoryPredicate implements HistoryPredicateInterface, JsonSerializa
 	 *
 	 * @spec openspec/changes/search-over-history-and-an-administered-dictionary/specs/zoeken-filteren/spec.md
 	 */
+	#[\Override]
 	public function refusalFor(array $projectedProperties): ?string {
 		foreach ($this->properties() as $property) {
 			if (in_array($property, $projectedProperties, true) === false) {
@@ -195,6 +198,7 @@ final class HistoryPredicate implements HistoryPredicateInterface, JsonSerializa
 	 *
 	 * @spec openspec/changes/search-over-history-and-an-administered-dictionary/specs/zoeken-filteren/spec.md
 	 */
+	#[\Override]
 	public function jsonSerialize(): array {
 		$periods = [];
 		foreach ($this->changedBetween as $property => $period) {

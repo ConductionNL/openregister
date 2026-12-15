@@ -179,6 +179,7 @@ class MappingMapper extends QBMapper implements MappingMapperInterface, MappingL
 	 *
 	 * @psalm-return list<\OCA\OpenRegister\Db\Mapping>
 	 */
+	#[\Override]
 	public function findAll(?int $limit = null, ?int $offset = null): array {
 		// Step 1: Get query builder instance.
 		$qb = $this->db->getQueryBuilder();
@@ -229,6 +230,7 @@ class MappingMapper extends QBMapper implements MappingMapperInterface, MappingL
 	 * @throws DoesNotExistException If mapping not found or not accessible
 	 * @throws MultipleObjectsReturnedException If multiple mappings found (should not happen)
 	 */
+	#[\Override]
 	public function find(int|string $id, bool $includeNullOrg = true): Mapping {
 		// Step 1: Get query builder instance.
 		$qb = $this->db->getQueryBuilder();
@@ -276,6 +278,7 @@ class MappingMapper extends QBMapper implements MappingMapperInterface, MappingL
 	 *
 	 * @return Mapping[] Array of mapping entities
 	 */
+	#[\Override]
 	public function findByRef(string $reference): array {
 		$qb = $this->db->getQueryBuilder();
 
@@ -326,6 +329,7 @@ class MappingMapper extends QBMapper implements MappingMapperInterface, MappingL
 	 * @return Mapping
 	 * @throws \Exception
 	 */
+	#[\Override]
 	public function createFromArray(array $data): Mapping {
 		// Check RBAC permissions.
 		$this->verifyRbacPermission(action: 'create', entityType: 'mapping');
@@ -373,6 +377,7 @@ class MappingMapper extends QBMapper implements MappingMapperInterface, MappingL
 	 * @throws MultipleObjectsReturnedException
 	 * @throws \Exception
 	 */
+	#[\Override]
 	public function updateFromArray(int $id, array $data): Mapping {
 		// Check RBAC permissions.
 		$this->verifyRbacPermission(action: 'update', entityType: 'mapping');
@@ -438,6 +443,7 @@ class MappingMapper extends QBMapper implements MappingMapperInterface, MappingL
 	 *
 	 * @psalm-suppress PossiblyUnusedReturnValue
 	 */
+	#[\Override]
 	public function delete(Entity $entity): Mapping {
 		// Check RBAC permissions.
 		$this->verifyRbacPermission(action: 'delete', entityType: 'mapping');
@@ -485,6 +491,7 @@ class MappingMapper extends QBMapper implements MappingMapperInterface, MappingL
 	 *
 	 * @SuppressWarnings(PHPMD.BooleanArgumentFlag) Flag controls org filter inclusion
 	 */
+	#[\Override]
 	public function getSlugToIdMap(bool $includeNullOrg = true): array {
 		$qb = $this->db->getQueryBuilder();
 		$qb->select('id', 'slug')

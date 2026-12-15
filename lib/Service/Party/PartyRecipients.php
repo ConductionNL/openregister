@@ -65,6 +65,7 @@ final class PartyRecipients implements PartyRecipientsInterface {
 	 *
 	 * @spec openspec/specs/party-model/spec.md#requirement-a-party-without-an-account-carries-its-own-fields-and-is-reachable-req-prm-002
 	 */
+	#[\Override]
 	public function recipientsForObject(string $objectUuid, ?string $role = null): array {
 		$recipients = [];
 		foreach ($this->linksInRole(objectUuid: $objectUuid, role: $role) as $link) {

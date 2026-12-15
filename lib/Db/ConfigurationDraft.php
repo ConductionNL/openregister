@@ -227,6 +227,7 @@ class ConfigurationDraft extends Entity implements JsonSerializable {
 	 *
 	 * @return array<string, mixed> The serialised draft.
 	 */
+	#[\Override]
 	public function jsonSerialize(): array {
 		$typed = new TypedFieldsJson();
 		$json = array_merge($typed->pick(values: get_object_vars($this), names: self::JSON_FIELDS), $this->servedValues());

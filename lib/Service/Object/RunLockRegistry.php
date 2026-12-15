@@ -182,6 +182,7 @@ class RunLockRegistry implements RunLockReleaseInterface {
 	 *
 	 * @spec openspec/specs/run-scoped-object-locking/spec.md#requirement-every-lock-a-run-holds-is-released-when-the-run-ends
 	 */
+	#[\Override]
 	public function releaseRunLocks(string $runUuid): int {
 		if (trim($runUuid) === '') {
 			return 0;
@@ -214,6 +215,7 @@ class RunLockRegistry implements RunLockReleaseInterface {
 	 *
 	 * @spec openspec/specs/run-scoped-object-locking/spec.md#requirement-every-lock-a-run-holds-is-released-when-the-run-ends
 	 */
+	#[\Override]
 	public function sweepOrphaned(DateTime $now, int $limit = 100): int {
 		$released = 0;
 		foreach ($this->registry->findOrphaned(now: $now, limit: $limit) as $row) {

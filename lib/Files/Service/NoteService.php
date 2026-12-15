@@ -167,6 +167,7 @@ class NoteService implements NoteServiceInterface {
 	 *
 	 * @spec openspec/changes/timeline-entry-visibility/specs/object-interactions/spec.md
 	 */
+	#[\Override]
 	public function getNotesForObject(string $objectUuid): array {
 		return $this->listNotes(query: new ObjectNotesQuery(objectUuid: $objectUuid, page: new ListQuery(limit: 50, offset: 0)));
 	}//end getNotesForObject()
@@ -180,6 +181,7 @@ class NoteService implements NoteServiceInterface {
 	 *
 	 * @spec openspec/specs/file-actions/spec.md
 	 */
+	#[\Override]
 	public function listNotes(ObjectNotesQuery $query): array {
 		$comments = $this->commentsManager->getForObject(
 			self::OBJECT_TYPE,
@@ -253,6 +255,7 @@ class NoteService implements NoteServiceInterface {
 	 *
 	 * @spec openspec/changes/timeline-entry-visibility/specs/object-interactions/spec.md
 	 */
+	#[\Override]
 	public function getNote(int $noteId): array {
 		try {
 			$comment = $this->commentsManager->get((string)$noteId);
@@ -285,6 +288,7 @@ class NoteService implements NoteServiceInterface {
 	 *
 	 * @spec openspec/specs/object-interactions/spec.md
 	 */
+	#[\Override]
 	public function noteVersions(int $noteId): array {
 		try {
 			$comment = $this->commentsManager->get((string)$noteId);
@@ -313,6 +317,7 @@ class NoteService implements NoteServiceInterface {
 	 *
 	 * @spec openspec/specs/object-interactions/spec.md
 	 */
+	#[\Override]
 	public function auditEdit(ObjectEntityInterface $object, array $note): bool {
 		return $this->versions->auditEdit(object: StoredEntity::object(object: $object), note: $note);
 	}//end auditEdit()
@@ -355,6 +360,7 @@ class NoteService implements NoteServiceInterface {
 	 *
 	 * @spec openspec/changes/timeline-entry-visibility/specs/object-interactions/spec.md
 	 */
+	#[\Override]
 	public function createNote(NoteDraft $draft): array {
 		return $this->postNote(draft: $draft, author: $this->sessionAuthor());
 	}//end createNote()
@@ -368,6 +374,7 @@ class NoteService implements NoteServiceInterface {
 	 *
 	 * @spec openspec/specs/object-interactions/spec.md
 	 */
+	#[\Override]
 	public function createEntryNote(NoteDraft $draft): array {
 		$author = new NoteAuthor(type: self::SYSTEM_ACTOR_TYPE, id: self::SYSTEM_ACTOR_ID);
 		$user = $this->accounts->userSession->getUser();
@@ -399,6 +406,7 @@ class NoteService implements NoteServiceInterface {
 	 * @spec openspec/changes/archive/2026-12-05-notifications-new-notes-and-referrers/design.md
 	 * @spec openspec/changes/archive/2026-12-05-object-archive-state/specs/object-lifecycle/spec.md#requirement-a-record-closes-to-new-entries-and-an-entry-can-be-withdrawn-or-locked-req-oas-006
 	 */
+	#[\Override]
 	public function postNote(NoteDraft $draft, NoteAuthor $author): array {
 		$this->assertMayPost(draft: $draft, author: $author);
 		$comment = $this->storedComment(draft: $draft, author: $author);
@@ -533,6 +541,7 @@ class NoteService implements NoteServiceInterface {
 	 *
 	 * @spec openspec/specs/file-actions/spec.md
 	 */
+	#[\Override]
 	public function editNote(int $noteId, NoteEdit $edit): array {
 		$userId = $this->sessionAuthor()->id;
 		$comment = $this->readableComment(noteId: $noteId);
@@ -621,6 +630,7 @@ class NoteService implements NoteServiceInterface {
 	 *
 	 * @spec openspec/changes/archive/2026-12-05-notes-leaf-rich-text-lock-export/specs/object-interactions/spec.md#requirement-a-note-can-be-locked-and-a-locked-note-is-immutable
 	 */
+	#[\Override]
 	public function lockNote(int $noteId, bool $mayManage): array {
 		$comment = $this->lockService->apply(noteId: $noteId, mayManage: $mayManage);
 
@@ -637,6 +647,7 @@ class NoteService implements NoteServiceInterface {
 	 *
 	 * @spec openspec/changes/archive/2026-12-05-notes-leaf-rich-text-lock-export/specs/object-interactions/spec.md#requirement-a-note-can-be-locked-and-a-locked-note-is-immutable
 	 */
+	#[\Override]
 	public function auditLock(ObjectEntityInterface $object, array $note): bool {
 		return $this->versions->auditLock(object: StoredEntity::object(object: $object), note: $note);
 	}//end auditLock()
@@ -752,6 +763,7 @@ class NoteService implements NoteServiceInterface {
 	 *
 	 * @spec openspec/specs/generic-integrations/spec.md
 	 */
+	#[\Override]
 	public function requireNoteOf(string $objectUuid, int $noteId): void {
 		try {
 			$comment = $this->commentsManager->get((string)$noteId);
@@ -783,6 +795,7 @@ class NoteService implements NoteServiceInterface {
 	 * @spec openspec/changes/retrofit-2026-05-24-b-svc-report-import-link/tasks.md#task-9
 	 * @spec openspec/changes/archive/2026-12-05-notes-leaf-rich-text-lock-export/specs/object-interactions/spec.md#requirement-a-note-can-be-locked-and-a-locked-note-is-immutable
 	 */
+	#[\Override]
 	public function deleteNote(int $noteId): void {
 		// A locked note is the record of what was said; it is not removed.
 		if ($this->lockService->isLocked(comment: $this->loadComment(noteId: $noteId)) === true) {
@@ -826,6 +839,7 @@ class NoteService implements NoteServiceInterface {
 	 *
 	 * @spec openspec/specs/deletion-audit-trail/spec.md
 	 */
+	#[\Override]
 	public function countNotesForObject(string $objectUuid): int {
 		return $this->commentsManager->getNumberOfCommentsForObject(
 			self::OBJECT_TYPE,
@@ -844,6 +858,7 @@ class NoteService implements NoteServiceInterface {
 	 *
 	 * @spec openspec/changes/retrofit-2026-05-24-b-svc-report-import-link/tasks.md#task-9
 	 */
+	#[\Override]
 	public function deleteNotesForObject(string $objectUuid): void {
 		// Name the notes before they go: after `deleteCommentsAtObject()`
 		// there is no id left to delete a history by, and a prior text that

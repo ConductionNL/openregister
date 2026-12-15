@@ -54,6 +54,7 @@ class FileExtractionQueue implements FileExtractionQueueInterface {
 	 *
 	 * @spec openspec/specs/zoeken-filteren/spec.md
 	 */
+	#[\Override]
 	public function queueFileExtraction(int $fileId): void {
 		$this->jobs->add(job: ProcessesJobHandlesInterface::FILE_TEXT_EXTRACTION, argument: ['file_id' => $fileId]);
 	}//end queueFileExtraction()

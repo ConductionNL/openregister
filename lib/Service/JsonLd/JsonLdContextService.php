@@ -303,6 +303,7 @@ class JsonLdContextService implements JsonLdContextServiceInterface, AbsoluteIri
 	 *
 	 * @spec openspec/specs/json-ld-output/spec.md
 	 */
+	#[\Override]
 	public function buildSchemaContext(Register $register, Schema $schema): array {
 		$cacheKey = $this->cacheKey(schema: $schema);
 		if (isset($this->contextCache[$cacheKey]) === true) {
@@ -477,6 +478,7 @@ class JsonLdContextService implements JsonLdContextServiceInterface, AbsoluteIri
 	 *
 	 * @spec openspec/specs/json-ld-output/spec.md
 	 */
+	#[\Override]
 	public function buildRegisterContext(Register $register, array $schemas): array {
 		$context = [
 			'or' => self::OR_NAMESPACE,
@@ -526,6 +528,7 @@ class JsonLdContextService implements JsonLdContextServiceInterface, AbsoluteIri
 	 *
 	 * @spec openspec/specs/json-ld-output/spec.md
 	 */
+	#[\Override]
 	public function validateMapping(array $jsonld): array {
 		$vocab = ($jsonld['@vocab'] ?? null);
 		$vocabBase = null;
@@ -756,6 +759,7 @@ class JsonLdContextService implements JsonLdContextServiceInterface, AbsoluteIri
 	 *
 	 * @return bool True when the value is an absolute IRI.
 	 */
+	#[\Override]
 	public function isAbsoluteIri(mixed $value): bool {
 		return self::isAbsoluteIriValue(value: $value);
 	}//end isAbsoluteIri()

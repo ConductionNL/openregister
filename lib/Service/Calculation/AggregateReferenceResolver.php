@@ -108,6 +108,7 @@ class AggregateReferenceResolver implements AggregateReferenceResolverInterface 
 	 *
 	 * @spec openspec/specs/computed-fields/spec.md
 	 */
+	#[\Override]
 	public function resolveOutcome(ReferringObject $referrer, array $aggregates): array {
 		$values = [];
 		$failed = [];

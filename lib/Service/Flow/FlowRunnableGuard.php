@@ -86,6 +86,7 @@ class FlowRunnableGuard implements FlowRunnableGuardInterface {
 	 *
 	 * @spec openspec/specs/flow-engine/spec.md#requirement-creating-editing-and-running-a-flow-are-named-rights
 	 */
+	#[\Override]
 	public function refusalUnlessRunnable(string $flowId): ?JSONResponse {
 		if ($this->flows === null) {
 			// Fail CLOSED. Without the collaborator there is no way to decide,
@@ -193,6 +194,7 @@ class FlowRunnableGuard implements FlowRunnableGuardInterface {
 	 *
 	 * @spec openspec/specs/flow-engine/spec.md#requirement-creating-editing-and-running-a-flow-are-named-rights
 	 */
+	#[\Override]
 	public function refusalUnlessMayEditFlow(): ?JSONResponse {
 		if ($this->access === null) {
 			return new JSONResponse(['error' => 'Flow authorization is unavailable.'], Http::STATUS_FORBIDDEN);

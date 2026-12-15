@@ -432,6 +432,7 @@ class ErrorMessageTranslationMiddleware extends Middleware {
 	 *
 	 * @spec openspec/specs/i18n-backend-messages/spec.md#requirement-a-refusal-answers-in-the-callers-language-req-i18n-be-001
 	 */
+	#[\Override]
 	public function afterController($controller, $methodName, Response $response): Response {
 		if ($response instanceof JSONResponse === false || self::isClientError(status: $response->getStatus()) === false) {
 			return $response;

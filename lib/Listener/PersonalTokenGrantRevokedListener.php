@@ -67,6 +67,7 @@ class PersonalTokenGrantRevokedListener implements IEventListener {
 	 *
 	 * @spec openspec/specs/auth-system/spec.md
 	 */
+	#[\Override]
 	public function handle(Event $event): void {
 		if (($event instanceof TokenInvalidatedEvent) === false) {
 			return;

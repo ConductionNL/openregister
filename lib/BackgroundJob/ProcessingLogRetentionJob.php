@@ -131,6 +131,7 @@ class ProcessingLogRetentionJob extends TimedJob {
 	 *
 	 * @spec openspec/specs/avg-verwerkingsregister/spec.md
 	 */
+	#[\Override]
 	protected function run($argument): void {
 		$retention = $this->retention();
 		$cutoff = $this->cutoff(retention: $retention);

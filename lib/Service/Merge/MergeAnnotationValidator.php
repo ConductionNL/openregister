@@ -61,6 +61,7 @@ class MergeAnnotationValidator implements MergeAnnotationValidatorInterface {
 	 *
 	 * @spec openspec/changes/mdm-merge-engine/tasks.md#1.2
 	 */
+	#[\Override]
 	public function validate(array $schema): array {
 		$annotation = ($schema['x-openregister-merge'] ?? null);
 		$shapeErrors = (new MdmAnnotationChecks(annotation: 'merge'))->shapeErrors(annotation: $annotation);

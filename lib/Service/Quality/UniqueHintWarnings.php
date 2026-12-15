@@ -87,6 +87,7 @@ class UniqueHintWarnings implements UniqueHintWarningsInterface {
 	 *
 	 * @spec openspec/specs/duplicate-detection/spec.md#requirement-a-nominated-property-warns-when-its-value-already-exists-req-dmd-004
 	 */
+	#[\Override]
 	public function drain(): array {
 		$warnings = $this->warnings;
 		$this->warnings = [];

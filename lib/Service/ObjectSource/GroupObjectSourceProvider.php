@@ -83,6 +83,7 @@ class GroupObjectSourceProvider implements ObjectSourceProvider {
 	 *
 	 * @spec openspec/changes/virtual-schema-semantic-providers/tasks.md#task-3.2
 	 */
+	#[\Override]
 	public function getId(): string {
 		return 'group-source';
 	}//end getId()
@@ -97,6 +98,7 @@ class GroupObjectSourceProvider implements ObjectSourceProvider {
 	 *
 	 * @spec openspec/changes/virtual-schema-semantic-providers/tasks.md#task-3.2
 	 */
+	#[\Override]
 	public function isEnabled(): bool {
 		return true;
 	}//end isEnabled()
@@ -116,6 +118,7 @@ class GroupObjectSourceProvider implements ObjectSourceProvider {
 	 *
 	 * @spec openspec/changes/virtual-schema-semantic-providers/tasks.md#task-3.2
 	 */
+	#[\Override]
 	public function find(SourcedTable $source, string $id): ?ObjectEntity {
 		return $this->findGroup(binding: $source->binding(), id: $id);
 	}//end find()
@@ -158,6 +161,7 @@ class GroupObjectSourceProvider implements ObjectSourceProvider {
 	 *
 	 * @spec openspec/changes/virtual-schema-semantic-providers/tasks.md#task-3.2
 	 */
+	#[\Override]
 	public function findAll(SourcedTable $source, array $query = []): array {
 		return $this->listGroups(binding: $source->binding(), query: $query);
 	}//end findAll()

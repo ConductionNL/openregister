@@ -104,6 +104,7 @@ class AgentMapper extends QBMapper implements AgentMapperInterface {
 	 * @throws MultipleObjectsReturnedException
 	 * @throws \Exception If user doesn't have read permission
 	 */
+	#[\Override]
 	public function find(int $id): Agent {
 		return $this->findOneBy(column: 'id', value: $id);
 	}//end find()
@@ -119,6 +120,7 @@ class AgentMapper extends QBMapper implements AgentMapperInterface {
 	 * @throws MultipleObjectsReturnedException
 	 * @throws \Exception If user doesn't have read permission
 	 */
+	#[\Override]
 	public function findByUuid(string $uuid): Agent {
 		return $this->findOneBy(column: 'uuid', value: $uuid);
 	}//end findByUuid()
@@ -175,6 +177,7 @@ class AgentMapper extends QBMapper implements AgentMapperInterface {
 	 *
 	 * @psalm-return list<\OCA\OpenRegister\Mcp\Db\Agent>
 	 */
+	#[\Override]
 	public function findByOrganisation(AgentAudience $audience, ListQuery $page): array {
 		$this->verifyRbacPermission(action: 'read', entityType: 'agent');
 		$query = $this->organisationPage(
@@ -243,6 +246,7 @@ class AgentMapper extends QBMapper implements AgentMapperInterface {
 	 *
 	 * @return bool True if user can access
 	 */
+	#[\Override]
 	public function canUserAccessAgent(Entity $agent, string $userId): bool {
 		// Non-private agents are accessible to all users in the organisation.
 		if ($agent->getIsPrivate() === false || $agent->getIsPrivate() === null) {
@@ -273,6 +277,7 @@ class AgentMapper extends QBMapper implements AgentMapperInterface {
 	 *
 	 * @return bool True if user can modify
 	 */
+	#[\Override]
 	public function canUserModifyAgent(Entity $agent, string $userId): bool {
 		return $agent->getOwner() === $userId;
 	}//end canUserModifyAgent()
@@ -296,6 +301,7 @@ class AgentMapper extends QBMapper implements AgentMapperInterface {
 	 *
 	 * @psalm-return list<\OCA\OpenRegister\Mcp\Db\Agent>
 	 */
+	#[\Override]
 	public function findAll(
 		ListQuery|int|null $query = null,
 		int|null $offset = null,
@@ -392,6 +398,7 @@ class AgentMapper extends QBMapper implements AgentMapperInterface {
 	 * @return Agent The inserted agent with updated ID
 	 * @throws \Exception If user doesn't have create permission
 	 */
+	#[\Override]
 	public function insert(Entity $entity): Agent {
 		// Verify RBAC permission to create.
 		$this->verifyRbacPermission(
@@ -448,6 +455,7 @@ class AgentMapper extends QBMapper implements AgentMapperInterface {
 	 * @return Agent The updated agent
 	 * @throws \Exception If user doesn't have update permission or access to this organisation
 	 */
+	#[\Override]
 	public function update(Entity $entity): Agent {
 		// Verify RBAC permission to update.
 		$this->verifyRbacPermission(
@@ -481,6 +489,7 @@ class AgentMapper extends QBMapper implements AgentMapperInterface {
 	 *
 	 * @psalm-suppress PossiblyUnusedReturnValue
 	 */
+	#[\Override]
 	public function delete(Entity $entity): Entity {
 		// Verify RBAC permission to delete.
 		$this->verifyRbacPermission(
@@ -506,6 +515,7 @@ class AgentMapper extends QBMapper implements AgentMapperInterface {
 	 *
 	 * @return Agent The created agent
 	 */
+	#[\Override]
 	public function createFromArray(array $data): Agent {
 		$agent = new Agent();
 		$agent->hydrate($data);
@@ -521,6 +531,7 @@ class AgentMapper extends QBMapper implements AgentMapperInterface {
 	 * @return int Total count of agents
 	 * @throws \Exception If user doesn't have read permission
 	 */
+	#[\Override]
 	public function count(?array $filters = []): int {
 		// Verify RBAC permission to read.
 		$this->verifyRbacPermission(

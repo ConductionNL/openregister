@@ -128,6 +128,7 @@ class ConfigurationMapper extends QBMapper implements ConfigurationMapperInterfa
 	 *
 	 * @SuppressWarnings(PHPMD.BooleanArgumentFlag) Multitenancy toggle is intentional
 	 */
+	#[\Override]
 	public function find(int $id, bool $_multitenancy = true): Configuration {
 		// Verify RBAC permission to read.
 		// TEMPORARILY DISABLED FOR TESTING - TODO: Re-enable after fixing CLI/import context.
@@ -162,6 +163,7 @@ class ConfigurationMapper extends QBMapper implements ConfigurationMapperInterfa
 	 *
 	 * @SuppressWarnings(PHPMD.BooleanArgumentFlag) An interface contract other apps implement and call by name.
 	 */
+	#[\Override]
 	public function findByApp(string $app, int $limit = 50, int $offset = 0, bool $systemLookup = false): array {
 		$query = new ListQuery(limit: $limit, offset: $offset);
 		if ($systemLookup === true) {
@@ -183,6 +185,7 @@ class ConfigurationMapper extends QBMapper implements ConfigurationMapperInterfa
 	 *
 	 * @spec exclude ADR-011 ListQuery variant of findByApp(), no capability of its own
 	 */
+	#[\Override]
 	public function findByAppInOrganisation(string $app, ListQuery $query): array {
 		$qb = $this->appQuery(app: $app, query: $query);
 		$this->applyOrganisationFilter(qb: $qb);
@@ -207,6 +210,7 @@ class ConfigurationMapper extends QBMapper implements ConfigurationMapperInterfa
 	 *
 	 * @spec exclude ADR-011 ListQuery variant of findByApp(), no capability of its own
 	 */
+	#[\Override]
 	public function findByAppAcrossOrganisations(string $app, ListQuery $query): array {
 		return $this->findEntities(query: $this->appQuery(app: $app, query: $query));
 	}//end findByAppAcrossOrganisations()
@@ -259,6 +263,7 @@ class ConfigurationMapper extends QBMapper implements ConfigurationMapperInterfa
 	 *
 	 * @SuppressWarnings(PHPMD.BooleanArgumentFlag) An interface contract other apps implement and call by name.
 	 */
+	#[\Override]
 	public function findBySourceUrl(string $sourceUrl, bool $systemLookup = false): ?Configuration {
 		// Verify RBAC permission to read.
 		// TEMPORARILY DISABLED FOR TESTING - TODO: Re-enable after fixing CLI/import context.
@@ -300,6 +305,7 @@ class ConfigurationMapper extends QBMapper implements ConfigurationMapperInterfa
 	 *
 	 * @psalm-return list<\OCA\OpenRegister\Db\Configuration>
 	 */
+	#[\Override]
 	public function findBySyncEnabled(int $limit = 50, int $offset = 0): array {
 		// Verify RBAC permission to read.
 		// TEMPORARILY DISABLED FOR TESTING - TODO: Re-enable after fixing CLI/import context.
@@ -333,6 +339,7 @@ class ConfigurationMapper extends QBMapper implements ConfigurationMapperInterfa
 	 *
 	 * @psalm-suppress PossiblyUnusedReturnValue
 	 */
+	#[\Override]
 	public function updateSyncStatus(int $id, ConfigurationSyncResult $result): Configuration {
 		// Verify RBAC permission to update.
 		// TEMPORARILY DISABLED FOR TESTING - TODO: Re-enable after fixing CLI/import context.
@@ -353,6 +360,7 @@ class ConfigurationMapper extends QBMapper implements ConfigurationMapperInterfa
 	 * @return Configuration The inserted configuration with updated ID
 	 * @throws \Exception If user doesn't have create permission
 	 */
+	#[\Override]
 	public function insert(Entity $entity): Configuration {
 		// Verify RBAC permission to create.
 		// TEMPORARILY DISABLED FOR TESTING - TODO: Re-enable after fixing CLI/import context.
@@ -427,6 +435,7 @@ class ConfigurationMapper extends QBMapper implements ConfigurationMapperInterfa
 	 * @return Configuration The updated configuration
 	 * @throws \Exception If user doesn't have update permission or access to this organisation
 	 */
+	#[\Override]
 	public function update(Entity $entity): Configuration {
 		// Verify RBAC permission to update.
 		// TEMPORARILY DISABLED FOR TESTING - TODO: Re-enable after fixing CLI/import context.
@@ -461,6 +470,7 @@ class ConfigurationMapper extends QBMapper implements ConfigurationMapperInterfa
 	 *
 	 * @psalm-suppress PossiblyUnusedReturnValue
 	 */
+	#[\Override]
 	public function delete(Entity $entity): Entity {
 		// Verify RBAC permission to delete.
 		// TEMPORARILY DISABLED FOR TESTING - TODO: Re-enable after fixing CLI/import context.
@@ -486,6 +496,7 @@ class ConfigurationMapper extends QBMapper implements ConfigurationMapperInterfa
 	 *
 	 * @return Configuration The created configuration
 	 */
+	#[\Override]
 	public function createFromArray(array $data): Configuration {
 		$config = new Configuration();
 		$config->setVersion('0.0.1');
@@ -504,6 +515,7 @@ class ConfigurationMapper extends QBMapper implements ConfigurationMapperInterfa
 	 * @throws DoesNotExistException If the configuration is not found
 	 * @return Configuration The updated configuration
 	 */
+	#[\Override]
 	public function updateFromArray(int $id, array $data): Configuration {
 		// Disable multitenancy filtering for update operations.
 		// When updating by ID, we want to find the configuration regardless of organisation.
@@ -539,6 +551,7 @@ class ConfigurationMapper extends QBMapper implements ConfigurationMapperInterfa
 	 *
 	 * @SuppressWarnings(PHPMD.BooleanArgumentFlag) Multitenancy toggle is intentional
 	 */
+	#[\Override]
 	public function findAll(
 		?int $limit = null,
 		?int $offset = null,
@@ -575,6 +588,7 @@ class ConfigurationMapper extends QBMapper implements ConfigurationMapperInterfa
 	 *
 	 * @spec exclude ADR-011 ListQuery variant of findAll(), no capability of its own
 	 */
+	#[\Override]
 	public function findListing(ListQuery $query, bool $_multitenancy = true): array {
 		return $this->findEntities(query: $this->listingQuery(query: $query, _multitenancy: $_multitenancy));
 	}//end findListing()

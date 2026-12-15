@@ -43,6 +43,7 @@ class Version1Date20250102000001 extends SimpleMigrationStep {
 	 *
 	 * @return void
 	 */
+	#[\Override]
 	public function preSchemaChange(IOutput $output, Closure $schemaClosure, array $options): void {
 		// No pre-schema changes required.
 	}//end preSchemaChange()
@@ -56,6 +57,7 @@ class Version1Date20250102000001 extends SimpleMigrationStep {
 	 *
 	 * @return ISchemaWrapper
 	 */
+	#[\Override]
 	public function changeSchema(IOutput $output, Closure $schemaClosure, array $options): ?ISchemaWrapper {
 		// Get schema wrapper instance from closure.
 		$schema = $schemaClosure();
@@ -91,6 +93,7 @@ class Version1Date20250102000001 extends SimpleMigrationStep {
 	 *
 	 * @return void
 	 */
+	#[\Override]
 	public function postSchemaChange(IOutput $output, Closure $schemaClosure, array $options): void {
 		// All organisations should be active by default (already set by column default).
 		$output->info(message: 'All existing organisations are now active by default');

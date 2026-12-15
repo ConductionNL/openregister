@@ -127,6 +127,7 @@ class IdentityVerifyRegistry implements IdentityVerifyRegistryInterface {
 	 *
 	 * @spec openspec/specs/dsar-identity-verify-seam/spec.md
 	 */
+	#[\Override]
 	public function resolve(?string $selectorId): IdentityVerifyProvider {
 		return $this->providers->resolve(
 			selectorId: $selectorId,
@@ -144,6 +145,7 @@ class IdentityVerifyRegistry implements IdentityVerifyRegistryInterface {
 	 *
 	 * @spec openspec/specs/dsar-identity-verify-seam/spec.md
 	 */
+	#[\Override]
 	public function listIds(): array {
 		return $this->providers->ids();
 	}//end listIds()

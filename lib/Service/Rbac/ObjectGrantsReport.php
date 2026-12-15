@@ -96,6 +96,7 @@ class ObjectGrantsReport implements ObjectGrantsReportInterface {
 	 *
 	 * @spec openspec/specs/rbac-scopes/spec.md
 	 */
+	#[\Override]
 	public function rowsFor(ObjectEntity $object, GrantRowsQuery $query): array {
 		$set = $this->sources->accessReport->setFor(object: $object, table: $query->table);
 

@@ -96,6 +96,7 @@ class LicensePlateNlFormat implements Format {
 	 *
 	 * @spec openspec/specs/pii-entity-detection/spec.md
 	 */
+	#[\Override]
 	public function validate(mixed $data): bool {
 		return is_string($data) === true && $this->sidecode(value: $data) !== null;
 	}//end validate()

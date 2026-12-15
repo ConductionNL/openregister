@@ -59,6 +59,7 @@ final class SchemaEvolution implements SchemaEvolutionInterface {
 	 *
 	 * @spec openspec/changes/functional-areas-depend-in-one-direction/specs/backend-modularity/spec.md#requirement-a-contract-is-called-and-implemented-by-the-right-ranks
 	 */
+	#[\Override]
 	public function classify(Schema $existing, IncomingDefinition $incoming): SchemaChangeSet {
 		return $this->versioning->classify(existing: $existing, incoming: $incoming);
 	}//end classify()
@@ -73,6 +74,7 @@ final class SchemaEvolution implements SchemaEvolutionInterface {
 	 *
 	 * @spec openspec/changes/functional-areas-depend-in-one-direction/specs/backend-modularity/spec.md#requirement-a-contract-is-called-and-implemented-by-the-right-ranks
 	 */
+	#[\Override]
 	public function gateChange(int $schemaId, SchemaChangeRecord $record): void {
 		$this->versioning->gateChange(schemaId: $schemaId, record: $record);
 	}//end gateChange()
@@ -87,6 +89,7 @@ final class SchemaEvolution implements SchemaEvolutionInterface {
 	 *
 	 * @spec openspec/changes/functional-areas-depend-in-one-direction/specs/backend-modularity/spec.md#requirement-a-contract-is-called-and-implemented-by-the-right-ranks
 	 */
+	#[\Override]
 	public function nextVersion(Schema $existing, SchemaChangeSet $changeSet): string {
 		return $this->versioning->nextVersion(existing: $existing, changeSet: $changeSet);
 	}//end nextVersion()
@@ -101,6 +104,7 @@ final class SchemaEvolution implements SchemaEvolutionInterface {
 	 *
 	 * @spec openspec/changes/functional-areas-depend-in-one-direction/specs/backend-modularity/spec.md#requirement-a-contract-is-called-and-implemented-by-the-right-ranks
 	 */
+	#[\Override]
 	public function recordChange(int $schemaId, SchemaChangeRecord $record): ?SchemaChangelog {
 		return $this->versioning->recordChange(schemaId: $schemaId, record: $record);
 	}//end recordChange()
@@ -115,6 +119,7 @@ final class SchemaEvolution implements SchemaEvolutionInterface {
 	 *
 	 * @spec openspec/changes/functional-areas-depend-in-one-direction/specs/backend-modularity/spec.md#requirement-a-contract-is-called-and-implemented-by-the-right-ranks
 	 */
+	#[\Override]
 	public function latestBreakingSince(int $schemaId, DateTime $since): ?SchemaChangelog {
 		return $this->versioning->latestBreakingSince(schemaId: $schemaId, since: $since);
 	}//end latestBreakingSince()
@@ -129,6 +134,7 @@ final class SchemaEvolution implements SchemaEvolutionInterface {
 	 *
 	 * @spec openspec/changes/functional-areas-depend-in-one-direction/specs/backend-modularity/spec.md#requirement-a-contract-is-called-and-implemented-by-the-right-ranks
 	 */
+	#[\Override]
 	public function startMigration(MigrationRequest $request, ?string $startedBy=null): SchemaRun {
 		return $this->migration->startMigration(request: $request, startedBy: $startedBy);
 	}//end startMigration()
@@ -143,6 +149,7 @@ final class SchemaEvolution implements SchemaEvolutionInterface {
 	 *
 	 * @spec openspec/changes/functional-areas-depend-in-one-direction/specs/backend-modularity/spec.md#requirement-a-contract-is-called-and-implemented-by-the-right-ranks
 	 */
+	#[\Override]
 	public function rollback(int $runId, ?string $startedBy=null): SchemaRun {
 		return $this->migration->rollback(runId: $runId, startedBy: $startedBy);
 	}//end rollback()
@@ -157,6 +164,7 @@ final class SchemaEvolution implements SchemaEvolutionInterface {
 	 *
 	 * @spec openspec/changes/functional-areas-depend-in-one-direction/specs/backend-modularity/spec.md#requirement-a-contract-is-called-and-implemented-by-the-right-ranks
 	 */
+	#[\Override]
 	public function countOwnedBy(string $table, string $application): int {
 		return $this->applications->countFor(table: $table, application: $application);
 	}//end countOwnedBy()
@@ -171,6 +179,7 @@ final class SchemaEvolution implements SchemaEvolutionInterface {
 	 *
 	 * @spec openspec/changes/functional-areas-depend-in-one-direction/specs/backend-modularity/spec.md#requirement-a-contract-is-called-and-implemented-by-the-right-ranks
 	 */
+	#[\Override]
 	public function collidingSlugsOnRename(string $from, string $to): array {
 		return $this->applications->collidingSlugs(from: $from, to: $to);
 	}//end collidingSlugsOnRename()
@@ -185,6 +194,7 @@ final class SchemaEvolution implements SchemaEvolutionInterface {
 	 *
 	 * @spec openspec/changes/functional-areas-depend-in-one-direction/specs/backend-modularity/spec.md#requirement-a-contract-is-called-and-implemented-by-the-right-ranks
 	 */
+	#[\Override]
 	public function moveApplication(string $from, string $to): array {
 		return $this->applications->migrate(from: $from, to: $to);
 	}//end moveApplication()

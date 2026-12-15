@@ -55,6 +55,7 @@ class MovedJobState implements MovedJobStateInterface {
 	 *
 	 * @spec exclude Upgrade plumbing for moved job classes; no capability spec covers it.
 	 */
+	#[\Override]
 	public function carry(string $from, string $to): void {
 		$this->schedules->moveSchedule(from: $from, to: $to);
 		$this->runs->renameJobClass(from: $from, to: $to);

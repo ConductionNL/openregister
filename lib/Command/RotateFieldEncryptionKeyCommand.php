@@ -69,6 +69,7 @@ class RotateFieldEncryptionKeyCommand extends MagicTableCommand {
 	 *
 	 * @return void
 	 */
+	#[\Override]
 	protected function configure(): void {
 		$this->setName(name: 'openregister:encryption:rotate-key')
 			->setDescription(
@@ -86,6 +87,7 @@ class RotateFieldEncryptionKeyCommand extends MagicTableCommand {
 	 *
 	 * @return bool Always true.
 	 */
+	#[\Override]
 	protected function isReady(MagicTableRun $run): bool {
 		if ($run->input->getOption('new-key') === true && $run->isDryRun() === false) {
 			$run->output->writeln(sprintf('<info>Added field encryption key %s; it is now the active key.</info>', $this->keyRing->rotate()));
@@ -102,6 +104,7 @@ class RotateFieldEncryptionKeyCommand extends MagicTableCommand {
 	 *
 	 * @return bool
 	 */
+	#[\Override]
 	protected function applies(Schema $schema, MagicTableRun $run): bool {
 		return $schema->getEncryptedProperties() !== [];
 	}//end applies()
@@ -113,6 +116,7 @@ class RotateFieldEncryptionKeyCommand extends MagicTableCommand {
 	 *
 	 * @return void
 	 */
+	#[\Override]
 	protected function announce(MagicTableRun $run): void {
 		$label = 'the instance secret';
 		if ($this->keyRing->activeKeyId() !== '') {
@@ -130,6 +134,7 @@ class RotateFieldEncryptionKeyCommand extends MagicTableCommand {
 	 *
 	 * @return void
 	 */
+	#[\Override]
 	protected function workOn(MagicTableTarget $target, MagicTableRun $run): void {
 		foreach ($target->schema->getEncryptedProperties() as $property) {
 			$pass = new FieldEncryptionPass(target: $target, run: $run);
@@ -150,6 +155,7 @@ class RotateFieldEncryptionKeyCommand extends MagicTableCommand {
 	 *
 	 * @return int The exit code.
 	 */
+	#[\Override]
 	protected function finish(MagicTableRun $run): int {
 		$totals = [$run->tables, $run->scanned, $run->changed, $run->failed, $run->dryRunNote(words: ' (dry run — no writes performed)')];
 		$run->output->writeln(sprintf('<info>Done. Tables=%d scanned=%d rewrapped=%d failed=%d%s</info>', ...$totals));

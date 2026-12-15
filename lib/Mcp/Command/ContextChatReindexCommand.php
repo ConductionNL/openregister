@@ -93,6 +93,7 @@ class ContextChatReindexCommand extends Command {
 	 *
 	 * @return void
 	 */
+	#[\Override]
 	protected function configure(): void {
 		$this->setName(name: 'openregister:contextchat:reindex')
 			->setDescription(
@@ -113,6 +114,7 @@ class ContextChatReindexCommand extends Command {
 	 *
 	 * @spec openspec/specs/context-chat-provider/spec.md#requirement-getitemurl-and-initial-import-reuse-existing-openregister-infrastructure
 	 */
+	#[\Override]
 	protected function execute(InputInterface $input, OutputInterface $output): int {
 		// See the constructor: OCP\ContextChat is NC 32+. On an older server
 		// this command cannot run, and saying so is far better than the fatal

@@ -62,6 +62,7 @@ class Version1Date20250829120000 extends SimpleMigrationStep {
 	 *
 	 * @return void
 	 */
+	#[\Override]
 	public function preSchemaChange(IOutput $output, Closure $schemaClosure, array $options): void {
 		$this->cleanupDuplicateSlugs(output: $output, schema: $schemaClosure());
 	}//end preSchemaChange()
@@ -219,6 +220,7 @@ class Version1Date20250829120000 extends SimpleMigrationStep {
 	 *
 	 * @SuppressWarnings(PHPMD.CyclomaticComplexity) Database migration requires checking many column/index conditions
 	 */
+	#[\Override]
 	public function changeSchema(IOutput $output, Closure $schemaClosure, array $options): ?ISchemaWrapper {
 		/*
 		 * @var ISchemaWrapper $schema

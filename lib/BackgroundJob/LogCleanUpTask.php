@@ -151,6 +151,7 @@ class LogCleanUpTask extends TimedJob {
 	 *
 	 * @spec openspec/specs/retention-management/spec.md#requirement-the-hourly-log-cleanup-job-must-enforce-the-configured-search-trail-retention
 	 */
+	#[\Override]
 	protected function run($argument): void {
 		$this->clearAuditTrails();
 		$this->clearSearchTrails();

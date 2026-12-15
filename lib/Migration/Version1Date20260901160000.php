@@ -58,6 +58,7 @@ class Version1Date20260901160000 extends SimpleMigrationStep {
 	 *
 	 * @spec openspec/specs/flow-portal-task/spec.md#requirement-delivery-rides-the-portal-contribution-surface-and-nothing-else
 	 */
+	#[\Override]
 	public function changeSchema(IOutput $output, Closure $schemaClosure, array $options): ?ISchemaWrapper {
 		$schema = $schemaClosure();
 		if ($schema instanceof ISchemaWrapper === false || $schema->hasTable(self::TABLE) === true) {

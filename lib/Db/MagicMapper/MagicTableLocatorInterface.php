@@ -112,6 +112,7 @@ interface MagicTableLocatorInterface extends RegisterSchemaPairsInterface {
 	 *
 	 * @return array<array{registerId: int, schemaId: int}> Array of register/schema ID pairs
 	 */
+	#[\Override]
 	public function getAllRegisterSchemaPairs(): array;
 
 	/**

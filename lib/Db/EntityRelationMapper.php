@@ -155,6 +155,7 @@ class EntityRelationMapper extends QBMapper implements EntityRelationMapperInter
 	 *
 	 * @throws \OCP\AppFramework\Db\DoesNotExistException When $id does not resolve.
 	 */
+	#[\Override]
 	public function find(int $id): EntityRelation {
 		$qb = $this->db->getQueryBuilder();
 		$qb->select('*')
@@ -175,6 +176,7 @@ class EntityRelationMapper extends QBMapper implements EntityRelationMapperInter
 	 *
 	 * @return EntityRelation[] Array of entity relations.
 	 */
+	#[\Override]
 	public function findByFileId(int $fileId): array {
 		$qb = $this->db->getQueryBuilder();
 		$qb->select('*')
@@ -245,6 +247,7 @@ class EntityRelationMapper extends QBMapper implements EntityRelationMapperInter
 	 *
 	 * @return EntityRelation[] Array of entity relations.
 	 */
+	#[\Override]
 	public function findByEntityId(int $entityId): array {
 		$qb = $this->db->getQueryBuilder();
 		$qb->select('*')
@@ -263,6 +266,7 @@ class EntityRelationMapper extends QBMapper implements EntityRelationMapperInter
 	 *
 	 * @return array Array of entity data with type, value, and relation info.
 	 */
+	#[\Override]
 	public function findEntitiesForFile(int $fileId): array {
 		$qb = $this->selectFileEntities(fileId: $fileId);
 		$qb->orderBy('r.position_start', 'ASC');
@@ -284,6 +288,7 @@ class EntityRelationMapper extends QBMapper implements EntityRelationMapperInter
 	 *
 	 * @spec openspec/changes/archive/2026-12-05-redaction-release-safeguards/tasks.md#task-2.3
 	 */
+	#[\Override]
 	public function findDetectionsForReview(int $fileId): array {
 		$qb = $this->selectFileEntities(fileId: $fileId);
 		$qb->addSelect('r.redaction_decision')->orderBy('r.position_start', 'ASC');
@@ -318,6 +323,7 @@ class EntityRelationMapper extends QBMapper implements EntityRelationMapperInter
 	 *                                          entity_type, entity_value, category, bases (array|null),
 	 *                                          skip_anonymization (bool), anonymized (bool), anonymized_value (string|null)}`.
 	 */
+	#[\Override]
 	public function findAnonymisedEntitiesWithBasesForFile(int $fileId): array {
 		return array_map(
 			fn (array $row): array => $this->normaliseAnonymisedRow(row: $row),
@@ -425,6 +431,7 @@ class EntityRelationMapper extends QBMapper implements EntityRelationMapperInter
 	 *
 	 * @return array<string, array{id: int, type: string}> Map keyed by entity value.
 	 */
+	#[\Override]
 	public function findEntityIdsByValueForFile(int $fileId): array {
 		$qb = $this->db->getQueryBuilder();
 		$qb->selectDistinct(['e.id', 'e.type', 'e.value'])
@@ -479,6 +486,7 @@ class EntityRelationMapper extends QBMapper implements EntityRelationMapperInter
 	 *                                                                              One record per relation row across all given files (unordered;
 	 *                                                                              the caller imposes the ranking order).
 	 */
+	#[\Override]
 	public function findEntityIdsByValueForFiles(array $fileIds): array {
 		if ($fileIds === []) {
 			return [];
@@ -551,6 +559,7 @@ class EntityRelationMapper extends QBMapper implements EntityRelationMapperInter
 	 *
 	 * @return bool True when a row with exactly these five values exists.
 	 */
+	#[\Override]
 	public function existsForFileAtPosition(int $fileId, EntityMention $mention): bool {
 		$qb = $this->db->getQueryBuilder();
 		$qb->select('id')
@@ -640,6 +649,7 @@ class EntityRelationMapper extends QBMapper implements EntityRelationMapperInter
 	 * @throws \Throwable Any DB error is re-thrown verbatim so the caller's
 	 *                    transaction can roll back.
 	 */
+	#[\Override]
 	public function insertBatch(array $rows): array {
 		$inserted = [];
 		foreach ($rows as $row) {
@@ -757,6 +767,7 @@ class EntityRelationMapper extends QBMapper implements EntityRelationMapperInter
 	 *
 	 * @return int Number of relation rows marked anonymized.
 	 */
+	#[\Override]
 	public function markAsAnonymizedWithPlaceholders(
 		int $fileId,
 		array $placeholders,
@@ -808,6 +819,7 @@ class EntityRelationMapper extends QBMapper implements EntityRelationMapperInter
 	 *
 	 * @spec openspec/specs/entity-relation-grondslagen/spec.md#requirement-the-placeholder-carries-the-exception-ground-where-it-applies-req-pis-011
 	 */
+	#[\Override]
 	public function findEntitiesForAnonymization(int $fileId): array {
 		$qb = $this->selectFileEntities(fileId: $fileId);
 		$qb->addSelect('r.bases', 'r.policy_match');
@@ -853,6 +865,7 @@ class EntityRelationMapper extends QBMapper implements EntityRelationMapperInter
 	 *
 	 * @return array<int, string> Distinct entity values for skipped relations.
 	 */
+	#[\Override]
 	public function findSkippedEntityValuesForFile(int $fileId): array {
 		$qb = $this->db->getQueryBuilder();
 		$qb->selectDistinct('e.value')
@@ -909,6 +922,7 @@ class EntityRelationMapper extends QBMapper implements EntityRelationMapperInter
 	 *
 	 * @throws InvalidArgumentException When neither an edit nor a relation and fields is given.
 	 */
+	#[\Override]
 	public function updateDecisionMetadata(
 		DecisionMetadataEdit|EntityRelationInterface|null $edit = null,
 		array|null $fields = null,
@@ -1489,6 +1503,7 @@ class EntityRelationMapper extends QBMapper implements EntityRelationMapperInter
 	 * @SuppressWarnings(PHPMD.BooleanArgumentFlag) The default keeps every unguarded caller unchanged; the guard is one
 	 * extra statement, not a second behaviour.
 	 */
+	#[\Override]
 	public function linkDecision(
 		EntityRelationInterface $relation,
 		string $decisionUuid,

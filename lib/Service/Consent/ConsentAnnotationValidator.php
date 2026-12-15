@@ -62,6 +62,7 @@ final class ConsentAnnotationValidator implements ConsentAnnotationValidatorInte
 	 *
 	 * @spec openspec/specs/consent-evidence-envelope/spec.md
 	 */
+	#[\Override]
 	public function validate(array $schema): array {
 		$properties = ($schema['properties'] ?? []);
 		if (is_array($properties) === false) {

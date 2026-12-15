@@ -52,6 +52,7 @@ class XwikiLinkMapper extends QBMapper implements XwikiLinkMapperInterface {
 	 *
 	 * @return XwikiLink|null The link or null if not found.
 	 */
+	#[\Override]
 	public function findByObjectAndPage(string $objectUuid, string $pageReference): ?XwikiLink {
 		$link = $this->findObjectLink(objectUuid: $objectUuid, key: new LinkColumn(name: 'page_reference', value: $pageReference));
 		if ($link instanceof XwikiLink) {
@@ -72,6 +73,7 @@ class XwikiLinkMapper extends QBMapper implements XwikiLinkMapperInterface {
 	 *
 	 * @return int Number of deleted rows.
 	 */
+	#[\Override]
 	public function deleteByObjectAndPage(string $objectUuid, string $pageReference): int {
 		return $this->deleteObjectLinks(objectUuid: $objectUuid, key: new LinkColumn(name: 'page_reference', value: $pageReference));
 	}//end deleteByObjectAndPage()

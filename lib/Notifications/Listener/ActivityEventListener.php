@@ -84,6 +84,7 @@ class ActivityEventListener implements IEventListener {
 	 *
 	 * @spec openspec/specs/event-driven-architecture/spec.md#requirement-event-listener-isolation-must-prevent-cascading-failures
 	 */
+	#[\Override]
 	public function handle(Event $event): void {
 		if ($event instanceof ObjectUpdatedEvent) {
 			$this->activityService->publishObjectUpdated(

@@ -106,6 +106,7 @@ class ConfigurationFlowTransfer implements ConfigurationFlowTransferInterface {
 	 *
 	 * @spec openspec/specs/data-import-export/spec.md
 	 */
+	#[\Override]
 	public function exportFlows(array $flowUuids): array {
 		$flows = [];
 		foreach ($flowUuids as $flowUuid) {
@@ -165,6 +166,7 @@ class ConfigurationFlowTransfer implements ConfigurationFlowTransferInterface {
 	 *
 	 * @spec openspec/specs/data-import-export/spec.md
 	 */
+	#[\Override]
 	public function importFlow(array $data, ?string $owner = null, ?string $organisation = null, bool $force = false): ?Flow {
 		$uuid = $this->importedUuid(data: $data);
 		if ($uuid === null) {

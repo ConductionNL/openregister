@@ -79,6 +79,7 @@ class Version1Date20260901120000 extends SimpleMigrationStep {
 	 *
 	 * @spec openspec/specs/flow-parallel-streams/spec.md#requirement-a-firing-must-exclusively-claim-every-place-it-touches
 	 */
+	#[\Override]
 	public function changeSchema(IOutput $output, Closure $schemaClosure, array $options): ?ISchemaWrapper {
 		/*
 		 * @var ISchemaWrapper $schema
@@ -196,6 +197,7 @@ class Version1Date20260901120000 extends SimpleMigrationStep {
 	 *
 	 * @spec openspec/specs/flow-parallel-streams/spec.md#requirement-independent-branches-of-one-run-must-advance-independently
 	 */
+	#[\Override]
 	public function postSchemaChange(IOutput $output, Closure $schemaClosure, array $options): void {
 		$now = new DateTime();
 		$runsSeeded = 0;

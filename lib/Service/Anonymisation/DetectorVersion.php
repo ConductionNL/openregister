@@ -147,6 +147,7 @@ final class DetectorVersion implements JsonSerializable {
 	 *
 	 * @spec openspec/changes/anonymisation-discloses-itself/specs/anonymisation-disclosure/spec.md#requirement-every-detection-backend-reports-what-it-is-built-from-req-adi-001
 	 */
+	#[\Override]
 	public function jsonSerialize(): array {
 		return [
 			'engine' => $this->engine,

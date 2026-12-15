@@ -95,6 +95,7 @@ class RequestMetricsRecorder implements RequestMetricsInterface {
 	 *
 	 * @spec openspec/specs/production-observability/spec.md
 	 */
+	#[\Override]
 	public function record(string $method, string $route, int $status, ?int $durationMs): void {
 		if ($this->apcu->available() === false) {
 			return;
@@ -122,6 +123,7 @@ class RequestMetricsRecorder implements RequestMetricsInterface {
 	 *
 	 * @spec openspec/specs/production-observability/spec.md
 	 */
+	#[\Override]
 	public function recordError(string $type): void {
 		$this->apcu->increment(key: self::PREFIX.'e|'.self::clean(value: $type), amount: 1);
 	}//end recordError()
@@ -137,6 +139,7 @@ class RequestMetricsRecorder implements RequestMetricsInterface {
 	 *
 	 * @spec openspec/specs/production-observability/spec.md#requirement-performance-baseline-metrics
 	 */
+	#[\Override]
 	public function recordCacheLookup(string $cache, bool $hit, int $count=1): void {
 		$outcome = 'miss';
 		if ($hit === true) {
@@ -179,6 +182,7 @@ class RequestMetricsRecorder implements RequestMetricsInterface {
 	 *
 	 * @spec openspec/specs/production-observability/spec.md
 	 */
+	#[\Override]
 	public function flushIfDue(): int {
 		if ($this->apcu->claim(key: self::FLUSH_MARKER, ttl: self::FLUSH_INTERVAL) === false) {
 			return 0;

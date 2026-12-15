@@ -137,6 +137,7 @@ class PdfImageBurner implements PdfPageImagesInterface {
 	 *
 	 * @spec openspec/specs/image-anonymisation/spec.md#requirement-a-born-digital-pdfs-embedded-images-reach-the-detectors-req-ais-005
 	 */
+	#[\Override]
 	public function pageImages(string $bytes, string $fileName): array {
 		$pdf = $this->load(bytes: $bytes, fileName: $fileName);
 		$images = [];

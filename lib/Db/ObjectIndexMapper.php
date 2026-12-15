@@ -155,6 +155,7 @@ class ObjectIndexMapper implements ObjectIndexInvalidatorInterface {
 	 *
 	 * @return void
 	 */
+	#[\Override]
 	public function markIncomplete(string $reason): void {
 		try {
 			$this->appConfig->setValueString('openregister', self::COMPLETE_KEY, '0');

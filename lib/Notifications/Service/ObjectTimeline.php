@@ -60,6 +60,7 @@ final class ObjectTimeline implements ObjectTimelineInterface {
 	 *
 	 * @spec openspec/changes/timeline-entry-visibility/specs/object-interactions/spec.md
 	 */
+	#[\Override]
 	public function normalise(?string $value): string {
 		return $this->visibility->normalise(value: $value);
 	}//end normalise()
@@ -73,6 +74,7 @@ final class ObjectTimeline implements ObjectTimelineInterface {
 	 *
 	 * @spec openspec/changes/timeline-entry-visibility/specs/object-interactions/spec.md
 	 */
+	#[\Override]
 	public function mayManage(?ObjectEntity $object): bool {
 		return $this->visibility->mayManage(object: $object);
 	}//end mayManage()
@@ -87,6 +89,7 @@ final class ObjectTimeline implements ObjectTimelineInterface {
 	 *
 	 * @spec openspec/changes/timeline-entry-visibility/specs/integration-activity/spec.md
 	 */
+	#[\Override]
 	public function effectiveFilter(?ObjectEntity $object, ?string $requested): ?string {
 		return $this->visibility->effectiveFilter(object: $object, requested: $requested);
 	}//end effectiveFilter()
@@ -101,6 +104,7 @@ final class ObjectTimeline implements ObjectTimelineInterface {
 	 *
 	 * @spec openspec/changes/timeline-entry-visibility/specs/integration-activity/spec.md
 	 */
+	#[\Override]
 	public function filterRows(array $rows, ?string $filter): array {
 		return $this->visibility->filterRows(rows: $rows, filter: $filter);
 	}//end filterRows()
@@ -114,6 +118,7 @@ final class ObjectTimeline implements ObjectTimelineInterface {
 	 *
 	 * @spec openspec/changes/timeline-entry-visibility/specs/integration-activity/spec.md
 	 */
+	#[\Override]
 	public function isTimelineIntegration(string $integrationId): bool {
 		return $this->visibility->isTimelineIntegration(integrationId: $integrationId);
 	}//end isTimelineIntegration()
@@ -128,6 +133,7 @@ final class ObjectTimeline implements ObjectTimelineInterface {
 	 *
 	 * @spec openspec/specs/public-access-links/spec.md#requirement-a-link-never-sees-past-the-objects-own-rules-req-abl-004
 	 */
+	#[\Override]
 	public function publicEntries(ObjectEntity $object, int $limit=50): array {
 		return $this->publicTimeline()->forObject(object: $object, limit: $limit);
 	}//end publicEntries()

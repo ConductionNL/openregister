@@ -95,6 +95,7 @@ class AnnotationNotificationDispatchJob extends ActorForwardedJob {
 	 *
 	 * @spec openspec/specs/event-driven-architecture/spec.md
 	 */
+	#[\Override]
 	protected function runDeferred(DeferredListenerContext $context): void {
 		foreach ($this->liveEntries(context: $context, resolver: $this->resolver) as $entry => $object) {
 			$this->dispatchSafely(entry: $entry, object: $object);

@@ -59,6 +59,7 @@ class Version1Date20260828120000 extends TargetedMigrationStep {
 	 *
 	 * @spec openspec/specs/flow-object-attribution/spec.md
 	 */
+	#[\Override]
 	protected function changeTargetedSchema(IOutput $output, Closure $schemaClosure, array $options): ?ISchemaWrapper {
 		/*
 		 * @var ISchemaWrapper $schema

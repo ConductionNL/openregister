@@ -69,6 +69,7 @@ class FlowEngineRegistrationListener implements IEventListener {
 	 *     the call in a seam class would relocate the identical static call
 	 *     rather than remove it. Mirrors ScriptManifestLoader::addEntryScripts().
 	 */
+	#[\Override]
 	public function handle(Event $event): void {
 		if ($event instanceof RegisterEntitiesEvent) {
 			$event->registerEntity($this->container->get(RegisterObjectEntityInterface::ENTITY_ID));

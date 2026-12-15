@@ -161,6 +161,7 @@ class ReadHistoryService implements ReadHistoryInterface, ProcessingReadsInterfa
 	 * @spec openspec/specs/audit-trail-immutable/spec.md#requirement-every-user-facing-read-of-an-object-is-logged-as-a-read
 	 * @spec openspec/specs/audit-trail-immutable/spec.md#requirement-a-read-entry-names-the-access-rule-that-let-the-reader-see-the-object
 	 */
+	#[\Override]
 	public function registerAuditRead(ObjectEntity $object, bool $audit = true): ?AuditTrail {
 		if ($audit === false || $this->isAuditTrailEnabled() === false) {
 			return null;
@@ -193,6 +194,7 @@ class ReadHistoryService implements ReadHistoryInterface, ProcessingReadsInterfa
 	 *
 	 * @spec openspec/specs/avg-verwerkingsregister/spec.md#requirement-reads-of-personal-data-are-registered-through-the-one-read-registration
 	 */
+	#[\Override]
 	public function registerProcessingRead(ObjectEntity $object, string $action = self::READ_ACTION): void {
 		try {
 			$service = $this->container->get(ProcessingReadLogInterface::class);
@@ -259,6 +261,7 @@ class ReadHistoryService implements ReadHistoryInterface, ProcessingReadsInterfa
 	 *
 	 * @spec openspec/specs/avg-verwerkingsregister/spec.md#requirement-reads-of-personal-data-are-registered-through-the-one-read-registration
 	 */
+	#[\Override]
 	public function registerQueriedRead(array $objects, array $query): void {
 		$this->registerListRead(objects: $objects, read: new ProcessingListRead(query: $query));
 	}//end registerQueriedRead()
@@ -385,6 +388,7 @@ class ReadHistoryService implements ReadHistoryInterface, ProcessingReadsInterfa
 	 * @spec openspec/specs/object-interactions/spec.md#requirement-the-recent-lens-says-why-it-is-empty
 	 * @spec openspec/specs/object-interactions/spec.md#requirement-recently-opened-is-read-from-the-audit-trail
 	 */
+	#[\Override]
 	public function resolveRecentLens(?string $userId): array {
 		if ($userId === null || $userId === '') {
 			return ['available' => false, 'reason' => self::REASON_ANONYMOUS, 'views' => []];

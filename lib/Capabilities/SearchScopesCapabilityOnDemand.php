@@ -60,6 +60,7 @@ final class SearchScopesCapabilityOnDemand implements ICapability, IInitialState
 	 *
 	 * @spec openspec/specs/unified-search-provider/spec.md#requirement-the-provider-accepts-scopes-and-advertises-them
 	 */
+	#[\Override]
 	public function getCapabilities(): array {
 		return $this->container->get(SearchScopesCapability::class)->getCapabilities();
 	}//end getCapabilities()

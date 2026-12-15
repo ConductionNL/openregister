@@ -99,6 +99,7 @@ class SchemaOrgImporter implements SchemaDialectImporter {
 	 *
 	 * @return string The dialect key.
 	 */
+	#[\Override]
 	public function dialect(): string {
 		return DialectDetector::DIALECT_SCHEMA_ORG;
 	}//end dialect()
@@ -110,6 +111,7 @@ class SchemaOrgImporter implements SchemaDialectImporter {
 	 *
 	 * @return string The snapshot version.
 	 */
+	#[\Override]
 	public function snapshotVersion(): string {
 		return $this->snapshot->version();
 	}//end snapshotVersion()
@@ -123,6 +125,7 @@ class SchemaOrgImporter implements SchemaDialectImporter {
 	 *
 	 * @spec openspec/specs/schema-import/spec.md
 	 */
+	#[\Override]
 	public function discover(string $query): array {
 		$version = $this->snapshot->version();
 		$results = [];
@@ -170,6 +173,7 @@ class SchemaOrgImporter implements SchemaDialectImporter {
 	 *
 	 * @SuppressWarnings(PHPMD.StaticAccess) SchemaImportException is built through its named constructor.
 	 */
+	#[\Override]
 	public function import(string $reference, ImportOptions $options): ImportedSchema {
 		$class = $this->snapshot->findClass($reference);
 		if ($class === null) {

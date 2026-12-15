@@ -71,6 +71,7 @@ class SubjectExportJob extends QueuedJob {
 	 *
 	 * @spec openspec/specs/gdpr-data-subject-rights/spec.md
 	 */
+	#[\Override]
 	protected function run($argument): void {
 		$uuid = self::exportUuidOf(argument: $argument);
 		if ($uuid === '') {

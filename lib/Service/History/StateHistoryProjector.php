@@ -77,6 +77,7 @@ class StateHistoryProjector implements StateHistoryProjectorInterface, StateHist
 	 *
 	 * @spec openspec/changes/search-over-history-and-an-administered-dictionary/specs/zoeken-filteren/spec.md
 	 */
+	#[\Override]
 	public function record(ObjectTransitionedEvent $move, ?Schema $schema, DateTime $stampedAt): bool {
 		$property = $this->declaredProperty(schema: $schema);
 		if ($property === null) {
@@ -117,6 +118,7 @@ class StateHistoryProjector implements StateHistoryProjectorInterface, StateHist
 	 *
 	 * @spec openspec/changes/search-over-history-and-an-administered-dictionary/specs/zoeken-filteren/spec.md
 	 */
+	#[\Override]
 	public function projectedProperties(): array {
 		try {
 			$schemas = $this->schemaMapper->findAll();

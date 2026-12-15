@@ -94,6 +94,7 @@ class RevealFlusher implements RevealFlusherInterface {
 	 *
 	 * @spec openspec/changes/archive/2026-12-05-sensitive-field-reveal-audit/specs/row-field-level-security/spec.md
 	 */
+	#[\Override]
 	public function flush(): int {
 		$collector = $this->recording->reveals;
 		if ($collector === null) {

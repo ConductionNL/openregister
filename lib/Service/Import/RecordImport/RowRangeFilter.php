@@ -58,6 +58,7 @@ final class RowRangeFilter implements IReadFilter {
 	 *
 	 * @spec openspec/specs/widget-record-import/spec.md
 	 */
+	#[\Override]
 	public function readCell(string $columnAddress, int $row, string $worksheetName = ''): bool {
 		return $row >= $this->first && $row <= $this->last;
 	}//end readCell()

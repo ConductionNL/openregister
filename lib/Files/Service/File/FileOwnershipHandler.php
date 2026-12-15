@@ -87,6 +87,7 @@ class FileOwnershipHandler implements FileOwnershipHandlerInterface {
 	 * @spec openspec/specs/file-actions/spec.md
 	 * @spec openspec/specs/file-actions/spec.md
 	 */
+	#[\Override]
 	public function getUser(): IUser {
 		$openRegisterUser = $this->userManager->get(self::APP_USER);
 
@@ -164,6 +165,7 @@ class FileOwnershipHandler implements FileOwnershipHandlerInterface {
 	 * @psalm-return   IUser|null
 	 * @phpstan-return IUser|null
 	 */
+	#[\Override]
 	public function getCurrentUser(): ?IUser {
 		return $this->userSession->getUser();
 	}//end getCurrentUser()
@@ -190,6 +192,7 @@ class FileOwnershipHandler implements FileOwnershipHandlerInterface {
 	 *
 	 * @spec openspec/specs/file-actions/spec.md
 	 */
+	#[\Override]
 	public function transferFileOwnershipIfNeeded(File $file, ?FileSharingHandlerInterface $fileSharingHandler = null): void {
 		$transfer = new OwnershipTransferRun(node: $file, noun: 'file');
 		$transfer->sharing = $fileSharingHandler;
@@ -232,6 +235,7 @@ class FileOwnershipHandler implements FileOwnershipHandlerInterface {
 	 *
 	 * @spec openspec/specs/file-actions/spec.md
 	 */
+	#[\Override]
 	public function transferFolderOwnershipIfNeeded(Node $folder, ?FileSharingHandlerInterface $fileSharingHandler = null): void {
 		$transfer = new OwnershipTransferRun(node: $folder, noun: 'folder');
 		$transfer->sharing = $fileSharingHandler;

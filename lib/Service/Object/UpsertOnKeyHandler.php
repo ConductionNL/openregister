@@ -90,6 +90,7 @@ class UpsertOnKeyHandler implements UpsertOnKeyHandlerInterface {
 	 *
 	 * @spec openspec/specs/objects-crud/spec.md
 	 */
+	#[\Override]
 	public function upsert(UpsertOnKeyRequest $request, callable $save): array {
 		return $this->upsertLocked(request: $request, save: $save);
 	}//end upsert()

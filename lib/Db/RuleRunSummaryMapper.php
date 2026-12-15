@@ -103,6 +103,7 @@ class RuleRunSummaryMapper extends QBMapper implements RuleRunSummaryMapperInter
 	 *
 	 * @spec openspec/specs/flow-engine/spec.md
 	 */
+	#[\Override]
 	public function findBySchema(string $schemaSlug): array {
 		$qb = $this->db->getQueryBuilder();
 		$qb->select('*')
@@ -138,6 +139,7 @@ class RuleRunSummaryMapper extends QBMapper implements RuleRunSummaryMapperInter
 	 *
 	 * @spec openspec/specs/operations-console/spec.md#requirement-every-background-run-is-listed-with-its-outcome-req-aoc-001
 	 */
+	#[\Override]
 	public function findHoldingAnError(int $limit = 50): array {
 		$qb = $this->db->getQueryBuilder();
 		$qb->select('*')
@@ -176,6 +178,7 @@ class RuleRunSummaryMapper extends QBMapper implements RuleRunSummaryMapperInter
 	 *
 	 * @spec openspec/specs/flow-engine/spec.md
 	 */
+	#[\Override]
 	public function record(RuleRun $run, RuleEvaluation $evaluation): RuleRunSummary {
 		return $this->recordOnto(known: $this->findByRule(ruleId: (string)$run->getRuleId()), run: $run, evaluation: $evaluation);
 

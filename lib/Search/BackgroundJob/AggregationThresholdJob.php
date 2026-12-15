@@ -85,6 +85,7 @@ class AggregationThresholdJob extends QueuedJob {
 	 *
 	 * @spec openspec/specs/event-driven-architecture/spec.md
 	 */
+	#[\Override]
 	protected function run($argument): void {
 		$this->forwarded->runForwarded(
 			argument: $argument,

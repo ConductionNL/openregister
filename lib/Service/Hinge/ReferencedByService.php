@@ -90,6 +90,7 @@ class ReferencedByService implements ReferencedByServiceInterface {
 	 *
 	 * @spec openspec/specs/linked-entity-types/spec.md
 	 */
+	#[\Override]
 	public function getReferencingGroups(ObjectEntity $object, array $query = [], bool $_rbac = true): array {
 		$page = new ReferencedByPage(
 			targetUuid: (string)$object->getUuid(),

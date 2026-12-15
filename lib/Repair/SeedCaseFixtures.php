@@ -157,6 +157,7 @@ class SeedCaseFixtures implements IRepairStep {
 	 *
 	 * @spec openspec/specs/flow-cases/spec.md#requirement-the-case-is-the-openregister-object
 	 */
+	#[\Override]
 	public function getName(): string {
 		return 'Seed the case-plan fixtures (flow-cmmn-case-semantics)';
 	}//end getName()
@@ -170,6 +171,7 @@ class SeedCaseFixtures implements IRepairStep {
 	 *
 	 * @spec openspec/specs/flow-cases/spec.md#requirement-the-case-is-the-openregister-object
 	 */
+	#[\Override]
 	public function run(IOutput $output): void {
 		if ($this->appConfig->getValueBool('openregister', self::FLAG, false) === false) {
 			$output->info('Case-plan fixtures: skipped (openregister/' . self::FLAG . ' is not enabled).');

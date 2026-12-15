@@ -77,6 +77,7 @@ class Version1Date20261121190000 extends TargetedMigrationStep {
 	 * @SuppressWarnings(PHPMD.UnusedFormalParameter) The signature is Nextcloud's.
 	 * @spec openspec/specs/integration-email/spec.md
 	 */
+	#[\Override]
 	protected function changeTargetedSchema(IOutput $output, Closure $schemaClosure, array $options): ?ISchemaWrapper {
 		$schema = $schemaClosure();
 		if ($schema->hasTable('openregister_email_links') === false) {
@@ -111,6 +112,7 @@ class Version1Date20261121190000 extends TargetedMigrationStep {
 	 * @SuppressWarnings(PHPMD.UnusedFormalParameter) The signature is Nextcloud's.
 	 * @spec openspec/specs/integration-email/spec.md
 	 */
+	#[\Override]
 	protected function afterTargetedSchemaChange(IOutput $output, Closure $schemaClosure, array $options): void {
 		$this->jobList->add(BackfillEmailLinkMessageIdJob::class);
 	}//end afterTargetedSchemaChange()

@@ -119,6 +119,7 @@ class DraftExpiry implements DraftExpiryInterface {
 	 *
 	 * @spec openspec/specs/form-destination/spec.md#requirement-one-background-job-must-remove-drafts-past-their-schemas-lifetime
 	 */
+	#[\Override]
 	public function sweep(DateTimeImmutable $now): array {
 		return $this->walk(now: $now, budget: self::MAX_REMOVALS);
 	}//end sweep()
@@ -142,6 +143,7 @@ class DraftExpiry implements DraftExpiryInterface {
 	 *
 	 * @spec openspec/specs/form-destination/spec.md#requirement-an-administrator-must-be-able-to-see-what-the-draft-cleanup-would-remove
 	 */
+	#[\Override]
 	public function preview(DateTimeImmutable $now): array {
 		return $this->walk(now: $now, budget: 0);
 	}//end preview()

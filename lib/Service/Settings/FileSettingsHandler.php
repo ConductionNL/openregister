@@ -271,6 +271,7 @@ class FileSettingsHandler implements
 	 *
 	 * @spec openspec/changes/retrofit-2026-05-25-bw-svc-mid1/tasks.md#task-1
 	 */
+	#[\Override]
 	public function getFileSettingsOnly(): array {
 		try {
 			$fileConfig = $this->appConfig->getValueString(AppIdentity::APP_ID, 'fileManagement', '');
@@ -367,6 +368,7 @@ class FileSettingsHandler implements
 	 *
 	 * @spec openspec/changes/archive/2026-12-05-large-file-handling/tasks.md#task-2-3
 	 */
+	#[\Override]
 	public function uploadSettings(): array {
 		$settings = json_decode($this->appConfig->getValueString(AppIdentity::APP_ID, 'fileManagement', ''), true);
 		if (is_array($settings) === false) {
@@ -661,6 +663,7 @@ class FileSettingsHandler implements
 	 *
 	 * @spec openspec/changes/anonymisation-discloses-itself/specs/anonymisation-disclosure/spec.md#requirement-the-confidence-threshold-is-an-organisation-setting-req-adi-007
 	 */
+	#[\Override]
 	public function confidenceThreshold(): float {
 		$stored = $this->appConfig->getValueString(AppIdentity::APP_ID, 'fileManagement', '');
 		$settings = json_decode($stored, true);
@@ -742,6 +745,7 @@ class FileSettingsHandler implements
 	 *
 	 * @spec openspec/changes/archive/2026-12-05-redaction-release-safeguards/tasks.md#task-2.3
 	 */
+	#[\Override]
 	public function requireReview(): bool {
 		return (($this->storedAnonymisation()[self::REQUIRE_REVIEW_KEY] ?? false) === true);
 	}//end requireReview()
@@ -754,6 +758,7 @@ class FileSettingsHandler implements
 	 *
 	 * @spec openspec/changes/archive/2026-12-05-redaction-release-safeguards/tasks.md#task-2.3
 	 */
+	#[\Override]
 	public function fourEyes(): bool {
 		return (($this->storedAnonymisation()[self::FOUR_EYES_KEY] ?? false) === true);
 	}//end fourEyes()
@@ -767,6 +772,7 @@ class FileSettingsHandler implements
 	 *
 	 * @spec openspec/specs/redaction-output-guarantee/spec.md#requirement-the-unredacted-originals-custody-is-stated-and-its-deletion-scheduled-req-rrs-005
 	 */
+	#[\Override]
 	public function originalRetention(): string {
 		return self::normaliseRetention(value: ($this->storedAnonymisation()[self::ORIGINAL_RETENTION_KEY] ?? null));
 	}//end originalRetention()
@@ -795,6 +801,7 @@ class FileSettingsHandler implements
 	 *
 	 * @spec openspec/changes/archive/2026-12-05-detection-knows-the-person/tasks.md#task-1-1
 	 */
+	#[\Override]
 	public function capacityPolicy(): CapacityPolicy {
 		return CapacityPolicy::fromStored(stored: $this->storedAnonymisation()['capacityPolicy'] ?? null);
 	}//end capacityPolicy()
@@ -806,6 +813,7 @@ class FileSettingsHandler implements
 	 *
 	 * @spec openspec/changes/archive/2026-12-05-detection-knows-the-person/tasks.md#task-1-1
 	 */
+	#[\Override]
 	public function officialsSource(): ?array {
 		return OfficialsSource::normalise(value: $this->storedAnonymisation()['officialsSource'] ?? null);
 	}//end officialsSource()
@@ -817,6 +825,7 @@ class FileSettingsHandler implements
 	 *
 	 * @spec openspec/changes/archive/2026-12-05-detection-knows-the-person/tasks.md#task-3.1
 	 */
+	#[\Override]
 	public function personRegister(): ?array {
 		return PersonRegisterSource::personRegister(value: $this->storedAnonymisation()['personRegister'] ?? null);
 	}//end personRegister()
@@ -828,6 +837,7 @@ class FileSettingsHandler implements
 	 *
 	 * @spec openspec/changes/archive/2026-12-05-detection-knows-the-person/tasks.md#task-3.1
 	 */
+	#[\Override]
 	public function personRegisterBoost(): float {
 		return PersonRegisterSource::boost(value: $this->storedAnonymisation()['personRegisterBoost'] ?? null);
 	}//end personRegisterBoost()
@@ -839,6 +849,7 @@ class FileSettingsHandler implements
 	 *
 	 * @spec openspec/changes/archive/2026-12-05-detection-knows-the-person/tasks.md#task-3.1
 	 */
+	#[\Override]
 	public function placeRegister(): ?array {
 		return PersonRegisterSource::placeRegister(value: $this->storedAnonymisation()['placeRegister'] ?? null);
 	}//end placeRegister()
@@ -942,6 +953,7 @@ class FileSettingsHandler implements
 	 *
 	 * @spec openspec/specs/entity-relation-grondslagen/spec.md#requirement-a-detection-may-be-masked-in-part-with-the-form-set-per-entity-type-req-pis-010
 	 */
+	#[\Override]
 	public function maskForms(): array {
 		$settings = json_decode($this->appConfig->getValueString(AppIdentity::APP_ID, 'fileManagement', ''), true);
 		$stored = ($settings[self::ANONYMISATION_KEY][self::MASK_FORMS_KEY] ?? null);
@@ -1078,6 +1090,7 @@ class FileSettingsHandler implements
 	 *
 	 * @spec exclude credential plumbing for the external OpenAnonymiser transport
 	 */
+	#[\Override]
 	public function getOpenAnonymiserPassword(): string {
 		return $this->appConfig->getValueString(AppIdentity::APP_ID, self::OPENANONYMISER_CREDENTIAL_FIELD, '');
 	}//end getOpenAnonymiserPassword()

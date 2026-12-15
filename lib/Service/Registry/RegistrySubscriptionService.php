@@ -120,6 +120,7 @@ class RegistrySubscriptionService implements RegistrySubscriptionLifecycleInterf
 	 *
 	 * @spec openspec/changes/registry-subscriptions/specs/registry-subscriptions/spec.md#requirement-an-object-carries-a-subscription-state-a-user-can-request-or-end
 	 */
+	#[\Override]
 	public function requestSubscription(ObjectEntity $object, Schema $schema): RegistrySubscription {
 		$annotation = $this->annotationFor(schema: $schema);
 		if ($annotation === null) {
@@ -214,6 +215,7 @@ class RegistrySubscriptionService implements RegistrySubscriptionLifecycleInterf
 	 *
 	 * @spec openspec/changes/registry-subscriptions/specs/registry-subscriptions/spec.md#requirement-an-object-carries-a-subscription-state-a-user-can-request-or-end
 	 */
+	#[\Override]
 	public function endSubscription(ObjectEntity $object): RegistrySubscription {
 		$uuid = (string)$object->getUuid();
 		$row = $this->subscriptionMapper->findForObject(objectUuid: $uuid);
@@ -255,6 +257,7 @@ class RegistrySubscriptionService implements RegistrySubscriptionLifecycleInterf
 	 *
 	 * @spec openspec/changes/registry-subscriptions/specs/registry-subscriptions/spec.md#requirement-an-inbound-registry-update-writes-owned-properties-only
 	 */
+	#[\Override]
 	public function applyInboundUpdate(InboundUpdate $update): array {
 		$rows = $this->subscriptionMapper->findLiveByIdentity(
 			registry: $update->identity->registry,

@@ -48,6 +48,7 @@ class PollLinkMapper extends QBMapper implements PollLinkMapperInterface {
 	 *
 	 * @return PollLink|null The link or null if not found.
 	 */
+	#[\Override]
 	public function findByObjectAndPoll(string $objectUuid, int $pollId): ?PollLink {
 		$link = $this->findObjectLink(objectUuid: $objectUuid, key: new LinkColumn(name: 'poll_id', value: $pollId));
 		if ($link instanceof PollLink) {
@@ -68,6 +69,7 @@ class PollLinkMapper extends QBMapper implements PollLinkMapperInterface {
 	 *
 	 * @return int Number of deleted rows.
 	 */
+	#[\Override]
 	public function deleteByObjectAndPoll(string $objectUuid, int $pollId): int {
 		return $this->deleteObjectLinks(objectUuid: $objectUuid, key: new LinkColumn(name: 'poll_id', value: $pollId));
 	}//end deleteByObjectAndPoll()

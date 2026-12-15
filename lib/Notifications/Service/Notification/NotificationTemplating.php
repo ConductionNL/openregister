@@ -106,6 +106,7 @@ class NotificationTemplating implements NotificationTemplatingInterface {
 	 * @spec openspec/specs/flow-messaging-nodes/spec.md#requirement-flows-send-through-the-notification-subsystem-never-beside-it
 	 * @spec openspec/changes/notification-links-in-releases-and-case-insensitive-order/specs/notificatie-engine/spec.md#requirement-a-translatable-value-must-fill-its-placeholder
 	 */
+	#[\Override]
 	public function render(string $template, PlaceholderValues $values): string {
 		return preg_replace_callback(
 			self::PLACEHOLDER,

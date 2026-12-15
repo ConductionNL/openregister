@@ -85,6 +85,7 @@ class DraftFinder implements ObjectDraftsInterface {
 	 *
 	 * @spec openspec/specs/content-versioning/spec.md#requirement-objects-must-support-a-draftpublished-lifecycle
 	 */
+	#[\Override]
 	public function draftVersionsOf(string $objectUuid): array {
 		return $this->versionRows()->findForObject(objectUuid: $objectUuid);
 	}//end draftVersionsOf()
@@ -102,6 +103,7 @@ class DraftFinder implements ObjectDraftsInterface {
 	 *
 	 * @spec openspec/specs/content-versioning/spec.md#requirement-objects-must-support-a-draftpublished-lifecycle
 	 */
+	#[\Override]
 	public function createDraftVersion(ObjectEntity $object, string $key, string $name, array $changes, string $actor): DraftVersion {
 		return $this->draftService()->create(object: $object, new: new NewDraft(key: $key, name: $name, changes: $changes, actor: $actor));
 	}//end createDraftVersion()
@@ -116,6 +118,7 @@ class DraftFinder implements ObjectDraftsInterface {
 	 *
 	 * @spec openspec/specs/content-versioning/spec.md#requirement-objects-must-support-a-draftpublished-lifecycle
 	 */
+	#[\Override]
 	public function mergedDraftVersion(ObjectEntity $object, DraftVersion $draft): array {
 		return $this->draftService()->merged(object: $object, draft: $draft);
 	}//end mergedDraftVersion()
@@ -129,6 +132,7 @@ class DraftFinder implements ObjectDraftsInterface {
 	 *
 	 * @spec openspec/specs/content-versioning/spec.md#requirement-objects-must-support-a-draftpublished-lifecycle
 	 */
+	#[\Override]
 	public function deleteDraftVersion(DraftVersion $draft): void {
 		$this->versionRows()->delete($draft);
 	}//end deleteDraftVersion()

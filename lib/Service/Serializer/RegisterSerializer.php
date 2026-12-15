@@ -107,6 +107,7 @@ final class RegisterSerializer implements RegisterSerializerInterface {
 	 *
 	 * @spec openspec/specs/register-service-extensions/spec.md
 	 */
+	#[\Override]
 	public function serializePage(array $registers, RegisterListExtension $extension=new RegisterListExtension()): array {
 		// PERF (N+1): expandSchemas() resolves each schema id through
 		// findSchemaCached() → SchemaMapper::find(), i.e. ONE query per schema.

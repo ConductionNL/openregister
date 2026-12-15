@@ -92,6 +92,7 @@ class DbalConnectionFactory implements DbalConnectionFactoryInterface {
 	 *
 	 * @spec openspec/specs/dbal-virtual-registers/spec.md
 	 */
+	#[\Override]
 	public function getConnection(SourceInterface $source): Connection {
 		$cacheKey = $this->cacheKey(source: $source);
 		if (isset($this->connections[$cacheKey]) === true) {

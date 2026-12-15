@@ -133,6 +133,7 @@ class SeedDirectoryVirtualSchemas implements IRepairStep {
 	 *
 	 * @spec openspec/changes/virtual-schema-semantic-providers/tasks.md#task-2.2
 	 */
+	#[\Override]
 	public function getName(): string {
 		return 'Seed OpenRegister directory virtual schemas (nc-user, nc-group)';
 	}//end getName()
@@ -149,6 +150,7 @@ class SeedDirectoryVirtualSchemas implements IRepairStep {
 	 *
 	 * @spec openspec/changes/virtual-schema-semantic-providers/tasks.md#task-2.2
 	 */
+	#[\Override]
 	public function run(IOutput $output): void {
 		try {
 			$seed = VirtualRegisterSeed::findOrCreate(catalog: $this->catalog, definition: self::REGISTER_DEFINITION);

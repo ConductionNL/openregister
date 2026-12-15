@@ -68,6 +68,7 @@ final class SchemaEditHistory implements SchemaEditHistoryInterface {
 	 *
 	 * @spec openspec/specs/schema-import/spec.md
 	 */
+	#[\Override]
 	public function recentEdits(int $schemaId, int $limit): array {
 		$page = $this->trail->page(
 			request: new AuditPageRequest(

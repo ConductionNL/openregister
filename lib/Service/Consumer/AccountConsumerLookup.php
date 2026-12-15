@@ -58,6 +58,7 @@ class AccountConsumerLookup implements AccountConsumerInterface {
 	 *
 	 * @spec openspec/specs/enhanced-audit-trail/spec.md
 	 */
+	#[\Override]
 	public function soleConsumerOf(string $ownerUid): ?NamedIdentifier {
 		$consumers = $this->consumersOf(ownerUid: $ownerUid);
 		if (count($consumers) !== 1) {

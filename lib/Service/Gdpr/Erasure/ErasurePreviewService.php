@@ -87,6 +87,7 @@ class ErasurePreviewService implements ErasurePreviewServiceInterface {
 	 *
 	 * @spec openspec/specs/gdpr-data-subject-rights/spec.md
 	 */
+	#[\Override]
 	public function preview(
 		SubjectQuery $subject,
 		string $eraseMode = DataSubjectRequestService::ERASE_MODE_PSEUDONYMISE,

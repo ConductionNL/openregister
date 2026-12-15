@@ -63,6 +63,7 @@ final class LifecycleGuardRegistry implements LifecycleGuardRegistryInterface {
 	 *
 	 * @spec openspec/specs/object-lifecycle/spec.md
 	 */
+	#[\Override]
 	public function resolve(string $tag): LifecycleGuardInterface {
 		if (isset($this->cache[$tag]) === false) {
 			$this->cache[$tag] = $this->load(tag: $tag);

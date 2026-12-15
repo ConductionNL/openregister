@@ -95,6 +95,7 @@ class SchemaRunJob extends QueuedJob {
 	 *
 	 * @spec openspec/specs/schema-migration/spec.md
 	 */
+	#[\Override]
 	protected function run($argument): void {
 		$run = $this->runningRun(argument: $argument);
 		if ($run === null || $this->advanceOrFail(run: $run, argument: $argument) === false) {

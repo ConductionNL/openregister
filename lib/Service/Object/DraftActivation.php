@@ -219,6 +219,7 @@ class DraftActivation implements DraftActivationInterface {
 	 *
 	 * @spec openspec/specs/form-destination/spec.md#requirement-a-drafts-owner-must-be-able-to-make-it-definitive-through-the-object-api
 	 */
+	#[\Override]
 	public function activateAsUser(UserDraftActivation $activation): ObjectEntity {
 		return $this->activate(
 			promotion: new DraftPromotion(

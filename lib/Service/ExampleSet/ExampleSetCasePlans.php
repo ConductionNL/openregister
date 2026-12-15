@@ -65,6 +65,7 @@ class ExampleSetCasePlans extends ExampleSetEngineRows {
 	 *
 	 * @spec openspec/specs/example-sets/spec.md#requirement-a-fragment-may-put-a-case-plan-on-its-objects
 	 */
+	#[\Override]
 	public function part(): string {
 		return 'casePlans';
 	}//end part()
@@ -76,6 +77,7 @@ class ExampleSetCasePlans extends ExampleSetEngineRows {
 	 *
 	 * @spec openspec/specs/example-sets/spec.md#requirement-a-fragment-may-put-a-case-plan-on-its-objects
 	 */
+	#[\Override]
 	public function noun(): string {
 		return 'case plan';
 	}//end noun()
@@ -96,6 +98,7 @@ class ExampleSetCasePlans extends ExampleSetEngineRows {
 	 * @SuppressWarnings(PHPMD.UnusedFormalParameter) The example-set row contract passes the users;
 	 *     this row kind refuses on the data alone.
 	 */
+	#[\Override]
 	public function refusal(array $data, array $users): string {
 		$rules = new ExampleSetFieldRules();
 		return $rules->firstRefusal(
@@ -161,6 +164,7 @@ class ExampleSetCasePlans extends ExampleSetEngineRows {
 	 *
 	 * @spec openspec/specs/example-sets/spec.md#requirement-a-fragment-may-put-a-case-plan-on-its-objects
 	 */
+	#[\Override]
 	public function write(ExampleSetRow $row): array {
 		$data       = $row->data;
 		$objectUuid = (string) $data['object'];
@@ -187,6 +191,7 @@ class ExampleSetCasePlans extends ExampleSetEngineRows {
 	 *
 	 * @spec openspec/specs/example-sets/spec.md#requirement-a-fragment-may-put-a-case-plan-on-its-objects
 	 */
+	#[\Override]
 	public function lost(array $entry): bool {
 		$keys = array_map('strval', (array) ($entry['created'] ?? []));
 		try {
@@ -208,6 +213,7 @@ class ExampleSetCasePlans extends ExampleSetEngineRows {
 	 *
 	 * @spec openspec/specs/example-sets/spec.md#requirement-a-fragment-may-put-a-case-plan-on-its-objects
 	 */
+	#[\Override]
 	public function revert(array $entry): string {
 		try {
 			$this->seeds()->unrealise(caseUuid: (string) $entry['object'], itemKeys: array_map('strval', (array) ($entry['created'] ?? [])));

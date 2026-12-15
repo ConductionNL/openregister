@@ -80,6 +80,7 @@ class RegisterSlugResolver implements RegisterSlugResolverInterface {
 	 *
 	 * @spec openspec/specs/register-slug-resolution/spec.md
 	 */
+	#[\Override]
 	public function resolve(string $canonical, array $candidates=[]): RegisterSlugResolution {
 		$probe = $this->candidateList(canonical: $canonical, candidates: $candidates);
 		if ($probe === []) {
@@ -108,6 +109,7 @@ class RegisterSlugResolver implements RegisterSlugResolverInterface {
 	 *
 	 * @spec openspec/specs/register-slug-resolution/spec.md
 	 */
+	#[\Override]
 	public function slugOrNull(string $canonical, array $candidates=[]): ?string {
 		return $this->resolve(canonical: $canonical, candidates: $candidates)->slug;
 	}//end slugOrNull()

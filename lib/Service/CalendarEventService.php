@@ -132,6 +132,7 @@ class CalendarEventService implements ObjectCalendarEventsInterface, ObjectCalen
 	 *
 	 * @spec openspec/specs/calendar-integration/spec.md
 	 */
+	#[\Override]
 	public function getEventsForObject(string $objectUuid): array {
 		$calendar = $this->findUserCalendar();
 
@@ -370,6 +371,7 @@ class CalendarEventService implements ObjectCalendarEventsInterface, ObjectCalen
 	 *
 	 * @spec openspec/changes/virtual-schema-semantic-providers/tasks.md#task-5.1
 	 */
+	#[\Override]
 	public function getAllUserEvents(int $limit = 200, int $offset = 0): array {
 		$principal = 'principals/users/' . $this->currentUserId();
 
@@ -522,6 +524,7 @@ class CalendarEventService implements ObjectCalendarEventsInterface, ObjectCalen
 	 *
 	 * @spec openspec/specs/generic-integrations/spec.md
 	 */
+	#[\Override]
 	public function requireEventOf(string $objectUuid, CalendarObjectAddress $event): void {
 		if (in_array([$event->calendarId, $event->uri], $this->heldEvents(objectUuid: $objectUuid), true) === false) {
 			throw new Exception('Calendar event not found', 404);
@@ -554,6 +557,7 @@ class CalendarEventService implements ObjectCalendarEventsInterface, ObjectCalen
 	 *
 	 * @spec openspec/specs/calendar-integration/spec.md
 	 */
+	#[\Override]
 	public function unlinkEvent(string $calendarId, string $eventUri): void {
 		$calendarIdInt = (int)$calendarId;
 		$vcalendar = $this->readVevent(calendarId: $calendarIdInt, eventUri: $eventUri);
@@ -603,6 +607,7 @@ class CalendarEventService implements ObjectCalendarEventsInterface, ObjectCalen
 	 *
 	 * @spec openspec/specs/calendar-integration/spec.md
 	 */
+	#[\Override]
 	public function deleteEvent(string $calendarId, string $eventUri): void {
 		$calendarIdInt = (int)$calendarId;
 		$this->refuseSomebodyElsesCalendar(calendarId: $calendarIdInt);

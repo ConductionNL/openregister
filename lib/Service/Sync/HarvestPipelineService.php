@@ -129,6 +129,7 @@ class HarvestPipelineService implements HarvestPipelineServiceInterface {
 	 *
 	 * @spec openspec/specs/data-sync-harvesting/spec.md
 	 */
+	#[\Override]
 	public function run(HarvestRun $harvest): array {
 		if ($harvest->fetcher instanceof IBatchSourceFetcher) {
 			return $this->runBatch(harvest: $harvest, fetcher: $harvest->fetcher);

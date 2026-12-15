@@ -99,6 +99,7 @@ class ActingHumanGuard implements ActingHumanGuardInterface {
 	 *
 	 * @spec openspec/specs/auth-system/spec.md#requirement-a-machine-write-names-its-acting-human-when-the-instance-or-schema-requires-it-req-sat-006
 	 */
+	#[\Override]
 	public function assertMayWrite(?Schema $schema): void {
 		if ($this->isRequired(schema: $schema) === false) {
 			return;

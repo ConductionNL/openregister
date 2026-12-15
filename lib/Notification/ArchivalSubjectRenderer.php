@@ -38,6 +38,7 @@ class ArchivalSubjectRenderer extends SubjectRenderer {
 	 *
 	 * @spec openspec/specs/archival-destruction-workflow/spec.md
 	 */
+	#[\Override]
 	public function render(INotification $notification, IL10N $l): ?INotification {
 		return match ($notification->getSubject()) {
 			'retention_holds_skipped' => $this->retentionHoldsSkipped(notification: $notification, l: $l),

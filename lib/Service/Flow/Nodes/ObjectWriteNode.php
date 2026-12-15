@@ -348,6 +348,7 @@ class ObjectWriteNode extends ObjectNodeBase implements IFlowNode, ObjectWriteNo
 	 *
 	 * @spec openspec/specs/flow-object-write-node/spec.md
 	 */
+	#[\Override]
 	public function getId(): string {
 		return 'openregister.object-write';
 	}//end getId()
@@ -359,6 +360,7 @@ class ObjectWriteNode extends ObjectNodeBase implements IFlowNode, ObjectWriteNo
 	 *
 	 * @spec openspec/specs/flow-object-write-node/spec.md
 	 */
+	#[\Override]
 	public function getDisplayName(): string {
 		return $this->l10n->t('Write an object');
 	}//end getDisplayName()
@@ -370,6 +372,7 @@ class ObjectWriteNode extends ObjectNodeBase implements IFlowNode, ObjectWriteNo
 	 *
 	 * @spec openspec/specs/flow-object-write-node/spec.md
 	 */
+	#[\Override]
 	public function getDescription(): string {
 		return $this->l10n->t(
 			'Create, update, upsert or delete an OpenRegister object for every item — as the person who started the run, with their permissions.'
@@ -384,6 +387,7 @@ class ObjectWriteNode extends ObjectNodeBase implements IFlowNode, ObjectWriteNo
 	 *
 	 * @spec openspec/specs/flow-object-write-node/spec.md
 	 */
+	#[\Override]
 	public function getIcon(): string {
 		return $this->urls->imagePath('core', 'actions/edit.svg');
 	}//end getIcon()
@@ -400,6 +404,7 @@ class ObjectWriteNode extends ObjectNodeBase implements IFlowNode, ObjectWriteNo
 	 *
 	 * @spec openspec/specs/flow-engine/spec.md#requirement-a-node-can-say-what-it-would-do
 	 */
+	#[\Override]
 	public function preview(FlowNodeCall $call): array {
 		$config = $call->config;
 		return $this->previewOf(config: $config);
@@ -439,6 +444,7 @@ class ObjectWriteNode extends ObjectNodeBase implements IFlowNode, ObjectWriteNo
 	 *
 	 * @spec openspec/specs/flow-preflight/spec.md
 	 */
+	#[\Override]
 	public function configKeys(): array {
 		return self::CONFIG_KEYS;
 	}//end configKeys()
@@ -454,6 +460,7 @@ class ObjectWriteNode extends ObjectNodeBase implements IFlowNode, ObjectWriteNo
 	 *
 	 * @spec openspec/specs/flow-object-write-bulk/spec.md
 	 */
+	#[\Override]
 	public function configForm(): array {
 		return (new ObjectWriteConfigForm(l10n: $this->l10n))->fields();
 	}//end configForm()
@@ -472,6 +479,7 @@ class ObjectWriteNode extends ObjectNodeBase implements IFlowNode, ObjectWriteNo
 	 *
 	 * @spec openspec/specs/flow-object-write-node/spec.md
 	 */
+	#[\Override]
 	public function validateConfig(array $config): void {
 		$this->validator()->validate(config: $config);
 	}//end validateConfig()
@@ -1361,6 +1369,7 @@ class ObjectWriteNode extends ObjectNodeBase implements IFlowNode, ObjectWriteNo
 	 *
 	 * @spec openspec/specs/flow-engine/spec.md#requirement-a-flow-step-type-can-require-a-named-right
 	 */
+	#[\Override]
 	public function requiredRight(array $config): ?string {
 		if (trim((string) ($config['operation'] ?? self::OP_CREATE)) === self::OP_DELETE) {
 			return self::RIGHT_DELETE;
@@ -1376,6 +1385,7 @@ class ObjectWriteNode extends ObjectNodeBase implements IFlowNode, ObjectWriteNo
 	 *
 	 * @spec openspec/specs/flow-engine/spec.md#requirement-a-flow-step-type-can-require-a-named-right
 	 */
+	#[\Override]
 	public function declaredRights(): array {
 		return [self::RIGHT_DELETE => 'Put a step that deletes objects in a flow.'];
 	}//end declaredRights()

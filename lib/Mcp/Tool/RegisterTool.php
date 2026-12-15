@@ -67,6 +67,7 @@ class RegisterTool extends AbstractTool {
 	 *
 	 * @spec openspec/specs/object-lifecycle/spec.md
 	 */
+	#[\Override]
 	public function getName(): string {
 		return 'register';
 	}//end getName()
@@ -78,6 +79,7 @@ class RegisterTool extends AbstractTool {
 	 *
 	 * @spec openspec/specs/object-lifecycle/spec.md
 	 */
+	#[\Override]
 	public function getDescription(): string {
 		return 'Manage registers: list, view, create, update, or delete registers. Registers organize schemas and objects.';
 	}//end getDescription()
@@ -125,6 +127,7 @@ class RegisterTool extends AbstractTool {
 	 *
 	 * @spec openspec/specs/object-lifecycle/spec.md
 	 */
+	#[\Override]
 	public function executeFunction(string $functionName, array $parameters, ?string $userId = null): array {
 		return $this->executeWithUser(call: new ToolCall(functionName: $functionName, parameters: $parameters), userId: $userId);
 	}//end executeFunction()

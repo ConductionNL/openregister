@@ -93,6 +93,7 @@ class UniqueConstraintListener implements IEventListener, UniqueConstraintListen
 	 *
 	 * @spec openspec/specs/runtime-schema-api/spec.md
 	 */
+	#[\Override]
 	public function handle(Event $event): void {
 		if ($event instanceof ObjectCreatingEvent) {
 			$this->evaluate(event: $event, object: $event->getObject());

@@ -86,6 +86,7 @@ class FlowDefinitions implements FlowDefinitionsInterface {
 	 *
 	 * @spec openspec/changes/federated-config-sharing/specs/federated-config-sharing/spec.md
 	 */
+	#[\Override]
 	public function find(string $uuid): ?array {
 		try {
 			$flow = $this->flows->find(uuid: $uuid);
@@ -109,6 +110,7 @@ class FlowDefinitions implements FlowDefinitionsInterface {
 	 *
 	 * @spec openspec/specs/example-sets/spec.md
 	 */
+	#[\Override]
 	public function install(array $definition, string $owner): string {
 		$flow = new Flow();
 		$flow->setUuid((string) ($definition['uuid'] ?? Uuid::v4()->toRfc4122()));
@@ -141,6 +143,7 @@ class FlowDefinitions implements FlowDefinitionsInterface {
 	 *
 	 * @spec openspec/specs/example-sets/spec.md
 	 */
+	#[\Override]
 	public function update(string $uuid, array $definition): bool {
 		$flow   = $this->mapper->findByUuid($uuid);
 		$before = json_encode($flow->jsonSerialize());
@@ -165,6 +168,7 @@ class FlowDefinitions implements FlowDefinitionsInterface {
 	 *
 	 * @spec openspec/specs/example-sets/spec.md
 	 */
+	#[\Override]
 	public function publish(string $uuid, bool $shippedUpdate): ?int {
 		$flow = $this->mapper->findByUuid($uuid);
 		if ($shippedUpdate === true) {
@@ -183,6 +187,7 @@ class FlowDefinitions implements FlowDefinitionsInterface {
 	 *
 	 * @spec openspec/specs/example-sets/spec.md
 	 */
+	#[\Override]
 	public function isStored(string $uuid): bool {
 		try {
 			$this->mapper->findByUuid($uuid);
@@ -202,6 +207,7 @@ class FlowDefinitions implements FlowDefinitionsInterface {
 	 *
 	 * @spec openspec/specs/example-sets/spec.md
 	 */
+	#[\Override]
 	public function remove(string $uuid): bool {
 		try {
 			$this->flows->deleteStored(flow: $this->mapper->findByUuid($uuid));

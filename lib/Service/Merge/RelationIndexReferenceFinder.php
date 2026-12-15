@@ -53,6 +53,7 @@ final class RelationIndexReferenceFinder implements ReferenceFinderInterface {
 	 *
 	 * @spec openspec/specs/mdm-merge/spec.md#requirement-a-merge-relinks-every-reference-to-the-losing-record
 	 */
+	#[\Override]
 	public function referencingObjects(string $uuid): iterable {
 		if ($uuid === '') {
 			return [];

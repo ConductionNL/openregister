@@ -61,6 +61,7 @@ class SchemaManageGate implements SchemaManageGateInterface {
 	 *
 	 * @spec openspec/specs/object-lifecycle/spec.md#requirement-the-mixed-schema-bulk-route-checks-every-schema-its-rows-name
 	 */
+	#[\Override]
 	public function mayManage(Schema $schema): bool {
 		return $this->allowedByManageRule(authorization: $schema->getAuthorization());
 	}//end mayManage()
@@ -85,6 +86,7 @@ class SchemaManageGate implements SchemaManageGateInterface {
 	 *
 	 * @spec openspec/specs/object-lifecycle/spec.md
 	 */
+	#[\Override]
 	public function callerIsAdministrator(): bool {
 		$user = $this->userSession->getUser();
 
@@ -187,6 +189,7 @@ class SchemaManageGate implements SchemaManageGateInterface {
 	 *
 	 * @spec openspec/specs/object-lifecycle/spec.md#requirement-the-mixed-schema-bulk-route-checks-every-schema-its-rows-name
 	 */
+	#[\Override]
 	public function firstUnmanageableRowSchema(array $objects): ?string {
 		$names = self::rowSchemaNames(objects: $objects);
 		if ($names === null) {

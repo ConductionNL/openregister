@@ -55,6 +55,7 @@ final class SchemaPermissionCheck implements SchemaPermissionCheckInterface {
 	 *
 	 * @spec openspec/specs/rbac-scopes/spec.md
 	 */
+	#[\Override]
 	public function checkPermission(SchemaInterface $schema, string $action): void {
 		if ($schema instanceof Schema === false) {
 			throw new NotAuthorizedException(message: 'Only a stored schema can be checked.');

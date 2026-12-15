@@ -86,6 +86,7 @@ final class PropertySearchProfile implements PropertySearchProfileInterface {
 	 *
 	 * @spec openspec/specs/zoeken-filteren/spec.md
 	 */
+	#[\Override]
 	public function declaredBy(array $property): array {
 		return [
 			'matchType' => self::matchTypeFor(property: $property),
@@ -126,6 +127,7 @@ final class PropertySearchProfile implements PropertySearchProfileInterface {
 	 *
 	 * @spec openspec/specs/zoeken-filteren/spec.md
 	 */
+	#[\Override]
 	public static function matchTypeFor(array $property): string {
 		if (self::declaresMatchType(property: $property) === true) {
 			$declared = strtolower(trim((string)$property['matchType']));
@@ -182,6 +184,7 @@ final class PropertySearchProfile implements PropertySearchProfileInterface {
 	 *
 	 * @SuppressWarnings(PHPMD.StaticAccess) ExplicitReveal's rules are pure functions.
 	 */
+	#[\Override]
 	public static function participatesInFreeText(array $property): bool {
 		if (($property['x-openregister-encrypted'] ?? false) === true) {
 			return false;

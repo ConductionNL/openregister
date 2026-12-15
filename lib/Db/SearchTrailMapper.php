@@ -142,6 +142,7 @@ class SearchTrailMapper extends QBMapper implements SearchTrailMapperInterface, 
 	 * @throws DoesNotExistException If the search trail is not found
 	 * @throws MultipleObjectsReturnedException If multiple search trails are found
 	 */
+	#[\Override]
 	public function find(int $id): SearchTrail {
 		$qb = $this->db->getQueryBuilder();
 
@@ -162,6 +163,7 @@ class SearchTrailMapper extends QBMapper implements SearchTrailMapperInterface, 
 	 *
 	 * @psalm-return list<\OCA\OpenRegister\Db\SearchTrail>
 	 */
+	#[\Override]
 	public function findAll(ListQuery $query, SearchTrailCriteria|null $criteria = null): array {
 		$page = new SearchTrailPage(limit: $query->limitOrNull(), offset: $query->offset, sort: $query->sort);
 		return $this->findMatching(criteria: ($criteria ?? new SearchTrailCriteria()), page: $page);
@@ -255,6 +257,7 @@ class SearchTrailMapper extends QBMapper implements SearchTrailMapperInterface, 
 	 *
 	 * @return int Number of matching search trails
 	 */
+	#[\Override]
 	public function count(SearchTrailCriteria|null $criteria = null): int {
 		$qb = $this->db->getQueryBuilder();
 
@@ -278,6 +281,7 @@ class SearchTrailMapper extends QBMapper implements SearchTrailMapperInterface, 
 	 *
 	 * @return SearchTrail The created search trail entity
 	 */
+	#[\Override]
 	public function createSearchTrail(array $searchQuery, SearchTrailOutcome $outcome): SearchTrail {
 		$searchTrail = new SearchTrail();
 		$searchTrail->setResultCount($outcome->resultCount);
@@ -337,6 +341,7 @@ class SearchTrailMapper extends QBMapper implements SearchTrailMapperInterface, 
 	 *     avg_results_per_search: float, avg_response_time: float,
 	 *     non_empty_searches: int}
 	 */
+	#[\Override]
 	public function getSearchStatistics(?DateTime $from = null, ?DateTime $to = null): array {
 		return $this->statistics()->summary(range: new CreatedRange(from: $from, to: $to));
 	}//end getSearchStatistics()
@@ -353,6 +358,7 @@ class SearchTrailMapper extends QBMapper implements SearchTrailMapperInterface, 
 	 * @psalm-return array<array{term: mixed, count: int,
 	 *     avg_results: float, avg_response_time: float}>
 	 */
+	#[\Override]
 	public function getPopularSearchTerms(int $limit = 10, ?DateTime $from = null, ?DateTime $to = null): array {
 		return $this->statistics()->popularTerms(limit: $limit, range: new CreatedRange(from: $from, to: $to));
 	}//end getPopularSearchTerms()
@@ -369,6 +375,7 @@ class SearchTrailMapper extends QBMapper implements SearchTrailMapperInterface, 
 	 * @psalm-return array<array{period: mixed, count: int,
 	 *     avg_results: float, avg_response_time: float}>
 	 */
+	#[\Override]
 	public function getSearchActivityByTime(string $interval = 'day', ?DateTime $from = null, ?DateTime $to = null): array {
 		return $this->statistics()->activityByTime(interval: $interval, range: new CreatedRange(from: $from, to: $to));
 	}//end getSearchActivityByTime()
@@ -385,6 +392,7 @@ class SearchTrailMapper extends QBMapper implements SearchTrailMapperInterface, 
 	 *     register_uuid: mixed, schema_uuid: mixed, count: int,
 	 *     avg_results: float, avg_response_time: float}>
 	 */
+	#[\Override]
 	public function getSearchStatisticsByRegisterSchema(?DateTime $from = null, ?DateTime $to = null): array {
 		return $this->statistics()->byRegisterSchema(range: new CreatedRange(from: $from, to: $to));
 	}//end getSearchStatisticsByRegisterSchema()
@@ -401,6 +409,7 @@ class SearchTrailMapper extends QBMapper implements SearchTrailMapperInterface, 
 	 * @psalm-return array<array{user_agent: mixed, count: int,
 	 *     avg_results: float, avg_response_time: float}>
 	 */
+	#[\Override]
 	public function getUserAgentStatistics(int $limit = 10, ?DateTime $from = null, ?DateTime $to = null): array {
 		return $this->statistics()->userAgents(limit: $limit, range: new CreatedRange(from: $from, to: $to));
 	}//end getUserAgentStatistics()
@@ -415,6 +424,7 @@ class SearchTrailMapper extends QBMapper implements SearchTrailMapperInterface, 
 	 *
 	 * @psalm-return int<0, max>
 	 */
+	#[\Override]
 	public function getUniqueSearchTermsCount(?DateTime $from = null, ?DateTime $to = null): int {
 		return $this->statistics()->distinctCount(column: 'search_term', range: new CreatedRange(from: $from, to: $to));
 	}//end getUniqueSearchTermsCount()
@@ -429,6 +439,7 @@ class SearchTrailMapper extends QBMapper implements SearchTrailMapperInterface, 
 	 *
 	 * @psalm-return int<0, max>
 	 */
+	#[\Override]
 	public function getUniqueUsersCount(?DateTime $from = null, ?DateTime $to = null): int {
 		return $this->statistics()->distinctCount(column: 'user', range: new CreatedRange(from: $from, to: $to));
 	}//end getUniqueUsersCount()
@@ -441,6 +452,7 @@ class SearchTrailMapper extends QBMapper implements SearchTrailMapperInterface, 
 	 *
 	 * @return float Average searches per session
 	 */
+	#[\Override]
 	public function getAverageSearchesPerSession(?DateTime $from = null, ?DateTime $to = null): float {
 		return $this->statistics()->searchesPerSession(range: new CreatedRange(from: $from, to: $to));
 	}//end getAverageSearchesPerSession()
@@ -455,6 +467,7 @@ class SearchTrailMapper extends QBMapper implements SearchTrailMapperInterface, 
 	 *
 	 * @return float Average object views per session
 	 */
+	#[\Override]
 	public function getAverageObjectViewsPerSession(?DateTime $from = null, ?DateTime $to = null): float {
 		return $this->statistics()->objectViewsPerSession(range: new CreatedRange(from: $from, to: $to));
 	}//end getAverageObjectViewsPerSession()
@@ -470,6 +483,7 @@ class SearchTrailMapper extends QBMapper implements SearchTrailMapperInterface, 
 	 *
 	 * @throws \Exception Database operation exceptions
 	 */
+	#[\Override]
 	public function clearLogs(): bool {
 		try {
 			// Get the query builder for database operations.

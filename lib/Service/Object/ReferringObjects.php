@@ -51,6 +51,7 @@ class ReferringObjects implements ReferringObjectsInterface {
 	 *
 	 * @spec openspec/specs/notificatie-engine/spec.md#scenario-organisations-using-an-application-hear-about-a-new-version
 	 */
+	#[\Override]
 	public function referringTo(array $uuids, int $schemaId, int $registerId, string $fieldName): array {
 		return $this->relations->findByRelationBatchInSchema(
 			uuids: $uuids,

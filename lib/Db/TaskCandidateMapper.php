@@ -85,6 +85,7 @@ class TaskCandidateMapper extends QBMapper implements TaskCandidateMapperInterfa
 	 *
 	 * @spec openspec/specs/flow-tasks/spec.md#requirement-the-performer-model-spans-people-groups-agents-and-workers
 	 */
+	#[\Override]
 	public function replaceForTask(int $taskId, array $candidates): void {
 		$qb = $this->db->getQueryBuilder();
 		$qb->delete($this->getTableName())

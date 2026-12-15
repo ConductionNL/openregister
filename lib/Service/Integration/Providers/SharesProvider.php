@@ -117,18 +117,22 @@ class SharesProvider extends CoreIntegrationProvider {
 		$this->shares = new ObjectShareLookup(container: $container);
 	}//end __construct()
 
+	#[\Override]
 	public function getId(): string {
 		return 'shares';
 	}//end getId()
 
+	#[\Override]
 	public function getLabel(): string {
 		return $this->l10n->t('Shares');
 	}//end getLabel()
 
+	#[\Override]
 	public function getIcon(): string {
 		return 'Share';
 	}//end getIcon()
 
+	#[\Override]
 	public function getStorageStrategy(): string {
 		return 'query-time';
 	}//end getStorageStrategy()
@@ -595,6 +599,7 @@ class SharesProvider extends CoreIntegrationProvider {
 	 * @spec exclude Static ok/degraded descriptor echoing share-manager reachability — no standalone health
 	 *              behaviour; the health/OCS contract is owned by pluggable-integration-registry task-2.
 	 */
+	#[\Override]
 	public function health(): array {
 		try {
 			if ($this->shares->lookup(serviceName: 'OCP\\Share\\IManager') === null) {

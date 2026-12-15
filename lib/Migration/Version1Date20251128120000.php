@@ -51,6 +51,7 @@ class Version1Date20251128120000 extends SimpleMigrationStep {
 	 * @SuppressWarnings(PHPMD.CyclomaticComplexity)
 	 * @SuppressWarnings(PHPMD.ExcessiveMethodLength)
 	 */
+	#[\Override]
 	public function changeSchema(IOutput $output, Closure $schemaClosure, array $options): ?ISchemaWrapper {
 		/*
 		 * @var ISchemaWrapper $schema
@@ -423,6 +424,7 @@ class Version1Date20251128120000 extends SimpleMigrationStep {
 	 *
 	 * @return void
 	 */
+	#[\Override]
 	public function postSchemaChange(IOutput $output, Closure $schemaClosure, array $options): void {
 		$output->info('✅ Endpoint management system migration complete');
 		$output->info('   Endpoints can now be created to expose views, agents, webhooks, registers, and schemas');

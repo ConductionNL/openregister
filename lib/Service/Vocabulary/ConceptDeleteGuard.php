@@ -74,6 +74,7 @@ class ConceptDeleteGuard implements ConceptDeleteGuardInterface {
 	 *
 	 * @spec openspec/specs/skos-concept-registers/spec.md
 	 */
+	#[\Override]
 	public function isConcept(Schema $schema): bool {
 		return ((string)$schema->getSlug() === VocabularyImporterInterface::SCHEMA_CONCEPT);
 	}//end isConcept()
@@ -87,6 +88,7 @@ class ConceptDeleteGuard implements ConceptDeleteGuardInterface {
 	 *
 	 * @spec openspec/specs/skos-concept-registers/spec.md
 	 */
+	#[\Override]
 	public function isSystemDefined(array $concept): bool {
 		return $this->lifecycle->isSystemDefined(concept: $concept);
 	}//end isSystemDefined()
@@ -106,6 +108,7 @@ class ConceptDeleteGuard implements ConceptDeleteGuardInterface {
 	 *
 	 * @spec openspec/specs/skos-concept-registers/spec.md
 	 */
+	#[\Override]
 	public function usage(array $concept, string $schemeUri): array {
 		$holding = ConceptHolding::fromConcept(concept: $concept, schemeUri: $schemeUri);
 		if ($holding->isAnonymous() === true) {
@@ -229,6 +232,7 @@ class ConceptDeleteGuard implements ConceptDeleteGuardInterface {
 	 *
 	 * @spec openspec/specs/skos-concept-registers/spec.md
 	 */
+	#[\Override]
 	public function inUseMessage(array $concept, array $usage): string {
 		$label = trim((string)($concept['uri'] ?? 'this value'));
 
@@ -260,6 +264,7 @@ class ConceptDeleteGuard implements ConceptDeleteGuardInterface {
 	 *
 	 * @spec openspec/specs/skos-concept-registers/spec.md
 	 */
+	#[\Override]
 	public function systemDefinedMessage(array $concept): string {
 		return sprintf(
 			'The value "%s" is defined by the system and cannot be deleted. Close its validity window to retire it instead.',

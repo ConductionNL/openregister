@@ -93,6 +93,7 @@ class ExtendedFieldTypeValidator implements ExtendedFieldTypeValidatorInterface 
 	 *
 	 * @spec openspec/specs/extended-field-types/spec.md#REQ-EFT-005
 	 */
+	#[\Override]
 	public function validateColorProperty(mixed $value, FormattedProperty $property): ?string {
 		$propertyName = $property->name;
 		if (is_string($value) === false) {
@@ -190,6 +191,7 @@ class ExtendedFieldTypeValidator implements ExtendedFieldTypeValidatorInterface 
 	 *
 	 * @spec openspec/specs/extended-field-types/spec.md#REQ-EFT-003
 	 */
+	#[\Override]
 	public function validateRecurrence(mixed $value, string $propertyName): ?string {
 		if (is_string($value) === false) {
 			return "Property '{$propertyName}': recurrence value must be an RRULE string";
@@ -219,6 +221,7 @@ class ExtendedFieldTypeValidator implements ExtendedFieldTypeValidatorInterface 
 	 *
 	 * @spec openspec/specs/extended-field-types/spec.md#REQ-EFT-003
 	 */
+	#[\Override]
 	public function occurrencesIn(RecurrenceWindow $window): array {
 		try {
 			$iterator = new RRuleIterator($window->rrule, $window->start ?? new DateTimeImmutable('now'));
@@ -279,6 +282,7 @@ class ExtendedFieldTypeValidator implements ExtendedFieldTypeValidatorInterface 
 	 *
 	 * @spec openspec/specs/extended-field-types/spec.md
 	 */
+	#[\Override]
 	public function validateCalendarRange(mixed $value, FormattedProperty $property): ?string {
 		return (new CalendarRangeValue())->validate(value: $value, property: $property);
 	}//end validateCalendarRange()
@@ -293,6 +297,7 @@ class ExtendedFieldTypeValidator implements ExtendedFieldTypeValidatorInterface 
 	 *
 	 * @spec openspec/specs/extended-field-types/spec.md
 	 */
+	#[\Override]
 	public function validateImageUrl(mixed $value, string $propertyName): ?string {
 		return (new ImageUrlValue())->validate(value: $value, propertyName: $propertyName);
 	}//end validateImageUrl()

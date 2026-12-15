@@ -40,6 +40,7 @@ class Version1Date20250123120000 extends SimpleMigrationStep {
 	 *
 	 * @return void
 	 */
+	#[\Override]
 	public function preSchemaChange(IOutput $output, Closure $schemaClosure, array $options): void {
 		// No pre-schema changes required.
 	}//end preSchemaChange()
@@ -53,6 +54,7 @@ class Version1Date20250123120000 extends SimpleMigrationStep {
 	 *
 	 * @return ISchemaWrapper
 	 */
+	#[\Override]
 	public function changeSchema(IOutput $output, Closure $schemaClosure, array $options): ?ISchemaWrapper {
 		// Get schema from closure.
 		$schema = $schemaClosure();
@@ -87,6 +89,7 @@ class Version1Date20250123120000 extends SimpleMigrationStep {
 	 *
 	 * @return void
 	 */
+	#[\Override]
 	public function postSchemaChange(IOutput $output, Closure $schemaClosure, array $options): void {
 		// No post-schema changes required.
 	}//end postSchemaChange()

@@ -63,6 +63,7 @@ class ReportReferenceLoopSchemas implements IRepairStep {
 	 *
 	 * @spec openspec/specs/object-validation/spec.md
 	 */
+	#[\Override]
 	public function getName(): string {
 		return 'Report schemas whose references loop back to themselves';
 	}//end getName()
@@ -76,6 +77,7 @@ class ReportReferenceLoopSchemas implements IRepairStep {
 	 *
 	 * @spec openspec/specs/object-validation/spec.md
 	 */
+	#[\Override]
 	public function run(IOutput $output): void {
 		$schemas = $this->storedSchemas();
 		if ($schemas === null) {

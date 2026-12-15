@@ -69,6 +69,7 @@ final class ObjectWrites implements ObjectWriterInterface {
 	 *
 	 * @spec openspec/changes/functional-areas-depend-in-one-direction/specs/backend-modularity/spec.md#requirement-a-contract-is-called-and-implemented-by-the-right-ranks
 	 */
+	#[\Override]
 	public function update(ObjectEntity $object): ObjectEntity {
 		$stored = $this->mapper->update(entity: $object);
 		if ($stored instanceof ObjectEntity === false) {
@@ -87,6 +88,7 @@ final class ObjectWrites implements ObjectWriterInterface {
 	 *
 	 * @spec openspec/changes/functional-areas-depend-in-one-direction/specs/backend-modularity/spec.md#requirement-a-contract-is-called-and-implemented-by-the-right-ranks
 	 */
+	#[\Override]
 	public function delete(ObjectEntity $object): void {
 		$this->mapper->delete(entity: $object);
 	}//end delete()
@@ -101,6 +103,7 @@ final class ObjectWrites implements ObjectWriterInterface {
 	 *
 	 * @spec openspec/changes/functional-areas-depend-in-one-direction/specs/backend-modularity/spec.md#requirement-a-contract-is-called-and-implemented-by-the-right-ranks
 	 */
+	#[\Override]
 	public function save(array $data, ObjectSaveOptions $options): ObjectEntity {
 		return $this->saver->saveObject(data: $data, options: $options);
 	}//end save()
@@ -115,6 +118,7 @@ final class ObjectWrites implements ObjectWriterInterface {
 	 *
 	 * @spec openspec/changes/functional-areas-depend-in-one-direction/specs/backend-modularity/spec.md#requirement-a-contract-is-called-and-implemented-by-the-right-ranks
 	 */
+	#[\Override]
 	public function saveUnscoped(array $data, ObjectSaveOptions $options): ObjectEntity {
 		return $this->saver->saveObject(data: $data, options: $options, guards: new ObjectSaveGuards(rbac: false, multitenancy: false));
 	}//end saveUnscoped()
@@ -129,6 +133,7 @@ final class ObjectWrites implements ObjectWriterInterface {
 	 *
 	 * @spec openspec/changes/functional-areas-depend-in-one-direction/specs/backend-modularity/spec.md#requirement-a-contract-is-called-and-implemented-by-the-right-ranks
 	 */
+	#[\Override]
 	public function validate(array $object, Schema|int|string|null $schema=null): ValidationResult {
 		return $this->validator->validateObject(object: $object, schema: $schema);
 	}//end validate()
@@ -142,6 +147,7 @@ final class ObjectWrites implements ObjectWriterInterface {
 	 *
 	 * @spec openspec/changes/functional-areas-depend-in-one-direction/specs/backend-modularity/spec.md#requirement-a-contract-is-called-and-implemented-by-the-right-ranks
 	 */
+	#[\Override]
 	public function releaseRunLocks(string $runId): int {
 		return $this->runLocks->releaseRunLocks(runUuid: $runId);
 	}//end releaseRunLocks()
@@ -156,6 +162,7 @@ final class ObjectWrites implements ObjectWriterInterface {
 	 *
 	 * @spec openspec/changes/functional-areas-depend-in-one-direction/specs/backend-modularity/spec.md#requirement-a-contract-is-called-and-implemented-by-the-right-ranks
 	 */
+	#[\Override]
 	public function sweepOrphanedRunLocks(DateTime $now, int $limit=100): int {
 		return $this->runLocks->sweepOrphaned(now: $now, limit: $limit);
 	}//end sweepOrphanedRunLocks()
@@ -169,6 +176,7 @@ final class ObjectWrites implements ObjectWriterInterface {
 	 *
 	 * @spec openspec/changes/functional-areas-depend-in-one-direction/specs/backend-modularity/spec.md#requirement-a-contract-is-called-and-implemented-by-the-right-ranks
 	 */
+	#[\Override]
 	public function recomputeMaster(string $objectUuid): void {
 		$this->masters->recompute(masterUuid: $objectUuid);
 	}//end recomputeMaster()
@@ -205,6 +213,7 @@ final class ObjectWrites implements ObjectWriterInterface {
 	 *
 	 * @spec openspec/changes/functional-areas-depend-in-one-direction/specs/backend-modularity/spec.md#requirement-a-contract-is-called-and-implemented-by-the-right-ranks
 	 */
+	#[\Override]
 	public function generateErrorMessage(ValidationResult $result): string {
 		return $this->validator->generateErrorMessage(result: $result);
 	}//end generateErrorMessage()

@@ -106,6 +106,7 @@ class RecomputeTimersForCalendarJob extends QueuedJob implements CalendarRecompu
 	 *
 	 * @spec openspec/specs/flow-business-timers/spec.md
 	 */
+	#[\Override]
 	protected function run($argument): void {
 		[$slug, $version] = $this->slugAndVersion(argument: $argument);
 		if ($slug === '' || $version === '') {

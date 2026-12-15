@@ -60,6 +60,7 @@ class ObjectFileWriter implements ObjectFileWriterInterface {
 	 *
 	 * @SuppressWarnings(PHPMD.BooleanArgumentFlag) The share toggle of the upload.
 	 */
+	#[\Override]
 	public function writeObjectFile(ObjectEntityInterface $object, string $fileName, string $content, bool $share=false): File {
 		if ($object instanceof ObjectEntity === false) {
 			throw new InvalidArgumentException('A file can only be written to a stored OpenRegister object.');

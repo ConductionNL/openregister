@@ -56,6 +56,7 @@ class BulkJobMemberMapper extends QBMapper implements BulkJobMemberMapperInterfa
 	 *
 	 * @return BulkJobMember[] The members.
 	 */
+	#[\Override]
 	public function findByJob(int $jobId, ?OutcomeFilter $filter = null): array {
 		$qb = $this->db->getQueryBuilder();
 		$qb->select('*')
@@ -83,6 +84,7 @@ class BulkJobMemberMapper extends QBMapper implements BulkJobMemberMapperInterfa
 	 *
 	 * @return BulkJobMember[] The members still to walk.
 	 */
+	#[\Override]
 	public function findPendingBatch(int $jobId, IdCursor $cursor): array {
 		$qb = $this->db->getQueryBuilder();
 		$qb->select('*')
@@ -109,6 +111,7 @@ class BulkJobMemberMapper extends QBMapper implements BulkJobMemberMapperInterfa
 	 *
 	 * @return int The number of members walked.
 	 */
+	#[\Override]
 	public function countWalked(int $jobId, int $cursor): int {
 		$qb = $this->db->getQueryBuilder();
 		$qb->selectAlias($qb->func()->count('id'), 'member_count')
@@ -130,6 +133,7 @@ class BulkJobMemberMapper extends QBMapper implements BulkJobMemberMapperInterfa
 	 *
 	 * @return array<string, int> Outcome name to count.
 	 */
+	#[\Override]
 	public function countByOutcome(int $jobId): array {
 		$qb = $this->db->getQueryBuilder();
 		$qb->select('outcome')
@@ -163,6 +167,7 @@ class BulkJobMemberMapper extends QBMapper implements BulkJobMemberMapperInterfa
 	 *
 	 * @spec openspec/specs/bulk-action-jobs/spec.md
 	 */
+	#[\Override]
 	public function findByJobAndObject(int $jobId, string $objectUuid): ?BulkJobMember {
 		$qb = $this->db->getQueryBuilder();
 		$qb->select('*')
@@ -196,6 +201,7 @@ class BulkJobMemberMapper extends QBMapper implements BulkJobMemberMapperInterfa
 	 *
 	 * @spec openspec/specs/bulk-action-jobs/spec.md
 	 */
+	#[\Override]
 	public function findWrittenUuidsByJob(int $jobId): array {
 		$qb = $this->db->getQueryBuilder();
 		$qb->select('object_uuid')
@@ -214,6 +220,7 @@ class BulkJobMemberMapper extends QBMapper implements BulkJobMemberMapperInterfa
 	 *
 	 * @return array<int, string> The member uuids.
 	 */
+	#[\Override]
 	public function findUuidsByJob(int $jobId): array {
 		$qb = $this->db->getQueryBuilder();
 		$qb->select('object_uuid')
@@ -245,6 +252,7 @@ class BulkJobMemberMapper extends QBMapper implements BulkJobMemberMapperInterfa
 	 *
 	 * @return BulkJobMember The persisted member.
 	 */
+	#[\Override]
 	public function createFromArray(array $data): BulkJobMember {
 		$member = new BulkJobMember();
 		$member->hydrate($data);
@@ -266,6 +274,7 @@ class BulkJobMemberMapper extends QBMapper implements BulkJobMemberMapperInterfa
 	 *
 	 * @return BulkJobMember The updated member.
 	 */
+	#[\Override]
 	public function save(BulkJobMember $member): BulkJobMember {
 		$member->setUpdated(new DateTime());
 

@@ -130,6 +130,7 @@ class ObjectChangeListener implements IEventListener {
 	 *
 	 * @spec openspec/specs/event-driven-architecture/spec.md
 	 */
+	#[\Override]
 	public function handle(Event $event): void {
 		// Only handle ObjectCreatedEvent and ObjectUpdatedEvent.
 		if (($event instanceof ObjectCreatedEvent) === false && ($event instanceof ObjectUpdatedEvent) === false) {

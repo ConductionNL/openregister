@@ -127,6 +127,7 @@ class ExampleSetInstaller implements ExampleSetInstallerInterface {
 	 *
 	 * @spec openspec/specs/example-sets/spec.md#requirement-check-validates-every-object-against-its-real-schema-without-writing-req-exs-004
 	 */
+	#[\Override]
 	public function check(ExampleSetInstallInput $input): array {
 		$today = ($input->today ?? $this->today(timezone: (string) $input->plan['timezone']));
 		return $this->checked(request: new ExampleSetInstallRequest(plan: $input->plan, adopt: $input->adopt, password: '', today: $today));
@@ -353,6 +354,7 @@ class ExampleSetInstaller implements ExampleSetInstallerInterface {
 	 *
 	 * @spec openspec/specs/example-sets/spec.md#requirement-an-install-proves-what-arrived-req-exs-006
 	 */
+	#[\Override]
 	public function install(ExampleSetInstallInput $input): array {
 		$today   = ($input->today ?? $this->today(timezone: (string) $input->plan['timezone']));
 		$request = new ExampleSetInstallRequest(plan: $input->plan, adopt: $input->adopt, password: $input->password, today: $today);

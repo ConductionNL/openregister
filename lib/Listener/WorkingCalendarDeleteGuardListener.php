@@ -82,6 +82,7 @@ class WorkingCalendarDeleteGuardListener implements IEventListener {
 	 *
 	 * @spec openspec/specs/flow-business-timers/spec.md#requirement-only-an-administrator-writes-a-calendar-and-a-referenced-one-cannot-be-deleted
 	 */
+	#[\Override]
 	public function handle(Event $event): void {
 		if ($event instanceof ObjectDeletingEvent) {
 			$this->refuseReferencedCalendar(event: $event);

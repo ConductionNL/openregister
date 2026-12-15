@@ -81,6 +81,7 @@ class BackfillFlowSemanticVersions implements IRepairStep {
 	 *
 	 * @spec openspec/specs/flow-semantic-versions/spec.md#requirement-existing-published-versions-are-stamped-once-and-honestly
 	 */
+	#[\Override]
 	public function getName(): string {
 		return 'Number existing flow versions semantically';
 	}//end getName()
@@ -94,6 +95,7 @@ class BackfillFlowSemanticVersions implements IRepairStep {
 	 *
 	 * @spec openspec/specs/flow-semantic-versions/spec.md#requirement-existing-published-versions-are-stamped-once-and-honestly
 	 */
+	#[\Override]
 	public function run(IOutput $output): void {
 		$setup = $this->prepare(output: $output);
 		if ($setup === null) {

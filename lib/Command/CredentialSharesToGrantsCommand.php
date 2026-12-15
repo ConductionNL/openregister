@@ -69,6 +69,7 @@ class CredentialSharesToGrantsCommand extends Command {
 	 *
 	 * @spec openspec/changes/object-level-sharing-and-private-scope/specs/object-level-sharing/spec.md#requirement-a-credentials-share-list-moves-onto-object-grants
 	 */
+	#[\Override]
 	protected function configure(): void {
 		$this->setName(name: 'openregister:credentials:shares-to-grants')
 			->setDescription(
@@ -92,6 +93,7 @@ class CredentialSharesToGrantsCommand extends Command {
 	 *
 	 * @return int The exit code.
 	 */
+	#[\Override]
 	protected function execute(InputInterface $input, OutputInterface $output): int {
 		$run = CredentialSharesRun::fromInput(input: $input);
 		$credentials = $this->readCredentials(run: $run, output: $output);

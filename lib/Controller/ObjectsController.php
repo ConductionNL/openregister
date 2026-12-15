@@ -2789,6 +2789,7 @@ class ObjectsController extends Controller implements
 	 *
 	 * @spec openspec/specs/geo-metadata-kaart/spec.md#requirement-req-geomap-002-records-with-a-geometry-can-be-seen-and-searched-on-a-map
 	 */
+	#[\Override]
 	public function renderScopedListing(
 		string $register,
 		string $schema,

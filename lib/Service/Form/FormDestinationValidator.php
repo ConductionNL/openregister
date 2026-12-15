@@ -153,6 +153,7 @@ class FormDestinationValidator implements FormDestinationValidatorInterface {
 	 *
 	 * @spec openspec/specs/form-destination/spec.md#requirement-openregister-must-judge-a-forms-mapping-against-its-destination-schema
 	 */
+	#[\Override]
 	public function validate(array $mapping, FormDestination $destination): array {
 		$schema = $destination->schema;
 		$fields = $this->fieldsOf(mapping: $mapping);

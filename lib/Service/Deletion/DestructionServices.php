@@ -78,6 +78,7 @@ final class DestructionServices implements ObjectDestructionInterface {
 	 *
 	 * @spec openspec/changes/functional-areas-depend-in-one-direction/specs/backend-modularity/spec.md#requirement-a-contract-is-called-and-implemented-by-the-right-ranks
 	 */
+	#[\Override]
 	public function previewDestruction(ObjectEntity $object, ?Schema $schema): array {
 		return $this->scope->preview(object: $object, schema: $schema);
 	}//end previewDestruction()
@@ -94,6 +95,7 @@ final class DestructionServices implements ObjectDestructionInterface {
 	 *
 	 * @spec openspec/changes/functional-areas-depend-in-one-direction/specs/backend-modularity/spec.md#requirement-a-contract-is-called-and-implemented-by-the-right-ranks
 	 */
+	#[\Override]
 	public function destroyScope(ObjectEntity $object, ?Schema $schema): array {
 		return $this->scope->destroy(object: $object, schema: $schema);
 	}//end destroyScope()
@@ -109,6 +111,7 @@ final class DestructionServices implements ObjectDestructionInterface {
 	 *
 	 * @spec openspec/changes/functional-areas-depend-in-one-direction/specs/backend-modularity/spec.md#requirement-a-contract-is-called-and-implemented-by-the-right-ranks
 	 */
+	#[\Override]
 	public function recordDestruction(RecordDestructionCommand $command): array {
 		return $this->recorder->recordDestruction(command: $command);
 	}//end recordDestruction()
@@ -123,6 +126,7 @@ final class DestructionServices implements ObjectDestructionInterface {
 	 *
 	 * @spec openspec/specs/gdpr-data-subject-rights/spec.md
 	 */
+	#[\Override]
 	public function destructionRefusal(ObjectEntity $object, ?Schema $schema): ?DestructionRefusedException {
 		return ($this->destroyRight->refusalFor(object: $object, schema: $schema)
 			?? $this->clocks->refusalFor(object: $object));

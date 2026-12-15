@@ -53,6 +53,7 @@ class ExpirySweepCommand extends Command {
 	 *
 	 * @return void
 	 */
+	#[\Override]
 	protected function configure(): void {
 		$this->setName(name: self::NAME)
 			->setDescription(description: 'Delete or anonymise the expired objects of schemas that opted in to expiry')
@@ -74,6 +75,7 @@ class ExpirySweepCommand extends Command {
 	 *
 	 * @spec openspec/specs/expired-object-sweep/spec.md
 	 */
+	#[\Override]
 	protected function execute(InputInterface $input, OutputInterface $output): int {
 		$dryRun  = ($input->getOption('dry-run') === true);
 		$reports = $this->sweeper->sweep(now: new DateTimeImmutable(), dryRun: $dryRun);

@@ -146,6 +146,7 @@ final class PlatformShareRoutingListener implements IEventListener {
 	 * @spec openspec/specs/platform-share-provider/spec.md#requirement-an-object-share-is-a-nextcloud-share-req-psh-001
 	 * @spec openspec/specs/platform-share-provider/spec.md#requirement-permission-bits-map-explicitly-and-an-unmapped-bit-is-refused-req-psh-002
 	 */
+	#[\Override]
 	public function handle(Event $event): void {
 		if (($event instanceof BeforeShareCreatedEvent) === false || $this->fromPlatformSurface() === false) {
 			return;

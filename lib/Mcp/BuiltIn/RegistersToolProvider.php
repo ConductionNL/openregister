@@ -113,6 +113,7 @@ class RegistersToolProvider extends AbstractBuiltInToolProvider {
 	 * @SuppressWarnings(PHPMD.UnusedFormalParameter) The tool-provider contract passes the tool id;
 	 *     this provider serves one tool.
 	 */
+	#[\Override]
 	public function invokeTool(string $toolId, array $arguments): array {
 		$action = $arguments['action'] ?? null;
 

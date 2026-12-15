@@ -83,6 +83,7 @@ class DbalIntrospectionJob extends TimedJob {
 	 *
 	 * @spec openspec/specs/dbal-virtual-registers/spec.md
 	 */
+	#[\Override]
 	protected function run($argument): void {
 		$sources = $this->loadDatabaseSources();
 		if ($sources === []) {

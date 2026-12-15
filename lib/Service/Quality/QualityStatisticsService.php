@@ -138,6 +138,7 @@ class QualityStatisticsService implements QualityStatisticsServiceInterface {
 	 *
 	 * @spec openspec/changes/mdm-surface-api/tasks.md#task-1
 	 */
+	#[\Override]
 	public function statisticsFor($register, $schema): array {
 		$quality = $this->loadAnnotation(register: $register, schema: $schema);
 		$run = new QualityStatisticsRun(
@@ -216,6 +217,7 @@ class QualityStatisticsService implements QualityStatisticsServiceInterface {
 	 *
 	 * @spec openspec/changes/mdm-surface-api/tasks.md#task-1
 	 */
+	#[\Override]
 	public function lowestQuality(QualityListingRequest $request): array {
 		$rows = $this->statusRows(request: $request);
 		$this->sortRows(rows: $rows, window: $request->window);

@@ -76,6 +76,7 @@ class ExampleSetReadStates extends ExampleSetEngineRows {
 	 *
 	 * @spec openspec/specs/example-sets/spec.md#requirement-a-fragment-may-say-which-objects-the-sets-own-accounts-opened-and-when
 	 */
+	#[\Override]
 	public function part(): string {
 		return 'readStates';
 	}//end part()
@@ -87,6 +88,7 @@ class ExampleSetReadStates extends ExampleSetEngineRows {
 	 *
 	 * @spec openspec/specs/example-sets/spec.md#requirement-a-fragment-may-say-which-objects-the-sets-own-accounts-opened-and-when
 	 */
+	#[\Override]
 	public function noun(): string {
 		return 'read state';
 	}//end noun()
@@ -101,6 +103,7 @@ class ExampleSetReadStates extends ExampleSetEngineRows {
 	 *
 	 * @spec openspec/specs/example-sets/spec.md#requirement-a-fragment-may-say-which-objects-the-sets-own-accounts-opened-and-when
 	 */
+	#[\Override]
 	public function refusal(array $data, array $users): string {
 		$refusal = $this->userObjectRefusal(data: $data, users: $users);
 		if ($refusal !== '') {
@@ -123,6 +126,7 @@ class ExampleSetReadStates extends ExampleSetEngineRows {
 	 *
 	 * @spec openspec/specs/example-sets/spec.md#requirement-a-fragment-may-say-which-objects-the-sets-own-accounts-opened-and-when
 	 */
+	#[\Override]
 	public function write(ExampleSetRow $row): array {
 		$data = $row->data;
 		return $this->userObjectWrite(
@@ -146,6 +150,7 @@ class ExampleSetReadStates extends ExampleSetEngineRows {
 	 *
 	 * @spec openspec/specs/example-sets/spec.md#requirement-a-fragment-may-say-which-objects-the-sets-own-accounts-opened-and-when
 	 */
+	#[\Override]
 	public function lost(array $entry): bool {
 		return $this->userObjectLost(
 			find: fn () => $this->mapper()->readState(userId: (string) $entry['user'], objectUuid: (string) $entry['objectUuid'])
@@ -161,6 +166,7 @@ class ExampleSetReadStates extends ExampleSetEngineRows {
 	 *
 	 * @spec openspec/specs/example-sets/spec.md#requirement-remove-takes-away-the-notes-and-read-states-a-set-wrote
 	 */
+	#[\Override]
 	public function revert(array $entry): string {
 		return $this->userObjectRevert(
 			remove: fn () => $this->mapper()->markUnread(userId: (string) $entry['user'], objectUuid: (string) $entry['objectUuid'])

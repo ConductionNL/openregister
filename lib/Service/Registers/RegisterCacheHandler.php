@@ -101,6 +101,7 @@ class RegisterCacheHandler implements RegisterCacheHandlerInterface {
 	 *
 	 * @spec openspec/specs/object-lifecycle/spec.md
 	 */
+	#[\Override]
 	public function invalidate(int $registerId): void {
 		// Clear the request-scoped find cache on the mapper itself.
 		$this->registerMapper->clearFindCache(registerId: $registerId);

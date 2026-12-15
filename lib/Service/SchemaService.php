@@ -274,6 +274,7 @@ class SchemaService implements SchemaExplorationInterface {
 	 *
 	 * @spec openspec/specs/schema-property-exploration/spec.md
 	 */
+	#[\Override]
 	public function exploreSchemaProperties(int $schemaId): array {
 		$schema = $this->findSchemaToExplore(schemaId: $schemaId);
 		$objects = $this->sampleObjectsToExplore(schemaId: $schemaId);
@@ -2455,6 +2456,7 @@ class SchemaService implements SchemaExplorationInterface {
 	 *
 	 * @spec openspec/specs/schema-property-exploration/spec.md
 	 */
+	#[\Override]
 	public function updateSchemaFromExploration(int $schemaId, array $propertyUpdates): Schema {
 		$this->logger->info(
 			message: '[SchemaService] Updating schema ' . $schemaId . ' with ' . count($propertyUpdates) . ' property updates',

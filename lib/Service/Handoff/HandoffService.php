@@ -141,6 +141,7 @@ class HandoffService implements HandoffServiceInterface {
 	 * @spec openspec/specs/semantic-object-handoff/spec.md
 	 *   (Requirement: Handoff REST surface)
 	 */
+	#[\Override]
 	public function listAvailability(HandoffSourceRef $ref): array {
 		return $this->availabilityOf(source: $this->loadSource(ref: $ref));
 	}//end listAvailability()
@@ -291,6 +292,7 @@ class HandoffService implements HandoffServiceInterface {
 	 *
 	 * @SuppressWarnings(PHPMD.BooleanArgumentFlag) A published signature callers pass by name; splitting it breaks consumers.
 	 */
+	#[\Override]
 	public function execute(
 		string $register,
 		string $schema,
@@ -338,6 +340,7 @@ class HandoffService implements HandoffServiceInterface {
 	 *
 	 * @spec openspec/specs/semantic-object-handoff/spec.md#requirement-an-unattended-handoff-runs-as-the-app-that-declared-it
 	 */
+	#[\Override]
 	public function executeAsApp(string $appId, string $register, string $schema, string $id, string $handoffId): array {
 		if (AppPrincipalContext::current() !== $appId || OrganisationContext::current() === null) {
 			throw new NotAuthorizedException(
@@ -716,6 +719,7 @@ class HandoffService implements HandoffServiceInterface {
 	 * @spec openspec/specs/semantic-object-handoff/spec.md
 	 *   (Scenario: No provider installed, queue mode)
 	 */
+	#[\Override]
 	public function drainParked(?string $kindUri = null): array {
 		$entries = $this->parkedEntries(kindUri: $kindUri);
 
@@ -1569,6 +1573,7 @@ class HandoffService implements HandoffServiceInterface {
 	 * @spec openspec/specs/semantic-object-handoff/spec.md
 	 *   (Requirement: `x-openregister-handoff` declarative dialect)
 	 */
+	#[\Override]
 	public function declaredHandoffs(Schema $schema): array {
 		$configuration = ($schema->getConfiguration() ?? []);
 		$annotation = ($configuration['x-openregister-handoff'] ?? null);

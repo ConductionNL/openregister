@@ -71,6 +71,7 @@ class ExampleSetRemoveCommand extends Command {
 	 *
 	 * @spec openspec/specs/example-sets/spec.md#requirement-remove-deletes-exactly-what-the-install-made-req-exs-007
 	 */
+	#[\Override]
 	protected function configure(): void {
 		$this->setName(name: 'openregister:example-set:remove')
 			->setDescription(description: 'Remove exactly what an install of an example set made: objects, memberships, groups and accounts')
@@ -87,6 +88,7 @@ class ExampleSetRemoveCommand extends Command {
 	 *
 	 * @spec openspec/specs/example-sets/spec.md#requirement-remove-deletes-exactly-what-the-install-made-req-exs-007
 	 */
+	#[\Override]
 	protected function execute(InputInterface $input, OutputInterface $output): int {
 		$set  = trim((string) $input->getArgument('set'));
 		$busy = ExampleSetAdminBusy::message(admin: $this->admin, set: $set);

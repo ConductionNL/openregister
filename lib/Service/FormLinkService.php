@@ -153,6 +153,7 @@ class FormLinkService implements FormLinkServiceInterface {
 	 *
 	 * @spec exclude ADR-019 Tier-2 integration link-service facade; the linked-forms listing contract is owned by the integration-forms capability.
 	 */
+	#[\Override]
 	public function getLinkedForms(string $objectUuid): array {
 		$byForm      = [];
 		$submissions = [];
@@ -225,6 +226,7 @@ class FormLinkService implements FormLinkServiceInterface {
 	 *
 	 * @spec exclude ADR-019 Tier-2 integration link-service facade; the form-link contract is owned by the integration-forms capability.
 	 */
+	#[\Override]
 	public function linkFormTo(FormLinkScope $scope, int $formId): FormLink {
 		$uid = $this->runtime->requireUid();
 
@@ -265,6 +267,7 @@ class FormLinkService implements FormLinkServiceInterface {
 	 *
 	 * @spec exclude ADR-019 Tier-2 integration link-service facade; the submission-link contract is owned by the integration-forms capability.
 	 */
+	#[\Override]
 	public function linkSubmissionTo(FormLinkScope $scope, FormSubmissionRef $submission): FormLink {
 		$uid = $this->runtime->requireUid();
 
@@ -313,6 +316,7 @@ class FormLinkService implements FormLinkServiceInterface {
 	 *
 	 * @spec exclude ADR-019 Tier-2 integration link-service facade; the unlink-form contract is owned by the integration-forms capability.
 	 */
+	#[\Override]
 	public function unlinkForm(string $objectUuid, int $formId): int {
 		return $this->formLinkMapper->deleteByObjectAndForm($objectUuid, $formId);
 	}//end unlinkForm()
@@ -329,6 +333,7 @@ class FormLinkService implements FormLinkServiceInterface {
 	 *
 	 * @spec exclude ADR-019 Tier-2 integration link-service facade; the unlink-submission contract is owned by the integration-forms capability.
 	 */
+	#[\Override]
 	public function unlinkSubmission(string $objectUuid, FormSubmissionRef $submission): bool {
 		$link = $this->formLinkMapper->findSubmissionLink(objectUuid: $objectUuid, submission: $submission);
 		if ($link === null) {
@@ -362,6 +367,7 @@ class FormLinkService implements FormLinkServiceInterface {
 	 *
 	 * @spec exclude ADR-019 Tier-2 integration link-service facade; the create-and-link contract is owned by the integration-forms capability.
 	 */
+	#[\Override]
 	public function createAndLinkForm(FormLinkScope $scope, NewForm $form): FormLink {
 		$uid      = $this->runtime->requireUid();
 		$services = $this->resolveFormsServices();
@@ -458,6 +464,7 @@ class FormLinkService implements FormLinkServiceInterface {
 	 *
 	 * @spec exclude ADR-019 Tier-2 integration link-service facade; the picker-source contract is owned by the integration-forms capability.
 	 */
+	#[\Override]
 	public function getAvailableForms(?string $objectUuid = null): array {
 		$uid = $this->formsUserId();
 		if ($uid === null) {

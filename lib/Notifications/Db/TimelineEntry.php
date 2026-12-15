@@ -362,6 +362,7 @@ class TimelineEntry extends Entity implements JsonSerializable {
 	 *
 	 * @spec openspec/specs/object-interactions/spec.md
 	 */
+	#[\Override]
 	public function jsonSerialize(): array {
 		return array_merge($this->identityJson(), $this->contentJson(), $this->closedAndPinnedJson(), $this->stateJson());
 

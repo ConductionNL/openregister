@@ -83,6 +83,7 @@ final class OpenRegisterHealthChecks implements IHealthCheckProvider {
 	 *
 	 * @spec openspec/specs/production-observability/spec.md
 	 */
+	#[\Override]
 	public function check(): array {
 		return [
 			'search_backend' => self::result(passed: $this->searchBackendAnswers(), message: 'unreachable'),

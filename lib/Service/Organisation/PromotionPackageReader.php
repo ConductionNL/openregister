@@ -76,6 +76,7 @@ class PromotionPackageReader implements PromotionPackageReaderInterface {
 	 *
 	 * @spec openspec/changes/archive/2026-12-05-configuration-as-a-deployment/tasks.md#8-promotion-between-environments-row-op-otap
 	 */
+	#[\Override]
 	public function componentsOf(string $organisationUuid): array {
 		$sources = $this->sources->findAll(filters: ['organisation' => $organisationUuid]);
 

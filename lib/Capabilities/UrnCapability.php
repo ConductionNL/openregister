@@ -99,6 +99,7 @@ class UrnCapability implements ICapability {
 	 *
 	 * @return array<string, array<string, mixed>>
 	 */
+	#[\Override]
 	public function getCapabilities(): array {
 		return [
 			'openregister' => [

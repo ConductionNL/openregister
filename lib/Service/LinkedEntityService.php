@@ -185,6 +185,7 @@ class LinkedEntityService implements LinkedEntityServiceInterface {
 	 * @spec openspec/specs/linked-entity-types/spec.md#requirement-metadata-columns-on-entity-tables
 	 * @spec openspec/specs/linked-entity-types/spec.md
 	 */
+	#[\Override]
 	public function addLink(string $objectUuid, EntityLink $link): array {
 		$this->validateType(type: $link->type);
 
@@ -215,6 +216,7 @@ class LinkedEntityService implements LinkedEntityServiceInterface {
 	 * @spec openspec/specs/linked-entity-types/spec.md#requirement-remove-link-entities-and-mappers
 	 * @spec openspec/specs/linked-entity-types/spec.md
 	 */
+	#[\Override]
 	public function removeLink(string $objectUuid, EntityLink $link): array {
 		$this->validateType(type: $link->type);
 
@@ -290,6 +292,7 @@ class LinkedEntityService implements LinkedEntityServiceInterface {
 	 *
 	 * @spec openspec/specs/linked-entity-types/spec.md#requirement-metadata-columns-on-entity-tables
 	 */
+	#[\Override]
 	public function addLinkToRegister(string $registerUuid, EntityLink $link): array {
 		$this->validateType(type: $link->type);
 
@@ -321,6 +324,7 @@ class LinkedEntityService implements LinkedEntityServiceInterface {
 	 *
 	 * @spec openspec/specs/linked-entity-types/spec.md#requirement-metadata-columns-on-entity-tables
 	 */
+	#[\Override]
 	public function addLinkToSchema(string $schemaUuid, EntityLink $link): array {
 		$this->validateType(type: $link->type);
 
@@ -356,6 +360,7 @@ class LinkedEntityService implements LinkedEntityServiceInterface {
 	 * @spec openspec/specs/linked-entity-types/spec.md#requirement-reverse-lookup-across-tables
 	 * @spec openspec/specs/linked-entity-types/spec.md
 	 */
+	#[\Override]
 	public function reverseLookup(string $type, string $entityId): array {
 		$this->validateType(type: $type);
 		$lookup = new LinkedEntityLookup(type: $type, entityId: $entityId);

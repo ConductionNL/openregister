@@ -86,5 +86,6 @@ interface CaseItemInterface extends JsonSerializable {
 	 *
 	 * @spec openspec/specs/flow-cases/spec.md#requirement-the-case-is-the-openregister-object
 	 */
+	#[\Override]
 	public function jsonSerialize(): array;
 }//end interface

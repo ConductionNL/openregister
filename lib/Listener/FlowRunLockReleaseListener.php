@@ -78,6 +78,7 @@ class FlowRunLockReleaseListener implements IEventListener {
 	 *
 	 * @spec openspec/specs/run-scoped-object-locking/spec.md#requirement-every-lock-a-run-holds-is-released-when-the-run-ends
 	 */
+	#[\Override]
 	public function handle(Event $event): void {
 		if ($event instanceof FlowRunTerminalEvent === false) {
 			return;

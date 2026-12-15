@@ -74,6 +74,7 @@ class Version1Date20250828120000 extends SimpleMigrationStep {
 	 *
 	 * @spec exclude See class-level note — index-creation mechanism fix only.
 	 */
+	#[\Override]
 	public function changeSchema(IOutput $output, Closure $schemaClosure, array $options): ?ISchemaWrapper {
 		/*
 		 * @var ISchemaWrapper $schema

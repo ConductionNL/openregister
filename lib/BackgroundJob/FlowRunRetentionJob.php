@@ -160,6 +160,7 @@ class FlowRunRetentionJob extends TimedJob {
 	 *
 	 * @spec openspec/changes/flow-engine-unification/specs/flow-execution-history/spec.md
 	 */
+	#[\Override]
 	protected function run($argument): void {
 		$defaultDays = $this->instanceRetentionDays();
 

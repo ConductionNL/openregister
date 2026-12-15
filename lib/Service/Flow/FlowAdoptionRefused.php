@@ -71,6 +71,7 @@ class FlowAdoptionRefused extends RuntimeException implements FlowAdoptionRefuse
 	 *
 	 * @spec openspec/specs/flow-storage/spec.md
 	 */
+	#[\Override]
 	public function getReason(): string {
 		return $this->reason;
 	}//end getReason()

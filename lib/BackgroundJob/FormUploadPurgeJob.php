@@ -71,6 +71,7 @@ class FormUploadPurgeJob extends TimedJob {
 	 *
 	 * @spec openspec/specs/form-destination/spec.md#requirement-upload-tokens-must-hold-bytes-only-and-expire
 	 */
+	#[\Override]
 	protected function run(mixed $argument): void {
 		[$tokens, $keys] = $this->purgeExpired();
 

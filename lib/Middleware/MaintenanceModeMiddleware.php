@@ -73,6 +73,7 @@ class MaintenanceModeMiddleware extends Middleware {
 	 *
 	 * @spec openspec/specs/operations-console/spec.md#requirement-maintenance-mode-closes-the-instance-without-locking-administration-out-req-aoc-006
 	 */
+	#[\Override]
 	public function beforeController(Controller|string $controller, string $methodName): void {
 		if ($this->reachableAnyway(controller: $controller) === true) {
 			return;
@@ -110,6 +111,7 @@ class MaintenanceModeMiddleware extends Middleware {
 	 *
 	 * @spec openspec/specs/operations-console/spec.md#requirement-maintenance-mode-closes-the-instance-without-locking-administration-out-req-aoc-006
 	 */
+	#[\Override]
 	public function afterException(Controller|string $controller, string $methodName, \Exception $exception): JSONResponse {
 		return $this->refusalResponse(exception: $exception);
 

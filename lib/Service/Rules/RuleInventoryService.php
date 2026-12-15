@@ -130,6 +130,7 @@ final class RuleInventoryService implements RuleInventoryServiceInterface {
 	 * @spec openspec/specs/flow-engine/spec.md
 	 * @spec openspec/specs/flow-engine/spec.md
 	 */
+	#[\Override]
 	public function inventory(Schema $schema, RuleInventoryOptions $options = new RuleInventoryOptions()): array {
 		$summaries = $this->summaries->findBySchema(schemaSlug: (string)($schema->getSlug() ?? ''));
 		$window = new RuleInventoryWindow(idleDays: $options->idleDays, now: ($options->now ?? new DateTime()));
@@ -167,6 +168,7 @@ final class RuleInventoryService implements RuleInventoryServiceInterface {
 	 *
 	 * @spec openspec/specs/flow-engine/spec.md
 	 */
+	#[\Override]
 	public function find(Schema $schema, string $ruleId): ?RuleDescriptor {
 		foreach ($this->describe(schema: $schema) as $descriptor) {
 			if ($descriptor->getId() === $ruleId) {
@@ -195,6 +197,7 @@ final class RuleInventoryService implements RuleInventoryServiceInterface {
 	 *
 	 * @spec openspec/changes/rules-compose-read-transitions-and-time/specs/flow-engine/spec.md#requirement-a-condition-is-named-once-and-used-inside-other-rules-req-rct-001
 	 */
+	#[\Override]
 	public function namedConditions(Schema $schema): array {
 		$configuration = ($schema->getConfiguration() ?? []);
 		$library = new NamedConditionLibrary();

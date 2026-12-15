@@ -181,6 +181,7 @@ class QueuedNotification extends Entity implements JsonSerializable {
 	 *
 	 * @return array<string, mixed>
 	 */
+	#[\Override]
 	public function jsonSerialize(): array {
 		return [
 			'id' => $this->id,

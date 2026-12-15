@@ -69,6 +69,7 @@ final class ObjectLinkSeeds implements ObjectLinkSeedsInterface {
 	 *
 	 * @spec openspec/specs/example-sets/spec.md
 	 */
+	#[\Override]
 	public function seed(string $kind, array $fields): string {
 		$saved = match ($kind) {
 			'email' => $this->emails->insert(EmailLink::fromParams($fields)),
@@ -92,6 +93,7 @@ final class ObjectLinkSeeds implements ObjectLinkSeedsInterface {
 	 *
 	 * @spec openspec/specs/example-sets/spec.md
 	 */
+	#[\Override]
 	public function isSeeded(string $kind, string $linkId): bool {
 		if ($kind === 'talk') {
 			[$object, $room] = self::pair(linkId: $linkId);
@@ -121,6 +123,7 @@ final class ObjectLinkSeeds implements ObjectLinkSeedsInterface {
 	 *
 	 * @spec openspec/specs/example-sets/spec.md
 	 */
+	#[\Override]
 	public function unseed(string $kind, string $linkId): bool {
 		if (in_array($kind, self::KINDS, true) === false) {
 			throw new InvalidArgumentException('Unknown link kind "'.$kind.'"');

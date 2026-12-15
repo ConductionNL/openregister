@@ -84,6 +84,7 @@ class FlowTimerSweep implements FlowTimerSweepInterface {
 	 *
 	 * @spec openspec/specs/flow-business-timers/spec.md#requirement-the-sweep-is-bounded-to-due-work-by-index-not-by-a-page-of-candidates
 	 */
+	#[\Override]
 	public function run(DateTimeInterface $now, int $batch): array {
 		$tally = new FlowTimerSweepTally(now: $now, batch: max(1, $batch));
 		$this->timers->calendars->reset();

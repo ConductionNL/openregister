@@ -94,6 +94,7 @@ class FieldEncryptionHandler implements FieldEncryptionHandlerInterface, FieldEn
 	 *
 	 * @return bool True when the value is a string carrying the envelope prefix.
 	 */
+	#[\Override]
 	public function isEnvelope(mixed $value): bool {
 		return is_string($value) === true
 			&& (str_starts_with($value, self::ENVELOPE_PREFIX) === true || str_starts_with($value, self::ENVELOPE_V2_PREFIX) === true);
@@ -106,6 +107,7 @@ class FieldEncryptionHandler implements FieldEncryptionHandlerInterface, FieldEn
 	 *
 	 * @return string The envelope-tagged ciphertext.
 	 */
+	#[\Override]
 	public function encryptValue(string $plaintext): string {
 		$keyId = $this->activeKeyId();
 		if ($keyId === '') {
@@ -141,6 +143,7 @@ class FieldEncryptionHandler implements FieldEncryptionHandlerInterface, FieldEn
 	 *
 	 * @spec openspec/specs/field-level-encryption/spec.md#requirement-the-field-encryption-key-can-be-rotated
 	 */
+	#[\Override]
 	public function needsRewrap(string $envelope): bool {
 		return $this->isEnvelope(value: $envelope) === true && $this->keyIdOf(envelope: $envelope) !== $this->activeKeyId();
 	}//end needsRewrap()
@@ -156,6 +159,7 @@ class FieldEncryptionHandler implements FieldEncryptionHandlerInterface, FieldEn
 	 *
 	 * @spec openspec/specs/field-level-encryption/spec.md#requirement-the-field-encryption-key-can-be-rotated
 	 */
+	#[\Override]
 	public function rewrap(string $envelope): string {
 		return $this->encryptValue(plaintext: $this->decryptValue(envelope: $envelope));
 	}//end rewrap()
@@ -188,6 +192,7 @@ class FieldEncryptionHandler implements FieldEncryptionHandlerInterface, FieldEn
 	 *                                  looks like a healthy app with a dead
 	 *                                  feature (silent data loss).
 	 */
+	#[\Override]
 	public function decryptValue(string $envelope): string {
 		if ($this->isEnvelope(value: $envelope) === false) {
 			throw new FieldDecryptionException(
@@ -264,6 +269,7 @@ class FieldEncryptionHandler implements FieldEncryptionHandlerInterface, FieldEn
 	 *
 	 * @spec openspec/specs/field-level-encryption/spec.md#requirement-flagged-properties-are-encrypted-on-save
 	 */
+	#[\Override]
 	public function encryptProperties(array $data, Schema $schema): array {
 		if ($schema->hasEncryptedProperties() === false) {
 			return $data;

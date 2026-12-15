@@ -116,6 +116,7 @@ class XwikiLinkService implements XwikiLinkServiceInterface {
 	 *
 	 * @return bool
 	 */
+	#[\Override]
 	public function isOpenConnectorAvailable(): bool {
 		return FleetAppId::isInstalled($this->runtime->appManager(), self::REQUIRED_APP);
 	}//end isOpenConnectorAvailable()
@@ -177,6 +178,7 @@ class XwikiLinkService implements XwikiLinkServiceInterface {
 	 *
 	 * @spec openspec/changes/retrofit-2026-05-25-bw2-svc-flat-2/tasks.md#task-2
 	 */
+	#[\Override]
 	public function linkPage(LinkTarget $target, string $pageReference): XwikiLink {
 		$uid           = $this->runtime->requireUid();
 		$pageReference = trim($pageReference);
@@ -265,6 +267,7 @@ class XwikiLinkService implements XwikiLinkServiceInterface {
 	 *
 	 * @spec openspec/changes/retrofit-2026-05-25-bw2-svc-flat-2/tasks.md#task-2
 	 */
+	#[\Override]
 	public function createAndLinkPage(LinkTarget $target, XwikiPageDraft $draft): XwikiLink {
 		$uid   = $this->runtime->requireUid();
 		$draft = new XwikiPageDraft(space: trim($draft->space), title: trim($draft->title));
@@ -390,6 +393,7 @@ class XwikiLinkService implements XwikiLinkServiceInterface {
 	 *
 	 * @spec openspec/changes/retrofit-2026-05-25-bw2-svc-flat-2/tasks.md#task-2
 	 */
+	#[\Override]
 	public function unlinkPage(string $objectUuid, string $pageReference): void {
 		$this->runtime->requireUid();
 
@@ -413,6 +417,7 @@ class XwikiLinkService implements XwikiLinkServiceInterface {
 	 *
 	 * @spec openspec/changes/retrofit-2026-05-25-bw2-svc-flat-2/tasks.md#task-2
 	 */
+	#[\Override]
 	public function getLinkedPages(string $objectUuid): array {
 		$links = $this->xwikiLinkMapper->findByObjectUuid($objectUuid);
 		$available = $this->isOpenConnectorAvailable();
@@ -457,6 +462,7 @@ class XwikiLinkService implements XwikiLinkServiceInterface {
 	 *
 	 * @spec openspec/changes/retrofit-2026-05-25-bw2-svc-flat-2/tasks.md#task-2
 	 */
+	#[\Override]
 	public function getAvailablePages(?string $search = null): array {
 		$filters = [];
 		if ($search !== null && $search !== '') {
@@ -527,6 +533,7 @@ class XwikiLinkService implements XwikiLinkServiceInterface {
 	 *
 	 * @spec openspec/specs/integration-xwiki/spec.md
 	 */
+	#[\Override]
 	public function searchPages(ListQuery $query): array {
 		$page = new ListQuery(limit: max(1, min(100, $query->limit)), offset: max(0, ($query->offset ?? 0)), search: $query->search);
 

@@ -249,6 +249,7 @@ class RecordTemplate extends Entity implements JsonSerializable {
 	 *
 	 * @spec openspec/specs/record-templates/spec.md#requirement-a-user-can-save-and-share-a-named-record-template
 	 */
+	#[\Override]
 	public function jsonSerialize(): array {
 		$typed = new TypedFieldsJson();
 		$json = array_merge(

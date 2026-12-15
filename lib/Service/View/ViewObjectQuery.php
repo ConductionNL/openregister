@@ -58,6 +58,7 @@ final class ViewObjectQuery implements ViewObjectQueryInterface {
 	 *
 	 * @spec openspec/specs/saved-search-views/spec.md#requirement-a-view-alert-fires-once-per-crossing-and-re-arms
 	 */
+	#[\Override]
 	public function forView(array $viewQuery): ?array {
 		$query = $this->bounds(viewQuery: $viewQuery);
 

@@ -98,6 +98,7 @@ class JsonLdSerializer implements JsonLdSerializerInterface {
 	 *
 	 * @spec openspec/specs/json-ld-output/spec.md
 	 */
+	#[\Override]
 	public function wantsJsonLd(IRequest $request): bool {
 		$accept = $request->getHeader('Accept');
 		if ($accept === '') {
@@ -215,6 +216,7 @@ class JsonLdSerializer implements JsonLdSerializerInterface {
 	 *
 	 * @spec openspec/specs/json-ld-output/spec.md
 	 */
+	#[\Override]
 	public function serializeIn(array $renderedObject, RegisterSchema $table): array {
 		$node = $this->buildNode(renderedObject: $renderedObject, target: new JsonLdTarget(register: $table->register, schema: $table->schema));
 
@@ -235,6 +237,7 @@ class JsonLdSerializer implements JsonLdSerializerInterface {
 	 *
 	 * @spec openspec/specs/json-ld-output/spec.md
 	 */
+	#[\Override]
 	public function serializeCollectionIn(array $paginatedResult, RegisterSchema $table): array {
 		$graph = $this->buildGraph(paginatedResult: $paginatedResult, target: new JsonLdTarget(register: $table->register, schema: $table->schema));
 

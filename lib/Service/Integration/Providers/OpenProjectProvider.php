@@ -86,14 +86,17 @@ class OpenProjectProvider extends AbstractIntegrationProvider {
 		$this->useRouting(routing: $routing);
 	}//end __construct()
 
+	#[\Override]
 	public function getId(): string {
 		return 'openproject';
 	}//end getId()
 
+	#[\Override]
 	public function getLabel(): string {
 		return $this->l10n->t('Projects');
 	}//end getLabel()
 
+	#[\Override]
 	public function getIcon(): string {
 		return 'Briefcase';
 	}//end getIcon()
@@ -105,6 +108,7 @@ class OpenProjectProvider extends AbstractIntegrationProvider {
 	 *
 	 * @spec openspec/specs/integration-openproject/spec.md
 	 */
+	#[\Override]
 	public function authRequirements(): array {
 		return [
 			'type' => 'external',

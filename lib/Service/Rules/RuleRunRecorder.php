@@ -139,6 +139,7 @@ class RuleRunRecorder implements RuleRunRecorderInterface {
 	 *
 	 * @spec openspec/specs/flow-engine/spec.md
 	 */
+	#[\Override]
 	public function record(RuleRunSubject $subject, RuleTrace $trace, ?DateTime $moment = null): void {
 		$run = $this->runOf(subject: $subject, moment: ($moment ?? new DateTime()));
 		if ($this->batchDepth > 0) {
@@ -421,6 +422,7 @@ class RuleRunRecorder implements RuleRunRecorderInterface {
 	 *
 	 * @spec openspec/specs/flow-engine/spec.md
 	 */
+	#[\Override]
 	public function retentionDays(): int {
 		$configured = trim($this->config->getValueString(self::APP_ID, self::CONFIG_RETENTION_DAYS, ''));
 		if ($configured === '' || ctype_digit($configured) === false) {

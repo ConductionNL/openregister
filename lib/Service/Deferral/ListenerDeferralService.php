@@ -187,6 +187,7 @@ class ListenerDeferralService implements ListenerDeferralInterface {
 	 *
 	 * @spec openspec/specs/event-driven-architecture/spec.md
 	 */
+	#[\Override]
 	public function isDeferralEnabled(): bool {
 		try {
 			$mode = $this->queue->appConfig->getValueString(self::APP_ID, self::CONFIG_KEY, self::MODE_BACKGROUND);
@@ -218,6 +219,7 @@ class ListenerDeferralService implements ListenerDeferralInterface {
 	 *
 	 * @spec openspec/specs/event-driven-architecture/spec.md
 	 */
+	#[\Override]
 	public function defer(
 		string $jobClass,
 		array $entry,
@@ -241,6 +243,7 @@ class ListenerDeferralService implements ListenerDeferralInterface {
 	 *
 	 * @spec openspec/specs/event-driven-architecture/spec.md
 	 */
+	#[\Override]
 	public function deferEntry(DeferredEntry $deferred, DeferralOptions $options = new DeferralOptions()): void {
 		$jobClass = $deferred->jobClass;
 		try {
@@ -359,6 +362,7 @@ class ListenerDeferralService implements ListenerDeferralInterface {
 	 *
 	 * @spec openspec/specs/event-driven-architecture/spec.md
 	 */
+	#[\Override]
 	public function flushAll(): void {
 		foreach (array_keys($this->buffers) as $jobClass) {
 			$this->flushBuffer(jobClass: $jobClass);

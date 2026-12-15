@@ -50,6 +50,7 @@ class AccessSubjectRenderer extends SubjectRenderer {
 	 *
 	 * @spec openspec/specs/notificatie-engine/spec.md
 	 */
+	#[\Override]
 	public function render(INotification $notification, IL10N $l): ?INotification {
 		return match ($notification->getSubject()) {
 			'security_setting_changed' => $this->securitySettingChanged(notification: $notification, l: $l),

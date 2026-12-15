@@ -95,6 +95,7 @@ class TablesSchemaSyncService implements TablesSchemaReconcilerInterface, Tables
 	 *
 	 * @spec openspec/specs/tables-virtual-register/spec.md
 	 */
+	#[\Override]
 	public function reconcile(array $tables): array {
 		$register = $this->ensureRegister();
 		$stats = ['seeded' => 0, 'retired' => 0, 'skipped' => 0];
@@ -125,6 +126,7 @@ class TablesSchemaSyncService implements TablesSchemaReconcilerInterface, Tables
 	 *
 	 * @spec openspec/specs/tables-virtual-register/spec.md
 	 */
+	#[\Override]
 	public function retireByTableId(int $tableId): bool {
 		try {
 			$register = $this->registerMapper->find(self::REGISTER_SLUG, _rbac: false, _multitenancy: false);

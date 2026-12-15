@@ -65,6 +65,7 @@ class FederationShareRightsCommand extends Command {
 	 *
 	 * @spec openspec/specs/federation-scope-enforcement/spec.md#requirement-a-share-never-grants-more-than-its-creator-holds-req-fse-005
 	 */
+	#[\Override]
 	protected function configure(): void {
 		$this->setName(name: 'openregister:federation:share-rights')
 			->setDescription(
@@ -83,6 +84,7 @@ class FederationShareRightsCommand extends Command {
 	 * @SuppressWarnings(PHPMD.UnusedFormalParameter) The signature is Symfony's.
 	 * @spec openspec/specs/federation-scope-enforcement/spec.md#requirement-a-share-never-grants-more-than-its-creator-holds-req-fse-005
 	 */
+	#[\Override]
 	protected function execute(InputInterface $input, OutputInterface $output): int {
 		$shares = $this->shareMapper->findLiveOutgoingAcrossOrganisations();
 		$rows   = $this->reviewRows(shares: $shares);

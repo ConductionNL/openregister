@@ -307,6 +307,7 @@ class FormIdempotencyStore implements FormIdempotencyStoreInterface {
 	 *
 	 * @spec openspec/specs/form-destination/spec.md#requirement-upload-tokens-must-hold-bytes-only-and-expire
 	 */
+	#[\Override]
 	public function purge(): int {
 		$folder = $this->folder(create: false);
 		if ($folder === null) {

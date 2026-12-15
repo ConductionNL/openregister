@@ -113,6 +113,7 @@ class ChatService implements ChatServiceInterface {
 	 *
 	 * @spec openspec/specs/chat-ai/spec.md
 	 */
+	#[\Override]
 	public function processMessage(ChatMessageRequest $request): array {
 		$this->logProcessing(request: $request);
 
@@ -230,6 +231,7 @@ class ChatService implements ChatServiceInterface {
 	 *
 	 * @spec openspec/specs/organisation-special-rights/spec.md
 	 */
+	#[\Override]
 	public function missingRightIn(int $conversationId, string $userId): ?string {
 		$conversation = $this->stores->conversationMapper->find($conversationId);
 
@@ -460,6 +462,7 @@ class ChatService implements ChatServiceInterface {
 	 *
 	 * @spec openspec/specs/chat-ai/spec.md
 	 */
+	#[\Override]
 	public function ensureUniqueTitle(TitleClaim $claim): string {
 		return $this->handlers->conversationHandler->ensureUniqueTitle(claim: $claim);
 	}//end ensureUniqueTitle()
@@ -488,6 +491,7 @@ class ChatService implements ChatServiceInterface {
 	 * @spec exclude Facade plumbing: simplified stub returning a static result; real testing goes through
 	 *       ResponseGenerationHandler (chat-ai). No standalone contract.
 	 */
+	#[\Override]
 	public function testChat(ChatProbe $probe): array {
 		return $this->simplifiedChatTest(probe: $probe);
 	}//end testChat()

@@ -113,6 +113,7 @@ class DetectionPolicy implements DetectionPolicyInterface {
 	 *
 	 * @spec openspec/changes/archive/2026-12-05-redaction-policy-as-data/specs/redaction-policy/spec.md#REQ-RPD-001
 	 */
+	#[\Override]
 	public function apply(array $detected, string $text, ?string $requestRef=null): array {
 		$index    = $this->cache->index();
 		$detected = array_values($detected);

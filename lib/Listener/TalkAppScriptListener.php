@@ -87,6 +87,7 @@ class TalkAppScriptListener implements IEventListener {
 	 *
 	 * @spec openspec/specs/file-actions/spec.md#requirement-a-talk-action-saves-a-conversation-to-a-register-object
 	 */
+	#[\Override]
 	public function handle(Event $event): void {
 		if ($this->shouldLoad(event: $event) === false) {
 			return;

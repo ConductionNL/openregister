@@ -52,6 +52,7 @@ class FileTextExtractionJob extends AbstractTextExtractionJob {
 	 *
 	 * @spec openspec/specs/search-index/spec.md
 	 */
+	#[\Override]
 	protected function isEnabled(): bool {
 		$fileManagementKey = 'fileManagement';
 		$fileManagementValue = $this->config->getValueString(app: 'openregister', key: $fileManagementKey);
@@ -69,6 +70,7 @@ class FileTextExtractionJob extends AbstractTextExtractionJob {
 	 *
 	 * @spec openspec/specs/search-index/spec.md
 	 */
+	#[\Override]
 	protected function extract(int $id): void {
 		$this->textExtractor->extractFile(fileId: $id);
 	}//end extract()

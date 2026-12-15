@@ -153,6 +153,7 @@ class ExportProfileWriter implements ExportProfileWriterInterface {
 	 *
 	 * @spec openspec/specs/data-import-export/spec.md
 	 */
+	#[\Override]
 	public function csvLineFor(ProfileProjection $projection, ObjectEntity $object): string {
 		$run = new ProjectionRun(profile: $projection->profile, schema: $projection->schema);
 		$rows = $this->rows(run: $run, objects: [$object]);
@@ -172,6 +173,7 @@ class ExportProfileWriter implements ExportProfileWriterInterface {
 	 *
 	 * @spec openspec/specs/data-import-export/spec.md
 	 */
+	#[\Override]
 	public function csvOpeningFor(ExportProfile $profile): string {
 		$fields = $profile->getFieldsArray();
 		$metadata = [

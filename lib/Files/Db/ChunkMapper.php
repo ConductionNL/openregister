@@ -83,6 +83,7 @@ class ChunkMapper extends QBMapper implements ChunkMapperInterface, ChunkIndexOv
 	 *
 	 * @return list<Chunk> Array of chunks.
 	 */
+	#[\Override]
 	public function findEntitiesPublic(IQueryBuilder $query): array {
 		return parent::findEntities(query: $query);
 	}//end findEntitiesPublic()
@@ -101,6 +102,7 @@ class ChunkMapper extends QBMapper implements ChunkMapperInterface, ChunkIndexOv
 	 *
 	 * @psalm-return list<\OCA\OpenRegister\Files\Db\Chunk>
 	 */
+	#[\Override]
 	public function findBySource(string $sourceType, int $sourceId): array {
 		$qb = $this->db->getQueryBuilder();
 		$qb->select('*')
@@ -122,6 +124,7 @@ class ChunkMapper extends QBMapper implements ChunkMapperInterface, ChunkIndexOv
 	 *
 	 * @return void
 	 */
+	#[\Override]
 	public function deleteBySource(string $sourceType, int $sourceId): void {
 		$qb = $this->db->getQueryBuilder();
 		$qb->delete($this->getTableName())
@@ -140,6 +143,7 @@ class ChunkMapper extends QBMapper implements ChunkMapperInterface, ChunkIndexOv
 	 *
 	 * @return int|null Unix timestamp of the latest update or null when unavailable.
 	 */
+	#[\Override]
 	public function getLatestUpdatedTimestamp(string $sourceType, int $sourceId): ?int {
 		$value = $this->maxUpdatedAt(sourceType: $sourceType, sourceId: $sourceId);
 		if ($value === false || $value === null) {
@@ -181,6 +185,7 @@ class ChunkMapper extends QBMapper implements ChunkMapperInterface, ChunkIndexOv
 	 *
 	 * @return int Total chunk count
 	 */
+	#[\Override]
 	public function countAll(): int {
 		return $this->countChunks(flag: null);
 	}//end countAll()
@@ -192,6 +197,7 @@ class ChunkMapper extends QBMapper implements ChunkMapperInterface, ChunkIndexOv
 	 *
 	 * @return int Indexed chunk count
 	 */
+	#[\Override]
 	public function countIndexed(): int {
 		return $this->countChunks(flag: 'indexed');
 	}//end countIndexed()
@@ -203,6 +209,7 @@ class ChunkMapper extends QBMapper implements ChunkMapperInterface, ChunkIndexOv
 	 *
 	 * @return int Vectorized chunk count
 	 */
+	#[\Override]
 	public function countVectorized(): int {
 		return $this->countChunks(flag: 'vectorized');
 	}//end countVectorized()
@@ -241,6 +248,7 @@ class ChunkMapper extends QBMapper implements ChunkMapperInterface, ChunkIndexOv
 	 *
 	 * @return array List of file source summaries
 	 */
+	#[\Override]
 	public function getFileSourceSummaries(
 		?int $limit = null,
 		?int $offset = null,
@@ -363,6 +371,7 @@ class ChunkMapper extends QBMapper implements ChunkMapperInterface, ChunkIndexOv
 	 *
 	 * @return int Number of distinct file sources
 	 */
+	#[\Override]
 	public function countFileSourceSummaries(?string $search = null): int {
 		$qb = $this->db->getQueryBuilder();
 
@@ -396,6 +405,7 @@ class ChunkMapper extends QBMapper implements ChunkMapperInterface, ChunkIndexOv
 	 *
 	 * @spec openspec/changes/archive/2026-10-05-hybrid-document-search/tasks.md#5.1
 	 */
+	#[\Override]
 	public function findUnvectorized(?int $limit = null, ?int $offset = null): array {
 		$qb = $this->db->getQueryBuilder();
 		$qb->select('*')
@@ -452,6 +462,7 @@ class ChunkMapper extends QBMapper implements ChunkMapperInterface, ChunkIndexOv
 	 * @spec openspec/changes/archive/2026-10-05-hybrid-document-search/tasks.md#3.3
 	 * @spec openspec/specs/zoeken-filteren/spec.md
 	 */
+	#[\Override]
 	public function searchByKeyword(KeywordChunkSearch $search): array {
 		if ($search->unrankedFallback === true) {
 			return $this->searchByKeywordWithFallback(search: $search);

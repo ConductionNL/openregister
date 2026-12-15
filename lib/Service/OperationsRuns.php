@@ -56,6 +56,7 @@ class OperationsRuns implements OperationsRunsInterface {
 	 *
 	 * @spec openspec/specs/operations-console/spec.md#requirement-every-background-run-is-listed-with-its-outcome-req-aoc-001
 	 */
+	#[\Override]
 	public function bulkJobCounts(): array {
 		return $this->jobs->bulkJobs->countByState();
 	}//end bulkJobCounts()
@@ -70,6 +71,7 @@ class OperationsRuns implements OperationsRunsInterface {
 	 *
 	 * @spec openspec/specs/operations-console/spec.md#requirement-every-background-run-is-listed-with-its-outcome-req-aoc-001
 	 */
+	#[\Override]
 	public function bulkJobs(?string $state, int $limit): array {
 		return self::rows(records: $this->jobs->bulkJobs->findJobs(query: new ListQuery(limit: $limit, offset: 0, filters: ['state' => $state])));
 	}//end bulkJobs()
@@ -84,6 +86,7 @@ class OperationsRuns implements OperationsRunsInterface {
 	 *
 	 * @spec openspec/specs/operations-console/spec.md#requirement-every-background-run-is-listed-with-its-outcome-req-aoc-001
 	 */
+	#[\Override]
 	public function ruleRuns(DateTimeInterface $since, int $limit): array {
 		return self::rows(records: $this->rules->ruleRuns->findRecent(since: DateTime::createFromInterface($since), limit: $limit));
 	}//end ruleRuns()
@@ -97,6 +100,7 @@ class OperationsRuns implements OperationsRunsInterface {
 	 *
 	 * @spec openspec/specs/operations-console/spec.md#requirement-every-background-run-is-listed-with-its-outcome-req-aoc-001
 	 */
+	#[\Override]
 	public function failingRules(int $limit): array {
 		return self::rows(records: $this->rules->ruleSummaries->findHoldingAnError(limit: $limit));
 	}//end failingRules()
@@ -124,6 +128,7 @@ class OperationsRuns implements OperationsRunsInterface {
 	 *
 	 * @spec openspec/specs/operations-console/spec.md#requirement-every-background-run-is-listed-with-its-outcome-req-aoc-001
 	 */
+	#[\Override]
 	public function observedJobs(): array {
 		return [ProcessesJobHandlesInterface::BULK_JOB_RUNNER];
 	}//end observedJobs()

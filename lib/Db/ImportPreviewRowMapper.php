@@ -54,6 +54,7 @@ class ImportPreviewRowMapper extends QBMapper implements ImportPreviewRowMapperI
 	 *
 	 * @return ImportPreviewRow[] The rows.
 	 */
+	#[\Override]
 	public function findByPreview(int $previewId, ListQuery $query): array {
 		$qb = $this->db->getQueryBuilder();
 		$qb->select('*')
@@ -81,6 +82,7 @@ class ImportPreviewRowMapper extends QBMapper implements ImportPreviewRowMapperI
 	 *
 	 * @spec openspec/specs/data-import-export/spec.md#requirement-the-failed-rows-of-an-import-are-exportable-and-retryable-req-rcn-006
 	 */
+	#[\Override]
 	public function findFailed(int $previewId, ListQuery $query): array {
 		$qb = $this->db->getQueryBuilder();
 		$qb->select('*')
@@ -115,6 +117,7 @@ class ImportPreviewRowMapper extends QBMapper implements ImportPreviewRowMapperI
 	 *
 	 * @return ImportPreviewRow[] The unwritten writing rows.
 	 */
+	#[\Override]
 	public function findPendingWrites(int $previewId, ?int $limit = null): array {
 		$qb = $this->db->getQueryBuilder();
 		$qb->select('*')
@@ -146,6 +149,7 @@ class ImportPreviewRowMapper extends QBMapper implements ImportPreviewRowMapperI
 	 *
 	 * @return ImportPreviewRow The persisted row.
 	 */
+	#[\Override]
 	public function persist(ImportPreviewRow $row): ImportPreviewRow {
 		if ($row->getId() === null) {
 			$row->setCreated(new DateTime());
@@ -163,6 +167,7 @@ class ImportPreviewRowMapper extends QBMapper implements ImportPreviewRowMapperI
 	 *
 	 * @return void
 	 */
+	#[\Override]
 	public function deleteByPreview(int $previewId): void {
 		$qb = $this->db->getQueryBuilder();
 		$qb->delete($this->getTableName())

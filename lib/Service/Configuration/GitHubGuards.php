@@ -83,6 +83,7 @@ class GitHubGuards implements GitHubGuardsInterface {
 	 * @spec exclude Generic guard-runner combinator — loops guard closures and short-circuits on the first
 	 *              non-null response; carries no policy itself (the individual guards are separately annotated).
 	 */
+	#[\Override]
 	public function runGuards(array $guards): ?JSONResponse {
 		foreach ($guards as $guard) {
 			$response = $guard();
@@ -104,6 +105,7 @@ class GitHubGuards implements GitHubGuardsInterface {
 	 *
 	 * @spec openspec/changes/add-features-roadmap-menu/tasks.md#task-21
 	 */
+	#[\Override]
 	public function enforceFeatureFlag(): ?JSONResponse {
 		$enabled = $this->appConfig->getValueBool('openregister', 'features_roadmap_enabled', true);
 		if ($enabled === true) {
@@ -142,6 +144,7 @@ class GitHubGuards implements GitHubGuardsInterface {
 	 *
 	 * @spec openspec/changes/add-features-roadmap-menu/tasks.md#task-14
 	 */
+	#[\Override]
 	public function enforceRepoAllowlist(string $repo, bool $isRead): ?JSONResponse {
 		$allowed = $this->allowedOwners();
 		if ($allowed === []) {
@@ -198,6 +201,7 @@ class GitHubGuards implements GitHubGuardsInterface {
 	 * @spec openspec/changes/add-features-roadmap-menu/tasks.md#task-19
 	 * @spec openspec/changes/add-features-roadmap-menu/tasks.md#task-18
 	 */
+	#[\Override]
 	public function enforceGetRateLimit(string $cacheKey): ?JSONResponse {
 		$user = $this->userSession->getUser();
 		if ($user === null) {

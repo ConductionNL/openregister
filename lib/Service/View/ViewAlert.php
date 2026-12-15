@@ -364,6 +364,7 @@ final class ViewAlert implements JsonSerializable, ViewAlertInterface {
 	 *
 	 * @spec openspec/specs/saved-search-views/spec.md#requirement-a-view-may-declare-a-count-alert
 	 */
+	#[\Override]
 	public function decide(string $state, int $count): array {
 		$crossed = $this->isCrossed(count: $count);
 
@@ -410,6 +411,7 @@ final class ViewAlert implements JsonSerializable, ViewAlertInterface {
 	 *
 	 * @spec openspec/specs/saved-search-views/spec.md#requirement-a-view-may-declare-a-count-alert
 	 */
+	#[\Override]
 	public function getOperator(): string {
 		return $this->operator;
 	}//end getOperator()
@@ -421,6 +423,7 @@ final class ViewAlert implements JsonSerializable, ViewAlertInterface {
 	 *
 	 * @spec openspec/specs/saved-search-views/spec.md#requirement-a-view-may-declare-a-count-alert
 	 */
+	#[\Override]
 	public function getThreshold(): int {
 		return $this->threshold;
 	}//end getThreshold()
@@ -432,6 +435,7 @@ final class ViewAlert implements JsonSerializable, ViewAlertInterface {
 	 *
 	 * @spec openspec/specs/saved-search-views/spec.md#requirement-a-view-may-declare-a-count-alert
 	 */
+	#[\Override]
 	public function getRecipients(): array {
 		return $this->recipients;
 	}//end getRecipients()
@@ -443,6 +447,7 @@ final class ViewAlert implements JsonSerializable, ViewAlertInterface {
 	 *
 	 * @spec openspec/specs/saved-search-views/spec.md#requirement-a-view-may-declare-a-count-alert
 	 */
+	#[\Override]
 	public function getChannels(): array {
 		return $this->channels;
 	}//end getChannels()
@@ -454,6 +459,7 @@ final class ViewAlert implements JsonSerializable, ViewAlertInterface {
 	 *
 	 * @spec openspec/specs/saved-search-views/spec.md#requirement-a-view-may-declare-a-count-alert
 	 */
+	#[\Override]
 	public function jsonSerialize(): array {
 		return [
 			'operator' => $this->operator,

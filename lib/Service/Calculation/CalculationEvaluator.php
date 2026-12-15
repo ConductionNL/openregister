@@ -431,6 +431,7 @@ class CalculationEvaluator implements CalculationEvaluatorInterface {
 	 *
 	 * @spec openspec/changes/retrofit-2026-05-24-b-svc-compute-profile-org/tasks.md#task-1
 	 */
+	#[\Override]
 	public function evaluate(array $object, mixed $expression, ?SequenceContext $sequenceContext = null): mixed {
 		$previous = $this->installSequenceContext(context: $sequenceContext);
 		try {
@@ -1537,6 +1538,7 @@ class CalculationEvaluator implements CalculationEvaluatorInterface {
 	 *
 	 * @spec openspec/specs/computed-fields/spec.md#requirement-save-time-evaluation
 	 */
+	#[\Override]
 	public function expressionUsesSequence(mixed $expression): bool {
 		if (is_array($expression) === false) {
 			return false;
@@ -1995,6 +1997,7 @@ class CalculationEvaluator implements CalculationEvaluatorInterface {
 	 *
 	 * @spec openspec/specs/computed-fields/spec.md
 	 */
+	#[\Override]
 	public function referencedProperties(mixed $expression): array {
 		return array_values(array_unique($this->referencesIn(expression: $expression)));
 	}//end referencedProperties()

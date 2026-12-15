@@ -56,6 +56,7 @@ final class ObjectFolderReshareGuard implements IEventListener {
 	 *
 	 * @spec openspec/changes/object-level-sharing-and-private-scope/specs/object-level-sharing/spec.md
 	 */
+	#[\Override]
 	public function handle(Event $event): void {
 		if (($event instanceof BeforeShareCreatedEvent) === false) {
 			return;

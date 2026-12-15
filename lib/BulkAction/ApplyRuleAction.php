@@ -78,6 +78,7 @@ class ApplyRuleAction implements ApplyRuleActionInterface {
 	 *
 	 * @spec openspec/specs/flow-engine/spec.md
 	 */
+	#[\Override]
 	public function getId(): string {
 		return self::ID;
 	}//end getId()
@@ -89,6 +90,7 @@ class ApplyRuleAction implements ApplyRuleActionInterface {
 	 *
 	 * @spec openspec/specs/flow-engine/spec.md
 	 */
+	#[\Override]
 	public function getLabel(): string {
 		return 'Apply a rule';
 	}//end getLabel()
@@ -100,6 +102,7 @@ class ApplyRuleAction implements ApplyRuleActionInterface {
 	 *
 	 * @spec openspec/specs/flow-engine/spec.md
 	 */
+	#[\Override]
 	public function getDescription(): string {
 		return 'Runs one declared rule over objects that already exist and writes what it derives. '
 			. 'Objects the rule already agrees with are skipped.';
@@ -116,6 +119,7 @@ class ApplyRuleAction implements ApplyRuleActionInterface {
 	 *
 	 * @spec openspec/specs/flow-engine/spec.md
 	 */
+	#[\Override]
 	public function requiresJustification(): bool {
 		return true;
 	}//end requiresJustification()
@@ -130,6 +134,7 @@ class ApplyRuleAction implements ApplyRuleActionInterface {
 	 *
 	 * @spec openspec/specs/flow-engine/spec.md
 	 */
+	#[\Override]
 	public function getGuards(): array {
 		return [self::GUARD_HOMOGENEITY];
 	}//end getGuards()
@@ -145,6 +150,7 @@ class ApplyRuleAction implements ApplyRuleActionInterface {
 	 *
 	 * @spec openspec/specs/flow-engine/spec.md
 	 */
+	#[\Override]
 	public function validateParameters(array $parameters): void {
 		$schema = ($parameters['schema'] ?? null);
 		$ruleId = ($parameters['ruleId'] ?? null);

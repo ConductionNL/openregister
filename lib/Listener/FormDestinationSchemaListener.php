@@ -76,6 +76,7 @@ class FormDestinationSchemaListener implements IEventListener {
 	 *
 	 * @spec openspec/specs/form-destination/spec.md#requirement-saving-a-schema-must-re-check-the-forms-that-submit-into-it
 	 */
+	#[\Override]
 	public function handle(Event $event): void {
 		if ($event instanceof SchemaUpdatedEvent === false
 			|| $this->definitionChanged(new: $event->getNewSchema(), old: $event->getOldSchema()) === false

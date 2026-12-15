@@ -64,6 +64,7 @@ final class OperatorActionAudit implements OperatorActionAuditInterface {
 	 *
 	 * @SuppressWarnings(PHPMD.StaticAccess) Uuid::v4 is the standard Symfony UID pattern.
 	 */
+	#[\Override]
 	public function record(string $action, array $changed): void {
 		$user = $this->userSession->getUser();
 

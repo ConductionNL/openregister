@@ -60,6 +60,7 @@ class ConfigurationBindingMapper extends QBMapper implements ConfigurationBindin
 	 *
 	 * @spec openspec/specs/configuration-deployment/spec.md
 	 */
+	#[\Override]
 	public function findBySubject(string $subject): ?ConfigurationBinding {
 		$qb = $this->db->getQueryBuilder();
 		$qb->select('*')
@@ -84,6 +85,7 @@ class ConfigurationBindingMapper extends QBMapper implements ConfigurationBindin
 	 *
 	 * @spec openspec/specs/configuration-deployment/spec.md
 	 */
+	#[\Override]
 	public function findByBundle(string $bundle): array {
 		$qb = $this->db->getQueryBuilder();
 		$qb->select('*')
@@ -102,6 +104,7 @@ class ConfigurationBindingMapper extends QBMapper implements ConfigurationBindin
 	 *
 	 * @spec openspec/specs/configuration-deployment/spec.md
 	 */
+	#[\Override]
 	public function findAllBindings(): array {
 		$qb = $this->db->getQueryBuilder();
 		$qb->select('*')
@@ -122,6 +125,7 @@ class ConfigurationBindingMapper extends QBMapper implements ConfigurationBindin
 	 *
 	 * @spec openspec/specs/configuration-deployment/spec.md
 	 */
+	#[\Override]
 	public function createFromArray(array $data): ConfigurationBinding {
 		$binding = new ConfigurationBinding();
 		$binding->hydrate($data);
@@ -166,6 +170,7 @@ class ConfigurationBindingMapper extends QBMapper implements ConfigurationBindin
 	 *
 	 * @spec openspec/specs/configuration-deployment/spec.md
 	 */
+	#[\Override]
 	public function remove(ConfigurationBinding $binding): ConfigurationBinding {
 		return $this->delete(entity: $binding);
 

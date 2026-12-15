@@ -197,6 +197,7 @@ class TransferExecutionJob extends QueuedJob {
 	 * @spec openspec/changes/archival-transfer-hardening/specs/edepot-durable-retry/spec.md
 	 *   (Scenario: Failed attempt reschedules with backoff)
 	 */
+	#[\Override]
 	protected function run(mixed $argument): void {
 		$transferListId = $this->transferListIdOf(argument: $argument);
 		if ($transferListId === null) {

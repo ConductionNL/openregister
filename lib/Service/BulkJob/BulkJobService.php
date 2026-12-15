@@ -123,6 +123,7 @@ class BulkJobService implements BulkJobServiceInterface {
 	 *
 	 * @spec openspec/specs/bulk-action-jobs/spec.md
 	 */
+	#[\Override]
 	public function getCeiling(): int {
 		$ceiling = $this->environment->appConfig->getValueInt(self::APP_ID, self::CEILING_KEY, self::CEILING_DEFAULT);
 
@@ -140,6 +141,7 @@ class BulkJobService implements BulkJobServiceInterface {
 	 *
 	 * @spec openspec/specs/bulk-action-jobs/spec.md
 	 */
+	#[\Override]
 	public function getBatchSize(): int {
 		$size = $this->environment->appConfig->getValueInt(self::APP_ID, self::BATCH_SIZE_KEY, self::BATCH_SIZE_DEFAULT);
 
@@ -157,6 +159,7 @@ class BulkJobService implements BulkJobServiceInterface {
 	 *
 	 * @spec openspec/specs/bulk-action-jobs/spec.md
 	 */
+	#[\Override]
 	public function getUndoCeiling(): int {
 		$ceiling = $this->environment->appConfig->getValueInt(self::APP_ID, self::UNDO_CEILING_KEY, self::UNDO_CEILING_DEFAULT);
 
@@ -177,6 +180,7 @@ class BulkJobService implements BulkJobServiceInterface {
 	 *
 	 * @spec openspec/specs/bulk-action-jobs/spec.md
 	 */
+	#[\Override]
 	public function actionCall(string $actionId, array $parameters): BulkJobActionCall {
 		return new BulkJobActionCall(actionId: $actionId, parameters: $parameters);
 	}//end actionCall()
@@ -192,6 +196,7 @@ class BulkJobService implements BulkJobServiceInterface {
 	 *
 	 * @spec openspec/specs/bulk-action-jobs/spec.md
 	 */
+	#[\Override]
 	public function selection(array $criteria, ?int $registerId, ?int $schemaId): BulkJobSelection {
 		return new BulkJobSelection(criteria: $criteria, registerId: $registerId, schemaId: $schemaId);
 	}//end selection()
@@ -209,6 +214,7 @@ class BulkJobService implements BulkJobServiceInterface {
 	 *
 	 * @spec openspec/specs/bulk-action-jobs/spec.md
 	 */
+	#[\Override]
 	public function createFromRequest(BulkJobRequest $request): BulkJob {
 		return $this->preview(request: $request);
 	}//end createFromRequest()
@@ -393,6 +399,7 @@ class BulkJobService implements BulkJobServiceInterface {
 	 *
 	 * @spec openspec/specs/bulk-action-jobs/spec.md
 	 */
+	#[\Override]
 	public function commit(BulkJob $job, ?string $justification = null): BulkJob {
 		if ($justification !== null && trim($justification) !== '') {
 			$job->setJustification($justification);
@@ -419,6 +426,7 @@ class BulkJobService implements BulkJobServiceInterface {
 	 *
 	 * @spec openspec/specs/bulk-action-jobs/spec.md
 	 */
+	#[\Override]
 	public function cancel(BulkJob $job): BulkJob {
 		// A stalled job has no runner left to complete the `cancelling`
 		// handshake, so it is cancelled straight through (#3975 finding 5).
@@ -467,6 +475,7 @@ class BulkJobService implements BulkJobServiceInterface {
 	 *
 	 * @spec openspec/specs/operations-console/spec.md#requirement-a-run-is-started-again-from-the-console-once-req-aoc-002
 	 */
+	#[\Override]
 	public function pause(BulkJob $job): BulkJob {
 		if ($job->getState() !== BulkJob::STATE_RUNNING) {
 			throw self::notPausable(job: $job, message: 'Only a running job can be paused. This one is '.$job->getState().'.');
@@ -514,6 +523,7 @@ class BulkJobService implements BulkJobServiceInterface {
 	 *
 	 * @spec openspec/specs/operations-console/spec.md#requirement-a-run-is-started-again-from-the-console-once-req-aoc-002
 	 */
+	#[\Override]
 	public function resume(BulkJob $job): BulkJob {
 		if ($job->getState() !== BulkJob::STATE_PAUSED) {
 			throw new BulkJobRefusedException(
@@ -539,6 +549,7 @@ class BulkJobService implements BulkJobServiceInterface {
 	 *
 	 * @spec openspec/specs/bulk-action-jobs/spec.md
 	 */
+	#[\Override]
 	public function retry(BulkJob $job): BulkJob {
 		$stalled = (new BulkJobStall())->isStalled(job: $job);
 
@@ -642,6 +653,7 @@ class BulkJobService implements BulkJobServiceInterface {
 	 *
 	 * @spec openspec/specs/bulk-action-jobs/spec.md
 	 */
+	#[\Override]
 	public function processBatch(BulkJob $job, int $batchSize): bool {
 		$actor = $this->environment->userManager->get((string)$job->getStartedBy());
 
@@ -687,6 +699,7 @@ class BulkJobService implements BulkJobServiceInterface {
 	 *
 	 * @spec openspec/specs/bulk-action-jobs/spec.md
 	 */
+	#[\Override]
 	public function members(BulkJob $job, ?OutcomeFilter $filter=null): array {
 		$filter ??= new OutcomeFilter(outcome: null, page: new QueryPage(limit: 100, offset: 0));
 		return $this->store->memberMapper->findByJob(jobId: (int)$job->getId(), filter: $filter);

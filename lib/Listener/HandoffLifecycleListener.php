@@ -78,6 +78,7 @@ class HandoffLifecycleListener implements IEventListener {
 	 * @spec openspec/specs/semantic-object-handoff/spec.md
 	 *   (Requirement: `x-openregister-handoff` declarative dialect)
 	 */
+	#[\Override]
 	public function handle(Event $event): void {
 		// V1: only transitions performed by a real actor fire handoffs.
 		if ($event instanceof ObjectTransitionedEvent && $event->getUserId() !== null) {

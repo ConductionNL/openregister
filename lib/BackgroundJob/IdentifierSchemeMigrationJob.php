@@ -67,6 +67,7 @@ class IdentifierSchemeMigrationJob extends QueuedJob {
 	 *
 	 * @spec openspec/changes/generated-identifier/specs/computed-fields/spec.md#requirement-a-second-human-identifier-reserved-values-and-a-scheme-change-as-a-migration-req-gid-006
 	 */
+	#[\Override]
 	protected function run($argument): void {
 		$runId = (int)($argument['run_id'] ?? 0);
 		$run = null;

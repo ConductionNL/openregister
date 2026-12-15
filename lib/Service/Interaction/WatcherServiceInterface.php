@@ -175,5 +175,6 @@ interface WatcherServiceInterface extends ObjectWatchersInterface, ObjectFollows
 	 *
 	 * @spec openspec/specs/notificatie-engine/spec.md#requirement-a-notification-rule-may-address-the-objects-watchers
 	 */
+	#[\Override]
 	public function watcherUids(string $objectUuid): array;
 }//end interface

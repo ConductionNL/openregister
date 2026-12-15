@@ -213,6 +213,7 @@ class ArchivalRetentionTask extends TimedJob {
 	 *
 	 * @spec openspec/specs/retention-management/spec.md
 	 */
+	#[\Override]
 	protected function run($argument): void {
 		$now       = new DateTimeImmutable();
 		$registers = $this->loadRegisters();

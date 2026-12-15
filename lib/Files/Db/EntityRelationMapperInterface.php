@@ -53,6 +53,7 @@ interface EntityRelationMapperInterface extends EntityMentionDecisionsInterface 
 	 *
 	 * @throws \OCP\AppFramework\Db\DoesNotExistException When $id does not resolve.
 	 */
+	#[\Override]
 	public function find(int $id): EntityRelation;
 
 	/**
@@ -62,6 +63,7 @@ interface EntityRelationMapperInterface extends EntityMentionDecisionsInterface 
 	 *
 	 * @return EntityRelation[] Array of entity relations.
 	 */
+	#[\Override]
 	public function findByFileId(int $fileId): array;
 
 	/**
@@ -71,6 +73,7 @@ interface EntityRelationMapperInterface extends EntityMentionDecisionsInterface 
 	 *
 	 * @return EntityRelation[] Array of entity relations.
 	 */
+	#[\Override]
 	public function findByEntityId(int $entityId): array;
 
 	/**
@@ -330,6 +333,7 @@ interface EntityRelationMapperInterface extends EntityMentionDecisionsInterface 
 	 * @throws CustomValidationException When a whitelist or shape violation
 	 *                                   is detected.
 	 */
+	#[\Override]
 	public function updateDecisionMetadata(
 		DecisionMetadataEdit|EntityRelationInterface $edit,
 		?array $fields = null,
@@ -363,6 +367,7 @@ interface EntityRelationMapperInterface extends EntityMentionDecisionsInterface 
 	 * @SuppressWarnings(PHPMD.BooleanArgumentFlag) The default keeps every unguarded caller unchanged; the guard is one
 	 * extra statement, not a second behaviour.
 	 */
+	#[\Override]
 	public function linkDecision(
 		EntityRelationInterface $relation,
 		string $decisionUuid,

@@ -94,6 +94,7 @@ class AuditSealBacklogService implements AuditSealBacklogInterface {
 	 *
 	 * @spec openspec/specs/audit-hash-chain/spec.md#requirement-a-bounded-resumable-seal-pass-shall-drain-unsealed-audit-rows-in-chain-order
 	 */
+	#[\Override]
 	public function drain(int $maxRows, int $maxSeconds = 0, ?callable $onWindow = null): array {
 		$lastLink = $this->cursor->lastLinkId();
 		$counters = $this->sealWindowsAfter(

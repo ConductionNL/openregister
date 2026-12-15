@@ -97,6 +97,7 @@ class SchemaChangeHeaderMiddleware extends Middleware {
 	 *
 	 * @spec openspec/changes/schema-breaking-change-notice/specs/schema-migration/spec.md#requirement-clients-see-a-breaking-change-on-the-schemas-responses
 	 */
+	#[\Override]
 	public function afterController($controller, $methodName, Response $response): Response {
 		if (($controller instanceof SchemaChangeReportingControllerInterface) === false
 			|| in_array($methodName, self::METHODS, true) === false

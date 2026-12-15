@@ -68,6 +68,7 @@ class TimeReconcileCommand extends Command {
 	 *
 	 * @spec openspec/specs/integration-time-tracker/spec.md
 	 */
+	#[\Override]
 	protected function configure(): void {
 		$this->setName(name: 'openregister:time:reconcile')
 			->setDescription(
@@ -98,6 +99,7 @@ class TimeReconcileCommand extends Command {
 	 *
 	 * @spec openspec/specs/integration-time-tracker/spec.md
 	 */
+	#[\Override]
 	protected function execute(InputInterface $input, OutputInterface $output): int {
 		$objectUuid = self::objectUuid(input: $input);
 		$dryRun = (bool)$input->getOption('dry-run');

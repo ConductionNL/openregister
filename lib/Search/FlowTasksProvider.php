@@ -118,6 +118,7 @@ class FlowTasksProvider implements IFilteringProvider {
 	 *
 	 * @spec openspec/specs/unified-search-provider/spec.md#requirement-nextcloud-search-finds-the-flow-tasks-a-user-may-see
 	 */
+	#[\Override]
 	public function getId(): string {
 		return 'openregister_flow_tasks';
 	}//end getId()
@@ -131,6 +132,7 @@ class FlowTasksProvider implements IFilteringProvider {
 	 *
 	 * @spec openspec/specs/unified-search-provider/spec.md#requirement-nextcloud-search-finds-the-flow-tasks-a-user-may-see
 	 */
+	#[\Override]
 	public function getName(): string {
 		return $this->l10n->t('Tasks');
 	}//end getName()
@@ -149,6 +151,7 @@ class FlowTasksProvider implements IFilteringProvider {
 	 *
 	 * @spec openspec/specs/unified-search-provider/spec.md#requirement-nextcloud-search-finds-the-flow-tasks-a-user-may-see
 	 */
+	#[\Override]
 	public function getOrder(string $route, array $routeParameters): ?int {
 		unset($route, $routeParameters);
 		return 11;
@@ -163,6 +166,7 @@ class FlowTasksProvider implements IFilteringProvider {
 	 *
 	 * @spec openspec/specs/unified-search-provider/spec.md#requirement-nextcloud-search-finds-the-flow-tasks-a-user-may-see
 	 */
+	#[\Override]
 	public function getSupportedFilters(): array {
 		return ['term'];
 	}//end getSupportedFilters()
@@ -176,6 +180,7 @@ class FlowTasksProvider implements IFilteringProvider {
 	 *
 	 * @spec openspec/specs/unified-search-provider/spec.md#requirement-nextcloud-search-finds-the-flow-tasks-a-user-may-see
 	 */
+	#[\Override]
 	public function getAlternateIds(): array {
 		return [];
 	}//end getAlternateIds()
@@ -189,6 +194,7 @@ class FlowTasksProvider implements IFilteringProvider {
 	 *
 	 * @spec openspec/specs/unified-search-provider/spec.md#requirement-nextcloud-search-finds-the-flow-tasks-a-user-may-see
 	 */
+	#[\Override]
 	public function getCustomFilters(): array {
 		return [];
 	}//end getCustomFilters()
@@ -207,6 +213,7 @@ class FlowTasksProvider implements IFilteringProvider {
 	 *
 	 * @spec openspec/specs/unified-search-provider/spec.md#requirement-nextcloud-search-finds-the-flow-tasks-a-user-may-see
 	 */
+	#[\Override]
 	public function search(IUser $user, ISearchQuery $query): SearchResult {
 		$term = trim($query->getTerm());
 		if ($term === '') {

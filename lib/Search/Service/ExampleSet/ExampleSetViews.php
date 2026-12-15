@@ -75,6 +75,7 @@ class ExampleSetViews extends ExampleSetEngineRows implements ExampleSetViewRows
 	 *
 	 * @spec openspec/specs/example-sets/spec.md#requirement-a-fragment-may-declare-saved-views-for-the-sets-own-accounts
 	 */
+	#[\Override]
 	public function rows(): ExampleSetEngineRows {
 		return $this;
 	}//end rows()
@@ -86,6 +87,7 @@ class ExampleSetViews extends ExampleSetEngineRows implements ExampleSetViewRows
 	 *
 	 * @spec openspec/specs/example-sets/spec.md#requirement-a-fragment-may-declare-saved-views-for-the-sets-own-accounts
 	 */
+	#[\Override]
 	public function part(): string {
 		return 'views';
 	}//end part()
@@ -97,6 +99,7 @@ class ExampleSetViews extends ExampleSetEngineRows implements ExampleSetViewRows
 	 *
 	 * @spec openspec/specs/example-sets/spec.md#requirement-a-fragment-may-declare-saved-views-for-the-sets-own-accounts
 	 */
+	#[\Override]
 	public function noun(): string {
 		return 'view';
 	}//end noun()
@@ -111,6 +114,7 @@ class ExampleSetViews extends ExampleSetEngineRows implements ExampleSetViewRows
 	 *
 	 * @spec openspec/specs/example-sets/spec.md#requirement-a-fragment-may-declare-saved-views-for-the-sets-own-accounts
 	 */
+	#[\Override]
 	public function refusal(array $data, array $users): string {
 		$unknown = array_diff(array_keys($data), self::FIELDS);
 		if ($unknown !== []) {
@@ -241,6 +245,7 @@ class ExampleSetViews extends ExampleSetEngineRows implements ExampleSetViewRows
 	 * @spec openspec/specs/example-sets/spec.md#requirement-a-fragment-may-declare-saved-views-for-the-sets-own-accounts
 	 * @spec openspec/specs/example-sets/spec.md#requirement-a-seeded-view-keeps-its-uuid
 	 */
+	#[\Override]
 	public function write(ExampleSetRow $row): array {
 		$app = $row->app;
 		$key = $row->key;
@@ -269,6 +274,7 @@ class ExampleSetViews extends ExampleSetEngineRows implements ExampleSetViewRows
 	 *
 	 * @spec openspec/specs/example-sets/spec.md#requirement-a-seeded-view-keeps-its-uuid
 	 */
+	#[\Override]
 	public function updatesInPlace(): bool {
 		return true;
 	}//end updatesInPlace()
@@ -283,6 +289,7 @@ class ExampleSetViews extends ExampleSetEngineRows implements ExampleSetViewRows
 	 *
 	 * @spec openspec/specs/example-sets/spec.md#requirement-a-seeded-view-keeps-its-uuid
 	 */
+	#[\Override]
 	public function update(array $entry, ExampleSetRow $row): array {
 		$data   = $row->data;
 		$uuid   = (string) ($entry['uuid'] ?? '');
@@ -331,6 +338,7 @@ class ExampleSetViews extends ExampleSetEngineRows implements ExampleSetViewRows
 	 *
 	 * @spec openspec/specs/example-sets/spec.md#requirement-a-fragment-may-declare-saved-views-for-the-sets-own-accounts
 	 */
+	#[\Override]
 	public function lost(array $entry): bool {
 		return $this->stored(uuid: (string) $entry['uuid']) === null;
 	}//end lost()
@@ -344,6 +352,7 @@ class ExampleSetViews extends ExampleSetEngineRows implements ExampleSetViewRows
 	 *
 	 * @spec openspec/specs/example-sets/spec.md#requirement-remove-deletes-the-views-a-set-wrote
 	 */
+	#[\Override]
 	public function revert(array $entry): string {
 		$uuid = (string) $entry['uuid'];
 		$view = $this->seeding()->stored(uuid: $uuid);

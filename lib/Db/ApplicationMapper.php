@@ -151,6 +151,7 @@ class ApplicationMapper extends QBMapper implements ApplicationMapperInterface {
 	 *
 	 * @psalm-return Application
 	 */
+	#[\Override]
 	public function find(int $id): Application {
 		// Verify RBAC permission to read applications.
 		$this->verifyRbacPermission(action: 'read', entityType: 'application');
@@ -181,6 +182,7 @@ class ApplicationMapper extends QBMapper implements ApplicationMapperInterface {
 	 *
 	 * @psalm-return Application
 	 */
+	#[\Override]
 	public function findByUuid(string $uuid): Application {
 		// Verify RBAC permission to read applications.
 		$this->verifyRbacPermission(action: 'read', entityType: 'application');
@@ -241,6 +243,7 @@ class ApplicationMapper extends QBMapper implements ApplicationMapperInterface {
 	 *
 	 * @psalm-return list<\OCA\OpenRegister\Db\Application>
 	 */
+	#[\Override]
 	public function findAll(
 		int|null $limit = null,
 		int|null $offset = null,
@@ -265,6 +268,7 @@ class ApplicationMapper extends QBMapper implements ApplicationMapperInterface {
 	 *
 	 * @psalm-return list<\OCA\OpenRegister\Db\Application>
 	 */
+	#[\Override]
 	public function findAllBy(ListQuery $query): array {
 		// Verify RBAC permission to read applications.
 		$this->verifyRbacPermission(action: 'read', entityType: 'application');
@@ -318,6 +322,7 @@ class ApplicationMapper extends QBMapper implements ApplicationMapperInterface {
 	 *
 	 * @psalm-return Application
 	 */
+	#[\Override]
 	public function insert(Entity $entity): Entity {
 		// Verify RBAC permission to create applications.
 		$this->verifyRbacPermission(action: 'create', entityType: 'application');
@@ -361,6 +366,7 @@ class ApplicationMapper extends QBMapper implements ApplicationMapperInterface {
 	 *
 	 * @psalm-return Application
 	 */
+	#[\Override]
 	public function update(Entity $entity): Entity {
 		// Verify RBAC permission to update applications.
 		$this->verifyRbacPermission(action: 'update', entityType: 'application');
@@ -401,6 +407,7 @@ class ApplicationMapper extends QBMapper implements ApplicationMapperInterface {
 	 * @psalm-suppress PossiblyUnusedReturnValue
 	 * @psalm-return   Application
 	 */
+	#[\Override]
 	public function delete(Entity $entity): Entity {
 		// Verify RBAC permission to delete applications.
 		$this->verifyRbacPermission(action: 'delete', entityType: 'application');
@@ -429,6 +436,7 @@ class ApplicationMapper extends QBMapper implements ApplicationMapperInterface {
 	 *
 	 * @psalm-return Application
 	 */
+	#[\Override]
 	public function createFromArray(array $data): Application {
 		// Create new application entity.
 		$application = new Application();
@@ -455,6 +463,7 @@ class ApplicationMapper extends QBMapper implements ApplicationMapperInterface {
 	 *
 	 * @psalm-return Application
 	 */
+	#[\Override]
 	public function updateFromArray(int $id, array $data): Application {
 		// Find existing application (throws exception if not found).
 		$application = $this->find(id: $id);
@@ -513,6 +522,7 @@ class ApplicationMapper extends QBMapper implements ApplicationMapperInterface {
 	 *
 	 * @psalm-return int
 	 */
+	#[\Override]
 	public function countAll(): int {
 		// Verify RBAC permission to read applications.
 		$this->verifyRbacPermission(action: 'read', entityType: 'application');

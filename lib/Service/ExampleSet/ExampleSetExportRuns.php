@@ -96,6 +96,7 @@ class ExampleSetExportRuns extends ExampleSetEngineRows {
 	 *
 	 * @spec openspec/specs/example-sets/spec.md#requirement-a-fragment-may-give-an-account-an-export-it-made
 	 */
+	#[\Override]
 	public function part(): string {
 		return 'exportRuns';
 	}//end part()
@@ -107,6 +108,7 @@ class ExampleSetExportRuns extends ExampleSetEngineRows {
 	 *
 	 * @spec openspec/specs/example-sets/spec.md#requirement-a-fragment-may-give-an-account-an-export-it-made
 	 */
+	#[\Override]
 	public function noun(): string {
 		return 'export';
 	}//end noun()
@@ -121,6 +123,7 @@ class ExampleSetExportRuns extends ExampleSetEngineRows {
 	 *
 	 * @spec openspec/specs/example-sets/spec.md#requirement-a-fragment-may-give-an-account-an-export-it-made
 	 */
+	#[\Override]
 	public function refusal(array $data, array $users): string {
 		$why = $this->whoAndWhereRefusal(data: $data, users: $users);
 		if ($why !== '') {
@@ -194,6 +197,7 @@ class ExampleSetExportRuns extends ExampleSetEngineRows {
 	 *
 	 * @spec openspec/specs/example-sets/spec.md#requirement-a-fragment-may-give-an-account-an-export-it-made
 	 */
+	#[\Override]
 	public function write(ExampleSetRow $row): array {
 		$data = $row->data;
 		$user = (string) $data['user'];
@@ -325,6 +329,7 @@ class ExampleSetExportRuns extends ExampleSetEngineRows {
 	 *
 	 * @spec openspec/specs/example-sets/spec.md#requirement-a-fragment-may-give-an-account-an-export-it-made
 	 */
+	#[\Override]
 	public function lost(array $entry): bool {
 		try {
 			$this->container->get(ExportRunMapper::class)->findByUuid((string) $entry['uuid']);
@@ -345,6 +350,7 @@ class ExampleSetExportRuns extends ExampleSetEngineRows {
 	 *
 	 * @spec openspec/specs/example-sets/spec.md#requirement-a-fragment-may-give-an-account-an-export-it-made
 	 */
+	#[\Override]
 	public function revert(array $entry): string {
 		try {
 			$folder = $this->container->get(IRootFolder::class)->getUserFolder((string) $entry['user']);

@@ -95,6 +95,7 @@ class AuthorizationCacheInvalidationListener implements IEventListener {
 	 *
 	 * @spec openspec/specs/rbac-scopes/spec.md#requirement-scope-caching-for-performance
 	 */
+	#[\Override]
 	public function handle(Event $event): void {
 		if ($event instanceof SchemaUpdatedEvent === true) {
 			$this->evictSchema(schemaId: $event->getNewSchema()->getId());

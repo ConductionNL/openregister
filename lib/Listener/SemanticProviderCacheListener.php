@@ -85,6 +85,7 @@ final class SemanticProviderCacheListener implements IEventListener {
 	 *
 	 * @spec openspec/changes/cross-app-semantic-references/tasks.md#task-4.1
 	 */
+	#[\Override]
 	public function handle(Event $event): void {
 		if (in_array($event::class, self::EVENTS, true) === false) {
 			return;

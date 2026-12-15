@@ -173,6 +173,7 @@ class FacetCacheVersion implements FacetCacheVersionInterface {
 	 *
 	 * @spec openspec/specs/faceting-configuration/spec.md#requirement-an-object-write-must-invalidate-the-facet-response-derived-from-it
 	 */
+	#[\Override]
 	public function bump(?string $register, ?string $schema): void {
 		if ($this->cache === null) {
 			return;

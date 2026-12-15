@@ -359,6 +359,7 @@ class CacheHandler implements CacheHandlerInterface, ObjectNameCacheInterface {
 	 *
 	 * @spec openspec/specs/object-lifecycle/spec.md
 	 */
+	#[\Override]
 	public function getObject(int|string $identifier): ?ObjectEntity {
 		// BUG-OBJ-6: the in-memory object cache is keyed per active-organisation so a
 		// cached entity loaded under one tenant's context can never be served to a
@@ -943,6 +944,7 @@ class CacheHandler implements CacheHandlerInterface, ObjectNameCacheInterface {
 	 *
 	 * @spec openspec/specs/object-lifecycle/spec.md
 	 */
+	#[\Override]
 	public function preloadObjects(array $identifiers, ?int $registerId = null, ?array $schemaIds = null): array {
 		if (empty($identifiers) === true) {
 			return [];
@@ -1138,6 +1140,7 @@ class CacheHandler implements CacheHandlerInterface, ObjectNameCacheInterface {
 	 *
 	 * @spec openspec/specs/object-lifecycle/spec.md
 	 */
+	#[\Override]
 	public function getStats(): array {
 		return array_merge(
 			$this->stats,
@@ -1182,6 +1185,7 @@ class CacheHandler implements CacheHandlerInterface, ObjectNameCacheInterface {
 	 *
 	 * @spec openspec/specs/object-lifecycle/spec.md
 	 */
+	#[\Override]
 	public function clearSearchCache(?string $pattern = null): void {
 		$this->inMemoryQueryCache = $this->queriesWithout(pattern: $pattern);
 
@@ -1328,6 +1332,7 @@ class CacheHandler implements CacheHandlerInterface, ObjectNameCacheInterface {
 	 *
 	 * @spec openspec/specs/object-lifecycle/spec.md
 	 */
+	#[\Override]
 	public function invalidateForObjectChange(
 		?ObjectEntity $object = null,
 		string $operation = 'unknown',
@@ -1626,6 +1631,7 @@ class CacheHandler implements CacheHandlerInterface, ObjectNameCacheInterface {
 	 *
 	 * @spec openspec/specs/object-lifecycle/spec.md
 	 */
+	#[\Override]
 	public function clearAllCaches(): void {
 		$startTime = microtime(true);
 
@@ -1663,6 +1669,7 @@ class CacheHandler implements CacheHandlerInterface, ObjectNameCacheInterface {
 	 *
 	 * @spec openspec/specs/object-lifecycle/spec.md
 	 */
+	#[\Override]
 	public function clearCache(): void {
 		$this->clearAllCaches();
 	}//end clearCache()
@@ -1688,6 +1695,7 @@ class CacheHandler implements CacheHandlerInterface, ObjectNameCacheInterface {
 	 *
 	 * @spec openspec/specs/schema-driven-read-coercion/spec.md
 	 */
+	#[\Override]
 	public function setObjectName(
 		string|int $identifier,
 		string $name,
@@ -1778,6 +1786,7 @@ class CacheHandler implements CacheHandlerInterface, ObjectNameCacheInterface {
 	 *
 	 * @spec openspec/specs/schema-driven-read-coercion/spec.md
 	 */
+	#[\Override]
 	public function getSingleObjectName(string|int $identifier): ?string {
 		$this->beginNameScope();
 
@@ -2026,6 +2035,7 @@ class CacheHandler implements CacheHandlerInterface, ObjectNameCacheInterface {
 	 *
 	 * @spec openspec/specs/schema-driven-read-coercion/spec.md
 	 */
+	#[\Override]
 	public function getMultipleObjectNames(array $identifiers): array {
 		if (empty($identifiers) === true) {
 			return [];
@@ -2379,6 +2389,7 @@ class CacheHandler implements CacheHandlerInterface, ObjectNameCacheInterface {
 	 *
 	 * @spec openspec/specs/object-lifecycle/spec.md
 	 */
+	#[\Override]
 	public function getAllObjectNames(bool $forceWarmup = false): array {
 		$this->beginNameScope();
 		$startTime = microtime(true);
@@ -2428,6 +2439,7 @@ class CacheHandler implements CacheHandlerInterface, ObjectNameCacheInterface {
 	 *
 	 * @spec openspec/specs/object-lifecycle/spec.md
 	 */
+	#[\Override]
 	public function warmupNameCache(): int {
 		$this->stats['name_warmups']++;
 
@@ -3061,6 +3073,7 @@ class CacheHandler implements CacheHandlerInterface, ObjectNameCacheInterface {
 	 *
 	 * @spec openspec/specs/object-lifecycle/spec.md
 	 */
+	#[\Override]
 	public function getDistributedNameCacheCount(): int {
 		if ($this->nameDistributedCache === null) {
 			return 0;
@@ -3088,6 +3101,7 @@ class CacheHandler implements CacheHandlerInterface, ObjectNameCacheInterface {
 	 *
 	 * @spec openspec/specs/object-lifecycle/spec.md
 	 */
+	#[\Override]
 	public function clearNameCache(): void {
 		$this->forgetNames();
 		$this->clearDistributed(cache: $this->nameDistributedCache, failure: ['message' => '[CacheHandler] Failed to clear distributed name cache']);

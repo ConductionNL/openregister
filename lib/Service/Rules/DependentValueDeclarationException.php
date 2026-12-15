@@ -63,6 +63,7 @@ final class DependentValueDeclarationException extends Exception implements Decl
 	 *
 	 * @spec openspec/specs/object-lifecycle/spec.md
 	 */
+	#[\Override]
 	public function getErrors(): array {
 		return $this->errors;
 	}//end getErrors()

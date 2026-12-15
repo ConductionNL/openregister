@@ -56,6 +56,7 @@ final class WorkingCalendars implements WorkingCalendarDefinitionsInterface {
 	 *
 	 * @throws FlowTimerValidationException On any refused definition, naming the fault.
 	 */
+	#[\Override]
 	public function parse(array $definition): WorkingCalendar {
 		return self::fromDefinition(definition: $definition);
 	}//end parse()

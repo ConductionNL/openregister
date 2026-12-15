@@ -83,6 +83,7 @@ final class RelationAnnotationValidator implements RelationAnnotationValidatorIn
 	 *
 	 * @spec openspec/specs/referential-integrity/spec.md
 	 */
+	#[\Override]
 	public function validate(array $schema): array {
 		$errors = [];
 		$vocabulary = $this->vocabulary(schema: $schema, errors: $errors);

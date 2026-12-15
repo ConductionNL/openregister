@@ -139,6 +139,7 @@ class RateLimiter implements RateLimiterInterface {
 	 *
 	 * @spec openspec/changes/retrofit-2026-05-25-bw-svc-mid1/tasks.md#task-8
 	 */
+	#[\Override]
 	public function tryConsume(string $ruleId, string $recipient, ?array $perRuleOverride = null): bool {
 		return $this->consume(subject: new RateLimitSubject(ruleId: $ruleId, recipient: $recipient), perRuleOverride: $perRuleOverride);
 	}//end tryConsume()

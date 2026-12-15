@@ -100,6 +100,7 @@ class PartySearchService implements PartySearchInterface {
 	 *
 	 * @spec openspec/specs/party-model/spec.md#requirement-a-person-query-over-the-administered-cap-is-refused-req-prm-004
 	 */
+	#[\Override]
 	public function search(string $query, int|string|null $schemaId = null): array {
 		$term = trim($query);
 		if ($term === '') {

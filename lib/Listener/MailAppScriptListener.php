@@ -78,6 +78,7 @@ class MailAppScriptListener implements IEventListener {
 	 * @spec openspec/specs/mail-sidebar/spec.md#requirement-mail-app-script-injection-via-event-listener
 	 * @spec openspec/specs/mail-sidebar/spec.md
 	 */
+	#[\Override]
 	public function handle(Event $event): void {
 		if ($this->isMailPage(event: $event) === false) {
 			return;

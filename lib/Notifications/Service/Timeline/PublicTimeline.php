@@ -97,6 +97,7 @@ class PublicTimeline implements PublicTimelineInterface {
 	 *
 	 * @spec openspec/specs/public-access-links/spec.md#requirement-a-link-never-sees-past-the-objects-own-rules-req-abl-004
 	 */
+	#[\Override]
 	public function forObject(ObjectEntity $object, int $limit = 50): array {
 		$records   = $this->records(object: $object, limit: $limit);
 		$projected = array_merge(

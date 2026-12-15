@@ -73,6 +73,7 @@ class DeferredEntryObjectResolver implements DeferredEntryObjectResolverInterfac
 	 *
 	 * @spec openspec/specs/event-driven-architecture/spec.md
 	 */
+	#[\Override]
 	public function resolve(array $entry): ?ObjectEntity {
 		$uuid = $this->nonEmptyString(value: ($entry['uuid'] ?? null));
 		if ($uuid === null) {

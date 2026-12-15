@@ -314,6 +314,7 @@ class AnnotationNotificationDispatcher implements NotificationRuleDispatcherInte
 	 *
 	 * @spec openspec/changes/retrofit-2026-05-25-bw-svc-mid1/tasks.md#task-5
 	 */
+	#[\Override]
 	public function dispatch(ObjectEntity $object, string $trigger, array $context = []): void {
 		$schema = $this->loadSchema(object: $object);
 		if ($schema === null) {
@@ -343,6 +344,7 @@ class AnnotationNotificationDispatcher implements NotificationRuleDispatcherInte
 	 *
 	 * @spec openspec/changes/openregister-system-notifications/tasks.md#task-2
 	 */
+	#[\Override]
 	public function dispatchWithSchema(ObjectEntity $object, string $trigger, array $context, Schema $schema): void {
 		if ($trigger === self::NOTE_TRIGGER) {
 			$context = $this->noteContext()->enrich(context: $context);

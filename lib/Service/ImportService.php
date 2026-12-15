@@ -187,6 +187,7 @@ class ImportService implements ObjectImporterInterface {
 	 *       unit: finds every create-audited object for the import job UUID and soft-deletes them, reporting
 	 *       per-object outcomes)
 	 */
+	#[\Override]
 	public function softDeleteByImportJobId(string $importJobId): array {
 		$objectUuids = $this->stores->auditTrailMapper->objectUuidsOfImportJob(importJobId: $importJobId, action: 'create');
 
@@ -339,6 +340,7 @@ class ImportService implements ObjectImporterInterface {
 	 * @spec openspec/specs/data-import-export/spec.md
 	 * @spec openspec/specs/data-import-export/spec.md
 	 */
+	#[\Override]
 	public function importFromExcel(ImportRequest $request, bool $_rbac = true, bool $_multitenancy = true): array {
 		$import = $this->importSettings(request: $request) + ['_rbac' => $_rbac, '_multitenancy' => $_multitenancy];
 
@@ -472,6 +474,7 @@ class ImportService implements ObjectImporterInterface {
 	 * @spec openspec/specs/data-import-export/spec.md
 	 * @spec openspec/specs/migration-mapping-packs/spec.md
 	 */
+	#[\Override]
 	public function importFromCsv(ImportRequest $request, bool $_rbac = true, bool $_multitenancy = true): array {
 		$import = $this->importSettings(request: $request) + ['_rbac' => $_rbac, '_multitenancy' => $_multitenancy];
 
@@ -600,6 +603,7 @@ class ImportService implements ObjectImporterInterface {
 	 * @spec openspec/specs/data-import-export/spec.md#requirement-clear-failure-when-auto-create-is-impossible-req-imp-ac-02
 	 * @spec openspec/specs/data-import-export/spec.md#requirement-idempotent-register-bundle-re-import-req-imp-ac-03
 	 */
+	#[\Override]
 	public function importFromJson(ImportRequest $request, bool $_rbac = true, bool $_multitenancy = true): array {
 		$job = $this->importSettings(request: $request) + ['startTime' => microtime(true), '_rbac' => $_rbac, '_multitenancy' => $_multitenancy];
 		$this->warnIfPublishing(publish: $job['publish']);
@@ -2437,6 +2441,7 @@ class ImportService implements ObjectImporterInterface {
 	 *
 	 * @spec openspec/specs/data-import-export/spec.md#import-must-provide-detailed-error-reporting-with-downloadable-error-files
 	 */
+	#[\Override]
 	public function serializeErrorsToCsv(array $summary): string {
 		return (new ImportErrorsCsv())->render(summary: $summary);
 	}//end serializeErrorsToCsv()

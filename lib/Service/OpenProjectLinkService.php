@@ -115,6 +115,7 @@ class OpenProjectLinkService implements OpenProjectLinkServiceInterface {
 	 *
 	 * @return bool
 	 */
+	#[\Override]
 	public function isOpenConnectorAvailable(): bool {
 		return FleetAppId::isEnabledForUser($this->runtime->appManager(), self::REQUIRED_APP);
 	}//end isOpenConnectorAvailable()
@@ -137,6 +138,7 @@ class OpenProjectLinkService implements OpenProjectLinkServiceInterface {
 	 *
 	 * @spec openspec/changes/retrofit-2026-05-25-bw2-svc-flat-2/tasks.md#task-2
 	 */
+	#[\Override]
 	public function linkWorkPackage(LinkTarget $target, int $workPackageId): OpenProjectLink {
 		$this->runtime->requireUid();
 
@@ -205,6 +207,7 @@ class OpenProjectLinkService implements OpenProjectLinkServiceInterface {
 	 *
 	 * @spec openspec/changes/retrofit-2026-05-25-bw2-svc-flat-2/tasks.md#task-2
 	 */
+	#[\Override]
 	public function createAndLinkDraft(LinkTarget $target, WorkPackageDraft $draft): OpenProjectLink {
 		$this->runtime->requireUid();
 
@@ -335,6 +338,7 @@ class OpenProjectLinkService implements OpenProjectLinkServiceInterface {
 	 *
 	 * @spec openspec/changes/retrofit-2026-05-25-bw2-svc-flat-2/tasks.md#task-2
 	 */
+	#[\Override]
 	public function unlink(string $objectUuid, int $workPackageId): void {
 		$this->runtime->requireUid();
 
@@ -355,6 +359,7 @@ class OpenProjectLinkService implements OpenProjectLinkServiceInterface {
 	 *
 	 * @spec openspec/changes/retrofit-2026-05-25-bw2-svc-flat-2/tasks.md#task-2
 	 */
+	#[\Override]
 	public function getLinkedWorkPackages(string $objectUuid): array {
 		$links = $this->openProjectLinkMapper->findByObjectUuid($objectUuid);
 		$available = $this->isOpenConnectorAvailable();
@@ -384,6 +389,7 @@ class OpenProjectLinkService implements OpenProjectLinkServiceInterface {
 	 *
 	 * @spec openspec/changes/retrofit-2026-05-25-bw2-svc-flat-2/tasks.md#task-2
 	 */
+	#[\Override]
 	public function getAvailableWorkPackages(?string $search = null): array {
 		if ($this->isOpenConnectorAvailable() === false) {
 			throw new Exception('OpenConnector app is not available', 503);

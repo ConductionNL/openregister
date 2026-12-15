@@ -126,6 +126,7 @@ class TokenContext implements CallingTokenInterface, TokenAttributionContextInte
 	 *
 	 * @spec openspec/specs/auth-system/spec.md#requirement-a-machine-write-names-its-acting-human-when-the-instance-or-schema-requires-it-req-sat-006
 	 */
+	#[\Override]
 	public function callingToken(): ?array {
 		try {
 			$identity = $this->identity();

@@ -64,6 +64,7 @@ class OwnedWebhooksEndWithOwnerListener implements IEventListener {
 	 *
 	 * @spec openspec/changes/webhooks-for-owners/specs/webhook-payload-mapping/spec.md#requirement-an-owned-webhook-delivers-only-what-its-owner-may-read
 	 */
+	#[\Override]
 	public function handle(Event $event): void {
 		$user = $this->leavingUser(event: $event);
 		if ($user === null) {

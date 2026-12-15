@@ -95,6 +95,7 @@ interface OrganisationServiceInterface extends TenancyInterface {
 	 * @spec openspec/specs/saas-multi-tenant/spec.md
 	 * @SuppressWarnings(PHPMD.StaticAccess) OrganisationContext is an ambient scope marker, read statically by design.
 	 */
+	#[\Override]
 	public function getActiveOrganisation(?array $preloadedOrgs = null): ?Organisation;
 
 	/**
@@ -180,6 +181,7 @@ interface OrganisationServiceInterface extends TenancyInterface {
 	 *
 	 * @spec openspec/specs/saas-multi-tenant/spec.md
 	 */
+	#[\Override]
 	public function hasAccessToOrganisation(string $organisationUuid): bool;
 
 	/**
@@ -192,6 +194,7 @@ interface OrganisationServiceInterface extends TenancyInterface {
 	 *
 	 * @spec openspec/specs/credential-broker/spec.md#requirement-background-acting-user-resolution
 	 */
+	#[\Override]
 	public function userHasAccessToOrganisation(string $organisationUuid, string $userId): bool;
 
 	/**
@@ -204,6 +207,7 @@ interface OrganisationServiceInterface extends TenancyInterface {
 	 *
 	 * @spec openspec/specs/credential-broker/spec.md#requirement-background-acting-user-resolution
 	 */
+	#[\Override]
 	public function isMemberOfOrganisation(string $organisationUuid, string $userId): bool;
 
 	/**
@@ -215,6 +219,7 @@ interface OrganisationServiceInterface extends TenancyInterface {
 	 *
 	 * @spec openspec/specs/credential-broker/spec.md#requirement-an-organisation-credential-names-and-lets-the-admin-choose-its-organisation
 	 */
+	#[\Override]
 	public function getManageableOrganisations(string $userId): array;
 
 	/**
@@ -236,6 +241,7 @@ interface OrganisationServiceInterface extends TenancyInterface {
 	 *
 	 * @spec openspec/specs/credential-broker/spec.md
 	 */
+	#[\Override]
 	public function isOrganisationAdmin(string $organisationUuid, ?string $userId = null): bool;
 
 	/**
@@ -279,6 +285,7 @@ interface OrganisationServiceInterface extends TenancyInterface {
 	 *
 	 * @spec openspec/specs/saas-multi-tenant/spec.md
 	 */
+	#[\Override]
 	public function getOrganisationForNewEntity(): ?string;
 
 	/**

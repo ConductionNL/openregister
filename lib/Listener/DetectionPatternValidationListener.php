@@ -94,6 +94,7 @@ class DetectionPatternValidationListener implements ObjectWriteValidatorInterfac
 	 *
 	 * @spec openspec/changes/archive/2026-12-05-redaction-policy-as-data/specs/redaction-policy/spec.md#requirement-an-officers-own-pattern-runs-beside-the-model-req-rpd-004
 	 */
+	#[\Override]
 	public function handle(Event $event): void {
 		if ($event instanceof ObjectCreatingEvent) {
 			$this->validate(event: $event, object: $event->getObject());

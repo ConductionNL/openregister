@@ -100,6 +100,7 @@ class ImportJobMetricsProvider implements IMetricsProvider {
 	 *
 	 * @spec openspec/specs/production-observability/spec.md#requirement-performance-baseline-metrics
 	 */
+	#[\Override]
 	public function metrics(): array {
 		$now  = $this->time->getTime();
 		$jobs = $this->publishableJobs();

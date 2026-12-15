@@ -100,6 +100,7 @@ class FederatedShareMapper extends QBMapper implements FederatedShareMapperInter
 	 *
 	 * @return FederatedShare The share.
 	 */
+	#[\Override]
 	public function find(int $id): FederatedShare {
 		$qb = $this->db->getQueryBuilder();
 
@@ -124,6 +125,7 @@ class FederatedShareMapper extends QBMapper implements FederatedShareMapperInter
 	 *
 	 * @return FederatedShare The share.
 	 */
+	#[\Override]
 	public function findByToken(string $shareToken): FederatedShare {
 		$qb = $this->db->getQueryBuilder();
 
@@ -174,6 +176,7 @@ class FederatedShareMapper extends QBMapper implements FederatedShareMapperInter
 	 *
 	 * @psalm-return list<FederatedShare>
 	 */
+	#[\Override]
 	public function findAll(?ListQuery $query = null): array {
 		$query ??= ListQuery::unbounded();
 		$qb      = $this->db->getQueryBuilder();
@@ -203,6 +206,7 @@ class FederatedShareMapper extends QBMapper implements FederatedShareMapperInter
 	 *
 	 * @spec openspec/specs/federation-scope-enforcement/spec.md#requirement-a-share-never-grants-more-than-its-creator-holds-req-fse-005
 	 */
+	#[\Override]
 	public function findLiveOutgoingAcrossOrganisations(): array {
 		$qb = $this->db->getQueryBuilder();
 
@@ -224,6 +228,7 @@ class FederatedShareMapper extends QBMapper implements FederatedShareMapperInter
 	 *
 	 * @SuppressWarnings(PHPMD.StaticAccess) Uuid::v4 is the standard Symfony UID pattern.
 	 */
+	#[\Override]
 	public function insert(Entity $entity): FederatedShare {
 		if ($entity instanceof FederatedShare) {
 			if (empty($entity->getUuid()) === true) {
@@ -246,6 +251,7 @@ class FederatedShareMapper extends QBMapper implements FederatedShareMapperInter
 	 *
 	 * @return FederatedShare The updated share.
 	 */
+	#[\Override]
 	public function update(Entity $entity): FederatedShare {
 		if ($entity instanceof FederatedShare) {
 			$entity->setUpdated(new DateTime());
@@ -261,6 +267,7 @@ class FederatedShareMapper extends QBMapper implements FederatedShareMapperInter
 	 *
 	 * @return FederatedShare The created share.
 	 */
+	#[\Override]
 	public function createFromArray(array $data): FederatedShare {
 		$share = new FederatedShare();
 		$share->hydrate(object: $data);
@@ -276,6 +283,7 @@ class FederatedShareMapper extends QBMapper implements FederatedShareMapperInter
 	 *
 	 * @return FederatedShare The updated share.
 	 */
+	#[\Override]
 	public function updateFromArray(int $id, array $data): FederatedShare {
 		$share = $this->find(id: $id);
 		$share->hydrate(object: $data);

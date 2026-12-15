@@ -50,6 +50,7 @@ final class CrossOrganisationMarkerChange implements CrossOrganisationMarkerChan
 	 *
 	 * @spec openspec/specs/rbac-scopes/spec.md
 	 */
+	#[\Override]
 	public function widens(mixed $old, mixed $new): bool {
 		$before = array_count_values($this->markedRules(block: $this->asStored(authorization: $old)));
 		foreach (array_count_values($this->markedRules(block: $this->asStored(authorization: $new))) as $rule => $count) {
@@ -71,6 +72,7 @@ final class CrossOrganisationMarkerChange implements CrossOrganisationMarkerChan
 	 *
 	 * @spec openspec/specs/rbac-scopes/spec.md
 	 */
+	#[\Override]
 	public function asStored(mixed $authorization): mixed {
 		if (is_string($authorization) === true) {
 			return json_decode($authorization, true);

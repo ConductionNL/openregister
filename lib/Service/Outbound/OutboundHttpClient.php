@@ -118,6 +118,7 @@ class OutboundHttpClient implements IClient {
 	 *
 	 * @spec openspec/specs/api-surface-governance/spec.md#requirement-the-instance-answers-the-well-known-paths-and-honours-an-administered-proxy-req-avs-004
 	 */
+	#[\Override]
 	public function get(string $uri, array $options = []): IResponse {
 		return $this->guarded(
 			uri: $uri,
@@ -137,6 +138,7 @@ class OutboundHttpClient implements IClient {
 	 *
 	 * @spec openspec/specs/api-surface-governance/spec.md#requirement-the-instance-answers-the-well-known-paths-and-honours-an-administered-proxy-req-avs-004
 	 */
+	#[\Override]
 	public function head(string $uri, array $options = []): IResponse {
 		return $this->guarded(
 			uri: $uri,
@@ -156,6 +158,7 @@ class OutboundHttpClient implements IClient {
 	 *
 	 * @spec openspec/specs/api-surface-governance/spec.md#requirement-the-instance-answers-the-well-known-paths-and-honours-an-administered-proxy-req-avs-004
 	 */
+	#[\Override]
 	public function post(string $uri, array $options = []): IResponse {
 		return $this->guarded(
 			uri: $uri,
@@ -175,6 +178,7 @@ class OutboundHttpClient implements IClient {
 	 *
 	 * @spec openspec/specs/api-surface-governance/spec.md#requirement-the-instance-answers-the-well-known-paths-and-honours-an-administered-proxy-req-avs-004
 	 */
+	#[\Override]
 	public function put(string $uri, array $options = []): IResponse {
 		return $this->guarded(
 			uri: $uri,
@@ -194,6 +198,7 @@ class OutboundHttpClient implements IClient {
 	 *
 	 * @spec openspec/specs/api-surface-governance/spec.md#requirement-the-instance-answers-the-well-known-paths-and-honours-an-administered-proxy-req-avs-004
 	 */
+	#[\Override]
 	public function patch(string $uri, array $options = []): IResponse {
 		return $this->guarded(
 			uri: $uri,
@@ -213,6 +218,7 @@ class OutboundHttpClient implements IClient {
 	 *
 	 * @spec openspec/specs/api-surface-governance/spec.md#requirement-the-instance-answers-the-well-known-paths-and-honours-an-administered-proxy-req-avs-004
 	 */
+	#[\Override]
 	public function delete(string $uri, array $options = []): IResponse {
 		return $this->guarded(
 			uri: $uri,
@@ -232,6 +238,7 @@ class OutboundHttpClient implements IClient {
 	 *
 	 * @spec openspec/specs/api-surface-governance/spec.md#requirement-the-instance-answers-the-well-known-paths-and-honours-an-administered-proxy-req-avs-004
 	 */
+	#[\Override]
 	public function options(string $uri, array $options = []): IResponse {
 		return $this->guarded(
 			uri: $uri,
@@ -252,6 +259,7 @@ class OutboundHttpClient implements IClient {
 	 *
 	 * @spec openspec/specs/api-surface-governance/spec.md#requirement-the-instance-answers-the-well-known-paths-and-honours-an-administered-proxy-req-avs-004
 	 */
+	#[\Override]
 	public function request(string $method, string $uri, array $options = []): IResponse {
 		return $this->guarded(
 			uri: $uri,
@@ -271,6 +279,7 @@ class OutboundHttpClient implements IClient {
 	 *
 	 * @spec openspec/specs/api-surface-governance/spec.md#requirement-the-instance-answers-the-well-known-paths-and-honours-an-administered-proxy-req-avs-004
 	 */
+	#[\Override]
 	public function getAsync(string $uri, array $options = []): IPromise {
 		return $this->inner->getAsync($uri, $this->withProxy(options: self::withoutDependency(options: $options)));
 
@@ -286,6 +295,7 @@ class OutboundHttpClient implements IClient {
 	 *
 	 * @spec openspec/specs/api-surface-governance/spec.md#requirement-the-instance-answers-the-well-known-paths-and-honours-an-administered-proxy-req-avs-004
 	 */
+	#[\Override]
 	public function headAsync(string $uri, array $options = []): IPromise {
 		return $this->inner->headAsync($uri, $this->withProxy(options: self::withoutDependency(options: $options)));
 
@@ -301,6 +311,7 @@ class OutboundHttpClient implements IClient {
 	 *
 	 * @spec openspec/specs/api-surface-governance/spec.md#requirement-the-instance-answers-the-well-known-paths-and-honours-an-administered-proxy-req-avs-004
 	 */
+	#[\Override]
 	public function postAsync(string $uri, array $options = []): IPromise {
 		return $this->inner->postAsync($uri, $this->withProxy(options: self::withoutDependency(options: $options)));
 
@@ -316,6 +327,7 @@ class OutboundHttpClient implements IClient {
 	 *
 	 * @spec openspec/specs/api-surface-governance/spec.md#requirement-the-instance-answers-the-well-known-paths-and-honours-an-administered-proxy-req-avs-004
 	 */
+	#[\Override]
 	public function putAsync(string $uri, array $options = []): IPromise {
 		return $this->inner->putAsync($uri, $this->withProxy(options: self::withoutDependency(options: $options)));
 
@@ -331,6 +343,7 @@ class OutboundHttpClient implements IClient {
 	 *
 	 * @spec openspec/specs/api-surface-governance/spec.md#requirement-the-instance-answers-the-well-known-paths-and-honours-an-administered-proxy-req-avs-004
 	 */
+	#[\Override]
 	public function deleteAsync(string $uri, array $options = []): IPromise {
 		return $this->inner->deleteAsync($uri, $this->withProxy(options: self::withoutDependency(options: $options)));
 
@@ -346,6 +359,7 @@ class OutboundHttpClient implements IClient {
 	 *
 	 * @spec openspec/specs/api-surface-governance/spec.md#requirement-the-instance-answers-the-well-known-paths-and-honours-an-administered-proxy-req-avs-004
 	 */
+	#[\Override]
 	public function optionsAsync(string $uri, array $options = []): IPromise {
 		return $this->inner->optionsAsync($uri, $this->withProxy(options: self::withoutDependency(options: $options)));
 
@@ -366,6 +380,7 @@ class OutboundHttpClient implements IClient {
 	 *
 	 * @spec openspec/specs/api-surface-governance/spec.md#requirement-the-instance-answers-the-well-known-paths-and-honours-an-administered-proxy-req-avs-004
 	 */
+	#[\Override]
 	public function sendRequest(RequestInterface $request): ResponseInterface {
 		return $this->inner->sendRequest($request);
 
@@ -380,6 +395,7 @@ class OutboundHttpClient implements IClient {
 	 *
 	 * @spec openspec/specs/api-surface-governance/spec.md#requirement-the-instance-answers-the-well-known-paths-and-honours-an-administered-proxy-req-avs-004
 	 */
+	#[\Override]
 	public function getResponseFromThrowable(Throwable $e): IResponse {
 		return $this->inner->getResponseFromThrowable($e);
 

@@ -76,6 +76,7 @@ class ExternalRegisterLookup implements ExternalRegisterLookupInterface {
 	 *
 	 * @spec openspec/changes/external-register-view-leaf/specs/object-source-providers/spec.md#requirement-an-external-register-record-renders-on-another-object
 	 */
+	#[\Override]
 	public function read(ExternalRecordRef $ref, bool $refresh): ?array {
 		$schemaEntity = $this->readableSchema(register: $ref->register, schema: $ref->schema);
 		if ($schemaEntity === null) {

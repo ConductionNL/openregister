@@ -63,6 +63,7 @@ final class ConsentDeclarationException extends Exception implements Declaration
 	 *
 	 * @return array<int, array{code: string, message: string}> The blocking validation errors.
 	 */
+	#[\Override]
 	public function getErrors(): array {
 		return $this->errors;
 	}//end getErrors()

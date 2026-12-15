@@ -98,6 +98,7 @@ class FederationShareService implements FederationShareServiceInterface {
 	 *
 	 * @spec openspec/specs/federation-scope-enforcement/spec.md#requirement-a-share-never-grants-more-than-its-creator-holds-req-fse-005
 	 */
+	#[\Override]
 	public function servingRefusal(FederatedShare $share): ?string {
 		if ($this->rules->lifetime->hasExpired(share: $share) === true) {
 			return 'the share has expired';
@@ -119,6 +120,7 @@ class FederationShareService implements FederationShareServiceInterface {
 	 *
 	 * @spec openspec/specs/federation-scope-enforcement/spec.md
 	 */
+	#[\Override]
 	public function renewShare(int $id): FederatedShare {
 		$share  = $this->shareMapper->find(id: $id);
 		$caller = $this->grantor->userId();
@@ -159,6 +161,7 @@ class FederationShareService implements FederationShareServiceInterface {
 	 * @spec openspec/specs/federation-scope-enforcement/spec.md#requirement-a-share-never-grants-more-than-its-creator-holds-req-fse-005
 	 * @spec openspec/specs/federation/spec.md#requirement-a-federated-share-declares-what-crosses-req-pcf-002
 	 */
+	#[\Override]
 	public function createOutgoingShare(array $params): FederatedShare {
 		$data  = $this->outgoingShareData(params: $params);
 		$share = (new FederatedShare())->hydrate(object: $data);
@@ -340,6 +343,7 @@ class FederationShareService implements FederationShareServiceInterface {
 	 *
 	 * @spec openspec/specs/federation-scope-enforcement/spec.md#requirement-a-share-never-grants-more-than-its-creator-holds-req-fse-005
 	 */
+	#[\Override]
 	public function listShares(?string $direction = null): array {
 		$filters = [];
 		if ($direction !== null && $direction !== '') {
@@ -383,6 +387,7 @@ class FederationShareService implements FederationShareServiceInterface {
 	 *
 	 * @spec openspec/specs/federation-scope-enforcement/spec.md#requirement-a-share-never-grants-more-than-its-creator-holds-req-fse-005
 	 */
+	#[\Override]
 	public function setStatus(int $id, string $status): FederatedShare {
 		$current = $this->shareMapper->find(id: $id);
 		$context = ['actor' => $this->actor(), 'share' => $id, 'status' => $status];
@@ -420,6 +425,7 @@ class FederationShareService implements FederationShareServiceInterface {
 	 *
 	 * @spec openspec/specs/federation/spec.md#requirement-an-object-is-shared-with-a-principal-at-another-instance-with-a-two-sided-lifecycle-req-pcf-001
 	 */
+	#[\Override]
 	public function answerIncomingShare(int $id, bool $accept): FederatedShare {
 		$share = $this->shareMapper->find(id: $id);
 		if ($share->getDirection() !== 'incoming' || $share->getStatus() !== 'pending') {

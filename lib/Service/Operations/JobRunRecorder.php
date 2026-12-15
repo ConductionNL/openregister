@@ -104,6 +104,7 @@ class JobRunRecorder implements JobRunRecorderInterface, JobRunProgressInterface
 	 *
 	 * @spec openspec/specs/operations-console/spec.md#requirement-every-background-run-is-listed-with-its-outcome-req-aoc-001
 	 */
+	#[\Override]
 	public function around(JobRunStart $start, callable $work): mixed {
 		if (($this->depth[$start->jobClass] ?? 0) > 0) {
 			// An outer recorder already holds this run and already carries the
@@ -149,6 +150,7 @@ class JobRunRecorder implements JobRunRecorderInterface, JobRunProgressInterface
 	 *
 	 * @spec openspec/specs/zoeken-filteren/spec.md#requirement-an-administrator-reindexes-a-selection-and-watches-it-run-req-sqf-007
 	 */
+	#[\Override]
 	public function progress(string $jobClass, array $details): bool {
 		$row = ($this->openRuns[$jobClass] ?? null)?->row;
 

@@ -81,6 +81,7 @@ final class MovedObjectLookup implements MovedObjectLookupInterface {
 	 *
 	 * @spec openspec/specs/objects-crud/spec.md#requirement-the-old-address-keeps-answering
 	 */
+	#[\Override]
 	public function movedFrom(string $identifier, int|string $register, int|string $schema, bool $scoped): ?array {
 		$object = $this->readable(identifier: $identifier, scoped: $scoped);
 		if ($object === null) {

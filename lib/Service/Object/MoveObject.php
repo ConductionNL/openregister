@@ -213,6 +213,7 @@ class MoveObject implements MoveObjectInterface {
 	 *
 	 * @spec openspec/specs/objects-crud/spec.md#requirement-an-object-can-move-between-registers-and-schemas-without-changing-identity
 	 */
+	#[\Override]
 	public function perform(ObjectMove $move): array {
 		$refused = $this->preconditionRefusal(move: $move);
 		if ($refused !== null) {

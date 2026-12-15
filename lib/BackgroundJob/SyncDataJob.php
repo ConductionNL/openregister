@@ -113,6 +113,7 @@ class SyncDataJob extends TimedJob {
 	 *
 	 * @spec openspec/specs/data-sync-harvesting/spec.md
 	 */
+	#[\Override]
 	protected function run($argument): void {
 		$this->logger->info(message: '[SyncDataJob] Starting data sync job');
 

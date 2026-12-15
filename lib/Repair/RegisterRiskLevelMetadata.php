@@ -54,6 +54,7 @@ class RegisterRiskLevelMetadata implements IRepairStep {
 	 *
 	 * @spec openspec/specs/object-lifecycle/spec.md
 	 */
+	#[\Override]
 	public function getName(): string {
 		return 'Register OpenRegister risk level file metadata';
 	}//end getName()
@@ -67,6 +68,7 @@ class RegisterRiskLevelMetadata implements IRepairStep {
 	 *
 	 * @spec openspec/specs/object-lifecycle/spec.md
 	 */
+	#[\Override]
 	public function run(IOutput $output): void {
 		$this->riskLevelService->initMetadataKey();
 		$output->info('Registered openregister-risk-level metadata key');

@@ -81,6 +81,7 @@ class ExplicitReveal implements ExplicitRevealInterface, RevealInterface {
 	 *
 	 * @spec openspec/specs/row-field-level-security/spec.md
 	 */
+	#[\Override]
 	public function grantFor(string $objectId, string $reveal): void {
 		$objectId = trim($objectId);
 		if ($objectId === '') {
@@ -105,6 +106,7 @@ class ExplicitReveal implements ExplicitRevealInterface, RevealInterface {
 	 *
 	 * @spec openspec/specs/row-field-level-security/spec.md
 	 */
+	#[\Override]
 	public function isGranted(array $objectIds, string $property): bool {
 		foreach ($objectIds as $objectId) {
 			if ($objectId !== '' && isset($this->grants[$objectId][$property]) === true) {
@@ -124,6 +126,7 @@ class ExplicitReveal implements ExplicitRevealInterface, RevealInterface {
 	 *
 	 * @spec openspec/specs/row-field-level-security/spec.md
 	 */
+	#[\Override]
 	public function trustedDuring(callable $operation): mixed {
 		$this->trusted++;
 		try {
@@ -183,6 +186,7 @@ class ExplicitReveal implements ExplicitRevealInterface, RevealInterface {
 	 *
 	 * @spec openspec/specs/row-field-level-security/spec.md
 	 */
+	#[\Override]
 	public static function explicitProperties(?Schema $schema): array {
 		return ExplicitRevealRules::explicitProperties(schema: $schema);
 	}//end explicitProperties()
@@ -213,6 +217,7 @@ class ExplicitReveal implements ExplicitRevealInterface, RevealInterface {
 	 *
 	 * @spec openspec/specs/row-field-level-security/spec.md
 	 */
+	#[\Override]
 	public static function maskAll(?Schema $schema, array $object): array {
 		return ExplicitRevealRules::maskAll(schema: $schema, object: $object);
 	}//end maskAll()
@@ -228,6 +233,7 @@ class ExplicitReveal implements ExplicitRevealInterface, RevealInterface {
 	 *
 	 * @spec openspec/specs/row-field-level-security/spec.md
 	 */
+	#[\Override]
 	public static function maskChanges(?Schema $schema, array $changed): array {
 		return ExplicitRevealRules::maskChanges(schema: $schema, changed: $changed);
 	}//end maskChanges()
@@ -248,6 +254,7 @@ class ExplicitReveal implements ExplicitRevealInterface, RevealInterface {
 	 *
 	 * @spec openspec/specs/row-field-level-security/spec.md
 	 */
+	#[\Override]
 	public function refuseOracleQuery(array $query, ?Schema $schema): void {
 		$names = self::explicitProperties(schema: $schema);
 		if ($names === [] || $this->isTrusted() === true) {

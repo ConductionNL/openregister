@@ -113,6 +113,7 @@ class UploadService implements UploadServiceInterface {
 	 *
 	 * @spec exclude Source-dispatch helper routing to per-source (file/url/json) processors; no business rule of its own.
 	 */
+	#[\Override]
 	public function getUploadedJson(array $data): array|JSONResponse {
 		// Remove internal parameters (starting with '_').
 		$data = $this->removeInternalParameters(data: $data);

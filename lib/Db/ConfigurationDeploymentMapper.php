@@ -67,6 +67,7 @@ class ConfigurationDeploymentMapper extends QBMapper implements ConfigurationDep
 	 *
 	 * @spec openspec/specs/configuration-deployment/spec.md
 	 */
+	#[\Override]
 	public function findByUuid(string $uuid): ConfigurationDeployment {
 		return $this->findEntity(query: $this->selectWhere(column: new LinkColumn(name: 'uuid', value: $uuid)));
 
@@ -81,6 +82,7 @@ class ConfigurationDeploymentMapper extends QBMapper implements ConfigurationDep
 	 *
 	 * @spec openspec/specs/configuration-deployment/spec.md
 	 */
+	#[\Override]
 	public function findHistory(int $limit = 100): array {
 		$qb = $this->db->getQueryBuilder();
 		$qb->select('*')
@@ -101,6 +103,7 @@ class ConfigurationDeploymentMapper extends QBMapper implements ConfigurationDep
 	 *
 	 * @spec openspec/specs/configuration-deployment/spec.md
 	 */
+	#[\Override]
 	public function createFromArray(array $data): ConfigurationDeployment {
 		$deployment = new ConfigurationDeployment();
 		$deployment->hydrate($data);

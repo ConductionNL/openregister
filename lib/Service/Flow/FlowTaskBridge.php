@@ -445,6 +445,7 @@ class FlowTaskBridge implements FlowTaskBridgeInterface {
 	 *
 	 * @spec openspec/specs/flow-user-task-node/spec.md#requirement-the-advance-budget-says-how-far-a-completion-may-push-the-run
 	 */
+	#[\Override]
 	public function continueRun(Task $task): ?FlowRun {
 		$run = $this->suspendedRunOf(task: $task);
 		if ($run === null) {

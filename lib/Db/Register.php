@@ -312,6 +312,7 @@ class Register extends Entity implements JsonSerializable, RegisterInterface {
 	 *
 	 * @return array The schemas data or empty array if null
 	 */
+	#[\Override]
 	public function getSchemas(): array {
 		return ($this->schemas ?? []);
 	}//end getSchemas()
@@ -323,6 +324,7 @@ class Register extends Entity implements JsonSerializable, RegisterInterface {
 	 *
 	 * @return static Returns self for method chaining
 	 */
+	#[\Override]
 	public function setSchemas($schemas): static {
 		// The entity's own setter: what the magic parent::setSchemas() dispatched to.
 		$this->setter(name: 'schemas', args: [(new RegisterSchemaIds())->fromInput(schemas: $schemas)]);
@@ -353,6 +355,7 @@ class Register extends Entity implements JsonSerializable, RegisterInterface {
 	 *
 	 * @spec openspec/specs/register-scoped-slug-resolution/spec.md
 	 */
+	#[\Override]
 	public function addSchemaId(int $schemaId): bool {
 		if ($this->listsSchema(schemaId: $schemaId) === true) {
 			return false;
@@ -376,6 +379,7 @@ class Register extends Entity implements JsonSerializable, RegisterInterface {
 	 *
 	 * @spec openspec/specs/magic-table-reads/spec.md
 	 */
+	#[\Override]
 	public function listsSchema(int $schemaId): bool {
 		return (new RegisterSchemaIds())->contains(schemas: $this->getSchemas(), schemaId: $schemaId);
 	}//end listsSchema()
@@ -389,6 +393,7 @@ class Register extends Entity implements JsonSerializable, RegisterInterface {
 	 *
 	 * @return static Returns $this for method chaining
 	 */
+	#[\Override]
 	public function hydrate(array $object): static {
 		(new ExactKeyHydration(register: $this))->apply(object: $object);
 
@@ -402,6 +407,7 @@ class Register extends Entity implements JsonSerializable, RegisterInterface {
 	 *
 	 * @return array<string, mixed> Array of serializable entity data
 	 */
+	#[\Override]
 	public function jsonSerialize(): array {
 		return (new RegisterJson())->serialise(fields: get_object_vars($this));
 	}//end jsonSerialize()
@@ -437,6 +443,7 @@ class Register extends Entity implements JsonSerializable, RegisterInterface {
 	 *
 	 * @return string
 	 */
+	#[\Override]
 	protected function configurationMemberKind(): string {
 		return 'registers';
 	}//end configurationMemberKind()
@@ -446,6 +453,7 @@ class Register extends Entity implements JsonSerializable, RegisterInterface {
 	 *
 	 * @return string The default language code (BCP 47)
 	 */
+	#[\Override]
 	public function getDefaultLanguage(): string {
 		return (new RegisterLanguages())->defaultOf(languages: $this->languages);
 	}//end getDefaultLanguage()
@@ -457,6 +465,7 @@ class Register extends Entity implements JsonSerializable, RegisterInterface {
 	 *
 	 * @return bool True if the language is available
 	 */
+	#[\Override]
 	public function hasLanguage(string $language): bool {
 		return (new RegisterLanguages())->has(languages: $this->languages, language: $language);
 	}//end hasLanguage()
@@ -466,6 +475,7 @@ class Register extends Entity implements JsonSerializable, RegisterInterface {
 	 *
 	 * @return array Configuration settings or empty array if null.
 	 */
+	#[\Override]
 	public function getConfiguration(): array {
 		return (new JsonArrayColumn())->asArray(value: $this->configuration);
 	}//end getConfiguration()
@@ -481,6 +491,7 @@ class Register extends Entity implements JsonSerializable, RegisterInterface {
 	 *
 	 * @return void
 	 */
+	#[\Override]
 	public function setConfiguration(array|string|null $configuration): void {
 		if (is_string($configuration) === true) {
 			$configuration = (new JsonArrayColumn())->decoded(json: $configuration);
@@ -501,6 +512,7 @@ class Register extends Entity implements JsonSerializable, RegisterInterface {
 	 *
 	 * @return bool True if magic mapping is enabled for this schema.
 	 */
+	#[\Override]
 	public function isMagicMappingEnabledForSchema(int $schemaId, ?string $schemaSlug = null): bool {
 		return $this->magicMapping()->isEnabled(schemaId: $schemaId, schemaSlug: $schemaSlug);
 	}//end isMagicMappingEnabledForSchema()
@@ -516,6 +528,7 @@ class Register extends Entity implements JsonSerializable, RegisterInterface {
 	 *
 	 * @return bool True if auto-create table is enabled for this schema.
 	 */
+	#[\Override]
 	public function isAutoCreateTableEnabledForSchema(int $schemaId, ?string $schemaSlug = null): bool {
 		return $this->magicMapping()->isAutoCreateTable(schemaId: $schemaId, schemaSlug: $schemaSlug);
 	}//end isAutoCreateTableEnabledForSchema()
@@ -529,6 +542,7 @@ class Register extends Entity implements JsonSerializable, RegisterInterface {
 	 *
 	 * @return static Returns self for method chaining.
 	 */
+	#[\Override]
 	public function enableMagicMappingForSchema(int $schemaId, MagicMappingOptions $options = new MagicMappingOptions()): static {
 		$mapping = $this->magicMapping();
 		$entry = $mapping->entry(autoCreateTable: $options->autoCreateTable, comment: $options->comment);
@@ -544,6 +558,7 @@ class Register extends Entity implements JsonSerializable, RegisterInterface {
 	 *
 	 * @return static Returns self for method chaining.
 	 */
+	#[\Override]
 	public function disableMagicMappingForSchema(int $schemaId): static {
 		$config = $this->magicMapping()->withDisabled(schemaId: $schemaId);
 		if ($config !== null) {
@@ -560,6 +575,7 @@ class Register extends Entity implements JsonSerializable, RegisterInterface {
 	 *
 	 * @psalm-return list<int>
 	 */
+	#[\Override]
 	public function getSchemasWithMagicMapping(): array {
 		return $this->magicMapping()->enabledSchemaIds();
 	}//end getSchemasWithMagicMapping()

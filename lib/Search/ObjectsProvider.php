@@ -202,6 +202,7 @@ class ObjectsProvider implements IFilteringProvider {
 	 *
 	 * @spec openspec/specs/zoeken-filteren/spec.md
 	 */
+	#[\Override]
 	public function getId(): string {
 		return 'openregister_objects';
 	}//end getId()
@@ -213,6 +214,7 @@ class ObjectsProvider implements IFilteringProvider {
 	 *
 	 * @spec openspec/specs/zoeken-filteren/spec.md
 	 */
+	#[\Override]
 	public function getName(): string {
 		return $this->output->l10n->t('Open Register Objects');
 	}//end getName()
@@ -233,6 +235,7 @@ class ObjectsProvider implements IFilteringProvider {
 	 *
 	 * @spec openspec/specs/zoeken-filteren/spec.md
 	 */
+	#[\Override]
 	public function getOrder(string $route, array $routeParameters): ?int {
 		// Parameters $route and $routeParameters required by interface but not used.
 		unset($route, $routeParameters);
@@ -249,6 +252,7 @@ class ObjectsProvider implements IFilteringProvider {
 	 *
 	 * @spec openspec/specs/zoeken-filteren/spec.md
 	 */
+	#[\Override]
 	public function getSupportedFilters(): array {
 		return [
 			// Generic.
@@ -278,6 +282,7 @@ class ObjectsProvider implements IFilteringProvider {
 	 *
 	 * @spec openspec/specs/zoeken-filteren/spec.md
 	 */
+	#[\Override]
 	public function getAlternateIds(): array {
 		return [];
 	}//end getAlternateIds()
@@ -299,6 +304,7 @@ class ObjectsProvider implements IFilteringProvider {
 	 * @spec openspec/specs/zoeken-filteren/spec.md
 	 * @spec openspec/changes/archive/2026-12-05-platform-search-provider/specs/unified-search-provider/spec.md
 	 */
+	#[\Override]
 	public function getCustomFilters(): array {
 		return [
 			new FilterDefinition(name: 'register', type: FilterDefinition::TYPE_STRING),
@@ -326,6 +332,7 @@ class ObjectsProvider implements IFilteringProvider {
 	 *
 	 * @spec openspec/specs/zoeken-filteren/spec.md#requirement-view-based-search-composition
 	 */
+	#[\Override]
 	public function search(IUser $user, ISearchQuery $query): SearchResult {
 		$target = $this->resolveSchemaTarget(query: $query);
 		if ($target === null) {

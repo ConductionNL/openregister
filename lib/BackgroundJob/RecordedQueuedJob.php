@@ -64,6 +64,7 @@ abstract class RecordedQueuedJob extends QueuedJob implements RecordsItsRuns {
 	 *
 	 * @spec openspec/specs/operations-console/spec.md
 	 */
+	#[\Override]
 	final protected function run($argument): void {
 		$this->recorder->around(
 			start: new JobRunStart(

@@ -312,6 +312,7 @@ class ObjectGrantResolver implements ObjectGrantResolverInterface {
 	 *
 	 * @return bool True when at least one object is granted to this caller.
 	 */
+	#[\Override]
 	public function hasAnyGrant(?string $userId): bool {
 		return empty($this->grantedObjectUuids(userId: $userId)) === false;
 	}//end hasAnyGrant()
@@ -355,6 +356,7 @@ class ObjectGrantResolver implements ObjectGrantResolverInterface {
 	 *
 	 * @return array<string, int> Object UUID => permission bitmask.
 	 */
+	#[\Override]
 	public function grantedObjectUuidsFor(?string $userId, string $action): array {
 		$required = $this->permissionFor(action: $action);
 		if ($required === null) {
@@ -379,6 +381,7 @@ class ObjectGrantResolver implements ObjectGrantResolverInterface {
 	 *
 	 * @return bool True when a grant exists that carries the action's permission.
 	 */
+	#[\Override]
 	public function isGranted(GrantLookup $lookup, string $action = 'read'): bool {
 		return $this->namesAnObject(objectUuid: $lookup->objectUuid) === true
 			&& array_key_exists((string)$lookup->objectUuid, $this->grantedObjectUuidsFor(userId: $lookup->userId, action: $action));
@@ -621,6 +624,7 @@ class ObjectGrantResolver implements ObjectGrantResolverInterface {
 	 *
 	 * @return bool True when a grant to this caller carries that verb.
 	 */
+	#[\Override]
 	public function grantCarriesVerb(GrantLookup $lookup, string $verb): bool {
 		return $this->namesAnObject(objectUuid: $lookup->objectUuid) === true
 			&& in_array($verb, $this->verbsHeldOn(userId: $lookup->userId, objectUuid: (string)$lookup->objectUuid), true);

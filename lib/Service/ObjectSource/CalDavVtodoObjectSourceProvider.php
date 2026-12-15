@@ -121,6 +121,7 @@ class CalDavVtodoObjectSourceProvider implements ObjectSourceProvider {
 	 *
 	 * @spec openspec/changes/object-source-providers/tasks.md#task-5.1
 	 */
+	#[\Override]
 	public function getId(): string {
 		return 'caldav-vtodo';
 	}//end getId()
@@ -135,6 +136,7 @@ class CalDavVtodoObjectSourceProvider implements ObjectSourceProvider {
 	 *
 	 * @spec openspec/changes/object-source-providers/tasks.md#task-5.1
 	 */
+	#[\Override]
 	public function find(SourcedTable $source, string $id): ?ObjectEntity {
 		$selection = VtodoSelection::fromConfig(binding: $source->binding(), config: $source->config);
 
@@ -170,6 +172,7 @@ class CalDavVtodoObjectSourceProvider implements ObjectSourceProvider {
 	 *
 	 * @spec openspec/changes/object-source-providers/tasks.md#task-5.1
 	 */
+	#[\Override]
 	public function findAll(SourcedTable $source, array $query = []): array {
 		$selection = VtodoSelection::fromConfig(binding: $source->binding(), config: $source->config);
 

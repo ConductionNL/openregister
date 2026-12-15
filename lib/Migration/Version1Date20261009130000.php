@@ -87,6 +87,7 @@ class Version1Date20261009130000 extends TargetedMigrationStep {
 	 *
 	 * @spec openspec/specs/object-interactions/spec.md#requirement-a-user-can-watch-an-object-they-may-read
 	 */
+	#[\Override]
 	protected function changeTargetedSchema(IOutput $output, Closure $schemaClosure, array $options): ?ISchemaWrapper {
 		$schema = $schemaClosure();
 		if ($schema->hasTable(self::WATCHERS_TABLE) === false) {
@@ -117,6 +118,7 @@ class Version1Date20261009130000 extends TargetedMigrationStep {
 	 *
 	 * @spec openspec/specs/object-interactions/spec.md#requirement-favourites-became-follows-with-notifications-off
 	 */
+	#[\Override]
 	protected function afterTargetedSchemaChange(IOutput $output, Closure $schemaClosure, array $options): void {
 		if ($this->connection->tableExists(self::FAVOURITES_TABLE) === false
 			|| $this->connection->tableExists(self::WATCHERS_TABLE) === false

@@ -67,6 +67,7 @@ final class ShareLifetime implements FederationShareLifetimeInterface, ShareExpi
 	 *
 	 * @spec openspec/specs/federation-scope-enforcement/spec.md
 	 */
+	#[\Override]
 	public function newExpiry(): DateTime {
 		return $this->now()->add(new DateInterval('P'.self::DAYS.'D'));
 	}//end newExpiry()
@@ -80,6 +81,7 @@ final class ShareLifetime implements FederationShareLifetimeInterface, ShareExpi
 	 *
 	 * @spec openspec/specs/federation-scope-enforcement/spec.md
 	 */
+	#[\Override]
 	public function hasExpired(FederatedShareInterface $share): bool {
 		$expiresAt = $share->getExpiresAt();
 
@@ -96,6 +98,7 @@ final class ShareLifetime implements FederationShareLifetimeInterface, ShareExpi
 	 *
 	 * @spec openspec/specs/federation-scope-enforcement/spec.md
 	 */
+	#[\Override]
 	public function expiresWithin(FederatedShareInterface $share, int $days): bool {
 		$expiresAt = $share->getExpiresAt();
 

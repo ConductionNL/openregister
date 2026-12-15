@@ -159,6 +159,7 @@ class AutoTransitionPass implements AutoTransitionPassInterface, SaveBoundaryInt
 	 *
 	 * @spec openspec/specs/object-lifecycle/spec.md
 	 */
+	#[\Override]
 	public function enter(): void {
 		$this->depth++;
 	}//end enter()
@@ -170,6 +171,7 @@ class AutoTransitionPass implements AutoTransitionPassInterface, SaveBoundaryInt
 	 *
 	 * @spec openspec/specs/object-lifecycle/spec.md
 	 */
+	#[\Override]
 	public function leave(): array {
 		if ($this->depth > 0) {
 			$this->depth--;
@@ -206,6 +208,7 @@ class AutoTransitionPass implements AutoTransitionPassInterface, SaveBoundaryInt
 	 *
 	 * @spec openspec/specs/object-lifecycle/spec.md
 	 */
+	#[\Override]
 	public function record(ObjectRef $ref, array $previous): void {
 		$uuid = $ref->id;
 		if ($uuid === '') {
@@ -238,6 +241,7 @@ class AutoTransitionPass implements AutoTransitionPassInterface, SaveBoundaryInt
 	 *
 	 * @spec openspec/specs/object-lifecycle/spec.md
 	 */
+	#[\Override]
 	public function applyingAction(): ?string {
 		return $this->applying;
 	}//end applyingAction()
@@ -255,6 +259,7 @@ class AutoTransitionPass implements AutoTransitionPassInterface, SaveBoundaryInt
 	 *
 	 * @spec openspec/specs/object-lifecycle/spec.md
 	 */
+	#[\Override]
 	public function preferAutomatic(ObjectEntity $saved, array $applied): ObjectEntity {
 		return ($applied[(string)$saved->getUuid()] ?? $saved);
 	}//end preferAutomatic()
@@ -269,6 +274,7 @@ class AutoTransitionPass implements AutoTransitionPassInterface, SaveBoundaryInt
 	 *
 	 * @spec openspec/specs/object-lifecycle/spec.md
 	 */
+	#[\Override]
 	public function resumeLineage(string $uuid, CarriedLineage $lineage): void {
 		$flags = [];
 		foreach ($lineage->visited as $state) {

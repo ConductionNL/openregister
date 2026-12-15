@@ -63,6 +63,7 @@ class AgentTool extends AbstractTool implements ToolInterface {
 	 *
 	 * @spec openspec/specs/object-lifecycle/spec.md
 	 */
+	#[\Override]
 	public function getName(): string {
 		return 'Agent Management';
 	}//end getName()
@@ -74,6 +75,7 @@ class AgentTool extends AbstractTool implements ToolInterface {
 	 *
 	 * @spec openspec/specs/object-lifecycle/spec.md
 	 */
+	#[\Override]
 	public function getDescription(): string {
 		$desc = 'Manage AI agents: list, view, create, update, or delete agents ';
 		return $desc . 'with RBAC permissions and organisation boundaries.';
@@ -408,6 +410,7 @@ class AgentTool extends AbstractTool implements ToolInterface {
 	 * @SuppressWarnings(PHPMD.UnusedFormalParameter) ToolInterface::executeFunction() passes the user
 	 *     id; this tool runs as the request user.
 	 */
+	#[\Override]
 	public function executeFunction(string $functionName, array $parameters, ?string $userId = null): array {
 		return $this->invokeFunction(functionName: $functionName, parameters: $parameters);
 	}//end executeFunction()

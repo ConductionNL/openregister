@@ -135,6 +135,7 @@ class ExampleSetInstallCommand extends Command {
 	 *
 	 * @spec openspec/specs/example-sets/spec.md#requirement-an-install-proves-what-arrived-req-exs-006
 	 */
+	#[\Override]
 	protected function configure(): void {
 		$this->setName(name: 'openregister:example-set:install')
 			->setDescription(description: 'Install a story example set across every enabled app, for a demo or test instance')
@@ -154,6 +155,7 @@ class ExampleSetInstallCommand extends Command {
 	 *
 	 * @spec openspec/specs/example-sets/spec.md#requirement-an-install-proves-what-arrived-req-exs-006
 	 */
+	#[\Override]
 	protected function execute(InputInterface $input, OutputInterface $output): int {
 		try {
 			$plan = $this->catalogue->gather(set: trim((string) $input->getArgument('set')));

@@ -67,6 +67,7 @@ class CalendarObjectDeletedListener implements IEventListener {
 	 *
 	 * @SuppressWarnings(PHPMD.StaticAccess) `InboundCalendarObject` is built through its named constructors.
 	 */
+	#[\Override]
 	public function handle(Event $event): void {
 		if (($event instanceof CalendarObjectDeletedEvent || $event instanceof CalendarObjectMovedToTrashEvent) === false) {
 			return;

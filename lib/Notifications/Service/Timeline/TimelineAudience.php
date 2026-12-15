@@ -101,6 +101,7 @@ class TimelineAudience implements AudienceGroupCheckInterface {
 	 *
 	 * @spec openspec/specs/object-interactions/spec.md
 	 */
+	#[\Override]
 	public function mayReadGroups(array $audience): bool {
 		if ($audience === []) {
 			return true;

@@ -82,6 +82,7 @@ class ImportTrustConfigurationRegister extends AbstractRegisterImportStep {
 	 *
 	 * @return string The step name.
 	 */
+	#[\Override]
 	public function getName(): string {
 		return 'Import OpenRegister MDM trust-configuration register (source trust tiers for survivorship)';
 	}//end getName()

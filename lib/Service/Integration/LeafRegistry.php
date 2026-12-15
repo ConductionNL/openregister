@@ -546,6 +546,7 @@ class LeafRegistry implements LeafRegistryInterface, LeafClientBundlesInterface 
 	 *
 	 * @spec openspec/changes/app-leaf-provider-registration/specs/leaf-provider-registration/spec.md
 	 */
+	#[\Override]
 	public function getDescriptors(): array {
 		$this->ensureLoaded();
 		return array_values($this->descriptors);
@@ -558,6 +559,7 @@ class LeafRegistry implements LeafRegistryInterface, LeafClientBundlesInterface 
 	 *
 	 * @spec openspec/specs/integration-registry/spec.md#requirement-a-leafs-client-half-must-be-loaded-on-consuming-pages
 	 */
+	#[\Override]
 	public function renderSurfaceApps(): array {
 		$apps = [];
 		foreach ($this->getDescriptors() as $descriptor) {
@@ -581,6 +583,7 @@ class LeafRegistry implements LeafRegistryInterface, LeafClientBundlesInterface 
 	 *
 	 * @spec openspec/specs/integration-registry/spec.md#requirement-a-leafs-client-half-must-be-loaded-on-consuming-pages
 	 */
+	#[\Override]
 	public function hasLeafBundle(string $appId): bool {
 		return $this->leafBundle->existsFor(appId: $appId);
 	}//end hasLeafBundle()
@@ -613,6 +616,7 @@ class LeafRegistry implements LeafRegistryInterface, LeafClientBundlesInterface 
 	 *
 	 * @spec openspec/changes/app-leaf-provider-registration/specs/leaf-discovery-parity/spec.md
 	 */
+	#[\Override]
 	public function describeForCapabilities(): array {
 		$rows = [];
 		foreach ($this->getDescriptors() as $descriptor) {

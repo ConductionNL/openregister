@@ -72,6 +72,7 @@ class Version1Date20261114170000 extends TargetedMigrationStep {
 	 *
 	 * @spec openspec/changes/object-write-sub-500ms/tasks.md
 	 */
+	#[\Override]
 	protected function afterTargetedSchemaChange(IOutput $output, Closure $schemaClosure, array $options): void {
 		$provider = $this->connection->getDatabaseProvider();
 		if ($provider !== IDBConnection::PLATFORM_POSTGRES && $provider !== IDBConnection::PLATFORM_SQLITE) {

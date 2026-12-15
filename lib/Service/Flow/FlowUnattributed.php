@@ -118,6 +118,7 @@ class FlowUnattributed extends RuntimeException implements FlowUnattributedInter
 	 *
 	 * @spec openspec/specs/delegated-identity/spec.md
 	 */
+	#[\Override]
 	public function getFlowId(): string {
 		return $this->flowId;
 	}//end getFlowId()
@@ -129,6 +130,7 @@ class FlowUnattributed extends RuntimeException implements FlowUnattributedInter
 	 *
 	 * @spec openspec/specs/delegated-identity/spec.md
 	 */
+	#[\Override]
 	public function getTrigger(): string {
 		return $this->trigger;
 	}//end getTrigger()

@@ -84,6 +84,7 @@ class ObjectSlugBackfillService implements ObjectSlugBackfillServiceInterface {
 	 *
 	 * @spec openspec/specs/object-lifecycle/spec.md#requirement-occ-openregisterbackfill-slugs-must-fill-missing-slugs-idempotently-and-must-not-silently-change-duplicates
 	 */
+	#[\Override]
 	public function run(ObjectSlugBackfillRequest $request): array {
 		$this->assertManaged(schema: $request->schema);
 

@@ -133,6 +133,7 @@ class ProcessingLogService implements ProcessingReadLogInterface {
 	 *
 	 * @spec openspec/specs/avg-verwerkingsregister/spec.md
 	 */
+	#[\Override]
 	public function recordRead(ObjectEntity $object, ProcessingRead $read): void {
 		try {
 			$this->captureRead(object: $object, read: $read);
@@ -239,6 +240,7 @@ class ProcessingLogService implements ProcessingReadLogInterface {
 	 *
 	 * @spec openspec/specs/avg-verwerkingsregister/spec.md
 	 */
+	#[\Override]
 	public function recordReadList(array $objects, ProcessingRead $read): void {
 		try {
 			$this->captureReadList(objects: $objects, read: $read);
@@ -340,6 +342,7 @@ class ProcessingLogService implements ProcessingReadLogInterface {
 	 *
 	 * @spec openspec/specs/avg-verwerkingsregister/spec.md
 	 */
+	#[\Override]
 	public function flush(): int {
 		if ($this->buffer === []) {
 			return 0;

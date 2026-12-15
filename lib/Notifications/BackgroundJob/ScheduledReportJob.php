@@ -110,6 +110,7 @@ class ScheduledReportJob extends TimedJob {
 	 *
 	 * @spec openspec/specs/scheduled-report-jobs/spec.md
 	 */
+	#[\Override]
 	protected function run($argument): void {
 		$candidates = $this->enabledReports();
 		if ($candidates === null) {

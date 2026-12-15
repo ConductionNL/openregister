@@ -101,6 +101,7 @@ class FlowTriggerListener implements IEventListener {
 	 *
 	 * @spec openspec/specs/flow-triggers/spec.md
 	 */
+	#[\Override]
 	public function handle(Event $event): void {
 		// A plan item reaching a terminal state (flow-cmmn-case-semantics)
 		// fires its catalog trigger against the ANCHORING object — the same

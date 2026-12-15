@@ -147,6 +147,7 @@ class ConfigurationBinding extends Entity implements JsonSerializable {
 	 *
 	 * @return array<string, mixed> The serialised binding.
 	 */
+	#[\Override]
 	public function jsonSerialize(): array {
 		return (new TypedFieldsJson())->serialise(fieldTypes: $this->getFieldTypes(), values: get_object_vars($this));
 

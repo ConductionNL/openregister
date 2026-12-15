@@ -66,6 +66,7 @@ class ScopeAudit implements ScopeAuditInterface {
 	 *
 	 * @spec openspec/specs/rbac-scopes/spec.md
 	 */
+	#[\Override]
 	public function rows(array $registers, array $schemas): array {
 		$rows = [];
 		foreach ($registers as $register) {

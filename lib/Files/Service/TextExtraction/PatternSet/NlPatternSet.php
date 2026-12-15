@@ -108,6 +108,7 @@ class NlPatternSet implements JurisdictionPatternSet {
 	 *
 	 * @spec openspec/changes/archive/2026-12-05-detection-dutch-licence-plates/tasks.md#task-2.2
 	 */
+	#[\Override]
 	public function getCode(): string {
 		return 'nl';
 	}//end getCode()
@@ -121,6 +122,7 @@ class NlPatternSet implements JurisdictionPatternSet {
 	 *
 	 * @spec openspec/changes/archive/2026-12-05-detection-dutch-licence-plates/tasks.md#task-2.2
 	 */
+	#[\Override]
 	public function detect(string $text): array {
 		$bsns = $this->detectBsns(text: $text);
 

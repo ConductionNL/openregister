@@ -94,6 +94,7 @@ class TranslationProjectionListener implements IEventListener {
 	 *
 	 * @spec openspec/specs/event-driven-architecture/spec.md
 	 */
+	#[\Override]
 	public function handle(Event $event): void {
 		if ($event instanceof ObjectDeletedEvent) {
 			// Delete-time purge stays inline: bounded sidecar DELETE and

@@ -88,6 +88,7 @@ class TaskFormCompletion implements TaskFormCompletionInterface {
 	 *
 	 * @spec openspec/specs/flow-task-forms/spec.md#requirement-a-completion-payload-is-validated-by-the-lifecycle-input-allowlist-and-by-nothing-else
 	 */
+	#[\Override]
 	public function complete(FormCompletionRequest $request, ?string $actor): Task {
 		// The task verb's authorization FIRST, fail-closed and audited on
 		// denial, before a single byte reaches the subject object.

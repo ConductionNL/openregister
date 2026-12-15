@@ -74,6 +74,7 @@ class SaveWarningsMiddleware extends Middleware {
 	 * @spec openspec/changes/rules-compose-read-transitions-and-time/specs/object-lifecycle/spec.md
 	 * @SuppressWarnings(PHPMD.UnusedFormalParameter) The signature is fixed by OCP Middleware::afterController().
 	 */
+	#[\Override]
 	public function afterController($controller, $methodName, Response $response): Response {
 		$warnings = $this->warnings->drain();
 		if ($warnings === [] || $response->getStatus() >= 300) {

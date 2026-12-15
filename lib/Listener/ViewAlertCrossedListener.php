@@ -112,6 +112,7 @@ class ViewAlertCrossedListener implements IEventListener {
 	 *
 	 * @spec openspec/specs/saved-search-views/spec.md#requirement-a-view-alert-fires-once-per-crossing-and-re-arms
 	 */
+	#[\Override]
 	public function handle(Event $event): void {
 		if ($event instanceof ViewAlertCrossedEvent === false) {
 			return;

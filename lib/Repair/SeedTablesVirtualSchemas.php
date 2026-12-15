@@ -70,6 +70,7 @@ class SeedTablesVirtualSchemas implements IRepairStep {
 	 *
 	 * @spec openspec/specs/tables-virtual-register/spec.md
 	 */
+	#[\Override]
 	public function getName(): string {
 		return 'Seed OpenRegister Tables virtual schemas (one per Nextcloud Tables table)';
 	}//end getName()
@@ -83,6 +84,7 @@ class SeedTablesVirtualSchemas implements IRepairStep {
 	 *
 	 * @spec openspec/specs/tables-virtual-register/spec.md
 	 */
+	#[\Override]
 	public function run(IOutput $output): void {
 		try {
 			if ($this->reader->isAvailable() === false) {

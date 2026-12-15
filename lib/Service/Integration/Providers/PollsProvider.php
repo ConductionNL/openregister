@@ -88,18 +88,22 @@ class PollsProvider extends AbstractIntegrationProvider {
 		$this->l10n = $platform->l10n;
 	}//end __construct()
 
+	#[\Override]
 	public function getId(): string {
 		return 'polls';
 	}//end getId()
 
+	#[\Override]
 	public function getLabel(): string {
 		return $this->l10n->t('Polls');
 	}//end getLabel()
 
+	#[\Override]
 	public function getIcon(): string {
 		return 'Poll';
 	}//end getIcon()
 
+	#[\Override]
 	public function getGroup(): ?string {
 		return 'workflow';
 	}//end getGroup()
@@ -290,6 +294,7 @@ class PollsProvider extends AbstractIntegrationProvider {
 	 * @spec exclude Static enabled/disabled descriptor echoing IAppManager::isInstalled — no standalone health
 	 *              behaviour; the health/OCS contract is owned by pluggable-integration-registry task-2.
 	 */
+	#[\Override]
 	public function health(): array {
 		return $this->installedHealth(available: $this->appManager->isInstalled(self::REQUIRED_APP) === true, missing: 'NC Polls app is not installed');
 	}//end health()

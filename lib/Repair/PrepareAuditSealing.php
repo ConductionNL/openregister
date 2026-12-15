@@ -67,6 +67,7 @@ class PrepareAuditSealing implements IRepairStep {
 	 *
 	 * @spec openspec/specs/audit-hash-chain/spec.md
 	 */
+	#[\Override]
 	public function getName(): string {
 		return 'Add the unsealed audit row index and record the audit seal cutover when they are missing';
 	}//end getName()
@@ -80,6 +81,7 @@ class PrepareAuditSealing implements IRepairStep {
 	 *
 	 * @spec openspec/specs/audit-hash-chain/spec.md
 	 */
+	#[\Override]
 	public function run(IOutput $output): void {
 		$noSchema = static fn () => null;
 		foreach (['the unsealed audit row index' => $this->unsealedIndex, 'the audit seal cutover' => $this->cutover] as $what => $step) {

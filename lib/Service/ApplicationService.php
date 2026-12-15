@@ -119,6 +119,7 @@ class ApplicationService implements ApplicationServiceInterface {
 	 *
 	 * @spec exclude Facade plumbing: thin delegation to ApplicationMapperInterface::find, no standalone behavioral contract.
 	 */
+	#[\Override]
 	public function find(int $id): Application {
 		// Delegate to mapper to find application by ID.
 		return $this->applicationMapper->find($id);
@@ -138,6 +139,7 @@ class ApplicationService implements ApplicationServiceInterface {
 	 *
 	 * @spec exclude Facade plumbing: log + delegate to ApplicationMapperInterface::createFromArray, no standalone behavioral contract.
 	 */
+	#[\Override]
 	public function create(array $data): Application {
 		// Log creation attempt.
 		$this->logger->info(
@@ -183,6 +185,7 @@ class ApplicationService implements ApplicationServiceInterface {
 	 *
 	 * @spec exclude Facade plumbing: log + delegate to ApplicationMapperInterface::updateFromArray, no standalone behavioral contract.
 	 */
+	#[\Override]
 	public function update(int $id, array $data): Application {
 		// Log update attempt with ID.
 		$this->logger->info(
@@ -227,6 +230,7 @@ class ApplicationService implements ApplicationServiceInterface {
 	 *
 	 * @spec exclude Facade plumbing: find-then-delete delegation to ApplicationMapperInterface, no standalone behavioral contract.
 	 */
+	#[\Override]
 	public function delete(int $id): void {
 		// Log deletion attempt.
 		$this->logger->info(

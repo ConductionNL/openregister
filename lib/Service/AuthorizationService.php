@@ -337,6 +337,7 @@ class AuthorizationService implements ConsumerCredentialCheckInterface {
 	 *
 	 * @spec openspec/changes/authorization-service-public-hardened/specs/auth-system/spec.md
 	 */
+	#[\Override]
 	public function authorizeJwt(string $authorization, ?ConsumerSource $consumers=null): void {
 		$this->resolvedConsumer = null;
 		$token = substr(string: $authorization, offset: strlen(string: 'Bearer '));
@@ -628,6 +629,7 @@ class AuthorizationService implements ConsumerCredentialCheckInterface {
 	 *
 	 * @orphan-auth exclude cross-app entry point; caller is integriq's endpoint runtime (gate 23 gap 2)
 	 */
+	#[\Override]
 	public function authorizeApiKey(string $header, array $keys, ?ConsumerSource $consumers=null): void {
 		$this->resolvedConsumer = null;
 		if ($header !== '' && $this->actAsEndpointKeyUser(header: $header, keys: $keys) === true) {

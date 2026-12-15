@@ -46,6 +46,7 @@ class UriType extends FormattedStringType {
 	 *
 	 * @return string The noun.
 	 */
+	#[\Override]
 	protected function formatNoun(): string {
 		return 'URI';
 	}//end formatNoun()
@@ -57,6 +58,7 @@ class UriType extends FormattedStringType {
 	 *
 	 * @return bool True when it is.
 	 */
+	#[\Override]
 	protected function isWellFormed(string $value): bool {
 		return filter_var($value, FILTER_VALIDATE_URL) !== false;
 	}//end isWellFormed()

@@ -72,6 +72,7 @@ class UnreadCountCalculator implements UnreadCountsInterface {
 	 *
 	 * @spec openspec/specs/object-read-state/spec.md#requirement-unread-is-a-filter-and-a-badge-resolved-in-the-query-req-ors-002
 	 */
+	#[\Override]
 	public function countsFor(ObjectEntity $object, ?ObjectReadState $state): array {
 		$counts = [];
 		foreach ($this->evaluator->subResources(object: $object) as $name => $descriptor) {

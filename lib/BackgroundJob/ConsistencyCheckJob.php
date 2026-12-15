@@ -82,6 +82,7 @@ class ConsistencyCheckJob extends RecordedQueuedJob {
 	 * @SuppressWarnings(PHPMD.UnusedFormalParameter) The recorded-job base declares the job argument;
 	 *     this job takes none.
 	 */
+	#[\Override]
 	protected function runRecorded(mixed $argument): void {
 		$findings = $this->check->check();
 		$findings['ranAt'] = (new DateTime())->format(DateTime::ATOM);

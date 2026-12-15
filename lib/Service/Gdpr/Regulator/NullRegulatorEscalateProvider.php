@@ -53,6 +53,7 @@ final class NullRegulatorEscalateProvider implements RegulatorEscalateProvider {
 	 *
 	 * @spec openspec/specs/dsar-regulator-escalate-seam/spec.md
 	 */
+	#[\Override]
 	public function getProviderId(): string {
 		return self::PROVIDER_ID;
 	}//end getProviderId()
@@ -76,6 +77,7 @@ final class NullRegulatorEscalateProvider implements RegulatorEscalateProvider {
 	 * @SuppressWarnings(PHPMD.UnusedFormalParameter) RegulatorEscalateProvider::escalate() declares
 	 *     both; the null provider answers without reading them.
 	 */
+	#[\Override]
 	public function escalate(string $caseUuid, array $case): RegulatorEscalateResult {
 		return RegulatorEscalateResult::refused(
 			providerId: self::PROVIDER_ID,

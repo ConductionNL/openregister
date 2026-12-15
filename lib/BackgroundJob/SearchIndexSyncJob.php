@@ -109,6 +109,7 @@ class SearchIndexSyncJob extends TimedJob {
 	 * @return void
 	 * @SuppressWarnings(PHPMD.UnusedFormalParameter) The signature is fixed by OCP TimedJob::run(); this job takes no argument.
 	 */
+	#[\Override]
 	protected function run($argument): void {
 		if ($this->state->enabled() === false || $this->store->supported() === false) {
 			return;

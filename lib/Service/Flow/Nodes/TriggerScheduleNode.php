@@ -75,6 +75,7 @@ class TriggerScheduleNode extends TriggerNodeBase implements TriggerScheduleNode
 	 *
 	 * @spec openspec/specs/flow-engine/spec.md#requirement-a-trigger-is-a-node-and-a-flow-may-carry-several
 	 */
+	#[\Override]
 	public function getId(): string {
 		return 'openregister.trigger-schedule';
 	}//end getId()
@@ -86,6 +87,7 @@ class TriggerScheduleNode extends TriggerNodeBase implements TriggerScheduleNode
 	 *
 	 * @spec openspec/specs/flow-engine/spec.md#requirement-a-trigger-is-a-node-and-a-flow-may-carry-several
 	 */
+	#[\Override]
 	public function getDisplayName(): string {
 		return $this->l10n->t('On a schedule');
 	}//end getDisplayName()
@@ -97,6 +99,7 @@ class TriggerScheduleNode extends TriggerNodeBase implements TriggerScheduleNode
 	 *
 	 * @spec openspec/specs/flow-engine/spec.md#requirement-a-trigger-is-a-node-and-a-flow-may-carry-several
 	 */
+	#[\Override]
 	public function getDescription(): string {
 		return $this->l10n->t('Start the flow on a cron schedule. The run begins with no object — the first node has to fetch what it works on.');
 	}//end getDescription()
@@ -108,6 +111,7 @@ class TriggerScheduleNode extends TriggerNodeBase implements TriggerScheduleNode
 	 *
 	 * @spec openspec/specs/flow-engine/spec.md#requirement-a-trigger-is-a-node-and-a-flow-may-carry-several
 	 */
+	#[\Override]
 	public function getIcon(): string {
 		return $this->urls->imagePath('core', 'actions/history.svg');
 	}//end getIcon()
@@ -119,6 +123,7 @@ class TriggerScheduleNode extends TriggerNodeBase implements TriggerScheduleNode
 	 *
 	 * @spec openspec/specs/flow-engine/spec.md#requirement-a-trigger-is-a-node-and-a-flow-may-carry-several
 	 */
+	#[\Override]
 	public function configKeys(): array {
 		return ['cron', 'runAs', self::CONFIG_TIMEZONE];
 	}//end configKeys()
@@ -130,6 +135,7 @@ class TriggerScheduleNode extends TriggerNodeBase implements TriggerScheduleNode
 	 *
 	 * @spec openspec/specs/flow-engine/spec.md#requirement-a-node-type-declares-its-own-form-and-its-own-run-log-actions
 	 */
+	#[\Override]
 	public function configForm(): array {
 		return [$this->cronField(), $this->runAsField(), $this->timezoneField()];
 	}//end configForm()
@@ -205,6 +211,7 @@ class TriggerScheduleNode extends TriggerNodeBase implements TriggerScheduleNode
 	 *
 	 * @spec openspec/specs/flow-engine/spec.md#requirement-a-trigger-is-a-node-and-a-flow-may-carry-several
 	 */
+	#[\Override]
 	public function validateConfig(array $config): void {
 		$this->validateSchedule(config: $config);
 		$this->validateActingIdentity(config: $config);
@@ -231,6 +238,7 @@ class TriggerScheduleNode extends TriggerNodeBase implements TriggerScheduleNode
 	 *
 	 * @spec openspec/specs/flow-engine/spec.md
 	 */
+	#[\Override]
 	public function validateConfigWhileDisabled(array $config): void {
 		$this->validateSchedule(config: $config);
 

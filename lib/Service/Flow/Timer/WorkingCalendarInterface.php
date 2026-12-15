@@ -59,6 +59,7 @@ interface WorkingCalendarInterface extends BusinessCalendarInterface {
 	 *
 	 * @spec openspec/specs/flow-business-timers/spec.md
 	 */
+	#[\Override]
 	public function getTimezone(): string;
 
 	/**

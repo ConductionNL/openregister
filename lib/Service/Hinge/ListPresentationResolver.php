@@ -75,6 +75,7 @@ class ListPresentationResolver implements ListPresentationResolverInterface {
 	 *
 	 * @spec openspec/specs/linked-entity-types/spec.md
 	 */
+	#[\Override]
 	public function resolve(Schema $schema): array {
 		$declaration = $schema->getListPresentation();
 		$properties = $schema->getProperties();

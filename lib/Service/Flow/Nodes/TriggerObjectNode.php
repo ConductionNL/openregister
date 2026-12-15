@@ -93,6 +93,7 @@ class TriggerObjectNode extends TriggerNodeBase implements TriggerObjectNodeInte
 	 *
 	 * @spec openspec/specs/flow-engine/spec.md#requirement-a-trigger-is-a-node-and-a-flow-may-carry-several
 	 */
+	#[\Override]
 	public function getId(): string {
 		return 'openregister.trigger-object';
 	}//end getId()
@@ -104,6 +105,7 @@ class TriggerObjectNode extends TriggerNodeBase implements TriggerObjectNodeInte
 	 *
 	 * @spec openspec/specs/flow-engine/spec.md#requirement-a-trigger-is-a-node-and-a-flow-may-carry-several
 	 */
+	#[\Override]
 	public function getDisplayName(): string {
 		return $this->l10n->t('When an object changes');
 	}//end getDisplayName()
@@ -115,6 +117,7 @@ class TriggerObjectNode extends TriggerNodeBase implements TriggerObjectNodeInte
 	 *
 	 * @spec openspec/specs/flow-engine/spec.md#requirement-a-trigger-is-a-node-and-a-flow-may-carry-several
 	 */
+	#[\Override]
 	public function getDescription(): string {
 		return $this->l10n->t(
 			'Start the flow when one kind of object is created, updated or deleted. '
@@ -130,6 +133,7 @@ class TriggerObjectNode extends TriggerNodeBase implements TriggerObjectNodeInte
 	 *
 	 * @spec openspec/specs/flow-engine/spec.md#requirement-a-trigger-is-a-node-and-a-flow-may-carry-several
 	 */
+	#[\Override]
 	public function getIcon(): string {
 		return $this->urls->imagePath('core', 'actions/play.svg');
 	}//end getIcon()
@@ -145,6 +149,7 @@ class TriggerObjectNode extends TriggerNodeBase implements TriggerObjectNodeInte
 	 * @spec openspec/specs/flow-engine/spec.md#requirement-a-trigger-is-a-node-and-a-flow-may-carry-several
 	 * @spec openspec/specs/flow-engine/spec.md
 	 */
+	#[\Override]
 	public function configKeys(): array {
 		return ['event', 'register', 'schema', 'scope', 'transition', 'changedFields'];
 	}//end configKeys()
@@ -157,6 +162,7 @@ class TriggerObjectNode extends TriggerNodeBase implements TriggerObjectNodeInte
 	 * @spec openspec/specs/flow-engine/spec.md#requirement-a-node-type-declares-its-own-form-and-its-own-run-log-actions
 	 * @spec openspec/changes/archive/2026-11-30-server-hands-out-versioned-paths/tasks.md
 	 */
+	#[\Override]
 	public function configForm(): array {
 		// `scope` ({ property, value }) is a keyed structure the field vocabulary
 		// cannot describe; it stays in the JSON pane, and the help below says so.
@@ -243,6 +249,7 @@ class TriggerObjectNode extends TriggerNodeBase implements TriggerObjectNodeInte
 	 * @spec openspec/specs/flow-engine/spec.md#requirement-a-trigger-is-a-node-and-a-flow-may-carry-several
 	 * @spec openspec/specs/flow-engine/spec.md
 	 */
+	#[\Override]
 	public function validateConfig(array $config): void {
 		$this->assertEvent(event: trim((string)($config['event'] ?? '')));
 

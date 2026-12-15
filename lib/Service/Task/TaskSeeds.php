@@ -76,6 +76,7 @@ class TaskSeeds implements TaskSeedInterface {
 	 *
 	 * @spec openspec/specs/example-sets/spec.md#requirement-a-fragment-may-put-tasks-on-its-objects
 	 */
+	#[\Override]
 	public function seed(array $row): TaskInterface {
 		$task = $this->tasks->importTask(
 			import: new TaskImport(
@@ -119,6 +120,7 @@ class TaskSeeds implements TaskSeedInterface {
 	 *
 	 * @spec openspec/specs/example-sets/spec.md#requirement-a-fragment-may-put-tasks-on-its-objects
 	 */
+	#[\Override]
 	public function find(string $uuid): ?TaskInterface {
 		try {
 			return $this->mapper->findByUuid($uuid);
@@ -138,6 +140,7 @@ class TaskSeeds implements TaskSeedInterface {
 	 *
 	 * @spec openspec/specs/example-sets/spec.md
 	 */
+	#[\Override]
 	public function recordClaim(string $taskUuid, string $actor, ?DateTimeInterface $claimedAt = null): void {
 		$task  = $this->mapper->findByUuid($taskUuid);
 		$entry = new TaskAudit();
@@ -162,6 +165,7 @@ class TaskSeeds implements TaskSeedInterface {
 	 *
 	 * @spec openspec/specs/example-sets/spec.md#requirement-remove-deletes-the-tasks-a-set-wrote
 	 */
+	#[\Override]
 	public function unseed(string $uuid): bool {
 		try {
 			$task = $this->mapper->findByUuid($uuid);
@@ -214,6 +218,7 @@ class TaskSeeds implements TaskSeedInterface {
 	 *
 	 * @spec openspec/specs/example-sets/spec.md#requirement-a-fragment-may-put-tasks-on-its-objects
 	 */
+	#[\Override]
 	public function keyHolder(string $key): ?string {
 		try {
 			$held = $this->mapper->findByKey($key);
@@ -237,6 +242,7 @@ class TaskSeeds implements TaskSeedInterface {
 	 *
 	 * @spec openspec/specs/example-sets/spec.md#requirement-a-fragment-may-put-tasks-on-its-objects
 	 */
+	#[\Override]
 	public function stateRefusal(string $state): string {
 		try {
 			TaskState::normalise(value: $state);

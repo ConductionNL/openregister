@@ -121,6 +121,7 @@ class PruneRetiredSchemasCommand extends Command {
 	 *
 	 * @spec openspec/specs/schema-import/spec.md#requirement-a-schema-retired-from-a-descriptor-must-be-removable-from-the-instance
 	 */
+	#[\Override]
 	protected function configure(): void {
 		$this->setName(name: 'openregister:schemas:prune-retired')
 			->setDescription(
@@ -142,6 +143,7 @@ class PruneRetiredSchemasCommand extends Command {
 	 *
 	 * @spec openspec/specs/schema-import/spec.md#requirement-a-schema-retired-from-a-descriptor-must-be-removable-from-the-instance
 	 */
+	#[\Override]
 	protected function execute(InputInterface $input, OutputInterface $output): int {
 		$run = $this->startRun(input: $input, output: $output);
 		if ($run === null) {

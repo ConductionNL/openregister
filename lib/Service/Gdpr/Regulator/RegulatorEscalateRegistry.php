@@ -93,6 +93,7 @@ class RegulatorEscalateRegistry implements RegulatorEscalateRegistryInterface {
 	 *
 	 * @spec openspec/specs/dsar-regulator-escalate-seam/spec.md
 	 */
+	#[\Override]
 	public function listIds(): array {
 		return $this->providers->ids();
 	}//end listIds()
@@ -127,6 +128,7 @@ class RegulatorEscalateRegistry implements RegulatorEscalateRegistryInterface {
 	 *
 	 * @spec openspec/specs/dsar-regulator-escalate-seam/spec.md
 	 */
+	#[\Override]
 	public function resolve(?string $selectorId): RegulatorEscalateProvider {
 		return $this->providers->resolve(
 			selectorId: $selectorId,

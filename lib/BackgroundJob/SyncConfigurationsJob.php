@@ -120,6 +120,7 @@ class SyncConfigurationsJob extends TimedJob {
 	 *
 	 * @spec openspec/specs/faceting-configuration/spec.md
 	 */
+	#[\Override]
 	protected function run($argument): void {
 		$this->logInfo(message: 'Starting configuration sync job');
 

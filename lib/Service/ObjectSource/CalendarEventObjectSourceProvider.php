@@ -105,6 +105,7 @@ class CalendarEventObjectSourceProvider implements ObjectSourceProvider {
 	 *
 	 * @spec openspec/changes/virtual-schema-semantic-providers/tasks.md#task-5.1
 	 */
+	#[\Override]
 	public function getId(): string {
 		return 'calendar-event-source';
 	}//end getId()
@@ -121,6 +122,7 @@ class CalendarEventObjectSourceProvider implements ObjectSourceProvider {
 	 *
 	 * @spec openspec/changes/virtual-schema-semantic-providers/tasks.md#task-5.1
 	 */
+	#[\Override]
 	public function find(SourcedTable $source, string $id): ?ObjectEntity {
 		return $this->findEvent(binding: $source->binding(), id: $id);
 	}//end find()
@@ -158,6 +160,7 @@ class CalendarEventObjectSourceProvider implements ObjectSourceProvider {
 	 *
 	 * @spec openspec/changes/virtual-schema-semantic-providers/tasks.md#task-5.1
 	 */
+	#[\Override]
 	public function findAll(SourcedTable $source, array $query = []): array {
 		return $this->listEvents(binding: $source->binding(), query: $query);
 	}//end findAll()

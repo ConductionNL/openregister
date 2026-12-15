@@ -98,6 +98,7 @@ class RetentionSweepService implements RetentionSweepInterface {
 	 *
 	 * @spec openspec/specs/dsar-retention-sweep/spec.md
 	 */
+	#[\Override]
 	public function runSweep(bool $dryRun = false): array {
 		$run = new RetentionSweepRun(now: $this->sources->time->getTime(), dryRun: $dryRun);
 		$run->summary = $this->openSummary(dryRun: $dryRun);

@@ -105,6 +105,7 @@ final class XlsxSanitizer implements MetadataMaskingSanitizerInterface {
 	 *
 	 * @spec openspec/specs/redaction-output-guarantee/spec.md#requirement-spreadsheets-and-slides-are-sanitised-like-documents-req-rrs-003
 	 */
+	#[\Override]
 	public function supports(string $mimeType): bool {
 		return $mimeType === self::MIME;
 	}//end supports()
@@ -119,6 +120,7 @@ final class XlsxSanitizer implements MetadataMaskingSanitizerInterface {
 	 *
 	 * @spec openspec/specs/redaction-output-guarantee/spec.md#requirement-spreadsheets-and-slides-are-sanitised-like-documents-req-rrs-003
 	 */
+	#[\Override]
 	public function sanitize(string $sourcePath, string $destPath): SanitizationReport {
 		return $this->sanitizeMasked(sourcePath: $sourcePath, destPath: $destPath, mask: MetadataMask::none());
 	}//end sanitize()
@@ -134,6 +136,7 @@ final class XlsxSanitizer implements MetadataMaskingSanitizerInterface {
 	 *
 	 * @spec openspec/specs/redaction-output-guarantee/spec.md#requirement-a-value-inside-a-metadata-field-is-masked-and-unmaskable-fields-are-named-req-rrs-004
 	 */
+	#[\Override]
 	public function sanitizeMasked(string $sourcePath, string $destPath, MetadataMask $mask): SanitizationReport {
 		$package = $this->reader->read(path: $sourcePath);
 		$counts  = ['sheets' => $this->removeHiddenSheets(package: $package)];
