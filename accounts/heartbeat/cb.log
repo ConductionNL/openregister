@@ -1562,3 +1562,4 @@
 2026-12-15T23:38:51Z cb-2 start
 2026-12-15T23:39:19Z cb-2 end main-green-planninq skipped (repo outside session scope)
 2026-12-15T23:39:33Z cb-2 end build-openregister no-change
+2026-12-15T23:39:54Z cb-2 end cov-pw-openregister-3 no-change (candidates API-phrased)
