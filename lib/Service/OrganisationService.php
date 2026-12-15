@@ -35,6 +35,7 @@ use OCA\OpenRegister\Service\Organisation\OrganisationPlatformServices;
 use OCA\OpenRegister\Service\Organisation\OrganisationUserServices;
 use OCA\OpenRegister\Service\Rbac\OrganisationSpecialRightsInterface;
 use OCP\AppFramework\Db\DoesNotExistException;
+use OCP\IGroup;
 use OCP\IUser;
 use RuntimeException;
 use Symfony\Component\Uid\Uuid;
@@ -1526,12 +1527,8 @@ class OrganisationService implements OrganisationServiceInterface, DefaultOrgani
 	 * @psalm-return array<string>
 	 */
 	private function getAdminGroupUsers(): array {
-		$adminGroup = $this->users->groupManager->get('admin');
+		$adminGroup = $this->adminGroup();
 		if ($adminGroup === null) {
-			$this->platform->logger->warning(
-				message: '[OrganisationService] Admin group not found',
-				context: ['file' => __FILE__, 'line' => __LINE__]
-			);
 			return [];
 		}
 
@@ -1542,6 +1539,23 @@ class OrganisationService implements OrganisationServiceInterface, DefaultOrgani
 			$adminGroup->getUsers()
 		);
 	}//end getAdminGroupUsers()
+
+	/**
+	 * The admin group, or null (logged as a warning) when the instance has none.
+	 *
+	 * @return IGroup|null The admin group.
+	 */
+	private function adminGroup(): ?IGroup {
+		$adminGroup = $this->users->groupManager->get('admin');
+		if ($adminGroup === null) {
+			$this->platform->logger->warning(
+				message: '[OrganisationService] Admin group not found',
+				context: ['file' => __FILE__, 'line' => __LINE__]
+			);
+		}
+
+		return $adminGroup;
+	}//end adminGroup()
 
 	/**
 	 * Add all admin group users to an organisation
@@ -1556,8 +1570,21 @@ class OrganisationService implements OrganisationServiceInterface, DefaultOrgani
 			$organisation->addUser($adminUserId);
 		}
 
-		$isDefaultOrg = $this->forgetDefaultCacheWhenDefault(organisation: $organisation);
+		$this->forgetDefaultCacheAndLogAdmins(organisation: $organisation, adminUsers: $adminUsers);
 
+		return $organisation;
+	}//end addAdminUsersToOrganisation()
+
+	/**
+	 * Clear the default organisation cache when this is the default, and log the admins added.
+	 *
+	 * @param Organisation $organisation The organisation the admins joined.
+	 * @param string[]     $adminUsers   The admin user ids added.
+	 *
+	 * @return void
+	 */
+	private function forgetDefaultCacheAndLogAdmins(Organisation $organisation, array $adminUsers): void {
+		$isDefaultOrg = $this->forgetDefaultCacheWhenDefault(organisation: $organisation);
 		$this->platform->logger->info(
 			message: '[OrganisationService] Added admin users to organisation',
 			context: ['file' => __FILE__, 'line' => __LINE__] + self::organisationFields(organisation: $organisation) + [
@@ -1566,9 +1593,7 @@ class OrganisationService implements OrganisationServiceInterface, DefaultOrgani
 				'clearedCache' => $isDefaultOrg,
 			]
 		);
-
-		return $organisation;
-	}//end addAdminUsersToOrganisation()
+	}//end forgetDefaultCacheAndLogAdmins()
 
 	/**
 	 * Clear the default organisation cache when the given organisation is the configured default.
