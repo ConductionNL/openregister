@@ -1,1 +1,1 @@
-[merged 17:40Z] 2026-12-15T17:17:29Z cc-7 recheck: .github#1064 still open, waits on Ruben's merge
+2026-12-15T18:13:25Z waits on first post-merge main runs (.github#1064 merged 17:40Z): dossiq 49607150895 / shillinq 49605294132 E2E job; then read upload errors gone and touch done
