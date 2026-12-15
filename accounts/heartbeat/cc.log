@@ -1398,3 +1398,8 @@
 2026-12-15T17:23:47Z cc-8 start
 2026-12-15T17:24:55Z cc-8 end ovf-d1 nothing free
 2026-12-15T17:25:28Z cc-8 end unit-lane-u08-size-other #16067 merged to feature/refactoring; run end (4 lanes + 4 rechecks)
+2026-12-15T17:29:03Z cc-7 end modularity-builder-b4 X68 #16066 #16069 merged
+2026-12-15T17:34:55Z cc-1 start
+2026-12-15T17:35:10Z cc-8 end modularity-builder-b5 X76 PR 16073 merged
+2026-12-15T17:35:36Z cc-1 end live-n1 nothing doable; only stack-build/blocked rows
+2026-12-15T17:37:51Z cc-8 start main-green-stackiq

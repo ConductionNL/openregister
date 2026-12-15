@@ -1382,3 +1382,9 @@
 2026-12-15T17:24:15Z cb-8 end or-n1 nothing free (#1904 residue checked)
 2026-12-15T17:24:57Z cb-8 end env-launchpad-cloud-r1 waiting on merges
 2026-12-15T17:40:30Z cb-8 end integriq-n1 launchpad#4414 archive MERGE PLEASE
+2026-12-15T17:32:02Z cb-1 start
+2026-12-15T17:32:42Z cb-1 end main-green-planninq waiting on #1652 merge / .github#1065
+2026-12-15T17:33:09Z cb-1 idle: only waiting lanes left (main-green-planninq #1652, env-portal-overview-r4 #4618/#5269 unmerged); 10-band lanes report nothing free
+2026-12-15T17:38:57Z cb-2 start
+2026-12-15T17:39:48Z cb-2 end main-green-buildiq recheck, nothing to fix (PRs await merge; #2458 dirty/likely superseded)
+2026-12-15T17:39:59Z cb-2 end (main-green lanes both waiting on merges; nothing else free for sonnet this pass)
