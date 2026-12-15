@@ -1,1 +1,1 @@
-2026-12-15T20:52:06Z cc-8 no PR: picker's frontend picks are stale-baseline (already fixed on feature/refactoring); 0 frontend units >15 lines remain, see COORDINATOR-QUEUE
+2026-12-15T22:52:46Z cb-8 PR 16201 merged to feature/refactoring: last 3 frontend units above McCabe 5 (exportSelection, handleConflictsResolved, preloadDashboardWidgets); js/vue size and complexity shares now 0.00%, only js/vue interfacing (3+ params) left
