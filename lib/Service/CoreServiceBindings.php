@@ -236,7 +236,7 @@ use OCA\OpenRegister\Service\Rbac\DerivedGrantStoreInterface;
 use OCA\OpenRegister\Service\Rbac\ExplicitReveal;
 use OCA\OpenRegister\Service\Rbac\ExplicitRevealInterface;
 use OCA\OpenRegister\Service\Rbac\ExplicitRevealTrailMasker;
-use OCA\OpenRegister\Service\Rbac\ExplicitRevealTrailMaskerInterface;
+use OCA\OpenRegister\Kernel\Contracts\Core\ExplicitRevealTrailMaskerInterface;
 use OCA\OpenRegister\Service\Rbac\ExternalGrantLapseNotifier;
 use OCA\OpenRegister\Service\Rbac\ExternalGrantLapseNotifierInterface;
 use OCA\OpenRegister\Service\Rbac\GrantChangeAuditor;
@@ -604,6 +604,7 @@ final class CoreServiceBindings {
 		DerivedGrantStoreInterface::class => DerivedGrantStore::class,
 		ExplicitRevealInterface::class => ExplicitReveal::class,
 		ExplicitRevealTrailMaskerInterface::class => ExplicitRevealTrailMasker::class,
+		\OCA\OpenRegister\Kernel\Contracts\Core\AuditExportFormatterInterface::class => \OCA\OpenRegister\Service\LogExportFormatter::class,
 		ExternalGrantLapseNotifierInterface::class => ExternalGrantLapseNotifier::class,
 		GrantChangeAuditorInterface::class => GrantChangeAuditor::class,
 		MatrixRowKeys::class => MatrixRowWhere::class,
