@@ -183,3 +183,4 @@ cloud/v09-small-units 1 1 2026-11-10
   - cloud/t20-store
   - cloud/v11-derived-groups
   - cloud/v11-lapse-window
+- 2026-12-15T15:11:20Z cc-6 branch-triage-or: re-checked, still blocked on remote branch deletion (see DELETE-PENDING.txt); no new decisions possible without delete rights. Lease released.
