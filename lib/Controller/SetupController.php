@@ -302,7 +302,12 @@ class SetupController extends Controller {
 		$dryRun = filter_var($this->request->getParam('dryRun', false), FILTER_VALIDATE_BOOLEAN);
 		$adopt  = array_values(array_map('strval', array_filter((array) $this->request->getParam('adopt', []), 'is_scalar')));
 
-		return $this->runExampleSets(action: ($dryRun === true ? 'check' : 'install'), adopt: $adopt);
+		$action = 'install';
+		if ($dryRun === true) {
+			$action = 'check';
+		}
+
+		return $this->runExampleSets(action: $action, adopt: $adopt);
 
 	}//end loadExampleSet()
 
@@ -330,8 +335,14 @@ class SetupController extends Controller {
 		$messages = [];
 		$runs     = [];
 		$code     = Http::STATUS_ACCEPTED;
+		// A removal adopts no accounts.
+		$setAdopt = $adopt;
+		if ($action === 'remove') {
+			$setAdopt = [];
+		}
+
 		foreach ($sets as $set) {
-			$outcome      = $this->exampleSets->start(action: $action, set: $set, adopt: ($action === 'remove' ? [] : $adopt));
+			$outcome      = $this->exampleSets->start(action: $action, set: $set, adopt: $setAdopt);
 			$messages[]   = $outcome['message'];
 			$runs[$set]   = $outcome['run'];
 			if ($outcome['outcome'] !== 'queued' && $code === Http::STATUS_ACCEPTED) {
