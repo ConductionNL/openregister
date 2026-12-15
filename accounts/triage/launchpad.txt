@@ -1,7 +1,6 @@
 cloud/b-launchpad-e2e-specs-2
 cloud/b-launchpad-help-review37-widget-remove
 cloud/b-launchpad-kiosk-tab-cards
-cloud/b-launchpad-lp-issues-3457
 cloud/b-launchpad-tile-text-colour-e2e
 cloud/done-launchpad-add-widget-grid
 cloud/done-launchpad-well-settings-board
