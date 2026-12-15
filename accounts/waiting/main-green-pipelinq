@@ -1,1 +1,1 @@
-2026-12-15T13:32:38Z cb-1 recheck: pipelinq main code-quality run 49543666842 (8d5c2fe4) still pending since 12:48Z; fix PRs #5234-#5242 #5247 #5249 still open, nothing new to fix
+2026-12-15T15:41:02Z ag-8 recheck: main code-quality run 49543666842 (8d5c2fe4) still pending since 12:48Z (no finished run since 03:15Z 49453532438); its reds all have open fix PRs #5233-#5242 #5247 #5249; nothing new to fix until a run finishes
