@@ -1576,6 +1576,8 @@ OC.L10N.register(
     "Example" : "Przykład",
     "Example data" : "Dane przykładowe",
     "Example data fills the lists, detail pages and dashboards so you can see the app working straight away. Each card has its own Load button. Pick \"None\" on a production install." : "Dane przykładowe wypełniają listy, strony szczegółów i pulpity, więc od razu zobaczysz działającą aplikację. Każda karta ma własny przycisk \"Wczytaj\". Na instalacji produkcyjnej wybierz \"Brak\".",
+    "Example sets" : "Zestawy przykładowe",
+    "Example sets are complete stories that span several apps. Check a set first to see what it would write. Leave them off on a production install." : "Zestawy przykładowe to pełne historie obejmujące kilka aplikacji. Najpierw sprawdź zestaw, aby zobaczyć, co by zapisał. Nie wczytuj ich w instalacji produkcyjnej.",
     "Example value" : "Przykładowa wartość",
     "Example value for this property" : "Przykładowa wartość dla tej Właściwości",
     "Examples" : "Przykłady",

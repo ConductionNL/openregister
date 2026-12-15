@@ -64,6 +64,13 @@ class ExampleSetMomentBehaviourTest extends TestCase {
 			'this quarter' => ['date', 'q+0+3', '2026-10-04'],
 			'next quarter crosses the year' => ['date', 'q+1+0', '2027-01-01'],
 			'quarter, weekday and time' => ['datetime', 'q-1+0@mon 09:00', '2026-07-06T07:00:00+00:00'],
+			'last full month, first day' => ['date', 'm-1+0', '2026-09-01'],
+			'last full month, a day in it' => ['date', 'm-1+14', '2026-09-15'],
+			'a year back crosses the year' => ['date', 'm-12+27', '2025-10-28'],
+			'thirteen months back' => ['date', 'm-13+0', '2025-09-01'],
+			'this month' => ['date', 'm+0+4', '2026-10-05'],
+			'next month crosses into the next year' => ['date', 'm+3+0', '2027-01-01'],
+			'month, weekday and time' => ['datetime', 'm-1+0@mon 09:00', '2026-09-07T07:00:00+00:00'],
 		];
 	}//end moments()
 
@@ -84,6 +91,9 @@ class ExampleSetMomentBehaviourTest extends TestCase {
 			'too many digits' => ['date', '12345'],
 			'quarter without a day' => ['date', 'q-1'],
 			'quarter day without a sign' => ['date', 'q-114'],
+			'month without a day' => ['date', 'm-1'],
+			'month day without a sign' => ['date', 'm-114'],
+			'month too far' => ['date', 'm-123+0'],
 		];
 	}//end malformed()
 
@@ -100,5 +110,36 @@ class ExampleSetMomentBehaviourTest extends TestCase {
 	#[DataProvider('malformed')]
 	public function testAMalformedTokenIsNoMoment(string $kind, string $rest): void {
 		$this->assertNull((new ExampleSetMoment())->dayOrMoment(['kind' => $kind, 'rest' => $rest], self::today()));
+	}
+	/**
+	 * @return array<string, array{string, string|null}>
+	 */
+	public static function months(): array {
+		return [
+			'last month' => ['m-1', '2026-09'],
+			'this month' => ['m+0', '2026-10'],
+			'a year back' => ['m-12', '2025-10'],
+			'across the year' => ['m-10', '2025-12'],
+			'next year' => ['m+3', '2027-01'],
+			'no sign' => ['m1', null],
+			'no m' => ['-1', null],
+			'a day in it' => ['m-1+3', null],
+		];
+	}//end months()
+
+	#[DataProvider('months')]
+	public function testAMonthPlaceholderNamesItsYearAndMonth(string $rest, ?string $expected): void {
+		$this->assertSame($expected, (new ExampleSetMoment())->month($rest, self::today()));
+	}
+
+	public function testWithoutATodayThereIsNoMonth(): void {
+		$this->assertNull((new ExampleSetMoment())->month('m-1', null));
+	}
+
+	public function testTheLastDayOfAMonthDoesNotSkipTheNextMonth(): void {
+		// 31 January: one month on must be February, not March.
+		$jan31 = new DateTimeImmutable('2027-01-31 12:00', new DateTimeZone('Europe/Amsterdam'));
+		$this->assertSame('2027-02', (new ExampleSetMoment())->month('m+1', $jan31));
+		$this->assertSame('2027-02-01', (new ExampleSetMoment())->dayOrMoment(['kind' => 'date', 'rest' => 'm+1+0'], $jan31));
 	}
 }//end class

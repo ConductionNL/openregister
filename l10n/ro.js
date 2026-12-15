@@ -1576,6 +1576,8 @@ OC.L10N.register(
     "Example" : "Exemplu",
     "Example data" : "Date de exemplu",
     "Example data fills the lists, detail pages and dashboards so you can see the app working straight away. Each card has its own Load button. Pick \"None\" on a production install." : "Datele de exemplu umplu listele, paginile de detaliu și tablourile de bord, ca să vedeți imediat aplicația funcționând. Fiecare card are propriul buton \"Încarcă\". Alegeți \"Niciunul\" pe o instalare de producție.",
+    "Example sets" : "Seturi de exemplu",
+    "Example sets are complete stories that span several apps. Check a set first to see what it would write. Leave them off on a production install." : "Seturile de exemplu sunt povești complete care acoperă mai multe aplicații. Verifică mai întâi un set ca să vezi ce ar scrie. Nu le încărca pe o instalare de producție.",
     "Example value" : "Valoare exemplu",
     "Example value for this property" : "Valoare exemplu pentru această proprietate",
     "Examples" : "Exemple",

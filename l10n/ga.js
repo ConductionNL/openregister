@@ -1576,6 +1576,8 @@ OC.L10N.register(
     "Example" : "Sampla",
     "Example data" : "Sonraí samplacha",
     "Example data fills the lists, detail pages and dashboards so you can see the app working straight away. Each card has its own Load button. Pick \"None\" on a production install." : "Líonann sonraí samplacha na liostaí, na leathanaigh mhionsonraí agus na deais, ionas go bhfeicfidh tú an aip ag obair láithreach. Tá a cnaipe \"Luchtaigh\" féin ag gach cárta. Roghnaigh \"Ceann ar bith\" ar shuiteáil táirgthe.",
+    "Example sets" : "Tacair samplacha",
+    "Example sets are complete stories that span several apps. Check a set first to see what it would write. Leave them off on a production install." : "Is scéalta iomlána iad tacair samplacha a chuimsíonn roinnt aipeanna. Seiceáil tacar ar dtús le feiceáil cad a scríobhfadh sé. Ná lódáil iad ar shuiteáil táirgthe.",
     "Example value" : "Luach samplach",
     "Example value for this property" : "Luach samplach don airí seo",
     "Examples" : "Samplaí",
