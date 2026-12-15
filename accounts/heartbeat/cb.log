@@ -961,6 +961,6 @@
 2026-12-15T03:07:59Z cb-6 end or-n1 verified 3 issues fixed on main, no code
 2026-12-15T03:13:48Z cb-7 start
 2026-12-15T03:14:54Z cb-7 end coordinator 2 decisions (dossiq ratchet/forms answers lane, integriq viewColumns)
-2026-12-15T03:22:35Z cb-7 end merge-c 15 VERIFIED, queue clear
+2026-12-15T03:22:35Z cb-7 end merge-c 13 VERIFIED, queue clear
 2026-12-15T03:21:02Z cb-8 start
 2026-12-15T03:22:57Z cb-8 end main-green-versioniq versioniq#1078 MERGE PLEASE: budget exceptions for the 3 password-confirmed PUTs that were Newman's only red (4 [budget], 0 functional) on main; other reds covered by #1062-1075, CI on those still queued
