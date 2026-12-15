@@ -1,1 +1,1 @@
-2026-12-15T14:56:09Z ag-6 no Nextcloud stack possible: /opt/nextcloud-34 missing in this environment and download.nextcloud.com blocked by the agent proxy (403); nothing built
+2026-12-15T20:15:15Z cc-5 FINDING: VATReturnDetail renders only KPIs+Details, not the manifest 'sections' (Declarations/Lines), so from-list-to-detail cannot be covered until the app renders them. compares-periods already covered on feature/test-coverage. Lists are scoped by administrationId=ADM-001. Next: bookkeeping-credit-control-dunning.

@@ -30,7 +30,13 @@ grep -q "text/javascript mjs" /etc/nginx/nginx.conf 2>/dev/null ||
 # 3. Nextcloud 34, unpacked once; lanes copy it: cp -a /opt/nextcloud-34 ~/nextcloud
 if [ ! -f /opt/nextcloud-34/occ ]; then
 	mkdir -p /opt && curl -sL https://download.nextcloud.com/server/releases/latest-34.tar.bz2 | tar xj -C /opt &&
-		mv /opt/nextcloud /opt/nextcloud-34 || echo "setup: Nextcloud download failed"
+		mv /opt/nextcloud /opt/nextcloud-34 || rm -rf /opt/nextcloud
+fi
+# Without Full network, download.nextcloud.com is unreachable but GitHub is not: the server repo commits its built
+# dist/, so a tag plus the 3rdparty submodule is a working Nextcloud.
+if [ ! -f /opt/nextcloud-34/occ ]; then
+	git clone -q --depth 1 --branch v34.0.6 --recurse-submodules --shallow-submodules https://github.com/nextcloud/server /opt/nextcloud-34 ||
+		echo "setup: Nextcloud download and GitHub clone both failed"
 fi
 
 # 4. Playwright's Chromium with its system libraries (e2e and perf specs).
