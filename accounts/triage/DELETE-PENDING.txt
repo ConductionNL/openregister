@@ -106,3 +106,8 @@ launchpad cloud/done-launchpad-add-widget-grid superseded: WidgetPickerModal.vue
 launchpad cloud/b-launchpad-help-review37-widget-remove superseded: main uses CnRemoveWidgetDialog (branch-triage-rest cc-7)
 launchpad cloud/e2e-launchpad-no-navigation-panel superseded: handOverOffTheWorkspace on main, spec file gone (branch-triage-rest cc-7)
 launchpad cloud/b-launchpad-kiosk-tab-cards abandoned refactor, conflicts with reworked KioskTab.vue (branch-triage-rest cc-7)
+launchpad cloud/b-launchpad-e2e-specs-2 superseded: e2e change already on main in another form (branch-triage-rest cc-7)
+launchpad cloud/b-launchpad-tile-text-colour-e2e superseded: e2e change already on main in another form (branch-triage-rest cc-7)
+launchpad cloud/e2e-launchpad-live-data-tile-widget-draft superseded: e2e change already on main in another form (branch-triage-rest cc-7)
+launchpad cloud/e2e-launchpad-role-feature-permissions-upgrade superseded: e2e change already on main in another form (branch-triage-rest cc-7)
+launchpad cloud/live-launchpad-e2e-coverage-batch superseded: e2e change already on main in another form (branch-triage-rest cc-7)
