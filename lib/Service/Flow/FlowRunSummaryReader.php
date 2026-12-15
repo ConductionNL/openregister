@@ -25,7 +25,7 @@ namespace OCA\OpenRegister\Service\Flow;
 use DateTime;
 use DateTimeZone;
 use OCA\OpenRegister\Db\FlowActivityWindow;
-use OCA\OpenRegister\Db\FlowRunMapperInterface;
+use OCA\OpenRegister\Db\FlowRunActivityInterface;
 use OCA\OpenRegister\Db\FlowRunViewer;
 use OCP\IGroupManager;
 use OCP\IUserSession;
@@ -51,15 +51,15 @@ class FlowRunSummaryReader {
 	/**
 	 * Wire the reader.
 	 *
-	 * @param FlowRunMapperInterface $mapper        The run store.
-	 * @param IUserSession           $userSession   Who is asking.
-	 * @param IGroupManager          $groupManager  Whether they are an administrator.
-	 * @param FlowCaller             $flowOwnership Which flows they own.
+	 * @param FlowRunActivityInterface $mapper        The run store's activity read.
+	 * @param IUserSession             $userSession   Who is asking.
+	 * @param IGroupManager            $groupManager  Whether they are an administrator.
+	 * @param FlowCaller               $flowOwnership Which flows they own.
 	 *
 	 * @spec openspec/changes/flow-list-carries-run-summary/specs/flow-run-summary/spec.md
 	 */
 	public function __construct(
-		private readonly FlowRunMapperInterface $mapper,
+		private readonly FlowRunActivityInterface $mapper,
 		private readonly IUserSession $userSession,
 		private readonly IGroupManager $groupManager,
 		private readonly FlowCaller $flowOwnership,
