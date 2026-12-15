@@ -1114,6 +1114,12 @@
 2026-12-15T07:40:36Z cc-8 end env-portal-tickets-r3 portaliq#4605 Storingen en onderhoud
 2026-12-15T07:40:52Z cc-8 start merge-c
 2026-12-15T07:41:57Z cc-2 start
+2026-12-15T07:47:51Z cc-2 end cov-pw-openregister-2 no PR: @self.owner import contradicts security strip; error CSV API-only
 2026-12-15T07:44:37Z cc-8 end env-officeeu-files-build thematiq#3439
 2026-12-15T07:44:49Z cc-8 start env-launchpad-cloud-r1
 2026-12-15T07:51:12Z cc-7 end main-green-decidiq 3 PRs + .github#1066
+2026-12-15T07:48:25Z cc-8 end env-launchpad-cloud-r1 launchpad#4400
+2026-12-15T07:48:57Z cc-3 start
+2026-12-15T07:48:44Z cc-8 start env-portal-pages-r3
+2026-12-15T07:49:08Z cc-8 end run: portaliq#4605, thematiq#3439, launchpad#4400 queued; env-portal-pages-r3 released unstarted
+2026-12-15T07:50:39Z cc-3 end main-green-keepiq keepiq#2254 (gate-82 throttle)
