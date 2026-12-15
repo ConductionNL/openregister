@@ -1,1 +1,1 @@
-2026-12-14T16:30:40Z cb-7 openregister#15924 (task 4 occ share admin runs) MERGE PLEASE; 5b waits on ncvue release with #3574
+2026-12-15T08:33:44Z cb-8 5b blocked: ncvue schema (dev.131) refuses step type example-sets; opened nextcloud-vue#3581; waiting on a release with #3581+#3578

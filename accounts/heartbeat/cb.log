@@ -1121,3 +1121,4 @@
 2026-12-15T08:32:06Z cb-1 start
 2026-12-15T08:32:34Z cb-1 end dossiq-d1 rechecked, no change
 2026-12-15T08:32:34Z cb-1 idle (other free lanes rechecked empty within the last 2h)
+2026-12-15T08:33:44Z cb-8 end env-example-sets-or-api nextcloud-vue#3581 (schema), waiting on release
