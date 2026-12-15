@@ -1,1 +1,1 @@
-2026-12-15T02:28:09Z cb-5 7 scenarios merged (#15965 #15967 #15971), audit hash chain, audit export range, deleted page restore/purge
+2026-12-15T02:59:49Z cb-4 no new tests: stack built (clone+composer fallback+npm build ~25min) but saved-search-views REQ-001/002 UI scenarios already covered by spec-coverage/saved-search-views-sidebar/save-form specs; remaining scenarios there are API-level (share/permission rules, belong in Newman). Next: pick another spec e.g. saved-search-views presentations (kanban/calendar) or data-import-export
