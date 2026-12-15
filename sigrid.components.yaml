@@ -3313,7 +3313,7 @@ components:
       - ".*/lib/Files/Service/TextExtraction/WordTextReader[.]php"
       - ".*/lib/Files/Service/TextExtraction/PatternSet/[^/]*"
       - ".*/lib/Repair/(CreateMissingRegisterFolders|RegisterRiskLevelMetadata)[.]php"
-      - ".*/lib/Service/(FileFolderServiceInterface|FileHandlerSupportInterface|FileReaderInterface|FileService|FileServiceInterface|FileWriterInterface|FilesServiceBindings)[.]php"
+      - ".*/lib/Service/(FileAnonymizationInterface|FileAttachmentChangesInterface|FileContentInterface|FileFolderServiceInterface|FileHandlerAccessInterface|FileHandlerSupportInterface|FileReaderInterface|FileService|FileServiceInterface|FileWriterInterface|FilesServiceBindings)[.]php"
       - ".*/lib/Service/Anonymisation/AnonymisedCopyName[.]php"
       - ".*/lib/Service/Anonymisation/CapacitySuggester[.]php"
       - ".*/lib/Service/Anonymisation/OfficialsDirectory[.]php"
