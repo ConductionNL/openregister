@@ -1548,5 +1548,9 @@
 2026-12-15T23:08:31Z cb-5 end cov-pw-dossiq-2 +1 scenario, dossiq#10000 merged
 2026-12-15T23:03:14Z cb-8 end conduction-style-rules2 thematiq#3482 MERGE PLEASE
 2026-12-15T23:06:53Z cb-6 start
+2026-12-15T23:17:13Z cb-6 end cov-pw-learniq-2 +2 scenarios learniq#3451 #3452; stack ~12min; most remaining attendance scenarios need integriq/portaliq/school segment (not in this stack)
 2026-12-15T22:54:41Z cb-1 end cov-pw-versioniq +3 tests merged (versioniq#1102, #1103)
 2026-12-15T23:13:41Z cb-7 start
+2026-12-15T23:20:57Z cb-8 start
+2026-12-15T23:22:04Z cb-8 end main-green-thematiq waiting: fix #3481 on main, run pending
+2026-12-15T23:22:21Z cb-8 integriq-d1 still waiting (.github#1058 open); taking unit-lane-u14-interfacing
