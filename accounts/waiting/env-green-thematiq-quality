@@ -1,0 +1,1 @@
+2026-12-15T11:39:14Z thematiq#3440 merged 11:30Z; waits on the next main code-quality run to check gates 122/123, format, phpmd, psalm; then Newman/E2E shards

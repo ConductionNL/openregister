@@ -1,1 +1,1 @@
-2026-12-15T09:28:23Z cc-6 inputs unchanged since ag-2 08:27Z (ag-1 recheck 09:20Z), no change
+2026-12-15T11:38:49Z ag-3 checked: UserController absent on main (port/beta-user-api unmerged), #2634 already has a PR; no code
