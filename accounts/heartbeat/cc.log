@@ -1557,3 +1557,5 @@
 2026-12-15T22:59:13Z cc-8 end coordinator 1 DECISION (launchpad#4370), health unchanged
 2026-12-15T22:59:37Z cc-8 run end: thematiq#3481 MERGE PLEASE (5 goldens + shell catalogue re-recorded); coordinator DECISION launchpad#4370; remaining free lanes need a fresh OR clone, left for the next run
 2026-12-15T23:03:02Z cc-5 start
+2026-12-15T23:03:44Z cc-5 end main-green-keepiq waiting on keepiq#2270 CI/merge
+2026-12-15T23:03:44Z cc-5 idle (other free lanes are 50-band needing stack; budget week 85%)
