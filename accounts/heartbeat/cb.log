@@ -991,3 +991,6 @@
 2026-12-15T04:20:59Z cb-8 start
 2026-12-15T04:25:21Z cb-8 end merge-c verified 7, fixed shillinq#3930
 2026-12-15T04:36:01Z cb-7 end merge-a 4 VERIFIED
+2026-12-15T04:32:03Z cb-1 start
+2026-12-15T04:33:23Z cb-1 end or-d1 verified #4706 #4665 already fixed, no code change; main-green-humaniq skipped (repo out of session scope)
+2026-12-15T04:34:28Z cb-8 end env-portal-pages-r3 portaliq#4589 MERGE PLEASE
