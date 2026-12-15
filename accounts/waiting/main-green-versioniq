@@ -1,1 +1,1 @@
-2026-12-15T09:39:47Z psalm file-by-file: versioniq#1087-#1096 opened this run (ChannelController, AppStoreSource [stacked on #1081], AppTableDumper, 4 small batches, ExternalReleaseInstaller) plus #1079-#1084, #1086 still open; all waiting on merge. Remaining psalm reds sit in files those PRs touch (Advisory*, Availability, NotesTranslator, Ncsc*, AppRestorer after #1091)
+2026-12-15T11:46:54Z PRs versioniq#1087-#1096 open, waiting on coordinator merge

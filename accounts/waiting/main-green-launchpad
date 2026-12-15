@@ -1,1 +1,1 @@
-2026-12-15T08:22:31Z waits on merge of launchpad#4378-4402 fix PRs and the format (prettier) decision; gate-26 in #4402
+2026-12-15T11:50:59Z waits on merge of launchpad#4405 and gate PRs, then a completed main code-quality run

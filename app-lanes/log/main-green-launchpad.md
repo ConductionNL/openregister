@@ -15,3 +15,7 @@ Baseline: dispatch 49269822540 (main fb27a763, 10:54Z), re-read on main 138c64d8
 
 ## 2026-12-15T11:39:20Z cc-8 (PR watch)
 - New main red seen on #4391 run 49455396932 (lock-only PR): phpmd 3 in lib/Service/ShippedTemplateService.php (ExcessiveClassComplexity 63>50; StaticAccess WidgetTexts in withLanguages:468 and readTranslations:502). No fix PR yet; next lane run.
+
+## 2026-12-15T11:50:59Z cb-8
+- Format: launchpad#4405 (feature/fix-main-green-format) at 131a4f9, green locally (prettier/eslint/vitest/SFC compile). Dropped a committed vitest cache, merged main (#4404).
+- Main has no completed code-quality run since 14 Dec (all cancelled by concurrency, 49524424525 pending). Left: wait for #4405 and the gate PRs (#4378-#4395, #4397, #4401) to merge, then read the next full main run.
