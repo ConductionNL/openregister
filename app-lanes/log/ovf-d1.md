@@ -135,3 +135,4 @@
 - 2026-12-15T09:33:59Z OVERFLOW (ovf-d1, pool cb-1): nothing free (issues/ and decisions unchanged since 07:32Z; pw-local-4 items all merged). No PR. Lease released.
 - 2026-12-15T09:37:53Z OVERFLOW run (ovf-d1, pool cc-1): archive scan openregister: no change with all tasks ticked; pw-local-4 pipelinq quote items all fixed on main (lineCount send guard 97-quotes, quote-line-name objectNameField, quoteLinesLockedWhenSent spec); RUBEN-DECISIONS build items done earlier. Remaining 1-task changes (per-record-category-write 1.3, example-set-admin-http 5b, notification-links 6.4) wait on a live stack/nextcloud-vue/.github#832. No code this run. No leases held.
 - 2026-12-15T14:21:58Z OVERFLOW (ovf-d1, pool cb-8): nothing free (issues/ and decisions unchanged since cc-1 09:37Z; pw-local-4 items merged). No PR. Lease released.
+- 2026-12-15T14:46:55Z OVERFLOW (ovf-d1, pool cb-3): nothing free (issues/ and decisions unchanged since cb-8 14:21Z). No PR. Lease released.
