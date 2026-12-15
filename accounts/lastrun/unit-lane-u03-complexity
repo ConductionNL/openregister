@@ -1,1 +1,1 @@
-2026-12-15T19:47:32Z cc-7 PR 16113 merged to feature/refactoring: ContextChatSubmissionListener handle 7->4, deferEvent 8->5 (no unit above McCabe 5 left)
+2026-12-15T20:27:31Z cc-7 PR 16137 merged to feature/refactoring: ObjectsController::shownObject McCabe 8 -> 4
