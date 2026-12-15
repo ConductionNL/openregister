@@ -1,1 +1,1 @@
-2026-12-14T23:49:12Z cc-7 dossiq#9973 phpunit.skips 9->8 MERGE PLEASE; baseline stale since c5d87245, +1 skip needs a decision
+2026-12-15T02:30:43Z cc-7 dossiq#9974 cross-app stubs + baseline per decision, MERGE PLEASE; psalm +1 from fef7cef8 left
