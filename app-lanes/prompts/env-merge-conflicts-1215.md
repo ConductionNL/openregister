@@ -22,3 +22,5 @@ TASK (coordinator, 15 Dec 11:45 CET): the laptop admin-merged about 40 hand-back
 If a PR turns out to be fully contained in main already, close it with a comment naming the commit on main that carries it.
 
 UPDATE (coordinator, 12:35 CET): merged pipelinq#5264 (with #5263, closed) and portaliq#4613. pipelinq#5265 and #5266 conflict again because each touches lib/Portal/PortalContributionProvider.php and they land one after the other. Do NOT resolve them separately: make ONE branch feature/fix-portal-tickets-r3-followers-relations from main, merge both heads into it, resolve once, run the touched tests (Listener, Portal golden), open ONE PR and close #5265 and #5266 as contained. Same rule for any two PRs in this list that touch the same file.
+
+UPDATE (coordinator, 12:55 CET): pipelinq#5265 merged at 74749df6. Only #5266 is left: merge main into it once more (PortalContributionProvider.php and the Portal golden), full check per the Verification rule, then MERGE PLEASE. No combined branch needed any more.
