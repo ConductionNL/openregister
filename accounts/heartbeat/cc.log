@@ -1026,3 +1026,6 @@
 2026-12-15T04:18:40Z cc-6 end cov-unit-openregister #15976 FieldTypes registration test merged
 2026-12-15T04:16:56Z cc-7 start
 2026-12-15T04:23:47Z cc-8 start
+2026-12-15T04:30:22Z cc-7 end merge-b VERIFIED 12 PRs, dossiq#9975 phpcs fix
+2026-12-15T04:34:51Z cc-1 start
+2026-12-15T04:35:50Z cc-1 end main-green-stackiq small phpmd fix pushed, rest waiting
