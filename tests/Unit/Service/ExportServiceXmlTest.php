@@ -42,6 +42,8 @@ use OCA\OpenRegister\Db\Schema;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectExportRequest;
 use OCA\OpenRegister\Service\Export\XmlObjectWriter;
 use OCA\OpenRegister\Service\ExportService;
+use OCA\OpenRegister\Service\Export\ExportServiceAccess;
+use OCA\OpenRegister\Service\Export\ExportServiceReaders;
 use OCA\OpenRegister\Service\Object\CacheHandler;
 use OCA\OpenRegister\Service\ObjectService;
 use OCA\OpenRegister\Service\PropertyRbacHandler;
@@ -70,11 +72,15 @@ class ExportServiceXmlTest extends TestCase {
 		$this->objectService = $this->createMock(ObjectService::class);
 
 		$this->service = new ExportService(
-			$this->createMock(RegisterMapper::class),
-			$this->createMock(IGroupManager::class),
-			$this->objectService,
-			$this->createMock(CacheHandler::class),
-			$this->createMock(PropertyRbacHandler::class),
+			new ExportServiceReaders(
+				$this->createMock(RegisterMapper::class),
+				$this->objectService,
+				$this->createMock(CacheHandler::class)
+			),
+			new ExportServiceAccess(
+				$this->createMock(IGroupManager::class),
+				$this->createMock(PropertyRbacHandler::class)
+			)
 		);
 	}//end setUp()
 

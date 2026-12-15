@@ -54,6 +54,9 @@ use OCA\OpenRegister\Db\Schema;
 use OCA\OpenRegister\Exception\ExportTooLargeException;
 use OCA\OpenRegister\Exception\OfficeServerRequiredException;
 use OCA\OpenRegister\Service\Export\DocumentStyleReader;
+use OCA\OpenRegister\Service\Export\ExportServiceAccess;
+use OCA\OpenRegister\Service\Export\ExportServiceOutput;
+use OCA\OpenRegister\Service\Export\ExportServiceReaders;
 use OCA\OpenRegister\Service\Export\Odt\OdtHouseStyle;
 use OCA\OpenRegister\Service\Export\Odt\OdtWriter;
 use OCA\OpenRegister\Kernel\Contracts\Files\OfficeDocumentConversionInterface;
@@ -190,34 +193,47 @@ class ExportService implements ObjectExporterInterface, TablePdfRendererInterfac
 	private array $maskedColumns = [];
 
 	/**
+	 * Office server conversion; PDF output needs it.
+	 *
+	 * @var OfficeDocumentConversionInterface|null
+	 */
+	private readonly ?OfficeDocumentConversionInterface $officeConverter;
+
+	/**
+	 * Records, once per export, that it revealed audited values.
+	 *
+	 * @var ProcessRevealAuditInterface|null
+	 */
+	private readonly ?ProcessRevealAuditInterface $processAudit;
+
+	/**
+	 * Reads the organisation's house style for PDF output, when thematiq offers one.
+	 *
+	 * @var DocumentStyleReader|null
+	 */
+	private readonly ?DocumentStyleReader $documentStyle;
+
+	/**
 	 * Constructor for the ExportService.
 	 *
-	 * @param RegisterMapperInterface $registerMapper The register mapper.
-	 * @param IGroupManager $groupManager The group manager.
-	 * @param ObjectOperationsInterface $objectService The object service.
-	 * @param CacheHandlerInterface $cacheHandler The cache handler for name resolution.
-	 * @param PropertyRbacHandler $propertyRbacHandler The property RBAC handler.
-	 * @param OfficeDocumentConversionInterface|null $officeConverter Office server conversion; PDF output needs it.
-	 * @param ProcessRevealAuditInterface|null $processAudit Records, once per export, that it revealed audited values.
-	 * @param DocumentStyleReader|null $documentStyle Reads the organisation's house style for PDF output, when thematiq offers one.
-	 *
-	 * @SuppressWarnings(PHPMD.UnusedFormalParameter)
+	 * @param ExportServiceReaders     $readers The register mapper, object service and name cache.
+	 * @param ExportServiceAccess      $access  The admin-group lookup and the property RBAC handler.
+	 * @param ExportServiceOutput|null $output  The optional office converter, reveal audit and house style.
 	 */
 	public function __construct(
-		RegisterMapperInterface $registerMapper,
-		IGroupManager $groupManager,
-		ObjectOperationsInterface $objectService,
-		CacheHandlerInterface $cacheHandler,
-		PropertyRbacHandler $propertyRbacHandler,
-		private readonly ?OfficeDocumentConversionInterface $officeConverter = null,
-		private readonly ?ProcessRevealAuditInterface $processAudit = null,
-		private readonly ?DocumentStyleReader $documentStyle = null,
+		ExportServiceReaders $readers,
+		ExportServiceAccess $access,
+		?ExportServiceOutput $output = null,
 	) {
-		$this->registerMapper = $registerMapper;
-		$this->groupManager = $groupManager;
-		$this->objectService = $objectService;
-		$this->cacheHandler = $cacheHandler;
-		$this->propertyRbacHandler = $propertyRbacHandler;
+		$output = ($output ?? new ExportServiceOutput());
+		$this->registerMapper      = $readers->registerMapper;
+		$this->objectService       = $readers->objectService;
+		$this->cacheHandler        = $readers->cacheHandler;
+		$this->groupManager        = $access->groupManager;
+		$this->propertyRbacHandler = $access->propertyRbacHandler;
+		$this->officeConverter     = $output->officeConverter;
+		$this->processAudit        = $output->processAudit;
+		$this->documentStyle       = $output->documentStyle;
 	}//end __construct()
 
 	/**
