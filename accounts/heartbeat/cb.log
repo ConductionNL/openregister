@@ -1146,6 +1146,7 @@
 2026-12-15T09:07:09Z cb-6 start
 2026-12-15T09:07:24Z cb-6 idle (free lanes target repos outside session scope or are recently rechecked/waiting on unmerged PRs)
 2026-12-15T09:14:06Z cb-7 start
+2026-12-15T09:39:47Z cb-7 end main-green-versioniq opened versioniq#1087-#1096 psalm fixes, waits on merge
 2026-12-15T09:20:53Z cb-8 start
 2026-12-15T09:35:31Z cb-8 end env-portal-tickets-r3 Volgers: pipelinq#5265, portaliq#4612
 2026-12-15T09:31:53Z cb-1 start
