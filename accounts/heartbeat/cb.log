@@ -1151,3 +1151,4 @@
 2026-12-15T09:32:57Z cb-1 end or-n1 batch 16 verified fixed, no code
 2026-12-15T09:33:39Z cb-1 end main-green-dossiq waiting on queued CI
 2026-12-15T09:33:59Z cb-1 end ovf-d1 nothing free
+2026-12-15T09:34:26Z cb-1 end dossiq-d1 scope empty; waiting files for dossiq-d1 integriq-d1 dossiq-n1
