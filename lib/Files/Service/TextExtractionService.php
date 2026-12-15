@@ -1345,16 +1345,7 @@ class TextExtractionService implements TextExtractionServiceInterface {
 		$this->sources->storage->db->beginTransaction();
 
 		try {
-			// Remove all existing chunks for this source to avoid stale data.
-			// Their entity relations follow the replacements (ChunkRelationCarryOver),
-			// so a re-extract neither strands them nor adds a second set.
-			$previous = $this->takeChunksOf(source: $source);
-
-			$current   = $this->insertChunks(source: $source, chunks: $chunks);
-			$current[] = $this->persistMetadataChunk(source: $source, payload: $text->payload);
-
-			(new ChunkRelationCarryOver(db: $this->sources->storage->db))->carry(previous: $previous, current: $current);
-
+			$this->replaceChunksOf(source: $source, text: $text, chunks: $chunks);
 			$this->sources->storage->db->commit();
 		} catch (Throwable $throwable) {
 			$this->sources->storage->db->rollBack();
@@ -1363,6 +1354,28 @@ class TextExtractionService implements TextExtractionServiceInterface {
 
 		$this->forgetSignatureOf(source: $source);
 	}//end persistChunksForSource()
+
+	/**
+	 * Replace a source's chunks, inside the caller's transaction.
+	 *
+	 * All existing chunks are removed to avoid stale data. Their entity relations
+	 * follow the replacements (ChunkRelationCarryOver), so a re-extract neither
+	 * strands them nor adds a second set.
+	 *
+	 * @param ChunkSource                    $source The source.
+	 * @param SourceText                     $text   The source's text payload, for the metadata chunk.
+	 * @param array<int,array<string,mixed>> $chunks Chunk payloads.
+	 *
+	 * @return void
+	 */
+	private function replaceChunksOf(ChunkSource $source, SourceText $text, array $chunks): void {
+		$previous = $this->takeChunksOf(source: $source);
+
+		$current   = $this->insertChunks(source: $source, chunks: $chunks);
+		$current[] = $this->persistMetadataChunk(source: $source, payload: $text->payload);
+
+		(new ChunkRelationCarryOver(db: $this->sources->storage->db))->carry(previous: $previous, current: $current);
+	}//end replaceChunksOf()
 
 	/**
 	 * Delete a source's chunks, returning them.
@@ -1605,12 +1618,7 @@ class TextExtractionService implements TextExtractionServiceInterface {
 		$this->analysis->logger->debug(message: '[TextExtractionService] Attempting extraction', context: $context + ['filePath' => $ncFile['path'] ?? '']);
 
 		try {
-			// Resolve the node with an explicit filesystem context; see resolveFileNode().
-			// Deliberately not $ncFile['owner']: getFile() falls back to the whole
-			// storage id when it is not a user home, so object storage, group folders
-			// and external storages arrive here as "object::user:bob" or "local::/mnt".
-			$file = $this->resolveFileNode(fileId: $fileId, owner: $this->homeStorageOwner(storageId: $ncFile['storage_id'] ?? null));
-			$text = $this->textOfType(file: $file, mimeType: $mimeType);
+			$text = $this->readFileText(fileId: $fileId, ncFile: $ncFile);
 		} catch (Exception $e) {
 			$this->analysis->logger->error(message: '[TextExtractionService] Failed to read file', context: $context + ['error' => $e->getMessage()]);
 			throw $e;
@@ -1622,6 +1630,26 @@ class TextExtractionService implements TextExtractionServiceInterface {
 
 		return $text;
 	}//end performTextExtraction()
+
+	/**
+	 * Read a file's text, the way its mime type asks.
+	 *
+	 * The node is resolved with an explicit filesystem context; see resolveFileNode().
+	 * Deliberately not $ncFile['owner']: getFile() falls back to the whole storage id
+	 * when it is not a user home, so object storage, group folders and external
+	 * storages arrive here as "object::user:bob" or "local::/mnt".
+	 *
+	 * @param int                  $fileId Nextcloud file ID
+	 * @param array<string, mixed> $ncFile Nextcloud file metadata
+	 *
+	 * @return string|null The text, or null for an unsupported type
+	 *
+	 * @throws Exception If the file cannot be read
+	 */
+	private function readFileText(int $fileId, array $ncFile): ?string {
+		$file = $this->resolveFileNode(fileId: $fileId, owner: $this->homeStorageOwner(storageId: $ncFile['storage_id'] ?? null));
+		return $this->textOfType(file: $file, mimeType: $ncFile['mimetype'] ?? '');
+	}//end readFileText()
 
 	/**
 	 * The text of a file, read the way its mime type asks.
@@ -2149,7 +2177,7 @@ class TextExtractionService implements TextExtractionServiceInterface {
 		}
 
 		// Remove invalid UTF-8 sequences.
-		return mb_convert_encoding($text, 'UTF-8', 'UTF-8');
+		return (string) mb_convert_encoding($text, 'UTF-8', 'UTF-8');
 	}//end toValidUtf8()
 
 	/**
@@ -2165,7 +2193,7 @@ class TextExtractionService implements TextExtractionServiceInterface {
 
 		// Replace 4-byte UTF-8 characters (emoji, etc.) with a space if using utf8mb3.
 		// This prevents "Incorrect string value" errors.
-		return preg_replace('/[\x{10000}-\x{10FFFF}]/u', ' ', $text);
+		return (string) preg_replace('/[\x{10000}-\x{10FFFF}]/u', ' ', $text);
 	}//end stripUnstorableCharacters()
 
 	/**
