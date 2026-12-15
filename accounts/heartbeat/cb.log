@@ -964,3 +964,4 @@
 2026-12-15T03:22:35Z cb-7 end merge-c 13 VERIFIED, queue clear
 2026-12-15T03:21:02Z cb-8 start
 2026-12-15T03:22:57Z cb-8 end main-green-versioniq versioniq#1078 MERGE PLEASE: budget exceptions for the 3 password-confirmed PUTs that were Newman's only red (4 [budget], 0 functional) on main; other reds covered by #1062-1075, CI on those still queued
+2026-12-15T03:29:14Z cb-7 end main-green-keepiq keepiq#2247 #2248 #2249 MERGE PLEASE
