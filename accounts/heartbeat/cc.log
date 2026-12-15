@@ -1334,3 +1334,4 @@
 2026-12-15T14:58:45Z cc-8 run end (lanes: ovf-n1 nothing free; u08 PR 16035; u09 PR 16037; u10 PR 16038; u11 PR 16040; u12 PR 16041; u14 PR 16043; u03 PR 16044; u15 no PR). No leases held.
 2026-12-15T15:02:44Z cc-5 start
 2026-12-15T15:04:42Z cc-5 end branch-triage-rest pipelinq 2 brought in (#5274 #5275), pipelinq list done
+2026-12-15T15:05:04Z cc-5 idle (only 50-band coverage lanes left; stack build not started this run, ovf-d1/branch-triage-or/movie waiting)
