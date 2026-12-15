@@ -1357,3 +1357,6 @@
 2026-12-15T16:32:02Z cb-1 start
 2026-12-15T16:32:34Z cb-1 end live-n1 nothing buildable
 2026-12-15T16:38:44Z cb-2 start
+2026-12-15T16:46:14Z cb-3 start
+2026-12-15T16:46:54Z cb-3 end main-green-decidiq recheck only, waiting on open PRs
+2026-12-15T16:47:17Z cb-7 end main-green-thematiq PRs thematiq#3453 #3454 #3455 #3457 (menu-labels set, notifications app in E2E stack, tab widths, theming-sync OC wait); proxyservices action-colour needs a decision
