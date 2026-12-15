@@ -1,1 +1,1 @@
-2026-12-15T03:29:25Z cb-8 hermiq#2404 MERGE PLEASE fixes gate-26 (SharedSession named in its e2e test; local gates 10->9 failed). Still open, no PR: gate-7 (35 methods), gate-23 (TenantKillSwitch/TenantRegistrar; ADR-001 lacks 'Gate 23 rules:'+Sunset lines, needs a decision), gate-122, Newman 56 [budget] over 300ms across many routes (0 functional)
+2026-12-15T05:34:24Z cb-7 hermiq#2406 gate-23 ADR exception MERGE PLEASE (#2404 gate-26 still open); left gate-7 (35 methods), gate-122, Newman [budget]
