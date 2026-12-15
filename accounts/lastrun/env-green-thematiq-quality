@@ -1,1 +1,1 @@
-2026-12-15T13:42:29Z cb-2 env-green-thematiq-quality format+eslint clean on main 73d5acb6; vitest 1 red = #3426; main code-quality run queued, waiting
+2026-12-15T15:50:42Z cb-7 thematiq#3451 (gate-46 anchors); next gate-10 DOM reads, gate-123, unit gate, then Newman/Playwright
