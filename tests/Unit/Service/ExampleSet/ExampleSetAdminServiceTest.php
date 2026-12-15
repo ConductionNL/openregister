@@ -208,4 +208,22 @@ class ExampleSetAdminServiceTest extends TestCase {
 
 		$this->assertSame('queued', $this->service->start(action: 'install', set: 'conduction')['outcome']);
 	}
+
+	public function testActiveRunIsNullForASetThatNeverRan(): void {
+		$this->assertNull($this->service->activeRun(set: 'conduction'));
+	}
+
+	public function testActiveRunShowsAQueuedRunAndIsNullOnceItFinished(): void {
+		$this->lock->method('hold')->willReturn(true);
+		$this->remover->method('remove')->willReturn(['installed' => false, 'removed' => [], 'left' => [], 'failed' => []]);
+		$this->service->start(action: 'remove', set: 'conduction');
+
+		$active = $this->service->activeRun(set: 'conduction');
+		$this->assertSame('remove', $active['action']);
+		$this->assertSame('queued', $active['state']);
+		$this->assertArrayNotHasKey('passwords', $active);
+
+		$this->service->runQueued(set: 'conduction');
+		$this->assertNull($this->service->activeRun(set: 'conduction'));
+	}
 }

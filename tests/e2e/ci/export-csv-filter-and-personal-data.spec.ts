@@ -79,7 +79,7 @@ test.describe('the CSV export filters rows and can leave personal data out', () 
 			new RegExp(`filename=csv-export-reg-${RUN}_csv-export-${RUN}_\\d{4}-\\d{2}-\\d{2}_\\d{6}\\.csv`),
 		)
 		const text = await answer.text()
-		const dataRows = text.split('\n').filter((line) => /^"[0-9a-f-]{36}"/.test(line.replace(/^﻿/, '')))
+		const dataRows = text.split('\n').filter((line) => /^"[0-9a-f-]{36}"/.test(line.replace(/^\uFEFF/, '')))
 		expect(dataRows, 'exactly the two afgehandeld rows').toHaveLength(2)
 		expect(text).toContain('"Een"')
 		expect(text).toContain('"Twee"')
