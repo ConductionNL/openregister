@@ -2256,12 +2256,26 @@ class TextExtractionService implements TextExtractionServiceInterface {
 
 			$mailHeaders->replaceForFile(row: MailHeader::fromHeaders(fileId: $fileId, headers: $headers));
 		} catch (Throwable $e) {
-			$this->analysis->logger->warning(
-				message: '[TextExtractionService] Could not store the mail thread headers',
-				context: ['file' => __FILE__, 'line' => __LINE__, 'fileId' => $fileId, 'exception' => get_class($e)]
-			);
+			$this->warnMailHeadersNotStored(fileId: $fileId, exception: $e);
 		}
 	}//end storeMailHeaders()
+
+	/**
+	 * Log that a file's mail thread headers could not be stored; the text index goes on.
+	 *
+	 * @param int       $fileId    The Nextcloud file id.
+	 * @param Throwable $exception What went wrong (only its class is logged).
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/integration-email/spec.md#requirement-collected-mail-files-carry-their-thread-headers-req-rth-010
+	 */
+	private function warnMailHeadersNotStored(int $fileId, Throwable $exception): void {
+		$this->analysis->logger->warning(
+			message: '[TextExtractionService] Could not store the mail thread headers',
+			context: ['file' => __FILE__, 'line' => __LINE__, 'fileId' => $fileId, 'exception' => get_class($exception)]
+		);
+	}//end warnMailHeadersNotStored()
 
 	/**
 	 * Public structured-parse entry point for EML files.
