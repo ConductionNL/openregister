@@ -22,7 +22,7 @@ declare(strict_types=1);
 
 namespace OCA\OpenRegister\Service\Flow;
 
-use OCA\OpenRegister\Db\FlowRunMapperInterface;
+use OCA\OpenRegister\Db\FlowRunProgressWindowInterface;
 use OCA\OpenRegister\Db\FlowRunStepMapperInterface;
 use OCA\OpenRegister\Db\TaskMapper;
 
@@ -36,12 +36,12 @@ final class FlowProgressSources {
 	/**
 	 * Constructor.
 	 *
-	 * @param FlowRunMapperInterface     $runs  Run counts by status and completed run starts.
-	 * @param FlowRunStepMapperInterface $steps Node executions and last finishes.
-	 * @param TaskMapper                 $tasks Open, overdue and finished tasks.
+	 * @param FlowRunProgressWindowInterface $runs  Run counts by status and completed run starts.
+	 * @param FlowRunStepMapperInterface     $steps Node executions and last finishes.
+	 * @param TaskMapper                     $tasks Open, overdue and finished tasks.
 	 */
 	public function __construct(
-		public readonly FlowRunMapperInterface $runs,
+		public readonly FlowRunProgressWindowInterface $runs,
 		public readonly FlowRunStepMapperInterface $steps,
 		public readonly TaskMapper $tasks,
 	) {
