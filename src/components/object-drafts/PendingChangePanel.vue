@@ -120,7 +120,7 @@ export default {
 				const pending = []
 				for (const draft of drafts) {
 					const merged = await readDraft(this.target, draft.key)
-					pending.push({ ...draft, rows: compareRows(draft.changedFields, this.published, merged) })
+					pending.push({ ...draft, rows: compareRows(draft.changedFields, { published: this.published, merged }) })
 				}
 				this.pending = pending
 				this.tasks = pending.length > 0 ? await this.openTasks() : []

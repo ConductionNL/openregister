@@ -110,7 +110,7 @@ describe('DraftsTab', () => {
 		const wrapper = await mountTab()
 		await wrapper.find('[data-testid="draft-promote"]').trigger('click')
 		await flushPromises()
-		expect(api.promoteDraft).toHaveBeenCalledWith({ register: 'zaken', schema: 'vergunning', id: 'v-1' }, 'status-update', false)
+		expect(api.promoteDraft).toHaveBeenCalledWith({ register: 'zaken', schema: 'vergunning', id: 'v-1' }, { key: 'status-update', force: false })
 		expect(wrapper.find('[data-testid="draft-status-update"]').exists()).toBe(false)
 		expect(wrapper.emitted('promoted')).toEqual([[{ id: 'v-1', status: 'in_behandeling' }]])
 	})
@@ -132,7 +132,7 @@ describe('DraftsTab', () => {
 		api.promoteDraft.mockResolvedValue({ id: 'v-1' })
 		await button(admin, 'Promote anyway').trigger('click')
 		await flushPromises()
-		expect(api.promoteDraft).toHaveBeenLastCalledWith({ register: 'zaken', schema: 'vergunning', id: 'v-1' }, 'status-update', true)
+		expect(api.promoteDraft).toHaveBeenLastCalledWith({ register: 'zaken', schema: 'vergunning', id: 'v-1' }, { key: 'status-update', force: true })
 		expect(admin.find('[data-testid="draft-status-update"]').exists()).toBe(false)
 	})
 

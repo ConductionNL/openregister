@@ -75,7 +75,7 @@ describe('DraftEditModal', () => {
 		await wrapper.find('[data-label="Changes"]').setValue('{"status": "y"}')
 		await save(wrapper).trigger('click')
 		await flushPromises()
-		expect(updateDraft).toHaveBeenCalledWith(TARGET, 'status-update', { status: 'y' })
+		expect(updateDraft).toHaveBeenCalledWith(TARGET, { key: 'status-update', changes: { status: 'y' } })
 		expect(createDraft).not.toHaveBeenCalled()
 	})
 
