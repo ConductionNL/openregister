@@ -1718,12 +1718,7 @@ class MagicSearchHandler {
 	private function organisationScopeForRelated(array $query, MagicReadTable $related): array {
 		$schema  = $related->schema;
 		$posture = $this->relatedReadPosture(query: $query, schema: $schema);
-		$applies = $this->multitenancyApplies(
-			schema: $schema,
-			_rbac: $posture->rbac,
-			_multitenancy: $posture->multitenancy,
-			multitenancyExplicit: $posture->multitenancyExplicit
-		);
+		$applies = $this->multitenancyApplies(schema: $schema, posture: $posture);
 		if ($applies === false) {
 			return ['mode' => MagicOrganizationHandler::SCOPE_ALL, 'uuids' => []];
 		}
@@ -2290,12 +2285,7 @@ class MagicSearchHandler {
 	 */
 	private function organisationBoundaryConditionsSql(ConditionSqlRun $run): array {
 		$posture = $this->boundaryPosture(run: $run);
-		$applies = $this->multitenancyApplies(
-			schema: $run->schema(),
-			_rbac: $posture->rbac,
-			_multitenancy: $posture->multitenancy,
-			multitenancyExplicit: $posture->multitenancyExplicit
-		);
+		$applies = $this->multitenancyApplies(schema: $run->schema(), posture: $posture);
 		if ($applies === false) {
 			return [];
 		}
@@ -2431,37 +2421,30 @@ class MagicSearchHandler {
 	 * how the union path came to return another organisation's rows: the RBAC
 	 * half was carried across and this half was not, and nothing compared them.
 	 *
-	 * @param Schema $schema               The schema being read.
-	 * @param bool   $_rbac                Whether RBAC filtering is on.
-	 * @param bool   $_multitenancy        The multitenancy flag, ALREADY resolved against the schema.
-	 * @param bool   $multitenancyExplicit Whether the caller explicitly asked for it.
+	 * @param Schema      $schema  The schema being read.
+	 * @param ReadPosture $posture RBAC on or off, the multitenancy flag ALREADY resolved
+	 *                             against the schema, and whether the caller asked for it explicitly.
 	 *
 	 * @return bool True when the organisation filter must be emitted.
 	 *
-	 * @SuppressWarnings(PHPMD.BooleanArgumentFlag) The flags are the request posture, mirrored.
 	 * @SuppressWarnings(PHPMD.StaticAccess) OrganisationContext is an ambient scope marker, read statically by design.
 	 */
-	private function multitenancyApplies(
-		Schema $schema,
-		bool $_rbac,
-		bool $_multitenancy,
-		bool $multitenancyExplicit,
-	): bool {
+	private function multitenancyApplies(Schema $schema, ReadPosture $posture): bool {
 		// Code acting for an organisation always reads inside it.
 		if ($this->organisationContextBounds() === true) {
 			return true;
 		}
 
-		if ($_multitenancy === false) {
+		if ($posture->multitenancy === false) {
 			return false;
 		}
 
 		// Without RBAC no rule can waive the boundary: apply multitenancy as normal.
-		if ($_rbac === false) {
+		if ($posture->rbac === false) {
 			return true;
 		}
 
-		return $this->rbacKeepsOrganisationBoundary(schema: $schema, multitenancyExplicit: $multitenancyExplicit);
+		return $this->rbacKeepsOrganisationBoundary(schema: $schema, multitenancyExplicit: $posture->multitenancyExplicit);
 	}//end multitenancyApplies()
 
 	/**
@@ -2538,12 +2521,8 @@ class MagicSearchHandler {
 			schema: $schema
 		);
 
-		return $this->multitenancyApplies(
-			schema: $schema,
-			_rbac: true,
-			_multitenancy: $resolvedMultitenancy,
-			multitenancyExplicit: false
-		) === false;
+		$posture = new ReadPosture(rbac: true, multitenancy: $resolvedMultitenancy, multitenancyExplicit: false);
+		return $this->multitenancyApplies(schema: $schema, posture: $posture) === false;
 	}//end organisationBoundaryWaivedByRbac()
 
 	/**
@@ -4573,12 +4552,7 @@ class MagicSearchHandler {
 		// change exists because second definitions of a rule drift apart.
 		// Cross-organisation sharing is group 7's decision to take, not a side
 		// effect to inherit here.
-		$applyMultitenancy = $this->multitenancyApplies(
-			schema: $schema,
-			_rbac: $posture->rbac,
-			_multitenancy: $posture->multitenancy,
-			multitenancyExplicit: $posture->multitenancyExplicit
-		);
+		$applyMultitenancy = $this->multitenancyApplies(schema: $schema, posture: $posture);
 
 		if ($applyMultitenancy === true) {
 			// The register+schema pair is handed down so the organisation
