@@ -1,1 +1,1 @@
-2026-12-14T14:19:42Z cc-4 portaliq site-portal-parity: 3 scenarios (signed-out-for-inactivity, no-news, a-guardian-s-menu) in portaliq#4552 #4553 #4554, merged into feature/test-coverage, each mutation-checked red. Stack: NC34 sqlite php -S :8095 + ci-seed.sh (dev-org must exist or dev-login 404/401), dev_login_enabled=yes, ratelimit off. Left: no-second-attempt (needs silent signinConfig), english-portal, pay/approve/etc scenarios [skip ci]
+2026-12-15T14:22:34Z cb-6 3 portaliq scenarios (locale nl/en, logout) merged to feature/test-coverage, mutation-checked
