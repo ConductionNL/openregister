@@ -3,3 +3,4 @@
 2026-12-15T05:30:08Z ag-1 end cov-unit-learniq learniq#3432 merged
 2026-12-15T05:32:42Z ag-3 start
 2026-12-15T05:33:45Z ag-3 end main-green-thematiq waiting on merges
+2026-12-15T05:33:54Z ag-3 idle (all fix/build lanes blocked on merges or checked empty within the last hour)
