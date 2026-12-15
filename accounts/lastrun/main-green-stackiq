@@ -1,1 +1,1 @@
-2026-12-15T15:35:15Z ag-8 stackiq#2764-#2769 MERGE PLEASE (phpmd StaticAccess 6 of 7, ListQuery bug, Cmdb golden, gate-16 23->13)
+2026-12-15T17:49:27Z cc-8 stackiq#2770 (MERGE PLEASE, head 3f081873): all PHPUnit reds of main run 49540458474 fixed in tests; left: phpmd/format/Newman/E2E/hydra gates (stackiq#2733 #2739 #2747-#2753 #2763-#2769 open), hydra gates 101/106/122/25/26/46/54/55/61 not started
