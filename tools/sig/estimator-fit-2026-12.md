@@ -194,6 +194,27 @@ Fitted model on `c14c238` (`report`, lizard 1.24.3, jscpd 4.0.5):
 | module coupling | 4.4 | 5.03 | 4.19 | -0.21 |
 | maintainability (p = 1 / -1) | 4.2 | 4.58 / 4.50 | 4.31 / 4.24 | +0.11 / +0.04 |
 
+### Duplication: variants tried (15 Dec, cc-8)
+
+Our duplication is 1.84% of code lines over all languages (PHP 1.74%, Vue
+2.51% of whole-file lines, JS 1.06%); the scan's 5.4 implies about 0.35%.
+Restricting Vue to `<script>` cannot close a 5x gap on its own (Vue is 15% of
+our volume). PHP variants on `c14c238`:
+
+| PHP duplication variant | redundant / share |
+|---|---|
+| as is (6-line windows, N-1 copies redundant) | 7,389 / 1.74% |
+| `use` and `namespace` lines not code | 5,380 / 1.37% |
+| same, plus `declare(` and `<?php` | 5,367 / 1.41% |
+| only duplicates across files | 6,219 / 1.47% |
+| windows of at least 100 non-blank characters | 5,954 / 1.41% |
+| windows of at least 150 non-blank characters | 3,242 / 0.77% |
+
+None reaches 0.35%, and none is a documented rule, so nothing is landed.
+The most repeated windows are file headers (`<?php` / `declare` /
+`namespace`, 50 times) and logger context arrays. Open; the gap is on the
+pessimistic side, so steering on our number is safe.
+
 Next: interfacing (caps, or a parameter count not yet found); Vue duplication
 scope (script only) for the duplication residual; `match` arms; whole Vue
 component and JS module-level code as units; then steps 5 (worst units on
