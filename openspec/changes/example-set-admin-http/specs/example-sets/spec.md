@@ -44,6 +44,25 @@ The passwords an install made for new accounts SHALL be stored encrypted with Ne
 - **AND** the second response carries none
 - @e2e exclude {covered by ExampleSetAdminServiceTest}
 
+### Requirement: OpenRegister's own wizard loads example sets
+
+OpenRegister's first-time setup wizard SHALL offer an optional example-set step that lists the sets of the enabled apps by name. The step's load action SHALL take a list of sets (`sets`) or one set (`set`), queue a check for each when `dryRun` is true and an install otherwise, and answer 409 while a run of any posted set is queued or running. A remove action SHALL queue a removal per posted set. Loading or skipping SHALL answer the step, so the wizard does not reopen for it.
+
+#### Scenario: the admin checks, then loads two sets
+
+- **GIVEN** an admin in the setup wizard on an instance with sets `kvk` and `zuidwaard`
+- **WHEN** the step posts `POST /api/setup/action/load-example-set` with `{ sets: ["kvk", "zuidwaard"], dryRun: true }`
+- **THEN** a check of each set is queued and the answer is 202 with one message per set
+- **AND** posting the same list without `dryRun` queues an install of each set and records the step as answered
+- @e2e exclude {needs a cron run per queued set; covered by SetupControllerTest}
+
+#### Scenario: the admin removes a loaded set
+
+- **GIVEN** set `voorbeeldzaken` is loaded
+- **WHEN** the step posts `POST /api/setup/action/remove-example-set` with `{ sets: ["voorbeeldzaken"] }`
+- **THEN** a removal of that set is queued and the answer is 202
+- @e2e exclude {needs a cron run; covered by SetupControllerTest}
+
 ### Requirement: Other apps use the same service in-process
 
 `ExampleSetAdminServiceInterface` SHALL be resolvable from the server container, so another app's setup controller can list, start and poll a run without an HTTP round trip.

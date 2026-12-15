@@ -1576,6 +1576,8 @@ OC.L10N.register(
     "Example" : "Exemple",
     "Example data" : "Dades d’exemple",
     "Example data fills the lists, detail pages and dashboards so you can see the app working straight away. Each card has its own Load button. Pick \"None\" on a production install." : "Les dades d’exemple omplen les llistes, les pàgines de detall i els taulers, perquè vegeu l’aplicació funcionant de seguida. Cada targeta té el seu propi botó \"Carrega\". Trieu \"Cap\" en una instal·lació de producció.",
+    "Example sets" : "Conjunts d'exemple",
+    "Example sets are complete stories that span several apps. Check a set first to see what it would write. Leave them off on a production install." : "Els conjunts d'exemple són històries completes que abasten diverses aplicacions. Comprova primer un conjunt per veure què escriuria. No els carreguis en una instal·lació de producció.",
     "Example value" : "Valor d'exemple",
     "Example value for this property" : "Valor d'exemple per a aquesta propietat",
     "Examples" : "Exemples",

@@ -5,7 +5,8 @@
  *
  * The day, or the moment on a day, that a `{{date:…}}` or `{{datetime:…}}`
  * placeholder names, counted from the install day, or from the first day of a
- * quarter counted from the install day's own (`{{date:q-1+14}}`).
+ * quarter counted from the install day's own (`{{date:q-1+14}}`), or of a month
+ * (`{{date:m-1+14}}`); and the yyyy-mm a `{{month:m-1}}` placeholder names.
  *
  * SPDX-License-Identifier: EUPL-1.2
  * SPDX-FileCopyrightText: 2026 Conduction B.V.
@@ -104,7 +105,8 @@ class ExampleSetMoment {
 	 * @return string
 	 */
 	private function momentPattern(string $kind): string {
-		$day = '(?:q(?<quarter>[+-]\d{1,2})(?<inQuarter>[+-]\d{1,3})|(?<days>[+-]?\d{1,4}))(?:@(?<weekday>mon|tue|wed|thu|fri|sat|sun))?';
+		$day = '(?:q(?<quarter>[+-]\d{1,2})(?<inQuarter>[+-]\d{1,3})|m(?<month>[+-]\d{1,2})(?<inMonth>[+-]\d{1,2})|(?<days>[+-]?\d{1,4}))'
+			.'(?:@(?<weekday>mon|tue|wed|thu|fri|sat|sun))?';
 		if ($kind === 'datetime') {
 			return '/^'.$day.' (?<hour>[01]\d|2[0-3]):(?<minute>[0-5]\d)$/';
 		}
@@ -131,6 +133,11 @@ class ExampleSetMoment {
 				->modify(sprintf('%+d days', (int) $match['inQuarter']));
 		}
 
+		if (($match['month'] ?? '') !== '') {
+			$day = $this->monthStart(today: $today, months: (int) $match['month'])
+				->modify(sprintf('%+d days', (int) $match['inMonth']));
+		}
+
 		if (($match['weekday'] ?? '') !== '') {
 			$day = $this->onOrAfter(day: $day, weekday: $match['weekday']);
 		}
@@ -154,4 +161,38 @@ class ExampleSetMoment {
 
 		return $first->modify(sprintf('%+d months', ($quarters * 3)));
 	}//end quarterStart()
+
+	/**
+	 * The first day of the month some months from the install day's own.
+	 *
+	 * @param DateTimeImmutable $today  The install day.
+	 * @param int               $months Months to move: -1 is the last full month.
+	 *
+	 * @return DateTimeImmutable The month's first day, at the install day's time.
+	 *
+	 * @spec openspec/changes/example-set-month-dates/specs/example-sets/spec.md#requirement-a-date-may-be-anchored-to-a-month-req-exs-027
+	 */
+	private function monthStart(DateTimeImmutable $today, int $months): DateTimeImmutable {
+		$first = $today->setDate((int) $today->format('Y'), (int) $today->format('n'), 1);
+
+		return $first->modify(sprintf('%+d months', $months));
+	}//end monthStart()
+
+	/**
+	 * The month a `{{month:m<±n>}}` placeholder names, as yyyy-mm: the month `n` months from the install day's own.
+	 *
+	 * @param string $rest  The reference after the colon, such as `m-1`.
+	 * @param mixed  $today The install day.
+	 *
+	 * @return string|null `2026-09`, or null without an install day or when malformed.
+	 *
+	 * @spec openspec/changes/example-set-month-dates/specs/example-sets/spec.md#requirement-a-placeholder-may-name-a-month-req-exs-028
+	 */
+	public function month(string $rest, mixed $today): ?string {
+		if (($today instanceof DateTimeImmutable) === false || preg_match('/^m(?<month>[+-]\d{1,2})$/', $rest, $match) !== 1) {
+			return null;
+		}
+
+		return $this->monthStart(today: $today, months: (int) $match['month'])->format('Y-m');
+	}//end month()
 }//end class

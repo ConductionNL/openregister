@@ -1576,6 +1576,8 @@ OC.L10N.register(
     "Example" : "Primer",
     "Example data" : "Vzorčni podatki",
     "Example data fills the lists, detail pages and dashboards so you can see the app working straight away. Each card has its own Load button. Pick \"None\" on a production install." : "Vzorčni podatki napolnijo sezname, strani s podrobnostmi in nadzorne plošče, tako da aplikacijo takoj vidite delovati. Vsaka kartica ima svoj gumb \"Naloži\". Pri produkcijski namestitvi izberite \"Brez\".",
+    "Example sets" : "Vzorčni nabori",
+    "Example sets are complete stories that span several apps. Check a set first to see what it would write. Leave them off on a production install." : "Vzorčni nabori so celovite zgodbe, ki zajemajo več aplikacij. Najprej preverite nabor, da vidite, kaj bi zapisal. Ne nalagajte jih v produkcijsko namestitev.",
     "Example value" : "Primer vrednosti",
     "Example value for this property" : "Primer vrednosti za to lastnost",
     "Examples" : "Primeri",

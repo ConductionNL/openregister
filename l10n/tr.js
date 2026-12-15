@@ -1576,6 +1576,8 @@ OC.L10N.register(
     "Example" : "Örnek",
     "Example data" : "Örnek veriler",
     "Example data fills the lists, detail pages and dashboards so you can see the app working straight away. Each card has its own Load button. Pick \"None\" on a production install." : "Örnek veriler listeleri, ayrıntı sayfalarını ve panoları doldurur; böylece uygulamayı hemen çalışırken görürsünüz. Her kartın kendi \"Yükle\" düğmesi vardır. Üretim kurulumunda \"Hiçbiri\" seçin.",
+    "Example sets" : "Örnek setler",
+    "Example sets are complete stories that span several apps. Check a set first to see what it would write. Leave them off on a production install." : "Örnek setler, birkaç uygulamaya yayılan eksiksiz hikâyelerdir. Ne yazacağını görmek için önce bir seti kontrol edin. Üretim kurulumunda bunları yüklemeyin.",
     "Example value" : "Örnek değer",
     "Example value for this property" : "Bu özellik için örnek değer",
     "Examples" : "Örnekler",
