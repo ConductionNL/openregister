@@ -50,3 +50,7 @@ Read main push run 49470957723 (9a2cf90c, after #3742/#3743 merged). Red jobs: H
 ## 2026-12-15T13:45:52Z ag-4
 - opencatalogi#3756 (MERGE PLEASE): the only function newly above complexity 10 since the floor commit (lizard over the lib/src diff) was src/services/metadataSuggestions.js aiSummaryLabel (11); split into two helpers, vitest 11/11, eslint clean. Not proof the rating is back at the floor; CI's estimator decides.
 - Still open: #3755 merge, Playwright data-file-import-failure-alert and federation-directory Sync now, Newman [budget]s (need the cov-lane stack).
+
+## 2026-12-15T15:50:25Z ag-5
+- Playwright on main run 49470957723: data-file-import-failure-alert failed with 'Could not open input file: occ' (specs ran php occ from the app dir). opencatalogi#3758 (MERGE PLEASE) passes cwd = server root; same call in woo-national-output-assurance fixed. Not run locally.
+- Still open: federation-directory 'no Sync now' (Actions button click timeout), other Playwright reds, Newman budgets, maintainability floor (#3756), #3755 merge.
