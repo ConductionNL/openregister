@@ -29,7 +29,7 @@ use Psr\Container\ContainerInterface;
  * public timeline.
  *
  * The public timeline is asked from the container on first use, not taken in
- * the constructor: PublicTimeline takes NoteServiceInterface, and NoteService
+ * the constructor: PublicTimeline takes NoteReaderInterface, and NoteService
  * takes this port, so a constructor dependency closed a cycle
  * (NoteService -> ObjectTimeline -> PublicTimeline -> NoteService). The
  * container resolved it only after ~16 s of recursion on every request and
