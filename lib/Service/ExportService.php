@@ -1759,27 +1759,28 @@ class ExportService implements ObjectExporterInterface, TablePdfRendererInterfac
 			return var_export($value, true);
 		}
 
-		if (is_scalar($value) === true) {
+		if (is_array($value) === true || is_object($value) === true) {
+			return $this->structuredValueToString(value: $value);
+		}
+
+		// Scalars, and any other type as a fallback.
+		return (string)$value;
+	}//end convertValueToString()
+
+	/**
+	 * Convert an array or object to a string: an object's own __toString when it has one, JSON otherwise.
+	 *
+	 * @param array|object $value The value to convert.
+	 *
+	 * @return string|null
+	 */
+	private function structuredValueToString(array|object $value): ?string {
+		if (is_object($value) === true && method_exists(object_or_class: $value, method: '__toString') === true) {
 			return (string)$value;
 		}
 
-		if (is_array($value) === true) {
-			// Convert array to JSON string.
-			return json_encode($value, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES);
-		}
-
-		if (is_object($value) === true) {
-			if (method_exists(object_or_class: $value, method: '__toString') === true) {
-				return (string)$value;
-			}
-
-			// Convert object to JSON string.
-			return json_encode($value, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES);
-		}
-
-		// Fallback for any other type.
-		return (string)$value;
-	}//end convertValueToString()
+		return json_encode($value, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES);
+	}//end structuredValueToString()
 
 	/**
 	 * Check if a schema property contains UUID references to other objects
