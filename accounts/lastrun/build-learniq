@@ -1,1 +1,1 @@
-2026-12-15T21:36:20Z ag-3 recheck: only 5.2 (deprecate routes, remove one release later) left; nothing buildable
+2026-12-15T23:38:27Z cc-7 recheck: only 5.2 (publish-and-sign-as-object-actions, remove deprecated routes one release later) left; latest release still pre-release v0.4.0-dev.20261215183103; nothing buildable

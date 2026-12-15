@@ -1,1 +1,1 @@
-2026-12-15T22:42:36Z jc-8 openregister#16193 SearchTrailMapperInterface 26 -> 9 merged into feature/refactoring; #16190 (ConversationMapper, jc-7) still awaits merge; next fleet-free: RegisterMapperInterface/Db mappers (EntityRelationMapper skipped: Core-typed)
+2026-12-15T23:35:16Z ag-7 merged #16190 #16221 #16224 #16228 #16229 #16233 into feature/refactoring (6 wide interfaces split); next: Core contracts, Translation/Configuration mappers
