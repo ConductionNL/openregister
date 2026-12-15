@@ -143,3 +143,21 @@
 2026-12-15T10:27:25Z ag-2 end live-n1 nothing doable without full stack build; no PR; stopped before coverage lanes (stack build exceeds this slot)
 2026-12-15T10:31:45Z ag-8 end main-green-learniq learniq#3435-#3437 MERGE PLEASE
 2026-12-15T10:35:22Z ag-7 end merge-a VERIFIED nextcloud-vue#3582 openregister#15989
+2026-12-15T10:36:24Z ag-8 end main-green-learniq +learniq#3438
+2026-12-15T10:37:16Z ag-7 end ci-common-newman 11 apps read, waits on .github#1065
+2026-12-15T10:40:49Z ag-7 end env-commercial-shillinq shillinq#3951 (task 4.1), lane finished
+2026-12-15T10:38:11Z ag-3 start
+2026-12-15T10:39:07Z ag-3 end cov-pw-launchpad blocked: NC download refused by proxy; idle
+2026-12-15T10:40:19Z ag-4 start
+2026-12-15T10:41:14Z ag-4 end main-green-hermiq analysed gate-7 rest, needs decision, no code
+2026-12-15T10:42:56Z ag-8 end main-green-learniq +learniq#3439
+2026-12-15T10:44:13Z ag-8 end env-keepiq-share-sender no change (run end)
+2026-12-15T10:44:13Z ag-8 end run: coordinator note, merge-a re-VERIFIED ncvue#3584, learniq#3435-#3439 MERGE PLEASE
+2026-12-15T10:48:12Z ag-5 start
+2026-12-15T10:48:44Z ag-5 end main-green-hermiq nothing unblocked, waiting on merges/decision
+2026-12-15T10:49:04Z ag-5 end main-green-learniq nothing unblocked
+2026-12-15T10:49:30Z ag-5 end ovf-n1 nothing free
+2026-12-15T10:55:08Z ag-6 start
+2026-12-15T11:13:29Z ag-6 end main-green-shillinq PR 3952 phpmd StaticAccess fixed, other phpmd rules and 1 phpcs error remain
+2026-12-15T11:01:29Z ag-7 start
+2026-12-15T11:08:47Z ag-8 start

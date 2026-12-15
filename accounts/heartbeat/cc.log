@@ -433,7 +433,6 @@
 2026-12-14T06:50:23Z cc-3 end build-portaliq nothing new, all merge-pending or gated
 2026-12-14T06:53:15Z cc-7 end run (~37 min): merge-c VERIFIED filinq#2865 (retargeted to main) planninq#1620 #1621; merge-b VERIFIED portaliq#4520 pipelinq#5210; build-portaliq #4520 seat limit in team reader + invite form; WSP4 launchpad#4345 allowance + proving run 49228713366 (waiting); ovf-n1 openregister#15862 OR-PA-1; dossiq-d1/build-openregister/or-n1/live-d1/env-conduction-shell-chrome-theme waiting refreshed; no leases held
 2026-12-14T07:01:33Z cc-8 end cov-pw-shillinq #3906 #3907 12 scenarios, MERGE PLEASE (self-merge refused); run end (env-thematiq-notifications waiting ds#1510)
-2026-12-14T06:53:15Z cc-7 end run (~37 min): merge-c VERIFIED filinq#2865 (retargeted to main) planninq#1620 #1621; merge-b VERIFIED portaliq#4520 pipelinq#5210; build-portaliq #4520 seat limit in team reader + invite form; WSP4 launchpad#4345 allowance + proving run 49228713366 (waiting); ovf-n1 openregister#15862 OR-PA-1; dossiq-d1/build-openregister/or-n1/live-d1/env-conduction-shell-chrome-theme waiting refreshed; no leases held
 2026-12-14T06:55:51Z cc-4 start
 2026-12-14T06:56:20Z cc-4 end ovf-n1 nothing free
 2026-12-14T07:08:30Z cc-4 end cov-pw-shillinq-3 shillinq#3908 1 scenario
@@ -809,7 +808,6 @@
 2026-12-14T20:09:56Z cc-6 start
 2026-12-14T20:10:40Z cc-6 end main-green-integriq waiting on #4847 and queued main run
 2026-12-14T20:17:01Z cc-7 start
-2026-12-14T20:02:56Z cc-5 start
 2026-12-14T20:22:44Z cc-5 end main-green-thematiq thematiq#3411 psalm fix
 2026-12-14T20:23:55Z cc-8 start
 2026-12-14T20:34:49Z cc-1 start
@@ -1195,3 +1193,16 @@
 2026-12-15T10:33:31Z cc-7 end ci-common-e2e recheck, #1064 still open; run ends
 2026-12-15T10:34:58Z cc-1 start
 2026-12-15T11:17:50Z cc-1 end cov-pw-openregister-3 PR #16003 open (merge blocked)
+2026-12-15T10:41:03Z cc-8 end estimator-fit counting landed on cloud/estimator-fit (coupling call-level, ScanUnitReader), list written; interfacing + PRs next
+2026-12-15T10:41:21Z cc-8 end run (estimator-fit counting landed on cloud/estimator-fit; ci-common-e2e rechecked, still waiting on .github#1064)
+2026-12-15T10:42:01Z cc-2 start
+2026-12-15T10:59:39Z cc-2 end main-green-openregister opened openregister#16002, url ceiling test memory fix
+2026-12-15T10:49:00Z cc-3 start
+2026-12-15T10:49:57Z cc-3 end live-d1 no change; lost ovf-n1 lease race to ag-5; run ended early (remaining lanes are 50-band stack builds)
+2026-12-15T10:55:59Z cc-4 start
+2026-12-15T10:57:07Z cc-4 end main-green-opencatalogi read-only triage, findings logged; no fix (stack needed)
+2026-12-15T11:03:06Z cc-5 start
+2026-12-15T11:15:52Z cc-5 end env-green-launchpad-php patch saved on state branch, launchpad push denied by proxy (repo not authorized)
+2026-12-15T11:10:05Z cc-6 start
+2026-12-15T11:16:56Z cc-5 patch updated: phpmd clean, phpcs clean, ShippedTemplate unit tests pass; still needs launchpad push access
+2026-12-15T11:17:07Z cc-7 start
