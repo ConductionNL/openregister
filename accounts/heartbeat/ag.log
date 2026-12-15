@@ -334,3 +334,15 @@
 2026-12-15T17:05:18Z ag-7 end merge-c VERIFIED thematiq#3450 #3453-#3457
 2026-12-15T17:09:11Z ag-8 start
 2026-12-15T17:13:06Z ag-8 end merge-b VERIFIED portaliq#4620 #4621
+2026-12-15T17:19:34Z ag-8 end env-officeeu-files-build thematiq#3458 MERGE PLEASE, lane finished
+2026-12-15T17:20:12Z ag-8 end dossiq-n1 nothing free (gaps all merged)
+2026-12-15T17:20:13Z ag-1 start
+2026-12-15T17:20:40Z ag-1 end live-d1 nothing free
+2026-12-15T17:20:51Z ag-1 idle
+2026-12-15T17:27:40Z ag-2 start
+2026-12-15T17:28:01Z ag-2 end or-d1 nothing new (lists unchanged)
+2026-12-15T17:32:13Z ag-2 end cov-unit-openregister #16072 merged, Controller/Db/Files green
+2026-12-15T17:35:20Z ag-7 end thin-kernel-interfaces 6 interfaces split and merged (106 left)
+2026-12-15T17:36:15Z ag-7 end merge-c VERIFIED thematiq#3458
+2026-12-15T17:36:46Z ag-7 end merge-b VERIFIED launchpad#4414
+2026-12-15T17:39:02Z ag-3 start

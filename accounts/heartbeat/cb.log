@@ -1359,6 +1359,7 @@
 2026-12-15T16:32:02Z cb-1 start
 2026-12-15T16:32:34Z cb-1 end live-n1 nothing buildable
 2026-12-15T16:38:44Z cb-2 start
+2026-12-15T16:59:17Z cb-2 end cov-pw-pipelinq-3 stack ok, 5 client-management scenarios are spec/app mismatches (logged), no PR
 2026-12-15T16:48:45Z cb-1 end live-n1 nothing buildable; cov-pw-versioniq 5 scenarios tagged
 2026-12-15T16:46:14Z cb-3 start
 2026-12-15T16:46:54Z cb-3 end main-green-decidiq recheck only, waiting on open PRs
@@ -1375,3 +1376,12 @@
 2026-12-15T17:08:16Z cb-6 idle (20-band lanes all rechecked nothing free; coverage stack build not started this run)
 2026-12-15T17:12:07Z cb-5 end cov-pw-integriq-3 stack built+seeded+harness proven, no spec yet (45 min used)
 2026-12-15T17:14:05Z cb-7 start
+2026-12-15T17:20:53Z cb-8 start
+2026-12-15T17:21:57Z cb-8 end WSP4 waiting: #4403 quality still queued
+2026-12-15T17:22:36Z cb-8 end merge-a VERIFIED openregister#16064
+2026-12-15T17:24:15Z cb-8 end or-n1 nothing free (#1904 residue checked)
+2026-12-15T17:24:57Z cb-8 end env-launchpad-cloud-r1 waiting on merges
+2026-12-15T17:32:02Z cb-1 start
+2026-12-15T17:32:42Z cb-1 end main-green-planninq waiting on #1652 merge / .github#1065
+2026-12-15T17:33:09Z cb-1 idle: only waiting lanes left (main-green-planninq #1652, env-portal-overview-r4 #4618/#5269 unmerged); 10-band lanes report nothing free
+2026-12-15T17:38:57Z cb-2 start
