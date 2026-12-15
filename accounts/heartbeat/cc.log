@@ -1277,3 +1277,4 @@
 2026-12-15T13:25:27Z cc-8 end perf-learniq-d1 CHECK: learniq main 8d575f80, since e8e9806 only #[Override] attributes and an instanceof guard in a flow-nodes listener; nothing on the objects API path
 2026-12-15T13:25:27Z cc-8 end perf-stackiq-n1 CHECK: stackiq main 7af42ec5, since 010965b #[Override] attributes and a match() refactor in ModuleComponentListener (same early-return); nothing to fix
 2026-12-15T13:25:27Z cc-8 end perf-thematiq-d1 CHECK: thematiq main 73d5acb6, since 83acc28c a Files-details injection on themed Files pages (TemplateResponse only, not the objects API); nothing to fix
+2026-12-15T13:35:11Z cc-1 start
