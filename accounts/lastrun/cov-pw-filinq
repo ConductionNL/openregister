@@ -1,1 +1,1 @@
-2026-12-14T13:53:55Z cb-1 filinq#2870 merged into feature/test-coverage: 5 document-share-links scenarios (sends-one-decision, four-documents, takes-a-link-back, archivist-reads-what-left, enforced-maximum-wins), each red under a mutant, gate-19 filinq 509->514
+2026-12-15T10:08:52Z cc-3 filinq#2893 merged: 3 scenarios (eml upload accept/reject, unknown fragment), mutation-checked
