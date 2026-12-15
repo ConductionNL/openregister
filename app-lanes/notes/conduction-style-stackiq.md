@@ -11,3 +11,6 @@ Plan (one PR to stackiq main):
 2. Check that the installed @conduction/nextcloud-vue (^2.312.0-dev.116) has `headerButtons` with `run`/headerActions support; the custom entries (find duplicates href, legacy import modal) may need `headerActions` entries with `type: 'link'` / an emit.
 3. GEMMA filter panel with five empty selects and the floating "Default Organisation" badge: needs a render to diagnose (not visible from code).
 4. Render before/after: needs a Nextcloud stack with stackiq + openregister (accounts/WORKER.md 'No Nextcloud in this environment?', cov-lane.md stack recipe).
+
+## jc-7, 2026-12-15T22:10:45Z
+Done in stackiq#2773 (plan steps 1-2): own header and toolbar removed, CnIndexPage showTitle + description + headerButtons [Download = headerAction stackiq-export-xlsx, actions-menu] + headerActions (save view, saved views, find duplicates href, legacy import, csv/xlsx). Locked nextcloud-vue 2.312.2 has all of it. Left: (a) CnIndexPage has no left-pane slot, so the header sits in the list column right of CnFacetSidebar; a full-width header needs a nextcloud-vue slot; (b) plan step 3 (empty GEMMA selects, org badge) needs a render.

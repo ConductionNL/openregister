@@ -21307,3 +21307,4 @@ QUESTION perf-read-n1/perf-create-n1 (perf-dossiq-n1, 2026-12-15T19:29:53Z): Ope
 - 2026-12-15T21:58:43Z or-unit-unit-lane-u06-size-service size: PR 16181 (merged to feature/refactoring) FlowRunAdvancer::advance 34 -> 19 lines
 MERGE PLEASE shillinq#3974
 - 2026-12-15T22:00:59Z or-unit-unit-lane-u07-size-service size: PR 16183 (merged to feature/refactoring) SaveObject::handleObjectCreation 31 -> 18 lines
+- 2026-12-15T22:10:45Z conduction-style-stackiq (pool jc-7) MERGE PLEASE stackiq#2773 (draft, head 2ab79d44): Applications/Services header via CnIndexPage showTitle+headerButtons (Download + Actions menu holding saved views, Find duplicates, legacy import, exports); vitest 3270/3270, eslint clean, l10n OK; NOT rendered (no stackiq stack here), please render on the laptop demo. Full-width header over the GEMMA panel needs a CnIndexPage side-pane slot in nextcloud-vue (not done).
