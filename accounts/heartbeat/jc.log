@@ -106,3 +106,4 @@
 2026-12-15T22:06:23Z jc-7 end main-green-launchpad waiting on main run + merges
 2026-12-15T22:10:45Z jc-7 end conduction-style-stackiq stackiq#2773 MERGE PLEASE
 2026-12-15T22:12:07Z jc-8 start
+2026-12-15T22:12:57Z jc-7 end conduction-style-ncvue nextcloud-vue#3593 item 2; 1 and 3 open
