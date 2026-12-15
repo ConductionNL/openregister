@@ -6249,7 +6249,7 @@ class MagicSearchHandler {
 		$field  = $property->field;
 		$config = self::withPartyAddressMatch(schema: $run->scope->schema, field: $field, property: $property->config);
 		if (is_array($config) === true && $this->isListSearchable(property: $config) === true) {
-			return $run->qb()->createFunction($this->listSearchPredicate(run: $run, field: $field, property: $config, pattern: $search->pattern));
+			return $run->qb()->createFunction($this->listSearchPredicate(search: $search, property: new SearchedProperty(field: $field, config: $config)));
 		}
 
 		return $this->substringSearchPredicate(search: $search, property: new SearchedProperty(field: $field, config: $config));
@@ -6372,17 +6372,18 @@ class MagicSearchHandler {
 	/**
 	 * One list property's predicate on the plain substring path, over its JSON text.
 	 *
-	 * @param SearchTermRun     $run      The term run.
-	 * @param string            $field    The property name.
-	 * @param array             $property The property definition.
-	 * @param IParameter|string $pattern  The bound `%term%` parameter, kept for fulltext.
+	 * @param PatternedTermRun $search   The term run with its bound `%term%` parameter, kept for fulltext.
+	 * @param SearchedProperty $property The property name and its (array) definition.
 	 *
 	 * @return string The predicate.
 	 *
 	 * @spec openspec/specs/zoeken-filteren/spec.md
 	 */
-	private function listSearchPredicate(SearchTermRun $run, string $field, array $property, IParameter|string $pattern): string {
-		$matchType   = $this->searchProfile?->matchTypeFor(property: $property) ?? PropertySearchProfileInterface::MATCH_FULLTEXT;
+	private function listSearchPredicate(PatternedTermRun $search, SearchedProperty $property): string {
+		$run         = $search->run;
+		$field       = $property->field;
+		$pattern     = $search->pattern;
+		$matchType   = $this->searchProfile?->matchTypeFor(property: $property->config) ?? PropertySearchProfileInterface::MATCH_FULLTEXT;
 		$listPattern = self::listElementPattern(matchType: $matchType, literal: mb_strtolower($run->term()));
 		if ($listPattern !== null) {
 			$pattern = $run->qb()->createNamedParameter($listPattern);
@@ -6863,15 +6864,7 @@ class MagicSearchHandler {
 		$propertyConfig = $sort->schema->getProperties()[$term->field];
 		$qb         = $term->qb;
 		$columnName = $this->sanitizeColumnName(name: $term->field);
-		$qb->addOrderBy(
-			$this->buildPropertySortExpression(
-				qb: $qb,
-				columnName: $columnName,
-				propertyConfig: $propertyConfig,
-				dateTimeColumns: $sort->dateTimeColumns
-			),
-			$term->direction
-		);
+		$qb->addOrderBy($this->buildPropertySortExpression(sort: $sort, term: $term), $term->direction);
 		if ($this->isTextProperty(propertyConfig: $propertyConfig) === true) {
 			$qb->addOrderBy('t.'.$columnName, $term->direction);
 		}
@@ -7390,21 +7383,19 @@ class MagicSearchHandler {
 	 * The column name passed in is already sanitised to [a-z0-9_]; it is
 	 * quoted again through the query builder so a reserved word stays valid.
 	 *
-	 * @param IQueryBuilder $qb             Query builder, used for identifier quoting.
-	 * @param string        $columnName     The sanitised property column name.
-	 * @param mixed         $propertyConfig The property's schema definition.
-	 * @param array<int, string>|null $dateTimeColumns Columns whose real type is a date or timestamp; null when unknown.
+	 * @param SortRequest $sort The requested order: its schema and the columns whose real type is a
+	 *                          date or timestamp (null when unknown).
+	 * @param FieldOrder  $term The field, which names a property of the schema, and its query builder
+	 *                          (used for identifier quoting).
 	 *
 	 * @return string|IQueryFunction The column reference or COALESCE expression.
 	 *
 	 * @spec openspec/changes/notification-links-in-releases-and-case-insensitive-order/specs/register-i18n/spec.md#requirement-ordering-by-a-text-property-must-ignore-case
 	 */
-	private function buildPropertySortExpression(
-		IQueryBuilder $qb,
-		string $columnName,
-		mixed $propertyConfig,
-		?array $dateTimeColumns = null
-	): string|IQueryFunction {
+	private function buildPropertySortExpression(SortRequest $sort, FieldOrder $term): string|IQueryFunction {
+		$qb             = $term->qb;
+		$columnName     = $this->sanitizeColumnName(name: $term->field);
+		$propertyConfig = $sort->schema->getProperties()[$term->field];
 		$isText = $this->isTextProperty(propertyConfig: $propertyConfig);
 		if ($isText === true) {
 			// Text orders without regard to case, as OpenRegister's own lists
@@ -7414,7 +7405,9 @@ class MagicSearchHandler {
 			return $qb->createFunction($this->lowerSql(expression: $qb->getColumnName($columnName, 't')));
 		}
 
-		if ($this->isDateTimeSortColumn(columnName: $columnName, propertyConfig: $propertyConfig, dateTimeColumns: $dateTimeColumns) === false) {
+		if (self::isDateFormattedString(propertyConfig: $propertyConfig) === false
+			|| self::isDateTimeColumn(columnName: $columnName, dateTimeColumns: $sort->dateTimeColumns) === false
+		) {
 			return "t.{$columnName}";
 		}
 
@@ -7425,19 +7418,17 @@ class MagicSearchHandler {
 	}//end buildPropertySortExpression()
 
 	/**
-	 * Whether a sort column is a date or date-time string property stored in a real date column.
+	 * Whether a sort column's real type is a date or timestamp, so it may fall back to `_created` for nulls.
 	 *
 	 * @param string                  $columnName      The sanitised property column name.
-	 * @param mixed                   $propertyConfig  The property's schema definition.
 	 * @param array<int, string>|null $dateTimeColumns Columns whose real type is a date or timestamp; null when unknown.
 	 *
-	 * @return bool True when the column falls back to `_created` for nulls.
+	 * @return bool True when the column type is known and is a date or timestamp.
 	 */
-	private function isDateTimeSortColumn(string $columnName, mixed $propertyConfig, ?array $dateTimeColumns): bool {
+	private static function isDateTimeColumn(string $columnName, ?array $dateTimeColumns): bool {
 		return $dateTimeColumns !== null
-			&& in_array(strtolower($columnName), $dateTimeColumns, true) === true
-			&& self::isDateFormattedString(propertyConfig: $propertyConfig) === true;
-	}//end isDateTimeSortColumn()
+			&& in_array(strtolower($columnName), $dateTimeColumns, true) === true;
+	}//end isDateTimeColumn()
 
 	/**
 	 * Whether a property definition is a string formatted as a date or date-time.

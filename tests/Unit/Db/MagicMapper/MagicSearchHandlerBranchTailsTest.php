@@ -25,6 +25,8 @@ use OCA\OpenRegister\Db\MagicMapper\ChildCountQuery;
 use OCA\OpenRegister\Db\MagicMapper\ConditionGroup;
 use OCA\OpenRegister\Db\MagicMapper\ConditionLeaf;
 use OCA\OpenRegister\Db\MagicMapper\ObjectFilterRun;
+use OCA\OpenRegister\Db\MagicMapper\PatternedTermRun;
+use OCA\OpenRegister\Db\MagicMapper\SearchedProperty;
 use OCA\OpenRegister\Db\MagicMapper\ConditionSqlRun;
 use OCA\OpenRegister\Db\MagicMapper\LifecycleColumns;
 use OCA\OpenRegister\Db\MagicMapper\DraftListRequest;
@@ -227,14 +229,14 @@ final class MagicSearchHandlerBranchTailsTest extends TestCase {
 
 		$this->assertSame(
 			'openregister_fold("tags"::text) LIKE openregister_fold(:p)',
-			str_replace('t.', '', $this->call('listSearchPredicate', $run, 'tags', ['type' => 'array'], ':p'))
+			str_replace('t.', '', $this->call('listSearchPredicate', new PatternedTermRun(run: $run, pattern: ':p'), new SearchedProperty(field: 'tags', config: ['type' => 'array'])))
 		);
 	}//end testAListSearchPredicateUsesTheFoldingWhenThereIsOne()
 
 	public function testAListSearchPredicateCastsToCharOnMySql(): void {
 		$run = $this->termRun(isPostgres: false, folding: null);
 
-		$this->assertSame('LOWER(CAST(t.`tags` AS CHAR)) LIKE :p', $this->call('listSearchPredicate', $run, 'tags', ['type' => 'array'], ':p'));
+		$this->assertSame('LOWER(CAST(t.`tags` AS CHAR)) LIKE :p', $this->call('listSearchPredicate', new PatternedTermRun(run: $run, pattern: ':p'), new SearchedProperty(field: 'tags', config: ['type' => 'array'])));
 	}//end testAListSearchPredicateCastsToCharOnMySql()
 
 	public function testAFuzzyLeafUsesTheFoldingSimilarity(): void {
