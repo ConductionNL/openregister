@@ -1269,3 +1269,4 @@
 2026-12-15T13:13:02Z cc-6 start main-green-openregister
 2026-12-15T13:13:39Z cc-6 end main-green-openregister no change (phpmd false positives noted)
 2026-12-15T13:17:05Z cc-7 start
+2026-12-15T13:20:55Z cc-5 end run (cov-pw-openregister-2: PR openregister#16015; Agents soft-refresh scenario stale, noted)
