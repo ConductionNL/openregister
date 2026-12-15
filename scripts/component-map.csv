@@ -6063,3 +6063,5 @@ Kernel/Contracts/Core/CorrectionTargetsInterface.php,,Kernel,,,,,Kernel
 Service/Quality/QualityListingRequest.php,,Service,,,,,Kernel
 Service/Quality/QualityListingWindow.php,,Service,,,,,Kernel
 Service/Sharing/AccessLinkUse.php,,Service,,,,,Kernel
+Search/Service/Vectorization/HybridSearchRequest.php,,Search,,,,,Kernel
+Search/Service/Vectorization/SemanticSearchRequest.php,,Search,,,,,Kernel
