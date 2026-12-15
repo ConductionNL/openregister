@@ -1,1 +1,1 @@
-2026-12-15T12:03:28Z cc-5 no change: own list still empty (batches 1-3 on main, flow retirement waits on demo-host drains)
+2026-12-15T14:23:18Z ag-7 no change; #2167 has a decision but integriq has no SMTP send path to wire into
