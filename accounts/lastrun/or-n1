@@ -1,1 +1,1 @@
-2026-12-15T09:22:24Z ag-7 or-n1 batch 3 (credential broker) checked: #4652 #4653 #2718 already fixed on main with tests naming them (CredentialBrokerService::recordUse + CredentialBrokerServiceTest); issues are WilcoLouwerse's, so Refs only, nothing to build
+2026-12-15T09:32:57Z cb-1 batch 16 verified fixed on main, no code; #4598 #2701 #2509 need live stack
