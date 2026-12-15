@@ -1225,3 +1225,4 @@
 2026-12-15T11:59:01Z cc-7 end merge-b VERIFIED 22 PRs, 5 conflicts cleared, 1 own red fixed
 2026-12-15T12:00:10Z cc-7 end main-green-decidiq phpmd sized (89 findings), no fix; run ends at ~50 min
 2026-12-15T12:02:54Z cc-5 start
+2026-12-15T12:03:28Z cc-5 end integriq-n1 no change, list exhausted
