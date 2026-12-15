@@ -1471,6 +1471,7 @@
 2026-12-15T20:29:08Z cb-8 end unit-lane-u03-complexity PR 16138 merged (9->1 units above McCabe 5)
 2026-12-15T20:31:49Z cb-1 start
 2026-12-15T20:38:42Z cb-2 start
+2026-12-15T20:52:48Z cb-2 end cov-pw-integriq-3 +1 scenario, integriq#4864 merged
 2026-12-15T20:39:14Z cb-8 end unit-lane-u11-complexity PR 16146 merged
 2026-12-15T20:42:38Z cb-8 end unit-lane-u07-size-service PR 16153 merged
 2026-12-15T20:43:58Z cb-1 end cov-pw-learniq +3 dashboard scenarios anchored (learniq PR 3444)
