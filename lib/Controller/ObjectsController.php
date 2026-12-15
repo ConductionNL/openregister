@@ -3757,9 +3757,7 @@ class ObjectsController extends Controller implements
 			$miss  = $e;
 		}
 
-		if ($found === null && $read->scoped === true) {
-			$found = $this->grantedOnThisRecord(show: $show, read: $read);
-		}
+		$found = $this->orGrantedOnThisRecord(found: $found, show: $show, read: $read);
 
 		// A miss stays the miss it was: thrown when the read threw, null when it answered null.
 		if ($found === null && $miss !== null) {
@@ -3768,6 +3766,23 @@ class ObjectsController extends Controller implements
 
 		return $found;
 	}//end foundForShow()
+
+	/**
+	 * The object found, or on a scoped miss the row a record-level grant opens to the caller.
+	 *
+	 * @param ObjectEntity|null $found The object the scoped read answered.
+	 * @param ObjectShow        $show  The show being answered.
+	 * @param ObjectReadOptions $read  The read options.
+	 *
+	 * @return ObjectEntity|null The object, or null.
+	 */
+	private function orGrantedOnThisRecord(?ObjectEntity $found, ObjectShow $show, ObjectReadOptions $read): ?ObjectEntity {
+		if ($found !== null || $read->scoped === false) {
+			return $found;
+		}
+
+		return $this->grantedOnThisRecord(show: $show, read: $read);
+	}//end orGrantedOnThisRecord()
 
 	/**
 	 * The object, when a grant that holds for this one record lets the caller read it.
@@ -3793,8 +3808,8 @@ class ObjectsController extends Controller implements
 	 * @SuppressWarnings(PHPMD.StaticAccess) BreakGlassDeclaration is a stateless helper over its arguments; there is nothing to inject.
 	 */
 	private function grantedOnThisRecord(ObjectShow $show, ObjectReadOptions $read): ?ObjectEntity {
-		$schema = ($show->resolved['schemaEntity'] ?? null);
-		if (($schema instanceof Schema) === false || $this->recordGrantsDeclared(schema: $schema) === false) {
+		$schema = $this->recordGrantSchema(show: $show);
+		if ($schema === null) {
 			return null;
 		}
 
@@ -3813,6 +3828,22 @@ class ObjectsController extends Controller implements
 
 		return null;
 	}//end grantedOnThisRecord()
+
+	/**
+	 * The schema of a show when it declares record-level grants, or null.
+	 *
+	 * @param ObjectShow $show The show being answered.
+	 *
+	 * @return Schema|null The schema.
+	 */
+	private function recordGrantSchema(ObjectShow $show): ?Schema {
+		$schema = ($show->resolved['schemaEntity'] ?? null);
+		if (($schema instanceof Schema) === false || $this->recordGrantsDeclared(schema: $schema) === false) {
+			return null;
+		}
+
+		return $schema;
+	}//end recordGrantSchema()
 
 	/**
 	 * Whether a grant on the record itself can apply: the schema declares
@@ -4384,10 +4415,7 @@ class ObjectsController extends Controller implements
 			return new JSONResponse(data: ['message' => $e->getMessage()], statusCode: 404);
 		}
 
-		$id = $this->request->getParam('id');
-		if (is_string($id) === false || $id === '') {
-			$id = null;
-		}
+		$id = $this->sampleIdParam();
 
 		$refusal = $this->sampleRefusal(
 			ref: new ObjectRef(register: $register, schema: $schema, id: (string)$id),
@@ -4409,6 +4437,20 @@ class ObjectsController extends Controller implements
 	}//end validateSample()
 
 	/**
+	 * The `id` request parameter of a sample validation, or null when it is absent or blank.
+	 *
+	 * @return string|null The id of the object the sample would update.
+	 */
+	private function sampleIdParam(): ?string {
+		$id = $this->request->getParam('id');
+		if (is_string($id) === false || $id === '') {
+			return null;
+		}
+
+		return $id;
+	}//end sampleIdParam()
+
+	/**
 	 * Why the caller may not ask for a verdict on this sample, or null when they may.
 	 *
 	 * @param ObjectRef $ref          The register, schema and, on an update, the object.
@@ -4422,11 +4464,7 @@ class ObjectsController extends Controller implements
 	private function sampleRefusal(ObjectRef $ref, mixed $schemaEntity, bool $update): ?JSONResponse {
 		$permissions = $this->container->get(\OCA\OpenRegister\Service\Object\PermissionHandlerInterface::class);
 		if ($update === false) {
-			if ($permissions->hasPermission(ask: new PermissionAsk(schema: $schemaEntity, action: 'create')) === true) {
-				return null;
-			}
-
-			return new JSONResponse(data: ['message' => 'You may not create objects in this schema.'], statusCode: 403);
+			return self::sampleCreateRefusal(permissions: $permissions, schemaEntity: $schemaEntity);
 		}
 
 		$object = $this->presenceObjectOrRefusal(ref: $ref);
@@ -4444,6 +4482,22 @@ class ObjectsController extends Controller implements
 
 		return new JSONResponse(data: ['message' => 'You may not update this object.'], statusCode: 403);
 	}//end sampleRefusal()
+
+	/**
+	 * Why a sample for a new object may not be validated, or null when the caller may create one.
+	 *
+	 * @param \OCA\OpenRegister\Service\Object\PermissionHandlerInterface $permissions  The permission handler.
+	 * @param mixed                      $schemaEntity The schema the sample is for.
+	 *
+	 * @return JSONResponse|null The 403, or null.
+	 */
+	private static function sampleCreateRefusal(\OCA\OpenRegister\Service\Object\PermissionHandlerInterface $permissions, mixed $schemaEntity): ?JSONResponse {
+		if ($permissions->hasPermission(ask: new PermissionAsk(schema: $schemaEntity, action: 'create')) === true) {
+			return null;
+		}
+
+		return new JSONResponse(data: ['message' => 'You may not create objects in this schema.'], statusCode: 403);
+	}//end sampleCreateRefusal()
 
 	/**
 	 * The request body, after the listeners of the write-request event (the interception webhooks) answered.
@@ -4822,15 +4876,25 @@ class ObjectsController extends Controller implements
 			);
 		}
 
-		if ($this->services->transfer->get()->upsertOnKeyHandler === null
-			|| ($resolved['registerEntity'] instanceof Register) === false
-			|| ($resolved['schemaEntity'] instanceof Schema) === false
-		) {
+		if ($this->upsertOnKeyAvailable(resolved: $resolved) === false) {
 			return new JSONResponse(data: ['error' => 'Upsert on a key is not available here.'], statusCode: 501);
 		}
 
 		return null;
 	}//end upsertPreconditionRefusal()
+
+	/**
+	 * Whether an upsert on a key can run: the handler is wired and register and schema resolved.
+	 *
+	 * @param array<string, mixed> $resolved The resolved register and schema.
+	 *
+	 * @return bool True when it can run.
+	 */
+	private function upsertOnKeyAvailable(array $resolved): bool {
+		return $this->services->transfer->get()->upsertOnKeyHandler !== null
+			&& ($resolved['registerEntity'] instanceof Register) === true
+			&& ($resolved['schemaEntity'] instanceof Schema) === true;
+	}//end upsertOnKeyAvailable()
 
 	/**
 	 * Release the lock this writer holds, after their own write has landed.
@@ -6402,15 +6466,9 @@ class ObjectsController extends Controller implements
 			return $source;
 		}
 
-		try {
-			$resolved = $this->resolveRegisterSchemaRef(ref: new RegisterSchemaRef(register: $register, schema: $schema), objectService: $objectService);
-		} catch (RegisterNotFoundException|SchemaNotFoundException $e) {
-			return new JSONResponse(data: ['message' => $e->getMessage()], statusCode: 404);
-		}
-
-		$permissions = $this->container->get(\OCA\OpenRegister\Service\Object\PermissionHandlerInterface::class);
-		if ($permissions->hasPermission(ask: new PermissionAsk(schema: $resolved['schemaEntity'], action: 'create')) === false) {
-			return new JSONResponse(data: ['error' => 'You may not create objects in this schema.'], statusCode: 403);
+		$resolved = $this->copyTargetOrRefusal(target: new RegisterSchemaRef(register: $register, schema: $schema), objectService: $objectService);
+		if ($resolved instanceof JSONResponse) {
+			return $resolved;
 		}
 
 		$body     = $this->copyBody(source: $source, schema: $resolved['schemaEntity']);
@@ -6423,6 +6481,29 @@ class ObjectsController extends Controller implements
 
 		return $this->copyWithLinks(copy: new CopyRun(source: $source, create: $create, include: $include));
 	}//end copy()
+
+	/**
+	 * The resolved register and schema a copy lands in, or the 404 or 403 that stops it.
+	 *
+	 * @param RegisterSchemaRef         $target        The register and schema of the copy.
+	 * @param ObjectOperationsInterface $objectService The object service.
+	 *
+	 * @return array<string, mixed>|JSONResponse The resolved register and schema, or the refusal.
+	 */
+	private function copyTargetOrRefusal(RegisterSchemaRef $target, ObjectOperationsInterface $objectService): array|JSONResponse {
+		try {
+			$resolved = $this->resolveRegisterSchemaRef(ref: $target, objectService: $objectService);
+		} catch (RegisterNotFoundException|SchemaNotFoundException $e) {
+			return new JSONResponse(data: ['message' => $e->getMessage()], statusCode: 404);
+		}
+
+		$permissions = $this->container->get(\OCA\OpenRegister\Service\Object\PermissionHandlerInterface::class);
+		if ($permissions->hasPermission(ask: new PermissionAsk(schema: $resolved['schemaEntity'], action: 'create')) === false) {
+			return new JSONResponse(data: ['error' => 'You may not create objects in this schema.'], statusCode: 403);
+		}
+
+		return $resolved;
+	}//end copyTargetOrRefusal()
 
 	/**
 	 * Refuse a copy for an anonymous caller or a malformed request.
@@ -7206,6 +7287,23 @@ class ObjectsController extends Controller implements
 		}
 
 		$schemaEntity = $this->schemaInRegister(schemaRef: $source->schema, register: $this->registerOrNull(registerRef: $source->register));
+		if ($this->mayMerge(schemaEntity: $schemaEntity, sourceObject: $sourceObject, target: $target) === false) {
+			return new JSONResponse(data: ['error' => 'You may not merge these objects.'], statusCode: 403);
+		}
+
+		return null;
+	}//end mergeAccessRefusal()
+
+	/**
+	 * Whether the caller may update the merge target and delete the merged source; both are asked.
+	 *
+	 * @param Schema       $schemaEntity The schema of both objects.
+	 * @param ObjectEntity $sourceObject The object merged away.
+	 * @param ObjectEntity $target       The object merged into.
+	 *
+	 * @return bool True when both are allowed.
+	 */
+	private function mayMerge(Schema $schemaEntity, ObjectEntity $sourceObject, ObjectEntity $target): bool {
 		$permissions = $this->container->get(\OCA\OpenRegister\Service\Object\PermissionHandlerInterface::class);
 		$mayUpdateTarget = $permissions->hasPermission(
 			ask: (new PermissionAsk(schema: $schemaEntity, action: 'update'))
@@ -7217,12 +7315,9 @@ class ObjectsController extends Controller implements
 				->askedBy(userId: null, objectOwner: $sourceObject->getOwner())
 				->about(object: $sourceObject, register: null)
 		);
-		if ($mayUpdateTarget === false || $mayDeleteSource === false) {
-			return new JSONResponse(data: ['error' => 'You may not merge these objects.'], statusCode: 403);
-		}
 
-		return null;
-	}//end mergeAccessRefusal()
+		return $mayUpdateTarget === true && $mayDeleteSource === true;
+	}//end mayMerge()
 
 	/**
 	 * What a merge request is missing.
