@@ -1,1 +1,1 @@
-2026-12-14T08:30:29Z land.sh still refused by auto mode in pool sessions (unchanged; re-checked by cb-7); needs a session where landing is allowed
+2026-12-15T16:23:57Z land.sh squash-merges to main (lander text) vs branch model feature/refactoring, and was refused by auto mode in pool sessions; not retried by cb-8 (a 30-min background run does not fit). Needs a session where landing is allowed and land.sh retargeted to feature/refactoring
