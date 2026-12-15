@@ -20899,3 +20899,4 @@ MERGE PLEASE openregister#16008 (or-n1 #2288 header template)
 - 2026-12-15T14:52:47Z or-unit-U12 interfacing: PR 16041 merged to feature/refactoring, files lib/Service/Lifecycle/TransitionEngine.php, units with 3+ params 15 -> 12 (reopenCandidates, graphCandidates, graphMoveCandidate)
 - 2026-12-15T14:54Z or-unit-U15 HALTED: no WORKER= in routine prompt; nothing unpushed, no leases held [skip ci]
 - 2026-12-15T14:55:39Z or-unit-U14 interfacing: PR 16043 merged to feature/refactoring, files lib/Db/SchemaMapper.php, units with 3+ params 14 -> 12 (31 code lines out of the band)
+- 2026-12-15T14:58:06Z or-unit-U03 complexity: PR 16044 merged to feature/refactoring, files lib/Service/Notification/ReferencedAddressNotifier.php, units above McCabe 5: 3 -> 0
