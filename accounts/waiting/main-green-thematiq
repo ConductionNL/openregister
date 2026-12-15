@@ -1,1 +1,1 @@
-2026-12-15T05:33:45Z waits on merge of thematiq#3429 #3425-#3428 #3411 (all still open) and a main code-quality run (49453554624 still queued)
+2026-12-15T07:37:42Z waits on merge of thematiq#3425 #3426 #3427 #3428 #3411 (all open, checks green, blocked by ruleset; #3429 merged) and main code-quality runs 49481872470/49473910363/49453554624 (still queued/pending)

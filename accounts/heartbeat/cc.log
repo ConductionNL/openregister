@@ -1061,3 +1061,53 @@
 2026-12-15T05:40:56Z cc-8 end env-portal-tickets-r3 pipelinq#5257 + portaliq#4593
 2026-12-15T05:41:56Z cc-2 start
 2026-12-15T05:42:14Z cc-8 end merge-a VERIFIED hermiq#2406
+2026-12-15T05:51:14Z cc-2 end cov-pw-learniq learniq#3433 3 scenarios
+2026-12-15T05:46:36Z cc-8 end env-officeeu-polish-r2 thematiq#3431
+2026-12-15T05:46:46Z cc-8 end run: env-portal-tickets-r3 (pipelinq#5257, portaliq#4593), merge-a (VERIFIED hermiq#2406), env-officeeu-polish-r2 (thematiq#3431); stopped to keep context in budget
+2026-12-15T05:48:46Z cc-3 start
+2026-12-15T06:14:42Z cc-3 end cov-pw-thematiq +8 scenarios thematiq workplace-layout
+2026-12-15T05:52:49Z cc-7 end merge-c VERIFIED 15 PRs (learniq 5, shillinq 2 fixed, humaniq 1, versioniq 6 (1 fixed), buildiq 1, filinq 1, larpinq 1)
+2026-12-15T05:56:02Z cc-4 start
+2026-12-15T05:57:15Z cc-4 end main-green-launchpad gate-42 PR #4397
+2026-12-15T06:01:26Z cc-7 end merge-b VERIFIED keepiq#2251 #2252, dossiq#9975, portaliq#4592 (main merged in)
+2026-12-15T06:02:59Z cc-5 start
+2026-12-15T06:04:32Z cc-5 end lint-main-integriq already green
+2026-12-15T06:05:33Z cc-5 end main-green-learniq waiting on merges
+2026-12-15T06:06:01Z cc-5 end main-green-launchpad waiting on merges
+2026-12-15T06:09:52Z cc-6 start
+2026-12-15T06:10:08Z cc-6 end live-n1 no actionable change found
+2026-12-15T06:16:59Z cc-7 start
+2026-12-15T06:23:50Z cc-8 start
+2026-12-15T06:30:20Z cc-8 end ci-common-newman .github#1065 opened (skeleton copy), per-app newman rows written
+2026-12-15T06:34:53Z cc-1 start
+2026-12-15T06:35:22Z cc-1 end or-n1 nothing buildable (inputs unchanged; only openregister attached)
+2026-12-15T06:35:22Z cc-1 idle
+2026-12-15T06:36:28Z cc-8 end env-officeeu-polish-r2 workspace-demo#330 + thematiq#3436, lane done
+2026-12-15T06:42:11Z cc-2 start
+2026-12-15T06:49:33Z cc-2 end cov-newman-4 2 PRs shillinq#3948 #3949 (cbcr figures + return routes)
+2026-12-15T06:48:49Z cc-3 start
+2026-12-15T06:49:04Z cc-8 end main-green-stackiq stackiq#2747-#2753
+2026-12-15T06:49:54Z cc-8 end main-green-pipelinq waiting on queued CI
+2026-12-15T06:49:49Z cc-3 end main-green-larpinq read-only recheck, PRs 1332/1333/1334 waiting on CI/merge
+2026-12-15T06:51:00Z cc-8 end main-green-shillinq shillinq#3950
+2026-12-15T06:52:17Z cc-8 end main-green-opencatalogi waiting on run 49470948107
+2026-12-15T06:53:25Z cc-7 end merge-c verified 9, held 3 lock refreshes, opened design-system#1524
+2026-12-15T06:54:50Z cc-8 end main-green-buildiq buildiq#2454
+2026-12-15T06:54:48Z cc-7 end env-commercial-launchpad still waiting on nextcloud-vue release
+2026-12-15T06:56:00Z cc-4 start
+2026-12-15T06:55:41Z cc-8 end env-commercial-pipelinq no change (run time; note on fragment action merging left in app-lanes/notes)
+2026-12-15T06:55:41Z cc-8 end-of-run
+2026-12-15T06:56:34Z cc-4 end fix-hex-fade waiting on design-system#1522 merge
+2026-12-15T06:57:30Z cc-4 end dossiq-d1 gaps 1-2 already fixed, 3-5 need live stack
+2026-12-15T06:59:05Z cc-4 end main-green-dossiq dossiq#9981
+2026-12-15T07:03:00Z cc-5 start
+2026-12-15T07:05:33Z cc-5 end main-green-dossiq dossiq#9983
+2026-12-15T07:10:23Z cc-6 start
+2026-12-15T07:11:31Z cc-6 end main-green-dossiq dossiq#9984
+2026-12-15T07:16:51Z cc-7 start
+2026-12-15T07:25:51Z cc-7 end merge-a VERIFIED 3 (nextcloud-vue#3578 #3576, openregister#15958)
+2026-12-15T07:24:03Z cc-8 start
+2026-12-15T07:35:01Z cc-1 start
+2026-12-15T07:35:21Z cc-1 idle (free lanes need repos outside session scope; openregister lanes waiting/done)
+2026-12-15T07:37:02Z cc-7 end env-portal-pages-r3 portaliq#4602 #4603 (+#4604 draft)
+2026-12-15T07:37:42Z cc-7 end main-green-thematiq waiting (merges, queued main runs)

@@ -1,1 +1,1 @@
-2026-12-15T04:56:28Z cc-4 checked: integriq#4825 #4836 #4843 all merged, passwork left = 1.2 fixtures (external), 2.1c (.github#1058), 4.x; no stack built, no code written
+2026-12-15T06:48:28Z ag-5 rechecked: remaining integriq items are fleet-gated or need demo hosts (retire-flow prune, drain counts); no code written

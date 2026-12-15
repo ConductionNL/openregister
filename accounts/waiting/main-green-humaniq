@@ -1,1 +1,1 @@
-2026-12-15T04:43:06Z humaniq#1560 (store 500s on stable35) MERGE PLEASE; waits on #1557 #1559 #1560 merges, .github#1019 re-vendor decision, gate-7 close() product call; Playwright needs a stack
+2026-12-15T06:53:51Z waiting on coordinator merge of humaniq#1560 (PR quality check skipped; remaining gates shared .github#1019)

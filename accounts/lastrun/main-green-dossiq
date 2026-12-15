@@ -1,1 +1,1 @@
-2026-12-15T04:42:00Z cc-8 dossiq#9976 psalm stub for ExampleSetInstallInput (ratchet +1 removed) MERGE PLEASE
+2026-12-15T07:32:59Z cb-1 no new work: cb-8 pushed dossiq#9985 a minute earlier (open, blocked on CI); remaining reds (CaseTypeRights x13, phpmd structural, Hydra, e2e) need that merge plus a fresh main run first
