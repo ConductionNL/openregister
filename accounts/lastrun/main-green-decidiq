@@ -1,1 +1,1 @@
-2026-12-15T05:34:35Z cb-8 opened decidiq#3042 (PHPUnit bootstrap: Doctrine stubs loaded before base.php shadowed real dbal; 6 errors in every leg; pure-unit suite 6761 OK locally); MERGE PLEASE queued; left: phpmd, Hydra, Newman, psalm/phpcs/schema-l10n via #3030-3033
+2026-12-15T07:51:12Z cc-7 decidiq#3043 (gate-60) #3044 (gate-58) #3045 (gate-46 12->7), .github#1066 (gate-55 headerWidget); notes on gate-6/57

@@ -1,1 +1,1 @@
-2026-12-15T06:35:54Z ag-1 nothing worth testing left by class-reference scan of lib/Service,Db,Helper,Util (only interfaces, constant field-type maps, one readonly DTO)
+2026-12-15T08:08:48Z ag-6 pcov risky-test sweep of Service/**: 119 tests got declared uses, merged as openregister#15988 and #15990 into feature/test-coverage; open: Object 1 failure (ExactMultipleOfKeywordEdgesTest, 18-digit compare), ObjectSource 51 errors, Dbal 24 errors (sandbox?); not yet swept: tests/Unit outside Service (Command, Event, Search...)
