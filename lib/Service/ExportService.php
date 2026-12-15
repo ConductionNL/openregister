@@ -1711,10 +1711,7 @@ class ExportService implements ObjectExporterInterface, TablePdfRendererInterfac
 	 */
 	private function metadataValue(ObjectEntity $object, string $field): ?string {
 		$value = $object->getObjectArray()[$field] ?? null;
-		if (is_string($value) === false
-			|| str_contains(haystack: $value, needle: 'T') === false
-			|| str_contains(haystack: $value, needle: 'Z') === false
-		) {
+		if ($this->looksLikeIsoTimestamp(value: $value) === false) {
 			return $this->convertValueToString(value: $value);
 		}
 
@@ -1724,6 +1721,21 @@ class ExportService implements ObjectExporterInterface, TablePdfRendererInterfac
 			return $value;
 		}
 	}//end metadataValue()
+
+	/**
+	 * Whether a metadata value reads as an ISO 8601 UTC timestamp (a string holding a `T` and a `Z`).
+	 *
+	 * @param mixed $value The metadata value.
+	 *
+	 * @return bool True for a string with both markers.
+	 *
+	 * @psalm-assert-if-true string $value
+	 */
+	private function looksLikeIsoTimestamp(mixed $value): bool {
+		return is_string($value) === true
+			&& str_contains(haystack: $value, needle: 'T') === true
+			&& str_contains(haystack: $value, needle: 'Z') === true;
+	}//end looksLikeIsoTimestamp()
 
 	/**
 	 * The export value of an object's property column.
@@ -1746,12 +1758,24 @@ class ExportService implements ObjectExporterInterface, TablePdfRendererInterfac
 		}
 
 		$value = $objectData[$header] ?? null;
-		if (isset($this->maskedColumns[$header]) === true && $value !== null && $value !== '') {
+		if ($this->isMaskedValue(header: $header, value: $value) === true) {
 			return ExplicitReveal::mask(value: $value);
 		}
 
 		return $this->convertValueToString(value: $value);
 	}//end propertyValue()
+
+	/**
+	 * Whether a property value is written masked: its column is an explicit-reveal one and the value is not empty.
+	 *
+	 * @param string $header The property column.
+	 * @param mixed  $value  The property value.
+	 *
+	 * @return bool True when the value is masked.
+	 */
+	private function isMaskedValue(string $header, mixed $value): bool {
+		return isset($this->maskedColumns[$header]) === true && $value !== null && $value !== '';
+	}//end isMaskedValue()
 
 	/**
 	 * Resolve the language list to use for translatable column emission.
@@ -1966,15 +1990,8 @@ class ExportService implements ObjectExporterInterface, TablePdfRendererInterfac
 		}
 
 		if (is_string($value) === true) {
-			// Try to decode as JSON array first.
-			$decoded = json_decode($value, true);
-			if (is_array($decoded) === true) {
-				return $this->namesOfList(items: $decoded, uuidToNameMap: $uuidToNameMap);
-			}
-
-			// Single UUID string → single name.
-			return $uuidToNameMap[$value] ?? $value;
-		}//end if
+			return $this->namesOfString(value: $value, uuidToNameMap: $uuidToNameMap);
+		}
 
 		if (is_array($value) === true) {
 			return $this->namesOfList(items: $value, uuidToNameMap: $uuidToNameMap);
@@ -1982,6 +1999,24 @@ class ExportService implements ObjectExporterInterface, TablePdfRendererInterfac
 
 		return $this->convertValueToString(value: $value);
 	}//end resolveUuidsToNames()
+
+	/**
+	 * A string value's name(s): a JSON-encoded array of UUIDs as a JSON array of names,
+	 * else the single UUID's name (the UUID itself when no name is known).
+	 *
+	 * @param string $value         The UUID or JSON-encoded array of UUIDs.
+	 * @param array  $uuidToNameMap Map of UUID to name.
+	 *
+	 * @return string The resolved name(s).
+	 */
+	private function namesOfString(string $value, array $uuidToNameMap): string {
+		$decoded = json_decode($value, true);
+		if (is_array($decoded) === true) {
+			return $this->namesOfList(items: $decoded, uuidToNameMap: $uuidToNameMap);
+		}
+
+		return $uuidToNameMap[$value] ?? $value;
+	}//end namesOfString()
 
 	/**
 	 * A list of UUIDs as a JSON array of names; empty strings are dropped.
