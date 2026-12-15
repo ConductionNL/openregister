@@ -40,8 +40,11 @@ test.describe('admin-list-views sidebar toggle', () => {
 		await expect(toggle).toContainText('Show filters')
 	})
 
-	/**
-	 * @e2e admin-list-views::ncappcontents-internal-close-event-routes-back-through-togglesidebar
+	/*
+	 * Not tagged for admin-list-views::ncappcontents-internal-close-event-...:
+	 * the Webhooks sidebar closes through its own `@update:open` handler, not
+	 * through NcAppContent's update:showDetails and toggleSidebar, so breaking
+	 * toggleSidebar leaves this test green. It still guards the close button.
 	 */
 	test('closing the sidebar from its own close button flips the header button back', async ({ page }) => {
 		await page.goto(`${APP}/webhooks`, { waitUntil: 'domcontentloaded' })

@@ -249,6 +249,9 @@ export default defineConfig({
 		// tables (admin-list-views). Writes three schemas and three registers in
 		// beforeAll, removed in afterAll. No `test.skip`, no conditional asserts.
 		'spec-coverage/admin-list-views-header-filter.spec.ts',
+		// Admitted 2026-12-15. Filter-sidebar toggle on the Webhooks page
+		// (admin-list-views). Read-only, no `test.skip`, no conditional asserts.
+		'spec-coverage/admin-list-views-sidebar-toggle.spec.ts',
 		// Admitted 2026-08-16. The first specs here to take criterion 2's SECOND
 		// branch — they write, and they clean up after themselves. Until now the
 		// CI floor could not fail on a create, an update or a delete at all: the
