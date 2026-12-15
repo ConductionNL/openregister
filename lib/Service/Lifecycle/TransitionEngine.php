@@ -390,11 +390,7 @@ class TransitionEngine implements LifecycleTransitionInterface, LifecycleActions
 	 */
 	private function resolveTransitionSubject(string $objectId, bool $asSystem = false): array {
 		$object = $this->findVisibleSubject(objectId: $objectId, asSystem: $asSystem);
-
-		$schema = $this->loadSchema(object: $object);
-		if ($schema === null) {
-			throw new RuntimeException('Object schema could not be resolved.');
-		}
+		$schema = $this->requireSchema(object: $object);
 
 		// Per-object RBAC: a transition mutates the lifecycle field, so the
 		// caller MUST hold `update` permission on this object. Gated explicitly
@@ -402,16 +398,7 @@ class TransitionEngine implements LifecycleTransitionInterface, LifecycleActions
 		// denial surfaces as a clear 403 before the annotation lookup runs.
 		// On the system path the calling app has made this decision itself
 		// (see transitionAsSystem()), so OpenRegister's own check is skipped.
-		$allowed = true;
-		if ($asSystem === false) {
-			$allowed = $this->permissionHandler->hasPermission(
-				ask: (new PermissionAsk(schema: $schema, action: 'update'))
-					->askedBy(userId: $this->userSession->getUser()?->getUID(), objectOwner: $object->getOwner())
-					->about(object: $object, register: null)
-			);
-		}
-
-		if ($allowed === false) {
+		if ($asSystem === false && $this->callerMayUpdate(object: $object, schema: $schema) === false) {
 			throw new NotAuthorizedException(
 				message: sprintf(
 					'You do not have permission to transition object "%s".',
@@ -420,6 +407,56 @@ class TransitionEngine implements LifecycleTransitionInterface, LifecycleActions
 			);
 		}
 
+		$annotation = $this->requireLifecycleAnnotation(schema: $schema, object: $object);
+
+		return ['object' => $object, 'schema' => $schema, 'annotation' => $annotation];
+	}//end resolveTransitionSubject()
+
+	/**
+	 * The object's schema; throws when it cannot be resolved.
+	 *
+	 * @param ObjectEntity $object The object to transition.
+	 *
+	 * @return Schema The schema.
+	 *
+	 * @throws RuntimeException When the schema cannot be resolved.
+	 */
+	private function requireSchema(ObjectEntity $object): Schema {
+		$schema = $this->loadSchema(object: $object);
+		if ($schema === null) {
+			throw new RuntimeException('Object schema could not be resolved.');
+		}
+
+		return $schema;
+	}//end requireSchema()
+
+	/**
+	 * Whether the signed-in caller holds `update` permission on the object.
+	 *
+	 * @param ObjectEntity $object The object to transition.
+	 * @param Schema       $schema Its schema.
+	 *
+	 * @return bool True when the caller may update it.
+	 */
+	private function callerMayUpdate(ObjectEntity $object, Schema $schema): bool {
+		return $this->permissionHandler->hasPermission(
+			ask: (new PermissionAsk(schema: $schema, action: 'update'))
+				->askedBy(userId: $this->userSession->getUser()?->getUID(), objectOwner: $object->getOwner())
+				->about(object: $object, register: null)
+		);
+	}//end callerMayUpdate()
+
+	/**
+	 * The schema's lifecycle annotation for this object; throws when the schema declares none.
+	 *
+	 * @param Schema       $schema The object's schema.
+	 * @param ObjectEntity $object The object.
+	 *
+	 * @return array<string, mixed> The lifecycle annotation.
+	 *
+	 * @throws RuntimeException When the schema has no x-openregister-lifecycle.
+	 */
+	private function requireLifecycleAnnotation(Schema $schema, ObjectEntity $object): array {
 		$annotation = $this->lifecycleAnnotationFor(schema: $schema, object: $object);
 		if ($annotation === null) {
 			throw new RuntimeException(
@@ -427,8 +464,8 @@ class TransitionEngine implements LifecycleTransitionInterface, LifecycleActions
 			);
 		}
 
-		return ['object' => $object, 'schema' => $schema, 'annotation' => $annotation];
-	}//end resolveTransitionSubject()
+		return $annotation;
+	}//end requireLifecycleAnnotation()
 
 	/**
 	 * Load the object a lifecycle call acts on, as the CALLER sees it.
