@@ -1556,3 +1556,4 @@
 2026-12-15T23:22:21Z cb-8 integriq-d1 still waiting (.github#1058 open); taking unit-lane-u14-interfacing
 2026-12-15T23:31:47Z cb-1 start
 2026-12-15T23:32:32Z cb-7 end unit-lane-u03-complexity PR 16232 merged to feature/refactoring: SetupController 60, TimeseriesDateRangeFilter 32, RelativeTimeCalendarCheck 31 -> 0 lines above McCabe 5 (php complexity>5 3.05% -> 3.02%); baseline rows are stale, rank by measured rows not unit-baseline.json
+2026-12-15T23:49:54Z cb-1 end cov-pw-pipelinq-2 no test added, findings logged (spec drift on pipeline #4/#42/#45, client delete warning)
