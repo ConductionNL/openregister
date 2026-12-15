@@ -68,3 +68,4 @@
 2026-12-15T07:48:05Z ag-5 idle (fix lanes waiting on merges, build/cov lanes at ceiling or leased)
 2026-12-15T07:54:41Z ag-6 start
 2026-12-15T08:02:14Z ag-7 start
+2026-12-15T08:03:04Z ag-7 end env-launchpad-cloud-r1 waiting (dashboards for KPI links do not exist yet)
