@@ -15,6 +15,7 @@ use OCA\OpenRegister\Listener\Registrar\ConfigurationListenerRegistrar;
 use OCA\OpenRegister\Kernel\Contracts\Search\SearchBackendSettingsInterface;
 use OCA\OpenRegister\Db\SchemaMapper\SchemaDeclarationChecksEvent;
 use OCA\OpenRegister\Listener\ReferenceCardDeclarationCheckListener;
+use OCA\OpenRegister\Service\Configuration\ConfigurationServiceFactories;
 use OCA\OpenRegister\Service\Configuration\ConfigurationServiceRegistrar;
 use OCA\OpenRegister\Service\Settings\SearchBackendHandler;
 use OCA\OpenRegister\Tests\Unit\AppHost\FactoryWiringAssertions;
@@ -154,4 +155,23 @@ class ConfigurationServiceRegistrarTest extends TestCase {
 		);
 		$this->assertSame($own->listeners, array_slice($context->listeners, 1));
 	}//end testRegistersOnlyTheConfigurationListeners()
+
+	/**
+	 * register() registers exactly the factory list, in its order.
+	 *
+	 * The ImportHandler's two registrations share one factory, as before the
+	 * factories moved out of the registrar.
+	 *
+	 * @return void
+	 */
+	public function testRegistersTheFactoryListUnchanged(): void {
+		$context = new RecordingRegistrationContext();
+		ConfigurationServiceRegistrar::register(context: $context);
+
+		$factories = ConfigurationServiceFactories::all();
+
+		$this->assertSame(array_column($factories, 0), $context->services);
+		$this->assertCount(21, $factories);
+		$this->assertSame($factories[2][1], $factories[3][1]);
+	}//end testRegistersTheFactoryListUnchanged()
 }//end class
