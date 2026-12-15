@@ -1,1 +1,1 @@
-2026-12-15T16:45:24Z thematiq#3456 merge, then a main code-quality run; Newman (budget only) and E2E functional reds need a Nextcloud stack this env cannot build (ag-8)
+2026-12-15T19:08:14Z main code-quality run 49614122009 (bae7628) still queued; locally on that main prettier, eslint, stylelint, phpmd, psalm are clean; Newman/E2E need a stack this env cannot build

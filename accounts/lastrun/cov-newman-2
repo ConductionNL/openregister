@@ -1,1 +1,1 @@
-2026-12-15T11:27:59Z ag-2 no stack possible: /opt/nextcloud-34 missing in env and download.nextcloud.com blocked by proxy (403); nothing built
+2026-12-15T19:03:51Z cc-5 no PR: dossiq checked (all routes called, anon covered); remaining work is read-back for 126 flows DELETEs needing a full NC34 stack build + PG16 for reliable reds (sqlite flows 183 asserts red); stack not built this run. Next: keepiq/planninq leftovers listed in app-lanes/log/cov-newman-2.md
