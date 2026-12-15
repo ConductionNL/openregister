@@ -1,1 +1,1 @@
-2026-12-15T09:40:37Z ag-3 stack blocked: no /opt/nextcloud-34, download.nextcloud.com 403
+2026-12-15T18:52:09Z jc-3 cov-pw-keepiq: stack built in jc env (NC34 tarball curl works ~30s; composer via bin/composer-cloud.sh; npm builds ~3+1.5 min; serve on port 8095 not 8080 because keepiq e2e refuses localhost:8080; PLAYWRIGHT_BROWSERS_PATH dir with chromium_headless_shell-1234 symlinked to /opt/pw-browsers 1243). keepiq#2266 merged: 2 secrets-write-ui scenarios (required fields, create in folder), mutation-checked. Next: edit-a-secrets-metadata, reserved-name scenarios

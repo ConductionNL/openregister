@@ -20,3 +20,5 @@ TASK (coordinator, 15 Dec 13:20 CET; render of the conduction demo on today's ma
 6. The Tickets tab's count badge "3" sits under the label and pushes "Tickets" up out of line with the other tabs: badge beside the label, tabs on one baseline.
 7. Then look at the same page for client sanne.devries.nw in portal mijn-commonground (board commonground/PtOverview) and fix what differs the same way.
 Render after each fix and look at it (1440 and 390). PRs per the Verification rule (one PR per app; portaliq and pipelinq changes that belong together may go as one stack, merge order in the MERGE PLEASE line).
+
+UPDATE (coordinator, 15 Dec 19:50 CET): first, before anything else: portaliq main has 2 eslint errors (import order in src/site/widgets/index.js and tests/own-maintenance.spec.mjs, from the #4607 merge). Fix them with eslint --fix, run `npm run lint` (must be 0 errors) and check:specs, one small PR, MERGE PLEASE.
