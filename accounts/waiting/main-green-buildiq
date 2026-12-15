@@ -1,1 +1,1 @@
-2026-12-15T06:54:50Z waits on merge of buildiq#2444 #2446 #2447 #2448 #2449 #2454, then a main run; left after that: 3 phpmd ExcessiveClassComplexity (refactor)
+2026-12-15T09:22:16Z waits on merge of buildiq#2444 #2446 #2447 #2448 #2449 #2454 #2455 #2456, then a main run; open after that: gates 101, 122, phpmd x3, maintainability floor (see accounts/ci-baseline/buildiq.md)
