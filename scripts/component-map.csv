@@ -202,6 +202,7 @@ Command/DedupeSharedSchemasCommand.php,206,Command,Configuration,Configuration/C
 Command/DescriptorListCommand.php,183,Command,Configuration,Configuration/Command/DescriptorListCommand.php,0,,Configuration
 Command/DraftsExpiredCommand.php,58,Command,Service,Service/Command/DraftsExpiredCommand.php,0,,Core
 Command/EncryptFieldCommand.php,210,Command,Service,Service/Command/EncryptFieldCommand.php,0,,Core
+Command/ExampleSetAdminBusy.php,,Command,,,,,Configuration
 Command/ExampleSetInstallCommand.php,215,Command,Configuration,Configuration/Command/ExampleSetInstallCommand.php,0,,Configuration
 Command/ExampleSetListCommand.php,35,Command,Configuration,Configuration/Command/ExampleSetListCommand.php,0,,Configuration
 Command/ExampleSetRemoveCommand.php,55,Command,Configuration,Configuration/Command/ExampleSetRemoveCommand.php,0,,Configuration
@@ -245,6 +246,7 @@ Controller/AnonymiserEntityTypesController.php,,Controller,,,,,Files
 Controller/ApiCallersController.php,174,Controller,Integrations,Integrations/Controller/ApiCallersController.php,0,,Integrations
 Controller/ApiSurfaceController.php,98,Controller,Service,Service/Controller/ApiSurfaceController.php,0,,Core
 Controller/ApplicationsController.php,198,Controller,Configuration,Configuration/Controller/ApplicationsController.php,0,,Configuration
+Controller/ArchivalClassificationController.php,,Controller,,,,,Compliance
 Controller/ArchivalController.php,698,Controller,Compliance,Compliance/Controller/ArchivalController.php,0,,Compliance
 Controller/ArchivalHeldBackController.php,,Controller,,,,,Compliance
 Controller/ArchivalOverviewController.php,,Controller,,,,,Compliance
