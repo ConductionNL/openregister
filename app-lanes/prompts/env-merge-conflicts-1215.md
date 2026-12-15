@@ -20,3 +20,5 @@ TASK (coordinator, 15 Dec 11:45 CET): the laptop admin-merged about 40 hand-back
 6. launchpad#4400 (Omgevingen KPI, stacked on #4399, which is merged): ConductionBoardsTest must stay green (seed = template minus the listed keys)
 7. keepiq#2256: DONE (resolved by its own lane, merged 15 Dec 11:50 CET), skip.
 If a PR turns out to be fully contained in main already, close it with a comment naming the commit on main that carries it.
+
+UPDATE (coordinator, 12:35 CET): merged pipelinq#5264 (with #5263, closed) and portaliq#4613. pipelinq#5265 and #5266 conflict again because each touches lib/Portal/PortalContributionProvider.php and they land one after the other. Do NOT resolve them separately: make ONE branch feature/fix-portal-tickets-r3-followers-relations from main, merge both heads into it, resolve once, run the touched tests (Listener, Portal golden), open ONE PR and close #5265 and #5266 as contained. Same rule for any two PRs in this list that touch the same file.
