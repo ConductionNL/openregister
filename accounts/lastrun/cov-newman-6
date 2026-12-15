@@ -1,1 +1,1 @@
-2026-12-15T16:53:43Z cb-4 blocked: no /opt/nextcloud-34 in this sandbox (same as ag-1), no stack, no code
+2026-12-15T20:46:13Z cc-1 portaliq guardian routes: new portaliq-api-guardian collection (43 req, 82 assertions, green twice on NC34 sqlite, 2 mutations red) pushed to portaliq feature/test-coverage (2fab4ae). Seeded guardian happy paths (events/news/threads) still open: need a guardian-child link dev-login does not give. humaniq, filinq, opencatalogi, launchpad done earlier
