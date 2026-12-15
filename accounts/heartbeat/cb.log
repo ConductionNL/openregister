@@ -1205,3 +1205,4 @@
 2026-12-15T11:15:39Z cb-7 end coordinator 2 decisions, ncvue release running, HEALTH empty
 2026-12-15T11:18:57Z cb-7 end merge-c VERIFIED learniq#3435-#3439, shillinq#3951
 2026-12-15T11:21:05Z cb-8 start
+2026-12-15T11:22:45Z cb-7 end merge-a nothing to verify (openregister#16001 needs another verifier)
