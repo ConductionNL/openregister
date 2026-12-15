@@ -13484,69 +13484,112 @@ class MagicMapper extends AbstractObjectMapper implements MagicMapperInterface, 
 	 * @spec openspec/specs/unified-search-provider/spec.md
 	 */
 	private function resolveSchemaOwnership(array $registerIds): array {
-		$registers = [];
-		$registersCache = [];
-		$schemaToRegisterId = [];
-
 		if (empty($registerIds) === false) {
-			foreach ($registerIds as $regId) {
-				try {
-					$register = $this->registerMapper->find($regId, _multitenancy: false, _rbac: false);
-					$registers[$register->getId()] = $register;
-					$registersCache[$register->getId()] = $register->jsonSerialize();
-					$registerSchemas = $register->getSchemas();
-					foreach ($this->extractSchemaIds(registerSchemas: $registerSchemas) as $sid) {
-						if (isset($schemaToRegisterId[$sid]) === false) {
-							$schemaToRegisterId[$sid] = $register->getId();
-						}
-					}
-				} catch (\Exception $e) {
-					$this->logger->warning(
-						message: '[MagicMapper] Failed to find register for multi-schema search',
-						context: ['file' => __FILE__, 'line' => __LINE__, 'registerId' => $regId, 'error' => $e->getMessage()]
-					);
-				}
-			}
-
-			return [
-				'registers' => $registers,
-				'registersCache' => $registersCache,
-				'schemaToRegisterId' => $schemaToRegisterId,
-			];
+			return $this->ownershipFromRegisters(registerIds: $registerIds);
 		}
 
+		return [
+			'registers' => [],
+			'registersCache' => [],
+			'schemaToRegisterId' => $this->ownershipFromRegisterTable(),
+		];
+	}//end resolveSchemaOwnership()
+
+	/**
+	 * Load the filtered registers and map each of their schemas to its first owner.
+	 *
+	 * @param array $registerIds The register filter.
+	 *
+	 * @return array{registers: array, registersCache: array, schemaToRegisterId: array<int, int>}
+	 */
+	private function ownershipFromRegisters(array $registerIds): array {
+		$ownership = ['registers' => [], 'registersCache' => [], 'schemaToRegisterId' => []];
+		foreach ($registerIds as $regId) {
+			$this->claimRegister(ownership: $ownership, regId: $regId);
+		}
+
+		return $ownership;
+	}//end ownershipFromRegisters()
+
+	/**
+	 * Load one filtered register into the ownership map; a register that cannot be loaded is logged and skipped.
+	 *
+	 * @param array $ownership The ownership map being built, updated in place.
+	 * @param mixed $regId     The register to load.
+	 *
+	 * @return void
+	 */
+	private function claimRegister(array &$ownership, mixed $regId): void {
 		try {
-			$rqb = $this->db->getQueryBuilder();
-			$rqb->select('id', 'schemas')->from('openregister_registers');
-			$res = $rqb->executeQuery();
-			while (($row = $res->fetch()) !== false) {
-				$regId = (int)$row['id'];
-				$schemas = json_decode((string)($row['schemas'] ?? '[]'), true);
-				if (is_array($schemas) === false) {
-					continue;
-				}
+			$register = $this->registerMapper->find($regId, _multitenancy: false, _rbac: false);
+			$registerId = $register->getId();
+			$ownership['registers'][$registerId] = $register;
+			$ownership['registersCache'][$registerId] = $register->jsonSerialize();
+			$schemaIds = $this->extractSchemaIds(registerSchemas: $register->getSchemas());
+			// The first register that claims a schema keeps it.
+			$ownership['schemaToRegisterId'] += array_fill_keys($schemaIds, $registerId);
+		} catch (\Exception $e) {
+			$this->logger->warning(
+				message: '[MagicMapper] Failed to find register for multi-schema search',
+				context: ['file' => __FILE__, 'line' => __LINE__, 'registerId' => $regId, 'error' => $e->getMessage()]
+			);
+		}
+	}//end claimRegister()
 
-				foreach ($this->extractSchemaIds(registerSchemas: $schemas) as $sid) {
-					if (isset($schemaToRegisterId[$sid]) === false) {
-						$schemaToRegisterId[$sid] = $regId;
-					}
-				}
-			}
-
-			$res->closeCursor();
+	/**
+	 * Map every schema any register lists to the first register that lists it.
+	 *
+	 * @return array<int, int> Schema id to owning register id; empty when the registers cannot be read.
+	 */
+	private function ownershipFromRegisterTable(): array {
+		$schemaToRegisterId = [];
+		try {
+			$this->collectSchemaClaims(schemaToRegisterId: $schemaToRegisterId);
 		} catch (\Throwable $e) {
+			// What was collected before the failure is kept.
 			$this->logger->warning(
 				message: '[MagicMapper] Failed to build schema->register map for multi-schema search',
 				context: ['file' => __FILE__, 'line' => __LINE__, 'error' => $e->getMessage()]
 			);
-		}//end try
+		}
 
-		return [
-			'registers' => $registers,
-			'registersCache' => $registersCache,
-			'schemaToRegisterId' => $schemaToRegisterId,
-		];
-	}//end resolveSchemaOwnership()
+		return $schemaToRegisterId;
+	}//end ownershipFromRegisterTable()
+
+	/**
+	 * Read every register row and add the schemas it claims to the map.
+	 *
+	 * @param array<int, int> $schemaToRegisterId The map being built, updated in place.
+	 *
+	 * @return void
+	 */
+	private function collectSchemaClaims(array &$schemaToRegisterId): void {
+		$rqb = $this->db->getQueryBuilder();
+		$rqb->select('id', 'schemas')->from('openregister_registers');
+		$res = $rqb->executeQuery();
+		while (($row = $res->fetch()) !== false) {
+			// The first register that claims a schema keeps it.
+			$schemaToRegisterId += $this->schemaClaimsOfRow(row: $row);
+		}
+
+		$res->closeCursor();
+	}//end collectSchemaClaims()
+
+	/**
+	 * The schemas one register row claims, each mapped to that register's id.
+	 *
+	 * @param array $row One row of openregister_registers (id, schemas).
+	 *
+	 * @return array<int, int> Schema id to the row's register id; empty when its schemas are not a JSON array.
+	 */
+	private function schemaClaimsOfRow(array $row): array {
+		$schemas = json_decode((string)($row['schemas'] ?? '[]'), true);
+		if (is_array($schemas) === false) {
+			return [];
+		}
+
+		return array_fill_keys($this->extractSchemaIds(registerSchemas: $schemas), (int)$row['id']);
+	}//end schemaClaimsOfRow()
 
 	/**
 	 * Search objects across multiple schemas using UNION queries.
