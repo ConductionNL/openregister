@@ -19916,3 +19916,4 @@ NOTE (main-green-integriq, cb-8, 2026-12-15T02:49:34Z) integriq main run 4935868
 - 2026-12-15T03:36:00Z or-mod-builder B3 HALTED (wave5/BUILDER.md HALT 13 Dec: no WORKER=, no unpushed work, no leases held) [skip ci]
 - 2026-12-15T03:37:18Z env-commercial-ncvue (pool cb-8) MERGE PLEASE nextcloud-vue#3575 (option 1/8: CnStatWidget comparePrevious); no RELEASE PLEASE yet, 7 options left
 - 2026-12-15T03:40:55Z env-commercial-ncvue (pool cb-8) MERGE PLEASE nextcloud-vue#3576 (option 8/8: emptyAction on chart and table empty states); 6 options left
+- 2026-12-15T03:41:32Z env-commercial-ncvue (pool cb-8) NOTE nextcloud-vue#3575/#3576: 'Vendored peer dependencies' is red on development 753f20eb itself (rollup cannot load CnConfirmDialog.vue's style block, 'reading config'), not caused by these PRs; commented on #3575
