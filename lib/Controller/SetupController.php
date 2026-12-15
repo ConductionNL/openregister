@@ -154,7 +154,7 @@ class SetupController extends Controller {
 				'datasets'  => $this->demoDataService->listChoices(),
 				// The story example sets the enabled apps ship, loaded or not,
 				// with their last run, for the wizard's example-set step.
-				'exampleSets' => ($this->exampleSets?->sets() ?? []),
+				'exampleSets' => $this->exampleSetRows(),
 				'steps'     => $this->steps(demoAnswered: ($demoDecided === true || $picked !== '')),
 			]
 		);
@@ -179,9 +179,11 @@ class SetupController extends Controller {
 	 */
 	private function steps(bool $demoAnswered): array {
 		return [
-			'welcome'   => ['done' => true],
-			'demo-data' => ['done' => $demoAnswered],
-			'done'      => ['done' => true],
+			'welcome'      => ['done' => true],
+			'demo-data'    => ['done' => $demoAnswered],
+			// Optional: answered by loading or skipping a set, like the dataset step.
+			'example-sets' => ['done' => $demoAnswered],
+			'done'         => ['done' => true],
 		];
 
 	}//end steps()
@@ -245,7 +247,7 @@ class SetupController extends Controller {
 	 * Admin-only by Nextcloud's default for an un-attributed method.
 	 *
 	 * @param string $actionId One of `load-demo-data` | `install-demo-data` | `skip-demo-data` | `load-example-set` |
-	 *                         `skip-example-set` | `dismiss-setup`.
+	 *                         `skip-example-set` | `remove-example-set` | `dismiss-setup`.
 	 *
 	 * @return JSONResponse `{ success, message }`.
 	 *
@@ -272,6 +274,10 @@ class SetupController extends Controller {
 			return $this->loadExampleSet();
 		}
 
+		if ($actionId === 'remove-example-set') {
+			return $this->runExampleSets(action: 'remove');
+		}
+
 		return new JSONResponse(
 			data: ['success' => false, 'message' => 'Unknown setup action: ' . $actionId],
 			statusCode: Http::STATUS_NOT_FOUND,
@@ -280,40 +286,112 @@ class SetupController extends Controller {
 	}//end runAction()
 
 	/**
-	 * Queue an install of the story example set posted as `set`, with an optional `adopt` list.
+	 * Queue an install (or, with `dryRun`, a check) of the posted story example sets.
 	 *
-	 * The install runs as a background job; the wizard polls
-	 * `GET /api/example-sets/{set}/run` for its result and the passwords of
-	 * new accounts, shown once. Queuing is the answer to the step, as loading
-	 * a dataset is.
+	 * Takes the wizard step's `sets` list or a single `set`, with an optional
+	 * `adopt` list. Each set runs as its own background job; the wizard reads
+	 * the result and the passwords of new accounts, shown once, from
+	 * `GET /api/example-sets/{set}/run`. Queuing is the answer to the step, as
+	 * loading a dataset is.
 	 *
-	 * @return JSONResponse `{ success, message, run }`; 409 while a run of the set is queued or running.
+	 * @return JSONResponse `{ success, message, preview, runs }`; 409 while a run of a set is queued or running.
 	 *
 	 * @spec openspec/changes/example-set-admin-http/specs/example-sets/spec.md#requirement-an-administrator-can-run-an-example-set-over-http
 	 */
 	private function loadExampleSet(): JSONResponse {
-		$set = $this->request->getParam('set');
-		if ($this->exampleSets === null || is_string($set) === false || $set === '') {
+		$dryRun = filter_var($this->request->getParam('dryRun', false), FILTER_VALIDATE_BOOLEAN);
+		$adopt  = array_values(array_map('strval', array_filter((array) $this->request->getParam('adopt', []), 'is_scalar')));
+
+		return $this->runExampleSets(action: ($dryRun === true ? 'check' : 'install'), adopt: $adopt);
+
+	}//end loadExampleSet()
+
+	/**
+	 * Queue one run per posted example set and answer the wizard step.
+	 *
+	 * @param string             $action One of the admin service's actions: `check`, `install` or `remove`.
+	 * @param array<int, string> $adopt  Existing account ids an install or check may use.
+	 *
+	 * @return JSONResponse `{ success, message, preview, runs }`; 202 when every set is queued.
+	 *
+	 * @spec openspec/changes/example-set-admin-http/specs/example-sets/spec.md#requirement-an-administrator-can-run-an-example-set-over-http
+	 */
+	private function runExampleSets(string $action, array $adopt=[]): JSONResponse {
+		$sets = $this->postedSets();
+		if ($this->exampleSets === null || $sets === []) {
 			return $this->refusal(message: 'Name the example set to load.');
 		}
 
-		$adopt   = array_values(array_map('strval', array_filter((array) $this->request->getParam('adopt', []), 'is_scalar')));
-		$outcome = $this->exampleSets->start(action: 'install', set: $set, adopt: $adopt);
-		$status  = [
+		$status   = [
 			'queued'      => Http::STATUS_ACCEPTED,
 			'busy'        => Http::STATUS_CONFLICT,
 			'unknown-set' => Http::STATUS_NOT_FOUND,
 		];
-		if ($outcome['outcome'] === 'queued') {
+		$messages = [];
+		$runs     = [];
+		$code     = Http::STATUS_ACCEPTED;
+		foreach ($sets as $set) {
+			$outcome      = $this->exampleSets->start(action: $action, set: $set, adopt: ($action === 'remove' ? [] : $adopt));
+			$messages[]   = $outcome['message'];
+			$runs[$set]   = $outcome['run'];
+			if ($outcome['outcome'] !== 'queued' && $code === Http::STATUS_ACCEPTED) {
+				$code = ($status[$outcome['outcome']] ?? Http::STATUS_BAD_REQUEST);
+			}
+		}
+
+		if ($action === 'install' && $code === Http::STATUS_ACCEPTED) {
 			$this->appConfig->setValueString(AppIdentity::APP_ID, self::DEMO_DECIDED_KEY, 'example-set');
 		}
 
 		return new JSONResponse(
-			data: ['success' => ($outcome['outcome'] === 'queued'), 'message' => $outcome['message'], 'run' => $outcome['run']],
-			statusCode: ($status[$outcome['outcome']] ?? Http::STATUS_BAD_REQUEST),
+			data: [
+				'success' => ($code === Http::STATUS_ACCEPTED),
+				'message' => implode(' ', $messages),
+				'preview' => $messages,
+				'runs'    => $runs,
+				// Kept for callers that post one `set` and read its run.
+				'run'     => ($runs[$sets[0]] ?? null),
+			],
+			statusCode: $code,
 		);
 
-	}//end loadExampleSet()
+	}//end runExampleSets()
+
+	/**
+	 * The set ids posted as the step's `sets` list or as a single `set`, without blanks or repeats.
+	 *
+	 * @return array<int, string>
+	 *
+	 * @spec openspec/changes/example-set-admin-http/specs/example-sets/spec.md#requirement-an-administrator-can-run-an-example-set-over-http
+	 */
+	private function postedSets(): array {
+		$posted = $this->request->getParam('sets');
+		if (is_array($posted) === false) {
+			$posted = [$this->request->getParam('set')];
+		}
+
+		$sets = array_filter($posted, static fn ($set): bool => is_string($set) === true && $set !== '');
+
+		return array_values(array_unique($sets));
+
+	}//end postedSets()
+
+	/**
+	 * The example sets for the wizard step, each with the `name` the step shows.
+	 *
+	 * @return array<int, array<string, mixed>>
+	 *
+	 * @spec openspec/changes/example-set-admin-http/specs/example-sets/spec.md#requirement-an-administrator-can-run-an-example-set-over-http
+	 */
+	private function exampleSetRows(): array {
+		$rows = ($this->exampleSets?->sets() ?? []);
+		foreach ($rows as $index => $row) {
+			$rows[$index]['name'] = ($row['name'] ?? ucfirst((string) $row['id']));
+		}
+
+		return $rows;
+
+	}//end exampleSetRows()
 
 	/**
 	 * Record that the wizard was closed or finished.

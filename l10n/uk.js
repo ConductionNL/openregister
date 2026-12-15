@@ -1576,6 +1576,8 @@ OC.L10N.register(
     "Example" : "Приклад",
     "Example data" : "Приклади даних",
     "Example data fills the lists, detail pages and dashboards so you can see the app working straight away. Each card has its own Load button. Pick \"None\" on a production install." : "Приклади даних заповнюють списки, сторінки деталей і панелі, тож ви одразу побачите застосунок у роботі. Кожна картка має власну кнопку \"Завантажити\". На робочій інсталяції оберіть \"Немає\".",
+    "Example sets" : "Приклади наборів",
+    "Example sets are complete stories that span several apps. Check a set first to see what it would write. Leave them off on a production install." : "Приклади наборів — це завершені історії, що охоплюють кілька застосунків. Спершу перевірте набір, щоб побачити, що він запише. Не завантажуйте їх у робочу інсталяцію.",
     "Example value" : "Приклад значення",
     "Example value for this property" : "Приклад значення для цього властивості",
     "Examples" : "Приклади",
