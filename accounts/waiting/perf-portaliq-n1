@@ -1,1 +1,1 @@
-2026-12-15T13:25:27Z waiting on a portaliq main change past d4ec8f19 touching lib/ listeners, middleware or boot on the objects API path
+2026-12-15T17:21:35Z ag-8 recheck: portaliq main still d4ec8f19; waits on a portaliq main change on the objects API path (lib/ listeners, middleware, boot)

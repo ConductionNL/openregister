@@ -1,1 +1,2 @@
 2026-12-15T17:42:20Z nextcloud-vue#3587 MERGED 17:42Z: next is a development build that carries it, then bump launchpad's pin (package.json + lock, vitest + build), launchpad#4412 merge, and the laptop render
+2026-12-15T17:24:57Z nextcloud-vue#3587 (f20eca30), launchpad#4412 and #4408 still open (VERIFIED, laptop merge); then a dev build + pin bump + laptop render

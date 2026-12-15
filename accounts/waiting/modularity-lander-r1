@@ -1,1 +1,1 @@
-2026-12-14T10:26:13Z landing (land.sh squash-merges) is refused in pool sessions; waits on laptop/Ruben (cc-8 refresh)
+2026-12-15T17:21:44Z ag-8 refresh: landing still needs the laptop (pool sessions cannot squash-merge)
