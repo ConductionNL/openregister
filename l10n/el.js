@@ -1576,6 +1576,8 @@ OC.L10N.register(
     "Example" : "Παράδειγμα",
     "Example data" : "Δεδομένα παραδείγματος",
     "Example data fills the lists, detail pages and dashboards so you can see the app working straight away. Each card has its own Load button. Pick \"None\" on a production install." : "Τα δεδομένα παραδείγματος γεμίζουν τις λίστες, τις σελίδες λεπτομερειών και τους πίνακες, ώστε να δείτε αμέσως την εφαρμογή να λειτουργεί. Κάθε κάρτα έχει το δικό της κουμπί \"Φόρτωση\". Επιλέξτε \"Κανένα\" σε εγκατάσταση παραγωγής.",
+    "Example sets" : "Σύνολα παραδειγμάτων",
+    "Example sets are complete stories that span several apps. Check a set first to see what it would write. Leave them off on a production install." : "Τα σύνολα παραδειγμάτων είναι ολοκληρωμένες ιστορίες που καλύπτουν πολλές εφαρμογές. Ελέγξτε πρώτα ένα σύνολο για να δείτε τι θα γράψει. Μην τα φορτώνετε σε εγκατάσταση παραγωγής.",
     "Example value" : "Παράδειγμα τιμής",
     "Example value for this property" : "Παράδειγμα τιμής για αυτήν την Ιδιότητα",
     "Examples" : "Παραδείγματα",

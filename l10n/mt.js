@@ -1576,6 +1576,8 @@ OC.L10N.register(
     "Example" : "Eżempju",
     "Example data" : "Dejta ta’ eżempju",
     "Example data fills the lists, detail pages and dashboards so you can see the app working straight away. Each card has its own Load button. Pick \"None\" on a production install." : "Id-dejta ta’ eżempju timla l-listi, il-paġni tad-dettalji u d-dashboards, biex tara l-app taħdem mill-ewwel. Kull karta għandha l-buttuna \"Għabbi\" tagħha. Agħżel \"Xejn\" fuq installazzjoni tal-produzzjoni.",
+    "Example sets" : "Settijiet ta’ eżempju",
+    "Example sets are complete stories that span several apps. Check a set first to see what it would write. Leave them off on a production install." : "Is-settijiet ta’ eżempju huma stejjer sħaħ li jkopru diversi apps. L-ewwel iċċekkja sett biex tara x’jikteb. Tagħbihomx fuq installazzjoni ta’ produzzjoni.",
     "Example value" : "Valur ta' eżempju",
     "Example value for this property" : "Valur ta' eżempju għal din il-Proprjetà",
     "Examples" : "Eżempji",
