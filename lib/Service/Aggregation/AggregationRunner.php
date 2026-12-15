@@ -4684,16 +4684,7 @@ class AggregationRunner implements AggregationRunnerInterface, AdhocAggregationI
 		// was, which is the pre-existing behaviour rather than a new one.
 		$joinedProperties = array_keys($joined->schema->getProperties());
 		$applicable = array_intersect_key($extraFilter, array_flip($joinedProperties));
-		$ignored = array_keys(array_diff_key($extraFilter, $applicable));
-		if ($ignored !== []) {
-			$this->logger?->debug(
-				'Aggregation join: caller filter keys not declared by the joined schema were dropped.',
-				[
-					'through' => $joined->through,
-					'ignored' => $ignored,
-				]
-			);
-		}
+		$this->logDroppedJoinFilterKeys(joined: $joined, ignored: array_keys(array_diff_key($extraFilter, $applicable)));
 
 		if ($applicable !== []) {
 			$joined->filter = $this->mergeNarrowingFilter(
@@ -4702,6 +4693,28 @@ class AggregationRunner implements AggregationRunnerInterface, AdhocAggregationI
 			);
 		}
 	}//end narrowJoinedFilter()
+
+	/**
+	 * Log the caller's filter keys the joined schema does not declare, which the join drops.
+	 *
+	 * @param JoinedAggregation $joined  The joined side.
+	 * @param list<int|string>  $ignored The dropped filter keys; nothing is logged when empty.
+	 *
+	 * @return void
+	 */
+	private function logDroppedJoinFilterKeys(JoinedAggregation $joined, array $ignored): void {
+		if ($ignored === []) {
+			return;
+		}
+
+		$this->logger?->debug(
+			'Aggregation join: caller filter keys not declared by the joined schema were dropped.',
+			[
+				'through' => $joined->through,
+				'ignored' => $ignored,
+			]
+		);
+	}//end logDroppedJoinFilterKeys()
 
 	/**
 	 * Aggregate the joined side and attach its values to each parent group.
