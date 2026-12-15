@@ -1037,3 +1037,4 @@
 2026-12-15T05:50:52Z cb-5 end cov-pw-openregister 3 PRs merged into feature/test-coverage (#15979 #15980 #15981)
 2026-12-15T05:52:52Z cb-4 start
 2026-12-15T05:53:10Z cb-4 idle (10-40 bands waiting/leased with unchanged inputs; 50-band stack build not started this run)
+2026-12-15T05:53:39Z cb-8 end main-green-openregister 5 PRs (#15982-#15986) for main's PHPUnit reds, route question queued
