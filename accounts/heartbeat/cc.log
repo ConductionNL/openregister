@@ -1343,3 +1343,7 @@
 2026-12-15T15:11:20Z cc-6 end branch-triage-or blocked on deletion
 2026-12-15T15:11:34Z cc-6 idle (no /opt/nextcloud-34 in this sandbox, coverage stacks cannot be built; other lanes leased, done or waiting)
 2026-12-15T15:16:57Z cc-7 start
+2026-12-15T15:17:27Z cc-7 end ovf-d1 nothing free
+2026-12-15T15:17:55Z cc-7 end movie-lane-mov nothing new
+2026-12-15T15:23:55Z cc-8 start
+2026-12-15T15:27:03Z cc-8 end or-d1 nothing new
