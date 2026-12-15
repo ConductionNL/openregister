@@ -1,1 +1,1 @@
-2026-12-15T02:49:34Z cb-8 read main 49358681158: PHPUnit error = NC DBAL Result lacks getColumnName (real prod bug in viewColumns, NOTE queued, needs design); #4847 #4854 open; Hydra 10/16/22/46/53/101/119/122/123 unread
+2026-12-15T03:36:06Z cc-7 integriq#4856 viewColumns from information_schema (DECISION 03:14Z)
