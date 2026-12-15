@@ -1,1 +1,2 @@
+2026-12-15T15:48:56Z ag-5 PR thematiq#3450 (ServerVersion readonly test fatal); gates 10/46 and risky tests await merge
 2026-12-15T16:47:17Z cb-7 PRs thematiq#3453 #3454 #3455 #3457 (menu-labels set, notifications app in E2E stack, tab widths, theming-sync OC wait); proxyservices action-colour needs a decision
