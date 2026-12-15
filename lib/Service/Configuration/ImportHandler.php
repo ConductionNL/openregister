@@ -1371,16 +1371,31 @@ class ImportHandler {
 			return $this->mappingMapper->createFromArray(data: $data);
 		}
 
+		return $this->updatedMapping(run: $run, existing: $existingMapping, data: $data);
+	}//end importMapping()
+
+	/**
+	 * An existing mapping, updated from the import unless it is current and the import is not forced.
+	 *
+	 * @param ImportRun $run      The import, for its force flag.
+	 * @param Mapping   $existing The stored mapping.
+	 * @param array     $data     The mapping data with the run's defaults.
+	 *
+	 * @return Mapping
+	 *
+	 * @spec openspec/specs/data-import-export/spec.md
+	 */
+	private function updatedMapping(ImportRun $run, Mapping $existing, array $data): Mapping {
 		// Version check: only update if imported version is higher.
-		if ($run->force === false && $this->mappingIsCurrent(existing: $existingMapping, data: $data) === true) {
-			return $existingMapping;
+		if ($run->force === false && $this->mappingIsCurrent(existing: $existing, data: $data) === true) {
+			return $existing;
 		}
 
 		return $this->mappingMapper->updateFromArray(
-			id: $existingMapping->getId(),
+			id: $existing->getId(),
 			data: $data
 		);
-	}//end importMapping()
+	}//end updatedMapping()
 
 	/**
 	 * The slug an imported mapping is matched on: its slug, else its name. Logs a warning when it has neither.
@@ -2697,6 +2712,32 @@ class ImportHandler {
 		?string $version = null,
 		bool $force = false,
 	): array {
+		// Ensure data is consistently an array by converting any stdClass objects.
+		$run = new ImportRun(
+			data: (new ArrayStructure())->toArrays(data: $data),
+			configuration: self::requiredConfiguration(configuration: $configuration)
+		);
+		$run->owner = $owner;
+		// Extract appId and version from data if not provided as parameters.
+		$run->identify(appId: $appId, version: $version);
+		$run->force = $force;
+
+		// Every frame from here down holds the configuration; see TraceArguments for what that cost.
+		return (new TraceArguments())->withheldDuring(operation: fn (): array => $this->runImport(run: $run));
+	}//end importFromJson()
+
+	/**
+	 * The configuration an import is tracked on; an import without one is refused.
+	 *
+	 * @param Configuration|null $configuration The configuration the caller passed.
+	 *
+	 * @return Configuration
+	 *
+	 * @throws Exception When there is none.
+	 *
+	 * @spec openspec/specs/data-import-export/spec.md
+	 */
+	private static function requiredConfiguration(?Configuration $configuration): Configuration {
 		// CRITICAL: Configuration entity is required for proper tracking.
 		if ($configuration === null) {
 			$errorMsg = 'importFromJson must be called with a Configuration entity. ';
@@ -2705,17 +2746,8 @@ class ImportHandler {
 			throw new Exception($errorMsg);
 		}
 
-		// Ensure data is consistently an array by converting any stdClass objects.
-		$run = new ImportRun(data: (new ArrayStructure())->toArrays(data: $data), configuration: $configuration);
-		$run->owner = $owner;
-		// Extract appId and version from data if not provided as parameters.
-		$run->appId = $appId ?? ($run->data['appId'] ?? null);
-		$run->version = $version ?? ($run->data['version'] ?? null);
-		$run->force = $force;
-
-		// Every frame from here down holds the configuration; see TraceArguments for what that cost.
-		return (new TraceArguments())->withheldDuring(operation: fn (): array => $this->runImport(run: $run));
-	}//end importFromJson()
+		return $configuration;
+	}//end requiredConfiguration()
 
 	/**
 	 * Run every phase of a configuration import.
