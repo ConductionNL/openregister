@@ -1,1 +1,1 @@
-2026-12-15T09:55:43Z ag-6 no PR; gate-10 analysed, needs running NC, notes in ci-baseline/integriq.md
+2026-12-15T10:33:10Z cc-7 integriq#4859 (gate-46), #4860 (Newman 429), #4861 (app-chrome lazy nav); shared .github#1070 #1071 #1072 #1073 (gate-119, push delta base, manifest schema, OR frontend build)
