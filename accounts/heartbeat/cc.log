@@ -1555,3 +1555,4 @@
 2026-12-15T22:57:46Z cc-8 end env-green-thematiq-phpunit thematiq#3481 MERGE PLEASE (goldens + shell catalogue stale after #3474/#3475/#3478)
 2026-12-15T22:57:58Z cc-8 start coordinator
 2026-12-15T22:59:13Z cc-8 end coordinator 1 DECISION (launchpad#4370), health unchanged
+2026-12-15T22:59:37Z cc-8 run end: thematiq#3481 MERGE PLEASE (5 goldens + shell catalogue re-recorded); coordinator DECISION launchpad#4370; remaining free lanes need a fresh OR clone, left for the next run
