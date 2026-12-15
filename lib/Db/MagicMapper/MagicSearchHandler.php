@@ -1142,6 +1142,18 @@ class MagicSearchHandler {
 			),
 			tableName: $tableSearch->tableName
 		);
+		self::setChildCounts(objects: $objects, counts: $counts);
+	}//end applyChildCounts()
+
+	/**
+	 * Set each object's child count from the counts per uuid; nothing when the counts could not be read.
+	 *
+	 * @param array<int, ObjectEntity>  $objects The page.
+	 * @param array<string, int>|null   $counts  The counts per parent uuid, or null.
+	 *
+	 * @return void
+	 */
+	private static function setChildCounts(array $objects, ?array $counts): void {
 		if ($counts === null) {
 			return;
 		}
@@ -1149,7 +1161,7 @@ class MagicSearchHandler {
 		foreach ($objects as $object) {
 			$object->setChildCount((int)($counts[(string)$object->getUuid()] ?? 0));
 		}
-	}//end applyChildCounts()
+	}//end setChildCounts()
 
 	/**
 	 * The hierarchy parent property to count children under, or null when no count is due
