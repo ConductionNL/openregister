@@ -366,11 +366,9 @@ class CredentialBrokerService implements CredentialBrokerInterface {
 	 */
 	private function sendWith(BrokerCallRun $run, string $url, #[\SensitiveParameter] string $secret): array {
 		return $this->performCall(
-			method: $run->method,
+			run: $run,
 			url: $url,
 			headers: $this->injectAuth(provider: $run->provider, headers: $run->headers, secret: $secret),
-			body: $run->body,
-			credentialId: $run->credentialId,
 			secret: $secret
 		);
 	}//end sendWith()
@@ -2152,13 +2150,12 @@ class CredentialBrokerService implements CredentialBrokerInterface {
 	 * A non-2xx upstream status is a COMPLETED call and is returned verbatim
 	 * (`http_errors` disabled). Only a transport-level failure throws.
 	 *
-	 * @param string $method The upper-cased HTTP method.
-	 * @param string $url The host-locked resolved URL.
+	 * @param BrokerCallRun         $run     The admitted call: its upper-cased HTTP method, optional raw
+	 *                                       request body and credential UUID (for logging).
+	 * @param string                $url     The host-locked resolved URL.
 	 * @param array<string, string> $headers The final request headers (auth injected).
-	 * @param string|null $body The optional raw request body.
-	 * @param string $credentialId The credential UUID (for logging).
-	 * @param string $secret The raw secret injected into this call's headers, redacted out of any
-	 *                       transport failure's message before it is logged or re-thrown (design D1).
+	 * @param string                $secret  The raw secret injected into this call's headers, redacted out of any
+	 *                                       transport failure's message before it is logged or re-thrown (design D1).
 	 *
 	 * @return array{status: int, headers: array<string, mixed>, body: string} The upstream response.
 	 *
@@ -2166,18 +2163,18 @@ class CredentialBrokerService implements CredentialBrokerInterface {
 	 *
 	 * @spec openspec/specs/credential-broker/spec.md#requirement-upstream-transport-failures-carry-a-secret-free-real-reason
 	 */
-	private function performCall(string $method, string $url, array $headers, ?string $body, string $credentialId, string $secret): array {
+	private function performCall(BrokerCallRun $run, string $url, array $headers, #[\SensitiveParameter] string $secret): array {
 		$options = [
 			'headers' => $headers,
 			'http_errors' => false,
 		];
-		if ($body !== null) {
-			$options['body'] = $body;
+		if ($run->body !== null) {
+			$options['body'] = $run->body;
 		}
 
 		try {
 			$client = $this->outbound->clientService->newClient();
-			$response = $client->request($method, $url, $options);
+			$response = $client->request($run->method, $url, $options);
 		} catch (Throwable $e) {
 			// The secret was just injected into these headers a few lines above,
 			// so a transport exception's OWN message can embed it verbatim (e.g.
@@ -2188,7 +2185,7 @@ class CredentialBrokerService implements CredentialBrokerInterface {
 			$reason = $this->describeUpstreamFailure(exception: $e, secret: $secret);
 			$this->outbound->logger->error(
 				'[CredentialBrokerService] upstream call failed',
-				['credential' => $credentialId, 'error' => $reason]
+				['credential' => $run->credentialId, 'error' => $reason]
 			);
 			throw new CredentialUpstreamException(message: 'Upstream request failed: ' . $reason);
 		}
