@@ -1396,3 +1396,4 @@
 2026-12-15T17:53:45Z cb-4 end live-n1 only stack-build items remain, no PR
 2026-12-15T17:53:55Z cb-4 idle: no free lane buildable here (no /opt/nextcloud-34 so stack/coverage lanes blocked; main-green-stackiq lost lease race to jc-5; live-n1 only stack-build items)
 2026-12-15T17:59:54Z cb-5 start
+2026-12-15T18:00:38Z cb-5 end main-green-dossiq no new work, PRs open, main run pending
