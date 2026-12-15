@@ -1,1 +1,1 @@
-2026-12-15T08:51:42Z cb-2 openregister file lookup depth collection merged (47 req)
+2026-12-15T11:44:06Z cb-2 openregister#16004 OPEN into feature/test-coverage (merge blocked by auto-mode classifier, needs a merge): collection openregister-api-example-sets-depth (20 req/32 asserts, green x2; BEFORE 0 requests reached the 5 /api/example-sets routes, now all 5; mutation: changed run 404 message 1 red, NoAdminRequired on list 2 red). Generator cov/tools/newman-flows/gen_or_example_sets.py. Route-reach probe now shows no uncovered openregister route
