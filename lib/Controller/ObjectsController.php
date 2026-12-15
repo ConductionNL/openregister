@@ -1090,21 +1090,7 @@ class ObjectsController extends Controller implements
 		$renderHandler->resolveTranslationsForRows(rows: $results);
 		$renderHandler->attachLightweightFilesToRows(rows: $results);
 
-		$serializedResults = [];
-		foreach ($results as $entity) {
-			$serializedResults[] = $entity->jsonSerialize();
-		}
-
-		$includeEmpty = filter_var(
-			value: $this->request->getParams()['_empty'] ?? false,
-			filter: FILTER_VALIDATE_BOOLEAN
-		);
-		if ($includeEmpty === false) {
-			$serializedResults = array_map(
-				callback: [new EmptyValueStripper(), 'stripped'],
-				array: $serializedResults
-			);
-		}
+		$serializedResults = $this->serializedRows(results: $results);
 
 		$limit = (int)($query['_limit'] ?? 20);
 		if ($limit > 0) {
@@ -1113,6 +1099,28 @@ class ObjectsController extends Controller implements
 
 		return $serializedResults;
 	}//end crossTableRows()
+
+	/**
+	 * The rows serialised, with empty values stripped unless the request asks for `_empty`.
+	 *
+	 * @param array $results The rendered rows.
+	 *
+	 * @return list<array> The serialised rows, in their order.
+	 *
+	 * @spec openspec/specs/objects-crud/spec.md
+	 */
+	private function serializedRows(array $results): array {
+		$serialized   = array_values(array_map(static fn ($entity): array => $entity->jsonSerialize(), $results));
+		$includeEmpty = filter_var(
+			value: $this->request->getParams()['_empty'] ?? false,
+			filter: FILTER_VALIDATE_BOOLEAN
+		);
+		if ($includeEmpty === true) {
+			return $serialized;
+		}
+
+		return array_map(callback: [new EmptyValueStripper(), 'stripped'], array: $serialized);
+	}//end serializedRows()
 
 	/**
 	 * The pagination fields of a cross-table search response.
