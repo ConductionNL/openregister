@@ -1,1 +1,1 @@
-2026-12-15T20:58:13Z ag-4 ENV-INSTALL ok (php 8.3, nextcloud-34); no tests written, stack build not started (time)
+2026-12-15T21:17:06Z cc-6 cov-newman-1 openregister: validate-without-saving +1 request (unknown register 404), 15 asserts green, mutation red, merged into feature/test-coverage (3266a8dd). Anonymous-401 request dropped: newman cookie jar keeps the session. decidiq/larpinq untouched (outside session scope)
