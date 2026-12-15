@@ -1,1 +1,1 @@
-2026-12-15T00:33:15Z cb-1 opencatalogi#3743: pushed 15b3b76 fixing 'Unknown named parameter $_rbac' (SettingsServiceTest x7, SettingsReadGoldenTest x12); other red: Newman, Hydra Gates not examined
+2026-12-15T02:41:44Z cc-7 Newman 500 (api/settings, DIWOO sitemap) not reproducible on NC34/35 sqlite; needs CI log dump or pgsql
