@@ -1071,3 +1071,4 @@
 2026-12-15T06:53:51Z cb-4 end main-green-humaniq waiting on humaniq#1560 merge
 2026-12-15T06:54:12Z cb-4 end main-green-planninq waiting on merges; run ends (remaining lanes need heavy stacks, handing to next worker)
 2026-12-15T06:59:50Z cb-5 start
+2026-12-15T07:01:00Z cb-5 end main-green-dossiq dossiq#9982 Newman day-boundary fix
