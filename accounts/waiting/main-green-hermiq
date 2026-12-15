@@ -1,1 +1,1 @@
-2026-12-15T21:34:33Z #2428/#2429 merged 20:44Z; main code-quality run 49643075364 still queued; 15 open main-green fix PRs (#2386-#2414) wait on coordinator merge (cc-8)
+2026-12-15T23:35:59Z cc-1 main run 49655806950 (135a9d71) red on every leg; 13 fix PRs open and blocked on required checks/coordinator merge (#2386 #2391 #2393 #2394 #2395 #2404 #2409-#2414); #2387 is dirty and superseded by merged #2397 (spec file same, coordinator may close); remaining items need product decisions (gate-7 x5, gate-23) or a stack (Playwright)
