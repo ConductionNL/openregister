@@ -19977,7 +19977,11 @@ NOTE (main-green-integriq, cb-8, 2026-12-15T02:49:34Z) integriq main run 4935868
 - 2026-12-15T04:28:28Z b-dossiq (routine trig_0192ZHuq3KaeRETv5nK6CqWy, acct3) HALTED (BUILDER-LANE.md HALT 13 Dec: no WORKER= in routine prompt, no unpushed work, no leases held; dossiq is pool lane build-dossiq in accounts/LANES.tsv)
 - 2026-12-15T04:29:16Z or-fix-3 HALTED (OR-FIX-LANE.md HALT 13 Dec: no WORKER= in routine prompt, no unpushed work, no lease held) [skip ci]
 - 2026-12-15T04:29:26Z or-fix-1 HALTED (OR-FIX-LANE HALT 13 Dec: no WORKER=; no unpushed work, no leases held) [skip ci]
+- 2026-12-15T04:29:35Z or-fix-5 HALTED (OR-FIX-LANE.md HALT 13 Dec: no WORKER= in routine prompt, no unpushed work, no lease held; stale or-fix-5 lease from 11 Dec left untouched) [skip ci]
 - 2026-12-15T04:29:37Z b-portaliq HALTED (BUILDER-LANE HALT 13 Dec: no WORKER=; no unpushed work, no leases held, no work started; portaliq continues as pool lane build-portaliq)
 - 2026-12-15T04:29:33Z or-fix-7 HALTED: no WORKER= in routine prompt (trig_01HJNXLctpdYLrTunEZGsAxC), no lease held (or-fix-7.lease is a stale 11 Dec one, expired), no unpushed work [skip ci]
 - 2026-12-15T04:30:18Z cov-pw-3 HALTED
+- 2026-12-15T04:29:40Z b-thematiq (routine trig_012Y5apaiev8VhDgwriiUCjK, acct3) HALTED (BUILDER-LANE.md HALT 13 Dec: no WORKER= in routine prompt, no unpushed work, no leases held; thematiq is pool lane build-thematiq in accounts/LANES.tsv)
 - 2026-12-15T04:29:59Z or-unit-U13 HALTED (UNIT-LANE HALT 13 Dec: no WORKER= in routine prompt; no unpushed work, no leases held) [skip ci]
+- 2026-12-15T04:30:22Z merge-c1 NOTE (merge-b, pool cc-7) merged 0 (laptop merges): VERIFIED keepiq#2247 #2248 #2249, launchpad#4391 #4392 #4393 #4394 #4395 #4385, portaliq#4588, stackiq#2745, dossiq#9975 (phpcs fix pushed as 7d2bd7ad). No other open MERGE PLEASE PR in merge-b repos without a VERIFIED at its head.
+- 2026-12-15T04:30:42Z b-opencatalogi (routine trig_014jwyEgo8kQT6HE5GZUWfdY, acct3) HALTED (BUILDER-LANE.md HALT 13 Dec: no WORKER= in routine prompt, no unpushed work, no leases held, no work started; opencatalogi continues as pool lane build-opencatalogi in accounts/LANES.tsv)
