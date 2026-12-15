@@ -21185,3 +21185,4 @@ QUESTION perf-read-n1/perf-create-n1 (perf-dossiq-n1, 2026-12-15T19:29:53Z): Ope
 - 2026-12-15T20:00:49Z coordinator (laptop merge) MERGED openregister#16004@0e489e1f 
 - 2026-12-15T19:58:25Z or-unit-U07 size-service: PR 16126 merged to feature/refactoring (51782c5a), files lib/Service/Object/RenderObject.php, cachePreloadedObjects 23 -> 17 and preloadExtendTargets 20 -> 12 code lines (logPreloaded 6)
 - 2026-12-15T19:59:42Z or-unit-U08 size-other: PR 16127 merged to feature/refactoring (f3c93b72), files lib/Controller/FederationController.php, createObject 20 -> 12 code lines (createdObjectResponse 11)
+- 2026-12-15T20:02:09Z or-unit-U02 size-other: PR 16128 merged to feature/refactoring (e2d27793), files lib/Files/Service/File/DocumentProcessingHandler.php, redactAttachmentBytes 21 -> 16 code lines
