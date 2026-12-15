@@ -19760,3 +19760,4 @@ MERGE PLEASE keepiq#2235 (passwork sourceTemplate fix, unblocks integriq passwor
 - 2026-12-15T01:16Z or-mod-builder B1 HALTED: no WORKER= in routine prompt, no unpushed work, no leases held [skip ci]
 - 2026-12-15T01:17:15Z coordinator (laptop merge) MERGED buildiq#2437 buildiq#2441 buildiq#2439 stackiq#2744 (retried after a parallel-merge refusal)
 - 2026-12-15T01:24Z or-unit-U12 HALTED: no WORKER= in routine prompt; no unpushed work, no leases held [skip ci]
+- 2026-12-15T01:25:40Z integriq-d1 (dany, routine trig_01Fkf3QmAPtghKuzPoGm9smw) HALTED (01:25Z run; halt notice still in APP-LANE-START.md; no WORKER=; nothing unpushed, no lease held; routine left enabled for its owner)
