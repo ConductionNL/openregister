@@ -29,3 +29,6 @@ Source: main push run 49313201778 (806e74bb, 14 Dec 14:47Z). Shared causes (guzz
 ## 2026-12-14T23:48:04Z cb-8
 - Playwright (run 49313201778, job 151793137339): 11 failures + the 2280 s suite timeout. flow-operations 8 x 'save Flow rule -> 403 Password confirmation is required' (the stored session is >30 min old by then): filinq#2885 (fresh basic-auth context for the rule API). MERGE PLEASE.
 - Still open in Playwright: flow-operations:479 UI 'four operations offered in Settings > Flow' (element not found; maybe the same confirmation in the browser), app-chrome:196 'cn-nav-personal-settings' not attached, paper-archive-digitisation:177 box 117 not visible, admin-settings-four-eyes-signing:118 native provider value, and the suite running past 2280 s.
+
+## 2026-12-15T02:24:53Z cb-7
+- Newman reach-read GET /final 404: test expectation fixed in filinq#2886 (unknown file answers 404 since the controller resolves the file first). #2885 #2883 #2880 merged; #2884 #2882 #2878 #2877 #2876 open with no failing checks; main run 49431808537 in progress.
