@@ -38,7 +38,7 @@ use OCA\OpenRegister\Db\ObjectEntity;
 use OCA\OpenRegister\Db\Register;
 use OCA\OpenRegister\Db\Schema;
 use OCA\OpenRegister\Db\Source;
-use OCA\OpenRegister\Db\SourceMapper;
+use OCA\OpenRegister\Kernel\Contracts\Core\ConnectedSourcesInterface;
 use OCA\OpenRegister\Service\Credential\CredentialStore;
 use OCA\OpenRegister\Service\Dbal\DbalConnectionFactory;
 use OCA\OpenRegister\Service\ObjectSource\DbalObjectSourceException;
@@ -110,8 +110,8 @@ class DbalObjectSourceProviderWriteGateGoldenTest extends TestCase {
 		$source->setType($type);
 		$source->setAuthConfig(array_merge(['driver' => 'pdo_sqlite', 'path' => $this->dbPath], $authConfig));
 
-		$sourceMapper = $this->createMock(SourceMapper::class);
-		$sourceMapper->method('findForSystem')->willReturn($source);
+		$sourceMapper = $this->createMock(ConnectedSourcesInterface::class);
+		$sourceMapper->method('forSystem')->willReturn($source);
 
 		$store = new class implements CredentialStore {
 			public function put(string $uuid, string $secret, string $scope = 'personal'): void {
@@ -126,7 +126,7 @@ class DbalObjectSourceProviderWriteGateGoldenTest extends TestCase {
 		};
 
 		return new DbalObjectSourceProvider(
-			sourceMapper: $sourceMapper,
+			sources: $sourceMapper,
 			connectionFactory: new DbalConnectionFactory(credentialStore: $store, logger: new NullLogger()),
 			logger: new NullLogger()
 		);
