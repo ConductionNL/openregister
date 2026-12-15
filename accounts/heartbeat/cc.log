@@ -997,3 +997,4 @@
 2026-12-15T02:56:09Z cc-4 idle (free lanes are repos outside session scope or already verified-no-op this hour)
 2026-12-15T03:01:15Z cc-3 end run: integriq-n1 (no change), cov-pw-openregister (openregister#15972); stopping, stack torn down
 2026-12-15T03:02:57Z cc-5 start
+2026-12-15T03:15:13Z cc-5 end cov-pw-decidiq decidiq#3035 merged into feature/test-coverage: 2 nav deep-link scenarios (demoted-surface, relocated-leaf), mutation red; stack recipe works (ci-seed needs PLAYWRIGHT_BASE_URL)
