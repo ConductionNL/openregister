@@ -1,1 +1,1 @@
-2026-12-15T08:39:10Z ag-3 learniq: no pcov in sandbox (apt php8.3-pcov not found), cannot measure; last run says only DTO/binding files left; no change
+2026-12-15T15:51:38Z ag-5 learniq: the lib files no test names are DTOs, interfaces and wiring (CohortContactHours, RowValues...), no pcov/phpunit in sandbox to prove a mutation; no change
