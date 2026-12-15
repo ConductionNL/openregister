@@ -1165,3 +1165,4 @@
 2026-12-15T09:40:25Z cb-7 start estimator-fit
 2026-12-15T09:45:40Z cb-8 end env-portal-tickets-r3 Hoort bij portal half: portaliq#4613, pipelinq#5266 updated
 2026-12-15T09:46:06Z cb-3 start
+2026-12-15T09:46:18Z cb-7 end estimator-fit step1 control ok, step2 partial (cloud/estimator-fit); run end
