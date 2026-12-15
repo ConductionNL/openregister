@@ -1,6 +1,4 @@
-cloud/b-launchpad-e2e-kiosk-build-card
 cloud/b-launchpad-e2e-specs-2
-cloud/b-launchpad-help-59-demo-data
 cloud/b-launchpad-help-review37-widget-remove
 cloud/b-launchpad-kiosk-tab-cards
 cloud/b-launchpad-lp-issues-3457
@@ -13,9 +11,6 @@ cloud/e2e-launchpad-role-feature-permissions-upgrade
 cloud/live-launchpad-4-miniature-no-scroll
 cloud/live-launchpad-e2e-coverage-batch
 cloud/live-launchpad-first-paint-page-width
-cloud/lptq-analytics-cards
-cloud/lptq-e2e-kiosk-publish
 cloud/perf-k1-list-read-answers-source
 cloud/perf-k1-mount-after-first-frame
-cloud/perf-k1-ncvue-2251
 cloud/perf-k1-reach-mounts-at-once
