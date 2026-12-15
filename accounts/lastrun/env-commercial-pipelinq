@@ -1,1 +1,1 @@
-2026-12-15T04:50:00Z cc-7 pipelinq#5252 (close-date backfill) + #5254 (example set) MERGE PLEASE; only lostReason left (notes in app-lanes/notes/env-commercial-pipelinq.md)
+2026-12-15T06:59:45Z ag-8 pipelinq#5260 lostReason schema (lead 1.18.0) MERGE PLEASE; left: lose-transition dialog asking reason+note, strings in 37 locales, reason on example set's lost lead (conduction.d/20-closed-leads.json), then tick tasks.md
