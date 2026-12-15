@@ -101,3 +101,5 @@ launchpad cloud/lptq-e2e-kiosk-publish all 70 added lines on main (#2817) (branc
 launchpad cloud/perf-k1-ncvue-2251 nextcloud-vue bump long passed, main on 2.251.3+ (branch-triage-rest ag-1)
 launchpad cloud/b-launchpad-lp-issues-3457 ported to launchpad#4410, delete after it merges (branch-triage-rest ag-1)
 launchpad feature/admin-tour-skip duplicate of feature/admin-tour-skip-all-stops, never had a PR (branch-triage-rest ag-1)
+launchpad cloud/live-launchpad-4-miniature-no-scroll superseded: WidgetMiniature.vue gone on main (shared CnWidgetMiniature) (branch-triage-rest cc-7)
+launchpad cloud/done-launchpad-add-widget-grid superseded: WidgetPickerModal.vue gone on main (shared picker) (branch-triage-rest cc-7)

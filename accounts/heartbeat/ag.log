@@ -287,3 +287,5 @@
 2026-12-15T15:09:02Z ag-8 start
 2026-12-15T15:12:55Z ag-8 end merge-b VERIFIED launchpad#4410 #4408
 2026-12-15T15:23:49Z ag-8 end env-launchpad-cloud-r1 nextcloud-vue#3587 + launchpad#4412 MERGE PLEASE
+2026-12-15T15:20:12Z ag-1 start
+2026-12-15T15:22:24Z ag-1 end cov-pw-decidiq blocked: no NC stack, download.nextcloud.com 403 in ag env
