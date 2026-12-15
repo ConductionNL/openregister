@@ -4512,7 +4512,7 @@ Service/SchemaSplitRun.php,,Service,,,,,Configuration
 Service/SchemaTeardownGuard.php,,Service,,,,,Compliance
 Service/SchemaTeardownInterface.php,,Service,,,,,Core
 Service/SchemaTeardownOverride.php,,Service,,,,,Kernel
-Service/SearchMeasurement.php,,Service,,,,,Core
+Service/SearchMeasurement.php,,Service,,,,,Kernel
 Service/SearchPeriod.php,,Service,,,,,Compliance
 Service/SearchTrailActivityInsights.php,,Service,,,,,Compliance
 Service/SearchTrailNameEnricher.php,,Service,,,,,Compliance
@@ -5337,7 +5337,7 @@ BackgroundJob/Support/ViewAlertSweepPlatform.php,,BackgroundJob,,,,,Search
 Controller/Support/ProcessingLogControllerServices.php,,Controller,,,,,Compliance
 Db/AuditTrail/AuditedChange.php,,Db,,,,,Core
 Db/AuditTrail/AuditedChangeDetails.php,,Db,,,,,Kernel
-Db/AuditTrail/HardeningChange.php,,Db,,,,,Core
+Db/AuditTrail/HardeningChange.php,,Db,,,,,Kernel
 Db/AuditTrail/RegisterAuditEvent.php,,Db,,,,,Core
 Db/AuditTrail/AuditedObject.php,,Db,,,,,Kernel
 Db/AuditTrail/SlugBackfill.php,,Db,,,,,Core
