@@ -1,1 +1,1 @@
-2026-12-15T02:41:44Z waits on merge of opencatalogi#3742 #3743 (both VERIFIED, each red only on the other's main reds + main's Newman); Newman 500 not reproducible on sqlite
+2026-12-15T04:43:03Z waits on #3742/#3743 merge and a fresh main run (Newman budget + Playwright need the stack)

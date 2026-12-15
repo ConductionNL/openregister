@@ -1034,3 +1034,4 @@
 2026-12-15T04:41:45Z cc-7 end main-green-pipelinq #5249 MERGE PLEASE, waiting
 2026-12-15T04:42:00Z cc-8 end main-green-dossiq dossiq#9976
 2026-12-15T04:41:54Z cc-2 start
+2026-12-15T04:43:03Z cc-2 end main-green-opencatalogi triage only: Newman budget-only, Playwright 11 fails; waiting on #3742/#3743 merge
