@@ -1,1 +1,1 @@
-2026-12-15T16:32:34Z cb-1 own CLOUD rows re-read; only stack-build/blocked items remain. No PR, no leases held.
+2026-12-15T16:50:30Z ag-2 live-n1 nothing new since cb-1 (only stack-build/blocked rows); git fetch took ~8 min (proxy slow). No PR, no leases held.
