@@ -1487,3 +1487,4 @@
 2026-12-15T20:58:57Z cb-8 end coordinator no decisions due
 2026-12-15T20:59:19Z cb-8 run end (pool): portaliq#4604 merged 18:45Z, so env-portal-pages-r3 waits on nothing; free for the next opus worker
 2026-12-15T20:59:41Z cb-5 start
+2026-12-15T21:07:07Z cb-5 end cov-pw-keepiq keepiq#2271 merged (1 scenario edit-metadata-only)
