@@ -53,3 +53,6 @@ Reproduced locally on main 59f11a30 (composer-local route, PHP 8.3.37):
 
 # main-green-openregister (cc-6, 2026-12-15T13:13:39Z)
 - phpmd UnusedPrivateMethod in AppHost/ObservabilityWiring.php (healthController, metricsController, readinessController) is a false positive: the methods are reached through the string map at lines 70-72 and called dynamically. Do not delete them; suppress with @SuppressWarnings(PHPMD.UnusedPrivateMethod) or leave to the baseline. The other 7 UnusedPrivateMethod hits were not checked. No code change this run.
+
+# main-green-openregister (cb-7, 2026-12-15T13:19:57Z)
+- openregister#16016 (MERGE PLEASE): tests/Service stale call sites (job 152460277872, 179 errors): 159+ SaveObject::saveObject positional TypeErrors (43 sites rewritten to data/options/guards by a token-based rewriter), scanForRelations RelationScan (6), saveObjectsToRegisterSchemaTable RegisterSchema (1), updateFileMetadata FileMetadataChange (3 tests), CalendarProvider extractSummary VEVENT (1). Still open in that job: oc_activity table missing in the job DB (5 ActivityProviderIntegrationTest; the activity app is not installed there), and single assertion failures (owner key, NotAuthorized rbac-scope, metrics non-negative, URL contains, 400 vs 200, TextDisclosureNotRecorded, fopen nonexistent) to read after #16016's run. phpmd/psalm after #15958 untouched.
