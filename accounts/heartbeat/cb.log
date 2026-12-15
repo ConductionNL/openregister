@@ -1255,3 +1255,4 @@
 2026-12-15T13:19:57Z cb-7 end main-green-openregister opened openregister#16016 tests/Service stale call sites
 2026-12-15T13:21:00Z cb-8 start
 2026-12-15T13:21:24Z cb-7 end main-green-openregister opened openregister#16017
+2026-12-15T13:35:32Z cb-8 end env-green-launchpad-install done: launchpad#4404 merged (be8da045); main 9b5a7280 verified on NC32 + MariaDB 10.11: app:enable OK (28 tables, widget_placements PK=PRIMARY), full PHPUnit 7910 OK / 4 env skips. Main CI has not run since (runs cancelled/queued)
