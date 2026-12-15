@@ -31,6 +31,14 @@ use PHPUnit\Framework\TestCase;
 #[UsesClass(RegisterSchemaSlugs::class)]
 #[UsesClass(\OCA\OpenRegister\Db\ObjectEntity::class)]
 #[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Service\Bag\BagAddressRecord::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Contract\BulkBatchDefaults::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Contract\BulkSaveOptions::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Contract\ObjectFindTarget::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Contract\ObjectSaveOptions::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Contract\ObjectSelection::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Contract\SaveActor::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Contract\SavePolicy::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Contract\SearchOptions::class)]
 final class BagAddressLookupTest extends TestCase {
 
 	/**

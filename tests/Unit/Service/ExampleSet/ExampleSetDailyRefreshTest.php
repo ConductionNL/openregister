@@ -133,6 +133,7 @@ use OCA\OpenRegister\Kernel\Contracts\ObjectRef;
  * @uses   \OCA\OpenRegister\Event\ExampleSetInstalledEvent
  * @uses   \OCA\OpenRegister\Kernel\Contracts\ExampleSetInstallInput
  * @uses \OCA\OpenRegister\AppInfo\ClassAliasMap
+ * @uses \OCA\OpenRegister\Command\ExampleSetAdminBusy
  */
 class ExampleSetDailyRefreshTest extends ExampleSetTestCase {
 	/** @var array<string, string> OpenRegister's own app config for the marks. */

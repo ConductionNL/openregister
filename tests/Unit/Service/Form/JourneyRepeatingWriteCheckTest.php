@@ -50,6 +50,7 @@ use PHPUnit\Framework\TestCase;
  * @uses \OCA\OpenRegister\Service\Form\FormFieldValueFindings
  * @uses \OCA\OpenRegister\Service\Form\FormRequiredFindings
  * @uses \OCA\OpenRegister\Service\Form\JourneyPaymentStepCheck
+ * @uses \OCA\OpenRegister\Service\Form\JourneyStepContext
  */
 class JourneyRepeatingWriteCheckTest extends TestCase {
 

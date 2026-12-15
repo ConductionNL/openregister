@@ -36,6 +36,7 @@ use Stringable;
 
 /**
  * @covers \OCA\OpenRegister\Service\Archival\SelectionListSeeder
+ * @uses \OCA\OpenRegister\Service\Object\SaveObject\ObjectSaveGuards
  * @uses \OCA\OpenRegister\Db\Schema
  * @uses \OCA\OpenRegister\Db\SchemaCatalog
  * @uses \OCA\OpenRegister\Service\Archival\SelectielijstStorage

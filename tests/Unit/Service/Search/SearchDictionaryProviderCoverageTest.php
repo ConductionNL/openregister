@@ -29,6 +29,8 @@ use Psr\Log\LoggerInterface;
  * @uses   \OCA\OpenRegister\Service\Search\SynonymCaps
  * @uses   \OCA\OpenRegister\Service\Search\DictionaryExpansion
  * @uses   \OCA\OpenRegister\Kernel\Contracts\RegisterSchemaRef
+ * @uses \OCA\OpenRegister\Db\MagicMapper\StatisticsScope
+ * @uses \OCA\OpenRegister\Kernel\Contracts\ListQuery
  */
 class SearchDictionaryProviderCoverageTest extends TestCase {
 

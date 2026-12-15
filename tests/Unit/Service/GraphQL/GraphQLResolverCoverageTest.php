@@ -60,6 +60,8 @@ use RuntimeException;
  * @uses \OCA\OpenRegister\Service\GraphQL\ListRequest
  * @uses \OCA\OpenRegister\Service\Object\PermissionCheckOptions
  * @uses \OCA\OpenRegister\Service\Rbac\ExplicitRevealMasks
+ * @uses \OCA\OpenRegister\Contract\ObjectSelection
+ * @uses \OCA\OpenRegister\Contract\SearchOptions
  */
 class GraphQLResolverCoverageTest extends TestCase {
 

@@ -73,6 +73,15 @@ use Psr\Log\LoggerInterface;
  * @uses \OCA\OpenRegister\Contract\BulkBatchDefaults
  * @uses \OCA\OpenRegister\Contract\BulkSaveOptions
  * @uses \OCA\OpenRegister\Contract\RegisterSchemaSlugs
+ * @uses \OCA\OpenRegister\Contract\ObjectFindTarget
+ * @uses \OCA\OpenRegister\Contract\ObjectSaveOptions
+ * @uses \OCA\OpenRegister\Contract\ObjectSelection
+ * @uses \OCA\OpenRegister\Contract\SaveActor
+ * @uses \OCA\OpenRegister\Contract\SavePolicy
+ * @uses \OCA\OpenRegister\Contract\SearchOptions
+ * @uses \OCA\OpenRegister\Db\MagicMapper\StatisticsScope
+ * @uses \OCA\OpenRegister\Kernel\Contracts\ListQuery
+ * @uses \OCA\OpenRegister\Service\Object\SaveObject\ObjectSaveGuards
  */
 class DecisionTableBulkGuardTest extends TestCase {
 
