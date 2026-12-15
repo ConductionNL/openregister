@@ -192,3 +192,4 @@
 2026-12-15T11:55:38Z ag-6 end or-n1 verified batches 25-26, no code
 2026-12-15T11:57:37Z ag-7 end env-green-thematiq-phpunit thematiq#3444 MERGE PLEASE
 2026-12-15T12:02:06Z ag-7 start
+2026-12-15T12:21:21Z ag-7 end main-green-decidiq .github#1074 gate-7 20->0, decidiq#3047 gate-57
