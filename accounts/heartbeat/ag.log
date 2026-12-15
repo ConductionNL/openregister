@@ -512,3 +512,4 @@
 2026-12-15T23:18:53Z ag-5 end cov-pw-dossiq #10001 merged, mutation-checked
 2026-12-15T23:19:42Z ag-1 start
 2026-12-15T23:27:20Z ag-2 start
+2026-12-15T23:53:04Z ag-2 end cov-pw-larpinq #1353 #1354 merged into feature/test-coverage, gate-19 thin 27->22
