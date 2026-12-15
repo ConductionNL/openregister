@@ -1,1 +1,1 @@
-2026-12-15T10:57:07Z cc-4 coverage gate 96.89% vs floor 99.35% (ErrorReport classes), maintainability unit_complexity 4.87<4.90, Playwright 177 did not run; notes in ci-baseline/opencatalogi.md, no code fix
+2026-12-15T11:34:39Z ag-7 opencatalogi#3755 MERGE PLEASE (coverage source-set mismatch 96.89 -> 99.74 local; e2e foldout)
