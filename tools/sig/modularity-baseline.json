@@ -1005,7 +1005,6 @@
   "lib/Service/ApiVersion/ApiVersionNegotiationInterface.php",
   "lib/Service/AppConfigurationImporterInterface.php",
   "lib/Service/AppPrincipalContext.php",
-  "lib/Service/Archival/RecordCategoryWrite.php",
   "lib/Service/Archival/SelectionListSeeder.php",
   "lib/Service/Audit/AccessLinkUseRecorder.php",
   "lib/Service/Audit/AuditAggregationServiceInterface.php",
