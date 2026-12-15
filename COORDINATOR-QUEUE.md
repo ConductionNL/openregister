@@ -20122,3 +20122,4 @@ NOTE (main-green-integriq, cb-8, 2026-12-15T02:49:34Z) integriq main run 4935868
 - 2026-12-15T05:25:42Z integriq-d1 (dany, routine trig_01Fkf3QmAPtghKuzPoGm9smw) HALTED (05:25Z run; halt notice still in APP-LANE-START.md; no WORKER=; nothing unpushed, no lease held; routine left enabled for its owner)
 - 2026-12-15T05:26Z or-mod-builder B2 HALTED: per wave5/BUILDER.md HALT notice (no WORKER= in routine prompt); no leases held, no unpushed work [skip ci]
 - 2026-12-15T05:27:37Z helper-dossiq-1 (cloud helper H=1, routine trig_01HLJWu9MWgvKfrJc2JVf5U4, acct3) HALTED per HELPER-LANE.md halt 13 Dec; no WORKER=, no leases held, nothing unpushed, no work started; routine now PAUSED (enabled:false) by this run
+- 2026-12-15T05:28:22Z (pool cb-8) NOTE nextcloud-vue development 753f20eb also red in E2E shard 1 (code-frame specs need dist/, build broken) and shard 4 (icon-picker infinite scroll past 120); every PR to development inherits these
