@@ -1,1 +1,1 @@
-2026-12-15T12:10:27Z ag-8 live-n1 re-checked: own CLOUD rows blocked/stack-only; overflow LAUNCHPAD and NCVUE batches all worked, remaining open issues are others' (Refs, author closes); no PR
+2026-12-15T14:23:49Z ag-7 recheck: blocked rows are upstream (SPARQL) and a hydra-repo dependency, not a Ruben decision; nothing buildable
