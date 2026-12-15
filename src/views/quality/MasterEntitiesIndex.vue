@@ -181,8 +181,10 @@ export default {
 				'-',
 			)
 			await qualityStore.fetchMasterEntities(
-				qualityStore.selectedRegister,
-				qualityStore.selectedSchema,
+				{
+					register: qualityStore.selectedRegister,
+					schema: qualityStore.selectedSchema,
+				},
 				{ _sort: sort, _order: order },
 			)
 		},
@@ -202,11 +204,11 @@ export default {
 		 */
 		async selectEntity(entity) {
 			this.selectedObject = entity
-			await qualityStore.fetchGoldenRecord(
-				qualityStore.selectedRegister,
-				qualityStore.selectedSchema,
-				entity.id,
-			)
+			await qualityStore.fetchGoldenRecord({
+				register: qualityStore.selectedRegister,
+				schema: qualityStore.selectedSchema,
+				id: entity.id,
+			})
 		},
 	},
 }

@@ -270,7 +270,7 @@ export default {
 			const schema = scopeOf(this.object, 'schema') ?? qualityStore.selectedSchema
 			const id = this.object?.id
 			if (register && schema && id) {
-				await qualityStore.fetchGoldenRecord(register, schema, id)
+				await qualityStore.fetchGoldenRecord({ register, schema, id })
 			}
 		},
 	},
