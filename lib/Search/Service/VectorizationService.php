@@ -146,52 +146,72 @@ class VectorizationService implements VectorizationServiceInterface {
 	public function vectorizeBatch(string $entityType, array $options = []): array {
 		$this->logger->info(
 			message: '[VectorizationService] Starting batch vectorization',
-			context: [
-				'file' => __FILE__,
-				'line' => __LINE__,
-				'entityType' => $entityType,
-				'options' => $options,
-			]
+			context: ['file' => __FILE__, 'line' => __LINE__, 'entityType' => $entityType, 'options' => $options]
 		);
 
-		// Get strategy for entity type.
+		// Get strategy for entity type (an unknown type throws before the batch starts).
 		$strategy = $this->getStrategy(entityType: $entityType);
 
 		try {
-			// Strategy fetches entities to process.
-			$entities = $strategy->fetchEntities($options);
-
-			if ($entities === []) {
-				return [
-					'success' => true,
-					'message' => 'No entities found to vectorize',
-					'entity_type' => $entityType,
-					'total_entities' => 0,
-					'total_items' => 0,
-					'vectorized' => 0,
-					'failed' => 0,
-				];
-			}
-
-			$tally = $this->vectorizeEntities(
-				entities: $entities,
-				run: new VectorizationRun(strategy: $strategy, options: $options, entityType: $entityType)
-			);
-
-			return $this->completedBatch(entityType: $entityType, tally: $tally);
+			return $this->runBatch(run: new VectorizationRun(strategy: $strategy, options: $options, entityType: $entityType));
 		} catch (\Exception $e) {
-			$this->logger->error(
-				message: '[VectorizationService] Batch vectorization failed',
-				context: [
-					'file' => __FILE__,
-					'line' => __LINE__,
-					'entityType' => $entityType,
-					'error' => $e->getMessage(),
-				]
-			);
+			$this->logBatchFailure(entityType: $entityType, error: $e);
 			throw $e;
-		}//end try
+		}
 	}//end vectorizeBatch()
+
+	/**
+	 * Log a batch that failed after its strategy was found.
+	 *
+	 * @param string     $entityType Entity type.
+	 * @param \Exception $error      The failure, rethrown by the caller.
+	 *
+	 * @return void
+	 */
+	private function logBatchFailure(string $entityType, \Exception $error): void {
+		$this->logger->error(
+			message: '[VectorizationService] Batch vectorization failed',
+			context: ['file' => __FILE__, 'line' => __LINE__, 'entityType' => $entityType, 'error' => $error->getMessage()]
+		);
+	}//end logBatchFailure()
+
+	/**
+	 * Fetch the run's entities and vectorize them.
+	 *
+	 * @param VectorizationRun $run Strategy, processing options and entity type.
+	 *
+	 * @return array Vectorization result with success, stats, and optional errors.
+	 */
+	private function runBatch(VectorizationRun $run): array {
+		// Strategy fetches entities to process.
+		$entities = $run->strategy->fetchEntities($run->options);
+		if ($entities === []) {
+			return $this->emptyBatch(entityType: $run->entityType);
+		}
+
+		$tally = $this->vectorizeEntities(entities: $entities, run: $run);
+
+		return $this->completedBatch(entityType: $run->entityType, tally: $tally);
+	}//end runBatch()
+
+	/**
+	 * The result of a batch that found nothing to vectorize.
+	 *
+	 * @param string $entityType Entity type.
+	 *
+	 * @return array Vectorization result with zero counts.
+	 */
+	private function emptyBatch(string $entityType): array {
+		return [
+			'success' => true,
+			'message' => 'No entities found to vectorize',
+			'entity_type' => $entityType,
+			'total_entities' => 0,
+			'total_items' => 0,
+			'vectorized' => 0,
+			'failed' => 0,
+		];
+	}//end emptyBatch()
 
 	/**
 	 * Vectorize every entity of a batch and tally the outcome.
