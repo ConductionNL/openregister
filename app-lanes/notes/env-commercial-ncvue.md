@@ -1,0 +1,2 @@
+# env-commercial-ncvue progress
+- 2026-12-15T03:37:18Z cb-8: option (1) CnStatWidget comparePrevious {field, unit} -> nextcloud-vue#3575 (branch feature/commercial-widget-options, base development). Options 2-8 open. Next run: continue on the same branch or a new feature/commercial-widget-options-<n> per option; docusaurus deps install with plain `npm ci --ignore-scripts` in docusaurus/ (12 s), then `npm run prebuild:docs` and commit only the touched component's partial (development has ~40 stale partials).
