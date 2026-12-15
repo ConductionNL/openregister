@@ -1,1 +1,1 @@
-2026-12-15T17:21:35Z ag-8 CHECK: thematiq main unchanged at 73d5acb6; nothing new
+2026-12-15T19:39:21Z cb-8 CHECK: thematiq main bae7628f; no per-request change on the GET path, nothing to fix

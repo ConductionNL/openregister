@@ -1433,4 +1433,13 @@
 2026-12-15T19:16:21Z cb-7 end integriq-d1 integriq#4863 + .github#1058 MERGE PLEASE
 2026-12-15T19:16:36Z cb-7 start modularity-builder-b5
 2026-12-15T19:20:47Z cb-8 start
+2026-12-15T19:38:37Z cb-8 end or-phpunit-failures all main PHPUnit failures have fix PRs; opened #16110; waiting on merges
 2026-12-15T19:31:56Z cb-1 start
+2026-12-15T19:38:36Z cb-2 start
+2026-12-15T19:39:21Z cb-8 end perf-thematiq-d1 check bae7628f nothing to fix
+2026-12-15T19:39:44Z cb-8 end modularity-lander-r1 nothing to land
+2026-12-15T19:40:32Z cb-8 end unit-lane-u12-interfacing no PR, compat shims noted
+2026-12-15T19:41:53Z cb-8 end main-green-buildiq waiting on #2442 bypass merge
+2026-12-15T19:42:24Z cb-8 end main-green-shillinq waiting on queued run 49613233317
+2026-12-15T19:42:55Z cb-8 end main-green-filinq waiting on #2873 + queued run
+2026-12-15T19:43:19Z cb-8 end movie-lane-mov nothing new
