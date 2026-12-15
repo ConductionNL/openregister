@@ -1,1 +1,1 @@
-2026-12-15T22:04:19Z ag-6 cov-pw-buildiq: app-nav-entries 11 scenarios (9 tests, red under wildcard mutation) merged buildiq#2464 into feature/test-coverage; stack recipe: needs BUILDIQ_E2E_ALLOW_SHARED_INSTANCE=http://localhost:8080 + ln -s chromium_headless_shell-1243 -> -1255 and ffmpeg-1011 -> -1013 in /opt/pw-browsers; wizard apps have organisationScope=holder (set 'all' for RBAC nav tests); version-promotion dialog has no call site so not e2e-testable
+2026-12-15T23:17:09Z jc-3 2 PRs merged (buildiq#2465,#2466), 8 detail-overview scenarios
