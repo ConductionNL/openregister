@@ -51,3 +51,7 @@ Read dispatch run 49269764465 (83acc28c; main's push runs since are queued/cance
 - thematiq#3429 (MERGE PLEASE): the missing js/files-details-slot.js (ignored by /js/*), so filesDetailsSlot vitest is green with it; vitest on main + #3426 + #3429 should be fully green.
 - Main's code-quality runs since 14 Dec 10:54Z are queued or cancelled (49453554624 queued at 03:15Z); PR runs skip quality, so the open PRs' green checks say nothing about PHPUnit/quality.
 - Still open: gate-122 maintainability ratchet (5 units, a refactor), psalm (#3411), Newman and Playwright (need a live stack).
+
+## 2026-12-15T15:48:56Z ag-5
+- Read main run 49541711112 (73d5acb6). Open PRs cover gate-10 (#3427), gate-46 (#3428) and the risky tests (#3446). Not covered: PHPUnit stable32 shard 2 fatal, anonymous readonly class extending ServerVersion (readonly only from NC 33). thematiq#3450 (MERGE PLEASE) builds it without the constructor. Not run locally.
+- Still open: Newman, Playwright 8/8, gate-122 ratchet, psalm taint (#3411), coverage job (not read).
