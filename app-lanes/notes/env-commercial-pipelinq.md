@@ -5,7 +5,7 @@ cleared on reopen, register.d 99-...-lead-closed-at.json, lead 1.17.0) is MERGED
 Branch feature/commercial-data is gone; start the next part from main on a new feature/ branch.
 openspec/changes/commercial-dashboard-data/tasks.md has 3 open tasks:
 
-1. Repair step backfilling wonAt / closedAt of closed leads from stageEnteredAt.
+1. DONE in pipelinq#5252 (cc-7): Repair\BackfillLeadCloseDates.
    Pattern to copy: lib/Repair/BackfillLeadRelations.php (ReadsSchemaRows + FirstAdminUser traits,
    SchemaWriteTarget, objectServiceFor(), BATCH_LIMIT, appConfig register/lead_schema) and its test
    tests/Unit/Repair/BackfillLeadRelationsTest.php. Rule: status 'won' and wonAt blank -> wonAt =
