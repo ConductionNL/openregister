@@ -1,1 +1,1 @@
-2026-12-15T15:41:02Z ag-8 recheck: main code-quality run 49543666842 (8d5c2fe4) still pending since 12:48Z (no finished run since 03:15Z 49453532438); its reds all have open fix PRs #5233-#5242 #5247 #5249; nothing new to fix until a run finishes
+2026-12-15T17:42:38Z cc-2 recheck: main code-quality run 49543666842 (8d5c2fe4) still queued since 12:48Z; all reds have open PRs #5233-#5249; nothing new to fix
