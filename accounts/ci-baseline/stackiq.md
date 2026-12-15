@@ -21,3 +21,9 @@
 - stackiq#2751 (cc-8): gate-60, 5 unregistered icons.
 - stackiq#2752 (cc-8): gate-54 view-version.view $ref. #2751 also clears gate-55. Left for decisions/bigger work: gate-106 (slug 'environment' also integriq's: rename = data migration), gate-7 (14 NoAdminRequired methods to judge), 16/25/26/101/122 (full-scope ratchet debt), 61 (2 listeners), phpmd structural, maintainability floor.
 - stackiq#2753 (cc-8): gate-7 14->9 (exemptions with reasons). Next worker: the 9 left (CatalogExport::export, ClaimedUsage accept/decline, EntryConfirmation::confirm, Environment releasePlan/planRelease/health, Facet::getFacets, ViewDocument::createViewDocument).
+
+## 2026-12-15T17:54:17Z jc-5
+- stackiq#2771: gate-7 (no-admin-idor) last 9 methods exempted with reasons (service/RBAC checks named). Not gate-verified locally. Left: phpmd structural, gates 106/16/25/26/61/101/122, Newman, Playwright.
+
+## 2026-12-15T18:11:19Z cc-6
+- stackiq#2771 (gate-7, last 9 methods, docblock-only) was still a draft, so its PR CI was skipped: marked ready for review so the full CI runs. gate-61 on the dispatch is diff-scoped against origin/development and the log does not name the two listeners, so nothing to fix from here until a PR run names them.

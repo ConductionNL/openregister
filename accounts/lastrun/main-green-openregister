@@ -1,1 +1,1 @@
-2026-12-15T13:08:21Z cb-6 opened openregister#16014 (Api Tests exit 255 fix)
+2026-12-15T16:08:49Z cb-6 audit-ignore for openai-php PKSA-vsw1-c3px-5pp8 (coordinator DECIDED 16:03Z) refused by the auto-mode classifier, same as cc-3; not applied, no workaround. All other main reds already have open PRs (#15927 #15930 #15958 #15959 #15982-#15987 #16002 #16012 #16014 #16016-#16021) awaiting merge.

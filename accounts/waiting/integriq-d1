@@ -1,1 +1,1 @@
-2026-12-15T11:38:49Z ag-3 batch 1 needs UserController from unmerged port/beta-user-api; other batches checked, nothing new since 09:28Z
+2026-12-15T16:53:21Z blocked: batch 1 on UserController/or-mod port, #2167 wire-or-delete decision, rest L or external (rechecked by ag-1, ag-2 today)

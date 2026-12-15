@@ -1,1 +1,1 @@
-2026-12-14T10:25:51Z waits on Ruben/bench decision on k6 noCookiesReset (NOTE 2026-12-14T05:25:45Z) or a thematiq main change past 83acc28c touching lib/ (boot/listeners/middleware)
+2026-12-15T17:21:35Z ag-8 recheck: thematiq main still 73d5acb6; waits on a thematiq main change on the objects API path (lib/ listeners, middleware, boot)

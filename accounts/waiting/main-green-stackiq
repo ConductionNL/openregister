@@ -1,1 +1,1 @@
-2026-12-15T10:53:59Z fix PRs stackiq#2733 #2739 #2747-#2753 open awaiting merge; phpmd red uncovered (no readable violations in log)
+2026-12-15T15:35:15Z waits on merge of stackiq#2763-#2769 plus #2733 #2739 #2747-#2753; after #2763: gate-16 @spec on its 6 files' methods, phpmd StaticAccess MaintenanceRecipientService::referenceId (AttestationService); structural phpmd; hydra gates 101/106/122/25/26/46/54/55/61 not started

@@ -1,1 +1,1 @@
-2026-12-15T09:58:03Z waits on ConductionNL/.github#1068 then #1069 merge (every route-reading gate then reads attributes). Next: batch 1 (setup#*, exampleSet#*) on feature/refactoring with RouteTableSnapshotTest green. See research/routes-attribute-routing.md
+2026-12-15T17:19:00Z cc-7 recheck: .github#1068 and #1069 still open, waits on their merge

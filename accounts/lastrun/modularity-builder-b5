@@ -1,1 +1,1 @@
-2026-12-14T07:52:35Z cb-8 FIX X94 #14744 already fixed 07:34Z, nothing new
+2026-12-15T17:35:10Z cc-8 X76 BUILD: PR 16073 merged into feature/refactoring (thin ConfigurationServiceRegistrar over ConfigurationServiceFactories; exposed lines -420 on the base measure); X76 has nothing left

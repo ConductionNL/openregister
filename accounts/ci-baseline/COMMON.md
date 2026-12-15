@@ -232,3 +232,8 @@ Seed bundle gate in the Newman job (cc-8, 06:51Z survey of 18 apps): an app whos
 
 ## ShellCheck on .github PRs (cc-7, 2026-12-15T11:30Z)
 - .github's ShellCheck job now reports 163 findings repo-wide, almost all new SC2337 (grep -q under pipefail) and SC2336 (cp -r), in files no current PR touches (dev-up.sh, global-settings/block-polling.sh, hydra-gates run-helper-suites.sh, lint-or-abstraction-anti-patterns.sh, many test_gate_*.sh). Every .github PR will be red on it until a repo-wide fix or a ShellCheck pin. SC2337 is a real flake source: it failed Package invariants on #1070 (fixed there for test_gate_base_ref_delivery_channel.sh). Candidate for a ci-common lane.
+
+## main-green-openregister (cc-3, 2026-12-15T15:51:12Z)
+- Latest completed non-cancelled code-quality run on main: 49371869959 (14 Dec 19:23Z), red: phpstan, psalm, eslint, Frontend Tests (unit), Frontend Coverage, format, check:schema-l10n, Security (composer), Newman, Playwright, PHPUnit all legs.
+- Security (composer): only advisory left is openai-php/client 0.19.2 (PKSA-vsw1-c3px-5pp8, low, <=0.21.0). It comes in through theodo-group/llphant 1.10.12 (latest, pins ^0.19.2), so no fixed client is installable. Only audit-ignore or dropping llphant resolves it; openregister uses chat and embeddings only (no resource-ID endpoints). The audit-ignore edit was refused by the auto-mode classifier, so NOT done: needs a decision (see FOR-RUBEN).
+- check:schema-l10n: 434 uncovered vs baseline 427 (7 new schema strings with no en.js key, e.g. kvk_register, dso_register, report_templates_register). Fix = add keys to en.js and translate in all locales (parity); not started.

@@ -1,1 +1,1 @@
-2026-12-15T11:26:08Z waits on merge of filinq#2872 #2876 #2877 #2878 #2882 #2884 (verifier other than cb-7 for #2872/#2882/#2884), the coordinator's gate-106 answer, and main run 49517268637 (checked by cb-7)
+2026-12-15T17:41:30Z waiting on coordinator merging open fix PRs (2876-2879, 2882, 2884); rest are design calls

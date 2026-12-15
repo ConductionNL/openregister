@@ -1,1 +1,1 @@
-2026-12-15T11:27:40Z waits on humaniq#1565 CI + merge, then main's next run (remaining e2e reds need a stack)
+2026-12-15T16:10:40Z waits on humaniq#1565 #1566 #1567 merge (checks clean, blocked on coordinator merge), then main's next run

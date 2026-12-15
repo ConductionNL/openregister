@@ -1,1 +1,1 @@
-2026-12-15T12:27:38Z ag-2 keepiq: fix PRs #2243-2255 still open, main runs queued/pending (latest 49531438683 on 2372ed9a); nothing new to fix
+2026-12-15T16:44:37Z keepiq#2259 still open (rechecked cc-8): no failing checks on its head, blocked only by the merge rule

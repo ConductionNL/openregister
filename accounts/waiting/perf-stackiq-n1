@@ -1,1 +1,1 @@
-2026-12-14T09:39:23Z waiting on a stackiq main change on the objects API path (cc-8: main 010965b, release bump/ci/tests only since 62edd59)
+2026-12-15T17:21:35Z ag-8 recheck: stackiq main still 7af42ec5; waits on a stackiq main change on the objects API path (lib/ listeners, middleware, boot)

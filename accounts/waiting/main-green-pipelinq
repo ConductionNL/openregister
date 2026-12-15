@@ -1,1 +1,1 @@
-2026-12-15T11:29:03Z waits on merge of pipelinq #5234-#5240 #5242 #5247 #5249 and main code-quality 49524249186 (checked by cb-7)
+2026-12-15T17:42:38Z cc-2 recheck: main code-quality run 49543666842 (8d5c2fe4) still queued since 12:48Z; all reds have open PRs #5233-#5249; nothing new to fix

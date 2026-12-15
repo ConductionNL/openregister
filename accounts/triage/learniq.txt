@@ -1,6 +1,0 @@
-cloud/b-larpinq-help-admin-settings-tabs
-cloud/b-learniq-perf-en-catalogue
-cloud/live-learniq-an-invited-trainer-may-activate-a-placement
-cloud/live-learniq-perf-chunk-waterfall
-cloud/live-learniq-perf-lazy-registry
-cloud/live-learniq-trainer-saves-an-assessment-for-later
