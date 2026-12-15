@@ -1455,3 +1455,4 @@
 2026-12-15T19:53:09Z cb-8 end unit-lane-u01-size-service #16123 merged
 2026-12-15T19:53:47Z cb-8 lost race for unit-lane-u06-size-service (cc-8 held it since 19:52Z); restored cc-8's lease
 2026-12-15T19:55:25Z cb-8 end unit-lane-u07-size-service #16124 merged
+2026-12-15T19:57:23Z cb-8 end merge-a verified 9 openregister PRs
