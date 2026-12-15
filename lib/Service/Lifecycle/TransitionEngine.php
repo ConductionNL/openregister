@@ -1409,7 +1409,7 @@ class TransitionEngine implements LifecycleTransitionInterface, LifecycleActions
 	private function deriveGraphActions(ObjectEntity $object, LifecycleGraphBlock $graph): array {
 		return array_map(
 			static fn (array $candidate): array => $candidate['published'],
-			$this->graphCandidates(object: $object, graph: $graph->block, field: $graph->field)
+			$this->graphCandidates(object: $object, graph: $graph)
 		);
 	}//end deriveGraphActions()
 
@@ -1423,17 +1423,18 @@ class TransitionEngine implements LifecycleTransitionInterface, LifecycleActions
 	 * `allowedMoves` is `any`) except for a declared `reopen`, offered to a
 	 * caller holding the action it requires.
 	 *
-	 * @param ObjectEntity $object The transitioning object.
-	 * @param array<string, mixed> $graph The `graph` block off the annotation.
-	 * @param string $field The lifecycle field name on the object.
+	 * @param ObjectEntity        $object The transitioning object.
+	 * @param LifecycleGraphBlock $graph  The `graph` block off the annotation and the lifecycle field it drives.
 	 *
 	 * @return list<array{published: array<string, mixed>, write: array<string, mixed>, form: array|null}>
 	 *
 	 * @spec openspec/specs/object-lifecycle/spec.md
 	 * @spec openspec/specs/object-lifecycle/spec.md
 	 */
-	private function graphCandidates(ObjectEntity $object, array $graph, string $field): array {
-		$data = $object->getObject();
+	private function graphCandidates(ObjectEntity $object, LifecycleGraphBlock $graph): array {
+		$field = $graph->field;
+		$graph = $graph->block;
+		$data  = $object->getObject();
 		$parentValue = (string)($data[(string)($graph['parentFrom'] ?? '')] ?? '');
 
 		// No parent reference → nothing to scope the graph to.
@@ -1452,7 +1453,7 @@ class TransitionEngine implements LifecycleTransitionInterface, LifecycleActions
 		// Orphaned / unset current value → recover-to-start: offer the first
 		// sibling only (design decision, Ruben 2026-07-08).
 		if ($currentIndex === null) {
-			return [$this->graphMoveCandidate(graph: $graph, sibling: $siblings[0], field: $field)];
+			return [$this->graphMoveCandidate(at: ['graph' => $graph, 'field' => $field], sibling: $siblings[0])];
 		}
 
 		$currentData = $siblings[$currentIndex]->getObject() ?? [];
@@ -1512,7 +1513,7 @@ class TransitionEngine implements LifecycleTransitionInterface, LifecycleActions
 
 		$ordered = [];
 		foreach (self::graphTargets(siblings: $at['siblings'], currentIndex: $at['index'], allowed: $at['allowed']) as $target) {
-			$ordered[] = $this->graphMoveCandidate(graph: $at['graph'], sibling: $target, field: $at['field']);
+			$ordered[] = $this->graphMoveCandidate(at: $at, sibling: $target);
 		}
 
 		if ($ordered === [] && in_array($at['allowed'], ['forward', 'adjacent', 'any'], true) === false) {
@@ -1540,7 +1541,7 @@ class TransitionEngine implements LifecycleTransitionInterface, LifecycleActions
 		}
 
 		if ($at['final'] === true) {
-			return $this->reopenCandidates(object: $object, graph: $at['graph'], siblings: $at['siblings'], field: $at['field']);
+			return $this->reopenCandidates(object: $object, at: $at);
 		}
 
 		if ($this->graphMoves->frozen(graph: $at['graph'], data: $at['data']) === true) {
@@ -1560,7 +1561,7 @@ class TransitionEngine implements LifecycleTransitionInterface, LifecycleActions
 	 */
 	private function exitCandidates(ObjectEntity $object, array $at): array {
 		if ($at['final'] === true) {
-			return $this->reopenCandidates(object: $object, graph: $at['graph'], siblings: $at['siblings'], field: $at['field']);
+			return $this->reopenCandidates(object: $object, at: $at);
 		}
 
 		return $this->graphMoves->sideMoveCandidates(graph: $at['graph'], data: $at['data'], current: $at['uuid']);
@@ -1605,15 +1606,16 @@ class TransitionEngine implements LifecycleTransitionInterface, LifecycleActions
 	/**
 	 * An ordered move to a sibling, with the graph's form when it applies to that move.
 	 *
-	 * @param array<string, mixed> $graph The `graph` block off the annotation.
-	 * @param ObjectEntity $sibling The target sibling.
-	 * @param string $field The lifecycle field name on the object.
+	 * @param array{graph: array<string, mixed>, field: string} $at      The `graph` block off the annotation and the lifecycle field name.
+	 * @param ObjectEntity                                    $sibling The target sibling.
 	 *
 	 * @return array{published: array<string, mixed>, write: array<string, mixed>, form: array|null}
 	 *
 	 * @spec openspec/specs/object-lifecycle/spec.md
 	 */
-	private function graphMoveCandidate(array $graph, ObjectEntity $sibling, string $field): array {
+	private function graphMoveCandidate(array $at, ObjectEntity $sibling): array {
+		$graph       = $at['graph'];
+		$field       = $at['field'];
 		$siblingData = $sibling->getObject();
 		$targetFinal = (bool)($siblingData[(string)($graph['finalField'] ?? '')] ?? false);
 		$form = $this->graphMoves->moveForm(graph: $graph, targetFinal: $targetFinal);
@@ -1628,49 +1630,73 @@ class TransitionEngine implements LifecycleTransitionInterface, LifecycleActions
 	/**
 	 * The declared reopen out of a terminal state, when the caller holds the action it requires.
 	 *
-	 * @param ObjectEntity $object The object in a terminal state.
-	 * @param array<string, mixed> $graph The `graph` block off the annotation.
-	 * @param list<ObjectEntity> $siblings The ordered siblings.
-	 * @param string $field The lifecycle field name on the object.
+	 * @param ObjectEntity                                                                    $object The object in a terminal state.
+	 * @param array{graph: array<string, mixed>, siblings: list<ObjectEntity>, field: string} $at     The graph block, ordered siblings and field.
 	 *
 	 * @return list<array{published: array<string, mixed>, write: array<string, mixed>, form: array|null}>
 	 *
 	 * @spec openspec/specs/object-lifecycle/spec.md
 	 */
-	private function reopenCandidates(ObjectEntity $object, array $graph, array $siblings, string $field): array {
-		$reopen = $this->graphMoves->reopen(graph: $graph);
+	private function reopenCandidates(ObjectEntity $object, array $at): array {
+		$reopen = $this->graphMoves->reopen(graph: $at['graph']);
 		if ($reopen === null) {
 			return [];
 		}
 
-		$target = $this->graphMoves->reopenTarget(target: $reopen['to'], siblings: $siblings);
-		$schema = $this->loadSchema(object: $object);
-		if ($target === null || $schema === null) {
+		$target = $this->graphMoves->reopenTarget(target: $reopen['to'], siblings: $at['siblings']);
+		if ($target === null || $this->mayReopen(object: $object, requires: $reopen['requires']) === false) {
 			return [];
 		}
 
-		$allowed = $this->permissionHandler->hasPermission(
-			ask: (new PermissionAsk(schema: $schema, action: $reopen['requires']))
+		return [
+			[
+				'published' => $this->graphMoves->withForm(
+					action: $this->reopenAction(target: $target, reopen: $reopen),
+					form: $reopen['form']
+				),
+				'write' => [$at['field'] => (string)$target->getUuid()],
+				'form' => $reopen['form'],
+			],
+		];
+	}//end reopenCandidates()
+
+	/**
+	 * Whether the caller holds the action a reopen requires on this object; false without a schema.
+	 *
+	 * @param ObjectEntity $object   The object in a terminal state.
+	 * @param string       $requires The action the reopen requires.
+	 *
+	 * @return bool True when the reopen may be offered.
+	 */
+	private function mayReopen(ObjectEntity $object, string $requires): bool {
+		$schema = $this->loadSchema(object: $object);
+		if ($schema === null) {
+			return false;
+		}
+
+		return $this->permissionHandler->hasPermission(
+			ask: (new PermissionAsk(schema: $schema, action: $requires))
 				->askedBy(userId: $this->userSession->getUser()?->getUID(), objectOwner: $object->getOwner())
 				->about(object: $object, register: null)
-		);
-		if ($allowed === false) {
-			return [];
-		}
+		) !== false;
+	}//end mayReopen()
 
+	/**
+	 * The published reopen action to a target sibling.
+	 *
+	 * @param ObjectEntity         $target The sibling the reopen moves to.
+	 * @param array<string, mixed> $reopen The declared reopen (`label`, `requires`).
+	 *
+	 * @return array<string, mixed> The action, before its form is attached.
+	 */
+	private function reopenAction(ObjectEntity $target, array $reopen): array {
 		$published = $this->buildGraphAction(sibling: $target);
 		$published['action'] = GraphMoveCatalogue::REOPEN;
 		$published['label'] = $reopen['label'];
 		$published['requires'] = $reopen['requires'];
 
-		return [
-			[
-				'published' => $this->graphMoves->withForm(action: $published, form: $reopen['form']),
-				'write' => [$field => (string)$target->getUuid()],
-				'form' => $reopen['form'],
-			],
-		];
-	}//end reopenCandidates()
+		return $published;
+	}//end reopenAction()
 
 	/**
 	 * Fetch the ordered sibling set for a graph derivation.
@@ -2302,7 +2328,7 @@ class TransitionEngine implements LifecycleTransitionInterface, LifecycleActions
 	 * @spec openspec/specs/object-lifecycle/spec.md
 	 */
 	private function offeredGraphCandidate(TransitionRequest $request, LifecycleGraphBlock $graph): array {
-		$candidates = $this->graphCandidates(object: $request->object, graph: $graph->block, field: $graph->field);
+		$candidates = $this->graphCandidates(object: $request->object, graph: $graph);
 		foreach ($candidates as $candidate) {
 			if ($candidate['published']['action'] === $request->action) {
 				return $candidate;
