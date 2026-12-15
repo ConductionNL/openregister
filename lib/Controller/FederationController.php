@@ -1199,7 +1199,19 @@ class FederationController extends Controller {
 			return null;
 		}
 
-		// A share hands out only what its creator still holds, judged on every use.
+		return $this->servableShare(share: $share);
+	}//end resolveAcceptedShare()
+
+	/**
+	 * The share when its creator still holds what it hands out, else null (logged).
+	 *
+	 * Judged on every use, so a share stops serving the moment its creator loses access.
+	 *
+	 * @param FederatedShare $share A live outgoing share.
+	 *
+	 * @return FederatedShare|null The share, or null when it may not be served.
+	 */
+	private function servableShare(FederatedShare $share): ?FederatedShare {
 		$refusal = $this->shareService->servingRefusal(share: $share);
 		if ($refusal !== null) {
 			$this->logger->warning(
@@ -1210,7 +1222,7 @@ class FederationController extends Controller {
 		}
 
 		return $share;
-	}//end resolveAcceptedShare()
+	}//end servableShare()
 
 	/**
 	 * The share a token names, or null when the token is empty, unknown or the lookup fails.
