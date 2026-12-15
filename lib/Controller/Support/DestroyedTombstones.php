@@ -23,7 +23,7 @@ namespace OCA\OpenRegister\Controller\Support;
 use DateTimeImmutable;
 use DateTimeInterface;
 use DateTimeZone;
-use OCA\OpenRegister\Db\AuditTrailMapperInterface;
+use OCA\OpenRegister\Kernel\Contracts\Core\DestructionLogInterface;
 use OCA\OpenRegister\Db\MagicMapper\DeletedFilter;
 use OCA\OpenRegister\Kernel\Contracts\AuditRecordInterface;
 use OCA\OpenRegister\Kernel\Contracts\Value\DestructionQuery;
@@ -53,13 +53,13 @@ final class DestroyedTombstones {
 	/**
 	 * Constructor.
 	 *
-	 * @param AuditTrailMapperInterface        $auditTrailMapper Reads the destruction entries.
+	 * @param DestructionLogInterface        $auditTrailMapper Reads the destruction entries.
 	 * @param DeletedObjectAuthorizerInterface $authorizer       Decides which destruction records the caller may read.
 	 *
 	 * @spec openspec/specs/incremental-sync/spec.md#requirement-destroyed-objects-are-reported-as-tombstones-req-sync-003
 	 */
 	public function __construct(
-		private readonly AuditTrailMapperInterface $auditTrailMapper,
+		private readonly DestructionLogInterface $auditTrailMapper,
 		private readonly DeletedObjectAuthorizerInterface $authorizer,
 	) {
 	}//end __construct()
