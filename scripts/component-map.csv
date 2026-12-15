@@ -684,7 +684,7 @@ Db/ApplicationMapper.php,181,Db,Configuration,Configuration/Db/ApplicationMapper
 Db/AuditFlowAttribution.php,44,Db,Flows,Flows/Db/AuditFlowAttribution.php,0,410,Processes
 Db/AuditProcessContext.php,,Db,,,,,Processes
 Db/AuditTrail.php,155,Db,Compliance,Compliance/Db/AuditTrail.php,194,145,Kernel
-Db/AuditTrail/AuditStatisticsScope.php,,Db,,,0,,Core
+Db/AuditTrail/AuditStatisticsScope.php,,Db,,,0,,Kernel
 Db/AuditTrailFilterTerm.php,10,Db,Compliance,Compliance/Db/AuditTrailFilterTerm.php,0,,Compliance
 Db/AuditTrailMapper.php,1811,Db,Compliance,Compliance/Db/AuditTrailMapper.php,297,6,Compliance
 Db/AuditTrailMapperInterface.php,76,Db,Service,Service/Db/AuditTrailMapperInterface.php,0,,Core
