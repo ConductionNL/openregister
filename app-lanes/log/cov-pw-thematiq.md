@@ -7,3 +7,9 @@
 
 ## 2026-12-15T06:14:42Z cc-3
 - thematiq#3433, #3434 and one more merged into feature/test-coverage: 8 workplace-layout scenarios, all mutation-checked. Stack recipe unchanged (NC34 from /opt, composer-cloud.sh for openregister, thematiq cloned to /home/user/thematiq and symlinked, chromium-1243 as -1255 in ~/pwb). Next: workplace-layout (about 66 left; data-only ones need a Dutch user, see apps-menu-board-state.spec.ts), frankendesk-token-set, admin-settings.
+
+## 2026-12-15T19:36:18Z jc-5
+- thematiq#3468, #3470, #3469, #3471 merged into feature/test-coverage: 10 scenarios (preview switch arrow keys, apply dialog focus trap and Escape, new-tab links rel, /settings endpoints refuse a non-admin, four show-titles switch scenarios, Dutch and English fallback, locked base tokens note). All mutation-checked red. gate-19 uncovered 909 -> 899.
+- Stack: download.nextcloud.com answered 200 from this sandbox today (earlier runs got 403), so NC34 tarball downloaded to /tmp, unpacked to ~/nextcloud, sqlite install, thematiq built and symlinked, no OpenRegister needed for the admin specs. Browsers: PLAYWRIGHT_BROWSERS_PATH=~/pwb with symlinks chromium-1243 as -1255 and chromium_headless_shell-1243 as -1255, ffmpeg-1011 as -1013.
+- Spec drift: app-theming dropdown is now a checkbox grid (no combobox/Escape), preview tabs are Workplace/Login page, preview has no navigation list; the theming-sync dialog needs a set with theming metadata (not found here). admin-settings::settings-panel-restricted-to-admin has no mutation that can fail it from app code (core hides the panel), left uncovered.
+- Next: admin-settings (about 40 left), workplace-layout, frankendesk-token-set.

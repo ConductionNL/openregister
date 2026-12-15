@@ -1,1 +1,1 @@
-2026-12-15T17:41:11Z ag-8 PR 16075 merged to feature/refactoring: renderEntities (7 params) removed via RenderSelection::fromQuery
+2026-12-15T19:34:48Z cc-7 PR 16109 merged to feature/refactoring: MagicSearchHandler root-scope helpers take HierarchyParentScope (3 units 3->2 params, 418->369 lines in 3+ band)
