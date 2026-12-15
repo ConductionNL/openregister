@@ -1,0 +1,6 @@
+# integriq main-green notes
+## 2026-12-15T05:40:45Z cb-2 (sonnet) read of main run 49358681158 (18:19Z, before the composer-audit fix #4853)
+- Already covered by open PRs: phpcs #4847, phpmd #4854, PHPUnit pgsql legs (12 errors, information_schema view columns) #4856, spec-validation push scope #4855. Security (composer) was fixed by #4853 after that run: needs a fresh dispatch to confirm.
+- Hydra gates still red in that run, not covered by any PR: gate-10 initial-state (src/outlook/pane.js:169,170,443 read root.dataset.sourceId/strings/officeJs from templates/outlook-pane.php, a RENDER_AS_BASE page; moving them to provideInitialState/loadState needs a running Nextcloud to confirm the base layout renders initial-state inputs, so not done blind), gate-119 procedure-code (11 Dso* files vs baseline 10; fix is a refactor to configuration, or a decision to raise the baseline), gate-22/53 manifest (vendored schema behind nextcloud-vue), gate-101 demo-data-coverage (3 schemas), gate-46 spec-anchor-existence (4 anchors).
+- gate-16 spec-coverage and gate-29 diff against 'origin/development' on a main push run: diff-scoped gates with the wrong base on main; likely a workflow base-ref issue (.github), not repo code. Worth a look by the ci-common lanes.
+- Newman, Playwright and PHPUnit legs share the 12 view-column errors (#4856).
