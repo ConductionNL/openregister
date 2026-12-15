@@ -1528,3 +1528,5 @@
 2026-12-15T22:38:49Z cb-2 start
 2026-12-15T22:39:10Z cb-2 end or-n1 blocked on #16008
 2026-12-15T22:40:21Z cb-8 end branch-triage-or 2 ported+merged, fix PR #16192, 5 superseded
+2026-12-15T22:42:01Z cb-7 end main-green-decidiq decidiq#3049-#3057 (8 PRs): full-server PHPUnit 46E+24F -> 0E+2F
+2026-12-15T22:42:57Z cb-7 end branch-triage-rest 1 launchpad branch to DELETE-PENDING; 2 launchpad + 3 dossiq left (perf re-apply/WIP/leased)
