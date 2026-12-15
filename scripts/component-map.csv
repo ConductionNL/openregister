@@ -6000,6 +6000,7 @@ Kernel/Contracts/Core/VectorizationStrategyInterface.php,,Kernel,,,,,Kernel
 Db/FlowRunActiveRunsInterface.php,0,Db,Flows,Flows/Db/FlowRunActiveRunsInterface.php,0,,Processes
 Db/FlowRunActivityInterface.php,41,Db,Flows,Flows/Db/FlowRunActivityInterface.php,0,,Processes
 Db/FlowRunLookupInterface.php,0,Db,Flows,Flows/Db/FlowRunLookupInterface.php,0,,Processes
+Db/FlowRunListingInterface.php,0,Db,Flows,Flows/Db/FlowRunListingInterface.php,0,,Processes
 Db/FlowRunProgressWindowInterface.php,0,Db,Flows,Flows/Db/FlowRunProgressWindowInterface.php,0,,Processes
 Db/FlowRunRetentionInterface.php,41,Db,Flows,Flows/Db/FlowRunRetentionInterface.php,0,,Processes
 Db/FlowRunSubjectHistoryInterface.php,0,Db,Flows,Flows/Db/FlowRunSubjectHistoryInterface.php,0,,Processes
