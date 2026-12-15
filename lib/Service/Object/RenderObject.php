@@ -5115,15 +5115,7 @@ class RenderObject implements RenderObjectInterface, ObjectRenderingInterface {
 		);
 		$this->cacheExtendTargets(objects: $preloadedObjects);
 
-		$this->runtime->logger->debug(
-			message: '[RenderObject] Batch preloaded objects for extend',
-			context: [
-				'file' => __FILE__,
-				'line' => __LINE__,
-				'requestedUuids' => count($uuids),
-				'loadedObjects' => count($preloadedObjects),
-			]
-		);
+		$this->logPreloaded(purpose: 'extend', counts: ['requestedUuids' => count($uuids), 'loadedObjects' => count($preloadedObjects)]);
 	}//end preloadExtendTargets()
 
 	/**
@@ -6093,17 +6085,28 @@ class RenderObject implements RenderObjectInterface, ObjectRenderingInterface {
 		);
 		$this->cacheExtendTargets(objects: $preloadedObjects);
 
-		$this->runtime->logger->debug(
-			message: '[RenderObject] Batch preloaded objects for renderRows',
-			context: [
-				'file' => __FILE__,
-				'line' => __LINE__,
-				'entityCount' => count($entities),
-				'requestedUuids' => count($uuids),
-				'loadedObjects' => count($preloadedObjects),
-			]
+		$this->logPreloaded(
+			purpose: 'renderRows',
+			counts: ['entityCount' => count($entities), 'requestedUuids' => count($uuids), 'loadedObjects' => count($preloadedObjects)]
 		);
 	}//end cachePreloadedObjects()
+
+	/**
+	 * Log a batch preload at debug level with its counts.
+	 *
+	 * @param string             $purpose What the preload was for (`renderRows`, `extend`).
+	 * @param array<string, int> $counts  The counts to log, by name.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/archive/retrofit-object-lifecycle-2026-04-28/tasks.md
+	 */
+	private function logPreloaded(string $purpose, array $counts): void {
+		$this->runtime->logger->debug(
+			message: '[RenderObject] Batch preloaded objects for '.$purpose,
+			context: array_merge(['file' => __FILE__, 'line' => __LINE__], $counts)
+		);
+	}//end logPreloaded()
 
 	/**
 	 * The schemas the extended properties of these entities reference through `$ref`.
