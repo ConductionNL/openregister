@@ -543,6 +543,20 @@ class FederationController extends Controller {
 			return new JSONResponse(data: ['error' => 'This share does not cover the object to create'], statusCode: Http::STATUS_FORBIDDEN);
 		}
 
+		return $this->createdObjectResponse(share: $share, data: $data);
+	}//end createObject()
+
+	/**
+	 * Save a new object the share admits and answer with it rendered, or with the failure.
+	 *
+	 * @param FederatedShare       $share The writable share the object is created through.
+	 * @param array<string, mixed> $data  The request body without the token and route.
+	 *
+	 * @return JSONResponse 201 with the object, or 500.
+	 *
+	 * @spec openspec/specs/federation-scope-enforcement/spec.md
+	 */
+	private function createdObjectResponse(FederatedShare $share, array $data): JSONResponse {
 		try {
 			$saved = $this->saveNewObjectInPlace(share: $share, data: $this->newObjectPayload(share: $share, data: $data));
 		} catch (Throwable $e) {
@@ -554,7 +568,7 @@ class FederationController extends Controller {
 		}
 
 		return new JSONResponse(data: $this->rendered(share: $share, object: $saved), statusCode: Http::STATUS_CREATED);
-	}//end createObject()
+	}//end createdObjectResponse()
 
 	/**
 	 * The create payload with the caller's identity stripped and the sharing organisation pinned.
