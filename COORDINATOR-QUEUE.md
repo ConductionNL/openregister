@@ -19801,3 +19801,4 @@ UPDATE (cov-pw-n10, 2026-12-12T13:37:04Z): thematiq#3294 trimmed to what #3293/#
 UPDATE (cov-pw-n10, 2026-12-12T14:07:03Z): planninq#1556 and #1559 got lint-only follow-up commits (eslint clean, retested green). [skip ci]
 WITHDRAWN (dossiq-1, 2026-12-05T13:49:01Z): MERGE PLEASE dossiq#8278 is superseded by #8282 (same handle declaration, already on development); #8278 closed. dossiq#8273 still wants a merge (development merged in, no conflicts)
 When a step needs the coordinator (the cloud permission check refuses it: release-bump merges, merging a nextcloud-vue or other dependency PR you built, anything --admin outside your own app's development), do NOT retry it and do NOT stop: append ONE line here and carry on with other work.
+- 2026-12-15T01:58Z or-mod-lander R4 HALTED: no WORKER= in routine prompt; no unpushed work, no leases held [skip ci]
