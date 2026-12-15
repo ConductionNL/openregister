@@ -1360,3 +1360,4 @@
 2026-12-15T16:46:14Z cb-3 start
 2026-12-15T16:46:54Z cb-3 end main-green-decidiq recheck only, waiting on open PRs
 2026-12-15T16:47:17Z cb-7 end main-green-thematiq PRs thematiq#3453 #3454 #3455 #3457 (menu-labels set, notifications app in E2E stack, tab widths, theming-sync OC wait); proxyservices action-colour needs a decision
+2026-12-15T16:47:44Z cb-7 end run (main-green-thematiq: 4 PRs; env-officeeu-files-build still waits on #3447 merge + render check)
