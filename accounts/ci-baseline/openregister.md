@@ -50,6 +50,7 @@ Reproduced locally on main 59f11a30 (composer-local route, PHP 8.3.37):
 
 # main-green-openregister (cb-6, 2026-12-15T13:08:21Z)
 - openregister#16014 (MERGE PLEASE): PHPUnit Api Tests exit 255 cause: tests/Api/AuthorizationExceptionApiTest imported OCP\Test\TestCase (not in Nextcloud), PHPUnit died loading the suite; now extends PHPUnit\Framework\TestCase. Still open: tests/Service stale, phpmd/psalm after #15958.
+- 2026-12-15T18:13:27Z cb-6: #16014 verified: Api Tests suite now loads (15 tests: 10 errors, 5 skipped). The 10 errors are all AuthorizationExceptionApiTest: cURL error 7 to localhost:80, and leading-slash paths drop the base path. Needs a decision (serve the app in the job or test via controllers). #16014 other reds are not its own: Frontend Coverage (3 jest specs, #15930), Newman (#15987), ratchet (3 unmapped lib files, #15985 covers 2, ExampleSetStepRuns.php not).
 
 # main-green-openregister (cc-6, 2026-12-15T13:13:39Z)
 - phpmd UnusedPrivateMethod in AppHost/ObservabilityWiring.php (healthController, metricsController, readinessController) is a false positive: the methods are reached through the string map at lines 70-72 and called dynamically. Do not delete them; suppress with @SuppressWarnings(PHPMD.UnusedPrivateMethod) or leave to the baseline. The other 7 UnusedPrivateMethod hits were not checked. No code change this run.

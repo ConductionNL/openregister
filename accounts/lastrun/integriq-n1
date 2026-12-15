@@ -1,1 +1,1 @@
-2026-12-15T18:25:19Z cc-8 own list unchanged; OVERFLOW openregister open changes all live/stack-only, check:strict-on-main, externally blocked or or-mod owned. No PR.
+2026-12-15T18:39:25Z ag-3 integriq-n1: own list rechecked (#1877 key unused, StUFBGService and fetchPickerOptions gone on development); no slice, no PR

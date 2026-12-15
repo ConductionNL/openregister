@@ -374,3 +374,13 @@
 2026-12-15T18:27:22Z ag-8 end perf-dossiq-n1 order recorded, no PR
 2026-12-15T18:27:09Z ag-2 start
 2026-12-15T18:27:36Z ag-2 idle (only 50-band coverage lanes free; all need /opt/nextcloud-34, absent, download.nextcloud.com 403 in ag env)
+2026-12-15T18:32:16Z ag-8 end merge-c VERIFIED humaniq#1571
+2026-12-15T18:33:44Z ag-7 end unit-lane-u03-complexity #16087 merged (TransitionEngine McCabe>5 1->0)
+2026-12-15T18:34:42Z ag-7 end merge-b VERIFIED launchpad#4416 #4417
+2026-12-15T18:34:36Z ag-8 end main-green-portaliq portaliq#4622
+2026-12-15T18:35:42Z ag-8 end merge-a VERIFIED openregister#16080
+2026-12-15T18:37:17Z ag-8 end perf-dossiq-n1 guard audit logged
+2026-12-15T18:36:51Z ag-7 end merge-b VERIFIED portaliq#4622
+2026-12-15T18:38:46Z ag-3 start
+2026-12-15T18:38:56Z ag-7 end unit-lane-u06-size-service #16093 merged; run ends
+2026-12-15T18:39:25Z ag-3 end integriq-n1 no slice
