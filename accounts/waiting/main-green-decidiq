@@ -1,1 +1,1 @@
-2026-12-15T12:42:26Z waits on same open PRs as before; cb-2 12:40Z found nothing new; remaining red needs ruleset decision
+2026-12-15T14:46:15Z ag-8 recheck: decidiq#3030-#3047 and .github#1074 still open, main still e94e9c31 (last run 49453470897 failure); remaining red phpmd ruleset decision + Newman budget
