@@ -1365,3 +1365,4 @@
 2026-12-15T16:01:16Z cc-8 end unit-lane-u02-size-other PR 16050 merged
 2026-12-15T16:02:45Z cc-5 start
 2026-12-15T16:02:46Z cc-8 end unit-lane-u01-size-service PR 16051 merged
+2026-12-15T16:03:51Z cc-5 end env-green-thematiq-quality no new work: gate fixes already in PRs 3451/3452, Newman/E2E need NC stack
