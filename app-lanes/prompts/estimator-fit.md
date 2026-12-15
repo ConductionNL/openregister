@@ -49,7 +49,7 @@ Our estimator (lizard) only sees functions and methods, so all file-level code a
 
 ## Rules
 
-- Branch `cloud/estimator-fit`; Conventional Commits, trailer `Assisted-by: ClaudeCode:claude-opus-5-5`, never Co-Authored-By or Signed-off-by, `[skip ci]` per WORKER.md. Each PR body ends with a `MERGE PLEASE` line.
+- Branch `cloud/estimator-fit`; Conventional Commits, trailer `no AI trailer`, never Co-Authored-By or Signed-off-by, `[skip ci]` per WORKER.md. Each PR body ends with a `MERGE PLEASE` line.
 - Never write the scanner vendor's or its platform's name in branch names, commits, PR titles or bodies; say "the external maintainability scan". The path `tools/sig/` is fine.
 - Run only the touched Python tests and the diff check; no full suite, no Playwright.
 - When both PRs are open and the list is written: append `- <utc> estimator-fit: fitted ratings on c14c238 <d/s/c/i/m>, residuals <...>, main <sha> calibrated <...>, PRs <n>, <n> [skip ci]` to COORDINATOR-QUEUE.md on sig-pipeline/state, then create `accounts/done/estimator-fit`.

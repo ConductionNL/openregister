@@ -1,1 +1,1 @@
-2026-12-15T19:09:49Z cb-6 no new fix: main run 49605122190 still queued, PRs 3420-3429 open and cover the known reds
+2026-12-15T21:46:17Z jc-8 (raced cb-7 on the lease) learniq#3449 MERGE PLEASE, VERIFIED #3448; cb-7 21:39Z: merged main into #3424-#3429, opened #3448
