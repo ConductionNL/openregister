@@ -1527,3 +1527,4 @@
 2026-12-15T21:52:00Z cc-7 overwrote cb-8's live unit-lane-u10-complexity lease by mistake (stale picker listing), restored it to cb-8 1797375761 within 2 min, did no work on the lane
 2026-12-15T21:56:01Z cc-4 start
 2026-12-15T21:56:36Z cc-8 end unit-lane-u11-complexity PR 16180 merged to feature/refactoring: OrganisationService, KvkMockRegister, GraphQLRequestGuard 7->0 units above McCabe 5
+2026-12-15T22:37:38Z cc-4 end env-core-apps-conformance bubble-text contrast fixed, 19->9 failing pages on conduction-new, pushed 477029d, no PR yet
