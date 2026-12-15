@@ -21306,3 +21306,4 @@ QUESTION perf-read-n1/perf-create-n1 (perf-dossiq-n1, 2026-12-15T19:29:53Z): Ope
 - 2026-12-15T21:56:30Z or-unit-unit-lane-u11-complexity complexity: PR 16180 (merged to feature/refactoring) files OrganisationService, KvkMockRegister, GraphQLRequestGuard; 7 -> 0 units above McCabe 5
 - 2026-12-15T21:58:43Z or-unit-unit-lane-u06-size-service size: PR 16181 (merged to feature/refactoring) FlowRunAdvancer::advance 34 -> 19 lines
 MERGE PLEASE shillinq#3974
+- 2026-12-15T22:00:59Z or-unit-unit-lane-u07-size-service size: PR 16183 (merged to feature/refactoring) SaveObject::handleObjectCreation 31 -> 18 lines
