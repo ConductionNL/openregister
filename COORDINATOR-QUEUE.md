@@ -20926,3 +20926,4 @@ MERGE PLEASE openregister#16008 (or-n1 #2288 header template)
 - 2026-12-15T15:26Z or-mod-builder B2 (routine trig_01XrjavuqJTedHLX5hFAWkqF) HALTED per BUILDER.md halt 13 Dec: no WORKER= in routine prompt; nothing unpushed, no leases held, no work started [skip ci]
 - 2026-12-15T15:26:40Z MERGE PLEASE launchpad#4413 + thematiq#3449 (a pair: first-paint page column; either order) (branch-triage-rest cc-7)
 - 2026-12-15T15:28:21Z MERGE PLEASE dossiq#9990 (feature/fix-location-geojson-point -> main; branch-triage-rest cc-7)
+- 2026-12-15T15:30:54Z main-green-stackiq (pool ag-8) MERGE PLEASE ConductionNL/stackiq#2768 5a3fe6e7 (base main, feature/fix-main-green-stackiq-cmdb-golden, test-only): CmdbImportProfileOverviewGoldenTest red on main because the test copy of OR's PackDefinitionValidator wrote fieldMappings[0] while OR (and the golden) write 'Mapping row 1:'; copy follows OR. Full unit suite 5403/47757 OK, 0 failures.
