@@ -1274,3 +1274,5 @@
 2026-12-15T13:52:52Z cb-4 start
 2026-12-15T13:53:43Z cb-4 end main-green-launchpad PRs open awaiting merge; nothing red to fix
 2026-12-15T13:54:02Z cb-4 end session: launchpad main-green already covered by open PRs; no further lane taken this run
+2026-12-15T13:58:07Z cb-8 end main-green-humaniq humaniq#1567 gate-7 fix
+2026-12-15T13:58:07Z cb-8 run end (supersedes 13:49 line): env-green-launchpad-install finished, launchpad#4406 fixed+verified, humaniq#1567 gate-7
