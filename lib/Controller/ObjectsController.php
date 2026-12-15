@@ -2584,25 +2584,11 @@ class ObjectsController extends Controller implements
 			return new JSONResponse(data: ['results' => []]);
 		}
 
-		// A present-but-non-array counts value is a malformed request.
-		if (is_array($entries) === false) {
-			return new JSONResponse(
-				data: ['error' => 'counts must be an array of { register, schema, filter? } entries'],
-				statusCode: 400
-			);
-		}
-
 		// Validate every entry up-front so a malformed batch is rejected
 		// wholesale rather than silently skipping entries.
-		$malformed = self::malformedCountEntry(entries: $entries);
-		if ($malformed !== null) {
-			return new JSONResponse(
-				data: [
-					'error' => 'Malformed counts entry at index ' . $malformed
-						. ': register and schema are required scalars and filter must be an object',
-				],
-				statusCode: 400
-			);
+		$refusal = self::malformedCountsResponse(entries: $entries);
+		if ($refusal !== null) {
+			return $refusal;
 		}
 
 		// Derive the RBAC + multitenancy posture from the caller's admin
@@ -2613,6 +2599,32 @@ class ObjectsController extends Controller implements
 
 		return new JSONResponse(data: ['results' => $this->countResults(entries: $entries, scope: $scope)]);
 	}//end counts()
+
+	/**
+	 * The 400 answer for a counts value that is not an array or holds a malformed entry, or null when it is well formed.
+	 *
+	 * @param mixed $entries The request's counts value.
+	 *
+	 * @return JSONResponse|null The refusal, or null.
+	 *
+	 * @spec openspec/specs/aggregation-api/spec.md
+	 */
+	private static function malformedCountsResponse(mixed $entries): ?JSONResponse {
+		// A present-but-non-array counts value is a malformed request.
+		if (is_array($entries) === false) {
+			return new JSONResponse(data: ['error' => 'counts must be an array of { register, schema, filter? } entries'], statusCode: 400);
+		}
+
+		$malformed = self::malformedCountEntry(entries: $entries);
+		if ($malformed === null) {
+			return null;
+		}
+
+		return new JSONResponse(
+			data: ['error' => 'Malformed counts entry at index ' . $malformed . ': register and schema are required scalars and filter must be an object'],
+			statusCode: 400
+		);
+	}//end malformedCountsResponse()
 
 	/**
 	 * The index of the first malformed counts entry.
