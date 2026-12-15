@@ -1190,3 +1190,4 @@
 2026-12-15T10:38:55Z cb-2 start
 2026-12-15T10:40:55Z cb-8 end build-decidiq finished, only externally blocked tasks
 2026-12-15T10:40:29Z cb-7 end thin-kernel-interfaces openregister#16001; run end (~45 min: merge-b 14 verified + stackiq#2759 fix, stackiq#2761, openregister#16001)
+2026-12-15T10:42:07Z cb-8 end run (~35 min): env-portal-tickets-r3 notes fixed, build-decidiq finished, env-example-sets-or-api still waits on a ncvue -dev release; nothing else free for this run
