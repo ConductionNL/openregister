@@ -598,26 +598,53 @@ class DocumentProcessingHandler implements DocumentProcessingHandlerInterface {
 	 */
 	private function redactAttachmentBytes(File $message, EmlAttachment $attachment, array $replacements, int $index): ?string {
 		$extension = $this->attachmentExtension(attachment: $attachment);
-		$stem      = '.eml-attachment-' . $message->getId() . '-' . $index . '-' . bin2hex(random_bytes(4));
-		$folder = $message->getParent();
+		$stem      = self::attachmentStem(message: $message, index: $index);
 		$source = null;
 		$output = null;
 		try {
-			$source = $folder->newFile($stem . '.' . $extension, $attachment->content);
+			$source = $message->getParent()->newFile($stem . '.' . $extension, $attachment->content);
 			$output = $this->replaceDocument(
 				job: (new DocumentReplacement(node: $source, replacements: $replacements, outputName: $stem . '_anonymized.' . $extension))
 					->withPdfOptions(strict: true, preserveStructure: null)
 			);
-			$content = $output->getContent();
-			if (is_string($content) === false) {
-				return null;
-			}
 
-			return $content;
+			return self::stringContentOf(file: $output);
 		} finally {
 			$this->removeTemporaryAttachmentFiles(files: [$output, $source], index: $index);
 		}
 	}//end redactAttachmentBytes()
+
+	/**
+	 * The unique hidden name stem for one attachment's temporary files beside its message.
+	 *
+	 * @param File $message The message the attachment came from.
+	 * @param int  $index   The attachment's position.
+	 *
+	 * @return string
+	 *
+	 * @spec openspec/specs/eml-anonymisation/spec.md#requirement-each-attachment-must-be-redacted-by-the-matching-existing-per-format-redactor-on-its-decoded-bytes
+	 */
+	private static function attachmentStem(File $message, int $index): string {
+		return '.eml-attachment-' . $message->getId() . '-' . $index . '-' . bin2hex(random_bytes(4));
+	}//end attachmentStem()
+
+	/**
+	 * A file's content when it reads as a string, else null.
+	 *
+	 * @param File $file The file.
+	 *
+	 * @return string|null
+	 *
+	 * @spec openspec/specs/eml-anonymisation/spec.md#requirement-each-attachment-must-be-redacted-by-the-matching-existing-per-format-redactor-on-its-decoded-bytes
+	 */
+	private static function stringContentOf(File $file): ?string {
+		$content = $file->getContent();
+		if (is_string($content) === false) {
+			return null;
+		}
+
+		return $content;
+	}//end stringContentOf()
 
 	/**
 	 * The extension an attachment is redacted under: its own, else docx for a Word type, else pdf.
