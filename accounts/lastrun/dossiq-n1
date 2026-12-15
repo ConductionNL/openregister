@@ -1,1 +1,1 @@
-2026-12-15T14:03:48Z cc-5 recheck: inputs unchanged, scope empty
+2026-12-15T16:48:04Z cb-3 dossiq-n1 recheck: DOSSIQ-FIXES scope empty (#603/#3455 on main per cc-1); product gap 2 (externalApplication) is covered in CaseActsMenu via ExternalHome, confirming it needs a browser stack; gaps 1,3,4,5 not started

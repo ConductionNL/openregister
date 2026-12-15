@@ -1,1 +1,2 @@
 2026-12-15T15:51:12Z waiting on Ruben: openai-php audit-ignore vs dropping llphant (PKSA-vsw1-c3px-5pp8); schema-l10n 7 uncovered keys unstarted
+2026-12-15T16:17:39Z all main reds have open PRs (#15927..#16021) awaiting merge; openai-php audit-ignore refused by auto-mode classifier twice, needs laptop

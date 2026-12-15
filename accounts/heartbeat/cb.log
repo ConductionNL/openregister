@@ -1326,3 +1326,45 @@
 2026-12-15T15:46:35Z cb-3 skipped branch-triage-rest (no access to dossiq/launchpad)
 2026-12-15T15:50:42Z cb-7 end env-green-thematiq-quality thematiq#3451 opened (gate-46)
 2026-12-15T15:52:25Z cb-7 end env-green-thematiq-quality thematiq#3451 #3452 opened
+2026-12-15T15:52:27Z cb-3 end cov-pw-openregister-3 stack up, no UI scenarios left in checked specs, no tests written
+2026-12-15T15:50:42Z cb-7 end env-green-thematiq-quality thematiq#3451 opened (gate-46)
+2026-12-15T15:52:25Z cb-7 end env-green-thematiq-quality thematiq#3451 #3452 opened
+2026-12-15T15:53:10Z cb-4 start
+2026-12-15T15:53:42Z cb-4 end env-green-launchpad-php waiting on merge of launchpad#4406
+2026-12-15T15:53:52Z cb-4 idle (priority-1/2 lanes just worked by cb-7/ag-5 or waiting on merges; main-green lanes waiting)
+2026-12-15T15:55:49Z cb-8 end unit-lane-u04-interfacing PR #16047 merged
+2026-12-15T15:56:10Z cb-8 end ovf-d1 nothing free
+2026-12-15T15:56:42Z cb-8 end unit-lane-u04-interfacing round 2 no PR; run end
+2026-12-15T15:59:46Z cb-5 start
+2026-12-15T16:01:44Z cb-5 end env-green-thematiq-quality format green on main, no change; Newman/Playwright blocked by no Nextcloud stack
+2026-12-15T16:01:44Z cb-5 idle (other free lanes are cov-* needing the blocked Nextcloud stack)
+2026-12-15T16:06:59Z cb-6 start
+2026-12-15T16:08:49Z cb-6 end main-green-openregister audit-ignore blocked by classifier, nothing else free in scope
+2026-12-15T16:14:02Z cb-7 start
+2026-12-15T16:20:56Z cb-8 start
+2026-12-15T16:21:38Z cb-8 end main-green-versioniq waiting on merge of versioniq#1062-#1098
+2026-12-15T16:21:55Z cb-8 end ci-consolidate waiting on .github#1067
+2026-12-15T16:22:20Z cb-8 end dossiq-d1 recheck, inputs unchanged
+2026-12-15T16:22:29Z cb-8 end dossiq-n1 recheck, inputs unchanged
+2026-12-15T16:22:51Z cb-8 end movie-lane-mov nothing new
+2026-12-15T16:23:08Z cb-8 end live-d1 recheck, inputs unchanged
+2026-12-15T16:23:08Z cb-8 end or-n1 recheck, inputs unchanged
+2026-12-15T16:23:08Z cb-8 end ovf-d1 recheck, inputs unchanged
+2026-12-15T16:23:36Z cb-8 end perf-learniq-d1 unchanged
+2026-12-15T16:23:36Z cb-8 end perf-portaliq-n1 unchanged
+2026-12-15T16:23:36Z cb-8 end perf-stackiq-n1 unchanged
+2026-12-15T16:23:36Z cb-8 end perf-thematiq-d1 unchanged
+2026-12-15T16:23:57Z cb-8 end modularity-lander-r2 blocked, waiting renewed
+2026-12-15T16:24:09Z cb-8 idle: nothing else free (fix/perf lanes rechecked unchanged, 40-band lanes wait on the lander); run end after main-green-versioniq, ci-consolidate, dossiq-d1/n1, movie-lane-mov, live-d1, or-n1, ovf-d1, 4 perf rechecks, modularity lanes
+2026-12-15T16:32:02Z cb-1 start
+2026-12-15T16:32:34Z cb-1 end live-n1 nothing buildable
+2026-12-15T16:38:44Z cb-2 start
+2026-12-15T16:48:45Z cb-1 end live-n1 nothing buildable; cov-pw-versioniq 5 scenarios tagged
+2026-12-15T16:46:14Z cb-3 start
+2026-12-15T16:46:54Z cb-3 end main-green-decidiq recheck only, waiting on open PRs
+2026-12-15T16:48:04Z cb-3 end dossiq-n1 recheck, no PR; gaps 1,3-5 open for a worker with a stack
+2026-12-15T16:47:17Z cb-7 end main-green-thematiq PRs thematiq#3453 #3454 #3455 #3457 (menu-labels set, notifications app in E2E stack, tab widths, theming-sync OC wait); proxyservices action-colour needs a decision
+2026-12-15T16:47:44Z cb-7 end run (main-green-thematiq: 4 PRs; env-officeeu-files-build still waits on #3447 merge + render check)
+2026-12-15T16:51:53Z cb-1 end cov-pw-versioniq 203->198 uncovered
+2026-12-15T16:52:55Z cb-4 start
+2026-12-15T16:53:21Z cb-4 end integriq-d1 waiting (same blockers), no code

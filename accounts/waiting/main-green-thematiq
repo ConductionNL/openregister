@@ -1,1 +1,1 @@
-2026-12-15T13:42:15Z waits on thematiq#3426-3428 merge (all CI green, blocked on review/merge) and main run 49541711112 (queued since 12:37Z)
+2026-12-15T16:47:17Z waits on thematiq#3450 #3453 #3454 #3455 #3457 merge, then a main run; proxyservices action-colour decision (ci-baseline/thematiq.md)
