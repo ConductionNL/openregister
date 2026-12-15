@@ -1154,3 +1154,4 @@
 2026-12-15T09:34:26Z cb-1 end dossiq-d1 scope empty; waiting files for dossiq-d1 integriq-d1 dossiq-n1
 2026-12-15T09:35:02Z cb-1 end build-learniq nothing to build (5.2 waits a release)
 2026-12-15T09:35:27Z cb-1 end build-keepiq, build-openregister nothing buildable (waiting files refreshed)
+2026-12-15T09:41:43Z cb-1 end cov-pw-learniq-2 stack verified working, no spec written
