@@ -128,3 +128,7 @@
 2026-12-15T09:41:12Z ag-4 end cov-pw-dossiq-2 blocked: no NC34 in sandbox (download host 403)
 2026-12-15T09:47:47Z ag-5 start
 2026-12-15T09:48:15Z ag-5 end main-green-portaliq waiting on pending CI + open PRs
+2026-12-15T09:54:00Z ag-8 end thin-kernel-interfaces slice pushed
+2026-12-15T09:54:57Z ag-6 start
+2026-12-15T09:55:43Z ag-6 end main-green-integriq analysis only, no PR
+2026-12-15T10:02:01Z ag-7 start
