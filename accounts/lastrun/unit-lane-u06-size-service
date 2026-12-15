@@ -1,1 +1,1 @@
-2026-12-14T07:59:19Z cc-8 paused: 105 unit PRs open (limit 40), no own open PR
+2026-12-15T14:02:05Z cc-8 PR 16028 merged to feature/refactoring: TransitionEngine::executeProvider() 45 lines -> run + failure-log helpers
