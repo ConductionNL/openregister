@@ -31,3 +31,4 @@
   - gate-26: src/views/SharedSession.vue has no visual baseline (tests/e2e/visual).
   - gate-7: 35 NoAdminRequired methods without a guard in the body (needs per-method read).
   - gate-22 / gate-53 only fail locally (ajv not installed here), not a finding.
+- 2026-12-15T00:54:47Z cc-2: gate-57 fixed in hermiq#2402 (orphan dispatchAsync wrapper removed, tests moved to dispatchStageAsync; PHPUnit touched suites green). MERGE PLEASE. Still open: gate-7, 23, 26, 49 (false positive), Newman, Playwright. Note: composer-local route works (see WORKER.md).
