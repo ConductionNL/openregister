@@ -1,1 +1,1 @@
-2026-12-15T08:32:34Z cb-1 rechecked: DOSSIQ-FIXES batches built, product gaps 1-2 on main, gaps 3-5 need the live stack; no inputs changed since cc-4/cb-2 runs; no change
+2026-12-15T09:23:56Z cc-7 rechecked: product gaps 3-5 are on main (close dialog names the missing result; stages widget dateField reachedAt from CaseTypeController blueprint; CaseStatusQuickChange cell widget); batches unchanged; no change
