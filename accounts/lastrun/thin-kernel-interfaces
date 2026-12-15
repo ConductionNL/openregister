@@ -1,1 +1,1 @@
-2026-12-15T13:01:24Z cb-8 #16007 + #16011 merged into feature/refactoring (FlowRun work-queue, retention, activity roles); next lookup/writer/listing
+2026-12-15T13:47:38Z ag-7 #16022 + #16024 merged into feature/refactoring: FlowRunMapperInterface 34 -> 18 code lines (5 roles); next: listing role (LIGHT_COLUMNS, findAllRuns, outcomeOf, countRunsForFlow) then the next wide interface
