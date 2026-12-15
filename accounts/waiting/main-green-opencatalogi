@@ -1,1 +1,1 @@
-2026-12-14T22:29:39Z waits on merge of opencatalogi#3741 #3742 #3743 and the next main code-quality run; then re-read Newman and Playwright
+2026-12-15T00:33:15Z waits on CI of opencatalogi#3743 after cb-1 fix 15b3b76 (RegisterMapper::findAll _rbac removed); #3742 open, merge pending; then next main run
