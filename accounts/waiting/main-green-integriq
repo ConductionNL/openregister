@@ -1,1 +1,1 @@
-2026-12-15T00:47:04Z waiting on integriq#4847 #4853 #4854 merge (PRs open, CI running; #4854 golden-fixture fix already in c70b240); left after merge: phpmd 47 StaticAccess + complexity, PHPUnit DbalDatabaseConnectionTest, Playwright, Newman, Hydra
+2026-12-15T03:36:06Z waits on merge of integriq#4856 (view columns) #4847 #4854 #4855 and a completed main run; unread: Hydra gates 10/16/22/46/53/101/119/122/123, Playwright
