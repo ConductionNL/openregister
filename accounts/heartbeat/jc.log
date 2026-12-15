@@ -30,6 +30,7 @@
 2026-12-15T18:52:44Z jc-3 start cov-pw-keepiq round 2
 2026-12-15T19:10:09Z jc-3 end cov-pw-keepiq keepiq#2266 #2267 merged (5 scenarios)
 2026-12-15T18:54:11Z jc-5 start
+2026-12-15T19:36:18Z jc-5 end cov-pw-thematiq 10 scenarios merged (thematiq#3468-3471), uncovered 909->899; NC download reachable again
 2026-12-15T18:58:30Z jc-6 start
 2026-12-15T19:05:02Z jc-7 start
 2026-12-15T19:09:29Z jc-7 end merge-a VERIFIED openregister#16016 #16019
@@ -40,6 +41,19 @@
 2026-12-15T19:24:12Z jc-1 idle (only stack-blocked 50-band lanes free; no /opt/nextcloud-34 in jc env)
 2026-12-15T19:26:19Z jc-6 end cov-pw-larpinq 4 scenarios merged
 2026-12-15T19:29:49Z jc-2 start
+2026-12-15T19:47:38Z jc-2 end cov-pw-launchpad #4418 merged, 6 scenarios
 2026-12-15T19:32:36Z jc-7 end main-green-hermiq hermiq#2429 MERGE PLEASE
 2026-12-15T19:34:29Z jc-7 end merge-c VERIFIED versioniq#1097 decidiq#3042 planninq#1640
 2026-12-15T19:35:15Z jc-7 end main-green-planninq NOTE #1652 E2E reds
+2026-12-15T19:36:02Z jc-7 end perf-stackiq-n1 nothing new (listener diff behaviour-neutral)
+2026-12-15T19:36:55Z jc-3 start
+2026-12-15T19:37:34Z jc-7 end unit-lane-u12-interfacing released untouched (run at ~40 min; picks are public multi-caller APIs: SchemaMapper::findAll 8p, RenderObject::renderEntity 12p, FileService::addFile 10p, or TransitionEngine ctor 5p needing a Services bundle; too large for the time left)
+2026-12-15T19:37:53Z jc-7 end unit-lane-u12-interfacing released again untouched: TransitionEngine ctor (5p) would mean folding permissionHandler/stringTypes into a bundle across ~12 test files plus DI, more than this run had left; next picker run can take it
+2026-12-15T19:44:11Z jc-4 start
+2026-12-15T19:54:02Z jc-5 start
+2026-12-15T19:57:41Z jc-6 start
+2026-12-15T20:05:08Z jc-7 start
+2026-12-15T20:06:28Z jc-3 end cov-pw-portaliq portaliq#4624-4628 merged to feature/test-coverage, 11 scenarios tagged, mutation-checked
+2026-12-15T20:08:30Z jc-7 end unit-lane-u15-frontend PR 16130 merged (relationCache 3+ param units 4 -> 0)
+2026-12-15T20:10:31Z jc-8 end modularity-builder-b6 X89 built and merged (PR 16131 into feature/refactoring): Core reads sources via Core port ConnectedSourcesInterface, SourceMapperInterface rowed to Integrations
+2026-12-15T20:12:01Z jc-8 start

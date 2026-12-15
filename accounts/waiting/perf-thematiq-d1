@@ -1,1 +1,1 @@
-2026-12-15T17:21:35Z ag-8 recheck: thematiq main still 73d5acb6; waits on a thematiq main change on the objects API path (lib/ listeners, middleware, boot)
+2026-12-15T20:09:20Z thematiq main to move past bae7628f (lib/ or appinfo change)
