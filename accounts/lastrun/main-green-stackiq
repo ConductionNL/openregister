@@ -1,1 +1,1 @@
-2026-12-15T17:54:17Z jc-5 stackiq#2771 (MERGE PLEASE, draft): gate-7 last 9 NoAdminRequired methods exempted with reasons; left: phpmd structural, gates 106/16/25/26/61/101/122, Newman, Playwright
+2026-12-15T18:12:11Z ag-6 no completed code-quality run on stackiq main (all superseded/cancelled; run 49607862934 pending); cc-6 stackiq#2771 just marked ready; nothing to fix without a result
