@@ -22,9 +22,9 @@ declare(strict_types=1);
 
 namespace OCA\OpenRegister\Search\Service\GraphQL;
 
-use OCA\OpenRegister\Service\Object\PermissionHandlerInterface;
-use OCA\OpenRegister\Service\PropertyRbacHandlerInterface;
 use OCA\OpenRegister\Kernel\Contracts\Core\Audit\AuditReaderInterface;
+use OCA\OpenRegister\Kernel\Contracts\Core\ObjectAccessInterface;
+use OCA\OpenRegister\Kernel\Contracts\Core\PropertyAccessInterface;
 
 /**
  * The schema and property authorisation and the audit trail the GraphQL resolvers apply.
@@ -35,15 +35,15 @@ final class GraphQLAccessServices {
 	/**
 	 * Bundle the services.
 	 *
-	 * @param PermissionHandlerInterface         $permissionHandler Permission handler
-	 * @param PropertyRbacHandlerInterface       $propertyRbac      Property RBAC handler
-	 * @param AuditReaderInterface               $auditTrailMapper  The audit trail read roles (Core port)
+	 * @param ObjectAccessInterface   $permissionHandler The object access check (Core port)
+	 * @param PropertyAccessInterface $propertyRbac      The property access check (Core port)
+	 * @param AuditReaderInterface    $auditTrailMapper  The audit trail read roles (Core port)
 	 *
 	 * @spec openspec/specs/graphql-api/spec.md#requirement-graphql-must-enforce-schema-level-rbac-via-permissionhandler
 	 */
 	public function __construct(
-		public readonly PermissionHandlerInterface $permissionHandler,
-		public readonly PropertyRbacHandlerInterface $propertyRbac,
+		public readonly ObjectAccessInterface $permissionHandler,
+		public readonly PropertyAccessInterface $propertyRbac,
 		public readonly AuditReaderInterface $auditTrailMapper,
 	) {
 	}//end __construct()
