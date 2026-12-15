@@ -366,6 +366,7 @@
 2026-12-15T18:12:11Z ag-6 end main-green-stackiq released, no completed main run to read; budget stop not hit, ending run early (only lane with readable work done: launchpad#4415)
 2026-12-15T18:13:23Z ag-8 end ci-common-newman waiting on queued main runs
 2026-12-15T18:19:05Z ag-8 end main-green-humaniq 3 PRs #1568-#1570
+2026-12-15T18:25:00Z ag-8 end env-green-launchpad-frontend launchpad#4417
 2026-12-15T18:20:52Z ag-1 start
 2026-12-15T18:21:12Z ag-1 idle: only 50-band lanes free; /opt/nextcloud-34 missing and download.nextcloud.com 403 via proxy, no stack possible
 2026-12-15T18:22:17Z ag-7 end env-green-thematiq-phpunit thematiq#3467 MERGE PLEASE, waiting on main run
