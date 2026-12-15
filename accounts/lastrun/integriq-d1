@@ -1,1 +1,1 @@
-2026-12-15T14:21:25Z ag-1 checked: #1535 #1621 #2173 #2216 #2634 already done on main; #2167 (wire or delete Outbound classes) needs a decision; rest of the list is L/external; no code
+2026-12-15T14:27:51Z ag-2 checked: batch 3 (#2106 #2107 #967) and #960 already on main; batch 1 needs UserController (not on main, port/beta-user-api); #2167 needs decision. No code.
