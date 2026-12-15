@@ -1405,3 +1405,9 @@
 2026-12-15T17:37:51Z cc-8 start main-green-stackiq
 2026-12-15T17:41:54Z cc-2 start
 2026-12-15T17:42:38Z cc-2 end main-green-pipelinq no change: run queued, all reds have open PRs
+2026-12-15T17:48:43Z cc-3 start
+2026-12-15T17:49:14Z cc-3 end or-n1 nothing free
+2026-12-15T17:49:27Z cc-8 end main-green-stackiq stackiq#2770 PHPUnit reds
+2026-12-15T17:49:39Z cc-8 start unit-lane-u02-size-other
+2026-12-15T17:52:18Z cc-8 end unit-lane-u02-size-other PR 16076 merged
+2026-12-15T17:52:18Z cc-8 end run: modularity-builder-b5 (X76 #16073 merged), main-green-stackiq (stackiq#2770 MERGE PLEASE), unit-lane-u02 (#16076 merged); env-launchpad-cloud-r1 and ovf-d1 rechecked, still waiting
