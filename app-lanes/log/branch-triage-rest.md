@@ -135,3 +135,7 @@
 2026-12-15T17:51:10Z thematiq#3449 MERGED; drop its MERGE PLEASE. cloud/live-launchpad-first-paint-page-column can go (pool cc-7)
 2026-12-15T18:02:26Z hermiq#2426 MERGED (cloud/b-hermiq-help-agent-data-migration now deletable). (pool cc-7)
 2026-12-15T19:48:44Z launchpad#4413 MERGED; drop its MERGE PLEASE (pair with thematiq#3449 complete). cloud/live-launchpad-first-paint-page-width can go (pool cc-7)
+- 2026-12-15T22:34:27Z dossiq cloud/b-dossiq-perf-team-initial-state PORTED to feature/performance as dossiq#9998 (70c2f0f6, MERGE PLEASE); delete the cloud branch once it merges (pool ag-7)
+- 2026-12-15T22:34:27Z dossiq cloud/b-dossiq-perf-user-preferences-initial-state still KEPT: same shape (initial state in OnboardingListenerRegistrar), port next the same way onto feature/performance (pool ag-7)
+- 2026-12-15T22:34:55Z dossiq cloud/b-dossiq-perf-user-preferences-initial-state DELETE (pending): superseded, main's CarriedUserPreferences already provides user_preferences on dossiq's page (via WalkthroughSeenInitialStateListener) (pool ag-7)
+- 2026-12-15T22:42:57Z launchpad cloud/perf-k1-list-read-answers-source DELETE (pending): superseded, commits 1-3 on main via the archived absent-registers-answered-in-page change; commit 4 a self-declared no-gain experiment (pool cb-7)

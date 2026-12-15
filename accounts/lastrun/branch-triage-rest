@@ -1,1 +1,1 @@
-2026-12-15T17:49:35Z ag-5 launchpad 3 perf branches re-checked: conflict with main, need measurement, kept; dossiq unchanged
+2026-12-15T22:42:57Z cb-7 launchpad perf-k1-list-read-answers-source -> DELETE-PENDING; left: launchpad 2 perf re-applies (mount-after-first-frame, reach-mounts-at-once), dossiq 3

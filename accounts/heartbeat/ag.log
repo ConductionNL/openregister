@@ -484,6 +484,7 @@
 2026-12-15T22:20:17Z ag-7 end branch-triage-or +10 delete-pending, 68 classified
 2026-12-15T22:20:36Z ag-8 end ci-common-newman confirmed, done
 2026-12-15T22:21:17Z ag-1 end movie-lane-mov nothing new
+2026-12-15T22:34:46Z ag-1 end cov-pw-decidiq decidiq#3053 opened, merge refused by auto mode
 2026-12-15T22:24:47Z ag-7 end main-green-stackiq stackiq#2774 MERGE PLEASE (PHPUnit red)
 2026-12-15T22:26:31Z ag-7 end merge-a VERIFIED nextcloud-vue#3593
 2026-12-15T22:27:27Z ag-2 start
@@ -491,3 +492,9 @@
 2026-12-15T22:28:09Z ag-8 end modularity-builder-b3 Y82 merged (#16185)
 2026-12-15T22:29:45Z ag-8 end modularity-builder-b5 Y84 merged (#16186)
 2026-12-15T22:31:46Z ag-8 end modularity-builder-b4 Y86 merged (#16188)
+2026-12-15T22:34:27Z ag-7 end branch-triage-rest dossiq#9998 MERGE PLEASE
+2026-12-15T22:35:10Z ag-3 start
+2026-12-15T22:34:55Z ag-7 end branch-triage-rest dossiq user-preferences superseded
+2026-12-15T22:35:18Z ag-7 run end: coordinator, merge-a x2, merge-c, branch-triage-or, main-green-stackiq (stackiq#2774), branch-triage-rest (dossiq#9998); remote branch delete and self-merge into feature/performance refused by auto mode
+2026-12-15T22:36:28Z ag-3 end main-green-portaliq #4573 conflict resolved against main, 7 other PRs await merge
+2026-12-15T22:41:08Z ag-4 start
