@@ -23,3 +23,6 @@ Red jobs: Hydra Gates, check:schema-l10n, Newman, Playwright (Quality Report agg
 - Newman: a single failure, `[budget] POST /ocs/v2.php/cloud/users answers within 1200 ms` (setup call, core, has an exception entry until 2027-03-01 yet still failed that run). No larpinq route involved; shared Newman-speed cause.
 - Playwright: 22 failed / 371 passed. Same shape as humaniq: app-chrome settings foldout (also red on humaniq), 6x performance budget (Dashboard, Characters, Players, Events, Items, Skills at 7-12 s), and ~15 functional specs (care-erasure, email-participants, help-desk thread, character-player-picker, store bundle, character-approval, crud-persistence character/skill, event-messages, plots-and-writing, registration-payments, rulebook, setting-management, xp-batch-award, world-maps; two fail in 0 ms at setup). Needs a local stack to tell slow-runner flakes from real defects; not diagnosed.
 - Hydra / schema-l10n: unchanged from the notes above (decisions and 35-locale translation work).
+
+## 2026-12-15T02:23:17Z cb-7
+- Hydra gate-7: fixed in larpinq#1332 (d465f041), 8 -> 0 locally. Coordinator decision recorded: no exclusions; schema strings stay in parity, so the remaining l10n item is translation of the 43+ register strings into all 36 locales (nl drafted by cc-8). Left: that translation, Playwright (needs stack), shared gate-22/53.
