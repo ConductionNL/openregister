@@ -325,3 +325,4 @@
 2026-12-15T16:41:17Z ag-4 idle (no free lane: fix/merge lanes leased or waiting on open PRs; cov lanes need NC34, download.nextcloud.com 403 on ag env)
 2026-12-15T16:45:24Z ag-8 end run (merge-b quiet; thematiq#3456 MERGE PLEASE; other free lanes rechecked-empty within 30 min)
 2026-12-15T16:47:43Z ag-5 start
+2026-12-15T16:48:57Z ag-5 end dossiq-d1 gaps 1-2 already fixed on main, 3-5 need live stack, nothing shipped
