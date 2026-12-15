@@ -1,1 +1,1 @@
-2026-12-15T09:34:56Z ag-8 step 1 inventory in app-lanes/log/thin-kernel-interfaces.md (122 >15 lines, fleet check of top 10); next: split AuditTrailMapperInterface
+2026-12-15T09:35:41Z ag-8 AuditTrailMapperInterface caller analysis + proposed split in app-lanes/log/thin-kernel-interfaces.md; next: build that split (cloud/thin-iface-audit-trail-mapper)
