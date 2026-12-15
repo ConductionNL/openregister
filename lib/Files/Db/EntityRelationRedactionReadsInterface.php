@@ -22,7 +22,6 @@ declare(strict_types=1);
 
 namespace OCA\OpenRegister\Files\Db;
 
-use OCA\OpenRegister\Db\EntityRelation;
 
 /**
  * The per-file reads anonymisation, its report and the detection review make.
@@ -110,7 +109,7 @@ interface EntityRelationRedactionReadsInterface {
 	 *
 	 * @param int $fileId The file ID.
 	 *
-	 * @return array<int, array<string, mixed>> Array of entity rows joined with their EntityRelation record.
+	 * @return array<int, array<string, mixed>> Array of entity rows joined with their \OCA\OpenRegister\Db\EntityRelation record.
 	 */
 	public function findEntitiesForAnonymization(int $fileId): array;
 
