@@ -250,6 +250,7 @@ Controller/ArchivalController.php,698,Controller,Compliance,Compliance/Controlle
 Controller/ArchivalClassificationController.php,,Controller,,,,,Compliance
 Controller/ArchivalHeldBackController.php,,Controller,,,,,Compliance
 Controller/ArchivalOverviewController.php,,Controller,,,,,Compliance
+Controller/ArchivalClassificationController.php,,Controller,,,,,Compliance
 Controller/AuditQueryController.php,109,Controller,Compliance,Compliance/Controller/AuditQueryController.php,0,,Compliance
 Controller/AuditSinkController.php,70,Controller,Compliance,Compliance/Controller/AuditSinkController.php,0,,Compliance
 Controller/AuditReportController.php,,Controller,,,,,Compliance
