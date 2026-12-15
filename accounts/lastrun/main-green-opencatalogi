@@ -1,1 +1,1 @@
-2026-12-15T06:52:17Z cc-8 read dispatch 49453523854: its PHPUnit/Hydra reds are the ones #3742/#3743 fixed (merged); Newman budget-only; waiting on push run 49470948107
+2026-12-15T10:57:07Z cc-4 coverage gate 96.89% vs floor 99.35% (ErrorReport classes), maintainability unit_complexity 4.87<4.90, Playwright 177 did not run; notes in ci-baseline/opencatalogi.md, no code fix

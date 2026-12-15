@@ -248,3 +248,8 @@ env-dossiq-issues	5	app-lanes/prompts/env-dossiq-issues.md	LANE=env-dossiq-issue
 ci-common-e2e	4	app-lanes/prompts/ci-common-e2e.md	LANE=ci-common-e2e	opus
 ci-common-newman	4	app-lanes/prompts/ci-common-newman.md	LANE=ci-common-newman	opus
 env-merge-conflicts-1215	3	app-lanes/prompts/env-merge-conflicts-1215.md	LANE=env-merge-conflicts-1215	any
+env-green-launchpad-install	1	app-lanes/prompts/env-green-launchpad-install.md	LANE=env-green-launchpad-install REPO=launchpad	any
+env-green-launchpad-php	1	app-lanes/prompts/env-green-launchpad-php.md	LANE=env-green-launchpad-php REPO=launchpad	any
+env-green-launchpad-frontend	1	app-lanes/prompts/env-green-launchpad-frontend.md	LANE=env-green-launchpad-frontend REPO=launchpad	any
+env-green-thematiq-phpunit	1	app-lanes/prompts/env-green-thematiq-phpunit.md	LANE=env-green-thematiq-phpunit REPO=thematiq	any
+env-green-thematiq-quality	1	app-lanes/prompts/env-green-thematiq-quality.md	LANE=env-green-thematiq-quality REPO=thematiq	any

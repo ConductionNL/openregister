@@ -1195,4 +1195,9 @@
 2026-12-15T10:46:05Z cb-3 start
 2026-12-15T10:46:25Z cb-3 end integriq-n1 no change (batches target read-only development; needs retargeting to main by coordinator); run ended early, other free lanes are cov-only
 2026-12-15T10:53:02Z cb-4 start
+2026-12-15T10:54:02Z cb-2 end env-merge-conflicts-1215 12 PRs resolved and queued
 2026-12-15T10:53:59Z cb-4 end main-green-stackiq waiting on merges (9 PRs open)
+2026-12-15T10:59:53Z cb-5 start
+2026-12-15T11:08:47Z cb-5 end env-green-launchpad-frontend format fixed on #4370, lint+vitest green, shards pending
+2026-12-15T11:01:09Z cb-1 end main-green-launchpad format branch feature/fix-main-green-format pushed, 18 specs left
+2026-12-15T11:07:01Z cb-6 start
