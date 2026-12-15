@@ -1,1 +1,1 @@
-2026-12-15T13:02:49Z cc-8 PR 16013 TransitionEngine::applyToSubject split, merged into feature/refactoring
+2026-12-15T16:02:46Z cc-8 PR 16051 TransitionEngine::graphCandidates split (32 -> 28 + 8), merged into feature/refactoring
