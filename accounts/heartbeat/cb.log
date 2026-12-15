@@ -911,4 +911,5 @@
 2026-12-15T01:31:49Z cb-1 start
 2026-12-15T01:38:11Z cb-7 end env-portal-tickets-r3 portaliq#4580 MERGE PLEASE
 2026-12-15T01:38:16Z cb-6 idle (only main-green-thematiq free, repo out of scope)
+2026-12-15T01:38:59Z cb-8 end merge-c verified 18 PRs, merge-c queue drained
 2026-12-15T01:39:00Z cb-2 start
