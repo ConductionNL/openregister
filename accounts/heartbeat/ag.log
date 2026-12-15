@@ -70,3 +70,4 @@
 2026-12-15T08:02:14Z ag-7 start
 2026-12-15T08:03:04Z ag-7 end env-launchpad-cloud-r1 waiting (dashboards for KPI links do not exist yet)
 2026-12-15T08:09:04Z ag-8 start
+2026-12-15T08:12:01Z ag-8 end merge-c VERIFIED 4 (decidiq#3043-3045, thematiq#3439)
