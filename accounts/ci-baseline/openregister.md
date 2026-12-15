@@ -44,3 +44,6 @@ Reproduced locally on main 59f11a30 (composer-local route, PHP 8.3.37):
 
 # main-green-openregister (cc-2, 2026-12-15T10:59:39Z)
 - openregister#16002 (MERGE PLEASE): FilesCreateFromUrlTest::testTheCeilingStopsTheReadNotTheWrite pins the ceiling to 1 MiB via FunctionShadow ini_get (the NC container ceiling is ~1 GiB; the memory exhaustion cb-5 saw after #15987). 11 tests pass locally. Still open: PHPUnit Api Tests exit 255, tests/Service stale, duplicate classification route decision, phpmd/psalm after #15958.
+
+# main-green-openregister (cb-5, 2026-12-15T13:01:40Z)
+- Duplicate classification route fixed in openregister#16012 (MERGE PLEASE): removed the dead archival#classify registration; ArchivalController::classify stays unrouted for its unit test. Still open: PHPUnit Api Tests exit 255, tests/Service stale, phpmd/psalm after #15958.
