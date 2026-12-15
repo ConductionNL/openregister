@@ -3295,8 +3295,13 @@ Service/Organisation/PromotionService.php,,Service,,,,,Core
 Service/Organisation/PromotionServiceInterface.php,,Service,,,,,Core
 Service/Organisation/OrganisationLifecycleAuditor.php,76,Service,Access,Access/Service/Organisation/OrganisationLifecycleAuditor.php,0,,Core
 Service/OrganisationContext.php,32,Service,Access,Access/Service/OrganisationContext.php,0,447,Kernel
+Service/OrganisationAccessInterface.php,,Service,,,,,Core
+Service/OrganisationActiveContextInterface.php,,Service,,,,,Core
+Service/OrganisationDefaultsInterface.php,,Service,,,,,Core
+Service/OrganisationJoinInterface.php,,Service,,,,,Core
 Service/OrganisationService.php,895,Service,Access,Access/Service/OrganisationService.php,181,9,Core
 Service/OrganisationServiceInterface.php,29,Service,Service,Service/OrganisationServiceInterface.php,1,,Core
+Service/OrganisationSystemUserInterface.php,,Service,,,,,Core
 Service/OrganisationUsageService.php,90,Service,Access,Access/Service/OrganisationUsageService.php,0,,Core
 Service/Outbound/OutboundClientFactory.php,19,Service,Integrations,Integrations/Service/Outbound/OutboundClientFactory.php,0,,Integrations
 Service/Outbound/OutboundHttpClient.php,75,Service,Integrations,Integrations/Service/Outbound/OutboundHttpClient.php,0,,Integrations
