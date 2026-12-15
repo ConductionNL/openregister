@@ -1116,3 +1116,4 @@
 2026-12-15T08:26:35Z cb-8 start
 2026-12-15T08:26:51Z cb-8 end env-portal-pages-r3 waiting (no buildable item)
 2026-12-15T08:27:52Z cb-8 end or-phpunit-failures waiting on queued main Code Quality run (fatal already fixed on main)
+2026-12-15T08:28:26Z cb-7 end ci-consolidate .github#1067 opened (step 2a)
