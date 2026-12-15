@@ -1,0 +1,1 @@
+- 2026-12-15T12:21:43Z cb-7 START feature/fix-portal-overview-r4 (portaliq): item 3 done at 5f95a289 (withOwnCollectionWords + je texts on mijn-conduction/mijn-commonground). No Docker in this sandbox: no render.
