@@ -1,1 +1,2 @@
 2026-12-15T17:39:34Z cb-7 #9988 #9991 merged into feature/performance (audit rows added for ->add( false positives)
+2026-12-15T17:39:39Z dossiq#9991 merged; next slice (100 receipt dates, 1000 store-forget) is free to build
