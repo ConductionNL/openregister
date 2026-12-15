@@ -11,3 +11,6 @@
 ## 2026-12-15T09:48:41Z cb-3 (sonnet)
 - integriq#4858: gate-101 demo-data-coverage, 3 schemas (organisation_identifier_binding, publication_category_binding, publication_delivery_package) now have 3 demo objects each (generate_mock_register.py --keep, 9 objects added, none changed; checker reports no FAIL over 95 schemas). MERGE PLEASE.
 - Still open: gate-10 (3 DOM reads), gate-16 (2 methods; needs the push's diff range to reproduce), gate-119, gate-22/53 (vendored schema), gate-122/123, phpmd/phpcs/PHPUnit PRs #4847 #4854 #4856.
+## 2026-12-15T09:55:43Z ag-6 (sonnet)
+- gate-10 re-read: the three reads are root.dataset.sourceId / .strings / officeJs in src/outlook/pane.js (lines 169-170, 443), fed by templates/outlook-pane.php through OutlookAddinController::pane() (RENDER_AS_BASE, so unverified whether layout.base emits the initial-state inputs). Fix path: provideInitialState in pane() + loadState in pane.js + update tests/vitest/outlookPane.spec.js; needs a running Nextcloud to confirm the base layout. Not changed blind; no branch pushed.
+- Still unlooked at: gate-16, gate-119, gate-122/123, gate-22/53.

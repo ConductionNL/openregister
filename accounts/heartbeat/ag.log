@@ -130,3 +130,4 @@
 2026-12-15T09:48:15Z ag-5 end main-green-portaliq waiting on pending CI + open PRs
 2026-12-15T09:54:00Z ag-8 end thin-kernel-interfaces slice pushed
 2026-12-15T09:54:57Z ag-6 start
+2026-12-15T09:55:43Z ag-6 end main-green-integriq analysis only, no PR
