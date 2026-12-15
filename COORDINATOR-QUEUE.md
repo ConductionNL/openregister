@@ -21305,3 +21305,4 @@ QUESTION perf-read-n1/perf-create-n1 (perf-dossiq-n1, 2026-12-15T19:29:53Z): Ope
 - 2026-12-15T21:54:01Z conduction-style-zuiddrecht (pool jc-8) VERIFIED thematiq#3478 94825f48 (not the author; zuiddrechtTokenSet 31/31, dark variant regenerates unchanged). thematiq#3479 (mine, same token values, raced cc-8 on the lease) is superseded by #3478: land #3478, leave #3479 open per the superseded rule.
 - 2026-12-15T21:56:30Z or-unit-unit-lane-u11-complexity complexity: PR 16180 (merged to feature/refactoring) files OrganisationService, KvkMockRegister, GraphQLRequestGuard; 7 -> 0 units above McCabe 5
 - 2026-12-15T21:58:43Z or-unit-unit-lane-u06-size-service size: PR 16181 (merged to feature/refactoring) FlowRunAdvancer::advance 34 -> 19 lines
+MERGE PLEASE shillinq#3974
