@@ -21,8 +21,8 @@ declare(strict_types=1);
 namespace OCA\OpenRegister\Tests\Unit\Event;
 
 use OCA\OpenRegister\Kernel\Contracts\AppEventWebhookListenerInterface;
-use OCA\OpenRegister\Listener\Registrar\FlowsListenerRegistrar;
 use OCA\OpenRegister\Listener\WebhookEventListener;
+use OCA\OpenRegister\Service\Integration\IntegrationRegistrar;
 use OCP\AppFramework\Bootstrap\IRegistrationContext;
 use OCP\EventDispatcher\IEventListener;
 use PHPUnit\Framework\TestCase;
@@ -48,7 +48,7 @@ final class AppEventWebhookListenerPortTest extends TestCase {
 	}//end testTheWebhookListenerImplementsThePort()
 
 	/**
-	 * The Processes registrar aliases the port to the webhook listener, once.
+	 * The Integrations registrar aliases the port to the webhook listener, once.
 	 *
 	 * @return void
 	 */
@@ -61,8 +61,11 @@ final class AppEventWebhookListenerPortTest extends TestCase {
 			}
 		);
 
-		FlowsListenerRegistrar::register(context: $context);
+		IntegrationRegistrar::register(context: $context);
 
-		self::assertSame([[AppEventWebhookListenerInterface::class, WebhookEventListener::class]], $aliases);
+		self::assertSame(
+			[[AppEventWebhookListenerInterface::class, WebhookEventListener::class]],
+			array_values(array_filter($aliases, static fn (array $pair): bool => $pair[0] === AppEventWebhookListenerInterface::class))
+		);
 	}//end testTheProcessesRegistrarBindsThePort()
 }//end class
