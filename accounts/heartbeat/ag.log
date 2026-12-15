@@ -405,3 +405,13 @@
 2026-12-15T19:28:48Z ag-8 end perf-dossiq-n1 block-move file map logged
 2026-12-15T19:29:53Z ag-8 end perf-dossiq-n1 waiting on OR stopPropagation fix (QUESTION queued)
 2026-12-15T19:33:05Z ag-8 end unit-lane-u13-interfacing no PR (remaining hotspots are public legacy shims)
+2026-12-15T19:52:14Z ag-1 start
+2026-12-15T19:53:15Z ag-1 end movie-lane-mov nothing new
+2026-12-15T19:54:08Z ag-1 blocked: environment network refuses download.nextcloud.com (HTTP 403), Nextcloud 34 cannot be installed; no stack lane possible
+2026-12-15T19:55:49Z ag-6 start
+2026-12-15T19:56:11Z ag-6 idle: only candidates left need Nextcloud stack (env ag lacks download.nextcloud.com, see waiting/env-ag-nextcloud-download); main-green-decidiq waiting on merges
+2026-12-15T20:01:54Z ag-7 start
+2026-12-15T20:03:12Z ag-7 end coordinator 4 decisions, health unchanged
+2026-12-15T20:08:38Z ag-7 end merge-b VERIFIED 5
+2026-12-15T20:09:20Z ag-7 end perf-thematiq-d1 unchanged
+2026-12-15T20:09:20Z ag-8 start
