@@ -1,8 +1,8 @@
 From 9e7fc70176e50665cecd7e722551a33631d3e8e2 Mon Sep 17 00:00:00 2001
 From: Ruben van der Linde <ruben@conduction.nl>
 Date: Tue, 15 Dec 2026 11:15:46 +0000
-Subject: [PATCH] refactor(templates): move the shipped template texts out of
- ShippedTemplateService
+Subject: [PATCH 1/2] refactor(templates): move the shipped template texts out
+ of ShippedTemplateService
 
 withLanguages and readTranslations move to ShippedTemplateTexts, which gets
 WidgetTexts injected, so the service drops under the phpmd class complexity
@@ -326,6 +326,169 @@ index 0000000..b807afc
 +		self::assertSame(expected: $definition, actual: $result);
 +	}
 +}
+-- 
+2.43.0
+
+
+From cff68e233879524c361310bdad7c6df61f97695b Mon Sep 17 00:00:00 2001
+From: Ruben van der Linde <ruben@conduction.nl>
+Date: Tue, 15 Dec 2026 11:16:56 +0000
+Subject: [PATCH 2/2] refactor(templates): move the template archive writer out
+ of ShippedTemplateService
+
+Brings the class under the phpmd complexity limit (was 51 after the texts split).
+
+Assisted-by: ClaudeCode:claude-opus-5-5
+---
+ lib/Service/ShippedTemplateArchive.php | 71 ++++++++++++++++++++++++++
+ lib/Service/ShippedTemplateService.php | 37 ++------------
+ 2 files changed, 74 insertions(+), 34 deletions(-)
+ create mode 100644 lib/Service/ShippedTemplateArchive.php
+
+diff --git a/lib/Service/ShippedTemplateArchive.php b/lib/Service/ShippedTemplateArchive.php
+new file mode 100644
+index 0000000..e7b9392
+--- /dev/null
++++ b/lib/Service/ShippedTemplateArchive.php
+@@ -0,0 +1,71 @@
++<?php
++
++/**
++ * ShippedTemplateArchive
++ *
++ * Wraps one dashboard in a `launchpad-export-v1` archive so the importer reads
++ * a shipped template the way it reads an uploaded export.
++ *
++ * @category  Service
++ * @package   OCA\LaunchPad\Service
++ * @author    Conduction b.v. <info@conduction.nl>
++ * @copyright 2026 Conduction b.v.
++ * @license   EUPL-1.2 https://joinup.ec.europa.eu/collection/eupl/eupl-text-eupl-12
++ * @version   GIT:auto
++ * @link      https://conduction.nl
++ *
++ * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
++ * SPDX-License-Identifier: EUPL-1.2
++ *
++ * @spec openspec/specs/admin-templates/spec.md#req-tmpl-018
++ */
++
++declare(strict_types=1);
++
++namespace OCA\LaunchPad\Service;
++
++use RuntimeException;
++use ZipArchive;
++
++/**
++ * Writes the archive of a shipped template.
++ *
++ * @spec openspec/specs/admin-templates/spec.md#req-tmpl-018
++ */
++class ShippedTemplateArchive {
++
++	/**
++	 * Write a one-dashboard `launchpad-export-v1` archive to a temp file.
++	 *
++	 * @param array<string, mixed> $dashboard The dashboard payload.
++	 *
++	 * @return string Path of the archive.
++	 * @throws RuntimeException When the archive cannot be written.
++	 *
++	 * @spec openspec/specs/admin-templates/spec.md#req-tmpl-018
++	 * @throws RuntimeException When the archive cannot be written.
++	 */
++	public function write(array $dashboard): string {
++		$zipPath = tempnam(directory: sys_get_temp_dir(), prefix: 'launchpad-template-');
++		$zip = new ZipArchive();
++		if ($zipPath === false || $zip->open(filename: $zipPath, flags: ZipArchive::OVERWRITE) !== true) {
++			throw new RuntimeException(message: 'Could not write the template archive.');
++		}
++
++		$flags = (JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE);
++		$zip->addFromString(
++			name: 'manifest.json',
++			content: (string)json_encode(
++				value: ['schemaVersion' => 1, 'scope' => 'dashboard', 'dashboardCount' => 1],
++				flags: $flags
++			)
++		);
++		$zip->addFromString(
++			name: 'dashboards/' . $dashboard['uuid'] . '.json',
++			content: (string)json_encode(value: $dashboard, flags: $flags)
++		);
++		$zip->close();
++
++		return $zipPath;
++	}//end write()
++}//end class
+diff --git a/lib/Service/ShippedTemplateService.php b/lib/Service/ShippedTemplateService.php
+index 15ada5d..a5097fd 100644
+--- a/lib/Service/ShippedTemplateService.php
++++ b/lib/Service/ShippedTemplateService.php
+@@ -84,6 +84,7 @@ class ShippedTemplateService implements ShippedTemplateServiceInterface {
+ 	 * @param ShippedTemplateStore    $store The dashboard mapper and app config.
+ 	 * @param ShippedTemplatePlatform $platform The widget manager and group manager.
+ 	 * @param ShippedTemplateTexts    $texts The translations shipped beside a template.
++	 * @param ShippedTemplateArchive  $archive Wraps a dashboard in an export archive.
+ 	 */
+ 	public function __construct(
+ 		private readonly ImportService $importService,
+@@ -91,6 +92,7 @@ class ShippedTemplateService implements ShippedTemplateServiceInterface {
+ 		private readonly ShippedTemplateStore $store,
+ 		private readonly ShippedTemplatePlatform $platform,
+ 		private readonly ShippedTemplateTexts $texts=new ShippedTemplateTexts(),
++		private readonly ShippedTemplateArchive $archive=new ShippedTemplateArchive(),
+ 	) {
+ 	}//end __construct()
+ 
+@@ -414,7 +416,7 @@ class ShippedTemplateService implements ShippedTemplateServiceInterface {
+ 	 * @throws RuntimeException When the archive cannot be built or the import skips it.
+ 	 */
+ 	private function importDefinition(array $definition, string $userId): array {
+-		$zipPath = $this->buildArchive(dashboard: $this->withLanguages(definition: $definition)['dashboard']);
++		$zipPath = $this->archive->write(dashboard: $this->withLanguages(definition: $definition)['dashboard']);
+ 
+ 		try {
+ 			$result = $this->importService->import(
+@@ -458,37 +460,4 @@ class ShippedTemplateService implements ShippedTemplateServiceInterface {
+ 	public function withLanguages(array $definition): array {
+ 		return $this->texts->withLanguages(definition: $definition, directory: $this->templateDir());
+ 	}//end withLanguages()
+-
+-	/**
+-	 * Write a one-dashboard `launchpad-export-v1` archive to a temp file.
+-	 *
+-	 * @param array<string, mixed> $dashboard The dashboard payload.
+-	 *
+-	 * @return string Path of the archive.
+-	 *
+-	 * @throws RuntimeException When the archive cannot be written.
+-	 */
+-	private function buildArchive(array $dashboard): string {
+-		$zipPath = tempnam(directory: sys_get_temp_dir(), prefix: 'launchpad-template-');
+-		$zip = new ZipArchive();
+-		if ($zipPath === false || $zip->open(filename: $zipPath, flags: ZipArchive::OVERWRITE) !== true) {
+-			throw new RuntimeException(message: 'Could not write the template archive.');
+-		}
+-
+-		$flags = (JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE);
+-		$zip->addFromString(
+-			name: 'manifest.json',
+-			content: (string)json_encode(
+-				value: ['schemaVersion' => 1, 'scope' => 'dashboard', 'dashboardCount' => 1],
+-				flags: $flags
+-			)
+-		);
+-		$zip->addFromString(
+-			name: 'dashboards/' . $dashboard['uuid'] . '.json',
+-			content: (string)json_encode(value: $dashboard, flags: $flags)
+-		);
+-		$zip->close();
+-
+-		return $zipPath;
+-	}//end buildArchive()
+ }//end class
 -- 
 2.43.0
 
