@@ -42,5 +42,5 @@ Output:
 Rules:
 - Never write SIG or Sigrid.
 - Never post on upstream Nextcloud repos or issues.
-- Commit trailer exactly 'Assisted-by: ClaudeCode:claude-opus-5-5'; [skip ci] on every commit.
+- Commit trailer exactly 'no AI trailer'; [skip ci] on every commit.
 - Decide everything yourself; never ask.
