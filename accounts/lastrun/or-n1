@@ -1,1 +1,1 @@
-2026-12-15T08:42:31Z ag-4 or-n1 verified #3593 closed, no code
+2026-12-15T09:22:24Z ag-7 or-n1 batch 3 (credential broker) checked: #4652 #4653 #2718 already fixed on main with tests naming them (CredentialBrokerService::recordUse + CredentialBrokerServiceTest); issues are WilcoLouwerse's, so Refs only, nothing to build
