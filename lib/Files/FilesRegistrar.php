@@ -68,6 +68,8 @@ use OCA\OpenRegister\Files\Service\NoteTimeline;
 use OCA\OpenRegister\Files\Service\NoteVersionService;
 use OCA\OpenRegister\Files\Service\RiskLevelService;
 use OCA\OpenRegister\Files\Service\RiskLevelServiceInterface;
+use OCA\OpenRegister\Kernel\Contracts\Files\RiskLevelMetadataInterface;
+use OCA\OpenRegister\Db\FilesMapperRegistrar;
 use OCA\OpenRegister\Files\Service\Sharing\AccessLinkReader;
 use OCA\OpenRegister\Contract\FileTextReaderInterface;
 use OCA\OpenRegister\Files\Service\TextExtraction\FileTextReader;
@@ -186,6 +188,7 @@ final class FilesRegistrar
         RegisterFolderProvisioningInterface::class => RegisterFolderProvisioner::class,
         RegisterFolderRecordsInterface::class     => RegisterFolderRecorder::class,
         RiskLevelServiceInterface::class          => RiskLevelService::class,
+        RiskLevelMetadataInterface::class         => RiskLevelService::class,
         ShareLinkUrlInterface::class              => ShareUrlBuilder::class,
         ShareUrlBuilderInterface::class           => ShareUrlBuilder::class,
         StoredFileReaderInterface::class          => FileServiceInterface::class,
@@ -215,6 +218,9 @@ final class FilesRegistrar
 
         // FileService's contracts have their own map next to the service.
         FilesServiceBindings::register(context: $context);
+
+        // The Files mappers (the entity relation mapper and its contract), so Application names only this registrar.
+        FilesMapperRegistrar::register(context: $context);
 
         // Priority 0, like files_versions' FileEventsListener that stores the version: apps register in
         // alphabetical order, so this runs after it and before files_versions' author listener (-1),

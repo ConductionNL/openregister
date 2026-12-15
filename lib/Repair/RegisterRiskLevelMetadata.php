@@ -20,7 +20,7 @@ declare(strict_types=1);
 
 namespace OCA\OpenRegister\Repair;
 
-use OCA\OpenRegister\Files\Service\RiskLevelServiceInterface;
+use OCA\OpenRegister\Kernel\Contracts\Files\RiskLevelMetadataInterface;
 use OCP\Migration\IOutput;
 use OCP\Migration\IRepairStep;
 
@@ -38,12 +38,12 @@ class RegisterRiskLevelMetadata implements IRepairStep {
 	/**
 	 * Constructor.
 	 *
-	 * @param RiskLevelServiceInterface $riskLevelService Risk level service
+	 * @param RiskLevelMetadataInterface $riskLevelService Risk level service
 	 *
 	 * @spec openspec/specs/object-lifecycle/spec.md
 	 */
 	public function __construct(
-		private readonly RiskLevelServiceInterface $riskLevelService,
+		private readonly RiskLevelMetadataInterface $riskLevelService,
 	) {
 	}//end __construct()
 
