@@ -18,6 +18,9 @@ declare(strict_types=1);
 
 namespace OCA\OpenRegister\Tests\Service;
 
+use OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindTarget;
+use OCA\OpenRegister\Kernel\Contracts\Value\ObjectSaveOptions;
+use OCA\OpenRegister\Service\Object\SaveObject\ObjectSaveGuards;
 use OCA\OpenRegister\Kernel\Contracts\ListQuery;
 use OCA\OpenRegister\Kernel\Contracts\RegisterSchemaRef;
 use OCA\OpenRegister\Service\Object\SchemaRevalidation;
@@ -286,12 +289,9 @@ class ObjectHandlersIntegrationTest extends TestCase {
 	): ObjectEntity {
 		$useSchema = $schema ?? $this->testSchema;
 		$result = $this->saveHandler->saveObject(
-			$this->testRegister,
-			$useSchema,
-			$data,
-			null,
-			$rbac,
-			$multitenancy
+			data: $data,
+			options: new ObjectSaveOptions(target: new ObjectFindTarget(register: $this->testRegister, schema: $useSchema)),
+			guards: new ObjectSaveGuards(rbac: $rbac, multitenancy: $multitenancy)
 		);
 		$this->createdObjectUuids[] = $result->getUuid();
 		return $result;

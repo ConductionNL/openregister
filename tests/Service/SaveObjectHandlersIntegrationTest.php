@@ -19,6 +19,9 @@ declare(strict_types=1);
 
 namespace OCA\OpenRegister\Tests\Service;
 
+use OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindTarget;
+use OCA\OpenRegister\Kernel\Contracts\Value\ObjectSaveOptions;
+use OCA\OpenRegister\Service\Object\SaveObject\ObjectSaveGuards;
 use OCA\OpenRegister\Kernel\Contracts\Value\BulkBatchDefaults;
 use OCA\OpenRegister\Kernel\Contracts\Value\BulkSaveOptions;
 use OCA\OpenRegister\Service\Object\SaveObject\RelationScan;
@@ -211,12 +214,9 @@ class SaveObjectHandlersIntegrationTest extends TestCase {
 	 */
 	private function createTestObject(array $data): ObjectEntity {
 		$object = $this->saveHandler->saveObject(
-			$this->testRegister,
-			$this->testSchema,
-			$data,
-			null,
-			false,
-			false
+			data: $data,
+			options: new ObjectSaveOptions(target: new ObjectFindTarget(register: $this->testRegister, schema: $this->testSchema)),
+			guards: new ObjectSaveGuards(rbac: false, multitenancy: false)
 		);
 		$this->createdObjectUuids[] = $object->getUuid();
 		return $object;
@@ -468,7 +468,7 @@ class SaveObjectHandlersIntegrationTest extends TestCase {
 	 * Test scanForRelations with empty data.
 	 */
 	public function testScanForRelationsEmptyData(): void {
-		$result = $this->relationCascadeHandler->scanForRelations([], '', null);
+		$result = $this->relationCascadeHandler->scanForRelations(new RelationScan(data: []));
 		$this->assertIsArray($result);
 		$this->assertEmpty($result);
 	}
@@ -483,7 +483,7 @@ class SaveObjectHandlersIntegrationTest extends TestCase {
 			'_register' => 'some-register',
 			'title' => 'Hello',
 		];
-		$result = $this->relationCascadeHandler->scanForRelations($data, '', null);
+		$result = $this->relationCascadeHandler->scanForRelations(new RelationScan(data: $data));
 		$this->assertIsArray($result);
 		// title is not a reference, metadata is skipped.
 		$this->assertEmpty($result);
@@ -498,9 +498,7 @@ class SaveObjectHandlersIntegrationTest extends TestCase {
 			'relatedItem' => $uuid,
 		];
 		$result = $this->relationCascadeHandler->scanForRelations(
-			$data,
-			'',
-			$this->testSchema
+			new RelationScan(data: $data, schema: $this->testSchema)
 		);
 		$this->assertIsArray($result);
 		// With $ref in schema, this should be detected.
@@ -516,7 +514,7 @@ class SaveObjectHandlersIntegrationTest extends TestCase {
 		$data = [
 			'relatedItems' => [$uuid1, $uuid2],
 		];
-		$result = $this->relationCascadeHandler->scanForRelations($data, '', null);
+		$result = $this->relationCascadeHandler->scanForRelations(new RelationScan(data: $data));
 		$this->assertContains('relatedItems', $result);
 	}
 
@@ -532,7 +530,7 @@ class SaveObjectHandlersIntegrationTest extends TestCase {
 				'ref' => $uuid,
 			],
 		];
-		$result = $this->relationCascadeHandler->scanForRelations($data, '', null);
+		$result = $this->relationCascadeHandler->scanForRelations(new RelationScan(data: $data));
 		// The method recurses into nested arrays. Without a schema $ref definition,
 		// detection depends on both isReference and looksLikeObjectReference.
 		// This exercises the recursive branch regardless of the final result.
@@ -549,9 +547,7 @@ class SaveObjectHandlersIntegrationTest extends TestCase {
 		];
 		// Use testSchema which has $ref on relatedItem property.
 		$result = $this->relationCascadeHandler->scanForRelations(
-			$data,
-			'',
-			$this->testSchema
+			new RelationScan(data: $data, schema: $this->testSchema)
 		);
 		$this->assertIsArray($result);
 		$this->assertContains('relatedItem', $result);
