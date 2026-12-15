@@ -1,1 +1,1 @@
-2026-12-15T18:33:20Z jc-7 PR 16086 merged to feature/refactoring: SchemaMapper scopedKey split (3 params -> 2)
+2026-12-15T19:40:32Z cb-8 no PR: picker's interfacing top (FileService::addFile 10p, SchemaMapper::findBySlug 7p/findAll 8p, RenderObject::renderEntity 12p) are published-contract compat shims (value object OR release positional args); shrinking them breaks the release contract, needs a coordinator decision; next run: pick with --exclude these files

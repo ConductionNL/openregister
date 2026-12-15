@@ -1,1 +1,1 @@
-2026-12-15T17:21:35Z ag-8 CHECK: stackiq main unchanged at 7af42ec5; nothing new
+2026-12-15T19:36:02Z jc-7 CHECK: stackiq main 408b82a7 vs 7af42ec5: lib/EventListener changes are #[Override], SPDX and one phpmd call-shape change (MaintenanceCompletedEvent instance), no per-request work added; nothing new

@@ -1,1 +1,1 @@
-2026-12-15T17:39:48Z cb-2 recheck: no new main run since 10:19Z (4e763bda failure); PRs 2444,2446-2449 still open/blocked; #2458 (phpmd) dirty, 10 behind main and likely superseded by merged #2457; nothing new to fix
+2026-12-15T19:41:53Z cb-8 main 4e763bda failures all covered by open PRs; all blocked by the PR-skipped quality job until #2442 is bypass-merged (queued NOTE)
