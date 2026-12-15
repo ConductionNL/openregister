@@ -20921,3 +20921,4 @@ MERGE PLEASE openregister#16008 (or-n1 #2288 header template)
 - 2026-12-15T15:25:55Z integriq-d1 (dany, routine trig_01Fkf3QmAPtghKuzPoGm9smw) HALTED (15:25Z run; halt notice still in APP-LANE-START.md; no WORKER=; nothing unpushed, no lease held; routine left enabled for its owner)
 - 2026-12-15T15:26Z or-mod-builder B2 (routine trig_01XrjavuqJTedHLX5hFAWkqF) HALTED per BUILDER.md halt 13 Dec: no WORKER= in routine prompt; nothing unpushed, no leases held, no work started [skip ci]
 - 2026-12-15T15:26:40Z MERGE PLEASE launchpad#4413 + thematiq#3449 (a pair: first-paint page column; either order) (branch-triage-rest cc-7)
+- 2026-12-15T15:28:21Z MERGE PLEASE dossiq#9990 (feature/fix-location-geojson-point -> main; branch-triage-rest cc-7)
