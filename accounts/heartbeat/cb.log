@@ -1465,3 +1465,5 @@
 2026-12-15T20:06:52Z cb-6 start
 2026-12-15T20:12:02Z cb-1 end cov-pw-integriq +2 rule-editor-ui scenarios on integriq feature/test-coverage
 2026-12-15T20:13:50Z cb-7 start
+2026-12-15T20:20:41Z cb-8 start
+2026-12-15T20:21:20Z cb-8 end main-green-openregister still waiting on merges
