@@ -1357,3 +1357,4 @@
 2026-12-15T16:32:02Z cb-1 start
 2026-12-15T16:32:34Z cb-1 end live-n1 nothing buildable
 2026-12-15T16:38:44Z cb-2 start
+2026-12-15T16:59:17Z cb-2 end cov-pw-pipelinq-3 stack ok, 5 client-management scenarios are spec/app mismatches (logged), no PR
