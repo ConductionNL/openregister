@@ -358,4 +358,7 @@
 2026-12-15T17:49:35Z ag-5 end branch-triage-rest launchpad perf branches kept, no PR
 2026-12-15T17:49:57Z ag-5 idle (live/overflow lanes unchanged, branch-triage launchpad kept, cov lanes env-blocked: no /opt/nextcloud-34 on account ag)
 2026-12-15T17:55:11Z ag-6 start
-2026-12-15T18:11:33Z ag-6 end env-green-launchpad-php PR launchpad#4415 open
+2026-12-15T18:02:10Z ag-7 start
+2026-12-15T18:03:10Z ag-7 end coordinator jc BACK, pick.py decided, health unchanged
+2026-12-15T18:09:03Z ag-8 start
+2026-12-15T18:10:49Z ag-8 end merge-b VERIFIED stackiq#2770
