@@ -1263,7 +1263,10 @@
 2026-12-15T13:01:44Z cc-8 end modularity-builder-b4 pick NONE
 2026-12-15T13:02:49Z cc-8 end unit-lane-u01-size-service PR 16013; run end
 2026-12-15T13:03:18Z cc-5 start
+2026-12-15T13:17:14Z cc-5 end cov-pw-openregister-2 PR openregister#16015 Sources soft-refresh e2e, mutation-checked
 2026-12-15T13:10:03Z cc-6 start
 2026-12-15T13:12:46Z cc-6 end env-portal-overview-r4 portaliq#4617
 2026-12-15T13:13:02Z cc-6 start main-green-openregister
 2026-12-15T13:13:39Z cc-6 end main-green-openregister no change (phpmd false positives noted)
+2026-12-15T13:17:05Z cc-7 start
+2026-12-15T13:17:45Z cc-7 end live-d1 scope unchanged, waiting
