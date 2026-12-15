@@ -992,3 +992,4 @@
 2026-12-15T02:47:30Z cc-8 end run: main-green-pipelinq (pipelinq#5247), merge-a (VERIFIED openregister#15970 integriq#4855 hermiq#2403), env-portal-pages-r3 (portaliq#4587); stopped to keep context in budget
 2026-12-15T02:49:00Z cc-3 start
 2026-12-15T02:49:20Z cc-3 end integriq-n1 no change, waiting file refreshed
+2026-12-15T02:59:20Z cc-3 end cov-pw-openregister openregister#15972 merged (3 scenarios)
