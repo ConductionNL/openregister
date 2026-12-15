@@ -1348,3 +1348,7 @@
 2026-12-15T16:23:08Z cb-8 end live-d1 recheck, inputs unchanged
 2026-12-15T16:23:08Z cb-8 end or-n1 recheck, inputs unchanged
 2026-12-15T16:23:08Z cb-8 end ovf-d1 recheck, inputs unchanged
+2026-12-15T16:23:36Z cb-8 end perf-learniq-d1 unchanged
+2026-12-15T16:23:36Z cb-8 end perf-portaliq-n1 unchanged
+2026-12-15T16:23:36Z cb-8 end perf-stackiq-n1 unchanged
+2026-12-15T16:23:36Z cb-8 end perf-thematiq-d1 unchanged
