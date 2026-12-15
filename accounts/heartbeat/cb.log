@@ -1101,3 +1101,4 @@
 2026-12-15T07:54:22Z cb-4 end main-green-keepiq keepiq#2255 gate-40 fix
 2026-12-15T07:55:22Z cb-8 end env-commercial-ncvue options 7+8 in #3575
 2026-12-15T07:59:46Z cb-5 start
+2026-12-15T08:01:24Z cb-5 end main-green-openregister PR #15987 Newman double-load fix
