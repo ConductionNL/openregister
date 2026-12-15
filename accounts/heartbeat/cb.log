@@ -1439,3 +1439,4 @@
 2026-12-15T19:39:21Z cb-8 end perf-thematiq-d1 check bae7628f nothing to fix
 2026-12-15T19:39:44Z cb-8 end modularity-lander-r1 nothing to land
 2026-12-15T19:40:32Z cb-8 end unit-lane-u12-interfacing no PR, compat shims noted
+2026-12-15T19:41:53Z cb-8 end main-green-buildiq waiting on #2442 bypass merge
