@@ -1,1 +1,1 @@
-2026-12-15T14:38:27Z ag-7 PR 16033 ExportService::extractLanguageSlot McCabe 10 -> 5, merged into feature/refactoring
+2026-12-15T14:42:33Z ag-7 PR 16033 + 16036 ExportService extractLanguageSlot 10->5, resolveUuidNameMap 9->3, merged into feature/refactoring; next: convertValueToString (8), schemaColumns (8)
