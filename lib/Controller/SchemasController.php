@@ -1115,11 +1115,7 @@ class SchemasController extends Controller implements EnvelopedDefinitionControl
 
 		$schemaArr = $this->forCaller(schema: $schema->jsonSerialize());
 
-		// Add extendedBy property showing UUIDs of schemas that extend this schema.
-		$schemaArr['@self'] = $schemaArr['@self'] ?? [];
-		$schemaArr['@self']['extendedBy'] = $this->schemaMapper->findExtendedBy($id);
-		$schemaArr['@self'] = $this->withPropertyMetadata(annotations: $schemaArr['@self'], schema: $schema);
-		$schemaArr['@self'] = $this->withSemanticRoles(annotations: $schemaArr['@self'], schema: $schema);
+		$schemaArr['@self'] = $this->showAnnotations(annotations: ($schemaArr['@self'] ?? []), schema: $schema, id: $id);
 
 		// If '@self.stats' is requested, attach statistics to the schema.
 		if (in_array('@self.stats', $extend, true) === true) {
@@ -1128,6 +1124,22 @@ class SchemasController extends Controller implements EnvelopedDefinitionControl
 
 		return new JSONResponse(data: $this->inRequestedLanguage(schemaArr: $schemaArr));
 	}//end showSchema()
+
+	/**
+	 * The `@self` annotations a single-schema read adds: extendedBy, property metadata and semantic roles.
+	 *
+	 * @param array<string, mixed> $annotations The schema's `@self` block.
+	 * @param Schema               $schema      The schema.
+	 * @param int|string           $id          The {id} route parameter the schema was read by.
+	 *
+	 * @return array<string, mixed> The annotated `@self` block.
+	 */
+	private function showAnnotations(array $annotations, Schema $schema, mixed $id): array {
+		// Add extendedBy property showing UUIDs of schemas that extend this schema.
+		$annotations['extendedBy'] = $this->schemaMapper->findExtendedBy($id);
+		$annotations = $this->withPropertyMetadata(annotations: $annotations, schema: $schema);
+		return $this->withSemanticRoles(annotations: $annotations, schema: $schema);
+	}//end showAnnotations()
 
 	/**
 	 * The schema with each property's title in the language the read asks for.
@@ -3061,33 +3073,46 @@ class SchemasController extends Controller implements EnvelopedDefinitionControl
 	 * @spec openspec/changes/schema-delete-cascade/specs/runtime-schema-api/spec.md
 	 */
 	private function deleteSchemaKeepingObjects(SchemaRemoval $removal): JSONResponse {
-		$schema      = $removal->schema;
-		$objectCount = $removal->objectCount;
-		$refusal     = $this->keepingObjectsRefusal(removal: $removal);
+		$refusal = $this->keepingObjectsRefusal(removal: $removal);
 		if ($refusal !== null) {
 			return $refusal;
 		}
 
-		if ($objectCount > 0) {
+		if ($removal->objectCount > 0) {
 			$this->logForcedDelete(removal: $removal);
 		}
 
-		// Only a deliberate ?force=true may bypass the mapper-level guard and orphan
-		// the objects. The magic table is deliberately LEFT IN PLACE on that path —
-		// its rows are the orphans, and dropping it would destroy them unaudited.
-		$this->schemaMapper->delete(entity: $schema, force: $removal->force);
-
-		if ($objectCount === 0) {
-			// Nothing referenced this schema, so reclaim its (empty) magic table
-			// instead of leaving an orphan table behind forever. Best effort.
-			$this->getSchemaDeletionService()->dropEmptyTablesForSchema(schema: $schema);
-		}
-
-		$this->invalidateSchemaCaches(schemaId: (int)$schema->getId());
+		$this->removeSchemaKeepingObjects(removal: $removal);
+		$this->invalidateSchemaCaches(schemaId: (int)$removal->schema->getId());
 
 		// Return an empty response.
 		return new JSONResponse(data: []);
 	}//end deleteSchemaKeepingObjects()
+
+	/**
+	 * Delete the schema row, and its magic table only when no object referenced it.
+	 *
+	 * Only a deliberate ?force=true may bypass the mapper-level guard and orphan
+	 * the objects. The magic table is deliberately LEFT IN PLACE on that path:
+	 * its rows are the orphans, and dropping it would destroy them unaudited.
+	 *
+	 * @param SchemaRemoval $removal The schema, its live object count and the force flag.
+	 *
+	 * @throws Exception If the delete fails.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/changes/schema-delete-cascade/specs/runtime-schema-api/spec.md
+	 */
+	private function removeSchemaKeepingObjects(SchemaRemoval $removal): void {
+		$this->schemaMapper->delete(entity: $removal->schema, force: $removal->force);
+
+		if ($removal->objectCount === 0) {
+			// Nothing referenced this schema, so reclaim its (empty) magic table
+			// instead of leaving an orphan table behind forever. Best effort.
+			$this->getSchemaDeletionService()->dropEmptyTablesForSchema(schema: $removal->schema);
+		}
+	}//end removeSchemaKeepingObjects()
 
 	/**
 	 * Log a force-delete of a schema with attached objects, at WARNING level.
