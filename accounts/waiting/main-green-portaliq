@@ -1,1 +1,1 @@
-2026-12-15T16:27:47Z ag-7 recheck after: portaliq#4620 #4621 merges + a completed main code-quality run (phpmd lib/ and gates 1/7/26/40/46 still open for the next run)
+2026-12-15T18:32:49Z cb-1 portaliq#4620 #4621 still open (checked 18:40Z), main runs cancelled; recheck after merge
