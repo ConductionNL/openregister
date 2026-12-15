@@ -14,3 +14,8 @@ Not merged, with reasons:
 - project-display::filter-chip-definitions: spec says exactly four chips, the list shows six (Requested and Templates added). Fix the spec text (six chips), then cover.
 - kanban-board::drag-task-from-backlog-to-board: backlog rows are not draggable; the move is the Task actions menu (covered by backlog::plan-a-task and the new assign test). The scenario text needs rewording.
 Stack notes: after ENV-INSTALL: cp -a /opt/nextcloud-34 ~/nextcloud, OR + planninq composer (bin/composer-cloud.sh) + npm ci/build, ci-seed.sh with PLAYWRIGHT_BASE_URL and PLANNINQ_E2E_ALLOW_SHARED_INSTANCE set, ln -s chromium-1243 chromium-1255 (and the headless shell) in /opt/pw-browsers, `npx playwright test <name> --project chromium`.
+
+## 2026-12-15 jc-2 (cov-pw-planninq)
+planninq#1659 merged into feature/test-coverage: gantt-timeline-view::dependency-arrows-come-from-stored-links (tests/e2e/timeline-dependency-edges.spec.ts; red when the arrow end is moved 80px). gate-19 uncovered 139 -> 138.
+Checked and left: built-in-reports::minutes-per-person and the time specs need humaniq; task-notifications::admin-changes-the-lead-time is persistence-only in the browser (rule window not observable); work-item-keys::an-imported-key-is-kept has a concrete exclude; cross-project-view shared-with, project-delivery members, msproject-import non-owner need a non-admin browser session (sandbox sqlite red); caldav-export needs the Calendar app.
+Stack from scratch took about 12 min: ENV-INSTALL (NC download ~4 min), cp -a, OR composer-cloud + npm build, planninq build, ci-seed with PLAYWRIGHT_BASE_URL, ln -s chromium_headless_shell-1243 -1255 in /opt/pw-browsers, PLAYWRIGHT_BROWSERS_PATH=/opt/pw-browsers.

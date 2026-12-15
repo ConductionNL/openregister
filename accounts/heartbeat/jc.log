@@ -139,3 +139,4 @@
 2026-12-15T23:17:53Z jc-5 end cov-newman-4 2 PRs shillinq#3978 #3979
 2026-12-15T23:31:33Z jc-2 end build-openregister nothing buildable (externally blocked)
 2026-12-15T23:31:10Z jc-7 end unit-lane-u11-complexity PR 16231 merged
+2026-12-15T23:50:27Z jc-2 end cov-pw-planninq planninq#1659 merged (+1 scenario)
