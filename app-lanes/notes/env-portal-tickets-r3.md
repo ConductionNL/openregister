@@ -60,3 +60,6 @@ portaliq#4535 (feature/fix-portal-tickets-r3, 893eae70): portal.blockLayout entr
 
 ## Gepland onderhoud (cb-8, 2026-12-15T08:26:21Z)
 - portaliq#4607 (stacked on #4605): nlOwnMaintenance widget + note widget list; mijn-commonground 'Storingen en onderhoud' now has both live lines. Left: measured 'Eerste antwoord' (Reactietijden deze maand, needs a pipelinq per-client monthly first-response figure), Hoort bij (environment + contract relation on the ticket), Volgers, render.
+
+## Eerste antwoord source (cb-7, 2026-12-15T08:34:18Z)
+- pipelinq#5262: ticket.firstResponseAt written once by TicketFirstResponseListener (deferred, ObjectCreatedEvent of an outbound portal interaction with parentTicket). Next: add 'firstResponseAt' to clientRequests fields (it holds no actor) and a month figure in portaliq: portaliq#4606's blockNotes counts count rows; a 'first answer within the agreed term' or average needs a counts option over a duration (occurredAt -> firstResponseAt), e.g. counts.{name}.where on a derived boolean, or a pipelinq-side 'answeredWithin' value. Also: mark the SLA firstResponse target met from the same moment (SlaObjectUpdatedListener leaves it to the app). Left otherwise: Hoort bij, Volgers, render.
