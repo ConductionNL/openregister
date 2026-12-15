@@ -241,3 +241,4 @@
 2026-12-15T13:48:19Z ag-5 start
 2026-12-15T13:48:55Z ag-5 end cov-pw-hermiq no stack possible (env lacks /opt/nextcloud-34, nextcloud download host blocked)
 2026-12-15T13:55:06Z ag-6 start
+2026-12-15T13:55:39Z ag-6 idle: all lanes waiting/done; cov lanes blocked (no NC stack /opt/nextcloud-34, no pcov, download.nextcloud.com 403)
