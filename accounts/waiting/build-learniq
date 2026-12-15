@@ -1,1 +1,1 @@
-2026-12-15T09:35:02Z only open change publish-and-sign-as-object-actions, only task 5.2 left: removal of the two deprecated routes waits one release after the deprecation (deprecation headers shipped 5 Dec; no learniq release cut since)
+2026-12-15T17:21:10Z ag-8 recheck: no stable learniq release yet (latest v0.4.0-dev.20261215110113), only 5.2 route removal left

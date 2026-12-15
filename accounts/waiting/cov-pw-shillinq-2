@@ -1,0 +1,1 @@
+2026-12-15T14:48:39Z ag-5 blocked: no /opt/nextcloud-34 in this sandbox and download.nextcloud.com is refused by the agent proxy (403), so no Nextcloud stack can be built; needs the host allowed or the setup script (ENV-INSTALL.sh) run

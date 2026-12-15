@@ -1,1 +1,1 @@
-2026-12-14T03:16:51Z cx-8 skipped: landing refused in pool sessions, waiting renewed
+2026-12-15T16:23:57Z cb-8 not run: same blocker (auto mode refuses landing; land.sh targets main, branch model says feature/refactoring)

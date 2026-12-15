@@ -1,1 +1,1 @@
-2026-12-15T13:25:27Z cc-8 CHECK: portaliq main d4ec8f19, nothing new on the objects API path since 3ad2777 (keepiq-event listeners call_user_func, middleware docblock, one service alias, CMS/site json, register json no duplicate keys)
+2026-12-15T17:21:35Z ag-8 CHECK: portaliq main unchanged at d4ec8f19; nothing new

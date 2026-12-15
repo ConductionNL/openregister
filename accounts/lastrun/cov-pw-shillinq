@@ -1,1 +1,1 @@
-2026-12-15T01:50:11Z cb-2 no scenario covered: sepa/dunning scenarios have no UI or are unimplemented (see app-lanes/log/cov-pw-shillinq.md)
+2026-12-15T14:56:09Z ag-6 no Nextcloud stack possible: /opt/nextcloud-34 missing in this environment and download.nextcloud.com blocked by the agent proxy (403); nothing built

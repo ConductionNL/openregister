@@ -1,1 +1,1 @@
-2026-12-15T12:52:37Z cc-7 not started: picker (feature/refactoring) offers MagicMapper, MagicSearchHandler, ObjectsController, SchemaMapper, FileService, RenderObject; each needs a full run, too big for the 10 min left
+2026-12-15T15:56:42Z cb-8 round 2 no PR: listSearchPredicate/applyChildCounts only narrow 4->3 (no band gain); next real targets need new 2-param objects (see 15:55Z queue line). Round 1: #16047 merged

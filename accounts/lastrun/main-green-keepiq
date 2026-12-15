@@ -1,1 +1,1 @@
-2026-12-15T12:27:38Z ag-2 no new fix; waits on merges of #2243-#2255 and queued main run
+2026-12-15T16:44:37Z cc-8 recheck: keepiq#2259 still open (rechecked cc-8): no failing checks on its head, blocked only by the merge rule

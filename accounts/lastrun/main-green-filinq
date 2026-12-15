@@ -1,1 +1,1 @@
-2026-12-15T13:32:32Z ag-8 gate-106 rename scoped, waits on #2876-#2878 landing; #2879 covers format
+2026-12-15T17:41:30Z ag-3 rechecked: no new main run since 12:45Z, open fix PRs unmerged, remaining reds are design calls (phpmd 97, gate-106, gate-57)

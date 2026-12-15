@@ -1,1 +1,1 @@
-2026-12-15T12:47:31Z cb-8 recheck: portaliq#4606/#4610 + pipelinq#5265 merged; only pipelinq#5266 (mergeable) and the render are left
+2026-12-15T15:15:05Z cb-7 finished: pipelinq#5266 merged 12:48Z; every PR of the lane is on main (portaliq #4535 #4541 #4548 #4550 #4575 #4580 #4583 #4586 #4590 #4593 #4594-6 #4605-8 #4610 #4612 #4613; pipelinq #5243 #5245 #5255 #5257 #5259 #5262 #5264-6); only the laptop render remains (coordinator's, per the lane prompt)

@@ -1,1 +1,1 @@
-2026-12-15T09:03:15Z cb-5 openregister#fix tests merged into feature/test-coverage: SetupStatusReaderTest (4 failures->0) and AppEventWebhookListenerPortTest (mutation-checked); remaining Controller/Repair/Db errors are Doctrine Connection::getDatabasePlatform undefined in this sandbox's unit bootstrap (noted, not fixed)
+2026-12-15T17:42:18Z ag-2 cov-unit-openregister: no known reds left in Controller/Db/Repair/Files/ObjectSource/Dbal/Event/Search/Kernel/Command; next is pcov 0% files

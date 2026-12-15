@@ -120,3 +120,14 @@ First PR suggestion: introduce the interfaces + extends, retype only the single-
 ## 2026-12-15T10:40:29Z cb-7
 - Opened openregister#16001 from ag-8's cloud/thin-iface-destruction-log (f9220c6f), unchanged: ComponentDependencyRulesTest gives the same single failure as main a1c27bc4 (testNoComponentEdgeBeyondTheBaseline, edges in ExampleSetAdminBusy/RecordCategoryWrite), testPhpReaderAgreesWithTheScript passes; modularity_check --check output identical to main. No edge regeneration needed.
 - Next: the slices proposed above (AuditEventRecorderInterface for the recordObjectEvent callers first; check the six existing Core ports before adding a new one).
+
+## 2026-12-15T13:47:38Z ag-7
+- openregister#16022 merged into feature/refactoring (695a2938): FlowRunProgressWindowInterface (FlowProgressSources retyped + bound), FlowRunActiveRunsInterface, FlowRunSubjectHistoryInterface. Also added component-map rows for Command/ExampleSetAdminBusy (Configuration) and Controller/ArchivalClassificationController (Compliance), which the base lacked, so scripts/component-patterns.py writes again: ComponentDefinitionTest base 3 failures -> OK.
+- openregister#16024 merged (452cbc80): FlowRunLookupInterface + FlowRunWriterInterface, both bound; FlowRunGuard/FlowRunAdvancer -> writer, FlowRunSignalService/FlowTaskBridge -> lookup. FlowRunMapperInterface 34 -> 18 code lines.
+- Trap: scripts/component-deps.py and modularity_check.py read only git-TRACKED files, so testPhpReaderAgreesWithTheScript fails and the modularity check looks clean until the new interface files are committed. Commit first, then run them.
+- New role files must get rows in scripts/component-map.csv and a run of python3 scripts/component-patterns.py (do not hand-edit the yaml).
+- ComponentDependencyRulesTest on feature/refactoring now fails only on the 3 RecordCategoryWrite edges (Compliance -> Core), not from this lane.
+- NEXT: FlowRunListingInterface (LIGHT_COLUMNS, findAllRuns, outcomeOf, countRunsForFlow) leaves FlowRunMapperInterface an empty extends list; then the next wide interface, largest first.
+- 2026-12-15T14:34:08Z cb-8: #16030 #16031 #16032 merged into feature/refactoring (FlowRun listing role; SchemaMapperInterface ten roles).
+- 2026-12-15T14:51:18Z cb-8: #16034 merged (SettingsServiceInterface eight roles); FileServiceInterface split in verification.
+- 2026-12-15T15:04:41Z cb-8: #16042 merged (FileServiceInterface four roles). Run total: 5 merged PRs. Lease released.

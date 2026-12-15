@@ -1,1 +1,1 @@
-2026-12-15T13:25:27Z cc-8 CHECK: stackiq main 7af42ec5, since 010965b #[Override] attributes and a match() refactor in ModuleComponentListener (same early-return); nothing to fix
+2026-12-15T17:21:35Z ag-8 CHECK: stackiq main unchanged at 7af42ec5; nothing new

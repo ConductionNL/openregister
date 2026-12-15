@@ -123,3 +123,6 @@
 - 2026-12-13T15:39:42Z live-d1 (pool cx-2) scope re-checked after cc-7/cx-8: nothing left that a stack can do; opencatalogi publications-work-with-tilburg-woo-ui 1.1 needs a person (BLOCKED-EXTERNAL). No PR. Lease released. [skip ci]
 - 2026-12-13T19:56:39Z decidiq#3011 MERGED (coordinator); drop its MERGE PLEASE. Owner-bypass tally item stays FREE. [skip ci]
 - 2026-12-13T21:41:12Z live-d1 (cloud :40 routine trig_01BGs2K2VFQ6N36MC3NR36of) HALTED per LANES.md HALT 13 Dec; no WORKER=, no leases held by this run, no unpushed work, no new work started. [skip ci]
+- 2026-12-15T15:21:57Z live-d1 (pool cb-8): nothing free (scope unchanged since cc-7 13:17Z; issue batches unchanged per ovf-d1 15:17Z). No PR. No leases held.
+2026-12-15T17:20:40Z - live-d1 (pool ag-1): nothing free (scope unchanged since cb-8 15:21Z). No PR. No leases held.
+- 2026-12-15T17:48:35Z live-d1 (pool ag-5): nothing free (scope unchanged since cb-8 15:21Z). No PR. No leases held.

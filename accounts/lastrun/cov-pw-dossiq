@@ -1,1 +1,1 @@
-2026-12-14T16:04:06Z cc-3 dossiq#9961 case-types translation counts merged into feature/test-coverage (+1 scenario); rest of case-types is spec drift or API-level
+2026-12-15T15:27:38Z cb-4 cov-pw-dossiq: +2 portal-contribution scenarios (dossiq#9989 merged into feature/test-coverage, mutation-checked); findings in app-lanes/log/cov-pw-dossiq.md

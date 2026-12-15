@@ -1,1 +1,1 @@
-2026-12-15T13:23:17Z waits on merge of stackiq#2763 (phpmd 113->72) plus #2733 #2739 #2747-#2753; phpmd left: CouplingBetweenObjects 26, ExcessiveClassComplexity 15, TooManyMethods 9, StaticAccess 7, complexity/length (structural refactors)
+2026-12-15T15:35:15Z waits on merge of stackiq#2763-#2769 plus #2733 #2739 #2747-#2753; after #2763: gate-16 @spec on its 6 files' methods, phpmd StaticAccess MaintenanceRecipientService::referenceId (AttestationService); structural phpmd; hydra gates 101/106/122/25/26/46/54/55/61 not started

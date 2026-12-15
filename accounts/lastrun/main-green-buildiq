@@ -1,1 +1,1 @@
-2026-12-15T11:29:37Z ag-8 recheck: #2454-#2459 merged, #2444-#2449 open, main run queued; nothing new to fix
+2026-12-15T17:39:48Z cb-2 recheck: no new main run since 10:19Z (4e763bda failure); PRs 2444,2446-2449 still open/blocked; #2458 (phpmd) dirty, 10 behind main and likely superseded by merged #2457; nothing new to fix

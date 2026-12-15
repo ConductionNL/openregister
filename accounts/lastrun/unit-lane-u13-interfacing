@@ -1,1 +1,1 @@
-2026-12-14T07:50:06Z cb-8 paused: 106 unit PRs open (throttle >= 40 for U06-U15)
+2026-12-15T17:41:11Z ag-8 PR 16075 merged to feature/refactoring: renderEntities (7 params) removed via RenderSelection::fromQuery
