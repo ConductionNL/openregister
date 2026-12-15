@@ -1550,13 +1550,8 @@ class TransitionEngine implements LifecycleTransitionInterface, LifecycleActions
 	 * @return list<array<string, mixed>>|null The locked moves, or null.
 	 */
 	private function lockedCandidates(ObjectEntity $object, array $at): ?array {
-		// `any` keeps a terminal state on the ordered graph.
-		if ($at['final'] === true && $at['allowed'] === 'any') {
-			return null;
-		}
-
 		if ($at['final'] === true) {
-			return $this->reopenCandidates(object: $object, at: $at);
+			return $this->terminalCandidates(object: $object, at: $at);
 		}
 
 		if ($this->graphMoves->frozen(graph: $at['graph'], data: $at['data']) === true) {
@@ -1565,6 +1560,23 @@ class TransitionEngine implements LifecycleTransitionInterface, LifecycleActions
 
 		return null;
 	}//end lockedCandidates()
+
+	/**
+	 * The only moves a terminal state offers: its reopen, or null when `allowedMoves` is `any`.
+	 *
+	 * @param ObjectEntity         $object The transitioning object.
+	 * @param array<string, mixed> $at     See candidatesAt().
+	 *
+	 * @return list<array<string, mixed>>|null The reopen moves, or null.
+	 */
+	private function terminalCandidates(ObjectEntity $object, array $at): ?array {
+		// `any` keeps a terminal state on the ordered graph.
+		if ($at['allowed'] === 'any') {
+			return null;
+		}
+
+		return $this->reopenCandidates(object: $object, at: $at);
+	}//end terminalCandidates()
 
 	/**
 	 * The moves offered next to the ordered ones: a final state's reopen, else the side moves.
