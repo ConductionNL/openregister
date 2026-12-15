@@ -4828,6 +4828,8 @@ deptrac:
         - type: directory
           value: 'lib/Controller/Support/EdepotSettingsDomain[.]php$'
         - type: directory
+          value: 'lib/Controller/Support/ExampleSetStepRuns[.]php$'
+        - type: directory
           value: 'lib/Controller/Support/ExportKeysAccessServices[.]php$'
         - type: directory
           value: 'lib/Controller/Support/ExportKeysServices[.]php$'

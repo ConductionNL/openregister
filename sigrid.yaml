@@ -2432,6 +2432,7 @@ components:
       - ".*/lib/Controller/Support/ConnectionReporting[.]php"
       - ".*/lib/Controller/Support/EdepotSettingsControllerServices[.]php"
       - ".*/lib/Controller/Support/EdepotSettingsDomain[.]php"
+      - ".*/lib/Controller/Support/ExampleSetStepRuns[.]php"
       - ".*/lib/Controller/Support/ExportKeysAccessServices[.]php"
       - ".*/lib/Controller/Support/ExportKeysServices[.]php"
       - ".*/lib/Controller/Support/ExportProfilesControllerServices[.]php"
