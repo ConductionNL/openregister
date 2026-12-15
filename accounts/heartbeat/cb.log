@@ -951,3 +951,4 @@
 2026-12-15T02:46:41Z cb-3 idle (priority 10-25 lanes empty/waiting; 50-band needs full Nextcloud stack, other repos not attached)
 2026-12-15T02:43:22Z cb-8 end main-green-planninq 2 PRs MERGE PLEASE (#1643 #1644)
 2026-12-15T02:48:06Z cb-8 end merge-b launchpad#4370 #4380 #4381 VERIFIED after main merge
+2026-12-15T02:49:34Z cb-8 end main-green-integriq PHPUnit root cause NOTE (viewColumns on NC DBAL), no PR
