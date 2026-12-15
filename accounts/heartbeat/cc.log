@@ -1472,3 +1472,4 @@
 2026-12-15T20:07:05Z cc-4 end cov-pw-shillinq-2 shillinq#3958 merged, 5 tests
 2026-12-15T20:09:45Z cc-6 start
 2026-12-15T20:12:34Z cc-3 end cov-pw-pipelinq-3 1 scenario, pipelinq#5281 merged
+2026-12-15T20:15:15Z cc-5 end cov-pw-shillinq no PR: compares-periods already covered; from-list-to-detail blocked by app gap (detail page lacks declarations/lines tables)
