@@ -1,1 +1,1 @@
-2026-12-15T10:13:49Z cc-4 dossiq#9986 (CM-04g search, duplicates an existing spec: measure json is stale for case-management CM-04) and #9987 (task description edit, mutation-checked) merged into feature/test-coverage. Stack notes: seed with ci-seed.sh on :8095, NEXTCLOUD_ROOT=~/nextcloud, browsers dir symlink 1243->1255. Next: task-management delete-a-task, case-types CT-*
+2026-12-15T19:11:18Z cc-2 dossiq stack up, no spec landed; findings in app-lanes/log/cov-pw-dossiq-3.md (my-work per-person spec next)
