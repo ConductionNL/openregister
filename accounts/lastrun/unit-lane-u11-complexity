@@ -1,1 +1,1 @@
-2026-12-15T21:56:36Z cc-8 PR 16180 merged to feature/refactoring: OrganisationService, KvkMockRegister, GraphQLRequestGuard 7->0 units above McCabe 5
+2026-12-15T23:49:26Z cb-7 PR 16244 merged to feature/refactoring: UrlFileFetcher 30, RegisterQualifiedNames 30 -> 0 lines above McCabe 5 (FlowStepFailure::of left: 4 params, needs a parameter object first)

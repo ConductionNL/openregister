@@ -1,1 +1,1 @@
-2026-12-15T22:46:49Z cb-2 openregister#16197 merged: archival-workflow-depth (50 req/83 asserts, mutation red on archivist guard)
+2026-12-15T23:54:31Z cb-2 pool: cov-newman-1 hardening lifecycle #16242 + deleted depth #16245 merged; journey-runs generator saved, PR/merge blocked by sandbox classifier

@@ -1,1 +1,1 @@
-2026-12-15T21:25:23Z cb-6 filinq#2896,#2897 merged into feature/test-coverage: 2 scenarios (signing cancel, consent legacy fallback), mutation-checked; short run
+2026-12-15T23:22:55Z cc-6 filinq: signing-request-status-detail.spec.ts (1 scenario, document-signing#view-signing-request-status) merged into feature/test-coverage, mutation-checked; stack setup used most of the run (NC34 sqlite + openregister + filinq built; playwright needs CI=true and a 1255->1243 browser symlink dir)

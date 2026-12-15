@@ -1,1 +1,1 @@
-2026-12-15T21:37:42Z cb-8 PR 16169 merged to feature/refactoring: MagicSearchHandler sort-expression/list-search helpers 3+ params 27 -> 24 units; ctor (14 params, 64 test constructions) still the big one
+2026-12-15T23:25:15Z jc-7 PR 16222 merged to feature/refactoring: applyAccessControlToQuery 6 -> 3 params
