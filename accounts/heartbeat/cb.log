@@ -905,3 +905,4 @@
 2026-12-15T01:06:58Z cb-6 start
 2026-12-15T01:14:19Z cb-7 start
 2026-12-15T01:15:01Z cb-7 end coordinator nothing to decide; HEALTH -fix-hex-fade
+2026-12-15T01:19:47Z cb-7 end merge-a re-VERIFIED integriq#4854 #4847
