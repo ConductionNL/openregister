@@ -1,1 +1,1 @@
-2026-12-15T21:50:54Z cb-8 PR 16176 merged to feature/refactoring: MagicMapper::unionPageInFull McCabe 14 -> 2 via UnionPageLayout; picker's first files (ExportService, TransitionEngine, ImportHandler) have no unit above McCabe 5 any more (baseline stale)
+2026-12-15T23:43:40Z cc-8 PR 16241 merged to feature/refactoring: MagicMapper getSimpleFacets/findAcross/primeTableExistence/findThroughObjectIndex and ODataService entitySet/nextLink/entityType/entity split; php complexity >10 0.04% -> 0.00%
