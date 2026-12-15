@@ -22,10 +22,9 @@ declare(strict_types=1);
 
 namespace OCA\OpenRegister\Service\Handoff;
 
-use OCA\OpenRegister\Db\Schema;
 use OCA\OpenRegister\Exception\HandoffException;
 use OCA\OpenRegister\Exception\NotAuthorizedException;
-use OCA\OpenRegister\Kernel\Contracts\Integrations\ObjectHandoffInterface;
+use OCA\OpenRegister\Kernel\Contracts\Integrations\LifecycleHandoffsInterface;
 use OCA\OpenRegister\Kernel\Contracts\Integrations\ParkedHandoffDrainInterface;
 
 /**
@@ -36,7 +35,7 @@ use OCA\OpenRegister\Kernel\Contracts\Integrations\ParkedHandoffDrainInterface;
  * one handoff is the Kernel port it extends, widened here by the queue-drain
  * arguments.
  */
-interface HandoffServiceInterface extends ObjectHandoffInterface, ParkedHandoffDrainInterface {
+interface HandoffServiceInterface extends LifecycleHandoffsInterface, ParkedHandoffDrainInterface {
 
 	/**
 	 * Report, per declared handoff on the object's schema, whether it can run.
@@ -94,15 +93,4 @@ interface HandoffServiceInterface extends ObjectHandoffInterface, ParkedHandoffD
 	 * @spec openspec/specs/semantic-object-handoff/spec.md#requirement-an-unattended-handoff-runs-as-the-app-that-declared-it
 	 */
 	public function executeAsApp(string $appId, string $register, string $schema, string $id, string $handoffId): array;
-
-	/**
-	 * All `x-openregister-handoff` entries declared on a schema.
-	 *
-	 * @param Schema $schema The source schema.
-	 *
-	 * @return array<int, array<string, mixed>> The declared entries (empty when none).
-	 *
-	 * @spec openspec/specs/semantic-object-handoff/spec.md
-	 */
-	public function declaredHandoffs(Schema $schema): array;
 }//end interface
