@@ -1,2 +1,0 @@
-2026-12-15T10:42:07Z cb-8 recheck: nextcloud-vue #3581 and #3578 merged on development (10:20Z) but no -dev tag carries them yet (latest v2.312.0-dev.131, 14 Dec 16:19Z); waits on the next -dev release
-2026-12-15T10:41:15Z cb-7 recheck: nextcloud-vue #3581 and #3578 merged on development 10:20Z (168e4677, 2cc88b26) but the newest -dev release is 2.312.0-dev.131 (14 Dec 17:39Z, before them); waits on the next -dev release, then OR 5b as before
