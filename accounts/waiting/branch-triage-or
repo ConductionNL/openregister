@@ -1,1 +1,1 @@
-2026-12-15T13:03:05Z branch deletes denied by auto-mode classifier; 35 verified-merged candidates listed in app-lanes/log/branch-triage-or.md; needs Ruben to delete or allow
+2026-12-15T15:11:20Z deletion of remote branches refused in the sandbox (403 / classifier); the 103 delete candidates sit in accounts/triage/DELETE-PENDING.txt for a session that may delete; porting needs live verification
