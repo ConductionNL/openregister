@@ -1,1 +1,1 @@
-2026-12-15T13:48:55Z ag-5 no-stack: /opt/nextcloud-34 missing and download.nextcloud.com blocked by proxy (403); no Nextcloud possible in this env
+2026-12-15T19:10:07Z cc-4 hermiq#2427 merged into feature/test-coverage: 5 skills-catalog authoring-form scenarios (skill-authoring-form.spec.ts), 2x green, 3 bundle mutations red. NEXT: skills-catalog save-as-skill modal prefill (Chat.vue), edit-then-accept in skill-self-improvement. Edit reachable by right-click row menu; stack notes as earlier (HERMIQ_E2E_ALLOW_SHARED_INSTANCE, 1259->1243 symlinks).
