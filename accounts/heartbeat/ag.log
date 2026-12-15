@@ -168,3 +168,4 @@
 2026-12-15T11:27:40Z ag-7 end main-green-humaniq humaniq#1565 MERGE PLEASE
 2026-12-15T11:27:59Z ag-2 end cov-newman-2 blocked: no NC34 in env, download.nextcloud.com 403
 2026-12-15T11:27:53Z ag-7 start main-green-opencatalogi
+2026-12-15T11:29:03Z ag-8 end env-green-thematiq-quality PR thematiq#3440 MERGE PLEASE
