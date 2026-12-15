@@ -1,1 +1,1 @@
-2026-12-15T06:59:05Z cc-4 dossiq#9981 (test-only IUser mock stubs, MERGE PLEASE, not run locally); remaining: ApplicationTest x2, CaseTypeRightsEnforcedAccessTest x13 (sibling openregister vendor), RoleActsTest, StubApiDriftTest, Newman, e2e
+2026-12-15T07:01:00Z cb-5 dossiq#9982 (Newman 'today' compared in Europe/Amsterdam, 17 spots in dossiq-api-flows; MERGE PLEASE, not run locally); open dossiq PRs 9976-9981 still need merging; other remaining reds as in cc-4 line
