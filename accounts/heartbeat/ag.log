@@ -372,3 +372,4 @@
 2026-12-15T18:22:17Z ag-7 end env-green-thematiq-phpunit thematiq#3467 MERGE PLEASE, waiting on main run
 2026-12-15T18:22:48Z ag-7 end main-green-versioniq waiting on merges + queued main run
 2026-12-15T18:27:09Z ag-2 start
+2026-12-15T18:27:36Z ag-2 idle (only 50-band coverage lanes free; all need /opt/nextcloud-34, absent, download.nextcloud.com 403 in ag env)
