@@ -1386,3 +1386,4 @@
 2026-12-15T17:33:09Z cb-1 idle: only waiting lanes left (main-green-planninq #1652, env-portal-overview-r4 #4618/#5269 unmerged); 10-band lanes report nothing free
 2026-12-15T17:38:57Z cb-2 start
 2026-12-15T17:39:48Z cb-2 end main-green-buildiq recheck, nothing to fix (PRs await merge; #2458 dirty/likely superseded)
+2026-12-15T17:39:59Z cb-2 end (main-green lanes both waiting on merges; nothing else free for sonnet this pass)
