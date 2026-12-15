@@ -389,7 +389,7 @@ class OrganisationController extends Controller {
 	 *     requests: int|null, users: null, groups: null},
 	 *     usage: array{storage: null, bandwidth: null, requests: null,
 	 *     users: int<0, max>, groups: int<0, max>}, authorization: array,
-	 *     created: null|string, updated: null|string}|null}, array<never, never>>
+	 *     created: null|string, updated: null|string}|null}, array{}>
 	 *
 	 * @spec openspec/specs/tenant-lifecycle/spec.md
 	 */
@@ -442,7 +442,7 @@ class OrganisationController extends Controller {
 	 *     requests: int|null, users: null, groups: null},
 	 *     usage: array{storage: null, bandwidth: null, requests: null,
 	 *     users: int<0, max>, groups: int<0, max>}, authorization: array,
-	 *     created: null|string, updated: null|string}|null}, array<never, never>>
+	 *     created: null|string, updated: null|string}|null}, array{}>
 	 *
 	 * @spec openspec/specs/tenant-lifecycle/spec.md
 	 */
@@ -481,7 +481,7 @@ class OrganisationController extends Controller {
 	 *     requests: int|null, users: null, groups: null},
 	 *     usage: array{storage: null, bandwidth: null, requests: null,
 	 *     users: int<0, max>, groups: int<0, max>}, authorization: array,
-	 *     created: null|string, updated: null|string}}, array<never, never>>
+	 *     created: null|string, updated: null|string}}, array{}>
 	 *
 	 * @spec openspec/specs/tenant-lifecycle/spec.md
 	 */
@@ -755,7 +755,7 @@ class OrganisationController extends Controller {
 	 *     requests: int|null, users: null, groups: null},
 	 *     usage: array{storage: int|null, bandwidth: null, requests: int|null,
 	 *     users: int<0, max>, groups: int<0, max>}, authorization: array,
-	 *     created: null|string, updated: null|string}}, array<never, never>>
+	 *     created: null|string, updated: null|string}}, array{}>
 	 *
 	 * @spec openspec/specs/tenant-lifecycle/spec.md
 	 */
@@ -903,7 +903,7 @@ class OrganisationController extends Controller {
 	 *     users: int<0, max>, groups: int<0, max>}, authorization: array,
 	 *     created: null|string, updated: null|string}>,
 	 *     limit?: int<1, 100>, offset?: int<0, max>, count?: int<0, max>},
-	 *     array<never, never>>
+	 *     array{}>
 	 *
 	 * @spec openspec/specs/tenant-lifecycle/spec.md
 	 */
@@ -972,7 +972,7 @@ class OrganisationController extends Controller {
 	 *
 	 * @psalm-return JSONResponse<200|500,
 	 *     array{error?: 'Failed to clear cache', message?: 'Cache cleared successfully'},
-	 *     array<never, never>>
+	 *     array{}>
 	 *
 	 * @spec openspec/specs/tenant-lifecycle/spec.md
 	 */
@@ -999,7 +999,7 @@ class OrganisationController extends Controller {
 	 *
 	 * @psalm-return JSONResponse<200|500,
 	 *     array{error?: 'Failed to retrieve statistics', statistics?: array{total: int}},
-	 *     array<never, never>>
+	 *     array{}>
 	 *
 	 * @spec openspec/specs/tenant-lifecycle/spec.md
 	 */
@@ -1288,7 +1288,7 @@ class OrganisationController extends Controller {
 	 *
 	 * @return JSONResponse|null Error response if validation fails, null if successful.
 	 *
-	 * @psalm-return JSONResponse<400|403, array{error: string}, array<never, never>>|null
+	 * @psalm-return JSONResponse<400|403, array{error: string}, array{}>|null
 	 *
 	 * @spec openspec/specs/tenant-lifecycle/spec.md
 	 */

@@ -510,7 +510,7 @@ class ChatController extends Controller implements ChatFamilyControllerInterface
 	 *     messages?: list<array{content: null|string, conversationId: int|null,
 	 *     created: null|string, id: int, role: null|string, sources: array|null,
 	 *     uuid: null|string}>, total?: int, conversationId?: int},
-	 *     array<never, never>>
+	 *     array{}>
 	 *
 	 * @spec openspec/specs/chat-ai/spec.md
 	 */
@@ -598,7 +598,7 @@ class ChatController extends Controller implements ChatFamilyControllerInterface
 	 * @psalm-return JSONResponse<200|400|403|500,
 	 *     array{error?: 'Access denied'|'Failed to clear conversation'|
 	 *     'Missing conversationId', message: string, conversationId?: int},
-	 *     array<never, never>>
+	 *     array{}>
 	 *
 	 * @spec openspec/specs/chat-ai/spec.md
 	 */
@@ -865,7 +865,7 @@ class ChatController extends Controller implements ChatFamilyControllerInterface
 	 * @psalm-return JSONResponse<200|500,
 	 *     array{error?: 'Failed to get chat statistics', message?: string,
 	 *     total_agents?: int, total_conversations?: int, total_messages?: int},
-	 *     array<never, never>>
+	 *     array{}>
 	 *
 	 * @spec openspec/specs/chat-ai/spec.md
 	 */

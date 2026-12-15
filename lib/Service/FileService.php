@@ -1790,7 +1790,7 @@ class FileService implements FileServiceInterface, FileHandlerSupportInterface, 
 	 *
 	 * @phpstan-return \OCP\AppFramework\Http\StreamResponse
 	 *
-	 * @psalm-return \OCP\AppFramework\Http\StreamResponse<200, array<never, never>>
+	 * @psalm-return \OCP\AppFramework\Http\StreamResponse<200, array{}>
 	 *
 	 * @spec openspec/specs/file-actions/spec.md
 	 */

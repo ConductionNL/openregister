@@ -370,7 +370,7 @@ class SchemasController extends Controller implements EnvelopedDefinitionControl
 	 * @return Response JSON response with array of schemas (a cached plain list is not a JSONResponse)
 	 *
 	 * @psalm-return JSONResponse<200,
-	 *     array{results: list<array<string, mixed>>}, array<never, never>>
+	 *     array{results: list<array<string, mixed>>}, array{}>
 	 *
 	 * Each result is deliberately `array<string, mixed>` and not a spelled-out
 	 * shape. The previous annotation restated Schema::jsonSerialize() field by
@@ -1441,9 +1441,9 @@ class SchemasController extends Controller implements EnvelopedDefinitionControl
 	 * @return JSONResponse JSON response with created schema or error
 	 *
 	 * @psalm-return JSONResponse<201, Schema,
-	 *     array<never, never>>|JSONResponse<400|403|409|500, array{error: string},
-	 *     array<never, never>>|JSONResponse<422, array{error: string,
-	 *     errors: array<int, array{code: string, message: string}>}, array<never, never>>
+	 *     array{}>|JSONResponse<400|403|409|500, array{error: string},
+	 *     array{}>|JSONResponse<422, array{error: string,
+	 *     errors: array<int, array{code: string, message: string}>}, array{}>
 	 *
 	 * @spec openspec/changes/retrofit-2026-05-25-bw2-ctrl-2/tasks.md#task-7
 	 * @spec openspec/specs/json-ld-output/spec.md
@@ -1947,10 +1947,10 @@ class SchemasController extends Controller implements EnvelopedDefinitionControl
 	 * @return JSONResponse JSON response with updated schema or error
 	 *
 	 * @psalm-return JSONResponse<200, Schema,
-	 *     array<never, never>>|JSONResponse<200, array<string, mixed>,
-	 *     array<never, never>>|JSONResponse<400|403|404|409|500, array{error: string},
-	 *     array<never, never>>|JSONResponse<422, array{error: string,
-	 *     errors: array<int, array{code: string, message: string}>}, array<never, never>>
+	 *     array{}>|JSONResponse<200, array<string, mixed>,
+	 *     array{}>|JSONResponse<400|403|404|409|500, array{error: string},
+	 *     array{}>|JSONResponse<422, array{error: string,
+	 *     errors: array<int, array{code: string, message: string}>}, array{}>
 	 *
 	 * @spec openspec/changes/retrofit-2026-05-25-bw2-ctrl-2/tasks.md#task-7
 	 * @spec openspec/specs/runtime-schema-api/spec.md#requirement-req-sdraft-001-a-schema-edit-can-be-held-as-a-draft-until-it-is-published
@@ -2068,10 +2068,10 @@ class SchemasController extends Controller implements EnvelopedDefinitionControl
 	 * @return JSONResponse JSON response with updated schema or error
 	 *
 	 * @psalm-return JSONResponse<200, Schema,
-	 *     array<never, never>>|JSONResponse<200, array<string, mixed>,
-	 *     array<never, never>>|JSONResponse<400|403|404|409|500, array{error: string},
-	 *     array<never, never>>|JSONResponse<422, array{error: string,
-	 *     errors: array<int, array{code: string, message: string}>}, array<never, never>>
+	 *     array{}>|JSONResponse<200, array<string, mixed>,
+	 *     array{}>|JSONResponse<400|403|404|409|500, array{error: string},
+	 *     array{}>|JSONResponse<422, array{error: string,
+	 *     errors: array<int, array{code: string, message: string}>}, array{}>
 	 *
 	 * @spec openspec/specs/runtime-schema-api/spec.md#requirement-req-sdraft-001-a-schema-edit-can-be-held-as-a-draft-until-it-is-published
 	 */
@@ -2837,10 +2837,10 @@ class SchemasController extends Controller implements EnvelopedDefinitionControl
 	 * @no-admin-idor-exempt Pure delegation to update(), which performs the checkSchemaManagePermission() guard; this method has no body of its own.
 	 *
 	 * @psalm-return JSONResponse<200, Schema,
-	 *     array<never, never>>|JSONResponse<200, array<string, mixed>,
-	 *     array<never, never>>|JSONResponse<400|403|404|409|500, array{error: string},
-	 *     array<never, never>>|JSONResponse<422, array{error: string,
-	 *     errors: array<int, array{code: string, message: string}>}, array<never, never>>
+	 *     array{}>|JSONResponse<200, array<string, mixed>,
+	 *     array{}>|JSONResponse<400|403|404|409|500, array{error: string},
+	 *     array{}>|JSONResponse<422, array{error: string,
+	 *     errors: array<int, array{code: string, message: string}>}, array{}>
 	 *
 	 * @SuppressWarnings(PHPMD.ShortVariable) $id matches the {id} URL route parameter; renaming breaks route binding.
 	 *
@@ -3730,8 +3730,8 @@ class SchemasController extends Controller implements EnvelopedDefinitionControl
 	 * No per-user data, no IDOR vector.
 	 *
 	 * @psalm-return JSONResponse<200, Schema,
-	 *     array<never, never>>|JSONResponse<404,
-	 *     array{error: 'Schema not found'}, array<never, never>>
+	 *     array{}>|JSONResponse<404,
+	 *     array{error: 'Schema not found'}, array{}>
 	 *
 	 * @SuppressWarnings(PHPMD.ShortVariable) $id matches the {id} URL route parameter; renaming breaks route binding.
 	 *

@@ -164,7 +164,7 @@ class UploadService implements UploadServiceInterface {
 	 *
 	 * @psalm-return JSONResponse<400,
 	 *     array{error: 'Missing one of these keys in your POST body: file, url or json.'},
-	 *     array<never, never>>|null
+	 *     array{}>|null
 	 */
 	private function validateUploadSource(array $data): ?JSONResponse {
 		$allowedKeys = ['file', 'url', 'json'];

@@ -119,7 +119,7 @@ class FileSearchController extends Controller {
 	 *     array{success: bool, message?: string, query?: string,
 	 *     total?: int<0, max>, results?: array<int, array<string, mixed>>,
 	 *     search_type?: 'semantic'},
-	 *     array<never, never>>
+	 *     array{}>
 	 *
 	 * @spec openspec/changes/archive/2026-10-05-hybrid-document-search/tasks.md#4.1
 	 * @spec openspec/changes/archive/2026-12-05-large-file-handling/tasks.md#task-1-3

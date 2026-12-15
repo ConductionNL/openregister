@@ -167,7 +167,7 @@ class ApiCallersController extends Controller {
 	 *
 	 * @return JSONResponse The caller record.
 	 *
-	 * @psalm-return JSONResponse<200|403|500, array<string, mixed>, array<never, never>>
+	 * @psalm-return JSONResponse<200|403|500, array<string, mixed>, array{}>
 	 *
 	 * @spec openspec/specs/api-surface-governance/spec.md#requirement-every-api-call-records-its-caller-and-a-caller-carries-a-limit-and-an-address-binding-req-avs-003
 	 *
@@ -245,7 +245,7 @@ class ApiCallersController extends Controller {
 	 *
 	 * @return JSONResponse The declaration, and any refusals it carries.
 	 *
-	 * @psalm-return JSONResponse<200|403, array<string, mixed>, array<never, never>>
+	 * @psalm-return JSONResponse<200|403, array<string, mixed>, array{}>
 	 *
 	 * @spec openspec/specs/openapi-generation/spec.md#requirement-two-contract-versions-are-served-at-once-with-a-declared-lifecycle-req-avs-005
 	 *
@@ -304,7 +304,7 @@ class ApiCallersController extends Controller {
 	 *
 	 * @return JSONResponse The stored declaration, or the refusal.
 	 *
-	 * @psalm-return JSONResponse<200|400|403|500, array<string, mixed>, array<never, never>>
+	 * @psalm-return JSONResponse<200|400|403|500, array<string, mixed>, array{}>
 	 *
 	 * @spec openspec/specs/openapi-generation/spec.md#requirement-two-contract-versions-are-served-at-once-with-a-declared-lifecycle-req-avs-005
 	 *
