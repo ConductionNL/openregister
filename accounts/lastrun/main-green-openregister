@@ -1,1 +1,1 @@
-2026-12-15T03:49:35Z cc-3 no new fix: main code-quality dispatch 49453528120 and push run 49371869959 still queued; versioniq lane skipped, repo not attached to this session
+2026-12-15T05:53:39Z cb-8 opened openregister#15982 #15983 #15984 #15985 #15986 (all MERGE PLEASE): fix every PHPUnit shard failure on main except the duplicate archival classification route + its 3 component edges (QUESTION queued)
