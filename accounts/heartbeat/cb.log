@@ -1235,4 +1235,8 @@
 2026-12-15T12:40:01Z cb-2 end main-green-decidiq no new PR (phpmd + Newman budget need decisions; see ci-baseline/decidiq.md)
 2026-12-15T12:45:23Z cb-7 end env-portal-overview-r4 portaliq#4616 + stackiq#2762 (merged); items 2-data and 4 left
 2026-12-15T12:45:59Z cb-3 start
+<<<<<<< HEAD
+2026-12-15T12:46:15Z cb-7 end merge-b VERIFIED portaliq#4615
+=======
 2026-12-15T12:46:13Z cb-8 end env-launchpad-cloud-r1 round 6 PRs launchpad#4407 nextcloud-vue#3586
+>>>>>>> 220340cb63f74b1e45379f31883a12f06a8c5b24
