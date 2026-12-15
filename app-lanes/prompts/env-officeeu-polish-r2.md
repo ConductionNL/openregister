@@ -18,5 +18,7 @@ MEASURED on the officeeu demo (workspace-demo main incl. #327, thematiq main 411
 3. Sign-in (css/token-overrides/officeeu.css): the focused 'Account name or email' field shows two outlines (the field's own border plus an outer focus border with a gap), the pattern Ruben banned. One even border, and a focus ring that follows the field's corners (as thematiq #3363 did for conduction-new). Also check the password field (it shows a thicker double edge at rest).
 4. Euro-Office spellcheck: documents open with 'English - United States' as the document language on Dutch documents. Set the document/spellcheck default to nl-NL for this demo (eurooffice connector or document server config in workspace-demo demos/officeeu or the shared infra), if Euro-Office supports it; otherwise say so.
 5. Remaining from #3408: ProductChip and the Sharing/Versions detail layout per the boards, now that #3422 gave the generic Files details slot.
+
+SKIP ITEM 3 (coordinator, 15 Dec): Ruben asked for a full Fable redesign of the Office EU sign-in (design-system branch design/officeeu-signin); a separate build lane follows that board. Do not touch the login CSS here.
 Repos: ConductionNL/thematiq (and workspace-demo for item 4), base main.
 Hand back: PR(s), MERGE PLEASE lines in COORDINATOR-QUEUE.md on ConductionNL/openregister branch sig-pipeline/state (fetch, merge FETCH_HEAD, push; retry). Say finished.
