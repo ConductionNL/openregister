@@ -213,7 +213,7 @@ use OCA\OpenRegister\Service\Object\WriteConstraintValidatorInterface;
 use OCA\OpenRegister\Service\Organisation\OrganisationEditAuditorInterface;
 use OCA\OpenRegister\Service\Organisation\OrganisationLifecycleAuditor;
 use OCA\OpenRegister\Service\Quality\QualityScorer;
-use OCA\OpenRegister\Service\Quality\QualityScorerInterface;
+use OCA\OpenRegister\Kernel\Contracts\Core\QualityScorerInterface;
 use OCA\OpenRegister\Service\Quality\QualityStatisticsService;
 use OCA\OpenRegister\Service\Quality\QualityStatisticsServiceInterface;
 use OCA\OpenRegister\Service\Quality\UniqueHintWarnings;
