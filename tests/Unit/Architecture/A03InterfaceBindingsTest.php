@@ -25,7 +25,12 @@ use OCA\OpenRegister\Db\DbRegistrar;
 use OCA\OpenRegister\Db\MagicMapper;
 use OCA\OpenRegister\Db\MagicMapper\MagicAccessPredicateInterface;
 use OCA\OpenRegister\Db\MagicMapper\MagicColumnDriftInterface;
-use OCA\OpenRegister\Db\MagicMapper\MagicCrossTableReaderInterface;
+use OCA\OpenRegister\Db\MagicMapper\MagicFolderLookupInterface;
+use OCA\OpenRegister\Db\MagicMapper\MagicIdentifierLookupInterface;
+use OCA\OpenRegister\Db\MagicMapper\MagicMultiTableSearchInterface;
+use OCA\OpenRegister\Db\MagicMapper\MagicTrashListingInterface;
+use OCA\OpenRegister\Db\MagicMapper\MagicTrashPageInterface;
+use OCA\OpenRegister\Db\MagicMapper\MagicUuidReaderInterface;
 use OCA\OpenRegister\Db\MagicMapper\MagicObjectDeletionInterface;
 use OCA\OpenRegister\Db\MagicMapper\MagicObjectFinderInterface;
 use OCA\OpenRegister\Db\MagicMapper\MagicObjectLockInterface;
@@ -64,7 +69,12 @@ final class A03InterfaceBindingsTest extends TestCase {
 	private const ROLES = [
 		MagicAccessPredicateInterface::class,
 		MagicColumnDriftInterface::class,
-		MagicCrossTableReaderInterface::class,
+		MagicFolderLookupInterface::class,
+		MagicIdentifierLookupInterface::class,
+		MagicMultiTableSearchInterface::class,
+		MagicTrashListingInterface::class,
+		MagicTrashPageInterface::class,
+		MagicUuidReaderInterface::class,
 		MagicObjectDeletionInterface::class,
 		MagicObjectFinderInterface::class,
 		MagicObjectLockInterface::class,
