@@ -1,1 +1,1 @@
-2026-12-15T11:55:06Z cb-4 gate-6 orphan-auth fixed in decidiq#3046 (MERGE PLEASE); gate-57 (createInState, signMailEntry test-only callers) and gates 7/16/51/55/61/122, phpmd, Newman, PHPUnit left
+2026-12-15T12:00:10Z cc-7 phpmd sized only (89 findings, 43 CouplingBetweenObjects; queue NOTE); gate-57, gates 7/16/51/55/61/122, Newman, PHPUnit still left as cb-4 listed
