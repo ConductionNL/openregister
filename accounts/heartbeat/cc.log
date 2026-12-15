@@ -1350,3 +1350,4 @@
 2026-12-15T15:29:21Z cc-7 end branch-triage-rest PRs launchpad#4411 #4413, thematiq#3449, dossiq#9990 (MERGE PLEASE); 15 branches marked superseded; thematiq list done; left: launchpad 3 perf, dossiq 5 (perf/leased/coverage WIP)
 2026-12-15T15:31:38Z cc-7 end main-green-planninq planninq#1652 combines the four interlocked main-green PRs; waits on its CI + merge
 2026-12-15T15:34:54Z cc-1 start
+2026-12-15T15:35:35Z cc-1 end main-green-buildiq waiting on merges
