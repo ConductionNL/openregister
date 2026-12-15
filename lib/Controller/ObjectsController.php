@@ -3757,9 +3757,7 @@ class ObjectsController extends Controller implements
 			$miss  = $e;
 		}
 
-		if ($found === null && $read->scoped === true) {
-			$found = $this->grantedOnThisRecord(show: $show, read: $read);
-		}
+		$found = $found ?? $this->scopedGrantFor(show: $show, read: $read);
 
 		// A miss stays the miss it was: thrown when the read threw, null when it answered null.
 		if ($found === null && $miss !== null) {
@@ -3768,6 +3766,26 @@ class ObjectsController extends Controller implements
 
 		return $found;
 	}//end foundForShow()
+
+	/**
+	 * The record a scoped read did not find but the caller holds a grant on, or null.
+	 *
+	 * Unscoped reads already saw every record, so only a scoped read looks further.
+	 *
+	 * @param ObjectShow        $show The object asked for.
+	 * @param ObjectReadOptions $read The caller's render options and scope.
+	 *
+	 * @return ObjectEntity|null The granted record, or null.
+	 *
+	 * @spec openspec/archive/retrofit-annotate-openregister-2026-04-23/tasks.md
+	 */
+	private function scopedGrantFor(ObjectShow $show, ObjectReadOptions $read): ?ObjectEntity {
+		if ($read->scoped !== true) {
+			return null;
+		}
+
+		return $this->grantedOnThisRecord(show: $show, read: $read);
+	}//end scopedGrantFor()
 
 	/**
 	 * The object, when a grant that holds for this one record lets the caller read it.
@@ -4822,15 +4840,27 @@ class ObjectsController extends Controller implements
 			);
 		}
 
-		if ($this->services->transfer->get()->upsertOnKeyHandler === null
-			|| ($resolved['registerEntity'] instanceof Register) === false
-			|| ($resolved['schemaEntity'] instanceof Schema) === false
-		) {
+		if ($this->upsertOnKeyAvailable(resolved: $resolved) === false) {
 			return new JSONResponse(data: ['error' => 'Upsert on a key is not available here.'], statusCode: 501);
 		}
 
 		return null;
 	}//end upsertPreconditionRefusal()
+
+	/**
+	 * Whether an upsert on a key can run: the handler is wired and register and schema resolved.
+	 *
+	 * @param array<string, mixed> $resolved The resolved register and schema.
+	 *
+	 * @return bool True when the upsert can run.
+	 *
+	 * @spec openspec/specs/objects-crud/spec.md
+	 */
+	private function upsertOnKeyAvailable(array $resolved): bool {
+		return $this->services->transfer->get()->upsertOnKeyHandler !== null
+			&& ($resolved['registerEntity'] instanceof Register) === true
+			&& ($resolved['schemaEntity'] instanceof Schema) === true;
+	}//end upsertOnKeyAvailable()
 
 	/**
 	 * Release the lock this writer holds, after their own write has landed.
