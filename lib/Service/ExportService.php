@@ -1204,30 +1204,17 @@ class ExportService implements ObjectExporterInterface, TablePdfRendererInterfac
 	 * @return array{query: array<string, mixed>, multitenancy: bool, ids: array<int, string>|null}
 	 */
 	private function exportSelection(ExportRequest $request): array {
-		$register = $request->register;
-		$schema   = $request->schema;
-		$filters  = $request->filters;
-		// Build filters for MagicMapper->findAll() method.
-		$objectFilters = [];
-
-		if ($register !== null) {
-			$objectFilters['register'] = $register->getId();
-		}
-
-		if ($schema !== null) {
-			$objectFilters['schema'] = $schema->getId();
-		}
+		$filters = $request->filters;
 
 		[$metaFilters, $propertyFilters] = self::splitFilters(filters: $filters);
 		// A metadata filter is applied after the register and schema, as it always was.
-		$objectFilters = array_replace($objectFilters, $metaFilters);
+		$objectFilters = array_replace(self::scopeFilters(request: $request), $metaFilters);
 
 		// `_multi` may narrow an export to the organisation for anyone, but only
 		// an administrator may lift the organisation boundary with it.
 		$isAdmin = $this->isUserAdmin(user: $request->currentUser);
 		$multitenancy = (self::requestedMultitenancy(filters: $filters) === true || $isAdmin === false);
-		$multiExplicitlySet = (isset($filters['_multi']) || isset($filters['multi']))
-			&& ($isAdmin === true || self::requestedMultitenancy(filters: $filters) === true);
+		$multiExplicitlySet = self::multiExplicitlySet(filters: $filters, isAdmin: $isAdmin);
 
 		$selectedIds = self::selectedIds(filters: $filters);
 
@@ -1244,6 +1231,42 @@ class ExportService implements ObjectExporterInterface, TablePdfRendererInterfac
 
 		return ['query' => $query, 'multitenancy' => $multitenancy, 'ids' => $selectedIds];
 	}//end exportSelection()
+
+	/**
+	 * The register and schema filters of an export, for MagicMapper->findAll().
+	 *
+	 * @param ExportRequest $request The export.
+	 *
+	 * @return array<string, mixed> The `register` and `schema` ids the export names.
+	 */
+	private static function scopeFilters(ExportRequest $request): array {
+		$objectFilters = [];
+		if ($request->register !== null) {
+			$objectFilters['register'] = $request->register->getId();
+		}
+
+		if ($request->schema !== null) {
+			$objectFilters['schema'] = $request->schema->getId();
+		}
+
+		return $objectFilters;
+	}//end scopeFilters()
+
+	/**
+	 * Whether the export's `_multi` choice counts as explicitly set: given, and by an admin or narrowing.
+	 *
+	 * @param array<string, mixed> $filters The export filters.
+	 * @param bool                 $isAdmin Whether the exporting user is an administrator.
+	 *
+	 * @return bool True when the multi-tenancy choice is explicit.
+	 */
+	private static function multiExplicitlySet(array $filters, bool $isAdmin): bool {
+		if (isset($filters['_multi']) === false && isset($filters['multi']) === false) {
+			return false;
+		}
+
+		return $isAdmin === true || self::requestedMultitenancy(filters: $filters) === true;
+	}//end multiExplicitlySet()
 
 	/**
 	 * The ids an export is narrowed to, or null for no narrowing.
@@ -1287,15 +1310,25 @@ class ExportService implements ObjectExporterInterface, TablePdfRendererInterfac
 				continue;
 			}
 
-			if (str_starts_with($key, '_') === false && str_starts_with($key, '@') === false
-				&& in_array($key, self::NON_FILTER_EXPORT_PARAMS, true) === false
-			) {
+			if (self::isPropertyFilter(key: $key) === true) {
 				$propertyFilters[$key] = $value;
 			}
 		}
 
 		return [$metaFilters, $propertyFilters];
 	}//end splitFilters()
+
+	/**
+	 * Whether an export parameter filters on a property: not a `_` control, not `@`-metadata, not a route parameter.
+	 *
+	 * @param string $key The parameter name.
+	 *
+	 * @return bool True when the parameter is a property filter.
+	 */
+	private static function isPropertyFilter(string $key): bool {
+		return str_starts_with($key, '_') === false && str_starts_with($key, '@') === false
+			&& in_array($key, self::NON_FILTER_EXPORT_PARAMS, true) === false;
+	}//end isPropertyFilter()
 
 	/**
 	 * The multitenancy an export's filters ask for: `_multi`, else `multi`, else on.
@@ -1506,12 +1539,34 @@ class ExportService implements ObjectExporterInterface, TablePdfRendererInterfac
 
 		// REQUIREMENT: Add @self metadata fields only if user is admin.
 		if ($this->isUserAdmin(user: $currentUser) === true) {
-			foreach (self::ADMIN_METADATA_FIELDS as $field) {
-				$names[] = '@self.'.$field;
-			}
+			$names = array_merge($names, self::adminMetadataColumns());
 		}
 
-		// Columns are keyed by spreadsheet letter: A, B, ..., Z, AA, ...
+		return self::byColumnLetter(names: $names);
+	}//end getHeaders()
+
+	/**
+	 * The `@self.` metadata columns only an administrator's export carries.
+	 *
+	 * @return string[] One `@self.<field>` name per admin metadata field.
+	 */
+	private static function adminMetadataColumns(): array {
+		$columns = [];
+		foreach (self::ADMIN_METADATA_FIELDS as $field) {
+			$columns[] = '@self.'.$field;
+		}
+
+		return $columns;
+	}//end adminMetadataColumns()
+
+	/**
+	 * Key column names by spreadsheet letter: A, B, ..., Z, AA, ...
+	 *
+	 * @param string[] $names The column names, in order.
+	 *
+	 * @return array<string, string> Letter to column name.
+	 */
+	private static function byColumnLetter(array $names): array {
 		$headers = [];
 		$col     = 'A';
 		foreach ($names as $name) {
@@ -1520,7 +1575,7 @@ class ExportService implements ObjectExporterInterface, TablePdfRendererInterfac
 		}
 
 		return $headers;
-	}//end getHeaders()
+	}//end byColumnLetter()
 
 	/**
 	 * The export columns of a schema's properties, in schema order.
@@ -1539,30 +1594,57 @@ class ExportService implements ObjectExporterInterface, TablePdfRendererInterfac
 		$columns    = [];
 		foreach ($properties as $fieldName => $property) {
 			// The default headers and the personal-data properties left out (dossiq#5323).
-			if (in_array($fieldName, self::DEFAULT_HEADER_FIELDS, true) === true
-				|| in_array($fieldName, $leftOut, true) === true
+			if (self::isLeftOut(fieldName: $fieldName, leftOut: $leftOut) === true
 				|| $this->isVisibleProperty(schema: $schema, fieldName: $fieldName, property: $property) === false
 			) {
 				continue;
 			}
 
-			if (($property['translatable'] ?? false) === true) {
-				foreach ($this->resolveExportLanguages() as $long) {
-					$columns[] = $fieldName.'_'.$long;
-				}
-
-				continue;
-			}
-
-			// Always use the property key as the header to ensure consistent data access.
-			$columns[] = $fieldName;
-			if ($this->isRelationProperty(property: $property) === true) {
-				$columns[] = '_'.$fieldName;
-			}
-		}//end foreach
+			$columns = array_merge($columns, $this->propertyColumns(fieldName: $fieldName, property: $property));
+		}
 
 		return $columns;
 	}//end schemaColumns()
+
+	/**
+	 * Whether a property is left out of the columns: a default header, or personal data left out.
+	 *
+	 * @param string             $fieldName The property name.
+	 * @param array<int, string> $leftOut   The property names left out as personal data.
+	 *
+	 * @return bool True when the property gets no column of its own.
+	 */
+	private static function isLeftOut(string $fieldName, array $leftOut): bool {
+		return in_array($fieldName, self::DEFAULT_HEADER_FIELDS, true) === true
+			|| in_array($fieldName, $leftOut, true) === true;
+	}//end isLeftOut()
+
+	/**
+	 * The columns of one visible property: one per export language when translatable,
+	 * else the property key plus a `_<name>` companion for a relation.
+	 *
+	 * @param string               $fieldName The property name.
+	 * @param array<string, mixed> $property  The property definition.
+	 *
+	 * @return string[] The property's columns, in order.
+	 */
+	private function propertyColumns(string $fieldName, array $property): array {
+		if (($property['translatable'] ?? false) === true) {
+			$columns = [];
+			foreach ($this->resolveExportLanguages() as $long) {
+				$columns[] = $fieldName.'_'.$long;
+			}
+
+			return $columns;
+		}
+
+		// Always use the property key as the header to ensure consistent data access.
+		if ($this->isRelationProperty(property: $property) === true) {
+			return [$fieldName, '_'.$fieldName];
+		}
+
+		return [$fieldName];
+	}//end propertyColumns()
 
 	/**
 	 * Whether a schema property is visible in an export to the current user.
@@ -1759,27 +1841,29 @@ class ExportService implements ObjectExporterInterface, TablePdfRendererInterfac
 			return var_export($value, true);
 		}
 
-		if (is_scalar($value) === true) {
-			return (string)$value;
-		}
-
-		if (is_array($value) === true) {
-			// Convert array to JSON string.
+		if (self::exportsAsJson(value: $value) === true) {
+			// Arrays and objects without a string form become a JSON string.
 			return json_encode($value, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES);
 		}
 
-		if (is_object($value) === true) {
-			if (method_exists(object_or_class: $value, method: '__toString') === true) {
-				return (string)$value;
-			}
-
-			// Convert object to JSON string.
-			return json_encode($value, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES);
-		}
-
-		// Fallback for any other type.
+		// Scalars, objects with __toString and any other type.
 		return (string)$value;
 	}//end convertValueToString()
+
+	/**
+	 * Whether a cell value is written as JSON: an array, or an object without __toString.
+	 *
+	 * @param mixed $value The cell value.
+	 *
+	 * @return bool True when the value is JSON-encoded.
+	 */
+	private static function exportsAsJson(mixed $value): bool {
+		if (is_array($value) === true) {
+			return true;
+		}
+
+		return is_object($value) === true && method_exists(object_or_class: $value, method: '__toString') === false;
+	}//end exportsAsJson()
 
 	/**
 	 * Check if a schema property contains UUID references to other objects
@@ -1794,28 +1878,27 @@ class ExportService implements ObjectExporterInterface, TablePdfRendererInterfac
 	 * @return bool True if the property contains UUID references
 	 */
 	private function isRelationProperty(array $property): bool {
-		$format = $property['format'] ?? '';
-		$ref = $property['$ref'] ?? '';
-		$type = $property['type'] ?? '';
-
 		// Single UUID reference: format is 'uuid' or has a non-empty $ref.
-		if ($format === 'uuid' || (empty($ref) === false)) {
+		if (self::referencesByUuid(definition: $property) === true) {
 			return true;
 		}
 
 		// Array of UUID references: items have format 'uuid' or non-empty $ref.
-		if ($type === 'array' && isset($property['items']) === true) {
-			$items = $property['items'];
-			$itemFormat = $items['format'] ?? '';
-			$itemRef = $items['$ref'] ?? '';
-
-			if ($itemFormat === 'uuid' || (empty($itemRef) === false)) {
-				return true;
-			}
-		}
-
-		return false;
+		$items = $property['items'] ?? null;
+		return ($property['type'] ?? '') === 'array' && is_array($items) === true
+			&& self::referencesByUuid(definition: $items) === true;
 	}//end isRelationProperty()
+
+	/**
+	 * Whether a property or items definition holds a UUID reference: format 'uuid' or a non-empty $ref.
+	 *
+	 * @param array $definition The property or items definition.
+	 *
+	 * @return bool True when it references another object by UUID.
+	 */
+	private static function referencesByUuid(array $definition): bool {
+		return ($definition['format'] ?? '') === 'uuid' || empty($definition['$ref'] ?? '') === false;
+	}//end referencesByUuid()
 
 	/**
 	 * Collect UUIDs from a property value into a flat array
