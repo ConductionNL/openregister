@@ -100,6 +100,7 @@
 2026-12-15T21:54:05Z jc-5 start
 2026-12-15T21:54:01Z jc-8 note: thematiq#3479 superseded by #3478 (VERIFIED); run end
 2026-12-15T21:58:06Z jc-6 start
+2026-12-15T22:11:52Z jc-6 end main-green-decidiq PR decidiq#3048
 2026-12-15T22:00:32Z jc-1 end cov-pw-thematiq 4 PRs merged, 21 scenarios (ENV-INSTALL ran; playwright step fails but ~/pwb symlinks to /opt/pw-browsers work)
 2026-12-15T22:05:00Z jc-7 start
 2026-12-15T22:06:23Z jc-7 end main-green-launchpad waiting on main run + merges
