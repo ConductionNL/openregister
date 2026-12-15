@@ -1076,3 +1076,4 @@
 2026-12-15T07:07:28Z cb-6 end or-d1 nothing new (batches 1-10 already verified)
 2026-12-15T07:07:28Z cb-6 idle
 2026-12-15T07:13:49Z cb-7 start
+2026-12-15T07:15:21Z cb-7 end coordinator decided 4 open items (WSP4, keepiq reminder, officeeu, identity drift)
