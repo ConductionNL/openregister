@@ -27,3 +27,6 @@
 
 ## 2026-12-15T18:11:19Z cc-6
 - stackiq#2771 (gate-7, last 9 methods, docblock-only) was still a draft, so its PR CI was skipped: marked ready for review so the full CI runs. gate-61 on the dispatch is diff-scoped against origin/development and the log does not name the two listeners, so nothing to fix from here until a PR run names them.
+
+## 2026-12-15T22:34:38Z cb-1
+- stackiq#2775 (MERGE PLEASE): psalm red of run 49625528245 = psalm.xml stubfile path tests/Stubs/Db/ListQuery.php no longer exists (moved under tests/Stubs/OpenRegister/Kernel/Contracts/); eslint red = 5 errors in tests/e2e/spec-coverage/lifecycle-roadmap.spec.ts (import order, import() type). Eslint on the file clean locally; psalm not run locally. Left: phpmd (#2763 open), Hydra Gates, Newman, Playwright, PHPUnit (#2774 open).
