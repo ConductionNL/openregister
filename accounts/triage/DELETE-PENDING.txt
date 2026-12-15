@@ -103,3 +103,6 @@ launchpad cloud/b-launchpad-lp-issues-3457 ported to launchpad#4410, delete afte
 launchpad feature/admin-tour-skip duplicate of feature/admin-tour-skip-all-stops, never had a PR (branch-triage-rest ag-1)
 launchpad cloud/live-launchpad-4-miniature-no-scroll superseded: WidgetMiniature.vue gone on main (shared CnWidgetMiniature) (branch-triage-rest cc-7)
 launchpad cloud/done-launchpad-add-widget-grid superseded: WidgetPickerModal.vue gone on main (shared picker) (branch-triage-rest cc-7)
+launchpad cloud/b-launchpad-help-review37-widget-remove superseded: main uses CnRemoveWidgetDialog (branch-triage-rest cc-7)
+launchpad cloud/e2e-launchpad-no-navigation-panel superseded: handOverOffTheWorkspace on main, spec file gone (branch-triage-rest cc-7)
+launchpad cloud/b-launchpad-kiosk-tab-cards abandoned refactor, conflicts with reworked KioskTab.vue (branch-triage-rest cc-7)
