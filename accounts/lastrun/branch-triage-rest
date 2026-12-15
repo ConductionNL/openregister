@@ -1,1 +1,1 @@
-2026-12-15T14:28:05Z ag-1 dossiq 16 + launchpad 5 delete pending (accounts/triage/DELETE-PENDING.txt), launchpad#4410 opened; left: dossiq 11 kept, launchpad 15 kept, pipelinq 2, thematiq 1 (all with reasons in the lane log)
+2026-12-15T15:04:42Z cc-5 pipelinq 2 brought in (pipelinq#5274, #5275); left: dossiq 11, launchpad 15 kept, thematiq 1 (reasons in lane log)
