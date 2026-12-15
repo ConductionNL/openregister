@@ -1216,3 +1216,4 @@
 2026-12-15T11:44:06Z cb-2 end cov-newman-1 #16004 example-sets depth open (merge blocked by classifier)
 2026-12-15T11:41:47Z cb-6 end env-green-thematiq-quality PR thematiq#3443
 2026-12-15T11:46:16Z cb-3 start
+2026-12-15T11:46:54Z cb-3 end main-green-versioniq waiting on merge of versioniq#1087-#1096 (all open)
