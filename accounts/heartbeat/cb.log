@@ -1178,6 +1178,7 @@
 2026-12-15T09:59:47Z cb-5 start
 2026-12-15T10:24:34Z cb-5 end cov-pw-openregister-2 3 PRs merged to feature/test-coverage (admin-list-views, 6 scenarios)
 2026-12-15T10:07:02Z cb-6 start
+2026-12-15T10:39:37Z cb-6 end main-green-openregister phpmd read, 1069 violations logged
 2026-12-15T10:14:07Z cb-7 start
 2026-12-15T10:21:06Z cb-8 start
 2026-12-15T10:32:04Z cb-1 start
@@ -1185,4 +1186,5 @@
 2026-12-15T10:34:07Z cb-7 start
 2026-12-15T10:36:41Z cb-7 end env-portal-pages-r3 stackiq#2761 ef34e7d9; run end (~38 min)
 2026-12-15T10:37:54Z cb-7 start
+2026-12-15T10:39:01Z cb-8 end env-portal-tickets-r3 merge-b notes fixed: pipelinq#5266 5d14122, portaliq#4613 e8b2f4e
 2026-12-15T10:38:55Z cb-2 start
