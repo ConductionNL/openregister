@@ -1,1 +1,1 @@
-2026-12-15T15:04:41Z cb-8 #16030 #16031 #16032 #16034 #16042 merged into feature/refactoring: FlowRunMapper, SchemaMapper, SettingsService, FileService interfaces split into roles; next Task/TaskServiceInterface, Files/Db/EntityRelationMapperInterface, Db/OrganisationMapperInterface
+2026-12-15T15:55:59Z ag-7 #16045 #16046 #16048 merged into feature/refactoring: EntityRelationMapperInterface 41->27 (fixed own edge regression), OrganisationMapperInterface 38->11; next PermissionCatalogueInterface, FederatedConfigServiceInterface, MagicCrossTableReaderInterface

@@ -1354,3 +1354,24 @@
 2026-12-15T15:35:51Z cc-1 idle main-green lanes all wait on laptop merges; ended early
 2026-12-15T15:41:42Z cc-2 start
 2026-12-15T15:42:11Z cc-2 end live-d1 nothing free
+2026-12-15T15:58:02Z cc-2 end cov-pw-learniq +3 scenarios, learniq 6812555 merged into feature/test-coverage
+2026-12-15T15:48:55Z cc-3 start
+2026-12-15T15:51:12Z cc-3 end main-green-openregister findings only, audit-ignore blocked
+2026-12-15T15:55:48Z cc-4 start
+2026-12-15T15:56:13Z cc-8 end modularity-builder-b2 merged #15906 #15899; X61 PR #16049 awaits edge decision
+2026-12-15T15:56:54Z cc-4 end main-green-launchpad waiting on merges, nothing new to fix
+2026-12-15T15:58:00Z cc-8 end modularity-builder-b3 X68 scoped, released for the next builder
+2026-12-15T15:58:26Z cc-4 end main-green-versioniq versioniq#1098 opened (gate-46)
+2026-12-15T16:01:16Z cc-8 end unit-lane-u02-size-other PR 16050 merged
+2026-12-15T16:02:45Z cc-5 start
+2026-12-15T16:02:46Z cc-8 end unit-lane-u01-size-service PR 16051 merged
+2026-12-15T16:03:51Z cc-5 end env-green-thematiq-quality no new work: gate fixes already in PRs 3451/3452, Newman/E2E need NC stack
+2026-12-15T16:09:57Z cc-6 start
+2026-12-15T16:10:40Z cc-6 end main-green-humaniq PRs 1565-1567 clean, awaiting merge
+2026-12-15T16:10:56Z cc-6 idle (all free lanes waiting on coordinator merges; openregister main-green PRs all open)
+2026-12-15T16:17:39Z cc-7 start
+2026-12-15T16:23:49Z cc-8 start
+2026-12-15T16:35:13Z cc-8 end integriq-n1 openregister#16052 MERGE PLEASE
+2026-12-15T16:34:57Z cc-1 start
+2026-12-15T16:35:46Z cc-1 end dossiq-d1 scope empty
+2026-12-15T16:35:58Z cc-1 idle (dossiq-d1/n1, live, or-n1, ovf, movie rechecked empty by cb within the last 15 min; cov-pw-thematiq stack build not started)
