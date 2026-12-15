@@ -7606,7 +7606,11 @@ class MagicMapper extends AbstractObjectMapper implements MagicMapperInterface, 
 
 		$this->searchHandler->applyAccessControlToQuery(
 			qb: $qb,
-			table: new MagicReadTable(schema: $schema, registerId: $table['registerId'], tableName: self::TABLE_PREFIX . $table['registerId'] . '_' . $table['schemaId']),
+			table: new MagicReadTable(
+				schema: $schema,
+				registerId: $table['registerId'],
+				tableName: self::TABLE_PREFIX . $table['registerId'] . '_' . $table['schemaId']
+			),
 			posture: new ReadPosture(rbac: $_rbac, multitenancy: $_multitenancy, multitenancyExplicit: false)
 		);
 
@@ -10514,37 +10518,57 @@ class MagicMapper extends AbstractObjectMapper implements MagicMapperInterface, 
 			return $registerSchemaPairs;
 		}
 
+		$tables = $this->knownTablesOfPairs(pairs: $registerSchemaPairs);
+		if (count($tables) < 2) {
+			return $registerSchemaPairs;
+		}
+
+		$holding = $this->tablesHoldingRowsOrNone(tables: $tables);
+		if ($holding === null) {
+			return $registerSchemaPairs;
+		}
+
+		$empty = array_filter($tables, static fn (string $table): bool => isset($holding[$table]) === false);
+		return array_values(array_diff_key($registerSchemaPairs, $empty));
+	}//end pairsWithRows()
+
+	/**
+	 * The table of each pair this request knows to exist, keyed by the pair's index.
+	 *
+	 * @param array $pairs The register/schema pairs.
+	 *
+	 * @return array<int|string, string> The known tables.
+	 */
+	private function knownTablesOfPairs(array $pairs): array {
 		$tables = [];
-		foreach ($registerSchemaPairs as $index => $pair) {
+		foreach ($pairs as $index => $pair) {
 			$table = $this->knownTableOfPair(pair: $pair);
 			if ($table !== null) {
 				$tables[$index] = $table;
 			}
 		}
 
-		if (count($tables) < 2) {
-			return $registerSchemaPairs;
-		}
+		return $tables;
+	}//end knownTablesOfPairs()
 
+	/**
+	 * The tables that hold at least one row, or null when the probe failed.
+	 *
+	 * @param array<int|string, string> $tables The tables to probe.
+	 *
+	 * @return array|null The tables holding rows, keyed by name; null keeps every pair.
+	 */
+	private function tablesHoldingRowsOrNone(array $tables): ?array {
 		try {
-			$holding = $this->tablesHoldingRows(tableNames: array_values(array_unique($tables)));
+			return $this->tablesHoldingRows(tableNames: array_values(array_unique($tables)));
 		} catch (\Throwable $e) {
 			$this->logger->debug(
 				message: '[MagicMapper] Row probe failed, searching every table',
 				context: ['file' => __FILE__, 'line' => __LINE__, 'error' => $e->getMessage()]
 			);
-			return $registerSchemaPairs;
+			return null;
 		}
-
-		$kept = [];
-		foreach ($registerSchemaPairs as $index => $pair) {
-			if (isset($tables[$index]) === false || isset($holding[$tables[$index]]) === true) {
-				$kept[] = $pair;
-			}
-		}
-
-		return $kept;
-	}//end pairsWithRows()
+	}//end tablesHoldingRowsOrNone()
 
 	/**
 	 * The table of a pair when this request knows that table exists.
