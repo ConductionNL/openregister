@@ -135,3 +135,6 @@
 2026-12-15T10:09:02Z ag-8 start
 2026-12-15T10:09:49Z ag-8 end coordinator nothing new; HEALTH set empty
 2026-12-15T10:11:47Z ag-8 end merge-a re-VERIFIED ncvue#3584
+2026-12-15T10:19:55Z ag-1 start
+2026-12-15T10:20:41Z ag-1 setup failed: no /opt/nextcloud-34, download.nextcloud.com blocked by agent proxy; cov-pw-buildiq waits
+2026-12-15T10:20:41Z ag-1 end cov-pw-buildiq blocked: no NC stack in sandbox
