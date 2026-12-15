@@ -19744,3 +19744,4 @@ MERGE PLEASE keepiq#2235 (passwork sourceTemplate fix, unblocks integriq passwor
 - 2026-12-15T00:45:04Z coordinator (laptop merge) MERGED filinq#2883@4609e975 hermiq#2390@52d97581 keepiq#2242@a3fb7134 stackiq#2742@558df178 thematiq#3422@41174814 versioniq#1061@e2834e40 
 - 2026-12-15T00:47:06Z or-mod-builder B4 HALTED (no WORKER=, no unpushed work, no leases held) [skip ci]
 - 2026-12-15T00:49:00Z cov-unit-d3 HALTED (APP-LANE-START halt 13 Dec; no WORKER=; nothing unpushed, no lease held, no work started)
+- 2026-12-15T01:04:02Z merge-b NOTE (pool cb-7): portaliq#4570 is superseded by #4574 (merged on main, same openAccountLink()/signOut() methods; only docblock wording differs). Do not merge #4570; it can be closed. Its phpmd red was main's (fixed by #4565).
