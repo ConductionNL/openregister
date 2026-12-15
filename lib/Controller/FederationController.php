@@ -507,6 +507,34 @@ class FederationController extends Controller {
 			return new JSONResponse(data: ['error' => 'This share does not cover the object to create'], statusCode: Http::STATUS_FORBIDDEN);
 		}
 
+		$data = $this->newObjectPayload(share: $share, data: $data);
+
+		try {
+			$saved = $this->saveNewObject(share: $share, data: $data);
+		} catch (Throwable $e) {
+			$this->logger->error('[Federation] create object failed: ' . $e->getMessage());
+			return new JSONResponse(data: ['error' => 'Could not create object'], statusCode: Http::STATUS_INTERNAL_SERVER_ERROR);
+		}
+
+		if ($saved->getOrganisation() !== $share->getOrganisation()) {
+			$this->removeMisplacedObject(saved: $saved, share: $share);
+			return new JSONResponse(data: ['error' => 'Could not create object'], statusCode: Http::STATUS_INTERNAL_SERVER_ERROR);
+		}
+
+		return new JSONResponse(data: $this->rendered(share: $share, object: $saved), statusCode: Http::STATUS_CREATED);
+	}//end createObject()
+
+	/**
+	 * The create payload with the caller's identity stripped and the sharing organisation pinned.
+	 *
+	 * @param FederatedShare       $share The writable share.
+	 * @param array<string, mixed> $data  The caller's payload, route params removed.
+	 *
+	 * @return array<string, mixed> The payload to save as a NEW object.
+	 *
+	 * @spec openspec/specs/federation-scope-enforcement/spec.md
+	 */
+	private function newObjectPayload(FederatedShare $share, array $data): array {
 		// 🔴 STRIP THE CALLER'S IDENTITY. This endpoint CREATES.
 		//
 		// `saveObject()` resolves its target from the payload:
@@ -546,28 +574,33 @@ class FederationController extends Controller {
 		$self['organisation'] = $share->getOrganisation();
 		$data['@self'] = $self;
 
-		try {
-			$saved = $this->objectService->saveObject(
-				object: $data,
-				options: new ObjectSaveOptions(
-					target: new ObjectFindTarget(register: $share->getRegister(), schema: $share->getSchema()),
-					actor: new SaveActor(organisation: $share->getOrganisation())
-				),
-				_rbac: false,
-				_multitenancy: false
-			);
-		} catch (Throwable $e) {
-			$this->logger->error('[Federation] create object failed: ' . $e->getMessage());
-			return new JSONResponse(data: ['error' => 'Could not create object'], statusCode: Http::STATUS_INTERNAL_SERVER_ERROR);
-		}
+		return $data;
+	}//end newObjectPayload()
 
-		if ($saved->getOrganisation() !== $share->getOrganisation()) {
-			$this->removeMisplacedObject(saved: $saved, share: $share);
-			return new JSONResponse(data: ['error' => 'Could not create object'], statusCode: Http::STATUS_INTERNAL_SERVER_ERROR);
-		}
-
-		return new JSONResponse(data: $this->rendered(share: $share, object: $saved), statusCode: Http::STATUS_CREATED);
-	}//end createObject()
+	/**
+	 * Save a new object into the share's register and schema, as the sharing organisation.
+	 *
+	 * Runs without RBAC and without the organisation filter: the share is the
+	 * authorisation, and SaveActor's trusted organisation is the pin that holds.
+	 *
+	 * @param FederatedShare       $share The writable share.
+	 * @param array<string, mixed> $data  The payload from newObjectPayload().
+	 *
+	 * @return ObjectEntity The saved object.
+	 *
+	 * @spec openspec/specs/federation-scope-enforcement/spec.md
+	 */
+	private function saveNewObject(FederatedShare $share, array $data): ObjectEntity {
+		return $this->objectService->saveObject(
+			object: $data,
+			options: new ObjectSaveOptions(
+				target: new ObjectFindTarget(register: $share->getRegister(), schema: $share->getSchema()),
+				actor: new SaveActor(organisation: $share->getOrganisation())
+			),
+			_rbac: false,
+			_multitenancy: false
+		);
+	}//end saveNewObject()
 
 	/**
 	 * Remove an object a token create stored outside the share's organisation.
