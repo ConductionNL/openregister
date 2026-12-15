@@ -102,6 +102,7 @@ test.describe('the lock holder is shown on the record', () => {
 		await holder.dispose()
 	})
 
+	// @e2e object-lifecycle::a-colleague-sees-the-lock-holder
 	test('another user opening the record reads that it is locked and by whom', async ({ page }) => {
 		const stored = await admin.get(`${API}/objects/${registerId}/${schemaId}/${uuid}`)
 		expect((await stored.json())['@self'].locked?.user).toBe(HOLDER)
@@ -125,5 +126,20 @@ test.describe('the lock holder is shown on the record', () => {
 		await expect(notice, 'the notice does not name the process the lock was taken for').toContainText(
 			`locked by ${HOLDER} for process e2e-review`,
 		)
+	})
+
+	// Last in the file on purpose: it releases the lock the tests above read.
+	// @e2e object-lifecycle::an-unlocked-record-shows-no-lock
+	test('a record its holder has unlocked shows no lock notice', async ({ page }) => {
+		const unlock = await holder.post(`${API}/objects/${registerId}/${schemaId}/${uuid}/unlock`)
+		expect(unlock.ok(), await unlock.text()).toBe(true)
+		const stored = await admin.get(`${API}/objects/${registerId}/${schemaId}/${uuid}`)
+		expect((await stored.json())['@self'].locked ?? null, 'the record still carries a lock').toBeNull()
+
+		await page.goto(`/index.php/apps/openregister/objects/${registerId}/${schemaId}/${uuid}`)
+
+		// The page has rendered once the record's own value is on screen.
+		await expect(page.getByText('Vergunning').first()).toBeVisible({ timeout: 30_000 })
+		await expect(page.getByText(/locked by/i)).toHaveCount(0)
 	})
 })
