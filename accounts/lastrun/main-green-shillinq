@@ -1,1 +1,1 @@
-2026-12-15T11:13:29Z ag-6 main-green-shillinq: PR #3952 phpmd StaticAccess 323->0; rest of phpmd + phpcs trait error open
+2026-12-15T11:32:45Z ag-8 shillinq#3953 phpcs error + small phpmd findings; class-size phpmd rules still open
