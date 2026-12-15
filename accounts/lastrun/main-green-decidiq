@@ -1,1 +1,1 @@
-2026-12-15T12:35:05Z cb-1 no new PR: schema-l10n already in #3030; phpmd needs refactor/ruleset decision (see ci-baseline/decidiq.md)
+2026-12-15T12:40:01Z cb-2 nothing new: remaining red is phpmd (ruleset decision) and Newman [budget] perf assertions; rest covered by open PRs
