@@ -33,12 +33,32 @@ class FileLevel(Caching):
                 base.append({"file": rel, "lang": lang, "name": "<file>", "start": 1, "end": 1, "nloc": rest, "ccn": 1, "params": 0})
         return base
 
+class SpanLines(Caching):
+    """VARIANT span_lines: a unit's size is every line from signature to closing brace."""
+    def units(self, rel, lang, code):
+        base = super().units(rel, lang, code)
+        return [dict(u, nloc=u["end"] - u["start"] + 1) if u["lang"] in self.langs else u for u in base]
+    def __init__(self, lizard, langs):
+        super().__init__(lizard); self.langs = langs
+
+class SpanAndFile(FileLevel):
+    """span_lines plus file-level units."""
+    def units(self, rel, lang, code):
+        base = super().units(rel, lang, code)
+        return [dict(u, nloc=u["end"] - u["start"] + 1) if u["lang"] in self.langs and u["name"] != "<file>" else u for u in base]
+
 variants = {
     "baseline": Caching(liz),
     "file_unit_php": FileLevel(liz, {"php"}),
     "file_unit_php_functionless": FileLevel(liz, {"php"}, True),
     "file_unit_php_js": FileLevel(liz, {"php", "javascript", "typescript"}),
+    "span_lines_php": SpanLines(liz, {"php"}),
+    "span_lines_all": SpanLines(liz, {"php", "javascript", "typescript", "vue"}),
+    "span_lines_and_file_unit_php": SpanAndFile(liz, {"php"}),
 }
+only = set(os.environ.get("VARIANTS", "").split(",")) - {""}
+if only:
+    variants = {k: v for k, v in variants.items() if k in only}
 res = {}
 for name, reader in variants.items():
     r = sig.build_report(app, liz, None, reader=reader)

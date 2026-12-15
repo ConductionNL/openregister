@@ -41,12 +41,22 @@ scope for Vue is the first scope difference to test.
 | file-level code as one unit, PHP | 4.90 | 5.31 | 5.08 | 4.50 to 4.56 | 22.6% / 8.0% / 2.9% |
 | same, only files without any function | 5.03 | 5.28 | 5.00 | 4.50 to 4.58 | 17.7% / 4.3% / 0.7% |
 | file-level unit, PHP + JS/TS | 4.86 | 5.31 | 5.08 | 4.49 to 4.56 | 22.6% / 8.0% / 2.9% |
+| unit lines = signature to closing brace, PHP | 4.59 | 5.25 | 5.02 | 4.43 to 4.49 | 34.6% / 7.6% / 1.1% |
+| same, all languages | 4.55 | 5.25 | 5.02 | 4.42 to 4.48 | 34.6% / 7.6% / 1.1% |
+| signature-to-brace + file-level unit, PHP | 4.50 | 5.29 | 5.10 | 4.43 to 4.48 | 36.6% / 10.8% / 3.3% |
 
 File-level unit = the file's code lines minus the code lines of its lizard
 units, McCabe 1, no parameters (as the scan lists `routes.php`,
 `ObjectServiceInterface.php`).
 
 Findings so far:
+- **Unit lines are the biggest single lever found so far.** Counting every
+  line of a unit from its signature to its closing brace (docblock excluded,
+  blank and comment lines inside the body included) instead of lizard's code
+  lines moves unit size from 5.05 to 4.55 (scan 4.4) with almost no effect on
+  the other properties. Together with file-level units: 4.50, residual 0.1.
+  The scan's own unit list (`appinfo/routes.php` 1290 lines,
+  `FileConfiguration.vue` 261) is consistent with counting physical lines.
 - File-level code moves unit size the right way (5.05 to 4.90; scan 4.4)
   but pushes complexity and interfacing the wrong way (more low-risk volume),
   so it cannot be the whole explanation. A model that adds file-level units
@@ -61,6 +71,12 @@ Findings so far:
   and some attribute or array syntax. Harmless for the profiles, but the
   names in worst-unit lists are wrong.
 
-Next: Vue duplication scope (script only); unit lines from signature to
+Still unexplained: unit complexity (5.25 to 5.31 against 4.9) and unit
+interfacing (5.0 to 5.1 against 4.5). Neither file-level units nor line
+counting moves them, so the next suspects are how the risk profile is
+weighted (lines of the unit as now, versus the share of all code including
+code outside units) and the rating interpolation between band limits.
+
+Next: risk-profile denominator and weighting; Vue duplication scope (script only); unit lines from signature to
 closing brace instead of code lines; whole Vue component and JS module-level
 code as units; then the rating interpolation itself.
