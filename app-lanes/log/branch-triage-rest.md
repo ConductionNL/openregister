@@ -104,3 +104,4 @@
 2026-12-15T14:24:50Z launchpad cloud/perf-k1-list-read-answers-source KEPT, OPEN: MEASURED NOT FOR MERGE; 200 of 305 lines on main, finish compare next run. (pool ag-1)
 2026-12-15T14:24:50Z launchpad cloud/perf-k1-mount-after-first-frame KEPT, OPEN: perf, not on main, feature/performance after measurement. (pool ag-1)
 2026-12-15T14:24:50Z launchpad cloud/perf-k1-reach-mounts-at-once KEPT, OPEN: perf, not on main, feature/performance after measurement. (pool ag-1)
+2026-12-15T14:25:41Z launchpad cloud/b-launchpad-lp-issues-3457 BROUGHT IN: 17ea0c349 cherry-picked clean onto main as feature/admin-tour-skip-all-stops, PR launchpad#4410 to main (Refs #3457, reporter SudoThijn), MERGE PLEASE; vitest not run (no node_modules). Delete the cloud branch after merge; feature/admin-tour-skip (same commit, message says Fixes) is an unused duplicate, delete it. (pool ag-1)
