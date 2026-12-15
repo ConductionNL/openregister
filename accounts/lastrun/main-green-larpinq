@@ -1,1 +1,1 @@
-2026-12-15T02:34:31Z cb-1 larpinq#1333 schema-l10n ratchet: 127 strings covered (en/nl + parity at English), baseline 0, MERGE PLEASE; gate-7 in #1332; left Playwright, Newman unexamined
+2026-12-15T04:41:26Z cb-7 larpinq#1334 (app-chrome foldout), MERGE PLEASE; Newman budget-only, Playwright perf = ncvue double setup/status, 14 UI failures left
