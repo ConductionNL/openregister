@@ -40,7 +40,8 @@ final class ObjectStateMarker {
 	/**
 	 * The frozen refusal naming the state it froze on (a TEMPLATE of ErrorMessageTranslationMiddleware).
 	 */
-	public const FROZEN_ON_STATE_TEMPLATE = 'Cannot write to this object: it was frozen by %s on %s on entering the state "%s". Unfreeze it before changing it.';
+	public const FROZEN_ON_STATE_TEMPLATE = 'Cannot write to this object: it was frozen by %s on %s on entering the state "%s".'
+		.' Unfreeze it before changing it.';
 
 	/**
 	 * The frozen refusal without a state (a TEMPLATE of ErrorMessageTranslationMiddleware).

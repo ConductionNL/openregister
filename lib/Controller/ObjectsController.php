@@ -193,7 +193,11 @@ use RuntimeException;
  *
  * @spec openspec/specs/aggregation-api/spec.md
  */
-class ObjectsController extends Controller implements SchemaChangeReportingControllerInterface, PortalPropertyScopedControllerInterface, ObjectListingInterface {
+class ObjectsController extends Controller implements
+	SchemaChangeReportingControllerInterface,
+	PortalPropertyScopedControllerInterface,
+	ObjectListingInterface
+{
 	use \OCA\OpenRegister\Controller\Trait\HandlesExceptionsTrait;
 	use ResolvesRegisterAndSchemaTrait;
 
@@ -1699,7 +1703,7 @@ class ObjectsController extends Controller implements SchemaChangeReportingContr
 
 			$written += count($data['results']);
 			$cursor = (string)ListingSyncParams::nextCursor(results: $data['results'], limit: $size);
-		} while ($scan->continues(cursor: $cursor, written: $written));
+		} while ($scan->continues(cursor: $cursor, written: $written) === true);
 	}//end jsonLines()
 
 	/**
@@ -3803,7 +3807,8 @@ class ObjectsController extends Controller implements SchemaChangeReportingContr
 	 * @param ObjectShow        $show The object asked for and its resolved scope.
 	 * @param ObjectReadOptions $read The caller's scope.
 	 *
-	 * @return array{to: array<string, mixed>, resolved: array<string, mixed>}|null Null when it did not move from here or the new address does not resolve.
+	 * @return array{to: array<string, mixed>, resolved: array<string, mixed>}|null Null when it did not move from here
+	 *     or the new address does not resolve.
 	 */
 	private function movedDestination(ObjectShow $show, ObjectReadOptions $read): ?array {
 		$lookup = $this->movedObjectLookup();

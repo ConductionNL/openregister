@@ -28,6 +28,16 @@ use JsonSerializable;
  *
  * @SuppressWarnings(PHPMD.LongVariable) The properties are the report's JSON keys in the stored
  *                                       audit result and are read by name; a shorter name changes that contract.
+ *
+ * @psalm-type MetadataPass = array{info_fields_stripped?: int, xmp_stripped?: bool}
+ * @psalm-type PayloadPass = array{
+ *     annotationsRemoved?: int,
+ *     embeddedFilesRemoved?: int,
+ *     javascriptRemoved?: int,
+ *     openActionsRemoved?: int,
+ *     additionalActionsRemoved?: int,
+ *     preservedAttachments?: list<array{name: string, relationship: string}>
+ * }
  */
 final class PdfSanitizationReport implements JsonSerializable {
 
@@ -93,12 +103,8 @@ final class PdfSanitizationReport implements JsonSerializable {
 	 * A count a pass does not report is zero, a flag false and the kept attachments empty, so
 	 * `new PdfSanitizationReport()` is the report of a PDF nothing was removed from.
 	 *
-	 * @param array{info_fields_stripped?: int, xmp_stripped?: bool} $metadata What
-	 *     {@see Pdf\PdfMetadataSanitizer::sanitize()} scrubbed.
-	 * @param array{annotationsRemoved?: int, embeddedFilesRemoved?: int, javascriptRemoved?: int,
-	 *     openActionsRemoved?: int, additionalActionsRemoved?: int,
-	 *     preservedAttachments?: list<array{name: string, relationship: string}>} $payload What
-	 *     {@see Pdf\PdfPayloadStripper::strip()} removed and kept.
+	 * @param MetadataPass $metadata What {@see Pdf\PdfMetadataSanitizer::sanitize()} scrubbed.
+	 * @param PayloadPass  $payload  What {@see Pdf\PdfPayloadStripper::strip()} removed and kept.
 	 */
 	public function __construct(array $metadata=[], array $payload=[]) {
 		$this->metadataFieldsScrubbed   = (int) ($metadata['info_fields_stripped'] ?? 0);

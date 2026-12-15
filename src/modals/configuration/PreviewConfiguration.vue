@@ -327,6 +327,8 @@ export default {
 .previewConfiguration__changes td {
 	padding: 2px 8px;
 	text-align: start;
-	word-break: break-word;
+	/* the spec's definition of the deprecated `word-break: break-word` */
+	word-break: normal;
+	overflow-wrap: anywhere;
 }
 </style>

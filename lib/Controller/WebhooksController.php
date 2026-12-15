@@ -1760,7 +1760,10 @@ class WebhooksController extends Controller {
 	private function unfilteredLogPage(WebhookLogQuery $query): array {
 		if ($query->webhookId !== null) {
 			return [
-				'results' => $this->webhookLogMapper->findByWebhook(webhookId: $query->webhookId, page: new ListQuery(limit: $query->limit, offset: $query->offset)),
+				'results' => $this->webhookLogMapper->findByWebhook(
+					webhookId: $query->webhookId,
+					page: new ListQuery(limit: $query->limit, offset: $query->offset)
+				),
 				'total' => $this->webhookLogMapper->countByWebhook(webhookId: $query->webhookId),
 			];
 		}

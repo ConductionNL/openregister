@@ -1502,11 +1502,17 @@ class FileService implements FileServiceInterface, FileHandlerSupportInterface, 
 		?string $fileName = null,
 	): File {
 		// A value object wins; otherwise the object and file name passed by name win over the positional ones.
-		$target = $target instanceof FileTarget ? $target : self::fileTargetFor(object: $objectEntity ?? $target, registerId: $registerId);
-		$upload = $upload instanceof FileUpload ? $upload : self::namedUpload(
-			name: $fileName ?? $upload,
-			unnamed: new FileUpload(fileName: '', content: $content, share: $share, tags: $tags)
-		);
+		if (($target instanceof FileTarget) === false) {
+			$target = self::fileTargetFor(object: $objectEntity ?? $target, registerId: $registerId);
+		}
+
+		if (($upload instanceof FileUpload) === false) {
+			$upload = self::namedUpload(
+				name: $fileName ?? $upload,
+				unnamed: new FileUpload(fileName: '', content: $content, share: $share, tags: $tags)
+			);
+		}
+
 		if ($target === null || $upload === null) {
 			throw new InvalidArgumentException('addFile() needs an object and a file name, or a FileTarget and a FileUpload.');
 		}
@@ -1582,10 +1588,13 @@ class FileService implements FileServiceInterface, FileHandlerSupportInterface, 
 		?string $fileName = null,
 	): File {
 		// A FileUpload wins; otherwise the file name passed by name wins over the positional one.
-		$upload = $upload instanceof FileUpload ? $upload : self::namedUpload(
-			name: $fileName ?? $upload,
-			unnamed: new FileUpload(fileName: '', content: $content, share: $share, tags: $tags)
-		);
+		if (($upload instanceof FileUpload) === false) {
+			$upload = self::namedUpload(
+				name: $fileName ?? $upload,
+				unnamed: new FileUpload(fileName: '', content: $content, share: $share, tags: $tags)
+			);
+		}
+
 		if ($upload === null) {
 			throw new InvalidArgumentException('saveFile() needs a file name or a FileUpload.');
 		}
@@ -2223,7 +2232,10 @@ class FileService implements FileServiceInterface, FileHandlerSupportInterface, 
 	private function assertNameIsFree(\OCP\Files\Folder $folder, string $name): void {
 		try {
 			$folder->get($name);
-			throw new FileActionRefusedException(message: 'A file with name "' . $name . '" already exists for this object', httpStatus: FileActionRefusedException::CONFLICT);
+			throw new FileActionRefusedException(
+				message: 'A file with name "' . $name . '" already exists for this object',
+				httpStatus: FileActionRefusedException::CONFLICT
+			);
 		} catch (\OCP\Files\NotFoundException $e) {
 			// Name is available.
 		}

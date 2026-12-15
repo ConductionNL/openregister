@@ -283,13 +283,21 @@ class DeclaredProviderResolver {
 		$entry   = $declaration['entry'];
 		$baseUrl = self::stringField(entry: $entry, key: 'baseUrl');
 		$valid   = $declaration['valid'] === true;
-		$lane    = $valid === true ? $declaration['lane'] : '';
+		$lane    = '';
+		$reason  = '';
+		if ($valid === true) {
+			$lane = $declaration['lane'];
+		}
+
+		if ($valid === false) {
+			$reason = $declaration['reason'];
+		}
 
 		return $this->reviewHead(identifier: $identifier, declaration: $declaration, lane: $lane) + [
 			'host'       => (string) (parse_url($baseUrl, PHP_URL_HOST) ?? ''),
 			'baseUrl'    => $baseUrl,
 			'allowRules' => $this->reviewRules(rules: ($entry['allowRules'] ?? [])),
-			'reason'     => $valid === true ? '' : $declaration['reason'],
+			'reason'     => $reason,
 		];
 	}//end reviewRow()
 
@@ -304,10 +312,13 @@ class DeclaredProviderResolver {
 	 */
 	private function reviewHead(string $identifier, array $declaration, string $lane): array {
 		$title = trim(self::stringField(entry: $declaration['entry'], key: 'title'));
+		if ($title === '') {
+			$title = $identifier;
+		}
 
 		return [
 			'identifier'   => $identifier,
-			'title'        => $title !== '' ? $title : $identifier,
+			'title'        => $title,
 			'origin'       => $declaration['app'],
 			'status'       => $this->resolve(identifier: $identifier)['status'],
 			'lane'         => $lane,

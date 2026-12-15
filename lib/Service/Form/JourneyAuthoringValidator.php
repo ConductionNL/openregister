@@ -378,7 +378,8 @@ class JourneyAuthoringValidator {
 		$findings = [];
 		$made     = [];
 		foreach ($writes as $index => $write) {
-			$findings = array_merge($findings, $this->writeFindings(write: $write, step: new JourneyStepContext(stepId: $stepId, journey: $journey, made: $made)));
+			$step     = new JourneyStepContext(stepId: $stepId, journey: $journey, made: $made);
+			$findings = array_merge($findings, $this->writeFindings(write: $write, step: $step));
 			$made[$this->repeats->nameOf(write: $write, index: $index)] = true;
 		}
 

@@ -408,7 +408,8 @@ final class CoreServiceBindings {
 		Organisation\PromotionPackageReaderInterface::class => Organisation\PromotionPackageReader::class,
 		\OCA\OpenRegister\Kernel\Contracts\SchemaReadRightInterface::class => \OCA\OpenRegister\Service\Object\SchemaReadRight::class,
 		\OCA\OpenRegister\Kernel\Contracts\ActiveOrganisationReaderInterface::class => ActiveOrganisationReader::class,
-		\OCA\OpenRegister\Kernel\Contracts\EntityOrganisationResolverInterface::class => \OCA\OpenRegister\Service\Organisation\EntityOrganisationResolver::class,
+		\OCA\OpenRegister\Kernel\Contracts\EntityOrganisationResolverInterface::class
+			=> \OCA\OpenRegister\Service\Organisation\EntityOrganisationResolver::class,
 		\OCA\OpenRegister\Kernel\Contracts\ObjectAuditSealInterface::class => \OCA\OpenRegister\Db\AuditTrail\ObjectAuditSeal::class,
 		ExpiredObjectStoreInterface::class => ExpiredObjectStore::class,
 		DerivedTranslationsInterface::class => TranslationStatusService::class,
@@ -469,7 +470,8 @@ final class CoreServiceBindings {
 		ShareGrantorInterface::class => ShareGrantor::class,
 		// What federation (FederationShareService) asks of the share checks (Y52).
 		\OCA\OpenRegister\Kernel\Contracts\Core\FederationShareGrantorInterface::class => ShareGrantor::class,
-		\OCA\OpenRegister\Kernel\Contracts\Core\FederationShareCreatorCheckInterface::class => \OCA\OpenRegister\Service\Federation\ShareCreatorCheck::class,
+		\OCA\OpenRegister\Kernel\Contracts\Core\FederationShareCreatorCheckInterface::class
+			=> \OCA\OpenRegister\Service\Federation\ShareCreatorCheck::class,
 		\OCA\OpenRegister\Kernel\Contracts\Core\FederationShareLifetimeInterface::class => \OCA\OpenRegister\Service\Federation\ShareLifetime::class,
 		FieldEncryptionHandlerInterface::class => FieldEncryptionHandler::class,
 		PdokGeocoderInterface::class => PdokGeocoder::class,
@@ -594,7 +596,8 @@ final class CoreServiceBindings {
 		ObjectGrantsReportInterface::class => ObjectGrantsReport::class,
 		ObjectOwnershipServiceInterface::class => ObjectOwnershipService::class,
 		ObjectScopeResolverInterface::class => ObjectScopeResolver::class,
-		\OCA\OpenRegister\Kernel\Contracts\Core\SchemaReferenceResolverInterface::class => \OCA\OpenRegister\Service\Object\SaveObject\RelationCascadeHandler::class,
+		\OCA\OpenRegister\Kernel\Contracts\Core\SchemaReferenceResolverInterface::class
+			=> \OCA\OpenRegister\Service\Object\SaveObject\RelationCascadeHandler::class,
 		ObjectSharingServiceInterface::class => ObjectSharingService::class,
 		OrganisationSpecialRightsInterface::class => OrganisationSpecialRights::class,
 		PermissionCatalogueInterface::class => PermissionCatalogue::class,

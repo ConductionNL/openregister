@@ -36,6 +36,9 @@ use Throwable;
  * Reads the glossary once per language pair and matches it in memory.
  *
  * @spec openspec/changes/ai-translation-with-a-glossary/specs
+ *
+ * @psalm-type GlossaryTerm = array{term: string, translation: string, doNotTranslate: bool, caseSensitive: bool, register: string}
+ * @phpstan-type GlossaryTerm array{term: string, translation: string, doNotTranslate: bool, caseSensitive: bool, register: string}
  */
 class GlossaryService {
 
@@ -140,8 +143,8 @@ class GlossaryService {
 	/**
 	 * The terms that apply to a register: the global ones and the register's own.
 	 *
-	 * @param list<array{term: string, translation: string, doNotTranslate: bool, caseSensitive: bool, register: string}> $terms    The pair's terms.
-	 * @param string|null                                                                                              $register The register the text belongs to, if any.
+	 * @param list<GlossaryTerm> $terms    The pair's terms.
+	 * @param string|null        $register The register the text belongs to, if any.
 	 *
 	 * @return list<array{term: string, translation: string, doNotTranslate: bool, caseSensitive: bool, register: string}>
 	 */

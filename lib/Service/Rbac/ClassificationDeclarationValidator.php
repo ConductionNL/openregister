@@ -239,7 +239,10 @@ final class ClassificationDeclarationValidator {
 				continue;
 			}
 
-			$errors = array_merge($errors, $this->levelReference(value: ($entry[$shape['level']] ?? null), levels: $shape['levels'], where: $where . '.' . $shape['level']));
+			$errors = array_merge(
+				$errors,
+				$this->levelReference(value: ($entry[$shape['level']] ?? null), levels: $shape['levels'], where: $where . '.' . $shape['level'])
+			);
 		}
 
 		return $errors;

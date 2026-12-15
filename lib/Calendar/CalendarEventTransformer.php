@@ -316,6 +316,13 @@ class CalendarEventTransformer {
 		return new DateTime($value);
 	}//end parseDate()
 
+	/**
+	 * The placeholder start of an event without a readable date: the Unix epoch.
+	 *
+	 * @param bool $allDay Whether the event is an all-day event (a DATE rather than a DATE-TIME).
+	 *
+	 * @return array{0: string, 1: array<string, string>} The formatted value and its iCalendar parameters.
+	 */
 	private function placeholderDate(bool $allDay): array {
 		$fallback = new DateTime('@0');
 		if ($allDay === true) {

@@ -4623,4 +4623,109 @@ class ErrorMessageTranslationMiddlewareTest extends TestCase {
 		}
 	}//end testTheObjectGraphTransferRefusalsAreTranslatedEverywhere()
 
+	/**
+	 * The external-table write refusals that carry no SQLSTATE (composite id shape, generic constraint, unknown or
+	 * non-scalar property, missing composite key column), which ObjectSourceErrorMiddleware answers in `error`, read
+	 * in the Dutch catalogue's words with the column in place, and each is translated in every backend locale but
+	 * English (#1904).
+	 *
+	 * @return void
+	 */
+	public function testTheExternalTableShapeRefusalsAreTranslatedEverywhere(): void {
+		$nl   = json_decode((string)file_get_contents(__DIR__ . '/../../../l10n/nl.json'), true)['translations'];
+		$l10n = $this->createMock(IL10N::class);
+		$l10n->method('t')->willReturnCallback(
+			static fn (string $text, array $parameters=[]): string => vsprintf(($nl[$text] ?? $text), $parameters)
+		);
+		$middleware = new ErrorMessageTranslationMiddleware(l10n: $l10n);
+
+		$cases = [
+			["The object id does not match the table's composite key shape.", null, 400],
+			['A constraint on the external table was violated.', null, 422],
+			['Property "%s" is not a column of the external table.', 'postcode', 400],
+			['Property "%s" must be a scalar value.', 'postcode', 400],
+			['Composite-key inserts must supply every key column; "%s" is missing.', 'order_id', 400],
+		];
+		foreach ($cases as [$key, $value, $status]) {
+			$sent     = $key;
+			$expected = $nl[$key];
+			if ($value !== null) {
+				$sent     = sprintf($key, $value);
+				$expected = sprintf($nl[$key], $value);
+				$this->assertContains($key, ErrorMessageTranslationMiddleware::TEMPLATES, $key);
+			}
+
+			$out = $middleware->afterController(null, 'x', new JSONResponse(['error' => $sent], $status));
+			$this->assertSame($expected, $out->getData()['error'], $key);
+			$this->assertNotSame($sent, $out->getData()['error'], $key);
+
+			foreach (glob(__DIR__ . '/../../../l10n/*.json') as $file) {
+				$translations = json_decode((string)file_get_contents($file), true)['translations'];
+				$this->assertArrayHasKey($key, $translations, basename($file));
+				if (basename($file) !== 'en.json') {
+					$this->assertNotSame($key, $translations[$key], basename($file));
+					$this->assertSame(substr_count($key, '%s'), substr_count($translations[$key], '%s'), basename($file));
+				}
+			}
+		}
+	}//end testTheExternalTableShapeRefusalsAreTranslatedEverywhere()
+
+	/**
+	 * The 4xx sentences controllers write themselves (object key, audit category, code step right and items, schema
+	 * classification and import reference, inbox counts, content report status, URN lookup, translation
+	 * object, schema delete dispositions, flow subject schema and graph body, share grant check, read rate limit)
+	 * read in the Dutch catalogue's words with their values in place, and each is translated in every backend locale
+	 * but English (#1904).
+	 *
+	 * @return void
+	 */
+	public function testTheControllerWrittenRefusalsAreTranslatedEverywhere(): void {
+		$nl   = json_decode((string)file_get_contents(__DIR__ . '/../../../l10n/nl.json'), true)['translations'];
+		$l10n = $this->createMock(IL10N::class);
+		$l10n->method('t')->willReturnCallback(
+			static fn (string $text, array $parameters=[]): string => vsprintf(($nl[$text] ?? $text), $parameters)
+		);
+		$middleware = new ErrorMessageTranslationMiddleware(l10n: $l10n);
+
+		$cases = [
+			['The key needs a value for: %s.', ['kvkNumber, branch']],
+			['category must be "%s" or "%s"', ['domain', 'administrative']],
+			['Trying a code step needs the right %s.', ['flow.code']],
+			['items must be a list of at most %s objects.', ['50']],
+			['classification must be one of: %s.', ['public, internal']],
+			['A "reference" identifying the %s type/objecttype to import is required.', ['GGM']],
+			['counts must be a list of at most %s inbox queries', ['50']],
+			['status must be one of: %s', ['open, resolved']],
+			['URL is not an OpenRegister object reference', []],
+			['object not found', []],
+			['force and deleteObjects are mutually exclusive: force orphans the objects, deleteObjects removes them. Pick one.', []],
+			["The subject's schema could not be resolved.", []],
+			[
+				'Body does not describe a flow graph: it needs a non-empty "nodes" list whose entries carry an "id", '
+				. 'and a non-empty "edges" list whose entries carry "from"/"to".',
+				[],
+			],
+			['The grant could not be checked against your own rights', []],
+			['Rate limit exceeded', []],
+		];
+		foreach ($cases as [$key, $values]) {
+			$sent = vsprintf($key, $values);
+			$out  = $middleware->afterController(null, 'x', new JSONResponse(['error' => $sent], 400));
+			$this->assertSame(vsprintf($nl[$key], $values), $out->getData()['error'], $key);
+			$this->assertNotSame($sent, $out->getData()['error'], $key);
+			if ($values !== []) {
+				$this->assertContains($key, ErrorMessageTranslationMiddleware::TEMPLATES, $key);
+			}
+
+			foreach (glob(__DIR__ . '/../../../l10n/*.json') as $file) {
+				$translations = json_decode((string)file_get_contents($file), true)['translations'];
+				$this->assertArrayHasKey($key, $translations, basename($file));
+				if (basename($file) !== 'en.json') {
+					$this->assertNotSame($key, $translations[$key], basename($file));
+					$this->assertSame(substr_count($key, '%s'), substr_count($translations[$key], '%s'), basename($file));
+				}
+			}
+		}
+	}//end testTheControllerWrittenRefusalsAreTranslatedEverywhere()
+
 }//end class
