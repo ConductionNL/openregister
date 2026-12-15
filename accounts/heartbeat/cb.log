@@ -971,3 +971,4 @@
 2026-12-15T03:32:01Z cb-7 end env-portal-tickets-r3 decision + plan, no code
 2026-12-15T03:32:02Z cb-1 start
 2026-12-15T03:32:45Z cb-7 end env-portal-tickets-r3 timeline source decided, no code
+2026-12-15T03:33:24Z cb-8 end env-portal-pages-r3 portaliq#4588 PtTeam head (h1+lede) MERGE PLEASE; left: PtTeam account card/Meldingen/Organisatie cards and side menu need generic widgets; plus cc-8's list (document-list widget, env/users data heads, PtInvoices, PtOrder)
