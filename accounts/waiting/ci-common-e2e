@@ -1,1 +1,1 @@
-2026-12-15T18:13:36Z .github#1064 merged 17:40Z; dossiq main push run 49607150895 (17:49Z, 7df641a9) and shillinq 49605294132 (17:40:19Z, d1a9775a) still queued for runners; when completed check the E2E job for 'Uploads are refused until files_antivirus', then done
+2026-12-15T20:17:49Z runner backlog: dossiq main 49607150895 (7df641a9) still queued; shillinq 49605294132 cancelled, newer 49613233317 (a7240f11, 18:18Z) queued; when completed check the E2E job for 'Uploads are refused until files_antivirus', then done
