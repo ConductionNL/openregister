@@ -1,1 +1,1 @@
-2026-12-15T22:37:27Z jc-7 openregister#16190 ConversationMapperInterface 26 -> 11 (awaiting merge into feature/refactoring; self-merge blocked); EntityRelationMapperInterface skipped (Core-typed rest); next: SearchTrailMapperInterface
+2026-12-15T22:42:36Z jc-8 openregister#16193 SearchTrailMapperInterface 26 -> 9 merged into feature/refactoring; #16190 (ConversationMapper, jc-7) still awaits merge; next fleet-free: RegisterMapperInterface/Db mappers (EntityRelationMapper skipped: Core-typed)
