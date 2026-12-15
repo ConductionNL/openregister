@@ -1471,6 +1471,7 @@
 2026-12-15T19:56:39Z cc-4 end main-green-decidiq waiting on merges
 2026-12-15T20:07:05Z cc-4 end cov-pw-shillinq-2 shillinq#3958 merged, 5 tests
 2026-12-15T20:09:45Z cc-6 start
+2026-12-15T20:36:34Z cc-6 end cov-pw-decidiq 32 e2e tests on decidiq feature/test-coverage (9d17cd4)
 2026-12-15T20:12:34Z cc-3 end cov-pw-pipelinq-3 1 scenario, pipelinq#5281 merged
 2026-12-15T20:15:15Z cc-5 end cov-pw-shillinq no PR: compares-periods already covered; from-list-to-detail blocked by app gap (detail page lacks declarations/lines tables)
 2026-12-15T20:16:52Z cc-7 start
