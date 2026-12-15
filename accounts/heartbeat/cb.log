@@ -1146,7 +1146,9 @@
 2026-12-15T09:07:09Z cb-6 start
 2026-12-15T09:07:24Z cb-6 idle (free lanes target repos outside session scope or are recently rechecked/waiting on unmerged PRs)
 2026-12-15T09:14:06Z cb-7 start
+2026-12-15T09:39:47Z cb-7 end main-green-versioniq opened versioniq#1087-#1096 psalm fixes, waits on merge
 2026-12-15T09:20:53Z cb-8 start
+2026-12-15T09:35:31Z cb-8 end env-portal-tickets-r3 Volgers: pipelinq#5265, portaliq#4612
 2026-12-15T09:31:53Z cb-1 start
 2026-12-15T09:32:57Z cb-1 end or-n1 batch 16 verified fixed, no code
 2026-12-15T09:33:39Z cb-1 end main-green-dossiq waiting on queued CI
@@ -1155,3 +1157,9 @@
 2026-12-15T09:35:02Z cb-1 end build-learniq nothing to build (5.2 waits a release)
 2026-12-15T09:35:27Z cb-1 end build-keepiq, build-openregister nothing buildable (waiting files refreshed)
 2026-12-15T09:41:43Z cb-1 end cov-pw-learniq-2 stack verified working, no spec written
+2026-12-15T09:38:47Z cb-2 start
+2026-12-15T09:39:10Z cb-8 end env-portal-tickets-r3 Hoort bij environment source: pipelinq#5266
+2026-12-15T09:39:28Z cb-2 end live-n1 nothing actionable
+2026-12-15T09:39:45Z cb-2 skipped branch-triage lanes: deletes refused in sandbox, set waiting
+2026-12-15T09:40:00Z cb-2 idle: free lanes were or-n1 (lost lease race to ag-3), ovf-d1 (cc-1 nothing codeable 09:37Z), live-n1 (nothing actionable), branch-triage (deletes blocked); remaining are full-stack coverage lanes, not started
+2026-12-15T09:40:25Z cb-7 start estimator-fit

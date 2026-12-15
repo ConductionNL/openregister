@@ -117,3 +117,10 @@
 2026-12-15T09:32:49Z ag-8 end routes-attribute-routing survey
 2026-12-15T09:34:56Z ag-8 end thin-kernel-interfaces inventory
 2026-12-15T09:35:41Z ag-8 end thin-kernel-interfaces analysis
+2026-12-15T09:36:12Z ag-8 end merge-c nothing foreign
+2026-12-15T09:38:00Z ag-3 start
+2026-12-15T09:38:47Z ag-3 end main-green-thematiq waiting on merges
+2026-12-15T09:39:28Z ag-3 end or-n1 verify-only batch 19-23
+2026-12-15T09:40:04Z ag-3 end ovf-d1 nothing codeable
+2026-12-15T09:40:24Z ag-4 start
+2026-12-15T09:41:12Z ag-4 end cov-pw-dossiq-2 blocked: no NC34 in sandbox (download host 403)
