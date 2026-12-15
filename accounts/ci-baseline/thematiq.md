@@ -35,3 +35,7 @@ Read dispatch run 49269764465 (83acc28c; main's push runs since are queued/cance
 - phpstan: clean on main (phpstan/phpstan is in require-dev now; 0 errors locally).
 - NOT mine, fails on main too: vitest textFieldFocusRing 'no set sheet carries a focused field outline or shadow' flags css/token-overrides/officeeu.css body#body-login .input-field__input:focus (outline 0, box-shadow, from 7e097a8). Needs an officeeu decision (own ring like conduction-new via OWN_FIELD_RING, or drop the ring).
 - Still open: psalm (#3411), Hydra Gates, Newman, Playwright 8/8.
+
+## 2026-12-15T00:41:52Z cb-2
+- thematiq#3426 (MERGE PLEASE): vitest textFieldFocusRing red on main fixed: officeeu sign-in field ring is now a 1px outline at offset 0 with box-shadow none, officeeu registered in OWN_FIELD_RING, officeeuTokenSet updated; vitest 3662/3662. Possible small conflict with #3425 in officeeu.css (formatting).
+- Still open: psalm (#3411), Hydra Gates, Newman, Playwright 8/8.
