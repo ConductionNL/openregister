@@ -399,3 +399,4 @@
 2026-12-15T19:20:30Z ag-1 start
 2026-12-15T19:21:02Z ag-1 idle (free lanes need /opt/nextcloud-34 or pcov, absent in this env; build-openregister waits on openregister#16064 merge)
 2026-12-15T19:25:02Z ag-7 end unit-lane-u09-size-other PR 16105 merged
+2026-12-15T19:27:20Z ag-2 start
