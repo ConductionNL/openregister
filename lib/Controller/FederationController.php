@@ -1332,34 +1332,72 @@ class FederationController extends Controller {
 	 * @return array<int, array<string, mixed>> The visible records, rendered.
 	 */
 	private function applyShareVisibility(array $objects, FederatedShare $share): array {
-		$org = (string)$share->getOrganisation();
 		$visible = [];
 		foreach ($objects as $object) {
-			if ($object instanceof ObjectEntity === false || (string)$object->getOrganisation() !== $org) {
-				continue;
-			}
-
-			// The recipient is a principal: a deny that takes `read` from it
-			// keeps the object at home (REQ-PCF-001, design D-1).
-			if ($this->remoteRecipients->refuses(share: $share, object: $object, verb: 'read') === true) {
-				continue;
-			}
-
-			$rendered = $this->rendered(share: $share, object: $object);
-			if ($share->getScope() === 'object') {
+			$rendered = $this->visibleRendering(object: $object, share: $share);
+			if ($rendered !== null) {
 				$visible[] = $rendered;
-				continue;
 			}
-
-			if (in_array($this->readConfidentiality(object: $rendered), self::PUBLIC_CONFIDENTIALITY, true) === false) {
-				continue;
-			}
-
-			$visible[] = $rendered;
 		}
 
 		return $visible;
 	}//end applyShareVisibility()
+
+	/**
+	 * One record rendered for the share, or null when the share may not serve it.
+	 *
+	 * @param mixed          $object A record found.
+	 * @param FederatedShare $share  The share being served.
+	 *
+	 * @return array<string, mixed>|null The rendered record, or null.
+	 */
+	private function visibleRendering(mixed $object, FederatedShare $share): ?array {
+		if ($this->sameOrganisation(object: $object, share: $share) === false) {
+			return null;
+		}
+
+		// The recipient is a principal: a deny that takes `read` from it
+		// keeps the object at home (REQ-PCF-001, design D-1).
+		if ($this->remoteRecipients->refuses(share: $share, object: $object, verb: 'read') === true) {
+			return null;
+		}
+
+		$rendered = $this->rendered(share: $share, object: $object);
+		if ($this->confidentialityServes(rendered: $rendered, share: $share) === false) {
+			return null;
+		}
+
+		return $rendered;
+	}//end visibleRendering()
+
+	/**
+	 * Whether the share may serve a record of this confidentiality: an object-scope share serves the one
+	 * object the sharer chose, every other scope only public records.
+	 *
+	 * @param array<string, mixed> $rendered The rendered record.
+	 * @param FederatedShare       $share    The share being served.
+	 *
+	 * @return bool True when the share may serve it.
+	 */
+	private function confidentialityServes(array $rendered, FederatedShare $share): bool {
+		return $share->getScope() === 'object'
+			|| in_array($this->readConfidentiality(object: $rendered), self::PUBLIC_CONFIDENTIALITY, true) === true;
+	}//end confidentialityServes()
+
+	/**
+	 * Whether this is a record whose own organisation field equals the share's (both empty counts as equal).
+	 *
+	 * @param mixed          $object A record found.
+	 * @param FederatedShare $share  The share being served.
+	 *
+	 * @return bool True for a record of the share's organisation.
+	 *
+	 * @psalm-assert-if-true ObjectEntity $object
+	 */
+	private function sameOrganisation(mixed $object, FederatedShare $share): bool {
+		return $object instanceof ObjectEntity
+			&& (string)$object->getOrganisation() === (string)$share->getOrganisation();
+	}//end sameOrganisation()
 
 	/**
 	 * An object as a share serves it: an object-scope share keeps to the properties its creator may read,
