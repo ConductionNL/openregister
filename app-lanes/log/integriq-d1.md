@@ -96,3 +96,4 @@
 - 2026-12-15T14:27:51Z integriq-d1 (pool ag-2) checked: batch 3 + #960 already on main, batch 1 blocked on UserController; no PR. Lease released.
 - 2026-12-15T19:15:16Z OVERFLOW run start (pool cb-7): integriq/passwork-source 4.1 locales + 4.2 archive
 - 2026-12-15T19:16:21Z integriq-d1 (pool cb-7) OVERFLOW integriq/passwork-source: PR integriq#4863 (4.1 ticked: no strings, l10n gates green; blockers named for 1.2 external, 2.1c .github#1058, 4.2). MERGE PLEASE for #4863 and .github#1058 queued. After both merge + a Passwork test account: archive. Other integriq changes: every open task is external/live-pass (checked 15 Dec). Lease released.
+- 2026-12-15T19:18:12Z integriq-d1 (pool cc-7) checked: all 21 integriq open changes have only external/live-pass tasks (BLOCKED-EXTERNAL), passwork waits on #4863 + .github#1058; overflow lists unchanged. No PR. Lease released.
