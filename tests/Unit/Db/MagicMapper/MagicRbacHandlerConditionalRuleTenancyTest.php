@@ -27,6 +27,7 @@ declare(strict_types=1);
 namespace OCA\OpenRegister\Tests\Unit\Db\MagicMapper;
 
 use OCA\OpenRegister\Db\MagicMapper;
+use OCA\OpenRegister\Db\MagicMapper\ReadPosture;
 use OCA\OpenRegister\Db\MagicMapper\MagicOrganizationHandler;
 use OCA\OpenRegister\Db\MagicMapper\MagicRbacHandler;
 use OCA\OpenRegister\Db\MagicMapper\MagicReadTable;
@@ -407,7 +408,8 @@ class MagicRbacHandlerConditionalRuleTenancyTest extends TestCase {
 
 		$this->searchHandler(organisation: $organisation)->applyAccessControlToQuery(
 			qb: $this->queryBuilder(),
-			schema: $this->schema(read: [self::TEAM_RULE])
+			table: new MagicReadTable(schema: $this->schema(read: [self::TEAM_RULE])),
+			posture: new ReadPosture(rbac: true, multitenancy: true, multitenancyExplicit: false)
 		);
 
 	}//end testSingleObjectReadByATeamMemberKeepsTheOrganisationFilter()
@@ -425,7 +427,8 @@ class MagicRbacHandlerConditionalRuleTenancyTest extends TestCase {
 
 		$this->searchHandler(organisation: $organisation)->applyAccessControlToQuery(
 			qb: $this->queryBuilder(),
-			schema: $this->schema(read: [self::PROVIDER_RULE])
+			table: new MagicReadTable(schema: $this->schema(read: [self::PROVIDER_RULE])),
+			posture: new ReadPosture(rbac: true, multitenancy: true, multitenancyExplicit: false)
 		);
 
 	}//end testSingleObjectReadThroughAnUnmarkedProviderRuleKeepsTheOrganisationFilter()
@@ -444,7 +447,8 @@ class MagicRbacHandlerConditionalRuleTenancyTest extends TestCase {
 
 		$this->searchHandler(organisation: $organisation)->applyAccessControlToQuery(
 			qb: $this->queryBuilder(),
-			schema: $this->schema(read: [['group' => 'aanbod-beheerder', 'crossOrganisation' => true]])
+			table: new MagicReadTable(schema: $this->schema(read: [['group' => 'aanbod-beheerder', 'crossOrganisation' => true]])),
+			posture: new ReadPosture(rbac: true, multitenancy: true, multitenancyExplicit: false)
 		);
 
 	}//end testSingleObjectReadThroughAMarkedRuleWithoutMatchDropsTheOrganisationFilter()
@@ -464,7 +468,8 @@ class MagicRbacHandlerConditionalRuleTenancyTest extends TestCase {
 
 		$this->searchHandler(organisation: $organisation)->applyAccessControlToQuery(
 			qb: $this->queryBuilder(),
-			schema: $this->schema(read: [self::MARKED_PROVIDER_RULE])
+			table: new MagicReadTable(schema: $this->schema(read: [self::MARKED_PROVIDER_RULE])),
+			posture: new ReadPosture(rbac: true, multitenancy: true, multitenancyExplicit: false)
 		);
 
 	}//end testSingleObjectReadThroughAMarkedProviderRuleWidensTheOrganisationScope()

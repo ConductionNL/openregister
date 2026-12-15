@@ -27,6 +27,7 @@ declare(strict_types=1);
 namespace OCA\OpenRegister\Tests\Unit\Db\MagicMapper;
 
 use OCA\OpenRegister\Db\MagicMapper\MagicMapperIdentity;
+use OCA\OpenRegister\Db\MagicMapper\ReadPosture;
 use Doctrine\DBAL\Connection;
 use Doctrine\DBAL\DriverManager;
 use Doctrine\DBAL\Platforms\SqlitePlatform;
@@ -392,9 +393,8 @@ class OrganisationContextTenancyTest extends TestCase {
 				$qb->select('t._uuid')->from('t', 't');
 				$this->searchHandler()->applyAccessControlToQuery(
 					qb: $qb,
-					schema: $this->schema(read: $read),
-					_rbac: ($query['_rbac'] ?? true),
-					_multitenancy: ($query['_multitenancy'] ?? true)
+					table: new MagicReadTable(schema: $this->schema(read: $read)),
+					posture: new ReadPosture(rbac: ($query['_rbac'] ?? true), multitenancy: ($query['_multitenancy'] ?? true), multitenancyExplicit: false)
 				);
 				return $this->uuids(qb: $qb);
 			}
