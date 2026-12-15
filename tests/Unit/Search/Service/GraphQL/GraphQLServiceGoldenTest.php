@@ -28,6 +28,7 @@ use GraphQL\Type\Schema;
 use OCA\OpenRegister\Kernel\Contracts\Core\Audit\AuditReaderInterface;
 use OCA\OpenRegister\Kernel\Contracts\Core\ObjectAccessInterface;
 use OCA\OpenRegister\Kernel\Contracts\Core\PropertyAccessInterface;
+use OCA\OpenRegister\Kernel\Contracts\Core\RegisterSchemaCatalogInterface;
 use OCA\OpenRegister\Db\MagicMapperInterface;
 use OCA\OpenRegister\Db\RegisterMapperInterface;
 use OCA\OpenRegister\Db\SchemaCatalog;
@@ -176,6 +177,7 @@ class GraphQLServiceGoldenTest extends TestCase {
 			schemas: $this->deps[SchemaMapperInterface::class],
 			tables: $this->createMock(\OCA\OpenRegister\Db\MagicMapperInterface::class)
 		);
+		$this->deps[RegisterSchemaCatalogInterface::class] = $this->deps[\OCA\OpenRegister\Db\SchemaCatalogInterface::class];
 
 		// High enough that an APCu-enabled build never reaches the limit.
 		$this->config = ['graphql_rate_limit' => '100000'];
