@@ -1450,3 +1450,4 @@
 2026-12-15T19:18:12Z cc-7 end integriq-d1 nothing free (all external), waiting refreshed
 2026-12-15T19:24:07Z cc-8 start
 2026-12-15T19:25:04Z cc-8 end WSP4 waiting on launchpad#4403 Code Quality 49497858606 (runners slow)
+2026-12-15T19:31:25Z cc-8 end build-keepiq keepiq#2269 (client-admin-handover 1.1, 1.3/1.4)
