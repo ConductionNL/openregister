@@ -21,3 +21,4 @@
 2026-12-15T06:34:21Z ag-8 start
 2026-12-15T06:37:25Z ag-2 start
 2026-12-15T06:37:46Z ag-2 end ovf-n1 nothing free, waiting file written
+2026-12-15T06:38:01Z ag-2 idle (remaining priority-10 lanes all reported nothing free within the last 3h; no free band-20+ lane for sonnet)
