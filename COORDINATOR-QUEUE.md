@@ -21203,3 +21203,4 @@ QUESTION perf-read-n1/perf-create-n1 (perf-dossiq-n1, 2026-12-15T19:29:53Z): Ope
 - 2026-12-15T20:04:43Z or-unit-U09 size-other: PR 16129 merged to feature/refactoring (966a9ef8), files lib/Files/Service/TextExtractionService.php, storeMailHeaders 18 -> 15 code lines
 - 2026-12-15T20:08:30Z or-unit-U15 frontend: PR 16130 files src/store/modules/object-relations/relationCache.js, src/components/object-relations/relationTab.js; javascript interfacing 3+ lines 29 -> 0 in relationCache.js (merged to feature/refactoring)
 - 2026-12-15T20:10:22Z or-mod-builder X89 BUILD: PR 16131 (merged into feature/refactoring), left: nothing (SourceConnection value object not needed, SourceInterface is Kernel already)
+- 2026-12-15T20:13:00Z or-unit-U05 frontend: PR 16132 files src/store/modules/quality.js + 6 callers; quality.js units above 2 params 7 -> 0 (merged to feature/refactoring)
