@@ -1,1 +1,1 @@
-2026-12-15T20:44:59Z ag-7 PR 16154 merged to feature/refactoring: FederationController::resolveAcceptedShare under 16 lines
+2026-12-15T22:48:28Z cb-8 PRs 16196+16199 merged to feature/refactoring: TextExtractionService sanitizeText, chunkRecursive, persistChunksForSource, performTextExtraction within 15 lines
