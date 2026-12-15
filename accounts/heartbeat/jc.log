@@ -111,10 +111,31 @@
 2026-12-15T22:24:03Z jc-5 end fix-shillinq-default-sort shillinq#3977 opened, MERGE PLEASE queued
 2026-12-15T22:18:24Z jc-2 end cov-pw-launchpad 9 scenarios in launchpad#4419 #4420, merged into feature/test-coverage
 2026-12-15T22:22:40Z jc-1 start
+2026-12-15T22:44:21Z jc-1 end cov-pw-learniq stack built, attendance-closing branch pushed unverified (sandbox: OR transitions api unresolvable)
 2026-12-15T22:29:48Z jc-2 start
 2026-12-15T22:31:22Z jc-2 end main-green-humaniq PR #1572 eslint fix; other reds pending
 2026-12-15T22:36:26Z jc-3 start
 2026-12-15T22:37:27Z jc-7 end thin-kernel-interfaces openregister#16190 (merge blocked for worker, queued)
 2026-12-15T22:42:36Z jc-8 end thin-kernel-interfaces openregister#16193 SearchTrailMapperInterface 26 -> 9 merged into feature/refactoring; #16190 (ConversationMapper, jc-7) still awaits merge; next fleet-free: RegisterMapperInterface/Db mappers (EntityRelationMapper skipped: Core-typed)
+2026-12-15T23:03:25Z jc-5 fix-shillinq-default-sort done: #3977 merged
+2026-12-15T22:44:17Z jc-4 start
 2026-12-15T22:54:03Z jc-5 start
+<<<<<<< HEAD
+2026-12-15T23:17:53Z jc-5 end cov-newman-4 2 PRs shillinq#3978 #3979
+=======
+2026-12-15T22:55:49Z jc-4 end branch-triage-rest no actionable branches left without a stack; waiting file written
+2026-12-15T22:56:06Z jc-4 idle (branch-triage-or needs a stack and is worked in waves by others; nothing else cheap free)
+2026-12-15T22:57:59Z jc-6 start
+2026-12-15T23:05:00Z jc-7 start
+2026-12-15T23:11:04Z jc-7 end merge-b VERIFIED portaliq#4611, launchpad#4370 made mergeable
+2026-12-15T23:11:46Z jc-7 end modularity-builder-b6 pick NONE
+2026-12-15T23:11:30Z jc-8 start
+2026-12-15T23:17:09Z jc-3 end cov-pw-buildiq 8 scenarios merged buildiq#2465 #2466
+2026-12-15T23:18:45Z jc-8 end unit-lane-u05-frontend PR 16220 merged to feature/refactoring: draftsApi.js, migrationPacks.js, translations.js interfacing to 0 (js 3+ params 1.44% -> 1.11%; next: recordImport.js, fileTabFetch.js, MonitoringOverview.vue, connectedItemActions.js)
+2026-12-15T23:22:46Z jc-1 start
+2026-12-15T23:24:38Z jc-8 end merge-a VERIFIED openregister#16192; merged 0 (laptop merges)
+2026-12-15T23:25:23Z jc-8 end modularity-lander-r1 no open cloud/mod-* PRs to land (workers merge their own into feature/refactoring)
+2026-12-15T23:25:15Z jc-7 end unit-lane-u13-interfacing PR 16222 merged (applyAccessControlToQuery 6->3 params)
+2026-12-15T23:27:23Z jc-7 end unit-lane-u01-size-service PR 16226 merged
+>>>>>>> 9034f03d22ae53dafc5d49a1399079bdcbf3f737
 2026-12-15T23:17:53Z jc-5 end cov-newman-4 2 PRs shillinq#3978 #3979
