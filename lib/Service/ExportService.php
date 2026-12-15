@@ -491,6 +491,17 @@ class ExportService implements ObjectExporterInterface, TablePdfRendererInterfac
 			return $rows;
 		}
 
+		return self::anonymousRows(rows: $rows);
+	}//end documentRows()
+
+	/**
+	 * Rows for a public document: without `@self` and with personal data redacted.
+	 *
+	 * @param array<int, array<string, mixed>> $rows The rows.
+	 *
+	 * @return array<int, array<string, mixed>> The redacted rows.
+	 */
+	private static function anonymousRows(array $rows): array {
 		$envelope = new AnonymousEnvelope();
 
 		return array_map(
@@ -500,7 +511,7 @@ class ExportService implements ObjectExporterInterface, TablePdfRendererInterfac
 			},
 			$rows
 		);
-	}//end documentRows()
+	}//end anonymousRows()
 
 	/**
 	 * Export data to PDF format
@@ -614,20 +625,31 @@ class ExportService implements ObjectExporterInterface, TablePdfRendererInterfac
 		$this->assertPdfAvailable();
 
 		$this->maskedColumns = array_fill_keys(ExplicitReveal::explicitProperties(schema: $schema), true);
-		$data = $object->getObject();
 		$table = (new RecordPdfRows())->table(
 			title: (string) ($object->getName() ?? $object->getUuid() ?? 'Record'),
 			uuid: $object->getUuid(),
 			properties: $schema->getProperties(),
-			readable: fn (string $name): bool => $this->propertyRbacHandler->canReadProperty(
-				property: new SchemaProperty(schema: $schema, name: $name),
-				request: new PropertyAccessRequest(object: $data)
-			),
+			readable: $this->propertyReadable(schema: $schema, data: $object->getObject()),
 			value: fn (string $name): ?string => $this->getObjectValue(object: $object, header: $name)
 		);
 
 		return $this->renderPdfDocument(sections: [(new RowsPdfSection())->build(table: $table)], uid: $currentUser?->getUID());
 	}//end recordToPdf()
+
+	/**
+	 * Whether the current user may read a property of a record, by name.
+	 *
+	 * @param Schema               $schema The record's schema.
+	 * @param array<string, mixed> $data   The record's data.
+	 *
+	 * @return \Closure(string): bool The check.
+	 */
+	private function propertyReadable(Schema $schema, array $data): \Closure {
+		return fn (string $name): bool => $this->propertyRbacHandler->canReadProperty(
+			property: new SchemaProperty(schema: $schema, name: $name),
+			request: new PropertyAccessRequest(object: $data)
+		);
+	}//end propertyReadable()
 
 	/**
 	 * Render a table a caller in another component built as a PDF, as renderTableToPdf() does.
@@ -663,9 +685,26 @@ class ExportService implements ObjectExporterInterface, TablePdfRendererInterfac
 	 * @throws ExportTooLargeException When the combined object count exceeds {@see self::MAX_PDF_EXPORT_ROWS}.
 	 */
 	private function buildPdfSectionsForRegister(ExportRequest $request): array {
+		$sectionInput = $this->pdfSectionInputs(request: $request);
+
+		$sections = [];
+		foreach ($sectionInput as $input) {
+			$sections[] = $this->buildPdfSection(request: $input['request'], objects: $input['objects']);
+		}
+
+		return $sections;
+	}//end buildPdfSectionsForRegister()
+
+	/**
+	 * Each schema's request and objects for a register PDF, refused past the row cap before any section renders.
+	 *
+	 * @param ExportRequest $request The register export.
+	 *
+	 * @return array<int, array{request: ExportRequest, objects: array}> The inputs.
+	 */
+	private function pdfSectionInputs(ExportRequest $request): array {
 		$sectionInput = [];
 		$totalRows = 0;
-
 		foreach ($this->getSchemasForRegister(register: $request->register) as $schemaItem) {
 			$schemaRequest = $this->schemaRequest(request: $request, schema: $schemaItem);
 			$objects = $this->fetchObjectsForExport(request: $schemaRequest);
@@ -675,13 +714,8 @@ class ExportService implements ObjectExporterInterface, TablePdfRendererInterfac
 
 		$this->guardPdfRowCap(rowCount: $totalRows);
 
-		$sections = [];
-		foreach ($sectionInput as $input) {
-			$sections[] = $this->buildPdfSection(request: $input['request'], objects: $input['objects']);
-		}
-
-		return $sections;
-	}//end buildPdfSectionsForRegister()
+		return $sectionInput;
+	}//end pdfSectionInputs()
 
 	/**
 	 * Guard the PDF row-count cap.
@@ -766,6 +800,27 @@ class ExportService implements ObjectExporterInterface, TablePdfRendererInterfac
 	 * @return string
 	 */
 	private function pdfBreakdownTable(string $property, array $objects): string {
+		$counts = self::breakdownCounts(property: $property, objects: $objects);
+		$total  = count($objects);
+		$html  = '<table class="summary"><thead><tr><th>' . htmlspecialchars($property, ENT_QUOTES, 'UTF-8')
+			. '</th><th>Count</th><th>%</th></tr></thead><tbody>';
+		foreach ($counts as $label => $count) {
+			$html .= '<tr><td>' . htmlspecialchars((string)$label, ENT_QUOTES, 'UTF-8') . '</td><td>' . $count . '</td><td>'
+				. number_format((($count * 100) / $total), 1, '.', '') . '%</td></tr>';
+		}
+
+		return $html . '<tr><td>Total</td><td>' . $total . '</td><td>100.0%</td></tr></tbody></table>';
+	}//end pdfBreakdownTable()
+
+	/**
+	 * How many objects carry each value of a property, most frequent first; blank and non-scalar values count as `(none)`.
+	 *
+	 * @param string             $property The property.
+	 * @param array<ObjectEntity> $objects  The objects.
+	 *
+	 * @return array<string, int> The count per label.
+	 */
+	private static function breakdownCounts(string $property, array $objects): array {
 		$counts = [];
 		foreach ($objects as $object) {
 			$value = ($object->getObject()[$property] ?? null);
@@ -778,16 +833,9 @@ class ExportService implements ObjectExporterInterface, TablePdfRendererInterfac
 		}
 
 		arsort($counts);
-		$total = count($objects);
-		$html  = '<table class="summary"><thead><tr><th>' . htmlspecialchars($property, ENT_QUOTES, 'UTF-8')
-			. '</th><th>Count</th><th>%</th></tr></thead><tbody>';
-		foreach ($counts as $label => $count) {
-			$html .= '<tr><td>' . htmlspecialchars((string)$label, ENT_QUOTES, 'UTF-8') . '</td><td>' . $count . '</td><td>'
-				. number_format((($count * 100) / $total), 1, '.', '') . '%</td></tr>';
-		}
 
-		return $html . '<tr><td>Total</td><td>' . $total . '</td><td>100.0%</td></tr></tbody></table>';
-	}//end pdfBreakdownTable()
+		return $counts;
+	}//end breakdownCounts()
 
 	/**
 	 * The property a PDF report breaks the objects down by: the first breakdown
@@ -992,21 +1040,33 @@ class ExportService implements ObjectExporterInterface, TablePdfRendererInterfac
 			throw new OfficeServerRequiredException();
 		}
 
-		$profile = $this->documentStyle?->forUser(uid: $uid);
 		$odt = (new OdtWriter())->fromHtml(
 			html: implode('', $sections),
 			landscape: true,
-			houseStyle: OdtHouseStyle::withFonts(
-				style: OdtHouseStyle::withLogo(
-					style: OdtHouseStyle::fromProfile(profile: $profile),
-					logo: $this->documentStyle?->logo(profile: $profile)
-				),
-				fonts: ($this->documentStyle?->fonts(profile: $profile) ?? [])
-			)
+			houseStyle: $this->houseStyleFor(uid: $uid)
 		);
 
 		return $this->officeConverter->odtToPdf(odtBytes: $odt);
 	}//end renderPdfDocument()
+
+	/**
+	 * The house style of a user's documents: their style profile, its logo and its fonts.
+	 *
+	 * @param string|null $uid The user, or null for the default profile.
+	 *
+	 * @return OdtHouseStyle|null The style, or null for none.
+	 */
+	private function houseStyleFor(?string $uid): ?OdtHouseStyle {
+		$profile = $this->documentStyle?->forUser(uid: $uid);
+
+		return OdtHouseStyle::withFonts(
+			style: OdtHouseStyle::withLogo(
+				style: OdtHouseStyle::fromProfile(profile: $profile),
+				logo: $this->documentStyle?->logo(profile: $profile)
+			),
+			fonts: ($this->documentStyle?->fonts(profile: $profile) ?? [])
+		);
+	}//end houseStyleFor()
 
 	/**
 	 * Build an empty import template spreadsheet for a schema
@@ -1196,13 +1256,7 @@ class ExportService implements ObjectExporterInterface, TablePdfRendererInterfac
 	 */
 	private function fetchObjectsForExport(ExportRequest $request): array {
 		$selection = $this->exportSelection(request: $request);
-		$query     = $selection['query'];
-		$page      = $request->page();
-		if ($page !== null) {
-			// A bounded export (design D-4) reads one page of the same selection.
-			$query['_limit']  = $page->size;
-			$query['_offset'] = (($page->number - 1) * $page->size);
-		}
+		$query     = self::pagedQuery(query: $selection['query'], request: $request);
 
 		$search = fn (): array => $this->objectService->searchObjects(
 			query: $query,
@@ -1219,6 +1273,25 @@ class ExportService implements ObjectExporterInterface, TablePdfRendererInterfac
 
 		return $this->processAudit->run(run: new RevealingProcess(process: 'export', runId: Uuid::v4()->toRfc4122()), operation: $search);
 	}//end fetchObjectsForExport()
+
+	/**
+	 * The selection query, narrowed to one page when the export is bounded.
+	 *
+	 * @param array<string, mixed> $query   The selection query.
+	 * @param ExportRequest        $request The export.
+	 *
+	 * @return array<string, mixed> The query to run.
+	 */
+	private static function pagedQuery(array $query, ExportRequest $request): array {
+		$page = $request->page();
+		if ($page !== null) {
+			// A bounded export (design D-4) reads one page of the same selection.
+			$query['_limit']  = $page->size;
+			$query['_offset'] = (($page->number - 1) * $page->size);
+		}
+
+		return $query;
+	}//end pagedQuery()
 
 	/**
 	 * How many objects the export's selection holds over all its pages.
@@ -1266,8 +1339,6 @@ class ExportService implements ObjectExporterInterface, TablePdfRendererInterfac
 		$multitenancy = (self::requestedMultitenancy(filters: $filters) === true || $isAdmin === false);
 		$multiExplicitlySet = self::multiExplicitlySet(filters: $filters, isAdmin: $isAdmin);
 
-		$selectedIds = self::selectedIds(filters: $filters);
-
 		// Use ObjectService::searchObjects directly with proper RBAC and multi-tenancy filtering.
 		// An export needs every row, so it asks for no limit: a number would be
 		// cut at the page bound on the multi-schema paths.
@@ -1279,7 +1350,7 @@ class ExportService implements ObjectExporterInterface, TablePdfRendererInterfac
 			'_multitenancy_explicit' => $multiExplicitlySet,
 		] + $propertyFilters;
 
-		return ['query' => $query, 'multitenancy' => $multitenancy, 'ids' => $selectedIds];
+		return ['query' => $query, 'multitenancy' => $multitenancy, 'ids' => self::selectedIds(filters: $filters)];
 	}//end exportSelection()
 
 	/**
