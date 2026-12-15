@@ -260,3 +260,4 @@ conduction-style-rules	10	app-lanes/prompts/conduction-style.md	LANE=conduction-
 conduction-style-ncvue	10	app-lanes/prompts/conduction-style.md	LANE=conduction-style-ncvue PART=ncvue	opus
 conduction-style-portaliq	10	app-lanes/prompts/conduction-style.md	LANE=conduction-style-portaliq PART=portaliq	opus
 conduction-style-stackiq	10	app-lanes/prompts/conduction-style.md	LANE=conduction-style-stackiq PART=stackiq	opus
+conduction-style-zuiddrecht	10	app-lanes/prompts/conduction-style.md	LANE=conduction-style-zuiddrecht PART=zuiddrecht	opus
