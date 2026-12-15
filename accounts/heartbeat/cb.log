@@ -1269,3 +1269,5 @@
 2026-12-15T13:42:29Z cb-2 end env-green-thematiq-quality nothing to fix: format/eslint clean, only #3426 vitest red; waiting on queued main run
 2026-12-15T13:46:08Z cb-3 start
 2026-12-15T13:46:56Z cb-3 end main-green-openregister PRs queued, waiting on CI and merge
+2026-12-15T13:49:56Z cb-8 end env-green-launchpad-php launchpad#4406 e53145d: added the missing @spec on new WidgetTexts::languageOf (lint:spec-annotations was red on the PR, green on main); with main 9b5a728 merged in: check:strict ALL CHECKS PASSED (lint, spec-annotations, licenses, phpcs, phpmd, psalm, phpstan 2.4.0, test:all), hydra gates --scope-to-diff 40/40 applicable green, composer audit clean, PHPUnit 7910 OK on NC32+MariaDB
+2026-12-15T13:49:56Z cb-8 run end: env-green-launchpad-install finished (MariaDB verified), env-green-launchpad-php #4406 fixed+verified, waits on merge
