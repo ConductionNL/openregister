@@ -1,1 +1,1 @@
-2026-12-15T11:26:08Z cb-7 filinq#2872 conflict resolved (0eecacfc, vitest/jest green); gate-106 QUESTION raised; waiting on merges
+2026-12-15T13:32:32Z ag-8 gate-106 rename scoped, waits on #2876-#2878 landing; #2879 covers format

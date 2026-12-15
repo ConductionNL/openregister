@@ -1,1 +1,1 @@
-2026-12-15T11:26:08Z waits on merge of filinq#2872 #2876 #2877 #2878 #2882 #2884 (verifier other than cb-7 for #2872/#2882/#2884), the coordinator's gate-106 answer, and main run 49517268637 (checked by cb-7)
+2026-12-15T13:32:32Z waits on merge of filinq#2876 #2877 #2878 (then the gate-106 slug-rename PR, scope in the queue NOTE) and #2879; main run 49543139454 queued
