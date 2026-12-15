@@ -52,3 +52,61 @@ Fleet code search for the short names (other repos, PHP; a hit may be a same-nam
 - 0-method files over 15 lines (MagicMapperInterface, DescriptorConfigIdsInterface, SyncRecordStatusInterface, ThrottledSurfacesInterface) are constant lists: splitting them is a different move (constants to a final class), check what callers read.
 
 Next run: branch cloud/thin-iface-audit-trail-mapper, split lib/Db/AuditTrailMapperInterface by caller groups (grep callers per method), old interface extends the thin ones, retype callers; run tools/sig/modularity_check.py --check, ComponentDefinitionTest, ComponentDependencyRulesTest and the touched unit tests.
+
+## 2026-12-15T09:35:41Z ag-8: AuditTrailMapperInterface caller analysis (no PR yet)
+61 methods; 84 lib callers besides the implementation (36 only inject/pass it on). Method sets the callers actually call:
+```
+61 methods; 84 lib callers (excl. impl)
+unused by any lib caller: ['flushDeferredReads', 'revertObjectWith', 'statisticsTotalsOfEveryPair', 'countByActionPrefix', 'countObjectTrail', 'findTriggeredActions', 'tombstoneObjectTrail', 'recordToolInvocation', 'recordSharedMasterDataRefusal', 'recordRegisterEvent', 'slugBackfillSummary', 'insertOrUpdate']
+
+distinct caller method-sets (count: set):
+36 []
+6 ['recordObjectEvent']
+5 ['findTrail']
+2 ['find', 'recordObjectEvent']
+2 ['find', 'recordObjectEvent', 'update']
+2 ['insertAuditTrails']
+2 ['createAuditTrail', 'find', 'update']
+1 ['countByImportJobId', 'createAuditTrail', 'findByImportJobId', 'findByObjectUntil', 'findTrail', 'getRequestImportJobId', 'objectUuidsByImportJobId', 'recordExport', 'recordHardeningChange', 'recordPurposeRefusal', 'recordSlugBackfill', 'setRequestImportJobId']
+1 ['buildEntry', 'findTrail', 'insertAuditTrails']
+1 ['find', 'setRequestImportJobId']
+1 ['countTrail', 'find', 'findTrail']
+1 ['findChangesForObject', 'insert']
+1 ['recordPartyQueryRefusal']
+1 ['recordSlugBackfill']
+1 ['buildEntry', 'insertAuditTrails', 'recordIntegrityAction', 'update']
+1 ['find', 'findTrail']
+1 ['createAuditTrail', 'delete', 'find', 'recordChange', 'update']
+1 ['find', 'findObjectActions', 'insertAuditTrails']
+1 ['createAuditTrailEntry', 'findObjectActions']
+1 ['applyRetentionExpiry', 'insert', 'insertAuditTrails']
+1 ['findObjectActions']
+1 ['deferRead', 'findLatestReadsByUser', 'recordRead']
+1 ['createAuditTrail']
+1 ['delete', 'find', 'findObjectActions', 'recordObjectEvent']
+1 ['delete', 'find', 'findByImportJobId', 'statisticsTotals', 'statisticsTotalsPerPair', 'update']
+1 ['find', 'findByIdentifier', 'getActionCounts', 'getProcessingActivities']
+1 ['countByPurpose', 'find', 'insert', 'update']
+1 ['delete', 'find', 'getStatisticsGroupedBySchema', 'insert', 'recordChange', 'statisticsTotals', 'update']
+1 ['findTrail', 'recordObjectEvent']
+1 ['countDestructions', 'findDestructions', 'oldestDestruction']
+1 ['actionChartData', 'actionDistribution', 'detailedStatistics', 'mostActiveObjects']
+1 ['find', 'findObjectActions', 'findObjectUuidsAfter']
+1 ['clearLogs', 'findPurgedHorizons', 'purgeExpiredLogs', 'setExpiryDate']
+1 ['delete', 'find', 'objectUuidsByImportJobId']
+1 ['find']
+1 ['delete', 'find', 'update']
+```
+Proposed thin interfaces under lib/Kernel/Contracts/Audit/ (old AuditTrailMapperInterface extends all, so the container and AuditTrailMapper keep working; trim each to <=15 code lines when writing):
+- AuditEventRecorderInterface: recordObjectEvent, recordChange, createAuditTrail, createAuditTrailEntry (the 6+ single-method recordObjectEvent callers retype to this)
+- AuditRefusalRecorderInterface: recordExport, recordHardeningChange, recordPurposeRefusal, recordPartyQueryRefusal, recordSlugBackfill, recordIntegrityAction, recordToolInvocation, recordSharedMasterDataRefusal, recordRegisterEvent
+- AuditReadRecorderInterface: recordRead, deferRead, flushDeferredReads, findLatestReadsByUser
+- AuditBatchWriterInterface: buildEntry, insertAuditTrails, applyRetentionExpiry
+- AuditTrailReaderInterface: findTrail, countTrail, findObjectActions, findChangesForObject, findByObjectUntil, findObjectUuidsAfter
+- AuditImportJobTrailInterface: setRequestImportJobId, getRequestImportJobId, findByImportJobId, countByImportJobId, objectUuidsByImportJobId
+- AuditStatisticsInterface: statisticsTotals, statisticsTotalsPerPair, statisticsTotalsOfEveryPair, getStatisticsGroupedBySchema, actionChartData, actionDistribution, detailedStatistics, mostActiveObjects, getActionCounts, getProcessingActivities, countByPurpose, countByActionPrefix (may need two)
+- AuditDestructionLogInterface: countDestructions, findDestructions, oldestDestruction
+- AuditRetentionInterface: clearLogs, findPurgedHorizons, purgeExpiredLogs, setExpiryDate, tombstoneObjectTrail
+- the QBMapper CRUD (find, findByIdentifier, insert, update, delete, insertOrUpdate) stays on the wide interface.
+Unused by any lib caller (check tests/controllers before keeping them on a thin interface): flushDeferredReads, revertObjectWith, statisticsTotalsOfEveryPair, countByActionPrefix, countObjectTrail, findTriggeredActions, tombstoneObjectTrail, recordToolInvocation, recordSharedMasterDataRefusal, recordRegisterEvent, slugBackfillSummary, insertOrUpdate.
+First PR suggestion: introduce the interfaces + extends, retype only the single-purpose callers (recordObjectEvent x6, findTrail x5, insertAuditTrails x2, the destruction and retention callers); leave mixed CRUD callers on the wide interface.
