@@ -883,3 +883,4 @@
 2026-12-15T00:21:06Z cb-8 start
 2026-12-15T00:31:54Z cb-1 start
 2026-12-15T00:33:15Z cb-1 end main-green-opencatalogi pushed 15b3b76 to #3743 (findAll _rbac); waits on CI
+2026-12-15T00:26:38Z cb-7 end main-green-buildiq refreshed #2437-#2441 for fresh CI
