@@ -1045,3 +1045,4 @@
 2026-12-15T06:05:44Z cb-5 end lint-main-shillinq already green
 2026-12-15T06:06:52Z cb-6 start
 2026-12-15T06:07:55Z cb-5 end main-green-hermiq hermiq#2408 gate-7 21->11
+2026-12-15T06:08:16Z cb-5 idle (only live/overflow lanes needing a full Nextcloud stack remain for a sonnet worker; released live-n1 untouched)
