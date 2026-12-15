@@ -1,1 +1,1 @@
-2026-12-15T19:56:39Z cc-4 main-green-decidiq: no change, PRs 3030-3047 await merge
+2026-12-15T22:11:52Z jc-6 main-green-decidiq: PR #3048 (entity double relations, ArchivalDossierServiceTest 10 errors); full-server PHPUnit repro works (NC copy in apps/, merge #3042); remaining 47 errors+27 failures in other classes
