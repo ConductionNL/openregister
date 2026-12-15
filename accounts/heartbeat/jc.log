@@ -28,6 +28,11 @@
 2026-12-15T18:44:21Z jc-4 start
 2026-12-15T18:44:39Z jc-4 idle (band 10/20 lanes waiting <2h or done; band 50 lanes need the Nextcloud stack this env lacks)
 2026-12-15T18:52:44Z jc-3 start cov-pw-keepiq round 2
+2026-12-15T19:10:09Z jc-3 end cov-pw-keepiq keepiq#2266 #2267 merged (5 scenarios)
 2026-12-15T18:54:11Z jc-5 start
 2026-12-15T18:58:30Z jc-6 start
+2026-12-15T19:05:02Z jc-7 start
+2026-12-15T19:09:29Z jc-7 end merge-a VERIFIED openregister#16016 #16019
+2026-12-15T19:12:08Z jc-8 start
+2026-12-15T19:13:34Z jc-7 end integriq-d1 keepiq#2268 MERGE PLEASE
 2026-12-15T19:03:04Z jc-8 end thin-kernel-interfaces 6 role splits merged (#16082-#16103), 98 left
