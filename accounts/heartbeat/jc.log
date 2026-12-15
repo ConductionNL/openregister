@@ -120,6 +120,9 @@
 2026-12-15T23:03:25Z jc-5 fix-shillinq-default-sort done: #3977 merged
 2026-12-15T22:44:17Z jc-4 start
 2026-12-15T22:54:03Z jc-5 start
+<<<<<<< HEAD
+2026-12-15T23:17:53Z jc-5 end cov-newman-4 2 PRs shillinq#3978 #3979
+=======
 2026-12-15T22:55:49Z jc-4 end branch-triage-rest no actionable branches left without a stack; waiting file written
 2026-12-15T22:56:06Z jc-4 idle (branch-triage-or needs a stack and is worked in waves by others; nothing else cheap free)
 2026-12-15T22:57:59Z jc-6 start
@@ -134,3 +137,5 @@
 2026-12-15T23:25:23Z jc-8 end modularity-lander-r1 no open cloud/mod-* PRs to land (workers merge their own into feature/refactoring)
 2026-12-15T23:25:15Z jc-7 end unit-lane-u13-interfacing PR 16222 merged (applyAccessControlToQuery 6->3 params)
 2026-12-15T23:27:23Z jc-7 end unit-lane-u01-size-service PR 16226 merged
+>>>>>>> 9034f03d22ae53dafc5d49a1399079bdcbf3f737
+2026-12-15T23:17:53Z jc-5 end cov-newman-4 2 PRs shillinq#3978 #3979
