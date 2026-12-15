@@ -170,3 +170,4 @@ openregister cloud/perf-k2-registers-first-paint ported to feature/performance a
 openregister cloud/m29-flow-actions-auth ported to feature/test-coverage as #16189 (merged) (branch-triage-or cb-8)
 openregister cloud/n19-fix-oas-response-repair test ported with the fix as #16192 (PR to main, MERGE PLEASE); delete once merged (branch-triage-or cb-8)
 launchpad cloud/perf-k1-list-read-answers-source superseded: commits 1-3 shipped (openspec change archived on main as 2026-12-06-absent-registers-answered-in-page, lib/Service/HideableSourceAnswers.php on main); commit 4 is its own 'MEASURED, NOT FOR MERGE: noise' experiment; no PR ever (branch-triage-rest cb-7)
+dossiq cloud/b-portaliq-dq-issues-16 landed via dossiq#9990 (branch-triage-rest cc-7)
