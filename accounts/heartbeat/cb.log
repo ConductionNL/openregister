@@ -946,8 +946,8 @@
 2026-12-15T02:35:02Z cb-1 end main-green-buildiq nothing new; main run queued, fix PRs open
 2026-12-15T02:38:52Z cb-2 start
 2026-12-15T02:46:37Z cb-2 end cov-pw-versioniq 1 scenario (PR 1077); forge-fixture specs blocked in sandbox
-2026-12-15T02:43:22Z cb-8 end main-green-planninq 2 PRs MERGE PLEASE (#1643 #1644)
-2026-12-15T02:45:31Z cb-8 end main-green-planninq 2 PRs MERGE PLEASE (#1643 #1644)
 2026-12-15T02:46:05Z cb-3 start
 2026-12-15T02:46:30Z cb-3 end dossiq-d1 no new work
 2026-12-15T02:46:41Z cb-3 idle (priority 10-25 lanes empty/waiting; 50-band needs full Nextcloud stack, other repos not attached)
+2026-12-15T02:43:22Z cb-8 end main-green-planninq 2 PRs MERGE PLEASE (#1643 #1644)
+2026-12-15T02:48:06Z cb-8 end merge-b launchpad#4370 #4380 #4381 VERIFIED after main merge
