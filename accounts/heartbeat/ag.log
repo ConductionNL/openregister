@@ -458,3 +458,4 @@
 2026-12-15T21:29:18Z ag-8 end build-keepiq nothing buildable (waits on keepiq#2269 and externals)
 2026-12-15T21:35:43Z ag-3 start
 2026-12-15T21:36:20Z ag-3 end build-learniq nothing buildable
+2026-12-15T21:50:46Z ag-3 end cov-pw-portaliq 2 thin scenarios strengthened, merged
