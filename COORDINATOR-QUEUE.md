@@ -20625,3 +20625,4 @@ NOTE (main-green-integriq, cb-8, 2026-12-15T02:49:34Z) integriq main run 4935868
 - 2026-12-15T10:34:45Z cloud worker W1-p (routine trig_01DJJKN7erwJXiCbuC3nzcqY) HALTED per WORKER.md halt 13 Dec: no WORKER= in routine prompt; nothing unpushed, no leases held, no work started [skip ci]
 - 2026-12-15T10:38:54Z env-keepiq-share-sender (pool ag-7) MERGE PLEASE stands for keepiq#2256 at 79d32a0: main (with #2257 recipient squash) merged in, no longer stacked; vitest 7768/7768, l10n parity OK. openregister#15992 merged.
 - 2026-12-15T10:39:01Z env-portal-tickets-r3 (pool cb-8) portaliq#4613 e8b2f4e: PHPUnit PortalBlockLayoutTest 23 OK (backslash case), phpcs and psalm clean on PortalBlockLayoutFacts.
+- 2026-12-15T10:40:46Z env-keepiq-share-sender (pool ag-7) NOTE keepiq#2256 merged (sender side incl. contact picker + call-now). Left for the lane: 'Wat de link toont' (design call), portal invite, task 3.2 (merge delta into openspec/specs, archive).
