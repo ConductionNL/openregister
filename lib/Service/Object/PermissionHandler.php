@@ -2217,32 +2217,59 @@ class PermissionHandler implements PermissionHandlerInterface, ObjectAccessInter
 		$resolver = new ProvenanceResolver(denyResolver: $this->denyResolver(), principals: $principals);
 		$enforced = $this->denyEnforcementMode()->enforces();
 
-		// The slots the caller occupies on this object, read only when the
-		// object's own block names one: the answer then names the slot as the
-		// source of the grant (REQ-GSR-001).
-		$heldSlots = [];
-		if (PartyRoleSlots::slotsNamedIn(block: $request->object?->getAuthorization()) !== []) {
-			$heldSlots = $this->slotsHeldBy(userId: $userId, object: $request->object);
-		}
-
-		// The relationships granting a verb on this object, so the answer names
-		// the relationship as the source where nothing else granted it (REQ-GSR-002).
-		$relationships = [];
-		if ($request->object !== null) {
-			$relationships = ($this->relationshipGrantResolver()?->grantsFor(userId: $userId, object: $request->object, actions: $request->actions) ?? []);
-		}
-
 		return $resolver->forActions(
 			actions: $request->actions,
 			options: new ProvenanceOptions(
 				blocks: $blocks,
 				denials: $denials,
 				enforced: $enforced,
-				heldSlots: $heldSlots,
-				relationships: $relationships
+				heldSlots: $this->provenanceHeldSlots(request: $request, userId: $userId),
+				relationships: $this->provenanceRelationships(request: $request, userId: $userId)
 			)
 		);
 	}//end provenanceFor()
+
+	/**
+	 * The slots the caller occupies on the provenance object.
+	 *
+	 * Read only when the object's own block names a slot: the answer then
+	 * names the slot as the source of the grant (REQ-GSR-001).
+	 *
+	 * @param ProvenanceRequest $request The provenance question.
+	 * @param string|null       $userId  The resolved caller.
+	 *
+	 * @return array The slots held, or an empty list.
+	 *
+	 * @spec openspec/specs/rbac-scopes/spec.md
+	 */
+	private function provenanceHeldSlots(ProvenanceRequest $request, ?string $userId): array {
+		if (PartyRoleSlots::slotsNamedIn(block: $request->object?->getAuthorization()) === []) {
+			return [];
+		}
+
+		return $this->slotsHeldBy(userId: $userId, object: $request->object);
+	}//end provenanceHeldSlots()
+
+	/**
+	 * The relationships granting a verb on the provenance object.
+	 *
+	 * The answer names the relationship as the source where nothing else
+	 * granted it (REQ-GSR-002).
+	 *
+	 * @param ProvenanceRequest $request The provenance question.
+	 * @param string|null       $userId  The resolved caller.
+	 *
+	 * @return array The relationship grants, or an empty list without an object.
+	 *
+	 * @spec openspec/specs/rbac-scopes/spec.md
+	 */
+	private function provenanceRelationships(ProvenanceRequest $request, ?string $userId): array {
+		if ($request->object === null) {
+			return [];
+		}
+
+		return ($this->relationshipGrantResolver()?->grantsFor(userId: $userId, object: $request->object, actions: $request->actions) ?? []);
+	}//end provenanceRelationships()
 
 	/**
 	 * The blocks provenance reads: object, schema, register and the register's role definitions.
@@ -4261,24 +4288,8 @@ class PermissionHandler implements PermissionHandlerInterface, ObjectAccessInter
 
 			$resolver = ($this->grants->derived->derivedGrantResolver ?? new DerivedGrantResolver());
 
-			// 🔴 A DERIVED GROUP IS NEVER A RESERVED ONE. `admin` bypasses every
-			// rule in this class, and `public`, `authenticated` and `mcp` are
-			// pseudo-groups the matcher reads specially. A rule that derived one
-			// of them from a claim would hand an identity provider the power to
-			// make somebody an administrator of this instance, which is the one
-			// escalation this mechanism could introduce.
-			// Nor an app principal (`app:<id>`): only ObjectService::runForOrganisationAsApp() acts as one.
-			$reserved = ['admin', 'public', 'authenticated', self::SCOPE_MCP];
-
-			return array_values(
-				array_filter(
-					$resolver->groupsFor(
-						grants: $grants,
-						area: $this->areaOf(schema: $schema)
-					),
-					static fn (string $group): bool => in_array($group, $reserved, true) === false
-						&& str_starts_with($group, AppPrincipalContext::PREFIX) === false
-				)
+			return self::withoutReservedGroups(
+				groups: $resolver->groupsFor(grants: $grants, area: $this->areaOf(schema: $schema))
 			);
 		} catch (\Throwable $e) {
 			// Fail closed: a derivation that cannot be read grants nothing,
@@ -4296,6 +4307,33 @@ class PermissionHandler implements PermissionHandlerInterface, ObjectAccessInter
 			return [];
 		}//end try
 	}//end derivedGroupsFor()
+
+	/**
+	 * Derived groups with every reserved one removed.
+	 *
+	 * 🔴 A DERIVED GROUP IS NEVER A RESERVED ONE. `admin` bypasses every
+	 * rule in this class, and `public`, `authenticated` and `mcp` are
+	 * pseudo-groups the matcher reads specially. A rule that derived one
+	 * of them from a claim would hand an identity provider the power to
+	 * make somebody an administrator of this instance, which is the one
+	 * escalation this mechanism could introduce.
+	 * Nor an app principal (`app:<id>`): only ObjectService::runForOrganisationAsApp() acts as one.
+	 *
+	 * @param array<int, string> $groups The derived group ids.
+	 *
+	 * @return array<int, string> The group ids that may be derived.
+	 */
+	private static function withoutReservedGroups(array $groups): array {
+		$reserved = ['admin', 'public', 'authenticated', self::SCOPE_MCP];
+
+		return array_values(
+			array_filter(
+				$groups,
+				static fn (string $group): bool => in_array($group, $reserved, true) === false
+					&& str_starts_with($group, AppPrincipalContext::PREFIX) === false
+			)
+		);
+	}//end withoutReservedGroups()
 
 	/**
 	 * Resolve the cascade WITHOUT stripping the `mcp` scope.
