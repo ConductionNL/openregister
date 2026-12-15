@@ -1,1 +1,1 @@
-2026-12-15T06:52:53Z cb-8 dossiq#9979 (e2e settings foldout) MERGE PLEASE; walkthrough CaseTypes stop = nextcloud-vue product gap
+2026-12-15T06:56:57Z ag-6 dossiq#9980 PHPUnit @uses fix (18 test classes) MERGE PLEASE; remaining: ApplicationTest getContainer TypeError, null-userId TypeErrors, sibling OpenRegister vendor lookup, Newman, e2e, Hydra gates
