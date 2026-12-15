@@ -1324,3 +1324,4 @@
 2026-12-15T15:43:31Z cb-7 end merge-b verified 10 PRs
 2026-12-15T15:46:08Z cb-3 start
 2026-12-15T15:46:35Z cb-3 skipped branch-triage-rest (no access to dossiq/launchpad)
+2026-12-15T15:50:42Z cb-7 end env-green-thematiq-quality thematiq#3451 opened (gate-46)
