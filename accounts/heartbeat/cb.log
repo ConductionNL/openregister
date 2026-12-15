@@ -1554,3 +1554,21 @@
 2026-12-15T23:20:57Z cb-8 start
 2026-12-15T23:22:04Z cb-8 end main-green-thematiq waiting: fix #3481 on main, run pending
 2026-12-15T23:22:21Z cb-8 integriq-d1 still waiting (.github#1058 open); taking unit-lane-u14-interfacing
+2026-12-15T23:31:47Z cb-1 start
+2026-12-15T23:32:32Z cb-7 end unit-lane-u03-complexity PR 16232 merged to feature/refactoring: SetupController 60, TimeseriesDateRangeFilter 32, RelativeTimeCalendarCheck 31 -> 0 lines above McCabe 5 (php complexity>5 3.05% -> 3.02%); baseline rows are stale, rank by measured rows not unit-baseline.json
+2026-12-15T23:49:54Z cb-1 end cov-pw-pipelinq-2 no test added, findings logged (spec drift on pipeline #4/#42/#45, client delete warning)
+2026-12-15T23:33:38Z cb-7 end merge-b VERIFIED keepiq#2269
+2026-12-15T23:33:56Z cb-7 start env-portal-pages-r3
+2026-12-15T23:34:36Z cb-7 end env-portal-pages-r3 handoff notes only
+2026-12-15T23:38:51Z cb-2 start
+2026-12-15T23:39:19Z cb-2 end main-green-planninq skipped (repo outside session scope)
+2026-12-15T23:39:33Z cb-2 end build-openregister no-change
+2026-12-15T23:39:54Z cb-2 end cov-pw-openregister-3 no-change (candidates API-phrased)
+2026-12-15T23:45:05Z cb-2 end cov-newman-1 openregister#16242 merged (hardening lifecycle, 55 asserts)
+2026-12-15T23:40:58Z cb-7 end env-portal-pages-r3 portaliq#4631
+2026-12-15T23:43:43Z cb-7 end unit-lane-u10-complexity PR 16240 merged to feature/refactoring: ReferrersRecipientValidator, OasExtendedTypes, ErrorMessagesDeclaration 31 -> 0 lines above McCabe 5 each (php complexity>5 3.02% -> 3.00%)
+2026-12-15T23:50:22Z cb-2 end cov-newman-1 openregister#16245 merged (deleted depth, 70 asserts)
+2026-12-15T23:46:03Z cb-3 start
+2026-12-15T23:46:41Z cb-7 end main-green-shillinq shillinq#3981
+2026-12-15T23:49:26Z cb-7 end unit-lane-u11-complexity PR 16244 merged to feature/refactoring: UrlFileFetcher 30, RegisterQualifiedNames 30 -> 0 lines above McCabe 5 (FlowStepFailure::of left: 4 params, needs a parameter object first)
+2026-12-15T23:52:52Z cb-4 start

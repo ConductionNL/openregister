@@ -1,1 +1,1 @@
-2026-12-15T22:46:49Z cb-2 openregister#16197 merged: archival-workflow-depth (50 req/83 asserts, mutation red on archivist guard)
+2026-12-15T23:50:22Z cb-2 pool: cov-newman-1 openregister#16242 hardening lifecycle + #16245 deleted depth merged into feature/test-coverage (125 asserts)
