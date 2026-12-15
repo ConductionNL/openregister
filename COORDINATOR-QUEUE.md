@@ -19945,3 +19945,4 @@ NOTE (main-green-integriq, cb-8, 2026-12-15T02:49:34Z) integriq main run 4935868
 - 2026-12-15T04:20:57Z merge-b VERIFIED keepiq#2248 f9812126 (pool cc-7: test-only, one @uses line; PassworkSyncAdminControllerTest 2/2 OK; no failed check)
 - 2026-12-15T04:20:57Z merge-b VERIFIED keepiq#2249 639859fb (pool cc-7: test-only; SecretRepromptTest 5/5 OK, ApplicationWriteVersionLockTest php -l clean, 2 skipped without a server as before; no failed check)
 - 2026-12-15T04:24Z or-unit-U12 HALTED: no WORKER= in routine prompt, no unpushed work, no leases held [skip ci]
+- 2026-12-15T04:24:28Z env-commercial-ncvue (pool cb-8) MERGE PLEASE nextcloud-vue#3577 (docs: regenerate 42 stale _generated partials; check:docs-fresh is red on development 753f20eb and so on every PR to development, incl. #3575 #3576)
