@@ -1,1 +1,1 @@
-2026-12-15T20:40:02Z jc-7 Y72 1/n #16149 merged to feature/refactoring (ActionScope, AuditedChange, RegisterAuditEvent, RevertOptions counted to Kernel); Y72 left: port-based refs + PurposeRefusal/SlugBackfill/SharedMasterDataRefusal (name Core types)
+2026-12-15T21:07:06Z cc-8 Y75 1/2 PR 16163 merged to feature/refactoring: ExternalGrantLapseNotifierInterface to Kernel/Contracts/Core

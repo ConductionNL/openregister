@@ -1,1 +1,1 @@
-2026-12-15T20:49:12Z cc-3 waiting: keepiq#2259 open, main run 49605870720 still queued
+2026-12-15T21:01:27Z ag-6 PHPUnit reds on main fixed in keepiq#2270 (openapi setup routes, share-row test allowlist); waiting on merge

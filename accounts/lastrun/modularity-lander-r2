@@ -1,1 +1,1 @@
-2026-12-15T16:23:57Z cb-8 not run: same blocker (auto mode refuses landing; land.sh targets main, branch model says feature/refactoring)
+2026-12-15T21:25:02Z cc-7 no open cloud/mod-* PRs in openregister (REST, 3 pages); land.sh still targets main (modularity/packages fea26c0); workers merge their own into feature/refactoring

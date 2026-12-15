@@ -14,6 +14,6 @@ Ruben van der Linde (owner of the ConductionNL GitHub organisation) set up this 
 9. Push with the fetch/merge/push loop (keep both sides of append conflicts, retry up to 60 times).
 
 Rules:
-- Commit subjects end with [skip ci]; the trailer is exactly Assisted-by: ClaudeCode:claude-opus-5-5.
+- Commit subjects end with [skip ci]; the trailer is exactly no AI trailer
 - Never force-push.
 - Decide everything yourself; never ask.

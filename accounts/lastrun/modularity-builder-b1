@@ -1,1 +1,1 @@
-2026-12-15T20:36:30Z jc-7 Y71 1/n #16143 merged to feature/refactoring (SearchMeasurement, HardeningChange counted to Kernel); Y71 left: AbstractRetentionJob, AuditTrailMapperInterface, MagicMapperInterface ports
+2026-12-15T21:03:59Z cc-8 Y74 1/2 PR 16162 merged to feature/refactoring: ThrottledSurfaces literal + QualityAuditEvaluator to Compliance (Core exposed -200)
