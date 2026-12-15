@@ -1,1 +1,1 @@
-2026-12-15T07:01:00Z cb-5 dossiq#9982 (Newman 'today' compared in Europe/Amsterdam, 17 spots in dossiq-api-flows; MERGE PLEASE, not run locally); open dossiq PRs 9976-9981 still need merging; other remaining reds as in cc-4 line
+2026-12-15T07:05:33Z cc-5 dossiq#9983 (phpstan files type + unused trait, 6 eslint warnings; MERGE PLEASE, phpstan not run locally); open PRs 9976-9982 still need merging; migrator constant finding already gone on main; remaining: ApplicationTest, CaseTypeRightsEnforcedAccessTest, RoleActsTest, StubApiDriftTest, phpmd, Hydra gates, e2e
