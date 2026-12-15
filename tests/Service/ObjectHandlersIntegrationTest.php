@@ -314,7 +314,7 @@ class ObjectHandlersIntegrationTest extends TestCase {
 
 		$result = $this->validationHandler->validateObjectsBySchema(
 			$this->testSchema->getId(),
-			function ($data, $extend, $register, $schema, $uuid, $rbac, $multi, $silent) {
+			function (array $data, ObjectSaveOptions $options, bool $rbac, bool $multitenancy) {
 				// Simple callback that always succeeds.
 			}
 		);
@@ -334,7 +334,7 @@ class ObjectHandlersIntegrationTest extends TestCase {
 
 		$result = $this->validationHandler->validateObjectsBySchema(
 			$this->testSchema->getId(),
-			function ($data, $extend, $register, $schema, $uuid, $rbac, $multi, $silent) {
+			function (array $data, ObjectSaveOptions $options, bool $rbac, bool $multitenancy) {
 				throw new \Exception('Simulated validation error');
 			}
 		);
