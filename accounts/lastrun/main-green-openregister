@@ -1,1 +1,1 @@
-2026-12-15T08:05:22Z cc-5 #15989 stale tests/Db fixed; Api/Service live-NC tests still open
+2026-12-15T10:39:37Z cb-6 phpmd read on openregister main: 1069 violations (900 structural), none fixed; keepiq out of session scope
