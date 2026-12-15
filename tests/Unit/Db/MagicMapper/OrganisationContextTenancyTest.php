@@ -466,7 +466,7 @@ class OrganisationContextTenancyTest extends TestCase {
 					'rules bypass' => $this->rbac->hasConditionalRulesBypassingMultitenancy(schema: $schema),
 					'cross branch' => $this->rbac->hasCrossOrganisationBranch(schema: $schema),
 					'flag' => $resolve->invoke($handler, ($query['_multitenancy'] ?? true), false, $schema),
-					'applies' => $applies->invoke($handler, $schema, ($query['_rbac'] ?? true), ($query['_multitenancy'] ?? true), false),
+					'applies' => $applies->invoke($handler, $schema, new \OCA\OpenRegister\Db\MagicMapper\ReadPosture(rbac: ($query['_rbac'] ?? true), multitenancy: ($query['_multitenancy'] ?? true), multitenancyExplicit: false)),
 				];
 			}
 		);
