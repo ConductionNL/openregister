@@ -24,6 +24,7 @@ declare(strict_types=1);
 
 namespace OCA\OpenRegister\Db;
 
+use OCA\OpenRegister\Kernel\Contracts\Core\TextSignatureRowsInterface;
 use OCP\AppFramework\Db\QBMapper;
 use OCP\DB\QueryBuilder\IQueryBuilder;
 use OCP\IDBConnection;
@@ -39,7 +40,7 @@ use OCP\IDBConnection;
  *
  * @spec openspec/specs/duplicate-detection/spec.md#requirement-every-extracted-file-carries-a-text-signature-req-ndt-001
  */
-class TextSignatureMapper extends QBMapper {
+class TextSignatureMapper extends QBMapper implements TextSignatureRowsInterface {
 
 	/**
 	 * The table this mapper holds.

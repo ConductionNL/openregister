@@ -33,7 +33,7 @@ namespace OCA\OpenRegister\Service\Flow;
 
 use OCA\OpenRegister\Kernel\Contracts\ObjectRef;
 use OCA\OpenRegister\Db\FlowRun;
-use OCA\OpenRegister\Db\FlowRunMapperInterface;
+use OCA\OpenRegister\Db\FlowRunWriterInterface;
 use OCA\OpenRegister\Service\Rbac\ProcessRevealAuditInterface;
 use OCA\OpenRegister\Kernel\Contracts\Core\RevealingProcess;
 use Psr\Log\LoggerInterface;
@@ -70,12 +70,12 @@ class FlowRunAdvancer implements FlowRunAdvancerInterface {
 	/**
 	 * Constructor.
 	 *
-	 * @param FlowRunMapperInterface $mapper    Persists a run that cannot proceed.
+	 * @param FlowRunWriterInterface $mapper    Persists a run that cannot proceed.
 	 * @param FlowExecution          $execution Resolves the flow and its subject, executes the run and logs.
 	 * @param ProcessRevealAuditInterface|null $processAudit Records, once per pass, that the run revealed audited values.
 	 */
 	public function __construct(
-		private readonly FlowRunMapperInterface $mapper,
+		private readonly FlowRunWriterInterface $mapper,
 		FlowExecution $execution,
 		private readonly ?ProcessRevealAuditInterface $processAudit = null,
 	) {
@@ -281,29 +281,47 @@ class FlowRunAdvancer implements FlowRunAdvancerInterface {
 			return sprintf('No app provides flow "%s" (deleted, or its app removed?).', $run->getFlowId());
 		}
 
-		$subject = new stdClass();
-		if ($this->hasSubject(run: $run) === true) {
-			$subject = $this->resolvers->resolveObject(
-				ref: new ObjectRef(
-					register: (string)$run->getSubjectRegister(),
-					schema: (string)$run->getSubjectSchema(),
-					id: (string)$run->getSubjectUuid()
-				)
-			);
-
-			// An object.deleted run can never re-resolve its subject; it walks
-			// the snapshot under `payload` instead (see FlowRun::hasDeletedSubjectSnapshot()).
-			// Every other unresolved subject still fails the run.
-			if ($subject === null && $run->hasDeletedSubjectSnapshot() === true) {
-				$subject = new stdClass();
-			}
-
-			if ($subject === null) {
-				return sprintf('Subject "%s" no longer exists.', $run->getSubjectUuid());
-			}
+		$subject = $this->resolvedSubject(run: $run);
+		if (is_string($subject) === true) {
+			return $subject;
 		}
 
 		return new FlowRunPass(run: $run, flow: $flow, subject: $subject);
 	}//end resolvedPass()
+
+	/**
+	 * The run's subject: the stored object, an empty object when the run has none
+	 * or walks a deleted subject's snapshot, or the reason to fail the run with.
+	 *
+	 * @param FlowRun $run The run.
+	 *
+	 * @return object|string The subject, or the reason to fail the run with.
+	 */
+	private function resolvedSubject(FlowRun $run): object|string {
+		if ($this->hasSubject(run: $run) === false) {
+			return new stdClass();
+		}
+
+		$subject = $this->resolvers->resolveObject(
+			ref: new ObjectRef(
+				register: (string)$run->getSubjectRegister(),
+				schema: (string)$run->getSubjectSchema(),
+				id: (string)$run->getSubjectUuid()
+			)
+		);
+
+		// An object.deleted run can never re-resolve its subject; it walks
+		// the snapshot under `payload` instead (see FlowRun::hasDeletedSubjectSnapshot()).
+		// Every other unresolved subject still fails the run.
+		if ($subject === null && $run->hasDeletedSubjectSnapshot() === true) {
+			return new stdClass();
+		}
+
+		if ($subject === null) {
+			return sprintf('Subject "%s" no longer exists.', $run->getSubjectUuid());
+		}
+
+		return $subject;
+	}//end resolvedSubject()
 
 }//end class

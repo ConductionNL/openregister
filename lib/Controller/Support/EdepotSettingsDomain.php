@@ -22,10 +22,7 @@ declare(strict_types=1);
 
 namespace OCA\OpenRegister\Controller\Support;
 
-use OCA\OpenRegister\Service\Edepot\EdepotTransferServiceInterface;
-use OCA\OpenRegister\Service\Edepot\Transport\OpenConnectorTransportInterface;
-use OCA\OpenRegister\Service\Edepot\Transport\RestApiTransportInterface;
-use OCA\OpenRegister\Service\Edepot\Transport\SftpTransportInterface;
+use OCA\OpenRegister\Kernel\Contracts\Compliance\ArchiveTransferConnectionsInterface;
 
 /**
  * The domain services of the edepot settings API.
@@ -36,18 +33,12 @@ final class EdepotSettingsDomain {
 	/**
 	 * Bundle the services.
 	 *
-	 * @param EdepotTransferServiceInterface  $transferService The transfer service.
-	 * @param SftpTransportInterface          $sftpTransport   SFTP transport.
-	 * @param RestApiTransportInterface       $restTransport   REST API transport.
-	 * @param OpenConnectorTransportInterface $ocTransport     OpenConnector transport.
+	 * @param ArchiveTransferConnectionsInterface $connections The e-Depot settings, profiles and connection tests.
 	 *
 	 * @spec openspec/specs/edepot-transfer/spec.md#requirement-the-system-must-support-configurable-e-depot-endpoint-settings
 	 */
 	public function __construct(
-		public readonly EdepotTransferServiceInterface $transferService,
-		public readonly SftpTransportInterface $sftpTransport,
-		public readonly RestApiTransportInterface $restTransport,
-		public readonly OpenConnectorTransportInterface $ocTransport,
+		public readonly ArchiveTransferConnectionsInterface $connections,
 	) {
 	}//end __construct()
 }//end class

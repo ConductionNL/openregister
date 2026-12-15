@@ -9,6 +9,13 @@ unit complexity or unit interfacing, in any language the maintainability report 
     python3 tools/sig/unit_ratchet.py --write-baseline --reset   # also accept a worse ceiling
     python3 tools/sig/unit_ratchet.py                    # print the numbers
     python3 tools/sig/unit_ratchet.py --check --full     # re-read every file, not only changed ones
+    python3 tools/sig/unit_ratchet.py --new-units --base-ref origin/main   # the per-unit rule below
+
+--new-units holds every unit a change ADDS to the five-star unit bounds (at most 15 code lines,
+McCabe 5, 2 parameters, constructors included; HYDRA_GATE_SIG_MAX_NLOC / _CCN / _PARAMS override
+them), and every unit it EDITS to not crossing a bound or getting worse while over one. Untouched
+units and edited units not made worse are inherited. It is gate 122's unit rule, read with the
+same helpers, without the duplication part.
 
 It reads units the way tools/sig/check_sig_maintainability.py does (same file scope, same pinned
 lizard, same UnitReader) and records, per production file in tools/sig/unit-baseline.json, the git
@@ -191,6 +198,43 @@ def summary(t):
                      for lang, v in t.items())
 
 
+def new_unit_findings(app, base_ref):
+    """(new findings, inherited findings, error) for the units the change since `base_ref` touches."""
+    rc, mb = tool.git(app, "merge-base", base_ref, "HEAD")
+    if rc != 0 or not mb.strip():
+        return [], [], f"the base '{base_ref}' has no merge base with HEAD"
+    lizard, why = tool.load_lizard()
+    if lizard is None:
+        return [], [], f"lizard is not available: {why}"
+    scope = tool.Scope(app)
+    changed = {}
+    for new, old in tool.changed_paths(app, mb.strip()).items():
+        lang = scope.language(new)
+        if lang and os.path.isfile(os.path.join(app, new)):
+            changed[new] = (lang, old)
+    new_findings, inherited = [], []
+    tool.ratchet_units(app, mb.strip(), changed, tool.UnitReader(lizard), new_findings, inherited)
+    return new_findings, inherited, None
+
+
+def report_new_units(app, base_ref):
+    """Print the --new-units verdict; 0 when no new or changed unit breaks a bound, 1 otherwise, 2 on error."""
+    found, inherited, error = new_unit_findings(app, base_ref)
+    if error:
+        print(f"unit ratchet --new-units: {error}")
+        return 2
+    for f in found:
+        was = f" (was {f['before']})" if f.get("before") is not None else ""
+        print(f"  {f['file']}:{f['line']} {f['unit']}: {f['rule']}: {f['value']}{was}")
+    if found:
+        print(f"unit ratchet --new-units FAILED: {len(found)} finding(s) on new or changed units "
+              f"({len(inherited)} inherited). Split the unit, or pass fewer parameters: a value object "
+              "for parameters that belong together, a service split by responsibility.")
+        return 1
+    print(f"unit ratchet --new-units passed ({len(inherited)} inherited finding(s) not counted)")
+    return 0
+
+
 def main(argv=None):
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("--check", action="store_true")
@@ -199,7 +243,11 @@ def main(argv=None):
     ap.add_argument("--reset", action="store_true", help="with --write-baseline: set every ceiling to today")
     ap.add_argument("--baseline", default=BASELINE)
     ap.add_argument("--app", default=APP)
+    ap.add_argument("--new-units", action="store_true", help="hold new and changed units to the unit bounds")
+    ap.add_argument("--base-ref", default="origin/main", help="with --new-units: the base of the change")
     args = ap.parse_args(argv)
+    if args.new_units:
+        return report_new_units(args.app, args.base_ref)
     base = read_baseline(args.baseline)
     rows, changed, skipped = measure(args.app, base, args.full)
     now = totals(rows)

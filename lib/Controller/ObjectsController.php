@@ -168,6 +168,7 @@ use Psr\Container\NotFoundExceptionInterface;
 use Psr\Log\LoggerInterface;
 use Symfony\Component\Uid\Uuid;
 use OCA\OpenRegister\Service\Object\PermissionAsk;
+use OCA\OpenRegister\Service\Object\PermissionHandlerInterface;
 use OCA\OpenRegister\Kernel\Contracts\Value\LockRequest;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectDeletion;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindTarget;
@@ -398,24 +399,7 @@ class ObjectsController extends Controller implements
 			return null;
 		}
 
-		$registerIdScope = null;
-		if (is_numeric($show->resolved['register']) === true) {
-			$registerIdScope = (int)$show->resolved['register'];
-		}
-
-		try {
-			$magicMapper = $this->container->get(\OCA\OpenRegister\Db\MagicMapperInterface::class);
-			$context = $magicMapper->findAcrossAllSources(
-				identifier: $show->id,
-				includeDeleted: true,
-				_rbac: $read->scoped,
-				_multitenancy: $read->scoped,
-				registerIdScope: $registerIdScope
-			);
-		} catch (\Throwable $e) {
-			return null;
-		}
-
+		$context = $this->trashedContext(show: $show, read: $read);
 		$deleted = ($context['object'] ?? null);
 		if (($deleted instanceof ObjectEntity) === false || $deleted->isSoftDeleted() === false) {
 			return null;
@@ -426,6 +410,35 @@ class ObjectsController extends Controller implements
 			schema: ($context['schema'] ?? null)
 		);
 	}//end deletedRefusal()
+
+	/**
+	 * The object asked for, looked up across every source with deleted rows
+	 * included, under the caller's own posture and the register in the URL.
+	 *
+	 * @param ObjectShow        $show The identifier and the register named in the URL.
+	 * @param ObjectReadOptions $read The caller's own RBAC and tenancy posture.
+	 *
+	 * @return array<string, mixed> The lookup context, or an empty array when it cannot be read.
+	 */
+	private function trashedContext(ObjectShow $show, ObjectReadOptions $read): array {
+		$registerIdScope = null;
+		if (is_numeric($show->resolved['register']) === true) {
+			$registerIdScope = (int)$show->resolved['register'];
+		}
+
+		try {
+			$magicMapper = $this->container->get(\OCA\OpenRegister\Db\MagicMapperInterface::class);
+			return $magicMapper->findAcrossAllSources(
+				identifier: $show->id,
+				includeDeleted: true,
+				_rbac: $read->scoped,
+				_multitenancy: $read->scoped,
+				registerIdScope: $registerIdScope
+			);
+		} catch (\Throwable $e) {
+			return [];
+		}
+	}//end trashedContext()
 
 	/**
 	 * Check if the current user is in the admin group.
@@ -1574,30 +1587,49 @@ class ObjectsController extends Controller implements
 	 * @spec openspec/archive/retrofit-annotate-openregister-2026-04-23/tasks.md
 	 */
 	private function crossTableTargets(array $params, array $urlPath): ?array {
-		$schemasList = [];
-		if (($params['schemas'] ?? null) !== null) {
-			$schemasList = (new ObjectRequestParams())->multiValue(param: $params['schemas'], defaultValue: $urlPath['schema']);
-		}
-
-		$registersList = [];
-		if (($params['registers'] ?? null) !== null) {
-			$registersList = (new ObjectRequestParams())->multiValue(param: $params['registers'], defaultValue: $urlPath['register']);
-		}
-
+		$schemasList   = $this->listedTargets(listed: ($params['schemas'] ?? null), default: $urlPath['schema']);
+		$registersList = $this->listedTargets(listed: ($params['registers'] ?? null), default: $urlPath['register']);
 		if (count($schemasList) <= 1 && count($registersList) <= 1) {
 			return null;
 		}
 
-		if (empty($schemasList) === true) {
-			$schemasList = [$urlPath['schema']];
-		}
-
-		if (empty($registersList) === true) {
-			$registersList = [$urlPath['register']];
-		}
-
-		return ['registers' => $registersList, 'schemas' => $schemasList];
+		return [
+			'registers' => $this->orPathTarget(list: $registersList, pathTarget: $urlPath['register']),
+			'schemas'   => $this->orPathTarget(list: $schemasList, pathTarget: $urlPath['schema']),
+		];
 	}//end crossTableTargets()
+
+	/**
+	 * The targets a request lists under one parameter (`schemas` or `registers`); empty when it lists none.
+	 *
+	 * @param mixed  $listed  The parameter's value, null when absent.
+	 * @param string $default The URL path's target, the multi-value default.
+	 *
+	 * @return array The listed targets.
+	 */
+	private function listedTargets(mixed $listed, string $default): array {
+		if ($listed === null) {
+			return [];
+		}
+
+		return (new ObjectRequestParams())->multiValue(param: $listed, defaultValue: $default);
+	}//end listedTargets()
+
+	/**
+	 * A listed side of a cross-table query, or the URL path's target when nothing was listed.
+	 *
+	 * @param array  $list       The listed targets.
+	 * @param string $pathTarget The URL path's target.
+	 *
+	 * @return array The targets.
+	 */
+	private function orPathTarget(array $list, string $pathTarget): array {
+		if (empty($list) === true) {
+			return [$pathTarget];
+		}
+
+		return $list;
+	}//end orPathTarget()
 
 	/**
 	 * One page of a single-schema listing, from the magic table or the object service.
@@ -1941,12 +1973,9 @@ class ObjectsController extends Controller implements
 	private function fullyRenderedRows(array $results, array $listing): array {
 		$query = $listing['query'];
 
-		return $this->container->get(\OCA\OpenRegister\Service\Object\RenderObjectInterface::class)->renderEntities(
+		return $this->container->get(\OCA\OpenRegister\Service\Object\RenderObjectInterface::class)->renderRows(
 			entities: $results,
-			_extend: $listing['extend'],
-			_filter: ($query['_filter'] ?? null),
-			_fields: ($query['_fields'] ?? null),
-			_unset: ($query['_unset'] ?? null),
+			selection: \OCA\OpenRegister\Kernel\Contracts\RenderSelection::fromQuery(query: $query, extend: $listing['extend']),
 			_rbac: $listing['rbac'],
 			_multitenancy: $listing['multi']
 		);
@@ -2026,21 +2055,47 @@ class ObjectsController extends Controller implements
 	 * @spec openspec/specs/magic-table-reads/spec.md
 	 */
 	private function totalFromShortPage(array $query, int $limit, int $rowsOnPage): ?int {
-		if ($limit <= 0 || $rowsOnPage >= $limit) {
+		if ($this->isShortPage(limit: $limit, rowsOnPage: $rowsOnPage) === false) {
 			return null;
 		}
 
-		$offset = (int)($query['_offset'] ?? 0);
-		if (($query['_page'] ?? null) !== null && ($query['_offset'] ?? null) === null) {
-			$offset = (max(1, (int)$query['_page']) - 1) * $limit;
-		}
-
+		$offset = $this->offsetOfQuery(query: $query, limit: $limit);
 		if ($rowsOnPage === 0 && $offset > 0) {
 			return null;
 		}
 
 		return $offset + $rowsOnPage;
 	}//end totalFromShortPage()
+
+	/**
+	 * Whether a paged query returned fewer rows than its page size (so it was the last page).
+	 *
+	 * @param int $limit      The page size.
+	 * @param int $rowsOnPage The number of rows the page query returned.
+	 *
+	 * @return bool True for a short page of a positive page size.
+	 */
+	private function isShortPage(int $limit, int $rowsOnPage): bool {
+		return $limit > 0 && $rowsOnPage < $limit;
+	}//end isShortPage()
+
+	/**
+	 * The row offset a query starts at: its `_offset`, else the first row of its `_page`.
+	 *
+	 * @param array $query The search query.
+	 * @param int   $limit The page size.
+	 *
+	 * @psalm-param array<string, mixed> $query
+	 *
+	 * @return int The offset.
+	 */
+	private function offsetOfQuery(array $query, int $limit): int {
+		if (($query['_page'] ?? null) !== null && ($query['_offset'] ?? null) === null) {
+			return (max(1, (int)$query['_page']) - 1) * $limit;
+		}
+
+		return (int)($query['_offset'] ?? 0);
+	}//end offsetOfQuery()
 
 	/**
 	 * The page of a magic-table query: the one asked for, or the one its offset falls on.
@@ -3562,33 +3617,12 @@ class ObjectsController extends Controller implements
 	 * @return JSONResponse The object, or the refusal.
 	 *
 	 * @spec openspec/archive/retrofit-annotate-openregister-2026-04-23/tasks.md
-	 *
-	 * @SuppressWarnings(PHPMD.StaticAccess) DraftVersionRead is a stateless helper over its arguments; there is nothing to inject.
 	 */
 	private function shownObject(ObjectShow $show): JSONResponse {
 		$read = new ObjectReadOptions(params: $this->request->getParams(), admin: $this->isCurrentUserAdmin());
 
 		try {
-			$objectEntity = $this->foundForShow(show: $show, read: $read);
-			if ($objectEntity === null) {
-				return ($this->movedShow(show: $show, read: $read) ?? $this->absentObject(show: $show, read: $read));
-			}
-
-			$moved = $this->movedShowOfFound(show: $show, entity: $objectEntity, read: $read);
-			if ($moved !== null) {
-				return $moved;
-			}
-
-			if ($this->livesElsewhere(show: $show, entity: $objectEntity) === true) {
-				return new JSONResponse(data: ['error' => 'Not Found'], statusCode: 404);
-			}
-
-			$version = trim((string)$this->request->getParam('version', ''));
-			if (DraftVersionRead::namesADraft(version: $version) === true) {
-				return $this->draftShow(show: $show, read: $read, object: $objectEntity, version: $version);
-			}
-
-			return $this->renderedShow(shown: new ShownEntity(show: $show, entity: $objectEntity, extend: $read->extend), read: $read);
+			return $this->shownOrAbsent(show: $show, read: $read);
 		} catch (DoesNotExistException $exception) {
 			// A soft-deleted object surfaces here too: the refusal names the trash
 			// and its window rather than a bare "Not Found".
@@ -3599,6 +3633,60 @@ class ObjectsController extends Controller implements
 			return $this->ambiguousIdentifierResponse(id: $show->id);
 		}
 	}//end shownObject()
+
+	/**
+	 * The object for show(), or the refusal for an object that is absent or moved.
+	 *
+	 * @param ObjectShow        $show The object asked for and its resolved scope.
+	 * @param ObjectReadOptions $read The caller's render options and scope.
+	 *
+	 * @return JSONResponse The object, or the refusal.
+	 *
+	 * @throws DoesNotExistException          When the read throws a miss.
+	 * @throws NotAuthorizedException         When the caller may not read the object.
+	 * @throws MultipleObjectsReturnedException When the identifier is ambiguous.
+	 *
+	 * @spec openspec/archive/retrofit-annotate-openregister-2026-04-23/tasks.md
+	 */
+	private function shownOrAbsent(ObjectShow $show, ObjectReadOptions $read): JSONResponse {
+		$objectEntity = $this->foundForShow(show: $show, read: $read);
+		if ($objectEntity === null) {
+			return ($this->movedShow(show: $show, read: $read) ?? $this->absentObject(show: $show, read: $read));
+		}
+
+		return $this->shownFound(shown: new ShownEntity(show: $show, entity: $objectEntity, extend: $read->extend), read: $read);
+	}//end shownOrAbsent()
+
+	/**
+	 * The response for an object show() found: moved, outside this path, a draft, or the rendered object.
+	 *
+	 * @param ShownEntity       $shown The object asked for and the object as found.
+	 * @param ObjectReadOptions $read  The caller's render options and scope.
+	 *
+	 * @return JSONResponse The object, or the refusal.
+	 *
+	 * @spec openspec/archive/retrofit-annotate-openregister-2026-04-23/tasks.md
+	 *
+	 * @SuppressWarnings(PHPMD.StaticAccess) DraftVersionRead is a stateless helper over its arguments; there is nothing to inject.
+	 */
+	private function shownFound(ShownEntity $shown, ObjectReadOptions $read): JSONResponse {
+		$show  = $shown->show;
+		$moved = $this->movedShowOfFound(show: $show, entity: $shown->entity, read: $read);
+		if ($moved !== null) {
+			return $moved;
+		}
+
+		if ($this->livesElsewhere(show: $show, entity: $shown->entity) === true) {
+			return new JSONResponse(data: ['error' => 'Not Found'], statusCode: 404);
+		}
+
+		$version = trim((string)$this->request->getParam('version', ''));
+		if (DraftVersionRead::namesADraft(version: $version) === true) {
+			return $this->draftShow(show: $show, read: $read, object: $shown->entity, version: $version);
+		}
+
+		return $this->renderedShow(shown: $shown, read: $read);
+	}//end shownFound()
 
 	/**
 	 * The object at a draft version: the draft's delta merged onto the live data, rendered the same way.
@@ -3657,7 +3745,6 @@ class ObjectsController extends Controller implements
 	 * @spec openspec/archive/retrofit-annotate-openregister-2026-04-23/tasks.md
 	 */
 	private function foundForShow(ObjectShow $show, ObjectReadOptions $read): ?ObjectEntity {
-		$miss = null;
 		try {
 			$found = $this->objectService->find(
 				id: $show->id,
@@ -3666,21 +3753,33 @@ class ObjectsController extends Controller implements
 				_multitenancy: $read->scoped
 			);
 		} catch (DoesNotExistException $e) {
-			$found = null;
-			$miss  = $e;
+			// A miss stays the miss it was: thrown when the read threw, null when it answered null.
+			return $this->scopedGrantFor(show: $show, read: $read) ?? throw $e;
 		}
 
-		if ($found === null && $read->scoped === true) {
-			$found = $this->grantedOnThisRecord(show: $show, read: $read);
-		}
-
-		// A miss stays the miss it was: thrown when the read threw, null when it answered null.
-		if ($found === null && $miss !== null) {
-			throw $miss;
-		}
-
-		return $found;
+		return $found ?? $this->scopedGrantFor(show: $show, read: $read);
 	}//end foundForShow()
+
+
+	/**
+	 * The record a scoped read did not find but the caller holds a grant on, or null.
+	 *
+	 * Unscoped reads already saw every record, so only a scoped read looks further.
+	 *
+	 * @param ObjectShow        $show The object asked for.
+	 * @param ObjectReadOptions $read The caller's render options and scope.
+	 *
+	 * @return ObjectEntity|null The granted record, or null.
+	 *
+	 * @spec openspec/archive/retrofit-annotate-openregister-2026-04-23/tasks.md
+	 */
+	private function scopedGrantFor(ObjectShow $show, ObjectReadOptions $read): ?ObjectEntity {
+		if ($read->scoped !== true) {
+			return null;
+		}
+
+		return $this->grantedOnThisRecord(show: $show, read: $read);
+	}//end scopedGrantFor()
 
 	/**
 	 * The object, when a grant that holds for this one record lets the caller read it.
@@ -3706,25 +3805,12 @@ class ObjectsController extends Controller implements
 	 * @SuppressWarnings(PHPMD.StaticAccess) BreakGlassDeclaration is a stateless helper over its arguments; there is nothing to inject.
 	 */
 	private function grantedOnThisRecord(ObjectShow $show, ObjectReadOptions $read): ?ObjectEntity {
-		$schema = ($show->resolved['schemaEntity'] ?? null);
-		if (($schema instanceof Schema) === false
-			|| (\OCA\OpenRegister\Service\Rbac\BreakGlassDeclaration::fromSchema(schema: $schema) === null
-			&& $this->relationshipGrantsDeclared() === false)
-		) {
+		$schema = $this->recordGrantSchema(show: $show, read: $read);
+		if ($schema === null) {
 			return null;
 		}
 
-		try {
-			$row = $this->objectService->find(
-				id: $show->id,
-				options: new ObjectFindOptions(register: $show->path[0], schema: $show->path[1], extend: $read->extend, render: false),
-				_rbac: false,
-				_multitenancy: true
-			);
-		} catch (DoesNotExistException $e) {
-			return null;
-		}
-
+		$row = $this->rowWithoutRules(show: $show, read: $read);
 		if ($row === null) {
 			return null;
 		}
@@ -3739,6 +3825,64 @@ class ObjectsController extends Controller implements
 
 		return null;
 	}//end grantedOnThisRecord()
+
+	/**
+	 * The schema of a scoped show when it declares record-level grants, or null.
+	 *
+	 * @param ObjectShow        $show The show being answered.
+	 * @param ObjectReadOptions $read The read options: an unscoped read has no grants to consult.
+	 *
+	 * @return Schema|null The schema.
+	 */
+	private function recordGrantSchema(ObjectShow $show, ObjectReadOptions $read): ?Schema {
+		if ($read->scoped === false) {
+			return null;
+		}
+
+		$schema = ($show->resolved['schemaEntity'] ?? null);
+		if (($schema instanceof Schema) === false || $this->recordGrantsDeclared(schema: $schema) === false) {
+			return null;
+		}
+
+		return $schema;
+	}//end recordGrantSchema()
+
+	/**
+	 * Whether a grant on the record itself can apply: the schema declares
+	 * break glass, or some relationship schema declares relationship grants.
+	 * Without either there is no second query.
+	 *
+	 * @param Schema $schema The schema of the object asked for.
+	 *
+	 * @return bool True when a record grant is declared.
+	 *
+	 * @SuppressWarnings(PHPMD.StaticAccess) BreakGlassDeclaration is a stateless helper over its arguments; there is nothing to inject.
+	 */
+	private function recordGrantsDeclared(Schema $schema): bool {
+		return \OCA\OpenRegister\Service\Rbac\BreakGlassDeclaration::fromSchema(schema: $schema) !== null
+			|| $this->relationshipGrantsDeclared() === true;
+	}//end recordGrantsDeclared()
+
+	/**
+	 * The object read again inside the caller's organisations, without the rules.
+	 *
+	 * @param ObjectShow        $show The object asked for.
+	 * @param ObjectReadOptions $read The caller's render options.
+	 *
+	 * @return ObjectEntity|null The row, or null when it does not exist.
+	 */
+	private function rowWithoutRules(ObjectShow $show, ObjectReadOptions $read): ?ObjectEntity {
+		try {
+			return $this->objectService->find(
+				id: $show->id,
+				options: new ObjectFindOptions(register: $show->path[0], schema: $show->path[1], extend: $read->extend, render: false),
+				_rbac: false,
+				_multitenancy: true
+			);
+		} catch (DoesNotExistException $e) {
+			return null;
+		}
+	}//end rowWithoutRules()
 
 	/**
 	 * Whether some schema declares relationship grants; false when the resolver is unavailable.
@@ -4273,10 +4417,7 @@ class ObjectsController extends Controller implements
 			return new JSONResponse(data: ['message' => $e->getMessage()], statusCode: 404);
 		}
 
-		$id = $this->request->getParam('id');
-		if (is_string($id) === false || $id === '') {
-			$id = null;
-		}
+		$id = $this->sampleIdParam();
 
 		$refusal = $this->sampleRefusal(
 			ref: new ObjectRef(register: $register, schema: $schema, id: (string)$id),
@@ -4298,6 +4439,20 @@ class ObjectsController extends Controller implements
 	}//end validateSample()
 
 	/**
+	 * The `id` request parameter of a sample validation, or null when it is absent or blank.
+	 *
+	 * @return string|null The id of the object the sample would update.
+	 */
+	private function sampleIdParam(): ?string {
+		$id = $this->request->getParam('id');
+		if (is_string($id) === false || $id === '') {
+			return null;
+		}
+
+		return $id;
+	}//end sampleIdParam()
+
+	/**
 	 * Why the caller may not ask for a verdict on this sample, or null when they may.
 	 *
 	 * @param ObjectRef $ref          The register, schema and, on an update, the object.
@@ -4311,11 +4466,7 @@ class ObjectsController extends Controller implements
 	private function sampleRefusal(ObjectRef $ref, mixed $schemaEntity, bool $update): ?JSONResponse {
 		$permissions = $this->container->get(\OCA\OpenRegister\Service\Object\PermissionHandlerInterface::class);
 		if ($update === false) {
-			if ($permissions->hasPermission(ask: new PermissionAsk(schema: $schemaEntity, action: 'create')) === true) {
-				return null;
-			}
-
-			return new JSONResponse(data: ['message' => 'You may not create objects in this schema.'], statusCode: 403);
+			return self::sampleCreateRefusal(permissions: $permissions, schemaEntity: $schemaEntity);
 		}
 
 		$object = $this->presenceObjectOrRefusal(ref: $ref);
@@ -4333,6 +4484,22 @@ class ObjectsController extends Controller implements
 
 		return new JSONResponse(data: ['message' => 'You may not update this object.'], statusCode: 403);
 	}//end sampleRefusal()
+
+	/**
+	 * Why a sample for a new object may not be validated, or null when the caller may create one.
+	 *
+	 * @param PermissionHandlerInterface $permissions  The permission handler.
+	 * @param mixed                      $schemaEntity The schema the sample is for.
+	 *
+	 * @return JSONResponse|null The 403, or null.
+	 */
+	private static function sampleCreateRefusal(PermissionHandlerInterface $permissions, mixed $schemaEntity): ?JSONResponse {
+		if ($permissions->hasPermission(ask: new PermissionAsk(schema: $schemaEntity, action: 'create')) === true) {
+			return null;
+		}
+
+		return new JSONResponse(data: ['message' => 'You may not create objects in this schema.'], statusCode: 403);
+	}//end sampleCreateRefusal()
 
 	/**
 	 * The request body, after the listeners of the write-request event (the interception webhooks) answered.
@@ -4711,15 +4878,27 @@ class ObjectsController extends Controller implements
 			);
 		}
 
-		if ($this->services->transfer->get()->upsertOnKeyHandler === null
-			|| ($resolved['registerEntity'] instanceof Register) === false
-			|| ($resolved['schemaEntity'] instanceof Schema) === false
-		) {
+		if ($this->upsertOnKeyAvailable(resolved: $resolved) === false) {
 			return new JSONResponse(data: ['error' => 'Upsert on a key is not available here.'], statusCode: 501);
 		}
 
 		return null;
 	}//end upsertPreconditionRefusal()
+
+	/**
+	 * Whether an upsert on a key can run: the handler is wired and register and schema resolved.
+	 *
+	 * @param array<string, mixed> $resolved The resolved register and schema.
+	 *
+	 * @return bool True when the upsert can run.
+	 *
+	 * @spec openspec/specs/objects-crud/spec.md
+	 */
+	private function upsertOnKeyAvailable(array $resolved): bool {
+		return $this->services->transfer->get()->upsertOnKeyHandler !== null
+			&& ($resolved['registerEntity'] instanceof Register) === true
+			&& ($resolved['schemaEntity'] instanceof Schema) === true;
+	}//end upsertOnKeyAvailable()
 
 	/**
 	 * Release the lock this writer holds, after their own write has landed.
@@ -6291,15 +6470,9 @@ class ObjectsController extends Controller implements
 			return $source;
 		}
 
-		try {
-			$resolved = $this->resolveRegisterSchemaRef(ref: new RegisterSchemaRef(register: $register, schema: $schema), objectService: $objectService);
-		} catch (RegisterNotFoundException|SchemaNotFoundException $e) {
-			return new JSONResponse(data: ['message' => $e->getMessage()], statusCode: 404);
-		}
-
-		$permissions = $this->container->get(\OCA\OpenRegister\Service\Object\PermissionHandlerInterface::class);
-		if ($permissions->hasPermission(ask: new PermissionAsk(schema: $resolved['schemaEntity'], action: 'create')) === false) {
-			return new JSONResponse(data: ['error' => 'You may not create objects in this schema.'], statusCode: 403);
+		$resolved = $this->copyTargetOrRefusal(target: new RegisterSchemaRef(register: $register, schema: $schema), objectService: $objectService);
+		if ($resolved instanceof JSONResponse) {
+			return $resolved;
 		}
 
 		$body     = $this->copyBody(source: $source, schema: $resolved['schemaEntity']);
@@ -6312,6 +6485,29 @@ class ObjectsController extends Controller implements
 
 		return $this->copyWithLinks(copy: new CopyRun(source: $source, create: $create, include: $include));
 	}//end copy()
+
+	/**
+	 * The resolved register and schema a copy lands in, or the 404 or 403 that stops it.
+	 *
+	 * @param RegisterSchemaRef         $target        The register and schema of the copy.
+	 * @param ObjectOperationsInterface $objectService The object service.
+	 *
+	 * @return array<string, mixed>|JSONResponse The resolved register and schema, or the refusal.
+	 */
+	private function copyTargetOrRefusal(RegisterSchemaRef $target, ObjectOperationsInterface $objectService): array|JSONResponse {
+		try {
+			$resolved = $this->resolveRegisterSchemaRef(ref: $target, objectService: $objectService);
+		} catch (RegisterNotFoundException|SchemaNotFoundException $e) {
+			return new JSONResponse(data: ['message' => $e->getMessage()], statusCode: 404);
+		}
+
+		$permissions = $this->container->get(\OCA\OpenRegister\Service\Object\PermissionHandlerInterface::class);
+		if ($permissions->hasPermission(ask: new PermissionAsk(schema: $resolved['schemaEntity'], action: 'create')) === false) {
+			return new JSONResponse(data: ['error' => 'You may not create objects in this schema.'], statusCode: 403);
+		}
+
+		return $resolved;
+	}//end copyTargetOrRefusal()
 
 	/**
 	 * Refuse a copy for an anonymous caller or a malformed request.
@@ -6586,7 +6782,7 @@ class ObjectsController extends Controller implements
 	 */
 	private function schemaInRegister(string|int $schemaRef, ?Register $register): Schema {
 		$schemas = $this->services->store->schemaMapper;
-		if ($register !== null && is_string($schemaRef) === true && is_numeric($schemaRef) === false) {
+		if ($register !== null && $this->isSchemaSlug(schemaRef: $schemaRef) === true) {
 			$scoped = $schemas->findBySlugInIds(slug: $schemaRef, schemaIds: $register->getSchemas());
 			if ($scoped !== null) {
 				return $scoped;
@@ -6595,6 +6791,19 @@ class ObjectsController extends Controller implements
 
 		return $schemas->find($schemaRef);
 	}//end schemaInRegister()
+
+	/**
+	 * Whether a schema reference is a slug (a non-numeric string) rather than an id.
+	 *
+	 * @param string|int $schemaRef The schema's id, uuid or slug.
+	 *
+	 * @return bool True for a slug or uuid.
+	 *
+	 * @psalm-assert-if-true string $schemaRef
+	 */
+	private function isSchemaSlug(string|int $schemaRef): bool {
+		return is_string($schemaRef) === true && is_numeric($schemaRef) === false;
+	}//end isSchemaSlug()
 
 	/**
 	 * The register a reference names, or null when it cannot be read.
@@ -7077,7 +7286,7 @@ class ObjectsController extends Controller implements
 	private function mergeAccessRefusal(ObjectRef $source, string $targetId): ?JSONResponse {
 		$sourceObject = $this->presenceObject(ref: $source);
 		$target = $this->presenceObject(ref: new ObjectRef(register: $source->register, schema: $source->schema, id: $targetId));
-		if ($sourceObject === null || $target === null) {
+		if (in_array(null, [$sourceObject, $target], true) === true) {
 			return new JSONResponse(data: ['error' => 'Object not found'], statusCode: 404);
 		}
 
@@ -7093,12 +7302,13 @@ class ObjectsController extends Controller implements
 				->askedBy(userId: null, objectOwner: $sourceObject->getOwner())
 				->about(object: $sourceObject, register: null)
 		);
-		if ($mayUpdateTarget === false || $mayDeleteSource === false) {
+		if (in_array(false, [$mayUpdateTarget, $mayDeleteSource], true) === true) {
 			return new JSONResponse(data: ['error' => 'You may not merge these objects.'], statusCode: 403);
 		}
 
 		return null;
 	}//end mergeAccessRefusal()
+
 
 	/**
 	 * What a merge request is missing.
@@ -7281,25 +7491,47 @@ class ObjectsController extends Controller implements
 	 */
 	private function vectorizationViews(mixed $views): ?array {
 		if (is_string($views) === true) {
-			$decoded = json_decode($views, true);
-			if (is_array($decoded) === false) {
-				$decoded = array_map('trim', explode(',', $views));
-			}
-
-			$views = $decoded;
+			$views = $this->viewsOfString(views: $views);
 		}
 
 		if (is_array($views) === false) {
 			return null;
 		}
 
-		$views = array_values(array_filter($views, static fn ($view): bool => $view !== '' && $view !== null));
+		$views = array_values(array_filter($views, $this->isNamedView(...)));
 		if ($views === []) {
 			return null;
 		}
 
 		return $views;
 	}//end vectorizationViews()
+
+	/**
+	 * Whether a view entry names a view (neither empty nor null).
+	 *
+	 * @param mixed $view The entry.
+	 *
+	 * @return bool True when it names a view.
+	 */
+	private function isNamedView(mixed $view): bool {
+		return $view !== '' && $view !== null;
+	}//end isNamedView()
+
+	/**
+	 * The view ids a string names: a JSON-encoded list, else a comma-separated list.
+	 *
+	 * @param string $views The views parameter.
+	 *
+	 * @return array The view ids, untrimmed of empties.
+	 */
+	private function viewsOfString(string $views): array {
+		$decoded = json_decode($views, true);
+		if (is_array($decoded) === true) {
+			return $decoded;
+		}
+
+		return array_map('trim', explode(',', $views));
+	}//end viewsOfString()
 
 	/**
 	 * Validate all objects for a register/schema combination

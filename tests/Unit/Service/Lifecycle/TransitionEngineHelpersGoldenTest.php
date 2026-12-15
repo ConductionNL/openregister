@@ -64,6 +64,13 @@ use Stringable;
 final class TransitionEngineHelpersGoldenTest extends TestCase {
 
 	/**
+	 * A complete graph: sibling schema, parent field, order field and the field the parent is read from.
+	 *
+	 * @var array<string, string>
+	 */
+	private const GRAPH = ['schema' => 'step', 'parentField' => 'case', 'orderField' => 'pos', 'parentFrom' => 'case'];
+
+	/**
 	 * Every log record, as [level, message, context].
 	 *
 	 * @var array<int, array{0: mixed, 1: string, 2: array}>
@@ -138,6 +145,18 @@ final class TransitionEngineHelpersGoldenTest extends TestCase {
 	}//end call()
 
 	/**
+	 * A transitioning object under parent p-1, in no register.
+	 *
+	 * @return ObjectEntity The object.
+	 */
+	private static function child(): ObjectEntity {
+		$object = new ObjectEntity();
+		$object->setObject(['case' => 'p-1']);
+
+		return $object;
+	}//end child()
+
+	/**
 	 * An object with a uuid and an order.
 	 *
 	 * @param string    $uuid  The uuid.
@@ -195,11 +214,13 @@ final class TransitionEngineHelpersGoldenTest extends TestCase {
 	public function testTheSiblingReadNeedsSchemaAndParentField(): void {
 		$engine = $this->engine(rows: [self::sibling('b', 1)]);
 
-		$this->assertSame([], self::call($engine, 'fetchOrderedSiblings', [['schema' => 'step', 'orderField' => 'pos'], 'p-1']));
-		$this->assertSame([], self::call($engine, 'fetchOrderedSiblings', [['parentField' => 'case', 'orderField' => 'pos'], 'p-1']));
+		$noParentField = ['schema' => 'step', 'orderField' => 'pos', 'parentFrom' => 'case'];
+		$noSchema      = ['parentField' => 'case', 'orderField' => 'pos', 'parentFrom' => 'case'];
+		$this->assertSame([], self::call($engine, 'fetchOrderedSiblings', [$noParentField, self::child()]));
+		$this->assertSame([], self::call($engine, 'fetchOrderedSiblings', [$noSchema, self::child()]));
 		$this->assertSame([], $this->reads);
 
-		self::call($engine, 'fetchOrderedSiblings', [['schema' => 'step', 'parentField' => 'case', 'orderField' => 'pos'], 'p-1']);
+		self::call($engine, 'fetchOrderedSiblings', [self::GRAPH, self::child()]);
 		$this->assertSame([['filters' => ['schema' => 'step', 'case' => 'p-1'], 'sort' => ['pos' => 'ASC']]], $this->reads);
 	}//end testTheSiblingReadNeedsSchemaAndParentField()
 
@@ -211,7 +232,7 @@ final class TransitionEngineHelpersGoldenTest extends TestCase {
 	public function testSiblingsAreEntitiesOrderedWithAUuidTiebreak(): void {
 		$engine = $this->engine(rows: [self::sibling('c', 2), ['uuid' => 'array-row'], self::sibling('b', 1), self::sibling('a', 2), 'text-row']);
 
-		$siblings = self::call($engine, 'fetchOrderedSiblings', [['schema' => 'step', 'parentField' => 'case', 'orderField' => 'pos'], 'p-1']);
+		$siblings = self::call($engine, 'fetchOrderedSiblings', [self::GRAPH, self::child()]);
 
 		$this->assertSame(['b', 'a', 'c'], array_map(static fn (ObjectEntity $o): ?string => $o->getUuid(), $siblings));
 		$this->assertSame([0, 1, 2], array_keys($siblings));

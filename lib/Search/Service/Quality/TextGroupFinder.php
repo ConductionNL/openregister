@@ -27,7 +27,7 @@ declare(strict_types=1);
 namespace OCA\OpenRegister\Search\Service\Quality;
 
 use InvalidArgumentException;
-use OCA\OpenRegister\Db\TextSignatureMapper;
+use OCA\OpenRegister\Kernel\Contracts\Core\TextSignatureRowsInterface;
 use OCP\IAppConfig;
 
 /**
@@ -50,12 +50,12 @@ class TextGroupFinder {
 	/**
 	 * Constructor.
 	 *
-	 * @param TextSignatureMapper $signatures The stored signatures.
-	 * @param IAppConfig          $appConfig  The app settings (the default threshold).
-	 * @param TextGroups          $groups     The grouping.
+	 * @param TextSignatureRowsInterface $signatures The stored signatures (Core port).
+	 * @param IAppConfig                 $appConfig  The app settings (the default threshold).
+	 * @param TextGroups                 $groups     The grouping.
 	 */
 	public function __construct(
-		private readonly TextSignatureMapper $signatures,
+		private readonly TextSignatureRowsInterface $signatures,
 		private readonly IAppConfig $appConfig,
 		private readonly TextGroups $groups = new TextGroups(),
 	) {

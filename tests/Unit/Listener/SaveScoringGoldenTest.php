@@ -34,7 +34,7 @@ use OCA\OpenRegister\Event\ObjectUpdatingEvent;
 use OCA\OpenRegister\Listener\GeneratedIdentifierListener;
 use OCA\OpenRegister\Listener\QualityScoreOnSaveListener;
 use OCA\OpenRegister\Service\Object\ObjectEventGateInterface;
-use OCA\OpenRegister\Service\Quality\QualityScorerInterface;
+use OCA\OpenRegister\Kernel\Contracts\Core\QualityScorerInterface;
 use OCA\OpenRegister\Service\Schemas\GeneratedIdentifierDeclaration;
 use OCA\OpenRegister\Service\RunningNumbers;
 use OCA\OpenRegister\Service\SequenceScope;

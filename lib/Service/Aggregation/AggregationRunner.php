@@ -71,7 +71,7 @@ use OCA\OpenRegister\Support\NullFilter;
 use OCP\IDBConnection;
 use Psr\Log\LoggerInterface;
 use RuntimeException;
-use OCA\OpenRegister\Kernel\Contracts\Search\AggregationCacheInterface;
+use OCA\OpenRegister\Kernel\Contracts\AggregationCacheInterface;
 use OCA\OpenRegister\Search\Service\Aggregation\AggregationSlot;
 use OCA\OpenRegister\Search\Service\Aggregation\AggregationQuery;
 use OCA\OpenRegister\Service\Object\PermissionAsk;
@@ -1763,34 +1763,50 @@ class AggregationRunner implements AggregationRunnerInterface, AdhocAggregationI
 		$run->groupFields = $this->resolveGroupFields(groupBy: $run->getGroupBy());
 		$run->joinConsumed = false;
 
-		$joinSpec = ($run->getJoinArg() ?? []);
-		$through = (string)($joinSpec['through'] ?? '');
-		$qualified = $this->joinQualifiedGroupFields(groupFields: $run->groupFields, through: $through);
+		$qualified = $this->joinQualifiedGroupFields(groupFields: $run->groupFields, through: (string)(($run->getJoinArg() ?? [])['through'] ?? ''));
 		if ($qualified === []) {
 			return $rows;
 		}
 
-		$onMap = $this->joinedProjectionKeyMap(joinSpec: $joinSpec, qualified: $qualified[0]);
-
-		$parentKey = (string)array_key_first($onMap);
-		$joinedRows = $this->loadJoinedRowsForProjection(
-			joinSpec: $joinSpec,
-			bypassRbac: $run->bypassRbac
-		);
-
-		foreach ($qualified as $groupField) {
-			$projection = new JoinedColumnProjection(
-				parentKey: $parentKey,
-				joinedKey: (string)$onMap[$parentKey],
-				sourceField: substr($groupField, (strlen($through) + 1)),
-				column: $groupField
-			);
+		$projections = $this->joinedColumnProjections(joinSpec: ($run->getJoinArg() ?? []), qualified: $qualified);
+		$joinedRows = $this->loadJoinedRowsForProjection(joinSpec: ($run->getJoinArg() ?? []), bypassRbac: $run->bypassRbac);
+		foreach ($projections as $projection) {
 			$rows = $projection->stamp(rows: $rows, joinedRows: $joinedRows);
 		}
 
 		$run->joinConsumed = true;
 		return $rows;
 	}//end projectJoinedGroupFields()
+
+	/**
+	 * One projection per join-qualified group field: the joined field it reads, stamped under the qualified name.
+	 *
+	 * @param array<string, mixed> $joinSpec  The join spec (`through`, `on`, ...).
+	 * @param array<int, string>   $qualified The join-qualified group fields, at least one.
+	 *
+	 * @return array<int, JoinedColumnProjection> The projections, in group-field order.
+	 *
+	 * @throws RuntimeException When the join spec has no usable key map.
+	 *
+	 * @spec openspec/specs/aggregation-api/spec.md
+	 */
+	private function joinedColumnProjections(array $joinSpec, array $qualified): array {
+		$prefix = strlen((string)($joinSpec['through'] ?? '')) + 1;
+		$onMap = $this->joinedProjectionKeyMap(joinSpec: $joinSpec, qualified: $qualified[0]);
+		$parentKey = (string)array_key_first($onMap);
+
+		$projections = [];
+		foreach ($qualified as $groupField) {
+			$projections[] = new JoinedColumnProjection(
+				parentKey: $parentKey,
+				joinedKey: (string)$onMap[$parentKey],
+				sourceField: substr($groupField, $prefix),
+				column: $groupField
+			);
+		}
+
+		return $projections;
+	}//end joinedColumnProjections()
 
 	/**
 	 * The group fields qualified by the join's `through` schema (`Through.field`).
@@ -4668,16 +4684,7 @@ class AggregationRunner implements AggregationRunnerInterface, AdhocAggregationI
 		// was, which is the pre-existing behaviour rather than a new one.
 		$joinedProperties = array_keys($joined->schema->getProperties());
 		$applicable = array_intersect_key($extraFilter, array_flip($joinedProperties));
-		$ignored = array_keys(array_diff_key($extraFilter, $applicable));
-		if ($ignored !== []) {
-			$this->logger?->debug(
-				'Aggregation join: caller filter keys not declared by the joined schema were dropped.',
-				[
-					'through' => $joined->through,
-					'ignored' => $ignored,
-				]
-			);
-		}
+		$this->logDroppedJoinFilterKeys(joined: $joined, ignored: array_keys(array_diff_key($extraFilter, $applicable)));
 
 		if ($applicable !== []) {
 			$joined->filter = $this->mergeNarrowingFilter(
@@ -4686,6 +4693,28 @@ class AggregationRunner implements AggregationRunnerInterface, AdhocAggregationI
 			);
 		}
 	}//end narrowJoinedFilter()
+
+	/**
+	 * Log the caller's filter keys the joined schema does not declare, which the join drops.
+	 *
+	 * @param JoinedAggregation $joined  The joined side.
+	 * @param list<int|string>  $ignored The dropped filter keys; nothing is logged when empty.
+	 *
+	 * @return void
+	 */
+	private function logDroppedJoinFilterKeys(JoinedAggregation $joined, array $ignored): void {
+		if ($ignored === []) {
+			return;
+		}
+
+		$this->logger?->debug(
+			'Aggregation join: caller filter keys not declared by the joined schema were dropped.',
+			[
+				'through' => $joined->through,
+				'ignored' => $ignored,
+			]
+		);
+	}//end logDroppedJoinFilterKeys()
 
 	/**
 	 * Aggregate the joined side and attach its values to each parent group.

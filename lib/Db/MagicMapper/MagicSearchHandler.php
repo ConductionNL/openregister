@@ -729,17 +729,28 @@ class MagicSearchHandler {
 	 */
 	private function pageOffset(array $query, ?int $limit): ?int {
 		$offset = $query['_offset'] ?? null;
-		$page = $query['_page'] ?? null;
 		if ($offset !== null) {
 			return max(0, (int)$offset);
 		}
 
+		return self::offsetOfPage(page: ($query['_page'] ?? null), limit: $limit);
+	}//end pageOffset()
+
+	/**
+	 * The row offset of a 1-based page, or null when the page or the limit is absent
+	 *
+	 * @param mixed    $page  The requested `_page`.
+	 * @param int|null $limit The page size.
+	 *
+	 * @return int|null The offset, never negative
+	 */
+	private static function offsetOfPage(mixed $page, ?int $limit): ?int {
 		if ($page === null || $limit === null) {
 			return null;
 		}
 
 		return max(0, ((int)$page - 1) * $limit);
-	}//end pageOffset()
+	}//end offsetOfPage()
 
 	/**
 	 * The trimmed `_search` term of a query, or null when it is absent or blank
@@ -849,7 +860,7 @@ class MagicSearchHandler {
 		}
 
 		$column = 't.' . $this->quoteIdentifier(name: $this->sanitizeColumnName(name: $parent), isPostgres: $this->isPostgresPlatform());
-		$hidden = $this->rootScopeHiddenParents(column: $column, query: $query, tableSearch: $tableSearch);
+		$hidden = $this->rootScopeHiddenParents(scope: new HierarchyParentScope(column: $column, tableSearch: $tableSearch), query: $query);
 		$this->addRootScope(qb: $qb, column: $column, hidden: $hidden);
 
 		return $hidden;
@@ -862,25 +873,24 @@ class MagicSearchHandler {
 	 * answer depends on the table, the access context and the caller. A failed
 	 * read is not memoised and hides nothing.
 	 *
-	 * @param string               $column      The quoted parent column.
-	 * @param array<string, mixed> $query       The page's query.
-	 * @param TableSearch          $tableSearch The table read.
+	 * @param HierarchyParentScope $scope The quoted parent column and the table read.
+	 * @param array<string, mixed> $query The page's query.
 	 *
 	 * @return array<int, string> The hidden parent uuids.
 	 *
 	 * @spec openspec/changes/records-tree-view/specs/saved-search-views/spec.md#requirement-a-record-under-an-unreadable-parent-stays-visible
 	 */
-	private function rootScopeHiddenParents(string $column, array $query, TableSearch $tableSearch): array {
+	private function rootScopeHiddenParents(HierarchyParentScope $scope, array $query): array {
 		$context = array_intersect_key($query, array_flip(self::CHILD_COUNT_CONTEXT));
 		$keyed   = $context;
 		ksort($keyed);
-		$memoKey = json_encode([$tableSearch->tableName, $column, $keyed, $this->rbacHandler->getCurrentUserId()]);
+		$memoKey = json_encode([$scope->tableSearch->tableName, $scope->column, $keyed, $this->rbacHandler->getCurrentUserId()]);
 		$memoised = $this->memoisedHiddenParents(memoKey: $memoKey);
 		if ($memoised !== null) {
 			return $memoised;
 		}
 
-		$hidden = $this->readHiddenParents(column: $column, context: $context, tableSearch: $tableSearch);
+		$hidden = $this->readHiddenParents(scope: $scope, context: $context);
 		if ($memoKey !== false && $hidden !== null) {
 			$this->hiddenParentsMemo = ['key' => $memoKey, 'hidden' => $hidden];
 		}
@@ -906,27 +916,18 @@ class MagicSearchHandler {
 	/**
 	 * The readable records whose parent the caller may not read; null when they could not be read.
 	 *
-	 * @param string               $column      The quoted parent column.
-	 * @param array<string, mixed> $context     The access context of the query.
-	 * @param TableSearch          $tableSearch The table being searched.
+	 * @param HierarchyParentScope $scope   The quoted parent column and the table being searched.
+	 * @param array<string, mixed> $context The access context of the query.
 	 *
 	 * @return array<int, mixed>|null The hidden parents, or null on a failed read (logged).
 	 */
-	private function readHiddenParents(string $column, array $context, TableSearch $tableSearch): ?array {
+	private function readHiddenParents(HierarchyParentScope $scope, array $context): ?array {
 		try {
-			return $this->hiddenParentsOf(
-				column: $column,
-				query: $context,
-				table: new MagicReadTable(
-					schema: $tableSearch->table->schema,
-					registerId: $tableSearch->table->register->getId(),
-					tableName: $tableSearch->tableName
-				)
-			);
+			return $this->hiddenParentsOf(scope: $scope, query: $context);
 		} catch (\Throwable $e) {
 			$this->logger->warning(
 				message: '[MagicSearchHandler] Hidden parents could not be read; the root page holds only records without a parent',
-				context: ['file' => __FILE__, 'line' => __LINE__, 'table' => $tableSearch->tableName, 'exception' => $e->getMessage()]
+				context: ['file' => __FILE__, 'line' => __LINE__, 'table' => $scope->tableSearch->tableName, 'exception' => $e->getMessage()]
 			);
 			return null;
 		}
@@ -958,17 +959,16 @@ class MagicSearchHandler {
 	 * Two reads on the list's access path: the distinct parents the readable
 	 * records point at, then which of those are themselves readable.
 	 *
-	 * @param string               $column The quoted parent column, `t.`-prefixed.
-	 * @param array<string, mixed> $query  The access and lifecycle parameters.
-	 * @param MagicReadTable       $table  The table.
+	 * @param HierarchyParentScope $scope The quoted parent column and the table.
+	 * @param array<string, mixed> $query The access and lifecycle parameters.
 	 *
 	 * @return array<int, string> The hidden parent uuids.
 	 */
-	private function hiddenParentsOf(string $column, array $query, MagicReadTable $table): array {
-		$named = $this->buildFilteredQuery(query: $query, table: $table);
-		$named->select($named->createFunction($column . ' AS parent_uuid'))
-			->andWhere($named->expr()->isNotNull($named->createFunction($column)))
-			->groupBy($named->createFunction($column));
+	private function hiddenParentsOf(HierarchyParentScope $scope, array $query): array {
+		$named = $this->buildFilteredQuery(query: $query, table: $scope->readTable());
+		$named->select($named->createFunction($scope->column . ' AS parent_uuid'))
+			->andWhere($named->expr()->isNotNull($named->createFunction($scope->column)))
+			->groupBy($named->createFunction($scope->column));
 		$referenced = self::uuidSet(result: $named->executeQuery(), column: 'parent_uuid');
 		if ($referenced === []) {
 			return [];
@@ -976,7 +976,7 @@ class MagicSearchHandler {
 
 		$readable = $this->readableAmong(
 			uuids: array_map('strval', array_keys($referenced)),
-			scoped: fn (): IQueryBuilder => $this->buildFilteredQuery(query: $query, table: $table)
+			scoped: fn (): IQueryBuilder => $this->buildFilteredQuery(query: $query, table: $scope->readTable())
 		);
 
 		return array_values(array_map('strval', array_keys(array_diff_key($referenced, $readable))));
@@ -1120,11 +1120,11 @@ class MagicSearchHandler {
 	 */
 	private function applyChildCounts(array $objects, array $query, TableSearch $tableSearch): void {
 		$schema = $tableSearch->table->schema;
-		if ($objects === [] || $this->isExplicitlyTrue(value: ($query['_childCount'] ?? null)) === false) {
+		if ($objects === []) {
 			return;
 		}
 
-		$parent = AccessDeclarationValidators::hierarchyParentOf(schema: $schema);
+		$parent = $this->childCountParentOf(query: $query, schema: $schema);
 		if ($parent === null) {
 			return;
 		}
@@ -1132,12 +1132,28 @@ class MagicSearchHandler {
 		$counts = $this->childCountsOrNone(
 			count: fn (): array => $this->childCountsOf(
 				uuids: array_values(array_filter(array_map(static fn (ObjectEntity $object): string => (string)$object->getUuid(), $objects))),
-				parentColumn: $this->sanitizeColumnName(name: $parent),
-				query: array_intersect_key($query, array_flip(self::CHILD_COUNT_CONTEXT)),
-				table: new MagicReadTable(schema: $schema, registerId: $tableSearch->table->register->getId(), tableName: $tableSearch->tableName)
+				count: new ChildCountQuery(
+					filtered: $this->buildFilteredQuery(
+						query: array_intersect_key($query, array_flip(self::CHILD_COUNT_CONTEXT)),
+						table: new MagicReadTable(schema: $schema, registerId: $tableSearch->table->register->getId(), tableName: $tableSearch->tableName)
+					),
+					parentColumn: $this->sanitizeColumnName(name: $parent)
+				)
 			),
 			tableName: $tableSearch->tableName
 		);
+		self::setChildCounts(objects: $objects, counts: $counts);
+	}//end applyChildCounts()
+
+	/**
+	 * Set each object's child count from the counts per uuid; nothing when the counts could not be read.
+	 *
+	 * @param array<int, ObjectEntity>  $objects The page.
+	 * @param array<string, int>|null   $counts  The counts per parent uuid, or null.
+	 *
+	 * @return void
+	 */
+	private static function setChildCounts(array $objects, ?array $counts): void {
 		if ($counts === null) {
 			return;
 		}
@@ -1145,7 +1161,26 @@ class MagicSearchHandler {
 		foreach ($objects as $object) {
 			$object->setChildCount((int)($counts[(string)$object->getUuid()] ?? 0));
 		}
-	}//end applyChildCounts()
+	}//end setChildCounts()
+
+	/**
+	 * The hierarchy parent property to count children under, or null when no count is due
+	 *
+	 * A count is due when the query sets `_childCount=true` for a schema
+	 * that declares `x-openregister-hierarchy`.
+	 *
+	 * @param array<string, mixed> $query  The page's query.
+	 * @param Schema               $schema The schema read.
+	 *
+	 * @return string|null The parent property
+	 */
+	private function childCountParentOf(array $query, Schema $schema): ?string {
+		if ($this->isExplicitlyTrue(value: ($query['_childCount'] ?? null)) === false) {
+			return null;
+		}
+
+		return AccessDeclarationValidators::hierarchyParentOf(schema: $schema);
+	}//end childCountParentOf()
 
 	/**
 	 * Run the child count, or log why it could not be read and answer null.
@@ -1170,25 +1205,33 @@ class MagicSearchHandler {
 	/**
 	 * The number of readable children per parent uuid, in one grouped query.
 	 *
-	 * @param array<int, string>   $uuids        The parents.
-	 * @param string               $parentColumn The parent column.
-	 * @param array<string, mixed> $query        The access and lifecycle parameters.
-	 * @param MagicReadTable       $table        The table.
+	 * @param array<int, string> $uuids The parents.
+	 * @param ChildCountQuery    $count The table's filtered read and the parent column.
 	 *
 	 * @return array<string, int> Parent uuid => child count, parents without children absent.
 	 */
-	private function childCountsOf(array $uuids, string $parentColumn, array $query, MagicReadTable $table): array {
+	private function childCountsOf(array $uuids, ChildCountQuery $count): array {
 		if ($uuids === []) {
 			return [];
 		}
 
-		$qb     = $this->buildFilteredQuery(query: $query, table: $table);
-		$column = 't.' . $this->quoteIdentifier(name: $parentColumn, isPostgres: $this->isPostgresPlatform());
+		$qb     = $count->filtered;
+		$column = 't.' . $this->quoteIdentifier(name: $count->parentColumn, isPostgres: $this->isPostgresPlatform());
 		$qb->select($qb->createFunction($column . ' AS parent_uuid'), $qb->createFunction('COUNT(*) AS child_count'))
 			->andWhere($qb->expr()->in($qb->createFunction($column), $qb->createNamedParameter($uuids, IQueryBuilder::PARAM_STR_ARRAY)))
 			->groupBy($qb->createFunction($column));
 
-		$result = $qb->executeQuery();
+		return self::countsByParent(result: $qb->executeQuery());
+	}//end childCountsOf()
+
+	/**
+	 * The grouped child-count rows as parent uuid => count; closes the cursor.
+	 *
+	 * @param IResult $result The grouped query's result.
+	 *
+	 * @return array<string, int> Parent uuid => child count.
+	 */
+	private static function countsByParent(IResult $result): array {
 		$counts = [];
 		foreach ($result->fetchAll() as $row) {
 			$counts[(string)$row['parent_uuid']] = (int)$row['child_count'];
@@ -1197,7 +1240,7 @@ class MagicSearchHandler {
 		$result->closeCursor();
 
 		return $counts;
-	}//end childCountsOf()
+	}//end countsByParent()
 
 	/**
 	 * Count the rows with no organisation that match a query, ignoring RBAC and any active organisation context.
@@ -2734,11 +2777,7 @@ class MagicSearchHandler {
 	 * @spec openspec/changes/search-accent-insensitive/specs/zoeken-filteren/spec.md#requirement-accent-folding-is-visible-to-administrators-and-can-be-bypassed
 	 */
 	private function stemmingConfiguration(bool $isPostgres, array $query = []): ?string {
-		if ($isPostgres === false || $this->textSearch === null) {
-			return null;
-		}
-
-		if (SearchFolding::requestsExact(value: ($query['_accents'] ?? null)) === true) {
+		if ($this->stemmingSuppressed(isPostgres: $isPostgres, query: $query) === true) {
 			return null;
 		}
 
@@ -2749,6 +2788,26 @@ class MagicSearchHandler {
 
 		return $config;
 	}//end stemmingConfiguration()
+
+	/**
+	 * Whether a search skips stemming: not PostgreSQL, no text search configured, or exact accents asked
+	 *
+	 * @param bool  $isPostgres Whether the database is PostgreSQL.
+	 * @param array $query      The search query.
+	 *
+	 * @return bool True when no stemming configuration applies
+	 *
+	 * @phpstan-param array<string, mixed> $query
+	 *
+	 * @psalm-param array<string, mixed> $query
+	 */
+	private function stemmingSuppressed(bool $isPostgres, array $query): bool {
+		if ($isPostgres === false || $this->textSearch === null) {
+			return true;
+		}
+
+		return SearchFolding::requestsExact(value: ($query['_accents'] ?? null)) === true;
+	}//end stemmingSuppressed()
 
 	/**
 	 * Build the SQL for one literal term across every searchable column.
@@ -3098,7 +3157,7 @@ class MagicSearchHandler {
 	 * @throws ConditionGroupException When the tree is malformed (with its node path).
 	 */
 	private function conditionGroupOf(mixed $where): ?ConditionGroup {
-		if ($where === null || $where === '' || $where === []) {
+		if (in_array($where, [null, '', []], true) === true) {
 			return null;
 		}
 
@@ -3126,20 +3185,34 @@ class MagicSearchHandler {
 	 */
 	private function refuseUnknownLeaves(ConditionGroup $group, ?array $properties): void {
 		foreach ($group->leaves() as $leaf) {
-			if (str_starts_with($leaf->field, '@') === true) {
-				throw new ConditionGroupException(message: 'A _where leaf on a metadata column is not supported yet: ' . $leaf->field, path: $leaf->path);
-			}
-
-			$root = explode('.', $leaf->field)[0];
-			if (isset($properties[$root]) === false) {
-				throw new ConditionGroupException(message: 'The schema does not declare the property ' . $root, path: $leaf->path);
-			}
-
-			if (($properties[$root]['x-openregister-encrypted'] ?? false) === true) {
-				throw new ConditionGroupException(message: 'The property ' . $root . ' is encrypted and cannot be filtered', path: $leaf->path);
-			}
+			$this->refuseUnknownLeaf(leaf: $leaf, properties: $properties);
 		}
 	}//end refuseUnknownLeaves()
+
+	/**
+	 * Refuse one `_where` leaf the schema cannot answer (see refuseUnknownLeaves())
+	 *
+	 * @param ConditionLeaf             $leaf       The leaf.
+	 * @param array<string, mixed>|null $properties The schema's declared properties.
+	 *
+	 * @return void
+	 *
+	 * @throws ConditionGroupException When the leaf is refused.
+	 */
+	private function refuseUnknownLeaf(ConditionLeaf $leaf, ?array $properties): void {
+		if (str_starts_with($leaf->field, '@') === true) {
+			throw new ConditionGroupException(message: 'A _where leaf on a metadata column is not supported yet: ' . $leaf->field, path: $leaf->path);
+		}
+
+		$root = explode('.', $leaf->field)[0];
+		if (isset($properties[$root]) === false) {
+			throw new ConditionGroupException(message: 'The schema does not declare the property ' . $root, path: $leaf->path);
+		}
+
+		if (($properties[$root]['x-openregister-encrypted'] ?? false) === true) {
+			throw new ConditionGroupException(message: 'The property ' . $root . ' is encrypted and cannot be filtered', path: $leaf->path);
+		}
+	}//end refuseUnknownLeaf()
 
 	/**
 	 * Apply the `_where` tree on the QueryBuilder path as one expression.
@@ -5282,41 +5355,82 @@ class MagicSearchHandler {
 	 * @return string|ICompositeExpression The condition
 	 */
 	private function jsonArrayCondition(ObjectFieldFilter $field, mixed $value): string|ICompositeExpression {
-		$qb = $field->qb;
 		// `contains`: one entry holding every given key and value.
 		if (JsonArrayContainment::applies(value: $value) === true) {
-			$json = JsonArrayContainment::json(value: $value);
-			if ($json === null) {
-				return JsonArrayContainment::NO_MATCH;
-			}
-
-			$param = (string) $qb->createNamedParameter($json);
-			return JsonArrayContainment::condition(column: $field->columnRef(), json: $param, isPostgres: $field->isPostgres);
+			return $this->jsonArrayContainment(field: $field, value: $value);
 		}
 
-		// Normalize value to array.
-		$values = [$value];
-		if (is_array($value) === true) {
-			$values = $value;
+		// One value: the array contains it; several: it contains ANY of them (OR logic).
+		// jsonArrayContains uses COALESCE to handle NULL values and avoid type cast issues with QueryBuilder.
+		return self::anyOf(
+			qb: $field->qb,
+			conditions: self::perValue(
+				values: $this->asList(value: $value),
+				condition: fn (mixed $one): string => $this->jsonArrayContains(field: $field, json: (string) json_encode([$one]))
+			)
+		);
+	}//end jsonArrayCondition()
+
+	/**
+	 * The `contains` condition: one array entry holding every given key and value.
+	 *
+	 * @param ObjectFieldFilter $field The field: query builder, column, type and platform.
+	 * @param mixed             $value The containment value.
+	 *
+	 * @return string The condition, or the never-matching condition when the value cannot be encoded
+	 */
+	private function jsonArrayContainment(ObjectFieldFilter $field, mixed $value): string {
+		$json = JsonArrayContainment::json(value: $value);
+		if ($json === null) {
+			return JsonArrayContainment::NO_MATCH;
 		}
 
+		$param = (string) $field->qb->createNamedParameter($json);
+		return JsonArrayContainment::condition(column: $field->columnRef(), json: $param, isPostgres: $field->isPostgres);
+	}//end jsonArrayContainment()
+
+	/**
+	 * One condition per filter value; a single value gives the condition of the list's first entry.
+	 *
+	 * @param array    $values    The filter values.
+	 * @param callable $condition Builds the condition for one value.
+	 *
+	 * @return list<string> The conditions, in value order.
+	 *
+	 * @phpstan-param array<mixed> $values
+	 * @phpstan-param callable(mixed): string $condition
+	 *
+	 * @psalm-param array<mixed> $values
+	 * @psalm-param callable(mixed): string $condition
+	 */
+	private static function perValue(array $values, callable $condition): array {
 		if (count($values) === 1) {
-			// Single value: check if JSON array contains this value.
-			// Use COALESCE to handle NULL values and avoid type cast issues with QueryBuilder.
-			$jsonValue = json_encode([$values[0]]);
-			return $this->jsonArrayContains(field: $field, json: $jsonValue);
+			return [$condition($values[0] ?? null)];
 		}
 
-		// Multiple values: check if JSON array contains ANY of the values (OR logic).
+		return array_map($condition, array_values($values));
+	}//end perValue()
+
+	/**
+	 * The one condition, or an OR of the conditions.
+	 *
+	 * @param IQueryBuilder $qb         The query builder, for the OR expression.
+	 * @param list<string>  $conditions The conditions.
+	 *
+	 * @return string|ICompositeExpression The condition
+	 */
+	private static function anyOf(IQueryBuilder $qb, array $conditions): string|ICompositeExpression {
+		if (count($conditions) === 1) {
+			return $conditions[0];
+		}
+
 		$orConditions = $qb->expr()->orX();
-		foreach ($values as $v) {
-			$jsonValue = json_encode([$v]);
-			// Use raw SQL with COALESCE to handle NULL values properly.
-			$orConditions->add($this->jsonArrayContains(field: $field, json: $jsonValue));
+		foreach ($conditions as $one) {
+			$orConditions->add($one);
 		}
 
 		return $orConditions;
-	}//end jsonArrayCondition()
+	}//end anyOf()
 
 	/**
 	 * Whether the field's JSON array contains the one-entry JSON array: PostgreSQL's
@@ -5454,32 +5568,33 @@ class MagicSearchHandler {
 	 * @return string|ICompositeExpression The condition
 	 */
 	private function jsonObjectCondition(ObjectFieldFilter $field, mixed $value): string|ICompositeExpression {
-		$qb         = $field->qb;
-		$columnName = $field->columnName;
-		$isPostgres = $field->isPostgres;
-		// Normalize value to array.
-		$values = [$value];
-		if (is_array($value) === true) {
-			$values = $value;
-		}
+		$qb      = $field->qb;
+		$colCast = self::columnAsText(field: $field);
 
-		$colCast = "CAST(t.{$columnName} AS CHAR)";
-		if ($isPostgres === true) {
-			$colCast = "t.{$columnName}::text";
-		}
-
-		if (count($values) === 1) {
-			return self::objectValueMatch(qb: $qb, match: [$colCast, $values[0]]);
-		}
-
-		// Multiple values: check if value matches ANY of the values (OR logic).
-		$orConditions = $qb->expr()->orX();
-		foreach ($values as $v) {
-			$orConditions->add(self::objectValueMatch(qb: $qb, match: [$colCast, $v]));
-		}
-
-		return $orConditions;
+		// One value: a direct match; several: a match on ANY of them (OR logic).
+		return self::anyOf(
+			qb: $qb,
+			conditions: self::perValue(
+				values: $this->asList(value: $value),
+				condition: static fn (mixed $one): string => self::objectValueMatch(qb: $qb, match: [$colCast, $one])
+			)
+		);
 	}//end jsonObjectCondition()
+
+	/**
+	 * The field's column read as text, in the platform's cast syntax.
+	 *
+	 * @param ObjectFieldFilter $field The field: column and platform.
+	 *
+	 * @return string The cast column expression
+	 */
+	private static function columnAsText(ObjectFieldFilter $field): string {
+		if ($field->isPostgres === true) {
+			return "t.{$field->columnName}::text";
+		}
+
+		return "CAST(t.{$field->columnName} AS CHAR)";
+	}//end columnAsText()
 
 	/**
 	 * Match one value as a plain uuid or inside a JSON object, by text comparison.
@@ -6080,7 +6195,7 @@ class MagicSearchHandler {
 		$searchPattern   = $qb->createNamedParameter('%' . mb_strtolower($run->term()) . '%');
 		$searchTermParam = $qb->createNamedParameter($run->term());
 		$predicates      = array_merge(
-			$this->propertySearchPredicates(run: $run, pattern: $searchPattern),
+			$this->propertySearchPredicates(search: new PatternedTermRun(run: $run, pattern: $searchPattern)),
 			$this->metadataSearchPredicates(qb: $qb, pattern: $searchPattern, folding: $run->scope->folding),
 			$this->fuzzyNamePredicates(run: $run, termParam: $searchTermParam),
 			$this->stemmedSearchPredicates(run: $run, termParam: $searchTermParam)
@@ -6101,44 +6216,91 @@ class MagicSearchHandler {
 	 * UNION path already read the declaration; without it here an identifier
 	 * declaring `exact` answered to half an identifier on a plain term.
 	 *
-	 * @param SearchTermRun      $run     The search: filter pass and leaf scope.
-	 * @param IParameter|string $pattern The bound `%term%` parameter.
+	 * @param PatternedTermRun $search The search with its bound `%term%` parameter.
 	 *
 	 * @return list<string|\Stringable> The predicates, in property order
 	 *
 	 * @spec openspec/specs/zoeken-filteren/spec.md
 	 * @spec openspec/specs/zoeken-filteren/spec.md
 	 */
-	private function propertySearchPredicates(SearchTermRun $run, IParameter|string $pattern): array {
-		$qb         = $run->qb();
+	private function propertySearchPredicates(PatternedTermRun $search): array {
 		$predicates = [];
-		foreach ($run->scope->schema->getProperties() as $field => $propertyConfig) {
-			$propertyConfig = self::withPartyAddressMatch(schema: $run->scope->schema, field: (string)$field, property: $propertyConfig);
-			if (is_array($propertyConfig) === true && $this->isListSearchable(property: $propertyConfig) === true) {
-				$predicates[] = $qb->createFunction($this->listSearchPredicate(run: $run, field: (string)$field, property: $propertyConfig, pattern: $pattern));
-				continue;
+		foreach ($search->run->scope->schema->getProperties() as $field => $propertyConfig) {
+			$property  = new SearchedProperty(field: (string)$field, config: $propertyConfig);
+			$predicate = $this->propertySearchPredicate(search: $search, property: $property);
+			if ($predicate !== null) {
+				$predicates[] = $predicate;
 			}
-
-			if ($this->isSubstringSearchable(propertyConfig: $propertyConfig) === false) {
-				continue;
-			}
-
-			$columnPattern = $this->substringColumnPattern(run: $run, propertyConfig: $propertyConfig, pattern: $pattern);
-
-			// Quote the column to handle reserved words (e.g., 'case', 'status').
-			// Without quoting, LOWER(t.case) raises a PostgreSQL syntax error.
-			$quotedCol = $this->quoteIdentifier(name: $this->sanitizeColumnName(name: $field), isPostgres: $run->scope->isPostgres);
-			if ($run->scope->folding !== null) {
-				$folded       = $run->scope->folding->match(quotedColumn: "t.{$quotedCol}", quotedPattern: (string)$columnPattern, nullSafe: false);
-				$predicates[] = $qb->createFunction($folded);
-				continue;
-			}
-
-			$predicates[] = $qb->expr()->like($qb->createFunction("LOWER(t.{$quotedCol})"), $columnPattern);
 		}
 
 		return $predicates;
 	}//end propertySearchPredicates()
+
+	/**
+	 * The search predicate of one property, or null when the property is not searched.
+	 *
+	 * @param PatternedTermRun $search   The search with its bound `%term%` parameter.
+	 * @param SearchedProperty $property The property and its schema declaration.
+	 *
+	 * @return string|\Stringable|null The predicate
+	 *
+	 * @spec openspec/specs/zoeken-filteren/spec.md
+	 */
+	private function propertySearchPredicate(PatternedTermRun $search, SearchedProperty $property): string|\Stringable|null {
+		$run    = $search->run;
+		$field  = $property->field;
+		$config = self::withPartyAddressMatch(schema: $run->scope->schema, field: $field, property: $property->config);
+		if (is_array($config) === true && $this->isListSearchable(property: $config) === true) {
+			return $run->qb()->createFunction($this->listSearchPredicate(run: $run, field: $field, property: $config, pattern: $search->pattern));
+		}
+
+		return $this->substringSearchPredicate(search: $search, property: new SearchedProperty(field: $field, config: $config));
+	}//end propertySearchPredicate()
+
+	/**
+	 * The substring (or declared match type) predicate of one property, or null when it is not substring-searchable.
+	 *
+	 * @param PatternedTermRun $search   The search with its bound `%term%` parameter.
+	 * @param SearchedProperty $property The property and its schema declaration.
+	 *
+	 * @return string|\Stringable|null The predicate
+	 *
+	 * @spec openspec/specs/zoeken-filteren/spec.md
+	 */
+	private function substringSearchPredicate(PatternedTermRun $search, SearchedProperty $property): string|\Stringable|null {
+		if ($this->isSubstringSearchable(propertyConfig: $property->config) === false) {
+			return null;
+		}
+
+		$run           = $search->run;
+		$columnPattern = $this->substringColumnPattern(run: $run, propertyConfig: $property->config, pattern: $search->pattern);
+
+		// Quote the column to handle reserved words (e.g., 'case', 'status').
+		// Without quoting, LOWER(t.case) raises a PostgreSQL syntax error.
+		$quotedCol = $this->quoteIdentifier(name: $this->sanitizeColumnName(name: $property->field), isPostgres: $run->scope->isPostgres);
+
+		return $this->columnMatches(search: new PatternedTermRun(run: $run, pattern: $columnPattern), quotedColumn: "t.{$quotedCol}");
+	}//end substringSearchPredicate()
+
+	/**
+	 * A column compared with the search's pattern: accent-folded where the platform folds, else lowercased LIKE.
+	 *
+	 * @param PatternedTermRun $search       The search with the column's pattern.
+	 * @param string           $quotedColumn The quoted, table-qualified column.
+	 *
+	 * @return string|\Stringable The predicate.
+	 *
+	 * @spec openspec/specs/zoeken-filteren/spec.md
+	 */
+	private function columnMatches(PatternedTermRun $search, string $quotedColumn): string|\Stringable {
+		$qb      = $search->run->qb();
+		$folding = $search->run->scope->folding;
+		if ($folding !== null) {
+			return $qb->createFunction($folding->match(quotedColumn: $quotedColumn, quotedPattern: (string)$search->pattern, nullSafe: false));
+		}
+
+		return $qb->expr()->like($qb->createFunction("LOWER({$quotedColumn})"), $search->pattern);
+	}//end columnMatches()
 
 	/**
 	 * A party schema's address list, read as a declared full-text list when it declares no
@@ -6177,11 +6339,9 @@ class MagicSearchHandler {
 	 * @spec openspec/specs/zoeken-filteren/spec.md
 	 */
 	private function isListSearchable(array $property): bool {
-		$declared = ($property['matchType'] ?? null);
 		if (self::isListProperty(property: $property) === false
 			|| $this->searchProfile === null
-			|| is_string($declared) === false
-			|| trim($declared) === ''
+			|| self::declaresMatchType(property: $property) === false
 			|| $this->searchProfile->participatesInFreeText(property: $property) === false
 		) {
 			return false;
@@ -6193,6 +6353,23 @@ class MagicSearchHandler {
 			true
 		);
 	}//end isListSearchable()
+
+	/**
+	 * Whether a property declares a non-blank `matchType`
+	 *
+	 * @param array $property The property definition.
+	 *
+	 * @return bool True when `matchType` is a non-blank string
+	 *
+	 * @phpstan-param array<string, mixed> $property
+	 *
+	 * @psalm-param array<string, mixed> $property
+	 */
+	private static function declaresMatchType(array $property): bool {
+		$declared = ($property['matchType'] ?? null);
+
+		return is_string($declared) === true && trim($declared) !== '';
+	}//end declaresMatchType()
 
 	/**
 	 * One list property's predicate on the plain substring path, over its JSON text.
@@ -6595,7 +6772,7 @@ class MagicSearchHandler {
 
 		$metadataColumn = $this->metadataSortColumn(field: $term->field);
 		if ($metadataColumn !== null) {
-			$this->addMetadataOrder(qb: $term->qb, column: $metadataColumn, direction: $term->direction);
+			$this->addMetadataOrder(term: $term, column: $metadataColumn);
 			return true;
 		}
 
@@ -6603,7 +6780,7 @@ class MagicSearchHandler {
 			return true;
 		}
 
-		return $this->applyReferenceOrder(qb: $term->qb, sort: $sort, field: $term->field, direction: $term->direction);
+		return $this->applyReferenceOrder(sort: $sort, term: $term);
 	}//end applyFieldOrder()
 
 	/**
@@ -6719,18 +6896,15 @@ class MagicSearchHandler {
 	 * @spec openspec/specs/zoeken-filteren/spec.md
 	 */
 	private function applyRankedEnumOrder(FieldOrder $term, mixed $propertyConfig): bool {
-		if (is_array($propertyConfig) === false
-			|| ($propertyConfig['x-enum-ranked'] ?? false) !== true
-			|| is_array($propertyConfig['enum'] ?? null) === false
-			|| $propertyConfig['enum'] === []
-		) {
+		$enum = self::rankedEnumOf(propertyConfig: $propertyConfig);
+		if ($enum === null) {
 			return false;
 		}
 
 		$qb = $term->qb;
 		$column = $qb->getColumnName($this->sanitizeColumnName(name: $term->field), 't');
 		$whens = [];
-		foreach (array_values($propertyConfig['enum']) as $position => $value) {
+		foreach ($enum as $position => $value) {
 			$whens[] = 'WHEN '.$qb->createNamedParameter((string) $value).' THEN '.$position;
 		}
 
@@ -6741,6 +6915,37 @@ class MagicSearchHandler {
 
 		return true;
 	}//end applyRankedEnumOrder()
+
+	/**
+	 * The ranked enum of a property, in rank order, or null when it is not a non-empty ranked enum
+	 *
+	 * @param mixed $propertyConfig The property definition.
+	 *
+	 * @return list<mixed>|null The enum values
+	 */
+	private static function rankedEnumOf(mixed $propertyConfig): ?array {
+		if (self::isRankedEnumConfig(propertyConfig: $propertyConfig) === false) {
+			return null;
+		}
+
+		$enum = ($propertyConfig['enum'] ?? null);
+		if (is_array($enum) === false || $enum === []) {
+			return null;
+		}
+
+		return array_values($enum);
+	}//end rankedEnumOf()
+
+	/**
+	 * Whether a property definition is marked `x-enum-ranked`
+	 *
+	 * @param mixed $propertyConfig The property definition.
+	 *
+	 * @return bool True when it is an array with `x-enum-ranked` set to true
+	 */
+	private static function isRankedEnumConfig(mixed $propertyConfig): bool {
+		return is_array($propertyConfig) === true && ($propertyConfig['x-enum-ranked'] ?? false) === true;
+	}//end isRankedEnumConfig()
 
 	/**
 	 * Order by the value a person sees of a translatable property.
@@ -6809,10 +7014,8 @@ class MagicSearchHandler {
 	 * 400) a key it cannot follow rather than letting the order do nothing
 	 * (#3676).
 	 *
-	 * @param IQueryBuilder $qb        The query.
-	 * @param SortRequest   $sort      The requested order and its schema.
-	 * @param string        $field     The order key.
-	 * @param string        $direction ASC or DESC.
+	 * @param SortRequest $sort The requested order and its schema.
+	 * @param FieldOrder  $term The query, the order key and its direction (ASC or DESC).
 	 *
 	 * @return bool True when the key was a reference path and its order was added.
 	 *
@@ -6820,7 +7023,8 @@ class MagicSearchHandler {
 	 *
 	 * @spec openspec/specs/zoeken-filteren/spec.md#requirement-ordering-on-a-field-of-a-referenced-object
 	 */
-	private function applyReferenceOrder(IQueryBuilder $qb, SortRequest $sort, string $field, string $direction): bool {
+	private function applyReferenceOrder(SortRequest $sort, FieldOrder $term): bool {
+		$field = $term->field;
 		if (str_contains($field, '.') === false || str_starts_with($field, '@') === true) {
 			return false;
 		}
@@ -6838,7 +7042,7 @@ class MagicSearchHandler {
 
 		$sort->referenceAliases++;
 		$expression = ($sort->referenceOrder)($property, $referencedField, 'ro'.$sort->referenceAliases);
-		$qb->addOrderBy($qb->createFunction($expression), $direction);
+		$term->qb->addOrderBy($term->qb->createFunction($expression), $term->direction);
 
 		return true;
 	}//end applyReferenceOrder()
@@ -7111,18 +7315,17 @@ class MagicSearchHandler {
 	 * paging stable; every other metadata column keeps its single native term
 	 * (REQ-CIO-001).
 	 *
-	 * @param IQueryBuilder $qb        Query builder to add the order to.
-	 * @param string        $column    The metadata column, with its leading underscore.
-	 * @param string        $direction The sort direction, ASC or DESC.
+	 * @param FieldOrder $term   The query to add the order to, and the sort direction (ASC or DESC).
+	 * @param string     $column The metadata column, with its leading underscore.
 	 *
 	 * @return void
 	 *
 	 * @spec openspec/specs/zoeken-filteren/spec.md#requirement-ordering-on-a-string-property-ignores-letter-case-on-every-supported-database-req-cio-001
 	 */
-	private function addMetadataOrder(IQueryBuilder $qb, string $column, string $direction): void {
-		$qb->addOrderBy($this->metadataSortExpression(qb: $qb, column: $column), $direction);
+	private function addMetadataOrder(FieldOrder $term, string $column): void {
+		$term->qb->addOrderBy($this->metadataSortExpression(qb: $term->qb, column: $column), $term->direction);
 		if (in_array($column, self::STRING_METADATA_SORT_COLUMNS, true) === true) {
-			$qb->addOrderBy('t.'.$column, $direction);
+			$term->qb->addOrderBy('t.'.$column, $term->direction);
 		}
 	}//end addMetadataOrder()
 

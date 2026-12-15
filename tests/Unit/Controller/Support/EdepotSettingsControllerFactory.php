@@ -45,10 +45,10 @@ final class EdepotSettingsControllerFactory {
 			$request,
 			new \OCA\OpenRegister\Controller\Support\EdepotSettingsControllerServices(
 				domain: new \OCA\OpenRegister\Controller\Support\EdepotSettingsDomain(
-					transferService: $transferService,
-					sftpTransport: $sftpTransport,
-					restTransport: $restTransport,
-					ocTransport: $ocTransport,
+					connections: self::connections(
+						transferService: $transferService,
+						transports: ['sftp' => $sftpTransport, 'openconnector' => $ocTransport, 'rest_api' => $restTransport],
+					),
 				),
 				platform: new \OCA\OpenRegister\Controller\Support\ConnectionReporting(
 					connectionReporter: $connectionReporter,
@@ -56,6 +56,45 @@ final class EdepotSettingsControllerFactory {
 				),
 			),
 		];
+	}
+
+	/**
+	 * The port the controller reads, over the given transfer service and transports, as TransferConnections does.
+	 *
+	 * @param \OCA\OpenRegister\Service\Edepot\EdepotTransferService $transferService The settings and profiles.
+	 * @param array<string, \OCA\OpenRegister\Service\Edepot\Transport\TransportInterface> $transports The transports by type; rest_api is the default.
+	 *
+	 * @return \OCA\OpenRegister\Kernel\Contracts\Compliance\ArchiveTransferConnectionsInterface
+	 */
+	private static function connections(
+		\OCA\OpenRegister\Service\Edepot\EdepotTransferService $transferService,
+		array $transports,
+	): \OCA\OpenRegister\Kernel\Contracts\Compliance\ArchiveTransferConnectionsInterface {
+		return new class ($transferService, $transports) implements \OCA\OpenRegister\Kernel\Contracts\Compliance\ArchiveTransferConnectionsInterface {
+			public function __construct(
+				private readonly \OCA\OpenRegister\Service\Edepot\EdepotTransferService $transferService,
+				private readonly array $transports,
+			) {
+			}
+
+			public function getTransportConfig(): array {
+				return $this->transferService->getTransportConfig();
+			}
+
+			public function getAvailableProfiles(): array {
+				return $this->transferService->getAvailableProfiles();
+			}
+
+			public function isValidProfile(string $profile): bool {
+				return $this->transferService->isValidProfile($profile);
+			}
+
+			public function testConnection(string $transport, array $config): array {
+				$chosen = $this->transports[$transport] ?? $this->transports['rest_api'];
+
+				return ['success' => $chosen->testConnection($config), 'transport' => $chosen->getName()];
+			}
+		};
 	}
 
 	/**

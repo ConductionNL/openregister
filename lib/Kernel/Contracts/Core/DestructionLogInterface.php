@@ -26,7 +26,8 @@ use OCA\OpenRegister\Kernel\Contracts\Value\DestructionQuery;
 /**
  * The destruction entries of the audit trail, for the incremental-sync tombstones.
  *
- * The audit trail mapper answers it (its interface extends this one).
+ * The audit trail mapper answers it (Audit\RetentionInterface extends this one, and the
+ * mapper's interface extends that).
  *
  * @spec openspec/specs/incremental-sync/spec.md#requirement-destroyed-objects-are-reported-as-tombstones-req-sync-003
  */

@@ -128,7 +128,7 @@ describe('MdmConflictResolutionModal save', () => {
 			rationale: 'CRM is leading',
 		})
 		expect(qualityStore.persistTrustRule).toHaveBeenCalledTimes(2)
-		expect(qualityStore.touchObject).toHaveBeenCalledWith('reg', 'person', 'master-1')
+		expect(qualityStore.touchObject).toHaveBeenCalledWith({ register: 'reg', schema: 'person', id: 'master-1' })
 		expect(wrapper.emitted('saved')).toHaveLength(1)
 		expect(wrapper.emitted('close')).toHaveLength(1)
 	})
@@ -139,7 +139,7 @@ describe('MdmConflictResolutionModal save', () => {
 
 		await wrapper.vm.save()
 
-		expect(qualityStore.setAttributeOverride).toHaveBeenCalledWith('master-1', 'name', 'Ann', undefined)
+		expect(qualityStore.setAttributeOverride).toHaveBeenCalledWith('master-1', { attribute: 'name', value: 'Ann', rationale: undefined })
 		expect(qualityStore.persistTrustRule).not.toHaveBeenCalled()
 		expect(qualityStore.touchObject).not.toHaveBeenCalled()
 		expect(wrapper.emitted('saved')).toHaveLength(1)
@@ -162,7 +162,7 @@ describe('MdmConflictResolutionModal save', () => {
 
 		await wrapper.vm.save()
 
-		expect(qualityStore.touchObject).toHaveBeenCalledWith('r2', 's2', 'master-1')
+		expect(qualityStore.touchObject).toHaveBeenCalledWith({ register: 'r2', schema: 's2', id: 'master-1' })
 	})
 
 	it('falls back to the object entity type', () => {

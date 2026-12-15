@@ -45,6 +45,7 @@ use OCA\OpenRegister\Db\MagicMapper\DeletedFilter;
 use OCA\OpenRegister\Db\MagicMapper\EmptyTables;
 use OCA\OpenRegister\Db\MagicMapper\SqliteCatalogue;
 use OCA\OpenRegister\Db\MagicMapper\DeletedMarkerTally;
+use OCA\OpenRegister\Db\MagicMapper\DeletedScanTable;
 use OCA\OpenRegister\Db\MagicMapper\RegistryLens;
 use OCA\OpenRegister\Db\MagicMapper\DeferredChangeEvents;
 use OCA\OpenRegister\Db\MagicMapper\DeferredEventQueue;
@@ -6042,18 +6043,49 @@ class MagicMapper extends AbstractObjectMapper implements MagicMapperInterface, 
 	 * @spec openspec/specs/magic-table-reads/spec.md
 	 */
 	private function findAtRememberedTable(string $identifier, array $candidates, MagicCrossTableHit $template): ?array {
-		$table = $this->locationCache()?->get(self::LOCATION_KEY_PREFIX . $identifier);
-		if (is_string($table) === false || isset($candidates[$table]) === false) {
+		$table = $this->rememberedCandidateTable(identifier: $identifier, candidates: $candidates);
+		if ($table === null) {
 			return null;
 		}
 
 		$found = $this->findInMagicTableChunk(chunk: [$table => $candidates[$table]], template: $template);
-		if (($found['object'] ?? null) instanceof ObjectEntity === false || $found['object']->getUuid() !== $identifier) {
+		if ($this->foundObjectHasUuid(found: $found, identifier: $identifier) === false) {
 			return null;
 		}
 
 		return $found;
 	}//end findAtRememberedTable()
+
+	/**
+	 * The table the location cache remembers for an identifier, when it is one of the candidates.
+	 *
+	 * @param string $identifier The UUID looked up.
+	 * @param array  $candidates The candidate tables, keyed by table name.
+	 *
+	 * @return string|null The remembered table, or null.
+	 */
+	private function rememberedCandidateTable(string $identifier, array $candidates): ?string {
+		$table = $this->locationCache()?->get(self::LOCATION_KEY_PREFIX . $identifier);
+		if (is_string($table) === false || isset($candidates[$table]) === false) {
+			return null;
+		}
+
+		return $table;
+	}//end rememberedCandidateTable()
+
+	/**
+	 * Whether a table lookup found the object with this UUID.
+	 *
+	 * @param array|null $found      The lookup result, with its `object`.
+	 * @param string     $identifier The UUID looked up.
+	 *
+	 * @return bool True when the found object carries the UUID.
+	 */
+	private function foundObjectHasUuid(?array $found, string $identifier): bool {
+		$object = $found['object'] ?? null;
+
+		return $object instanceof ObjectEntity && $object->getUuid() === $identifier;
+	}//end foundObjectHasUuid()
 
 	/**
 	 * Remember the table a uuid was found in.
@@ -6084,19 +6116,42 @@ class MagicMapper extends AbstractObjectMapper implements MagicMapperInterface, 
 	 */
 	private function locationCache(): ?\OCP\ICache {
 		if ($this->locationCache === false) {
-			$this->locationCache = null;
-			try {
-				$factory = $this->container->get(ICacheFactory::class);
-				if ($factory instanceof ICacheFactory === true && $factory->isAvailable() === true) {
-					$this->locationCache = $factory->createDistributed('openregister_magic_location');
-				}
-			} catch (\Throwable $e) {
-				$this->locationCache = null;
-			}
+			$this->locationCache = $this->createLocationCache();
 		}
 
 		return $this->locationCache;
 	}//end locationCache()
+
+	/**
+	 * The distributed cache for remembered object locations, or null when none is available.
+	 *
+	 * @return \OCP\ICache|null The cache.
+	 */
+	private function createLocationCache(): ?\OCP\ICache {
+		try {
+			$factory = $this->container->get(ICacheFactory::class);
+			if ($this->isAvailableCacheFactory(factory: $factory) === false) {
+				return null;
+			}
+
+			return $factory->createDistributed('openregister_magic_location');
+		} catch (\Throwable $e) {
+			return null;
+		}
+	}//end createLocationCache()
+
+	/**
+	 * Whether the container gave a cache factory that has a cache available.
+	 *
+	 * @param mixed $factory What the container returned for ICacheFactory.
+	 *
+	 * @return bool True for an available factory.
+	 *
+	 * @psalm-assert-if-true ICacheFactory $factory
+	 */
+	private function isAvailableCacheFactory(mixed $factory): bool {
+		return $factory instanceof ICacheFactory && $factory->isAvailable() === true;
+	}//end isAvailableCacheFactory()
 
 	/**
 	 * The object index, or null when it cannot be resolved (a unit test without it).
@@ -7082,8 +7137,6 @@ class MagicMapper extends AbstractObjectMapper implements MagicMapperInterface, 
 	 * @spec openspec/specs/deletion-audit-trail/spec.md#requirement-trash-scans-pass-by-tables-without-rows
 	 */
 	private function deletedItemsAcross(array $access, DeletedFilter $filter): array {
-		$_rbac = $access['rbac'];
-		$_multitenancy = $access['multitenancy'];
 		$deletedCol = 't.' . self::METADATA_PREFIX . 'deleted';
 		$updatedCol = self::METADATA_PREFIX . 'updated';
 
@@ -7110,7 +7163,7 @@ class MagicMapper extends AbstractObjectMapper implements MagicMapperInterface, 
 					->where($qb->expr()->isNotNull($deletedCol))
 					->orderBy('t.' . $updatedCol, 'DESC');
 
-				if ($this->scopeDeletedScanToCaller(qb: $qb, table: $info, _rbac: $_rbac, _multitenancy: $_multitenancy) === false) {
+				if ($this->scopeDeletedScanToCaller(qb: $qb, scan: new DeletedScanTable(table: $info, access: $access)) === false) {
 					continue;
 				}
 
@@ -7439,10 +7492,8 @@ class MagicMapper extends AbstractObjectMapper implements MagicMapperInterface, 
 
 			try {
 				$total += $this->countDeletedInTable(
-					bareTableName: substr($fullTableName, strlen($this->getTablePrefix())),
-					table: $info,
-					filter: $filter,
-					access: ['rbac' => $_rbac, 'multitenancy' => $_multitenancy]
+					scan: new DeletedScanTable(table: $info, access: ['rbac' => $_rbac, 'multitenancy' => $_multitenancy]),
+					filter: $filter
 				);
 			} catch (\Exception $e) {
 				continue;
@@ -7485,9 +7536,7 @@ class MagicMapper extends AbstractObjectMapper implements MagicMapperInterface, 
 
 			try {
 				$markers = $this->deletedMarkersInTable(
-					bareTableName: substr($fullTableName, strlen($this->getTablePrefix())),
-					table: $info,
-					access: ['rbac' => $_rbac, 'multitenancy' => $_multitenancy]
+					scan: new DeletedScanTable(table: $info, access: ['rbac' => $_rbac, 'multitenancy' => $_multitenancy])
 				);
 			} catch (\Exception $e) {
 				continue;
@@ -7504,20 +7553,18 @@ class MagicMapper extends AbstractObjectMapper implements MagicMapperInterface, 
 	/**
 	 * The deleted markers of one magic table's rows the caller may read; none when the table cannot be narrowed.
 	 *
-	 * @param string                                $bareTableName The table without the prefix.
-	 * @param array{registerId: int, schemaId: int} $table         The table's register and schema.
-	 * @param array{rbac: bool, multitenancy: bool} $access        Whether to apply RBAC and multitenancy.
+	 * @param DeletedScanTable $scan The table, its register and schema, and the caller's access flags.
 	 *
 	 * @return list<mixed> The `_deleted` markers, one per deleted row.
 	 *
 	 * @spec openspec/specs/deletion-audit-trail/spec.md#requirement-trash-statistics-count-every-window-in-one-walk
 	 */
-	private function deletedMarkersInTable(string $bareTableName, array $table, array $access): array {
+	private function deletedMarkersInTable(DeletedScanTable $scan): array {
 		$deletedCol = 't.' . self::METADATA_PREFIX . 'deleted';
 		$qb = $this->db->getQueryBuilder();
-		$qb->select($deletedCol)->from($bareTableName, 't')->where($qb->expr()->isNotNull($deletedCol));
+		$qb->select($deletedCol)->from($scan->bareName(), 't')->where($qb->expr()->isNotNull($deletedCol));
 
-		if ($this->scopeDeletedScanToCaller(qb: $qb, table: $table, _rbac: $access['rbac'], _multitenancy: $access['multitenancy']) === false) {
+		if ($this->scopeDeletedScanToCaller(qb: $qb, scan: $scan) === false) {
 			return [];
 		}
 
@@ -7537,14 +7584,12 @@ class MagicMapper extends AbstractObjectMapper implements MagicMapperInterface, 
 	 * Without a deletion window this is a COUNT(*). With one, the markers are
 	 * read and compared exactly as the listing compares them.
 	 *
-	 * @param string                                $bareTableName The table without the prefix.
-	 * @param array{registerId: int, schemaId: int} $table         The table's register and schema.
-	 * @param DeletedFilter                         $filter        The filter.
-	 * @param array{rbac: bool, multitenancy: bool} $access        Whether to apply RBAC and the organisation boundary.
+	 * @param DeletedScanTable $scan   The table, its register and schema, and the caller's access flags.
+	 * @param DeletedFilter    $filter The filter.
 	 *
 	 * @return int The count; 0 when the table must be skipped.
 	 */
-	private function countDeletedInTable(string $bareTableName, array $table, DeletedFilter $filter, array $access): int {
+	private function countDeletedInTable(DeletedScanTable $scan, DeletedFilter $filter): int {
 		$deletedCol = 't.' . self::METADATA_PREFIX . 'deleted';
 		$qb = $this->db->getQueryBuilder();
 		// Build the COUNT expression only when counting: a marker read selects the column itself.
@@ -7555,9 +7600,9 @@ class MagicMapper extends AbstractObjectMapper implements MagicMapperInterface, 
 
 		$qb->select($selection);
 
-		$qb->from($bareTableName, 't')->where($qb->expr()->isNotNull($deletedCol));
+		$qb->from($scan->bareName(), 't')->where($qb->expr()->isNotNull($deletedCol));
 
-		if ($this->scopeDeletedScanToCaller(qb: $qb, table: $table, _rbac: $access['rbac'], _multitenancy: $access['multitenancy']) === false) {
+		if ($this->scopeDeletedScanToCaller(qb: $qb, scan: $scan) === false) {
 			return 0;
 		}
 
@@ -7585,10 +7630,8 @@ class MagicMapper extends AbstractObjectMapper implements MagicMapperInterface, 
 	 * Delegates to the list path's own access control, so the trash and the
 	 * object list cannot disagree about who sees a row.
 	 *
-	 * @param IQueryBuilder $qb The scan, already reading the table as alias `t`.
-	 * @param array{registerId: int, schemaId: int} $table The table's register and schema.
-	 * @param bool $_rbac Apply the schema's read rules.
-	 * @param bool $_multitenancy Apply the organisation boundary.
+	 * @param IQueryBuilder    $qb   The scan, already reading the table as alias `t`.
+	 * @param DeletedScanTable $scan The table's register and schema, and whether the read rules and the organisation boundary apply.
 	 *
 	 * @return bool False when the table must be skipped because its schema cannot be resolved.
 	 *
@@ -7596,12 +7639,10 @@ class MagicMapper extends AbstractObjectMapper implements MagicMapperInterface, 
 	 *
 	 * @SuppressWarnings(PHPMD.StaticAccess) OrganisationContext is a request-wide stack of organisation scopes, shared by design.
 	 */
-	private function scopeDeletedScanToCaller(
-		IQueryBuilder $qb,
-		array $table,
-		bool $_rbac,
-		bool $_multitenancy,
-	): bool {
+	private function scopeDeletedScanToCaller(IQueryBuilder $qb, DeletedScanTable $scan): bool {
+		$table         = $scan->table;
+		$_rbac         = $scan->rbac();
+		$_multitenancy = $scan->multitenancy();
 		if ($_rbac === false && OrganisationContext::multitenancy(requested: $_multitenancy) === false) {
 			return true;
 		}
@@ -10047,51 +10088,75 @@ class MagicMapper extends AbstractObjectMapper implements MagicMapperInterface, 
 	 */
 	private function getAllMagicMapperTables(): array {
 		try {
-			$platform = $this->db->getDatabasePlatform();
-			$isPostgres = stripos($platform::class, 'PostgreSQL') !== false;
-
-			$prefix = $this->getTablePrefix();
-			$tablePattern = $prefix . 'openregister_table_%';
-
-			$sql = 'SELECT table_name FROM information_schema.tables
-                    WHERE table_schema = DATABASE()
-                    AND table_name LIKE ?';
-			if ($isPostgres === true) {
-				$sql = 'SELECT table_name FROM information_schema.tables
-                        WHERE table_schema = current_schema()
-                        AND table_name LIKE ?';
-			}
-
-			if (SqliteCatalogue::appliesTo(db: $this->db) === true) {
-				return array_map(
-					static fn (array $row): string => substr($row['table_name'], strlen($prefix)),
-					(new SqliteCatalogue(db: $this->db))->tablesLike(pattern: $tablePattern)
-				);
-			}
-
-			$stmt = $this->db->prepare($sql);
-			$stmt->execute([$tablePattern]);
-			$tables = [];
-
-			while (($row = $stmt->fetch()) !== false) {
-				// Remove the configured prefix to get the table name for query builder.
-				$tableName = $row['table_name'];
-				if (str_starts_with($tableName, $prefix) === true) {
-					$tableName = substr($tableName, strlen($prefix));
-				}
-
-				$tables[] = $tableName;
-			}
-
-			return $tables;
+			return $this->magicTableNames(prefix: $this->getTablePrefix());
 		} catch (Exception $e) {
 			$this->logger->error(
 				message: '[MagicMapper] Failed to get magic mapper tables',
 				context: ['file' => __FILE__, 'line' => __LINE__, 'error' => $e->getMessage()]
 			);
 			return [];
-		}//end try
+		}
 	}//end getAllMagicMapperTables()
+
+	/**
+	 * The magic table names the database catalogue holds, without the configured prefix.
+	 *
+	 * @param string $prefix The configured table prefix.
+	 *
+	 * @return string[] Table names for the query builder
+	 */
+	private function magicTableNames(string $prefix): array {
+		$tablePattern = $prefix.'openregister_table_%';
+		if (SqliteCatalogue::appliesTo(db: $this->db) === true) {
+			return array_map(
+				static fn (array $row): string => substr($row['table_name'], strlen($prefix)),
+				(new SqliteCatalogue(db: $this->db))->tablesLike(pattern: $tablePattern)
+			);
+		}
+
+		$stmt = $this->db->prepare($this->tableCatalogueSql());
+		$stmt->execute([$tablePattern]);
+		$tables = [];
+		while (($row = $stmt->fetch()) !== false) {
+			$tables[] = $this->withoutTablePrefix(tableName: $row['table_name'], prefix: $prefix);
+		}
+
+		return $tables;
+	}//end magicTableNames()
+
+	/**
+	 * The information_schema query that lists tables LIKE a pattern in the current database or schema.
+	 *
+	 * @return string SQL with one placeholder for the pattern
+	 */
+	private function tableCatalogueSql(): string {
+		$platform = $this->db->getDatabasePlatform();
+		if (stripos($platform::class, 'PostgreSQL') !== false) {
+			return 'SELECT table_name FROM information_schema.tables
+                    WHERE table_schema = current_schema()
+                    AND table_name LIKE ?';
+		}
+
+		return 'SELECT table_name FROM information_schema.tables
+                WHERE table_schema = DATABASE()
+                AND table_name LIKE ?';
+	}//end tableCatalogueSql()
+
+	/**
+	 * A table name without the configured prefix, for the query builder.
+	 *
+	 * @param string $tableName The table name as the catalogue lists it.
+	 * @param string $prefix    The configured table prefix.
+	 *
+	 * @return string
+	 */
+	private function withoutTablePrefix(string $tableName, string $prefix): string {
+		if (str_starts_with($tableName, $prefix) === true) {
+			return substr($tableName, strlen($prefix));
+		}
+
+		return $tableName;
+	}//end withoutTablePrefix()
 
 	/**
 	 * Get all register/schema pairs that have magic tables in the database.
@@ -11639,29 +11704,8 @@ class MagicMapper extends AbstractObjectMapper implements MagicMapperInterface, 
 		}
 
 		if ($oldEntity === null) {
-			try {
-				$oldEntity = $this->find(
-					identifier: $entity->getUuid(),
-					register: $register,
-					schema: $schema,
-					includeDeleted: false,
-					_rbac: false,
-					_multitenancy: false
-				);
-			} catch (\Exception $e) {
-				$this->logger->warning(
-					message: '[MagicMapper] Could not read the stored object before an update; the update is refused',
-					context: [
-						'file' => __FILE__,
-						'line' => __LINE__,
-						'entityId' => $entity->getId(),
-						'entityUuid' => $entity->getUuid(),
-						'exception' => get_class($e),
-					]
-				);
-				throw new ObjectLookupFailedException(message: 'The stored object could not be read, so it was not updated.', previous: $e);
-			}//end try
-		}//end if
+			$oldEntity = $this->storedBeforeUpdate(entity: $entity, registerAndSchema: [$register, $schema]);
+		}
 
 		if ($register === null || $schema === null) {
 			throw new Exception('Cannot update object without register and schema context');
@@ -11674,34 +11718,87 @@ class MagicMapper extends AbstractObjectMapper implements MagicMapperInterface, 
 			oldEntity: $oldEntity
 		);
 
+		$this->dispatchUpdated(
+			written: new MagicObjectChange(entity: $updatedEntity, oldEntity: $oldEntity),
+			table: new RegisterSchema(register: $register, schema: $schema)
+		);
+
+		return $updatedEntity;
+	}//end updateChange()
+
+	/**
+	 * Read the object as stored before an update; an update without it is refused.
+	 *
+	 * @param ObjectEntity $entity            The object about to be written.
+	 * @param array        $registerAndSchema The register and schema to read it from ([Register|null, Schema|null]).
+	 *
+	 * @return ObjectEntity The object as stored.
+	 * @throws ObjectLookupFailedException If the stored object cannot be read.
+	 *
+	 * @spec openspec/specs/object-lifecycle/spec.md
+	 */
+	private function storedBeforeUpdate(ObjectEntity $entity, array $registerAndSchema): ObjectEntity {
+		try {
+			return $this->find(
+				identifier: $entity->getUuid(),
+				register: $registerAndSchema[0],
+				schema: $registerAndSchema[1],
+				includeDeleted: false,
+				_rbac: false,
+				_multitenancy: false
+			);
+		} catch (\Exception $e) {
+			$this->logger->warning(
+				message: '[MagicMapper] Could not read the stored object before an update; the update is refused',
+				context: [
+					'file' => __FILE__,
+					'line' => __LINE__,
+					'entityId' => $entity->getId(),
+					'entityUuid' => $entity->getUuid(),
+					'exception' => get_class($e),
+				]
+			);
+			throw new ObjectLookupFailedException(message: 'The stored object could not be read, so it was not updated.', previous: $e);
+		}//end try
+	}//end storedBeforeUpdate()
+
+	/**
+	 * Dispatch ObjectUpdatedEvent for a written object, inline or deferred to the commit.
+	 *
+	 * @param MagicObjectChange $written The object as written and as it was stored before.
+	 * @param RegisterSchema    $table   The register and schema it was written to.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/object-lifecycle/spec.md
+	 */
+	private function dispatchUpdated(MagicObjectChange $written, RegisterSchema $table): void {
 		$this->logger->debug(
 			message: '[MagicMapper] Dispatching ObjectUpdatedEvent',
 			context: [
 				'file' => __FILE__,
 				'line' => __LINE__,
-				'entityUuid' => $updatedEntity->getUuid(),
+				'entityUuid' => $written->entity->getUuid(),
 			]
 		);
 		if ($this->suppressLifecycleEvents() === false) {
 			$gate   = new ObjectEventGate(events: $this->eventDispatcher);
-			$inline = static fn () => $gate->updated(new: $updatedEntity, old: $oldEntity);
+			$inline = static fn () => $gate->updated(new: $written->entity, old: $written->oldEntity);
 			if ($this->deferredChangeEvents()->updated(
-				new: $updatedEntity,
-				old: $oldEntity,
-				table: new RegisterSchema(register: $register, schema: $schema),
+				new: $written->entity,
+				old: $written->oldEntity,
+				table: $table,
 				inline: $inline
 			) === false
 			) {
 				$inline();
 			} else {
-				$this->freshenFacetsAfterCommit(object: $updatedEntity);
+				$this->freshenFacetsAfterCommit(object: $written->entity);
 			}
 		} else {
-			$this->freshenFacetsAfterCommit(object: $updatedEntity);
+			$this->freshenFacetsAfterCommit(object: $written->entity);
 		}
-
-		return $updatedEntity;
-	}//end updateChange()
+	}//end dispatchUpdated()
 
 	/**
 	 * The deferral of updated and deleted events (see DeferredChangeEvents).

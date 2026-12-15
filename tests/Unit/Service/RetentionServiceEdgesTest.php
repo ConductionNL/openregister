@@ -13,7 +13,7 @@ namespace OCA\OpenRegister\Tests\Unit\Service;
 
 use OCA\OpenRegister\Db\ObjectEntity;
 use OCA\OpenRegister\Db\Schema;
-use OCA\OpenRegister\Service\Settings\ArchivalSettingsReaderInterface;
+use OCA\OpenRegister\Kernel\Contracts\Compliance\ArchivalSettingsInterface;
 use OCA\OpenRegister\Service\Archival\ArchiveActionDateCalculator;
 use OCA\OpenRegister\Service\Archival\RetentionRowScanner;
 use OCA\OpenRegister\Service\Archival\SelectielijstResolver;
@@ -59,7 +59,7 @@ final class RetentionServiceEdgesTest extends TestCase {
 	 */
 	private function rules(ArchiveActionDateCalculator $calculator, SelectielijstResolver $resolver): RetentionRules {
 		return new RetentionRules(
-			$this->createMock(ArchivalSettingsReaderInterface::class),
+			$this->createMock(ArchivalSettingsInterface::class),
 			$this->createMock(RetentionRowScanner::class),
 			$calculator,
 			$resolver

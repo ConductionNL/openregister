@@ -1272,21 +1272,35 @@ class TextExtractionService implements TextExtractionServiceInterface {
 		);
 
 		$mappedChunks = [];
+		$recordPayload = array_merge($payload, ['overlap_size' => $chunkOverlap]);
 
 		foreach (array_values($rawChunks) as $index => $chunk) {
-			// Translate chunk metadata to a persistence-friendly structure.
-			$mappedChunks[] = [
-				'chunk_index' => $index, 'text_content' => $chunk['text'], 'start_offset' => $chunk['start_offset'] ?? 0,
-				'end_offset' => $chunk['end_offset'] ?? strlen($chunk['text']), 'language' => $payload['language'] ?? null,
-				'language_level' => $payload['language_level'] ?? null, 'language_confidence' => $payload['language_confidence'] ?? null,
-				'detection_method' => $payload['detection_method'] ?? null, 'overlap_size' => $chunkOverlap,
-				'position_reference' => $this->buildPositionReference(sourceType: $payload['source_type'], chunk: $chunk),
-				'checksum' => $payload['checksum'] ?? null,
-			];
+			$mappedChunks[] = ['chunk_index' => $index] + $this->chunkRecord(chunk: $chunk, payload: $recordPayload);
 		}
 
 		return $mappedChunks;
 	}//end textToChunks()
+
+	/**
+	 * Translate one chunk's metadata to a persistence-friendly structure (without its index).
+	 *
+	 * @param array $chunk   The chunk: text and optional start and end offsets.
+	 * @param array $payload The extraction payload, with the run's overlap_size.
+	 *
+	 * @return array The chunk record, in textToChunks()' key order after chunk_index.
+	 *
+	 * @spec openspec/specs/object-lifecycle/spec.md
+	 */
+	private function chunkRecord(array $chunk, array $payload): array {
+		return [
+			'text_content' => $chunk['text'], 'start_offset' => $chunk['start_offset'] ?? 0,
+			'end_offset' => $chunk['end_offset'] ?? strlen($chunk['text']), 'language' => $payload['language'] ?? null,
+			'language_level' => $payload['language_level'] ?? null, 'language_confidence' => $payload['language_confidence'] ?? null,
+			'detection_method' => $payload['detection_method'] ?? null, 'overlap_size' => $payload['overlap_size'],
+			'position_reference' => $this->buildPositionReference(sourceType: $payload['source_type'], chunk: $chunk),
+			'checksum' => $payload['checksum'] ?? null,
+		];
+	}//end chunkRecord()
 
 	/**
 	 * Build a structured position reference for traceability.
@@ -2242,12 +2256,26 @@ class TextExtractionService implements TextExtractionServiceInterface {
 
 			$mailHeaders->replaceForFile(row: MailHeader::fromHeaders(fileId: $fileId, headers: $headers));
 		} catch (Throwable $e) {
-			$this->analysis->logger->warning(
-				message: '[TextExtractionService] Could not store the mail thread headers',
-				context: ['file' => __FILE__, 'line' => __LINE__, 'fileId' => $fileId, 'exception' => get_class($e)]
-			);
+			$this->warnMailHeadersNotStored(fileId: $fileId, exception: $e);
 		}
 	}//end storeMailHeaders()
+
+	/**
+	 * Log that a file's mail thread headers could not be stored; the text index goes on.
+	 *
+	 * @param int       $fileId    The Nextcloud file id.
+	 * @param Throwable $exception What went wrong (only its class is logged).
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/integration-email/spec.md#requirement-collected-mail-files-carry-their-thread-headers-req-rth-010
+	 */
+	private function warnMailHeadersNotStored(int $fileId, Throwable $exception): void {
+		$this->analysis->logger->warning(
+			message: '[TextExtractionService] Could not store the mail thread headers',
+			context: ['file' => __FILE__, 'line' => __LINE__, 'fileId' => $fileId, 'exception' => get_class($exception)]
+		);
+	}//end warnMailHeadersNotStored()
 
 	/**
 	 * Public structured-parse entry point for EML files.
@@ -2291,13 +2319,7 @@ class TextExtractionService implements TextExtractionServiceInterface {
 		$chunkOverlap = $options['chunk_overlap'] ?? self::DEFAULT_CHUNK_OVERLAP;
 		$strategy     = $options['strategy'] ?? self::RECURSIVE_CHARACTER;
 
-		$this->analysis->logger->debug(
-			message: '[TextExtractionService] Chunking document',
-			context: [
-				'file' => __FILE__, 'line' => __LINE__, 'text_length' => strlen($text), 'chunk_size' => $chunkSize, 'chunk_overlap' => $chunkOverlap,
-				'strategy' => $strategy,
-			]
-		);
+		$this->logChunking(textLength: strlen($text), settings: ['chunk_size' => $chunkSize, 'chunk_overlap' => $chunkOverlap, 'strategy' => $strategy]);
 
 		$startTime = microtime(true);
 
@@ -2311,6 +2333,23 @@ class TextExtractionService implements TextExtractionServiceInterface {
 		$this->logChunked(chunks: $chunks, startTime: $startTime);
 		return $chunks;
 	}//end chunkDocument()
+
+	/**
+	 * Log the start of a chunking run.
+	 *
+	 * @param int   $textLength The length of the text to chunk.
+	 * @param array $settings   chunk_size, chunk_overlap and strategy, as chunkDocument() resolved them.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/object-lifecycle/spec.md
+	 */
+	private function logChunking(int $textLength, array $settings): void {
+		$this->analysis->logger->debug(
+			message: '[TextExtractionService] Chunking document',
+			context: ['file' => __FILE__, 'line' => __LINE__, 'text_length' => $textLength] + $settings
+		);
+	}//end logChunking()
 
 	/**
 	 * Split cleaned text with a chunking strategy; any strategy but FIXED_SIZE splits recursively.

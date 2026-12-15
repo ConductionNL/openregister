@@ -25,17 +25,32 @@ use OCA\OpenRegister\Db\DbRegistrar;
 use OCA\OpenRegister\Db\MagicMapper;
 use OCA\OpenRegister\Db\MagicMapper\MagicAccessPredicateInterface;
 use OCA\OpenRegister\Db\MagicMapper\MagicColumnDriftInterface;
-use OCA\OpenRegister\Db\MagicMapper\MagicCrossTableReaderInterface;
+use OCA\OpenRegister\Db\MagicMapper\MagicFolderLookupInterface;
+use OCA\OpenRegister\Db\MagicMapper\MagicIdentifierLookupInterface;
+use OCA\OpenRegister\Db\MagicMapper\MagicMultiTableSearchInterface;
+use OCA\OpenRegister\Db\MagicMapper\MagicTrashListingInterface;
+use OCA\OpenRegister\Db\MagicMapper\MagicTrashPageInterface;
+use OCA\OpenRegister\Db\MagicMapper\MagicUuidReaderInterface;
 use OCA\OpenRegister\Db\MagicMapper\MagicObjectDeletionInterface;
 use OCA\OpenRegister\Db\MagicMapper\MagicObjectFinderInterface;
 use OCA\OpenRegister\Db\MagicMapper\MagicObjectLockInterface;
 use OCA\OpenRegister\Db\MagicMapper\MagicObjectSearchInterface;
-use OCA\OpenRegister\Db\MagicMapper\MagicObjectWriterInterface;
+use OCA\OpenRegister\Db\MagicMapper\MagicFacetsInterface;
+use OCA\OpenRegister\Db\MagicMapper\MagicSearchCountsInterface;
+use OCA\OpenRegister\Db\MagicMapper\MagicSearchListingInterface;
+use OCA\OpenRegister\Db\MagicMapper\MagicBulkWriterInterface;
+use OCA\OpenRegister\Db\MagicMapper\MagicEntityWriterInterface;
+use OCA\OpenRegister\Db\MagicMapper\MagicObjectEntityWriterInterface;
+use OCA\OpenRegister\Db\MagicMapper\MagicTableRowWriterInterface;
 use OCA\OpenRegister\Db\MagicMapper\MagicRelationReaderInterface;
 use OCA\OpenRegister\Db\MagicMapper\MagicSlugStoreInterface;
 use OCA\OpenRegister\Db\MagicMapper\MagicStatisticsInterface;
 use OCA\OpenRegister\Db\MagicMapper\MagicTableLocatorInterface;
-use OCA\OpenRegister\Db\MagicMapper\MagicTableMaintenanceInterface;
+use OCA\OpenRegister\Db\MagicMapper\MagicMetadataColumnRepairInterface;
+use OCA\OpenRegister\Db\MagicMapper\MagicQueryAccessInterface;
+use OCA\OpenRegister\Db\MagicMapper\MagicTableCacheInterface;
+use OCA\OpenRegister\Db\MagicMapper\MagicTableIndexesInterface;
+use OCA\OpenRegister\Db\MagicMapper\MagicTableLifecycleInterface;
 use OCA\OpenRegister\Db\MagicMapper\MagicTableRowReaderInterface;
 use OCA\OpenRegister\Db\MagicMapperInterface;
 use OCA\OpenRegister\Kernel\Contracts\Core\ObjectReaderInterface;
@@ -64,17 +79,31 @@ final class A03InterfaceBindingsTest extends TestCase {
 	private const ROLES = [
 		MagicAccessPredicateInterface::class,
 		MagicColumnDriftInterface::class,
-		MagicCrossTableReaderInterface::class,
+		MagicFolderLookupInterface::class,
+		MagicIdentifierLookupInterface::class,
+		MagicMultiTableSearchInterface::class,
+		MagicTrashListingInterface::class,
+		MagicTrashPageInterface::class,
+		MagicUuidReaderInterface::class,
 		MagicObjectDeletionInterface::class,
 		MagicObjectFinderInterface::class,
 		MagicObjectLockInterface::class,
-		MagicObjectSearchInterface::class,
-		MagicObjectWriterInterface::class,
+		MagicFacetsInterface::class,
+		MagicSearchCountsInterface::class,
+		MagicSearchListingInterface::class,
+		MagicBulkWriterInterface::class,
+		MagicEntityWriterInterface::class,
+		MagicObjectEntityWriterInterface::class,
+		MagicTableRowWriterInterface::class,
 		MagicRelationReaderInterface::class,
 		MagicSlugStoreInterface::class,
 		MagicStatisticsInterface::class,
 		MagicTableLocatorInterface::class,
-		MagicTableMaintenanceInterface::class,
+		MagicMetadataColumnRepairInterface::class,
+		MagicQueryAccessInterface::class,
+		MagicTableCacheInterface::class,
+		MagicTableIndexesInterface::class,
+		MagicTableLifecycleInterface::class,
 		MagicTableRowReaderInterface::class,
 	];
 

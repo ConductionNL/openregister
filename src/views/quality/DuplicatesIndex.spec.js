@@ -93,7 +93,7 @@ describe('DuplicatesIndex deep link', () => {
 	])('loads the candidate pairs of the pair named by %s', async (name, query) => {
 		const wrapper = await openWith(query)
 		expect(qualityStore.fetchDuplicates).toHaveBeenCalledTimes(1)
-		expect(qualityStore.fetchDuplicates).toHaveBeenCalledWith(7, 41, { limit: 20, offset: 0 })
+		expect(qualityStore.fetchDuplicates).toHaveBeenCalledWith({ register: 7, schema: 41 }, { limit: 20, offset: 0 })
 		expect(wrapper.find('[data-testid="mdm-unknown-register"]').exists()).toBe(false)
 		expect(wrapper.find('[data-testid="mdm-unknown-schema"]').exists()).toBe(false)
 	})

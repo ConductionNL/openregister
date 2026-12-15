@@ -387,11 +387,11 @@ export default {
 		 * @return {Promise<void>}
 		 */
 		async executeMerge() {
-			const result = await qualityStore.executeMerge(
-				this.from,
-				this.into,
-				this.reasonModel?.id,
-			)
+			const result = await qualityStore.executeMerge({
+				from: this.from,
+				into: this.into,
+				reason: this.reasonModel?.id,
+			})
 			this.$emit('merged', result)
 			this.$emit('close')
 		},

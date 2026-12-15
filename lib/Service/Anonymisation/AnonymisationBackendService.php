@@ -22,6 +22,7 @@ namespace OCA\OpenRegister\Service\Anonymisation;
 use OCA\OpenRegister\Kernel\Contracts\BackendStatement;
 
 use OCA\OpenRegister\Exception\AnalyzeRequestRejectedException;
+use OCA\OpenRegister\Kernel\Contracts\Compliance\AnonymisationInterface;
 use OCA\OpenRegister\Kernel\Contracts\Compliance\ConnectionStatusReporterInterface;
 use OCA\OpenRegister\Kernel\Contracts\Core\FileSettingsReaderInterface;
 use OCP\App\IAppManager;
@@ -45,7 +46,7 @@ use Throwable;
  *
  * @SuppressWarnings(PHPMD.CouplingBetweenObjects) Aggregates several OCP services by design.
  */
-class AnonymisationBackendService implements AnonymisationBackendServiceInterface, AnonymiserRequestInterface {
+class AnonymisationBackendService implements AnonymisationBackendServiceInterface, AnonymiserRequestInterface, AnonymisationInterface {
 	/**
 	 * App id of the AppAPI app required for ExApp detection.
 	 */
@@ -243,6 +244,17 @@ class AnonymisationBackendService implements AnonymisationBackendServiceInterfac
 
 		return $backends;
 	}//end atomicBackends()
+
+	/**
+	 * The method entity recognition actually uses now: the resolved state's effective method.
+	 *
+	 * @return string One of BackendState::METHODS.
+	 *
+	 * @spec openspec/changes/functional-areas-depend-in-one-direction/contracts/compliance.md
+	 */
+	public function effectiveMethod(): string {
+		return $this->getState()->effectiveMethod;
+	}//end effectiveMethod()
 
 	/**
 	 * Issue a fresh probe for a single method, bypassing and refreshing the cache.

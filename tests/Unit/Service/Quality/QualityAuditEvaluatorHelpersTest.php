@@ -13,7 +13,7 @@ namespace OCA\OpenRegister\Tests\Unit\Service\Quality;
 
 use DateTimeImmutable;
 use OCA\OpenRegister\Service\Quality\QualityAuditEvaluator;
-use OCA\OpenRegister\Service\Quality\QualityScorerInterface;
+use OCA\OpenRegister\Kernel\Contracts\Core\QualityScorerInterface;
 use PHPUnit\Framework\TestCase;
 
 /**

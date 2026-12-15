@@ -141,8 +141,10 @@ export default {
 		async loadData() {
 			if (!qualityStore.hasSelection) return
 			await qualityStore.fetchDuplicates(
-				qualityStore.selectedRegister,
-				qualityStore.selectedSchema,
+				{
+					register: qualityStore.selectedRegister,
+					schema: qualityStore.selectedSchema,
+				},
 				{ limit: 20, offset: 0 },
 			)
 		},
