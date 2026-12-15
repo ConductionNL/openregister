@@ -135,7 +135,7 @@ final class ConfigurationServiceRegistrar {
 		],
 		// Writes the selectielijst categories an app ships (`components.selectionLists`).
 		'setSelectionListSeeder' => [
-			\OCA\OpenRegister\Service\Archival\SelectionListSeeder::class,
+			\OCA\OpenRegister\Kernel\Contracts\Compliance\SelectionListSeedingInterface::class,
 			'SelectionListSeeder',
 		],
 		// Writes the processing activities a configuration declares as drafts (REQ-PCS-001).

@@ -64,7 +64,7 @@ use OCA\OpenRegister\Kernel\Contracts\SchemaConfigurationCheckInterface;
 use OCA\OpenRegister\Kernel\Contracts\ObjectOperationsInterface;
 use OCA\OpenRegister\Kernel\Contracts\ProcessingCatalogueSeederInterface;
 use OCA\OpenRegister\Service\Schema\SchemaChangeSet;
-use OCA\OpenRegister\Service\Archival\SelectionListSeeder;
+use OCA\OpenRegister\Kernel\Contracts\Compliance\SelectionListSeedingInterface;
 use OCA\OpenRegister\Service\Schema\SchemaVersioningService;
 use OCA\OpenRegister\Service\SystemOperationContext;
 use OCP\IAppConfig;
@@ -361,9 +361,9 @@ class ImportHandler {
 	/**
 	 * Writes the selectielijst categories an app ships; optional, set by the factory.
 	 *
-	 * @var SelectionListSeeder|null
+	 * @var SelectionListSeedingInterface|null
 	 */
-	private ?SelectionListSeeder $selectionListSeeder = null;
+	private ?SelectionListSeedingInterface $selectionListSeeder = null;
 
 	/**
 	 * Carries `components.flows` in. Null skips flow import entirely — an
@@ -691,13 +691,13 @@ class ImportHandler {
 	 *
 	 * Optional: when null, `components.selectionLists` is not imported.
 	 *
-	 * @param SelectionListSeeder|null $selectionListSeeder The seeder.
+	 * @param SelectionListSeedingInterface|null $selectionListSeeder The seeder.
 	 *
 	 * @return void
 	 *
 	 * @spec openspec/specs/archival-destruction-workflow/spec.md
 	 */
-	public function setSelectionListSeeder(?SelectionListSeeder $selectionListSeeder): void {
+	public function setSelectionListSeeder(?SelectionListSeedingInterface $selectionListSeeder): void {
 		$this->selectionListSeeder = $selectionListSeeder;
 	}//end setSelectionListSeeder()
 
