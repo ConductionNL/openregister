@@ -1268,3 +1268,4 @@
 2026-12-15T13:39:06Z cb-2 start
 2026-12-15T13:42:29Z cb-2 end env-green-thematiq-quality nothing to fix: format/eslint clean, only #3426 vitest red; waiting on queued main run
 2026-12-15T13:46:08Z cb-3 start
+2026-12-15T13:46:56Z cb-3 end main-green-openregister PRs queued, waiting on CI and merge
