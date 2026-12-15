@@ -974,3 +974,4 @@
 2026-12-15T03:33:24Z cb-8 end env-portal-pages-r3 portaliq#4588 PtTeam head (h1+lede) MERGE PLEASE; left: PtTeam account card/Meldingen/Organisatie cards and side menu need generic widgets; plus cc-8's list (document-list widget, env/users data heads, PtInvoices, PtOrder)
 2026-12-15T03:33:19Z cb-7 end env-portal-tickets-r3 pointers for statusChanges listener; run ends
 2026-12-15T03:37:18Z cb-8 end env-commercial-ncvue nextcloud-vue#3575 option 1/8 (CnStatWidget comparePrevious) MERGE PLEASE; options 2-8 open, notes in app-lanes/notes/env-commercial-ncvue.md
+2026-12-15T03:38:47Z cb-2 start
