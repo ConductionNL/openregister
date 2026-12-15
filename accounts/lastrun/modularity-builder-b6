@@ -1,1 +1,1 @@
-2026-12-15T20:10:31Z jc-8 X89 built and merged (PR 16131 into feature/refactoring): Core reads sources via Core port ConnectedSourcesInterface, SourceMapperInterface rowed to Integrations
+2026-12-15T21:17:51Z ag-8 Y78 built and merged (PR 16164 into feature/refactoring): two vector-search request value objects counted to Kernel, 4 edges removed

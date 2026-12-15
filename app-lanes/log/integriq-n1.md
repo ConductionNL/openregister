@@ -82,3 +82,4 @@
 - 2026-12-15T18:19:17Z OVERFLOW openregister#16080 MERGE PLEASE (OR-PA-8 spec matches the tenant-scoped catalog read; spec only). Lease released. (pool cc-7)
 - 2026-12-15T18:25:19Z OVERFLOW (integriq-n1, pool cc-8): own list unchanged. openregister open changes re-read at main 63839c03: remaining tasks are live passes, check:strict on main (main-green-openregister), external (api-client-libraries), or-mod owned (functional-areas), or 8.3 flows (needs flows as objects first). No PR.
 - 2026-12-15T20:53:38Z integriq-n1 (pool cb-4): own list unchanged, no new inputs. Waiting refreshed.
+- 2026-12-15T20:53:38Z integriq-n1 (pool cb-4): own list unchanged, no new inputs. Waiting refreshed.
