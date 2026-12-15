@@ -389,3 +389,9 @@
 2026-12-15T18:41:20Z ag-4 no-stack: /opt/nextcloud-34 missing and download.nextcloud.com blocked by proxy (403); only 50-band coverage lanes free, all need the stack; idle
 2026-12-15T18:48:26Z ag-5 start
 2026-12-15T18:48:48Z ag-5 idle: main-green-decidiq rechecked (unchanged), integriq-n1 no slice, 50-band lanes need the missing /opt/nextcloud-34 stack
+2026-12-15T18:54:40Z ag-6 start
+2026-12-15T18:55:20Z ag-6 end cov-pw-stackiq blocked: no /opt/nextcloud-34, NC download denied; other free lanes (newman, phpunit) need the same stack
+2026-12-15T19:02:13Z ag-7 start
+2026-12-15T19:05:04Z ag-7 end coordinator decisions+legacy-routine note
+2026-12-15T19:06:14Z ag-7 end merge-c VERIFIED humaniq#1568-1570
+2026-12-15T19:09:15Z ag-8 start
