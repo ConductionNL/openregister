@@ -805,34 +805,68 @@ class ExportService implements ObjectExporterInterface, TablePdfRendererInterfac
 			objects: $objects
 		);
 
+		return '<div class="pdf-section">'
+			. $this->pdfSectionHead(request: $request, count: count($objects))
+			. $this->pdfSummary(request: $request, table: $table)
+			. $this->pdfTableHtml(table: $table)
+			. '</div>';
+	}//end buildPdfSection()
+
+	/**
+	 * The escaped title and meta line (export time, object count) of a PDF section.
+	 *
+	 * @param ExportRequest $request The export; its register and schema title the section.
+	 * @param int           $count   How many objects the section holds.
+	 *
+	 * @return string Escaped HTML for the heading and the meta line.
+	 */
+	private function pdfSectionHead(ExportRequest $request, int $count): string {
 		$timestamp = (new DateTime())->format('Y-m-d H:i:s');
 
-		$html = '<div class="pdf-section">';
-		$html .= '<h1>' . htmlspecialchars($this->pdfSectionTitle(request: $request), ENT_QUOTES, 'UTF-8') . '</h1>';
-		$html .= '<p class="meta">'
+		return '<h1>' . htmlspecialchars($this->pdfSectionTitle(request: $request), ENT_QUOTES, 'UTF-8') . '</h1>'
+			. '<p class="meta">'
 			. 'Exported: ' . htmlspecialchars($timestamp, ENT_QUOTES, 'UTF-8')
-			. ' &middot; Objects: ' . count($objects)
+			. ' &middot; Objects: ' . $count
 			. '</p>';
-		$html .= $this->pdfSummary(request: $request, table: $table);
-		$html .= '<table><thead><tr>';
+	}//end pdfSectionHead()
 
+	/**
+	 * The escaped HTML table of a PDF section: one header cell per column, one row per object.
+	 *
+	 * @param ExportTable $table The exported columns and objects.
+	 *
+	 * @return string Escaped HTML for the table.
+	 */
+	private function pdfTableHtml(ExportTable $table): string {
+		$html = '<table><thead><tr>';
 		foreach ($table->headers as $header) {
 			$html .= '<th>' . htmlspecialchars((string)$header, ENT_QUOTES, 'UTF-8') . '</th>';
 		}
 
 		$html .= '</tr></thead><tbody>';
-
 		foreach ($table->objects as $object) {
-			$html .= '<tr>';
-			foreach ($this->rowValues(table: $table, object: $object) as $value) {
-				$html .= '<td>' . htmlspecialchars($this->truncatePdfCellValue(value: $value), ENT_QUOTES, 'UTF-8') . '</td>';
-			}
-
-			$html .= '</tr>';
+			$html .= $this->pdfRowHtml(table: $table, object: $object);
 		}
 
-		return $html . '</tbody></table></div>';
-	}//end buildPdfSection()
+		return $html . '</tbody></table>';
+	}//end pdfTableHtml()
+
+	/**
+	 * One escaped table row of a PDF section, its cell values truncated.
+	 *
+	 * @param ExportTable  $table  The exported columns.
+	 * @param ObjectEntity $object The object the row shows.
+	 *
+	 * @return string Escaped HTML for the row.
+	 */
+	private function pdfRowHtml(ExportTable $table, ObjectEntity $object): string {
+		$html = '<tr>';
+		foreach ($this->rowValues(table: $table, object: $object) as $value) {
+			$html .= '<td>' . htmlspecialchars($this->truncatePdfCellValue(value: $value), ENT_QUOTES, 'UTF-8') . '</td>';
+		}
+
+		return $html . '</tr>';
+	}//end pdfRowHtml()
 
 	/**
 	 * The heading of a PDF section: the register and schema titles, or "Export".
