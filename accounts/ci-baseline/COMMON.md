@@ -229,3 +229,6 @@ Seed bundle gate in the Newman job (cc-8, 06:51Z survey of 18 apps): an app whos
 
 ## openregister frontend never built in browser jobs (cc-7, 2026-12-15T10:33Z)
 - 'Build additional app frontends' skips an app that 'commits its js/'. openregister gitignores /js/ but force-adds 3 hand-written files, so it was always skipped: openregister-main.js and openregister-integration-global.js absent (integriq: 548 'Could not find resource' log lines per run), so every consuming app's integration tabs/widgets render nothing in Playwright. .github#1073: a tracked js/ counts as committed only when js/ is not gitignored. Waits on Ruben's merge. main-green lanes: Playwright failures waiting on an 'Integrations' tab or a type:"integration" widget belong here, not in the app.
+
+## ShellCheck on .github PRs (cc-7, 2026-12-15T11:30Z)
+- .github's ShellCheck job now reports 163 findings repo-wide, almost all new SC2337 (grep -q under pipefail) and SC2336 (cp -r), in files no current PR touches (dev-up.sh, global-settings/block-polling.sh, hydra-gates run-helper-suites.sh, lint-or-abstraction-anti-patterns.sh, many test_gate_*.sh). Every .github PR will be red on it until a repo-wide fix or a ShellCheck pin. SC2337 is a real flake source: it failed Package invariants on #1070 (fixed there for test_gate_base_ref_delivery_channel.sh). Candidate for a ci-common lane.

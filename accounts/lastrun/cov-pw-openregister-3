@@ -1,1 +1,1 @@
-2026-12-15T08:14:55Z cb-3 PR openregister#15991 merged into feature/test-coverage: file label editor spec plus NaN label fix
+2026-12-15T11:17:50Z cc-1 PR openregister#16003 (feature/cov-search-pagination-ui -> feature/test-coverage, zoeken-filteren first-page-has-no-prev-url, mutation-checked) open, merge blocked by auto mode; zoeken-filteren has ~130 scenarios left, mostly API-only (need @e2e exclude or Newman); real UI ones: saved views, search trail page; sandbox notes: repo needs port!=8080, browsers symlink chromium-1255->1243, sqlite needs sequential seeding

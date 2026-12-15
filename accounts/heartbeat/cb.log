@@ -1198,6 +1198,14 @@
 2026-12-15T10:54:02Z cb-2 end env-merge-conflicts-1215 12 PRs resolved and queued
 2026-12-15T10:53:59Z cb-4 end main-green-stackiq waiting on merges (9 PRs open)
 2026-12-15T10:59:53Z cb-5 start
+2026-12-15T11:08:47Z cb-5 end env-green-launchpad-frontend format fixed on #4370, lint+vitest green, shards pending
 2026-12-15T11:01:09Z cb-1 end main-green-launchpad format branch feature/fix-main-green-format pushed, 18 specs left
 2026-12-15T11:07:01Z cb-6 start
-2026-12-15T11:31:32Z cb-6 end env-green-thematiq-phpunit PR thematiq#3441
+2026-12-15T11:14:14Z cb-7 start
+2026-12-15T11:15:39Z cb-7 end coordinator 2 decisions, ncvue release running, HEALTH empty
+2026-12-15T11:18:57Z cb-7 end merge-c VERIFIED learniq#3435-#3439, shillinq#3951
+2026-12-15T11:21:05Z cb-8 start
+2026-12-15T11:22:45Z cb-7 end merge-a nothing to verify (openregister#16001 needs another verifier)
+2026-12-15T11:26:08Z cb-7 end main-green-filinq #2872 updated, gate-106 QUESTION
+2026-12-15T11:29:03Z cb-7 end main-green-pipelinq queued #5239 #5240 #5247, #5241 superseded
+2026-12-15T11:30:14Z cb-7 end-run: coordinator, merge-c, merge-a, main-green-filinq, main-green-pipelinq done; lost main-green-buildiq and main-green-shillinq lease races to ag-8
