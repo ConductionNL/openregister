@@ -1463,3 +1463,4 @@
 2026-12-15T19:59:47Z cb-5 start
 2026-12-15T20:09:31Z cb-5 end cov-pw-openregister-2 no test added (referenceType not UI-reachable; launchpad/workspace-demo lanes out of session repo scope)
 2026-12-15T20:06:52Z cb-6 start
+2026-12-15T20:12:02Z cb-1 end cov-pw-integriq +2 rule-editor-ui scenarios on integriq feature/test-coverage
