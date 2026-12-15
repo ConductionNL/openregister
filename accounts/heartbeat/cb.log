@@ -1058,3 +1058,8 @@
 2026-12-15T06:31:56Z cb-1 start
 2026-12-15T06:32:30Z cb-1 end live-d1 no access to scope repos, nothing done
 2026-12-15T06:33:39Z cb-1 end or-d1 verified #2718 #3976, no code change
+2026-12-15T06:34:41Z cb-8 end env-officeeu-files-build diagnosis only, waiting on coordinator re-measure
+2026-12-15T06:37:52Z cb-8 end env-portal-tickets-r3 pipelinq#5259 portaliq#4594
+2026-12-15T06:39:05Z cb-2 start
+2026-12-15T06:40:20Z cb-2 end or-d1 verified #2492 #3312, no code change
+2026-12-15T06:46:08Z cb-3 start

@@ -17,5 +17,14 @@
 2026-12-15T06:03:22Z ag-2 end lint-main-decidiq already green; done
 2026-12-15T06:30:22Z ag-1 start
 2026-12-15T06:33:22Z ag-1 end cov-unit-learniq learniq#3434 merged (2 classes, 9 tests)
+2026-12-15T06:35:54Z ag-1 end cov-unit-openregister no untested logic classes left
 2026-12-15T06:33:51Z ag-7 start
 2026-12-15T06:34:21Z ag-8 start
+2026-12-15T06:37:25Z ag-2 start
+2026-12-15T06:37:46Z ag-2 end ovf-n1 nothing free, waiting file written
+2026-12-15T06:38:04Z ag-1 idle (only full-stack newman/playwright coverage lanes remain; left for workers with a stack budget)
+2026-12-15T06:38:04Z ag-3 start
+2026-12-15T06:38:01Z ag-2 idle (remaining priority-10 lanes all reported nothing free within the last 3h; no free band-20+ lane for sonnet)
+2026-12-15T06:38:55Z ag-3 end build-keepiq nothing buildable; no other free band lane for sonnet
+2026-12-15T06:40:13Z ag-4 start
+2026-12-15T06:41:00Z ag-4 end cov-pw-pipelinq-3 blocked: /opt/nextcloud-34 missing, download.nextcloud.com 403 in env env_019SSJUysNgTxqYoFhLBzNSK
