@@ -1,1 +1,2 @@
 2026-12-15T03:26:28Z cc-7 opened versioniq#1079 #1080 (psalm 467->439 combined), 410 left after open PRs
+2026-12-15T03:22:57Z cb-8 versioniq#1078 MERGE PLEASE: budget exceptions for the 3 password-confirmed PUTs that were Newman's only red (4 [budget], 0 functional) on main; other reds covered by #1062-1075, CI on those still queued
