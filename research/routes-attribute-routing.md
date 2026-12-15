@@ -60,6 +60,7 @@ pair is reversed or split over two attribute files.
 ## Done so far (15 Dec, cc-8)
 - .github#1068 (MERGE PLEASE): gates 5 and 14 read attribute routes.
 - openregister#15995 merged: RouteTableSnapshotTest + snapshot. #15996 merged: DeclaredRoutes::expanded() for 31 tests.
-- Next: .github follow-up for the python checkers (contract coverage, csrf callers, throttling, orphaned write,
-  sig_file_floor) and gates 25/30; then batch 1 = a self-contained lib/Controller group with no order pairs
+- .github#1069 (MERGE PLEASE after #1068): contract coverage + orphaned write read attributes.
+- Next: .github follow-up for the remaining checkers (csrf callers, throttling,
+  sig_file_floor, gate 30); then batch 1 = a self-contained lib/Controller group with no order pairs
   (e.g. setup#*, exampleSet#*), moved with the folded /api{action} URL, snapshot test green.
