@@ -1,1 +1,1 @@
-2026-12-15T19:54:59Z cc-2 +1 scenario (links-are-named-and-removed) planninq#1653 merged; 2 others blocked (sandbox lock, no failing proof)
+2026-12-15T21:47:08Z ag-2 4 planninq scenarios merged into feature/test-coverage (gate-19 uncovered 143->139); bulk-assign, member-delete, chips, backlog-drag left with reasons in app-lanes/log
