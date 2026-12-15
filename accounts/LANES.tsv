@@ -231,3 +231,4 @@ ci-github-shellcheck	4	app-lanes/prompts/ci-github-shellcheck.md	LANE=ci-github-
 env-officeeu-polish-r1	5	app-lanes/prompts/env-officeeu-polish-r1.md	LANE=env-officeeu-polish-r1	any
 env-portal-header-lockup	6	app-lanes/prompts/env-portal-header-lockup.md	LANE=env-portal-header-lockup	any
 or-fix-source-list-filters	10	app-lanes/prompts/or-fix-source-list-filters.md	LANE=or-fix-source-list-filters	any
+env-portal-data-r5	5	app-lanes/prompts/env-portal-data-r5.md	LANE=env-portal-data-r5	opus
