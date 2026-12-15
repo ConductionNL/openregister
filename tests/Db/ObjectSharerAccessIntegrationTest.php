@@ -44,6 +44,8 @@ use OCA\OpenRegister\Service\Rbac\LinkProtection;
 use OCA\OpenRegister\Service\Rbac\ObjectGrantResolver;
 use OCA\OpenRegister\Service\Rbac\ObjectOwnershipService;
 use OCA\OpenRegister\Service\Rbac\ObjectSharingService;
+use OCA\OpenRegister\Service\Rbac\OwnedRecord;
+use OCA\OpenRegister\Service\Rbac\OwnershipHandover;
 use OCA\OpenRegister\Service\Rbac\ShareGrantAttributes;
 use OCP\Constants;
 use OCP\DB\QueryBuilder\IQueryBuilder;
@@ -298,10 +300,8 @@ class ObjectSharerAccessIntegrationTest extends TestCase {
 
 		$this->as('admin');
 		\OC::$server->get(ObjectOwnershipService::class)->assign(
-			register: $register,
-			schema: $schema,
-			object: $object,
-			newOwner: $this->uid('successor')
+			record: new OwnedRecord(register: $register, schema: $schema, object: $object),
+			handover: new OwnershipHandover(newOwner: $this->uid('successor'), cascade: false)
 		);
 
 		$this->assertSame([], $this->sharesTo(role: 'owner', object: $object), 'the former owner must lose their view at once');
