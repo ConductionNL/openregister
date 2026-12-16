@@ -1,1 +1,1 @@
-2026-12-16T20:15:57Z ag-5 draft thematiq#3524 stripe fill; needs login-only sheet (layoutBudget)
+2026-12-16T22:43:44Z ag-8 thematiq#3524 8a0bac6e: merged a5dd8be (grid kind), CSS goldens re-recorded for brand-motion-stripe.css (only that link, 29 cases); full PHPUnit in an NC35 tree: no new red vs main 752753d (ScriptSeams/parity/RestrictedSet fail on main too here, uninstalled instance); still draft (login sandbox frame strip + check:strict pending)

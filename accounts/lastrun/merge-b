@@ -1,1 +1,1 @@
-2026-12-16T21:37:25Z ag-8 no conflicting PRs in dossiq/pipelinq/portaliq/launchpad/keepiq/stackiq; reran Docker Hub 429 failures on pipelinq#5323 (E2E, REUSE) and keepiq#2283 (REUSE, standalone); real new red left: pipelinq#5256 format, portaliq#4586/#4573 E2E+Newman (additional-app enable), keepiq#2287 mobile jobs
+2026-12-16T23:06:07Z ag-7 launchpad#4448 conflict fixed (d77d0bf1), others running or inherited

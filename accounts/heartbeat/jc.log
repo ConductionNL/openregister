@@ -545,3 +545,27 @@
 2026-12-16T21:41:36Z jc-8 end main-green-integriq integriq#4878 READY
 2026-12-16T21:42:18Z jc-8 end merge-a nothing conflicting
 2026-12-16T21:42:44Z jc-8 end main-green-dossiq waits on queued main run; run ends
+2026-12-16T21:53:49Z jc-5 start
+2026-12-16T21:54:25Z jc-5 end main-green-launchpad,build-core-b nothing safe to start; fleet blocked on CI queue
+2026-12-16T21:57:44Z jc-6 start
+2026-12-16T21:58:42Z jc-6 end main-green-learniq no PR: eslint covered by #3474, phpmd 240 findings too large for a quick fix; fleet blocked on CI queue
+2026-12-16T22:05:18Z jc-7 start
+2026-12-16T22:17:21Z jc-7 end merge-a no conflicts; refreshed openregister#16376
+2026-12-16T22:12:10Z jc-8 start
+2026-12-16T22:12:58Z jc-8 end or-n1 nothing free
+2026-12-16T22:14:13Z jc-8 end port-stale-or-prs finished (3 ports, #16366 with merge routine)
+2026-12-16T22:24:47Z jc-7 end motion-engine thematiq#3524 layoutBudget fixed (login-only sheet), PHPUnit pending
+2026-12-16T22:22:25Z jc-8 end build-zeeland-set thematiq#3523 logos shipped, palette/login CSS left
+2026-12-16T22:23:21Z jc-1 start
+2026-12-16T22:23:46Z jc-1 end ovf-n1 nothing free
+2026-12-16T22:23:57Z jc-1 end integriq-n1 nothing free; pool saturated, idle
+2026-12-16T22:36:49Z jc-3 start
+2026-12-16T22:37:44Z jc-3 end env-sweep-shared-r1 waiting on pin PR merges, no stack
+2026-12-16T22:39:00Z jc-3 end run: env-sweep-shared-r1 waiting on pin merges; main-green-thematiq queue-bound; env stack installed (nc35 ok, playwright install fails), cov lanes not started for lack of time
+2026-12-16T22:43:45Z jc-4 start
+2026-12-16T22:51:01Z jc-4 end env-green-launchpad-frontend frontend green on main, nothing to fix
+2026-12-16T22:51:27Z jc-4 end env-green-thematiq-phpunit main run pending, nothing to fix
+2026-12-16T22:54:05Z jc-5 start
+2026-12-16T22:55:22Z jc-5 end red-pr-a fixed 1, closed 1, withdrawn 0
+2026-12-16T22:57:51Z jc-6 start
+2026-12-16T23:05:23Z jc-7 start

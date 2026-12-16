@@ -1,1 +1,1 @@
-2026-12-16T20:18:15Z jc-8 opened pipelinq#5328: @uses for 23 risky tests that failed the PHPUnit stable35 leg
+2026-12-16T21:54:43Z ag-4 draft pipelinq#5329: 5 of 94 phpmd findings fixed (short names, import); 89 left (CouplingBetweenObjects 31, StaticAccess 25, TooManyMethods 8, ExcessiveClassComplexity 7, rest); REUSE job red is a Docker Hub 401, infra; phpstan not yet read

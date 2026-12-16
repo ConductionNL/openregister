@@ -1,1 +1,1 @@
-2026-12-16T20:46:30Z ag-2 filinq: waiting on main code-quality run (queued)
+2026-12-16T22:56:29Z ag-5 no new fix: main run 49893587661 PHPUnit and REUSE reds are Docker pull/Docker Hub auth failures (infra), rest is known (phpmd design call, gate-106 parked, #2911)

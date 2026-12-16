@@ -1,1 +1,1 @@
-2026-12-16T20:37:49Z launchpad#4447 was closed unmerged at 20:37Z (by Ruben's account, no reason given); do not reopen. Newman/E2E still need PHP 8.4 for integriq: via #4440 or the coordinator's choice
+2026-12-16T22:51:01Z launchpad main 3dcf88d: eslint 0 errors, prettier clean, vitest 603 files/5618 tests pass; nothing to fix; quiet-window fix is #4436 (open); Newman/E2E need PHP 8.4 stack, not run (waiting on #4440 merged, already in main)

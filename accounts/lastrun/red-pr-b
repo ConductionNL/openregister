@@ -1,1 +1,1 @@
-2026-12-16T20:37:56Z ag-3 launchpad#4447 closed (obsolete), launchpad#4448 main merged; pipelinq#5319-5326 E2E job logs hold no test output (main has no completed run to compare), launchpad#4442 red from a 17:20Z run, left
+2026-12-16T22:52:52Z ag-5 fixed 8 (portaliq#4651 schema l10n keys+main merge, pipelinq#5328, thematiq 3497 3501 3504 3505 3512 3516 main merged), closed 0, withdrawn 0; REUSE reds are the Docker Hub outage

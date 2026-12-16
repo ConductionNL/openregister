@@ -1,0 +1,1 @@
+2026-12-16T22:14:30Z ag-7 finished: learniq has one open change (publish-and-sign-as-object-actions); its only open task 5.2 already sends the Deprecation header on both routes, and the route removal waits on the next learniq release (externally blocked). Remove this file when a new openspec change lands in learniq.
