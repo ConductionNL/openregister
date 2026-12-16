@@ -21753,3 +21753,4 @@ MERGE PLEASE shillinq#3974
 - 2026-12-16T06:49:16Z cov-pw-humaniq (pool ag-5) MERGE PLEASE humaniq#1578 humaniq#1579 humaniq#1580 (into feature/test-coverage; verified by jc-3; worker merge calls are refused by the auto-mode classifier)
 - 2026-12-16T06:48:53Z or-mod-builder-4 HALTED (wave5 builder 4 fired under 13 Dec halt: no WORKER=, no unpushed work, no leases held; routine trig_01RSzAUmzGmXPN7rjmYfbmP1 still fires hourly) [skip ci]
 - 2026-12-16T06:50:03Z cov-unit-5 HALTED (13 Dec halt, no WORKER=: routine trig_01J2UfjPUEF8FEtXbVPv9HGe still fires hourly at :49; no work started, no unpushed work, no leases held)
+- 2026-12-16T06:51:30Z coordinator (pool merge) MERGED humaniq#1578@f2ff1ccc humaniq#1580@4b16b9c0 humaniq#1579@{"messag 
