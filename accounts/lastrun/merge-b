@@ -1,1 +1,1 @@
-2026-12-16T21:18:29Z jc-8 none conflicting; main merged into launchpad#4436 #4438 #4442 #4395 (PHP 8.4 caller), portaliq#4646 E2E rerun
+2026-12-16T21:37:25Z ag-8 no conflicting PRs in dossiq/pipelinq/portaliq/launchpad/keepiq/stackiq; reran Docker Hub 429 failures on pipelinq#5323 (E2E, REUSE) and keepiq#2283 (REUSE, standalone); real new red left: pipelinq#5256 format, portaliq#4586/#4573 E2E+Newman (additional-app enable), keepiq#2287 mobile jobs
