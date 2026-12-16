@@ -48,3 +48,4 @@
 - 2026-12-16T21:03:44Z ConductionNL/.github quality.yml 'Resolve the diff base': drop the hotfix/* case from IS_PROMOTION (BRANCH-MODEL.md makes hotfix/* an urgent-fix route to main, not a promotion); today it diffs hotfix PRs against origin/beta so Hydra Gates judges the whole beta->main gap (versioniq#1135). Lanes meanwhile use feature/fix-* heads.
 - 2026-12-16T21:32:36Z DONE: live-a5 routine trig_016FUvMuXCSA2jgLYeZok2uf paused by its own halted run (answers the 07:32:33Z line 33 above).
 - 2026-12-16T22:02:03Z hydra-gates (ConductionNL/.github): gate-14 route-reachability should skip */Resources/template/* (buildiq's scaffold template for generated apps, already excluded from phpmd); it flags 5 methods on buildiq main that no app-side change can fix (main-green-buildiq 21:28:12Z).
+- 2026-12-16T23:04:46Z DONE: cov-pw-6 routine trig_0193rjuS1HFiaCthcCLNcZsE paused by its own halted run (answers the 15:04:23Z line 41 above).
