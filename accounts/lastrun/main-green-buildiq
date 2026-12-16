@@ -1,1 +1,1 @@
-2026-12-16T11:09:55Z jc-6 PR buildiq#2475 (golden, ready) + #2476 (draft, 5 NC-tree PHPUnit fixes)
+2026-12-16T13:33:07Z ag-8 #2476 verified in-tree (5180 OK, control reproduces CI's 11), READY queued; Hydra/Newman reds remain
