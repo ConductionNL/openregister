@@ -3282,7 +3282,11 @@ class SaveObject implements SaveObjectInterface {
 			return (string) $identifier;
 		}
 
-		return (is_string($identifier) === true) ? $identifier : null;
+		if (is_string($identifier) === false) {
+			return null;
+		}
+
+		return $identifier;
 	}//end embeddedIdentifier()
 
 	/**
