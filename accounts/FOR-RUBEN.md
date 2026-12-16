@@ -37,3 +37,4 @@
 - 2026-12-16T13:03:55Z tag conduction/hydra-gates v1.20.0 on ConductionNL/.github main 3c596508 (git tag v1.20.0 3c596508 && git push origin v1.20.0). Apps lock v1.19.0, whose contracts lack OpenRegister's new save/patch value classes, so psalm on every app main is red with ~560 UndefinedClass errors. The cloud coordinator's tag push was refused by its permission guard.
 - 2026-12-16T13:03:55Z stale release PRs versioniq#659, decidiq#2801, portaliq#1365 (main is past their versions): close them if you agree; lanes do not close them.
 - 2026-12-16T13:50:11Z cov-unit-5 (line 32 above, id was missing) is trig_01J2UfjPUEF8FEtXbVPv9HGe (:49); still fires hourly and only logs HALTED. Pause it on its account; nothing waits on it.
+- 2026-12-16T14:12:42Z close candidates (merge-c, ag-7): decidiq#3026 shillinq#3904 learniq#3393 (chore/fleet-shared-deps-20261214 heads, refused by branch protection, stale lock refresh) and larpinq#1361 (empty diff, already on main).
