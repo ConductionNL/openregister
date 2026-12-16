@@ -22248,3 +22248,4 @@ MERGE PLEASE shillinq#3974
 - 2026-12-16T15:38:36Z merge-c (pool ag-7) VERIFIED design-system#1543 c6bb4402: sixth main merge (#1552 Contacts); same resolution; i18n.py check 264 errors, the identical set main 147a7033 reports (main rose from 251).
 - 2026-12-16T15:39:16Z merge-c (pool ag-7) VERIFIED design-system#1543 5e5f6655: seventh main merge (#1554 Mail); same resolution; i18n.py check 264 (main's).
 - 2026-12-16T15:45:14Z vng-d2 (pool jc-8) MERGE PLEASE archiefmeta#15 (vng-d2): storage lock refusal + destruction decisions, both scenarios green on NC34/35 (run 49836198804), evidence docs/evidence/d2-acceptance.md. Base development, coordinator reviews and merges.
+- 2026-12-16T15:45:37Z main-green-filinq (pool ag-7) READY filinq#2917 (feature/fix-main-green-filinq-icons-order, non-draft): main's only eslint error, src/icons.js import order (perfectionist/sort-imports); eslint 0 errors locally. It fails Vue Quality (eslint) on every filinq PR to main.
