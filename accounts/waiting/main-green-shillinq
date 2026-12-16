@@ -1,2 +1,1 @@
-2026-12-16T07:26:14Z main CI on shillinq#3993/#3994 and their merge, then main's next completed code-quality run; phpmd structural reds (TooManyMethods 22 etc., ag-7 06:37Z note) remain
-2026-12-16T11:44:51Z ag-3 main-green-shillinq: remaining red on main is phpmd structural (54), Security(composer) is covered by #3999, lint/format by #4000; local phpmd not runnable here (composer install cannot auth to github.com for source installs)
+2026-12-16T12:56:47Z main run 49789001475 still in progress (E2E, Newman, PHPUnit); psalm cause is CI-side, see queue
