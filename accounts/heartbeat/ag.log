@@ -1001,3 +1001,6 @@
 2026-12-16T16:41:55Z ag-4 idle (remaining free lanes are waiting on merges or held by other workers)
 2026-12-16T16:48:17Z ag-5 start
 2026-12-16T17:06:46Z ag-5 end env-core-apps-conformance #3512 READY queued
+2026-12-16T16:54:47Z ag-6 start
+2026-12-16T17:02:11Z ag-7 start
+2026-12-16T17:03:48Z ag-7 end coordinator decided PHP 8.4 env red, reopened 5 php84 lanes
