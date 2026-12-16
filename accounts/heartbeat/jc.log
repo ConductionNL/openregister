@@ -340,3 +340,4 @@
 2026-12-16T09:31:51Z jc-2 start
 2026-12-16T09:35:32Z jc-7 end merge-b verified 5 after merging main in, 1 superseded closed, launchpad#4185 -> #4437
 2026-12-16T09:42:25Z jc-1 end cov-pw-pipelinq 4 thin e2e scenarios made real, merged to feature/test-coverage; Refresh button spinner/disabled gap noted
+2026-12-16T09:44:49Z jc-8 end main-green-stackiq 7 phpmd PRs stackiq#2790-#2796 (66->36 when merged)
