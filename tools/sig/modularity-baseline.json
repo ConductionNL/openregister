@@ -536,7 +536,6 @@
   "lib/Kernel/Contracts/Core/ObjectQuotaInterface.php",
   "lib/Kernel/Contracts/Core/ObjectQuotaRefusal.php",
   "lib/Kernel/Contracts/Core/ObjectReadAccessInterface.php",
-  "lib/Kernel/Contracts/Core/ObjectReaderFindInterface.php",
   "lib/Kernel/Contracts/Core/ObjectReaderInterface.php",
   "lib/Kernel/Contracts/Core/ObjectRenderingInterface.php",
   "lib/Kernel/Contracts/Core/ObjectSourceProviderInterface.php",
@@ -1301,7 +1300,7 @@
  "exposed_loc": {
   "Compliance": 650,
   "Configuration": 121,
-  "Core": 18445,
+  "Core": 18432,
   "Files": 266,
   "Integrations": 1957,
   "Kernel": 14004,
