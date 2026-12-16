@@ -267,3 +267,4 @@
 2026-12-16T04:29:47Z jc-2 start
 2026-12-16T04:31:08Z jc-2 idle: bands 1-20 verified exhausted (main-green-shillinq waits on queued main runs; or/ovf/integriq-n1 exhausted per lastrun); ENV-INSTALL ran ok, no coverage stack built this run
 2026-12-16T04:36:46Z jc-3 start
+2026-12-16T04:36:47Z jc-7 end perf-dossiq-n1 live create measured (slot = plain within noise), logged
