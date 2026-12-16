@@ -1,1 +1,1 @@
-2026-12-16T17:41:33Z jc-7 thematiq#3518 draft now has the board's brand column, card kicker, heading and the 390 origin (narrow origin pair); nextcloud-vue#3600 READY/MERGE PLEASE; open: reset link beside the password label, nc-vue pin bump after release, launchpad banner, workspace-demo pin
+2026-12-16T18:20:20Z jc-7 thematiq#3518 reset link beside the password label (15b8de4); launchpad#4448 draft welcome banner hex wave; nc-vue#3600 merged, waiting on its npm dev release for the pin bumps
