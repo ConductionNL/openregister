@@ -1386,6 +1386,13 @@ Kernel/Contracts/PartyRelationshipRecordsInterface.php,,Kernel,,,,,Kernel
 Kernel/Contracts/SchemaWriteRightsInterface.php,,Kernel,,,,,Kernel
 Kernel/Contracts/RegisterSchemaPairsInterface.php,38,Kernel,Kernel,Kernel/Contracts/RegisterSchemaPairsInterface.php,0,,Kernel
 Kernel/Contracts/AppSettingsInterface.php,42,Kernel,Kernel,Kernel/Contracts/AppSettingsInterface.php,0,,Kernel
+Kernel/Contracts/Settings/DeckDefaultsInterface.php,,Kernel,,,,,Kernel
+Kernel/Contracts/Settings/ObjectValidationRunInterface.php,,Kernel,,,,,Kernel
+Kernel/Contracts/Settings/SettingsCacheInterface.php,,Kernel,,,,,Kernel
+Kernel/Contracts/Settings/SettingsDocumentInterface.php,,Kernel,,,,,Kernel
+Kernel/Contracts/Settings/SettingsFormattingInterface.php,,Kernel,,,,,Kernel
+Kernel/Contracts/Settings/SettingsSectionReaderInterface.php,,Kernel,,,,,Kernel
+Kernel/Contracts/Settings/SettingsSectionWriterInterface.php,,Kernel,,,,,Kernel
 Kernel/Contracts/ContactMatcherInterface.php,11,Kernel,Kernel,Kernel/Contracts/ContactMatcherInterface.php,0,,Kernel
 Kernel/Contracts/EmbeddingGeneratorInterface.php,6,Kernel,Kernel,Kernel/Contracts/EmbeddingGeneratorInterface.php,0,,Kernel
 Kernel/Contracts/ExampleSetInstallerInterface.php,8,Kernel,Kernel,Kernel/Contracts/ExampleSetInstallerInterface.php,0,,Kernel
