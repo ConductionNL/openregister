@@ -769,3 +769,4 @@
 2026-12-16T08:39:49Z ag-8 end integriq-d1 nothing free; run end
 2026-12-16T08:40:47Z ag-4 start
 2026-12-16T08:41:36Z ag-4 end ovf-n1 nothing free
+2026-12-16T08:50:15Z ag-4 end cov-pw-pipelinq-3 stack built, request-list-filters unverifiable on sqlite, no PR
