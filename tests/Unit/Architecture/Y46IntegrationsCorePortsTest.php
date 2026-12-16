@@ -14,10 +14,14 @@ use OCA\OpenRegister\Controller\Support\EmailLinksControllerServices;
 use OCA\OpenRegister\Db\AuditTrailMapperInterface;
 use OCA\OpenRegister\Db\SchemaCatalogInterface;
 use OCA\OpenRegister\Kernel\Contracts\Core\ObjectPermissionCheckInterface;
+use OCA\OpenRegister\Kernel\Contracts\Core\ObjectSourceProviderInterface;
 use OCA\OpenRegister\Kernel\Contracts\Core\RegisterSchemaCatalogInterface;
 use OCA\OpenRegister\Kernel\Contracts\Core\ToolCallAuditInterface;
 use OCA\OpenRegister\Mcp\BuiltIn\SchemaDerivedToolServices;
 use OCA\OpenRegister\Service\Object\PermissionHandlerInterface;
+use OCA\OpenRegister\Service\ObjectSource\ObjectSourceProvider;
+use OCA\OpenRegister\Service\ObjectSource\ObjectSourceRegistry;
+use OCA\OpenRegister\Service\ObjectSource\OpenConnectorHttpProvider;
 use PHPUnit\Framework\TestCase;
 use ReflectionMethod;
 use ReflectionNamedType;
@@ -44,8 +48,15 @@ final class Y46IntegrationsCorePortsTest extends TestCase {
 		$this->assertTrue(is_subclass_of(PermissionHandlerInterface::class, ObjectPermissionCheckInterface::class));
 	}//end testTheEmailLinksControllerChecksTheUpdateRightThroughThePermissionPort()
 
-	private function parameterType(string $class, string $name): string {
-		foreach ((new ReflectionMethod($class, '__construct'))->getParameters() as $parameter) {
+	public function testTheOpenConnectorProviderImplementsOnlyTheKernelSourcePort(): void {
+		$this->assertTrue(is_subclass_of(OpenConnectorHttpProvider::class, ObjectSourceProviderInterface::class));
+		$this->assertFalse(is_subclass_of(OpenConnectorHttpProvider::class, ObjectSourceProvider::class));
+		$this->assertTrue(is_subclass_of(ObjectSourceProvider::class, ObjectSourceProviderInterface::class));
+		$this->assertSame(ObjectSourceProviderInterface::class, $this->parameterType(ObjectSourceRegistry::class, 'provider', 'addProvider'));
+	}//end testTheOpenConnectorProviderImplementsOnlyTheKernelSourcePort()
+
+	private function parameterType(string $class, string $name, string $method='__construct'): string {
+		foreach ((new ReflectionMethod($class, $method))->getParameters() as $parameter) {
 			if ($parameter->getName() === $name) {
 				$type = $parameter->getType();
 				$this->assertInstanceOf(ReflectionNamedType::class, $type);
@@ -53,6 +64,6 @@ final class Y46IntegrationsCorePortsTest extends TestCase {
 			}
 		}
 
-		$this->fail($class . ' has no constructor parameter $' . $name);
+		$this->fail($class . '::' . $method . ' has no parameter $' . $name);
 	}//end parameterType()
 }//end class
