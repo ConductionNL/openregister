@@ -294,6 +294,7 @@
 2026-12-16T05:45:34Z jc-8 end main-green-dossiq dossiq#10008 #10009 MERGE PLEASE
 2026-12-16T05:44:18Z jc-7 end thin-kernel-interfaces merged 16, 33 left
 2026-12-16T05:44:14Z jc-4 start
+2026-12-16T06:24:19Z jc-4 end cov-pw-openregister-3 6 scenarios covered, openregister#16361 #16362 #16363 merged into feature/test-coverage
 2026-12-16T05:45:58Z jc-8 end integriq-n1 nothing new
 2026-12-16T05:45:58Z jc-8 end ovf-n1 nothing new
 2026-12-16T05:46:28Z jc-7 end thin-kernel-interfaces 17 merged this run, 32 left
@@ -302,3 +303,4 @@
 2026-12-16T06:02:54Z jc-5 end cov-pw-openregister-2 no test added, zoeken-filteren UI exhausted
 2026-12-16T06:05:11+00:00 jc-7 start
 2026-12-16T06:12:04Z jc-8 start
+2026-12-16T06:29:48Z jc-6 end cov-pw-keepiq keepiq#2278 secret-requests e2e 239->250 covered, PR open

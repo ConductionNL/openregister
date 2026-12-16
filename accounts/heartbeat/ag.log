@@ -689,3 +689,12 @@
 2026-12-16T06:09:24Z ag-8 start
 2026-12-16T06:11:02Z ag-7 end merge-b verified 3 (conflicts cleared)
 2026-12-16T06:13:08Z ag-7 end merge-a verified integriq#4858-4862
+2026-12-16T06:16:00Z ag-7 end env-green-thematiq-quality waiting on main CI (format green locally)
+2026-12-16T06:18:55Z ag-8 end merge-a VERIFIED hermiq#2409-2414 or#16014 ncvue#3594
+2026-12-16T06:20:06Z ag-1 start
+2026-12-16T06:20:26Z ag-1 end or-n1 nothing to do (no input change since 05:42Z)
+2026-12-16T06:26:58Z ag-2 start
+2026-12-16T06:27:22Z ag-2 end integriq-d1 checked, nothing actionable
+2026-12-16T06:27:26Z ag-2 idle (fix/build lanes blocked or checked; coverage lanes need a fresh NC install, left to next worker)
+2026-12-16T06:28:18Z ag-8 end main-green-buildiq verified 4, fixed #2447 stub
+2026-12-16T06:28:32Z ag-8 start merge-c
