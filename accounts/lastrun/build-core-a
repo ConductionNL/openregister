@@ -1,1 +1,1 @@
-2026-12-16T17:25:57Z jc-5 build-core-a Files thematiq#3513 @841e421: picker box/title fixed, axe clean list/phone light+dark + picker, vitest 3696 pass, lint clean; open: dark ground (NC black vs board navy), Calendar blocked (tarball host refused by proxy); PR stays draft
+2026-12-16T17:28:02Z ag-2 build-core-a waiting: nothing buildable (Files PR awaits CI, Calendar blocked by proxy)

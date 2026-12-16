@@ -1013,3 +1013,5 @@
 2026-12-16T17:20:58Z ag-1 idle (remaining lanes re-checked within the hour, nothing free)
 2026-12-16T17:22:35Z ag-8 end main-green-humaniq E2E triage only
 2026-12-16T17:27:26Z ag-2 start
+2026-12-16T17:28:02Z ag-2 end build-core-a waiting on CI/proxy, no change
+2026-12-16T17:28:02Z ag-2 idle
