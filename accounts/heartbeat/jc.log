@@ -293,3 +293,4 @@
 2026-12-16T05:40:04Z jc-8 end modularity-builder-b4 Y46 slices 1-2 merged (#16343 #16356)
 2026-12-16T05:44:18Z jc-7 end thin-kernel-interfaces merged 16, 33 left
 2026-12-16T05:44:14Z jc-4 start
+2026-12-16T06:24:19Z jc-4 end cov-pw-openregister-3 6 scenarios covered, openregister#16361 #16362 #16363 merged into feature/test-coverage
