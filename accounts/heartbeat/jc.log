@@ -181,8 +181,13 @@
 2026-12-16T00:54:40Z jc-5 end main-green-larpinq no change, PRs awaiting merge
 2026-12-16T00:55:28Z jc-7 end env-sweep-portal-r1 PRs portaliq#4641 pipelinq#5305
 2026-12-16T00:57:43Z jc-6 start
+2026-12-16T01:25:29Z jc-6 end cov-newman-4 3 PRs merged to feature/test-coverage, 2 fixes (payment-run zero lines, bank-rule accept 500)
 2026-12-16T01:05:09Z jc-7 start
 2026-12-16T01:06:58Z jc-7 end coordinator 2 decisions + 1 new lane
 2026-12-16T01:11:55Z jc-8 start
 2026-12-16T01:16:41Z jc-8 end env-green-thematiq-quality thematiq#3489 MERGE PLEASE
 2026-12-16T01:13:20Z jc-7 end merge-a verified 2 (openregister#16259 #16187)
+2026-12-16T01:23:10Z jc-1 start
+2026-12-16T01:23:34Z jc-1 end main-green-thematiq no completed run to fix, runs pending
+2026-12-16T01:26:49Z jc-7 end main-green-keepiq keepiq#2276 phpmd fix
+2026-12-16T01:29:41Z jc-2 start

@@ -1,1 +1,1 @@
-2026-12-15T23:49:26Z cb-7 PR 16244 merged to feature/refactoring: UrlFileFetcher 30, RegisterQualifiedNames 30 -> 0 lines above McCabe 5 (FlowStepFailure::of left: 4 params, needs a parameter object first)
+2026-12-16T01:28:01Z ag-7 PR 16275 merged to feature/refactoring: RefusedRowNumbers::rowOf, PinnedStepOutput::itemsOf, TokenCeiling::refuses McCabe 10 -> <=6 (picker's baseline is stale vs feature/refactoring: scan units directly)

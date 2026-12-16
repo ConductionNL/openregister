@@ -1,1 +1,1 @@
-2026-12-15T22:43:37Z waiting on coordinator merge of decidiq#3042 #3048 #3034 #3049-#3052 #3054-#3057; then QuorumDeclarativeTest 2 failures (see ci-baseline/decidiq.md, cb-7 2026-12-15T22:43:37Z)
+2026-12-16T01:27:54Z decidiq PRs #3030 #3032-#3034 #3042-#3057 #3060 await coordinator merge; then dispatch main code-quality and check (phpmd + Newman budget still open, see ci-baseline/decidiq.md)
