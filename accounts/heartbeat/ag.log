@@ -822,3 +822,4 @@
 2026-12-16T10:38:43Z ag-8 end merge-b merged 0, no conflicts; dossiq#10016 first
 2026-12-16T10:41:39Z ag-4 start
 2026-12-16T10:46:27Z ag-4 end fix-symfony-cache-1216 15 PRs opened, 2 already open, lane finished
+2026-12-16T10:43:15Z ag-8 end merge-c decidiq#3036 main merged + lint fixed d7e0a943
