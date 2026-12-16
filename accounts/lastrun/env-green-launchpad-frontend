@@ -1,1 +1,1 @@
-2026-12-16T02:35:41Z cc-1 no new PR: #4417 still open and already fixes the only frontend red; waiting on its merge
+2026-12-16T04:43:31Z ag-8 #4417 merged; on main 589b59f locally: prettier --check clean, npm run lint 0 errors (16 warnings), vitest 602 files / 5602 tests pass; Newman/Playwright wait on a completed main run
