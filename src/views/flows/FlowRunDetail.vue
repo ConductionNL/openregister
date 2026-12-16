@@ -686,7 +686,7 @@ export default {
 		subjects() {
 			const rows = []
 			const seen = new Set()
-			const add = (key, uuid, register, schema) => {
+			const add = (key, { uuid, register, schema }) => {
 				if (!uuid || seen.has(uuid)) {
 					return
 				}
@@ -697,14 +697,13 @@ export default {
 					where: register && schema ? `${register} › ${schema}` : key,
 				})
 			}
-			add(
-				'subject',
-				this.run?.subjectUuid,
-				this.run?.subjectRegister,
-				this.run?.subjectSchema,
-			)
+			add('subject', {
+				uuid: this.run?.subjectUuid,
+				register: this.run?.subjectRegister,
+				schema: this.run?.subjectSchema,
+			})
 			for (const [role, subject] of Object.entries(this.run?.subjects || {})) {
-				add(role, subject?.uuid, subject?.register, subject?.schema)
+				add(role, subject || {})
 			}
 			return rows
 		},

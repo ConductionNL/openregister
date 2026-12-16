@@ -132,23 +132,31 @@ exports[`JoinOrganisation option loading (golden) loads and searches organisatio
 [
   [
     "",
-    20,
-    0,
+    {
+      "limit": 20,
+      "offset": 0,
+    },
   ],
   [
     "tw",
-    20,
-    0,
+    {
+      "limit": 20,
+      "offset": 0,
+    },
   ],
   [
     "two",
-    20,
-    0,
+    {
+      "limit": 20,
+      "offset": 0,
+    },
   ],
   [
     "",
-    20,
-    0,
+    {
+      "limit": 20,
+      "offset": 0,
+    },
   ],
 ]
 `;
