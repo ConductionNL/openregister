@@ -21458,3 +21458,4 @@ MERGE PLEASE shillinq#3974
 - 2026-12-16T00:58:06Z or-unit-unit-lane-u03-complexity complexity: PR 16265 merged to feature/refactoring, MagicMapper::loadTableColumnCache 46 lines / McCabe 10 -> 12 / 3 (php complexity>5 2.94% -> 2.93%)
 - 2026-12-16T01:00:36Z or-unit-unit-lane-u01-size-service size-service: PR 16267 merged to feature/refactoring, ArchivalDestructionOverview::rows 30 -> 11, ArchivalOverviewService::overview 28 -> 9 (php size>15 10.97% -> 10.96%)
 - 2026-12-16T01:02:26Z or-unit-unit-lane-u08-size-other size-other: PR 16269 merged to feature/refactoring, ExpirySweepCommand::execute 30 -> 12 (php size>15 10.96% -> 10.95%)
+- 2026-12-16T01:03:52Z or-unit-unit-lane-u06-size-service size-service: PR 16270 merged to feature/refactoring, ActivityFeedService::auditRows 30 -> 10 (php size>15 10.95% -> 10.94%)
