@@ -22453,3 +22453,4 @@ MERGE PLEASE shillinq#3974
 - 2026-12-16T20:32:21Z port-stale-or-prs (pool ag-7) correction to 20:32:10Z: #14064 is not open work, ag-8 ported it as openregister#16381 (READY 19:50:06Z).
 - 2026-12-16T20:32:34Z live-a5 HALTED (13 Dec halt, no WORKER=: no work started, no unpushed work, no leases held; routine trig_016FUvMuXCSA2jgLYeZok2uf, already listed in FOR-RUBEN.md 07:32Z)
 - 2026-12-16T20:34:34Z ovf-a5 HALTED (13 Dec halt, no WORKER=; no leases held, nothing unpushed)
+- 2026-12-16T20:36:58Z or-mod-builder-3 HALTED (13 Dec halt in wave5/BUILDER.md, no WORKER=: no package picked, no leases held, nothing unpushed; routine trig_016umqamqkfC537m6TgZ6jaU still fires hourly) [skip ci]
