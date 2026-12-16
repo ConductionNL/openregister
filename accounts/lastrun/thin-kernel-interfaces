@@ -1,1 +1,1 @@
-2026-12-16T00:53:58Z cb-7 merged #16251 #16256 #16263 into feature/refactoring (ObjectTables, ObjectGrants, SchemaEvolution split); next AuditRecorder, Translation/Configuration mappers, SchemaTeardown
+2026-12-16T02:05:05Z cb-8 merged #16302 MigrationPackServiceInterface 25->14 (after #16285-#16301 this run, 11 in all); 72 files above 15 left incl. constant-only DescriptorConfigIds/SyncRecordStatus/ThrottledSurfaces/MagicMapperInterface (skipped); next CasePlanService, BulkJobService, AccessLinkService, ObjectRelationService

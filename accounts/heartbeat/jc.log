@@ -200,8 +200,12 @@
 2026-12-16T01:38:35Z jc-7 end modularity-builder-b4 Y33 1/n merged #16283
 2026-12-16T01:42:25Z jc-7 end modularity-builder-b2 Y35 1/n merged #16287
 2026-12-16T01:43:50Z jc-4 start
+2026-12-16T01:54:44Z jc-4 end cov-pw-pipelinq-2 no change, filters spec red locally, see app-lanes/log/cov-pw-pipelinq-2.md
 2026-12-16T01:46:25Z jc-7 end modularity-builder-b1 Y37 1/n merged #16291
 2026-12-16T01:54:18Z jc-8 end main-green-learniq learniq#3459 MERGE PLEASE
 2026-12-16T01:50:00Z jc-7 end modularity-builder-b6 Y42 1/n merged #16294
 2026-12-16T01:54:15Z jc-5 start
-2026-12-16T02:06:40Z jc-5 end main-green-filinq filinq#2906 qpdf decrypt refactor, notes in ci-baseline/filinq.md
+2026-12-16T01:54:47Z jc-8 run end (4 lanes: thematiq#3489, openregister#16281, VERIFIED openregister#16276, learniq#3459)
+2026-12-16T01:57:34Z jc-6 start
+2026-12-16T02:06:09Z jc-6 end cov-newman-1 larpinq saturated, no PR; openregister/decidiq left
+2026-12-16T02:05:03Z jc-7 start
