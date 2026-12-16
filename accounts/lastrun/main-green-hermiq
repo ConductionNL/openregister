@@ -1,1 +1,1 @@
-2026-12-16T15:01:24Z jc-4 pushed PHPUnit fixes onto hermiq#2443
+2026-12-16T18:15:28Z ag-8 3 of 22 PHPUnit failures fixed on hermiq#2443 (info.xml parsing, APCu mock); 19 left, listed in queue
