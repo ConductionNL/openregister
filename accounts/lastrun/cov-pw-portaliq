@@ -1,1 +1,1 @@
-2026-12-15T23:48:25Z ag-3 2 scenarios in portaliq#4632 (merge refused by auto mode, MERGE PLEASE)
+2026-12-16T00:01:40Z jc-2 portaliq#4633 merged into feature/test-coverage: site-chrome::a-designed-footer + an-existing-footer (site-footer-column-order.spec.ts, both red when the column order in FooterColumns is swapped). gate-19 portaliq uncovered 1451 -> 1449
