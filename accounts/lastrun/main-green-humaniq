@@ -1,1 +1,1 @@
-2026-12-16T12:00:54Z ag-6 no code change: main run 49751849606 only E2E red (13 fails: 6 ADR-124 perf budgets, CAO/BHV seeded rows absent although ci-seed reports 110 schemas ok, dialog-shell focus, roster, leave-buy-sell, mobile leave, time-entry); fix needs a built OR+humaniq stack (NC34 installed via ENV-INSTALL ok); humaniq#1584 open for mobile leave
+2026-12-16T14:19:59Z ag-7 humaniq#1587 READY (widget-keys probe cap, 2 Newman budget exceptions)
