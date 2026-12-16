@@ -494,3 +494,4 @@
 2026-12-16T18:39:42Z jc-7 end main-green-portaliq portaliq#4651 gate-119 rename + gate-60 icon; lease was taken over by jc-2 mid-run (left in place)
 2026-12-16T18:40:37Z jc-7 end merge-b nothing conflicting
 2026-12-16T18:42:19Z jc-8 end thematiq-css-consolidation #3509 measured, still draft
+2026-12-16T18:42:19Z jc-7 end LOGIN-HEXWAVE pins dev.139; thematiq#3518 READY; launchpad#4448 draft needs board proof
