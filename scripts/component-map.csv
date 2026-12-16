@@ -4442,6 +4442,10 @@ Service/FieldDecryptionScope.php,,Service,,,,,Core
 Service/FieldEncryptionHandlerInterface.php,,Service,,,,,Core
 Service/FileFolderServiceInterface.php,,Service,,,,,Files
 Service/FileHandlerSupportInterface.php,,Service,,,,,Files
+Service/FileHandlerContextInterface.php,,Service,,,,,Files
+Service/FileHandlerPublicationInterface.php,,Service,,,,,Files
+Service/FileShareLinksInterface.php,,Service,,,,,Files
+Service/FileTaggingInterface.php,,Service,,,,,Files
 Service/FileReaderInterface.php,,Service,,,,,Files
 Service/FileServiceInterface.php,,Service,,,,,Files
 Service/FileAnonymizationInterface.php,,Service,,,,,Files
