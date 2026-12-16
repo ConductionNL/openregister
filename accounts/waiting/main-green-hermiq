@@ -1,1 +1,1 @@
-2026-12-16T12:41:23Z waits on merge of hermiq#2443 (phpstan/psalm/gate-58) and #2440 (symfony/cache); left: phpmd debt, gate-7, openai-php/client advisory, 12 PHPUnit errors, Newman budgets
+2026-12-16T15:01:24Z waits on hermiq#2443 CI (now also carries the PHPUnit fixes) and merge; left: openai-php audit ignore (Ruben), gate-7 product decision, phpmd structural, Playwright, 3 unread PHPUnit failures
