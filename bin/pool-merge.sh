@@ -41,12 +41,14 @@ check() { ref=$1; log=$2; max=$3
 export -f check
 src | xargs -P 8 -I{} bash -c 'check "$@"' _ {} $log $max
 m=$(grep -c ^MERGED $log); s=$(grep -c ^skip $log)
-if [ "$m" -gt 0 ]; then
-  echo "- $(date -u +%Y-%m-%dT%H:%M:%SZ) coordinator (pool merge) MERGED $(grep ^MERGED $log | awk '{printf "%s@%s ", $2, $3}')" >> COORDINATOR-QUEUE.md
-  git add COORDINATOR-QUEUE.md && git commit -qm "chore(state): pool merge round
-
-"
-  for i in $(seq 1 60); do git fetch -q origin sig-pipeline/state; git merge -q --no-edit FETCH_HEAD >/dev/null 2>&1 || { sed -i '/^<<<<<<< /d;/^=======$/d;/^>>>>>>> /d' COORDINATOR-QUEUE.md; git add -A; git commit -qm "Merge sig-pipeline/state"; }; git push -q origin HEAD:sig-pipeline/state 2>/dev/null && break; done
+# The hold list the red-pr lanes work from: every PR held for new red or a conflict, with the reason.
+{ echo "# PRs the pool merge held at $(date -u +%Y-%m-%dT%H:%M:%SZ): <repo>#<n> <reason>. Rewritten every run; red-pr lanes fix these."
+  grep -E "^skip .* (failing checks: new red|not mergeable \(CONFLICTING\))" $log | sed -E 's/^skip //; s/failing checks: //' | sort; } > accounts/merge-holds.txt
+[ "$m" -gt 0 ] && echo "- $(date -u +%Y-%m-%dT%H:%M:%SZ) coordinator (pool merge) MERGED $(grep ^MERGED $log | awk '{printf "%s@%s ", $2, $3}')" >> COORDINATOR-QUEUE.md
+git add COORDINATOR-QUEUE.md accounts/merge-holds.txt
+if ! git diff --cached --quiet; then
+  git commit -qm "chore(state): pool merge round (merged $m)"
+  for i in $(seq 1 60); do git fetch -q origin sig-pipeline/state; git merge -q --no-edit FETCH_HEAD >/dev/null 2>&1 || { sed -i '/^<<<<<<< /d;/^=======$/d;/^>>>>>>> /d' COORDINATOR-QUEUE.md; git checkout -q --ours accounts/merge-holds.txt 2>/dev/null; git add -A; git commit -qm "Merge sig-pipeline/state"; }; git push -q origin HEAD:sig-pipeline/state 2>/dev/null && break; done
 fi
 echo "merged $m, skipped $s"; grep ^skip $log | cut -d' ' -f3- | sort | uniq -c | sort -rn | head -5
 [ -n "${POOL_MERGE_LOG:-}" ] && cp $log "$POOL_MERGE_LOG"; rm -f $log
