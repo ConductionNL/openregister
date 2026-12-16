@@ -13,7 +13,7 @@ Reset = weekly usage reset, Europe/Amsterdam. Which account is which short id is
 | rc | worker | Thu 22:00 |  | OUT until Thu 17 Dec 22:00, setup timer 22:05 |
 | cx | worker | Sat 04:00 | env_01WK6ZPKD9iWuGcFBHgpKmeN | OUT since 2026-12-14T04:15:28Z (budget-stop, week at the 95% cap), back Sat 19 Dec 04:00 |
 | rn | worker | Sat 10:00 | env_015GVpFusEhMrUFoCFYmFFV7 | OUT until Sat 19 Dec 10:00, setup timer 10:05 |
-| cb | worker | Sun 20:00 | env_01UJ7URiLvaWidXMWnqqSWK9 | active |
+| cb | worker | Sun 20:00 | env_01UJ7URiLvaWidXMWnqqSWK9 | OUT since 2026-12-16T03:59:57Z (budget-stop, week at 96%), back Sun 20 Dec 20:00 |
 | cc | worker | Sun 15:00 | env_019faZooBidcDpxZqvg8eYGn | active |
 
 The laptop runs the setup of each worker headless after its reset (systemd user timers `worker-setup-<short>.timer`, script ~/.local/bin/worker-setup.sh, logs ~/.local/state/worker-setup/).

@@ -246,4 +246,5 @@
 2026-12-16T03:54:17Z jc-5 start
 2026-12-16T03:57:21Z jc-6 start
 2026-12-16T03:57:50Z jc-6 end or-n1 nothing free
-2026-12-16T04:06:42Z jc-6 end cov-newman-4 shillinq newman-34 merged
+2026-12-16T04:00:39Z jc-4 idle (or-n1 nothing free, waiting files fresh, lost cov-newman-6 lease race to ag-5, state fetches took 15 min; env installed)
+2026-12-16T04:04:27Z jc-7 start
