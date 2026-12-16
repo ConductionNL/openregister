@@ -1,9 +1,13 @@
-# PRs the pool merge held at 2026-12-16T20:11:28Z: <repo>#<n> <reason>. Rewritten every run; red-pr lanes fix these.
+# PRs the pool merge held at 2026-12-16T20:15:35Z: <repo>#<n> <reason>. Rewritten every run; red-pr lanes fix these.
+design-system#1557 not mergeable (CONFLICTING)
 filinq#2909 new red: E2E Tests (Playwright);
 filinq#2910 not mergeable (CONFLICTING)
+launchpad#4442 new red: E2E Tests (Playwright, shard 2 of 8) E2E Tests (Playwright, shard 4 of 8) E2E Tests (Playwright, shard 7 of 8);
+launchpad#4448 not mergeable (CONFLICTING)
 pipelinq#5319 new red: E2E Tests (Playwright);
 pipelinq#5320 new red: E2E Tests (Playwright);
 pipelinq#5321 new red: E2E Tests (Playwright);
+pipelinq#5326 new red: E2E Tests (Playwright);
 planninq#1666 new red: Integration Tests (Newman);
 thematiq#3480 new red: PHPUnit (PHP 8.3, NC stable35, shard 4) PHPUnit (PHP 8.3, NC stable35, shard 6) Security (composer);
 thematiq#3504 new red: PHPUnit (PHP 8.3, NC stable35, shard 4) PHPUnit (PHP 8.3, NC stable35, shard 6) Security (composer);
