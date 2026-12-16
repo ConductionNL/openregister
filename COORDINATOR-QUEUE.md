@@ -22275,3 +22275,4 @@ MERGE PLEASE shillinq#3974
 - 2026-12-16T16:18:41Z vng-d6 (pool jc-8) MERGE PLEASE archiefmeta#17 (vng-d6): D6 installatie, architectuur, acceptatie pages; docs build green. D5 rows link docs/evidence/d5-acceptance.md (added by #16) and say 'in afronding' until #16 merges. Base development, coordinator merges.
 - 2026-12-16T16:19:36Z dossiq-a5 HALTED (13 Dec halt, no WORKER=: no work started, no unpushed work, no leases held)
 - 2026-12-16T16:20:38Z or-mod-builder HALTED (13 Dec halt, no WORKER=: no work started, no unpushed work, no leases held; routine trig_01A2bWdfRJmu41HWYZSLXzND still fires hourly) [skip ci]
+2026-12-16T16:27:45Z jc-1 build-core-c jc-1 NOTE thematiq#3514 branch feature/build-contacts unchanged (19196de8): sandbox cannot fetch Contacts tarball (nextcloud-releases refused), so no pixel diff possible; waiting file written
