@@ -24,7 +24,7 @@ namespace OCA\OpenRegister\Service\Export;
 
 use OCA\OpenRegister\Db\RegisterMapperInterface;
 use OCA\OpenRegister\Kernel\Contracts\ObjectOperationsInterface;
-use OCA\OpenRegister\Service\Object\CacheHandlerInterface;
+use OCA\OpenRegister\Kernel\Contracts\ObjectNameCacheInterface;
 
 /**
  * The register mapper, the object service and the name cache of an export.
@@ -38,12 +38,12 @@ final class ExportServiceReaders {
 	 *
 	 * @param RegisterMapperInterface   $registerMapper The register mapper.
 	 * @param ObjectOperationsInterface $objectService  The object service.
-	 * @param CacheHandlerInterface     $cacheHandler   The cache handler for name resolution.
+	 * @param ObjectNameCacheInterface  $cacheHandler   The cache handler for name resolution.
 	 */
 	public function __construct(
 		public readonly RegisterMapperInterface $registerMapper,
 		public readonly ObjectOperationsInterface $objectService,
-		public readonly CacheHandlerInterface $cacheHandler,
+		public readonly ObjectNameCacheInterface $cacheHandler,
 	) {
 	}//end __construct()
 }//end class
