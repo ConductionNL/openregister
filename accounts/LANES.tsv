@@ -320,3 +320,6 @@ build-core-c	0	app-lanes/prompts/build-core-c.md	LANE=build-core-c	any
 coupling-hub-classes	25	app-lanes/prompts/coupling-hub-classes.md	LANE=coupling-hub-classes	opus
 interfacing-fit	25	app-lanes/prompts/interfacing-fit.md	LANE=interfacing-fit	opus
 perf-ncvue-dashboard-cond	30	app-lanes/prompts/perf-ncvue-dashboard-cond.md	LANE=perf-ncvue-dashboard-cond	opus
+or-dep-rules-green-1216	10	app-lanes/prompts/or-dep-rules-green-1216.md	LANE=or-dep-rules-green-1216	opus
+build-zeeland-set	10	app-lanes/prompts/build-zeeland-set.md	LANE=build-zeeland-set	any
+motion-engine	10	app-lanes/prompts/motion-engine.md	LANE=motion-engine	any
