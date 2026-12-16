@@ -1673,3 +1673,5 @@
 2026-12-16T03:02:47Z cc-5 start
 2026-12-16T03:03:58Z cc-5 end env-sweep-portal-r1 already merged (portaliq#4641, pipelinq#5305), marked done
 2026-12-16T03:04:48Z cc-5 end main-green-integriq waiting on open fix PRs #4857-4862, no new work
+2026-12-16T03:04:59Z cc-8 end ci-consolidate .github#1067 still open, waiting refreshed
+2026-12-16T03:04:59Z cc-8 end-of-run: env-portal-pages-r3 portaliq#4643 MERGE PLEASE (all documents table); coordinator taken by ag-7; ci-consolidate still waits on Ruben; note: incremental fetch of the state branch hangs from this sandbox, fresh depth-1 clones work
