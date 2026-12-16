@@ -2416,66 +2416,18 @@ class MagicMapper extends AbstractObjectMapper implements MagicMapperInterface, 
 	 * @spec openspec/changes/archive/2026-12-10-a-search-reads-only-its-page-in-full/tasks.md#task-1.2
 	 */
 	private function runUnionBatch(MagicUnionBatch $batch): array {
-		$query               = $batch->query;
-		$registerSchemaPairs = $batch->registerSchemaPairs;
-		$textColumns         = $batch->textColumns;
-		$withTotal           = $batch->withTotal;
-		$qb = $this->db->getQueryBuilder();
-		$parts = [];
-
 		// Collect superset of all property columns across all schemas for UNION compatibility.
 		// Each SELECT must include the same columns; schemas that lack a column get NULL AS alias.
-		$allPropertyColumns = $this->unionPropertyColumns(registerSchemaPairs: $registerSchemaPairs);
+		$allPropertyColumns = $this->unionPropertyColumns(registerSchemaPairs: $batch->registerSchemaPairs);
 
-		// The batch orders on what it projects: a column of another batch is null in all of its rows.
-		$orderQuery = (new MagicUnionOrder(isPostgres: false))->orderable(query: $query, columns: ($allPropertyColumns ?? []));
-
-		// Picking the page needs only what it is ordered on; unionPageInFull() reads the page's rows in full.
-		$projectedColumns = null;
-		if ($batch->pageKeysOnly === true && $allPropertyColumns !== null) {
-			$projectedColumns = $this->unionOrderColumns(query: $orderQuery, textColumns: $textColumns, columns: $allPropertyColumns);
-		}
-
-		foreach ($registerSchemaPairs as $pair) {
-			$tableName = $this->unionTableForPair(pair: $pair);
-			if ($tableName === null) {
-				continue;
-			}
-
-			// Build SELECT for this table with schema/register metadata and property columns.
-			$arm = new MagicUnionArm(tableName: $tableName, query: $query, schema: $pair['schema'], register: $pair['register']);
-			$arm->allPropertyColumns = ($allPropertyColumns ?? []);
-			$arm->metadataOnly = ($allPropertyColumns === null);
-			$arm->projectedColumns = $projectedColumns;
-			$parts[] = $this->buildUnionSelectPart(arm: $arm);
-		}
-
+		$parts = $this->unionBatchArms(batch: $batch, columns: $allPropertyColumns);
 		if (empty($parts) === true) {
 			return [];
 		}
-		// The arms are read as one derived table. PostgreSQL accepts only
-		// output column names in the ORDER BY of a bare UNION, and the order
-		// keys are expressions (LOWER(CAST(...)) for a case-insensitive sort),
-		// so a bare UNION failed there with SQLSTATE 0A000. Asked for its
-		// total, the statement also counts every row the arms match before
-		// LIMIT/OFFSET, in a window on the very WHERE the page is read with.
-		$total = '';
-		if ($withTotal === true) {
-			$total = ', COUNT(*) OVER () AS '.self::UNION_TOTAL_COLUMN;
-		}
 
-		$unionSql = 'SELECT unioned.*'.$total.' FROM ('.implode(' UNION ALL ', $parts).') unioned';
-
-		$unionSql .= $this->unionOrderByClause(query: $orderQuery, textColumns: $textColumns)
-			. $this->unionPage(query: $query)->limitClause();
-
-		// Execute the combined query.
-		$stmt = $qb->getConnection()->prepare($unionSql);
-		$stmt->execute();
-		$rows = $stmt->fetchAll();
-		if ($withTotal === true) {
-			$rows = $this->takeUnionRowTotal(rows: $rows, page: $this->unionPage(query: $query));
-		}
+		$unionSql = $this->unionBatchSelect(batch: $batch, parts: $parts)
+			. $this->unionBatchOrderAndPage(batch: $batch, columns: $allPropertyColumns);
+		$rows     = $this->executeUnionBatch(batch: $batch, unionSql: $unionSql);
 
 		$this->logger->debug(
 			message: '[MagicMapper] Union batch completed',
@@ -2489,6 +2441,121 @@ class MagicMapper extends AbstractObjectMapper implements MagicMapperInterface, 
 
 		return $rows;
 	}//end runUnionBatch()
+
+	/**
+	 * The SELECT of every register+schema pair of a batch that has a table, with metadata and property columns.
+	 *
+	 * @param MagicUnionBatch $batch   The batch.
+	 * @param array|null      $columns The superset of property columns, or null to read metadata only.
+	 *
+	 * @return array<int, string> One SQL arm per readable pair.
+	 */
+	private function unionBatchArms(MagicUnionBatch $batch, ?array $columns): array {
+		$projectedColumns = $this->unionBatchProjectedColumns(batch: $batch, columns: $columns);
+		$parts            = [];
+		foreach ($batch->registerSchemaPairs as $pair) {
+			$tableName = $this->unionTableForPair(pair: $pair);
+			if ($tableName === null) {
+				continue;
+			}
+
+			$arm = new MagicUnionArm(tableName: $tableName, query: $batch->query, schema: $pair['schema'], register: $pair['register']);
+			$arm->allPropertyColumns = ($columns ?? []);
+			$arm->metadataOnly       = ($columns === null);
+			$arm->projectedColumns   = $projectedColumns;
+			$parts[] = $this->buildUnionSelectPart(arm: $arm);
+		}
+
+		return $parts;
+	}//end unionBatchArms()
+
+	/**
+	 * The batch's query with only the orderings on columns it projects: a column of another batch is null in all of its rows.
+	 *
+	 * @param MagicUnionBatch $batch   The batch.
+	 * @param array|null      $columns The superset of property columns.
+	 *
+	 * @return array
+	 */
+	private function unionBatchOrderQuery(MagicUnionBatch $batch, ?array $columns): array {
+		return (new MagicUnionOrder(isPostgres: false))->orderable(query: $batch->query, columns: ($columns ?? []));
+	}//end unionBatchOrderQuery()
+
+	/**
+	 * The columns a page-keys-only batch projects (what it is ordered on), or null to project every column.
+	 *
+	 * Picking the page needs only what it is ordered on; unionPageInFull() reads the page's rows in full.
+	 *
+	 * @param MagicUnionBatch $batch   The batch.
+	 * @param array|null      $columns The superset of property columns.
+	 *
+	 * @return array|null
+	 */
+	private function unionBatchProjectedColumns(MagicUnionBatch $batch, ?array $columns): ?array {
+		if ($batch->pageKeysOnly !== true || $columns === null) {
+			return null;
+		}
+
+		$orderQuery = $this->unionBatchOrderQuery(batch: $batch, columns: $columns);
+		return $this->unionOrderColumns(query: $orderQuery, textColumns: $batch->textColumns, columns: $columns);
+	}//end unionBatchProjectedColumns()
+
+	/**
+	 * The outer SELECT that reads the arms as one derived table, with the pre-paging total when asked for.
+	 *
+	 * PostgreSQL accepts only output column names in the ORDER BY of a bare
+	 * UNION, and the order keys are expressions (LOWER(CAST(...)) for a
+	 * case-insensitive sort), so a bare UNION failed there with SQLSTATE
+	 * 0A000. Asked for its total, the statement also counts every row the
+	 * arms match before LIMIT/OFFSET, in a window on the very WHERE the page
+	 * is read with.
+	 *
+	 * @param MagicUnionBatch    $batch The batch.
+	 * @param array<int, string> $parts The arms.
+	 *
+	 * @return string
+	 */
+	private function unionBatchSelect(MagicUnionBatch $batch, array $parts): string {
+		$total = '';
+		if ($batch->withTotal === true) {
+			$total = ', COUNT(*) OVER () AS '.self::UNION_TOTAL_COLUMN;
+		}
+
+		return 'SELECT unioned.*'.$total.' FROM ('.implode(' UNION ALL ', $parts).') unioned';
+	}//end unionBatchSelect()
+
+	/**
+	 * The ORDER BY and LIMIT/OFFSET of a batch.
+	 *
+	 * @param MagicUnionBatch $batch   The batch.
+	 * @param array|null      $columns The superset of property columns.
+	 *
+	 * @return string
+	 */
+	private function unionBatchOrderAndPage(MagicUnionBatch $batch, ?array $columns): string {
+		$orderQuery = $this->unionBatchOrderQuery(batch: $batch, columns: $columns);
+		return $this->unionOrderByClause(query: $orderQuery, textColumns: $batch->textColumns)
+			. $this->unionPage(query: $batch->query)->limitClause();
+	}//end unionBatchOrderAndPage()
+
+	/**
+	 * Run a batch's union statement; with the total asked for, the total column is taken off the rows.
+	 *
+	 * @param MagicUnionBatch $batch    The batch.
+	 * @param string          $unionSql The full statement.
+	 *
+	 * @return array Raw result rows.
+	 */
+	private function executeUnionBatch(MagicUnionBatch $batch, string $unionSql): array {
+		$stmt = $this->db->getQueryBuilder()->getConnection()->prepare($unionSql);
+		$stmt->execute();
+		$rows = $stmt->fetchAll();
+		if ($batch->withTotal === true) {
+			$rows = $this->takeUnionRowTotal(rows: $rows, page: $this->unionPage(query: $batch->query));
+		}
+
+		return $rows;
+	}//end executeUnionBatch()
 
 	/**
 	 * Record the window total a single-statement UNION carried and drop it from its rows.
@@ -5796,76 +5863,105 @@ class MagicMapper extends AbstractObjectMapper implements MagicMapperInterface, 
 	 * @spec openspec/specs/magic-table-reads/spec.md
 	 */
 	public function findByUuidsIn(RegisterSchema $table, UuidBatchLookup $lookup): array {
-		$register       = $table->register;
-		$schema         = $table->schema;
-		$uuids          = $lookup->uuids;
-		$includeDeleted = $lookup->includeDeleted;
-
-		if (empty($uuids) === true) {
+		if (empty($lookup->uuids) === true
+			|| $this->tableExistsForRegisterSchema(register: $table->register, schema: $table->schema) === false
+		) {
 			return [];
 		}
-
-		if ($this->tableExistsForRegisterSchema(register: $register, schema: $schema) === false) {
-			return [];
-		}
-
-		$tableName = $this->getTableNameForRegisterSchema(register: $register, schema: $schema);
-		$uuidCol = self::METADATA_PREFIX . 'uuid';
-
-		$found = [];
 
 		// Chunked so the parameter list cannot outgrow what the driver accepts;
 		// a bulk save chunk can carry tens of thousands of rows.
-		foreach (array_chunk(array_values(array_unique($uuids)), 1000) as $chunk) {
-			$qb = $this->db->getQueryBuilder();
-			$qb->select('*')
-				->from($tableName)
-				->where(
-					$qb->expr()->in(
-						$uuidCol,
-						$qb->createNamedParameter($chunk, IQueryBuilder::PARAM_STR_ARRAY)
-					)
-				);
-
-			if ($includeDeleted === false) {
-				$qb->andWhere($qb->expr()->isNull(self::METADATA_PREFIX . 'deleted'));
-			}
-
-			try {
-				$result = $qb->executeQuery();
-				while (($row = $result->fetch()) !== false) {
-					$entity = $this->convertRowToObjectEntity(row: $row, _register: $register, _schema: $schema);
-					if ($entity === null) {
-						continue;
-					}
-
-					$entity->setSource('orm');
-					$found[(string)$entity->getUuid()] = $entity;
-				}
-
-				$result->closeCursor();
-			} catch (Exception $e) {
-				// An unreadable probe must not be reported as "none of these
-				// exist" — that would classify every row as a create and, on a
-				// re-run, write duplicates. Let the caller fall back to its
-				// per-row lookup instead.
-				$this->logger->error(
-					message: '[MagicMapper] Bulk uuid existence probe failed',
-					context: [
-						'file' => __FILE__,
-						'line' => __LINE__,
-						'tableName' => $tableName,
-						'uuids' => count($chunk),
-						'error' => $e->getMessage(),
-					]
-				);
-
-				throw $e;
-			}//end try
-		}//end foreach
+		$found = [];
+		foreach (array_chunk(array_values(array_unique($lookup->uuids)), 1000) as $chunk) {
+			$chunkLookup = new UuidBatchLookup(uuids: $chunk, includeDeleted: $lookup->includeDeleted);
+			$found       = array_replace($found, $this->findUuidChunkIn(table: $table, lookup: $chunkLookup));
+		}
 
 		return $found;
 	}//end findByUuidsIn()
+
+	/**
+	 * The entities of one uuid chunk in a register+schema table, keyed by uuid.
+	 *
+	 * An unreadable probe must not be reported as "none of these exist": that
+	 * would classify every row as a create and, on a re-run, write duplicates.
+	 * The failure is logged and rethrown so the caller falls back to its
+	 * per-row lookup instead.
+	 *
+	 * @param RegisterSchema  $table  The register and schema whose table to use.
+	 * @param UuidBatchLookup $lookup At most 1000 distinct uuids and whether soft-deleted rows count.
+	 *
+	 * @return array<string, ObjectEntity>
+	 *
+	 * @throws Exception When the probe query fails.
+	 */
+	private function findUuidChunkIn(RegisterSchema $table, UuidBatchLookup $lookup): array {
+		$tableName = $this->getTableNameForRegisterSchema(register: $table->register, schema: $table->schema);
+		try {
+			return $this->entitiesByUuid(table: $table, result: $this->uuidChunkQuery(tableName: $tableName, lookup: $lookup)->executeQuery());
+		} catch (Exception $e) {
+			$this->logger->error(
+				message: '[MagicMapper] Bulk uuid existence probe failed',
+				context: [
+					'file' => __FILE__,
+					'line' => __LINE__,
+					'tableName' => $tableName,
+					'uuids' => count($lookup->uuids),
+					'error' => $e->getMessage(),
+				]
+			);
+
+			throw $e;
+		}
+	}//end findUuidChunkIn()
+
+	/**
+	 * The select-all query for one uuid chunk, without soft-deleted rows unless the lookup includes them.
+	 *
+	 * @param string          $tableName The magic table.
+	 * @param UuidBatchLookup $lookup    The chunk.
+	 *
+	 * @return IQueryBuilder
+	 */
+	private function uuidChunkQuery(string $tableName, UuidBatchLookup $lookup): IQueryBuilder {
+		$qb = $this->db->getQueryBuilder();
+		$qb->select('*')
+			->from($tableName)
+			->where(
+				$qb->expr()->in(
+					self::METADATA_PREFIX . 'uuid',
+					$qb->createNamedParameter($lookup->uuids, IQueryBuilder::PARAM_STR_ARRAY)
+				)
+			);
+
+		if ($lookup->includeDeleted === false) {
+			$qb->andWhere($qb->expr()->isNull(self::METADATA_PREFIX . 'deleted'));
+		}
+
+		return $qb;
+	}//end uuidChunkQuery()
+
+	/**
+	 * The rows of a result as ORM-sourced entities keyed by uuid, closing its cursor; unconvertible rows are skipped.
+	 *
+	 * @param RegisterSchema $table  The register and schema the rows belong to.
+	 * @param IResult        $result The executed query.
+	 *
+	 * @return array<string, ObjectEntity>
+	 */
+	private function entitiesByUuid(RegisterSchema $table, IResult $result): array {
+		$found = [];
+		while (($row = $result->fetch()) !== false) {
+			$entity = $this->convertRowToObjectEntity(row: $row, _register: $table->register, _schema: $table->schema);
+			if ($entity !== null) {
+				$entity->setSource('orm');
+				$found[(string)$entity->getUuid()] = $entity;
+			}
+		}
+
+		$result->closeCursor();
+		return $found;
+	}//end entitiesByUuid()
 
 	/**
 	 * Fetch the set of existing integer primary keys from a metadata table.
@@ -6422,38 +6518,70 @@ class MagicMapper extends AbstractObjectMapper implements MagicMapperInterface, 
 	 * @spec openspec/specs/classification-clearance/spec.md#requirement-a-scale-may-bind-administrators-to-their-group-clearance
 	 */
 	private function crossTableHitIsReadable(MagicCrossTableHit $hit): bool {
-		if ($hit->rbac === false && OrganisationContext::multitenancy(requested: $hit->multitenancy) === false
-			&& $this->administratorClassificationNarrows(hit: $hit) === false
-		) {
+		if ($this->crossTableHitIsUnscoped(hit: $hit) === true) {
 			return true;
 		}
 
 		if ($hit->schema === null) {
 			$this->logger->warning(
 				message: '[MagicMapper] findAcrossAllMagicTables: Denying unverifiable cross-table hit (schema unresolved)',
-				context: [
-					'file' => __FILE__,
-					'line' => __LINE__,
-					'tableName' => $hit->tableName,
-					'registerId' => $hit->registerId,
-					'schemaId' => $hit->schemaId,
-				]
+				context: $this->crossTableHitLogContext(hit: $hit)
 			);
 			return false;
 		}
 
-		$accessQb = $this->db->getQueryBuilder();
-		$accessQb->select('t.' . self::METADATA_PREFIX . 'id')->from($hit->tableName, 't');
-		$accessQb->where(
-			$accessQb->expr()->eq(
-				't.' . self::METADATA_PREFIX . 'id',
-				$accessQb->createNamedParameter($hit->id, IQueryBuilder::PARAM_INT)
-			)
-		);
-		if ($hit->includeDeleted === false) {
-			$accessQb->andWhere($accessQb->expr()->isNull('t.' . self::METADATA_PREFIX . 'deleted'));
+		if ($this->crossTableHitPassesAccessControl(hit: $hit) === false) {
+			$this->logger->debug(
+				message: '[MagicMapper] findAcrossAllMagicTables: Denying cross-org/unauthorized hit',
+				context: $this->crossTableHitLogContext(hit: $hit)
+			);
+			return false;
 		}
 
+		return true;
+	}//end crossTableHitIsReadable()
+
+	/**
+	 * Whether a hit is readable as is: RBAC off, multitenancy not in force and no administrator clearance narrowing.
+	 *
+	 * @param MagicCrossTableHit $hit The located row.
+	 *
+	 * @return bool
+	 *
+	 * @SuppressWarnings(PHPMD.StaticAccess) OrganisationContext::multitenancy() is a pure request-state read
+	 */
+	private function crossTableHitIsUnscoped(MagicCrossTableHit $hit): bool {
+		return $hit->rbac === false
+			&& OrganisationContext::multitenancy(requested: $hit->multitenancy) === false
+			&& $this->administratorClassificationNarrows(hit: $hit) === false;
+	}//end crossTableHitIsUnscoped()
+
+	/**
+	 * The log context of a denied cross-table hit.
+	 *
+	 * @param MagicCrossTableHit $hit The located row.
+	 *
+	 * @return array<string, mixed>
+	 */
+	private function crossTableHitLogContext(MagicCrossTableHit $hit): array {
+		return [
+			'file' => __FILE__,
+			'line' => __LINE__,
+			'tableName' => $hit->tableName,
+			'registerId' => $hit->registerId,
+			'schemaId' => $hit->schemaId,
+		];
+	}//end crossTableHitLogContext()
+
+	/**
+	 * Whether the located row survives a re-read under the list/search access-control filters, scoped to its table.
+	 *
+	 * @param MagicCrossTableHit $hit The located row, with its schema resolved.
+	 *
+	 * @return bool
+	 */
+	private function crossTableHitPassesAccessControl(MagicCrossTableHit $hit): bool {
+		$accessQb = $this->crossTableHitQuery(hit: $hit);
 		$this->searchHandler->applyAccessControlToQuery(
 			run: new TableFilterRun(
 				qb: $accessQb,
@@ -6464,25 +6592,30 @@ class MagicMapper extends AbstractObjectMapper implements MagicMapperInterface, 
 		);
 
 		$accessResult = $accessQb->executeQuery();
-		$accessRow = $accessResult->fetch();
+		$accessRow    = $accessResult->fetch();
 		$accessResult->closeCursor();
 
-		if ($accessRow === false) {
-			$this->logger->debug(
-				message: '[MagicMapper] findAcrossAllMagicTables: Denying cross-org/unauthorized hit',
-				context: [
-					'file' => __FILE__,
-					'line' => __LINE__,
-					'tableName' => $hit->tableName,
-					'registerId' => $hit->registerId,
-					'schemaId' => $hit->schemaId,
-				]
-			);
-			return false;
+		return $accessRow !== false;
+	}//end crossTableHitPassesAccessControl()
+
+	/**
+	 * The query that re-reads a located row by its id, without soft-deleted rows unless the hit includes them.
+	 *
+	 * @param MagicCrossTableHit $hit The located row.
+	 *
+	 * @return IQueryBuilder
+	 */
+	private function crossTableHitQuery(MagicCrossTableHit $hit): IQueryBuilder {
+		$idCol    = 't.' . self::METADATA_PREFIX . 'id';
+		$accessQb = $this->db->getQueryBuilder();
+		$accessQb->select($idCol)->from($hit->tableName, 't');
+		$accessQb->where($accessQb->expr()->eq($idCol, $accessQb->createNamedParameter($hit->id, IQueryBuilder::PARAM_INT)));
+		if ($hit->includeDeleted === false) {
+			$accessQb->andWhere($accessQb->expr()->isNull('t.' . self::METADATA_PREFIX . 'deleted'));
 		}
 
-		return true;
-	}//end crossTableHitIsReadable()
+		return $accessQb;
+	}//end crossTableHitQuery()
 
 	/**
 	 * Whether a scale that binds administrators narrows this unscoped hit, so it is checked like a scoped one.
@@ -11369,66 +11502,116 @@ class MagicMapper extends AbstractObjectMapper implements MagicMapperInterface, 
 	 * @spec openspec/specs/magic-table-reads/spec.md
 	 */
 	public function readableUuidsIn(RegisterSchemaRef $ref, array $uuids): ?array {
-		$registerId = (int)$ref->register;
-		$schemaId   = (int)$ref->schema;
-
-		$uuids = array_values(array_unique(array_filter($uuids, fn ($uuid): bool => is_string($uuid) && $uuid !== '')));
+		$uuids = $this->distinctUuidStrings(uuids: $uuids);
 		if (empty($uuids) === true) {
 			return [];
 		}
 
-		$readable = [];
 		try {
-			// Metadata lookups only: which table, and which rules. The rows themselves
-			// are filtered by the access-control seam below.
-			$register = $this->registerMapper->find(id: $registerId, _rbac: false, _multitenancy: false);
-			$schema = $this->schemaMapper->find(id: $schemaId, _rbac: false, _multitenancy: false);
-			if ($this->existsTableForRegisterSchema(register: $register, schema: $schema) === false) {
-				return [];
-			}
-
-			$tableName = $this->getTableNameForRegisterSchema(register: $register, schema: $schema);
-			$uuidCol = 't.' . self::METADATA_PREFIX . 'uuid';
-
-			// Chunked so a long list never exceeds the driver's parameter limit.
-			foreach (array_chunk($uuids, 500) as $chunk) {
-				$qb = $this->db->getQueryBuilder();
-				$qb->select($uuidCol)
-					->from($tableName, 't')
-					->where($qb->expr()->in($uuidCol, $qb->createNamedParameter($chunk, IQueryBuilder::PARAM_STR_ARRAY)))
-					->andWhere($qb->expr()->isNull('t.' . self::METADATA_PREFIX . 'deleted'));
-
-				$this->searchHandler->applyAccessControlToQuery(
-					run: new TableFilterRun(qb: $qb, query: [], table: new MagicReadTable(schema: $schema, registerId: $registerId, tableName: $tableName)),
-					posture: new ReadPosture(rbac: true, multitenancy: true, multitenancyExplicit: false)
-				);
-
-				$result = $qb->executeQuery();
-				while (($row = $result->fetch()) !== false) {
-					$uuid = $row[self::METADATA_PREFIX . 'uuid'] ?? null;
-					if (is_string($uuid) === true) {
-						$readable[] = $uuid;
-					}
-				}
-
-				$result->closeCursor();
-			}//end foreach
+			return $this->readableUuidsInTable(ref: $ref, uuids: $uuids);
 		} catch (\Throwable $e) {
 			$this->logger->warning(
 				message: '[MagicMapper] filterReadableUuids: read access could not be established; disclosing none',
 				context: [
 					'file' => __FILE__,
 					'line' => __LINE__,
-					'registerId' => $registerId,
-					'schemaId' => $schemaId,
+					'registerId' => (int)$ref->register,
+					'schemaId' => (int)$ref->schema,
 					'error' => $e->getMessage(),
 				]
 			);
 			return null;
-		}//end try
+		}
+	}//end readableUuidsIn()
+
+	/**
+	 * The distinct non-empty string uuids of a list, in first-seen order.
+	 *
+	 * @param array $uuids The raw uuid list.
+	 *
+	 * @return array<int, string>
+	 */
+	private function distinctUuidStrings(array $uuids): array {
+		$strings = array_filter($uuids, static fn ($uuid): bool => is_string($uuid) === true && $uuid !== '');
+		return array_values(array_unique($strings));
+	}//end distinctUuidStrings()
+
+	/**
+	 * The readable subset of the uuids in one register+schema table; throws when read access cannot be established.
+	 *
+	 * Metadata lookups only: which table, and which rules. The rows themselves
+	 * are filtered by the access-control seam in readableUuidChunk().
+	 *
+	 * @param RegisterSchemaRef  $ref   The register and schema ids of the table.
+	 * @param array<int, string> $uuids Distinct non-empty uuids.
+	 *
+	 * @return array<int, string>
+	 */
+	private function readableUuidsInTable(RegisterSchemaRef $ref, array $uuids): array {
+		$register = $this->registerMapper->find(id: (int)$ref->register, _rbac: false, _multitenancy: false);
+		$schema   = $this->schemaMapper->find(id: (int)$ref->schema, _rbac: false, _multitenancy: false);
+		if ($this->existsTableForRegisterSchema(register: $register, schema: $schema) === false) {
+			return [];
+		}
+
+		$table = new MagicReadTable(
+			schema: $schema,
+			registerId: (int)$ref->register,
+			tableName: $this->getTableNameForRegisterSchema(register: $register, schema: $schema)
+		);
+
+		// Chunked so a long list never exceeds the driver's parameter limit.
+		$readable = [];
+		foreach (array_chunk($uuids, 500) as $chunk) {
+			$readable = array_merge($readable, $this->readableUuidChunk(table: $table, chunk: $chunk));
+		}
 
 		return $readable;
-	}//end readableUuidsIn()
+	}//end readableUuidsInTable()
+
+	/**
+	 * The uuids of one chunk that survive the read access-control filters, with soft-deleted rows excluded.
+	 *
+	 * @param MagicReadTable     $table The table, with its schema and register id.
+	 * @param array<int, string> $chunk At most 500 uuids.
+	 *
+	 * @return array<int, string>
+	 */
+	private function readableUuidChunk(MagicReadTable $table, array $chunk): array {
+		$uuidCol = 't.' . self::METADATA_PREFIX . 'uuid';
+		$qb      = $this->db->getQueryBuilder();
+		$qb->select($uuidCol)
+			->from((string)$table->tableName, 't')
+			->where($qb->expr()->in($uuidCol, $qb->createNamedParameter($chunk, IQueryBuilder::PARAM_STR_ARRAY)))
+			->andWhere($qb->expr()->isNull('t.' . self::METADATA_PREFIX . 'deleted'));
+
+		$this->searchHandler->applyAccessControlToQuery(
+			run: new TableFilterRun(qb: $qb, query: [], table: $table),
+			posture: new ReadPosture(rbac: true, multitenancy: true, multitenancyExplicit: false)
+		);
+
+		return $this->uuidColumnValues(result: $qb->executeQuery());
+	}//end readableUuidChunk()
+
+	/**
+	 * The string values of the uuid column of a result, closing its cursor.
+	 *
+	 * @param IResult $result The executed query.
+	 *
+	 * @return array<int, string>
+	 */
+	private function uuidColumnValues(IResult $result): array {
+		$uuids = [];
+		while (($row = $result->fetch()) !== false) {
+			$uuid = $row[self::METADATA_PREFIX . 'uuid'] ?? null;
+			if (is_string($uuid) === true) {
+				$uuids[] = $uuid;
+			}
+		}
+
+		$result->closeCursor();
+		return $uuids;
+	}//end uuidColumnValues()
 
 	/**
 	 * Find all objects for a given schema.
