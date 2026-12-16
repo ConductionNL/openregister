@@ -254,7 +254,7 @@ env-green-launchpad-frontend	1	app-lanes/prompts/env-green-launchpad-frontend.md
 env-green-thematiq-phpunit	1	app-lanes/prompts/env-green-thematiq-phpunit.md	LANE=env-green-thematiq-phpunit REPO=thematiq	any
 env-green-thematiq-quality	1	app-lanes/prompts/env-green-thematiq-quality.md	LANE=env-green-thematiq-quality REPO=thematiq	any
 env-portal-overview-r4	2	app-lanes/prompts/env-portal-overview-r4.md	LANE=env-portal-overview-r4	any
-env-core-apps-conformance	2	app-lanes/prompts/env-core-apps-conformance.md	LANE=env-core-apps-conformance	any
+env-core-apps-conformance	1	app-lanes/prompts/env-core-apps-conformance.md	LANE=env-core-apps-conformance	any
 conduction-style-colours	10	app-lanes/prompts/conduction-style.md	LANE=conduction-style-colours PART=colours	opus
 conduction-style-rules	10	app-lanes/prompts/conduction-style.md	LANE=conduction-style-rules PART=rules	opus
 conduction-style-ncvue	10	app-lanes/prompts/conduction-style.md	LANE=conduction-style-ncvue PART=ncvue	opus
@@ -263,8 +263,8 @@ conduction-style-stackiq	10	app-lanes/prompts/conduction-style.md	LANE=conductio
 conduction-style-zuiddrecht	10	app-lanes/prompts/conduction-style.md	LANE=conduction-style-zuiddrecht PART=zuiddrecht	opus
 fix-shillinq-default-sort	10	app-lanes/prompts/fix-shillinq-default-sort.md	LANE=fix-shillinq-default-sort REPO=shillinq	any
 conduction-style-rules2	10	app-lanes/prompts/conduction-style.md	LANE=conduction-style-rules2 PART=rules2	opus
-env-sweep-portal-r1	2	app-lanes/prompts/env-sweep-portal-r1.md	LANE=env-sweep-portal-r1	any
-env-sweep-shared-r1	2	app-lanes/prompts/env-sweep-shared-r1.md	LANE=env-sweep-shared-r1	any
-env-sweep-apps-r1	2	app-lanes/prompts/env-sweep-apps-r1.md	LANE=env-sweep-apps-r1	any
+env-sweep-portal-r1	1	app-lanes/prompts/env-sweep-portal-r1.md	LANE=env-sweep-portal-r1	any
+env-sweep-shared-r1	1	app-lanes/prompts/env-sweep-shared-r1.md	LANE=env-sweep-shared-r1	any
+env-sweep-apps-r1	1	app-lanes/prompts/env-sweep-apps-r1.md	LANE=env-sweep-apps-r1	any
 env-thematiq-cg-dark-header	2	app-lanes/prompts/env-thematiq-cg-dark-header.md	LANE=env-thematiq-cg-dark-header REPO=thematiq	any
 perf-port-kept-branches	30	app-lanes/prompts/perf-port-kept-branches.md	LANE=perf-port-kept-branches	opus
