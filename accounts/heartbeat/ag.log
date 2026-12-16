@@ -729,3 +729,4 @@
 2026-12-16T07:19:36Z ag-7 end merge-c buildiq#2453 unconflicted; 8 PRs brought up to main; decidiq E2E-timeout gate question raised
 2026-12-16T07:17:36Z ag-8 end main-green-planninq waiting on main run 49738230676 (npm + phpunit reds already fixed on main)
 2026-12-16T07:19:51Z ag-1 start
+2026-12-16T07:22:58Z ag-7 end thematiq-inheritance gate+vitest verified, control test fixed, #3495 stays draft
