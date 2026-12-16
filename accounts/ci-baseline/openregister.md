@@ -64,3 +64,7 @@ Reproduced locally on main 59f11a30 (composer-local route, PHP 8.3.37):
 
 # main-green-openregister (cb-6, )
 - Coordinator decision (composer.json config.audit.ignore for PKSA-vsw1-c3px-5pp8, llphant pins openai-php 0.19.2) could not be applied: the classifier refused the edit twice now (cc-3, cb-6). Needs Ruben to approve it or make the change himself. Branch not created. phpstan red is covered by #15959.
+
+# main-green-openregister (ag-7, 2026-12-16T02:18:57Z)
+- phpmd exit 3 cause found and fixed in openregister#16303 (MERGE PLEASE): PDepend 2.16.2 cannot parse isset(( ... )[KEY]) in lib/Middleware/Support/LeanPreflight.php:86. Per-directory runs of the unusedparams call over lib: Service 166 s, Db 20 s, Controller 15 s, the rest under 5 s, all exit 0 after the fix (the whole-lib run took over 10 min in one call; splitting phpmd per directory in CI would cut the cancelled-job problem). The first call (phpmd.xml) was not timed this run.
+- Already open and VERIFIED, waiting only on CI that never runs (runner backlog): #15987 (Newman class), #15930 (jest), #16259 (ratchet).
