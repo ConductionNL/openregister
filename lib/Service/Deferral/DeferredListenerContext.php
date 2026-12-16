@@ -30,7 +30,7 @@ declare(strict_types=1);
 namespace OCA\OpenRegister\Service\Deferral;
 
 use OCA\OpenRegister\Service\CauseFrame;
-use OCA\OpenRegister\Service\WriteCause;
+use OCA\OpenRegister\Kernel\Context\WriteCause;
 
 /**
  * Value object carrying the captured acting context of a deferred listener.

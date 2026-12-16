@@ -64,7 +64,7 @@ use OCA\OpenRegister\Kernel\Contracts\RegisterSchemaRef;
  * @uses \OCA\OpenRegister\Service\ExampleSet\ExampleSetTalkConversations
  * @uses \OCA\OpenRegister\Notifications\Service\ExampleSet\ExampleSetTimelineEntries
  * @uses \OCA\OpenRegister\Service\ExampleSet\ExampleSetWatchers
- * @uses \OCA\OpenRegister\Service\WriteCause
+ * @uses \OCA\OpenRegister\Kernel\Context\WriteCause
  * @uses \OCA\OpenRegister\Service\ExampleSet\ExampleSetAccessLinks
  * @uses \OCA\OpenRegister\Service\ExampleSet\ExampleSetFlowRuns
  * @uses \OCA\OpenRegister\Service\ExampleSet\ExampleSetGrants
@@ -119,7 +119,7 @@ use OCA\OpenRegister\Kernel\Contracts\RegisterSchemaRef;
  * @uses \OCA\OpenRegister\Service\ExampleSet\ObjectCheck
  * @uses \OCA\OpenRegister\Service\ExampleSet\RecordLedger
  * @uses \OCA\OpenRegister\Service\ExampleSet\RowInstallRun
- * @uses \OCA\OpenRegister\Service\OrganisationContext
+ * @uses \OCA\OpenRegister\Kernel\Context\OrganisationContext
  * @uses   \OCA\OpenRegister\Kernel\Contracts\ExampleSetInstallInput
  * @uses   \OCA\OpenRegister\Event\ExampleSetInstalledEvent
  */

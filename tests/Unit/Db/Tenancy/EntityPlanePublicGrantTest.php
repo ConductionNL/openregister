@@ -38,7 +38,7 @@ namespace OCA\OpenRegister\Tests\Unit\Db\Tenancy;
 use OCA\OpenRegister\Db\MultiTenancyTrait;
 use OCA\OpenRegister\Db\Organisation;
 use OCA\OpenRegister\Db\OrganisationMapper;
-use OCA\OpenRegister\Service\AnonymousEvaluationContext;
+use OCA\OpenRegister\Kernel\Context\AnonymousEvaluationContext;
 use OCA\OpenRegister\Service\Rbac\AuthorizationRuleEvaluator;
 use OCP\IGroupManager;
 use OCP\IUserSession;
@@ -50,8 +50,8 @@ use Psr\Log\LoggerInterface;
  * @covers \OCA\OpenRegister\Db\Tenancy\EntityRbacTrait
  * @uses   \OCA\OpenRegister\Db\Tenancy\TenancyIdentityTrait
  * @uses   \OCA\OpenRegister\Service\Rbac\AuthorizationRuleEvaluator
- * @uses   \OCA\OpenRegister\Service\AnonymousEvaluationContext
- * @uses   \OCA\OpenRegister\Service\SystemOperationContext
+ * @uses   \OCA\OpenRegister\Kernel\Context\AnonymousEvaluationContext
+ * @uses   \OCA\OpenRegister\Kernel\Context\SystemOperationContext
  * @uses \OCA\OpenRegister\Db\AuthorizationRulesTrait
  * @uses \OCA\OpenRegister\Db\Organisation
  */

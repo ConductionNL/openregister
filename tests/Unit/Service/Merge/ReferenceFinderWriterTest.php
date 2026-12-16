@@ -45,7 +45,7 @@ use RuntimeException;
 #[UsesClass(\OCA\OpenRegister\Service\CauseFrame::class)]
 #[UsesClass(\OCA\OpenRegister\Service\Merge\MergeService::class)]
 #[UsesClass(\OCA\OpenRegister\Service\Merge\ReferencingObject::class)]
-#[UsesClass(\OCA\OpenRegister\Service\WriteCause::class)]
+#[UsesClass(\OCA\OpenRegister\Kernel\Context\WriteCause::class)]
 #[UsesClass(\OCA\OpenRegister\Contract\ObjectFindTarget::class)]
 #[UsesClass(\OCA\OpenRegister\Contract\ObjectSaveOptions::class)]
 #[UsesClass(\OCA\OpenRegister\Contract\SaveActor::class)]

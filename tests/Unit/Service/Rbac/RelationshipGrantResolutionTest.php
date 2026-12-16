@@ -76,7 +76,7 @@ use RuntimeException;
  * @covers \OCA\OpenRegister\Service\Rbac\RelationshipGrantDeclaration
  * @covers \OCA\OpenRegister\Service\Rbac\ProvenanceResolver
  * @covers \OCA\OpenRegister\Service\SearchedPartyRelationshipRecords
- * @uses \OCA\OpenRegister\Service\AnonymousEvaluationContext
+ * @uses \OCA\OpenRegister\Kernel\Context\AnonymousEvaluationContext
  * @uses \OCA\OpenRegister\Service\Authorization\AuthorizationBlock
  * @uses \OCA\OpenRegister\Service\Confidentiality\ConfidentialityReadGate
  * @uses \OCA\OpenRegister\Service\ContactLinkRoleOccupants
@@ -108,7 +108,7 @@ use RuntimeException;
  * @uses \OCA\OpenRegister\Service\Rbac\RoleActionMap
  * @uses \OCA\OpenRegister\Service\Rbac\TokenGrantNarrower
  * @uses \OCA\OpenRegister\Service\Rbac\UndecidablePosture
- * @uses \OCA\OpenRegister\Service\SystemOperationContext
+ * @uses \OCA\OpenRegister\Kernel\Context\SystemOperationContext
  * @uses   \OCA\OpenRegister\Db\ContactLink
  * @uses   \OCA\OpenRegister\Db\JsonArrayColumn
  * @uses   \OCA\OpenRegister\Db\ObjectEntity

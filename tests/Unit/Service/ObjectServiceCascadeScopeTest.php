@@ -65,7 +65,7 @@ use OCA\OpenRegister\Service\ObjectSource\ObjectSourceRegistry;
 use OCA\OpenRegister\Service\OrganisationService;
 use OCA\OpenRegister\Service\SearchTrailService;
 use OCA\OpenRegister\Service\SettingsService;
-use OCA\OpenRegister\Service\WriteCause;
+use OCA\OpenRegister\Kernel\Context\WriteCause;
 use OCP\AppFramework\Db\DoesNotExistException;
 use OCP\AppFramework\IAppContainer;
 use OCP\IGroupManager;
@@ -109,10 +109,10 @@ use OCA\OpenRegister\Tests\Unit\Service\Object\Support\ObjectServiceFactory;
  * @uses \OCA\OpenRegister\Service\Hinge\LensResolver
  *
  * @SuppressWarnings(PHPMD.CouplingBetweenObjects)
- * @uses \OCA\OpenRegister\Service\AnonymousEvaluationContext
+ * @uses \OCA\OpenRegister\Kernel\Context\AnonymousEvaluationContext
  * @uses \OCA\OpenRegister\Service\Object\DraftCallerRule
  * @uses \OCA\OpenRegister\Service\Rbac\ExplicitReveal
- * @uses \OCA\OpenRegister\Service\SystemOperationContext
+ * @uses \OCA\OpenRegister\Kernel\Context\SystemOperationContext
  * @uses   \OCA\OpenRegister\Service\Object\ObjectDateValues
  * @uses \OCA\OpenRegister\Service\Object\SaveAccessRequest
  * @uses \OCA\OpenRegister\Db\Schema\ObjectSourceDeclaration

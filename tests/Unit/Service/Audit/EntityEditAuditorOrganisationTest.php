@@ -17,7 +17,7 @@ use OCA\OpenRegister\Db\AuditTrail;
 use OCA\OpenRegister\Db\AuditTrailMapperInterface;
 use OCA\OpenRegister\Kernel\Contracts\OrganisationInterface;
 use OCA\OpenRegister\Service\Audit\EntityEditAuditor;
-use OCA\OpenRegister\Service\WriteCause;
+use OCA\OpenRegister\Kernel\Context\WriteCause;
 use OCP\IUserSession;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
@@ -25,7 +25,7 @@ use Psr\Log\LoggerInterface;
 /**
  * @covers \OCA\OpenRegister\Service\Audit\EntityEditAuditor
  * @uses   \OCA\OpenRegister\Service\Rbac\AuditRowWriter
- * @uses   \OCA\OpenRegister\Service\WriteCause
+ * @uses   \OCA\OpenRegister\Kernel\Context\WriteCause
  * @uses   \OCA\OpenRegister\Db\AuditTrail
  */
 final class EntityEditAuditorOrganisationTest extends TestCase {

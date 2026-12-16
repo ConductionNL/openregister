@@ -57,7 +57,7 @@ use RuntimeException;
  * @uses   \OCA\OpenRegister\Service\Schemas\ReferenceFilterDeclaration
  * @uses   \OCA\OpenRegister\Service\Schemas\ReferenceFilterException
  * @uses   \OCA\OpenRegister\Service\Schemas\ReferenceOptionsReader
- * @uses   \OCA\OpenRegister\Service\WriteCause
+ * @uses   \OCA\OpenRegister\Kernel\Context\WriteCause
  * @uses \OCA\OpenRegister\Kernel\Contracts\ListQuery
  * @uses \OCA\OpenRegister\Kernel\Contracts\RegisterSchemaRef
  * @uses \OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindOptions

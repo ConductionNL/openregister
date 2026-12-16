@@ -35,7 +35,7 @@ use OCA\OpenRegister\Db\Organisation;
 use OCA\OpenRegister\Service\ConditionMatcher;
 use OCA\OpenRegister\Service\ConditionUserResolvers;
 use OCA\OpenRegister\Service\OperatorEvaluator;
-use OCA\OpenRegister\Service\OrganisationContext;
+use OCA\OpenRegister\Kernel\Context\OrganisationContext;
 use OCA\OpenRegister\Service\OrganisationService;
 use OCA\OpenRegister\Service\Rbac\MemberOfResolver;
 use OCP\IGroupManager;

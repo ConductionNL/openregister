@@ -42,7 +42,7 @@ use OCA\OpenRegister\Db\RegisterMapperServices;
  * @uses   \OCA\OpenRegister\Db\RequestIdentityMap
  * @uses   \OCA\OpenRegister\Db\Register
  * @uses   \OCA\OpenRegister\Db\MultiTenancyTrait
- * @uses   \OCA\OpenRegister\Service\OrganisationContext
+ * @uses   \OCA\OpenRegister\Kernel\Context\OrganisationContext
  * @uses \OCA\OpenRegister\Db\MappingMapper
  * @uses \OCA\OpenRegister\Db\RegisterLookup
  * @uses \OCA\OpenRegister\Db\RegisterMapperServices

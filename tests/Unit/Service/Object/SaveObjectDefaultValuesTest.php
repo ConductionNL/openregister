@@ -71,7 +71,7 @@ use OCA\OpenRegister\Kernel\Contracts\CreateCandidate;
  * @uses \OCA\OpenRegister\Service\Object\SaveObject\ObjectSlugLog
  * @uses \OCA\OpenRegister\Service\Object\SaveObject\ObjectSlugSource
  * @uses \OCA\OpenRegister\Service\Object\SaveObject\ObjectSlugStore
- * @uses \OCA\OpenRegister\Service\OrganisationContext
+ * @uses \OCA\OpenRegister\Kernel\Context\OrganisationContext
  * @uses   \OCA\OpenRegister\Db\SchemaCatalog
  * @uses   \OCA\OpenRegister\Db\Schema\SchemaPropertyDocument
  * @uses   \OCA\OpenRegister\Service\Object\SaveObject\DefaultValueContext

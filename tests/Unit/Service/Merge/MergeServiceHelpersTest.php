@@ -61,7 +61,7 @@ use RuntimeException;
  * @uses   \OCA\OpenRegister\Service\Merge\ReferenceRelinkPlan
  * @uses   \OCA\OpenRegister\Service\Merge\ReferenceRelinker
  * @uses   \OCA\OpenRegister\Service\Survivorship\SourceRecordResolver
- * @uses   \OCA\OpenRegister\Service\WriteCause
+ * @uses   \OCA\OpenRegister\Kernel\Context\WriteCause
  */
 final class MergeServiceHelpersTest extends TestCase {
 

@@ -82,7 +82,7 @@ use OCA\OpenRegister\Search\Service\Search\PropertySearchProfile;
  * @uses   \OCA\OpenRegister\Service\Object\DraftStatusPolicy
  * @uses   \OCA\OpenRegister\Service\Object\PreservedListLens
  * @uses   \OCA\OpenRegister\Service\Object\PreservedListing
- * @uses   \OCA\OpenRegister\Service\OrganisationContext
+ * @uses   \OCA\OpenRegister\Kernel\Context\OrganisationContext
  * @uses   \OCA\OpenRegister\Service\Rbac\ExplicitReveal
  * @uses   \OCA\OpenRegister\Service\Rbac\ExplicitRevealMasks
  * @uses   \OCA\OpenRegister\Service\Search\SearchGrammar

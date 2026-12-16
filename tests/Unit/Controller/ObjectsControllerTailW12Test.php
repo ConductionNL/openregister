@@ -48,7 +48,7 @@ use OCA\OpenRegister\Kernel\Contracts\ObjectImporterInterface;
 use OCA\OpenRegister\Kernel\Contracts\ObjectOperationsInterface;
 use OCA\OpenRegister\Kernel\Contracts\ObjectRef;
 use OCA\OpenRegister\Service\Audit\PurposeGuard;
-use OCA\OpenRegister\Service\Audit\PurposeRefusedException;
+use OCA\OpenRegister\Exception\PurposeRefusedException;
 use OCA\OpenRegister\Service\JsonLd\JsonLdSerializer;
 use OCA\OpenRegister\Service\Object\CacheHandlerInterface;
 use OCA\OpenRegister\Service\Object\FacetResponseCache;
@@ -58,7 +58,7 @@ use OCA\OpenRegister\Service\Object\PermissionHandlerInterface;
 use OCA\OpenRegister\Service\ObjectHandlerAccessInterface;
 use OCA\OpenRegister\Service\ObjectService;
 use OCA\OpenRegister\Service\Rbac\PartyRelationshipGrantResolver;
-use OCA\OpenRegister\Service\WriteCause;
+use OCA\OpenRegister\Kernel\Context\WriteCause;
 use OCA\OpenRegister\Tests\Unit\Controller\Support\ObjectsControllerFactory;
 use OCP\App\IAppManager;
 use OCP\AppFramework\Db\DoesNotExistException;
@@ -115,12 +115,12 @@ use RuntimeException;
  * @uses \OCA\OpenRegister\Contract\ObjectFindOptions
  * @uses \OCA\OpenRegister\Contract\ObjectSelection
  * @uses \OCA\OpenRegister\Contract\SearchOptions
- * @uses \OCA\OpenRegister\Service\Audit\PurposeRefusedException
+ * @uses \OCA\OpenRegister\Exception\PurposeRefusedException
  * @uses \OCA\OpenRegister\Service\Object\CopyObject
  * @uses \OCA\OpenRegister\Service\Object\ListFacetCache
  * @uses \OCA\OpenRegister\Service\Rbac\BreakGlassDeclaration
  * @uses \OCA\OpenRegister\Service\CauseFrame
- * @uses \OCA\OpenRegister\Service\WriteCause
+ * @uses \OCA\OpenRegister\Kernel\Context\WriteCause
  * @uses \OCA\OpenRegister\Service\WritePhase
  * @uses \OCA\OpenRegister\Service\WritePhaseProbe
  * @uses \OCA\OpenRegister\Support\FilterParams

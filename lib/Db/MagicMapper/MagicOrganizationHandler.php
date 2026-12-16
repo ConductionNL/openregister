@@ -41,7 +41,7 @@ namespace OCA\OpenRegister\Db\MagicMapper;
 
 use OCA\OpenRegister\Db\OrganisationMapperInterface;
 use OCA\OpenRegister\Kernel\Contracts\AdministratorCheck;
-use OCA\OpenRegister\Service\OrganisationContext;
+use OCA\OpenRegister\Kernel\Context\OrganisationContext;
 use OCA\OpenRegister\Service\DeclaredPair;
 use OCA\OpenRegister\Service\SharedMasterDataServiceInterface;
 use OCA\OpenRegister\Service\TenancyCollaborators;
@@ -586,7 +586,7 @@ class MagicOrganizationHandler implements OrganisationScopeResolverInterface {
 
 		// A forced-anonymous evaluation (WOO-578) has no user on purpose; it is
 		// the one CLI case that is a caller, not the system.
-		return \OCA\OpenRegister\Service\AnonymousEvaluationContext::isActive() === false;
+		return \OCA\OpenRegister\Kernel\Context\AnonymousEvaluationContext::isActive() === false;
 	}//end isSystemCaller()
 
 	/**
@@ -596,7 +596,7 @@ class MagicOrganizationHandler implements OrganisationScopeResolverInterface {
 	 */
 	private function runsAsSystem(): bool {
 		return $this->isCommandLine() === true
-			|| \OCA\OpenRegister\Service\SystemOperationContext::isActive() === true;
+			|| \OCA\OpenRegister\Kernel\Context\SystemOperationContext::isActive() === true;
 	}//end runsAsSystem()
 
 	/**

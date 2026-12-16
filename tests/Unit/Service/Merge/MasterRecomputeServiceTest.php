@@ -33,7 +33,7 @@ use OCA\OpenRegister\Kernel\Contracts\Value\ObjectSaveOptions;
  *
  * @covers \OCA\OpenRegister\Service\Merge\MasterRecomputeService
  * @uses \OCA\OpenRegister\Service\Merge\MergeService
- * @uses \OCA\OpenRegister\Service\WriteCause
+ * @uses \OCA\OpenRegister\Kernel\Context\WriteCause
  * @uses \OCA\OpenRegister\Db\ObjectEntity
  * @uses \OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindOptions
  * @uses \OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindTarget

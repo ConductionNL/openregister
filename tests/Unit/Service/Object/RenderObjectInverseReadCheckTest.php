@@ -57,7 +57,7 @@ use RuntimeException;
  * @uses \OCA\OpenRegister\Db\ObjectEntity
  * @uses \OCA\OpenRegister\Db\Schema
  * @uses \OCA\OpenRegister\Formats\UuidFormat
- * @uses \OCA\OpenRegister\Service\AnonymousEvaluationContext
+ * @uses \OCA\OpenRegister\Kernel\Context\AnonymousEvaluationContext
  * @uses \OCA\OpenRegister\Service\Archival\ArchivalDecisionResolver
  * @uses \OCA\OpenRegister\Service\Archival\UnestablishedValues
  * @uses \OCA\OpenRegister\Service\Object\RenderContext
@@ -65,7 +65,7 @@ use RuntimeException;
  * @uses \OCA\OpenRegister\Service\Relation\LinkExposure
  * @uses \OCA\OpenRegister\Service\Relation\RelationAnnotationValidator
  * @uses \OCA\OpenRegister\Service\Relation\RelationTypeResolver
- * @uses \OCA\OpenRegister\Service\SystemOperationContext
+ * @uses \OCA\OpenRegister\Kernel\Context\SystemOperationContext
  * @uses \OCA\OpenRegister\Db\SchemaCatalog
  * @uses \OCA\OpenRegister\Kernel\Contracts\PropertyAuthorization
  * @uses \OCA\OpenRegister\Kernel\Contracts\RenderSelection

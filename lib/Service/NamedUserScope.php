@@ -25,6 +25,7 @@ namespace OCA\OpenRegister\Service;
 use OCA\OpenRegister\Kernel\Contracts\NamedUserScopeInterface;
 use OCP\IUser;
 use OCP\IUserSession;
+use OCA\OpenRegister\Kernel\Context\SystemOperationContext;
 
 /**
  * The same named-user scope as ObjectOperationsInterface::runAs(), for callers

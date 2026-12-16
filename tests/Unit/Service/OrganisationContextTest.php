@@ -17,7 +17,7 @@ declare(strict_types=1);
 namespace OCA\OpenRegister\Tests\Unit\Service;
 
 use InvalidArgumentException;
-use OCA\OpenRegister\Service\OrganisationContext;
+use OCA\OpenRegister\Kernel\Context\OrganisationContext;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 use RuntimeException;
@@ -25,7 +25,7 @@ use RuntimeException;
 /**
  * The organisation context is a stack: innermost wins, restored on every exit.
  *
- * @covers \OCA\OpenRegister\Service\OrganisationContext
+ * @covers \OCA\OpenRegister\Kernel\Context\OrganisationContext
  */
 class OrganisationContextTest extends TestCase {
 

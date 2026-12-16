@@ -82,7 +82,7 @@ use Stringable;
  * @uses   \OCA\OpenRegister\Db\Schema\ConfigurationValidator
  * @uses   \OCA\OpenRegister\Db\Schema\ConfigurationValueRules
  * @uses   \OCA\OpenRegister\Db\Schema\SchemaPropertyDocument
- * @uses   \OCA\OpenRegister\Service\AnonymousEvaluationContext
+ * @uses   \OCA\OpenRegister\Kernel\Context\AnonymousEvaluationContext
  * @uses   \OCA\OpenRegister\Service\Object\ObjectUpdateOptions
  * @uses   \OCA\OpenRegister\Service\Object\SaveObject\CascadeRules
  * @uses   \OCA\OpenRegister\Service\Object\SaveObject\CascadeRun
@@ -115,7 +115,7 @@ use Stringable;
  * @uses   \OCA\OpenRegister\Service\Object\StoredObjectUpdate
  * @uses   \OCA\OpenRegister\Service\ProtectedCarryForward
  * @uses   \OCA\OpenRegister\Service\RecordUpdate
- * @uses   \OCA\OpenRegister\Service\SystemOperationContext
+ * @uses   \OCA\OpenRegister\Kernel\Context\SystemOperationContext
  * @uses   \OCA\OpenRegister\Db\LockTerms
  * @uses   \OCA\OpenRegister\Db\MagicMapper\StatisticsScope
  * @uses   \OCA\OpenRegister\Db\SoftDeletion

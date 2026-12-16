@@ -35,9 +35,9 @@ use OCA\OpenRegister\Db\MagicMapper\MagicRbacHandler;
 use OCA\OpenRegister\Db\MagicMapper\RbacAccessCall;
 use OCA\OpenRegister\Db\MagicMapper\RbacFilterCall;
 use OCA\OpenRegister\Db\Schema;
-use OCA\OpenRegister\Service\AnonymousEvaluationContext;
+use OCA\OpenRegister\Kernel\Context\AnonymousEvaluationContext;
 use OCA\OpenRegister\Service\ConditionMatcher;
-use OCA\OpenRegister\Service\SystemOperationContext;
+use OCA\OpenRegister\Kernel\Context\SystemOperationContext;
 use OCP\DB\QueryBuilder\IExpressionBuilder;
 use OCP\DB\QueryBuilder\IQueryBuilder;
 use OCP\IAppConfig;
@@ -56,13 +56,13 @@ use OCA\OpenRegister\Db\MagicMapper\MagicRbacSupport;
 #[CoversClass(MagicRbacHandler::class)]
 #[CoversClass(MagicOrganizationHandler::class)]
 #[UsesClass(\OCA\OpenRegister\Db\Schema::class)]
-#[UsesClass(\OCA\OpenRegister\Service\AnonymousEvaluationContext::class)]
+#[UsesClass(\OCA\OpenRegister\Kernel\Context\AnonymousEvaluationContext::class)]
 #[UsesClass(\OCA\OpenRegister\Service\Object\PermissionHandler::class)]
 #[UsesClass(\OCA\OpenRegister\Db\MagicMapper\RbacFilterCall::class)]
 #[UsesClass(\OCA\OpenRegister\Service\Rbac\DenyEnforcementMode::class)]
 #[UsesClass(\OCA\OpenRegister\Service\Rbac\ObjectScopeResolver::class)]
-#[UsesClass(\OCA\OpenRegister\Service\SystemOperationContext::class)]
-#[UsesClass(\OCA\OpenRegister\Service\OrganisationContext::class)]
+#[UsesClass(\OCA\OpenRegister\Kernel\Context\SystemOperationContext::class)]
+#[UsesClass(\OCA\OpenRegister\Kernel\Context\OrganisationContext::class)]
 #[UsesClass(\OCA\OpenRegister\Service\Object\DraftStatusPolicy::class)]
 #[UsesClass(\OCA\OpenRegister\Service\Rbac\RuleColumns::class)]
 #[UsesClass(\OCA\OpenRegister\Db\MagicMapper\MagicMapperIdentity::class)]

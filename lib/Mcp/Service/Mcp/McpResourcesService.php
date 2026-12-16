@@ -33,7 +33,7 @@ use OCA\OpenRegister\Kernel\Contracts\Core\RevealInterface;
 use OCA\OpenRegister\Kernel\Contracts\RegisterSchemaRef;
 use InvalidArgumentException;
 use OCA\OpenRegister\Kernel\Contracts\ObjectOperationsInterface;
-use OCA\OpenRegister\Service\WriteCause;
+use OCA\OpenRegister\Kernel\Context\WriteCause;
 use OCP\AppFramework\Db\DoesNotExistException;
 use Psr\Log\LoggerInterface;
 

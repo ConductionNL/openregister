@@ -22,7 +22,7 @@ use OCA\OpenRegister\Service\Object\SaveObjects;
 use OCA\OpenRegister\Service\Object\SaveObjects\BulkChunkRun;
 use OCA\OpenRegister\Service\Object\SaveObjects\BulkSaveRun;
 use OCA\OpenRegister\Service\OrganisationService;
-use OCA\OpenRegister\Service\SystemOperationContext;
+use OCA\OpenRegister\Kernel\Context\SystemOperationContext;
 use OCP\IDBConnection;
 use OCP\IUser;
 use OCP\IUserSession;
@@ -47,9 +47,9 @@ use RuntimeException;
  * @uses   \OCA\OpenRegister\Service\Object\SaveObjects\BulkSaveRun
  * @uses   \OCA\OpenRegister\Service\Object\SaveObjects\BulkChunkRun
  * @uses   \OCA\OpenRegister\Service\Object\SaveObjects\BulkSaveTimings
- * @uses   \OCA\OpenRegister\Service\SystemOperationContext
+ * @uses   \OCA\OpenRegister\Kernel\Context\SystemOperationContext
  * @uses \OCA\OpenRegister\Db\Schema
- * @uses \OCA\OpenRegister\Service\AnonymousEvaluationContext
+ * @uses \OCA\OpenRegister\Kernel\Context\AnonymousEvaluationContext
  * @uses \OCA\OpenRegister\Service\Object\SaveObjects\PersistedChunk
  */
 final class SaveObjectsDefensiveBranchesTest extends TestCase {

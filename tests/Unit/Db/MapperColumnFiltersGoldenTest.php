@@ -47,7 +47,7 @@ use ReflectionNamedType;
  * @covers \OCA\OpenRegister\Db\WebhookMapper
  * @uses   \OCA\OpenRegister\Kernel\Contracts\ListQuery
  * @uses   \OCA\OpenRegister\Db\QueryPage
- * @uses   \OCA\OpenRegister\Service\AnonymousEvaluationContext
+ * @uses   \OCA\OpenRegister\Kernel\Context\AnonymousEvaluationContext
  * @uses \OCA\OpenRegister\Db\RegisterMapperServices
  * @uses \OCA\OpenRegister\Db\SchemaMapper\SchemaMapperServices
  * @uses \OCA\OpenRegister\Db\SchemaMapper\SchemaReadTrace

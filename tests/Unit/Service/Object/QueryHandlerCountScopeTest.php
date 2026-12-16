@@ -12,7 +12,7 @@ use OCA\OpenRegister\Db\MagicMapperInterface;
 use OCA\OpenRegister\Contract\ObjectSelection;
 use OCA\OpenRegister\Service\Object\PerformanceOptimizationHandler;
 use OCA\OpenRegister\Service\Object\QueryHandler;
-use OCA\OpenRegister\Service\OrganisationContext;
+use OCA\OpenRegister\Kernel\Context\OrganisationContext;
 use PHPUnit\Framework\TestCase;
 use ReflectionClass;
 use ReflectionParameter;
@@ -28,7 +28,7 @@ use ReflectionParameter;
  * @uses \OCA\OpenRegister\Service\Object\QueryHandlers
  * @uses \OCA\OpenRegister\Service\Object\QueryPlatform
  * @uses \OCA\OpenRegister\Service\Object\QueryRefinements
- * @uses \OCA\OpenRegister\Service\OrganisationContext
+ * @uses \OCA\OpenRegister\Kernel\Context\OrganisationContext
  * @uses \OCA\OpenRegister\Service\Object\ContentSearchGuards
  * @uses \OCA\OpenRegister\Db\MagicMapper\StatisticsScope
  * @uses \OCA\OpenRegister\Kernel\Contracts\ListQuery

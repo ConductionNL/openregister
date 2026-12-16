@@ -57,7 +57,7 @@ use RuntimeException;
  * @uses \OCA\OpenRegister\Db\Application
  * @uses \OCA\OpenRegister\Db\Configuration
  * @uses \OCA\OpenRegister\Db\Organisation
- * @uses \OCA\OpenRegister\Service\OrganisationContext
+ * @uses \OCA\OpenRegister\Kernel\Context\OrganisationContext
  * @uses \OCA\OpenRegister\Service\Organisation\NewOrganisation
  * @uses \OCA\OpenRegister\Service\Organisation\OrganisationPlatformServices
  * @uses \OCA\OpenRegister\Service\Organisation\OrganisationUserServices

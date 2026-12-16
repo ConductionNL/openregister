@@ -26,6 +26,7 @@ use OCA\OpenRegister\Db\ProcessingPurpose;
 use OCA\OpenRegister\Db\ProcessingPurposeMapperInterface;
 use OCA\OpenRegister\Db\Verwerkingsactiviteit;
 use OCA\OpenRegister\Db\VerwerkingsactiviteitMapperInterface;
+use OCA\OpenRegister\Exception\PurposeRefusedException;
 
 /**
  * Resolves a named purpose, and refuses one that cannot carry a query.

@@ -36,7 +36,7 @@ use OCA\OpenRegister\Service\DateTimeNormalizer;
 use OCA\OpenRegister\Service\DateTimeNormalizerInterface;
 use OCA\OpenRegister\Service\Object\SchemaTypeConverter;
 use OCA\OpenRegister\Service\Object\SchemaTypeConverterInterface;
-use OCA\OpenRegister\Service\SystemOperationContext;
+use OCA\OpenRegister\Kernel\Context\SystemOperationContext;
 use OCP\EventDispatcher\IEventDispatcher;
 use OCP\IAppConfig;
 use OCP\IConfig;
@@ -88,10 +88,10 @@ use RuntimeException;
  * @uses   \OCA\OpenRegister\Service\Rbac\StoredRuleBlocks
  * @uses   \OCA\OpenRegister\Service\Rbac\UnknownRuleKeyFindings
  * @uses   \OCA\OpenRegister\Service\Search\SearchGrammar
- * @uses   \OCA\OpenRegister\Service\SystemOperationContext
+ * @uses   \OCA\OpenRegister\Kernel\Context\SystemOperationContext
  * @uses \OCA\OpenRegister\Db\MagicMapper\EmptyTables
  * @uses \OCA\OpenRegister\Db\MagicMapper\RbacResolvers
- * @uses \OCA\OpenRegister\Service\AnonymousEvaluationContext
+ * @uses \OCA\OpenRegister\Kernel\Context\AnonymousEvaluationContext
  * @uses \OCA\OpenRegister\Service\Search\TextSearchConfiguration
  *
  * @spec openspec/specs/object-lifecycle/spec.md

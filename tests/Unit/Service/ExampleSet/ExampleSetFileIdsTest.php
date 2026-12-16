@@ -65,7 +65,7 @@ use OCA\OpenRegister\Kernel\Contracts\ObjectRef;
  * @uses \OCA\OpenRegister\Service\ExampleSet\ExampleSetAccessLinks
  * @uses \OCA\OpenRegister\Service\ExampleSet\ExampleSetFlowRuns
  * @uses \OCA\OpenRegister\Service\ExampleSet\ExampleSetGrants
- * @uses \OCA\OpenRegister\Service\WriteCause
+ * @uses \OCA\OpenRegister\Kernel\Context\WriteCause
  * @uses \OCA\OpenRegister\Service\ExampleSet\ExampleSetCastShape
  * @uses \OCA\OpenRegister\Service\ExampleSet\ExampleSetConfigShape
  * @uses \OCA\OpenRegister\Service\ExampleSet\ExampleSetFragmentFile
@@ -124,7 +124,7 @@ use OCA\OpenRegister\Kernel\Contracts\ObjectRef;
  * @uses \OCA\OpenRegister\Service\ExampleSet\ExampleSetMadeEntry
  * @uses \OCA\OpenRegister\Service\ExampleSet\ExampleSetPathValue
  * @uses \OCA\OpenRegister\Service\ExampleSet\ExampleSetStore
- * @uses \OCA\OpenRegister\Service\OrganisationContext
+ * @uses \OCA\OpenRegister\Kernel\Context\OrganisationContext
  * @uses   \OCA\OpenRegister\Event\ExampleSetInstalledEvent
  * @uses   \OCA\OpenRegister\Kernel\Contracts\ExampleSetInstallInput
  */

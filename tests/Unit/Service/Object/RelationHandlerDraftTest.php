@@ -33,7 +33,7 @@ use OCA\OpenRegister\Db\Register;
 use OCA\OpenRegister\Db\RegisterMapper;
 use OCA\OpenRegister\Db\Schema;
 use OCA\OpenRegister\Db\SchemaMapper;
-use OCA\OpenRegister\Service\AnonymousEvaluationContext;
+use OCA\OpenRegister\Kernel\Context\AnonymousEvaluationContext;
 use OCA\OpenRegister\Service\Object\RelationHandler;
 use OCA\OpenRegister\Service\Object\RelationHandlerStores;
 use PHPUnit\Framework\TestCase;

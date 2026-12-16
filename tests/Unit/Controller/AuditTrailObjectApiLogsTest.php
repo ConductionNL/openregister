@@ -214,7 +214,7 @@ class AuditTrailObjectApiLogsTest extends TestCase {
 		$this->request->method('getParams')->willReturn([]);
 		$this->setupAdminUser();
 		$this->history->expects($this->once())->method('enforcePurposeOnRoute')->with('reg', 'sch')
-			->willThrowException(new \OCA\OpenRegister\Service\Audit\PurposeRefusedException(rule: 'purpose-missing', reason: 'Name a purpose.'));
+			->willThrowException(new \OCA\OpenRegister\Exception\PurposeRefusedException(rule: 'purpose-missing', reason: 'Name a purpose.'));
 		$this->objectService->expects($this->never())->method('find');
 
 		$response = $this->controller()->objectLogs(id: 'obj-1', register: 'reg', schema: 'sch', objectService: $this->objectService);

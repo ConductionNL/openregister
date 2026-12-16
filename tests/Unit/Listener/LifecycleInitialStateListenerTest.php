@@ -157,7 +157,7 @@ class LifecycleInitialStateListenerTest extends TestCase {
 		);
 
 		$event = new ObjectCreatingEvent($this->object(['status' => 'closed']));
-		\OCA\OpenRegister\Service\SystemOperationContext::run(fn () => $this->listener->handle($event));
+		\OCA\OpenRegister\Kernel\Context\SystemOperationContext::run(fn () => $this->listener->handle($event));
 
 		$this->assertFalse($event->isPropagationStopped());
 

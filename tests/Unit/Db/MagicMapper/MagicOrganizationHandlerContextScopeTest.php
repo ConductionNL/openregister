@@ -27,9 +27,9 @@ use OCA\OpenRegister\Tests\Unit\Support\AdminFollowsGroups;
 use OCP\IUserManager;
 use OCA\OpenRegister\Db\MagicMapper\MagicMapperIdentity;
 use OCA\OpenRegister\Db\MagicMapper\MagicOrganizationHandler;
-use OCA\OpenRegister\Service\OrganisationContext;
+use OCA\OpenRegister\Kernel\Context\OrganisationContext;
 use OCA\OpenRegister\Service\SharedMasterDataService;
-use OCA\OpenRegister\Service\SystemOperationContext;
+use OCA\OpenRegister\Kernel\Context\SystemOperationContext;
 use OCP\IAppConfig;
 use OCP\IGroupManager;
 use OCP\IUser;
@@ -40,8 +40,8 @@ use Psr\Log\LoggerInterface;
 
 /**
  * @covers \OCA\OpenRegister\Db\MagicMapper\MagicOrganizationHandler
- * @uses   \OCA\OpenRegister\Service\OrganisationContext
- * @uses   \OCA\OpenRegister\Service\SystemOperationContext
+ * @uses   \OCA\OpenRegister\Kernel\Context\OrganisationContext
+ * @uses   \OCA\OpenRegister\Kernel\Context\SystemOperationContext
  * @uses \OCA\OpenRegister\Db\MagicMapper\MagicMapperIdentity
  * @uses \OCA\OpenRegister\Db\MagicMapper\OrganisationScopeTable
  * @uses \OCA\OpenRegister\Service\DeclaredPair

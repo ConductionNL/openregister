@@ -52,7 +52,7 @@ use OCA\OpenRegister\Kernel\Contracts\Value\SaveActor;
 use OCA\OpenRegister\Kernel\Contracts\Value\SavePolicy;
 use OCA\OpenRegister\Service\CauseFrame;
 use OCA\OpenRegister\Service\Credential\InjectableSecretRequest;
-use OCA\OpenRegister\Service\WriteCause;
+use OCA\OpenRegister\Kernel\Context\WriteCause;
 
 #[CoversClass(OutsideCustody::class)]
 #[CoversClass(CredentialBrokerService::class)]

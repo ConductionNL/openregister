@@ -47,8 +47,8 @@ use Psr\Log\LoggerInterface;
  * @uses \OCA\OpenRegister\Service\Rules\ConditionDialect
  * @uses \OCA\OpenRegister\Service\Rules\NamedConditionEvaluator
  * @uses \OCA\OpenRegister\Service\SchemaProperty
- * @uses \OCA\OpenRegister\Service\AnonymousEvaluationContext
- * @uses \OCA\OpenRegister\Service\SystemOperationContext
+ * @uses \OCA\OpenRegister\Kernel\Context\AnonymousEvaluationContext
+ * @uses \OCA\OpenRegister\Kernel\Context\SystemOperationContext
  */
 final class PropertyRbacHandlerSummariseValuesTest extends TestCase {
 	use BuildsStateFieldRuleResolver;

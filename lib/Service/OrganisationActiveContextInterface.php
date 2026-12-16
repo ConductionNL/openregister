@@ -24,6 +24,7 @@ namespace OCA\OpenRegister\Service;
 
 use Exception;
 use OCA\OpenRegister\Db\Organisation;
+use OCA\OpenRegister\Kernel\Context\OrganisationContext;
 
 /**
  * The current user's organisations and the active one, with the caches behind them.

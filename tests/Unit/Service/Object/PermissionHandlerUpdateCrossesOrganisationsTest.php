@@ -72,8 +72,8 @@ use OCA\OpenRegister\Service\Object\PermissionAsk;
  * @uses   \OCA\OpenRegister\Service\Rbac\McpScope
  * @uses   \OCA\OpenRegister\Service\Rbac\ObjectScopeResolver
  * @uses   \OCA\OpenRegister\Service\Rbac\ReadRuleTenancy
- * @uses   \OCA\OpenRegister\Service\AnonymousEvaluationContext
- * @uses   \OCA\OpenRegister\Service\SystemOperationContext
+ * @uses   \OCA\OpenRegister\Kernel\Context\AnonymousEvaluationContext
+ * @uses   \OCA\OpenRegister\Kernel\Context\SystemOperationContext
  * @uses \OCA\OpenRegister\Service\Rbac\UndecidablePosture
  * @uses \OCA\OpenRegister\Service\Authorization\AuthorizationBlock
  * @uses \OCA\OpenRegister\Service\Rbac\BreakGlassDeclaration

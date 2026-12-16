@@ -54,11 +54,11 @@ use ReflectionMethod;
  * @uses \OCA\OpenRegister\Service\Object\UniqueFieldScope
  * @uses \OCA\OpenRegister\Service\Object\ValidationLookups
  * @uses \OCA\OpenRegister\Service\Object\ValidationSchemaSource
- * @uses \OCA\OpenRegister\Service\OrganisationContext
+ * @uses \OCA\OpenRegister\Kernel\Context\OrganisationContext
  * @uses \OCA\OpenRegister\Service\Query\RelatedRowAccess
  * @uses \OCA\OpenRegister\Service\Query\RelatedRowLookups
  * @uses \OCA\OpenRegister\Service\Query\RelatedRowQueryApplier
- * @uses \OCA\OpenRegister\Service\SystemOperationContext
+ * @uses \OCA\OpenRegister\Kernel\Context\SystemOperationContext
  */
 class UniqueFieldUnreadablePropertyTest extends TestCase {
 

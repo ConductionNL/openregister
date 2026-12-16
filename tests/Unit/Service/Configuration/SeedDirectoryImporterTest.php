@@ -25,7 +25,7 @@ use OCA\OpenRegister\Service\AppConfigurationImporterInterface;
 use OCA\OpenRegister\Service\CauseFrame;
 use OCA\OpenRegister\Service\Configuration\SeedDirectoryImporter;
 use OCA\OpenRegister\Service\Configuration\SeedReport;
-use OCA\OpenRegister\Service\WriteCause;
+use OCA\OpenRegister\Kernel\Context\WriteCause;
 use OCA\OpenRegister\Tests\Support\FunctionShadow;
 use OCP\AppFramework\Utility\ITimeFactory;
 use OCP\IAppConfig;

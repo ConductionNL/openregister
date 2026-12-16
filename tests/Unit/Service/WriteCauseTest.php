@@ -39,12 +39,12 @@ declare(strict_types=1);
 namespace OCA\OpenRegister\Tests\Unit\Service;
 
 use OCA\OpenRegister\Service\CauseFrame;
-use OCA\OpenRegister\Service\WriteCause;
+use OCA\OpenRegister\Kernel\Context\WriteCause;
 use PHPUnit\Framework\TestCase;
 use RuntimeException;
 
 /**
- * @covers \OCA\OpenRegister\Service\WriteCause
+ * @covers \OCA\OpenRegister\Kernel\Context\WriteCause
  * @uses \OCA\OpenRegister\Service\CauseFrame
  *
  * @spec openspec/specs/enhanced-audit-trail/spec.md

@@ -56,7 +56,7 @@ use RuntimeException;
  * @uses   \OCA\OpenRegister\Db\Register
  * @uses   \OCA\OpenRegister\Db\Schema
  * @uses   \OCA\OpenRegister\Service\Reference\ObjectPreviewFormatter
- * @uses   \OCA\OpenRegister\Service\WriteCause
+ * @uses   \OCA\OpenRegister\Kernel\Context\WriteCause
  * @uses   \OCA\OpenRegister\Service\Search\ObjectSearchResultFormatter
  * @uses \OCA\OpenRegister\AppHost\SchemaScopeLookups
  * @uses \OCA\OpenRegister\Db\SchemaCatalog

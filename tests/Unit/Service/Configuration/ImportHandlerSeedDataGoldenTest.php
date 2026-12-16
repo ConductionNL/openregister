@@ -53,7 +53,7 @@ use ReflectionClass;
  * @uses \OCA\OpenRegister\Service\Configuration\SeedImport
  * @uses \OCA\OpenRegister\Service\Configuration\SeedDataObject
  * @uses \OCA\OpenRegister\Service\Configuration\ShippedSeedContent
- * @uses \OCA\OpenRegister\Service\SystemOperationContext
+ * @uses \OCA\OpenRegister\Kernel\Context\SystemOperationContext
  * @uses \OCA\OpenRegister\Db\Configuration
  * @uses \OCA\OpenRegister\Db\ObjectEntity
  * @uses \OCA\OpenRegister\Db\Register

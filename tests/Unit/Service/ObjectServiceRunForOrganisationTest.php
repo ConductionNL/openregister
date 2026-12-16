@@ -18,11 +18,11 @@ namespace OCA\OpenRegister\Tests\Unit\Service;
 
 use InvalidArgumentException;
 use OCA\OpenRegister\Db\Organisation;
-use OCA\OpenRegister\Service\AnonymousEvaluationContext;
+use OCA\OpenRegister\Kernel\Context\AnonymousEvaluationContext;
 use OCA\OpenRegister\Service\ObjectService;
-use OCA\OpenRegister\Service\OrganisationContext;
+use OCA\OpenRegister\Kernel\Context\OrganisationContext;
 use OCA\OpenRegister\Service\OrganisationService;
-use OCA\OpenRegister\Service\SystemOperationContext;
+use OCA\OpenRegister\Kernel\Context\SystemOperationContext;
 use OCP\IUser;
 use OCP\IUserSession;
 use PHPUnit\Framework\Attributes\DataProvider;
@@ -38,9 +38,9 @@ use OCP\IUserManager;
  * as an anonymous caller acting for the organisation.
  *
  * @covers \OCA\OpenRegister\Service\ObjectService
- * @uses   \OCA\OpenRegister\Service\OrganisationContext
- * @uses   \OCA\OpenRegister\Service\AnonymousEvaluationContext
- * @uses   \OCA\OpenRegister\Service\SystemOperationContext
+ * @uses   \OCA\OpenRegister\Kernel\Context\OrganisationContext
+ * @uses   \OCA\OpenRegister\Kernel\Context\AnonymousEvaluationContext
+ * @uses   \OCA\OpenRegister\Kernel\Context\SystemOperationContext
  * @uses   \OCA\OpenRegister\Db\Organisation
  * @uses \OCA\OpenRegister\Service\Object\Collaborators\ObjectCallerServices
  */

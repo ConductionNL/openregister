@@ -28,7 +28,7 @@ use OCA\OpenRegister\Service\Configuration\ImportHandler;
 use OCA\OpenRegister\Service\Configuration\PreviewHandler;
 use OCA\OpenRegister\Service\Configuration\UploadHandler;
 use OCA\OpenRegister\Service\ConfigurationService;
-use OCA\OpenRegister\Service\SystemOperationContext;
+use OCA\OpenRegister\Kernel\Context\SystemOperationContext;
 use OCP\App\IAppManager;
 use OCP\AppFramework\Http\JSONResponse;
 use OCP\IAppConfig;
@@ -46,14 +46,14 @@ use RuntimeException;
  * @uses   \OCA\OpenRegister\Service\Configuration\ConfigurationServicePlatform
  * @uses   \OCA\OpenRegister\Service\Configuration\ConfigurationTransferHandlers
  * @uses   \OCA\OpenRegister\Service\Configuration\FetchHandler
- * @uses   \OCA\OpenRegister\Service\SystemOperationContext
+ * @uses   \OCA\OpenRegister\Kernel\Context\SystemOperationContext
  * @uses   \OCA\OpenRegister\Support\FleetAppId
  * @uses   \OCA\OpenRegister\Support\FleetApp\FleetAppProbe
  * @uses   \OCA\OpenRegister\Support\FleetApp\FleetAppCatalogue
  * @uses   \OCA\OpenRegister\AppInfo\ClassAliasMap
  * @uses   \OCA\OpenRegister\Db\Configuration
  * @uses   \OCA\OpenRegister\Service\Configuration\SchemaImportOptions
- * @uses   \OCA\OpenRegister\Service\AnonymousEvaluationContext
+ * @uses   \OCA\OpenRegister\Kernel\Context\AnonymousEvaluationContext
  */
 class ConfigurationServiceDelegationTest extends TestCase {
 

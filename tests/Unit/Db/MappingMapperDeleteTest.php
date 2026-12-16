@@ -43,7 +43,7 @@ use RuntimeException;
  * @uses   \OCA\OpenRegister\Db\Tenancy\TenancyIdentityTrait
  * @uses   \OCA\OpenRegister\Db\Tenancy\TenancyServices
  * @uses   \OCA\OpenRegister\Kernel\Contracts\AdministratorCheck
- * @uses   \OCA\OpenRegister\Service\AnonymousEvaluationContext
+ * @uses   \OCA\OpenRegister\Kernel\Context\AnonymousEvaluationContext
  */
 class MappingMapperDeleteTest extends TestCase {
 

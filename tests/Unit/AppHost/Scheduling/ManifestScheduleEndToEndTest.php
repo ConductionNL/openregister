@@ -62,7 +62,7 @@ use OCA\OpenRegister\Event\ObjectUpdatedEvent;
  * @uses   \OCA\OpenRegister\Service\Flow\FlowScheduleService
  * @uses   \OCA\OpenRegister\Service\Flow\FlowTriggerValidator
  * @uses   \OCA\OpenRegister\Service\Flow\FlowUnattributed
- * @uses   \OCA\OpenRegister\Service\WriteCause
+ * @uses   \OCA\OpenRegister\Kernel\Context\WriteCause
  * @uses \OCA\OpenRegister\AppHost\Scheduling\ScheduleCadence
  * @uses \OCA\OpenRegister\AppHost\Scheduling\ScheduleCall
  * @uses \OCA\OpenRegister\Db\Flow\FlowSelection

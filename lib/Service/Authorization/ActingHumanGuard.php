@@ -27,7 +27,7 @@ namespace OCA\OpenRegister\Service\Authorization;
 use OCA\OpenRegister\Db\Schema;
 use OCA\OpenRegister\Exception\ActingHumanRefusedException;
 use OCA\OpenRegister\Service\Delegation\DelegationRequest;
-use OCA\OpenRegister\Service\SystemOperationContext;
+use OCA\OpenRegister\Kernel\Context\SystemOperationContext;
 use OCP\IAppConfig;
 
 /**

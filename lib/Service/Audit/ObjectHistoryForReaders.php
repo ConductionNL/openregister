@@ -50,6 +50,7 @@ use OCA\OpenRegister\Db\Schema;
 use OCA\OpenRegister\Kernel\Contracts\Core\ObjectReadAccessInterface;
 use Throwable;
 use OCA\OpenRegister\Kernel\Contracts\ObjectRef;
+use OCA\OpenRegister\Exception\PurposeRefusedException;
 
 /**
  * Reads one object's audit trail on behalf of a non-admin reader of that object.

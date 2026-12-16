@@ -47,7 +47,7 @@ use OCA\OpenRegister\Service\Rbac\OwnershipLog;
 use OCA\OpenRegister\Service\Rbac\OwnershipSources;
 use OCA\OpenRegister\Service\Rbac\OwnershipWriters;
 use OCA\OpenRegister\Service\Rbac\PrincipalDirectory;
-use OCA\OpenRegister\Service\SystemOperationContext;
+use OCA\OpenRegister\Kernel\Context\SystemOperationContext;
 use OCP\IAppConfig;
 use OCP\IGroupManager;
 use OCP\IUserManager;

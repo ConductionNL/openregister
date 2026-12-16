@@ -32,7 +32,7 @@ use OCA\OpenRegister\Exception\TaskSubjectWriteRefusedException;
 use OCA\OpenRegister\Exception\ValidationException;
 use OCA\OpenRegister\Kernel\Contracts\ObjectOperationsInterface;
 use OCA\OpenRegister\Service\Flow\FlowRunContext;
-use OCA\OpenRegister\Service\WriteCause;
+use OCA\OpenRegister\Kernel\Context\WriteCause;
 use OCP\IUserSession;
 use OCA\OpenRegister\Service\Flow\FlowRunFrame;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectSaveOptions;

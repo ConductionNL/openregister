@@ -26,7 +26,7 @@ use DateTimeInterface;
 use OCA\OpenRegister\Kernel\Contracts\Configuration\SeedDirectoryInterface;
 use OCA\OpenRegister\Service\AppConfigurationImporterInterface;
 use OCA\OpenRegister\Service\CauseFrame;
-use OCA\OpenRegister\Service\WriteCause;
+use OCA\OpenRegister\Kernel\Context\WriteCause;
 use OCP\AppFramework\Utility\ITimeFactory;
 use OCP\IAppConfig;
 use OCP\IConfig;

@@ -23,7 +23,7 @@ use OCA\OpenRegister\Db\Organisation;
 use OCA\OpenRegister\Db\OrganisationMapper;
 use OCA\OpenRegister\Service\Organisation\OrganisationPlatformServices;
 use OCA\OpenRegister\Service\Organisation\OrganisationUserServices;
-use OCA\OpenRegister\Service\OrganisationContext;
+use OCA\OpenRegister\Kernel\Context\OrganisationContext;
 use OCA\OpenRegister\Service\OrganisationService;
 use OCP\AppFramework\Db\DoesNotExistException;
 use OCP\IAppConfig;
@@ -42,7 +42,7 @@ use Psr\Log\LoggerInterface;
  * whoever holds the session, and new objects are stamped with it.
  *
  * @covers \OCA\OpenRegister\Service\OrganisationService
- * @uses   \OCA\OpenRegister\Service\OrganisationContext
+ * @uses   \OCA\OpenRegister\Kernel\Context\OrganisationContext
  * @uses   \OCA\OpenRegister\Db\Organisation
  * @uses \OCA\OpenRegister\Service\Organisation\OrganisationPlatformServices
  * @uses \OCA\OpenRegister\Service\Organisation\OrganisationUserServices

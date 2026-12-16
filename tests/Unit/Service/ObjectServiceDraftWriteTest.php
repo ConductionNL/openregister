@@ -117,14 +117,14 @@ use OCA\OpenRegister\Tests\Unit\Service\Object\Support\ObjectServiceFactory;
  * @uses \OCA\OpenRegister\Service\Hinge\LensResolver
  *
  * @SuppressWarnings(PHPMD.CouplingBetweenObjects)
- * @uses \OCA\OpenRegister\Service\AnonymousEvaluationContext
+ * @uses \OCA\OpenRegister\Kernel\Context\AnonymousEvaluationContext
  * @uses \OCA\OpenRegister\Service\Object\ObjectUpdateOptions
  * @uses \OCA\OpenRegister\Db\MagicMapper\StatisticsScope
  * @uses \OCA\OpenRegister\Kernel\Contracts\ListQuery
  * @uses \OCA\OpenRegister\Service\Object\ReadScope
  * @uses \OCA\OpenRegister\Service\Object\DraftCallerRule
  * @uses \OCA\OpenRegister\Service\Rbac\ExplicitReveal
- * @uses \OCA\OpenRegister\Service\SystemOperationContext
+ * @uses \OCA\OpenRegister\Kernel\Context\SystemOperationContext
  * @uses   \OCA\OpenRegister\Service\Object\ObjectDateValues
  * @uses \OCA\OpenRegister\Db\Schema\ObjectSourceDeclaration
  * @uses \OCA\OpenRegister\Db\Schema\PresentationAnnotations
@@ -412,7 +412,7 @@ class ObjectServiceDraftWriteTest extends TestCase {
 		try {
 			// Nobody signed in is judged as an anonymous web caller here: on the command line
 			// (where PHPUnit runs) a userless caller is the system, which no draft is kept from.
-			\OCA\OpenRegister\Service\AnonymousEvaluationContext::run(fn () => $this->saveOver());
+			\OCA\OpenRegister\Kernel\Context\AnonymousEvaluationContext::run(fn () => $this->saveOver());
 			$this->fail('A save over somebody else\'s draft was let through.');
 		} catch (NotAuthorizedException $refused) {
 			$this->assertSame('Only the person who started this draft can change it.', $refused->getMessage());

@@ -59,6 +59,7 @@ use Psr\Container\ContainerInterface;
 use Psr\Container\NotFoundExceptionInterface;
 use Psr\Log\LoggerInterface;
 use OCA\OpenRegister\Kernel\Contracts\Value\RepositorySearchPage;
+use OCA\OpenRegister\Kernel\Context\SystemOperationContext;
 
 /**
  * Class ConfigurationService

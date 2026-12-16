@@ -120,7 +120,7 @@ use ReflectionMethod;
  * @uses \OCA\OpenRegister\Db\EntityChangeDetector
  * @uses \OCA\OpenRegister\Db\SchemaPropertyInheritance
  * @uses \OCA\OpenRegister\Event\SchemaUpdatedEvent
- * @uses \OCA\OpenRegister\Service\AnonymousEvaluationContext
+ * @uses \OCA\OpenRegister\Kernel\Context\AnonymousEvaluationContext
  * @uses \OCA\OpenRegister\Service\Schemas\ScopedPropertyGovernance
  * @uses \OCA\OpenRegister\Db\SchemaMapper\ReferenceNormaliser
  * @uses \OCA\OpenRegister\Db\SchemaMapper\SchemaDefaults

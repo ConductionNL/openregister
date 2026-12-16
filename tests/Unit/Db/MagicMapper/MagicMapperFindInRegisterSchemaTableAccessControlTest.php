@@ -310,7 +310,7 @@ class MagicMapperFindInRegisterSchemaTableAccessControlTest extends TestCase {
 		$mapper = $this->makeMapper();
 
 		try {
-			\OCA\OpenRegister\Service\OrganisationContext::run(
+			\OCA\OpenRegister\Kernel\Context\OrganisationContext::run(
 				'org-a',
 				fn () => $mapper->findInRegisterSchemaTable(
 					identifier: 'uuid-portal-context',

@@ -79,7 +79,7 @@ use OCA\OpenRegister\Service\Object\SaveObject\ObjectSaveGuards;
  * @uses \OCA\OpenRegister\Service\Object\SaveObject\ObjectSlugLog
  * @uses \OCA\OpenRegister\Service\Object\SaveObject\ObjectSlugSource
  * @uses \OCA\OpenRegister\Service\Object\SaveObject\ObjectSlugStore
- * @uses \OCA\OpenRegister\Service\OrganisationContext
+ * @uses \OCA\OpenRegister\Kernel\Context\OrganisationContext
  * @uses   \OCA\OpenRegister\Db\SchemaCatalog
  * @uses   \OCA\OpenRegister\Db\Schema\ConfigurationEntryRules
  * @uses   \OCA\OpenRegister\Db\Schema\ConfigurationValidator
@@ -90,7 +90,7 @@ use OCA\OpenRegister\Service\Object\SaveObject\ObjectSaveGuards;
  * @uses   \OCA\OpenRegister\Kernel\Contracts\Value\SaveActor
  * @uses   \OCA\OpenRegister\Kernel\Contracts\Value\SavePolicy
  * @uses   \OCA\OpenRegister\Kernel\Contracts\CreateCandidate
- * @uses   \OCA\OpenRegister\Service\AnonymousEvaluationContext
+ * @uses   \OCA\OpenRegister\Kernel\Context\AnonymousEvaluationContext
  * @uses   \OCA\OpenRegister\Service\Object\SaveObject\CascadeRules
  * @uses   \OCA\OpenRegister\Service\Object\SaveObject\NestedSaveTransaction
  * @uses   \OCA\OpenRegister\Service\Object\SaveObject\ObjectWriteTarget
@@ -109,7 +109,7 @@ use OCA\OpenRegister\Service\Object\SaveObject\ObjectSaveGuards;
  * @uses   \OCA\OpenRegister\Service\PropertyWriteCheck
  * @uses   \OCA\OpenRegister\Service\Quality\UniqueHintCandidate
  * @uses   \OCA\OpenRegister\Service\Quality\UniqueHintScope
- * @uses   \OCA\OpenRegister\Service\SystemOperationContext
+ * @uses   \OCA\OpenRegister\Kernel\Context\SystemOperationContext
  * @uses   \OCA\OpenRegister\Db\MagicMapper\StatisticsScope
  * @uses   \OCA\OpenRegister\Kernel\Contracts\ListQuery
  * @uses   \OCA\OpenRegister\Service\Object\PermissionCheckOptions

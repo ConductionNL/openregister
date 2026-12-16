@@ -50,7 +50,7 @@ use Psr\Log\NullLogger;
  * @uses \OCA\OpenRegister\Service\Audit\TokenAttribution
  * @uses \OCA\OpenRegister\AppInfo\ClassAliasMap
  * @uses \OCA\OpenRegister\Service\Audit\OrganisationContextAttribution
- * @uses \OCA\OpenRegister\Service\OrganisationContext
+ * @uses \OCA\OpenRegister\Kernel\Context\OrganisationContext
  * @uses \OCA\OpenRegister\Service\ObjectAction\ObjectActionElevationScope
  * @uses \OCA\OpenRegister\Db\AuditTrail\AuditTrailMapperServices
  * @uses \OCA\OpenRegister\Db\AuditTrail\NamedActor

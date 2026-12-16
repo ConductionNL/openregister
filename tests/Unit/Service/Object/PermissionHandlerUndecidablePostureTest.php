@@ -63,7 +63,7 @@ use OCA\OpenRegister\Service\Object\PermissionAsk;
 * @uses \OCA\OpenRegister\Event\CustomScopeEvaluatingEvent
 * @uses \OCA\OpenRegister\Event\EvaluatedSchemaActionAccessors
 * @uses \OCA\OpenRegister\Kernel\Contracts\ListQuery
-* @uses \OCA\OpenRegister\Service\AnonymousEvaluationContext
+* @uses \OCA\OpenRegister\Kernel\Context\AnonymousEvaluationContext
 * @uses \OCA\OpenRegister\Service\ConditionUserResolvers
 * @uses \OCA\OpenRegister\Service\Object\DenialQuestion
 * @uses \OCA\OpenRegister\Service\Object\GroupRuleEntries
@@ -88,7 +88,7 @@ use OCA\OpenRegister\Service\Object\PermissionAsk;
 * @uses \OCA\OpenRegister\Service\Rbac\ObjectScopeResolver
 * @uses \OCA\OpenRegister\Service\Rbac\StagedDenial
 * @uses \OCA\OpenRegister\Service\Rbac\UndeclaredPropertyConditions
-* @uses \OCA\OpenRegister\Service\SystemOperationContext
+* @uses \OCA\OpenRegister\Kernel\Context\SystemOperationContext
 * @uses \OCA\OpenRegister\Service\Authorization\AuthorizationBlock
 * @uses \OCA\OpenRegister\Service\Confidentiality\ConfidentialityReadGate
 * @uses \OCA\OpenRegister\Service\Rbac\BreakGlassDeclaration

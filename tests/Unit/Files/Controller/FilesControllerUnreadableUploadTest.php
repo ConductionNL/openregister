@@ -54,7 +54,7 @@ use PHPUnit\Framework\TestCase;
  * @uses \OCA\OpenRegister\Service\CauseFrame
  * @uses \OCA\OpenRegister\Service\File\FileTarget
  * @uses \OCA\OpenRegister\Service\File\FileUpload
- * @uses \OCA\OpenRegister\Service\WriteCause
+ * @uses \OCA\OpenRegister\Kernel\Context\WriteCause
  */
 final class FilesControllerUnreadableUploadTest extends TestCase {
 

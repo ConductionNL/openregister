@@ -29,6 +29,7 @@ use OCA\OpenRegister\Db\Schema;
 use OCA\OpenRegister\Kernel\Contracts\Core\AuditRecorderInterface;
 use Psr\Log\LoggerInterface;
 use Throwable;
+use OCA\OpenRegister\Exception\PurposeRefusedException;
 
 /**
  * Decides whether a read needs a purpose, and refuses the ones that do not

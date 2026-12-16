@@ -49,7 +49,7 @@ use OCA\OpenRegister\Kernel\Contracts\Value\ObjectSaveOptions;
  * @uses \OCA\OpenRegister\Service\VocabularyCsvReader
  * @uses \OCA\OpenRegister\Service\VocabularyImportTally
  * @uses \OCA\OpenRegister\Service\VocabularyObjectStore
- * @uses \OCA\OpenRegister\Service\WriteCause
+ * @uses \OCA\OpenRegister\Kernel\Context\WriteCause
  * @uses \OCA\OpenRegister\Contract\ObjectFindOptions
  * @uses \OCA\OpenRegister\Contract\ObjectFindTarget
  * @uses \OCA\OpenRegister\Contract\ObjectSaveOptions

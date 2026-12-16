@@ -45,8 +45,8 @@ use RuntimeException;
  * @uses   \OCA\OpenRegister\Service\Audit\OrganisationContextAttribution
  * @uses   \OCA\OpenRegister\Service\Audit\PurposeAttribution
  * @uses   \OCA\OpenRegister\Service\Audit\TokenAttribution
- * @uses   \OCA\OpenRegister\Service\OrganisationContext
- * @uses   \OCA\OpenRegister\Service\WriteCause
+ * @uses   \OCA\OpenRegister\Kernel\Context\OrganisationContext
+ * @uses   \OCA\OpenRegister\Kernel\Context\WriteCause
  *
  * @spec openspec/specs/audit-trail-immutable/spec.md#requirement-every-user-facing-read-of-an-object-is-logged-as-a-read
  * @uses   \OCA\OpenRegister\Db\AuditTrail\AuditedChangeDetails

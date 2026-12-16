@@ -180,6 +180,10 @@ use OCA\OpenRegister\Service\Object\Collaborators\ObjectSearchServices;
 use OCA\OpenRegister\Service\Object\Collaborators\ObjectStorageServices;
 use OCA\OpenRegister\Service\Object\Collaborators\ObjectWriteServices;
 use TypeError;
+use OCA\OpenRegister\Kernel\Context\OrganisationContext;
+use OCA\OpenRegister\Kernel\Context\SystemOperationContext;
+use OCA\OpenRegister\Kernel\Context\AnonymousEvaluationContext;
+use OCA\OpenRegister\Kernel\Context\WriteCause;
 
 /**
  * Primary Object Management Service for OpenRegister

@@ -71,8 +71,8 @@ use ReflectionMethod;
  * @uses   \OCA\OpenRegister\Service\Object\SaveObject\BulkObjectSlugs
  * @uses   \OCA\OpenRegister\Service\ConditionMatcher
  * @uses   \OCA\OpenRegister\Service\OperatorEvaluator
- * @uses   \OCA\OpenRegister\Service\AnonymousEvaluationContext
- * @uses   \OCA\OpenRegister\Service\SystemOperationContext
+ * @uses   \OCA\OpenRegister\Kernel\Context\AnonymousEvaluationContext
+ * @uses   \OCA\OpenRegister\Kernel\Context\SystemOperationContext
  * @uses   \OCA\OpenRegister\Service\Rbac\DenyResolver
  * @uses   \OCA\OpenRegister\Service\Rbac\DenyEnforcementMode
  * @uses   \OCA\OpenRegister\Service\Rbac\GrantConstraints

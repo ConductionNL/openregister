@@ -11,7 +11,7 @@
  * Each write let through is remembered, so its audit row can name the action
  * (`elevatedBy`), the person (`triggeredBy`) and `runAs: system` (ADR-099).
  *
- * Request-scoped and stacked, like {@see \OCA\OpenRegister\Service\WriteCause}:
+ * Request-scoped and stacked, like {@see \OCA\OpenRegister\Kernel\Context\WriteCause}:
  * the frame is popped in a `finally`, so a throwing run never leaves an
  * elevation open for whatever the request does next. The schema save refuses
  * `elevate` on an async action, because a queued run executes after this

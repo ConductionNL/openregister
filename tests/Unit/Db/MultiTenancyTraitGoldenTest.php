@@ -34,8 +34,8 @@ use Exception;
 use OCA\OpenRegister\Db\MultiTenancyTrait;
 use OCA\OpenRegister\Db\Organisation;
 use OCA\OpenRegister\Db\OrganisationMapper;
-use OCA\OpenRegister\Service\AnonymousEvaluationContext;
-use OCA\OpenRegister\Service\SystemOperationContext;
+use OCA\OpenRegister\Kernel\Context\AnonymousEvaluationContext;
+use OCA\OpenRegister\Kernel\Context\SystemOperationContext;
 use OCP\AppFramework\Db\Entity;
 use OCP\DB\IResult;
 use OCP\DB\QueryBuilder\ICompositeExpression;
@@ -226,11 +226,11 @@ class TenancyGoldenHost {
  * @uses   \OCA\OpenRegister\Db\Tenancy\TenancyIdentityTrait
  * @uses   \OCA\OpenRegister\Exception\SharedMasterDataWriteException
  * @uses   \OCA\OpenRegister\Kernel\Contracts\AdministratorCheck
- * @uses   \OCA\OpenRegister\Service\AnonymousEvaluationContext
+ * @uses   \OCA\OpenRegister\Kernel\Context\AnonymousEvaluationContext
  * @uses   \OCA\OpenRegister\Service\DeclaredRow
  * @uses   \OCA\OpenRegister\Service\Rbac\AuthorizationRuleEvaluator
  * @uses   \OCA\OpenRegister\Service\SharedMasterDataService
- * @uses   \OCA\OpenRegister\Service\SystemOperationContext
+ * @uses   \OCA\OpenRegister\Kernel\Context\SystemOperationContext
  * @uses   \OCA\OpenRegister\Service\TenancyCollaborators
  * @uses   \OCA\OpenRegister\Service\TenantLogRedactor
  */

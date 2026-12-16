@@ -167,7 +167,7 @@ use OCA\OpenRegister\Service\Search\TextSearchConfiguration;
 use OCA\OpenRegister\Service\Object\ObjectEventGate;
 use OCA\OpenRegister\Service\Object\FacetCacheVersionInterface;
 use OCA\OpenRegister\Service\Object\SchemaTypeConverterInterface;
-use OCA\OpenRegister\Service\OrganisationContext;
+use OCA\OpenRegister\Kernel\Context\OrganisationContext;
 use OCA\OpenRegister\Service\Query\PropertyReadGuard;
 use OCA\OpenRegister\Service\Query\RelatedRowAccess;
 use OCA\OpenRegister\Service\Query\RelatedRowLookups;
@@ -11983,7 +11983,7 @@ class MagicMapper extends AbstractObjectMapper implements MagicMapperInterface, 
 	 * @spec openspec/specs/object-lifecycle/spec.md
 	 */
 	private function suppressLifecycleEvents(): bool {
-		if (\OCA\OpenRegister\Service\SystemOperationContext::isActive() === false) {
+		if (\OCA\OpenRegister\Kernel\Context\SystemOperationContext::isActive() === false) {
 			return false;
 		}
 
@@ -14037,7 +14037,7 @@ class MagicMapper extends AbstractObjectMapper implements MagicMapperInterface, 
 	 *
 	 * @return array The tables the search may run on.
 	 *
-	 * @throws \OCA\OpenRegister\Service\Audit\PurposeRefusedException When the caller may read a row in a table that refuses.
+	 * @throws \OCA\OpenRegister\Exception\PurposeRefusedException When the caller may read a row in a table that refuses.
 	 *
 	 * @spec openspec/specs/verwerkingsregister-api/spec.md
 	 */

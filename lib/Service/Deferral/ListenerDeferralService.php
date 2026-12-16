@@ -38,7 +38,7 @@ namespace OCA\OpenRegister\Service\Deferral;
 use OCA\OpenRegister\Kernel\Contracts\Core\DeferredEntry;
 use OCA\OpenRegister\Service\CauseFrame;
 use OCA\OpenRegister\Service\OrganisationServiceInterface;
-use OCA\OpenRegister\Service\WriteCause;
+use OCA\OpenRegister\Kernel\Context\WriteCause;
 use OCP\IUserSession;
 
 /**

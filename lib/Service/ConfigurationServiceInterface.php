@@ -27,6 +27,7 @@ use OCA\OpenRegister\Service\Configuration\CacheHandler;
 use OCA\OpenRegister\Service\Configuration\GitHubHandler;
 use OCA\OpenRegister\Service\Configuration\GitLabHandler;
 use OCP\AppFramework\Http\JSONResponse;
+use OCA\OpenRegister\Kernel\Context\SystemOperationContext;
 
 /**
  * Every public method of ConfigurationService. Callers depend on this interface, not on the class.

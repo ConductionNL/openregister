@@ -43,7 +43,7 @@ use Psr\Log\NullLogger;
  * @uses \OCA\OpenRegister\Service\Audit\PurposeAttribution
  * @uses \OCA\OpenRegister\Service\Audit\TokenAttribution
  * @uses \OCA\OpenRegister\AppInfo\ClassAliasMap
- * @uses \OCA\OpenRegister\Service\OrganisationContext
+ * @uses \OCA\OpenRegister\Kernel\Context\OrganisationContext
  * @uses \OCA\OpenRegister\Service\Audit\OrganisationContextAttribution
  * @uses \OCA\OpenRegister\Service\ObjectAction\ObjectActionElevationScope
  * @uses \OCA\OpenRegister\Service\Audit\ActingAgentAttribution
@@ -94,7 +94,7 @@ class AuditTrailToolInvocationInsertTest extends TestCase {
 	 * A row written inside an organisation context names the organisation in its sealed summary.
 	 */
 	public function testARowInsideAnOrganisationContextNamesTheOrganisation(): void {
-		$entry = \OCA\OpenRegister\Service\OrganisationContext::run(
+		$entry = \OCA\OpenRegister\Kernel\Context\OrganisationContext::run(
 			'org-a',
 			fn () => $this->mapper->recordToolInvocation(
 				invocation: new ToolInvocation(toolId: 'keepiq.listEntries', paramsDigest: hash('sha256', '{}'), resultSummary: ['count' => 3])

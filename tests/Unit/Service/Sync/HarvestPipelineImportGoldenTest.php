@@ -68,7 +68,7 @@ use OCA\OpenRegister\Kernel\Contracts\Value\ObjectSaveOptions;
  * @uses \OCA\OpenRegister\Service\Sync\SourceMapping
  * @uses \OCA\OpenRegister\Service\Sync\SyncConflict
  * @uses \OCA\OpenRegister\Service\Sync\SyncConflictResolver
- * @uses \OCA\OpenRegister\Service\WriteCause
+ * @uses \OCA\OpenRegister\Kernel\Context\WriteCause
  * @uses \OCA\OpenRegister\Service\Dmn\DecisionTableEvaluator
  * @uses \OCA\OpenRegister\Service\Sync\HarvestSourceRules
  * @uses \OCA\OpenRegister\Contract\ObjectFindOptions

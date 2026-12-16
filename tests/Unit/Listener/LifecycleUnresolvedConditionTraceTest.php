@@ -59,7 +59,7 @@ use Psr\Log\NullLogger;
  * @uses \OCA\OpenRegister\Listener\LifecycleEditReader
  * @uses \OCA\OpenRegister\Listener\Support\LifecycleTransitionAccess
  * @uses \OCA\OpenRegister\Listener\Support\LifecycleTransitionChecks
- * @uses \OCA\OpenRegister\Service\AnonymousEvaluationContext
+ * @uses \OCA\OpenRegister\Kernel\Context\AnonymousEvaluationContext
  * @uses \OCA\OpenRegister\Service\Lifecycle\LifecycleActionContext
  * @uses \OCA\OpenRegister\Service\Lifecycle\LifecycleOffEdgeMarks
  * @uses \OCA\OpenRegister\Service\Lifecycle\LifecycleTransitionResolver
@@ -73,7 +73,7 @@ use Psr\Log\NullLogger;
  * @uses \OCA\OpenRegister\Service\Rules\RuleDescriptor
  * @uses \OCA\OpenRegister\Service\Rules\RuleRunSubject
  * @uses \OCA\OpenRegister\Service\Rules\RuleTrace
- * @uses \OCA\OpenRegister\Service\SystemOperationContext
+ * @uses \OCA\OpenRegister\Kernel\Context\SystemOperationContext
  */
 class LifecycleUnresolvedConditionTraceTest extends TestCase {
 

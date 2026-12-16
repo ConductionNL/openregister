@@ -22,9 +22,9 @@ namespace OCA\OpenRegister\Db\Tenancy;
 
 use Exception;
 use OCA\OpenRegister\Db\Organisation;
-use OCA\OpenRegister\Service\AnonymousEvaluationContext;
+use OCA\OpenRegister\Kernel\Context\AnonymousEvaluationContext;
 use OCA\OpenRegister\Service\Rbac\AuthorizationRuleEvaluator;
-use OCA\OpenRegister\Service\SystemOperationContext;
+use OCA\OpenRegister\Kernel\Context\SystemOperationContext;
 use Symfony\Component\HttpFoundation\Response;
 
 /**

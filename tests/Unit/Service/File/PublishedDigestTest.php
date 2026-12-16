@@ -76,7 +76,7 @@ use RuntimeException;
  * @uses   \OCA\OpenRegister\Db\AuditTrail\AuditTrailMapperServices
  * @uses   \OCA\OpenRegister\Db\AuditTrail\AuditedChange
  * @uses   \OCA\OpenRegister\Db\ObjectEntity
- * @uses   \OCA\OpenRegister\Service\AnonymousEvaluationContext
+ * @uses   \OCA\OpenRegister\Kernel\Context\AnonymousEvaluationContext
  * @uses   \OCA\OpenRegister\Service\Audit\AuditRowAttribution
  * @uses   \OCA\OpenRegister\Service\Audit\AuditTrailCollaborators
  * @uses   \OCA\OpenRegister\Service\Audit\OrganisationContextAttribution
@@ -85,9 +85,9 @@ use RuntimeException;
  * @uses   \OCA\OpenRegister\Service\File\ObjectFileFinder
  * @uses   \OCA\OpenRegister\Service\File\ObjectFileLookup
  * @uses   \OCA\OpenRegister\Service\ObjectAction\ObjectActionElevationScope
- * @uses   \OCA\OpenRegister\Service\OrganisationContext
- * @uses   \OCA\OpenRegister\Service\SystemOperationContext
- * @uses   \OCA\OpenRegister\Service\WriteCause
+ * @uses   \OCA\OpenRegister\Kernel\Context\OrganisationContext
+ * @uses   \OCA\OpenRegister\Kernel\Context\SystemOperationContext
+ * @uses   \OCA\OpenRegister\Kernel\Context\WriteCause
  * @uses \OCA\OpenRegister\Service\Anonymisation\OriginalCustodyService
  * @uses \OCA\OpenRegister\Kernel\Contracts\AuditCategory
  * @uses \OCA\OpenRegister\Service\File\PublishedDigestTrail

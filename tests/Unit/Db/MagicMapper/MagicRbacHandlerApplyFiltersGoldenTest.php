@@ -47,7 +47,7 @@ use OCA\OpenRegister\Db\MagicMapper\MagicRbacSupport;
  * @covers \OCA\OpenRegister\Db\MagicMapper\MagicRbacHandler
  * @uses   \OCA\OpenRegister\Db\Schema
  * @uses   \OCA\OpenRegister\Db\MagicMapper\RbacFilterCall
- * @uses   \OCA\OpenRegister\Service\AnonymousEvaluationContext
+ * @uses   \OCA\OpenRegister\Kernel\Context\AnonymousEvaluationContext
  * @uses   \OCA\OpenRegister\Service\Object\DraftStatusPolicy
  * @uses   \OCA\OpenRegister\Service\Object\PermissionHandler
  * @uses   \OCA\OpenRegister\Service\Rbac\DenyEnforcementMode
@@ -56,7 +56,7 @@ use OCA\OpenRegister\Db\MagicMapper\MagicRbacSupport;
  * @uses   \OCA\OpenRegister\Service\Rbac\ObjectScopeResolver
  * @uses   \OCA\OpenRegister\Service\Rbac\RecordMetadataConditions
  * @uses   \OCA\OpenRegister\Service\Rbac\RuleColumns
- * @uses   \OCA\OpenRegister\Service\SystemOperationContext
+ * @uses   \OCA\OpenRegister\Kernel\Context\SystemOperationContext
  * @uses \OCA\OpenRegister\Db\MagicMapper\MagicMapperIdentity
  * @uses \OCA\OpenRegister\Db\MagicMapper\MagicRbacSettings
  * @uses \OCA\OpenRegister\Db\MagicMapper\MagicRbacSupport
@@ -266,7 +266,7 @@ class MagicRbacHandlerApplyFiltersGoldenTest extends TestCase {
 		try {
 			$apply = fn () => $handler->applyRbacFilters((new RbacFilterCall(qb: $this->recordingBuilder(), schema: $schema))->forAction($call[0])->onTable($call[1]));
 			if ($uid === '@anonymous') {
-				\OCA\OpenRegister\Service\AnonymousEvaluationContext::run($apply);
+				\OCA\OpenRegister\Kernel\Context\AnonymousEvaluationContext::run($apply);
 			} else {
 				$apply();
 			}

@@ -19,7 +19,7 @@ namespace OCA\OpenRegister\Tests\Unit\Db\MagicMapper;
 use OCP\IUserManager;
 use OCA\OpenRegister\Db\MagicMapper\MagicMapperIdentity;
 use OCA\OpenRegister\Db\MagicMapper\MagicOrganizationHandler;
-use OCA\OpenRegister\Service\AnonymousEvaluationContext;
+use OCA\OpenRegister\Kernel\Context\AnonymousEvaluationContext;
 use OCP\IAppConfig;
 use OCP\IGroupManager;
 use OCP\IUserSession;

@@ -49,7 +49,7 @@ use Psr\Log\LoggerInterface;
 
 /**
  * @covers \OCA\OpenRegister\Db\MagicMapper\MagicOrganizationHandler
- * @uses \OCA\OpenRegister\Service\OrganisationContext
+ * @uses \OCA\OpenRegister\Kernel\Context\OrganisationContext
  * @uses \OCA\OpenRegister\Db\MagicMapper\MagicMapperIdentity
  * @uses \OCA\OpenRegister\Db\MagicMapper\OrganisationScopeTable
  * @uses \OCA\OpenRegister\Kernel\Contracts\AdministratorCheck

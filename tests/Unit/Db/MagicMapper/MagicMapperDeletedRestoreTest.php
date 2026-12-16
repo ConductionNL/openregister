@@ -468,7 +468,7 @@ class MagicMapperDeletedRestoreTest extends TestCase {
 		$this->assertSame(5, $mapper->countDeletedAcrossAllMagicTables(_rbac: false, _multitenancy: false));
 		$this->assertSame(
 			0,
-			\OCA\OpenRegister\Service\OrganisationContext::run(
+			\OCA\OpenRegister\Kernel\Context\OrganisationContext::run(
 				'org-a',
 				static fn (): int => $mapper->countDeletedAcrossAllMagicTables(_rbac: false, _multitenancy: false)
 			),

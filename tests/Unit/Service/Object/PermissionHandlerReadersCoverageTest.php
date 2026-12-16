@@ -55,10 +55,10 @@ use RuntimeException;
  * @uses   \OCA\OpenRegister\Service\Rbac\PartyRoleSlots
  * @uses   \OCA\OpenRegister\Service\Object\BulkCaller
  * @uses   \OCA\OpenRegister\Kernel\Contracts\AdministratorCheck
- * @uses   \OCA\OpenRegister\Service\OrganisationContext
+ * @uses   \OCA\OpenRegister\Kernel\Context\OrganisationContext
  * @uses   \OCA\OpenRegister\Service\Rbac\GrantLookup
  * @uses \OCA\OpenRegister\Db\Register
- * @uses \OCA\OpenRegister\Service\AnonymousEvaluationContext
+ * @uses \OCA\OpenRegister\Kernel\Context\AnonymousEvaluationContext
  * @uses \OCA\OpenRegister\Service\Confidentiality\ConfidentialityReadGate
  * @uses \OCA\OpenRegister\Service\Object\DenialQuestion
  * @uses \OCA\OpenRegister\Service\Object\GroupRuleRequest
@@ -70,7 +70,7 @@ use RuntimeException;
  * @uses \OCA\OpenRegister\Service\Rbac\ObjectScopeResolver
  * @uses \OCA\OpenRegister\Service\Rbac\RoleBlockExpander
  * @uses \OCA\OpenRegister\Service\Rbac\UndecidablePosture
- * @uses \OCA\OpenRegister\Service\SystemOperationContext
+ * @uses \OCA\OpenRegister\Kernel\Context\SystemOperationContext
  * @uses \OCA\OpenRegister\Service\Object\GroupRuleEntries
  */
 class PermissionHandlerReadersCoverageTest extends TestCase {

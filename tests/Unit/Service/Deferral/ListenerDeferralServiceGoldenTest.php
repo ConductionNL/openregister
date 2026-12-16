@@ -51,7 +51,7 @@ require_once __DIR__ . '/../../../Support/ShutdownFunctionSpy.php';
  * @uses \OCA\OpenRegister\Kernel\Contracts\Core\DeferredEntry
  * @uses \OCA\OpenRegister\Service\Deferral\DeferredListenerContext
  * @uses \OCA\OpenRegister\Service\Deferral\JobArgumentBudget
- * @uses \OCA\OpenRegister\Service\WriteCause
+ * @uses \OCA\OpenRegister\Kernel\Context\WriteCause
  */
 class ListenerDeferralServiceGoldenTest extends TestCase {
 	private const FIXTURE = __DIR__ . '/fixtures/listener-deferral-service-golden.json';

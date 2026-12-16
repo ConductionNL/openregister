@@ -70,7 +70,7 @@ use Psr\Log\NullLogger;
  * @uses   \OCA\OpenRegister\Service\Object\FileWriteGuard
  * @uses   \OCA\OpenRegister\Service\Object\MoveAddress
  * @uses   \OCA\OpenRegister\Service\Object\ObjectEventGate
- * @uses   \OCA\OpenRegister\Service\SystemOperationContext
+ * @uses   \OCA\OpenRegister\Kernel\Context\SystemOperationContext
  * @uses \OCA\OpenRegister\Db\MagicMapper\MagicBulkHandler
  * @uses \OCA\OpenRegister\Db\MagicMapper\MagicFacetHandler
  * @uses \OCA\OpenRegister\Db\MagicMapper\MagicMapperIdentity
@@ -99,7 +99,7 @@ use Psr\Log\NullLogger;
  * @uses \OCA\OpenRegister\Db\AuditTrail\ObjectAuditEvent
  * @uses \OCA\OpenRegister\Db\AuditTrail\ObjectAuditEventOptions
  * @uses \OCA\OpenRegister\Db\MagicMapper\MagicRowWrite
- * @uses \OCA\OpenRegister\Service\AnonymousEvaluationContext
+ * @uses \OCA\OpenRegister\Kernel\Context\AnonymousEvaluationContext
  *
  * @spec openspec/specs/objects-crud/spec.md
  * @uses \OCA\OpenRegister\Db\MagicMapper\MagicBulkHandler
@@ -130,7 +130,7 @@ use Psr\Log\NullLogger;
  * @uses \OCA\OpenRegister\Db\AuditTrail\ObjectAuditEvent
  * @uses \OCA\OpenRegister\Db\AuditTrail\ObjectAuditEventOptions
  * @uses \OCA\OpenRegister\Db\MagicMapper\MagicRowWrite
- * @uses \OCA\OpenRegister\Service\AnonymousEvaluationContext
+ * @uses \OCA\OpenRegister\Kernel\Context\AnonymousEvaluationContext
  * @uses \OCA\OpenRegister\Service\Search\TextSearchConfiguration
  * @uses   \OCA\OpenRegister\Db\MagicMapper\DeferredChangeEvents
  * @uses   \OCA\OpenRegister\Db\MagicMapper\DeferredEventSnapshots

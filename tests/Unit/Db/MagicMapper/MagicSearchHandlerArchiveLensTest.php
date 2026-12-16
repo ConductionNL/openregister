@@ -45,7 +45,7 @@ use ReflectionClass;
  * @uses \OCA\OpenRegister\Service\Object\PreservedListing
  * @uses \OCA\OpenRegister\Db\MagicMapper\DeletedLens
  * @uses \OCA\OpenRegister\Service\Object\DraftStatusPolicy
- * @uses \OCA\OpenRegister\Service\OrganisationContext
+ * @uses \OCA\OpenRegister\Kernel\Context\OrganisationContext
  * @uses \OCA\OpenRegister\Db\MagicMapper\ConditionSqlRun
  * @uses \OCA\OpenRegister\Db\MagicMapper\DraftListRequest
  * @uses \OCA\OpenRegister\Db\MagicMapper\LifecycleColumns

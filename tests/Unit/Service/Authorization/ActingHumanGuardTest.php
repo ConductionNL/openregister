@@ -40,7 +40,7 @@ use OCA\OpenRegister\Service\Authorization\ActingHumanDelegationServices;
 use OCA\OpenRegister\Service\Authorization\ActingHumanGuard;
 use OCA\OpenRegister\Service\Authorization\MachineCredentialService;
 use OCA\OpenRegister\Service\Delegation\DelegationResolver;
-use OCA\OpenRegister\Service\SystemOperationContext;
+use OCA\OpenRegister\Kernel\Context\SystemOperationContext;
 use OCP\AppFramework\Utility\ITimeFactory;
 use OCP\IAppConfig;
 use OCP\IRequest;
@@ -59,13 +59,13 @@ use RuntimeException;
  * @covers \OCA\OpenRegister\Exception\ActingHumanRefusedException
  * @covers \OCA\OpenRegister\Service\Audit\TokenAttribution
  * @covers \OCA\OpenRegister\Service\Audit\TokenContext
- * @uses \OCA\OpenRegister\Service\AnonymousEvaluationContext
+ * @uses \OCA\OpenRegister\Kernel\Context\AnonymousEvaluationContext
  * @uses \OCA\OpenRegister\Kernel\Contracts\Value\NamedIdentifier
  * @uses \OCA\OpenRegister\Kernel\Contracts\Value\TokenIdentity
  * @uses \OCA\OpenRegister\Service\Delegation\DelegationRequest
  * @uses \OCA\OpenRegister\Service\Delegation\DelegationResolver
  * @uses \OCA\OpenRegister\Service\Delegation\DelegationVerdict
- * @uses \OCA\OpenRegister\Service\SystemOperationContext
+ * @uses \OCA\OpenRegister\Kernel\Context\SystemOperationContext
  * @uses \OCA\OpenRegister\Service\Audit\AuditRowAttribution
  * @uses \OCA\OpenRegister\Db\DelegationGrant
  * @uses \OCA\OpenRegister\Db\Schema

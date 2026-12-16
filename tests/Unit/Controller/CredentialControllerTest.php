@@ -67,7 +67,7 @@ use OCA\OpenRegister\Kernel\Contracts\Value\ObjectDeletion;
  * @uses \OCA\OpenRegister\Service\Credential\CredentialBrokerService
  * @uses \OCA\OpenRegister\Service\Credential\CredentialUpdateRequest
  * @uses \OCA\OpenRegister\Service\Sharing\SharePrincipalDeriver
- * @uses \OCA\OpenRegister\Service\WriteCause
+ * @uses \OCA\OpenRegister\Kernel\Context\WriteCause
  * @uses \OCA\OpenRegister\Service\Sharing\SharePrincipalDeriver
  * @uses \OCA\OpenRegister\Controller\Support\CredentialUpdateTarget
  * @uses \OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindOptions

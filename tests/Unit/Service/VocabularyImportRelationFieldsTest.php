@@ -33,7 +33,7 @@ use OCA\OpenRegister\Service\SkosNodeReader;
 use OCA\OpenRegister\Service\VocabularyConceptEdges;
 use OCA\OpenRegister\Service\VocabularyImportTally;
 use OCA\OpenRegister\Service\VocabularyObjectStore;
-use OCA\OpenRegister\Service\WriteCause;
+use OCA\OpenRegister\Kernel\Context\WriteCause;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\Attributes\DataProvider;

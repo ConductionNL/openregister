@@ -30,7 +30,7 @@ use OCA\OpenRegister\Event\SchemaDeletedEvent;
 use OCA\OpenRegister\Event\SchemaUpdatedEvent;
 use OCA\OpenRegister\Listener\EntityEditAuditListener;
 use OCA\OpenRegister\Service\Audit\EntityEditAuditor;
-use OCA\OpenRegister\Service\WriteCause;
+use OCA\OpenRegister\Kernel\Context\WriteCause;
 use OCA\OpenRegister\Service\CauseFrame;
 use OCP\EventDispatcher\Event;
 use OCP\IUserSession;
@@ -41,7 +41,7 @@ use Psr\Log\LoggerInterface;
  * @covers \OCA\OpenRegister\Listener\EntityEditAuditListener
  * @uses   \OCA\OpenRegister\Service\Audit\EntityEditAuditor
  * @uses   \OCA\OpenRegister\Service\Rbac\AuditRowWriter
- * @uses   \OCA\OpenRegister\Service\WriteCause
+ * @uses   \OCA\OpenRegister\Kernel\Context\WriteCause
  * @uses   \OCA\OpenRegister\Service\CauseFrame
  * @uses   \OCA\OpenRegister\Db\AuditTrail
  * @uses   \OCA\OpenRegister\Db\Schema

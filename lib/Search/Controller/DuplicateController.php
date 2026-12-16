@@ -41,7 +41,7 @@ use OCA\OpenRegister\Search\Service\Quality\ReviewedPair;
 use OCA\OpenRegister\Search\Service\Quality\PairDismissal;
 use OCA\OpenRegister\Search\Service\Quality\DedupRun;
 use OCA\OpenRegister\Search\Service\Quality\NearDuplicateScope;
-use OCA\OpenRegister\Service\WriteCause;
+use OCA\OpenRegister\Kernel\Context\WriteCause;
 use OCA\OpenRegister\Search\Controller\Support\DuplicateControllerServices;
 use OCP\AppFramework\Controller;
 use OCP\AppFramework\Http;

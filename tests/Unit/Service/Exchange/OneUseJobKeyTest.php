@@ -56,7 +56,7 @@ use RuntimeException;
  * @uses   \OCA\OpenRegister\Kernel\Contracts\Value\ObjectDeletion
  * @uses   \OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindTarget
  * @uses   \OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindOptions
- * @uses   \OCA\OpenRegister\Service\WriteCause
+ * @uses   \OCA\OpenRegister\Kernel\Context\WriteCause
  * @uses   \OCA\OpenRegister\Service\CauseFrame
  * @uses \OCA\OpenRegister\Contract\ObjectDeletion
  * @uses \OCA\OpenRegister\Contract\ObjectFindOptions

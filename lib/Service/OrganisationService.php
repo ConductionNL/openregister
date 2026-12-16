@@ -39,6 +39,7 @@ use OCP\IGroup;
 use OCP\IUser;
 use RuntimeException;
 use Symfony\Component\Uid\Uuid;
+use OCA\OpenRegister\Kernel\Context\OrganisationContext;
 
 /**
  * OrganisationService

@@ -37,6 +37,7 @@ use OCP\IGroupManager;
 use OCP\IUser;
 use Psr\Container\ContainerInterface;
 use Psr\Log\LoggerInterface;
+use OCA\OpenRegister\Kernel\Context\OrganisationContext;
 
 /**
  * Condition matcher for RBAC match expressions

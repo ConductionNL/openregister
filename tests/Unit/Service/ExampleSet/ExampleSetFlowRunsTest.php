@@ -67,7 +67,7 @@ use PHPUnit\Framework\Attributes\DataProvider;
  * @uses \OCA\OpenRegister\Search\Service\ExampleSet\ExampleSetViews
  * @uses \OCA\OpenRegister\Service\ExampleSet\ExampleSetWatchers
  * @uses \OCA\OpenRegister\Service\Task\TaskState
- * @uses \OCA\OpenRegister\Service\WriteCause
+ * @uses \OCA\OpenRegister\Kernel\Context\WriteCause
  * @uses \OCA\OpenRegister\Service\ExampleSet\ExampleSetCastShape
  * @uses \OCA\OpenRegister\Service\ExampleSet\ExampleSetConfigShape
  * @uses \OCA\OpenRegister\Service\ExampleSet\ExampleSetFragmentFile
@@ -138,7 +138,7 @@ use PHPUnit\Framework\Attributes\DataProvider;
  * @uses \OCA\OpenRegister\Service\ExampleSet\ExampleSetRestorePart
  * @covers \OCA\OpenRegister\Service\ExampleSet\ExampleSetFlowRunCheck
  * @uses \OCA\OpenRegister\Service\ExampleSet\ExampleSetTaskCalendar
- * @uses \OCA\OpenRegister\Service\OrganisationContext
+ * @uses \OCA\OpenRegister\Kernel\Context\OrganisationContext
  * @uses \OCA\OpenRegister\Service\Task\VtodoCalendarLocator
  * @uses   \OCA\OpenRegister\Db\FlowVersion
  * @uses   \OCA\OpenRegister\Db\Flow\FlowSelection

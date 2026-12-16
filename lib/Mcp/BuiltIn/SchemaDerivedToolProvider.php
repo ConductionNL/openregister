@@ -56,7 +56,7 @@ use OCA\OpenRegister\Mcp\IMcpToolProvider;
 use OCA\OpenRegister\Mcp\Service\Mcp\McpAnnotationValidator;
 use OCA\OpenRegister\Kernel\Contracts\ObjectOperationsInterface;
 use OCA\OpenRegister\Service\Capability\ToolReachLevels;
-use OCA\OpenRegister\Service\WriteCause;
+use OCA\OpenRegister\Kernel\Context\WriteCause;
 use Psr\Log\LoggerInterface;
 use stdClass;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectSaveOptions;

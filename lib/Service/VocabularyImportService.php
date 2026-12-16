@@ -43,6 +43,7 @@ use OCA\OpenRegister\Kernel\Contracts\ObjectOperationsInterface;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindOptions;
 use OCA\OpenRegister\Kernel\Contracts\VocabularyImporterInterface;
 use Psr\Log\LoggerInterface;
+use OCA\OpenRegister\Kernel\Context\WriteCause;
 
 /**
  * Idempotent SKOS JSON-LD / CSV importer for the vocabulary register.

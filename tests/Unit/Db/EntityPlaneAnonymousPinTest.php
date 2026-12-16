@@ -40,8 +40,8 @@ use OCA\OpenRegister\Db\Tenancy\EntityRbacTrait;
 use OCA\OpenRegister\Db\WebhookMapper;
 use OCA\OpenRegister\Mcp\Db\AgentMapper;
 use OCA\OpenRegister\Search\Db\ViewMapper;
-use OCA\OpenRegister\Service\AnonymousEvaluationContext;
-use OCA\OpenRegister\Service\SystemOperationContext;
+use OCA\OpenRegister\Kernel\Context\AnonymousEvaluationContext;
+use OCA\OpenRegister\Kernel\Context\SystemOperationContext;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 use ReflectionClass;
@@ -49,8 +49,8 @@ use ReflectionMethod;
 
 /**
  * @covers \OCA\OpenRegister\Db\Tenancy\EntityRbacTrait
- * @uses   \OCA\OpenRegister\Service\AnonymousEvaluationContext
- * @uses   \OCA\OpenRegister\Service\SystemOperationContext
+ * @uses   \OCA\OpenRegister\Kernel\Context\AnonymousEvaluationContext
+ * @uses   \OCA\OpenRegister\Kernel\Context\SystemOperationContext
  * @uses \OCA\OpenRegister\Db\ApplicationMapper
  * @uses \OCA\OpenRegister\Db\EndpointMapper
  * @uses \OCA\OpenRegister\Service\Rbac\AuthorizationRuleEvaluator

@@ -53,7 +53,7 @@ use OCA\OpenRegister\Service\Object\PermissionHandler;
 use OCA\OpenRegister\Service\Rules\ConditionDialect;
 use OCA\OpenRegister\Service\Rules\ConditionTracer;
 use OCA\OpenRegister\Service\Rules\RuleRunRecorder;
-use OCA\OpenRegister\Service\SystemOperationContext;
+use OCA\OpenRegister\Kernel\Context\SystemOperationContext;
 use OCA\OpenRegister\Service\Task\ResolvedChain;
 use OCA\OpenRegister\Service\Task\SequenceAnchor;
 use OCA\OpenRegister\Service\Task\TaskSequenceService;
@@ -94,7 +94,7 @@ use OCA\OpenRegister\Service\Lifecycle\TransitionPayload;
  * @uses   \OCA\OpenRegister\Event\ObjectUpdatingEvent
  * @uses   \OCA\OpenRegister\Lifecycle\GuardResult
  * @uses   \OCA\OpenRegister\Lifecycle\LifecycleGuardContext
- * @uses   \OCA\OpenRegister\Service\AnonymousEvaluationContext
+ * @uses   \OCA\OpenRegister\Kernel\Context\AnonymousEvaluationContext
  * @uses   \OCA\OpenRegister\Service\ApprovalChainAnnotationInstaller
  * @uses   \OCA\OpenRegister\Service\Calculation\CalculationEvaluator
  * @uses   \OCA\OpenRegister\Search\Service\Search\PlaceholderResolver
@@ -108,7 +108,7 @@ use OCA\OpenRegister\Service\Lifecycle\TransitionPayload;
  * @uses   \OCA\OpenRegister\Service\Rules\ConditionTracer
  * @uses   \OCA\OpenRegister\Service\Rules\RuleDescriptor
  * @uses   \OCA\OpenRegister\Service\Rules\RuleTrace
- * @uses   \OCA\OpenRegister\Service\SystemOperationContext
+ * @uses   \OCA\OpenRegister\Kernel\Context\SystemOperationContext
  * @uses   \OCA\OpenRegister\Service\Task\ApprovingOutcomeSet
  * @uses \OCA\OpenRegister\Db\Schema\ConfigurationEntryRules
  * @uses \OCA\OpenRegister\Db\Schema\ConfigurationValidator

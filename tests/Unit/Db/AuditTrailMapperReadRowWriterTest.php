@@ -34,7 +34,7 @@ use RuntimeException;
  * @uses \OCA\OpenRegister\AppInfo\ClassAliasMap
  * @uses \OCA\OpenRegister\Db\AuditTrailPayloadHelper
  * @uses \OCA\OpenRegister\Db\AuditTrail\AuditedChange
- * @uses \OCA\OpenRegister\Service\AnonymousEvaluationContext
+ * @uses \OCA\OpenRegister\Kernel\Context\AnonymousEvaluationContext
  * @uses \OCA\OpenRegister\Service\Audit\ActingAgentAttribution
  * @uses \OCA\OpenRegister\Service\Audit\ActingAgentContext
  * @uses \OCA\OpenRegister\Kernel\Contracts\AuditCategory
@@ -43,9 +43,9 @@ use RuntimeException;
  * @uses \OCA\OpenRegister\Service\Audit\OrganisationContextAttribution
  * @uses \OCA\OpenRegister\Service\Audit\PurposeAttribution
  * @uses \OCA\OpenRegister\Service\Audit\TokenAttribution
- * @uses \OCA\OpenRegister\Service\OrganisationContext
- * @uses \OCA\OpenRegister\Service\SystemOperationContext
- * @uses \OCA\OpenRegister\Service\WriteCause
+ * @uses \OCA\OpenRegister\Kernel\Context\OrganisationContext
+ * @uses \OCA\OpenRegister\Kernel\Context\SystemOperationContext
+ * @uses \OCA\OpenRegister\Kernel\Context\WriteCause
  * @uses   \OCA\OpenRegister\Db\AuditTrail\AuditedChangeDetails
  *
  * @spec openspec/specs/audit-trail-immutable/spec.md#requirement-every-user-facing-read-of-an-object-is-logged-as-a-read

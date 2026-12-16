@@ -25,7 +25,7 @@ namespace OCA\OpenRegister\Tests\Unit\Repair;
 use OCA\OpenRegister\Repair\RegisterDescriptorImport;
 use OCA\OpenRegister\Repair\SeedVocabularyRegister;
 use OCA\OpenRegister\Service\ConfigurationService;
-use OCA\OpenRegister\Service\SystemOperationContext;
+use OCA\OpenRegister\Kernel\Context\SystemOperationContext;
 use OCA\OpenRegister\Service\VocabularyImportService;
 use OCP\App\IAppManager;
 use OCP\Migration\IOutput;

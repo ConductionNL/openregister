@@ -43,7 +43,7 @@ use OCP\ICacheFactory;
  * @uses   \OCA\OpenRegister\Db\SchemaMapper\SchemaRowCache
  * @uses   \OCA\OpenRegister\Db\Schema
  * @uses   \OCA\OpenRegister\Db\MultiTenancyTrait
- * @uses   \OCA\OpenRegister\Service\OrganisationContext
+ * @uses   \OCA\OpenRegister\Kernel\Context\OrganisationContext
  * @uses \OCA\OpenRegister\Db\SchemaMapper\SchemaComposition
  * @uses \OCA\OpenRegister\Db\SchemaMapper\ParentReference
  * @uses \OCA\OpenRegister\Db\SchemaMapper\PropertyMerge

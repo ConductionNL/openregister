@@ -199,7 +199,7 @@ class AuditTrailControllerTest extends TestCase {
 		$this->request->method('getParams')->willReturn([]);
 		$history = $this->createMock(\OCA\OpenRegister\Service\Audit\ObjectHistoryForReaders::class);
 		$history->expects($this->once())->method('enforcePurposeOnRoute')->with('reg1', 'schema1')
-			->willThrowException(new \OCA\OpenRegister\Service\Audit\PurposeRefusedException(rule: 'purpose-missing', reason: 'Name a purpose.'));
+			->willThrowException(new \OCA\OpenRegister\Exception\PurposeRefusedException(rule: 'purpose-missing', reason: 'Name a purpose.'));
 		$this->logService->expects($this->never())->method('getLogs');
 		$controller = AuditTrailControllerFactory::create(
 			'openregister',

@@ -41,6 +41,8 @@ declare(strict_types=1);
 
 namespace OCA\OpenRegister\Kernel\Context;
 
+use OCA\OpenRegister\Service\CauseFrame;
+
 /**
  * The cause of the write currently being made, as an ambient frame.
  *

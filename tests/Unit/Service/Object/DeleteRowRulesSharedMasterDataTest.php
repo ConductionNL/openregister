@@ -49,7 +49,7 @@ use Psr\Container\ContainerInterface;
  * @uses   \OCA\OpenRegister\Service\DeclaredRow
  * @uses   \OCA\OpenRegister\Service\Object\DeleteCaller
  * @uses   \OCA\OpenRegister\Service\Object\PermissionCheckOptions
- * @uses   \OCA\OpenRegister\Service\OrganisationContext
+ * @uses   \OCA\OpenRegister\Kernel\Context\OrganisationContext
  */
 final class DeleteRowRulesSharedMasterDataTest extends TestCase {
 

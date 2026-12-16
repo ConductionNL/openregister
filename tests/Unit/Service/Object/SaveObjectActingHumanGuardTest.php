@@ -51,7 +51,7 @@ use OCA\OpenRegister\Service\Object\SaveObject\ObjectSaveGuards;
  * Through saveObject(): the guard is asked for a persisting save and its refusal stops the save.
  *
  * @covers \OCA\OpenRegister\Service\Object\SaveObject
- * @uses \OCA\OpenRegister\Service\AnonymousEvaluationContext
+ * @uses \OCA\OpenRegister\Kernel\Context\AnonymousEvaluationContext
  * @uses \OCA\OpenRegister\Service\Object\SaveObject\NestedSaveTransaction
  * @uses \OCA\OpenRegister\Service\Object\SaveObject\ObjectSlugBatch
  * @uses \OCA\OpenRegister\Service\Object\SaveObject\ObjectSlugClientValue
@@ -71,8 +71,8 @@ use OCA\OpenRegister\Service\Object\SaveObject\ObjectSaveGuards;
  * @uses \OCA\OpenRegister\Service\Object\SaveObject\SaveObjectServices
  * @uses \OCA\OpenRegister\Service\Object\SaveObject\SaveObjectTenancy
  * @uses \OCA\OpenRegister\Service\Object\SaveObject\SaveObjectValueHandlers
- * @uses \OCA\OpenRegister\Service\OrganisationContext
- * @uses \OCA\OpenRegister\Service\SystemOperationContext
+ * @uses \OCA\OpenRegister\Kernel\Context\OrganisationContext
+ * @uses \OCA\OpenRegister\Kernel\Context\SystemOperationContext
  * @uses \OCA\OpenRegister\Service\Object\DraftStatusPolicy
  * @uses \OCA\OpenRegister\Service\Object\ObjectVersionHandler
  * @uses \OCA\OpenRegister\Service\Object\SaveObject\CascadeRun

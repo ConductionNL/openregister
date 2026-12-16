@@ -82,7 +82,7 @@ use Psr\Log\NullLogger;
  * @uses \OCA\OpenRegister\Db\Schema\ConfigurationEntryRules
  * @uses \OCA\OpenRegister\Db\Schema\ConfigurationValidator
  * @uses \OCA\OpenRegister\Kernel\Contracts\AdministratorCheck
- * @uses \OCA\OpenRegister\Service\AnonymousEvaluationContext
+ * @uses \OCA\OpenRegister\Kernel\Context\AnonymousEvaluationContext
  * @uses \OCA\OpenRegister\Service\Authorization\AuthorizationBlock
  * @uses \OCA\OpenRegister\Service\Confidentiality\ConfidentialityAnnotationValidator
  * @uses \OCA\OpenRegister\Service\Confidentiality\ConfidentialityReadGate
@@ -111,11 +111,11 @@ use Psr\Log\NullLogger;
  * @uses \OCA\OpenRegister\Service\Rbac\TokenGrantTerms
  * @uses \OCA\OpenRegister\Service\Rbac\TokenGrantUse
  * @uses \OCA\OpenRegister\Service\Rbac\TokenNarrowing
- * @uses \OCA\OpenRegister\Service\SystemOperationContext
+ * @uses \OCA\OpenRegister\Kernel\Context\SystemOperationContext
  *
  * @spec openspec/specs/rbac-scopes/spec.md
  * @uses \OCA\OpenRegister\Db\MagicMapper\RbacMatchValue
- * @uses \OCA\OpenRegister\Service\OrganisationContext
+ * @uses \OCA\OpenRegister\Kernel\Context\OrganisationContext
  * @uses \OCA\OpenRegister\Service\Rbac\NarrowedAuthorization
  * @uses \OCA\OpenRegister\Service\Rbac\ReadRuleTenancy
  * @uses \OCA\OpenRegister\Service\Rbac\UndecidablePosture

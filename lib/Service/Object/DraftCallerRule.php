@@ -22,8 +22,8 @@ declare(strict_types=1);
 
 namespace OCA\OpenRegister\Service\Object;
 
-use OCA\OpenRegister\Service\AnonymousEvaluationContext;
-use OCA\OpenRegister\Service\SystemOperationContext;
+use OCA\OpenRegister\Kernel\Context\AnonymousEvaluationContext;
+use OCA\OpenRegister\Kernel\Context\SystemOperationContext;
 
 /**
  * Who a draft is kept from: everybody but its owner, an administrator and a system caller.

@@ -141,7 +141,7 @@ use Stringable;
  * @uses   \OCA\OpenRegister\Event\CustomScopeEvaluatingEvent
  * @uses   \OCA\OpenRegister\Event\EvaluatedSchemaActionAccessors
  * @uses   \OCA\OpenRegister\Kernel\Contracts\ListQuery
- * @uses   \OCA\OpenRegister\Service\AnonymousEvaluationContext
+ * @uses   \OCA\OpenRegister\Kernel\Context\AnonymousEvaluationContext
  * @uses   \OCA\OpenRegister\Service\ComparableInstants
  * @uses   \OCA\OpenRegister\Service\ConditionMatcher
  * @uses   \OCA\OpenRegister\Service\ConditionUserResolvers
@@ -169,7 +169,7 @@ use Stringable;
  * @uses   \OCA\OpenRegister\Service\Object\SchemaTypeConverter
  * @uses   \OCA\OpenRegister\Service\Object\VerbListing
  * @uses   \OCA\OpenRegister\Service\OperatorEvaluator
- * @uses   \OCA\OpenRegister\Service\OrganisationContext
+ * @uses   \OCA\OpenRegister\Kernel\Context\OrganisationContext
  * @uses   \OCA\OpenRegister\Service\Query\RelatedRowQueryApplier
  * @uses   \OCA\OpenRegister\Service\Rbac\AccessDeclarationValidators
  * @uses   \OCA\OpenRegister\Service\Rbac\AuthorizationColumn
@@ -205,7 +205,7 @@ use Stringable;
  * @uses   \OCA\OpenRegister\Service\Search\SearchGrammar
  * @uses   \OCA\OpenRegister\Service\Search\SearchTermParser
  * @uses   \OCA\OpenRegister\Service\Search\SearchTermSqlCompiler
- * @uses   \OCA\OpenRegister\Service\SystemOperationContext
+ * @uses   \OCA\OpenRegister\Kernel\Context\SystemOperationContext
  * @uses   \OCA\OpenRegister\Support\NullFilter
  * @uses \OCA\OpenRegister\Service\Authorization\AuthorizationBlock
  * @uses \OCA\OpenRegister\Service\Confidentiality\ConfidentialityReadGate

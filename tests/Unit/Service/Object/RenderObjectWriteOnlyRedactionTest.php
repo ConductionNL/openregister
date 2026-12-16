@@ -57,7 +57,7 @@ use OCA\OpenRegister\Tests\Support\BuildsStateFieldRuleResolver;
  * @uses \OCA\OpenRegister\Service\Object\InverseTarget
  * @uses \OCA\OpenRegister\Db\ObjectEntity
  * @uses \OCA\OpenRegister\Db\Schema
- * @uses \OCA\OpenRegister\Service\AnonymousEvaluationContext
+ * @uses \OCA\OpenRegister\Kernel\Context\AnonymousEvaluationContext
  * @uses \OCA\OpenRegister\Service\Archival\ArchivalDecisionResolver
  * @uses \OCA\OpenRegister\Service\Archival\UnestablishedValues
  * @uses \OCA\OpenRegister\Service\Calculation\CalculationEvaluator
@@ -67,7 +67,7 @@ use OCA\OpenRegister\Tests\Support\BuildsStateFieldRuleResolver;
  * @uses \OCA\OpenRegister\Service\PropertyAccessRequest
  * @uses \OCA\OpenRegister\Service\Rules\ConditionDialect
  * @uses \OCA\OpenRegister\Search\Service\Search\PlaceholderResolver
- * @uses \OCA\OpenRegister\Service\SystemOperationContext
+ * @uses \OCA\OpenRegister\Kernel\Context\SystemOperationContext
  * @uses \OCA\OpenRegister\Service\Object\RenderContext
  * @uses \OCA\OpenRegister\Service\Rbac\ExplicitReveal
  * @uses \OCA\OpenRegister\Db\SchemaCatalog
@@ -530,7 +530,7 @@ class RenderObjectWriteOnlyRedactionTest extends TestCase {
 	public function testCheapPathRowRedactionStripsWriteOnlyUnderSystemOperationContext(): void {
 		$rows = [$this->sourceEntity()];
 
-		\OCA\OpenRegister\Service\SystemOperationContext::run(
+		\OCA\OpenRegister\Kernel\Context\SystemOperationContext::run(
 			function () use (&$rows) {
 				$this->renderer($this->schemaWithWriteOnlySecrets())->redactWriteOnlyFromRows($rows, true);
 			}
@@ -651,7 +651,7 @@ class RenderObjectWriteOnlyRedactionTest extends TestCase {
 		$outside = [clone $entityRow, $arrayRow];
 		$this->renderer($schema)->redactWriteOnlyFromRows($outside, true);
 		$inside = [clone $entityRow, $arrayRow];
-		\OCA\OpenRegister\Service\SystemOperationContext::run(function () use (&$inside, $schema): void {
+		\OCA\OpenRegister\Kernel\Context\SystemOperationContext::run(function () use (&$inside, $schema): void {
 			$this->renderer($schema)->redactWriteOnlyFromRows($inside, true);
 		});
 
@@ -802,7 +802,7 @@ class RenderObjectWriteOnlyRedactionTest extends TestCase {
 	public function testCheapPathLeavesTheEnvelopeInASystemOperation(): void {
 		$rows = [$this->careRecord()];
 
-		\OCA\OpenRegister\Service\SystemOperationContext::run(
+		\OCA\OpenRegister\Kernel\Context\SystemOperationContext::run(
 			function () use (&$rows) {
 				$this->renderer(schema: $this->schemaWithAnEncryptedProperty(), extensions: $this->decryptingExtensions())->redactWriteOnlyFromRows($rows, true);
 			}

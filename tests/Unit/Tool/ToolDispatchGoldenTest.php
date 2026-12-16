@@ -51,7 +51,7 @@ use RuntimeException;
  * @uses \OCA\OpenRegister\Mcp\Tool\ToolCallTrail
  * @uses \OCA\OpenRegister\Mcp\Tool\ToolLogOptions
  * @uses \OCA\OpenRegister\Service\CauseFrame
- * @uses \OCA\OpenRegister\Service\WriteCause
+ * @uses \OCA\OpenRegister\Kernel\Context\WriteCause
  */
 class ToolDispatchGoldenTest extends TestCase
 {

@@ -69,7 +69,7 @@ use OCA\OpenRegister\Service\Object\PermissionAsk;
  * @uses   \OCA\OpenRegister\Kernel\Contracts\ObjectRef
  * @uses   \OCA\OpenRegister\Kernel\Contracts\RegisterSchemaRef
  * @uses   \OCA\OpenRegister\Service\CauseFrame
- * @uses   \OCA\OpenRegister\Service\WriteCause
+ * @uses   \OCA\OpenRegister\Kernel\Context\WriteCause
  * @uses   \OCA\OpenRegister\Service\WritePhase
  * @uses   \OCA\OpenRegister\Controller\Support\WriteFailureAnswer
  * @uses   \OCA\OpenRegister\Exception\DatabaseErrorChain

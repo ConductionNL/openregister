@@ -496,7 +496,7 @@ class ObjectEntity extends Entity implements JsonSerializable, ObjectEntityInter
 	 * Unlike `updated`, which moves on every write, this moves only on a write
 	 * made by a signed-in user in a web request. A background job, an occ
 	 * command, a repair step, a system-elevated write or a write labelled with
-	 * a non-person {@see \OCA\OpenRegister\Service\WriteCause} leaves it as
+	 * a non-person {@see \OCA\OpenRegister\Kernel\Context\WriteCause} leaves it as
 	 * it was. Null until a person writes the object.
 	 *
 	 * @var DateTime|null

@@ -54,7 +54,7 @@ use ReflectionClass;
  * @uses   \OCA\OpenRegister\Db\Register
  * @uses   \OCA\OpenRegister\Db\Schema
  * @uses   \OCA\OpenRegister\Db\Configuration
- * @uses   \OCA\OpenRegister\Service\SystemOperationContext
+ * @uses   \OCA\OpenRegister\Kernel\Context\SystemOperationContext
  * @uses \OCA\OpenRegister\Service\Object\SaveObject\MetadataHydrationHandler
  * @uses \OCA\OpenRegister\Service\Object\SaveObject\ObjectSlugBatch
  * @uses \OCA\OpenRegister\Service\Object\SaveObject\ObjectSlugClientValue

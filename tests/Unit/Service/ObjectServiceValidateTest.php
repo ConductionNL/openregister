@@ -35,10 +35,10 @@ declare(strict_types=1);
  * @uses \OCA\OpenRegister\Service\Object\RepeatingGroupValidator
  * @uses \OCA\OpenRegister\Service\Geo\GeoJsonGeometryValidator
  * @uses \OCA\OpenRegister\Service\Hinge\LensResolver
- * @uses \OCA\OpenRegister\Service\AnonymousEvaluationContext
+ * @uses \OCA\OpenRegister\Kernel\Context\AnonymousEvaluationContext
  * @uses \OCA\OpenRegister\Service\Object\DraftCallerRule
  * @uses \OCA\OpenRegister\Service\Rbac\ExplicitReveal
- * @uses \OCA\OpenRegister\Service\SystemOperationContext
+ * @uses \OCA\OpenRegister\Kernel\Context\SystemOperationContext
  * @uses   \OCA\OpenRegister\Service\Object\ObjectDateValues
  * @uses \OCA\OpenRegister\Db\Schema\ObjectSourceDeclaration
  * @uses \OCA\OpenRegister\Db\Schema\PresentationAnnotations

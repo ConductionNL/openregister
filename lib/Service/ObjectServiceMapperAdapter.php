@@ -25,6 +25,7 @@ use OCA\OpenRegister\Service\Object\ValidateObjectInterface;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectSaveOptions;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectDeletion;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindTarget;
+use OCA\OpenRegister\Kernel\Context\WriteCause;
 
 /**
  * Adapter that exposes a mapper-like API over ObjectService.

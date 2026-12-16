@@ -24,8 +24,8 @@ namespace OCA\OpenRegister\Service\Object;
 
 use DateTime;
 use OCA\OpenRegister\Db\ObjectEntity;
-use OCA\OpenRegister\Service\SystemOperationContext;
-use OCA\OpenRegister\Service\WriteCause;
+use OCA\OpenRegister\Kernel\Context\SystemOperationContext;
+use OCA\OpenRegister\Kernel\Context\WriteCause;
 use OCP\IRequest;
 use OCP\IUserSession;
 

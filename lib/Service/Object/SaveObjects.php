@@ -85,7 +85,7 @@ use OCA\OpenRegister\Service\Object\SaveObjects\BulkSchemaAnalysis;
 use OCA\OpenRegister\Service\Object\SaveObjects\BulkSaveRun;
 use OCA\OpenRegister\Service\Object\SaveObjects\IdentifiedRow;
 use OCA\OpenRegister\Service\Object\SaveObjects\PersistedChunk;
-use OCA\OpenRegister\Service\SystemOperationContext;
+use OCA\OpenRegister\Kernel\Context\SystemOperationContext;
 use OCP\IGroupManager;
 use OCP\IUser;
 use Symfony\Component\Uid\Uuid;

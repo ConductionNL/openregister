@@ -79,7 +79,7 @@ use Psr\Log\LoggerInterface;
  * @uses \OCA\OpenRegister\Service\ObjectAction\ObjectActionShape
  * @uses \OCA\OpenRegister\Service\ObjectAction\ObjectActionTarget
  * @uses \OCA\OpenRegister\Service\ObjectAction\SchemaRules
- * @uses \OCA\OpenRegister\Service\WriteCause
+ * @uses \OCA\OpenRegister\Kernel\Context\WriteCause
  * @uses \OCA\OpenRegister\Exception\BulkJobRefusedException
  * @uses \OCA\OpenRegister\Service\ObjectAction\ObjectActionDeclarations
  * @uses \OCA\OpenRegister\Service\ObjectAction\ObjectActionSelection

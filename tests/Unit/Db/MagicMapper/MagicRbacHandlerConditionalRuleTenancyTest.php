@@ -87,7 +87,7 @@ use OCA\OpenRegister\Db\MagicMapper\TableFilterRun;
  * @uses   \OCA\OpenRegister\Service\Rbac\DepartmentMatrixValidator
  * @uses   \OCA\OpenRegister\Service\Rbac\MatrixRowWhere
  * @uses   \OCA\OpenRegister\Service\Rbac\MatrixRowsFromApps
- * @uses   \OCA\OpenRegister\Service\OrganisationContext
+ * @uses   \OCA\OpenRegister\Kernel\Context\OrganisationContext
  * @uses   \OCA\OpenRegister\Service\Rbac\RuleColumns
  * @uses   \OCA\OpenRegister\Service\Rbac\UnknownRuleKeyFindings
  * @uses \OCA\OpenRegister\Service\Rbac\StoredRuleBlocks

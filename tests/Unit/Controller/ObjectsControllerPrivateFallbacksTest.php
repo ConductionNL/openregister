@@ -24,7 +24,7 @@ use OCA\OpenRegister\Kernel\Contracts\ObjectOperationsInterface;
 use OCA\OpenRegister\Service\Object\FacetResponseCache;
 use OCA\OpenRegister\Service\Object\ListFacetCache;
 use OCA\OpenRegister\Service\ObjectService;
-use OCA\OpenRegister\Service\WriteCause;
+use OCA\OpenRegister\Kernel\Context\WriteCause;
 use OCA\OpenRegister\Tests\Unit\Controller\Support\ObjectsControllerFactory;
 use OCP\App\IAppManager;
 use OCP\AppFramework\Http\JSONResponse;
@@ -56,7 +56,7 @@ use RuntimeException;
  * @uses   \OCA\OpenRegister\Controller\Support\ObjectCountScope
  * @uses   \OCA\OpenRegister\Controller\Support\RawRequestBody
  * @uses   \OCA\OpenRegister\Service\Object\ListFacetCache
- * @uses   \OCA\OpenRegister\Service\WriteCause
+ * @uses   \OCA\OpenRegister\Kernel\Context\WriteCause
  * @uses   \OCA\OpenRegister\Db\ObjectEntity
  * @uses   \OCA\OpenRegister\Db\Schema
  * @uses \OCA\OpenRegister\Contract\ObjectSelection

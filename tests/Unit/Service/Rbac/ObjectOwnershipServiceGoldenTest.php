@@ -54,7 +54,7 @@ use OCA\OpenRegister\Service\Rbac\OrganisationSpecialRights;
 use OCA\OpenRegister\Service\Rbac\OwnershipGuards;
 use OCA\OpenRegister\Service\Rbac\OwnershipWriters;
 use OCA\OpenRegister\Service\Rbac\PrincipalDirectory;
-use OCA\OpenRegister\Service\SystemOperationContext;
+use OCA\OpenRegister\Kernel\Context\SystemOperationContext;
 use OCP\IGroupManager;
 use OCP\IUser;
 use OCP\IUserManager;
@@ -72,7 +72,7 @@ use Throwable;
  * @uses \OCA\OpenRegister\Db\Register
  * @uses \OCA\OpenRegister\Db\RegisterSchema
  * @uses \OCA\OpenRegister\Db\Schema
- * @uses \OCA\OpenRegister\Service\AnonymousEvaluationContext
+ * @uses \OCA\OpenRegister\Kernel\Context\AnonymousEvaluationContext
  * @uses \OCA\OpenRegister\Service\Rbac\AuthorizationAssignment
  * @uses \OCA\OpenRegister\Service\Rbac\GrantCaller
  * @uses \OCA\OpenRegister\Service\Rbac\GrantManageGuard
@@ -89,12 +89,12 @@ use Throwable;
  * @uses \OCA\OpenRegister\Service\Rbac\OwnershipSources
  * @uses \OCA\OpenRegister\Service\Rbac\OwnershipWriters
  * @uses \OCA\OpenRegister\Service\Rbac\PrincipalDirectory
- * @uses \OCA\OpenRegister\Service\SystemOperationContext
+ * @uses \OCA\OpenRegister\Kernel\Context\SystemOperationContext
  * @uses   \OCA\OpenRegister\Db\ObjectEntity
  * @uses   \OCA\OpenRegister\Db\Register
  * @uses   \OCA\OpenRegister\Db\RegisterSchema
  * @uses   \OCA\OpenRegister\Db\Schema
- * @uses   \OCA\OpenRegister\Service\AnonymousEvaluationContext
+ * @uses   \OCA\OpenRegister\Kernel\Context\AnonymousEvaluationContext
  * @uses   \OCA\OpenRegister\Service\Rbac\AuthorizationAssignment
  * @uses   \OCA\OpenRegister\Service\Rbac\GrantCaller
  * @uses   \OCA\OpenRegister\Service\Rbac\GrantManageGuard
@@ -111,7 +111,7 @@ use Throwable;
  * @uses   \OCA\OpenRegister\Service\Rbac\OwnershipSources
  * @uses   \OCA\OpenRegister\Service\Rbac\OwnershipWriters
  * @uses   \OCA\OpenRegister\Service\Rbac\PrincipalDirectory
- * @uses   \OCA\OpenRegister\Service\SystemOperationContext
+ * @uses   \OCA\OpenRegister\Kernel\Context\SystemOperationContext
  * @uses   \OCA\OpenRegister\Db\AuditTrail
  * @uses   \OCA\OpenRegister\Db\AuditTrail\AuditedChange
  * @uses   \OCA\OpenRegister\Kernel\Contracts\AdministratorCheck

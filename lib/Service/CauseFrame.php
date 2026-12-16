@@ -25,6 +25,8 @@ declare(strict_types=1);
 
 namespace OCA\OpenRegister\Service;
 
+use OCA\OpenRegister\Kernel\Context\WriteCause;
+
 /**
  * The cause and run {@see WriteCause::runAs()} pushes for the duration of one operation.
  *

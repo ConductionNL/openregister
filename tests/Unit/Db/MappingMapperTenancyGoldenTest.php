@@ -54,7 +54,7 @@ use Psr\Log\NullLogger;
  * @uses   \OCA\OpenRegister\Db\Tenancy\TenancyIdentityTrait
  * @uses   \OCA\OpenRegister\Db\Tenancy\TenancyServices
  * @uses   \OCA\OpenRegister\Kernel\Contracts\AdministratorCheck
- * @uses   \OCA\OpenRegister\Service\AnonymousEvaluationContext
+ * @uses   \OCA\OpenRegister\Kernel\Context\AnonymousEvaluationContext
  * @uses   \OCA\OpenRegister\Service\Rbac\AuthorizationRuleEvaluator
  */
 final class MappingMapperTenancyGoldenTest extends TestCase {

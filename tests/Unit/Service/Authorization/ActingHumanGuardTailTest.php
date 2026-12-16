@@ -42,7 +42,7 @@ use Psr\Log\LoggerInterface;
  * @covers \OCA\OpenRegister\Service\Authorization\ActingHumanGuard
  * @uses \OCA\OpenRegister\Db\DelegationGrant
  * @uses \OCA\OpenRegister\Db\Schema
- * @uses \OCA\OpenRegister\Service\AnonymousEvaluationContext
+ * @uses \OCA\OpenRegister\Kernel\Context\AnonymousEvaluationContext
  * @uses \OCA\OpenRegister\Kernel\Contracts\Value\NamedIdentifier
  * @uses \OCA\OpenRegister\Service\Audit\TokenContext
  * @uses \OCA\OpenRegister\Kernel\Contracts\Value\TokenIdentity
@@ -50,7 +50,7 @@ use Psr\Log\LoggerInterface;
  * @uses \OCA\OpenRegister\Service\Delegation\DelegationRequest
  * @uses \OCA\OpenRegister\Service\Delegation\DelegationResolver
  * @uses \OCA\OpenRegister\Service\Delegation\DelegationVerdict
- * @uses \OCA\OpenRegister\Service\SystemOperationContext
+ * @uses \OCA\OpenRegister\Kernel\Context\SystemOperationContext
  * @uses \OCA\OpenRegister\Service\Authorization\ActingHumanCallerServices
  * @uses \OCA\OpenRegister\Service\Authorization\ActingHumanDelegationServices
  */

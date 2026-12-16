@@ -23,7 +23,7 @@ declare(strict_types=1);
 namespace OCA\OpenRegister\Service\Calendar;
 
 use InvalidArgumentException;
-use OCA\OpenRegister\Service\WriteCause;
+use OCA\OpenRegister\Kernel\Context\WriteCause;
 
 /**
  * The attendee responses the calendar feed endpoints read and record.

@@ -25,7 +25,7 @@ namespace OCA\OpenRegister\Tests\Unit\Service\Audit;
 // phpcs:disable CustomSniffs.Functions.NamedParameters.RequireNamedParameters -- PHPUnit positional assertions.
 
 use OCA\OpenRegister\Kernel\Contracts\Core\ReadPurposeRefusalInterface;
-use OCA\OpenRegister\Service\Audit\PurposeRefusedException;
+use OCA\OpenRegister\Exception\PurposeRefusedException;
 use PHPUnit\Framework\TestCase;
 
 /**

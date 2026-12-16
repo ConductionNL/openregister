@@ -45,7 +45,7 @@ use RuntimeException;
  *
  * @covers \OCA\OpenRegister\Service\Credential\VaultBacklogMigrator
  * @uses   \OCA\OpenRegister\Service\Credential\OAuth2CredentialObjects
- * @uses   \OCA\OpenRegister\Service\WriteCause
+ * @uses   \OCA\OpenRegister\Kernel\Context\WriteCause
  * @uses   \OCA\OpenRegister\Service\CauseFrame
  * @uses   \OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindOptions
  * @uses \OCA\OpenRegister\Contract\ObjectFindOptions

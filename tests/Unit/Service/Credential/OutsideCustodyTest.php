@@ -42,7 +42,7 @@ use OCA\OpenRegister\Service\Credential\OutsideVaultConnection;
 use OCA\OpenRegister\Service\Credential\OutsideVaultReader;
 use OCA\OpenRegister\Service\Credential\ProviderCatalogue;
 use OCA\OpenRegister\Service\Credential\VaultReference;
-use OCA\OpenRegister\Service\WriteCause;
+use OCA\OpenRegister\Kernel\Context\WriteCause;
 use OCP\AppFramework\Utility\ITimeFactory;
 use OCP\Http\Client\IClient;
 use OCP\Http\Client\IClientService;

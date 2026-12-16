@@ -405,7 +405,7 @@ class ObjectFilesArchiveControllerTest extends TestCase {
 		$this->objectService->expects($this->never())->method('find');
 		$guard = $this->createMock(\OCA\OpenRegister\Kernel\Contracts\ReadPurposeCheckInterface::class);
 		$guard->method('enforce')->willThrowException(
-			new \OCA\OpenRegister\Service\Audit\PurposeRefusedException(rule: 'doelbinding', reason: 'No processing purpose was declared for this read.', purpose: null)
+			new \OCA\OpenRegister\Exception\PurposeRefusedException(rule: 'doelbinding', reason: 'No processing purpose was declared for this read.', purpose: null)
 		);
 		$this->purposeGuard = $guard;
 		$archive = $this->createMock(ObjectFilesArchiveInterface::class);

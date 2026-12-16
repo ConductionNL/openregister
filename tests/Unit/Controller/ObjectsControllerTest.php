@@ -997,8 +997,8 @@ class ObjectsControllerTest extends TestCase {
 		$this->request->method('getParams')->willReturn(['_ids' => 'u1']);
 		$this->objectService->method('buildSearchQuery')->willReturn(['_ids' => ['u1']]);
 		$this->objectService->method('searchObjectsPaginated')->willThrowException(
-			new \OCA\OpenRegister\Service\Audit\PurposeRefusedException(
-				rule: \OCA\OpenRegister\Service\Audit\PurposeRefusedException::RULE_MISSING,
+			new \OCA\OpenRegister\Exception\PurposeRefusedException(
+				rule: \OCA\OpenRegister\Exception\PurposeRefusedException::RULE_MISSING,
 				reason: 'This read needs a declared purpose.',
 				purpose: null
 			)

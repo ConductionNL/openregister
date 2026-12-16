@@ -38,7 +38,7 @@ use PHPUnit\Framework\Attributes\UsesClass;
 #[UsesClass(\OCA\OpenRegister\Db\ObjectEntity::class)]
 #[UsesClass(\OCA\OpenRegister\Service\CauseFrame::class)]
 #[UsesClass(\OCA\OpenRegister\Service\Survivorship\MasterRecord::class)]
-#[UsesClass(\OCA\OpenRegister\Service\WriteCause::class)]
+#[UsesClass(\OCA\OpenRegister\Kernel\Context\WriteCause::class)]
 final class SurvivorshipControllerTailTest extends TestCase {
 
 	public function testAnObjectWithoutASchemaKeepsItsOverrideInTheDefaultField(): void {

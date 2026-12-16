@@ -76,7 +76,7 @@ use RuntimeException;
 #[UsesClass(\OCA\OpenRegister\Service\Survivorship\SurvivorshipRun::class)]
 #[UsesClass(\OCA\OpenRegister\Service\Survivorship\SurvivorshipTierPolicy::class)]
 #[UsesClass(\OCA\OpenRegister\Service\Survivorship\SurvivorshipTrustLookup::class)]
-#[UsesClass(\OCA\OpenRegister\Service\WriteCause::class)]
+#[UsesClass(\OCA\OpenRegister\Kernel\Context\WriteCause::class)]
 #[UsesClass(\OCA\OpenRegister\Contract\ObjectFindOptions::class)]
 #[UsesClass(\OCA\OpenRegister\Contract\ObjectFindTarget::class)]
 #[UsesClass(\OCA\OpenRegister\Contract\ObjectSaveOptions::class)]

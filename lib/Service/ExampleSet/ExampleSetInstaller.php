@@ -39,8 +39,8 @@ use OCA\OpenRegister\Kernel\Contracts\ExampleSetInstallerInterface;
 use OCA\OpenRegister\Kernel\Contracts\ObjectRef;
 use OCA\OpenRegister\Kernel\Contracts\RegisterSchemaRef;
 use OCA\OpenRegister\Service\CauseFrame;
-use OCA\OpenRegister\Service\OrganisationContext;
-use OCA\OpenRegister\Service\WriteCause;
+use OCA\OpenRegister\Kernel\Context\OrganisationContext;
+use OCA\OpenRegister\Kernel\Context\WriteCause;
 use OCP\EventDispatcher\IEventDispatcher;
 use Throwable;
 

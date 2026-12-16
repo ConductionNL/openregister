@@ -17,6 +17,8 @@ declare(strict_types=1);
 namespace OCA\OpenRegister\Service;
 
 use InvalidArgumentException;
+use OCA\OpenRegister\Kernel\Context\OrganisationContext;
+use OCA\OpenRegister\Kernel\Context\AnonymousEvaluationContext;
 
 /**
  * Names the Nextcloud app that acts, while code acts for an organisation without a user.

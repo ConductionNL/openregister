@@ -24,7 +24,7 @@ use OCA\OpenRegister\Kernel\Contracts\ObjectRef;
 use OCA\OpenRegister\Kernel\Contracts\RegisterSchemaRef;
 use OCA\OpenRegister\Service\ExampleSet\ExampleSetStore;
 use OCA\OpenRegister\Service\ExampleSet\ObjectCheck;
-use OCA\OpenRegister\Service\OrganisationContext;
+use OCA\OpenRegister\Kernel\Context\OrganisationContext;
 
 /**
  * Keeps rows in memory, per register and schema.
@@ -256,7 +256,7 @@ class FakeExampleSetStore extends ExampleSetStore {
 		}
 
 		$this->creates++;
-		$this->causes[] = \OCA\OpenRegister\Service\WriteCause::current();
+		$this->causes[] = \OCA\OpenRegister\Kernel\Context\WriteCause::current();
 		foreach (($this->droppedFields[$register.' '.$schema] ?? []) as $field) {
 			unset($data[$field]);
 		}
@@ -286,7 +286,7 @@ class FakeExampleSetStore extends ExampleSetStore {
 		}
 
 		$this->updates++;
-		$this->causes[] = \OCA\OpenRegister\Service\WriteCause::current();
+		$this->causes[] = \OCA\OpenRegister\Kernel\Context\WriteCause::current();
 		unset($data['@self'], $data['id']);
 		$this->rows[$ref->register.' '.$ref->schema][$ref->id] = (['id' => $ref->id] + $this->asStored(type: $ref->register.' '.$ref->schema, data: $data));
 

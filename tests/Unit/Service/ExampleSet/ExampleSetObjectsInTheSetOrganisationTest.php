@@ -11,7 +11,7 @@ namespace OCA\OpenRegister\Tests\Unit\Service\ExampleSet;
 
 use OCA\OpenRegister\Db\Organisation;
 use OCA\OpenRegister\Kernel\Contracts\ExampleSetInstallInput;
-use OCA\OpenRegister\Service\OrganisationContext;
+use OCA\OpenRegister\Kernel\Context\OrganisationContext;
 
 /**
  * An install writes a set's new objects for the organisation whose slug is the set's id; an instance without one
