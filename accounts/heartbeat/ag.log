@@ -734,3 +734,4 @@
 2026-12-16T07:21:40Z ag-1 end main-green-opencatalogi triaged, #3771 covers floor; no code
 2026-12-16T07:21:37Z ag-8 end main-green-portaliq no-new-red window fix; PRs wait on main E2E baseline
 2026-12-16T07:26:14Z ag-7 end main-green-shillinq VERIFIED #3993 #3994
+2026-12-16T07:24:37Z ag-8 end main-green-integriq READY integriq#4868, psl NEEDS RUBEN
