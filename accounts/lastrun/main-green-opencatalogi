@@ -1,1 +1,1 @@
-2026-12-16T04:44:46Z ag-8 read main run 49702438844 (56b0c06c, after #3769): red = Hydra Gates (metric gates as before), Newman only [budget]: GET .../hva-onderwijs/ooapi/v5/courses and .../courses/no-course-in-the-seed over 300 ms, donl-validate over 600 ms despite its exception, core DELETE /ocs/v2.php/cloud/users over 300 ms; no functional failure. Next: profile the OOAPI courses list + single-course miss. No PR this run
+2026-12-16T04:59:21Z jc-4 opencatalogi#3771 split 13 units above complexity 5, MERGE PLEASE
