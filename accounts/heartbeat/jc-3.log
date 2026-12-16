@@ -15,3 +15,4 @@
 2026-12-16T12:40:24Z jc-3 end demo-nc35 workspace-demo#336 draft, RENDER CHECK pending; ENV-INSTALL/LIVE-LANE now NC 35
 2026-12-16T12:50:42Z jc-3 budget ok 25% week
 2026-12-16T12:52:25Z jc-3 end red-pr-b fixed 0, closed 1, withdrawn 0 (2 branches updated from main; Security (composer) red = packagist feed timeout)
+2026-12-16T12:53:44Z jc-3 end red-pr-c fixed 0, closed 2, withdrawn 0
