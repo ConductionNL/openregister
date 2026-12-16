@@ -4466,6 +4466,9 @@ Service/MdiIconSvg.php,,Service,,,,,Core
 Service/MdiIconSvgInterface.php,,Service,,,,,Core
 Service/MigrationPackServiceInterface.php,,Service,,,,,Configuration
 Service/MigrationServiceInterface.php,,Service,,,,,Configuration
+Service/BlobStorageMigrationInterface.php,,Service,,,,,Configuration
+Service/MagicTableMigrationInterface.php,,Service,,,,,Configuration
+Service/StorageMigrationStatusInterface.php,,Service,,,,,Configuration
 Service/MockImportRun.php,,Service,,,,,Configuration
 Service/NewForm.php,,Service,,,,,Integrations
 Service/NotificationServiceInterface.php,,Service,,,,,Configuration
