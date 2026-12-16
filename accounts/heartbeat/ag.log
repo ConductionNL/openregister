@@ -1201,3 +1201,8 @@
 2026-12-16T23:02:12Z ag-7 end coordinator decided build-portaliq question; accounts unchanged
 2026-12-16T23:06:07Z ag-7 end merge-b launchpad#4448 unconflicted d77d0bf1
 2026-12-16T23:14:37Z ag-7 end merge-c design-system#1562 READY, learniq#3393 shillinq#3904 withdrawn
+2026-12-16T23:08:57Z ag-8 start
+2026-12-16T23:22:00Z ag-8 end merge-a verified ncvue#3602, nothing conflicting
+2026-12-16T23:19:23Z ag-1 start
+2026-12-16T23:20:45Z ag-1 end build-portaliq portaliq#4656 Q1 decision recorded; ENV-INSTALL could not get php8.4/NC (download.nextcloud.com, launchpad 403)
+2026-12-16T23:25:08Z ag-8 end env-green-thematiq-quality gate-123 floor only real Hydra red; waiting on main run
