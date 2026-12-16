@@ -1,1 +1,1 @@
-2026-12-16T01:36:32Z fix PRs #2386-#2428 open, waiting on coordinator merges; remaining items need product decisions (gate-7 intake, gate-23) or a stack (Playwright)
+2026-12-16T03:37:18Z hermiq fix PRs #2387 #2409-#2414 all CI green (only CodeQL red, ignored), waiting on coordinator merge
