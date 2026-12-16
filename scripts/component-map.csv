@@ -5993,3 +5993,6 @@ Service/Object/GroupRuleRequest.php,,Service,,,,,Kernel
 Service/Rbac/TokenGrantIssue.php,,Service,,,,,Kernel
 Kernel/Contracts/Core/ViewObjectQueryInterface.php,,Kernel,,,,,Kernel
 Kernel/Contracts/Core/VectorizationStrategyInterface.php,,Kernel,,,,,Kernel
+Command/ExampleSetAdminBusy.php,,Command,,,,,Configuration
+Controller/ArchivalClassificationController.php,,Controller,,,,,Compliance
+Controller/Support/ExampleSetStepRuns.php,,Controller,,,,,Configuration
