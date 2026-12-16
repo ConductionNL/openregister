@@ -1070,3 +1070,6 @@
 2026-12-16T19:10:10Z ag-8 end main-green-hermiq waiting on #2443 CI
 2026-12-16T19:11:22Z ag-8 end ci-consolidate READY dossiq#10012, .github#1082 f91d012
 2026-12-16T19:12:25Z ag-8 end php84-decidiq READY decidiq#3065
+2026-12-16T19:13:59Z ag-8 end php84-learniq READY learniq#3471
+2026-12-16T19:13:59Z ag-8 end php84-hermiq READY hermiq#2441
+2026-12-16T19:13:59Z ag-8 end php84-keepiq READY keepiq#2287
