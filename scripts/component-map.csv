@@ -4829,6 +4829,9 @@ Service/File/IImageRegionDetector.php,,Service,,,,,Files
 Service/File/ImageBurner.php,,Service,,,,,Files
 Service/File/ImageDetection.php,,Service,,,,,Files
 Service/File/ImageRedactionService.php,,Service,,,,,Files
+Service/File/ImageRedactionStores.php,,Service,,,,,Files
+Service/File/ImageRedactionDetection.php,,Service,,,,,Files
+Service/File/ImageRedactionRendering.php,,Service,,,,,Files
 Service/File/ImageRegion.php,,Service,,,,,Kernel
 Service/File/ImageRegionDetectorRegistry.php,,Service,,,,,Files
 Service/File/ImageRegionNotBurnableException.php,,Service,,,,,Kernel

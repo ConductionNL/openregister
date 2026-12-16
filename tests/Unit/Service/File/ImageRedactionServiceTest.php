@@ -35,6 +35,9 @@ use OCA\OpenRegister\Service\Anonymisation\PipelineSteps;
 use OCA\OpenRegister\Service\File\AnonymiqRegionDetector;
 use OCA\OpenRegister\Service\File\ImageBurner;
 use OCA\OpenRegister\Service\File\ImageRedactionService;
+use OCA\OpenRegister\Service\File\ImageRedactionRendering;
+use OCA\OpenRegister\Service\File\ImageRedactionDetection;
+use OCA\OpenRegister\Service\File\ImageRedactionStores;
 use OCA\OpenRegister\Service\File\ImageRegion;
 use OCA\OpenRegister\Service\File\ImageRegionDetectorRegistry;
 use OCA\OpenRegister\Service\File\ImageRegionNotBurnableException;
@@ -122,13 +125,19 @@ final class ImageRedactionServiceTest extends TestCase {
 
 	private function service(): ImageRedactionService {
 		return new ImageRedactionService(
-			$this->chunks,
-			$this->relations,
-			$this->entities,
-			new ImageRegionDetectorRegistry($this->anonymiq),
-			new OcrWordLocator(),
-			new ImageBurner(),
-			$this->runs
+			new ImageRedactionStores(
+				chunks: $this->chunks,
+				relations: $this->relations,
+				entities: $this->entities,
+				runs: $this->runs
+			),
+			new ImageRedactionDetection(
+				detectors: new ImageRegionDetectorRegistry($this->anonymiq),
+				locator: new OcrWordLocator()
+			),
+			new ImageRedactionRendering(
+				burner: new ImageBurner()
+			)
 		);
 	}//end service()
 
@@ -327,17 +336,20 @@ final class ImageRedactionServiceTest extends TestCase {
 		$this->relations->method('find')->with(5)->willReturn($relation);
 		$this->relations->expects($this->once())->method('update')->with($this->identicalTo($relation));
 		$service = new ImageRedactionService(
-			$this->chunks,
-			$this->relations,
-			$this->entities,
-			new ImageRegionDetectorRegistry($this->anonymiq),
-			new OcrWordLocator(),
-			new ImageBurner(),
-			$this->runs,
-			null,
-			null,
-			null,
-			new PdfTextLayerWords()
+			new ImageRedactionStores(
+				chunks: $this->chunks,
+				relations: $this->relations,
+				entities: $this->entities,
+				runs: $this->runs
+			),
+			new ImageRedactionDetection(
+				detectors: new ImageRegionDetectorRegistry($this->anonymiq),
+				locator: new OcrWordLocator(),
+				textLayer: new PdfTextLayerWords()
+			),
+			new ImageRedactionRendering(
+				burner: new ImageBurner()
+			)
 		);
 		$scan = PdfImageFixture::onePage(PdfImageFixture::jpegImage(), 'BSN 123456782');
 
@@ -547,16 +559,20 @@ final class ImageRedactionServiceTest extends TestCase {
 	 */
 	private function pdfService(): ImageRedactionService {
 		return new ImageRedactionService(
-			$this->chunks,
-			$this->relations,
-			$this->entities,
-			new ImageRegionDetectorRegistry($this->anonymiq),
-			new OcrWordLocator(),
-			new ImageBurner(),
-			$this->runs,
-			null,
-			null,
-			new PdfImageBurner(new ImageBurner())
+			new ImageRedactionStores(
+				chunks: $this->chunks,
+				relations: $this->relations,
+				entities: $this->entities,
+				runs: $this->runs
+			),
+			new ImageRedactionDetection(
+				detectors: new ImageRegionDetectorRegistry($this->anonymiq),
+				locator: new OcrWordLocator()
+			),
+			new ImageRedactionRendering(
+				burner: new ImageBurner(),
+				pdfImages: new PdfImageBurner(new ImageBurner())
+			)
 		);
 	}//end pdfService()
 
@@ -1001,12 +1017,18 @@ final class ImageRedactionServiceTest extends TestCase {
 		$this->ocrWords(null);
 		$this->runs->expects($this->never())->method('insert');
 		$service = new ImageRedactionService(
-			$this->chunks,
-			$this->relations,
-			$this->entities,
-			new ImageRegionDetectorRegistry($this->anonymiq),
-			new OcrWordLocator(),
-			new ImageBurner()
+			new ImageRedactionStores(
+				chunks: $this->chunks,
+				relations: $this->relations,
+				entities: $this->entities
+			),
+			new ImageRedactionDetection(
+				detectors: new ImageRegionDetectorRegistry($this->anonymiq),
+				locator: new OcrWordLocator()
+			),
+			new ImageRedactionRendering(
+				burner: new ImageBurner()
+			)
 		);
 
 		$detection = $service->detectImage($this->file('photo.png', 'image/png'));
@@ -1023,16 +1045,20 @@ final class ImageRedactionServiceTest extends TestCase {
 		$pages = $this->createMock(PdfPageImagesInterface::class);
 		$pages->expects($this->once())->method('pageImages')->willThrowException(new RuntimeException('the PDF is corrupt or encrypted.'));
 		$service = new ImageRedactionService(
-			$this->chunks,
-			$this->relations,
-			$this->entities,
-			new ImageRegionDetectorRegistry($this->anonymiq),
-			new OcrWordLocator(),
-			new ImageBurner(),
-			$this->runs,
-			null,
-			null,
-			$pages
+			new ImageRedactionStores(
+				chunks: $this->chunks,
+				relations: $this->relations,
+				entities: $this->entities,
+				runs: $this->runs
+			),
+			new ImageRedactionDetection(
+				detectors: new ImageRegionDetectorRegistry($this->anonymiq),
+				locator: new OcrWordLocator()
+			),
+			new ImageRedactionRendering(
+				burner: new ImageBurner(),
+				pdfImages: $pages
+			)
 		);
 
 		$detection = $service->detectImage($this->file('scan.pdf', 'application/pdf'));
