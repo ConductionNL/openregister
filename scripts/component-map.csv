@@ -3852,6 +3852,7 @@ Db/Application/,,Db,,,,,Configuration
 Db/AuditTrail/,,Db,,,,,Compliance
 Db/BulkJob/,,Db,,,,,Processes
 Db/CaseItem/,,Db,,,,,Processes
+Db/Consumer/,,Db,,,,,Integrations
 Db/ContactLink/,,Db,,,,,Integrations
 Db/ContentReport/,,Db,,,,,Compliance
 Db/EmailLink/,,Db,,,,,Integrations
