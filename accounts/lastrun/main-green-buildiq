@@ -1,1 +1,1 @@
-2026-12-16T11:09:55Z jc-6 PR buildiq#2475 (golden, ready) + #2476 (draft, 5 NC-tree PHPUnit fixes)
+2026-12-16T13:38:39Z jc-3 checked: all PRs 2449,2455-2459,2473,2475 merged; only #2476 draft waits on queued CI; nothing to build

@@ -11,3 +11,14 @@
 2026-12-16T09:54:14Z jc-3 end cov-pw-planninq PR planninq#1662 open (merge blocked), 2 scenarios
 2026-12-16T10:37:02Z jc-3 start
 2026-12-16T11:09:52Z jc-3 end env-core-apps-conformance thematiq#3501 buttons T5/T6
+2026-12-16T12:37:03Z jc-3 start
+2026-12-16T12:40:24Z jc-3 end demo-nc35 workspace-demo#336 draft, RENDER CHECK pending; ENV-INSTALL/LIVE-LANE now NC 35
+2026-12-16T12:50:42Z jc-3 budget ok 25% week
+2026-12-16T12:52:25Z jc-3 end red-pr-b fixed 0, closed 1, withdrawn 0 (2 branches updated from main; Security (composer) red = packagist feed timeout)
+2026-12-16T12:53:44Z jc-3 end red-pr-c fixed 0, closed 2, withdrawn 0
+2026-12-16T12:55:26Z jc-3 end session: NC 35.0.4 env install verified (occ maintenance:install sqlite OK); no free build lane left, coverage stack not started
+2026-12-16T13:37:29Z jc-3 start
+2026-12-16T13:38:39Z jc-3 end main-green-buildiq waiting on #2476 CI
+2026-12-16T13:39:21Z jc-3 end red-pr-c fixed 0, closed 0, withdrawn 0 (nothing red of the PRs' own)
+2026-12-16T14:40:11Z jc-3 start
+2026-12-16T14:50:23Z jc-3 end php84-integriq integriq#4872 no new red, READY queued

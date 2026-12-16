@@ -1,1 +1,1 @@
-2026-12-16T10:27:29Z hermiq main run 49762652285 queued; fix PR #2439 open, nothing new
+2026-12-16T15:01:24Z waits on hermiq#2443 CI (now also carries the PHPUnit fixes) and merge; left: openai-php audit ignore (Ruben), gate-7 product decision, phpmd structural, Playwright, 3 unread PHPUnit failures

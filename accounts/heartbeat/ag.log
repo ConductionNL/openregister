@@ -840,6 +840,7 @@
 2026-12-16T11:08:48Z ag-7 lost merge-c (jc-7 holds it), restored its lease
 2026-12-16T11:09:18Z ag-8 start
 2026-12-16T11:09:02Z ag-7 start php84-pipelinq
+2026-12-16T11:56:45Z ag-8 end thematiq-inheritance thematiq#3503 draft (3.2a)
 2026-12-16T11:27:02Z ag-7 end php84-pipelinq draft pipelinq#5316
 2026-12-16T11:11:15Z ag-6 start php84-hermiq
 2026-12-16T11:12:43Z ag-6 end php84-hermiq hermiq#2441 draft
@@ -852,6 +853,117 @@
 2026-12-16T11:35:02Z ag-3 start
 2026-12-16T11:44:51Z ag-3 end main-green-portaliq main run still queued, waiting
 2026-12-16T11:40:16Z ag-4 start
+2026-12-16T11:58:44Z ag-4 end main-green-shillinq opened shillinq#4001 draft (phpmd short names)
 2026-12-16T11:42:39Z ag-7 start php84-launchpad
 2026-12-16T11:50:27Z ag-7 end php84-launchpad draft launchpad#4440
 2026-12-16T11:48:22Z ag-5 start
+2026-12-16T11:58:02Z ag-5 end env-core-apps-conformance thematiq#3504
+2026-12-16T11:55:23Z ag-6 start
+2026-12-16T11:55:56Z ag-6 end main-green-openregister waiting on #16373, main runs cancelled/queued
+2026-12-16T12:00:54Z ag-6 end main-green-humaniq no fix, needs stack for 12 E2E reds, see lastrun
+2026-12-16T12:12:46Z ag-5 end php84-versioniq versioniq#1122
+2026-12-16T12:02:04Z ag-7 start
+2026-12-16T12:02:59Z ag-7 end coordinator no open questions; #16368 http-foundation decided
+2026-12-16T12:03:13Z ag-7 start-lane merge-a
+2026-12-16T12:05:31Z ag-7 end merge-a 2 VERIFIED (#16368, hermiq#2440)
+2026-12-16T12:06:00Z ag-7 start-lane main-green-thematiq
+2026-12-16T12:07:14Z ag-7 end main-green-thematiq waiting on thematiq#3497 #3500
+2026-12-16T12:08:14Z ag-7 start-lane env-core-apps-conformance
+2026-12-16T12:11:23Z ag-8 start
+2026-12-16T12:15:57Z ag-5 end php84-planninq planninq#1664
+2026-12-16T12:16:31Z ag-5 end php84-stackiq stackiq PHP 8.4 PR
+2026-12-16T12:17:01Z ag-5 end php84-portaliq portaliq#4646
+2026-12-16T12:17:37Z ag-5 end php84-thematiq thematiq PHP 8.4 PR
+2026-12-16T12:18:16Z ag-5 end php84-openregister openregister PHP 8.4 PR
+2026-12-16T12:18:29Z ag-8 end LOGIN-CONDUCTION workspace-demo#335 draft (thematiq pin), proof run 49794659389 queued
+2026-12-16T12:20:59Z ag-1 start
+2026-12-16T12:21:42Z ag-1 end main-green-dossiq waiting on fresh main run, no code change
+2026-12-16T12:27:41Z ag-2 start
+2026-12-16T12:28:08Z ag-2 end env-green-thematiq-quality waiting on main CI; no fix needed in focus
+2026-12-16T12:29:46Z ag-7 end env-core-apps-conformance thematiq#3506 READY (T4); T2 via #3501; T3 upstream
+2026-12-16T12:30:03Z ag-7 start-lane merge-a
+2026-12-16T12:30:41Z ag-8 end merge-c VERIFIED thematiq#3497 #3501 #3502
+2026-12-16T12:31:47Z ag-8 end env-core-apps-conformance thematiq#3507
+2026-12-16T12:31:12Z ag-7 end merge-a openai-php blocked upstream; no conflicts
+2026-12-16T12:32:01Z ag-7 start-lane draft-no-ci-github
+2026-12-16T12:34:43Z ag-7 end draft-no-ci-github .github#1085 draft (merge after apps)
+2026-12-16T12:35:13Z ag-7 end run: coordinator, merge-a x2, main-green-thematiq (waiting), env-core-apps-conformance (thematiq#3506 READY), draft-no-ci-github (.github#1085 draft)
+2026-12-16T12:35:43Z ag-3 start
+2026-12-16T12:46:32Z ag-3 end thematiq-css-consolidation draft thematiq#3509 (nav width token), vitest green, no browser measurement
+2026-12-16T12:42:15Z ag-4 start
+2026-12-16T12:44:56Z ag-4 end main-green-opencatalogi #3778 floor gate fix
+2026-12-16T12:45:19Z ag-4 lost lease race main-green-keepiq to jc-4; ending run
+2026-12-16T12:48:28Z ag-5 start
+2026-12-16T13:04:21Z ag-5 end main-green-versioniq psalm 204->178 versioniq#1124
+2026-12-16T12:53:43Z ag-8 end thematiq-inheritance 3.2c partial, no new red vs main
+2026-12-16T12:55:28Z ag-6 start
+2026-12-16T12:55:59Z ag-6 end demo-nc35 waiting on laptop render check
+2026-12-16T12:56:22Z ag-6 end main-green-larpinq waiting on main run
+2026-12-16T12:56:47Z ag-6 end main-green-shillinq psalm cause is CI-side OR ref; queued note
+2026-12-16T12:57:25Z ag-6 end main-green-shillinq root cause: hydra-gates v1.19.0 predates OR contracts, needs v1.20.0 tag
+2026-12-16T13:02:29Z ag-7 start
+2026-12-16T13:03:55Z ag-7 end coordinator decided hydra-gates tag (FOR-RUBEN), stale release PRs, shillinq#3884
+2026-12-16T13:06:28Z ag-5 end main-green-decidiq waiting on queued main run
+2026-12-16T13:07:54Z ag-7 end merge-c re-cut design-system#1540 as #1543 VERIFIED
+2026-12-16T13:09:20Z ag-7 end merge-b nothing conflicting
+2026-12-16T13:09:40Z ag-8 start
+2026-12-16T13:13:29Z ag-7 end ci-release-only .github#1086 draft
+2026-12-16T13:18:06Z ag-8 end LOGIN-CONDUCTION #335 READY with local board comparison
+2026-12-16T13:21:46Z ag-1 start
+2026-12-16T13:36:27Z ag-1 end main-green-versioniq psalm 216->190 versioniq#1125
+2026-12-16T13:22:37Z ag-7 end env-green-launchpad-frontend waiting on #4436 run
+2026-12-16T13:27:10Z ag-2 start
+2026-12-16T13:28:15Z ag-2 end main-green-pipelinq pipelinq#5322 gate 49
+2026-12-16T13:33:07Z ag-8 end main-green-buildiq #2476 READY, verified in a NC tree
+2026-12-16T13:36:51Z ag-8 end merge-c VERIFIED thematiq#3500
+2026-12-16T13:38:00Z ag-1 end main-green-versioniq versioniq#1125 #1126 psalm
+2026-12-16T13:37:13Z ag-3 start
+2026-12-16T13:42:15Z ag-3 end thematiq-inheritance flagged #3503 for READY decision (NC35 installed, no new proof)
+2026-12-16T13:38:13Z ag-8 end merge-b nothing to fix
+2026-12-16T13:39:13Z ag-8 end red-pr-c fixed 0, closed 0, withdrawn 0
+2026-12-16T13:41:47Z ag-4 start
+2026-12-16T13:42:45Z ag-4 end main-green-pipelinq pipelinq#5323 http-foundation lock bump
+2026-12-16T13:41:58Z ag-8 end php84-humaniq #1583 READY queued
+2026-12-16T13:44:21Z ag-8 end or-phpunit-failures #16376 opened; run done (5 lanes)
+2026-12-16T13:45:03Z ag-8 end or-phpunit-failures #16377 opened; run ends
+2026-12-16T13:48:24Z ag-5 start
+2026-12-16T13:51:19Z ag-7 end env-sweep-shared-r1 dev.138 pin PRs in 5 apps; run ends
+2026-12-16T13:49:48Z ag-5 end main-green-planninq planninq#1666 newman fixture paths
+2026-12-16T13:51:30Z ag-5 idle (remaining free lanes just worked by ag-4/ag-8; ended early)
+2026-12-16T13:54:53Z ag-6 start
+2026-12-16T14:17:21Z ag-6 end main-green-pipelinq pipelinq#5326 gate-14 fix
+2026-12-16T14:02:00Z ag-7 start
+2026-12-16T14:03:09Z ag-7 end coordinator withdrawn .github#1085/#1086 (merge order), READY thematiq#3503
+2026-12-16T14:08:56Z ag-7 end ci-trim-apps 20 PRs opened, non-draft
+2026-12-16T14:12:42Z ag-7 end merge-c no conflicting PRs, 4 close candidates
+2026-12-16T14:10:56Z ag-8 start
+2026-12-16T14:15:01Z ag-7 end merge-a merged 0, 8 majors parked
+2026-12-16T14:14:46Z ag-8 end merge-b none conflicting, all checks running
+2026-12-16T14:19:59Z ag-7 end main-green-humaniq humaniq#1587 READY
+2026-12-16T14:18:16Z ag-6 end main-green-integriq read-only, no fresh run
+2026-12-16T14:20:08Z ag-1 start
+2026-12-16T14:21:54Z ag-7 end measure 2026-12-16 done
+2026-12-16T14:20:37Z ag-1 end red-pr-a fixed 0, closed 0, withdrawn 0 (no holds)
+2026-12-16T14:21:34Z ag-1 end red-pr-c fixed 0, closed 0, withdrawn 0 (main-wide symfony/cache advisory, lane fix-symfony-cache-1216 owns it)
+2026-12-16T14:48:16Z ag-1 end cov-pw-versioniq 5 PRs merged (versioniq#1128-1132), 7 scenarios
+2026-12-16T14:29:30Z ag-7 end main-green-dossiq dossiq#10022 READY
+2026-12-16T14:27:00Z ag-2 start
+2026-12-16T14:28:48Z ag-2 end main-green-portaliq portaliq#4651 format fix
+2026-12-16T14:41:56Z ag-7 end port-stale-or-prs #16370 merged up, Architecture compare unfinished
+2026-12-16T14:35:00Z ag-3 start
+2026-12-16T14:48:17Z ag-8 end main-green-openregister #16373 +8 commits (14 PHPUnit classes), waiting on CI
+2026-12-16T14:45:39Z ag-3 end env-green-thematiq-quality local format/lint/phpmd clean, gate 123 needs refactor, waiting on main CI
+2026-12-16T14:40:54Z ag-4 start
+2026-12-16T14:41:27Z ag-4 end env-portal-overview-r4 waiting on laptop render only
+2026-12-16T14:41:49Z ag-4 end red-pr-b fixed 0, closed 0, withdrawn 0 (no holds for its repos)
+2026-12-16T14:41:57Z ag-4 idle (remaining free lanes are blocked on laptop render, or-mod port branches, runner queue or a PHP 8.4 environment; build-band lanes need /opt/nextcloud-35 install, left to a worker with a full hour)
+2026-12-16T14:44:02Z ag-7 end merge-c no conflicting Ruben PRs; run ends (coordinator, ci-trim-apps 20 PRs, merge-a/c, humaniq#1587, dossiq#10022, measure, port-stale-or-prs progress)
+2026-12-16T14:48:04Z ag-5 start
+<<<<<<< HEAD
+2026-12-16T14:56:30Z ag-5 end thematiq-css-consolidation draft thematiq#3511 header popover tokens, vitest green, no render/axe
+=======
+2026-12-16T14:52:14Z ag-8 end merge-b none conflicting, keepiq latent go/govulncheck/mobile reds noted
+2026-12-16T14:51:50Z ag-1 end cov-pw-versioniq 7 PRs merged (versioniq#1128-1134), 9 scenarios
+2026-12-16T14:54:24Z ag-8 end merge-a nothing to fix (main has no finished run)
+2026-12-16T14:55:21Z ag-6 start
+>>>>>>> 191b5d82bfaaa9d1d286bd640ee67755ce946f0c

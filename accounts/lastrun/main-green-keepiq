@@ -1,1 +1,1 @@
-2026-12-16T09:17:16Z ag-8 opened keepiq#2283 (format), refreshed #2243 (npm critical); main run queued
+2026-12-16T12:50:23Z jc-4 local check keepiq main: hydra gates only gate-4 red (fixed by #2284; 22/53 are local ajv gaps, floor green), phpmd/PHPUnit already fixed on main; npm audit --omit=dev: 2 high (dompurify <=3.4.18 no fix, vite) go with dependabot #2285, a plain audit fix churns the whole lockfile so not done; waiting on main run 49788919835

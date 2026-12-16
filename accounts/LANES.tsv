@@ -254,7 +254,7 @@ env-green-launchpad-frontend	1	app-lanes/prompts/env-green-launchpad-frontend.md
 env-green-thematiq-phpunit	1	app-lanes/prompts/env-green-thematiq-phpunit.md	LANE=env-green-thematiq-phpunit REPO=thematiq	any
 env-green-thematiq-quality	1	app-lanes/prompts/env-green-thematiq-quality.md	LANE=env-green-thematiq-quality REPO=thematiq	any
 env-portal-overview-r4	2	app-lanes/prompts/env-portal-overview-r4.md	LANE=env-portal-overview-r4	any
-env-core-apps-conformance	1	app-lanes/prompts/env-core-apps-conformance.md	LANE=env-core-apps-conformance	any
+env-core-apps-conformance	0	app-lanes/prompts/env-core-apps-conformance.md	LANE=env-core-apps-conformance	any
 conduction-style-colours	10	app-lanes/prompts/conduction-style.md	LANE=conduction-style-colours PART=colours	opus
 conduction-style-rules	10	app-lanes/prompts/conduction-style.md	LANE=conduction-style-rules PART=rules	opus
 conduction-style-ncvue	10	app-lanes/prompts/conduction-style.md	LANE=conduction-style-ncvue PART=ncvue	opus
@@ -297,6 +297,19 @@ php84-humaniq	8	app-lanes/prompts/php84.md	LANE=php84-humaniq REPO=humaniq	any
 php84-versioniq	8	app-lanes/prompts/php84.md	LANE=php84-versioniq REPO=versioniq	any
 php84-planninq	8	app-lanes/prompts/php84.md	LANE=php84-planninq REPO=planninq	any
 php84-ci	8	app-lanes/prompts/php84-ci.md	LANE=php84-ci	opus
-lp-discussion-widget	20	app-lanes/prompts/lp-discussion-widget.md	LANE=lp-discussion-widget	opus
+lp-discussion-widget	5	app-lanes/prompts/lp-discussion-widget.md	LANE=lp-discussion-widget	opus
 fix-symfony-cache-1216	10	app-lanes/prompts/fix-symfony-cache-1216.md	LANE=fix-symfony-cache-1216	any
 LOGIN-CONDUCTION	5	app-lanes/prompts/LOGIN-CONDUCTION.md	LANE=LOGIN-CONDUCTION	opus
+red-pr-a	9	app-lanes/prompts/red-pr.md	LANE=red-pr-a EVERY=30 REPOS=openregister,nextcloud-vue,hermiq,integriq,dossiq	any
+red-pr-b	9	app-lanes/prompts/red-pr.md	LANE=red-pr-b EVERY=30 REPOS=pipelinq,portaliq,launchpad,keepiq,stackiq,thematiq	any
+red-pr-c	9	app-lanes/prompts/red-pr.md	LANE=red-pr-c EVERY=30 REPOS=decidiq,shillinq,learniq,planninq,humaniq,buildiq,filinq,opencatalogi,larpinq,versioniq,workspace-demo,design-system,hydra	any
+draft-no-ci-github	2	app-lanes/prompts/draft-no-ci.md	LANE=draft-no-ci-github PART=github	opus
+draft-no-ci-apps	3	app-lanes/prompts/draft-no-ci.md	LANE=draft-no-ci-apps PART=apps	opus
+demo-nc35	1	app-lanes/prompts/demo-nc35.md	LANE=demo-nc35	any
+ci-release-only	2	app-lanes/prompts/ci-release-only.md	LANE=ci-release-only	opus
+ci-trim-apps	2	app-lanes/prompts/ci-trim-apps.md	LANE=ci-trim-apps	any
+LOGIN-HEXWAVE	3	app-lanes/prompts/LOGIN-HEXWAVE.md	LANE=LOGIN-HEXWAVE	opus
+design-wcag-boards-r1	1	app-lanes/prompts/design-wcag-boards-r1.md	LANE=design-wcag-boards-r1	any
+vng-d5	3	app-lanes/prompts/vng-d5.md	LANE=vng-d5	opus
+vng-d2	3	app-lanes/prompts/vng-d2.md	LANE=vng-d2	opus
+vng-d6	3	app-lanes/prompts/vng-d6.md	LANE=vng-d6	opus

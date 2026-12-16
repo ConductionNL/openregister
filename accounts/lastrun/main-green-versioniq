@@ -1,1 +1,1 @@
-2026-12-16T11:38:55Z jc-7 psalm on main 204 -> ~105 once merged: six independent non-draft PRs versioniq#1116 #1117 #1118 #1119 #1120 #1121 (each adds no psalm error, touched tests pass); left: ApiController/InstallerService DataResponse status unions, InstallerService getAppVersions shape (releasedAt), StoreSignatureCheck, AdvisoryService shapes; plus floor/e2e/newman and 2 Installer golden test failures on main
+2026-12-16T14:20:30Z ag-7 recheck: main runs still queued, no change

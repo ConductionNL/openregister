@@ -1829,3 +1829,51 @@
 2026-12-16T11:42:00Z cc-2 budget-stop ?/99%
 2026-12-16T11:49:03Z cc-3 start
 2026-12-16T11:49:03Z cc-3 budget-stop ?/99
+2026-12-16T11:55:56Z cc-4 start
+2026-12-16T11:55:56Z cc-4 budget-stop ?/99
+2026-12-16T12:03:03Z cc-5 start
+2026-12-16T12:03:03Z cc-5 budget-stop ?/99
+2026-12-16T12:10:01Z cc-6 start
+2026-12-16T12:10:01Z cc-6 budget-stop ?/99
+2026-12-16T12:17:12Z cc-7 start
+2026-12-16T12:17:12Z cc-7 budget-stop ?/99
+2026-12-16T12:24:04Z cc-8 start
+2026-12-16T12:24:04Z cc-8 budget-stop ?/99
+2026-12-16T12:35:05Z cc-1 start
+2026-12-16T12:35:05Z cc-1 budget-stop ?/99
+2026-12-16T12:42:11Z cc-2 start
+2026-12-16T12:42:11Z cc-2 budget-stop ?/99
+2026-12-16T12:48:57Z cc-3 start
+2026-12-16T12:48:57Z cc-3 budget-stop ?/99
+2026-12-16T12:56:01Z cc-4 start
+2026-12-16T12:56:01Z cc-4 budget-stop ?/99
+2026-12-16T13:03:11Z cc-5 start
+2026-12-16T13:03:11Z cc-5 budget-stop ?/99
+2026-12-16T13:09:56Z cc-6 start
+2026-12-16T13:09:56Z cc-6 budget-stop ?/99
+2026-12-16T13:17:07Z cc-7 budget-stop ?/99
+2026-12-16T13:24:07Z cc-8 start
+2026-12-16T13:24:07Z cc-8 budget-stop ?/99
+2026-12-16T13:35:30Z cc-1 budget-stop ?/99
+2026-12-16T13:42:05Z cc-2 start
+2026-12-16T13:42:05Z cc-2 budget-stop ?/99 (usage row 49 min old, but week cannot fall before its Dec 20 reset)
+2026-12-16T13:49:15Z cc-3 start
+2026-12-16T13:49:15Z cc-3 budget-stop ?/99 (usage row 57 min old, but week cannot fall before its Dec 20 reset)
+2026-12-16T13:56:12Z cc-4 start
+2026-12-16T13:56:12Z cc-4 budget-stop ?/99
+2026-12-16T14:03:08Z cc-5 start
+2026-12-16T14:03:08Z cc-5 budget-stop ?/99
+2026-12-16T14:10:16Z cc-6 start
+2026-12-16T14:10:16Z cc-6 budget-stop ?/99
+2026-12-16T14:16:56Z cc-7 start
+2026-12-16T14:16:56Z cc-7 budget-stop ?/99
+2026-12-16T14:24:02Z cc-8 start
+2026-12-16T14:24:02Z cc-8 budget-stop ?/99
+2026-12-16T14:35:20Z cc-1 start
+2026-12-16T14:35:20Z cc-1 budget-stop ?/99
+2026-12-16T14:43:30Z cc-2 start
+2026-12-16T14:43:31Z cc-2 budget-stop ?/99
+2026-12-16T14:49:19Z cc-3 start
+2026-12-16T14:49:19Z cc-3 budget-stop ?/99
+2026-12-16T14:56:16Z cc-4 start
+2026-12-16T14:56:16Z cc-4 budget-stop ?/99

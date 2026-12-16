@@ -1,1 +1,1 @@
-2026-12-16T10:21:39Z ag-7 READY launchpad#4438 gate-70 opt-out; main PHPUnit locally 7913/1 (local-only ocp artefact)
+2026-12-16T14:31:52Z jc-1 main-green-launchpad no new PR: all cheap gate fixes already in open queued PRs; local gates only red on 51/70 (covered), sig-floor, env-only

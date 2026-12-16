@@ -1,1 +1,1 @@
-2026-12-16T11:15:56Z jc-7 openregister#16373 (non-draft): prettier on 22 files + eslint --prune-suppressions (lint exited 2); main code-quality runs still queued (runner backlog), other reds unchanged
+2026-12-16T14:48:17Z ag-8 #16373 +8 commits fix 14 main PHPUnit classes, waits on its CI

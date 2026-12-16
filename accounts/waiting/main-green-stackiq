@@ -1,1 +1,1 @@
-2026-12-16T10:25:11Z stackiq#2799 #2800 (gates 25, 101 partial) READY; waits on merges and main's next completed run
+2026-12-16T12:46:41Z waits on main's next completed code-quality run (49794263739 queued at 14d209b1; 49788962904 cancelled) and stackiq#2797-#2800 (now up to date with main)

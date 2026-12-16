@@ -1,1 +1,1 @@
-2026-12-16T10:48:46Z jc-7 READY pipelinq#5315 (phpstan keepiq stub); frontend checks green on main locally; psalm via #5308; phpmd/gates/Newman/E2E left
+2026-12-16T14:17:21Z ag-6 pipelinq#5326 (route names, gate-14); remaining gates 4/7/22/23/25/26 and phpmd structural in ci-baseline/pipelinq.md

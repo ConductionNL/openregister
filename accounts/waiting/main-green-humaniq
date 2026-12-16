@@ -1,1 +1,1 @@
-2026-12-16T09:24:33Z humaniq main run 49751849606 (e61ece05): every job green so far, only E2E (Playwright) still running; check its result next
+2026-12-16T14:19:59Z humaniq#1587 open (widget-keys timeout + Newman budget); main run 49794143239 E2E still running; E2E per-app reds need a stack

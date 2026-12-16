@@ -15,12 +15,13 @@ queued() { grep -E "^- 2026-12-1[3-9]T.*(MERGE PLEASE|VERIFIED)" COORDINATOR-QUE
 held() { { grep -oE "^[a-z-]+#[0-9]+" coord/hold.txt; grep -oE "WITHDRAWN ([A-Za-z]+/)?[a-z-]+#[0-9]+" COORDINATOR-QUEUE.md | grep -oE "[a-z-]+#[0-9]+$"; } | sort -u; }
 # Every non-draft PR of Ruben's from feature/* or hotfix/* to main is ready under the branch model (Ruben, 16 Dec
 # 2026: lanes often report a PR only in their own logs), plus what the queue names.
-ready() { for r in openregister opencatalogi integriq filinq thematiq launchpad stackiq larpinq dossiq pipelinq shillinq learniq portaliq decidiq buildiq keepiq hermiq humaniq versioniq planninq .github hydra design-system workspace-demo; do
+ready() { for r in openregister opencatalogi integriq filinq thematiq launchpad stackiq larpinq dossiq pipelinq shillinq learniq portaliq decidiq buildiq keepiq hermiq humaniq versioniq planninq hydra design-system workspace-demo; do
   gh api --paginate "repos/ConductionNL/$r/pulls?state=open&base=main&per_page=100" --jq ".[]|select(.draft==false and .user.login==\"rubenvdlinde\" and (.head.ref|test(\"^(feature|hotfix)/\")))|\"$r#\\(.number)\"" 2>/dev/null; done; }
-src() { open=$(gh api --paginate -X GET search/issues -f q='is:pr is:open draft:false author:rubenvdlinde org:ConductionNL' -f per_page=100 --jq '.items[]|"\(.repository_url|split("/")|last)#\(.number)"' 2>/dev/null | sort -u); if [ -n "$open" ]; then { comm -12 <(queued) <(echo "$open"); ready; } | sort -u | comm -23 - <(held); else queued | comm -23 - <(held) | tail -300; fi; }
+src() { open=$(gh api --paginate -X GET search/issues -f q='is:pr is:open draft:false author:rubenvdlinde org:ConductionNL' -f per_page=100 --jq '.items[]|"\(.repository_url|split("/")|last)#\(.number)"' 2>/dev/null | sort -u); if [ -n "$open" ]; then { comm -12 <(queued) <(echo "$open"); ready; } | sort -u | comm -23 - <(held); else { queued; ready; } | sort -u | comm -23 - <(held); fi; }
 check() { ref=$1; log=$2; max=$3
   repo=${ref%#*}; num=${ref#*#}
-  case "$repo" in zaakafhandelapp|softwarecatalogus|Softwarecatalogus) return;; esac
+  # Only Ruben merges in ConductionNL/.github, by hand.
+  case "$repo" in zaakafhandelapp|softwarecatalogus|Softwarecatalogus|.github) return;; esac
   [ "$repo" = openregister ] && case " 9880 10464 10466 10280 10281 11622 " in *" $num "*) return;; esac
   j=$(gh api repos/ConductionNL/$repo/pulls/$num 2>/dev/null) || return
   [ "$(jq -r '.state' <<<"$j")" = open ] || return
@@ -40,12 +41,14 @@ check() { ref=$1; log=$2; max=$3
 export -f check
 src | xargs -P 8 -I{} bash -c 'check "$@"' _ {} $log $max
 m=$(grep -c ^MERGED $log); s=$(grep -c ^skip $log)
-if [ "$m" -gt 0 ]; then
-  echo "- $(date -u +%Y-%m-%dT%H:%M:%SZ) coordinator (pool merge) MERGED $(grep ^MERGED $log | awk '{printf "%s@%s ", $2, $3}')" >> COORDINATOR-QUEUE.md
-  git add COORDINATOR-QUEUE.md && git commit -qm "chore(state): pool merge round
-
-"
-  for i in $(seq 1 60); do git fetch -q origin sig-pipeline/state; git merge -q --no-edit FETCH_HEAD >/dev/null 2>&1 || { sed -i '/^<<<<<<< /d;/^=======$/d;/^>>>>>>> /d' COORDINATOR-QUEUE.md; git add -A; git commit -qm "Merge sig-pipeline/state"; }; git push -q origin HEAD:sig-pipeline/state 2>/dev/null && break; done
+# The hold list the red-pr lanes work from: every PR held for new red or a conflict, with the reason.
+{ echo "# PRs the pool merge held at $(date -u +%Y-%m-%dT%H:%M:%SZ): <repo>#<n> <reason>. Rewritten every run; red-pr lanes fix these."
+  grep -E "^skip .* (failing checks: new red|not mergeable \(CONFLICTING\))" $log | sed -E 's/^skip //; s/failing checks: //' | sort; } > accounts/merge-holds.txt
+[ "$m" -gt 0 ] && echo "- $(date -u +%Y-%m-%dT%H:%M:%SZ) coordinator (pool merge) MERGED $(grep ^MERGED $log | awk '{printf "%s@%s ", $2, $3}')" >> COORDINATOR-QUEUE.md
+git add COORDINATOR-QUEUE.md accounts/merge-holds.txt
+if ! git diff --cached --quiet; then
+  git commit -qm "chore(state): pool merge round (merged $m)"
+  for i in $(seq 1 60); do git fetch -q origin sig-pipeline/state; git merge -q --no-edit FETCH_HEAD >/dev/null 2>&1 || { sed -i '/^<<<<<<< /d;/^=======$/d;/^>>>>>>> /d' COORDINATOR-QUEUE.md; git checkout -q --ours accounts/merge-holds.txt 2>/dev/null; git add -A; git commit -qm "Merge sig-pipeline/state"; }; git push -q origin HEAD:sig-pipeline/state 2>/dev/null && break; done
 fi
 echo "merged $m, skipped $s"; grep ^skip $log | cut -d' ' -f3- | sort | uniq -c | sort -rn | head -5
 [ -n "${POOL_MERGE_LOG:-}" ] && cp $log "$POOL_MERGE_LOG"; rm -f $log
