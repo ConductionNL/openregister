@@ -738,6 +738,49 @@ class TextExtractionServiceDeepTest extends TestCase {
 	}//end testSummarizeMetadataPayload()
 
 	/**
+	 * The summary keeps its key order, defaults and optional extras.
+	 *
+	 * @return void
+	 */
+	public function testSummarizeMetadataPayloadShape(): void {
+		$method = new \ReflectionMethod(TextExtractionService::class, 'summarizeMetadataPayload');
+
+		$this->assertSame(
+			[
+				'source_type'       => null,
+				'source_id'         => null,
+				'chunk_checksum'    => null,
+				'text_length'       => null,
+				'language'          => null,
+				'language_level'    => null,
+				'organisation'      => null,
+				'owner'             => null,
+				'extraction_method' => null,
+				'file_metadata'     => [],
+			],
+			$method->invoke($this->service, ['unrelated' => 'x'])
+		);
+
+		$result = $method->invoke(
+			$this->service,
+			[
+				'method'            => 'ocr',
+				'length'            => 7,
+				'extraction_status' => 'truncated',
+				'ceiling_bytes'     => 10,
+				'archive'           => ['member' => 'a.txt'],
+			]
+		);
+		$this->assertSame('ocr', $result['extraction_method']);
+		$this->assertSame(7, $result['text_length']);
+		$this->assertSame(
+			['extraction_method', 'file_metadata', 'extraction_status', 'ceiling_bytes', 'archive'],
+			array_slice(array_keys($result), 8)
+		);
+		$this->assertSame(['member' => 'a.txt'], $result['archive']);
+	}//end testSummarizeMetadataPayloadShape()
+
+	/**
 	 * Test summarizeMetadataPayload with empty payload
 	 *
 	 * @return void
