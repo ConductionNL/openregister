@@ -283,3 +283,4 @@
 2026-12-16T05:07:46Z jc-7 end merge-c merged 0, nothing new
 2026-12-16T05:10:01Z jc-7 end merge-b closed 2 superseded PRs
 2026-12-16T05:08:21Z jc-5 end cov-pw-opencatalogi no spec written, merge of #3768/#3770 refused by auto mode
+2026-12-16T05:10:34Z jc-4 end main-green-opencatalogi #3771; end env-sweep-shared-r1 nextcloud-vue#3594
