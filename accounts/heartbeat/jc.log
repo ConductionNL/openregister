@@ -403,3 +403,4 @@
 2026-12-16T13:19:01Z jc-8 end php84-ci .github#1087 opened
 2026-12-16T13:22:46Z jc-1 start
 2026-12-16T13:23:38Z jc-1 end php84-hermiq blocked on Dockerfile base decision, waiting file written for hermiq/keepiq/learniq
+2026-12-16T13:24:08Z jc-1 end red-pr-b fixed 0, closed 0, withdrawn 0 (holds stale, no red left)
