@@ -399,3 +399,4 @@
 2026-12-16T12:59:50Z jc-5 idle (remaining free lanes: main-green-* wait on queued main runs, php84-* drafts blocked on Dockerfile decision, n1/d1 lists exhausted)
 2026-12-16T13:05:30Z jc-7 start
 2026-12-16T13:12:27Z jc-8 start
+2026-12-16T13:17:32Z jc-8 end main-green-opencatalogi opencatalogi#3779 opened (Newman login-cost reds), route-cost reds remain
