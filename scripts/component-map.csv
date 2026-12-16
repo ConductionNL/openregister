@@ -3472,6 +3472,10 @@ Service/Relation/AffectedSetQuery.php,32,Service,Service,Service/Relation/Affect
 Service/Relation/GraphWalk.php,18,Service,Service,Service/Relation/GraphWalk.php,0,,Core
 Service/Relation/LinkExposure.php,55,Service,Service,Service/Relation/LinkExposure.php,0,371,Core
 Service/Relation/ObjectRelationService.php,284,Service,Service,Service/Relation/ObjectRelationService.php,22,,Core
+Service/Relation/ObjectRelationLineageInterface.php,,Service,,,,,Core
+Service/Relation/ObjectRelationLinksInterface.php,,Service,,,,,Core
+Service/Relation/ObjectRelationProseInterface.php,,Service,,,,,Core
+Service/Relation/ObjectRelationReaderInterface.php,,Service,,,,,Core
 Service/Relation/ObjectTreeService.php,337,Service,Service,Service/Relation/ObjectTreeService.php,0,,Core
 Service/Relation/RelationAnnotationValidator.php,239,Service,Service,Service/Relation/RelationAnnotationValidator.php,0,69,Core
 Service/Relation/RelationDeclarationException.php,16,Service,Service,Service/Relation/RelationDeclarationException.php,0,475,Core
