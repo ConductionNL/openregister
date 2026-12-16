@@ -775,3 +775,4 @@
 2026-12-16T08:48:21Z ag-5 idle
 2026-12-16T08:54:53Z ag-6 start
 2026-12-16T08:55:55Z ag-6 end build-keepiq nothing buildable in-run
+2026-12-16T09:19:10Z ag-6 end cov-pw-shillinq-3 shillinq#3998 merged, 1 scenario (treasury position 90 days)
