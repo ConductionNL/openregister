@@ -4078,6 +4078,10 @@ Db/CaseItemMapperInterface.php,,Db,,,,,Processes
 Db/CaseTokenMapperInterface.php,,Db,,,,,Integrations
 Db/CollectiveLinkMapperInterface.php,,Db,,,,,Integrations
 Db/Configuration/ConfigurationFieldTypes.php,,Db,,,,,Configuration
+Db/Configuration/ConfigurationFinderInterface.php,,Db,,,,,Configuration
+Db/Configuration/ConfigurationListingInterface.php,,Db,,,,,Configuration
+Db/Configuration/ConfigurationSyncInterface.php,,Db,,,,,Configuration
+Db/Configuration/ConfigurationWriterInterface.php,,Db,,,,,Configuration
 Db/ConfigurationDeploymentMapperInterface.php,,Db,,,,,Configuration
 Db/ConfigurationDraftMapperInterface.php,,Db,,,,,Configuration
 Db/ConfigurationDraftSetMapperInterface.php,,Db,,,,,Configuration
