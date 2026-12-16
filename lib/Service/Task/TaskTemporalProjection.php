@@ -61,6 +61,9 @@ final class TaskTemporalProjection {
 	/**
 	 * The temporal projection of one task.
 	 *
+	 * A task in a terminal state (completed, terminated, disabled) is never
+	 * overdue and reports no days either way: there is nothing left to be late for.
+	 *
 	 * The effective deadline is `due_at`, or `expires_at` where only that is
 	 * set. Passing `due_at` changes ONLY what this projection reports — the
 	 * task's state is untouched by the clock (due_at advises; the enforcing
@@ -76,6 +79,11 @@ final class TaskTemporalProjection {
 	 */
 	public function project(TaskInterface $task, ?DateTimeInterface $now = null): array {
 		$now ??= $this->now();
+		// A task that will never move again has no outstanding deadline.
+		if ($task->isInTerminalState() === true) {
+			return self::shape(overdue: false, days: null);
+		}
+
 		$deadline = ($task->getDueAt() ?? $task->getExpiresAt());
 		if ($deadline === null) {
 			return self::shape(overdue: false, days: null);
