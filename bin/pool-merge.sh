@@ -15,8 +15,8 @@ queued() { grep -E "^- 2026-12-1[3-9]T.*(MERGE PLEASE|VERIFIED)" COORDINATOR-QUE
 held() { { grep -oE "^[a-z-]+#[0-9]+" coord/hold.txt; grep -oE "WITHDRAWN ([A-Za-z]+/)?[a-z-]+#[0-9]+" COORDINATOR-QUEUE.md | grep -oE "[a-z-]+#[0-9]+$"; } | sort -u; }
 # Every non-draft PR of Ruben's from feature/* or hotfix/* to main is ready under the branch model (Ruben, 16 Dec
 # 2026: lanes often report a PR only in their own logs), plus what the queue names.
-ready() { gh api --paginate -X GET search/issues -f q='is:pr is:open draft:false author:rubenvdlinde org:ConductionNL base:main head:feature/' -f per_page=100 --jq '.items[]|"\(.repository_url|split("/")|last)#\(.number)"' 2>/dev/null
-  gh api --paginate -X GET search/issues -f q='is:pr is:open draft:false author:rubenvdlinde org:ConductionNL base:main head:hotfix/' -f per_page=100 --jq '.items[]|"\(.repository_url|split("/")|last)#\(.number)"' 2>/dev/null; }
+ready() { for r in openregister opencatalogi integriq filinq thematiq launchpad stackiq larpinq dossiq pipelinq shillinq learniq portaliq decidiq buildiq keepiq hermiq humaniq versioniq planninq .github hydra design-system workspace-demo; do
+  gh api --paginate "repos/ConductionNL/$r/pulls?state=open&base=main&per_page=100" --jq ".[]|select(.draft==false and .user.login==\"rubenvdlinde\" and (.head.ref|test(\"^(feature|hotfix)/\")))|\"$r#\\(.number)\"" 2>/dev/null; done; }
 src() { open=$(gh api --paginate -X GET search/issues -f q='is:pr is:open draft:false author:rubenvdlinde org:ConductionNL' -f per_page=100 --jq '.items[]|"\(.repository_url|split("/")|last)#\(.number)"' 2>/dev/null | sort -u); if [ -n "$open" ]; then { comm -12 <(queued) <(echo "$open"); ready; } | sort -u | comm -23 - <(held); else queued | comm -23 - <(held) | tail -300; fi; }
 check() { ref=$1; log=$2; max=$3
   repo=${ref%#*}; num=${ref#*#}
