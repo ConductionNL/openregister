@@ -1666,6 +1666,7 @@
 2026-12-16T02:41:49Z cc-7 end-of-run: unit-lane-u10-complexity PR 16305 merged; main-green-humaniq analysed+waiting; stopping (week 91%, near the 95% cap)
 2026-12-16T02:41:50Z cc-2 start
 2026-12-16T02:42:24Z cc-2 end main-green-stackiq #2783 merged, main run queued, waiting
+2026-12-16T03:04:42Z cc-2 end cov-pw-thematiq 6 scenarios merged into thematiq feature/test-coverage
 2026-12-16T02:48:53Z cc-3 start
 2026-12-16T02:49:45Z cc-3 end main-green-portaliq all fix PRs await merge, nothing new to fix; week 91% so stopping
 2026-12-16T02:55:44Z cc-4 start
@@ -1679,3 +1680,4 @@
 2026-12-16T03:09:55Z cc-6 start
 2026-12-16T03:16:45Z cc-7 start
 2026-12-16T03:17:33Z cc-7 end perf-stackiq-n1 + perf-thematiq-d1 recheck: unchanged, waiting refreshed
+2026-12-16T03:23:49Z cc-8 start
