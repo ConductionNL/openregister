@@ -1,1 +1,1 @@
-2026-12-16T04:59:21Z opencatalogi#3771 merge and its CI (maintainability floor)
+2026-12-16T04:59:55Z jc-5 read-only profile: stack built (NC34 sqlite, OR+opencatalogi, hva-onderwijs seeded); OOAPI courses/programs/single-miss each 280-310 ms, same as /api/settings and /api/directory (280-295 ms), so the cost is the shared per-request floor of php -S + sqlite, not the OOAPI code; nothing locally attributable. Waiting on main run 49707793084 (56b0c06c, in progress) to see which budgets are still over. No PR
