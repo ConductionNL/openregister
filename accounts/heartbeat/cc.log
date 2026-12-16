@@ -1765,8 +1765,6 @@
 2026-12-16T07:41:58Z cc-2 budget-stop ?/97
 2026-12-16T07:49:04Z cc-3 start
 2026-12-16T07:50:14Z cc-3 end build-keepiq released (jc-4 active on it; cc week 97%, no stack lane started)
-<<<<<<< HEAD
-=======
 2026-12-16T07:55:55Z cc-4 start
 2026-12-16T07:55:55Z cc-4 budget-stop ?/98%
 2026-12-16T08:02:56Z cc-5 start
@@ -1779,15 +1777,12 @@
 2026-12-16T08:24:14Z cc-8 budget-stop ?/98
 2026-12-16T08:35:31Z cc-1 start
 2026-12-16T08:35:31Z cc-1 budget-stop ?/98
->>>>>>> 8a24eee2233b85a24263c0ce44d02d65d2e6337c
 2026-12-16T08:42:05Z cc-2 start
 2026-12-16T08:42:14Z cc-2 budget-stop ?/98
 2026-12-16T08:49:44Z cc-3 start
 2026-12-16T08:49:44Z cc-3 budget-stop ?/98
 2026-12-16T08:56:04Z cc-4 start
 2026-12-16T08:56:04Z cc-4 budget-stop ?/98
-<<<<<<< HEAD
-=======
 2026-12-16T09:03:07Z cc-5 start
 2026-12-16T09:03:07Z cc-5 budget-stop ?/98
 2026-12-16T09:10:23Z cc-6 start
@@ -1798,6 +1793,5 @@
 2026-12-16T09:23:49Z cc-8 budget-stop ?/98
 2026-12-16T09:35:20Z cc-1 start
 2026-12-16T09:35:20Z cc-1 budget-stop ?/98
->>>>>>> a4422643a2f1b283d49890f48218824d12d5a1f5
 2026-12-16T09:42:12Z cc-2 start
 2026-12-16T09:42:12Z cc-2 budget-stop ?/98

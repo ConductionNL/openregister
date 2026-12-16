@@ -771,10 +771,7 @@
 2026-12-16T08:41:36Z ag-4 end ovf-n1 nothing free
 2026-12-16T08:50:15Z ag-4 end cov-pw-pipelinq-3 stack built, request-list-filters unverifiable on sqlite, no PR
 2026-12-16T08:42:49Z ag-3 start
-<<<<<<< HEAD
-=======
 2026-12-16T09:24:38Z ag-3 end env-core-apps-conformance guest pages conduction-new green, #3493 draft (budget red, other sets open)
->>>>>>> a4422643a2f1b283d49890f48218824d12d5a1f5
 2026-12-16T08:57:44Z ag-7 end port-stale-or-prs openregister#16366 READY (1 of 3)
 2026-12-16T08:48:01Z ag-5 start
 2026-12-16T08:48:21Z ag-5 idle
