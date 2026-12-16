@@ -1,1 +1,1 @@
-2026-12-16T00:22:49Z pipelinq#5303 + portaliq#4634 merge; the other remaining pages need a data source: PtUsers (client-organisation-users Q1, no users source), PtTeam (pipelinq organisation members), PtDocuments 'Alle documenten' table (no documents source for SLA/privacy/reports)
+2026-12-16T02:45:32Z waiting on portaliq#4643 merge; remaining (PtUsers, SLA/privacy/report folders) blocked on openspec Q1 decisions (client-organisation-users Q1, client-documents-overview Q1)
