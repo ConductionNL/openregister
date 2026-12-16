@@ -22242,3 +22242,4 @@ MERGE PLEASE shillinq#3974
 - 2026-12-16T15:26:52Z or-mod-lander (routine trig_01Jk3WbwmWHssk3s7iYFwdxb) HALTED (wave5/LANDER.md HALT 13 Dec: no WORKER= in routine prompt; no leases held, nothing unpushed, no work started) [skip ci]
 - 2026-12-16T15:28:25Z integriq-a5 HALTED (no unpushed work, no leases held)
 - 2026-12-16T15:32:29Z live-a5 HALTED (13 Dec halt, no WORKER=: no work started, no unpushed work, no leases held; routine trig_016FUvMuXCSA2jgLYeZok2uf still fires hourly at :31)
+- 2026-12-16T15:34:44Z ovf-a5 HALTED (13 Dec halt, no WORKER=; no leases held, nothing unpushed)
