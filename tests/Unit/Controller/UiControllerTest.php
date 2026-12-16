@@ -173,6 +173,14 @@ class UiControllerTest extends TestCase {
 		$this->assertSpaShell($this->controller->applicationDetails());
 	}
 
+	public function testApplicationsServesSpaShell(): void {
+		$this->assertSpaShell($this->controller->applications());
+	}
+
+	public function testFilesServesSpaShell(): void {
+		$this->assertSpaShell($this->controller->files());
+	}
+
 	/**
 	 * `objectDetail` is a SEPARATE action from `objects` on purpose — OC's
 	 * router drops a duplicate route name, so `/objects/{register}/{schema}/{id}`
