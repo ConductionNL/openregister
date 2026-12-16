@@ -447,5 +447,6 @@
 2026-12-16T16:01:45Z jc-4 end cov-pw-pipelinq 1 scenario merged to pipelinq feature/test-coverage, rest are spec drift
 2026-12-16T15:49:40Z jc-7 end merge-b no conflicting PRs
 2026-12-16T15:58:03Z jc-6 start
+2026-12-16T16:07:24Z jc-6 end build-core-a Files draft thematiq#3513, diff/axe/strict open
 2026-12-16T16:02:50Z jc-4 end cov-pw-shillinq survey only, remaining uncovered specs are backend-only; run ended
 2026-12-16T16:05:11Z jc-7 start
