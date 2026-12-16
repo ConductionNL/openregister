@@ -491,3 +491,4 @@
 2026-12-16T18:12:52Z jc-8 start
 2026-12-16T18:28:57Z jc-8 end main-green-openregister #16373 +4 fixes, 2 component edges queued as QUESTION
 2026-12-16T18:29:52Z jc-8 end env-sweep-shared-r1 waiting, nothing to build
+2026-12-16T18:39:42Z jc-7 end main-green-portaliq portaliq#4651 gate-119 rename + gate-60 icon; lease was taken over by jc-2 mid-run (left in place)
