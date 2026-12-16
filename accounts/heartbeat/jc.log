@@ -341,3 +341,4 @@
 2026-12-16T09:23:58Z jc-1 start
 2026-12-16T09:24:33Z jc-1 end main-green-humaniq main run 49751849606 all green but E2E in progress; waiting
 2026-12-16T09:31:51Z jc-2 start
+2026-12-16T09:35:32Z jc-7 end merge-b verified 5 after merging main in, 1 superseded closed, launchpad#4185 -> #4437
