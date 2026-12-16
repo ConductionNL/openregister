@@ -1109,6 +1109,7 @@
 2026-12-16T20:21:25Z ag-1 start
 2026-12-16T20:22:09Z ag-1 end main-green-portaliq Newman read: budget-only route timings, noted, no code change
 2026-12-16T20:27:07Z ag-2 start
+2026-12-16T20:45:37Z ag-2 end build-core-a Files #3513 4baa3ba diffs+picker fixes; Calendar blocked on release download
 2026-12-16T20:35:38Z ag-3 start
 2026-12-16T20:36:10Z ag-3 end main-green-thematiq queue-bound, nothing new
 2026-12-16T20:37:56Z ag-3 end red-pr-b fixed 1, closed 1, withdrawn 0
@@ -1116,3 +1117,7 @@
 2026-12-16T20:39:34Z ag-7 end merge-b none conflicting (second pass)
 2026-12-16T20:40:44Z ag-4 start
 2026-12-16T20:42:23Z ag-8 end build-core-b Notes#3515 overrides fixed, re-measured, still draft
+2026-12-16T20:47:41Z ag-8 end build-core-b Notes#3515 dark table action cells fixed, still draft
+2026-12-16T20:47:33Z ag-5 start
+2026-12-16T20:48:02Z ag-5 end main-green-humaniq no work: PR reds are Docker Hub 429 infra
+2026-12-16T20:54:41Z ag-6 start
