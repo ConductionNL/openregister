@@ -22419,3 +22419,4 @@ MERGE PLEASE shillinq#3974
 - 2026-12-16T19:43:23Z merge-a NOTE (pool jc-8) merged 0: the only CONFLICTING non-draft Ruben PRs in openregister/nextcloud-vue/hermiq/integriq are openregister#9880 #10280 #10281 #10464 #10466 (never-land list, left).
 - 2026-12-16T19:46:33Z coordinator (pool merge) MERGED dossiq#10022@49e2bad8 filinq#2917@a5bdbfa2 learniq#3468@bd7f37c0 portaliq#4648@9ee55975 portaliq#4649@ab083391 versioniq#1126@aa9c8d32 versioniq#1125@53f65b35 
 - 2026-12-16T19:44:19Z merge-c NOTE (pool jc-8) merged 0: no CONFLICTING non-draft Ruben PR in decidiq shillinq learniq planninq humaniq buildiq filinq thematiq opencatalogi larpinq versioniq workspace-demo design-system.
+- 2026-12-16T19:48:54Z or-mod-builder-4 HALTED (13 Dec halt in wave5/BUILDER.md, no WORKER=: no package picked, no leases held, nothing unpushed; routine trig_01RSzAUmzGmXPN7rjmYfbmP1 still fires hourly) [skip ci]
