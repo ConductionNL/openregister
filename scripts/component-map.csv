@@ -6031,6 +6031,10 @@ Service/Deferral/DeferralOptions.php,,Service,,,,,Kernel
 Search/ObjectsProviderArms.php,,Search,,,,,Search
 Service/Config/FederatedConfigRuntime.php,,Service,,,,,Configuration
 Service/Config/FederatedConfigRepoTools.php,,Service,,,,,Configuration
+Service/Config/ConfigurationImportsInterface.php,,Service,,,,,Configuration
+Service/Config/ConfigurationRemoteInterface.php,,Service,,,,,Configuration
+Service/Config/ConfigurationSourcesInterface.php,,Service,,,,,Configuration
+Service/Config/ConfiguredAppVersionsInterface.php,,Service,,,,,Configuration
 Controller/Support/RecordImportReading.php,,Controller,,,,,Core
 Controller/Support/RecordImportOutcome.php,,Controller,,,,,Core
 Controller/Support/RecordImportControllerServices.php,,Controller,,,,,Core
