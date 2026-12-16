@@ -891,3 +891,4 @@
 2026-12-16T12:35:43Z ag-3 start
 2026-12-16T12:42:15Z ag-4 start
 2026-12-16T12:44:56Z ag-4 end main-green-opencatalogi #3778 floor gate fix
+2026-12-16T12:45:19Z ag-4 lost lease race main-green-keepiq to jc-4; ending run
