@@ -10,12 +10,14 @@ PHPV=$(php -r 'echo PHP_MAJOR_VERSION.".".PHP_MINOR_VERSION;' 2>/dev/null || ech
 # 1. Packages: PHP modules for Nextcloud, the reference stack, tools the gates use.
 #    Ubuntu's PHP 8.3.6 is too old for psalm 7.16 (needs >= 8.3.16): take PHP 8.3 from the ondrej PPA.
 apt-get update -q >/dev/null 2>&1
-apt-get install -y -q software-properties-common >/dev/null 2>&1 && add-apt-repository -y ppa:ondrej/php >/dev/null 2>&1 && apt-get update -q >/dev/null 2>&1 && apt-get install -y -q --only-upgrade 'php8.3*' >/dev/null 2>&1
-PHPV=$(php -r 'echo PHP_MAJOR_VERSION.".".PHP_MINOR_VERSION;' 2>/dev/null || echo 8.3)
+# The fleet requires PHP 8.4 since 16 Dec 2026; the sandbox image ships 8.3, so install 8.4 from ondrej/php.
+apt-get install -y -q software-properties-common >/dev/null 2>&1 && add-apt-repository -y ppa:ondrej/php >/dev/null 2>&1 && apt-get update -q >/dev/null 2>&1
+PHPV=8.4
 apt-get install -y -q \
 	php$PHPV-fpm php$PHPV-mysql php$PHPV-pgsql php$PHPV-sqlite3 php$PHPV-gd php$PHPV-zip php$PHPV-intl \
 	php$PHPV-mbstring php$PHPV-xml php$PHPV-curl php$PHPV-bcmath php$PHPV-gmp php$PHPV-apcu php$PHPV-redis \
-	mariadb-server postgresql nginx redis-server qpdf jq >/dev/null 2>&1 || echo "setup: apt install had errors"
+	php$PHPV-cli php$PHPV-pcov php$PHPV-xdebug mariadb-server postgresql nginx redis-server qpdf jq >/dev/null 2>&1 || echo "setup: apt install had errors"
+update-alternatives --set php /usr/bin/php$PHPV >/dev/null 2>&1 || true
 
 # 2. pcov makes php -S and php-fpm about 5x slower and is only needed for coverage runs;
 #    keep the module installed but off by default (phpunit --coverage can still pass -d pcov.enabled=1).
