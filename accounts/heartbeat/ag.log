@@ -1006,3 +1006,4 @@
 2026-12-16T17:02:11Z ag-7 start
 2026-12-16T17:03:48Z ag-7 end coordinator decided PHP 8.4 env red, reopened 5 php84 lanes
 2026-12-16T17:09:11Z ag-8 start
+2026-12-16T17:17:25Z ag-8 end merge-a ncvue#3601 dev e2e fix READY; no-new-red base fix
