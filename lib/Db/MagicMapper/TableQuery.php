@@ -26,6 +26,8 @@ namespace OCA\OpenRegister\Db\MagicMapper;
  * The request query of a table read together with the table it reads, so the
  * steps that shape the read's SQL (root scope, columns and order, reference
  * order joins) take the read and the query builder alone.
+ *
+ * @spec openspec/specs/zoeken-filteren/spec.md#requirement-ordering-on-a-field-of-a-referenced-object
  */
 final class TableQuery
 {

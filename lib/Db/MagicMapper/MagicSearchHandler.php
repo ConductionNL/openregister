@@ -584,15 +584,22 @@ class MagicSearchHandler {
 	 */
 	public function countQueryBuilder(array $query, TableSearch $tableSearch): IQueryBuilder {
 		$this->ignoredFilters = [];
-		$table = $tableSearch->table;
-		$queryBuilder = $this->buildFilteredQuery(
-			query: $query,
-			table: new MagicReadTable(schema: $table->schema, registerId: $table->register->getId(), tableName: $tableSearch->tableName)
-		);
+		$queryBuilder = $this->buildFilteredQuery(query: $query, table: self::readTableOf(search: $tableSearch));
 		$this->applyRootScope(qb: $queryBuilder, read: new TableQuery(query: $query, tableSearch: $tableSearch));
 
 		return $this->countSelect(queryBuilder: $queryBuilder);
 	}//end countQueryBuilder()
+
+	/**
+	 * The table a search reads, as the filtered query addresses it.
+	 *
+	 * @param TableSearch $search The register, schema and table name searched.
+	 *
+	 * @return MagicReadTable The table to filter.
+	 */
+	private static function readTableOf(TableSearch $search): MagicReadTable {
+		return new MagicReadTable(schema: $search->table->schema, registerId: $search->table->register->getId(), tableName: $search->tableName);
+	}//end readTableOf()
 
 	/**
 	 * Select the row count on a filtered query.
@@ -644,11 +651,7 @@ class MagicSearchHandler {
 		$offset = $this->pageOffset(query: $query, limit: $limit);
 
 		// Build filtered query (applies all WHERE conditions).
-		$table        = $tableSearch->table;
-		$queryBuilder = $this->buildFilteredQuery(
-			query: $query,
-			table: new MagicReadTable(schema: $table->schema, registerId: $table->register->getId(), tableName: $tableSearch->tableName)
-		);
+		$queryBuilder = $this->buildFilteredQuery(query: $query, table: self::readTableOf(search: $tableSearch));
 
 		// A `_roots=true` read of a hierarchy: the roots, plus the readable
 		// records whose parent the caller may not read (records-tree-view).

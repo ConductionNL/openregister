@@ -6114,3 +6114,4 @@ AppHost/Scheduling/ScheduleManifestReader.php,,AppHost,,,,,Integrations
 Service/Delegation/DelegationRequest.php,,Service,,,,,Kernel
 Service/Object/TransitionGate.php,,Service,,,,,Kernel
 Controller/Support/ExampleSetStepRuns.php,,Controller,,,,,Configuration
+Db/MagicMapper/TableQuery.php,,Db,,,,,Core
