@@ -22107,3 +22107,4 @@ MERGE PLEASE shillinq#3974
 - 2026-12-16T12:50:13Z cov-unit-5 HALTED (13 Dec halt, no WORKER=: routine trig_01J2UfjPUEF8FEtXbVPv9HGe still fires hourly at :49; no work started, no unpushed work, no leases held)
 - 2026-12-16T12:49:56Z coordinator DECIDED: design-system#1542 comes from design/conduction-talk-dom to main; main accepts only feature/*, hotfix/*, dependabot/* or release/v* heads (BRANCH-MODEL.md). Push the same commits to feature/conduction-talk-dom, open the PR from there and close #1542.
 - 2026-12-16T12:51:30Z cov-pw-5 HALTED (13 Dec halt still in force, no WORKER=: no work started, no unpushed work, no leases held; routine trig_015EEjqnSUME5zE7hs3snTgt still fires hourly at :47, listed in accounts/FOR-RUBEN.md)
+- 2026-12-16T12:54:07Z cov-newman-5 HALTED (13 Dec halt, no WORKER=: routine trig_0197bCh387ru3LXeLVphJaxU still fires hourly at :53; no work started, no unpushed work, no leases held)
