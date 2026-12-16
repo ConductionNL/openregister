@@ -1191,3 +1191,4 @@
 2026-12-16T22:52:35Z ag-5 red-pr-b: merged main into portaliq#4651 (+290 schema l10n keys en/nl, schema-l10n now 0), pipelinq#5328, thematiq#3497 #3501 #3504 #3505 #3512 #3516 (risky-test red was an old base; main has the @uses); remaining reds: Docker Hub REUSE outage (infra), portaliq hydra gates/phpmd/phpunit unchecked
 2026-12-16T22:52:52Z ag-5 end red-pr-b fixed 8, closed 0, withdrawn 0
 2026-12-16T22:54:45Z ag-5 end red-pr-c fixed 2, closed 1, withdrawn 0
+2026-12-16T22:55:21Z ag-5 end red-pr-a fixed 0 (holds already cleared)
