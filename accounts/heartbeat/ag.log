@@ -898,3 +898,4 @@
 2026-12-16T12:55:59Z ag-6 end demo-nc35 waiting on laptop render check
 2026-12-16T12:56:22Z ag-6 end main-green-larpinq waiting on main run
 2026-12-16T12:56:47Z ag-6 end main-green-shillinq psalm cause is CI-side OR ref; queued note
+2026-12-16T12:57:25Z ag-6 end main-green-shillinq root cause: hydra-gates v1.19.0 predates OR contracts, needs v1.20.0 tag
