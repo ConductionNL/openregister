@@ -271,3 +271,5 @@ perf-port-kept-branches	30	app-lanes/prompts/perf-port-kept-branches.md	LANE=per
 boards-conduction-header	10	app-lanes/prompts/boards-conduction-header.md	LANE=boards-conduction-header	opus
 merge-unblock-1216	1	app-lanes/prompts/merge-unblock-1216.md	LANE=merge-unblock-1216	any
 ci-matrix-split	2	app-lanes/prompts/ci-matrix-split.md	LANE=ci-matrix-split	opus
+thematiq-inheritance	1	app-lanes/prompts/thematiq-inheritance.md	LANE=thematiq-inheritance	any
+thematiq-css-consolidation	1	app-lanes/prompts/thematiq-css-consolidation.md	LANE=thematiq-css-consolidation	any
