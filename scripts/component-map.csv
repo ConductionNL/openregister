@@ -4540,6 +4540,9 @@ Service/RegisterScopedSchemaResolverInterface.php,,Service,,,,,Core
 Service/RegisterScopedSchemaResolvers.php,,Service,,,,,Core
 Service/RegisterServiceHelpers.php,,Service,,,,,Core
 Service/RegisterServiceInterface.php,,Service,,,,,Kernel
+Service/RegisterServiceListInterface.php,,Service,,,,,Kernel
+Service/RegisterServiceReaderInterface.php,,Service,,,,,Kernel
+Service/RegisterServiceWriterInterface.php,,Service,,,,,Kernel
 Service/RegisterServiceStorage.php,,Service,,,,,Core
 Service/RegisterSlugProbe.php,,Service,,,,,Core
 Service/RetentionClock.php,,Service,,,,,Compliance
