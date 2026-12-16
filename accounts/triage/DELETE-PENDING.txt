@@ -231,3 +231,5 @@ openregister cloud/g03-agent-limits obsolete: every refactor commit conflicts on
 openregister cloud/s06-search-scope obsolete: every refactor commit conflicts on cherry-pick onto feature/refactoring e86cc83e (the target classes were restructured since Nov); interfacing/unit work on these classes belongs to the current unit lanes on current code; its golden test targets old signatures and fails on current code, not ported (branch-triage-or cc-7)
 openregister cloud/c02-kernel-context ported as openregister#16276 (feature/refactoring); delete once that PR is merged (branch-triage-or ag-8)
 openregister cloud/v07-provider-set ported: redone on current code as #16278, merged into feature/refactoring (830dad31a) (branch-triage-or cc-7)
+openregister cloud/c02-rbac-contracts redone as openregister#16279; delete once merged (branch-triage-or ag-8)
+openregister cloud/c02-service-contracts redone as openregister#16282; delete once merged (branch-triage-or ag-8)
