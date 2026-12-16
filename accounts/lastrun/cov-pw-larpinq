@@ -1,1 +1,1 @@
-2026-12-15T23:53:04Z ag-2 4 delete scenarios + Anna lore test merged (#1353 #1354), thin 27->22; item/relations seeding blocked in sandbox
+2026-12-16T01:59:38Z cb-4 stack up in ~25 min (NC34+OR+larpinq, sandbox sqlite); pdf-export UI scenarios already covered; DocuDesk-absent run-sheet test was vacuous under mutation (action visibility is GM-gated, not DocuDesk-gated) so dropped, nothing pushed. Note: playwright browsers need chromium-1234 symlink to 1243; set LARPINQ_E2E_ALLOW_SHARED_INSTANCE. Next: other larpinq specs (rpg-system, skill-requirement-enforcement)
