@@ -361,3 +361,4 @@
 2026-12-16T10:46:33Z jc-1 end cov-pw-integriq-3 1 scenario covered, 2 spec-drift noted
 2026-12-16T10:49:26Z jc-7 lost lease race for main-green-larpinq to ag-5; run ends (merge-c, main-green-filinq, merge-action, main-green-versioniq, main-green-pipelinq done)
 2026-12-16T10:53:56Z jc-5 start
+2026-12-16T10:55:58Z jc-5 end main-green-buildiq format fix buildiq#2473 opened; PHPUnit/Gates/Newman still red
