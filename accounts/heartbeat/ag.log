@@ -587,3 +587,5 @@
 2026-12-16T02:41:02Z ag-4 start
 2026-12-16T02:41:13Z ag-4 idle (all non-stack lanes waiting <2h on merges/review; stack/coverage lanes blocked: ag env download.nextcloud.com 403)
 2026-12-16T02:42:32Z ag-8 end unit-lane-u03-complexity PR 16308 merged
+2026-12-16T02:43:15Z ag-8 end unit-lane-u12-interfacing no PR (scan only, next targets in lastrun)
+2026-12-16T02:43:15Z ag-8 run end: merge-a (VERIFIED openregister#16273 #16281, #15977 conflict resolved), u09 PR 16306, u03 PR 16308
