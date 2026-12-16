@@ -1,1 +1,1 @@
-2026-12-16T04:49:12Z jc-3 stack not built (ran out of run time after ENV-INSTALL, 8 min; /opt/nextcloud-34 is now only in this sandbox); gate-19 on planninq main: 144 uncovered scenarios (list in cov/planninq-uncov-0416-jc3.json, e.g. board-columns admin-defaults, built-in-reports minutes-per-person, caldav-export, admin-user-settings); no PR
+2026-12-16T09:54:14Z jc-3 PR planninq#1662 open into feature/test-coverage (2 task-project-move scenarios, red under mutation); self-merge blocked by auto mode, needs a merge. gate-19 uncovered 138 -> 136 once merged

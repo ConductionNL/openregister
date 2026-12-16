@@ -326,18 +326,26 @@
 2026-12-16T07:45:20Z jc-8 end run: env-sweep-shared-r1 pin bumps (5 PRs), merge-b launchpad#4378 VERIFIED + portaliq#4519 closed; main-green filinq/openregister/hermiq wait on queued main runs
 2026-12-16T07:54:04Z jc-5 start
 2026-12-16T07:54:22Z jc-5 lane cov-pw-thematiq
-<<<<<<< HEAD
 2026-12-16T08:40:18Z jc-5 end cov-pw-thematiq 4 scenarios in thematiq#3498 (unmerged)
-=======
 2026-12-16T08:05:17Z jc-7 start
 2026-12-16T08:12:35Z jc-8 start
 2026-12-16T08:34:23Z jc-7 end merge-c VERIFIED planninq#1658 opencatalogi#3744 filinq#2899 learniq#3431 (own lint/format/CodeQL red fixed on feature/test-coverage), thematiq#3493 conflict resolved, READY thematiq#3497 (main test red since #3492)
 2026-12-16T08:36:37Z jc-7 end build-keepiq merged main into keepiq#2281 (03b34287; tasks.md conflict after #2280 landed, kept #2281's 1.4 text and main's 1.5). Next for client-admin-handover 1.4: People-area admin section for the deposit folder per client on GET/PUT /api/admin/handover-deposit-folders (stack on #2281; client list via handover organisations needs handover staff, team folders via /api/v1/team-folders are per user, so keep a text fallback; new strings need all 37 catalogues for test:l10n parity). Not started this run (time).
 2026-12-16T08:36:37Z jc-7 end run (~45 min): merge-c (4 promotion PRs' own reds fixed, thematiq#3493 unconflicted, READY thematiq#3497), build-keepiq (#2281 unconflicted)
->>>>>>> 8a24eee2233b85a24263c0ce44d02d65d2e6337c
 2026-12-16T09:00:50Z jc-8 end thematiq-inheritance thematiq#3495 27d8da2 browser proof (9 sets byte-identical CSS, frankendesk 0 custom-property diffs and identical axe over 20 states), phpmd/cs fix; READY; part 2 after merge
 2026-12-16T09:10:06Z jc-7 start
 2026-12-16T09:14:04Z jc-8 start
 2026-12-16T09:23:58Z jc-1 start
 2026-12-16T09:24:33Z jc-1 end main-green-humaniq main run 49751849606 all green but E2E in progress; waiting
 2026-12-16T09:31:51Z jc-2 start
+2026-12-16T10:00:26Z jc-2 end cov-pw-opencatalogi opencatalogi#3774 merged, 2 UI scenarios + dialog covered; integriq-3 released (no UI scenarios left)
+2026-12-16T09:35:32Z jc-7 end merge-b verified 5 after merging main in, 1 superseded closed, launchpad#4185 -> #4437
+2026-12-16T09:42:25Z jc-1 end cov-pw-pipelinq 4 thin e2e scenarios made real, merged to feature/test-coverage; Refresh button spinner/disabled gap noted
+2026-12-16T09:44:49Z jc-8 end main-green-stackiq 7 phpmd PRs stackiq#2790-#2796 (66->36 when merged)
+2026-12-16T09:45:40Z jc-4 start
+2026-12-16T09:51:02Z jc-7 end env-green-thematiq-phpunit main PHPUnit 1 real red, fixed by #3497 (waiting)
+2026-12-16T09:51:42Z jc-8 end merge-a VERIFIED openregister#16366
+2026-12-16T09:54:10Z jc-5 start
+2026-12-16T09:56:06Z jc-1 end cov-pw-pipelinq-2 3 lead-line scenarios covered, merged; gaps logged
+2026-12-16T10:08:51Z jc-7 start
+2026-12-16T10:14:09Z jc-8 start

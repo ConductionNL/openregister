@@ -1,1 +1,1 @@
-2026-12-16T07:42:23Z jc-8 nc-vue pin bumped to dev.136 in 5 apps (pipelinq#5307 dossiq#10013 stackiq#2789 portaliq#4644 launchpad#4435), items 2,3,5,7 open
+2026-12-16T09:59:35Z ag-5 item 3 fixed in nextcloud-vue#3597; items 2,5 not reproducible in harness (see waiting file); 7 untouched
