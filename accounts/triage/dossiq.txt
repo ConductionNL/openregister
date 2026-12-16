@@ -1,3 +1,2 @@
 cloud/cov-pw-dossiq-review-columns
 cloud/live-dossiq-zuiddrecht-example-set
-cloud/perf-k1-boot-reads-with-the-page

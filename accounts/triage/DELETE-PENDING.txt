@@ -238,3 +238,4 @@ launchpad perf/port-reach-mounts-at-once merged into feature/performance 348de94
 launchpad cloud/perf-k1-mount-after-first-frame re-measured on feature/performance: no first-paint gain, first widget mounts later; dropped (perf-port-kept-branches cc-8)
 portaliq cloud/live-learniq-dep-action-draft-label portaliq#4619 MERGED 2026-12-16T04:13:35Z: delete the cloud branch and feature/action-draft-label now (branch-triage-rest cc-7)
 launchpad cloud/done-launchpad-well-settings-board landed via launchpad#4411 (branch-triage-rest cc-7)
+dossiq cloud/perf-k1-boot-reads-with-the-page re-measured on feature/performance (ported, me_team read dropped since main carries it): three boot GETs leave the network but first contentful paint is later and the first widget renders no sooner; dropped (perf-port-kept-branches jc-7)

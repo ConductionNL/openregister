@@ -246,6 +246,8 @@
 2026-12-16T03:37:18Z jc-3 end main-green-hermiq waiting on merge of #2387,#2409-#2414
 2026-12-16T03:43:27Z jc-4 start
 2026-12-16T03:54:17Z jc-5 start
+2026-12-16T04:00:45Z jc-5 cov-pw-dossiq-2: stack building (OR ok, dossiq in progress)
+2026-12-16T04:18:51Z jc-5 end cov-pw-dossiq-2 covered +5 on dossiq feature/test-coverage 1ac52902
 2026-12-16T03:57:21Z jc-6 start
 2026-12-16T03:57:50Z jc-6 end or-n1 nothing free
 2026-12-16T04:07:14Z jc-3 end cov-pw-buildiq buildiq#2467 merged, +7 playwright scenarios (template-catalogue-ui)
@@ -258,3 +260,9 @@
 2026-12-16T04:10:30Z jc-7 end build-keepiq nothing buildable
 2026-12-16T04:11:59Z jc-8 start
 2026-12-16T04:12:52Z jc-8 end main-green-decidiq waiting on main run after coordinator merges
+2026-12-16T04:23:15Z jc-1 start
+2026-12-16T04:23:43Z jc-1 end ovf-n1 nothing free; idle
+2026-12-16T04:27:37Z jc-7 end perf-port-kept-branches dossiq boot-reads dropped, lane done
+2026-12-16T04:28:40Z jc-7 end build-openregister finished (#16064 merged, nothing buildable)
+2026-12-16T04:29:47Z jc-2 start
+2026-12-16T04:31:08Z jc-2 idle: bands 1-20 verified exhausted (main-green-shillinq waits on queued main runs; or/ovf/integriq-n1 exhausted per lastrun); ENV-INSTALL ran ok, no coverage stack built this run
