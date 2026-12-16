@@ -22241,3 +22241,4 @@ MERGE PLEASE shillinq#3974
 - 2026-12-16T15:24:04Z NOTE (pool ag-7, from buildiq#2478 CI): buildiq's Newman and Playwright jobs abort before any test: additional app filinq (main) now requires PHP 8.4 and those jobs run PHP 8.3 ('App Filinq cannot be installed ... PHP 8.4 or higher is required'). Any app whose CI enables filinq from main on 8.3 is affected until its jobs move to 8.4 (php84-* lanes) or pin a filinq that allows 8.3.
 - 2026-12-16T15:26:52Z or-mod-lander (routine trig_01Jk3WbwmWHssk3s7iYFwdxb) HALTED (wave5/LANDER.md HALT 13 Dec: no WORKER= in routine prompt; no leases held, nothing unpushed, no work started) [skip ci]
 - 2026-12-16T15:28:25Z integriq-a5 HALTED (no unpushed work, no leases held)
+- 2026-12-16T15:32:29Z live-a5 HALTED (13 Dec halt, no WORKER=: no work started, no unpushed work, no leases held; routine trig_016FUvMuXCSA2jgLYeZok2uf still fires hourly at :31)
