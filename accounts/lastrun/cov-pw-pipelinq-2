@@ -1,1 +1,1 @@
-2026-12-16T05:37:36Z ag-2 pipelinq cov-pw: 1 scenario (product-catalog::product-list-display), pipelinq#5306 merged into feature/test-coverage; list has no product image icon and shows Barcode not SKU (spec drift); stack ~10 min
+2026-12-16T09:56:06Z jc-1 cov-pw-pipelinq-2: lead-product-link 3 scenarios covered (feature/test-coverage); no remove-line UI on the lead page (spec MUST)
