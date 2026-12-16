@@ -1,1 +1,1 @@
-2026-12-16T01:57:49Z cb-8 opencatalogi#3769 withdrawn (fix ineffective: placeholder id still 780 ms); next: profile OOAPI single-course route
+2026-12-16T02:32:46Z #3769 merged (ineffective, harmless); still open: profile the OOAPI single-course route (first lookup ~780 ms), Hydra unit_complexity 4.87<4.90 and php component_independence
