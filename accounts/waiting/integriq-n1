@@ -1,1 +1,1 @@
-2026-12-16T06:37:42Z own list unchanged, nothing free (checked by jc-3)
+2026-12-16T08:54:55Z own list landed (fixes batches wait on or-mod port/* branches, #1877 closed); next worker skip unless port branches merge
