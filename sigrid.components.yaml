@@ -529,6 +529,8 @@ components:
       - ".*/lib/Db/MagicMapper/MagicSequentialOrder[.]php"
       - ".*/lib/Db/MagicMapper/MagicSharePrincipals[.]php"
       - ".*/lib/Db/MagicMapper/MagicSlugBackfill[.]php"
+      - ".*/lib/Db/MagicMapper/MagicSlugLookupInterface[.]php"
+      - ".*/lib/Db/MagicMapper/MagicSlugScanInterface[.]php"
       - ".*/lib/Db/MagicMapper/MagicSlugStoreInterface[.]php"
       - ".*/lib/Db/MagicMapper/MagicSlugTable[.]php"
       - ".*/lib/Db/MagicMapper/MagicStatisticsHandler[.]php"

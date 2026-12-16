@@ -47,6 +47,8 @@ use OCA\OpenRegister\Db\MagicMapper\MagicObjectEntityWriterInterface;
 use OCA\OpenRegister\Db\MagicMapper\MagicTableRowWriterInterface;
 use OCA\OpenRegister\Db\MagicMapper\MagicRelationReaderInterface;
 use OCA\OpenRegister\Db\MagicMapper\MagicSlugStoreInterface;
+use OCA\OpenRegister\Db\MagicMapper\MagicSlugLookupInterface;
+use OCA\OpenRegister\Db\MagicMapper\MagicSlugScanInterface;
 use OCA\OpenRegister\Db\MagicMapper\MagicStatisticsInterface;
 use OCA\OpenRegister\Db\MagicMapper\MagicTableLocatorInterface;
 use OCA\OpenRegister\Db\MagicMapper\MagicTableMappingInterface;
@@ -104,7 +106,8 @@ final class A03InterfaceBindingsTest extends TestCase {
 		MagicObjectEntityWriterInterface::class,
 		MagicTableRowWriterInterface::class,
 		MagicRelationReaderInterface::class,
-		MagicSlugStoreInterface::class,
+		MagicSlugLookupInterface::class,
+		MagicSlugScanInterface::class,
 		MagicStatisticsInterface::class,
 		MagicTablePresenceInterface::class,
 		MagicTableMappingInterface::class,
