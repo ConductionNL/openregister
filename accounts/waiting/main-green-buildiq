@@ -1,1 +1,1 @@
-2026-12-16T13:38:39Z buildiq#2476 CI queued on runners (draft; then READY queue line); main has no fresh code-quality run since the 4 merges (2455-2459, 2473, 2475); then Newman budget decision (jc-3)
+2026-12-16T15:47:53Z buildiq main code-quality runs 49830103466 / 49836710325 queued or pending on runners, no PR of the lane open (jc-4); nothing to fix until a run completes
