@@ -38,7 +38,7 @@ use OCA\OpenRegister\Service\Federation\ShareGrantor;
 use OCA\OpenRegister\Service\Federation\ShareGrantorInterface;
 use OCA\OpenRegister\Service\Rbac\MatrixRowKeys;
 use OCA\OpenRegister\Service\Rbac\MatrixRowWhere;
-use OCA\OpenRegister\Service\TenantKeyRotationInterface;
+use OCA\OpenRegister\Kernel\Contracts\Core\TenantKeyRotationInterface;
 use OCA\OpenRegister\Service\TenantKeyService;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
