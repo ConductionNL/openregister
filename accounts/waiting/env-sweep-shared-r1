@@ -1,1 +1,1 @@
-2026-12-16T02:56:17Z item 7 already fixed upstream (thematiq main 06dd11fab #3490, navy bar kept in dark); items 1-6 need a render stack (no /opt/nextcloud-34 on ag-6 env)
+2026-12-16T05:10:18Z nextcloud-vue#3594 (items 4 and 6) merge; items 1-3,5,7 still need a render stack: 2 title under toggle, 3 support dialog CSS, 5 toolbar wrap, 7 commonground dark header band (portaliq site-theme.css header uses tokens not in dark file, measure first)
