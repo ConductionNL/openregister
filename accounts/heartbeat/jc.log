@@ -304,3 +304,9 @@
 2026-12-16T06:05:11+00:00 jc-7 start
 2026-12-16T06:12:04Z jc-8 start
 2026-12-16T06:29:48Z jc-6 end cov-pw-keepiq keepiq#2278 secret-requests e2e 239->250 covered, PR open
+2026-12-16T06:44:02Z jc-4 start
+2026-12-16T06:59:05Z jc-4 end env-green-launchpad-frontend frontend green locally on de46d67, nothing to fix; waiting for CI run
+2026-12-16T06:46:13Z jc-8 end main-green-dossiq dossiq#10011 MERGE PLEASE (6 phpmd classes)
+2026-12-16T06:54:48Z jc-7 end merge-unblock-1216 all 4 items handled: #15978 mergeable+MERGE PLEASE, filinq#2879 buildiq#2444 CodeQL fixed at source, launchpad#4395 brought up, portaliq#4570 hermiq#2387 closed superseded, dossiq#9936 dependabot recreate, dossiq#10008/10009 ready
+2026-12-16T06:59:48Z jc-4 end main-green-keepiq nothing actionable (main CI run pending 2h+, in-flight PRs merged)
+2026-12-16T07:00:05Z jc-4 end run: main CI runs pending 2h+ on launchpad/keepiq/versioniq, no actionable lane; notified owner

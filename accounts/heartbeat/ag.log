@@ -704,3 +704,19 @@
 2026-12-16T06:33:11Z ag-7 end merge-b nothing new
 2026-12-16T06:35:24Z ag-3 start
 2026-12-16T07:00:49Z ag-3 end cov-pw-buildiq +4 scenarios buildiq page-designer, merged
+2026-12-16T06:37:17Z ag-7 end main-green-shillinq PR #3992
+2026-12-16T06:39:24Z ag-8 end ci-matrix-split .github#1081 opened
+2026-12-16T06:40:12Z ag-4 start
+2026-12-16T06:40:13Z ag-7 end boards-conduction-header PR design-system#1530
+2026-12-16T06:40:13Z ag-8 end merge-a VERIFIED ncvue#3595
+2026-12-16T06:40:48Z ag-7 run ends: coordinator, merge-c, merge-b x2, merge-a, env-green-thematiq-quality, env-portal-overview-r4, main-green-launchpad, main-green-shillinq, boards-conduction-header (done); or-phpunit-failures rechecked (waiting)
+2026-12-16T06:50:40Z ag-4 end cov-pw-integriq stack up; scenarios found stale (retired index page), no PR
+2026-12-16T06:46:00Z ag-8 end main-green-shillinq VERIFIED #3992
+2026-12-16T06:47:08Z ag-8 end main-green-shillinq #3993 opened
+2026-12-16T06:47:08Z ag-8 end run: merge-a VERIFIED hermiq#2409-2414 or#16014 ncvue#3594 #3595; main-green-buildiq VERIFIED 4 + #2447 stub fix; merge-c filinq#2879; ci-matrix-split .github#1081; main-green-shillinq VERIFIED #3992 + #3993
+2026-12-16T06:47:35Z ag-5 start
+2026-12-16T06:48:02Z ag-5 end or-n1 nothing free
+2026-12-16T06:49:16Z ag-5 end cov-pw-humaniq merge blocked, queued
+2026-12-16T06:52:06Z ag-4 end cov-pw-integriq flow-orchestration probe: spec/UI drift logged, no PR
+2026-12-16T06:50:54Z ag-8 end main-green-shillinq #3993 #3994 opened; run ends
+2026-12-16T06:56:35Z ag-6 start
