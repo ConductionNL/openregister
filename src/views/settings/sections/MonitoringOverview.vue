@@ -249,7 +249,7 @@ export default {
 		 */
 		alertRows() {
 			const alerts = this.summary?.alerts ?? {}
-			const row = (key, label, alert, unit) => {
+			const row = ({ key, label }, { alert, unit }) => {
 				const threshold = alert?.threshold ?? null
 				if (threshold === null) {
 					return { key, label, threshold: null, outcome: this.t('openregister', 'Not set'), tone: 'neutral' }
@@ -264,8 +264,8 @@ export default {
 				}
 			}
 			return [
-				row('error-rate', this.t('openregister', 'Error rate'), alerts.errorRate, '%'),
-				row('response-time', this.t('openregister', 'Response time (95th percentile)'), alerts.responseTime, ' ms'),
+				row({ key: 'error-rate', label: this.t('openregister', 'Error rate') }, { alert: alerts.errorRate, unit: '%' }),
+				row({ key: 'response-time', label: this.t('openregister', 'Response time (95th percentile)') }, { alert: alerts.responseTime, unit: ' ms' }),
 			]
 		},
 
