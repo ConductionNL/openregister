@@ -634,5 +634,16 @@
 2026-12-16T04:25:50Z ag-8 end merge-a VERIFIED openregister#15977 (conflicts resolved)
 2026-12-16T04:23:44Z ag-4 end cov-pw-versioniq 13 scenarios, uncovered 169->156
 2026-12-16T04:19:57Z ag-1 start
+2026-12-16T04:31:24Z ag-1 end cov-pw-launchpad +1 playwright spec pushed to launchpad feature/test-coverage (7cf61f5)
 2026-12-16T04:26:44Z ag-2 start
-2026-12-16T04:43:09Z ag-2 end cov-pw-filinq 1 scenario merged (filinq#2908), leftovers API/spec-ahead
+2026-12-16T04:28:15Z ag-8 end integriq-n1 nothing new
+2026-12-16T04:28:32Z ag-8 end build-learniq waiting on stable release
+2026-12-16T04:28:56Z ag-8 end build-openregister nothing buildable
+2026-12-16T04:31:01Z ag-8 end build-portaliq gated
+2026-12-16T04:32:02Z ag-8 end merge-c nothing new
+2026-12-16T04:36:42Z ag-8 end merge-b VERIFIED stackiq#2739
+2026-12-16T04:34:23Z ag-3 start
+2026-12-16T04:34:44Z ag-3 end or-n1 nothing free
+2026-12-16T04:42:26Z ag-3 end cov-pw-dossiq no coverable scenario found (spec-ahead), logged
+2026-12-16T04:40:22Z ag-4 start
+2026-12-16T04:41:00Z ag-4 end main-green-keepiq no new PR, waiting on open PRs

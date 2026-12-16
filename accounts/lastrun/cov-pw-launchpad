@@ -1,1 +1,1 @@
-2026-12-16T00:28:35Z cc-4 6 scenarios (launchpad#4421-#4424), rotation spec red on branch
+2026-12-16T04:31:24Z ag-1 stack up on ag (ENV-INSTALL worked, NC34 sqlite + OR + launchpad, playwright via ~/pwb symlinks to chromium-1243); +1 spec title-figure-caption-language (1 scenario, mutation red) pushed to launchpad feature/test-coverage 7cf61f5

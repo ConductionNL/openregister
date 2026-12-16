@@ -1,1 +1,1 @@
-2026-12-16T02:35:41Z launchpad#4417 merge (still open, mergeable_state blocked; only frontend red is format on 2 specs)
+2026-12-16T04:42:57Z main CI runs keep getting cancelled by merges (no completed run); local main 589b59f: eslint+manifest checks, prettier, vitest 5602/5602, stylelint 0 errors all green; Newman/E2E shards unreproduced
