@@ -1633,3 +1633,6 @@
 2026-12-16T02:21:53Z cb-8 end bench no new MEASURE request
 2026-12-16T02:27:54Z cb-8 end unit-lane-u15-frontend PR 16304 merged
 2026-12-16T02:32:11Z cb-1 start
+2026-12-16T02:38:53Z cb-2 start
+2026-12-16T02:42:59Z cb-2 end env-sweep-shared-r1 partial: items 1,2,6a pushed on branches, 3,4,5,6b,7 open
+2026-12-16T02:45:55Z cb-3 start
